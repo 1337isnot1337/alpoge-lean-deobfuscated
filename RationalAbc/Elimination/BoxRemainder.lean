@@ -27,10 +27,11 @@ namespace RationalAbcReading.Elimination
 def BoxGenerators {φ B : Type} [CommRing B] (u a : φ → ℕ) (g : ℕ) (G : φ → MvPolynomial φ B) : Prop :=
   0 < g ∧ ∀ v, a v * u v = g ∧ ∀ β ∈ (G v - X v ^ a v).support, weight u β < g
 
--- Project 11 · P.M90124 · lines 31–33
+-- Project 11 · P.M90124 · lines 31–34
 def UniqueBoxRemainder : Prop :=
   ∀ (φ B : Type) [Fintype φ] [CommRing B] (u a : φ → ℕ) (g : ℕ) (G : φ → MvPolynomial φ B), BoxGenerators u a g G →
     ∀ F : MvPolynomial φ B, ∃! R : MvPolynomial φ B,
+      (∀ β ∈ R.support, ∀ v, β v < a v) ∧ F - R ∈ Ideal.span (Set.range G)
 
 section LeadingTerms
 
@@ -94,8 +95,8 @@ private lemma leading_prod (G : φ → MvPolynomial φ B) (t : φ → φ →₀ 
   classical
   induction s using Finset.induction_on with
   | empty => intro γ hγ; simp at hγ
-  | insert v s h ih =>
-    rw [Finset.prod_insert h, Finset.sum_insert h]
+  | insert v s hNotMem ih =>
+    rw [Finset.prod_insert hNotMem, Finset.sum_insert hNotMem]
     exact leading_mul u (leading_pow u (h v) (e v)) ih
 
 -- Project 11 · P.M31342 · lines 66–73
