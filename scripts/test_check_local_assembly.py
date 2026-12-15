@@ -1,7 +1,7 @@
 """Guard the source comparison for the local estimate."""
 import unittest
 
-from check_local_assembly import comparable, declaration, restore
+from check_local_assembly import check_arguments, comparable, declaration, restore
 
 
 class AssemblyTest(unittest.TestCase):
@@ -34,3 +34,17 @@ theorem other : True := trivial
     def test_require_explicit_boundary(self):
         with self.assertRaisesRegex(SystemExit, "proof boundary"):
             comparable("theorem tail : True := by_contra h", True)
+
+    def test_constructor_arguments(self):
+        args = [f"w{i:06}" for i in range(24)]
+        source = "@w810608 " + " ".join(args)
+        reading = "@assemble " + " ".join(args)
+        check_arguments(source, reading, {"assemble": "w810608"})
+        args[5], args[6] = args[6], args[5]
+        with self.assertRaisesRegex(SystemExit, "constructor arguments"):
+            check_arguments(source, "@assemble " + " ".join(args), {"assemble": "w810608"})
+
+    def test_detect_missing_application_or_short_list(self):
+        for text in ["other", "@w810608 x y z"]:
+            with self.subTest(text=text), self.assertRaisesRegex(SystemExit, "constructor arguments"):
+                check_arguments(text, text, {})

@@ -1,4 +1,4 @@
-import P.M57609
+import Integration.LocalEstimateInputs
 
 /-!
 # Propagate lift errors through a lattice expression
@@ -24,7 +24,7 @@ open w357961.w560388 renaming w689164 → Word
 open w357961.w560388.w779380 renaming w756867 → leafCount
 open w357961.w560388.w846893 renaming v973332 → Coordinate
 open w439130.w873140 renaming
-  w805284 → WordBoundInput, v394629 → boxParameters, w614340 → coordinateWeight,
+  v394629 → boxParameters, w614340 → coordinateWeight,
   w185648 → originalAtom, v732368 → admissible
 open w439130 renaming w667447 → Constraint
 

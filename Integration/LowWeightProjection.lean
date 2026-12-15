@@ -1,7 +1,7 @@
 import Integration.LocalArithmetic
 import RationalAbc.LocalEstimate.LiftLength
 import RationalAbc.LocalEstimate.LowWeightProjection
-import P.M57609
+import Integration.LocalEstimateInputs
 
 /-!
 # Low-weight projections in the original lift
@@ -25,7 +25,7 @@ open LocalEstimate
 -- Project 11 · P.M45432 · lines 6–36 · adapted
 -- The two modular identities and monotonicity specialize the lattice argument.
 open w357961.w322504 in
-theorem liftLengthBounds : w093435 := by
+theorem liftLengthBounds : LiftLengthInput := by
   intro p _ B _ _ j Ω N κ η r X P G τ L S S' hS
   exact lift_length_bounds w553964 w553964 w863387 w863387 w367611.monotone
     (X.v436134 P) (X.M P) L.lift η L.mono L.lift_inf L.length S S' hS
@@ -53,7 +53,7 @@ end
 
 -- Project 11 · P.M79791 · lines 311–363 · adapted
 -- The standalone proof supplies its own scale inequalities.
-theorem lowWeightProjectionVanishes : w371672 := by
+theorem lowWeightProjectionVanishes : LowWeightInput := by
   intro _ liftBounds p _ ι _ _ dep n a e σ S ρ z K U hK hCover hU hUK c hc
   obtain ⟨-, -, -, hO, hWeight⟩ := liftBounds p ι dep n a e σ S
   obtain ⟨π, hd⟩ := S.dist

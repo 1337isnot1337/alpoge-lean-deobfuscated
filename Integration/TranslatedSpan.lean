@@ -1,5 +1,5 @@
 import RationalAbc.LocalEstimate.TranslatedSpan
-import P.M57609
+import Integration.LocalEstimateInputs
 
 /-!
 # The translated span at the original type
@@ -13,7 +13,7 @@ namespace RationalAbcReading.Original
 open w439130.w873140
 
 -- Project 11 · P.M30284 · lines 33–63 · adapted
-theorem pointInTranslatedSpan : w823176 := by
+theorem pointInTranslatedSpan : TranslatedSpanInput := by
   intro p _ ι _ _ dep π E h
   exact LocalEstimate.point_in_translated_span p ι dep π E
     ⟨h.surj, h.ker, h.w265309, h.w905348, h.w278090⟩

@@ -24,8 +24,8 @@ open w357961.w560388.w779380 renaming w420888 → Grading, v834982 → slotIndic
 open w357961.w560388.w779380.w420888 renaming v780494 → project, v121055 → gridRange
 open w357961.w560388.w846893 renaming
   v174850 → Exponent, v973332 → Coordinate, w935783 → dualWeight, w502878 → indicatorWeight
-open w439130.w873140 renaming w404550 → Grid, w614340 → coordinateWeight,
-  w239211 → ProjectionConstruction
+open w439130.w873140 renaming w404550 → Grid, w614340 → coordinateWeight
+-- ProjectionConstruction is defined in LocalEstimateInputs (P.M57609, line 31).
 
 -- Use the additive group of the operator ring for subtraction in the convolution algebra.
 attribute [local instance 2000] AddGroup.toSubNegMonoid AddCommGroup.toAddGroup

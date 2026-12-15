@@ -1,4 +1,4 @@
-import P.M57609
+import Integration.LocalEstimateInputs
 
 /-!
 # Length surviving all coordinate shifts
@@ -25,7 +25,7 @@ open w357961.w560388.w779380 renaming
   w207321 → GeometricPoint, w733344 → gaussianPairs, w957165 → level
 open w357961.w560388.w846893 renaming v973332 → WittCoordIdx
 open w439130.w873140 renaming v394629 → boxParameters, w614340 → gridCoordinateWeight,
-  w939290 → BoxKernelInput, w404550 → Grid, w132213 → massLowerBound
+  w404550 → Grid, w132213 → massLowerBound
 open w357961.w560388.w779380.w478944 renaming w178482 → outerRegion, w682062 → truncatedStrip,
   w880542 → measurable_y, w352401 → measurable_outerRegion, w041753 → measurable_truncatedStrip
 open w357961.w560388.w779380.w207321 renaming v436134 → discardedCell

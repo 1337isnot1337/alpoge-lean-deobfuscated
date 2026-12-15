@@ -27,15 +27,15 @@ The statement in P.M67108, lines 54–61, bounds a local construction using
 the explicit height F(c,n,E) from lines 6–8. The coefficients of that height
 matter later because the argument for polynomial growth involves F².
 
-This module names each input by its role in P.M57609, lines 12–129.
-The constructor there first combines cell approximations with estimates
+Integration.LocalEstimateInputs follows P.M57609, lines 12–128.
+Its constructor first combines cell approximations with estimates
 for lifted weights and words. Its upper bound uses a point in a translated
 span. Its lower bound uses the size of a box outside a kernel and vanishing
 of low-weight projections. Local division, congruence and the explicit
 height inequalities then supply the final comparison.
 
 Integration.LocalParameters and Integration.LocalGeometry supply the
-scale, height, slab and box bounds from the standalone translation.
+scale, height, slab and box bounds for the original project 11 data.
 Integration.LocalArithmetic supplies local division and congruence transfer.
 Integration.TranslatedSpan turns common vanishing into a span inclusion.
 Integration.LowWeightProjection supplies lift length bounds and the
@@ -63,8 +63,7 @@ namespace RationalAbcReading.Original
 
 open w439130.w873140 renaming
   w779380 → LocalEstimateAt,
-  w885786 → originalAuxiliaryHeight,
-  w810608 → assembleLocalEstimate
+  w885786 → originalAuxiliaryHeight
 
 -- Project 11 · P.M02305 · lines 28–31
 theorem local_estimate : LocalEstimateAt originalAuxiliaryHeight :=

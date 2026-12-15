@@ -1,4 +1,4 @@
-import P.M57609
+import Integration.LocalEstimateInputs
 
 /-!
 # From common vanishing to an upper bound on relative length
@@ -26,7 +26,7 @@ open w357961.w560388.w846893 renaming v973332 → WittCoordIdx, w935783 → dual
   w807993 → dualWeightAtLeast
 open w439130.w873140 renaming v394629 → boxParameters, w404436 → gridWeight,
   w614340 → gridCoordinateWeight, w185648 → originalAtom, w404550 → Grid,
-  w609971 → UpperBoundInput, w556306 → ShiftAndUnits, w213154 → thresholdJoin
+  w213154 → thresholdJoin
 open w357961.w560388 renaming w689164 → Word
 open w439130 renaming w667447 → Constraint
 open w357961.w919496 renaming rel → relativeLength

@@ -5,13 +5,21 @@ from pathlib import Path
 import re
 import subprocess
 
-from check_abc import CHECK_PAIRS, ROOT, checked_pairs, original
+from check_abc import CHECK_PAIRS, ROOT, checked_pairs, declarations, original
 
 
-MODULES = ("P.M86419", "P.M77216")
+MODULES = ("P.M86419", "P.M77216", "P.M57609")
 TABLE = "local-assembly.tsv"
 # Local binders have no declaration rows in the source map.
-LOCAL_NAMES = {"hRealize": "w499190", "hJoint": "w263609", "hdepth": "w578199", "hne": "w713276"}
+LOCAL_NAMES = {
+    "P.M86419": {"hRealize": "w499190", "hJoint": "w263609"},
+    "P.M77216": {"hdepth": "w578199", "hne": "w713276"},
+    "P.M57609": {
+        "extend": "w281695", "uniform": "w247121", "approximate": "w582376", "slab": "w721853",
+        "weight": "w278090", "threshold": "w305471", "low": "w061424", "transfer": "w300223",
+        "hWeight": "hf", "hThreshold": "hn", "hWord": "hw",
+    },
+}
 # The probability and normalization calculations were extracted into standalone theorems.
 ADAPTED = {"w788938", "w081014"}
 HELPERS = {
@@ -48,14 +56,17 @@ def comparable(text, adapted):
 
 
 def check_sources(source):
+    check_application(source)
     pairs = checked_pairs(source, TABLE, MODULES)
     with (ROOT / "data" / TABLE).open(encoding="utf-8", newline="") as stream:
         rows = list(csv.DictReader(stream, delimiter="\t"))
     texts = {path: (ROOT / path).read_text(encoding="utf-8") for path in {r["reading_file"] for r in rows}}
-    inverse = dict(LOCAL_NAMES)
+    names = {}
     for row in rows:
-        inverse[row["reading_name"].split(".")[-1]] = row["source_name"].split(".")[-1]
-    for text in texts.values():
+        names[row["reading_name"].split(".")[-1]] = row["source_name"].split(".")[-1]
+    inverses = {}
+    for path, text in texts.items():
+        inverse = inverses[path] = names.copy()
         aliases = "\n".join(re.findall(r"^open [\w.]+ renaming .*(?:\n  .*)*", text, re.M))
         for old, new in re.findall(r"\b([wv]\d{6}) → (\w+)", aliases):
             if inverse.setdefault(new, old) != old:
@@ -66,6 +77,7 @@ def check_sources(source):
         old = row["source_name"].split(".")[-1]
         before = declaration(originals[row["source_module"]], int(row["source_line"]))
         after = declaration(texts[row["reading_file"]], int(row["reading_line"]))
+        inverse = inverses[row["reading_file"]] | LOCAL_NAMES[row["source_module"]]
         adapted = old in ADAPTED
         if comparable(before, adapted) != comparable(restore(after, inverse), adapted):
             raise SystemExit(f"Unexpected change to {old} at {row['reading_file']}:{row['reading_line']}")
@@ -75,6 +87,59 @@ def check_sources(source):
         raise SystemExit("Incomplete local assembly comparison")
     print(f"Checked {len(rows)} local assembly source pairs")
     return selected
+
+
+def check_application(source):
+    """P.M02305 supplies all 24 proofs to the constructor, in the order checked here."""
+    file = "Integration/LocalEstimate.lean"
+    with (ROOT / "data/name-evidence.tsv").open(encoding="utf-8", newline="") as stream:
+        rows = [row for row in csv.DictReader(stream, delimiter="\t")
+                if row["comparison"] == file and row["module"] == "P.M02305"]
+    inverse = {row["suggestion"]: row["original"] for row in rows}
+    entry, = [row for row in rows if row["basis"] == "declaration"]
+    before = declaration(source("P.M02305"), int(entry["line"]))
+    after = declaration((ROOT / file).read_text(encoding="utf-8"), int(entry["comparisonLine"]))
+    check_arguments(before, after, inverse)
+
+
+def check_arguments(before, after, inverse):
+    _, constructor, arguments = before.partition("@w810608")
+    if not constructor or len(arguments.split()) != 24 or before.split() != restore(after, inverse).split():
+        raise SystemExit("The local constructor arguments differ from P.M02305")
+
+
+def abstract_constructor(file, text, namespace, target, height):
+    """Check the logical argument with the first 23 propositions universally quantified."""
+    items = [(name.split(".")[-1], declaration(text, int(line)))
+             for line, (_, name) in declarations(file, text).items()]
+    if len(items) != 35:
+        raise SystemExit(f"Expected the 34 inputs and the constructor in {file}")
+    # The final eleven definitions are implications between the first 23
+    # predicates and the target. Notation keeps their dependence on the
+    # section variables without adding arguments to the proof text.
+    base = " ".join(name for name, _ in items[:23])
+    lines = [
+        f"namespace {namespace}", f"variable ({base} : Prop)",
+        f"variable ({target} : (ℕ → ℕ → ℕ → ℕ) → Prop) ({height} : ℕ → ℕ → ℕ → ℕ)",
+    ]
+    for name, body in items[23:-1]:
+        head, sep, rhs = body.partition(":=")
+        if not sep or head.split() != ["def", name, ":", "Prop"]:
+            raise SystemExit(f"Unexpected input declaration {name}")
+        lines.append(f'local notation "{name}" => ({" ".join(rhs.split())})')
+    lines.extend([items[-1][1], f"end {namespace}"])
+    return "\n".join(lines)
+
+
+def constructor_comparison(directory):
+    file = "Integration/LocalEstimateInputs.lean"
+    return "\n".join([
+        abstract_constructor("P.M57609", original(directory, "P.M57609"),
+                             "ArchivedAssembly", "w779380", "w885786"),
+        abstract_constructor(file, (ROOT / file).read_text(encoding="utf-8"),
+                             "ReadingAssembly", "LocalEstimateAt", "originalAuxiliaryHeight"),
+        CHECK_PAIRS.replace("PAIRS", "(`ArchivedAssembly.w810608, `ReadingAssembly.assembleLocalEstimate)"),
+    ])
 
 
 def comparison_helpers(directory):
@@ -142,11 +207,13 @@ def comparisons(directory):
         "open w357961.w560388.w779380.w049257 renaming w174216 → levelSelector",
         "private " + declaration(reading, int(weights["reading_line"])),
         "end RationalAbcReading.Original",
+        constructor_comparison(directory),
         comparison_helpers(directory),
         CHECK_PAIRS.replace("PAIRS", ",\n    ".join(pairs)),
         """
 run_cmd do
-  for decl in [``RationalAbcReading.LocalEstimate.pair_threshold_tail,
+  for decl in [``ReadingAssembly.assembleLocalEstimate,
+      ``RationalAbcReading.LocalEstimate.pair_threshold_tail,
       ``RationalAbcReading.LocalEstimate.normalization_parameters,
       ``RationalAbcReading.LocalEstimate.scale_from_normalization,
       ``RationalAbcReading.LocalEstimate.normalize_relative_upper,
