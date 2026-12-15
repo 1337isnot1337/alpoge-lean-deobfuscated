@@ -1,6 +1,6 @@
 /- Reading edition
-Derives explicit number field and polynomial value bounds from imported inequalities and
-applies them to powerful values, factorial products and powers in arithmetic progressions.
+Two forms of the discriminant estimate control polynomial values over number fields. Over ℤ,
+radical bounds give limits on factorial products and counts of power-free values.
 -/
 
 import P.Arithmetic.E.ExplicitTowerConstantsPrimitiveRecursive
@@ -40,10 +40,10 @@ theorem abc_bound_with_discriminant (F : Type) [Field F] [NumberField F] :
   rw [Nat.cast_mul]
   gcongr
 
-theorem joinedRays : LinearDiscriminantPolynomialBound (composedConstUniform polynomialTransferDenominator polynomialTransferConstant ImportedConstants.abcVariantConstant) :=
+theorem linear_discriminant_polynomial_bound : LinearDiscriminantPolynomialBound (composedConstUniform polynomialTransferDenominator polynomialTransferConstant ImportedConstants.abcVariantConstant) :=
   linear_disc_poly_bound_of_abc ImportedConstants.abc_variant_holds
 
-theorem sharp_composed_bound :
+theorem normalized_discriminant_polynomial_bound :
     NormalizedDiscriminantPolyBound (composedConstSharp polynomialTransferDenominator polynomialTransferConstant ImportedConstants.importedSharpConstant) :=
   normalized_disc_poly_bound_of_sharp ImportedConstants.sharp_inequality_holds
 
@@ -64,51 +64,51 @@ theorem explicit_polynomial_value_bound : HomogeneousRadicalWithDenominator poly
 theorem polynomial_value_bound_succ : HomogeneousRadicalBound polynomialValueBoundSucc :=
   homogeneous_bound_of_den_radical explicit_polynomial_value_bound
 
-theorem polynomial_value_bound_consequence : IntegerEvaluationRadicalBound polynomialValueBound :=
+theorem integer_evaluation_radical_bound : IntegerEvaluationRadicalBound polynomialValueBound :=
   integer_bound_of_den_radical explicit_polynomial_value_bound
 
-theorem largestPrimeFactor :
+theorem log_largest_prime_factor_bound :
     LogLargestPrimeFactorBound (largePrimeThreshold polynomialValueBound) :=
-  logLargestPrime_bound_of_radical polynomial_value_bound_consequence
+  logLargestPrime_bound_of_radical integer_evaluation_radical_bound
 
 theorem explicit_powerful_value_bound : PowerfulValueArgumentBound (powerfulValueBound polynomialValueBound) :=
-  powerful_value_bound_of_aux polynomial_value_bound_consequence
+  powerful_value_bound_of_aux integer_evaluation_radical_bound
 
-theorem derived_polynomial_value_estimate :
+theorem powerful_progression_bound :
     PowerfulProgressionBound (powerfulProgressionConst polynomialValueBound) :=
   powerful_progression_bound_of_radical explicit_polynomial_value_bound
 
-theorem companion_polynomial_value_estimate : EffectiveIrrationalityMeasure (approxConst polynomialValueBound) :=
+theorem effective_irrationality_measure : EffectiveIrrationalityMeasure (approxConst polynomialValueBound) :=
   effective_measure_of_aux explicit_polynomial_value_bound
 
-theorem natural_and_powerful_value_bound :
+theorem geometric_sum_solution_bound_explicit :
     GeometricSumSolutionBound (geometricSumBoundConst ImportedConstants.importedIntegerConstant (powerfulValueBound polynomialValueBound)) :=
   geometric_sum_solution_bound ImportedConstants.natural_inequality_holds explicit_powerful_value_bound
 
 theorem factorial_product_index_bound {n : ℕ} {l : List ℕ} (hl : ∀ a ∈ l, 2 ≤ a ∧ a + 2 ≤ n)
-    (hProductSqBound : (l.map Nat.factorial).prod = n.factorial) :
+    (hFactorialProductEq : (l.map Nat.factorial).prod = n.factorial) :
     n < factorialProductBound (polynomialValueBound 2 2 1) (polynomialValueBound 100 (Nat.factorial 100) 1) :=
-  lt_factorial_product_bound polynomial_value_bound_consequence hl hProductSqBound
+  lt_factorial_product_bound integer_evaluation_radical_bound hl hFactorialProductEq
 
-theorem progression_power_parameters_bound {n d k y l : ℕ} (h : IsPerfectPowerProgression n d k y l) (hkLeLam : 5 ≤ k ∨ (k = 4 ∧ 3 ≤ l)) :
+theorem progression_power_parameters_bound {n d k y l : ℕ} (h : IsPerfectPowerProgression n d k y l) (hLengthOrExponent : 5 ≤ k ∨ (k = 4 ∧ 3 ≤ l)) :
     n ≤ progressionPowerBound polynomialValueBoundSucc ∧ d ≤ progressionPowerBound polynomialValueBoundSucc ∧ k ≤ progressionPowerBound polynomialValueBoundSucc ∧
       y ≤ progressionPowerBound polynomialValueBoundSucc ∧ l ≤ progressionPowerBound polynomialValueBoundSucc :=
-  progression_power_parameters_le polynomial_value_bound_succ h hkLeLam
+  progression_power_parameters_le polynomial_value_bound_succ h hLengthOrExponent
 
-theorem polynomial_value_parameter_bound :
+theorem power_free_interval_count_bound :
     PowerFreeIntervalCountBound (powerFreeIntervalThreshold polynomialValueBound) :=
-  power_free_count_from_radical _ polynomial_value_bound_consequence
+  power_free_count_from_radical _ integer_evaluation_radical_bound
 
-theorem companion_parameter_bound :
+theorem power_free_dyadic_existence :
     PowerFreeDyadicExistence (powerFreeExistenceThreshold polynomialValueBound) :=
-  dyadic_power_free_from_radical _ polynomial_value_bound_consequence
+  dyadic_power_free_from_radical _ integer_evaluation_radical_bound
 
-theorem fourth_parametric_bound :
+theorem squarefree_interval_count_bound :
     SquarefreeIntervalCountBound (squarefreeIntervalThreshold polynomialValueBound) :=
-  squarefree_count_from_radical _ polynomial_value_bound_consequence
+  squarefree_count_from_radical _ integer_evaluation_radical_bound
 
-theorem fourth_parametric_bound_at_one :
+theorem squarefree_interval_existence :
     SquarefreeIntervalExistence fun a => squarefreeIntervalThreshold polynomialValueBound a 1 :=
-  squarefree_existence_from_radical _ polynomial_value_bound_consequence
+  squarefree_existence_from_radical _ integer_evaluation_radical_bound
 
 end ArithmeticCore.Effective.PolynomialValueApplications

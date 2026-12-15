@@ -1,7 +1,7 @@
 /- Reading edition
-Instantiates abstract bound statements with explicit tower-type constants, first proving a
-general explicit bound, specializing it at parameters 3 and 15, then deriving several
-concrete corollaries from imported estimates.
+Specialize the binary form radical estimate at degree 3 and parameter 15 to bound indices
+of integral multiples. The remaining applications include Fermat exponents, square classes,
+and the exclusion of three powerful numbers in a short interval.
 -/
 
 import P.Arithmetic.E.ExplicitRadicalHeightAndTorsionBounds
@@ -16,10 +16,10 @@ namespace ArithmeticCore.Effective.ExplicitInstances
 
 open StatementData ArithmeticResults PolynomialValueApplications
 
-theorem explicit_bound_holds : UniformBinaryFormRadicalBound polynomialValueExponent := fun f hf H n h2 hH =>
+theorem uniform_binary_form_radical_bound : UniformBinaryFormRadicalBound polynomialValueExponent := fun f hf H n h2 hH =>
   PolynomialValues2.ExplicitInequalities2.tower_binary_form_radical_bound _ n f hf rfl H h2 hH
 
-theorem specialized_bound_at_three_fifteen {M : ℕ → ℕ → ℕ} (hM : UniformBinaryFormRadicalBound M) : CubicFormRadicalBound (M 3 15) := by
+theorem cubic_radical_bound_at_three_fifteen {M : ℕ → ℕ → ℕ} (hM : UniformBinaryFormRadicalBound M) : CubicFormRadicalBound (M 3 15) := by
   intro f hf h3 H h2 hH a b hab hBound
   have hHNonneg : 0 ≤ H := zero_le_two.trans h2
   have h := hM f hf ⌊H⌋₊ 15 (Nat.le_floor (by exact_mod_cast h2)) (fun i => by
@@ -30,51 +30,51 @@ theorem specialized_bound_at_three_fifteen {M : ℕ → ℕ → ℕ} (hM : Unifo
   exact h.trans (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (Nat.cast_nonneg _) (Nat.floor_le hHNonneg) _)
     (Nat.cast_nonneg _))
 
-theorem explicit_constants_first_form :
+theorem integral_multiple_index_bound :
     IntegralMultipleIndexBound (integralMultipleConstant (ImportedConstants.importedIntegerConstant 49)
       (ReciprocalBoundConsequences.specializedUnitBound ImportedConstants.abcVariantConstant)) :=
   index_bound_of_sixth_bound _ _ RadicalHeightAndTorsion.primitive_radical_bound_one_fiftieth (ReciprocalBoundConsequences.specialized_unit_bound_valid ImportedConstants.abc_variant_holds)
 
-theorem explicit_constants_second_form :
+theorem s_integral_multiple_bound :
     SIntegralMultipleBound (sIntegralMultipleConstant (ImportedConstants.importedIntegerConstant 49)
       (ReciprocalBoundConsequences.iteratedUnitBound ImportedConstants.abcVariantConstant 1 3)) :=
   s_index_bound_of_superelliptic_height _ _ RadicalHeightAndTorsion.primitive_radical_bound_one_fiftieth
     (ReciprocalBoundConsequences.iterated_unit_bound_valid ImportedConstants.abc_variant_holds 1 3 le_rfl)
 
-theorem explicit_constants_combined_form :
+theorem primitive_divisor_threshold :
     PrimitiveDivisorThreshold (primitiveDivisorConstant (ImportedConstants.importedIntegerConstant 49) (polynomialValueExponent 3 15)) :=
-  primitive_prime_of_cubic_radical _ _ RadicalHeightAndTorsion.primitive_radical_bound_one_fiftieth (specialized_bound_at_three_fifteen explicit_bound_holds)
+  primitive_prime_of_cubic_radical _ _ RadicalHeightAndTorsion.primitive_radical_bound_one_fiftieth (cubic_radical_bound_at_three_fifteen uniform_binary_form_radical_bound)
 
-theorem max_bound_first_property :
+theorem squares_definable_of_rigidity :
     SquareDefinable (max (HomogeneousMap.polynomialRigidityBound DerivedPolynomialBounds.sharpLevelConstant 2) 2) :=
-  square_characterization_of_rigidity _ DerivedPolynomialBounds.sharp_quadratic_derived_bound
+  square_characterization_of_rigidity _ DerivedPolynomialBounds.eventual_consecutive_squares
 
-theorem max_bound_second_property :
+theorem products_definable_of_rigidity :
     ProductDefinable (max (HomogeneousMap.polynomialRigidityBound DerivedPolynomialBounds.sharpLevelConstant 2) 2) :=
-  square_sequence_bound_of_rigidity _ DerivedPolynomialBounds.sharp_quadratic_derived_bound
+  square_sequence_bound_of_rigidity _ DerivedPolynomialBounds.eventual_consecutive_squares
 
-theorem imported_first_estimate :
+theorem generalized_fermat_bound :
     GeneralizedFermatBound (fermatExponentConst ImportedConstants.abcVariantConstant UniformDegreeBound2.ExplicitInequalities2.sexticDegreeBound
       (lehmerConst boundedHeightCount)) :=
   fermat_bound_of_height_estimates _ _ ImportedConstants.abc_variant_holds UniformDegreeBound2.ExplicitInequalities2.log_discr_le_exportedConst_mul
 
-theorem imported_second_estimate :
+theorem fermat_exponent_bound :
     FermatExponentBound (fermatExponentConst ImportedConstants.abcVariantConstant UniformDegreeBound2.ExplicitInequalities2.sexticDegreeBound
       (lehmerConst boundedHeightCount)) :=
   fermat_corollary_of_height_estimates _ _ ImportedConstants.abc_variant_holds UniformDegreeBound2.ExplicitInequalities2.log_discr_le_exportedConst_mul
 
-theorem degree_weighted_bound :
+theorem distinct_square_class_count_bound :
     DistinctSquareClassCountBound (squarefreeValueThreshold polynomialValueBound) fun d H => d * squarefreeDensityDenominator d H :=
-  square_class_bound_of_density_inputs _ polynomial_value_parameter_bound PolynomialSieveBounds.power_free_density_lower_bound
+  square_class_bound_of_density_inputs _ power_free_interval_count_bound PolynomialSieveBounds.power_free_density_lower_bound
 
-theorem explicit_pair_consequence :
+theorem no_powerful_triple_in_short_interval :
     NoPowerfulTripleInShortInterval (powerfulGapExponentParam polynomialValueExponent) (powerfulGapThreshold polynomialValueExponent) :=
-  no_powerful_triple_of_poly_bound explicit_bound_holds
+  no_powerful_triple_of_poly_bound uniform_binary_form_radical_bound
 
-theorem explicit_bound_consequence : ExplicitBinaryFormValueBound (binaryFormExponent polynomialValueExponent) :=
-  binary_form_bound_of_radical_bound explicit_bound_holds
+theorem explicit_binary_form_value_bound : ExplicitBinaryFormValueBound (binaryFormExponent polynomialValueExponent) :=
+  binary_form_bound_of_radical_bound uniform_binary_form_radical_bound
 
-theorem explicit_bound_application : EffectiveBinaryFormBound (binaryFormExponent2 polynomialValueExponent) :=
-  effective_binary_form_bound explicit_bound_holds
+theorem effective_binary_form_bound_explicit : EffectiveBinaryFormBound (binaryFormExponent2 polynomialValueExponent) :=
+  effective_binary_form_bound uniform_binary_form_radical_bound
 
 end ArithmeticCore.Effective.ExplicitInstances
