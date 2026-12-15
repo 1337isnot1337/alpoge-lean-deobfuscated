@@ -4,7 +4,7 @@ This independent reading edition gives the Alpöge–Anonymous–Claude proofs d
 
 > **Work in progress.** [Complete source trees for 41 of 41 statements](Edition/STATUS.md) are available as reading drafts. **0 of 41** have a full Lean build and mathematical review here. The [rational abc teaching draft](RationalAbc.lean) still assumes elimination and uniform prime selection. [MIT’s checks](https://math.mit.edu/~drew/alpoge-anon-claude/) cover the original projects.
 
-**All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 204 whole-file drafts in the teaching materials
+**All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 207 whole-file drafts in the teaching materials
 
 <!-- edition-coverage -->
 **[Proof library drafts](Edition/)** · 100,481 of 100,481 original paths (100.00%) · 44,128 reading modules · 282,390 proposed names
@@ -47,7 +47,7 @@ Each segment represents one row below. The remaining mathematical inputs may acc
 
 The [entry theorem](RationalAbc.lean) `abc_and_logGap_of_elimination_and_selection` uses the original [homogeneous certificate](RationalAbc/Certificates/Construction.lean#L60-L67) and [vanishing test](RationalAbc/WeightedPoint/Vanishing.lean#L57-L65). Its two hypotheses are elimination (`eliminate`) and uniform prime selection (`uniform`).
 
-The [optional integration draft](Integration/) connects these two inputs to original project 11 lemmas. It still depends on 2,451 upstream modules. Its full build is pending. [Constructing the coefficient projections](Integration/CoefficientProjections.md) follows the grid argument through [110 declarations](data/coefficient-projections.tsv).
+The [optional integration draft](Integration/) connects these two inputs to original project 11 lemmas. It still depends on 2,450 upstream modules. Its full build is pending. [Constructing the coefficient projections](Integration/CoefficientProjections.md) follows the grid argument through [110 declarations](data/coefficient-projections.tsv).
 
 ## How do we find the auxiliary polynomial?
 
@@ -91,7 +91,7 @@ The lift of $(Y(X+Y))^{2\kappa+1}$ belongs to the second space, so the vanishing
 
 ## How much of elimination can I read on its own?
 
-The [assembly proof](Integration/Elimination.lean#L57-L108) supplies 27 inputs to a single argument. 18 of 27 now have standalone proofs. Their numbers below follow the order in the source.
+The [assembly proof](Integration/Elimination.lean#L57-L108) supplies 27 inputs to a single argument. 19 of 27 now have standalone proofs. Their numbers below follow the order in the source.
 
 | Input | What it gives |
 | --- | --- |
@@ -113,6 +113,7 @@ The [assembly proof](Integration/Elimination.lean#L57-L108) supplies 27 inputs t
 | [22. Commute a slot slice with translation](RationalAbc/Elimination/SlotSlice.lean) | Fix the exponents in the other slots. A translation in the chosen slot fixes those variables, so we can extract their coefficient before translating. |
 | [23. Reduce the one-slot zero criterion to level zero](RationalAbc/Elimination/OneSlotCriterion.lean) | Raise to a power, round the weight and vanishing bounds, then use the level-zero reduction. The reduction itself is still a hypothesis. |
 | [24. Extend the grid criterion to every dimension](RationalAbc/Elimination/MultislotCriterion.lean) | Induct on the slots, taking coefficient slices and applying the one-slot bound. The one-slot criterion still uses level-zero reduction. |
+| [25. Extend grid vanishing to every integer point](RationalAbc/Elimination/GridExtensionCore.lean) | Pull back each derivative by the grid substitution. [Strict vanishing survives](RationalAbc/Elimination/GridVanishingTransport.lean) over commutative rings. Apply the zero criterion in every dimension and evaluate at the chosen point. |
 
 Input 7 uses a [weighted filtration](RationalAbc/Elimination/WeightedFiltration.lean). Reducing high powers puts every element of the quotient into a bounded part of the filtration. This makes the quotient finite as a module, so the auxiliary variable satisfies a monic polynomial.
 
@@ -155,7 +156,7 @@ The two helper lemmas and main reduction preserve the proof text after reversing
 
 ## Source indexes
 
-- [Name evidence](data/name-evidence.tsv) records 3,850 comparisons with the public statements or reading drafts. Try `python3 scripts/inventory.py --name w719260` to see the relevant files and lines.
+- [Name evidence](data/name-evidence.tsv) records 3,856 comparisons with the public statements or reading drafts. Try `python3 scripts/inventory.py --name w719260` to see the relevant files and lines.
 - [The weighted-count index](data/weighted-count.tsv) maps 408 declarations in 44 project 11 modules to their reading names, files and lines. [Reproduce the comparison in Lean](CONTRIBUTING.md#report-what-you-checked) to check all 408 types and the values of 72 definitions and abbreviations. The three new comparisons cover the passage from common vanishing to a translated span. Earlier runs covered [239 declarations in PR #5](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/5), [307 in PR #11](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/11), [326 in PR #14](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/14), [360 in PR #21](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/21), [370 in PR #24](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/24), [397 in PR #28](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/28) and [405 in PR #34](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/34).
 - [Name correspondences](data/names.tsv) lists 297 equalities written in the original proof files. Use the project and full declaration name for lookup. A local hypothesis and a global definition can share a short name.
 - [Proof entry points](data/targets.tsv) covers 56 files for 41 published statements. Each row counts the modules reachable through imports, including the entry point. Rows overlap.

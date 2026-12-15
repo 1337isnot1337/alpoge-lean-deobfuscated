@@ -147,6 +147,8 @@ run_cmd do
       ``Elimination.weight_of_aeval_difference, ``Elimination.translated_variable_weight,
       ``Membership.digitWeight_eq,
       ``Elimination.grid_extension_of_vanishing_transport,
+      ``Elimination.grid_substitution_vanishing, ``Elimination.grid_extension,
+      ``Elimination.grid_extension_from_level_zero,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,
@@ -575,6 +577,7 @@ example : w846084.w158538 = GridExtension := rfl
 example : w846084.w556550 = RationalAbcReading.Elimination.GridExtensionReduction := rfl
 example (h : RationalAbcReading.Elimination.GridSubstitutionVanishing) : w846084.w556550 :=
   RationalAbcReading.Elimination.grid_extension_of_vanishing_transport h
+example : w846084.w556550 := RationalAbcReading.Elimination.grid_extension
 example : w846084.w892680 = factorialGridBound := rfl
 example : w600693 = GridExtension recursiveGridBound := rfl
 example : w004386 = slack := rfl
@@ -1379,6 +1382,10 @@ def grid_transport_comparisons(directory):
     (Ξ : ι → MvPolynomial (Fin d) ℤ)
     """ + prop,
         """
+example : originalGridVanishing := by
+  intro p _ d n K _ _ ι _ _ dep Ξ
+  exact grid_substitution_vanishing (Ξ := Ξ)
+
 example (h : originalGridVanishing) : GridSubstitutionVanishing := by
   intro p _ d n K _ _ ι _ _ dep Ξ
   exact h p d n K ι dep Ξ
