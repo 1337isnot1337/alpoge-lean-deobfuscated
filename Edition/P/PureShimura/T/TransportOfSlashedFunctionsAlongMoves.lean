@@ -85,7 +85,7 @@ theorem degree_blockSum_ge {a : SquareMatrix D.n ℚ} (r : hasFamilySizeWithAdvi
   rwa [hCompat41, hTagBound2, b1, s, mul_pow, l, ← mul_pow, hiAux, one_pow, one_smul] at this
 
 include idealUnit
-theorem preserves_pairing_of_additivity (f670928 : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (el : SpecialPointStructure2) (fx : CommutationCriterion) (eq_zero_of_eventually_zero_convex : ChartAnalyticityLaws) (rk : ModularAlgebraicityLaws) (hDistLe6 : TraceBallsContractibleAndCovering) (b2 : TraceBallProperties) (htPos2 : frameTransportUnderBasisChange) (ar : CocycleCorrection) : LocalGaloisDeformation := by
+theorem preserves_pairing_of_additivity (hIdempotentExists : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (el : SpecialPointStructure2) (fx : CommutationCriterion) (eq_zero_of_eventually_zero_convex : ChartAnalyticityLaws) (rk : ModularAlgebraicityLaws) (hDistLe6 : TraceBallsContractibleAndCovering) (b2 : TraceBallProperties) (htPos2 : frameTransportUnderBasisChange) (ar : CocycleCorrection) : LocalGaloisDeformation := by
   intro D K k r θ B p cm
   classical
   obtain ⟨ρ, S, d, n0, T⟩ := htPos2 D K k r θ B p cm
@@ -95,7 +95,7 @@ theorem preserves_pairing_of_additivity (f670928 : AlgebraicIdempotentExists) (f
   have o := (b2 D p cm.1 ρ).1
   have hmPrimeLeft := (m' n1).1
   have hcTrans := c2.trans finiteness_branch_of_auxiliary_results
-  obtain ⟨e, he, heSpec, -, -⟩ := f670928 D
+  obtain ⟨e, he, heSpec, -, -⟩ := hIdempotentExists D
   have hMatProp : ∀ {g}, padicGL D g → hasFamilySizeWithAdvice D (realMatrix g) := fun a => ((el D).2.1 _ a).2.1
   have hThetaProp : ∀ i, TaggedMatrixRank D k (θ · i) := fun i => ⟨(B.2.2.1 i).1, (Set.finite_singleton fun y : D.X => θ y i).subset (by
     rintro _ ⟨γ, h, rfl⟩

@@ -29,7 +29,7 @@ variable {p : ℕ} {D : Datum2} {𝒞 : D.ThetaFamilyData} [Fact p.Prime] {e : E
   {κ : SquareMatrix D.n (HasBoundedProjectiveCoords p)}
 def PairConsistencyAtLevelEight : Prop := forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 8)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun {_ _ p _} e _ => ForAllCoprimeLevels e fun {L} a => ∀ a' ∈ e.𝒜 L, ∀ N κ (O : Type) [CommRing O] (j : e.W →+* O) x x' Γ, TorsionApproximation p O →
   (pIdeal p O).IsMaximal → exponentialTransportMatrix e N a a' κ j x x' Γ → pairConsistencyIndicator e a' j x'
-theorem adjusted_implies_pair_consistency2 (w : boundedFiberWitnesses) (f670928 : EtaleDiagonalIdempotent) (cl : SubgroupClosureAndRationality) (quarterMin : AdmissibleExtension) (auxInput5 : ThetaTruncationEstimates) (nb : UniversalChartLiftData) (mem_roots_map_of_eval_eq_zero : BaseFrameExists) : PairConsistencyAtLevelEight := PureShimura2.LatticeModel.forAllLargePrimesEnv.up ( forAllLargePrimesEnv_mp nb <| forAllLargePrimesEnv_mp mem_roots_map_of_eval_eq_zero <|
+theorem adjusted_implies_pair_consistency2 (w : boundedFiberWitnesses) (hEtaleIdempotent : EtaleDiagonalIdempotent) (cl : SubgroupClosureAndRationality) (quarterMin : AdmissibleExtension) (auxInput5 : ThetaTruncationEstimates) (nb : UniversalChartLiftData) (mem_roots_map_of_eval_eq_zero : BaseFrameExists) : PairConsistencyAtLevelEight := PureShimura2.LatticeModel.forAllLargePrimesEnv.up ( forAllLargePrimesEnv_mp nb <| forAllLargePrimesEnv_mp mem_roots_map_of_eval_eq_zero <|
     forAllLargePrimesEnv_of_forall fun D _ p _ e _ h3 _ ⟨E₀, mem_roots_map_of_eval_eq_zero⟩ _ nb M c a m a' m' N κ O _ j x x' Γ pa q h => by
   have hLocalSpec := hLocalSpec w e.toLoc
   obtain ⟨B, _, i, y, hBSpec, hISpec, hYSpec, hLift⟩ := quarterMin p _ a'.R (MvPolynomial (Fin e.s.m) e.W) _ fact_prime ⟨a'.eq_one_of_pow_eq_one_of_reduction, a'.torsion_bound_of_projection_inputs⟩ (etale_coordinate_ring_properties a'.intervalProjection2)
@@ -42,7 +42,7 @@ theorem adjusted_implies_pair_consistency2 (w : boundedFiberWitnesses) (f670928 
   obtain ⟨l, u⟩ := c1 O z pa q
   by_contra n
   refine q.ne_top (Ideal.eq_top_of_isUnit_mem _ (mem_span_singleton.2 ?_) u)
-  simpa using constantCoeff_compat hLocalSpec f670928 cl a'.intervalProjection2 (chart_point_eq_of_close_coords w m') (U := U) (x := y) (fun l => by simpa using DFunLike.congr_fun hYSpec (X l)) z pa q Empty.elim
+  simpa using constantCoeff_compat hLocalSpec hEtaleIdempotent cl a'.intervalProjection2 (chart_point_eq_of_close_coords w m') (U := U) (x := y) (fun l => by simpa using DFunLike.congr_fun hYSpec (X l)) z pa q Empty.elim
     (fun baseHom2 _ => ∃ ξ Γ', approxChartWitness (a := a) N a' κ ξ baseHom2 Γ') 1 (fun f k => by
       have := adjusted_divisibility_transfer mem_roots_map_of_eval_eq_zero c m m' h 1 (rename (Sum.elim (.inr ∘ .inl) Empty.elim) f) fun ξ baseHom2 Γ' o => by
         rw [val, eval₂_rename, Sum.comp_elim]; exact k baseHom2 _ ⟨ξ, Γ', o⟩

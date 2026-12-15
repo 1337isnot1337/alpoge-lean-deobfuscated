@@ -230,7 +230,7 @@ theorem compare_of_coordinate_dependence (hyPolar : AdaptedProfileScheme) (pf : 
   exact ((this x u).2 y w (v x u).1 z).imp fun d z => ⟨z.1, z.2.2.1, z.2.2.2.1⟩
 omit B
 include rk
-theorem trace_mul_neg (ch : N.BoundedFrobeniusPrime) (idealUnit : N.domainAutomorphismProperties) (f670928 : AlgebraicIdempotentExists) (el : SpecialPointStructure2) (hyPolar : AdaptedProfileScheme) (pf : ValuationLowerBound2) (logDetDefect : BoundedGenericLift2) (sp : ModelTransitionBounds) (intervalProjection2 : LocalImmersionStatement) (un : PolyGrowthCongruentIsUnipotent)
+theorem trace_mul_neg (ch : N.BoundedFrobeniusPrime) (idealUnit : N.domainAutomorphismProperties) (hIdempotentExists : AlgebraicIdempotentExists) (el : SpecialPointStructure2) (hyPolar : AdaptedProfileScheme) (pf : ValuationLowerBound2) (logDetDefect : BoundedGenericLift2) (sp : ModelTransitionBounds) (intervalProjection2 : LocalImmersionStatement) (un : PolyGrowthCongruentIsUnipotent)
     (ignoreExtra : ContinuationAlongContractible) (hAnalyticInput10 : LocallyUniformPropagation) (mt : InjectiveLimitStability) : frameTransportUnderBasisChange := by
   intro D K k r θ B p hp
   have ne := fun q => controlled_approx_of_same_point hBlockEnd ch idealUnit K hp.1 ((el D).1 p hp).1 (q := q)
@@ -321,7 +321,7 @@ theorem trace_mul_neg (ch : N.BoundedFrobeniusPrime) (idealUnit : N.domainAutomo
     beta_reduce
     rw [← a.2.2.2.2.1, mul_assoc, ← Matrix.map_mul, u, Matrix.map_one _ (map_zero σ) (map_one σ), mul_one]
   rintro _ f ⟨j, rfl⟩ h
-  obtain ⟨e, he, -⟩ := f670928 D
+  obtain ⟨e, he, -⟩ := hIdempotentExists D
   obtain ⟨j₁, f₁, 𝒪, _, _, _, r1, hOneLeIOne, -, hThreeLeTwoPow, hIBound, -⟩ := (rk D K k _ θ B).2 Unit (fun _ => j) (fun _ => f) (fun _ => h) q hx
   have one : ∀ w f, ∀ y ∈ D.X, EntrywiseAnalyticAt.certificateBoxes D 1 w f y = f y := fun w f y u => by rw [scaleFactor5.K.intSlash_eq_realSlash_cast, L.cast_integral_matrix_one, scaleFactor5.K.slash_one_apply cn u]
   have sep : ∀ᶠ σ in hProd5, ∀ β ∈ 𝒪, σ (EntrywiseAnalyticAt.certificateBoxes D β (k * j₁) f₁ q) = (d σ).s ^ (k * j₁) * S σ (k * j₁) f₁ (x σ) → β = 1 :=

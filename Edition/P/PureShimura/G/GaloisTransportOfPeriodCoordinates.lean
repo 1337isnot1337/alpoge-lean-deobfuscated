@@ -55,8 +55,8 @@ theorem IsTaggedLimit.mul (h : IsTaggedLimit C y y' u τ) (h' : IsTaggedLimit C 
 theorem IsTaggedLimit.split (haAux7 : ∀ y y' w, C.GaloisCompatibleData τ₂ y y' w → ∃ u ∈ levelCongruenceSet D p 3, HasTaggedMatrixLimit w u) (h : IsTaggedLimit C y y' u τ) (m : C.GaloisCompatibleData (τ.trans τ₂) y y'' w) :
     ∃ v, IsTaggedLimit C y' y'' v τ₂ ∧ HasTaggedMatrixLimit w (v * u) := by
   obtain ⟨-, w₁, m₁, l⟩ := h
-  obtain ⟨i, m768693, hi⟩ := C.inv _ _ _ _ m₁
-  have := C.mul _ _ _ _ _ _ _ m768693 m
+  obtain ⟨i, mInv, hi⟩ := C.inv _ _ _ _ m₁
+  have := C.mul _ _ _ _ _ _ _ mInv m
   rw [show τ.symm.trans (τ.trans τ₂) = τ₂ from RingEquiv.ext fun x => by simp] at this
   obtain ⟨v, k, l'⟩ := haAux7 _ _ _ this
   exact ⟨v, ⟨k, _, this, l'⟩, taggedLimit_of_sameValue (taggedLimit_mul l' l) fun N h => sameValueAt_iff_zmod_map.2 (by

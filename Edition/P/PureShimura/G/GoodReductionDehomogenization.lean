@@ -149,16 +149,16 @@ theorem shiftDerivation (le : A ≤ m.Γ) (intervalProjection2 : m.EtaleIdentity
   obtain ⟨c, k, c1⟩ := h.exists_monomial_valuation_one u
   obtain ⟨l, intervalProjection2⟩ := intervalProjection2
   have z0 : T.ι (m.z (I 0)) ≠ 0 := fun z => by simp [z] at hOneLeZ2
-  obtain ⟨ε, f670928⟩ := exists_normalized_hom (m.hOneLeZ2 (I 0)) fun z => z0 (by simp [z])
-  have eA := dehomog_mem_valuation_of_max (K := ⊤) f670928 (fun c => (u.constantLift c).2) fun j => hOneLeZ2 ▸ (w.valuation_le_one_iff _).2 (u ⟨_, m.z_mem2 V j⟩).1
+  obtain ⟨ε, hNormalized⟩ := exists_normalized_hom (m.hOneLeZ2 (I 0)) fun z => z0 (by simp [z])
+  have eA := dehomog_mem_valuation_of_max (K := ⊤) hNormalized (fun c => (u.constantLift c).2) fun j => hOneLeZ2 ▸ (w.valuation_le_one_iff _).2 (u ⟨_, m.z_mem2 V j⟩).1
   have ev : ∀ j f, T.extendedDegree j f → w.valuation (T.φ (ε f)) = w.valuation (T.ι f) := fun j f q => by
-    rw [f670928.2 j f q, map_div₀, map_pow, hOneLeZ2, one_pow, div_one]
+    rw [hNormalized.2 j f q, map_div₀, map_pow, hOneLeZ2, one_pow, div_one]
   have key : ∀ {S S' : Type} [CommRing S] [CommRing S'] (f : S →+* S') (j : S' →+* T.R) (r : S'), (∀ b, T.φ (ε (j b)) ∈ w) →
       ((algebraMap S' (Localization.Away r)).comp f).Etale → w.valuation (T.φ (ε (j r))) = 1 → (∀ a, T.φ (d (ε (j (f a)))) ∈ w) →
       ∀ b, T.φ (d (ε (j b))) ∈ w := fun f j => derivation_mem_of_etale_away T.φ w d f (ε.comp j)
   have hKeyOnA := key _ (m.A V ⊤).subtype _ (fun b => eA _ b.2) (h.intervalProjection2 ⊤ le_top c k I ⟨_, mul_mem (m.monomial_mem2 V c) (mul_mem (m.z_mem2 V _)
     (m.A_le_A_top (h.gen.1 I)))⟩ (m.constantLift_le_coordRing V) (fun b => ⟨_, m.z_mem2 V (I b)⟩) rfl fun _ => rfl) (by
-      simp only [Subring.subtype_apply, map_mul, ev _ _ (m.monomial_homogeneous c), ev _ _ (m.hOneLeZ2 _), dehomog_J_eq f670928, m.jac I t ht, map_div₀, map_pow, c1, hOneLeZ2, v1]
+      simp only [Subring.subtype_apply, map_mul, ev _ _ (m.monomial_homogeneous c), ev _ _ (m.hOneLeZ2 _), dehomog_J_eq hNormalized, m.jac I t ht, map_div₀, map_pow, c1, hOneLeZ2, v1]
       simp) fun P => by
     induction P using MvPolynomial.induction_on with
     | C a =>
@@ -170,8 +170,8 @@ theorem shiftDerivation (le : A ≤ m.Γ) (intervalProjection2 : m.EtaleIdentity
       simp only [map_mul, d.leibniz, map_add, smul_eq_mul, MvPolynomial.eval₂Hom_X']
       refine add_mem (mul_mem (eA _ (Subtype.property _)) ?_) (mul_mem (eA _ (m.z_mem2 V _)) j)
       refine i.cases ?_ fun b => ?_
-      · rw [Subring.subtype_apply, T.φ.injective ((f670928.2 1 _ (m.hOneLeZ2 _)).trans (by simp [z0] : _ = T.φ 1))]; simp
-      · rw [Subring.subtype_apply, T.φ.injective ((f670928.2 1 _ (m.hOneLeZ2 _)).trans (by rw [pow_one, ht]))]; exact dt b
+      · rw [Subring.subtype_apply, T.φ.injective ((hNormalized.2 1 _ (m.hOneLeZ2 _)).trans (by simp [z0] : _ = T.φ 1))]; simp
+      · rw [Subring.subtype_apply, T.φ.injective ((hNormalized.2 1 _ (m.hOneLeZ2 _)).trans (by rw [pow_one, ht]))]; exact dt b
   have hKeyOnB := key _ (m.B V A).subtype _ (fun b => m.mem_of_isIntegral (T.φ.comp ε) w eA (m.mem_integral_iff.1 b.2).2)
     (etale_comp_of_awayMap (intervalProjection2 c k ⟨_, m.monomial_mem2 V c⟩ rfl).1) ((ev _ _ (m.monomial_homogeneous c)).trans c1) fun a => by
       rw [inclusion_val]; exact (show T.φ (d (ε a.1)) ∈ w from hKeyOnA a)
@@ -185,7 +185,7 @@ theorem shiftDerivation (le : A ≤ m.Γ) (intervalProjection2 : m.EtaleIdentity
   simp only [map_mul, torusCoaction_homogeneous a1, torusCoaction_homogeneous b1, Polynomial.coeff_mul_monomial] at q'
   have hCoeffSMem : T.φ (d (ε ((T.indicatorWeight s).coeff i))) ∈ w := hKeyOnB ⟨_, coeff_torusConjugate_mem_B s1 i⟩
   have hCoeffRMem := hKeyOnB ⟨_, coeff_torusConjugate_mem_B r1 i⟩
-  rw [Subring.subtype_apply, f670928.mul (t := y) (b := (T.indicatorWeight s).coeff i) (by
+  rw [Subring.subtype_apply, hNormalized.mul (t := y) (b := (T.indicatorWeight s).coeff i) (by
     rw [e, div_mul_eq_mul_div, eq_div_iff ((map_ne_zero_iff _ iota_injective).2 exists_injective_family_of_distinct_fibers), ← q', mul_comm]), d.leibniz, map_add, smul_eq_mul,
     smul_eq_mul, map_mul, map_mul, add_mem_cancel_left (mul_mem hMem79 hCoeffSMem), ← w.valuation_le_one_iff, map_mul,
     ev _ _ (coeff_torusCoaction_homogeneous s i), hi, one_mul] at hCoeffRMem

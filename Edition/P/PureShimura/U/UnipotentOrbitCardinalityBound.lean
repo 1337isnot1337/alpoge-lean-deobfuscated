@@ -97,9 +97,9 @@ theorem span_bounded_elements_eq_top (i : ∀ t ∈ O, PortIndex L s t) (c : ∀
   induction O using Finset.induction generalizing x with
   | empty => exact h 0 x (by simp [LaurentPoly])
   | insert t O m ih =>
-    have m768693 := @Finset.mem_insert_of_mem _ _ O
+    have hMemInsert := @Finset.mem_insert_of_mem _ _ O
     have it := i t (Finset.mem_insert_self _ _)
-    refine ih (fun t m => i t (m768693 m)) (fun t m u m' => c t (m768693 m) u (m768693 m')) (fun χ x w => ?_) x
+    refine ih (fun t m => i t (hMemInsert m)) (fun t m u m' => c t (hMemInsert m) u (hMemInsert m')) (fun χ x w => ?_) x
     obtain rfl | ne := s.eq_empty_or_nonempty
     · rw [PortIndex, Lagrange.nodal_empty, map_one] at it
       rw [← one_mulVec x, it, zero_mulVec]
@@ -115,7 +115,7 @@ theorem span_bounded_elements_eq_top (i : ∀ t ∈ O, PortIndex L s t) (c : ∀
       rw [map_mul, map_sub, aeval_X, aeval_C, sub_mul, sub_eq_zero, ← Algebra.smul_def] at this
       rw [Function.update_self, mulVec_mulVec, this, smul_mulVec]
     · have : ad L K u * ad L K t = ad L K t * ad L K u := by
-        rw [← sub_eq_zero, ← ad_bracket_eq_commutator, c t (Finset.mem_insert_self _ _) u (m768693 m')]
+        rw [← sub_eq_zero, ← ad_bracket_eq_commutator, c t (Finset.mem_insert_self _ _) u (hMemInsert m')]
         simp [ad_zero]
       rw [Function.update_of_ne (ne_of_mem_of_not_mem m' m), mulVec_mulVec, mul_aeval_eq_aeval_mul_of_intertwines this, ← mulVec_mulVec, w u m', mulVec_smul]
 theorem ext_of_forall (i : ∀ t ∈ O, PortIndex L s t) (c : ∀ t ∈ O, LaurentPoly L O 0 t) (h : ∀ χ x, LaurentPoly L O χ x → X *ᵥ x = Y *ᵥ x) : X = Y :=

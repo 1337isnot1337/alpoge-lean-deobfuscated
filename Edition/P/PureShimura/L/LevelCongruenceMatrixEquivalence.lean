@@ -166,8 +166,8 @@ theorem exists_scaled_trace_projection {e : SquareMatrix D.n ℂ} (al : ∀ i j,
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [hDataZ, cast_nat_smul, smul_smul, div_mul_cancel₀ _ (Nat.cast_ne_zero.2 (d0 i).ne')]
     rfl
-theorem consequence_of_common_and_shared (f670928 : scaleFactor5.AlgebraicIdempotentExists) (e2 : scaleFactor5.CompactProjectionLaws) (eq_zero_of_posDef_conj : LinearGroup.CorrespondenceCommutesWithCentralizer) (D : Datum2) : ∃ E, KernelProjector D E ∧ HasBoundedProjectiveCoords fun _ v => IsEquivariantProjection v E := by
-  obtain ⟨e, hElementCondition, al, cm, -⟩ := f670928 D
+theorem consequence_of_common_and_shared (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExists) (e2 : scaleFactor5.CompactProjectionLaws) (eq_zero_of_posDef_conj : LinearGroup.CorrespondenceCommutesWithCentralizer) (D : Datum2) : ∃ E, KernelProjector D E ∧ HasBoundedProjectiveCoords fun _ v => IsEquivariantProjection v E := by
+  obtain ⟨e, hElementCondition, al, cm, -⟩ := hIdempotentExists D
   obtain ⟨sq, hCommute29, -⟩ := e2 D e hElementCondition
   let r := Complex.ofRealHom.mapMatrix (m := Fin D.n)
   have hComplexMapMulVec : ∀ y, r e *ᵥ permutationTags y = permutationTags (e *ᵥ y) := fun y => funext fun i => (Complex.ofRealHom.map_mulVec e y i).symm

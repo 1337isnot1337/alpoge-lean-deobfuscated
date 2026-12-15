@@ -172,7 +172,7 @@ theorem exists_uniform_level_and_denominator (n κ : ℕ) (hKappaPos3 : 0 < κ) 
   choose P hP using fun i => exists_interpolating_polynomial (hConstraint i)
   choose x P' x1 scaled_C_zero_add_beta_le_C_zero_aux hFactorBound8 using fun i => scaleParameter s (hConstraint i) (fun b => (hWeight4 i b).1) (hP i)
   let r := fun i j => ∃ b b', b ≠ b' ∧ (θ (Q * (i + 1)) b * θ (Q * (j + 1)) b') ^ κ = (θ (Q * (i + 1)) b' * θ (Q * (j + 1)) b) ^ κ
-  obtain ⟨i, m768693, j, hJMemRange, hProd5, k⟩ : ∃ i ∈ Finset.range (B * (2 * c + 1) + 1), ∃ j ∈ Finset.range (B * (2 * c + 1) + 1), ¬ r i j ∧
+  obtain ⟨i, hIMemRange, j, hJMemRange, hProd5, k⟩ : ∃ i ∈ Finset.range (B * (2 * c + 1) + 1), ∃ j ∈ Finset.range (B * (2 * c + 1) + 1), ¬ r i j ∧
       ∀ q : PrimesAwayFromP p, ¬ q.1.1 ∣ F (Q * (i + 1)) * F (Q * (j + 1)) → densityProperty q 1 (toAdelicUnits p ((x i ^ κ)⁻¹ * x j ^ κ)).1 := by_contra fun no => by
     have d : ∀ j, {i | r i j}.encard ≤ c := fun j => (hEncardLe j).trans' (Set.encard_le_encard_of_injOn (f := fun i => Q * (i + 1))
       (fun i m => ⟨dvd_of_hat_eq_zero i, m⟩) fun _ _ _ _ e => Nat.succ_injective (Nat.eq_of_mul_eq_mul_left (by omega) e))
@@ -185,11 +185,11 @@ theorem exists_uniform_level_and_denominator (n κ : ℕ) (hKappaPos3 : 0 < κ) 
     rw [Finset.card_range] at this
     omega
   have hTwoLeQBM : 2 ≤ Q * B * m := hTwoLeQ.trans ((Nat.le_mul_of_pos_right _ hBPos).trans (Nat.le_mul_of_pos_right _ m0))
-  have hIndexedPowBound : ∀ i ∈ Finset.range (B * (2 * c + 1) + 1), (Q * (i + 1) * m) ^ c ≤ (Q * B * m) ^ ((2 * c + 3) * c) := fun i m768693 => by
+  have hIndexedPowBound : ∀ i ∈ Finset.range (B * (2 * c + 1) + 1), (Q * (i + 1) * m) ^ c ≤ (Q * B * m) ^ ((2 * c + 3) * c) := fun i hIMemRange => by
     rw [pow_mul, pow_succ]
     refine Nat.pow_le_pow_left (le_trans ?_ (Nat.mul_le_mul_right _ (Nat.lt_pow_self hTwoLeQBM).le)) _
     rw [show (2 * c + 2) * (Q * B * m) = Q * (B * (2 * c + 1) + B) * m by ring]
-    have := Finset.mem_range.1 m768693
+    have := Finset.mem_range.1 hIMemRange
     exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (by omega))
   generalize Q * B * m = Y at hTwoLeQBM hIndexedPowBound
   have hOneLeY : (1 : ℝ) ≤ Y := by exact_mod_cast one_le_two.trans hTwoLeQBM
@@ -207,9 +207,9 @@ theorem exists_uniform_level_and_denominator (n κ : ℕ) (hKappaPos3 : 0 < κ) 
       obtain ⟨a1, a2⟩ := (hWeight4 i ⟨b, m⟩).2 _ (.inr rfl)
       obtain ⟨hLeftCondition, hRightCondition⟩ := (hWeight4 j ⟨b, m⟩).2 _ (.inl rfl)
       rw [e ⟨b, m⟩, norm_pow, norm_mul, pow_mul, pow_mul, pow_two]
-      exact ⟨(a1.mul hLeftCondition).pow κ, pow_le_pow_left₀ (by positivity) (mul_le_mul (a2.trans (by exact_mod_cast hIndexedPowBound i m768693)) (hRightCondition.trans (by exact_mod_cast hIndexedPowBound j hJMemRange)) (norm_nonneg _) (by positivity)) κ⟩
+      exact ⟨(a1.mul hLeftCondition).pow κ, pow_le_pow_left₀ (by positivity) (mul_le_mul (a2.trans (by exact_mod_cast hIndexedPowBound i hIMemRange)) (hRightCondition.trans (by exact_mod_cast hIndexedPowBound j hJMemRange)) (norm_nonneg _) (by positivity)) κ⟩
   refine ⟨_, Δ, mul_pos (f1 i) (f1 j), (f2 i).coprime_mul_right_right.mul_left (f2 j).coprime_mul_right_right,
-    (Nat.mul_le_mul ((hCombined3 i).trans (hIndexedPowBound i m768693)) ((hCombined3 j).trans (hIndexedPowBound j hJMemRange))).trans ((pow_add _ _ _).symm.trans_le
+    (Nat.mul_le_mul ((hCombined3 i).trans (hIndexedPowBound i hIMemRange)) ((hCombined3 j).trans (hIndexedPowBound j hJMemRange))).trans ((pow_add _ _ _).symm.trans_le
       (Nat.pow_le_pow_right (by omega) (le_trans (by have := Nat.le_mul_of_pos_right ((2 * c + 3) * c * 2) hKappaPos3; omega) (Nat.le_mul_of_pos_right _ (Nat.succ_pos _))))), d0, ?_, ?_⟩
   · refine (show Δ ≤ (2 * Y ^ ((2 * c + 3) * c * 2 * κ)) ^ (n * n) by exact_mod_cast d1).trans ?_
     rw [pow_mul _ (_ + 1), pow_succ' Y]

@@ -213,19 +213,19 @@ theorem eval2 {m : T.termModel} {V : ValuationSubring ℂ} {σ : Type} [Finite �
   have e : l.comp (MvPolynomial.map (residue O)) = r.comp ψ := MvPolynomial.ringHom_ext
     (fun c => by simp only [l, RingHom.comp_apply, MvPolynomial.map_C, MvPolynomial.eval₂Hom_C]; rfl)
     fun i => by simp only [l, RingHom.comp_apply, MvPolynomial.map_X, MvPolynomial.eval₂Hom_X']
-  have m768693 := MvPolynomial.map_injective (σ := σ) O.subtype Subtype.val_injective
+  have hMapInjective := MvPolynomial.map_injective (σ := σ) O.subtype Subtype.val_injective
   have li : Function.Injective l := (injective_iff_map_eq_zero l).2 fun G k => by
     obtain ⟨G, rfl⟩ := hMapSurj G
     obtain ⟨c, hc, b, hb, k1_2⟩ := exists_scalar_factor_of_mem_ideal ((hr.1 (ψ G)).1 ((RingHom.congr_fun e G).symm.trans k))
     replace k1_2 : φ' G = algebraMap AlgNumbers T.R c.1 * b := k1_2
     by_cases c0 : c.1 = 0
-    · have : G = 0 := (hInjective.comp m768693) (show φ' G = φ' 0 by rw [k1_2, c0, map_zero, map_zero, zero_mul])
+    · have : G = 0 := (hInjective.comp hMapInjective) (show φ' G = φ' 0 by rw [k1_2, c0, map_zero, map_zero, zero_mul])
       rw [this, map_zero]
     have k2 : φ (.C c.1⁻¹ * MvPolynomial.map O.subtype G) = b := by
       rw [map_mul, show φ (MvPolynomial.map O.subtype G) = _ from k1_2, show φ (.C c.1⁻¹) = algebraMap AlgNumbers T.R c.1⁻¹ by simp [φ],
         ← mul_assoc, ← map_mul, inv_mul_cancel₀ c0, map_one, one_mul]
     obtain ⟨G', hGLift⟩ := norm2 O φ hInjective _ (k2 ▸ iA b hb)
-    have : G = .C c * G' := (hInjective.comp m768693) (show φ' G = φ' _ by
+    have : G = .C c * G' := (hInjective.comp hMapInjective) (show φ' G = φ' _ by
       rw [map_mul, hMapC, k1_2, ← k2, ← hGLift]; rfl)
     rw [this, map_mul, MvPolynomial.map_C, (residue_eq_zero_iff c).2 hc, map_zero, zero_mul]
   refine ⟨Q'.derivative.eval₂ ψ θ, by rw [hEvalComm, ae, eval₂_eq_eval_map, ← derivative_map, ← derivative_map, eq], d2,

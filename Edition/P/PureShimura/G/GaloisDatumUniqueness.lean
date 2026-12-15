@@ -66,7 +66,7 @@ theorem slotDegree (d : HasBoundedDuplicationModel D) (h : γ ∈ D.level2 3) : 
   exact (certificateBoxes_inv_cancel cn h hx).symm
 
 include idealUnit
-theorem congruent_data_compare (f670928 : CompactProjectionLaws) (intervalProjection2 : LocalImmersionStatement) {r : ℕ} {θ θ' : Vec2 D.n ℝ → Fin r → ℂ} (B : ExpansionTermIndex 3 k θ) {e : SquareMatrix D.n ℝ} (hEmbedding6 : IsCompactFactorProjection D e) {c d : HasBoundedDuplicationModel D}
+theorem congruent_data_compare (hProjLaws : CompactProjectionLaws) (intervalProjection2 : LocalImmersionStatement) {r : ℕ} {θ θ' : Vec2 D.n ℝ → Fin r → ℂ} (B : ExpansionTermIndex 3 k θ) {e : SquareMatrix D.n ℝ} (hEmbedding6 : IsCompactFactorProjection D e) {c d : HasBoundedDuplicationModel D}
     (hRowCurrent : K.IsComponentwiseRelated c k θ θ') (hσ : d.σ = c.σ) (hy : d.y' = c.y') (hRowNext : K.IsComponentwiseRelated d k θ θ') : (∃ β ∈ D.level2 3, d.y = act2 β c.y) ∧
     ∀ β ∈ D.level2 3, d.y = act2 β c.y → K.lam d ^ k = K.lam c ^ k ∧
       c.h * (e.map ofReal).map c.σ = d.h * domainActionMatrix D β * (e.map ofReal).map c.σ ∧
@@ -104,7 +104,7 @@ theorem congruent_data_compare (f670928 : CompactProjectionLaws) (intervalProjec
     ((hMTwo.comp pr).pow k) (pow_ne_zero k ((cn D).1 _ ta _ c.ok.1 _ tr).1))).prodMk_nhds (cd.comp mt)
   rw [μ1] at hTendsto
   have a' := integral_automorph_props (isAut_of_mem_congruence (inv_mem hβ))
-  have fx := ((f670928 D e hEmbedding6).2.2.2 _ c.ok.1).2 (domainActionMatrix D β⁻¹ * t.h) ⟨by rw [det_mul]; exact a'.1.1.mul ta.1, L.harm.mul a'.1.2 ta.2⟩ (by
+  have fx := ((hProjLaws D e hEmbedding6).2.2.2 _ c.ok.1).2 (domainActionMatrix D β⁻¹ * t.h) ⟨by rw [det_mul]; exact a'.1.1.mul ta.1, L.harm.mul a'.1.2 ta.2⟩ (by
     filter_upwards [T1.eventually hΨ, hTendsto.eventually hΨ, hθ, pr.eventually (m1 _ univ_mem), self_mem_nhdsWithin]
       with x e1 e2 e3 eventually_chart_bound hx
     have eventually_chart_bound : N.movesTo D t.h x (modularAction D t.h x) := (eventually_chart_bound ta).1
@@ -119,7 +119,7 @@ theorem congruent_data_compare (f670928 : CompactProjectionLaws) (intervalProjec
     rwa [arithmeticAction_inv_apply] at this)
   have he : t.h * e.map ofReal = domainActionMatrix D β * e.map ofReal := by
     conv_rhs => rw [← fx, ← mul_assoc, ← mul_assoc, show domainActionMatrix D β * domainActionMatrix D β⁻¹ = 1 from (HermitianTransfer.B.cast_integral_matrix_inv_products β).1, one_mul]
-  have hm := fun x hx => ((f670928 D e hEmbedding6).2.2.2 x hx).1 _ _ he
+  have hm := fun x hx => ((hProjLaws D e hEmbedding6).2.2.2 x hx).1 _ _ he
   rw [(hm _ c.ok.1).2, mul_div_cancel₀ _ (pow_ne_zero k (finite_coord_valuations_below_one cn a c.ok.1).1)] at μ1
   have Λ : d.σ (K.lam t) * K.lam d = K.lam c := by rw [hTSeventh, map_mul, hOneLeITwo, RingEquiv.apply_symm_apply, mul_assoc, hSecondCubicLe, mul_one]
   have hMapSymm : ∀ A : SquareMatrix D.n ℂ, (A.map d.σ.symm).map d.σ = A := fun A => Matrix.ext fun _ _ => d.σ.apply_symm_apply _
@@ -132,10 +132,10 @@ theorem congruent_data_compare (f670928 : CompactProjectionLaws) (intervalProjec
     refine hFiberEq4 _ _ _ _ ((hTrace _ _ _).2 ⟨((hBlockEnd D K d).2.2.2.1 _ _ _ h).1, eventually_mem_nhdsWithin.mono fun x hx => ?_⟩) h
     rw [pow_mul, μ1, one_pow, one_smul, effective_etale_lifting_of_growth, (hm x hx).1, (hm x hx).2, lifted_action_eq K hcLe2 hβ hx, EntrywiseAnalyticAt.certificateBoxes]
 
-theorem unique_up_to_congruence (f670928 : CompactProjectionLaws) (intervalProjection2 : LocalImmersionStatement) : PolyGrowthCongruentIsUnipotent := fun D K k r θ B e c d θ' hEmbedding6 hRowCurrent hσ hy hRowNext => by
-  obtain ⟨⟨β, h, b⟩, a⟩ := congruent_data_compare K cn idealUnit hcLe2 hBlockEnd f670928 intervalProjection2 B hEmbedding6 hRowCurrent hσ hy hRowNext
+theorem unique_up_to_congruence (hProjLaws : CompactProjectionLaws) (intervalProjection2 : LocalImmersionStatement) : PolyGrowthCongruentIsUnipotent := fun D K k r θ B e c d θ' hEmbedding6 hRowCurrent hσ hy hRowNext => by
+  obtain ⟨⟨β, h, b⟩, a⟩ := congruent_data_compare K cn idealUnit hcLe2 hBlockEnd hProjLaws intervalProjection2 B hEmbedding6 hRowCurrent hσ hy hRowNext
   obtain ⟨a1, a2, a3⟩ := a β h b
-  exact ⟨a1, β, h, b, a2, fun j f f' => ⟨a3 j f f', fun i => (j_left_iff_eventuallyEq K hBlockEnd (((congruent_data_compare K cn idealUnit hcLe2 hBlockEnd f670928 intervalProjection2 B hEmbedding6 hRowNext hσ.symm hy.symm hRowCurrent).2
+  exact ⟨a1, β, h, b, a2, fun j f f' => ⟨a3 j f f', fun i => (j_left_iff_eventuallyEq K hBlockEnd (((congruent_data_compare K cn idealUnit hcLe2 hBlockEnd hProjLaws intervalProjection2 B hEmbedding6 hRowNext hσ.symm hy.symm hRowCurrent).2
     β⁻¹ (inv_mem h) (by rw [b, arithmeticAction_inv_apply])).2.2 j _ _ i)).2 (eventually_mem_nhdsWithin.mono fun x hx => certificateBoxes_inv_cancel cn h hx)⟩⟩
 
 end PureShimura2.scaleFactor5.Ab

@@ -87,10 +87,10 @@ theorem level3_orbit_relation_criterion_holds : Level3OrbitRelationCriterion := 
   rw [k x i c.2.1 l, k x' i c'.2.1 l, ← mul_assoc, div_mul_cancel₀ _ (left_ne_zero_of_mul (k x' i c'.2.1 n ▸ n0)), mul_pow, ← mul_sub,
     ← Finset.prod_pow]
   exact valuation_mul_lt_one_right (pow_mem (pt.1 _) p) (prod_sub_prod_valuation_lt_one fun j => ⟨c'.2.2.1 _, pow_mem (c.2.2.1 _) p, h _⟩)
-theorem reduction_step3 (f670928 : scaleFactor5.AlgebraicIdempotentExists) (e2 : scaleFactor5.CompactProjectionLaws) : Level3FrobFrameAssembly := by
+theorem reduction_step3 (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExists) (e2 : scaleFactor5.CompactProjectionLaws) : Level3FrobFrameAssembly := by
   rintro _ _ hBaseLemma exists_model_with_given_periods fieldInput2 hStepLemma progression2 size2 mk rec hDown2 S al D c 𝔱 _ T o m hundred_le_lam M0 hCubeMul is rfl
   obtain ⟨x₀, rfl, r⟩ := (exists_model_with_given_periods D _ 3 T o m M0 hCubeMul is).1 c (progression2 D c 𝔱 hundred_le_lam).1
-  obtain ⟨E, ev⟩ := exists_consistentBlockSum_bounded f670928 e2 hBaseLemma exists_model_with_given_periods size2 mk is
+  obtain ⟨E, ev⟩ := exists_consistentBlockSum_bounded hIdempotentExists e2 hBaseLemma exists_model_with_given_periods size2 mk is
   refine splitData_mono_imp (splitData_and (splitData_and (rec D (S.C D) _ 𝔱 ⟨S⟩ hundred_le_lam).1.2 (hDown2 S al D _ 𝔱 3 T o m hundred_le_lam M0 hCubeMul is))
     (splitData_and (valData_to_split ev) (bounded_coords_of_special_point fieldInput2 hStepLemma is r (progression2 D _ 𝔱 hundred_le_lam).1).2)) ?_
   rintro p v hp ⟨⟨rc, hRcCond⟩, ev, fx⟩ δ x y i ty projectiveNumerator hOneLeZ2 pt h σ y' u F n N j k

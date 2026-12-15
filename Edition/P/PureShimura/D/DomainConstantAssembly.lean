@@ -22,13 +22,13 @@ def GradedFamilyReduction : Prop := CoordinateDenominatorBound → poincareSerie
 
 theorem domain_constant_bound_of_components (w : WeylCompleteReducibility) (r : TraceFormReductiveCriterionAlgClosed) (fx : UniformConjugationBound) (size2 : LogarithmExistence) (pr : ChainPropagationBound) (lc : jacobsonEtaleLiftsUnderLocalization) (pl : CoordinateDenominatorBound) (hSurj12 : poincareSeriesConvergence) (re : NormalizerConjugation) (sp : ModPSpanWitness)
     (hFlatRep : GaloisTransportOfRealizations) (hAuxInput13 : LinearGroup.SelfCorrespondencePreservesLeafSpace) (powAct : GaloisTransportOfLieDomains) (hFixed7 : GaloisTransportOfHomomorphisms) (t1 : StabilizerFixesCentralizerModLevel) (en : Top.boundedAffineSubspaceLift) (s0 : LinearGroup.SiegelModelExists) (ch : E.BoundedFrobeniusPrime) (hPolyLift2 : PadicFrobeniusLift.CoordinateDenominatorBound)
-    (coordWeight : E.AdicNormalSubgroupNonvanishing) (exists_model_with_given_periods : SourceHypotheses.uniformPrimeForSubspacePoints) (hrZeroCond : factorial_power_intertwined_mod_subgroup S) (ht : SourceHypotheses.UnipotentClosureVanishing S) (rk : GeometricPointStabilizers.LAdicLieSpanContains S) (hZero5 : GeometricPointStabilizers.EffectiveConductorInertiaBound S) (m768693 : E.DiscriminantBoundOfDefinition S)
+    (coordWeight : E.AdicNormalSubgroupNonvanishing) (exists_model_with_given_periods : SourceHypotheses.uniformPrimeForSubspacePoints) (hrZeroCond : factorial_power_intertwined_mod_subgroup S) (ht : SourceHypotheses.UnipotentClosureVanishing S) (rk : GeometricPointStabilizers.LAdicLieSpanContains S) (hZero5 : GeometricPointStabilizers.EffectiveConductorInertiaBound S) (hDiscBound : E.DiscriminantBoundOfDefinition S)
     (go : E.unipotentGrowth S) (ce : GeometricPointStabilizers.ValuationCenterCountBound S) (hExtStab : E.uniformPeriodWitnessBound S) (a : modelDescentFromInputs S) (b : ladicLieAlgebraFromInputs S) (g : TorsionGenerationReduction S) (t : RationalTorsionReduction S)
     (f : primitiveElementBoundFromInputs S) (c : ValuationCenterFromZeroFree S) (l : GradedFamilyReduction S) (e : kernelLevelFromProductAndThetaBounds S) : Top.DomainConstantBound S :=
   have a := a w pr hFlatRep hAuxInput13
   have b := b size2 powAct hFixed7 t1 hAuxInput13 en hrZeroCond
   have g := g w r fx size2 pl hSurj12 re sp hFlatRep s0 ht rk a b
-  have t := t size2 ch hPolyLift2 coordWeight exists_model_with_given_periods hZero5 m768693 go ce hSurj12 b g
+  have t := t size2 ch hPolyLift2 coordWeight exists_model_with_given_periods hZero5 hDiscBound go ce hSurj12 b g
   e hSurj12 hExtStab (c pl hSurj12 t) (l pl hSurj12 re sp lc hAuxInput13 hExtStab a g t (f w pl g t))
 
 end PureShimura2.BinaryPolynomial2

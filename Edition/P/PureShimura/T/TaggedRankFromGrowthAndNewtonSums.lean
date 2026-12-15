@@ -86,7 +86,7 @@ theorem extended_group_law_consequences {S : Scheme2} (cn : EntrywiseAnalyticAt.
       fun a e => Fintype.linearIndependent_iff.1 i a (ext fun y t => by
         rw [hom hHomogeneous12 _ l k _ (sum_mem fun i _ => Submodule.smul_mem _ _ (m i)), map_zero]
         exact mul_eq_zero_of_right _ (by simpa [subst_computed_eq_eval_one y.2] using congrFun e y)))
-  obtain ⟨I, _, ε, -, ⟨i₀, e₀⟩, f670928⟩ := exists_trace_decomposition (w := w) cn height_bound_of_offdiag hHomogeneous12 ⟨lv.1, lv.2.1, hRouting, le_rfl⟩
+  obtain ⟨I, _, ε, -, ⟨i₀, e₀⟩, hTraceSpan⟩ := exists_trace_decomposition (w := w) cn height_bound_of_offdiag hHomogeneous12 ⟨lv.1, lv.2.1, hRouting, le_rfl⟩
   have en := (le_dimension D).trans hArg
   have y2 := hLevel.2.1
   refine ⟨Δ * 3 ^ D.n ^ 2 * w ^ W.expTwoPiIDeriv D * (W.expTwoPiIDeriv D + 2) ^ (W.expTwoPiIDeriv D + 1), le_trans ?_ (hc Y y2), fun f _ => finiteRank_of_dimension_bound hDelta w0 ?_
@@ -102,10 +102,10 @@ theorem extended_group_law_consequences {S : Scheme2} (cn : EntrywiseAnalyticAt.
   · exact ((Submodule.iSup_mul _ _).trans_le (iSup_le fun i => (Submodule.mul_iSup _ _).trans_le (iSup_le fun j =>
       Submodule.mul_le.2 fun a u b v => Submodule.mem_iSup_of_mem _ (hOther.inducedMap.2.2 i j a u b v)))) (Submodule.mul_mem_mul u v)
   replace m : r ∈ Point3 M w (D.level2 M) k := Submodule.span_mono (by exact fun _ ⟨f, a, b⟩ => ⟨f, GeometricPointStabilizers.hFamilyBound2.weighted_sections_antitone lv.2.2.1 a, b⟩) m
-  choose v hWitness using (f670928 k r m).2
+  choose v hWitness using (hTraceSpan k r m).2
   refine ⟨_, Multiset.mem_map.2 ⟨i₀, Finset.mem_univ_val _, ext fun y t => (hWitness i₀ y t).trans (e₀ k r m y t)⟩,
     coeff_charpoly_mem _ v fun j => ?_⟩
-  obtain ⟨u, u1, hUSpec⟩ := (f670928 _ _ (pow_mem_graded4 hDelta m j)).1
+  obtain ⟨u, u1, hUSpec⟩ := (hTraceSpan _ _ (pow_mem_graded4 hDelta m j)).1
   exact (ext fun y t => by simp only [hUSpec, map_sum, map_pow, hWitness] : u = ∑ i, v i ^ j) ▸ Submodule.mem_iSup_of_mem _ u1
 
 end PureShimura2.Auxiliary56.A

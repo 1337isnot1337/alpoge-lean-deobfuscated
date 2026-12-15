@@ -229,7 +229,7 @@ theorem exists_rescaled_relation_of_hypotheses {maxBound3 : ℕ} (hSpecial5 : Pu
   obtain ⟨k, hIgnore, v, degree, binaryEncode, hV⟩ : SizeAtMost2 E radius17 3 (s 13) (s 3) fun y => HasBoundedRepresentative (s 23) (extAux y) := pE 12
   change CoordinateRankEmbedding E 3 gens extAux (s 2) at hE
   change CoordinateRankEmbedding D M w z (s 2) at hLevel18
-  obtain ⟨A, iA, n746359⟩ := aeval_mul_of_eigen E _ _ radius17 hECondition hScaleVarBound.2.1 hScaleVarBound.2.2.1 hScaleVarBound.2.2.2.1 (E.level2 3) 1 k v ⟨le_rfl, by simp, by simp⟩ ⟨mem_coefficientSpace_iff2.2 degree, binaryEncode⟩
+  obtain ⟨A, iA, hFormNeZero⟩ := aeval_mul_of_eigen E _ _ radius17 hECondition hScaleVarBound.2.1 hScaleVarBound.2.2.1 hScaleVarBound.2.2.2.1 (E.level2 3) 1 k v ⟨le_rfl, by simp, by simp⟩ ⟨mem_coefficientSpace_iff2.2 degree, binaryEncode⟩
   replace iA : hPowDiv2.neatCompatibleMonoid E (s 4) A := ⟨iA.1, iA.2.1, hDivMulLe.GaloisTransferData.denomBound_mono iA.2.2 (Q.p 3 4 (by omega))⟩
   have hLevelAux := bp.2.2.2.2.1
   have hNatAbsCastLe := hLevelAux2.2.2.2.2.1

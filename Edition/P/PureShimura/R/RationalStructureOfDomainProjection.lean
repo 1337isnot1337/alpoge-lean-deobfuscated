@@ -51,18 +51,18 @@ theorem ad_kills_of_killing_orthogonal (h : ∀ y ∈ D.X, w ⬝ᵥ killingMatri
     have := this.unique (hasDerivAt_const _ _)
     rw [zero_smul, NormedSpace.exp_zero, one_mulVec, ← dotProduct_mulVec] at this
     rw [killing_ad_mulVec_left, ad_mul_vec_antisymm y v, mulVec_neg, dotProduct_neg, this, neg_zero, neg_zero])
-theorem ad_mul_proj_eq (f670928 : CompactProjectionLaws) (h : IsCompactFactorProjection D e) (v : Vec2 D.n ℝ) : ad D.L ℝ v * e = ad D.L ℝ (e *ᵥ v) :=
+theorem ad_mul_proj_eq (hProjLaws : CompactProjectionLaws) (h : IsCompactFactorProjection D e) (v : Vec2 D.n ℝ) : ad D.L ℝ v * e = ad D.L ℝ (e *ᵥ v) :=
   Matrix.map_injective ofReal_injective (by
-    have := ((f670928 D e h).2.1 (permutationTags v)).2
+    have := ((hProjLaws D e h).2.1 (permutationTags v)).2
     rw [← complexify_mulVec2, ad_complexify, ad_complexify] at this
     exact (Matrix.map_mul (f := ofRealHom)).trans this)
-theorem mulVec_eq_zero_of_ad_kill (f670928 : CompactProjectionLaws) (h : IsCompactFactorProjection D e) (k : ∀ y ∈ D.X, ad D.L ℝ y *ᵥ w = 0) : e *ᵥ w = 0 :=
+theorem mulVec_eq_zero_of_ad_kill (hProjLaws : CompactProjectionLaws) (h : IsCompactFactorProjection D e) (k : ∀ y ∈ D.X, ad D.L ℝ y *ᵥ w = 0) : e *ᵥ w = 0 :=
   eq_zero_of_ad_eq_zero D.mem (mulVec_injective (funext fun v => by
-    rw [← ad_mul_proj_eq f670928 h, ← mulVec_mulVec, zero_mulVec]
+    rw [← ad_mul_proj_eq hProjLaws h, ← mulVec_mulVec, zero_mulVec]
     exact Submodule.span_le (p := LinearMap.ker (ad D.L ℝ w).mulVecLin) |>.2 (fun y hy =>
       (ad_mul_vec_antisymm w y).trans (neg_eq_zero.2 (k y hy))) (h.2 v).1))
-theorem proj_unique (f670928 : CompactProjectionLaws) (h : IsCompactFactorProjection D e) {e'} (h' : IsCompactFactorProjection D e') : e = e' := mulVec_injective (funext fun v => by
-  have := mulVec_eq_zero_of_ad_kill f670928 h (h'.2 v).2
+theorem proj_unique (hProjLaws : CompactProjectionLaws) (h : IsCompactFactorProjection D e) {e'} (h' : IsCompactFactorProjection D e') : e = e' := mulVec_injective (funext fun v => by
+  have := mulVec_eq_zero_of_ad_kill hProjLaws h (h'.2 v).2
   rw [mulVec_sub, sub_eq_zero] at this
   exact this.trans (Submodule.span_le (p := LinearMap.eqLocus e.mulVecLin LinearMap.id) |>.2 h.1 (h'.2 v).1))
 abbrev ι {n : ℕ} : SquareMatrix n ℚ →+* SquareMatrix n ℂ := (Rat.castHom ℂ).mapMatrix
@@ -74,7 +74,7 @@ theorem matrix_ext_on_basis {n : ℕ} {A B : SquareMatrix n ℂ} (h : ∀ j, A *
     rw [← show permutationTags (countable_algebraicClosure_rat (Pi.single j 1)) = Pi.single j 1 from funext fun k => by
       by_cases e : k = j <;> simp [permutationTags, countable_algebraicClosure_rat, e]]
     exact h j
-theorem consequence_of_common_and_shared (overflow_le_bucket_capacity : F.SpecialLieStructure) (f670928 : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (h : IsCompactFactorProjection D e) {U : ShiftedBaseIndex D.n} (t : D.IsMinimalLie U D.y₀) (s : D.scheme_bound_of_auxiliary_inputs U D.y₀ = D.X) :
+theorem consequence_of_common_and_shared (overflow_le_bucket_capacity : F.SpecialLieStructure) (hIdempotentExists : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (h : IsCompactFactorProjection D e) {U : ShiftedBaseIndex D.n} (t : D.IsMinimalLie U D.y₀) (s : D.scheme_bound_of_auxiliary_inputs U D.y₀ = D.X) :
     ∃ π : SquareMatrix D.n ℚ, (∀ v, π *ᵥ v ∈ U) ∧ e.map ofReal * ι π = e.map ofReal ∧ (∀ v, e *ᵥ countable_algebraicClosure_rat v = 0 → π *ᵥ v = 0) ∧
       (∀ B B', e.map ofReal * ι B = e.map ofReal * ι B' → π * B = π * B') ∧
       ∀ v, π * ad D.L ℚ v = ad D.L ℚ v * π ∧ ad D.L ℚ (π *ᵥ v) = π * ad D.L ℚ v := by
@@ -96,7 +96,7 @@ theorem consequence_of_common_and_shared (overflow_le_bucket_capacity : F.Specia
     rw [show countable_algebraicClosure_rat (Pi.single j 1 - u j) = countable_algebraicClosure_rat _ - countable_algebraicClosure_rat _ from funext fun _ => Rat.cast_sub _ _, mulVec_sub, sub_eq_zero] at this
     rw [← mulVec_mulVec, ratCast_mulVec_complexify, hπ, ← complexify_mulVec2, ← complexify_mulVec2, this]
   have hStep16 : ∀ v v', e.map ofReal *ᵥ permutationTags (countable_algebraicClosure_rat v) = e.map ofReal *ᵥ permutationTags (countable_algebraicClosure_rat v') → π *ᵥ v = π *ᵥ v' := fun v v' k => by
-    obtain ⟨e', a, -, -, b⟩ := f670928 D
+    obtain ⟨e', a, -, -, b⟩ := hIdempotentExists D
     refine sub_eq_zero.1 ((b U t s).1 _ (sub_mem (p1 v) (p1 v')) ?_)
     rw [← p2, ← mulVec_mulVec, ← mulVec_mulVec, ratCast_mulVec_complexify, ratCast_mulVec_complexify, ← complexify_mulVec2, ← complexify_mulVec2] at k
     rw [← proj_unique flip_conjugate_holds h a, show countable_algebraicClosure_rat (π *ᵥ v - π *ᵥ v') = countable_algebraicClosure_rat _ - countable_algebraicClosure_rat _ from funext fun _ => Rat.cast_sub _ _, mulVec_sub,
@@ -127,15 +127,15 @@ theorem consequence_of_common_and_shared (overflow_le_bucket_capacity : F.Specia
     (mulVec_zero _), transpose_mul_killingForm_comm, fun v => ⟨hAdComm v, mulVec_injective (funext fun z => by
       rw [ad_mul_vec_antisymm, mulVec_mulVec, ← hAdComm, ← mulVec_mulVec, ← mulVec_mulVec, ad_mul_vec_antisymm z, mulVec_neg, neg_neg])⟩⟩
 
-theorem mul_eq_smul_one_of_reverse (overflow_le_bucket_capacity : F.SpecialLieStructure) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (rowSchedule : spanCondition) (scale2 : powerSumNonvanishing) (f670928 : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (ch : LocalChartsExist) (hBlockEnd : ConjugationDataLaws) : IsogenyImageLevelCompatibility := by
+theorem mul_eq_smul_one_of_reverse (overflow_le_bucket_capacity : F.SpecialLieStructure) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (rowSchedule : spanCondition) (scale2 : powerSumNonvanishing) (hIdempotentExists : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (ch : LocalChartsExist) (hBlockEnd : ConjugationDataLaws) : IsogenyImageLevelCompatibility := by
   intro D e c Γ h σ1 hc hcAux hΓ
   obtain ⟨U, t, s, sp⟩ := rowSchedule D 3 three_pos dvd_rfl
-  obtain ⟨π, p1, p2, hStep16, transpose_mul_killingForm_comm, hKillingInv⟩ := consequence_of_common_and_shared overflow_le_bucket_capacity f670928 flip_conjugate_holds h t s
+  obtain ⟨π, p1, p2, hStep16, transpose_mul_killingForm_comm, hKillingInv⟩ := consequence_of_common_and_shared overflow_le_bucket_capacity hIdempotentExists flip_conjugate_holds h t s
   obtain ⟨K⟩ := ch D
   have tr := ((hBlockEnd D K c).2.2.2.2.2.2.2.2.1 σ1).1
   obtain ⟨e1, e2, -⟩ := flip_conjugate_holds D e h
   have hGammaMem : ∀ γ ∈ D.level2 3, ι (castMap2 γ) = domainActionMatrix D γ ∧ e.map ofReal * domainActionMatrix D γ = domainActionMatrix D γ * e.map ofReal := fun γ m => by
-    obtain ⟨e', a, -, b, -⟩ := f670928 D
+    obtain ⟨e', a, -, b, -⟩ := hIdempotentExists D
     have := congrArg (·.map ofRealHom) (b _ ((cn D).2.2.1 γ (((canonical_heights_holds3 D 3).1 γ).1 m).1))
     simp only [Matrix.map_mul, ← proj_unique flip_conjugate_holds h a] at this
     refine ⟨Matrix.ext fun _ _ => Rat.cast_intCast _, ?_⟩

@@ -40,7 +40,7 @@ theorem exists_frobenius_extension_of_charts (auxInput5 : ChartDerivationBasis) 
       (le_antisymm (fun _ u => PureShimura2.IsPrimrecBoundedIndex.span_le_comap j u) fun r u => mem_span_singleton.2 (o.hom_isSaturated a _ (mem_span_singleton.1 u))))
     exact ⟨T', _, χ, _, a.comp d, (Finset.forall_mem_insert _ _ _).2 ⟨⟨y, f⟩, fun l u => (b l u).elim fun v e =>
       ⟨k.comp v, by rw [RingHom.comp_assoc, e, RingHom.comp_assoc]⟩⟩⟩
-theorem constantCoeff_compat (f670928 : EtaleDiagonalIdempotent) (cl : SubgroupClosureAndRationality) {t : Fin m → R}
+theorem constantCoeff_compat (hEtaleIdempotent : EtaleDiagonalIdempotent) (cl : SubgroupClosureAndRationality) {t : Fin m → R}
     (intervalProjection2 : ∃ f : MvPolynomial (Fin m) (ZMod p) →+* R ⧸ pIdeal p R, f.Etale ∧ ∀ i, f (X i) = mk _ (t i))
     (un : ∀ x x' : R →+* W, AsympMonotone (pIdeal p W) x x' → (∀ i, x' (t i) = x (t i)) → x' = x) {x : R →+* U.S} (k : ∀ i, x (t i) = U.t i) {κ : Type}
     (y : U.S →+* O) (pa : TorsionApproximation p O) (q : (pIdeal p O).IsMaximal) (v : κ → O) (𝒪 : (R →+* W) → (κ → W) → Prop) (i : ℕ)
@@ -48,7 +48,7 @@ theorem constantCoeff_compat (f670928 : EtaleDiagonalIdempotent) (cl : SubgroupC
       (p : O) ^ i ∣ f.eval₂ (y.comp U.j) (Sum.elim (y.comp x) v)) (F : MvPolynomial κ U.S)
     (hF : ∀ z ∈ U.coefficientSpace, ∀ o, 𝒪 (z.comp x) o → (p : W) ^ i ∣ F.eval₂ z o) : (p : O) ^ i ∣ F.eval₂ y v := by
   obtain ⟨f, f1, f2⟩ := intervalProjection2
-  obtain ⟨n, a, b, e1, e2⟩ := f670928 _ _ f f1
+  obtain ⟨n, a, b, e1, e2⟩ := hEtaleIdempotent _ _ f f1
   obtain ⟨a, rfl⟩ := (Ideal.Quotient.mk_surjective (I := pIdeal p R)).comp_left a
   obtain ⟨b, rfl⟩ := (Ideal.Quotient.mk_surjective (I := pIdeal p R)).comp_left b
   have ev : ∀ {A : Type} [CommRing A] (z : U.S →+* A) (ξ : R →+* A) o, ((∑ l, C (x (a l)) * X (.inl (b l))) ^ i * rename Sum.inr F).eval₂ z
@@ -90,7 +90,7 @@ theorem chart_point_eq_of_close_coords (w : boundedFiberWitnesses) (m : a ∈ e.
     fun i => Witness.congMod_refl x (a.t i)).unique ⟨h, k⟩ ⟨Witness.congMod_refl x, fun _ => rfl⟩
 def PairConsistency2 : Prop := forAllLargePrimeData fun {_ _ p _} e _ => ForAllCoprimeLevels e fun {L} a => ∀ a' ∈ e.𝒜 L, ∀ N κ (O : Type) [CommRing O] (j : e.W →+* O) x x' Γ, TorsionApproximation p O →
   (pIdeal p O).IsMaximal → exponentialTransportMatrix e N a a' κ j x x' Γ → pairConsistencyIndicator e a' j x'
-theorem adjusted_implies_pair_consistency (w : boundedFiberWitnesses) (f670928 : EtaleDiagonalIdempotent) (cl : SubgroupClosureAndRationality) (quarterMin : AdmissibleExtension) (auxInput5 : ThetaTruncationEstimates) (nb : RepSubgroupConjAndIndex) (mem_roots_map_of_eval_eq_zero : ExistsRigidFrame) : PairConsistency2 := forAllLargePrime_bind nb <| forAllLargePrime_bind mem_roots_map_of_eval_eq_zero <|
+theorem adjusted_implies_pair_consistency (w : boundedFiberWitnesses) (hEtaleIdempotent : EtaleDiagonalIdempotent) (cl : SubgroupClosureAndRationality) (quarterMin : AdmissibleExtension) (auxInput5 : ThetaTruncationEstimates) (nb : RepSubgroupConjAndIndex) (mem_roots_map_of_eval_eq_zero : ExistsRigidFrame) : PairConsistency2 := forAllLargePrime_bind nb <| forAllLargePrime_bind mem_roots_map_of_eval_eq_zero <|
     of_forall_large_prime fun D _ p _ e _ h3 _ ⟨E₀, mem_roots_map_of_eval_eq_zero⟩ _ nb M c a m a' m' N κ O _ j x x' Γ pa q h => by
   have exists_rat_point_near := exists_rat_point_near w e.toLoc
   obtain ⟨B, _, i, y, hBSpec, hISpec, hYSpec, hLift⟩ := quarterMin p _ a'.R (MvPolynomial (Fin e.s.m) e.W) _ fact_prime ⟨a'.eq_one_of_pow_eq_one_of_reduction, a'.torsion_bound_of_projection_inputs⟩ (etale_coordinate_ring_properties a'.intervalProjection2)
@@ -103,7 +103,7 @@ theorem adjusted_implies_pair_consistency (w : boundedFiberWitnesses) (f670928 :
   obtain ⟨l, u⟩ := c1 O z pa q
   by_contra n
   refine q.ne_top (Ideal.eq_top_of_isUnit_mem _ (mem_span_singleton.2 ?_) u)
-  simpa using constantCoeff_compat exists_rat_point_near f670928 cl a'.intervalProjection2 (chart_point_eq_of_close_coords w m') (U := U) (x := y) (fun l => by simpa using DFunLike.congr_fun hYSpec (X l)) z pa q Empty.elim
+  simpa using constantCoeff_compat exists_rat_point_near hEtaleIdempotent cl a'.intervalProjection2 (chart_point_eq_of_close_coords w m') (U := U) (x := y) (fun l => by simpa using DFunLike.congr_fun hYSpec (X l)) z pa q Empty.elim
     (fun baseHom2 _ => ∃ ξ Γ', approxChartWitness (a := a) N a' κ ξ baseHom2 Γ') 1 (fun f k => by
       have := adjusted_divisibility_transfer mem_roots_map_of_eval_eq_zero c m m' h 1 (rename (Sum.elim (.inr ∘ .inl) Empty.elim) f) fun ξ baseHom2 Γ' o => by
         rw [val, eval₂_rename, Sum.comp_elim]; exact k baseHom2 _ ⟨ξ, Γ', o⟩

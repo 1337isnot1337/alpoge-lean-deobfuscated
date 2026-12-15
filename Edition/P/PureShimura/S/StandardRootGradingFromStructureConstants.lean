@@ -379,14 +379,14 @@ theorem exists_coord_of_nonzero_weight (ρ : LieModule.Weight ℚ (cartanSub L S
 theorem eq_of_diagWeight_eq [Fact ((killingMatrix2 L ℚ).det ≠ 0)] (i j : Fin n) (hi : i ∉ S)
     (hij : ∀ x : cartanSub L S, diagWeight L i (x : ConstLieAlgebra L) = diagWeight L j (x : ConstLieAlgebra L)) : i = j := by
   have h1 := LieAlgebra.IsKilling.finrank_rootSpace_eq_one (coordWeight6 L S i) (coordWeight_isNonZero L S i hi)
-  have m768693 : stdBasis2 L i ∈ LieAlgebra.rootSpace (cartanSub L S) (coordWeight6 L S i) := stdBasis_mem_genWeightSpace L S i
+  have hStdBasisMem : stdBasis2 L i ∈ LieAlgebra.rootSpace (cartanSub L S) (coordWeight6 L S i) := stdBasis_mem_genWeightSpace L S i
   have hRootMem : stdBasis2 L j ∈ LieAlgebra.rootSpace (cartanSub L S) (coordWeight6 L S i) := by
     have := stdBasis_mem_genWeightSpace L S j
     have e : (fun x : cartanSub L S => diagWeight L j (x : ConstLieAlgebra L)) = (coordWeight6 L S i : cartanSub L S → ℚ) :=
       funext fun x => (hij x).symm
     rw [e] at this
     exact this
-  have nz : (⟨stdBasis2 L i, m768693⟩ : LieAlgebra.rootSpace (cartanSub L S) (coordWeight6 L S i)) ≠ 0 := fun h =>
+  have nz : (⟨stdBasis2 L i, hStdBasisMem⟩ : LieAlgebra.rootSpace (cartanSub L S) (coordWeight6 L S i)) ≠ 0 := fun h =>
     stdBasis_ne_zero L i (congrArg (fun w : LieAlgebra.rootSpace (cartanSub L S) (coordWeight6 L S i) => (w : ConstLieAlgebra L)) h)
   obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' _ nz).1 h1 ⟨stdBasis2 L j, hRootMem⟩
   have h3 : c * (stdBasis2 L i : Fin n → ℚ) j = (stdBasis2 L j : Fin n → ℚ) j :=

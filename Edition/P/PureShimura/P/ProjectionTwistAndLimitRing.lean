@@ -12,10 +12,10 @@ namespace PureShimura2.scaleFactor5.ProjectionLimits
 open Matrix Complex Filter Topology PureShimura2.L ProjectionAlgebra
 variable {D : Datum2} {e : SquareMatrix D.n ℝ}
 
-theorem slotOf (f670928 : CompactProjectionLaws) (h : IsCompactFactorProjection D e) : IsAdCompatible e := ⟨(f670928 D e h).1, fun v => Matrix.map_injective ofReal_injective (by
-    have := ((f670928 D e h).2.1 (permutationTags v)).1
+theorem slotOf (hProjLaws : CompactProjectionLaws) (h : IsCompactFactorProjection D e) : IsAdCompatible e := ⟨(hProjLaws D e h).1, fun v => Matrix.map_injective ofReal_injective (by
+    have := ((hProjLaws D e h).2.1 (permutationTags v)).1
     rw [← complexify_mulVec2, ad_complexify, ad_complexify] at this
-    exact (Matrix.map_mul (f := ofRealHom)).trans this), RationalProjection2.ad_mul_proj_eq f670928 h⟩
+    exact (Matrix.map_mul (f := ofRealHom)).trans this), RationalProjection2.ad_mul_proj_eq hProjLaws h⟩
 theorem hull2 (minLie : F.MinimalLieDomainProperties) (D : Datum2) : ∃ V, D.IsMinimalLie V D.y₀ ∧ D.scheme_bound_of_auxiliary_inputs V D.y₀ = D.X := by
   obtain ⟨V, -, t, s⟩ := (minLie D ⊤ D.y₀).1 ⟨mem_connectedComponentIn D.mem, fun _ _ _ _ => trivial, fun _ _ => mem_realSpan_top⟩
   exact ⟨V, t, s.trans (Set.ext fun _ => ⟨And.left, fun m => ⟨m, mem_realSpan_top⟩⟩)⟩
@@ -27,13 +27,13 @@ theorem adjoin_eq_ev (h : IsCompactFactorProjection D e) : Algebra.adjoin ℝ (S
     exact Submodule.span_le (p := (Subalgebra.toSubmodule (Algebra.adjoin ℝ (ad D.L ℝ '' D.X))).comap (adLinear D.L ℝ)) |>.2
       (fun y hy => Algebra.subset_adjoin (R := ℝ) ⟨y, hy, rfl⟩) (h.2 x).1))
     (Algebra.adjoin_mono (by rintro _ ⟨y, hy, rfl⟩; exact ⟨y, congrArg _ (h.1 y hy)⟩))
-theorem fourPermutations (f670928 : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (el : SpecialPointStructure2) (h : IsCompactFactorProjection D e) (K : Type) [CommRing K] [Algebra ℝ K] [Algebra ℚ K] {g} (a : padicGL D g) :
+theorem fourPermutations (hIdempotentExists : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (el : SpecialPointStructure2) (h : IsCompactFactorProjection D e) (K : Type) [CommRing K] [Algebra ℝ K] [Algebra ℚ K] {g} (a : padicGL D g) :
     ratMatrixMap K g * e.map (algebraMap ℝ K) = e.map (algebraMap ℝ K) * ratMatrixMap K g := by
-  obtain ⟨e', i, -, b, -⟩ := f670928 D
+  obtain ⟨e', i, -, b, -⟩ := hIdempotentExists D
   have := congrArg (algebraMap ℝ K).mapMatrix (b _ ((el D).2.1 g a).2.1)
   rwa [map_mul, map_mul, ← RationalProjection2.proj_unique flip_conjugate_holds h i, show realMatrix g = ratMatrixMap ℝ g from rfl, algebraMap_mapMatrix_ratMap] at this
 
-theorem exists_twist_commuting_projection (f670928 : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (el : SpecialPointStructure2) (fx : CommutationCriterion) (slotDegree : LiftingStatement3) (minLie : F.MinimalLieDomainProperties) (he : IsCompactFactorProjection D e) {K : Type} [CommRing K] [Algebra ℝ K]
+theorem exists_twist_commuting_projection (hIdempotentExists : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (el : SpecialPointStructure2) (fx : CommutationCriterion) (slotDegree : LiftingStatement3) (minLie : F.MinimalLieDomainProperties) (he : IsCompactFactorProjection D e) {K : Type} [CommRing K] [Algebra ℝ K]
     [Algebra ℚ K] {c U} (cm : D.IsSpecialPoint c) (hU : U ∈ 𝓝[D.X] c) {p} (hp : p = e.map (algebraMap ℝ K)) (η : Vec2 D.n ℝ → SquareMatrix D.n K)
     (h1 : ∀ q ∈ U, N.isAutomorphismMatrix D (η q) ∧ η q * p = p * η q) (h2 : ∀ g, padicGL D g → ∀ q ∈ U, realMatrix g *ᵥ q ∈ U → realMatrix g *ᵥ c ∈ U →
       η (realMatrix g *ᵥ q) * ratMatrixMap K g * (η q)⁻¹ * p = η (realMatrix g *ᵥ c) * ratMatrixMap K g * (η c)⁻¹ * p) :
@@ -43,14 +43,14 @@ theorem exists_twist_commuting_projection (f670928 : AlgebraicIdempotentExists) 
   have hCMem4 : c ∈ U := mem_of_mem_nhdsWithin cm.1 hU
   have slot6 := slotOf flip_conjugate_holds he
   have hProp : IsAdCompatible p := hp ▸ slot6.map (algebraMap ℝ K)
-  have G : ∀ g, padicGL D g → ratMatrixMap K g * p = p * ratMatrixMap K g := fun g a => hp ▸ fourPermutations f670928 flip_conjugate_holds el he K a
+  have G : ∀ g, padicGL D g → ratMatrixMap K g * p = p * ratMatrixMap K g := fun g a => hp ▸ fourPermutations hIdempotentExists flip_conjugate_holds el he K a
   have C : ∀ g, padicGL D g → ∀ q ∈ U, ∀ q' ∈ U, η q' * ratMatrixMap K g * (η q)⁻¹ * p = p * (η q' * ratMatrixMap K g * (η q)⁻¹) := fun g a q m q' m' => by
     rw [mul_assoc, inv_commute_of_commute (h1 q m).1 (h1 q m).2, ← mul_assoc, mul_assoc (η q'), G g a, ← mul_assoc, (h1 q' m').2]
     simp only [mul_assoc]
   refine exists_unit_intertwining_projection el slotDegree fx t s slot6 (hFlatRep el he t s) cm hU hp G {1} (fun b hb k => ?_) (fun g => η (realMatrix g *ᵥ c) * ratMatrixMap K g * (η c)⁻¹) fun g a m =>
     ⟨mul_mem6 (mul_mem6 (h1 _ m).1 (mapMatrix_mem (algebraMap ℚ K) (isAutomorphism_of_arithmetic el a))) (inv_mem2 (h1 c hCMem4).1), C g a c hCMem4 _ m, fun g' a' m' m'' => ?_,
       fun q hq f => ?_⟩
-  · obtain ⟨e', i, -, -, n⟩ := f670928 D
+  · obtain ⟨e', i, -, -, n⟩ := hIdempotentExists D
     rw [← RationalProjection2.proj_unique flip_conjugate_holds he i, ← adjoin_eq_ev he] at n
     refine (n V t s).2 b hb fun b' hb' => ?_
     have := k 1 rfl b' hb'
@@ -109,7 +109,7 @@ theorem tendsto_inv_one {M : ι → SquareMatrix n ℂ} (h : Tendsto M 𝓕 (�
   have := (continuousAt_matrix_inv (1 : SquareMatrix n ℂ) (by rw [det_one]; exact NormedRing.inverse_continuousAt (1 : ℂˣ))).tendsto.comp h
   rwa [inv_one] at this
 
-theorem arg (f670928 : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (el : SpecialPointStructure2) (fx : CommutationCriterion) (slotDegree : LiftingStatement3) (minLie : F.MinimalLieDomainProperties) : CocycleCorrection := by
+theorem arg (hIdempotentExists : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (el : SpecialPointStructure2) (fx : CommutationCriterion) (slotDegree : LiftingStatement3) (minLie : F.MinimalLieDomainProperties) : CocycleCorrection := by
   intro D e ι 𝓕 h c he cm U hU UX h1 h2
   rcases eq_or_neBot 𝓕 with rfl | nb
   · exact ⟨fun _ => 1, tendsto_bot, eventually_bot, fun _ _ _ => eventually_bot⟩
@@ -122,7 +122,7 @@ theorem arg (f670928 : AlgebraicIdempotentExists) (flip_conjugate_holds : Compac
   have hMulInv : ∀ q ∈ U, (mk 𝓕).mapMatrix (H q) * (mk 𝓕).mapMatrix (H' q) = 1 := fun q m => by
     rw [← map_mul, ← map_one (mk 𝓕).mapMatrix, mapMatrix_mk_eq_iff]
     exact (h1 q m).2.mono fun i k => by rw [map_mul, map_one, hH q m, hInvEq7 q m, mul_nonsing_inv _ k.1.1]
-  obtain ⟨u, u1, hU2, hU3, u4⟩ := exists_twist_commuting_projection f670928 flip_conjugate_holds el fx slotDegree minLie he cm hU e2 (fun q => (mk 𝓕).mapMatrix (H q))
+  obtain ⟨u, u1, hU2, hU3, u4⟩ := exists_twist_commuting_projection hIdempotentExists flip_conjugate_holds el fx slotDegree minLie he cm hU e2 (fun q => (mk 𝓕).mapMatrix (H q))
     (fun q m => ⟨⟨isUnit_det_of_right_inverse (hMulInv q m), (homogeneous_mk_iff_eventually _).2 ((h1 q m).2.mono fun i k => (hH q m i).symm ▸ k.1.2)⟩, by
       rw [← map_mul, ← map_mul, mapMatrix_mk_eq_iff]
       exact (h1 q m).2.mono fun i k => by rw [map_mul, map_mul, hH q m, e1, k.2]⟩) fun g a q m m' m'' => by
@@ -160,7 +160,7 @@ theorem arg (f670928 : AlgebraicIdempotentExists) (flip_conjugate_holds : Compac
       have x1 := ((el D).2.1 α k.1).2.1.2 c cm.1
       have := tendsto_nhds_unique_of_eventuallyEq (((((h1 _ (mem_of_mem_nhdsWithin x1 (o x1))).1.mul_const _).mul
         (tendsto_inv_one (h1 c hCMem4).1)).mul ha).mul_const _) ((ha.mul_const _).mul_const _) (hEventuallyEq α k.1 (o x1))
-      have g : ratMatrixMap ℂ α * e.map ofReal = e.map ofReal * ratMatrixMap ℂ α := fourPermutations f670928 flip_conjugate_holds el he ℂ k.1
+      have g : ratMatrixMap ℂ α * e.map ofReal = e.map ofReal * ratMatrixMap ℂ α := fourPermutations hIdempotentExists flip_conjugate_holds el he ℂ k.1
       show a * (e.map ofReal * ratMatrixMap ℂ α) = e.map ofReal * ratMatrixMap ℂ α * a
       rw [← g, mul_assoc, ← a2, hCastEq, ← mul_assoc, ← this, one_mul, mul_one, mul_assoc]) a2
   rwa [show a = 1 by rw [mul_sub, mul_one, hFixed] at a3; exact sub_left_injective a3] at ha

@@ -237,17 +237,17 @@ theorem main_assembly4 : exists_canonical_frobenius_evaluation := by
     (by simpa [hπ] using map_dvd (f n) ((t2 none).trans (dvd_pow_self π p1))) (fun b => seriesComponent (ψ b)) (U.map (f n))
     (by simp only [constantCoeff_seriesComponent]; exact (map_mul (f n).mapMatrix _ _).symm.trans ((congrArg _ u).trans (map_one _))) (fun b => f n (S₀ b))
     fun b => by simpa [y, constantCoeff_seriesComponent] using map_dvd (f n) (t2 (some b))
-  have m768693 : Function.Injective (map (σ := Fin r) (valuationRingEmbedding V)) := fun F G h => MvPowerSeries.ext fun a => algebraicValToComplex_injective (congrArg (coeff a) h)
-  let q := RingEquiv.ofBijective (map (σ := Fin r) (valuationRingEmbedding V)).rangeRestrict ⟨fun F G h => m768693 (congrArg Subtype.val h),
+  have hMapInj : Function.Injective (map (σ := Fin r) (valuationRingEmbedding V)) := fun F G h => MvPowerSeries.ext fun a => algebraicValToComplex_injective (congrArg (coeff a) h)
+  let q := RingEquiv.ofBijective (map (σ := Fin r) (valuationRingEmbedding V)).rangeRestrict ⟨fun F G h => hMapInj (congrArg Subtype.val h),
     RingHom.rangeRestrict_surjective _⟩
   obtain ⟨ε, hε⟩ : ∃ ε : (map (valuationRingEmbedding V)).range →+* ℂ, ∀ F, ε (q F) = g fun n => E n F :=
     ⟨g.comp ((Pi.ringHom E).comp q.symm.toRingHom), fun F => congrArg (fun H => g fun n => E n H) (q.symm_apply_apply F)⟩
   refine ⟨ε, q.surjective.forall.2 fun F a k => ?_, q.surjective.forall₂.2 fun F G k => ?_, q.surjective.forall.2 fun F k => ?_⟩
   · obtain rfl : valuationRingEmbedding V (constantCoeff F) = a := congrArg constantCoeff k
-    rw [hε, ← hg, m768693 (k.trans (map_C _ _).symm)]
+    rw [hε, ← hg, hMapInj (k.trans (map_C _ _).symm)]
     exact congrArg g (funext fun n => e1 n _)
   · have s : HasSubst fun b => X b ^ p + p • ψ b := hasSubst_of_constantCoeff_zero fun b => by simp [z, hp.ne_zero]
-    obtain rfl : F = substAlgHom s G := m768693 (k.trans (by rw [coe_substAlgHom, map_subst s]; simp; rfl))
+    obtain rfl : F = substAlgHom s G := hMapInj (k.trans (by rw [coe_substAlgHom, map_subst s]; simp; rfl))
     refine (hε _).trans ((congrArg g (funext fun n => ?_)).trans (hg (constantCoeff G)))
     refine (ringHom_eq_linear_decomposition ((E n).comp (substAlgHom s).toRingHom) G).trans ?_
     refine (congrArg₂ _ ((congrArg (E n) ((substAlgHom s).commutes _)).trans (e1 n _)) (Finset.sum_eq_zero fun b _ =>

@@ -152,13 +152,13 @@ theorem unipotent_approximation_input (overflow_le_bucket_capacity : F.SpecialLi
   have nil : IsNilpotent (ad D.L ℚ_[l] Z) := by
     have := hSmulMem6.smul ((l : ℚ_[l]) ^ N)⁻¹
     rwa [ad_smul, inv_smul_smul₀ (pow_ne_zero N relativeMass)] at this
-  have f670928 : ∀ m : ℕ, IsNilpotent.exp (ad D.L ℚ_[l] Z) ^ m = IsNilpotent.exp (ad D.L ℚ_[l] ((m : ℚ_[l]) • Z)) := fun m => by
+  have hExpPowEq : ∀ m : ℕ, IsNilpotent.exp (ad D.L ℚ_[l] Z) ^ m = IsNilpotent.exp (ad D.L ℚ_[l] ((m : ℚ_[l]) • Z)) := fun m => by
     rw [ad_smul]
     induction m with
     | zero => simp
     | succ m ih => rw [pow_succ, ih, Nat.cast_succ, add_smul, one_smul, IsNilpotent.exp_add_of_commute ((Commute.refl _).smul_left _)
         (nil.smul _) nil]
-  rw [← Nat.cast_pow, ← f670928] at hN ⊢
+  rw [← Nat.cast_pow, ← hExpPowEq] at hN ⊢
   obtain ⟨_, d, _, ⟨α, m, rfl⟩, a, ζ, z, rfl⟩ := mem_closure_iff_nhds.1 ((hC _).1 (main Z (smul_right_injective _ (pow_ne_zero N (relativeMass (l := l)))
     ((mulVec_smul _ _ _).symm.trans ((mem_baseChange_fixed_iff_mulVec_eq mU).1 mZ))) nil)) _ (Metric.tendsto_nhds.1 ((continuous_pow (l ^ N)).tendsto _) ε₀ e₀)
   obtain ⟨-, ζ', z', i⟩ := z.inv2

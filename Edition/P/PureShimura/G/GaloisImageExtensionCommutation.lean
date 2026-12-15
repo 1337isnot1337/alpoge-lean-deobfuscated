@@ -163,7 +163,7 @@ theorem final_statement_of_inputs4 (rowSchedule : scaleFactor5.RationalProjectio
     have hGZeroMem : g₀ ∈ hImageMem4 l (S.C D₀) k' _ := ⟨u₀, ⟨σ₀, f₀, hF0Spec⟩, hTargetZero⟩
     obtain ⟨g, hgSpec, rfl⟩ := integralAut_mem_variation_traced (padicGaloisImage_integral_automorphism hgMem) (padicGaloisImage_commutes_centralizer eq_zero_of_posDef_conj hgMem)
     obtain ⟨g₀, hGroupMem, rfl⟩ := integralAut_mem_variation_traced (padicGaloisImage_integral_automorphism hGZeroMem) (padicGaloisImage_commutes_centralizer eq_zero_of_posDef_conj hGZeroMem)
-    have m768693 : g⁻¹.1 ∈ hImageMem4 l (S.C D₀) k' y := let ⟨_, a, b⟩ := exists_inv_mem_padicGaloisImage hgMem; Units.inv_eq_of_mul_eq_one_left b ▸ a
+    have hgInvMem : g⁻¹.1 ∈ hImageMem4 l (S.C D₀) k' y := let ⟨_, a, b⟩ := exists_inv_mem_padicGaloisImage hgMem; Units.inv_eq_of_mul_eq_one_left b ▸ a
     have mv := conj_mem_of_congruence_translate hThetaPower hPtThird.1 hGZeroMem
     rw [← toPadicGL_val, ← toPadicGL_val, map_inv, ← Units.val_mul, ← Units.val_mul] at mv
     have kl : ∀ γ ∈ D₀.level2 3, toPadicGL l γ ∈ rangeSubfield2 l D₀.L ⊓ tracedHeight l D₀.L := fun γ u =>
@@ -188,7 +188,7 @@ theorem final_statement_of_inputs4 (rowSchedule : scaleFactor5.RationalProjectio
       Units.val_mul, homData.ex_mul hInvMem.2.2 kw.2.2, hExEq, ← hNuSpec, ← g2, ← v2, ← mul_assoc, ← mul_assoc] at hGammaPrimeSpec
     have hAdjoinMem : ∀ x ∈ ({g'.1, g'.1⁻¹} : Set _), x ∈ adjoin ℚ_[l] (ad D.L ℚ_[l] '' ↑(wt D.L h 0 ⊓ left_combined_of_linear_input D.L 𝔰 ⊔ ⨆ i > 0, wt D.L h i)) := by
       rintro _ (rfl | rfl)
-      · exact g2 ▸ pa _ m768693
+      · exact g2 ▸ pa _ hgInvMem
       · rw [g2, inv_eq_right_inv (homData.exp_mul_exp_neg2 hInvMem.2.2 g.inv_mul)]
         exact pa _ hgMem
     have hReindexEq : reindexRat (b.1 * ι) (act2 γ₀ (act2 (w (3 * j)) x)) = reindexRat (b * hEAux7.std_properties γ').1 (reindexRat ι x) := by
@@ -196,7 +196,7 @@ theorem final_statement_of_inputs4 (rowSchedule : scaleFactor5.RationalProjectio
     refine ⟨reindexRat_mul b.1 ι _ ▸ hAuxLe.1.2 _ (hι.2 _ (arithmeticAction_mem_of_terms hGamma0Mem (arithmeticAction_mem_of_terms hThetaPower hPtThird.1))), _, conj_mem3 c' hPolyBound.1.1 b' hFixesH (mem_degreeBlock2 hAuxLe.1 (hBetaMem _ hAuxLe)) htMemQ hGammaPrimeMem t0 hBetaSpec
       ((LAdicBoundedSubgroup.lower_iff_norm_le hAuxLe).1 hBetaSpec) dt m0' hJmBound.2 hKappa hGammaLe (ext_iff_mulVec.2 fun v => by
         rw [← mulVec_mulVec, hGammaAux _ (by rw [mulVec_mulVec, hOptionElim, zero_mulVec]), mulVec_mulVec]) (Units.ext hGammaPrimeSpec) hNuMem.2 (by
-          rw [hNuSpec, ← homData.ex_one, ← map_sub]; exact (homData.norm_ex_le _).trans hConjMem) g1.2 ⟨g1.1, approxPreserves_of_preserves (g2 ▸ hPreservesH _ m768693)⟩
+          rw [hNuSpec, ← homData.ex_one, ← map_sub]; exact (homData.norm_ex_le _).trans hConjMem) g1.2 ⟨g1.1, approxPreserves_of_preserves (g2 ▸ hPreservesH _ hgInvMem)⟩
       (Units.ext (show Commute v'.1 (proj_mul_centralizer_eq_mul_proj t.1) from v2 ▸ extension_commutes_with_torus_matrix size2 t1 homData hPtThird hPtFourth ht.1 hFiniteType hK2Aux (mono40 hKPrimeLe mv))) ?_, ?_⟩
     · rintro _ (rfl | rfl)
       · exact (matrix_norm_le_iff (by positivity)).2 fun i i' => (b1 _ (mem_boundedAut_iff.1 g1.1) hAdjoinMem _ s hSymp i i').trans ((le_max_left _ _).trans hs.le)

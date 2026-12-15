@@ -78,7 +78,7 @@ theorem small (n : ℕ) : ∃ c : ℕ, ∀ (p m B Q : ℕ) (δ : SquareMatrix n 
   choose P hP using fun i => exists_interpolating_polynomial (hConstraint i)
   choose x P' x1 scaled_C_zero_add_beta_le_C_zero_aux hFactorBound8 using fun i => scaleParameter s (hConstraint i) (fun b => (hWeight4 i b).1) (hP i)
   let r := fun i j => ∃ b b', b ≠ b' ∧ θ (Q * (i + 1)) b * θ (Q * (j + 1)) b' = θ (Q * (i + 1)) b' * θ (Q * (j + 1)) b
-  obtain ⟨i, m768693, j, hjMem7, hProd5, k⟩ : ∃ i ∈ Finset.range (B * (2 * c + 1) + 1), ∃ j ∈ Finset.range (B * (2 * c + 1) + 1), ¬ r i j ∧
+  obtain ⟨i, hiMem, j, hjMem7, hProd5, k⟩ : ∃ i ∈ Finset.range (B * (2 * c + 1) + 1), ∃ j ∈ Finset.range (B * (2 * c + 1) + 1), ¬ r i j ∧
       ∀ q : PrimesAwayFromP p, ¬ q.1.1 ∣ F (Q * (i + 1)) * F (Q * (j + 1)) → densityProperty q 1 (toAdelicUnits p ((x i)⁻¹ * x j)).1 := by_contra fun no => by
     have d : ∀ j, {i | r i j}.encard ≤ c := fun j => (hEncardLe j).trans' (Set.encard_le_encard_of_injOn (f := fun i => Q * (i + 1))
       (fun i m => ⟨hTwoLe i, m⟩) fun _ _ _ _ e => Nat.succ_injective (Nat.eq_of_mul_eq_mul_left (by omega) e))
@@ -91,11 +91,11 @@ theorem small (n : ℕ) : ∃ c : ℕ, ∀ (p m B Q : ℕ) (δ : SquareMatrix n 
     rw [Finset.card_range] at this
     omega
   have hTwoLeQBM : 2 ≤ Q * B * m := hTwoLeQ4.trans ((Nat.le_mul_of_pos_right _ hBound2).trans (Nat.le_mul_of_pos_right _ m0))
-  have hIndexedPowBound : ∀ i ∈ Finset.range (B * (2 * c + 1) + 1), (Q * (i + 1) * m) ^ c ≤ (Q * B * m) ^ ((2 * c + 3) * c) := fun i m768693 => by
+  have hIndexedPowBound : ∀ i ∈ Finset.range (B * (2 * c + 1) + 1), (Q * (i + 1) * m) ^ c ≤ (Q * B * m) ^ ((2 * c + 3) * c) := fun i hiMem => by
     rw [pow_mul, pow_succ]
     refine Nat.pow_le_pow_left (le_trans ?_ (Nat.mul_le_mul_right _ (Nat.lt_pow_self hTwoLeQBM).le)) _
     rw [show (2 * c + 2) * (Q * B * m) = Q * (B * (2 * c + 1) + B) * m by ring]
-    have := Finset.mem_range.1 m768693
+    have := Finset.mem_range.1 hiMem
     exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (by omega))
   generalize Q * B * m = Y at hTwoLeQBM hIndexedPowBound
   have hOneLeY : (1 : ℝ) ≤ Y := by exact_mod_cast one_le_two.trans hTwoLeQBM
@@ -112,9 +112,9 @@ theorem small (n : ℕ) : ∃ c : ℕ, ∀ (p m B Q : ℕ) (δ : SquareMatrix n 
       obtain ⟨a1, a2⟩ := (hWeight4 i ⟨b, m⟩).2 _ (.inr rfl)
       obtain ⟨b1, hRightCondition⟩ := (hWeight4 j ⟨b, m⟩).2 _ (.inl rfl)
       rw [e ⟨b, m⟩, norm_mul, pow_mul, pow_two]
-      exact ⟨a1.mul b1, mul_le_mul (a2.trans (by exact_mod_cast hIndexedPowBound i m768693)) (hRightCondition.trans (by exact_mod_cast hIndexedPowBound j hjMem7)) (norm_nonneg _) (by positivity)⟩
+      exact ⟨a1.mul b1, mul_le_mul (a2.trans (by exact_mod_cast hIndexedPowBound i hiMem)) (hRightCondition.trans (by exact_mod_cast hIndexedPowBound j hjMem7)) (norm_nonneg _) (by positivity)⟩
   refine ⟨_, Δ, mul_pos (f1 i) (f1 j), (f2 i).coprime_mul_right_right.mul_left (f2 j).coprime_mul_right_right,
-    (Nat.mul_le_mul ((hCombined3 i).trans (hIndexedPowBound i m768693)) ((hCombined3 j).trans (hIndexedPowBound j hjMem7))).trans ((pow_add _ _ _).symm.trans_le
+    (Nat.mul_le_mul ((hCombined3 i).trans (hIndexedPowBound i hiMem)) ((hCombined3 j).trans (hIndexedPowBound j hjMem7))).trans ((pow_add _ _ _).symm.trans_le
       (Nat.pow_le_pow_right (by omega) (le_trans (by omega) (Nat.le_mul_of_pos_right _ (Nat.succ_pos _))))), d0, ?_, ?_⟩
   · refine (show Δ ≤ (2 * Y ^ ((2 * c + 3) * c * 2)) ^ (n * n) by exact_mod_cast d1).trans ?_
     rw [pow_mul _ (_ + 1), pow_succ' Y]
@@ -213,11 +213,11 @@ theorem deltaBound_of_inputs (natSmulCancels_of_components : forAllLargePrimeDat
     rwa [map_smul, aeval_X, Rat.smul_def, Rat.cast_pow, Rat.cast_natCast, ← Nat.cast_pow] at this⟩
   obtain ⟨N₁, n0, hN⟩ := hasTranslationInvariantSize.den s
   replace hWidthSpec := fun Q hTwoLeQ4 => hWidthSpec p _ ((1 * p) ^ leftConst) Q δ s finiteness_branch_of_auxiliary_results (pow_pos hp.out.pos c₁) (by positivity) hTwoLeQ4 iR fun t y F a l => by
-    obtain ⟨i, m768693, j, hjMem7, ne, k⟩ := conj_congruence_of_pair natSmulCancels_of_components hwSpec hwKAux (g := w) (N₁ := N₁) ⟨⟨b, bs⟩, hOneMem, hwSpec, ((denominator_bound_of_rat (α := 1) (denominatorBound_of_heightData (K.admissible_one2 n0))).mul hwKAux).of_dist_le2
+    obtain ⟨i, hiMem, j, hjMem7, ne, k⟩ := conj_congruence_of_pair natSmulCancels_of_components hwSpec hwKAux (g := w) (N₁ := N₁) ⟨⟨b, bs⟩, hOneMem, hwSpec, ((denominator_bound_of_rat (α := 1) (denominatorBound_of_heightData (K.admissible_one2 n0))).mul hwKAux).of_dist_le2
       (by rw [map_one, one_mul]), fun q => (denominator_one_iff_local_bounds.1 ((hwKAux.inv2.mul (integral_of_mem_level_three bs.2.2.2.1)).mul hwKAux) q).1, (hwKAux.inv2.mul hwKAux).of_dist_le2 (by rw [mul_one])⟩ (integralMatrixMonoid δ)
       (by rintro _ ⟨y, hy, rfl⟩; exact (hN y fun b m => Submonoid.mem_iInf.1 hy ⟨b, rightMulAction2.2 m⟩).imp fun _ => Eq.symm) t y F (fun i m =>
         let ⟨⟨P, a, b⟩, c⟩ := a i m; ⟨b ▸ (mp P a).1.2.2.1, cm _ (b ▸ aeval_mem_adjoin_singleton _ _), c⟩) l
-    exact ⟨i, m768693, j, hjMem7, ne, fun q a => (by group : w⁻¹ * (w * toAdelicUnits p ((y i)⁻¹ * y j) * w⁻¹) * w = toAdelicUnits p ((y i)⁻¹ * y j)) ▸ (k q a).1⟩
+    exact ⟨i, hiMem, j, hjMem7, ne, fun q a => (by group : w⁻¹ * (w * toAdelicUnits p ((y i)⁻¹ * y j) * w⁻¹) * w = toAdelicUnits p ((y i)⁻¹ * y j)) ▸ (k q a).1⟩
   obtain ⟨F, Δ, a1, -, a2, a3, hFSpec, hDeltaSpec⟩ := hWidthSpec p (by omega)
   obtain ⟨F', Δ', -, b1, -, hFirstCardLe, hConstructionCost, hFirstSizeLe⟩ := hWidthSpec (p * F) (by nlinarith)
   have k : ∀ o ∈ integralMatrixMonoid δ, ∃ j, ∀ i, ∃ A, queryKey A = ((Δ * Δ' * p ^ (j + i) : ℕ) : ℚ) • o := fun o m => by

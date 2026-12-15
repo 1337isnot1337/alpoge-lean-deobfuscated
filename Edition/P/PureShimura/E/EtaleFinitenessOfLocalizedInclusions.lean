@@ -119,16 +119,16 @@ theorem intervalProjection2 (t : Compat o m ε W ψ) {l N : ℕ} {H : Transfer4.
   have e1 := le_antisymm (sup_le hSLe (hLiftLe.trans (le_awaySubring hz))) (awaySubring_le _ g2 xs2 (le_sup_left (a := W.S j) s0.2.2))
   have e2 := le_antisymm (sup_le (fun _ k => (hSLe k).imp fun _ => @hZLeB _) (le_awaySubring (hZLeB hz)))
     (awaySubring_le _ g2 le_sup_right (le_sup_left (a := W.S j) s0.2.2))
-  obtain ⟨p, f670928⟩ : ∃ p : m.A V ⊤ →+* ↥(W.S j ⊔ constantLift W.F V.toSubring), ∀ a, (p a).1 = e a :=
+  obtain ⟨p, hpCoe⟩ : ∃ p : m.A V ⊤ →+* ↥(W.S j ⊔ constantLift W.F V.toSubring), ∀ a, (p a).1 = e a :=
     ⟨e.restrict _ _ fun a k => xs2 (dehomog_mem_Z t h a k), fun _ => rfl⟩
   obtain ⟨c, k, u⟩ := ratIndicator t hT i (m.A V ⊤).subtype Subtype.val_injective (⟨_, m.z_mem2 V ·⟩) (fun _ => rfl) p fun l k => by
     obtain ⟨P, r⟩ := coordWeight l k
     refine .of_mul_eq_one ⟨_, mul_mem (xs2 (eval_mem_of_coeffs_mem hKappaMem ratio_mem_chartSubring P)) (le_sup_left (a := W.S j) s0.2.2)⟩ (Subtype.ext ?_)
-    rw [Subring.coe_mul, f670928, dehomog_coord_eq t h, ← mul_assoc, Subring.coe_one, mul_inv_eq_one₀ g2, CompatibleTransport.h, r, eval₂_mul, eval₂_X]; rfl
+    rw [Subring.coe_mul, hpCoe, dehomog_coord_eq t h, ← mul_assoc, Subring.coe_one, mul_inv_eq_one₀ g2, CompatibleTransport.h, r, eval₂_mul, eval₂_X]; rfl
   refine ⟨sup_le_sup_left (hLiftLe.trans hZLeB) _, inclusion_etale_finite_of_subring_image e le
     (fun _ => ⟨fun k => let ⟨_, f, b, _, r⟩ := exists_homogeneous_preimage_Z t h k; ⟨f, b, r⟩, fun ⟨f, b, r⟩ => r ▸ dehomog_mem_Z t h f b⟩)
     (fun _ => ⟨fun k => let ⟨_, f, b, _, r⟩ := exists_homogeneous_preimage_B t h v L k; ⟨f, b, r⟩, fun ⟨f, b, r⟩ => r ▸ dehomog_mem_B t h v L f b⟩) hZLeB
-    (fun X _ w r => map_eq_zero_of_dehomogenization_zero h w _ (r _ (m.z_mem2 V _) (h.one2 (m.hOneLeZ2 _)))) hz g2 e1 e2 _ p f670928 ?_ (E c k _ (prod_pow_eq c))⟩
+    (fun X _ w r => map_eq_zero_of_dehomogenization_zero h w _ (r _ (m.z_mem2 V _) (h.one2 (m.hOneLeZ2 _)))) hz g2 e1 e2 _ p hpCoe ?_ (E c k _ (prod_pow_eq c))⟩
   rw [map_prod]
   exact IsUnit.prod_iff.2 fun l k => by rw [map_pow]; exact (u l k).pow _
 theorem ack_three_le_iterated_bound : hHost := fun _ _ _ _ _ o _ _ _ _ _ H N t fin gen =>

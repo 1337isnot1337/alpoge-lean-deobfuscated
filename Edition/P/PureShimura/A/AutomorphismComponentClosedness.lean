@@ -156,7 +156,7 @@ lemma diagonal_equalizer_stable (hy : y ∈ D.X) : IsPreconnected {g ∈ Framewo
     ⟨k⁻¹, inv_mem_component a.1.1, (k⁻¹, ⟨k, a⟩), by
       simp only [Set.mem_setOf_eq, (isIntertwiner_of_aut (isAut_of_mem_component a.1.1)).e, transpose_one, one_mul, mul_one, one_mulVec, true_and]
       exact Q.posSemidef.dotProduct_mulVec_nonneg, rfl⟩
-  refine isPreconnected_closed_iff.2 fun A B a b hCover n746359 hNonemptyB => ?_
+  refine isPreconnected_closed_iff.2 fun A B a b hCover hNonemptyA hNonemptyB => ?_
   obtain ⟨g, m, ⟨⟨_, k⟩, p, rfl⟩, ⟨_, k'⟩, p', rfl⟩ := isPreconnected_closed_iff.1 isPreconnected_connectedComponentIn _ _ (cl A a) (cl B b)
     (fun g (m : g ∈ FrameworkConditions D) => by
       obtain ⟨v, p, e, -⟩ := exists_nonzero_coeff hy ((isAut_of_mem_component (inv_mem_component m)).2 y hy)
@@ -166,7 +166,7 @@ lemma diagonal_equalizer_stable (hy : y ∈ D.X) : IsPreconnected {g ∈ Framewo
       have z : ∀ A (c : _ ∈ A), g ∈ S A := fun A c => ⟨(g, ⟨_, k, c⟩), by
         simp only [Set.mem_setOf_eq, mul_assoc, (isIntertwiner_of_aut (isAut_of_mem_component m)).e', mul_one, mulVec_mulVec]
         exact ⟨by simpa [Q.1.eq, show (D.twistedKillingForm y)ᵀ = _ from Q.1.eq] using s.1.eq, s.posSemidef.dotProduct_mulVec_nonneg⟩, rfl⟩
-      exact (hCover k).imp (z A) (z B)) (ne A n746359) (ne B hNonemptyB)
+      exact (hCover k).imp (z A) (z B)) (ne A hNonemptyA) (ne B hNonemptyB)
   have z : ∀ k g, k ∈ {g ∈ FrameworkConditions D | g *ᵥ y = y} → (k * g)ᵀ * D.twistedKillingForm y = D.twistedKillingForm y * (k * g) →
       D.twistedKillingForm y * (k * g * (k * g)) = gᵀ * D.twistedKillingForm y * g := fun k g a e => by
     rw [← mul_assoc, ← e, transpose_mul, mul_assoc gᵀ, mul_assoc gᵀ, ← mul_assoc _ k, o k a, mul_assoc]

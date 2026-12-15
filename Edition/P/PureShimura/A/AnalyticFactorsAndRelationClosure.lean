@@ -85,10 +85,10 @@ theorem weightLevelSet (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance)
   exact congrArg _ (hPiBij.sum_comp fun b => ∏ t, EntrywiseAnalyticAt.certificateBoxes D (ρ b) (k (w t)) (f (w t)) y)
 
 omit K in
-theorem final_theorem_of_inputs (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hCoreInput7 : EntrywiseAnalyticAt.automorphicFormsClosure) (hcLe2 : torsionLevelFromThreeBounds) (f670928 : AlgebraicIdempotentExists) (id : ChartAnalyticityLaws) (pf : ValuationLowerBound2) (logDetDefect : BoundedGenericLift2) (un : PolyGrowthCongruentIsUnipotent) : ContinuationAlongContractible :=
+theorem final_theorem_of_inputs (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hCoreInput7 : EntrywiseAnalyticAt.automorphicFormsClosure) (hcLe2 : torsionLevelFromThreeBounds) (hIdempotentExists : AlgebraicIdempotentExists) (id : ChartAnalyticityLaws) (pf : ValuationLowerBound2) (logDetDefect : BoundedGenericLift2) (un : PolyGrowthCongruentIsUnipotent) : ContinuationAlongContractible :=
     fun D K k r θ auxParam c θ' S ι _ j f o _ ex m hm rk => by
   have := locallyPathConnected_open K.toThetaCoordinateChange o
-  obtain ⟨e, he, -⟩ := f670928 D
+  obtain ⟨e, he, -⟩ := hIdempotentExists D
   let J : Option ι → ℕ := fun i => i.elim 0 j
   let F : Option ι → ComplexFunction2 D := fun i => i.elim 1 f
   have s1 : ∀ γ, EntrywiseAnalyticAt.certificateBoxes D γ (k * J none) (F none) = 1 := fun γ => funext fun y => (congrArg (1 / ·) (pow_zero _)).trans (div_one _)

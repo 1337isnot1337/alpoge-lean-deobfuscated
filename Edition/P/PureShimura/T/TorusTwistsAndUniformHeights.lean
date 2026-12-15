@@ -108,7 +108,7 @@ theorem HasLocalProductExpansion.galois_permutes_roots_up_to_sign (exists_rat_po
     have u := (residue_ne_zero_iff_isUnit (z : e.W)).1 (map_intCast (residue e.W) z ▸ int_cast_ne_zero_of_lt_prime e.v.hp.1 (prime_cast_residue_eq_zero t.w e.toLoc) a b)
     exact u.exists_right_inv.imp fun c q => ⟨q, u.mul_left_cancel (by rw [q, ← map_intCast e.frobeniusOnValuationRing, ← map_mul, q, map_one])⟩
   obtain ⟨hf, f1, f2⟩ := hInvExists 2 two_ne_zero (by omega)
-  choose! m768693 m1 rho_inv_mul_rho using fun o u => hInvExists (m o) (r.coordStepRel_spec o (r.mem_roots_map_of_eval_eq_zero o u)).ne (hm o u)
+  choose! invCoeff m1 rho_inv_mul_rho using fun o u => hInvExists (m o) (r.coordStepRel_spec o (r.mem_roots_map_of_eval_eq_zero o u)).ne (hm o u)
   choose! coeffFactor d1 d2 using fun o u => exists_cayley_transform_unit t.w e.toLoc exists_rat_point_near (by omega) (τ o) (η o) (ht o u).1 (ht o u).2
   have hOpOp : ∀ o, e.H₀.wt o ≠ 0 → op (op o) = o := fun o u =>
     (e.H₀.one _ _ (by rw [(r.coordStepRel_spec _ (r.coordStepRel_spec o u).wt_ne_zero_right).neg2, (r.coordStepRel_spec o u).neg2, neg_neg]) u).symm
@@ -118,7 +118,7 @@ theorem HasLocalProductExpansion.galois_permutes_roots_up_to_sign (exists_rat_po
     have c2 := c.two
     have := r.weight_dot_eq_of_entry_ne_zero v u fun q => by rw [q] at c1; omega
     omega
-  obtain ⟨a₁, y, theta_mem_projective_cone, y2⟩ := ap {a | ∃ σ, UniformPowerComparison e.P₀ σ a k} (fun a => if a ∈ s then 1 else if op a ∈ s ∧ e.H₀.wt a ≠ 0 then 2 * coeffFactor (op a) * m768693 (op a) else 0) 1
+  obtain ⟨a₁, y, theta_mem_projective_cone, y2⟩ := ap {a | ∃ σ, UniformPowerComparison e.P₀ σ a k} (fun a => if a ∈ s then 1 else if op a ∈ s ∧ e.H₀.wt a ≠ 0 then 2 * coeffFactor (op a) * invCoeff (op a) else 0) 1
     (fun σ i j q => ⟨fun ⟨_, u⟩ => ⟨_, d.comparison_entry_trans (d.comparison_entry_symm q ((d.sj σ).weight_ne_zero_of_entry_ne_zero q ((d.sj _).weight_ne_zero_of_entry u f))) u f⟩, fun ⟨_, u⟩ => ⟨_, d.comparison_entry_trans q u f⟩⟩) fun i =>
       ⟨by split_ifs with a b; exacts [map_one _, by rw [map_mul, map_mul, d1 _ b.1, rho_inv_mul_rho _ b.1, map_ofNat], map_zero _], fun q => by
         rw [if_neg fun a => q ((hbMem i).1 ⟨i, a, .inl rfl⟩), if_neg fun a => q ((hbMem i).1 ⟨_, a.1, .inr (hOpOp i a.2).symm⟩)]⟩
@@ -152,7 +152,7 @@ theorem HasLocalProductExpansion.galois_permutes_roots_up_to_sign (exists_rat_po
       rw [if_pos u] at hVal
       rw [if_neg (on o u), hOpOp o (r.mem_roots_map_of_eval_eq_zero o u), if_pos ⟨u, (r.coordStepRel_spec o (r.mem_roots_map_of_eval_eq_zero o u)).wt_ne_zero_right⟩] at complement_mul_add
       rw [map_add, map_pow, map_mul, map_natCast, prime_cast_residue_eq_zero t.w, zero_mul, zero_pow two_ne_zero, zero_add, map_mul, map_mul, hVal, complement_mul_add, ← map_mul, ← map_mul]
-      exact congrArg _ (by push_cast at f1; linear_combination (m o * m768693 o * coeffFactor o) * f1 + coeffFactor o * m1 o u))
+      exact congrArg _ (by push_cast at f1; linear_combination (m o * invCoeff o * coeffFactor o) * f1 + coeffFactor o * m1 o u))
     (by rw [hSqEq o u, map_add, map_pow, hx o u, map_mul, map_mul, map_mul, hTwoInv, map_intCast, div_eq_mul_inv])
   have z0 : ∀ o ∈ s, (p : ℂ) ^ N * z o ≠ 0 := fun o u => e1 o u ▸ ((Z o).isUnit.map _).ne_zero
   obtain ⟨g, g1, g2⟩ := r.liftArgumentPerm (A := e.w.V.toSubring) (Ψ := {v | ∃ a σ, UniformPowerComparison e.P₀ σ a k ∧ e.H₀.wt a = v}) (fun o => p ^ N * diagEntryForm e.H₀ o x₀)

@@ -28,8 +28,8 @@ theorem hTLeL (h : uniformAuxiliaryChartBounds) : forAllBoundedDimensions Separa
   rw [← Finset.sum_image (f := fun y => √(rho2 D x y ^ k)) fun i _ j _ e => by_contra fun n =>
     d0.not_ge (((sep i).2 j n).trans_eq (by rw [e, domainDist_self]))]
   refine a.2 D l δ R k _ x hx d0 d1 hrZeroCond hCELe fun y m => ?_
-  obtain ⟨i, m768693, rfl⟩ := Finset.mem_image.1 m
-  exact ⟨(sep i).1, hCond i m768693, fun y' m' n => let ⟨j, _, e⟩ := Finset.mem_image.1 m'
+  obtain ⟨i, hiMem, rfl⟩ := Finset.mem_image.1 m
+  exact ⟨(sep i).1, hCond i hiMem, fun y' m' n => let ⟨j, _, e⟩ := Finset.mem_image.1 m'
     e ▸ (sep i).2 j fun z => n (z ▸ e)⟩⟩
 theorem twistedKillingForm_posDef (h : x ∈ D.X) : (D.twistedKillingForm x).PosDef := (connectedComponentIn_subset _ _ h).2
 theorem domainPairMatrix_quadForm_nonneg (h : x ∈ D.X) (v : Vec2 D.n ℝ) : 0 ≤ hPolar D x v := (twistedKillingForm_posDef h).posSemidef.dotProduct_mulVec_nonneg v

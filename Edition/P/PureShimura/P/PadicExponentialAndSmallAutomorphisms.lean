@@ -389,11 +389,11 @@ theorem auxiliary_bound_of_function_estimate : LocalIntegrality2 := by
   have p0 := hrZeroCond (l := l)
   have hAdMem : ad L ℚ_[l] x ∈ jacobian_det_ne_zero_of_relations l (G₀.toSubmonoid.map ϱ) := (Submodule.span_le (p := (jacobian_det_ne_zero_of_relations l _).comap (adLinear L ℚ_[l]))).2 (by
     rintro a ⟨g, m, -, t⟩
-    obtain ⟨i, i0, -, m768693⟩ := Subgroup.exists_pow_mem_of_index_ne_zero hG0Spec g
+    obtain ⟨i, i0, -, hPowMem⟩ := Subgroup.exists_pow_mem_of_index_ne_zero hG0Spec g
     have t1 : Tendsto (fun j : ℕ => ϱ g ^ (m * l ^ j)) atTop (𝓝 1) := by
       simpa [smul_inv_smul₀ (pow_ne_zero _ (relativeMass (l := l)))] using ((tendsto_pow_prime_zero (l := l)).smul t).add_const 1
     have t2 := (tendsto_finset_sum (Finset.range i) fun k _ => t1.pow k).mul t
-    have := (IsTangentAtOne.of_tendsto_scaled_mem (l := l) (G := G₀.toSubmonoid.map ϱ) (fun j => ⟨(g ^ i) ^ (m * l ^ j), G₀.pow_mem m768693 _, by
+    have := (IsTangentAtOne.of_tendsto_scaled_mem (l := l) (G := G₀.toSubmonoid.map ϱ) (fun j => ⟨(g ^ i) ^ (m * l ^ j), G₀.pow_mem hPowMem _, by
       rw [← mul_smul_comm, smul_inv_smul₀ (pow_ne_zero _ relativeMass), geom_sum_mul, add_sub_cancel, map_pow, map_pow, pow_right_comm]⟩) t2).smul
       (i : ℚ_[l])⁻¹
     simp only [one_pow, Finset.sum_const, Finset.card_range, smul_mul_assoc, one_mul] at this

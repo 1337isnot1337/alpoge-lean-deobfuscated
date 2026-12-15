@@ -87,7 +87,7 @@ theorem natSmulCancels_of_components (grp : compatibleLevelsExist) (red : Adapte
   have hFilteredHt := fun i (m : i ∈ s'.filter (f · = B.1)) => ht i (hSubset (Finset.mem_filter.1 m).1)
   have key : ∀ i ∈ s'.filter (f · = B.1), ∀ x M, Commute x (t i) → LevelBounded M (g⁻¹ * x * g) → hasDenominatorBound (N₀ * M * N₀) ((A i).1⁻¹ * x.1 * (A i).1) :=
     fun i m x M c d => coe_units_inv (A i) ▸ ((hFilteredCond.mul (((k i m).inv2.mul d).mul (k i m))).mul hFilteredCond.inv2).of_dist_le2 (conj_identity_of_commute c _ _ _)
-  obtain ⟨i, m768693, j, hjMem7, ne, κ, hKappa, h⟩ := mem_ideal_of_weightedHomogeneous p e eg (by omega) _ _ γ θ ι _ (fun _ => P) (fun i => (A i).1)
+  obtain ⟨i, hiMem, j, hjMem7, ne, κ, hKappa, h⟩ := mem_ideal_of_weightedHomogeneous p e eg (by omega) _ _ γ θ ι _ (fun _ => P) (fun i => (A i).1)
     ⟨mul_pos three_pos (pow_pos hFilteredCond.1 2), dvd_mul_right _ _, (Nat.coprime_of_lt_prime (mul_pos three_pos (pow_pos hFilteredCond.1 2)).ne' (by omega) hp.out).symm⟩
     l exceptionRateNNReal.1 fun i m => ⟨(rat p e eg (by omega) P b γ bs).1, exceptionRateNNReal.2.1, a1 i (hSubset (Finset.mem_filter.1 m).1), fun n =>
       key i m (γ ^ n) 1 (((hT _ (hFilteredHt i m)).2.2 _ (.inr hGammaRelation)).pow_left n) ((hGroupCond.pow n).of_dist_le2 (pow7 _ _ _)),
@@ -96,11 +96,11 @@ theorem natSmulCancels_of_components (grp : compatibleLevelsExist) (red : Adapte
   simp only [← coe_units_inv, ← Units.val_mul, Units.val_inj] at h hKappaSpec4
   have c : ∀ x : U D.n p, x.1 ∈ levelCongruenceSet D p (3 * N₀ ^ 2) → ∀ q, densityProperty q 1 ((toAdelicUnits p B)⁻¹ * x * toAdelicUnits p B).1 := fun x m =>
     density_conj_of_levelBounded hFilteredCond (congruentMod_iff_entry_bounds.2 fun q => (congruentMod_iff_entry_bounds.1 m.2.1 q).mono (norm_natCast_le_of_dvd q (dvd_mul_left _ _)))
-  have d : LevelBounded 1 (g⁻¹ * ((t i)⁻¹ * (A i * κ * (A j)⁻¹) * t j) * g) := (((k i m768693).mul (denominator_one_iff_local_bounds.2 fun q => ⟨c κ hKappa q,
+  have d : LevelBounded 1 (g⁻¹ * ((t i)⁻¹ * (A i * κ * (A j)⁻¹) * t j) * g) := (((k i hiMem).mul (denominator_one_iff_local_bounds.2 fun q => ⟨c κ hKappa q,
     (by group : (toAdelicUnits p B)⁻¹ * κ⁻¹ * toAdelicUnits p B = ((toAdelicUnits p B)⁻¹ * κ * toAdelicUnits p B)⁻¹) ▸ c _ hKappaSpec4 q⟩)).mul (k j hjMem7).inv2).of_dist_le2 (by group)
   have z : scaledOrbitSet e γ θ _ := ⟨h.1, h.2.1, h.2.2.1⟩
-  exact ⟨i, (Finset.mem_filter.1 m768693).1, j, (Finset.mem_filter.1 hjMem7).1, ne, _, ⟨z, (r2 _ _ h.2.2.2).1, _,
-    T.mul_mem (T.inv_mem (hFilteredHt i m768693)) (hFilteredHt j hjMem7), d.of_dist_le2 (by rw [mul_assoc (t i)⁻¹, ((hT _ (hFilteredHt j hjMem7)).2.2 _ (.inr z)).eq, mul_assoc (t i)⁻¹])⟩, d⟩
+  exact ⟨i, (Finset.mem_filter.1 hiMem).1, j, (Finset.mem_filter.1 hjMem7).1, ne, _, ⟨z, (r2 _ _ h.2.2.2).1, _,
+    T.mul_mem (T.inv_mem (hFilteredHt i hiMem)) (hFilteredHt j hjMem7), d.of_dist_le2 (by rw [mul_assoc (t i)⁻¹, ((hT _ (hFilteredHt j hjMem7)).2.2 _ (.inr z)).eq, mul_assoc (t i)⁻¹])⟩, d⟩
 
 omit hp
 variable {n : ℕ} {x y : U n p} {q : PrimesAwayFromP p}
@@ -142,7 +142,7 @@ theorem conj_congruence_of_pair (d : CommutingPairData e P γ θ g N N₁) (𝒪
   have k : ∀ q, ∀ s ∈ T q, ∀ t, ev q (φ s) = ev q t → densityProperty q 1 ((N₁ : HasBoundedProjectiveCoords p) • t.1) := fun q s ⟨_, _, F, a, o, _⟩ t e => scaled_bound_of_ev_eq e (by
     have := ((denominator_one_iff_local_bounds.1 hPairs2 q).1.densityOne_mul (scaled_bound_of_integral_multiple a (b _ o))).densityOne_mul (denominator_one_iff_local_bounds.1 hPairs2 q).2
     rwa [mul_smul_comm, smul_mul_assoc] at this)
-  obtain ⟨i, m768693, j, hjMem7, ne, r⟩ := h P γ θ g N N₁ (⨅ q, ((T q).map ((ev q).comp φ)).comap (ev q)) d (fun t m => by
+  obtain ⟨i, hiMem, j, hjMem7, ne, r⟩ := h P γ θ g N N₁ (⨅ q, ((T q).map ((ev q).comp φ)).comap (ev q)) d (fun t m => by
     choose s m e using Subgroup.mem_iInf.1 m
     refine ⟨of_forall_eval fun q => e q ▸ isHom_intMatrixToReal _ ((hw.mul (isHom_intMatrixToReal _ (m q).1)).mul (hw.inv2 w.mul_inv)), levelBounded_iff.2 ⟨d.hg.2.1.1, fun q => ⟨k q _ (m q) _ (e q),
       k q _ ((T q).inv_mem (m q)) _ (by rw [map_inv, map_inv, map_inv]; exact congrArg _ (e q))⟩⟩, fun η a => Units.ext (ext_of_forall fun q =>
@@ -152,7 +152,7 @@ theorem conj_congruence_of_pair (d : CommutingPairData e P γ θ g N N₁) (𝒪
     rw [map_mul, map_mul, ← e q]
     exact this) ι s t (fun i m => Subgroup.mem_iInf.2 fun q => ⟨_, by
       split_ifs with a; exacts [one_mem _, ⟨(hx i m).1, (hx i m).2.1, _, a, (hx i m).2.2⟩], (ht i q).symm⟩) l
-  refine ⟨i, m768693, j, hjMem7, ne, fun q a => ?_⟩
+  refine ⟨i, hiMem, j, hjMem7, ne, fun q a => ?_⟩
   have a1 := ht i q
   have a2 := ht j q
   rw [if_neg fun b => a (b.mul_right _)] at a1
@@ -200,12 +200,12 @@ theorem relfinrank_bounds_of_orbit_card {b u} {W : ℕ → IntGL D.n} (bs : Expa
     obtain ⟨x, rfl⟩ := Lower2.scaleParameter k.2.2.2.1
     exact ⟨x, d, k⟩
   choose! x F x1 scaled_C_zero_add_beta_le_C_zero_aux hFactorBound8 hUnitData n_pos using this
-  obtain ⟨i, m768693, j, hjMem7, ne, r⟩ := conj_congruence_of_pair h hw hPairs2 (g := toAdelicUnits p g) ⟨⟨b, bs⟩, exceptionRateNNReal, isHom_intMatrixToReal _ hg.1, hDgCond, fun q => conj_bound_of_close hDgCond
+  obtain ⟨i, hiMem, j, hjMem7, ne, r⟩ := conj_congruence_of_pair h hw hPairs2 (g := toAdelicUnits p g) ⟨⟨b, bs⟩, exceptionRateNNReal, isHom_intMatrixToReal _ hg.1, hDgCond, fun q => conj_bound_of_close hDgCond
     (congruentMod_iff_entry_bounds.1 (hTagLimit _ hNSqAdmissible.1 hNSqAdmissible.2.2) q).symm (local_bound_of_eq ((mul_assoc _ _ _).trans ((congrArg (_ * ·) ((adelic_map_mul _ _).symm.trans
       ((congrArg _ hCommute25).trans (adelic_map_mul _ _)))).trans ((toAdelicUnits p g).inv_mul_cancel_left _))) (int_matrix_entries_norm_le_one A)), hPairs3.of_dist_le2 (by rw [mul_assoc, ← show toAdelicUnits p g * θ = θ * toAdelicUnits p g from Units.ext cg, inv_mul_cancel_left])⟩
     (MonoidHom.mrange (Int.castRingHom ℚ).mapMatrix) (by rintro _ ⟨A, rfl⟩; exact ⟨_, castIntMatrix_natCast_smul N₁ A⟩) s x F (fun i m =>
       let ⟨_, _, A, B, a, b⟩ := hUnitData i m; ⟨(x1 i m).1, hQ _ (x1 i m) (scaled_C_zero_add_beta_le_C_zero_aux i m), ⟨A, a⟩, B, coe_units_inv (x i) ▸ b⟩) l
-  replace r := fun (q : PrimesAwayFromP p) (m : q.1.1 ∣ N₁) => r q fun k => q.1.2.not_dvd_one (((hFactorBound8 i m768693).mul_left (hFactorBound8 j hjMem7)).gcd_eq_one ▸ Nat.dvd_gcd k m)
-  exact ne ((n_pos i m768693).trans ((Set.ext fun B => ⟨sub _ _ (fun q m => (r q m).2) B, sub _ _ (fun q m => (r q m).1) B⟩).trans (n_pos j hjMem7).symm))
+  replace r := fun (q : PrimesAwayFromP p) (m : q.1.1 ∣ N₁) => r q fun k => q.1.2.not_dvd_one (((hFactorBound8 i hiMem).mul_left (hFactorBound8 j hjMem7)).gcd_eq_one ▸ Nat.dvd_gcd k m)
+  exact ne ((n_pos i hiMem).trans ((Set.ext fun B => ⟨sub _ _ (fun q m => (r q m).2) B, sub _ _ (fun q m => (r q m).1) B⟩).trans (n_pos j hjMem7).symm))
 
 end PureShimura2.LatticeModel.Reduction16
