@@ -31,6 +31,9 @@ run_cmd do
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,
       ``LocalEstimate.second_coordinate_tail, ``LocalEstimate.slab_measure_bound,
       ``LocalEstimate.box_measure_bounds, ``LocalEstimate.uniform_shift_cost,
+      ``LocalEstimate.support_translate, ``LocalEstimate.translatedWeightAbove_eq,
+      ``LocalEstimate.local_division, ``LocalEstimate.congruent_point_mono,
+      ``LocalEstimate.transfer_congruent_points,
       ``Certificates.certificate_from_balance, ``Certificates.certificates_of_elimination,
       ``abc_and_logGap_of_elimination, ``WeightedPoint.polynomial_bounds,
       ``WeightedPoint.point_and_weights, ``WeightedPoint.prime_avoiding_bc,
@@ -167,8 +170,8 @@ def original(directory, module, *ranges):
 def coordinate_definitions(directory):
     """Shared definitions of the variables, derivatives and three test points."""
     return "\n".join([
-        original(directory, "P.M36453", (7, 41), (43, 43), (45, 45), (47, 47),
-                 (55, 78), (88, 89), (93, 95), (106, 106)),
+        original(directory, "P.M36453", (7, 41), (43, 49),
+                 (55, 89), (93, 95), (106, 106)),
         original(directory, "P.M41727", (11, 11), (106, 106), (172, 172)),
         original(directory, "P.M57832", (12, 12), (20, 21), (138, 138)),
         original(directory, "P.M01690", (8, 31), (277, 277)),
@@ -350,6 +353,34 @@ end
     ])
 
 
+def local_arithmetic_comparisons(directory):
+    """Check the original lattice expressions on both sides of congruence transfer."""
+    return "\n".join([
+        original(directory, "P.M31764", (11, 11), (14, 14), (167, 167)),
+        original(directory, "P.M41727", (11, 19), (26, 30), (104, 104), (172, 172)),
+        original(directory, "P.M56484", (7, 9), (15, 17), (121, 121)),
+        original(directory, "P.M35199", (3, 6)),
+        "open w357961.w560388 (w689164)",
+        original(directory, "P.M35199", (33, 46)),
+        original(directory, "P.M38138", (8, 8)),
+        "variable {ι : Type}",
+        original(directory, "P.M38138", (48, 50)),
+        "end w439130.G",
+        original(directory, "P.M67108", (18, 18), (25, 26), (29, 31), (52, 52)),
+        "end w439130.w873140",
+        original(directory, "P.M31216", (13, 13), (15, 15)),
+        "open w357961.w560388.w779380 (w646443)",
+        "open w357961.w560388.w846893",
+        "variable {ι : Type} [Fintype ι] [DecidableEq ι]",
+        original(directory, "P.M31216", (114, 122), (154, 154)),
+        original(directory, "P.M57609", (6, 6), (8, 8)),
+        "open w357961.w560388.w779380 (w646443)",
+        "open w357961.w560388.w846893",
+        original(directory, "P.M57609", (91, 97), (130, 130)),
+        integration_proof("LocalArithmetic"),
+    ])
+
+
 def comparisons(directory):
     # Recreate just the original definitions in their own namespaces. Omit the
     # imports and unused sections, leaving the mathematical statements unchanged.
@@ -363,7 +394,7 @@ def comparisons(directory):
                       coordinate_definitions(directory), frame, certificate_definitions(directory), support,
                       abc_certificate(directory), COMPARE_WEIGHTS, target, COMPARE_ABC,
                       elimination_comparisons(directory), uniform_comparisons(directory),
-                      local_estimate_comparisons(directory)])
+                      local_estimate_comparisons(directory), local_arithmetic_comparisons(directory)])
 
 
 # The imports and module headers are replaced by the reading edition's
@@ -375,6 +406,7 @@ WEIGHT_MODULES = (
     "P.M55483", "P.M29792", "P.M58921",
     "P.M63695", "P.M94397", "P.M53227", "P.M03901",
     "P.M50915", "P.M84465", "P.M32309", "P.M13835", "P.M38660",
+    "P.M48219", "P.M13441",
     "P.M42316", "P.M65465", "P.M41035", "P.M77618", "P.M12917", "P.M10113", "P.M34862",
 )
 
@@ -491,7 +523,7 @@ def all_weights(directory):
         local_estimate_comparisons(directory),
         excerpt("P.M01690", (8, 9), (13, 13), (33, 50), (277, 277)),
         excerpt("P.M28137", (8, 26), (34, 47), (51, 72), (88, 88),
-                (90, 90), (92, 92), (94, 104), (117, 120), (436, 436)),
+                (90, 104), (109, 120), (436, 436)),
         excerpt("P.M90144", (8, 8), (76, 76), (113, 113)),
         excerpt("Q.M32042", (7, 9)),
         "abbrev w560912 (S : Type*) [CommRing S] := RationalAbcReading.WeightedCount.Support.Filtration S",
@@ -511,9 +543,9 @@ def all_weights(directory):
             parts.extend([
                 excerpt("Q.M43683", (7, 27), (38, 38), (184, 184)),
                 excerpt("Q.M97701", (7, 12), (24, 34), (38, 46), (61, 67)),
-                excerpt("P.M44118", (8, 35), (41, 53), (75, 76), (78, 84), (91, 106), (108, 166),
-                        (171, 197), (213, 226), (358, 358)),
-                excerpt("P.M28137", (8, 11), (87, 88), (122, 125), (143, 159), (181, 188),
+                excerpt("P.M44118", (8, 35), (41, 53), (63, 106), (108, 166),
+                        (171, 197), (213, 226), (242, 270), (277, 292), (358, 358)),
+                excerpt("P.M28137", (8, 11), (87, 88), (122, 125), (135, 195), (216, 235),
                         (244, 265), (274, 294), (329, 352), (436, 436)),
                 excerpt("P.M01690", (8, 9), (13, 13), (33, 33), (94, 105), (277, 277)),
                 excerpt("P.M81211", (7, 63), (90, 94), (99, 108), (118, 126), (137, 161), (174, 174)),
@@ -523,6 +555,11 @@ def all_weights(directory):
             ])
         if module == "P.M29515":
             parts.extend([
+                local_arithmetic_comparisons(directory),
+                excerpt("P.M87160", (6, 8), (11, 15)),
+                "end w403962.v823908",
+                excerpt("P.M81580", (10, 33)),
+                "end w403962.v823908",
                 excerpt("P.M08473", (8, 11), (34, 45), (69, 72), (132, 132)),
                 excerpt("P.M58801", (9, 12), (34, 38), (56, 61), (156, 162)),
                 # P.M41697 is present in full, so use the original export list.
@@ -567,7 +604,7 @@ def main():
                        encoding="utf-8", cwd=ROOT, check=True)
     if args.directory:
         print("Matched project 11 weighted counts, polynomial support, auxiliary polynomial, "
-              "local scale, height and Gaussian bounds, elimination inputs, certificates, "
+              "local scale, height, Gaussian bounds, division and congruence, elimination inputs, certificates, "
               "weighted point, both membership stages, radical bound and public abc conclusion.")
     else:
         print("Source comparisons skipped. Pass the directory containing archives 10 and 11.")

@@ -129,6 +129,8 @@ The [local parameter choice](RationalAbc/LocalEstimate/Choice.lean) works for al
 [Why the explicit height suffices](RationalAbc/LocalEstimate.md) explains the product over the Witt coordinates and the four inequalities on this choice.
 The [Gaussian estimates](RationalAbc/LocalEstimate/Gaussian.md) control the mass lost when the construction
 shifts any subset of the Witt coordinates.
+[Local division](RationalAbc/LocalEstimate/Division.md) uses a finite geometric sum to divide at a point.
+The same translation shows why replacing integer points by congruent representatives preserves the constraints.
 
 Here $H$ bounds thresholds for input height and polynomial coefficients. It gives no upper bound on the selected prime.
 A coefficient $u$ must satisfy $Q\log\max(1,|u|)\le J$. Raising $Q$ makes this condition stronger.
