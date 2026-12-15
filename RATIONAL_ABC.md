@@ -14,6 +14,8 @@ apply to the original project.
 
 **The standalone teaching proof is in progress.** It now [reduces both conclusions to the sampled rule estimate](RationalAbc/RuleRescaling.md#two-estimates-must-use-the-same-lengths). Its local length theorem assumes a witness. Constructing witnesses that meet the arithmetic rules remains open. The full renamed project and the optional integration draft are tracked separately.
 
+**Why does a sequence of exponents suffice?** The [positive ε example](WorkedExamples/README.md) derives the ordinary abc inequality from the published bound. It chooses the constant before the triple and checks the equality of the two radical definitions in Lean.
+
 ## Three ways to enter the proof
 
 | Start here | What to look for |
