@@ -19,7 +19,7 @@ class ProjectTest(unittest.TestCase):
             "project-10/P.M15763", "project-10/P.M63382",
             "project-10/P.M15595", "project-10/P.M93117",
             "project-10/P.M47223", "project-10/P.M45237", "project-10/P.M21472",
-            "project-10/P.M16585",
+            "project-10/P.M16585", "project-10/P.M75345",
         })
 
 
