@@ -511,8 +511,17 @@ Write $E_N(s)=\prod_{\mathfrak p\mid N}(1-\mathrm N\mathfrak p^{-s})$ for the Eu
 ([`badEulerFactor`](../Edition/P/SpecialSubvarieties/D/DedekindZetaAuxiliaryFunctions.lean#L24-L26), `P.M08264 18–20`).
 For $\operatorname{Re}s>1$, $\zeta_K(s)E_N(s)=\prod_{\chi'}L(s,\chi')$, the product over all characters modulo $N$
 ([`dedekindZeta_mul_badEuler_eq_prod_LFunction`](../Edition/P/SpecialSubvarieties/C/CyclotomicZetaFactorization.lean#L21-L44), `P.M04336 16–39`).
-Its proof compares logarithms.
+Its proof compares the exponents in the exponential formulas.
 For $\operatorname{Re}s>1$, $\zeta_K$, $1/E_N$ and each $L(s,\chi')$ are exponentials of L-series with coefficients of the form $\Lambda(n)/\log n$.
+
+**The Dedekind zeta exponential.** [`dedekindZeta_eq_exp_series`](../Edition/P/Analytic/H/HeckeLSeriesEulerLogarithm.lean#L116-L119) (`P.M64436 110–113`) uses the trivial Hecke character of $K$.
+For that character, its L-series is $\zeta_K$ and its twisted von Mangoldt coefficient is the ordinary number-field coefficient $\Lambda_K(n)$: the two rewrites are [`P.M64436 93–103`](../Edition/P/Analytic/H/HeckeLSeriesEulerLogarithm.lean#L99-L109).
+[`lSeries_eq_exp_log_series`](../Edition/P/Analytic/H/HeckeLSeriesEulerLogarithm.lean#L68-L71) (`P.M64436 62–65`) applies the convolution lemma with $f$ the Hecke L-series coefficients and $g$ the twisted von Mangoldt coefficients.
+It supplies $f(1)=1$, summability of both series on $\operatorname{Re}s>1$, and the divisor-sum identity $g*f=f\log n$, then takes the exponential identity from the first projection ([`lseries_exp_and_logDeriv_of_convolution`](../Edition/P/Analytic/L/LSeriesExponentialLogDerivative.lean#L17-L22), `P.M20614 11–16`).
+In that lemma, with $h(n)=g(n)/\log n$, the convolution identity makes the derivative of $L(f,s)\exp(-L(h,s))$ zero, where $L(f,s)$ denotes the series with coefficients $f$.
+The product is constant on the half-plane; along the real axis at $+\infty$ the two series tend to their coefficients at $1$, so the constant is $f(1)\exp(-h(1))=1$
+([`P.M20614 44–62`](../Edition/P/Analytic/L/LSeriesExponentialLogDerivative.lean#L50-L68), [`P.M20614 63–94`](../Edition/P/Analytic/L/LSeriesExponentialLogDerivative.lean#L69-L100)).
+
 The von Mangoldt function of $K$ splits as $\sum_{\chi'}\chi'(n)\Lambda(n)$ plus the contribution of the primes above $N$
 ([`mangoldt_eq_sum_chars_add_bad`](../Edition/P/SpecialSubvarieties/C/CyclotomicMangoldtCharacterSum.lean#L20-L23), `P.M28472 15–18`).
 Its proof checks the identity one $n$ at a time ([`P.M28472 15–75`](../Edition/P/SpecialSubvarieties/C/CyclotomicMangoldtCharacterSum.lean#L20-L80)).
