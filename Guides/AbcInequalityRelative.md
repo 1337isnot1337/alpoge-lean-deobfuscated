@@ -360,3 +360,159 @@ Because $D,K\in\mathbb N$, their nonnegativity $0\le D$ and $0\le K$ is proved b
 #### Explicit growth transfer (`P.M83202`)
 
 [`P.M83202 11–12`](../Edition/P/Arithmetic/E/ExplicitSlopeOneGrowthTransfer.lean#L16-L17) defines `slopeOneAdditiveConstant t` (`w299161`) as the value of $K+D$ produced by [`P.M41414 22–38`](../Edition/P/Arithmetic/S/SlopeOneAbcInputAssembly.lean#L27-L43) from `projectiveBound` $m\ (7\cdot\texttt{count2}(t+1))$. Given `DiscriminantCoefficientBound` ($D\le B_t$, `w874900`, [`P.M21367 81`](../Edition/P/Arithmetic/S/SlopeOnePeriodConstructionStatements.lean#L86)) and $l=1488(t+2)$ (matching `certificateLevel (t + 1)` since `rootAuxiliaryOffset 3 = 61`, [lines 16–17](../Edition/P/Arithmetic/E/ExplicitSlopeOneGrowthTransfer.lean#L21-L22)), `slope_one_parameter_bounds` (`w015160`, [`P.M83202 14–62`](../Edition/P/Arithmetic/E/ExplicitSlopeOneGrowthTransfer.lean#L19-L67), statement at [`14–15`](../Edition/P/Arithmetic/E/ExplicitSlopeOneGrowthTransfer.lean#L19-L20)) proves $\texttt{projectiveExponent}(m)\le 2^{3l+83}$ and `ImportedBelow 0 (36l + 754) 10 (slopeOneAdditiveConstant t)`. `explicit_slope_one_of_growth_bounds` (`w125906`, [`64–75`](../Edition/P/Arithmetic/E/ExplicitSlopeOneGrowthTransfer.lean#L69-L80)) uses $0\le D_F$, $1\le L_F$, $3l+83\le 2^{13}(t+2)$, and $36l+764\le 2^{16}(t+2)$ to enlarge $D$ and $\texttt{projectiveExponent}(m)$ to $B_t$ and `slopeOneAdditiveConstant t` to $C_t$, obtaining `sourceSlopeOneExplicit` ([`P.M90145 7–8`](../Edition/P/Arithmetic/E/ExplicitAbcGrowthStatements.lean#L12-L13)). `all_degrees_of_explicit_slope_one` (`w301214`, [`77–83`](../Edition/P/Arithmetic/E/ExplicitSlopeOneGrowthTransfer.lean#L82-L88)) is a separate consequence weakening the discriminant coefficient from $B_t$ to $C_t$ (via $B_t\le C_t$ and $0\le D_F$); the public relative wrapper retains $B_t$.
+
+## Three further proof chains
+
+The three subsections below unpack chains that the guide above either
+summarizes or cites only at their call sites. Each one follows its main module,
+cites definitions and inputs where they are stated, and marks which inputs are
+proved there and which are hypotheses of the statement being proved.
+
+### Project-13: the recursive factor, its induction step, and the double-exponential enlargement (`P.M12149`, `P.M83655`)
+
+The constants of the descent are defined in `P.M83655`
+([reading edition](../Edition/P/Arithmetic/R/RelativeHeightInequalityAndDescent.lean#L241-L255);
+original lines 235–249). Write $\iota(d)=8(d+3)+1460(d+11)$ for
+`descentLevelIncrement`, $g(d,L)$ for `descentProjectiveBound`, and
+$\theta(d,n,L)$ for `recursiveHeightThreshold`. Then
+
+$$
+\begin{aligned}
+g(d,L)&=\texttt{importedProjectiveLevelBound}\ d\ 3\ (2^{2^{L+8(d+3)}}),\\
+D_{0,L}&=\texttt{importedProjectiveLevelBound}\ d\ 3\ (2^{2^L}),\\
+D_{s+1,L}&=2^{2^{\theta(d,n,L)}}\,(g(d,L)+1)^{d+1}\,D_{s,L+\iota(d)},\\
+E_{0,L}&=0,\qquad E_{s+1,L}=\max\big(2^{\theta(d,n,L)},\,E_{s,L+\iota(d)}\big).
+\end{aligned}
+$$
+
+So one descent step multiplies the coefficient by a double power of two and by
+$(g+1)^{d+1}$, and takes a maximum on the scale exponent. The induction
+statement `TangentSystemDescentContradiction`
+([lines 275–280 in the original](../Edition/P/Arithmetic/R/RelativeHeightInequalityAndDescent.lean#L281-L286))
+says $D_{s,L}(H(c)+Y_{E_{s,L}}(k))\le h$ with the stated regularity hypotheses
+is impossible, for every $s,L$; `ExtensionReductionStatement`
+([original lines 264–273](../Edition/P/Arithmetic/R/RelativeHeightInequalityAndDescent.lean#L270-L279))
+is the one-step input that produces the next system.
+
+`one_le_towerBound` ([`P.M12149` original lines 22–30](../Edition/P/Arithmetic/I/IteratedTowerHeightAssembly.lean#L28-L36))
+shows $1\le D_{s,L}$ for all $s,L$, assuming the named hypothesis
+`ProjectiveBoundDominatesInput` ($b\le\texttt{importedProjectiveLevelBound}\ d\ 3\ b$,
+[`P.M83655` original line 258](../Edition/P/Arithmetic/R/RelativeHeightInequalityAndDescent.lean#L264)).
+At $s=0$ this is $1\le2^{2^L}\le D_{0,L}$ by that hypothesis; at $s+1$ it is the
+product of three factors each $\ge1$. The hypothesis is a parameter of the
+theorem, not proved in this module.
+
+In `tower_bound_of_hypotheses` the zero case
+([original lines 37–47](../Edition/P/Arithmetic/I/IteratedTowerHeightAssembly.lean#L43-L53))
+combines three named inputs. The zero-dimensional bound `hDataZ` at
+$g=2^{2^L}$ gives
+$\sum_i h_k(a_i)+d<D_{0,L}\cdot H(c)$
+([`P.M04379` original lines 342–344](../Edition/P/Arithmetic/C/CharpolyTangentHeightDescent.lean#L348-L350)),
+where $a$ is the characteristic-polynomial coefficient tuple. The comparison
+`hC` gives $h\le\sum_i h_k(a_i)+d$
+([original lines 365–369](../Edition/P/Arithmetic/C/CharpolyTangentHeightDescent.lean#L371-L375)),
+with a **non-strict** inequality, against the strict one above. Hence
+$h<D_{0,L}H(c)$. Since $1\le Y_{0}(k)$ (`hS`) and $0\le H(c)$
+([original lines 14–20](../Edition/P/Arithmetic/I/IteratedTowerHeightAssembly.lean#L20-L26)),
+$H(c)\le H(c)+Y_0(k)$, so
+$D_{0,L}H(c)\le D_{0,L}(H(c)+Y_{E_{0,L}}(k))\le h$ by the assumed $s=0$
+inequality introduced for contradiction (`hIndexJ`) — a contradiction, closed
+by `linarith`. Note $E_{0,L}=0$ by
+definition, so no maximum is involved at this stage.
+
+The successor case
+([original lines 48–89](../Edition/P/Arithmetic/I/IteratedTowerHeightAssembly.lean#L54-L95))
+is where the factorization is spent. Put
+$A=2^{2^{\theta(d,n,L)}}$, $B=(g(d,L)+1)^{d+1}$, $F_s=D_{s,L+\iota(d)}$ and
+$X=H(c)+Y_{E_{s+1,L}}(k)$. Rewriting $D_{s+1,L}$ in the hypothesis gives
+$A\cdot B\cdot F_s\cdot X\le h$ in $\mathbb R$. Two monotonicity facts for
+$Y_\bullet(k)$ (`hS`) give $Y_{2^{\theta}}(k)\le Y_{E_{s+1,L}}(k)$ and
+$Y_{E_{s,L+\iota(d)}}(k)\le Y_{E_{s+1,L}}(k)$, both from the definition of
+$E_{s+1,L}$ as a maximum (`le_max_left`/`le_max_right`). Since $B\ge1$ and
+$F_s\ge1$ (`one_le_towerBound`), `nlinarith` gives $1\le B F_s$, and therefore
+
+$$
+A\big(H(c)+Y_{2^{\theta}}(k)\big)\le A X\le A X(BF_s)=ABF_sX\le h.
+$$
+
+The first inequality is the `step` displayed in the proof; it is exactly the
+last hypothesis of `ExtensionReductionStatement`. Applying that hypothesis
+`hO` yields a system with $s$ free coordinates, size $2^{2^{L+\iota(d)}}$, the
+same point $a$, and $H(c')\le B\cdot H(c)$ as a real inequality. The size bound
+$(g+2)^{r+3}$ from the guide's step 2 is **inside** `hO` (the `w634614` input
+in `P.M04379`); `P.M12149` receives the enlarged size $2^{2^{L+\iota(d)}}$ as
+the conclusion of `hO` and does not prove it.
+
+It remains to feed the induction hypothesis at $s$, $L+\iota(d)$. The proof
+shows $H(c')+Y_{E_{s,L+\iota(d)}}(k)\le B X$: indeed
+$H(c')\le B H(c)$ and $Y_{E_{s,L+\iota(d)}}(k)\le Y_{E_{s+1,L}}(k)\le
+B\,Y_{E_{s+1,L}}(k)$ since $B\ge1$, so
+$BX=BH(c)+BY_{E_{s+1,L}}(k)$ dominates the sum. Multiplying by $F_s\ge0$ and
+using $1\le A$ gives
+$F_s\big(H(c')+Y_{E_{s,L+\iota(d)}}(k)\big)\le F_s(BX)=BF_sX\le ABF_sX\le h$,
+which is the `ih` hypothesis; the level condition
+$d+n+2\le L+\iota(d)$ is discharged by `omega` from $d+n+2\le L$.
+
+`height_bound_of_tower`
+([original lines 91–106](../Edition/P/Arithmetic/I/IteratedTowerHeightAssembly.lean#L97-L112))
+turns the induction into the recursive relative inequality. By contradiction
+from a failure at $D=D_{r,r+n+2}$, $E=E_{r,r+n+2}$: the named input
+`radical_discriminant_estimate` (the `ExcessOfHeightInequalityFailure`
+statement, [`P.M83655` original lines 282–285](../Edition/P/Arithmetic/R/RelativeHeightInequalityAndDescent.lean#L288-L291))
+applied with the nonnegativity $0\le 2D\,Y_E(k)$ gives both
+$h/(n+2)\le\texttt{symmetricTowerExcess}$ and the strict $2D\,Y_E(k)<h$.
+The trivial system (`TrivialSystemExists`, with $\mathcal L.s=r$,
+$\mathcal L.\texttt{Size2}\ 0$, $H(c)=1$ and regularity everywhere) is enlarged
+to size $2^{2^{r+n+2}}$ by size monotonicity. The remaining goal
+$D(1+Y_E(k))\le h$ follows from $2DY_E(k)<h$, $1\le Y_E(k)$ and $0\le D$ by
+`nlinarith` after `push_cast`; note the factor $2D$ is already in the recursive
+statement, so no further enlargement happens here.
+
+The enlargement to displayed constants is `towerBound_le_double_exp`
+([original lines 113–128](../Edition/P/Arithmetic/I/IteratedTowerHeightAssembly.lean#L119-L134))
+under `hr : 0 < r` (supplying `1 ≤ r` for the factorial bound).
+It takes `RecursiveHeightFactorBound` as a hypothesis
+([`P.M83655` original lines 290–291](../Edition/P/Arithmetic/R/RelativeHeightInequalityAndDescent.lean#L296-L297))
+and the proved theorem `descent_exponent_factorial_bound`
+($\theta(d,n,d+n+2+(d+1)\iota(d))+d+3\le U(d,n)$;
+[`P.M79487` lines 391ff.](../Edition/P/Arithmetic/R/RectangleCodesAndGrowthBounds.lean#L391-L399);
+original lines 385ff.). With
+$A_\theta=\theta(r,n,r+n+2+(r+1)\iota(r))$ the first conjunct is the chain
+
+$$
+2D_{r,r+n+2}\le 2\cdot2^{2^{A_\theta+r+2}}
+=2^{\,2^{A_\theta+r+2}+1}\le 2^{\,2^{A_\theta+r+3}}\le 2^{\,2^{U(r,n)}},
+$$
+
+where the first step is `gcongr` with the hypothesis, the equality is `ring`
+($2\cdot2^N=2^{N+1}$ with $N=2^{A_\theta+r+2}$), the third step is
+`Nat.pow_lt_pow_right` from $2^{A_\theta+r+2}+1\le2^{A_\theta+r+3}$, and the
+last is the factorial bound. For the second conjunct the proved theorem
+`iterated_bound_holds` (the `RecursiveScaleExponentBound` statement,
+[`P.M83655` original lines 293–294](../Edition/P/Arithmetic/R/RelativeHeightInequalityAndDescent.lean#L299-L300);
+proved by induction on $s$ in `P.M26124`,
+[`lines 472ff.`](../Edition/P/Arithmetic/S/ShiftedWittWeightsAndRowInterpolation.lean#L472-L482))
+gives $E_{r,r+n+2}\le2^{\theta(r,n,r+n+2+r\iota(r))}\le2^{A_\theta}$ by
+monotonicity of $\theta$ in $L$ (a `gcongr` after unfolding, original lines
+108–111), and $A_\theta\le U(r,n)$ by `omega` from the factorial bound.
+
+Finally `tower_height_bound4`
+([original lines 133–154](../Edition/P/Arithmetic/I/IteratedTowerHeightAssembly.lean#L138-L160))
+wires the hypotheses: the degree-zero case is `Module.finrank_pos`
+contradicting $r=0$; `hFProp` and `sizes` are `iterate_growth_bound` and
+`iteration_size_upper_bound` applied to `GrowthIterationProperties`
+(the former at [`P.M44300` lines 381ff.](../Edition/P/Arithmetic/L/LocalHeightBoundsAndIteration.lean#L381-L388));
+the one-step input is `height_iteration_component (hS) (hN) (hD) (hFProp)
+(sizes) (size monotonicity)`; and the two displayed bounds come from
+`towerBound_le_double_exp` with `RecursiveHeightFactorBound` supplied by
+`descent_level_double_exp_bound`
+([`P.M79487` line 321](../Edition/P/Arithmetic/R/RectangleCodesAndGrowthBounds.lean#L321-L332);
+original lines 315ff., an induction on $s$ using the triple-product estimate
+at reading-edition lines 308–319). The last step rewrites
+$Y_{2^{U(r,n)}}(k)=D_k+L_k^{2^{U(r,n)}}$ by unfolding
+`logDegreeDiscScale`/`logRootDiscriminant`, then `gcongr` enlarges both
+$2D_{r,r+n+2}$ and $E_{r,r+n+2}$ simultaneously. The inputs
+`hS, hN, hD, hDataZ, hC, hF` themselves are hypotheses of
+`TowerHeightBound` and are discharged upstream; nothing in `P.M12149` proves
+them.
+
