@@ -152,11 +152,23 @@ Conjugation sends roots to roots, because the polynomial has rational coefficien
 So conjugation restricts to a map $\tau$ on $K$ ([L97-L111](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L97-L111)).
 The distinct roots are the bases $\alpha_i$, and each multiplicity $\mu_i$ is its count among the roots.
 The multiplicities sum to $k$, and no root is zero, because the constant coefficient does not vanish ([L112-L138](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L112-L138)).
-An interpolation result, cited by statement, then gives a denominator $D$ and polynomials $P_i$ of degree below $\mu_i$ that match $D u_m$ at the first $k$ values ([L139-L144](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L139-L144)).
+An interpolation result then gives a denominator $D$ and polynomials $P_i$ of degree below $\mu_i$ that match $D u_m$ at the first $k$ values ([L139-L144](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L139-L144)).
 Both $D u_m$ and the exponential polynomial satisfy the same recurrence ([L145-L169](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L145-L169)).
 Agreement at the first $k$ values therefore gives agreement everywhere ([L170-L171](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L170-L171)).
 Last, $\tau$ permutes the roots and preserves each root count, which gives the index $j$ with $\alpha_j=\tau(\alpha_i)$ and $\mu_j=\mu_i$ ([L172-L190](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L172-L190)).
-The root integrality and house bound, the interpolation result, and the recurrence facts for exponential polynomials are cited by statement in this proof.
+The root integrality and house bound and the recurrence facts for exponential polynomials are cited by statement in this proof.
+The interpolation result is traced next.
+
+*The interpolation result.* [`interpolation_bound_of_uniqueness`](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L70-L131) takes a uniqueness statement as input, here initial vanishing below.
+Index the unknown coefficients by pairs $(i,j)$ with $j<\mu_i$, so there are $k=\sum_i\mu_i$ of them ([L73-L75](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L73-L75)).
+The matrix $V$ has entry $\ell^j\alpha_i^\ell$ in row $\ell<k$ and column $(i,j)$.
+A coefficient vector $v$ gives polynomials $P_i=\sum_j v_{(i,j)}X^j$ of degree below $\mu_i$ ([L76-L78](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L76-L78)).
+Then $Vv$ lists the values $\sum_iP_i(\ell)\alpha_i^\ell$ for $\ell<k$ ([L79-L89](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L79-L89)).
+The matrix is invertible, because a vector in its kernel gives an exponential polynomial vanishing at the first $k$ values, and the uniqueness input makes every $P_i$ zero ([L44-L69](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L44-L69), [L90-L97](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L90-L97)).
+Set $D=\det V$ and take $v$ from Cramer's rule applied to the values $u_0,\dots,u_{k-1}$, so the resulting $P_i$ match $Du_\ell$ for $\ell<k$ ([L118](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L118), [L128-L131](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L128-L131)).
+Each entry of $V$ is an algebraic integer with house at most $k^k(M+1)^k$, using the house bound $M+1$ on the roots, and so is each $u_\ell$ ([L98-L114](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L98-L114)).
+A determinant of a $k\times k$ matrix with such entries is an algebraic integer with house at most $k!$ times the $k$-th power of that bound ([L35-L42](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L35-L42)).
+That bounds $D$, and through the Cramer determinants every coefficient of every $P_i$ ([L115-L127](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L115-L127)).
 
 *Initial vanishing.* [`exp_poly_initial_vanishing`](../Edition/P/Roth/E/ExponentialPolynomialInitialVanishing.lean#L170-L172) is proved by induction on the count bound $N$ ([L100-L109](../Edition/P/Roth/E/ExponentialPolynomialInitialVanishing.lean#L100-L109)).
 The step uses a weighted difference.
