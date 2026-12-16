@@ -420,11 +420,11 @@ is `iff.mpr ⟨model_heights_of_full_bounds a, any_model_bounds_of_intersection 
 where `iff` ([`Statements.ZilberPinkHeightsDefinitions 256–257`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L261-L262))
 conjoins three equivalences: the two pure ones transport public predicates to internal ones through `body`/`modularModel` after `fromL`/`toL`
 ([`Statements.ZilberPinkHeightsDefinitions 232–246`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L237-L251)),
-and `siegelBlockMatrices` does the same for mixed data through `fromD`/`toD` and `mixed_statement_iff`, which rewrites exactly four components (index, equations, heights, Ackermann bound) by `Iff.rfl`, with only the model component needing `mixed_model_iff`
+and `siegelBlockMatrices` ([`Statements.ZilberPinkHeightsDefinitions 248–254`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L253-L259)) does the same for mixed data through `fromD`/`toD` and `mixed_statement_iff`, which rewrites with the four named equalities (index, equations, heights, Ackermann-bound function), after which `Iff.rfl` closes every component except the model, which uses `mixed_model_iff`
 ([`Statements.ZilberPinkHeightsDefinitions 198–208`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L203-L213)).
 The third argument `c` passes through **unchanged** (`EffectiveMixedShimuraModelForm` is the third component of `iff`'s right-hand side); the pure projections destructure and drop one conjunct (noted above); `of` proves no bound.
 [`Statements.ZilberPinkHeightsProvedC 4–5`](../Edition/Statements/ZilberPinkHeightsProvedC.lean#L10-L11)
-is `of` at the three `P.M90928` terms, and the entry point merely renames `of` to `assembleZilberPinkHeights` and re-exports them ([`ZilberPinkHeightsC`](../EntryPoints/project-zilber-pink/ZilberPinkHeightsC.lean#L19-L22)).
+is `of` at the three `P.M90928` terms, and the entry point merely renames `of` to `assembleZilberPinkHeights` and opens the three theorems ([`ZilberPinkHeightsC`](../EntryPoints/project-zilber-pink/ZilberPinkHeightsC.lean#L14-L22)).
 
 Not traced here: the stage-hypotheses term, `internalBound`, `frobenius_count_bound_of_stages`, and the `body`/`modularModel`/`mixed_*_eq` equivalence proofs. Verified here is only the closed wiring (one supplied antecedent, mixed conjunct transported not rebuilt).
 
@@ -455,7 +455,7 @@ construction (next paragraph) at the fixed pair proof `pair2`, and
 `importedPureModelHeightsProof h` calls `w799047`'s caller `htSpec` at
 `to_combined_input h` on `joint_input_consequence h`. The pair proof has type
 `ModelPairConstruction`
-([`P.M64320 90`](../Edition/P/SpecialPoints/H/HomogeneousFiberModelStatements.lean#L90-L90)),
+([`P.M64320 84`](../Edition/P/SpecialPoints/H/HomogeneousFiberModelStatements.lean#L90-L90)),
 an arrow with exactly six antecedents — separating forms exist, an equivariant
 family of separating forms, bounded fiber polynomials, an augmented coordinate
 model bound, Gram determinant and generation bounds, and a projective model of
@@ -468,11 +468,13 @@ applies the counting-bounds constructor `CongruenceCountingBounds.fin` to
 `cut2` (the `EquationHeightBound` input), to `w695530 h (p …)` (the reduction
 choice above, at $P:=\mathrm{BoundedModelPairsExist}$), and to `basic_companion h`.
 The six arguments fed to $p$, in order, are `separating_forms_exist o`,
-`hSizeNonneg o`, `bounded_polynomial_data o`, `hFlatRep` (four $o$-projections),
-`reg2` (five $o$-projections), and `projective_model_of_coordinates o`
+`hSizeNonneg o`, `bounded_polynomial_data o`, `hFlatRep` (three $o$-projections
+plus `shiftDerivation`), `reg2` (three $o$-projections plus `sym` and
+`shiftDerivation`), and `projective_model_of_coordinates o`
 ([`P.M44773 17–23`](../Edition/P/SpecialPoints/P/ProjectiveModelConstructionInputs.lean#L22-L28)
 for the first, second, third and sixth). So the pair step introduces no new
-mathematical input: every antecedent is an already-proved $o$-projection.
+mathematical input: every antecedent is an already-proved theorem built from
+$o$-projections and $o$-independent proved inputs.
 
 The output of this caller is `existsModelWithBounds`, whose definition
 ([`P.M97678 28–30`](../Edition/P/SpecialPoints/T/ThetaModelWithCountingBounds.lean#L34-L37))
@@ -540,14 +542,14 @@ returns $\xi$ with the same four conjuncts at $A(s)$.
 Not traced here: the proof of `pair2`, of `CongruenceCountingBounds.fin`, of
 `cut2`, and of the twelve antecedent theorems. The verified content is the
 argument graph: one reduction choice at iterate $900$, six pair antecedents from
-$o$, twelve reduction antecedents in fixed order, and the strict
+$o$ and $o$-independent proved inputs, twelve reduction antecedents in fixed order, and the strict
 $R<\mathrm{ack}(20,s+9)$ in the intermediate reduction statement, which the
 supplied-model transfer above uses twice.
 
 ## Mixed caller: discharging the seventeen inputs of the final assembly
 
 The mixed proof body traced above is `final_assembly6`/`w791585`
-([`P.M98842 147–155`](../Edition/P/SpecialSubvarieties/O/OptimalTransportAndFinalAssembly.lean#L153-L155)):
+([`P.M98842 147–149`](../Edition/P/SpecialSubvarieties/O/OptimalTransportAndFinalAssembly.lean#L153-L155)):
 eight plain inputs, then nine inputs parameterized by a growth function
 $F$ (with `GroundRelation F` and $F(R)\le\mathrm{ack}(23,R)$ whenever
 `ContainsSpecialLinear2 R`) and a scheme $S$: seventeen explicit arguments. This
@@ -563,8 +565,8 @@ core hypotheses $x$). Everything after that is $x$-dependent wiring.
 Inside `statement_of_height_inputs` ([`P.M96381 20–30`](../Edition/P/SpecialSubvarieties/M/MixedShimuraModelHeightCorollaries.lean#L25-L35))
 the preparation is completely explicit:
 
-* `hx` is `hJT` at six named inputs, then `up (projectiveNumerator x) 19 930`,
-  then `(frameMatrix_branch_conditions x).1` — note $930$ here, not $940$ below.
+* `hx` is `hJT (exp_mul_exp_heisenberg …) (up (projectiveNumerator x) 19 930) (frameMatrix_branch_conditions x).1`,
+  where `exp_mul_exp_heisenberg` takes six named inputs — note $930$ here, not $940$ below.
 * `hAux` is an `intStep` (tensor/polynomial and rational-image/canonical-height
   parameters) at `firstRadius.embed2 … F S g p.nm`, applied to `projectiveNumerator x`.
 * `sz` is `sizeBoundSupClosure` at parameters $(6,1)$, proved by
@@ -573,12 +575,12 @@ the preparation is completely explicit:
   same $19$ as in every `up _ 19 940` below: one scale index drives the whole
   packaging.
 
-The packaging step is the nested call
-`hAnalytic2 (up … 19 940) (hAnalytic2 (up … 19 940) … ) _ g le_rfl`, seven deep,
-with the seven `up`-wrapped inputs in order: `projectiveNumerator x`,
+The packaging step is the six-deep `hAnalytic2` nesting
+`hAnalytic2 (up … 19 940) (hAnalytic2 (up … 19 940) … ) _ g le_rfl`, packaging
+the seven `up`-wrapped inputs in order: `projectiveNumerator x`,
 `six_level_three_step_bound`, `group_compatibility_of_lifts`,
 `(frameMatrix_branch_conditions x).2`, `hx`, `hAux`, `sz`. It destructures to a
-package $p$ plus six further components. The first of the seven,
+package $p$ plus six further components. The second of the seven (first named step theorem after `projectiveNumerator x`),
 `six_level_three_step_bound` ([`P.M96381 15–19`](../Edition/P/SpecialSubvarieties/M/MixedShimuraModelHeightCorollaries.lean#L20-L24)),
 is itself an `intStep` whose function, given the embedding data
 $\langle\gamma,r,\mathcal B,\mathfrak u,e,s_1\rangle$ and level data, upgrades
