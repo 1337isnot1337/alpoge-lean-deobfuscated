@@ -667,10 +667,10 @@ Weighting by the shifted logarithmic derivative and using the kernel bound gives
 
 For the pairing bound, write $q_k(t)$ for the real part of the diagonal correlation and $m_k(c)$ for the order of $D_k$ at $1/2+ci$.
 The local Poisson integrals of $q_k$ at the centers tend to $\pi q_k(c)$ as $\delta\to0^+$ (`tendsto_local_poisson_integral`, traced below), so some $\delta_0>0$ makes their weighted sum at most the limit plus $1$ ([lines 238–259](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L238-L259)).
-For each $k$, a called comparison lemma (`integral_le_local_poisson_sum_add_error`, cited by statement) bounds the shifted integral by that local sum plus $(\sum_\sigma\|c_{\sigma k}\|)E$, where $E=72nMB+3n(8/r^2)\mathrm{kernelBound}$ ([lines 260–276](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L260-L276)).
+For each $k$, a called comparison lemma (`integral_le_local_poisson_sum_add_error`, traced below) bounds the shifted integral by that local sum plus $(\sum_\sigma\|c_{\sigma k}\|)E$, where $E=72nMB+3n(8/r^2)\mathrm{kernelBound}$ ([lines 260–276](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L260-L276)).
 In particular, the proof supplies the pointwise correlation bound and uses $M_f(k,c)\le M$ for the local error inside the chosen radius.
 Summing over $k$ turns the error into $AE$.
-The limit is identified with $\pi$ times the correlation sum over the centers by `order_sum_eq_correlationForm_re`, cited by statement ([lines 277–298](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L277-L298)).
+The limit is identified with $\pi$ times the correlation sum over the centers by `order_sum_eq_correlationForm_re`, traced below ([lines 277–298](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L277-L298)).
 Since $B\ge2/3$, the error and the extra $1$ are absorbed into $C(B+1)$ by `nlinarith`.
 
 The energy bound is shorter ([lines 299–325](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L299-L325)).
@@ -699,7 +699,7 @@ What remains is the real part of $g'(z)/g(z)$, at most $M$ in absolute value
 
 **The uniform shifted weight bound (`P.M63463`).** The second called lemma is
 [`exists_uniform_shifted_weight_bound`](../Edition/P/Zeta/S/ShiftedTargetTransformBounds.lean#L132-L134).
-It is an assembly of a one-center bound, `exists_uniform_weight_integral_bound`, used here by statement.
+It uses the one-center bound `exists_uniform_weight_integral_bound` proved below.
 That bound is applied at the three centers $0$, $-\gamma$ and $\gamma$
 ([lines 135–137](../Edition/P/Zeta/S/ShiftedTargetTransformBounds.lean#L135-L137)).
 The constant $C$ is the sum of the three one-center constants, each replaced by its maximum with $0$, so $C$ is nonnegative
@@ -730,6 +730,76 @@ The proof adds the two pointwise bounds and integrates over $[-r,r]$. The contri
 ([lines 59–124](../Edition/P/Zeta/L/LocalPoissonKernelLimit.lean#L59-L124)).
 Adding the two parts gives the limit $\pi h(0)$
 ([lines 140–144](../Edition/P/Zeta/L/LocalPoissonKernelLimit.lean#L140-L144)).
+
+**The one-center weight bound (`P.M06283`).** Behind the uniform shifted bound sits
+[`exists_uniform_weight_integral_bound`](../Edition/P/Zeta/U/UniformWeightedSpectralIntegrals.lean#L88-L89).
+Fix a center $c$.
+For every record index $k$ and shift $0<\delta\le1$, it bounds the integral of
+$|w_{k,\delta}(t)|/(1+(t-c)^2)$, where $w_{k,\delta}$ is the real part of the logarithmic
+derivative on the shifted line.
+The bound does not depend on $k$ or $\delta$.
+It is the sum over integers $n$ of $3\max(C_0,0)\log(2+|n|)/(1+(n-c)^2)$, where $C_0$
+comes from the record bound `D.exists_logDeriv_bound`, cited by statement
+([lines 90–99](../Edition/P/Zeta/U/UniformWeightedSpectralIntegrals.lean#L90-L99)).
+That series converges
+([`summable_log_div_shifted_quadratic`](../Edition/P/Zeta/U/UniformWeightedSpectralIntegrals.lean#L36-L37)).
+Far from the origin, $\log(2+|n|)$ grows slower than $|n|^{1/2}$ and $(n-c)^2$ is at
+least $|n|^2/4$, so the terms are at most a constant times $|n|^{-3/2}$
+([lines 38–86](../Edition/P/Zeta/U/UniformWeightedSpectralIntegrals.lean#L38-L86)).
+The integral splits over the unit intervals $(n,n+1]$
+([lines 100–107](../Edition/P/Zeta/U/UniformWeightedSpectralIntegrals.lean#L100-L107)).
+On one interval the kernel $1/(1+(t-c)^2)$ is at most $3/(1+(n-c)^2)$
+([lines 108–122](../Edition/P/Zeta/U/UniformWeightedSpectralIntegrals.lean#L108-L122)).
+The record bound controls the integral of $|w_{k,\delta}|$ on that interval by
+$\max(C_0,0)\log(2+|n|)$, using continuity of the weight to pass between the two
+integral forms
+([lines 123–145](../Edition/P/Zeta/U/UniformWeightedSpectralIntegrals.lean#L123-L145)).
+Summing over $n$ gives the stated bound.
+The three-center bound then applies this at $0$, $-\gamma$ and $\gamma$ and adds.
+
+**The local Poisson comparison (`P.M03918`).** The comparison lemma is
+[`integral_le_local_poisson_sum_add_error`](../Edition/P/Zeta/S/SeparatedPoissonIntegralComparison.lean#L18-L29).
+It is a general statement about continuous functions $w$, $q$ and $N$ on the real line.
+The centers in $S$ are more than $2r$ apart.
+Near each center, $w$ differs from $m(c)$ times the Poisson kernel
+$\delta/(\delta^2+s^2)$ by at most $M$.
+Everywhere, $|q|\le AN$ with $N$ nonnegative, and the absolute integrals of $N$ and
+$|w|N$ are finite.
+The conclusion bounds $\int wq$ by the sum of the local Poisson integrals, plus $A$
+times two errors.
+One error is $M$ times the total integral of $N$.
+The other is the integral of $|w|N$ outside all the center neighborhoods.
+Separation makes the neighborhoods $[c-r,c+r]$ disjoint
+([lines 30–44](../Edition/P/Zeta/S/SeparatedPoissonIntegralComparison.lean#L30-L44)).
+The size bound on $q$ gives integrability of $wq$ and the pointwise bound
+$wq\le A|w|N$ ([lines 45–61](../Edition/P/Zeta/S/SeparatedPoissonIntegralComparison.lean#L45-L61)).
+On one neighborhood, shifting the variable to $s=t-c$ and splitting
+$w(c+s)q(c+s)$ into the kernel term and the difference term gives the local Poisson
+integral plus $AM$ times the integral of $N$ there
+([lines 62–95](../Edition/P/Zeta/S/SeparatedPoissonIntegralComparison.lean#L62-L95)).
+Summing over the disjoint neighborhoods bounds their total $N$ integral by the total
+integral of $N$
+([lines 96–116](../Edition/P/Zeta/S/SeparatedPoissonIntegralComparison.lean#L96-L116)).
+Outside the neighborhoods, the pointwise bound gives the second error term.
+Adding the two parts gives the conclusion.
+
+**The order sum identification (`P.M63710`).** The last identification is
+[`order_sum_eq_correlationForm_re`](../Edition/P/Zeta/G/GroupCorrelationQuadraticForm.lean#L119-L121).
+For each record index $k$, take the order of $D_k$ at $1/2+ti$ times the real part of
+the diagonal correlation at frequency $t$.
+The sum over $k$ equals the real part of the correlation form of the weighted zero
+multiplicity $\theta_t$ against the truncated transforms at $t$.
+The proof is bookkeeping.
+Each real multiple moves inside the real part, and the real part of the sum is the
+sum of the real parts
+([lines 122–127](../Edition/P/Zeta/G/GroupCorrelationQuadraticForm.lean#L122-L127)).
+Unfolding the diagonal correlation, the correlation form and the weighted zero
+multiplicity leaves a triple sum over $k$ and two group elements.
+Swapping the order of summation twice aligns the two sides, and each term then
+matches by ring normalization
+([lines 128–133](../Edition/P/Zeta/G/GroupCorrelationQuadraticForm.lean#L128-L133)).
+No estimate enters.
+The identity only renames the limit that the local Poisson integrals approach.
 
 ## Filling in the removable singularities
 
