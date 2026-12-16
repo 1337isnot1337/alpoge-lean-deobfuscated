@@ -8941,6 +8941,529 @@ See [IntermediateFieldBoxEstimate, lines 13–37](../Edition/P/UniformPoints/I/I
 The Taylor existence, high-order descent, ideal generation, counting, leading-exponent-to-box and rank-transfer results above are used as the declared inputs to this assembly.
 Their proofs are not replaced by the estimates in this passage.
 
+### From local Jacobian charts to a fixed additive section bound
+
+The section comparison w280370 in [P.M61470 76–78](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61470.lean#L76-L78) has two conclusions, with different uses of the same box.
+Keep the fields and frames of w335149, with $k$ relatively algebraically closed in $K$.
+All weights are positive. There is a finite set $T\subset K$ such that $\mu(O)=1$ for every relative DVR $O$ containing $T$.
+The hypothesis $\mathrm{Lw}(D,\mu,\ell)$ supplies a positive degree $\ell$, a transcendence basis of $K/k$ and one nonzero multiplier taking $1$ and every basis element into $w608293(D,\mu,\ell)$.
+Write $R_j=v844034(D,\mu,y,j)$, with its original $k$-submodule structure.
+Fix $W>0$ and suppose there is a box over $F$ in $R_{\lambda W}$ with parameter $2W$.
+In the first conclusion, the map $F\to M$ is assumed surjective.
+Then $M$ is algebraic over the field generated over $k$ by $R_{\lambda+1}$.
+In the second conclusion, the map need not be surjective.
+Let $b$ and $f$ be finite tuples and suppose $b_i\in R_w$ for all $i$.
+Take $m>0$ and the differential condition w391041 for $E,F,y^{-2},b,m,f$.
+The result is
+$$
+\exists w'\ \forall J\ \exists\theta\ne0\
+\forall g\in\bigl(\operatorname{span}_F(\{1\}\cup\operatorname{range} f)\bigr)^{WJ},
+\quad
+\theta g\in\operatorname{span}_F R_{(\lambda+1)mWJ+w'}.
+$$
+Here $w'$ is chosen before $J$; the multiplier $\theta$ may depend on $J$ but not on $g$.
+Neither conclusion replaces the box by an arbitrary spanning set.
+We trace the three inputs w032523, w786125, w692986 and then their use in w370779 and w847778.
+The previously established bigraded power criterion w981201 is used as a theorem, rather than proved a second time.
+
+#### Residual spaces with two independent bounds
+
+The input w032523 is proved by w489854 in [P.M80770 10–54](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80770.lean#L10-L54).
+Use the adapted-coordinate reduction setup of w309057.
+There is a valuation ring $O$ in $L$, a surjective local homomorphism $\phi:O\to S$, a frame $E$ before reduction, and a frame $\Delta$ after deleting the distinguished coordinate $u_i$.
+The adapted basis hypothesis includes that $u_i$ is a uniformizer of $O$.
+The coefficient field here is the algebraic-number field of the source.
+Every $U\in\{I\}\cup\mathcal V$ is a relative DVR and satisfies the domination hypothesis w380270. For every $g\in L$,
+$$
+w588642(E,U,1,g,1)\quad\Longrightarrow\quad v_U(g)\le v_U(\Theta).
+$$
+The field $F$ acts on $S$.
+The image of $F$ is contained in the image under $\phi$ of the elements integral at every ring in $\{I\}\cup\mathcal V$.
+Fix $x_j\in O$ and use the valuation height
+$$
+T_U=\max\bigl(1,\max_j v_U(x_j)\bigr).
+$$
+The maximum with $1$ is essential even for an empty tuple.
+Each $T_U$ is positive and $v_U(x_j)\le T_U$.
+Since $y^{-1}$ is a uniformizer of $I$, its inverse has $v_I(y)>1$.
+The element $\phi(u_i\Theta)$ is nonzero, so $\Theta\ne0$.
+For $c,d\in\mathbb N$ define $\Psi(c,d)$ to consist of the residues of $a\in O$ subject to
+$$
+v_U(a)\le T_U^d\quad(U\in\mathcal V),
+\qquad
+v_I(a)\le v_I(y)^c T_I^d.
+$$
+Only the distinguished valuation has the first grading.
+The conditions concern the lift of a residue, not an intrinsic valuation of that residue in $S$.
+In particular there is no requirement that all possible lifts satisfy them.
+Zero has the zero lift.
+For two lifts in the same grade their sum is a lift of the sum.
+The nonarchimedean inequality bounds the valuation of their sum by the same upper bound at each $U$.
+To multiply a residue by a scalar from $F$, choose a lift of that scalar using the hypothesis on the image of $F$.
+At every $U\in\{I\}\cup\mathcal V$ the scalar lift has valuation at most one.
+Multiplying the two lifts therefore increases neither bound.
+Its residue is the requested scalar multiple by the algebra structure on $S$.
+This proves that the residue set is an $F$-submodule, not merely an additive subgroup.
+The element $1$ has a lift in grade $(0,0)$ because all bounds are one.
+It has the same lift in grade $(1,0)$ because $1<v_I(y)$.
+Each residue $\phi(x_j)$ has a lift in grade $(0,1)$ by the definition of $T_U$.
+For lifts of grades $(c,d)$ and $(c',d')$, their product has bounds
+$$
+T_U^{d+d'},\qquad v_I(y)^{c+c'}T_I^{d+d'}.
+$$
+Thus submodule multiplication sends the product into $\Psi(c+c',d+d')$.
+The equalities with the sets of residues in the conclusion of w032523 are definitional.
+The remaining part is the extension rule of w751243, where the residue of $u_i\Theta$, not the residue of $\Theta$ alone, is the scaling factor.
+
+#### The extension step at the distinguished valuation
+
+Use a tuple $v$ in $S$ with $J_\Delta(v)\ne0$, where $J_\Delta(v)$ denotes the determinant of its derivative matrix.
+Every $v_j$ is nonzero, because a zero coordinate gives a zero column.
+Let $P$ be a polynomial and $\gamma\in\operatorname{supp}P$.
+Use $n>0$ and $r\bmod n=1\bmod n$, including the case $n=1$.
+Suppose $g^n$ lies in grade $(nc,nd)$ and the second expression of w751243 lies in grade $(c',rd)$.
+Choose corresponding integral lifts $a,b$.
+Set
+$$
+Q=\prod_j v_j,\quad A=g/Q,\quad H=\phi(u_i\Theta).
+$$
+The first residue identity is $\phi(a)=(AQ)^n$.
+The second residue identity, after multiplication by $H$, is
+$$
+\phi(b)H=
+\frac{g^r P(v)J_\Delta(v)}{\prod_j v_j^{\gamma_j+1}}.
+$$
+The identities use the nonvanishing of every $v_j$ and of $H$.
+The increased exponent $\gamma_j+1$ comes from the product $Q$ in the denominator of the logarithmic determinant.
+They are precisely the rearrangements supplied by v784864 in [P.M03530 16–21](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M03530.lean#L16-L21).
+The residue-lifting theorem w642595 in [P.M32200 8–44](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32200.lean#L8-L44) applies to $a$ and $b\Theta$.
+It produces an element $h$ in $L$ with $u_i h\in O$ and residue $A J_\Delta(v)$.
+It also controls the degree-one determinant bound of $h$ at every relative DVR.
+More precisely, for $\beta\ne0$, the bound with right-hand side $v_U(\beta)$ follows from either
+$$
+v_U(a)<v_U(\beta)^n
+$$
+or the conjunction of
+$$
+v_U(a)\le v_U(\beta)^n,\qquad
+w588642(E,U,1,b\Theta,v_U(\beta)^r).
+$$
+This is an alternative, not a requirement that both inequalities involving $a$ be strict.
+The lifting theorem uses the growth-submodule and reduction inputs with the spans of the singletons $\{a\}$ and $\{b\Theta\}$.
+It first finds a submodule whose elements become integral after multiplication by $u_i$.
+The integrality uses the strict inequality $1<v_O(u_i^{-1})^n$ and the integrality of the lift $a$.
+It then forms the residue submodule of these scaled elements.
+The two prescribed residue inputs are in the respective singleton-image spans.
+The polynomial-support reduction result yields a member with residue $A J_\Delta(v)$.
+The growth estimate for that member gives the stated local alternative.
+In this estimate the initial conductor bound on $a$ is at degree zero: the determinant exponent is zero, so it is just the valuation inequality.
+This is why the degree-one conclusion applies even when the second condition is not available.
+
+The local quotient rule w556470 in [P.M03530 6–15](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M03530.lean#L6-L15) allows division of the two residue lifts $u_i h$ and $u_i\Theta$.
+The second element is a unit of $O$ because its image is a nonzero element of the residue field and $\phi$ is local.
+Its inverse in $O$ has residue $H^{-1}$.
+The quotient $h/\Theta$ therefore lies in $O$ and has residue
+$$
+g\,\frac{J_\Delta(v)}{\prod_j v_j}\,/H.
+$$
+We now check its filtration grade.
+For any relative DVR $U$ with the degree-one bound dominated by $\Theta$, w277002 of P.M03530 gives
+$$
+w588642(E,U,1,h,v_U(\beta))\ \Longrightarrow\
+v_U(h/\Theta)\le v_U(\beta)
+\qquad(\beta\ne0).
+$$
+Indeed rescale $h$ by $\beta^{-1}$ in the degree-one bound.
+The defining domination by $\Theta$ bounds that rescaled element.
+Cancel the positive values of $\beta$ and $\Theta$.
+The intrinsic valuation of $U$ is used in this calculation.
+
+For $U\in\mathcal V$ put $C=T_U^d$.
+This is nonzero, including when $d=0$.
+The available lifts satisfy $v_U(a)\le C^n$ and $v_U(b)\le C^r$.
+By surjectivity of the intrinsic valuation choose $\beta$ with value $C$.
+The two weak bounds suffice by w583709, P.M03530 37–56.
+If $\Theta$ has the degree-one bound with right side one, rescale it by $b$ and use the second alternative of the lifting estimate.
+This gives the desired bound on $h/\Theta$.
+Otherwise use the local dichotomy: the universal degree-one bound cannot hold, so there are adapted coordinates with uniformizer $\pi$.
+Apply the lifting estimate with $\beta/\pi$.
+Its value is strictly greater than $C$ because $v_U(\pi)<1$.
+Since $n>0$, $v_U(a)<v_U(\beta/\pi)^n$.
+The adapted-basis formula for the degree-one bound and the failure of the bound for $\Theta$ give
+$$
+v_U(J_E(u)/\Theta)\le v_U(\pi).
+$$
+The weak inequality here uses the defining discrete uniformizer property.
+The bound for $h$ at value $v_U(\beta/\pi)$ and this inequality cancel the extra factor $v_U(\pi)^{-1}$.
+Hence $v_U(h/\Theta)\le C$ in this case as well.
+No strict estimate for $b$ is needed.
+
+For $I$ take instead $C_I=v_I(y)^{c+1}T_I^d$.
+The bound from the first lift is
+$$
+v_I(a)\le v_I(y)^{nc}T_I^{nd}<C_I^n.
+$$
+The last strict inequality follows from $v_I(y)>1$ and $n>0$.
+All height factors multiplied on both sides are positive.
+Use the strict branch of w642595 with value $C_I$, followed by w277002.
+This step does not use the second lift's $I$-bound, and so puts no restriction on $c'$.
+The resulting quotient lift lies in grade $(c+1,d)$.
+This proves the extension clause while retaining the second grading $d$ unchanged.
+In particular it explains why the first grading increases by one rather than by a quantity depending on $c'$.
+
+#### The local chart alternative
+
+The next input w786125 is w562521 in [P.M49758 48–118](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M49758.lean#L48-L118).
+Its ambient field is now denoted $K$, with frame $D$ over $F$.
+Let $\Theta\ne0$, $m>0$, and suppose w391041 holds for finite tuples $b,f$ at every relative DVR over $F$.
+It gives w189078 at every valuation ring $O$ over $F$, including ones not initially known to be discrete.
+The first alternative is $\operatorname{range}f\subseteq O$.
+Otherwise pick a coordinate of $f$ outside $O$.
+Since the tuple is finite and nonempty, choose $f_j$ of maximum value.
+Then $1<v_O(f_j)$ and $f_j\ne0$.
+For any prospective chart $h$ with $J_D(h)\ne0$ abbreviate
+$$
+L_D(h)=J_D(h)/\prod_i h_i.
+$$
+It is enough to find $l,\varepsilon,h$ such that $l$ has the source's Top property at $O$,
+$$
+\varepsilon=l\quad\text{or}\quad
+(\varepsilon=1,\ l^{-1}\in\operatorname{range}b),
+\qquad
+\frac{f_j\Theta^m}{(\varepsilon L_D(h))^m}\in O .
+$$
+The Top property includes nonvanishing, value strictly below one, and cofinal powers as specified by the source.
+For the finite tuple $h$ it yields a common exponent $B$ making both $l^Bh_i$ and $l^B/h_i$ integral at $O$.
+By maximality of $v_O(f_j)$, every element $a$ of $\{1\}\cup\operatorname{range}f$ satisfies $v_O(a)\le v_O(f_j)$.
+The nonzero denominator and this inequality give $a/(\varepsilon L_D(h)/\Theta)^m\in O$.
+This is the desired second alternative of w189078.
+
+The construction begins by passing to a valuation ring $O_1\supseteq O$, different from the whole field, with the property used in the source:
+every nonzero element of value strictly below one at $O_1$ is Top at $O$.
+The original valuation is proper because the first chart alternative failed.
+Choose $y_0\notin O_1$.
+Take the finite set $T$ containing $y_0$, $f_j$, and the nonzero entries of $b$, deleting zero.
+The two selected elements are nonzero.
+The set $T$ is used for local approximation, not as an integral generating set.
+By w667821 of [P.M49758 20–28](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M49758.lean#L20-L28), obtain $A,\beta,h$ with $A$ integral at $O$ and the local approximation data w873598.
+To obtain those data, first choose a transcendence basis and an additional field generator.
+The common scaled-height estimates for the finite set of specified elements and that generator hold eventually in the degree parameter.
+Choose one degree satisfying those finitely many estimates and the numerical lower bound involving the cardinality of the frame, the finite field degree and $|T|$.
+Apply the uniform approximation input w108480, and reindex its coordinate tuple to the index type of $D$.
+The data provide a dual frame for $h$, with all $h_i$ in $A$, and the source's unit and logarithmic derivative conditions.
+
+We need to enlarge $A$ without losing those conditions.
+Write $C(A)$ for the subalgebra of elements integral at every valuation ring over $F$ containing $A$.
+The extension lemma ext, P.M49758 30–45, assumes for the new element $x$ an identity
+$$
+h_iD'_i x=r_i x^{e_i}
+$$
+with $r_i\in C(A)$ and $e_i\in\mathbb N$ for each $i$.
+Here $D'$ is the dual frame of the approximation coordinates.
+The uniqueness part of the frame theorem identifies it with the frame appearing in the original data.
+At every ring containing $A\cup\{x\}$ the old integrality and unit conditions persist.
+For the new derivative condition use the algebra generated by $C(A)$ and $x$.
+Its elements have integral values at such a ring.
+The scaled derivatives send $C(A)$ back into $C(A)$ by the old data.
+They send $x$ into the generated algebra by the displayed identities.
+Consequently they preserve this algebra by linearity and Leibniz.
+It is $C(A)$ that generates the field over $F$. Since $A$ contains the coordinates of a transcendence basis, every field element $z$ is algebraic over the fraction field of $C(A)$.
+Choose a nonzero $b\in C(A)$ so that $bz$ is integral over $C(A)$. Then $bz$ belongs to every valuation ring defining $C(A)$, so $z=(bz)/b$ is a ratio of elements of $C(A)$. See [P.M75970 21–26](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M75970.lean#L21-L26).
+Apply the support-from-adapted-valuations input and the valuation cancellation theorem to obtain the required derivative condition for every member of $C(A\cup\{x\})$.
+This yields w873598 for the enlarged set, with $\beta,h$ unchanged.
+
+For a set $A$ having these data and containing $f_j^{-1}$, define
+$$
+Z=f_j\Theta^m/L_D(h)^m.
+$$
+At every adapted valuation $U$ of the kind w563048 supported by $A$, the element $f_j^{-1}$ is integral.
+Hence $v_U(f_j)\ge1$. The first bound in w391041 applies, and the second is available when every $b_i$ is integral at $U$.
+The source splits according to whether $v_U(\beta)=1$ or $v_U(\beta)<1$; integrality of $\beta$ excludes a larger value.
+In the equality case the local approximation unit condition makes every $b_i$ integral, treating zero separately.
+The untwisted local bound and the chart determinant comparison imply $Z\in U$.
+The strict clause conditioned on $v_U(\beta)<1$ is vacuous in this case.
+In the strict case the adapted basis gives a uniformizer $\pi$ and the corresponding determinant quotient estimate.
+The first differential inequality is twisted by $\pi^m$ (weight zero).
+Cancel its nonzero value to deduce $Z\in U$.
+If all $b_i$ are integral, the second differential inequality is untwisted and gives $v_U(Z)\le v_U(\pi)^m<1$.
+Positivity of $m$ is used in this last comparison.
+Thus, at all these adapted valuations, $Z$ is integral; it has strictly smaller value than one when $b$ is integral and $\beta$ has strictly smaller value than one.
+The support-from-adapted-valuations theorem now gives $Z\in C(A)$.
+We have not yet asserted strictness at every valuation.
+
+Enlarge the initial $A$ by $f_j^{-1}$.
+The derivative of an inverse is the negative scaled derivative of $f_j$ times $f_j^{-2}$, or equivalently the negative logarithmic derivative of $f_j$ times $f_j^{-1}$.
+The approximation data bound that logarithmic derivative, so ext applies.
+The new element is integral at $O$ by $v_O(f_j)>1$.
+Consequently $Z\in O$ by the preceding subalgebra argument.
+
+There are now two cases at the coarser ring $O_1$.
+If some $b_i\notin O_1$, that entry is nonzero.
+Set $\varepsilon=1$ and $l=b_i^{-1}$.
+Its value is strictly below one at $O_1$, so it is Top at $O$.
+The inverse identity gives $l^{-1}=b_i$.
+The required quotient is exactly $Z$, already known to be integral at $O$.
+
+Suppose instead that all $b_i$ are integral at $O_1$.
+The claim is $v_{O_1}(Z)<1$.
+If not, then $Z^{-1}\in O_1$; the element $Z$ is nonzero by nonvanishing of $f_j,\Theta,J_D(h)$ and all $h_i$.
+Adjoin $Z^{-1}$ to $A$ using ext and the derivative formula for the inverse of an element of $C(A)$.
+Then adjoin every entry of $b$, one at a time.
+The approximation logarithmic derivative condition gives the required derivative identity for each nonzero entry of $b$ with exponent one.
+For a zero entry take coefficient zero and exponent zero.
+Induction on the finite set of entries proves that the whole union retains w873598.
+Every element of this enlarged set lies in $O_1$.
+At any adapted valuation supported by the union the presence of $Z^{-1}$ forces $v_U(Z)\ge1$.
+The strict conclusion for $Z$ above, together with integrality of all entries of $b$, therefore rules out $v_U(\beta)<1$.
+It follows that $\beta^{-1}$ is integral at all such adapted valuations.
+Apply the support theorem to $\beta^{-1}$ and then evaluate at $O_1$.
+Since $\beta$ is also integral there, its value is one.
+The unit part of the approximation data now forces $y_0$ to be integral at $O_1$.
+But $y_0$ was chosen outside $O_1$.
+This contradiction proves the claim.
+
+Apply the strict-bound chart lemma w542240 with the nonzero numerator $f_j\Theta^m$.
+Its untwisted differential bound at $O_1$, when the relative DVR condition holds, follows from w391041 and the integrality of $b$ in this case.
+The lemma allows a new chart $h$ and returns a Top element $\varepsilon$ with the required scaled quotient integral at $O$.
+Take $l=\varepsilon$.
+The two cases prove w786125 without assuming the original ring $O$ is a DVR.
+
+#### From valuation tests to a finite family of charts
+
+The input w692986 is w270796 in [P.M69469 8–21](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69469.lean#L8-L21).
+For each valuation ring over $F$, the local chart alternative has a finite witness set.
+In the first alternative take $\operatorname{range}f$.
+Any set containing those elements also satisfies the first alternative.
+In the second alternative take the union of the following finite sets:
+$$
+\{l\},\quad\{l^Bh_i\}_i,\quad\{l^B/h_i\}_i,\quad
+\left\{a/(\varepsilon L_D(h)/\Theta)^m:a\in\{1\}\cup\operatorname{range}f\right\}.
+$$
+All these elements are integral at the valuation under consideration.
+The chart witnesses $l,\varepsilon,h,B$ and their nonvanishing and inverse-alternative conditions are held fixed.
+Thus every set containing the witness set satisfies w189078, without needing the larger set to be a ring.
+The finite-generation hypothesis also gives a finite set $Z_0$ generating the whole field over $F$.
+Use the finite-monomial family theorem v130188 with finite subsets as parameters, and with $Z_0$ as the specified finite set.
+Its output includes a tuple $x$ containing $1$ and $Z_0$ in its range, so that $F(x)=K$.
+It also gives finitely many nonzero chart denominators $X_i$.
+For each denominator, $X_i$ and all $X_i t$ with $t$ in the corresponding witness set are members of $\operatorname{range}x$.
+Therefore the normalized chart set $\{x_j/X_i\}_j$ contains the entire witness set.
+It satisfies w189078 by the defining property of that witness set.
+Finally v130188 supplies the submodule containment
+$$
+\forall c\ \exists e,\quad
+(\operatorname{span}_F\operatorname{range}x)^{c+e}
+\le
+(\operatorname{span}_F\operatorname{range}(X^c))\,
+(\operatorname{span}_F\operatorname{range}x)^e .
+$$
+Here $X^c$ is the tuple of elementwise powers of the chart denominators.
+This is the final clause of w691164.
+The exponent $e$ is not asserted independent of $c$.
+The local chart theorem is used only to obtain the witness sets; the finite-monomial family theorem gives the power containment, which does not follow merely from finiteness of the sets.
+
+#### The box-preserving reduction and the lifting comparison
+
+The first theorem of [P.M31087 12–70](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M31087.lean#L12-L70), w370779, prepares both parts of the section comparison.
+Let $s$ be a transcendence basis of $F$ over the source's algebraic-number field and $v$ a transcendence basis of $M$ over $F$, with relative frame $D_F$.
+The assumed box has degree parameter $n$ and box parameter $N$.
+Apply the published box-preserving reduction w148903.
+The required relative algebraic closedness for its application to the rational extension follows from w281695.
+The reduction provides a new coefficient field $\Omega$, an extension $L$, a residue field $S$, the valuation ring and map $\phi$, an embedding $j:M\to L$, and an element $a\ne0$ in $M$.
+It also supplies the auxiliary coordinates before and after reduction, their residue identities, and the box monomial condition.
+In particular the residue coordinates in $S$, denoted here by $\xi$, are indexed by a finite type $\tau$.
+Choose the dual frame of the combined basis before reduction using the frame theorem.
+Apply the frame comparison w657628.
+This gives a nonzero $c\in M$, a frame over $\Omega$ on $L$ adapted to the image of the original rational-extension basis, and the implication
+$$
+w588642(E,U,m,g,1)\ \Longrightarrow\
+w588642(D_F,U,m,g c^m,1)
+$$
+at every relative DVR $U$ over $F$ in $M$.
+The same frame comparison transfers the dominating degree-one bounds after the extension of the coefficient field.
+It has a further factor given by the inverse of the nonzero distinguished basis element from $\Omega$.
+This factor is retained until reduction.
+Since $y\ne0$ by the basis hypothesis, the combined scale $y^{-2}c$ is nonzero.
+
+The original rational extension is recovered in the new coefficient field by v121055:
+there is a field $K'$ with embedding $j':K\to K'$ compatible with $j$ and with $L$ generated by $j(y)$ over $K'$.
+The image of the original coefficient basis is a transcendence basis of $K'/\Omega$.
+Choose its frame $D'$.
+Apply the weighted Gauss valuation intersection theorem w867926 to $K',L$, the transported frames and the pulled weights.
+This yields rings $\mathcal V,I$ and the two membership tests for the extended graded span.
+The weighted-section transfer theorem w364420 and the graded-span base-change identity v439092 identify that span with
+$$
+R'_t=\operatorname{span}_{\Omega}j(R_t)
+$$
+at each degree $t$.
+The two tests are $v_U(G)\le1$ for $U\in\mathcal V$, and $v_I(G)\le v_I(j(y))^t$.
+The distinction between the normalized valuation used in constructing the rings and their intrinsic valuations is maintained in applying these tests.
+
+After reduction the combined basis consists of the images of $s$, the coordinates $\xi$, and the images of $v$.
+The residue-basis theorem gives its transcendence basis property and finite generation of the residue field.
+Choose the dual frame $\Delta$ over the algebraic-number field.
+For the index bijection in the residue theorem, delete the distinguished none coordinate from the pre-reduction basis.
+Keep the remaining coefficient coordinates, and keep both the extra coordinates and the relative basis coordinates.
+The reduction identities give the corresponding residue for each of these coordinates.
+For every $g\in M$ the element $j(g)$ lies in the domain of the residue map and has residue the image of $g$ in $S$.
+These statements are part of the box-preserving reduction.
+In particular they apply to the scale $y^{-2}c$.
+The product of the deleted coordinate and its inverse times $j(y^{-2}c)$ equals $j(y^{-2}c)$.
+Thus its residue is the image of the required scale and is nonzero.
+
+For any chosen finite tuple $x$ in $M$ apply w032523 with the integral lifts $j(x_i)$ and the transported degree-one bound.
+The image of the coefficient field $F$ has lifts integral at the rings $\{I\}\cup\mathcal V$: the reduction supplies the coefficient lifts from $\Omega$, and those rings contain the new coefficient field.
+The residual bigraded system now has scale equal to the image of $y^{-2}c$ and generators equal to the images of $x_i$.
+Its exact membership description is
+$$
+B\in\Psi(t,d)
+\ \Longleftrightarrow\ \exists G\in O,\
+\phi(G)=B,\
+v_U(G)\le T_U^d\ (U\in\mathcal V),\
+v_I(G)\le v_I(j(y))^t T_I^d,
+$$
+with $T_U=\max(1,\max_i v_U(j(x_i)))$.
+The membership equivalence is obtained from w032523 by rewriting the tuple of lifts and the image of the scale.
+When $d=0$ both factors $T_U^d$ disappear.
+The Gauss intersection theorem identifies the allowed lifts precisely with members of $R'_t$ that lie in $O$.
+Hence the image of every element of $R_t$ belongs to $\Psi(t,0)$.
+The monomial conditions from the reduction put the image of $a$ times each $\xi$-monomial with exponents bounded by $N$ in $\Psi(n,0)$.
+The multiplier $a$ is independent of the monomial.
+Together with nonvanishing of its image this is the original box predicate w345090 required by w981201.
+
+The comparison also has an algebraicity clause when the relative basis index type is empty.
+If each extra residue coordinate $\xi_i$ lies in $\Psi(t,0)$, choose a lift in $R'_t$ with its prescribed residue.
+These lifts belong to the intermediate field generated by $j(R_t)$ and $\Omega$, because a span is contained in the field generated by its elements.
+Apply the algebraicity-descent theorem w917691 to these lifts and the reduction.
+The necessary compatibility on the coefficient field follows from the equality of the specified residue image of the coefficient subfield with the image of $F$.
+The absence of the relative basis coordinates is used here.
+It gives algebraicity of $M$ over the field generated by $R_t$ over $k$.
+This implication is not asserted in the general nonempty-relative-basis case.
+
+For the remaining comparison take $q\in R_w$ with $qx_i\in R_w$ for every $i$.
+Suppose the image of $g\in M$ belongs to $\Psi(t,d)$.
+Choose a lift $G$ with the two valuation bounds for that grade.
+The Gauss intersection tests apply to $j(q)$ and all $j(q)j(x_i)$.
+At each $U\in\mathcal V$ they are integral; at $I$ each has value at most $v_I(j(y))^w$.
+The elementary height comparison w825663, [P.M23539 42–50](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M23539.lean#L42-L50), gives
+$$
+v_U(j(q)^dG)\le1,\qquad
+v_I(j(q)^dG)\le v_I(j(y))^{t+wd}.
+$$
+For that comparison, $v_U(j(q))T_U$ is bounded by the prescribed bound on $q$ and the products $qx_i$: a maximum in the finite tuple augmented by $1$ is attained.
+Multiply the bound for $G$ by $v_U(j(q))^d$ and use that inequality.
+At $I$ the exponent identity is $t+wd$.
+It follows that the product is in $R'_{t+wd}$.
+The product is integral at the reducing valuation because both factors have residues there.
+Its residue is the image of $q^d g$.
+The source's span-descent property then gives
+$$
+q^d g\in\operatorname{span}_F R_{t+wd}.
+$$
+This is the precise lifting comparison in w370779.
+It multiplies by $q^d$, not by a power whose exponent depends on $t$.
+
+#### Assembly: the surjective base case and the uniform loss
+
+The final assembly w847778 is [P.M31087 71–110](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M31087.lean#L71-L110).
+The box itself provides finite generation of $F/k$ through its intermediate-field datum.
+Together with the finite-generation assumptions on $k$ and $M$, this lets the source choose a finite transcendence basis $s$ of $F$ over the algebraic-number field.
+It also gives finite generation of $M/F$.
+The algebra structure on $F$ over the algebraic-number field is the composition through $k$.
+
+For the first conclusion suppose $F\to M$ is surjective.
+Use an empty relative basis: every element of $M$ is an image of a scalar from $F$, hence is algebraic over the field generated by the empty tuple.
+Choose its relative frame and apply w370779 with box parameters $\lambda W$ and $2W$.
+Use the empty tuple $x$ in the residual bigraded system.
+The residual coordinates $\xi_i$ have monomials of exponents at most $2W$ after multiplication by the fixed image of $a$.
+In this surjective case every nonzero element of $M$ acts on the $F$-submodules in $S$ by an invertible scalar.
+The image of $a$ can therefore be cancelled in any grade.
+The combined basis is $(s,\xi)$, with no relative basis coordinates.
+Its derivative determinant in the dual frame $\Delta$ is one.
+All its coordinates are nonzero by algebraic independence.
+For each index $i$ choose
+$$
+g_i=\xi_i\prod_j\xi_j .
+$$
+In $g_i^W$ the exponent is $2W$ at $i$ and $W$ at every other index.
+Thus $g_i^W\in\Psi(\lambda W,0)$ by the box condition and scalar cancellation.
+Use the constant polynomial $1$ with its zero support index, and put $n=W,r=1,c=\lambda,d=0,c'=\lambda W$ in the extension clause.
+The required second expression is $g_i$ times the logarithmic determinant of the combined basis divided by the image of $y^{-2}c$.
+Because the combined determinant is one, the product of the extra coordinates cancels in this expression.
+What remains is $\xi_i$ times the inverse of the nonzero product of the $F$-coordinates and the scale.
+This factor is the image of a nonzero element of $M$ and hence an invertible $F$-scalar.
+The exponent-one monomial of $\xi_i$ belongs to the box since $W>0$.
+Therefore the second expression is in $\Psi(\lambda W,0)$ as required.
+The extension clause places it in $\Psi(\lambda+1,0)$.
+Cancel the same scalar to obtain $\xi_i\in\Psi(\lambda+1,0)$.
+This is the coordinate computation of w023841, [P.M23539 181–208](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M23539.lean#L181-L208).
+Apply the empty-relative-basis algebraicity clause of w370779 at degree $\lambda+1$.
+This proves the first conclusion, including the possibility of an empty extra-coordinate tuple.
+
+For the second conclusion no surjectivity is assumed.
+Choose a finite transcendence basis $v$ of $M/F$ and its relative dual frame $D_F$.
+Apply w370779 with the same box and obtain the common scale factor $c$, residual field and frame, and the lifting comparison.
+The differential condition for $E,F,y^{-2},b,m,f$ transfers to that for $D_F,F,y^{-2}c,b,m,f$.
+Indeed both clauses of w391041 are local bounds of degree $m$.
+For the twisted one commute the uniformizer factor with the scale and use the frame implication.
+For the untwisted one use the same integrality hypothesis on the tuple $b$.
+In both cases multiplication of the old factor by $c^m$ gives the new factor $(y^{-2}c)^m$.
+The scale is nonzero.
+The local chart theorem w786125 now applies with the field $M$ as its ambient field and frame $D_F$.
+The finite chart theorem w692986 then produces a generating tuple $x$ with the required normalized chart data.
+Use that particular tuple in w370779 to obtain $\Psi$.
+All the images of the input elements $b_i$ are in $\Psi(w,0)$ by their original memberships in $R_w$.
+The image of $a$ and the extra coordinates satisfy w345090 with box parameter $W$, since the box obtained from reduction has parameter $2W$ and its monomial bounds imply the smaller ones.
+Apply w981201 to this system, using its nonzero scale, its generating family, the images of the input tuple, and the box.
+The result is an integer $d$ such that for every $J$ and every $g$ in the specified power of the span of $1$ and $f$,
+$$
+\iota(a^{mJ}g)\in\Psi((\lambda+1)mWJ,d).
+$$
+Here $\iota:M\to S$ denotes the residue-side embedding.
+The integer $d$ is chosen before $J$ and before $g$.
+It depends on the chosen generating family and the fixed data, not on the degree of the subsequent power.
+
+To pass back to $M$, use the graded-span growth theorem w329354.
+It gives multiplication of graded spans and a degree at which ratios generate $M$ over $k$.
+Also $1\in R_0$ directly from the zero-degree valuation condition.
+The common-denominator lemma den, [P.M23539 11–41](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M23539.lean#L11-L41), applies to the finite tuple $x$.
+To see its role, for a ratio of two elements of the generating degree use its nonzero denominator; if the denominator is zero the field's totalized division gives zero and the denominator $1$ in degree zero suffices.
+A scalar also has denominator $1$.
+If two elements have respective denominators $p,q$ at degrees $i,j$, then their sum and product have denominator $pq$ at degree $i+j$.
+The numerator of the sum is the sum of the products of the old numerators with the other denominators.
+Both products belong to that same degree by the multiplication rule.
+For inversion of a nonzero element interchange its numerator and denominator in the same degree.
+For inversion of zero use the zero-element construction.
+Induction on the field generated by the ratios proves the existence for each element of $M$.
+A second induction on the finite tuple multiplies the denominators together and adds their degrees.
+Thus there exist $w_0$ and a nonzero $q$ with $q,qx_i\in R_{w_0}$ for all $i$.
+This choice is made once for the fixed finite generating tuple, not separately for $J$ or $g$.
+
+Apply the lifting comparison of w370779 to the image of $a^{mJ}g$ with first grade $(\lambda+1)mWJ$ and second grade $d$.
+It gives
+$$
+q^d a^{mJ}g\in\operatorname{span}_F R_{(\lambda+1)mWJ+w_0d}.
+$$
+Consequently the required additive loss is $w'=w_0d$.
+For each $J$ take the common multiplier $\theta=q^d a^{mJ}$.
+It is nonzero even when $J=0$ or $d=0$, since $q,a\ne0$.
+This is exactly the second conclusion of w280370.
+It uses the bigraded containment before the denominator comparison, so the additive loss is independent of $J$.
+The order of these choices is the quantitative point of the assembly.
+
+The final source assembly [P.M22716 51–55](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M22716.lean#L51-L55) supplies the residue system, bigraded power criterion, local chart criterion and finite chart criterion to w847778.
+It also supplies the box-preserving reduction, weighted-section transfer, Gauss intersection description, graded growth, frame construction, relative frame comparison and adapted-basis properties as earlier theorems.
+The proof above does not add them as hypotheses to the final box-section statement.
+See [the residue system](../Edition/P/UniformPoints/D/DerivationRatioInputAssembly.lean#L15-L59),
+[the residue lift](../Edition/P/UniformPoints/R/ResidueLiftAndConductorBounds.lean#L13-L49),
+[the quotient valuation estimates](../Edition/P/UniformPoints/V/ValuationBoundsForDerivationRatios.lean#L11-L61),
+[the local charts](../Edition/P/UniformPoints/L/LocalChartsFromScaledBounds.lean#L25-L123),
+[the finite chart witnesses](../Edition/P/UniformPoints/F/FiniteWitnessesFromValuationTests.lean#L13-L26),
+[the common-denominator and height comparison](../Edition/P/UniformPoints/C/ChartBaseChangeAndDeterminantScaling.lean#L16-L55),
+[the surjective-base coordinate calculation](../Edition/P/UniformPoints/C/ChartBaseChangeAndDeterminantScaling.lean#L186-L213),
+and [the two box-section comparison theorems](../Edition/P/UniformPoints/B/BoxSectionContainmentAssembly.lean#L17-L115).
+
+
 ### Why the height-space estimate produces a bounded relation
 
 The relation lemma in the last part of the bounded-presentation argument, [P.M86469 23–50](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M86469.lean#L23-L50) (original `w793289`), is not just a count of monomials in the dependent tuple. Its length can be smaller than the transcendence degree of the ambient field, so the proof first supplements it by independent coordinates.
