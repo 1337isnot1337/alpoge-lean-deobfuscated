@@ -379,9 +379,71 @@ needed. The output is assembled as span $=V_4$ (`he.trans hSpanBasis`), product 
 ([`IntegralSpanningBasisExistence.lean:122–123`](../Edition/P/Arithmetic/I/IntegralSpanningBasisExistence.lean#L122-L123)).
 
 Summary of the division of labour in this chain: proved here are the $b'$ basis properties, $dx/dx=1$, the $\in T/\notin T$ dichotomy, the reindexing, and the
-patching hypotheses. Used as inputs are `exists_good_reduction_almost_all`, `exists_integral_section_basis`, `exists_separating_reduction`,
-`exists_small_height_lattice_generators` (traced above), and finiteness of product expansions. The lattice estimates and the halving descent use only the resulting
+patching hypotheses. The three reduction inputs and `exists_small_height_lattice_generators` are traced above and below. Finiteness of product expansions
+remains an input. The lattice estimates and the halving descent use only the resulting
 `IsIntegralSpanningBasis J e` package.
+
+**Good reduction almost everywhere.** `exists_good_reduction_almost_all`
+([`GoodReductionOfPlaneModels.lean:119–152`](../Edition/P/Arithmetic/G/GoodReductionOfPlaneModels.lean#L119-L152))
+starts from a plane model with first coordinate $x$ and equation $G$.
+The valuation form of the result
+([lines 46–117](../Edition/P/Arithmetic/G/GoodReductionOfPlaneModels.lean#L46-L117))
+collects a finite set in the constant field. It contains the coefficients
+of $G$, finite data preserving irreducibility after reduction, finite data
+preserving genus, and the inverse of the degree.
+
+At a valuation subring containing that set, $G$ lifts to the subring.
+Its reduction stays monic and irreducible, so it gives a plane model over
+the residue field. A point reduction is built from the two models. Powers
+of the second coordinate form the frame. The degree stays nonzero in the
+residue field because its inverse is integral. That makes the residue of
+$x$ separating, and the genus data gives equality of genera.
+
+Each independent family also contributes finitely many denominators.
+Those denominators are what independence of the reductions needs.
+One finite set of places then makes every collected element integral
+outside it. At a remaining place, a valuation subring over the place
+receives the reduction. The residues of $x$ and $y$ generate the reduced
+field, so the reduction is good over $K$. Independence follows family by
+family from the denominator condition.
+
+**A separating coordinate from the smaller field.**
+`IsGoodReductionOver.exists_separating_reduction`
+([`LiftingSeparatingResidueParameters.lean:53–79`](../Edition/P/Arithmetic/L/LiftingSeparatingResidueParameters.lean#L53-L79))
+first takes a separating parameter in the large field. Suppose no element
+of $K$ had separating residue. Then the derivative with respect to the
+residue parameter would vanish on every residue coming from $K$.
+
+Adjoin induction extends that vanishing to the field those residues
+generate. Good reduction says they generate the whole reduced field.
+The residue parameter itself is therefore in the adjoin. Its derivative
+with respect to itself is $1$, not $0$. That contradiction gives an
+element of $K$ whose residue is separating. An integral element with
+separating residue then inherits separating reduction
+([lines 28–51](../Edition/P/Arithmetic/L/LiftingSeparatingResidueParameters.lean#L28-L51)).
+The chain rule writes derivatives in the new parameter as a quotient.
+The denominator has valuation $1$, so integrality and reduction of
+derivatives both transfer.
+
+**An integral section basis at the chosen coordinate.**
+`IsGoodReductionOver.exists_integral_section_basis`
+([`IntegralPluricanonicalSectionReduction.lean:101–132`](../Edition/P/Arithmetic/I/IntegralPluricanonicalSectionReduction.lean#L101-L132))
+starts with a basis of the section space at parameter $z$ whose reductions
+are independent. That basis is an input. Multiplication by
+$(dx/dz)^n$ is a linear equivalence, since the derivative is nonzero.
+
+Dividing by the same power identifies the two section spaces
+([lines 61–64](../Edition/P/Arithmetic/I/IntegralPluricanonicalSectionReduction.lean#L61-L64)).
+So multiplication carries the $z$ space onto the $x$ space. The basis
+moves along it, and reindexing matches the two finite ranks. Dividing
+each moved basis element by $(dx/dz)^n$ recovers the original element.
+Independence of reductions therefore transfers unchanged.
+
+The coefficient criterion is the same division applied to a sum
+([lines 83–99](../Edition/P/Arithmetic/I/IntegralPluricanonicalSectionReduction.lean#L83-L99)).
+A sum is an integral section exactly when the divided sum lies in the
+valuation ring. Independent reductions say that happens exactly when
+every coefficient is integral at the place.
 
 ### From a height-bounded family to the plane equation
 
