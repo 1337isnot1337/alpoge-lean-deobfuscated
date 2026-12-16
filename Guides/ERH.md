@@ -276,7 +276,33 @@ Each $\alpha b_i$ equals $k a_i$ for some $a_i\in\mathfrak a$. The $a_i$ span $\
 
 For the house bound, $\mathrm{house}(a_i)\le k\,\mathrm{house}(a_i)=\mathrm{house}(\alpha b_i)\le r\max(K,1)$. The constant is $c\max(K,1)$ ([lines 197-204](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L197-L204)).
 
-The Minkowski input, the norm product bound and the bounded norm generator input are cited by statement only.
+The Minkowski input is [`exists_small_nonzero_mem_ideal`](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L18-L63). Its constant comes from the volume of a fundamental domain for the lattice basis of the ring of integers.
+
+Write $V$ for that volume times $2$ raised to the real dimension of the mixed embedding space. The volume is finite, so Lean takes its real value `V.toReal` and sets $\lambda=V+1$. The constant is $\lambda^{1/d}$ ([lines 25-31](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L25-L31)).
+
+For a nonzero ideal $\mathfrak a$ of norm $N$, a library Minkowski result is applied to $\mathfrak a$ as a fractional ideal. The radius at every infinite place is $t=(\lambda N)^{1/d}$ ([lines 34-44](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L34-L44)).
+
+The volume condition is checked by rewriting with the volume formula for the convex body. The rewrites also use the Minkowski bound and the volume of the fundamental domain of the fractional ideal.
+
+After the rewrites, the remaining inequality follows from two facts. The convex body factor is at least $1$, and $t^d=\lambda N$ ([lines 39-60](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L39-L60)).
+
+So the result gives a nonzero $\alpha\in\mathfrak a$ below $t$ at every infinite place. Writing $t$ as $\lambda^{1/d}N^{1/d}$ gives the stated bound ([lines 35-38](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L35-L38), [lines 61-63](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L61-L63)).
+
+The norm product bound is [`absNorm_mul_le_pow_of_places_le`](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L101-L112). Suppose $(\alpha)=\mathfrak a\mathfrak c$ and every infinite place value of $\alpha$ is at most $r$.
+
+The product of the two norms equals the product over infinite places of $w(\alpha)$ raised to its multiplicity. This step uses the product formula for the norm. It also uses multiplicativity of the norm and the norm of a principal ideal ([lines 105-109](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L105-L109)).
+
+The multiplicities sum to $d$. Bounding each factor by $r$ raised to its multiplicity gives $r^d$ ([lines 110-112](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L110-L112)).
+
+The bounded norm generator input is [`exists_ideal_generators_house_le`](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L81-L99). For one nonzero ideal, a spanning tuple comes from a basis of the ideal as an integer module.
+
+The tuple entries lie in the ideal. Every member of the ideal expands in the basis, so the entries span the ideal ([`exists_ideal_int_spanning_tuple`](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L65-L79)).
+
+The sum of the houses of the entries bounds each house, since houses are nonnegative ([lines 85-94](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L85-L94)).
+
+Only finitely many ideals have norm at most a given bound. An upper bound for the finitely many house sums gives one constant $K$ for all of them ([lines 95-99](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L95-L99)).
+
+The library results behind these passages are cited by statement only. They are the Minkowski convex body result, the norm product formula, the ideal basis construction and the finiteness of ideals of bounded norm.
 
 Another of the twelve is the `box` field, [`BoxDefectLowerBound`](../Edition/P/ZeroEstimates/B/BoxEstimateHypotheses.lean#L59-L63) (`P.M90161`).
 For finite basic $y,z$ that are grid bounded at scales $0<\delta\le R$, and a finite set $s$ of places whose underlying primes differ from every prime in the support of $\nu$, it requires
