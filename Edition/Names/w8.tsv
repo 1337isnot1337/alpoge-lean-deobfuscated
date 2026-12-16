@@ -7878,7 +7878,7 @@ w828069	ratfunc_mem_parameter_field
 w828073	IntegralLiftStep
 w828076	extension_valuation_bound_of_box_estimates
 w828077	hCFourGrowth
-w828080	reduce_y_degree_by_curve
+w828080	eq_zero_of_dvd_of_degree_y_lt
 w828084	hEmNonneg
 w828087	fromZetaCharacter
 w828089	hAuxGAtThreshold

@@ -12129,7 +12129,7 @@ w643734	hTail4
 w643739	frame_projection_conj_transpose
 w643740	hFamilyAlgSize
 w643742	hGramC
-w643745	order_pos_of_valuation_lt_one5
+w643745	valuation_order_map_npow3
 w643757	opposite_cell_gram_lower_with_error
 w643760	wirtingerDbar_eq_zero_of_not_mem_tsupport
 w643767	lt_one_iff_dim_order2
@@ -17315,7 +17315,7 @@ w661993	constant_coeff_directional_taylor
 w661994	transformedStepSubmodule
 w661995	LinearIdealDerivativeBound
 w661998	place_algebraMap_eq_one3
-w662000	valuation_order_mul4
+w662000	valuation_map_le_iff_order_ge
 w662004	eq_or_neg_of_fricke_eq
 w662010	minimal_lie_domain_properties2
 w662011	hLamMulDelta
@@ -27773,7 +27773,7 @@ w699625	FiniteFamilyNonvanishing
 w699632	IsMixedSpecial
 w699636	local_growth_of_trace_divisibility
 w699638	move_mem_tensor_stabilizer
-w699640	valuation_sum_lt_of_one_lt
+w699640	valuation_sum_eq_pow_of_one_lt
 w699649	hReduction30
 w699650	controlled_approx_scaled_cell
 w699651	symplectic_smul_right2

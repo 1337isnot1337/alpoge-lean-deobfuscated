@@ -2707,7 +2707,7 @@ w309714	hEvInjective
 w309715	exists_conjugate_prime_step
 w309717	exists_dominant_indices_both_sides
 w309721	hExtensionInput
-w309723	curve_polynomial_reduction
+w309723	top_y_coeff_ne_zero_of_plane_curve_model
 w309724	valuation_deriv_of_algebraic
 w309734	ComputableMarkedPointHeightBounds
 w309741	IsPlaneModel
@@ -20719,7 +20719,7 @@ w374007	hgLeMOne
 w374008	rationalVolume_rightProjection_le
 w374012	critical_count_from_canonical
 w374017	torsion_matrix_apply2
-w374021	order_le_of_valuation_ge
+w374021	valuation_order_map_div3
 w374022	finite_extension_degree_bound
 w374024	topOpenCover
 w374025	inv_scale_le_poly

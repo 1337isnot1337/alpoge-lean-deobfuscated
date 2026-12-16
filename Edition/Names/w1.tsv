@@ -19826,7 +19826,7 @@ w171615	cube_diagonal_of_xRep_fixed
 w171616	torsion_reduction_effective
 w171622	importedConductorExponent
 w171623	hCZeroCoeff
-w171625	order_neg_of_one_lt_valuation
+w171625	valuation_order_map_npow5
 w171626	eval_smul3
 w171628	house_one2
 w171634	SectorCovers
@@ -27246,7 +27246,7 @@ w198149	dim_le_of_le_left_ne_zero
 w198150	IndependentParameterField
 w198152	SizedElementClosure
 w198154	isIntegral_trans_adjoin
-w198155	valuation_order_div6
+w198155	add_eq_zero_or_le_order_add
 w198156	firstRowRatio
 w198157	log_derivative_ratio_formulas
 w198162	exists_finitary_transport

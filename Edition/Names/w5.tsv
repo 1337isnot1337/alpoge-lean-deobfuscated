@@ -5247,7 +5247,7 @@ w519003	hBoxEstimate2
 w519012	hDerivEstimate
 w519014	indexWeight_mapDomain_collapse
 w519015	hJSpec7
-w519022	valuation_order_inv3
+w519022	valuation_order_map_npow2
 w519029	aeval_specialized_eval
 w519032	hTripleForm
 w519035	hOneLt2

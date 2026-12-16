@@ -18999,7 +18999,7 @@ w268431	gridBoundary
 w268432	restrict_model_ext
 w268434	re_im_eq_zero_of_combo
 w268441	wronskian_eq_det_chart_jet
-w268445	valuation_lt_one_of_order_one
+w268445	valuation_order_map_npow
 w268449	LineConeEquality
 w268451	level3_orbit_relation_criterion_holds
 w268453	RegulatorBasisHeightBound

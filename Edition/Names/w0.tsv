@@ -4427,7 +4427,7 @@ w015892	all_maximal_propagation
 w015903	hUniformizationBound
 w015907	hUCubeEEq
 w015909	half_assembleLine
-w015917	valuation_lt_iff_order_gt
+w015917	exists_le_one_and_one_lt_of_ne
 w015925	slot_smallness_reduction
 w015931	four_jump_bound_of_tangent_frames
 w015933	graded_lift_le_iff

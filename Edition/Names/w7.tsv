@@ -8928,7 +8928,7 @@ w732548	core_derived_bound
 w732549	initial_modulus_factorization
 w732552	exists_additive_int_labeling
 w732554	hChartFinite
-w732558	valuation_le_iff_order_ge
+w732558	order_le_transfer_of_le_one_imp
 w732564	oddPrimePowerDivisibilityCases
 w732569	hNatCast2
 w732570	adjoin_insert_one
@@ -14830,7 +14830,7 @@ w753741	nat_add_lift_and_low_digits_error_le
 w753744	support_exponent_le2
 w753754	shear_variable_homogeneous
 w753760	hEveryAtom
-w753764	valuation_polynomial_eval_le
+w753764	valuation_eval_eq_pow_nat_degree_of_one_lt
 w753770	unique_auto_from_uniformizer
 w753772	hProdBound3
 w753774	hLogNormLe4
@@ -23750,7 +23750,7 @@ w785712	hEqAux
 w785714	scalar_extension_top
 w785716	exists_finite_type_of_affine
 w785717	eventually_norm_embedding_le_one
-w785718	order_nonneg_of_valuation_le_one3
+w785718	valuation_order_map_npow4
 w785725	hExpNegBound
 w785727	GaloisThetaActionStatement
 w785728	dim_order_coe2
