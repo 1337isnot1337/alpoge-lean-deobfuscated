@@ -222,6 +222,42 @@ inline: the minimal polynomial of an algebraic $a$ has degree one over the algeb
 $k$, so `minpoly.mem_range_of_degree_eq_one` puts $a$ in the range of the algebra map
 ([lines 43–45](../Edition/P/Curves/P/PlaneGenusViaSmoothModels.lean#L43-L45)).
 
+## The two-chart model: what is constructed, and what is bundled as an input
+
+[`Auxiliary3`](../Edition/P/Curves/I/IntegralClosureModelsAndCurveGeometry.lean#L15-L26) is the
+glued scheme made explicit: $X$ over $\operatorname{Spec}R$, open immersions $a,b$ from the spectra
+of the integral closures of $R[\varphi]$ and $R[\varphi^{-1}]$ covering $X$ (`cover`), compatible
+with the structure maps, with intersection the pullback over the join of the chart rings (`meet`).
+[`IntegralClosureOverlap`](../Edition/P/Curves/I/IntegralClosureModelsAndCurveGeometry.lean#L73-L76)
+says the join is detected by clearing denominators — $f$ is in the join iff $\varphi^n f$ is in
+the $\varphi$-chart for some $n$ — and both chart inclusions into the join are open immersions.
+
+The division of labour matters. [`ExistsPresentation`](../Edition/P/Curves/I/IntegralClosureModelsAndCurveGeometry.lean#L78-L84)
+(nonemptiness of `Auxiliary3` for $\varphi\ne0$), separatedness, and
+`ModelPropernessAndSmoothness` (proper under finiteness of the closures, smooth under smoothness
+of the chart rings) are *fields of the bundled input structure*, not lemmas proved in that module.
+The output [`SmoothCurveOfIntegralClosureModel`](../Edition/P/Curves/I/IntegralClosureModelsAndCurveGeometry.lean#L92-L94)
+is correspondingly conditional: from a glued model it produces a smooth proper geometrically
+integral $C$ with $C.X \cong G.X$ over the base, $C.{\rm field}\simeq K$, and an affine pair cover.
+[`ReductionOfHeightAndModelInputs`](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L81-L86)
+chains `ExistsPresentation → SmoothCurveOfIntegralClosureModel → CurveFromFunctionField`, and the
+bundled fields [`ExplicitBoundsAndTwoVarietyInputs`](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L177-L194)
+export what is used later: `curveFieldComparison` (function field, regular differentials =
+valuation-ring definition, Riemann–Roch genus formula, points $\simeq$ rational valuation rings),
+`reduction_input`, `transport` (`AlgEquivInvariance`), and `standard`
+(`IntegralClosureChartProperties`). The assembly's final tuple is built field by field from these
+([lines 281–287](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L281-L287)). So
+`T.reduction_input` in the comparison proof is a packaged hypothesis proved upstream, not a step
+performed there.
+
+The chart package [`IntegralClosureChartProperties`](../Edition/P/Curves/F/FunctionFieldValuationsAndGenusCriteria.lean#L72-L76)
+has five clauses: the two closures form a covering affine pair; membership in the
+$\varphi$-chart is detected by $\varphi\in W$; the join is the denominator-clearing union;
+membership in `polePowerSpace` $k\,\varphi\, m$ is detected valuation-wise by
+$W.{\rm valuation}\,f \le \max(1, W.{\rm valuation}\,\varphi)^m$; and the quotient of the
+$\varphi$-chart by multiplication by $\varphi$ has dimension $[K:k(\varphi)]$. The fourth clause
+is the bridge in the genus comparison; the fifth gives the pole divisor its degree.
+
 To inspect the genus comparison, locate [MIT source](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) part 4 using the [source inventory](../CONTRIBUTING.md#trace-the-mathematics).
 
 ```sh
