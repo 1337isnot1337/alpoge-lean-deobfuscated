@@ -641,6 +641,42 @@ The mechanism is a contradiction. Failure of SL forces a bound on $p^{1/4}$ in t
 
 With $d=D=1$, $\kappa=7/6$, $c_0=T(150)$, the threshold is at most $T(150)^{1920}\le T(161)$ since $1920\le2^{11}$. Every prime is coprime to the discriminant of $\mathbb Q$, so the full-image implication applies (`P.M35681 26–28` and `P.M53374 92–120`). The same internal result has a second conclusion comparing two curves. `P.M10056 6–14` takes the first for this question, and `Statements.SerreUniformityQuestionProvedWD 8–13` transports it to the stated bound.
 
+### Tracing the WD rational estimate, step by step
+
+**1. From integer abc to $h(x)\le\frac76R_{\mathbb Q}(x)+T(150)$.** Integer abc at $\varepsilon,K$ says $0<a$, $0<b$, $\gcd(a,b)=1$, $a+b=c\Rightarrow c\le
+K\operatorname{rad}(abc)^{1+\varepsilon}$ (`P.M71087 12–13`, [lines 17–18](../Edition/P/AdditionalResults/A/AbcAndEffectiveNumberFieldVariants.lean#L17-L18)). For $x\in\mathbb Q$, $x\ne0,1$, rad is first compared with $R_{\mathbb Q}$:
+$\log\operatorname{rad}(|x.\mathrm{num}(x.\mathrm{den}-x.\mathrm{num})x.\mathrm{den}|) \le R_{\mathbb Q}(x)$ (`P.M53374 19–26`, [lines 24–31](../Edition/P/Arithmetic/R/RationalSerreUniformityThreshold.lean#L24-L31)); in the proof each prime
+factor gives a place where $x$ or $x-1$ is a non-unit, via $((x.\mathrm{num}(x.\mathrm{den}-x.\mathrm{num})x.\mathrm{den}:\mathbb Z):\mathbb Q)
+=-(x(x-1)x.\mathrm{den}^3)$ (`P.M53374 41–47`, [lines 46–52](../Edition/P/Arithmetic/R/RationalSerreUniformityThreshold.lean#L46-L52)). Then `rational_abc_of_natural_inequality` allows signs: it feeds the integers $x.\mathrm{num}$,
+$x.\mathrm{den}-x.\mathrm{num}$, $x.\mathrm{den}$, all nonzero with $x.\mathrm{num}+(x.\mathrm{den}-x.\mathrm{num})=x.\mathrm{den}$, into the signed form of abc, and
+$\gcd(x.\mathrm{num},x.\mathrm{den}-x.\mathrm{num})=1$ from $\gcd(x.\mathrm{num},x.\mathrm{den})=1$ removes the gcd factor ([`P.M53374 59–70`](../Edition/P/Arithmetic/R/RationalSerreUniformityThreshold.lean#L64-L75)). Taking logarithms turns
+$2^A\operatorname{rad}^{1+\varepsilon}$ into $A\log2+(1+\varepsilon)\log\operatorname{rad}$; $\log2\le1$, $h(x)=\log\max(|x.\mathrm{num}|,x.\mathrm{den})$ over
+$\mathbb Q$, and the rad bound give $h(x)\le(1+\varepsilon)R_{\mathbb Q}(x)+A$ ([`P.M53374 71–85`](../Edition/P/Arithmetic/R/RationalSerreUniformityThreshold.lean#L76-L90)). At parameter $n=5$, integer abc holds with $\varepsilon=1/6$ and
+$K=2^{T(150)}$ since $12\cdot5+90=150$ ([`P.M53374 87–90`](../Edition/P/Arithmetic/R/RationalSerreUniformityThreshold.lean#L92-L95)); that is $A=T(150)$ in the previous paragraph, hence $\kappa=7/6$, $c_0=T(150)$.
+
+**2. The general contradiction above the explicit threshold.** For a field of degree $d$ and $D=|\operatorname{disc}F|$, the threshold is
+$(10^{50}d^62^dD((1+c_0)/(1-5\kappa/6))^2)^{640d}$, and the target statement is SL above it, assuming $h(x)\le\kappa R_F(x)+c_0$ (`P.M01398 42–51`, [lines 47–56](../Edition/P/Consequences/G/GaloisImageAndModularApproximationBounds.lean#L47-L56)). Failure
+of SL is assumed to give the fourth-root bound $p^{1/4}\le10^{40}d\,(10^{12}d^72^d144^{2d}D^8(h+1)^2)^{4d}(h+\log^3p)$ with $h$ denoting $h(j)$ (`P.M01398 58–64`,
+[lines 63–69](../Edition/P/Consequences/G/GaloisImageAndModularApproximationBounds.lean#L63-L69)): this is a definition, i.e. one of the hypothesis packages. The height side is also a package (`P.M94702 79–85`, [lines 85–91](../Edition/P/Consequences/T/TruncatedJPrimeBoundsFromThousand.lean#L85-L91)): from $1\le\kappa<6/5$, $0\le c_0$,
+the height-radical bound, $10^{40}(\log^3p+1)\le (1-5\kappa/6)p^{1/4}$ and $p^{1/4}\sum_{M=\lceil8/(1-5\kappa/6)\rceil}\le10^{36}(h+\log^3p)$ it concludes
+$h+1\le100(1+c_0)\log p/(1-5\kappa/6)$. The middle inequality is supplied, for $\Delta\ne0$, non-CM at an embedding $\sigma$, prime $p$ with $1000\le p$, $1\le M$,
+$M^2\le p$ and $\neg\mathrm{SL}$, by `ExceptionalJPrimeSumBound` (`P.M94702 68–73`, [lines 74–79](../Edition/P/Consequences/T/TruncatedJPrimeBoundsFromThousand.lean#L74-L79)), and the package itself is proved in `P.M15040 43–82` from the assumed
+`JHeightBoundOfSmallExceptionalPlaces`, splitting $j\in\{0,1728\}$ from the rest ([lines 48–87](../Edition/P/Consequences/S/SingleAndPairedJHeightEstimatesPart2.lean#L48-L87)). The two sides are pitted in `large_prime_quarter_pow_gt_bound`: threshold
+$<p$ plus $h+1\le200(1+c_0)\log p/(1-5\kappa/6)$ imply the fourth-root bound is *false* ([`P.M15040 19–22`](../Edition/P/Consequences/S/SingleAndPairedJHeightEstimatesPart2.lean#L24-L27)); its proof assumes the bound, extracts $1\le\log p$ from the
+threshold, bounds the threshold base below by $10^{50}d$ (using $d\le d^6$, $1\le2^d$, $D\ge1$ and $((1+c_0)/(1-5\kappa/6))^2\ge1$), and finishes with the two power
+bounds and `linarith` ([`P.M15040 28–41`](../Edition/P/Consequences/S/SingleAndPairedJHeightEstimatesPart2.lean#L33-L46)). `combine_single_jHeight_estimates` (`P.M94702 87–88`, [lines 93–94](../Edition/P/Consequences/T/TruncatedJPrimeBoundsFromThousand.lean#L93-L94)) assembles the packages: assuming $\neg\mathrm{SL}$, the threshold
+gives $1000\le p$, $M^2\le p$ and the growth inequality; the height package plus the prime-sum bound give $h+1\le100(\cdots)$, weakened to $200(\cdots)$; the
+fourth-root package then contradicts the previous lemma, proving SL ([`P.M15040 149–162`](../Edition/P/Consequences/S/SingleAndPairedJHeightEstimatesPart2.lean#L154-L167)).
+
+**3. Evaluating at $d=D=1$.** `rational_threshold_le_double_exp` proves, for $8\le k$ and $k+11=l$, that the threshold at $\mathbb Q$ with $\kappa=7/6$ and
+$c_0=T(k)$ is at most $T(l)$: first $T(k)^{1920}\le T(l)$ since $1920\le2^{11}$ and $2^{k+11}=2^k\cdot2^{11}$ in the exponent, via `pow_mul`/`pow_add` ([`P.M53374 92–98`](../Edition/P/Arithmetic/R/RationalSerreUniformityThreshold.lean#L97-L103));
+then the atypical-cover bound at $d=D=1$, $A=T(k)$ (both side conditions from $2^{2^8}\le T(k)$), rewritten with $\log1=0$, $\operatorname{disc}\mathbb Q=1$ and
+$1+1/(5+1)=7/6$, gives threshold $\le T(k)^{1920\cdot1}$ ([`P.M53374 100–105`](../Edition/P/Arithmetic/R/RationalSerreUniformityThreshold.lean#L105-L110)). At $k=150$, $l=161$, `rational_uniformity_and_curve_relation` combines the rational abc bound of
+step 1 with this threshold bound: SL comes from the large-prime reduction above the threshold, and GL from SL since $20\le p$ and $p\nmid\operatorname{disc}\mathbb
+Q=1$ (a prime cannot divide $1$) ([`P.M53374 107–120`](../Edition/P/Arithmetic/R/RationalSerreUniformityThreshold.lean#L112-L125)). The first component is `RationalFullImageBound (2^2^161)`, i.e. $T(161)$ ([`P.M53374 122–123`](../Edition/P/Arithmetic/R/RationalSerreUniformityThreshold.lean#L127-L128)). So over $\mathbb Q$ the
+height-radical input is proved from integer abc, while the general implication of step 2 remains conditional on its three named packages, which enter the final
+application through the large-prime reduction, given the rational abc bound explicitly.
+
 For a first pass through the four proofs, the following modules occur respectively in parts 7, 5, 9 and 8 of the [MIT source](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html). The [source inventory](../CONTRIBUTING.md#trace-the-mathematics) locates the original files.
 
 ```sh
