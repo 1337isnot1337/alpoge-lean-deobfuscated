@@ -645,6 +645,78 @@ sites. Their own proofs were not inspected here:
   (`P.M41277:20–21`). All manipulation of it happens inside `w425004`.
 <!-- passage-translation:end -->
 
+## Unpacking the local Frobenius-average identity (`w425004`, `P.M40476`)
+
+This is the substantive arithmetic input left as a black box above.
+[`averageFrobeniusValue_over_rational_prime`](../Edition/P/Zeta/F/FrobeniusAverageOverRationalPrimes.lean#L21-L27)
+(`P.M40476 16–22`) states, for $[M:\mathbb Q]$ Galois, $[M:K]$ Galois, an arbitrary
+$\varphi:\mathrm{Gal}(M/K)\to\mathbb C$, a rational prime $p$ and $1\le n$: $\mathrm{avg}_{\mathbb
+Q}(\mathrm{Ind}_{H}^{G}\varphi,p,n)/n$ equals the finsum over pairs $(v,j)$ with $v\mid p$ in $K$, $1\le j$ and
+$\mathrm{absNorm}(v)^j=\mathrm{absNorm}(p)^n$ of $\mathrm{avg}_K(\varphi,v,j)/j$. No $s$, summability, or unramified
+hypothesis occurs; $1\le n$ legitimizes the division.
+
+The proof (`P.M40476 23–211`) sets $X=\mathrm{pairs}_{\mathbb Q}(p,n)$ in $M$, $H=\mathrm{Fix}_K$ in
+$\mathrm{Gal}(M/\mathbb Q)$, $g(\sigma)=\varphi(\sigma)$ if $\sigma\in H$ (read in $\mathrm{Gal}(M/K)$) and $0$
+otherwise, and $S$ the index set on the right (`P.M40476 24–30`). Both $X$ and $S$ are finite: $X$ by finiteness of
+Frobenius pairs ([`P.M75049 13–18`](../Edition/P/Zeta/R/RelativeRationalGaloisTransfer.lean#L19-L24)), and $S$ because
+$v$ ranges over the finitely many primes above $p$ and $j\le\mathrm{absNorm}(p)^n$ via
+$j\le2^j\le\mathrm{absNorm}(v)^j=\mathrm{absNorm}(p)^n$, using $2\le\mathrm{absNorm}(v)$ (`P.M40476 31–37`; the norm
+bound is [`P.M75049 89–92`](../Edition/P/Zeta/R/RelativeRationalGaloisTransfer.lean#L95-L98)).
+
+**Conjugation averaging (`hA`, `P.M40476 38–74`).** The induced value sums over all conjugating elements
+$\tau\in\mathrm{Gal}(M/\mathbb Q)$ (the definition at `P.M41277 20–21`). The key point is that $X$ is invariant under
+simultaneous conjugation $(Q,\sigma)\mapsto(Q^{\tau},\tau^{-1}\sigma\tau)$, by
+[`conj_mem2`](../Edition/P/Zeta/R/RelativeRationalGaloisTransfer.lean#L36-L49) (`P.M75049 30–43`), so the inner sum
+$\sum_{X}g(\tau^{-1}x_2\tau)$ is independent of $\tau$ (`key`, `P.M40476 41–65`, via `Finset.sum_nbij'` with the two
+conjugating maps inverse to each other). The calculation at `P.M40476 66–74` — definitional unfolding of the
+induction, then `Finset.sum_comm`, `key`, and `Finset.sum_const` — therefore extracts the factor
+$(\#H)^{-1}\cdot\#\mathrm{Gal}(M/\mathbb Q)$. No double-coset quotient is ever formed: every $\tau$ is counted, and
+invariance of $X$ is what makes the count collapse.
+
+**Comparing the normalizations (`hC`, `P.M40476 75–128`).** For $(v,j)\in S$ the claim is
+$(\#\mathrm{pairs}_M(v,j))^{-1}j^{-1} =(\#H)^{-1}\#\mathrm{Gal}(M/\mathbb Q)(\#X)^{-1}n^{-1}$ in $\mathbb C$. Choose
+any prime $Q$ of $M$ over $v$ (`P.M40476 80–82`); then $Q$ lies over $p$ by contracting twice and using compatibility
+of the ring-of-integers algebra maps (`P.M40476 83–84`). The upstream counting theorem
+[`residue_card_pow_finrank_eq`](../Edition/P/Zeta/F/FrobeniusPairCounting.lean#L93-L107) (`P.M21485 88–102`), applied
+at $(K,M,v,j,Q)$ and $(\mathbb Q,M,p,n,Q)$, gives $\mathrm{absNorm}(v)^{[M:K]}=c^{A}$ and
+$\mathrm{absNorm}(p)^{[M:\mathbb Q]}=c^{x}$ for $c=\#(\mathcal O_M/Q)$, $A=\#\mathrm{pairs}_M(v,j)$, $x=\#X$ (after
+`card_quot_eq_absNorm`). Eliminating $c$ with $\mathrm{absNorm}(v)^j=\mathrm{absNorm}(p)^n$ by
+`Nat.pow_right_injective` at $\mathrm{absNorm}(p)\ge2$ yields the natural-number identity $n\cdot
+x\cdot[M:K]=[M:\mathbb Q]\cdot A\cdot j$ (`P.M40476 106–112`). Nonvanishing of every cast factor is proved explicitly
+— $x\ne0$ by an omega contradiction from $2\le2^{[M:\mathbb Q]} \le\mathrm{absNorm}(p)^{[M:\mathbb Q]}$ (`P.M40476
+98–105`), $A\ne0$ and $j\ne0$ at `P.M40476 114–116`, $[M:K]>0$ as a finrank — and $\#H=[M:K]$ is
+`card_fixingSubgroup_eq_finrank2` (`P.M75049 66–71`), cast to $\mathbb C$ and finished by `field_simp` and
+`linear_combination` (`P.M40476 117–128`). Ramification enters only inside the cited counting theorem, whose proof
+counts pairs as $(\#\text{primes over }v)\cdot(\text{ramification index})$ via the inertia coset ([`P.M21485
+60–84`](../Edition/P/Zeta/F/FrobeniusPairCounting.lean#L65-L89), `P.M21485 42–58`): a ramified $Q$ contributes its
+whole inertia coset of $\sigma$'s to $\mathrm{pairs}_M(v,j)$, and is never excluded.
+
+**Regrouping $X$ by fibres over $K$ (`hD`, `P.M40476 129–202`).** The claim $\sum_X g=\sum_{(v,j)\in
+S}\sum_{\mathrm{pairs}_M(v,j)}\varphi$ is proved by `Finset.sum_bij` sending
+$((v,j),(Q,h))\mapsto((v,j),\mathrm{toRationalGal}\,h)$ (`P.M40476 137`), after discarding summands with $x_2\notin H$
+where $g=0$ (`P.M40476 132–135`; the two Galois groups are identified by `toRationalGal`/`toRelativeGal` at `P.M75049
+49–64`). Forward: $Q$ over $v$ with the $K$-congruence maps to a pair over $\mathbb Q$ at $(p,n)$, the congruence
+transported by equal action on $\mathcal O_M$, the quotient-card identity and the norm equation (`P.M40476 138–146`),
+and $\mathrm{toRationalGal}\,h\in H$ keeps it in the filtered sum. Injective: $v=v'$ by `HeightOneSpectrum.ext` from
+the contractions, $h=h'$ by `AlgEquiv.ext`, and $j=j'$ by `Nat.pow_right_injective` from the two norm equations
+(`P.M40476 147–158`). Surjective: given $(Q,\sigma)\in X$ with $\sigma\in H$, put $v=Q\cap\mathcal O_K$ — prime and
+nonzero because $p$ is (`P.M40476 162–172`) — so $v\mid p$; since $\sigma$ fixes $\mathcal O_K$, the $\mathbb
+Q$-congruence at $(p,n)$ descends to $z^{\#(\mathcal O_{\mathbb Q}/p)^n}-z\in v$ for all $z\in\mathcal O_K$ (`P.M40476
+173–181`), and the upstream lemma
+[`exists_residue_power_of_frobenius_fix`](../Edition/P/Zeta/R/ResidueFieldPowerMatching.lean#L21-L52) (`P.M24656
+16–47`) produces $j\ge1$ with $\#(\mathcal O_K/v)^j=\#(\mathcal O_{\mathbb Q}/p)^n$ — in its proof the residue-field
+Frobenius raised to $n$ is $1$, its order divides $n$, and $j$ is the quotient; $j=0$ is excluded at `P.M40476
+183–190` since $\mathrm{absNorm}(p)^n\ge2$. The preimage $((v,j),(Q,\mathrm{toRelativeGal}\,\sigma))$ checks against
+both congruences (`P.M40476 191–198`), and values agree by `dif_pos` and `toRelativeGal_toRationalGal` (`P.M40476
+199–202`). Again no unramified condition appears: any $Q$ over $p$, ramified or not, contracts to some $v$ and lands
+in exactly one fibre.
+
+**Assembly (`P.M40476 203–211`).** Each term $\mathrm{avg}_K(\varphi,v,j)/j$ is rewritten by `hC` as the common
+coefficient times the unnormalized pair sum (`hR`, `P.M40476 204–209`); factoring the coefficient out of the finsum,
+applying `hD` backwards and `hA`, and unfolding the $\mathbb Q$-average gives the identity by `ring` (`P.M40476
+210–211`). Ledger: `w425004` is proved in `P.M40476` modulo upstream proved helpers cited above — pair finiteness and
+conjugation invariance, residue-card counting with its ramification-index count, and residue-power matching.
+
 ## Follow the sources
 
 All numbered modules here are in `Arithmetic_part12of14.tar.gz`. With the archive in the repository root, use the [inventory reader](../CONTRIBUTING.md#trace-the-mathematics).
