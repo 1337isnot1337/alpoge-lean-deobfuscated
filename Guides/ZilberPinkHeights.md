@@ -350,6 +350,84 @@ sites; their own proofs were not inspected here:
   (`P.M77963:72`), which produces the scale `A 5 R` in the conclusion.
 <!-- passage-translation:end -->
 
+## The public boundary: one closed analytic input, three specializations
+
+The public statement takes no analytic hypothesis. That hypothesis is discharged
+once, as a closed proof term, and then specialized into the three internal
+theorems. This section traces only that wiring: the exact analytic proposition,
+its construction, and how `HeightsBridge.of` turns the three internal results
+into the conjunction in `Statements.ZilberPinkHeights` (H 392–393, cited at the
+top of this guide).
+
+**The proposition.** `AnalyticNumberTheoryHypotheses.OrthogonalToBoth`
+([`P.M50461 14–16`](../Edition/P/SpecialSubvarieties/U/UniformZetaAndFrobeniusHypotheses.lean#L19-L21))
+is a structure with two fields, and nothing else:
+
+* `UniformDedekindZetaZeroFreeRegion`: some real $\delta>0$ works for **every**
+  number field $K$ at once. For each $K$ there is $f:\mathbb C\to\mathbb C$,
+  differentiable on $\{s\mid 1-\delta<\operatorname{Re}s\}$, equal to
+  $(s-1)\,\zeta_K(s)$ when $\operatorname{Re}s>1$, and **nonzero** throughout
+  $\operatorname{Re}s>1-\delta$ ([`P.M50461 7–9`](../Edition/P/SpecialSubvarieties/U/UniformZetaAndFrobeniusHypotheses.lean#L12-L14)).
+  The pole at $s=1$ is cancelled in $f$; no nonvanishing is asserted at or left
+  of $\operatorname{Re}s=1-\delta$.
+* `BoundedFrobeniusPrime`: for number-field extensions $K\subseteq L$ with $L/K$
+  Galois, every $K$-automorphism $\sigma$ of $L$ and every $r>0$, there are a
+  prime $p\nmid r$ and a maximal ideal $Q$ of $\mathcal O_L$ above $p$ with
+  $\sigma$ the arithmetic Frobenius at $Q$ and the explicit real inequality
+  $$p\le\bigl(\operatorname{finrank}_{\mathbb Q}L+\log|\operatorname{disc}L|
+  +\log r+2\bigr)^{24},$$
+  with $\log$ real (`Real.log`) and exponent exactly $24$
+  ([`P.M50461 10–13`](../Edition/P/SpecialSubvarieties/U/UniformZetaAndFrobeniusHypotheses.lean#L15-L18)).
+
+There is no relation between the two fields: the first field name
+(`finite_coord_valuations_below_one` in the reading edition) does not describe
+the region, and the exponent $24$ is independent of $\delta$.
+
+**Construction of the closed term.** `EffectiveChebotarev.both_of_compatible`
+([`P.M06673 5–7`](../Edition/P/SpecialSubvarieties/C/CompatibleAnalyticInputAssembly.lean#L10-L12))
+builds the structure from stage hypotheses $H$ with $\delta$ fixed to the
+literal $1/2$ (so the region is $\operatorname{Re}s>1-\tfrac12$): for each $K$ it
+takes the quadruple $\langle Z,a,b,c\rangle$ supplied by $H$'s internal bound at
+$K$ and returns $\langle Z, a.\mathrm{differentiableOn}, b, \ldots\rangle$, the
+last component re-applying $c$ with its region hypothesis closed by `linarith`.
+The second field is the effective-Chebotarev conclusion applied to
+`frobenius_count_bound_of_stages H`. Then `both` ([`P.M06673 8`](../Edition/P/SpecialSubvarieties/C/CompatibleAnalyticInputAssembly.lean#L13))
+is `both_of_compatible` at the already-established stage hypotheses: a proof
+term with **no arguments**. Every use below passes this one term; no height
+theorem re-opens the analytic input.
+
+**Specialization.** [`P.M90928 8–12`](../Edition/P/SpecialSubvarieties/C/ClosedEncodingConsequences.lean#L13-L17)
+is five one-line theorems, each the corresponding conditional internal theorem
+applied to `both` (the fifth to `both.to_combined_input`, for the separate
+encoding conclusion, which is not one of the three heights conjuncts):
+
+1. `joint_input_consequence`: the internal three-conjunct pure existence
+   statement `existsModelWithBounds` (original `P.M97678 28–30`, traced in the
+   next section). This is an **intermediate** result: the public pure proof uses
+   the next theorem, not this one, and `P.M50948 6` applies this theorem inside
+   that next one.
+2. `importedPureModelHeightsProof`: the four-conjunct `existsModelWithFullBounds`.
+3. `importedPureAnyModelBoundsProof`: `ArithmeticIntersectionBounds`, for a
+   supplied model.
+4. `importedMixedShimuraHeightsProof`: `EffectiveMixedShimuraModelForm`.
+
+Because the antecedent has been supplied, items 2–4 have the bare internal
+proposition types; there is no residual implication for a user to discharge.
+
+**Assembly.** `HeightsBridge.of`
+([`Statements.ZilberPinkHeightsDefinitions 259–260`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L264-L265))
+is `iff.mpr ⟨model_heights_of_full_bounds a, any_model_bounds_of_intersection b, c⟩`,
+where `iff` ([`Statements.ZilberPinkHeightsDefinitions 256–257`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L261-L262))
+conjoins three equivalences: the two pure ones transport public predicates to internal ones through `body`/`modularModel` after `fromL`/`toL`
+([`Statements.ZilberPinkHeightsDefinitions 232–246`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L237-L251)),
+and `siegelBlockMatrices` does the same for mixed data through `fromD`/`toD` and `mixed_statement_iff`, which rewrites exactly four components (index, equations, heights, Ackermann bound) by `Iff.rfl`, with only the model component needing `mixed_model_iff`
+([`Statements.ZilberPinkHeightsDefinitions 198–208`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L203-L213)).
+The third argument `c` passes through **unchanged** (`EffectiveMixedShimuraModelForm` is the third component of `iff`'s right-hand side); the pure projections destructure and drop one conjunct (noted above); `of` proves no bound.
+[`Statements.ZilberPinkHeightsProvedC 4–5`](../Edition/Statements/ZilberPinkHeightsProvedC.lean#L10-L11)
+is `of` at the three `P.M90928` terms, and the entry point merely renames `of` to `assembleZilberPinkHeights` and re-exports them ([`ZilberPinkHeightsC`](../EntryPoints/project-zilber-pink/ZilberPinkHeightsC.lean#L19-L22)).
+
+Not traced here: the stage-hypotheses term, `internalBound`, `frobenius_count_bound_of_stages`, and the `body`/`modularModel`/`mixed_*_eq` equivalence proofs. Verified here is only the closed wiring (one supplied antecedent, mixed conjunct transported not rebuilt).
+
 ## Read the original
 
 [`Statements.ZilberPinkHeightsProvedC 1–5`](../Edition/Statements/ZilberPinkHeightsProvedC.lean#L7-L11) (`w225141.w765667` at lines 4–5) applies the assembly lemma `of` ([`Statements.ZilberPinkHeightsDefinitions 259–260`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L264-L265), after the three statement equivalences and `iff` at [`Statements.ZilberPinkHeightsDefinitions 232–257`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L237-L262)).
