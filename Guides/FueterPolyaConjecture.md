@@ -549,10 +549,30 @@ and `L` supplies the exceptional polynomial for the cubic route.
 
 This translation verifies every cited line above directly from the recovered
 source, but the following inputs are used as black boxes at the cited call
-sites. Their own proofs were not inspected here:
+sites. Their own proofs were not inspected here, apart from the one component
+traced next.
 
-- The components inside the three supply proofs (`05/P.M48583:18–29`):
-  `w039471`, `w522608`, `w642079`, and the extracted components from
+One component is traced here. `w522608` (`05/P.M82312`, reading name
+[`padic_bound_from_log_deriv_control`](../Edition/P/Arithmetic/L/LogDerivativeValuationTransfer.lean#L13-L17))
+has type `PadicBoundFromLogDerivativeControl`
+([definition](../Edition/P/Arithmetic/R/RationalValueReductionStatements.lean#L19-L20)):
+algebraic logarithmic derivative control implies the derivation input `w306930`.
+The control hypothesis
+([`AlgebraicLogDerivativeControl`](../Edition/P/Vojta/V/ValuationExtensionAndJacobianBounds.lean#L43-L46))
+says that for an algebraic element $z$ over $K_0$ there is a finite set
+$\Xi$ of candidates in $K_0$ such that boundedness of $Dg/g$ at every
+candidate forces boundedness of $Dz/z$. Boundedness
+([`LogDerivBounded`](../Edition/P/Vojta/V/ValuationExtensionAndJacobianBounds.lean#L20-L21))
+is the pair of the valuation bound $O.\mathrm{valuation}(Dg/g)\le1$ and a
+strict bound $O.\mathrm{valuation}(Dg/g)<1$ when `strict` holds and $O.\mathrm{valuation}(g)=1$. The proof takes the candidates
+$\Xi$ for $z$, applies the control statement with the strict hypothesis set
+to `False`, and discharges each candidate from the assumption $Dg/g\in O$,
+converted to the valuation bound by `O.valuation_le_one_iff`. The strict
+clause is vacuous. The first component of the conclusion converts back by
+the same equivalence to $Dz/z\in O$, which is `w306930` at $z$.
+
+- The remaining components inside the three supply proofs (`05/P.M48583:18–29`):
+  `w039471`, `w642079`, and the extracted components from
   `w439130.w340962`, `w439130.V.v651840`, and `w387988.w897473`.
 - The valuation conditions `w534333` and `P.w317210` at
   `05/P.M89084:37–40` and the exceptional-polynomial condition
