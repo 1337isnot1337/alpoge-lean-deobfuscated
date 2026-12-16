@@ -362,12 +362,29 @@ presents a point of $X$ together with a local map from its stalk ([`P.M58034
 30–41`](../Edition/P/AbelianHeights/L/LocalMapsAndClosedPointStalks.lean#L35-L46)). Injectivity of that presentation gives an
 equality $h$ of the two points and an equality of stalk maps, which rearranges to: stalk transport along $h$, then $\varphi$, then
 $i$, is the identity on $K(X)$ ([`P.M58034 42–46`](../Edition/P/AbelianHeights/L/LocalMapsAndClosedPointStalks.lean#L47-L51)).
-So every $z\in K(X)$ is $i$ applied to $\varphi$ of its transported stalk germ, and $i$ is surjective. The other two inputs above
-remain cited by statement only in this guide.
+So every $z\in K(X)$ is $i$ applied to $\varphi$ of its transported stalk germ, and $i$ is surjective. The first input is traced below. `TorsionIntegralSeparation` remains cited by statement only in this guide.
 
 Write $W=\langle1,4t,0,t,0\rangle$ over $\mathbb Z$, i.e. $a_{1}=1$, $a_{2}=4t$, $a_{3}=0$, $a_{4}=t$, $a_{6}=0$. From $0<t$, `Nat.cast_sub (by omega)`, `simp only [W, Δ, b₂, b₄, b₆, b₈]`, and `push_cast` give
 $W.\Delta=((t(16t-1):\mathbb N):\mathbb Z)^{2}$ by `ring` ([`P.M95388 50–55`](../Edition/P/AbelianHeights/E/EllipticFamilyGoodReduction.lean#L56-L61)). Base change to $K$ is elliptic because `map_Δ`
 transports this square and $t(16t-1)\ne0$ in $\mathbb Z$, hence in $K$ ([`P.M95388 56–58`](../Edition/P/AbelianHeights/E/EllipticFamilyGoodReduction.lean#L62-L64)). The elliptic-curve input then gives $B/K$ of dimension $1$.
+
+The elliptic-curve input is supplied by [`weierstrass_abelian_variety_data`](../Edition/P/AbelianHeights/P/ProperModelsInEveryDimension.lean#L16-L24), which the assembly passes as the first argument of `exists_family_member_of_parts` ([`P.M67914 61–65`](../Edition/P/AbelianHeights/A/AbelianHeightConjectureAssembly.lean#L66-L70)).
+
+It unpacks `elliptic_curve_is_abelian_variety` and repackages the result: the variety is $\langle A.X, A.\mathrm{grp}, A.\mathrm{proper}, A.\mathrm{integral}\rangle$, the coordinate predicate is `c.FieldInequalityAt`, and $\theta$ and the dimension are unchanged.
+
+The field-point clauses come from the chart $c$: coordinates exist by `c.exists_coords_of_local_ring`, a unit coordinate and uniqueness up to scaling are `h.imp` and `h.smul c`, and compatibility with field endomorphisms is `h.map c`.
+
+The polynomial clause is the first component of `hc` applied to the $F$-point with structure map $i\circ e$, and the lifting clause is `FieldInequalityAt.exists_factor_of_surjective` ([`ProperModelsInEveryDimension.lean` lines 19–24](../Edition/P/AbelianHeights/P/ProperModelsInEveryDimension.lean#L19-L24)).
+
+Underneath, [`elliptic_curve_is_abelian_variety`](../Edition/P/AbelianHeights/E/EllipticCurveAbelianVariety.lean#L16-L25) base-changes $W$ to the algebraic numbers and takes four facts from `weierstrass_algebraic_props`, cited here by statement only: the projective polynomial is prime, vanishing on the curve implies divisibility by it, every nonzero curve point is nonsingular, and the $2$-torsion has cardinality $4$.
+
+From the first three, [`elliptic_projective_data`](../Edition/P/AbelianHeights/E/EllipticAbelianVariety.lean#L149-L179) builds Galois projective data with each point represented by `P.point.out`: representatives are nonzero, proportional representatives give equal points, Galois conjugation carries the representative to a scalar multiple of the representative of the conjugate point, closedness produces a point from a vanishing triple, and primality splits a product vanishing on the curve.
+
+Applying `exists_abelian_variety_of_sub_law` to that data and the subtraction morphism (used here by statement) gives $A$, $c$, and $\theta$.
+
+The dimension is $1$ by [`dim_eq_one_of_equiv_elliptic`](../Edition/P/AbelianHeights/E/EllipticAbelianVariety.lean#L181-L193): $\theta$ identifies the kernel of doubling on $A$ with the $2$-torsion of the curve, the torsion cardinality formula (`Torsion5.convolveMatrix`, second component) gives $2^{2\dim A}=4$, and injectivity of powers of $2$ closes it.
+
+The coordinate characterization is [`forall_homog_eval_eq_zero_iff`](../Edition/P/AbelianHeights/E/EllipticAbelianVariety.lean#L195-L218), which tests a triple over a commutative $K$-algebra. It annihilates every homogeneous equation of the geometric points if and only if it annihilates $W$'s polynomial. One direction tests that cubic itself. In the other, divisibility by the cubic descends from the algebraic numbers to $K$.
 
 **Generating coordinates.** At the generic stalk, the coordinate criterion gives $z:\mathrm{Fin}\,3\to B.\mathrm{functionField2}$ homogeneous for $B$, with one unit coordinate and all other homogeneous
 representatives unit multiples of $z$ ([`P.M95388 61–81`](../Edition/P/AbelianHeights/E/EllipticFamilyGoodReduction.lean#L67-L87)). The auxiliary claim `top` says: if an intermediate field $E$ contains a
