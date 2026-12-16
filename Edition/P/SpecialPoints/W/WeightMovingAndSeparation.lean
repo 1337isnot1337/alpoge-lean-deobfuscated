@@ -47,7 +47,7 @@ theorem diagonal_equalizer_stable {α : Type} {S : ℕ → Set α} (B : Finset �
 
 variable {s : K.Sc} {j n r : ℕ} {L : LieLattice2 n} {E : TriBits} {A : IntSquareMatrix r} {J : Vec2 n ℝ} {θ : ℂ} {F G : Sc}
 theorem hNearlyUniform (c : Small2 L (s.affineLineGrading 0)) {w v : Vec2 n ℂ} (a : IsIrreducibleClosed (s.affineLineGrading j) w) (b : IsIrreducibleClosed (s.affineLineGrading j) v) : IsIrreducibleClosed (s.affineLineGrading (j + 10)) (X L w v) := fun k =>
-  bracket2 (up (bracket2 (up (b k)) (RootSpaces.hBEstimate2 c a b k))) (segmentProfile (bounded_inv (o153732 (c := 2) (eq_zero_of_zsmul_eq_zero (s.exists_model_with_given_periods _)))) (RootSpaces.hBEstimate2 c (fun i => up (a i)) (RootSpaces.hBEstimate2 c a b) k))
+  bracket2 (up (bracket2 (up (b k)) (RootSpaces.hBEstimate2 c a b k))) (segmentProfile (bounded_inv (flagWeightsSatisfy_natCast (c := 2) (eq_zero_of_zsmul_eq_zero (s.exists_model_with_given_periods _)))) (RootSpaces.hBEstimate2 c (fun i => up (a i)) (RootSpaces.hBEstimate2 c a b) k))
 section
 variable (cm : IsSpecialPoint E) (hThetaMem19 : θ ∈ E) (hStarFixed : star θ = θ) (hFlagWeights2 : flagWeightsSatisfy (s.affineLineGrading 0) θ)
 include cm hThetaMem19 hStarFixed hFlagWeights2
@@ -72,7 +72,7 @@ theorem exists_dominant_real_multiplier (σ : IsIntegralAutomorph) {c : ℂ} (hC
   have k : ∀ ρ : IsIntegralAutomorph, (ρ (N / (M * θ - a))).re = N / (M * (ρ θ).re - a) := fun ρ => by
     rw [map_div₀, map_sub, map_mul, map_natCast, map_natCast, map_intCast, ← hPerEmbedding]; norm_cast
   refine ⟨N / (M * θ - a), div_mem (natCast_mem E N) (sub_mem (mul_mem (natCast_mem E M) hThetaMem19) (intCast_mem E a)), by simp [hStarFixed],
-    segmentProfile (up (o153732 (j := j + 3) (by nlinarith))) (bounded_inv (hbStep (segmentProfile (o153732 (j := j + 3) (by nlinarith)) (up hFlagWeights2)) (up (traceOrthogonalCenter (j := j + 3) ?_)))),
+    segmentProfile (up (flagWeightsSatisfy_natCast (j := j + 3) (by nlinarith))) (bounded_inv (hbStep (segmentProfile (flagWeightsSatisfy_natCast (j := j + 3) (by nlinarith)) (up hFlagWeights2)) (up (traceOrthogonalCenter (j := j + 3) ?_)))),
     fun p => ?_, fun ρ d => ?_⟩
   · have := a1.trans (add_le_add_left (mul_le_mul_of_nonneg_left (hRootBound _ _ (hPerEmbedding σ) (up (height_bound_map σ.toRingHom hFlagWeights2))).1 M.cast_nonneg) 1)
     exact le_trans (by exact_mod_cast this) (Int.ofNat_le.2 q)

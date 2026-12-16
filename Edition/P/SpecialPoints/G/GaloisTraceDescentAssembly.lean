@@ -19,7 +19,7 @@ theorem complex_rho_grade_one_blocks : FiniteFormSpecializationsReduction := fun
   have z := traceOrthogonalCenter h
   have b := Setup6.hundred_le_lam h.hundred_le_lam (j := 6)
   have le : ∀ {P : ℕ → Prop} {c}, P c → c ≤ (hcLe3 b).affineLineGrading 99 → Le R 120 P := fun p q => ⟨_, q.trans (Setup6.A_comp_eq_add.le.trans (Setup6.ack_iterate_mono_index (by decide))), p⟩
-  have := z.o153732
+  have := z.levelPowerOperator_dim
   have := z.dt
   have : levelPowerOperator (hcLe3 b) c₀ 0 := ⟨Setup6.standardProductBasis (j := 6) l⟩
   obtain ⟨g, g1, g2⟩ := ofE (graphSubgroup (Fin D.n × Fin D.n) _ (Setup6.hundred_le_lam b (j := 1)) (le_affineLineGrading_of_le (hcLe3 b) _ 1))

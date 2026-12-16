@@ -16,7 +16,7 @@ variable {g M : ℕ} {w w' : Point3 g → ℝ} {f f' : Point3 g → ℂ} {n n' a
 namespace EuclideanPlane
 
 def EntrywiseScaledBound (n a b : ℤ) (F : Point3 g → CoordinateFamily g) : Prop :=
-  ∀ i j, AdmissibleSubspaceSequence (fun v => (o153732 g : ℝ) ^ n * ((coordFunction v i i ^ 2) ^ a * (coordFunction v j j ^ 2) ^ b)) fun v => F v i j
+  ∀ i j, AdmissibleSubspaceSequence (fun v => (levelBoundConstant g : ℝ) ^ n * ((coordFunction v i i ^ 2) ^ a * (coordFunction v j j ^ 2) ^ b)) fun v => F v i j
 
 theorem EntrywiseScaledBound.T (h : EntrywiseScaledBound n a b F) : EntrywiseScaledBound n b a fun v => (F v)ᵀ := fun i j => by
   simpa only [transpose_apply, mul_comm (_ ^ a)] using h j i
@@ -41,7 +41,7 @@ theorem sum2 {ι : Type} (s : Finset ι) {G : ι → Point3 g → ℂ} (h : ∀ 
   | cons i s hi ih => exact congr tm (mono tm (add tm (h i) ih) fun v _ => by
       rw [Finset.card_cons]; push_cast; linarith) fun v _ => by rw [Finset.sum_cons]
 
-theorem EntrywiseScaledBound.exists_power_series_correction {κ : ℝ} (hκ : κ ≤ o153732 g) (h : ∀ i j, AdmissibleSubspaceSequence (fun v => κ * ((o153732 g : ℝ) ^ n * ((coordFunction v i i ^ 2) ^ a *
+theorem EntrywiseScaledBound.exists_power_series_correction {κ : ℝ} (hκ : κ ≤ levelBoundConstant g) (h : ∀ i j, AdmissibleSubspaceSequence (fun v => κ * ((levelBoundConstant g : ℝ) ^ n * ((coordFunction v i i ^ 2) ^ a *
     (coordFunction v j j ^ 2) ^ b))) fun v => F v i j) (l : n + 1 ≤ n' := by norm_num) : EntrywiseScaledBound n' a b F := fun i j =>
   mono tm (h i j) fun v _ => by
     have := (bound_constants g).2
@@ -59,7 +59,7 @@ theorem EntrywiseScaledBound.sub2 (h : EntrywiseScaledBound n a b F) (h' : Entry
 theorem EntrywiseScaledBound.mul {b' m : ℤ} (h : EntrywiseScaledBound n a b F) (h' : EntrywiseScaledBound n' b' c F') (l : n + n' + 1 ≤ m := by norm_num)
     (e : b + b' = 0 := by norm_num) : EntrywiseScaledBound m a c fun v => F v * F' v :=
   .exists_power_series_correction tm (bound_constants g).1 (fun i j => mono tm (sum2 tm Finset.univ fun k => mono tm (EuclideanPlane.mul tm (h i k) (h' k j))
-    (w' := fun v => 2 * ((o153732 g : ℝ) ^ (n + n') * ((coordFunction v i i ^ 2) ^ a * (coordFunction v j j ^ 2) ^ c))) fun v hWitness => by
+    (w' := fun v => 2 * ((levelBoundConstant g : ℝ) ^ (n + n') * ((coordFunction v i i ^ 2) ^ a * (coordFunction v j j ^ 2) ^ c))) fun v hWitness => by
       have := (bound_constants g).2
       rw [mul_mul_mul_comm, ← zpow_add₀ (by positivity), mul_assoc, ← mul_assoc (_ ^ b),
         ← zpow_add₀ (pow_pos (diag_im_pos_and_scaled_ge_one hWitness k).1 2).ne', e, zpow_zero, one_mul]) fun v _ => by

@@ -15,9 +15,9 @@ theorem constants6 (c : ℕ) : bigN Γ fun _ => c := ⟨fun _ => c, Primrec.cons
 theorem isNat_succ (h : bigN Γ N) : bigN Γ fun a => N a + 1 := h.elim fun g k => ⟨fun x => g x + 1, Primrec.succ.comp k.1, fun a => congrArg (· + 1) (k.2 a)⟩
 variable (K : GaloisBasis)
 include K
-theorem o153732 (h : IsFormula Γ P) : IsFormula Γ fun a => ¬ P a := (K.formula_closure_rules.1 Γ P P h).1
+theorem isFormula_negation (h : IsFormula Γ P) : IsFormula Γ fun a => ¬ P a := (K.formula_closure_rules.1 Γ P P h).1
 theorem isFormula_and2 (h : IsFormula Γ P) (h' : IsFormula Γ Q) : IsFormula Γ fun a => P a ∧ Q a := (K.formula_closure_rules.1 Γ P Q h).2 h'
-theorem isFormula_imp (h : IsFormula Γ P) (h' : IsFormula Γ Q) : IsFormula Γ fun a => P a → Q a := isFormula_congr (o153732 K (isFormula_and2 K h (o153732 K h'))) fun _ => by tauto
+theorem isFormula_imp (h : IsFormula Γ P) (h' : IsFormula Γ Q) : IsFormula Γ fun a => P a → Q a := isFormula_congr (isFormula_negation K (isFormula_and2 K h (isFormula_negation K h'))) fun _ => by tauto
 theorem le {M : Γ.α → ℕ} (h : bigN Γ N) (h' : bigN Γ M) : IsFormula Γ fun a => N a ≤ M a := K.formula_closure_rules.2.1 _ _ ((K.num.1 Γ N M h h').2.2.2 _ Primrec.nat_le)
 theorem is_index_unit : IsPrimrecBoundedIndex Γ fun _ => Unit := (K.sort_closure_properties Γ (fun _ => Unit) (fun _ => Unit) fun _ => 0).1
 theorem is_index_fin_succ (h : bigN Γ N) : IsPrimrecBoundedIndex Γ fun a => Fin (N a + 1) := (K.sort_closure_properties Γ (fun _ => Unit) (fun _ => Unit) _).2.1 (isNat_succ h)
@@ -49,12 +49,12 @@ variable [∀ a, Fintype (ι a)] (t : IsPrimrecBoundedIndex Γ ι)
 include t
 theorem is_formula_forall_of_extension {R : ∀ a, (ι a → ℂ) → Prop} (h : IsFormula (Γ.flattenMatrix ι) fun z => R z.1 z.2) : IsFormula Γ fun a => ∀ x, R a x := ((K.formula_closure_rules.2.2 Γ ι t).2 R h).1
 theorem ex {R : ∀ a, (ι a → ℂ) → Prop} (h : IsFormula (Γ.flattenMatrix ι) fun z => R z.1 z.2) : IsFormula Γ fun a => ∃ x, R a x :=
-  isFormula_congr (o153732 K (is_formula_forall_of_extension K t (R := fun a x => ¬ R a x) (o153732 K h))) fun _ => not_forall_not
+  isFormula_congr (isFormula_negation K (is_formula_forall_of_extension K t (R := fun a x => ¬ R a x) (isFormula_negation K h))) fun _ => not_forall_not
 theorem hMeetEq (h : DefinableSetFamily Γ S) (v : Vec2 Γ x) : IsFormula Γ fun a => x a ∈ S a := ((K.formula_closure_rules.2.2 Γ ι t).2 (fun a x => x ∈ S a) h).2 x v
 theorem isFormula_vector_eq (h : Vec2 Γ x) (h' : Vec2 Γ y) : IsFormula Γ fun a => x a = y a :=
   isFormula_congr ((K.formula_closure_rules.2.2 Γ ι t).1 (fun a i => x a i = y a i) (K.termClosure_of_core.1 _ _ _ h h').1) fun _ => funext_iff.symm
 theorem nz : DefinableSetFamily Γ fun a => {x : ι a → ℂ | x ≠ 0} :=
-  o153732 K (isFormula_congr ((K.formula_closure_rules.2.2 (Γ.flattenMatrix ι) _ (is_index_comp K (is_morphism_fst K) t)).1 (fun z i => z.2 i = 0) (is_formula_eq_zero K (is_vector_snd K))) fun _ => funext_iff.symm)
+  isFormula_negation K (isFormula_congr ((K.formula_closure_rules.2.2 (Γ.flattenMatrix ι) _ (is_index_comp K (is_morphism_fst K) t)).1 (fun z i => z.2 i = 0) (is_formula_eq_zero K (is_vector_snd K))) fun _ => funext_iff.symm)
 theorem is_formula_subset (h : DefinableSetFamily Γ S) (h' : DefinableSetFamily Γ T) : IsFormula Γ fun a => S a ⊆ T a := is_formula_forall_of_extension K t (R := fun a x => x ∈ S a → x ∈ T a) (isFormula_imp K h h')
 theorem isFormula_set_eq (h : DefinableSetFamily Γ S) (h' : DefinableSetFamily Γ T) : IsFormula Γ fun a => S a = T a := isFormula_congr (isFormula_and2 K (is_formula_subset K t h h') (is_formula_subset K t h' h)) fun _ => Set.Subset.antisymm_iff.symm
 theorem is_vector_sum_elim {z : ∀ a, κ a → ℂ} (h : Vec2 Γ x) (h' : Vec2 Γ z) : Vec2 Γ fun a => Sum.elim (x a) (z a) := (K.termClosure_of_core.2.2.2 Γ ι t x h).2.2.2.1 κ z h'
@@ -94,7 +94,7 @@ theorem isNat_pow (h : bigN Γ n) (h' : bigN Γ u) : bigN Γ fun a => n a ^ u a 
 theorem isFormula_scalar_eq (h : AdmissibleSubspaceSequence Γ F) (h' : AdmissibleSubspaceSequence Γ G) : IsFormula Γ fun a => F a = G a := (K.termClosure_of_core.1 Γ F G h h').1
 theorem isScalar_mul (h : AdmissibleSubspaceSequence Γ F) (h' : AdmissibleSubspaceSequence Γ G) : AdmissibleSubspaceSequence Γ fun a => F a * G a := (K.termClosure_of_core.1 Γ F G h h').2.2.1
 theorem isScalar_pow (h : AdmissibleSubspaceSequence Γ F) (h' : bigN Γ n) : AdmissibleSubspaceSequence Γ fun a => F a ^ n a := (K.termClosure_of_core.1 Γ F F h h).2.2.2.2.1 n h'
-theorem isFormula_or (h : IsFormula Γ P) (h' : IsFormula Γ Q) : IsFormula Γ fun a => P a ∨ Q a := isFormula_congr (isFormula_imp K (o153732 K h) h') fun _ => or_iff_not_imp_left.symm
+theorem isFormula_or (h : IsFormula Γ P) (h' : IsFormula Γ Q) : IsFormula Γ fun a => P a ∨ Q a := isFormula_congr (isFormula_imp K (isFormula_negation K h) h') fun _ => or_iff_not_imp_left.symm
 theorem isFormula_iff (h : IsFormula Γ P) (h' : IsFormula Γ Q) : IsFormula Γ fun a => P a ↔ Q a := isFormula_congr (isFormula_and2 K (isFormula_imp K h h') (isFormula_imp K h' h)) fun _ => iff_def.symm
 theorem isVector_of_coords2 (h : ∀ Δ σ, HomogeneousSelfMap Γ Δ σ → ∀ i : ∀ b, ι (σ b), Datum2 Δ i → AdmissibleSubspaceSequence Δ fun b => x (σ b) (i b)) : Vec2 Γ x := h _ _ (is_morphism_finiteIndex_fst K) _ (isIndex_fiber_snd K)
 theorem isSet_of_mem {S : ∀ a, Set (ι a → ℂ)} (h : ∀ Δ σ, HomogeneousSelfMap Γ Δ σ → ∀ x : ∀ b, ι (σ b) → ℂ, Vec2 Δ x → IsFormula Δ fun b => x b ∈ S (σ b)) : DefinableSetFamily Γ S :=
@@ -112,14 +112,14 @@ theorem isFormula_exists_scalar {Φ : Γ.α → ℂ → Prop} (h : ∀ Δ σ, Ho
     ⟨fun _ => 0, Primrec.const 0, fun _ => rfl⟩ :)))
     fun _ => ⟨fun ⟨_, k⟩ => ⟨_, k⟩, fun ⟨c, k⟩ => ⟨fun _ => c, k⟩⟩
 theorem isFormula_forall_scalar {Φ : Γ.α → ℂ → Prop} (h : ∀ Δ σ, HomogeneousSelfMap Γ Δ σ → ∀ c, AdmissibleSubspaceSequence Δ c → IsFormula Δ fun b => Φ (σ b) (c b)) : IsFormula Γ fun a => ∀ c, Φ a c :=
-  isFormula_congr (o153732 K (isFormula_exists_scalar K (Φ := fun a c => ¬ Φ a c) fun Δ σ m c hc => o153732 K (h Δ σ m c hc))) fun _ => not_exists_not
+  isFormula_congr (isFormula_negation K (isFormula_exists_scalar K (Φ := fun a c => ¬ Φ a c) fun Δ σ m c hc => isFormula_negation K (h Δ σ m c hc))) fun _ => not_exists_not
 section
 variable [∀ a, Fintype (ι a)] (t : IsPrimrecBoundedIndex Γ ι)
 include t
 theorem isFormula_forall_index {Φ : ∀ a, ι a → Prop} (h : ∀ Δ σ, HomogeneousSelfMap Γ Δ σ → ∀ i : ∀ b, ι (σ b), Datum2 Δ i → IsFormula Δ fun b => Φ (σ b) (i b)) : IsFormula Γ fun a => ∀ i, Φ a i :=
   (K.formula_closure_rules.2.2 Γ ι t).1 Φ (h _ _ (is_morphism_finiteIndex_fst K) _ (isIndex_fiber_snd K))
 theorem isFormula_exists_index {Φ : ∀ a, ι a → Prop} (h : ∀ Δ σ, HomogeneousSelfMap Γ Δ σ → ∀ i : ∀ b, ι (σ b), Datum2 Δ i → IsFormula Δ fun b => Φ (σ b) (i b)) : IsFormula Γ fun a => ∃ i, Φ a i :=
-  isFormula_congr (o153732 K (isFormula_forall_index K t (Φ := fun a i => ¬ Φ a i) fun Δ σ m i hi => o153732 K (h Δ σ m i hi))) fun _ => not_forall_not
+  isFormula_congr (isFormula_negation K (isFormula_forall_index K t (Φ := fun a i => ¬ Φ a i) fun Δ σ m i hi => isFormula_negation K (h Δ σ m i hi))) fun _ => not_forall_not
 theorem isFormula_exists_vector {Φ : ∀ a, (ι a → ℂ) → Prop} (h : ∀ Δ σ, HomogeneousSelfMap Γ Δ σ → ∀ x : ∀ b, ι (σ b) → ℂ, Vec2 Δ x → IsFormula Δ fun b => Φ (σ b) (x b)) : IsFormula Γ fun a => ∃ x, Φ a x :=
   ex K t (h _ _ (is_morphism_fst K) _ (is_vector_snd K))
 theorem isFormula_forall_vector {Φ : ∀ a, (ι a → ℂ) → Prop} (h : ∀ Δ σ, HomogeneousSelfMap Γ Δ σ → ∀ x : ∀ b, ι (σ b) → ℂ, Vec2 Δ x → IsFormula Δ fun b => Φ (σ b) (x b)) : IsFormula Γ fun a => ∀ x, Φ a x :=
@@ -145,7 +145,7 @@ theorem isFormula_forall_matrix {Φ : ∀ a, (κ a → ι a → ℂ) → Prop} (
     fun _ => ⟨fun H x => H fun p => x p.1 p.2, fun H _ => H _⟩
 theorem isFormula_exists_matrix {Φ : ∀ a, (κ a → ι a → ℂ) → Prop} (h : ∀ Δ σ, HomogeneousSelfMap Γ Δ σ → ∀ x : ∀ b, κ (σ b) → ι (σ b) → ℂ,
     weights5 Δ x → IsFormula Δ fun b => Φ (σ b) (x b)) : IsFormula Γ fun a => ∃ x, Φ a x :=
-  isFormula_congr (o153732 K (isFormula_forall_matrix K t t' (Φ := fun a x => ¬ Φ a x) fun Δ σ m x hx => o153732 K (h Δ σ m x hx))) fun _ => not_forall_not
+  isFormula_congr (isFormula_negation K (isFormula_forall_matrix K t t' (Φ := fun a x => ¬ Φ a x) fun Δ σ m x hx => isFormula_negation K (h Δ σ m x hx))) fun _ => not_forall_not
 end
 theorem isScalar_word_prod (hn : bigN Γ n) (hx : Vec2 Γ x) {w : ∀ a, Fin (n a) → ι a} (hw : Datum2 Γ w) : AdmissibleSubspaceSequence Γ fun a => ∏ i, x a (w a i) :=
   isScalar_prod K (isType_fin K hn) (Φ := fun a i => x a (w a i)) fun _ _ m _ hi => (isScalar_apply_comp K m hx (isIndex_fin_apply2 K (isIndex_comp K m hw) hi) :)

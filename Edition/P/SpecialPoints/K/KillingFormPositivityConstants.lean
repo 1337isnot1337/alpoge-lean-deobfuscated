@@ -15,7 +15,7 @@ open Siegel2.uniformHeightOrSubspace (Control)
 variable {s : Sc} {i j n : ℕ} {D : Datum2}
 theorem isLinearApproach_twistedKillingForm (z : Z s D) (y : Vec2 D.n ℝ) (B : ℝ) (b : 2 ≤ B) (q : ‖y‖ ≤ B) :
     Control (B ^ s.affineLineGrading 7) (D.twistedKillingForm y) ∧ (y ∈ D.X → Control (B ^ s.affineLineGrading 7) (D.twistedKillingForm y)⁻¹) := by
-  have := z.o153732
+  have := z.levelPowerOperator_dim
   have a : matrixGrowthAtLevel s (fun (y : Vec2 D.n ℝ) B => ‖y‖ ≤ B) 1 3 fun y => ad D.L ℝ y := .adjoin_eq_ev z fun _ _ _ => Or.inr
   have t : matrixGrowthAtLevel s (fun (y : Vec2 D.n ℝ) B => ‖y‖ ≤ B) 1 6 fun y => L.twistMatrix D.L y := by
     simp only [L.twistMatrix, pow_two]
@@ -48,7 +48,7 @@ open PureShimura2.N (isAutomorphismMatrix)
 open PureShimura2.L (hgZero2)
 variable {s : Sc} {D : Datum2}
 theorem killing_positivity_const_bound (z : Z s D) : ExponentVector s 15 (killingPositivityConst D) := by
-  have := z.o153732
+  have := z.levelPowerOperator_dim
   have lo : ∀ y ∈ D.X, ∀ B : ℝ, 2 ≤ B → ‖y‖ ≤ B → ∀ x i, x i ^ 2 ≤ B ^ s.affineLineGrading 7 * (x ⬝ᵥ D.twistedKillingForm y *ᵥ x) := fun y m B b q x i =>
     (sq_le_inv_diag_mul_quadForm (posDef_succ_smul_sub_of_form_le m) x i).trans (mul_le_mul_of_nonneg_right ((le_abs_self _).trans ((isLinearApproach_twistedKillingForm z y B b q).2 m i i)) (twistedKillingForm_nonneg m x))
   have en : ∀ a, isAutomorphismMatrix D a → ∀ y, a *ᵥ y ∈ D.X → ∀ B : ℝ, 2 ≤ B → ‖y‖ ≤ B → ‖a *ᵥ y‖ ≤ B → ∀ i j, |a i j| ≤ B ^ s.affineLineGrading 7 :=
@@ -96,7 +96,7 @@ open Siegel2.uniformHeightOrSubspace.G (bound_mono8 coeff_degree_bound_mul isLin
   dvdEntries_mul_right)
 variable {s : Sc} {D : Datum2}
 theorem of_level (lv : F.CanonicalHeights2) (z : Z s D) : ExponentVector s 15 (analyticConst D) := by
-  have := z.o153732
+  have := z.levelPowerOperator_dim
   obtain ⟨k, _, hk⟩ := dominanceTransferBound s (Fintype.card (Fin D.n)) _ (s.affineLineGrading 7 * 2) le_rfl
   refine ⟨k, ⟨le_affineLineGrading_of_le s _ _⟩, fun U y N v o p => ⟨fun B b q => ?_, diffOp_self_eq_zero_iff p o, fun γ m => cellProjection_conj (((lv D 3).1 γ).1 m).1 p⟩⟩
   refine bound_mono8 (entryBound_intCast_iff.1 ((commutator_bound_of_quadratic (PrimeFiltrationFamily.twisted_killing_posDef o.1) (projection_zero_of_neg_eigenvector p) (transpose_mul_killingForm_comm p o) (projection_mul_identity p o)).2 _ (isLinearApproach_twistedKillingForm z y B b q).1

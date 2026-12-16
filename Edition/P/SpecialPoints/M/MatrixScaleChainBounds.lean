@@ -38,7 +38,7 @@ include c
 omit [DecidableEq ι] in
 theorem mul_bounded2 (a : Condition (S.affineLineGrading j) M) (b : Condition (S.affineLineGrading j) N) : Condition (S.affineLineGrading (j + 2)) (M * N) := fun p q => scaleChain (c _) fun k _ => segmentProfile (a p k) (b k q)
 theorem level_step_bounded {d : ℝ} {u : ℚ} (a : flagWeightsSatisfy (S.affineLineGrading 6) (d : ℂ)) (b : flagWeightsSatisfy (S.affineLineGrading 6) (u : ℂ)) (y : Condition (S.affineLineGrading 6) M) : Condition (S.affineLineGrading 12) (levelStepCount d u M) := fun p q =>
-  bracket2 (j := 11) (bounded_one4 p q) (segmentProfile (j := 10) (segmentProfile (j := 9) (up (segmentProfile (o153732 (c := 2) (eq_zero_of_zsmul_eq_zero (S.exists_model_with_given_periods _))) b)) (bounded_inv (bracket2 (j := 8) weight_one (segmentProfile (j := 7) (up a)
+  bracket2 (j := 11) (bounded_one4 p q) (segmentProfile (j := 10) (segmentProfile (j := 9) (up (segmentProfile (flagWeightsSatisfy_natCast (c := 2) (eq_zero_of_zsmul_eq_zero (S.exists_model_with_given_periods _))) b)) (bounded_inv (bracket2 (j := 8) weight_one (segmentProfile (j := 7) (up a)
     (weight_pow b (eq_zero_of_zsmul_eq_zero (S.exists_model_with_given_periods _))))))) (bracket2 (j := 9) (up (y p q)) (segmentProfile (j := 8) (up b) (mul_bounded2 c y y p q))))
 end
 variable {F G : Sc}
@@ -157,7 +157,7 @@ theorem liftArgumentPerm (hG : DominatesIterates F G) : BoundedConjugatorPairRan
         mul_inv_cancel_left₀ (prod_ne_zero_iff.2 fun i _ => zpow_ne_zero ((pp b).1 i) (hEtaNe4 i))]
       push_cast; rfl
     have c1 : flagWeightsSatisfy (S.affineLineGrading 1) (c b : ℂ) := by rw [e]; exact segmentProfile (j := 0) (hR (pp b)) (bounded_inv (hR (qq b)))
-    have u1 : flagWeightsSatisfy (S.affineLineGrading 1) (u : ℂ) := k2 ▸ o153732 (k1_2.trans ((val_prod_le_add ((eq_zero_of_zsmul_eq_zero hLowerBound36).trans (scale_le_level_bound R)) (val_prod_le_add (cs 0) (cs 0))).trans (S.intStep 0 2)))
+    have u1 : flagWeightsSatisfy (S.affineLineGrading 1) (u : ℂ) := k2 ▸ flagWeightsSatisfy_natCast (k1_2.trans ((val_prod_le_add ((eq_zero_of_zsmul_eq_zero hLowerBound36).trans (scale_le_level_bound R)) (val_prod_le_add (cs 0) (cs 0))).trans (S.intStep 0 2)))
     have hBlock : Condition (S.affineLineGrading 4) (Y b) := fun p q => hbStep (shifted_matrix_bounded p q) (segmentProfile c1 (shifted_matrix_bounded q p))
     exact ⟨level_step_bounded cs (up c1) (up u1) fun p q => up (hBlock p q), level_step_bounded cs (up c1) (up u1) fun p q => (congrArg _ (zero_sub _)).mp (hbStep hUnitPoint (hBlock p q))⟩
   clear hpq2

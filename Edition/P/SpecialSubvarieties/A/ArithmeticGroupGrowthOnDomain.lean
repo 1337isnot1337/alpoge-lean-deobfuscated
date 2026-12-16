@@ -79,10 +79,10 @@ theorem hodge_norm_eq_one_add_trace (τ : CoordinateFamily g) : encoding_of_comb
 
 theorem nu2 {τ₀ : CoordinateFamily g} (h : τ₀ ∈ siegelProof g) : hDivMul2 𝔥 fun τ => (τ.map im).det / ‖height_properties_of_number_field_eq τ τ₀‖ ^ 2 := by
   obtain ⟨κ, hKappaPos, hκ⟩ : ∃ κ : ℝ, 0 < κ ∧ ∀ τ ∈ siegelProof g, (τ.map im).det / ‖height_properties_of_number_field_eq τ τ₀‖ ^ 2 = (κ * meanDet (extendModuli τ) (extendModuli τ₀))⁻¹ :=
-    ⟨2 ^ g * o153732 τ₀ ^ 2, mul_pos (by positivity) (pow_pos (normalizer_pos h).1 2), fun τ u => by
+    ⟨2 ^ g * siegelNormalizer τ₀ ^ 2, mul_pos (by positivity) (pow_pos (normalizer_pos h).1 2), fun τ u => by
       have a := (normalizer_pos h).1.ne'
       have b := u.2.det_pos.ne'
-      rw [← (limitForm_sq_eq ⟨τ, u⟩ ⟨τ₀, h⟩).1, siegelDistance, rho2, div_pow, mul_pow, sq (o153732 τ), (normalizer_pos u).2, ← inv_div]
+      rw [← (limitForm_sq_eq ⟨τ, u⟩ ⟨τ₀, h⟩).1, siegelDistance, rho2, div_pow, mul_pow, sq (siegelNormalizer τ), (normalizer_pos u).2, ← inv_div]
       congr 1
       field_simp⟩
   have en : ∀ τ : CoordinateFamily g, 1 ≤ encoding_of_combined_input τ ∧ ∀ i j, |extendModuli τ i j| ≤ encoding_of_combined_input τ := fun τ => hodge_norm_eq_one_add_trace τ ▸ ThetaZerosAsModularZeros.one_le_trace_and_entry_le (extendModuli τ)

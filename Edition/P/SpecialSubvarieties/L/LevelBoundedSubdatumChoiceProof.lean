@@ -123,7 +123,7 @@ theorem level_bound_inf (x : LieAndAnalyticInputs) (scaleChain : PureShimuraBoun
   rwa [← Submodule.map_inf _ (inj γ), map_inv_map_castMap2] at this
 
 theorem dim_inf_conj_eq (a : OptimalSubvarietyInputs) (tr : frameTransportUnderBasisChange) {γ} (i : MixedShimura2.FixesLowVectors γ) {x : B.P r} (m : x ∈ B.X r) {𝔩 liePrime} (n : MixedShimura2.TorsionMatrixCompatibility 𝔩 x.1) (c : HasBoundedDuplicationModel (intToRat γ.1) 𝔩 liePrime) :
-    MixedShimura2.hFinMod (liePrime ⊓ o153732 g r) (Siegel2.act2 γ.1 x.1) = MixedShimura2.hFinMod (𝔩 ⊓ o153732 g r) x.1 := by
+    MixedShimura2.hFinMod (liePrime ⊓ blockKernel g r) (Siegel2.act2 γ.1 x.1) = MixedShimura2.hFinMod (𝔩 ⊓ blockKernel g r) x.1 := by
   obtain ⟨η, -, -, -, h⟩ := (tr g r B).1 γ i 1 (one_mem _)
   obtain ⟨l', c', e, -, h⟩ := h (𝔩, ⊥)
   obtain ⟨n', -, -, h, -⟩ := h x ⟨n, bot_compatible (paired_point_mem_domain m)⟩

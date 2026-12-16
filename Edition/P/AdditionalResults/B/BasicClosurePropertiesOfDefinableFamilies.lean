@@ -15,9 +15,9 @@ theorem bound_const (c : ℕ) : bigN Γ fun _ => c := ⟨fun _ => c, Primrec.con
 theorem bound_succ (h : bigN Γ N) : bigN Γ fun a => N a + 1 := h.elim fun g k => ⟨fun x => g x + 1, Primrec.succ.comp k.1, fun a => congrArg (· + 1) (k.2 a)⟩
 variable (K : GaloisBasis)
 include K
-theorem o153732 (h : IsFormula Γ P) : IsFormula Γ fun a => ¬ P a := (K.formula_closure_rules.1 Γ P P h).1
+theorem isFormula_neg (h : IsFormula Γ P) : IsFormula Γ fun a => ¬ P a := (K.formula_closure_rules.1 Γ P P h).1
 theorem isFormula_and2 (h : IsFormula Γ P) (h' : IsFormula Γ Q) : IsFormula Γ fun a => P a ∧ Q a := (K.formula_closure_rules.1 Γ P Q h).2 h'
-theorem isFormula_imp (h : IsFormula Γ P) (h' : IsFormula Γ Q) : IsFormula Γ fun a => P a → Q a := isFormula_of_iff2 (o153732 K (isFormula_and2 K h (o153732 K h'))) fun _ => by tauto
+theorem isFormula_imp (h : IsFormula Γ P) (h' : IsFormula Γ Q) : IsFormula Γ fun a => P a → Q a := isFormula_of_iff2 (isFormula_neg K (isFormula_and2 K h (isFormula_neg K h'))) fun _ => by tauto
 theorem le {M : Γ.α → ℕ} (h : bigN Γ N) (h' : bigN Γ M) : IsFormula Γ fun a => N a ≤ M a := K.formula_closure_rules.2.1 _ _ ((K.num.1 Γ N M h h').2.2.2 _ Primrec.nat_le)
 theorem sort_unit : IsPrimrecBoundedIndex Γ fun _ => Unit := (K.sort_closure_properties Γ (fun _ => Unit) (fun _ => Unit) fun _ => 0).1
 theorem sort_fin_succ (h : bigN Γ N) : IsPrimrecBoundedIndex Γ fun a => Fin (N a + 1) := (K.sort_closure_properties Γ (fun _ => Unit) (fun _ => Unit) _).2.1 (bound_succ h)
@@ -49,12 +49,12 @@ variable [∀ a, Fintype (ι a)] (t : IsPrimrecBoundedIndex Γ ι)
 include t
 theorem isFormula_forall_point2 {R : ∀ a, (ι a → ℂ) → Prop} (h : IsFormula (Γ.flattenMatrix ι) fun z => R z.1 z.2) : IsFormula Γ fun a => ∀ x, R a x := ((K.formula_closure_rules.2.2 Γ ι t).2 R h).1
 theorem ex {R : ∀ a, (ι a → ℂ) → Prop} (h : IsFormula (Γ.flattenMatrix ι) fun z => R z.1 z.2) : IsFormula Γ fun a => ∃ x, R a x :=
-  isFormula_of_iff2 (o153732 K (isFormula_forall_point2 K t (R := fun a x => ¬ R a x) (o153732 K h))) fun _ => not_forall_not
+  isFormula_of_iff2 (isFormula_neg K (isFormula_forall_point2 K t (R := fun a x => ¬ R a x) (isFormula_neg K h))) fun _ => not_forall_not
 theorem isFormula_mem (h : DefinableSetFamily Γ S) (v : Vec2 Γ x) : IsFormula Γ fun a => x a ∈ S a := ((K.formula_closure_rules.2.2 Γ ι t).2 (fun a x => x ∈ S a) h).2 x v
 theorem isFormula_family_eq2 (h : Vec2 Γ x) (h' : Vec2 Γ y) : IsFormula Γ fun a => x a = y a :=
   isFormula_of_iff2 ((K.formula_closure_rules.2.2 Γ ι t).1 (fun a i => x a i = y a i) (K.termClosure_of_core.1 _ _ _ h h').1) fun _ => funext_iff.symm
 theorem nz : DefinableSetFamily Γ fun a => {x : ι a → ℂ | x ≠ 0} :=
-  o153732 K (isFormula_of_iff2 ((K.formula_closure_rules.2.2 (Γ.flattenMatrix ι) _ (sort_comp2 K (morphism_sigma_fst2 K) t)).1 (fun z i => z.2 i = 0) (isFormula_eq_zero K (family_snd K))) fun _ => funext_iff.symm)
+  isFormula_neg K (isFormula_of_iff2 ((K.formula_closure_rules.2.2 (Γ.flattenMatrix ι) _ (sort_comp2 K (morphism_sigma_fst2 K) t)).1 (fun z i => z.2 i = 0) (isFormula_eq_zero K (family_snd K))) fun _ => funext_iff.symm)
 theorem isFormula_subset (h : DefinableSetFamily Γ S) (h' : DefinableSetFamily Γ T) : IsFormula Γ fun a => S a ⊆ T a := isFormula_forall_point2 K t (R := fun a x => x ∈ S a → x ∈ T a) (isFormula_imp K h h')
 theorem isFormula_set_eq (h : DefinableSetFamily Γ S) (h' : DefinableSetFamily Γ T) : IsFormula Γ fun a => S a = T a := isFormula_of_iff2 (isFormula_and2 K (isFormula_subset K t h h') (isFormula_subset K t h' h)) fun _ => Set.Subset.antisymm_iff.symm
 theorem family_sumElim2 {z : ∀ a, κ a → ℂ} (h : Vec2 Γ x) (h' : Vec2 Γ z) : Vec2 Γ fun a => Sum.elim (x a) (z a) := (K.termClosure_of_core.2.2.2 Γ ι t x h).2.2.2.1 κ z h'

@@ -190,14 +190,14 @@ theorem dim_eq_of_asymptotic_bounds {K F : Type} [Field K] [Field F] [Algebra K 
 
 theorem differential_size_mul_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (δ δ' : F → F) (φ : F) (a : Fin 4 → F) (k : Fin 4) :
-    m768693 D δ' a k - m768693 D δ a k = 4 * (
+    scaledDeletedRowMinor D δ' a k - scaledDeletedRowMinor D δ a k = 4 * (
       (δ' (a (k.succAbove 0)) - δ (a (k.succAbove 0)) - φ * D (a (k.succAbove 0))) *
         derivativeBracket D a (k.succAbove 1) (k.succAbove 2) -
       (δ' (a (k.succAbove 1)) - δ (a (k.succAbove 1)) - φ * D (a (k.succAbove 1))) *
         derivativeBracket D a (k.succAbove 0) (k.succAbove 2) +
       (δ' (a (k.succAbove 2)) - δ (a (k.succAbove 2)) - φ * D (a (k.succAbove 2))) *
         derivativeBracket D a (k.succAbove 0) (k.succAbove 1)) := by
-  simp only [m768693, deletedRowDerivativeMinor, derivativeBracket, Matrix.det_fin_three, Matrix.of_apply, Function.comp_apply,
+  simp only [scaledDeletedRowMinor, deletedRowDerivativeMinor, derivativeBracket, Matrix.det_fin_three, Matrix.of_apply, Function.comp_apply,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.vecHead,
     Matrix.vecTail, Fin.succ_zero_eq_one]
   ring
@@ -229,7 +229,7 @@ theorem differential_size_pow_bound {K F : Type} [Field K] [Field F] [Algebra K 
 theorem differential_size_div_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (v : Valuation F Γ) (δ δ' : F → F) (φ : F) (a : Fin 4 → F)
     (h : ∀ i, v (δ' (a i) - δ (a i) - φ * D (a i)) ≤ v 2 * v (a i)) (k : Fin 4) :
-    v (m768693 D δ' a k - m768693 D δ a k) ≤ v 8 * (normalizedBracketSup D v a * maxCoordValuation v a ^ 3) := by
+    v (scaledDeletedRowMinor D δ' a k - scaledDeletedRowMinor D δ a k) ≤ v 8 * (normalizedBracketSup D v a * maxCoordValuation v a ^ 3) := by
   rw [differential_size_mul_bound D δ δ' φ a k, Valuation.map_mul]
   have hMulLe33 : v 8 = v 4 * v 2 := by rw [← Valuation.map_mul]; norm_num
   rw [hMulLe33, mul_assoc (v 4)]
@@ -373,8 +373,8 @@ theorem octic_coordinate_valuation_bound {F : Type} [Field F] (v : Valuation F �
 
 theorem frame_derivative_bound {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (v : Valuation F Γ) (c : Fin 4 → F) :
-    o153732 D v (swapPairs3 c) = o153732 D v c := by
-  simp only [o153732, octic_coordinate_valuation_bound]
+    normalizedBracketPairMax D v (swapPairs3 c) = normalizedBracketPairMax D v c := by
+  simp only [normalizedBracketPairMax, octic_coordinate_valuation_bound]
   rw [max_comm]
   rfl
 
@@ -425,7 +425,7 @@ theorem oriented_frame_valuation_bound {F : Type} [Field F] (v : Valuation F Γ)
 
 theorem oriented_frame_derivative_bound {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (v : Valuation F Γ) (s : Bool) (c : Fin 4 → F) :
-    o153732 D v (homogeneous_vanish_of_generic s c) = o153732 D v c := by
+    normalizedBracketPairMax D v (homogeneous_vanish_of_generic s c) = normalizedBracketPairMax D v c := by
   cases s <;> simp [homogeneous_vanish_of_generic, frame_derivative_bound]
 
 theorem oriented_frame_size_bound {K F : Type} [Field K] [Field F] [Algebra K F]
@@ -448,7 +448,7 @@ theorem exists_nondegenerate_selection (hC : Choice) (hT : SelectionNondegenerac
 theorem selected_differential_bound {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (v : Valuation F Γ) (c : Fin 4 → F) (j : Fin 4)
     (hj : v (c j) = maxCoordValuation v c) (p : F) (hp : p = derivativeBracket D c 0 1 ∨ p = derivativeBracket D c 2 3) (i i' : Fin 4) :
-    v (p * derivativeBracket D c i i' / c j ^ 6) * maxCoordValuation v c ^ 2 ≤ o153732 D v c * normalizedBracketSup D v c := by
+    v (p * derivativeBracket D c i i' / c j ^ 6) * maxCoordValuation v c ^ 2 ≤ normalizedBracketPairMax D v c * normalizedBracketSup D v c := by
   by_cases h0 : maxCoordValuation v c = 0
   · rw [h0]; simp
   have hp1 : v p ≤ max (v (derivativeBracket D c 0 1)) (v (derivativeBracket D c 2 3)) := by
@@ -462,7 +462,7 @@ theorem selected_differential_bound {K F : Type} [Field K] [Field F] [Algebra K 
     rw [Valuation.map_div, Valuation.map_mul, map_pow, hj, div_mul_eq_mul_div,
       div_eq_div_iff (pow_ne_zero _ h0) (mul_ne_zero (pow_ne_zero _ h0) (pow_ne_zero _ h0))]
     simp only [mul_assoc, ← pow_add, Nat.reduceAdd]
-  rw [e1, o153732, normalizedBracketSup, div_mul_div_comm]
+  rw [e1, normalizedBracketPairMax, normalizedBracketSup, div_mul_div_comm]
   exact div_le_div_of_nonneg_right (mul_le_mul' hp1 hp2) zero_le'
 
 theorem selected_dim_le_of_bound {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
@@ -530,16 +530,16 @@ theorem exists_selection_with_dim_eq (hC : Choice) (hT : SelectionNondegeneracy)
     (a : Fin 4 → F) (z : K) (X : Γ) (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (q : Fin 3 × Bool)
     (hq : IsAdmissibleBlock D S.projectedUnitValuation S.δ0 (selectedColumn a (algebraMap K F z) q))
     (hSymbolLe2 : selectedSecondaryBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) =
-      o153732 D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) * normalizedBracketSup D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q))
+      normalizedBracketPairMax D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) * normalizedBracketSup D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q))
     (g : F) (hg0 : S.projectedUnitValuation g * maxCoordValuation S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) ^ 2 =
-      o153732 D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) * normalizedBracketSup D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q))
+      normalizedBracketPairMax D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) * normalizedBracketSup D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q))
     (hgd : ∀ d, S.w d g * maxCoordValuation (S.w d) (selectedColumn a (algebraMap K F z) q) ^ 2 ≤
-      o153732 D (S.w d) (selectedColumn a (algebraMap K F z) q) * normalizedBracketSup D (S.w d) (selectedColumn a (algebraMap K F z) q))
+      normalizedBracketPairMax D (S.w d) (selectedColumn a (algebraMap K F z) q) * normalizedBracketSup D (S.w d) (selectedColumn a (algebraMap K F z) q))
     (hnd : ∀ d s, IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (q.1, s)) →
       ¬ primaryBoundSquared D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (q.1, s)) ≤
         (S.w d 2 * (firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) (q.1, s)) *
           normalizedBracketSup D (S.w d) (selectedColumn a (algebraMap K F z) (q.1, s))) ^ 2) ^ 2 →
-      o153732 D (S.w d) (selectedColumn a (algebraMap K F z) q) * normalizedBracketSup D (S.w d) (selectedColumn a (algebraMap K F z) q) ≤
+      normalizedBracketPairMax D (S.w d) (selectedColumn a (algebraMap K F z) q) * normalizedBracketSup D (S.w d) (selectedColumn a (algebraMap K F z) q) ≤
         max (chartBoundSup D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (q.1, s))) (S.projectedUnitValuation 2 * X)) :
     ∃ (g : F) (k : ℕ), 0 < k ∧ S.projectedUnitValuation g * maxCoordValuation S.projectedUnitValuation a ^ k = selectedSecondaryBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) ∧
       ∀ d, S.w d g * maxCoordValuation (S.w d) a ^ k ≤
@@ -553,9 +553,9 @@ theorem exists_selection_with_dim_eq (hC : Choice) (hT : SelectionNondegeneracy)
   have hb := hgd d
   rw [hChartLe5, secondaryBound]
   split_ifs with hPrimaryLe
-  · have hnn : o153732 D (S.w d) (selectedColumn a (algebraMap K F z) (q.1, s)) *
+  · have hnn : normalizedBracketPairMax D (S.w d) (selectedColumn a (algebraMap K F z) (q.1, s)) *
         normalizedBracketSup D (S.w d) (selectedColumn a (algebraMap K F z) (q.1, s)) =
-        o153732 D (S.w d) (selectedColumn a (algebraMap K F z) q) * normalizedBracketSup D (S.w d) (selectedColumn a (algebraMap K F z) q) := by
+        normalizedBracketPairMax D (S.w d) (selectedColumn a (algebraMap K F z) q) * normalizedBracketSup D (S.w d) (selectedColumn a (algebraMap K F z) q) := by
       have e : selectedColumn a (algebraMap K F z) (q.1, s) = homogeneous_vanish_of_generic s (reorderCoordinates (algebraMap K F z) q.1 a) := rfl
       have e' : selectedColumn a (algebraMap K F z) q = homogeneous_vanish_of_generic q.2 (reorderCoordinates (algebraMap K F z) q.1 a) := rfl
       rw [e, e', oriented_frame_derivative_bound, oriented_frame_size_bound, oriented_frame_derivative_bound, oriented_frame_size_bound]
@@ -566,8 +566,8 @@ theorem exists_selection_with_dim_eq (hC : Choice) (hT : SelectionNondegeneracy)
 theorem selection_bound_of_asymptotics {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
     (S : DirectionalValuationSystem 2 K F D) (c : Fin 4 → F) (hc : NondegenerateSolution D c) (j : Fin 4)
     (hj0 : S.projectedUnitValuation (c j) = maxCoordValuation S.projectedUnitValuation c) (hjMaxAll : ∀ d, S.w d (c j) = maxCoordValuation (S.w d) c) :
-    ∃ g : F, S.projectedUnitValuation g * maxCoordValuation S.projectedUnitValuation c ^ 2 = o153732 D S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c ∧
-      ∀ d, S.w d g * maxCoordValuation (S.w d) c ^ 2 ≤ o153732 D (S.w d) c * normalizedBracketSup D (S.w d) c := by
+    ∃ g : F, S.projectedUnitValuation g * maxCoordValuation S.projectedUnitValuation c ^ 2 = normalizedBracketPairMax D S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c ∧
+      ∀ d, S.w d g * maxCoordValuation (S.w d) c ^ 2 ≤ normalizedBracketPairMax D (S.w d) c * normalizedBracketSup D (S.w d) c := by
   obtain ⟨p, hp, hPairChoiceSpec⟩ : ∃ p, (p = derivativeBracket D c 0 1 ∨ p = derivativeBracket D c 2 3) ∧
       S.projectedUnitValuation p = max (S.projectedUnitValuation (derivativeBracket D c 0 1)) (S.projectedUnitValuation (derivativeBracket D c 2 3)) := by
     rcases le_total (S.projectedUnitValuation (derivativeBracket D c 0 1)) (S.projectedUnitValuation (derivativeBracket D c 2 3)) with h | h
@@ -579,7 +579,7 @@ theorem selection_bound_of_asymptotics {K F : Type} [Field K] [Field F] [Algebra
     fun d => selected_differential_bound D (S.w d) c j (hjMaxAll d) p hp r.1 r.2⟩
   have h0 : maxCoordValuation S.projectedUnitValuation c ≠ 0 := by
     rw [← hj0]; exact (Valuation.ne_zero_iff _).mpr (hc.ne j)
-  rw [o153732, normalizedBracketSup, hr, ← hPairChoiceSpec, Valuation.map_div, Valuation.map_mul, map_pow, hj0,
+  rw [normalizedBracketPairMax, normalizedBracketSup, hr, ← hPairChoiceSpec, Valuation.map_div, Valuation.map_mul, map_pow, hj0,
     div_mul_div_comm, div_mul_eq_mul_div,
     div_eq_div_iff (pow_ne_zero _ h0) (mul_ne_zero (pow_ne_zero _ h0) (pow_ne_zero _ h0))]
   simp only [mul_assoc, ← pow_add, Nat.reduceAdd]
@@ -639,9 +639,9 @@ theorem valuation_product_error_bound {F : Type} [Field F] (v : Valuation F Γ) 
 theorem differential_product_error_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (δ : F → F) (c : Fin 4 → F) (X : Γ) (hem : firstPairMaxRatio w c = 1)
     (hE : 0 < normalizedBracketSup D w c) (h2 : 0 < w 2)
-    (hX : primaryBoundSquared D w δ c ≤ X ^ 2) (hMainLt : w 2 * X < o153732 D w c * normalizedBracketSup D w c)
+    (hX : primaryBoundSquared D w δ c ≤ X ^ 2) (hMainLt : w 2 * X < normalizedBracketPairMax D w c * normalizedBracketSup D w c)
     (hPrimaryLe : primaryBoundSquared D w δ c ≤ (w 2 * (firstPairMaxRatio w c * normalizedBracketSup D w c) ^ 2) ^ 2) :
-    normalizedOcticDifference w c * normalizedBracketSup D w c < o153732 D w c := by
+    normalizedOcticDifference w c * normalizedBracketSup D w c < normalizedBracketPairMax D w c := by
   have hpos : octicPairingBoundTerm D w c ≤ primaryBoundSquared D w δ c := by
     unfold primaryBoundSquared; exact le_trans (le_max_right _ _) (le_max_left _ _)
   have h4 : w 4 = w 2 ^ 2 := by rw [← map_pow]; norm_num
@@ -650,14 +650,14 @@ theorem differential_product_error_bound {K F : Type} [Field K] [Field F] [Algeb
   rcases le_or_gt (normalizedOcticDifference w c) (w 4) with hb | hb
   · have hValFourPos : 0 < w 4 := by rw [h4]; exact pow_pos h2 2
     rw [max_eq_right hb, div_le_iff₀ hValFourPos] at hpos
-    have h1 : normalizedBracketSup D w c ^ 4 * normalizedOcticDifference w c ^ 2 < (o153732 D w c * normalizedBracketSup D w c) ^ 2 := by
+    have h1 : normalizedBracketSup D w c ^ 4 * normalizedOcticDifference w c ^ 2 < (normalizedBracketPairMax D w c * normalizedBracketSup D w c) ^ 2 := by
       calc normalizedBracketSup D w c ^ 4 * normalizedOcticDifference w c ^ 2 ≤ primaryBoundSquared D w δ c * w 4 := hpos
         _ ≤ X ^ 2 * w 4 := mul_le_mul_left hX _
         _ = (w 2 * X) ^ 2 := by   rw [h4, mul_pow, mul_comm]
-        _ < (o153732 D w c * normalizedBracketSup D w c) ^ 2 := pow_lt_pow_left₀ hMainLt zero_le' (by norm_num)
+        _ < (normalizedBracketPairMax D w c * normalizedBracketSup D w c) ^ 2 := pow_lt_pow_left₀ hMainLt zero_le' (by norm_num)
     have e1 : normalizedBracketSup D w c ^ 4 * normalizedOcticDifference w c ^ 2 = (normalizedOcticDifference w c * normalizedBracketSup D w c) ^ 2 * normalizedBracketSup D w c ^ 2 := by
       rw [mul_pow, mul_assoc,     ← pow_add, mul_comm]
-    rw [e1, mul_pow (o153732 D w c)] at h1
+    rw [e1, mul_pow (normalizedBracketPairMax D w c)] at h1
     exact lt_of_pow_lt_pow_left₀  2 zero_le' (lt_of_mul_lt_mul_right h1 zero_le')
   · exfalso
     have hRatioPos7 : 0 < normalizedOcticDifference w c := lt_of_le_of_lt zero_le' hb
@@ -675,9 +675,9 @@ theorem differential_product_error_bound {K F : Type} [Field K] [Field F] [Algeb
 theorem octic_derivative_error_bound {K F : Type} [Field K] [CharZero K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (c : Fin 4 → F) (hc : NondegenerateSolution D c)
     (hem : firstPairMaxRatio S.projectedUnitValuation c = 1) (hSwapEm : firstPairMaxRatio S.projectedUnitValuation (swapPairs3 c) = 1) (hnb : normalizedOcticDifference S.projectedUnitValuation c < 1)
-    (hlt : normalizedOcticDifference S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c < o153732 D S.projectedUnitValuation c) :
-    ∃ g : F, S.projectedUnitValuation g * maxCoordValuation S.projectedUnitValuation c ^ 2 = o153732 D S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c ∧
-      ∀ d, S.w d g * maxCoordValuation (S.w d) c ^ 2 ≤ o153732 D (S.w d) c * normalizedBracketSup D (S.w d) c := by
+    (hlt : normalizedOcticDifference S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c < normalizedBracketPairMax D S.projectedUnitValuation c) :
+    ∃ g : F, S.projectedUnitValuation g * maxCoordValuation S.projectedUnitValuation c ^ 2 = normalizedBracketPairMax D S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c ∧
+      ∀ d, S.w d g * maxCoordValuation (S.w d) c ^ 2 ≤ normalizedBracketPairMax D (S.w d) c * normalizedBracketSup D (S.w d) c := by
   obtain ⟨N, hN⟩ : ∃ N, maxCoordValuation S.projectedUnitValuation c = N := ⟨_, rfl⟩
   have hn : ∀ v : Valuation F Γ,
       maxCoordValuation v c = max (max (v (c 0)) (v (c 1))) (max (v (c 2)) (v (c 3))) := fun v => sup_fin_four_eq_max
@@ -715,7 +715,7 @@ theorem octic_derivative_error_bound {K F : Type} [Field K] [CharZero K] [Field 
   have hTwoThreeLe : S.projectedUnitValuation (derivativeBracket D c 2 3) ≤ m := hmDef ▸ le_max_right _ _
   have hm : 0 < m := lt_of_lt_of_le hComboPos hZeroOneLe
   have hProdLt11 : S.projectedUnitValuation (octicDifference c) * S.projectedUnitValuation (derivativeBracket D c r.1 r.2) < m * N ^ 8 := by
-    rw [normalizedOcticDifference, normalizedBracketSup, o153732, hN, hr, hmDef, div_mul_div_comm, div_lt_div_iff₀ (mul_pos (pow_pos hNPos54 8)
+    rw [normalizedOcticDifference, normalizedBracketSup, normalizedBracketPairMax, hN, hr, hmDef, div_mul_div_comm, div_lt_div_iff₀ (mul_pos (pow_pos hNPos54 8)
       (pow_pos hNPos54 2)) (pow_pos hNPos54 2), ← mul_assoc] at hlt
     exact lt_of_mul_lt_mul_right hlt zero_le'
   have t1 : S.projectedUnitValuation (octicDifference c * derivativeBracket D c 1 3) < m * N ^ 8 := by
@@ -770,7 +770,7 @@ theorem octic_derivative_error_bound {K F : Type} [Field K] [CharZero K] [Field 
           mul_lt_mul_of_pos_right (mul_lt_mul_of_pos_left hdiff hP) (pow_pos hNPos54 6)
       _ = m * S.projectedUnitValuation (derivativeBracket D c r.1 r.2) * (N ^ 6 * N ^ 6) := by ac_rfl
   refine ⟨derivativeBracket D c 0 1 * derivativeBracket D c r.1 r.2 / c 3 ^ 6, ?_, fun d => ?_⟩
-  · rw [hg, o153732, normalizedBracketSup, hN, hr, hmDef, div_mul_div_comm, div_mul_eq_mul_div,
+  · rw [hg, normalizedBracketPairMax, normalizedBracketSup, hN, hr, hmDef, div_mul_div_comm, div_mul_eq_mul_div,
       div_eq_div_iff (pow_ne_zero _ hNNe13) (mul_ne_zero (pow_ne_zero _ hNNe13) (pow_ne_zero _ hNNe13))]
     simp only [mul_assoc, ← pow_add, Nat.reduceAdd]
   · have hZeroOneEq : S.w d (c 0) = S.w d (c 1) :=
@@ -800,12 +800,12 @@ theorem selection_with_differential_bound (hC : Choice) (hT : SelectionNondegene
       (S.projectedUnitValuation 2 * (firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) *
         normalizedBracketSup D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q)) ^ 2) ^ 2)
     (hSymbolLe2 : selectedSecondaryBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) =
-      o153732 D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) * normalizedBracketSup D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q))
+      normalizedBracketPairMax D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) * normalizedBracketSup D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q))
     (hnd : ∀ d s, IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (q.1, s)) →
       ¬ primaryBoundSquared D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (q.1, s)) ≤
         (S.w d 2 * (firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) (q.1, s)) *
           normalizedBracketSup D (S.w d) (selectedColumn a (algebraMap K F z) (q.1, s))) ^ 2) ^ 2 →
-      o153732 D (S.w d) (selectedColumn a (algebraMap K F z) q) * normalizedBracketSup D (S.w d) (selectedColumn a (algebraMap K F z) q) ≤
+      normalizedBracketPairMax D (S.w d) (selectedColumn a (algebraMap K F z) q) * normalizedBracketSup D (S.w d) (selectedColumn a (algebraMap K F z) q) ≤
         max (chartBoundSup D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (q.1, s))) (S.projectedUnitValuation 2 * X)) :
     ∃ (g : F) (k : ℕ), 0 < k ∧ S.projectedUnitValuation g * maxCoordValuation S.projectedUnitValuation a ^ k = selectedSecondaryBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) ∧
       ∀ d, S.w d g * maxCoordValuation (S.w d) a ^ k ≤
@@ -814,9 +814,9 @@ theorem selection_with_differential_bound (hC : Choice) (hT : SelectionNondegene
   have hCData3 := hC K F D S.projectedUnitValuation S.δ0 a _ S.small S.generatorPencil2 hζ hs q
   have hMatched15 : NondegenerateSolution D (selectedColumn a (algebraMap K F z) q) := hCData3.1
   have hFactor62 : ∃ g : F, S.projectedUnitValuation g * maxCoordValuation S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) ^ 2 =
-      o153732 D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) * normalizedBracketSup D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) ∧
+      normalizedBracketPairMax D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) * normalizedBracketSup D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) ∧
       ∀ d, S.w d g * maxCoordValuation (S.w d) (selectedColumn a (algebraMap K F z) q) ^ 2 ≤
-        o153732 D (S.w d) (selectedColumn a (algebraMap K F z) q) * normalizedBracketSup D (S.w d) (selectedColumn a (algebraMap K F z) q) := by
+        normalizedBracketPairMax D (S.w d) (selectedColumn a (algebraMap K F z) q) * normalizedBracketSup D (S.w d) (selectedColumn a (algebraMap K F z) q) := by
     by_cases hem : firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1
     · obtain ⟨h3, hRestMax⟩ := selected_dim_le_of_bound S _ hMatched15 hem
       exact selection_bound_of_asymptotics S _ hMatched15 3 h3 hRestMax
@@ -1322,7 +1322,7 @@ theorem coordinate_difference_identity {F : Type} [Field F]
 
 theorem coordinate_derivative_identity {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (v : Valuation F Γ) (δ : F → F) (hap : IsApproximateDerivation2 2 v δ) (c : Fin 4 → F) (hc : ∀ i, c i ≠ 0) :
-    v (m768693 D δ c 2) ≤ v (c 0) * v (c 1) * v (c 3) *
+    v (scaledDeletedRowMinor D δ c 2) ≤ v (c 0) * v (c 1) * v (c 3) *
       max (v (4 * symbol D δ (c 0 / c 1) (c 1 / c 3)))
         (v 8 * max (v (lam D c)) (v (derivativeBracket D c 0 1) / (v (c 0) * v (c 1)))) := by
   have h0 := hc 0
@@ -1338,7 +1338,7 @@ theorem coordinate_derivative_identity {K F : Type} [Field K] [Field F] [Algebra
     have := D.leibniz (c 1 / c 3) (c 3)
     rw [div_mul_cancel₀ _ h3, smul_eq_mul, smul_eq_mul] at this
     exact this
-  have hIdent4 : m768693 D δ c 2 = -(c 0 * c 1 * c 3) * (4 * symbol D δ (c 0 / c 1) (c 1 / c 3))
+  have hIdent4 : scaledDeletedRowMinor D δ c 2 = -(c 0 * c 1 * c 3) * (4 * symbol D δ (c 0 / c 1) (c 1 / c 3))
       - 4 * c 1 * c 3 * (δ (c 0) - c 0 / c 1 * δ (c 1) - c 1 * δ (c 0 / c 1)) * lam D c
       - 4 * c 3 * (δ (c 1) - c 1 / c 3 * δ (c 3) - c 3 * δ (c 1 / c 3)) * derivativeBracket D c 0 1 / c 1 := by
     have key := coordinate_difference_identity (c 0) (c 1) (c 3) (c 0 / c 1) (c 1 / c 3) (D (c 0)) (D (c 1))
@@ -1347,7 +1347,7 @@ theorem coordinate_derivative_identity {K F : Type} [Field K] [Field F] [Algebra
     have e0 : (2 : Fin 4).succAbove 0 = 0 := by decide
     have e1 : (2 : Fin 4).succAbove 1 = 1 := by decide
     have e2 : (2 : Fin 4).succAbove 2 = 3 := by decide
-    rw [m768693, deletedRowDerivativeMinor, Matrix.det_fin_three]
+    rw [scaledDeletedRowMinor, deletedRowDerivativeMinor, Matrix.det_fin_three]
     simp only [Matrix.of_apply, e0, e1, e2, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons,
       Function.comp, symbol, lam, derivativeBracket]
@@ -1399,9 +1399,9 @@ theorem coordinate_derivative_identity {K F : Type} [Field K] [Field F] [Algebra
 theorem coordinate_differential_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (δ : F → F) (c : Fin 4 → F) (h3 : c 3 ≠ 0) (heq : c 0 ^ 8 + c 3 ^ 8 = c 1 ^ 8 + c 2 ^ 8)
     (hD : c 0 ^ 7 * D (c 0) + c 3 ^ 7 * D (c 3) = c 1 ^ 7 * D (c 1) + c 2 ^ 7 * D (c 2)) :
-    c 2 ^ 7 * m768693 D δ c 3 = c 3 ^ 7 * m768693 D δ c 2 - derivativeBracket D c 0 1 *
+    c 2 ^ 7 * scaledDeletedRowMinor D δ c 3 = c 3 ^ 7 * scaledDeletedRowMinor D δ c 2 - derivativeBracket D c 0 1 *
       (4 * (c 0 ^ 7 * δ (c 0) + c 3 ^ 7 * δ (c 3) - c 1 ^ 7 * δ (c 1) - c 2 ^ 7 * δ (c 2))) := by
-  simp only [m768693, deletedRowDerivativeMinor, derivativeBracket, Matrix.det_fin_three, Matrix.of_apply, Function.comp_apply]
+  simp only [scaledDeletedRowMinor, deletedRowDerivativeMinor, derivativeBracket, Matrix.det_fin_three, Matrix.of_apply, Function.comp_apply]
   simp [Fin.succAbove, Fin.castSucc, Fin.succ, Fin.lt_def]
   linear_combination (4 * (δ (c 0) * D (c 1) - δ (c 1) * D (c 0))) * heq +
     (4 * (c 0 * δ (c 1) - c 1 * δ (c 0))) * hD
@@ -1412,7 +1412,7 @@ theorem coordinate_bound_of_translation (hR : DyadicOcticApproximationBounds) (K
     (h0 : v (c 0) = N) (h1 : v (c 1) = N) (h3 : v (c 3) = N) (hN : 0 < N)
     (hbe : v (octicDifference c) ≤ v 4 * N ^ 8) (hl : v (lam D c) = e) (he : 0 < e)
     (hp : v (derivativeBracket D c 0 1) ≤ e * N ^ 2) (hSymbolLe2 : v (weightedSymbol D δ c) ≤ v 2 * e ^ 2) :
-    v (m768693 D δ c 2) ≤ v 2 * e * N ^ 3 := by
+    v (scaledDeletedRowMinor D δ c 2) ≤ v 2 * e * N ^ 3 := by
   have hLamNeZero2 : lam D c ≠ 0 := by
     intro h
     rw [h, map_zero] at hl
@@ -1439,7 +1439,7 @@ theorem coordinate_bound_of_translation (hR : DyadicOcticApproximationBounds) (K
     exact hp
   have hTripleBound5 : v 8 * max e (v (derivativeBracket D c 0 1) / (N * N)) ≤ v 2 * e :=
     mul_le_mul' hMulLe33 (max_le le_rfl t2)
-  calc v (m768693 D δ c 2) ≤ N * N * N * max (v (4 * symbol D δ (c 0 / c 1) (c 1 / c 3)))
+  calc v (scaledDeletedRowMinor D δ c 2) ≤ N * N * N * max (v (4 * symbol D δ (c 0 / c 1) (c 1 / c 3)))
         (v 8 * max e (v (derivativeBracket D c 0 1) / (N * N))) := hFrameEstimate
     _ ≤ N * N * N * (v 2 * e) := mul_le_mul' le_rfl (max_le hS hTripleBound5)
     _ = v 2 * e * N ^ 3 := by rw [pow_three]; ac_rfl
@@ -1509,7 +1509,7 @@ theorem translated_derivative_bound {K F : Type} [Field K] [Field F] [Algebra K 
 theorem translated_coordinate_estimate (hR : DyadicOcticApproximationBounds) (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F]
     [Algebra K F] (D : Derivation K F F) (v : Valuation F Γ) (δ : F → F) (h2 : v 2 < 1)
     (hap : IsApproximateDerivation2 2 v δ) (c : Fin 4 → F) (hc : NondegenerateSolution D c) (hem : firstPairMaxRatio v c = 1)
-    (hSwapEm : firstPairMaxRatio v (swapPairs3 c) = 1) (hnb : normalizedOcticDifference v c < 1) (hnn : o153732 D v c < normalizedBracketSup D v c)
+    (hSwapEm : firstPairMaxRatio v (swapPairs3 c) = 1) (hnb : normalizedOcticDifference v c < 1) (hnn : normalizedBracketPairMax D v c < normalizedBracketSup D v c)
     (hPrimaryLe : primaryBoundSquared D v δ c ≤ (v 2 * normalizedBracketSup D v c ^ 2) ^ 2)
     (hSquareLt : primaryBoundSquared D v δ (swapPairs3 c) ≤ (v 2 * normalizedBracketSup D v c ^ 2) ^ 2) :
     normalizedCubicMinor D v δ c 0 ≤ v 2 * normalizedBracketSup D v c ∧ normalizedCubicMinor D v δ c 2 ≤ v 2 * normalizedBracketSup D v c := by
@@ -1546,7 +1546,7 @@ theorem translated_coordinate_estimate (hR : DyadicOcticApproximationBounds) (K 
     Finset.le_sup (f := fun q : Fin 4 × Fin 4 => v (derivativeBracket D c q.1 q.2)) (Finset.mem_univ (i, j))
   have hPairMaxLtM : max (v (derivativeBracket D c 0 1)) (v (derivativeBracket D c 2 3)) < M := by
     have h := hnn
-    rw [o153732, hep, hN, div_lt_div_iff₀ (pow_pos hNPos54 2) (pow_pos hNPos54 2)] at h
+    rw [normalizedBracketPairMax, hep, hN, div_lt_div_iff₀ (pow_pos hNPos54 2) (pow_pos hNPos54 2)] at h
     exact lt_of_mul_lt_mul_right h zero_le'
   have hComboVal : 0 < M := lt_of_le_of_lt zero_le' hPairMaxLtM
   have hE : 0 < normalizedBracketSup D v c := by rw [hep]; exact div_pos hComboVal (pow_pos hNPos54 2)
@@ -1604,14 +1604,14 @@ theorem translated_coordinate_estimate (hR : DyadicOcticApproximationBounds) (K 
     intro i
     fin_cases i
     exacts [hc.ne 2, hc.ne 3, hc.ne 0, hc.ne 1]
-  have hmi : m768693 D δ (swapPairs3 c) 2 = m768693 D δ c 0 := by
+  have hmi : scaledDeletedRowMinor D δ (swapPairs3 c) 2 = scaledDeletedRowMinor D δ c 0 := by
     have s0 : (2 : Fin 4).succAbove 0 = 0 := by decide
     have s1 : (2 : Fin 4).succAbove 1 = 1 := by decide
     have s2 : (2 : Fin 4).succAbove 2 = 3 := by decide
     have t0 : (0 : Fin 4).succAbove 0 = 1 := by decide
     have t1 : (0 : Fin 4).succAbove 1 = 2 := by decide
     have t2 : (0 : Fin 4).succAbove 2 = 3 := by decide
-    simp only [m768693, deletedRowDerivativeMinor, Matrix.det_fin_three, Matrix.of_apply, s0, s1, s2, t0, t1, t2,
+    simp only [scaledDeletedRowMinor, deletedRowDerivativeMinor, Matrix.det_fin_three, Matrix.of_apply, s0, s1, s2, t0, t1, t2,
       Function.comp_apply]
     have a0 : swapPairs3 c 0 = c 2 := rfl
     have a1 : swapPairs3 c 1 = c 3 := rfl
@@ -1660,7 +1660,7 @@ theorem translated_difference_bound (hR : DyadicOcticApproximationBounds) (K F :
     (h2 : v 2 < 1) (hap : IsApproximateDerivation2 2 v δ) (c : Fin 4 → F) (hc : NondegenerateSolution D c) (hem : firstPairMaxRatio v c < 1)
     (hpn : normalizedFirstMinor D v c < firstPairMaxRatio v c * normalizedBracketSup D v c)
     (hPrimaryLe : primaryBoundSquared D v δ c ≤ (v 2 * (firstPairMaxRatio v c * normalizedBracketSup D v c) ^ 2) ^ 2)
-    (hMainLt : v 4 * (firstPairMaxRatio v c * normalizedBracketSup D v c) ^ 2 < o153732 D v c * normalizedBracketSup D v c)
+    (hMainLt : v 4 * (firstPairMaxRatio v c * normalizedBracketSup D v c) ^ 2 < normalizedBracketPairMax D v c * normalizedBracketSup D v c)
     (h13 : v (derivativeBracket D c 1 3) = normalizedBracketSup D v c * maxCoordValuation v c ^ 2) :
     normalizedOcticDifference v c ≤ v 4 * firstPairMaxRatio v c ^ 8 ∧ v (derivativeBracket D c 2 3) < v (derivativeBracket D c 0 1) ∧
       normalizedCubicMinor D v δ c 2 ≤ v 2 * (firstPairMaxRatio v c * normalizedBracketSup D v c) ∧
@@ -1743,7 +1743,7 @@ theorem translated_difference_bound (hR : DyadicOcticApproximationBounds) (K F :
   obtain ⟨hRatioVal2, hThreePow, -⟩ := valuation_two_adic_difference v h2 (c 2) (c 3) N hc3 hMax23_2 (by
     rw [hUnitEq7]; exact hUnitLt2.trans (pow_lt_pow_left₀ hmN zero_le' (by norm_num)))
   have hStrictLt5 : v 4 * m ^ 2 * E < max a b := by
-    rw [o153732, hN, ha, hb, div_mul_eq_mul_div, lt_div_iff₀ (pow_pos hNPos54 2)] at hMainLt
+    rw [normalizedBracketPairMax, hN, ha, hb, div_mul_eq_mul_div, lt_div_iff₀ (pow_pos hNPos54 2)] at hMainLt
     have e1 : v 4 * (e * E) ^ 2 * N ^ 2 = v 4 * m ^ 2 * E * E := by
       rw [hMEqEMulN]; simp only [pow_two, mul_comm, mul_assoc, mul_left_comm]
     rw [e1] at hMainLt
@@ -1860,8 +1860,8 @@ theorem translated_difference_bound (hR : DyadicOcticApproximationBounds) (K F :
             _ ≤ v 2 * (m * E * N) := mul_le_mul' le_rfl hpa.le
             _ = v 2 * E * N * m := by simp only [mul_comm, mul_assoc, mul_left_comm]
         exact le_of_mul_le_mul_right_pos hmp h''
-  have hCoordTwoValBound : v (m768693 D δ c 2) ≤ v 2 * m * E * N ^ 2 :=
-    calc v (m768693 D δ c 2) ≤ m * m * N * max scaledSymbolVal (v 8 * max L (a / (m * m))) := hC
+  have hCoordTwoValBound : v (scaledDeletedRowMinor D δ c 2) ≤ v 2 * m * E * N ^ 2 :=
+    calc v (scaledDeletedRowMinor D δ c 2) ≤ m * m * N * max scaledSymbolVal (v 8 * max L (a / (m * m))) := hC
       _ = (m * N) * (m * max scaledSymbolVal (v 8 * max L (a / (m * m)))) := by
         simp only [mul_comm, mul_assoc, mul_left_comm]
       _ ≤ (m * N) * (v 2 * E * N) := mul_le_mul' le_rfl hmM
@@ -1916,8 +1916,8 @@ theorem translated_difference_bound (hR : DyadicOcticApproximationBounds) (K F :
     have e : Q = (Q + (c 0 ^ 4 + c 3 ^ 4 - c 1 ^ 4 - c 2 ^ 4) ^ 2 / 2) -
         (c 0 ^ 4 + c 3 ^ 4 - c 1 ^ 4 - c 2 ^ 4) ^ 2 / 2 := by ring
     rw [e]; exact (Valuation.map_sub _ _ _).trans (max_le hrel hq)
-  have h7 : N ^ 7 * v (m768693 D δ c 3) ≤ N ^ 7 * (v 2 * m * E * N ^ 2) := by
-    have h := Valuation.map_sub v (c 3 ^ 7 * m768693 D δ c 2) (derivativeBracket D c 0 1 * Q)
+  have h7 : N ^ 7 * v (scaledDeletedRowMinor D δ c 3) ≤ N ^ 7 * (v 2 * m * E * N ^ 2) := by
+    have h := Valuation.map_sub v (c 3 ^ 7 * scaledDeletedRowMinor D δ c 2) (derivativeBracket D c 0 1 * Q)
     rw [← hIdent4, Valuation.map_mul, Valuation.map_mul, Valuation.map_mul, map_pow, map_pow,
       hRatioVal2, hThreePow, ha] at h
     refine h.trans (max_le (mul_le_mul' le_rfl hCoordTwoValBound) ?_)
@@ -1925,7 +1925,7 @@ theorem translated_difference_bound (hR : DyadicOcticApproximationBounds) (K F :
       _ = N ^ 7 * (v 2 * m * E * N ^ 2) := by
         rw [show N ^ 8 = N ^ 7 * N from pow_succ N 7, pow_two]
         simp only [mul_comm, mul_assoc, mul_left_comm]
-  have hJetThreeLe : v (m768693 D δ c 3) ≤ v 2 * m * E * N ^ 2 := le_of_mul_le_mul_left_pos (pow_pos hNPos54 7) h7
+  have hJetThreeLe : v (scaledDeletedRowMinor D δ c 3) ≤ v 2 * m * E * N ^ 2 := le_of_mul_le_mul_left_pos (pow_pos hNPos54 7) h7
   refine ⟨hB1, by rw [ha, hb]; exact hab, ?_, ?_⟩
   · rw [normalizedCubicMinor, hN]; exact hconv _ hCoordTwoValBound
   · rw [normalizedCubicMinor, hN]; exact hconv _ hJetThreeLe
@@ -1935,7 +1935,7 @@ theorem translated_product_bound (hR : DyadicOcticApproximationBounds) (K F : Ty
     (hap : IsApproximateDerivation2 2 v δ) (c : Fin 4 → F) (hc : NondegenerateSolution D c) (hem : firstPairMaxRatio v c < 1)
     (hpn : normalizedFirstMinor D v c < firstPairMaxRatio v c * normalizedBracketSup D v c)
     (hPrimaryLe : primaryBoundSquared D v δ c ≤ (v 2 * (firstPairMaxRatio v c * normalizedBracketSup D v c) ^ 2) ^ 2)
-    (hMainLt : v 4 * (firstPairMaxRatio v c * normalizedBracketSup D v c) ^ 2 < o153732 D v c * normalizedBracketSup D v c)
+    (hMainLt : v 4 * (firstPairMaxRatio v c * normalizedBracketSup D v c) ^ 2 < normalizedBracketPairMax D v c * normalizedBracketSup D v c)
     (h13 : v (derivativeBracket D c 1 3) = normalizedBracketSup D v c * maxCoordValuation v c ^ 2) :
     normalizedOcticDifference v c ≤ v 4 * firstPairMaxRatio v c ^ 8 ∧ v (derivativeBracket D c 2 3) < v (derivativeBracket D c 0 1) ∧
       normalizedCubicMinor D v δ c 2 ≤ v 2 * (firstPairMaxRatio v c * normalizedBracketSup D v c) ∧ normalizedCubicMinor D v δ c 3 ≤ v 2 * (firstPairMaxRatio v c * normalizedBracketSup D v c) :=
@@ -1968,8 +1968,8 @@ theorem dim_bound_of_three_terms {K F : Type} [Field K] [Field F] [Algebra K F] 
   exact lt_of_le_of_lt (Valuation.map_add _ _ _) (max_lt hA hB)
 
 theorem derivative_three_term_bound {K F : Type} [Field K] [Field F] [Algebra K F]
-    (D : Derivation K F F) (δ : F → F) (c : Fin 4 → F) : m768693 D δ (swapPairs3 c) 2 = m768693 D δ c 0 := by
-  unfold m768693 deletedRowDerivativeMinor
+    (D : Derivation K F F) (δ : F → F) (c : Fin 4 → F) : scaledDeletedRowMinor D δ (swapPairs3 c) 2 = scaledDeletedRowMinor D δ c 0 := by
+  unfold scaledDeletedRowMinor deletedRowDerivativeMinor
   congr 1
   rw [Matrix.det_fin_three, Matrix.det_fin_three]
   simp [swapPairs3, Fin.succAbove, Fin.lt_def]
@@ -2031,10 +2031,10 @@ theorem scaled_strict_bound_of_mul_lt {b E n N : Γ} (hlt : b * E < n) (hE : 0 <
 theorem octic_derivative_scale_bound {K F : Type} [Field K] [CharZero K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (c : Fin 4 → F) (hc : NondegenerateSolution D c)
     (hem : firstPairMaxRatio S.projectedUnitValuation c = 1) (hSwapEm : firstPairMaxRatio S.projectedUnitValuation (swapPairs3 c) = 1) (hnb : normalizedOcticDifference S.projectedUnitValuation c < 1)
-    (hnn : o153732 D S.projectedUnitValuation c < normalizedBracketSup D S.projectedUnitValuation c) (hlt : normalizedOcticDifference S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c < o153732 D S.projectedUnitValuation c)
+    (hnn : normalizedBracketPairMax D S.projectedUnitValuation c < normalizedBracketSup D S.projectedUnitValuation c) (hlt : normalizedOcticDifference S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c < normalizedBracketPairMax D S.projectedUnitValuation c)
     (hmi : normalizedCubicMinor D S.projectedUnitValuation S.δ0 c 0 ≤ S.projectedUnitValuation 2 * normalizedBracketSup D S.projectedUnitValuation c ∧ normalizedCubicMinor D S.projectedUnitValuation S.δ0 c 2 ≤ S.projectedUnitValuation 2 * normalizedBracketSup D S.projectedUnitValuation c)
-    (hMainLt : S.projectedUnitValuation 4 * normalizedBracketSup D S.projectedUnitValuation c ^ 2 < o153732 D S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c) (d : S.Dir) :
-    o153732 D (S.w d) c * normalizedBracketSup D (S.w d) c ≤ chartBoundSup D (S.w d) (S.δ d) c := by
+    (hMainLt : S.projectedUnitValuation 4 * normalizedBracketSup D S.projectedUnitValuation c ^ 2 < normalizedBracketPairMax D S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c) (d : S.Dir) :
+    normalizedBracketPairMax D (S.w d) c * normalizedBracketSup D (S.w d) c ≤ chartBoundSup D (S.w d) (S.δ d) c := by
   have hn : ∀ v : Valuation F Γ,
       maxCoordValuation v c = max (max (v (c 0)) (v (c 1))) (max (v (c 2)) (v (c 3))) := fun v => sup_fin_four_eq_max
   have hc0 : c 0 ≠ 0 := hc.ne 0
@@ -2080,7 +2080,7 @@ theorem octic_derivative_scale_bound {K F : Type} [Field K] [CharZero K] [Field 
   have hm : 0 < m := lt_of_lt_of_le hComboPos hZeroOneLe
   have hProdLt11 : S.projectedUnitValuation (octicDifference c) * S.projectedUnitValuation (derivativeBracket D c r.1 r.2) < m * N ^ 8 := by
     have h := hlt
-    rw [normalizedOcticDifference, normalizedBracketSup, o153732, hN, hr, hmDef, div_mul_div_comm, div_lt_div_iff₀ (mul_pos (pow_pos hNPos54 8)
+    rw [normalizedOcticDifference, normalizedBracketSup, normalizedBracketPairMax, hN, hr, hmDef, div_mul_div_comm, div_lt_div_iff₀ (mul_pos (pow_pos hNPos54 8)
       (pow_pos hNPos54 2)) (pow_pos hNPos54 2), ← mul_assoc] at h
     exact lt_of_mul_lt_mul_right h zero_le'
   have t1 : S.projectedUnitValuation (octicDifference c * derivativeBracket D c 1 3) < m * N ^ 8 := by
@@ -2121,8 +2121,8 @@ theorem octic_derivative_scale_bound {K F : Type} [Field K] [CharZero K] [Field 
       exact lt_irrefl _ hdiff
   have hep : S.projectedUnitValuation (derivativeBracket D c r.1 r.2) = normalizedBracketSup D S.projectedUnitValuation c * N ^ 2 := by
     rw [normalizedBracketSup, hN, hr, div_mul_cancel₀ _ (pow_ne_zero 2 hNNe13)]
-  have hMEqScaledQuantity : m = o153732 D S.projectedUnitValuation c * N ^ 2 := by
-    rw [o153732, hN, hmDef, div_mul_cancel₀ _ (pow_ne_zero 2 hNNe13)]
+  have hMEqScaledQuantity : m = normalizedBracketPairMax D S.projectedUnitValuation c * N ^ 2 := by
+    rw [normalizedBracketPairMax, hN, hmDef, div_mul_cancel₀ _ (pow_ne_zero 2 hNNe13)]
   have hUnitEq4 : S.projectedUnitValuation (octicDifference c) = normalizedOcticDifference S.projectedUnitValuation c * N ^ 8 := by
     rw [normalizedOcticDifference, hN, div_mul_cancel₀ _ (pow_ne_zero 8 hNNe13)]
   have hMLtComboVal : m < S.projectedUnitValuation (derivativeBracket D c r.1 r.2) := by
@@ -2192,9 +2192,9 @@ theorem octic_derivative_scale_bound {K F : Type} [Field K] [CharZero K] [Field 
       (le_trans (le_max_right _ _) (le_max_left _ _))
   have hFFormula2 : normalizedBracketSup D (S.w d) c * maxCoordValuation (S.w d) c ^ 2 = S.w d (derivativeBracket D c 1 3) := by
     rw [normalizedBracketSup, hGatherMax, div_mul_cancel₀ _ (pow_ne_zero 2 hNPos11.ne')]
-  have hOrderFormula : o153732 D (S.w d) c * maxCoordValuation (S.w d) c ^ 2 =
+  have hOrderFormula : normalizedBracketPairMax D (S.w d) c * maxCoordValuation (S.w d) c ^ 2 =
       max (S.w d (derivativeBracket D c 0 1)) (S.w d (derivativeBracket D c 2 3)) := by
-    rw [o153732, div_mul_cancel₀ _ (pow_ne_zero 2 hNPos11.ne')]
+    rw [normalizedBracketPairMax, div_mul_cancel₀ _ (pow_ne_zero 2 hNPos11.ne')]
   have hScaledCombo23Eq01 : S.w d (c 3 ^ 6 * derivativeBracket D c 2 3) = S.w d (c 1 ^ 6 * derivativeBracket D c 0 1) :=
     Valuation.map_eq_of_sub_lt _ (dim_le_of_asymptotic_bound S (by
       rw [Valuation.map_mul, map_pow, hPairVal, hWitness.1, mul_comm (N ^ 6) m]; exact hdiff) d)
@@ -2205,12 +2205,12 @@ theorem octic_derivative_scale_bound {K F : Type} [Field K] [CharZero K] [Field 
     calc S.projectedUnitValuation 2 * S.projectedUnitValuation 4 ≤ S.projectedUnitValuation 2 * 1 := mul_le_mul_right hValFourLeOne _
       _ = S.projectedUnitValuation 2 := mul_one _
   have hGeneratorBoundImp : ∀ k, normalizedCubicMinor D S.projectedUnitValuation S.δ0 c k ≤ S.projectedUnitValuation 2 * normalizedBracketSup D S.projectedUnitValuation c →
-      S.projectedUnitValuation (m768693 D (S.δ d) c k) ≤ S.projectedUnitValuation 2 * normalizedBracketSup D S.projectedUnitValuation c * N ^ 3 := by
+      S.projectedUnitValuation (scaledDeletedRowMinor D (S.δ d) c k) ≤ S.projectedUnitValuation 2 * normalizedBracketSup D S.projectedUnitValuation c * N ^ 3 := by
     intro k hk
     rw [normalizedCubicMinor, hN, div_le_iff₀ (pow_pos hNPos54 3)] at hk
     have hB := differential_size_div_bound D S.projectedUnitValuation S.δ0 (S.δ d) φ c (fun i => hφ (c i)) k
     rw [hN] at hB
-    have e : m768693 D (S.δ d) c k = m768693 D S.δ0 c k + (m768693 D (S.δ d) c k - m768693 D S.δ0 c k) := by ring
+    have e : scaledDeletedRowMinor D (S.δ d) c k = scaledDeletedRowMinor D S.δ0 c k + (scaledDeletedRowMinor D (S.δ d) c k - scaledDeletedRowMinor D S.δ0 c k) := by ring
     rw [e]
     refine le_trans (Valuation.map_add _ _ _) (max_le hk ?_)
     calc _ ≤ S.projectedUnitValuation 8 * (normalizedBracketSup D S.projectedUnitValuation c * N ^ 3) := hB
@@ -2219,7 +2219,7 @@ theorem octic_derivative_scale_bound {K F : Type} [Field K] [CharZero K] [Field 
   have hGeneratorAtZero := hGeneratorBoundImp 0 hmi.1
   have hGeneratorAtTwo := hGeneratorBoundImp 2 hmi.2
   have h4 : S.projectedUnitValuation 4 = S.projectedUnitValuation 2 ^ 2 := by rw [← map_pow]; norm_num
-  have hStrictLt5 : S.projectedUnitValuation 2 ^ 2 * normalizedBracketSup D S.projectedUnitValuation c ^ 2 < o153732 D S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c := by
+  have hStrictLt5 : S.projectedUnitValuation 2 ^ 2 * normalizedBracketSup D S.projectedUnitValuation c ^ 2 < normalizedBracketPairMax D S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c := by
     rw [← h4]; exact hMainLt
   have hlast : S.projectedUnitValuation (derivativeBracket D c 1 3) * (S.projectedUnitValuation (octicDifference c) * N * S.projectedUnitValuation (derivativeBracket D c 1 3)) <
       S.projectedUnitValuation (derivativeBracket D c 1 3) * (N ^ 8 * N * m) := by
@@ -2233,10 +2233,10 @@ theorem octic_derivative_scale_bound {K F : Type} [Field K] [CharZero K] [Field 
   ·
     have hThreeEq2 : S.w d (c 3) = maxVal3 := by
       rw [← hMaxEq19, hn, hZeroOneEq, hTwoThreeEq, max_self, max_self, max_eq_right h.le]
-    have hIdent4 : secondChartExpression D (S.δ d) c * c 2 ^ 14 = c 0 ^ 7 * m768693 D (S.δ d) c 2 ^ 2 +
+    have hIdent4 : secondChartExpression D (S.δ d) c * c 2 ^ 14 = c 0 ^ 7 * scaledDeletedRowMinor D (S.δ d) c 2 ^ 2 +
         derivativeBracket D c 1 3 * (c 2 ^ 8 * c 3 * derivativeBracket D c 0 1) + derivativeBracket D c 1 3 * (octicDifference c * c 0 * derivativeBracket D c 1 3) := by
       rw [secondChartExpression, div_mul_cancel₀ _ (pow_ne_zero 14 hTwoMax)]; ring
-    have hA : S.projectedUnitValuation (c 0 ^ 7 * m768693 D (S.δ d) c 2 ^ 2) <
+    have hA : S.projectedUnitValuation (c 0 ^ 7 * scaledDeletedRowMinor D (S.δ d) c 2 ^ 2) <
         S.projectedUnitValuation (derivativeBracket D c 1 3 * (c 2 ^ 8 * c 3 * derivativeBracket D c 0 1)) := by
       simp only [Valuation.map_mul, map_pow]
       rw [hZero3, hRatioVal2, hThreePow, hCombo13ValEqScaledNorm, hWitness.1, hMEqScaledQuantity]
@@ -2257,8 +2257,8 @@ theorem octic_derivative_scale_bound {K F : Type} [Field K] [CharZero K] [Field 
       rw [hk, chartBound5, if_neg hZeroNotMax, if_pos h2', hMaxEq19]
     refine le_trans ?_ (hPermutedExprLe 0)
     rw [hValPermZero2, ← mul_le_mul_iff_left₀ (pow_pos hNPos11 13)]
-    calc o153732 D (S.w d) c * normalizedBracketSup D (S.w d) c * maxVal3 ^ 13
-        = (o153732 D (S.w d) c * maxVal3 ^ 2) * (normalizedBracketSup D (S.w d) c * maxVal3 ^ 2) * maxVal3 ^ 9 := by simp only [pow_succ, pow_zero, one_mul]; ac_rfl
+    calc normalizedBracketPairMax D (S.w d) c * normalizedBracketSup D (S.w d) c * maxVal3 ^ 13
+        = (normalizedBracketPairMax D (S.w d) c * maxVal3 ^ 2) * (normalizedBracketSup D (S.w d) c * maxVal3 ^ 2) * maxVal3 ^ 9 := by simp only [pow_succ, pow_zero, one_mul]; ac_rfl
       _ = max (S.w d (derivativeBracket D c 0 1)) (S.w d (derivativeBracket D c 2 3)) * S.w d (derivativeBracket D c 1 3) * maxVal3 ^ 9 := by
           rw [hOrderFormula, hFFormula2]
       _ ≤ S.w d (derivativeBracket D c 0 1) * S.w d (derivativeBracket D c 1 3) * maxVal3 ^ 9 :=
@@ -2275,10 +2275,10 @@ theorem octic_derivative_scale_bound {K F : Type} [Field K] [CharZero K] [Field 
   ·
     have hN1 : S.w d (c 1) = maxVal3 := by
       rw [← hMaxEq19, hn, hZeroOneEq, hTwoThreeEq, max_self, max_self, h, max_self]
-    have hIdent4 : firstChartExpression D (S.δ d) c * c 0 ^ 7 = m768693 D (S.δ d) c 0 ^ 2 +
+    have hIdent4 : firstChartExpression D (S.δ d) c * c 0 ^ 7 = scaledDeletedRowMinor D (S.δ d) c 0 ^ 2 +
         c 1 * c 2 * derivativeBracket D c 1 3 * derivativeBracket D c 2 3 + 0 := by
       rw [firstChartExpression, div_mul_cancel₀ _ (pow_ne_zero 7 hc0)]; ring
-    have hA : S.projectedUnitValuation (m768693 D (S.δ d) c 0 ^ 2) < S.projectedUnitValuation (c 1 * c 2 * derivativeBracket D c 1 3 * derivativeBracket D c 2 3) := by
+    have hA : S.projectedUnitValuation (scaledDeletedRowMinor D (S.δ d) c 0 ^ 2) < S.projectedUnitValuation (c 1 * c 2 * derivativeBracket D c 1 3 * derivativeBracket D c 2 3) := by
       simp only [Valuation.map_mul, map_pow]
       rw [hPairVal, hRatioVal2, hCombo13ValEqScaledNorm, hWitness.2, hMEqScaledQuantity]
       exact mu_bound_of_power_comparison hGeneratorAtZero hStrictLt5 hNPos54
@@ -2293,8 +2293,8 @@ theorem octic_derivative_scale_bound {K F : Type} [Field K] [CharZero K] [Field 
       rw [hk, chartBound5, if_pos hZeroNotMax, hMaxEq19]
     refine le_trans ?_ (hPermutedExprLe 0)
     rw [hValPermZero2, ← mul_le_mul_iff_left₀ (pow_pos hNPos11 6)]
-    calc o153732 D (S.w d) c * normalizedBracketSup D (S.w d) c * maxVal3 ^ 6
-        = (o153732 D (S.w d) c * maxVal3 ^ 2) * (normalizedBracketSup D (S.w d) c * maxVal3 ^ 2) * maxVal3 ^ 2 := by simp only [pow_succ, pow_zero, one_mul]; ac_rfl
+    calc normalizedBracketPairMax D (S.w d) c * normalizedBracketSup D (S.w d) c * maxVal3 ^ 6
+        = (normalizedBracketPairMax D (S.w d) c * maxVal3 ^ 2) * (normalizedBracketSup D (S.w d) c * maxVal3 ^ 2) * maxVal3 ^ 2 := by simp only [pow_succ, pow_zero, one_mul]; ac_rfl
       _ = max (S.w d (derivativeBracket D c 0 1)) (S.w d (derivativeBracket D c 2 3)) * S.w d (derivativeBracket D c 1 3) * maxVal3 ^ 2 := by
           rw [hOrderFormula, hFFormula2]
       _ ≤ S.w d (derivativeBracket D c 2 3) * S.w d (derivativeBracket D c 1 3) * maxVal3 ^ 2 :=
@@ -2311,13 +2311,13 @@ theorem octic_derivative_scale_bound {K F : Type} [Field K] [CharZero K] [Field 
   ·
     have hN1 : S.w d (c 1) = maxVal3 := by
       rw [← hMaxEq19, hn, hZeroOneEq, hTwoThreeEq, max_self, max_self, max_eq_left h.le]
-    have hIdent4 : secondChartExpression D (S.δ d) (swapPairs3 c) * c 0 ^ 14 = c 2 ^ 7 * m768693 D (S.δ d) c 0 ^ 2 +
+    have hIdent4 : secondChartExpression D (S.δ d) (swapPairs3 c) * c 0 ^ 14 = c 2 ^ 7 * scaledDeletedRowMinor D (S.δ d) c 0 ^ 2 +
         derivativeBracket D c 3 1 * (c 0 ^ 8 * c 1 * derivativeBracket D c 2 3) + derivativeBracket D c 3 1 * (octicDifference c * c 2 * derivativeBracket D c 3 1) := by
-      have e : secondChartExpression D (S.δ d) (swapPairs3 c) = (c 2 ^ 7 * m768693 D (S.δ d) c 0 ^ 2 + derivativeBracket D c 3 1 *
+      have e : secondChartExpression D (S.δ d) (swapPairs3 c) = (c 2 ^ 7 * scaledDeletedRowMinor D (S.δ d) c 0 ^ 2 + derivativeBracket D c 3 1 *
           (c 0 ^ 8 * c 1 * derivativeBracket D c 2 3 + octicDifference c * c 2 * derivativeBracket D c 3 1)) / c 0 ^ 14 := by
         rw [secondChartExpression, derivative_three_term_bound, ← hUnitEq7]; rfl
       rw [e, div_mul_cancel₀ _ (pow_ne_zero 14 hc0)]; ring
-    have hA : S.projectedUnitValuation (c 2 ^ 7 * m768693 D (S.δ d) c 0 ^ 2) <
+    have hA : S.projectedUnitValuation (c 2 ^ 7 * scaledDeletedRowMinor D (S.δ d) c 0 ^ 2) <
         S.projectedUnitValuation (derivativeBracket D c 3 1 * (c 0 ^ 8 * c 1 * derivativeBracket D c 2 3)) := by
       simp only [Valuation.map_mul, map_pow]
       rw [hneg S.projectedUnitValuation 1 3, hZero3, hPairVal, hRatioVal2, hCombo13ValEqScaledNorm, hWitness.2, hMEqScaledQuantity]
@@ -2342,8 +2342,8 @@ theorem octic_derivative_scale_bound {K F : Type} [Field K] [CharZero K] [Field 
       rw [hk, chartBound5, if_neg hZeroNotMax, if_pos h2', octic_coordinate_valuation_bound, hMaxEq19]
     refine le_trans ?_ (hPermutedExprLe 2)
     rw [hValPermZero2, ← mul_le_mul_iff_left₀ (pow_pos hNPos11 13)]
-    calc o153732 D (S.w d) c * normalizedBracketSup D (S.w d) c * maxVal3 ^ 13
-        = (o153732 D (S.w d) c * maxVal3 ^ 2) * (normalizedBracketSup D (S.w d) c * maxVal3 ^ 2) * maxVal3 ^ 9 := by simp only [pow_succ, pow_zero, one_mul]; ac_rfl
+    calc normalizedBracketPairMax D (S.w d) c * normalizedBracketSup D (S.w d) c * maxVal3 ^ 13
+        = (normalizedBracketPairMax D (S.w d) c * maxVal3 ^ 2) * (normalizedBracketSup D (S.w d) c * maxVal3 ^ 2) * maxVal3 ^ 9 := by simp only [pow_succ, pow_zero, one_mul]; ac_rfl
       _ = max (S.w d (derivativeBracket D c 0 1)) (S.w d (derivativeBracket D c 2 3)) * S.w d (derivativeBracket D c 1 3) * maxVal3 ^ 9 := by
           rw [hOrderFormula, hFFormula2]
       _ ≤ S.w d (derivativeBracket D c 2 3) * S.w d (derivativeBracket D c 1 3) * maxVal3 ^ 9 :=
@@ -2439,14 +2439,14 @@ theorem dim_bound_of_scaled_product {K F : Type} [Field K] [Field F] [Algebra K 
     (S : DirectionalValuationSystem 2 K F D) (δ : F → F) (c : Fin 4 → F) (d : S.Dir) (N e E n : Γ) (hN : 0 < N)
     (hE : 0 < E) (he : e ≤ 1) (h0 : S.projectedUnitValuation (c 0) ≤ e * N) (h2 : S.projectedUnitValuation (c 2) = N)
     (h3 : S.projectedUnitValuation (c 3) = N)
-    (hmi : S.projectedUnitValuation (m768693 D δ c 2) ≤ max (S.projectedUnitValuation 2 * (e * E)) (S.projectedUnitValuation 2 ^ 3 * E) * N ^ 3)
+    (hmi : S.projectedUnitValuation (scaledDeletedRowMinor D δ c 2) ≤ max (S.projectedUnitValuation 2 * (e * E)) (S.projectedUnitValuation 2 ^ 3 * E) * N ^ 3)
     (hP : S.projectedUnitValuation (derivativeBracket D c 1 3) = E * N ^ 2) (hQ : S.projectedUnitValuation (derivativeBracket D c 0 1) = n * N ^ 2)
     (hB : S.projectedUnitValuation (octicDifference c) ≤ S.projectedUnitValuation 2 ^ 2 * e ^ 8 * N ^ 8)
     (hMainLt : S.projectedUnitValuation 2 ^ 2 * (e * E) ^ 2 < n * E) :
     S.w d (secondChartExpression D δ c) =
       S.w d (derivativeBracket D c 1 3 * (c 2 ^ 8 * c 3 * derivativeBracket D c 0 1)) / S.w d (c 2) ^ 14 := by
   have ht : S.projectedUnitValuation 2 ≤ 1 := S.small.le
-  have hnum : secondChartExpression D δ c = (c 0 ^ 7 * m768693 D δ c 2 ^ 2 + (derivativeBracket D c 1 3 * (c 2 ^ 8 * c 3 * derivativeBracket D c 0 1) +
+  have hnum : secondChartExpression D δ c = (c 0 ^ 7 * scaledDeletedRowMinor D δ c 2 ^ 2 + (derivativeBracket D c 1 3 * (c 2 ^ 8 * c 3 * derivativeBracket D c 0 1) +
       derivativeBracket D c 1 3 * (octicDifference c * c 0 * derivativeBracket D c 1 3))) / c 2 ^ 14 := by
     simp only [secondChartExpression]; ring
   have hY : S.projectedUnitValuation (derivativeBracket D c 1 3 * (c 2 ^ 8 * c 3 * derivativeBracket D c 0 1)) = E * N ^ 2 * (N ^ 11 * n) := by
@@ -2454,7 +2454,7 @@ theorem dim_bound_of_scaled_product {K F : Type} [Field K] [Field F] [Algebra K 
     rw [show N ^ 11 = N ^ 8 * N * N ^ 2 by rw [← pow_succ, ← pow_add]]
     simp only [mul_comm, mul_left_comm, mul_assoc]
   have hENPos : 0 < E * N ^ 2 := mul_pos hE (pow_pos hN 2)
-  have hX : S.projectedUnitValuation (c 0 ^ 7 * m768693 D δ c 2 ^ 2) <
+  have hX : S.projectedUnitValuation (c 0 ^ 7 * scaledDeletedRowMinor D δ c 2 ^ 2) <
       S.projectedUnitValuation (derivativeBracket D c 1 3 * (c 2 ^ 8 * c 3 * derivativeBracket D c 0 1)) := by
     rw [hY, Valuation.map_mul, map_pow, map_pow]
     have e1 : (e * N) ^ 7 * (max (S.projectedUnitValuation 2 * (e * E)) (S.projectedUnitValuation 2 ^ 3 * E) * N ^ 3) ^ 2 =
@@ -2464,7 +2464,7 @@ theorem dim_bound_of_scaled_product {K F : Type} [Field K] [Field F] [Algebra K 
     have e2 : E * N ^ 2 * (N ^ 11 * n) = E * n * N ^ 13 := by
       rw [show N ^ 13 = N ^ 2 * N ^ 11 by rw [← pow_add]]
       simp only [mul_comm, mul_left_comm, mul_assoc]
-    calc S.projectedUnitValuation (c 0) ^ 7 * S.projectedUnitValuation (m768693 D δ c 2) ^ 2
+    calc S.projectedUnitValuation (c 0) ^ 7 * S.projectedUnitValuation (scaledDeletedRowMinor D δ c 2) ^ 2
         ≤ (e * N) ^ 7 * (max (S.projectedUnitValuation 2 * (e * E)) (S.projectedUnitValuation 2 ^ 3 * E) * N ^ 3) ^ 2 :=
           mul_le_mul' (pow_le_pow_left₀ zero_le' h0 7) (pow_le_pow_left₀ zero_le' hmi 2)
       _ < E * N ^ 2 * (N ^ 11 * n) := by
@@ -2493,24 +2493,24 @@ theorem dim_bound_of_scaled_product {K F : Type} [Field K] [Field F] [Algebra K 
     hAddValEqRight]
 
 theorem normalized_differential_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
-    (δ : F → F) (c : Fin 4 → F) : m768693 D δ (kleinFourPermute 1 c) 2 = -m768693 D δ c 3 := by
-  simp [m768693, deletedRowDerivativeMinor, Matrix.det_fin_three, kleinFourPermute, Fin.succAbove]
+    (δ : F → F) (c : Fin 4 → F) : scaledDeletedRowMinor D δ (kleinFourPermute 1 c) 2 = -scaledDeletedRowMinor D δ c 3 := by
+  simp [scaledDeletedRowMinor, deletedRowDerivativeMinor, Matrix.det_fin_three, kleinFourPermute, Fin.succAbove]
   ring
 
 theorem normalized_dim_bound {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
     (S : DirectionalValuationSystem 2 K F D) (c : Fin 4 → F) (hc : NondegenerateSolution D c) (k : Fin 4) (d : S.Dir) (x : Γ)
     (h : normalizedCubicMinor D S.projectedUnitValuation S.δ0 c k ≤ S.projectedUnitValuation 2 * x) :
-    S.projectedUnitValuation (m768693 D (S.δ d) c k) ≤
+    S.projectedUnitValuation (scaledDeletedRowMinor D (S.δ d) c k) ≤
       max (S.projectedUnitValuation 2 * x) (S.projectedUnitValuation 2 ^ 3 * normalizedBracketSup D S.projectedUnitValuation c) * maxCoordValuation S.projectedUnitValuation c ^ 3 := by
   obtain ⟨φ, hφ⟩ := S.compat d
   have hB := differential_size_div_bound D S.projectedUnitValuation S.δ0 (S.δ d) φ c (fun i => hφ (c i)) k
   have hN : 0 < maxCoordValuation S.projectedUnitValuation c := lt_of_lt_of_le ((Valuation.pos_iff _).mpr (hc.ne 0))
     (Finset.le_sup (f := fun i => S.projectedUnitValuation (c i)) (Finset.mem_univ 0))
   have hMulLe33 : S.projectedUnitValuation 8 = S.projectedUnitValuation 2 ^ 3 := by rw [← map_pow]; norm_num
-  have h0 : S.projectedUnitValuation (m768693 D S.δ0 c k) ≤ S.projectedUnitValuation 2 * x * maxCoordValuation S.projectedUnitValuation c ^ 3 := by
+  have h0 : S.projectedUnitValuation (scaledDeletedRowMinor D S.δ0 c k) ≤ S.projectedUnitValuation 2 * x * maxCoordValuation S.projectedUnitValuation c ^ 3 := by
     rw [normalizedCubicMinor, div_le_iff₀ (pow_pos hN 3)] at h; exact h
   rw [hMulLe33, ← mul_assoc] at hB
-  have e : m768693 D (S.δ d) c k = m768693 D S.δ0 c k + (m768693 D (S.δ d) c k - m768693 D S.δ0 c k) := by ring
+  have e : scaledDeletedRowMinor D (S.δ d) c k = scaledDeletedRowMinor D S.δ0 c k + (scaledDeletedRowMinor D (S.δ d) c k - scaledDeletedRowMinor D S.δ0 c k) := by ring
   rw [e]
   refine le_trans (Valuation.map_add _ _ _) (max_le ?_ ?_)
   · exact le_trans h0 (mul_le_mul' (le_max_left _ _) le_rfl)
@@ -2530,8 +2530,8 @@ theorem normalized_octic_derivative_bound {K F : Type} [Field K] [CharZero K] [F
     (hnb : normalizedOcticDifference S.projectedUnitValuation c ≤ S.projectedUnitValuation 4 * firstPairMaxRatio S.projectedUnitValuation c ^ 8) (h23 : S.projectedUnitValuation (derivativeBracket D c 2 3) < S.projectedUnitValuation (derivativeBracket D c 0 1))
     (hmi : normalizedCubicMinor D S.projectedUnitValuation S.δ0 c 2 ≤ S.projectedUnitValuation 2 * (firstPairMaxRatio S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c) ∧
       normalizedCubicMinor D S.projectedUnitValuation S.δ0 c 3 ≤ S.projectedUnitValuation 2 * (firstPairMaxRatio S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c))
-    (hMainLt : S.projectedUnitValuation 4 * (firstPairMaxRatio S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c) ^ 2 < o153732 D S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c) (d : S.Dir) :
-    o153732 D (S.w d) c * normalizedBracketSup D (S.w d) c ≤ chartBoundSup D (S.w d) (S.δ d) c := by
+    (hMainLt : S.projectedUnitValuation 4 * (firstPairMaxRatio S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c) ^ 2 < normalizedBracketPairMax D S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c) (d : S.Dir) :
+    normalizedBracketPairMax D (S.w d) c * normalizedBracketSup D (S.w d) c ≤ chartBoundSup D (S.w d) (S.δ d) c := by
   have hcNe3_2 := hc.ne 3
   obtain ⟨h3, hRestMax⟩ := selected_dim_le_of_bound S c hc hem
   obtain ⟨N, hN⟩ : ∃ N, maxCoordValuation S.projectedUnitValuation c = N := ⟨_, rfl⟩
@@ -2570,7 +2570,7 @@ theorem normalized_octic_derivative_bound {K F : Type} [Field K] [CharZero K] [F
   obtain ⟨n, hn⟩ : ∃ n, normalizedFirstMinor D S.projectedUnitValuation c = n := ⟨_, rfl⟩
   have hQ : S.projectedUnitValuation (derivativeBracket D c 0 1) = n * N ^ 2 := by
     rw [← hn, normalizedFirstMinor, hN, div_mul_cancel₀ _ (pow_ne_zero 2 hNNe13)]
-  have hnn : o153732 D S.projectedUnitValuation c = n := by rw [o153732, max_eq_left h23.le, ← hn, normalizedFirstMinor]
+  have hnn : normalizedBracketPairMax D S.projectedUnitValuation c = n := by rw [normalizedBracketPairMax, max_eq_left h23.le, ← hn, normalizedFirstMinor]
   rw [hnn, h4] at hMainLt
   rw [hn] at hpn
   have hEPos15 : 0 < E := by
@@ -2610,11 +2610,11 @@ theorem normalized_octic_derivative_bound {K F : Type} [Field K] [CharZero K] [F
   have hNPos11 : maxCoordValuation (S.w d) c ≠ 0 := by
     rw [← hRestMax d]; exact (Valuation.ne_zero_iff _).mpr hcNe3_2
   have hScaledGeneratorBoundImp : ∀ k, normalizedCubicMinor D S.projectedUnitValuation S.δ0 c k ≤ S.projectedUnitValuation 2 * (e * E) →
-      S.projectedUnitValuation (m768693 D (S.δ d) c k) ≤ max (S.projectedUnitValuation 2 * (e * E)) (S.projectedUnitValuation 2 ^ 3 * E) * N ^ 3 := by
+      S.projectedUnitValuation (scaledDeletedRowMinor D (S.δ d) c k) ≤ max (S.projectedUnitValuation 2 * (e * E)) (S.projectedUnitValuation 2 ^ 3 * E) * N ^ 3 := by
     intro k hk
     have := normalized_dim_bound S c hc k d _ hk
     rwa [hE, hN] at this
-  rw [o153732, max_eq_left hCombo23Lt2.le, normalizedBracketSup, hrd]
+  rw [normalizedBracketPairMax, max_eq_left hCombo23Lt2.le, normalizedBracketSup, hrd]
   rcases hPairEstimateAtD with hSwap12 | hOneThreeVal
   · have hk : chartBound5 D (S.w d) (S.δ d) (kleinFourPermute 1 c) ≤ chartBoundSup D (S.w d) (S.δ d) c :=
       Finset.le_sup (f := fun k => chartBound5 D (S.w d) (S.δ d) (kleinFourPermute k c)) (Finset.mem_univ 1)
@@ -2622,7 +2622,7 @@ theorem normalized_octic_derivative_bound {K F : Type} [Field K] [CharZero K] [F
     rw [differential_size_nonneg, differentialSize, coordinate_valuation_le_sup]
     split_ifs with ha hb
     · exact absurd (show S.w d (c 1) = maxCoordValuation (S.w d) c from ha) (ne_of_lt hOneLtMax)
-    · have hm : S.projectedUnitValuation (m768693 D (S.δ d) (kleinFourPermute 1 c) 2) ≤
+    · have hm : S.projectedUnitValuation (scaledDeletedRowMinor D (S.δ d) (kleinFourPermute 1 c) 2) ≤
           max (S.projectedUnitValuation 2 * (e * E)) (S.projectedUnitValuation 2 ^ 3 * E) * N ^ 3 := by
         rw [normalized_differential_bound, Valuation.map_neg]; exact hScaledGeneratorBoundImp 3 hmi.2
       have hQ' : S.projectedUnitValuation (derivativeBracket D (kleinFourPermute 1 c) 0 1) = n * N ^ 2 := by
@@ -2715,9 +2715,9 @@ theorem normalized_derivative_bound {K F : Type} [Field K] [Field F] [Algebra K 
 theorem normalized_error_bound {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (δ : F → F) (c : Fin 4 → F) :
     secondChartExpression D δ (kleinFourPermute 1 c) = (-(derivativeBracket D c 0 2 * (c 3 ^ 8 * c 2 * derivativeBracket D c 0 1)) +
-      (c 1 ^ 7 * m768693 D δ c 3 ^ 2 - derivativeBracket D c 0 2 * (octicDifference c * c 1 * derivativeBracket D c 0 2))) / c 3 ^ 14 := by
-  have hmi : m768693 D δ (kleinFourPermute 1 c) 2 = -m768693 D δ c 3 := by
-    simp only [m768693, deletedRowDerivativeMinor, Matrix.det_fin_three, Matrix.of_apply, kleinFourPermute, Function.comp_apply]
+      (c 1 ^ 7 * scaledDeletedRowMinor D δ c 3 ^ 2 - derivativeBracket D c 0 2 * (octicDifference c * c 1 * derivativeBracket D c 0 2))) / c 3 ^ 14 := by
+  have hmi : scaledDeletedRowMinor D δ (kleinFourPermute 1 c) 2 = -scaledDeletedRowMinor D δ c 3 := by
+    simp only [scaledDeletedRowMinor, deletedRowDerivativeMinor, Matrix.det_fin_three, Matrix.of_apply, kleinFourPermute, Function.comp_apply]
     simp [Fin.succAbove, Fin.lt_def]
     ring
   rw [secondChartExpression, hmi]
@@ -2727,9 +2727,9 @@ theorem normalized_error_bound {K F : Type} [Field K] [Field F] [Algebra K F]
 
 theorem normalized_frame_estimate {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (δ : F → F) (c : Fin 4 → F) :
-    firstChartExpression D δ (kleinFourPermute 3 c) = (m768693 D δ c 3 ^ 2 + c 2 * c 1 * derivativeBracket D c 0 2 * derivativeBracket D c 0 1) / c 3 ^ 7 := by
-  have hmi : m768693 D δ (kleinFourPermute 3 c) 0 = -m768693 D δ c 3 := by
-    simp only [m768693, deletedRowDerivativeMinor, Matrix.det_fin_three, Matrix.of_apply, kleinFourPermute, Function.comp_apply]
+    firstChartExpression D δ (kleinFourPermute 3 c) = (scaledDeletedRowMinor D δ c 3 ^ 2 + c 2 * c 1 * derivativeBracket D c 0 2 * derivativeBracket D c 0 1) / c 3 ^ 7 := by
+  have hmi : scaledDeletedRowMinor D δ (kleinFourPermute 3 c) 0 = -scaledDeletedRowMinor D δ c 3 := by
+    simp only [scaledDeletedRowMinor, deletedRowDerivativeMinor, Matrix.det_fin_three, Matrix.of_apply, kleinFourPermute, Function.comp_apply]
     simp [Fin.succAbove, Fin.lt_def]
     ring
   rw [firstChartExpression, hmi]
@@ -2741,11 +2741,11 @@ theorem normalized_bound_of_translation (hR : DyadicOcticApproximationBounds) (K
     [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (c : Fin 4 → F) (hc : NondegenerateSolution D c)
     (hem : firstPairMaxRatio S.projectedUnitValuation c < 1) (hq : IsAdmissibleBlock D S.projectedUnitValuation S.δ0 c)
     (hPrimaryLe : primaryBoundSquared D S.projectedUnitValuation S.δ0 c ≤ (S.projectedUnitValuation 2 * (firstPairMaxRatio S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c) ^ 2) ^ 2)
-    (hMainLt : S.projectedUnitValuation 4 * (firstPairMaxRatio S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c) ^ 2 < o153732 D S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c)
+    (hMainLt : S.projectedUnitValuation 4 * (firstPairMaxRatio S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c) ^ 2 < normalizedBracketPairMax D S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c)
     (h13 : S.projectedUnitValuation (derivativeBracket D c 1 3) < normalizedBracketSup D S.projectedUnitValuation c * maxCoordValuation S.projectedUnitValuation c ^ 2) (d : S.Dir)
     (hBadBound2 : IsAdmissibleBlock D (S.w d) (S.δ d) c)
     (hd : ¬ primaryBoundSquared D (S.w d) (S.δ d) c ≤ (S.w d 2 * (firstPairMaxRatio (S.w d) c * normalizedBracketSup D (S.w d) c) ^ 2) ^ 2) :
-    o153732 D (S.w d) c * normalizedBracketSup D (S.w d) c ≤ chartBoundSup D (S.w d) (S.δ d) c := by
+    normalizedBracketPairMax D (S.w d) c * normalizedBracketSup D (S.w d) c ≤ chartBoundSup D (S.w d) (S.δ d) c := by
   have := derivation_nat_cast_eq_zero (K := K) (F := F)
   have hNonzero : ∀ i, c i ≠ 0 := hc.ne
   have hpos : ∀ (u : Valuation F Γ) {x : F}, x ≠ 0 → 0 < u x :=
@@ -2806,7 +2806,7 @@ theorem normalized_bound_of_translation (hR : DyadicOcticApproximationBounds) (K
   have hStrictLt5 : S.projectedUnitValuation 4 * μ ^ 2 * E <
       max (S.projectedUnitValuation (derivativeBracket D c 0 1)) (S.projectedUnitValuation (derivativeBracket D c 2 3)) * N ^ 2 := by
     have h := hMainLt
-    rw [hRatioEqMuDivN, hComboNormEqEDivNSq, o153732, hN] at h
+    rw [hRatioEqMuDivN, hComboNormEqEDivNSq, normalizedBracketPairMax, hN] at h
     field_simp at h
 
     rwa [mul_comm (N ^ 2)] at h
@@ -2920,9 +2920,9 @@ theorem normalized_bound_of_translation (hR : DyadicOcticApproximationBounds) (K
     rw [normalizedBracketSup, hMaxEq19]
     exact div_le_div_of_nonneg_right (Finset.sup_le fun q _ => normalized_difference_bound D (S.w d) c _
       hZeroOneEq.le hTwelve.le hCombo13ValLt02.le hTwoThreeEq.le le_rfl hC03EqC02.le q) zero_le
-  have hOrderFormula : o153732 D (S.w d) c = S.w d (derivativeBracket D c 0 1) / maxVal3 ^ 2 := by
-    rw [o153732, hMaxEq19, max_eq_left (dim_le_of_asymptotic_bound S h23 d).le]
-  have hLHS : o153732 D (S.w d) c * normalizedBracketSup D (S.w d) c ≤
+  have hOrderFormula : normalizedBracketPairMax D (S.w d) c = S.w d (derivativeBracket D c 0 1) / maxVal3 ^ 2 := by
+    rw [normalizedBracketPairMax, hMaxEq19, max_eq_left (dim_le_of_asymptotic_bound S h23 d).le]
+  have hLHS : normalizedBracketPairMax D (S.w d) c * normalizedBracketSup D (S.w d) c ≤
       S.w d (derivativeBracket D c 0 1) / maxVal3 ^ 2 * (S.w d (derivativeBracket D c 0 2) / maxVal3 ^ 2) := by
     rw [hOrderFormula]; exact mul_le_mul' le_rfl hFFormula2
   have hJetSupLe : ∀ k, chartBound5 D (S.w d) (S.δ d) (kleinFourPermute k c) ≤ chartBoundSup D (S.w d) (S.δ d) c := fun k =>
@@ -2935,7 +2935,7 @@ theorem normalized_bound_of_translation (hR : DyadicOcticApproximationBounds) (K
     rw [differential_size_nonneg, coordinate_valuation_le_sup, hMaxEq19, differentialSize, coordinate_valuation_le_sup, hMaxEq19,
       if_pos (show S.w d (kleinFourPermute 3 c 0) = maxVal3 from hc3Eq)]
 
-  obtain ⟨m, hm⟩ : ∃ m, m768693 D (S.δ d) c 3 = m := ⟨_, rfl⟩
+  obtain ⟨m, hm⟩ : ∃ m, scaledDeletedRowMinor D (S.δ d) c 3 = m := ⟨_, rfl⟩
   have hComboVal : S.projectedUnitValuation (-(derivativeBracket D c 0 2 * (c 3 ^ 8 * c 2 * derivativeBracket D c 0 1))) =
       E * (N ^ 8 * N * S.projectedUnitValuation (derivativeBracket D c 0 1)) := by
     rw [Valuation.map_neg, Valuation.map_mul, Valuation.map_mul, Valuation.map_mul, map_pow, h3,
@@ -3041,8 +3041,8 @@ theorem swap_pairs_derivative_identity {K F : Type} [Field K] [Field F] [Algebra
 
 theorem swap_pairs_differential_size {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (δ : F → F) (x : Fin 4 → F) (k : Fin 4) :
-    m768693 D δ (swapPairs3 x) k = m768693 D δ x (k + 2) := by
-  unfold m768693
+    scaledDeletedRowMinor D δ (swapPairs3 x) k = scaledDeletedRowMinor D δ x (k + 2) := by
+  unfold scaledDeletedRowMinor
   congr 1
   fin_cases k <;>
     simp [deletedRowDerivativeMinor, Matrix.det_fin_three, swapPairs3, Fin.succAbove, Fin.lt_def] <;> ring
@@ -3111,11 +3111,11 @@ theorem selected_frame_bound_of_translation (hR : DyadicOcticApproximationBounds
     (hq : IsAdmissibleBlock D S.projectedUnitValuation S.δ0 (selectedColumn a (algebraMap K F z) q))
     (hPrimaryLe : primaryBoundSquared D S.projectedUnitValuation S.δ0 (selectedColumn a (algebraMap K F z) q) ≤
       (S.projectedUnitValuation 2 * (firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) * normalizedBracketSup D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q)) ^ 2) ^ 2)
-    (hSymbolLe2 : selectedSecondaryBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) = o153732 D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) * normalizedBracketSup D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q)) :
+    (hSymbolLe2 : selectedSecondaryBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) = normalizedBracketPairMax D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) * normalizedBracketSup D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q)) :
     ∀ d s, IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (q.1, s)) →
       ¬ primaryBoundSquared D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (q.1, s)) ≤
         (S.w d 2 * (firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) (q.1, s)) * normalizedBracketSup D (S.w d) (selectedColumn a (algebraMap K F z) (q.1, s))) ^ 2) ^ 2 →
-      o153732 D (S.w d) (selectedColumn a (algebraMap K F z) q) * normalizedBracketSup D (S.w d) (selectedColumn a (algebraMap K F z) q) ≤
+      normalizedBracketPairMax D (S.w d) (selectedColumn a (algebraMap K F z) q) * normalizedBracketSup D (S.w d) (selectedColumn a (algebraMap K F z) q) ≤
         max (chartBoundSup D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (q.1, s))) (S.projectedUnitValuation 2 * X) := by
   intro d s hBadBound2 hCoordCond
   have hζ : (algebraMap K F z) ^ 8 = -1 := by rw [← map_pow, hz, map_neg, map_one]
@@ -3132,7 +3132,7 @@ theorem selected_frame_bound_of_translation (hR : DyadicOcticApproximationBounds
   refine le_trans ?_ (le_max_left _ _)
   set c := selectedColumn a (algebraMap K F z) q with hcEq
   have h4 : S.projectedUnitValuation 4 = S.projectedUnitValuation 2 ^ 2 := by rw [← map_pow]; norm_num
-  have hScaledSqLtProduct : S.projectedUnitValuation 4 * (firstPairMaxRatio S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c) ^ 2 < o153732 D S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c := by
+  have hScaledSqLtProduct : S.projectedUnitValuation 4 * (firstPairMaxRatio S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c) ^ 2 < normalizedBracketPairMax D S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c := by
     rw [← hSymbolLe2, h4, pow_two, mul_assoc]
     exact lt_of_le_of_lt (mul_le_mul_right hA _) hMainLt
   have hMaxPos9 : maxCoordValuation S.projectedUnitValuation c ≠ 0 := by
@@ -3196,7 +3196,7 @@ theorem oriented_selection_bound2 (hR : DyadicOcticApproximationBounds) (hC : Ch
     (q : Fin 3 × Bool) (hq : IsAdmissibleBlock D S.projectedUnitValuation S.δ0 (selectedColumn a (algebraMap K F z) q))
     (hPrimaryLe : primaryBoundSquared D S.projectedUnitValuation S.δ0 (selectedColumn a (algebraMap K F z) q) ≤
       (S.projectedUnitValuation 2 * (firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) * normalizedBracketSup D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q)) ^ 2) ^ 2)
-    (hSymbolLe2 : selectedSecondaryBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) = o153732 D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) * normalizedBracketSup D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q)) :
+    (hSymbolLe2 : selectedSecondaryBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) = normalizedBracketPairMax D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) * normalizedBracketSup D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q)) :
     ∃ (g : F) (k : ℕ), 0 < k ∧ S.projectedUnitValuation g * maxCoordValuation S.projectedUnitValuation a ^ k = selectedSecondaryBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) ∧
       ∀ d, S.w d g * maxCoordValuation (S.w d) a ^ k ≤ max (selectedSecondaryBound D (S.w d) (S.δ d) a (algebraMap K F z)) (S.projectedUnitValuation 2 * X) := by
   exact selection_with_differential_bound hC hT K F D S a z X hz hs hB hMainLt q hq hPrimaryLe hSymbolLe2
@@ -3296,8 +3296,8 @@ theorem erase_order_derivative_size {K F : Type} [Field K] [Field F] [Algebra K 
 
 theorem erase_order_differential_size {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (v : Valuation F Γ) (x : Fin 4 → F) :
-    eraseOrder2 (o153732 D v x) = o153732 D (v.map eraseOrder2 erase_order_monotone2) x := by
-  unfold o153732
+    eraseOrder2 (normalizedBracketPairMax D v x) = normalizedBracketPairMax D (v.map eraseOrder2 erase_order_monotone2) x := by
+  unfold normalizedBracketPairMax
   rw [map_div₀, map_pow, erase_order_monotone2.map_max, erase_order_coordinate_sup]
   rfl
 
@@ -3480,7 +3480,7 @@ theorem differential_dim_comparison {K F : Type} [Field K] [Field F] [Algebra K 
 def frameDifferentialSize {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (δ : F → F) (b : Fin 4 → F) : F :=
   derivativeBracket D b 1 3 ^ 2 * (16 * (b 0 ^ 7 * δ (b 0) + b 3 ^ 7 * δ (b 3) - b 1 ^ 7 * δ (b 1) - b 2 ^ 7 * δ (b 2)) ^ 2 - octicDifference b * (b 0 ^ 8 - b 2 ^ 8)) / (b 0 ^ 7 * b 2 ^ 14) -
-    8 * (b 0 ^ 7 * δ (b 0) + b 3 ^ 7 * δ (b 3) - b 1 ^ 7 * δ (b 1) - b 2 ^ 7 * δ (b 2)) * m768693 D δ b 2 * derivativeBracket D b 1 3 / b 2 ^ 14
+    8 * (b 0 ^ 7 * δ (b 0) + b 3 ^ 7 * δ (b 3) - b 1 ^ 7 * δ (b 1) - b 2 ^ 7 * δ (b 2)) * scaledDeletedRowMinor D δ b 2 * derivativeBracket D b 1 3 / b 2 ^ 14
 
 namespace QuarticEstimates
 
@@ -3546,7 +3546,7 @@ theorem frame_differential_size_eq {K F : Type} [Field K] [Field F] [Algebra K F
         + 16 * b 2 ^ 7 * b 3 * D (b 2) * D (b 3) * δ (b 1) ^ 2
         - 16 * b 3 ^ 8 * D (b 1) ^ 2 * δ (b 3) ^ 2
         ) * ((b 0 ^ 8 + b 3 ^ 8) - (b 1 ^ 8 + b 2 ^ 8))) / (b 0 ^ 7 * b 2 ^ 14) := by
-    simp only [firstChartExpression, secondChartExpression, frameDifferentialSize, m768693, deletedRowDerivativeMinor, derivativeBracket, octicDifference, Matrix.det_fin_three,
+    simp only [firstChartExpression, secondChartExpression, frameDifferentialSize, scaledDeletedRowMinor, deletedRowDerivativeMinor, derivativeBracket, octicDifference, Matrix.det_fin_three,
       Matrix.of_apply, Function.comp_apply, hSucc00, hSkipZeroOneEqTwo, hSkipZeroTwoEqThree, hSkipTwoZeroEqZero, hSucc21, hSucc22, Matrix.cons_val_zero,
       Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
     field_simp
@@ -3706,7 +3706,7 @@ theorem frame_coordinate_error_bound {K F : Type} [Field K] [Field F] [Algebra K
     rw [div_mul_cancel₀ _ (pow_ne_zero 2 hNNe13.ne')]
     exact Finset.le_sup (f := fun q : Fin 4 × Fin 4 => v (derivativeBracket D b q.1 q.2))
       (Finset.mem_univ (1, 3))
-  have hmi : v (m768693 D δ b 2) ≤ normalizedBracketSup D v b * maxCoordValuation v b ^ 3 := by
+  have hmi : v (scaledDeletedRowMinor D δ b 2) ≤ normalizedBracketSup D v b * maxCoordValuation v b ^ 3 := by
     have h := (Finset.le_sup (f := normalizedCubicMinor D v δ b) (Finset.mem_univ 2)).trans hjm
     unfold normalizedCubicMinor at h
     rwa [div_le_iff₀ (pow_pos hNNe13 3)] at h
@@ -3912,7 +3912,7 @@ theorem reindex_derivative_bound {K F : Type} [Field K] [Field F] [Algebra K F] 
 
 theorem reindex_differential_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (δ : F → F) (b : Fin 4 → F) : firstChartExpression D δ ![b 0, b 2, b 1, b 3] = firstChartExpression D δ b := by
-  simp [firstChartExpression, m768693, deletedRowDerivativeMinor, derivativeBracket, Matrix.det_fin_three, Fin.succAbove]
+  simp [firstChartExpression, scaledDeletedRowMinor, deletedRowDerivativeMinor, derivativeBracket, Matrix.det_fin_three, Fin.succAbove]
   ring
 
 theorem valuation_frame_comparison {F : Type} [Field F] (v : Valuation F Γ) (b c : Fin 4 → F)
@@ -4192,26 +4192,26 @@ theorem frame_scale_derivative_bound {K F : Type} [Field K] [Field F] [Algebra K
     (v : Valuation F Γ) (δ δ' : F → F) (φ : F) (x : Fin 4 → F)
     (hφ : ∀ i, v (δ' (x i) - δ (x i) - φ * D (x i)) ≤ v 2 * v (x i))
     (hN : maxCoordValuation v x ≠ 0) (h2 : v 2 ≤ 1) (hjm : normalizedCubicMinorSup D v δ x ≤ normalizedBracketSup D v x) (k : Fin 4) :
-    v (m768693 D δ x k ^ 2 - m768693 D δ' x k ^ 2) ≤ v 8 * normalizedBracketSup D v x ^ 2 * maxCoordValuation v x ^ 6 := by
+    v (scaledDeletedRowMinor D δ x k ^ 2 - scaledDeletedRowMinor D δ' x k ^ 2) ≤ v 8 * normalizedBracketSup D v x ^ 2 * maxCoordValuation v x ^ 6 := by
   have hB := differential_size_div_bound D v δ δ' φ x hφ k
   have hMulLe33 : v 8 ≤ 1 := by
     rw [show (8 : F) = 2 ^ 3 by norm_num, map_pow]; exact pow_le_one' h2 3
-  have hm : v (m768693 D δ x k) ≤ normalizedBracketSup D v x * maxCoordValuation v x ^ 3 := by
+  have hm : v (scaledDeletedRowMinor D δ x k) ≤ normalizedBracketSup D v x * maxCoordValuation v x ^ 3 := by
     have h1 : normalizedCubicMinor D v δ x k ≤ normalizedCubicMinorSup D v δ x := Finset.le_sup (f := normalizedCubicMinor D v δ x) (Finset.mem_univ k)
-    have h3 : v (m768693 D δ x k) = normalizedCubicMinor D v δ x k * maxCoordValuation v x ^ 3 := by
+    have h3 : v (scaledDeletedRowMinor D δ x k) = normalizedCubicMinor D v δ x k * maxCoordValuation v x ^ 3 := by
       unfold normalizedCubicMinor; rw [div_mul_cancel₀ _ (pow_ne_zero 3 hN)]
     rw [h3]; exact mul_le_mul_left (h1.trans hjm) _
-  have hd : v (m768693 D δ' x k - m768693 D δ x k) ≤ normalizedBracketSup D v x * maxCoordValuation v x ^ 3 :=
+  have hd : v (scaledDeletedRowMinor D δ' x k - scaledDeletedRowMinor D δ x k) ≤ normalizedBracketSup D v x * maxCoordValuation v x ^ 3 :=
     hB.trans (mul_le_of_le_one_left' hMulLe33)
-  have hs : v (m768693 D δ x k + m768693 D δ' x k) ≤ normalizedBracketSup D v x * maxCoordValuation v x ^ 3 := by
-    have e : m768693 D δ x k + m768693 D δ' x k = 2 * m768693 D δ x k + (m768693 D δ' x k - m768693 D δ x k) := by ring
+  have hs : v (scaledDeletedRowMinor D δ x k + scaledDeletedRowMinor D δ' x k) ≤ normalizedBracketSup D v x * maxCoordValuation v x ^ 3 := by
+    have e : scaledDeletedRowMinor D δ x k + scaledDeletedRowMinor D δ' x k = 2 * scaledDeletedRowMinor D δ x k + (scaledDeletedRowMinor D δ' x k - scaledDeletedRowMinor D δ x k) := by ring
     rw [e]
     refine (Valuation.map_add v _ _).trans (max_le ?_ hd)
     rw [map_mul]; exact (mul_le_of_le_one_left' h2).trans hm
-  have e : m768693 D δ x k ^ 2 - m768693 D δ' x k ^ 2 =
-      (m768693 D δ x k - m768693 D δ' x k) * (m768693 D δ x k + m768693 D δ' x k) := by ring
+  have e : scaledDeletedRowMinor D δ x k ^ 2 - scaledDeletedRowMinor D δ' x k ^ 2 =
+      (scaledDeletedRowMinor D δ x k - scaledDeletedRowMinor D δ' x k) * (scaledDeletedRowMinor D δ x k + scaledDeletedRowMinor D δ' x k) := by ring
   rw [e, map_mul, Valuation.map_sub_swap]
-  calc v (m768693 D δ' x k - m768693 D δ x k) * v (m768693 D δ x k + m768693 D δ' x k)
+  calc v (scaledDeletedRowMinor D δ' x k - scaledDeletedRowMinor D δ x k) * v (scaledDeletedRowMinor D δ x k + scaledDeletedRowMinor D δ' x k)
         ≤ (v 8 * (normalizedBracketSup D v x * maxCoordValuation v x ^ 3)) * (normalizedBracketSup D v x * maxCoordValuation v x ^ 3) := mul_le_mul' hB hs
     _ = v 8 * normalizedBracketSup D v x ^ 2 * maxCoordValuation v x ^ 6 := by
         simp only [pow_succ, pow_zero, one_mul]; ac_rfl
@@ -4229,17 +4229,17 @@ theorem bound_of_inverse_seventh_power (N E e M R : Γ) (hR : R * N ^ 7 = 1) (hM
 
 theorem inverse_scale_differential_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (v : Valuation F Γ) (δ δ' : F → F) (x : Fin 4 → F) :
-    v (firstChartExpression D δ x - firstChartExpression D δ' x) = v (m768693 D δ x 0 ^ 2 - m768693 D δ' x 0 ^ 2) * (v (x 0) ^ 7)⁻¹ := by
-  have e : firstChartExpression D δ x - firstChartExpression D δ' x = (m768693 D δ x 0 ^ 2 - m768693 D δ' x 0 ^ 2) * (x 0 ^ 7)⁻¹ := by
+    v (firstChartExpression D δ x - firstChartExpression D δ' x) = v (scaledDeletedRowMinor D δ x 0 ^ 2 - scaledDeletedRowMinor D δ' x 0 ^ 2) * (v (x 0) ^ 7)⁻¹ := by
+  have e : firstChartExpression D δ x - firstChartExpression D δ' x = (scaledDeletedRowMinor D δ x 0 ^ 2 - scaledDeletedRowMinor D δ' x 0 ^ 2) * (x 0 ^ 7)⁻¹ := by
     unfold firstChartExpression; ring
   rw [e, map_mul, map_inv₀, map_pow]
 
 theorem frame_scale_error_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (v : Valuation F Γ) (δ δ' : F → F) (x : Fin 4 → F) :
     v (secondChartExpression D δ x - secondChartExpression D δ' x) =
-      v (m768693 D δ x 2 ^ 2 - m768693 D δ' x 2 ^ 2) * (v (x 0) ^ 7 / v (x 2) ^ 14) := by
+      v (scaledDeletedRowMinor D δ x 2 ^ 2 - scaledDeletedRowMinor D δ' x 2 ^ 2) * (v (x 0) ^ 7 / v (x 2) ^ 14) := by
   have e : secondChartExpression D δ x - secondChartExpression D δ' x =
-      (m768693 D δ x 2 ^ 2 - m768693 D δ' x 2 ^ 2) * (x 0 ^ 7 / x 2 ^ 14) := by
+      (scaledDeletedRowMinor D δ x 2 ^ 2 - scaledDeletedRowMinor D δ' x 2 ^ 2) * (x 0 ^ 7 / x 2 ^ 14) := by
     unfold secondChartExpression; ring
   rw [e, map_mul, map_div₀, map_pow, map_pow]
 
@@ -4322,21 +4322,21 @@ theorem selected_frame_scale_bound (hR : DyadicOcticApproximationBounds) (hC : C
 
 theorem dominant_coordinate_derivative_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (δ δ' : F → F) (φ : F) (c : Fin 4 → F) :
-    m768693 D δ' c 2 - m768693 D δ c 2 = 4 * ((δ' (c 0) - δ (c 0) - φ * D (c 0)) * derivativeBracket D c 1 3 -
+    scaledDeletedRowMinor D δ' c 2 - scaledDeletedRowMinor D δ c 2 = 4 * ((δ' (c 0) - δ (c 0) - φ * D (c 0)) * derivativeBracket D c 1 3 -
       (δ' (c 1) - δ (c 1) - φ * D (c 1)) * derivativeBracket D c 0 3 +
       (δ' (c 3) - δ (c 3) - φ * D (c 3)) * derivativeBracket D c 0 1) := by
   have h0 : (2 : Fin 4).succAbove 0 = 0 := rfl
   have h1 : (2 : Fin 4).succAbove 1 = 1 := rfl
   have h2 : (2 : Fin 4).succAbove 2 = 3 := rfl
-  simp [m768693, deletedRowDerivativeMinor, derivativeBracket, Matrix.det_fin_three, h0, h1, h2]
+  simp [scaledDeletedRowMinor, deletedRowDerivativeMinor, derivativeBracket, Matrix.det_fin_three, h0, h1, h2]
   ring
 
 theorem dominant_pair_differential_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
-    (δ : F → F) (c : Fin 4 → F) : m768693 D δ (swapPairs3 c) 0 = m768693 D δ c 2 := by
+    (δ : F → F) (c : Fin 4 → F) : scaledDeletedRowMinor D δ (swapPairs3 c) 0 = scaledDeletedRowMinor D δ c 2 := by
   have h0 : (2 : Fin 4).succAbove 0 = 0 := rfl
   have h1 : (2 : Fin 4).succAbove 1 = 1 := rfl
   have h2 : (2 : Fin 4).succAbove 2 = 3 := rfl
-  unfold m768693
+  unfold scaledDeletedRowMinor
   congr 1
   simp [deletedRowDerivativeMinor, swapPairs3, Matrix.det_fin_three, h0, h1, h2]
   ring
@@ -4436,9 +4436,9 @@ theorem selected_dominant_pair_bound (hR : DyadicOcticApproximationBounds) (hC :
     unfold normalizedFirstMinor at hpn
     rw [← div_mul_cancel₀ (S.projectedUnitValuation (derivativeBracket D c 0 1)) (pow_ne_zero 2 hNNe13)]
     exact mul_le_mul' hpn.le le_rfl
-  have hm : S.projectedUnitValuation (m768693 D S.δ0 c 2) ≤ firstPairMaxRatio S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c * maxCoordValuation S.projectedUnitValuation c ^ 3 := by
+  have hm : S.projectedUnitValuation (scaledDeletedRowMinor D S.δ0 c 2) ≤ firstPairMaxRatio S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c * maxCoordValuation S.projectedUnitValuation c ^ 3 := by
     unfold normalizedCubicMinor at hmn
-    rw [← div_mul_cancel₀ (S.projectedUnitValuation (m768693 D S.δ0 c 2)) (pow_ne_zero 3 hNNe13)]
+    rw [← div_mul_cancel₀ (S.projectedUnitValuation (scaledDeletedRowMinor D S.δ0 c 2)) (pow_ne_zero 3 hNNe13)]
     exact mul_le_mul' hmn.le le_rfl
   obtain ⟨φ, hφ⟩ := S.compat d
   have hφ' : ∀ g, S.projectedUnitValuation (S.δ d g - S.δ0 g - φ * D g) ≤ S.projectedUnitValuation 2 * S.projectedUnitValuation g := fun g => by
@@ -4463,20 +4463,20 @@ theorem selected_dominant_pair_bound (hR : DyadicOcticApproximationBounds) (hC :
   have hEightLe5 : S.projectedUnitValuation 8 ≤ 1 := by
     rw [hMulLe33, hValFourEqTwoMulTwo]
     exact mul_le_one' (mul_le_one' hValTwoLeOne hValTwoLeOne) hValTwoLeOne
-  have hdm : S.projectedUnitValuation (m768693 D (S.δ d) c 2 - m768693 D S.δ0 c 2) ≤
+  have hdm : S.projectedUnitValuation (scaledDeletedRowMinor D (S.δ d) c 2 - scaledDeletedRowMinor D S.δ0 c 2) ≤
       S.projectedUnitValuation 8 * (firstPairMaxRatio S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c * maxCoordValuation S.projectedUnitValuation c ^ 3) := by
     rw [dominant_coordinate_derivative_bound D S.δ0 (S.δ d) φ c, map_mul, hMulLe33, mul_assoc]
     refine mul_le_mul' le_rfl ?_
     exact Valuation.map_add_le _ (Valuation.map_sub_le _ (hSmallCoordImp 0 1 3 hComboVal) (hSmallCoordImp 1 0 3 hM1)) hTripleBound5
-  have hm' : S.projectedUnitValuation (m768693 D (S.δ d) c 2) ≤ firstPairMaxRatio S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c * maxCoordValuation S.projectedUnitValuation c ^ 3 := by
-    have e : m768693 D (S.δ d) c 2 = m768693 D S.δ0 c 2 + (m768693 D (S.δ d) c 2 - m768693 D S.δ0 c 2) := by ring
+  have hm' : S.projectedUnitValuation (scaledDeletedRowMinor D (S.δ d) c 2) ≤ firstPairMaxRatio S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c * maxCoordValuation S.projectedUnitValuation c ^ 3 := by
+    have e : scaledDeletedRowMinor D (S.δ d) c 2 = scaledDeletedRowMinor D S.δ0 c 2 + (scaledDeletedRowMinor D (S.δ d) c 2 - scaledDeletedRowMinor D S.δ0 c 2) := by ring
     rw [e]
     exact Valuation.map_add_le _ hm (le_trans hdm (mul_le_of_le_one_left' hEightLe5))
-  have hsq : S.projectedUnitValuation (m768693 D S.δ0 c 2 ^ 2 - m768693 D (S.δ d) c 2 ^ 2) ≤
+  have hsq : S.projectedUnitValuation (scaledDeletedRowMinor D S.δ0 c 2 ^ 2 - scaledDeletedRowMinor D (S.δ d) c 2 ^ 2) ≤
       S.projectedUnitValuation 8 * (firstPairMaxRatio S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c * maxCoordValuation S.projectedUnitValuation c ^ 3) *
         (firstPairMaxRatio S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c * maxCoordValuation S.projectedUnitValuation c ^ 3) := by
-    have e : m768693 D S.δ0 c 2 ^ 2 - m768693 D (S.δ d) c 2 ^ 2 =
-        -(m768693 D (S.δ d) c 2 - m768693 D S.δ0 c 2) * (m768693 D S.δ0 c 2 + m768693 D (S.δ d) c 2) := by ring
+    have e : scaledDeletedRowMinor D S.δ0 c 2 ^ 2 - scaledDeletedRowMinor D (S.δ d) c 2 ^ 2 =
+        -(scaledDeletedRowMinor D (S.δ d) c 2 - scaledDeletedRowMinor D S.δ0 c 2) * (scaledDeletedRowMinor D S.δ0 c 2 + scaledDeletedRowMinor D (S.δ d) c 2) := by ring
     rw [e, map_mul, Valuation.map_neg]
     exact mul_le_mul' hdm (Valuation.map_add_le _ hm hm')
   have hFactor62 : selectedSecondaryBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) =
@@ -4491,7 +4491,7 @@ theorem selected_dominant_pair_bound (hR : DyadicOcticApproximationBounds) (hC :
     rw [hMulLe33, hValFourEqTwoMulTwo, mul_assoc, mul_assoc]
     refine mul_le_mul' le_rfl ?_
     exact le_trans (mul_le_of_le_one_left' hValTwoLeOne) hXE.le
-  have hScaledSquareDiffLt : S.projectedUnitValuation ((m768693 D S.δ0 c 2 ^ 2 - m768693 D (S.δ d) c 2 ^ 2) / c 2 ^ 7) <
+  have hScaledSquareDiffLt : S.projectedUnitValuation ((scaledDeletedRowMinor D S.δ0 c 2 ^ 2 - scaledDeletedRowMinor D (S.δ d) c 2 ^ 2) / c 2 ^ 7) <
       S.projectedUnitValuation (differentialSize D S.projectedUnitValuation S.δ0 (kleinFourPermute pivot12 c)) := by
     rw [map_div₀, map_pow, hTwoMax, div_lt_iff₀ (pow_pos hNormCPos 7)]
     have hPowBound44 : maxCoordValuation S.projectedUnitValuation c ^ 6 = maxCoordValuation S.projectedUnitValuation c ^ 3 * maxCoordValuation S.projectedUnitValuation c ^ 3 := pow_add _ 3 3
@@ -4511,7 +4511,7 @@ theorem selected_dominant_pair_bound (hR : DyadicOcticApproximationBounds) (hC :
       rw [if_neg hZeroLtMax, if_pos hValC2EqNorm]
     rw [f1, f1]
     have e : secondChartExpression D S.δ0 c - secondChartExpression D (S.δ d) c =
-        (c 0 / c 2) ^ 7 * ((m768693 D S.δ0 c 2 ^ 2 - m768693 D (S.δ d) c 2 ^ 2) / c 2 ^ 7) := by
+        (c 0 / c 2) ^ 7 * ((scaledDeletedRowMinor D S.δ0 c 2 ^ 2 - scaledDeletedRowMinor D (S.δ d) c 2 ^ 2) / c 2 ^ 7) := by
       have hC2NeZero : c 2 ≠ 0 := hMatched15.ne 2
       unfold secondChartExpression
       field_simp
@@ -4532,7 +4532,7 @@ theorem selected_dominant_pair_bound (hR : DyadicOcticApproximationBounds) (hC :
       rw [if_pos hTransformedC0ValEqNorm]
     rw [f1, f1]
     have e : firstChartExpression D S.δ0 (swapPairs3 c) - firstChartExpression D (S.δ d) (swapPairs3 c) =
-        (m768693 D S.δ0 c 2 ^ 2 - m768693 D (S.δ d) c 2 ^ 2) / swapPairs3 c 0 ^ 7 := by
+        (scaledDeletedRowMinor D S.δ0 c 2 ^ 2 - scaledDeletedRowMinor D (S.δ d) c 2 ^ 2) / swapPairs3 c 0 ^ 7 := by
       unfold firstChartExpression
       rw [dominant_pair_differential_bound, dominant_pair_differential_bound]
       ring
@@ -4626,12 +4626,12 @@ theorem valuation_two_factor_bound {F : Type} [Field F] (v : Valuation F Γ) (P 
 
 theorem derivative_linear_combination_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (δ : F → F) (c : Fin 4 → F) :
-    m768693 D δ (kleinFourPermute 1 c) 2 =
+    scaledDeletedRowMinor D δ (kleinFourPermute 1 c) 2 =
         4 * (δ (c 1) * derivativeBracket D c 0 2 - δ (c 0) * derivativeBracket D c 1 2 + δ (c 2) * derivativeBracket D c 1 0) ∧
-      m768693 D δ (kleinFourPermute 3 c) 0 =
+      scaledDeletedRowMinor D δ (kleinFourPermute 3 c) 0 =
         4 * (δ (c 1) * derivativeBracket D c 0 2 - δ (c 0) * derivativeBracket D c 1 2 + δ (c 2) * derivativeBracket D c 1 0) := by
   constructor <;>
-  · unfold m768693 deletedRowDerivativeMinor
+  · unfold scaledDeletedRowMinor deletedRowDerivativeMinor
     simp only [Matrix.det_fin_three, Matrix.of_apply]
     simp [kleinFourPermute, swapPairs3, Fin.succAbove, derivativeBracket, Fin.lt_def]
     left; ring
@@ -4878,7 +4878,7 @@ theorem selected_weighted_coordinate_bound (hR : DyadicOcticApproximationBounds)
         _ = _ := by simp only [pow_succ, pow_zero, one_mul]; ac_rfl
     have hm := (derivative_linear_combination_bound D S.δ0 c).1
     have hPairMaxLt := (derivative_linear_combination_bound D (S.δ d) c).1
-    have ht : S.projectedUnitValuation (m768693 D S.δ0 (kleinFourPermute 1 c) 2 - m768693 D (S.δ d) (kleinFourPermute 1 c) 2) ≤
+    have ht : S.projectedUnitValuation (scaledDeletedRowMinor D S.δ0 (kleinFourPermute 1 c) 2 - scaledDeletedRowMinor D (S.δ d) (kleinFourPermute 1 c) 2) ≤
         S.projectedUnitValuation 2 ^ 3 * (firstPairMaxRatio S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c * maxCoordValuation S.projectedUnitValuation c ^ 3) := by
       rw [hm, hPairMaxLt]; exact hDeltaComparison
     obtain ⟨hNoDense, hIotaTwo2⟩ := weighted_bound_with_coordinate (S.projectedUnitValuation 2) (firstPairMaxRatio S.projectedUnitValuation c) (normalizedBracketSup D S.projectedUnitValuation c) (maxCoordValuation S.projectedUnitValuation c)
@@ -4907,7 +4907,7 @@ theorem selected_weighted_coordinate_bound (hR : DyadicOcticApproximationBounds)
         _ = _ := by simp only [pow_succ, pow_zero, one_mul]; ac_rfl
     have hm := (derivative_linear_combination_bound D S.δ0 c).2
     have hPairMaxLt := (derivative_linear_combination_bound D (S.δ d) c).2
-    have ht : S.projectedUnitValuation (m768693 D S.δ0 (kleinFourPermute 3 c) 0 - m768693 D (S.δ d) (kleinFourPermute 3 c) 0) ≤
+    have ht : S.projectedUnitValuation (scaledDeletedRowMinor D S.δ0 (kleinFourPermute 3 c) 0 - scaledDeletedRowMinor D (S.δ d) (kleinFourPermute 3 c) 0) ≤
         S.projectedUnitValuation 2 ^ 3 * (firstPairMaxRatio S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c * maxCoordValuation S.projectedUnitValuation c ^ 3) := by
       rw [hm, hPairMaxLt]; exact hDeltaComparison
     obtain ⟨hNoDense, hIotaTwo2⟩ := weighted_bound_of_scale (S.projectedUnitValuation 2) (firstPairMaxRatio S.projectedUnitValuation c) (normalizedBracketSup D S.projectedUnitValuation c) (maxCoordValuation S.projectedUnitValuation c)
@@ -5109,18 +5109,18 @@ theorem selection_pair_dim_bound {K F : Type} [Field K] [Field F] [Algebra K F] 
   simp [deletedRowDerivativeMinor, Matrix.det_fin_three, derivativeBracket, Fin.succAbove]; ring
 
 theorem selection_product_dim_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
-    (δ δ' : F → F) (φ : F) (b : Fin 4 → F) : m768693 D δ' b 0 - m768693 D δ b 0 =
+    (δ δ' : F → F) (φ : F) (b : Fin 4 → F) : scaledDeletedRowMinor D δ' b 0 - scaledDeletedRowMinor D δ b 0 =
       4 * ((δ' (b 1) - δ (b 1) - φ * D (b 1)) * derivativeBracket D b 2 3 -
         (δ' (b 2) - δ (b 2) - φ * D (b 2)) * derivativeBracket D b 1 3 +
           (δ' (b 3) - δ (b 3) - φ * D (b 3)) * derivativeBracket D b 1 2) := by
-  simp only [m768693, selection_coordinate_dim_bound, Function.comp]; unfold derivativeBracket; ring
+  simp only [scaledDeletedRowMinor, selection_coordinate_dim_bound, Function.comp]; unfold derivativeBracket; ring
 
 theorem selection_frame_dim_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
-    (δ δ' : F → F) (φ : F) (b : Fin 4 → F) : m768693 D δ' b 2 - m768693 D δ b 2 =
+    (δ δ' : F → F) (φ : F) (b : Fin 4 → F) : scaledDeletedRowMinor D δ' b 2 - scaledDeletedRowMinor D δ b 2 =
       4 * ((δ' (b 0) - δ (b 0) - φ * D (b 0)) * derivativeBracket D b 1 3 -
         (δ' (b 1) - δ (b 1) - φ * D (b 1)) * derivativeBracket D b 0 3 +
           (δ' (b 3) - δ (b 3) - φ * D (b 3)) * derivativeBracket D b 0 1) := by
-  simp only [m768693, selection_pair_dim_bound, Function.comp]; unfold derivativeBracket; ring
+  simp only [scaledDeletedRowMinor, selection_pair_dim_bound, Function.comp]; unfold derivativeBracket; ring
 
 theorem valuation_triple_bound {F : Type} [Field F] (v : Valuation F Γ) (x y z : F) (B : Γ)
     (hx : v x ≤ B) (hy : v y ≤ B) (hz : v z ≤ B) : v (4 * (x - y + z)) ≤ v 4 * B := by
@@ -5187,8 +5187,8 @@ theorem reindex_frame_size_eq {K F : Type} [Field K] [Field F] [Algebra K F] (D 
     · exact h
     · rw [← h, mul_zero] at hg; exact absurd hg (not_lt.mpr zero_le')
   have hFourVal3 : v 4 = v 2 ^ 2 := by rw [← map_pow]; norm_num
-  set m := m768693 D δ b 2
-  set m' := m768693 D δ' b 2
+  set m := scaledDeletedRowMinor D δ b 2
+  set m' := scaledDeletedRowMinor D δ' b 2
   set R := derivativeBracket D b 1 3 * (b 2 ^ 8 * b 3 * derivativeBracket D b 0 1 + octicDifference b * b 0 * derivativeBracket D b 1 3)
   have e : secondChartExpression D δ b = (b 0 ^ 7 * m ^ 2 + R) / b 2 ^ 14 := rfl
   have e' : secondChartExpression D δ' b = (b 0 ^ 7 * m' ^ 2 + R) / b 2 ^ 14 := rfl
@@ -5260,8 +5260,8 @@ theorem reindex_differential_size_eq {K F : Type} [Field K] [Field F] [Algebra K
     · exact h
     · rw [← h, mul_zero] at hg; exact absurd hg (not_lt.mpr zero_le')
   have hFourVal3 : v 4 = v 2 ^ 2 := by rw [← map_pow]; norm_num
-  set m := m768693 D δ b 0
-  set m' := m768693 D δ' b 0
+  set m := scaledDeletedRowMinor D δ b 0
+  set m' := scaledDeletedRowMinor D δ' b 0
   set R := b 1 * b 2 * derivativeBracket D b 1 3 * derivativeBracket D b 2 3
   have e : firstChartExpression D δ b = (1 * m ^ 2 + R) / b 0 ^ 7 := by rw [one_mul]; rfl
   have e' : firstChartExpression D δ' b = (1 * m' ^ 2 + R) / b 0 ^ 7 := by rw [one_mul]; rfl
@@ -5397,7 +5397,7 @@ theorem selected_reindex_error_bound (hR : DyadicOcticApproximationBounds) (hC :
   have hComboNormEqTDivNSq : normalizedBracketSup D S.projectedUnitValuation c = T / N ^ 2 := by unfold normalizedBracketSup; rw [hN]
   have hComboNormAEqSupDivNSq : normalizedBracketSup D S.projectedUnitValuation a = comboValSup / N ^ 2 := rfl
   have hpn : normalizedFirstMinor D S.projectedUnitValuation c = S.projectedUnitValuation (derivativeBracket D c 0 1) / N ^ 2 := by unfold normalizedFirstMinor; rw [hN]
-  have hmn : normalizedCubicMinor D S.projectedUnitValuation S.δ0 c 2 = S.projectedUnitValuation (m768693 D S.δ0 c 2) / N ^ 3 := by unfold normalizedCubicMinor; rw [hN]
+  have hmn : normalizedCubicMinor D S.projectedUnitValuation S.δ0 c 2 = S.projectedUnitValuation (scaledDeletedRowMinor D S.δ0 c 2) / N ^ 3 := by unfold normalizedCubicMinor; rw [hN]
   have hu : (firstPairMaxRatio S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c) ^ 2 ≤
       max (normalizedFirstMinor D S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation a) (normalizedCubicMinor D S.projectedUnitValuation S.δ0 c 2 ^ 2) := by
     have hFLe7 : normalizedBracketSup D S.projectedUnitValuation c ≤ normalizedBracketSup D S.projectedUnitValuation a := by
@@ -5422,7 +5422,7 @@ theorem selected_reindex_error_bound (hR : DyadicOcticApproximationBounds) (hC :
         _ = N ^ 2 * (S.projectedUnitValuation (derivativeBracket D c 0 1) * T) := by simp only [pow_succ, pow_zero, one_mul]; ac_rfl
         _ ≤ N ^ 2 * (X * N ^ 4) := mul_le_mul_right hX2 _
         _ = X * N ^ 6 := by simp only [pow_succ, pow_zero, one_mul]; ac_rfl
-    · have h' : s * T ≤ S.projectedUnitValuation (m768693 D S.δ0 c 2) :=
+    · have h' : s * T ≤ S.projectedUnitValuation (scaledDeletedRowMinor D S.δ0 c 2) :=
         (div_le_div_iff_of_pos_right (pow_pos hNPos54 3)).mp h
       have hRightTermBound := (le_max_right _ _).trans hMaxComboEq
       rw [hmn, div_pow, ← pow_mul, div_le_iff₀ (pow_pos hNPos54 _)] at hRightTermBound
@@ -5600,14 +5600,14 @@ theorem derivation_quartic_sum {K F : Type} [Field K] [Field F] [Algebra K F] (D
     (δ : F → F) (b : Fin 4 → F) (hE : b 0 ^ 8 + b 3 ^ 8 = b 1 ^ 8 + b 2 ^ 8) (h0 : b 0 ≠ 0)
     (h2 : b 2 ≠ 0) (hMulLe33 : (8 : F) ≠ 0) :
     firstChartExpression D δ b - secondChartExpression D δ b = (derivativeBracket D b 1 3 ^ 2 * (quarticDifferential δ b ^ 2 - octicDifference b * (b 0 ^ 8 - b 2 ^ 8)) -
-      2 * b 0 ^ 7 * quarticDifferential δ b * m768693 D δ b 2 * derivativeBracket D b 1 3) / (b 0 ^ 7 * b 2 ^ 14) := by
+      2 * b 0 ^ 7 * quarticDifferential δ b * scaledDeletedRowMinor D δ b 2 * derivativeBracket D b 1 3) / (b 0 ^ 7 * b 2 ^ 14) := by
   have hD := octic_frame_derivative_identity D b hE
   have hDerivErr : b 0 ^ 7 * D (b 0) + b 3 ^ 7 * D (b 3) - b 1 ^ 7 * D (b 1) - b 2 ^ 7 * D (b 2) = 0 := by
     rcases mul_eq_zero.mp hD with h | h
     · exact absurd h hMulLe33
     · exact h
-  have hI2 : b 0 ^ 7 * m768693 D δ b 2 + b 2 ^ 7 * m768693 D δ b 0 = quarticDifferential δ b * derivativeBracket D b 1 3 := by
-    simp only [m768693, deletedRowDerivativeMinor, Matrix.det_fin_three, Matrix.of_apply, Function.comp_apply, derivativeBracket,
+  have hI2 : b 0 ^ 7 * scaledDeletedRowMinor D δ b 2 + b 2 ^ 7 * scaledDeletedRowMinor D δ b 0 = quarticDifferential δ b * derivativeBracket D b 1 3 := by
+    simp only [scaledDeletedRowMinor, deletedRowDerivativeMinor, Matrix.det_fin_three, Matrix.of_apply, Function.comp_apply, derivativeBracket,
       quarticDifferential]
     simp [Fin.succAbove, Fin.lt_def]
     linear_combination (4 * (D (b 1) * δ (b 3) - D (b 3) * δ (b 1))) * hE -
@@ -5615,14 +5615,14 @@ theorem derivation_quartic_sum {K F : Type} [Field K] [Field F] [Algebra K F] (D
   have hP : b 1 * b 2 ^ 7 * derivativeBracket D b 2 3 - b 0 ^ 7 * b 3 * derivativeBracket D b 0 1 = octicDifference b * derivativeBracket D b 1 3 := by
     simp only [derivativeBracket, octicDifference]
     linear_combination (-(b 1 * D (b 3))) * hE + (b 1 * b 3) * hDerivErr
-  have hA : firstChartExpression D δ b * b 0 ^ 7 = m768693 D δ b 0 ^ 2 + b 1 * b 2 * derivativeBracket D b 1 3 * derivativeBracket D b 2 3 :=
+  have hA : firstChartExpression D δ b * b 0 ^ 7 = scaledDeletedRowMinor D δ b 0 ^ 2 + b 1 * b 2 * derivativeBracket D b 1 3 * derivativeBracket D b 2 3 :=
     div_mul_cancel₀ _ (pow_ne_zero _ h0)
-  have hB : secondChartExpression D δ b * b 2 ^ 14 = b 0 ^ 7 * m768693 D δ b 2 ^ 2 +
+  have hB : secondChartExpression D δ b * b 2 ^ 14 = b 0 ^ 7 * scaledDeletedRowMinor D δ b 2 ^ 2 +
       derivativeBracket D b 1 3 * (b 2 ^ 8 * b 3 * derivativeBracket D b 0 1 + octicDifference b * b 0 * derivativeBracket D b 1 3) :=
     div_mul_cancel₀ _ (pow_ne_zero _ h2)
   rw [eq_div_iff (by positivity)]
-  linear_combination b 2 ^ 14 * hA - b 0 ^ 7 * hB + ((b 2 ^ 7 * m768693 D δ b 0 +
-    quarticDifferential δ b * derivativeBracket D b 1 3 - b 0 ^ 7 * m768693 D δ b 2) * hI2 + derivativeBracket D b 1 3 * b 2 ^ 8 * hP)
+  linear_combination b 2 ^ 14 * hA - b 0 ^ 7 * hB + ((b 2 ^ 7 * scaledDeletedRowMinor D δ b 0 +
+    quarticDifferential δ b * derivativeBracket D b 1 3 - b 0 ^ 7 * scaledDeletedRowMinor D δ b 2) * hI2 + derivativeBracket D b 1 3 * b 2 ^ 8 * hP)
 
 theorem quartic_differential_of_octic_eq {F : Type} [Field F] (δ : F → F) (b : Fin 4 → F)
     (hE : b 0 ^ 8 + b 3 ^ 8 = b 1 ^ 8 + b 2 ^ 8) :
@@ -5656,10 +5656,10 @@ theorem quartic_sum_derivative_bound {K F : Type} [Field K] [Field F] [Algebra K
 
 theorem quartic_difference_derivative_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (δ : F → F) (b : Fin 4 → F) (hn : maxCoordValuation w b ≠ 0) (k : Fin 4) :
-    w (m768693 D δ b k) ≤ normalizedCubicMinorSup D w δ b * maxCoordValuation w b ^ 3 := by
+    w (scaledDeletedRowMinor D δ b k) ≤ normalizedCubicMinorSup D w δ b * maxCoordValuation w b ^ 3 := by
   have h : normalizedCubicMinor D w δ b k ≤ normalizedCubicMinorSup D w δ b := Finset.le_sup (f := normalizedCubicMinor D w δ b) (Finset.mem_univ k)
   unfold normalizedCubicMinor at h
-  calc w (m768693 D δ b k) = w (m768693 D δ b k) / maxCoordValuation w b ^ 3 * maxCoordValuation w b ^ 3 :=
+  calc w (scaledDeletedRowMinor D δ b k) = w (scaledDeletedRowMinor D δ b k) / maxCoordValuation w b ^ 3 * maxCoordValuation w b ^ 3 :=
         (div_mul_cancel₀ _ (pow_ne_zero _ hn)).symm
     _ ≤ normalizedCubicMinorSup D w δ b * maxCoordValuation w b ^ 3 := mul_le_mul' h le_rfl
 
@@ -5759,7 +5759,7 @@ theorem quartic_error_bound_of_translation (hR : DyadicOcticApproximationBounds)
   have hep : normalizedBracketSup D w b ≤ T := le_max_left _ _
   have hjm : normalizedCubicMinorSup D w δ b ≤ T := le_max_right _ _
   have hnum : w (derivativeBracket D b 1 3 ^ 2 * (quarticDifferential δ b ^ 2 - octicDifference b * (b 0 ^ 8 - b 2 ^ 8)) -
-      2 * b 0 ^ 7 * quarticDifferential δ b * m768693 D δ b 2 * derivativeBracket D b 1 3) ≤ w 2 * T ^ 2 * n ^ 20 := by
+      2 * b 0 ^ 7 * quarticDifferential δ b * scaledDeletedRowMinor D δ b 2 * derivativeBracket D b 1 3) ≤ w 2 * T ^ 2 * n ^ 20 := by
     refine Valuation.map_sub_le _ ?_ ?_
     · rw [map_mul, map_pow]
       calc w (derivativeBracket D b 1 3) ^ 2 * w (quarticDifferential δ b ^ 2 - octicDifference b * (b 0 ^ 8 - b 2 ^ 8))
@@ -5769,7 +5769,7 @@ theorem quartic_error_bound_of_translation (hR : DyadicOcticApproximationBounds)
           rw [mul_pow, ← pow_mul, show n ^ 20 = n ^ (2 * 2) * n ^ 16 by rw [← pow_add]]
           simp only [mul_comm, mul_left_comm, mul_assoc]
     · rw [map_mul, map_mul, map_mul, map_mul, map_pow, h0]
-      calc w 2 * n ^ 7 * w (quarticDifferential δ b) * w (m768693 D δ b 2) * w (derivativeBracket D b 1 3)
+      calc w 2 * n ^ 7 * w (quarticDifferential δ b) * w (scaledDeletedRowMinor D δ b 2) * w (derivativeBracket D b 1 3)
           ≤ w 2 * n ^ 7 * n ^ 8 * (T * n ^ 3) * (T * n ^ 2) :=
             mul_le_mul' (mul_le_mul' (mul_le_mul' le_rfl hH) (le_trans hm (mul_le_mul' hjm le_rfl)))
               (le_trans hp (mul_le_mul' hep le_rfl))
@@ -5779,9 +5779,9 @@ theorem quartic_error_bound_of_translation (hR : DyadicOcticApproximationBounds)
   rw [derivation_quartic_sum D δ b hE hRatioPos7 hb2 hMulLe33, map_div₀, map_mul, map_pow, map_pow, h0, h2] at *
   have hNPowTwentyNeZero : n ^ 20 ≠ 0 := pow_ne_zero _ hn
   have key : w (derivativeBracket D b 1 3 ^ 2 * (quarticDifferential δ b ^ 2 - octicDifference b * (b 0 ^ 8 - b 2 ^ 8)) -
-      2 * b 0 ^ 7 * quarticDifferential δ b * m768693 D δ b 2 * derivativeBracket D b 1 3) / (n ^ 7 * n ^ 14) * n =
+      2 * b 0 ^ 7 * quarticDifferential δ b * scaledDeletedRowMinor D δ b 2 * derivativeBracket D b 1 3) / (n ^ 7 * n ^ 14) * n =
       w (derivativeBracket D b 1 3 ^ 2 * (quarticDifferential δ b ^ 2 - octicDifference b * (b 0 ^ 8 - b 2 ^ 8)) -
-      2 * b 0 ^ 7 * quarticDifferential δ b * m768693 D δ b 2 * derivativeBracket D b 1 3) / n ^ 20 := by
+      2 * b 0 ^ 7 * quarticDifferential δ b * scaledDeletedRowMinor D δ b 2 * derivativeBracket D b 1 3) / n ^ 20 := by
     rw [show n ^ 7 * n ^ 14 = n ^ 20 * n by rw [← pow_add, ← pow_succ], div_mul_eq_mul_div,
       mul_div_mul_right _ _ hn]
   rw [key, div_le_iff₀ (zero_lt_iff.mpr hNPowTwentyNeZero)]
@@ -5795,23 +5795,23 @@ theorem valuation_double_le_of_two_le_one {F : Type} [Field F] (w : Valuation F 
 theorem quartic_differential_sum_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (δ δ' : F → F) (φ : F) (b : Fin 4 → F) (hw : w 2 ≤ 1) (hn : maxCoordValuation w b ≠ 0)
     (h : ∀ i, w (δ' (b i) - δ (b i) - φ * D (b i)) ≤ w 2 * w (b i)) (k : Fin 4) :
-    w (m768693 D δ' b k ^ 2 - m768693 D δ b k ^ 2) ≤
+    w (scaledDeletedRowMinor D δ' b k ^ 2 - scaledDeletedRowMinor D δ b k ^ 2) ≤
       w 8 * max (normalizedBracketSup D w b) (normalizedCubicMinorSup D w δ b) ^ 2 * maxCoordValuation w b ^ 6 := by
   set n := maxCoordValuation w b
   set T := max (normalizedBracketSup D w b) (normalizedCubicMinorSup D w δ b)
   have hMulLe33 : w 8 ≤ 1 := le_trans (valuation_double_le_of_two_le_one w hw) hw
   have hd := differential_size_div_bound D w δ δ' φ b h k
-  have hd' : w (m768693 D δ' b k - m768693 D δ b k) ≤ w 8 * (T * n ^ 3) :=
+  have hd' : w (scaledDeletedRowMinor D δ' b k - scaledDeletedRowMinor D δ b k) ≤ w 8 * (T * n ^ 3) :=
     le_trans hd (mul_le_mul' le_rfl (mul_le_mul' (le_max_left _ _) le_rfl))
-  have hm : w (m768693 D δ b k) ≤ T * n ^ 3 :=
+  have hm : w (scaledDeletedRowMinor D δ b k) ≤ T * n ^ 3 :=
     le_trans (quartic_difference_derivative_bound D w δ b hn k) (mul_le_mul' (le_max_right _ _) le_rfl)
-  have hs : w (m768693 D δ' b k + m768693 D δ b k) ≤ T * n ^ 3 := by
-    have e : m768693 D δ' b k + m768693 D δ b k = (m768693 D δ' b k - m768693 D δ b k) + 2 * m768693 D δ b k := by ring
+  have hs : w (scaledDeletedRowMinor D δ' b k + scaledDeletedRowMinor D δ b k) ≤ T * n ^ 3 := by
+    have e : scaledDeletedRowMinor D δ' b k + scaledDeletedRowMinor D δ b k = (scaledDeletedRowMinor D δ' b k - scaledDeletedRowMinor D δ b k) + 2 * scaledDeletedRowMinor D δ b k := by ring
     rw [e]
     refine Valuation.map_add_le _ (le_trans hd' (mul_le_of_le_one_left' hMulLe33)) ?_
     rw [map_mul]; exact le_trans (mul_le_of_le_one_left' hw) hm
-  have e : m768693 D δ' b k ^ 2 - m768693 D δ b k ^ 2 =
-      (m768693 D δ' b k - m768693 D δ b k) * (m768693 D δ' b k + m768693 D δ b k) := by ring
+  have e : scaledDeletedRowMinor D δ' b k ^ 2 - scaledDeletedRowMinor D δ b k ^ 2 =
+      (scaledDeletedRowMinor D δ' b k - scaledDeletedRowMinor D δ b k) * (scaledDeletedRowMinor D δ' b k + scaledDeletedRowMinor D δ b k) := by ring
   rw [e, map_mul]
   calc _ ≤ w 8 * (T * n ^ 3) * (T * n ^ 3) := mul_le_mul' hd' hs
     _ = w 8 * T ^ 2 * n ^ 6 := by
@@ -5823,7 +5823,7 @@ theorem quartic_differential_product_bound {K F : Type} [Field K] [Field F] [Alg
     (h : ∀ i, w (δ' (b i) - δ (b i) - φ * D (b i)) ≤ w 2 * w (b i)) (h0 : w (b 0) = maxCoordValuation w b) :
     w (firstChartExpression D δ' b - firstChartExpression D δ b) * maxCoordValuation w b ≤ w 8 * max (normalizedBracketSup D w b) (normalizedCubicMinorSup D w δ b) ^ 2 := by
   have hs := quartic_differential_sum_bound D w δ δ' φ b hw hn h 0
-  have e : firstChartExpression D δ' b - firstChartExpression D δ b = (m768693 D δ' b 0 ^ 2 - m768693 D δ b 0 ^ 2) / b 0 ^ 7 := by
+  have e : firstChartExpression D δ' b - firstChartExpression D δ b = (scaledDeletedRowMinor D δ' b 0 ^ 2 - scaledDeletedRowMinor D δ b 0 ^ 2) / b 0 ^ 7 := by
     unfold firstChartExpression; rw [div_sub_div_same]; congr 1; ring
   rw [e, map_div₀, map_pow, h0, div_mul_eq_mul_div,
     show maxCoordValuation w b ^ 7 = maxCoordValuation w b ^ 6 * maxCoordValuation w b by rw [← pow_succ], mul_div_mul_right _ _ hn,
@@ -5835,12 +5835,12 @@ theorem quartic_differential_form_bound {K F : Type} [Field K] [Field F] [Algebr
     (h : ∀ i, w (δ' (b i) - δ (b i) - φ * D (b i)) ≤ w 2 * w (b i)) (h2 : w (b 2) = maxCoordValuation w b) :
     w (secondChartExpression D δ' b - secondChartExpression D δ b) * maxCoordValuation w b ≤ w 8 * max (normalizedBracketSup D w b) (normalizedCubicMinorSup D w δ b) ^ 2 := by
   have hs := quartic_differential_sum_bound D w δ δ' φ b hw hn h 2
-  have e : secondChartExpression D δ' b - secondChartExpression D δ b = b 0 ^ 7 * (m768693 D δ' b 2 ^ 2 - m768693 D δ b 2 ^ 2) / b 2 ^ 14 := by
+  have e : secondChartExpression D δ' b - secondChartExpression D δ b = b 0 ^ 7 * (scaledDeletedRowMinor D δ' b 2 ^ 2 - scaledDeletedRowMinor D δ b 2 ^ 2) / b 2 ^ 14 := by
     unfold secondChartExpression; rw [div_sub_div_same]; congr 1; ring
   have hb := valuation_quartic_difference_bound w b 0 7
   rw [e, map_div₀, map_mul, map_pow w (b 2), h2, div_mul_eq_mul_div,
     div_le_iff₀ (zero_lt_iff.mpr (pow_ne_zero _ hn))]
-  calc w (b 0 ^ 7) * w (m768693 D δ' b 2 ^ 2 - m768693 D δ b 2 ^ 2) * maxCoordValuation w b
+  calc w (b 0 ^ 7) * w (scaledDeletedRowMinor D δ' b 2 ^ 2 - scaledDeletedRowMinor D δ b 2 ^ 2) * maxCoordValuation w b
       ≤ maxCoordValuation w b ^ 7 * (w 8 * max (normalizedBracketSup D w b) (normalizedCubicMinorSup D w δ b) ^ 2 * maxCoordValuation w b ^ 6) * maxCoordValuation w b :=
         mul_le_mul' (mul_le_mul' hb hs) le_rfl
     _ = w 8 * max (normalizedBracketSup D w b) (normalizedCubicMinorSup D w δ b) ^ 2 * maxCoordValuation w b ^ 14 := by
@@ -5851,14 +5851,14 @@ def swapMiddle {F : Type} (b : Fin 4 → F) : Fin 4 → F := ![b 0, b 2, b 1, b 
 
 theorem swap_middle_derivative_identity {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (δ : F → F) (b : Fin 4 → F) : firstChartExpression D δ (swapMiddle b) = firstChartExpression D δ b := by
-  simp only [firstChartExpression, m768693, deletedRowDerivativeMinor, Matrix.det_fin_three, Matrix.of_apply, Function.comp_apply, derivativeBracket,
+  simp only [firstChartExpression, scaledDeletedRowMinor, deletedRowDerivativeMinor, Matrix.det_fin_three, Matrix.of_apply, Function.comp_apply, derivativeBracket,
     swapMiddle]
   simp [Fin.succAbove, Fin.lt_def]
   ring
 
 theorem swap_middle_differential_size {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
-    (δ : F → F) (b : Fin 4 → F) : m768693 D δ (swapMiddle b) 2 = m768693 D δ b 1 := by
-  simp only [m768693, deletedRowDerivativeMinor, Matrix.det_fin_three, Matrix.of_apply, Function.comp_apply, swapMiddle]
+    (δ : F → F) (b : Fin 4 → F) : scaledDeletedRowMinor D δ (swapMiddle b) 2 = scaledDeletedRowMinor D δ b 1 := by
+  simp only [scaledDeletedRowMinor, deletedRowDerivativeMinor, Matrix.det_fin_three, Matrix.of_apply, Function.comp_apply, swapMiddle]
   simp [Fin.succAbove, Fin.lt_def]
 
 theorem swap_middle_quartic_product {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
@@ -5879,7 +5879,7 @@ theorem swap_middle_quartic_bound {K F : Type} [Field K] [Field F] [Algebra K F]
       (quarticDifferential δ b ^ 2 - octicDifference b * (b 0 ^ 8 - b 2 ^ 8)) * derivativeBracket D b 0 3 *
         (derivativeBracket D b 1 3 * b 1 ^ 7 - derivativeBracket D b 2 3 * b 2 ^ 7) / (b 1 ^ 14 * b 2 ^ 14) -
       2 * quarticDifferential δ b *
-        (m768693 D δ b 2 * derivativeBracket D b 1 3 / b 2 ^ 14 - m768693 D δ b 1 * derivativeBracket D b 2 3 / b 1 ^ 14) := by
+        (scaledDeletedRowMinor D δ b 2 * derivativeBracket D b 1 3 / b 2 ^ 14 - scaledDeletedRowMinor D δ b 1 * derivativeBracket D b 2 3 / b 1 ^ 14) := by
   have hSwapOctic : swapMiddle b 0 ^ 8 + swapMiddle b 3 ^ 8 =
       swapMiddle b 1 ^ 8 + swapMiddle b 2 ^ 8 := by
     simp only [swapMiddle]; simp; linear_combination hE
@@ -5901,13 +5901,13 @@ theorem swap_middle_quartic_bound {K F : Type} [Field K] [Field F] [Algebra K F]
       (firstChartExpression D δ b - secondChartExpression D δ b) - (firstChartExpression D δ b - secondChartExpression D δ (swapMiddle b)) := by ring
   rw [key, hDerivIdent, hSwapIdent, ← sub_eq_zero]
   have e : (derivativeBracket D b 1 3 ^ 2 * (quarticDifferential δ b ^ 2 - octicDifference b * (b 0 ^ 8 - b 2 ^ 8)) -
-        2 * b 0 ^ 7 * quarticDifferential δ b * m768693 D δ b 2 * derivativeBracket D b 1 3) / (b 0 ^ 7 * b 2 ^ 14) -
+        2 * b 0 ^ 7 * quarticDifferential δ b * scaledDeletedRowMinor D δ b 2 * derivativeBracket D b 1 3) / (b 0 ^ 7 * b 2 ^ 14) -
       (derivativeBracket D b 2 3 ^ 2 * (quarticDifferential δ b ^ 2 - (b 0 ^ 8 - b 2 ^ 8) * (b 0 ^ 8 - b 1 ^ 8)) -
-        2 * b 0 ^ 7 * quarticDifferential δ b * m768693 D δ b 1 * derivativeBracket D b 2 3) / (b 0 ^ 7 * b 1 ^ 14) -
+        2 * b 0 ^ 7 * quarticDifferential δ b * scaledDeletedRowMinor D δ b 1 * derivativeBracket D b 2 3) / (b 0 ^ 7 * b 1 ^ 14) -
       ((quarticDifferential δ b ^ 2 - octicDifference b * (b 0 ^ 8 - b 2 ^ 8)) * derivativeBracket D b 0 3 *
         (derivativeBracket D b 1 3 * b 1 ^ 7 - derivativeBracket D b 2 3 * b 2 ^ 7) / (b 1 ^ 14 * b 2 ^ 14) -
-      2 * quarticDifferential δ b * (m768693 D δ b 2 * derivativeBracket D b 1 3 / b 2 ^ 14 -
-        m768693 D δ b 1 * derivativeBracket D b 2 3 / b 1 ^ 14)) =
+      2 * quarticDifferential δ b * (scaledDeletedRowMinor D δ b 2 * derivativeBracket D b 1 3 / b 2 ^ 14 -
+        scaledDeletedRowMinor D δ b 1 * derivativeBracket D b 2 3 / b 1 ^ 14)) =
       (quarticDifferential δ b ^ 2 - octicDifference b * (b 0 ^ 8 - b 2 ^ 8)) *
         (derivativeBracket D b 1 3 * b 1 ^ 7 - derivativeBracket D b 2 3 * b 2 ^ 7) *
         (b 1 ^ 7 * derivativeBracket D b 1 3 + b 2 ^ 7 * derivativeBracket D b 2 3 - b 0 ^ 7 * derivativeBracket D b 0 3) /
@@ -5943,7 +5943,7 @@ theorem quartic_bound_after_middle_swap (hR : DyadicOcticApproximationBounds) {K
   have hMulLe33 : (8 : F) ≠ 0 := by exact_mod_cast octic_quartic_derivative_identity (K := K) (F := F) 8 (by norm_num)
   have hComboBound2 : ∀ i j, w (derivativeBracket D b i j) ≤ T * n ^ 2 := fun i j =>
     le_trans (quartic_sum_derivative_bound D w b hn i j) (mul_le_mul' (le_max_left _ _) le_rfl)
-  have hmi : ∀ k, w (m768693 D δ b k) ≤ T * n ^ 3 := fun k =>
+  have hmi : ∀ k, w (scaledDeletedRowMinor D δ b k) ≤ T * n ^ 3 := fun k =>
     le_trans (quartic_difference_derivative_bound D w δ b hn k) (mul_le_mul' (le_max_right _ _) le_rfl)
   have hH := quartic_product_bound_of_translation hR K w δ hw hap b hE
   have het := quartic_form_bound_of_translation hR K w δ hw hap b hE
@@ -5966,25 +5966,25 @@ theorem quartic_bound_after_middle_swap (hR : DyadicOcticApproximationBounds) {K
           rw [show n ^ 27 = n ^ 16 * n ^ 2 * n ^ 9 by simp only [← pow_add]]
           simp only [sq, mul_comm, mul_left_comm, mul_assoc]
     simpa using valuation_difference_of_powers_le w (k := 1) hn e1 hx
-  · have hScaledCombo13LeTSq : w (m768693 D δ b 2 * derivativeBracket D b 1 3 / b 2 ^ 14) * n ^ 9 ≤ T ^ 2 := by
+  · have hScaledCombo13LeTSq : w (scaledDeletedRowMinor D δ b 2 * derivativeBracket D b 1 3 / b 2 ^ 14) * n ^ 9 ≤ T ^ 2 := by
       refine valuation_difference_of_powers_le w (j := 5) hn (by rw [map_pow, h2]) ?_
       rw [map_mul, show n ^ 5 = n ^ 3 * n ^ 2 by rw [← pow_add]]
       calc _ ≤ T * n ^ 3 * (T * n ^ 2) := mul_le_mul' (hmi 2) (hComboBound2 1 3)
         _ = T ^ 2 * (n ^ 3 * n ^ 2) := by simp only [sq, mul_comm, mul_left_comm, mul_assoc]
-    have hScaledCombo23LeTSq : w (m768693 D δ b 1 * derivativeBracket D b 2 3 / b 1 ^ 14) * n ^ 9 ≤ T ^ 2 := by
+    have hScaledCombo23LeTSq : w (scaledDeletedRowMinor D δ b 1 * derivativeBracket D b 2 3 / b 1 ^ 14) * n ^ 9 ≤ T ^ 2 := by
       refine valuation_difference_of_powers_le w (j := 5) hn (by rw [map_pow, h1]) ?_
       rw [map_mul, show n ^ 5 = n ^ 3 * n ^ 2 by rw [← pow_add]]
       calc _ ≤ T * n ^ 3 * (T * n ^ 2) := mul_le_mul' (hmi 1) (hComboBound2 2 3)
         _ = T ^ 2 * (n ^ 3 * n ^ 2) := by simp only [sq, mul_comm, mul_left_comm, mul_assoc]
-    have q : w (m768693 D δ b 2 * derivativeBracket D b 1 3 / b 2 ^ 14 - m768693 D δ b 1 * derivativeBracket D b 2 3 / b 1 ^ 14) * n ^ 9
+    have q : w (scaledDeletedRowMinor D δ b 2 * derivativeBracket D b 1 3 / b 2 ^ 14 - scaledDeletedRowMinor D δ b 1 * derivativeBracket D b 2 3 / b 1 ^ 14) * n ^ 9
         ≤ T ^ 2 := valuation_pow_difference_scaled w hScaledCombo13LeTSq hScaledCombo23LeTSq
     rw [map_mul, map_mul]
     calc w 2 * w (quarticDifferential δ b) *
-          w (m768693 D δ b 2 * derivativeBracket D b 1 3 / b 2 ^ 14 - m768693 D δ b 1 * derivativeBracket D b 2 3 / b 1 ^ 14) * n
+          w (scaledDeletedRowMinor D δ b 2 * derivativeBracket D b 1 3 / b 2 ^ 14 - scaledDeletedRowMinor D δ b 1 * derivativeBracket D b 2 3 / b 1 ^ 14) * n
         ≤ w 2 * n ^ 8 *
-          w (m768693 D δ b 2 * derivativeBracket D b 1 3 / b 2 ^ 14 - m768693 D δ b 1 * derivativeBracket D b 2 3 / b 1 ^ 14) * n :=
+          w (scaledDeletedRowMinor D δ b 2 * derivativeBracket D b 1 3 / b 2 ^ 14 - scaledDeletedRowMinor D δ b 1 * derivativeBracket D b 2 3 / b 1 ^ 14) * n :=
           mul_le_mul' (mul_le_mul' (mul_le_mul' le_rfl hH) le_rfl) le_rfl
-      _ = w 2 * (w (m768693 D δ b 2 * derivativeBracket D b 1 3 / b 2 ^ 14 - m768693 D δ b 1 * derivativeBracket D b 2 3 / b 1 ^ 14) *
+      _ = w 2 * (w (scaledDeletedRowMinor D δ b 2 * derivativeBracket D b 1 3 / b 2 ^ 14 - scaledDeletedRowMinor D δ b 1 * derivativeBracket D b 2 3 / b 1 ^ 14) *
           n ^ 9) := by
           rw [show n ^ 9 = n ^ 8 * n by rw [← pow_succ]]
           simp only [mul_comm, mul_left_comm, mul_assoc]
@@ -6354,18 +6354,18 @@ def selectionDifferentialError {K F : Type} [Field K] [Field F] [Algebra K F] (D
 
 theorem frame_differential_error_eq {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (δ : F → F) (ζ : F) (hD : ∀ x, D (ζ * x) = ζ * D x) (b : Fin 4 → F) :
-    m768693 D δ (reorderCoordinates ζ 2 b) 0 = -(ζ ^ 2 * m768693 D δ b 0) - ζ * (4 * δ ζ) * (b 2 * derivativeBracket D b 1 3) +
+    scaledDeletedRowMinor D δ (reorderCoordinates ζ 2 b) 0 = -(ζ ^ 2 * scaledDeletedRowMinor D δ b 0) - ζ * (4 * δ ζ) * (b 2 * derivativeBracket D b 1 3) +
       frameDifferentialError D δ ζ b := by
-  simp only [m768693, deletedRowDerivativeMinor, Matrix.det_fin_three, Matrix.of_apply, Function.comp_apply, derivativeBracket,
+  simp only [scaledDeletedRowMinor, deletedRowDerivativeMinor, Matrix.det_fin_three, Matrix.of_apply, Function.comp_apply, derivativeBracket,
     frameDifferentialError, scalarDifferentialError, reorderCoordinates]
   simp [Fin.succAbove, hD]
   ring
 
 theorem selection_differential_error_eq {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (δ : F → F) (ζ : F) (hD : ∀ x, D (ζ * x) = ζ * D x) (b : Fin 4 → F) :
-    m768693 D δ (reorderCoordinates ζ 2 b) 2 = -(ζ ^ 2 * m768693 D δ b 2) + ζ * (4 * δ ζ) * (b 0 * derivativeBracket D b 1 3) +
+    scaledDeletedRowMinor D δ (reorderCoordinates ζ 2 b) 2 = -(ζ ^ 2 * scaledDeletedRowMinor D δ b 2) + ζ * (4 * δ ζ) * (b 0 * derivativeBracket D b 1 3) +
       selectionDifferentialError D δ ζ b := by
-  simp only [m768693, deletedRowDerivativeMinor, Matrix.det_fin_three, Matrix.of_apply, Function.comp_apply, derivativeBracket,
+  simp only [scaledDeletedRowMinor, deletedRowDerivativeMinor, Matrix.det_fin_three, Matrix.of_apply, Function.comp_apply, derivativeBracket,
     selectionDifferentialError, scalarDifferentialError, reorderCoordinates]
   simp [Fin.succAbove, Fin.lt_def, hD]
   ring
@@ -6374,15 +6374,15 @@ theorem frame_differential_error_le {K F : Type} [Field K] [Field F] [Algebra K 
     (δ : F → F) (ζ : F) (hζ : ζ ^ 8 = -1) (hD : ∀ x, D (ζ * x) = ζ * D x) (b : Fin 4 → F)
     (h0 : b 0 ≠ 0) :
     firstChartExpression D δ (reorderCoordinates ζ 2 b) - ζ ^ 4 * firstChartExpression D δ b =
-      (b 2 * derivativeBracket D b 1 3 * (2 * ζ ^ 3 * (4 * δ ζ - ζ ^ 5) * m768693 D δ b 0 - 2 * m768693 D δ b 0 +
+      (b 2 * derivativeBracket D b 1 3 * (2 * ζ ^ 3 * (4 * δ ζ - ζ ^ 5) * scaledDeletedRowMinor D δ b 0 - 2 * scaledDeletedRowMinor D δ b 0 +
           ζ ^ 2 * (4 * δ ζ - ζ ^ 5) ^ 2 * (b 2 * derivativeBracket D b 1 3) +
           2 * ζ ^ 7 * (4 * δ ζ - ζ ^ 5) * (b 2 * derivativeBracket D b 1 3) - 2 * ζ ^ 4 * (b 1 * derivativeBracket D b 2 3)) +
-        2 * (-(ζ ^ 2 * m768693 D δ b 0) - ζ * (4 * δ ζ) * (b 2 * derivativeBracket D b 1 3)) *
+        2 * (-(ζ ^ 2 * scaledDeletedRowMinor D δ b 0) - ζ * (4 * δ ζ) * (b 2 * derivativeBracket D b 1 3)) *
           frameDifferentialError D δ ζ b + frameDifferentialError D δ ζ b ^ 2) / b 0 ^ 7 := by
   have hM := frame_differential_error_eq D δ ζ hD b
-  have hc : firstChartExpression D δ (reorderCoordinates ζ 2 b) * b 0 ^ 7 = m768693 D δ (reorderCoordinates ζ 2 b) 0 ^ 2 +
+  have hc : firstChartExpression D δ (reorderCoordinates ζ 2 b) * b 0 ^ 7 = scaledDeletedRowMinor D δ (reorderCoordinates ζ 2 b) 0 ^ 2 +
       ζ ^ 4 * b 2 * b 3 * derivativeBracket D b 1 3 * derivativeBracket D b 1 2 := by
-    have e : firstChartExpression D δ (reorderCoordinates ζ 2 b) = (m768693 D δ (reorderCoordinates ζ 2 b) 0 ^ 2 +
+    have e : firstChartExpression D δ (reorderCoordinates ζ 2 b) = (scaledDeletedRowMinor D δ (reorderCoordinates ζ 2 b) 0 ^ 2 +
         ζ ^ 4 * b 2 * b 3 * derivativeBracket D b 1 3 * derivativeBracket D b 1 2) / b 0 ^ 7 := by
       unfold firstChartExpression
       congr 1
@@ -6390,30 +6390,30 @@ theorem frame_differential_error_le {K F : Type} [Field K] [Field F] [Algebra K 
       ring
     rw [e]
     exact div_mul_cancel₀ _ (pow_ne_zero _ h0)
-  have hb : firstChartExpression D δ b * b 0 ^ 7 = m768693 D δ b 0 ^ 2 + b 1 * b 2 * derivativeBracket D b 1 3 * derivativeBracket D b 2 3 :=
+  have hb : firstChartExpression D δ b * b 0 ^ 7 = scaledDeletedRowMinor D δ b 0 ^ 2 + b 1 * b 2 * derivativeBracket D b 1 3 * derivativeBracket D b 2 3 :=
     div_mul_cancel₀ _ (pow_ne_zero _ h0)
   rw [hM] at hc
   rw [eq_div_iff (pow_ne_zero _ h0)]
   unfold frameDifferentialError derivativeBracket at *
   linear_combination hc - ζ ^ 4 * hb + (b 2 * (b 1 * D (b 3) - b 3 * D (b 1)) *
-    (ζ ^ 4 * b 2 * (b 1 * D (b 3) - b 3 * D (b 1)) + 2 * m768693 D δ b 0)) * hζ
+    (ζ ^ 4 * b 2 * (b 1 * D (b 3) - b 3 * D (b 1)) + 2 * scaledDeletedRowMinor D δ b 0)) * hζ
 
 theorem selection_differential_error_le {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (δ : F → F) (ζ : F) (hζ : ζ ^ 8 = -1) (hD : ∀ x, D (ζ * x) = ζ * D x) (b : Fin 4 → F)
     (hE : b 0 ^ 8 + b 3 ^ 8 = b 1 ^ 8 + b 2 ^ 8) (h2 : b 2 ≠ 0) :
     secondChartExpression D δ (reorderCoordinates ζ 2 b) - ζ ^ 4 * secondChartExpression D δ b =
-      (derivativeBracket D b 1 3 * (2 * m768693 D δ b 2 * b 0 ^ 8 -
-               2 * ζ ^ 3 * (4 * δ ζ - ζ ^ 5) * m768693 D δ b 2 * b 0 ^ 8 +
+      (derivativeBracket D b 1 3 * (2 * scaledDeletedRowMinor D δ b 2 * b 0 ^ 8 -
+               2 * ζ ^ 3 * (4 * δ ζ - ζ ^ 5) * scaledDeletedRowMinor D δ b 2 * b 0 ^ 8 +
                (ζ ^ 2 * (4 * δ ζ - ζ ^ 5) ^ 2 + 2 * ζ ^ 7 * (4 * δ ζ - ζ ^ 5)) * (b 0 ^ 9 * derivativeBracket D b 1 3) +
                2 * ζ ^ 4 * (derivativeBracket D b 1 3 * b 0 * (b 3 ^ 8 - b 2 ^ 8)) -
                2 * ζ ^ 4 * (b 2 ^ 8 * b 3 * derivativeBracket D b 0 1)) +
-        b 0 ^ 7 * (2 * (-(ζ ^ 2 * m768693 D δ b 2) + ζ * (4 * δ ζ) * (b 0 * derivativeBracket D b 1 3)) *
+        b 0 ^ 7 * (2 * (-(ζ ^ 2 * scaledDeletedRowMinor D δ b 2) + ζ * (4 * δ ζ) * (b 0 * derivativeBracket D b 1 3)) *
           selectionDifferentialError D δ ζ b + selectionDifferentialError D δ ζ b ^ 2)) / b 2 ^ 14 := by
   have hM := selection_differential_error_eq D δ ζ hD b
-  have hc : secondChartExpression D δ (reorderCoordinates ζ 2 b) * b 2 ^ 14 = b 0 ^ 7 * m768693 D δ (reorderCoordinates ζ 2 b) 2 ^ 2 +
+  have hc : secondChartExpression D δ (reorderCoordinates ζ 2 b) * b 2 ^ 14 = b 0 ^ 7 * scaledDeletedRowMinor D δ (reorderCoordinates ζ 2 b) 2 ^ 2 +
       ζ ^ 2 * derivativeBracket D b 3 1 * (b 2 ^ 8 * (ζ * b 1) * (ζ * derivativeBracket D b 0 3) +
         (b 0 ^ 8 - (ζ * b 3) ^ 8) * b 0 * (ζ ^ 2 * derivativeBracket D b 3 1)) := by
-    have e : secondChartExpression D δ (reorderCoordinates ζ 2 b) = (b 0 ^ 7 * m768693 D δ (reorderCoordinates ζ 2 b) 2 ^ 2 +
+    have e : secondChartExpression D δ (reorderCoordinates ζ 2 b) = (b 0 ^ 7 * scaledDeletedRowMinor D δ (reorderCoordinates ζ 2 b) 2 ^ 2 +
         ζ ^ 2 * derivativeBracket D b 3 1 * (b 2 ^ 8 * (ζ * b 1) * (ζ * derivativeBracket D b 0 3) +
           (b 0 ^ 8 - (ζ * b 3) ^ 8) * b 0 * (ζ ^ 2 * derivativeBracket D b 3 1))) / b 2 ^ 14 := by
       unfold secondChartExpression
@@ -6422,14 +6422,14 @@ theorem selection_differential_error_le {K F : Type} [Field K] [Field F] [Algebr
       ring
     rw [e]
     exact div_mul_cancel₀ _ (pow_ne_zero _ h2)
-  have hb : secondChartExpression D δ b * b 2 ^ 14 = b 0 ^ 7 * m768693 D δ b 2 ^ 2 +
+  have hb : secondChartExpression D δ b * b 2 ^ 14 = b 0 ^ 7 * scaledDeletedRowMinor D δ b 2 ^ 2 +
       derivativeBracket D b 1 3 * (b 2 ^ 8 * b 3 * derivativeBracket D b 0 1 + octicDifference b * b 0 * derivativeBracket D b 1 3) :=
     div_mul_cancel₀ _ (pow_ne_zero _ h2)
   rw [hM] at hc
   rw [eq_div_iff (pow_ne_zero _ h2)]
   unfold selectionDifferentialError derivativeBracket octicDifference at *
   linear_combination hc - ζ ^ 4 * hb + (b 0 * (b 1 * D (b 3) - b 3 * D (b 1)) *
-    (ζ ^ 4 * b 0 ^ 8 * (b 1 * D (b 3) - b 3 * D (b 1)) - 2 * b 0 ^ 7 * m768693 D δ b 2 -
+    (ζ ^ 4 * b 0 ^ 8 * (b 1 * D (b 3) - b 3 * D (b 1)) - 2 * b 0 ^ 7 * scaledDeletedRowMinor D δ b 2 -
       ζ ^ 4 * b 3 ^ 8 * (b 1 * D (b 3) - b 3 * D (b 1)))) * hζ -
     (b 0 * ζ ^ 4 * (b 1 * D (b 3) - b 3 * D (b 1)) ^ 2) * hE
 
@@ -6449,7 +6449,7 @@ theorem frame_derivative_product_estimate {K F : Type} [Field K] [Field F] [Alge
     (∀ k : ℕ, w (ζ ^ k) = 1) ∧ w ζ = 1 ∧ w (4 * δ ζ - ζ ^ 5) ≤ 1 ∧
       w ((4 * δ ζ - ζ ^ 5) ^ 2) ≤ w 2 ∧ w (4 * δ ζ) ≤ 1 ∧ w (4 : F) ≤ 1 ∧
       (∀ i j, w (derivativeBracket D b i j) ≤ max (normalizedBracketSup D w b) (normalizedCubicMinorSup D w δ b) * maxCoordValuation w b ^ 2) ∧
-      (∀ k, w (m768693 D δ b k) ≤ max (normalizedBracketSup D w b) (normalizedCubicMinorSup D w δ b) * maxCoordValuation w b ^ 3) ∧
+      (∀ k, w (scaledDeletedRowMinor D δ b k) ≤ max (normalizedBracketSup D w b) (normalizedCubicMinorSup D w δ b) * maxCoordValuation w b ^ 3) ∧
       (∀ i j k, w (b i * derivativeBracket D b j k) ≤ max (normalizedBracketSup D w b) (normalizedCubicMinorSup D w δ b) * maxCoordValuation w b ^ 3) ∧
       ∀ i j k, w (scalarDifferentialError δ ζ (b i) * derivativeBracket D b j k) ≤
         w 2 * (max (normalizedBracketSup D w b) (normalizedCubicMinorSup D w δ b) * maxCoordValuation w b ^ 3) := by
@@ -6492,13 +6492,13 @@ theorem frame_derivative_quotient_estimate {K F : Type} [Field K] [Field F] [Alg
     rw [Valuation.map_neg]
     exact (valuation_pair_product_le w (valuation_pair_product_le w hFrameAux3 hWitness.le)
       (Valuation.map_add_le _ (hE 3 1 2) (hE 1 2 3))).trans (le_of_eq (by rw [mul_one, one_mul]))
-  have hG : w (-(ζ ^ 2 * m768693 D δ b 0) - ζ * (4 * δ ζ) * (b 2 * derivativeBracket D b 1 3)) ≤ T * n ^ 3 := by
+  have hG : w (-(ζ ^ 2 * scaledDeletedRowMinor D δ b 0) - ζ * (4 * δ ζ) * (b 2 * derivativeBracket D b 1 3)) ≤ T * n ^ 3 := by
     refine Valuation.map_sub_le _ ?_ ?_
     · rw [Valuation.map_neg]
       exact (valuation_pair_product_le w (hz 2).le (hmi 0)).trans (le_of_eq (one_mul _))
     · exact (valuation_pair_product_le w (valuation_pair_product_le w hWitness.le h4) (hFrameError 2 1 3)).trans
         (le_of_eq (by rw [mul_one, one_mul]))
-  have hQ : w (2 * ζ ^ 3 * (4 * δ ζ - ζ ^ 5) * m768693 D δ b 0 - 2 * m768693 D δ b 0 +
+  have hQ : w (2 * ζ ^ 3 * (4 * δ ζ - ζ ^ 5) * scaledDeletedRowMinor D δ b 0 - 2 * scaledDeletedRowMinor D δ b 0 +
       ζ ^ 2 * (4 * δ ζ - ζ ^ 5) ^ 2 * (b 2 * derivativeBracket D b 1 3) +
       2 * ζ ^ 7 * (4 * δ ζ - ζ ^ 5) * (b 2 * derivativeBracket D b 1 3) - 2 * ζ ^ 4 * (b 1 * derivativeBracket D b 2 3)) ≤
       w 2 * (T * n ^ 3) := by
@@ -6549,13 +6549,13 @@ theorem selection_derivative_product_bound {K F : Type} [Field K] [Field F] [Alg
     unfold selectionDifferentialError
     exact (valuation_pair_product_le w (valuation_pair_product_le w hFrameAux3 hWitness.le)
       (Valuation.map_sub_le _ (hE 1 0 3) (hE 3 0 1))).trans (le_of_eq (by rw [mul_one, one_mul]))
-  have hG : w (-(ζ ^ 2 * m768693 D δ b 2) + ζ * (4 * δ ζ) * (b 0 * derivativeBracket D b 1 3)) ≤ T * n ^ 3 := by
+  have hG : w (-(ζ ^ 2 * scaledDeletedRowMinor D δ b 2) + ζ * (4 * δ ζ) * (b 0 * derivativeBracket D b 1 3)) ≤ T * n ^ 3 := by
     refine Valuation.map_add_le _ ?_ ?_
     · rw [Valuation.map_neg]
       exact (valuation_pair_product_le w (hz 2).le (hmi 2)).trans (le_of_eq (one_mul _))
     · exact (valuation_pair_product_le w (valuation_pair_product_le w hWitness.le h4) (hFrameError 0 1 3)).trans
         (le_of_eq (by rw [mul_one, one_mul]))
-  have hZetaProductVal : w (2 * (-(ζ ^ 2 * m768693 D δ b 2) + ζ * (4 * δ ζ) * (b 0 * derivativeBracket D b 1 3)) *
+  have hZetaProductVal : w (2 * (-(ζ ^ 2 * scaledDeletedRowMinor D δ b 2) + ζ * (4 * δ ζ) * (b 0 * derivativeBracket D b 1 3)) *
       selectionDifferentialError D δ ζ b + selectionDifferentialError D δ ζ b ^ 2) ≤ w 2 * T ^ 2 * n ^ 6 := by
     refine Valuation.map_add_le _ ?_ ?_
     · calc _ ≤ w 2 * (T * n ^ 3) * (w 2 * (T * n ^ 3)) :=
@@ -6570,8 +6570,8 @@ theorem selection_derivative_product_bound {K F : Type} [Field K] [Field F] [Alg
         _ = w 2 * T ^ 2 * n ^ 6 := by
             simp only [pow_succ, pow_zero, one_mul, mul_comm, mul_assoc, mul_left_comm]
   have hEighthDiff32LeNPow : w (b 3 ^ 8 - b 2 ^ 8) ≤ n ^ 8 := Valuation.map_sub_le _ (hPowLe81 3 8) (hPowLe81 2 8)
-  have hQ : w (2 * m768693 D δ b 2 * b 0 ^ 8 -
-      2 * ζ ^ 3 * (4 * δ ζ - ζ ^ 5) * m768693 D δ b 2 * b 0 ^ 8 +
+  have hQ : w (2 * scaledDeletedRowMinor D δ b 2 * b 0 ^ 8 -
+      2 * ζ ^ 3 * (4 * δ ζ - ζ ^ 5) * scaledDeletedRowMinor D δ b 2 * b 0 ^ 8 +
       (ζ ^ 2 * (4 * δ ζ - ζ ^ 5) ^ 2 + 2 * ζ ^ 7 * (4 * δ ζ - ζ ^ 5)) * (b 0 ^ 9 * derivativeBracket D b 1 3) +
       2 * ζ ^ 4 * (derivativeBracket D b 1 3 * b 0 * (b 3 ^ 8 - b 2 ^ 8)) -
       2 * ζ ^ 4 * (b 2 ^ 8 * b 3 * derivativeBracket D b 0 1)) ≤ w 2 * (T * n ^ 11) := by
@@ -6622,25 +6622,25 @@ theorem selection_derivative_error_bound {K F : Type} [Field K] [Field F] [Algeb
 
 theorem frame_derivative_error_comparison {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (δ : F → F) (z : K) (b : Fin 4 → F) :
-    m768693 D δ ![algebraMap K F z * b 0, b 3, algebraMap K F z * b 2, b 1] 0 =
-      -algebraMap K F z * m768693 D δ b 0 +
+    scaledDeletedRowMinor D δ ![algebraMap K F z * b 0, b 3, algebraMap K F z * b 2, b 1] 0 =
+      -algebraMap K F z * scaledDeletedRowMinor D δ b 0 +
         algebraMap K F z ^ 5 * b 2 * (b 1 * D (b 3) - b 3 * D (b 1)) +
         (b 2 * (4 * δ (algebraMap K F z) - algebraMap K F z ^ 5) +
           4 * (δ (algebraMap K F z * b 2) - algebraMap K F z * δ (b 2) -
             b 2 * δ (algebraMap K F z))) * (b 1 * D (b 3) - b 3 * D (b 1)) := by
-  simp only [m768693, deletedRowDerivativeMinor, Matrix.det_fin_three, Matrix.of_apply, Function.comp_apply]
+  simp only [scaledDeletedRowMinor, deletedRowDerivativeMinor, Matrix.det_fin_three, Matrix.of_apply, Function.comp_apply]
   simp [Fin.succAbove]
   ring
 
 theorem selection_error_comparison {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (δ : F → F) (z : K) (b : Fin 4 → F) :
-    m768693 D δ ![algebraMap K F z * b 0, b 3, algebraMap K F z * b 2, b 1] 2 =
+    scaledDeletedRowMinor D δ ![algebraMap K F z * b 0, b 3, algebraMap K F z * b 2, b 1] 2 =
       -algebraMap K F z *
-          (m768693 D δ b 2 + algebraMap K F z ^ 4 * b 0 * (b 1 * D (b 3) - b 3 * D (b 1))) +
+          (scaledDeletedRowMinor D δ b 2 + algebraMap K F z ^ 4 * b 0 * (b 1 * D (b 3) - b 3 * D (b 1))) +
         -((b 0 * (4 * δ (algebraMap K F z) - algebraMap K F z ^ 5) +
           4 * (δ (algebraMap K F z * b 0) - algebraMap K F z * δ (b 0) -
             b 0 * δ (algebraMap K F z))) * (b 1 * D (b 3) - b 3 * D (b 1))) := by
-  simp only [m768693, deletedRowDerivativeMinor, Matrix.det_fin_three, Matrix.of_apply, Function.comp_apply]
+  simp only [scaledDeletedRowMinor, deletedRowDerivativeMinor, Matrix.det_fin_three, Matrix.of_apply, Function.comp_apply]
   simp [Fin.succAbove]
   ring
 
@@ -6833,7 +6833,7 @@ theorem derivative_three_term_error_le {K F : Type} [Field K] [Field F] [Algebra
   have hb : ∀ i, w (b i) ≤ maxCoordValuation w b := valuation_quartic_sum_bound w b
   have hP : ∀ i j, w (derivativeBracket D b i j) ≤ max (normalizedBracketSup D w b) (normalizedCubicMinorSup D w δ b) * maxCoordValuation w b ^ 2 := fun i j =>
     le_trans (quartic_sum_derivative_bound D w b hn i j) (mul_le_mul' (le_max_left _ _) le_rfl)
-  have hM : ∀ k, w (m768693 D δ b k) ≤ max (normalizedBracketSup D w b) (normalizedCubicMinorSup D w δ b) * maxCoordValuation w b ^ 3 := fun k =>
+  have hM : ∀ k, w (scaledDeletedRowMinor D δ b k) ≤ max (normalizedBracketSup D w b) (normalizedCubicMinorSup D w δ b) * maxCoordValuation w b ^ 3 := fun k =>
     le_trans (quartic_difference_derivative_bound D w δ b hn k) (mul_le_mul' (le_max_right _ _) le_rfl)
   have he : ∀ i, w (δ (algebraMap K F z * b i) - algebraMap K F z * δ (b i) -
       b i * δ (algebraMap K F z)) ≤ w 2 * maxCoordValuation w b := by
@@ -6848,7 +6848,7 @@ theorem derivative_three_term_error_le {K F : Type} [Field K] [Field F] [Algebra
       intro h; rw [h, map_zero] at h0; exact hn h0.symm
     have hA : firstChartExpression D δ ![algebraMap K F z * b 0, b 3, algebraMap K F z * b 2, b 1] *
         (algebraMap K F z * b 0) ^ 7 =
-        (-(algebraMap K F z) * m768693 D δ b 0 + (algebraMap K F z) ^ 5 * b 2 * (b 1 * D (b 3) -
+        (-(algebraMap K F z) * scaledDeletedRowMinor D δ b 0 + (algebraMap K F z) ^ 5 * b 2 * (b 1 * D (b 3) -
         b 3 * D (b 1)) + (b 2 * (4 * δ (algebraMap K F z) - algebraMap K F z ^ 5) +
         4 * (δ (algebraMap K F z * b 2) - algebraMap K F z * δ (b 2) -
         b 2 * δ (algebraMap K F z))) * (b 1 * D (b 3) - b 3 * D (b 1))) ^ 2 +
@@ -6861,19 +6861,19 @@ theorem derivative_three_term_error_le {K F : Type} [Field K] [Field F] [Algebra
       simp only [derivativeBracket, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
         Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons, selection_derivative_error_bound]
     have hB : firstChartExpression D δ b * b 0 ^ 7 =
-        m768693 D δ b 0 ^ 2 + b 1 * b 2 * (b 1 * D (b 3) - b 3 * D (b 1)) *
+        scaledDeletedRowMinor D δ b 0 ^ 2 + b 1 * b 2 * (b 1 * D (b 3) - b 3 * D (b 1)) *
           (b 2 * D (b 3) - b 3 * D (b 2)) := by
       unfold firstChartExpression derivativeBracket; exact div_mul_cancel₀ _ (pow_ne_zero 7 hRatioPos7)
     have hIdent4 := three_term_differential_identity (algebraMap K F z) (b 1) (b 2) (b 3) (D (b 1)) (D (b 2))
-      (D (b 3)) (m768693 D δ b 0) (4 * δ (algebraMap K F z) - algebraMap K F z ^ 5)
+      (D (b 3)) (scaledDeletedRowMinor D δ b 0) (4 * δ (algebraMap K F z) - algebraMap K F z ^ 5)
       (δ (algebraMap K F z * b 2) - algebraMap K F z * δ (b 2) - b 2 * δ (algebraMap K F z)) hZPow
     have hY : firstChartExpression D δ ![algebraMap K F z * b 0, b 3, algebraMap K F z * b 2, b 1] -
         algebraMap K F z ^ 11 * firstChartExpression D δ b = (
-        2 * ((algebraMap K F z) ^ 11 * (-((algebraMap K F z) ^ 4 * b 2 * derivativeBracket D b 1 3 * m768693 D δ b 0)
+        2 * ((algebraMap K F z) ^ 11 * (-((algebraMap K F z) ^ 4 * b 2 * derivativeBracket D b 1 3 * scaledDeletedRowMinor D δ b 0)
         - b 1 * b 2 * derivativeBracket D b 1 3 * derivativeBracket D b 2 3)) -
         (algebraMap K F z) * (((b 2 * (4 * δ (algebraMap K F z) - algebraMap K F z ^ 5) +
         4 * (δ (algebraMap K F z * b 2) - algebraMap K F z * δ (b 2) -
-        b 2 * δ (algebraMap K F z))) * derivativeBracket D b 1 3) * (2 * (-(algebraMap K F z) * m768693 D δ b 0 +
+        b 2 * δ (algebraMap K F z))) * derivativeBracket D b 1 3) * (2 * (-(algebraMap K F z) * scaledDeletedRowMinor D δ b 0 +
         (algebraMap K F z) ^ 5 * b 2 * derivativeBracket D b 1 3) + (b 2 * (4 * δ (algebraMap K F z) -
         algebraMap K F z ^ 5) + 4 * (δ (algebraMap K F z * b 2) - algebraMap K F z * δ (b 2) -
         b 2 * δ (algebraMap K F z))) * derivativeBracket D b 1 3))) / b 0 ^ 7 := by
@@ -6890,7 +6890,7 @@ theorem derivative_three_term_error_le {K F : Type} [Field K] [Field F] [Algebra
       intro h; rw [h, map_zero] at h2b; exact hn h2b.symm
     have hA : secondChartExpression D δ ![algebraMap K F z * b 0, b 3, algebraMap K F z * b 2, b 1] *
         (algebraMap K F z * b 2) ^ 14 =
-        ((algebraMap K F z) * b 0) ^ 7 * (-(algebraMap K F z) * (m768693 D δ b 2 +
+        ((algebraMap K F z) * b 0) ^ 7 * (-(algebraMap K F z) * (scaledDeletedRowMinor D δ b 2 +
         (algebraMap K F z) ^ 4 * b 0 * (b 1 * D (b 3) - b 3 * D (b 1))) +
         -((b 0 * (4 * δ (algebraMap K F z) - algebraMap K F z ^ 5) +
         4 * (δ (algebraMap K F z * b 0) - algebraMap K F z * δ (b 0) -
@@ -6904,20 +6904,20 @@ theorem derivative_three_term_error_le {K F : Type} [Field K] [Field F] [Algebra
       simp only [derivativeBracket, octicDifference, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
         Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons, selection_derivative_error_bound]
     have hB : secondChartExpression D δ b * b 2 ^ 14 =
-        b 0 ^ 7 * m768693 D δ b 2 ^ 2 + (b 1 * D (b 3) - b 3 * D (b 1)) *
+        b 0 ^ 7 * scaledDeletedRowMinor D δ b 2 ^ 2 + (b 1 * D (b 3) - b 3 * D (b 1)) *
           (b 2 ^ 8 * b 3 * (b 0 * D (b 1) - b 1 * D (b 0)) +
             (b 0 ^ 8 - b 1 ^ 8) * b 0 * (b 1 * D (b 3) - b 3 * D (b 1))) := by
       unfold secondChartExpression derivativeBracket octicDifference; exact div_mul_cancel₀ _ (pow_ne_zero 14 hb2)
     have hIdent4 := scaled_three_term_identity (algebraMap K F z) (b 0) (b 1) (b 2) (b 3) (D (b 0)) (D (b 1))
-      (D (b 3)) (m768693 D δ b 2) (4 * δ (algebraMap K F z) - algebraMap K F z ^ 5)
+      (D (b 3)) (scaledDeletedRowMinor D δ b 2) (4 * δ (algebraMap K F z) - algebraMap K F z ^ 5)
       (δ (algebraMap K F z * b 0) - algebraMap K F z * δ (b 0) - b 0 * δ (algebraMap K F z)) hZPow hE
     have hY : secondChartExpression D δ ![algebraMap K F z * b 0, b 3, algebraMap K F z * b 2, b 1] -
         algebraMap K F z ^ 11 * secondChartExpression D δ b = (
-        2 * ((algebraMap K F z) ^ 11 * ((algebraMap K F z) ^ 4 * b 0 ^ 8 * derivativeBracket D b 1 3 * m768693 D δ b 2
+        2 * ((algebraMap K F z) ^ 11 * ((algebraMap K F z) ^ 4 * b 0 ^ 8 * derivativeBracket D b 1 3 * scaledDeletedRowMinor D δ b 2
         - (b 0 ^ 8 - b 1 ^ 8) * b 0 * derivativeBracket D b 1 3 ^ 2 - b 2 ^ 8 * b 3 * derivativeBracket D b 0 1 * derivativeBracket D b 1 3))
         - (algebraMap K F z) * b 0 ^ 7 * (-((b 0 * (4 * δ (algebraMap K F z) -
         algebraMap K F z ^ 5) + 4 * (δ (algebraMap K F z * b 0) - algebraMap K F z * δ (b 0) -
-        b 0 * δ (algebraMap K F z))) * derivativeBracket D b 1 3) * (2 * (-(algebraMap K F z) * (m768693 D δ b 2 +
+        b 0 * δ (algebraMap K F z))) * derivativeBracket D b 1 3) * (2 * (-(algebraMap K F z) * (scaledDeletedRowMinor D δ b 2 +
         (algebraMap K F z) ^ 4 * b 0 * derivativeBracket D b 1 3)) + -((b 0 * (4 * δ (algebraMap K F z) -
         algebraMap K F z ^ 5) + 4 * (δ (algebraMap K F z * b 0) - algebraMap K F z * δ (b 0) -
         b 0 * δ (algebraMap K F z))) * derivativeBracket D b 1 3)))) / b 2 ^ 14 := by
@@ -7008,28 +7008,28 @@ theorem selection_derivative_perm_bound {K F : Type} [Field K] [Field F] [Algebr
       (Finset.mem_univ (σ i, σ j))
   have hCoordBValLeNorm : ∀ i, w (b i) ≤ maxCoordValuation w b := fun i =>
     Finset.le_sup (f := fun i => w (b i)) (Finset.mem_univ i)
-  have hFrameTermValBound : ∀ k', w (m768693 D δ b k') ≤ normalizedCubicMinorSup D w δ b * maxCoordValuation w b ^ 3 := by
+  have hFrameTermValBound : ∀ k', w (scaledDeletedRowMinor D δ b k') ≤ normalizedCubicMinorSup D w δ b * maxCoordValuation w b ^ 3 := by
     intro k'
     have : normalizedCubicMinor D w δ b k' ≤ normalizedCubicMinorSup D w δ b := Finset.le_sup (f := normalizedCubicMinor D w δ b) (Finset.mem_univ k')
-    calc w (m768693 D δ b k') = normalizedCubicMinor D w δ b k' * maxCoordValuation w b ^ 3 := by rw [normalizedCubicMinor, div_mul_cancel₀ _ hThreeEq2]
+    calc w (scaledDeletedRowMinor D δ b k') = normalizedCubicMinor D w δ b k' * maxCoordValuation w b ^ 3 := by rw [normalizedCubicMinor, div_mul_cancel₀ _ hThreeEq2]
       _ ≤ _ := mul_le_mul_left this _
   unfold normalizedCubicMinorSup
   refine Finset.sup_le fun k _ => ?_
   rw [normalizedCubicMinor, hnA]
   refine div_le_of_le_mul₀ zero_le zero_le ?_
-  have hsplit : m768693 D δ c k = 4 * deletedRowDerivativeMinor D c (fun i => u i * δ (b (σ i))) k +
+  have hsplit : scaledDeletedRowMinor D δ c k = 4 * deletedRowDerivativeMinor D c (fun i => u i * δ (b (σ i))) k +
       (4 * (δ (c (k.succAbove 0)) - u (k.succAbove 0) * δ (b (σ (k.succAbove 0))))
           * derivativeBracket D c (k.succAbove 1) (k.succAbove 2)
         - 4 * (δ (c (k.succAbove 1)) - u (k.succAbove 1) * δ (b (σ (k.succAbove 1))))
           * derivativeBracket D c (k.succAbove 0) (k.succAbove 2)
         + 4 * (δ (c (k.succAbove 2)) - u (k.succAbove 2) * δ (b (σ (k.succAbove 2))))
           * derivativeBracket D c (k.succAbove 0) (k.succAbove 1)) := by
-    simp only [m768693, derivative_scaled_three_term_le, Function.comp_apply]
+    simp only [scaledDeletedRowMinor, derivative_scaled_three_term_le, Function.comp_apply]
     ring
   obtain ⟨k', v, hWitness, hk'⟩ := hProdLt11 k
   rw [hsplit]
   apply Valuation.map_add_le
-  · rw [hk', show (4 : F) * (v * deletedRowDerivativeMinor D b (δ ∘ b) k') = v * m768693 D δ b k' by rw [m768693]; ring,
+  · rw [hk', show (4 : F) * (v * deletedRowDerivativeMinor D b (δ ∘ b) k') = v * scaledDeletedRowMinor D δ b k' by rw [scaledDeletedRowMinor]; ring,
       map_mul, hWitness, one_mul]
     exact (hFrameTermValBound k').trans (mul_le_mul_left (le_max_right _ _) _)
   · have hDeltaErrorComboBound : ∀ i j l, w (4 * (δ (c i) - u i * δ (b (σ i))) * derivativeBracket D c j l) ≤
@@ -7128,7 +7128,7 @@ theorem sup_comp_equiv2 {α : Type} [Fintype α] (e : α ≃ α) (f : α → Γ)
 
 theorem frame_size_equiv_invariant {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (δ : F → F) (b c : Fin 4 → F) (σ : Equiv.Perm (Fin 4))
-    (hb : ∀ i, b i = c (σ i)) (hm : ∀ k, w (m768693 D δ b k) = w (m768693 D δ c (σ k))) :
+    (hb : ∀ i, b i = c (σ i)) (hm : ∀ k, w (scaledDeletedRowMinor D δ b k) = w (scaledDeletedRowMinor D δ c (σ k))) :
     maxCoordValuation w b = maxCoordValuation w c ∧ normalizedBracketSup D w b = normalizedBracketSup D w c ∧ normalizedCubicMinorSup D w δ b = normalizedCubicMinorSup D w δ c := by
   have hn : maxCoordValuation w b = maxCoordValuation w c := by
     unfold maxCoordValuation
@@ -7142,13 +7142,13 @@ theorem frame_size_equiv_invariant {K F : Type} [Field K] [Field F] [Algebra K F
     exact sup_comp_equiv2 (σ.prodCongr σ) (fun q => w (derivativeBracket D c q.1 q.2))
   · unfold normalizedCubicMinorSup normalizedCubicMinor
     simp only [hm, hn]
-    exact sup_comp_equiv2 σ (fun k => w (m768693 D δ c k) / maxCoordValuation w c ^ 3)
+    exact sup_comp_equiv2 σ (fun k => w (scaledDeletedRowMinor D δ c k) / maxCoordValuation w c ^ 3)
 
 theorem differential_size_equiv_invariant {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (δ : F → F) (b c : Fin 4 → F) (k l : Fin 4)
     (h : deletedRowDerivativeMinor D b (δ ∘ b) k = deletedRowDerivativeMinor D c (δ ∘ c) l ∨ deletedRowDerivativeMinor D b (δ ∘ b) k = -deletedRowDerivativeMinor D c (δ ∘ c) l) :
-    w (m768693 D δ b k) = w (m768693 D δ c l) := by
-  rcases h with h | h <;> simp [m768693, h]
+    w (scaledDeletedRowMinor D δ b k) = w (scaledDeletedRowMinor D δ c l) := by
+  rcases h with h | h <;> simp [scaledDeletedRowMinor, h]
 
 theorem swap_middle_frame_size {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (δ : F → F) (b c : Fin 4 → F) (σ : Equiv.Perm (Fin 4))

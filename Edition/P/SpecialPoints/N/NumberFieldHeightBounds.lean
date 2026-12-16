@@ -27,8 +27,8 @@ theorem bracket2 (h : flagWeightsSatisfy (s.affineLineGrading j) x) (h' : flagWe
 theorem scaleChain {ι : Type} {t : Finset ι} {f : ι → ℂ} (c : #t ≤ s.affineLineGrading j) (h : ∀ a ∈ t, flagWeightsSatisfy (s.affineLineGrading j) (f a)) : flagWeightsSatisfy (s.affineLineGrading (j + 1)) (∑ a ∈ t, f a) :=
   alg_bound_mono (bounded_sum4 c h) (s.intStep j 4)
 theorem traceOrthogonalCenter {c : ℤ} (h : |c| ≤ s.affineLineGrading j) : flagWeightsSatisfy (s.affineLineGrading j) (c : ℂ) := of_int_cast_abs_le h (eq_zero_of_zsmul_eq_zero (s.exists_model_with_given_periods j))
-theorem o153732 {c : ℕ} (h : c ≤ s.affineLineGrading j) : flagWeightsSatisfy (s.affineLineGrading j) (c : ℂ) := Int.cast_natCast (R := ℂ) c ▸ traceOrthogonalCenter (by simpa using h)
-theorem weight_one : flagWeightsSatisfy (s.affineLineGrading j) (1 : ℂ) := Nat.cast_one (R := ℂ) ▸ o153732 (eq_zero_of_zsmul_eq_zero (s.exists_model_with_given_periods j))
+theorem flagWeightsSatisfy_natCast {c : ℕ} (h : c ≤ s.affineLineGrading j) : flagWeightsSatisfy (s.affineLineGrading j) (c : ℂ) := Int.cast_natCast (R := ℂ) c ▸ traceOrthogonalCenter (by simpa using h)
+theorem weight_one : flagWeightsSatisfy (s.affineLineGrading j) (1 : ℂ) := Nat.cast_one (R := ℂ) ▸ flagWeightsSatisfy_natCast (eq_zero_of_zsmul_eq_zero (s.exists_model_with_given_periods j))
 theorem hUnitPoint : flagWeightsSatisfy (s.affineLineGrading j) (0 : ℂ) := bounded_zero3 (eq_zero_of_zsmul_eq_zero (s.exists_model_with_given_periods j))
 theorem hbStep (h : flagWeightsSatisfy (s.affineLineGrading j) x) (h' : flagWeightsSatisfy (s.affineLineGrading j) y) : flagWeightsSatisfy (s.affineLineGrading (j + 2)) (x - y) := by
   simpa [sub_eq_add_neg] using bracket2 (up h) (segmentProfile (traceOrthogonalCenter (c := -1) (by simpa using eq_zero_of_zsmul_eq_zero (s.exists_model_with_given_periods j) (k := 1))) h')
@@ -183,7 +183,7 @@ theorem exists_scalar_mul_integral_poly : ∃ α ∈ E, flagWeightsSatisfy ((sca
     (s := univ.image fun p : Fin K.d × Fin K.d => (K.s p.1 δ * K.s p.1 θ - K.s p.2 δ * K.s p.2 θ) / (K.s p.2 δ - K.s p.1 δ))
     (card_image_le.trans_lt (by simp [card_image_of_injective _ Nat.cast_injective]))
   obtain ⟨N, n, rfl⟩ := mem_image.1 u
-  refine ⟨δ * (θ + N), mul_mem d1 (add_mem hThetaCondition (_root_.natCast_mem E N)), segmentProfile (up d3) (bracket2 hThetaAux (o153732 ((Nat.lt_succ_iff.1 (mem_range.1 n)).trans
+  refine ⟨δ * (θ + N), mul_mem d1 (add_mem hThetaCondition (_root_.natCast_mem E N)), segmentProfile (up d3) (bracket2 hThetaAux (flagWeightsSatisfy_natCast ((Nat.lt_succ_iff.1 (mem_range.1 n)).trans
     ((val_prod_le_add d d).trans (((scaleOfGrowthBound g b).intStep _ 1).trans (scaleOfGrowthBound g b).up))))), by simp [d2, hFirstTerm2], fun σ τ e x m => ?_⟩
   simp only [map_mul, map_add, map_natCast] at e
   have e1 : τ δ = σ δ := by_contra fun z => by

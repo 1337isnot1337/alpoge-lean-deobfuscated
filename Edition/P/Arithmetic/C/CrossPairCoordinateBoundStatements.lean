@@ -15,14 +15,14 @@ def IsActiveIndex {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation
 
 def LowPairAttainment : Prop := Loc → Val fun D u w δ q => w (u 0) < maxCoordValuation w u → w (u 1) < maxCoordValuation w u → IsActiveIndex D w δ q u 0 →
   (pp D w u 0 1 * pp D w u 1 3) ^ 7 = pairingGrowth D w δ u
-def AttainmentTransfer : Prop := Loc → Val fun D u w δ q => o153732 D w u < pairValuationSup D w u → w (u 0) = maxCoordValuation w u →
+def AttainmentTransfer : Prop := Loc → Val fun D u w δ q => pairValuationMax D w u < pairValuationSup D w u → w (u 0) = maxCoordValuation w u →
     IsActiveIndex D w δ q u 0 →
   IsActiveIndex D w δ q u 1
 def AdmissiblePairExclusion : Prop := Loc → Val fun D u w δ q => ¬ HasSubmaximalPairing D w u →
     IsActiveIndex D w δ q u 0 → IsActiveIndex D w δ q u 1 →
   ¬ IsActiveIndex D w δ q u 2 → ¬ IsActiveIndex D w δ q u 3 → w (u 0) = maxCoordValuation w u ∧ w (u 1) = maxCoordValuation w u ∧
     (w (u 2) = maxCoordValuation w u → w (u 3) = maxCoordValuation w u → w (logDeriv2 D (u 0 / u 1)) < w (logDeriv2 D (u 0 / u 3)))
-def CrossPairBounds : Prop := ForallNondegenerateSolutions fun D u => ∀ w, o153732 D w u < pairValuationSup D w u → w (u 0 + u 1) < maxCoordValuation w u ∧
+def CrossPairBounds : Prop := ForallNondegenerateSolutions fun D u => ∀ w, pairValuationMax D w u < pairValuationSup D w u → w (u 0 + u 1) < maxCoordValuation w u ∧
   ((∀ i, w (u i) = maxCoordValuation w u) → w (logDeriv2 D (u 0 / u 1)) < w (logDeriv2 D (u 0 / u 3)))
 def AuxiliaryBoundsReduction : Prop := LowPairAttainment → AttainmentTransfer → AdmissiblePairExclusion →
     CrossPairBounds → PairIndexGapExclusionReduction

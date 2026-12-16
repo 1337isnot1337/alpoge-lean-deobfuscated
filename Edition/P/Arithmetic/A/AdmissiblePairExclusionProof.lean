@@ -74,8 +74,8 @@ theorem pairing_eq_of_unordered_eq {K F : Type} [Field K] [Field F] [Algebra K F
 theorem complementPairing_fine_eq {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (u : Fin 4 → F) (i : Fin 3) (a b c d : Fin 4)
     (hT : ∀ j, Equiv.swap (1 : Fin 4) i.succ j = ![a, b, c, d] j) :
-    o153732 D w (permutePairing i u) = max (pp D w u a b) (pp D w u c d) := by
-  unfold o153732
+    pairValuationMax D w (permutePairing i u) = max (pp D w u a b) (pp D w u c d) := by
+  unfold pairValuationMax
   rw [show permutePairing i u = u ∘ (Equiv.swap (1 : Fin 4) i.succ : Equiv.Perm (Fin 4)) from rfl,
     pairing_comp_perm2, pairing_comp_perm2, hT, hT, hT, hT]
   rfl
@@ -95,10 +95,10 @@ theorem not_controlled_comp_perm {K F : Type} [Field K] [Field F] [Algebra K F] 
     ¬ LocalConfiguration D w (u ∘ σ) := by
   intro hN
   apply hDataZ
-  have hlt : o153732 D w (u ∘ σ) < pairValuationSup D w u := by
+  have hlt : pairValuationMax D w (u ∘ σ) < pairValuationSup D w u := by
     have := hN.1
     rwa [maxPairing_comp_perm] at this
-  unfold o153732 at hlt
+  unfold pairValuationMax at hlt
   simp only [pairing_comp_perm2] at hlt
   have h := fin4_perfect_matching_cases (σ 0) (σ 1) (σ 2) (σ 3) (σ.injective.ne (by decide))
     (σ.injective.ne (by decide)) (σ.injective.ne (by decide)) (σ.injective.ne (by decide))

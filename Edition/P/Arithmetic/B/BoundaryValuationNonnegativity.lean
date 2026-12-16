@@ -132,8 +132,8 @@ theorem minor_mem {b : Fin 4 → F} (hb : ∀ i, b i ∈ R) (i j : Fin 4) : deri
 
 include hδ
 
-theorem cubic_minor_mem {b : Fin 4 → F} (hb : ∀ i, b i ∈ R) (k : Fin 4) : m768693 D δ b k ∈ R := by
-  unfold m768693 deletedRowDerivativeMinor
+theorem cubic_minor_mem {b : Fin 4 → F} (hb : ∀ i, b i ∈ R) (k : Fin 4) : scaledDeletedRowMinor D δ b k ∈ R := by
+  unfold scaledDeletedRowMinor deletedRowDerivativeMinor
   refine mul_mem four_mem (det_fin_three_mem _ fun i j => ?_)
   simp only [Matrix.of_apply]
   fin_cases j
@@ -150,14 +150,14 @@ theorem weighted_symbol_mem {b : Fin 4 → F} (hb : ∀ i, U R (b i)) (hbe : U R
 theorem first_chart_expression_mem {b : Fin 4 → F} (hb : ∀ i, U R (b i)) : firstChartExpression D δ b ∈ R := by
   unfold firstChartExpression
   have hm : ∀ i, b i ∈ R := fun i => (hb i).1
-  have hmi : ∀ k, m768693 D δ b k ∈ R := cubic_minor_mem D δ hD hδ hm
+  have hmi : ∀ k, scaledDeletedRowMinor D δ b k ∈ R := cubic_minor_mem D δ hD hδ hm
   have hDigitMem2 : ∀ i j, derivativeBracket D b i j ∈ R := minor_mem D hD hm
   apply_rules (maxDepth := 400) [hmi, hDigitMem2, mul_mem, add_mem, pow_mem, div_mem_of_U2, U_pow]
 
 theorem second_chart_expression_mem {b : Fin 4 → F} (hb : ∀ i, U R (b i)) : secondChartExpression D δ b ∈ R := by
   unfold secondChartExpression octicDifference
   have hm : ∀ i, b i ∈ R := fun i => (hb i).1
-  have hmi : ∀ k, m768693 D δ b k ∈ R := cubic_minor_mem D δ hD hδ hm
+  have hmi : ∀ k, scaledDeletedRowMinor D δ b k ∈ R := cubic_minor_mem D δ hD hδ hm
   have hDigitMem2 : ∀ i j, derivativeBracket D b i j ∈ R := minor_mem D hD hm
   apply_rules (maxDepth := 400) [hmi, hDigitMem2, mul_mem, add_mem, sub_mem, pow_mem, div_mem_of_U2, U_pow]
 
@@ -194,7 +194,7 @@ include hD
 theorem wronskian_sup_order_nonneg {b : Fin 4 → F} (hb : ∀ i, U R (b i)) : 0 ≤ secondaryOrder (normalizedBracketSup D w b) :=
   order_nonneg_div_of_order_zero (order_nonneg_finset_sup _ _ fun _ => hw _ (minor_mem D hD (fun i => (hb i).1) _ _)) (valuation_order_pow_eq_zero5 (coordinate_sup_order_zero w hw hb) 2)
 
-theorem paired_wronskian_order_nonneg {b : Fin 4 → F} (hb : ∀ i, U R (b i)) : 0 ≤ secondaryOrder (o153732 D w b) :=
+theorem paired_wronskian_order_nonneg {b : Fin 4 → F} (hb : ∀ i, U R (b i)) : 0 ≤ secondaryOrder (normalizedBracketPairMax D w b) :=
   order_nonneg_div_of_order_zero (order_nonneg_max (hw _ (minor_mem D hD (fun i => (hb i).1) _ _))
     (hw _ (minor_mem D hD (fun i => (hb i).1) _ _))) (valuation_order_pow_eq_zero5 (coordinate_sup_order_zero w hw hb) 2)
 

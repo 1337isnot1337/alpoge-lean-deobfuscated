@@ -380,7 +380,7 @@ theorem Good.pp (h : Good v w D δ n e a m0 u) (i j : Fin 4) :
 theorem Good.hasOrderAtLeast2_pairValuationSup (h : Good v w D δ n e a m0 u) : HasOrderAtLeast2 (7 * n + min (a - 7 * e) 0) (DiophantineExamples.pairValuationSup D w u) :=
   HasOrderAtLeast2.finset_sup5 fun c => h.pp c.1 c.2
 
-theorem Good.o153732 (h : Good v w D δ n e a m0 u) : HasOrderAtLeast2 (7 * n + min (a - 7 * e) 0) (DiophantineExamples.o153732 D w u) :=
+theorem Good.hasOrderAtLeast_pairValuationMax (h : Good v w D δ n e a m0 u) : HasOrderAtLeast2 (7 * n + min (a - 7 * e) 0) (DiophantineExamples.pairValuationMax D w u) :=
   HasOrderAtLeast2.max (h.pp 0 1) (h.pp 2 3)
 
 theorem Good.pair_sup_ne_zero (h : Good v w D δ n e a m0 u) : DiophantineExamples.pairValuationSup D w u ≠ 0 := by
@@ -521,7 +521,7 @@ theorem Good.paired_max_order_bound_and_ne_zero (h : Good v w D δ n e a m0 u)
   have he := h.he; have ha := h.ha
   unfold DiophantineExamples.localValuationBound
   refine ⟨HasOrderAtLeast2.max (HasOrderAtLeast2.max ?_ ?_) (HasOrderAtLeast2.max ?_ ?_), ?_⟩
-  · exact ((h.hasOrderAtLeast2_pairValuationSup.mul h.o153732).pow 7).mono (by push_cast; omega)
+  · exact ((h.hasOrderAtLeast2_pairValuationSup.mul h.hasOrderAtLeast_pairValuationMax).pow 7).mono (by push_cast; omega)
   · refine ((HasOrderAtLeast2.div_of_order_le (((HasOrderAtLeast2.self _).pow 7).mul (h.hasOrderAtLeast2_pairValuationSup.pow 2)) (pow_ne_zero 5 eq_zero_of_trace)
       (le_of_eq (valuation_order_pow17 eq_zero_of_trace 5))).pow 7).mono ?_
     rw [hRatioOrder]; push_cast; omega

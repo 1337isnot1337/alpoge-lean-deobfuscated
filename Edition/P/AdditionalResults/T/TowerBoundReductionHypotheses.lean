@@ -63,10 +63,10 @@ def frameExistence2 : Prop := ∀ g M 𝒯 (𝔉 : CoordinateFamily g → Prop) 
     UniformCoordinateBounds g M (fun δ e => (slotDegree 3 b * (C (δ + 1) (16 * b * e) + 1)) ^ 8) (8 * b)
 def ExplicitProjectionEntryBound : Prop := ∀ g (c : ℝ) R, ContainsSpecialLinear2 R → g ≤ R → 0 < c → c⁻¹ ≤ R → projectionEntryBound g c (E 12 R)
 
-def o153732 (g : ℕ) : ℕ := 2 ^ (g + 4) ^ 2
+def levelBoundConstant (g : ℕ) : ℕ := 2 ^ (g + 4) ^ 2
 def coordFunction (v : Point3 g) (i j : Fin g) : ℝ := (sym v i j).im
-def LevelFunction (g : ℕ) : Set (Point3 g) := {v | (∀ i, 1 < o153732 g * coordFunction v i i) ∧ (∀ i j, |coordFunction v i j| < o153732 g * coordFunction v i i) ∧
-  (∀ m : Fin g → ℝ, m ≠ 0 → ∑ i, coordFunction v i i * m i ^ 2 < o153732 g * (m ⬝ᵥ (sym v).map im *ᵥ m)) ∧ ∀ p, |(v p).re| < 2}
+def LevelFunction (g : ℕ) : Set (Point3 g) := {v | (∀ i, 1 < levelBoundConstant g * coordFunction v i i) ∧ (∀ i j, |coordFunction v i j| < levelBoundConstant g * coordFunction v i i) ∧
+  (∀ m : Fin g → ℝ, m ≠ 0 → ∑ i, coordFunction v i i * m i ^ 2 < levelBoundConstant g * (m ⬝ᵥ (sym v).map im *ᵥ m)) ∧ ∀ p, |(v p).re| < 2}
 def normalizedDeviationSum (v Δ : Point3 g) : ℝ := ∑ p : archimedeanSum g, ‖Δ p‖ / min (coordFunction v p.1.1 p.1.1) (coordFunction v p.1.2 p.1.2) ^ 2
 def AdmissibleSubspaceSequence (w : Point3 g → ℝ) (f : Point3 g → ℂ) : Prop :=
   ∀ v ∈ LevelFunction g, AnalyticAt ℂ f v ∧ ‖f v‖ ≤ w v ∧ ∀ Δ, ‖fderiv ℂ f v Δ‖ ≤ w v * normalizedDeviationSum v Δ
@@ -76,7 +76,7 @@ structure BoundedThetaDifferentialSystem (M b : ℕ) {ν : Type} [Fintype ν] (�
     (G : Point3 g → MatrixFamily g ℂ) (s : Point3 g → ℂ) : Prop where
   card : Fintype.card ν ≤ b
   hAnalytic2 : ∀ a, AnalyticOnNhd ℂ (φ a) (LevelFunction g)
-  small : ∀ p, AdmissibleSubspaceSequence (fun _ => 1 / (o153732 g : ℝ) ^ 4) fun v => ψ v p
+  small : ∀ p, AdmissibleSubspaceSequence (fun _ => 1 / (levelBoundConstant g : ℝ) ^ 4) fun v => ψ v p
   dual : ∀ k, ∀ v ∈ LevelFunction g, δ k v + fderiv ℂ ψ v (δ k v) = Pi.single k 1
   extended_group_law_consequences : ∀ a k, Place2 φ b fun v => fderiv ℂ (φ a) v (δ k v)
   lin : ∀ k, ∃ Ω : Point3 g → MatrixFamily g ℂ, (∀ i j, Place2 φ b fun v => Ω v i j) ∧

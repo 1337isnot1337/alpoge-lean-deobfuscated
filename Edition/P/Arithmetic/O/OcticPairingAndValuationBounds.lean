@@ -29,26 +29,26 @@ def lam (a : Fin 4 → F) : F := derivativeBracket D a 3 1 / (a 1 * a 3)
 def scaledLambdaSquare (a : Fin 4 → F) : F := lam D a ^ 2 * octicDifference a / (2 * a 1 ^ 4 * a 3 ^ 4)
 
 variable (w : Valuation F Γ) (δ : F → F) (a : Fin 4 → F)
-def m768693 (k : Fin 4) : F := 4 * deletedRowDerivativeMinor D a (δ ∘ a) k
+def scaledDeletedRowMinor (k : Fin 4) : F := 4 * deletedRowDerivativeMinor D a (δ ∘ a) k
 def weightedSymbol : F := octicDifference a * lam D a * symbol D δ (octicDifference a / a 3 ^ 8) (a 1 / a 3) / (2 * a 1 ^ 4 * a 3 ^ 4)
-def firstChartExpression : F := (m768693 D δ a 0 ^ 2 + a 1 * a 2 * derivativeBracket D a 1 3 * derivativeBracket D a 2 3) / a 0 ^ 7
-def secondChartExpression : F := (a 0 ^ 7 * m768693 D δ a 2 ^ 2 +
+def firstChartExpression : F := (scaledDeletedRowMinor D δ a 0 ^ 2 + a 1 * a 2 * derivativeBracket D a 1 3 * derivativeBracket D a 2 3) / a 0 ^ 7
+def secondChartExpression : F := (a 0 ^ 7 * scaledDeletedRowMinor D δ a 2 ^ 2 +
   derivativeBracket D a 1 3 * (a 2 ^ 8 * a 3 * derivativeBracket D a 0 1 + octicDifference a * a 0 * derivativeBracket D a 1 3)) / a 2 ^ 14
 
 def firstPairMaxRatio : Γ := max (w (a 0)) (w (a 1)) / maxCoordValuation w a
 def normalizedOcticDifference : Γ := w (octicDifference a) / maxCoordValuation w a ^ 8
 def normalizedFirstMinor : Γ := w (derivativeBracket D a 0 1) / maxCoordValuation w a ^ 2
-def normalizedCubicMinor (k : Fin 4) : Γ := w (m768693 D δ a k) / maxCoordValuation w a ^ 3
+def normalizedCubicMinor (k : Fin 4) : Γ := w (scaledDeletedRowMinor D δ a k) / maxCoordValuation w a ^ 3
 def normalizedCubicMinorSup : Γ := Finset.univ.sup (normalizedCubicMinor D w δ a)
 def IsAdmissibleBlock : Prop := if firstPairMaxRatio w a < 1 then normalizedFirstMinor D w a < firstPairMaxRatio w a * normalizedBracketSup D w a ∧ normalizedCubicMinor D w δ a 2 < firstPairMaxRatio w a * normalizedBracketSup D w a
-  else firstPairMaxRatio w (swapPairs3 a) = 1 ∧ normalizedOcticDifference w a < 1 ∧ o153732 D w a < normalizedBracketSup D w a ∧ normalizedCubicMinorSup D w δ a < normalizedBracketSup D w a
+  else firstPairMaxRatio w (swapPairs3 a) = 1 ∧ normalizedOcticDifference w a < 1 ∧ normalizedBracketPairMax D w a < normalizedBracketSup D w a ∧ normalizedCubicMinorSup D w δ a < normalizedBracketSup D w a
 def octicPairingBoundTerm : Γ := normalizedBracketSup D w a ^ 4 * normalizedOcticDifference w a ^ 2 / (firstPairMaxRatio w a ^ 4 * max (normalizedOcticDifference w a) (w 4 * firstPairMaxRatio w a ^ 8))
-def primaryBoundSquared : Γ := max (max ((o153732 D w a * normalizedBracketSup D w a) ^ 2) (octicPairingBoundTerm D w a))
+def primaryBoundSquared : Γ := max (max ((normalizedBracketPairMax D w a * normalizedBracketSup D w a) ^ 2) (octicPairingBoundTerm D w a))
   (if normalizedOcticDifference w a < firstPairMaxRatio w a ^ 8 then w (weightedSymbol D δ a) ^ 2 else 0)
 def chartBound5 : Γ := maxCoordValuation w a * if w (a 0) = maxCoordValuation w a then w (firstChartExpression D δ a)
   else if w (a 2) = maxCoordValuation w a then w (secondChartExpression D δ a) else w (secondChartExpression D δ ![a 0, a 2, a 1, a 3])
 def chartBoundSup : Γ := Finset.univ.sup fun k => chartBound5 D w δ (kleinFourPermute k a)
-def secondaryBound : Γ := if primaryBoundSquared D w δ a ≤ (w 2 * (firstPairMaxRatio w a * normalizedBracketSup D w a) ^ 2) ^ 2 then o153732 D w a * normalizedBracketSup D w a
+def secondaryBound : Γ := if primaryBoundSquared D w δ a ≤ (w 2 * (firstPairMaxRatio w a * normalizedBracketSup D w a) ^ 2) ^ 2 then normalizedBracketPairMax D w a * normalizedBracketSup D w a
   else chartBoundSup D w δ a
 def pairNormalizedMinorBound : Γ := normalizedBracketSup D w a / pairMaxRatio w a
 def LocalConfiguration : Prop := normalizedOcticDifference w a < w 4 * pairMaxRatio w a ^ 8
@@ -70,7 +70,7 @@ def base_proof : Set F := {g | ∃ i j, g = a i ∨ g = a i ^ 8 + a j ^ 8 ∨ g 
 def comparisonList : List F := 2 :: List.ofFn a ++ (List.finRange 4).flatMap (fun i => List.ofFn (derivativeBracket D a i)) ++
   (List.finRange 3).flatMap fun i => (List.finRange 4).flatMap fun k =>
     let b := kleinFourPermute k (reorderCoordinates ζ i a)
-    [octicDifference b, weightedSymbol D δ b, firstChartExpression D δ b, secondChartExpression D δ b, secondChartExpression D δ ![b 0, b 2, b 1, b 3]] ++ List.ofFn (m768693 D δ b)
+    [octicDifference b, weightedSymbol D δ b, firstChartExpression D δ b, secondChartExpression D δ b, secondChartExpression D δ ![b 0, b 2, b 1, b 3]] ++ List.ofFn (scaledDeletedRowMinor D δ b)
 def pairing_radical_bound : Set F := boundedLaurentProducts 200 (comparisonList D δ a ζ)
 
 end ArithmeticCore.OcticBounds

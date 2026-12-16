@@ -221,8 +221,8 @@ lemma related_normalized_minor (i j : Fin 4) : R L w w' 11 (pp D w v i j) (pp D 
 lemma related_normalized_minor_sup : R L w w' 11 (pairValuationSup D w v) (pairValuationSup D w' v) := by
   unfold pairValuationSup; exact related_finite_sup hA (by norm_num) _ _ fun c => related_normalized_minor hA hWitness c.1 c.2
 
-lemma related_pairing_max : R L w w' 11 (o153732 D w v) (o153732 D w' v) := by
-  unfold o153732; exact related_max hA (by norm_num) (related_normalized_minor hA hWitness 0 1) (related_normalized_minor hA hWitness 2 3)
+lemma related_pairing_max : R L w w' 11 (pairValuationMax D w v) (pairValuationMax D w' v) := by
+  unfold pairValuationMax; exact related_max hA (by norm_num) (related_normalized_minor hA hWitness 0 1) (related_normalized_minor hA hWitness 2 3)
 
 lemma related_normalized_half_symbol : R L w w' 15 (normalizedRankWeight D w δ v) (normalizedRankWeight D w' δ v) := by
   unfold normalizedRankWeight; simp only [map_mul, map_pow, map_prod]

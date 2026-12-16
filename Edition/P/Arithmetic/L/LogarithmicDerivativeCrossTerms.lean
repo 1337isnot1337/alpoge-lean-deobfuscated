@@ -19,7 +19,7 @@ def deltaLogDeriv (i : Fin 4) : F := δ (a i) / a i
 def logDeriv5 (i : Fin 4) : F := D (a i) / a i
 def logDerivDifferenceDet (i j k l : Fin 4) : F :=
   (deltaLogDeriv δ a i - deltaLogDeriv δ a j) * (logDeriv5 D a k - logDeriv5 D a l) - (deltaLogDeriv δ a k - deltaLogDeriv δ a l) * (logDeriv5 D a i - logDeriv5 D a j)
-def m768693 (i : Fin 4) : F := a 0 * a 1 * a 2 * a 3 *
+def weightedLogDerivMinor (i : Fin 4) : F := a 0 * a 1 * a 2 * a 3 *
   (4 * ![logDerivDifferenceDet D δ a 2 3 1 3, logDerivDifferenceDet D δ a 2 3 0 3, logDerivDifferenceDet D δ a 0 1 1 3, logDerivDifferenceDet D δ a 0 2 1 2] i)
 def auxiliaryExpression : F := 4 * (a 0 ^ 8 * deltaLogDeriv δ a 0 + a 3 ^ 8 * deltaLogDeriv δ a 3 - a 1 ^ 8 * deltaLogDeriv δ a 1 - a 2 ^ 8 * deltaLogDeriv δ a 2)
 end defs

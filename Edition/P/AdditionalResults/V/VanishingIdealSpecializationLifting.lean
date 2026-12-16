@@ -57,7 +57,7 @@ theorem degree_le_of_bounded_shear {u : ι → L} {a : L} (i : IsIntegral (Algeb
 theorem isIntegral_adjoin_of_mem {s : Set L} {a : L} (h : a ∈ s) : IsIntegral (Algebra.adjoin k s) a :=
   isIntegral_algebraMap (x := (⟨a, Algebra.subset_adjoin h⟩ : Algebra.adjoin k s))
 variable [CharZero k]
-theorem o153732 (n : ℕ) : ∀ (σ : Type) [Fintype σ] (p : σ → MvPolynomial κ k), card σ ≤ n → (∀ i, (p i).totalDegree ≤ 1) →
+theorem exists_algebraicIndependent_linear_integral (n : ℕ) : ∀ (σ : Type) [Fintype σ] (p : σ → MvPolynomial κ k), card σ ≤ n → (∀ i, (p i).totalDegree ≤ 1) →
     (∀ l, IsIntegral (Algebra.adjoin k (range fun i => aeval w (p i))) (w l)) → ∃ (σ : Type) (_ : Fintype σ) (p : σ → MvPolynomial κ k),
       card σ ≤ n ∧ (∀ i, (p i).totalDegree ≤ 1) ∧ (∀ l, IsIntegral (Algebra.adjoin k (range fun i => aeval w (p i))) (w l)) ∧
         AlgebraicIndependent k fun i => aeval w (p i) := by
@@ -173,7 +173,7 @@ theorem defectIdeal_le_of_linear_coords (F : ModPReduction k g y w) {z : κ → 
   rw [mem_defectIdeal, map_mul, ← comp_aeval_apply, s, zero_mul]
 theorem defectIdeal_le_of_low_degree_vanishing [IsAlgClosed Ω] (F : ModPReduction k g y w) {z : κ → Ω} (h : ∀ P ∈ defectIdeal k w, P.totalDegree ≤ T 8 g → aeval z P = 0) : defectIdeal k w ≤ defectIdeal k z := by
   classical
-  obtain ⟨σ, _, p, c, d, i, a⟩ := o153732 (w := w) _ κ X le_rfl (by simp) fun l => isIntegral_adjoin_of_mem (k := k) ⟨l, aeval_X _ _⟩
+  obtain ⟨σ, _, p, c, d, i, a⟩ := exists_algebraicIndependent_linear_integral (w := w) _ κ X le_rfl (by simp) fun l => isIntegral_adjoin_of_mem (k := k) ⟨l, aeval_X _ _⟩
   choose M m e using fun l => degree_le_of_bounded_shear (i l)
   obtain ⟨Z, hFiniteSols⟩ : ∃ Z : Finset (κ → Ω), ∀ x : κ → Ω, (∀ l, aeval (fun o : Option σ => o.elim (x l) fun i => aeval z (p i)) (M l) = 0) → x ∈ Z :=
     ⟨Fintype.piFinset fun l => ((optionEquivLeft k σ (M l)).map (aeval fun i => aeval z (p i) : _ →ₐ[k] Ω)).roots.toFinset, fun x o =>

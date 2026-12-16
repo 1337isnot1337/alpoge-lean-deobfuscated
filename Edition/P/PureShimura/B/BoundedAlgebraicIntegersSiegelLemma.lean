@@ -32,7 +32,7 @@ theorem exp_sub_one_add_le (b : 0 ≤ B) (b' : 0 ≤ B') : Real.exp B - 1 + (Rea
 theorem truncatedExp (b : 0 ≤ B) (b' : 0 ≤ B') (l : n ≤ Real.exp B') : n * (Real.exp B - 1) ≤ Real.exp (B' + B) - 1 := by
   rw [Real.exp_add]
   nlinarith [mul_le_mul_of_nonneg_right l (b.trans (le_exp_sub_one B)), le_exp_sub_one B']
-theorem IsBoundedAlgebraic.o153732 (h : IsBoundedAlgebraic B x) (x0 : x ≠ 0) : 0 ≤ B := (h.3.resolve_left x0).elim fun _ a => Real.one_le_exp_iff.1 (sub_nonneg.1 a.1.o153732)
+theorem IsBoundedAlgebraic.nonneg_of_ne_zero (h : IsBoundedAlgebraic B x) (x0 : x ≠ 0) : 0 ≤ B := (h.3.resolve_left x0).elim fun _ a => Real.one_le_exp_iff.1 (sub_nonneg.1 a.1.degreeBound_nonneg)
 theorem IsBoundedAlgebraic.degree4 (h : IsBoundedAlgebraic B x) (b : 0 ≤ B) : InBoundedDegreeField (Real.exp B - 1) x :=
   h.3.elim (fun e => ⟨⊥, coordinate_data_bot.mono (b.trans (le_exp_sub_one B)), e ▸ zero_mem _⟩) id
 theorem IsBoundedAlgebraic.of_dist_le2 {K} {t : ℝ} (h : W.IsBoundedAlgebraic B x) (k : HasBoundedDegree t K) (m : x ∈ K) (l : t ≤ Real.exp B - 1) : IsBoundedAlgebraic B x := ⟨h.1, h.2, .inr ⟨K, k.mono l, m⟩⟩
@@ -45,8 +45,8 @@ theorem mono (h : IsBoundedAlgebraic B x) (hB : B ≤ B') : IsBoundedAlgebraic B
 theorem topPath : IsBoundedAlgebraic B 0 := ⟨isIntegral_zero, W.CramerKernelSpan.topPath.2, .inl rfl⟩
 theorem one2 : IsBoundedAlgebraic 0 1 := .of_dist_le2 W.CramerKernelSpan.one2 coordinate_data_bot (one_mem _) (le_exp_sub_one 0)
 theorem mul (h : IsBoundedAlgebraic B x) (h' : IsBoundedAlgebraic B' y) : IsBoundedAlgebraic (B + B') (x * y) := ⟨h.1.mul h'.1, (W.CramerKernelSpan.mul h.to_combined_input h'.to_combined_input).2, or_iff_not_imp_left.2 fun z =>
-  have a := h.o153732 (left_ne_zero_of_mul z)
-  have b := h'.o153732 (right_ne_zero_of_mul z)
+  have a := h.nonneg_of_ne_zero (left_ne_zero_of_mul z)
+  have b := h'.nonneg_of_ne_zero (right_ne_zero_of_mul z)
   ((h.degree4 a).of_mem_compositum (h'.degree4 b) fun _ => mul_mem).mono (exp_sub_one_add_le a b)⟩
 theorem pow (h : IsBoundedAlgebraic B x) (n : ℕ) : IsBoundedAlgebraic (n * B) (x ^ n) := by
   induction n with
@@ -78,7 +78,7 @@ theorem ratio_scalar_descends {ι : Type} (s : Finset ι) (c : ι → ℤ) (f : 
     refine Finset.sum_le_sum fun j _ => ?_
     split_ifs with e
     exacts [by exact_mod_cast Int.one_le_abs e, by simp]) hc
-  obtain ⟨K, k1_2, k2⟩ := exists_common_field_of_bounded _ (fun j m => h j (Finset.mem_filter.1 m).1) ((h i m).o153732 (right_ne_zero_of_mul a))
+  obtain ⟨K, k1_2, k2⟩ := exists_common_field_of_bounded _ (fun j m => h j (Finset.mem_filter.1 m).1) ((h i m).nonneg_of_ne_zero (right_ne_zero_of_mul a))
     (Real.one_le_exp_iff.1 (le_trans (Nat.one_le_cast.2 (Finset.card_pos.2 ⟨i, Finset.mem_filter.2
       ⟨m, Int.cast_ne_zero.1 (left_ne_zero_of_mul a)⟩⟩)) l)) l
   refine .of_dist_le2 (W.CramerKernelSpan.ratio_scalar_descends s c f (fun i m => (h i m).to_combined_input) hc) k1_2 (sum_mem fun j m => ?_) le_rfl

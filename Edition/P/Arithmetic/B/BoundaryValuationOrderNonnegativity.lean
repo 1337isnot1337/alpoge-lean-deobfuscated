@@ -202,8 +202,8 @@ theorem full_pair_bound_order_nonneg (hD : ∀ g ∈ R, D g ∈ R) (hw : ∀ g �
   exact order_finset_sup_nonneg _ _ fun c => pp_order_nonneg hD hw hWitness c.1 c.2
 
 theorem valuationOrder_nonneg_of_units (hD : ∀ g ∈ R, D g ∈ R) (hw : ∀ g ∈ R, 0 ≤ secondaryOrder (w g)) (hWitness : PairwiseUnits R v) :
-    0 ≤ secondaryOrder (ArithmeticCore.DiophantineExamples.o153732 D w v) := by
-  unfold ArithmeticCore.DiophantineExamples.o153732
+    0 ≤ secondaryOrder (ArithmeticCore.DiophantineExamples.pairValuationMax D w v) := by
+  unfold ArithmeticCore.DiophantineExamples.pairValuationMax
   exact valuationOrder_max_nonneg (pp_order_nonneg hD hw hWitness 0 1) (pp_order_nonneg hD hw hWitness 2 3)
 
 theorem block_end_order_nonneg (hD : ∀ g ∈ R, D g ∈ R) (hδ : ∀ g ∈ R, δ g ∈ R) (hw : ∀ g ∈ R, 0 ≤ secondaryOrder (w g))

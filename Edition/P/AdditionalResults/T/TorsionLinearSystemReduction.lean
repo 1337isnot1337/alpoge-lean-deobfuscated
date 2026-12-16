@@ -174,7 +174,7 @@ theorem exists_torsion_perturbed_span_reduction [IsDomain R] {r : ℕ} (tr : Alg
       rwa [_root_.funext hc])
   exact ⟨b, n, hb, g⟩
 
-theorem o153732 (_ : GenericFilterBasicFacts) : Bound2.A.ExistsRootOfUnityPerturbedReduction := by
+theorem exists_rootOfUnity_perturbed_reduction (_ : GenericFilterBasicFacts) : Bound2.A.ExistsRootOfUnityPerturbedReduction := by
   rintro ι _ p r ⟨pp, tr⟩ κ _ s a ⟨k₀, -⟩
   obtain ⟨b, n, h1, h2⟩ := exists_torsion_perturbed_span_reduction tr k₀ (fun k => Ideal.Quotient.mk p (s k)) fun i => a i.1 i.2
   refine ⟨fun i k => b (i, k) - a i k, fun i k => h1 (i, k), n, h2.trans_eq (congrArg (fun q => span ℂ (range q) * toFamily2 p s ^ n) (_root_.funext fun i => ?_))⟩

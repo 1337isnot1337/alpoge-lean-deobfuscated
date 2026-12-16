@@ -1055,8 +1055,8 @@ theorem le_or_le_of_scaled_max (x yFirst2 y2 u v1 v2 c : Γ) (hc : c ≠ 0) (h :
   · exact Or.inr (le_of_mul_le_mul_right (hu ▸ h2 ▸ h') hcp)
 
 theorem chart_term_zero_swap_pairs {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
-    (δ : F → F) (a : Fin 4 → F) : m768693 D δ (swapPairs3 a) 0 = m768693 D δ a 2 := by
-  unfold m768693
+    (δ : F → F) (a : Fin 4 → F) : scaledDeletedRowMinor D δ (swapPairs3 a) 0 = scaledDeletedRowMinor D δ a 2 := by
+  unfold scaledDeletedRowMinor
   congr 1
   simp [deletedRowDerivativeMinor, Matrix.det_fin_three, swapPairs3, Fin.succAbove]
   ring
@@ -1066,7 +1066,7 @@ theorem strict_bounds_of_large_primary (K F : Type) [Field K] [Field F] [Algebra
     (hem : firstPairMaxRatio w a < 1) (hBadPrimes2 : IsAdmissibleBlock D w δ a) (hn : LocalConfiguration w a) (hX : X ≠ 0)
     (hz : primaryBoundSquared D w δ a = X ^ 2) (hNotPrimaryLe : ¬ primaryBoundSquared D w δ a ≤ (w 2 * (firstPairMaxRatio w a * normalizedBracketSup D w a) ^ 2) ^ 2)
     (hChartLe4 : chartBoundSup D w δ a ≤ w 2 * X) :
-    normalizedCubicMinor D w δ a 2 * firstPairMaxRatio w a * normalizedBracketSup D w a < X ∧ o153732 D w a * normalizedBracketSup D w a < X := by
+    normalizedCubicMinor D w δ a 2 * firstPairMaxRatio w a * normalizedBracketSup D w a < X ∧ normalizedBracketPairMax D w a * normalizedBracketSup D w a < X := by
   have hw0 : ∀ i, w (a i) ≠ 0 := fun i => (Valuation.ne_zero_iff w).2 (hMatched7.ne i)
   have hle : ∀ i, w (a i) ≤ maxCoordValuation w a := fun i =>
     Finset.le_sup (f := fun i => w (a i)) (Finset.mem_univ i)
@@ -1104,7 +1104,7 @@ theorem strict_bounds_of_large_primary (K F : Type) [Field K] [Field F] [Algebra
   obtain ⟨hMaxNeZero2, hTwoBound, hLamBound2, hLamNeZero4, h23⟩ := pair_values_and_minor_bound K F D w δ a h2 hMatched7 hem hBadPrimes2 hb
   have hP : w (derivativeBracket D a 0 1) = normalizedFirstMinor D w a * maxCoordValuation w a ^ 2 := by
     rw [normalizedFirstMinor, div_mul_cancel₀ _ (pow_ne_zero 2 hNNeZero12)]
-  have hM : w (m768693 D δ a 2) = normalizedCubicMinor D w δ a 2 * maxCoordValuation w a ^ 3 := by
+  have hM : w (scaledDeletedRowMinor D δ a 2) = normalizedCubicMinor D w δ a 2 * maxCoordValuation w a ^ 3 := by
     rw [normalizedCubicMinor, div_mul_cancel₀ _ (pow_ne_zero 3 hNNeZero12)]
   have hB : w (octicDifference a) = normalizedOcticDifference w a * maxCoordValuation w a ^ 8 := by
     rw [normalizedOcticDifference, div_mul_cancel₀ _ (pow_ne_zero 8 hNNeZero12)]
@@ -1143,16 +1143,16 @@ theorem strict_bounds_of_large_primary (K F : Type) [Field K] [Field F] [Algebra
   have hOriginalBound : chartBound5 D w δ a ≤ w 2 * X :=
     le_trans (Finset.le_sup (f := fun k => chartBound5 D w δ (kleinFourPermute k a)) (Finset.mem_univ 0)) hChartLe4
   rw [chartBound5, if_neg hCoordNeMax, if_pos hTwoBound] at hOriginalBound
-  have hChartEq : secondChartExpression D δ a * a 2 ^ 14 = a 0 ^ 7 * m768693 D δ a 2 ^ 2 +
+  have hChartEq : secondChartExpression D δ a * a 2 ^ 14 = a 0 ^ 7 * scaledDeletedRowMinor D δ a 2 ^ 2 +
       derivativeBracket D a 1 3 * (a 2 ^ 8 * a 3 * derivativeBracket D a 0 1 + octicDifference a * a 0 * derivativeBracket D a 1 3) := by
     rw [secondChartExpression, div_mul_cancel₀ _ (pow_ne_zero 14 (hMatched7.ne 2))]
   have hCorrLt : derivativeBracket D a 1 3 * (a 2 ^ 8 * a 3 * derivativeBracket D a 0 1) = secondChartExpression D δ a * a 2 ^ 14 -
-      (a 0 ^ 7 * m768693 D δ a 2 ^ 2 + derivativeBracket D a 1 3 * (octicDifference a * a 0 * derivativeBracket D a 1 3)) := by
+      (a 0 ^ 7 * scaledDeletedRowMinor D δ a 2 ^ 2 + derivativeBracket D a 1 3 * (octicDifference a * a 0 * derivativeBracket D a 1 3)) := by
     rw [hChartEq]; ring
   have hAntiSymm : w (derivativeBracket D a 1 3) = w (derivativeBracket D a 3 1) := by
     rw [show derivativeBracket D a 1 3 = -derivativeBracket D a 3 1 by simp only [derivativeBracket]; ring, Valuation.map_neg]
   have hMulLe : w (derivativeBracket D a 1 3 * (a 2 ^ 8 * a 3 * derivativeBracket D a 0 1)) ≤ max (w (secondChartExpression D δ a * a 2 ^ 14))
-      (max (w (a 0 ^ 7 * m768693 D δ a 2 ^ 2)) (w (derivativeBracket D a 1 3 * (octicDifference a * a 0 * derivativeBracket D a 1 3)))) := by
+      (max (w (a 0 ^ 7 * scaledDeletedRowMinor D δ a 2 ^ 2)) (w (derivativeBracket D a 1 3 * (octicDifference a * a 0 * derivativeBracket D a 1 3)))) := by
     rw [hCorrLt]
     exact (Valuation.map_sub _ _ _).trans (max_le_max le_rfl (Valuation.map_add _ _ _))
   have hTripleCases := le_or_le_or_le_of_scaled_max (normalizedBracketSup D w a * normalizedFirstMinor D w a) (w 2 * X) (firstPairMaxRatio w a ^ 7 * normalizedCubicMinor D w δ a 2 ^ 2)
@@ -1180,16 +1180,16 @@ theorem strict_bounds_of_large_primary (K F : Type) [Field K] [Field F] [Algebra
     le_trans (Finset.le_sup (f := fun k => chartBound5 D w δ (kleinFourPermute k a)) (Finset.mem_univ 2)) hChartLe4
   rw [chartBound5, hHeightEq, if_pos (show w (swapPairs3 a 0) = maxCoordValuation w a from hTwoBound)] at hTransformedBound
   have hPermBound : firstChartExpression D δ (swapPairs3 a) * a 2 ^ 7 =
-      m768693 D δ a 2 ^ 2 + a 3 * a 0 * derivativeBracket D a 3 1 * derivativeBracket D a 0 1 := by
+      scaledDeletedRowMinor D δ a 2 ^ 2 + a 3 * a 0 * derivativeBracket D a 3 1 * derivativeBracket D a 0 1 := by
     have hMinor13 : derivativeBracket D (swapPairs3 a) 1 3 = derivativeBracket D a 3 1 := rfl
     have hMinor23 : derivativeBracket D (swapPairs3 a) 2 3 = derivativeBracket D a 0 1 := rfl
     have e0 : swapPairs3 a 0 = a 2 := rfl
     have e1 : swapPairs3 a 1 = a 3 := rfl
     have e2 : swapPairs3 a 2 = a 0 := rfl
     rw [firstChartExpression, hMinor13, hMinor23, e0, e1, e2, chart_term_zero_swap_pairs, div_mul_cancel₀ _ (pow_ne_zero 7 (hMatched7.ne 2))]
-  have hSqLe2 : w (m768693 D δ a 2 ^ 2) ≤
+  have hSqLe2 : w (scaledDeletedRowMinor D δ a 2 ^ 2) ≤
       max (w (firstChartExpression D δ (swapPairs3 a) * a 2 ^ 7)) (w (a 3 * a 0 * derivativeBracket D a 3 1 * derivativeBracket D a 0 1)) := by
-    rw [show m768693 D δ a 2 ^ 2 = firstChartExpression D δ (swapPairs3 a) * a 2 ^ 7 - a 3 * a 0 * derivativeBracket D a 3 1 * derivativeBracket D a 0 1
+    rw [show scaledDeletedRowMinor D δ a 2 ^ 2 = firstChartExpression D δ (swapPairs3 a) * a 2 ^ 7 - a 3 * a 0 * derivativeBracket D a 3 1 * derivativeBracket D a 0 1
       by rw [hPermBound]; ring]
     exact Valuation.map_sub _ _ _
   have hScaledCases := le_or_le_of_scaled_max (normalizedCubicMinor D w δ a 2 ^ 2) (w 2 * X) (firstPairMaxRatio w a * normalizedBracketSup D w a * normalizedFirstMinor D w a) _ _ _
@@ -1209,7 +1209,7 @@ theorem strict_bounds_of_large_primary (K F : Type) [Field K] [Field F] [Algebra
     X (w (derivativeBracket D a 2 3) / maxCoordValuation w a ^ 2) (w (lam D a)) h2 hem hExcessNeZero hScaleNeZero3 hpn0 hX hnb hBadPrimesUnfold.1 hProdLtX2
     hTripleCases hScaledCases hr hLamNeZero4
   refine ⟨g1, lt_of_le_of_lt (mul_le_mul' ?_ le_rfl) g2⟩
-  rw [o153732]
+  rw [normalizedBracketPairMax]
   rcases le_total (w (derivativeBracket D a 0 1)) (w (derivativeBracket D a 2 3)) with h | h
   · rw [max_eq_right h]; exact le_max_right _ _
   · rw [max_eq_left h, normalizedFirstMinor]; exact le_max_left _ _
@@ -1375,14 +1375,14 @@ theorem approx_log_derivative_div_error {F : Type} [Field F] (w : Valuation F Γ
 
 theorem chart_symbol_error_identity {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (δ : F → F) (a : Fin 4 → F) (h0 : a 0 ≠ 0) (h1 : a 1 ≠ 0) (h3 : a 3 ≠ 0) :
-    m768693 D δ a 2 + 4 * (a 0 * a 1 * a 3) * symbol D δ (a 0 / a 1) (a 1 / a 3) =
+    scaledDeletedRowMinor D δ a 2 + 4 * (a 0 * a 1 * a 3) * symbol D δ (a 0 / a 1) (a 1 / a 3) =
       4 * (a 0 * a 1 * a 3) * (D (a 0 / a 1) / (a 0 / a 1) *
         -(δ (a 1 / a 3) / (a 1 / a 3) - (δ (a 1) / a 1 - δ (a 3) / a 3)) +
         lam D a * (δ (a 0 / a 1) / (a 0 / a 1) - (δ (a 0) / a 0 - δ (a 1) / a 1))) := by
   have e0 : (2 : Fin 4).succAbove 0 = 0 := rfl
   have e1 : (2 : Fin 4).succAbove 1 = 1 := rfl
   have e2 : (2 : Fin 4).succAbove 2 = 3 := rfl
-  simp only [m768693, deletedRowDerivativeMinor, symbol, lam, derivativeBracket, Matrix.det_fin_three, Matrix.of_apply, e0, e1, e2,
+  simp only [scaledDeletedRowMinor, deletedRowDerivativeMinor, symbol, lam, derivativeBracket, Matrix.det_fin_three, Matrix.of_apply, e0, e1, e2,
     Function.comp_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
     Matrix.vecHead, Matrix.vecTail, Matrix.cons_val_succ,
     Derivation.leibniz_div, smul_eq_mul]
@@ -1391,7 +1391,7 @@ theorem chart_symbol_error_identity {K F : Type} [Field K] [Field F] [Algebra K 
 
 theorem chart_symbol_error_le (K F : Type) [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (δ : F → F) (a : Fin 4 → F) (hap : IsApproximateDerivation2 2 w δ) (hMatched7 : NondegenerateSolution D a) :
-    w (m768693 D δ a 2 + 4 * (a 0 * a 1 * a 3) * symbol D δ (a 0 / a 1) (a 1 / a 3)) ≤
+    w (scaledDeletedRowMinor D δ a 2 + 4 * (a 0 * a 1 * a 3) * symbol D δ (a 0 / a 1) (a 1 / a 3)) ≤
       w 8 * (w (a 0 * a 1 * a 3) * max (w (D (a 0 / a 1) / (a 0 / a 1))) (w (lam D a))) := by
   have h0 := hMatched7.ne 0
   have h1 := hMatched7.ne 1
@@ -1428,7 +1428,7 @@ theorem chart_product_eq_of_large_primary (K F : Type) [Field K] [Field F] [Char
       max (w (2 * (B ^ 2 - 1))) (max (w 4) (w (B ^ 8 - 1))))
     (hMatched7 : NondegenerateSolution D a) (hem : firstPairMaxRatio w a < 1) (hBadPrimes2 : IsAdmissibleBlock D w δ a) (hn : LocalConfiguration w a)
     (hz : primaryBoundSquared D w δ a = X ^ 2) (hNotPrimaryLe : ¬ primaryBoundSquared D w δ a ≤ (w 2 * (firstPairMaxRatio w a * normalizedBracketSup D w a) ^ 2) ^ 2)
-    (hProdLtX : o153732 D w a * normalizedBracketSup D w a < X) :
+    (hProdLtX : normalizedBracketPairMax D w a * normalizedBracketSup D w a < X) :
     normalizedCubicMinor D w δ a 2 * firstPairMaxRatio w a * normalizedBracketSup D w a = X := by
   have hNonzero := hMatched7.ne
   have hWitness : ∀ x : F, x ≠ 0 → 0 < w x := fun x hx => zero_lt_iff.2 ((Valuation.ne_zero_iff w).2 hx)
@@ -1491,7 +1491,7 @@ theorem chart_product_eq_of_large_primary (K F : Type) [Field K] [Field F] [Char
           simp only [← map_pow, ← map_mul]
           congr 1
           ring
-  have hSqProdLt : (o153732 D w a * normalizedBracketSup D w a) ^ 2 < X ^ 2 := pow_lt_pow_left₀ hProdLtX zero_le two_ne_zero
+  have hSqProdLt : (normalizedBracketPairMax D w a * normalizedBracketSup D w a) ^ 2 < X ^ 2 := pow_lt_pow_left₀ hProdLtX zero_le two_ne_zero
   have hSymbolVal : w (weightedSymbol D δ a) = X := by
     have hz' := hz
     unfold primaryBoundSquared at hz'
@@ -1608,13 +1608,13 @@ theorem chart_product_eq_of_large_primary (K F : Type) [Field K] [Field F] [Char
       w (4 * (a 0 * a 1 * a 3) * symbol D δ (a 0 / a 1) (a 1 / a 3)) := by
     rw [← mul_lt_mul_iff_of_pos_right hPosVal, hU, mul_assoc, hValProdEq]
     exact lt_of_le_of_lt (mul_le_mul_of_nonneg_right hMulLe33 zero_le) hProductLt
-  have hmi : w (m768693 D δ a 2) = w (4 * (a 0 * a 1 * a 3) * symbol D δ (a 0 / a 1) (a 1 / a 3)) := by
+  have hmi : w (scaledDeletedRowMinor D δ a 2) = w (4 * (a 0 * a 1 * a 3) * symbol D δ (a 0 / a 1) (a 1 / a 3)) := by
     rw [← Valuation.map_neg w (4 * (a 0 * a 1 * a 3) * symbol D δ (a 0 / a 1) (a 1 / a 3))]
     apply Valuation.map_eq_of_sub_lt
     rw [sub_neg_eq_add, Valuation.map_neg]
     exact lt_of_le_of_lt hG' hTranslationLt
   have hgoal : normalizedCubicMinor D w δ a 2 * firstPairMaxRatio w a * normalizedBracketSup D w a =
-      w (m768693 D δ a 2) * w (lam D a * a 1 ^ 2 / a 3 ^ 5) := by
+      w (scaledDeletedRowMinor D δ a 2) * w (lam D a * a 1 ^ 2 / a 3 ^ 5) := by
     unfold normalizedCubicMinor
     rw [hRatioValEq, hP, ← h3]
     simp only [← map_pow, ← map_mul, ← map_div₀]
@@ -1762,10 +1762,10 @@ theorem q_le_of_large_primary (K F : Type) [Field K] [IsAlgClosed K] [CharZero K
       (mul_lt_mul_of_pos_right hc (zero_lt_iff.2 (hWitness _ two_ne_zero))) (mul_le_mul' le_rfl hc.le)))
   have hBaseProduct : primaryBoundSquared D S.projectedUnitValuation S.δ0 a ≤ (S.projectedUnitValuation 2 * (firstPairMaxRatio S.projectedUnitValuation a * normalizedBracketSup D S.projectedUnitValuation a) ^ 2) ^ 2 := by
     rw [hBaseNorm, hValCriterion2 _ hBaseFirst hBaseCubeLe hBaseFourth, ← hX]
-  have hEpProductLe : o153732 D S.projectedUnitValuation a * normalizedBracketSup D S.projectedUnitValuation a ≤ S.projectedUnitValuation 2 * X := by
+  have hEpProductLe : normalizedBracketPairMax D S.projectedUnitValuation a * normalizedBracketSup D S.projectedUnitValuation a ≤ S.projectedUnitValuation 2 * X := by
     have := hBaseLambda; simpa only [secondaryBound, hBaseProduct, ↓reduceIte] using this
-  have hMinorLe : S.projectedUnitValuation (derivativeBracket D a 0 1 / a 3 ^ 2) ≤ o153732 D S.projectedUnitValuation a := by
-    rw [o153732, ← hBaseCubeLe, map_div₀, map_pow, div_eq_mul_inv, div_eq_mul_inv]
+  have hMinorLe : S.projectedUnitValuation (derivativeBracket D a 0 1 / a 3 ^ 2) ≤ normalizedBracketPairMax D S.projectedUnitValuation a := by
+    rw [normalizedBracketPairMax, ← hBaseCubeLe, map_div₀, map_pow, div_eq_mul_inv, div_eq_mul_inv]
     exact mul_le_mul' (le_max_left _ _) le_rfl
   have hProdLe : S.projectedUnitValuation (derivativeBracket D a 0 1 / a 3 ^ 2 * (lam D a * (a 1 / a 3))) ≤ S.projectedUnitValuation (2 * ratioWeightedLambdaSquare D a) := by
     rw [map_mul, map_mul S.projectedUnitValuation 2, ← hScaleNeZero3, ← hX]; exact (mul_le_mul' hMinorLe le_rfl).trans hEpProductLe
@@ -1897,8 +1897,8 @@ theorem q_le_of_large_primary (K F : Type) [Field K] [IsAlgClosed K] [CharZero K
       · exact Finset.le_sup (f := fun i => S.w d (swapPairs3 a i)) (Finset.mem_univ 3)
       · exact Finset.le_sup (f := fun i => S.w d (swapPairs3 a i)) (Finset.mem_univ 0)
       · exact Finset.le_sup (f := fun i => S.w d (swapPairs3 a i)) (Finset.mem_univ 1)
-  have hmi : m768693 D (S.δ d) (swapPairs3 a) 0 = m768693 D (S.δ d) a 2 := by
-    unfold m768693; congr 1; simp [deletedRowDerivativeMinor, swapPairs3, Matrix.det_fin_three, Fin.succAbove]; ring
+  have hmi : scaledDeletedRowMinor D (S.δ d) (swapPairs3 a) 0 = scaledDeletedRowMinor D (S.δ d) a 2 := by
+    unfold scaledDeletedRowMinor; congr 1; simp [deletedRowDerivativeMinor, swapPairs3, Matrix.det_fin_three, Fin.succAbove]; ring
   have hMulLeX : S.w d (a 2) * S.w d (firstChartExpression D (S.δ d) (swapPairs3 a)) ≤ S.w d 2 * X := by
     have hYNeZero5 : chartBound5 D (S.w d) (S.δ d) (swapPairs3 a) ≤ chartBoundSup D (S.w d) (S.δ d) a :=
       Finset.le_sup (f := fun k => chartBound5 D (S.w d) (S.δ d) (kleinFourPermute k a)) (Finset.mem_univ 2)
@@ -1909,19 +1909,19 @@ theorem q_le_of_large_primary (K F : Type) [Field K] [IsAlgClosed K] [CharZero K
         S.w d (a 2) * S.w d (firstChartExpression D (S.δ d) (swapPairs3 a)) := by
       rw [chartBound5, ite_cond_eq_true _ _ (eq_true e), hHeightSwap, ← hTwoLtOne]
     rw [← hTermEq]; exact hYNeZero5.trans h2'
-  have hE : S.w d ((m768693 D (S.δ d) a 2 ^ 2 + a 3 * a 0 * derivativeBracket D a 3 1 * derivativeBracket D a 0 1) /
+  have hE : S.w d ((scaledDeletedRowMinor D (S.δ d) a 2 ^ 2 + a 3 * a 0 * derivativeBracket D a 3 1 * derivativeBracket D a 0 1) /
       (2 * a 3 ^ 6 * (a 0 / a 1) ^ 2)) ≤ X := by
-    have e : 2 * ((m768693 D (S.δ d) a 2 ^ 2 + a 3 * a 0 * derivativeBracket D a 3 1 * derivativeBracket D a 0 1) /
+    have e : 2 * ((scaledDeletedRowMinor D (S.δ d) a 2 ^ 2 + a 3 * a 0 * derivativeBracket D a 3 1 * derivativeBracket D a 0 1) /
         (2 * a 3 ^ 6 * (a 0 / a 1) ^ 2)) =
         a 2 * firstChartExpression D (S.δ d) (swapPairs3 a) * (a 2 ^ 6 / (a 3 ^ 6 * (a 0 / a 1) ^ 2)) := by
       have hPermBound : firstChartExpression D (S.δ d) (swapPairs3 a) =
-          (m768693 D (S.δ d) a 2 ^ 2 + a 3 * a 0 * derivativeBracket D a 3 1 * derivativeBracket D a 0 1) / a 2 ^ 7 := by
+          (scaledDeletedRowMinor D (S.δ d) a 2 ^ 2 + a 3 * a 0 * derivativeBracket D a 3 1 * derivativeBracket D a 0 1) / a 2 ^ 7 := by
         rw [firstChartExpression, hmi]; rfl
       rw [hPermBound]; field_simp
     have hu : S.w d (a 2 ^ 6 / (a 3 ^ 6 * (a 0 / a 1) ^ 2)) = 1 := by
       rw [map_div₀, map_mul, map_pow, map_pow, map_pow, hRatioValOne, hTwoLtOne, ← hRatioBoundD, one_pow, mul_one,
         div_self (pow_ne_zero _ (hWitness _ hAThreeNeZero))]
-    have h' : S.w d 2 * S.w d ((m768693 D (S.δ d) a 2 ^ 2 + a 3 * a 0 * derivativeBracket D a 3 1 * derivativeBracket D a 0 1) /
+    have h' : S.w d 2 * S.w d ((scaledDeletedRowMinor D (S.δ d) a 2 ^ 2 + a 3 * a 0 * derivativeBracket D a 3 1 * derivativeBracket D a 0 1) /
         (2 * a 3 ^ 6 * (a 0 / a 1) ^ 2)) ≤ S.w d 2 * X := by
       rw [← map_mul, e, map_mul, hu, mul_one, map_mul]; exact hMulLeX
     exact le_of_mul_le_mul_left h' (zero_lt_iff.2 (hWitness _ two_ne_zero))
@@ -1972,7 +1972,7 @@ theorem q_le_of_large_primary (K F : Type) [Field K] [IsAlgClosed K] [CharZero K
     · rcases max_cases (S.w d 4) (S.w d ((a 0 / a 1) ^ 8 - 1)) with ⟨h', -⟩ | ⟨h', -⟩ <;> rw [h']
       · exact hTermFourLt
       · exact hTermEighthLt
-  generalize hg : m768693 D (S.δ d) a 2 + 4 * (a 0 * a 1 * a 3) * s = g at hG
+  generalize hg : scaledDeletedRowMinor D (S.δ d) a 2 + 4 * (a 0 * a 1 * a 3) * s = g at hG
   have hc : 2 * a 3 ^ 6 * (a 0 / a 1) ^ 2 ≠ 0 :=
     mul_ne_zero (mul_ne_zero two_ne_zero (pow_ne_zero _ hAThreeNeZero)) (pow_ne_zero _ hA)
   have hq : S.projectedUnitValuation (2 * s / lam D a) ≤ 1 :=
@@ -2033,7 +2033,7 @@ theorem q_le_of_large_primary (K F : Type) [Field K] [IsAlgClosed K] [CharZero K
     exact Valuation.map_sub_le _ (Valuation.map_sub_le _ hSymbolBound2.le hPBoundDir) hExpansionError.le
   have hComboNeZero : derivativeBracket D a 3 1 = lam D a * (a 1 * a 3) := by rw [lam]; field_simp
   have hQEq : Q D S.δ0 a =
-      (m768693 D (S.δ d) a 2 ^ 2 + a 3 * a 0 * derivativeBracket D a 3 1 * derivativeBracket D a 0 1) /
+      (scaledDeletedRowMinor D (S.δ d) a 2 ^ 2 + a 3 * a 0 * derivativeBracket D a 3 1 * derivativeBracket D a 0 1) /
         (2 * a 3 ^ 6 * (a 0 / a 1) ^ 2) +
       8 * (a 1 / a 3) ^ 4 * (s0 ^ 2 - s ^ 2) + weightedFirstLogDerivDiff D a / 2 * (1 - 1 / (a 0 / a 1) ^ 8) -
       (g ^ 2 - 8 * (a 0 * a 1 * a 3) * s * g) / (2 * a 3 ^ 6 * (a 0 / a 1) ^ 2) +
@@ -2280,11 +2280,11 @@ theorem q_le_of_small_primary (K F : Type) [Field K] [IsAlgClosed K] [CharZero K
     have e : S.projectedUnitValuation 2 * (firstPairMaxRatio S.projectedUnitValuation a * normalizedBracketSup D S.projectedUnitValuation a) ^ 2 = S.projectedUnitValuation (ratioWeightedLambdaSquare D a) := by
       rw [hLatticeValuation, hLamNeZero3, hScaleNeZero3, hExcessNeZero, hG]
     rw [hBaseNormSpec, e, hNormalizedAux]
-  have hnn : o153732 D S.projectedUnitValuation a * normalizedBracketSup D S.projectedUnitValuation a ≤ S.projectedUnitValuation 2 * X := by
+  have hnn : normalizedBracketPairMax D S.projectedUnitValuation a * normalizedBracketSup D S.projectedUnitValuation a ≤ S.projectedUnitValuation 2 * X := by
     rw [secondaryBound, if_pos hBaseProduct] at hBaseLambdaSpec
     exact hBaseLambdaSpec
-  have hp : S.projectedUnitValuation (derivativeBracket D a 0 1 / a 3 ^ 2) ≤ o153732 D S.projectedUnitValuation a := by
-    rw [o153732, hNormNeZero5, map_div₀, map_pow]
+  have hp : S.projectedUnitValuation (derivativeBracket D a 0 1 / a 3 ^ 2) ≤ normalizedBracketPairMax D S.projectedUnitValuation a := by
+    rw [normalizedBracketPairMax, hNormNeZero5, map_div₀, map_pow]
     exact div_le_div_of_nonneg_right (le_max_left _ _) zero_le'
   have hHalfTermLt : S.projectedUnitValuation (weightedFirstLogDerivDiff D a / 2) < X := by
     have e : weightedFirstLogDerivDiff D a / 2 = derivativeBracket D a 0 1 / a 3 ^ 2 * (lam D a * (a 1 / a 3)) * (a 1 / a 3) *
@@ -2536,7 +2536,7 @@ theorem exists_quadratic_approx_constants (K F : Type) [Field K] [IsAlgClosed K]
     rw [h1, hDegRatio, hL]; unfold ratioWeightedLambdaSquare; simp only [map_mul, map_pow]
   have hRatioNe : S.projectedUnitValuation (a 1 / a 3) ≠ 0 := hw0 (div_ne_zero (ha 1) (ha 3))
   have hM1 : S.projectedUnitValuation (a 1 / a 3) < 1 := hDegRatio ▸ hem
-  have hBaseProduct : secondaryBound D S.projectedUnitValuation S.δ0 a = o153732 D S.projectedUnitValuation a * normalizedBracketSup D S.projectedUnitValuation a := by
+  have hBaseProduct : secondaryBound D S.projectedUnitValuation S.δ0 a = normalizedBracketPairMax D S.projectedUnitValuation a * normalizedBracketSup D S.projectedUnitValuation a := by
     have hc : primaryBoundSquared D S.projectedUnitValuation S.δ0 a ≤ (S.projectedUnitValuation 2 * (firstPairMaxRatio S.projectedUnitValuation a * normalizedBracketSup D S.projectedUnitValuation a) ^ 2) ^ 2 := by
       rw [hz2, ← hLamNeZero4, hDegRatio, hXEqBaseLattice]
       apply le_of_eq
@@ -2544,11 +2544,11 @@ theorem exists_quadratic_approx_constants (K F : Type) [Field K] [IsAlgClosed K]
       rw [show ratioWeightedLambdaSquare D a = 2 * (a 1 / a 3 * (lam D a * (a 1 / a 3))) ^ 2 by unfold ratioWeightedLambdaSquare; ring]
       simp only [map_mul, map_pow]
     simp only [secondaryBound, hc, ↓reduceIte]
-  have hnn : o153732 D S.projectedUnitValuation a * normalizedBracketSup D S.projectedUnitValuation a ≤ S.projectedUnitValuation 2 * X := hBaseProduct ▸ hChartBound3
+  have hnn : normalizedBracketPairMax D S.projectedUnitValuation a * normalizedBracketSup D S.projectedUnitValuation a ≤ S.projectedUnitValuation 2 * X := hBaseProduct ▸ hChartBound3
   have hRatioValuesEq : S.projectedUnitValuation (a 0 / a 3) = S.projectedUnitValuation (a 1 / a 3) := by rw [map_div₀, map_div₀, hMaxNeZero2]
   have hq : S.projectedUnitValuation (derivativeBracket D a 0 1 / (a 0 * a 1)) ≤ S.projectedUnitValuation (4 * (a 1 / a 3) * lam D a) := by
-    have hpn : S.projectedUnitValuation (derivativeBracket D a 0 1) / maxCoordValuation S.projectedUnitValuation a ^ 2 ≤ o153732 D S.projectedUnitValuation a := by
-      unfold o153732; exact div_le_div_of_nonneg_right (le_max_left _ _) zero_le
+    have hpn : S.projectedUnitValuation (derivativeBracket D a 0 1) / maxCoordValuation S.projectedUnitValuation a ^ 2 ≤ normalizedBracketPairMax D S.projectedUnitValuation a := by
+      unfold normalizedBracketPairMax; exact div_le_div_of_nonneg_right (le_max_left _ _) zero_le
     have h := (mul_le_mul_of_nonneg_right hpn zero_le).trans hnn
     have e1 : S.projectedUnitValuation (derivativeBracket D a 0 1) / maxCoordValuation S.projectedUnitValuation a ^ 2 * normalizedBracketSup D S.projectedUnitValuation a =
         S.projectedUnitValuation (derivativeBracket D a 0 1 / (a 0 * a 1)) * S.projectedUnitValuation (a 1 / a 3 * ((a 1 / a 3) ^ 2 * lam D a)) := by

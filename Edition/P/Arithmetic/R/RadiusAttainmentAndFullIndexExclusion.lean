@@ -104,7 +104,7 @@ theorem full_index_exclusion_of_cancellation (hD : CrossPairBounds) : FullIndexG
     obtain ⟨τ, t0, t1, t2, hTauThree⟩ : ∃ τ : Equiv.Perm (Fin 4), τ 0 = 2 ∧ τ 1 = 3 ∧ τ 2 = 0 ∧ τ 3 = 1 := by decide
     have hSumLt : (C.S x0).projectedUnitValuation (v 2 + v 3) < maxCoordValuation (C.S x0).projectedUnitValuation v := by
       rwa [show v 2 + v 3 = -(v 0 + v 1) by linear_combination hSigmaProp.sum_four_eq_zero, Valuation.map_neg]
-    have N : LocalConfiguration D (C.S x0).projectedUnitValuation (v ∘ τ) := ⟨by rwa [derivative_bound_comp_perm _ v τ, o153732, pp_perm _ v τ 0 1, pp_perm _ v τ 2 3, t0, t1, t2, hTauThree, max_comm],
+    have N : LocalConfiguration D (C.S x0).projectedUnitValuation (v ∘ τ) := ⟨by rwa [derivative_bound_comp_perm _ v τ, pairValuationMax, pp_perm _ v τ 0 1, pp_perm _ v τ 2 3, t0, t1, t2, hTauThree, max_comm],
       by simpa [t0, t1, un] using hSumLt, by simpa [t0, t1, hTauThree, un] using hSumLt⟩
     have a := nu_corrected_difference_lt_radius hL.2.1 (hSigmaProp.comp_perm τ) (two_small_all_dirs _).1 (C.S x0).generatorPencil2 (hq x0) N (fun i => (un _).trans (max_valuation_comp_perm _ v τ).symm)
       (by rw [(hCost2 x0).2.1, hRadiusPerm, ← c0 x0 d0 real2, derivative_bound_comp_perm _ v τ, map_mul, ← pp_eq_valuation_of_maximal_coord (un 3), ← pp_eq_valuation_of_maximal_coord (un 3),
@@ -230,7 +230,7 @@ theorem full_index_exclusion_of_cancellation (hD : CrossPairBounds) : FullIndexG
     have hBaseEq := pp_le_pair_max (D := D) (C.S x).projectedUnitValuation v 1 3
     rw [← hRadiusPerm x, hg, map_mul, map_mul, map_pow, map_pow, map_pow, map_div₀, map_div₀, un 3, un 1, div_self hNormNeZero, one_pow, mul_one,
       ← pp_eq_valuation_of_maximal_coord (un 3)]
-    by_cases z : o153732 D (C.S x).projectedUnitValuation v < pairValuationSup D (C.S x).projectedUnitValuation v
+    by_cases z : pairValuationMax D (C.S x).projectedUnitValuation v < pairValuationSup D (C.S x).projectedUnitValuation v
     · rw [(hCost2 x).2.2 z]
       refine le_max_of_le_left (le_max_of_le_right ?_)
       rw [pairMaxRatio, un 0, un 1, un 2, un 3, max_self, min_self, div_self hNormNeZero, one_pow, div_one]
@@ -240,7 +240,7 @@ theorem full_index_exclusion_of_cancellation (hD : CrossPairBounds) : FullIndexG
       have := (hD K F D _ (hSigmaProp.comp_perm (Equiv.swap 1 i.succ)) _ (by rw [derivative_bound_comp_perm]; exact pairing_gap_transfer_dir hSigmaProp.ne _ d _ hi)).1
       rw [max_valuation_comp_perm, ← (p.1.last_two_eq_max hSigmaProp).2] at this
       fin_cases i
-      · exact z (by rw [permutePairing, o153732, pp_perm _ v _ 0 1, pp_perm _ v _ 2 3] at hi; exact hi)
+      · exact z (by rw [permutePairing, pairValuationMax, pp_perm _ v _ 0 1, pp_perm _ v _ 2 3] at hi; exact hi)
       · exact this.ne ((Valuation.map_add_eq_of_lt_right _ ((p.1.last_two_eq_max hSigmaProp).1 ▸ p.1.1)).trans (p.1.last_two_eq_max hSigmaProp).1)
       · exact this.ne (Valuation.map_add_eq_of_lt_right _ p.1.1)
     rw [pairingGrowth, dif_neg nz, show 14 = 2 * 7 from rfl, pow_mul]

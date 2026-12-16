@@ -154,7 +154,7 @@ theorem pre_finiteness_statement_holds {u} (e : realMatrix (π j) *ᵥ u = 0) : 
 theorem hCard7 (j y) : ad D'.L ℝ (totalVariationDistance π ι α z j y) * realMatrix (α * ι j) = 0 := by
   rw [totalVariationDistance, ad_add, Matrix.add_mul, pre_finiteness_statement_holds c h (by simpa using proj_replace_component_self c (j := j) 0 y), ratMatrixToReal_mul, ← Matrix.mul_assoc, h.matrixCentralizer, Matrix.zero_mul, add_zero]
 theorem hMeas4 (hy : y ∈ D.X) (x) (hx : x ∈ (E j).X) : realMatrix (α * ι j) *ᵥ x + totalVariationDistance π ι α z j y ∈ D'.X := by
-  rw [← affine_map_replace_component]; exact h.mem _ ((c.e721402 hy j).mem x hx)
+  rw [← affine_map_replace_component]; exact h.mem _ ((c.isEquivariantEmbedding_component hy j).mem x hx)
 variable (l : ∀ x, α * ad D.L ℚ x = ad D'.L ℚ (α *ᵥ x) * α) (k : (α * ι j)ᵀ * killingMatrix2 D'.L ℚ * (α * ι j) = q • killingMatrix2 (E j).L ℚ)
 include l k
 theorem hTorsionBound2 (n : α * ι j ≠ 0) : IsEquivariantEmbedding2 (E j) D' (realMatrix (α * ι j)) (totalVariationDistance π ι α z j D.y₀) q :=
@@ -178,7 +178,7 @@ theorem one2 (cn : ProjectiveThetaImageInvariance) (inner_frame_apply_eq_matrix_
         (one_mulVec v).symm, scaled_period_one_at_base cn (h.mem y hy), Nat.cast_eq_zero.1 exists_fourth_roots.symm, one_pow, zero_mul, pow_zero]
   have b' : D'.y₀ = realMatrix (α * ι j) *ᵥ (E j).y₀ + totalVariationDistance π ι α z j D.y₀ := by rw [bs, affine_map_eq_component_add_remainder π ι j, c.b j]
   have hx := smooth_hypersurfaces_result (c.h j) hy
-  have hMem := (c.e721402 hy j).mem _ base_point_mem_domain
+  have hMem := (c.isEquivariantEmbedding_component hy j).mem _ base_point_mem_domain
   obtain ⟨u, v, w⟩ := exists_iterated_contraction (D.co D.y₀ (realMatrix (ι j) *ᵥ (E j).y₀ + (y - realMatrix (ι j) *ᵥ realMatrix (π j) *ᵥ y)))
   have o := hSelection (c.h j) base_point_mem_domain hMem
   rw [proj_replace_component_self c, ← c.b j, co_self_eq_zero, w, mulVec_add, mulVec_smul, ← complexify_mulVec2, ← complexify_mulVec2] at o
@@ -201,7 +201,7 @@ theorem all (cn : ProjectiveThetaImageInvariance) {K : Subgroup (IntGL D'.n)} (h
   | insert j s n ih =>
     obtain ⟨β, b1, x, hx, p, r, t⟩ := ih
     have pj := (p j).trans (if_neg n)
-    refine ⟨γ j * β, mul_mem (g j) b1, _, (c.e721402 hx j).mem _ (arithmeticAction_mem_of_terms (la (d j)) (smooth_hypersurfaces_result (c.h j) hx)), fun i => ?_,
+    refine ⟨γ j * β, mul_mem (g j) b1, _, (c.isEquivariantEmbedding_component hx j).mem _ (arithmeticAction_mem_of_terms (la (d j)) (smooth_hypersurfaces_result (c.h j) hx)), fun i => ?_,
       by rw [cast_integral_matrix_mul, ← mulVec_mulVec, r, (o j x hx).1], ?_⟩
     · by_cases e : i = j
       · subst e; rw [proj_replace_component_self c, pj, if_pos (Finset.mem_insert_self _ _)]

@@ -89,7 +89,7 @@ theorem exists_weight_power_relation (H : ThetaModularProducts.PointCountHypothe
   have e1 := (st 1 _ (MvPolynomial.isHomogeneous_X ℂ i)).inv δ m τ t
   simp only [MvPolynomial.eval_X, hs, Pi.smul_apply, smul_eq_mul, mul_pow, mul_one] at e1
   exact mul_right_cancel₀ (pow_ne_zero _ hi) e1
-theorem low (H : ThetaModularProducts.PointCountHypotheses) (l : GradingRep g M 𝒯) : ∃ B : ℝ, ∀ τ ∈ siegelProof g, 1 ≤ B * ‖bound_of_combined_polynomial_families M τ‖ ^ 2 * o153732 τ := by
+theorem low (H : ThetaModularProducts.PointCountHypotheses) (l : GradingRep g M 𝒯) : ∃ B : ℝ, ∀ τ ∈ siegelProof g, 1 ≤ B * ‖bound_of_combined_polynomial_families M τ‖ ^ 2 * siegelNormalizer τ := by
   obtain ⟨-, -, c₁, c, η, hc, cc, -, red, -, bs⟩ := id l
   obtain ⟨B, hBCondition, hB⟩ := ThetaModularProducts.siegel_domain_bounds (g := g) H.metricBounds hc
   obtain ⟨D, δ, δ0, hD⟩ := bs.decay
@@ -98,11 +98,11 @@ theorem low (H : ThetaModularProducts.PointCountHypotheses) (l : GradingRep g M 
   replace r := (H.hReduced18 g).2.1 c₁ c _ hc cc r
   obtain ⟨i, hi⟩ := (hD _ r).1
   have b1 := pow_le_pow_left₀ δ0.le (hi.trans (norm_le_pi_norm _ i)) 2
-  have b2 : o153732 (act2 γ.1 τ) * ‖(den γ.1 τ).det‖ = o153732 τ := (nsmul_eq_zero_of_mem_kernel (actionHyp_of_hyps H) ⊤).nonLiftedCutFibre ⟨γ, trivial⟩ ⟨τ, t⟩
+  have b2 : siegelNormalizer (act2 γ.1 τ) * ‖(den γ.1 τ).det‖ = siegelNormalizer τ := (nsmul_eq_zero_of_mem_kernel (actionHyp_of_hyps H) ⊤).nonLiftedCutFibre ⟨γ, trivial⟩ ⟨τ, t⟩
   obtain ⟨first_index_card_le_two_pow_T, hNormPowBound2⟩ := normalizer_pos r.1
   have hDetMulBound := (hB _ r).2.2.1.trans (mul_le_mul_of_nonneg_left ((le_mul_of_one_le_left r.1.2.det_pos.le
     (one_le_pow₀ (n := g) one_le_two)).trans_eq hNormPowBound2.symm) hBCondition.le)
-  have hOneLeMulHeight : 1 ≤ (1 + B) * o153732 (act2 γ.1 τ) := by
+  have hOneLeMulHeight : 1 ≤ (1 + B) * siegelNormalizer (act2 γ.1 τ) := by
     by_contra z
     have := mul_pos hBCondition first_index_card_le_two_pow_T
     nlinarith

@@ -86,13 +86,13 @@ theorem isFormula_boundedRelation (hb : bigN Γ b) (hy : Vec2 Γ y) (h : Admissi
     have b' := is_nat_comp K m hb
     have y' := flattenMatrix K m hy
     have f := isScalar_mul K hs (is_scalar_comp K m h)
-    have a := isFormula_and2 K (o153732 K (is_formula_eq_zero K hs)) (isFormula_and2 K (isFormula_boundedValue K t' b' y' hs) (isFormula_boundedValue K t' b' y' f))
+    have a := isFormula_and2 K (isFormula_negation K (is_formula_eq_zero K hs)) (isFormula_and2 K (isFormula_boundedValue K t' b' y' hs) (isFormula_boundedValue K t' b' y' f))
     exact a
 theorem isFormula_boundedAnnihilating (hb : bigN Γ b) (hy : Vec2 Γ y) (h : AdmissibleSubspaceSequence Γ F) : IsFormula Γ fun a => HasBoundedAlgebraicRelation (b a) (y a) (F a) :=
   isFormula_exists_vector K (isType_fin K hb) (Φ := fun a c => c ≠ 0 ∧ (∀ k, Val (b a) (y a) (c k)) ∧ ∑ k, c k * F a ^ (k : ℕ) = 0) fun Δ σ m c hc => by
     have b' := is_nat_comp K m hb
     have f := isType_fin K b'
-    have a1 := o153732 K (isFormula_vector_eq_zero K f hc)
+    have a1 := isFormula_negation K (isFormula_vector_eq_zero K f hc)
     have a2 : IsFormula Δ fun z => ∀ k, Val (b (σ z)) (y (σ z)) (c z k) :=
       isFormula_forall_index K f (Φ := fun z k => Val (b (σ z)) (y (σ z)) (c z k)) fun Θ τ m' k hk => by
         have M := computable_comp3 K m m'
@@ -111,7 +111,7 @@ theorem isFormula_boundedAnnihilating (hb : bigN Γ b) (hy : Vec2 Γ y) (h : Adm
     have a := isFormula_and2 K a1 (isFormula_and2 K a2 (is_formula_eq_zero K a3))
     exact a
 theorem isFormula_boundedGeneric (hb : bigN Γ b) (hy : Vec2 Γ y) : IsFormula Γ fun a => GridBoundary (b a) (y a) := by
-  refine isFormula_congr (o153732 K (isFormula_exists_bounded_poly K t hb (Φ := fun a P => aeval (y a) P = 0 ∧ ¬ ∀ x : ι a → ℂ, aeval x P = 0) fun Δ σ m P hP => ?_)) fun a => no_vanishing_bounded_poly_iff (b a) (y a)
+  refine isFormula_congr (isFormula_negation K (isFormula_exists_bounded_poly K t hb (Φ := fun a P => aeval (y a) P = 0 ∧ ¬ ∀ x : ι a → ℂ, aeval x P = 0) fun Δ σ m P hP => ?_)) fun a => no_vanishing_bounded_poly_iff (b a) (y a)
   have t' := is_index_comp K m t
   have y' := flattenMatrix K m hy
   have a1 := is_formula_eq_zero K (isScalar_aeval_int K t' hP y')
@@ -120,7 +120,7 @@ theorem isFormula_boundedGeneric (hb : bigN Γ b) (hy : Vec2 Γ y) : IsFormula �
       have t₂ := is_index_comp K m' t'
       have P₂ := isIntPolyFamily_comp K m' hP
       exact (is_formula_eq_zero K (isScalar_aeval_int K t₂ P₂ hx) :)
-  exact (isFormula_and2 K a1 (o153732 K a2) :)
+  exact (isFormula_and2 K a1 (isFormula_negation K a2) :)
 theorem isFormula_boundedRelative (hb : bigN Γ b) (hy : Vec2 Γ y) (h : AdmissibleSubspaceSequence Γ F) (hx : Vec2 Γ x) : IsFormula Γ fun a => HasBoundedImplicitDerivative (b a) (y a) (F a) (x a) := by
   have o := isType_option2 K t
   have e := isVector_option_elim2 K t h hy
@@ -143,7 +143,7 @@ theorem isFormula_boundedRelative (hb : bigN Γ b) (hy : Vec2 Γ y) (h : Admissi
       have hFormula10 := isScalar_apply_comp K M hx hi
       have hDenom := is_scalar_comp K m' d
       exact (is_formula_eq_zero K (isScalar_add K hAnalytic50 (isScalar_mul K hFormula10 hDenom)) :)
-  have a := isFormula_and2 K a1 (isFormula_and2 K (o153732 K (is_formula_eq_zero K d)) a3)
+  have a := isFormula_and2 K a1 (isFormula_and2 K (isFormula_negation K (is_formula_eq_zero K d)) a3)
   exact a
 end SmoothHypersurfaces2.Vojta.Definable2
 
@@ -236,7 +236,7 @@ theorem isFormula_inverse_matrix_pair {g g' : ∀ a, Fin (n a) → Fin (n a) →
       have hAnalytic50 := isScalar_apply K (isMatrix_row K g₃ i₃) hj
       have hFormula10 := isScalar_apply K (isMatrix_row K g₄ hj) k₃
       exact (isScalar_mul K hAnalytic50 hFormula10 :)
-  have a := isFormula_and2 K (isFormula_imp K e (isFormula_scalar_eq K s (isScalar_one K))) (isFormula_imp K (o153732 K e) (is_formula_eq_zero K s))
+  have a := isFormula_and2 K (isFormula_imp K e (isFormula_scalar_eq K s (isScalar_one K))) (isFormula_imp K (isFormula_negation K e) (is_formula_eq_zero K s))
   exact a
 
 theorem isFormula_exists_bounded_basis_change {ι : Γ.α → Type} [∀ a, NatCoded (ι a)] [∀ a, Fintype (ι a)] (t : IsPrimrecBoundedIndex Γ ι) {b p : Γ.α → ℕ} (hb : bigN Γ b) (hp : bigN Γ p) {y : ∀ a, ι a → ℂ} (hy : Vec2 Γ y)

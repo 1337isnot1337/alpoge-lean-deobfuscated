@@ -239,7 +239,7 @@ theorem cone_generators_membership {K F : Type} [Field K] [Field F] [Algebra K F
     (2 : F) ∈ comparisonList D δ a ζ ∧ (∀ j, a j ∈ comparisonList D δ a ζ) ∧ (∀ p q, derivativeBracket D a p q ∈ comparisonList D δ a ζ) ∧
     ∀ b, AdmissibleTransformation a ζ b → octicDifference b ∈ comparisonList D δ a ζ ∧ weightedSymbol D δ b ∈ comparisonList D δ a ζ ∧
       firstChartExpression D δ b ∈ comparisonList D δ a ζ ∧ secondChartExpression D δ b ∈ comparisonList D δ a ζ ∧
-      secondChartExpression D δ ![b 0, b 2, b 1, b 3] ∈ comparisonList D δ a ζ ∧ ∀ m, m768693 D δ b m ∈ comparisonList D δ a ζ := by
+      secondChartExpression D δ ![b 0, b 2, b 1, b 3] ∈ comparisonList D δ a ζ ∧ ∀ m, scaledDeletedRowMinor D δ b m ∈ comparisonList D δ a ζ := by
   refine ⟨by simp [comparisonList], fun j => ?_, fun p q => ?_, fun b hb => ?_⟩
   · simp only [comparisonList, List.mem_append, List.mem_cons, List.mem_flatMap, List.mem_ofFn]
     exact Or.inl (Or.inl (Or.inr ⟨j, rfl⟩))
@@ -329,10 +329,10 @@ theorem valuation_pow_le {F : Type} [Field F] (u : Valuation F Γ) {x : F} {s : 
 
 theorem aux_minor_le_cube {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (u : Valuation F Γ) (δ : F → F) (b : Fin 4 → F) (μ : Γ) (h2 : u 2 = 1)
-    (hm : ∀ k, u (deletedRowDerivativeMinor D b (δ ∘ b) k) ≤ μ ^ 3) (k : Fin 4) : u (m768693 D δ b k) ≤ μ ^ 3 := by
+    (hm : ∀ k, u (deletedRowDerivativeMinor D b (δ ∘ b) k) ≤ μ ^ 3) (k : Fin 4) : u (scaledDeletedRowMinor D δ b k) ≤ μ ^ 3 := by
   have h4 : u 4 = 1 := by
     rw [show (4 : F) = 2 * 2 by norm_num, Valuation.map_mul, h2, one_mul]
-  unfold m768693
+  unfold scaledDeletedRowMinor
   rw [Valuation.map_mul, h4, one_mul]
   exact hm k
 
@@ -346,7 +346,7 @@ theorem aux_bounds_at_max_coords {K F : Type} [Field K] [Field F] [Algebra K F] 
   have hmi := aux_minor_le_cube D u δ b μ h2 hOcticBound
   have hb1 : ∀ j, u (b j) ≤ μ ^ 1 := fun j => (pow_one μ).symm ▸ hb j
   refine ⟨fun h0 => ?_, fun h0 => ?_, fun hAllNorm2 => ?_⟩
-  · refine valuation_le_one_of_mul_eq u (c := b 0 ^ 6) (pow_ne_zero _ (hNonzero 0)) (n := m768693 D δ b 0 ^ 2 +
+  · refine valuation_le_one_of_mul_eq u (c := b 0 ^ 6) (pow_ne_zero _ (hNonzero 0)) (n := scaledDeletedRowMinor D δ b 0 ^ 2 +
       b 1 * b 2 * derivativeBracket D b 1 3 * derivativeBracket D b 2 3) ?_ ?_
     · have := hNonzero 0
       unfold firstChartExpression
@@ -359,7 +359,7 @@ theorem aux_bounds_at_max_coords {K F : Type} [Field K] [Field F] [Algebra K F] 
           (hComboEq4 1 3)) (hComboEq4 2 3)
         rwa [← pow_add, ← pow_add, ← pow_add] at this
   · refine valuation_le_one_of_mul_eq u (c := b 2 ^ 13) (pow_ne_zero _ (hNonzero 2)) (n := b 0 ^ 7 *
-      m768693 D δ b 2 ^ 2 + derivativeBracket D b 1 3 * (b 2 ^ 8 * b 3 * derivativeBracket D b 0 1 + octicDifference b * b 0 * derivativeBracket D b 1 3))
+      scaledDeletedRowMinor D δ b 2 ^ 2 + derivativeBracket D b 1 3 * (b 2 ^ 8 * b 3 * derivativeBracket D b 0 1 + octicDifference b * b 0 * derivativeBracket D b 1 3))
       ?_ ?_
     · have := hNonzero 2
       unfold secondChartExpression
@@ -578,7 +578,7 @@ theorem order_transfer_for_aux_expressions {K F : Type} [Field K] [CharZero K] [
     (D : Derivation K F F) (w u : Valuation F Γ) (δ : F → F) (a : Fin 4 → F) (z : K)
     (h : BoxIntegralityHypotheses D w u δ a z) (b : Fin 4 → F) (hb : AdmissibleTransformation a (algebraMap K F z) b) :
     (∀ j j', OrderCompatibleAt w u (b j / b j')) ∧ (∀ p q j, OrderCompatibleAt w u (derivativeBracket D b p q / b j ^ 2)) ∧
-    (∀ j, OrderCompatibleAt w u (octicDifference b / b j ^ 8)) ∧ (∀ m j, OrderCompatibleAt w u (m768693 D δ b m / b j ^ 3)) ∧
+    (∀ j, OrderCompatibleAt w u (octicDifference b / b j ^ 8)) ∧ (∀ m j, OrderCompatibleAt w u (scaledDeletedRowMinor D δ b m / b j ^ 3)) ∧
     (∀ j, OrderCompatibleAt w u (firstChartExpression D δ b * b j)) ∧ (∀ j, OrderCompatibleAt w u (secondChartExpression D δ b * b j)) ∧
     (∀ j, OrderCompatibleAt w u (secondChartExpression D δ ![b 0, b 2, b 1, b 3] * b j)) ∧ OrderCompatibleAt w u (weightedSymbol D δ b) := by
   set ζ := algebraMap K F z with hζ
@@ -615,7 +615,7 @@ theorem order_transfer_for_aux_expressions {K F : Type} [Field K] [CharZero K] [
     rw [this]
     exact S _ _ (fin _ _ (by norm_num) (mul _ _ _ _ (g1 _ hc.1)
       (inv _ _ (hApplied 1 _ (ga _) 8)))) (by simp [hr]) (by simp [hr])
-  · have : m768693 D δ b m / b j ^ 3 = (m768693 D δ b m * (a (σ j) ^ 3)⁻¹) * ((ζ ^ e j) ^ 3)⁻¹ := by
+  · have : scaledDeletedRowMinor D δ b m / b j ^ 3 = (scaledDeletedRowMinor D δ b m * (a (σ j) ^ 3)⁻¹) * ((ζ ^ e j) ^ 3)⁻¹ := by
       rw [he j]; ring
     rw [this]
     exact S _ _ (fin _ _ (by norm_num) (mul _ _ _ _ (g1 _ (hc.2.2.2.2.2 m))
@@ -663,7 +663,7 @@ theorem normalized_order_nonneg_of_bound {F : Type} [Field F] (w u : Valuation F
 theorem normalized_basic_orders {K F : Type} [Field K] [CharZero K] [Field F] [Algebra K F]
     (D : Derivation K F F) (w u : Valuation F Γ) (δ : F → F) (a : Fin 4 → F) (z : K)
     (h : BoxIntegralityHypotheses D w u δ a z) (b : Fin 4 → F) (hb : AdmissibleTransformation a (algebraMap K F z) b) :
-    0 ≤ secondaryOrder (normalizedBracketSup D w b) ∧ secondaryOrder (firstPairMaxRatio w b) = 0 ∧ firstPairMaxRatio w b ≠ 0 ∧ 0 ≤ secondaryOrder (o153732 D w b) ∧
+    0 ≤ secondaryOrder (normalizedBracketSup D w b) ∧ secondaryOrder (firstPairMaxRatio w b) = 0 ∧ firstPairMaxRatio w b ≠ 0 ∧ 0 ≤ secondaryOrder (normalizedBracketPairMax D w b) ∧
     0 ≤ secondaryOrder (normalizedOcticDifference w b) ∧ 0 ≤ secondaryOrder (normalizedFirstMinor D w b) := by
   obtain ⟨hNonzero, _, _, _, hμ, hPlaceFact, hmax, _⟩ := finite_place_transformed_tuple_facts D w u δ a z h b hb
   obtain ⟨hOrderFirst, hComboEq4, hbe, _⟩ := order_transfer_for_aux_expressions D w u δ a z h b hb
@@ -753,8 +753,8 @@ theorem aux_minor_and_selected_orders_nonneg {K F : Type} [Field K] [CharZero K]
     have hFourOne : u 4 = 1 := by
       have h4 : (4 : F) = 2 * 2 := by norm_num
       rw [h4, map_mul, hu2, one_mul]
-    have hle : u (m768693 D δ b k / b maxIdx3 ^ 3) ≤ 1 := by
-      rw [map_div₀, map_pow, hTransfer40, m768693, map_mul, hFourOne, one_mul]
+    have hle : u (scaledDeletedRowMinor D δ b k / b maxIdx3 ^ 3) ≤ 1 := by
+      rw [map_div₀, map_pow, hTransfer40, scaledDeletedRowMinor, map_mul, hFourOne, one_mul]
       exact div_le_one_of_le₀ hD zero_le
     have hk := (hOrderA k maxIdx3).2 hle
     rw [map_div₀, map_pow, hj0] at hk
@@ -943,7 +943,7 @@ theorem order_octic_max_quotient_nonneg {e n m f : Γ} (he : 0 ≤ secondaryOrde
 theorem global_orders_nonneg_of_tuple_bounds {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (δ : F → F) (a : Fin 4 → F) (ζ : F) (h4 : secondaryOrder (w 4) = 0) (hFourNe5 : w 4 ≠ 0)
     (hc : ∀ b, AdmissibleTransformation a ζ b → 0 ≤ secondaryOrder (normalizedBracketSup D w b) ∧ secondaryOrder (firstPairMaxRatio w b) = 0 ∧ firstPairMaxRatio w b ≠ 0 ∧
-      0 ≤ secondaryOrder (o153732 D w b) ∧ 0 ≤ secondaryOrder (normalizedOcticDifference w b) ∧ 0 ≤ secondaryOrder (normalizedFirstMinor D w b) ∧ (∀ k, 0 ≤ secondaryOrder (normalizedCubicMinor D w δ b k)) ∧
+      0 ≤ secondaryOrder (normalizedBracketPairMax D w b) ∧ 0 ≤ secondaryOrder (normalizedOcticDifference w b) ∧ 0 ≤ secondaryOrder (normalizedFirstMinor D w b) ∧ (∀ k, 0 ≤ secondaryOrder (normalizedCubicMinor D w δ b k)) ∧
       0 ≤ secondaryOrder (chartBound5 D w δ b) ∧ (IsAdmissibleBlock D w δ b → normalizedOcticDifference w b < firstPairMaxRatio w b ^ 8 → 0 ≤ secondaryOrder (w (weightedSymbol D δ b)))) :
     0 ≤ secondaryOrder (selectedPrimaryBoundSquared D w δ a ζ) ∧ 0 ≤ secondaryOrder (selectedSecondaryBound D w δ a ζ) := by
   have hB := transformed_tuple_properties a ζ

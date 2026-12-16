@@ -69,7 +69,7 @@ open Siegel2.uniformHeightOrSubspace.G (bound_mono8 coeff_degree_bound_mul isLin
   dvdEntries_mul_right)
 variable {s : Sc} {D : Datum2}
 theorem congruence_bound_at_level15 (traceOrthogonalCenter : Z s D) : ExponentVector s 15 (periodConst D) := by
-  have := traceOrthogonalCenter.o153732
+  have := traceOrthogonalCenter.levelPowerOperator_dim
   let W := (killingMatrix2 D.L ℤ).det • (killingMatrix2 D.L ℤ).adjugate
   have he := ((((matrixGrowthAtLevel.coord3 (s := s) (w := fun (p : SquareMatrix D.n ℝ × SquareMatrix D.n ℝ) B => Control B p.1 ∧ Control B p.2) fun _ _ => And.left).mul19
     (.const (C := toReal2 W) traceOrthogonalCenter.w)).mul19 (matrixGrowthAtLevel.coord3 fun _ _ => And.right).translateWitt).mul19 (.const traceOrthogonalCenter.tensor2.1)).up 3

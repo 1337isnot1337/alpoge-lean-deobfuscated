@@ -82,26 +82,26 @@ end CharTwoValuedField
 
 variable {K : Type} {F : Type} [NormedField K] [Field F] [Algebra K F] {t : F} [HasAttainedConstantBound K t]
 local notation "T" => encoding_of_combined_input K t
-theorem exists_ring_hom_with_bounded_kernel (c : nuUnitBall K t) : ∃ (B : Type) (_ : CommRing B) (φ : nuUnitBall K t →+* B), φ c = 0 ∧ ∀ g, φ g = 0 → o153732 g ≤ o153732 c :=
+theorem exists_ring_hom_with_bounded_kernel (c : nuUnitBall K t) : ∃ (B : Type) (_ : CommRing B) (φ : nuUnitBall K t →+* B), φ c = 0 ∧ ∀ g, φ g = 0 → unitBallNu g ≤ unitBallNu c :=
   ⟨nuUnitBall K t ⧸ Ideal.span {c}, inferInstance, Ideal.Quotient.mk _,
     Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.mem_span_singleton_self c), fun g h => by
       obtain ⟨r, rfl⟩ := Ideal.mem_span_singleton.1 (Ideal.Quotient.eq_zero_iff_mem.1 h)
       exact size_mul_le_left _ _⟩
-theorem lt_of_sq_lt {f g : nuUnitBall K t} (h : o153732 (f ^ 2) < o153732 (g ^ 2)) : o153732 f < o153732 g := by
+theorem lt_of_sq_lt {f g : nuUnitBall K t} (h : unitBallNu (f ^ 2) < unitBallNu (g ^ 2)) : unitBallNu f < unitBallNu g := by
   rw [size_pow, size_pow] at h; exact lt_of_pow_lt_pow_left₀ 2 (val_nonneg2 _) h
-theorem size_le_of_pow_le {f g : nuUnitBall K t} {n : ℕ} (hn : n ≠ 0) (h : o153732 (f ^ n) ≤ o153732 (g ^ n)) : o153732 f ≤ o153732 g := by
+theorem size_le_of_pow_le {f g : nuUnitBall K t} {n : ℕ} (hn : n ≠ 0) (h : unitBallNu (f ^ n) ≤ unitBallNu (g ^ n)) : unitBallNu f ≤ unitBallNu g := by
   rw [size_pow, size_pow] at h; exact le_of_pow_le_pow_left₀ hn (val_nonneg2 _) h
-theorem size_mul_lt_sq_of_lt_of_le {f g c : nuUnitBall K t} (a : o153732 f < o153732 c) (b : o153732 g ≤ o153732 c) : o153732 (f * g) < o153732 (c ^ 2) := by
+theorem size_mul_lt_sq_of_lt_of_le {f g c : nuUnitBall K t} (a : unitBallNu f < unitBallNu c) (b : unitBallNu g ≤ unitBallNu c) : unitBallNu (f * g) < unitBallNu (c ^ 2) := by
   rw [size_pow, pow_two]
   exact (size_mul3 f g).trans_lt (mul_lt_mul_of_lt_of_le_of_nonneg_of_pos a b (val_nonneg2 _) ((val_nonneg2 _).trans_lt a))
-theorem IsConstant.up {c f g : nuUnitBall K t} (h : IsConstant c) (h0 : c ≠ 0) (a : o153732 f < o153732 g) : o153732 (c * f) < o153732 (c * g) := by
+theorem IsConstant.up {c f g : nuUnitBall K t} (h : IsConstant c) (h0 : c ≠ 0) (a : unitBallNu f < unitBallNu g) : unitBallNu (c * f) < unitBallNu (c * g) := by
   rw [h.size_mul3, h.size_mul3]; exact mul_lt_mul_of_pos_left a (size_pos_of_ne_zero h0)
 theorem CurveData.exists_constant_sq_eq_one_add_mul [IsAlgClosed K] (C : CurveData K t) {φ : nuUnitBall K t} (h : IsConstant φ) : ∃ b, IsConstant b ∧ b ^ 2 = 1 + φ * b := by
-  obtain ⟨y, hyCancel, hy, h1⟩ : ∃ y, IsConstant y ∧ y ^ 2 = φ ^ 2 + 4 ∧ o153732 (φ + y) ≤ o153732 (2 : nuUnitBall K t) := by
+  obtain ⟨y, hyCancel, hy, h1⟩ : ∃ y, IsConstant y ∧ y ^ 2 = φ ^ 2 + 4 ∧ unitBallNu (φ + y) ≤ unitBallNu (2 : nuUnitBall K t) := by
     obtain ⟨y, hyCancel, hy⟩ := (show IsConstant (φ ^ 2 + 4) by cn).root4 two_pos
     by_contra b
-    have hTwoLtPos : o153732 (2 : nuUnitBall K t) < o153732 (φ + y) := lt_of_not_ge fun z => b ⟨y, hyCancel, hy, z⟩
-    have hTwoLtNeg : o153732 (2 : nuUnitBall K t) < o153732 (φ + -y) := lt_of_not_ge fun z => b ⟨-y, hyCancel.neg_mem2, by rw [neg_sq, hy], z⟩
+    have hTwoLtPos : unitBallNu (2 : nuUnitBall K t) < unitBallNu (φ + y) := lt_of_not_ge fun z => b ⟨y, hyCancel, hy, z⟩
+    have hTwoLtNeg : unitBallNu (2 : nuUnitBall K t) < unitBallNu (φ + -y) := lt_of_not_ge fun z => b ⟨-y, hyCancel.neg_mem2, by rw [neg_sq, hy], z⟩
     have := mul_lt_mul'' hTwoLtPos hTwoLtNeg (val_nonneg2 _) (val_nonneg2 _)
     rw [← (IsConstant.ofNat_mem2 2).size_mul3, ← (h.add hyCancel).size_mul3, ← val_neg4,
       show (φ + y) * (φ + -y) = -(2 * 2) by linear_combination -hy] at this

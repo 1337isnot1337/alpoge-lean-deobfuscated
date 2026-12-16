@@ -700,26 +700,26 @@ theorem level_bound_of_compat_closed {K F : Type} [Field K] [IsAlgClosed K] [Cha
     calc S.projectedUnitValuation 2 * S.projectedUnitValuation y ≤ S.projectedUnitValuation 2 * M := by gcongr
       _ < 1 * M := mul_lt_mul_of_pos_right h2               hMPos
       _ = M := one_mul M
-  have hz : ∀ t, pairValuationSup D S.projectedUnitValuation u ≤ o153732 D S.projectedUnitValuation (permutePairing t u) := fun t => not_lt.1 fun h => hDataZ ⟨t, h⟩
+  have hz : ∀ t, pairValuationSup D S.projectedUnitValuation u ≤ pairValuationMax D S.projectedUnitValuation (permutePairing t u) := fun t => not_lt.1 fun h => hDataZ ⟨t, h⟩
   have key : ∀ y z : F, S.projectedUnitValuation y < M → S.projectedUnitValuation z < M →
       ¬ pairValuationSup D S.projectedUnitValuation u ≤ max (S.projectedUnitValuation y ^ 7) (S.projectedUnitValuation z ^ 7) := by
     intro y z hy hz' h
     have h7 := h.trans_lt (max_lt (pow_lt_pow_left₀ hy zero_le (by norm_num))
       (pow_lt_pow_left₀ hz' zero_le (by norm_num)))
     exact lt_irrefl _ (hPowSevenLeMax.trans_lt h7)
-  have n0 : o153732 D S.projectedUnitValuation (permutePairing 0 u) =
+  have n0 : pairValuationMax D S.projectedUnitValuation (permutePairing 0 u) =
       max (S.projectedUnitValuation (logDeriv2 D (u 0 / u 1)) ^ 7) (S.projectedUnitValuation (logDeriv2 D (u 2 / u 3)) ^ 7) := by
-    unfold ArithmeticCore.DiophantineExamples.o153732
+    unfold ArithmeticCore.DiophantineExamples.pairValuationMax
     rw [hPairPowerFormula, hPairPowerFormula]
     rfl
-  have n1 : o153732 D S.projectedUnitValuation (permutePairing 1 u) =
+  have n1 : pairValuationMax D S.projectedUnitValuation (permutePairing 1 u) =
       max (S.projectedUnitValuation (logDeriv2 D (u 0 / u 2)) ^ 7) (S.projectedUnitValuation (logDeriv2 D (u 1 / u 3)) ^ 7) := by
-    unfold ArithmeticCore.DiophantineExamples.o153732
+    unfold ArithmeticCore.DiophantineExamples.pairValuationMax
     rw [hPairPowerFormula, hPairPowerFormula]
     rfl
-  have hFineEq : o153732 D S.projectedUnitValuation (permutePairing 2 u) =
+  have hFineEq : pairValuationMax D S.projectedUnitValuation (permutePairing 2 u) =
       max (S.projectedUnitValuation (logDeriv2 D (u 0 / u 3)) ^ 7) (S.projectedUnitValuation (logDeriv2 D (u 2 / u 1)) ^ 7) := by
-    unfold ArithmeticCore.DiophantineExamples.o153732
+    unfold ArithmeticCore.DiophantineExamples.pairValuationMax
     rw [hPairPowerFormula, hPairPowerFormula]
     rfl
   have hc' : S.projectedUnitValuation (logDeriv2 D (u 2 / u 3)) = M := by
@@ -1879,7 +1879,7 @@ theorem dim_neg_of_lt_one_order_zero2 {γ : Γ} (h0 : γ ≠ 0) (h : γ < 1) (ho
 theorem shift_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     {D : Derivation K F F} {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {q0 : F → F} {q : S.Dir → F → F}
     (hS : MatchedCorrectionHypotheses u S q0 q) (d : S.Dir)
-    (hd : o153732 D (S.w d) (permutePairing 0 u) < pairValuationSup D (S.w d) u) :
+    (hd : pairValuationMax D (S.w d) (permutePairing 0 u) < pairValuationSup D (S.w d) u) :
     pairValuationSup D (S.w d) u ^ 6 *
         S.w d ((u 0 + u 1) / u 3 * halfSymbol D (S.δ d) (u 1 / u 3) ((u 0 + u 1) / u 3)) ^ 56 ≤
       pairingGrowth D (S.w d) (S.δ d) u := by
@@ -1977,7 +1977,7 @@ theorem eq_of_dim_order_eq5 {a b : Γ} (ha : a ≠ 0) (hb : b ≠ 0) (h1 : size2
 theorem dir_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     {D : Derivation K F F} {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {q0 : F → F} {q : S.Dir → F → F}
     (hS : MatchedCorrectionHypotheses u S q0 q) {τ : F} (hτ : stepCompatibility u S τ) (d : S.Dir)
-    (hd : o153732 D (S.w d) (permutePairing 0 u) < pairValuationSup D (S.w d) u)
+    (hd : pairValuationMax D (S.w d) (permutePairing 0 u) < pairValuationSup D (S.w d) u)
     (hF : secondaryOrder (pairValuationSup D (S.w d) u) = 7 * (secondaryOrder (S.w d (logDeriv2 D (u 1 / u 3))) + 2 * min 0 (secondaryOrder (S.w d τ)))) :
     0 < secondaryOrder (S.w d τ) := by
   by_contra hNegReal
@@ -2031,7 +2031,7 @@ theorem dir_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Fi
     funext i
     simp [permutePairing]
   rw [hFineId] at hd
-  have hle : pairValuationSup D (S.w d) u ≤ o153732 D (S.w d) u := by
+  have hle : pairValuationSup D (S.w d) u ≤ pairValuationMax D (S.w d) u := by
     rw [← hpp]
     exact le_max_right _ _
   exact absurd hd (not_lt.mpr hle)
@@ -2573,7 +2573,7 @@ theorem level_upper_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZer
     {D : Derivation K F F} {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {q0 : F → F} {q : S.Dir → F → F}
     (hS : MatchedCorrectionHypotheses u S q0 q) {τ : F} (hτ : stepCompatibility u S τ)
     (hIndexJ : approxDefect D S.projectedUnitValuation S.δ0 u ≤ pairValuationSup D S.projectedUnitValuation u) (d : S.Dir)
-    (hd : o153732 D (S.w d) (permutePairing 0 u) < pairValuationSup D (S.w d) u) :
+    (hd : pairValuationMax D (S.w d) (permutePairing 0 u) < pairValuationSup D (S.w d) u) :
     directionalRadiusOrder u S d ≤ 14 * secondaryOrder (pairValuationSup D (S.w d) u) + 56 * parameterOrderBound S τ d := by
   open Aux7 in
   obtain ⟨hCLe28, hValCA⟩ := level_contradiction_closed hS hτ
@@ -2766,7 +2766,7 @@ theorem logDeriv_div_nonzero {K F : Type} [Field K] [Field F] [Algebra K F]
 theorem coords_deriv_val_le {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (u : Fin 4 → F) (w : Valuation F Γ) (hu : NondegenerateSolution D u) (hU : ∀ i, w (u i) = maxCoordValuation w u) :
     pairValuationSup D w u = max (w (logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3))) ^ 7 ∧
-      w (logDeriv2 D (u 1 / u 3)) ^ 7 ≤ o153732 D w (permutePairing 1 u) := by
+      w (logDeriv2 D (u 1 / u 3)) ^ 7 ≤ pairValuationMax D w (permutePairing 1 u) := by
   have hNonzero := hu.ne
   have hnCase : maxCoordValuation w u ≠ 0 := by rw [← hU 0]; exact (Valuation.ne_zero_iff _).mpr (hNonzero 0)
   have hpp : ∀ i j, pp D w u i j = w (logDeriv2 D (u i / u j)) ^ 7 := by
@@ -3278,7 +3278,7 @@ theorem step_order_contradiction {K F : Type} [Field K] [IsAlgClosed K] [CharZer
 
 theorem level_order_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     {D : Derivation K F F} {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {q0 : F → F} {q : S.Dir → F → F}
-    (hS : MatchedCorrectionHypotheses u S q0 q) (d : S.Dir) (hd : o153732 D (S.w d) (permutePairing 1 u) < pairValuationSup D (S.w d) u) :
+    (hS : MatchedCorrectionHypotheses u S q0 q) (d : S.Dir) (hd : pairValuationMax D (S.w d) (permutePairing 1 u) < pairValuationSup D (S.w d) u) :
     symbolOrMinorSize D (S.w d) (S.δ d) (permutePairing 1 u) =
       S.w d ((u 0 + u 2) / u 3 * halfSymbol D (S.δ d) (u 2 / u 3) ((u 0 + u 2) / u 3)) ^ 7 ∧
       pairMaxRatio (S.w d) (permutePairing 1 u) = 1 := by
@@ -3318,7 +3318,7 @@ theorem step_dim_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K
     {D : Derivation K F F} {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {q0 : F → F} {q : S.Dir → F → F}
     (hS : MatchedCorrectionHypotheses u S q0 q) {τ : F} (hτ : stepCompatibility u S τ)
     (hIndexJ : approxDefect D S.projectedUnitValuation S.δ0 u ≤ pairValuationSup D S.projectedUnitValuation u) (d : S.Dir)
-    (hd : o153732 D (S.w d) (permutePairing 1 u) < pairValuationSup D (S.w d) u) :
+    (hd : pairValuationMax D (S.w d) (permutePairing 1 u) < pairValuationSup D (S.w d) u) :
     directionalRadiusOrder u S d ≤ 14 * secondaryOrder (pairValuationSup D (S.w d) u) + 56 * parameterOrderBound S τ d := by
   have hu : NondegenerateSolution D u := hS.2.1
   have hTwoLt6 : S.w d 2 < 1 := by
@@ -3338,7 +3338,7 @@ theorem step_dim_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K
     by_contra hc
     rw [not_lt] at hc
     obtain ⟨he, hn⟩ := coords_deriv_val_le D u (S.w d) hu (hEqualU d)
-    have hle : pairValuationSup D (S.w d) u ≤ o153732 D (S.w d) (permutePairing 1 u) := by
+    have hle : pairValuationSup D (S.w d) u ≤ pairValuationMax D (S.w d) (permutePairing 1 u) := by
       rw [he]
       refine le_trans (le_of_eq ?_) hn
       congr 1
@@ -3625,7 +3625,7 @@ theorem compat_order_bound {K F : Type} [Field K] [Field F] [Algebra K F]
 theorem encoded_order_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     {D : Derivation K F F} {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {q0 : F → F} {q : S.Dir → F → F}
     (hS : MatchedCorrectionHypotheses u S q0 q) {τ : F} (hτ : stepCompatibility u S τ) (d : S.Dir)
-    (hd : o153732 D (S.w d) (permutePairing 2 u) < pairValuationSup D (S.w d) u) :
+    (hd : pairValuationMax D (S.w d) (permutePairing 2 u) < pairValuationSup D (S.w d) u) :
     S.w d (τ + 1) < 1 ∧
       S.w d (logDeriv2 D (u 2 / u 1)) = S.w d (τ + 1) ^ 2 * S.w d (logDeriv2 D (u 1 / u 3)) := by
   obtain ⟨hMaxNe7, hEqualVals⟩ := squareStep_weight_val S hS.2.2.2.2.2.2.2
@@ -3673,7 +3673,7 @@ theorem encoded_order_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZ
     · rw [not_lt] at hneg; exact hOrderNonpos.trans hneg
   have hProdNe2 : S.w d (τ + 1) ^ 2 * S.w d (logDeriv2 D (u 1 / u 3)) ≠ 0 := mul_ne_zero (pow_ne_zero 2 hτ1) ha
   have hnn : (S.w d (τ + 1) ^ 2 * S.w d (logDeriv2 D (u 1 / u 3))) ^ 7 ≤
-      DiophantineExamples.o153732 D (S.w d) (permutePairing 2 u) := by
+      DiophantineExamples.pairValuationMax D (S.w d) (permutePairing 2 u) := by
     refine le_trans ?_ (le_max_right _ _)
     rw [coords_val_sum_le D (S.w d) (permutePairing 2 u) (S.w d (u 3)) hwUThreeNeZero (fun i => hEqualVals d _), ← hBlockEq]
     exact le_of_eq (by simp [permutePairing, Equiv.swap_apply_def])
@@ -4203,7 +4203,7 @@ theorem step_sum_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K
     {D : Derivation K F F} {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {q0 : F → F} {q : S.Dir → F → F}
     (hS : MatchedCorrectionHypotheses u S q0 q) {τ : F} (hτ : stepCompatibility u S τ)
     (hIndexJ : approxDefect D S.projectedUnitValuation S.δ0 u ≤ pairValuationSup D S.projectedUnitValuation u) (d : S.Dir)
-    (hd : o153732 D (S.w d) (permutePairing 2 u) < pairValuationSup D (S.w d) u) :
+    (hd : pairValuationMax D (S.w d) (permutePairing 2 u) < pairValuationSup D (S.w d) u) :
     S.w d (((u 0 + u 3) / u 1 * halfSymbol D (S.δ d) (-u 3 / u 1) ((u 0 + u 3) / u 1)) ^ 2 -
         logDeriv2 D (u 1 / u 3) * D ((u 0 + u 3) / u 1)) <
       (S.w d (logDeriv2 D (u 1 / u 3)) * S.w d (τ + 1)) ^ 2 := by
@@ -4358,7 +4358,7 @@ theorem step_final_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero
     {D : Derivation K F F} {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {q0 : F → F} {q : S.Dir → F → F}
     (hS : MatchedCorrectionHypotheses u S q0 q) {τ : F} (hτ : stepCompatibility u S τ)
     (hIndexJ : approxDefect D S.projectedUnitValuation S.δ0 u ≤ pairValuationSup D S.projectedUnitValuation u) (d : S.Dir)
-    (hd : o153732 D (S.w d) (permutePairing 2 u) < pairValuationSup D (S.w d) u) :
+    (hd : pairValuationMax D (S.w d) (permutePairing 2 u) < pairValuationSup D (S.w d) u) :
     S.w d (logDeriv2 D (u 1 / u 3)) * S.w d (τ + 1) ≤ S.w d (u 1 * scaledPairSumHalfSymbol D (S.δ d) (permutePairing 2 u)) := by
   obtain ⟨hτ1, hTauAddOneSpec⟩ := final_contradiction.encoded_order_bound_closed hS hτ d hd
   have hDirData := final_contradiction.step_sum_bound_closed hS hτ hIndexJ d hd
@@ -4458,7 +4458,7 @@ theorem final_contradiction {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] 
     {D : Derivation K F F} {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {q0 : F → F} {q : S.Dir → F → F}
     (hS : MatchedCorrectionHypotheses u S q0 q) {τ : F} (hτ : stepCompatibility u S τ)
     (hIndexJ : approxDefect D S.projectedUnitValuation S.δ0 u ≤ pairValuationSup D S.projectedUnitValuation u) (d : S.Dir)
-    (hd : o153732 D (S.w d) (permutePairing 2 u) < pairValuationSup D (S.w d) u) :
+    (hd : pairValuationMax D (S.w d) (permutePairing 2 u) < pairValuationSup D (S.w d) u) :
     directionalRadiusOrder u S d ≤ 14 * secondaryOrder (pairValuationSup D (S.w d) u) + 56 * parameterOrderBound S τ d := by
   have hL := hS.1
   have hu : DiophantineExamples.NondegenerateSolution D u := hS.2.1
@@ -4664,7 +4664,7 @@ theorem blockVector_val_eq {K F : Type} [Field K] [Field F] [Algebra K F] (D : D
 theorem pair_order_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     {D : Derivation K F F} {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {q0 : F → F} {q : S.Dir → F → F}
     (hS : MatchedCorrectionHypotheses u S q0 q) {τ : F} (hτ : stepCompatibility u S τ) (d : S.Dir) (i : Fin 3)
-    (hd : o153732 D (S.w d) (permutePairing i u) < pairValuationSup D (S.w d) u) :
+    (hd : pairValuationMax D (S.w d) (permutePairing i u) < pairValuationSup D (S.w d) u) :
     0 < parameterOrderBound S τ d := by
   by_contra hk'
   have hk := not_lt.mp hk'
@@ -4797,8 +4797,8 @@ theorem pair_order_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero
     rw [blockVector_val_eq D w u hU hEqualU]
     exact pow_le_pow_left' (hAllMax _ _) 7
   have hFineId : ∀ k, w (permutePairing i u k) = w (u 3) := fun k => hEqualU _
-  have hnn : w A ^ 7 ≤ ArithmeticCore.DiophantineExamples.o153732 D w (permutePairing i u) := by
-    unfold ArithmeticCore.DiophantineExamples.o153732
+  have hnn : w A ^ 7 ≤ ArithmeticCore.DiophantineExamples.pairValuationMax D w (permutePairing i u) := by
+    unfold ArithmeticCore.DiophantineExamples.pairValuationMax
     rw [blockVector_val_eq D w (permutePairing i u) hU hFineId, blockVector_val_eq D w (permutePairing i u) hU hFineId]
     simp only [permutePairing, Function.comp_apply]
     rcases (by decide : ∀ j : Fin 3, j = 0 ∨ j = 1 ∨ j = 2) i with rfl | rfl | rfl

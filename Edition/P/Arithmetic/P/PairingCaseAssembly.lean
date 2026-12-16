@@ -89,7 +89,7 @@ theorem sub_from_pairing_cases_holds : SubFromPairingCases := by
         intro τ E hE
         rw [killing_self_eq_zero σ]
         exact hControlledCase (σ * τ) E hE
-      have hnn : o153732 D S.projectedUnitValuation (u ∘ σ) < pairValuationSup D S.projectedUnitValuation (u ∘ σ) := by
+      have hnn : pairValuationMax D S.projectedUnitValuation (u ∘ σ) < pairValuationSup D S.projectedUnitValuation (u ∘ σ) := by
         rw [sub_from_pairing_cases_holds.pair_max_comp_perm2]
         exact hi
       obtain ⟨f, hf1, hf2, hfBound⟩ := (hReduction K F D (u ∘ σ) hSolPerm S q0 q hb hZmultiples hf hLow hnn).1

@@ -13,8 +13,8 @@ open ArithmeticCore.ValuationComplexes Classical
 variable {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F} {w : Valuation F Γ} {δ q : F → F}
   {u : Fin 4 → F}
 
-theorem has_submaximal_pairing_of_perm (hu : ∀ i, u i ≠ 0) (σ : Equiv.Perm (Fin 4)) (h : o153732 D w (u ∘ σ) < pairValuationSup D w u) : HasSubmaximalPairing D w u := by
-  rw [o153732, pp_perm, pp_perm, max_lt_iff] at h
+theorem has_submaximal_pairing_of_perm (hu : ∀ i, u i ≠ 0) (σ : Equiv.Perm (Fin 4)) (h : pairValuationMax D w (u ∘ σ) < pairValuationSup D w u) : HasSubmaximalPairing D w u := by
+  rw [pairValuationMax, pp_perm, pp_perm, max_lt_iff] at h
   have p : ∀ a b, (a = σ 0 ∧ b = σ 1 ∨ a = σ 1 ∧ b = σ 0) ∨ a = σ 2 ∧ b = σ 3 ∨ a = σ 3 ∧ b = σ 2 →
       pp D w u a b < pairValuationSup D w u := by
     rintro a b ((⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
@@ -23,9 +23,9 @@ theorem has_submaximal_pairing_of_perm (hu : ∀ i, u i ≠ 0) (σ : Equiv.Perm 
     a = Equiv.swap 1 i.succ 0 ∧ b = Equiv.swap 1 i.succ 1 ∨ a = Equiv.swap 1 i.succ 2 ∧ b = Equiv.swap 1 i.succ 3 →
       (a = σ 0 ∧ b = σ 1 ∨ a = σ 1 ∧ b = σ 0) ∨ a = σ 2 ∧ b = σ 3 ∨ a = σ 3 ∧ b = σ 2) σ
   exact ⟨i, by
-    rw [permutePairing, o153732, pp_perm, pp_perm]; exact max_lt (p _ _ (c _ _ (.inl ⟨rfl, rfl⟩))) (p _ _ (c _ _ (.inr ⟨rfl, rfl⟩)))⟩
+    rw [permutePairing, pairValuationMax, pp_perm, pp_perm]; exact max_lt (p _ _ (c _ _ (.inl ⟨rfl, rfl⟩))) (p _ _ (c _ _ (.inr ⟨rfl, rfl⟩)))⟩
 
-theorem pairing_lt_sup_of_two_small (s : NondegenerateSolution D u) (hZeroLt3 : w (u 0) < maxCoordValuation w u) (l1 : w (u 1) < maxCoordValuation w u) : o153732 D w u < pairValuationSup D w u := by
+theorem pairing_lt_sup_of_two_small (s : NondegenerateSolution D u) (hZeroLt3 : w (u 0) < maxCoordValuation w u) (l1 : w (u 1) < maxCoordValuation w u) : pairValuationMax D w u < pairValuationSup D w u := by
   obtain ⟨-, -, hMemBase, hMonodromyZero⟩ := (maximal_pairs_of_pair_sum_lt_sup s (w.map_add_lt hZeroLt3 l1)).resolve_left fun c => hZeroLt3.ne c.1
   have v2 := s.ne 2; have v3 := s.ne 3
   obtain ⟨hOneLeI, hThreeLePow⟩ := s.log_deriv_ratio_sub_and_weighted_sum
@@ -39,7 +39,7 @@ theorem pairing_lt_sup_of_two_small (s : NondegenerateSolution D u) (hZeroLt3 : 
     rwa [map_div₀, c, div_lt_one₀ (zero_le'.trans_lt h)]
   have hDivPowLt : ∀ {a : F}, w a < maxCoordValuation w u → w ((a / u 2) ^ 6) < 1 := fun h => by
     rw [map_pow]; exact pow_lt_one₀ zero_le' (hDivLtOne h hMemBase) (by norm_num)
-  rw [o153732, pp_eq_valuation_of_maximal_coord hMonodromyZero, pp_eq_valuation_of_maximal_coord hMonodromyZero, weightedLogDerivSeventhPower, weightedLogDerivSeventhPower, ← mul_assoc, ← mul_assoc, ← mul_assoc, ← mul_assoc, hOneLeI,
+  rw [pairValuationMax, pp_eq_valuation_of_maximal_coord hMonodromyZero, pp_eq_valuation_of_maximal_coord hMonodromyZero, weightedLogDerivSeventhPower, weightedLogDerivSeventhPower, ← mul_assoc, ← mul_assoc, ← mul_assoc, ← mul_assoc, hOneLeI,
     show logDeriv2 D (u 2 / u 3) = -(u 0 * logDeriv2 D (u 0 / u 3) / u 2 + u 1 * logDeriv2 D (u 1 / u 3) / u 2) by
       rw [← add_div, ← neg_div, eq_div_iff v2]; linear_combination hThreeLePow]
   refine max_lt ((le_max_iff.1 (w.map_sub _ _)).elim (fun h => key _ _ _ _ 0 h ?_ (hDivLtOne l1 hMonodromyZero))
@@ -126,7 +126,7 @@ theorem exists_radius_scale_of_low_auxiliary [CharZero K] (s : NondegenerateSolu
       (pow_lt_pow_left₀ c zero_le' two_ne_zero)))
   refine ⟨t, t0, X, le, fun σ => ⟨?_, H2 σ, max_le (hPermBound σ) (max_le (le _ _) (le _ _)), ?_⟩⟩
   · have := not_lt.1 fun c => nz (has_submaximal_pairing_of_perm s.ne σ c)
-    rw [o153732, pp_perm, pp_perm, p, p, e, le_max_iff] at this
+    rw [pairValuationMax, pp_perm, pp_perm, p, p, e, le_max_iff] at this
     exact this.imp (fun c => (le _ _).antisymm (le_of_pow_le_pow_left₀ (by norm_num) zero_le' c))
       fun c => (le _ _).antisymm (le_of_pow_le_pow_left₀ (by norm_num) zero_le' c)
   · have := w.map_add_le (rank_index_neg_neg_error_le ap hTwoNe19 (hRatioNe6 (σ 1) (σ 3)) (hRatioNe6 (σ 2) (σ 3)) (le _ _) (le _ _)) (hPermBound σ)

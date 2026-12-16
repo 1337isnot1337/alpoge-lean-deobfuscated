@@ -71,15 +71,15 @@ def ThetaQuarticAdditionFormula : Prop := ∀ g M (c : Fin 4 → LayeredIndex g 
     ∑ d, z d * (InputCodeIndex M (d 0) (expDot ((1 / 2 : ℂ) • (s + t))) v * InputCodeIndex M (d 1) (expDot ((1 / 2 : ℂ) • (s + t))) v *
       (InputCodeIndex M (d 2) (expDot ((1 / 2 : ℂ) • (s - t))) v * InputCodeIndex M (d 3) (expDot ((1 / 2 : ℂ) • (s - t))) v))
 def TM : Prop := ∀ g (w w' : Point3 g → ℝ) (f f' : Point3 g → ℂ), (∀ z : ℂ, AdmissibleSubspaceSequence (fun _ : Point3 g => ‖z‖) fun _ => z) ∧
-  (∀ i j, AdmissibleSubspaceSequence (fun v : Point3 g => 3 * o153732 g ^ 2 * coordFunction v j j ^ 2) fun v => sym v i j) ∧ (AdmissibleSubspaceSequence w f → ((∀ v ∈ LevelFunction g, w v ≤ w' v) → AdmissibleSubspaceSequence w' f) ∧
+  (∀ i j, AdmissibleSubspaceSequence (fun v : Point3 g => 3 * levelBoundConstant g ^ 2 * coordFunction v j j ^ 2) fun v => sym v i j) ∧ (AdmissibleSubspaceSequence w f → ((∀ v ∈ LevelFunction g, w v ≤ w' v) → AdmissibleSubspaceSequence w' f) ∧
     (Set.EqOn f f' (LevelFunction g) → AdmissibleSubspaceSequence w f') ∧ (AdmissibleSubspaceSequence w' f' → AdmissibleSubspaceSequence (w + w') (f + f') ∧ AdmissibleSubspaceSequence (2 * (w * w')) (f * f')) ∧
     ((∀ v ∈ LevelFunction g, w v ≤ 1 / 2) → AdmissibleSubspaceSequence 2 (fun v => (1 + f v)⁻¹) ∧ AdmissibleSubspaceSequence (2 * w) fun v => log (1 + f v))) ∧
-  ∀ D : Point3 g → CoordinateFamily g, (∀ i j, AdmissibleSubspaceSequence (fun _ => 1 / (o153732 g : ℝ)) fun v => D v i j) →
+  ∀ D : Point3 g → CoordinateFamily g, (∀ i j, AdmissibleSubspaceSequence (fun _ => 1 / (levelBoundConstant g : ℝ)) fun v => D v i j) →
     (∀ v ∈ LevelFunction g, (1 + D v).det ≠ 0) ∧ ∀ i j, AdmissibleSubspaceSequence 2 fun v => (1 + D v)⁻¹ i j
 def ThetaTruncationEstimates : Prop := ∀ g Λ (a b : Fin g → ℝ) (l : List (Fin g)), slotDegree 2 (g + 8) ≤ Λ → (∀ j, |a j| ≤ 3) → l.length ≤ 2 →
   AdmissibleSubspaceSequence (fun v => (l.map fun j => (coordFunction v j j ^ 2)⁻¹).prod / Λ) fun v => scaleChain Λ a b (fun u => (l.map fun j => u j - a j).prod) v /
     ex ((fun j => (a j : ℂ)) ⬝ᵥ sym v *ᵥ (fun j => (a j : ℂ)) / 2 + ∑ j, (a j : ℂ) * b j) - if l = [] then 1 else 0
-def NormalizedThetaEstimates : Prop := ∀ g M, BoxInputIndex g M → (∀ p, AdmissibleSubspaceSequence (fun _ => 1 / (o153732 g : ℝ) ^ 4) fun v : Point3 g => energy M v p) ∧
+def NormalizedThetaEstimates : Prop := ∀ g M, BoxInputIndex g M → (∀ p, AdmissibleSubspaceSequence (fun _ => 1 / (levelBoundConstant g : ℝ) ^ 4) fun v : Point3 g => energy M v p) ∧
   (∀ i j, AdmissibleSubspaceSequence (fun _ => 4) fun v : Point3 g => (periodDeterminant M v * (fromBlocks 1 (-sym (v + energy M v)) 0 1 : MatrixFamily g ℂ)) i j) ∧ ∀ v ∈ LevelFunction g,
     (∀ i j c, thetaChar M (hIdem4 i + hIdem4 j) c 1 v ≠ 0) ∧ (firstMomentMatrix M v).det ≠ 0 ∧ (perturbedDerivativeMatrix M v).det ≠ 0 ∧
     (∀ p, ex (v p + energy M v p) = thetaChar M (hIdem4 (some p.1.1) + hIdem4 (some p.1.2)) 0 1 v * ten_pow_eight_le_T M v /

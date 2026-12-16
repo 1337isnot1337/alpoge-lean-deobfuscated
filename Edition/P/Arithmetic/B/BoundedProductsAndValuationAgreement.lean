@@ -98,7 +98,7 @@ theorem two_mem_generators : (2 : F) ∈ comparisonList D δ a ζ := by
 
 theorem transformed_aux_mem_generators {b : Fin 4 → F} (hb : IsCoordinateTransform a ζ b) : ∀ x ∈
     ([octicDifference b, weightedSymbol D δ b, firstChartExpression D δ b, secondChartExpression D δ b, secondChartExpression D δ ![b 0, b 2, b 1, b 3]] ++
-      List.ofFn (m768693 D δ b)), x ∈ comparisonList D δ a ζ := by
+      List.ofFn (scaledDeletedRowMinor D δ b)), x ∈ comparisonList D δ a ζ := by
   obtain ⟨k, i, rfl⟩ := hb
   intro x hx
   unfold comparisonList
@@ -385,7 +385,7 @@ theorem represents_normalized_minor_sup : Represents2 D w w' δ a ζ 3 fun v => 
     (fun (q : Fin 4 × Fin 4) => represents_transformed_minor H hζ hb q.1 q.2) (by norm_num))
     (represents_pow_succ (represents_coord_sup H hζ hb) le_rfl 1) le_rfl) (by norm_num)
 
-theorem represents_normalized_pair_minors : Represents2 D w w' δ a ζ 3 fun v => o153732 D v b :=
+theorem represents_normalized_pair_minors : Represents2 D w w' δ a ζ 3 fun v => normalizedBracketPairMax D v b :=
   represents_mono2 (represents_div (represents_max H (represents_transformed_minor H hζ hb 0 1) (represents_transformed_minor H hζ hb 2 3) (by norm_num))
     (represents_pow_succ (represents_coord_sup H hζ hb) le_rfl 1) (by norm_num)) (by norm_num)
 

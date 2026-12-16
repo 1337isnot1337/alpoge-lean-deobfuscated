@@ -23,14 +23,14 @@ variable {X : Type} {w : X → ℝ → Prop} {m : X → ℝ} (z : Z s D)
 include z
 theorem e2_logHeight_bound_of_ad {ξ : X → Vec2 D.n ℂ} (h : matrixGrowthAtLevel s w 1 3 fun x => ad D.L ℂ (ξ x)) :
     (matrixGrowthAtLevel s w 1 6 fun x => D.e2 (ξ x)) ∧ matrixGrowthAtLevel s w 1 8 fun x => logHeight2 (D.e2 (ξ x)) :=
-  have := z.o153732
+  have := z.levelPowerOperator_dim
   have : matrixGrowthAtLevel s w 1 6 fun x => D.e2 (ξ x) := by
     simp only [Datum2.e2, pow_two]
     exact (matrixGrowthAtLevel.one2.add h).add ((h.mul19 h).smul (2 : ℂ)⁻¹)
   ⟨this, ((matrixGrowthAtLevel.const z.hcAux7.2).mul19 this.translateWitt).mul19 (.const z.hcAux7.1)⟩
 theorem projection_bounds_of_norm_le {y : X → Vec2 D.n ℝ} (h : ∀ x B, w x B → ‖y x‖ ≤ s.R ∨ ‖y x‖ ≤ B) :
     (matrixGrowthAtLevel s w 1 6 fun x => D.pm (y x)) ∧ matrixGrowthAtLevel s w 1 6 fun x => D.bracket2 (y x) := by
-  have := z.o153732
+  have := z.levelPowerOperator_dim
   have e : ∀ y : Vec2 D.n ℝ, ‖permutationTags y‖ ≤ ‖y‖ := fun y => (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun i =>
     (norm_real _).trans_le (norm_le_pi_norm _ i)
   have h : matrixGrowthAtLevel s w 1 3 fun x => D.complexAdjoint (y x) := .adjoin_eq_ev z fun x B _ p => (h x B p).imp (e _).trans (e _).trans
@@ -40,13 +40,13 @@ theorem projection_bounds_of_norm_le {y : X → Vec2 D.n ℝ} (h : ∀ x B, w x 
   exact ⟨a, c⟩
 theorem matrixBlock_bound_add_nine {y : X → Vec2 D.n ℝ} (h : ∀ x B, w x B → ‖y x‖ ≤ s.R ∨ ‖y x‖ ≤ B) {v : X → SquareMatrix D.n ℂ} (k : matrixGrowthAtLevel s w m i v) (b : Bool) :
     matrixGrowthAtLevel s w m (i + 9) fun x => matrixBlock (y x) (v x) b := by
-  have := z.o153732
+  have := z.levelPowerOperator_dim
   obtain ⟨a, c⟩ := projection_bounds_of_norm_le z h
   cases b
   exacts [((a.mul19 k).r (matrixGrowthAtLevel.one2.sub2 a)).up _, (((matrixGrowthAtLevel.one2.sub2 c).mul19 k).r c).up _]
 end
 theorem frobenius_bound_at_level25 (ch : N.BoundedFrobeniusPrime) (idealUnit : N.domainAutomorphismProperties) (traceOrthogonalCenter : Z s D) : orbitConst2 D (s.affineLineGrading 25) := by
-  have := traceOrthogonalCenter.o153732
+  have := traceOrthogonalCenter.levelPowerOperator_dim
   have hyPos : D.y₀ ∈ D.X := mem_connectedComponentIn D.mem
   obtain ⟨a1, a2⟩ := e2_logHeight_bound_of_ad traceOrthogonalCenter (matrixGrowthAtLevel.adjoin_eq_ev traceOrthogonalCenter (w := fun (p : Vec2 D.n ℝ × SquareMatrix D.n ℝ × ℝ) _ => p.1 ∈ D.X ∧ Control p.2.2 p.2.1)
     fun p B b h => .inl (traceOrthogonalCenter.co _ h.1))

@@ -194,13 +194,13 @@ theorem exists_algebraic_differential_system (a : D.EquivariantBasisChanges D α
 variable {t : Fin (C.r 3) → relMatrix D} (ht : ∀ i, (t i).1 = exceptionRateNNReal C i) (a : D.EquivariantBasisChanges D α) (b : modularAction D α y = y)
 include ht
 omit a2 hc ce cn lv overflow_le_bucket_capacity frameworkInput inertia_of_inputs wz disjoint_center sl pc hk g h hI h0 in
-theorem inverseScale3 : (e721402 R ((fun i => e' * τ (t i)) ∘ I)).det = (R.ev e ^ k * exceptionRateNNReal C i₀ y)⁻¹ ^ (c.N + 1) * ν *
+theorem inverseScale3 : (evalWronskianMatrix R ((fun i => e' * τ (t i)) ∘ I)).det = (R.ev e ^ k * exceptionRateNNReal C i₀ y)⁻¹ ^ (c.N + 1) * ν *
     (R.ev e ^ ((c.N + 1) * k + 1) * local_constancy_of_analytic_ring c (automorphyFactor4 C 3 ∘ I) y) := by
   rw [← ev_wronskian_det_eq, show (R.cVar ((fun i => e' * τ (t i)) ∘ I)).det = _ from X.dyadicScale he (t ∘ I) ⟨_, (automorphic_wronskian c wo (F := automorphyFactor4 C 3 ∘ I)
     fun _ => automorphic_of_tuple_coord w _).1⟩ (congrArg (local_constancy_of_analytic_ring c) (funext fun i => (ht (I i)).symm)), map_smul, map_mul, map_pow, (X.ev _).1]
   rfl
 omit a2 hc ce cn lv overflow_le_bucket_capacity frameworkInput inertia_of_inputs wz disjoint_center sl pc hk g h in
-theorem eval_wronskian_det_ne_zero : (e721402 R ((fun i => e' * τ (t i)) ∘ I)).det ≠ 0 := (inverseScale3 X wo w he ht).trans_ne (mul_ne_zero (mul_ne_zero (pow_ne_zero _
+theorem eval_wronskian_det_ne_zero : (evalWronskianMatrix R ((fun i => e' * τ (t i)) ∘ I)).det ≠ 0 := (inverseScale3 X wo w he ht).trans_ne (mul_ne_zero (mul_ne_zero (pow_ne_zero _
   (inv_ne_zero (mul_ne_zero (pow_ne_zero _ X.ne.1) h0))) X.ne.2) (mul_ne_zero (pow_ne_zero _ X.ne.1) hI))
 include a b
 theorem exists_stabilizer_differential_system : ∃ ψ, R.Sub ψ (G * criterion_of_coordinate_denominators α * B) ∧ ∃ l, l = (G * criterion_of_coordinate_denominators α * B).det ^ k ∧ (∀ i (f : relMatrix D), f.1 = exists_lattice_matrix_factorization α k (exceptionRateNNReal C i) →
@@ -209,7 +209,7 @@ theorem exists_stabilizer_differential_system : ∃ ψ, R.Sub ψ (G * criterion_
     (∀ t, flagWeightsSatisfy (R.ev (Γ t))) ∧ R.ev (aeval Γ P) = 1 ∧ (∀ i, Γ (u i) = e' * τ (t i) ∧ Γ (u' i) = l • ψ (e' * τ (t i))) ∧
     (∀ a t, aeval Γ P * R.d a (Γ t) = ∑ r, aeval Γ (Q t r) * R.d a (Γ (u (I r)))) ∧
     ∃ J, (∀ r s, flagWeightsSatisfy (J r s)) ∧ (of fun r s => R.ev (aeval Γ (Q (u' (I r)) s))) = l • J ∧
-      J * e721402 R ((fun i => e' * τ (t i)) ∘ I) = e721402 R ((fun i => e' * τ (t i)) ∘ I) * matrixBlock 1 0 (G * criterion_of_coordinate_denominators α * B) := by
+      J * evalWronskianMatrix R ((fun i => e' * τ (t i)) ∘ I) = evalWronskianMatrix R ((fun i => e' * τ (t i)) ∘ I) * matrixBlock 1 0 (G * criterion_of_coordinate_denominators α * B) := by
   obtain ⟨ψ, s1, s2⟩ := X.sub α a b
   obtain ⟨M, -, -, f₁, -⟩ := exists_level_wronskian_automorphic c lv wo sl w a
   obtain ⟨ι, _, Γ, u, P, Q, p1, p2, hStep16, transpose_mul_killingForm_comm, hAux12⟩ := exists_algebraic_differential_system X a2 hc ce cn lv overflow_le_bucket_capacity frameworkInput inertia_of_inputs wo wz disjoint_center sl pc hk w g h h0 hI he a
@@ -247,7 +247,7 @@ theorem valuation_eigenvalue_compressed_eq {ξ : Fin c.N → ℂ} {μ : ℂ} (n 
     (by rw [mulVec_mulVec, (X.slotDegree a b).1]) (by rw [mulVec_mulVec, (X.slotDegree a b).2.1, ← mulVec_mulVec, q, mulVec_smul])
 include gammaMatrix
 theorem integral_homogeneous_descent_of_fin (hEightBlockHom : SimultaneousDiagonalization) (sp : ⨆ μ, Module.End.eigenspace (criterion_of_coordinate_denominators α).mulVecLin μ = ⊤) : ∃ (P : SquareMatrix c.N ℂ) (Λ : Fin c.N → ℂ), P.det ≠ 0 ∧
-    P⁻¹ * G * criterion_of_coordinate_denominators α * (B * P) = diagonal Λ ∧ (∀ a, flagWeightsSatisfy (Λ a)) ∧ ∀ i j, flagWeightsSatisfy (e721402 (quarterMin R P) ((fun i => e' * τ (t i)) ∘ I) i j) := by
+    P⁻¹ * G * criterion_of_coordinate_denominators α * (B * P) = diagonal Λ ∧ (∀ a, flagWeightsSatisfy (Λ a)) ∧ ∀ i j, flagWeightsSatisfy (evalWronskianMatrix (quarterMin R P) ((fun i => e' * τ (t i)) ∘ I) i j) := by
   obtain ⟨ψ, -, l, -, -, -, -, ι, _, Γ, u, u', P, Q, -, p2, -, transpose_mul_killingForm_comm, -, J, hFirstCond, -, hSum8⟩ :=
     exists_stabilizer_differential_system X a2 hc ce cn lv overflow_le_bucket_capacity frameworkInput inertia_of_inputs wo wz disjoint_center sl pc hk w g h h0 hI he ht a b
   obtain ⟨P, Λ, p, cartanForm_map_one, complement_mul_add, theta_structure_properties⟩ := hEightBlockHom _ J _ _ hFirstCond (fun i => by have := p2 (u (I i)); rwa [(transpose_mul_killingForm_comm _).1] at this) (eval_wronskian_det_ne_zero X wo w h0 hI he ht) hSum8
@@ -264,7 +264,7 @@ theorem integral_homogeneous_descent_of_fin (hEightBlockHom : SimultaneousDiagon
   exact ⟨P, Λ, p, by rw [← nonsing_inv_mul_cancel_left _ (diagonal Λ) p.isUnit, ← cartanForm_map_one]; simp only [Matrix.mul_assoc], complement_mul_add,
     (basis_change_eval_wronskian R P _).symm ▸ theta_structure_properties⟩
 theorem jet_size_bound_of_diagonalized (li : DifferentialJetSizeBound) {Λ : Fin c.N → ℂ} (d : G * criterion_of_coordinate_denominators α * B = diagonal Λ) (complement_mul_add : ∀ a, flagWeightsSatisfy (Λ a))
-    (theta_structure_properties : ∀ i j, flagWeightsSatisfy (e721402 R ((fun i => e' * τ (t i)) ∘ I) i j)) :
+    (theta_structure_properties : ∀ i j, flagWeightsSatisfy (evalWronskianMatrix R ((fun i => e' * τ (t i)) ∘ I) i j)) :
     ∃ (K : ComplexSubfield) (c : ℕ), FiniteDimensional ℚ K ∧ ∀ M, N.SizeAtMost2 K (R.towerCombinationSystem (fun i => e' * τ (t i)) M) (2 ^ (M + 2) ^ c) := by
   obtain ⟨ψ, s, l, -, -, l1, relativeMass, ι, _, Γ, u, u', P, Q, p1, p2, hStep16, transpose_mul_killingForm_comm, hAux12, J, -, hFirstCond, hSum8⟩ :=
     exists_stabilizer_differential_system X a2 hc ce cn lv overflow_le_bucket_capacity frameworkInput inertia_of_inputs wo wz disjoint_center sl pc hk w g h h0 hI he ht a b
@@ -279,9 +279,9 @@ theorem jet_size_bound_of_diagonalized (li : DifferentialJetSizeBound) {Λ : Fin
       induction w' with
       | nil => simp
       | cons i w ih => rw [List.map_cons, List.prod_cons, map_mul, ih, v, List.length_cons, pow_succ']
-    refine left_ne_zero_of_mul (b := (e721402 R ((fun i => e' * τ (t i)) ∘ I)).det) ?_
+    refine left_ne_zero_of_mul (b := (evalWronskianMatrix R ((fun i => e' * τ (t i)) ∘ I)).det) ?_
     rw [← det_mul, show (of fun r s => R.ev (aeval Γ (Q ((u' ∘ I) r) s))) = l • J from hFirstCond, mul_smul, ← smul_sub, smul_mul_assoc,
-      sub_mul, hSum8, smul_mul_assoc, one_mul, ← mul_one (_ • e721402 R _), smul_mul_assoc, ← mul_smul_comm, ← mul_sub, block_diagonal_eq_diagonal_cons,
+      sub_mul, hSum8, smul_mul_assoc, one_mul, ← mul_one (_ • evalWronskianMatrix R _), smul_mul_assoc, ← mul_smul_comm, ← mul_sub, block_diagonal_eq_diagonal_cons,
       smul_one_eq_diagonal, diagonal_sub, det_smul, det_mul, det_diagonal]
     refine mul_ne_zero (pow_ne_zero _ relativeMass) (mul_ne_zero (eval_wronskian_det_ne_zero X wo w h0 hI he ht) (Finset.prod_ne_zero_iff.2 fun i _ q => ?_))
     have q := hValuationProd.symm.trans (congrArg O.valuation (sub_eq_zero.1 q))

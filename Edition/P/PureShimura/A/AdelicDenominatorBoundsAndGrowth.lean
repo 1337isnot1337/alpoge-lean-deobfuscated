@@ -92,7 +92,7 @@ theorem exists_growth_exponent_linear (A expo3 n : ℕ) : ∃ c, ∀ Z i j k : �
   ⟨_, fun Z i j k z a b d =>
     have hTwoLeZ : (2 : ℝ) ≤ Z := by exact_mod_cast (by omega : 2 ≤ Z)
     have t := ((Le.c hTwoLeZ 3).digitIndex (j := 1) ⟨hTwoLeZ, Z.cast_nonneg, (pow_one _).ge⟩).hNormLeR expo3
-    ((Le.c hTwoLeZ A).digitIndex ((t.o153732 a).add7 (t.o153732 b))).add7 ((Le.c hTwoLeZ n).o153732 d)⟩
+    ((Le.c hTwoLeZ A).digitIndex ((t.of_nat_le a).add7 (t.of_nat_le b))).add7 ((Le.c hTwoLeZ n).of_nat_le d)⟩
 variable {D : Datum2}
 theorem thetaChar.nsmul_eq_zero_of_mem_kernel {t θ N} (exceptionRateNNReal : thetaChar D t θ N) {F : Type} [Field F] [CharZero F] {m : ℕ} (h0 : 0 < m) (v : Vec2 D.n F) :
     θ.map Rat.cast ^ m *ᵥ v = v ↔ ad D.L F (ratVecCast F (matrixCentralizer t)) *ᵥ v = 0 := by

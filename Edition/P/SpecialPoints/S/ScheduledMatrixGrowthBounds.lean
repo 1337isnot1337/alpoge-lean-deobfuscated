@@ -27,7 +27,7 @@ structure Z (s : Sc) (D : Datum2) : Prop extends hzPrimeBound D s.R where
   hcAux7 : Control s.R (killingMatrix2 D.L ℂ) ∧ Control s.R (killingMatrix2 D.L ℂ)⁻¹
   w : Control s.R (toReal2 ((killingMatrix2 D.L ℤ).det • (killingMatrix2 D.L ℤ).adjugate))
   dt : levelPowerOperator s (killingMatrix2 D.L ℤ).det.natAbs 0
-theorem Z.o153732 (z : Z s D) : levelPowerOperator s D.n 0 := ⟨z.sz.1⟩
+theorem Z.levelPowerOperator_dim (z : Z s D) : levelPowerOperator s D.n 0 := ⟨z.sz.1⟩
 theorem hEstimate13 {a b c : ℕ} (p : a ≤ s.affineLineGrading j) (q : b ≤ s.affineLineGrading j) (r : c ≤ s.affineLineGrading j) : a + (b + c) ≤ s.affineLineGrading (j + 1) :=
   le_trans (by omega) (le_affineLineGrading_of_le s (3 * s.affineLineGrading j) _)
 section
@@ -53,7 +53,7 @@ theorem matrixGrowthAtLevel.coord3 (h : ∀ x B, w x B → Control B (M x)) : ma
 theorem matrixGrowthAtLevel.wt (h : ∀ x B, w x B → Control (m x) (M x)) : matrixGrowthAtLevel s w m 0 M := (MainReduction3.wt h).up (Nat.zero_le _)
 theorem matrixGrowthAtLevel.adjoin_eq_ev (z : Z s D) {v : X → Vec2 D.n K} (h : ∀ x B, 2 ≤ B → w x B → ‖v x‖ ≤ s.R ∨ ‖v x‖ ≤ B) :
     matrixGrowthAtLevel s w 1 3 fun x => ad D.L K (v x) :=
-  have := z.o153732
+  have := z.levelPowerOperator_dim
   have r : (1 : ℝ) ≤ s.R := Nat.one_le_cast.2 (le_affineLineGrading_of_le s 1 0)
   (MainReduction3.adjoin_eq_ev z.sz s.R fun x B b p => (h x B b p).elim (·.trans (by nlinarith)) (·.trans (by nlinarith))).up
     (le_affineLineGrading_of_le s (D.n * (s.affineLineGrading 0 * s.affineLineGrading 0) + 1) 3)

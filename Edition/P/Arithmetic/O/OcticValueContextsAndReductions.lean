@@ -38,13 +38,13 @@ structure CurveData where
   hPair23Estimate : HasLevel 2 (z * t' - T * z')
   eq : x ^ 8 + 1 = T ^ 8 + z ^ 8
   derivEq : x ^ 7 * x' = T ^ 7 * t' + z ^ 7 * z'
-  speed : o153732 (p - x * z) < 1
+  speed : unitBallNu (p - x * z) < 1
   h2 : ‖(2 : K)‖ = 1 / 2
   spec : Spec K t
   red : ∀ L : List (ℕ × A), (L.Forall fun q => HasLevel q.1 q.2) → ∃ R : ReductionSystem K t, R.SupportsList L
-  list_bound : ∀ (L : List (ℕ × A)) (μ π s y₀ y₁ : A), (L.Forall fun q => HasLevel q.1 q.2) → IsConstant π → o153732 (2 : A) ≤ o153732 (μ ^ 4) →
-    o153732 (z - 1) ≤ o153732 μ → o153732 (x - T) ≤ o153732 μ → o153732 (2 * μ ^ 2) < o153732 π → HasLevel 3 y₀ → HasLevel 3 y₁ →
-    o153732 (quarticPolynomial x z * p - π * s - T ^ 7 * y₀ - y₁) < o153732 π → ∃ R : ReductionSystem K t, R.SupportsList L ∧ ∃ y y', R.Good 3 y ∧ R.Good 3 y' ∧
+  list_bound : ∀ (L : List (ℕ × A)) (μ π s y₀ y₁ : A), (L.Forall fun q => HasLevel q.1 q.2) → IsConstant π → unitBallNu (2 : A) ≤ unitBallNu (μ ^ 4) →
+    unitBallNu (z - 1) ≤ unitBallNu μ → unitBallNu (x - T) ≤ unitBallNu μ → unitBallNu (2 * μ ^ 2) < unitBallNu π → HasLevel 3 y₀ → HasLevel 3 y₁ →
+    unitBallNu (quarticPolynomial x z * p - π * s - T ^ 7 * y₀ - y₁) < unitBallNu π → ∃ R : ReductionSystem K t, R.SupportsList L ∧ ∃ y y', R.Good 3 y ∧ R.Good 3 y' ∧
       ∀ v, R.ρ v s = R.T v ^ 7 * y v + y' v
 
 variable {D : Derivation K F F}
@@ -61,18 +61,18 @@ theorem Frame.exists_supports_of_adapted {Φ : Frame D t} {L : List (ℕ × A)} 
 namespace CurveData
 variable (C : CurveData K t)
 include C
-theorem nu_two2 : o153732 (2 : A) = 1 / 2 := size_two_eq_norm.trans C.h2
+theorem nu_two2 : unitBallNu (2 : A) = 1 / 2 := size_two_eq_norm.trans C.h2
 theorem two_ne_zero2 : (2 : A) ≠ 0 := ne_zero_of_size_pos (by rw [C.nu_two2]; norm_num)
 theorem octicDifference : (C.z ^ 8 - 1) * C.p = T ^ 7 * -(C.z * (T * C.x' - C.x * C.t')) + C.x * C.z' := by
   rw [C.hp]; linear_combination -C.z * C.x' * C.eq + C.z * C.x * C.derivEq
-theorem max_nu_le_nu_seventh_pow_mul_add {y y' : A} (hy : HasLevel 3 y) (hy' : HasLevel 3 y') : max (o153732 y) (o153732 y') ≤ o153732 (T ^ 7 * y + y') := by
+theorem max_nu_le_nu_seventh_pow_mul_add {y y' : A} (hy : HasLevel 3 y) (hy' : HasLevel 3 y') : max (unitBallNu y) (unitBallNu y') ≤ unitBallNu (T ^ 7 * y + y') := by
   refine le_of_not_gt fun h => ?_
   obtain ⟨c, hc, e⟩ := exists_constant_max_size y y'
   have c0 : c ≠ 0 := ne_zero_of_size_pos (((val_nonneg2 _).trans_lt h).trans_eq e.symm)
   obtain ⟨u, rfl, -, hu7⟩ := hc.exists_factor_of_le ((le_max_left _ _).trans_eq e.symm)
   obtain ⟨u', rfl, -, huPrime3⟩ := hc.exists_factor_of_le ((le_max_right _ _).trans_eq e.symm)
   obtain ⟨R, -, -, h1, h2⟩ := C.red [(3, u), (3, u')] ⟨hu7 _ hy, huPrime3 _ hy'⟩
-  have h3 : o153732 (T ^ 7 * u + u') < 1 := hc.hSteps (((congrArg o153732 (by ring)).trans_lt h).trans_eq e.symm)
+  have h3 : unitBallNu (T ^ 7 * u + u') < 1 := hc.hSteps (((congrArg unitBallNu (by ring)).trans_lt h).trans_eq e.symm)
   have h4 : ∀ v, R.ρ v u = 0 ∧ R.ρ v u' = 0 := fun v => by
     have := R.z h3 v
     simp only [map_add, map_sub, map_mul, map_pow, map_neg, map_one, map_zero, map_ofNat] at this
@@ -80,28 +80,28 @@ theorem max_nu_le_nu_seventh_pow_mul_add {y y' : A} (hy : HasLevel 3 y) (hy' : H
       (by c2 (R.G v).two, this) (by decide)
     exact ⟨b, by simpa [b] using this⟩
   exact (max_lt (hc.val_mul_lt_of_lt_one c0 ((R.ker _).2 fun v => (h4 v).1)) (hc.val_mul_lt_of_lt_one c0 ((R.ker _).2 fun v => (h4 v).2))).ne e.symm
-theorem exists_cubic_residue_decomposition {π s y y' : A} (hπ : IsConstant π) (hy : HasLevel 3 y) (hy' : HasLevel 3 y') (h : o153732 (π * s - (T ^ 7 * y + y')) < o153732 π) :
+theorem exists_cubic_residue_decomposition {π s y y' : A} (hπ : IsConstant π) (hy : HasLevel 3 y) (hy' : HasLevel 3 y') (h : unitBallNu (π * s - (T ^ 7 * y + y')) < unitBallNu π) :
     ∃ u u', HasLevel 3 u ∧ HasLevel 3 u' ∧ ∀ (R : ReductionSystem K t) v, R.ρ v s = R.T v ^ 7 * R.ρ v u + R.ρ v u' := by
-  have h1 := (C.max_nu_le_nu_seventh_pow_mul_add hy hy').trans ((congrArg o153732 (by ring)).trans_le (size_sub_le2 (size_mul_le_left π s) h.le))
+  have h1 := (C.max_nu_le_nu_seventh_pow_mul_add hy hy').trans ((congrArg unitBallNu (by ring)).trans_le (size_sub_le2 (size_mul_le_left π s) h.le))
   obtain ⟨u, rfl, -, hu7⟩ := hπ.exists_factor_of_le ((le_max_left _ _).trans h1)
   obtain ⟨u', rfl, -, huPrime3⟩ := hπ.exists_factor_of_le ((le_max_right _ _).trans h1)
   refine ⟨u, u', hu7 _ hy, huPrime3 _ hy', fun R v => ?_⟩
-  have := R.z (hπ.hSteps (g := s - (T ^ 7 * u + u')) ((congrArg o153732 (by ring)).trans_lt h)) v
+  have := R.z (hπ.hSteps (g := s - (T ^ 7 * u + u')) ((congrArg unitBallNu (by ring)).trans_lt h)) v
   simp only [map_add, map_sub, map_mul, map_pow, map_neg, map_one, map_zero, map_ofNat] at this
   exact sub_eq_zero.1 this
 theorem exists_cubic_residues_of_product_approx {π s y y' : A} (hπ : IsConstant π) (hy : HasLevel 3 y) (hy' : HasLevel 3 y')
-    (h : o153732 ((C.z ^ 8 - 1) * C.p - π * s - T ^ 7 * y - y') < o153732 π) :
+    (h : unitBallNu ((C.z ^ 8 - 1) * C.p - π * s - T ^ 7 * y - y') < unitBallNu π) :
     ∃ u u', HasLevel 3 u ∧ HasLevel 3 u' ∧ ∀ (R : ReductionSystem K t) v, R.ρ v s = R.T v ^ 7 * R.ρ v u + R.ρ v u' := by
   refine C.exists_cubic_residue_decomposition (y := -(C.z * (T * C.x' - C.x * C.t')) - y) (y' := C.x * C.z' - y') hπ
     (((C.zRenaming.mul C.hPsi2_2).neg_mem2).sub2 hy) ((C.xRenaming.mul C.hzPrime4).sub2 hy') ?_
-  rw [← val_neg4]; exact (congrArg o153732 (by rw [C.octicDifference]; ring)).trans_lt h
-theorem nu_mul_eq_of_residues_ne_zero {u g : A} (h : ∀ (R : ReductionSystem K t) v, R.ρ v u ≠ 0) : o153732 (u * g) = o153732 g := by
+  rw [← val_neg4]; exact (congrArg unitBallNu (by rw [C.octicDifference]; ring)).trans_lt h
+theorem nu_mul_eq_of_residues_ne_zero {u g : A} (h : ∀ (R : ReductionSystem K t) v, R.ρ v u ≠ 0) : unitBallNu (u * g) = unitBallNu g := by
   refine le_antisymm (size_mul_le_right u g) (le_of_not_gt fun a => ?_)
   obtain ⟨c, hc, e⟩ := exists_constant_same_size g
   have c0 : c ≠ 0 := ne_zero_of_size_pos (((val_nonneg2 _).trans_lt a).trans_eq e.symm)
   obtain ⟨r, rfl, -⟩ := hc.exists_factor_of_le e.ge
   obtain ⟨R, -⟩ := C.red [] trivial
-  have h3 : o153732 (u * r) < 1 := hc.hSteps (((congrArg o153732 (by ring)).trans_lt a).trans_eq e.symm)
+  have h3 : unitBallNu (u * r) < 1 := hc.hSteps (((congrArg unitBallNu (by ring)).trans_lt a).trans_eq e.symm)
   refine (hc.val_mul_lt_of_lt_one c0 ((R.ker r).2 fun v => ?_)).ne e.symm
   have := R.z h3 v
   rw [map_mul] at this
@@ -164,7 +164,7 @@ theorem FullHypotheses.exists_curveData [IsAlgClosed K] [CharZero K] (h2 : ‖(2
     obtain ⟨o, b⟩ := Frame.exists_supports_of_adapted hΦ hL
     exact ⟨_, b⟩
   · rintro L μ π s y₀ y₁ hL ⟨c, hc⟩ m1 hRhoInv hHeight hMul g1 g2 hStep
-    have hNormPi : o153732 π = ‖c‖ := by rw [o153732, hc, nu_algebra_map]
+    have hNormPi : unitBallNu π = ‖c‖ := by rw [unitBallNu, hc, nu_algebra_map]
     have p0 : 0 < ‖c‖ := ((val_nonneg2 _).trans_lt hStep).trans_eq hNormPi
     have c0 : ι c ≠ 0 := (map_ne_zero _).2 (norm_pos_iff.1 p0)
     have e : ι (-1) * quarticRelation a ^ 2 * normalizedDigitCombo D a la 0 2 / 2 - a 1 ^ 7 * y₀ - y₁ =
@@ -175,7 +175,7 @@ theorem FullHypotheses.exists_curveData [IsAlgClosed K] [CharZero K] (h2 : ‖(2
       linear_combination (-normalizedDigitCombo D a la 0 2 / 2) * hEq8
     rw [size_pow, size_two_eq_norm, h2] at m1
     rw [(IsConstant.ofNat_mem2 2).size_mul3, size_pow, size_two_eq_norm, hNormPi] at hMul
-    obtain ⟨Φ, hΦ, y, y', h3, h4, h5⟩ := h.2.2 (frameTestSet L) (o153732 μ) (-1) c y₀ y₁ (frame_test_set_finite L)
+    obtain ⟨Φ, hΦ, y, y', h3, h4, h5⟩ := h.2.2 (frameTestSet L) (unitBallNu μ) (-1) c y₀ y₁ (frame_test_set_finite L)
       (le_of_pow_le_pow_left₀ four_ne_zero (val_nonneg2 _) (by rw [dyadic_scale_pow_of_mul_eq _ 4 1 (by norm_num), pow_one]; exact m1))
       (size_le_one _) (le_of_nu_le hRhoInv) (le_of_nu_le hHeight) (by rwa [mul_neg_one, norm_neg]) g1 g2
       (le_of_nu_le (by rw [e, ← hNormPi, ← hc]; exact ad hStep.le (size_mul_le_left π s)))

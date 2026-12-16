@@ -404,8 +404,8 @@ theorem pair_max_comp_bijective {K F : Type} [Field K] [Field F] [Algebra K F]
 theorem pairing_max_comp_bijective {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (w : Valuation F Γ) (u : Fin 4 → F) {f : Fin 4 → Fin 4}
     (hf : Function.Bijective f) :
-    o153732 D w (u ∘ f) = max (pp D w u (f 0) (f 1)) (pp D w u (f 2) (f 3)) := by
-  unfold o153732
+    pairValuationMax D w (u ∘ f) = max (pp D w u (f 0) (f 1)) (pp D w u (f 2) (f 3)) := by
+  unfold pairValuationMax
   rw [pp_comp_bijective D w u hf, pp_comp_bijective D w u hf]
 
 theorem fin_four_pairing_cases : ∀ a b c d : Fin 4, a ≠ b → a ≠ c → a ≠ d → b ≠ c → b ≠ d → c ≠ d →
@@ -420,7 +420,7 @@ theorem fin_four_pairing_cases : ∀ a b c d : Fin 4, a ≠ b → a ≠ c → a 
 
 theorem not_lt_of_no_submaximal_pairing {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (w : Valuation F Γ) {u : Fin 4 → F} (hNonzero : ∀ i, u i ≠ 0)
-    (hDataZ : ¬ HasSubmaximalPairing D w u) (π : Perm (Fin 4)) : ¬ o153732 D w (u ∘ π) < pairValuationSup D w u := by
+    (hDataZ : ¬ HasSubmaximalPairing D w u) (π : Perm (Fin 4)) : ¬ pairValuationMax D w (u ∘ π) < pairValuationSup D w u := by
   intro hlt
   have inj := π.injective
   have hj := fin_four_pairing_cases (π 0) (π 1) (π 2) (π 3)
@@ -432,15 +432,15 @@ theorem not_lt_of_no_submaximal_pairing {K F : Type} [Field K] [Field F] [Algebr
     rintro a b x y (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
     · rfl
     · exact pp_symm_of_nonzero D w hNonzero _ _
-  have t0 : o153732 D w (permutePairing 0 u) = max (pp D w u 0 1) (pp D w u 2 3) := by
+  have t0 : pairValuationMax D w (permutePairing 0 u) = max (pp D w u 0 1) (pp D w u 2 3) := by
     rw [show permutePairing 0 u = u ∘ swap (1 : Fin 4) 1 from rfl,
       pairing_max_comp_bijective D w u (swap (1 : Fin 4) 1).bijective]
     simp
-  have t1 : o153732 D w (permutePairing 1 u) = max (pp D w u 0 2) (pp D w u 1 3) := by
+  have t1 : pairValuationMax D w (permutePairing 1 u) = max (pp D w u 0 2) (pp D w u 1 3) := by
     rw [show permutePairing 1 u = u ∘ swap (1 : Fin 4) 2 from rfl,
       pairing_max_comp_bijective D w u (swap (1 : Fin 4) 2).bijective]
     simp [Equiv.swap_apply_of_ne_of_ne]
-  have t2 : o153732 D w (permutePairing 2 u) = max (pp D w u 0 3) (pp D w u 1 2) := by
+  have t2 : pairValuationMax D w (permutePairing 2 u) = max (pp D w u 0 3) (pp D w u 1 2) := by
     rw [show permutePairing 2 u = u ∘ swap (1 : Fin 4) 3 from rfl,
       pairing_max_comp_bijective D w u (swap (1 : Fin 4) 3).bijective]
     simp [Equiv.swap_apply_of_ne_of_ne, pp_symm_of_nonzero D w hNonzero 2 1]
@@ -916,7 +916,7 @@ theorem rectangle_of_all_coords_maximal (hL : Loc) {K F : Type} [Field K] [IsAlg
     intro i
     have h := not_lt.mp fun h => hDataZ ⟨i, h⟩
     have hWitness : ∀ j, w (permutePairing i u j) = N := fun j => hOthersAtMax _
-    rw [o153732, hpp _ hWitness, hpp _ hWitness, hep] at h
+    rw [pairValuationMax, hpp _ hWitness, hpp _ hWitness, hep] at h
     by_contra hc
     push Not at hc
     have := max_lt
@@ -946,7 +946,7 @@ theorem rectangle_of_all_coords_maximal (hL : Loc) {K F : Type} [Field K] [IsAlg
     intro σ i hFine2
     have hWitness : ∀ j, w (permutePairing i (u ∘ σ) j) = N := fun j => hOthersAtMax _
     have h1 := hFine2.1
-    rw [o153732, hpp _ hWitness, hpp _ hWitness] at h1
+    rw [pairValuationMax, hpp _ hWitness, hpp _ hWitness] at h1
     have h2' : pairValuationSup D w (permutePairing i (u ∘ σ)) ≤ ε ^ 7 := hPermBound2 ((swap 1 i.succ).trans σ)
     set π : Perm (Fin 4) := (swap 1 i.succ).trans σ with hπ
     have hp := hPairSumEq3 (π 0) (π 1) (π 2) (π 3) (π.injective.ne (by decide))
@@ -1564,7 +1564,7 @@ theorem pair_max_comp_perm {K F : Type} [Field K] [Field F] [Algebra K F]
 
 theorem permuted_pairing_not_submaximal {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ)
-    (hDataZ : ¬ HasSubmaximalPairing D w u) (ρ : Perm (Fin 4)) : ¬ o153732 D w (u ∘ ρ) < pairValuationSup D w u := by
+    (hDataZ : ¬ HasSubmaximalPairing D w u) (ρ : Perm (Fin 4)) : ¬ pairValuationMax D w (u ∘ ρ) < pairValuationSup D w u := by
   intro h
   have hNonzero := hu.ne
   have hFirstSum4 : pp D w u (ρ 0) (ρ 1) < pairValuationSup D w u :=
@@ -2163,9 +2163,9 @@ theorem small_of_rectangle_and_local_bounds (hL : Loc) {K F : Type} [Field K] [I
     unfold pairingGrowth
     rw [dif_neg hDataZ, max_eq_left (Finset.sup_le fun k _ => hIndexJ k), hSupEq13, ← pow_mul]
   have key : ∀ f : Fin 4 → Fin 4, Function.Injective f →
-      ¬ o153732 D S.projectedUnitValuation (u ∘ f) < pairValuationSup D S.projectedUnitValuation (u ∘ f) := by
+      ¬ pairValuationMax D S.projectedUnitValuation (u ∘ f) < pairValuationSup D S.projectedUnitValuation (u ∘ f) := by
     intro f hfi
-    unfold o153732
+    unfold pairValuationMax
     rw [hpp f hfi 0 1 (by decide), hpp f hfi 2 3 (by decide), max_self, hep f hfi]
     exact lt_irrefl _
   have hjk : ∀ k : Fin 4, S.projectedUnitValuation (halfSymbol D S.δ0 ((u ∘ swap 0 k) 1 / (u ∘ swap 0 k) 3)
@@ -2745,7 +2745,7 @@ theorem all_pair_bounds_of_six {F : Type} [Field F] (w : Valuation F Γ) (u : Fi
 
 theorem weight_bound_of_not_controlled {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
     (u : Fin 4 → F) (hu : NondegenerateSolution D u) (S : DirectionalValuationSystem 2 K F D) (η : F) (hS : ScaleCondition D S.projectedUnitValuation u η)
-    (d : S.Dir) (hn : o153732 D (S.w d) u < pairValuationSup D (S.w d) u) (hN : ¬ LocalConfiguration D (S.w d) u) :
+    (d : S.Dir) (hn : pairValuationMax D (S.w d) u < pairValuationSup D (S.w d) u) (hN : ¬ LocalConfiguration D (S.w d) u) :
     V (S.w d) u η ≤ localValuationBound D (S.w d) (S.δ d) u := by
   classical
   obtain ⟨hS1, hS2, hSThird⟩ := hS
@@ -2840,8 +2840,8 @@ theorem weight_bound_of_not_controlled {K F : Type} [Field K] [Field F] [Algebra
       exact (div_lt_div_iff_of_pos_right hNPos).mpr h4
     exact absurd (hep ▸ hPpLe hSecondStep7 hIdx) (not_le.mpr h5)
   have hNN : max (S.w d (u 0) * S.w d (u 1)) (S.w d (u 2) * S.w d (u 3)) *
-      ((S.w d η * S.w d (u 0 + u 1)) ^ 7 / maxCoordValuation (S.w d) u ^ 2) ≤ o153732 D (S.w d) u := by
-    unfold o153732
+      ((S.w d η * S.w d (u 0 + u 1)) ^ 7 / maxCoordValuation (S.w d) u ^ 2) ≤ pairValuationMax D (S.w d) u := by
+    unfold pairValuationMax
     by_cases hA : S.projectedUnitValuation (u 0) = maxCoordValuation S.projectedUnitValuation u ∧ S.projectedUnitValuation (u 1) = maxCoordValuation S.projectedUnitValuation u
     · by_cases hB : S.projectedUnitValuation (u 2) = maxCoordValuation S.projectedUnitValuation u ∧ S.projectedUnitValuation (u 3) = maxCoordValuation S.projectedUnitValuation u
       · rw [hpp 0 1 (by decide) hA.1 hA.2, hpp 2 3 (by decide) hB.1 hB.2, hPairSumValEq]
@@ -2878,7 +2878,7 @@ theorem weight_bound_of_not_controlled {K F : Type} [Field K] [Field F] [Algebra
       exact le_max_right _ _
   have hcontra : ∀ M, (∀ k l, k ≠ l → S.w d (u k) * S.w d (u l) *
       ((S.w d η * S.w d (u k + u l)) ^ 7 / maxCoordValuation (S.w d) u ^ 2) ≤ M) →
-      M ≤ o153732 D (S.w d) u → False := by
+      M ≤ pairValuationMax D (S.w d) u → False := by
     intro M hM hMVal
     have := hM hNextStep5 l1 hNeL1
     rw [← hpp hNextStep5 l1 hNeL1 hBothBaseMax.1 hBothBaseMax.2, ← hep] at this
@@ -3158,7 +3158,7 @@ theorem pair_sum_lt_of_submaximal_pairing {K F : Type} [Field K] [Field F] [Alge
     (hNonzero : ∀ k, u k ≠ 0) (hsum : u 0 + u 1 + u 2 + u 3 = 0)
     (hom : ∀ k l, k ≠ l → W (logDeriv2 D (u k / u l)) = W η * W (u k + u l))
     (hWitness : ∀ k, W (u k) = W (u 1)) (h2u : W (2 * u 0) < W (u 0 + u 1))
-    (hn : o153732 D W u < pairValuationSup D W u) : W (u 0 + u 1) < W (u 1 + u 3) := by
+    (hn : pairValuationMax D W u < pairValuationSup D W u) : W (u 0 + u 1) < W (u 1 + u 3) := by
   by_contra hc
   rw [not_lt] at hc
   have hPair03Le : W (u 0 + u 3) ≤ W (u 0 + u 1) := by
@@ -3211,7 +3211,7 @@ theorem pair_sum_lt_of_submaximal_pairing {K F : Type} [Field K] [Field F] [Alge
     rw [map_mul, map_mul, map_pow, map_mul, map_mul, map_pow, hWitness i, hWitness j, hWitness 0,
       hom 0 1 (by decide)]
     exact mul_le_mul_right (pow_le_pow_left' (hBlockRatioBound i j) 7) _
-  have hle : pairValuationSup D W u ≤ o153732 D W u :=
+  have hle : pairValuationSup D W u ≤ pairValuationMax D W u :=
     (Finset.sup_le fun c _ => hpp c.1 c.2).trans (le_max_left _ _)
   exact absurd hn (not_lt.mpr hle)
 
@@ -4039,14 +4039,14 @@ theorem no_submaximal_pairing_of_equal_sums {K F : Type} [Field K] [Field F] [Al
   have hsum : u 0 + u 1 + u 2 + u 3 = 0 := by simpa [Fin.sum_univ_four] using hu.eq
   obtain ⟨k, l, m, n, hKneL, hKneM, hKneN, hlm, hln, hmn, hs, hT⟩ : ∃ k l m n : Fin 4, k ≠ l ∧
       k ≠ m ∧ k ≠ n ∧ l ≠ m ∧ l ≠ n ∧ m ≠ n ∧ u k + u l + u m + u n = 0 ∧
-      o153732 D (S.w d) (permutePairing i u) = max (pp D (S.w d) u k l) (pp D (S.w d) u m n) := by
+      pairValuationMax D (S.w d) (permutePairing i u) = max (pp D (S.w d) u k l) (pp D (S.w d) u m n) := by
     fin_cases i
     · exact ⟨0, 1, 2, 3, by decide, by decide, by decide, by decide, by decide, by decide,
-        hsum, by simp [o153732, permutePairing, pp_perm_apply]⟩
+        hsum, by simp [pairValuationMax, permutePairing, pp_perm_apply]⟩
     · exact ⟨0, 2, 1, 3, by decide, by decide, by decide, by decide, by decide, by decide,
-        by linear_combination hsum, by simp [o153732, permutePairing, pp_perm_apply, Equiv.swap_apply_def]⟩
+        by linear_combination hsum, by simp [pairValuationMax, permutePairing, pp_perm_apply, Equiv.swap_apply_def]⟩
     · exact ⟨0, 3, 2, 1, by decide, by decide, by decide, by decide, by decide, by decide,
-        by linear_combination hsum, by simp [o153732, permutePairing, pp_perm_apply, Equiv.swap_apply_def]⟩
+        by linear_combination hsum, by simp [pairValuationMax, permutePairing, pp_perm_apply, Equiv.swap_apply_def]⟩
   rw [hT]
   have hOthersAtMax := base_maximal_pp_le_pairing_max u hu S η hS d h k l m n hKneL hKneM hKneN hlm hln hmn hs
   unfold pairValuationSup
@@ -4102,7 +4102,7 @@ theorem rectangle_bounds_of_local_estimates : LocalToMaximalPairSumCase := by
       have hsym := hL.2.1 K F D u hCompat (S.w d) (S.δ d) (q d) (valuation_two_lt_one2 S d) (S.ap d) (hF d)
       have hSym :=
         hL.2.1 K F D (permutePairing i u) stepData (S.w d) (S.δ d) (q d) (valuation_two_lt_one2 S d) (S.ap d) (hF d)
-      have hn : o153732 D (S.w d) (permutePairing i u) < pairValuationSup D (S.w d) (permutePairing i u) := by rw [hEval]; exact hi
+      have hn : pairValuationMax D (S.w d) (permutePairing i u) < pairValuationSup D (S.w d) (permutePairing i u) := by rw [hEval]; exact hi
       have hRadiusEq8 : pairingGrowth D (S.w d) (S.δ d) u = localValuationBound D (S.w d) (S.δ d) (permutePairing i u) := by
         rw [← hsym.2.1 (Equiv.swap 1 i.succ)]
         exact hSym.2.2 hn

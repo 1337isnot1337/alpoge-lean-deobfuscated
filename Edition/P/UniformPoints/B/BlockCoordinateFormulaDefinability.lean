@@ -79,7 +79,7 @@ theorem isFormula_gram_bounds {x : ∀ a, Fin (c a) → Fin (p a) × Fin (p a) �
       have p₁ := is_index_comp K μ yp
       have u₁ := isMatrix_row K (isMatrix_comp K μ hu) hj
       have x₁ := isMatrix_row K (isMatrix_comp K μ hx) hj
-      have hFieldStep := o153732 K (is_formula_eq_zero K (isScalar_apply_comp K μ J hj))
+      have hFieldStep := isFormula_negation K (is_formula_eq_zero K (isScalar_apply_comp K μ J hj))
       have hDeltaProp : IsFormula Δ fun z => ∀ i, HasBoundedImplicitDerivative (b (σ z)) (τ (σ z)) (u (σ z) (j z) i) fun l => x (σ z) (j z) (l, i) :=
         isFormula_forall_index K p₁ (Φ := fun z i => HasBoundedImplicitDerivative (b (σ z)) (τ (σ z)) (u (σ z) (j z) i) fun l => x (σ z) (j z) (l, i)) fun Θ θ μ' i hi => by
           have M := computable_comp3 K μ μ'
@@ -114,7 +114,7 @@ theorem isFormula_gram_bounds {x : ∀ a, Fin (c a) → Fin (p a) × Fin (p a) �
 theorem isFormula_padded_tensor (hE : bigN Γ E) : IsFormula Γ fun a => CertificateConditions (E a) (b a) (m a) (τ a) (u a) (f a) := by
   have yp := isType_fin K hp
   have hIsType := isType_fin K hc
-  have a1 : IsFormula Γ fun a => ∀ i, τ a i ≠ 0 := isFormula_forall_index K yp (Φ := fun a i => τ a i ≠ 0) fun Δ σ μ i hi => (o153732 K (is_formula_eq_zero K (isScalar_apply_comp K μ hτ hi)) :)
+  have a1 : IsFormula Γ fun a => ∀ i, τ a i ≠ 0 := isFormula_forall_index K yp (Φ := fun a i => τ a i ≠ 0) fun Δ σ μ i hi => (isFormula_negation K (is_formula_eq_zero K (isScalar_apply_comp K μ hτ hi)) :)
   have a2 : IsFormula Γ fun a => ∃ v, HasImplicitDerivativeRestriction (b a) (m a) (τ a) (u a) (f a) v := by
     refine isFormula_congr (isFormula_exists_matrix K (isType_prod K yp yp) hIsType (Φ := fun a x => HasImplicitDerivativeRestriction (b a) (m a) (τ a) (u a) (f a) fun j l i => x j (l, i)) fun Δ σ μ x hx => ?_)
       fun _ => ⟨fun ⟨_, h⟩ => ⟨_, h⟩, fun ⟨v, h⟩ => ⟨fun j q => v j q.1 q.2, h⟩⟩
@@ -127,7 +127,7 @@ theorem isFormula_padded_tensor (hE : bigN Γ E) : IsFormula Γ fun a => Certifi
     have f₁ := is_scalar_comp K μ hf
     have a := isFormula_gram_bounds K b₁ m₁ p₁ c₁ τ₁ u₁ f₁ hx
     exact a
-  have a := isFormula_and2 K (isFormula_pos K hp) (isFormula_and2 K (le K hp hb) (isFormula_and2 K (le K hc hb) (isFormula_and2 K (le K hm hb) (isFormula_and2 K (isFormula_boundedGeneric K yp hE hτ) (isFormula_and2 K (o153732 K (is_formula_eq_zero K hf)) (isFormula_and2 K a1 a2))))))
+  have a := isFormula_and2 K (isFormula_pos K hp) (isFormula_and2 K (le K hp hb) (isFormula_and2 K (le K hc hb) (isFormula_and2 K (le K hm hb) (isFormula_and2 K (isFormula_boundedGeneric K yp hE hτ) (isFormula_and2 K (isFormula_negation K (is_formula_eq_zero K hf)) (isFormula_and2 K a1 a2))))))
   exact a
 theorem isFormula_coefficient_norm [∀ a, Fintype (ι a)] (t : IsPrimrecBoundedIndex Γ ι) (hE : bigN Γ E) (hn : bigN Γ n) {y : ∀ a, ι a → ℂ} (hy : Vec2 Γ y) :
     IsFormula Γ fun a => HasBoundedTensorPresentation (E a) (b a) (n a) (m a) (y a) (τ a) (u a) (f a) := by

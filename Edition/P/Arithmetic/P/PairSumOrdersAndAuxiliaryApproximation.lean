@@ -91,8 +91,8 @@ theorem nu_corrected_difference_lt_radius [IsAlgClosed K] [CharZero K] (hS : Rad
   have hKey0 := key (u 0 * logDeriv2 D (u 0 / u 1) / u 3) (one (f := (u 0 / u 2) ^ 6 * (u 3 / u 2) ^ 6)
     (k := weightedLogDerivSeventhPower D u 0 1 3 * weightedLogDerivSeventhPower D u 0 1 3) (by rw [P]; unfold weightedLogDerivSeventhPower; generalize logDeriv2 D (u 0 / u 1) = x; field_simp)
     (by simp only [map_mul, map_pow, hRatioThreeTwoOne, hRatio02, one_pow, mul_one])
-    (by have a : (pairValuationSup D w u * o153732 D w u) ^ 7 ≤ pairingGrowth D w δ u := Z ▸ le_max_of_le_left (le_max_left _ _)
-        have b : pp D w u 0 1 ≤ o153732 D w u := le_max_left _ _
+    (by have a : (pairValuationSup D w u * pairValuationMax D w u) ^ 7 ≤ pairingGrowth D w δ u := Z ▸ le_max_of_le_left (le_max_left _ _)
+        have b : pp D w u 0 1 ≤ pairValuationMax D w u := le_max_left _ _
         rw [mul_pow] at a
         rw [map_mul, ← pp_eq_valuation_of_maximal_coord hUn3, mul_pow]
         exact lt_of_le_of_lt (by gcongr) (hKey 6 6 N.1 a)))

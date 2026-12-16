@@ -449,17 +449,17 @@ theorem flat_pair_values_and_minor_bound {K F : Type} [Field K] [CharZero K] [Fi
     have h23 : S.projectedUnitValuation (b 2) = S.projectedUnitValuation (b 3) := values_eq_of_eighth_pow_diff_lt S.projectedUnitValuation (b 2) (b 3) _ hPairEqMax hDiffLtPow
     have h2 : S.projectedUnitValuation (b 2) = maxCoordValuation S.projectedUnitValuation b := by rw [← hPairEqMax, ← h23, max_self]
     refine ⟨hVal01_2, h2, h23 ▸ h2, ?_⟩
-    have hProductBound34 : o153732 D S.projectedUnitValuation b * normalizedBracketSup D S.projectedUnitValuation b ≤ S.projectedUnitValuation 2 * X := by
+    have hProductBound34 : normalizedBracketPairMax D S.projectedUnitValuation b * normalizedBracketSup D S.projectedUnitValuation b ≤ S.projectedUnitValuation 2 * X := by
       unfold secondaryBound at hZBound
       split_ifs at hZBound with hc
       · exact hZBound
       · exact absurd (by rw [hz2, hXe]) hc
-    have hnn : o153732 D S.projectedUnitValuation b ≤ S.projectedUnitValuation 4 * firstPairMaxRatio S.projectedUnitValuation b ^ 2 * normalizedBracketSup D S.projectedUnitValuation b := by
+    have hnn : normalizedBracketPairMax D S.projectedUnitValuation b ≤ S.projectedUnitValuation 4 * firstPairMaxRatio S.projectedUnitValuation b ^ 2 * normalizedBracketSup D S.projectedUnitValuation b := by
       refine le_of_mul_le_mul_right (hProductBound34.trans (le_of_eq ?_)) (zero_lt_iff.2 hCostNe)
       rw [hXe, h4]
       simp only [pow_succ, pow_zero, one_mul, mul_comm, mul_assoc, mul_left_comm]
     have hA2 : 0 < maxCoordValuation S.projectedUnitValuation b ^ 2 := pow_pos hMaxPos 2
-    have hDigitLe4 : S.projectedUnitValuation (derivativeBracket D b 0 1) ≤ o153732 D S.projectedUnitValuation b * maxCoordValuation S.projectedUnitValuation b ^ 2 := by
+    have hDigitLe4 : S.projectedUnitValuation (derivativeBracket D b 0 1) ≤ normalizedBracketPairMax D S.projectedUnitValuation b * maxCoordValuation S.projectedUnitValuation b ^ 2 := by
       rw [← div_le_iff₀ hA2]
       exact div_le_div_of_nonneg_right (le_max_left _ _) zero_le
     exact hDigitLe4.trans (mul_le_mul_of_nonneg_right hnn zero_le)

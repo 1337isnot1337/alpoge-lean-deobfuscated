@@ -94,8 +94,8 @@ theorem square_step_direction_order_zero {K F : Type} [Field K] [Field F] [Algeb
     unfold ArithmeticCore.DiophantineExamples.pairValuationSup
     rw [Finset.apply_sup_eq_sup_comp_of_linearOrder _ hm (map_zero _)]
     simp only [Function.comp_def, hp]
-  have hn : eraseValuationOrder (ArithmeticCore.DiophantineExamples.o153732 D (S.w d) v) = ArithmeticCore.DiophantineExamples.o153732 D S.projectedUnitValuation v := by
-    simp only [ArithmeticCore.DiophantineExamples.o153732, hm.map_max, hp]
+  have hn : eraseValuationOrder (ArithmeticCore.DiophantineExamples.pairValuationMax D (S.w d) v) = ArithmeticCore.DiophantineExamples.pairValuationMax D S.projectedUnitValuation v := by
+    simp only [ArithmeticCore.DiophantineExamples.pairValuationMax, hm.map_max, hp]
   have lt : ∀ a b : Γ, eraseValuationOrder a < eraseValuationOrder b → a < b :=
     fun a b h => lt_of_not_ge fun h' => h.not_ge (hm h')
   rintro ⟨h1, h2, h3⟩
@@ -223,15 +223,15 @@ theorem block_bound_of_pair_cases {K F : Type} [Field K] [Field F] [Algebra K F]
   obtain ⟨j, hj⟩ : ∃ j : Fin 3, j.succ = ρ 1 := ⟨(ρ 1).pred h1, Fin.succ_pred _ _⟩
   refine ⟨j, ?_⟩
   rw [hρ, block_bound_of_perm] at hi
-  have e1 : ArithmeticCore.DiophantineExamples.o153732 D w (u ∘ ρ) = max (pp D w u 0 (ρ 1)) (pp D w u (ρ 2) (ρ 3)) := by
-    simp only [ArithmeticCore.DiophantineExamples.o153732, block_bound_of_tuple_size, hRhoZero7]
-  have e2 : ArithmeticCore.DiophantineExamples.o153732 D w (permutePairing j u) =
+  have e1 : ArithmeticCore.DiophantineExamples.pairValuationMax D w (u ∘ ρ) = max (pp D w u 0 (ρ 1)) (pp D w u (ρ 2) (ρ 3)) := by
+    simp only [ArithmeticCore.DiophantineExamples.pairValuationMax, block_bound_of_tuple_size, hRhoZero7]
+  have e2 : ArithmeticCore.DiophantineExamples.pairValuationMax D w (permutePairing j u) =
       max (pp D w u 0 (ρ 1)) (pp D w u (swap 1 (ρ 1) 2) (swap 1 (ρ 1) 3)) := by
     have : permutePairing j u = u ∘ (swap 1 j.succ : Perm (Fin 4)) := rfl
     rw [this]
-    simp only [ArithmeticCore.DiophantineExamples.o153732, block_bound_of_tuple_size, hj]
+    simp only [ArithmeticCore.DiophantineExamples.pairValuationMax, block_bound_of_tuple_size, hj]
     rw [swap_apply_of_ne_of_ne (by decide) (hj ▸ Fin.succ_ne_zero j).symm, swap_apply_left]
-  have tripleFormPairSumDefect : ArithmeticCore.DiophantineExamples.o153732 D w (permutePairing j u) = ArithmeticCore.DiophantineExamples.o153732 D w (u ∘ ρ) := by
+  have tripleFormPairSumDefect : ArithmeticCore.DiophantineExamples.pairValuationMax D w (permutePairing j u) = ArithmeticCore.DiophantineExamples.pairValuationMax D w (u ∘ ρ) := by
     rw [e1, e2]
     rcases nonzero_fin_four_pair_cases (ρ 1) (ρ 2) (ρ 3) h1 (hRhoZero7 ▸ hNonzero 2 0 (by decide))
       (hRhoZero7 ▸ hNonzero 3 0 (by decide)) (hNonzero 1 2 (by decide)) (hNonzero 1 3 (by decide))
@@ -605,8 +605,8 @@ theorem tuple_permuted_block_bound {K F : Type} [Field K] [Field F] [Algebra K F
     (π : Equiv.Perm (Fin 4)) (h0 : π 0 = 0) (h1 : π 1 = 1)
     (h23 : (π 2 = 2 ∧ π 3 = 3) ∨ (π 2 = 3 ∧ π 3 = 2)) : LocalConfiguration D w t → LocalConfiguration D w (t ∘ π) := by
   rintro ⟨hn, hb1, hLogBound⟩
-  have hnn : o153732 D w (t ∘ π) = o153732 D w t := by
-    unfold o153732
+  have hnn : pairValuationMax D w (t ∘ π) = pairValuationMax D w t := by
+    unfold pairValuationMax
     rw [tuple_block_valuation_bound, tuple_block_valuation_bound, h0, h1]
     rcases h23 with ⟨e2, tripleFormPairSumDefect⟩ | ⟨e2, tripleFormPairSumDefect⟩
     · rw [e2, tripleFormPairSumDefect]
@@ -625,7 +625,7 @@ theorem tuple_permuted_block_bound {K F : Type} [Field K] [Field F] [Algebra K F
 
 theorem tuple_block_comparison {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (t : Fin 4 → F) (hs : ∑ i, t i = 0) (hNonzero : ∀ i, t i ≠ 0)
-    (h0 : w (t 0) = maxCoordValuation w t) (hNotControlled : ¬ LocalConfiguration D w t) (hMaxLtFine2 : o153732 D w t < ArithmeticCore.DiophantineExamples.pairValuationSup D w t) :
+    (h0 : w (t 0) = maxCoordValuation w t) (hNotControlled : ¬ LocalConfiguration D w t) (hMaxLtFine2 : pairValuationMax D w t < ArithmeticCore.DiophantineExamples.pairValuationSup D w t) :
     pairMaxRatio w t ≤ w (t 0 + t 1) / maxCoordValuation w t ∧ pairMaxRatio w t ≠ 0 := by
   have pos : ∀ i, 0 < w (t i) := fun i => (Valuation.pos_iff w).2 (hNonzero i)
   have hn : 0 < maxCoordValuation w t := h0 ▸ pos 0
@@ -654,7 +654,7 @@ theorem tuple_block_comparison {K F : Type} [Field K] [Field F] [Algebra K F] (D
 theorem tuple_path_comparison {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (δ : F → F) (t : Fin 4 → F) (X : F) (hs : ∑ i, t i = 0)
     (hNonzero : ∀ i, t i ≠ 0) (h0 : w (t 0) = maxCoordValuation w t) (hNotControlled : ¬ LocalConfiguration D w t)
-    (hMaxLtFine2 : o153732 D w t < ArithmeticCore.DiophantineExamples.pairValuationSup D w t)
+    (hMaxLtFine2 : pairValuationMax D w t < ArithmeticCore.DiophantineExamples.pairValuationSup D w t)
     (hX : w X ≤ w 2 * max (w (halfSymbol D δ (t 1 / t 3) (t 2 / t 3)))
       (max (max (w (logDeriv2 D (t 1 / t 2))) (w (logDeriv2 D (t 1 / t 3)))) (w (logDeriv2 D (t 2 / t 3)))) ^ 2) :
     w ((∏ i, t i) ^ 2 * (X / t 0) ^ 7 / t 0) ^ 7 ≤ w 2 ^ 49 * ArithmeticCore.DiophantineExamples.localValuationBound D w δ t := by
@@ -679,7 +679,7 @@ theorem tuple_path_comparison {K F : Type} [Field K] [Field F] [Algebra K F] (D 
       _ ≤ _ := mul_le_mul' le_rfl hz
   obtain ⟨hDegreeEq24, hDegreeNeZero4⟩ := tuple_block_comparison D w t hs hNonzero h0 hNotControlled hMaxLtFine2
   have hScalePowPos2 : 0 < pairMaxRatio w t ^ 5 := pow_pos (zero_lt_iff.2 hDegreeNeZero4) 5
-  have hProdLeMatrix : (ArithmeticCore.DiophantineExamples.pairValuationSup D w t * o153732 D w t) ^ 7 ≤ ArithmeticCore.DiophantineExamples.localValuationBound D w δ t := by
+  have hProdLeMatrix : (ArithmeticCore.DiophantineExamples.pairValuationSup D w t * pairValuationMax D w t) ^ 7 ≤ ArithmeticCore.DiophantineExamples.localValuationBound D w δ t := by
     unfold ArithmeticCore.DiophantineExamples.localValuationBound; exact le_max_of_le_left (le_max_left _ _)
   have hSumLeMatrix : ((w (t 0 + t 1) / maxCoordValuation w t) ^ 7 * ArithmeticCore.DiophantineExamples.pairValuationSup D w t ^ 2 / pairMaxRatio w t ^ 5) ^ 7 ≤
       ArithmeticCore.DiophantineExamples.localValuationBound D w δ t := by
@@ -747,9 +747,9 @@ theorem tuple_path_comparison {K F : Type} [Field K] [Field F] [Algebra K F] (D 
         rw [Fin.prod_univ_four]; field_simp]
     rw [map_mul, map_pow, map_pow, map_div₀ w (t 1)]
     have h1 : (w (t 1) / w (t 0)) ^ 2 ≤ 1 := pow_le_one₀ zero_le ((div_le_one₀ hn).2 (le 1))
-    have hnn : w (t 2 * t 3 * logDeriv2 D (t 2 / t 3) ^ 7 / t 0 ^ 2) ≤ o153732 D w t := by
+    have hnn : w (t 2 * t 3 * logDeriv2 D (t 2 / t 3) ^ 7 / t 0 ^ 2) ≤ pairValuationMax D w t := by
       rw [← hPpValEq]
-      unfold o153732
+      unfold pairValuationMax
       exact le_max_right _ _
     calc _ ≤ w (t 2 * t 3 * logDeriv2 D (t 2 / t 3) ^ 7 / t 0 ^ 2) ^ 2 * 1 := mul_le_mul' le_rfl h1
       _ = w (t 2 * t 3 * logDeriv2 D (t 2 / t 3) ^ 7 / t 0 ^ 2) *
@@ -772,7 +772,7 @@ theorem matched_tuple_comparison (hA : LocalSymbolBounds) (hS : RadiusProperties
   unfold ArithmeticCore.DiophantineExamples.pairingGrowth
   rw [dite_cond_eq_true (eq_true hz)]
   obtain ⟨t, ht⟩ : ∃ t, t = permutePairing hz.choose u := ⟨_, rfl⟩
-  have hspec : o153732 D S.projectedUnitValuation t < ArithmeticCore.DiophantineExamples.pairValuationSup D S.projectedUnitValuation u := ht ▸ hz.choose_spec
+  have hspec : pairValuationMax D S.projectedUnitValuation t < ArithmeticCore.DiophantineExamples.pairValuationSup D S.projectedUnitValuation u := ht ▸ hz.choose_spec
   rw [← ht]
   set τ := Equiv.swap (1 : Fin 4) hz.choose.succ with hτ
   have htu : t = u ∘ τ := ht
@@ -787,7 +787,7 @@ theorem matched_tuple_comparison (hA : LocalSymbolBounds) (hS : RadiusProperties
   have h0t : S.projectedUnitValuation (t 0) = maxCoordValuation S.projectedUnitValuation t := by
     rw [htu, tuple_size_perm, Function.comp_apply, hTauZero]
     simpa [hσ, tuple_size_perm] using h2'
-  have hMaxLtFine2 : o153732 D S.projectedUnitValuation t < ArithmeticCore.DiophantineExamples.pairValuationSup D S.projectedUnitValuation t := by
+  have hMaxLtFine2 : pairValuationMax D S.projectedUnitValuation t < ArithmeticCore.DiophantineExamples.pairValuationSup D S.projectedUnitValuation t := by
     rw [htu, tuple_ratio_valuation_bound]
     rw [htu] at hspec
     exact hspec
@@ -940,7 +940,7 @@ theorem block_bound_of_nonzero_triple {K F : Type} [Field K] [Field F] [Algebra 
   rcases key with ⟨⟨e0, e1⟩, he⟩ | ⟨⟨e0, e1⟩, he⟩ | ⟨⟨e0, e1⟩, he⟩ <;>
   [refine ⟨0, lt_of_eq_of_lt ?_ hi⟩; refine ⟨1, lt_of_eq_of_lt ?_ hi⟩;
     refine ⟨2, lt_of_eq_of_lt ?_ hi⟩] <;>
-  · simp only [ArithmeticCore.DiophantineExamples.o153732, permutePairing]
+  · simp only [ArithmeticCore.DiophantineExamples.pairValuationMax, permutePairing]
     rw [ratio_block_perm_bound D w (u ∘ σ), ratio_block_perm_bound D w (u ∘ σ),
       ratio_block_perm_bound D w u σ, ratio_block_perm_bound D w u σ, ratio_block_perm_bound D w u,
       ratio_block_perm_bound D w u]
@@ -1441,7 +1441,7 @@ theorem matched_pair_exchange_bound (hA : LocalSymbolBounds) (hS : RadiusPropert
   have hFineEq2 : permutePairing i u = (u ∘ σ) ∘ ⇑((Equiv.swap 1 i.succ).trans σ.symm) := by
     funext x; simp [permutePairing]
   rw [hFineEq2, hPairMaxPerm] at hi
-  unfold ArithmeticCore.DiophantineExamples.o153732 at hi
+  unfold ArithmeticCore.DiophantineExamples.pairValuationMax at hi
   simp only [pair_block_valuation_bound D S.projectedUnitValuation (u ∘ σ) ((Equiv.swap 1 i.succ).trans σ.symm)] at hi
   have hRhoZero7 : ((Equiv.swap 1 i.succ).trans σ.symm) 0 = 0 := by
     rw [Equiv.trans_apply, Equiv.swap_apply_of_ne_of_ne (by decide) (Fin.succ_ne_zero i).symm,
@@ -1513,7 +1513,7 @@ theorem matched_pair_exchange_bound (hA : LocalSymbolBounds) (hS : RadiusPropert
     have hNotControlled2 : ¬ ArithmeticCore.DiophantineExamples.LocalConfiguration D S.projectedUnitValuation v := by
       have h := hControlled11 0
       rwa [show permutePairing 0 v = v by funext x; simp [permutePairing]] at h
-    have hnn : ArithmeticCore.DiophantineExamples.o153732 D S.projectedUnitValuation v < ArithmeticCore.DiophantineExamples.pairValuationSup D S.projectedUnitValuation v := hc
+    have hnn : ArithmeticCore.DiophantineExamples.pairValuationMax D S.projectedUnitValuation v < ArithmeticCore.DiophantineExamples.pairValuationSup D S.projectedUnitValuation v := hc
     have hR := (hS K F D v hWitness S.projectedUnitValuation S.δ0 q0 hBaseTwoLt S.generatorPencil2 hQuadBounds2).2.2 hnn
     have hjs : ArithmeticCore.DiophantineExamples.symbolOrMinorSize D S.projectedUnitValuation S.δ0 v = S.projectedUnitValuation (v 0 / v 2) * S.projectedUnitValuation (v 1 / v 2) *
         S.projectedUnitValuation (halfSymbol D S.δ0 (v 3 / v 1) (v 0 / v 1)) ^ 7 := by
@@ -1558,8 +1558,8 @@ theorem matched_pair_exchange_bound (hA : LocalSymbolBounds) (hS : RadiusPropert
     have a1 : (v ∘ τ) 1 = v 0 := by simp [t1]
     have a2 : (v ∘ τ) 2 = v 1 := by simp [t2]
     have a3 : (v ∘ τ) 3 = v 3 := by simp [hThreeFixed2]
-    have hnn : ArithmeticCore.DiophantineExamples.o153732 D S.projectedUnitValuation (v ∘ τ) < ArithmeticCore.DiophantineExamples.pairValuationSup D S.projectedUnitValuation (v ∘ τ) := by
-      unfold ArithmeticCore.DiophantineExamples.o153732
+    have hnn : ArithmeticCore.DiophantineExamples.pairValuationMax D S.projectedUnitValuation (v ∘ τ) < ArithmeticCore.DiophantineExamples.pairValuationSup D S.projectedUnitValuation (v ∘ τ) := by
+      unfold ArithmeticCore.DiophantineExamples.pairValuationMax
       rw [pair_block_valuation_bound, pair_block_valuation_bound, pair_block_perm_bound, t0, t1, t2, hThreeFixed2]; exact hc
     have hR := (hS K F D (v ∘ τ) (matched_basic_perm hWitness τ) S.projectedUnitValuation S.δ0 q0 hBaseTwoLt S.generatorPencil2 hQuadBounds2).2.2 hnn
     have hsum : S.projectedUnitValuation ((v ∘ τ) 0 + (v ∘ τ) 1) = S.projectedUnitValuation (v 2) := by
@@ -1596,8 +1596,8 @@ theorem matched_pair_exchange_bound (hA : LocalSymbolBounds) (hS : RadiusPropert
     have a1 : (v ∘ τ) 1 = v 3 := by simp [t1]
     have a2 : (v ∘ τ) 2 = v 2 := by simp [t2]
     have a3 : (v ∘ τ) 3 = v 1 := by simp [hThreeFixed2]
-    have hnn : ArithmeticCore.DiophantineExamples.o153732 D S.projectedUnitValuation (v ∘ τ) < ArithmeticCore.DiophantineExamples.pairValuationSup D S.projectedUnitValuation (v ∘ τ) := by
-      unfold ArithmeticCore.DiophantineExamples.o153732
+    have hnn : ArithmeticCore.DiophantineExamples.pairValuationMax D S.projectedUnitValuation (v ∘ τ) < ArithmeticCore.DiophantineExamples.pairValuationSup D S.projectedUnitValuation (v ∘ τ) := by
+      unfold ArithmeticCore.DiophantineExamples.pairValuationMax
       rw [pair_block_valuation_bound, pair_block_valuation_bound, pair_block_perm_bound, t0, t1, t2, hThreeFixed2]; exact hc
     have hR := (hS K F D (v ∘ τ) (matched_basic_perm hWitness τ) S.projectedUnitValuation S.δ0 q0 hBaseTwoLt S.generatorPencil2 hQuadBounds2).2.2 hnn
     have hsum : S.projectedUnitValuation ((v ∘ τ) 0 + (v ∘ τ) 1) = S.projectedUnitValuation (v 2) := by
@@ -1693,15 +1693,15 @@ theorem permuted_block_bound_of_cases {K F : Type} [Field K] [Field F] [Algebra 
   obtain ⟨j, hj⟩ : ∃ j : Fin 3, j.succ = ρ 1 := ⟨(ρ 1).pred h1, Fin.succ_pred _ _⟩
   refine ⟨j, ?_⟩
   rw [hρ, permuted_pair_block_bound] at hi
-  have e1 : ArithmeticCore.DiophantineExamples.o153732 D w (u ∘ ρ) = max (pp D w u 0 (ρ 1)) (pp D w u (ρ 2) (ρ 3)) := by
-    simp only [ArithmeticCore.DiophantineExamples.o153732, permuted_ratio_block_bound, hRhoZero7]
-  have e2 : ArithmeticCore.DiophantineExamples.o153732 D w (permutePairing j u) =
+  have e1 : ArithmeticCore.DiophantineExamples.pairValuationMax D w (u ∘ ρ) = max (pp D w u 0 (ρ 1)) (pp D w u (ρ 2) (ρ 3)) := by
+    simp only [ArithmeticCore.DiophantineExamples.pairValuationMax, permuted_ratio_block_bound, hRhoZero7]
+  have e2 : ArithmeticCore.DiophantineExamples.pairValuationMax D w (permutePairing j u) =
       max (pp D w u 0 (ρ 1)) (pp D w u (swap 1 (ρ 1) 2) (swap 1 (ρ 1) 3)) := by
     have : permutePairing j u = u ∘ (swap 1 j.succ : Perm (Fin 4)) := rfl
     rw [this]
-    simp only [ArithmeticCore.DiophantineExamples.o153732, permuted_ratio_block_bound, hj]
+    simp only [ArithmeticCore.DiophantineExamples.pairValuationMax, permuted_ratio_block_bound, hj]
     rw [swap_apply_of_ne_of_ne (by decide) (hj ▸ Fin.succ_ne_zero j).symm, swap_apply_left]
-  have tripleFormPairSumDefect : ArithmeticCore.DiophantineExamples.o153732 D w (permutePairing j u) = ArithmeticCore.DiophantineExamples.o153732 D w (u ∘ ρ) := by
+  have tripleFormPairSumDefect : ArithmeticCore.DiophantineExamples.pairValuationMax D w (permutePairing j u) = ArithmeticCore.DiophantineExamples.pairValuationMax D w (u ∘ ρ) := by
     rw [e1, e2]
     rcases distinct_fin_four_pair_cases (ρ 1) (ρ 2) (ρ 3) h1 (hRhoZero7 ▸ hNonzero 2 0 (by decide))
       (hRhoZero7 ▸ hNonzero 3 0 (by decide)) (hNonzero 1 2 (by decide)) (hNonzero 1 3 (by decide))
@@ -2145,10 +2145,10 @@ theorem matched_basic_ratio_nonzero {K F : Type} [Field K] [Field F] [Algebra K 
 
 theorem matched_tuple_block_bound {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (w : Valuation F Γ) (v : Fin 4 → F) (hWitness : ∀ i, v i ≠ 0)
-    (ρ : Perm (Fin 4)) (hρ : ρ 0 = 0) (X : Γ) (h : o153732 D w (v ∘ ρ) < X) :
+    (ρ : Perm (Fin 4)) (hρ : ρ 0 = 0) (X : Γ) (h : pairValuationMax D w (v ∘ ρ) < X) :
     (pp D w v 0 1 < X ∧ pp D w v 2 3 < X) ∨ (pp D w v 0 2 < X ∧ pp D w v 1 3 < X) ∨
       (pp D w v 0 3 < X ∧ pp D w v 1 2 < X) := by
-  unfold ArithmeticCore.DiophantineExamples.o153732 at h
+  unfold ArithmeticCore.DiophantineExamples.pairValuationMax at h
   rw [max_lt_iff, tuple_ratio_block_bound, tuple_ratio_block_bound, hρ] at h
   have key : ∀ x y z : Fin 4, x ≠ 0 → y ≠ 0 → z ≠ 0 → x ≠ y → x ≠ z → y ≠ z →
       (x = 1 ∧ (y = 2 ∧ z = 3 ∨ y = 3 ∧ z = 2)) ∨ (x = 2 ∧ (y = 1 ∧ z = 3 ∨ y = 3 ∧ z = 1)) ∨
@@ -2171,7 +2171,7 @@ theorem matched_tuple_block_bound {K F : Type} [Field K] [Field F] [Algebra K F]
 theorem tuple_bound_of_scale_invariance (hS : RadiusProperties) {K F : Type} [Field K] [IsAlgClosed K] [CharZero K]
     [Field F] [Algebra K F] (D : Derivation K F F) (b : Fin 4 → F) (hb : NondegenerateSolution D b)
     (w : Valuation F Γ) (δ q : F → F) (h2 : w 2 < 1) (hδ : IsApproximateDerivation2 2 w δ) (hq : QuadraticCorrectionBounds w δ q)
-    (hz : o153732 D w b < pairValuationSup D w b) (h0 : w (b 0) = maxCoordValuation w b) (hSumNeZero4 : w (b 0 + b 1) = maxCoordValuation w b)
+    (hz : pairValuationMax D w b < pairValuationSup D w b) (h0 : w (b 0) = maxCoordValuation w b) (hSumNeZero4 : w (b 0 + b 1) = maxCoordValuation w b)
     (h23 : max (w (b 2)) (w (b 3)) = maxCoordValuation w b) :
     pairValuationSup D w b ^ 14 ≤ pairingGrowth D w δ b ∧ normalizedRankWeight D w δ b ^ 14 ≤ pairingGrowth D w δ b := by
   have hNonzero : maxCoordValuation w b ≠ 0 := by rw [← h0]; exact (Valuation.ne_zero_iff w).mpr (hb.ne 0)
@@ -2257,7 +2257,7 @@ theorem matched_nu_bound_of_hypotheses (hA : LocalSymbolBounds) (hS : RadiusProp
     have h0 : (u ∘ σ) 0 = u 0 := by simp [hσ]
     unfold nu2
     rw [hp, h0, map_div₀, map_mul, map_pow, map_pow]
-  have hExistsPermLt : ∃ ρ : Perm (Fin 4), ρ 0 = 0 ∧ o153732 D S.projectedUnitValuation ((u ∘ σ) ∘ ρ) < pairValuationSup D S.projectedUnitValuation (u ∘ σ) := by
+  have hExistsPermLt : ∃ ρ : Perm (Fin 4), ρ 0 = 0 ∧ pairValuationMax D S.projectedUnitValuation ((u ∘ σ) ∘ ρ) < pairValuationSup D S.projectedUnitValuation (u ∘ σ) := by
     obtain ⟨i, hi⟩ := hz
     refine ⟨σ.symm * Equiv.swap 1 i.succ, ?_, ?_⟩
     · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne (by simp)
@@ -2404,9 +2404,9 @@ theorem matched_nu_bound_of_hypotheses (hA : LocalSymbolBounds) (hS : RadiusProp
         have hFineEq : permutePairing 0 v = v := by funext j; simp [permutePairing]
         rw [hFineEq]
         refine ⟨?_, by rw [hVOneT]; exact hlt, by rw [hValThreeEqNorm]; exact hlt⟩
-        unfold ArithmeticCore.DiophantineExamples.o153732; exact max_lt hDataZ.1 hDataZ.2
+        unfold ArithmeticCore.DiophantineExamples.pairValuationMax; exact max_lt hDataZ.1 hDataZ.2
       obtain ⟨hep, hjk⟩ := tuple_bound_of_scale_invariance hS D v hWitness S.projectedUnitValuation S.δ0 q0 hTwoPos5 S.generatorPencil2 hQuadBounds2
-        (by unfold ArithmeticCore.DiophantineExamples.o153732; exact max_lt hDataZ.1 hDataZ.2) hRatioNeZero7 hs
+        (by unfold ArithmeticCore.DiophantineExamples.pairValuationMax; exact max_lt hDataZ.1 hDataZ.2) hRatioNeZero7 hs
         (by rw [h2', hValThreeEqNorm, max_self])
       refine ⟨hep, Or.inr ?_⟩
       have e : normalizedRankWeight D S.projectedUnitValuation S.δ0 v = S.projectedUnitValuation ((∏ i, v i) * jetSecond ^ 7) / T ^ 4 := by
@@ -2431,14 +2431,14 @@ theorem matched_nu_bound_of_hypotheses (hA : LocalSymbolBounds) (hS : RadiusProp
         have hFineEq : permutePairing 1 v = v ∘ ⇑(Equiv.swap (1 : Fin 4) 2) := rfl
         rw [hFineEq]
         refine ⟨?_, ?_, ?_⟩
-        · unfold ArithmeticCore.DiophantineExamples.o153732
+        · unfold ArithmeticCore.DiophantineExamples.pairValuationMax
           rw [tuple_ratio_block_bound, tuple_ratio_block_bound, tuple_pair_ratio_bound, s0, s1', s2', hSwapThree5]
           exact max_lt hDataZ.1 hDataZ.2
         · simp only [Function.comp_apply, s0, s1']; rw [h2']; exact hlt
         · simp only [Function.comp_apply, s0, s1', hSwapThree5]; rw [hValThreeEqNorm]; exact hlt
       obtain ⟨hep, hjk⟩ := tuple_bound_of_scale_invariance hS D (v ∘ π) ha S.projectedUnitValuation S.δ0 q0 hTwoPos5 S.generatorPencil2 hQuadBounds2
         (by
-          unfold ArithmeticCore.DiophantineExamples.o153732
+          unfold ArithmeticCore.DiophantineExamples.pairValuationMax
           rw [tuple_ratio_block_bound, tuple_ratio_block_bound, tuple_pair_ratio_bound, p0, p1, p2, hPiThree,
             hpp 2 0]
           exact max_lt hDataZ.1 hDataZ.2)
@@ -2480,7 +2480,7 @@ theorem matched_nu_bound_of_hypotheses (hA : LocalSymbolBounds) (hS : RadiusProp
         have hFineEq : permutePairing 2 v = v ∘ ⇑(Equiv.swap (1 : Fin 4) 3) := rfl
         rw [hFineEq]
         refine ⟨?_, ?_, ?_⟩
-        · unfold ArithmeticCore.DiophantineExamples.o153732
+        · unfold ArithmeticCore.DiophantineExamples.pairValuationMax
           rw [tuple_ratio_block_bound, tuple_ratio_block_bound, tuple_pair_ratio_bound, s0, s1', s2', hSwapThree5,
             hpp 2 1]
           exact max_lt hDataZ.1 hDataZ.2
@@ -2491,7 +2491,7 @@ theorem matched_nu_bound_of_hypotheses (hA : LocalSymbolBounds) (hS : RadiusProp
       obtain ⟨hep, hjk⟩ := tuple_bound_of_scale_invariance hS D (v ∘ Equiv.swap 0 2)
         (matched_basic_ratio_nonzero D hWitness _) S.projectedUnitValuation S.δ0 q0 hTwoPos5 S.generatorPencil2 hQuadBounds2
         (by
-          unfold ArithmeticCore.DiophantineExamples.o153732
+          unfold ArithmeticCore.DiophantineExamples.pairValuationMax
           rw [tuple_ratio_block_bound, tuple_ratio_block_bound, tuple_pair_ratio_bound, hSwapAtZero, hSwap02FixOne, main_assembly3, hSwapAtThree,
             hpp 2 1]
           exact max_lt hDataZ.2 hDataZ.1)
@@ -2757,14 +2757,14 @@ theorem matched_scaled_ratio_bound (hA : LocalSymbolBounds) (hS : RadiusProperti
   have hpp : ∀ i j, pp D S.projectedUnitValuation v i j ≤ pairValuationSup D S.projectedUnitValuation v := fun i j => by
     unfold pairValuationSup; exact Finset.le_sup (f := fun c : Fin 4 × Fin 4 => pp D S.projectedUnitValuation v c.1 c.2)
       (Finset.mem_univ (i, j))
-  have hRadiusProdBound : (pairValuationSup D S.projectedUnitValuation v * o153732 D S.projectedUnitValuation v) ^ 7 ≤ localValuationBound D S.projectedUnitValuation S.δ0 v := by
+  have hRadiusProdBound : (pairValuationSup D S.projectedUnitValuation v * pairValuationMax D S.projectedUnitValuation v) ^ 7 ≤ localValuationBound D S.projectedUnitValuation S.δ0 v := by
     unfold localValuationBound; exact le_max_of_le_left (le_max_left _ _)
   have hZ2 : ((S.projectedUnitValuation (v 0 + v 1) / maxCoordValuation S.projectedUnitValuation v) ^ 7 * pairValuationSup D S.projectedUnitValuation v ^ 2 / pairMaxRatio S.projectedUnitValuation v ^ 5) ^ 7 ≤
       localValuationBound D S.projectedUnitValuation S.δ0 v := by
     unfold localValuationBound; exact le_max_of_le_left (le_max_right _ _)
   have hPow14Bound : symbolOrMinorSize D S.projectedUnitValuation S.δ0 v ^ 14 ≤ localValuationBound D S.projectedUnitValuation S.δ0 v := by
     unfold localValuationBound; exact le_max_of_le_right (le_max_right _ _)
-  have hsq : ∀ a, a ≤ o153732 D S.projectedUnitValuation v → (a ^ 2) ^ 7 ≤ localValuationBound D S.projectedUnitValuation S.δ0 v := fun a ha => by
+  have hsq : ∀ a, a ≤ pairValuationMax D S.projectedUnitValuation v → (a ^ 2) ^ 7 ≤ localValuationBound D S.projectedUnitValuation S.δ0 v := fun a ha => by
     refine le_trans (pow_le_pow_left' ?_ 7) hRadiusProdBound
     rw [sq]; exact mul_le_mul' (ha.trans hnn.le) ha
   have hP : S.projectedUnitValuation (∏ i, v i) = S.projectedUnitValuation (v 0) * S.projectedUnitValuation (v 0) * S.projectedUnitValuation (v 2) * S.projectedUnitValuation (v 2) := by
@@ -2803,7 +2803,7 @@ theorem matched_scaled_ratio_bound (hA : LocalSymbolBounds) (hS : RadiusProperti
         unfold logDeriv2
         rw [map_div₀ S.projectedUnitValuation, tripleFormPairSumDefect, Valuation.map_neg, map_div₀ S.projectedUnitValuation (v 2) (v 3), hy, div_self (hw 2),
           div_one]
-      have h23 : pp D S.projectedUnitValuation v 2 3 ≤ o153732 D S.projectedUnitValuation v := le_max_right _ _
+      have h23 : pp D S.projectedUnitValuation v 2 3 ≤ pairValuationMax D S.projectedUnitValuation v := le_max_right _ _
       unfold pp at h23
       rw [map_mul, map_mul, map_pow, hy, ho, hCaseLeft] at h23
       rw [hP, fourteenth_ratio_eq_sq _ _ _ (hw 0)]
@@ -2825,7 +2825,7 @@ theorem matched_scaled_ratio_bound (hA : LocalSymbolBounds) (hS : RadiusProperti
           unfold logDeriv2
           rw [map_div₀ S.projectedUnitValuation (D (v 0 / v 1)) (v 0 / v 1), map_div₀ S.projectedUnitValuation (v 0) (v 1), hx,
             div_self (hw 0), div_one]
-        have hPairLeMax2 : pp D S.projectedUnitValuation v 0 1 ≤ o153732 D S.projectedUnitValuation v := le_max_left _ _
+        have hPairLeMax2 : pp D S.projectedUnitValuation v 0 1 ≤ pairValuationMax D S.projectedUnitValuation v := le_max_left _ _
         unfold pp at hPairLeMax2
         rw [map_mul, map_mul, map_pow, hx, ho, hValCase] at hPairLeMax2
         rw [map_mul, map_div₀ S.projectedUnitValuation (v 1) (v 3), hx, hy, hP]
@@ -3205,7 +3205,7 @@ theorem matched_bound_of_scale_invariance (hS : RadiusProperties) {K F : Type} [
     [Field F]
     [Algebra K F] (D : Derivation K F F) (w : Valuation F Γ) (δ q : F → F) (h2 : w 2 < 1)
     (ap : IsApproximateDerivation2 2 w δ) (fr : QuadraticCorrectionBounds w δ q) {v : Fin 4 → F} (hWitness : NondegenerateSolution D v) (τ : Perm (Fin 4))
-    (hz : o153732 D w (v ∘ τ) < pairValuationSup D w v) : pairingGrowth D w δ v = localValuationBound D w δ (v ∘ τ) := by
+    (hz : pairValuationMax D w (v ∘ τ) < pairValuationSup D w v) : pairingGrowth D w δ v = localValuationBound D w δ (v ∘ τ) := by
   rw [← (hS K F D v hWitness w δ q h2 ap fr).2.1 τ]
   exact (hS K F D (v ∘ τ) (matched_basic_reindex hWitness τ) w δ q h2 ap fr).2.2 (by rwa [tuple_permutation_estimate])
 
@@ -3296,7 +3296,7 @@ theorem pair_sum_bound_of_scale_invariance (hS : RadiusProperties) {K F : Type} 
   fin_cases i
   ·
     have ht : permutePairing 0 v = v := by funext j; simp [permutePairing]
-    change o153732 D w (permutePairing 0 v) < pairValuationSup D w v at hi
+    change pairValuationMax D w (permutePairing 0 v) < pairValuationSup D w v at hi
     rw [ht] at hi
     have hNotControlledZero := hNoneControlled 0
     rw [ht] at hNotControlledZero
@@ -3322,7 +3322,7 @@ theorem pair_sum_bound_of_scale_invariance (hS : RadiusProperties) {K F : Type} 
     · have h := (path_bound_of_maximal_pair_sum D w δ v).1
       rwa [path_pair_sum_estimate D w δ v hNotControlledZero h0] at h
   ·
-    change o153732 D w (permutePairing 1 v) < pairValuationSup D w v at hi
+    change pairValuationMax D w (permutePairing 1 v) < pairValuationSup D w v at hi
     have hR := matched_bound_of_scale_invariance hS D w δ q h2 ap fr hWitness (Equiv.swap 1 (Fin.succ 1)) hi
     change pairingGrowth D w δ v = localValuationBound D w δ (permutePairing 1 v) at hR
     have hnt := hNoneControlled 1
@@ -3333,7 +3333,7 @@ theorem pair_sum_bound_of_scale_invariance (hS : RadiusProperties) {K F : Type} 
     have hThreeFixed2 : t 3 = v 3 := by simp [htDef2, permutePairing, Equiv.swap_apply_of_ne_of_ne]
     have hnA : maxCoordValuation w t = maxCoordValuation w v := tuple_size_perm_invariant w v _
     have hPairMaxEq : pairValuationSup D w t = pairValuationSup D w v := tuple_permutation_estimate D w v _
-    have hMaxLtFine : o153732 D w t < pairValuationSup D w t := by rw [hPairMaxEq]; exact hi
+    have hMaxLtFine : pairValuationMax D w t < pairValuationSup D w t := by rw [hPairMaxEq]; exact hi
     have he : w (t 0 + t 1) = maxCoordValuation w t := by
       rw [t0, t1, hnA, ← h0]
       rcases (hle 2).lt_or_eq with hlt | heq
@@ -3362,7 +3362,7 @@ theorem pair_sum_bound_of_scale_invariance (hS : RadiusProperties) {K F : Type} 
     rw [hR, hPathEst, hSqPowSeven]
     exact ⟨(pow_seven_le_pow_fourteen hPpBound13).trans hT, (pow_seven_le_pow_fourteen hPpBound23).trans hT, hjs⟩
   ·
-    change o153732 D w (permutePairing 2 v) < pairValuationSup D w v at hi
+    change pairValuationMax D w (permutePairing 2 v) < pairValuationSup D w v at hi
     have hR := matched_bound_of_scale_invariance hS D w δ q h2 ap fr hWitness (Equiv.swap 1 (Fin.succ 2)) hi
     change pairingGrowth D w δ v = localValuationBound D w δ (permutePairing 2 v) at hR
     have hnt := hNoneControlled 2
@@ -3373,7 +3373,7 @@ theorem pair_sum_bound_of_scale_invariance (hS : RadiusProperties) {K F : Type} 
     have hThreeFixed2 : t 3 = v 1 := by simp [htDef2, permutePairing]
     have hnA : maxCoordValuation w t = maxCoordValuation w v := tuple_size_perm_invariant w v _
     have hPairMaxEq : pairValuationSup D w t = pairValuationSup D w v := tuple_permutation_estimate D w v _
-    have hMaxLtFine : o153732 D w t < pairValuationSup D w t := by rw [hPairMaxEq]; exact hi
+    have hMaxLtFine : pairValuationMax D w t < pairValuationSup D w t := by rw [hPairMaxEq]; exact hi
     have he : w (t 0 + t 1) = maxCoordValuation w t := by
       rw [t0, t1, hnA, ← h0]
       rcases (hle 3).lt_or_eq with hlt | heq
@@ -4592,10 +4592,10 @@ theorem matched_four_term_estimate {K F : Type} [Field K] [IsAlgClosed K] [CharZ
   have hPairTwoThree4 : ArithmeticCore.DiophantineExamples.pp D w v 2 3 ≤ ArithmeticCore.DiophantineExamples.pairValuationSup D w v :=
     Finset.le_sup (f := fun c : Fin 4 × Fin 4 => ArithmeticCore.DiophantineExamples.pp D w v c.1 c.2)
       (Finset.mem_univ (2, 3))
-  have hSumNeZero5 : ArithmeticCore.DiophantineExamples.pp D w v 0 1 ≤ ArithmeticCore.DiophantineExamples.o153732 D w v := le_max_left _ _
-  have hPpLeOther : ArithmeticCore.DiophantineExamples.pp D w v 2 3 ≤ ArithmeticCore.DiophantineExamples.o153732 D w v := le_max_right _ _
-  have ne : ArithmeticCore.DiophantineExamples.o153732 D w v ≤ ArithmeticCore.DiophantineExamples.pairValuationSup D w v := max_le hPairZeroOneLe2 hPairTwoThree4
-  have hDataZ : (ArithmeticCore.DiophantineExamples.pairValuationSup D w v * ArithmeticCore.DiophantineExamples.o153732 D w v) ^ 7 ≤ ArithmeticCore.DiophantineExamples.pairingGrowth D w δ v ∧
+  have hSumNeZero5 : ArithmeticCore.DiophantineExamples.pp D w v 0 1 ≤ ArithmeticCore.DiophantineExamples.pairValuationMax D w v := le_max_left _ _
+  have hPpLeOther : ArithmeticCore.DiophantineExamples.pp D w v 2 3 ≤ ArithmeticCore.DiophantineExamples.pairValuationMax D w v := le_max_right _ _
+  have ne : ArithmeticCore.DiophantineExamples.pairValuationMax D w v ≤ ArithmeticCore.DiophantineExamples.pairValuationSup D w v := max_le hPairZeroOneLe2 hPairTwoThree4
+  have hDataZ : (ArithmeticCore.DiophantineExamples.pairValuationSup D w v * ArithmeticCore.DiophantineExamples.pairValuationMax D w v) ^ 7 ≤ ArithmeticCore.DiophantineExamples.pairingGrowth D w δ v ∧
       ((w (v 0) / w (v 3)) ^ 2 * ArithmeticCore.DiophantineExamples.pairValuationSup D w v ^ 2) ^ 7 ≤ ArithmeticCore.DiophantineExamples.pairingGrowth D w δ v := by
     unfold ArithmeticCore.DiophantineExamples.pairingGrowth
     rw [dif_pos hz]
@@ -4605,7 +4605,7 @@ theorem matched_four_term_estimate {K F : Type} [Field K] [IsAlgClosed K] [CharZ
     have hFineSizeEq : maxCoordValuation w (permutePairing i v) = w (v 3) := (tuple_size_comp_perm_eq w v _).trans hnA
     have hi : i = 0 ∨ i = 1 ∨ i = 2 := by fin_cases i <;> simp
     have hPowImp : ((ArithmeticCore.DiophantineExamples.pairValuationSup D w v) ^ 2) ^ 7 ≤ ArithmeticCore.DiophantineExamples.localValuationBound D w δ (permutePairing i v) →
-        (ArithmeticCore.DiophantineExamples.pairValuationSup D w v * ArithmeticCore.DiophantineExamples.o153732 D w v) ^ 7 ≤ ArithmeticCore.DiophantineExamples.localValuationBound D w δ (permutePairing i v) ∧
+        (ArithmeticCore.DiophantineExamples.pairValuationSup D w v * ArithmeticCore.DiophantineExamples.pairValuationMax D w v) ^ 7 ≤ ArithmeticCore.DiophantineExamples.localValuationBound D w δ (permutePairing i v) ∧
         ((w (v 0) / w (v 3)) ^ 2 * ArithmeticCore.DiophantineExamples.pairValuationSup D w v ^ 2) ^ 7 ≤
           ArithmeticCore.DiophantineExamples.localValuationBound D w δ (permutePairing i v) := by
       intro h
@@ -4861,11 +4861,11 @@ theorem matched_cancellation_bound {K F : Type} [Field K] [Field F] [Algebra K F
         | exact dg M _ | exact b₁ | exact b₂ | exact b₃ | exact b₄ | exact hEntryBound29 | exact b₆
         | exact hSymmBound M _ _ b₁ | exact hSymmBound M _ _ b₂ | exact hSymmBound M _ _ b₃ | exact hSymmBound M _ _ b₄
         | exact hSymmBound M _ _ hEntryBound29 | exact hSymmBound M _ _ b₆
-    have hn : ArithmeticCore.DiophantineExamples.o153732 D w v = max (f (w (P 0 1))) (f (w (P 2 3))) := by
-      unfold ArithmeticCore.DiophantineExamples.o153732
+    have hn : ArithmeticCore.DiophantineExamples.pairValuationMax D w v = max (f (w (P 0 1))) (f (w (P 2 3))) := by
+      unfold ArithmeticCore.DiophantineExamples.pairValuationMax
       rw [hpp v hx0, hpp v hx0, hP]
-    have hn' : ArithmeticCore.DiophantineExamples.o153732 D w (permutePairing 1 v) = max (f (w (P 0 2))) (f (w (P 1 3))) := by
-      unfold ArithmeticCore.DiophantineExamples.o153732
+    have hn' : ArithmeticCore.DiophantineExamples.pairValuationMax D w (permutePairing 1 v) = max (f (w (P 0 2))) (f (w (P 1 3))) := by
+      unfold ArithmeticCore.DiophantineExamples.pairValuationMax
       rw [hpp _ hx1, hpp _ hx1, hP]
       rfl
     have he : ArithmeticCore.DiophantineExamples.pairValuationSup D w v ≤ M := hep v hx0 M fun k l => by
@@ -4877,8 +4877,8 @@ theorem matched_cancellation_bound {K F : Type} [Field K] [Field F] [Algebra K F
         have b := bound (Equiv.swap 1 (Fin.succ 1) k) (Equiv.swap 1 (Fin.succ 1) l)
         rw [hP] at b
         exact b
-    have c1 : ArithmeticCore.DiophantineExamples.o153732 D w v < ArithmeticCore.DiophantineExamples.pairValuationSup D w v := h.1
-    have c2 : ArithmeticCore.DiophantineExamples.o153732 D w (permutePairing 1 v) < ArithmeticCore.DiophantineExamples.pairValuationSup D w (permutePairing 1 v) := h'.1
+    have c1 : ArithmeticCore.DiophantineExamples.pairValuationMax D w v < ArithmeticCore.DiophantineExamples.pairValuationSup D w v := h.1
+    have c2 : ArithmeticCore.DiophantineExamples.pairValuationMax D w (permutePairing 1 v) < ArithmeticCore.DiophantineExamples.pairValuationSup D w (permutePairing 1 v) := h'.1
     rw [hn] at c1
     rw [hn'] at c2
     exact lt_irrefl M (max_lt (c1.trans_le he) (c2.trans_le hFineLe))
@@ -4907,11 +4907,11 @@ theorem matched_cancellation_bound {K F : Type} [Field K] [Field F] [Algebra K F
         | exact dg M _ | exact b₁ | exact b₂ | exact b₃ | exact b₄ | exact hEntryBound29 | exact b₆
         | exact hSymmBound M _ _ b₁ | exact hSymmBound M _ _ b₂ | exact hSymmBound M _ _ b₃ | exact hSymmBound M _ _ b₄
         | exact hSymmBound M _ _ hEntryBound29 | exact hSymmBound M _ _ b₆
-    have hn : ArithmeticCore.DiophantineExamples.o153732 D w v = max (f (w (P 0 1))) (f (w (P 2 3))) := by
-      unfold ArithmeticCore.DiophantineExamples.o153732
+    have hn : ArithmeticCore.DiophantineExamples.pairValuationMax D w v = max (f (w (P 0 1))) (f (w (P 2 3))) := by
+      unfold ArithmeticCore.DiophantineExamples.pairValuationMax
       rw [hpp v hx0, hpp v hx0, hP]
-    have hn' : ArithmeticCore.DiophantineExamples.o153732 D w (permutePairing 2 v) = max (f (w (P 0 3))) (f (w (P 2 1))) := by
-      unfold ArithmeticCore.DiophantineExamples.o153732
+    have hn' : ArithmeticCore.DiophantineExamples.pairValuationMax D w (permutePairing 2 v) = max (f (w (P 0 3))) (f (w (P 2 1))) := by
+      unfold ArithmeticCore.DiophantineExamples.pairValuationMax
       rw [hpp _ hx1, hpp _ hx1, hP]
       rfl
     have he : ArithmeticCore.DiophantineExamples.pairValuationSup D w v ≤ M := hep v hx0 M fun k l => by
@@ -4923,8 +4923,8 @@ theorem matched_cancellation_bound {K F : Type} [Field K] [Field F] [Algebra K F
         have b := bound (Equiv.swap 1 (Fin.succ 2) k) (Equiv.swap 1 (Fin.succ 2) l)
         rw [hP] at b
         exact b
-    have c1 : ArithmeticCore.DiophantineExamples.o153732 D w v < ArithmeticCore.DiophantineExamples.pairValuationSup D w v := h.1
-    have c2 : ArithmeticCore.DiophantineExamples.o153732 D w (permutePairing 2 v) < ArithmeticCore.DiophantineExamples.pairValuationSup D w (permutePairing 2 v) := h'.1
+    have c1 : ArithmeticCore.DiophantineExamples.pairValuationMax D w v < ArithmeticCore.DiophantineExamples.pairValuationSup D w v := h.1
+    have c2 : ArithmeticCore.DiophantineExamples.pairValuationMax D w (permutePairing 2 v) < ArithmeticCore.DiophantineExamples.pairValuationSup D w (permutePairing 2 v) := h'.1
     rw [hn] at c1
     rw [hn'] at c2
     exact lt_irrefl M (max_lt (c1.trans_le he) (c2.trans_le hFineLe))

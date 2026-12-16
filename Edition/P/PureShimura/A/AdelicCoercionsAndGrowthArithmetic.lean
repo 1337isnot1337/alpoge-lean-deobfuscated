@@ -160,7 +160,7 @@ theorem Le.add (h : Le Z a i) (h' : Le Z b j) : Le Z (a + b) (i + j + 1) := ⟨h
 theorem Le.of_dist_le2 (h : Le Z a i) (h0 : 0 ≤ b) (e : b ≤ a) : Le Z b i := ⟨h.1, h0, e.trans h.2.2⟩
 theorem Le.c (h : 2 ≤ Z) (c : ℕ) : Le Z c c := ⟨h, c.cast_nonneg, (by exact_mod_cast Nat.lt_two_pow_self.le : (c : ℝ) ≤ 2 ^ c).trans
   (pow_le_pow_left₀ two_pos.le h c)⟩
-theorem Le.o153732 {a b : ℕ} (h : Le Z a i) (e : b ≤ a) : Le Z b i := h.of_dist_le2 b.cast_nonneg (Nat.cast_le.2 e)
+theorem Le.of_nat_le {a b : ℕ} (h : Le Z a i) (e : b ≤ a) : Le Z b i := h.of_dist_le2 b.cast_nonneg (Nat.cast_le.2 e)
 theorem Le.digitIndex {a b : ℕ} (h : Le Z a i) (h' : Le Z b j) : Le Z (a * b : ℕ) (i + j) := Nat.cast_mul (α := ℝ) a b ▸ h.mul h'
 theorem Le.add7 {a b : ℕ} (h : Le Z a i) (h' : Le Z b j) : Le Z (a + b : ℕ) (i + j + 1) := Nat.cast_add (R := ℝ) a b ▸ h.add h'
 theorem Le.hNormLeR {a : ℕ} (h : Le Z a i) (k : ℕ) : Le Z (a ^ k : ℕ) (i * k) := Nat.cast_pow (α := ℝ) a k ▸ h.pow k

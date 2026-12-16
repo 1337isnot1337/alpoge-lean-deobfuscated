@@ -50,7 +50,7 @@ theorem generic_prime_and_cone_refinement : Bound2.FiniteMapWithFiberNorm.Generi
 theorem nonempty_and_product_vanishing : Complexes.BoundedPresentationIrreducible := (Complexes.IrreduciblePresentations.bounded_presentation_irreducible (prime_ideal_generic_filter_properties) (cut_out_in_weight) (generic_prime_and_cone_refinement))
 theorem submodule_degree_reduction : Bound2.A.GradedSpanGrowthOfJacobianAndVolume := (Bound2.GradedGrowth.graded_growth_of_normalization_bounds)
 theorem submodule_product_and_power_rules : Bound2.A.jacobianBoundUnderEmbedding := (Bound2.GradedGrowth.rightEmbeddedSubgroup)
-theorem generic_filter_degree_input : Bound2.A.ExistsRootOfUnityPerturbedReduction := (Bound2.TorsionLinearReduction.o153732 (prime_ideal_generic_filter_properties))
+theorem generic_filter_degree_input : Bound2.A.ExistsRootOfUnityPerturbedReduction := (Bound2.TorsionLinearReduction.exists_rootOfUnity_perturbed_reduction (prime_ideal_generic_filter_properties))
 theorem submodule_algebraicity_implication : Bound2.A.DominanceTheoryAssembly := (Bound2.MatroidDimensionBounds.HasDominatingPower.dimension_bounds_of_span_and_basis_bounds)
 theorem evaluated_ratio_algebraicity : Bound2.A.DominanceIffAlgebraic := (Bound2.GradedFractions.dominance_iff_algebraic (submodule_product_and_power_rules))
 theorem submodule_algebraicity_criterion : Bound2.A.boundedCommonFieldExtension := ((submodule_algebraicity_implication) (submodule_product_and_power_rules) (evaluated_ratio_algebraicity))

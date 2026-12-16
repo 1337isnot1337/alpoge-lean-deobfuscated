@@ -24,7 +24,7 @@ theorem polynomial_index_bound (A expo3 n : ℕ) : PureShimuraBounds2.Y.Exponent
   ⟨_, fun Z i j k z a b d =>
     have hTwoLeZ : (2 : ℝ) ≤ Z := by exact_mod_cast (by omega : 2 ≤ Z)
     have t := ((Le.c hTwoLeZ 3).digitIndex (j := 1) ⟨hTwoLeZ, Z.cast_nonneg, (pow_one _).ge⟩).hNormLeR expo3
-    ((Le.c hTwoLeZ A).digitIndex ((t.o153732 a).add7 (t.o153732 b))).add7 ((Le.c hTwoLeZ n).o153732 d)⟩
+    ((Le.c hTwoLeZ A).digitIndex ((t.of_nat_le a).add7 (t.of_nat_le b))).add7 ((Le.c hTwoLeZ n).of_nat_le d)⟩
 variable {D : Datum2}
 theorem auxiliary_prime_commuting_of_inputs (grp : GroupStructureAndHeckeTori) (inner_frame_apply_eq_matrix_sum : AuxiliaryGeneratorsAreAutomorphisms) (red : IsogenyRelationAxioms) (rat : ExpansionTermSymmetries) (mem_ideal_of_weightedHomogeneous : PigeonholeIsogenyCollision) (gamma_components_separable_of_inputs : ExpansionCoordinatesSeparable) (keep : TransportPreservesAdmissible) (hStabFix : StabilizerFixesCentralizerModLevel) (size2 : PadicLogarithmGenerator) (theta_image_tagged_rank : FixedVectorsCommuteUnipotent)
     (hSize22 : hasTranslationInvariantSize.FixingEndomorphismProperties) : AuxiliaryPrimeCommutingElements := fun D C g selectionMatrix => by

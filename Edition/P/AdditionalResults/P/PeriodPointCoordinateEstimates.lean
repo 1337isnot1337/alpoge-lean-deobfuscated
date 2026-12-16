@@ -18,13 +18,13 @@ open Siegel2.N (isSiegelReduced)
 open scoped ContDiff
 variable {g : ℕ}
 
-theorem towerConstant_bounds (g : ℕ) : 4 * ((g + 1 : ℝ) ^ (g + 1) * 4 ^ g) ^ 2 ≤ o153732 g ∧ (7 * g + 1 : ℝ) ^ g ≤ o153732 g ∧
-    4 * ((g + 1 : ℝ) * 4 ^ g) ≤ o153732 g ∧ (16 : ℝ) ≤ o153732 g := by
-  have h1 : 4 * ((g + 1) * 4 ^ g) ≤ o153732 g := le_trans (Nat.mul_le_mul_left 4 ((Nat.mul_le_mul_right _
+theorem towerConstant_bounds (g : ℕ) : 4 * ((g + 1 : ℝ) ^ (g + 1) * 4 ^ g) ^ 2 ≤ levelBoundConstant g ∧ (7 * g + 1 : ℝ) ^ g ≤ levelBoundConstant g ∧
+    4 * ((g + 1 : ℝ) * 4 ^ g) ≤ levelBoundConstant g ∧ (16 : ℝ) ≤ levelBoundConstant g := by
+  have h1 : 4 * ((g + 1) * 4 ^ g) ≤ levelBoundConstant g := le_trans (Nat.mul_le_mul_left 4 ((Nat.mul_le_mul_right _
     (Nat.le_self_pow (Nat.succ_ne_zero g) _)).trans (Nat.le_self_pow two_ne_zero _))) (composed_coordinate_bound_le_ack g).1
-  have h2 : 2 ^ 4 ≤ o153732 g := Nat.pow_le_pow_right two_pos (by nlinarith)
-  have h3 : _ ≤ o153732 g := (composed_coordinate_bound_le_ack g).1
-  have h4 : _ ≤ o153732 g := (composed_coordinate_bound_le_ack g).2
+  have h2 : 2 ^ 4 ≤ levelBoundConstant g := Nat.pow_le_pow_right two_pos (by nlinarith)
+  have h3 : _ ≤ levelBoundConstant g := (composed_coordinate_bound_le_ack g).1
+  have h4 : _ ≤ levelBoundConstant g := (composed_coordinate_bound_le_ack g).2
   exact ⟨by exact_mod_cast h3, by exact_mod_cast h4, by exact_mod_cast h1, by exact_mod_cast h2⟩
 
 theorem sym_norm_le (v : Point3 g) {i j : Fin g} (h : i ≤ j) : sym v i j = v ⟨(i, j), h⟩ := dif_pos h
@@ -51,30 +51,30 @@ theorem abs_imag_sub_le_of_mem_ball {t : KernelTestBounds g → ℝ} {v : Point3
   rw [coordFunction, sym_norm_le v l, ← periodPoint_im t ⟨(i, j), l⟩, ← sub_im]
   exact (abs_im_le_norm _).trans ((norm_le_pi_norm (v - signMatrix t) _).trans (mem_closedBall_iff_norm.1 h))
 
-theorem mem_domain_of_mem_small_ball {t : KernelTestBounds g → ℝ} {v : Point3 g} (h : v ∈ closedBall (signMatrix t) (1 / (o153732 g : ℝ) ^ 3)) :
+theorem mem_domain_of_mem_small_ball {t : KernelTestBounds g → ℝ} {v : Point3 g} (h : v ∈ closedBall (signMatrix t) (1 / (levelBoundConstant g : ℝ) ^ 3)) :
     v ∈ LevelFunction g ∧ ∀ i, inverseDiagonal i t ≤ 2 * coordFunction v i i := by
   obtain ⟨a, b, c, d⟩ := controlled_approx_of_same_point (Y := coordFunction v) (wittVariables t) (one_le_pow₀ (by norm_num)) (inverse_diagonal_bounds t) (towerConstant_bounds g).1 (abs_imag_sub_le_of_mem_ball h)
   refine ⟨⟨b, c, d, fun p => ?_⟩, a⟩
   have h1 := (abs_re_le_norm _).trans ((norm_le_pi_norm (v - signMatrix t) p).trans (mem_closedBall_iff_norm.1 h))
-  have h2 : 1 / (o153732 g : ℝ) ^ 3 ≤ 1 := div_le_one_of_le₀ (one_le_pow₀ (by linarith [(towerConstant_bounds g).2.2.2])) (by positivity)
+  have h2 : 1 / (levelBoundConstant g : ℝ) ^ 3 ≤ 1 := div_le_one_of_le₀ (one_le_pow₀ (by linarith [(towerConstant_bounds g).2.2.2])) (by positivity)
   rw [Pi.sub_apply, sub_re, periodPoint_re] at h1
   linarith [abs_sub_abs_le_abs_sub (v p).re (leftParameter p t), show |leftParameter p t| < 1 from abs_scaledArctan_lt_one _]
 
 theorem width_le_of_entry_bound {v Δ : Point3 g} {a : ℝ} (a0 : 0 ≤ a) (h : ∀ p : archimedeanSum g, ‖Δ p‖ ≤ a * min (coordFunction v p.1.1 p.1.1) (coordFunction v p.1.2 p.1.2) ^ 2) :
-    normalizedDeviationSum v Δ ≤ (o153732 g : ℝ) ^ 2 / 2 * a := by
+    normalizedDeviationSum v Δ ≤ (levelBoundConstant g : ℝ) ^ 2 / 2 * a := by
   refine (sum_le_card_nsmul _ _ a fun p _ => div_le_of_le_mul₀ (sq_nonneg _) a0 (h p)).trans ?_
   rw [nsmul_eq_mul]
   refine mul_le_mul_of_nonneg_right ((Nat.cast_le.2 (card_upperPairs_le g)).trans ?_) a0
   have h1 := (towerConstant_bounds g).2.2.1
   have h2 : (1 : ℝ) ≤ 4 ^ g := one_le_pow₀ (by norm_num)
   have h3 : (0 : ℝ) ≤ g := g.cast_nonneg
-  have h4 : 4 * (g : ℝ) ≤ o153732 g := by nlinarith
+  have h4 : 4 * (g : ℝ) ≤ levelBoundConstant g := by nlinarith
   push_cast
   nlinarith
 
-theorem scaled_width_le_half {v Δ : Point3 g} (hWitness : v ∈ LevelFunction g) {a : ℝ} (a0 : 0 ≤ a) (h : ∀ p, ‖Δ p‖ ≤ a) : 1 / (o153732 g : ℝ) ^ 4 * normalizedDeviationSum v Δ ≤ 1 / 2 * a := by
-  have hPos13 : (0 : ℝ) < o153732 g := by linarith [(towerConstant_bounds g).2.2.2]
-  refine (mul_le_mul_of_nonneg_left (width_le_of_entry_bound (a := a * (o153732 g : ℝ) ^ 2) (by positivity) fun p => (h p).trans ?_)
+theorem scaled_width_le_half {v Δ : Point3 g} (hWitness : v ∈ LevelFunction g) {a : ℝ} (a0 : 0 ≤ a) (h : ∀ p, ‖Δ p‖ ≤ a) : 1 / (levelBoundConstant g : ℝ) ^ 4 * normalizedDeviationSum v Δ ≤ 1 / 2 * a := by
+  have hPos13 : (0 : ℝ) < levelBoundConstant g := by linarith [(towerConstant_bounds g).2.2.2]
+  refine (mul_le_mul_of_nonneg_left (width_le_of_entry_bound (a := a * (levelBoundConstant g : ℝ) ^ 2) (by positivity) fun p => (h p).trans ?_)
     (by positivity)).trans_eq (by field_simp)
   rw [mul_assoc, ← mul_pow, mul_min_of_nonneg _ _ hPos13.le]
   exact le_mul_of_one_le_right a0 (one_le_pow₀ (le_min (hWitness.1 _).le (hWitness.1 _).le))
@@ -83,30 +83,30 @@ theorem periodPoint_analytic (p : archimedeanSum g) : ContDiff ℝ ω fun t => s
   contDiff_of_re_im (by simp only [periodPoint_re]; exact contDiff_of_mem_pow_span (chartFunctions_chain_and_analytic g).2 (pow_span_arctan_le_chart (scaled_arctan_mem_W_pow_one (.inl p))))
     (by simp only [periodPoint_im]; exact contDiff_of_mem_pow_span (chartFunctions_chain_and_analytic g).2 (sub2 (List.subset_append_right _ (hCoordBounds g)) (mem_pow_three p.1.1 p.1.2)))
 
-theorem compare_of_coordinate_dependence {ψ : Point3 g → Point3 g} {δ : archimedeanSum g → Point3 g → Point3 g} (hs : ∀ p, AdmissibleSubspaceSequence (fun _ => 1 / (o153732 g : ℝ) ^ 4) fun v => ψ v p)
+theorem compare_of_coordinate_dependence {ψ : Point3 g → Point3 g} {δ : archimedeanSum g → Point3 g → Point3 g} (hs : ∀ p, AdmissibleSubspaceSequence (fun _ => 1 / (levelBoundConstant g : ℝ) ^ 4) fun v => ψ v p)
     (hd : ∀ k, ∀ v ∈ LevelFunction g, δ k v + fderiv ℂ ψ v (δ k v) = Pi.single k 1) :
     ∃ T : (KernelTestBounds g → ℝ) → Point3 g, ContDiff ℝ ω T ∧ (∀ t, T t ∈ LevelFunction g ∧ T t + ψ (T t) = signMatrix t) ∧
       (∀ p, isSiegelReduced p → ∃ t, sym (T t) = p) ∧
       (∀ t ξ, fderiv ℝ T t ξ = ∑ k, fderiv ℝ (fun t => signMatrix t k) t ξ • δ k (T t)) ∧
       ∀ t ξ Λ, 0 ≤ Λ → (∀ p, |fderiv ℝ (leftParameter p) t ξ| ≤ Λ) → (∀ i j, |fderiv ℝ (nu2 i j) t ξ| ≤ Λ) →
-        (∀ k : Fin g, |fderiv ℝ (hIdem4 (k + 1)) t ξ| ≤ Λ) → normalizedDeviationSum (T t) (fderiv ℝ T t ξ) ≤ (o153732 g : ℝ) ^ 7 * Λ := by
+        (∀ k : Fin g, |fderiv ℝ (hIdem4 (k + 1)) t ξ| ≤ Λ) → normalizedDeviationSum (T t) (fderiv ℝ T t ξ) ≤ (levelBoundConstant g : ℝ) ^ 7 * Λ := by
   obtain ⟨-, hParameterBound, hDegreeBound, hPeriod⟩ := towerConstant_bounds g
-  have hPos13 : (0 : ℝ) < o153732 g := by linarith
+  have hPos13 : (0 : ℝ) < levelBoundConstant g := by linarith
   have c1 : (1 : ℝ) ≤ 4 ^ g := one_le_pow₀ (by norm_num)
   have hGCastNonneg : (0 : ℝ) ≤ g := g.cast_nonneg
-  have cN : 4 * (4 : ℝ) ^ g ≤ o153732 g := by nlinarith
-  have hThreeGAddOneLe : 3 * (g : ℝ) + 1 ≤ o153732 g := by nlinarith
-  have e0 : 0 < 1 / (o153732 g : ℝ) ^ 4 := by positivity
-  have e1 : 1 / (o153732 g : ℝ) ^ 3 = o153732 g * (1 / (o153732 g : ℝ) ^ 4) := by field_simp
-  have e2 : (o153732 g : ℝ) ^ 2 * ((o153732 g : ℝ) ^ 2 * (1 / (o153732 g : ℝ) ^ 4)) = 1 := by field_simp
+  have cN : 4 * (4 : ℝ) ^ g ≤ levelBoundConstant g := by nlinarith
+  have hThreeGAddOneLe : 3 * (g : ℝ) + 1 ≤ levelBoundConstant g := by nlinarith
+  have e0 : 0 < 1 / (levelBoundConstant g : ℝ) ^ 4 := by positivity
+  have e1 : 1 / (levelBoundConstant g : ℝ) ^ 3 = levelBoundConstant g * (1 / (levelBoundConstant g : ℝ) ^ 4) := by field_simp
+  have e2 : (levelBoundConstant g : ℝ) ^ 2 * ((levelBoundConstant g : ℝ) ^ 2 * (1 / (levelBoundConstant g : ℝ) ^ 4)) = 1 := by field_simp
   have hPsiAnalytic : ∀ v ∈ LevelFunction g, AnalyticAt ℂ ψ v := fun v hWitness => AnalyticAt.pi fun p => (hs p v hWitness).1
-  have dp : ∀ v ∈ LevelFunction g, ∀ Δ p, ‖fderiv ℂ ψ v Δ p‖ ≤ 1 / (o153732 g : ℝ) ^ 4 * normalizedDeviationSum v Δ := fun v hWitness Δ p => by
+  have dp : ∀ v ∈ LevelFunction g, ∀ Δ p, ‖fderiv ℂ ψ v Δ p‖ ≤ 1 / (levelBoundConstant g : ℝ) ^ 4 * normalizedDeviationSum v Δ := fun v hWitness Δ p => by
     rw [show fderiv ℂ ψ v = _ from fderiv_pi fun p => (hs p v hWitness).1.differentiableAt]
     exact (hs p v hWitness).2.2 Δ
   have hf : ∀ v ∈ LevelFunction g, ∀ Δ, ‖fderiv ℂ ψ v Δ‖ ≤ 1 / 2 * ‖Δ‖ := fun v hWitness Δ => (pi_norm_le_iff_of_nonneg (by positivity)).2
     fun p => (dp v hWitness Δ p).trans (scaled_width_le_half hWitness (norm_nonneg _) (norm_le_pi_norm Δ))
-  have hPsiNormLe : ∀ v ∈ LevelFunction g, ‖ψ v‖ ≤ 1 / (o153732 g : ℝ) ^ 4 := fun v hWitness => (pi_norm_le_iff_of_nonneg e0.le).2 fun p => (hs p v hWitness).2.1
-  obtain ⟨τ, hτ⟩ := inv2 (R := LevelFunction g) (ψ := ψ) (ρ := 1 / (o153732 g : ℝ) ^ 3) (by positivity) fun v hWitness =>
+  have hPsiNormLe : ∀ v ∈ LevelFunction g, ‖ψ v‖ ≤ 1 / (levelBoundConstant g : ℝ) ^ 4 := fun v hWitness => (pi_norm_le_iff_of_nonneg e0.le).2 fun p => (hs p v hWitness).2.1
+  obtain ⟨τ, hτ⟩ := inv2 (R := LevelFunction g) (ψ := ψ) (ρ := 1 / (levelBoundConstant g : ℝ) ^ 3) (by positivity) fun v hWitness =>
     ⟨hPsiAnalytic v hWitness, (hPsiNormLe v hWitness).trans (by rw [e1]; nlinarith), hf v hWitness⟩
   replace hτ := fun t => hτ (signMatrix t) fun v hWitness => (mem_domain_of_mem_small_ball hWitness).1
   have hSignMatrixContDiff : ContDiff ℝ ω (signMatrix (g := g)) := contDiff_pi.2 periodPoint_analytic
@@ -133,18 +133,18 @@ theorem compare_of_coordinate_dependence {ψ : Point3 g → Point3 g} {δ : arch
       (fun q => (s2 _ _).trans_lt (by norm_num)) a1 a3 hCoordInput hPointCondition hPointBound (fun i => by linarith [hCoordInput i]) fun i j h => by simp [hCoordConsequence i j h]
     have e := periodPoint_eq_of_coords hInitialParameter hInitialRepresentation
     have hChartMem : projective_chart_result_of_embedding p ∈ LevelFunction g := (mem_domain_of_mem_small_ball (t := t0) (by rw [e]; exact mem_closedBall_self (by positivity))).1
-    have nb : projective_chart_result_of_embedding p + ψ (projective_chart_result_of_embedding p) ∈ closedBall (signMatrix t0) (1 / (o153732 g : ℝ) ^ 4) := by
+    have nb : projective_chart_result_of_embedding p + ψ (projective_chart_result_of_embedding p) ∈ closedBall (signMatrix t0) (1 / (levelBoundConstant g : ℝ) ^ 4) := by
       rw [e, mem_closedBall, dist_self_add_left]; exact hPsiNormLe _ hChartMem
-    have dl : ∀ i, 8 * (o153732 g * (1 / (o153732 g : ℝ) ^ 4)) ≤ d i := fun i => by
+    have dl : ∀ i, 8 * (levelBoundConstant g * (1 / (levelBoundConstant g : ℝ) ^ 4)) ≤ d i := fun i => by
       have := (inverse_diagonal_bounds t0).one i
       simp only [hInitialConstraint, hCoordConsequence i i le_rfl, a1, mul_one] at this
       refine le_of_mul_le_mul_left ?_ hPos13
-      have k : 0 < (o153732 g : ℝ) ^ 2 * (1 / (o153732 g : ℝ) ^ 4) := by positivity
-      nlinarith [mul_le_mul_of_nonneg_right cN (hCoordInput i).le, mul_le_mul_of_nonneg_right (show 2 ≤ (o153732 g : ℝ) ^ 2 by nlinarith) k.le]
+      have k : 0 < (levelBoundConstant g : ℝ) ^ 2 * (1 / (levelBoundConstant g : ℝ) ^ 4) := by positivity
+      nlinarith [mul_le_mul_of_nonneg_right cN (hCoordInput i).le, mul_le_mul_of_nonneg_right (show 2 ≤ (levelBoundConstant g : ℝ) ^ 2 by nlinarith) k.le]
     have η := mul_le_mul_of_nonneg_right hParameterBound e0.le
     obtain ⟨t, c1, -, hPerturbedRepresentation⟩ := exists_param_of_gram_approx (Y := coordFunction (projective_chart_result_of_embedding p + ψ (projective_chart_result_of_embedding p))) (fun q => ((projective_chart_result_of_embedding p + ψ (projective_chart_result_of_embedding p)) q).re) (fun q => by
         have k1_2 := (abs_re_le_norm _).trans ((norm_le_pi_norm _ q).trans (hPsiNormLe _ hChartMem))
-        have k2 : 1 / (o153732 g : ℝ) ^ 4 < 1 / 2 := one_div_lt_one_div_of_lt two_pos
+        have k2 : 1 / (levelBoundConstant g : ℝ) ^ 4 < 1 / 2 := one_div_lt_one_div_of_lt two_pos
           (lt_of_lt_of_le (by linarith) (le_self_pow₀ (by linarith) four_ne_zero))
         rw [Pi.add_apply, add_re]
         exact (abs_add_le _ _).trans_lt (by linarith [show |(projective_chart_result_of_embedding p q).re| ≤ 1 / 2 from s2 _ _])) a1 a3 hCoordInput hPointCondition hPointBound dl
@@ -161,18 +161,18 @@ theorem compare_of_coordinate_dependence {ψ : Point3 g → Point3 g} {δ : arch
     have k2 : normalizedDeviationSum (τ (signMatrix t)) Δ ≤ normalizedDeviationSum (τ (signMatrix t)) (Δ + fderiv ℂ ψ (τ (signMatrix t)) Δ) + normalizedDeviationSum (τ (signMatrix t)) (fderiv ℂ ψ (τ (signMatrix t)) Δ) := by
       simp only [normalizedDeviationSum, ← sum_add_distrib, ← add_div]
       exact sum_le_sum fun p _ => div_le_div_of_nonneg_right (norm_le_add_norm_add _ _) (sq_nonneg _)
-    have hDerivativeEstimate := width_le_of_entry_bound (v := τ (signMatrix t)) (Δ := fun k => fderiv ℝ (fun t => signMatrix t k) t ξ) (a := (o153732 g : ℝ) ^ 5 * Λ)
+    have hDerivativeEstimate := width_le_of_entry_bound (v := τ (signMatrix t)) (Δ := fun k => fderiv ℝ (fun t => signMatrix t k) t ξ) (a := (levelBoundConstant g : ℝ) ^ 5 * Λ)
       (by positivity) fun p => by
         have hPowDifferentiableAt : ∀ {f : PfaffianCounting.hasGraphSizeBound (KernelTestBounds g)} {D}, f ∈ PfaffianCounting.W (LocalUniformization g) ^ D → DifferentiableAt ℝ f t := fun h =>
           ((contDiff_of_mem_pow_span (chartFunctions_chain_and_analytic g).2 h).differentiable (by simp)) t
         refine (norm_fderiv_complex_combine_le (x := leftParameter p) (hPowDifferentiableAt (pow_span_arctan_le_chart (scaled_arctan_mem_W_pow_one (.inl p)))) (hPowDifferentiableAt (sub2 (List.subset_append_right _ (hCoordBounds g))
           (mem_pow_three p.1.1 p.1.2)))).trans ((add_le_add (h1 p) (abs_fderiv_imag_entry_le h2 h3 _ _)).trans ?_)
         have g1 := (inverse_diagonal_bounds t).one p.1.1
-        have m : 4 ^ g * inverseDiagonal p.1.1 t ≤ (o153732 g : ℝ) ^ 2 * min (coordFunction (τ (signMatrix t)) p.1.1 p.1.1) (coordFunction (τ (signMatrix t)) p.1.2 p.1.2) := by
-          have : ∀ j, p.1.1 ≤ j → 4 ^ g * inverseDiagonal p.1.1 t ≤ (o153732 g : ℝ) ^ 2 * coordFunction (τ (signMatrix t)) j j := fun j hj => by
+        have m : 4 ^ g * inverseDiagonal p.1.1 t ≤ (levelBoundConstant g : ℝ) ^ 2 * min (coordFunction (τ (signMatrix t)) p.1.1 p.1.1) (coordFunction (τ (signMatrix t)) p.1.2 p.1.2) := by
+          have : ∀ j, p.1.1 ≤ j → 4 ^ g * inverseDiagonal p.1.1 t ≤ (levelBoundConstant g : ℝ) ^ 2 * coordFunction (τ (signMatrix t)) j j := fun j hj => by
             have hMulLe58 := mul_le_mul_of_nonneg_left ((inverse_diagonal_bounds t).le _ j hj) (zero_le_one.trans c1)
-            have hMulLeSq2 := mul_le_mul_of_nonneg_left ((hTauPoint t).2 j) (sq_nonneg (o153732 g : ℝ))
-            have hProdLe22 := mul_le_mul_of_nonneg_right (show 2 * ((4 : ℝ) ^ g * 4 ^ g) ≤ (o153732 g : ℝ) ^ 2 by nlinarith) ((inverse_diagonal_bounds t).pos j).le
+            have hMulLeSq2 := mul_le_mul_of_nonneg_left ((hTauPoint t).2 j) (sq_nonneg (levelBoundConstant g : ℝ))
+            have hProdLe22 := mul_le_mul_of_nonneg_right (show 2 * ((4 : ℝ) ^ g * 4 ^ g) ≤ (levelBoundConstant g : ℝ) ^ 2 by nlinarith) ((inverse_diagonal_bounds t).pos j).le
             linarith
           rw [mul_min_of_nonneg _ _ (sq_nonneg _)]
           exact le_min (this _ le_rfl) (this _ p.2)

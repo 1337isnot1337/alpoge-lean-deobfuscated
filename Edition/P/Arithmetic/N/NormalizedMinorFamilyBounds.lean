@@ -54,10 +54,10 @@ theorem exists_neg_threshold_minor_families (C : Complex 2 K F D base pairing_ra
     (hy1 : shift17 ∈ degreeBounded K (a 1) 3) (h1 : (1 : F) ∈ base) (hab : ∀ i, a i ∈ base)
     (hpb : ∀ i j, normalizedDigitCombo D a la i j ∈ base) (hyb : yCoord5 ∈ base ∧ shift17 ∈ base)
     (hT : ∀ δ, a 1 ∈ pairing_radical_bound δ ∧ (a 1)⁻¹ ∈ pairing_radical_bound δ ∧ ι (8 * κ / π) ∈ pairing_radical_bound δ ∧ (∀ i, a i ∈ pairing_radical_bound δ) ∧
-      (∀ i j, normalizedDigitCombo D a la i j ∈ pairing_radical_bound δ) ∧ (ι κ * PencilCoords.m768693 D δ a 3 / ι la - yCoord5) / ι π ∈ pairing_radical_bound δ ∧
-      (-(ι κ * PencilCoords.m768693 D δ a 1) / (a 1 * ι la) - shift17) / ι π ∈ pairing_radical_bound δ) :
-    ∃ θ < 0, hCompat96.StructuralData C (fun δ => (ι κ * PencilCoords.m768693 D δ a 3 / ι la - yCoord5) / ι π) (a 1) 3 θ ∧
-      hCompat96.StructuralData C (fun δ => (-(ι κ * PencilCoords.m768693 D δ a 1) / (a 1 * ι la) - shift17) / ι π) (a 1) 3 θ := by
+      (∀ i j, normalizedDigitCombo D a la i j ∈ pairing_radical_bound δ) ∧ (ι κ * PencilCoords.weightedLogDerivMinor D δ a 3 / ι la - yCoord5) / ι π ∈ pairing_radical_bound δ ∧
+      (-(ι κ * PencilCoords.weightedLogDerivMinor D δ a 1) / (a 1 * ι la) - shift17) / ι π ∈ pairing_radical_bound δ) :
+    ∃ θ < 0, hCompat96.StructuralData C (fun δ => (ι κ * PencilCoords.weightedLogDerivMinor D δ a 3 / ι la - yCoord5) / ι π) (a 1) 3 θ ∧
+      hCompat96.StructuralData C (fun δ => (-(ι κ * PencilCoords.weightedLogDerivMinor D δ a 1) / (a 1 * ι la) - shift17) / ι π) (a 1) 3 θ := by
   have n := hs.matched3.ne
   have hNOne := n 1
   have hla : ι la ≠ 0 := (map_ne_zero _).2 hs.ne
@@ -81,39 +81,39 @@ theorem exists_neg_threshold_minor_families (C : Complex 2 K F D base pairing_ra
     exact base_bound_of_interp_nonpos (C.S z) 2 p0 hNOne this
   have hPlaceLe2 : ∀ u : Valuation F Γ, IsGeometricValuation K u → u (ι κ) ≤ 1 := fun u hu => by
     have := degreeBounded.c (K := K) (t := a 1) κ u hu; rwa [pow_zero] at this
-  have hMem3_2 : ∀ δ, (fun δ => (ι κ * PencilCoords.m768693 D δ a 3 / ι la - yCoord5) / ι π) δ ∈ pairing_radical_bound δ ∧ a 1 ∈ pairing_radical_bound δ ∧
+  have hMem3_2 : ∀ δ, (fun δ => (ι κ * PencilCoords.weightedLogDerivMinor D δ a 3 / ι la - yCoord5) / ι π) δ ∈ pairing_radical_bound δ ∧ a 1 ∈ pairing_radical_bound δ ∧
       (a 1)⁻¹ ∈ pairing_radical_bound δ := fun δ => ⟨(hT δ).2.2.2.2.2.1, (hT δ).1, (hT δ).2.1⟩
-  have hMem1_2 : ∀ δ, (fun δ => (-(ι κ * PencilCoords.m768693 D δ a 1) / (a 1 * ι la) - shift17) / ι π) δ ∈ pairing_radical_bound δ ∧ a 1 ∈ pairing_radical_bound δ ∧
+  have hMem1_2 : ∀ δ, (fun δ => (-(ι κ * PencilCoords.weightedLogDerivMinor D δ a 1) / (a 1 * ι la) - shift17) / ι π) δ ∈ pairing_radical_bound δ ∧ a 1 ∈ pairing_radical_bound δ ∧
       (a 1)⁻¹ ∈ pairing_radical_bound δ := fun δ => ⟨(hT δ).2.2.2.2.2.2, (hT δ).1, (hT δ).2.1⟩
   have hSubalgebra2 : ∀ R : Subalgebra K F, (∀ x ∈ base, x ∈ R ∧ x⁻¹ ∈ R) → ∀ δ : F → F, (∀ x ∈ R, D x ∈ R ∧ δ x ∈ R) →
-      (fun δ => (ι κ * PencilCoords.m768693 D δ a 3 / ι la - yCoord5) / ι π) δ ∈ R := fun R hR δ hRBound16 => by
+      (fun δ => (ι κ * PencilCoords.weightedLogDerivMinor D δ a 3 / ι la - yCoord5) / ι π) δ ∈ R := fun R hR δ hRBound16 => by
     have hm := minor_and_octic_delta_mem R δ hRBound16 (fun i => hR _ (hab i)) 3
     exact div_algebra_map_mem (R.sub_mem (div_algebra_map_mem (R.mul_mem (R.algebraMap_mem κ) hm.1) la) (hR _ hyb.1).1) π
   have hSubalgebra : ∀ R : Subalgebra K F, (∀ x ∈ base, x ∈ R ∧ x⁻¹ ∈ R) → ∀ δ : F → F, (∀ x ∈ R, D x ∈ R ∧ δ x ∈ R) →
-      (fun δ => (-(ι κ * PencilCoords.m768693 D δ a 1) / (a 1 * ι la) - shift17) / ι π) δ ∈ R := fun R hR δ hRBound16 => by
+      (fun δ => (-(ι κ * PencilCoords.weightedLogDerivMinor D δ a 1) / (a 1 * ι la) - shift17) / ι π) δ ∈ R := fun R hR δ hRBound16 => by
     have hm := minor_and_octic_delta_mem R δ hRBound16 (fun i => hR _ (hab i)) 1
-    show (-(ι κ * PencilCoords.m768693 D δ a 1) / (a 1 * ι la) - shift17) / ι π ∈ R
-    rw [show -(ι κ * PencilCoords.m768693 D δ a 1) / (a 1 * ι la) = -(ι κ * PencilCoords.m768693 D δ a 1) * (a 1)⁻¹ / ι la by ring]
+    show (-(ι κ * PencilCoords.weightedLogDerivMinor D δ a 1) / (a 1 * ι la) - shift17) / ι π ∈ R
+    rw [show -(ι κ * PencilCoords.weightedLogDerivMinor D δ a 1) / (a 1 * ι la) = -(ι κ * PencilCoords.weightedLogDerivMinor D δ a 1) * (a 1)⁻¹ / ι la by ring]
     exact div_algebra_map_mem (R.sub_mem (div_algebra_map_mem (R.mul_mem (R.neg_mem (R.mul_mem (R.algebraMap_mem κ) hm.1))
       (hR _ (hab 1)).2) la) (hR _ hyb.2).1) π
   have hValuationProp2 : ∀ (δ : F → F) (u : Valuation F Γ), IsGeometricValuation K u → (∀ x, u (δ x) ≤ u x) →
-      u ((fun δ => (ι κ * PencilCoords.m768693 D δ a 3 / ι la - yCoord5) / ι π) δ) ≤ max 1 (u (a 1)) ^ 3 := fun δ u hu hδ => by
+      u ((fun δ => (ι κ * PencilCoords.weightedLogDerivMinor D δ a 3 / ι la - yCoord5) / ι π) δ) ≤ max 1 (u (a 1)) ^ 3 := fun δ u hu hδ => by
     obtain ⟨hFirstConj, -⟩ := minor_pair_cubic_place_bound hs δ u hu hδ
-    show u ((ι κ * PencilCoords.m768693 D δ a 3 / ι la - yCoord5) / ι π) ≤ _
+    show u ((ι κ * PencilCoords.weightedLogDerivMinor D δ a 3 / ι la - yCoord5) / ι π) ≤ _
     rw [map_div₀, place_const_eq_one7 hu hπ, div_one]
     refine (u.map_sub _ _).trans (max_le ?_ (hy0 u hu))
     rw [map_div₀, place_const_eq_one7 hu hs.ne, div_one, u.map_mul]
-    calc u (ι κ) * u (PencilCoords.m768693 D δ a 3) ≤ 1 * (u (ι la) * max 1 (u (a 1)) ^ 3) := mul_le_mul' (hPlaceLe2 u hu) hFirstConj
+    calc u (ι κ) * u (PencilCoords.weightedLogDerivMinor D δ a 3) ≤ 1 * (u (ι la) * max 1 (u (a 1)) ^ 3) := mul_le_mul' (hPlaceLe2 u hu) hFirstConj
       _ = max 1 (u (a 1)) ^ 3 := by rw [place_const_eq_one7 hu hs.ne, one_mul, one_mul]
   have hValuationProp : ∀ (δ : F → F) (u : Valuation F Γ), IsGeometricValuation K u → (∀ x, u (δ x) ≤ u x) →
-      u ((fun δ => (-(ι κ * PencilCoords.m768693 D δ a 1) / (a 1 * ι la) - shift17) / ι π) δ) ≤ max 1 (u (a 1)) ^ 3 := fun δ u hu hδ => by
+      u ((fun δ => (-(ι κ * PencilCoords.weightedLogDerivMinor D δ a 1) / (a 1 * ι la) - shift17) / ι π) δ) ≤ max 1 (u (a 1)) ^ 3 := fun δ u hu hδ => by
     obtain ⟨-, p1⟩ := minor_pair_cubic_place_bound hs δ u hu hδ
-    show u ((-(ι κ * PencilCoords.m768693 D δ a 1) / (a 1 * ι la) - shift17) / ι π) ≤ _
-    rw [show -(ι κ * PencilCoords.m768693 D δ a 1) / (a 1 * ι la) = -(ι κ * (PencilCoords.m768693 D δ a 1 / a 1)) / ι la by ring]
+    show u ((-(ι κ * PencilCoords.weightedLogDerivMinor D δ a 1) / (a 1 * ι la) - shift17) / ι π) ≤ _
+    rw [show -(ι κ * PencilCoords.weightedLogDerivMinor D δ a 1) / (a 1 * ι la) = -(ι κ * (PencilCoords.weightedLogDerivMinor D δ a 1 / a 1)) / ι la by ring]
     rw [map_div₀, place_const_eq_one7 hu hπ, div_one]
     refine (u.map_sub _ _).trans (max_le ?_ (hy1 u hu))
     rw [map_div₀, place_const_eq_one7 hu hs.ne, div_one, Valuation.map_neg, u.map_mul]
-    calc u (ι κ) * u (PencilCoords.m768693 D δ a 1 / a 1) ≤ 1 * (u (ι la) * max 1 (u (a 1)) ^ 3) := mul_le_mul' (hPlaceLe2 u hu) p1
+    calc u (ι κ) * u (PencilCoords.weightedLogDerivMinor D δ a 1 / a 1) ≤ 1 * (u (ι la) * max 1 (u (a 1)) ^ 3) := mul_le_mul' (hPlaceLe2 u hu) p1
       _ = max 1 (u (a 1)) ^ 3 := by rw [place_const_eq_one7 hu hs.ne, one_mul, one_mul]
   by_cases hKappa20 : κ = 0
   · subst hKappa20
@@ -180,8 +180,8 @@ theorem exists_neg_threshold_minor_families (C : Complex 2 K F D base pairing_ra
     field_simp
     ring
   · have hMinorVar := (minor_pair_cubic_variation_bound (C.S z) hs _ (le_max_left _ _) (hCoordLeMax z) (bp z) d).2
-    have e := hScaleEq20 z (-((fun δ => (-(ι κ * PencilCoords.m768693 D δ a 1) / (a 1 * ι la) - shift17) / ι π) ((C.S z).δ d) -
-      (fun δ => (-(ι κ * PencilCoords.m768693 D δ a 1) / (a 1 * ι la) - shift17) / ι π) (C.S z).δ0)) _ ?_ hMinorVar
+    have e := hScaleEq20 z (-((fun δ => (-(ι κ * PencilCoords.weightedLogDerivMinor D δ a 1) / (a 1 * ι la) - shift17) / ι π) ((C.S z).δ d) -
+      (fun δ => (-(ι κ * PencilCoords.weightedLogDerivMinor D δ a 1) / (a 1 * ι la) - shift17) / ι π) (C.S z).δ0)) _ ?_ hMinorVar
     · rw [Valuation.map_neg] at e; exact e
     · simp only [map_div₀, map_mul, map_ofNat]
       field_simp

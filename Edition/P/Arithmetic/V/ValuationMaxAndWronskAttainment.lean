@@ -126,7 +126,7 @@ theorem wronsk_val_eq_max_of_maximal [CharZero F] {c : Fin 4 → F} (hNonzero : 
         exact (div_lt_one₀ (pow_pos hNPos 8)).1 hnb
       obtain ⟨p0, p1⟩ := both_eq_max_of_octic_diff_lt v hN hMaxEq2 hbe
       obtain ⟨p2, hMaxEq9⟩ := both_eq_max_of_octic_diff_lt v hN hMaxEq (by rw [e2]; exact hbe)
-      simp only [o153732, normalizedBracketSup, ← hEEq, ← hNSpec] at hnn
+      simp only [normalizedBracketPairMax, normalizedBracketSup, ← hEEq, ← hNSpec] at hnn
       have hlt := (div_lt_div_iff_of_pos_right (pow_pos hNPos 2)).1 hnn
       have hComboLt : v (derivativeBracket D c 0 1) < E := lt_of_le_of_lt (le_max_left _ _) hlt
       have hComboLt4 : v (derivativeBracket D c 2 3) < E := lt_of_le_of_lt (le_max_right _ _) hlt

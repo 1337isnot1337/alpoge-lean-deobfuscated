@@ -19,15 +19,15 @@ open Transfer4 (RulePiece logT Eqv queryKey Lower2 coordWeight)
 theorem log_bound_of_polynomial_growth (alpha_coroot thetaImage c₀ : ℕ) : PureShimuraBounds2.Y.ExponentVector ((PureShimuraBounds2.Y.Condition alpha_coroot).conj2 ((PureShimuraBounds2.Y.Condition thetaImage).conj2 (PureShimuraBounds2.Y.Condition c₀))) (PureShimuraBounds2.Y.affineLineGrading 1) PureShimuraBounds2.Y.Condition fun d => ∀ (X : ℝ) (r N B : ℕ), 2 ≤ X → ((B + 2 : ℕ) : ℝ) ≤ X → 0 < r → 0 < N → 0 < c₀ →
     Real.log r ≤ X ^ alpha_coroot → N ≤ (B + 2) ^ thetaImage → Le X (Real.log (r * N * c₀ : ℕ)) d :=
   ⟨_, fun X r N B hX hB hrZeroCond n0 c0 hr hN => ((Le.add (i := alpha_coroot) ⟨hX, Real.log_natCast_nonneg r, hr⟩
-    ((Le.hNormLeR (i := 1) ⟨hX, Nat.cast_nonneg _, by rwa [pow_one]⟩ thetaImage).o153732 hN)).add (Le.c hX c₀)).of_dist_le2 (Real.log_natCast_nonneg _) (by
+    ((Le.hNormLeR (i := 1) ⟨hX, Nat.cast_nonneg _, by rwa [pow_one]⟩ thetaImage).of_nat_le hN)).add (Le.c hX c₀)).of_dist_le2 (Real.log_natCast_nonneg _) (by
       rw [Nat.cast_mul, Nat.cast_mul, Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity)]
       linarith [Real.log_le_self (N.cast_nonneg (α := ℝ)), Real.log_le_self (c₀.cast_nonneg (α := ℝ))])⟩
 theorem torsion_order_bound (r₀ thetaImage hLowerBound6 widthFactor cS : ℕ) : PureShimuraBounds2.Y.ExponentVector ((PureShimuraBounds2.Y.Condition r₀).conj2 ((PureShimuraBounds2.Y.Condition thetaImage).conj2 ((PureShimuraBounds2.Y.Condition hLowerBound6).conj2 ((PureShimuraBounds2.Y.Condition widthFactor).conj2 (PureShimuraBounds2.Y.Condition cS))))) (PureShimuraBounds2.Y.affineLineGrading 1) PureShimuraBounds2.Y.Condition fun d => ∀ (Z : ℝ) (p B N m N' : ℕ), Le Z p 1 → Le Z (B + 2 : ℕ) 1 → N ≤ (B + 2) ^ thetaImage →
     m ≤ p ^ widthFactor → (N' : ℝ) ≤ (N * p + Real.log (((r₀ * N) ^ (r₀ * N * p) ^ hLowerBound6) ^ m : ℕ)) ^ cS → Le Z N' d :=
   ⟨_, fun Z p B N m N' hp hB hN hm h =>
-    have n := (hB.hNormLeR thetaImage).o153732 hN
+    have n := (hB.hNormLeR thetaImage).of_nat_le hN
     have a := (Le.c hp.1 r₀).digitIndex n
-    (((n.mul hp).add (((((a.digitIndex hp).hNormLeR hLowerBound6).digitIndex ((hp.hNormLeR widthFactor).o153732 hm)).digitIndex a).of_dist_le2 (Real.log_natCast_nonneg _)
+    (((n.mul hp).add (((((a.digitIndex hp).hNormLeR hLowerBound6).digitIndex ((hp.hNormLeR widthFactor).of_nat_le hm)).digitIndex a).of_dist_le2 (Real.log_natCast_nonneg _)
       (by rw [← pow_mul]; exact log_pow_le_mul _ _))).pow cS).of_dist_le2 N'.cast_nonneg h⟩
 theorem combined_parameter_bound (d₀ thetaImage cN cP2 cH hFixedCone cOrd cAux4 c cRec cExtra : ℕ) : PureShimuraBounds2.Y.ExponentVector ((PureShimuraBounds2.Y.Condition d₀).conj2 ((PureShimuraBounds2.Y.Condition thetaImage).conj2 ((PureShimuraBounds2.Y.Condition cN).conj2 ((PureShimuraBounds2.Y.Condition cP2).conj2 ((PureShimuraBounds2.Y.Condition cH).conj2 ((PureShimuraBounds2.Y.Condition hFixedCone).conj2 ((PureShimuraBounds2.Y.Condition cOrd).conj2 ((PureShimuraBounds2.Y.Condition cAux4).conj2 ((PureShimuraBounds2.Y.Condition c).conj2 ((PureShimuraBounds2.Y.Condition cRec).conj2 (PureShimuraBounds2.Y.Condition cExtra))))))))))) (PureShimuraBounds2.Y.affineLineGrading 1) PureShimuraBounds2.Y.Condition fun d => ∀ (Z : ℝ) (p B N N' b f : ℕ), 1 < p → Le Z p 1 → Le Z (B + 2 : ℕ) 1 →
     N ≤ (B + 2) ^ thetaImage → Le Z N' d₀ → p ^ b ≤ (N' * p) ^ cN → f ≤ p ^ cP2 → ∀ n, n = cP2 * (b + 1) → ∀ N₀,
@@ -35,13 +35,13 @@ theorem combined_parameter_bound (d₀ thetaImage cN cP2 cH hFixedCone cOrd cAux
       (N₀ + 2) ^ cAux4 * p ^ c + ((N₀ + 2) ^ cAux4 + (c + 1) * (f * cRec)) + (N * p) ^ cExtra : ℕ) d :=
   ⟨_, fun Z p B N N' b f h1 hp hB hN h' hb hf n e N₀ e' =>
     have k := Le.c hp.1
-    have hPrimePowBound : Le Z (p ^ n : ℕ) _ := (((((h'.digitIndex hp).hNormLeR cN).o153732 hb).digitIndex hp).hNormLeR cP2).o153732 (by rw [e, ← pow_succ, ← pow_mul, mul_comm])
-    have p2 : Le Z (p ^ (2 * n) : ℕ) _ := (hPrimePowBound.hNormLeR 2).o153732 (by rw [← pow_mul, mul_comm])
-    have n0 : Le Z N₀ _ := ((p2.digitIndex h').digitIndex p2).o153732 e'.le
+    have hPrimePowBound : Le Z (p ^ n : ℕ) _ := (((((h'.digitIndex hp).hNormLeR cN).of_nat_le hb).digitIndex hp).hNormLeR cP2).of_nat_le (by rw [e, ← pow_succ, ← pow_mul, mul_comm])
+    have p2 : Le Z (p ^ (2 * n) : ℕ) _ := (hPrimePowBound.hNormLeR 2).of_nat_le (by rw [← pow_mul, mul_comm])
+    have n0 : Le Z N₀ _ := ((p2.digitIndex h').digitIndex p2).of_nat_le e'.le
     have d := (n0.add7 (k 2)).hNormLeR cAux4
-    ((((((((k hFixedCone).digitIndex (k cP2)).digitIndex ((((((k 2).digitIndex (hPrimePowBound.o153732 (Nat.lt_pow_self h1).le)).digitIndex hp).add7 (k 2)).hNormLeR cH).add7 (k 1))).digitIndex
-      ((hPrimePowBound.digitIndex hp).o153732 (pow_succ p n).le)).hNormLeR cOrd).add7 n0).add7 (d.digitIndex (hp.hNormLeR c))).add7
-      (d.add7 ((k (c + 1)).digitIndex (((hp.hNormLeR cP2).o153732 hf).digitIndex (k cRec))))).add7 ((((hB.hNormLeR thetaImage).o153732 hN).digitIndex hp).hNormLeR cExtra)⟩
+    ((((((((k hFixedCone).digitIndex (k cP2)).digitIndex ((((((k 2).digitIndex (hPrimePowBound.of_nat_le (Nat.lt_pow_self h1).le)).digitIndex hp).add7 (k 2)).hNormLeR cH).add7 (k 1))).digitIndex
+      ((hPrimePowBound.digitIndex hp).of_nat_le (pow_succ p n).le)).hNormLeR cOrd).add7 n0).add7 (d.digitIndex (hp.hNormLeR c))).add7
+      (d.add7 ((k (c + 1)).digitIndex (((hp.hNormLeR cP2).of_nat_le hf).digitIndex (k cRec))))).add7 ((((hB.hNormLeR thetaImage).of_nat_le hN).digitIndex hp).hNormLeR cExtra)⟩
 theorem core_yields_shared_channel : CoreYieldsSharedChannel := by
   rintro S ⟨env, rec, root, hBaseFact, grp, red, inner_frame_apply_eq_matrix_sum, base, rat, frobenius_twist_separable_of_inputs, one_le_Co, tor, pass, height_bound_of_coordinate_selection, theta, -, den, ord, -, hFinalEstimate⟩ reduction_of_inputs hb chart_assembly_proof hTLeL small
     controlled_approx_of_same_point reduction_of_stabilizer_inputs finite_coord_valuations_below_one D selectionMatrix hCommutant2 r₀ hr h2

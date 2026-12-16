@@ -275,7 +275,7 @@ theorem aux_orders_zero_of_trivial_order {K F : Type} [Field K] [Field F] [Algeb
     order_finset_sup_eq_zero _ _ fun i => hw _
   have hep : ∀ b : Fin 4 → F, secondaryOrder (normalizedBracketSup D w b) = 0 := fun b =>
     order_div_eq_zero (order_finset_sup_eq_zero _ _ fun q => hw _) (order_pow_eq_zero (hA b) _)
-  have hnn : secondaryOrder (o153732 D w a) = 0 :=
+  have hnn : secondaryOrder (normalizedBracketPairMax D w a) = 0 :=
     order_div_eq_zero (order_max_eq_zero (hw _) (hw _)) (order_pow_eq_zero (hA a) _)
   have hem : secondaryOrder (firstPairMaxRatio w a) = 0 := order_div_eq_zero (order_max_eq_zero (hw _) (hw _)) (hA a)
   have hnb : secondaryOrder (normalizedOcticDifference w a) = 0 := order_div_eq_zero (hw _) (order_pow_eq_zero (hA a) _)
