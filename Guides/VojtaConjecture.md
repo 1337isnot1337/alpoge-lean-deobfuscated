@@ -322,6 +322,77 @@ this stage $d=[F:\mathbb Q]$ and $L=\log|\mathrm{disc}\,F|$ are still unnormaliz
 The substantive analytic inputs are therefore the two place-dependent bounds and the Weil transfer; `P.M78198` itself
 is a reduction that preserves the error term exactly.
 
+### Normalization and forgetting $\Delta$
+
+**Monotonicity of the tower bound.** The normalization assumes $T$ is monotone in both arguments: $b\le b'$ and $j\le
+j'$ imply $T(b,j)\le T(b',j')$ (`P.M11458 257–259`;
+[`effective_statement_of_bounds`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L263-L268)). For
+the concrete tower $T(b,j)=E_3\bigl((j+2)^{2^{2\cdot10^{15}(b+1)^5}}\bigr)$ (`P.M12552 28`;
+[`atlasPlaceTowerBound`](../Edition/P/Vojta/P/ParameterizedAtlasPlaceBounds.lean#L34-L34)), monotonicity is proved at
+`P.M11458 301–307` by induction on the exponential tower height: raising the base $j+2$ and raising the exponent
+$2\cdot10^{15}(b+1)^5$ both preserve the inequalities, and exponentiation by $2$ and then threefold iteration preserve
+them again. Since the rounding step chooses $j\le J=\lfloor\varepsilon^{-1} \rfloor_+$, monotonicity in $j$ replaces
+the unknown $j$ by the fixed $J$ in the final exceptional level. Monotonicity in $b$ is used differently in the two
+rows, as follows.
+
+**Removing both exceptional alternatives.** The assembly lemma `height_inequality_of_bound` (`P.M11458 197–234`;
+[reading edition](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L203-L240)) takes as hypotheses,
+for every $j\le J$, the bounds $e(g,j,d)\le B$ and $\mathrm{err}(g,j,d,L)\le dX$, where $d=[F:\mathbb Q]$. It assumes
+$P$ lies outside $Z_{\max(G(g),B)}$. By monotonicity of $Z_e$, this excludes the level-$G(g)$ alternative used for the
+coordinate bound and the level-$e(g,j,d)$ alternative, because $e(g,j,d)\le B\le\max(G(g),B)$. Only then can the
+global truncated bound be invoked. After dividing by $[k:\mathbb Q]$ and using $[F:\mathbb Q]=[F:k][k:\mathbb Q]$, the
+error term becomes $\mathrm{err}/d\le X$. Thus normalization is legitimate only because $B$ is required to dominate
+$e(g,j,d)$ for *all* $j\le J$, not just for the $j$ eventually chosen.
+
+**Bounded-degree row.** Here $e(g,j,d)=T(g+d,j)$ and $\mathrm{err}=L+T(g+d,j)$, with $L=\log|\mathrm{disc}\,F|$.
+Assume $[F:k]\le r$ and set $B=T(g+r[k:\mathbb Q],J)$. Then $d=[F:k][k:\mathbb Q]\le r[k:\mathbb Q]$, so $g+d\le
+g+r[k:\mathbb Q]$; monotonicity in both arguments gives $T(g+d,j)\le B$ for $j\le J$ (`P.M11458 274–279`). Writing
+$R_F=L/d$, one has $dR_F=L$ and $d\ge1$, hence $\mathrm{err}=L+T(g+d,j)\le L+B\le d(R_F+B)$. So one may take $X=R_F+B$
+in the assembly lemma, and adding back the Weil error $W$ gives the displayed error $R_F+B+W$. This is exactly the
+calculation at `P.M11458 271–279` ([reading
+edition](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L277-L291)). The point is that the degree
+$d$ is absorbed by the factor $d$ in front of $X$; no logarithmic power of $d$ is needed once $[F:k]$ is bounded by
+the fixed $r$.
+
+**All-degrees row and the key logarithm inequality.** Here $e(g,j,d)=T(g,j)$ and $\mathrm{err}=T(g,j)\bigl(d(1+\log
+d)^{T(g,j)}+L\bigr)$, still with $d$ now unbounded. Set $B=T(g,J)$. Monotonicity in $j$ gives $T(g,j)\le B$ for $j\le
+J$ (`P.M11458 280–285`). Dividing by $d$ and writing $L=dR_F$ gives $\mathrm{err}/d=T(g,j)\bigl((1+\log
+d)^{T(g,j)}+R_F\bigr) \le B\bigl((1+\log d)^B+R_F\bigr)$, using $1+\log d\ge1$ to increase the exponent from $T(g,j)$
+to $B$. The remaining step is purely real-analytic and is isolated as `P.M11458 242–255`
+([`log_power_bound_aux`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L248-L261)): for $d\ge1$,
+$x\ge0$, $c\ge0$, $B\bigl((1+\log d)^B+x\bigr)+c \le2^B(B+c)\log(2d)^B(1+x)$. Its proof starts from $1+\log
+d\le2\log(2d)$: indeed $\log(2d)=\log2+\log d$, $\log d\ge0$, and $2\log2>1$, so $1+\log d\le2\log2+2\log d$.
+Raising to the $B$-th power gives $(1+\log d)^B\le(2\log(2d))^B=:y$, and $y\ge1$. Writing $u=(1+\log d)^B$, the
+desired inequality follows from $Bu\le By$, $Bx\le Bxy$, $c\le cy$, and the remaining nonnegative cross terms
+$(B+c)xy$; the Lean proof packages these as the `nlinarith` hints with $y-1\ge0$, $c\ge0$, and $x\ge0$. The factor
+$2^B$ is now transparent: it is the $2$ in $2\log(2d)$ raised to the $B$-th power, separated from $\log(2d)^B$ by
+multiplicativity of powers. Applying the auxiliary inequality with $x=R_F$ and $c=W$ (which is nonnegative by
+`P.M11458 237–239`) gives $\mathrm{err}/d+W\le2^B(B+W)\log(2d)^B(1+R_F)$, which is the all-degrees error. Note the
+mechanism: increasing the exponent to $B$ is harmless only because the base $1+\log d$ is at least $1$; replacing
+$1+\log d$ by $2\log(2d)$ then creates both the harmless constant $2^B$ and the logarithm that survives in the
+statement.
+
+**Forgetting $\Delta$ and the quantifier order.** The final theorem (`P.M11458 287–297`;
+[`uniform_of_effective`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L293-L303)) starts from the
+effective statement, which provides, for the given $K,D,A$, some $g$ and a package $\Delta$, together with closedness
+and properness of every $Z_e$. It chooses this one $\Delta$ once and for all. It then defines $Z$ to be
+$Z_{\max(G(g),B)}$ for the appropriate $B$: in the bounded-degree case, for each fixed $r$, $B=T(g+r[k:\mathbb Q],J)$;
+in the all-degrees case $B=T(g,J)$, and $B$ is returned as part of the conclusion. Properness of $Z$ is properness of
+$Z_e$ as a closed subset, and the three supports are contained in $Z$ because they are the first three pieces of its
+defining union. Only after this $Z$ (and, in the all-degrees case, $B$) has been fixed does the proof quantify over
+$S$ and over the three Weil functions: the common modulus $N$ is obtained at that stage, and the constant $C$ is then
+$B+W$ in the bounded-degree case or $2^B(B+W)$ in the all-degrees case, with $W$ depending on $S$ and $N$. This is
+exactly the quantifier pattern of `VojtaBothDegrees`
+([`VojtaBothDegrees`](../Edition/Statements/VojtaConjecture.lean#L347-L359)): $\forall\varepsilon>0$, then (for
+bounded degree) $\forall r\,\exists Z$, or (for all degrees) $\exists Z\,\exists B$, and only then $\forall
+S\,\forall\,l_K,l_D,l_A\,\exists C\,\forall F\,\forall P\notin Z$. In particular $Z$ may depend on $K,D,A,\varepsilon$
+and, in the bounded case, on $r$; it may not depend on $S$, on the Weil functions, on $F$, or on $P$. The constant $C$
+may depend on $S$ and the Weil functions (through $N$ and $W$), but not on $F$ or $P$. Forgetting $\Delta$ therefore does not weaken the conclusion with respect to
+the point: the exceptional set is fixed before the point field and the point are ever mentioned. The concrete tower
+functions are inserted at `P.M11458 310–317` ([reading
+edition](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L316-L323)), which is what turns the
+conditional assembly into `VojtaBothDegrees`.
+
 Use parts 7 and 8 of the [source archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) and the [inventory command](../CONTRIBUTING.md#trace-the-mathematics).
 
 ```sh
