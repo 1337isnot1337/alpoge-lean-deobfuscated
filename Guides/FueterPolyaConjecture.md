@@ -349,6 +349,70 @@ All but finitely many preimages lie on $H=0$, so one factor contains infinitely 
 A factor of finite image cannot do this. For the remaining factors the choice of $s$ leaves only finitely many possible points (`05/P.M54773 131–195`).
 This completes the second contradiction.
 
+### Shear to monic, the derivation route, and the cube-twist route, module by module
+
+The three modules below are not three more copies of the input summary above. Each final theorem is an implication whose hypotheses are named `Prop`s from `05/P.M89084`; the work proved *inside* the
+module is the construction between those hypotheses, and the text below separates the two at every step.
+
+**Shear to monic (`05/P.M77587`, proved).** If $\deg f\le1$ then $f$ is affine-linear, $f(s,t)=f(0,0)+sa+tb$ with $a=f(1,0)-f(0,0)$, $b=f(0,1)-f(0,0)$; injectivity would force $(b,-a)=(0,0)$ and then
+$(1,0)=(0,0)$, absurd — this lemma is proved in the module ([Degree](../Edition/P/Arithmetic/M/MonicNormalizationByRationalShear.lean#L50-L63), `05/P.M77587 45–58`). For general bijective $f$, let
+$D=f.\mathrm{totalDegree}\ge2$ (else the lemma applies) and define the top-degree slope polynomial $W_f(X)=\sum_{m_0+m_1=D}C(f.\mathrm{coeff}\,m)X^{m_0}$; $W_f\ne0$ because a maximal monomial in the
+nonempty support contributes a nonzero coefficient (`05/P.M77587 100–101` and `119–138`). Choose $c\in\mathbb Q$ with $e:=W_f(c)\ne0$ (`05/P.M77587 162–165`). The sheared polynomial $\mathrm{shear}_c
+f$ is evaluation of $f$ at $(x+cy,y)$: $(\mathrm{shear}_c f)(x,y)=f(x+cy,y)$ (`05/P.M77587 68–79`). Its degree-$D$ coefficient is $C(W_f(c))=Ce$ (`05/P.M77587 108–117`), its natural degree is at most
+$D$, and neither $f$ nor $e$ vanishes, so after scaling by $C(Ce^{-1})$ the $D$-coefficient is exactly $1$ and `natDegree` is exactly $D$, hence the result is `Monic` of degree $D\ge2$ (`05/P.M77587
+166–172`). Bijectivity is composition: $e^{-1}\cdot f(x+cy,y)$, and $(x,y)\mapsto(x+cy,y)$ is bijective with inverse $(u,v)\mapsto(u-cv,v)$
+([The](../Edition/P/Arithmetic/M/MonicNormalizationByRationalShear.lean#L145-L154), `05/P.M77587 140–149`; assembly `05/P.M77587 173–179`). So `monic_bijection_reduction : Estimates5` (`05/P.M77587
+154–179`, [reading](../Edition/P/Arithmetic/M/MonicNormalizationByRationalShear.lean#L159-L184)) is proved from bijectivity alone; there is no extra analytic hypothesis to track.
+
+**Route 1, specializing a second point (`05/P.M54614`, lemma proved).** The key specialization lemma is proved in the module: if $(x',y')$ in the fraction field $E$ lies on the fiber $f(x',y')=\iota
+f$ but $(x',y')\ne(\iota(CX),\iota X)$, then $\neg\mathrm{Injective}(\mathrm{ev}\,f)$ ([The](../Edition/P/Arithmetic/B/BoundedFamiliesAndRationalCollisions.lean#L107-L184), `05/P.M54614 101–178`).
+Write $x'=\iota p/\iota r$, $y'=\iota q/\iota r$ with a common denominator $r\ne0$ (`05/P.M54614 90–99`; a nonzero polynomial has a rational nonroot, proved at `05/P.M54614 79–88`). If both
+$r(p-CX\cdot r)=0$ and $r(q-X\cdot r)=0$ then cancelling $\iota r\ne0$ gives $(x',y')=(\iota(CX),\iota X)$, contrary to hypothesis; so one is nonzero, and a rational $(a,b)$ avoids the roots of both
+$r$ and that difference (`05/P.M54614 105–131`). Localize at the powers of $r$: in $L=\mathrm{Localization}(\mathrm{powers}\,r)$ put $X'=p/r$, $Y'=q/r$; the lift $\psi:L\to E$ is injective (both maps
+are injective on the original ring), and evaluation $\sigma:L\to\mathbb Q$ at $(a,b)$ is legal because every power of $r$ maps to a unit ($r(a,b)\ne0$); then $\psi X'=x'$, $\psi Y'=y'$, $\sigma
+X'=p(a,b)/r(a,b)$, $\sigma Y'=q(a,b)/r(a,b)$, and the fiber equation transports to $L$ by injectivity of $\psi$ (`05/P.M54614 132–162`). Hence $f(\sigma X',\sigma Y')=f(a,b)$, i.e.
+$\mathrm{ev}\,f(\sigma X',\sigma Y')=\mathrm{ev}\,f(a,b)$, while $(\sigma X',\sigma Y')\ne(a,b)$ because the chosen difference does not vanish at $(a,b)$; that is exactly non-injectivity (`05/P.M54614
+163–178`). Nothing here is hypothesized beyond the distinct second point.
+
+**Route 1, producing the second point (theorem proved from six inputs).** `bounded_family_reduction2` proves `BoundedFamilyReduction`, which by definition (`05/P.M89084 155–158`,
+[reading](../Edition/P/Arithmetic/R/RationalPolynomialBijectionReductions.lean#L160-L163)) is the implication `GenericFiberDerivation → SeparatingWronskianCoefficientsExist →
+AlgebraicResidueAtInfinity → IntersectionRankAtInfinity → DerivationTaylorHomExists → SecondPointFromIntersectionRank → NoninjectivityOfBoundedFamily`. Those six arrows are inputs (`05/P.M54614
+183–184`); the module proves the arrow between them. Write $f.\mathrm{natDegree}=n+1$ (so $n+1$ is the degree in $y$). The derivation input supplies $D$ on $E$ with $D(\iota(CX))=1$ and $Dz=0\iff
+z\in\mathbb Q\langle\iota f\rangle$ — the constant field is exactly the function field $\mathbb Q(f)$ (`05/P.M54614 188–191`, after a proved module-change lemma at `05/P.M54614 51–55`). Reindex the
+bounded family to $\varphi':\mathrm{Fin}(n+1)$, linearly independent over $\mathbb Q\langle\iota f\rangle$ and containing $CX$ at some index $i_0$ (`05/P.M54614 185`, `192–194`). The
+separating-coefficients input gives $c_i\in E$ with $\sum_i c_iD^{[j]}(\iota\varphi'_i)=0$ for all $j<n$ and $\sum_i c_iD^{[n]}(\iota\varphi'_i)\ne0$, plus the specialization property used below
+(`05/P.M54614 195`; type at `05/P.M89084 128–136`). The Taylor input gives $\tau:E\to E[[T]]$ with $\mathrm{coeff}_j(\tau z)=D^{[j]}z/j!$; from $D(\iota(CX))=1$ and $D(\iota f)=0$ one gets
+$\tau(\iota(CX))=C(\iota(CX))+T$ and $\tau(\iota f)=C(\iota f)$, both proved in-module (`05/P.M54614 57–77`, `196–201`). Set $F=f_E-C(C(\iota f))$ and $\Phi=\sum_iC(Cc_i)\varphi'_{i,E}$ in $E[X][X]$;
+$F$ is monic of degree $n+1$ because $f$ is monic (`05/P.M54614 205–215`), and evaluating along $(C+T,\tau(\iota X))$ kills $F$ (`05/P.M54614 216–218`). The $j$-th Taylor coefficient of $\Phi$ along
+that branch is $(\sum_i c_iD^{[j]}(\iota\varphi'_i))/j!$, so the order is exactly $n$: vanishing for $j<n$ and nonvanishing at $j=n$ after dividing by $n!\ne0$ (`05/P.M54614 227–237`). Also $(\partial
+F)(\iota(CX),\iota X)\ne0$: otherwise $\partial f=0$ in the fraction field, contradicting $\deg f=n+1\ge1$ (`05/P.M54614 219–226`). The valuation-vs-rank input is not proved here; it is consumed as
+follows. For every valuation $O$ with $x_0\notin O$ and a zero of $F$ at $(x_0,\rho)$, the residue input supplies $\gamma_i$ algebraic over $\mathbb Q\langle\iota f\rangle$ with
+$O(\varphi'_i/x_0-\gamma_i)<1$; $\gamma\ne0$ because at $i_0$, $\varphi'_{i_0}=CX$ forces $\gamma_{i_0}$ to approximate $1$ (`05/P.M54614 248–258`). The separating input then gives $z=\sum
+c_i\gamma_i\ne0$ algebraic over $E$, so $z,z^{-1}\in O$ by the in-module lemma that algebraic elements lie in any valuation ring containing $E$ (`05/P.M54614 39–49`), whence $O(z)=1$ exactly, while
+the remainder has valuation $<1$; the ultrametric equality gives $O(\Phi(x_0,\rho)/x_0)=1$ (`05/P.M54614 259–278`, strict $<$ is essential). The rank input converts this to
+$\mathrm{finrank}_E(E[X][X]/(F,\Phi))=n+1$ (order $n$ versus dimension $n+1$ is the whole point) (`05/P.M54614 279–280`; types `05/P.M89084 140–153`). Finally the second-point input produces
+$(x',y')\ne(\iota(CX),\iota X)$ with $F(x',y')=0$, i.e. $f(x',y')=\iota f$, and the proved specialization lemma finishes (`05/P.M54614 281–285`).
+
+**Route 2, the cube twist (`05/P.M54773`, theorem proved from three inputs).** Here `nonbijectivity_reduction` proves `CubeTwistObstructionReduction`, defined at `05/P.M89084` as
+`InfiniteRootlessSpecializations → CurveImageTrichotomy → CubicSubstitutionRigidity → CubeTwistFinitenessToNonbijectivity`; the last unfolding assumes a bijection $f$, $a\ne b$, $H\ne0$, and the
+finiteness hypothesis that for every $c\ne0$ only finitely many rational $z$ off $H=0$ satisfy $cs^3(f(z)-b)=f(z)-a$ for some $s$ (`05/P.M54773 90–91`; type `05/P.M89084 220–229`,
+[reading](../Edition/P/Arithmetic/R/RationalPolynomialBijectionReductions.lean#L225-L234)). Two supporting lemmas are proved in-module: a nonzero $G$ has infinitely many rational nonzeros, and if the
+image of $\{G=0\}$ under injective $f$ is cofinite then $G$'s nonzero locus maps injectively to a cofinite set, contradiction (`05/P.M54773 45–62`). Factor $H$ into irreducibles $S$; let $T$ be the
+factors with *infinite* image under $f$. For $G\in T$ the trichotomy input eliminates the finite-image case (assumption) and the cofinite-image case (by the lemma just named), leaving a monic
+irreducible $R_G$ of degree $\ge2$ such that only finitely many points of $G=0$ have $R_G((f(z)-a)/(f(z)-b),\theta)\ne0$ for all $\theta$ (`05/P.M54773 93–105`). Choose the prime $c$ as follows. For
+fixed $G\in T$, at most one prime $p$ can satisfy $R_G{}_{c\mapsto pX^3}(q)=0$ for some $q$: if $p$ and $p'$ both did, the rigidity input gives $r\in\mathbb Q$ with $p=p'r^3$, and then $p=p'$ by the
+in-module padic-valuation lemma — applying $\mathrm{padicValRat}_p$ gives $1=3\,\mathrm{val}_p(r)$ if $p\ne p'$, impossible (`05/P.M54773 73–85`, used at `113–116`). The set of bad primes is therefore
+finite (subsingleton per $G$, finite union over $T$), while primes are infinite, so some prime $p$ avoids all roots after $X\mapsto pX^3$ (`05/P.M54773 106–120`). Put $c=p\in\mathbb Q$, $c\ne0$, and
+$R'=\prod_{G\in T}(R_G)_{cX^3}$, monic as a product of monics, with $R'(q)\ne0$ for every univariate $q$ (`05/P.M54773 121–130`). The rootless-specialization input (hypothesized, not proved here) says
+$A=\{s:\forall\theta,R'(s,\theta)\ne0\}\setminus\{s:cs^3=1\}$ is infinite: the first set is infinite by input and the second is a subsingleton by oddness of the cube map (`05/P.M54773 131–135`). For
+$s\in A$ set $t(s)=(a-bcs^3)/(1-cs^3)$, well-defined since $cs^3\ne1$, let $\Phi(s)$ be its unique preimage under the supposed bijection, so $f(\Phi(s))=t(s)$; $t$ and $\Phi$ are injective on $A$
+(from $t(s)=t(s')$, $(a-b)(cs^3-cs'^3)=0$ and $a\ne b$, then cube injectivity), and $cs^3(f(\Phi(s))-b)=f(\Phi(s))-a$ with ratio $(f(\Phi(s))-a)/(f(\Phi(s))-b)=cs^3$ (`05/P.M54773 136–164`). The
+finiteness hypothesis says only finitely many such $\Phi(s)$ lie off $H=0$ (their $f$-values are in the finite exceptional image), so some irreducible factor $G\in S$ contains $\Phi(s)$ for infinitely
+many $s\in A$ (`05/P.M54773 165–180`; factorization of a zero of $H$ is proved at `05/P.M54773 64–71`). If $G\in T$, those $s$ satisfy $R_G(cs^3,\theta)\ne0$ by construction of $A$, and the scaling
+identity $(R_G)_{cs^3}(\theta)=R_G(cs^3,\theta)$ contradicts the finiteness attached to $R_G$ (`05/P.M54773 182–190`, identity proved at `05/P.M54773 15–37`). If $G\notin T$ then $f(G=0)$ is finite by
+definition of $T$, but $t$ is injective on the infinite $s$-set and $f(\Phi(s))=t(s)$, impossible (`05/P.M54773 191–195`). That is the full route: the trichotomy, rigidity, rootless-specialization,
+and cube-twist-finiteness statements are the inputs; the prime choice, the infinite $s$-family, and the factor dichotomy are proved in `05/P.M54773`.
+
 ### Eliminating the first coordinate
 
 Two [inputs to the homogeneous ideal argument](../Edition/P/Arithmetic/H/HomogeneousIdealEliminationStatements.lean#L59-L66) concern the first-variable resultant of degree-$m$ forms $f,g$. They explain both its degree and what a zero of it means.
