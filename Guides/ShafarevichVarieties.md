@@ -199,6 +199,24 @@ The same structure records what the two quantified inputs assert.
 In `height_constants_input` ([`P.M03098 52–79`](../Edition/P/Hypersurfaces/E/EffectiveHeightBoundAssembly.lean#L57-L84)) the last five of these seven fields are filled at original lines 75–79 by `effective_coefficient_height_bound`, `second_effective_condition_of_bounds`, `szpiro_of_form_size_bound` (the theorem of the previous subsection), `northcott_card_le_exp`, and `form_count_bound`.
 The Northcott field is [proved in `P.M53166 7–15`](../Edition/P/Hypersurfaces/N/NorthcottCountFromSizeFacts.lean#L12-L20): for $1\le B$ it chooses $m$ from `exists_nat_between_exp_bounds`, covers $\{x:h(x)\le B\}$ by `exists_finset_cover_of_bounded_conjugates` at the bound $\exp B$, and for each such $x$ transports the denominator and conjugate bounds from `(sh K x).1 : Size2 (exp (h x)) x` along $\exp(h(x))\le\exp B$.
 
+The two helpers behind that field are in `P.M75911`. The first is the finiteness encoding [`exists_finset_cover_of_bounded_conjugates`](../Edition/P/Hypersurfaces/N/NorthcottCounting.lean#L12-L14). It assumes $1\le H$, $2H^2<m$, and that every $x$ in the set has a positive denominator $b\le H$ with $bx$ an algebraic integer and every conjugate of $x$ bounded by $H$.
+
+Each $x$ is encoded by its denominator and by the residues modulo $m$ of its integral numerator $y=bx$ in an integral basis ([lines 26–27](../Edition/P/Hypersurfaces/N/NorthcottCounting.lean#L26-L27)). The denominator fits below $m$ because $b\le H$ and $2H^2<m$ with $H\ge1$.
+
+The encoding is injective ([lines 28–45](../Edition/P/Hypersurfaces/N/NorthcottCounting.lean#L28-L45)). Equal encodings give the same denominator. Equal residues make the difference of the two numerators $m$ times an integral element $z$.
+
+If $z=0$, the numerators agree and cancelling the common denominator gives the same $x$. If $z\ne0$, some conjugate of $z$ has norm at least $1$. That conjugate of the numerator difference then has norm at least $m$.
+
+But each numerator conjugate is at most $H^2$, since the denominator and the conjugate of $x$ are each at most $H$ ([lines 22–25](../Edition/P/Hypersurfaces/N/NorthcottCounting.lean#L22-L25)). The difference is at most $2H^2<m$. This contradiction closes the nonzero case. The conjugate lower bound for a nonzero integral element is used at its statement.
+
+The count is the size of the encoding target ([lines 46–51](../Edition/P/Hypersurfaces/N/NorthcottCounting.lean#L46-L51)). There are $m$ choices for the denominator. There are $m$ residue choices for each of the $r$ integral basis coordinates. The set therefore has at most $m^{r+1}$ elements.
+
+The second helper chooses the scale ([`exists_nat_between_exp_bounds`](../Edition/P/Hypersurfaces/N/NorthcottCounting.lean#L53-L54)). For $B\ge1$ and $r\ge1$ it takes $m$ to be one more than the floor of $2\exp(B)^2$. The floor gives $2\exp(B)^2<m$ directly.
+
+The same choice satisfies $m\le\exp(B)^4$ ([lines 55–60](../Edition/P/Hypersurfaces/N/NorthcottCounting.lean#L55-L60)), using $\exp B\ge2$. Raising to the power $r+1$ gives at most $\exp(4(r+1)B)$. Since $4(r+1)\le16r^2$ for $r\ge1$, this is at most $\exp(16r^2B)$ ([lines 62–68](../Edition/P/Hypersurfaces/N/NorthcottCounting.lean#L62-L68)).
+
+With $H=\exp B$, the size comparison input supplies exactly the denominator and conjugate bounds the encoding needs. That input remains a hypothesis. The passages above trace only the encoding, its count, and the scale choice.
+
 The assembly is [`P.M40018 48–63`](../Edition/P/Hypersurfaces/F/FormulaClosureAndEffectiveFormResults.lean#L53-L68), `cases_of_input_bound`.
 Its sixteen explicit arguments ending in `ta : TracePairingEmbeddingBound` are consumed in this order:
 
