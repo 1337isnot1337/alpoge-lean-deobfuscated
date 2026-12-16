@@ -433,11 +433,37 @@ The mechanism in one sentence: the large-height estimate gives a genus-only boun
 
 Proved in `P.M69241`: the near-minimal selection (§3.2, complete proof), the private growth lemmas (`twelve_mul_cube_le_growth`, the two nested bounds, iterate monotonicity/addition/multiplication helpers, reading [lines 54–132](../Edition/P/Consequences/N/NearMinimalModelHeightAndGrowthBounds.lean#L54-L132)), and the main assembly (§§3.3–3.6) conditional on its five hypotheses.
 
-Not proved there: `HasGaussianFiltrationModel` existence (hypothesis `hInitialBound`), `hL`/`hK` (the `P.M25834` definitions of §3.1), and `hF : UnrestrictedDenseHeightBound G`, used only as the dense-bound argument to both instantiations. The three supply chains in the full pipeline are as follows. Helper results behind the named inputs stay cited by statement.
+Not proved there: `HasGaussianFiltrationModel` existence (hypothesis `hInitialBound`), `hL`/`hK` (the `P.M25834` definitions of §3.1), and `hF : UnrestrictedDenseHeightBound G`, used only as the dense-bound argument to both instantiations. The three supply chains in the full pipeline are as follows. The initial model helpers are traced below. Helper results behind the remaining named inputs stay cited by statement.
 
 **Initial model.** In `P.M84528`, `hModelDegree : Constructions3 modelDegreeBound` is `hAlpha7 hRegularDualBasis hDifferentialBasis`, and `hModelProp2 : HasGaussianFiltrationModel modelDegreeBound` is `bounded_model_of_differential_model hRegularDualBasis hDifferentialBasis _ hModelDegree` ([lines 252–253](../Edition/P/Consequences/Q/QuantitativeBoundsAssemblyPart2.lean#L252-L253)).
 
 `integral_basis_to_regular_dual_basis` uses the two-chart integral basis and the trace dual criterion. The same criterion gives `differential_basis_of_trace_duality` ([lines 146–149](../Edition/P/Consequences/Q/QuantitativeBoundsAssemblyPart2.lean#L146-L149)).
+
+The trace dual criterion is `trace_dual_denominator_bounds` ([lines 168–170](../Edition/P/Consequences/T/TraceDualityByClearingDenominators.lean#L168-L170)). It applies a local criterion at each irreducible polynomial. That local input is cited by statement.
+
+The reduction around it is proved in full ([lines 141–163](../Edition/P/Consequences/T/TraceDualityByClearingDenominators.lean#L141-L163)). Regularity at every valuation ring gives polynomial traces at each prime.
+
+Clearing denominators prime by prime then puts the trace in the polynomial ring. The denominator step lowers the degree of the denominator at each stage ([lines 35–71](../Edition/P/Consequences/T/TraceDualityByClearingDenominators.lean#L35-L71)).
+
+The other direction splits on the valuation ring. If some irreducible polynomial has valuation below one, the local criterion applies at that prime. A denominator avoiding the prime is cleared first ([lines 117–132](../Edition/P/Consequences/T/TraceDualityByClearingDenominators.lean#L117-L132)).
+
+If no such prime exists, every element lies in the ring ([lines 105–115](../Edition/P/Consequences/T/TraceDualityByClearingDenominators.lean#L105-L115)). Regularity is then direct.
+
+The regular dual basis step is `integral_basis_to_regular_dual_basis` ([lines 63–109](../Edition/P/Consequences/T/TwoChartRegularTraceDualBasis.lean#L63-L109)). It takes the two-chart integral basis and the criterion. Each coefficient `t ^ j * dual l₀` must be regular, with `j + 2 ≤ d l₀`.
+
+Regularity is checked on two charts ([lines 19–37](../Edition/P/Consequences/T/TwoChartRegularTraceDualBasis.lean#L19-L37)). A valuation ring contains `t` or its inverse. On the inverse chart, `-(t ^ 2 * s) • D t⁻¹` equals `s • D t`. So one chart condition covers each ring.
+
+On the finite chart, an integral element expands in the basis `ω`. The trace against `dual l₀` picks out one coefficient ([lines 39–42](../Edition/P/Consequences/T/TwoChartRegularTraceDualBasis.lean#L39-L42)). That coefficient is a polynomial in `t`, times `t ^ j`. The criterion then gives regularity.
+
+On the reciprocal chart, the scaled basis `ω l / t ^ d l` is used instead. The same trace calculation picks out one coefficient. The bound `j + 2 ≤ d l₀` turns it into a polynomial in `t⁻¹` ([lines 54–57](../Edition/P/Consequences/T/TwoChartRegularTraceDualBasis.lean#L54-L57)). The criterion at `t⁻¹` finishes the check.
+
+The differential basis step is `differential_basis_of_trace_duality` ([lines 246–266](../Edition/P/Consequences/R/RegularDifferentialsFromTraceDuality.lean#L246-L266)). It takes the criterion alone. The coefficients `𝓑.s` are linearly independent ([lines 212–227](../Edition/P/Consequences/R/RegularDifferentialsFromTraceDuality.lean#L212-L227)). Powers of the parameter stay independent. The dual family stays independent under the trace pairing.
+
+Every regular coefficient lies in their span. Write it through the dual basis expansion ([lines 31–39](../Edition/P/Consequences/R/RegularDifferentialsFromTraceDuality.lean#L31-L39)). Each trace coordinate is a polynomial in `t`. Its degree plus two is at most `d l`, unless it is zero ([lines 145–179](../Edition/P/Consequences/R/RegularDifferentialsFromTraceDuality.lean#L145-L179)).
+
+The finite chart gives the polynomial. The reciprocal chart gives the degree bound. Basis elements are integral on both charts, after scaling at infinity ([lines 55–97](../Edition/P/Consequences/R/RegularDifferentialsFromTraceDuality.lean#L55-L97)). So each term is a multiple of some `𝓑.s` element ([lines 181–195](../Edition/P/Consequences/R/RegularDifferentialsFromTraceDuality.lean#L181-L195)).
+
+The genus bound follows by counting. Regular differentials map into the span of the coefficients. Multiplication by `D t` is bijective ([lines 229–241](../Edition/P/Consequences/R/RegularDifferentialsFromTraceDuality.lean#L229-L241)). So the genus is at most the number of coefficients. Equality holds once every coefficient is regular.
 
 `hAlpha7` itself is `bounded_model_of_differential_basis` ([line 187](../Edition/P/Consequences/Q/QuantitativeBoundsAssemblyPart2.lean#L187-L187)), of type `RegularDualBasisExistence → DifferentialBasisProperties → Constructions3 modelDegreeBound` ([CurvesProofDependencyStatements line 45](../Edition/P/Consequences/C/CurvesProofDependencyStatements.lean#L45-L45)).
 
