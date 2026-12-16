@@ -1120,6 +1120,312 @@ This proves the framework statement with all of its conjunctions, under the comm
 See [reading polynomial_closure_properties2](../Edition/P/AdditionalResults/Q/QuantitativePolynomialClosure.lean#L180-L202) and [reading framework specification](../Edition/P/AdditionalResults/B/BoundedPolynomialAndFieldStatements.lean#L30-L38).
 The later ideal and fibre arguments can consequently use closure under these operations without introducing new arithmetic hypotheses.
 
+### Extending bounded polynomial tests and choosing bounded points in fibres
+
+The arithmetic framework uses agreement on bounded polynomial equations rather than equality of full evaluation kernels.
+Its extension theorem w126738, specified in [P.M89610 36–39](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M89610.lean#L36-L39), is proved by w444515 in P.M41905.
+Write $F=\overline{\mathbb Q}$ and let $K/F$ be a field extension.
+For a polynomial $P$ over $F$, use $\mathcal B_g(P)$ for the degree and exceptional-coefficient predicate v071449.
+The equivalence of tuples $z,z'$ at size $g$, denoted here by $z\sim_g z'$, means
+$$
+P(z)=0\ \Longleftrightarrow\ P(z')=0
+\quad\text{for every }P\text{ satisfying }\mathcal B_g(P).
+$$
+The tuples can lie in different extensions of $F$.
+The equivalence is preserved by field embeddings, is symmetric and transitive, and can be weakened by reducing $g$.
+A subset of a tuple space is invariant at size $g$ if membership passes from any member to every size-$g$ equivalent tuple in that space.
+This is the predicate w673381.
+The separate valuation equivalence w734571 compares the order of the values of every pair of bounded polynomials, not just their vanishing.
+The conclusion of w126738 concerns finite index sets $\sigma,\kappa$ with $|\sigma|+|\kappa|\le g$.
+The target field in the extension conclusion is algebraically closed, while the source field need not be.
+See [reading framework statements](../Edition/P/AdditionalResults/B/BoundedPolynomialAndFieldStatements.lean#L26-L43).
+
+#### Passing between the two arithmetic size predicates
+
+The imported comparison framework has its own coefficient predicate, w399838.w123946.
+A coefficient $c$ satisfies this predicate at $R$ when a nonzero polynomial $p\in\mathbb Z[X]$ satisfies
+$$
+p(c)=0,\qquad \deg p\le R,\qquad |p_j|\le R\quad\text{for all }j.
+$$
+The exceptional-number predicate w536022 instead requires a degree bound $g$ and a sum of absolute values of coefficients bounded by $2^g$.
+These are not identical size conventions.
+The first pair of lemmas in [P.M42425 11–22](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M42425.lean#L11-L22) compares them in both directions.
+For w637391, a polynomial witnessing the imported predicate at $g$ has at most $g+1$ coefficients, so its coefficient sum is at most $g(g+1)$.
+The source uses the conversion theorem w324344 to put the resulting algebraic number in the exceptional set at $g+2$.
+For w661304, start with the witnessing polynomial of an exceptional algebraic number at $g$.
+Each coefficient in the support is bounded by the sum of absolute values of coefficients.
+A coefficient outside the support is zero.
+The estimate $2^g\le U(1,g)$ and $g\le U(1,g)$ therefore give the imported predicate at $U(1,g)$.
+It is the very same integer polynomial that witnesses this implication.
+
+The comparison of the polynomial predicates also needs descent of coefficients.
+In [P.M41350 28–42](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M41350.lean#L28-L42), evaluation of an integer polynomial commutes with a field embedding, so the imported coefficient predicate holds for a scalar exactly when it holds for its image.
+Mapping coefficients preserves the support and total degree, since the field embedding is injective.
+If $k$ is algebraically closed of characteristic zero, an element of an extension $K$ satisfying the imported predicate is in the image of $k$.
+Indeed the nonzero witnessing polynomial over the integers remains nonzero over $k$ by characteristic zero.
+It splits over $k$, and every root in $K$ comes from a root in $k$.
+Applied coefficient by coefficient, this also shows that a polynomial satisfying the imported predicate over $K$ comes from a polynomial over $k$.
+The proof uses membership in the range of coefficient mapping, not a choice of a ring homomorphism $K\to k$.
+
+For differences of polynomials the imported bound in [P.M41350 18–26](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M41350.lean#L18-L26) is $\operatorname{ack}(4,g+18)$.
+The coefficient estimate is obtained by multiplication by $-1$ and addition in its own arithmetic calculus.
+The polynomial's total degree is bounded by the maximum of the two input degrees.
+The comparison w236842 in [P.M42425 23–29](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M42425.lean#L23-L29) gives
+$$
+\operatorname{ack}(4,g+18)+2\le U(2,g).
+$$
+It uses two strict increases of the second argument, from $g+18$ to $g+19$ and then to $g+20$.
+The value at $g+20$ is bounded by $\operatorname{ack}(6,U(1,g))$, which fits into $U(2,g)$.
+The extra two in the inequality is needed for conversion back to the exceptional-number predicate.
+
+The assembly w384329, [P.M42425 31–54](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M42425.lean#L31-L54), supplies equality and valuation comparison extension in the imported framework.
+For equality the comparison parameter has type Unit and the test on two values is equality.
+For the valuation comparison the parameter is a proper valuation subring $O\ne\top$, and the test is $v_O(x)\le v_O(y)$.
+The latter uses the valuation extension theorem with its hypotheses of properness for both subrings.
+The bounded-fibre input for equality is supplied in an uncountable algebraically closed field.
+Its one-variable ingredient w690790 in [P.M41350 10–17](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M41350.lean#L10-L17) takes the complement of the finite union of roots of the nonzero polynomials in a finite test family.
+All points of this complement agree on which polynomials of the family vanish: only zero polynomials do.
+The complement is uncountable because the field is uncountable and the root union is finite.
+It also contains a natural-number scalar among the first one more than the cardinality of the root union, since characteristic zero makes those scalars distinct.
+
+For the conversion of set invariance, first assume a subset $S$ of $K^\sigma$ invariant under size-$g$ vanishing tests over $F$.
+If two tuples agree on imported equality tests at $U(2,g)$, compare a polynomial $P$ of size $g$ over $F$ to zero.
+The source enlarges the parameter to $g+1$ so that the zero polynomial also satisfies the coefficient bound.
+It renames the coordinates through the finite-coordinate equivalence and maps coefficients into $K$.
+The preceding comparison bounds these imported polynomials by $U(1,g+1)\le U(2,g)$.
+Hence agreement on the imported tests gives agreement on the original vanishing tests and transfers membership of $S$.
+
+Conversely assume $S$ invariant under imported equality tests at $g$.
+For two imported size-$g$ polynomials $P,Q$ the equality of their values is vanishing of $P-Q$.
+The difference bound and the coefficient-descent lemma lift $P-Q$ to a polynomial over $F$.
+Its size in the exceptional-number convention is at most $\operatorname{ack}(4,g+18)+2$.
+After renaming, it satisfies the bound $U(2,g)$.
+Agreement on the original vanishing tests at this enlarged bound therefore gives agreement on every imported equality test at $g$.
+This proves the other set-invariance implication.
+Both comparisons retain the shift in parameter; they do not identify the two notions at the same size.
+See [reading equality and valuation consequences](../Edition/P/AdditionalResults/E/EqualityAndValuationFrameworkBounds.lean#L16-L59).
+
+#### A common field and the algebraic witnesses
+
+The first two lemmas in [P.M41905 12–28](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M41905.lean#L12-L28) construct a common field for two extensions $L,L'$ of a field $k$.
+The tensor product $L\otimes_k L'$ is nontrivial by injectivity of the inclusion from $L$.
+Take a maximal ideal $\mathfrak m$ of that tensor product and its quotient field.
+The algebraic closure
+$$
+\Omega=\overline{(L\otimes_k L')/\mathfrak m}
+$$
+has algebra homomorphisms from both $L$ and $L'$ by composition with the tensor inclusions.
+As homomorphisms of fields, they are injective.
+The tensor product itself need not be a domain.
+When $k=F$, apply the same construction once more, with the common field and $\mathbb C$.
+The complex field has an $F$-algebra structure by algebraic closedness.
+The composite embeds $\mathbb R$ as a set in the new field, so the common algebraically closed field is uncountable.
+The two original embeddings are composed with its inclusion.
+This construction is distinct from the common-field input w710439 that additionally realizes every prime evaluation kernel.
+
+The eventual-boundedness facts w147368 and w351792 are in [P.M41905 30–44](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M41905.lean#L30-L44).
+Every $c\in F$ is algebraic over the integers, by passage from $\mathbb Q$ to its fraction-ring presentation.
+Choose a nonzero integer polynomial with root $c$ and convert it to a one-variable multivariate polynomial.
+Every sufficiently large $R$ bounds its degree and the sum of absolute coefficient values.
+In particular that sum is at most $2^R$.
+Thus $c$ is exceptional at every sufficiently large parameter.
+For a polynomial over $F$, combine the degree bound, eventual boundedness of zero, and eventual boundedness of every coefficient in its finite support.
+The resulting common eventual bound controls all coefficients, including those outside the support.
+This assertion is eventual rather than a uniform quantitative bound for an arbitrary given polynomial.
+It will be used only for a finite family of fixed coordinate equations below.
+
+Define the bounded algebraic witness predicate w987681 in [P.M41905 46–47](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M41905.lean#L46-L47).
+For a parameter tuple $a$ and an element $b$, it asks for a polynomial $P(X,Z)$ over $F$ of size $g$ such that
+$$
+P(a,b)=0,\qquad \exists t\quad P(a,t)\ne0.
+$$
+The second requirement is essential: it says that the polynomial after specializing $X=a$ is not identically zero as a function of the last coordinate.
+A relation that vanishes for every last coordinate would give no algebraicity of $b$ over the parameter field.
+
+In w987681.v377363, let $j:E\to\Omega$ be an embedding of an algebraically closed extension $E/F$, and suppose the parameters are $j\circ z$ for $z\in E^\sigma$.
+Map the polynomial $P$ to $E[Z]$ by evaluating the parameter variables at $z$ and keeping the last variable as the indeterminate.
+Call the result $p$.
+For every $t\in\Omega$, evaluation of $p$ along $j$ agrees with $P(j\circ z,t)$.
+This is an equality of algebra homomorphisms proved on the two blocks of variables.
+The witness $t$ makes $p$ nonzero, and the relation at $b$ makes $b$ algebraic over the embedded field $E$.
+The minimal polynomial over the algebraically closed field $E$ has degree one.
+Consequently there is $c\in E$ with $j(c)=b$.
+No assumption that the ambient field $\Omega$ is algebraic over $E$ is used.
+
+In the empty parameter case, w987681.small in [P.M41905 58–69](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M41905.lean#L58-L69) applies the preceding descent with $E=F$.
+Write $b=\iota(c)$.
+Rename the single last variable of the witness polynomial to the Unit variable.
+The witness of nonvanishing at another element implies this renamed polynomial is nonzero, since renaming is injective.
+Its evaluation at $c$ is zero by compatibility with the embedding.
+At $1\le g$ the renaming preserves the polynomial size.
+The polynomial-closure theorem w316072 converts this nonzero algebraic-coefficient relation into an integer relation of size $U(1,g)$.
+Thus $c$ is exceptional at $U(1,g)$.
+The proof yields a quantitative bound on the descended scalar, not merely that $b$ is algebraic.
+See [reading common fields, eventual bounds and witnesses](../Edition/P/AdditionalResults/B/BoundedTupleEquivalenceExtension.lean#L18-L75).
+
+#### Extending tests within a common field
+
+The subtraction lemma v121055 in [P.M41905 71–79](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M41905.lean#L71-L79) uses the polynomial-closure input, this time in the exceptional-coefficient convention.
+Assume $|\sigma|+2\le g$ and $\mathcal B_g(P),\mathcal B_g(Q)$.
+The constant polynomial $-1$ has the required coefficient bound at $g$.
+Form $(-1)Q$ by the product clause for a two-entry family at $g$.
+The result satisfies $\mathcal B_{U(1,g)}$.
+Then form the sum $P+(-1)Q$ by the sum clause at the enlarged parameter.
+The two applications of closure give $\mathcal B_{U(2,g)}(P-Q)$, using the hierarchy equality for the two successive applications.
+The $+2$ in the cardinality bound counts the two indices in $\mathrm{Fin}\,2$ for each operation. The set of polynomial variables stays the same.
+
+The next lemmas in [P.M41905 81–116](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M41905.lean#L81-L116) transport the two comparison conventions for an algebraically closed ambient field $\Omega$.
+The map up sends a polynomial of original size $g$ over $F$ to an imported-size-$U(1,g)$ polynomial over $\Omega$.
+It preserves total degree and uses the coefficient conversion in w864303.
+The map in v105279 works in the reverse direction.
+For every coefficient of an imported-size-$g$ polynomial $P$ over $\Omega$, choose its preimage in $F$ exceptional at $g+2$ by w864303.
+Reconstruct $Q$ from those chosen coefficients on the support of $P$.
+The coefficient map takes $Q$ to $P$ by the support expansion formula.
+Since the coefficient map is injective, equality of mapped coefficients proves that the reconstructed coefficients agree with the chosen ones even outside the support.
+Total degree is preserved by the map.
+The parameter $U(1,g)$ bounds $g+2$ and the original degree, so $\mathcal B_{U(1,g)}(Q)$ holds.
+
+The evaluation identity w201548 commutes this coefficient map with evaluation in the imported finite-coordinate presentation.
+For any imported comparison relation $r$ on the values of two polynomials, w607116 therefore takes imported equivalence at $U(1,g)$ and yields agreement of $r$ on every pair of original-size-$g$ polynomials.
+The converse w416153 takes agreement of $r$ on every original-size-$U(1,g)$ pair and yields imported equivalence at $g$.
+It uses the two coefficient descents just proved.
+For the equality comparison specifically, w689211 starts with imported equivalence at $U(2,g)$.
+Compare $P$ to zero after increasing its parameter to $U(1,g)$.
+This gives $z\sim_g z'$.
+The equivalence conclusion is only about vanishing of the original bounded polynomials.
+See [reading transport of comparisons](../Edition/P/AdditionalResults/B/BoundedTupleEquivalenceExtension.lean#L77-L122).
+
+The tuple type in the following extension lemmas is the function space $\sigma\to\Omega$ equipped with the identity finite-coordinate chart.
+For valuation comparison, w914126 in [P.M41905 123–129](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M41905.lean#L123-L129) starts with proper valuation subrings $O,O'$ and agreement of all size-$U(3,g)$ original valuation comparisons for $z,z'$.
+The imported extension input is applied at $U(1,g)$, which is at least $65536$ and bounds the two index-set cardinalities.
+Its required stronger imported equivalence is obtained by the reverse transport w416153 and the hierarchy comparison
+$$
+U(1,A_{\rm imp}(1,U(1,g)))\le U(3,g),
+$$
+where $A_{\rm imp}$ denotes the imported hierarchy.
+The additional tuple $w$ can then be extended to a tuple $w'$ on the other side.
+The imported agreement on the combined tuples transports by w607116 to agreement on original size-$g$ valuation comparisons.
+The valuations are not required to have a common value group; only the truth values of their order comparisons are transported.
+
+For equality extension, w389736 in [P.M41905 130–139](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M41905.lean#L130-L139) starts with $z\sim_{U(6,g)}z'$.
+Apply the imported equality extension at $U(2,g)$.
+The reverse comparison transport requires agreement on pairs of original polynomials at a bound at most $U(4,g)$, since
+$$
+U(1,A_{\rm imp}(1,U(2,g)))\le U(4,g).
+$$
+For two such polynomials, equality of their values is equivalent to vanishing of their difference.
+The subtraction lemma bounds the difference by $U(2,U(4,g))$, which is at most $U(6,g)$.
+The size assumption on $z,z'$ consequently supplies the required comparison agreement.
+The imported extension returns a tuple $w'$ with equality agreement on the enlarged coordinate space at its output parameter.
+Apply w689211 to get
+$$
+(z,w)\sim_g(z',w').
+$$
+This lemma is initially within one algebraically closed field, not yet the cross-field conclusion of w126738.
+See [reading valuation and equality extensions](../Edition/P/AdditionalResults/B/BoundedTupleEquivalenceExtension.lean#L129-L145).
+
+#### Invariant fibres and finite algebraic approximations
+
+Let $\Omega$ now be uncountable and algebraically closed. Take a size-$g$ invariant set $S$ with $|\sigma|+|\kappa|\le g$ and suppose $(a,b)\in S$.
+The fibre lemma w644784 in [P.M41905 141–153](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M41905.lean#L141-L153) applies the imported bounded-fibre input at $U(2,g)$.
+The same fixed parameter $a$ is used throughout the fibre.
+Agreement of imported equality tests at the chosen parameter yields original vanishing agreement by w689211.
+Therefore the original invariance assumption supplies the imported invariance hypothesis.
+The first conclusion is a tuple $b'$ in the fibre with an imported bounded-algebraicity witness for each coordinate $b'_j$.
+If the fibre is countable, each coordinate of the given $b$ has such a witness, and the theorem bounds the natural-number cardinality of the fibre.
+In particular the second conclusion is not asserted for an arbitrary infinite uncountable fibre.
+
+For each witness polynomial over $\Omega$ the reverse coefficient transport v105279 produces a polynomial over $F$.
+The two evaluation conditions are preserved by mapping coefficients, so the relation and the nonzero test at another last coordinate survive.
+The quantitative comparison bounds the resulting witness predicate w987681 at $U(5,g)$.
+The imported count bound $A_{\rm imp}(2,U(2,g))$ is at most $U(4,g)$.
+Hence
+$$
+\begin{gathered}
+\exists b'\colon (a,b')\in S,\quad
+\forall j\ w987681(U(5,g),a,b'_j),\\
+S_a\text{ countable}\ \Longrightarrow\
+\left(\forall j\ w987681(U(5,g),a,b_j)\right)
+\ \land\ \operatorname{Set.ncard}(S_a)\le U(4,g).
+\end{gathered}
+$$
+Here $S_a=\{v:(a,v)\in S\}$.
+Finiteness matters because `Set.ncard` returns zero on infinite sets.
+In [P.M72662 63–68](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M72662.lean#L63-L68) the proof embeds this countable fibre into tuples of roots drawn from a finite set.
+The product estimate in [P.M92392 7–12](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M92392.lean#L7-L12) proves finiteness and bounds the cardinality of the whole fibre.
+
+The auxiliary empty-block lemma w331618 in [P.M41905 155–157](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M41905.lean#L155-L157) takes a size-$g$ invariant subset of $\Omega^\sigma$.
+Its pullback to the tuple space indexed by $\varnothing\sqcup\sigma$ is invariant at $g+1$.
+To transfer each bounded test, rename its variables by the second inclusion.
+This inclusion is injective and preserves the coefficient bound at the enlarged positive parameter.
+Evaluation after renaming agrees with evaluation on the original tuple.
+The source keeps the extra one in the size.
+
+For v749107 in [P.M41905 159–168](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M41905.lean#L159-L168), take any tuple $z$ in an extension $\Omega/F$ with $|\sigma|\le g$.
+Embed $\Omega$ into a common uncountable algebraically closed field $E$ by w641148.
+In $E$, consider the set of tuples that are size-$g$ equivalent to $z$.
+It is invariant by transitivity and contains the image of $z$.
+Use the empty-block lemma and the existential part of w644784 at parameter $g+1$.
+This yields a tuple $b$ of the same size-$g$ equivalence class, each of whose coordinates has a witness over the empty parameter tuple at $U(5,g+1)$.
+Apply w987681.small to each coordinate.
+The witnesses descend to $a_i\in F$ exceptional at
+$$
+U(1,U(5,g+1))\le U(7,g).
+$$
+The equality $b=\iota\circ a$ and preservation of equivalence under field embeddings give $z\sim_g a$.
+Thus the bounded algebraic tuple need not realize the full evaluation kernel of $z$.
+It realizes precisely the bounded equivalence required by the theorem.
+See [reading invariant fibres and bounded points](../Edition/P/AdditionalResults/B/BoundedTupleEquivalenceExtension.lean#L147-L174).
+
+#### Assembly over different fields and the finite-set conclusion
+
+The final theorem w444515, [P.M41905 170–205](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M41905.lean#L170-L205), gathers four conclusions.
+For the first, take an arbitrary source field $L/F$, an algebraically closed target field $K/F$, tuples $z,z'$ in these fields, respectively, and $w$ in the source field.
+Assume $z\sim_{U(9,g)} z'$.
+Embed both fields into a common uncountable algebraically closed field $\Omega$ using w641148.
+Within that field apply w389736 at the weaker hypothesis $U(6,g)$.
+The output is a combined tuple with the target parameter block and some additional tuple in $\Omega$ agreeing with $(z,w)$ at size $g$.
+It is not yet an additional tuple in $K$.
+Use the invariant set in $\Omega$ of tuples equivalent to the image of $(z,w)$.
+In its fibre over the image of $z'$ the existential witness conclusion of w644784 gives another tuple with each additional coordinate bounded algebraic over that fixed parameter block.
+Since $K$ is algebraically closed, the descent lemma w987681.v377363 places each of these coordinates in the image of $K$.
+Choose their preimages $w'_j$ in $K$.
+Compatibility with both embeddings and transitivity of bounded equivalence give $(z,w)\sim_g(z',w')$ in the original fields.
+
+The second conclusion follows directly from v749107, enlarging the coefficient bound $U(7,g)$ to $U(9,g)$.
+For the third, take a finite size-$g$ invariant subset $S$ of $F^\sigma$.
+Embed $F$ in an uncountable algebraically closed field $\Omega$.
+Let $S^*$ be the set of tuples in $\Omega^\sigma$ size-$g$ equivalent to at least one member of $S$.
+The image of $S$ is contained in $S^*$.
+For the reverse inclusion, fix $b\in S^*$.
+Choose a common sufficiently large parameter $R\ge g$ bounding every polynomial
+$$
+X_i-c_i\qquad(c\in S,\ i\in\sigma)
+$$
+in the original coefficient convention.
+Such a parameter exists by w351792 and finiteness of the family.
+The theorem v749107 gives $a'\in F^\sigma$ with $a'\sim_R b$.
+Since $b$ is equivalent at $g$ to some member of $S$ and $R\ge g$, invariance puts $a'$ in $S$.
+Its own coordinate polynomials $X_i-a'_i$ thus belong to the chosen bounded family at $R$.
+They vanish at $a'$, so they vanish at $b$ by the size-$R$ agreement.
+Therefore $b_i=\iota(a'_i)$ for every $i$.
+This proves $S^*=\iota(S)$, not just a bound on the number of representatives of equivalence classes.
+The eventual parameter $R$ is eliminated from the final estimates.
+
+Now $S^*$ is finite and hence countable, since the map from $S$ is injective.
+Use w331618 and the countable-fibre part of w644784 with the empty parameter block at $g+1$.
+For a nonempty $S$ choose any member to apply the countable-fibre conclusion; the empty case has cardinality zero.
+The bound on the whole fibre is $U(4,g+1)$, which the source enlarges to $U(9,g)$.
+By the image equality and injectivity this is also a bound on $|S|$.
+For every member and each coordinate, the countable-fibre conclusion also gives an empty-parameter witness at $U(5,g+1)$.
+The small-witness lemma puts its preimage in $F$ in the exceptional set at $U(1,U(5,g+1))$.
+Enlarging to $U(9,g)$ proves the required coefficient bound for every member of $S$, not only some chosen representative.
+Finally the fourth conclusion is w914126 with the stronger input valuation parameter $U(9,g)$ weakened to $U(3,g)$.
+This completes all four clauses of w126738.
+The framework assembly P.M69090 38 supplies the two previously proved inputs w864303 and w316072 to w444515.
+See [reading equivalence_extension_of_closure](../Edition/P/AdditionalResults/B/BoundedTupleEquivalenceExtension.lean#L176-L211).
+The following ideal and bounded-linear-relation arguments use this extension theorem to transport vanishing conditions on finite tests across fibres.
+
 ### How the height input reaches the three conclusions
 
 The intermediate assembly in [P.M93940 20–34](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M93940.lean#L20-L34) is a chain of applications of earlier theorems. Its single explicit height input in the final declaration is `w085426 : v805736`, the alternative of [P.M16746 26–28](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M16746.lean#L26-L28) (reading name `ExceptionalOrBoundedHeight`). The table traces how this height alternative enters the final point count. It lists direct calls within P.M93940 only.
