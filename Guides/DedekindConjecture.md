@@ -57,6 +57,121 @@ Two ingredients matter. The trivial character over $E$ gives its zeta function (
 Induction to $\mathbb Q$ preserves the series by grouping terms with matching powers of ideal norms (`P.M62316 82–96`).
 All that remains is to construct the right characters.
 
+### Tracing the analytic package (`P.M13345`, `P.M29016`, `P.M81545`)
+
+The three steps below are theorems in the quoted modules, except for one
+explicit hypothesis: `w165825`, the Artin meromorphy statement for **all**
+finite-dimensional representations. [`artinMeromorphyStatement`](../Edition/P/Zeta/A/ArtinLFunctionStatements.lean#L53-L56)
+(`P.M58662 47–50`) says that every such $\rho$ has `hasArtinPoleOrder`:
+valid local Euler factors $P_v$ exist at every $v$, and for every such
+choice there is a differentiable $f$ whose product of inverse Euler
+factors has limit $f(s)/(s-1)^{\dim V^G}$ on $\Re s>1$
+([`hasArtinPoleOrder`](../Edition/P/Zeta/A/ArtinLFunctionStatements.lean#L46-L51),
+`P.M58662 40–45`). Nothing in `P.M13345`, `P.M29016`, or `P.M81545` proves
+`w165825`; `w621281` below takes it as the argument `h`.
+
+**Additivity and subtractivity on $\Re s>1$.**
+[`logL_sub`](../Edition/P/Zeta/D/DedekindZetaQuotients.lean#L66-L75)
+(`P.M13345 60–69`) proves
+$\mathcal L(\varphi-\psi,s)=\mathcal L(\varphi,s)-\mathcal L(\psi,s)$, and
+[`logL_add`](../Edition/P/Zeta/D/DedekindZetaQuotients.lean#L77-L84)
+(`P.M13345 71–78`) proves the analogous identity for $+$, both under the
+single hypothesis $1<\Re s$ (the `Log` section variables at
+`P.M13345 58` are only number fields $K\subseteq L$; no Galois hypothesis
+is used). Neither proof works term-by-term directly. Each first rewrites
+the pointwise sum or difference as a finite linear combination over
+`Bool`: coefficients `if b then 1 else -1` for subtraction
+(`P.M13345 62–66`), coefficients identically $1$ for addition
+(`P.M13345 73–76`), closed by `Fintype.sum_bool` (and
+`sub_eq_add_neg` for subtraction). The rewrite then applies the upstream
+proved lemma
+[`artinLogSeries_linear_sum`](../Edition/P/Zeta/A/ArtinLogSeriesAnalyticBounds.lean#L182-L190)
+(`P.M24581 176–184`) with $S=\mathrm{Finset.univ}$ on `Bool`. That lemma
+uses termwise linearity of the local terms
+([`artinLogTerm_linear_sum`](../Edition/P/Zeta/A/ArtinLogSeriesAnalyticBounds.lean#L60-L66),
+`P.M24581 54–60`, itself resting on linearity of the Frobenius average at
+`P.M24581 43–52`) and
+[`summable_artinLogTerm`](../Edition/P/Zeta/A/ArtinLogSeriesAnalyticBounds.lean#L177-L180)
+(`P.M24581 171–174`) to interchange the finite sum with the `tsum` — this
+interchange is exactly where $1<\Re s$ is consumed, via
+`Summable.tsum_finsetSum` and `tsum_mul_left` (`P.M24581 182–184`).
+Simplifying the two-element `Bool` sum recovers the claimed difference or
+sum, with the sign of $\mathcal L(\psi,s)$ negative in the first case
+(`P.M13345 67–69`, `77–78`).
+
+**From the Artin input to an entire exponential when $V^G=0$.**
+The bridge is the proved theorem
+[`hasProd_inv_euler_factors_eq_exp`](../Edition/P/Zeta/A/ArtinEulerProductIdentity.lean#L47-L55)
+(`P.M81545 41–49`): for `[IsGalois K L]`, a representation $\rho$, local
+factors $P$ satisfying $w969198\ \rho\ v\ (P\ v)$ at every $v$, and
+$1<\Re s$, the same inverse Euler factors have product limit
+$\exp\mathcal L(\chi_\rho,s)$. Its proof chooses the data in each Euler
+factor (`P.M81545 47`), establishes the factorwise identity to
+$\exp$ of the local $j$-sum (`key`, `P.M81545 48–49`), and closes with
+the exponential-of-partial-sums product at `P.M81545 74–76`; the
+trace–determinant identity and the inertia-trace identification used
+inside `key` (`P.M81545 63–72`) are upstream inputs at those call sites,
+not hypotheses of the statement.
+[`exp_logL_entire_of_no_invariants`](../Edition/P/Zeta/D/DedekindZetaQuotients.lean#L103-L114)
+(`w621281`, `P.M13345 97–108`) now combines the two halves of `h`:
+`obtain ⟨hex, hP⟩ := h ℚ M W ρ` (`P.M13345 102`) takes existence of the
+$P_v$ from the first half, `choose P w403388 using hex`
+(`P.M13345 103`) fixes such a choice, and
+`obtain ⟨f, hf, w728137⟩ := hP P w403388` (`P.M13345 104`) takes the
+differentiable $f$ from the second half. For $1<\Re s$, `w728137 s hs`
+(`P.M13345 106`) gives a `HasProd` of the inverse Euler factors with
+limit $f(s)/(s-1)^{\dim V^G}$. The hypothesis
+`h0 : Module.finrank ℂ ρ.invariants = 0` (`P.M13345 99`) is rewritten at
+`P.M13345 107` by `pow_zero` and `div_one`, turning that limit into
+$f(s)$ itself — this is the only place $V^G=0$ is used, and the exponent
+is exactly $\dim V^G$, not an estimate. The same product has limit
+$\exp\mathcal L(\chi_\rho,s)$ by `w434123`, so the final term
+`(v335278.w434123 ρ P w403388 hs).unique h1` (`P.M13345 108`) applies
+`HasProd.unique` to equate the two limits, in the direction
+$\exp\mathcal L(\chi_\rho,s)=f(s)$ stated at `P.M13345 100–101`.
+
+**The trivial character gives $\zeta_E$, and induction writes it over $\mathbb Q$.**
+[`exp_artinLogSeries_trivial_eq_dedekindZeta`](../Edition/P/Zeta/T/TrivialCharacterDedekindZeta.lean#L116-L125)
+(`w298242`, `P.M29016 110–119`) proves, for `[IsGalois K L]` and
+$1<\Re s$, that $\exp\mathcal L(\mathbf 1,s)=\zeta_K(s)$ — note this
+direction, opposite to its later use. The helpers are all proved in the
+same module: the Frobenius pair set is finite (`P.M29016 22–27`); it is
+nonempty because a prime $Q$ over $v$ exists and an arithmetic
+Frobenius $\sigma$ exists there, with $(\,Q,\sigma^j)$ satisfying the
+pair congruence for every $j$ (`P.M29016 46–78`, using invariance of the
+ring of integers at `P.M29016 29–44`); hence the average of the constant
+function $1$ over a nonempty finite set is $1$
+([`averageFrobeniusValue_one`](../Edition/P/Zeta/T/TrivialCharacterDedekindZeta.lean#L86-L94),
+`P.M29016 80–88`). With that value, each local $j$-series is the Taylor
+series of $-\log(1-N^{-s})$ for $N=\mathrm{absNorm}(v)\ge2$
+([`hasSum_neg_log_one_sub_cpow`](../Edition/P/Zeta/T/TrivialCharacterDedekindZeta.lean#L96-L110),
+`P.M29016 90–104`; the bound $\|N^{-s}\|<1$ uses $1<\Re s$ at
+`P.M29016 94–96`), assembled at `P.M29016 113–119`. The theorem then
+closes by grouping primes as ideals (`P.M29016 120–128`), citing the
+upstream product identity for $\exp$ of the $-\log$ sum at
+`P.M29016 126` as an input.
+[`dedekindZeta_eq_exp_logL`](../Edition/P/Zeta/D/DedekindZetaQuotients.lean#L88-L94)
+(`w579001`, `P.M13345 82–88`) rewrites $\zeta_K$ backwards by `w298242`
+(`P.M13345 86`), then `congr 1` reduces the goal to equality of the two
+series, closed by `(series_induction_eq … hs).symm` at `P.M13345 88` —
+using, without repeating it here, the regrouping theorem traced in the
+passage translation below, with the constant function $\varphi\equiv1$
+for which the pullback to the fixing subgroup is definitionally
+constant. Thus $\zeta_E(s)=\exp\mathcal L(\pi_{H_E},s)$ on $\Re s>1$.
+The intermediate-field form
+[`dedekindZeta_intermediate_eq_exp`](../Edition/P/Zeta/D/DedekindZetaQuotients.lean#L96-L101)
+(`w903744`, `P.M13345 90–95`) adds only `[Algebra M₀ M]` with
+`[IsGalois ℚ M]`: `IsGalois.tower_top_of_isGalois ℚ K M` supplies
+`[IsGalois K M]` (`P.M13345 94`), and `fixing_subgroup_eq_embedded`
+identifies the two fixing subgroups (`P.M29580 51–54`).
+
+In short: `w165825` is a hypothesis; `logL_add`/`logL_sub`, `w434123`
+(modulo its internal trace–determinant inputs), `w298242` (modulo the
+cited $\exp$–product identity), and `w579001`/`w903744` (modulo
+`series_induction_eq`) are the proved theorems that turn it into the
+entire $\exp\mathcal L(\chi_\rho,s)=f(s)$ and into
+$\zeta_E(s)=\exp\mathcal L(\pi_{H_E},s)$.
+
 ## Functions on cosets
 
 `P.M70825 15–29` uses right translation $(R_x f)(g)=f(gx)$ on functions $G\to\mathbb C$.
