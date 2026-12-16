@@ -179,6 +179,33 @@ Finally `P.M87023 9–33` proves $Y\le(15\delta d)^{10}$ and reserves powers for
 
 The final step in `Statements.EffectiveMordellDefinitions 25–45` translates the smooth curve structures and applies the geometric-to-divisor implication to the hypothesis of `JointStatement`. The bound stays unchanged.
 
+## Unpacking the final assembly: nine free identifications, then two theorems
+
+The public statement is not proved directly; it is *translated*, and the translation carries no
+mathematical content. [`definitions_eq`](../Edition/Statements/EffectiveMordellDefinitions.lean#L18-L28)
+is a nine-fold conjunction proved by nine `rfl`s: `absoluteLogHeight = ht`,
+`AlgebraicNumbers = AlgNumbers`, `Place = FunctionFieldPlace`, `Genus = Genus2`,
+`HasLargeHeight = IrreducibleWithGenusAtLeastTwo`, `Plane = GenusTwoOrMoreCoordinateBound`, and
+`formsOn = formsOn2`, `constants = constants2`, `localRing = localRing2`. No height, place, or
+genus changes meaning in transit. Only the structure carrying a smooth curve is renamed, by
+[`toProofSmoothCurve`/`toStatementSmoothCurve`](../Edition/Statements/EffectiveMordellDefinitions.lean#L30-L39),
+which rebuild `SmoothCurve` from the same `X`, `hom`, `smooth`, `proper`, `integral` fields with
+`genus2 = genus` (`inverse`); [`model`](../Edition/Statements/EffectiveMordellDefinitions.lean#L42-L47)
+then republishes the same `x, y` and the same four clauses under the renamed structure.
+
+The two substantive inputs meet in [`target_matches`](../Edition/Statements/EffectiveMordellProved.lean#L20-L30):
+`Statement` (= `Plane ∧ PlaneGenus`, [`Statements/EffectiveMordell`](../Edition/Statements/EffectiveMordell.lean#L106-L107))
+is identified by `and_congr` with the conjunction of the *types* of
+`EffectiveMordell2.plane_curve_coordinate_height_bound` and `SmoothCurveData.plane_genus_comparison`,
+matched by `type_of%` rather than by name — which is why the second theorem of the same short
+name in namespace `EffectiveMordell3`, with different exponent bookkeeping, does not interfere.
+`published_result` supplies those two theorems, and `row` derives `JointStatement` in one step:
+`((h.2 _).2 hG)` sends the geometric hypothesis backwards through `PlaneGenus` to
+`HasLargeHeight`, and `h.1` applies the plane bound
+([`row`](../Edition/Statements/EffectiveMordellDefinitions.lean#L49-L50)). The genus half is
+discharged in one line in [`ShafarevichFinalCorollaries`](../Edition/P/Curves/S/ShafarevichFinalCorollaries.lean#L12-L16):
+`plane_genus_comparison := plane_genus_of_curve_comparison effective_height_results`.
+
 To inspect the genus comparison, locate [MIT source](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) part 4 using the [source inventory](../CONTRIBUTING.md#trace-the-mathematics).
 
 ```sh
