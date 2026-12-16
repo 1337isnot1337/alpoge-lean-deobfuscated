@@ -208,6 +208,204 @@ uses $0\le q\le1$ to discard the extra two powers in $n=12T^2r+2$.
 They [ensure $n\ge2$](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L204-L209)
 when the proof applies the estimate to $XYF$.
 
+### Why the first alternative is admissible: three facts about a binomial tail
+
+The auxiliary estimate itself does not state admissibility as
+$Dq^n\le1$. It uses a binomial tail. For natural $n$ and real $s$ put
+
+$$
+B_n(s)=\sum_{i=0}^{n-1}\binom{2n-1}{n+i}s^{n+i}(1-s)^{n-1-i},
+$$
+
+which is [`binomialUpperTail`](../Edition/P/Roth/A/AdmissibleKappaFormBoundsCopy.lean#L16-L17)
+(`w027890`, `P.M21204 10–11`). For $0\le s\le1$ it is the probability of at least
+$n$ successes in $2n-1$ independent trials with success probability $s$.
+The [binomial form of admissibility](../Edition/P/Roth/A/AdmissibleKappaFormBoundsCopy.lean#L19)
+(`ThueSiegelAdmissible`, `w449064`, `P.M21204 13`) asks for $\kappa\ge2$ and
+$D\,B_n(1/\kappa)\le1$. The Lean variable `d` is the degree, written $D$ here.
+
+Two predicates on $(n,D,\kappa)$ appear in the chain.
+[`ExtendedAdmissibleKappa`](../Edition/P/Roth/T/TruncatedRadicalAndSUnitBounds.lean#L24)
+(`w680457`, `P.M65598 18`) is the binomial form, or else $n=2$ with
+$\sqrt{2D}\le\kappa$. The auxiliary existence statement
+[`binomialFactorAuxExistence`](../Edition/P/Roth/T/TruncatedCountingAuxiliaryFramework.lean#L104)
+(`w351741`, `P.M77217 98`) and the split bound
+[`SUnitSplitBoundWith`](../Edition/P/Roth/T/TruncatedRadicalAndSUnitBounds.lean#L49-L51)
+(`w178029`, `P.M65598 43–45`) are stated for it.
+[`SimpleOrSqrtKappa`](../Edition/P/Roth/P/ParametrizedAdmissibilityBounds.lean#L16)
+(`w975574`, `P.M35311 10`) has the first alternative of this section in place of
+the binomial form, and the same clause for $n=2$. The Ridout implication takes
+a split bound for this second predicate. Three short modules connect the two.
+
+#### The tail is at most $q^n$ (`P.M24449`)
+
+For $n\ge1$ and $0\le s\le\tfrac12$,
+[`binomial_upper_tail_le_pow`](../Edition/P/Roth/B/BinomialTailAdmissibility.lean#L13-L67)
+(`w214969`, `P.M24449 8–62`) proves
+
+$$
+B_n(s)\le(4s(1-s))^n.
+$$
+
+Write $n=m+1$. Since $s\le1-s$ we have $s^i\le(1-s)^i$, so every term obeys
+$s^{m+1+i}(1-s)^{m-i}\le s^{m+1}(1-s)^m$
+([lines 18–37](../Edition/P/Roth/B/BinomialTailAdmissibility.lean#L18-L37), `P.M24449 13–32`).
+The coefficients $\binom{2m+1}{m+1+i}$ with $0\le i\le m$ are the upper half
+of row $2m+1$ of Pascal's triangle. Splitting `Nat.sum_range_choose` at
+$m+1$ bounds their sum by the whole row, $2^{2m+1}$
+([lines 38–47](../Edition/P/Roth/B/BinomialTailAdmissibility.lean#L38-L47), `P.M24449 33–42`).
+The factor $2(1-s)\ge1$ then completes the power
+([lines 49–67](../Edition/P/Roth/B/BinomialTailAdmissibility.lean#L49-L67), `P.M24449 44–62`):
+
+$$
+B_{m+1}(s)\le2^{2m+1}s^{m+1}(1-s)^m
+\le2^{2m+2}s^{m+1}(1-s)^{m+1}=(4s(1-s))^{m+1}.
+$$
+
+[`admissible_kappa_of_simple`](../Edition/P/Roth/B/BinomialTailAdmissibility.lean#L69-L88)
+(`w296109`, `P.M24449 64–83`) takes $s=1/\kappa$. From $\kappa\ge2$ we get
+$0\le s\le\tfrac12$, and $4s(1-s)=4(\kappa-1)/\kappa^2=q$, so
+
+$$
+D\,B_n(1/\kappa)\le D\,\frac{(4(\kappa-1))^n}{\kappa^{2n}}\le1.
+$$
+
+The last step is the first alternative divided by $\kappa^{2n}>0$. For $n=0$
+the sum is empty and `simp` closes the goal.
+[`admissibility_implies_binomial`](../Edition/P/Roth/B/BinomialTailAdmissibility.lean#L90-L94)
+(`w349279`, `P.M24449 85–89`) applies this to the left alternative of
+`SimpleOrSqrtKappa` and copies the right one. That proves
+[`admissibilityImpliesBinomial`](../Edition/P/Roth/T/TruncatedCountingAuxiliaryFramework.lean#L135)
+(`w780902`, `P.M77217 129`): `SimpleOrSqrtKappa` implies
+`ExtendedAdmissibleKappa`.
+
+#### Depth two: from the tail back to $\sqrt{2D}$ (`P.M11013`)
+
+For $n=2$ the sum has two terms, and
+[`binomial_upper_tail_two`](../Edition/P/Roth/B/BinomialDepthTwoSqrtBound.lean#L13-L15)
+(`w372635`, `P.M11013 8–10`) expands them:
+
+$$
+B_2(s)=3s^2(1-s)+s^3=3s^2-2s^3.
+$$
+
+[`binomial_depth_two_sqrt_bound`](../Edition/P/Roth/B/BinomialDepthTwoSqrtBound.lean#L17-L36)
+(`w515683`, `P.M11013 12–31`) proves
+[`binomialDepthTwoSqrtBound`](../Edition/P/Roth/F/FactorAuxiliaryAndCountingReductions.lean#L108)
+(`w834345`, `P.M04309 103`): if $D\ge1$, $\kappa\ge2$ and $D\,B_2(1/\kappa)\le1$,
+then $\sqrt{2D}\le\kappa$. The proof does not use $D\ge1$. With
+$s=1/\kappa\le\tfrac12$,
+
+$$
+B_2(s)-2s^2=s^2(1-2s)\ge0,
+$$
+
+so $2D/\kappa^2\le D\,B_2(1/\kappa)\le1$. Multiplying by $\kappa^2$ gives
+$2D\le\kappa^2$, and `Real.sqrt_le_sqrt` with `Real.sqrt_sq` gives the claim.
+
+The consumer is
+[`binomial_factor_aux_of_estimates`](../Edition/P/Roth/F/FactorAuxiliaryAndCountingReductions.lean#L134-L149)
+(`w774928`, `P.M04309 129–144`), which splits `ExtendedAdmissibleKappa`. In the
+binomial alternative with $n=2$ the bound just proved turns the hypothesis
+into $\sqrt{2D}\le\kappa$, the form that the depth-two existence statement
+[`depthTwoFactorAuxExistence`](../Edition/P/Roth/F/FactorAuxiliaryAndCountingReductions.lean#L117-L121)
+(`w488101`, `P.M04309 112–116`) takes. The square-root alternative uses that statement
+directly. The binomial alternative with $n\ge3$ goes to the parameter
+selection below.
+
+#### Scaling: $B_n(cs)\le c\,B_n(s)$ (`P.M48624`)
+
+[`BinomialUpperTailScaling`](../Edition/P/Roth/B/BinaryWittAuxiliaryConstructionCriteria.lean#L104-L105)
+(`w654539`, `P.M58536 98–99`) says that for $n\ge1$, $0\le c\le1$ and
+$0\le s\le\tfrac12$,
+
+$$
+B_n(cs)\le c\,B_n(s).
+$$
+
+It is a hypothesis of the parameter selection
+[`binomialFactorParameterSelection`](../Edition/P/Roth/F/FactorAuxiliaryAndCountingReductions.lean#L110-L115)
+(`w231687`, `P.M04309 105–110`), whose last clause is a strict bound on the tail
+at a rational point. The step that needs scaling is
+[`binomial_tail_strict_bound`](../Edition/P/Roth/B/BinomialFactorParameterSelection.lean#L20-L64)
+(`w801942`, `P.M02091 15–59`). Its real parameter `e` is written $a$ here. Let
+$n\ge1$, $\kappa\ge2$, $D\,B_n(1/\kappa)\le1$, $a>0$, $\eta>0$,
+$8n/a\le\eta$, $s\ge0$ and $\kappa s\le1-\eta$. Scaling with $c=\kappa s$ at the point
+$1/\kappa$ gives $B_n(s)\le\kappa s\,B_n(1/\kappa)$
+([lines 29–34](../Edition/P/Roth/B/BinomialFactorParameterSelection.lean#L29-L34), `P.M02091 24–29`),
+so $D\,B_n(s)\le\kappa s\le1-\eta<\exp(-\eta)$. Also
+$(1+4/a)^{2n-1}\le\exp(4/a)^{2n-1}\le\exp(8n/a)\le\exp(\eta)$. Hence
+
+$$
+D\,(1+4/a)^{2n-1}B_n(s)<\exp(8n/a-\eta)\le1.
+$$
+
+Admissibility controls the tail only at the real point $1/\kappa$. Scaling
+transfers that control to a smaller point $s$, and the factor
+$\kappa s\le1-\eta$ that comes with it absorbs $(1+4/a)^{2n-1}$.
+[`binomial_factor_parameter_selection`](../Edition/P/Roth/B/BinomialFactorParameterSelection.lean#L66-L211)
+(`w066494`, `P.M02091 61–206`) applies the lemma with $a=e$ and
+$s=(\nu+2)/(e+4)$ for its natural-number parameters `e` and `ν`
+([lines 197–198](../Edition/P/Roth/B/BinomialFactorParameterSelection.lean#L197-L198), `P.M02091 192–193`).
+The choice of those parameters is not traced here.
+
+[`binomial_upper_tail_scaling`](../Edition/P/Roth/B/BinomialUpperTailConvexity.lean#L69-L74)
+(`w607924`, `P.M48624 63–68`) derives scaling from two facts: $B_n$ is convex on
+$[0,\tfrac12]$, and $B_n(0)=0$ because every term carries a positive power
+of $s$ ([lines 66–67](../Edition/P/Roth/B/BinomialUpperTailConvexity.lean#L66-L67), `P.M48624 60–61`).
+The convexity inequality at the points $s$ and $0$ with weights $c$ and
+$1-c$ reads $B_n(cs+(1-c)\cdot0)\le c\,B_n(s)+(1-c)B_n(0)$.
+
+Convexity goes through the Bernstein polynomials
+$b_{N,k}(z)=\binom Nk z^k(1-z)^{N-k}$. With $n=m+1$,
+
+$$
+B_{m+1}=\sum_{i=0}^{m}b_{2m+1,\,m+1+i}.
+$$
+
+The right side is
+[`upperTailPoly`](../Edition/P/Roth/B/BinomialUpperTailConvexity.lean#L16-L17)
+(`w576151`, `P.M48624 10–11`), and the identity is
+[`binomialUpperTail_eq_eval`](../Edition/P/Roth/B/BinomialUpperTailConvexity.lean#L19-L26)
+(`w195660`, `P.M48624 13–20`). Mathlib's `bernsteinPolynomial.derivative_succ` gives
+$b_{2m+1,k+1}'=(2m+1)(b_{2m,k}-b_{2m,k+1})$. Summed over $k=m,\dots,2m$,
+the differences telescope (`Finset.sum_range_sub'`) to
+$b_{2m,m}-b_{2m,2m+1}$, and $b_{2m,2m+1}=0$ because $2m<2m+1$
+(`bernsteinPolynomial.eq_zero_of_lt`). Therefore
+
+$$
+B_{m+1}'(z)=(2m+1)\,b_{2m,m}(z)=(2m+1)\binom{2m}{m}(z(1-z))^m.
+$$
+
+The first equality is
+[`derivative_upperTailPoly`](../Edition/P/Roth/B/BinomialUpperTailConvexity.lean#L28-L39)
+(`w375887`, `P.M48624 22–33`), and the second is evaluated in
+[lines 44–49](../Edition/P/Roth/B/BinomialUpperTailConvexity.lean#L44-L49) (`P.M48624 38–43`).
+For $0\le x\le y\le\tfrac12$ we have $0\le x(1-x)\le y(1-y)$, so the
+derivative is monotone on $[0,\tfrac12]$. That is
+[`derivative_upperTailPoly_monotoneOn`](../Edition/P/Roth/B/BinomialUpperTailConvexity.lean#L41-L53)
+(`w505658`, `P.M48624 35–47`). `MonotoneOn.convexOn_of_deriv` turns continuity on
+the closed interval, differentiability and a monotone derivative on the
+interior $(0,\tfrac12)$ into convexity, which is
+[`binomialUpperTail_convexOn`](../Edition/P/Roth/B/BinomialUpperTailConvexity.lean#L55-L64)
+(`w550601`, `P.M48624 49–58`).
+
+#### Where the three facts enter
+
+[`assemble_auxiliary_estimate`](../Edition/P/Roth/D/DiophantineConstantChainAssembly.lean#L19-L22)
+(`w399955`, `P.M86714 13–16`) passes `binomial_upper_tail_scaling` and
+`binomial_depth_two_sqrt_bound` as the first and fourth arguments of
+`binomial_factor_aux_of_estimates`, and so proves
+`binomialFactorAuxExistence`.
+[`constant_chain_bounds`](../Edition/P/Roth/D/DiophantineConstantChainAssembly.lean#L28-L32)
+(`w925279`, `P.M86714 22–26`) passes `admissibility_implies_binomial` as the last
+argument of `explicit_bounds_of_reductions`. There
+[`sUnitSplitBoundFor_mono_adm`](../Edition/P/Roth/R/ReductionChainToMainBounds.lean#L139-L141)
+(`w405308`, `P.M41319 133–135`) narrows the split bound from
+`ExtendedAdmissibleKappa` to `SimpleOrSqrtKappa`
+([line 171](../Edition/P/Roth/R/ReductionChainToMainBounds.lean#L171), `P.M41319 165`),
+and the Ridout implication is applied to the result.
+
 ## Where the explicit constant enters
 
 The working cutoff is defined in `P.M77217 14–17`. `P.M59793 39–49`
