@@ -408,6 +408,69 @@ $$
 
 The denominator cannot vanish since $2cp^2\ne0$ ([`P.M60291 248–295`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L253-L300)).
 
+### How the rank-one form is packaged, normalized, and split by the sign of $p+q\alpha$
+
+The framework span ([`P.M50596 43–91`](../Edition/P/Arithmetic/S/SectorPackingReductionFramework.lean#L48-L96)) mostly *defines* the reduction package; it does not prove the normal form.
+`PackingDegreeAtMostTwo` is the assertion that a slope-sector packing has $f.\mathrm{totalDegree}\le2$ ([`P.M50596 43`](../Edition/P/Arithmetic/S/SectorPackingReductionFramework.lean#L48)),
+and `QuadraticPackingNormalForm` says that under packing and that degree bound there exist $c,p,q,d,e,g\in\mathbb Q$ with $f=Cc\,(Cp\,X_0+Cq\,X_1)^2+Cd\,X_0+Ce\,X_1+Cg$
+   ([`P.M50596 47–48`](../Edition/P/Arithmetic/S/SectorPackingReductionFramework.lean#L52-L53)): the quadratic part is a constant times the square of the single linear form
+$px+qy$, plus an affine part. The companion inputs are the triangle estimate (`SectorTriangleLatticeEstimate`, requiring $0<\alpha$, $0<p$, and $0<p+q\alpha$, all strict)
+   ([`P.M50596 50–53`](../Edition/P/Arithmetic/S/SectorPackingReductionFramework.lean#L55-L58)) and the low-degree conclusion $f.\mathrm{totalDegree}=2\land\neg\mathrm{Irrational}\ \alpha$
+   ([`P.M50596 55–59`](../Edition/P/Arithmetic/S/SectorPackingReductionFramework.lean#L60-L64)). They are bundled as fields `conjugate`, `sector_triangle_lattice_estimate`, and
+`low_degree_packing_classification` of `PackingReductionLemmas` ([`P.M50596 61–71`](../Edition/P/Arithmetic/S/SectorPackingReductionFramework.lean#L66-L76)), and `PackingReductionLemmas.top` applies the low-degree field as
+`n.low_degree_packing_classification o n.conjugate n.sector_triangle_lattice_estimate`, where `o` is the first lattice-obstruction component
+   ([`P.M50596 73–91`](../Edition/P/Arithmetic/S/SectorPackingReductionFramework.lean#L78-L96)). So in `P.M50596` the normal form is a *field to be supplied*, not a proved theorem.
+
+That field is supplied in `P.M10756`: `packingReductions` fills `conjugate` with the imported theorem `quadratic_packing_normal_form`, `sector_triangle_lattice_estimate`
+with `sector_triangle_lattice_estimate`, and `low_degree_packing_classification` with `low_degree_packing_classification` ([`P.M10756 16–26`](../Edition/P/Arithmetic/P/PackingDeductionAssembly.lean#L21-L31),
+in particular [`P.M10756 23–25`](../Edition/P/Arithmetic/P/PackingDeductionAssembly.lean#L28-L30)). `packingProof` is then `packingReductions.top` applied to the binary-values bundle and the two inputs `J,K`
+   ([`P.M10756 28–29`](../Edition/P/Arithmetic/P/PackingDeductionAssembly.lean#L33-L34)). The normal-form theorem itself is proved outside the three modules traced here; `P.M60291` consumes it as the hypothesis `hconj`.
+
+Inside `low_degree_packing_classification` ([`P.M60291 216–247`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L221-L252)), the hypotheses are introduced in reduction order
+(`hcol` = `LineFamilyNotInjective`, `hconj`, `hTriangle`), then the packing structure on $f,\alpha$ and $hRelation : f.\mathrm{totalDegree}\le2$. From `PacksSlopeSector` (which is $0<\alpha$ plus bijectivity)
+   ([`P.M50596 17–18`](../Edition/P/Arithmetic/S/SectorPackingReductionFramework.lean#L22-L23)) the proof gets $h\alpha:0<\alpha$ and $hinj$, injectivity of `val f` on the sector. The key first-degree exclusion is
+$hx : \neg\, f.\mathrm{degreeOf}\ 0\le1$, proved by feeding `line_family_of_degree_first_le_one hα h` and `hinj` to `hcol` ([`P.M60291 220–226`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L225-L231)).
+This private helper says degree in $X_0$ at most $1$ ($\le$) gives a linear ray family on the slope sector, witnessed by the identity automorphism at $c_0=0$ with ray thresholds $t_0>c/\alpha$
+   ([`P.M60291 22–36`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L27-L41)). In its ray part, for a rational threshold parameter $c>0$ (strict) it chooses a rational $t_0$ with $(c:\mathbb R)/\alpha<t_0$ (`exists_rat_gt`), and $t>t_0$ (strict) then gives $c\le\alpha t$ (`nlinarith` after `div_lt_iff₀ hα`), with $0\le c$ from `hc.le`. Degree exactly two is then a squeeze, not injectivity alone:
+`le_antisymm hRelation` (the $\le$ from the degree hypothesis) against $2\le f.\mathrm{totalDegree}$ from $hx$ and $\mathrm{degreeOf}\ 0\le\mathrm{totalDegree}$ (`degreeOf_le_totalDegree`, then `omega`
+in context) ([`P.M60291 221–226`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L226-L231)).
+
+Now obtain $\langle c,p,q,d,e,g,hf\rangle$ from `hconj f α hStructure hRelation` ([`P.M60291 222–227`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L227-L232)).
+The proof that $c\ne0\land p\ne0$ is by contradiction on each factor ([`P.M60291 228–234`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L233-L239)): if $c=0$, rewriting by `hf` and `simp` gives
+$f=C0\cdot X_1^2+Cd\,X_0+Ce\,X_1+Cg$; if $p=0$, the same rewrite gives $f=C(cq^2)\cdot X_1^2+Cd\,X_0+Ce\,X_1+Cg$ (by `ring` after the simp normal forms). Both shapes have $\mathrm{degreeOf}\ 0\le1$ by the private lemma
+`degree_first_le_one_of_square_second` (a square in $X_1$ only, plus affine terms; proved by peeling `degreeOf_add_le`/`max_le`: the $X_1^2$ summand has `degreeOf 0` equal to $0$ by `degreeOf_X_pow_of_ne`, the $X_0$ summand is at most $1$ by `degreeOf_X_of_ne`, and the remaining summands are handled by `simp`/`degreeOf_C`, each closed by `omega`)
+   ([`P.M60291 10–20`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L15-L25)), contradicting $hx$ in each case. Thus $cp\ne0$ in the sense $c\ne0$ and $p\ne0$ separately (both in $\mathbb Q$).
+
+Sign normalization replaces $(p,q)$ by $(-p,-q)$ when $p<0$: `hc p.2.lt_or_gt` (trichotomy for $p\ne0$ in $\mathbb Q$) gives $0<-p$ by `linarith`, and the form is unchanged because $px+qy$ is negated before squaring
+(`simp only [map_neg]; ring`); the positive case is kept verbatim. This yields a rational $p$ with $0<p$, cast to $(0:\mathbb R)<p$ by `exact_mod_cast`
+   ([`P.M60291 235–240`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L240-L245)).
+
+The proof then splits on `lt_trichotomy ((p : ℝ) + q * α) 0`, where $q$ is cast from $\mathbb Q$ ([`P.M60291 241–247`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L246-L252)):
+
+* **Negative case $p+q\alpha<0$ (strict).** The private lemma `line_family_of_sign_change` assumes $0<\alpha$, $0<p$ in $\mathbb Q$, and $(p:\mathbb R)+q\alpha<0$ (strict), and produces a linear ray family for the
+rank-one form on `slopeSector α` ([`P.M60291 38–73`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L43-L78)). Explicitly, with $h_1:Cp^{-1}\cdot Cp=1$ from $p\ne0$, `A` sends
+$(X_0,X_1)\mapsto(-qX_0+X_1,\ pX_0)$ and `B` is its inverse ($(X_0,X_1)\mapsto(p^{-1}X_1,\ X_0+(qp^{-1})X_1)$), both composites being the identity by `linear_combination` with $h_1$ (checked coordinatewise by `algHom_ext` and `fin_cases`, using $X_0h_1$, $Cq\,X_0h_1$, `ring`, and $X_1h_1$ in the four cases); $\sigma$ is `AlgEquiv.ofAlgHom A B …`
+   ([`P.M60291 43–58`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L48-L63)). Since $p\sigma(X_0)+q\sigma(X_1)=pX_1$, the `ring` computation gives
+$\sigma f=C(cp^2)X_1^2+C(ep-dq)X_0+Cd\,X_1+Cg$, whose $\mathrm{degreeOf}\ 0\le1$ is the same square-in-$X_1$ lemma ([`P.M60291 59–64`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L64-L69)).
+For the ray condition, at threshold $t_0=0$ every $t>0$ (strict) maps to $(-qt+c',\ pt)$ for the given $c'>0$ (strict): membership in the slope sector needs
+$0\le pt$ (`positivity`) and $pt\le\alpha(-qt+c')$, the latter by `nlinarith` from $t\cdot(-(p+q\alpha))>0$ (`mul_pos ht' (neg_pos.2 hq)`) and $\alpha c'>0$
+   ([`P.M60291 65–73`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L70-L78)). The classification branch then rewrites $f$ by `hf` and closes the goal by
+`(hcol _ _ (line_family_of_sign_change … hα hp hneg) hinj).elim` ([`P.M60291 242–243`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L247-L248)).
+So the source does not exhibit two colliding domain points in this branch: it exhibits $\sigma$ reducing the form to a square in $X_1$ with a ray family in the
+sector, which the imported `hcol` rules out against packing injectivity `hinj`.
+* **Zero case $p+q\alpha=0$ (equality).** First $(q:\mathbb R)\ne0$: otherwise the sum is $p>0$ (`zero_mul`, `add_zero`, then `linarith` against $hp'$), contradicting
+equality to $0$. The goal $\neg\mathrm{Irrational}\ \alpha$ is proved by introducing $h:\mathrm{Irrational}\ \alpha$ and applying it to the membership witness
+$\langle -p/q,\ \mathrm{push\_cast};\ \mathrm{field\_simp};\ \mathrm{linarith}\rangle$, i.e. the rational $-p/q$ casts to $\alpha$ (equality), using $(q:\mathbb R)\ne0$ for
+`field_simp` and $p+q\alpha=0$ for the final `linarith`. Hence $\alpha=-p/q$ with $p,q$ rational, so $\alpha$ is rational ([`P.M60291 244–247`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L249-L252)).
+
+The third reduction input `hTriangle` is not used in either branch above.
+It enters only in the positive branch, as $\langle M,hM\rangle$ from
+`hTriangle α p q hα hp' hpos`, alongside the affine remainder bound, for the
+counting comparison in the next subsection
+([`P.M60291 254–255`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L259-L260)).
+
+Only the positive case $0<p+q\alpha$ (strict) remains, and it is the counting argument traced in the next subsection; it is not reproved here.
+
 ### Why the two counts force the same constant
 
 Put $\ell(x,y)=px+qy$ and let $v$ be the real value of $f$ at an
