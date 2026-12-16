@@ -381,8 +381,44 @@ For $u\ge T$ the damped extension is $0$, and $|G(T)|\le |G(0)|+LT$ bounds the i
 That tail term tends to $0$ even after multiplication by $|G(0)|+LT$ ([`affine_mul_kernel_tail_tendsto_zero`](../Edition/P/ZeroEstimates/L/LaplaceBoundaryConvolutionBound.lean#L95-L137), `P.M65040:90-132`).
 For $T\ge1$, $T$ times the tail is at most the tail of the first-moment integral $\int_T^\infty |u|\,\lVert\text{kernel}\rVert\,du$, and dominated convergence sends that tail to $0$.
 The convolution term itself is identified with a boundary Fourier integral of the bump times $F$ on the imaginary axis, and its norm tends to $0$ as $T\to\infty$.
+
+The identification is [`conv_damped_eq_boundary_fourier`](../Edition/P/ZeroEstimates/B/BoundaryLaplaceFourierConvolutionLimit.lean#L116-L126) (`P.M56053`). At positive damping $\sigma$, the formula `damped_convolution_eq_laplace_integral` writes the convolution as the Fourier integral of the bump times $F(\sigma+2\pi i\xi)$. Both sides then pass to $\sigma\to0^+$. Uniqueness of limits gives the equality at $\sigma=0$.
+
+The formula is [`damped_convolution_eq_laplace_integral`](../Edition/P/ZeroEstimates/D/DampedHalfLineConvolutionFormula.lean#L56-L62) (`P.M30461`). Its inputs are the Lipschitz bound on $G$ over $[0,\infty)$, the identity $F(s)=\int_0^\infty G(t)e^{-st}\,dt$ for $\Re s>0$, and $\sigma>0$.
+
+First the kernel is written as a Fourier integral. It equals $\int e^{2\pi iu\xi}\,\text{bump}(\xi)\,d\xi$ ([`inverseBumpKernel_eq_integral`](../Edition/P/ZeroEstimates/S/SmoothBumpInverseFourierKernel.lean#L45-L48)). That step unfolds the kernel definition through `Real.fourierInv_eq'`.
+
+The convolution is then a double integral over $u$ and $\xi$. The library result `integral_integral_swap` exchanges the order of integration ([`P.M30461`](../Edition/P/ZeroEstimates/D/DampedHalfLineConvolutionFormula.lean#L63-L65)).
+
+The swap needs the damped extension to be integrable. That holds at $\sigma>0$ ([`integrable_damped_positive_extension`](../Edition/P/ZeroEstimates/D/DampedHalfLineConvolutionFormula.lean#L50-L54)). For $t>0$ the norm of the extension is $|G(t)|e^{-\sigma t}$.
+
+The Lipschitz bound gives $|G(t)|\le |G(0)|+Lt$ ([`abs_le_of_lipschitz_on_nonneg`](../Edition/P/ZeroEstimates/D/DampedHalfLineConvolutionFormula.lean#L18-L23)). The majorant $(|G(0)|+Lt)e^{-\sigma t}$ is integrable on $(0,\infty)$. The proof uses `exp_neg_integrableOn_Ioi` and `integrableOn_rpow_mul_exp_neg_mul_rpow` ([`integrable_on_laplace_integrand`](../Edition/P/ZeroEstimates/D/DampedHalfLineConvolutionFormula.lean#L25-L45)).
+
+Product integrability follows from integrability of the damped extension and Schwartz integrability of the bump. Measurability comes from the extension in the first variable and continuity of the Fourier factor in both variables. The oscillatory factor has norm $1$, so it does not change the norm of the integrand ([`P.M30461`](../Edition/P/ZeroEstimates/D/DampedHalfLineConvolutionFormula.lean#L95-L108)).
+
+With $\xi$ fixed, the substitution $t=T-u$ moves the convolution variable. Lean records that step as `integral_sub_left_eq_self` ([`P.M30461`](../Edition/P/ZeroEstimates/D/DampedHalfLineConvolutionFormula.lean#L68-L76)).
+
+For $t>0$ the exponents combine as $e^{-\sigma t}e^{2\pi i(T-t)\xi}=e^{2\pi iT\xi}e^{-(\sigma+2\pi i\xi)t}$. For $t\le0$ the damped extension is $0$ ([`P.M30461`](../Edition/P/ZeroEstimates/D/DampedHalfLineConvolutionFormula.lean#L77-L92)).
+
+The inner integral is therefore $\text{bump}(\xi)e^{2\pi iT\xi}\int_0^\infty G(t)e^{-(\sigma+2\pi i\xi)t}\,dt$. The real part of $\sigma+2\pi i\xi$ is $\sigma$, which is positive. Thus the Laplace identity replaces the integral over $t>0$ by $F(\sigma+2\pi i\xi)$. The full integrand in $\xi$ is $\text{bump}(\xi)e^{2\pi iT\xi}F(\sigma+2\pi i\xi)$ ([`P.M30461`](../Edition/P/ZeroEstimates/D/DampedHalfLineConvolutionFormula.lean#L93-L94)).
+
+The convolution side uses dominated convergence ([`tendsto_conv_dampedIndicator_zero`](../Edition/P/ZeroEstimates/B/BoundaryLaplaceFourierConvolutionLimit.lean#L46-L67)). Its dominator is $(|G(0)|+L|T|+L|u|)\lVert\text{kernel}(u)\rVert$. That dominator is integrable from the kernel facts. Pointwise convergence is continuity of the damped extension in $\sigma$.
+
+The Fourier side also uses dominated convergence ([`tendsto_bump_fourier_laplace_zero`](../Edition/P/ZeroEstimates/B/BoundaryLaplaceFourierConvolutionLimit.lean#L69-L114)). The bump has compact support. So $F$ only needs a bound on the compact set of points $\sigma+2\pi i\xi$ with $0\le\sigma\le1$ and $\xi$ in the closure of the nonzero set of the bump (`tsupport`). Continuity of $F$ on the closed half-plane gives the bound.
+
+The dominator is a constant multiple of $\lVert\text{bump}\rVert$, integrable since the bump is Schwartz. Pointwise convergence is continuity of $F$ at $2\pi i\xi$ from inside the half-plane.
+
+The limit in $T$ is [`tendsto_bump_fourier_atTop_zero`](../Edition/P/ZeroEstimates/B/BoundaryLaplaceFourierConvolutionLimit.lean#L128-L140). It is the Riemann-Lebesgue lemma in the form `Real.tendsto_integral_exp_smul_cocompact`, applied to $\xi\mapsto\text{bump}(\xi)F(2\pi i\xi)$. Composing with $T\mapsto -T$ sends $T\to\infty$ into the cocompact filter, the filter of complements of compact sets. A short rewriting step matches the Fourier character with the factor $e^{2\pi iT\xi}$.
+
 So eventually the convolution and the tail term are each below $\varepsilon/2$, and the triangle inequality gives $|G(T)|\le LM+\varepsilon$.
-The kernel facts used here (integrability, integral $1$, first-moment integrability) and the boundary Fourier identification with its limit are cited by statement from the imported module.
+The kernel facts used here (integrability, integral $1$, first-moment integrability) come from one construction in `P.M63315`.
+The bump `complexBump` is a smooth compactly supported function with value $1$ at $0$ ([`complexBump`](../Edition/P/ZeroEstimates/S/SmoothBumpInverseFourierKernel.lean#L17-L30)).
+Compact support and smoothness make it a Schwartz function. The bump and every derivative decay faster than any inverse power of $|u|$ ([`bumpSchwartz`](../Edition/P/ZeroEstimates/S/SmoothBumpInverseFourierKernel.lean#L32-L33)).
+The kernel `inverseBumpKernel` is its inverse Fourier transform, and it agrees with the inverse transform of the Schwartz function ([`inverseBumpKernel_eq_coe`](../Edition/P/ZeroEstimates/S/SmoothBumpInverseFourierKernel.lean#L35-L43)).
+Schwartz functions are integrable, and multiplying by $|u|$ keeps integrability.
+Those two facts give `inverseBumpKernel_integrable` and `abs_mul_norm_kernel_integrable` ([`P.M63315`](../Edition/P/ZeroEstimates/S/SmoothBumpInverseFourierKernel.lean#L50-L57)).
+The integral is $1$ by Fourier inversion at $0$.
+Taking the Fourier transform of the inverse transform returns the bump, whose value at $0$ is $1$ ([`integral_inverseBumpKernel_eq_one`](../Edition/P/ZeroEstimates/S/SmoothBumpInverseFourierKernel.lean#L59-L64)).
 
 **2. Force an eventual sign.** Take $x=e^t$. For the chosen $x'$ set $t'=\log x'\ge t+\log2$. The integral identity in `P.M77103:58-62` and the estimate through prime cutoff $N$ leave an error $12\log(4)x'/N$. Holding $x'$ fixed and sending $N\to\infty$ cancels $4(t'-t)$ and gives $U_0(t')-U_0(t)\le C_*e^{-\delta t}$ (`P.M47327:11-17`, `P.M47327:100-135`). No upper bound on the jump is needed. The $k$th iterate is at least $t+k\log2$, so telescoping to the known limit gives
 $4c_0-U_0(t)\le C'e^{-\delta t}$ eventually, with $C'=\max(C_*,0)/(1-2^{-\delta})$ (`P.M01728:11-75`).
@@ -469,7 +505,7 @@ $$
 
 ## Scope of the translation
 
-`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The constructions behind those predicates, the twelve extension estimates and the prime supply remain upstream inputs here. The Lipschitz limit lemma and the kernel convolution bound behind it are traced above from the kernel integrability facts and the boundary Fourier identification, which remain cited inputs. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
+`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The constructions behind those predicates, the twelve extension estimates and the prime supply remain upstream inputs here. The Lipschitz limit lemma, the kernel convolution bound behind it, the kernel integrability facts, the boundary Fourier identification with its limit, and the damped convolution formula at positive damping are traced above. In that formula the Laplace identity for $F$ is a hypothesis. The integral swap, the substitution, the inverse Fourier transform formula, and the exponential and Schwartz integrability facts are library results cited by name. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
 
 ## Source dictionary
 

@@ -409,6 +409,73 @@ It then applies `chebotarev_bound_of_abelian`, which turns an abelian bound with
 The side condition $3/2\le C$ is closed by `le_refl (3/2)`, so $C$ is exactly $3/2$, and `norm_num` rewrites $3/2+1/2$ to the stated $2$.
 The remaining field of $H$, `dirichletZeros` (the Dirichlet GRH hypothesis), does not enter this proof.
 
+**Where the zeros lie.** The field `dedekindZeros` supplies the zero-location hypothesis.
+Its type is `internalERH`
+([`P.M33870`](../Edition/P/Analytic/H/HeckeCharactersAndAnalyticHypotheses.lean#L17-L20)),
+the type of one of the six fields of `ChebotarevAnalyticInputs`
+([fields](../Edition/P/Analytic/H/HeckeCharactersAndAnalyticHypotheses.lean#L86-L92)).
+For every number field $K$ it supplies $Z:\mathbb C\to\mathbb C$ with the following properties.
+
+* $Z$ is differentiable on all of $\mathbb C$.
+* $Z(s)=(s-1)\zeta_K(s)$ when $\operatorname{Re}s>1$.
+* Every zero of $Z$ with $\operatorname{Re}s>0$ has $\operatorname{Re}s=1/2$.
+
+That is the extended Riemann hypothesis for $\zeta_K$.
+The factor $s-1$ cancels the pole at $s=1$.
+In the construction above, $\langle Z,a,b,c\rangle$ is this data at $K$.
+The component $a$ gives differentiability on the half-plane by restriction.
+The component $b$ is the identity for $\operatorname{Re}s>1$.
+The component $c$ is the zero location.
+The last component of the construction takes $s$ with
+$\operatorname{Re}s>1-1/2$ and $Z(s)=0$.
+Then $c$ forces $\operatorname{Re}s=1/2$, against $\operatorname{Re}s>1/2$.
+The two `linarith` calls close the region hypothesis and the contradiction.
+The critical line therefore supplies $\delta=1/2$ directly.
+
+The same field is one of the five inputs to
+`abelian_chebotarev_three_halves` above.
+
+**How the Chebotarev inputs are built.** `chebotarev_analytic_inputs`
+([`P.M85766`](../Edition/P/AuxiliaryBounds/S/StageHypothesesFromFieldCriterion.lean#L15))
+applies `chebotarev_inputs_of_dedekind_zero_free_region` to
+`ZeroEstimates.main_statement_proof`. The second term
+([`P.M26845`](../Edition/P/AuxiliaryBounds/Q/QuantitativeFieldCriterionAssembly.lean#L26-L27))
+has type `dedekindZeroFreeRightOfHalf`
+([`P.M87040`](../Edition/P/ZeroEstimates/Z/ZeroFreeRegionsForDedekindZeta.lean#L21-L22)), which says that
+for every number field $K$, some continuation of $(s-1)\zeta_K(s)$ to
+$\operatorname{Re}s>1/2$ is nonzero there.
+Its proof, through the field criterion, is used by statement.
+
+`chebotarev_inputs_of_dedekind_zero_free_region`
+([`P.M87109`](../Edition/P/SpecialSubvarieties/S/StageHypothesesFromFieldCriterion.lean#L13-L17))
+first turns that input into `internalERH`.
+It passes the established functional equation `dedekind_zeta_functional_equation` and the
+zero-free input to `PairBounds2.internal_erh_of_field_criterion`
+([`P.M39250`](../Edition/P/SpecialSubvarieties/D/DedekindERHFromFieldCriterion.lean#L19-L51)).
+For a field $K$, that proof takes the witness $W$ from the zero-free input.
+The function built from the completed zeta function is differentiable
+everywhere and agrees with $W$ when $\operatorname{Re}s>1$.
+The identity theorem on the connected half-plane gives agreement throughout
+$\operatorname{Re}s>1/2$, so it is nonzero there.
+A zero $s$ with $\operatorname{Re}s>0$ cannot have
+$\operatorname{Re}s>1/2$.
+If $\operatorname{Re}s<1/2$, the symmetry of the completed witness moves
+the zero to $1-s$, which lies in the nonzero region.
+Only $\operatorname{Re}s=1/2$ remains.
+Here the helper lemmas for differentiability, agreement and symmetry are used by statement.
+
+The result then goes to `chebotarev_inputs_of_dedekind_erh`
+([`P.M31378`](../Edition/P/SpecialSubvarieties/S/StageHypothesesFromDedekindERH.lean#L12-L16)),
+which derives the Dirichlet GRH field from `internalERH` and calls
+`chebotarev_inputs_of_dirichlet_grh_and_erh`
+([`P.M97855`](../Edition/P/SpecialSubvarieties/S/StageHypothesesAssembly.lean#L15-L16)).
+That last step is a six-part tuple.
+It fills the six fields in order with the two derived inputs, then
+`dedekind_zeta_functional_equation`, `character_result`,
+`completed_hecke_growth_bound_holds` and `exists_character_of_extension`.
+Those four established inputs, and the Dirichlet derivation, are used by
+statement.
+
 **Specialization.** [`P.M90928 8–12`](../Edition/P/SpecialSubvarieties/C/ClosedEncodingConsequences.lean#L13-L17)
 is five one-line theorems, each the corresponding conditional internal theorem
 applied to `both` (the fifth to `both.to_combined_input`, for the separate
@@ -439,7 +506,7 @@ The third argument `c` passes through **unchanged** (`EffectiveMixedShimuraModel
 [`Statements.ZilberPinkHeightsProvedC 4–5`](../Edition/Statements/ZilberPinkHeightsProvedC.lean#L10-L11)
 is `of` at the three `P.M90928` terms, and the entry point merely renames `of` to `assembleZilberPinkHeights` and opens the three theorems ([`ZilberPinkHeightsC`](../EntryPoints/project-zilber-pink/ZilberPinkHeightsC.lean#L14-L22)).
 
-This passage follows how the supplied antecedent gives the bound and how the mixed conjunct is transported. It leaves the proofs of the Chebotarev inputs, including `dedekindZeros`, and the `body`, `modularModel` and `mixed_*_eq` equivalence proofs for separate treatment.
+This passage follows how the supplied antecedent gives the bound and how the mixed conjunct is transported. It leaves the `body`, `modularModel` and `mixed_*_eq` equivalence proofs for separate treatment.
 
 ## Pure callers: the pair construction and the reduction inputs
 

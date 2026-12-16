@@ -246,7 +246,7 @@ The following list records which inputs the proof uses. We trace two steps of th
 - The components assembled in `w282740` (`P.M30189:22–29`) include the elimination
   input, the structural components, the bundled package built from
   `w283248 w364862 w688988` and `w832248 w565755.w501920`, and the concluding
-  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties` and the local generators used by its `base17` field.
+  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties`, the local generators used by its `base17` field, the local principal generator helper used in that step, and the closing lemma that returns the $r$ generators.
 - The definitions feeding `w561528`: the admissibility predicate `w639301`,
   the certificate type `w182208`, the atom collection `w395860`, and the
   comparison quantities `w756867`, `w919496`. Used at their types only.
@@ -306,7 +306,30 @@ The proof reduces the generator count by passing to the image of $M$.
 6. The closing lemma [`exists_local_prime_generators`](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L39-L44) takes a prime ideal strictly contained in a maximal ideal of a Noetherian ring, $r+1$ generators of the maximal ideal, and a pair $\pi',a'$ with $a'x-c\pi'$ in the prime ideal solvable for every $x$ in the maximal ideal. It returns the $r$ generators and the multiplier.
    The pair condition transfers from step 5: for $x$ in $M$, $\varphi(x)$ lies in $\varphi(M)$, so $a\varphi(x)=c\pi$ for some $c$, and lifting $c$ puts $a'x-c'\pi'$ in the kernel (lines 200–203).
 
-The proofs of the two helper lemmas in steps 5 and 6 are cited by their statements here. Every other step is read directly.
+The step 5 helper has a short proof ([lines 138–156](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L138-L156)).
+A nonzero prime ideal $p$ in a Dedekind domain strictly contains its square.
+So some $\pi$ lies in $p$ but not in $p^2$ (line 141).
+The principal ideal $(\pi)$ sits inside $p$, so it factors as $(\pi)=pq$ for some ideal $q$ (lines 142–143).
+That factor $q$ is not contained in $p$.
+Otherwise $(\pi)=pq$ would sit inside $p^2$, against the choice of $\pi$ (lines 144–150).
+Pick $a$ in $q$ but outside $p$ (line 151).
+For every $x$ in $p$, the product $ax$ lies in $pq=(\pi)$ (lines 153–155).
+Membership in $(\pi)$ is exactly an equation $ax=c\pi$ (line 156).
+Thus $ap\subseteq(\pi)\subseteq p$. After localizing at $p$, the same $a$ is a unit, so $\pi$ generates the localized ideal.
+
+The step 6 helper has a longer proof ([lines 39–136](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L39-L136)). Write $I$ for the prime ideal and $t$ for $a'$.
+First, $\pi'\notin I$. If $\pi'$ were in $I$, the pair condition and primality would put every $x\in M$ in $I$, since $t\notin I$ (lines 50–56).
+Apply the pair condition to each generator $g_i$. This gives $h_i=tg_i-c_i\pi'\in I$ (lines 57–59).
+Writing $\pi'=\sum b_i g_i$ gives $(t-\sum b_i c_i)\pi'=\sum b_i h_i\in I$, so $t-\sum b_i c_i\in I$ (lines 60–69).
+Some $c_j$ lies outside $M$. Otherwise $\sum b_i c_i\in M$, and the last display would put $t$ in $M$ (lines 70–73).
+Also $g_j\notin I$, since $c_j\pi'=tg_j-h_j$ and neither $c_j$ nor $\pi'$ lies in $I$ (lines 74–82).
+
+The $r$ returned generators are $f_k=e_{j.\mathrm{succAbove}\,k}$, where $e_i=c_jh_i-c_ih_j$ (lines 83–85).
+Each $f_k$ lies in $I$, and every $e_i$ lies in their span $J$, because $e_j=0$ (lines 86–96).
+For $P\in I$, write $P=\sum a_i g_i$. Then $c_jtP=\sum a_ie_i+wg_j$ with $w=\sum a_ic_it$. Also $w\in I$, because $wg_j\in I$ while $g_j\notin I$ (lines 98–111).
+Modulo $J$, this identity puts the image of $I$ inside $M$ times that image. The step uses $c_jt\notin M$ to write $1$ as a multiple of $c_jt$ plus an element of $M$. In $R/J$ the first resulting term is a multiple of $g_j$ times the image of $w\in I$, and the second lies in $M$ times the image of $P$ (lines 112–128).
+The image is finitely generated because the ring is Noetherian (line 113).
+Nakayama's lemma in determinant form then gives a multiplier $t'$ congruent to $1$ modulo $M$ that kills the image. In particular $t'\notin M$. So $t'P\in J$ for every $P\in I$ (lines 129–136).
 
 <!-- passage-translation:end -->
 

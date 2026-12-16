@@ -229,6 +229,16 @@ for **every** complex $z$. The factors are nonzero on $\Re s>1$, so none vanishe
 ## Away from the critical line
 
 For a complex conjugation $\tau\in G$ set $a_i=(\chi_i(1)+\chi_i(\tau))/2$ and $b_i=(\chi_i(1)-\chi_i(\tau))/2$.
+
+The element $\tau$ comes from `w772709`, called at `P.M29129:97`.
+The result is proved as [`exists_conj_involution`](../Edition/P/Zeta/C/ComplexConjugationInvolution.lean#L18-L25) in `P.M36078`.
+The statement gives a complex embedding $\varphi$ of $M$ and an element $\tau\in\operatorname{Gal}(M/\mathbb Q)$.
+Through $\varphi$, the element $\tau$ acts as complex conjugation, and $\tau^2=1$.
+The proof starts with any complex embedding $\varphi$ of $M$.
+It compares $\varphi$ with its conjugate embedding using `ComplexEmbedding.exists_comp_symm_eq_of_comp_eq`.
+The two embeddings agree on $\mathbb Q$, so the comparison supplies a Galois element carrying one to the other.
+Its inverse is the required $\tau$.
+Applying the conjugation property twice returns each element of $M$ to itself, which gives $\tau^2=1$ by extensionality.
 `P.M98843 56–62` constructs entire $\Xi_i$ satisfying
 $\Xi_i(s)=s^{e_i}\Gamma_{\mathbb R}(s)^{a_i}\Gamma_{\mathbb R}(s+1)^{b_i}F_i(s)$ for $\Re s>0$.
 
@@ -371,8 +381,8 @@ Two error terms are controlled by the same sum of squared norms. `P.M35945 16–
 #### Proof trace: the central value and the failed-positivity package
 
 This trace covers only the two inputs named in items 1 and 3 above: how $\sum_\sigma\theta_0(\sigma)=0$ is obtained, and how
-the bounded test package in `P.M90937` is assembled from its called lemmas. The later contradiction argument itself is not
-repeated here.
+the bounded test package in `P.M90937` is assembled from its called lemmas. It then follows the first of those lemmas, which
+constructs $\psi$ and $\kappa_0$ in `P.M70045`. The later contradiction argument itself is not repeated here.
 
 **The central value (`P.M29129 104–122`).** Inside `w991658`, the record $D$ is obtained first, followed by the entire factor
 $w459039$ for the trivial induced character ($\top$, $1$) from the imported `w201118` ([the trivial
@@ -435,6 +445,79 @@ $\pi\kappa_0$, unchanged ([the main bound](../Edition/P/Zeta/N/NegativeFunctiona
 `ENNReal.ofReal` ([the energy bound](../Edition/P/Zeta/N/NegativeFunctionalFromNonPositiveType.lean#L63-L64),
 `P.M90937 57–58`). In short: $\psi$, $\kappa_0$, and both spectral estimates are inputs from the two called lemmas; rescaling,
 integrability, and the final displayed inequalities are proved in `P.M90937` lines 27–58.
+
+**The negative quadratic bound (`P.M70045`).** The first called lemma is [`exists_target_negative_quadratic_bound`](../Edition/P/Zeta/N/NegativeTargetCorrelationEstimate.lean#L35-L40) (`w983485.w393973`, `P.M70045 30–35`).
+Write $Q_\theta(\varphi)=\sum_\sigma\theta(\sigma)\sum_\tau\varphi(\sigma\tau)\overline{\varphi(\tau)}$ for the form in the positivity condition.
+The reading edition calls it [`hEvalEq6`](../Edition/P/Zeta/G/GroupCorrelationQuadraticForm.lean#L20-L21) (`w365541`, `P.M63710 14–15`).
+Write $F_\tau(u)=u_0(1+\Re(\psi(\tau)e^{i\gamma u}))/(u_0+u)$ for the target on $[0,T]$ and $\widehat F_\tau(t)=\int_0^TF_\tau(u)e^{itu}\,du$ for its truncated transform `truncFourier` (`w857576`, `P.M04716 16–17`).
+Here $R=u_0\log(1+T/u_0)$ and $\theta_t(\sigma)$ is the weighted zero multiplicity at frequency $t$. The lemma assumes $\sum_\sigma\theta_0(\sigma)=0$ and that $\theta_\gamma$ fails the positivity condition.
+It produces $\psi$ with $\|\psi(\tau)\|\le1$ for all $\tau$, a constant $\kappa_0>0$ and a constant $C_0$ such that, for all $u_0>0$ and $T\ge0$,
+
+$$
+\sum_{t\in\{0,\gamma,-\gamma\}}\Re\,Q_{\theta_t}\bigl(\tau\mapsto\widehat F_\tau(t)\bigr)\le-\kappa_0R^2+C_0(R+1).
+$$
+
+The index set is a finite set of reals, so for $\gamma=0$ the sum has the single term $t=0$.
+The proof (`P.M70045 36–170`) treats $\gamma=0$ and $\gamma\ne0$ separately.
+Steps 1–3 collect the lemmas it calls, and steps 4–8 follow the two cases.
+
+1. **The transform of the target.** Let $W(\xi)=\int_0^T\frac{u_0}{u_0+u}e^{i\xi u}\,du$, which is [`weightTransform`](../Edition/P/Zeta/R/ReciprocalWeightFourierTransform.lean#L25-L26) (`w357306`, `P.M12531 20–21`).
+   For $u_0>0$ and $T\ge0$, [`target_transform_eq_shift_sum`](../Edition/P/Zeta/R/ReciprocalWeightFourierTransform.lean#L77-L80) (`w743143`, `P.M12531 72–75`) states $\widehat F_\tau(t)=W(t)+\tfrac12\psi(\tau)\,W(t+\gamma)+\tfrac12\overline{\psi(\tau)}\,W(t-\gamma)$.
+   Its proof ([lines 81–108](../Edition/P/Zeta/R/ReciprocalWeightFourierTransform.lean#L81-L108), `P.M12531 76–103`) writes the real part as half the sum of $\psi(\tau)e^{i\gamma u}$ and its conjugate, and uses $e^{i(t\pm\gamma)u}=e^{itu}e^{\pm i\gamma u}$ under the integral.
+   Three facts about $W$ are used later.
+   First, $W(0)=R$ ([`weightTransform_zero`](../Edition/P/Zeta/R/ReciprocalWeightFourierTransform.lean#L110-L111), `w671844`, `P.M12531 105–106`), because $\int_0^Tu_0/(u_0+u)\,du=u_0\log(1+T/u_0)$ ([`integral_reciprocal_weight`](../Edition/P/Zeta/R/ReciprocalWeightFourierTransform.lean#L45-L46), `w934617`, `P.M12531 40–41`).
+   Second, $\|W(\xi)\|\le R$ for every real $\xi$ ([`norm_weightTransform_le_mass`](../Edition/P/Zeta/R/ReciprocalWeightFourierTransform.lean#L116-L117), `w897723`, `P.M12531 111–112`).
+   Third, $\|W(\xi)\|\le2/|\xi|$ for $\xi\ne0$ ([`norm_weightTransform_le_two_div_abs`](../Edition/P/Zeta/R/ReciprocalWeightFourierTransform.lean#L125-L126), `w605649`, `P.M12531 120–121`).
+   The third is an integration by parts ([lines 127–169](../Edition/P/Zeta/R/ReciprocalWeightFourierTransform.lean#L127-L169), `P.M12531 122–164`).
+   The two boundary terms have norms $u_0/((u_0+T)|\xi|)$ and $1/|\xi|$.
+   The remaining integral has norm at most $(1-u_0/(u_0+T))/|\xi|$, by [`integral_weight_deriv_neg`](../Edition/P/Zeta/R/ReciprocalWeightFourierTransform.lean#L61-L62) (`w107497`, `P.M12531 56–57`).
+   The three bounds add up to $2/|\xi|$.
+   For fixed $u_0>0$ and $\gamma\ne0$, $W(0)=R$ grows with $T$, while $W(\pm\gamma)$ and $W(\pm2\gamma)$ stay bounded.
+2. **Three rules for the form.** For real $c$, $Q_\theta(c\varphi)=c^2Q_\theta(\varphi)$ ([`correlationForm_real_smul`](../Edition/P/Zeta/G/GroupCorrelationQuadraticForm.lean#L23-L24), `w398745`, `P.M63710 17–18`).
+   If $\sum_\sigma\theta(\sigma)=0$, then $Q_\theta(B+e)=Q_\theta(e)$ for every constant $B\in\mathbb C$ ([`correlationForm_const_add_of_sum_zero`](../Edition/P/Zeta/G/GroupCorrelationQuadraticForm.lean#L35-L36), `w924114`, `P.M63710 29–30`).
+   In its proof ([lines 37–46](../Edition/P/Zeta/G/GroupCorrelationQuadraticForm.lean#L37-L46), `P.M63710 31–40`), the terms of $(B+e(\sigma\tau))\overline{(B+e(\tau))}$ that contain $B$ sum over $\tau$ to a value independent of $\sigma$, after the change of variable $\tau\mapsto\sigma\tau$ in one of them.
+   That value is then multiplied by $\sum_\sigma\theta(\sigma)=0$.
+   If $\|\varphi(\tau)\|\le a$ and $\|e(\tau)\|\le b$ for all $\tau$, then [`norm_correlationForm_sub_le`](../Edition/P/Zeta/G/GroupCorrelationQuadraticForm.lean#L48-L51) (`w247923`, `P.M63710 42–45`) gives $\|Q_\theta(\varphi+e)-Q_\theta(\varphi)\|\le(\sum_\sigma\|\theta(\sigma)\|)\,|G|\,(2ab+b^2)$.
+   Its proof ([lines 52–77](../Edition/P/Zeta/G/GroupCorrelationQuadraticForm.lean#L52-L77), `P.M63710 46–71`) expands each difference into the three products $\varphi(\sigma\tau)\overline{e(\tau)}$, $e(\sigma\tau)\overline{\varphi(\tau)}$ and $e(\sigma\tau)\overline{e(\tau)}$, of norms at most $ab$, $ab$ and $b^2$.
+   `P.M70045` first records two consequences.
+   [`norm_correlationForm_le`](../Edition/P/Zeta/N/NegativeTargetCorrelationEstimate.lean#L20-L24) (`w189262`, `P.M70045 15–19`) is the case $\varphi=0$, $a=0$: $\|Q_\theta(e)\|\le(\sum_\sigma\|\theta(\sigma)\|)\,|G|\,b^2$.
+   [`correlationForm_re_add_le`](../Edition/P/Zeta/N/NegativeTargetCorrelationEstimate.lean#L26-L33) (`w495084`, `P.M70045 21–28`) takes real parts: $\Re Q_\theta(A+e)\le\Re Q_\theta(A)+(\sum_\sigma\|\theta(\sigma)\|)\,|G|\,(2ab+b^2)$ when $\|A(\tau)\|\le a$ and $\|e(\tau)\|\le b$.
+3. **Bounded witnesses.** If $\theta$ fails the positivity condition, [`exists_bounded_negative_witness`](../Edition/P/Zeta/G/GroupCorrelationQuadraticForm.lean#L79-L80) (`w579487`, `P.M63710 73–74`) gives $\varphi$ with $\|\varphi(\tau)\|\le1$ for all $\tau$ and $\Re Q_\theta(\varphi)<0$.
+   Its proof ([lines 81–92](../Edition/P/Zeta/G/GroupCorrelationQuadraticForm.lean#L81-L92), `P.M63710 75–86`) takes any $\varphi$ with $\Re Q_\theta(\varphi)<0$ and divides it by $c=1+\sum_\tau\|\varphi(\tau)\|$.
+   The form is multiplied by $c^{-2}>0$, so its real part stays negative.
+   If $\theta$ is also real-valued, [`exists_real_negative_witness`](../Edition/P/Zeta/G/GroupCorrelationQuadraticForm.lean#L109-L111) (`w649883`, `P.M63710 103–105`) gives a real-valued $x$ with $|x(\tau)|\le1$ and $\Re Q_\theta(x)<0$.
+   For real-valued $\theta$, [`correlationForm_re_eq_re_add_im`](../Edition/P/Zeta/G/GroupCorrelationQuadraticForm.lean#L94-L96) (`w700780`, `P.M63710 88–90`) splits $\Re Q_\theta(\varphi)$ as $\Re Q_\theta(\Re\varphi)+\Re Q_\theta(\Im\varphi)$.
+   One of the two summands is therefore negative ([lines 112–117](../Edition/P/Zeta/G/GroupCorrelationQuadraticForm.lean#L112-L117), `P.M63710 106–111`).
+4. **The case $\gamma=0$.** [Lines 42–58](../Edition/P/Zeta/N/NegativeTargetCorrelationEstimate.lean#L42-L58) (`P.M70045 37–53`) start from [`value_neg_eq_conj`](../Edition/P/Zeta/C/CriticalLineMultiplicityConjugation.lean#L77-L78) (`w055356`, `P.M87396 72–73`), which states $\theta_{-\gamma}(\sigma)=\overline{\theta_\gamma(\sigma)}$.
+   At $\gamma=0$ it makes $\theta_0$ real-valued (`hθ`), so step 3 gives a real-valued $x$.
+   The proof takes $\psi=x$, $\kappa_0=-\Re Q_{\theta_0}(x)$ and $C_0=0$.
+   By step 1, $\widehat F_\tau(0)=R+Rx(\tau)$, since all three values of $W$ are $W(0)=R$ and $x(\tau)$ is real (`hF`).
+   The constant $R$ drops out because $\sum_\sigma\theta_0(\sigma)=0$, and the scaling rule gives $\Re Q_{\theta_0}(Rx)=R^2\,\Re Q_{\theta_0}(x)=-\kappa_0R^2$.
+   So for $\gamma=0$ the bound holds with equality and no error term.
+5. **The case $\gamma\ne0$: the choice of $\psi$.** [Lines 59–75](../Edition/P/Zeta/N/NegativeTargetCorrelationEstimate.lean#L59-L75) (`P.M70045 54–70`) take $\varphi$ from step 3 for $\theta_\gamma$ and set $\psi=\overline\varphi$ and $\kappa_0=-\Re Q_{\theta_\gamma}(\varphi)/2$.
+   With $n=|G|$, $b=3/|\gamma|$ and $S_0$, $S_1$, $S_2$ the sums over $\sigma$ of $\|\theta_0(\sigma)\|$, $\|\theta_\gamma(\sigma)\|$, $\|\theta_{-\gamma}(\sigma)\|$, the constant is $C_0=S_0\,n\,(2/|\gamma|)^2+(S_1+S_2)\,n\,(b+b^2)$.
+   The conjugate is what places $\varphi$ itself next to $W(0)$ at $t=\gamma$: with $\psi=\overline\varphi$, step 1 reads $\widehat F_\tau(t)=W(t)+\tfrac12\overline{\varphi(\tau)}\,W(t+\gamma)+\tfrac12\varphi(\tau)\,W(t-\gamma)$.
+   Since $\|\varphi(\tau)\|\le1$, the third fact of step 1 bounds both $\tfrac12\overline{\varphi(\tau)}W(\xi)$ and $\tfrac12\varphi(\tau)W(\xi)$ by $1/|\xi|$ for $\xi\ne0$ (`hWeightedNormBounds`, [lines 80–91](../Edition/P/Zeta/N/NegativeTargetCorrelationEstimate.lean#L80-L91), `P.M70045 75–86`).
+   The points $0$, $\gamma$, $-\gamma$ are distinct, so the sum splits into three terms ([lines 98–105](../Edition/P/Zeta/N/NegativeTargetCorrelationEstimate.lean#L98-L105), `P.M70045 93–100`).
+6. **The term $t=0$.** In [lines 106–123](../Edition/P/Zeta/N/NegativeTargetCorrelationEstimate.lean#L106-L123) (`P.M70045 101–118`, `e0`), $\widehat F_\tau(0)=R+e(\tau)$ with $e(\tau)=\tfrac12\overline{\varphi(\tau)}\,W(\gamma)+\tfrac12\varphi(\tau)\,W(-\gamma)$ and $\|e(\tau)\|\le2/|\gamma|$.
+   The constant $R$ drops out as in step 4.
+   Then `norm_correlationForm_le` bounds the term by $S_0\,n\,(2/|\gamma|)^2$, which does not depend on $u_0$ or $T$.
+7. **The terms $t=\pm\gamma$.** In [lines 124–143](../Edition/P/Zeta/N/NegativeTargetCorrelationEstimate.lean#L124-L143) (`P.M70045 119–138`, `e1`), $W(\gamma-\gamma)=R$ gives $\widehat F_\tau(\gamma)=\tfrac R2\varphi(\tau)+e(\tau)$ with $e(\tau)=W(\gamma)+\tfrac12\overline{\varphi(\tau)}\,W(2\gamma)$.
+   Here $\|\tfrac R2\varphi(\tau)\|\le R/2$ and $\|e(\tau)\|\le2/|\gamma|+1/(2|\gamma|)\le b$.
+   `correlationForm_re_add_le` with $a=R/2$, followed by the scaling rule, bounds this term by $(R/2)^2\,\Re Q_{\theta_\gamma}(\varphi)+S_1\,n\,(Rb+b^2)$.
+   In [lines 144–171](../Edition/P/Zeta/N/NegativeTargetCorrelationEstimate.lean#L144-L171) (`P.M70045 139–166`, `e2`), $\widehat F_\tau(-\gamma)=\tfrac R2\overline{\varphi(\tau)}+W(-\gamma)+\tfrac12\varphi(\tau)\,W(-2\gamma)$, and the same argument gives the leading term $(R/2)^2\,\Re Q_{\theta_{-\gamma}}(\overline\varphi)$ and the error $S_2\,n\,(Rb+b^2)$.
+   By `value_neg_eq_conj`, $\theta_{-\gamma}=\overline{\theta_\gamma}$.
+   [`correlationForm_conj`](../Edition/P/Zeta/G/GroupCorrelationQuadraticForm.lean#L30-L32) (`w599693`, `P.M63710 24–26`) gives $Q_{\overline\theta}(\overline\varphi)=\overline{Q_\theta(\varphi)}$, so $\Re Q_{\theta_{-\gamma}}(\overline\varphi)=\Re Q_{\theta_\gamma}(\varphi)$ (`hc`).
+8. **Adding the three terms.** [Lines 172–175](../Edition/P/Zeta/N/NegativeTargetCorrelationEstimate.lean#L172-L175) (`P.M70045 167–170`) finish the proof.
+   The two leading terms add up to $2(R/2)^2\,\Re Q_{\theta_\gamma}(\varphi)=-\kappa_0R^2$.
+   The errors add up to $S_0\,n\,(2/|\gamma|)^2+(S_1+S_2)\,n\,(Rb+b^2)$.
+   This is at most $C_0(R+1)$, because the difference is $S_0\,n\,(2/|\gamma|)^2R+(S_1+S_2)\,n\,(b+b^2R)\ge0$ (`t1`, `t2`).
+   Here $R\ge0$ by the second fact of step 1 (`hB0`), and `nlinarith` closes the inequality.
+
+For $\gamma\ne0$, the negative leading term therefore comes only from the two frequencies $\pm\gamma$, where the modulation $e^{\pm i\gamma u}$ cancels and leaves the full mass $W(0)=R$ next to $\varphi$ or $\overline\varphi$.
+At $t=0$ in this case, $R$ enters as a constant and disappears because $\sum_\sigma\theta_0(\sigma)=0$. When $\gamma=0$ all three frequencies coincide, and the nonconstant part $Rx$ survives in the single term.
+This passage uses the statement of `value_neg_eq_conj` and leaves its proof (`P.M87396 74–182`) for a later walkthrough.
+The second called lemma, `exists_target_spectral_bounds`, is not traced here either.
 
 ## Filling in the removable singularities
 
@@ -600,6 +683,19 @@ Proof walk-through of `w184098` (`P.M71019:22`):
 1. Assume positivity fails and extract `ψ, κ, C, T1` from `D.w423961` (`P.M71019:24–25`).
 2. The quantifier package `w789340` supplies `C0` and, for each integer `m ≥ 4` and tolerance `0 < β ≤ 1/(4m)`, a prime cutoff `K0`, constants `A', C1`, and — for every `0 < ε < 1/8` and `δ > 0` — a time `T` beyond any threshold with an admissible nonnegative `F` decomposing as `target + w047994 + w260135`, whose Fourier transforms obey the two decay bounds and whose truncated prime sum `w417772` is bounded by the product term plus an explicit error (`P.M71019:26`, `P.M32764:21–37`).
 3. Fix the numerical constants: `w668633` gives the pole/error coefficient `w145145` (`P.M71019:27`); `w893701` converts `κ`, the coefficient norm `D.w502354` and `C` into the slack constant `w873201` (`P.M71019:28–30`).
+   The pole coefficient comes from [`real_kernel_integral_lower_bound`](../Edition/P/Zeta/K/KernelIntegralLowerBound.lean#L21-L27) (`w668633`, `P.M35945:16–21`).
+   It states that one constant works for every $T>0$, every $0<\delta\le1/4$ and every family $F$ with the bounded-variation and support condition.
+   The proof takes the constant to be $8\pi$ (line 26).
+   At the call site this constant is `groupConstant`, and its bound is `hGroupBound` ([`P.M71019:27`](../Edition/P/Zeta/C/CriticalLineOrderPositivity.lean#L33), originally `w145145` and `w906346`).
+   Bounded variation and support make each $F_\tau$ bounded, with $F_\tau$ and $F_\tau^2$ integrable ([lines 28–34](../Edition/P/Zeta/K/KernelIntegralLowerBound.lean#L28-L34)).
+   The sum of the truncated transforms is then the Fourier integral of the summed family $\sum_\tau F_\tau$ ([lines 41–59](../Edition/P/Zeta/K/KernelIntegralLowerBound.lean#L41-L59)).
+   The kernel $\operatorname{Re}(1/(-1/2+\delta+it))$ is nonpositive and at least $-4$, so the negative of the integrand is at most $(4/|G|)$ times the squared norm of that transform ([lines 77–93](../Edition/P/Zeta/K/KernelIntegralLowerBound.lean#L77-L93)).
+   The [Plancherel estimate](../Edition/P/Zeta/K/KernelIntegralLowerBound.lean#L40) bounds the integral of the squared transform by $2\pi\int(\sum_\tau F_\tau)^2$.
+   Cauchy–Schwarz over the group bounds $\int(\sum_\tau F_\tau)^2$ by $|G|$ times the squared-norm sum $\sum_\tau\int_0^T F_\tau^2$ ([lines 62–72](../Edition/P/Zeta/K/KernelIntegralLowerBound.lean#L62-L72)).
+   Multiplying the three factors, $(4/|G|)\cdot2\pi\cdot|G|=8\pi$, gives the stated lower bound ([lines 94–121](../Edition/P/Zeta/K/KernelIntegralLowerBound.lean#L94-L121)).
+   The proof splits on whether the integrand is integrable.
+   In the integrable case it negates the integral ([lines 122–123](../Edition/P/Zeta/K/KernelIntegralLowerBound.lean#L122-L123)).
+   In the other case the integral is zero by `integral_undef`, and $8\pi$ times the squared-norm sum is nonnegative ([lines 124–126](../Edition/P/Zeta/K/KernelIntegralLowerBound.lean#L124-L126)).
    The slack constant comes from [`exists_constant_cross_term_small`](../Edition/P/Zeta/P/ParameterChoiceInequalities.lean#L26-L70) (`w893701`, `P.M45707:20–64`).
    Given $\kappa>0$, a coefficient norm $A\ge0$ and the constant $C$ from the test-function package, it produces a tolerance $\tau>0$ (the witness `w873201`) with this property.
    For every real scale $B$, assume $Z\le\operatorname{ofReal}(CB^2)$ and $Z'\le 2\operatorname{ofReal}(\tau B^2/4)+2\operatorname{ofReal}(\tau B^2/4)$ in the extended nonnegative reals. Here `ENNReal.ofReal` sends negative inputs to zero. Applying `toReal` to both energies gives $A(2\sqrt{ZZ'}+Z')\le\kappa B^2/4$ (`P.M45707:20–23`), where $Z,Z'$ in this inequality denote the real values.
@@ -612,9 +708,24 @@ Proof walk-through of `w184098` (`P.M71019:22`):
    Step 11 supplies the bound on $Z'$, and the conclusion is the $\kappa R^2/4$ cross term used in step 12.
 4. First choose `e2` using `D.w395792` at scale `w873201/(4(C0(1+|γ|))²)`. Next choose an integer `m > max 4 (1/e2)`, so `1/m ≤ e2`. Only now is the second scale `w873201/(4(C0 m)²)` fixed. Use it to choose `e1` (`P.M71019:32–43`).
 5. Instantiate the package at `m` and `min e1 (1/(4m))` to get `K0, A', C1, hK`; `w760272` supplies the prime-sum lower-bound data at `K0`, and `w783792` fixes the shift thresholds (`P.M71019:45–48`).
+   The prime-sum data comes from [`exists_explicit_formula_comparison`](../Edition/P/Zeta/S/ShiftedTwistCorrelationBounds.lean#L136-L139) (`w760272`, `P.M99978:130–133`).
+   Given the share system and the cutoff $K_0$, it produces one constant $C$ that works for every $T>0$, every $\delta\ge0$ and every nonnegative family $F$ with the bounded-variation and support condition.
+   The conclusion bounds the cutoff-zero prime sum of the half-twisted family by the cutoff-$K_0$ correlation plus $C$ times the squared-norm sum $\sum_\tau\int_0^T F_\tau^2$.
+   The proof takes $C=\sum_{p\le K_0\text{ prime}}\log p\cdot r_p/(1-r_p)$ with $r_p=e^{-\log p/2}=p^{-1/2}$ ([lines 141–149](../Edition/P/Zeta/S/ShiftedTwistCorrelationBounds.lean#L141-L149)).
+   For one prime power, the shifted correlation bound and the share bounds (shares nonnegative, share sum at most $1$) give a weighted sum at most $e^{-j\log p/2}$ times the squared-norm sum ([lines 166–196](../Edition/P/Zeta/S/ShiftedTwistCorrelationBounds.lean#L166-L196)).
+   The damping factor $e^{-\delta j\log p}$ is at most $1$, and summing over $j$ uses the geometric bound $\sum_{j=1}^N r_p^j\le r_p/(1-r_p)$ ([lines 128–131](../Edition/P/Zeta/S/ShiftedTwistCorrelationBounds.lean#L128-L131), [lines 197–227](../Edition/P/Zeta/S/ShiftedTwistCorrelationBounds.lean#L197-L227)).
+   Splitting the prime sum at $K_0$, for primes above $K_0$ the damped terms are bounded above by the corresponding correlation terms, since the undamped contributions are nonnegative ([lines 228–242](../Edition/P/Zeta/S/ShiftedTwistCorrelationBounds.lean#L228-L242)).
+   The primes at most $K_0$ are bounded prime by prime as above, and nonnegativity extends their sum to $C$ times the squared-norm sum ([lines 243–256](../Edition/P/Zeta/S/ShiftedTwistCorrelationBounds.lean#L243-L256)).
+   At the call site the inputs are the share-system hypothesis and $K_0$. The constant is `formulaConstant` and the bound is [applied at $\delta'$](../Edition/P/Zeta/C/CriticalLineOrderPositivity.lean#L86) in step 9 ([`P.M71019:46`](../Edition/P/Zeta/C/CriticalLineOrderPositivity.lean#L52)).
 6. Run `hK` at `ε, δ` beyond `max w744651 T1` to obtain `T`, the admissible `F`, its decomposition, the squared-norm bound `∑ τ, ∫ F τ² ≤ C0·u0` and the instantiated prime-sum upper bound `w540136` (`P.M71019:49–50`).
 7. Set `u0 := 2εT` and `R := w089582 u0 T ≥ 0`; the test-function package applies because `T1 ≤ T` and `1 ≤ u0 ≤ T` (`P.M71019:55–61`).
-8. Choose `δ' := min (min δ0 (1/4)) (1/(T(|w620971|+1)))`, where `w620971` is the product of the two damped transforms divided by `|G|`; this forces `δ'·T·|w620971| ≤ 1` (`P.M71019:62–71`).
+8. Choose `δ' := min (min δ0 (1/4)) (1/(T(|w620971|+1)))`, where `w620971` is the product of the two mass factors divided by `|G|`. This forces `δ'·T·|w620971| ≤ 1` (`P.M71019:67–78`).
+    The first factor is [`dampedMass`](../Edition/P/Zeta/P/PrimeShiftCorrelationEstimates.lean#L35-L36) (`w917169`, in `P.M45704`). For a family $f$ it is $\sum_\tau\int_0^T f_\tau(u)e^{-u}\,du$.
+    At the call site $f$ is the half-twisted family, $f_\tau(u)=e^{u/2}F_\tau(u)$ ([`expHalfTwist`](../Edition/P/Zeta/L/LogDerivativePairingDefinitions.lean#L29-L30)), so the factor equals $\sum_\tau\int_0^T F_\tau(u)e^{-u/2}\,du$.
+    The product comparison in step 9 proves this rewriting ([lines 57–62](../Edition/P/Zeta/T/TwistedMassCauchySchwarz.lean#L57-L62)) and the factor's nonnegativity when $F$ is nonnegative ([lines 68–71](../Edition/P/Zeta/T/TwistedMassCauchySchwarz.lean#L68-L71)).
+    The second factor is [`mass2`](../Edition/P/Zeta/P/PrimeShiftCorrelationEstimates.lean#L38-L39) (`v296260`, in `P.M45704`). For a family $f$ it is the plain mass $\sum_\tau\int_0^T f_\tau(u)\,du$, with no damping weight.
+    At the call site $f$ is the half-twisted family, so the factor equals $\sum_\tau\int_0^T F_\tau(u)e^{u/2}\,du$.
+    The product comparison in step 9 proves this rewriting ([lines 63–67](../Edition/P/Zeta/T/TwistedMassCauchySchwarz.lean#L63-L67)) and the factor's nonnegativity when $F$ is nonnegative ([lines 72–75](../Edition/P/Zeta/T/TwistedMassCauchySchwarz.lean#L72-L75)).
 9. Apply the explicit identity `D.w809984` at `δ'` (`P.M71019:79`), and collect the lower bounds: the prime-sum lower bound `w222260`, the pole-integral comparison `w906346`, and the product comparison `w723341` (`P.M71019:80–82`).
     The product comparison is [`exp_mass_le_product_integrals`](../Edition/P/Zeta/T/TwistedMassCauchySchwarz.lean#L51-L100) (`w723341`, `P.M64099:45–94`).
     It assumes $T\ge0$, $\delta\ge0$, the bounded-variation and support condition on $F$, and $F_\tau(u)\ge0$ everywhere.
@@ -653,11 +764,10 @@ The assembly `w991658` (`P.M29129:87–95`) takes the critical-line positivity a
 
 This translation verifies every cited line above directly from the recovered source, but the following inputs are used as black boxes at the cited call sites; their own proofs were not inspected:
 
-- The construction of `ψ` and `κ` from failed positivity: `w983485.w393973` and `w983485.w199773`, called at `P.M90937:25–26`.
+- The spectral comparison `w983485.w199773`, called at `P.M90937:26`. The construction of `ψ` and `κ` from failed positivity, `w983485.w393973` (called at `P.M90937:25`), is now traced in [the proof trace above](#proof-trace-the-central-value-and-the-failed-positivity-package); its input `w055356` (`P.M87396:72–73`) is used there as a statement only.
 - The record-level approximation and error-transfer lemmas `D.w395792`, `D.w454395`, `D.w689551`, called at `P.M71019:33`, `P.M71019:107`, `P.M71019:119`.
-- The numerical and comparison constants `w668633`, `w760272` (called at `P.M71019:27`, `P.M71019:46`) and `w917169`, `v296260` (called at `P.M71019:67`).
 - The arithmetic estimate `w285283` and the weight inputs `w883580.w909312`, `w883580.w761053` (hypotheses at `P.M71019:22`, `P.M29129:89`), and the truncated prime sum `w417772` (used at `P.M32764:34`).
-- The assembly inputs `w772709`, `w201118`, `w112399`, `w685711`, `w131417`, `w566170`, `w961033`, `w074658`, `w254530` (called at `P.M29129:97`, `P.M29129:98`, `P.M29129:100`, `P.M29129:102`, `P.M29129:104`, `P.M29129:113`, `P.M29129:129`, `P.M29129:148`, `P.M29129:93`).
+- The assembly inputs `w201118`, `w112399`, `w685711`, `w131417`, `w566170`, `w961033`, `w074658`, `w254530` (called at `P.M29129:98`, `P.M29129:100`, `P.M29129:102`, `P.M29129:104`, `P.M29129:113`, `P.M29129:129`, `P.M29129:148`, `P.M29129:93`).
 - The ERH-guide inputs (completion and right half-plane nonvanishing) remain upstream hypotheses, as in the existing guide text.
 
 The final `linarith` at `P.M71019:149` was verified at the level of the named inequalities fed to it; the internal arithmetic of the quantifier package `w789340` beyond its statement (`P.M32764:21–37`) was not re-derived.
