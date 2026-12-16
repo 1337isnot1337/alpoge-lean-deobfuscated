@@ -109,6 +109,24 @@ The certificate uses derivatives of the auxiliary polynomial indexed by $I$ with
 lowers a vanishing threshold $g$ to $g-(e+m+1)\operatorname{wt}(I)$.
 The [weight bound on $I$](Edition/P/Abc/A/AuxiliaryPolynomialDerivativeCertificates.lean#L25-L44) keeps this threshold high enough for the certificate space.
 
+#### The $p$-th power of a Witt derivative is the next level
+
+The derivative $D_I$ is an operator on polynomials, the coefficient of $\eta^I$ in $Q(x+\eta)$, so $D_I^p$ means composing the operator $p$ times. It does not mean raising the output polynomial $D_I Q$ to the $p$-th power. At $p$ compositions, the operator at level $i$ becomes the operator one level up:
+
+$$
+D^{p}_{\mathrm{single}((l,i),s)} = D_{\mathrm{single}((l,i+1),s)}.
+$$
+
+The source theorem is [`deriv_single_pow_p_eq_next`](Edition/P/CoordinateModels/W/WittExponentialCoefficientIdentities.lean#L110-L118). Its proof reduces the statement at one polynomial $Q$ to a finite truncated space, then to the universal realization of the derivative algebra by an exponential Witt polynomial $T$ over a ring $A$ in which $p=0$. For such $T$ the coefficient identity [`coeff_single_pow_p_eq_next`](Edition/P/CoordinateModels/W/WittExponentialCoefficientIdentities.lean#L46-L54) is the statement that $T.\mathrm{coeff}(I)^p = T.\mathrm{coeff}(J)$ when $J$ is $I$ shifted one level up, and it follows from the multiplicative law of $T$ together with the $p$-th power identity in characteristic $p$.
+
+This is why elimination has to descend to level zero. Once one iteration from level zero is fixed, every level is a power of it, as in [`first_derivative_level_power`](RationalAbc/Elimination/LevelZeroStrict.lean#L27-L33):
+
+$$
+\left(D_{\mathrm{single}((l,0),1)}\right)^{p^i} = D_{\mathrm{single}((l,i),1)}.
+$$
+
+[`eliminate_slot_partials`](RationalAbc/Elimination/LevelZeroStrict.lean#L39-L77) then uses the shift twice. If a polynomial omits the top coordinate $y$ of a slot, its $p^{y}$-fold iterate at level zero vanishes, because the first derivative at the top coordinate is zero. The last nonzero iterate therefore has vanishing next step, and shifting that iterate down from level $j$ to level zero by the identity above turns every first derivative in the slot into zero. Vanishing ordinary partials then follow, and a perfect field would make the polynomial a $p$-th power, contradicting irreducibility. That is the argument of [`nonzero_level_zero_derivative`](RationalAbc/Elimination/LevelZeroStrict.lean#L90-L107), the level-zero input 17 of the elimination.
+
 ### Why the value must vanish
 
 The [nested calls](Edition/P/Arithmetic/E/ExplicitAbcAndPrimeSelection.lean#L37-L47) supply the following steps.
