@@ -280,8 +280,8 @@ equation. The truncated statement instead fixes one divisor $D$ with normal cros
 $\sum_w\ell_K+\sum_w\ell_D \le\sum_{w\notin S}\min(\ell_D,n_w)+\sum_{w\in S}n_w +\frac1{j+1}\sum_w\ell_A+\mathrm{err}$
 (`P.M44786 26–39`;
 [`LogDivisorHeightBound`](../Edition/P/Arithmetic/E/ExplicitHypersurfaceAndDivisorHeightBounds.lean#L32-L45)). The
-reduction between them is proved in `P.M78198`; the two explicit exponent/error pairs are imported black-box inputs to
-that reduction, not proved there.
+reduction between them is proved in `P.M78198`. The two explicit exponent/error pairs are inputs to that
+reduction, not proved there. Their suppliers are traced below.
 
 **The combinatorial splitting lemma.** The heart is the private lemma at `P.M78198 7–39`
 ([`exists_finset_finsum_sub_le`](../Edition/P/Arithmetic/F/FiniteSupportAndTruncatedPlaceSums.lean#L12-L44)). Let
@@ -298,8 +298,8 @@ essential to turn the infinite sums into these finite case checks.
 ([`finite_support_selected_neg_log_norm`](../Edition/P/Arithmetic/F/FiniteSupportAndTruncatedPlaceSums.lean#L46-L58))
 bounds the support by the union over charts $i$ of the places where the evaluated $h_i$ is nonzero and has norm
 $\ne1$. For a fixed nonzero value the product formula makes the latter set finite; for a zero value the set is empty.
-This uses the product-formula package `hL`, an imported input to the reduction, not a new estimate for $h_i$
-themselves.
+This uses the product-formula package `hL`, an input to the reduction, not a new estimate for $h_i$
+themselves. Its supplier is traced below.
 
 **Feeding the single divisor $D$ into all places of $T$.** The main reduction (`P.M78198 55–66`;
 [`truncated_bounds_from_place_facts`](../Edition/P/Arithmetic/F/FiniteSupportAndTruncatedPlaceSums.lean#L60-L71))
@@ -335,8 +335,44 @@ global truncated bounds with unchanged $e$ and $\mathrm{err}$: the degree-depend
 ([`main_bound_at_data_size_add_degree`](../Edition/P/Arithmetic/G/GenusShiftedMainBound.lean#L13-L14)), and the
 uniform one is `P.M45611 7–9` ([`main_bound_log_power`](../Edition/P/Arithmetic/L/LogPowerMainBound.lean#L12-L14)). At
 this stage $d=[F:\mathbb Q]$ and $L=\log|\mathrm{disc}\,F|$ are still unnormalized; normalization is the next step.
-The substantive analytic inputs are therefore the two place-dependent bounds and the Weil transfer; `P.M78198` itself
+The substantive analytic inputs are therefore the two place-dependent bounds and the Weil transfer. `P.M78198` itself
 is a reduction that preserves the error term exactly.
+
+**Who supplies the degree-dependent pair.** The pair $e(g,j,d)=T(g+d,j)$ and $\mathrm{err}=L+T(g+d,j)$ is the definition of `ExplicitAtlasPlaceBound` ([reading edition](../Edition/P/Vojta/P/ParameterizedAtlasPlaceBounds.lean#L36-L37), `P.M12552 30`). It is proved, not assumed.
+
+The supplier is `explicit_atlas_place_bound` ([reading edition](../Edition/P/Vojta/E/ExplicitAtlasBoundConclusionsPart3.lean#L60-L62), module `P.M18308`), the first component of `assemble_explicit_atlas_bounds` applied to five inputs: the jump iterate property, the bounded parameter data, the absolute value and basis data, and the atlas arithmetic assembly inputs, and the explicit tangent minor estimate.
+
+Those inputs stay cited by statement here. The call site is `degree_dependent_log_divisor_bound` ([reading edition](../Edition/P/Arithmetic/L/LangBoundsToEffectiveHeightEstimates.lean#L32-L34), `P.M53072 26`), which feeds this bound and the product-formula package into the reduction.
+
+So the degree enters the tower argument as $g+d$ because the supplied place bound is stated at that size. The reduction only preserves it.
+
+**Who supplies the uniform pair.** The pair $e(g,j,d)=T(g,j)$ and $\mathrm{err}=T(g,j)\bigl(d(1+\log d)^{T(g,j)}+L\bigr)$ is the definition of `UniformCanonicalHeightBound` ([reading edition](../Edition/P/Arithmetic/E/ExplicitHypersurfaceAndDivisorHeightBounds.lean#L50-L51), `P.M44786 44–45`).
+
+Its supplier is `uniform_canonical_height_bound` ([reading edition](../Edition/P/Arithmetic/U/UniformVarietyHeightEstimates.lean#L23-L24), `P.M07054 18–19`). That proof has two parts.
+
+First, `explicit_atlas_point_bounds` ([reading edition](../Edition/P/Vojta/A/AtlasHeightAndDiscriminantEstimates.lean#L24-L32), module `P.M26293`) gives the same shape of bound at a smaller auxiliary bound in place of $T(g,j)$.
+
+Second, `height_bounds_of_tower_majorant` ([reading edition](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L39-L40), module `P.M82060`) replaces `auxiliaryBound5` by $T(g,j)$. Its [comparison lemma](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L27-L35) works for any pointwise larger bound. The replacement is safe for three reasons, proved in the same module.
+
+A larger exceptional level only weakens the exceptional alternative, since boundedness at the smaller level implies boundedness at the larger one. The error expression grows with the bound, because $1+\log d\ge1$ and $L\ge0$. The discriminant term is nonnegative because the discriminant is a nonzero integer.
+
+The needed comparison, auxiliary bound at most $T(g,j)$, is `level_step_le_tower_bound` ([reading edition](../Edition/P/Arithmetic/E/ExplicitTowerParameterBounds.lean#L23-L24), module `P.M28852`), proved from the base growth input by statement.
+
+This is where uniformity in $d$ is bought: the tower argument stays $g$, and the degree moves into the error factor $d(1+\log d)^{T(g,j)}$.
+
+**Who supplies the product-formula package.** In the reduction, `hL` has type `ProductFormulaProperties` and is used three times.
+
+It gives finite support of the selected local terms: for a fixed nonzero value, the places where its norm differs from $1$ form a finite set ([reading edition](../Edition/P/Arithmetic/F/FiniteSupportAndTruncatedPlaceSums.lean#L46-L58), `P.M78198 41–53`).
+
+It gives nonnegativity of every place weight $n_w$, by specializing both positive integer arguments to $1$ ([reading edition](../Edition/P/Arithmetic/F/FiniteSupportAndTruncatedPlaceSums.lean#L63-L63)). It also gives [norm zero at zero](../Edition/P/Arithmetic/P/PairToAtlasTransferStatements.lean#L18-L20). Since Lean defines $\log 0=0$, a zero value contributes nothing to the support.
+
+The reduction statement itself takes the package as its first argument ([reading edition](../Edition/P/Arithmetic/V/VarietyHeightReductionStatements.lean#L27-L28), module `P.M53534`).
+
+At both call sites the package is the same packaged field, `arithmetic_proof_inputs.slot_optional_label_card_le` ([reading edition](../Edition/P/Arithmetic/L/LangBoundsToEffectiveHeightEstimates.lean#L32-L34) and [reading edition](../Edition/P/Arithmetic/U/UniformVarietyHeightEstimates.lean#L26-L28)).
+
+That field is filled from `absolute_value_and_basis_data.slot_optional_label_card_le` in the ingredient record ([reading edition](../Edition/P/Arithmetic/A/AssembledIngredientsAndGermBound.lean#L44-L60), module `P.M54961`). Its [type](../Edition/P/Arithmetic/M/MainAtlasBoundsAssembly.lean#L43) identifies it as the product-formula package.
+
+The construction of the package inside the absolute value and basis data stays cited by statement here.
 
 ### Normalization and forgetting $\Delta$
 
