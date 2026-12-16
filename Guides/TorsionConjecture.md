@@ -494,12 +494,47 @@ the level identities and $X^n\le W_1(R,X)$ for $n\le R$. It also gives the key e
 for every $g$ there is $R$ with `Sc (32(g+1)^2) R` and
 $W_{99}(R,d)\le\mathrm{bound}(g,d)$ for all $d>0$. The file proves all
 three components (`nested_bound_le_higher_level`, `level_bound_properties`,
-`exists_scale_le_bound`) from the imported growth lemmas
+`exists_scale_le_bound`). The first two proofs and the weight bound behind the
+third are traced below. The growth lemmas they use stay cited by statement.
+The three components are packaged into one result
 ([lines 134–136](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L134-L136));
 the assembly supplies them as `o.num`, and derives
 $W_{61}(R,d)\le\mathrm{bound}$ and
 $W_1(R,W_{61}(R,d))\le\mathrm{bound}$ from $W_{99}$ by two applications of
 the nesting rule ([intermediate bounds](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L68-L70)).
+
+The nesting proof raises both exponents to the larger level first. Write
+$M=E(\max(a,b),R)$. Monotonicity in the level gives $E(a,R)\le M$ and
+$E(b,R)\le M$, so $X\le W_b(R,Y)$ gives $X+2\le(Y+2)^M+2$. One extra power
+absorbs the added two, since $Y+2\ge2$. Hence
+$W_a(R,X)=(X+2)^{E(a,R)}\le((Y+2)^{M+1})^M=(Y+2)^{(M+1)M}$. The exponent
+product is at most the tower step at $M$, by the weight calculus at height
+two and monotonicity of the tower in its height. That tower step is
+$E(\max(a,b)+1,R)$, which is at most $E(c,R)$ because $\max(a,b)<c$. This
+gives $W_a(R,X)\le W_c(R,Y)$
+([nested_bound_le_higher_level](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L33-L56)).
+
+The level identities are direct exponent comparisons. The scale dominates
+its argument because $X\le X+2\le(X+2)^{E(a,R)}$ and the exponent is at
+least one. Shifting the scale parameter raises the level because the
+exponent functions compose. For $n\le R$, the bound $4^{n^2}X\le W_1(R,X)$
+uses $4\le(X+2)^2$ and $X\le X+2$ to reach the exponent $2n^2+1$. A weight
+construction from $n\le R$ bounds that exponent by $E(1,R)$. The bound
+$X^n\le W_1(R,X)$ uses $X\le X+2$ and $n\le R\le E(1,R)$. For the squared
+bound, $E(1,R)X\le(X+2)^{E(1,R)+1}$ because $E(1,R)$ is below the matching
+power of two. Multiplying two copies of the bound and then squaring gives
+the exponent $4(E(1,R)+1)$. A second weight construction bounds it by $E(2,R)$
+([level_bound_properties](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L58-L90)).
+
+The weight bound turns an allowed construction into an Ackermann bound. If
+$a$ is built from $n$ by the allowed operations at weight $99$, and $n$ is
+large in the stated sense, then $a$ is at most the tower of height $99$ at
+$n$. The tower is at most the fourth Ackermann function at $n+99$. The
+shift $n+99$ is itself at most the fifth Ackermann function at $n$, from
+the closed form at level two and the largeness hypothesis. Monotonicity
+then gives $a\le\mathrm{ack}\,5(\mathrm{ack}\,5\,n)$. The factorial variant
+replaces the inner shift by $z!+999$, using $z\le z!$
+([change_support_weight_bound](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L24-L31)).
 
 The scale is $R=\mathrm{ack}\,5((\mathrm{ack}\,5(H+99))!+999)$ with
 $H=32(g+1)^2$, chosen in `scale_of_ack_factorial`
