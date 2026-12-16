@@ -259,6 +259,60 @@ The height lower bound gives $\mathrm{score}(S')-C-CR\log(2R/\delta)^2\le\mathrm
 
 The assembly takes this threshold as one of the twelve bounds ([line 36](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L36)) and fills `localBound6` from it ([line 65](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L65)). The two helper lemmas are cited by statement only.
 
+Another of the twelve is the threshold projection bound, the `hMain23` field ([`thresholdProjectionBound`](../Edition/P/ZeroEstimates/B/BoxEstimateHypotheses.lean#L117-L122), `P.M90161`). Start with a rational point $y$ at radius $R\ge1$ and score at most $B$, supported on a finite set $I$. Take a second finite set $I_0$ and $0<\delta\le1$.
+
+The bound gives a point $y'$ and a finite set $J$ disjoint from $I_0$. The point $y'$ is supported on $I\cup J$. It is rational at radius $\lambda R$, with score at most $B+\lambda R\log(2R/\delta)$. Its distance from $y$ is at most $\lambda$ times the fixed projection norm of $y$, plus $\delta$. Its own fixed projection norm is at most $\delta$.
+
+For every local point data $\nu$, the adjusted degree of $y'$ is at most that of $y$, plus $\lambda R\log(2R/\delta)$, plus the distance from $y'$ to $y$ times the support weight of $\nu$ ([`supportWeight`](../Edition/P/ZeroEstimates/B/BoxEstimateHypotheses.lean#L115)).
+
+Its threshold is [`exists_thresholdProjectionBound`](../Edition/P/ZeroEstimates/A/AdjustedHeightSupportLemmas.lean#L101-L120) (`P.M08187`). Write $a=8d^2$, where $d$ is the basis size. The witness is $2a+3+K$.
+
+Here $K$ combines the box defect threshold, scaled by $(a+1)M$, with $|c_0|/\log 2$. The factor $M$ is $1+\log(8(a+1))/\log 2$, and $c_0$ comes from the polar correction below.
+
+The correction is a finite basic point $\varphi$ supported on $J$, with mean zero. It is bounded by $a$ times the fixed projection norm of $y$. The sum $y\boxplus_2\varphi$ lies in the fixed polar, so its fixed projection is zero. The score of $\varphi$ is at most $c_0$ times that projection norm ([`exists_polar_correction`](../Edition/P/ZeroEstimates/D/DisjointSupportPolarCompensation.lean#L152-L155), `P.M49982`).
+
+Set $\varepsilon=\delta/8$ and radius $aR+2\varepsilon$. Grid approximations $y_r$ of $y$ and $p_t$ of $\varphi$ at that radius keep the supports of $y$ and $\varphi$ ([lines 134-137](../Edition/P/ZeroEstimates/A/AdjustedHeightSupportLemmas.lean#L134-L137)).
+
+Their box sum $z=y_r\boxplus_2 p_t$ is finite basic and bounded by twice the radius. Its mean has absolute value at most $4\varepsilon$ ([lines 142-156](../Edition/P/ZeroEstimates/A/AdjustedHeightSupportLemmas.lean#L142-L156)).
+
+The box defect bound, at empty point data, bounds the score of $z$ by the scores of $y_r$ and $p_t$, plus the box constant times the radius times $\log(2\cdot\mathrm{radius}/\varepsilon)$ ([lines 140-141](../Edition/P/ZeroEstimates/A/AdjustedHeightSupportLemmas.lean#L140-L141)).
+
+That logarithm is at most $M\Lambda$, where $\Lambda=\log(2R/\delta)$ ([lines 183-195](../Edition/P/ZeroEstimates/A/AdjustedHeightSupportLemmas.lean#L183-L195)). The radius is at most $(a+1)R$.
+
+The fixed projection norm of $y$ is at most $R$, so the score of $p_t$ is at most $|c_0|/\log 2$ times $R\Lambda$ ([lines 202-211](../Edition/P/ZeroEstimates/A/AdjustedHeightSupportLemmas.lean#L202-L211)). Together these give score at most the score of $y$, plus $\lambda R\Lambda$ ([lines 214-219](../Edition/P/ZeroEstimates/A/AdjustedHeightSupportLemmas.lean#L214-L219)).
+
+Take $y'$ to be the centering of $z$. It is within $4\varepsilon$ of $y\boxplus_2\varphi$, whose fixed projection is zero. So its fixed projection norm is at most $4\varepsilon=\delta/2$ ([lines 160-173](../Edition/P/ZeroEstimates/A/AdjustedHeightSupportLemmas.lean#L160-L173)).
+
+Its distance from $y$ is at most $a$ times the projection norm, plus $4\varepsilon$. The threshold absorbs both terms ([lines 164-168](../Edition/P/ZeroEstimates/A/AdjustedHeightSupportLemmas.lean#L164-L168), [lines 221-230](../Edition/P/ZeroEstimates/A/AdjustedHeightSupportLemmas.lean#L221-L230)).
+
+Centering keeps the score bound.
+
+The mean and radius bounds make $y'$ rational at radius $\lambda R$ with the stated score bound ([lines 224-228](../Edition/P/ZeroEstimates/A/AdjustedHeightSupportLemmas.lean#L224-L228)). The adjusted degree bound then follows from the score bound alone ([lines 231-232](../Edition/P/ZeroEstimates/A/AdjustedHeightSupportLemmas.lean#L231-L232)).
+
+The assembly takes this threshold as one of the twelve bounds ([line 35](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L35)) and fills `hMain23` from it ([line 64](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L64)). The polar correction, the grid approximation, the box defect bound and the adjusted degree step are cited by statement only.
+
+Another of the twelve is the good reduction bound, the `goodReduction` field ([`goodReductionBound`](../Edition/P/ZeroEstimates/B/BoxEstimateHypotheses.lean#L29-L36), `P.M90161`). For expansion data $E$, it gives a defect value at every place. Each defect is nonnegative. Over any finite set of places, the weighted defect sum is at most twice the degree, times the section score sum plus $\lambda$ times the squared degree times $\log(2H\cdot\mathrm{degree})$.
+
+At a reduction $E'$ of $E$ at a place $p$, two more facts hold.
+
+The squared generic fiber norm of $E'$ is that of $E$, plus twice the defect at $p$. For an adapted integral pair, the squared distance between the restricted value and the reduced value is at most $4$ times the degree times the defect.
+
+Its threshold is [`exists_goodReductionBound`](../Edition/P/ZeroEstimates/G/GoodReductionDefectBound.lean#L108-L111) (`P.M48255`), with witness $\max(c,0)$. The constant $c$ comes from a weighted dimension jump bound ([`exists_weighted_dim_jump_bound`](../Edition/P/ZeroEstimates/W/WeightedLocalReductionBound.lean#L112-L116), `P.M93608`).
+
+The defect at $p$ is a dimension defect. It sums, over $e$ from $1$ to twice the degree, the size of the $e$-th product section space of $E'$ minus that of $E$ ([`dimensionDefect2`](../Edition/P/ZeroEstimates/G/GoodReductionDefectBound.lean#L65-L66)).
+
+Where no reduction exists, the defect is $0$. A reduction is unique when it exists, so the choice does not matter ([lines 112-118](../Edition/P/ZeroEstimates/G/GoodReductionDefectBound.lean#L112-L118)).
+
+Each term is nonnegative. Reducing the product sections of $E$ lands inside those of $E'$ ([lines 70-85](../Edition/P/ZeroEstimates/G/GoodReductionDefectBound.lean#L70-L85)). Dimension monotonicity, with reduction preserving dimension, gives the term bound ([lines 87-91](../Edition/P/ZeroEstimates/G/GoodReductionDefectBound.lean#L87-L91)).
+
+The norm identity is the same sum read twice. A cited formula writes each squared generic fiber norm as a sum of product section dimensions, with mean and mass terms. The means agree under reduction and both masses are $1$. Subtracting the two formulas leaves twice the defect ([lines 93-106](../Edition/P/ZeroEstimates/G/GoodReductionDefectBound.lean#L93-L106)).
+
+For the weighted sum, places without a reduction contribute $0$ and drop out. The dimension jump bound then applies to the remaining places. Replacing $c$ by any $\lambda\ge\max(c,0)$ only enlarges the bound, since the logarithm term is nonnegative ([lines 124-145](../Edition/P/ZeroEstimates/G/GoodReductionDefectBound.lean#L124-L145)).
+
+The distance bound is a cited reduction estimate, used by statement only ([lines 148-149](../Edition/P/ZeroEstimates/G/GoodReductionDefectBound.lean#L148-L149)).
+
+The assembly takes this threshold as one of the twelve bounds ([line 37](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L37)) and fills `goodReduction` from it ([line 66](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L66)). The dimension jump bound, the norm formula and the distance estimate are cited by statement only.
+
 Another of the twelve is the frame value height bound, the `hPositiveBound` field ([`frameValueHeightBound`](../Edition/P/ZeroEstimates/B/BoxEstimateHypotheses.lean#L65-L73), `P.M90161`).
 
 For adapted $(s,1)$ with $s\in\mathcal O_L$, and for adapted coprime integer pairs $(p_1,p_2)$, the value is finite basic. Its score is at most the sum of the section scores plus $\lambda$ times the squared degree times a logarithm of the height data.
@@ -805,7 +859,7 @@ $$
 
 ## Scope of the translation
 
-`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. Two of the twelve box estimates remain upstream inputs here: the threshold projection bound and the good reduction bound. The prime supply, the discretization estimate, the evaluation degree estimate, the Frobenius pair local estimate construction, the layer change bound construction, the combined height estimate construction, the band approximant construction, the inductive depth step construction, the ideal cover estimate, the box defect estimate, the house coordinate comparison, the auxiliary cell estimate, the frame value height bound, the width bound, the node reduction bound, the discretization height bound, the tower span bound, the short generator bound, the Lipschitz limit lemma, the kernel convolution bound behind it, the kernel integrability facts, the boundary Fourier identification with its limit, and the damped convolution formula at positive damping are traced above. In that formula the Laplace identity for $F$ is a hypothesis. The integral swap, the substitution, the inverse Fourier transform formula, and the exponential and Schwartz integrability facts are library results cited by name. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
+`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. None of the twelve box estimates remains an upstream input here. The prime supply, the discretization estimate, the evaluation degree estimate, the Frobenius pair local estimate construction, the layer change bound construction, the combined height estimate construction, the band approximant construction, the inductive depth step construction, the ideal cover estimate, the box defect estimate, the house coordinate comparison, the auxiliary cell estimate, the threshold projection bound, the good reduction bound, the frame value height bound, the width bound, the node reduction bound, the discretization height bound, the tower span bound, the short generator bound, the Lipschitz limit lemma, the kernel convolution bound behind it, the kernel integrability facts, the boundary Fourier identification with its limit, and the damped convolution formula at positive damping are traced above. In that formula the Laplace identity for $F$ is a hypothesis. The integral swap, the substitution, the inverse Fourier transform formula, and the exponential and Schwartz integrability facts are library results cited by name. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
 
 ## Source dictionary
 
