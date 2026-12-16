@@ -506,7 +506,22 @@ The third argument `c` passes through **unchanged** (`EffectiveMixedShimuraModel
 [`Statements.ZilberPinkHeightsProvedC 4–5`](../Edition/Statements/ZilberPinkHeightsProvedC.lean#L10-L11)
 is `of` at the three `P.M90928` terms, and the entry point merely renames `of` to `assembleZilberPinkHeights` and opens the three theorems ([`ZilberPinkHeightsC`](../EntryPoints/project-zilber-pink/ZilberPinkHeightsC.lean#L14-L22)).
 
-This passage follows how the supplied antecedent gives the bound and how the mixed conjunct is transported. It leaves the `body`, `modularModel` and `mixed_*_eq` equivalence proofs for separate treatment.
+**The model equivalence.** `modularModel`
+([`Statements.ZilberPinkHeightsDefinitions 102–108`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L107-L113))
+is the equivalence between the public `ProjectiveModel` at $L$ and the
+internal `ProjectiveModel2` at `toL L`, at the same $J_0$, $\theta$, $\Gamma$, $R$
+and $\zeta$. Both directions rebuild the model record field by field.
+Five fields pass across unchanged, namely `card`, `ne`, `sep`, `alg` and `eqn`.
+Only the second field, `form`, changes type. In the forward direction the
+proof rewrites `h.form` with `pure_is_form_eq`
+([`Statements.ZilberPinkHeightsDefinitions 33–35`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L38-L40)).
+In the reverse direction it rewrites the goal with the same equality and
+then uses `h.form`. To prove that equality, the proof uses two
+`funext` steps and `propext`. Each direction then copies the four fields
+`holo`, `wt`, `inv` and `bdd`. So the model transport changes no bound
+and no equation data. It only restates which forms count.
+
+This passage follows how the supplied antecedent gives the bound and how the mixed conjunct is transported. It leaves the `body` and `mixed_*_eq` equivalence proofs for separate treatment.
 
 ## Pure callers: the pair construction and the reduction inputs
 
