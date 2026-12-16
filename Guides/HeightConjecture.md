@@ -368,7 +368,7 @@ The torsion input is supplied by [`torsion_integrality_and_reduction`](../Editio
 (`P.M90289`), which proves `TorsionSeparationReduction2`
 ([`P.M00430 52`](../Edition/P/AbelianHeights/E/ExplicitFamilyHeightIngredients.lean#L58)): the division polynomial formula
 `DivisionPolynomialMultiplication` implies `TorsionIntegralSeparation`. The assembly passes it applied to
-`division_polynomial_mul_formula`. That formula input remains cited by statement only here.
+`division_polynomial_mul_formula`, whose proof is traced after the separation argument below.
 
 Here $v$ is a multiplicative valuation, and the hypotheses include $v(n)=v(\Delta)=1$. Integrality means valuation at most $1$.
 For integrality, [`torsion_coordinates_integral`](../Edition/P/AbelianHeights/W/WeierstrassTorsionValuationBounds.lean#L137-L160)
@@ -399,6 +399,50 @@ polynomials in integral inputs, hence integral
 contradicting $v(\Delta)=1$
 ([`P.M90289`](../Edition/P/AbelianHeights/W/WeierstrassTorsionValuationBounds.lean#L268-L283)). With the first input
 traced below, none of the three inputs remains cited by statement only in this guide.
+
+**The division polynomial formula.** [`division_polynomial_mul_formula`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L533-L534) (`w932888`, `P.M69214 527–528`) is
+[`multiplication_formula_of_recurrence`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L497-L531) (`w490733`, `P.M69214 491–525`) applied to
+[`normEDS_is_elliptic_sequence`](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L262-L263) (`w069674`, `P.M98465 256–257`), which is used here by statement: every normalized elliptic
+divisibility sequence $\mathrm{normEDS}\ b\ c\ d$ over a commutative ring is an elliptic sequence. The statement proved is `DivisionPolynomialMultiplication`
+([`P.M94059 15–19`](../Edition/P/Consequences/D/DivisionPolynomialStatements.lean#L20-L24)): for a nonsingular point $P=(x,y)$ on $W$ over a field and every $n\in\mathbb Z$, $nP=0$ exactly when
+$\Psi_n^2(x)=0$, and if $\Psi_n^2(x)\ne0$ the $x$-coordinate of $nP$ is $\Phi_n(x)/\Psi_n^2(x)$. The proof runs in five steps.
+
+1. **One sequence for the point.** Put $\beta=2y+a_1x+a_3$ and $w=$ [`pointEDS`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L414-L415) $=\mathrm{normEDS}\ \beta\ \Psi_3(x)\ \mathrm{pre}\Psi_4(x)$
+   (`w885884`, `P.M69214 408–409`). Evaluating Mathlib's $\psi_n$ at $(x,y)$ gives $w(n)$ through `map_normEDS`, and the coordinate-ring identities `mk_Ψ_sq` and `mk_φ` turn this into
+   $\Psi_n^2(x)=w(n)^2$ and $\Phi_n(x)=x\,w(n)^2-w(n+1)w(n-1)$, since a polynomial that vanishes in the coordinate ring vanishes at a point of the curve
+   ([`P.M69214 411–439`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L417-L445)). The curve equation also gives $\beta^2=4x^3+b_2x^2+2b_4x+b_6$ and
+   $\mathrm{pre}\Psi_4(x)=\Psi_3(x)\,k-\beta^4$ with $k=6x^2+b_2x+b_4$ ([`P.M69214 441–462`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L447-L468)). So the whole claim
+   reduces to `multipleCoordinateFormula` (`w414374`, [`P.M69214 17–19`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L23-L25)): $nP=0\leftrightarrow w(n)=0$, and
+   $w(n)\ne0$ implies $x(nP)=x-w(n+1)w(n-1)/w(n)^2$. The last lines of the assembly substitute the two evaluations and clear denominators with `field_simp`
+   ([`P.M69214 520–525`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L526-L531)).
+2. **Two identities for $w$.** The elliptic-sequence input, specialized at $(m,2,1)$ and simplified with $w(1)=1$, $w(2)=\beta$, $w(3)=\Psi_3(x)$, gives the recurrence
+   $w(m+2)w(m-2)=\beta^2w(m+1)w(m-1)-\Psi_3(x)\,w(m)^2$ ([`norm_eds_recurrence_of_input`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L488-L495), `P.M69214 482–489`). The second identity,
+   `edsConservationIdentity` ([`P.M69214 342–344`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L348-L350)), is
+   $w(m+2)w(m-1)^2+w(m-2)w(m+1)^2=k\,w(m+1)w(m)w(m-1)-\beta^2w(m)^3$. It is proved once for the universal sequence
+   [`universalEDS`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L333-L335) $=\mathrm{normEDS}\ X_0\ X_1\ (X_1X_2-X_0^4)$ in $\mathbb Z[X_0,X_1,X_2]$ (`w650473`, `P.M69214 327–329`) and then
+   specialized by `aeval` at $(b,c,k)$ ([`norm_eds_conservation`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L397-L405), `w300754`, `P.M69214 391–399`).
+3. **The universal identity.** [`universal_eds_conservation`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L352-L395) (`w186244`, `P.M69214 346–389`) checks $m=0,1,2$ by
+   `simp` and `norm_num` with `normEDS_four`. The inductive step from $N$ to $N+1$ multiplies the target by $w(N-1)$ and closes by `linear_combination` of the identity at $N$ and the recurrence at
+   $N$ and $N+1$ ([`P.M69214 353–364`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L359-L370)), so it needs $w(N-1)\ne0$. That holds because evaluating at $(2,3,6)$ gives
+   $\mathrm{normEDS}\ 2\ 3\ 2$, and [`norm_eds_two_three_two`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L309-L331) (`P.M69214 303–325`) shows this sequence is $n\mapsto n$ by `normEDSRec`
+   ([`universal_eds_ne_zero`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L337-L346), `P.M69214 331–340`). Negative indices follow from `normEDS_neg`.
+4. **The case $\beta=0$.** Then $y=-y-a_1x-a_3$, so $2P=0$. Nonsingularity forces $\Psi_3(x)=-(a_1y-3x^2-2a_2x-a_4)^2\ne0$
+   ([`psi_three_ne_zero_of_psi_two_zero`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L469-L484), `P.M69214 463–478`). With $\beta=0$ the even terms of $w$ vanish by the definition of
+   `normEDS`, and the recurrence $w(2j+5)w(2j+1)=-\Psi_3(x)\,w(2j+3)^2$ keeps every odd term nonzero. So $nP=0$, $n$ even and $w(n)=0$ are the same condition, and for odd $n$ the
+   formula reads $x(P)=x-0$ ([`multiple_formula_of_beta_eq_zero`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L248-L303), `w419976`, `P.M69214 242–297`).
+5. **The case $\beta\ne0$.** [`multiple_formula_of_beta_ne_zero`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L189-L246) (`w254540`, `P.M69214 183–240`) settles $n=0,1$ by
+   `simp`. For $n=2$, $y\ne-y-a_1x-a_3$, so $2P\ne0$ and Mathlib's doubling formula matches $x-w(3)w(1)/w(2)^2$ after clearing $\beta^2$. Strong induction then calls
+   [`multiple_formula_succ`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L47-L186) (`w368496`, `P.M69214 41–180`), and $-n$ follows from $w(-m)=-w(m)$ and $x(-Q)=x(Q)$. The step
+   from $n\ge2$ to $n+1$ splits three ways.
+   * If $(n-1)P=0$, then $nP=P$ and $(n+1)P=2P\ne0$. The recurrence at $n-1$ shows $w(n+1)\ne0$. Together, the recurrences at $n-1$ and $n$ and the conservation identity at $n-2$ express $w(n+2)$,
+     $w(n+1)$ and $w(n)$ through $w(n-2)$ and $w(n-3)$, which turns the $n=2$ formula into the one for $n+1$
+     ([`P.M69214 64–114`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L70-L120)).
+   * If $nP=0$, then $(n+1)P=P$ and $w(n)=0$, and the conservation identity at $n-1$ reduces to $w(n+1)w(n-2)^2=-\beta^2w(n-1)^3\ne0$
+     ([`P.M69214 115–131`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L121-L137)).
+   * Otherwise $nP=(x_n,y_n)$ with $w(n),w(n-1)\ne0$. If $(n+1)P=0$ then $nP=-P$, so $x_n=x$ and the formula for $n$ forces $w(n+1)=0$. If not, $x_n\ne x$, and
+     [`x_add_plus_x_sub`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L27-L41) (`w555393`, `P.M69214 21–35`) gives
+     $x(nP+P)+x(nP-P)=\bigl(2(x_n+x)x_nx+b_2x_nx+b_4(x_n+x)+b_6\bigr)/(x_n-x)^2$. Substituting the formulas for $n$ and $n-1$ and solving the conservation identity at $n$ for $w(n-2)$ leaves
+     exactly $x\bigl((n+1)P\bigr)=x-w(n+2)w(n)/w(n+1)^2$ ([`P.M69214 132–180`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L138-L186)).
 
 Write $W=\langle1,4t,0,t,0\rangle$ over $\mathbb Z$, i.e. $a_{1}=1$, $a_{2}=4t$, $a_{3}=0$, $a_{4}=t$, $a_{6}=0$. From $0<t$, `Nat.cast_sub (by omega)`, `simp only [W, Δ, b₂, b₄, b₆, b₈]`, and `push_cast` give
 $W.\Delta=((t(16t-1):\mathbb N):\mathbb Z)^{2}$ by `ring` ([`P.M95388 50–55`](../Edition/P/AbelianHeights/E/EllipticFamilyGoodReduction.lean#L56-L61)). Base change to $K$ is elliptic because `map_Δ`
