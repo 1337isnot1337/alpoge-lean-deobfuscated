@@ -409,6 +409,19 @@ It then applies `chebotarev_bound_of_abelian`, which turns an abelian bound with
 The side condition $3/2\le C$ is closed by `le_refl (3/2)`, so $C$ is exactly $3/2$, and `norm_num` rewrites $3/2+1/2$ to the stated $2$.
 The remaining field of $H$, `baseInput9` (the Dirichlet GRH hypothesis), does not enter this proof.
 
+**Counting the fibers over $K$.** For the reduction at large $x$, the abelian bound is applied to $L/E$ with $E=L^{\langle\sigma\rangle}$ and with the same automorphism viewed over $E$ ([`P.M50899 63–75`](../Edition/P/SpecialSubvarieties/C/ChebotarevReductionToAbelianCase.lean#L68-L80)).
+Write $n=\operatorname{ord}(\sigma)$ and $z=|Z_G(\sigma)|$ for $G=\operatorname{Gal}(L/K)$, where $Z_G(\sigma)$ is the centralizer.
+The fixed-field correspondence identifies $\operatorname{Gal}(L/E)$ with the powers of $\sigma$, so it is commutative of order $n$ ([`P.M11268 31–51`](../Edition/P/SpecialSubvarieties/C/CyclicFixedFieldsAndClassDensities.lean#L36-L56)).
+The two class densities are $1/n$ over $E$ (a singleton class) and $1/z$ over $K$ (the orbit under conjugation has stabilizer $Z_G(\sigma)$)
+([`P.M11268 57–94`](../Edition/P/SpecialSubvarieties/C/CyclicFixedFieldsAndClassDensities.lean#L62-L99)).
+
+Let $c$ be the count over $K$, and let $U$ count the unramified primes $Q$ of $L$ with Frobenius $\sigma$ and **contracted** norm $\mathrm N(Q\cap\mathcal O_K)\le x$, not $\mathrm N Q\le x$
+([`boundedFrobeniusPrimesAbove`](../Edition/P/SpecialSubvarieties/C/CountingPrimesAboveFrobeniusClasses.lean#L22-L24), `P.M84776 17–19`).
+Over a prime counted by $c$, Galois transitivity gives all primes above it as conjugates of one witness $Q$. Frobenius conjugates along with the prime and is unique at unramified primes, so the primes with the *same* Frobenius $\sigma$ are exactly the centralizer orbit of $Q$.
+The stabilizer there is $\langle\sigma\rangle$, so the size of the fiber times $n$ is $z$
+([`card_frobenius_primes_mul_orderOf`](../Edition/P/SpecialSubvarieties/F/FrobeniusFiberCentralizerCount.lean#L22-L79), `P.M42177 17–74`).
+Finally, [`card_primes_above_mul_order`](../Edition/P/SpecialSubvarieties/C/CountingPrimesAboveFrobeniusClasses.lean#L50-L82) (`P.M84776 45–77`) sums this identity over the finite fibers of contraction to $K$, giving $Un=zc$.
+
 **Where the zeros lie.** The field `internalBound` supplies the zero-location hypothesis.
 Its type is `internalERH`
 ([`P.M33870`](../Edition/P/Analytic/H/HeckeCharactersAndAnalyticHypotheses.lean#L17-L20)),
