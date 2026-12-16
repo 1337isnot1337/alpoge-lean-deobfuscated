@@ -455,6 +455,38 @@ For $\operatorname{Li}(x)=\int_2^x dt/\log t$, the proof bounds the integrand by
 
 Thus both $c$ and $\delta\operatorname{Li}(x)$ lie in $[0,\delta d_L M]$ (using $d_L\ge1$ for the integral). Their absolute difference is at most that common upper bound, not twice it. Since $C+1/2\ge3/2$ and $\ell_L\ge0$, this is at most the required $(C+1/2)\delta T$ ([`P.M50899 165–197`](../Edition/P/SpecialSubvarieties/C/ChebotarevReductionToAbelianCase.lean#L170-L202)).
 
+**Bounding the primes that contain an integer.** To turn the Frobenius count into a bounded prime avoiding $r$, the proof first bounds any finite set $B$ of distinct prime ideals of $K$ containing a common integer $R>0$.
+In [`two_pow_card_le_pow_finrank`](../Edition/P/SpecialSubvarieties/E/EffectiveChebotarevPrimeCounting.lean#L25-L35) (`P.M45190 20–30`), each ideal divides $(R)$ because it contains $R$. The ideals are distinct and maximal, so they are pairwise coprime and their product also divides $(R)$.
+The absolute ideal norm is multiplicative; each prime ideal's norm is at least $2$ because the ideal is nonzero and proper ([`two_le_absNorm`](../Edition/P/SpecialSubvarieties/E/EffectiveChebotarevPrimeCounting.lean#L20-L23), `P.M45190 15–18`).
+The norm of $(R)$ is $R^{[K:\mathbb Q]}$ by the norm formula for a rational integer ([`absNorm_span_natCast2`](../Edition/P/SpecialSubvarieties/E/EffectiveChebotarevPrimeCounting.lean#L16-L18), `P.M45190 11–13`).
+Consequently $2^{|B|}\le R^{[K:\mathbb Q]}$.
+
+**Bounding the count when all prime norms divide $r$.** [`primeIdealCount_le`](../Edition/P/SpecialSubvarieties/E/EffectiveChebotarevPrimeCounting.lean#L88-L90) (`P.M45190 83–85`) applies the preceding bound to the primes in a set $S$ of norm at most $u^2$, where $u\ge1$. Its assumption is that every rational prime occurring as one of those norms divides the positive integer $r$.
+Write $y=\lfloor u\rfloor$. Each prime ideal in the count contains the integer $r\,y!$.
+If its norm is prime, the ideal contains its own norm and hence $r$. Otherwise, the ideal contains a rational prime $p$ with $p^2$ at most the norm: starting from the norm in the ideal, primality supplies a prime divisor $p$ in the ideal. The ideal then divides $(p)$, so its norm divides $p^{[K:\mathbb Q]}$ and, being neither $1$ nor prime, is a power of $p$ with exponent at least $2$ ([`P.M45190 32–58`](../Edition/P/SpecialSubvarieties/E/EffectiveChebotarevPrimeCounting.lean#L37-L63)).
+In this second case $p\le u$, hence $p\le y$ and $p\mid y!$ ([`P.M45190 96–115`](../Edition/P/SpecialSubvarieties/E/EffectiveChebotarevPrimeCounting.lean#L101-L120)).
+
+If $c_S$ is the count, the product estimate now gives $2^{c_S}\le (r\,y!)^{[K:\mathbb Q]}$. Replacing $y!$ by $y^y$ and taking logarithms bounds $c_S\log 2$ by $[K:\mathbb Q]\,(\log r+y\log y)$.
+Using $\log 2\ge 1/2$ and $1\le y\le u$ gives $c_S\le 2[K:\mathbb Q]\,(\log r+u\log u)$ ([`P.M45190 116–130`](../Edition/P/SpecialSubvarieties/E/EffectiveChebotarevPrimeCounting.lean#L121-L135)).
+
+**Why the cutoff $T^{24}$ is large enough.** In the bounded-prime proof write $n=[L:\mathbb Q]$, $d=\log|\operatorname{disc} L|$, $a=\log r$, and take $T=n+d+a+2$, $u=T^{12}$ and $x=u^2=T^{24}$. Then $T\ge3$ and $\lambda=\log T$ satisfies $0<\lambda\le T$ ([`P.M45190 157–167`](../Edition/P/SpecialSubvarieties/E/EffectiveChebotarevPrimeCounting.lean#L162-L172)).
+Put $W=a+u\log u$ and $\mathcal E=2u(d+n\log x)$, the count bound's weight and the Chebotarev error before the density factor, respectively.
+[`auxiliary_bound_lt`](../Edition/P/SpecialSubvarieties/E/EffectiveChebotarevPrimeCounting.lean#L137-L158) (`P.M45190 132–153`) shows $2nW+\mathcal E < (x-2)/\log x$.
+After multiplying by $\log x=24\lambda>0$, replacing $n,d,a,\lambda$ by their upper bound $T$ gives $48T^3+48T^{14}+1728T^{15}\le1824T^{15}$.
+Since $T^9\ge 3^9$ and $T^{15}\ge1$, this is strictly less than $T^{24}-2$.
+
+Finally, $1/\log t\ge1/\log x$ on $[2,x]$. Integrating gives $\operatorname{Li}(x)\ge(x-2)/\log x$
+([`sub_two_div_log_le_logIntegral`](../Edition/P/SpecialSubvarieties/E/EffectiveChebotarevPrimeCounting.lean#L65-L79), `P.M45190 60–74`).
+In particular $2nW<\operatorname{Li}(x)-\mathcal E$.
+
+**From the count to a prime avoiding $r$.** In [`conclusion_of_effective_chebotarev`](../Edition/P/SpecialSubvarieties/E/EffectiveChebotarevPrimeCounting.lean#L160-L179) (`P.M45190 155–174`), suppose there is no desired witness at the cutoff $x=T^{24}$.
+Any prime ideal counted by $c=\operatorname{primeIdealCount}(\operatorname{frobeniusPrimes}(\sigma),x)$ with rational prime norm $p\nmid r$ would already give one: take the maximal ideal $Q$ above it supplied by the Frobenius condition. Thus every rational prime norm in this count divides $r$, and the factorial bound gives $c\le2[K:\mathbb Q]W$.
+The lower side of the Chebotarev estimate gives $\delta(\operatorname{Li}(x)-\mathcal E)\le c$, with the same density $\delta$ as above
+([`P.M45190 175–184`](../Edition/P/SpecialSubvarieties/E/EffectiveChebotarevPrimeCounting.lean#L180-L189), [`P.M45190 193–201`](../Edition/P/SpecialSubvarieties/E/EffectiveChebotarevPrimeCounting.lean#L198-L206)).
+
+For $m=[L:K]=|\operatorname{Gal}(L/K)|$, [`one_le_conjDensity_mul_card`](../Edition/P/SpecialSubvarieties/E/EffectiveChebotarevPrimeCounting.lean#L81-L86) (`P.M45190 76–81`) gives $\delta m\ge1$ because the conjugacy class contains $\sigma$.
+Since $W\ge0$, the strict cutoff inequality gives $I-\mathcal E>0$ for $I=\operatorname{Li}(x)$. Multiplying the count inequalities by $m$ puts $I-\mathcal E\le\delta m(I-\mathcal E)\le mc\le2nW$, where $n=m[K:\mathbb Q]$. This contradicts $2nW<I-\mathcal E$, so the requested prime $p\le T^{24}$ exists ([`P.M45190 187–208`](../Edition/P/SpecialSubvarieties/E/EffectiveChebotarevPrimeCounting.lean#L192-L213)).
+
 **Where the zeros lie.** The field `internalBound` supplies the zero-location hypothesis.
 Its type is `internalERH`
 ([`P.M33870`](../Edition/P/Analytic/H/HeckeCharactersAndAnalyticHypotheses.lean#L17-L20)),
