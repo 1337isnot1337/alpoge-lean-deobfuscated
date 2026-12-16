@@ -50,6 +50,73 @@ The calculation in `P.M07611 14–46` explains why it suffices.
 
 In the forward direction the proof transports the dimension formula along $e$ and identifies the given $g$ with $g_C$. In reverse it takes the function field of $C$ itself and uses the divisor formula at its identified genus (`P.M59770 40–55`). The change from the public span definition to the internal submodule is in `P.M59770 10–14`. The final application of this equivalence is `P.M01366 11`.
 
+See the line-anchored passage translation below for both steps read in full.
+
+### Line-anchored passage translation: changing the definition and transporting along `e`
+
+<!-- passage-translation:start -->
+Two short steps in `P.M59770` (project-02) connect the public genus statement
+to the model. `w141246` (lines 10–14) reconciles two definitions of the
+divisor space. The forward direction of `w246724` (lines 34–51, read here at
+40–47) transports the genus along the model isomorphism `e`. Every citation
+`P.Mxxxxx:a–b` refers to lines `a–b` of the original obfuscated module in
+project-02, recoverable byte-for-byte (SHA-256 checked against the source
+inventory) with `python3 scripts/edition.py --restore project-02 P.Mxxxxx`.
+No Lean build is claimed here. The verification is source-level. Renamed
+counterparts live in the reading edition and are cited as `Edition/...lean:a–b`.
+
+#### Identifier dictionary
+
+| Symbol | Source anchor | Exact Lean signature (excerpt) | Mathematical meaning |
+| --- | --- | --- | --- |
+| `w141246` | `P.M59770:10–14` | `theorem w141246 (g : ℕ) : w845435.w541206 Ω g ↔ w563048.V.w541206 w340002 Ω g` | public span definition iff internal divisor-space definition |
+| `w246724` | `P.M59770:34–55` | `theorem w246724 (T : w798481) : w878431` | plane genus via smooth models, both directions |
+| `w878431` | `P.M59770:7–8` | `def w878431 : Prop := ∀ G, w650212 G ↔ Irreducible G ∧ ∃ C x y, Transcendental x ∧ k⟮x,y⟯ = ⊤ ∧ aeval ![x,y] G = 0 ∧ 2 ≤ C.w236986` | the public plane-genus statement |
+
+#### The definition change (`P.M59770:10–14`)
+
+`w141246` is proved by `exists_congr` and `forall₂_congr` over the divisor
+parameter (line 11). For each divisor `D` it rewrites the public span
+`span k {f | ∀ v, v.1 f ≤ exp (D v)}` as the internal submodule
+`w169090 D` using that submodule's own `span_eq` lemma (lines 12–13), then
+closes by `rfl` (line 14). So the two definitions differ only in how the
+divisor space is presented. The internal definition is the one `w985665`
+computes with. No dimension formula is used in this step.
+
+#### Transport along `e` (`P.M59770:40–47`)
+
+Forward direction. Given `⟨Ω, _, _, x, y, g, tr, top, zero, two, gen⟩` (line
+36), the model existence theorem applied through `T.w101694` returns the
+curve `C` and isomorphism `e` (line 40). The dimension formula `gen` for `Ω`
+at genus `g` is transported along `e.symm` by `T.transport` (line 41), giving
+the formula for `C.field`, and `w123913` extracts the chart genus data
+(line 42). The conclusion assembles `⟨C, e.symm x, e.symm y, ...⟩` (line
+43). Generation (lines 45–47): applying `congrArg (IntermediateField.map
+e.symm)` to `top : k⟮x, y⟯ = ⊤`, rewriting with `adjoin_map` and
+`AlgHom.fieldRange_eq_map`, gives generation for the new coordinates since
+`e.symm` is surjective (`AlgHom.fieldRange_eq_top`). Transcendence of
+`e.symm x` is at line 43 (`tr` transported along `e`). The genus inequality
+is the last component at line 44: `two` transported through
+`((w141246 g).1 gen).eq.trans (w985665 T.standard h)`, identifying the public
+genus `g` with the chart genus of `C`. The relation for the new coordinates
+is lines 48–51, outside the range read here in detail but visible in the
+file: composing `e` with evaluation at the new coordinates recovers
+evaluation at the old ones, and `zero` gives `aeval ![e.symm x, e.symm y] G = 0`.
+
+#### Un-inspected upstream dependencies (explicit disclosure)
+
+This translation verifies every cited line above directly from the recovered
+source, but the following inputs are used as black boxes at the cited call
+sites. Their own proofs were not inspected here:
+
+- `T.transport`, `T.w101694`, `T.w395860`, `T.standard` (the model package
+  `T : w798481` and its transport of dimension formulas along `e`).
+- `w985665` (chart genus equals Riemann-Roch genus, itself at
+  `P.M07611:14–46`) and `w123913` (data extraction at `P.M59770:42`).
+- The finiteness package `fn` (`w199692`) at `P.M59770:37–39`, including
+  `w051918`. Used at its type only.
+<!-- passage-translation:end -->
+
 ### A genus-two example with one pole
 
 To see why the pole **multiplicity** matters, take $y^2=x^5-1$ over
