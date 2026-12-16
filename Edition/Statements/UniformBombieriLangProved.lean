@@ -22,8 +22,8 @@ theorem UniformBombieriLangProof.definitions_eq :
     @UniformBombieriLang.UniformPoints.PointBounds.Count = @_root_.UniformPoints2.PointBounds2.Count2 :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-theorem UniformBombieriLangProof.target_matches : UniformBombieriLang.Statement = ((type_of% @UniformPointResults.importedStrengthenedLargeImageExplicitBound) ∧ (type_of% @UniformPointResults.importedUniformLangCover) ∧ (type_of% @UniformPointResults.count2)) :=
+theorem UniformBombieriLangProof.target_matches : UniformBombieriLang.Statement = ((type_of% @UniformPointResults.uniform_vanishing_polynomial) ∧ (type_of% @UniformPointResults.uniform_lang_cover) ∧ (type_of% @UniformPointResults.uniform_point_count)) :=
   rfl
 
 theorem UniformBombieriLangProof.published_result : UniformBombieriLang.Statement :=
-  UniformBombieriLangProof.target_matches.mpr ⟨UniformPointResults.importedStrengthenedLargeImageExplicitBound, UniformPointResults.importedUniformLangCover, UniformPointResults.count2⟩
+  UniformBombieriLangProof.target_matches.mpr ⟨UniformPointResults.uniform_vanishing_polynomial, UniformPointResults.uniform_lang_cover, UniformPointResults.uniform_point_count⟩

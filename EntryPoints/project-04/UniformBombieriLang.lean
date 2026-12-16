@@ -27,10 +27,10 @@ open UniformBounds2.GeneralPosition2 renaming
   CutOutInWeight2 → importedCutOutInWeight,
   Dominates2 → importedDominates,
   points2 → importedPoints
-open UniformPointResults (importedUniformLangCover)
 open UniformPointResults renaming
-  importedStrengthenedLargeImageExplicitBound → importedUniformVanishingPolynomial,
-  count2 → importedUniformPointCount
+  uniform_vanishing_polynomial → importedUniformVanishingPolynomial,
+  uniform_lang_cover → importedUniformLangCover,
+  uniform_point_count → importedUniformPointCount
 
 -- Checking the underlying predicates ensures that both formulations impose the same
 -- geometric and arithmetic conditions.
@@ -50,12 +50,15 @@ theorem UniformBombieriLangProof.pointBoundDefinitionsAgree :
 
 -- The public conjunction is definitionally equal to the conjunction of the three
 -- imported theorem types.
-theorem UniformBombieriLangProof.uniformBombieriLangStatementEq : UniformBombieriLang.Statement = ((type_of% @importedUniformVanishingPolynomial) ∧ (type_of% @importedUniformLangCover) ∧ (type_of% @importedUniformPointCount)) :=
+theorem UniformBombieriLangProof.uniformBombieriLangStatementEq :
+    UniformBombieriLang.Statement =
+      ((type_of% @importedUniformVanishingPolynomial) ∧
+       (type_of% @importedUniformLangCover) ∧
+       (type_of% @importedUniformPointCount)) :=
   rfl
 
 theorem UniformBombieriLangProof.uniformBombieriLang : UniformBombieriLang.Statement :=
-  -- Transporting the three proofs together establishes the public bounds in their
-  -- required order.
-  UniformBombieriLangProof.uniformBombieriLangStatementEq.mpr ⟨importedUniformVanishingPolynomial, importedUniformLangCover, importedUniformPointCount⟩
+  UniformBombieriLangProof.uniformBombieriLangStatementEq.mpr
+    ⟨importedUniformVanishingPolynomial, importedUniformLangCover, importedUniformPointCount⟩
 
 end ReadingEdition.UniformBombieriLangAdapter

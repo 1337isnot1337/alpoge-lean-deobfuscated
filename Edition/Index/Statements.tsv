@@ -90,7 +90,7 @@ project-10	Statements.SzpiroConjectureSharpProvedQ	Statements.SzpiroConjectureSh
 project-01	Statements.TorsionConjecture	Statements.TorsionConjecture	-	-
 project-01	Statements.TorsionConjectureProved	Statements.TorsionConjectureProved	-	w200431:TorsionConjectureProof w630365:NumberFieldHeights4
 project-04	Statements.UniformBombieriLang	Statements.UniformBombieriLang	-	-
-project-04	Statements.UniformBombieriLangProved	Statements.UniformBombieriLangProved	-	w848704:Coordinates4
+project-04	Statements.UniformBombieriLangProved	Statements.UniformBombieriLangProved	-	v551462:uniform_lang_cover v655071:uniform_point_count v656763:uniform_vanishing_polynomial w848704:Coordinates4
 project-08	Statements.UniformMordellCount	Statements.UniformMordellCount	-	-
 project-08	Statements.UniformMordellCountDefinitions	Statements.UniformMordellCountDefinitions	-	w190998:RationalPointBoundByGenusAndDegree w399631:instNumField w479329:toProofSmoothCurve w674330:instField12 w804694:toStatementSmoothCurve
 project-08	Statements.UniformMordellCountProved	Statements.UniformMordellCountProved	-	w565234:sixteenJumpPointBound
