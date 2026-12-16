@@ -368,6 +368,73 @@ This is `w959766`. Its proof needs an additional arithmetic estimate beyond the 
 
 Two error terms are controlled by the same sum of squared norms. `P.M35945 16–21` bounds the integral from the pole term below, while `P.M99978 130–133` bounds the damped prime sum above by the sum with small primes omitted plus this kind of error. [Passage 3](#passage-3--how-the-two-errors-depend-on-the-same-quantity) explains the two errors, the approximation bounds and the inputs to `w314569`.
 
+#### Proof trace: the central value and the failed-positivity package
+
+This trace covers only the two inputs named in items 1 and 3 above: how $\sum_\sigma\theta_0(\sigma)=0$ is obtained, and how
+the bounded test package in `P.M90937` is assembled from its called lemmas. The later contradiction argument itself is not
+repeated here.
+
+**The central value (`P.M29129 104–122`).** Inside `w991658`, the record $D$ is obtained first, followed by the entire factor
+$w459039$ for the trivial induced character ($\top$, $1$) from the imported `w201118` ([the trivial
+factor](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L116-L121), `P.M29129 104–109`). The bridge `v490586` for
+$(\top,1)$, with the induced top character simplified to the constant $1$ character, gives $\sum_\sigma\theta_\gamma(\sigma)=
+(\operatorname{ord}_{1/2+i\gamma}w459039:\mathbb C)$ for every $\gamma$ (same link). At $\gamma=0$ the order is zero:
+`w566170` (traced next) gives $w459039(1/2)\ne0$, and a nonzero order would force the value to vanish by
+`apply_eq_zero_of_analyticOrderNatAt_ne_zero` ([vanishing at zero
+height](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L122-L130), `P.M29129 110–118`). Hence
+$\sum_\sigma\theta_0(\sigma)=0$ (`h0`). The same identity shows $\Re\sum_\sigma\theta_\gamma(\sigma)\ge0$ for all $\gamma$,
+since the sum is the cast of a natural-number order ([the real-part
+bound](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L131-L134), `P.M29129 119–122`); `h0` and this bound are the two
+inputs passed to the abstract positivity hypothesis at line 122.
+
+**Why the trivial factor is nonzero at $1/2$ (`P.M88604 54–88`).** The theorem `w566170` states that any entire $F$ agreeing
+for $\Re s>1$ with $(s-1)^{e(\top,1)}\exp\mathcal L(\mathrm{Ind}_{\top}1,s)$ satisfies $F(1/2)\ne0$
+([statement](../Edition/P/Zeta/R/RationalDedekindZetaCase.lean#L59-L62), `P.M88604 54–57`). What is proved in this module is
+the identification of $F$ on $\Re s>1$: $e(\top,1)=1$, the induced top character is constant $1$, a called lemma (`w298242`)
+identifies the exponential with $\zeta_{\mathbb Q}$, and the private helper proved immediately above identifies
+$\zeta_{\mathbb Q}$ with the Riemann zeta function there ([identification on $\Re
+s>1$](../Edition/P/Zeta/R/RationalDedekindZetaCase.lean#L63-L68), `P.M88604 58–63`, with [the rational
+case](../Edition/P/Zeta/R/RationalDedekindZetaCase.lean#L52-L55), `P.M88604 47–50`). The counting behind that helper —
+$\#\{I:|I|=n\}=1$ for ideals of $\mathbb Z$ — is proved privately in the same module ([ideal
+counting](../Edition/P/Zeta/R/RationalDedekindZetaCase.lean#L33-L55), `P.M88604 28–50`). Both $F$ and $(s-1)\zeta(s)$ are
+analytic on the preconnected set $\mathbb C\setminus\{1\}$, agree near $s=2$, and therefore agree at $1/2$ by
+`eqOn_of_preconnected_of_eventuallyEq`; analyticity of $(s-1)\zeta(s)$ away from $1$ uses Mathlib's
+`differentiableAt_riemannZeta` ([analytic continuation](../Edition/P/Zeta/R/RationalDedekindZetaCase.lean#L69-L89),
+`P.M88604 64–84`). The final step is *called*, not proved here: $\zeta(1/2)\ne0$ is `w883580.w867986` (reading name
+`riemannZeta_ne_zero_of_mem_Ioo`), with `norm_num` side conditions, and $1/2-1\ne0$ by `norm_num` ([nonvanishing at
+$1/2$](../Edition/P/Zeta/R/RationalDedekindZetaCase.lean#L90-L93), `P.M88604 85–88`). So the module proves continuation of
+the identification; the central nonvanishing of $\zeta$ is an imported input.
+
+**The failed-positivity package (`P.M90937`).** The theorem `w423961`
+([statement](../Edition/P/Zeta/N/NegativeFunctionalFromNonPositiveType.lean#L22-L30), `P.M90937 16–24`) assumes the record
+$D$, the central vanishing $\sum_\sigma\theta_0(\sigma)=0$, and $\neg\mathtt{w959766}(\theta_\gamma)$, and produces $\psi$
+with $\|\psi(\tau)\|\le1$ for all $\tau$, a constant $\kappa>0$, and $C,T_1$ such that for $T_1\le T$ and $1\le u_0\le T$ the
+target test family is interval-integrable, for all sufficiently small $\delta>0$,
+$D.\mathtt{w874905}(T,\delta,\mathrm{target})\le -\kappa R^2+C(R+u_0)$ with $R=\mathtt{w089582}(u_0,T)$, and for
+$0<\delta\le1$, $D.\mathtt{w172219}(T,\delta,\mathrm{target}) \le\mathrm{ofReal}(CR^2)$ (same link). The existence of $\psi$
+and of the negative quadratic core is **not** proved in `P.M90937`: both are obtained from called lemmas at lines 25–26,
+([the called packages](../Edition/P/Zeta/N/NegativeFunctionalFromNonPositiveType.lean#L31-L34), `P.M90937 25–28`). The first
+(`w983485.w393973`, proved in its own `project-zeros` module ([negative quadratic
+bound](../Edition/P/Zeta/N/NegativeTargetCorrelationEstimate.lean#L35-L40), `P.M70045 30–35`)) supplies $\psi$, $\kappa_0>0$,
+$C_0$ and the correlation estimate with leading term $-\kappa_0R^2+C_0(R+1)$. The second (`w983485.w199773`, proved in its
+own module ([spectral bounds](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L57-L65), `P.M36439 52–60`)) supplies
+$C_1\ge0$, a threshold $\delta_0>0$ for which the pairing `w874905` is at most $\pi$ times that same correlation sum plus
+$C_1(R+1)$, and the energy bound `w172219` at most $\mathrm{ofReal}(C_1R^2)$ for $\delta\le1$.
+
+What `P.M90937` itself proves is the repackaging. It sets $\kappa=\pi\kappa_0>0$, $C=|\pi C_0|+C_1$, and the explicit
+threshold $T_1=1$ (same link, lines 27–28); it obtains $R\ge0$ at the given scales from a called logarithm estimate
+(`w684890`; proved in ([$\log2\le R$](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L45-L46), `P.M36439 40–41`));
+and it proves interval integrability directly, since $u_0+u>0$ on $[0,T]$ makes the target continuous there, after unfolding
+the target definition inside $[0,T]$
+([integrability](../Edition/P/Zeta/N/NegativeFunctionalFromNonPositiveType.lean#L41-L49), `P.M90937 35–43`). For the main
+bound it multiplies the correlation estimate by $\pi\ge0$, enlarges $\pi C_0$ to $|\pi C_0|$, replaces $R+1$ by $R+u_0$ using
+$1\le u_0$ and $C\ge0$, and closes by `ring` identities and `linarith`; the $-\kappa R^2$ coefficient is exactly
+$\pi\kappa_0$, unchanged ([the main bound](../Edition/P/Zeta/N/NegativeFunctionalFromNonPositiveType.lean#L50-L62),
+`P.M90937 44–56`). The companion bound is the called energy estimate enlarged from $C_1$ to $C=|\pi C_0|+C_1$ by monotonicity of
+`ENNReal.ofReal` ([the energy bound](../Edition/P/Zeta/N/NegativeFunctionalFromNonPositiveType.lean#L63-L64),
+`P.M90937 57–58`). In short: $\psi$, $\kappa_0$, and both spectral estimates are inputs from the two called lemmas; rescaling,
+integrability, and the final displayed inequalities are proved in `P.M90937` lines 27–58.
+
 ## Filling in the removable singularities
 
 `w725925` (`P.M30959 15–58`) uses the meromorphic normal form of the integer product.
