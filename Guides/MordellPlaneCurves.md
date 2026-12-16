@@ -130,6 +130,40 @@ Each summand is $\sum_{Q\mid P'_b}(e_Q-1)\ge0$ (`hPushNonneg`, `P.M62953 182–1
 
 For $b\in S$, `hNormOrderLeNegRamification` (`P.M62953 188–198`) bounds $\operatorname{ord}_{P'_b}\operatorname{Norm}(x)\le-(\pi_*R)(P'_b)$. Since $|y|_{P'_b}\le1$, `valuation_aeval_le_one4` gives $\operatorname{ord}_{P'_b}A(y)\ge0$. Therefore $\operatorname{Norm}(x)B(y)=A(y)$ forces $\operatorname{ord}_{P'_b}B(y)\ge(\pi_*R)(P'_b)$. Then `linear_pow_dvd_of_valuation_bound` turns this into $(X-b)^{(\pi_*R)(P'_b)}\mid B$ (`hdvd`, `P.M62953 217–229`). `sum_root_exponents_le_natDegree` (`P.M62953 22–29`) multiplies these pairwise coprime factors, giving $2g-2+2N\le\deg B$. With $g\ge2$, the final `omega` yields $\deg B>2N$ (`P.M62953 252–256`).
 
+### The derivative order drop, linear factor divisibility and root exponent count
+
+Three helpers in the argument above are used by statement. Their proofs are opened here.
+
+**Differentiating drops the order by one.** The lemma is `deriv_order_eq_order_sub_one` ([proof](../Edition/P/ExplicitBounds/D/DifferentialDivisorsAndLocalOrders.lean#L89-L107), `P.M45223`). Write $n=\operatorname{ord}_Q f$ and $u$ for the uniformizer at $Q$, so $|u|_Q=\exp(-1)$. First $f=w u^n$ with $|w|_Q=1$ ([unit part](../Edition/P/ExplicitBounds/D/DifferentialDivisorsAndLocalOrders.lean#L57-L63)).
+
+The Leibniz rule for the derivation $\partial$ with $\partial u=1$ gives
+
+$$
+\partial f=n\,w\,u^{n-1}+u^n\,\partial w
+$$
+
+([expansion](../Edition/P/ExplicitBounds/D/DifferentialDivisorsAndLocalOrders.lean#L70-L75)).
+
+The first term has valuation $\exp(1-n)$. The constant $n$ is nonzero in $k$ by hypothesis, so it has valuation $1$, and $|w|_Q=1$ while $|u^{n-1}|_Q=\exp(1-n)$. The second term is strictly smaller. Since $|w|_Q\le1$, the derivative $\partial w$ still has valuation at most $1$ ([integral derivative](../Edition/P/ExplicitBounds/D/DifferentialDivisorsAndLocalOrders.lean#L65-L68)).
+
+So $|u^n\partial w|_Q\le\exp(-n)<\exp(1-n)$.
+
+A sum whose terms have different valuations takes the larger valuation. Hence $|\partial f|_Q=\exp(1-n)$, the derivative is nonzero, and $\operatorname{ord}_Q(\partial f)=n-1$.
+
+This is the step behind both local coefficients of $R$. Order $-1$ at a pole of $t$ gives $-2$, and order $e>0$ at a zero of $t-b$ gives $e-1$.
+
+**A valuation bound forces a linear power to divide.** The lemma is `linear_pow_dvd_of_valuation_bound` ([proof](../Edition/P/ExplicitBounds/F/FiberwiseIntegralityAndRamification.lean#L20-L50), `P.M26334`). For a nonzero polynomial $p\in k[X]$ and $e\in\mathbb N$, let $m$ be the multiplicity of $c$ as a root of $p$, so $p=(X-c)^m q$ with $q(c)\ne0$. The place $Q$ satisfies $|y-c|_Q=\exp(-1)$, and then $|y|_Q\le1$ because $|c|_Q\le1$.
+
+The cofactor evaluates to a unit at $y$. Write $q(X)=q(c)+(X-c)r(X)$, so $q(y)=q(c)+(y-c)r(y)$. The constant $q(c)$ is nonzero, hence $|q(c)|_Q=1$. Also $|r(y)|_Q\le1$ since $|y|_Q\le1$, so $|(y-c)r(y)|_Q<1$. The sum therefore has valuation $1$.
+
+It follows that $|p(y)|_Q=\exp(-m)$. The hypothesis $|p(y)|_Q\le\exp(-e)$ then gives $e\le m$, and a root multiplicity of at least $e$ is the same as $(X-c)^e$ dividing $p$. In the denominator argument this turns the order bound at $P'_b$ into the factor $(X-b)^{(\pi_*R)(P'_b)}$ dividing $B$.
+
+**Root exponents add up inside the degree.** The lemma is `sum_root_exponents_le_natDegree` ([proof](../Edition/P/ExplicitBounds/N/NormDenominatorDegreeBound.lean#L28-L35), `P.M62953 22–29`). Suppose $(X-b)^{k_b}$ divides a nonzero polynomial $p$ for every $b$ in a finite set $S$. Distinct linear factors are coprime, and so are their powers. The whole product $\prod_{b\in S}(X-b)^{k_b}$ therefore divides $p$.
+
+Each factor is monic of degree $k_b$, so the product is monic of degree $\sum_{b\in S}k_b$. A divisor of a nonzero polynomial has degree at most the degree of the polynomial. Hence $\sum_{b\in S}k_b\le\deg p$. Applied with $k_b=(\pi_*R)(P'_b)$, this is the step that converts the separate divisibilities at each $b\in S$ into $\deg B\ge2g-2+2N$.
+
+The inputs below these proofs stay cited by statement. They are the integral derivative estimate for a uniformizer, the evaluation bound at an integral point, and the library facts on coprime linear factors and degrees of divisors.
+
 ## Translate the denominator into a polynomial condition
 
 The new equation $F(U,V,Z)$ is monic of degree $N$ in $Z$. Its coefficient of $Z^i$ is homogeneous of degree $a(N-i)$ in $U,V$, where $a=28\delta^9$. It satisfies $F(1,t,s)=0$. The factor $28$ comes from $2\delta\cdot14\delta^8$ (`P.M39105 131–142` and `P.M96308 163–172`).
