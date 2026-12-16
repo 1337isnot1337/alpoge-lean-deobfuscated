@@ -178,6 +178,82 @@ The key is eventual periodicity. A late missed value $m$ would force misses at
 $m+jD$ for every natural $j$ and some positive $D$. This produces linearly many
 misses, contradicting the two sublinear bounds ([`P.M25217 257–303`](../Edition/P/Arithmetic/P/PolynomialSectionPeriodicity.lean#L262-L308)).
 
+### Splitting a sector into unimodular pieces and descending to a rational polynomial
+
+The framework module contributes definitions, not the existence proof. An angular sector is $\{z\mid \exists r\,\theta,\ 0\le r\wedge s\le\theta\wedge\theta\le t\wedge
+z=(r\cos\theta,r\sin\theta)\}$ ([`P.M60960 8–9`](../Edition/P/Arithmetic/A/AngularSectorPackingFramework.lean#L13-L14)), and `sourceDegreeTwo` asks for $f$ of total degree $2$ from bijectivity on its
+integer points ([`P.M60960 11–13`](../Edition/P/Arithmetic/A/AngularSectorPackingFramework.lean#L16-L18)). A piece is integer data $a,b,c,d$, a real $\alpha$, the exact disjunction $ad-bc=1\lor ad-bc=-1$, and $0<\alpha$
+([`P.M60960 15–19`](../Edition/P/Arithmetic/A/AngularSectorPackingFramework.lean#L20-L24)). Its set is the rational preimage of a slope sector under
+$(z_1,z_2)\mapsto(az_1+bz_2,cz_1+dz_2)$ ([`P.M60960 21`](../Edition/P/Arithmetic/A/AngularSectorPackingFramework.lean#L26-L27)), where $\mathrm{slopeSector}\ \alpha=\{z\mid0\le z_2\wedge(z_2:\mathbb R)\le\alpha z_1\}$
+([`P.M50596 15`](../Edition/P/Arithmetic/S/SectorPackingReductionFramework.lean#L20)). A cover is a list $P\ne[]$ with $z\in S\iff\exists p\in P,\ z\in p.\mathrm{set}$
+for rational $z$ ([`P.M60960 23`](../Edition/P/Arithmetic/A/AngularSectorPackingFramework.lean#L29)). `PacksLatticeSet f S` is bijectivity of `val f` from integer points of $S$ onto natural casts in $\mathbb Q$
+([`P.M60960 25–26`](../Edition/P/Arithmetic/A/AngularSectorPackingFramework.lean#L31-L32)), and `SourceSectorDecomposition` is the cover assertion for every $s<t$
+([`P.M60960 28`](../Edition/P/Arithmetic/A/AngularSectorPackingFramework.lean#L34)). The reduction predicates package the later inputs as hypotheses:
+`SectorUnionPackingSparsity` from a cover, packing, and $3\le f.\mathrm{totalDegree}$, reduced from seven inputs including `DegenerateFormsSparse` and `SparseMissesNatural`
+([`P.M60960 30–33`](../Edition/P/Arithmetic/A/AngularSectorPackingFramework.lean#L36-L41)); eventual sections from a cover, packing, and power-saving count
+([`P.M60960 35–37`](../Edition/P/Arithmetic/A/AngularSectorPackingFramework.lean#L43-L46)); and `AngularSectorDegreeReduction` as
+$\mathrm{SourceSectorDecomposition}\to\mathrm{SectorUnionPackingDegree}\to\mathrm{sourceDegreeTwo}$ ([`P.M60960 43–45`](../Edition/P/Arithmetic/A/AngularSectorPackingFramework.lean#L53-L56)).
+
+The decomposition itself is proved in `P.M54497`:
+
+1. **Splitting and finite unions.** If $s\le m$ and $m\le t$ (both $\le$), then $\mathrm{sourceSector}\ s\ t=\mathrm{sourceSector}\ s\ m\cup\mathrm{sourceSector}\ m\ t$
+   ([`P.M54497 9–19`](../Edition/P/Arithmetic/R/RationalSectorDecomposition.lean#L14-L24)). Covers of $A$ and $B$ give a cover of $A\cup B$ by the appended list $P\mathbin{+\mkern-8mu+}Q$, nonempty already from $P\ne[]$
+   ([`P.M54497 21–33`](../Edition/P/Arithmetic/R/RationalSectorDecomposition.lean#L26-L38)).
+2. **Cross-product test.** For $0<b-a$ and $b-a<\pi$ (both strict), $(z_1,z_2)$ is in the sector iff
+ $0\le\cos a\,z_2-\sin a\,z_1$ and $0\le z_1\sin b-z_2\cos b$ ([`P.M54497 35–85`](../Edition/P/Arithmetic/R/RationalSectorDecomposition.lean#L40-L90)).
+ Forward, the two expressions are $r\sin(\theta-a)$ and $r\sin(b-\theta)$ with $r\ge0$.
+3. **A primitive ray between two directions.** If $|u_1|,|u_2|,|v_1|,|v_2|\le1$ and $0<u_1v_2-u_2v_1$ (strict), there are integers $w_1,w_2,x,y$ with $xw_1+yw_2=1$, $0<u_1w_2-u_2w_1$, and $0<w_1v_2-w_2v_1$ (both strict)
+   ([`P.M54497 116–157`](../Edition/P/Arithmetic/R/RationalSectorDecomposition.lean#L121-L162)). The proof takes $N>4/(u_1v_2-u_2v_1)$, floors $N(u+v)$ coordinatewise (error $\le1$ in
+ absolute value), gets both determinants $>0$ since the error is at most $2<N(u_1v_2-u_2v_1)$, then divides the floored pair by its positive gcd; Bézout is `Int.gcd_eq_gcd_ab`.
+4. **One piece from a primitive ray.** Given $xw_1+yw_2=1$, $\sigma=1\lor\sigma=-1$, and the strict witness $0<\sigma(w_1v_2-w_2v_1)$, some piece $p$ satisfies, for rational $z$, $z\in p.\mathrm{set}$ iff both
+ $0\le\sigma(w_1z_2-w_2z_1)$ and $0\le\sigma(z_1v_2-z_2v_1)$ ([`P.M54497 87–114`](../Edition/P/Arithmetic/R/RationalSectorDecomposition.lean#L92-L119)).
+ It chooses $m\in\mathbb N$ above $-((xv_1+yv_2)/(\sigma(w_1v_2-w_2v_1)))$, so the denominator $(x-m\sigma w_2)v_1+(y+m\sigma w_1)v_2$ is $>0$; the piece has
+ $(a,b,c,d)=(x-m\sigma w_2,\ y+m\sigma w_1,\ -\sigma w_2,\ \sigma w_1)$, determinant exactly $\sigma$ by `linear_combination σ * hb`, and
+ $\alpha$ the displayed positive ratio (`div_pos`) ([`P.M54497 92–103`](../Edition/P/Arithmetic/R/RationalSectorDecomposition.lean#L97-L108)).
+ Clearing that denominator (`le_div_iff₀ hA`) turns the slope-sector inequalities into the two cross inequalities (`linarith` both ways from the key identity)
+   ([`P.M54497 104–114`](../Edition/P/Arithmetic/R/RationalSectorDecomposition.lean#L109-L119)).
+5. **Width at most one, then arbitrary width.** Assume $0<t-s$ (strict) and $t-s\le1$ ($\le$). Then $t-s<\pi$ (from `pi_gt_three`), the boundary determinant is $\sin(t-s)>0$, and step 3
+ applied to $(\cos s,\sin s)$, $(\cos t,\sin t)$ feeds step 4 twice: once with $\sigma=1$ toward the upper edge and once with $\sigma=-1$ toward the lower edge, giving the two-element nonempty list $[p_1,p_2]$
+   ([`P.M54497 159–171`](../Edition/P/Arithmetic/R/RationalSectorDecomposition.lean#L164-L176)). Membership is checked by cases on $0\le w_1z_2-w_2z_1$ ($\le$), using the two ring identities relating the cross products
+   ([`P.M54497 177–198`](../Edition/P/Arithmetic/R/RationalSectorDecomposition.lean#L182-L203)). Induction on $n$ extends this to $t-s\le n+1$, splitting at $s+1$ in the successor case
+   ([`P.M54497 200–211`](../Edition/P/Arithmetic/R/RationalSectorDecomposition.lean#L205-L216)). Finally `cut2` proves `SourceSectorDecomposition`: from $s<t$ take $n\ge t-s$ (`exists_nat_ge`) and apply the induction
+   ([`P.M54497 216–219`](../Edition/P/Arithmetic/R/RationalSectorDecomposition.lean#L221-L224)).
+
+The descent to a rational polynomial is `sector_descent_of_inputs` in `P.M01165`, which proves the reduction implication above, so its two antecedents are hypotheses
+(`hSetConstruction`, `hPolynomialAux`) introduced at the start, not proved there ([`P.M01165 87–134`](../Edition/P/Arithmetic/S/SectorPolynomialDescent.lean#L92-L139)).
+
+1. **Coefficient projection.** `projectCoefficients φ f` replaces each coefficient by $\varphi(\mathrm{coeff})$, summed over the support
+   ([`P.M01165 10–11`](../Edition/P/Arithmetic/S/SectorPolynomialDescent.lean#L15-L16)), and for rational $x$, evaluation commutes:
+ $\mathrm{eval}_x(\mathrm{projectCoefficients}\ \varphi\ f) =\varphi(\mathrm{eval}_{\bar x} f)$
+   ([`P.M01165 13–22`](../Edition/P/Arithmetic/S/SectorPolynomialDescent.lean#L18-L27)). Casting a rational polynomial back up also commutes with evaluation
+   ([`P.M01165 24–28`](../Edition/P/Arithmetic/S/SectorPolynomialDescent.lean#L29-L33)).
+2. **A $\mathbb Q$-linear functional fixing $1$.** The proof sets $S$ to the rational points of the sector, obtains
+ $\langle\varphi,h\varphi\rangle$ from `Module.Projective.exists_dual_eq_one ℚ` at $(1:\mathbb R)\ne0$, so $h\varphi$ is used as $\varphi(1)=1$, and puts
+ $F=\mathrm{projectCoefficients}\ \varphi\ f$ ([`P.M01165 87–95`](../Edition/P/Arithmetic/S/SectorPolynomialDescent.lean#L92-L100)). For an integer point $z$ in the real sector, `hf.mapsTo` gives $n\in\mathbb N$ with
+ $f(z)=n$; rewriting with $\varphi(n)=n$ (via `map_nsmul` and $h\varphi$) yields $(\mathrm{val}\ F\ z:\mathbb R)=f(z)$ (`hIntPairCondition`)
+   ([`P.M01165 96–107`](../Edition/P/Arithmetic/S/SectorPolynomialDescent.lean#L101-L112)). Thus $F$ takes the same natural outputs as $f$ on the domain, before equality of polynomials is known.
+3. **A grid inside one piece forces $f=\bar F$.** `liftPolynomials p k` is the linear substitution built from the determinant
+ $ad-bc$ and the shear parameter $k$ ([`P.M01165 35–37`](../Edition/P/Arithmetic/S/SectorPolynomialDescent.lean#L40-L42)); evaluating it at natural $(x,y)$ returns the cast of `inverseShearedLatticePoint p k x y`
+   ([`P.M01165 39–43`](../Edition/P/Arithmetic/S/SectorPolynomialDescent.lean#L44-L48)), and the inverse evaluation returns $y$, using `cast_det_mul_det_eq_one` from
+ `P.M76082` ([`P.M01165 45–51`](../Edition/P/Arithmetic/S/SectorPolynomialDescent.lean#L50-L56)). Hence if a real $D$ vanishes at every such lift for all $x,y\in\mathbb N$, then
+ $D=0$: with $E=\mathrm{aeval}(\mathrm{liftPolynomials}\ p\ k)\ D$ and $d=E.\mathrm{totalDegree}$, `E` vanishes on the product grid $(\mathrm{range}\ (d+1))^{\mathrm{image}}$ in each
+ coordinate (cardinality $d+1>\mathrm{degreeOf}$), so $E=0$, and the inverse evaluation gives $D=0$ at an arbitrary real point
+   ([`P.M01165 53–82`](../Edition/P/Arithmetic/S/SectorPolynomialDescent.lean#L58-L87)). In the application the cover supplies a piece $p\in P$, and
+ $k\ge1/p.\alpha$ (`exists_nat_ge`) is converted by `div_le_iff₀ p.pos` to $1\le(k:\mathbb R)\,p.\alpha$ ($\le$) ([`P.M01165 103–106`](../Edition/P/Arithmetic/S/SectorPolynomialDescent.lean#L108-L111)).
+ The imported grid lemma then puts every lift of a natural pair inside that piece, hence in $S$; subtracting $\bar F$ and applying step 2 gives
+ $f=\mathrm{map}\ (\mathrm{algebraMap}\ \mathbb Q\ \mathbb R)\ F$ ([`P.M01165 108–118`](../Edition/P/Arithmetic/S/SectorPolynomialDescent.lean#L113-L123)).
+4. **Transport of packing and degree.** From `hIntPairCondition`, the maps-to, injectivity, and surjectivity parts of `hf` transfer to `PacksLatticeSet F S` (injectivity uses `hf.injOn` after rewriting both values by
+ step 2), and `(map (algebraMap ℚ ℝ) F).totalDegree = F.totalDegree` by support injectivity; applying the hypothesized `hPolynomialAux F S hS hFOnS` closes the goal
+   ([`P.M01165 114–134`](../Edition/P/Arithmetic/S/SectorPolynomialDescent.lean#L119-L139)).
+
+Compare the wedge analogue in `P.M20608`, where no unimodular pieces are needed. After the same functional $\varphi$ with $\varphi(1)=1$ and the private duplicate of
+coefficient projection ([`P.M20608 10–22`](../Edition/P/Arithmetic/R/RealSectorPackingByRationalProjection.lean#L15-L27)), `hEvalCast` gives equality on natural pairs with $(b:\mathbb R)\le\alpha a$ ([`P.M20608 58–68`](../Edition/P/Arithmetic/R/RealSectorPackingByRationalProjection.lean#L63-L73)).
+Equality of polynomials is forced on the shifted rectangle $\{N,\dots,N+d\}\times\{0,\dots,d\}$ for $D=f-\bar F$, $d=D.\mathrm{totalDegree}$,
+$N=\lceil d/\alpha\rceil_+$ ([`P.M20608 69–77`](../Edition/P/Arithmetic/R/RealSectorPackingByRationalProjection.lean#L74-L82)): $j\le d\le\alpha N\le\alpha(N+i)$ puts every grid point in the wedge
+([`P.M20608 97–107`](../Edition/P/Arithmetic/R/RealSectorPackingByRationalProjection.lean#L102-L112)).
+The integer-point characterization then transfers packing to the slope sector, and the two hypothesized rational inputs `hD`, `hA` are applied in order
+([`P.M20608 113–143`](../Edition/P/Arithmetic/R/RealSectorPackingByRationalProjection.lean#L118-L148)).
+
 ### Where the period and the contradiction come from
 
 Call $n$ covered when some section in the finite list gives an integral
