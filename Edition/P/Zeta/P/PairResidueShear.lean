@@ -51,13 +51,13 @@ theorem exists_pair_residues {P : Nat.Primes} (hP : P ∈ w.SubFamily) (n : ℕ)
 theorem nearResidues_shear {P : Nat.Primes} (hP : P ∈ w.SubFamily) {n : ℕ} {ε δ : ℝ}
     {E : Fin 2 × (L ≃ₐ[ℚ] L) → SampleDomain → ZMod ((P : ℕ) ^ n)} {V W V' : SampleDomain → 𝓞 L}
     (hE : w.conjugatesNearResidues P n ε E ![V, W]) (s : 𝓞 L) (hs : s = 1 ∨ s = -1)
-    (hMismatchProb : prob (fun o => V' o ≠ V o + s * W o) ≤ δ) :
+    (h : prob (fun o => V' o ≠ V o + s * W o) ≤ δ) :
     w.conjugatesNearResidues P n (δ + 2 * ε) (shearResidues (w.evalOrZero P n s) E) ![V', W] := by
   classical
   unfold ZeroEstimates.Field.Quantitative2.Setup2.conjugatesNearResidues at hE ⊢
   obtain ⟨hU, hpr⟩ := hE
   have hε : 0 ≤ ε := le_trans measureReal_nonneg (hpr 0 1)
-  have hδ : 0 ≤ δ := le_trans measureReal_nonneg hMismatchProb
+  have hδ : 0 ≤ δ := le_trans measureReal_nonneg h
   refine ⟨?_, fun α τ' => ?_⟩
   · let F : ZMod ((P : ℕ) ^ n) → (Fin 2 × (L ≃ₐ[ℚ] L) → ZMod ((P : ℕ) ^ n)) →
         (Fin 2 × (L ≃ₐ[ℚ] L) → ZMod ((P : ℕ) ^ n)) :=
@@ -100,7 +100,7 @@ theorem nearResidues_shear {P : Nat.Primes} (hP : P ∈ w.SubFamily) {n : ℕ} {
               {o | E (1, τ') o ≠ w.evalOrZero P n (τ' • W o)}) ∪ {o | V' o ≠ V o + s * W o}) :=
             measureReal_mono hsub
         _ ≤ (ε + ε) + δ := by
-            refine (measureReal_union_le _ _).trans (add_le_add ?_ hMismatchProb)
+            refine (measureReal_union_le _ _).trans (add_le_add ?_ h)
             exact (measureReal_union_le _ _).trans (add_le_add h0 h1)
         _ = δ + 2 * ε := by ring
     · have h1 := hpr 1 τ'
