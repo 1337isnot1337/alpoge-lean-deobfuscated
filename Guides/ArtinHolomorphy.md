@@ -983,8 +983,15 @@ The eight components and their theorems, in order:
 7. **`involutionCharacterSplit`:** for $c$ with $c^2=1$ there are natural numbers $a,b$ with $\chi(1)=a+b$, $\chi(c)=a-b$ and $a$ at least the invariant dimension ([definition](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L66-L69), `P.M41277 60–63`; [`involution_character_decomp`](../Edition/P/Zeta/I/InvolutionCharacterSplitting.lean#L21), `P.M75350 16`).
 8. **`inducedRepresentationExists`:** a representation of a subgroup has an induced representation with the induced character and the same invariant dimension ([definition](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L71-L77), `P.M41277 65–71`; [`inducedRepresentationExists_holds`](../Edition/P/Zeta/I/InducedRepresentationConstruction.lean#L184-L188), `P.M30687 178–182`).
 
-The subsection below traces the eighth proof.
-The next subsection follows the eighth component. The other seven are listed here for reference.
+### Proof trace: averaging an induced linear character (`P.M05021`)
+
+The fifth component, `averageInducedCharacter_eq_ite` (`w400534`), starts with the [induction formula](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L26-L30) (`P.M41277 20–24`): for each $g$ it sums $\psi(x^{-1}gx)$ over $x\in G$ for which $x^{-1}gx\in H$, and divides by $|H|$.
+To average over $g$, fix $x$ and reindex $g$ by the bijection $g\mapsto x^{-1}gx$. Terms outside $H$ are zero, so the inner sum is $\sum_{h\in H}\psi(h)$, independent of $x$ ([reindexing](../Edition/P/Zeta/A/AverageInducedLinearCharacter.lean#L23-L34), `P.M05021 18–29`).
+
+If $\psi=1$ that subgroup sum is $|H|$. Otherwise the composition with $\mathbb C^\times\to\mathbb C$ is still nontrivial, since the inclusion of units is injective; the library lemma `sum_hom_units_eq_zero` makes the sum vanish ([subgroup sum](../Edition/P/Zeta/A/AverageInducedLinearCharacter.lean#L35-L45), `P.M05021 30–40`).
+After exchanging the sums, the $|G|$ equal inner sums cancel the $1/|G|$ from the average. The remaining $1/|H|$ makes the trivial case $1$ and leaves the nontrivial case $0$ ([normalization](../Edition/P/Zeta/A/AverageInducedLinearCharacter.lean#L46-L53), `P.M05021 41–48`).
+
+In the number-field assembly, [`average_induced_combination`](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L43-L54) (`P.M29129 31–42`) averages the integer combination for $\chi$ term by term. It keeps exactly the coefficients $n_i$ with $\psi_i=1$. The assembly identifies this sum with $m$ using its hypothesis `hm` ([identifying the trivial coefficients](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L136-L138), `P.M29129 124–126`).
 
 ### Proof trace: the induced representation (`P.M30687`)
 
