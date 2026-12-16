@@ -262,6 +262,42 @@ $W.{\rm valuation}\,f \le \max(1, W.{\rm valuation}\,\varphi)^m$; and the quotie
 $\varphi$-chart by multiplication by $\varphi$ has dimension $[K:k(\varphi)]$. The fourth clause
 is the bridge in the genus comparison; the fifth gives the pole divisor its degree.
 
+The assembly theorem
+[`AuxiliaryParameterEstimates.top`](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L196-L287)
+shows where three of these bundled inputs come from. Each is built from
+named fields of the input record. The fields themselves stay hypotheses
+at this level.
+
+* The [curve and function field comparison](../Edition/P/Curves/C/CurveFunctionFieldDictionary.lean#L32-L34) is
+  `words'`. It applies the field `semiabelianBasicExamples` to the genus
+  and regular-forms data, the curve valuation properties, the statement
+  that algebraic functions are constant, and the identification of points
+  with places
+  ([line 279](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L279)).
+  The implication it uses is
+  [`CurveFieldPropertiesOfSections`](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L79).
+* The smooth model from a function field is `hModelInput6`. It applies
+  `structureInput2` to the presentation of the glued model and to
+  `hGroupInput`, the smooth curve built from the integral closure model
+  ([line 281](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L281)).
+  The presentation comes from the overlap field `matrixInput` through
+  `globalMatrixApproximationBound`
+  ([lines 271–272](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L271-L272)).
+* Separatedness enters as the field `approximationInput`. It is read off
+  directly and fed, with the overlap data, into `globalInput`, which
+  supplies two [implications](../Edition/P/Curves/I/IntegralClosureModelsAndCurveGeometry.lean#L82-L84) for $\varphi\ne0$. Finiteness of both integral closures over their respective chart rings gives properness. Smoothness of both closures over the base gives smoothness of the glued model
+  ([lines 273–274](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L273-L274)).
+  That output is one of the inputs to `hGroupInput`
+  ([line 277](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L277)).
+  The separatedness statement itself asks that every glued model from the
+  two integral closures be separated over the base
+  ([`IntegralClosureModelSeparated`](../Edition/P/Curves/I/IntegralClosureModelsAndCurveGeometry.lean#L80)).
+
+The final tuple places `words'` and `hModelInput6` in the `curveFieldComparison` and
+`reduction_input` fields of the [exported record](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L177-L182). The distinct [genus comparison](../Edition/P/Arithmetic/A/ArithmeticCurveStatements.lean#L62-L63) is `hComparisonInput5`, [derived using `words'`](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L282) and passed to `pushout_input`. Separatedness does not appear
+there because the proof uses it earlier to establish properness and smoothness
+([lines 286–287](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L286-L287)).
+
 ## The genus comparison: a quantifier, a uniqueness lemma, and one large $m$
 
 [`HasRiemannRochGenus`](../Edition/P/GeometricBounds/F/FunctionFieldDifferentialBounds.lean#L19-L24)
