@@ -483,6 +483,26 @@ passed as algebraic independence of the coordinates of $m_{0}$. `CurveProductFor
 `ENNReal.ofReal_pow`/`ofReal_mul`, and `gcongr` with the integral bound $(\mathrm{inverseNormIntegral}\ t)\le\mathrm{ofReal}\ U_{t}$ gives $m.\mathrm{archSqNorm2}\ s\le\mathrm{ofReal}\ V$ for all $s$;
 positivity from the product bound and finiteness from `ofReal_lt_top` give $m.\mathrm{Regular2}$ ([`P.M11499 84–94`](../Edition/P/AbelianHeights/L/LogarithmicWedgesAndSlopeSharpness.lean#L89-L99)).
 
+**The integral bound.** `three_factor_integral_bound` (`w089943`, [`P.M61702 235–307`](../Edition/P/AbelianHeights/C/ComplexIntegralWithThreeSingularities.lean#L240-L312)) proves
+`InverseIntegralBound`: for each $\varepsilon>0$ there is $C>0$ with $\mathrm{inverseNormIntegral}\ t\le C\,t^{\varepsilon-1}$ for every $t\ge1$. Put $\delta=\min(\varepsilon,1/2)$ and $T=t$, and let
+$G(w)=\mathbf 1_{|w|>1/2}\,|w|^{-2}|w+1|^{-1}$.
+
+1. **Two integrable majorants.** $z\mapsto|z|^{-(1+\delta)}|4z+1|^{-1}$ is integrable on $\mathbb C$ (`integrable_norm_rpow_affine_inv`, [`P.M61702
+   27–116`](../Edition/P/AbelianHeights/C/ComplexIntegralWithThreeSingularities.lean#L32-L121)), because its singularities at $0$ and $-1/4$ have orders $1+\delta<2$ and $1$, and it decays like
+   $|z|^{-(2+\delta)}$. $G$ is integrable (`integrable_shifted_inverse_tail`, [`P.M61702 118–167`](../Edition/P/AbelianHeights/C/ComplexIntegralWithThreeSingularities.lean#L123-L172)), with a
+   singularity of order $1$ at $-1$ and decay $|w|^{-3}$. Both use `integrable_ball_norm_sub_rpow_neg` ([`P.M61702 11–25`](../Edition/P/AbelianHeights/C/ComplexIntegralWithThreeSingularities.lean#L16-L30))
+   near the singular points and `integrable_one_add_norm` at infinity. Call their integrals $A$ and $B$.
+2. **A pointwise bound** (`three_factor_inv_le_integrable_sum`, [`P.M61702 169–233`](../Edition/P/AbelianHeights/C/ComplexIntegralWithThreeSingularities.lean#L174-L238)). Away from the three poles,
+   $$
+   \bigl(|z|\,|4z+1|\,|z+4T|\bigr)^{-1}\le(2T)^{\delta-1}|z|^{-(1+\delta)}|4z+1|^{-1}+(128T^{3})^{-1}G\bigl(z/(4T)\bigr).
+   $$
+   If $|z|\le2T$ then $|z+4T|\ge2T$, and $(2T)^{-1}=(2T)^{\delta-1}(2T)^{-\delta}\le(2T)^{\delta-1}|z|^{-\delta}$, so the first term suffices. If $|z|>2T$ then $|z/(4T)|>1/2$ and
+   $|4z+1|\ge4|z|-1\ge2|z|$, while the second term equals $(2|z|^{2}|z+4T|)^{-1}$.
+3. **Integration** ([`P.M61702 253–283`](../Edition/P/AbelianHeights/C/ComplexIntegralWithThreeSingularities.lean#L258-L288)). The three poles have measure zero, so the bound holds almost everywhere.
+   Rescaling $w=z/(4T)$ multiplies $B$ by $(4T)^{2}$ (`Measure.integral_comp_inv_smul_of_nonneg`, real dimension $2$), so the majorant integrates to $(2T)^{\delta-1}A+B/(8T)$.
+4. **The power of $t$** ([`P.M61702 284–303`](../Edition/P/AbelianHeights/C/ComplexIntegralWithThreeSingularities.lean#L289-L308)). Since $T\ge1$ and $0<\delta\le\varepsilon$,
+   $(2T)^{\delta-1}\le T^{\delta-1}\le T^{\varepsilon-1}$ and $(8T)^{-1}\le T^{-1}\le T^{\varepsilon-1}$. The constant is $C=A+B+1$.
+
 Now `HeightLowerBoundFromVolume` (`w567476`, [`P.M00430 27–30`](../Edition/P/AbelianHeights/E/ExplicitFamilyHeightIngredients.lean#L33-L36)) applied to $K$, $A.\mathrm{functionField2}$, $m$, $V$ yields
 
 $$
