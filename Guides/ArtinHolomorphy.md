@@ -203,7 +203,7 @@ The sign is positive because the factors in $E$ are $1-a_iN_i^{-s}$. The [ramifi
 `P.M20676 26–52` passes to a Galois overfield $M/\mathbb Q$ (`P.M19830 11–29`).
 It pulls the representation back to $\operatorname{Gal}(M/K)$ and induces it to $G=\operatorname{Gal}(M/\mathbb Q)$.
 `P.M52468 18–19` defines the resulting character $\chi$.
-`P.M53769 46–58` preserves the invariant dimension and `P.M05175 23–33` preserves $\mathcal L$ for $\Re s>1$.
+`P.M53769 46–65` preserves the invariant dimension and `P.M05175 23–33` preserves $\mathcal L$ for $\Re s>1$.
 
 The finite-group input `w246187` (`P.M58902 21–22`) packages the results in `P.M41277 20–74`.
 Brauer induction supplies subgroups $H_i$, one-dimensional characters $\psi_i$ and integers $n_i$ such that
@@ -254,6 +254,108 @@ N(z)=\sum_i n_i\operatorname{ord}_z(F_i)\ge0
 $$
 
 for **every** complex $z$. The factors are nonzero on $\Re s>1$, so none vanishes identically.
+
+### Proof trace: the passage to $\operatorname{Gal}(M/\mathbb Q)$
+
+This subsection follows the first paragraph of this section through the source.
+It covers the maps between the Galois groups, the definition of $\chi$, a representation whose character is $\chi$, and the equality of the two logarithmic series.
+Write $H\le G$ for the subgroup of automorphisms of $M$ that fix every element of $K$ ([`fixingSubgroup3`](../Edition/P/Zeta/A/ArtinLogSeriesData.lean#L47-L57), `P.M82919 41–51`).
+
+**The maps.**
+An element of $H$ fixes $K$, so it is also an element of $\operatorname{Gal}(M/K)$ ([`toRelativeGal` and `toRelativeGalHom`](../Edition/P/Zeta/A/ArtinLogSeriesData.lean#L59-L65), `P.M82919 53–59`).
+Restricting it to $L$ gives a homomorphism $r\colon H\to\operatorname{Gal}(L/K)$ ([`restrictGaloisHom2`](../Edition/P/Zeta/I/InductionFromGaloisFixingSubgroups.lean#L22-L24), `P.M53769 17–19`).
+The map $H\to\operatorname{Gal}(M/K)$ is onto.
+Given $\sigma\in\operatorname{Gal}(M/K)$, the proof takes the same ring automorphism of $M$.
+It respects rational numbers, as every ring homomorphism does, and it fixes $K$ because $\sigma$ does ([`to_relative_gal_hom_surjective`](../Edition/P/Zeta/I/InductionFromGaloisFixingSubgroups.lean#L26-L32), `P.M53769 21–27`).
+Restriction from $\operatorname{Gal}(M/K)$ to $\operatorname{Gal}(L/K)$ is onto by Mathlib's `AlgEquiv.restrictNormalHom_surjective`.
+So $r$ is onto ([`fixing_restriction_surjective`](../Edition/P/Zeta/I/InductionFromGaloisFixingSubgroups.lean#L34-L38), `P.M53769 29–33`).
+
+**The function $\chi$.**
+The trace of $\rho$ is the function $\chi_\rho$ on $\operatorname{Gal}(L/K)$ ([`representationTrace`](../Edition/P/Zeta/A/ArtinLogSeriesData.lean#L43-L45), `P.M82919 37–39`).
+Composed with restriction it is a function on $\operatorname{Gal}(M/K)$, and `pullbackClassFunction` reads that function on $H$ ([definition](../Edition/P/Zeta/A/ArtinLogSeriesData.lean#L80-L81), `P.M82919 74–75`).
+The result is $h\mapsto\chi_\rho(r(h))$.
+A function $f$ on $H$ is induced to $G$ by the averaged sum ([`inducedFunction2`](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L26-L27), `P.M41277 20–21`)
+
+$$
+(\operatorname{Ind}_H^Gf)(g)=\frac1{|H|}\sum_{x\in G,\ x^{-1}gx\in H}f(x^{-1}gx).
+$$
+
+The definition is $\chi=\operatorname{Ind}_H^G(\chi_\rho\circ r)$ ([`inducedRestrictedCharacter`](../Edition/P/Zeta/I/InducedRestrictedCharacter.lean#L23-L24), `P.M52468 18–19`).
+So far $\chi$ is only a function on $G$.
+The definition does not say that it is the character of a representation.
+
+**A representation with character $\chi$.**
+`exists_induced_rep_same_invariants` (`w803524`) supplies one ([statement](../Edition/P/Zeta/I/InductionFromGaloisFixingSubgroups.lean#L51-L55), `P.M53769 46–50`).
+It gives a finite-dimensional representation $\rho'$ of $G$ on a space $W$ with character $\chi$ and with $\dim W^G=\dim V^{\operatorname{Gal}(L/K)}=m$.
+Its hypothesis `hI` is the proposition `inducedRepresentationExists` ([definition](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L71-L77), `P.M41277 65–71`).
+That proposition concerns any finite group, any subgroup and any finite-dimensional representation $\tau$ of the subgroup.
+It asserts a representation of the group whose character is the induced function of the character of $\tau$ and whose invariant subspace has the same dimension as that of $\tau$.
+It is the last of the eight components of the finite-group input ([`characterTheoryInputs`](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L79-L80), `P.M41277 73–74`).
+This module takes it as a hypothesis.
+The proposition is proved in `P.M30687`, which constructs the induced representation on a space of equivariant functions ([`inducedRepresentationExists_holds`](../Edition/P/Zeta/I/InducedRepresentationConstruction.lean#L184-L188), `P.M30687 178–182`).
+`bundled_inputs_hold` (`w246187`) puts that theorem in the eighth place of the bundle ([the bundle](../Edition/P/Zeta/G/GroupInputBundle.lean#L26-L27), `P.M58902 21–22`).
+This guide does not trace the construction in `P.M30687`.
+
+The proof of `exists_induced_rep_same_invariants` takes $\tau=\rho\circ r$, a representation of $H$ on $V$ ([the restricted representation](../Edition/P/Zeta/I/InductionFromGaloisFixingSubgroups.lean#L56), `P.M53769 51`).
+The two invariant subspaces are equal ([`hinv`](../Edition/P/Zeta/I/InductionFromGaloisFixingSubgroups.lean#L57-L65), `P.M53769 52–60`).
+A vector fixed by every $\rho(g)$ is fixed by every $\rho(r(x))$.
+Conversely, each $g\in\operatorname{Gal}(L/K)$ equals $r(x)$ for some $x\in H$, because $r$ is onto.
+Applying `hI` to $G$, $H$ and $\tau$ gives $\rho'$ ([the application](../Edition/P/Zeta/I/InductionFromGaloisFixingSubgroups.lean#L66-L67), `P.M53769 61–62`).
+Its character is the induced function of $h\mapsto\operatorname{tr}\rho(r(h))$, which is $\chi$ by unfolding the definitions ([the character clause](../Edition/P/Zeta/I/InductionFromGaloisFixingSubgroups.lean#L68-L69), `P.M53769 63–64`).
+The dimension clause `hdim` and `hinv` give the dimension ([the dimension clause](../Edition/P/Zeta/I/InductionFromGaloisFixingSubgroups.lean#L70), `P.M53769 65`).
+
+**How the assembly uses $\rho'$.**
+`artinRH_of_inputs` (`w619974`) splits the finite-group input and obtains $M$ and $\rho'$ ([statement and opening steps](../Edition/P/Zeta/A/ArtinConjecturesFromInputs.lean#L32-L40), `P.M20676 26–34`).
+Brauer induction is applied to $\rho'$, and the character clause rewrites the result as the decomposition of $\chi$ displayed above ([`hχ`](../Edition/P/Zeta/A/ArtinConjecturesFromInputs.lean#L41-L43), `P.M20676 35–37`).
+`characterPositivity` gives $\Re\sum_g\theta(g)\operatorname{tr}\rho'(g)\ge0$ for every $\theta$ of positive type ([definition](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L41-L44), `P.M41277 35–38`).
+The same rewrite makes it a statement about $\chi$ ([`hpos`](../Edition/P/Zeta/A/ArtinConjecturesFromInputs.lean#L44-L47), `P.M20676 38–41`).
+`characterAverageInvariants` says that the average of $\operatorname{tr}\rho'$ over $G$ is $\dim W^G$ ([definition](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L61-L64), `P.M41277 55–58`).
+With the character clause and the dimension clause this becomes ([`hm`](../Edition/P/Zeta/A/ArtinConjecturesFromInputs.lean#L48-L51), `P.M20676 42–45`)
+
+$$
+\frac1{|G|}\sum_{g\in G}\chi(g)=m.
+$$
+
+The analysis that follows sees only $\chi$.
+This equation is how the invariant dimension of the original $\rho$ becomes the exponent of $(s-1)$.
+
+**The series is unchanged.**
+For $\Re s>1$ the Euler product of $\rho$ has the value $\exp\mathcal L(\chi_\rho,s)$, computed in $L/K$ ([`hasProd_inv_euler_factors_eq_exp`](../Edition/P/Zeta/A/ArtinEulerProductIdentity.lean#L47-L52), `P.M81545 41–46`).
+`logL_inflation_compat` (`w669657`) states that the series of $\chi$, computed in $M/\mathbb Q$, has the same value ([statement](../Edition/P/Zeta/A/ArtinInflationAndRiemannInputs.lean#L28-L32), `P.M05175 23–27`).
+Its proof is two rewrites.
+
+The first is `series_induction_eq` ([statement](../Edition/P/Zeta/I/InductionOfLocalFactorSeries.lean#L87-L89), `P.M62316 82–84`).
+For a function $\varphi$ on $\operatorname{Gal}(M/K)$ and $\Re s>1$, it equates the series of $\operatorname{Ind}_H^G\varphi$ over the primes of $\mathbb Q$ with the series of $\varphi$ over the primes of $K$.
+The [Dedekind guide](DedekindConjecture.md#line-anchored-passage-translation-the-regrouping-of-the-local-series) translates its proof.
+Applied to $\varphi=\chi_\rho\circ\operatorname{res}$, it turns the right side into a series for $M/K$ ([the first rewrite](../Edition/P/Zeta/A/ArtinInflationAndRiemannInputs.lean#L33-L34), `P.M05175 28–29`).
+
+Both sides are now sums over a prime $v$ of $K$ and an exponent $j\ge1$, with terms $b_{v,j}\,(Nv)^{-js}/j$ ([`artinLogTerm` and `artinLogSeries`](../Edition/P/Zeta/A/ArtinLogSeriesData.lean#L36-L41), `P.M82919 30–35`).
+They differ only in the average $b_{v,j}$.
+The left side averages $\chi_\rho$ over pairs in $L$, and the right side averages $\chi_\rho\circ\operatorname{res}$ over pairs in $M$ ([`frobeniusPrimePairs` and `averageFrobeniusValue`](../Edition/P/Zeta/A/ArtinLogSeriesData.lean#L29-L34), `P.M82919 23–28`).
+The proof therefore compares the two series term by term ([the reduction to one term](../Edition/P/Zeta/A/ArtinInflationAndRiemannInputs.lean#L35-L37), `P.M05175 30–32`).
+The second rewrite is `averageFrobeniusValue_tower_lift` (`w625588`), which says that the two averages are equal for $j\ge1$ ([statement](../Edition/P/Zeta/F/FrobeniusAverageTowerLift.lean#L19-L22), `P.M40517 14–17`; [its use](../Edition/P/Zeta/A/ArtinInflationAndRiemannInputs.lean#L38), `P.M05175 33`).
+The source indexes the exponent as `vj.2 + 1`, so the hypothesis $1\le j$ holds.
+
+The proof of that lemma sends a pair $(Q,\sigma)$ of $M$ to the pair of $L$ formed by the prime of $L$ under $Q$ and the restriction of $\sigma$ ([`restrictPair`](../Edition/P/Zeta/T/TowerRestrictionOfFrobeniusPairs.lean#L32-L34), `P.M45387 26–28`).
+The image is again a pair for the same $v$ and $j$ ([`restrictPair_mem_frob_pairs`](../Edition/P/Zeta/T/TowerRestrictionOfFrobeniusPairs.lean#L41-L48), `P.M45387 35–42`).
+An imported lemma gives a positive integer $c$ such that every pair of $L$ has exactly $c$ pairs of $M$ above it ([`exists_uniform_liftFiber_card`](../Edition/P/Zeta/L/LiftFibreFinitenessAndUniformity.lean#L49-L50), `P.M10758 44–45`).
+The function $\chi_\rho\circ\operatorname{res}$ is constant on the pairs above a given pair, so grouping by the image multiplies the sum by $c$ ([`hsum`](../Edition/P/Zeta/F/FrobeniusAverageTowerLift.lean#L38-L42), `P.M40517 33–37`).
+The number of pairs is multiplied by $c$ as well ([`hcard`](../Edition/P/Zeta/F/FrobeniusAverageTowerLift.lean#L30-L37), `P.M40517 25–32`).
+The quotient is unchanged because $c\ne0$ ([the final computation](../Edition/P/Zeta/F/FrobeniusAverageTowerLift.lean#L43-L50), `P.M40517 38–45`).
+This guide does not trace the proof of the uniform count in `P.M10758`.
+
+**Dimension one.**
+`induced_char_eq_of_finrank_one` (`w962532`) is a shortcut for $\dim V=1$ ([statement and proof](../Edition/P/Zeta/I/InductionFromGaloisFixingSubgroups.lean#L72-L80), `P.M53769 67–75`).
+On a one-dimensional space the trace of an endomorphism equals its determinant ([`trace_eq_det_of_finrank_one`](../Edition/P/Zeta/I/InductionFromGaloisFixingSubgroups.lean#L40-L45), `P.M53769 35–40`).
+So $\psi=\det\circ\rho\circ r$ is a homomorphism $H\to\mathbb C^\times$ with $\chi=\operatorname{Ind}_H^G\psi$.
+Then $\chi$ is a single induced character with coefficient $1$, and no Brauer decomposition is needed.
+`artinRH_of_inputs` does not use this lemma.
+Its one caller is `extended_riemann_of_inputs`, in the branch for $\dim V=1$ ([that branch](../Edition/P/Zeta/A/ArtinInflationAndRiemannInputs.lean#L60-L64), `P.M05175 55–59`).
+
+**The last step.**
+`exists_entire_factor_zeros_on_half_line` (`w991658`) concludes $\exp\mathcal L(\chi,s)=f(s)/(s-1)^m$ for $\Re s>1$ with $f$ entire ([statement](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L99-L107), `P.M29129 87–95`).
+The assembly passes `hχ`, `hpos` and `hm` to it ([the call](../Edition/P/Zeta/A/ArtinConjecturesFromInputs.lean#L55), `P.M20676 49`).
+It then starts from the Euler product value $\exp\mathcal L(\chi_\rho,s)$, rewrites it by `logL_inflation_compat`, and rewrites the result by this formula ([the last two lines](../Edition/P/Zeta/A/ArtinConjecturesFromInputs.lean#L57-L58), `P.M20676 51–52`).
 
 ## Away from the critical line
 
