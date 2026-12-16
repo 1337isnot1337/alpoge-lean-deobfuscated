@@ -358,10 +358,10 @@ $(1/u,u)$ using $t\le u$ and $2^{2^{200t^3}}\le u$
 ([weakening](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L162-L163)).
 This module proves the implication. The inputs are specialised there.
 
-Three of the five inputs have explicit suppliers assembled in
+All five inputs have explicit suppliers assembled in
 [`effective_height_results`](../Edition/P/Consequences/E/ExplicitSumProductCorollaries.lean#L27-L31).
-Their proofs are threshold calculations on top of entropy estimates cited
-by statement.
+Most of their proofs are threshold calculations on top of entropy
+estimates cited by statement.
 
 **Copy entropy threshold.** The supplier first proves the bound at
 $\kappa=\varepsilon^2e^{-22/\varepsilon}/100$
@@ -406,8 +406,62 @@ $((\kappa/8)\exp(-8(2C+2H)/\kappa))^2$. A separate comparison bounds
 this square from below by $2^{-2^{200t^3}}$, using $1/t\le\kappa$
 and absorbing polynomial factors into $2^{200t^3}$
 ([comparison](../Edition/P/Consequences/R/ResidueRecoveryAndProbabilityBounds.lean#L200-L318)).
-The quotient-entropy and valuation-scale inputs remain cited by statement
-in this section.
+**Quotient entropy.** The supplier is
+[`archimedean_fiber_estimate`](../Edition/P/Consequences/A/ArchimedeanFiberAndThresholdBounds.lean#L308-L386).
+Under the uniform law on $A\times B\times C$ it bounds the entropy of the
+archimedean dyadic class of $c$ given $ac$ by $\eta\log N/70$.
+It sets $\theta=e^{-60\log36/\eta}/2$, so $0<\theta<1/4$ and
+$\log(1/(2\theta))=60\log36/\eta$
+([choice of $\theta$](../Edition/P/Consequences/A/ArchimedeanFiberAndThresholdBounds.lean#L316-L330)).
+Call a triple good when at every infinite place $w$ the dyadic scale
+$\lfloor\log_2w(c)\rfloor$ lies among the scale differences of $A$ and $B$
+at threshold $\theta$. Since $36^{15\log N/\log(1/(2\theta))}=N^{\eta/4}$,
+a cited estimate bounds the probability of a bad triple by
+$([K:\mathbb Q]+1)N^{-\eta/4}$
+([bad triples](../Edition/P/Consequences/A/ArchimedeanFiberAndThresholdBounds.lean#L341-L348),
+[probability](../Edition/P/Consequences/A/ArchimedeanFiberAndThresholdBounds.lean#L376-L381)).
+Given $(ac,b)$, the good triples meet at most $(k+1)^r$ classes, where
+$k=\lfloor50\log^2N/\theta^2\rfloor$ and $r\le[K:\mathbb Q]$ is the number
+of infinite places, and at most $N$ classes occur in all. A good-fibre
+entropy bound then gives at most $\log2+r\log(k+1)+\Pr(\text{bad})\log N$
+([fibres](../Edition/P/Consequences/A/ArchimedeanFiberAndThresholdBounds.lean#L349-L366)).
+Conditioning on $b$ as well changes nothing, since $b$ is independent of
+$(a,c)$ under the uniform law. The threshold calculation and the bound
+$10^8s^2([K:\mathbb Q]+1)\log(2[K:\mathbb Q]+2)\le\log N$ make the total
+at most $\eta\log N/70$
+([threshold](../Edition/P/Consequences/A/ArchimedeanFiberAndThresholdBounds.lean#L331-L337),
+[conclusion](../Edition/P/Consequences/A/ArchimedeanFiberAndThresholdBounds.lean#L367-L386)).
+
+**Valuation scale.** The supplier is
+[`class_median_entropy_result`](../Edition/P/Consequences/F/FiniteEntropyAndClassMedians.lean#L407-L529).
+Fix a stuck state and a bad prime $q$, so the $q$-adic order is not constant
+on some $\lambda$-class of $A'$ or on some $\mu$-class of $C$. Take integer
+medians of the order over classes: $m_\lambda(a)$ over the class of $a$ in
+$A'$ and $m_\mu(c)$ over the class of $c$ in $C$
+([medians](../Edition/P/Consequences/F/FiniteEntropyAndClassMedians.lean#L416-L417)).
+Put $X(a)=\mathrm{ord}_q(a)-m_\lambda(a)$ and $Y(c)=\mathrm{ord}_q(c)-m_\mu(c)$.
+Within each class, $X$ is positive on at most half of the mass and negative
+on at most half, and so is $Y$
+([half bounds](../Edition/P/Consequences/F/FiniteEntropyAndClassMedians.lean#L418-L432)).
+Since $\mathrm{ord}_q(ac)=\mathrm{ord}_q(a)+\mathrm{ord}_q(c)$ and medians
+are constant on classes, the triple $(ac,\text{class of }a,\text{class of }c)$
+determines $X+Y$
+([determination](../Edition/P/Consequences/F/FiniteEntropyAndClassMedians.lean#L435-L451)).
+The stuck state supplies the entropy alternatives for the sign events of
+$X$ and $Y$
+([alternatives](../Edition/P/Consequences/F/FiniteEntropyAndClassMedians.lean#L452-L482)).
+These are the hypotheses of the copy separation input, applied to the
+uniform law on $A'$ and the product law on $B\times C$
+([application](../Edition/P/Consequences/F/FiniteEntropyAndClassMedians.lean#L483-L485)).
+If $X$ and $Y$ vanish almost surely, the order equals the median on every
+class, so it is constant on every class, which contradicts the choice of $q$
+([vanishing case](../Edition/P/Consequences/F/FiniteEntropyAndClassMedians.lean#L486-L509)).
+Otherwise the input gives $\Delta\ge1$ with copy separation mass at least
+$\kappa_1$ for $Y$ and $\mathbb E|X|+\mathbb E|Y|\le K_1\Delta$. The spread
+uses $m=m_\mu$: dropping $\mathbb E|X|\ge0$ bounds the expected distance to
+the median, and two copies with the same class of $c$ share its median, so
+their difference in $Y$ is their difference in order
+([spread](../Edition/P/Consequences/F/FiniteEntropyAndClassMedians.lean#L510-L529)).
 
 ### 2. Tower estimates: why the ninth tower absorbs everything
 
