@@ -45,7 +45,7 @@ theorem holomorphic (c : ThetaCoordinateChange D) {θ : Vec2 D.n ℝ → Fin r �
     fun v m => ⟨_, (c.bij.1 v m).1, e v m⟩).congr fun v m => (k _ (c.bij.1 v m).1).trans (congrArg φ (e v m))
 
 section
-variable (B : ContainsSpecialLinear2 R)
+variable (B : ScaleAtLeast65536 R)
 include B
 theorem bounded_rational_matrices_finite : {α : SquareMatrix D.n ℚ | ReducedFourVertexData R α}.Finite :=
   Set.Finite.pi' fun _ => Set.Finite.pi' fun _ => (((everyAtom.kerFixedField R {z | flagWeightsSatisfy R z} B fun _ => id).1.preimage

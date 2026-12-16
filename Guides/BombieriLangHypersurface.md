@@ -135,8 +135,9 @@ $\Psi=X_bQ$ of degree $e+1$ with $e=\deg H$, `Size2` at
 $2^{(E+3)^{n+1}}+2^{20(d+1)^2(B+1)}$, the evaluation dichotomy on $x_b=0$ versus
 $x_b\ne0$, and vanishing of $H$ at any $y$ over a number field $F$ with
 $\mathrm{finrank}_{\mathbb Q}F\le d$ satisfying either a nonzero `Size2 E` relation
-or $\log\mathrm{Height}_1(y_0)\le B$. Everything below is proved in this file except
-the scaled-root input and the bounded-polynomial definitions, marked as imported.
+or $\log\mathrm{Height}_1(y_0)\le B$. The vanishing argument here calls `ExplicitBoundedHeightElementCount`. Its scaled-root lemma,
+the coefficient ceiling and the bounded-polynomial count are traced after the
+univariate relations.
 
 **The norm is submultiplicative** (`P.M52178 41–80`,
 [edition](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L47-L86)).
@@ -172,7 +173,7 @@ $|T|=(2\cdot2^E+1)^{(E+1)^n}\le(2^{E+2})^{(E+1)^n}=2^{(E+2)(E+1)^n}$
 
 **Univariate relations $S_2$** (`P.M52178 143–182`,
 [edition](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L149-L188)).
-The imported input `exists_scaled_root_of_log_height_le`
+The scaled root input `exists_scaled_root_of_log_height_le`
 ([its statement](../Edition/P/Arithmetic/E/ExplicitBoundedHeightElementCount.lean#L55-L60))
 says: if $\log\mathrm{Height}_1 z\le B$ in a number field $F$, some integer
 $1\le m\le\lfloor e^B\rfloor$ and some nonzero integer polynomial $p$ of degree
@@ -181,7 +182,7 @@ $\lceil(\max(e^{2B},1))^{\mathrm{finrank}}\binom{\mathrm{finrank}}{\mathrm{finra
 have $p(mz)=0$. Here $m\le3^B$ since $e^B\le3^B$ (`exp_nat_le_three_pow2`,
 `149`; [edition](../Edition/P/Arithmetic/E/ExplicitBoundedHeightElementCount.lean#L89-L95)).
 Set $q(X)=p(mX)$ (`154`). For $i\le\mathrm{finrank}_{\mathbb Q}F$ the $i$-th
-coefficient of $q$ is $p_im^i$. The imported ceiling estimate bounds
+coefficient of $q$ is $p_im^i$. The ceiling estimate traced below bounds
 $|p_i|$ by $2^{\mathrm{finrank}_{\mathbb Q}F}9^{B\,\mathrm{finrank}_{\mathbb Q}F}$,
 so the bound for $|q_i|$ includes another factor $m^i$. Coefficients above
 $\deg p$ vanish (`155–172`). The key chain (`160–167`) is, using
@@ -192,7 +193,7 @@ $$
 \le 2^d9^{Bd}(3^B)^d=2^d27^{Bd}\le2^d32^{Bd}=2^{5Bd+d}.
 $$
 
-So $q$ lies in the imported finite set `boundedIntPolynomials d (2^{5Bd+d})`
+So $q$ lies in the finite set `boundedIntPolynomials d (2^{5Bd+d})`
 (coefficient box $[-2^{5Bd+d},2^{5Bd+d}]$ in degrees $\le d$), via the membership
 lemma requiring global degree and coefficient bounds (`154–156`). It is nonzero:
 $q=0$ forces every $p_im^i=0$, hence $p_i=0$, since $m\ne0$ (`173–178`), against
@@ -212,6 +213,50 @@ $$
 
 using $d+1\le2^d$ (`197–203`). Thus each $S_2$ factor below is `Size2 (c+d)` with
 $c=5Bd+d$.
+
+**Scaled root input.** The proof of
+[`exists_scaled_root_of_log_height_le`](../Edition/P/Arithmetic/E/ExplicitBoundedHeightElementCount.lean#L55-L87)
+starts from a positive integer $n$ with $nz$ an algebraic integer and
+$n\le\mathrm{mulHeight}_1z\le e^B$, so $n\le\lfloor e^B\rfloor$. It takes
+$p$ to be the minimal polynomial of $nz$ over $\mathbb Z$.
+
+Each embedding sends $nz$ to a complex number of norm at most $e^{2B}$.
+The factor $n$ contributes at most $e^B$. The factor $z$ contributes at
+most $e^B$ by
+[`norm_embedding_le_exp_of_log_height_le`](../Edition/P/Arithmetic/E/ExplicitBoundedHeightElementCount.lean#L37-L53):
+one infinite place has multiplicity at least one, so its positive log
+is one nonnegative term of the height sum. Hence $\log\|\varphi z\|\le B$.
+
+The degree of $p$ is at most $[F:\mathbb Q]$, from the degree bound for
+the minimal polynomial over $\mathbb Q$ and equality of the two minimal
+polynomials for an algebraic integer. A coefficient bound for
+polynomials with bounded roots then bounds each absolute coefficient by
+$\max(e^{2B},1)^{[F:\mathbb Q]}$ times the central binomial coefficient.
+Taking the ceiling gives an integer bound. Membership in the coefficient box follows by
+[`mem_bounded_int_polynomials`](../Edition/P/Arithmetic/E/ExplicitBoundedHeightElementCount.lean#L30-L35).
+Finally $nz$ is a root of $p$ over $F$, so $z=(nz)/n$ is a scaled root.
+
+**Coefficient ceiling.** The estimate
+[`coeff_ceiling_le_pow_two_mul_nine`](../Edition/P/Arithmetic/E/ExplicitBoundedHeightElementCount.lean#L93-L111)
+bounds that ceiling by $2^d9^{bd}$ when $B=b$ is a natural number and
+$d=[F:\mathbb Q]$. Since $e^b\le3^b$, squaring gives $e^{2b}\le9^b$, and
+the maximum with $1$ is at most $9^b$. Raising to $d$ gives $9^{bd}$.
+
+The central binomial coefficient is at most $2^d$, since it is one term
+of the binomial expansion of $(1+1)^d$. Multiplying the two bounds and
+taking the ceiling gives the stated integer bound. This is the source
+of the factor $2^{\mathrm{finrank}}9^{B\,\mathrm{finrank}}$ used above,
+with $B$ read as a natural number there.
+
+**Counting the coefficient box.** The finite set
+[`boundedIntPolynomials`](../Edition/P/Arithmetic/E/ExplicitBoundedHeightElementCount.lean#L15-L17)
+is the image of all coefficient tuples in degrees $0$ through $d$, each
+coefficient in $[-M,M]$, under the map sending a tuple to its polynomial.
+Its count
+([`card_bounded_int_polynomials_le`](../Edition/P/Arithmetic/E/ExplicitBoundedHeightElementCount.lean#L19-L22))
+is at most the number of tuples. There are $2M+1$ choices per degree
+when $M\ge0$, hence at most $(2M+1)^{d+1}$ polynomials. The bound used
+in the assembly is this count at $M=2^c$.
 
 **Homogenization** (`P.M52178 205–240`,
 [edition](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L211-L246)).
@@ -253,8 +298,8 @@ bound the summands separately (`266–284`):
 * $E|S_1|+1\le2^{(E+3)^{n+1}}$, since $|S_1|\le2^{(E+2)(E+1)^n}$ and
   $E+(E+2)(E+1)^n\le(E+3)^{n+1}$ via $(E+1)^n\le(E+3)^n$ and $E+3\le(E+3)^n$
   (the latter needs $n>0$);
-* $(c+d)|S_2|+1\le2^{20(d+1)^2(B+1)}$, since the imported
-  `card_bounded_int_polynomials_le` ([edition](../Edition/P/Arithmetic/E/ExplicitBoundedHeightElementCount.lean#L19-L22))
+* $(c+d)|S_2|+1\le2^{20(d+1)^2(B+1)}$, since
+  `card_bounded_int_polynomials_le`, traced above, ([edition](../Edition/P/Arithmetic/E/ExplicitBoundedHeightElementCount.lean#L19-L22))
   gives $|S_2|\le(2\cdot2^c+1)^{d+1}\le(2^{c+2})^{d+1}=2^{(c+2)(d+1)}$ and
   $(c+d)+(c+2)(d+1)\le20(d+1)^2(B+1)$ for $c=5Bd+d$ by `nlinarith` (`273–284`).
 

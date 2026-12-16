@@ -177,14 +177,14 @@ theorem factorial_le_ack (R : ℕ) : R.factorial ≤ A 1 R := R.factorial_le_pow
   (Nat.pow_le_pow_right (by omega) (by omega))).trans (ack_iterate_le R))
 theorem pow_le_of_base_and_exponent_le {d : ℕ} (h : m ≤ R) (h' : d ≤ R) : m ^ d ≤ A 1 R := ((Nat.pow_le_pow_left (by omega) _).trans
   (Nat.pow_le_pow_right (by omega) (by omega))).trans (ack_iterate_le R)
-theorem ratio_scalar_descends (b : ContainsSpecialLinear2 R) (e : A 1 R = m) {t : ℤ} (h : flagWeightsSatisfy R z) (h' : flagWeightsSatisfy R w) (l : |t| ≤ R) : flagWeightsSatisfy m (z + t * w) :=
+theorem ratio_scalar_descends (b : ScaleAtLeast65536 R) (e : A 1 R = m) {t : ℤ} (h : flagWeightsSatisfy R z) (h' : flagWeightsSatisfy R w) (l : |t| ≤ R) : flagWeightsSatisfy m (z + t * w) :=
   have o : 2 ≤ R := le_trans (by norm_num) b
   alg_bound_mono (bounded_add4 (alg_bound_mono h (ground_le_iterated_scale 4 R)) (bounded_mul6 (of_int_cast_abs_le l (one_le_two.trans o)) h' o) (o.trans (ground_le_iterated_scale 4 R)))
     ((iterate_le_A_one_of_large (k := 8) b).trans_eq e)
-theorem factorial_bound_of_height_bound (b : ContainsSpecialLinear2 R) (h : flagWeightsSatisfy R z) : diagonalEqualizer R.factorial 1 z := ⟨(pow_one (R.factorial : ℂ)).symm ▸ (algebraic_height_properties R z h).2.2.2.2.1, fun σ =>
+theorem factorial_bound_of_height_bound (b : ScaleAtLeast65536 R) (h : flagWeightsSatisfy R z) : diagonalEqualizer R.factorial 1 z := ⟨(pow_one (R.factorial : ℂ)).symm ▸ (algebraic_height_properties R z h).2.2.2.2.1, fun σ =>
   (algebraic_height_properties R _ ((algebraic_height_properties R z h).2.2.2.1 σ)).1.trans (by
     rw [pow_one]; exact_mod_cast Nat.lt_factorial_self (le_trans (by norm_num) b))⟩
-theorem height_bound_imaginary_unit (b : ContainsSpecialLinear2 R) : flagWeightsSatisfy R I := ⟨.X ^ 2 + .C 1, Polynomial.X_pow_add_C_ne_zero two_pos 1, Polynomial.natDegree_X_pow_add_C.trans_le
+theorem height_bound_imaginary_unit (b : ScaleAtLeast65536 R) : flagWeightsSatisfy R I := ⟨.X ^ 2 + .C 1, Polynomial.X_pow_add_C_ne_zero two_pos 1, Polynomial.natDegree_X_pow_add_C.trans_le
   (le_trans (by norm_num) b), fun i => by
     have : 65536 ≤ R := b
     rw [Polynomial.coeff_add, Polynomial.coeff_X_pow, Polynomial.coeff_C, abs_le]; split_ifs <;> omega, by simp⟩
@@ -221,7 +221,7 @@ theorem size (s : isBoundedDatum D R) (h : hasBoundedCoords ℝ R y) (k : flagWe
     ((Nat.abs_cast _).trans_le (Int.ofNat_le.2 ((Nat.le_mul_self _).trans w))) (t2.trans (by exact_mod_cast w)) (by rw [t1]; push_cast; rfl)
 
 theorem bounded_contracting_stabilizers : ContractingStabilizerReduction := fun idealUnit gp D R y s ⟨c, h⟩ => by
-  have b : ∀ j, ContainsSpecialLinear2 (A j R) := fun j => le_trans s.1 (le_ack_iterate2 j R)
+  have b : ∀ j, ScaleAtLeast65536 (A j R) := fun j => le_trans s.1 (le_ack_iterate2 j R)
   obtain ⟨f, -, ζ, hfSpec, hZetaSpec, hAdjLe, -, hLast⟩ := kerFixedField R {z | flagWeightsSatisfy R z} s.1 fun _ m => m
   obtain ⟨_, _⟩ := is_galois_of_algebraic_alg_closed f (fun z ⟨P, p0, _, _, p⟩ => (IsAlgebraic.extendScalars (R := ℤ) Int.cast_injective ⟨P, p0, p⟩).isIntegral)
     fun z ⟨P, p0, p1, p2, p⟩ w e => ⟨P, p0, p1, p2, (Polynomial.aeval_map_algebraMap ℚ w P).symm.trans

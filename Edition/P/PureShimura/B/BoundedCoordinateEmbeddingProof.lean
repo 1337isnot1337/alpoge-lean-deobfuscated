@@ -15,7 +15,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hPowDiv2.J
 open Matrix Complex Filter Topology Metric HermitianTransfer.B PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.LinearGroup.Ab PureShimura2.heightSubmodule.P
-open PureShimura2.W (posDef_succ_smul_sub_of_form_le expTwoPiIDeriv Int IsNondegenerate2 isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData ExpansionTermIndex CoordinateRankEmbedding norm2 IsReduced2 approxClosure IsTrivialOn isLieEmbeddingWithBasepoint IsGenericPair reindexRat realSquareMatrix hasBoundedDenominator)
+open PureShimura2.W (posDef_succ_smul_sub_of_form_le domainComplexDimension Int IsNondegenerate2 isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData ExpansionTermIndex CoordinateRankEmbedding norm2 IsReduced2 approxClosure IsTrivialOn isLieEmbeddingWithBasepoint IsGenericPair reindexRat realSquareMatrix hasBoundedDenominator)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 open PureShimura2.LinearGroup.FunctionalRelations (aevalTower_aeval_scaled eval_mvPolynomial_mem)
 open PureShimura2.N.ComplexStructureProjections (analyticAtSubalgebra)
@@ -95,7 +95,7 @@ theorem bounded_coordinate_embedding_holds (ch : N.BoundedFrobeniusPrime) (hc : 
       exact Finset.sum_eq_zero fun i _ => by rw [← Finset.mul_sum, ← mul_add, q, mul_zero]
     have u0 : u 0 = 0 := by simpa using k _ one
     refine funext (Fin.cases u0 (Fintype.linearIndependent_iff.1 b.1 _ ?_))
-    have : ∑ p : Fin (expTwoPiIDeriv D), u p.succ • v p = 0 := funext fun i => by
+    have : ∑ p : Fin (domainComplexDimension D), u p.succ • v p = 0 := funext fun i => by
       have e : ∀ x ∈ c.Ω, c.cd (c.pt x) i = x i := fun x h => congrFun (c.bij.1 x h).2 i
       have := k (c.cd · i) ((holomorphic_iff_chart c).2 ((differentiable_apply i).differentiableOn.congr e))
       rw [((hasFDerivAt_apply i _).congr_of_eventuallyEq (f₁ := fun v => c.cd (c.pt v) i) (o.mono e)).fderiv] at this

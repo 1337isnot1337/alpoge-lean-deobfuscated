@@ -15,7 +15,7 @@ noncomputable section
 namespace TorsionPoints2.P.CentralizerTraceProjections
 open Matrix
 open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2)
-open GrowthBounds (ContainsSpecialLinear2)
+open GrowthBounds (ScaleAtLeast65536)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
 
@@ -214,7 +214,7 @@ theorem factor_condition_under_action {ι : Type} [Fintype ι] [DecidableEq ι] 
       _ = intMatrixCast4 ℝ b * -hcLe2 τ * intMatrixCast4 ℝ (γ⁻¹).1 := by simp only [Matrix.mul_neg, Matrix.neg_mul, Matrix.mul_assoc]
       _ = j * intMatrixCast4 ℝ (b * (γ⁻¹).1) := by rw [hb, int_matrix_cast_mul, Matrix.mul_assoc]
 
-theorem exists_bounded_trace_projection2 {h R X : ℕ} {τ : CoordinateFamily h} (adj : IntegralAdjointsAndTraceNondegeneracy) (num : NumericalBounds) (hR : ContainsSpecialLinear2 R) (h4 : 4 * h ≤ R)
+theorem exists_bounded_trace_projection2 {h R X : ℕ} {τ : CoordinateFamily h} (adj : IntegralAdjointsAndTraceNondegeneracy) (num : NumericalBounds) (hR : ScaleAtLeast65536 R) (h4 : 4 * h ≤ R)
     (hτ : τ ∈ siegelProof h) (hc : TorsionPoints2.Core τ X) : ∃ N ≤ scale2 4 R X, (0 < N ∧ ∀ x : Matrix (SymplecticIndex h) (SymplecticIndex h) ℤ, ∃ y,
       intMatrixCast4 ℝ y * -hcLe2 τ = -hcLe2 τ * intMatrixCast4 ℝ y ∧
         ∀ z, intMatrixCast4 ℝ z * -hcLe2 τ = -hcLe2 τ * intMatrixCast4 ℝ z → ((N • x - y) * z).trace = 0) := by

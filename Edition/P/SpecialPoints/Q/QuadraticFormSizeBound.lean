@@ -63,7 +63,7 @@ theorem sizeBound_scale {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F
   intro D R b h l
   have := equivalenceExtension.hcLe3 everyAtom.real_equivalence_extension h.1
   have : DomainSizeBound (hcLe3 h.1) D 0 := ⟨h⟩
-  have B : ContainsSpecialLinear2 (A 200 R) := (hcLe3 h.1).exists_model_with_given_periods 200
+  have B : ScaleAtLeast65536 (A 200 R) := (hcLe3 h.1).exists_model_with_given_periods 200
   have hNestedALeB : A 1 (A 200 R) ≤ b := (A_one_comp_eq_succ 200).trans_le ((A_iterate_le_iterate g R (j := 201) (i := 0) (k := 99)).trans (iterate_le_of_scale_le g l))
   have d : PointedDifferentialAlgebra (A 200 R) fun u : ℝ => (∀ y ∈ D.X, (∀ x, ‖x‖ ^ 2 ≤ u * (1 + ‖y‖) ^ 2 * (x ⬝ᵥ D.twistedKillingForm y *ᵥ x)) ∧
       (∀ i j, |D.twistedKillingForm y i j| ≤ u * (1 + ‖y‖) ^ 2) ∧ ∀ a, N.isAutomorphismMatrix D a → ∀ i j, |a i j| ≤ u * ((1 + ‖a *ᵥ y‖) * (1 + ‖y‖))) ∧

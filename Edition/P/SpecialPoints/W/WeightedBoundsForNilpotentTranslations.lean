@@ -54,7 +54,7 @@ theorem hsCompat (k1_2 : AdjointPairs) (s1 : WeightedSlTwoNormEstimate) (g : Act
     (hSubLe7 : ‖f‖ ≤ X) (hx : x ∈ D.X) (m : Control X 5 (D.twistedKillingForm x)) {t : ℝ} (t0 : 0 ≤ t) (tr : D.shift_invariant_of_le (I • permutationTags (t • e)) x y) {c : ℤ} (hWeight14 : HasAdjointWeight h c w)
     (hPeriod2 : commonBound X 1 w) : (w ⬝ᵥ D.twistedKillingForm y *ᵥ w) * (1 + t) ^ c ≤ slotDegree 6 X := by
   rw [show I • permutationTags (t • e) = (I * t) • permutationTags e from funext fun i => by simp [permutationTags, mul_assoc]] at tr
-  have b : ContainsSpecialLinear2 X := le_trans g.scaleChain.1 r
+  have b : ScaleAtLeast65536 X := le_trans g.scaleChain.1 r
   have hXLePowEight : X ≤ X ^ 8 := (pow_one X).symm.trans_le (selectByKeyOrder b (by decide))
   have hCastXLePowEight : (X : ℝ) ≤ (X ^ 8 : ℕ) := Nat.cast_le.2 hXLePowEight
   have hDegreeFive := exponent_le_slotDegree 5 X
@@ -77,7 +77,7 @@ theorem basis_bound_of_antitone_parameters (k1_2 : AdjointPairs) (s1 : WeightedS
   have r : R < A 1 R := lt_ack_right 6 R
   have hAckSixLe : ack 6 (A 1 R) ≤ A 3 R := (lt_ack_right 6 _).le
   generalize A 1 R = X at *
-  have b : ContainsSpecialLinear2 X := le_trans g.scaleChain.1 r.le
+  have b : ScaleAtLeast65536 X := le_trans g.scaleChain.1 r.le
   have b' : 65536 ≤ X := b
   have scaleChain : Small2 D.L X := small_mono33 g.scaleChain.2 r.le
   have n := scaleChain.1

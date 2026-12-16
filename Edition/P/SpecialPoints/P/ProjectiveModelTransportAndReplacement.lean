@@ -20,7 +20,7 @@ open Siegel2 (NonzeroScalarProportional)
 
 theorem bounded_representative_of_chart_data {D : Datum2} {κ μ : Type} [Fintype κ] [Fintype μ] {θ : Vec2 D.n ℝ → κ → ℂ} (c : FunctionalTranscendence.ThetaCoordinateChange D) (hAnalytic2 : AnalyticOnNhd ℂ (fun v => θ (c.pt v)) c.Ω)
     (li : hasLocalProjectiveInverse c.Ω fun v => θ (c.pt v)) (directionalDerivative11 : hasAnalyticFiberTransitions c.Ω fun v => θ (c.pt v)) {k R : ℕ} {a₀ : μ → MvPolynomial κ ℂ} (hK6 : 0 < k)
-    (h : ∀ m, (a₀ m).IsHomogeneous k) (hPairing11 : IsAdmissible14 D.X θ fun y => evalFamily4 a₀ (θ y)) (b : ContainsSpecialLinear2 R) (n : Fintype.card κ ≤ R) (n' : Fintype.card μ ≤ R)
+    (h : ∀ m, (a₀ m).IsHomogeneous k) (hPairing11 : IsAdmissible14 D.X θ fun y => evalFamily4 a₀ (θ y)) (b : ScaleAtLeast65536 R) (n : Fintype.card κ ≤ R) (n' : Fintype.card μ ≤ R)
     (l : k ≤ R) (y : coeffBound2 R (· ∈ natSmulCancels D.X θ)) (y' : coeffBound2 R (· ∈ natSmulCancels D.X fun y => evalFamily4 a₀ (θ y))) : ∃ a : μ → MvPolynomial κ ℂ,
       (∀ m, (a m).IsHomogeneous k ∧ productCoeff (A 90 R) (a m)) ∧ ∀ y ∈ D.X, NonzeroScalarProportional (evalFamily4 a₀ (θ y)) (evalFamily4 a (θ y)) := by
   classical
@@ -33,7 +33,7 @@ theorem bounded_representative_of_chart_data {D : Datum2} {κ μ : Type} [Fintyp
   obtain ⟨a, a1, a2⟩ := small ThetaConstants.polynomial_fiber_bounds ThetaConstants.growthBound_scale b n n' l y y' z g₀ fun γ d g x m =>
     exists_hasDerivAt_smul_self_at_zero AnalyticLiftContinuation.hGlb AnalyticLiftContinuation.preserves_pairing_of_additivity c.op.1 c.op.2.2.1 hAnalytic2.differentiableOn directionalDerivative11 hK6 z d g (L _ (g 0 (Metric.mem_ball_self one_pos))) m
   exact ⟨a, a1, fun y m => a2 _ ((cone_eq_chart_cone c θ).le (mem_cone_of_mem θ m))⟩
-theorem consequence_of_common_and_shared {B κ ι : Type} [Fintype κ] [Fintype ι] {X : Set B} {η : B → κ → ℂ} {Z : B → ι → ℂ} {R : ℕ} (b : ContainsSpecialLinear2 R) (n : Fintype.card κ ≤ R)
+theorem consequence_of_common_and_shared {B κ ι : Type} [Fintype κ] [Fintype ι] {X : Set B} {η : B → κ → ℂ} {Z : B → ι → ℂ} {R : ℕ} (b : ScaleAtLeast65536 R) (n : Fintype.card κ ≤ R)
     (n' : Fintype.card ι ≤ R) (h : coeffBound2 R (scaledThetaPairs X η Z)) : coeffBound2 (A 1 R) (· ∈ natSmulCancels X η) := by
   have : levelPowerOperator (hFrame7 b) (Fintype.card κ) 0 := ⟨n⟩
   have : levelPowerOperator (hFrame7 b) (Fintype.card ι) 0 := ⟨n'⟩

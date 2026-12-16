@@ -42,15 +42,15 @@ theorem tangent_mem_iff (h : vanishingIdeal ℂ Y = Ideal.span {f ∈ vanishingI
   | smul f g _ a => simp only [smul_eq_mul, Derivation.leibniz, map_add, map_mul, a.1, mul_zero, zero_mul, add_zero, mul_assoc,
       ← Finset.mul_sum, a.2, and_self]
 
-theorem growth_coeff_set_complexity (b : ContainsSpecialLinear2 R) (n : Fintype.card κ ≤ R) (n' : Fintype.card μ ≤ R) (l : k ≤ R) (y : coeffBound2 R (· ∈ Y)) (y' : coeffBound2 R (· ∈ Y')) :
+theorem growth_coeff_set_complexity (b : ScaleAtLeast65536 R) (n : Fintype.card κ ≤ R) (n' : Fintype.card μ ≤ R) (l : k ≤ R) (y : coeffBound2 R (· ∈ Y)) (y' : coeffBound2 R (· ∈ Y')) :
     coeffBound2 (A 6 R) fun c : μ × polynomialGrowthLiftSubring κ k → ℂ => Good Y Y' k (polynomialOfCoeffFamily c) := by
-  have hGrowthOne : ContainsSpecialLinear2 (A 1 R) := b.trans (P.le_ack_iterate2 1 R)
+  have hGrowthOne : ScaleAtLeast65536 (A 1 R) := b.trans (P.le_ack_iterate2 1 R)
   have I := by
     have : levelPowerOperator (hFrame7 b) (Fintype.card κ) 0 := ⟨n⟩
     have := (IsBoundedDefinable.of_dist_le2 (s := hFrame7 b) y).comp
     exact ((everyAtom.defectIdeal Unit κ (A 1 R) (fun p => p.2 ∈ Y) () hGrowthOne (Nat.zero_le _) (n.trans (P.le_ack_iterate2 1 R)) (predicate_bound_ack_six b)).2 _ (Set.mem_insert _ _)).1
   rw [ack_iterate_comp] at I
-  have hGrowthFive : ContainsSpecialLinear2 (A 5 R) := b.trans (P.le_ack_iterate2 5 R)
+  have hGrowthFive : ScaleAtLeast65536 (A 5 R) := b.trans (P.le_ack_iterate2 5 R)
   have : levelPowerOperator (hFrame7 hGrowthFive) R 0 := ⟨P.le_ack_iterate2 5 R⟩
   have : levelPowerOperator (hFrame7 hGrowthFive) (Fintype.card κ) 0 := ⟨n.trans (P.le_ack_iterate2 5 R)⟩
   have : levelPowerOperator (hFrame7 hGrowthFive) (Fintype.card μ) 0 := ⟨n'.trans (P.le_ack_iterate2 5 R)⟩
@@ -81,14 +81,14 @@ theorem growth_coeff_set_complexity (b : ContainsSpecialLinear2 R) (n : Fintype.
 theorem ratio_scalar_descends (x : κ → ℂ) (m : μ) : ∃ P : MvPolynomial (μ × polynomialGrowthLiftSubring κ k) ℂ, ∀ c, eval c P = evalFamily4 (polynomialOfCoeffFamily c) x m :=
   ⟨∑ w, X (m, w) * C (∏ i, x i ^ (w i).1), fun c => by simp [evalFamily4, polynomialOfCoeffFamily, eval_polynomial_of_coeffs]⟩
 
-theorem small (arithmetic_action_preserves_curve : nonconstantRatioHasCurve) (growthBound_scale : boundedPointVanishingCriterion) (b : ContainsSpecialLinear2 R) (n : Fintype.card κ ≤ R) (n' : Fintype.card μ ≤ R) (l : k ≤ R) (y : coeffBound2 R (· ∈ Y))
+theorem small (arithmetic_action_preserves_curve : nonconstantRatioHasCurve) (growthBound_scale : boundedPointVanishingCriterion) (b : ScaleAtLeast65536 R) (n : Fintype.card κ ≤ R) (n' : Fintype.card μ ≤ R) (l : k ≤ R) (y : coeffBound2 R (· ∈ Y))
     (y' : coeffBound2 R (· ∈ Y')) (z : 0 ∉ Y') {a₀} (g₀ : Good Y Y' k a₀) (hFlatRep : ∀ c : ℂ → μ × polynomialGrowthLiftSubring κ k → ℂ, DifferentiableOn ℂ c (ball 0 1) →
       (∀ t ∈ ball (0 : ℂ) 1, Good Y Y' k (polynomialOfCoeffFamily (c t))) → ∀ x ∈ Y, ∃ e : ℂ, HasDerivAt (fun t => evalFamily4 (polynomialOfCoeffFamily (c t)) x) (e • evalFamily4 (polynomialOfCoeffFamily (c 0)) x) 0) :
     ∃ a : μ → MvPolynomial κ ℂ, (∀ m, (a m).IsHomogeneous k ∧ productCoeff (A 90 R) (a m)) ∧ ∀ x ∈ Y, NonzeroScalarProportional (evalFamily4 a₀ x) (evalFamily4 a x) := by
   have G := growth_coeff_set_complexity b n n' l y y'
   obtain ⟨c₀, rfl⟩ : ∃ c₀ : μ × polynomialGrowthLiftSubring κ k → ℂ, a₀ = polynomialOfCoeffFamily c₀ :=
     ⟨fun p => (a₀ p.1).coeff (normExponent p.2), funext fun m => (polynomial_of_coeffs_eq_self2 (g₀.hom m).totalDegree_le).symm⟩
-  have B : ∀ j, ContainsSpecialLinear2 (A j R) := fun j => b.trans (P.le_ack_iterate2 j R)
+  have B : ∀ j, ScaleAtLeast65536 (A j R) := fun j => b.trans (P.le_ack_iterate2 j R)
   have hTail : ∀ j, 6 ≤ j → IsBoundedDefinable complexEquality (hFrame7 (B j)) (fun _ (c : μ × polynomialGrowthLiftSubring κ k → ℂ) => Good Y Y' k (polynomialOfCoeffFamily c)) 9 ∧ (∀ m, Place2 ℂ (hFrame7 (B j))
       (fun p : (μ × polynomialGrowthLiftSubring κ k → ℂ) × (κ → ℂ) => evalFamily4 (polynomialOfCoeffFamily p.1) p.2 m) 30) ∧ levelPowerOperator (hFrame7 (B j)) (lexKey ℂ (μ × polynomialGrowthLiftSubring κ k → ℂ)) 9 ∧
       levelPowerOperator (hFrame7 (B j)) (Fintype.card κ) 0 ∧ levelPowerOperator (hFrame7 (B j)) k 0 := fun j o => by

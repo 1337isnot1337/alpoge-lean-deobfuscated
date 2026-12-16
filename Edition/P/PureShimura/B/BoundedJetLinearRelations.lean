@@ -13,7 +13,7 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace PureShimura2.hLtMulDivSucc.RationalPeriodMap
 open Matrix MvPolynomial PureShimura2.hLtMulDivSucc.K
-open W (IsBoundedAlgebraic CoordinateRankEmbedding HolomorphicGrowth expTwoPiIDeriv posDef_succ_smul_sub_of_form_le local_constancy_of_analytic_ring)
+open W (IsBoundedAlgebraic CoordinateRankEmbedding HolomorphicGrowth domainComplexDimension posDef_succ_smul_sub_of_form_le local_constancy_of_analytic_ring)
 open PureShimura2.GeometricPointStabilizers.bigN (eval_smul_homogeneous7)
 variable {D : Datum2} {M w d d' : ℕ} {S : Set (Vec2 D.n ℝ)} {t f g : Vec2 D.n ℝ → ℂ} {B B' V : ℝ}
 
@@ -38,29 +38,29 @@ theorem BoundedWeightedSection.det {n : ℕ} {F : Fin n → Fin n → Vec2 D.n �
     rwa [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul, mul_left_comm] at this
   · have := W.CramerKernelSpan.det (t y ^ d • of fun i j => F i j y) fun i j => (h i j).2 y m
     rwa [det_smul, Fintype.card_fin, ← pow_mul'] at this
-variable {β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D) → ℂ}
+variable {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (domainComplexDimension D) → ℂ}
 variable (β f) in
-def jets (y : Vec2 D.n ℝ) : Fin (expTwoPiIDeriv D + 1) → ℂ := Fin.cons (f y) fun i => posDef_succ_smul_sub_of_form_le D (β i) f y
+def jets (y : Vec2 D.n ℝ) : Fin (domainComplexDimension D + 1) → ℂ := Fin.cons (f y) fun i => posDef_succ_smul_sub_of_form_le D (β i) f y
 variable (c : complementDigitSum D β cd) {r Δ Q Z n : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} (E : CoordinateRankEmbedding D M w z Δ) (isFormula_set_eq : HolomorphicGrowth D M Q S)
-  (ht : ∀ y ∈ S, t y ≠ 0 ∧ ∀ i, IsBoundedAlgebraic V (t y * z y i)) {Δ' : ℕ} (hΔ : Δ * M ^ D.n ^ 2 * w ^ expTwoPiIDeriv D ≤ Δ')
-  (hDataZ : (expTwoPiIDeriv D + 1) * (Δ' * (expTwoPiIDeriv D + 1) ^ expTwoPiIDeriv D * 1) ≤ Z) (hQ : w * Z ≤ Q) (hZLeV : Z ≤ V) (en : expTwoPiIDeriv D ≤ n)
-  {I : Fin (expTwoPiIDeriv D + 1) → Fin r} (hI : local_constancy_of_analytic_ring D β (fun x => z x ∘ I) D.y₀ ≠ 0)
+  (ht : ∀ y ∈ S, t y ≠ 0 ∧ ∀ i, IsBoundedAlgebraic V (t y * z y i)) {Δ' : ℕ} (hΔ : Δ * M ^ D.n ^ 2 * w ^ domainComplexDimension D ≤ Δ')
+  (hDataZ : (domainComplexDimension D + 1) * (Δ' * (domainComplexDimension D + 1) ^ domainComplexDimension D * 1) ≤ Z) (hQ : w * Z ≤ Q) (hZLeV : Z ≤ V) (en : domainComplexDimension D ≤ n)
+  {I : Fin (domainComplexDimension D + 1) → Fin r} (hI : local_constancy_of_analytic_ring D β (fun x => z x ∘ I) D.y₀ ≠ 0)
 include c E isFormula_set_eq ht hΔ hDataZ hQ hZLeV en hI
 omit hI in
-theorem exists_bounded_jet_relation {v : Vec2 D.n ℝ → Option (Fin (expTwoPiIDeriv D + 1)) → ℂ} (hBounded17 : ∀ o, D.IsAutomorphicForm M (w * 1) (v · o)) (hWitness : ∀ y ∈ S, ∀ o, IsBoundedAlgebraic V (t y * v y o))
+theorem exists_bounded_jet_relation {v : Vec2 D.n ℝ → Option (Fin (domainComplexDimension D + 1)) → ℂ} (hBounded17 : ∀ o, D.IsAutomorphicForm M (w * 1) (v · o)) (hWitness : ∀ y ∈ S, ∀ o, IsBoundedAlgebraic V (t y * v y o))
     (hI : local_constancy_of_analytic_ring D β (fun x i => v x (some i)) D.y₀ ≠ 0) (hw : D.IsHolomorphicAtIdentity (local_constancy_of_analytic_ring D β fun x i => v x (some i))) : ∃ d ≤ Z,
-    ∃ p : Option (Fin (expTwoPiIDeriv D + 1)) → Vec2 D.n ℝ → ℂ, (∀ o, BoundedWeightedSection M w d S t (p o) (b1 (n + 2) V)) ∧ (∃ y ∈ D.X, p none y ≠ 0) ∧
+    ∃ p : Option (Fin (domainComplexDimension D + 1)) → Vec2 D.n ℝ → ℂ, (∀ o, BoundedWeightedSection M w d S t (p o) (b1 (n + 2) V)) ∧ (∃ y ∈ D.X, p none y ≠ 0) ∧
       ∀ y ∈ D.X, p none y • jets (v · none) β y = ∑ i, ((-1) ^ 1 * p (some i) y) • jets (v · (some i)) β y := by
   classical
   obtain ⟨-, M0, -, hPosAux, -⟩ := E.pos
   have m0 := EntrywiseAnalyticAt.P.base_point_mem_domain (D := D)
   have scaleChain := c.scaleChain E M0 hPosAux (wt := 1) (u := v) hBounded17 isFormula_set_eq hQ (B := V) (fun y m => ⟨t y, (ht y m).1, fun o => by
     rw [Pi.one_apply, pow_one]; exact hWitness y m o⟩) hΔ
-  have e1 : (fun o : Option (Fin (expTwoPiIDeriv D + 1)) => o.elim 1 fun _ => 1) = (1 : Option (Fin (expTwoPiIDeriv D + 1)) → ℕ) := _root_.funext fun o => by cases o <;> rfl
+  have e1 : (fun o : Option (Fin (domainComplexDimension D + 1)) => o.elim 1 fun _ => 1) = (1 : Option (Fin (domainComplexDimension D + 1)) → ℕ) := _root_.funext fun o => by cases o <;> rfl
   obtain ⟨F₀, a1, a2, -, a3⟩ := W.Closure4.count2 scaleChain.deg 1 X fun o => by rw [congrFun e1 o]; exact isWeightedHomogeneous_X ℂ 1 o
   rw [e1] at a2
   rw [aeval_X_left_apply] at a3
-  have ex : ∃ δ, δ ≤ Z ∧ ∃ F : MvPolynomial (Option (Fin (expTwoPiIDeriv D + 1))) ℂ, F ≠ 0 ∧ F.IsHomogeneous δ ∧
+  have ex : ∃ δ, δ ≤ Z ∧ ∃ F : MvPolynomial (Option (Fin (domainComplexDimension D + 1))) ℂ, F ≠ 0 ∧ F.IsHomogeneous δ ∧
       ∀ y ∈ D.X, eval (v y) F = 0 := ⟨_, hDataZ, F₀, a1, a2, fun y hy => Polynomial.C_eq_zero.1
         ((mul_eq_zero.1 ((W.Closure4.aeval_homogeneous D.X 1 v a2 ⟨y, hy⟩).symm.trans (congrFun a3 ⟨y, hy⟩))).resolve_left (pow_ne_zero _ Polynomial.X_ne_zero))⟩
   obtain ⟨hDeltaLe20, F, hFCondition, hFDegree, hFProperty⟩ := Nat.find_spec ex
@@ -100,19 +100,19 @@ theorem exists_bounded_jet_relation {v : Vec2 D.n ℝ → Option (Fin (expTwoPiI
   exact (mul_eq_zero.1 (congrFun (eq_zero_of_vecMul_eq_zero (M := of fun i => jets (v · (some i)) β y)
     (v := fun i => (-1) ^ 1 * eval (v y) (pderiv (some i) G)) n ((vecMul_eq_sum _ _).trans this.symm)) i)).resolve_left (by simp)
 
-theorem row (hw : D.IsHolomorphicAtIdentity (local_constancy_of_analytic_ring D β fun x => z x ∘ I)) (j : Fin r) : ∃ d ≤ Z, ∃ p : Option (Fin (expTwoPiIDeriv D + 1)) → Vec2 D.n ℝ → ℂ, (∀ o, BoundedWeightedSection M w d S t (p o) (b1 (n + 2) V)) ∧
+theorem row (hw : D.IsHolomorphicAtIdentity (local_constancy_of_analytic_ring D β fun x => z x ∘ I)) (j : Fin r) : ∃ d ≤ Z, ∃ p : Option (Fin (domainComplexDimension D + 1)) → Vec2 D.n ℝ → ℂ, (∀ o, BoundedWeightedSection M w d S t (p o) (b1 (n + 2) V)) ∧
     (∃ y ∈ D.X, p none y ≠ 0) ∧ ∀ y ∈ D.X, p none y • jets (z · j) β y = ∑ i, ((-1) ^ 1 * p (some i) y) • jets (z · (I i)) β y :=
   exists_bounded_jet_relation c E isFormula_set_eq ht hΔ hDataZ hQ hZLeV en (v := fun y o => z y (o.elim j I)) (fun o => by rw [mul_one]; exact E.coordForm _) (fun y m _ => (ht y m).2 _) hI hw
 
-theorem exists_proportional_bounded_weighted_sections (rZ : r ≤ Z) (eZ : expTwoPiIDeriv D + 1 ≤ Z) (hw : ∀ J, D.IsHolomorphicAtIdentity (local_constancy_of_analytic_ring D β fun x => z x ∘ J)) : ∃ d ≤ Z * (Z * Z),
-    ∃ G : (Fin (expTwoPiIDeriv D + 1) → Fin r) → Vec2 D.n ℝ → ℂ, (∀ J, BoundedWeightedSection M w d S t (G J) (V * (V * b1 (n + 2) V + V))) ∧ (∃ y ∈ D.X, G I y ≠ 0) ∧
+theorem exists_proportional_bounded_weighted_sections (rZ : r ≤ Z) (eZ : domainComplexDimension D + 1 ≤ Z) (hw : ∀ J, D.IsHolomorphicAtIdentity (local_constancy_of_analytic_ring D β fun x => z x ∘ J)) : ∃ d ≤ Z * (Z * Z),
+    ∃ G : (Fin (domainComplexDimension D + 1) → Fin r) → Vec2 D.n ℝ → ℂ, (∀ J, BoundedWeightedSection M w d S t (G J) (V * (V * b1 (n + 2) V + V))) ∧ (∃ y ∈ D.X, G I y ≠ 0) ∧
       ∀ J J', ∀ y ∈ D.X, G J y * local_constancy_of_analytic_ring D β (fun x => z x ∘ J') y = G J' y * local_constancy_of_analytic_ring D β (fun x => z x ∘ J) y := by
   classical
   choose d hDeltaLe20 p p1 p2 hStep16 using row c E isFormula_set_eq ht hΔ hDataZ hQ hZLeV en hI (hw I)
   have hVNonneg : 0 ≤ V := Z.cast_nonneg.trans hZLeV
   have hScaleNonneg : 0 ≤ b1 (n + 2) V := by unfold b1; positivity
-  have hSuccCastLeV : ((expTwoPiIDeriv D + 1 : ℕ) : ℝ) ≤ V := (Nat.cast_le.2 eZ).trans hZLeV
-  obtain ⟨A, a1, a2⟩ : ∃ A : Fin r → Fin (expTwoPiIDeriv D + 1) → Vec2 D.n ℝ → ℂ, (∀ j i, BoundedWeightedSection M w (∑ j, d j) S t (A j i) (V * b1 (n + 2) V)) ∧
+  have hSuccCastLeV : ((domainComplexDimension D + 1 : ℕ) : ℝ) ≤ V := (Nat.cast_le.2 eZ).trans hZLeV
+  obtain ⟨A, a1, a2⟩ : ∃ A : Fin r → Fin (domainComplexDimension D + 1) → Vec2 D.n ℝ → ℂ, (∀ j i, BoundedWeightedSection M w (∑ j, d j) S t (A j i) (V * b1 (n + 2) V)) ∧
       ∀ y ∈ D.X, ∀ j, (∏ j, p j none y) • jets (z · j) β y = ∑ i, A j i y • jets (z · (I i)) β y := by
     refine ⟨fun j i y => ∏ l, (if l = j then fun y => (-1) ^ 1 * p l (some i) y else p l none) y, fun j i => (BoundedWeightedSection.abelianProd fun l => by
       split_ifs; exacts [(p1 l _).neg2, p1 l _]).mono (mul_le_mul_of_nonneg_right (by
@@ -122,8 +122,8 @@ theorem exists_proportional_bounded_weighted_sections (rZ : r ≤ Z) (eZ : expTw
     beta_reduce
     rw [← Finset.prod_erase_mul _ _ (Finset.mem_univ j), if_pos rfl, smul_smul]
     exact congrArg (fun u => (u * _) • _) (Finset.prod_congr rfl fun l h => by rw [if_neg (Finset.ne_of_mem_erase h)])
-  have hMinorDet := fun J : Fin (expTwoPiIDeriv D + 1) → Fin r => BoundedWeightedSection.det fun a i => a1 (J a) i
-  have k : ∀ J : Fin (expTwoPiIDeriv D + 1) → Fin r, ∀ y ∈ D.X, (∏ j, p j none y) ^ (expTwoPiIDeriv D + 1) * local_constancy_of_analytic_ring D β (fun x => z x ∘ J) y =
+  have hMinorDet := fun J : Fin (domainComplexDimension D + 1) → Fin r => BoundedWeightedSection.det fun a i => a1 (J a) i
+  have k : ∀ J : Fin (domainComplexDimension D + 1) → Fin r, ∀ y ∈ D.X, (∏ j, p j none y) ^ (domainComplexDimension D + 1) * local_constancy_of_analytic_ring D β (fun x => z x ∘ J) y =
       (of fun a i => A (J a) i y).det * local_constancy_of_analytic_ring D β (fun x => z x ∘ I) y := fun J y hy => by
     have : (∏ j, p j none y) • (of fun a => jets (z · (J a)) β y) = (of fun a i => A (J a) i y) * of fun i => jets (z · (I i)) β y :=
       Matrix.ext fun a b => (congrFun (a2 y hy (J a)) b).trans (Finset.sum_apply _ _ _)

@@ -59,7 +59,7 @@ theorem exists_theta_product_form {D : Datum2} {o : TorsionExponents T D} {C : D
     exact ⟨fun z => let ⟨i, n⟩ := m.exists_ev_ne_zero x; n (by rw [q, z, zero_mul]), q⟩
 set_option synthInstance.maxSize 9999 in
 set_option synthInstance.maxHeartbeats 400000 in
-theorem support_bound_of_theta_relation (B : ContainsSpecialLinear2 R) (L : RationalPeriodMap T T') {e : m.κ → ℕ} {Y : Type} {U : Set Y} {r r' a a' : ℕ} {θ : Y → Fin r → ℂ} {θ' : Y → Fin r' → ℂ}
+theorem support_bound_of_theta_relation (B : ScaleAtLeast65536 R) (L : RationalPeriodMap T T') {e : m.κ → ℕ} {Y : Type} {U : Set Y} {r r' a a' : ℕ} {θ : Y → Fin r → ℂ} {θ' : Y → Fin r' → ℂ}
     {f : m.κ → Fin a → Fin r} {f' : m'.κ → Fin a' → Fin r'} {π : T'.X → Y} (p : ∀ x, π x ∈ U) (unitaryLieAlgebra : ∀ y ∈ U, ∃ x, ∀ u : ℂˣ, π (u • x) = y)
     (v : ∀ x, ∃ s ≠ 0, ∀ i, hCrossIntegral m (L.l x) i = s * ∏ k, θ (π x) (f i k)) (v' : ∀ x, ∃ s ≠ 0, ∀ i, hCrossIntegral m' x i = s * ∏ k, θ' (π x) (f' i k))
     (g : coeffBound2 R (scaledThetaPairs U θ' θ)) (l : r ≤ R ∧ r' ≤ R ∧ a ≤ R ∧ a' ≤ R ∧ Fintype.card m.κ ≤ R ∧ Fintype.card m'.κ ≤ R ∧ ∀ i, e i ≤ R) :

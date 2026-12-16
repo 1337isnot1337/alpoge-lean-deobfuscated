@@ -18,7 +18,7 @@ open PureShimura2 PureShimura2.Datum2 Matrix MvPolynomial
 open GrowthBounds (IsCutOutByHomogeneousEquations CoordDual)
 open ZilberPink3 (CoordinateRelationDegreeBound)
 
-def isBoundedDatum (D : Datum2) (R : ℕ) : Prop := ContainsSpecialLinear2 R ∧ Small2 D.L R ∧ hasBoundedCoords ℝ R D.y₀
+def isBoundedDatum (D : Datum2) (R : ℕ) : Prop := ScaleAtLeast65536 R ∧ Small2 D.L R ∧ hasBoundedCoords ℝ R D.y₀
 def ReducedFourVertexData {σ τ : Type} (R : ℕ) (α : Matrix σ τ ℚ) : Prop := ∀ i j, flagWeightsSatisfy R (α i j)
 def CellAssignment {n : ℕ} (R : ℕ) (γ : IntGL n) : Prop := ∀ i j, |γ.1 i j| ≤ R ∧ |γ⁻¹.1 i j| ≤ R
 def logT (M R : ℕ) : Prop := 0 < M ∧ 3 ∣ M ∧ M ≤ R
@@ -38,7 +38,7 @@ structure IsPlaneNorm (M b : ℕ) : Prop where
   sc : ‖C.θ M D.y₀‖ = 1
 def kernelLevelBound (c : ℕ) : Prop := ∀ y k η, C.Support2 k y → C.HasIntegralHeightBound k y η → ∃ N, D.KernelTestBounds y N ∧ (N : ℝ) ≤ (Module.finrank ℚ k + η + 2) ^ c
 def heightOrSubspaceAlt (c : ℕ) : Prop := ∀ y k N, C.Support2 k y → D.KernelTestBounds y N →
-  C.HasIntegralHeightBound k y ((Module.finrank ℚ k * Real.log (3 * N) + 2) ^ c) ∨ ∃ (U : ShiftedBaseIndex D.n) (X : ℕ), U ≠ ⊥ ∧
+  C.HasIntegralHeightBound k y ((Module.finrank ℚ k * Real.log (3 * N) + 2) ^ c) ∨ ∃ (U : RationalSubspace D.n) (X : ℕ), U ≠ ⊥ ∧
     D.IsMinimalLie U y ∧ U ≤ D.partner y ∧ D.PrimePowerOrbitLocalSpec U X ∧ (X : ℝ) ≤ (Module.finrank ℚ k * Real.log (3 * N) + 2) ^ c
 def dimensionDescentStep (c : ℕ) : Prop := ∀ y k U X, C.Support2 k y → D.IsMinimalLie U y → U ≤ D.partner y → U ≠ ⊥ →
   D.PrimePowerOrbitLocalSpec U X → ∃ y₁ k₁, C.Support2 k₁ y₁ ∧ Module.finrank ℚ k₁ ≤ Module.finrank ℚ k * (X + 2) ^ c ∧
@@ -66,12 +66,12 @@ structure ExplicitInequalities2 : Prop where
   inducedMap : ∀ D D' α z M M' R, isBoundedDatum D R → isBoundedDatum D' R → logT M R → logT M' R → ReducedFourVertexData R α → hasBoundedCoords ℝ R z → SymplecticGrowth D D' α z →
     coeffBound2 (F R) (scaledThetaPairs D.X ((S.C D).θ M) fun y => (S.C D').θ M' (realMatrix α *ᵥ y + z))
 def existsAdmissibleThetaChoice : Prop := ∃ S, ExplicitInequalities2 F S
-def approxPoint : Prop := ∀ n (L : LieLattice2 n) R, ContainsSpecialLinear2 R → Small2 L R → ∀ J ∈ periodPoints2 L, ∃ J' ∈ hermitianDomain2 L J, hasBoundedCoords ℝ (F R) J'
+def approxPoint : Prop := ∀ n (L : LieLattice2 n) R, ScaleAtLeast65536 R → Small2 L R → ∀ J ∈ periodPoints2 L, ∃ J' ∈ hermitianDomain2 L J, hasBoundedCoords ℝ (F R) J'
 def AdaptedPolynomialBasis : Prop := ∀ D R, isBoundedDatum D R → fundamentalDomainReach D (F R) ∧ projectionEntryBound D R (F R) ∧ ∀ M, 0 < M → M ≤ R → congruenceGeneration D M (F R)
 def uniformKernelLevelBound : Prop := ∀ D R, isBoundedDatum D R → kernelLevelBound (S.C D) (F R)
 def uniformHeightOrSubspace : Prop := ∀ D R, isBoundedDatum D R → heightOrSubspaceAlt (S.C D) (F R)
 def uniformDimensionDescent : Prop := ∀ D R, isBoundedDatum D R → dimensionDescentStep (S.C D) (F R)
-def torsionLevelFromThreeBounds : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) b, ContainsSpecialLinear2 b → D.n ≤ b → flagWeightsSatisfy b (C.ζ 3) → kernelLevelBound C b → heightOrSubspaceAlt C b → dimensionDescentStep C b → polyTorsionLevelBound C (A 1 b)
+def torsionLevelFromThreeBounds : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) b, ScaleAtLeast65536 b → D.n ≤ b → flagWeightsSatisfy b (C.ζ 3) → kernelLevelBound C b → heightOrSubspaceAlt C b → dimensionDescentStep C b → polyTorsionLevelBound C (A 1 b)
 def local_constancy_of_analytic_ring (n b δ e : ℕ) : ℕ := slotDegree (n ^ 2 + 60) (δ + e + b)
 def SmallPointGapAndCounting : Prop := ∀ D R, isBoundedDatum D R → UniformQuantitativeBounds D ((S.C D).θ 3) (F R) (local_constancy_of_analytic_ring D.n (F R))
 def existsCountingInput : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData), ∃ b, UniformQuantitativeBounds D (C.θ 3) b (local_constancy_of_analytic_ring D.n b)
@@ -81,13 +81,13 @@ def optimalFamilyBounds (D : Datum2) {κ : Type} (θ : Vec2 D.n ℝ → κ → �
   {W | Siegel2.F.Optimal2 D.X (Siegel2.F.coordForm θ) D.SpecialSet2 V W}.Finite ∧ ({W | Siegel2.F.Optimal2 D.X (Siegel2.F.coordForm θ) D.SpecialSet2 V W}.ncard : ℝ) ≤ ω ∧
     ∀ W, Siegel2.F.Optimal2 D.X (Siegel2.F.coordForm θ) D.SpecialSet2 V W → ∀ c : Fin (Siegel2.F.dim D.X (Siegel2.F.coordForm θ) W + 2) → κ, ∃ (e : ℕ) (P : MvPolynomial _ ℂ),
       (e : ℝ) ≤ ω ∧ P ≠ 0 ∧ CoordDual K e P ∧ ∀ y ∈ W, eval (θ y ∘ c) P = 0
-def optimalBoundsFromCounting : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) b c, ContainsSpecialLinear2 b → D.n ≤ b → C.r 3 ≤ b → flagWeightsSatisfy b (C.ζ 3) → polyTorsionLevelBound C b → UniformQuantitativeBounds D (C.θ 3) b c →
+def optimalBoundsFromCounting : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) b c, ScaleAtLeast65536 b → D.n ≤ b → C.r 3 ≤ b → flagWeightsSatisfy b (C.ζ 3) → polyTorsionLevelBound C b → UniformQuantitativeBounds D (C.θ 3) b c →
   ∀ δ d e K V, 0 < e → FinitelyGeneratedOfDegree2 d K → IsCutOutByHomogeneousEquations D.X (C.θ 3) K δ V →
     optimalFamilyBounds D (C.θ 3) K ((slotDegree 3 b * (c (δ + 1) (slotDegree 2 b * e) + 1)) ^ 8 * (d : ℝ) ^ (1 / (e : ℝ))) V ∧
     ∀ W, Siegel2.F.Optimal2 D.X (Siegel2.F.coordForm (C.θ 3)) D.SpecialSet2 V W → ∃ U y, D.IsAdmissibleExtension U y ∧ IsLeast {S | D.SpecialSet2 S ∧ W ⊆ S} (relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs U y)) ∧
       LinearGroup.SpannedByBounded U ((slotDegree 3 b * (c (δ + 1) (slotDegree 2 b) + 1) * d) ^ slotDegree 2 b)
 structure isDefinedAtLevel {D : Datum2} (C : D.ThetaFamilyData) (M b : ℕ) : Prop where
-  hundred_le_lam : ContainsSpecialLinear2 b ∧ D.n ≤ b ∧ logT M b
+  hundred_le_lam : ScaleAtLeast65536 b ∧ D.n ≤ b ∧ logT M b
   nm : IsPlaneNorm C 3 b ∧ IsPlaneNorm C M b
   inducedMap : ∀ γ ∈ D.level2 1, coeffBound2 b (scaledThetaPairs D.X (C.θ M) fun y => C.θ M (act2 γ y)) ∧ coeffBound2 b (scaledThetaPairs D.X (C.θ M) (C.θ 3))
   gen : congruenceGeneration D M b
@@ -98,7 +98,7 @@ def importedModelFromLevel : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) M 
 def existsLevelData : Prop := ∀ (D : Datum2) M, 0 < M → 3 ∣ M → ∃ (C : D.ThetaFamilyData) (b : ℕ), isDefinedAtLevel C M b
 def reductionToUniform : Prop := existsLevelData → importedModelFromLevel → (existsMonotoneCountingInput → Uniform3) ∧ (existsCountingInput → UniformPointCoordinateBounds)
 structure withinBounds : Prop where
-  inducedMap : MonotoneWithAckermannLowerBound F ∧ ∀ R, ContainsSpecialLinear2 R → F R ≤ ack 10 R
+  inducedMap : MonotoneWithAckermannLowerBound F ∧ ∀ R, ScaleAtLeast65536 R → F R ≤ ack 10 R
   nm : ExplicitInequalities2 F S
   hyPos : approxPoint F
   red : AdaptedPolynomialBasis F

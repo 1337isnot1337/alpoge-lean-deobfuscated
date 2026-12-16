@@ -12,7 +12,7 @@ namespace PureShimura2.GeometricPointStabilizers
 open Matrix
 open Transfer4 (queryKey Lower2)
 open W (reindexRat AdmissibleExtension isIrreducibleDatum)
-def weights5 (D : Datum2) (U : ShiftedBaseIndex D.n) : Prop := ∃ a ∈ U, ∀ b, ad D.L ℚ a *ᵥ b = 0 → b ∈ U
+def weights5 (D : Datum2) (U : RationalSubspace D.n) : Prop := ∃ a ∈ U, ∀ b, ad D.L ℚ a *ᵥ b = 0 → b ∈ U
 def ModularNonmembershipWitness : Prop := ∀ n : ℕ, ∃ q : ℕ, 0 < q ∧ ∀ m ≤ n, ∀ (v : Fin m → Fin m → ℤ) (S : Set (Fin m)) i, (∀ j k, |v j k| ≤ n) →
   v i ∉ Submodule.span ℤ (v '' S) → ∃ ν, ¬ (q : ℤ) ∣ ν ⬝ᵥ v i ∧ ∀ j ∈ S, (q : ℤ) ∣ ν ⬝ᵥ v j
 def SubgroupClosureAndRationality : Prop := ∀ n (L : LieLattice2 n) T (R : hEAux7.RootDecomposition L T) (V : Submodule ℂ (Vec2 n ℂ)), (periodPoints2 L).Nonempty → Lie.Sub L V →

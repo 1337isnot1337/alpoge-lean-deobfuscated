@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimura2.TangentSymplecticCorrespondence.Q
 open Matrix Complex PureShimura2.LatticeModel PureShimura2.LatticeModel.TriBits PureShimura2.LatticeModel.K PureShimura2.L Filter Topology
 variable {D : Datum2} {s : TaggedSlotIndex} {E : Frame2 s D} {S : Matrix (Fin D.n) (Fin s.s.N) ℂ} {q : SquareMatrix s.s.N ℂ} {x y : Vec2 D.n ℝ}
-  {Z Z' a : Vec2 s.s.N ℂ} {Λ : FiniteGrowthAlgebra.AuxVar2 s.l} {U : ShiftedBaseIndex D.n} {t : Vec2 D.n ℤ}
+  {Z Z' a : Vec2 s.s.N ℂ} {Λ : FiniteGrowthAlgebra.AuxVar2 s.l} {U : RationalSubspace D.n} {t : Vec2 D.n ℤ}
 
 theorem activeKeys_neg2 (h : ActiveKeysBounded s.H s.μ Λ Z) : ActiveKeysBounded s.H s.μ Λ (-Z) := fun i e => h i (neg_ne_zero.1 e)
 theorem activeKeysBounded_add (h : ActiveKeysBounded s.H s.μ Λ Z) (k : ActiveKeysBounded s.H s.μ Λ Z') : ActiveKeysBounded s.H s.μ Λ (Z + Z') :=

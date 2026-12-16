@@ -174,7 +174,7 @@ end MixedShimura2.BlockLieProducts
 namespace ZilberPink3.S
 open Siegel2 MixedShimura2 Matrix MvPolynomial
 open MixedShimura2.C (projectively_equivalent_symm)
-open GrowthBounds (ContainsSpecialLinear2 E Le)
+open GrowthBounds (ScaleAtLeast65536 E Le)
 attribute [local irreducible] GrowthBounds.E GrowthBounds.slotDegree
 
 theorem weightedHomogeneous_rename {σ τ : Type} {w : τ → ℕ} {f : σ → τ} {P : MvPolynomial σ ℤ} {k : ℕ} (h : P.IsWeightedHomogeneous (w ∘ f) k) :
@@ -185,7 +185,7 @@ theorem weightedHomogeneous_rename {σ τ : Type} {w : τ → ℕ} {f : σ → �
 
 theorem paired_lie_bounds_of_inputs (l : auxiliaryForms) (b1 : hBOne) (blockSumEmbedding : isBoundedMeasurable2) (hgZero2 : UniformThetaBoundsAndRelations) (htSpec : BoundedLieOrbitEquations) : BoundedLieCorrespondenceEquations := by
   intro g M lv r R hFiniteType 𝔮 𝔟 ambientLie hAmbientSpec γ a sl ha hγ hs
-  have hR : ContainsSpecialLinear2 R := (lv.large_level.E 95).mono hFiniteType.1
+  have hR : ScaleAtLeast65536 R := (lv.large_level.E 95).mono hFiniteType.1
   have b := blockSumEmbedding g r M _ _ (hgZero2 g M (lv.mono (by norm_num) le_rfl)).good
   have b₂ := blockSumEmbedding (g + g) (r + r) M _ _ (hgZero2 (g + g) M (lv.approximable_level_step_sub_inv.mono (by norm_num) le_rfl)).good
   obtain ⟨a', hw, ha', -⟩ := sl.ex a ha

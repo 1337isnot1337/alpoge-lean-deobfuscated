@@ -19,7 +19,7 @@ attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlg
 section
 variable {E E₂ : Datum2} {e : Fin E.n ⊕ Fin E.n ≃ Fin E₂.n} (q : LinearGroup.IsProductDatum e)
 include q
-theorem exists_bounded_normalizer_pair {U : ShiftedBaseIndex E.n} (s : E.Sub U) {X : ℕ} (h : LinearGroup.SpannedByBounded U X) (h' : LinearGroup.SpannedByBounded (LinearGroup.commutatorPreimage E U U) X) : ∃ G, E₂.Sub G ∧ LinearGroup.SpannedByBounded G X ∧
+theorem exists_bounded_normalizer_pair {U : RationalSubspace E.n} (s : E.Sub U) {X : ℕ} (h : LinearGroup.SpannedByBounded U X) (h' : LinearGroup.SpannedByBounded (LinearGroup.commutatorPreimage E U U) X) : ∃ G, E₂.Sub G ∧ LinearGroup.SpannedByBounded G X ∧
     ∀ a b, hJT e a b ∈ project2 G ↔ (∀ x ∈ U, ad E.L ℝ b *ᵥ countable_algebraicClosure_rat x ∈ project2 U) ∧ a - b ∈ project2 U := by
   let G := scaledBoxBudget (e ∘ .inr) (norm2 E U U) ⊓ U.comap (LinearMap.funLeft ℚ ℚ (e ∘ .inl) - LinearMap.funLeft ℚ ℚ (e ∘ .inr))
   have m : ∀ a b, hJT e a b ∈ G ↔ b ∈ norm2 E U U ∧ a - b ∈ U := fun a b => by

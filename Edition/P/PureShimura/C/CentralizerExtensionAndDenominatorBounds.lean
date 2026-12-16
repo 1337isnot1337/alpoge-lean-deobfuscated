@@ -18,10 +18,10 @@ section Gen
 open PureShimura2.L PureShimura2.LT PureShimura2.E.Estimates31 PureShimura2.GeometricPointStabilizers.R
 variable {D : Datum2}
 
-theorem mem_centralizer_iff6 {W : ShiftedBaseIndex D.n} {w : Vec2 D.n ℚ} : w ∈ D.lieCenter W ↔ ∀ x ∈ W, ad D.L ℚ x *ᵥ w = 0 := by
+theorem mem_centralizer_iff6 {W : RationalSubspace D.n} {w : Vec2 D.n ℚ} : w ∈ D.lieCenter W ↔ ∀ x ∈ W, ad D.L ℚ x *ᵥ w = 0 := by
   simp only [Datum2.lieCenter, Submodule.mem_iInf, LinearMap.mem_ker, Matrix.mulVecLin_apply]
 
-theorem mem_extension_iff {U : ShiftedBaseIndex D.n} {t : Vec2 D.n ℤ} {w : Vec2 D.n ℚ} :
+theorem mem_extension_iff {U : RationalSubspace D.n} {t : Vec2 D.n ℤ} {w : Vec2 D.n ℚ} :
     w ∈ PureShimura2.GeometricPointStabilizers.hScaledBound D U t ↔ w ∈ D.lieCenter U ∧ ad D.L ℚ (matrixCentralizer t) *ᵥ w = 0 := by
   simp only [PureShimura2.GeometricPointStabilizers.hScaledBound, Submodule.mem_inf, LinearMap.mem_ker, Matrix.mulVecLin_apply]
 
@@ -30,7 +30,7 @@ theorem eq_zero_of_rat_duals_vanish2 {v : Vec2 D.n ℝ} (h : ∀ φ : ℝ →ₗ
 
 theorem cast_vec_add (a b : Vec2 D.n ℚ) : countable_algebraicClosure_rat (a + b) = countable_algebraicClosure_rat a + countable_algebraicClosure_rat b := by funext i; simp [countable_algebraicClosure_rat]
 
-theorem sup_bracket_mem_of_subalgebra {U : ShiftedBaseIndex D.n} {t : Vec2 D.n ℤ}
+theorem sup_bracket_mem_of_subalgebra {U : RationalSubspace D.n} {t : Vec2 D.n ℤ}
     (hsub : ∀ a ∈ PureShimura2.GeometricPointStabilizers.toFamily2 D U, ∀ b ∈ PureShimura2.GeometricPointStabilizers.toFamily2 D U, ad D.L ℚ a *ᵥ b ∈ PureShimura2.GeometricPointStabilizers.toFamily2 D U)
     (hc : ∀ s ∈ PureShimura2.GeometricPointStabilizers.toFamily2 D U, ∀ w ∈ D.lieCenter U, ad D.L ℚ s *ᵥ w = 0)
     (hab : ∀ w ∈ PureShimura2.GeometricPointStabilizers.hScaledBound D U t, ∀ w' ∈ PureShimura2.GeometricPointStabilizers.hScaledBound D U t, ad D.L ℚ w *ᵥ w' = 0) :
@@ -55,7 +55,7 @@ theorem adjoint_mul_pm_eq_neg_I {y : Vec2 D.n ℝ} (hy : y ∈ periodPoints2 D.L
           rw [smul_comm, smul_sub, smul_smul, neg_mul, Complex.I_mul_I, neg_neg, one_smul, neg_smul, sub_neg_eq_add,
             add_comm]
 
-theorem framework_extension_properties (overflow_le_bucket_capacity : F.SpecialLieStructure) (minLie : F.MinimalLieDomainProperties) (main_statement_of_component_inputs : BoundedDiagonalTorsion) (y : Vec2 D.n ℝ) (U : ShiftedBaseIndex D.n) (t : Vec2 D.n ℤ) (B : ℕ)
+theorem framework_extension_properties (overflow_le_bucket_capacity : F.SpecialLieStructure) (minLie : F.MinimalLieDomainProperties) (main_statement_of_component_inputs : BoundedDiagonalTorsion) (y : Vec2 D.n ℝ) (U : RationalSubspace D.n) (t : Vec2 D.n ℤ) (B : ℕ)
     (h : PureShimura2.GeometricPointStabilizers.FrameworkConditions D y U t B) :
     (D.IsAdmissibleExtension (PureShimura2.GeometricPointStabilizers.toFamily2 D U ⊔ PureShimura2.GeometricPointStabilizers.hScaledBound D U t) y ∧ matrixCentralizer t ∈ PureShimura2.GeometricPointStabilizers.toFamily2 D U ⊔ PureShimura2.GeometricPointStabilizers.hScaledBound D U t ∧
       (∀ a ∈ PureShimura2.GeometricPointStabilizers.toFamily2 D U ⊔ PureShimura2.GeometricPointStabilizers.hScaledBound D U t, ad D.L ℚ (matrixCentralizer t) *ᵥ a = 0) ∧
@@ -232,7 +232,7 @@ theorem ad_semisimple_of_period_kernel {y : Vec2 D.n ℝ} (hy : y ∈ D.X) (t : 
   rw [star_trivial, h0] at this
   exact lt_irrefl _ this
 
-theorem exists_regular_element_in_sup (main_statement_of_component_inputs : BoundedDiagonalTorsion) (y : Vec2 D.n ℝ) (U : ShiftedBaseIndex D.n) (t : Vec2 D.n ℤ) (B : ℕ) (h : PureShimura2.GeometricPointStabilizers.FrameworkConditions D y U t B)
+theorem exists_regular_element_in_sup (main_statement_of_component_inputs : BoundedDiagonalTorsion) (y : Vec2 D.n ℝ) (U : RationalSubspace D.n) (t : Vec2 D.n ℤ) (B : ℕ) (h : PureShimura2.GeometricPointStabilizers.FrameworkConditions D y U t B)
     (hFamily27 : PureShimura2.E.IsConjugateAtLevel D (PureShimura2.GeometricPointStabilizers.toFamily2 D U)) :
     ∃ a ∈ PureShimura2.GeometricPointStabilizers.toFamily2 D U ⊔ PureShimura2.GeometricPointStabilizers.hScaledBound D U t, ∀ b, ad D.L ℚ a *ᵥ b = 0 → b ∈ PureShimura2.GeometricPointStabilizers.toFamily2 D U ⊔ PureShimura2.GeometricPointStabilizers.hScaledBound D U t := by
   have hT : D.IsMinimalLie U y := h.map9.1.1
@@ -254,7 +254,7 @@ theorem exists_regular_element_in_sup (main_statement_of_component_inputs : Boun
   have hAdS : ad D.L ℚ (matrixCentralizer t) *ᵥ s = 0 := by rw [ad_mul_vec_antisymm, mem_centralizer_iff6.1 ht' s hs, neg_zero]
   refine Submodule.mem_sup.2 ⟨s, hs, c, mem_extension_iff.2 ⟨hCenterEq2 ▸ hc, ?_⟩, rfl⟩
   rw [Matrix.mulVec_add, hAdS, zero_add] at hbSpec; exact hbSpec
-theorem denominator_bound_sup_orthogonal {P Q : ShiftedBaseIndex D.n} {N₁ N₂ : ℕ} (hPQ : ∀ p ∈ P, ∀ q ∈ Q, p ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ q = 0)
+theorem denominator_bound_sup_orthogonal {P Q : RationalSubspace D.n} {N₁ N₂ : ℕ} (hPQ : ∀ p ∈ P, ∀ q ∈ Q, p ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ q = 0)
     (d1 : D.PrimePowerOrbitLocalSpec P N₁) (d2 : D.PrimePowerOrbitLocalSpec Q N₂) : D.PrimePowerOrbitLocalSpec (P ⊔ Q) (N₁ * N₂) := by
   refine ⟨Nat.mul_pos d1.1 d2.1, fun a => ?_⟩
   obtain ⟨b₁, hb₁, o₁⟩ := d1.2 a
@@ -276,9 +276,9 @@ theorem denominator_bound_sup_orthogonal {P Q : ShiftedBaseIndex D.n} {N₁ N₂
   linear_combination (N₂ : ℚ) * e1 - (N₁ : ℚ) * hOrthP + (N₁ : ℚ) * e2 - (N₂ : ℚ) * hOrthQ
 
 theorem denominator_bound_of_framework (minLie : F.MinimalLieDomainProperties) (main_statement_of_component_inputs : BoundedDiagonalTorsion) (c : ℕ)
-    (hc : ∀ (U : ShiftedBaseIndex D.n) (X : ℕ), PureShimura2.LinearGroup.SpannedByBounded U X → (∀ y, D.TorsionMatrixCompatibility U y → ∃ N ≤ (X + 2) ^ c, D.PrimePowerOrbitLocalSpec U N) ∧
+    (hc : ∀ (U : RationalSubspace D.n) (X : ℕ), PureShimura2.LinearGroup.SpannedByBounded U X → (∀ y, D.TorsionMatrixCompatibility U y → ∃ N ≤ (X + 2) ^ c, D.PrimePowerOrbitLocalSpec U N) ∧
       ∀ V, PureShimura2.LinearGroup.SpannedByBounded V X → PureShimura2.LinearGroup.SpannedByBounded (U ⊓ V) ((X + 2) ^ c) ∧ PureShimura2.LinearGroup.SpannedByBounded (PureShimura2.LinearGroup.commutatorPreimage D U V) ((X + 2) ^ c))
-    (y : Vec2 D.n ℝ) (U : ShiftedBaseIndex D.n) (t : Vec2 D.n ℤ) (B : ℕ) (h : PureShimura2.GeometricPointStabilizers.FrameworkConditions D y U t B) :
+    (y : Vec2 D.n ℝ) (U : RationalSubspace D.n) (t : Vec2 D.n ℤ) (B : ℕ) (h : PureShimura2.GeometricPointStabilizers.FrameworkConditions D y U t B) :
     ∃ N ≤ (B + 2) ^ (((c + 1) * c + 1) * c + 1), D.PrimePowerOrbitLocalSpec (PureShimura2.GeometricPointStabilizers.toFamily2 D U ⊔ PureShimura2.GeometricPointStabilizers.hScaledBound D U t) N := by
   have hT : D.IsMinimalLie U y := h.map9.1.1
   have hN : D.TorsionMatrixCompatibility U y := hT.1
@@ -311,7 +311,7 @@ theorem denominator_bound_of_framework (minLie : F.MinimalLieDomainProperties) (
   obtain ⟨N₁, hN1Spec, hN1Spec2⟩ := h.map9.2
   have hRowSpan2 : PureShimura2.LinearGroup.SpannedByBounded (Submodule.span ℚ {matrixCentralizer t}) B := Submodule.span_le.2 (Set.singleton_subset_iff.2
     (Submodule.subset_span ⟨Submodule.mem_span_singleton_self _, t, rfl, h.fix_advice.2.1⟩))
-  have hBotLe : ∀ X, PureShimura2.LinearGroup.SpannedByBounded (⊥ : ShiftedBaseIndex D.n) X := fun X => bot_le
+  have hBotLe : ∀ X, PureShimura2.LinearGroup.SpannedByBounded (⊥ : RationalSubspace D.n) X := fun X => bot_le
   have sZ := ((hc _ B hRowSpan2).2 ⊥ (hBotLe B)).2
   have hBotSpec := ((hc Z _ sZ).2 ⊥ (hBotLe _)).2
   rw [← hSmallEq] at hBotSpec

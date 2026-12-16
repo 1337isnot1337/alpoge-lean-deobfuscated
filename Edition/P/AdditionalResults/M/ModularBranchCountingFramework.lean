@@ -75,21 +75,21 @@ def HyperbolicDistortionBounds : Prop :=
       ‖expTwoPiI (m * u) - expTwoPiI (m * u₀)‖ ≤ ‖expTwoPiI (m * u₀)‖ / 4
 def InBoundedRegion (M : ℕ) (z : ℂ) : Prop := 1 / 2 ≤ z.im ∧ |z.re| ≤ T 3 M
 def BranchStaysBounded : Prop :=
-  ∀ (M : ℕ) (G : ℂ[X][X]) (S : Finset ℂ) (c : ℂ) (ρ : ℝ) (β : ℂ → ℂ), ContainsSpecialLinear2 M → IsBoundedDegreePoly M G → weightedSimplex G S →
+  ∀ (M : ℕ) (G : ℂ[X][X]) (S : Finset ℂ) (c : ℂ) (ρ : ℝ) (β : ℂ → ℂ), ScaleAtLeast65536 M → IsBoundedDegreePoly M G → weightedSimplex G S →
     0 < ρ → (∀ t ∈ ball c ρ, t ∉ S) → IsModularBranch G id (ball c ρ) β →
     (∃ t ∈ ball c (ρ / T 3 M), InFundamentalDomain (β t)) → ∀ t ∈ ball c (ρ / T 3 M), InBoundedRegion M (β t)
 def IsImplicitTangentFrame (M : ℕ) (s : ℂ) (u : ℂ) : ℂ := s + expTwoPiI (((12 * M.factorial : ℕ) : ℂ) * u)
 def BranchPeriodicity : Prop :=
-  ∀ (M : ℕ) (G : ℂ[X][X]) (S : Finset ℂ) (s : ℂ) (a b : ℝ) (β : ℂ → ℂ), ContainsSpecialLinear2 M → IsBoundedDegreePoly M G → weightedSimplex G S →
+  ∀ (M : ℕ) (G : ℂ[X][X]) (S : Finset ℂ) (s : ℂ) (a b : ℝ) (β : ℂ → ℂ), ScaleAtLeast65536 M → IsBoundedDegreePoly M G → weightedSimplex G S →
     (∀ u ∈ HasLocalProductExpansion a b, IsImplicitTangentFrame M s u ∉ S) → IsModularBranch G (IsImplicitTangentFrame M s) (HasLocalProductExpansion a b) β →
     (∃ u ∈ trimmedFundamentalStrip a b 100, InFundamentalDomain (β u)) → ∃ e : ℤ, ∀ u ∈ HasLocalProductExpansion a b, β (u + 1) = β u + e
 def PeriodicBranchBounded : Prop :=
-  ∀ (M : ℕ) (G : ℂ[X][X]) (S : Finset ℂ) (s : ℂ) (a b : ℝ) (β : ℂ → ℂ) (e : ℤ), ContainsSpecialLinear2 M → IsBoundedDegreePoly M G →
+  ∀ (M : ℕ) (G : ℂ[X][X]) (S : Finset ℂ) (s : ℂ) (a b : ℝ) (β : ℂ → ℂ) (e : ℤ), ScaleAtLeast65536 M → IsBoundedDegreePoly M G →
     weightedSimplex G S → (∀ u ∈ HasLocalProductExpansion a b, IsImplicitTangentFrame M s u ∉ S) → IsModularBranch G (IsImplicitTangentFrame M s) (HasLocalProductExpansion a b) β →
     (∀ u ∈ HasLocalProductExpansion a b, β (u + 1) = β u + e) → (∃ u ∈ trimmedFundamentalStrip a b ((M : ℝ) ^ 4), InFundamentalDomain (β u)) →
       ∀ u ∈ trimmedFundamentalStrip a b ((M : ℝ) ^ 4), InBoundedRegion M (β u)
 def SeparatedDiskAnnulusCover : Prop :=
-  ∀ (M : ℕ) (S CellAssignment : Finset ℂ), ContainsSpecialLinear2 M → S.Nonempty → S.card ≤ M → (∀ t ∈ CellAssignment, t ∉ S) →
+  ∀ (M : ℕ) (S CellAssignment : Finset ℂ), ScaleAtLeast65536 M → S.Nonempty → S.card ≤ M → (∀ t ∈ CellAssignment, t ∉ S) →
     ∃ (D : Finset (ℂ × ℝ)) (A : Finset (ℂ × ℝ × ℝ)), D.card ≤ M ^ 7 ∧ A.card ≤ M ^ 7 ∧
       (∀ d ∈ D, 0 < d.2 ∧ ∀ t ∈ ball d.1 d.2, t ∉ S) ∧
       (∀ a ∈ A, 0 < a.2.1 ∧ ∀ t, a.2.1 < ‖t - a.1‖ → ‖t - a.1‖ < a.2.2 → t ∉ S) ∧
@@ -106,13 +106,13 @@ def IsAlgebraicallyNondegenerate {n : ℕ} (S₀ : Finset (Fin n)) (β : ℂ →
   ∀ Q : MvPolynomial S₀ ℂ, Q ≠ 0 → ∃ u ∈ Ω, MvPolynomial.eval (fun s : S₀ => β u s) Q ≠ 0
 def LocalZeroBoundForBranches : Prop :=
   ∀ (M n : ℕ) (S₀ : Finset (Fin n)) (G : Fin n → ℂ[X][X]) (β : ℂ → Fin n → ℂ) (c : ℂ) (ρ : ℝ),
-    ContainsSpecialLinear2 M → S₀.card ≤ 4 → 0 < ρ → (∀ k ∈ S₀, IsBoundedDegreePoly M (G k)) →
+    ScaleAtLeast65536 M → S₀.card ≤ 4 → 0 < ρ → (∀ k ∈ S₀, IsBoundedDegreePoly M (G k)) →
     (∀ k ∈ S₀, IsModularBranch (G k) id (ball c ρ) (fun u => β u k)) →
     (∀ k ∈ S₀, ∀ u ∈ ball c ρ, jComplex (β u k) ≠ 0 ∧ jComplex (β u k) ≠ 1728) → IsAlgebraicallyNondegenerate S₀ β (ball c ρ) →
       HasPolyZeroBound M S₀ β (ball c (ρ / 16))
 def StripZeroBoundForBranches : Prop :=
   ∀ (M n : ℕ) (S₀ : Finset (Fin n)) (G : Fin n → ℂ[X][X]) (β : ℂ → Fin n → ℂ) (s : ℂ) (a b : ℝ)
-    (e : Fin n → ℤ), ContainsSpecialLinear2 M → S₀.card ≤ 4 → (∀ k ∈ S₀, IsBoundedDegreePoly M (G k)) →
+    (e : Fin n → ℤ), ScaleAtLeast65536 M → S₀.card ≤ 4 → (∀ k ∈ S₀, IsBoundedDegreePoly M (G k)) →
     (∀ k ∈ S₀, IsModularBranch (G k) (IsImplicitTangentFrame M s) (HasLocalProductExpansion a b) (fun u => β u k)) →
     (∀ k ∈ S₀, ∀ u ∈ HasLocalProductExpansion a b, β (u + 1) k = β u k + e k) →
     (∀ k ∈ S₀, ∀ u ∈ HasLocalProductExpansion a b, jComplex (β u k) ≠ 0 ∧ jComplex (β u k) ≠ 1728) → IsAlgebraicallyNondegenerate S₀ β (HasLocalProductExpansion a b) →
@@ -138,13 +138,13 @@ structure ImportedModel (M : ℕ) {n : ℕ} (C : AlgebraicCurveData n) (i : Fin 
     (∀ k ∈ C.S, ∀ u ∈ Ω, evalEval (x u i) (x u k) (G k) = 0) →
     (∀ k, k ∉ C.S → ∀ u ∈ Ω, x u k = C.c k) → x u₀ i ∉ S → x u₀ ∈ C.V → ∀ u ∈ Ω, x u ∈ C.V
 def CurveModelExists : Prop :=
-  ∀ (M n δ : ℕ) (p : Ideal (MvPolynomial (Fin n) ℂ)) (C : AlgebraicCurveData n) (i : Fin n), ContainsSpecialLinear2 M → n ≤ M →
+  ∀ (M n δ : ℕ) (p : Ideal (MvPolynomial (Fin n) ℂ)) (C : AlgebraicCurveData n) (i : Fin n), ScaleAtLeast65536 M → n ≤ M →
     δ ≤ M → p.IsPrime → BoundedAlgebraicDegree δ p → C.V = complexZeroLocus p →
     (∀ k, k ∈ C.S ↔ ∀ a : ℂ, MvPolynomial.X k - MvPolynomial.C a ∉ p) → i ∈ C.S →
       ∃ G S, ImportedModel M C i G S
 def BranchFamilyCover : Prop :=
   ∀ (M n : ℕ) (C : AlgebraicCurveData n) (i : Fin n) (G : Fin n → ℂ[X][X]) (S : Finset ℂ) (AdmissibleSubspaceSequence : ℂ → ℂ)
-    (Ω U : Set ℂ), ContainsSpecialLinear2 M → n ≤ M → ImportedModel M C i G S → IsOpen Ω → Convex ℝ Ω → U ⊆ Ω →
+    (Ω U : Set ℂ), ScaleAtLeast65536 M → n ≤ M → ImportedModel M C i G S → IsOpen Ω → Convex ℝ Ω → U ⊆ Ω →
     DifferentiableOn ℂ AdmissibleSubspaceSequence Ω → (∀ u ∈ Ω, AdmissibleSubspaceSequence u ∉ S) →
       ∃ ExpansionTermIndex : Finset (ℂ → Fin n → ℂ), ExpansionTermIndex.card ≤ M ^ M ∧
         (∀ β ∈ ExpansionTermIndex, (∀ k ∈ C.S, IsModularBranch (G k) AdmissibleSubspaceSequence Ω (fun u => β u k)) ∧
@@ -155,7 +155,7 @@ def IsGoodBranchPiece (M : ℕ) {n : ℕ} (S S₀ : Finset (Fin n)) (β : ℂ �
   (∀ u ∈ U, ∀ k, InBoundedRegion M (β u k)) ∧ (∀ k, k ∉ S → ∃ w, ∀ u ∈ U, β u k = w) ∧ HasPolyZeroBound M S₀ β U
 def BoundedParametrizationCover : Prop :=
   ∀ (M n : ℕ) (C : AlgebraicCurveData n) (i : Fin n) (G : Fin n → ℂ[X][X]) (S : Finset ℂ) (S₀ : Finset (Fin n))
-    (CellAssignment : Finset (Fin n → ℂ)), ContainsSpecialLinear2 M → n ≤ M → ImportedModel M C i G S → S₀ ⊆ C.S → S₀.card ≤ 4 →
+    (CellAssignment : Finset (Fin n → ℂ)), ScaleAtLeast65536 M → n ≤ M → ImportedModel M C i G S → S₀ ⊆ C.S → S₀.card ≤ 4 →
     (∀ P : UpperHalfPlaneParametrization n, Over P C → Indep P S₀) → (∀ x ∈ CellAssignment, x ∈ C.V) →
       ∃ (vector_field_vanishes_of_kernel : Finset (Fin n → ℂ)) (Ps : Finset ((ℂ → Fin n → ℂ) × Set ℂ)),
         vector_field_vanishes_of_kernel.card ≤ slotDegree 5 M ∧ Ps.card ≤ slotDegree 5 M ∧ (∀ P ∈ Ps, IsGoodBranchPiece M C.S S₀ P.1 P.2) ∧
@@ -178,7 +178,7 @@ def IsogenyRelationElimination : Prop :=
         ∀ u ∈ CellAssignment, ∑ α ∈ supportedTuples J' (8 * (2 ^ 39 * δ ^ 8)),
           MvPolynomial.eval (fun s : LogarithmicSupports S i k i' k' => τ u s) (Q α) * monomialEval4 (x u) α = 0
 def DimensionReductionStep : Prop :=
-  ∀ (M δ' m : ℕ) (ε : ℝ), ContainsSpecialLinear2 M → 1 ≤ δ' → δ' ≤ M → m ≤ M → 1 / (M : ℝ) ≤ ε →
+  ∀ (M δ' m : ℕ) (ε : ℝ), ScaleAtLeast65536 M → 1 ≤ δ' → δ' ≤ M → m ≤ M → 1 / (M : ℝ) ≤ ε →
     ∀ (z : ℕ) (x : ℂ → Fin 8 → ℤ) (T₀ : ℕ) (U : Set ℂ)
       (c : (J' : CardSubsets (z - 1)) → ℂ → SupportedIndex J'.1 δ' → ℂ),
       3 ≤ z → z ≤ 8 → (∀ J' : CardSubsets (z - 1), Fintype.card (SupportedIndex J'.1 δ') ≤ m) → slotDegree 4 M ≤ T₀ →
@@ -191,7 +191,7 @@ def IsogenyEntryBound : Prop :=
       ∀ a b, |(g a b : ℝ)| ≤ 100 * B ^ 2 * X ^ 2
 def IsogenyPointCountBound : Prop :=
   ∀ (M n h : ℕ) (β : ℂ → Fin n → ℂ) (U : Set ℂ) (S : Finset (Fin n)) (i k i' k' v1 v2 : Fin n),
-    ContainsSpecialLinear2 M → 1 ≤ h → h ≤ M → IsGoodBranchPiece M S (LogarithmicSupports S i k i' k') β U →
+    ScaleAtLeast65536 M → 1 ≤ h → h ≤ M → IsGoodBranchPiece M S (LogarithmicSupports S i k i' k') β U →
     v1 ∈ S → (v1 = i ∨ v1 = k) → v1 ≠ i' → v1 ≠ k' → v2 ∈ S → (v2 = i' ∨ v2 = k') →
     ∀ X : ℝ, 1 ≤ X → ∀ CellAssignment : Finset ℂ, (∀ u ∈ CellAssignment, u ∈ U ∧
       ∃ g g' : Matrix (Fin 2) (Fin 2) ℤ, (g.det : ℝ) ≤ X ∧ (g'.det : ℝ) ≤ X ∧

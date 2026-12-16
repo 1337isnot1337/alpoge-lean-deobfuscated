@@ -78,7 +78,7 @@ theorem induced_lie_size_le (algebraic_height_properties : PureShimuraBounds2.K.
   rw [inv_one, o, one_mul, mul_one]
   exact Matrix.ext fun u v => (hk (u, v)).1⟩
 theorem bounded_span_induced (a : OptimalSubvarietyInputs) (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) (li : PureShimuraBounds2.B.GaloisAnnihilatorHeightBound) (s : separatedImageBound e R) : LinearGroup.SpannedByBounded (e.hLabelCoord ⊤).2 (E 4 R) := by
-  have hContainsSpecialLinear : GrowthBounds.ContainsSpecialLinear2 R := s.2.2.1.1.1
+  have hContainsSpecialLinear : GrowthBounds.ScaleAtLeast65536 R := s.2.2.1.1.1
   have hGLeR : g ≤ R := le_self_add.trans s.2.1
   have cd : Fintype.card (Siegel2.SymplecticIndex g × Siegel2.SymplecticIndex g) ≤ E 1 R := by
     simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]

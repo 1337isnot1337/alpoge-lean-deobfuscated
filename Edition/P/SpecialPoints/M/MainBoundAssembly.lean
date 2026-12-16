@@ -36,7 +36,7 @@ theorem main_bound_of_inputs [Sc] {S : Scheme2} (height_bound_of_offdiag : Funct
     (aeval_mul_of_eigen : hDivMulLe.nonvanishingAtTranslateExplicit) (fa : hPowDiv2.UniformDescentOfSections) (saturation5 : hDivMulLe.cutOutWeightBoundExplicit) : X.uniformAuxiliaryCoordinateData (PortIndex (affineLineGrading 105)) S := by
   rintro D n R ⟨y, t, c⟩ d l
   obtain ⟨cr, z⟩ := step_data_of_bounded c
-  have b : ContainsSpecialLinear2 R := (datum_bound_iff.1 z.1.1.1).1
+  have b : ScaleAtLeast65536 R := (datum_bound_iff.1 z.1.1.1).1
   have cut : hPowDiv2.CutOutInWeight2 D y t := let ⟨_, _, _, _, _, _, h⟩ := cr; h.cut
   have m : ∀ k x, Nat.ble k (affineLineGrading 104) = true → PortIndex k x ≤ PortIndex (affineLineGrading 104) x := fun k x h => monotone_A (Nat.le_of_ble_eq_true h) le_rfl
   have m' : ∀ k, Nat.ble k (affineLineGrading 104) = true → PortIndex k R ≤ PortIndex (affineLineGrading 104) (PortIndex (affineLineGrading 104) R) := fun k h => (m k R h).trans (le_ack_iterate2 _ _)

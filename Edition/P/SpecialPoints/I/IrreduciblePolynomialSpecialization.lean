@@ -17,7 +17,7 @@ variable {k R κ : Type} [Field k] [CommRing R] [Algebra k R] {O : Subring k}
 section
 open AlgebraicHeight Setup6
 open Fintype (card)
-variable {B b : ℕ} (o : ContainsSpecialLinear2 B)
+variable {B b : ℕ} (o : ScaleAtLeast65536 B)
 variable (O b) in
 def IntegralLinearDescent : Prop := ∀ (σ ν : Type) [Fintype σ] [Fintype ν] (M : ν → MvPolynomial σ O), card σ ≤ b → card ν ≤ b →
   (∀ l, productCoeff b (map O.subtype (M l))) → ∀ (x : ν → MvPolynomial σ k) (c : MvPolynomial σ O),

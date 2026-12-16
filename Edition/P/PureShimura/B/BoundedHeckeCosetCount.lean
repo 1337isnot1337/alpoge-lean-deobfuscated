@@ -12,8 +12,8 @@ noncomputable section
 namespace PureShimura2.hwLe.natSmulCancels
 open Matrix PureShimura2.MatrixGroup PureShimura2.Lattice3 PureShimura2.L PureShimuraBounds2.M.CongruenceOrbitProjectors
 open PureShimuraBounds2 (flagWeightsSatisfy MonotoneWithAckermannLowerBound hxPolar)
-open normProduct (Place2 IsBoundedIsogeny Eqv ContainsSpecialLinear2 queryKey criterion_of_coordinate_denominators translateWitt DiagonalTorsion)
-variable {D : Datum2} {c : Vec2 D.n ℝ} {𝔱 : ShiftedBaseIndex D.n} {p d d' R j : ℕ} {v : Place2 p} {g a : SquareMatrix D.n ℚ} {F : ℕ → ℕ}
+open normProduct (Place2 IsBoundedIsogeny Eqv IsAdaptedSelfCentralizingSubspace queryKey criterion_of_coordinate_denominators translateWitt DiagonalTorsion)
+variable {D : Datum2} {c : Vec2 D.n ℝ} {𝔱 : RationalSubspace D.n} {p d d' R j : ℕ} {v : Place2 p} {g a : SquareMatrix D.n ℚ} {F : ℕ → ℕ}
 
 theorem combined_reduction_quantitative (progression2 : PureShimuraBounds2.M.BoundedWeightEigenbasis F) (h : PureShimuraBounds2.M.AdmissibleData3 D c 𝔱 R) : ∃ (E E' : SquareMatrix D.n ℂ) (w : Fin D.n → ℤ), E' * E = 1 ∧ (∀ i j, flagWeightsSatisfy (F R) (E i j)) ∧
     (∀ i, w i = -1 ∨ w i = 0 ∨ w i = 1) ∧ scaling_zero_iff_components D.L (permutationTags c) = E * diagonal (fun i => (w i : ℂ)) * E' ∧
@@ -62,7 +62,7 @@ theorem lattice_expression_degree_le {k : ℕ} (t : ℂ) (q a : SquareMatrix D.n
   simpa only [LatticeExpression, zero_add, add_zero, Fintype.card_fin] using totalDegree_le_of_mem_pow this.det
 def SizeAtMost2 (F : ℕ → ℕ) (R j : ℕ) {l m : Type} (M : Matrix l m ℂ) : Prop := ∀ a b, flagWeightsSatisfy (F^[j] R) (M a b)
 section
-variable (inducedMap : MonotoneWithAckermannLowerBound F) (B : PureShimuraBounds2.ContainsSpecialLinear2 R) {l m n : Type} {M M' : Matrix l m ℂ}
+variable (inducedMap : MonotoneWithAckermannLowerBound F) (B : PureShimuraBounds2.ScaleAtLeast65536 R) {l m n : Type} {M M' : Matrix l m ℂ}
 include inducedMap
 theorem ground_iterate_mono_count {j' : ℕ} (h : j ≤ j' := by omega) : F^[j] R ≤ F^[j'] R := Function.monotone_iterate_of_id_le inducedMap.le_apply_self h R
 theorem SizeAtMost2.up (h : SizeAtMost2 F R j M) {j' : ℕ} (e : j ≤ j' := by omega) : SizeAtMost2 F R j' M := fun a b => (h a b).up (ground_iterate_mono_count inducedMap e)
@@ -85,7 +85,7 @@ theorem SizeAtMost2.inv2 {E E' : Matrix m m ℂ} (h : SizeAtMost2 F R j E) (e : 
 theorem SizeAtMost2.det {E : Matrix m m ℂ} (h : SizeAtMost2 F R j E) : flagWeightsSatisfy (F^[j + 1] R) E.det :=
   (inducedMap.bounded_det2 h (cd.trans (ground_iterate_mono_count (j := 0) inducedMap)) (exists_model_with_given_periods inducedMap B j)).up (Function.iterate_succ_apply' F j R).ge
 end
-theorem lattice_expression_bounded (inducedMap : MonotoneWithAckermannLowerBound F) (B : PureShimuraBounds2.ContainsSpecialLinear2 R) (n : D.n ≤ R) {q a : SquareMatrix D.n ℂ} (h : SizeAtMost2 F R 3 q) (k : SizeAtMost2 F R 2 a) (t : ℂ) :
+theorem lattice_expression_bounded (inducedMap : MonotoneWithAckermannLowerBound F) (B : PureShimuraBounds2.ScaleAtLeast65536 R) (n : D.n ≤ R) {q a : SquareMatrix D.n ℂ} (h : SizeAtMost2 F R 3 q) (k : SizeAtMost2 F R 2 a) (t : ℂ) :
     flagWeightsSatisfy (F^[8] R) (LatticeExpression D.L t q a 0) := by
   have cd : Fintype.card (Fin D.n) ≤ R := by simpa using n
   have r := (SizeAtMost2.one2 inducedMap B).sub2 inducedMap B h
@@ -124,7 +124,7 @@ theorem hecke_coset_count_bound_quant (ch : N.BoundedFrobeniusPrime) (t1 : Diago
   have T := U 1 _ (tor D c 𝔱 M R z M0 hM0DvdM) (by decide)
   have U' := U 1 _ (PureShimuraBounds2.M.valData_to_split hS0Spec) (by decide)
   have hDegreeLtP : M + Fintype.card J * (Finset.univ.sup fun j => (Q j).totalDegree) < p := by
-    have hCore : PureShimuraBounds2.ContainsSpecialLinear2 (F R) := exists_model_with_given_periods inducedMap hZBase 1
+    have hCore : PureShimuraBounds2.ScaleAtLeast65536 (F R) := exists_model_with_given_periods inducedMap hZBase 1
     exact U 2 _ (PureShimuraBounds2.M.splitData_mono (PureShimuraBounds2.M.splitData_gt _) ((PureShimuraBounds2.Setup6.ad hCore (PureShimuraBounds2.Setup6.standardProductBasis (hM0DvdM.trans (inducedMap.le_apply_self R))) (PureShimuraBounds2.Setup6.segmentProfile hCore (PureShimuraBounds2.Setup6.standardProductBasis (by simpa [J] using s1))
       ((Finset.sup_le fun j _ => lattice_expression_degree_le _ _ _ _).trans (PureShimuraBounds2.Setup6.segmentProfile (j := 0) hCore (PureShimuraBounds2.K.P.eq_zero_of_zsmul_eq_zero hCore) (nR.trans (inducedMap.le_apply_self R)))))).trans inducedMap.iter_le_of_le_nine)) (by decide)
   have hRootMem : ∀ {x : ℂ}, flagWeightsSatisfy (F^[2] R) x → x ∈ IsRootOfBoundedPoly v := fun h => U 3 _ (PureShimuraBounds2.M.splitData_mono (fieldInput2.mem_reduction_domain h (exists_model_with_given_periods inducedMap hZBase 2))

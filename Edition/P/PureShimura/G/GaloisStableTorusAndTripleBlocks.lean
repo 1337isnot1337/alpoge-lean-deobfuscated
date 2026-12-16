@@ -236,7 +236,7 @@ theorem exists_stable_subspace_containing (a2 : Siegel2.F.GaloisTransitivity) (a
   · obtain ⟨q, R⟩ := exists_finite_fiber_values D.mem (bracket_mem_component p j)
     obtain ⟨τ, z⟩ := hCompact2 h x0 al mem_roots_map_of_eval_eq_zero
     exact eq_zero_of_nilpotent_annihilated R (bracket_eq_zero_of_pairing_zero h v0 x0 R z a) (cast_mem_complexSpan_iff.1 (sup_le_of_mem galois_mem_rationalSpan (generated_le_block _ h.1) (generated_le_block _ (grade_two_mem_component h 0)) a)) hNilpotent5
-theorem realSpan_iSup_le {n : ℕ} {Q : ShiftedBaseIndex n → Prop} : project2 (⨆ U, ⨆ _ : Q U, U) ≤ ⨆ U, ⨆ _ : Q U, project2 U := by
+theorem realSpan_iSup_le {n : ℕ} {Q : RationalSubspace n → Prop} : project2 (⨆ U, ⨆ _ : Q U, U) ≤ ⨆ U, ⨆ _ : Q U, project2 U := by
   have : (⨆ U, ⨆ _ : Q U, U) ≤ ((⨆ U, ⨆ _ : Q U, project2 U).restrictScalars ℚ).comap ((Algebra.linearMap ℚ ℝ).compLeft (Fin n)) :=
     iSup₂_le fun U b u c => show countable_algebraicClosure_rat u ∈ (⨆ U, ⨆ _ : Q U, project2 U) from mem_iSup_of_mem U (mem_iSup_of_mem b (cast_mem_realSpan c))
   exact realSpan_le_iff.2 this

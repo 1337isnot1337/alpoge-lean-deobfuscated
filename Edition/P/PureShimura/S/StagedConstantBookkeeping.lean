@@ -34,7 +34,7 @@ def maskAssignmentConst := PureShimuraBounds2.Setup6.rowSchedule fun h : ExistsB
 def uniformModelConst := PureShimuraBounds2.Setup6.rowSchedule fun h : ExistsBoundedProductRelation t₀ n w₀ => h
 def placementSizeConst := PureShimuraBounds2.Setup6.rowSchedule fun h : BalancedWordHypothesis t₀ n w₀ => h
 end
-theorem exists_iterated_poly_bound {maxBound3 : ℕ} (hSpecial5 : PureShimuraBounds2.ContainsSpecialLinear2 maxBound3) {C a : ℕ} (p : C + 6 ≤ maxBound3) (q : a ≤ maxBound3) (k : ℕ) : ∃ c ≤ PureShimuraBounds2.A (2 * k + 3) maxBound3, ∀ (X : ℕ) (L : ℝ), 0 ≤ L → (iteratedBound4 C (X + a + ⌈L⌉₊) k : ℝ) ≤ (X + L + 2) ^ c := by
+theorem exists_iterated_poly_bound {maxBound3 : ℕ} (hSpecial5 : PureShimuraBounds2.ScaleAtLeast65536 maxBound3) {C a : ℕ} (p : C + 6 ≤ maxBound3) (q : a ≤ maxBound3) (k : ℕ) : ∃ c ≤ PureShimuraBounds2.A (2 * k + 3) maxBound3, ∀ (X : ℕ) (L : ℝ), 0 ≤ L → (iteratedBound4 C (X + a + ⌈L⌉₊) k : ℝ) ≤ (X + L + 2) ^ c := by
   induction k with
   | zero => exact ⟨0 + (a + 1) * 1, show _ ≤ PureShimuraBounds2.A 3 maxBound3 from by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift hSpecial5 (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad hSpecial5 | apply PureShimuraBounds2.Setup6.segmentProfile hSpecial5 | apply PureShimuraBounds2.Setup6.scale2 hSpecial5 | apply PureShimuraBounds2.Setup6.toPoint2 hSpecial5, fun X L l => le_trans (by
       rw [iteratedBound4]; push_cast; linarith [Nat.ceil_lt_add_one l]) (succ_mul_add_pow_le_pow (t := X + L + 2) (le_add_of_nonneg_left (by positivity)) a 0 1)⟩
@@ -50,7 +50,7 @@ theorem exists_iterated_poly_bound {maxBound3 : ℕ} (hSpecial5 : PureShimuraBou
 end PureShimura2.hLtMulDivSucc.T
 namespace PureShimura2.hLtMulDivSucc.T
 open Matrix PureShimura2.AlgebraicIdempotentExists.Q PureShimura2.hLtMulDivSucc.K
-open W (reindexRat AdmissibleExtension isIrreducibleDatum IsBoundedAlgebraic HasBoundedRepresentative ExplicitAbc CoordinateRankEmbedding HolomorphicGrowth ExponentVector logBalancedWordCount scaledOrbitSet Int IsNondegenerate2 uniformDimensionWitnessBound existsGoodWronskianScalar expTwoPiIDeriv)
+open W (reindexRat AdmissibleExtension isIrreducibleDatum IsBoundedAlgebraic HasBoundedRepresentative ExplicitAbc CoordinateRankEmbedding HolomorphicGrowth ExponentVector logBalancedWordCount scaledOrbitSet Int IsNondegenerate2 uniformDimensionWitnessBound existsGoodWronskianScalar domainComplexDimension)
 open hPowDiv2 (CoordStepRel CutOutInWeight2)
 open hPowDiv2.J (mem_coefficientSpace_iff2 mem_coeff_space_inf_level grading_rep)
 variable {D₀ : Datum2} {y₀ : Vec2 D₀.n ℝ} {t₀ : Fin 2 → SquareMatrix D₀.n ℚ} {n w₀ : ℕ}
@@ -60,7 +60,7 @@ theorem zilber_pink_const_of_basis {maxBound3 : ℕ} (h : ∃ c ≤ maxBound3, h
   obtain ⟨r, z, k, v, li, sp, l, nz, q⟩ := h D ι X t a1 a2 a3 hMulLeftLe M w B m0 base_ad_cube_mul_vec d
   exact ⟨r, z, ⟨li, sp⟩, k, l, v, mem_coefficientSpace_iff2.1 nz.1, nz.2, fun y ⟨f, a, b, c⟩ u u' =>
     uniformBasisDegreeBound_mono (q f y a b c u u') (le_of_eq (by norm_cast))⟩
-theorem selection_const_of_vanishing {maxBound3 : ℕ} (hSpecial5 : PureShimuraBounds2.ContainsSpecialLinear2 maxBound3) (monoElt : ModelChartReductionBridge) (_ : n ≤ maxBound3) (h : ∃ c ≤ maxBound3, pointVanishingConst D₀ y₀ t₀ n c) : ∃ c ≤ PureShimuraBounds2.A 5 maxBound3, singularSelectionConst t₀ n c := by
+theorem selection_const_of_vanishing {maxBound3 : ℕ} (hSpecial5 : PureShimuraBounds2.ScaleAtLeast65536 maxBound3) (monoElt : ModelChartReductionBridge) (_ : n ≤ maxBound3) (h : ∃ c ≤ maxBound3, pointVanishingConst D₀ y₀ t₀ n c) : ∃ c ≤ PureShimuraBounds2.A 5 maxBound3, singularSelectionConst t₀ n c := by
   obtain ⟨c, _, -, h⟩ := h
   refine ⟨c + n ^ 2, by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift hSpecial5 (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad hSpecial5 | apply PureShimuraBounds2.Setup6.segmentProfile hSpecial5 | apply PureShimuraBounds2.Setup6.scale2 hSpecial5 | apply PureShimuraBounds2.Setup6.toPoint2 hSpecial5, fun s q D ι t M ⟨a1, a2, a3, hMulLeftLe, m0, _, l, _⟩ P ⟨k, hIgnore, v, f, nz, p⟩ => ⟨{y | On2 D t (s 2) y ∧ v y ≠ 0},
     ⟨fun y o => o.1.choose_spec.2.2.1.1, fun j hJ g fg z => eq_zero_of_eventually_zero_convex monoElt fg.1.1 f.1.1 nz (h D ι _ t a1 a2 a3 hMulLeftLe _ _ _ (s 2) _
@@ -80,7 +80,7 @@ theorem limit_const_of_span {maxBound3 : ℕ} (h : ∃ c ≤ maxBound3, sectionS
     coordinateRankEmbedding_mono (e r z b.1 b.2) (q.p 0 1 (by omega))
   obtain ⟨r, z, b, -⟩ := zp.choose_spec D ι _ t M a w 0 d
   exact ⟨w, d, le_self_add.trans (e' r z b).pos.2.2.2.2, e'⟩
-theorem mask_const_of_components {maxBound3 : ℕ} (hSpecial5 : PureShimuraBounds2.ContainsSpecialLinear2 maxBound3) (monoElt : ModelChartReductionBridge) (zp : ∃ c ≤ maxBound3, zilberPinkConst t₀ n w₀ c) (isFormula_set_eq : ∃ c ≤ maxBound3, singularSelectionConst t₀ n c) : ∃ c ≤ PureShimuraBounds2.A 5 maxBound3, maskAssignmentConst t₀ n w₀ c := by
+theorem mask_const_of_components {maxBound3 : ℕ} (hSpecial5 : PureShimuraBounds2.ScaleAtLeast65536 maxBound3) (monoElt : ModelChartReductionBridge) (zp : ∃ c ≤ maxBound3, zilberPinkConst t₀ n w₀ c) (isFormula_set_eq : ∃ c ≤ maxBound3, singularSelectionConst t₀ n c) : ∃ c ≤ PureShimuraBounds2.A 5 maxBound3, maskAssignmentConst t₀ n w₀ c := by
   obtain ⟨c, _, zp⟩ := zp
   obtain ⟨C, _, isFormula_set_eq⟩ := isFormula_set_eq
   refine ⟨c + C, by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift hSpecial5 (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad hSpecial5 | apply PureShimuraBounds2.Setup6.segmentProfile hSpecial5 | apply PureShimuraBounds2.Setup6.scale2 hSpecial5 | apply PureShimuraBounds2.Setup6.toPoint2 hSpecial5, fun s q D ι t M a w P d l nz p => ?_⟩
@@ -97,7 +97,7 @@ theorem mask_const_of_components {maxBound3 : ℕ} (hSpecial5 : PureShimuraBound
   obtain ⟨f, f1, f2⟩ := nz y (h1.1 m)
   obtain ⟨x, e⟩ := b.2.2 f f1
   exact f2 ((e y (h1.1 m)).trans (by rw [o, dotProduct_zero]))
-theorem uniform_model_const_of_components {maxBound3 : ℕ} (hSpecial5 : PureShimuraBounds2.ContainsSpecialLinear2 maxBound3) (monoElt : ModelChartReductionBridge) (h : ∃ c ≤ maxBound3, PureShimuraBounds2.EffectiveStabilizerBounds.dimensionWitness n c) (zp : ZilberPinkHolds2 t₀ n w₀) (em : ∃ c ≤ maxBound3, limitExtensionConst t₀ n w₀ c)
+theorem uniform_model_const_of_components {maxBound3 : ℕ} (hSpecial5 : PureShimuraBounds2.ScaleAtLeast65536 maxBound3) (monoElt : ModelChartReductionBridge) (h : ∃ c ≤ maxBound3, PureShimuraBounds2.EffectiveStabilizerBounds.dimensionWitness n c) (zp : ZilberPinkHolds2 t₀ n w₀) (em : ∃ c ≤ maxBound3, limitExtensionConst t₀ n w₀ c)
     (jacobianDiscrProduct : ∃ c ≤ maxBound3, maskAssignmentConst t₀ n w₀ c) : ∃ c ≤ PureShimuraBounds2.A 5 maxBound3, uniformModelConst t₀ n w₀ c := by
   obtain ⟨c, _, h⟩ := h
   obtain ⟨C, _, em⟩ := em
@@ -115,22 +115,22 @@ theorem uniform_model_const_of_components {maxBound3 : ℕ} (hSpecial5 : PureShi
     (fun _ => coordinateRankEmbedding_ne_zero hKCondition) fun y m => ⟨(hp y m).1.1, (hp y m).1.2, (hp y m).2⟩
   have : ((s 1 : ℝ) + s 6 + 2) ^ c ≤ s 7 := by exact_mod_cast q.p 6 7 (a := s 1 + s 6 + 2) (by omega)
   exact ⟨d, ρ, d0, W.CramerKernelSpan.mono hz this, explicit_relation_mono slotDegree this⟩
-theorem placement_const_of_components {maxBound3 : ℕ} (hSpecial5 : PureShimuraBounds2.ContainsSpecialLinear2 maxBound3) (monoElt : ModelChartReductionBridge) (h : ∃ c ≤ maxBound3, lamPowerConst n c) (jacobianDiscrProduct : ∃ c ≤ maxBound3, maskAssignmentConst t₀ n w₀ c) : ∃ c ≤ PureShimuraBounds2.A 5 maxBound3, placementSizeConst t₀ n w₀ c := by
+theorem placement_const_of_components {maxBound3 : ℕ} (hSpecial5 : PureShimuraBounds2.ScaleAtLeast65536 maxBound3) (monoElt : ModelChartReductionBridge) (h : ∃ c ≤ maxBound3, lamPowerConst n c) (jacobianDiscrProduct : ∃ c ≤ maxBound3, maskAssignmentConst t₀ n w₀ c) : ∃ c ≤ PureShimuraBounds2.A 5 maxBound3, placementSizeConst t₀ n w₀ c := by
   obtain ⟨c, _, h⟩ := h
   obtain ⟨C, _, jacobianDiscrProduct⟩ := jacobianDiscrProduct
   refine ⟨c + C, by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift hSpecial5 (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad hSpecial5 | apply PureShimuraBounds2.Setup6.segmentProfile hSpecial5 | apply PureShimuraBounds2.Setup6.scale2 hSpecial5 | apply PureShimuraBounds2.Setup6.toPoint2 hSpecial5, fun s q D ι t M a w r z d e p => ?_⟩
   obtain ⟨β, b⟩ := (monoElt D).1
-  have down2 : expTwoPiIDeriv D ≤ s 0 := le_trans (by simpa using b.1.fintype_card_le_finrank) (a.2.1.trans a.2.2.2.2.2.2.2)
+  have down2 : domainComplexDimension D ≤ s 0 := le_trans (by simpa using b.1.fintype_card_le_finrank) (a.2.1.trans a.2.2.2.2.2.2.2)
   have lw := le_self_add.trans e.pos.2.2.2.2
   have := q.mulVec_mulVec_cancel2 0 6
-  obtain ⟨r', u, S, bu, isFormula_set_eq, hp⟩ := jacobianDiscrProduct s q.down2 D ι t M a (w * (w * (expTwoPiIDeriv D + 1) + 1)) _ (d.mul_right _)
+  obtain ⟨r', u, S, bu, isFormula_set_eq, hp⟩ := jacobianDiscrProduct s q.down2 D ι t M a (w * (w * (domainComplexDimension D + 1) + 1)) _ (d.mul_right _)
     (calc _ ≤ s 0 * (s 0 * (s 0 + 1) + 1) := by gcongr
       _ ≤ (s 0 + 1) ^ 3 := Nat.le.intro (k := 2 * s 0 ^ 2 + 2 * s 0 + 1) (by ring)
       _ ≤ _ := q.p 0 1 (by omega)) (by rw [mul_comm]; exact exists_nonvanishing_section2 e dvd_rfl _) p
   obtain ⟨lam, h⟩ := h D r M w z (s 0) a.2.1 a.2.2.2.2.2.2.1 e r' u β (s 3) S (s 6) (Nat.cast_nonneg _) b (q.p 0 3 (by omega)) isFormula_set_eq
     bu.1 bu.iff hp
   exact ⟨β, lam, log_balanced_count_mono h le_rfl (by exact_mod_cast q.p 6 7 (a := s 0 + s 6 + 2) (by omega))⟩
-theorem scheme_bound_of_component_consts {maxBound3 : ℕ} (hSpecial5 : PureShimuraBounds2.ContainsSpecialLinear2 maxBound3) {S : Scheme2} (monoElt : ModelChartReductionBridge) (xs2 : hPowDiv2.thetaFrameFromSpanningSections S) (b₀ : hPowDiv2.ContainsSpecialLinear2 D₀) (zp : ∃ c ≤ maxBound3, zilberPinkConst t₀ n w₀ c) {C₁ : ℕ} (_ : C₁ ≤ maxBound3)
+theorem scheme_bound_of_component_consts {maxBound3 : ℕ} (hSpecial5 : PureShimuraBounds2.ScaleAtLeast65536 maxBound3) {S : Scheme2} (monoElt : ModelChartReductionBridge) (xs2 : hPowDiv2.thetaFrameFromSpanningSections S) (b₀ : hPowDiv2.HasNonscalarAdjointCommutant D₀) (zp : ∃ c ≤ maxBound3, zilberPinkConst t₀ n w₀ c) {C₁ : ℕ} (_ : C₁ ≤ maxBound3)
     (isFormula_set_eq : singularSelectionConst t₀ n C₁) (em : ∃ c ≤ maxBound3, limitExtensionConst t₀ n w₀ c) (project2 : ∃ c ≤ maxBound3, uniformModelConst t₀ n w₀ c) (lm : ∃ c ≤ maxBound3, placementSizeConst t₀ n w₀ c) :
     ∃ C ≤ PureShimuraBounds2.A 5 maxBound3, C₁ ≤ C ∧ BoundedRelationPrimeExtension t₀ n w₀ S C := by
   obtain ⟨c, _, zp⟩ := zp
@@ -188,7 +188,7 @@ open W (reindexRat AdmissibleExtension isIrreducibleDatum IsBoundedAlgebraic Has
 open hPowDiv2 (CutOutInWeight2)
 open hPowDiv2.J (mem_coefficientSpace_iff2)
 variable {D₀ : Datum2} {y₀ : Vec2 D₀.n ℝ} {t₀ : Fin 2 → SquareMatrix D₀.n ℚ} {n w₀ C₀ : ℕ} {S : Scheme2}
-theorem exists_rescaled_relation_of_hypotheses {maxBound3 : ℕ} (hSpecial5 : PureShimuraBounds2.ContainsSpecialLinear2 maxBound3) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (monoElt : ModelChartReductionBridge) (hZero5 : RationalImageAndCanonicalHeightBound S) (hk : ∃ c ≤ maxBound3, hypothesisAtLevel n c) (aeval_mul_of_eigen : ∃ c ≤ maxBound3, weightBasisConst D₀ y₀ t₀ n c)
+theorem exists_rescaled_relation_of_hypotheses {maxBound3 : ℕ} (hSpecial5 : PureShimuraBounds2.ScaleAtLeast65536 maxBound3) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (monoElt : ModelChartReductionBridge) (hZero5 : RationalImageAndCanonicalHeightBound S) (hk : ∃ c ≤ maxBound3, hypothesisAtLevel n c) (aeval_mul_of_eigen : ∃ c ≤ maxBound3, weightBasisConst D₀ y₀ t₀ n c)
     (saturation5 : ∃ c ≤ maxBound3, weightBasisRepConst n c) (cut : CutOutInWeight2 D₀ y₀ t₀) (project2 : ∃ c ≤ maxBound3, uniformModelConst t₀ n w₀ c) (_ : C₀ ≤ maxBound3) (hRelation3 : BoundedRelationPrimeExtension t₀ n w₀ S C₀) : ∃ C ≤ PureShimuraBounds2.A 5 maxBound3, C₀ ≤ C ∧ ∀ s, ReducedFourVertexData C s → ∀ D ι t M w r (z : _ → Fin r → ℂ) D' ι' t' M' w' r' (z' : _ → Fin r' → ℂ)
       (E : Datum2) p q, firstCoordsSubmodule t₀ n D ι (s 0) t M → TaggedIndex w₀ S C₀ D t M (s 0) w z → firstCoordsSubmodule t₀ n D' ι' (s 0) t' M' →
       TaggedIndex w₀ S C₀ D' t' M' (s 0) w' z' → 0 < D.n / D'.n → isIrreducibleDatum E → E.n = D.n → AdmissibleExtension D' E p 1 (s 1) →
@@ -318,7 +318,7 @@ theorem exists_rescaled_relation_of_hypotheses {maxBound3 : ℕ} (hSpecial5 : Pu
   exact ⟨_, (first_height_le_second_height D').mul_mem ((first_height_le_second_height D').smul_mem ((first_height_le_second_height D').pow_mem hj w) ρ') (holomorphic_comp_equivariant_map L.cayley_param_bijection L.lie_domain_chart_structure c' hOffdiagBound
     (L.realMatrix_mul_ad_eq_ad_mul ⟨bp'.2.2.1, bp'.2.2.2.1⟩) bp'.2.2.2.1 hj'),
     explicit_relation_mono (explicit_relation_trans (explicit_relation_mono hScaledPowerComparison lb) (explicit_relation_mono hMulLe17 hScaleLe24) hGramBound hTracePolyBounds hEPos w0 hShiftPos (mul_pos e0 hEPos)) hWeightedSumLe⟩
-theorem uniform_data_of_inductive_hypotheses {maxBound3 : ℕ} (hSpecial5 : PureShimuraBounds2.ContainsSpecialLinear2 maxBound3) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (monoElt : ModelChartReductionBridge) (xs2 : hPowDiv2.thetaFrameFromSpanningSections S) (hZero5 : RationalImageAndCanonicalHeightBound S) (cut : CutOutInWeight2 D₀ y₀ t₀) (ln : n ≤ maxBound3) (d₀ : D₀.n ≤ n)
+theorem uniform_data_of_inductive_hypotheses {maxBound3 : ℕ} (hSpecial5 : PureShimuraBounds2.ScaleAtLeast65536 maxBound3) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (monoElt : ModelChartReductionBridge) (xs2 : hPowDiv2.thetaFrameFromSpanningSections S) (hZero5 : RationalImageAndCanonicalHeightBound S) (cut : CutOutInWeight2 D₀ y₀ t₀) (ln : n ≤ maxBound3) (d₀ : D₀.n ≤ n)
     (zp : ∃ c ≤ maxBound3, heightBasisConst D₀ y₀ t₀ n c w₀) (em : ∃ c ≤ maxBound3, sectionSpanConst D₀ y₀ t₀ n w₀ c) (isFormula_set_eq : ∃ c ≤ maxBound3, pointVanishingConst D₀ y₀ t₀ n c)
     (aeval_mul_of_eigen : ∃ c ≤ maxBound3, weightBasisConst D₀ y₀ t₀ n c) (la : ∃ c ≤ maxBound3, lamPowerConst n c) (ch : ∃ c ≤ maxBound3, frobeniusPrimeConst n c) (hk : ∃ c ≤ maxBound3, hypothesisAtLevel n c)
     (re : ∃ c ≤ maxBound3, PureShimuraBounds2.EffectiveStabilizerBounds.dimensionWitness n c) (fa : ∃ c ≤ maxBound3, adicLiftConst n c) (saturation5 : ∃ c ≤ maxBound3, weightBasisRepConst n c) : PureShimuraBounds2.EffectiveStabilizerBounds.uniformAuxiliaryCoordinateData S D₀ n (PureShimuraBounds2.A 99 maxBound3) := by

@@ -31,7 +31,7 @@ theorem exists_bounded_factorial_multiple {q : ℚ} (h : HeightAtMost2 a q) : �
 
 theorem val (relation_consequence_of_bounds : MinimalSubspaceSpanBound) : DiscreteValueAndLogHeightBounds := by
   rintro D g m c R ⟨hR, ⟨nR, -⟩, -⟩ ⟨hData, -, h1, h2⟩ τ hTau y ⟨⟨hy, cm⟩, al⟩
-  replace hR : ContainsSpecialLinear2 R := hR
+  replace hR : ScaleAtLeast65536 R := hR
   choose K k1_2 k2 using fun i p q => exists_bounded_factorial_multiple (h1 i p q)
   choose Z hOneLeZ2 dvd_of_hat_eq_zero using fun i p q => exists_bounded_factorial_multiple (h2 i p q)
   have hFactorialCastNeZero : (R.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.2 R.factorial_ne_zero

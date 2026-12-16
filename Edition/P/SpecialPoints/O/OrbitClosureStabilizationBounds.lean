@@ -34,7 +34,7 @@ theorem A_comp_A (i j R : ℕ) : A i (A j R) = A (i + j) R := (iterate_add_apply
 theorem le_iterate7 (j R : ℕ) : R ≤ A j R := id_le_iterate_of_id_le (fun x => (lt_ack_right 6 x).le) j R
 variable (defectIdeal : LatticeIndexBound) (adjugateTracePairing : complexEquivalenceExtension) (r : LocalPowers k C)
 include defectIdeal adjugateTracePairing r
-theorem minimalPrimes_bounded (b : ContainsSpecialLinear2 R) (c : Fintype.card κ ≤ R) (g : coeffBound2 R fun p : (κ → ℂ) × (κ → ℂ) => C p.1 p.2) (hd : d ≤ R) (hi : i ≤ R) (S : Set (κ → ℂ)) :
+theorem minimalPrimes_bounded (b : ScaleAtLeast65536 R) (c : Fintype.card κ ≤ R) (g : coeffBound2 R fun p : (κ → ℂ) × (κ → ℂ) => C p.1 p.2) (hd : d ≤ R) (hi : i ≤ R) (S : Set (κ → ℂ)) :
     (vanishingIdeal ℂ ((forwardInterior C)^[i] (boundedDegreeClosure k C S d))).minimalPrimes.ncard ≤ A 34 R ∧
       ∀ q ∈ (vanishingIdeal ℂ ((forwardInterior C)^[i] (boundedDegreeClosure k C S d))).minimalPrimes, q = Ideal.span {f ∈ q | f.totalDegree ≤ A 34 R} := by
   obtain ⟨a, e⟩ := exists_linear_equations (k := k) (C := C) S d
@@ -52,7 +52,7 @@ variable [Countable k] {B : ℕ → Set (κ → ℂ)} {O : Set (κ → ℂ)}
   (s : ∀ ρ, ∀ w ∈ B ρ, C w w ∧ (∃ b' : κ → k, w = algebraMap k ℂ ∘ b') ∧ ∀ y, C w y → y ∈ B (ρ + 1))
   (cn : ∀ Y : Set (κ → ℂ), (∀ y ∈ Y, ∀ y', C y y' → y' ∈ Y) → ∀ ρ, ∀ b ∈ B ρ, b ∈ Y → O ⊆ Y) (n : (B 0).Nonempty)
 include s cn n
-theorem subset_boundedDegreeClosure (m : ℕ) : ∀ R ρ, ContainsSpecialLinear2 R → Fintype.card κ ≤ R → (coeffBound2 R fun p : (κ → ℂ) × (κ → ℂ) => C p.1 p.2) → m * (A 70)^[m] R ≤ ρ →
+theorem subset_boundedDegreeClosure (m : ℕ) : ∀ R ρ, ScaleAtLeast65536 R → Fintype.card κ ≤ R → (coeffBound2 R fun p : (κ → ℂ) × (κ → ℂ) => C p.1 p.2) → m * (A 70)^[m] R ≤ ρ →
     (∀ w ∈ boundedDegreeClosure k C (B ρ) R, transcendenceRank k w < m) → O ⊆ boundedDegreeClosure k C (B ρ) R := by
   have hBMonotone : Monotone B := monotone_nat_of_le_succ fun ρ w h => (s ρ w h).2.2 w (s ρ w h).1
   have hBSubset : ∀ {ρ ρ' d}, ρ ≤ ρ' → B ρ ⊆ boundedDegreeClosure k C (B ρ') d := fun l w h => ⟨(s _ w h).1, fun _ _ z => z w (hBMonotone l h)⟩
@@ -77,7 +77,7 @@ theorem subset_boundedDegreeClosure (m : ℕ) : ∀ R ρ, ContainsSpecialLinear2
     · exact (cn Y y2 ρ x x1 hXSpec).trans (hYProperty.trans (iterate_subset i))
     exact fun w u => (ih (A 70 R) ρ (b.trans (le_iterate7 70 R)) (c.trans (le_iterate7 70 R)) (P.predicate_bound_mono g (le_iterate7 70 R)) (by omega) o u).imp_right
       fun a P l z => a P (l.trans (le_iterate7 70 R)) fun x e => z x (hBMonotone (Nat.le_add_right _ _) e)
-theorem growthBound_scale {ρ : ℕ} (b : ContainsSpecialLinear2 R) (c : Fintype.card κ < R) (g : coeffBound2 R fun p : (κ → ℂ) × (κ → ℂ) => C p.1 p.2) (l : R * (A 70)^[R] R ≤ ρ) :
+theorem growthBound_scale {ρ : ℕ} (b : ScaleAtLeast65536 R) (c : Fintype.card κ < R) (g : coeffBound2 R fun p : (κ → ℂ) × (κ → ℂ) => C p.1 p.2) (l : R * (A 70)^[R] R ≤ ρ) :
     O ⊆ boundedDegreeClosure k C (B ρ) R := subset_boundedDegreeClosure defectIdeal adjugateTracePairing r s cn n R R ρ b c.le g l fun w _ => (transcendenceRank_le_card w).trans_lt (Nat.cast_lt.2 c)
 
 end PureShimuraBounds2.M.OrbitVanishing

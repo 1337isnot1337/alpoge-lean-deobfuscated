@@ -13,11 +13,11 @@ namespace PureShimura2.normProduct
 open Matrix MvPolynomial
 
 variable {p : ℕ} (v : Place2 p) {D : Datum2} (C : D.ThetaFamilyData)
-def commonUnitTranslate (r m M : ℕ) (c : Vec2 D.n ℝ) (U : ShiftedBaseIndex D.n) : Prop := ∀ i f f', Control v C M i f → Control v C M i f' → (U = ⊤ → f' = f) →
+def commonUnitTranslate (r m M : ℕ) (c : Vec2 D.n ℝ) (U : RationalSubspace D.n) : Prop := ∀ i f f', Control v C M i f → Control v C M i f' → (U = ⊤ → f' = f) →
   (∃ y ∈ D.scheme_bound_of_auxiliary_inputs U c, LocalAlgebraicChart v C i y ∧ v.V.valuation (f y) = 1) → (∃ y ∈ D.scheme_bound_of_auxiliary_inputs U c, LocalAlgebraicChart v C i y ∧ v.V.valuation (f' y) = 1) →
   ∃ j α, IsBoundedIsogeny D D (r ^ j) α ∧ Eqv r m α 1 ∧ (∀ x ∈ U, α *ᵥ x ∈ U) ∧ (∀ a, (∀ x ∈ U, ad D.L ℚ a *ᵥ x = 0) → α *ᵥ a = a) ∧
     LocalAlgebraicChart v C i (translateWitt α c) ∧ v.V.valuation (f (translateWitt α c) * f' (translateWitt α c)) = 1
-structure ReductionSplitData (r m : ℕ) (c : Vec2 D.n ℝ) (𝔱 : ShiftedBaseIndex D.n) (δ : SquareMatrix D.n ℚ) : Prop extends DiagonalFrameData v C r m c 𝔱 δ where
+structure ReductionSplitData (r m : ℕ) (c : Vec2 D.n ℝ) (𝔱 : RationalSubspace D.n) (δ : SquareMatrix D.n ℚ) : Prop extends DiagonalFrameData v C r m c 𝔱 δ where
   level2 : ∀ M : ℕ, M.Coprime p → ∀ U, U = ⊤ ∨ isAdaptedTripleBlock c 𝔱 U → commonUnitTranslate v C r m (3 * M) c U
   red : ∀ y y', SubFamily v C 3 0 y y' ↔ ∃ i, LocalAlgebraicChart v C i y ∧ LocalAlgebraicChart v C i y' ∧
     ∀ j, v.V.valuation (C.θ 3 y j / C.θ 3 y i - C.θ 3 y' j / C.θ 3 y' i) < 1
@@ -49,7 +49,7 @@ structure HeckeAtlasData (δ : SquareMatrix D.n ℚ) (𝒜 : ∀ M, Set (Gaussia
           ∀ j, v.V.valuation (C.θ 3 y j) ≤ v.V.valuation ((π.map (Int.cast : ℤ → ℂ) *ᵥ C.θ 3 y) k)) ∧
     ∃ a ∈ 𝒜 3, ∃ i f, ThetaRatioCoordinates a i f ∧ IsUnit ((π.map (Int.cast : ℤ → a.R) *ᵥ f) 0) ∧
       ∀ k, a.t k * (π.map (Int.cast : ℤ → a.R) *ᵥ f) 0 = (π.map (Int.cast : ℤ → a.R) *ᵥ f) k.succ
-def AdmitsGradedScheme (S : Scheme2) : Prop := ∀ D c 𝔱, ContainsSpecialLinear2 D c 𝔱 → ∀ m : ℕ, 0 < m → ∃ (s : GradedPairingData) (l : ℕ) (H : Transfer4.WeightedLieData s.N l) (μ : Fin l → ℤ)
+def AdmitsGradedScheme (S : Scheme2) : Prop := ∀ D c 𝔱, IsAdaptedSelfCentralizingSubspace D c 𝔱 → ∀ m : ℕ, 0 < m → ∃ (s : GradedPairingData) (l : ℕ) (H : Transfer4.WeightedLieData s.N l) (μ : Fin l → ℤ)
   (r N₀ : ℕ) (f : Polynomial ℤ), s.L = H.L ∧ FiniteGrowthAlgebra.Std H ∧ (∀ i, ((s.w i : ℕ) : ℤ) = 1 - H.wt i ⬝ᵥ μ) ∧ r.Prime ∧ ¬ r ∣ 3 * m ∧
   0 < N₀ ∧ 3 * m * r ∣ N₀ ∧ f.Monic ∧ ∀ (p : ℕ) [Fact p.Prime], ¬ p ∣ N₀ → ∀ v : Place2 p, (∀ M ∈ coprimeLevelSet D.n p, IsFixedByInertia v (S.C D) M 0) ∧
     ((f.map (Int.castRingHom (ZMod p))).Splits → ∃ δ, ReductionSplitData v (S.C D) r (3 * m) c 𝔱 δ ∧

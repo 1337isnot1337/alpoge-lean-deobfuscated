@@ -16,7 +16,7 @@ namespace PureShimuraBounds2.ValuationMatrixBounds
 open Matrix PureShimura2 PureShimura2.L
 open Siegel2 (intMatrixToReal2 LaurentPoly)
 
-theorem cell_entry_bound {D : Datum2} {R : ℕ} (hR : ContainsSpecialLinear2 R) (hn : D.n ≤ R) {U : ShiftedBaseIndex D.n} {y : Vec2 D.n ℝ} {N : ℕ} {v : SquareMatrix D.n ℤ}
+theorem cell_entry_bound {D : Datum2} {R : ℕ} (hR : ScaleAtLeast65536 R) (hn : D.n ≤ R) {U : RationalSubspace D.n} {y : Vec2 D.n ℝ} {N : ℕ} {v : SquareMatrix D.n ℤ}
     {P : IntGL D.n} (hP : CellAssignment R P) (hr : D.IntegralChangeOfBasis P (1 / R) y) (o : D.TorsionMatrixCompatibility U y) (d : D.IsCellProjection U N v) (i j : Fin D.n) :
     |(v i j : ℝ)| ≤ (D.n : ℝ) ^ 2 * ((R : ℝ) * (A 1 R * ((D.n + 1) * N ^ 2)) * R) := by
   obtain ⟨hy, χ, w⟩ := hr

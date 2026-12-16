@@ -18,7 +18,7 @@ open hPowDiv2 (hasBoundedRepresentationData)
 def rowSchedule {X : Prop} {α : Type} {P : α → Prop} (_ : X → ∃ a, P a) := P
 def witnessRelation {X : Prop} {α β : Type} {P : α → β → Prop} (_ : X → ∃ a b, P a b) := P
 def ternaryWitnessPredicate {X : Prop} {α β γ : Type} {P : α → β → γ → Prop} (_ : X → ∃ a b c, P a b c) := P
-variable (S : Scheme2) (D D' : Datum2) (U₀ : ShiftedBaseIndex D.n) (shiftedIndexPrime : ShiftedBaseIndex D'.n) (n f R : ℕ)
+variable (S : Scheme2) (D D' : Datum2) (U₀ : RationalSubspace D.n) (shiftedIndexPrime : RationalSubspace D'.n) (n f R : ℕ)
 
 def frobeniusPrimeConst := rowSchedule fun h : E.BoundedFrobeniusPrime => h
 def fieldEnlargementConst := rowSchedule fun h : Siegel2.uniformHeightOrSubspace.FieldEnlargementBound => h
@@ -31,7 +31,7 @@ def exceptionalPrimeFieldCondition (r₀ : ℕ) [Fact r₀.Prime] := witnessRela
 def smallSectionVectors (C : ℕ) : Prop := ∀ x ∈ D.X, ∃ γ ∈ D.level2 3, ∀ U N, D.TorsionMatrixCompatibility U (act2 γ x) → D.PrimePowerOrbitLocalSpec U N →
   ∃ v, D.IsCellProjection U N v ∧ ∀ i j, |(v i j : ℝ)| ≤ (C * N ^ 2 : ℕ)
 def SizeAtMost2 : Prop := D.n ≤ R ∧ ∀ i j k, (D.L.c i j k).natAbs ≤ R
-def absoluteConstsBounded : Prop := ContainsSpecialLinear2 R ∧ (∃ c ≤ R, frobeniusPrimeConst c) ∧ ∃ c ≤ R, fieldEnlargementConst c
+def absoluteConstsBounded : Prop := ScaleAtLeast65536 R ∧ (∃ c ≤ R, frobeniusPrimeConst c) ∧ ∃ c ≤ R, fieldEnlargementConst c
 structure Support2 : Prop where
   selectionMatrix : boundedSubspaceWithPrime D U₀
   sz : SizeAtMost2 D R

@@ -99,11 +99,11 @@ theorem action_inv_cancel3 (γ : IntGL D.n) (y : Vec2 D.n ℝ) : act2 γ⁻¹ (a
     exact this
   rw [e, one_mulVec]
 
-theorem exists_coeffs_in_span (ch : FunctionalTranscendence.ThetaCoordinateChange D) (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility) {β : Fin (W.expTwoPiIDeriv D) → Vec2 D.n ℂ} (hβ : W.ExpansionTermIndex D β)
-    {ω : Fin (W.expTwoPiIDeriv D) → Fin ch.N → ℂ} (hω : ∀ a, ch.B *ᵥ ω a = β a) (z : Fin ch.N → ℂ) :
-    ∃ c : Fin (W.expTwoPiIDeriv D) → ℂ, z = ∑ b, c b • ω b := by
+theorem exists_coeffs_in_span (ch : FunctionalTranscendence.ThetaCoordinateChange D) (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility) {β : Fin (W.domainComplexDimension D) → Vec2 D.n ℂ} (hβ : W.ExpansionTermIndex D β)
+    {ω : Fin (W.domainComplexDimension D) → Fin ch.N → ℂ} (hω : ∀ a, ch.B *ᵥ ω a = β a) (z : Fin ch.N → ℂ) :
+    ∃ c : Fin (W.domainComplexDimension D) → ℂ, z = ∑ b, c b • ω b := by
   obtain ⟨li, hN⟩ := chart_preimages_linIndep_card ch hc ce hβ hω
-  let omegaLinearCombination : (Fin (W.expTwoPiIDeriv D) → ℂ) →ₗ[ℂ] (Fin ch.N → ℂ) := Fintype.linearCombination ℂ ω
+  let omegaLinearCombination : (Fin (W.domainComplexDimension D) → ℂ) →ₗ[ℂ] (Fin ch.N → ℂ) := Fintype.linearCombination ℂ ω
   have inj : Function.Injective omegaLinearCombination := by
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
     intro u hu
@@ -118,7 +118,7 @@ theorem clm_eq_sum_coords {N : ℕ} (L : (Fin N → ℂ) →L[ℂ] ℂ) (x : Fin
   rw [map_sum]
   exact Finset.sum_congr rfl fun i _ => by rw [map_smul, smul_eq_mul]
 
-theorem vanishing_order_recursion (ch : FunctionalTranscendence.ThetaCoordinateChange D) (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility) (analyticity_and_normal_sums : MixedShimura2.AnalyticUniformization.AnalyticityAndNormalSums) {β : Fin (W.expTwoPiIDeriv D) → Vec2 D.n ℂ}
+theorem vanishing_order_recursion (ch : FunctionalTranscendence.ThetaCoordinateChange D) (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility) (analyticity_and_normal_sums : MixedShimura2.AnalyticUniformization.AnalyticityAndNormalSums) {β : Fin (W.domainComplexDimension D) → Vec2 D.n ℂ}
     (hβ : W.ExpansionTermIndex D β) {f : Vec2 D.n ℝ → ℂ} (hf : D.IsHolomorphicAtIdentity f) {y : Vec2 D.n ℝ} (hy : y ∈ D.X) :
     Transfer4.IsAdaptedPoint D f y 0 ∧ ∀ j, Transfer4.IsAdaptedPoint D f y (j + 1) ↔ f y = 0 ∧ ∀ a, Transfer4.IsAdaptedPoint D (W.posDef_succ_smul_sub_of_form_le D (β a) f) y j := by
   obtain ⟨ω, hω⟩ := exists_chart_preimages ch hc ce hβ

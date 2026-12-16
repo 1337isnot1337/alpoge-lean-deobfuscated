@@ -16,7 +16,7 @@ theorem slotDegree {R : Type} [Monoid R] {φ ψ a b c : R} (h : φ * a = b * φ)
   rw [mul_assoc, h, ← mul_assoc, k, mul_assoc]
 theorem inv_semiconj {R : Type} [Monoid R] {χ : Rˣ} {a b : R} (h : χ.1 * a = b * χ.1) : χ⁻¹.1 * b = a * χ⁻¹.1 := by
   rw [Units.inv_mul_eq_iff_eq_mul, ← mul_assoc, h, Units.mul_inv_cancel_right]
-variable {D : Datum2} {g : ℕ} {y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : CoordinateFamily g} {i : MatrixFamily g ℚ} {c₁ c₂ c₃ : HasBoundedDuplicationModel y U ρ i}
+variable {D : Datum2} {g : ℕ} {y : Vec2 D.n ℝ} {U : RationalSubspace D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : CoordinateFamily g} {i : MatrixFamily g ℚ} {c₁ c₂ c₃ : HasBoundedDuplicationModel y U ρ i}
 section
 variable {K : Type} [Field K] [CharZero K] {φ ψ : MatrixFamily g K}
 theorem intertwines_one : IsIntertwiner2 c₁ c₁ (1 : MatrixFamily g K) := ⟨fun _ _ => by rw [one_mul, mul_one], fun _ _ => by rw [one_mul, mul_one]⟩

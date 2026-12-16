@@ -130,7 +130,7 @@ theorem exists_separated_family_in_ball (haStep : ArithmeticElementsLiftToSiegel
   omega
 theorem expTower (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (ch : FunctionalTranscendence.PeriodCoordinateTopology) (hDistLe6 : ThetaBaseExistence) (al : ThetaAlgebraicityFromTorsion) (n1 : hNPos4) (tensor2 : ModelDimensionFormula) (M0 : 0 < M) (hCubeMul : 3 ∣ M * l) :
     ∃ T : AuxiliaryBounds (boundedSubgroup o) (Vec2 D.n ℝ), T.Ω = D.X ∧ T.normFiltration = normFiltration o ∧ ∀ a, T.Γ a = DominatesLogIterates o (a + 1) ∧ T.F a = modularFormSet D (D.level2 (M * l ^ (a + 1))) ∧
-      T.IsIrreducibleClosed a T.Ω ∧ T.complexDimension2 a T.Ω = W.expTwoPiIDeriv D := by
+      T.IsIrreducibleClosed a T.Ω ∧ T.complexDimension2 a T.Ω = W.domainComplexDimension D := by
   obtain ⟨c, -⟩ := ch D
   have m0 : ∀ a, 0 < M * l ^ (a + 1) := fun a => Nat.mul_pos M0 (pow_pos integerLogHeight _)
   have base_ad_cube_mul_vec : ∀ a, 3 ∣ M * l ^ (a + 1) := fun a => hCubeMul.trans (mul_dvd_mul_left _ (dvd_pow_self _ a.succ_ne_zero))
@@ -187,9 +187,9 @@ theorem algRoot (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (ch : 
       rw [AuxiliaryBounds.approxClosure_iff, hFamilyBound2.closed_iff, (hTSpec a).2.1, t1]
       exact and_congr_right fun _ => forall₃_congr fun _ _ _ => ⟨fun ⟨f, ⟨k, p⟩, q⟩ => ⟨k, f, p, q⟩, fun ⟨k, f, p, q⟩ => ⟨f, ⟨k, p⟩, q⟩⟩
     exact ⟨(this _).2 s.1, s.2.1, fun Y Y' p q => s.2.2 Y Y' ((this _).1 p) ((this _).1 q)⟩
-  obtain ⟨K, hK⟩ : ∃ K, K = 2 * S.card * ((W.expTwoPiIDeriv D).factorial * (2 * w + 1) ^ W.expTwoPiIDeriv D) * Δ * M ^ D.n ^ 2 := ⟨_, rfl⟩
-  obtain ⟨C, hC⟩ : ∃ C, C = K + (4 * c₀ + 1) * D.n ^ 2 + W.expTwoPiIDeriv D ^ 2 + c₁ + 1 := ⟨_, rfl⟩
-  refine ⟨(l + (1 + 2 * w)) * C ^ (W.expTwoPiIDeriv D + 1), fun y v f B gy hf ⟨x, x1, hxEq⟩ hfBound => ?_⟩
+  obtain ⟨K, hK⟩ : ∃ K, K = 2 * S.card * ((W.domainComplexDimension D).factorial * (2 * w + 1) ^ W.domainComplexDimension D) * Δ * M ^ D.n ^ 2 := ⟨_, rfl⟩
+  obtain ⟨C, hC⟩ : ∃ C, C = K + (4 * c₀ + 1) * D.n ^ 2 + W.domainComplexDimension D ^ 2 + c₁ + 1 := ⟨_, rfl⟩
+  refine ⟨(l + (1 + 2 * w)) * C ^ (W.domainComplexDimension D + 1), fun y v f B gy hf ⟨x, x1, hxEq⟩ hfBound => ?_⟩
   obtain ⟨m, m1, hLtPow, base_ad_cube_mul_vec⟩ : ∃ m, 0 < m ∧ (v + w) * w + 1 < l ^ m ∧ l ^ m ≤ (v + 2) ^ (l + (1 + 2 * w)) := by
     refine ⟨_, Nat.succ_pos _, Nat.lt_pow_succ_log_self hTwoLeL _, ?_⟩
     have p : ∀ k, k + 1 ≤ (v + 2) ^ k := fun k => Nat.lt_pow_self (by omega)
@@ -202,7 +202,7 @@ theorem algRoot (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (ch : 
   refine Nat.pow_le_pow_right integerLogHeight (not_lt.1 fun lt => ?_)
   have hMono : Monotone fun i => m * C ^ i := fun _ _ e => Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by omega) e)
   obtain ⟨j, hjNe⟩ := hApprox.ne x (t1 ▸ x1)
-  obtain ⟨i, id, H⟩ := exists_level_card_bound hApprox (t2 ▸ fx) hS hOrbit6 (d := W.expTwoPiIDeriv D) (Δ := fun a => Δ * (M * l ^ (a + 1)) ^ D.n ^ 2) (ℓ := fun i => c₀ * (m * C ^ i + 1))
+  obtain ⟨i, id, H⟩ := exists_level_card_bound hApprox (t2 ▸ fx) hS hOrbit6 (d := W.domainComplexDimension D) (Δ := fun a => Δ * (M * l ^ (a + 1)) ^ D.n ^ 2) (ℓ := fun i => c₀ * (m * C ^ i + 1))
     (U := fun i => UniformBounds2 o h (m * C ^ i) B) (y := y) (fun a R d C Y e δ => hFamilyBound2.group_compatibility_of_lifts hModelInput9 (T.hFinMod a) R)
     (fun a => ⟨(hTSpec a).2.2.1, (hTSpec a).2.2.2, fun k f p => by_contra fun n => by
       rw [(hTSpec a).2.1] at p
@@ -225,18 +225,18 @@ theorem algRoot (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (ch : 
         exact Set.Subset.antisymm ((orbit_subset_orbit le_rfl (u.trans subset_gammaOrbit2)).trans (AuxiliaryBounds.gammaOrbit_subset_of_closed s.1)) u'
   obtain ⟨b, hb⟩ : ∃ b, b = m * C ^ i := ⟨_, rfl⟩
   have hmLeB : m ≤ b := hb ▸ Nat.le_mul_of_pos_right _ (pow_pos (by omega) _)
-  obtain ⟨b', e⟩ : ∃ b', b * C = (K + (2 * (c₀ * (b + 1)) + 1) * D.n ^ 2 + m * W.expTwoPiIDeriv D ^ 2 + b') + c₁ := by
-    obtain ⟨b', e⟩ := Nat.exists_eq_add_of_le (show K + (2 * (c₀ * (b + 1)) + 1) * D.n ^ 2 + m * W.expTwoPiIDeriv D ^ 2 + c₁ ≤ b * C by
+  obtain ⟨b', e⟩ : ∃ b', b * C = (K + (2 * (c₀ * (b + 1)) + 1) * D.n ^ 2 + m * W.domainComplexDimension D ^ 2 + b') + c₁ := by
+    obtain ⟨b', e⟩ := Nat.exists_eq_add_of_le (show K + (2 * (c₀ * (b + 1)) + 1) * D.n ^ 2 + m * W.domainComplexDimension D ^ 2 + c₁ ≤ b * C by
       have := Nat.mul_le_mul_right (D.n ^ 2) (show 2 * (c₀ * (b + 1)) + 1 ≤ b * (4 * c₀ + 1) by nlinarith)
-      have := Nat.mul_le_mul_right (W.expTwoPiIDeriv D ^ 2) hmLeB
+      have := Nat.mul_le_mul_right (W.domainComplexDimension D ^ 2) hmLeB
       have := Nat.le_mul_of_pos_left (K + c₁) (show 0 < b by omega)
       rw [hC]; nlinarith)
     exact ⟨b', by omega⟩
   have e' : m * C ^ (i + 1) = b * C := by rw [hb, pow_succ, mul_assoc]
   obtain ⟨α, a1, a2⟩ := e₁ _ B ((e'.trans e).ge.trans ((hMono (Nat.succ_le_succ id)).trans lt.le))
   refine (H _ α (by rwa [e', e]) (by rwa [(hTSpec 0).1])).not_gt ?_
-  calc _ = K * l ^ ((2 * (c₀ * (b + 1)) + 1) * D.n ^ 2) * ((v + w) * w + 1) ^ W.expTwoPiIDeriv D ^ 2 := by rw [hK, ← hb, mul_pow, pow_mul]; ring
-    _ < l ^ K * l ^ ((2 * (c₀ * (b + 1)) + 1) * D.n ^ 2) * (l ^ m) ^ W.expTwoPiIDeriv D ^ 2 := Nat.mul_lt_mul_of_lt_of_le
+  calc _ = K * l ^ ((2 * (c₀ * (b + 1)) + 1) * D.n ^ 2) * ((v + w) * w + 1) ^ W.domainComplexDimension D ^ 2 := by rw [hK, ← hb, mul_pow, pow_mul]; ring
+    _ < l ^ K * l ^ ((2 * (c₀ * (b + 1)) + 1) * D.n ^ 2) * (l ^ m) ^ W.domainComplexDimension D ^ 2 := Nat.mul_lt_mul_of_lt_of_le
       (Nat.mul_lt_mul_of_pos_right (Nat.lt_pow_self hTwoLeL) (by positivity)) (Nat.pow_le_pow_left hLtPow.le _) (by positivity)
     _ ≤ _ := by rw [← pow_mul, ← pow_add, ← pow_add]; exact Nat.pow_le_pow_right integerLogHeight (Nat.le_add_right _ _)
 

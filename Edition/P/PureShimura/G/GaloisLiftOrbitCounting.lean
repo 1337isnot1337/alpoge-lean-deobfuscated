@@ -17,7 +17,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hDivMulLe.GradedRelations
 open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.EntrywiseAnalyticAt.P PureShimura2.hDivMulLe.GaloisTransferData Siegel2.FrobeniusProjectiveFiltration MvPolynomial
-open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn norm2 FrameworkConditions expTwoPiIDeriv Int IsNondegenerate2 HasBoundedRepresentative IsBoundedAlgebraic)
+open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn norm2 FrameworkConditions domainComplexDimension Int IsNondegenerate2 HasBoundedRepresentative IsBoundedAlgebraic)
 open EntrywiseAnalyticAt (domainActionMatrix blockMinGram ProjectiveThetaImageInvariance)
 variable {D : Datum2} {Γ : Subgroup (IntGL D.n)} {γ : IntGL D.n} {l t : SquareMatrix D.n ℚ} {y : Vec2 D.n ℝ} {B k Y : ℕ} {f g : Vec2 D.n ℝ → ℂ}
 def GaloisLiftOrbitCount : Prop := uniformTransferStatementTop (degree19 := (PureShimuraBounds2.WeightedTensor.affineLineGrading 40)) (Sₜ := PureShimuraBounds2.WeightedTensor.KernelTestBounds.top) fun c D X _ t => ∀ Γ Y B, GradingRep D Γ Y → ∃ s : Finset (SquareMatrix D.n ℚ), s.card ≤ (X + Y + B + 2) ^ c ∧

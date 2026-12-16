@@ -61,7 +61,7 @@ namespace SupplementaryConsequences
 end SupplementaryConsequences
 namespace SupplementaryConsequences.B.Z
 end SupplementaryConsequences.B.Z
-namespace SupportingContext.ContainsSpecialLinear2
-end SupportingContext.ContainsSpecialLinear2
+namespace SupportingContext.HeightAndValuationLemmas
+end SupportingContext.HeightAndValuationLemmas
 namespace PureShimuraBounds2.K.SupportingConsequences.AdditionalContext
 end PureShimuraBounds2.K.SupportingConsequences.AdditionalContext

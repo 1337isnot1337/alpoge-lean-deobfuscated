@@ -17,7 +17,7 @@ open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result
 open MvPolynomial (eval)
 
 theorem exists_tower_bounded_line_constant (hAnalyticInput9 : AnalyticUniformization.ActionCocycleIdentities) (coveringMap_holds : AnalyticUniformization.CoverIsCoveringMap) (uniq : LiftUniqueness) (exists_int_lift_of_reduction : uniformHeightOrSubspace.AnalyticLiftStatement) (move : boundedWeightRealization) (two : DiagonalJoinBound) (scaleChain : BlockStatementFamily) (ch : BoundedFrobeniusPrime)
-    (R₀ : ℕ) (hR₀ : GrowthBounds.ContainsSpecialLinear2 R₀) : ∃ C : ℕ, C ≤ GrowthBounds.E 2 R₀ ∧ ∀ (G G' : ℕ) (d e : Type) [Fintype d] [Fintype e] (h : MvPolynomial d ℂ)
+    (R₀ : ℕ) (hR₀ : GrowthBounds.ScaleAtLeast65536 R₀) : ∃ C : ℕ, C ≤ GrowthBounds.E 2 R₀ ∧ ∀ (G G' : ℕ) (d e : Type) [Fintype d] [Fintype e] (h : MvPolynomial d ℂ)
     (S : Set (ParameterFiberPair G d e)) (Γ : Subgroup (SubFamily G)) (b o : d → ℂ) (ρ Y R : ℝ) (f : Point3 G → Point3 G') (π : Γ →* SubFamily G'),
     IsEquivariantSheetCover h S Γ → EquivariantPeriodMap S Γ f π R → ‖b‖ + Real.exp (C * Y ^ 3) * ‖o‖ ≤ R → (hPrimeCase h b o).Finite → (hPrimeCase h b o).Nonempty →
     IsWellSeparated (hPrimeCase h b o) ρ → 1 ≤ Y → ((hPrimeCase h b o).ncard : ℝ) ≤ Y → Real.exp (-Y) ≤ ρ → IsFiniteUpToGroup Y S Γ → (∃ q, (b, q) ∈ S) →
@@ -306,7 +306,7 @@ open Siegel2.IsKeyConsistent
 open MixedShimura2.Special2.MainReduction3 (imaginaryCornerShift ArcReductionData EffectiveSpecialAlgebraStatement)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
-theorem tower_bound_doubled_dimension {g r R₀ : ℕ} (hR₀ : GrowthBounds.ContainsSpecialLinear2 R₀) (hg : g ≤ R₀) (hr : r ≤ R₀) : IsSufficientlyLarge (g + g + (r + r)) (GrowthBounds.E 1 R₀) :=
+theorem tower_bound_doubled_dimension {g r R₀ : ℕ} (hR₀ : GrowthBounds.ScaleAtLeast65536 R₀) (hg : g ≤ R₀) (hr : r ≤ R₀) : IsSufficientlyLarge (g + g + (r + r)) (GrowthBounds.E 1 R₀) :=
   ⟨hR₀.E 1, (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 hg)
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 hr)

@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.matrixTracedHeight
 open Siegel2.FrobeniusProjectiveFiltration MvPolynomial
-open GrowthBounds (ContainsSpecialLinear2 slotDegree Le)
+open GrowthBounds (ScaleAtLeast65536 slotDegree Le)
 variable {ι σ τ γ ν F A : Type} [Field F] [CommRing A]
 
 abbrev Condition (Y : ℕ) (f : MvPolynomial ι ℤ) : Prop := HasPermutationExpansion f Y (2 ^ Y)
@@ -32,7 +32,7 @@ theorem mem_relative_tangent_iff [Fintype γ] [Fintype ν] {Y : ℕ} {κ : γ �
     v ∈ relativeTangent Y κ x ↔ Sum.elim (0 : γ → F) v ∈ tangentSpace3 Y (Sum.elim κ x) := Iff.rfl
 def Stab (X Z : ℕ) (z : ι → F) : Prop := ∀ (σ : Type) (I : σ → ι), Indep (z ∘ I) X → Indep (z ∘ I) Z
 structure HasLocalProductExpansion [Fintype ι] (X Y : ℕ) (z : ι → F) : Prop where
-  hundred_le_lam : ContainsSpecialLinear2 X
+  hundred_le_lam : ScaleAtLeast65536 X
   card : Fintype.card ι ≤ X
   le : slotDegree 4 X ≤ Y
   diagonal_equalizer_stable : Stab X (slotDegree 40 Y) z
@@ -133,7 +133,7 @@ theorem diagonal_equalizer_stable [Fintype ι] (z : ι → F) (a : ℕ) {P : ℕ
   have := key _ le_rfl
   omega
 
-theorem intStep [Fintype ι] (z : ι → F) (a : ℕ) {P : ℕ} (hP : ContainsSpecialLinear2 P) (l : Fintype.card ι ≤ P) :
+theorem intStep [Fintype ι] (z : ι → F) (a : ℕ) {P : ℕ} (hP : ScaleAtLeast65536 P) (l : Fintype.card ι ≤ P) :
     ∃ X, P ≤ X ∧ X ≤ slotDegree ((44 + a) * 2 ^ Fintype.card ι) P ∧ HasLocalProductExpansion X (slotDegree (4 + a) X) z := by
   obtain ⟨X, h1, h2, h3⟩ := diagonal_equalizer_stable z (44 + a) (le_trans (by norm_num) hP)
   exact ⟨X, h1, h2, hP.mono h1, l.trans h1, GrowthBounds.tower_mono_height (Nat.le_add_right 4 a) X, by

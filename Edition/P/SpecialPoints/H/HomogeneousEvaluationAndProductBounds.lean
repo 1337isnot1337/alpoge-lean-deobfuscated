@@ -18,7 +18,7 @@ open hBetaLe5 (HasBoundedProjectiveCoords fiberTranslationCentralizer complex_in
 open hDivMulLe.GradedRelations (mem_coefficientSpace_iff2 grading_rep)
 attribute [local irreducible] PureShimuraBounds2.A
 variable {g R : ℕ} {D : Datum2}
-theorem hScaledBound (relation_consequence_of_bounds : MinimalSubspaceSpanBound) {ρ π} (s : LinearGroup.IsSiegelModel (g := g) D ρ π) (exists_model_with_given_periods : ContainsSpecialLinear2 R) (nR : D.n ≤ R) (scaleMatReal : g ≤ R) (h1 : ∀ i, ReducedFourVertexData R (ρ (Pi.single i 1)))
+theorem hScaledBound (relation_consequence_of_bounds : MinimalSubspaceSpanBound) {ρ π} (s : LinearGroup.IsSiegelModel (g := g) D ρ π) (exists_model_with_given_periods : ScaleAtLeast65536 R) (nR : D.n ≤ R) (scaleMatReal : g ≤ R) (h1 : ∀ i, ReducedFourVertexData R (ρ (Pi.single i 1)))
     {τ} (m : τ ∈ siegelProof g) (c : fiberTranslationCentralizer D R (π τ)) : InputCodeIndex τ (A 30 R) := by
   obtain ⟨⟨hy, cm⟩, al⟩ := c
   choose K k1_2 using fun i => (s.2.2.1 (Pi.single i 1)).1 ⟨Pi.single i 1, funext fun j => by by_cases e : j = i <;> simp [matrixCentralizer, e]⟩
@@ -57,7 +57,7 @@ theorem hScaledBound (relation_consequence_of_bounds : MinimalSubspaceSpanBound)
 theorem homogeneous_eval_mem_mul_grade {κ : Type} {Λ k j} {s : Vec2 D.n ℝ → κ → ℂ} (h : ∀ i, (s · i) ∈ invariantFormsSubmodule Λ k) {P : MvPolynomial κ ℂ} (p : P.IsHomogeneous j) :
     (fun y => eval (s y) P) ∈ invariantFormsSubmodule Λ (k * j) := ⟨HasLocalProductExpansion.eval_poly_mem_holomorphic_growth (fun i => (h i).1) P, fun γ u y v =>
   (congrArg (eval · P) (funext fun i => (h i).2 γ u y v)).trans ((MixedShimura2.toFiltration_smul2 p _ (s y)).trans (by rw [pow_mul]))⟩
-theorem complexity_of_coordinate_product_map {σ τ : Type} [Fintype σ] [Fintype τ] {m : ℕ} (B : ContainsSpecialLinear2 R) (l : Fintype.card σ + Fintype.card τ ≤ R) (l₁ : m ≤ R)
+theorem complexity_of_coordinate_product_map {σ τ : Type} [Fintype σ] [Fintype τ] {m : ℕ} (B : ScaleAtLeast65536 R) (l : Fintype.card σ + Fintype.card τ ≤ R) (l₁ : m ≤ R)
     (l' : Fintype.card (τ × (Fin m → σ)) ≤ R) {Z : (τ × (Fin m → σ) → ℂ) → Prop} (z : coeffBound2 R Z) :
     coeffBound2 (A 1 (A 1 (A 1 R))) fun p : (σ → ℂ) × (τ → ℂ) => Z fun i => p.2 i.1 * ∏ l, p.1 (i.2 l) := by
   have n := lexKey_prod.le.trans l
@@ -68,7 +68,7 @@ theorem complexity_of_coordinate_product_map {σ τ : Type} [Fintype σ] [Fintyp
     simp only [ev, map_mul, map_prod, eval_X]
     rfl
   exact complex_invariant_mono (P.predicate_comp (standardProductBasis (standardProductBasis n)) (standardProductBasis (standardProductBasis (lexKey_pi.le.trans l'))) (P.eq_zero_of_zsmul_eq_zero (hundred_le_lam (hundred_le_lam B))) q (complex_invariant_mono z (standardProductBasis (standardProductBasis le_rfl)))) (AlgebraicHeight.iterate_le_A_one_of_large (hundred_le_lam (hundred_le_lam B)))
-theorem exists_mul_and_card_le {F : ℕ → ℕ} (hGrowth38 : MonotoneWithAckermannLowerBound F) (exists_model_with_given_periods : ContainsSpecialLinear2 R) {σ : Type} [Fintype σ] {k i w r m : ℕ} (_ : k ≤ R) (_ : i ≤ R) (_ : w ≤ R)
+theorem exists_mul_and_card_le {F : ℕ → ℕ} (hGrowth38 : MonotoneWithAckermannLowerBound F) (exists_model_with_given_periods : ScaleAtLeast65536 R) {σ : Type} [Fintype σ] {k i w r m : ℕ} (_ : k ≤ R) (_ : i ≤ R) (_ : w ≤ R)
     (c : Fintype.card σ ≤ R) (_ : r ≤ R) (_ : m ≤ R) : ∃ d, 1 + (k * i + w * (i * 1)) = d ∧ d ≤ F R ∧ (w + k) * d ≤ F R ∧
       Fintype.card σ + Fintype.card (Fin r) ≤ F R ∧ Fintype.card (Fin r × (Fin m → σ)) ≤ F R := by
   rw [Fintype.card_prod, Fintype.card_fun, Fintype.card_fin, Fintype.card_fin]
@@ -95,7 +95,7 @@ theorem combined_bound_of_structural_inputs (go : ZilberPink3.UniformThetaBounds
   obtain ⟨d, hd, hD1, hD2, c2, hFinite⟩ := exists_mul_and_card_le hGrowth38 (sd.1.trans (u R)) k1_2 hRelIndex hW c1 rr m1
   have hF4 : F (F R) ≤ F^[4] R := (u _).trans (u _)
   have u0 : R ≤ F (F R) := (u _).trans (u _)
-  have exists_model_with_given_periods : ContainsSpecialLinear2 (F^[4] R) := sd.1.trans (u0.trans hF4)
+  have exists_model_with_given_periods : ScaleAtLeast65536 (F^[4] R) := sd.1.trans (u0.trans hF4)
   have n0 : ∀ y ∈ D.X, (fun I : Fin m → LayeredIndex g M => H y * ∏ l, bound_of_combined_polynomial_families M (t y) (I l)) ≠ 0 := fun y o z => by
     obtain ⟨j, P, hPPos, p, n, -⟩ := hBounds.boundedCoannihilator y o
     exact n (by simpa [z, hPPos.ne'] using MixedShimura2.toFiltration_smul2 p 0 0)

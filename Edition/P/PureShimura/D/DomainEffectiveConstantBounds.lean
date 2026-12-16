@@ -18,7 +18,7 @@ open Matrix PureShimura2.L PureShimura2.LT PureShimura2.LT.A.K PureShimura2.Geom
 open Algebra (adjoin)
 open hPowDiv2 (hMem8)
 open GeometricPointStabilizers.SpecialPointTorsion (PolynomiallyBounded)
-theorem exists_discriminant_const_bound {sizeBound13 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 sizeBound13) (hScaledBound : CentralIdempotentDecomposition) (D : Datum2) (hn : D.n ≤ sizeBound13) (hk : (killingMatrix2 D.L ℤ).det.natAbs ≤ sizeBound13) : ∃ c ≤ PureShimuraBounds2.A 9 sizeBound13, PureShimuraBounds2.Setup6.discriminantConst D c := by
+theorem exists_discriminant_const_bound {sizeBound13 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 sizeBound13) (hScaledBound : CentralIdempotentDecomposition) (D : Datum2) (hn : D.n ≤ sizeBound13) (hk : (killingMatrix2 D.L ℤ).det.natAbs ≤ sizeBound13) : ∃ c ≤ PureShimuraBounds2.A 9 sizeBound13, PureShimuraBounds2.Setup6.discriminantConst D c := by
   classical
   obtain ⟨-, E, e1, e2, hDualPairing, hESpec⟩ := hScaledBound D
   have hc : ∀ T, (killingMatrix2 D.L ℤ).det.natAbs * (T ^ D.n * ((2 * T + 1) ^ D.n) ^ D.n) ≤ (T + 2) ^ ((killingMatrix2 D.L ℤ).det.natAbs + (D.n + 2 * D.n * D.n)) := fun T => by
@@ -81,7 +81,7 @@ namespace PureShimura2.EffectiveLieBound.hBOne
 open Matrix PureShimura2.L PureShimura2.LT PureShimura2.LT.A.K PureShimura2.GeometricPointStabilizers.R PureShimura2.hEAux7
 open Algebra (adjoin commute_of_mem_adjoin_self)
 open GeometricPointStabilizers (centralizerSet toFamily2)
-theorem exists_bound_of_containsSpecialLinear {sizeBound13 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 sizeBound13) (minLie : F.MinimalLieDomainProperties) (D : Datum2) (hn : D.n ≤ sizeBound13) (hk : (killingMatrix2 D.L ℤ).det.natAbs ≤ sizeBound13) : ∃ c ≤ PureShimuraBounds2.A 9 sizeBound13, PureShimuraBounds2.Setup6.analyticConst D c := by
+theorem exists_bound_of_containsSpecialLinear {sizeBound13 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 sizeBound13) (minLie : F.MinimalLieDomainProperties) (D : Datum2) (hn : D.n ≤ sizeBound13) (hk : (killingMatrix2 D.L ℤ).det.natAbs ≤ sizeBound13) : ∃ c ≤ PureShimuraBounds2.A 9 sizeBound13, PureShimuraBounds2.Setup6.analyticConst D c := by
   refine ⟨(D.n.factorial * (D.n * (D.n * D.n) + 1) ^ D.n).factorial * (killingMatrix2 D.L ℤ).det.natAbs, by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift exists_model_with_given_periods (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.segmentProfile exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.scale2 exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.toPoint2 exists_model_with_given_periods, mul_pos (Nat.factorial_pos _)
     (Int.natAbs_pos.2 fun z => killing_det_ne_zero (R := ℚ) D.mem ((Int.cast_det (killingMatrix2 D.L ℤ)).symm.trans (by rw [z, Int.cast_zero]))),
     fun U y a v d N P invLambdaPow realSquareMatrix hRangeSubset id p => ?_⟩
@@ -109,7 +109,7 @@ open Matrix Polynomial PureShimura2.L
 open Transfer4 (queryKey Lower2)
 open hPowDiv2 (hMem8)
 open hEAux7 (Val RationalPeriodMap)
-theorem exists_height_const_bound {sizeBound13 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 sizeBound13) (D : Datum2) (sz : PureShimuraBounds2.Setup6.SizeAtMost2 D sizeBound13) (R : ∃ C ≤ sizeBound13, PureShimuraBounds2.Setup6.smallSectionVectors D C) : ∃ c ≤ PureShimuraBounds2.A 12 sizeBound13, PureShimuraBounds2.Setup6.heightConst7 D c := by
+theorem exists_height_const_bound {sizeBound13 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 sizeBound13) (D : Datum2) (sz : PureShimuraBounds2.Setup6.SizeAtMost2 D sizeBound13) (R : ∃ C ≤ sizeBound13, PureShimuraBounds2.Setup6.smallSectionVectors D C) : ∃ c ≤ PureShimuraBounds2.A 12 sizeBound13, PureShimuraBounds2.Setup6.heightConst7 D c := by
   obtain ⟨C, _, R⟩ := R
   obtain ⟨_, hK⟩ := sz
   obtain ⟨K, _, hK⟩ : ∃ K ≤ sizeBound13, ∀ i j k, (D.L.c i j k).natAbs ≤ K := ⟨_, le_rfl, hK⟩
@@ -201,7 +201,7 @@ namespace PureShimura2.EffectiveLieBound
 open Matrix
 open Polynomial GeometricPointStabilizers.SpecialPointTorsion PureShimura2.L
 open Transfer4 (queryKey Lower2)
-theorem exists_domain_stabilizer_bound {sizeBound13 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 sizeBound13) (D : Datum2) (hn : D.n ≤ sizeBound13) (hTraceDescent : ∃ c ≤ sizeBound13, PureShimuraBounds2.Setup6.stabilizerConst (1 + D.n + D.n) c) : ∃ c ≤ PureShimuraBounds2.A 12 sizeBound13, PureShimuraBounds2.Setup6.normalizerConst D c := by
+theorem exists_domain_stabilizer_bound {sizeBound13 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 sizeBound13) (D : Datum2) (hn : D.n ≤ sizeBound13) (hTraceDescent : ∃ c ≤ sizeBound13, PureShimuraBounds2.Setup6.stabilizerConst (1 + D.n + D.n) c) : ∃ c ≤ PureShimuraBounds2.A 12 sizeBound13, PureShimuraBounds2.Setup6.normalizerConst D c := by
   obtain ⟨c, _, hTraceDescent⟩ := hTraceDescent
   obtain ⟨e1, he1⟩ : ∃ e, e = (c + 1) + c + (c + 1) * c := ⟨_, rfl⟩
   obtain ⟨e2, hExpDef⟩ : ∃ e, e = (c + 1) + (1 + e1) + c := ⟨_, rfl⟩

@@ -26,7 +26,7 @@ theorem growthBound_scale (g : MonotoneWithAckermannLowerBound F) (q : BoundedFo
     (∀ y, fiberTranslationCentralizer D (F (F B)) y → u y = 0) → ∀ y ∈ D.X, u y = 0 :=
   q.growthBound_scale (F B) (b.trans (le_apply_of_ground_relation g B)) _ k l u (subgroup_bound_mono (grading_rep lv m.1) (finiteIndex g (isBoundedDatum_mono3 q.sd b) m)) (mem_coeff_space_inf_level h)
 include hDistLe6 it ho
-theorem vanishing_of_bounds {η : Vec2 D.n ℝ → Fin r → ℂ} {f : Vec2 D.n ℝ → κ → ℂ} {𝒞 : Vec2 D.n ℝ → Prop} (p : 0 < M) (z : ContainsSpecialLinear2 Z)
+theorem vanishing_of_bounds {η : Vec2 D.n ℝ → Fin r → ℂ} {f : Vec2 D.n ℝ → κ → ℂ} {𝒞 : Vec2 D.n ℝ → Prop} (p : 0 < M) (z : ScaleAtLeast65536 Z)
     (l : r ≤ Z ∧ j ≤ Z ∧ Fintype.card κ ≤ Z) (W : HasLocalProductExpansion.LaurentPoly D M η w) (m : ∀ i, D.IsAutomorphicForm M (w * j) (f · i)) (d : Db D (w * j) f)
     (s : ∀ k ≤ w * j + w * j, ∀ u, D.IsAutomorphicForm M k u → (∀ y, 𝒞 y → u y = 0) → ∀ y ∈ D.X, u y = 0)
     (v : ∀ y, 𝒞 y → y ∈ D.X ∧ HasBoundedProjectiveCoords Z (η y) ∧ HasBoundedProjectiveCoords Z (f y)) : HasScaledHomogeneousExpansion D (flagWeightsSatisfy (A 4 Z)) j η f := by
@@ -74,7 +74,7 @@ theorem vanishing_of_bounds {η : Vec2 D.n ℝ → Fin r → ℂ} {f : Vec2 D.n 
   exact ⟨t⁻¹, fun i => normalize_permutation_endpoints (c i), inv_ne_zero t0, fun i => ⟨hm i, (polynomial_bound_of_coeff_bounds (fun μ => al (i, μ, ())) ((le_ack_six_of_scale_bound z _).trans (ack_iterate_mono_index2 (by omega) Z))).2,
     fun y q => (eq_inv_mul_iff_mul_eq₀ t0).2 (congrFun (ht y q) i).symm⟩⟩
 theorem kernel_test_holds (g : MonotoneWithAckermannLowerBound F) : FiniteFamilyFormExpansion F := fun D R q B b M w r η j κ _ f m l u v hv d v' => by
-  have z : ContainsSpecialLinear2 B := le_trans q.sd.1 b
+  have z : ScaleAtLeast65536 B := le_trans q.sd.1 b
   have a : B ≤ F (F B) := (le_apply_of_ground_relation g _).trans (le_apply_of_ground_relation g _)
   have a' := a.trans (le_apply_of_ground_relation g _)
   have : levelPowerOperator (hFrame7 z) w 0 := ⟨le_trans (by omega) l⟩

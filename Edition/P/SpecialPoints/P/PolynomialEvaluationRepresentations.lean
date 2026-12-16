@@ -23,7 +23,7 @@ theorem ValuationLowerBound2.eq (h : ValuationLowerBound2 R f) (h' : ValuationLo
   obtain ⟨Q, p', e'⟩ := h'
   rw [e a, e a', e' a, e' a']
   exact q P Q p p'
-theorem complex_invariant_exists (hComplexExt : K.complexEquivalenceExtension) (b : ContainsSpecialLinear2 R) (n : lexKey ℂ α ≤ R) (n' : lexKey ℂ β ≤ R) {S : α × β → Prop} (h : coeffBound2 R S) :
+theorem complex_invariant_exists (hComplexExt : K.complexEquivalenceExtension) (b : ScaleAtLeast65536 R) (n : lexKey ℂ α ≤ R) (n' : lexKey ℂ β ≤ R) {S : α × β → Prop} (h : coeffBound2 R S) :
     coeffBound2 (A 1 R) fun a => ∃ y, S (a, y) := fun w a w' a' q ⟨y, k⟩ => (hComplexExt α β R b n n' w a w' a' q y).imp fun _ e => h _ _ _ _ e k
 variable (n : lexKey ℂ α ≤ R) (l : 2 ≤ R)
 include n l
@@ -47,7 +47,7 @@ theorem ValuationLowerBound2.right_base_of_compatible_forms (k : N ≤ R) {c : �
   · simp only [poly_eq_sum, PureShimuraBounds2.ev, map_sum, map_mul, map_prod, map_pow, eval_C, eval_X] at e e' ⊢
     simp only [e, e']
 omit n l hWitness in
-theorem scaleParameter (he : K.polynomialMatrixDegreeBounds) (b : ContainsSpecialLinear2 R) {I : Ideal (MvPolynomial σ ℂ)} (h : I = Ideal.span {f ∈ I | f.totalDegree ≤ R}) (i : σ)
+theorem scaleParameter (he : K.polynomialMatrixDegreeBounds) (b : ScaleAtLeast65536 R) {I : Ideal (MvPolynomial σ ℂ)} (h : I = Ideal.span {f ∈ I | f.totalDegree ≤ R}) (i : σ)
     {B : MvPolynomial σ ℂ} (m : 1 - X i * B ∈ I) : ∃ B, B.totalDegree ≤ A 2 R ∧ 1 - X i * B ∈ I := by
   obtain ⟨k, hkBound, f, f1, f2⟩ := exists_bounded_generators_of_degree_le {f ∈ I | f.totalDegree ≤ R} fun f m => m.2
   obtain ⟨g, hg⟩ := Ideal.mem_span_range_iff_exists_fun.1 (f2 (h.le m))

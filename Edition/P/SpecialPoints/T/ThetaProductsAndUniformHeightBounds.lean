@@ -29,7 +29,7 @@ theorem hMax2 {κ : Type} [Fintype κ] (i₀ : κ) (x : κ → ℂ) : ∃ i, ‖
 theorem bounded_rat_cast_real {z : ℚ} (h : flagWeightsSatisfy Z z) : flagWeightsSatisfy Z (z : ℝ) := h.imp fun P u => ⟨u.1, u.2.1, u.2.2.1,
   (Polynomial.aeval_algHom_apply (Rat.castHom ℝ).toIntAlgHom z P).trans (by rw [u.2.2.2, map_zero])⟩
 def thetaPowerProducts (θ g : Vec2 D.n ℝ → Fin r → ℂ) (n : ℕ) (x : Vec2 D.n ℝ) (p : Fin r × Fin r) : ℂ := θ x p.1 ^ n * g x p.2
-theorem theta_power_products_bounded (B : ContainsSpecialLinear2 Z) (l : n ≤ Z) (a : HasBoundedProjectiveCoords Z (θ y)) (b : HasBoundedProjectiveCoords Z (g y)) : HasBoundedProjectiveCoords (A 2 Z) (thetaPowerProducts θ g n y) := by
+theorem theta_power_products_bounded (B : ScaleAtLeast65536 Z) (l : n ≤ Z) (a : HasBoundedProjectiveCoords Z (θ y)) (b : HasBoundedProjectiveCoords Z (g y)) : HasBoundedProjectiveCoords (A 2 Z) (thetaPowerProducts θ g n y) := by
   obtain ⟨a0, s, s0, a⟩ := a
   obtain ⟨base2, t, t0, b⟩ := b
   obtain ⟨i, u⟩ := Function.ne_iff.1 a0
@@ -55,7 +55,7 @@ theorem theta_power_products_height_dominated (W : HasLocalProductExpansion.Laur
   refine (b _).trans (mul_le_mul (le_abs_self C) ?_ (by positivity) (abs_nonneg C))
   rw [pow_mul]
   exact pow_le_pow_left₀ (by positivity) t j
-theorem height_bound_modular_action (overflow_le_bucket_capacity : PureShimura2.F.SpecialLieStructure) (map_arithmeticAction2 : PureShimura2.F.LieDomainTransportByIsomorphism) (frameworkInput : PureShimura2.F.SpecialPointCountabilityAndDensity) (z : ContainsSpecialLinear2 Z) (n : D.n ≤ Z) (h : D.EquivariantBasisChanges D α) (s : ReducedFourVertexData Z α) (c : fiberTranslationCentralizer D Z y) :
+theorem height_bound_modular_action (overflow_le_bucket_capacity : PureShimura2.F.SpecialLieStructure) (map_arithmeticAction2 : PureShimura2.F.LieDomainTransportByIsomorphism) (frameworkInput : PureShimura2.F.SpecialPointCountabilityAndDensity) (z : ScaleAtLeast65536 Z) (n : D.n ≤ Z) (h : D.EquivariantBasisChanges D α) (s : ReducedFourVertexData Z α) (c : fiberTranslationCentralizer D Z y) :
     fiberTranslationCentralizer D (A 1 Z) (modularAction D α y) := by
   obtain ⟨-, -, a, b, -⟩ := map_arithmeticAction2 D D _ _ y h (L.compatible_of_admissible (overflow_le_bucket_capacity D ⊤ y ⟨c.1.1, fun _ _ _ _ => trivial, fun _ _ => L.mem_realSpan_top⟩).2.2.2.2.1)
   exact ⟨((frameworkInput D).2.1 _ (action_mem_domain h c.1.1)).2 ((congrArg (D.hFinMod · _) b).trans (a.trans (((frameworkInput D).2.1 y c.1.1).1 c.1))),
@@ -66,7 +66,7 @@ theorem co (G : MonotoneWithAckermannLowerBound F) (nm : ExplicitInequalities2 F
     ⟨fun x => by simp, ⟨by rw [z, Matrix.mul_zero], c.1.2⟩, fun x _ => by rw [z, zero_mulVec, zero_add]; exact c.1.1⟩
   simp only [z, zero_mulVec, zero_add] at d
   have r := (nm.nm D M Z sd l).r
-  have B : ContainsSpecialLinear2 (F Z) := sd.1.trans (le_apply_of_ground_relation G Z)
+  have B : ScaleAtLeast65536 (F Z) := sd.1.trans (le_apply_of_ground_relation G Z)
   generalize (S.C D).θ M = θ at *
   have := everyAtom.complex_equivalence_extension.hcLe3 B
   have : levelPowerOperator (hcLe3 B) ((S.C D).r M) 0 := ⟨r⟩
@@ -135,7 +135,7 @@ theorem bounded_theta_product_expansions_of_setup (paired_bounds_of_height_and_g
   obtain ⟨n, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero bs.2.1.ne'
   have hLe := (u B).trans (u _)
   have hLeF := hLe.trans (u _)
-  have hSpecialLinear : ContainsSpecialLinear2 (F (F B)) := le_trans sd.1 hLe
+  have hSpecialLinear : ScaleAtLeast65536 (F (F B)) := le_trans sd.1 hLe
   have : levelPowerOperator (hFrame7 hSpecialLinear) n 0 := ⟨n.le_succ.trans hKSpec⟩
   have : levelPowerOperator (hFrame7 hSpecialLinear) k 0 := ⟨k1_2.trans hLe⟩
   have : levelPowerOperator (hFrame7 hSpecialLinear) ((S.C D).r M) 0 := ⟨N.r⟩
@@ -173,7 +173,7 @@ theorem uniform_theta_data_of_iterate_bound {H : ℕ → ℕ} (hH : ∀ x, F^[30
   have hTrans := (u _).trans l
   have l1 := (u _).trans hTrans
   have hTrans2 := (u _).trans l1
-  have exists_singleton_norm_lower_bound : ∀ x, ContainsSpecialLinear2 x → logT 3 x := fun x b => ⟨by decide, dvd_rfl, le_trans (by decide) b⟩
+  have exists_singleton_norm_lower_bound : ∀ x, ScaleAtLeast65536 x → logT 3 x := fun x b => ⟨by decide, dvd_rfl, le_trans (by decide) b⟩
   have s1 := isBoundedDatum_mono3 sd (u R)
   have N := nm.nm D 3 R sd (exists_singleton_norm_lower_bound R sd.1)
   obtain ⟨k, k1_2, bs⟩ := N.bs

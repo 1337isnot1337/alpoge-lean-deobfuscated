@@ -59,7 +59,7 @@ theorem eq_zero_of_zero_and_positive_weight (a : v ∈ wt L h 0) (b : v ∈ Fram
   rwa [(Submodule.mem_bot K).1 e1, sub_zero] at e2
 omit [CharZero K] in
 theorem mem_weightSpace_zero_iff : v ∈ wt L h 0 ↔ ad L K h *ᵥ v = 0 := End.mem_eigenspace_iff.trans (by simp)
-variable {D : Datum2} (𝔱 : ShiftedBaseIndex D.n) (K)
+variable {D : Datum2} (𝔱 : RationalSubspace D.n) (K)
 def adjoinAdImage : Subalgebra K (SquareMatrix D.n K) := adjoin K (ad D.L K '' (padicVal K '' (𝔱 : Set _)))
 variable {𝔱 K} {M N : SquareMatrix D.n K}
 theorem ad_mem_torusAlgebra {b} (m : b ∈ Submodule.span K (padicVal K '' (𝔱 : Set _))) : ad D.L K b ∈ adjoinAdImage K 𝔱 :=
@@ -139,7 +139,7 @@ theorem select_ex_mulVec (x : CentralizerExtensionData ι) {g} (u : g ∈ linear
       obtain ⟨f, rfl⟩ := h.lieCenter.ge (mem_centralizer_iff3.1 c)
       rw [h.select_mulVec_eq_smul, h.select_mulVec_eq_smul, h.stack, h.stack, mulVec_smul, mapMatrix_mulVec, mulVec_mulVec, mulVec_mulVec, mem_filtration_iff2.1 (map_mem_centralizer2 (padicAlgebraMap l) u) _ h.map_mem_and_idempotent.1]
 omit [Fact l.Prime] in
-theorem activeTorusProduct {s : SquareMatrix D₀.n F} (c : s * e = e * s) (a : harm D₀.L s) (o : IsOfFinOrder s) {𝔱 : ShiftedBaseIndex D₀.n} {x} (p : D₀.IsAdmissibleExtension 𝔱 x)
+theorem activeTorusProduct {s : SquareMatrix D₀.n F} (c : s * e = e * s) (a : harm D₀.L s) (o : IsOfFinOrder s) {𝔱 : RationalSubspace D₀.n} {x} (p : D₀.IsAdmissibleExtension 𝔱 x)
     (f : ∀ b ∈ 𝔱, s *ᵥ padicVal F b = padicVal F b) : ∃ t, P * hqMem3 F t = s * P ∧ D.Hom D t ∧ IsOfFinOrder t ∧ t ∈ linearCombo D.L ℚ ∧
       ∀ b ∈ 𝔱, t *ᵥ ι *ᵥ b = ι *ᵥ b := by
   obtain ⟨t, q⟩ := h.lt.exists_uniform_period_probe (s * P)

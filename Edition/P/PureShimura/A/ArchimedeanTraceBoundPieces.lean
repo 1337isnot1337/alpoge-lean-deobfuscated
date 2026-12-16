@@ -101,7 +101,7 @@ theorem entriesInField_one_sub_sum [Fintype ι] {π : ι → SquareMatrix n ℂ}
   sub_mem (by rw [one_apply]; split_ifs; exacts [one_mem _, zero_mem _]) (by rw [Matrix.sum_apply]; exact sum_mem fun k _ => a k i j)
 theorem conjTranspose_map_eq_transpose (t : shift_invariant_of_le F) {A : Matrix ι κ ℂ} (a : entriesInField F A) (σ : ℂ ≃+* ℂ) : (A.map σ)ᴴ = (A.map σ)ᵀ :=
   Matrix.ext fun i j => (t.2 _ (t.2 _ (a j i) σ).1 σ).2
-theorem tags_mem_degreeBlock_of_mem_reduce {U : ShiftedBaseIndex n} {x : Vec2 n ℝ} (a : x ∈ project2 U) : permutationTags x ∈ degreeBlock U :=
+theorem tags_mem_degreeBlock_of_mem_reduce {U : RationalSubspace n} {x : Vec2 n ℝ} (a : x ∈ project2 U) : permutationTags x ∈ degreeBlock U :=
   L.mem_rationalSpan_iff_forall_functional.2 fun φ => L.mem_real_span_iff_rho_add_central.1 a (φ ∘ₗ Complex.ofRealHom.toAddMonoidHom.toRatLinearMap)
 end
 

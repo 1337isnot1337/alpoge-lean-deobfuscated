@@ -173,7 +173,7 @@ theorem finite_chart_cover_implication : FiniteChartCoverImplication := by
     simp only [co, up, this]
   obtain ⟨-, -, 𝓗, hH, -, -, hAnalytic36, hpure⟩ := hMax2 g r
   let Ok : Finset (PreservesUpper g r (M * M)) × (archimedeanSum (g + r) → PreservesUpper g r M) × LayeredIndex g M × (Fin g → LayeredIndex g M) × (Fin r → LayeredIndex g M) →
-      Point3 (g + r) → Prop := fun i v => (ContainsSpecialLinear2 hcSpec i.1 ∧ up c₀ ∈ i.1 ∧ up (none, i.2.2.1) ∈ i.1) ∧
+      Point3 (g + r) → Prop := fun i v => (CoversThetaIndices hcSpec i.1 ∧ up c₀ ∈ i.1 ∧ up (none, i.2.2.1) ∈ i.1) ∧
     sym v ∈ nonvanishingLocus (siegelBlockMatrices g r) (co (M * M)) i.1 ∧ (mappedPoly M i.2.2.1 i.2.2.2.1 i.2.2.2.2 v).det ≠ 0 ∧
       Function.Injective (fderiv ℂ (fun y p => F.embed2 (co M) c₀ (sym y) (i.2.1 p)) v)
   have key : ∀ i : {i // ∃ v, Ok i v}, ∃ X : ThetaCoordinateChange g r M (M * M) c₀, ∀ v, Ok i.1 v → v ∈ X.U.Ω := by

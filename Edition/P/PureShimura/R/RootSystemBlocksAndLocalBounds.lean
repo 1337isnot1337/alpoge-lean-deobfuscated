@@ -118,7 +118,7 @@ def divisorCountBounds : Prop := ∀ k : ℕ, ∃ c : ℕ, ∀ N : ℕ, 0 < N �
 
 def IsIntegralWithDenom {a b : Type} (q : ℕ) (A : Matrix a b ℂ) : Prop := ∀ i, AllIntegral (((q : ℂ) • A) i)
 def entriesInField {a b : Type} (F : ComplexSubfield) (A : Matrix a b ℂ) : Prop := ∀ i j, A i j ∈ F
-structure firstRadius {D : Datum2} (x : Vec2 D.n ℝ) {𝔱 : ShiftedBaseIndex D.n} (δ : SquareMatrix D.n ℚ) (R : RootDecomposition D.L (degreeBlock 𝔱)) (F : ComplexSubfield) (q : ℕ) : Prop where
+structure firstRadius {D : Datum2} (x : Vec2 D.n ℝ) {𝔱 : RationalSubspace D.n} (δ : SquareMatrix D.n ℚ) (R : RootDecomposition D.L (degreeBlock 𝔱)) (F : ComplexSubfield) (q : ℕ) : Prop where
   pt : D.IsAdmissibleExtension 𝔱 x ∧ 0 < q ∧ Lie.IsSpecialPoint F
   pr : ∀ i, R.π i ∈ Algebra.adjoin ℂ {hMem8 δ} ∧ IsIntegralWithDenom q (R.π i) ∧ entriesInField F (R.π i) ∧ (∀ j, R.z i j ∈ F) ∧
     (R.π i).map star = R.π (R.conjIndex2 i) ∧ ∀ σ : ℂ ≃+* ℂ, ∃ j, (R.π i).map σ = R.π j
@@ -126,7 +126,7 @@ structure firstRadius {D : Datum2} (x : Vec2 D.n ℝ) {𝔱 : ShiftedBaseIndex D
 def BoundedDenominatorStatement : Prop := ∀ D : Datum2, isIrreducibleDatum D → ∃ c : ℕ, ∀ y U t (E : ℕ) x 𝔱 δ, DiagonalTorsion D y U t E x 𝔱 δ → ∃ (R : RootDecomposition D.L (degreeBlock 𝔱)) (q : ℕ),
   q ≤ (E + 2) ^ c ∧ firstRadius x δ R (.adjoin ℚ ((minpoly ℚ δ).rootSet ℂ)) q ∧ (minpoly ℚ δ).natDegree ≤ D.n ∧
     ∀ χ ∈ (minpoly ℚ δ).rootSet ℂ, IsIntegral ℤ (q * χ) ∧ ‖χ‖ = 1
-structure ProjectorTorusData (D : Datum2) (U 𝔱 : ShiftedBaseIndex D.n) (t : Vec2 D.n ℤ) (e ε : SquareMatrix D.n ℂ) (μ : Vec2 D.n ℂ) (w : GL (Fin D.n) ℂ) (q : ℕ) : Prop where
+structure ProjectorTorusData (D : Datum2) (U 𝔱 : RationalSubspace D.n) (t : Vec2 D.n ℤ) (e ε : SquareMatrix D.n ℂ) (μ : Vec2 D.n ℂ) (w : GL (Fin D.n) ℂ) (q : ℕ) : Prop where
   fa : ε * ε = ε ∧ ε * e = e ∧ ε ∈ lieCenter D.L ℂ ∧ ∀ ω ∈ lieCenter D.L ℂ, ∃ z : ℂ, ε * ω = z • ε
   mu : μ ∈ degreeBlock 𝔱 ∧ ε *ᵥ μ = μ ∧ residualTerm2 D.L 1 μ ∧ e *ᵥ μ ≠ 0 ∧ μ - e *ᵥ μ ∈ degreeBlock (hScaledBound D U t) ∧ hScaledBound D U t ≤ 𝔱
   ww : w ∈ G D.L ℂ ∧ w.1 * e = e ∧ (∀ a ∈ degreeBlock 𝔱, w ∈ smul_up_eq_self a) ∧ 0 < q ∧ IsIntegralWithDenom q w.1 ∧ IsIntegralWithDenom q w⁻¹.1 ∧

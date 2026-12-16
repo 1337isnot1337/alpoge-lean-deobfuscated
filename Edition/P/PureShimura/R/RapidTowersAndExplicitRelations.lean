@@ -165,9 +165,9 @@ theorem log_balanced_count_mono {β lam} {H H' : ℝ} (h : logBalancedWordCount 
   ⟨h.1, h.2.1, h.2.2.imp fun _ a => ⟨holomorphic_growth_mono a.1 l, fun y m => (a.2 y m).imp fun _ b =>
     ⟨b.1, fun i => W.CramerKernelSpan.mono (b.2.1 i) l', fun J => W.CramerKernelSpan.mono (b.2.2 J) l'⟩⟩⟩
 open MvPolynomial W in
-theorem wronskian_holomorphic_of_chart {β cd} (c : complementDigitSum D β cd) {s : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D + 1) → ℂ} (h : ∀ j, D.IsHolomorphicAtIdentity (s · j)) : D.IsHolomorphicAtIdentity (local_constancy_of_analytic_ring D β s) := by
-  have : local_constancy_of_analytic_ring D β s = ∑ τ : Equiv.Perm (Fin (expTwoPiIDeriv D + 1)), ((Equiv.Perm.sign τ : ℤ) : _ → ℂ) *
-      ∏ i, (Fin.cons (s · (τ i)) fun a => posDef_succ_smul_sub_of_form_le D (β a) (s · (τ i)) : Fin (expTwoPiIDeriv D + 1) → _ → ℂ) i := funext fun y => by
+theorem wronskian_holomorphic_of_chart {β cd} (c : complementDigitSum D β cd) {s : Vec2 D.n ℝ → Fin (domainComplexDimension D + 1) → ℂ} (h : ∀ j, D.IsHolomorphicAtIdentity (s · j)) : D.IsHolomorphicAtIdentity (local_constancy_of_analytic_ring D β s) := by
+  have : local_constancy_of_analytic_ring D β s = ∑ τ : Equiv.Perm (Fin (domainComplexDimension D + 1)), ((Equiv.Perm.sign τ : ℤ) : _ → ℂ) *
+      ∏ i, (Fin.cons (s · (τ i)) fun a => posDef_succ_smul_sub_of_form_le D (β a) (s · (τ i)) : Fin (domainComplexDimension D + 1) → _ → ℂ) i := funext fun y => by
     rw [local_constancy_of_analytic_ring, det_apply', Finset.sum_apply]
     refine Finset.sum_congr rfl fun τ _ => ?_
     rw [Pi.mul_apply, Finset.prod_apply]
@@ -178,7 +178,7 @@ theorem wronskian_holomorphic_of_chart {β cd} (c : complementDigitSum D β cd) 
   cases i using Fin.cases
   exacts [h _, c.holomorphic_derivation (h _) _]
 open MvPolynomial W in
-theorem induced_by_period_of_wronskian_ne_zero {β cd y} (c : complementDigitSum D β cd) {s : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D + 1) → ℂ} (h : ∀ j, D.IsHolomorphicAtIdentity (s · j)) (hy : y ∈ D.X) (h0 : local_constancy_of_analytic_ring D β s y ≠ 0) : IsNondegenerate2 D.X s := by
+theorem induced_by_period_of_wronskian_ne_zero {β cd y} (c : complementDigitSum D β cd) {s : Vec2 D.n ℝ → Fin (domainComplexDimension D + 1) → ℂ} (h : ∀ j, D.IsHolomorphicAtIdentity (s · j)) (hy : y ∈ D.X) (h0 : local_constancy_of_analytic_ring D β s y ≠ 0) : IsNondegenerate2 D.X s := by
   intro n
   induction n with
   | zero =>
@@ -197,7 +197,7 @@ theorem induced_by_period_of_wronskian_ne_zero {β cd y} (c : complementDigitSum
     have h2 := hP.sum_X_mul_pderiv
     simp only [h1, mul_zero, Finset.sum_const_zero] at h2
     exact (smul_eq_zero.1 h2.symm).resolve_left n.succ_ne_zero
-theorem exists_independent_coordinate_subset (monoElt : ModelChartReductionBridge) {Δ} (h : CoordinateRankEmbedding D M w z Δ) : ∃ I : Fin (W.expTwoPiIDeriv D + 1) → _, W.IsNondegenerate2 D.X fun y => z y ∘ I :=
+theorem exists_independent_coordinate_subset (monoElt : ModelChartReductionBridge) {Δ} (h : CoordinateRankEmbedding D M w z Δ) : ∃ I : Fin (W.domainComplexDimension D + 1) → _, W.IsNondegenerate2 D.X fun y => z y ∘ I :=
   let ⟨β, b⟩ := (monoElt D).1; let ⟨_, c⟩ := ex monoElt b
   (h.theta_tangent_eq_zero_of_proportional β b _ EntrywiseAnalyticAt.P.base_point_mem_domain).imp fun I n => induced_by_period_of_wronskian_ne_zero c (fun j => (h.coordForm (I j)).1.1) EntrywiseAnalyticAt.P.base_point_mem_domain n
 

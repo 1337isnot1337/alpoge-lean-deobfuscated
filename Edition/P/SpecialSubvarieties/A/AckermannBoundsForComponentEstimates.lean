@@ -16,16 +16,16 @@ noncomputable section
 namespace ShimuraComponentBounds.Approx4
 attribute [local irreducible] GrowthBounds.E GrowthBounds.slotDegree
 open PureShimuraBounds2 (MonotoneWithAckermannLowerBound flagWeightsSatisfy isBoundedDatum)
-open GrowthBounds (ContainsSpecialLinear2 E Le le_E)
+open GrowthBounds (ScaleAtLeast65536 E Le le_E)
 open GrowthBounds.U (A)
-theorem nested_ack_le_ack_14 {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (hF : ∀ R, PureShimuraBounds2.ContainsSpecialLinear2 R → F R ≤ ack 11 R) {s g₀ g' r R M b δ : ℕ} (hR : R = E 8 (F (F (s + 65536))))
+theorem nested_ack_le_ack_14 {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (hF : ∀ R, PureShimuraBounds2.ScaleAtLeast65536 R → F R ≤ ack 11 R) {s g₀ g' r R M b δ : ℕ} (hR : R = E 8 (F (F (s + 65536))))
     (l : g₀ + r ≤ R) (l' : g' ≤ R) (hM : M = (E 9 (g₀ + g' + 65536) + F R).factorial)
     (hb : b ≤ ((r + 0) * (r + 0) + 1) * M ^ (g₀ + g' + (g₀ + g'))) : ack 6 (F (ack 6 (ack 8 (F (ack 6 (δ + F (R + M)) + R + M) + M +
       (r + 0)) + (b + 65536)) + R + M) + F (R + M)) ≤ ack 14 (δ + s + 1) := by
   refine le_trans ?_ ((ack_le_ack (show 12 ≤ 13 by norm_num) ((lt_ack_right 10 _).le.trans ((PureShimuraBounds2.B.fin (δ + s)).trans
     ((ack_succ_right_le_ack_succ_left 12 _).trans (ack_le_ack (show 13 ≤ 13 + 1 by norm_num) le_rfl))))).trans_eq (ack_succ_succ 13 _).symm)
   obtain ⟨x, hx⟩ : ∃ x, δ + s + 65536 = x := ⟨_, rfl⟩
-  obtain ⟨hXLowerBound, d, t⟩ : ContainsSpecialLinear2 x ∧ δ ≤ x ∧ s + 65536 ≤ x := ⟨(Nat.le_add_left _ _).trans_eq hx, by omega, by omega⟩
+  obtain ⟨hXLowerBound, d, t⟩ : ScaleAtLeast65536 x ∧ δ ≤ x ∧ s + 65536 ≤ x := ⟨(Nat.le_add_left _ _).trans_eq hx, by omega, by omega⟩
   rw [hx]
   have f : ∀ {k a}, A 6 x k a → A 6 x (k + 1) (F a) := fun h => (g.mono h).trans ((hF _ (A.hundred_le_lam hXLowerBound)).trans (GrowthBounds.U.ack_le_ack_succ_of_le 11 le_rfl))
   have a0 : A 6 x 18 R := hR.trans_le (PureShimuraBounds2.B.iterated_step_bound hXLowerBound (f (f (A.pairSub (k := 0) t))) 8)

@@ -10,7 +10,7 @@ noncomputable section
 namespace PureShimura2.H.SubvarietyAssembly
 open Matrix Complex Filter Topology Metric Siegel2.AnalyticUniformization MixedShimura2.AnalyticUniformization PureShimura2.FunctionalTranscendence PureShimura2.L NormedSpace
 def SubvarietyIrreducibleCore : Prop := ForAllThetaBases fun D M _ _ θ => ∀ W, Siegel2.F.Subvariety2 D.X (Siegel2.F.coordForm θ) W →
-  ∃ (B : Set (Vec2 D.n ℝ)) (h : Vec2 D.n ℝ → ℂ) (U : ShiftedBaseIndex D.n), B ⊆ W ∧ h ∈ Siegel2.F.coordForm θ ∧ (∃ y ∈ W, h y ≠ 0) ∧
+  ∃ (B : Set (Vec2 D.n ℝ)) (h : Vec2 D.n ℝ → ℂ) (U : RationalSubspace D.n), B ⊆ W ∧ h ∈ Siegel2.F.coordForm θ ∧ (∃ y ∈ W, h y ≠ 0) ∧
     (∀ y ∈ W, h y ≠ 0 → y ∈ relfinrank_bounds_of_orbit_card (D.level2 M) B) ∧ D.IsAnalyticallyIrreducible B ∧
     (∀ y ∈ B, D.IsMinimalLie U y ∧ B ⊆ D.scheme_bound_of_auxiliary_inputs U y ∧ ∀ f, D.IsHolomorphicAtIdentity f → (∀ᶠ x in 𝓝[B] y, f x = 0) → ∀ x ∈ B, f x = 0) ∧
     ∃ Γ ≤ D.level2 M, ∃ 𝓡 : Subalgebra ℂ (Vec2 D.n ℝ → ℂ), (∀ γ ∈ Γ, ∀ y ∈ B, act2 γ y ∈ B) ∧ N.ComplexStructureProjections.HasPolynomialCoordinates 𝓡 permutationTags ∧

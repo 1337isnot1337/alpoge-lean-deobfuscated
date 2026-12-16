@@ -381,8 +381,8 @@ end MixedShimura2.growthMultiplier
 end
 namespace ZilberPink3.H
 open Siegel2 MixedShimura2 MixedShimura2.Special2 MixedShimura2.IsKeyConsistent
-open GrowthBounds (ContainsSpecialLinear2 slotDegree Le)
-theorem card_and_scale_le_tower {g M R : ℕ} (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) (hM : M ≤ R) : 80 ≤ slotDegree 3 R ∧ g ≤ slotDegree 3 R ∧ 8 * M ^ 2 ≤ slotDegree 3 R ∧
+open GrowthBounds (ScaleAtLeast65536 slotDegree Le)
+theorem card_and_scale_le_tower {g M R : ℕ} (hR : ScaleAtLeast65536 R) (hg : g ≤ R) (hM : M ≤ R) : 80 ≤ slotDegree 3 R ∧ g ≤ slotDegree 3 R ∧ 8 * M ^ 2 ≤ slotDegree 3 R ∧
     Fintype.card (LayeredIndex g M) ≤ slotDegree 3 R ∧ Fintype.card (SymplecticIndex g → Fin 2) ≤ slotDegree 3 R ∧ 80 * slotDegree 3 R ≤ slotDegree 5 R :=
   have a : 80 ≤ slotDegree 3 R := le_trans (by norm_num) (hR.slotDegree 3)
   have i : Le 1 R (Fintype.card (SymplecticIndex g)) := (Le.pairSub hg).card_fin2.card_sum2 (Le.pairSub hg).card_fin2

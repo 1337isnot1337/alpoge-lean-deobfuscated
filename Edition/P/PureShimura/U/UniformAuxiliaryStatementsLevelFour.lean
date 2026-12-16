@@ -62,7 +62,7 @@ def BoundedWeightDominatingSections : Prop := uniformDiscriminantStatement (degr
 theorem BoundedWeightDominatingSections.to_combined_input : BoundedWeightDominatingSections  → finiteCover  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance BoundedWeightDominatingSections.coe : Coe (BoundedWeightDominatingSections ) (finiteCover ) := ⟨BoundedWeightDominatingSections.to_combined_input⟩
-def SectionInterpolationVanishing : Prop := uniformDiscriminantStatement (degree19 := (PureShimuraBounds2.WeightedTensor.affineLineGrading 16)) (Sₜ := PureShimuraBounds2.WeightedTensor.KernelTestBounds.top) fun c D _ => ∀ M w (s : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D + 1) → ℂ), 0 < M → 3 ∣ M → 0 < w → (∀ i, D.IsAutomorphicForm M w (s · i)) →
+def SectionInterpolationVanishing : Prop := uniformDiscriminantStatement (degree19 := (PureShimuraBounds2.WeightedTensor.affineLineGrading 16)) (Sₜ := PureShimuraBounds2.WeightedTensor.KernelTestBounds.top) fun c D _ => ∀ M w (s : Vec2 D.n ℝ → Fin (domainComplexDimension D + 1) → ℂ), 0 < M → 3 ∣ M → 0 < w → (∀ i, D.IsAutomorphicForm M w (s · i)) →
   (∀ k f, D.IsAutomorphicForm M (w * k) f → Int D.X Set.univ k f s) → ∀ k, c * w ≤ k → ∀ y ∈ D.X, ∀ g, D.IsHolomorphicAtIdentity g → ∃ f, D.IsAutomorphicForm M k f ∧ Control D k f ∧
     f y = g y ∧ (∀ v, D.pm D.y₀ *ᵥ v = v → posDef_succ_smul_sub_of_form_le D v f y = posDef_succ_smul_sub_of_form_le D v g y) ∧
     ∀ x ∈ D.X, Siegel2.NonzeroScalarProportional (s x) (s y) → f x = 0 ∨ ∃ γ ∈ D.level2 M, x = act2 γ y
@@ -70,7 +70,7 @@ theorem SectionInterpolationVanishing.to_combined_input : SectionInterpolationVa
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance SectionInterpolationVanishing.coe : Coe (SectionInterpolationVanishing ) (DerivationFromBoundedRelations ) := ⟨SectionInterpolationVanishing.to_combined_input⟩
 def InvariantFormDimensionBound : Prop := ∀ D₀, isIrreducibleDatum D₀ → ∀ n, PureShimuraBounds2.WeightedTensor.ExponentVector ((PureShimuraBounds2.WeightedTensor.Condition D₀).conj2 (PureShimuraBounds2.WeightedTensor.Condition n)) (PureShimuraBounds2.WeightedTensor.affineLineGrading 48) PureShimuraBounds2.WeightedTensor.Condition fun (c : ℕ) => ∀ D ι X Γ Y k j (f : Fin j → Vec2 D.n ℝ → ℂ), isIrreducibleDatum D → D.n ≤ n → AdmissibleExtension D₀ D ι X X →
-  GradingRep D Γ Y → (∀ i, coefficientSpace D Γ 1 k (f i)) → LinearIndependent ℂ (fun i (y : D.X) => f i y) → j ≤ (X + 2) ^ c * Y * (k + 1) ^ expTwoPiIDeriv D
+  GradingRep D Γ Y → (∀ i, coefficientSpace D Γ 1 k (f i)) → LinearIndependent ℂ (fun i (y : D.X) => f i y) → j ≤ (X + 2) ^ c * Y * (k + 1) ^ domainComplexDimension D
 theorem InvariantFormDimensionBound.to_combined_input : InvariantFormDimensionBound  → coordinateDependenceTransfer  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance InvariantFormDimensionBound.coe : Coe (InvariantFormDimensionBound ) (coordinateDependenceTransfer ) := ⟨InvariantFormDimensionBound.to_combined_input⟩

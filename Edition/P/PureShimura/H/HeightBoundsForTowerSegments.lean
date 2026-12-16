@@ -83,7 +83,7 @@ section
 variable (loc : MixedShimura3.R.ValuationTowerBound) (wt : MixedShimura2.Special2.WeightedTensor) (z : zFamily C ζ) (G : ControlAssignment (Option (Fin (C.r 3)))) {Ψ : Finset G.K}
   {N e : ℕ} (hPos13 : 0 < N) (e0 : 0 < e) (hΨ : ∀ ψ ∈ insert 0 Ψ, ψ ∈ integralHull G.x) (hbStep : ∀ o, G.M * G.ξ o ∈ insert 0 Ψ) {c₀ : Fin (C.r 3)} {p₀}
   (x0 : p₀ ∈ D.X) (n₀ : C.θ 3 p₀ c₀ ≠ 0) (hj : ∀ o, G.j (G.ξ o) = o.elim ζ (embed2 (C.θ 3) c₀ p₀))
-  (E : RefinementWitness (C.r 3) (↥(insert 0 Ψ) ⊕ Fin G.n) ↪ Fin m) {X : ℕ} (hX : GrowthBounds.ContainsSpecialLinear2 X)
+  (E : RefinementWitness (C.r 3) (↥(insert 0 Ψ) ⊕ Fin G.n) ↪ Fin m) {X : ℕ} (hX : GrowthBounds.ScaleAtLeast65536 X)
   (sz : C.r 3 + m₀ + G.n + N + e + G.M + Ψ.card < X) (fr : residueSeparationBound C ζ m₀ X)
 include loc wt z hPos13 e0 hΨ hbStep x0 n₀ hj E hX sz fr
 theorem segment_outputs_of_tower_bound {c : ℕ} (hCEq9 : c = GrowthBounds.E 9 X) (t : Fin G.n → G.K) (scaleChain : ∀ ψ ∈ Ψ, Condition t (N * ψ) X) :
@@ -329,7 +329,7 @@ theorem secondary_branch_noninert_case (wt : MixedShimura2.Special2.WeightedTens
   have hRLeAThree := le_ack_iterate2 3 R
   have hAThreeCompLeANine : PureShimuraBounds2.A 3 (PureShimuraBounds2.A 3 R) ≤ PureShimuraBounds2.A 9 R := (le_ack_iterate2 3 _).trans_eq (by rw [A_comp_eq_add, A_comp_eq_add])
   generalize PureShimuraBounds2.A 3 R = R₁ at fr hRLeAThree hAThreeCompLeANine
-  have h₁ : GrowthBounds.ContainsSpecialLinear2 R₁ := le_trans hR.1 hRLeAThree
+  have h₁ : GrowthBounds.ScaleAtLeast65536 R₁ := le_trans hR.1 hRLeAThree
   have rR := hR.2.1.trans hRLeAThree
   obtain ⟨Y, hYEq2⟩ : ∃ Y, Y = GrowthBounds.E (20 * R₁ + 20) (GrowthBounds.E ((20 * R₁ + 20 + R₁ + 9) * (R₁ + 1)) R₁) := ⟨_, rfl⟩
   have hROneLeY : R₁ ≤ Y := hYEq2 ▸ (le_E _ _).trans (le_E _ _)

@@ -18,7 +18,7 @@ theorem fixed_on_adjoin_of_fixed_on_set (σ : ℂ ≃+* ℂ) {S : Set ℂ} (h : 
   | add x y _ _ a b => rw [map_add, a, b]
   | inv x _ a => rw [map_inv₀, a]
   | mul x y _ _ a b => rw [map_mul, a, b]
-theorem exists_galois_fixed_generator {b : ℕ} (h : ContainsSpecialLinear2 b) : ∃ ζ, flagWeightsSatisfy (A 1 b) ζ ∧ IsAlgebraic ℚ ζ ∧ ∀ σ : ℂ ≃+* ℂ, σ ζ = ζ ↔ IsTrivialOn b σ := by
+theorem exists_galois_fixed_generator {b : ℕ} (h : ScaleAtLeast65536 b) : ∃ ζ, flagWeightsSatisfy (A 1 b) ζ ∧ IsAlgebraic ℚ ζ ∧ ∀ σ : ℂ ≃+* ℂ, σ ζ = ζ ↔ IsTrivialOn b σ := by
   obtain ⟨-, -, ζ, a, i, e, -⟩ := everyAtom.kerFixedField b {z | flagWeightsSatisfy b z} h fun _ => id
   exact ⟨ζ, a, (i.tower_top (A := ℚ)).isAlgebraic, fun σ => ⟨fun s z m => fixed_on_adjoin_of_fixed_on_set σ (S := {ζ}) (fun x (q : x = ζ) => q ▸ s)
     (e.ge (IntermediateField.subset_adjoin _ _ m)), fun s => fixed_on_adjoin_of_fixed_on_set σ s (e.le (IntermediateField.mem_adjoin_simple_self _ _))⟩⟩

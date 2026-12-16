@@ -214,11 +214,11 @@ theorem logT.mul (h : logT j S a) (k : logT j S b) : logT (j + 1) S (a * b) := (
 theorem logT.add (h : logT j S a) (k : logT j S b) : logT (j + 1) S (a + b) :=
   (le_trans (by unfold logT at h k; nlinarith) (AlgebraicHeight.square_le_bound _)).trans_eq (Function.iterate_succ_apply' _ _ _).symm
 theorem logT.factorial_of_le (h : a ≤ S) : logT (j + 1) S a.factorial := ((factorial_le_tensorPow a).trans (tensor_pow_monotone h)).trans (ground_le_iterated_scale j _)
-theorem levelStepCount_le_ack {m : ℕ} (b : ContainsSpecialLinear2 S) (l : m ≤ S) : factorialDegreeBound2 m m * 5 * 4 ≤ A 1 S := by
+theorem levelStepCount_le_ack {m : ℕ} (b : ScaleAtLeast65536 S) (l : m ≤ S) : factorialDegreeBound2 m m * 5 * 4 ≤ A 1 S := by
   refine le_trans (?_ : logT 30 S _) (iterate_le_A_one_of_large b)
   unfold factorialDegreeBound2
-  unfold ContainsSpecialLinear2 at b
+  unfold ScaleAtLeast65536 at b
   repeat' first | exact logT.at (by omega) | exact logT.factorial_of_le l | apply logT.mul | apply logT.add
-theorem exists_bounded_choice (m S : ℕ) (b : ContainsSpecialLinear2 S) (l : m ≤ S) : ∃ c ≤ A 1 S, rowSchedule (fun h : symplecticPeriodRealization => h m) c := ⟨_, levelStepCount_le_ack b l, symplectic_realization_witness m⟩
+theorem exists_bounded_choice (m S : ℕ) (b : ScaleAtLeast65536 S) (l : m ≤ S) : ∃ c ≤ A 1 S, rowSchedule (fun h : symplecticPeriodRealization => h m) c := ⟨_, levelStepCount_le_ack b l, symplectic_realization_witness m⟩
 end
 end PureShimuraBounds2.SymplecticPeriods

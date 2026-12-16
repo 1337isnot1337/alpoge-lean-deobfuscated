@@ -52,12 +52,12 @@ def UltrafilterLinearApprox : Prop := ∀ (ι A : Type) [Fintype ι] (𝒰 : Ult
   (∀ᶠ y in (𝒰 : Filter A), ∀ i, |l y i - φ y i| ≤ C) ∧ ∀ m : ι → ℤ, ∑ i, |m i| ≤ 4 →
     (∑ i, m i * a i = 0 → ∀ y, ∑ i, m i * φ y i = 0) ∧
     (0 < ∑ i, m i * a i → Tendsto (fun y => ∑ i, m i * φ y i) (𝒰 : Filter A) atTop)
-structure Filtration2 (W : ℤ → ShiftedBaseIndex D.n) : Prop where
+structure Filtration2 (W : ℤ → RationalSubspace D.n) : Prop where
   anti : Antitone W
   extremes : ∃ b, W b = ⊥ ∧ W (-b) = ⊤
   monoElt : ∀ b c, ∀ x ∈ W b, ∀ x' ∈ W c, monoElt D ℚ x x' ∈ W (b + c)
   dual : ∀ b x, x ∈ W (-b) ↔ ∀ x' ∈ W (b + 1), x ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ x' = 0
-structure IteratedContraction (W : ℤ → ShiftedBaseIndex D.n) (y H : Vec2 D.n ℝ) (f : ℤ →₀ Vec2 D.n ℝ) : Prop where
+structure IteratedContraction (W : ℤ → RationalSubspace D.n) (y H : Vec2 D.n ℝ) (f : ℤ →₀ Vec2 D.n ℝ) : Prop where
   mem : y ∈ D.X ∧ H ∈ D.pp y
   inducedMap : ∀ b, ∀ x ∈ project2 (W b), monoElt D ℝ H x - (b : ℝ) • x ∈ project2 (W (b + 1))
   cmp : (f.sum fun _ x => x) = y ∧ ∀ b, monoElt D ℝ H (f b) = (b : ℝ) • f b
@@ -80,7 +80,7 @@ def scaledIntegralityTransitivity : Prop := ∀ (D : Datum2) (ι : Type) [Fintyp
   (∀ i, 0 < t i) → D.shift_invariant_of_le (I • permutationTags (∑ i, (-2 * (t i - 1)) • e i)) y
     (y + ∑ i, ((t i - 1) • e i + ((t i)⁻¹ - 1) • exceptionRateNNReal D y *ᵥ e i))
 def top {D : Datum2} (f : ℤ →₀ Vec2 D.n ℝ) (b : ℤ) : Vec2 D.n ℝ := f.sum fun c x => if b ≤ c then (-2 : ℝ) • x else 0
-def GlobalPositivityFromOnePoint : Prop := ∀ (D : Datum2) W y H f, Filtration2 D W → IteratedContraction D W y H f → ∃ (U : ℤ → ShiftedBaseIndex D.n) (η : ℝ), 0 < η ∧ Antitone U ∧
+def GlobalPositivityFromOnePoint : Prop := ∀ (D : Datum2) W y H f, Filtration2 D W → IteratedContraction D W y H f → ∃ (U : ℤ → RationalSubspace D.n) (η : ℝ), 0 < η ∧ Antitone U ∧
   (∀ x ∈ U 1, ∀ x' ∈ U 1, monoElt D ℚ x x' = 0 ∧ ∀ x'' ∈ U 1, ad D.L ℚ x * ad D.L ℚ x' * ad D.L ℚ x'' = 0) ∧
   (∀ b, 0 < b → top f b ∈ project2 (U b) ∧ ∀ z ∈ W 0, ∀ x ∈ U b, monoElt D ℚ z x ∈ U b) ∧ ∀ Y ∈ PointedCone.hull ℝ
     {N | ∃ b, 0 < b ∧ N ∈ project2 (U b) ∧ ‖N - top f b‖ < η}, ∀ Y' ∈ project2 (U 1), ‖Y'‖ < η → ∃ y', D.shift_invariant_of_le (I • permutationTags (Y + Y')) y y'

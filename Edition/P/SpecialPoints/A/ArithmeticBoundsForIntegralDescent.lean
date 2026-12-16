@@ -18,7 +18,7 @@ variable {R R' a b j x : ℕ} {F : ℕ → ℕ} {D : Datum2}
 theorem criterion_of_coordinate_denominators (h : a ≤ A j R) : a ≤ (x + 2) ^ A j R := h.trans (Nat.lt_pow_self (by omega)).le
 theorem le_shifted_pow_of_exponent_le {c : ℕ} (h : a ≤ (x + 2) ^ c) (l : c ≤ b) : a ≤ (x + 2) ^ b := h.trans (Nat.pow_le_pow_right (by omega) l)
 section
-variable (exists_model_with_given_periods : ContainsSpecialLinear2 R)
+variable (exists_model_with_given_periods : ScaleAtLeast65536 R)
 include exists_model_with_given_periods
 theorem le_triple_iterate_of_tower_bound (h : a ≤ GrowthBounds.E j R) (l : j ≤ 999 := by decide) : a ≤ A 3 R :=
   h.trans ((GrowthBounds.iterate_le_ack_five (lt_ack_right 5 R).le j).trans ((ack_le_ack (Nat.le_succ 5)

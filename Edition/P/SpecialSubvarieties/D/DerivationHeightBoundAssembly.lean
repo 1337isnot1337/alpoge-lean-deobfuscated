@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.matrixTracedHeight
 open Siegel2.FrobeniusProjectiveFiltration MvPolynomial Height
-open GrowthBounds (ContainsSpecialLinear2 slotDegree Le)
+open GrowthBounds (ScaleAtLeast65536 slotDegree Le)
 open MixedShimura2.Special2 (ComplexSubfield ht logRootDiscriminant2 LaurentPoly)
 open MixedShimura2.Special2.ResidueBox
 variable {γ ν : Type} [Fintype γ] [Fintype ν] {k : ComplexSubfield} [NumberField k] {X Y : ℕ} {κ : γ → k} {x : ν → k}
@@ -94,11 +94,11 @@ theorem survives (extendModuli : H.LinearFormsHeightBound (slotDegree 20)) (h : 
   linarith [mul_le_mul_of_nonneg_left q (Nat.cast_nonneg (α := ℝ) a), mul_le_mul_of_nonneg_left a1 a0,
     mul_le_mul_of_nonneg_left a2 a0, mul_le_mul_of_nonneg_left a3 a0]
 
-theorem four_mul_tower_mul_tower_le {K X : ℕ} (h : ContainsSpecialLinear2 X) : 4 * slotDegree K X * slotDegree 16 X ≤ slotDegree (4 + (K + 26)) X := by
+theorem four_mul_tower_mul_tower_le {K X : ℕ} (h : ScaleAtLeast65536 X) : 4 * slotDegree K X * slotDegree 16 X ≤ slotDegree (4 + (K + 26)) X := by
   refine (Le.mul (j := 13) (Le.mul (j := 12) .discriminant_estimates_le_bound (.pairSub (GrowthBounds.tower_mono_height (Nat.le_add_right K 16) X)))
     (.pairSub (GrowthBounds.tower_mono_height (Nat.le_add_left 16 K) X)) (h.slotDegree _)).trans_eq ?_
   rw [GrowthBounds.tower_comp]; congr 1; omega
-theorem nested_tower_expression_le {K X P c n : ℕ} (h : ContainsSpecialLinear2 X) (h2 : X ≤ slotDegree ((44 + (K + 26)) * 2 ^ c) P) (m : c ≤ n) :
+theorem nested_tower_expression_le {K X P c n : ℕ} (h : ScaleAtLeast65536 X) (h2 : X ≤ slotDegree ((44 + (K + 26)) * 2 ^ c) P) (m : c ≤ n) :
     1 + 2 * slotDegree K X * (slotDegree 20 (slotDegree (4 + (K + 26)) X) + 2 + X) ≤ slotDegree ((K + 99) * (2 ^ n + 1)) P := by
   have hTowerBound := (GrowthBounds.tower_mono_height (show K ≤ 4 + (K + 26) by omega) X).trans (GrowthBounds.exponent_le_slotDegree 20 _)
   have hTowerTrans := (GrowthBounds.exponent_le_slotDegree K X).trans hTowerBound
@@ -123,7 +123,7 @@ theorem height_le_of_absorption2 {l t d c h z k U T Y X : ℝ} (p1 : 0 ≤ l) (p
       mul_le_mul_of_nonneg_left (show 1 ≤ c + (l + t + d) by linarith) x0]
   linarith [mul_le_mul_of_nonneg_left c2 hK6]
 
-theorem height_comp_le_of_tangent_injective (extendModuli : H.LinearFormsHeightBound (slotDegree 20)) (hW : LaurentPoly k isGood t) {indexType4 : Type} [Fintype indexType4] (e : indexType4 → ν) {P n K : ℕ} (hP : ContainsSpecialLinear2 P)
+theorem height_comp_le_of_tangent_injective (extendModuli : H.LinearFormsHeightBound (slotDegree 20)) (hW : LaurentPoly k isGood t) {indexType4 : Type} [Fintype indexType4] (e : indexType4 → ν) {P n K : ℕ} (hP : ScaleAtLeast65536 P)
     (m : Fintype.card (γ ⊕ ν) ≤ n) (hnLeP : n ≤ P) (inj : ∀ v ∈ tangentSpace3 P (Sum.elim κ x), v ∘ Sum.map id e = 0 → v = 0)
     (h : ∀ X Y (B : ℝ), P ≤ X → HasLocalProductExpansion X Y (Sum.elim κ x) → heightBound12 (relativeTangent (slotDegree 4 X) κ x) x isGood B →
       ht κ + (logRootDiscriminant2 k + t + Module.finrank ℚ k) ≤ B → ht (x ∘ e) ≤ slotDegree K X * B) :

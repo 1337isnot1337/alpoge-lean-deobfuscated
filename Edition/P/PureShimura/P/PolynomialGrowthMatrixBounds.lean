@@ -76,7 +76,7 @@ theorem pairAd_apply (a b : Vec2 D.n ℝ) (z : SquareMatrix D.n ℝ) : DomainSiz
 theorem pairAd_sub (a b a' b' : Vec2 D.n ℝ) (z : SquareMatrix D.n ℝ) : DomainSizeBound (a - a') (b - b') z + DomainSizeBound a' b' z = DomainSizeBound a b z := by
   simp only [pairAd_apply, ad_sub]; noncomm_ring
 
-variable {U : ShiftedBaseIndex D.n} {y : Vec2 D.n ℝ} {N : ℕ} {v : SquareMatrix D.n ℤ} {γ : IntGL D.n}
+variable {U : RationalSubspace D.n} {y : Vec2 D.n ℝ} {N : ℕ} {v : SquareMatrix D.n ℤ} {γ : IntGL D.n}
 theorem isUnit_killingMatrix_det : IsUnit (killingMatrix2 D.L ℝ).det := (killing_det_ne_zero D.mem).isUnit
 theorem inv_twistedKilling_eq (h : y ∈ D.X) : (D.twistedKillingForm y)⁻¹ = -(twistMatrix D.L y * (killingMatrix2 D.L ℝ)⁻¹) := inv_eq_right_inv (by
   change -(killingMatrix2 D.L ℝ * twistMatrix D.L y) * _ = 1

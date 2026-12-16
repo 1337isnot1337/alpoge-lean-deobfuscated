@@ -43,8 +43,8 @@ theorem exists_complex_structure_commuting : ∃ i : Matrix (ι × Fin 2) (ι ×
     ext a b
     simpa using congrFun (congrFun h (a, 0)) (b, 0)
 end
-variable {D : Datum2} {y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n}
-structure pairConsistencyIndicator (y : Vec2 D.n ℝ) (U : ShiftedBaseIndex D.n) {ι : Type} [Fintype ι] [DecidableEq ι] (ρ : Vec2 D.n ℚ →ₗ[ℚ] Matrix ι ι ℚ)
+variable {D : Datum2} {y : Vec2 D.n ℝ} {U : RationalSubspace D.n}
+structure pairConsistencyIndicator (y : Vec2 D.n ℝ) (U : RationalSubspace D.n) {ι : Type} [Fintype ι] [DecidableEq ι] (ρ : Vec2 D.n ℚ →ₗ[ℚ] Matrix ι ι ℚ)
     (i S : Matrix ι ι ℚ) (J : Matrix ι ι ℝ) : Prop where
   inv_semiconj : D.IsMinimalLie U y
   inj : Set.InjOn ρ U
@@ -72,7 +72,7 @@ theorem pairConsistencyIndicator.exists_period {ι : Type} [Fintype ι] [Decidab
   · rw [t2, show BinaryPolynomial2.ext _ ℝ a = _ from x a, show Siegel2.toR _ = _ from E.map ℝ i, ← Set.image_pair, ← AlgHom.map_adjoin]
     exact ⟨J, h.mem a b c, rfl⟩
 
-theorem pre (w : WeylCompleteReducibility) (a2 : Siegel2.F.GaloisTransitivity) (overflow_le_bucket_capacity : F.SpecialLieStructure) (minLie : F.MinimalLieDomainProperties) {𝔢 : ShiftedBaseIndex D.n} (h : isAdmissible y U 𝔢) : ∃ m ≤ (D.n + 1) ^ D.n,
+theorem pre (w : WeylCompleteReducibility) (a2 : Siegel2.F.GaloisTransitivity) (overflow_le_bucket_capacity : F.SpecialLieStructure) (minLie : F.MinimalLieDomainProperties) {𝔢 : RationalSubspace D.n} (h : isAdmissible y U 𝔢) : ∃ m ≤ (D.n + 1) ^ D.n,
     ∃ ρ, ∃ i S S' : Matrix (Fin m × Fin 2) (Fin m × Fin 2) ℚ, ∃ J, Wi2 S ∧ Sᵀ = -S ∧ S' * S = 1 ∧ pairConsistencyIndicator y U ρ i S J := by
   obtain ⟨-, t, -, -, m₀, σ₀, s₀, i₀⟩ := h
   obtain ⟨m, hm, ρ, v₀, s, c, u⟩ := univ2 (fun _ => scaleFactor5.SpecialPointStructure.rational_of_galois_fixed a2) t

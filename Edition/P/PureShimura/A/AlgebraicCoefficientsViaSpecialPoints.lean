@@ -61,7 +61,7 @@ theorem weightedProductSum {κ : Type} [Fintype κ] {θ : Vec2 D.n ℝ → κ �
     (q : Q.IsHomogeneous k) : eval (θ x) Q = θ x i ^ k * eval (embed2 θ i x) Q :=
   (congrArg (eval · Q) (show θ x = θ x i • embed2 θ i x from _root_.funext fun _ => (mul_div_cancel₀ _ n).symm)).trans (TranscendenceData.toFiltration_smul2 q _ _)
 
-theorem exists_algebraic_projective_polynomials (hInput41 : holomorphicQuotientIsModular) (c : ThetaCoordinateChange D) (b : ContainsSpecialLinear2 D) {w r Δ g e : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} (E : CoordinateRankEmbedding D M w z Δ) (hNeZero56 : ∀ y ∈ D.X, z y ≠ 0)
+theorem exists_algebraic_projective_polynomials (hInput41 : holomorphicQuotientIsModular) (c : ThetaCoordinateChange D) (b : HasNonscalarAdjointCommutant D) {w r Δ g e : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} (E : CoordinateRankEmbedding D M w z Δ) (hNeZero56 : ∀ y ∈ D.X, z y ≠ 0)
     {A : Set _} {B : ℝ} (isFormula_set_eq : HolomorphicGrowth D M (2 * w) A) (hA : ∀ y ∈ A, D.sd y = 0 ∧ HasBoundedRepresentative B (z y)) {κ ι : Type} [Fintype κ] {θ : Vec2 D.n ℝ → κ → ℂ}
     (wt : HasLocalProductExpansion.LaurentPoly D M θ k) (al : ∀ x, D.IsSpecialPoint x → ∃ i, θ x i ≠ 0 ∧ ∀ j, flagWeightsSatisfy (embed2 θ i x j)) {G : ι → Vec2 D.n ℝ → ℂ} (g1 : ∀ J, D.IsAutomorphicForm M g (G J))
     (g2 : ∀ y ∈ D.X, ∃ J, G J y ≠ 0) (hComp10 : ∀ x, D.IsSpecialPoint x → ∀ I J, flagWeightsSatisfy (G I x / G J x)) (hWeight19 : w + g = k * e) :

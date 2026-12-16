@@ -28,7 +28,7 @@ theorem galois_witness_degree_of_height_bound {R : ℕ} {z : ℂ} (h : flagWeigh
   rw [eq_intCast, map_intCast, Complex.norm_intCast]
   have : |(P.coeff i : ℝ)| ≤ R := by exact_mod_cast c i
   linarith [Real.add_one_le_exp (R : ℝ)]
-theorem tower_bounds_le_A_one {R : ℕ} (b : ContainsSpecialLinear2 R) : R + 1 ≤ 2 ^ R ^ 3 ∧ 2 ^ R ^ 3 ≤ 2 ^ R ^ 7 ∧ 4 * 2 ^ R ^ 7 ≤ A 1 R :=
+theorem tower_bounds_le_A_one {R : ℕ} (b : ScaleAtLeast65536 R) : R + 1 ≤ 2 ^ R ^ 3 ∧ 2 ^ R ^ 3 ≤ 2 ^ R ^ 7 ∧ 4 * 2 ^ R ^ 7 ≤ A 1 R :=
   ⟨(tower_bound_chain b).1, (tower_bound_chain b).2.1, (tower_bound_chain b).2.2.trans (PureShimuraBounds2.N.hundred_le_lam R)⟩
 theorem two_mul_A_le_A_succ (k R : ℕ) : 2 * A k R ≤ A (k + 1) R := ((two_mul_le_double_pow _).trans (PureShimuraBounds2.N.hundred_le_lam _)).trans_eq (Function.iterate_succ_apply' _ k R).symm
 theorem A_monotone_level (R : ℕ) : Monotone (A · R) := monotone_nat_of_le_succ fun k => (Nat.le_mul_of_pos_left _ two_pos).trans (two_mul_A_le_A_succ k R)
@@ -70,7 +70,7 @@ theorem embedding6 (periodPoints2 : DomainPointsHaveHermitianLifts) : LiftCoeffH
     (fun i => .of_dist_le2 h (reindexRat _ _ (A 4 R) _ _ X (show 65536 ≤ _ by omega) (by rw [Fintype.card_fin]; omega) h (fun j => (congrArg (HasBoundedDenominator2 X) (f.pt.1 _)).mp (hf j 0 (by simp)))
       (periodPoints2 D C s K N g R fd b c scaleChain n υ hDataSpec hPairSpec x) i) (Function.iterate_add_apply _ 1 4 R).ge)
     (fun j ν l => .of_dist_le2 (b := 1) h ((pow_one X).symm ▸ hf j ν (by omega)) (by omega)) i ν (by omega)).outputMatrix h (by omega)
-theorem matrix_entry_bounds_of_series_coeff_bounds (s : TaggedSlotIndex) (d R : ℕ) (b : ContainsSpecialLinear2 R) (scaleChain : Small2 s.s.L R) (X : ℝ) (W : Vec2 s.s.N (MvPowerSeries (Fin d) ℂ)) (h : 2 ≤ X)
+theorem matrix_entry_bounds_of_series_coeff_bounds (s : TaggedSlotIndex) (d R : ℕ) (b : ScaleAtLeast65536 R) (scaleChain : Small2 s.s.L R) (X : ℝ) (W : Vec2 s.s.N (MvPowerSeries (Fin d) ℂ)) (h : 2 ≤ X)
     (u : ∀ i (ν : _ →₀ ℕ), ν.degree ≤ 3 → HasBoundedDenominator2 X ((W i).coeff ν)) : (∀ i j, HasBoundedDenominator2 (X ^ A 1 R) (M₁ W i j)) ∧ ∀ i j, HasBoundedDenominator2 (X ^ A 1 R) (M₂ W i j) := by
   have b' : 65536 ≤ R := b
   obtain ⟨r1, r2, hPowLe45⟩ := tower_bounds_le_A_one b

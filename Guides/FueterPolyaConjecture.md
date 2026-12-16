@@ -648,11 +648,111 @@ In the same way, `bombieri_lang_of_computable_bounds` obtains the atlas bounds f
 
 **Derivation hypothesis.** [`pairing_extension_input`](../Edition/P/Arithmetic/R/RationalPairingRadicalInputs.lean#L26-L28) has type `LogDerivativeIntegralityUnderAlgebraicity`, the input `w306930`. It applies `padic_bound_from_log_deriv_control`, traced above, to one control statement.
 
-That control statement is `algebraic_control_from_root_bounds` applied to three root estimates. They are the simple root bound, the separated root coefficient bound, and the nearest root critical point bound. Each estimate is cited by statement here.
+That control statement is `algebraic_control_from_root_bounds` applied to three root estimates. They are the simple root bound, the separated root coefficient bound, and the nearest root critical point bound. Each proof is traced below.
+
+**Simple root bound.** [`simple_root_log_derivative_bound`](../Edition/P/Vojta/S/SimpleRootLogDerivativeEstimate.lean#L61-L100) proves `valuationSubringPrinciple`
+([definition](../Edition/P/Vojta/V/ValuationExtensionAndJacobianBounds.lean#L28-L31)).
+Let $x$ be a root of $f$ with $x f'(x)\ne0$. Assume every weighted coefficient
+$a_jx^j$ has valuation at most $v(xf'(x))$, and every coefficient ratio
+$a_i/a_j$ has bounded logarithmic derivative. The conclusion is the same
+boundedness for $x$, including the strict clause when $v(x)=1$.
+
+The key identity is
+[`root_log_derivative_eq_neg_sum`](../Edition/P/Vojta/S/SimpleRootLogDerivativeEstimate.lean#L24-L59):
+$$Dx/x=-\sum_j \frac{D(a_j/a_k)}{a_j/a_k}\cdot\frac{a_jx^j}{xf'(x)}$$
+for any nonzero coefficient $a_k$. Differentiating $f(x)=0$ gives
+$f'(x)Dx+\sum_j Da_jx^j=0$
+([`derivation_eval_eq`](../Edition/P/Vojta/S/SimpleRootLogDerivativeEstimate.lean#L15-L22)).
+Writing each $Da_j$ through the ratio $a_j/a_k$ splits the sum in two. One
+part is a multiple of $\sum_j a_jx^j=f(x)$, so it vanishes. The other part
+is the displayed sum.
+
+For the bound, choose $k$ with $v(a_k)$ maximal. Each weight
+$a_jx^j/(xf'(x))$ then has valuation at most $1$ by hypothesis. Each ratio
+factor also has valuation at most $1$. The ultrametric sum bound gives the
+non-strict clause. For the strict clause, take $v(x)=1$. If
+$v(a_j/a_k)=1$, the strict hypothesis makes the ratio factor small. If not,
+maximality gives $v(a_j/a_k)<1$, and rewriting the weight as
+$(a_j/a_k)(a_kx^k/(xf'(x)))(x^j/x^k)$ shows the weight is small instead.
+Either way every term has valuation below $1$.
+
+**Separated root coefficient bound.** [`separated_root_coeff_bound`](../Edition/P/Vojta/S/SeparatedRootCoefficientEstimates.lean#L52-L56) proves `valuationRootStatement`
+([definition](../Edition/P/Vojta/V/ValuationExtensionAndJacobianBounds.lean#L33-L36)).
+If $v(x)\le v(x-y)$ for every $y$ in a multiset $R$, then every weighted
+coefficient of $(X-x)\prod_{y\in R}(X-y)$ has valuation at most
+$v(x\prod_{y\in R}(x-y))$.
+
+One linear factor is
+[`weighted_coeff_mul_linear_le`](../Edition/P/Vojta/S/SeparatedRootCoefficientEstimates.lean#L17-L34).
+If the weighted coefficients of $P$ are bounded by $c$, and $v(a),v(x)\le b$,
+then those of $(X-a)P$ are bounded by $bc$. The coefficient in degree
+$j+1$ is a difference of two terms. Each term is $x$ or $a$ times a weighted
+coefficient of $P$, so the ultrametric bound applies.
+
+Induction over $R$ is
+[`weighted_coeff_prod_linear_le`](../Edition/P/Vojta/S/SeparatedRootCoefficientEstimates.lean#L36-L50).
+Separation gives $v(y)\le v(x-y)$, since $y=x-(x-y)$ and $v(x)\le v(x-y)$.
+So each factor $X-y$ multiplies the bound by $v(x-y)$. The final factor
+$X-x$ multiplies it by $v(x)$. No characteristic or closedness hypothesis
+is used.
+
+**Nearest root critical point bound.** [`nearest_root_critical_point`](../Edition/P/Vojta/C/CriticalPointAtNearestRootDistance.lean#L120-L209) proves `ValuationSubringEstimate`
+([definition](../Edition/P/Vojta/V/ValuationExtensionAndJacobianBounds.lean#L38-L41)).
+In an algebraically closed field of characteristic zero, let $y_0\in R$ be a
+nearest root to $x$, meaning $v(x-y_0)\le v(x-y)$ for all $y\in R$ and
+$y_0\ne x$. Assume $O$ contains every rational. Then the derivative of
+$(X-x)\prod_{y\in R}(X-y)$ has a zero $a$ with $v(x-a)=v(x-y_0)$.
+
+Scale by $d=x-y_0$. Each ratio $e_y=d/(x-y)$ lies in $O$, and $e_{y_0}=1$.
+Form $G=X\prod_{y\in R}(1+e_yX)$ over $O$. Substituting $x+dX$ into the
+original polynomial gives a constant multiple of $G$
+([composition identity](../Edition/P/Vojta/C/CriticalPointAtNearestRootDistance.lean#L145-L163)).
+So a critical point of $G$ at valuation $1$ gives the required point
+$a=x+dt$.
+
+The residue polynomial of $G$ has degree at least two. The factor for $y_0$
+contributes $1+X$, since $e_{y_0}=1$, and the leading $X$ contributes the
+second degree
+([degree bound](../Edition/P/Vojta/C/CriticalPointAtNearestRootDistance.lean#L104-L116)).
+Rationals in $O$ make every nonzero natural a unit of $O$. Write $m$ for the degree of the residue polynomial. Its leading term survives differentiation, so the
+coefficient of $G'$ in degree $m-1$ has valuation exactly $1$. Also $G'$ has constant
+coefficient $1$ and all coefficients of valuation at most $1$.
+
+A root $t$ of $G'$ with $v(t)=1$ comes from
+[`exists_root_valuation_eq_one`](../Edition/P/Vojta/C/CriticalPointAtNearestRootDistance.lean#L43-L102).
+If no root had valuation $1$, the coefficient bounds would force every root
+to have valuation above $1$. Since the constant term is $1$, factoring over the roots would give
+$G'= \prod(1-a^{-1}X)$ with each $v(a^{-1})<1$.
+By [`prod_linear_coeffs_small`](../Edition/P/Vojta/C/CriticalPointAtNearestRootDistance.lean#L18-L41),
+every higher coefficient would have valuation below $1$. That contradicts
+the unit coefficient of $G'$. The chain rule for the composition identity
+then gives the critical point $a=x+dt$, and $v(x-a)=v(d)=v(x-y_0)$.
+
+**How the three estimates combine.** [`algebraic_control_from_root_bounds`](../Edition/P/Vojta/A/AlgebraicLogDerivativeControl.lean#L90-L185) (`P.M60172 84–179`) proves the control statement by strong induction on the degree $N$ of the minimal polynomial of $x$ over $K_0$. The three estimates are the hypotheses [`valuationSubringPrinciple`](../Edition/P/Vojta/V/ValuationExtensionAndJacobianBounds.lean#L28-L31), [`valuationRootStatement`](../Edition/P/Vojta/V/ValuationExtensionAndJacobianBounds.lean#L33-L36) and [`ValuationSubringEstimate`](../Edition/P/Vojta/V/ValuationExtensionAndJacobianBounds.lean#L38-L41). The case $x=0$ needs no candidates. Otherwise the minimal polynomial splits over the algebraically closed $M$ as $F=(X-x)\prod_{y\in R}(X-y)$, and $x\notin R$ because $F$ is separable.
+
+1. **A separated root** ([lines 114–124](../Edition/P/Vojta/A/AlgebraicLogDerivativeControl.lean#L114-L124)). Suppose $v(x)\le v(x-y)$ for every other root $y$. The candidates are the ratios of nonzero coefficients of $F$, which lie in $K_0$. [`log_derivative_bound_separated_root`](../Edition/P/Vojta/A/AlgebraicLogDerivativeControl.lean#L27-L42) then applies the first estimate. Its hypothesis $x F'(x)\ne0$ holds because $F'(x)=\prod_{y\in R}(x-y)$ ([lines 23–25](../Edition/P/Vojta/A/AlgebraicLogDerivativeControl.lean#L23-L25)), and the second estimate supplies the coefficient comparison $v(c_jx^{j})\le v(xF'(x))$.
+2. **A closer root** ([lines 125–141](../Edition/P/Vojta/A/AlgebraicLogDerivativeControl.lean#L125-L141)). Otherwise some root is closer to $x$ than $x$ is to $0$. Let $y_0$ be a nearest root. The third estimate gives a root $a$ of $F'$ with $v(x-a)=v(x-y_0)<v(x)$. Since $a$ is a root of the derivative of the minimal polynomial, its own minimal polynomial has degree below $N$, and so does that of every element of $K_0(a)$ ([lines 145–151](../Edition/P/Vojta/A/AlgebraicLogDerivativeControl.lean#L145-L151)). The induction hypothesis therefore gives candidates for $a$ and for each element of $K_0(a)$.
+3. **Recentring at $a$** ([lines 153–161](../Edition/P/Vojta/A/AlgebraicLogDerivativeControl.lean#L153-L161)). The shifted polynomial $G(X)=F(X+a)=(X-(x-a))\prod_{y\in R}(X-(y-a))$ has coefficients in $K_0(a)$ ([`linear_prod_comp_add_const`](../Edition/P/Vojta/A/AlgebraicLogDerivativeControl.lean#L81-L88)). Its root $x-a$ is separated, because $v(x-a)=v(x-y_0)\le v(x-y)=v((x-a)-(y-a))$. The candidate set for $x$ is the set for $a$ together with the sets for the coefficient ratios of $G$. Step 1 then bounds the logarithmic derivative of $x-a$ ([lines 166–185](../Edition/P/Vojta/A/AlgebraicLogDerivativeControl.lean#L166-L185)).
+4. **Back to $x$** ([`log_derivative_bound_of_close`](../Edition/P/Vojta/A/AlgebraicLogDerivativeControl.lean#L44-L68)). Write $Dx/x=\frac{D(x-a)}{x-a}\cdot\frac{x-a}{x}+\frac{Da}{a}\cdot\frac{a}{x}$. The first term has valuation below $1$ because $v(x-a)<v(x)$, and $v(a)=v(x)$, so the second has the valuation of $Da/a$. The ultrametric inequality gives both the bound and its strict form.
+
+Ratios with a zero coefficient need no candidate, since $0$ is bounded ([`coeff_ratio_bound_of_mem_support`](../Edition/P/Vojta/A/AlgebraicLogDerivativeControl.lean#L70-L79)).
 
 **Dichotomy hypothesis.** [`pairing_curve_input`](../Edition/P/Arithmetic/R/RationalPairingRadicalInputs.lean#L30-L34) has type `FunctionFieldIntegralDichotomy`. It applies `integral_dichotomy_from_basis_bounds`, traced above, to four inputs. The first is the derivation hypothesis just supplied, so the dichotomy proof receives it and discards it, as noted above.
 
-The other three inputs all come from `trace_dual_denominator_bounds`. It feeds the regular dual basis construction, with the two-chart integral basis existence as the other argument. It also serves directly as the trace dual criterion. And it feeds the differential basis properties construction. Those three constructions are cited by statement here.
+The other three inputs all come from `trace_dual_denominator_bounds`. It feeds the regular dual basis construction, with the two-chart integral basis existence as the other argument. It also serves directly as the trace dual criterion. And it feeds the differential basis properties construction. The regular dual basis construction and the differential basis properties construction are traced next.
+
+**The regular dual basis.** [`integral_basis_to_regular_dual_basis`](../Edition/P/Consequences/T/TwoChartRegularTraceDualBasis.lean#L63-L109) (`P.M35897 58–104`) proves the regular dual basis construction. For transcendental $t$, the two-chart existence statement gives basis data $\mathcal B$ with $\mathcal B.t=t$ and two expansions ([definition](../Edition/P/Consequences/C/CurveDifferentialsAndTaylorDeterminants.lean#L89-L93)). Every $f$ integral over $k[t]$ is $\sum_l c_l(t)\,\omega_l$, and every $f$ integral over $k[t^{-1}]$ is $\sum_l c_l(t^{-1})\,\omega_l/t^{d_l}$, with polynomials $c_l$. An index $(l,j)$ of `Index2` has $j<d_l-1$, so $j+2\le d_l$. It remains to show that each $s=t^j\,\mathrm{dual}_l$ is a regular differential coefficient.
+
+1. **Two charts suffice** ([`regular_differential_of_two_charts`](../Edition/P/Consequences/T/TwoChartRegularTraceDualBasis.lean#L19-L37)). A valuation subring containing $k$ contains $t$ or $t^{-1}$. The Leibniz rule for the inverse gives $s\,dt=-(t^2s)\,d(t^{-1})$. So it is enough that $s\,dt$ is regular at every such subring containing $t$, and that $-(t^2s)\,d(t^{-1})$ is regular at every one containing $t^{-1}$.
+2. **The finite chart** ([lines 73–86](../Edition/P/Consequences/T/TwoChartRegularTraceDualBasis.lean#L73-L86)). The trace dual criterion turns the first condition into $\mathrm{Tr}(sf)\in k[t]$ for every $f$ integral over $k[t]$. Its finiteness hypothesis comes from the basis $\omega$. Expanding $f$ and using $\mathrm{Tr}(\omega_{l'}\,\mathrm{dual}_l)=\delta_{l'l}$ gives $\mathrm{Tr}(t^j\,\mathrm{dual}_l\,f)=t^j c_l(t)$ ([`trace_basis_sum_mul_dual`](../Edition/P/Consequences/T/TwoChartRegularTraceDualBasis.lean#L39-L42)), which lies in $k[t]$.
+3. **The reciprocal chart** ([lines 87–109](../Edition/P/Consequences/T/TwoChartRegularTraceDualBasis.lean#L87-L109)). Since $t^{-1}$ is transcendental and $k(t^{-1})=k(t)$ ([`adjoin_inv_eq_adjoin`](../Edition/P/Consequences/T/TwoChartRegularTraceDualBasis.lean#L44-L49)), the criterion applies to $t^{-1}$ with coefficient $-t^2s$. The same duality gives the trace $-t^{2+j}c_l(t^{-1})/t^{d_l}$. Writing $d_l=j+2+n$, this is $-c_l(t^{-1})\,t^{-n}$ ([`simplify_reciprocal_chart_coeff`](../Edition/P/Consequences/T/TwoChartRegularTraceDualBasis.lean#L54-L57)), which lies in $k[t^{-1}]$. This is where $j+2\le d_l$ is used.
+
+**The differential basis properties.** [`differential_basis_of_trace_duality`](../Edition/P/Consequences/R/RegularDifferentialsFromTraceDuality.lean#L246-L267) (`P.M12838 241–262`) derives the five [differential basis properties](../Edition/P/Consequences/C/CurveDifferentialsAndTaylorDeterminants.lean#L101-L104) from the trace dual criterion, for any basis data $\mathcal B$ with parameter $t$. It is the converse of the construction just traced: there every $t^j\,\mathrm{dual}_l$ was shown regular, and here every regular coefficient is shown to be a combination of them.
+
+1. **Bijectivity** ([`bijective_smul_d_parameter`](../Edition/P/Consequences/R/RegularDifferentialsFromTraceDuality.lean#L229-L241)). The map $s\mapsto s\,dt$ is injective because the derivation $D$ of $\mathcal B$ has $Dt=1$, so applying the map it induces on differentials recovers $s$. It is surjective because $K$ has transcendence degree $1$ over $k$ ([`trdeg_eq_one_of_finite_dimensional_adjoin3`](../Edition/P/Arithmetic/R/RegularDifferentialViaUniformizer.lean#L21-L27)), so the differentials have the single basis vector $dt$ over $K$ ([`exists_pair_det_eq_vanishingProduct`](../Edition/P/Arithmetic/D/DifferentialsRankOneOverCurve.lean#L32-L62)).
+2. **Independence** ([`differential_coeffs_linearIndependent`](../Edition/P/Consequences/R/RegularDifferentialsFromTraceDuality.lean#L212-L227)). The powers of $t$ are independent over $k$ because $t$ is transcendental. The dual elements are independent over $k(t)$, since pairing a relation with $\omega_i$ under the trace isolates its $i$-th coefficient ([`trace_dual_linearIndependent`](../Edition/P/Consequences/R/RegularDifferentialsFromTraceDuality.lean#L21-L25)). So the products $t^j\,\mathrm{dual}_l$ are independent over $k$, and $\mathcal B.s$ is this family restricted along the injective map $(l,j)\mapsto(j,l)$.
+3. **Regular coefficients lie in the span** ([`regular_coeff_mem_span`](../Edition/P/Consequences/R/RegularDifferentialsFromTraceDuality.lean#L181-L195)). Write $s=\sum_l \mathrm{Tr}(s\,\omega_l)\,\mathrm{dual}_l$ ([`sum_trace_smul_dual_eq`](../Edition/P/Consequences/R/RegularDifferentialsFromTraceDuality.lean#L31-L39)). For regular $s$, [`exists_trace_polynomial_degree_bound`](../Edition/P/Consequences/R/RegularDifferentialsFromTraceDuality.lean#L145-L178) shows that each trace is $p(t)$ for a polynomial $p$ with $p=0$ or $\deg p+2\le d_l$. On the finite chart, $\omega_l$ is integral over $k[t]$ because the multiplication table has polynomial entries ([`omega_is_integral`](../Edition/P/Consequences/R/RegularDifferentialsFromTraceDuality.lean#L55-L62)), so the criterion puts the trace in $k[t]$. On the reciprocal chart, $\omega_l/t^{d_l}$ is integral over $k[t^{-1}]$ by the degree condition on the table ([`scaled_basis_isIntegral_inv`](../Edition/P/Consequences/R/RegularDifferentialsFromTraceDuality.lean#L77-L97)). Since $-(t^2s)\,d(t^{-1})=s\,dt$ is regular, the criterion at $t^{-1}$ gives $t^{2-d_l}p(t)=q(t^{-1})$ for a polynomial $q$. Reversing $q$ and comparing degrees, which uses that $t$ is transcendental, gives $\deg p+2\le d_l$ ([`natDegree_add_two_le_of_inv_chart`](../Edition/P/Consequences/R/RegularDifferentialsFromTraceDuality.lean#L99-L120)). Each term $p_i\,t^i\,\mathrm{dual}_l$ then has $i<d_l-1$, so it is a multiple of $\mathcal B.s(l,i)$.
+4. **The genus** ([lines 250–267](../Edition/P/Consequences/R/RegularDifferentialsFromTraceDuality.lean#L250-L267)). By surjectivity and step 3, every regular differential is $s\,dt$ for some $s$ in the span of $\mathcal B.s$. So the genus, the dimension of the regular differentials, is at most the size of `Index2`. When every $\mathcal B.s(a)$ is regular, the regular differentials are exactly the image of that span, and injectivity with step 2 gives equality.
 
 **Valuation and exceptional conditions.** The condition `w534333 O`
 ([`IsNontrivialWithTranscendentalResidue`](../Edition/P/Arithmetic/R/RationalPolynomialBijectionReductions.lean#L40-L42),

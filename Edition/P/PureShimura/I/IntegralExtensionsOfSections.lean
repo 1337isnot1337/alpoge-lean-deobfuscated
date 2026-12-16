@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hPowDiv2.J
 open Matrix Complex Filter Topology Metric HermitianTransfer.B PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.LinearGroup.Ab PureShimura2.heightSubmodule.P
-open PureShimura2.W (posDef_succ_smul_sub_of_form_le expTwoPiIDeriv Int IsNondegenerate2 isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData ExpansionTermIndex CoordinateRankEmbedding norm2 IsReduced2 approxClosure IsTrivialOn isLieEmbeddingWithBasepoint IsGenericPair reindexRat realSquareMatrix hasBoundedDenominator)
+open PureShimura2.W (posDef_succ_smul_sub_of_form_le domainComplexDimension Int IsNondegenerate2 isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData ExpansionTermIndex CoordinateRankEmbedding norm2 IsReduced2 approxClosure IsTrivialOn isLieEmbeddingWithBasepoint IsGenericPair reindexRat realSquareMatrix hasBoundedDenominator)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 open PureShimura2.LinearGroup.FunctionalRelations (aevalTower_aeval_scaled eval_mvPolynomial_mem)
 open PureShimura2.N.ComplexStructureProjections (analyticAtSubalgebra)
@@ -136,7 +136,7 @@ theorem hRankLe3 (h0 : E.GlobalSections2) {j k δ : ℕ} {x : Fin j → B} (li :
   exact exists_lift_embedding (FractionRing 𝔸) (FractionRing B) h0 li h
 end
 
-variable {D : Datum2} {w k : ℕ} {s : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D + 1) → ℂ}
+variable {D : Datum2} {w k : ℕ} {s : Vec2 D.n ℝ → Fin (domainComplexDimension D + 1) → ℂ}
 theorem exists_homogenized_domain (overflow_le_bucket_capacity : F.SpecialLieStructure) : ∃ (R : Type) (_ : CommRing R) (_ : IsDomain R) (_ : Algebra ℂ R) (hat : ℕ → relMatrix D → R)
     (ev : D.X → ℂ → R →ₐ[ℂ] ℂ), (∀ k f x t, ev x t (hat k f) = t ^ k * f.1 x) ∧ ∀ r, (∀ x t, ev x t r = 0) → r = 0 := by
   let ρ : relMatrix D →ₐ[ℂ] D.X → ℂ := Pi.algHom ℂ _ fun x => (Pi.evalAlgHom ℂ _ x.1).comp (relMatrix D).val
@@ -155,7 +155,7 @@ theorem exists_homogenized_domain (overflow_le_bucket_capacity : F.SpecialLieStr
       Polynomial.ext fun n => Subtype.ext (funext fun x => ?_)⟩
   have : r.map (e x) = 0 := Polynomial.funext fun t => by simpa using h x t
   exact (Polynomial.coeff_map (e x : ρ.range →+* ℂ) n).symm.trans (by rw [this]; rfl)
-local notation "𝔸" => MvPolynomial (Fin (expTwoPiIDeriv D + 1)) ℂ
+local notation "𝔸" => MvPolynomial (Fin (domainComplexDimension D + 1)) ℂ
 theorem exists_integral_extension_eval (overflow_le_bucket_capacity : F.SpecialLieStructure) (w0 : 0 < w) (m : ∀ i, (s · i) ∈ relMatrix D) (id : IsNondegenerate2 D.X s) : ∃ (B : Type) (_ : CommRing B) (_ : IsDomain B)
     (_ : Algebra ℂ B) (_ : Algebra 𝔸 B) (_ : IsScalarTower ℂ 𝔸 B) (_ : Algebra.IsIntegral 𝔸 B) (_ : FaithfulSMul 𝔸 B)
     (ev : D.X → ℂ → B →ₐ[ℂ] ℂ), (∀ a b, (∀ x t, ev x t a = ev x t b) → a = b) ∧ (∀ Q x t, ev x t (algebraMap 𝔸 B Q) = eval (t ^ w • s x) Q) ∧

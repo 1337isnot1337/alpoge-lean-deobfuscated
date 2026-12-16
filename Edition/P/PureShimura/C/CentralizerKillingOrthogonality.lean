@@ -14,7 +14,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LinearGroup.DomainOrbitGeometry
 open Matrix PureShimura2.L
-variable {D : Datum2} {x y z : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} {a : Vec2 D.n ℚ}
+variable {D : Datum2} {x y z : Vec2 D.n ℝ} {U : RationalSubspace D.n} {a : Vec2 D.n ℚ}
 theorem killing_orth_centralizer (d : D.shiftDerivation U = U) : ∀ a ∈ project2 U, ∀ z ∈ project2 (D.lieCenter U), bounded_generated_field_properties D a z = 0 := fun a m z c => by
   refine (toBilin'_apply' _ _ _).symm.trans ((realSpan_le_iff (W := LinearMap.ker (toBilin' (killingMatrix2 D.L ℝ) a))).2 (fun w k =>
     (toBilin'_apply' _ _ _).trans ((killing_symm _ _).trans (killing_orthogonal_extends_to_real_span (fun x hx => ?_) a m))) c)

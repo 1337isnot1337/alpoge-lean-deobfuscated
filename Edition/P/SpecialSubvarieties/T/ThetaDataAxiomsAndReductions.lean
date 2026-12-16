@@ -13,7 +13,7 @@ namespace ShimuraComponentBounds.IsProductDecomp
 open Matrix Complex PureShimura2 MixedShimura3 MixedShimura3.MixedDatum MvPolynomial Filter Topology
 open Siegel2 (CoordinateFamily NonzeroScalarProportional)
 open MixedShimura2 (co siegelBlockMatrices hSignSq PreservesUpper)
-open GrowthBounds (CoordDual E ContainsSpecialLinear2)
+open GrowthBounds (CoordDual E ScaleAtLeast65536)
 open PureShimura2.EntrywiseAnalyticAt (blockMinGram domainActionMatrix)
 
 def hDependsY {g r : ℕ} (T : CoordinateFamily (g + r)) : ℝ := ((MixedShimura2.tau2 T).map im).det
@@ -56,7 +56,7 @@ def IsHomogeneousOfDegree {A κ : Type} [Fintype κ] (X : Set A) (θ : A → κ 
   (∀ x ∈ X, ∀ x' ∈ X, ∀ s : ℂ, θ x' = s • θ x → u x' = s ^ k * u x) ∧ ∃ C : ℝ, ∀ x ∈ X, ‖u x‖ ≤ C * ‖θ x‖ ^ k
 def UniformlyHolds (Q : ∀ (n : ℕ) (D : ActionCompatibilityData n) (μ₀ : Vec2 n ℂ) (g r : ℕ) (B : MixedDatum g) (𝔲 : MixedShimura2.Sub r) (_ : CoordinateRankEmbedding D μ₀ r B 𝔲) (κ : Type) [Fintype κ],
     (B.P r → κ → ℂ) → Subgroup (IntGL n) → ℕ → Prop) : Prop :=
-  forAllCoordinateEmbeddings fun n D μ₀ g r B 𝔲 e => ∀ M (κ : Type) [Fintype κ] (t : _ → κ → ℂ) Λ Γ a a' j b 𝒥, ContainsSpecialLinear2 b → a ≤ b → a' ≤ b → j ≤ b → boundedWeightRepresentation e b →
+  forAllCoordinateEmbeddings fun n D μ₀ g r B 𝔲 e => ∀ M (κ : Type) [Fintype κ] (t : _ → κ → ℂ) Λ Γ a a' j b 𝒥, ScaleAtLeast65536 b → a ≤ b → a' ≤ b → j ≤ b → boundedWeightRepresentation e b →
     ModularFormData g r M a b → coefficientSpace B.D t Λ a' j b 𝒥 → Lw e M Λ Γ → Q n D μ₀ g r B 𝔲 e _ (stateAt (co M) t) Γ b
 def GaloisEquivThetaRatios : Prop := forAllCoordinateEmbeddings fun _ _ _ _ _ _ _ e => ∃ q s, BoundedCoefficients e q s
 def SiegelTestsExist : Prop := ∀ g M r R, ZilberPink3.logT 9 g M → ZilberPink3.layeredSizeAtMost g r M R → ∃ a ≤ E 1 R, ModularFormData g r M a (E 1 R)

@@ -23,12 +23,12 @@ variable {D : Datum2}
 
 theorem congruence_action_mem_domain {γ : IntGL D.n} (h : γ ∈ D.level2 3) {y : Vec2 D.n ℝ} (m : y ∈ D.X) : act2 γ y ∈ D.X :=
   reindex_eq_action γ y ▸ (isAutomorphism_of_congruence h).2.2.2 y m
-theorem derivation_bot_of_equivariant_map {α : SquareMatrix D.n ℚ} (a : D.EquivariantBasisChanges D α) {U : ShiftedBaseIndex D.n} (h : D.shiftDerivation U = ⊥) :
+theorem derivation_bot_of_equivariant_map {α : SquareMatrix D.n ℚ} (a : D.EquivariantBasisChanges D α) {U : RationalSubspace D.n} (h : D.shiftDerivation U = ⊥) :
     D.shiftDerivation (U.map α.mulVecLin) = ⊥ := by
   refine eq_bot_iff.2 (Submodule.span_le.2 ?_)
   rintro _ ⟨_, ⟨x, m, rfl⟩, _, ⟨x', m', rfl⟩, rfl⟩
   have e : ad D.L ℚ x *ᵥ x' = 0 := (Submodule.mem_bot ℚ).1 (h ▸ Submodule.subset_span ⟨x, m, x', m', rfl⟩)
-  change ad D.L ℚ (α *ᵥ x) *ᵥ (α *ᵥ x') ∈ (⊥ : ShiftedBaseIndex D.n)
+  change ad D.L ℚ (α *ᵥ x) *ᵥ (α *ᵥ x') ∈ (⊥ : RationalSubspace D.n)
   rw [mulVec_mulVec, ← a.2.2.1 x, ← mulVec_mulVec, e, mulVec_zero]
   exact Submodule.zero_mem _
 theorem congruence_action_preserves_point {γ : IntGL D.n} (h : γ ∈ D.level2 3) {x : Vec2 D.n ℝ} (c : D.IsSpecialPoint x) : D.IsSpecialPoint (act2 γ x) := by
@@ -39,7 +39,7 @@ theorem congruence_action_preserves_point {γ : IntGL D.n} (h : γ ∈ D.level2 
   change D.shiftDerivation (D.partner (realMatrix (queryKey γ) *ᵥ x)) = ⊥
   rw [m]
   exact derivation_bot_of_equivariant_map a c.2
-theorem bracket_eq_zero_of_mem_point_space {y : Vec2 D.n ℝ} (c : D.IsSpecialPoint y) {U : ShiftedBaseIndex D.n} (a : D.IsAdmissibleExtension U y)
+theorem bracket_eq_zero_of_mem_point_space {y : Vec2 D.n ℝ} (c : D.IsSpecialPoint y) {U : RationalSubspace D.n} (a : D.IsAdmissibleExtension U y)
     (hU : ∀ x ∈ U, ∀ x' ∈ U, ad D.L ℚ x *ᵥ x' ∈ D.partner y) : ∀ x ∈ U, ∀ x' ∈ U, ad D.L ℚ x *ᵥ x' = 0 := by
   have le : D.partner y ≤ U := sInf_le ⟨a.2.1, a.2.2⟩
   have hYMem : y ∈ project2 (D.partner y) := (admissible_minimal_subspace c.1).2.2
@@ -114,7 +114,7 @@ theorem exists_bounded_congruence_translate {F : ℕ → ℕ} (g : MonotoneWithA
     change ad D.L ℚ (castMap2 γ *ᵥ u) *ᵥ (castMap2 γ *ᵥ w) = 0
     rw [mulVec_mulVec, ← hom u, ← mulVec_mulVec, exists_fourth_roots u hu w hw, mulVec_zero]
   have hResult := ((hSignSq D _ (U.map (castMap2 γ).mulVecLin) (U.map (castMap2 γ).mulVecLin) sl).2.2.2 hMappedBound2).2.2.2.2.1 _ hPoint hLe
-  have Q : ContainsSpecialLinear2 (F (F R)) := (s.1.trans (le_apply_of_ground_relation g R)).trans (le_apply_of_ground_relation g _)
+  have Q : ScaleAtLeast65536 (F (F R)) := (s.1.trans (le_apply_of_ground_relation g R)).trans (le_apply_of_ground_relation g _)
   have hRLe : R ≤ A 0 (F (F R)) := (le_apply_of_ground_relation g R).trans (le_apply_of_ground_relation g _)
   have r2 : R ^ 2 ≤ A 1 (F (F R)) := scale2 Q hRLe (constantLift Q (by decide))
   have hBoundTwo : F (F R) * R ^ 2 ≤ A 2 (F (F R)) := segmentProfile Q (standardProductBasis le_rfl) (up r2)

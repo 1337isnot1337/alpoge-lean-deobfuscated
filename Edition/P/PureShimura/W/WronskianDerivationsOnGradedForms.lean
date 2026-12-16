@@ -14,7 +14,7 @@ noncomputable section
 namespace PureShimura2.Auxiliary56
 open MvPolynomial Classical
 open GeometricPointStabilizers (isAutomorphicOfWeight GradingRep)
-open W (GaussianRayAgreement ExpansionTermIndex local_constancy_of_analytic_ring posDef_succ_smul_sub_of_form_le expTwoPiIDeriv IntegralBoundedRelation CoordinateRankEmbedding IsBoundedAlgebraic scaledOrbitSet HasBoundedRepresentative)
+open W (GaussianRayAgreement ExpansionTermIndex local_constancy_of_analytic_ring posDef_succ_smul_sub_of_form_le domainComplexDimension IntegralBoundedRelation CoordinateRankEmbedding IsBoundedAlgebraic scaledOrbitSet HasBoundedRepresentative)
 
 section Heights3
 variable {D : Datum2}
@@ -39,40 +39,40 @@ theorem eval_smul_of_isHomogeneous34 {ι : Type} [Fintype ι] {P : MvPolynomial 
   simp only [mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hSumDeg]
   ring
 
-def wronskianMatrix (s : Vec2 D.n ℝ → heightFactor D → ℂ) (β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ) (y : Vec2 D.n ℝ) : Matrix (heightFactor D) (heightFactor D) ℂ :=
+def wronskianMatrix (s : Vec2 D.n ℝ → heightFactor D → ℂ) (β : Fin (domainComplexDimension D) → Vec2 D.n ℂ) (y : Vec2 D.n ℝ) : Matrix (heightFactor D) (heightFactor D) ℂ :=
   Matrix.of fun j => (Fin.cons (s y j) fun a => posDef_succ_smul_sub_of_form_le D (β a) (s · j) y : heightFactor D → ℂ)
 
-theorem wronskian_elt_eq_updateRow_det (s : Vec2 D.n ℝ → heightFactor D → ℂ) (β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ) (i : heightFactor D) (k : ℕ) (f : Vec2 D.n ℝ → ℂ)
+theorem wronskian_elt_eq_updateRow_det (s : Vec2 D.n ℝ → heightFactor D → ℂ) (β : Fin (domainComplexDimension D) → Vec2 D.n ℂ) (i : heightFactor D) (k : ℕ) (f : Vec2 D.n ℝ → ℂ)
     (y : Vec2 D.n ℝ) : monoElt β s i k f y = ((wronskianMatrix s β y).updateRow i (Fin.cons (k * f y) fun a => posDef_succ_smul_sub_of_form_le D (β a) f y)).det :=
   rfl
 
-theorem wronskian_elt_self_eq_det (s : Vec2 D.n ℝ → heightFactor D → ℂ) (β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ) (i : heightFactor D) (y : Vec2 D.n ℝ) :
+theorem wronskian_elt_self_eq_det (s : Vec2 D.n ℝ → heightFactor D → ℂ) (β : Fin (domainComplexDimension D) → Vec2 D.n ℂ) (i : heightFactor D) (y : Vec2 D.n ℝ) :
     monoElt β s i 1 (s · i) y = local_constancy_of_analytic_ring D β s y := by
   rw [wronskian_elt_eq_updateRow_det]
   have : (Fin.cons (((1 : ℕ) : ℂ) * s y i) fun a => posDef_succ_smul_sub_of_form_le D (β a) (s · i) y : heightFactor D → ℂ) = wronskianMatrix s β y i := by
     simp only [Nat.cast_one, one_mul]; rfl
   rw [this, Matrix.updateRow_eq_self]; rfl
 
-theorem wronskian_elt_other_eq_zero (s : Vec2 D.n ℝ → heightFactor D → ℂ) (β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ) {i l : heightFactor D} (hl : l ≠ i)
+theorem wronskian_elt_other_eq_zero (s : Vec2 D.n ℝ → heightFactor D → ℂ) (β : Fin (domainComplexDimension D) → Vec2 D.n ℂ) {i l : heightFactor D} (hl : l ≠ i)
     (y : Vec2 D.n ℝ) : monoElt β s i 1 (s · l) y = 0 := by
   rw [wronskian_elt_eq_updateRow_det]
   have : (Fin.cons (((1 : ℕ) : ℂ) * s y l) fun a => posDef_succ_smul_sub_of_form_le D (β a) (s · l) y : heightFactor D → ℂ) = wronskianMatrix s β y l := by
     simp only [Nat.cast_one, one_mul]; rfl
   rw [this]; exact Matrix.det_updateRow_eq_zero hl
 
-def liftedDerivRow (β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ) (F : D.X × ℂ → ℂ) (p : D.X × ℂ) : heightFactor D → ℂ :=
+def liftedDerivRow (β : Fin (domainComplexDimension D) → Vec2 D.n ℂ) (F : D.X × ℂ → ℂ) (p : D.X × ℂ) : heightFactor D → ℂ :=
   Fin.cons (p.2 * deriv (fun u => F (p.1, u)) p.2) fun a => posDef_succ_smul_sub_of_form_le D (β a) (sliceAt F p.2) p.1
 
-def liftedDerivOp (s : Vec2 D.n ℝ → heightFactor D → ℂ) (β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ) (h : Vec2 D.n ℝ → ℂ) (d : ℕ) (i : heightFactor D)
+def liftedDerivOp (s : Vec2 D.n ℝ → heightFactor D → ℂ) (β : Fin (domainComplexDimension D) → Vec2 D.n ℂ) (h : Vec2 D.n ℝ → ℂ) (d : ℕ) (i : heightFactor D)
     (F : D.X × ℂ → ℂ) : D.X × ℂ → ℂ :=
   fun p => p.2 ^ d * h p.1 * ((wronskianMatrix s β p.1).updateRow i (liftedDerivRow β F p)).det
 
-def IsLeibnizFamily (D : Datum2) (β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ) : Prop := ∀ a f g (c : ℂ), D.IsHolomorphicAtIdentity f → D.IsHolomorphicAtIdentity g → ∀ y ∈ D.X,
+def IsLeibnizFamily (D : Datum2) (β : Fin (domainComplexDimension D) → Vec2 D.n ℂ) : Prop := ∀ a f g (c : ℂ), D.IsHolomorphicAtIdentity f → D.IsHolomorphicAtIdentity g → ∀ y ∈ D.X,
   posDef_succ_smul_sub_of_form_le D (β a) (f * g) y = f y * posDef_succ_smul_sub_of_form_le D (β a) g y + g y * posDef_succ_smul_sub_of_form_le D (β a) f y ∧
     ∀ u, Set.EqOn u (c • f + g) D.X → posDef_succ_smul_sub_of_form_le D (β a) u y = c * posDef_succ_smul_sub_of_form_le D (β a) f y + posDef_succ_smul_sub_of_form_le D (β a) g y
 
-theorem leibniz_family_linear {β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ} (hc : IsLeibnizFamily D β) {f g : Vec2 D.n ℝ → ℂ} (hf : D.IsHolomorphicAtIdentity f)
-    (hg : D.IsHolomorphicAtIdentity g) {y : Vec2 D.n ℝ} (hy : y ∈ D.X) (a : Fin (expTwoPiIDeriv D)) (c : ℂ) (u : Vec2 D.n ℝ → ℂ)
+theorem leibniz_family_linear {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ} (hc : IsLeibnizFamily D β) {f g : Vec2 D.n ℝ → ℂ} (hf : D.IsHolomorphicAtIdentity f)
+    (hg : D.IsHolomorphicAtIdentity g) {y : Vec2 D.n ℝ} (hy : y ∈ D.X) (a : Fin (domainComplexDimension D)) (c : ℂ) (u : Vec2 D.n ℝ → ℂ)
     (hu : Set.EqOn u (c • f + g) D.X) : posDef_succ_smul_sub_of_form_le D (β a) u y = c * posDef_succ_smul_sub_of_form_le D (β a) f y + posDef_succ_smul_sub_of_form_le D (β a) g y :=
   (hc a f g c hf hg y hy).2 u hu
 
@@ -101,7 +101,7 @@ theorem differentiable_fiber_of_polyGraded {F : D.X × ℂ → ℂ} (hF : isFini
 
 theorem slice_isHolomorphic {F : D.X × ℂ → ℂ} (hF : isFiniteGradedSum D F) (t : ℂ) : D.IsHolomorphicAtIdentity (sliceAt F t) := (sliceAt_mem_polynomialGrowth hF t).1
 
-variable (s : Vec2 D.n ℝ → heightFactor D → ℂ) {β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ} (h : Vec2 D.n ℝ → ℂ) (d : ℕ)
+variable (s : Vec2 D.n ℝ → heightFactor D → ℂ) {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ} (h : Vec2 D.n ℝ → ℂ) (d : ℕ)
 
 theorem liftedDerivOp_add (hc : IsLeibnizFamily D β) {F G : D.X × ℂ → ℂ} (hF : isFiniteGradedSum D F) (hG : isFiniteGradedSum D G) (i : heightFactor D) :
     liftedDerivOp s β h d i (F + G) = liftedDerivOp s β h d i F + liftedDerivOp s β h d i G := by
@@ -125,7 +125,7 @@ theorem liftedDerivOp_add (hc : IsLeibnizFamily D β) {F G : D.X × ℂ → ℂ}
 end Heights3
 
 section Main5
-variable {D : Datum2} {M w : ℕ} (s : Vec2 D.n ℝ → heightFactor D → ℂ) {β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ} (h : Vec2 D.n ℝ → ℂ) (d : ℕ)
+variable {D : Datum2} {M w : ℕ} (s : Vec2 D.n ℝ → heightFactor D → ℂ) {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ} (h : Vec2 D.n ℝ → ℂ) (d : ℕ)
 
 theorem liftedDerivOp_smul (hc : IsLeibnizFamily D β) {F : D.X × ℂ → ℂ} (hF : isFiniteGradedSum D F) (c : ℂ) (i : heightFactor D) :
     liftedDerivOp s β h d i (c • F) = c • liftedDerivOp s β h d i F := by
@@ -257,7 +257,7 @@ theorem derivation_package_of_integrality (h5 : F.SpecialLieStructure) (hB : Mod
       funext y; rw [hsA y]; simp [Matrix.mulVec, dotProduct]
     rw [e]; exact automorphic_finset_sum (D.level2 3) Finset.univ (fun i => ((A j i : ℤ) : ℂ)) (fun i y => z y i) hDeltaSpec12.coordForm
   have hMMem : isAutomorphicOfWeight D (D.level2 3) m h := hMProp
-  have hw : ∀ k, m + (w * (k + expTwoPiIDeriv D) + 1) = w * (k + d) := by
+  have hw : ∀ k, m + (w * (k + domainComplexDimension D) + 1) = w * (k + d) := by
     intro k; rw [T1] at hm; simp only [mul_add, mul_one] at hm ⊢; first | omega | linarith
   have hShift21 : ∀ (Γ' : Subgroup (IntGL D.n)), Γ' ≤ D.level2 3 → ∀ i k f, isAutomorphicOfWeight D Γ' (w * k) f →
       isAutomorphicOfWeight D Γ' (w * (k + d)) (fun y => h y * monoElt β s i k f y) := by

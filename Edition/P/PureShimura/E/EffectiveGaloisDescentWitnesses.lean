@@ -19,7 +19,7 @@ open hEAux7 (Val RationalPeriodMap Place2 padicVal)
 open hPowDiv2 (hMem8)
 open Filter Topology
 variable {S : Scheme2}
-theorem exists_subspace_triple_const_bound {bitBound : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 bitBound) (minLie : F.MinimalLieDomainProperties) (hMax2 : SpectrumCardTangentBound) (unipotentCriterion_holds : UnipotentCriterion) (log : LogarithmExistence) (hScalarAction : CentralIdempotentDecomposition) (main_step_holds : LocalAlignmentMatrices) (main_statement_of_component_inputs : BoundedDiagonalTorsion) (correctedSubmonoid : GenericElementIsStrip)
+theorem exists_subspace_triple_const_bound {bitBound : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 bitBound) (minLie : F.MinimalLieDomainProperties) (hMax2 : SpectrumCardTangentBound) (unipotentCriterion_holds : UnipotentCriterion) (log : LogarithmExistence) (hScalarAction : CentralIdempotentDecomposition) (main_step_holds : LocalAlignmentMatrices) (main_statement_of_component_inputs : BoundedDiagonalTorsion) (correctedSubmonoid : GenericElementIsStrip)
     (hRecovery2 : Ext S → TopElementMaximizesSpectrum S) (x : Ext S) (rk : LAdicLieSpanContains S) {D U₀} (s : Top.boundedSubspaceWithPrime D U₀) {r₀ : ℕ} [Fact r₀.Prime] (r2 : 2 < r₀)
     (hundred_le_lam : ∀ y ∈ D.X, y ∈ project2 U₀ → SourceHypotheses.Condition D r₀ y) {c c' ζ} (_ : c' ≤ bitBound) (hIgnore : PureShimuraBounds2.QuantitativeReduction.auxiliaryPrimeGeneratorCondition S D r₀ c c' ζ) (hRelation3 : ∃ c ≤ bitBound, PureShimuraBounds2.Setup6.envelopeAuxConst S D c)
     (id : ∃ c ≤ bitBound, PureShimuraBounds2.Setup6.discriminantConst D c) : ∃ c ≤ PureShimuraBounds2.A 12 bitBound, PureShimuraBounds2.Setup6.subspaceTripleConst S D U₀ c r₀ ζ := by
@@ -95,7 +95,7 @@ open PureShimura2.LT (hLowBound3 ad_ratToComplex ratToComplex_ad_mulVec)
 open hPowDiv2 (hMem8)
 open scoped IntermediateField
 variable {S : Scheme2}
-theorem exists_prime_reduction_witness_bound {bitBound : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 bitBound) (hBaseInput15 : StripCentralizerStructure) (hFlatRep : FixedVectorCommutation) (log : LogarithmExistence) (hIndex2 : NumberFieldGaloisIndex) (main_statement_of_component_inputs : BoundedDiagonalTorsion) (projectiveNumerator : hEAux7.BoundedSplitPrimeForPairs) (ty : TorusDecompositionFacts) {D U₀}
+theorem exists_prime_reduction_witness_bound {bitBound : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 bitBound) (hBaseInput15 : StripCentralizerStructure) (hFlatRep : FixedVectorCommutation) (log : LogarithmExistence) (hIndex2 : NumberFieldGaloisIndex) (main_statement_of_component_inputs : BoundedDiagonalTorsion) (projectiveNumerator : hEAux7.BoundedSplitPrimeForPairs) (ty : TorusDecompositionFacts) {D U₀}
     (gen : ∃ c ≤ bitBound, PureShimuraBounds2.Setup6.orbitConst D c) {r₀ : ℕ} [Fact r₀.Prime] (_ : r₀ ≤ bitBound) (r2 : 2 < r₀) (hundred_le_lam : ∀ y ∈ D.X, y ∈ project2 U₀ → SourceHypotheses.Condition D r₀ y)
     {c c' mm} (_ : c' ≤ bitBound) (hIgnore : PureShimuraBounds2.QuantitativeReduction.exceptionalPrimeFieldCondition S D r₀ c c' mm) : ∃ c ≤ PureShimuraBounds2.A 9 bitBound, PureShimuraBounds2.Setup6.primeReductionWitness S D U₀ mm c r₀ := by
   obtain ⟨-, hIgnore⟩ := hIgnore
@@ -162,7 +162,7 @@ theorem pow_mulVec_fixed2 {n : ℕ} {A : SquareMatrix n ℚ} {b : Vec2 n ℚ} (h
   induction k with
   | zero => rw [pow_zero, one_mulVec]
   | succ k i => rw [pow_succ, ← mulVec_mulVec, h, i]
-theorem exists_galois_comparison_bound {bitBound : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 bitBound) (hbMem : UnipotentConjugationSeparation) (hIgnore : LocalAlignmentMatrices) (hNormSmul : PrimeToPTorsionGeneration) (st : BoundedDiagonalTorsion) (S : Scheme2) (haStep : GeometricPointStabilizers.UnipotentApproximationInput) (ty : GeometricPointStabilizers.TorusDecompositionFacts) (D : Datum2) (hn : D.n ≤ bitBound)
+theorem exists_galois_comparison_bound {bitBound : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 bitBound) (hbMem : UnipotentConjugationSeparation) (hIgnore : LocalAlignmentMatrices) (hNormSmul : PrimeToPTorsionGeneration) (st : BoundedDiagonalTorsion) (S : Scheme2) (haStep : GeometricPointStabilizers.UnipotentApproximationInput) (ty : GeometricPointStabilizers.TorusDecompositionFacts) (D : Datum2) (hn : D.n ≤ bitBound)
     (hk : (killingMatrix2 D.L ℤ).det.natAbs ≤ bitBound) (ta : ∃ c ≤ bitBound, PureShimuraBounds2.Setup6.heightConst7 D c) {mm : ℕ} (hOrbitBound3 : ∃ c ≤ bitBound, PureShimuraBounds2.Setup6.torusElementWitness D mm c) : ∃ c ≤ PureShimuraBounds2.A 12 bitBound, PureShimuraBounds2.Setup6.galoisComparisonWitness S D mm c := by
   classical
   obtain ⟨c₁, _, ta⟩ := ta
@@ -338,7 +338,7 @@ open hEAux7 (Place2 Condition)
 open hPowDiv2 (hMem8)
 open A (hNBoundReal norm_mulVec_le_of_norm_le_one integralAuto_iff diagonal_equalizer_stable mem_normalizer_iff4 mem_tensor_iff2 norm_sub_le_of_le_of_le norm_add_le_of_le4)
 open B (mem_fixing_subgroup_iff2 binaryEquiv)
-theorem exists_level_bound_witness {bitBound : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 bitBound) (ch : ∃ c ≤ bitBound, PureShimuraBounds2.Setup6.globalConst c) (hIndex2 : NumberFieldGaloisIndex) (derivation_eq_fderiv_chart : FrobeniusValuationExistence) (unipotentCriterion_holds : UnipotentCriterion) (hPrimeBound11 : GaloisTwistNormalization) (hIgnore : LocalAlignmentMatrices) (hNormSmul : PrimeToPTorsionGeneration) (st : BoundedDiagonalTorsion) (hDiagLaws : rankInvariant)
+theorem exists_level_bound_witness {bitBound : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 bitBound) (ch : ∃ c ≤ bitBound, PureShimuraBounds2.Setup6.globalConst c) (hIndex2 : NumberFieldGaloisIndex) (derivation_eq_fderiv_chart : FrobeniusValuationExistence) (unipotentCriterion_holds : UnipotentCriterion) (hPrimeBound11 : GaloisTwistNormalization) (hIgnore : LocalAlignmentMatrices) (hNormSmul : PrimeToPTorsionGeneration) (st : BoundedDiagonalTorsion) (hDiagLaws : rankInvariant)
     (sl : BoundedSymplecticDiagonalization) (subspace_conjugation_statement : CentralizerConjugationToTorus) (S : Scheme2) (ty : TorusDecompositionFacts) {f₀ : ℕ} (_ : f₀ ≤ bitBound) (D : Datum2) (hn : D.n ≤ bitBound) {mm : ℕ} (relfinrank_bounds_of_orbit_card : ∃ c ≤ bitBound, PureShimuraBounds2.Setup6.galoisComparisonWitness S D mm c)
     (tr : ∃ c ≤ bitBound, PureShimuraBounds2.Setup6.heightConst7 D c) : ∃ c ≤ PureShimuraBounds2.A 20 bitBound, PureShimuraBounds2.Setup6.levelBoundWitness S D mm f₀ c := by
   obtain ⟨c₁, _, ch⟩ := ch

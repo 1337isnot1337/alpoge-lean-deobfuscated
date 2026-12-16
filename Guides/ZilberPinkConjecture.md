@@ -78,6 +78,57 @@ The target implication [`ApproximateQuadraticFormPrinciple`](../Edition/P/Siegel
 Its hypothesis [`hNPos4`](../Edition/P/Siegel/A/AbstractAtypicalIntersectionFramework.lean#L139-L147) (`w966260`, `P.M07519 133–141`) bundles five consequences of `NoetherianClosedSystem` (closure under binary intersections, finite irreducible decomposition, finite unions and the prime property of subvarieties, monotonicity of `dim` on arbitrary subsets, and greatest chain length together with strict monotonicity of `dim` on subvarieties).
 It is a proved theorem, not an assumption: [`noetherian_dimension_theory`](../Edition/P/Siegel/N/NoetherianClosedSetDimension.lean#L143-L147) (`w840169`, `P.M43028 137–141`) establishes `hNPos4`, and [`P.M72674 311–312`](../Edition/P/SpecialSubvarieties/A/AnalyticInputObligationDischarge.lean#L317-L318) and [`685–686`](../Edition/P/SpecialSubvarieties/A/AnalyticInputObligationDischarge.lean#L691-L692) plug it into `w483806`.
 
+The proof works with finite covers and chains of subvarieties.
+Here is how intersections, maximal components and strict dimension growth enter.
+
+* [`closed_inter2`](../Edition/P/Siegel/N/NoetherianClosedSetDimension.lean#L19-L30) (`P.M43028 13–24`) proves closure under binary intersections.
+  Each closed set is cut out by a family of functions.
+  The union of the two families cuts out the intersection.
+  A point lies in both sets exactly when every function in either family vanishes there.
+
+* [`exists_irreducible_decomposition`](../Edition/P/Siegel/N/NoetherianClosedSetDimension.lean#L52-L80) (`P.M43028 46–74`) writes a closed set as a finite union of subvarieties inside it.
+  Suppose some closed set has no such decomposition.
+  The minimal member property gives a minimal one, call it $Y$.
+  The empty set and an irreducible $Y$ both decompose at once.
+  Otherwise $Y$ lies in a union of two closed sets and in neither one alone.
+  Intersecting $Y$ with each gives a smaller closed set.
+  Minimality decomposes both intersections.
+  The two finite families together decompose $Y$, since $Y$ equals the union of the intersections.
+  That contradicts the choice of $Y$. To pass to [maximal components](../Edition/P/Siegel/N/NoetherianClosedSetDimension.lean#L82-L102), use the finite union property. Every subvariety inside the closed set lies in one cover member. Thus the maximal subvarieties of the closed set are exactly the maximal members of the finite cover, and these still cover the closed set.
+
+* [`dim_lt_of_ssubset_irreducible`](../Edition/P/Siegel/N/NoetherianClosedSetDimension.lean#L138-L141) (`P.M43028 132–135`) gives strict growth of dimension.
+  For a subvariety $W$, dimension is the greatest chain length below $W$.
+  A chain realizing $\dim W$ gains one more term by appending $W'$ when $W'$ is a subvariety and $W\subsetneq W'$.
+  So $\dim W+1$ is a chain length below $W'$, hence at most $\dim W'$.
+  This uses the chain bound and the existence of a greatest chain length.
+
+The finite union, monotonicity and greatest chain clauses come from three lemmas in the same module.
+
+* [`closed_sUnion_irreducible_cover`](../Edition/P/Siegel/N/NoetherianClosedSetDimension.lean#L32-L50) (`P.M43028 26–44`) handles a finite family of closed sets.
+  Its union is closed, and a subvariety inside the union already lies in one member.
+  The proof is induction on the finite family.
+  For the empty family the union is empty, hence closed, and a subvariety is nonempty, so it cannot sit inside.
+  Adding one closed set $a$ to a family writes the new union as $a$ together with the old union.
+  The binary union axiom closes that union.
+  The prime property of a subvariety $W$ inside it gives $W\subseteq a$ or $W$ inside the old union.
+  In the second case the induction hypothesis puts $W$ inside a member of the old family.
+
+* [`dim_mono2`](../Edition/P/Siegel/N/NoetherianClosedSetDimension.lean#L110-L112) (`P.M43028 104–106`) gives monotonicity of dimension on arbitrary subsets.
+  If $W\subseteq W'$, every chain of subvarieties below $W$ is also a chain below $W'$, by transitivity of inclusion.
+  So the supremum of chain lengths below $W$ is at most the supremum below $W'$.
+  That comparison needs the chain lengths below $W'$ to be bounded above.
+  [`chains_bddAbove`](../Edition/P/Siegel/N/NoetherianClosedSetDimension.lean#L104-L108) (`P.M43028 98–102`) supplies the bound for every set.
+  Each term of a chain is closed, and a closed set lies inside $X$, so every chain length below any set is a chain length below $X$.
+  The boundedness axiom for $X$ then bounds them all.
+
+* [`dim_isGreatest_chains`](../Edition/P/Siegel/N/NoetherianClosedSetDimension.lean#L114-L118) (`P.M43028 108–112`) shows the dimension of a subvariety $W$ is itself a chain length, and the greatest one.
+  The constant chain at $W$ makes $0$ a chain length, so the set of chain lengths is nonempty.
+  It is also bounded above, by the chain bound above.
+  A nonempty bounded set of natural numbers contains its supremum, so $\dim W$ is attained by a chain.
+  No chain length exceeds the supremum, by definition of supremum.
+
+Together with the closed intersection, irreducible decomposition and strict growth traces, these passages cover every clause of the bundle.
+
 Two private lemmas in `P.M41482` prepare the main step.
 
 * [`defect_le_dim_sub`](../Edition/P/Siegel/S/SpecialDefectPrinciple.lean#L15-L20) (`w136959`, `P.M41482 9–14`): if $T$ is special and $W\subseteq T$, then `Nat.sInf_le` bounds the infimum of special-superset dimensions by $\dim T$, giving $d(W)\le(\dim T:\mathbb Z)-\dim W$.
@@ -149,7 +200,7 @@ There are finitely many optimal $W$, at most $C$, and each is a component of som
 A mixed cutoff also bounds character indices in the stated rational height.
 The definition allows a set of equations of unspecified cardinality. The component clause leaves open whether $W$ itself admits equations of that weight.
 
-Both effective reductions share the growth predicates of [`P.M31363 8–13`](../Edition/P/SpecialPoints/A/AckermannGrowthAndDefinableCoordinates.lean#L14-L19): `ContainsSpecialLinear2 R` (`w524132`) is $65536\le R$, `A k R` is $\operatorname{ack}(6)^{[k]}(R)$, `MonotoneWithAckermannLowerBound F` (`w265480`) says $F:\mathbb N\to\mathbb N$ is monotone with $A(9,R)\le F(R)$ for all $R$, and `hxPolar` (`w733626`) is the operator sending $G$ to $G^{[99]}$.
+Both effective reductions share the growth predicates of [`P.M31363 8–13`](../Edition/P/SpecialPoints/A/AckermannGrowthAndDefinableCoordinates.lean#L14-L19): `ScaleAtLeast65536 R` (`w524132`) is $65536\le R$, `A k R` is $\operatorname{ack}(6)^{[k]}(R)$, `MonotoneWithAckermannLowerBound F` (`w265480`) says $F:\mathbb N\to\mathbb N$ is monotone with $A(9,R)\le F(R)$ for all $R$, and `hxPolar` (`w733626`) is the operator sending $G$ to $G^{[99]}$.
 [`StrongGrowth F`](../Edition/P/SpecialPoints/A/AutomorphicReductionInputs.lean#L16-L17) (`w886645`, `P.M26497 10–11`) extends `MonotoneWithAckermannLowerBound F` with $\operatorname{ack}(13,R)\le F(R)$ for all $R$ (where `hFirstFamily` on [line 15](../Edition/P/SpecialPoints/A/AutomorphicReductionInputs.lean#L15), `P.M26497 9`, is $\operatorname{ack}(13)$).
 The wrappers also set [`B m = (ack m)^[9]`](../Edition/P/SpecialPoints/A/AckermannIterationScaleCalculus.lean#L11) (`P.M06210 6`).
 

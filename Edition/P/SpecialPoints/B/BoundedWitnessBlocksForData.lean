@@ -21,7 +21,7 @@ def rowSchedule {X : Prop} {α : Type} {P : α → Prop} (_ : X → ∃ a, P a) 
 def witnessPredicate {X : Prop} {P : ℕ → Prop} (_ : X → Siegel2.EventuallyOnPositiveMultiples P) := P
 def liftPred {X : Prop} {P : ℕ → ℕ → Prop} (_ : X → Siegel2.EventuallyOnPositiveMultiples fun M => ∃ c, P M c) := P
 instance instSizedLieLattice (n : ℕ) : HasSizeBound3 (LieLattice2 n) := ⟨fun L => (Condition n).conj2 (Condition L.c)⟩
-instance instSizedDatum : HasSizeBound3 Datum2 := ⟨fun D => .of_dist_le2 fun R => ContainsSpecialLinear2 R ∧ Small2 D.L R ∧ hasBoundedCoords ℝ R D.y₀⟩
+instance instSizedDatum : HasSizeBound3 Datum2 := ⟨fun D => .of_dist_le2 fun R => ScaleAtLeast65536 R ∧ Small2 D.L R ∧ hasBoundedCoords ℝ R D.y₀⟩
 def pointwiseTest {σ K : Type} [CommRing K] (x : σ → K) : KernelTestBounds := ⟨fun R => ∀ i, flagWeightsSatisfy R (x i), fun h l i =>
   let ⟨P, a, b, c, d⟩ := h i; ⟨P, a, b.trans l, fun j => (c j).trans (by exact_mod_cast l), d⟩⟩
 def liePresentationBlock (D : Datum2) : KernelTestBounds := .of_dist_le2 fun R => ∃ J ∈ D.X, ∃ (E : _) (r : ℕ) (A : Matrix (Fin r) (Fin r) ℤ) (P : Lie.RationalSlTwoFrame D.L J E A ⊤),
@@ -99,11 +99,11 @@ theorem exists_uniform_bound_up_to {P : ℕ → ℕ → Prop} (h : ∀ m, Expone
     ((Nat.le_of_lt_succ (Finset.mem_range.1 l)).trans s)⟩) fun m l => ⟨c m, Finset.le_sup (Finset.mem_range.2 (by omega)), hc m⟩
 theorem ExponentVector.exists_of_imp (f : ∀ c, P c → Q c) (h : ExponentVector S k F P) : ∃ c, Q c := h.to_combined_input.imp f
 theorem ExponentVector.le {b : ℕ} {P : ℕ → Prop} (h : ∃ c ≤ b, P c) : ExponentVector (Condition b) 0 Condition P := let ⟨c, l, h⟩ := h; .intro c (b := .logDetDefect l) h
-theorem large_iterate_two (R : ℕ) : ContainsSpecialLinear2 (PortIndex 2 R) := (Control.of_nat2 (S := .top) (a := 65536)).le R trivial
+theorem large_iterate_two (R : ℕ) : ScaleAtLeast65536 (PortIndex 2 R) := (Control.of_nat2 (S := .top) (a := 65536)).le R trivial
 theorem aLeM (j R : ℕ) : A j R ≤ PortIndex j R := Monotone.iterate_le_of_le (ack_mono_right 6) Sc.le j R
-theorem ExponentVector.hundred_le_lam (o : ∃ c, P c) (h : ∀ R, ContainsSpecialLinear2 R → S.p R → ∃ c, (F c).p (PortIndex j R) ∧ P c) : ExponentVector S (Nat.add j 2) F P :=
+theorem ExponentVector.hundred_le_lam (o : ∃ c, P c) (h : ∀ R, ScaleAtLeast65536 R → S.p R → ∃ c, (F c).p (PortIndex j R) ∧ P c) : ExponentVector S (Nat.add j 2) F P :=
   .of_dist_le2 o fun R s => iterate_add_apply2 j 2 R ▸ h _ (large_iterate_two R) (S.mono s (le_ack_iterate2 2 R))
-theorem ExponentVector.ofA (o : ∃ c, P c) (h : ∀ R, ContainsSpecialLinear2 R → S.p R → ∃ c, (F c).p (A j R) ∧ P c) : ExponentVector S (Nat.add j 2) F P :=
+theorem ExponentVector.ofA (o : ∃ c, P c) (h : ∀ R, ScaleAtLeast65536 R → S.p R → ∃ c, (F c).p (A j R) ∧ P c) : ExponentVector S (Nat.add j 2) F P :=
   .hundred_le_lam o fun R b s => (h R b s).imp fun c x => ⟨(F c).mono x.1 (aLeM j R), x.2⟩
 theorem encodedChartWitness.of_dist_le2 {f : ℕ → ℕ} (h : ∃ c, ∀ X, 2 ≤ X → f X ≤ X ^ c) : encodedChartWitness f := of_exists h
 theorem exists_nat_ge_bounded (x : ℝ) : ExponentVector (Condition x) 0 Condition fun n : ℕ => x ≤ n := ⟨⌈x⌉₊, Nat.le_ceil x⟩

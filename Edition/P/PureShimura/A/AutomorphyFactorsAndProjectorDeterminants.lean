@@ -41,7 +41,7 @@ section
 variable (h : ApproximableFamily D l r τ B q) (hB : IsAdaptedFrame2 D.L D.y₀ D.y₀ B₀) {𝒥 : Vec2 D.n ℝ → ℂ} {p b : ℕ} {C : ℂ} (P : ArithmeticCompatibleForms l τ B₀ p b 𝒥 C)
   (hy : y ∈ IsTrivialOn D (realSquareMatrix l))
 include hB
-theorem conjugation_invariance {γ : IntGL D.n} (a : γ ∈ D.level2 3) (hx : x ∈ D.X) : ∃ u : Matrix (Fin (W.expTwoPiIDeriv D)) (Fin (W.expTwoPiIDeriv D)) ℂ,
+theorem conjugation_invariance {γ : IntGL D.n} (a : γ ∈ D.level2 3) (hx : x ∈ D.X) : ∃ u : Matrix (Fin (W.domainComplexDimension D)) (Fin (W.domainComplexDimension D)) ℂ,
     intToComplex γ.1 * parameterFiber D B₀ x = parameterFiber D B₀ (act2 γ x) * u ∧ u.det = D.idx5 (domainActionMatrix D γ) x :=
   exists_fiber_transfer_matrix hB hx (EntrywiseAnalyticAt.P.integral_automorph_props (isAut_unipotent_real a)).1 ((EntrywiseAnalyticAt.P.integral_automorph_props (isAut_unipotent_real a)).2.2 x hx)
 theorem hermitian_det_transform_identity {γ : IntGL D.n} (a : γ ∈ D.level2 3) (hx : x ∈ D.X) (hy : y ∈ D.X) : ((parameterFiber D B₀ (act2 γ y))ᴴ * killingMatrix2 D.L ℂ * parameterFiber D B₀ (act2 γ x)).det *

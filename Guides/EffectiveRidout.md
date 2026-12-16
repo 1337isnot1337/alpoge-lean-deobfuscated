@@ -411,6 +411,36 @@ If $|x|\le2Ly$, $\log|x|\le\log(2L)+\log y$ and $\log e>0$ suffice
 Else $|\alpha|\le L\le|x|/(2y)$ and $\big||x/y|-|\alpha|\big|\le e$ give $|x|/(2y)\le e$, so $\log e+\log P_S\ge-\log2-2\log y$
 ([lines 261–270](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L261-L270)).
 
+Three helpers above were used at their statements. Their proofs are short.
+
+The root bound $|\alpha|\le L$ is
+[`abs_root_le_coefficient_norm`](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L228-L271)
+(`w529157`, `P.M56035 222–265`). If $|\alpha|\le1$ there is nothing to
+prove, since $L\ge1$. Otherwise split the leading term off
+$f(\alpha)=0$. The leading coefficient is a nonzero integer, so its
+absolute value is at least one.
+
+That gives $|\alpha|^d\le|\sum_{i<d}f_i\alpha^i|$. The triangle
+inequality bounds the sum by $\sum_{i<d}|f_i||\alpha|^{d-1}$, using
+$|\alpha|>1$ and $i\le d-1$ for every remaining index. The coefficient
+sum is at most $L$. Cancelling $|\alpha|^{d-1}>0$ leaves $|\alpha|\le L$.
+
+The floor $1\le L$ comes from
+[`one_le_padded_tensor_of_ne_zero2`](../Edition/P/Roth/N/NonzeroBinaryFormNorm.lean#L13-L23)
+(`w981920`, `P.M30919`). A nonzero integral form has a nonzero
+coefficient. That coefficient contributes at least one to the sum of
+absolute coefficients. Every other term is nonnegative. The guide
+reaches $L$ through the norm preservation
+$\operatorname{binaryCoeffNorm}F=L$ and $F(x,y)\ne0$, so $F\ne0$ applies.
+
+The logarithm step is
+[`rpow_lt_of_log_mul_lt2`](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L20-L23)
+(`w736692`, `P.M29870 15–18`). For positive $y$ and $B$,
+$\log y\cdot e<\log B$ gives $y^e<B$. The proof writes $y^e$ as
+$\exp(e\log y)$ and $B$ as $\exp(\log B)$. Strict monotonicity of the
+exponential finishes it. Here the exponent is $-2-\varepsilon$ and $B$ is
+$|\alpha-x/y|P_S$, positive because the distance and the local product are.
+
 ### From the working cutoff to the explicit constant
 
 [`truncatedBoundToRidout`](../Edition/P/Roth/T/TruncatedCountingAuxiliaryFramework.lean#L128)

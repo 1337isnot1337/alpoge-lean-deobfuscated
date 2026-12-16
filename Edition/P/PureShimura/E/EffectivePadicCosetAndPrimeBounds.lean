@@ -258,7 +258,7 @@ open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContractio
 open hEAux7 (Val RationalPeriodMap Place2 padicVal)
 open hPowDiv2 (hMem8)
 variable {S : Scheme2}
-theorem exists_log_bound_for_kernel_tower {rank8 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 rank8) {D : Datum2} (x : ∃ c ≤ rank8, ∃ n ≤ rank8, PureShimuraBounds2.Setup6.conductorInertiaConst S D c n) : ∃ c ≤ PureShimuraBounds2.A 9 rank8, ∀ {y k η} (R : CompatibleLAdicSystem (S.C D) k y) (N : ℕ) (X : ℝ), (S.C D).Support2 k y →
+theorem exists_log_bound_for_kernel_tower {rank8 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 rank8) {D : Datum2} (x : ∃ c ≤ rank8, ∃ n ≤ rank8, PureShimuraBounds2.Setup6.conductorInertiaConst S D c n) : ∃ c ≤ PureShimuraBounds2.A 9 rank8, ∀ {y k η} (R : CompatibleLAdicSystem (S.C D) k y) (N : ℕ) (X : ℝ), (S.C D).Support2 k y →
     (S.C D).HasIntegralHeightBound k y η → 0 < N → finrank ℚ k + η + 2 ≤ X → N ≤ X ^ 4 → ∃ r : ℕ, 0 < r ∧ Real.log r ≤ X ^ c ∧
       ∀ j, ContainsInertiaAwayFrom r (K R (N ^ j)) := by
   obtain ⟨c, _, n, _, h⟩ := x
@@ -279,12 +279,12 @@ theorem exists_log_bound_for_kernel_tower {rank8 : ℕ} (exists_model_with_given
     ((Real.log_le_self (by positivity)).trans (le_trans ?_ (pow_le_pow_mul5 q _)))
   exact_mod_cast (Finset.prod_le_prod fun l m => (t l m).2).trans (by
     rw [Finset.prod_pow]; exact Nat.pow_le_pow_left (Nat.le_of_dvd hPos13 N.prod_primeFactors_dvd) _)
-theorem combined_prime_bound_le_pow {rank8 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 rank8) {a a' n n' b b' c : ℕ} (_ : a ≤ PureShimuraBounds2.A 9 rank8) (_ : a' ≤ PureShimuraBounds2.A 9 rank8) (_ : n ≤ PureShimuraBounds2.A 9 rank8) (_ : n' ≤ PureShimuraBounds2.A 9 rank8)
+theorem combined_prime_bound_le_pow {rank8 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 rank8) {a a' n n' b b' c : ℕ} (_ : a ≤ PureShimuraBounds2.A 9 rank8) (_ : a' ≤ PureShimuraBounds2.A 9 rank8) (_ : n ≤ PureShimuraBounds2.A 9 rank8) (_ : n' ≤ PureShimuraBounds2.A 9 rank8)
     (_ : b ≤ PureShimuraBounds2.A 9 rank8) (_ : b' ≤ PureShimuraBounds2.A 9 rank8) (_ : c ≤ rank8) : ∃ e ≤ PureShimuraBounds2.A 29 rank8, ∀ X I d N s t t' : ℝ, 2 ≤ X → 0 ≤ I → 0 ≤ d → 0 ≤ N → 0 ≤ s + (t + t') → d ≤ X ^ 1 → N ≤ X ^ 4 →
     s ≤ X ^ 1 → t ≤ X ^ b → t' ≤ X ^ b' → I ≤ a' * (a * (N ^ n * N ^ n')) → (I * d + (s + (t + t')) + 2) ^ c ≤ X ^ e :=
   ⟨_, by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift exists_model_with_given_periods (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.segmentProfile exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.scale2 exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.toPoint2 exists_model_with_given_periods, fun _ _ _ _ _ _ _ x _ _ _ _ d N s t t' I => pow_le_pow_mul5 (add_le_pow_succ_add x (add_le_pow_succ_add x (mul_le_pow_add7 x (I.trans (mul_le_pow_add7 x (natCast_le_pow_self3 x a') (mul_le_pow_add7 x (natCast_le_pow_self3 x a)
     (mul_le_pow_add7 x (pow_le_pow_mul5 N n) (pow_le_pow_mul5 N n'))))) d) (add_le_pow_succ_add x s (add_le_pow_succ_add x t t'))) (x.trans_eq (pow_one _).symm)) c⟩
-theorem paired_galois_bound_of_prime_inputs {rank8 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 rank8) (vanishing_of_lattice_translates : ∃ c ≤ rank8, PureShimuraBounds2.Setup6.globalConst c) (hIndex2 : NumberFieldGaloisIndex) (ne : PureShimuraBounds2.Setup6.traceDescentBounds) (unipotentCriterion_holds : UnipotentCriterion) (log : LogarithmExistence) (hScalarAction : CentralIdempotentDecomposition) {D D' : Datum2}
+theorem paired_galois_bound_of_prime_inputs {rank8 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 rank8) (vanishing_of_lattice_translates : ∃ c ≤ rank8, PureShimuraBounds2.Setup6.globalConst c) (hIndex2 : NumberFieldGaloisIndex) (ne : PureShimuraBounds2.Setup6.traceDescentBounds) (unipotentCriterion_holds : UnipotentCriterion) (log : LogarithmExistence) (hScalarAction : CentralIdempotentDecomposition) {D D' : Datum2}
     (hn : D.n ≤ rank8) (hn' : D'.n ≤ rank8) (s : ∃ c ≤ rank8, ∃ n ≤ rank8, PureShimuraBounds2.Setup6.conductorInertiaConst S D c n) (s' : ∃ c ≤ rank8, ∃ n ≤ rank8, PureShimuraBounds2.Setup6.conductorInertiaConst S D' c n) :
     ∃ c ≤ PureShimuraBounds2.A 29 rank8, PureShimuraBounds2.Setup6.pairComparisonConst S D D' c := by
   obtain ⟨a, ha, st⟩ := exists_bounded_index_subgroup ne unipotentCriterion_holds log hScalarAction D 3
@@ -340,7 +340,7 @@ open hEAux7 (Val RationalPeriodMap Place2 padicVal)
 open hPowDiv2 (hMem8)
 open Filter Topology
 variable {S : Scheme2}
-theorem subspace_bound_of_padic_inputs {rank8 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 rank8) (minLie : F.MinimalLieDomainProperties) (hMax2 : SpectrumCardTangentBound) (unipotentCriterion_holds : UnipotentCriterion) (log : LogarithmExistence) (hScalarAction : CentralIdempotentDecomposition) (main_step_holds : LocalAlignmentMatrices) (main_statement_of_component_inputs : BoundedDiagonalTorsion) (correctedSubmonoid : GenericElementIsStrip)
+theorem subspace_bound_of_padic_inputs {rank8 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 rank8) (minLie : F.MinimalLieDomainProperties) (hMax2 : SpectrumCardTangentBound) (unipotentCriterion_holds : UnipotentCriterion) (log : LogarithmExistence) (hScalarAction : CentralIdempotentDecomposition) (main_step_holds : LocalAlignmentMatrices) (main_statement_of_component_inputs : BoundedDiagonalTorsion) (correctedSubmonoid : GenericElementIsStrip)
     (hRecovery2 : Ext S → TopElementMaximizesSpectrum S) (x : Ext S) (rk : LAdicLieSpanContains S) {D U₀} (s : Top.boundedSubspaceWithPrime D U₀) {r₀ : ℕ} [Fact r₀.Prime] (r2 : 2 < r₀)
     (hundred_le_lam : ∀ y ∈ D.X, y ∈ project2 U₀ → SourceHypotheses.Condition D r₀ y) {c c' ζ} (_ : c' ≤ rank8) (hIgnore : PureShimuraBounds2.Setup6.auxiliaryPrimeGeneratorCondition S D r₀ c c' ζ) (hRelation3 : ∃ c ≤ rank8, PureShimuraBounds2.Setup6.envelopeAuxConst S D c)
     (id : ∃ c ≤ rank8, PureShimuraBounds2.Setup6.discriminantConst D c) : ∃ c ≤ PureShimuraBounds2.A 12 rank8, PureShimuraBounds2.Setup6.subspaceTripleConst S D U₀ c r₀ ζ := by

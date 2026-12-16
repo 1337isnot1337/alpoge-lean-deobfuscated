@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.K
 open MvPolynomial Finset Siegel2 Siegel2.FrobeniusProjectiveFiltration ModularZilberPink.ValuationLowerBound2
-open GrowthBounds (ContainsSpecialLinear2 E)
+open GrowthBounds (ScaleAtLeast65536 E)
 open MixedShimura2 (UpperIndex)
 open Siegel2.AnalyticUniformization (archimedeanSum)
 open TorusUnlikelyIntersections (total_degree_aeval_le_sq)
@@ -61,7 +61,7 @@ theorem constantLift [Algebra ℂ L] [Fintype κ] {S : κ → ℂ} {R : ℕ} (hR
   rw [map_sub, aeval_X, aeval_C, sub_eq_zero] at this
   exact hc.symm.trans (congrArg _ this.symm)
 
-theorem exists_finite_defining_relations (cut : GrowthBounds.Q.BoundedDefiningEquations) [Fintype κ] (S : κ → ℂ) {R : ℕ} (hR : ContainsSpecialLinear2 R) (hκ : Fintype.card κ ≤ R)
+theorem exists_finite_defining_relations (cut : GrowthBounds.Q.BoundedDefiningEquations) [Fintype κ] (S : κ → ℂ) {R : ℕ} (hR : ScaleAtLeast65536 R) (hκ : Fintype.card κ ≤ R)
     (h : ∀ (L : Type) [Field L] [CharZero L] [Algebra ℂ L] (y : κ → L), thetaChar R S y → total_degree_aeval_le_sq ℚ y ≤ total_degree_aeval_le_sq ℚ S) :
     ∃ 𝓔 : Finset (MvPolynomial κ ℤ), (∀ f ∈ 𝓔, HasPermutationExpansion f (E 5 (E 2 R)) (2 ^ E 5 (E 2 R)) ∧ aeval S f = 0) ∧
       ∀ x : κ → ℂ, (∀ f ∈ 𝓔, aeval x f = 0) → ∀ f : MvPolynomial κ ℤ, aeval S f = 0 → aeval x f = 0 := by

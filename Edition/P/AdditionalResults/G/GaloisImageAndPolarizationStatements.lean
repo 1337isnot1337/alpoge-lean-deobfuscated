@@ -12,7 +12,7 @@ namespace TorsionPoints2
 open Matrix Module
 open Siegel2 (CoordinateFamily LaurentPoly)
 open Siegel2.hErrorNonneg2 (ComplexSubfield)
-open GrowthBounds (ContainsSpecialLinear2)
+open GrowthBounds (ScaleAtLeast65536)
 open Fintype (card)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
@@ -41,7 +41,7 @@ def ExistsDualPolarizedRep : Prop := One fun {Γ ι} _ _ _ L => ∀ χ E, IsPola
 def PosDefOfTraceMoments : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (Q b c : Matrix ι ι ℝ), Q.PosDef → (Q * b).PosDef →
   (Q * c).IsSymm → (∀ k : ℕ, (c * c ^ k).trace = (b * c ^ k).trace) → (Q * c).PosDef
 def BoundedTraceDualProjection : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (R X : ℕ) (U : AddSubgroup (Matrix ι ι ℤ)) (x : Matrix ι ι ℤ),
-  ContainsSpecialLinear2 R → card ι ≤ R → Small2 X (U : Set (Matrix ι ι ℤ)) → (∀ y ∈ U, (∀ z ∈ U, (y * z).trace = 0) → y = 0) →
+  ScaleAtLeast65536 R → card ι ≤ R → Small2 X (U : Set (Matrix ι ι ℤ)) → (∀ y ∈ U, (∀ z ∈ U, (y * z).trace = 0) → y = 0) →
     (∀ i j, |x i j| ≤ X) → ∃ N : ℕ, ∃ y ∈ U, 0 < N ∧ (∀ i j, |y i j| ≤ scale2 1 R X) ∧ ∀ z ∈ U, ((N • x - y) * z).trace = 0
 def SmallPolarizationExists : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] h R X (τ : CoordinateFamily h) (j : Matrix ι ι ℝ) E w, Sc h R → IsComplexStructureRetract j τ →
   Core τ X → IsPositiveAlternatingForm j E → LaurentPoly (1 / (card ι + 1).factorial) (jᵀ * intMatrixCast4 ℝ E) w →
@@ -51,7 +51,7 @@ def BoundedRiemannFormStatement : Prop := One fun L => ∀ h R X (τ : Coordinat
 def DeterminantCriterion : Prop := ∀ (k : ComplexSubfield) (ι : Type) [Fintype ι] [DecidableEq ι] (L : LatticeRepresentationData (FixingAutomorphisms k) ι), card ι = 2 →
   FiniteDimensional ℚ k → HasSiegelModel k L → HasLargeDeterminantImage L (finrank ℚ k)
 def GradingImpliesIndexBound : Prop := One fun {_ ι} _ _ _ L => ∀ M D, card ι = 2 → 0 < M → GradingRep L M → HasLargeDeterminantImage L D → BoundedIndexData L (D * M ^ 4)
-def ExistsBoundedGrading : Prop := One fun {_ ι} _ _ _ L => ∀ R k D, card ι = 2 → ContainsSpecialLinear2 R → BoundedImageSpanning L (GrowthBounds.E k R) D →
+def ExistsBoundedGrading : Prop := One fun {_ ι} _ _ _ L => ∀ R k D, card ι = 2 → ScaleAtLeast65536 R → BoundedImageSpanning L (GrowthBounds.E k R) D →
   ∃ M, 0 < M ∧ M ≤ scale2 (k + 5) R D ∧ GradingRep L M
 
 end TorsionPoints2

@@ -16,7 +16,7 @@ namespace PureShimura2.Lattice3.Q
 open Matrix PureShimura2.L PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds
 open PureShimura2.LinearGroup.SubmoduleModel (intMatrixToRat_mul intMatrixToRat_injective)
 open PureShimura2.LinearGroup (weights5 queryKey adjoint_map_ringHom congr_refl2 sameValueAt_symm sameValueAt_trans sameValueAt_mul2 sameValueAt_of_dvd correspondenceOfDatum inverse_matching_holds roundedWeight_le_scaled)
-open PureShimura2.normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion ContainsSpecialLinear2 criterion_of_coordinate_denominators translateWitt affineLineGrading coprimeLevelSet inSomeLocalChart SubFamily)
+open PureShimura2.normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion IsAdaptedSelfCentralizingSubspace criterion_of_coordinate_denominators translateWitt affineLineGrading coprimeLevelSet inSomeLocalChart SubFamily)
 variable {D : Datum2} {p d M N j n : ℕ} {v : Place2 p} {V : ValuationSubring ℂ}
 
 section

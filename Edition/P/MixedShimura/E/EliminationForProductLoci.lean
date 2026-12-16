@@ -10,13 +10,13 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.periodMatrix3
 open Siegel2 Matrix MvPolynomial ZilberPink3
-open GrowthBounds (ContainsSpecialLinear2 E IsCutOutByHomogeneousEquations CoordDual Le le_E_succ_of_Le le_E_one_of_Le le_E E_mono_index E_comp)
+open GrowthBounds (ScaleAtLeast65536 E IsCutOutByHomogeneousEquations CoordDual Le le_E_succ_of_Le le_E_one_of_Le le_E E_mono_index E_comp)
 open Siegel2.FrobeniusProjectiveFiltration (HasPermutationExpansion)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 
 attribute [local irreducible] MixedShimura2.co GrowthBounds.E
-variable (hRelation3 : BoundedRelationPrimeExtension) (hStepAux5 : F.GenericPointOverCountable) (p1 : FrobeniusProjectiveFiltration.hMulBound6) {j M M' R v : ℕ} (hRBound19 : GrowthBounds.ContainsSpecialLinear2 R) (hM : 0 < M') (blockSumEmbedding : ThetaFamilyStructure g r M' (admissibleFamilies g M'))
+variable (hRelation3 : BoundedRelationPrimeExtension) (hStepAux5 : F.GenericPointOverCountable) (p1 : FrobeniusProjectiveFiltration.hMulBound6) {j M M' R v : ℕ} (hRBound19 : GrowthBounds.ScaleAtLeast65536 R) (hM : 0 < M') (blockSumEmbedding : ThetaFamilyStructure g r M' (admissibleFamilies g M'))
   (eq : hasEliminationPolynomials g r M' R) (c0 : 8 * M' ^ 2 ≤ R) {π : Fin j → PreservesUpper (g * j) (r * j) M' → PreservesUpper g r M'}
   (hπ : ∀ p : Fin j → CoordinateFamily (g + r), (∀ i, p i ∈ siegelBlockMatrices g r) →
     shiftedVertexProduct j p ∈ siegelBlockMatrices (g * j) (r * j) ∧ ∀ k, co M' (shiftedVertexProduct j p) k = ∏ i, co M' (p i) (π i k))

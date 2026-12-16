@@ -20,7 +20,7 @@ theorem exists_small_odd_prime : uniformPrimeForSubspacePoints := fun _ _ U ⟨_
   have := Fact.mk hr
   ⟨r, l, this, by omega, fun _ hy m => ⟨U, ⟨hy, f.1, m⟩, BinaryField.hundred_le_lam (BinaryField.structureConsts_of_mem hy) f p r hRelation⟩⟩
 open MvPolynomial in
-theorem comp_zero2 (g : MonotoneWithAckermannLowerBound F) (un : jetRowReconstruction F) (b : ContainsSpecialLinear2 R) {T : ℕ} (l : m + 1 ≤ R) (t : T ≤ R) {z : ℂ} (h : z ∈ Top.RealRootApproximation.LogarithmicSupports m T) : flagWeightsSatisfy (F (F R)) z := by
+theorem comp_zero2 (g : MonotoneWithAckermannLowerBound F) (un : jetRowReconstruction F) (b : ScaleAtLeast65536 R) {T : ℕ} (l : m + 1 ≤ R) (t : T ≤ R) {z : ℂ} (h : z ∈ Top.RealRootApproximation.LogarithmicSupports m T) : flagWeightsSatisfy (F (F R)) z := by
   obtain ⟨c, h⟩ := Set.mem_iUnion.1 h
   have u : ∀ k, Fintype.card Unit ≤ scale2^[k] R := fun k => (b2 (k := 1) b).trans (ground_le_iterated_scale k R)
   have v : ∀ k, 2 ≤ scale2^[k] R := fun k => (b2 b).trans (ground_le_iterated_scale k R)

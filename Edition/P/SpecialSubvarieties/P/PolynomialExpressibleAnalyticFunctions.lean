@@ -12,7 +12,7 @@ noncomputable section
 namespace ZilberPink3.matrixTracedHeight
 open Matrix Complex Siegel2 MixedShimura2 Filter Topology
 open MvPolynomial (aeval pderiv)
-open GrowthBounds (ContainsSpecialLinear2 slotDegree)
+open GrowthBounds (ScaleAtLeast65536 slotDegree)
 open Siegel2.FrobeniusProjectiveFiltration (HasPermutationExpansion)
 open MixedShimura2.Special2 (ComplexSubfield weights5 eq_zero_of_posDef_conj derivation_div_self_sub two_pow_d_le_D)
 open MixedShimura2.Special2.ResidueBox
@@ -72,7 +72,7 @@ end HasBoundedPolynomialRepresentation
 
 theorem affine_line_at_zero_and_deriv (a b : ℂ) : a + 0 * b = a ∧ HasDerivAt (fun s : ℂ => a + s * b) b 0 :=
   ⟨by rw [zero_mul, add_zero], (hasDerivAt_mul_const b).const_add a⟩
-theorem le_slotDegree_nine_of_le {a Y : ℕ} (h : ContainsSpecialLinear2 Y) (l : a ≤ 99 * Y) : a ≤ slotDegree 9 Y :=
+theorem le_slotDegree_nine_of_le {a Y : ℕ} (h : ScaleAtLeast65536 Y) (l : a ≤ 99 * Y) : a ≤ slotDegree 9 Y :=
   (l.trans (Nat.mul_le_mul_right _ (le_trans (by norm_num) h))).trans
     ((GrowthBounds.square_le_bound h).trans (GrowthBounds.tower_mono_height (a := 1) (by norm_num) Y))
 

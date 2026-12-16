@@ -187,11 +187,11 @@ theorem bounded_map_of_scaled_integral (main_statement_of_inputs4 : BoundedSplit
   rw [inv_eq_one_div, le_div_iff₀ (w.ν.pos (Nat.cast_ne_zero.2 p.ne')), ← map_mul]
   convert this using 2
   simp; ring
-theorem comp_mem_degreeBlock_of_ringEquiv {n : ℕ} {U : ShiftedBaseIndex n} {a : Vec2 n ℂ} (h : a ∈ degreeBlock U) : σ ∘ a ∈ degreeBlock U :=
+theorem comp_mem_degreeBlock_of_ringEquiv {n : ℕ} {U : RationalSubspace n} {a : Vec2 n ℂ} (h : a ∈ degreeBlock U) : σ ∘ a ∈ degreeBlock U :=
   L.mem_rationalSpan_iff_forall_functional.2 fun φ => L.mem_rationalSpan_iff_forall_functional.1 h (φ ∘ₗ σ.toAddMonoidHom.toRatLinearMap)
 theorem embeddingPair_of_reduction {D D₁ : Datum2} {F : ComplexSubfield} {ε : SquareMatrix D.n ℂ} {q : ℕ} (b : GaloisTransferData D D₁ F ε q) (z : ε ∈ lieCenter D.L ℂ) : IsLieEmbedding D.L D₁.L b.J b.J' ε :=
   ⟨b.conj_mul_eq2.1, b.conj_mul_eq2.2.1, b.conj_mul_eq2.2.2.1, b.conj_mul_eq2.2.2.2.2.1, z, b.conj_mul_eq2.2.2.2.2.2.2⟩
-theorem compl_proj_map_eq_self {D : Datum2} {x : Vec2 D.n ℝ} {𝔱 : ShiftedBaseIndex D.n} {δ : SquareMatrix D.n ℚ} {R : RootDecomposition D.L (degreeBlock 𝔱)} {F : ComplexSubfield} {q : ℕ} (r : firstRadius x δ R F q) :
+theorem compl_proj_map_eq_self {D : Datum2} {x : Vec2 D.n ℝ} {𝔱 : RationalSubspace D.n} {δ : SquareMatrix D.n ℚ} {R : RootDecomposition D.L (degreeBlock 𝔱)} {F : ComplexSubfield} {q : ℕ} (r : firstRadius x δ R F q) :
     (1 - ∑ k, R.π k).map σ = 1 - ∑ k, R.π k := by
   have : (1 - ∑ k, R.π k) * (1 - ∑ k, R.π k).map σ = (1 - ∑ k, R.π k).map σ := ext_of_mulVec2 fun y => by
     rw [show y = σ ∘ σ.symm ∘ y from funext fun k => by simp, ← mulVec_mulVec, ← comp_mulVec_eq_map_mulVec, compl_proj_fixes_torus R (comp_mem_degreeBlock_of_ringEquiv σ (compl_proj_mulVec_mem_torus R _))]

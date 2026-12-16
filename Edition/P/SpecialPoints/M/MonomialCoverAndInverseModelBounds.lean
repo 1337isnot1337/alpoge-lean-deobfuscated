@@ -83,7 +83,7 @@ theorem exists_bounded_algebraic_lift (hBranch8 : PureShimura2.isBoundedMeasurab
   have hRLeFF : R ≤ F (F R) := l.trans (A_le g 0 (F R))
   have hFFFLe : F (F (F R)) ≤ hxPolar F R := x 3 (by omega)
   have hFFLe : F (F R) ≤ hxPolar F R := x 2 (by omega)
-  have b1 : ContainsSpecialLinear2 (F R) := le_trans h.1 l
+  have b1 : ScaleAtLeast65536 (F R) := le_trans h.1 l
   have c := coordinate_count_function.trans_le (h.2.1.trans l)
   have c' := coordinate_count_function.trans_le (h'.2.1.trans l)
   obtain ⟨-, ⟨ξ, j⟩, -⟩ := ne T m R h

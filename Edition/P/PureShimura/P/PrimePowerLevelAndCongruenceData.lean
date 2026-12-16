@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.Lattice3.GoodParams
 open Matrix PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.ModPFrobenius
-open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted queryKey criterion_of_coordinate_denominators translateWitt affineLineGrading coprimeLevelSet ContainsSpecialLinear2 inSomeLocalChart)
+open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted queryKey criterion_of_coordinate_denominators translateWitt affineLineGrading coprimeLevelSet IsAdaptedSelfCentralizingSubspace inSomeLocalChart)
 open LinearGroup (congr_refl2 sameValueAt_of_dvd)
 open LatticeModel.K (absoluteHeight_iff admissible_mul_inv admissible_inv_mul admissible_inv isogeny_trans admissible_one2 mem_principalCongruence_iff roundedWeight_le_scaled)
 variable {D : Datum2} {d M N p j r : ℕ} {α β : SquareMatrix D.n ℚ} {γ : IntGL D.n} {v : Place2 p}
@@ -62,7 +62,7 @@ theorem congruence_fixes_cutOut_vector (C : D.ThetaFamilyData) (h : γ ∈ D.lev
   have := congrArg matrixCentralizer this
   rw [LinearGroup.int_cast_mulVec_rat, e, mulVec_smul] at this
   exact smul_right_injective _ (Nat.cast_ne_zero.2 d0.ne') this
-theorem bounded_preserves_integral_of_special_linear (progression2 : BoundedWeightEigenbasis) {c : Vec2 D.n ℝ} {𝔱 : ShiftedBaseIndex D.n} (b : ContainsSpecialLinear2 D c 𝔱) : HasBoundedProjectiveCoords fun _ v => ∀ δ, IsPrimrecBoundedIndex v c 𝔱 δ → PreservesIntegralCutOut v.V δ ∧ PreservesIntegralCutOut v.V δ⁻¹ := by
+theorem bounded_preserves_integral_of_special_linear (progression2 : BoundedWeightEigenbasis) {c : Vec2 D.n ℝ} {𝔱 : RationalSubspace D.n} (b : IsAdaptedSelfCentralizingSubspace D c 𝔱) : HasBoundedProjectiveCoords fun _ v => ∀ δ, IsPrimrecBoundedIndex v c 𝔱 δ → PreservesIntegralCutOut v.V δ ∧ PreservesIntegralCutOut v.V δ⁻¹ := by
   obtain ⟨-, -, e, al, he⟩ := progression2 D c 𝔱 b
   let E : SquareMatrix D.n AlgNumbers := of fun i j => ⟨e i j, mem_algebraicClosure_iff.2 (al i j)⟩
   have d0 : E.det ≠ 0 := fun z => ((isUnit_iff_isUnit_det _).1 ((linearIndependent_rows_iff_isUnit (A := of e)).1

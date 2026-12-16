@@ -98,8 +98,8 @@ structure DominatesLogIterates (D : Datum2) (C : D.ThetaFamilyData) extends Tagg
   N₀ : ℕ
   K₁ : IntermediateField ℚ ℂ
   𝒢 : Set (normProduct.GlobalChartModel C s K₁ N₀)
-  𝔱 : ShiftedBaseIndex D.n
-  hundred_le_lam : normProduct.ContainsSpecialLinear2 D D.y₀ 𝔱
+  𝔱 : RationalSubspace D.n
+  hundred_le_lam : normProduct.IsAdaptedSelfCentralizingSubspace D D.y₀ 𝔱
   local_spec_transfer : r.Prime ∧ 0 < N₀ ∧ 3 * r ∣ N₀ ∧ normProduct.FiniteIntegralCover C s 𝒢
   l₀ : ℕ
   H₀ : WeightedLieData D.n l₀

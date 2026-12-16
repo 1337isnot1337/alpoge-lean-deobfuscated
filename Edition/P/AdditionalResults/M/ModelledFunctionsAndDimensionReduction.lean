@@ -36,7 +36,7 @@ theorem isRecursivelyGenerated_mono {N ℓ s : ℕ} {T : ℕ → ℝ} {S S' : Se
     ⟨(h.2.2 j).1, (h.2.2 j).2.1, (h.2.2 j).2.2.1, eventuallyOn_of_subfamily (h.2.2 j).2.2.2 hs⟩⟩
 
 theorem exists_mem_of_large {N ℓ : ℕ} {T : ℕ → ℝ} (hT : Tendsto T PointCountHypotheses atTop) {S : SetSequence N ℓ}
-    (h : ContainsSpecialLinear2 T S) : ∃ m, ∃ x, x ∈ S m := by
+    (h : EventuallyPowerLowerBound T S) : ∃ m, ∃ x, x ∈ S m := by
   obtain ⟨η, -, hb⟩ := h
   obtain ⟨m, hm, h1⟩ := (hb.and (hT.eventually_ge_atTop 1)).exists
   have h0 : (0 : ℝ) < T m ^ η := Real.rpow_pos_of_pos (by linarith) η
@@ -509,9 +509,9 @@ theorem exists_subfamily_segment_outputs (hS : analyticToolkit) (hPf : pigeonhol
     (hL2 : GramDeterminantBounds) (hLevelInput2 : noFullTowerWithoutCharacters) (hSubsetExists : fullTowerLocalizes) {N ℓ a offset18 k : ℕ} (T : ℕ → ℝ)
     (hT : Tendsto T PointCountHypotheses atTop) (f : Fin a → ℕ → X N ℓ → ℂ) (h : ℕ → X N ℓ →ₗ[ℂ] (Fin offset18 → ℂ))
     (hℓ₁ : offset18 ≤ ℓ) (J : Fin k → Fin N) (hIndexJ : Function.Injective J) :
-    ∀ (d s : ℕ) (S1 : SetSequence N ℓ), N - s = d → ContainsSpecialLinear2 T S1 → Base T S1 →
+    ∀ (d s : ℕ) (S1 : SetSequence N ℓ), N - s = d → EventuallyPowerLowerBound T S1 → Base T S1 →
       (∀ i, isModelledFunction T S1 (f i)) → (∀ i, On2 S1 (fun m x => f i m x = 0)) → On2 S1 (isScaledIntegral T J) →
-      HasAdmissibleEquations T S1 s → ∃ S' : SetSequence N ℓ, boundedSubdatumEmbedding S' S1 ∧ ContainsSpecialLinear2 T S' ∧ SegmentOutputs T f h J S' := by
+      HasAdmissibleEquations T S1 s → ∃ S' : SetSequence N ℓ, boundedSubdatumEmbedding S' S1 ∧ EventuallyPowerLowerBound T S' ∧ SegmentOutputs T f h J S' := by
   intro d
   induction d using Nat.strong_induction_on with
   | _ d ih =>
@@ -520,8 +520,8 @@ theorem exists_subfamily_segment_outputs (hS : analyticToolkit) (hPf : pigeonhol
   obtain ⟨π, A, P, hSpec⟩ := hAssume
   have hsN : s ≤ N := hSpec.1
   have exists_pow_tendsto_one_of_compact : ∀ WeightedMaximum : SetSequence N ℓ, boundedSubdatumEmbedding WeightedMaximum S1 →
-      (∃ ReducedBoundProperties : SetSequence N ℓ, boundedSubdatumEmbedding ReducedBoundProperties WeightedMaximum ∧ ContainsSpecialLinear2 T ReducedBoundProperties ∧ (hasConcentratedCharacter T ReducedBoundProperties ∨ HasAdmissibleEquations T ReducedBoundProperties (s + 1))) →
-      ∃ S' : SetSequence N ℓ, boundedSubdatumEmbedding S' S1 ∧ ContainsSpecialLinear2 T S' ∧ SegmentOutputs T f h J S' := by
+      (∃ ReducedBoundProperties : SetSequence N ℓ, boundedSubdatumEmbedding ReducedBoundProperties WeightedMaximum ∧ EventuallyPowerLowerBound T ReducedBoundProperties ∧ (hasConcentratedCharacter T ReducedBoundProperties ∨ HasAdmissibleEquations T ReducedBoundProperties (s + 1))) →
+      ∃ S' : SetSequence N ℓ, boundedSubdatumEmbedding S' S1 ∧ EventuallyPowerLowerBound T S' ∧ SegmentOutputs T f h J S' := by
     rintro WeightedMaximum h21 ⟨ReducedBoundProperties, h32, hWeightProp, hW | hAlt⟩
     · exact ⟨ReducedBoundProperties, subfamily_trans2 h32 h21, hWeightProp, Or.inl hW⟩
     · have hs1 : s + 1 ≤ N := by

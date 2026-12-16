@@ -342,7 +342,7 @@ theorem exists_tower_extension_matrix_entries (adj : GrowthBounds.AlgebraicExten
     exact mul_le_mul_of_nonneg_right (by linarith) (by positivity)
 
 theorem exists_tower_extension_with_degree_bounds (adj : GrowthBounds.AlgebraicExtensionZeroBound) (lin : GrowthBounds.GaloisAnnihilatorHeightBound) (degreeHyp : GrowthBounds.ComplexDegreeClosureRules) (pow_bound_le_counting_bound : BoundedPolynomialForIntegrality) {R s : ℕ} {ζ : V s} (h : ExpansionTermIndex L z R) (hK : TowerZeroBound L c B)
-    (hB : A 3 R ≤ B) {f : V a → V m} {G : V a → scaleFactor7 n q} {G' : V a → scaleFactor7 q n} {T : Fin a → weights5 n} {κ : weights5 n} (hR : ContainsSpecialLinear2 R) (hm : m ≤ R)
+    (hB : A 3 R ≤ B) {f : V a → V m} {G : V a → scaleFactor7 n q} {G' : V a → scaleFactor7 q n} {T : Fin a → weights5 n} {κ : weights5 n} (hR : ScaleAtLeast65536 R) (hm : m ≤ R)
     (hN : bigN R (isChartPlace 1000 a) f) (hA : ∀ i, IsRelated2 ζ R (isChartPlace 1000 a) (f · i)) (hM : AsympMonotone R G G' T)
     (hS : Scheme2 R (fun z => Fin.append (f (hIdem4 z)) (hIdem4 z)) G) (hκ : κ.det ≠ 0)
     (hΓ : ∀ i k, Place2 R (shiftedUpperHalfSpace (3 / 4) a) (fun z => f (hIdem4 z)) fun z => ((G z)ᵀ * κ * G z : weights5 q) i k) :
@@ -353,7 +353,7 @@ theorem exists_tower_extension_with_degree_bounds (adj : GrowthBounds.AlgebraicE
   have r1 : R + 1 ≤ A 1 (R + 1) := (lt_ack_right 6 _).le
   have r2 : A 1 (A 1 (R + 1)) ≤ B := le_trans (ack_mono_right 6 (ack_mono_right 6 (lt_ack_right 6 R))) hB
   generalize A 1 (R + 1) = b at *
-  have hb : 16 ≤ b := by unfold ContainsSpecialLinear2 at hR; omega
+  have hb : 16 ≤ b := by unfold ScaleAtLeast65536 at hR; omega
   have hCubeLe12 : 16 * (b * (b * b)) ≤ B := ((Nat.mul_le_mul_right _ hb).trans_eq (by ring)).trans
     ((hMulLeftLe ((PfaffianCounting.A.function_span_algebra.2.2 0 0 b 0).2.2 hb)).trans r2)
   have b1 : 16 * b ≤ b * b := Nat.mul_le_mul_right b hb

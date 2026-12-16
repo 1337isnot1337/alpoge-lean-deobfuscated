@@ -12,7 +12,7 @@ open Matrix Complex PureShimura2 PureShimura2.L MixedShimura3.S MvPolynomial
 open MixedShimura3 hiding LayeredIndex
 open Siegel2 (CoordinateFamily LayeredIndex SymplecticIndex siegelProof bound_of_combined_polynomial_families GradingRep admissibleFamilies)
 open MixedShimura2 (co siegelBlockMatrices hSignSq tau2 PreservesUpper UpperIndex)
-open GrowthBounds (E Le ContainsSpecialLinear2 le_E_succ_of_Le le_E_one_of_Le le_E_of_le)
+open GrowthBounds (E Le ScaleAtLeast65536 le_E_succ_of_Le le_E_one_of_Le le_E_of_le)
 open PureShimuraBounds2.B
 variable {g M R : ℕ} {𝒯 : Finset (Finset (LayeredIndex g M))}
 
@@ -21,7 +21,7 @@ theorem filteredWindow (lv : F.CanonicalHeights2) (go : ZilberPink3.UniformTheta
   have G := (go g' M (hMPos.mono (by norm_num) le_add_self)).good
   have l := G.grading_rep
   obtain ⟨hBoundedD, hScaleChain, -⟩ : PureShimuraBounds2.isBoundedDatum B.D R := hFormula.2.2.1.1
-  replace hBoundedD : ContainsSpecialLinear2 R := hBoundedD
+  replace hBoundedD : ScaleAtLeast65536 R := hBoundedD
   obtain ⟨R', h⟩ := exists_nat_ge ‖B.D.y₀‖
   have hBoundedSum : IsBoundedApproximation B.D (R + R') := ⟨hBoundedD.mono le_self_add, ⟨hScaleChain.1.trans le_self_add, fun i j k => (hScaleChain.2 i j k).trans (Int.ofNat_le.2 le_self_add)⟩,
     _, mem_connectedComponentIn B.D.mem, fun i => (norm_le_pi_norm _ i).trans (h.trans (Nat.cast_le.2 le_add_self))⟩

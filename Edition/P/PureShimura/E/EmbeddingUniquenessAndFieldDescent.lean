@@ -14,14 +14,14 @@ open Matrix PureShimura2.L PureShimura2.GeometricPointStabilizers PureShimura2.E
 open PureShimura2.LinearGroup (weights5 intCastVec_injective int_cast_mulVec_rat)
 open scoped PureShimura2.E.TorsionApproximation
 open W (AdmissibleExtension reindexRat isIrreducibleDatum)
-variable {F : Type} [Field F] [NumberField F] {D₀ D : Datum2} {α β : SymplecticGrowth D₀ D} {y : Vec2 D₀.n ℝ} {U : ShiftedBaseIndex D.n}
+variable {F : Type} [Field F] [NumberField F] {D₀ D : Datum2} {α β : SymplecticGrowth D₀ D} {y : Vec2 D₀.n ℝ} {U : RationalSubspace D.n}
 theorem mulVec_eq_of_reindex_eq (a : IsAdjointIntertwiner D₀.L D.L α) (b : IsAdjointIntertwiner D₀.L D.L β) (e : reindexRat α y = reindexRat β y) : ∀ x ∈ D₀.partner y, α *ᵥ x = β *ᵥ x :=
   sInf_le (s := {U | D₀.Sub U ∧ y ∈ project2 U}) (a := LinearMap.eqLocus α.mulVecLin β.mulVecLin) ⟨fun x u z v =>
     show α *ᵥ _ = β *ᵥ _ by rw [a.monoElt, b.monoElt, show α *ᵥ x = β *ᵥ x from u, show α *ᵥ z = β *ᵥ z from v],
     mem_real_span_iff_rho_add_central.2 fun φ => (functional_comp_realMatrix_mulVec φ α y).symm.trans ((congrArg _ e).trans (functional_comp_realMatrix_mulVec φ β y))⟩
-theorem eq_top_of_centralizer_maps (f : Top.CoordDual D U) {V : ShiftedBaseIndex D.n} (h : ∀ ω ∈ adCentralizer D.L ℚ, ∀ x ∈ U, ω *ᵥ x ∈ V) (v : Vec2 D.n ℚ) : v ∈ V :=
+theorem eq_top_of_centralizer_maps (f : Top.CoordDual D U) {V : RationalSubspace D.n} (h : ∀ ω ∈ adCentralizer D.L ℚ, ∀ x ∈ U, ω *ᵥ x ∈ V) (v : Vec2 D.n ℚ) : v ∈ V :=
   (f.2.trans (Submodule.span_le.2 fun _ ⟨ω, w, x, u, e⟩ => e ▸ h ω (mem_centralizer_iff3.2 w) x u)) trivial
-theorem eq_of_eq_on_subspace {U₀ : ShiftedBaseIndex D₀.n} (f : Top.CoordDual D₀ U₀) (e : ∀ x ∈ U₀, α *ᵥ x = β *ᵥ x)
+theorem eq_of_eq_on_subspace {U₀ : RationalSubspace D₀.n} (f : Top.CoordDual D₀ U₀) (e : ∀ x ∈ U₀, α *ᵥ x = β *ᵥ x)
     (c : ∀ ω ∈ W.boundedIntegralGeneratorData D₀, ∃ ω' : SquareMatrix D.n ℚ, α * ω = ω' * α ∧ β * ω = ω' * β) : α = β :=
   ext_iff_mulVec.2 (eq_top_of_centralizer_maps f (V := LinearMap.eqLocus α.mulVecLin β.mulVecLin) fun ω w x u => show α *ᵥ _ = β *ᵥ _ by
     obtain ⟨ω', p, q⟩ := c ω (mem_centralizer_iff3.1 w)

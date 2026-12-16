@@ -16,7 +16,7 @@ open FiniteGrowthAlgebra.SecondAuxIndex (selectCoordinateBlock torusElement2)
 open normProduct (criterion_of_coordinate_denominators translateWitt)
 open LT.A (IsIntegralAutomorph)
 variable {n p : ℕ} {A B : Type} [CommRing A] [CommRing B]
-variable {l : ℕ} {D : Datum2} {𝔱 : ShiftedBaseIndex D.n} {H : WeightedLieData D.n l} {P : SquareMatrix D.n ℂ}
+variable {l : ℕ} {D : Datum2} {𝔱 : RationalSubspace D.n} {H : WeightedLieData D.n l} {P : SquareMatrix D.n ℂ}
 
 theorem is_galois_of_algebraic_alg_closed (m : termModel D 𝔱 H P) : ∃ ρ : IsIntegralAutomorph →* SquareMatrix l ℤ, (∀ σ : IsIntegralAutomorph, IsWeightVector H H (P⁻¹ * P.map σ) (ρ σ)) ∧ ∀ σ k, ρ σ k ∈ Set.range H.wt := by
   choose s hs using m.σ.base.1

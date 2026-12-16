@@ -70,7 +70,23 @@ $$
 C(g)=\operatorname{ack}\bigl(19,2^{2^{g+12}}+(g+1)+g+5\bigr)(g+1).
 $$
 
-The final `bound` lemma of P.M68881 proves $C(g)\le\operatorname{ackIterate}(19,100,g)$ by the indexed `Control` arithmetic. This is the growth requirement of `ExceptionalOrBoundedHeight` (P.M16746 26–28). The inputs for regular ratio generation, adapted valuation bases and the recursive projective estimate come from earlier parts of the published proof.
+The final `bound` lemma of P.M68881 proves $C(g)\le\operatorname{ackIterate}(19,100,g)$ by the indexed `Control` arithmetic. This is the growth requirement of `ExceptionalOrBoundedHeight` (P.M16746 26–28). The inputs for adapted valuation bases and the recursive projective estimate come from earlier parts of the published proof. The regular ratio generation is traced below.
+
+**Where the regular ratios come from.** The ratio construction is [exists_regular_independent_ratios](../Edition/P/UniformPoints/R/RegularRatiosAndEffectiveHeightTools.lean#L93-L132) in P.M68881. It first replaces the base field by its algebraic closure $\Omega$ in $K$. The transcendence basis and the general type hypothesis survive this change.
+
+A supplied frame input gives derivations dual to the basis. The generation input says that ratios $a/b$ of regular elements generate $K$ over $\Omega$. First find a nonzero regular $g$. When $n=0$, take $g=1$. For $n>0$, if every regular element were zero, every generating ratio would be zero. The generated field would be $\Omega$ itself, contradicting the transcendence of the first basis element.
+
+Now $a/b=(a/g)/(b/g)$. Both $a/g$ and $b/g$ lie in $\{u : ug \text{ is regular}\}$, so this set also generates $K$ over $\Omega$. Inside it there is a transcendence basis of $K$ over $\Omega$. It has $n$ elements $e_1,\ldots,e_n$, by equality of transcendence degrees. Set $f_0=g$ and $f_i=e_ig$. Each $f_i$ is nonzero and regular, and the ratios $f_i/f_0$ are the $e_i$, hence algebraically independent.
+
+Regularity over $\Omega$ restricts to regularity over the original base field. Let $O$ be a valuation ring of $K$ containing the base field. Every element of $\Omega$ is algebraic over the base field, hence integral over $O$. Since $O$ is integrally closed, it contains $\Omega$. The frame input, the generation input and base change stability are used at their statements.
+
+**Why the derivations form a basis.** The packaging step is [exists_basis_eq_derivations](../Edition/P/UniformPoints/R/RegularRatiosAndEffectiveHeightTools.lean#L79-L92) in P.M68881. For linear independence, apply a relation $\sum_i c_iD_i=0$ to the basis element $z_j$. Duality, $D_i(z_j)=\delta_{ij}$, leaves $c_j=0$.
+
+For spanning, the chain rule writes any derivation $\delta$ as $\sum_i \delta(z_i)D_i$. Both sides agree on every element once the values on the transcendence basis match. The chain rule step is used at its statement. The resulting basis has the same values $D_i$, which is why the determinant in the local condition does not change.
+
+**Why setting the first coordinate to one commutes with evaluation.** The evaluation identity is [aeval_dehomogenize_one](../Edition/P/UniformPoints/R/RegularRatiosAndEffectiveHeightTools.lean#L152-L159) in P.M68881. It is proved by induction on the polynomial. Constants and sums are immediate. For a product with a variable, the first variable is replaced by $1$ on both sides.
+
+Every other variable is replaced by the matching coordinate. So substituting $1$ for the first variable and then evaluating at $x$ gives the same value as evaluating at $(1,x)$. This is the step that moves a vanishing relation from $(1,x)$ to $(1,y)$ through the kernel inclusion.
 
 - [Weighted sections and field generators](UniformBombieriLang/WeightedSections.md). What changes when the coefficient field grows?
 - [Regular sections and Galois descent](UniformBombieriLang/GaloisDescent.md). How can one recover the original section space and bound its automorphisms?

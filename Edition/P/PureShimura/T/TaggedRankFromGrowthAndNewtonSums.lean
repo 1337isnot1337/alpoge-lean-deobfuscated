@@ -81,7 +81,7 @@ theorem extended_group_law_consequences {S : Scheme2} (cn : EntrywiseAnalyticAt.
   obtain ⟨w0, hBase, -⟩ := budget ch
   obtain ⟨_, Δ, z, hZProp, em, -⟩ := ch.emb
   have hIndepBound : ∀ N, 0 < N → D.level2 N ≤ D.level2 3 → ∀ k n (f : Fin n → ModularFunctionAlgebra D M w), (∀ i, f i ∈ Point3 M w (D.level2 N) k) →
-      LinearIndependent ℂ f → n ≤ Δ * N ^ D.n ^ 2 * (w * k + 1) ^ W.expTwoPiIDeriv D := fun N hNPos l k n f m i =>
+      LinearIndependent ℂ f → n ≤ Δ * N ^ D.n ^ 2 * (w * k + 1) ^ W.domainComplexDimension D := fun N hNPos l k n f m i =>
     em.dim N _ n (fun i => evalAtOne3 (f i)) hNPos (fun i => (((hHomogeneous12 D M w).2.2.2.2 _ l k _).1 (m i)).1) (Fintype.linearIndependent_iff.2
       fun a e => Fintype.linearIndependent_iff.1 i a (ext fun y t => by
         rw [hom hHomogeneous12 _ l k _ (sum_mem fun i _ => Submodule.smul_mem _ _ (m i)), map_zero]
@@ -89,7 +89,7 @@ theorem extended_group_law_consequences {S : Scheme2} (cn : EntrywiseAnalyticAt.
   obtain ⟨I, _, ε, -, ⟨i₀, e₀⟩, hTraceSpan⟩ := exists_trace_decomposition (w := w) cn height_bound_of_offdiag hHomogeneous12 ⟨lv.1, lv.2.1, hRouting, le_rfl⟩
   have en := (le_dimension D).trans hArg
   have y2 := hLevel.2.1
-  refine ⟨Δ * 3 ^ D.n ^ 2 * w ^ W.expTwoPiIDeriv D * (W.expTwoPiIDeriv D + 2) ^ (W.expTwoPiIDeriv D + 1), le_trans ?_ (hc Y y2), fun f _ => finiteRank_of_dimension_bound hDelta w0 ?_
+  refine ⟨Δ * 3 ^ D.n ^ 2 * w ^ W.domainComplexDimension D * (W.domainComplexDimension D + 2) ^ (W.domainComplexDimension D + 1), le_trans ?_ (hc Y y2), fun f _ => finiteRank_of_dimension_bound hDelta w0 ?_
     (hIndepBound M lv.1 hRouting) f fun _ => (hHomogeneous12 D M w).2.2.1.ge trivial, (⨆ k, Point3 M w (D.level2 3) k).toSubalgebra
       (Submodule.mem_iSup_of_mem 0 hOther.inducedMap.1) fun a b u v => ?_, fun i => Submodule.mem_iSup_of_mem 1 (hOther.inducedMap.2.1 i),
     finiteRank_of_dimension_bound hOther w0 le_rfl (hIndepBound 3 three_pos le_rfl), fun k r m => ?_⟩
@@ -97,7 +97,7 @@ theorem extended_group_law_consequences {S : Scheme2} (cn : EntrywiseAnalyticAt.
     exact mul_le_mul (mul_le_mul (by gcongr; norm_num) ((pow_le_pow_left₀ w.cast_nonneg hBase _).trans
       (pow_le_pow_right₀ (by linarith) en)) (by positivity) (by positivity)) (by exact_mod_cast pow_le_pow (by omega) (by omega) (by omega))
       (by positivity) (by positivity)
-  · calc _ = Δ * 1 * w ^ W.expTwoPiIDeriv D * (W.expTwoPiIDeriv D + 2) ^ (W.expTwoPiIDeriv D + 1) * M ^ D.n ^ 2 := by ring
+  · calc _ = Δ * 1 * w ^ W.domainComplexDimension D * (W.domainComplexDimension D + 2) ^ (W.domainComplexDimension D + 1) * M ^ D.n ^ 2 := by ring
       _ ≤ _ := by gcongr; exact Nat.one_le_pow _ _ three_pos
   · exact ((Submodule.iSup_mul _ _).trans_le (iSup_le fun i => (Submodule.mul_iSup _ _).trans_le (iSup_le fun j =>
       Submodule.mul_le.2 fun a u b v => Submodule.mem_iSup_of_mem _ (hOther.inducedMap.2.2 i j a u b v)))) (Submodule.mul_mem_mul u v)

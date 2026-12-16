@@ -16,7 +16,7 @@ open GrowthBounds hiding permutation_expansion_mono
 open Siegel2.FrobeniusProjectiveFiltration hiding encodedChartWitness polyEval2 rat_poly_eval_eq_aeval polyEval_mem_of_gens_mem
 attribute [local irreducible] GrowthBounds.E
 
-theorem exists_model_for_points : ∀ (m k : ℕ) (S : Fin m → ℂ) (P : ℕ), GrowthBounds.ContainsSpecialLinear2 P → ∃ (r X : ℕ) (L : Type) (_ : Field L) (_ : CharZero L) (_ : IsAlgClosed L)
+theorem exists_model_for_points : ∀ (m k : ℕ) (S : Fin m → ℂ) (P : ℕ), GrowthBounds.ScaleAtLeast65536 P → ∃ (r X : ℕ) (L : Type) (_ : Field L) (_ : CharZero L) (_ : IsAlgClosed L)
     (T : Fin r → L) (ξ : Fin m → L) (ev : integralClosureSubring T →+* ℂ) (N : ℕ), r ≤ m ∧ P ≤ X ∧ X ≤ E ((k + m + 2) * m) P ∧
       ImportedModel S X (E k X) T ξ ev N := by
   obtain ⟨e, b₀, st⟩ := exists_bounded_exponent_reduction hTwoLeShift.weight_polynomial_matrix_bound everyAtom.shear_to_monic_leading_term BoxAuxIndex.projective_height_properties everyAtom.denominator_clearing_bound3
@@ -50,7 +50,7 @@ theorem exists_model_for_points : ∀ (m k : ℕ) (S : Fin m → ℂ) (P : ℕ),
 variable {σ L : Type} [Field L] {T : σ → L} {X Y : ℕ} {z : L}
 theorem algebraic_height_mono (h : flagWeightsSatisfy X z) (l : X ≤ Y) : flagWeightsSatisfy Y z :=
   h.imp fun _ h => ⟨h.1, h.2.1.trans l, fun i => (h.2.2.1 i).trans (Nat.cast_le.2 l), h.2.2.2⟩
-theorem exists_int_multiple_integral (T : σ → L) (hX : GrowthBounds.ContainsSpecialLinear2 X) (h : flagWeightsSatisfy X z) : ∃ c : ℤ, c ≠ 0 ∧ c.natAbs ≤ X ∧ Condition T (c * z) (E 1 X) := by
+theorem exists_int_multiple_integral (T : σ → L) (hX : GrowthBounds.ScaleAtLeast65536 X) (h : flagWeightsSatisfy X z) : ∃ c : ℤ, c ≠ 0 ∧ c.natAbs ≤ X ∧ Condition T (c * z) (E 1 X) := by
   obtain ⟨P, P0, d, h, e⟩ := h
   replace h : ∀ k, (P.coeff k).natAbs ≤ X := fun k => Int.ofNat_le.1 ((Int.natCast_natAbs _).trans_le (h k))
   have := lead (T := T) (a := z) hX (q := P.map C) (Polynomial.natDegree_map_le.trans d) (fun k => by
@@ -90,12 +90,12 @@ theorem hInfStep {n : ℕ} {T : Fin n → L} (hT : IsTranscendenceBasis ℚ T) (
 
 section
 variable {n Z : ℕ} {T : Fin n → L} {ev : integralClosureSubring T →+* ℂ}
-theorem eq_zero_of_independent_values (hDataZ : GrowthBounds.ContainsSpecialLinear2 Z) (ind : Indep (fun j => val ev (T j)) (E 1 Z)) (a : L) (h : Condition T a Z) (z : val ev a = 0) : a = 0 :=
+theorem eq_zero_of_independent_values (hDataZ : GrowthBounds.ScaleAtLeast65536 Z) (ind : Indep (fun j => val ev (T j)) (E 1 Z)) (a : L) (h : Condition T a Z) (z : val ev a = 0) : a = 0 :=
   by_contra fun a0 => by
     obtain ⟨F, hFMem, hFDvd, hFSpec⟩ := exists_common_denominator8 (T := T) hDataZ {a} (le_trans (by simp) (nine_le_of_large hDataZ)) (by simpa using h)
     exact hFMem (ind F hFDvd (by rw [← val_aeval6 ev (var_mem_rational_hull T), ← div_mul_cancel₀ (aeval T F) a0]; exact
       (val_mul52 ev (rational_hull_of_integral (hFSpec   a (Finset.mem_singleton_self a)).mem_of_mem_polyImage) (rational_hull_of_integral h.mem_of_mem_polyImage)).trans (by rw [z, mul_zero])))
-theorem change_support_weight_bound (hDataZ : GrowthBounds.ContainsSpecialLinear2 Z) (gp : ∀ a, Condition T a (E 1 Z) → val ev a = 0 → a = 0) {τ : Type} [Fintype τ] {w : τ → L} {ν : ℕ}
+theorem change_support_weight_bound (hDataZ : GrowthBounds.ScaleAtLeast65536 Z) (gp : ∀ a, Condition T a (E 1 Z) → val ev a = 0 → a = 0) {τ : Type} [Fintype τ] {w : τ → L} {ν : ℕ}
     {f : MvPolynomial τ ℤ} (a : Fintype.card τ ≤ Z) (b : 0 < ν) (c : ν ≤ Z) (d : ∀ i, Condition T (ν * w i) Z) (g : Height3.productCoeff f Z)
     (z : aeval (fun i => val ev (w i)) f = 0) : aeval w f = 0 := by
   have q : ∀ i, w i ∈ integralClosureSubring T := fun i => mem_of_natCast_mul_mem2 b (rational_hull_of_integral (d i).mem_of_mem_polyImage)
@@ -107,14 +107,14 @@ theorem support_card_le_of_total_degree_le6 {κ : Type} [Fintype κ] {P : MvPoly
   exact (Finset.card_le_card_of_injOn (t := Fintype.piFinset fun _ => Finset.range (X + 1)) (fun μ : κ →₀ ℕ => (μ : κ → ℕ))
     (fun μ m => Fintype.mem_piFinset.2 fun i => Finset.mem_range.2 (Nat.lt_succ_of_le ((monomial_le_degreeOf i m).trans
       ((degreeOf_le_totalDegree P i).trans h)))) fun _ _ _ _ e => DFunLike.coe_injective e).trans_eq (by simp)
-theorem factorial_multiple_integral (hX : GrowthBounds.ContainsSpecialLinear2 X) {N : ℕ} (hPos13 : 0 < N) (hFactorialLe6 : N * X.factorial ≤ E 1 X) (h : flagWeightsSatisfy X z) :
+theorem factorial_multiple_integral (hX : GrowthBounds.ScaleAtLeast65536 X) {N : ℕ} (hPos13 : 0 < N) (hFactorialLe6 : N * X.factorial ≤ E 1 X) (h : flagWeightsSatisfy X z) :
     Condition T ((N * X.factorial : ℕ) * z) (E 1 (E 1 (E 1 X))) := by
   obtain ⟨c, c0, c1, c2⟩ := exists_int_multiple_integral T hX h
   obtain ⟨d, hd⟩ := Int.natAbs_dvd.1 (Int.natCast_dvd_natCast.2 ((Nat.dvd_factorial (Int.natAbs_pos.2 c0) c1).mul_left N))
   have := c2.ratio_scalar_descends (hX.E 1) c2 d 0 (le_trans (Nat.le_of_dvd (mul_pos hPos13 X.factorial_pos)
     (Int.natCast_dvd_natCast.1 (Int.natAbs_dvd.2 (Dvd.intro_left c hd.symm)))) hFactorialLe6) (Nat.zero_le _)
   rwa [Int.cast_zero, zero_mul, sub_zero, ← mul_assoc, ← Int.cast_mul, mul_comm d, ← hd, Int.cast_natCast] at this
-theorem eval_eq_zero_of_specialization_eq_zero (hX : GrowthBounds.ContainsSpecialLinear2 X) {κ : Type} [Fintype κ] (hCardLe59 : Fintype.card κ ≤ X) {ξ : κ → L} {N : ℕ} (hPos13 : 0 < N) (hNPos4 : N ≤ X)
+theorem eval_eq_zero_of_specialization_eq_zero (hX : GrowthBounds.ScaleAtLeast65536 X) {κ : Type} [Fintype κ] (hCardLe59 : Fintype.card κ ≤ X) {ξ : κ → L} {N : ℕ} (hPos13 : 0 < N) (hNPos4 : N ≤ X)
     (int : ∀ i, Condition T (N * ξ i) X) (gp : ∀ a, Condition T a (E 1 (E 1 (E 1 (E 1 X)))) → val ev a = 0 → a = 0) {j : L →+* ℂ}
     (hj : ∀ a, IsAlgebraic ℚ a → j a = val ev a) {P : MvPolynomial κ ℂ} (hP : productCoeff X P) (z : eval (fun i => val ev (ξ i)) P = 0) :
     eval (fun i => j (ξ i)) P = 0 := by

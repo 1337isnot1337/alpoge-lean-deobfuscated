@@ -53,7 +53,7 @@ theorem group_compatibility_of_lifts {D : Datum2} (M : ℕ) {Γ : Subgroup (IntG
 
 theorem top : uniformFromCore := fun sp fr integerLift scaleChain mv tr gradingRep intervalProjection cm F ok gatherAt eq n L J M s m sl M0 nilpotentComm l r θ ζ normExponent => by
   have g := ok.inducedMap.1.toMonotoneWithAckermannLowerBound
-  have b : ContainsSpecialLinear2 (s + 65536) := le_add_self
+  have b : ScaleAtLeast65536 (s + 65536) := le_add_self
   have o : ∀ i, s ≤ (scaleOfGrowthBound g b).affineLineGrading i := fun i => le_self_add.trans ((scaleOfGrowthBound g b).up (Nat.zero_le i))
   have hGradingOk : ∀ i, Small2 L ((scaleOfGrowthBound g b).affineLineGrading i) := fun i => ⟨sl.1.trans (o i), fun a j k => (sl.2 a j k).trans (Int.ofNat_le.2 (o i))⟩
   obtain ⟨J', hFirstCond, hSum⟩ := ok.hyPos n L _ b (hGradingOk 0) J m
@@ -101,7 +101,7 @@ theorem top : uniformFromCore := fun sp fr integerLift scaleChain mv tr gradingR
       (fr D M _ _ _ M0 nilpotentComm B ξ _ _ topGram.tower_top.isAlgebraic sc chartData2 hcLe2 (by omega) (le_affineLineGrading_of_le _ _ _)))
     fun δ e => mul_le_count_bound_of_succ_le (κ' := (scaleOfGrowthBound g b).affineLineGrading 30) _ δ e (le_affineLineGrading_of_le _ _ _) (right2.auxiliary_power_bounds _ δ e (le_affineLineGrading_of_le _ _ _) (scaleOfGrowthBound g b).up (le_affineLineGrading_of_le _ _ _) (le_affineLineGrading_of_le _ _ _))
       ((le_affineLineGrading_of_le (scaleOfGrowthBound g b) _ 99).trans hGrowth)) (by omega) ((le_affineLineGrading_of_le (scaleOfGrowthBound g b) _ 99).trans hGrowth), fun Γ ar T => ⟨fun ω ⟨E, c, d, t⟩ => ?_, cm D M Γ M0 ar T⟩⟩
-  have b' : ContainsSpecialLinear2 (ω + s + 65536) := le_add_self
+  have b' : ScaleAtLeast65536 (ω + s + 65536) := le_add_self
   have up : ∀ i, (scaleOfGrowthBound g b).affineLineGrading i ≤ (scaleOfGrowthBound g b').affineLineGrading i := fun i => g.mono.iterate i (show s + 65536 ≤ ω + s + 65536 by omega)
   have o' : ω ≤ (scaleOfGrowthBound g b').affineLineGrading 1 := (show ω ≤ ω + s + 65536 by omega).trans ((scaleOfGrowthBound g b').up (Nat.zero_le 1))
   have hProdCoeffMono : ∀ {σ} {P : MvPolynomial σ ℂ} {x y}, productCoeff x P → x ≤ y → productCoeff y P := fun p l => ⟨p.1.trans l, fun i => bounded_polynomial_root_mono (p.2 i) l⟩

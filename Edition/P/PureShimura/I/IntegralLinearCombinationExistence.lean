@@ -12,12 +12,12 @@ noncomputable section
 namespace PureShimura2.hLtMulDivSucc.K
 open Matrix MvPolynomial W W.Closure4 A Filter Topology
 
-variable {D : Datum2} {M w r Δ Y : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} {y : Vec2 D.n ℝ} {β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ}
-  {cd : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D) → ℂ} {σ : Type} {wt : σ → ℕ} {u : Vec2 D.n ℝ → σ → ℂ} {ι : Fin r → σ}
-  {A A' : Fin (expTwoPiIDeriv D + 1) → Fin r → ℂ}
+variable {D : Datum2} {M w r Δ Y : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} {y : Vec2 D.n ℝ} {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ}
+  {cd : Vec2 D.n ℝ → Fin (domainComplexDimension D) → ℂ} {σ : Type} {wt : σ → ℕ} {u : Vec2 D.n ℝ → σ → ℂ} {ι : Fin r → σ}
+  {A A' : Fin (domainComplexDimension D + 1) → Fin r → ℂ}
 def linearForm12 (ι : Fin r → σ) (a : Fin r → ℂ) : MvPolynomial σ ℂ := ∑ i, C (a i) * X (ι i)
-abbrev linearCoordinates (z : Vec2 D.n ℝ → Fin r → ℂ) (A : Fin (expTwoPiIDeriv D + 1) → Fin r → ℂ) (x : Vec2 D.n ℝ) (j : Fin (expTwoPiIDeriv D + 1)) : ℂ := ∑ i, A j i * z x i
-def IntegralOverCoordinates (z : Vec2 D.n ℝ → Fin r → ℂ) (A : Fin (expTwoPiIDeriv D + 1) → Fin r → ℂ) : Prop := ∀ i, Int D.X Set.univ 1 (z · i) (linearCoordinates z A)
+abbrev linearCoordinates (z : Vec2 D.n ℝ → Fin r → ℂ) (A : Fin (domainComplexDimension D + 1) → Fin r → ℂ) (x : Vec2 D.n ℝ) (j : Fin (domainComplexDimension D + 1)) : ℂ := ∑ i, A j i * z x i
+def IntegralOverCoordinates (z : Vec2 D.n ℝ → Fin r → ℂ) (A : Fin (domainComplexDimension D + 1) → Fin r → ℂ) : Prop := ∀ i, Int D.X Set.univ 1 (z · i) (linearCoordinates z A)
 theorem eval_linearCombo (a : Fin r → ℂ) (v : σ → ℂ) : eval v (linearForm12 ι a) = ∑ i, a i * v (ι i) := by
   simp [linearForm12]
 theorem linear_combo_homogeneous (ι : Fin r → σ) (a : Fin r → ℂ) : (linearForm12 ι a).IsHomogeneous 1 := by
@@ -28,10 +28,10 @@ theorem depth4.linearForm12 (S : depth4 M w z wt u ι) (a : Fin r → ℂ) : IsW
   exact IsWeightedHomogeneous.sum _ _ _ fun i _ => (S.x i).C_mul _
 theorem basis_self_weighted_system (E : CoordinateRankEmbedding D M w z Δ) : depth4 M w z 1 z id := by
   exact ⟨fun i => (mul_one w).symm ▸ E.coordForm i, fun _ => rfl, fun _ _ => rfl⟩
-theorem combination_homogeneous (E : CoordinateRankEmbedding D M w z Δ) (A : Fin (expTwoPiIDeriv D + 1) → Fin r → ℂ) (j : Fin (expTwoPiIDeriv D + 1)) : D.IsAutomorphicForm M w (linearCoordinates z A · j) := by
+theorem combination_homogeneous (E : CoordinateRankEmbedding D M w z Δ) (A : Fin (domainComplexDimension D + 1) → Fin r → ℂ) (j : Fin (domainComplexDimension D + 1)) : D.IsAutomorphicForm M w (linearCoordinates z A · j) := by
   exact homogeneous_sum2 _ fun i _ => homogeneous_const_mul _ (E.coordForm i)
-theorem wronskian_combination_homogeneous (pr : hPowDiv2.QuotientGrowthBound) (E : CoordinateRankEmbedding D M w z Δ) (hβ : ExpansionTermIndex D β) (A : Fin (expTwoPiIDeriv D + 1) → Fin r → ℂ) :
-    D.IsAutomorphicForm M (w * (expTwoPiIDeriv D + 1) + 1) (local_constancy_of_analytic_ring D β (linearCoordinates z A)) := by
+theorem wronskian_combination_homogeneous (pr : hPowDiv2.QuotientGrowthBound) (E : CoordinateRankEmbedding D M w z Δ) (hβ : ExpansionTermIndex D β) (A : Fin (domainComplexDimension D + 1) → Fin r → ℂ) :
+    D.IsAutomorphicForm M (w * (domainComplexDimension D + 1) + 1) (local_constancy_of_analytic_ring D β (linearCoordinates z A)) := by
   exact (pr D M w _ (linearCoordinates z A) β id E.pos.2.1 E.pos.2.2.1 (combination_homogeneous E A) hβ).1
 theorem subalgebra_eq_top_of_generators2 {M' : ℕ} (E : CoordinateRankEmbedding D M w z Δ) (M0 : 0 < M') (S : depth4 M' w z wt u ι) (h : IntegralOverCoordinates z A) (T : Subalgebra ℂ (CoordinateRing5 D.X wt u))
     (hT : approxClosure T) (hs : ∀ j, toCoordinateRing4 D.X wt u (linearForm12 ι (A j)) ∈ T) : ∀ x, x ∈ T := by
@@ -41,16 +41,16 @@ theorem subalgebra_eq_top_of_generators2 {M' : ℕ} (E : CoordinateRankEmbedding
   · simpa only [eval_X, S.eq, eval_linearCombo] using h i
 variable (c : complementDigitSum D β cd) (E : CoordinateRankEmbedding D M w z Δ)
 include c E
-theorem complementDigitSum.squareZeroMap {M' : ℕ} (S : depth4 M' w z wt u ι) (hd : DegreeBound4 D.X wt u (expTwoPiIDeriv D) Y)
+theorem complementDigitSum.squareZeroMap {M' : ℕ} (S : depth4 M' w z wt u ι) (hd : DegreeBound4 D.X wt u (domainComplexDimension D) Y)
     (h : ∀ T, approxClosure T → (∀ j, toCoordinateRing4 D.X wt u (linearForm12 ι (A j)) ∈ T) → ∀ x, x ∈ T) {f : MvPolynomial σ ℂ} {k : ℕ}
-    (hf : IsWeightedHomogeneous wt f k) : ∃ n ≤ Y * (expTwoPiIDeriv D + 1) ^ expTwoPiIDeriv D, ∃ H, polynomialGrowthLiftSubring k n H ∧
+    (hf : IsWeightedHomogeneous wt f k) : ∃ n ≤ Y * (domainComplexDimension D + 1) ^ domainComplexDimension D, ∃ H, polynomialGrowthLiftSubring k n H ∧
       (∀ F, toCoordinateRing4 D.X wt u (aeval (fun o : Option _ => o.elim f fun j => linearForm12 ι (A j)) F) = 0 ↔ H ∣ F) ∧
       (∀ j F, IsWeightedHomogeneous (optionWeights k) F j →
         ((∀ y ∈ D.X, eval (fun o : Option _ => o.elim (eval (u y) f) (linearCoordinates z A y)) F = 0) ↔ H ∣ F)) ∧
       ∀ p, eval p H = 0 → ∃ v ∈ transport2 D.X wt u, eval v f = p none ∧ ∀ j, ∑ i, A j i * v (ι i) = p (some j) := by
   have := c.hermitianDomain2 S.coordForm
   obtain ⟨J, hIndexJ⟩ := E.theta_tangent_eq_zero_of_proportional β c.bs _ EntrywiseAnalyticAt.P.base_point_mem_domain
-  have hg : ∀ o : Option (Fin (expTwoPiIDeriv D + 1)), IsWeightedHomogeneous wt (o.elim f fun j => linearForm12 ι (A j)) (optionWeights k o) := fun o => by
+  have hg : ∀ o : Option (Fin (domainComplexDimension D + 1)), IsWeightedHomogeneous wt (o.elim f fun j => linearForm12 ι (A j)) (optionWeights k o) := fun o => by
     cases o
     exacts [hf, S.linearForm12 _]
   obtain ⟨-, n, n1, H, h1, h2⟩ := hLtMulDivSucc.A.squareZeroMap hd _ ((algebraicIndependent_iff2 fun j => S.x (J j)).2 (by
@@ -69,30 +69,30 @@ theorem complementDigitSum.bounds_pull (h : ∀ T, approxClosure T → (∀ j, t
   exact h1.int (by simpa using (h2 _ H h1.hom).2 dvd_rfl)
 theorem complementDigitSum.exists_integral_combination : ∃ A, IntegralOverCoordinates z A := by
   have := c.hermitianDomain2 (basis_self_weighted_system E).coordForm
-  have e : ∀ (N : Fin (expTwoPiIDeriv D + 1) → Fin r → ℤ) j, toCoordinateRing4 D.X 1 z (linearForm12 id fun i => N j i) = ignoreExtra N (fun i => toCoordinateRing4 D.X 1 z (X i)) j :=
+  have e : ∀ (N : Fin (domainComplexDimension D + 1) → Fin r → ℤ) j, toCoordinateRing4 D.X 1 z (linearForm12 id fun i => N j i) = ignoreExtra N (fun i => toCoordinateRing4 D.X 1 z (X i)) j :=
     fun N j => by simp [linearForm12, ignoreExtra]
-  obtain ⟨N, -, h⟩ := proj (τ := Fin (expTwoPiIDeriv D + 1)) (fun i => toCoordinateRing4 D.X 1 z (X i)) _ (fun N i => by
+  obtain ⟨N, -, h⟩ := proj (τ := Fin (domainComplexDimension D + 1)) (fun i => toCoordinateRing4 D.X 1 z (X i)) _ (fun N i => by
     obtain ⟨F, hFSpec, f1, -, f2⟩ := count2 (indexWeight E E.pos.2.1 E.pos.2.2.2.1 (basis_self_weighted_system E).coordForm le_rfl) 1
       (fun o => o.elim (X i) fun j => linearForm12 id fun i => N j i) fun o => by
         cases o
         exacts [(basis_self_weighted_system E).x i, (basis_self_weighted_system E).linearForm12 _]
-    rw [show (fun o : Option (Fin (expTwoPiIDeriv D + 1)) => o.elim 1 fun _ => 1) = 1 from funext fun o => by cases o <;> rfl] at f1
+    rw [show (fun o : Option (Fin (domainComplexDimension D + 1)) => o.elim 1 fun _ => 1) = 1 from funext fun o => by cases o <;> rfl] at f1
     exact ⟨F, hFSpec, f1, by simpa only [e] using aeval_option_map_eq_zero _ (toCoordinateRing_eq_zero_iff.2 f2)⟩) Finset.univ
   exact ⟨fun j i => N j i, c.bounds_pull E fun T hT hs => gen T fun i => h T hT (fun j => e N j ▸ hs j) i (Finset.mem_univ i)⟩
-theorem complementDigitSum.exists_generic_polynomial_for_integral (hY : Δ * M ^ D.n ^ 2 * w ^ expTwoPiIDeriv D ≤ Y) (h : IntegralOverCoordinates z A) : ∃ q : MvPolynomial (Fin (expTwoPiIDeriv D + 1) × Fin r) ℂ,
-    eval A.uncurry q ≠ 0 ∧ q.totalDegree ≤ Y * (r * (Y * (expTwoPiIDeriv D + 1) ^ expTwoPiIDeriv D) + 1 + 1) ^ expTwoPiIDeriv D * 1 ∧
-      ∀ A' : Fin (expTwoPiIDeriv D + 1) → Fin r → ℂ, eval A'.uncurry q ≠ 0 → IntegralOverCoordinates z A' := by
+theorem complementDigitSum.exists_generic_polynomial_for_integral (hY : Δ * M ^ D.n ^ 2 * w ^ domainComplexDimension D ≤ Y) (h : IntegralOverCoordinates z A) : ∃ q : MvPolynomial (Fin (domainComplexDimension D + 1) × Fin r) ℂ,
+    eval A.uncurry q ≠ 0 ∧ q.totalDegree ≤ Y * (r * (Y * (domainComplexDimension D + 1) ^ domainComplexDimension D) + 1 + 1) ^ domainComplexDimension D * 1 ∧
+      ∀ A' : Fin (domainComplexDimension D + 1) → Fin r → ℂ, eval A'.uncurry q ≠ 0 → IntegralOverCoordinates z A' := by
   have := c.hermitianDomain2 (basis_self_weighted_system E).coordForm
   have hd := indexWeight E E.pos.2.1 E.pos.2.2.2.1 (basis_self_weighted_system E).coordForm hY
-  have h1 : ∀ i, toCoordinateRing4 D.X 1 z (X i) ^ (Y * (expTwoPiIDeriv D + 1) ^ expTwoPiIDeriv D) ∈ Ideal.span (Set.range fun j => toCoordinateRing4 D.X 1 z (linearForm12 id (A j))) := fun i => by
+  have h1 : ∀ i, toCoordinateRing4 D.X 1 z (X i) ^ (Y * (domainComplexDimension D + 1) ^ domainComplexDimension D) ∈ Ideal.span (Set.range fun j => toCoordinateRing4 D.X 1 z (linearForm12 id (A j))) := fun i => by
     obtain ⟨n, n1, H, h1, h2, -⟩ := c.squareZeroMap E (basis_self_weighted_system E) hd (subalgebra_eq_top_of_generators2 E E.pos.2.1 (basis_self_weighted_system E) h) ((basis_self_weighted_system E).x i)
     exact Ideal.pow_mem_of_pow_mem _ (h1.scale2 one_pos _ _ (aeval_option_map_eq_zero _ ((h2 H).2 dvd_rfl))) n1
-  generalize Y * (expTwoPiIDeriv D + 1) ^ expTwoPiIDeriv D = n at h1
+  generalize Y * (domainComplexDimension D + 1) ^ domainComplexDimension D = n at h1
   obtain ⟨q, hQLe19, complement_mul_add, hqBound⟩ := exists_finite_valuation_conditions hd (fun a j => linearForm12 id (a.curry j)) (fun _ => 1) (fun _ _ => (basis_self_weighted_system E).linearForm12 _) 1 (fun y _ j =>
     ⟨linearForm12 (Prod.mk j) (z y), (linear_combo_homogeneous _ _).totalDegree_le, fun a => by simp [eval_linearCombo, mul_comm]⟩) (r * n + 1) (fun _ => by omega)
     A.uncurry (mem_ideal_of_weightedHomogeneous _ n _ h1 (by simp))
   exact ⟨q, hQLe19, complement_mul_add, fun A' h' => c.bounds_pull E (subalgebra_eq_top_of_generators (g := fun j => linearForm12 id (A' j)) (fun _ => (basis_self_weighted_system E).linearForm12 _) (r * n) (hqBound A'.uncurry h'))⟩
-theorem complementDigitSum.exists_integral_completion_of_dot_one (hy : y ∈ D.X) (a : Fin r → ℂ) (ha : a ⬝ᵥ z y = 1) : ∃ l : Fin (expTwoPiIDeriv D) → Fin r → ℂ,
+theorem complementDigitSum.exists_integral_completion_of_dot_one (hy : y ∈ D.X) (a : Fin r → ℂ) (ha : a ⬝ᵥ z y = 1) : ∃ l : Fin (domainComplexDimension D) → Fin r → ℂ,
     IntegralOverCoordinates z (Fin.cons a fun j => l j - (l j ⬝ᵥ z y) • a) := by
   have := c.hermitianDomain2 (basis_self_weighted_system E).coordForm
   obtain ⟨A, hA⟩ := c.exists_integral_combination E
@@ -126,7 +126,7 @@ theorem complementDigitSum.exists_integral_completion_of_dot_one (hy : y ∈ D.X
   exact fun j => mem_of_smul_mem2 T (c := x 0) (left_ne_zero_of_mul hp) (by simpa using T.add_mem (h4 j) (T.smul_mem h5 (x j)))
 set_option maxHeartbeats 800000 in
 theorem complementDigitSum.exists_normalized_integral_combination (pr : hPowDiv2.QuotientGrowthBound) (sd : DenseTransverseLinearMaps) (hy : y ∈ D.X) : ∃ A, IntegralOverCoordinates z A ∧ linearCoordinates z A y = Fin.cons 1 0 ∧ IsSmallAtCusp M z 1 (linearCoordinates z A · 0) ∧
-    ∀ x ∈ D.X, (∀ j : Fin (expTwoPiIDeriv D), linearCoordinates z A x j.succ = 0) → linearCoordinates z A x 0 ≠ 0 → local_constancy_of_analytic_ring D β (linearCoordinates z A) x ≠ 0 := by
+    ∀ x ∈ D.X, (∀ j : Fin (domainComplexDimension D), linearCoordinates z A x j.succ = 0) → linearCoordinates z A x 0 ≠ 0 → local_constancy_of_analytic_ring D β (linearCoordinates z A) x ≠ 0 := by
   obtain ⟨a, ha, hd⟩ : ∃ a : Fin r → ℂ, a ⬝ᵥ z y = 1 ∧ IsSmallAtCusp M z 1 fun x => a ⬝ᵥ z x := by
     obtain ⟨a, h1, h2⟩ := E.exists_uniform_bound8 y hy
     refine ⟨(a ⬝ᵥ z y)⁻¹ • a, by rw [smul_dotProduct, smul_eq_mul, inv_mul_cancel₀ h1], fun ε ε0 => ?_⟩
@@ -136,14 +136,14 @@ theorem complementDigitSum.exists_normalized_integral_combination (pr : hPowDiv2
     rw [smul_dotProduct, norm_smul, norm_inv, pow_one, inv_mul_le_iff₀ (norm_pos_iff.2 h1), ← mul_assoc]
     exact hKBound x hx
   have hSpec := fun i => (E.coordForm i).1.1
-  let B : (Fin (expTwoPiIDeriv D) → Fin r → ℂ) → Fin (expTwoPiIDeriv D + 1) → Fin r → ℂ := fun l => Fin.cons a fun j => l j - (l j ⬝ᵥ z y) • a
+  let B : (Fin (domainComplexDimension D) → Fin r → ℂ) → Fin (domainComplexDimension D + 1) → Fin r → ℂ := fun l => Fin.cons a fun j => l j - (l j ⬝ᵥ z y) • a
   let ζ : Vec2 D.n ℝ → Fin r → ℂ := fun x => z x - (a ⬝ᵥ z x) • z y
-  have e1 : ∀ l x (j : Fin (expTwoPiIDeriv D)), linearCoordinates z (B l) x j.succ = ∑ i, l j i * ζ x i := fun l x j => by
+  have e1 : ∀ l x (j : Fin (domainComplexDimension D)), linearCoordinates z (B l) x j.succ = ∑ i, l j i * ζ x i := fun l x j => by
     show (l j - (l j ⬝ᵥ z y) • a) ⬝ᵥ z x = l j ⬝ᵥ (z x - (a ⬝ᵥ z x) • z y)
     rw [sub_dotProduct, dotProduct_sub, smul_dotProduct, dotProduct_smul, smul_eq_mul, smul_eq_mul, mul_comm]
   have hZetaMem : ∀ i, D.IsHolomorphicAtIdentity (ζ · i) := fun i => (first_height_le_second_height D).sub_mem (hSpec i) ((first_height_le_second_height D).mul_mem (combination_homogeneous E (B 0) 0).1.1 ((first_height_le_second_height D).algebraMap_mem _))
   have hZetaZero3 : ζ y = 0 := by simp [ζ, ha]
-  have hNonvanish : ∀ l, ∀ x ∈ D.X, (∀ j : Fin (expTwoPiIDeriv D), linearCoordinates z (B l) x j.succ = 0) → linearCoordinates z (B l) x 0 ≠ 0 →
+  have hNonvanish : ∀ l, ∀ x ∈ D.X, (∀ j : Fin (domainComplexDimension D), linearCoordinates z (B l) x j.succ = 0) → linearCoordinates z (B l) x 0 ≠ 0 →
       (∀ ξ, of l *ᵥ fderiv ℂ (fun v => ζ (point2 D β v)) (cd x) ξ = 0 → ξ = 0) → local_constancy_of_analytic_ring D β (linearCoordinates z (B l)) x ≠ 0 := fun l x hx h1 h2 h3 => by
     refine (det_ne_zero_iff_trivial_kernel _ _).2 fun t ξ h => ?_
     have h4 := h3 ξ (funext fun j => by

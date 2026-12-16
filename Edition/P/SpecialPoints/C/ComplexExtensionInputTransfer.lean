@@ -17,7 +17,7 @@ theorem transfer_of_complex_extension_inputs (hBase54 : IdealGeneratedByBoundedP
   obtain ⟨c₁, rfl⟩ := exists_coeffs_of_totalDegree_le2 d₁
   obtain ⟨c₂, rfl⟩ := exists_coeffs_of_totalDegree_le2 d₂
   have y := hBase54 s κ η I R b n pr
-  have hABound : ∀ k, ContainsSpecialLinear2 (A k R) := fun k => le_trans b (le_ack_iterate2 k R)
+  have hABound : ∀ k, ScaleAtLeast65536 (A k R) := fun k => le_trans b (le_ack_iterate2 k R)
   have l : 2 ≤ A 11 R := le_trans (by omega) (show 65536 ≤ _ from hABound 11)
   have l1 := one_le_two.trans l
   have r := le_ack_iterate2 11 R

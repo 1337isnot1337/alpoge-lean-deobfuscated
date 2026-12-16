@@ -80,7 +80,7 @@ theorem push (Φ : StructuralData ℚ Ω) {L Q τ : Type} [Field L] [Field Q] [A
   simp only [wt, ← algHom_comp_iterate_eval]
   exact h
 theorem mul_height_le_of_valuation_bound {B κ τ : Type} [Fintype B] [Fintype κ] [Fintype τ] {j : B → σ.Q} {u : B → κ → σ.Q} (fb : σ.HasUltraPlaceBound j u 0)
-    (v : τ → σ.Q) {g : σ.Q} (hStepAux5 : g ≠ 0) (A : ℕ) {f c} (hb : SupportingContext.ContainsSpecialLinear2.ResidueBox σ f c) (key : ∀ O : ValuationSubring σ.Q, Over Qbar O →
+    (v : τ → σ.Q) {g : σ.Q} (hStepAux5 : g ≠ 0) (A : ℕ) {f c} (hb : SupportingContext.HeightAndValuationLemmas.ResidueBox σ f c) (key : ∀ O : ValuationSubring σ.Q, Over Qbar O →
       ∃ β, (∀ i, O.valuation (u β i) = 1) ∧ O.valuation g * maxValuation2 O v ^ A ≤ O.valuation (j β) ^ A * f O) : A * σ.indicatorWeight v ≤ c := by
   rcases eq_or_ne v 0 with rfl | v0
   · exact ((congrArg _ (σ.ultralimit_height_const 0)).trans (mul_zero _)).trans_le zero_le
@@ -122,7 +122,7 @@ theorem exists_uniform_matrix_tensor_bound (degree5 : FiniteHeightLogJacobianCon
         (∀ i ν, (map_mem2 Φ.F)^[ν] (x i) ≠ 0 ∧ σ.indicatorWeight ((map_mem2 Φ.F)^[ν] (x i)) ≤ H) → AlgIndependent Φ.I Φ.κ x → σ.indicatorWeight (C *ᵥ toTensor2 (A.P a) x) ≤ C₀ := by
   obtain ⟨A, l, c, b, w, hA⟩ := matrix_height_statement Ω Φ
   obtain ⟨a₀, h₀⟩ := exists_transcendental4 Φ y₀ h₀
-  have k : ∀ {l : ℕ} (b : Fin l → Ω), ∃ β ≠ ⊤, SupportingContext.ContainsSpecialLinear2.ResidueBox σ (fun O => max 1 (maxValuation2 O (algebraMap Ω σ.Q ∘ b))) β := fun b =>
+  have k : ∀ {l : ℕ} (b : Fin l → Ω), ∃ β ≠ ⊤, SupportingContext.HeightAndValuationLemmas.ResidueBox σ (fun O => max 1 (maxValuation2 O (algebraMap Ω σ.Q ∘ b))) β := fun b =>
     ⟨_, σ.ultraHeight_ne_top_of_coords (algebraMap Ω σ.Q ∘ b) fun j => (hT _ (hPos22 (b j))).2, height_bound_option_one _⟩
   obtain ⟨β₁, f1, hFirstBound⟩ := k b
   obtain ⟨β₂, f2, hSecondBound⟩ := k (Fin.append Φ.b b)
@@ -131,9 +131,9 @@ theorem exists_uniform_matrix_tensor_bound (degree5 : FiniteHeightLogJacobianCon
   obtain ⟨C, hC, hN⟩ := hA a m m
   clear hA
   refine ⟨C.map (algebraMap Ω σ.Q), by rwa [← RingHom.mapMatrix_apply, ← RingHom.map_det, map_ne_zero], fun x hx hg hi => ?_⟩
-  have hHtBound : ∀ i, SupportingContext.ContainsSpecialLinear2.ResidueBox σ (maxValuation2 · ((map_mem2 Φ.F)^[m] (x i))) H := fun i =>
+  have hHtBound : ∀ i, SupportingContext.HeightAndValuationLemmas.ResidueBox σ (maxValuation2 · ((map_mem2 Φ.F)^[m] (x i))) H := fun i =>
     ⟨_, inferInstance, _, (hg i m).1, fun _ => rfl, (hg i m).2⟩
-  have hProdBound := ((hFirstBound.pow (c * Φ.δ ^ m)).mul (SupportingContext.ContainsSpecialLinear2.ResidueBox.abelianProd fun i => (hHtBound i).pow (w a))).mul (hSecondBound.pow (Φ.δ ^ m))
+  have hProdBound := ((hFirstBound.pow (c * Φ.δ ^ m)).mul (SupportingContext.HeightAndValuationLemmas.ResidueBox.abelianProd fun i => (hHtBound i).pow (w a))).mul (hSecondBound.pow (Φ.δ ^ m))
   obtain ⟨L, _, _, _, e, z', hz, alg⟩ := exists_algClosed_model (K := Ω) x.uncurry
   obtain ⟨z, rfl⟩ : ∃ z : Fin m → Fin (Φ.M + 1) → L, z' = z.uncurry := ⟨Function.curry z', rfl⟩
   obtain rfl : x = fun i => e ∘ z i := funext₂ fun i j => (hz (i, j)).symm

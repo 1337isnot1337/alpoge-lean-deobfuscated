@@ -17,7 +17,7 @@ open hEAux7 (Place2 Condition)
 open hPowDiv2 (hMem8)
 open A (hNBoundReal norm_mulVec_le_of_norm_le_one integralAuto_iff diagonal_equalizer_stable mem_normalizer_iff4 mem_tensor_iff2 norm_sub_le_of_le_of_le norm_add_le_of_le4)
 open B (mem_fixing_subgroup_iff2 binaryEquiv)
-variable {l : ℕ} [Fact l.Prime] {D : Datum2} {𝔱 V : ShiftedBaseIndex D.n} {N d : ℕ} {z : Vec2 D.n ℤ} {f : Polynomial ℤ}
+variable {l : ℕ} [Fact l.Prime] {D : Datum2} {𝔱 V : RationalSubspace D.n} {N d : ℕ} {z : Vec2 D.n ℤ} {f : Polynomial ℤ}
 
 theorem norm_natCast_eq_one_of_not_dvd4 (h : ¬ l ∣ N) : ‖(N : ℚ_[l])‖ = 1 := Padic.norm_natCast_eq_one_iff.2 ((Fact.out : l.Prime).coprime_iff_not_dvd.2 h)
 theorem truncWittVars_of_not_dvd (h : SemisimpleElementData D 𝔱 N z f d) (n : ¬ l ∣ d) : truncWittVars D.L (indexMap2 (matrixCentralizer z) : Vec2 D.n ℚ_[l]) := by

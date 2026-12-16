@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.LevelChoiceProof
 attribute [local irreducible] GrowthBounds.E GrowthBounds.slotDegree
-open PureShimuraBounds2 (MonotoneWithAckermannLowerBound flagWeightsSatisfy isBoundedDatum ContainsSpecialLinear2 A)
+open PureShimuraBounds2 (MonotoneWithAckermannLowerBound flagWeightsSatisfy isBoundedDatum ScaleAtLeast65536 A)
 open GrowthBounds (E)
 section
 variable {F : ℕ → ℕ} {x i j a b : ℕ}
@@ -36,15 +36,15 @@ theorem L.segmentProfile (h : L F x i a) (h' : L F x j b) : L F x (max i j + 1) 
 theorem L.ad (h : L F x i a) (h' : L F x j b) : L F x (max i j + 1) (a + b) := h.intStep g h' fun y u v =>
   le_trans (by nlinarith) (Nat.pow_le_pow_right (n := y + 3) (i := 2) (by omega) (by omega))
 theorem L.analytic_inputs (h : L F x i a) : L F x (max i i + 1) a.factorial := le_trans (Nat.factorial_le_pow a) (h.level_pow g h)
-theorem fin (hF : ∀ R, ContainsSpecialLinear2 R → F R ≤ ack 23 R) (hxLarge : ContainsSpecialLinear2 x) (i : ℕ) : F^[i] x ≤ ack 24 (x + i) := by
+theorem fin (hF : ∀ R, ScaleAtLeast65536 R → F R ≤ ack 23 R) (hxLarge : ScaleAtLeast65536 x) (i : ℕ) : F^[i] x ≤ ack 24 (x + i) := by
   induction i with
   | zero => exact (lt_ack_right 24 x).le
   | succ i ih =>
     have e : ack 24 (x + (i + 1)) = ack 23 (ack 24 (x + i)) := ack_succ_succ 23 _
     rw [Function.iterate_succ_apply', e]
     exact (g.mono ih).trans (hF _ (le_trans hxLarge ((Nat.le_add_right x i).trans (lt_ack_right 24 _).le)))
-theorem nested_A_one_le_ack_26 (hF : ∀ R, ContainsSpecialLinear2 R → F R ≤ ack 23 R) {s g₀ r R M R₂ δ : ℕ} (hR : R = F (s + 65536)) (l : g₀ + r ≤ R)
-    (hM : M = (E 9 (g₀ + 65536) + F R).factorial) (bM : ContainsSpecialLinear2 M) (h₂ : R₂ = E 95 M + R) (hb : b ≤ (r * r + 1) * M ^ (g₀ + g₀) * F R₂) :
+theorem nested_A_one_le_ack_26 (hF : ∀ R, ScaleAtLeast65536 R → F R ≤ ack 23 R) {s g₀ r R M R₂ δ : ℕ} (hR : R = F (s + 65536)) (l : g₀ + r ≤ R)
+    (hM : M = (E 9 (g₀ + 65536) + F R).factorial) (bM : ScaleAtLeast65536 M) (h₂ : R₂ = E 95 M + R) (hb : b ≤ (r * r + 1) * M ^ (g₀ + g₀) * F R₂) :
     A 1 (F (A 1 (F (F (A 1 (δ + F (R + M)) + R₂) + R₂) + (b + 65536)) + R₂) + F (R + M)) ≤ ack 26 (δ + s + 1) := by
   have t : δ + s + 65536 + 19 ≤ ack 26 (δ + s) := by
     refine le_trans ?_ (ack_add_le 3 (δ + s) 23)
@@ -106,7 +106,7 @@ theorem adjoin_eq_top_of_tower_generators : AutomorphicZilberPinkReduction := fu
   have lR := (lt R).le
   have m0 := (lv 9 le_rfl).1
   have hThreeDvdM : 3 ∣ M := (Nat.dvd_factorial (by norm_num) (by omega)).trans hM.symm.dvd
-  have bM : ContainsSpecialLinear2 M := le_trans (show 65536 ≤ E 9 (g + 65536) + F R by omega) ((Nat.self_le_factorial _).trans_eq hM.symm)
+  have bM : ScaleAtLeast65536 M := le_trans (show 65536 ≤ E 9 (g + 65536) + F R by omega) ((Nat.self_le_factorial _).trans_eq hM.symm)
   obtain ⟨Λ, gp, hLambdaSpec⟩ := grp n D μ₀ h₀ g r B 𝔲 e R s1 M m0
     ((Nat.factorial_dvd_factorial (Nat.le_add_left _ _)).trans hM.symm.dvd)
   obtain ⟨R₂, h2⟩ : ∃ R₂, R₂ = E 95 M + R := ⟨_, rfl⟩

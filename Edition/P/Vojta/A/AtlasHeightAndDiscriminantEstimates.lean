@@ -14,12 +14,12 @@ open StatementData (expTower)
 
 theorem transfer_point_bounds_to_atlas : AtlasFrameEstimateTransfer :=
   have k := absolute_value_and_basis_data
-  have transfer := assemble_constraint_reduction k.slot_optional_label_card_le jump_iterate_property.reg jump_iterate_property.equation2
-  assemble_atlas_frame_transfer k.slot_optional_label_card_le k.dual jump_iterate_property.reg variety_point_local_realization (k.logNorm3 atlas_local_integrality)
+  have transfer := assemble_constraint_reduction k.productFormulaProperties jump_iterate_property.reg jump_iterate_property.equation2
+  assemble_atlas_frame_transfer k.productFormulaProperties k.dual jump_iterate_property.reg variety_point_local_realization (k.logNorm3 atlas_local_integrality)
     (germ_local_membership_of_integrality jump_iterate_property.reg jump_iterate_property.dependent) alg_of_size_finite_card_le2 (dual_basis_iterated_weight_bound jump_iterate_property.reg jump_iterate_property.linear)
-    (local_place_bounds_of_reduction k.slot_optional_label_card_le jump_iterate_property.reg transfer) (assemble_log_jacobian_witness k.slot_optional_label_card_le jump_iterate_property.reg jump_iterate_property.linear transfer)
-    (assemble_parameter_height_bound k.slot_optional_label_card_le bounded_parameter_data.growth_properties_hold3 bounded_parameter_data.bounded bounded_parameter_data.root jump_iterate_property.reg jump_iterate_property.dependent transfer)
-    (transfer_log_jacobian_estimates k.slot_optional_label_card_le jump_iterate_property.reg jump_iterate_property.linear jump_iterate_property.dependent)
+    (local_place_bounds_of_reduction k.productFormulaProperties jump_iterate_property.reg transfer) (assemble_log_jacobian_witness k.productFormulaProperties jump_iterate_property.reg jump_iterate_property.linear transfer)
+    (assemble_parameter_height_bound k.productFormulaProperties bounded_parameter_data.growth_properties_hold3 bounded_parameter_data.bounded bounded_parameter_data.root jump_iterate_property.reg jump_iterate_property.dependent transfer)
+    (transfer_log_jacobian_estimates k.productFormulaProperties jump_iterate_property.reg jump_iterate_property.linear jump_iterate_property.dependent)
 
 theorem explicit_atlas_point_bounds : ExplicitTowerGrowthStatement := by
   have root : Vojta.Lang2.ImplicitDerivativeHeightBound (FourPointHypotheses.baseGrowth 0)^[9] := bounded_parameter_data.root 0 _ _ ⟨(bounded_parameter_data.growth_properties_hold3 0).1, fun _ => le_rfl⟩

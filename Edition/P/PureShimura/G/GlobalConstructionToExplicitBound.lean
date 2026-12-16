@@ -15,7 +15,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hDivMulLe.GradedRelations.H
 open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.EntrywiseAnalyticAt.P PureShimura2.hDivMulLe.GaloisTransferData Siegel2.FrobeniusProjectiveFiltration MvPolynomial
-open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn norm2 FrameworkConditions expTwoPiIDeriv Int IsNondegenerate2 HasBoundedRepresentative IsBoundedAlgebraic)
+open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn norm2 FrameworkConditions domainComplexDimension Int IsNondegenerate2 HasBoundedRepresentative IsBoundedAlgebraic)
 open EntrywiseAnalyticAt (domainActionMatrix blockMinGram ProjectiveThetaImageInvariance)
 variable {D : Datum2} {κ κ' : Type} {β β' : ℝ}
 theorem explicit_bound_of_global_construction : PureShimura2.FurtherProperties.gradedFamilyExistence → PureShimura2.FurtherProperties.gradedFamilySpanningCoords → PureShimura2.FurtherProperties.boundedHeightBasisExplicit := fun hFirstProp hSecondProp D₀ y₀ t₀ C n => by

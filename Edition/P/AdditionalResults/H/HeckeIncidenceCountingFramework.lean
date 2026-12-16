@@ -71,7 +71,7 @@ def leadingPartIn {n : ℕ} (j : IsSeparatelyHolomorphic n) (G : MvPolynomial (I
 
 def countingOfNoLargeFamily : Prop :=
   (∀ (D : GaussianFiltrationData) (T : ℕ → ℝ) (N : ℕ → Fin D.n → ℕ) (S : SetSequence D.n 0) (g : IntegerMatrixFamily D.n),
-    baseMultiplicity T → IsRegularResolution D T N S g → ContainsSpecialLinear2 T S → False) → ModularFiniteness.ModularIncidenceCounting
+    baseMultiplicity T → IsRegularResolution D T N S g → EventuallyPowerLowerBound T S → False) → ModularFiniteness.ModularIncidenceCounting
 
 def ten_pow_eight_le_T (D : GaussianFiltrationData) : Finset (Fin D.n) := Finset.univ.filter (fun i => D.a i = i ∧ i ∉ D.fiberTranslationCentralizer)
 
@@ -80,8 +80,8 @@ def DivisorBound : Prop :=
 
 def ExistsHeightPartition : Prop :=
   pigeonholeLargeSubfamily → ∀ (D : GaussianFiltrationData) (T : ℕ → ℝ) (N : ℕ → Fin D.n → ℕ) (S : SetSequence D.n 0) (g : IntegerMatrixFamily D.n),
-    baseMultiplicity T → IsRegularResolution D T N S g → ContainsSpecialLinear2 T S →
-    ∃ (S' : SetSequence D.n 0) (Ti : Finset (Fin D.n)), boundedSubdatumEmbedding S' S ∧ ContainsSpecialLinear2 T S' ∧ Ti ⊆ ten_pow_eight_le_T D ∧
+    baseMultiplicity T → IsRegularResolution D T N S g → EventuallyPowerLowerBound T S →
+    ∃ (S' : SetSequence D.n 0) (Ti : Finset (Fin D.n)), boundedSubdatumEmbedding S' S ∧ EventuallyPowerLowerBound T S' ∧ Ti ⊆ ten_pow_eight_le_T D ∧
       On2 S' (fun m x => ∀ i ∈ ten_pow_eight_le_T D, (3 * T m ^ 2 < (x.1 i).im ↔ i ∈ Ti))
 
 def TriangularizationStatement : Prop :=
@@ -94,9 +94,9 @@ def TriangularizationStatement : Prop :=
 
 def diagonalEntriesStabilize : Prop :=
   pigeonholeLargeSubfamily → coveringLargeSubfamily → DivisorBound → ∀ (D : GaussianFiltrationData) (T : ℕ → ℝ) (N : ℕ → Fin D.n → ℕ) (S : SetSequence D.n 0)
-    (g : IntegerMatrixFamily D.n) (I : Finset (Fin D.n)), baseMultiplicity T → IsRegularResolution D T N S g → ContainsSpecialLinear2 T S →
+    (g : IntegerMatrixFamily D.n) (I : Finset (Fin D.n)), baseMultiplicity T → IsRegularResolution D T N S g → EventuallyPowerLowerBound T S →
     On2 S (fun m x => ∀ i ∈ I, g m x i 1 0 = 0 ∧ g m x i 0 0 * g m x i 1 1 = (N m i : ℤ)) →
-    ∃ (S' : SetSequence D.n 0) (A_comp_add hInvol : ℕ → Fin D.n → ℤ), boundedSubdatumEmbedding S' S ∧ ContainsSpecialLinear2 T S' ∧
+    ∃ (S' : SetSequence D.n 0) (A_comp_add hInvol : ℕ → Fin D.n → ℤ), boundedSubdatumEmbedding S' S ∧ EventuallyPowerLowerBound T S' ∧
       On2 S' (fun m x => ∀ i ∈ I, g m x i 0 0 = A_comp_add m i ∧ g m x i 1 1 = hInvol m i)
 
 def HasUpperTriangularForm (D : GaussianFiltrationData) (T : ℕ → ℝ) (S : SetSequence D.n 0) (g : IntegerMatrixFamily D.n) (I : Finset (Fin D.n))
@@ -148,19 +148,19 @@ def Loc {n : ℕ} (T : ℕ → ℝ) (S : SetSequence n 0) : Submodule ℚ (Fin n
     exact mul_le_mul_of_nonneg_left (hc x hx) (abs_nonneg _)
 
 def isLocStable {n : ℕ} (T : ℕ → ℝ) (S : SetSequence n 0) : Prop :=
-  ∀ S' : SetSequence n 0, boundedSubdatumEmbedding S' S → ContainsSpecialLinear2 T S' → Loc T S' = Loc T S
+  ∀ S' : SetSequence n 0, boundedSubdatumEmbedding S' S → EventuallyPowerLowerBound T S' → Loc T S' = Loc T S
 
 def existsLocStableSubfamily : Prop :=
-  ∀ (n : ℕ) (T : ℕ → ℝ) (S : SetSequence n 0), ContainsSpecialLinear2 T S → ∃ S' : SetSequence n 0, boundedSubdatumEmbedding S' S ∧ ContainsSpecialLinear2 T S' ∧ isLocStable T S'
+  ∀ (n : ℕ) (T : ℕ → ℝ) (S : SetSequence n 0), EventuallyPowerLowerBound T S → ∃ S' : SetSequence n 0, boundedSubdatumEmbedding S' S ∧ EventuallyPowerLowerBound T S' ∧ isLocStable T S'
 
 theorem isLocStable_mono {n : ℕ} {T : ℕ → ℝ} {S S' : SetSequence n 0} (h : isLocStable T S) (hs : boundedSubdatumEmbedding S' S)
-    (hb : ContainsSpecialLinear2 T S') : isLocStable T S' :=
+    (hb : EventuallyPowerLowerBound T S') : isLocStable T S' :=
   fun S'' hs' hb' => (h S'' (fun m => (hs' m).trans (hs m)) hb').trans (h S' hs hb).symm
 
 def unlocalizedCoordsHaveLargeIm : Prop :=
   pigeonholeLargeSubfamily → ∀ (D : GaussianFiltrationData) (T : ℕ → ℝ) (N : ℕ → Fin D.n → ℕ) (S : SetSequence D.n 0) (g : IntegerMatrixFamily D.n),
-    baseMultiplicity T → IsRegularResolution D T N S g → ContainsSpecialLinear2 T S → isLocStable T S →
-    ∃ S' : SetSequence D.n 0, boundedSubdatumEmbedding S' S ∧ ContainsSpecialLinear2 T S' ∧ ∀ j : Fin D.n,
+    baseMultiplicity T → IsRegularResolution D T N S g → EventuallyPowerLowerBound T S → isLocStable T S →
+    ∃ S' : SetSequence D.n 0, boundedSubdatumEmbedding S' S ∧ EventuallyPowerLowerBound T S' ∧ ∀ j : Fin D.n,
       (Pi.single j (1 : ℚ) : Fin D.n → ℚ) ∉ Loc T S → On2 S' (fun m x => BoxInputIndex T m < (x.1 j).im)
 
 def isHeckeCorrespondencePoint (D : GaussianFiltrationData) (G : Fin D.n → Matrix (Fin 2) (Fin 2) ℂ) (z : Fin D.n → ℂ) : Prop :=
@@ -220,18 +220,18 @@ structure ReductionData2.Spec {D : GaussianFiltrationData} (Frame2 : ReductionDa
 def ValuationFieldModels : Prop :=
   pigeonholeLargeSubfamily → coveringLargeSubfamily → ∀ (D : GaussianFiltrationData) (T : ℕ → ℝ) (N : ℕ → Fin D.n → ℕ) (S : SetSequence D.n 0) (g : IntegerMatrixFamily D.n)
     (I : Finset (Fin D.n)) (A_comp_add hInvol : ℕ → Fin D.n → ℤ),
-    baseMultiplicity T → IsRegularResolution D T N S g → ContainsSpecialLinear2 T S → HasUpperTriangularForm D T S g I A_comp_add hInvol →
+    baseMultiplicity T → IsRegularResolution D T N S g → EventuallyPowerLowerBound T S → HasUpperTriangularForm D T S g I A_comp_add hInvol →
     (∀ j : Fin D.n, (Pi.single j (1 : ℚ) : Fin D.n → ℚ) ∉ Loc T S →
       On2 S (fun m x => BoxInputIndex T m < (x.1 j).im)) →
     ∀ (Pm : IsSeparatelyHolomorphic D.n → ℕ → MvPolynomial (IsSeparatelyHolomorphic D.n) ℂ) (δ : ℕ), (∀ e m, (Pm e m).totalDegree ≤ δ) →
     (∀ e, On2 S (fun m x => MvPolynomial.eval (intEntryCoords (g m x)) (Pm e m) = 0)) →
-    ∃ (S' : SetSequence D.n 0) (Frame2 : ReductionData2 D), boundedSubdatumEmbedding S' S ∧ ContainsSpecialLinear2 T S' ∧ Frame2.Spec T N S' g (Loc T S) Pm
+    ∃ (S' : SetSequence D.n 0) (Frame2 : ReductionData2 D), boundedSubdatumEmbedding S' S ∧ EventuallyPowerLowerBound T S' ∧ Frame2.Spec T N S' g (Loc T S) Pm
 
 def concentrateNearBasePoint : Prop :=
   pigeonholeLargeSubfamily → coveringLargeSubfamily → ∀ (α : Type) (T : ℕ → ℝ), baseMultiplicity T → ∀ (S : FinsetSequence α) (k : ℕ)
     (φ : Fin k → ℕ → α → ℂ),
     (∀ i, ∀ η : ℝ, 0 < η → ∃ C : ℝ, ∀ᶠ m in PointCountHypotheses, ∃ c : ℂ, ∀ x ∈ S m, ‖φ i m x - c‖ ≤ C * T m ^ η) →
-    ContainsSpecialLinear2 T S → ∃ (S' : FinsetSequence α) (x0 : ℕ → α) (η' : ℝ), boundedSubdatumEmbedding S' S ∧ ContainsSpecialLinear2 T S' ∧ 0 < η' ∧
+    EventuallyPowerLowerBound T S → ∃ (S' : FinsetSequence α) (x0 : ℕ → α) (η' : ℝ), boundedSubdatumEmbedding S' S ∧ EventuallyPowerLowerBound T S' ∧ 0 < η' ∧
       (∀ᶠ m in PointCountHypotheses, x0 m ∈ S' m) ∧ ∀ i, On2 S' (fun m x => ‖φ i m x - φ i m (x0 m)‖ ≤ T m ^ (-η'))
 
 def qExpansionModelled : Prop :=
@@ -269,10 +269,10 @@ def coordinatesTransferProperties : Prop :=
   ∀ (D : GaussianFiltrationData) (T : ℕ → ℝ) (N : ℕ → Fin D.n → ℕ) (S : SetSequence D.n 0) (g : IntegerMatrixFamily D.n)
     (Λ : Submodule ℚ (Fin D.n → ℚ)) (Pm : IsSeparatelyHolomorphic D.n → ℕ → MvPolynomial (IsSeparatelyHolomorphic D.n) ℂ) (Frame2 : ReductionData2 D),
     baseMultiplicity T → Frame2.Spec T N S g Λ Pm →
-    (ContainsSpecialLinear2 T S → ContainsSpecialLinear2 T (Frame2.xLeft S)) ∧
+    (EventuallyPowerLowerBound T S → EventuallyPowerLowerBound T (Frame2.xLeft S)) ∧
     (∀ (k : ℕ) (indices : Fin k → IsSeparatelyHolomorphic D.n), On2 (Frame2.xLeft S) (isScaledIntegral T (Frame2.eg ∘ indices))) ∧
-    ∀ S' : SetSequence Frame2.bigN Frame2.ℓ, boundedSubdatumEmbedding S' (Frame2.xLeft S) → ContainsSpecialLinear2 T S' →
-      boundedSubdatumEmbedding (Frame2.pull S S') S ∧ ContainsSpecialLinear2 T (Frame2.pull S S')
+    ∀ S' : SetSequence Frame2.bigN Frame2.ℓ, boundedSubdatumEmbedding S' (Frame2.xLeft S) → EventuallyPowerLowerBound T S' →
+      boundedSubdatumEmbedding (Frame2.pull S S') S ∧ EventuallyPowerLowerBound T (Frame2.pull S S')
 
 def characterGivesNewLocDirection : Prop :=
   ∀ (D : GaussianFiltrationData) (T : ℕ → ℝ) (N : ℕ → Fin D.n → ℕ) (S : SetSequence D.n 0) (g : IntegerMatrixFamily D.n)
@@ -386,7 +386,7 @@ def NoBadSubdatum : Prop :=
     (Λ : Submodule ℚ (Fin D.n → ℚ)) (Pm : IsSeparatelyHolomorphic D.n → ℕ → MvPolynomial (IsSeparatelyHolomorphic D.n) ℂ) (Frame2 : ReductionData2 D)
     (k : ℕ) (indices : Fin k → IsSeparatelyHolomorphic D.n),
     baseMultiplicity T → IsRegularResolution D T N S g → Frame2.Spec T N S g Λ Pm → leadingPartsNonvanishing S g Pm (Finset.univ.image indices) →
-    ∀ S' : SetSequence Frame2.bigN Frame2.ℓ, boundedSubdatumEmbedding S' (Frame2.xLeft S) → ContainsSpecialLinear2 T S' →
+    ∀ S' : SetSequence Frame2.bigN Frame2.ℓ, boundedSubdatumEmbedding S' (Frame2.xLeft S) → EventuallyPowerLowerBound T S' →
       On2 S' (hasFibreCurve Frame2.f Frame2.h (Frame2.eg ∘ indices)) → False
 
 def SubdatumPullback : Prop :=
@@ -395,16 +395,16 @@ def SubdatumPullback : Prop :=
     (Pm : IsSeparatelyHolomorphic D.n → ℕ → MvPolynomial (IsSeparatelyHolomorphic D.n) ℂ) (Frame2 : ReductionData2 D) (k : ℕ) (indices : Fin k → IsSeparatelyHolomorphic D.n)
     (δ : ℕ), 1 ≤ k → Function.Injective indices → baseMultiplicity T → IsRegularResolution D T N S g → Frame2.Spec T N S g Λ Pm →
     leadingPartsNonvanishing S g Pm (Finset.univ.image indices) → 1 ≤ δ → (∀ e m, (Pm e m).totalDegree ≤ δ) →
-    ∀ S' : SetSequence Frame2.bigN Frame2.ℓ, boundedSubdatumEmbedding S' (Frame2.xLeft S) → ContainsSpecialLinear2 T S' →
+    ∀ S' : SetSequence Frame2.bigN Frame2.ℓ, boundedSubdatumEmbedding S' (Frame2.xLeft S) → EventuallyPowerLowerBound T S' →
       On2 S' (hasSliceParametrization Frame2.f Frame2.h (Frame2.eg ∘ indices)) →
-      ∃ (S'' : SetSequence D.n 0) (g' : IntegerMatrixFamily D.n), boundedSubdatumEmbedding S'' (Frame2.pull S S') ∧ ContainsSpecialLinear2 T S'' ∧
+      ∃ (S'' : SetSequence D.n 0) (g' : IntegerMatrixFamily D.n), boundedSubdatumEmbedding S'' (Frame2.pull S S') ∧ EventuallyPowerLowerBound T S'' ∧
         IsRegularResolution D T N S'' g' ∧ eventuallyConstantMatrices S'' g'
 
 def relationOrLeadingPartsDichotomy : Prop :=
   pigeonholeLargeSubfamily → ∀ (D : GaussianFiltrationData) (T : ℕ → ℝ) (N : ℕ → Fin D.n → ℕ) (S : SetSequence D.n 0) (g : IntegerMatrixFamily D.n)
-    (k : ℕ) (hJ8 : Finset (IsSeparatelyHolomorphic D.n)), baseMultiplicity T → IsRegularResolution D T N S g → ContainsSpecialLinear2 T S → relationsOnAllSubsets S g k →
+    (k : ℕ) (hJ8 : Finset (IsSeparatelyHolomorphic D.n)), baseMultiplicity T → IsRegularResolution D T N S g → EventuallyPowerLowerBound T S → relationsOnAllSubsets S g k →
     hJ8.card = k →
-    ∃ S' : SetSequence D.n 0, boundedSubdatumEmbedding S' S ∧ ContainsSpecialLinear2 T S' ∧ (HasDegreeBound S' g hJ8 ∨
+    ∃ S' : SetSequence D.n 0, boundedSubdatumEmbedding S' S ∧ EventuallyPowerLowerBound T S' ∧ (HasDegreeBound S' g hJ8 ∨
       ∃ (Pm : IsSeparatelyHolomorphic D.n → ℕ → MvPolynomial (IsSeparatelyHolomorphic D.n) ℂ) (δ : ℕ), 1 ≤ δ ∧
         (∀ e m, (Pm e m).totalDegree ≤ δ) ∧
         (∀ e, On2 S' (fun m x => MvPolynomial.eval (intEntryCoords (g m x)) (Pm e m) = 0)) ∧
@@ -412,8 +412,8 @@ def relationOrLeadingPartsDichotomy : Prop :=
 
 def relationRankStep : Prop :=
   ∀ (D : GaussianFiltrationData) (T : ℕ → ℝ) (N : ℕ → Fin D.n → ℕ) (S : SetSequence D.n 0) (g : IntegerMatrixFamily D.n) (k : ℕ)
-    (hJ8 : Finset (IsSeparatelyHolomorphic D.n)), baseMultiplicity T → IsRegularResolution D T N S g → ContainsSpecialLinear2 T S → relationsOnAllSubsets S g k → hJ8.card = k →
-    ∃ S' : SetSequence D.n 0, boundedSubdatumEmbedding S' S ∧ ContainsSpecialLinear2 T S' ∧ 1 ≤ k ∧
+    (hJ8 : Finset (IsSeparatelyHolomorphic D.n)), baseMultiplicity T → IsRegularResolution D T N S g → EventuallyPowerLowerBound T S → relationsOnAllSubsets S g k → hJ8.card = k →
+    ∃ S' : SetSequence D.n 0, boundedSubdatumEmbedding S' S ∧ EventuallyPowerLowerBound T S' ∧ 1 ≤ k ∧
       (HasDegreeBound S' g hJ8 ∨ ∃ g' : IntegerMatrixFamily D.n, IsRegularResolution D T N S' g' ∧ eventuallyConstantMatrices S' g')
 
 def relationRankStepFromTools : Prop :=
@@ -453,7 +453,7 @@ theorem constantImpliesRelationsZero_holds : constantImpliesRelationsZero := by
 
 def LocalUniformization : Prop :=
   relationRankStep → ∀ (D : GaussianFiltrationData) (T : ℕ → ℝ) (N : ℕ → Fin D.n → ℕ) (S : SetSequence D.n 0) (g : IntegerMatrixFamily D.n),
-    baseMultiplicity T → IsRegularResolution D T N S g → ContainsSpecialLinear2 T S → False
+    baseMultiplicity T → IsRegularResolution D T N S g → EventuallyPowerLowerBound T S → False
 
 def MainReduction : Prop :=
   ModularFiniteness.F.analyticFiber → primeComponentCountBound → pigeonholeLargeSubfamily → coveringLargeSubfamily → countingOfNoLargeFamily → DivisorBound → ExistsHeightPartition → TriangularizationStatement → diagonalEntriesStabilize → existsLocStableSubfamily → unlocalizedCoordsHaveLargeIm → ValuationFieldModels →

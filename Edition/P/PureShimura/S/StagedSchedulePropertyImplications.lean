@@ -10,7 +10,7 @@ noncomputable section
 
 namespace PureShimura2.hLtMulDivSucc.T
 open Matrix PureShimura2.AlgebraicIdempotentExists.Q PureShimura2.hLtMulDivSucc.K
-open W (reindexRat AdmissibleExtension isIrreducibleDatum IsBoundedAlgebraic HasBoundedRepresentative ExplicitAbc CoordinateRankEmbedding HolomorphicGrowth ExponentVector logBalancedWordCount scaledOrbitSet Int IsNondegenerate2 uniformDimensionWitnessBound existsGoodWronskianScalar expTwoPiIDeriv)
+open W (reindexRat AdmissibleExtension isIrreducibleDatum IsBoundedAlgebraic HasBoundedRepresentative ExplicitAbc CoordinateRankEmbedding HolomorphicGrowth ExponentVector logBalancedWordCount scaledOrbitSet Int IsNondegenerate2 uniformDimensionWitnessBound existsGoodWronskianScalar domainComplexDimension)
 open hPowDiv2 (CoordStepRel CutOutInWeight2)
 open hPowDiv2.J (mem_coefficientSpace_iff2 mem_coeff_space_inf_level grading_rep)
 variable {D₀ : Datum2} {y₀ : Vec2 D₀.n ℝ} (t₀ : Fin 2 → SquareMatrix D₀.n ℚ) (n w₀ : ℕ)
@@ -108,17 +108,17 @@ theorem balancedWord_of_basisChange (monoElt : ModelChartReductionBridge) (h : e
   obtain ⟨C, jacobianDiscrProduct⟩ := jacobianDiscrProduct
   refine ⟨c + C, fun s q D ι t M a w r z d e p => ?_⟩
   obtain ⟨β, b⟩ := (monoElt D).1
-  have down2 : expTwoPiIDeriv D ≤ s 0 := le_trans (by simpa using b.1.fintype_card_le_finrank) (a.2.1.trans a.2.2.2.2.2.2.2)
+  have down2 : domainComplexDimension D ≤ s 0 := le_trans (by simpa using b.1.fintype_card_le_finrank) (a.2.1.trans a.2.2.2.2.2.2.2)
   have lw := le_self_add.trans e.pos.2.2.2.2
   have := q.mulVec_mulVec_cancel2 0 6
-  obtain ⟨r', u, S, bu, isFormula_set_eq, hp⟩ := jacobianDiscrProduct s q.down2 D ι t M a (w * (w * (expTwoPiIDeriv D + 1) + 1)) _ (d.mul_right _)
+  obtain ⟨r', u, S, bu, isFormula_set_eq, hp⟩ := jacobianDiscrProduct s q.down2 D ι t M a (w * (w * (domainComplexDimension D + 1) + 1)) _ (d.mul_right _)
     (calc _ ≤ s 0 * (s 0 * (s 0 + 1) + 1) := by gcongr
       _ ≤ (s 0 + 1) ^ 3 := Nat.le.intro (k := 2 * s 0 ^ 2 + 2 * s 0 + 1) (by ring)
       _ ≤ _ := q.p 0 1 (by omega)) (by rw [mul_comm]; exact exists_nonvanishing_section2 e dvd_rfl _) p
   obtain ⟨lam, h⟩ := h D r M w z (s 0) a.2.1 a.2.2.2.2.2.2.1 e r' u β (s 3) S (s 6) (Nat.cast_nonneg _) b (q.p 0 3 (by omega)) isFormula_set_eq
     bu.1 bu.iff hp
   exact ⟨β, lam, log_balanced_count_mono h le_rfl (by exact_mod_cast q.p 6 7 (a := s 0 + s 6 + 2) (by omega))⟩
-theorem exists_bound_of_step_hypotheses {S : Scheme2} (monoElt : ModelChartReductionBridge) (xs2 : hPowDiv2.thetaFrameFromSpanningSections S) (hSpecial5 : hPowDiv2.ContainsSpecialLinear2 D₀) (zp : ZilberPinkHolds2 t₀ n w₀) (isFormula_set_eq : ExistsSubvarietyCover t₀ n) (em : ExistsUniformWeight t₀ n w₀)
+theorem exists_bound_of_step_hypotheses {S : Scheme2} (monoElt : ModelChartReductionBridge) (xs2 : hPowDiv2.thetaFrameFromSpanningSections S) (hSpecial5 : hPowDiv2.HasNonscalarAdjointCommutant D₀) (zp : ZilberPinkHolds2 t₀ n w₀) (isFormula_set_eq : ExistsSubvarietyCover t₀ n) (em : ExistsUniformWeight t₀ n w₀)
     (project2 : ExistsBoundedProductRelation t₀ n w₀) (lm : BalancedWordHypothesis t₀ n w₀) : ∃ C, BoundedRelationPrimeExtension t₀ n w₀ S C := by
   obtain ⟨c, zp⟩ := zp
   obtain ⟨C₁, isFormula_set_eq⟩ := isFormula_set_eq

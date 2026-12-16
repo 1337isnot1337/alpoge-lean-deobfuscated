@@ -19,7 +19,7 @@ open MixedShimura2.Special2.G (cast2 rat_cast_mem_base_change span_induction_cas
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g g₀ g₁ r : ℕ}
 set_option maxHeartbeats 400000 in
-theorem recursion_step_add_two (E : Ext) (h0 : GlobalSections2) (wt : WeightedTensor) (ackermannBound2 : Special2.boundedRowTransition) (hRegular18 : ProductCompatibilityStatement) {M j R₀ : ℕ} (l : Special2.Lw g M) (hR : GrowthBounds.ContainsSpecialLinear2 R₀)
+theorem recursion_step_add_two (E : Ext) (h0 : GlobalSections2) (wt : WeightedTensor) (ackermannBound2 : Special2.boundedRowTransition) (hRegular18 : ProductCompatibilityStatement) {M j R₀ : ℕ} (l : Special2.Lw g M) (hR : GrowthBounds.ScaleAtLeast65536 R₀)
     (hg : g ≤ R₀) (hr : r ≤ R₀) (hM : M ≤ R₀) (rc : Special2.PlaceBoundOrSmallSpecial j R₀ g r M fun _ T' O => maximalThetaAtPlace M T' O ∧ ¬ DiagonalTorsion M ⊥ T' O) :
     Special2.PlaceBoundOrSmallSpecial (j + 2) (GrowthBounds.E 1 R₀) g r M fun _ T' O => maximalThetaAtPlace M T' O := by
   obtain ⟨cc, reduction_framework_holds, rc⟩ := rc
@@ -163,7 +163,7 @@ variable {g g₀ g₁ r : ℕ}
 theorem recursion_bound_mono {j j' b b' M : ℕ} {P} (h : Special2.PlaceBoundOrSmallSpecial j b g r M P) (hj : j ≤ j') (hb : b ≤ b') : Special2.PlaceBoundOrSmallSpecial j' b' g r M P :=
   h.imp fun _ x => ⟨x.1.trans hb, fun A a => (x.2 A a).imp fun _ y =>
     ⟨y.1.trans ((GrowthBounds.E_mono j (Nat.add_le_add_right hb _)).trans (GrowthBounds.E_mono_index hj _)), y.2⟩⟩
-theorem recursion_of_dimension_drop (h0 : GlobalSections2) (wt : WeightedTensor) (gc : GaloisTransportExists) {M c2 j R₀ : ℕ} (M0 : 0 < M) (hTwoLeCube : 8 ∣ M) (hR : GrowthBounds.ContainsSpecialLinear2 R₀) (hM : M ≤ R₀)
+theorem recursion_of_dimension_drop (h0 : GlobalSections2) (wt : WeightedTensor) (gc : GaloisTransportExists) {M c2 j R₀ : ℕ} (M0 : 0 < M) (hTwoLeCube : 8 ∣ M) (hR : GrowthBounds.ScaleAtLeast65536 R₀) (hM : M ≤ R₀)
     (b2 : c2 ≤ R₀) (hq : ∀ a ≤ g, Fintype.card (PreservesUpper a r M) ^ 2 ≤ R₀)
     (ih : ∀ a < g, Special2.PlaceBoundOrSmallSpecial j R₀ a r M (fun _ _ _ => True) ∧ NormalizedThetaGaloisAtLevel a M)
     (d2 : ∀ (X : ℝ) (T : CoordinateFamily (g + r)) (k : ComplexSubfield) [NumberField k] y, 2 ≤ X →
@@ -254,7 +254,7 @@ theorem recursion_of_dimension_drop (h0 : GlobalSections2) (wt : WeightedTensor)
       exacts [(hTransfer i v e).1.trans (hTransfer i₁ v₁ e₁).1.symm, ((hTransfer i v e).2 j).trans ((hTransfer i₁ v₁ e₁).2 j).symm]) b hb
     simp [this]
 theorem full_recursion_bound (E : Ext) (h0 : GlobalSections2) (wt : WeightedTensor) (ackermannBound2 : Special2.boundedRowTransition) (hRegular18 : ProductCompatibilityStatement) (rc : Special2.ConjugatePlaceStatement) (gatherAt : Special2.MaximalThetaPlaceStatement) (d1 : Special2.SpecialUpToSmallSubStatement)
-    (d2 : Special2.GenusDescentStep) {M R : ℕ} (hR : GrowthBounds.ContainsSpecialLinear2 R) (hr : r ≤ R) (hM : M ≤ R) (g : ℕ) : g ≤ R →
+    (d2 : Special2.GenusDescentStep) {M R : ℕ} (hR : GrowthBounds.ScaleAtLeast65536 R) (hr : r ≤ R) (hM : M ≤ R) (g : ℕ) : g ≤ R →
     (∀ a ≤ g, Special2.Lw a M ∧ Special2.LambdaSystemBound a r M R) → Special2.PlaceBoundOrSmallSpecial 31 (GrowthBounds.slotDegree (198 * (g + 1)) (GrowthBounds.E 71 R)) g r M fun _ _ _ => True := by
   induction g using Nat.strong_induction_on with
   | _ g ih =>

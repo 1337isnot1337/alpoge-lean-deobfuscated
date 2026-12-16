@@ -47,7 +47,7 @@ lemma exists_summable_growth_majorant (cn : ProjectiveThetaImageInvariance) (mul
 
 variable {M a i q m e e' : ℕ} {𝒜 : Fin (a + 1) → SquareMatrix D.n ℚ} {c₀ : Fin (C.r M)} {c₁ : Fin (C.r 3)} {I : Fin s → Fin (C.r 3)}
   {β : smallCols s → Fin (C.r M) ⊕ Fin (a + 1) × Fin (C.r 3) × Fin (C.r 3) → ℂ} {F : (smallCols s → smallCols c.N) → smallCols s → ℂ} {Ψ : Vec2 D.n ℝ → ℝ}
-  {u : D.level2 3 → ℝ} {p : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} {z : smallCols s → smallCols c.N} (K : boundedAlgField (C.θ 3) i c₁ (D.scheme_bound_of_auxiliary_inputs U p) F q m e' Ψ) (J : IsSummableMajorant D Ψ e u)
+  {u : D.level2 3 → ℝ} {p : Vec2 D.n ℝ} {U : RationalSubspace D.n} {z : smallCols s → smallCols c.N} (K : boundedAlgField (C.θ 3) i c₁ (D.scheme_bound_of_auxiliary_inputs U p) F q m e' Ψ) (J : IsSummableMajorant D Ψ e u)
   (L : GradingRep M 𝒜) (hANonneg11 : 𝒜 0 = 1) (cast_val_of_dvd : ∀ α, HasBoundedDenominator D q α → ∃ i, ∃ δ ∈ D.level2 3, α = castMap2 δ * 𝒜 i) (p1 : C.θ 3 p c₁ ≠ 0)
 include K J L hANonneg11 cast_val_of_dvd p1
 lemma galois_descent2 (h : coefficientSpace (etaOfScale C M 𝒜 c₀ p) (fun b => .inr (0, c₁, I b)) β w) (l : HasCompatibleGaloisLift c z 𝒜 c₀ β w) :

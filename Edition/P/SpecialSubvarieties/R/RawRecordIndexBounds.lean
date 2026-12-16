@@ -35,7 +35,7 @@ theorem raw_record_index_holds : approxClosure fun 𝔉 c => ZeroSetCurvePropert
     ((mul_le_mul_of_nonneg_right (Nat.cast_le.2 l) (Real.rpow_nonneg (zero_le_one.trans y) _)).trans_lt hc)
 
 theorem raw_record_index_bound [Fintype κ] (netParams : EffectiveModularRelations.existsCountingInput) (coe : ZilberPink3.C.PeriodDomainCompatibility) (theta_series_analytic_derivative : ZilberPink3.C.ThetaSeriesAnalyticDerivative) (hStep53 : Siegel2.AnalyticUniformization.hJCube) (uniform_coordinate_definability : PfaffianTupleParametrization) (hRelation3 : GrowthBounds.Good (g + 1) M b)
-    (h1 : b ≤ Z) (h2 : g + r ≤ Z) (h3 : n ≤ Z) (hSpecialLinear3 : ContainsSpecialLinear2 Z) (ce : HasBoundedAnalyticChart B.D θ Z 𝔉) : ZeroSetCurveProperty r M B θ 𝔉 n (A 22 Z) := by
+    (h1 : b ≤ Z) (h2 : g + r ≤ Z) (h3 : n ≤ Z) (hSpecialLinear3 : ScaleAtLeast65536 Z) (ce : HasBoundedAnalyticChart B.D θ Z 𝔉) : ZeroSetCurveProperty r M B θ 𝔉 n (A 22 Z) := by
   classical
   intro e ι hIotaSpec β _ Y S v f Q he en hIndexSpec hY hf hQ hS hc
   have hTowerData := GrowthBounds.RegularZeroBounds.complex_degree_closure_rules
@@ -153,14 +153,14 @@ theorem main_statement_holds4 (H : AnalyticDiscComparisons.PointCountHypotheses)
   have l : logT M R := ⟨lv.1, lv.dvd_of_le three_pos (le_trans (by omega) (GrowthBounds.le_E 6 _)), (GrowthBounds.le_E 95 M).trans hAffineType.1⟩
   obtain ⟨K, ζ, z, b₀, exists_injective_family_of_distinct_fibers, i⟩ := hGrowthCond B.D M R sd l
   have u := J.le_ground_apply G.toMonotoneWithAckermannLowerBound
-  have hRestrictLe : ContainsSpecialLinear2 (F R) := sd.1.trans (u R)
+  have hRestrictLe : ScaleAtLeast65536 (F R) := sd.1.trans (u R)
   have fa : ∀ {j} x, j ≤ 9 → A j x ≤ F x := fun x h => (Setup6.ack_iterate_mono_index h).trans (G.le x)
   have hAckSevenLe : ∀ x, ack 7 x ≤ F x := fun x => le_trans (ack_le_ack (by decide) le_rfl) (G.hAtZero3 x)
   obtain ⟨b, hb⟩ : ∃ b, b = A 3 (F R) := ⟨_, rfl⟩
   have b1 : F R ≤ b := hb ▸ Setup6.standardProductBasis le_rfl
   have b2 : b ≤ F (F R) := hb ▸ fa _ (by decide)
   have hRLeIterate : R ≤ F^[5] R := ShimuraComponentBounds.iterate_mono_count G.toMonotoneWithAckermannLowerBound (m := 0) (by decide) R
-  have entriesBoundedBy2 : ContainsSpecialLinear2 (F^[5] R) := sd.1.trans hRLeIterate
+  have entriesBoundedBy2 : ScaleAtLeast65536 (F^[5] R) := sd.1.trans hRLeIterate
   have := embedInterval H ho hCentral4 ignoreExtra un no hbMem pow_bound_le_counting_bound l.1 l.2.1 ((S.C B.D).base M l.1 l.2.1).1
     (li 1 ![ζ] _ hRestrictLe (le_trans (by decide) hRestrictLe) fun i => by rwa [Subsingleton.elim i 0]) (ge B.D R b sd b1).1 ce sg
     (ac B.D _ K M 1 _ _ b i (hb ▸ ThetaChartSetup.ack_iterate_mono_right 3 exists_injective_family_of_distinct_fibers)) (raw_record_index_holds (r := r) (M := M) (n := R)) (Z := F^[5] R)

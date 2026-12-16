@@ -26,7 +26,7 @@ theorem self_embedding_of_det_bound (p : 0 < R) (k : |(killingMatrix2 D.L ℤ).d
 
 variable [Sc] {F : ℕ → ℕ}
 variable (F) in
-def Top : Prop := ∀ h ≤ 104, ∀ R, ContainsSpecialLinear2 R → PortIndex (affineLineGrading h) R ≤ F R
+def Top : Prop := ∀ h ≤ 104, ∀ R, ScaleAtLeast65536 R → PortIndex (affineLineGrading h) R ≤ F R
 variable (K : Top F)
 include K
 theorem coefficient_descent_at_iterated_scale (h : hPowDiv2.InvariantFormDimensionBound) : Ackermann2.uniformSimpleDatumBound F := fun D R s a =>

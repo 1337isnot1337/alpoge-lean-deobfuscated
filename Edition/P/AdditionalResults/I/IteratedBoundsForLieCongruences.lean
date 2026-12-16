@@ -21,7 +21,7 @@ theorem le_iterate2 {R j s : ℕ} (h : Le j R s) (k : ℕ) : Le (j + 3 * k) R (a
     rw [Function.iterate_succ_apply']
     exact (ih.add Le.discriminant_estimates_le_bound).pow Le.discriminant_estimates_le_bound
 
-theorem aux_le_E_two {R N : ℕ} (hR : ContainsSpecialLinear2 R) (hN : N ≤ R) : traceDivisibilityExponent N ≤ E 2 R := by
+theorem aux_le_E_two {R N : ℕ} (hR : ScaleAtLeast65536 R) (hN : N ≤ R) : traceDivisibilityExponent N ≤ E 2 R := by
   have a : ∀ j, Le j R N := fun _ => Le.pairSub hN
   have s : Le 4 R ((N + 4) * (2 * N + 9) + 1) :=
     ((((a 1).add Le.discriminant_estimates_le_bound).mul ((Le.mul Le.discriminant_estimates_le_bound (a 0)).add Le.discriminant_estimates_le_bound)).add Le.discriminant_estimates_le_bound)

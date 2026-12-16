@@ -21,7 +21,7 @@ def InputCodeIndex {g : ℕ} (τ : CoordinateFamily g) (N : ℕ) : Prop := τ �
 def uniformSiegelLevelEstimates : Prop := ∀ g M, 0 < M → GrowthBounds.level2 g ∣ M → Good g M (E 90 M) ∧ GrowthBounds.heightOrSubspaceAlt g M (E 90 M)
 def thetaFieldBoundFromCommutingSpan : Prop := ∀ g M b, Good g M b → GrowthBounds.heightOrSubspaceAlt g M b → ∃ c ≤ A 30 b, ∀ (τ : CoordinateFamily g) N, InputCodeIndex τ N →
   ∃ k, Siegel2.hErrorNonneg2.Support2 M k τ ∧ finrank ℚ k ≤ (N + 2) ^ c ∧ Siegel2.hErrorNonneg2.HasIntegralHeightBound M k τ ((N + 2) ^ c)
-def algebraicBoundFromFieldAndHeight : Prop := ∀ R (k : IntermediateField ℚ ℂ) z, ContainsSpecialLinear2 R → FiniteDimensional ℚ k → finrank ℚ k ≤ R → z ∈ k → W.IsBoundedAlgebraic R z → flagWeightsSatisfy (A 3 R) z
+def algebraicBoundFromFieldAndHeight : Prop := ∀ R (k : IntermediateField ℚ ℂ) z, ScaleAtLeast65536 R → FiniteDimensional ℚ k → finrank ℚ k ≤ R → z ∈ k → W.IsBoundedAlgebraic R z → flagWeightsSatisfy (A 3 R) z
 def coefficientNormByThetaPower : Prop := ∀ g M 𝒯, Siegel2.GradingRep g M 𝒯 → ∀ (D : Datum2) r τ B q p b 𝒥, W.isIrreducibleDatum D → ApproximableFamily (g := g) D 1 r τ B q → hPowDiv2.thetaChar D 1 τ p b 𝒥 →
   ∀ Γ Y k f, hPowDiv2.GradingRep D Γ Y → hPowDiv2.coefficientSpace D Γ 1 (p * k) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖hPowDiv2.totalVariationDistance D τ M b 𝒥 y‖ ^ k
 def uniformCongruenceLiftBound : Prop := B.forAllGenerators fun D g _ c R => SiegelReductionBound g R → ∀ τ, B.HasCompatibleGaloisLift c τ → ∃ N, 0 < N ∧ N ≤ E 20 R ∧ ∀ M, 0 < M → 3 ∣ M → ∀ δ : Siegel2.SubFamily g,

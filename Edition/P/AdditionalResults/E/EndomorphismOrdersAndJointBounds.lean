@@ -51,7 +51,7 @@ theorem order_bound_mono {X Y : ℕ} {O : Subring (Matrix ι ι ℤ)} (h : Order
   obtain ⟨h1, r, b, h0, h2⟩ := h
   exact ⟨small_mono30 h1 hXY, r, b, h0, h2.trans (by exact_mod_cast hXY)⟩
 
-theorem factorial_succ_le_first_bound {R n : ℕ} (hR : GrowthBounds.ContainsSpecialLinear2 R) (hn : n ≤ R) : (n + 1).factorial ≤ GrowthBounds.E 1 R :=
+theorem factorial_succ_le_first_bound {R n : ℕ} (hR : GrowthBounds.ScaleAtLeast65536 R) (hn : n ≤ R) : (n + 1).factorial ≤ GrowthBounds.E 1 R :=
   GrowthBounds.le_E_one_of_Le hR ((GrowthBounds.Le.factorial3 (GrowthBounds.Le.add (GrowthBounds.Le.pairSub (j := 0) hn) GrowthBounds.Le.discriminant_estimates_le_bound)).mono)
 
 theorem endomorphism_orders_of_inputs (h1 : HomSaturationAndIsometricMatchLaws) (h2 : IntegralAdjointsAndTraceNondegeneracy) (h3 : ReducedPolarizationBasis) (h4 : ReducedFormGeneratorBound) (h5 : OrderDiscriminantBound) (hNumerical2 : NumericalBounds) : EndomorphismOrdersFromProjectionBound := by

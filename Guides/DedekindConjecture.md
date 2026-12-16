@@ -110,8 +110,8 @@ factor (`P.M81545 47`), establishes the factorwise identity to
 $\exp$ of the local $j$-sum (`key`, `P.M81545 48–49`), and closes with
 the exponential-of-partial-sums product at `P.M81545 74–76`; the
 trace–determinant identity and the inertia-trace identification used
-inside `key` (`P.M81545 63–72`) are upstream inputs at those call sites,
-not hypotheses of the statement.
+inside `key` (`P.M81545 63–72`) are proved helpers, traced below. They
+are not hypotheses of the statement.
 [`exp_logL_entire_of_no_invariants`](../Edition/P/Zeta/D/DedekindZetaQuotients.lean#L103-L114)
 (`w621281`, `P.M13345 97–108`) now combines the two halves of `h`:
 `obtain ⟨hex, hP⟩ := h ℚ M W ρ` (`P.M13345 102`) takes existence of the
@@ -129,6 +129,60 @@ $\exp\mathcal L(\chi_\rho,s)$ by `w434123`, so the final term
 `(v335278.w434123 ρ P w403388 hs).unique h1` (`P.M13345 108`) applies
 `HasProd.unique` to equate the two limits, in the direction
 $\exp\mathcal L(\chi_\rho,s)=f(s)$ stated at `P.M13345 100–101`.
+
+The three helpers behind that bridge are proved as follows.
+
+* **The trace series exponentiates to an inverse determinant.**
+  [`exp_trace_log_series_eq_inv_det`](../Edition/P/Zeta/T/TraceLogSeriesInverseDeterminant.lean#L38-L94)
+  takes an endomorphism $A$ with $A^n=1$ for some $n\ge1$ and a point $z$
+  with $\|z\|<1$. The polynomial $X^n-1$ is separable, so $A$ is semisimple
+  (lines 44–48). A maximal linearly independent set of eigenvectors is then
+  a basis (lines 49–60). Write $d_i$ for the eigenvalues. Each $d_i$ has
+  norm $1$, since $d_i^n=1$ and the basis vector is nonzero (lines 61–72).
+  In this basis $A^k$ is diagonal with entries $d_i^k$, so its trace is
+  $\sum_i d_i^k$, and $\det(1-zA)=\prod_i(1-zd_i)$ (lines 76–83).
+  The witness is $w=\sum_i-\log(1-zd_i)$. The Taylor series for
+  $-\log(1-zd_i)$ applies because $\|zd_i\|<1$. Summing over $i$ and using
+  the trace formula gives the stated series (lines 84–90). Exponentiating
+  turns the sum of logarithms into $\prod_i(1-zd_i)^{-1}$, which is the
+  inverse determinant (lines 91–93). In the bridge, $A$ is the chosen
+  operator on the inertia invariants, $n$ is the order of $\sigma$, and
+  $z$ is the norm power, whose norm is below $1$ on $\Re s>1$.
+
+* **The Frobenius average is a trace on inertia invariants.**
+  [`averageFrobeniusValue_eq_invariant_trace`](../Edition/P/Zeta/F/FrobeniusAverageAsInertiaTrace.lean#L167-L224)
+  fixes a prime $Q$ over $v$, a Frobenius element $\sigma$ at $Q$, and an
+  operator $A$ on the inertia invariants that acts as $\rho(\sigma)$.
+  For $j\ge1$ it identifies the average of the character over all
+  Frobenius pairs at $(v,j)$ with $\operatorname{tr}(A^j)$.
+  The pair set is finite because every prime over $v$ is a Galois
+  translate of $Q$ (lines 174–185). The average then splits by the prime
+  in each pair. Conjugation by the translating element moves the fiber
+  over $\tau Q$ to the fiber over $Q$. It preserves both the fiber size
+  and the character sum, since character values are unchanged by
+  conjugation (lines 195–223). So every fiber contributes the same
+  average as the fiber over $Q$.
+  That fiber is the congruence set at $Q$. Its elements are exactly the
+  inertia coset $I_Q\sigma^j$, so summing over it means summing
+  $\operatorname{tr}(\rho(h\sigma^j))$ over the inertia group (lines 105–128 of
+  [`sum_trace_over_congruence_set`](../Edition/P/Zeta/F/FrobeniusAverageAsInertiaTrace.lean#L96-L165)).
+  The inertia sum $S=\sum_{h\in I_Q}\rho(h)$ lands in the invariants
+  and acts there as multiplication by $\#I_Q$ (lines 129–142). Writing
+  $\rho(\sigma^j)S$ through the invariants and cycling the trace gives
+  $\#I_Q\operatorname{tr}(A^j)$ (lines 143–165). The factor $\#I_Q$ is
+  the fiber size, so it cancels in the average. This is the identity the
+  bridge uses to rewrite each local term as a trace of a power of $A$.
+
+* **Exponentials of inner sums multiply to one exponential.**
+  [`hasProd_exp_partial_tsum`](../Edition/P/Zeta/E/ExpProductOfPartialSums.lean#L17-L19)
+  takes a summable function $f$ on pairs $(a,j)$. Summability splits the
+  total sum over the first coordinate. The inner sums over $j$ form a
+  summable family whose sum is the total sum. Applying the exponential to
+  this `HasSum` identity gives
+  $\prod_a\exp(\sum_j f(a,j))=\exp(\sum_{a,j}f(a,j))$ as a `HasProd`.
+  In the bridge $a$ ranges over the places $v$ and $f$ is the local term,
+  with summability supplied on $\Re s>1$. This is the closing step that
+  turns the factorwise identities into the product over all places.
 
 **The trivial character gives $\zeta_E$, and induction writes it over $\mathbb Q$.**
 [`exp_artinLogSeries_trivial_eq_dedekindZeta`](../Edition/P/Zeta/T/TrivialCharacterDedekindZeta.lean#L116-L134)
@@ -165,8 +219,8 @@ The intermediate-field form
 identifies the two fixing subgroups (`P.M29580 51–54`).
 
 In short: `w165825` is a hypothesis; `logL_add`/`logL_sub`, `w434123`
-(modulo its internal trace–determinant inputs), `w298242` (modulo the
-cited $\exp$–product identity), and `w579001`/`w903744` (modulo
+with its three helpers traced above, `w298242` (modulo the cited
+$\exp$–product identity for $\zeta_K$), and `w579001`/`w903744` (modulo
 `series_induction_eq`) are the proved theorems that turn it into the
 entire $\exp\mathcal L(\chi_\rho,s)=f(s)$ and into
 $\zeta_E(s)=\exp\mathcal L(\pi_{H_E},s)$.
@@ -819,11 +873,36 @@ The values agree by `dif_pos` and `toRelativeGal_toRationalGal` (`P.M40476
 199–202`). Again no unramified condition appears: any $Q$ over $p$, ramified or not, contracts to some $v$ and lands
 in exactly one fibre.
 
+**Finiteness of the pairs (`P.M75049 13–18`).** The pair set sits inside a product of two finite sets.
+The first factor is the set of primes of $\mathcal O_M$ lying over the given prime.
+Finiteness of that set is `Algebra.QuasiFinite.finite_primesOver`.
+The second factor is the whole Galois group, which is finite.
+A pair maps to its prime, with the lying-over witness, and its automorphism.
+So the pair set is a subset of a finite product, hence finite
+([`finite_frobenius_pairs2`](../Edition/P/Zeta/R/RelativeRationalGaloisTransfer.lean#L19-L24)).
+
+**Conjugation invariance (`P.M75049 30–43`).** Conjugating a pair sends the prime $P$ to $\tau(P)$ and the automorphism to $\tau\sigma\tau^{-1}$.
+Lean realizes $\tau(P)$ as the comap of $P$ along $\tau^{-1}$. An element $y$ belongs to it exactly when $\tau^{-1}y\in P$, and the comap of a prime ideal is prime.
+Its contraction to the base ring is unchanged.
+Comaps compose, and $\tau$ fixes every element coming from the base field.
+For the congruence, test at $\tau^{-1}y$ in the original prime.
+Applying $\tau$ to that congruence gives the congruence at $y$ in the moved prime.
+The power and the subtraction both commute with the action
+([`conj_mem2`](../Edition/P/Zeta/R/RelativeRationalGaloisTransfer.lean#L36-L49)).
+
+**The fixing subgroup count (`P.M75049 66–71`).** The fixing subgroup has the same size as $\mathrm{Gal}(M/K)$.
+The map back sends a fixing element to the same automorphism read over $K$.
+It is surjective because a $K$-automorphism, read over $\mathbb Q$, fixes $K$.
+It is injective because both round trips are the identity on underlying maps.
+So the two groups are in bijection.
+Galois theory then gives $\#\mathrm{Gal}(M/K)=[M:K]$
+([`card_fixingSubgroup_eq_finrank2`](../Edition/P/Zeta/R/RelativeRationalGaloisTransfer.lean#L72-L77)).
+
 **Assembly (`P.M40476 203–211`).** Each term $\mathrm{avg}_K(\varphi,v,j)/j$ is rewritten by `hC` as the common
 coefficient times the unnormalized pair sum (`hR`, `P.M40476 204–209`); factoring the coefficient out of the finsum,
 applying `hD` backwards and `hA`, and unfolding the $\mathbb Q$-average gives the identity by `ring` (`P.M40476
-210–211`). Ledger: `w425004` is proved in `P.M40476` modulo upstream proved helpers cited above — pair finiteness and
-conjugation invariance, residue-card counting with its ramification-index count, and residue-power matching.
+210–211`). Ledger: `w425004` is proved in `P.M40476` modulo the upstream helpers traced above and two still cited by statement:
+residue-card counting with its ramification-index count, and residue-power matching.
 
 ## Follow the sources
 

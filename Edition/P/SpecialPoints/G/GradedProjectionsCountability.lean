@@ -37,7 +37,7 @@ theorem grading_projections_countable (Q : SquareMatrix D.n ℝ) (J) : {π | IsW
   rwa [transpose_mul, (h π a).2.1, (h π' b).2.1, k π' π b a (norm_sub_rev (T π) _ ▸ d)] at this
 theorem embed2 {q : ℚ} (h : flagWeightsSatisfy R (q : ℝ)) : flagWeightsSatisfy R q := P.bound_of_injective_map (Rat.castHom ℝ) h
 theorem rat_const_bound_of_index_le (s : Sc) (n : ℕ) {q : ℚ} {j : ℕ} [polyQbar ℚ s (fun _ : Unit => q) j] (l : j ≤ n := by decide) : flagWeightsSatisfy (s.affineLineGrading n) q := K.degreeBlock (K := ℚ) (b := q) s n l ()
-theorem exists_bounded_rational_solution {σ τ : Type} [Fintype σ] (B : ContainsSpecialLinear2 R) (c : Fintype.card (Option σ) ≤ R) {M : τ → σ → ℚ} {g : τ → ℚ} (m : ∀ t s, flagWeightsSatisfy R (M t s))
+theorem exists_bounded_rational_solution {σ τ : Type} [Fintype σ] (B : ScaleAtLeast65536 R) (c : Fintype.card (Option σ) ≤ R) {M : τ → σ → ℚ} {g : τ → ℚ} (m : ∀ t s, flagWeightsSatisfy R (M t s))
     (h : ∀ t, flagWeightsSatisfy R (g t)) {z : σ → ℚ} (e : ∀ t, M t ⬝ᵥ z + g t = 0) : ∃ z', (∀ t, M t ⬝ᵥ z' + g t = 0) ∧ ∀ s, flagWeightsSatisfy (A 1 R) (z' s) := by
   have k : ∀ t (x : Option σ → ℚ), (fun o => ((o.elim (g t) (M t) : ℚ) : ℂ)) ⬝ᵥ (fun i => (x i : ℂ)) = 0 ↔
       g t * x none + M t ⬝ᵥ (fun i => x (some i)) = 0 := fun t x => by

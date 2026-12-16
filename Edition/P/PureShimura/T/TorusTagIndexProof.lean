@@ -14,7 +14,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LatticeModel.A
 open Matrix Datum2 PureShimura2.L
-variable {D : Datum2} {p : ℕ} {U : ShiftedBaseIndex D.n}
+variable {D : Datum2} {p : ℕ} {U : RationalSubspace D.n}
 theorem torus_tag_index_of_inputs (grp : GroupStructureAndHeckeTori) (inner_frame_apply_eq_matrix_sum : AuxiliaryGeneratorsAreAutomorphisms) (wr : TorusFixesAndRegularElement) (hEigen18 : TorusCentralizerInAdjoin) (inverseTransport_of_fixing : InverseTransportPreservesSpan) (keep : TransportPreservesAdmissible) (hStabFix : StabilizerFixesCentralizerModLevel) (hSize22 : hasTranslationInvariantSize.FixingEndomorphismProperties) : TorusTagIndexAndInvariance :=
     fun D C g hG => by
   obtain ⟨c1, -, grp⟩ := grp D C g hG

@@ -110,7 +110,7 @@ theorem exists_torsionMatrixCompatibility_in_conj_span (E : Datum2) {ι : Type} 
       Rat.cast_intCast] using e'
 end
 
-theorem commutator_mem_shift {D : Datum2} {k : ShiftedBaseIndex D.n} (e : D.shiftDerivation k = k) (H : ℕ → Submodule ℂ (SquareMatrix D.n ℂ))
+theorem commutator_mem_shift {D : Datum2} {k : RationalSubspace D.n} (e : D.shiftDerivation k = k) (H : ℕ → Submodule ℂ (SquareMatrix D.n ℂ))
     (h : ∀ a ∈ k, ∀ s, ∀ b ∈ H s, mul_le_shifted_ack_pow ℂ (ad D.L ℚ a) * b - b * mul_le_shifted_ack_pow ℂ (ad D.L ℚ a) ∈ H (s + 1)) (m : ℕ) :
     ∀ a ∈ k, ∀ s, ∀ b ∈ H s, mul_le_shifted_ack_pow ℂ (ad D.L ℚ a) * b - b * mul_le_shifted_ack_pow ℂ (ad D.L ℚ a) ∈ H (s + 1 + m) := by
   induction m with
@@ -177,8 +177,8 @@ theorem blockRepresentation_baseChange (b : Fin B.IsDirectSumDecomposition.n →
 theorem exists_lie_subspace_of_family (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (j : Gate) {L M : ℕ} (G : UniformizingFamily B r L M) {d e : Type} [Fintype d] [Fintype e] {h : MvPolynomial d ℂ}
     {S : Set (ParameterFiberPair G.interp d e)} {Γ} {𝔥 : Submodule ℂ (FunctionalTranscendence.MatrixFamily G.interp ℂ)} (cast_val_of_dvd : IsEquivariantSheetCover h S Γ) (cn : IsConnected S) (lie : isLieSubalgebra 𝔥)
     (sigma_equivariant : ∀ γ ∈ Γ, isInertConjugate 𝔥 (conjAction3 ℂ γ)) (matrixBlock : ∀ b ∈ 𝔥, ∃ b₁ b₂, b = fromBlocks b₁ 0 0 b₂) :
-    ∃ U : ShiftedBaseIndex B.E.n, (∀ p ∈ S, B.E.TorsionMatrixCompatibility U (B.flipFirstBlock (G.point2 p.2.1)) ∧ ∀ q ∈ S, B.flipFirstBlock (G.point2 q.2.1) ∈ B.E.scheme_bound_of_auxiliary_inputs U (B.flipFirstBlock (G.point2 p.2.1))) ∧
-      ∀ k : ShiftedBaseIndex B.D.n, B.D.shiftDerivation k = k → (∀ a ∈ k, LinearGroup.prob B.e 0 a ∈ U) → ∀ z ∈ project2 k, fromBlocks 0 0 0 (ad B.D.L ℂ (permutationTags z)) ∈ 𝔥 := by
+    ∃ U : RationalSubspace B.E.n, (∀ p ∈ S, B.E.TorsionMatrixCompatibility U (B.flipFirstBlock (G.point2 p.2.1)) ∧ ∀ q ∈ S, B.flipFirstBlock (G.point2 q.2.1) ∈ B.E.scheme_bound_of_auxiliary_inputs U (B.flipFirstBlock (G.point2 p.2.1))) ∧
+      ∀ k : RationalSubspace B.D.n, B.D.shiftDerivation k = k → (∀ a ∈ k, LinearGroup.prob B.e 0 a ∈ U) → ∀ z ∈ project2 k, fromBlocks 0 0 0 (ad B.D.L ℂ (permutationTags z)) ∈ 𝔥 := by
   obtain ⟨R, r1, r2, hRSpec⟩ := exists_period_representation2 a x j G
   obtain ⟨b, -, hBSpec⟩ := LinearGroup.ResidueSubspaceFamily.exists_basis_of_siegelModel B.sum_single_mul_eq
   have hMemX : ∀ p ∈ S, p.2.1 ∈ G.interp.X := fun p hp => (cast_val_of_dvd.mem p hp).2 1 (one_mem _)

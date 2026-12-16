@@ -27,7 +27,7 @@ theorem bracket2 {π₁ : κ₂ → κ} {π₂ : κ₂ → ι} {a a' : κ → �
   exact projectively_equivalent_symm ⟨_, fun z => n (by rw [e, z, zero_smul]), e⟩
 theorem complexInvariant_congr_mono {α : Type} [FiniteCoords ℂ α] {S S' : α → Prop} (h : coeffBound2 Z S) (l : Z ≤ n) (e : ∀ w, S' w ↔ S w) : coeffBound2 n S' :=
   P.predicate_bound_mono (fun _ _ _ _ q k => (e _).2 (h _ _ _ _ q ((e _).1 k))) l
-variable (z : ContainsSpecialLinear2 Z)
+variable (z : ScaleAtLeast65536 Z)
 include z
 theorem ofReal_dotProduct (l : n ≤ Z) {a b : Fin n → ℂ} (u : ∀ i, flagWeightsSatisfy Z (a i)) (v : ∀ i, flagWeightsSatisfy Z (b i)) : flagWeightsSatisfy (A 1 Z) (∑ i, a i * b i) :=
   have : levelPowerOperator (hFrame7 z) n 0 := ⟨l⟩

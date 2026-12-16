@@ -295,14 +295,14 @@ theorem transportModel (lv : Siegel2.FrobeniusGradingExists) (a2 : Siegel2.Secon
   simp only [e] at h hz hWeightEq saturation_eq_orbitSet so'
   obtain ⟨W, hW⟩ : ∃ W, W = B + k + 2 := ⟨_, rfl⟩
   obtain ⟨p1, p2, hStep16, hPowFour2, hPowFive2, hPowSix, hPowSeven4, hPowEight4, hPowNine5, hPbBound, p11⟩ := pb W (by omega)
-  have en : expTwoPiIDeriv D ≤ n := ((Nat.div_le_self _ _).trans (rank_le_width _)).trans hn
-  have hc : constOf (expTwoPiIDeriv D) ≤ cr := hr ⟨⟨_, Nat.lt_succ_of_le en⟩, rfl⟩
+  have en : domainComplexDimension D ≤ n := ((Nat.div_le_self _ _).trans (rank_le_width _)).trans hn
+  have hc : constOf (domainComplexDimension D) ≤ cr := hr ⟨⟨_, Nat.lt_succ_of_le en⟩, rfl⟩
   have hDLeW : d ≤ W := by omega
   have L₂ : GradingRep D (Γ ⊓ Γ₁) (W ^ a₁) := ⟨inf_le_left.trans L.1, Nat.pos_of_ne_zero (Subgroup.relIndex_inf_ne_zero L.2.1.ne' L₁.2.1.ne'),
     Subgroup.relIndex_inf_le.trans (le_trans (Nat.mul_le_mul (L.2.2.trans (by omega)) (L₁.2.2.trans (Nat.pow_le_pow_left (by
       have : 6 * (M * (3 * d)) ^ 2 ≤ 6 * (M * (3 * W)) ^ 2 := by gcongr
       omega) _))) p1)⟩
-  have scaleChain : ∀ Q ≤ W ^ a₄, Condition D.X 1 z (expTwoPiIDeriv D) (W ^ a₂) Q (W ^ a₆ : ℕ) := fun Q hQ => h.scaleChain (S := {y | SubFamily D (W ^ a₅) y})
+  have scaleChain : ∀ Q ≤ W ^ a₄, Condition D.X 1 z (domainComplexDimension D) (W ^ a₂) Q (W ^ a₆ : ℕ) := fun Q hQ => h.scaleChain (S := {y | SubFamily D (W ^ a₅) y})
     (fun j N f f1 f2 => (hDim10 D ι B _ _ _ N f s hn hQuarterMin L₂ f1 f2).trans (le_trans (by
       rw [mul_assoc _ (p ^ n)]
       refine Nat.mul_le_mul (by gcongr; omega) ((Nat.pow_le_pow_left (show _ ≤ p * (j + 1) by rw [mul_add]; omega) _).trans ?_)
@@ -314,7 +314,7 @@ theorem transportModel (lv : Siegel2.FrobeniusGradingExists) (a2 : Siegel2.Secon
     fun j l f f1 f2 => growthBound_scale D B hn s hQuarterMin.2.2.2.2.1 _ _ _ f L₂ f1 fun y x => f2 y (hDivMulLe.GaloisTransferData.mono27 x (le_trans
       (Nat.pow_le_pow_left (by have := Nat.mul_le_mul_left p (l.trans hQ); omega) _) hPowFive2))
   have theta_structure_properties := (Nat.pow_le_pow_right (by omega) hc).trans hStep16
-  obtain ⟨δ, m, 𝒟, e1, e2, hDeltaSpec⟩ := hExists16 (expTwoPiIDeriv D) _ _ D.X z _ _ (Nat.cast_nonneg _) (scaleChain _ (by omega)) saturation_eq_orbitSet
+  obtain ⟨δ, m, 𝒟, e1, e2, hDeltaSpec⟩ := hExists16 (domainComplexDimension D) _ _ D.X z _ _ (Nat.cast_nonneg _) (scaleChain _ (by omega)) saturation_eq_orbitSet
   have hDeltaLe : δ ≤ W ^ a₃ := by omega
   have hKLeW : k ≤ W := by omega
   have hCardLe : Fintype.card (Siegel2.LayeredIndex g (M * (3 * d))) ≤ W ^ a₇ := hCardLayer ▸ le_trans (by gcongr) hPowSeven4

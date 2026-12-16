@@ -213,7 +213,7 @@ theorem polynomial_lie_center_height_bound (lv : F.CanonicalHeights2) (overflow_
   have g := FunctionalTranscendence.HasBoundedAnnihilatingPolynomial.isAut_of_mem_congruence hγ
   have o' := (PrimeFiltrationFamily.translateWitt lv map_arithmeticAction2 g o).1
   refine ((ha (D.lieCenter _) _ ((ha _ _ (LinearGroup.HeightBoundedSubspaces.mono (smul_of_isIntegral P _ _ B hr o' (PrimeFiltrationFamily.projection_level_map_aut g de)).1 (Nat.mul_le_mul (Finset.le_sup hP)
-    (Nat.pow_le_pow_left le 2)))).2 ⊥ (show (⊥ : ShiftedBaseIndex D.n) ≤ _ from bot_le)).2).1 _ (overflow_le_bucket_capacity D _ _ o').2.2.2.1).imp fun N h => ⟨h.1, ?_⟩
+    (Nat.pow_le_pow_left le 2)))).2 ⊥ (show (⊥ : RationalSubspace D.n) ≤ _ from bot_le)).2).1 _ (overflow_le_bucket_capacity D _ _ o').2.2.2.1).imp fun N h => ⟨h.1, ?_⟩
   have := PrimeFiltrationFamily.projection_level_map_aut (FunctionalTranscendence.HasBoundedAnnihilatingPolynomial.isAut_of_mem_congruence (inv_mem hγ)) h.2
   rwa [← lie_center_map_aut g, ← Submodule.map_comp, ← mulVecLin_mul, show castMap2 γ⁻¹ * castMap2 γ = 1 from (cast_integral_matrix_inv_products γ).2, mulVecLin_one,
     Submodule.map_id] at this

@@ -12,7 +12,7 @@ noncomputable section
 namespace ZilberPink3.matrixTracedHeight
 open Matrix Complex Siegel2 MixedShimura2
 open MvPolynomial (aeval)
-open GrowthBounds (ContainsSpecialLinear2 slotDegree Le)
+open GrowthBounds (ScaleAtLeast65536 slotDegree Le)
 open MixedShimura2.Special2 (ComplexSubfield ht eq_zero_of_posDef_conj derivation_div_self_sub two_pow_d_le_D)
 open MixedShimura2.Special2.ResidueBox
 open ZilberPink3.H (BoundedDyadicPoly)
@@ -160,7 +160,7 @@ theorem use [NumberField k] (h : D.withinBounds N) {γ ν : Type} [Fintype γ] [
   change boundedNormalizedHeight (2⁻¹ : k) + ∑ i, boundedNormalizedHeight (κ i) + 1 ≤ _
   rw [← Special2.ResidueBox.ht_eq, Nat.cast_ofNat]
   linarith
-theorem ht_le_of_coordinate_height_le [NumberField k] (hN : ContainsSpecialLinear2 N) {β : Type} [Fintype β] (c : Fintype.card β ≤ N) {Y : ℝ} (hYNonneg9 : 0 ≤ Y) {y : β → k}
+theorem ht_le_of_coordinate_height_le [NumberField k] (hN : ScaleAtLeast65536 N) {β : Type} [Fintype β] (c : Fintype.card β ≤ N) {Y : ℝ} (hYNonneg9 : 0 ≤ Y) {y : β → k}
     (h : ∀ i, boundedNormalizedHeight (y i) ≤ slotDegree 8 N * Y) : ht y ≤ slotDegree 9 N * Y := by
   rw [Special2.ResidueBox.ht_eq]
   refine (Finset.sum_le_card_nsmul _ _ _ fun i _ => h i).trans ?_

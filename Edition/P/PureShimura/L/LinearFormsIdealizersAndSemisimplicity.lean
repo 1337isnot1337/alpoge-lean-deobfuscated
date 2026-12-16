@@ -109,7 +109,7 @@ theorem commute_of_commute_rational (k : ∀ ω ∈ adCentralizer L ℚ, g * hqM
   endo_mem_of_rat_generators (S := LinearMap.eqLocus (LinearMap.mulLeft K g) (LinearMap.mulRight K g)) k h
 theorem endo_preserves_of_rat_generators (k : ∀ ω ∈ adCentralizer L ℚ, ∀ v ∈ V, hqMem3 K ω *ᵥ v ∈ V) (h : X ∈ adCentralizer L K) : ∀ v ∈ V, X *ᵥ v ∈ V :=
   show X ∈ E.LevelThreeApproximation.SymplecticGrowth (V : Set _) V from endo_mem_of_rat_generators k h
-theorem mem_span_centralizer_of_ad_zero {D : Datum2} {U : ShiftedBaseIndex D.n} {y : Vec2 D.n K} (h : ∀ t ∈ U, ad D.L K (padicVal K t) *ᵥ y = 0) :
+theorem mem_span_centralizer_of_ad_zero {D : Datum2} {U : RationalSubspace D.n} {y : Vec2 D.n K} (h : ∀ t ∈ U, ad D.L K (padicVal K t) *ᵥ y = 0) :
     y ∈ Submodule.span K (padicVal K '' (D.lieCenter U : Set _)) := mem_span_iff_functionals.2 fun φ => mem_centralizer_iff2.2 fun t u => by
   rw [← map_linear_combination]
   have := h t u
@@ -194,7 +194,7 @@ theorem span_commuting_semisimple {E : Type} [AddCommGroup E] [Module K E] [Fini
   | zero => exact End.isSemisimple_zero
   | add a b u v p q => exact p.add_of_commute (c1 a u b v) q
   | smul t a _ p => exact End.IsSemisimple_smul t p
-theorem minpoly_separable_of_torus_conj {D : Datum2} {x : Vec2 D.n ℝ} {𝔱 : ShiftedBaseIndex D.n} (p : D.IsAdmissibleExtension 𝔱 x) (c : D.lieCenter 𝔱 = 𝔱) {W : SquareMatrix D.n K} (w : Lie.isAutomorphismMatrix D.L W)
+theorem minpoly_separable_of_torus_conj {D : Datum2} {x : Vec2 D.n ℝ} {𝔱 : RationalSubspace D.n} (p : D.IsAdmissibleExtension 𝔱 x) (c : D.lieCenter 𝔱 = 𝔱) {W : SquareMatrix D.n K} (w : Lie.isAutomorphismMatrix D.L W)
     {a : Vec2 D.n K} (m : W⁻¹ *ᵥ a ∈ Submodule.span K (padicVal K '' (𝔱 : Set _))) : (minpoly K (ad D.L K a)).Separable := by
   have i := mul_nonsing_inv W ((isUnit_iff_isUnit_det W).1 w.1)
   have s : End.IsSemisimple (toLinAlgEquiv' (ad D.L K (W⁻¹ *ᵥ a))) := by

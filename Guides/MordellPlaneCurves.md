@@ -48,6 +48,38 @@ The bullets above summarize `auxiliary_function_of_local_bounds` in `P.M17647` (
 
 This is why both constants are explicit. The bound on $j$ multiplies the number of ramified places by the largest exponent, and the bound on $c$ adds the primitive-element exceptions to at most one bad shift per ramified place. Together they fit under the factor $(\delta+2)^{12}(\Lambda+1)$ recorded in `BoundedAdaptedGeneratorExists` (`P.M39105`).
 
+### The exceptional subspace, the ramified place count and integrality
+
+Steps 1 and 3 use three helpers by statement. Their proofs are opened here. The local estimate packages they consume stay inputs.
+
+**The exceptional subspace is defined by failure.** For a coefficient vector $c$, write $w_c$ for the weighted derivative of the quotient in `weightedDerivativeOfQuotient`. The subspace $W_v$ is the set of $c$ with $|\partial w_c|_v<\exp(e-1)$ ([definition and proof](../Edition/P/ExplicitBounds/G/GenericDerivativeAtRamifiedPlaces.lean#L145-L187), `P.M67399`).
+
+It is a subspace because $c\mapsto w_c$ is additive and homogeneous ([linearity](../Edition/P/ExplicitBounds/G/GenericDerivativeAtRamifiedPlaces.lean#L101-L109)). Constants from $\overline{\mathbb Q}$ have valuation at most $1$ at $v$. So scaling cannot raise $|\partial w_c|_v$.
+
+Properness needs one good vector. The uniformizer input supplies $c_0$ together with the value $\exp(-1)$. The pole-clearing input identifies $|w_{c_0}|_v$ with that value. Then the uniformizer derivative estimate gives $|\partial w_{c_0}|_v=\exp(e-1)$. So $c_0\notin W_v$.
+
+Outside $W_v$ the reverse inequality is the only issue. Every $w_c$ satisfies $|w_c|_v\le1$ ([bound](../Edition/P/ExplicitBounds/G/GenericDerivativeAtRamifiedPlaces.lean#L111-L143)). The numerator sum is at most $1$ because $|t|_v\le1$ and $|y|_v\le1$. The denominator $\Delta(t)$ has valuation $\exp(-em)$, where $m$ is the multiplicity of $b$ as a root of $\Delta$.
+
+Here $m\le\deg\Delta\le2\delta^3$ and $e\le\delta$, so $em\le2\delta^4$. The quotient is therefore at most $\exp(2\delta^4)$. The pole-clearing input absorbs exactly this allowance. It applies because $R(b)=0$ and $R'(b)\ne0$ at a root $b$ of $\Delta$. Separability of $R$ gives the second fact.
+
+With $|w_c|_v\le1$, the integral derivative estimate gives $|\partial w_c|_v\le\exp(e-1)$. Membership failure gives the reverse inequality. Hence equality outside $W_v$.
+
+**Ramified places lie over roots of $\Delta$.** The count is `ramified_places_finite_and_card_le` ([proof](../Edition/P/ExplicitBounds/R/RamifiedPlacesAndDerivativeValuations.lean#L169-L206), `P.M09587`). Let $S$ be the roots in $\overline{\mathbb Q}$ of the mapped polynomial $\Delta$. Roots are at most the degree, so $|S|\le2\delta^3$.
+
+Each finite ramified place lies over some $b\in S$. The uniformizer input gives $\Delta(b)=0$ at its branch value. Over a fixed $b$ there are at most $\delta$ places. The finite place input bounds the fiber by the covering degree, and the covering degree is at most $\delta$.
+
+So the ramified places number at most $2\delta^3\cdot\delta=2\delta^4$. Finiteness comes from the same bound, read as an extended cardinal estimate.
+
+**Integrality is checked place by place.** The third helper is `iterated_quotient_is_integral` ([proof](../Edition/P/ExplicitBounds/I/IntegralityOfTransformedQuotients.lean#L65-L122), `P.M57891`). The finite place input reduces integrality over $\overline{\mathbb Q}[t]$ to one check. At every place $v$ with $|t|_v\le1$, the transformed quotient must have valuation at most $1$.
+
+Such a place lies over a value $b$ with index $e\le\delta$. As above, $\Delta(t)$ has valuation $\exp(-em)$ for the root multiplicity $m$ of $b$. Also $|y|_v\le1$, so every evaluated numerator polynomial has valuation at most $1$.
+
+If $\Delta(b)=0$, then $m\le2\delta^3$ and $em\le2\delta^4$. The quotient $A(t,y)/\Delta(t)$ is at most $\exp(2\delta^4)$. The pole-clearing input applies, again using $R(b)=0$ and $R'(b)\ne0$. It returns valuation at most $1$ after the weighted derivative.
+
+If $\Delta(b)\ne0$, then $m=0$ and $\Delta(t)$ has valuation $1$. The numerator bound rewrites the transformed quotient as an evaluated polynomial divided by a power of $\Delta(t)$. The numerator has valuation at most $1$. The denominator power has valuation $1$. So the value is at most $1$ in this case too.
+
+The packages behind these proofs remain inputs. They are the finite place bounds, the pole-clearing operator bounds, the uniformizer bound, the local derivative estimate and the numerator bound.
+
 ## Why the denominator degree exceeds twice the covering degree
 
 The crucial lemma is `v796865` in `P.M62953 31–256`. Its compact statement appears in `P.M39105 87–92`. It gives $N\ge2$ and an integer $0\le l\le |S|N$ such that **every** representation
@@ -97,6 +129,40 @@ $$
 Each summand is $\sum_{Q\mid P'_b}(e_Q-1)\ge0$ (`hPushNonneg`, `P.M62953 182–187`), so `Int.toNat` changes no exponent.
 
 For $b\in S$, `hNormOrderLeNegRamification` (`P.M62953 188–198`) bounds $\operatorname{ord}_{P'_b}\operatorname{Norm}(x)\le-(\pi_*R)(P'_b)$. Since $|y|_{P'_b}\le1$, `valuation_aeval_le_one4` gives $\operatorname{ord}_{P'_b}A(y)\ge0$. Therefore $\operatorname{Norm}(x)B(y)=A(y)$ forces $\operatorname{ord}_{P'_b}B(y)\ge(\pi_*R)(P'_b)$. Then `linear_pow_dvd_of_valuation_bound` turns this into $(X-b)^{(\pi_*R)(P'_b)}\mid B$ (`hdvd`, `P.M62953 217–229`). `sum_root_exponents_le_natDegree` (`P.M62953 22–29`) multiplies these pairwise coprime factors, giving $2g-2+2N\le\deg B$. With $g\ge2$, the final `omega` yields $\deg B>2N$ (`P.M62953 252–256`).
+
+### The derivative order drop, linear factor divisibility and root exponent count
+
+Three helpers in the argument above are used by statement. Their proofs are opened here.
+
+**Differentiating drops the order by one.** The lemma is `deriv_order_eq_order_sub_one` ([proof](../Edition/P/ExplicitBounds/D/DifferentialDivisorsAndLocalOrders.lean#L89-L107), `P.M45223`). Write $n=\operatorname{ord}_Q f$ and $u$ for the uniformizer at $Q$, so $|u|_Q=\exp(-1)$. First $f=w u^n$ with $|w|_Q=1$ ([unit part](../Edition/P/ExplicitBounds/D/DifferentialDivisorsAndLocalOrders.lean#L57-L63)).
+
+The Leibniz rule for the derivation $\partial$ with $\partial u=1$ gives
+
+$$
+\partial f=n\,w\,u^{n-1}+u^n\,\partial w
+$$
+
+([expansion](../Edition/P/ExplicitBounds/D/DifferentialDivisorsAndLocalOrders.lean#L70-L75)).
+
+The first term has valuation $\exp(1-n)$. The constant $n$ is nonzero in $k$ by hypothesis, so it has valuation $1$, and $|w|_Q=1$ while $|u^{n-1}|_Q=\exp(1-n)$. The second term is strictly smaller. Since $|w|_Q\le1$, the derivative $\partial w$ still has valuation at most $1$ ([integral derivative](../Edition/P/ExplicitBounds/D/DifferentialDivisorsAndLocalOrders.lean#L65-L68)).
+
+So $|u^n\partial w|_Q\le\exp(-n)<\exp(1-n)$.
+
+A sum whose terms have different valuations takes the larger valuation. Hence $|\partial f|_Q=\exp(1-n)$, the derivative is nonzero, and $\operatorname{ord}_Q(\partial f)=n-1$.
+
+This is the step behind both local coefficients of $R$. Order $-1$ at a pole of $t$ gives $-2$, and order $e>0$ at a zero of $t-b$ gives $e-1$.
+
+**A valuation bound forces a linear power to divide.** The lemma is `linear_pow_dvd_of_valuation_bound` ([proof](../Edition/P/ExplicitBounds/F/FiberwiseIntegralityAndRamification.lean#L20-L50), `P.M26334`). For a nonzero polynomial $p\in k[X]$ and $e\in\mathbb N$, let $m$ be the multiplicity of $c$ as a root of $p$, so $p=(X-c)^m q$ with $q(c)\ne0$. The place $Q$ satisfies $|y-c|_Q=\exp(-1)$, and then $|y|_Q\le1$ because $|c|_Q\le1$.
+
+The cofactor evaluates to a unit at $y$. Write $q(X)=q(c)+(X-c)r(X)$, so $q(y)=q(c)+(y-c)r(y)$. The constant $q(c)$ is nonzero, hence $|q(c)|_Q=1$. Also $|r(y)|_Q\le1$ since $|y|_Q\le1$, so $|(y-c)r(y)|_Q<1$. The sum therefore has valuation $1$.
+
+It follows that $|p(y)|_Q=\exp(-m)$. The hypothesis $|p(y)|_Q\le\exp(-e)$ then gives $e\le m$, and a root multiplicity of at least $e$ is the same as $(X-c)^e$ dividing $p$. In the denominator argument this turns the order bound at $P'_b$ into the factor $(X-b)^{(\pi_*R)(P'_b)}$ dividing $B$.
+
+**Root exponents add up inside the degree.** The lemma is `sum_root_exponents_le_natDegree` ([proof](../Edition/P/ExplicitBounds/N/NormDenominatorDegreeBound.lean#L28-L35), `P.M62953 22–29`). Suppose $(X-b)^{k_b}$ divides a nonzero polynomial $p$ for every $b$ in a finite set $S$. Distinct linear factors are coprime, and so are their powers. The whole product $\prod_{b\in S}(X-b)^{k_b}$ therefore divides $p$.
+
+Each factor is monic of degree $k_b$, so the product is monic of degree $\sum_{b\in S}k_b$. A divisor of a nonzero polynomial has degree at most the degree of the polynomial. Hence $\sum_{b\in S}k_b\le\deg p$. Applied with $k_b=(\pi_*R)(P'_b)$, this is the step that converts the separate divisibilities at each $b\in S$ into $\deg B\ge2g-2+2N$.
+
+The inputs below these proofs stay cited by statement. They are the integral derivative estimate for a uniformizer, the evaluation bound at an integral point, and the library facts on coprime linear factors and degrees of divisors.
 
 ## Translate the denominator into a polynomial condition
 

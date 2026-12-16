@@ -11,7 +11,7 @@ noncomputable section
 namespace PureShimura2.LinearGroup.UniformStatement
 open Matrix PureShimura2.Datum2
 
-theorem norm2 (overflow_le_bucket_capacity : F.SpecialLieStructure) {D : Datum2} {U : ShiftedBaseIndex D.n} {y : Vec2 D.n ℝ} (hn : D.TorsionMatrixCompatibility U y) {w : Vec2 D.n ℚ}
+theorem norm2 (overflow_le_bucket_capacity : F.SpecialLieStructure) {D : Datum2} {U : RationalSubspace D.n} {y : Vec2 D.n ℝ} (hn : D.TorsionMatrixCompatibility U y) {w : Vec2 D.n ℚ}
     (h : ∀ s ∈ U, ad D.L ℚ s *ᵥ w ∈ U) : w ∈ U ⊔ D.lieCenter U := by
   obtain ⟨N, p, k⟩ := (overflow_le_bucket_capacity D U y hn).1
   obtain ⟨d, A, _, q, e, -⟩ := exists_common_denominator_vec w w

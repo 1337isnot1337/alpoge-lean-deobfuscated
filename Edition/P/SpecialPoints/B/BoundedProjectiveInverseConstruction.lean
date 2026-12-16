@@ -16,7 +16,7 @@ namespace PureShimuraBounds2.ProjectiveModelReduction.satisfiesChartEquations
 open PureShimura2 MvPolynomial Closure3 PureShimuraBounds2.termModel PureShimuraBounds2.K Setup6
 variable {σ τ : Type} [Fintype σ] [Fintype τ] {N : ℕ}
 
-theorem exists_bounded_polynomial_composition (b : ContainsSpecialLinear2 N) (c : Fintype.card τ ≤ N) (c' : Fintype.card σ ≤ N) {P : σ → MvPolynomial τ ℂ} (p : ∀ i, productCoeff N (P i))
+theorem exists_bounded_polynomial_composition (b : ScaleAtLeast65536 N) (c : Fintype.card τ ≤ N) (c' : Fintype.card σ ≤ N) {P : σ → MvPolynomial τ ℂ} (p : ∀ i, productCoeff N (P i))
     {H : MvPolynomial σ ℂ} (h : productCoeff N H) : ∃ Q, productCoeff (A 1 N) Q ∧ ∀ x, eval x Q = eval (evalFamily4 P x) H := by
   obtain ⟨Q, cartanForm_map_one, complement_mul_add⟩ := (everyAtom.right_base_of_compatible_forms ℂ _ _ N b ((Q.H.complex_dimension_pi_eq_card _).trans_le c) ((Q.H.complex_dimension_pi_eq_card _).trans_le c')).2.2.2.2.1 _ _ _ (FinitenessProof.ProjectiveModelDescent.weightedCopies_bounded p)
     (FinitenessProof.ProjectiveModelDescent.weightedCopies_bounded (a := fun _ : Unit => H) fun _ => h) ((), ())

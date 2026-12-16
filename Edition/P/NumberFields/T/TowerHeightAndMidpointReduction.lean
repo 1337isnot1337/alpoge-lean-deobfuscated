@@ -1,7 +1,7 @@
 /- Reading edition
-Proves a midpoint pairing lower bound under approximate invariance, a log-square
-inequality, existence of weighted expansion points, and combines them into midpoint,
-height and filtration data reductions.
+Derive a midpoint pairing bound from approximate invariance and bound c R
+log(2R) by 2 c R². The tower-height and weighted-filtration arguments use
+these estimates to control the value and construct frame evaluation data.
 -/
 
 import P.NumberFields.P.ProofStepStatementRegistryCopy

@@ -35,7 +35,7 @@ theorem ratCoord_mulVec (k : Module.Free.ChooseBasisIndex ℚ ℝ) (M : SquareMa
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [← Rat.smul_def, map_smul, Finsupp.smul_apply, smul_eq_mul]
 
-theorem ratCoord_mem_of_mem_realSpan {U : ShiftedBaseIndex n} {z : Vec2 n ℝ} (hz : z ∈ project2 U) (k : Module.Free.ChooseBasisIndex ℚ ℝ) :
+theorem ratCoord_mem_of_mem_realSpan {U : RationalSubspace n} {z : Vec2 n ℝ} (hz : z ∈ project2 U) (k : Module.Free.ChooseBasisIndex ℚ ℝ) :
     ratCoord k z ∈ U := by
   obtain ⟨m, f, g, rfl⟩ := Submodule.mem_span_set'.1 hz
   choose u hu hcu using fun l => (g l).2
@@ -51,7 +51,7 @@ theorem ratCoord_mem_of_mem_realSpan {U : ShiftedBaseIndex n} {z : Vec2 n ℝ} (
   rw [e]
   exact U.sum_mem fun l _ => U.smul_mem _ (hu l)
 
-theorem mem_realSpan_of_ratCoord {U : ShiftedBaseIndex n} {z : Vec2 n ℝ} (h : ∀ k, ratCoord k z ∈ U) : z ∈ project2 U := by
+theorem mem_realSpan_of_ratCoord {U : RationalSubspace n} {z : Vec2 n ℝ} (h : ∀ k, ratCoord k z ∈ U) : z ∈ project2 U := by
   classical
   let F := Finset.univ.biUnion fun i => (realRatBasis.repr (z i)).support
   have hz : z = ∑ k ∈ F, realRatBasis k • countable_algebraicClosure_rat (ratCoord k z) := by
@@ -92,7 +92,7 @@ theorem exists_integral_multiple8 (v : Vec2 n ℚ) : ∃ (d : ℕ) (a : Vec2 n �
     rw [Int.cast_mul, Int.cast_natCast, Nat.cast_div hd h0, ← Rat.mul_den_eq_num]
     field_simp
 
-theorem exists_integral_basis_bound (V : ShiftedBaseIndex n) : ∃ B : ℕ, LinearGroup.SpannedByBounded V B := by
+theorem exists_integral_basis_bound (V : RationalSubspace n) : ∃ B : ℕ, LinearGroup.SpannedByBounded V B := by
   classical
   let bV := Module.finBasis ℚ V
   choose d a hd ha using fun j => exists_integral_multiple8 ((bV j : V) : Vec2 n ℚ)
@@ -120,41 +120,41 @@ end HeightEstimates8
 section PeriodBounds3
 variable (D : Datum2)
 
-def idealizer (U : ShiftedBaseIndex D.n) : ShiftedBaseIndex D.n := ⨅ b ∈ U, U.comap (-(ad D.L ℚ b)).mulVecLin
+def idealizer (U : RationalSubspace D.n) : RationalSubspace D.n := ⨅ b ∈ U, U.comap (-(ad D.L ℚ b)).mulVecLin
 
-theorem mem_idealizer {U : ShiftedBaseIndex D.n} {a : Vec2 D.n ℚ} : a ∈ idealizer D U ↔ ∀ b ∈ U, ad D.L ℚ a *ᵥ b ∈ U := by
+theorem mem_idealizer {U : RationalSubspace D.n} {a : Vec2 D.n ℚ} : a ∈ idealizer D U ↔ ∀ b ∈ U, ad D.L ℚ a *ᵥ b ∈ U := by
   simp only [idealizer, Submodule.mem_iInf, Submodule.mem_comap, Matrix.mulVecLin_apply, Matrix.neg_mulVec]
   exact forall₂_congr fun b _ => by rw [← PureShimura2.L.ad_mul_vec_antisymm a b]
 
-theorem idealizer_sub {U : ShiftedBaseIndex D.n} (hU : D.Sub U) : D.Sub (idealizer D U) := by
+theorem idealizer_sub {U : RationalSubspace D.n} (hU : D.Sub U) : D.Sub (idealizer D U) := by
   intro a ha a' ha'
   rw [mem_idealizer] at ha ha' ⊢
   intro b hb
   rw [PureShimura2.L.ad_bracket_eq_commutator, Matrix.sub_mulVec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
   exact U.sub_mem (ha _ (ha' b hb)) (ha' _ (ha b hb))
 
-theorem le_idealizer {U : ShiftedBaseIndex D.n} (hU : D.Sub U) : U ≤ idealizer D U := fun a ha =>
+theorem le_idealizer {U : RationalSubspace D.n} (hU : D.Sub U) : U ≤ idealizer D U := fun a ha =>
   (mem_idealizer D).2 fun b hb => hU a ha b hb
 
-theorem mem_center_iff2 {U : ShiftedBaseIndex D.n} {c : Vec2 D.n ℚ} : c ∈ D.lieCenter U ↔ ∀ x ∈ U, ad D.L ℚ x *ᵥ c = 0 := by
+theorem mem_center_iff2 {U : RationalSubspace D.n} {c : Vec2 D.n ℚ} : c ∈ D.lieCenter U ↔ ∀ x ∈ U, ad D.L ℚ x *ᵥ c = 0 := by
   simp [Datum2.lieCenter, Submodule.mem_iInf, LinearMap.mem_ker, Matrix.mulVecLin_apply]
 
-theorem center_le_idealizer (U : ShiftedBaseIndex D.n) : D.lieCenter U ≤ idealizer D U := fun c hc => (mem_idealizer D).2 fun b hb => by
+theorem center_le_idealizer (U : RationalSubspace D.n) : D.lieCenter U ≤ idealizer D U := fun c hc => (mem_idealizer D).2 fun b hb => by
   rw [PureShimura2.L.ad_mul_vec_antisymm c b, (mem_center_iff2 D).1 hc b hb, neg_zero]; exact U.zero_mem
 
-def adKernel (t : Vec2 D.n ℚ) : ShiftedBaseIndex D.n := LinearMap.ker (ad D.L ℚ t).mulVecLin
+def adKernel (t : Vec2 D.n ℚ) : RationalSubspace D.n := LinearMap.ker (ad D.L ℚ t).mulVecLin
 
 theorem mem_adKernel {t w : Vec2 D.n ℚ} : w ∈ adKernel D t ↔ ad D.L ℚ t *ᵥ w = 0 := by
   simp [adKernel, Matrix.mulVecLin_apply]
 
-def selfCentralizerPart (A : ShiftedBaseIndex D.n) : ShiftedBaseIndex D.n := A ⊓ ⨅ c ∈ A, LinearMap.ker (ad D.L ℚ c).mulVecLin
+def selfCentralizerPart (A : RationalSubspace D.n) : RationalSubspace D.n := A ⊓ ⨅ c ∈ A, LinearMap.ker (ad D.L ℚ c).mulVecLin
 
-theorem mem_selfCentralizerPart {A : ShiftedBaseIndex D.n} {a : Vec2 D.n ℚ} : a ∈ selfCentralizerPart D A ↔ a ∈ A ∧ ∀ c ∈ A, ad D.L ℚ c *ᵥ a = 0 := by
+theorem mem_selfCentralizerPart {A : RationalSubspace D.n} {a : Vec2 D.n ℚ} : a ∈ selfCentralizerPart D A ↔ a ∈ A ∧ ∀ c ∈ A, ad D.L ℚ c *ᵥ a = 0 := by
   simp [selfCentralizerPart, Submodule.mem_inf, Submodule.mem_iInf, Matrix.mulVecLin_apply]
 end PeriodBounds3
 
 section BilinearForms
-variable {D : Datum2} (V : ShiftedBaseIndex D.n)
+variable {D : Datum2} (V : RationalSubspace D.n)
 
 def quotientDim : ℕ := Module.finrank ℚ (Vec2 D.n ℚ ⧸ V)
 def quotientBasis : Module.Basis (Fin (quotientDim V)) ℚ (Vec2 D.n ℚ ⧸ V) := Module.finBasis ℚ _
@@ -223,7 +223,7 @@ end BilinearForms
 section OrthogonalDecomposition
 variable {D : Datum2}
 
-theorem eq_zero_of_killing_orthogonal3 {V : ShiftedBaseIndex D.n} {y : Vec2 D.n ℝ} (hy : y ∈ periodPoints2 D.L)
+theorem eq_zero_of_killing_orthogonal3 {V : RationalSubspace D.n} {y : Vec2 D.n ℝ} (hy : y ∈ periodPoints2 D.L)
     (hInvariant24 : ∀ z ∈ project2 V, ad D.L ℝ y *ᵥ z ∈ project2 V) (e : Vec2 D.n ℚ) (he : e ∈ V)
     (h : ∀ v ∈ V, e ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ v = 0) : e = 0 := by
   by_contra h0
@@ -244,7 +244,7 @@ theorem eq_zero_of_killing_orthogonal3 {V : ShiftedBaseIndex D.n} {y : Vec2 D.n 
   rw [hs, Matrix.neg_mulVec, dotProduct_neg, ← Matrix.mulVec_mulVec, h3, neg_zero] at hpos
   exact lt_irrefl _ hpos
 
-theorem mem_of_ad_mem_regular {V : ShiftedBaseIndex D.n} (hS : D.Sub V) {y : Vec2 D.n ℝ} (hy : y ∈ periodPoints2 D.L)
+theorem mem_of_ad_mem_regular {V : RationalSubspace D.n} (hS : D.Sub V) {y : Vec2 D.n ℝ} (hy : y ∈ periodPoints2 D.L)
     (hInvariant24 : ∀ z ∈ project2 V, ad D.L ℝ y *ᵥ z ∈ project2 V) {a : Vec2 D.n ℚ} (ha : a ∈ V)
     (hz : ∀ b, ad D.L ℚ a *ᵥ b = 0 → b ∈ V) (w : Vec2 D.n ℚ) (hw : ad D.L ℚ a *ᵥ w ∈ V) : w ∈ V := by
   let B : LinearMap.BilinForm ℚ (Vec2 D.n ℚ) := Matrix.toBilin' (killingMatrix2 D.L ℚ)
@@ -320,7 +320,7 @@ theorem bounded_diagonal_torsion2 : BoundedDiagonalTorsion := by
       rw [PureShimura2.L.ad_mul_vec_antisymm c (ratCoord k x), ← ratCoord_ad_mulVec, hFApplied2 c (hCentralizerLe hc) (by
         rw [PureShimura2.L.ad_mul_vec_antisymm c (matrixCentralizer t), (mem_adKernel D).1 hc, neg_zero]), ratCoord_zero, neg_zero]⟩
   obtain ⟨T, ⟨hZT, hTCondition2, hTProp⟩, hmax⟩ := (set_has_maximal_iff_noetherian (R := ℚ) (M := Vec2 D.n ℚ)).2
-    inferInstance {A : ShiftedBaseIndex D.n | selfCentralizerPart D (adKernel D (matrixCentralizer t)) ≤ A ∧ A ≤ adKernel D (matrixCentralizer t) ∧
+    inferInstance {A : RationalSubspace D.n | selfCentralizerPart D (adKernel D (matrixCentralizer t)) ≤ A ∧ A ≤ adKernel D (matrixCentralizer t) ∧
       ∀ a ∈ A, ∀ b ∈ A, ad D.L ℚ a *ᵥ b = 0}
     ⟨selfCentralizerPart D (adKernel D (matrixCentralizer t)), le_rfl, inf_le_left, fun a ha b hb => by
       rw [PureShimura2.L.ad_mul_vec_antisymm a b, ((mem_selfCentralizerPart D).1 ha).2 b ((mem_selfCentralizerPart D).1 hb).1, neg_zero]⟩

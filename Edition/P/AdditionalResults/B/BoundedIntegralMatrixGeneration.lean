@@ -138,7 +138,7 @@ theorem generation_exponent_le_cubic (R : ℕ) : R + (R * R + (R + ((2 * R * R +
     ≤ 6 * (R + 1) ^ 3 := by
   nlinarith [Nat.zero_le (R * R * R), Nat.zero_le (R * R), Nat.zero_le R]
 
-theorem six_mul_cube_le_first_bound {R : ℕ} (hR : GrowthBounds.ContainsSpecialLinear2 R) : 6 * (R + 1) ^ 3 ≤ GrowthBounds.E 1 R :=
+theorem six_mul_cube_le_first_bound {R : ℕ} (hR : GrowthBounds.ScaleAtLeast65536 R) : 6 * (R + 1) ^ 3 ≤ GrowthBounds.E 1 R :=
   GrowthBounds.le_E_one_of_Le hR ((GrowthBounds.Le.mul (GrowthBounds.Le.discriminant_estimates_le_bound : GrowthBounds.Le 3 R 6)
     (GrowthBounds.Le.pow (GrowthBounds.Le.add (GrowthBounds.Le.pairSub le_rfl : GrowthBounds.Le 0 R R) (GrowthBounds.Le.discriminant_estimates_le_bound : GrowthBounds.Le 0 R 1))
       (GrowthBounds.Le.discriminant_estimates_le_bound : GrowthBounds.Le 1 R 3))).mono)

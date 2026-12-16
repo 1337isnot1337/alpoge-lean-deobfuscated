@@ -70,7 +70,7 @@ def LiftDimensionFormula : Prop := ForAllBoundedTuples fun g r B => ∀ (E' : Da
   MixedShimura2.AdmissibleLieDecomposition 𝔮 l.1 ambientLie uPrime2 → MixedShimura2.modular_uniform_below_budget g 𝔲 ≤ l.1 → MixedShimura2.IsAdmissibleExtension 𝔮 x.1 → BoxRow l ambientLie t x x' →
     hFinMod (specialHull uPrime2 x') x' + hFinMod (l ⊓ specialHull 𝔲 x) x = hFinMod (specialHull 𝔲 x) x + Module.finrank ℚ uPrime2 ∧
     B.E.sd x'.2 + B.E.hFinMod (l.2 ⊓ B.E.partner (B.flipFirstBlock x)) (B.flipFirstBlock x) = B.E.sd (B.flipFirstBlock x) ∧ ∀ x'', BoxRow l ambientLie t x x'' → x''.2 = x'.2
-def ProjectionDimensionBound : Prop := ForAllBoundedTuples fun _ r B => ∀ (l : B.L r) x (k : ShiftedBaseIndex B.D.n), TorsionMatrixCompatibility l x → (∀ a, a ∈ k ↔ LinearGroup.prob B.e 0 a ∈ l.2) →
+def ProjectionDimensionBound : Prop := ForAllBoundedTuples fun _ r B => ∀ (l : B.L r) x (k : RationalSubspace B.D.n), TorsionMatrixCompatibility l x → (∀ a, a ∈ k ↔ LinearGroup.prob B.e 0 a ∈ l.2) →
   B.D.TorsionMatrixCompatibility k x.2 ∧ hFinMod l x ≤ MixedShimura2.hFinMod l.1 x.1 + B.D.hFinMod k x.2
 
 def CurveCriterionForLift : Prop := ForAllProductCoordinates fun g r M 𝔲 B _ _ θ => ∀ V (Z : MixedShimura2.coefficientSpace g r M 𝔲) (x : ℂ → B.P r), Siegel2.F.Closed2 (B.X r) (coordForm θ) V → LocalModelGrowth x →
@@ -114,12 +114,12 @@ def SpecialPointDensity : Prop := ForAllBoundedTuples fun g r B => ∀ M c 𝒯,
 def SpecialThetaRatiosAlgebraic : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) M y, 0 < M → 3 ∣ M → D.IsSpecialPoint y → ∀ i j, C.θ M y i / C.θ M y j ∈ AlgNumbers
 def SchemeSpecializationReduction : Prop := GaloisTransportOfLieDomains → frameTransportUnderBasisChange → FundamentalSetCover → SpecialSubvarietyAxioms → SpecialLocalParametrization → AnalyticCountableUnionCriterion → BoundedComplexityFiniteness → ProductModelAndOrbitCriterion → CoordinateComparisonAndActionGraphs → SliceSubvarietyAndDimension → SpecialPointDensity → SpecialThetaRatiosAlgebraic → ∀ S, SchemeConjugationCompatibility S → SchemeSpecializationData S
 
-def ExplicitAbc {g r : ℕ} (B B' : MixedDatum g) {E₂ : Datum2} (e₂ : Fin B.E.n ⊕ Fin B'.E.n ≃ Fin E₂.n) (𝔥 : Siegel2.Lie ((g + g) + (r + r))) (G : ShiftedBaseIndex E₂.n)
+def ExplicitAbc {g r : ℕ} (B B' : MixedDatum g) {E₂ : Datum2} (e₂ : Fin B.E.n ⊕ Fin B'.E.n ≃ Fin E₂.n) (𝔥 : Siegel2.Lie ((g + g) + (r + r))) (G : RationalSubspace E₂.n)
     (x : B.P r) (x' : B'.P r) : Prop := MixedShimura2.IsAdmissibleExtension 𝔥 (MixedShimura2.reindexedBlockDiagonal x.1 x'.1) ∧ E₂.IsAdmissibleExtension G (LinearGroup.prob e₂ (B.flipFirstBlock x) (B'.flipFirstBlock x'))
 def ProductCompatibility4 : Prop := ∀ g r (B B' : MixedDatum g) (B₂ : MixedDatum (g + g)) e (E₂ : Datum2) e₂, LinearGroup.IsProductDatum (E := B₂.D) e → LinearGroup.IsProductDatum (E := E₂) e₂ →
   (∀ x ∈ B.X r, ∀ (k : B'.L r) x', TorsionMatrixCompatibility k x' → ∃ k₂ : B₂.L (r + r), let j := fun z : B'.P r => (MixedShimura2.reindexedBlockDiagonal x.1 z.1, LinearGroup.prob e x.2 z.2)
     TorsionMatrixCompatibility k₂ (j x') ∧ scheme_bound_of_auxiliary_inputs k₂ (j x') = j '' scheme_bound_of_auxiliary_inputs k x' ∧ hFinMod k₂ (j x') = hFinMod k x') ∧ ∃ c : ℕ,
-  ∀ G : ShiftedBaseIndex E₂.n, ∃ U : ShiftedBaseIndex B₂.E.n, (∀ N y, E₂.TorsionMatrixCompatibility G y → E₂.PrimePowerOrbitLocalSpec G N → ∃ N' ≤ (N + 2) ^ c, B₂.E.PrimePowerOrbitLocalSpec U N') ∧
+  ∀ G : RationalSubspace E₂.n, ∃ U : RationalSubspace B₂.E.n, (∀ N y, E₂.TorsionMatrixCompatibility G y → E₂.PrimePowerOrbitLocalSpec G N → ∃ N' ≤ (N + 2) ^ c, B₂.E.PrimePowerOrbitLocalSpec U N') ∧
     ∀ 𝔥 (x : B.P r) (x' : B'.P r), IsAdmissibleExtension (B := B₂) (𝔥, U) (MixedShimura2.reindexedBlockDiagonal x.1 x'.1, LinearGroup.prob e x.2 x'.2) ↔ ExplicitAbc B B' e₂ 𝔥 G x x'
 def ProductCorrespondenceClosedOverField : Prop := ∀ g, Siegel2.EventuallyOnPositiveMultiples fun M => 3 ∣ M → ∀ r 𝔲 otherSub (𝒟 : MixedShimura2.AsympMonotone g r M 𝔲) (otherMono : MixedShimura2.AsympMonotone g r M otherSub) (B B' : MixedDatum g) (E₂ : Datum2) e₂ 𝔥 G
   (κ κ' : Type) [Fintype κ] [Fintype κ'] (θ : Vec2 B.D.n ℝ → κ → ℂ) (θ' : Vec2 B'.D.n ℝ → κ' → ℂ) 𝒯 blockFamily2 (K : Subfield ℂ),

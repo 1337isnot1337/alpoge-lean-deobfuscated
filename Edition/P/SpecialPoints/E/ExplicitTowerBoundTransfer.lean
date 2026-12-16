@@ -35,7 +35,7 @@ theorem card_perm_layered_index_le_factorial (g M : ℕ) : Fintype.card (Equiv.P
 theorem card_double_index_le {g R : ℕ} (h : g + g ≤ R) : Fintype.card (SymplecticIndex g) ≤ R := by simpa using h
 variable [Sc]
 theorem of_explicit_tower_bound {S : KernelTestBounds} {β : Type} {F : β → KernelTestBounds} {P : β → Prop} (j : ℕ) (o : ∃ c, P c)
-    (h : ∀ R, ContainsSpecialLinear2 R → S.p R → ∃ c, (F c).p (GrowthBounds.E j R) ∧ P c) : ExponentVector S (Nat.add j 2) F P :=
+    (h : ∀ R, ScaleAtLeast65536 R → S.p R → ∃ c, (F c).p (GrowthBounds.E j R) ∧ P c) : ExponentVector S (Nat.add j 2) F P :=
   .ofA o fun R b s => (h R b s).imp fun c x => ⟨(F c).mono x.1 (tower_bound_le_growth j R), x.2⟩
 theorem exists_lower_bound_of_four_places (g : ℕ) (c : ℝ) (hc : 0 < c) : ExponentVector ((Condition g).conj2 (Lower c)) 4 Lower (rowSchedule fun h : placesFour => h g c hc) :=
   of_explicit_tower_bound 2 (reduced_metric_and_complex_structure_bounds g c hc) fun R b s => (explicit_reduced_metric_bounds g c hc R b s.1 ((le_abs_self _).trans s.2)).imp fun _ h =>

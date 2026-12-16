@@ -72,10 +72,10 @@ def isAutomorphicOfWeight (k : ℕ) (f : Vec2 D.n ℝ → ℂ) : Prop := f ∈ D
 def GradingRep (M : ℕ) : Prop := 0 < M ∧ 3 ∣ M ∧ D.level2 M ≤ Γ ∧ Γ ≤ D.level2 3
 def IsSeparatedSet (Z : ℕ) (Ξ : Finset (Vec2 D.n ℝ)) : Prop := ∀ y ∈ Ξ, y ∈ D.X ∧ ∀ y' ∈ Ξ, ∀ γ ∈ Γ,
   Z * ((act2 γ y' - y) ⬝ᵥ D.twistedKillingForm y *ᵥ (act2 γ y' - y)) < 1 → γ = 1 ∧ y' = y
-def holdsAfterForwardStep (U : ShiftedBaseIndex D.n) (x : Vec2 D.n ℝ) (δ : ℕ) : Prop := D.TorsionMatrixCompatibility U x ∧ D.hFinMod U x < complexDimension2 D.L D.y₀ ∧
+def holdsAfterForwardStep (U : RationalSubspace D.n) (x : Vec2 D.n ℝ) (δ : ℕ) : Prop := D.TorsionMatrixCompatibility U x ∧ D.hFinMod U x < complexDimension2 D.L D.y₀ ∧
   ∀ (k : ℕ) (f : Fin (δ * (k + 1) ^ D.hFinMod U x + 1) → Vec2 D.n ℝ → ℂ), (∀ i, isAutomorphicOfWeight D Γ k (f i)) →
     ∃ a : _ → ℂ, a ≠ 0 ∧ ∀ y ∈ D.scheme_bound_of_auxiliary_inputs U x, ∑ i, a i * f i y = 0
-def absoluteConstsBounded (Ξ : Set (Vec2 D.n ℝ)) (δ : ℕ) : Prop := ∃ (m : ℕ) (U : Fin m → ShiftedBaseIndex D.n) (x : Fin m → Vec2 D.n ℝ) (d : Fin m → ℕ),
+def absoluteConstsBounded (Ξ : Set (Vec2 D.n ℝ)) (δ : ℕ) : Prop := ∃ (m : ℕ) (U : Fin m → RationalSubspace D.n) (x : Fin m → Vec2 D.n ℝ) (d : Fin m → ℕ),
   ∑ i, d i ≤ δ ∧ (∀ i, holdsAfterForwardStep D Γ (U i) (x i) (d i)) ∧ ∀ y ∈ Ξ, ∃ i, y ∈ relfinrank_bounds_of_orbit_card Γ (D.scheme_bound_of_auxiliary_inputs (U i) (x i))
 end
 
@@ -103,28 +103,28 @@ def indexedSchemeStabilizerBound : Prop := ∀ D₀, hasBoundedRepresentationDat
 def AllIntegral {ι : Type} (x : ι → ℂ) : Prop := ∀ i, IsIntegral ℤ (x i)
 section
 variable (D : Datum2)
-def toFamily2 (U : ShiftedBaseIndex D.n) : ShiftedBaseIndex D.n := Submodule.span ℚ {b | ∃ ω ∈ W.boundedIntegralGeneratorData D, ∃ a ∈ U, b = ω *ᵥ a}
-def hScaledBound (U : ShiftedBaseIndex D.n) (t : Vec2 D.n ℤ) : ShiftedBaseIndex D.n := D.lieCenter U ⊓ LinearMap.ker (ad D.L ℚ (matrixCentralizer t)).mulVecLin
-structure FrameworkConditions (y : Vec2 D.n ℝ) (U : ShiftedBaseIndex D.n) (t : Vec2 D.n ℤ) (B : ℕ) : Prop where
+def toFamily2 (U : RationalSubspace D.n) : RationalSubspace D.n := Submodule.span ℚ {b | ∃ ω ∈ W.boundedIntegralGeneratorData D, ∃ a ∈ U, b = ω *ᵥ a}
+def hScaledBound (U : RationalSubspace D.n) (t : Vec2 D.n ℤ) : RationalSubspace D.n := D.lieCenter U ⊓ LinearMap.ker (ad D.L ℚ (matrixCentralizer t)).mulVecLin
+structure FrameworkConditions (y : Vec2 D.n ℝ) (U : RationalSubspace D.n) (t : Vec2 D.n ℤ) (B : ℕ) : Prop where
   map9 : IsMinimalFlat D U y ∧ ∃ N ≤ B, D.PrimePowerOrbitLocalSpec (toFamily2 D U) N
   fix_advice : RationalSlTwoFrame D (D.lieCenter U) t y ∧ (∀ i, |t i| ≤ B) ∧ ∀ a ∈ hScaledBound D U t, ∀ b, ad D.L ℚ (matrixCentralizer t) *ᵥ b = 0 → ad D.L ℚ a *ᵥ b = 0
-def IsEquivariantEmbedding (U : ShiftedBaseIndex D.n) (e : SquareMatrix D.n ℂ) : Prop := e * e = e ∧ eᵀ * killingMatrix2 D.L ℂ = killingMatrix2 D.L ℂ * e ∧ Minimal (fun V : Submodule ℂ _ =>
+def IsEquivariantEmbedding (U : RationalSubspace D.n) (e : SquareMatrix D.n ℂ) : Prop := e * e = e ∧ eᵀ * killingMatrix2 D.L ℂ = killingMatrix2 D.L ℂ * e ∧ Minimal (fun V : Submodule ℂ _ =>
   V ≠ ⊥ ∧ V ≤ degreeBlock (toFamily2 D U) ∧ ∀ a ∈ toFamily2 D U, ∀ b ∈ V, hMem8 (ad D.L ℚ a) *ᵥ b ∈ V) (LinearMap.range e.mulVecLin)
-structure DiagonalTorsion (y : Vec2 D.n ℝ) (U : ShiftedBaseIndex D.n) (t : Vec2 D.n ℤ) (E : ℕ) (x : Vec2 D.n ℝ) (𝔱 : ShiftedBaseIndex D.n) (δ : SquareMatrix D.n ℚ) : Prop where
+structure DiagonalTorsion (y : Vec2 D.n ℝ) (U : RationalSubspace D.n) (t : Vec2 D.n ℤ) (E : ℕ) (x : Vec2 D.n ℝ) (𝔱 : RationalSubspace D.n) (δ : SquareMatrix D.n ℚ) : Prop where
   tor : D.IsAdmissibleExtension 𝔱 x ∧ D.lieCenter 𝔱 = 𝔱 ∧ ∀ a, a ∈ 𝔱 ↔ δ *ᵥ a = a
   reg : D.Hom D δ ∧ (∃ N ≤ E, Lower2 N δ) ∧ (minpoly ℚ δ).Separable ∧ D.n ≤ (minpoly ℚ δ).natDegree - 1 + Module.finrank ℚ 𝔱
   sub : x ∈ D.scheme_bound_of_auxiliary_inputs (toFamily2 D U) y ∧ 𝔱 ≤ toFamily2 D U ⊔ hScaledBound D U t
-def IsAnalyticallyIrreducible (K : ComplexSubfield) (e : SquareMatrix D.n ℂ) (𝔱 : ShiftedBaseIndex D.n) : Prop := ∀ ν ∈ degreeBlock 𝔱, e *ᵥ ν = ν → ν ≠ 0 →
+def IsAnalyticallyIrreducible (K : ComplexSubfield) (e : SquareMatrix D.n ℂ) (𝔱 : RationalSubspace D.n) : Prop := ∀ ν ∈ degreeBlock 𝔱, e *ᵥ ν = ν → ν ≠ 0 →
   (∀ z ∈ spectrum ℂ (ad D.L ℂ ν), ∃ q : ℚ, z = q) → ∀ a ∈ degreeBlock 𝔱,
     e *ᵥ a ∈ Submodule.span ℂ {b | ∃ σ : ℂ ≃+* ℂ, (∀ z ∈ K, σ z = z) ∧ b = σ ∘ ν}
 def DegreeCompatible {G : Type} [Group G] (ρ : G → ℕ → SquareMatrix D.n ℤ) : Prop := ∀ g, sameValueAt 3 (ρ g 3) 1 ∧ ∀ N, 0 < N → sameValueAt N (ρ 1 N) 1 ∧
   (∀ N', N' ∣ N → sameValueAt N' (ρ g N') (ρ g N)) ∧ (∀ h, sameValueAt N (ρ (g * h) N) (ρ g N * ρ h N)) ∧
   (∀ a, sameValueAt N (ρ g N * ad D.L ℤ a) (ad D.L ℤ (ρ g N *ᵥ a) * ρ g N)) ∧ ∀ z, boundedIntegralGeneratorData D ⊤ z → sameValueAt N (ρ g N * z) (z * ρ g N)
 end
-def IsTrivialModOnSubspace {n : ℕ} (V : ShiftedBaseIndex n) (u : ℕ → SquareMatrix n ℤ) : Prop := ∀ N : ℕ, 0 < N → ∀ a, matrixCentralizer a ∈ V → ∀ i, (N : ℤ) ∣ (u N *ᵥ a - a) i
+def IsTrivialModOnSubspace {n : ℕ} (V : RationalSubspace n) (u : ℕ → SquareMatrix n ℤ) : Prop := ∀ N : ℕ, 0 < N → ∀ a, matrixCentralizer a ∈ V → ∀ i, (N : ℤ) ∣ (u N *ᵥ a - a) i
 section
 variable {D D' : Datum2} (ψ : Matrix (Fin D'.n) (Fin D.n) ℂ)
-structure ExplicitAbc (U : ShiftedBaseIndex D.n) (U' : ShiftedBaseIndex D'.n) (β : SymplecticGrowth D D') (e : SquareMatrix D.n ℂ) (e' : SquareMatrix D'.n ℂ) : Prop where
+structure ExplicitAbc (U : RationalSubspace D.n) (U' : RationalSubspace D'.n) (β : SymplecticGrowth D D') (e : SquareMatrix D.n ℂ) (e' : SquareMatrix D'.n ℂ) : Prop where
   fac : IsEquivariantEmbedding D U e ∧ IsEquivariantEmbedding D' U' e'
   iso : U.map β.mulVecLin = U' ∧ ∀ a ∈ U, (β *ᵥ a = 0 → a = 0) ∧ ∀ b ∈ U, β *ᵥ ad D.L ℚ a *ᵥ b = ad D'.L ℚ (β *ᵥ a) *ᵥ β *ᵥ b
   psi : ψ * e = ψ ∧ ∀ a ∈ degreeBlock U, ψ *ᵥ a = e' *ᵥ hMem8 β *ᵥ a
@@ -132,7 +132,7 @@ def respectsWeights (p E : ℕ) (δ : SquareMatrix D.n ℚ) : Prop := ∃ q ≤ 
   ∀ a, AllIntegral (ψ *ᵥ a) → AllIntegral (((q * p ^ j : ℕ) : ℂ) • ψ *ᵥ π *ᵥ a)
 def HasIntegralScaling (q N : ℕ) : Prop := 0 < N ∧ ∃ j : ℕ, ∀ i, AllIntegral ((((N * q ^ j : ℕ) : ℂ) • ψ) i)
 end
-def ForAllBoundedTuples (Q : ℕ → ∀ {D D' : Datum2}, Matrix (Fin D'.n) (Fin D.n) ℂ → SquareMatrix D.n ℂ → Vec2 D.n ℝ → ShiftedBaseIndex D.n → Vec2 D.n ℤ → ℝ → Prop) : Prop :=
+def ForAllBoundedTuples (Q : ℕ → ∀ {D D' : Datum2}, Matrix (Fin D'.n) (Fin D.n) ℂ → SquareMatrix D.n ℂ → Vec2 D.n ℝ → RationalSubspace D.n → Vec2 D.n ℤ → ℝ → Prop) : Prop :=
   ∀ D U₀ D' shiftedIndexPrime, boundedSubspaceWithPrime D U₀ → hasBoundedRepresentationData D → boundedSubspaceWithPrime D' shiftedIndexPrime → ∃ c : ℕ, ∀ y ∈ project2 U₀, ∀ y' ∈ project2 shiftedIndexPrime, ∀ k η U U' t (B : ℕ) β e e' ψ,
     (S.C D).Support2 k y → (S.C D).HasIntegralHeightBound k y η → (S.C D').Support2 k y' → (S.C D').HasIntegralHeightBound k y' η → FrameworkConditions D y U t B → IsMinimalFlat D' U' y' →
     (∃ N ≤ B, D'.PrimePowerOrbitLocalSpec (toFamily2 D' U') N) → ExplicitAbc ψ U U' β e e' → (∀ σ u u', (∀ a ∈ k, σ a = a) → (S.C D).GaloisCompatibleData σ y y u →

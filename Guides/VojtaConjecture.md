@@ -356,9 +356,55 @@ Second, `height_bounds_of_tower_majorant` ([reading edition](../Edition/P/Arithm
 
 A larger exceptional level only weakens the exceptional alternative, since boundedness at the smaller level implies boundedness at the larger one. The error expression grows with the bound, because $1+\log d\ge1$ and $L\ge0$. The discriminant term is nonnegative because the discriminant is a nonzero integer.
 
-The needed comparison, auxiliary bound at most $T(g,j)$, is `level_step_le_tower_bound` ([reading edition](../Edition/P/Arithmetic/E/ExplicitTowerParameterBounds.lean#L23-L24), module `P.M28852`), proved from the base growth input by statement.
+The needed comparison, auxiliary bound at most $T(g,j)$, is `level_step_le_tower_bound` ([reading edition](../Edition/P/Arithmetic/E/ExplicitTowerParameterBounds.lean#L23-L24), module `P.M28852`), proved from the base growth input. The three helper proofs behind this paragraph are traced next.
 
 This is where uniformity in $d$ is bought: the tower argument stays $g$, and the degree moves into the error factor $d(1+\log d)^{T(g,j)}$.
+
+**How the atlas point bound is assembled.** The proof of `explicit_atlas_point_bounds` ([reading edition](../Edition/P/Vojta/A/AtlasHeightAndDiscriminantEstimates.lean#L24-L32)) starts from three inputs. The bounded parameter data gives an implicit derivative height bound after nine iterates of the base growth function, at the trivial growth hypothesis.
+
+The tangent and radical bounds supply the frame estimates. Point bounds from the implicit height bound combine the two. The atlas frame transfer then moves those point bounds onto charts ([reading edition](../Edition/P/Vojta/A/AtlasHeightAndDiscriminantEstimates.lean#L15-L22)). That transfer is itself an assembly.
+
+First `assemble_constraint_reduction` uses the product-formula data and the `reg` and `equation2` fields of `jump_iterate_property`. Its output gives the local place bounds. Then `assemble_atlas_frame_transfer` combines the product-formula and dual basis data with local point realization, integrality, germ membership, the finite cardinality and dual basis weight bounds, the local place bounds, the log Jacobian witness, the parameter height bound and the log Jacobian estimates.
+
+With the transfer applied, the proof unfolds the auxiliary bound and absorbs the linear terms in the error bound. Each transfer input stays cited by statement here. What the passage fixes is the wiring: implicit height plus tangent frames gives point bounds, the transfer gives chart bounds, and absorption gives the stated auxiliary shape. The three helpers behind that wiring are traced next.
+
+The tangent and radical bounds are themselves an assembly ([reading edition](../Edition/P/Arithmetic/P/PointBoundsFinalAssembly.lean#L27-L31)). One frame theorem takes a tuple of stage results. The stages are specialised generators, the kernel alternative, the auxiliary alternative, and the elimination step.
+
+Then come the zero stage height bound, the initial system, and the successive product step. The last stages are iterated descent to the exceptional set, the tangent bound from a determinant bound, the nonvanishing extension, and the main point bound. No new estimate enters at this step. The stage proofs stay cited by statement.
+
+Point bounds from the implicit height bound work in two steps ([reading edition](../Edition/P/Vojta/I/ImplicitCoordinateHeightTransfer.lean#L16-L41)). First, each dependent coordinate has log height at most $G(b)$ times the sum of the field degree and the independent log heights. The implicit bound needs one nonvanishing derivative.
+
+If every coefficient condition failed, the diagonal derivative would vanish at the point. The off diagonal derivatives vanish by specialization. So a whole row of the tangent matrix would be zero. Its determinant would vanish, against the tangent data. Clearing the degree denominator gives the stated bound.
+
+Second, the tangent minor bound is applied at an enlarged parameter ([reading edition](../Edition/P/Vojta/I/ImplicitCoordinateHeightTransfer.lean#L43-L88)). The enlargement is $n+2^\beta(1+2^\beta G(2^\beta))$. It absorbs the number of dependent coordinates and the implicit factor $G(2^\beta)$.
+
+Bounded relations at level $2^\beta$ stay bounded at the enlarged level, since $2^\beta\le2^{2^g}$. Summing the dependent height bounds gives a total height at most $(1+BK)(J+d)$, with $B=2^\beta$, $K=G(B)$, $J$ the independent height sum, and $d$ the degree. Dividing by $g+1$ leaves at most $(J+d)/B$. The leftover degree term is the final $+d$ in the error shape.
+
+Absorption of the linear terms is a comparison of error shapes ([reading edition](../Edition/P/Vojta/D/DivisorHeightEstimateAssembly.lean#L15-L46)). Take natural numbers $X,T,Y,d$ with $X+T\le Y$ and $d\ge1$, and a real number $L\ge0$. The base $1+\log d$ is at least one, so the bracket $d(1+\log d)^X+L$ grows with $X$. The degree $d$ also sits below that bracket.
+
+Hence $X$ times its bracket plus $dT$ is at most $(X+T)$ times the bracket at $Y$, and then at most $Y$ times its bracket. In the main lemma the exceptional alternative only weakens. Both the degree bound and the coefficient bound $2^{\text{level}}$ grow with the level. The extra error terms $d$ and $dT$ combine into $d(T+1)$.
+
+Raising the bound from $X$ to $X+Z+T+1$ absorbs them. Nonnegativity of the log discriminant comes from the discriminant being a nonzero integer.
+
+**How the majorant transfer works.** The replacement lemma `majorant_transfer_of_le` ([reading edition](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L27-L35)) takes any two bound functions with the first below the second at every size and level. It applies the place bound at the smaller bound and keeps the same charts, places, divisors, and equations.
+
+Only two things change. The exceptional alternative weakens: both bounds inside it grow with the parameter, the second by monotonicity of powers of two.
+
+The error term grows: `mul_majorant_mono` ([reading edition](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L17-L25)) shows the product of the bound with the degree and discriminant factor is monotone, since $1+\log d\ge1$, the degree is at least one, and the log discriminant is nonnegative.
+
+That sign fact is `log_abs_discr_nonneg39` ([reading edition](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L14-L15)): a nonzero integer has absolute value at least one, so its log is nonnegative.
+
+The named transfer `height_bounds_of_tower_majorant` ([reading edition](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L39-L40)) is this lemma at the auxiliary bound below and the tower bound above. No new place estimate enters. The same bound is restated at a larger parameter.
+
+**How the level growth bound is proved.** The comparison `level_step_le_tower_bound` is `level_growth_bound` applied to the base growth input. Its proof ([reading edition](../Edition/P/Arithmetic/L/LevelGrowthTowerBound.lean#L45-L69)) first fixes the endpoint weight $W$ at level five.
+
+That weight is at least $10^{15}$, at least $g+1$, and above the level three and level four weights ([reading edition](../Edition/P/Arithmetic/L/LevelGrowthTowerBound.lean#L21-L26)). Next, two raised to the log size budget sits below $(j+2)$ raised to a first-level tower at $W+2$ ([reading edition](../Edition/P/Arithmetic/L/LevelGrowthTowerBound.lean#L28-L40)).
+
+The base growth hypothesis then bounds nine iterates of the growth function at that budget. The proof keeps the height of `expTower 1` fixed in the exponent of $j+2$. Each sum or product increases its argument by one. The fifth power adds three because $5\le 2^3$, and the factor $10^{15}$ adds one more ([reading edition](../Edition/P/Arithmetic/L/LevelGrowthTowerBound.lean#L70-L90)).
+
+The closing steps fold the level three and level four tower terms into the height three tower and use $W+78\le2W$, which holds since $W\ge10^{15}$ ([reading edition](../Edition/P/Arithmetic/L/LevelGrowthTowerBound.lean#L91-L97)). The tower arithmetic lemmas used at each absorption step stay cited by statement here.
+
+The content is bookkeeping: every term in the auxiliary bound is dominated by the tower bound, with room to spare.
 
 **Who supplies the product-formula package.** In the reduction, `hL` has type `ProductFormulaProperties` and is used three times.
 
@@ -368,11 +414,17 @@ It gives nonnegativity of every place weight $n_w$, by specializing both positiv
 
 The reduction statement itself takes the package as its first argument ([reading edition](../Edition/P/Arithmetic/V/VarietyHeightReductionStatements.lean#L27-L28), module `P.M53534`).
 
-At both call sites the package is the same packaged field, `arithmetic_proof_inputs.slot_optional_label_card_le` ([reading edition](../Edition/P/Arithmetic/L/LangBoundsToEffectiveHeightEstimates.lean#L32-L34) and [reading edition](../Edition/P/Arithmetic/U/UniformVarietyHeightEstimates.lean#L26-L28)).
+At both call sites the package is the same packaged field, `arithmetic_proof_inputs.productFormulaProperties` ([reading edition](../Edition/P/Arithmetic/L/LangBoundsToEffectiveHeightEstimates.lean#L32-L34) and [reading edition](../Edition/P/Arithmetic/U/UniformVarietyHeightEstimates.lean#L26-L28)).
 
-That field is filled from `absolute_value_and_basis_data.slot_optional_label_card_le` in the ingredient record ([reading edition](../Edition/P/Arithmetic/A/AssembledIngredientsAndGermBound.lean#L44-L60), module `P.M54961`). Its [type](../Edition/P/Arithmetic/M/MainAtlasBoundsAssembly.lean#L43) identifies it as the product-formula package.
+That field is filled from `absolute_value_and_basis_data.productFormulaProperties` in the ingredient record ([reading edition](../Edition/P/Arithmetic/A/AssembledIngredientsAndGermBound.lean#L44-L60), module `P.M54961`). Its [type](../Edition/P/Arithmetic/M/MainAtlasBoundsAssembly.lean#L43) identifies it as the product-formula package.
 
-The construction of the package inside the absolute value and basis data stays cited by statement here.
+**How the package is proved.** In the project-06 assembly the field is [`rational_places_facts_hold`](../Edition/P/Vojta/A/AtlasAndTranscendenceBasisAssemblyPart3.lean#L66-L68) (`P.M80866 61–63`). Its proof ([reading edition](../Edition/P/Arithmetic/R/RationalPlacesFactsProof.lean#L18-L28), `P.M08817 12–22`) only collects one lemma for each clause of [`ProductFormulaProperties`](../Edition/P/Arithmetic/P/PairToAtlasTransferStatements.lean#L18-L26). A place $w$ is an infinite place $v$, with $\|x\|_w=|x|_v^{m_v}$ and $m_v\in\{1,2\}$, or a finite place with its normalized absolute value. Then $\mathrm{bound}_w(N)=\max(\|N\|_w,\|N\|_w^{-1})$, and the weight $n_w$ is $0$ at infinity and $\log\mathrm N\mathfrak p$ at a finite place ([definitions](../Edition/P/Arithmetic/S/SmoothProperVarietiesAndHeights.lean#L19-L32)).
+
+- **Norm laws** ([reading edition](../Edition/P/Arithmetic/N/NormalizedPlaceNormLaws.lean#L21-L72), `P.M75334 16–67`). Multiplicativity, inverses, nonnegativity and vanishing hold place by place. The weak triangle inequality $\|x+y\|_w\le\mathrm{bound}_w(2)\max(\|x\|_w,\|y\|_w)$ raises $|x+y|_v\le2\max$ to the power $m_v$ at an infinite place, where $\mathrm{bound}_w(2)\ge2^{m_v}$. At a finite place it is the ultrametric inequality, and $\mathrm{bound}_w(2)\ge1$.
+- **Integer bounds** ([reading edition](../Edition/P/Arithmetic/I/IntegerPlaceBoundProperties.lean#L32-L81), `P.M32194 18–67`). The bound is $N^{m_v}$ at an infinite place and $|N|_v^{-1}$ at a finite one, so it is at least $1$ and multiplicative in $N$. If it is not $1$ at a finite place, then $\mathfrak p$ divides $N$ to some order $m\ge1$ and $|N|_v^{-1}=\mathrm N\mathfrak p^{m}$. So $n_w=\log\mathrm N\mathfrak p\le\log\mathrm{bound}_w(N)$.
+- **Product formula** ([reading edition](../Edition/P/Arithmetic/L/LogarithmicPlaceProductFormula.lean#L27-L45), `P.M70594 22–40`). For $x\ne0$ only finitely many places have $\|x\|_w\ne1$, and $\sum_w\log\|x\|_w=0$ is the logarithm of Mathlib's product formula `prod_abs_eq_one`.
+- **The total bound** ([reading edition](../Edition/P/Arithmetic/T/TotalLogarithmicIntegerBound.lean#L58-L84), `P.M07997 42–68`). Here $\log\mathrm{bound}_w(N)=|\log\|N\|_w|$. At the infinite places this is $m_v\log N$, which sums to $[F:\mathbb Q]\log N$. At a finite place $\|N\|_w\le1$, so it is $-\log\|N\|_w$, and the product formula makes that sum $[F:\mathbb Q]\log N$ as well. Together they give $2[F:\mathbb Q]\log N$.
+- **Heights as place sums** ([reading edition](../Edition/P/Arithmetic/L/LogHeightAsPlaceSum.lean#L52-L71), `P.M31142 35–54`). Mathlib's `mulHeight_eq` writes the multiplicative height as a product over places. Taking logarithms and moving the power $m_v$ inside the maximum gives $\log H(x)=\sum_w\log\max_i\|x_i\|_w$.
 
 ### Normalization and forgetting $\Delta$
 

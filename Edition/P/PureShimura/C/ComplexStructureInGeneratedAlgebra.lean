@@ -12,7 +12,7 @@ open Matrix Complex BinaryPolynomial2 PureShimura2.L
 open Siegel2 (MatrixFamily CoordinateFamily SymplecticIndex hcLe2 extendModuli siegelProof)
 open Lie (monoElt)
 
-variable {D : Datum2} {g g' : ℕ} {y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : CoordinateFamily g} {i : MatrixFamily g ℚ}
+variable {D : Datum2} {g g' : ℕ} {y : Vec2 D.n ℝ} {U : RationalSubspace D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : CoordinateFamily g} {i : MatrixFamily g ℚ}
 
 theorem complex_structure_mem_adjoin (overflow_le_bucket_capacity : F.SpecialLieStructure) (h : UniformResiduesBelowDepth y U ρ τ i) : hcLe2 τ ∈ Algebra.adjoin ℝ (auxWidth ℝ '' insert i (ρ '' U)) := by
   obtain ⟨a, a1, a2⟩ := (overflow_le_bucket_capacity D U y h.re.1.1).2.2.1

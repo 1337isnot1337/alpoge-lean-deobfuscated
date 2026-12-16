@@ -21,7 +21,7 @@ open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContractio
 open hEAux7 (Place2 Condition)
 open hPowDiv2 (hMem8)
 open A (hNBoundReal norm_mulVec_le_of_norm_le_one integralAuto_iff diagonal_equalizer_stable mem_normalizer_iff4 norm_sub_le_of_le_of_le norm_add_le_of_le4)
-variable {n l p : ℕ} [Fact l.Prime] {L : LieLattice2 n} {κ : ℚ_[l] →+* ℂ} {e g₀ ω : SquareMatrix n ℂ} {g g' W : SquareMatrix n ℚ_[l]} {U : ShiftedBaseIndex n}
+variable {n l p : ℕ} [Fact l.Prime] {L : LieLattice2 n} {κ : ℚ_[l] →+* ℂ} {e g₀ ω : SquareMatrix n ℂ} {g g' W : SquareMatrix n ℚ_[l]} {U : RationalSubspace n}
   {a b : Vec2 n ℚ_[l]} {𝔰 admissibleSet eligibleB : centralizerSet n ℂ}
 
 theorem comp_ratCast_eq (x : Vec2 n ℚ) : κ ∘ indexMap2 x = permutationTags (countable_algebraicClosure_rat x) := funext fun i => (map_ratCast κ _).trans (Complex.ofReal_ratCast _).symm
@@ -106,7 +106,7 @@ theorem ad_mulVec_eq_zero_of_fixed3 (h : BoxInputIndex L g a) (f : g *ᵥ b = b)
   have k : ∀ j : ℕ, g ^ j *ᵥ b = b := fun j => j.rec (by simp) fun j i => by rw [pow_succ, ← mulVec_mulVec, f, i]
   exact tendsto_nhds_unique (((A.anti_fixed_after_exp b).tendsto _).comp t) (tendsto_const_nhds.congr fun j => by
     simp only [Function.comp, smul_mulVec, sub_mulVec, k, one_mulVec, sub_self, smul_zero])
-variable {D : Datum2} {𝔱 V : ShiftedBaseIndex D.n} {N d E : ℕ} {z t : Vec2 D.n ℤ} {f : Polynomial ℤ} {C : D.ThetaFamilyData} {k : ComplexSubfield} {y x : Vec2 D.n ℝ}
+variable {D : Datum2} {𝔱 V : RationalSubspace D.n} {N d E : ℕ} {z t : Vec2 D.n ℤ} {f : Polynomial ℤ} {C : D.ThetaFamilyData} {k : ComplexSubfield} {y x : Vec2 D.n ℝ}
 theorem mulBound (h : SemisimpleElementData D 𝔱 N z f d) : tensor2 D.L (indexMap2 (matrixCentralizer z)) = hsCompat l 𝔱 := le_antisymm (fun b m => mem_padicSpan_iff.2 fun φ => (h.ker _).1.2
   ((E7.map_linear_combination φ _ b).symm.trans ((congrArg (φ ∘ ·) ((congrArg (· *ᵥ b) (ad_ratCast_eq_map _)).symm.trans m)).trans (funext fun _ => map_zero φ))))
   (padicSpan_le fun x m => A.mem_tensor_iff2.2 (by rw [ad_ratCast_eq_map, ratMatrix_mulVec_cast2, (h.ker x).1.1 m]; exact funext fun _ => Rat.cast_zero))

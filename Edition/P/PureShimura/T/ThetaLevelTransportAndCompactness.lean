@@ -16,14 +16,14 @@ namespace PureShimura2.hPowDiv2.U
 open Matrix Filter Topology W.Closure4 hLtMulDivSucc.A
 open MvPolynomial (eval X aeval)
 open Siegel2 (CoordinateFamily MatrixFamily siegelProof periodGraphInclusion conjugateTauMatrix gram_bounds bound_of_combined_polynomial_families NonzeroScalarProportional LayeredIndex)
-open W (realSquareMatrix IsTrivialOn isIrreducibleDatum Int expTwoPiIDeriv AdmissibleExtension)
+open W (realSquareMatrix IsTrivialOn isIrreducibleDatum Int domainComplexDimension AdmissibleExtension)
 open EntrywiseAnalyticAt (blockMinGram domainActionMatrix)
 open hLtMulDivSucc (point2 SampleDomain)
 open hLtMulDivSucc.K (complementDigitSum)
 open H (blockMinGram_pos)
 open hDivMulLe.GradedRelations (mem_coefficientSpace_iff2 isAut_unipotent_real)
 variable {D : Datum2} {g B M N p b k Y d : ℕ} {q : ℚ} {r : Fin D.n → MatrixFamily g ℚ} {τ : Vec2 D.n ℝ → CoordinateFamily g} {x y : Vec2 D.n ℝ} {𝒥 f : Vec2 D.n ℝ → ℂ}
-  {Γ : Subgroup (IntGL D.n)} {γ : IntGL D.n} {β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D) → ℂ}
+  {Γ : Subgroup (IntGL D.n)} {γ : IntGL D.n} {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (domainComplexDimension D) → ℂ}
 
 def up (n : 0 < N) (c : LayeredIndex g M) : LayeredIndex g (M * N) := fun i => ⟨c i * N, Nat.mul_lt_mul_of_pos_right (c i).2 n⟩
 theorem theta_up_level_eq (n : 0 < N) (σ : CoordinateFamily g) (c : LayeredIndex g M) : bound_of_combined_polynomial_families (M * N) σ (up n c) = bound_of_combined_polynomial_families M σ c := congrArg (Siegel2.exceptionRateNNReal σ) (funext fun i => by
@@ -56,9 +56,9 @@ def SingleStepContraction (M : ℕ) (γ : IntGL D.n) : Prop := ∀ y ∈ D.X, �
 variable (h : ApproximableFamily D 1 r τ B q)
 include h
 theorem holomorphic_local_chart (c : complementDigitSum D β cd) (ho : ∀ i j, D.IsHolomorphicAtIdentity (τ · i j)) (m : y ∈ D.X) : Siegel2.GaussianRayAgreement ((fun v => τ (point2 D β (cd y + v))) ''
-    ((cd y + ·) ⁻¹' SampleDomain D β)) (τ y) (expTwoPiIDeriv D) ((cd y + ·) ⁻¹' SampleDomain D β) fun v => τ (point2 D β (cd y + v)) := by
+    ((cd y + ·) ⁻¹' SampleDomain D β)) (τ y) (domainComplexDimension D) ((cd y + ·) ⁻¹' SampleDomain D β) fun v => τ (point2 D β (cd y + v)) := by
   have m0 := mem_trivialOn_one (EntrywiseAnalyticAt.P.base_point_mem_domain (D := D))
-  obtain ⟨L, hL⟩ : ∃ L : (Fin (expTwoPiIDeriv D) → ℂ) →ₗ[ℂ] CoordinateFamily g, ∀ x ∈ D.X, (τ x - conjugateTauMatrix (τ D.y₀)) * (1 + L (cd x)) = τ D.y₀ - conjugateTauMatrix (τ D.y₀) :=
+  obtain ⟨L, hL⟩ : ∃ L : (Fin (domainComplexDimension D) → ℂ) →ₗ[ℂ] CoordinateFamily g, ∀ x ∈ D.X, (τ x - conjugateTauMatrix (τ D.y₀)) * (1 + L (cd x)) = τ D.y₀ - conjugateTauMatrix (τ D.y₀) :=
     ⟨Fintype.linearCombination ℂ fun i => (R.coordinateLinearMap r (β i) * periodGraphInclusion (τ D.y₀)).toRows₂, fun x a => by
       obtain ⟨V, v1, v2⟩ := R.sigma_equivariant h (mem_trivialOn_one a) m0
       replace v1 := congrArg toRows₂ v1
@@ -186,11 +186,11 @@ theorem exists_element_of_equal_values (L : Γ ≤ D.level2 3) (down2 : d * 3 �
 omit h exceptionRateNNReal L' n0 hChoices
 theorem exists_dimension_bound_of_weighted_forms {κ : Type} {z : Vec2 D.n ℝ → κ → ℂ} (hCoordTransfer2 : coordinateDependenceTransfer) (s : isIrreducibleDatum D) (ir : D.IsAnalyticallyIrreducible D.X) (L : GradingRep D Γ Y) (exists_injective_family_of_distinct_fibers : 0 < b) (p0 : 0 < p)
     (hz : ∀ i, D.IsHolomorphicAtIdentity (z · i)) (nz : z D.y₀ ≠ 0) (hJT : ∀ y ∈ D.X, 𝒥 y ≠ 0) (isFormula_set_eq : ∀ j (P : MvPolynomial κ ℂ), P.IsHomogeneous (b * j) →
-      coefficientSpace D Γ 1 (p * j) fun y => 𝒥 y ^ j * eval (z y) P) : ∃ Δ, DegreeBound4 D.X 1 z (expTwoPiIDeriv D) Δ := by
+      coefficientSpace D Γ 1 (p * j) fun y => 𝒥 y ^ j * eval (z y) P) : ∃ Δ, DegreeBound4 D.X 1 z (domainComplexDimension D) Δ := by
   obtain ⟨c, hCoordTransfer2⟩ := hCoordTransfer2 D s D.n
   obtain ⟨i, hi⟩ := Function.ne_iff.1 nz
   obtain ⟨b, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero exists_injective_family_of_distinct_fibers.ne'
-  refine ⟨((killingMatrix2 D.L ℤ).det.natAbs + 2) ^ c * Y * p ^ expTwoPiIDeriv D, fun j n P u li => (hCoordTransfer2 D 1 ((killingMatrix2 D.L ℤ).det.natAbs) Γ Y _ n _ s le_rfl
+  refine ⟨((killingMatrix2 D.L ℤ).det.natAbs + 2) ^ c * Y * p ^ domainComplexDimension D, fun j n P u li => (hCoordTransfer2 D 1 ((killingMatrix2 D.L ℤ).det.natAbs) Γ Y _ n _ s le_rfl
     ⟨⟨1, one_pos, Int.natAbs_pos.2 ((Int.cast_ne_zero (α := ℝ)).1 (killing_det_ne_zero4 (D := D))), fun i j => by rw [one_apply]; split_ifs <;> simp⟩, by simp, by simp,
       fun y m => (reindex_one2 y).symm ▸ m, (Int.natCast_natAbs _).ge, fun v _ => Submodule.subset_span ⟨1, v, by simp, by simp⟩⟩ L
     (fun a => isFormula_set_eq j (X i ^ (b * j) * P a) (add_one_mul b j ▸ (MvPolynomial.isHomogeneous_X_pow i _).mul (u a)))

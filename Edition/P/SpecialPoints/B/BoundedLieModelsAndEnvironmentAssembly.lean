@@ -36,7 +36,7 @@ theorem height_bound_rat_cast {q : ℚ} (h : flagWeightsSatisfy R q) : flagWeigh
   (Polynomial.aeval_algHom_apply (Rat.castHom ℂ).toIntAlgHom q P).trans (by rw [p.2.2.2, map_zero])⟩
 theorem is_algebraic_rat_of_height_bound {z : ℂ} (h : flagWeightsSatisfy R z) : IsAlgebraic ℚ z :=
   let ⟨P, p⟩ := h; IsAlgebraic.extendScalars (R := ℤ) (algebraMap ℤ ℚ).injective_int ⟨P, p.1, p.2.2.2⟩
-theorem height_bound_of_growth_and_placement (algebraic_height_properties : K.algebraicHeightProperties) {U : ShiftedBaseIndex n} (h : LatticeExpressionJoinBound.hasBoundedSpanningSet R U) (l : R.factorial * R ≤ R') : LinearGroup.SpannedByBounded U R' :=
+theorem height_bound_of_growth_and_placement (algebraic_height_properties : K.algebraicHeightProperties) {U : RationalSubspace n} (h : LatticeExpressionJoinBound.hasBoundedSpanningSet R U) (l : R.factorial * R ≤ R') : LinearGroup.SpannedByBounded U R' :=
   h.trans (Submodule.span_le.2 fun x ⟨u, s⟩ => by
     have q := fun i => (algebraic_height_properties R _ (height_bound_rat_cast (s i))).2.2.2.2.2.2 _ rfl
     choose c hc using fun i => Nat.dvd_factorial (x i).den_pos (q i).1

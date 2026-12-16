@@ -10,7 +10,7 @@ noncomputable section
 namespace PureShimura2.heightSubmodule.SpecialPointStabilizer
 open Matrix Complex Polynomial PureShimura2.L PureShimura2.H PureShimura2.H.SpecialPointTorsion
 open PureShimura2.N.PowerSeriesHeightBounds (isBoundedDatum isIntegral_natCast4)
-open PureShimuraBounds2 (A ContainsSpecialLinear2)
+open PureShimuraBounds2 (A ScaleAtLeast65536)
 open PureShimuraBounds2.Setup6 (up hundred_le_lam constantLift ack_iterate_mono_index)
 variable {D : Datum2} {y : Vec2 D.n ℝ}
 

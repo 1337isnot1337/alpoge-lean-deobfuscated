@@ -20,7 +20,7 @@ open GrowthBounds (E)
 open hDivMulLe.GradedRelations (mem_coefficientSpace_iff2)
 attribute [local irreducible] PureShimuraBounds2.A GrowthBounds.E
 theorem monotone_iterate (j : ℕ) : Monotone (A j) := by unfold A; exact (ack_mono_right 6).iterate j
-theorem hPartitionSplit {R a j k x : ℕ} (exists_model_with_given_periods : ContainsSpecialLinear2 R) (h : a ≤ E j x) (u : x ≤ A k R) (l : j ≤ 999 := by decide) : a ≤ A (3 + k) R :=
+theorem hPartitionSplit {R a j k x : ℕ} (exists_model_with_given_periods : ScaleAtLeast65536 R) (h : a ≤ E j x) (u : x ≤ A k R) (l : j ≤ 999 := by decide) : a ≤ A (3 + k) R :=
   (le_triple_iterate_of_tower_bound (hundred_le_lam exists_model_with_given_periods) (h.trans (GrowthBounds.E_mono j u)) l).trans_eq A_comp_eq_add
 theorem subgroup_bound_of_level_three_le {D : Datum2} {Λ s} (l : Λ ≤ D.level2 3) (h : Index2 D.L D.y₀ Λ s) : hPowDiv2.GradingRep D Λ s := by
   obtain ⟨-, T, t1, t2⟩ := h
@@ -75,7 +75,7 @@ theorem torsion_transfer_of_domain_lifts (on : HermitianTransfer.HermitianPoints
   replace ex := And.intro (fun a => ex (a := a) le_rfl) fun B' (h : B ≤ B') => And.intro (hAMono h) fun a => ex (a := a) h
   clear hAMono r1 cs n0
   generalize A 10 B = R at *
-  have exists_model_with_given_periods : ContainsSpecialLinear2 R := n1.1
+  have exists_model_with_given_periods : ScaleAtLeast65536 R := n1.1
   obtain ⟨B', hScaledLe, hBPrimeProp⟩ := hConvex D g m c R n1 c1 q τ q0 hShiftedV ignoreExtra
   obtain ⟨N, hNPos, hHeightPar, sp⟩ := sep D g m c _ (n1.mono (standardProductBasis le_rfl)) (hermitianHeight_mono c1 (standardProductBasis le_rfl)) (hDiophAll 0) τ ignoreExtra
   replace hHeightPar := hPartitionSplit exists_model_with_given_periods hHeightPar le_rfl
@@ -122,7 +122,7 @@ theorem torsion_transfer_of_domain_lifts (on : HermitianTransfer.HermitianPoints
   · obtain ⟨l₂, ex⟩ := ex.2 B₁ l₁
     replace cm : hBetaLe5.fiberTranslationCentralizer D (A 10 B₁) y := ⟨cm.1, bounded_coords_mono3 cm.2 (standardProductBasis le_rfl)⟩
     generalize A 10 B₁ = R' at l₂ ex cm
-    replace exists_model_with_given_periods : ContainsSpecialLinear2 R' := exists_model_with_given_periods.trans l₂
+    replace exists_model_with_given_periods : ScaleAtLeast65536 R' := exists_model_with_given_periods.trans l₂
     obtain ⟨k, hKBound, hKAddTwo, -, t, t0, hLower⟩ := hEProp _ _ (val D g m c _ (n1.mono l₂) (hermitianHeight_mono c1 l₂) τ ignoreExtra y cm)
     replace e1 := e1.trans (monotone_iterate _ l₂)
     replace hFactLeA := hFactLeA.trans (monotone_iterate _ l₂)

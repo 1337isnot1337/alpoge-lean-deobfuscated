@@ -18,7 +18,7 @@ theorem germ_bound_explicit :
             1) ^ 5) + L) + d := by
   have frames := PointBounds2.explicit_tangent_and_radical_bounds
   unfold PointBounds2.ExplicitTangentAndRadicalBounds at frames
-  have h := transfer_log_jacobian_estimates absolute_value_and_basis_data.slot_optional_label_card_le
+  have h := transfer_log_jacobian_estimates absolute_value_and_basis_data.productFormulaProperties
       jump_iterate_property.reg jump_iterate_property.linear jump_iterate_property.dependent _ _
     (point_bounds_of_implicit_height bounded_parameter_data.bounded arithmetic_proof_inputs.root frames)
   beta_reduce at h

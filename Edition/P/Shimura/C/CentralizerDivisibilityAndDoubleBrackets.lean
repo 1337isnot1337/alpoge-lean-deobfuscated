@@ -160,7 +160,7 @@ theorem commutator_pairing_skew_adjoint {K A A' : SquareMatrix n ℝ} (k : IsUni
   congr 1
   linear_combination (norm := noncomm_ring) u * K⁻¹ * vᵀ * h - u * h' * vᵀ * K
 section
-variable {V : ShiftedBaseIndex D.n} {y y' : Vec2 D.n ℝ} {N : ℕ} {p : SquareMatrix D.n ℤ} (hp : D.IsCellProjection V N p) {v z : SquareMatrix D.n ℝ}
+variable {V : RationalSubspace D.n} {y y' : Vec2 D.n ℝ} {N : ℕ} {p : SquareMatrix D.n ℤ} (hp : D.IsCellProjection V N p) {v z : SquareMatrix D.n ℝ}
 include hp
 theorem trace_zero_on_real_span (h : ∀ a ∈ project2 V, DomainSizeBound a a z = 0) : shiftedVertexProduct (killingMatrix2 D.L ℝ)⁻¹ (killingMatrix2 D.L ℝ) (weightedDoubleCommutator D (toReal2 p * (killingMatrix2 D.L ℝ)⁻¹) v) z = 0 := by
   rw [← mul_one (toReal2 p * _), ← transpose_one, double_bracket_mul_transpose, map_sum, LinearMap.sum_apply]
@@ -197,7 +197,7 @@ theorem scaled_adjoint_product_nonneg (o : D.TorsionMatrixCompatibility V y) (h 
   have := congrArg (fun b => ⁅ad D.L ℝ b, v⁆) this
   simp only [ad_sum, ad_smul, sum_lie, smul_lie, t, smul_zero, Finset.sum_const_zero] at this
   exact (smul_eq_zero.1 this).resolve_left (mul_self_ne_zero.2 (projection_zero_of_neg_eigenvector hp).ne')
-theorem transfer_pp_intersection_le (overflow_le_bucket_capacity : F.SpecialLieStructure) {A : ShiftedBaseIndex D.n} (o : D.TorsionMatrixCompatibility A y) (o' : D.TorsionMatrixCompatibility A y') (t : D.IsMinimalLie V y) (le : V ≤ A)
+theorem transfer_pp_intersection_le (overflow_le_bucket_capacity : F.SpecialLieStructure) {A : RationalSubspace D.n} (o : D.TorsionMatrixCompatibility A y) (o' : D.TorsionMatrixCompatibility A y') (t : D.IsMinimalLie V y) (le : V ≤ A)
     (h : project2 A ⊓ D.pp y ≤ project2 V) : project2 A ⊓ D.pp y' ≤ project2 V := by
   have k := (PrimeFiltrationFamily.mem_period_points_of_mem_domain o.1).1
   have le' := realSpan_le_realSpan_iff.2 le
@@ -259,7 +259,7 @@ def adjointBicommutant : Submodule ℝ (Vec2 D.n ℝ) where
   add_mem' u v z h := by rw [ad_add, add_lie, u z h, v z h, add_zero]
   smul_mem' c _ u z h := by rw [ad_smul, smul_lie, u z h, smul_zero]
 variable (x) in
-def A_comp_add : ShiftedBaseIndex D.n := ((adjointBicommutant x).restrictScalars ℚ).comap ((Algebra.linearMap ℚ ℝ).compLeft _)
+def A_comp_add : RationalSubspace D.n := ((adjointBicommutant x).restrictScalars ℚ).comap ((Algebra.linearMap ℚ ℝ).compLeft _)
 theorem mem_real_span_iff_bicommutant : a ∈ project2 (A_comp_add x) ↔ a ∈ adjointBicommutant x := ⟨fun h => realSpan_le_iff.2 (fun _ h => h) h, fun h => mem_real_span_iff_rho_add_central.2 fun φ z c =>
   Matrix.ext fun i j => (Module.forall_dual_apply_eq_zero_iff ℚ _).1 fun ψ => by
     have e : ad D.L ℚ (φ ∘ a) = (ad D.L ℝ a).map φ := Matrix.ext fun i j => by
@@ -332,7 +332,7 @@ theorem arithmetic_flatness_transfer (lv : F.CanonicalHeights2) (overflow_le_buc
   have g := (((lv D 3).1 γ).1 m).1
   have tt : ∀ V, D.IsMinimalLie V y → D.IsMinimalLie (V.map (castMap2 γ).mulVecLin) (act2 γ y) := fun V t =>
     PrimeFiltrationFamily.realMatrix_evalPolynomial_eq_cast γ ▸ (map_arithmeticAction2 D D _ V y ((lv D 1).2 γ g) t.1).2.2.2.2 t
-  have eq : ∀ V : ShiftedBaseIndex D.n, V.map (castMap2 γ).mulVecLin ≤ V → V.map (castMap2 γ).mulVecLin = V := fun V h => Submodule.eq_of_le_of_finrank_eq h
+  have eq : ∀ V : RationalSubspace D.n, V.map (castMap2 γ).mulVecLin ≤ V → V.map (castMap2 γ).mulVecLin = V := fun V h => Submodule.eq_of_le_of_finrank_eq h
     (Submodule.equivMapOfInjective _ (mulVec_injective_iff_isUnit.2 (IsUnit.of_mul_eq_one _ (cast_integral_matrix_inv_products γ).1)) V).finrank_eq.symm
   refine ⟨fun n x V t st h s => eq V ?_, ?_⟩
   · have o := bicommutant_compatible_of_stab t.1.1 st

@@ -1003,7 +1003,7 @@ theorem subdatum_pullback_holds : ModularFiniteness.GL.SubdatumPullback := by
   have hcov : ∀ᶠ m in PointCountHypotheses, ∀ x ∈ Frame2.pull S S' m, ∃ i, x ∈ colorClass i m :=
     Filter.Eventually.of_forall fun m x hx =>
       ⟨⟨col m x, Nat.lt_succ_of_le (min_le_right _ _)⟩, Finset.mem_filter.2 ⟨hx, rfl⟩⟩
-  have hPullGrowth : ContainsSpecialLinear2 T (Frame2.pull S S') := by
+  have hPullGrowth : EventuallyPowerLowerBound T (Frame2.pull S S') := by
     obtain ⟨η, hη, hc⟩ := hSpecialLinear2
     refine ⟨η, hη, hc.mono fun m hm => le_trans hm ?_⟩
     have hsub : S' m ⊆ (Frame2.pull S S' m).image (Frame2.emb m) := by

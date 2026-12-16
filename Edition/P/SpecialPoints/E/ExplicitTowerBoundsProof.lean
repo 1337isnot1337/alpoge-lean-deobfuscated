@@ -27,9 +27,9 @@ theorem sigma_equivariant {n r M R k : ℕ} {L : LieLattice2 n} {J J' : Fin n �
   rw [show cone2 L J θ = cone2 L J' θ' from q, ← h, ← congruence_subgroup_eq_of_domain_eq h, ← closed_eq_of_domain_eq h h', ← optimal_eq_of_domain_eq h h', ← component_eq_of_domain_eq h h',
     ← special_set_eq_of_domain_eq h, ← complexity_eq_of_domain_eq h]
   exact ⟨b, d⟩
-theorem triple_comp_le_ackermannBound {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (h : ∀ R, ContainsSpecialLinear2 R → F R ≤ ack 18 R) (s : ℕ) : F (F (F (s + 65536))) ≤ ackermannBound2 s := by
-  have b : ContainsSpecialLinear2 (s + 65536) := le_add_self
-  have hContainsSLShift : ContainsSpecialLinear2 (F (s + 65536)) := b.trans (PureShimuraBounds2.J.le_ground_apply g _)
+theorem triple_comp_le_ackermannBound {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (h : ∀ R, ScaleAtLeast65536 R → F R ≤ ack 18 R) (s : ℕ) : F (F (F (s + 65536))) ≤ ackermannBound2 s := by
+  have b : ScaleAtLeast65536 (s + 65536) := le_add_self
+  have hContainsSLShift : ScaleAtLeast65536 (F (s + 65536)) := b.trans (PureShimuraBounds2.J.le_ground_apply g _)
   have u : s + 65536 ≤ ack 20 (s + 5) := by
     have := PureShimuraBounds2.J.iteration_count_le_ack (m := 19) (i := 3) (by decide) (by decide) (s + 4)
     have := lt_ack_right (19 + 1) (s + 4)
@@ -43,7 +43,7 @@ theorem triple_comp_le_ackermannBound {F : ℕ → ℕ} (g : MonotoneWithAckerma
 theorem explicit_tower_bounds_holds : Q.uniformFromCore := fun sp fr cm F ok hF eq => by
   intro n L J M s m hmProp M0 hM l
   have g := ok.inducedMap.1.toMonotoneWithAckermannLowerBound
-  have b : ContainsSpecialLinear2 (s + 65536) := le_add_self
+  have b : ScaleAtLeast65536 (s + 65536) := le_add_self
   have r := PureShimuraBounds2.J.le_ground_apply g
   have hBoundMono : ∀ {x}, s ≤ x → Small2 L x := fun o => ⟨hmProp.1.trans o, fun a j k => (hmProp.2 a j k).trans (Int.ofNat_le.2 o)⟩
   obtain ⟨J', hFirstCond, hSecondCond⟩ := ok.hyPos n L _ b (hBoundMono le_self_add) J m

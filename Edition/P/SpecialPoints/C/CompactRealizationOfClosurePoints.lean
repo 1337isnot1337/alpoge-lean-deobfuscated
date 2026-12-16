@@ -27,7 +27,7 @@ theorem mem_closure_of_homogeneous_equations {Y κ : Type} {X : Set Y} {s : Y �
   have := congrArg (·.coeff j) e
   simpa only [Polynomial.finset_sum_coeff, Polynomial.coeff_monomial, Finset.sum_ite_eq', hj, if_true, Polynomial.coeff_zero] using this
 
-variable {D : Datum2} {M w : ℕ} {σ : Type} [Fintype σ] {u : Vec2 D.n ℝ → σ → ℂ} {β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D) → ℂ}
+variable {D : Datum2} {M w : ℕ} {σ : Type} [Fintype σ] {u : Vec2 D.n ℝ → σ → ℂ} {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (domainComplexDimension D) → ℂ}
 theorem exists_extended_closure_point (w0 : 0 < w) {e : ℕ} {L : Matrix (Fin e) σ ℂ} (it : ∀ k f, D.IsAutomorphicForm M (w * k) f → Int D.X Set.univ k f fun y => L *ᵥ u y)
     {κ : Type} {θ : Vec2 D.n ℝ → κ → ℂ} {k : ℕ} (hCoordSpec12 : ∀ i, D.IsAutomorphicForm M (k * 1) (θ · i)) {v : σ → ℂ} (hWitness : v ∈ transport2 D.X 1 u) :
     ∃ v' ∈ transport2 D.X (Sum.elim (fun _ => w * 1) fun _ => k) fun y => Sum.elim (u y) (θ y), ∀ o, eval v' (X (.inl o)) = v o := by

@@ -12,7 +12,7 @@ namespace GrowthBounds.U.EquationHeightBound
 open Siegel2 MvPolynomial
 
 theorem cut_out_of_bounded_relations (k1_2 : F.AdjointPairs) (k2 : F.OperatorAnticommutators) (tensor2 : F.ModelDimensionFormula) (hFinMod : DefiningMatrixHeightBound) {g M ω R : ℕ} {𝒯} {W : Set (CoordinateFamily g)} (lv : GradingRep g M 𝒯)
-    (hR : ContainsSpecialLinear2 R) (hM : M ^ (2 * g) ≤ R) (hω : ω ≤ R) (hW : Sub M W) (hd : HasBoundedThetaRelations Set.univ M (complexDimension2 M W) ω W) :
+    (hR : ScaleAtLeast65536 R) (hM : M ^ (2 * g) ≤ R) (hω : ω ≤ R) (hW : Sub M W) (hd : HasBoundedThetaRelations Set.univ M (complexDimension2 M W) ω W) :
     IsCutOutByThetaEquations Set.univ M (slotDegree 11 R) W := by
   classical
   have hLevelSpec := hFinMod g M _ lv

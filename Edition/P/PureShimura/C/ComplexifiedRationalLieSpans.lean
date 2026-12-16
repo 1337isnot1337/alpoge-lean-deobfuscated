@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimura2.hCoordBounds.coordDiff
 open Matrix PureShimura2.L PureShimura2.FiniteGrowthAlgebra PureShimura2.LT.A Module Submodule
 open Transfer4 (WeightedLieData)
-variable {n l : ℕ} {L : LieLattice2 n} {Z Z' Z'' : ShiftedBaseIndex n} {W : Submodule ℂ (Vec2 n ℂ)}
+variable {n l : ℕ} {L : LieLattice2 n} {Z Z' Z'' : RationalSubspace n} {W : Submodule ℂ (Vec2 n ℂ)}
 theorem complexSpan_le (h : ∀ a ∈ Z, permutationTags (countable_algebraicClosure_rat a) ∈ W) : degreeBlock Z ≤ W := span_le.2 (by
   rintro _ ⟨a, m, rfl⟩
   exact (congrArg (· ∈ W) (funext fun i => Complex.ofReal_ratCast (a i))).mp (h a m))

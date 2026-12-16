@@ -14,7 +14,7 @@ open Matrix PureShimura2 PureShimura2.L
 open HermitianTransfer (PeriodRepresentation)
 open HermitianTransfer.B (rhoLinear zCombination rho_linear_bracket rho_linear_injective affine_commutator_rho central_commutes_rho central_commutes_central to_real_rho_linear to_real_central_linear)
 open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex hcLe2 toR intMatrixToReal2 IsInfinitesimallySymplectic complex_structure_properties local_uniformization)
-open GrowthBounds (ContainsSpecialLinear2 E Le)
+open GrowthBounds (ScaleAtLeast65536 E Le)
 open GrowthBounds.U.BlockDiagonalCompat (φ block_infinitesimally_symplectic_iff map_blockDiagonal blockMatrix_apply blockMatrix_injective blockDiagonal_mem_upperHalf block_real_part_eq e2)
 variable {D : Datum2} {g m R : ℕ} (c : PeriodRepresentation D.L D.y₀ g m) {x y v : Vec2 D.n ℝ} {σ : CoordinateFamily g}
 

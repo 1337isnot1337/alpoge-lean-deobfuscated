@@ -24,7 +24,7 @@ def Le (j : ℕ) (P : ℕ → Prop) : Prop := ∃ c ≤ A j R, P c
 
 def domainShapeConst := rowSchedule fun h : AnalyticDiscDistortionBound => h D
 structure hzPrimeBound : Prop where
-  hundred_le_lam : ContainsSpecialLinear2 R
+  hundred_le_lam : ScaleAtLeast65536 R
   sz : Setup6.SizeAtMost2 D R
   hyPos : ‖D.y₀‖ ≤ R
   co : ∀ y ∈ D.X, ‖D.co D.y₀ y‖ ≤ R
@@ -70,8 +70,8 @@ def AuxReduction : Prop := Siegel2.FrobeniusProjectiveFiltration.ExplicitModelWi
   BoundedPointsAndRepresentations → BoundedTorsionLevels
 def HeightGapAlternative : Prop := ∀ (S : Scheme2) D ζ R m₀, BoundedInputData R (S.C D) ζ → PowerValuesCommuteWithCells (S.C D) → m₀ ≤ R → (∃ c ≤ R, thetaLevelConst (S.C D) ζ m₀ c) → Le R 360 (NonsplitPlaceCountStatement S D)
 def MainStepReduction2 : Prop := F.SpecialLieStructure → Siegel2.uniformHeightOrSubspace.EffectiveConductorInertiaBound → BoundedTorsionLevels → EffectiveResidueSeparation.ResidueSubspaceFamily true → EffectiveResidueSeparation.ResidueSubspaceFamily false → HeightGapAlternative
-def HeightOrSubspaceStatement : Prop := ∀ (S : Scheme2) D R, ContainsSpecialLinear2 R → (∃ c ≤ R, subringCountConst S D c) → (∃ c ≤ R, NonsplitPlaceCountStatement S D c) → heightOrSubspaceAlt (S.C D) (A 9 R)
-def ExistsAlgebraicThetaGenerator : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) R, ContainsSpecialLinear2 R → C.r 3 + 2 ≤ R → EffectiveResidueSeparation.boundedThetaChartEquations C R → HasSmallPrimeLevelStructure R C →
+def HeightOrSubspaceStatement : Prop := ∀ (S : Scheme2) D R, ScaleAtLeast65536 R → (∃ c ≤ R, subringCountConst S D c) → (∃ c ≤ R, NonsplitPlaceCountStatement S D c) → heightOrSubspaceAlt (S.C D) (A 9 R)
+def ExistsAlgebraicThetaGenerator : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) R, ScaleAtLeast65536 R → C.r 3 + 2 ≤ R → EffectiveResidueSeparation.boundedThetaChartEquations C R → HasSmallPrimeLevelStructure R C →
   ∃ ζ, flagWeightsSatisfy (A 20 R) ζ ∧ zFamily C ζ ∧ thetaEquationFamilies (A 20 R) C ζ ∧ ∃ m ≤ R, ∃ c ≤ R, thetaLevelConst C ζ m c
 
 structure Support2 : Prop where

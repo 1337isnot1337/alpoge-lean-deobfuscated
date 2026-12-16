@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimura2.HeightCountStatement
 open Matrix Polynomial PureShimura2.LatticeModel PureShimura2.LatticeModel.K PureShimura2.LatticeModel.H Complex
 open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators Place2)
-variable {D : Datum2} {c : Vec2 D.n ℝ} {𝔱 : ShiftedBaseIndex D.n} {δ : SquareMatrix D.n ℚ}
+variable {D : Datum2} {c : Vec2 D.n ℝ} {𝔱 : RationalSubspace D.n} {δ : SquareMatrix D.n ℚ}
 
 theorem exists_good_primes (T : Finset ℂ) (h : ∀ t ∈ T, IsAlgebraic ℚ t) : ∃ N : ℕ, 0 < N ∧ ∀ p (v : Place2 p), p.Prime → ¬ p ∣ N → ∀ t ∈ T, t ∈ v.V := by
   choose! y hyPos i using fun t m => ((IsFractionRing.isAlgebraic_iff ℤ ℚ ℂ).2 (h t m)).exists_integral_multiple

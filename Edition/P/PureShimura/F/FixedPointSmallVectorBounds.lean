@@ -132,7 +132,7 @@ theorem special_points_of_inputs (idealUnit : Siegel2.F.GaloisTransitivity) (fra
 section fix_advice
 variable {D : Datum2}
 
-def fixedSpace (δ : SquareMatrix D.n ℚ) : ShiftedBaseIndex D.n := LinearMap.ker (δ - 1).mulVecLin
+def fixedSpace (δ : SquareMatrix D.n ℚ) : RationalSubspace D.n := LinearMap.ker (δ - 1).mulVecLin
 
 theorem mem_fixedSpace_iff2 {δ : SquareMatrix D.n ℚ} {v : Vec2 D.n ℚ} : v ∈ fixedSpace δ ↔ δ *ᵥ v = v := by
   simp [fixedSpace, LinearMap.mem_ker, Matrix.sub_mulVec, sub_eq_zero]

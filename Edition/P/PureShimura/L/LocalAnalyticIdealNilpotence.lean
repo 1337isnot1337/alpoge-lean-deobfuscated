@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hPowDiv2.J
 open Matrix Complex Filter Topology Metric HermitianTransfer.B PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.LinearGroup.Ab PureShimura2.heightSubmodule.P
-open PureShimura2.W (posDef_succ_smul_sub_of_form_le expTwoPiIDeriv Int IsNondegenerate2 isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData ExpansionTermIndex CoordinateRankEmbedding norm2 IsReduced2 approxClosure IsTrivialOn isLieEmbeddingWithBasepoint IsGenericPair reindexRat realSquareMatrix hasBoundedDenominator)
+open PureShimura2.W (posDef_succ_smul_sub_of_form_le domainComplexDimension Int IsNondegenerate2 isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData ExpansionTermIndex CoordinateRankEmbedding norm2 IsReduced2 approxClosure IsTrivialOn isLieEmbeddingWithBasepoint IsGenericPair reindexRat realSquareMatrix hasBoundedDenominator)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 open PureShimura2.LinearGroup.FunctionalRelations (aevalTower_aeval_scaled eval_mvPolynomial_mem)
 open PureShimura2.N.ComplexStructureProjections (analyticAtSubalgebra)
@@ -172,10 +172,10 @@ theorem jets (ch : N.BoundedFrobeniusPrime) (idealUnit : N.domainAutomorphismPro
   change ∀ x ∈ D.X, ‖shiftedCoordEval y c (fun z => ignoreExtra y c g 0 * (G 0 ^ 2)⁻¹ + a z) x‖ ≤ C' at hC'
   generalize shiftedCoordEval y c (fun z => ignoreExtra y c g 0 * (G 0 ^ 2)⁻¹ + a z) = A at hMemD hA hC'
   have hPowMem := mul_mem (_root_.pow_mem mG 2) hMemD
-  obtain ⟨f1, f2, hFSpec⟩ := H D hn M ((expTwoPiIDeriv D + 1) * ((4 * n + 1) * w) * 2) k _ (C ^ 2 * C') p d hPowMem.1 (fun x m => by
+  obtain ⟨f1, f2, hFSpec⟩ := H D hn M ((domainComplexDimension D + 1) * ((4 * n + 1) * w) * 2) k _ (C ^ 2 * C') p d hPowMem.1 (fun x m => by
     rw [Pi.mul_apply, Pi.pow_apply, norm_mul, norm_pow, pow_mul, mul_right_comm, ← mul_pow]
     exact mul_le_mul (pow_le_pow_left₀ (norm_nonneg _) (hC x m) 2) (hC' x m) (norm_nonneg _) (sq_nonneg _)) (le_trans (by
-      have : expTwoPiIDeriv D ≤ n := (Nat.div_le_self _ _).trans ((rank_le_height _).trans hn)
+      have : domainComplexDimension D ≤ n := (Nat.div_le_self _ _).trans ((rank_le_height _).trans hn)
       rw [mul_assoc c₁]
       exact Nat.mul_le_mul_left _ (by nlinarith [Nat.mul_le_mul_right ((4 * n + 1) * w) this])) hk)
   have z0 : ∀ x ∈ D.X, Siegel2.NonzeroScalarProportional (s x) (s y) → ∀ γ ∈ D.level2 M, act2 γ x ≠ y → shiftedCoordEval y c G (act2 γ x) = 0 := fun x m ⟨t, _, e⟩ γ i q => by

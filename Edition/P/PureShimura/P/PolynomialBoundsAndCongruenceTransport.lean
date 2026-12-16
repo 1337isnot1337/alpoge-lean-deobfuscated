@@ -17,7 +17,7 @@ open Matrix PureShimura2.L PureShimura2.LinearGroup PureShimura2.LinearGroup.Hei
 open Transfer4 (Lower2)
 open W (reindexRat CoordinateRankEmbedding)
 open scaleFactor5.SpecialPointStructure (basisChange_iff_entrywise)
-variable {D : Datum2} {U V : ShiftedBaseIndex D.n} {x y : Vec2 D.n ℝ} {t : Vec2 D.n ℚ} {γ : IntGL D.n} {δ : SquareMatrix D.n ℚ} {M N d : ℕ} {f g : ℕ → ℕ}
+variable {D : Datum2} {U V : RationalSubspace D.n} {x y : Vec2 D.n ℝ} {t : Vec2 D.n ℚ} {γ : IntGL D.n} {δ : SquareMatrix D.n ℚ} {M N d : ℕ} {f g : ℕ → ℕ}
 
 def PolynomiallyBounded (f : ℕ → ℕ) : Prop := ∃ p : Polynomial ℕ, ∀ T, f T = p.eval T
 theorem PolynomiallyBounded.id2 : PolynomiallyBounded fun T => T := ⟨.X, fun _ => Polynomial.eval_X.symm⟩

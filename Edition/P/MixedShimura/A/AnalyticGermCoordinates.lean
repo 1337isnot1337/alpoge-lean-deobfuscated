@@ -17,11 +17,11 @@ open MvPolynomial Sum
 variable {M : ℕ}
 abbrev GermCoordIndex (𝒥 : AnalyticCoordinateData g r M) := EuclideanPlane (g + r) ⊕ PreservesUpper g r M ⊕ Fin 𝒥.n
 abbrev TaggedCoordinateIndex (G ω : ℕ) := Bool × Option (Fin ω) × EuclideanPlane G
-abbrev ContainsSpecialLinear2 (𝒥 : AnalyticCoordinateData g r M) (n ω : ℕ) := (GermCoordIndex 𝒥 ⊕ TaggedCoordinateIndex (g + r) ω) ⊕ (Fin n × GermCoordIndex 𝒥) ⊕ Fin ω ⊕ (Fin n × PreservesUpper g r M)
-def ratio_scalar_descends {𝒥 : AnalyticCoordinateData g r M} {n ω : ℕ} (x : ContainsSpecialLinear2 𝒥 n ω → ℂ) (ε : Bool) : CoordinateFamily (g + r) := Matrix.of fun i j =>
+abbrev ExtendedGermCoordIndex (𝒥 : AnalyticCoordinateData g r M) (n ω : ℕ) := (GermCoordIndex 𝒥 ⊕ TaggedCoordinateIndex (g + r) ω) ⊕ (Fin n × GermCoordIndex 𝒥) ⊕ Fin ω ⊕ (Fin n × PreservesUpper g r M)
+def ratio_scalar_descends {𝒥 : AnalyticCoordinateData g r M} {n ω : ℕ} (x : ExtendedGermCoordIndex 𝒥 n ω → ℂ) (ε : Bool) : CoordinateFamily (g + r) := Matrix.of fun i j =>
   x (inl (inr (ε, none, (i, j)))) + ∑ s, x (inr (inr (inl s))) * x (inl (inr (ε, some s, (i, j))))
 structure Germ {𝔲 : Sub r} (D : AsympMonotone g r M 𝔲) (𝔮 : Lie (g + r)) (p : CoordinateFamily (g + r)) (K : Subfield ℂ) (𝒥 : AnalyticCoordinateData g r M)
-    (z ω : ℕ) {u : ℕ} (S : Fin u → ReducedFourVertexData r ℚ) (T : CoordinateFamily (g + r)) (x : ContainsSpecialLinear2 𝒥 (z + u) ω → ℂ) : Prop where
+    (z ω : ℕ) {u : ℕ} (S : Fin u → ReducedFourVertexData r ℚ) (T : CoordinateFamily (g + r)) (x : ExtendedGermCoordIndex 𝒥 (z + u) ω → ℂ) : Prop where
   adm : IsAdmissibleExtension 𝔮 T
   mem : T ∈ 𝒥.Ω
   loc : T ∈ D.compare_of_coordinate_dependence F.AlgNumbers p

@@ -14,9 +14,9 @@ namespace PureShimura2.CommutantLifting
 open Matrix Finset
 open PureShimuraBounds2 (HeightAtMost2)
 open PureShimuraBounds2.B (tracedHeight matrixTracedHeight heightAtMost_mono)
-open GrowthBounds (ContainsSpecialLinear2 E le_E_of_le)
+open GrowthBounds (ScaleAtLeast65536 E le_E_of_le)
 open scoped Pointwise
-def PseudoInverseHeightBound : Prop := ∀ (a b : Type) [Fintype a] [Fintype b] R (A : Matrix a b ℚ), ContainsSpecialLinear2 R → Fintype.card a ≤ R → Fintype.card b ≤ R →
+def PseudoInverseHeightBound : Prop := ∀ (a b : Type) [Fintype a] [Fintype b] R (A : Matrix a b ℚ), ScaleAtLeast65536 R → Fintype.card a ≤ R → Fintype.card b ≤ R →
   (∀ i j, HeightAtMost2 R (A i j)) → ∃ G : Matrix b a ℚ, A * G * A = A ∧ ∀ i j, HeightAtMost2 (E 1 R) (G i j)
 def EntriesBounded {α β : Type} (k Q : ℕ) (x : Matrix α β ℚ) : Prop := ∀ i j, HeightAtMost2 (E k Q) (x i j)
 variable {n k l Q : ℕ} {α β γ : Type} {ψ a : M n ℚ} {U : Submodule ℚ (M n ℚ)} {S : Set (M n ℚ)}
@@ -32,7 +32,7 @@ theorem smallCols.sum_eq2 {ι κ : Type} [Fintype ι] [Fintype κ] {b b' : ι �
 theorem span_pow_eq_adjoin (S : Set (M n ℚ)) : Submodule.span ℚ (insert 1 S ^ (n * n)) = (Algebra.adjoin ℚ S).toSubmodule :=
   le_antisymm (Submodule.span_le.2 (induction_pow (P := fun _ x => x ∈ Algebra.adjoin ℚ S) (one_mem _) (fun _ _ _ r p =>
     mul_mem p (r.elim (fun e => e ▸ one_mem _) fun e => Algebra.subset_adjoin e)) _)) (diagonal_equalizer_stable S (by simp [Module.finrank_matrix]))
-variable (g : ContainsSpecialLinear2 Q)
+variable (g : ScaleAtLeast65536 Q)
 include g
 theorem exponent_arith_bound {x : Matrix α β ℚ} {j : ℕ} (h : matrixTracedHeight j (E k Q) x) (e : j ≤ 99 := by omega) : EntriesBounded (k + 1) Q x := fun i j => (h i j).heightAtMost_E_succ g e
 theorem mul_rect [Fintype β] (c : Fintype.card β ≤ Q) {x : Matrix α β ℚ} {y : Matrix β γ ℚ} (u : EntriesBounded k Q x) (v : EntriesBounded k Q y) :

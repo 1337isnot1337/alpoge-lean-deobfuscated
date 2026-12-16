@@ -127,7 +127,7 @@ theorem slot_degree_le_ack_four (k x : ℕ) : GrowthBounds.slotDegree k x ≤ ac
     generalize 2 ^ ack (3 + 1) (x + k) = y at h1 h2 ⊢
     generalize 2 ^ GrowthBounds.slotDegree k x = z at h1 ⊢
     omega
-theorem le_ack_iterate2 {k R a : ℕ} (B : ContainsSpecialLinear2 R) (h : Le k R a) (u : k ≤ R) : a ≤ A 1 R :=
+theorem le_ack_iterate2 {k R a : ℕ} (B : ScaleAtLeast65536 R) (h : Le k R a) (u : k ≤ R) : a ≤ A 1 R :=
   ((h B).trans (slot_degree_le_ack_four k R)).trans (((ack_mono_right 4 (((show R + k ≤ 2 * R + 3 by omega).trans (ack_two R).ge).trans
     (ack_mono_left R (show 2 ≤ 4 + 1 by norm_num)))).trans (ack_succ_succ 4 R).ge).trans (ack_succ_right_le_ack_succ_left (4 + 1) R))
 
@@ -136,7 +136,7 @@ structure SubFamily (D : Datum2) (θ : Vec2 D.n ℝ → κ → ℂ) : Prop where
   al : ∀ U y, D.TorsionMatrixCompatibility U y → Siegel2.F.Closed2 D.X (coordForm θ) (relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs U y)) ∧ complexDimension2 D θ (relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs U y)) = D.hFinMod U y
   sp : ∀ S, D.SpecialSet2 S ↔ ∃ U y, D.IsAdmissibleExtension U y ∧ S = relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs U y)
   le : ∀ p ∈ D.X, IsLeast {S | D.SpecialSet2 S ∧ p ∈ S} (D.pointSpecialClosure p)
-variable {D : Datum2} {θ : Vec2 D.n ℝ → κ → ℂ} {p q : Vec2 D.n ℝ} {W : Set (Vec2 D.n ℝ)} {U : ShiftedBaseIndex D.n}
+variable {D : Datum2} {θ : Vec2 D.n ℝ → κ → ℂ} {p q : Vec2 D.n ℝ} {W : Set (Vec2 D.n ℝ)} {U : RationalSubspace D.n}
 theorem special_geometry_of_imported_model (f : IsTrivialOn) (bs : ThetaBaseExistence) (hPrimeCase : CharacterizationStatement) (alg : PureShimura2.ThetaAlgebraicityFromTorsion) (t0 : PureShimura2.F.LevelThreeSpecialSetDescription) [Fintype κ] {𝒯} (normExponent : Siegel2.F.ImportedModel D.X θ 𝒯)
     (h : ∀ W, LinearGroup.approxClosure D 3 W ↔ Siegel2.F.Closed2 D.X (coordForm θ) W) : SubFamily D θ := by
   obtain ⟨r, θ', hThetaRel, b⟩ := bs D 3 three_pos dvd_rfl
@@ -163,7 +163,7 @@ theorem SubFamily.special_dim_le_of_orbit_mem (h : p ∈ D.X) (h' : q ∈ D.X) (
   ((s.dimension_formula h).ge.trans (s.mono _ _ ((s.le p h).2 ⟨(s.le q h').1.1, γ, u, q, PrimeFiltrationFamily.mem_own_lie_domain h', w.trans (congrArg _ v)⟩))).trans (s.dimension_formula h').le
 theorem SubFamily.kerFixedField [Fintype κ] (hLower8 : Siegel2.F.ProductExpansionNormBounds) (c : Siegel2.F.Closed2 D.X (coordForm θ) W) : ∃ t : Set ℂ, t.Countable ∧ ∀ K : Subfield ℂ, t ⊆ K →
     ∀ S ∈ insert W {S | D.SpecialSet2 S}, ∀ p ∈ S, compare_of_coordinate_dependence D.X θ K p ⊆ S := by
-  have : Countable (ShiftedBaseIndex D.n) := Function.Surjective.countable (f := fun t : Finset (Vec2 D.n ℚ) => Submodule.span ℚ (t : Set (Vec2 D.n ℚ)))
+  have : Countable (RationalSubspace D.n) := Function.Surjective.countable (f := fun t : Finset (Vec2 D.n ℚ) => Submodule.span ℚ (t : Set (Vec2 D.n ℚ)))
     fun U => IsNoetherian.noetherian U
   choose! t ht using fun S (m : S ∈ insert W {S | D.SpecialSet2 S}) => (((hLower8 _ κ D.X θ).1 S) (m.elim (fun e => e ▸ c) fun m =>
     let ⟨_, _, a, e⟩ := (s.sp S).1 m; e ▸ (s.al _ _ (L.compatible_of_admissible a)).1)).1

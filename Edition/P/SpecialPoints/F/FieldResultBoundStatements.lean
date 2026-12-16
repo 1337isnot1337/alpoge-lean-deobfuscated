@@ -17,11 +17,11 @@ open EntrywiseAnalyticAt (hasFamilySizeWithAdvice blockMinGram)
 open H (thetaMonomialSum modularAction HasBoundedDenominator)
 open FunctionalTranscendence (ThetaCoordinateChange)
 open Siegel2 (intMatrixToReal2 LaurentPoly)
-def HasAckermannReduction : Prop := ∀ n R, ContainsSpecialLinear2 R → n ≤ R → ∀ Q : SquareMatrix n ℝ, Q.PosDef → ∃ (P : IntGL n) (χ : Fin n → ℝ), LaurentPoly (1 / A 1 R) ((intMatrixToReal2 P.1)ᵀ * Q * intMatrixToReal2 P.1) χ
-def ua_mem_univ : Prop := ∀ (κ : Type) [Fintype κ] [DecidableEq κ] R, ContainsSpecialLinear2 R → Fintype.card κ ≤ R → ∀ (Q B P P' : Matrix κ κ ℝ) (Z : Matrix κ κ ℤ) χ (ν : ℝ),
+def HasAckermannReduction : Prop := ∀ n R, ScaleAtLeast65536 R → n ≤ R → ∀ Q : SquareMatrix n ℝ, Q.PosDef → ∃ (P : IntGL n) (χ : Fin n → ℝ), LaurentPoly (1 / A 1 R) ((intMatrixToReal2 P.1)ᵀ * Q * intMatrixToReal2 P.1) χ
+def ua_mem_univ : Prop := ∀ (κ : Type) [Fintype κ] [DecidableEq κ] R, ScaleAtLeast65536 R → Fintype.card κ ≤ R → ∀ (Q B P P' : Matrix κ κ ℝ) (Z : Matrix κ κ ℤ) χ (ν : ℝ),
   P * P' = 1 → intMatrixToReal2 Z = P' * B * P → LaurentPoly (1 / R) (Pᵀ * Q * P) χ → Q.det ≠ 0 → Bᵀ * Q = Q * B → 0 < ν → (B * B).trace ≤ ν →
     ∀ i j, |(Z i j : ℝ)| ≤ A 1 R * ν
-def HolomorphicDerivativeLowerBound : Prop := ∀ R (f : ℂ → ℂ) (s : ℝ), ContainsSpecialLinear2 R → DifferentiableOn ℂ f (ball 0 (1 + 1 / R)) → (∀ q ∈ ball (0 : ℂ) (1 + 1 / R), ‖f q‖ ≤ R * s) →
+def HolomorphicDerivativeLowerBound : Prop := ∀ R (f : ℂ → ℂ) (s : ℝ), ScaleAtLeast65536 R → DifferentiableOn ℂ f (ball 0 (1 + 1 / R)) → (∀ q ∈ ball (0 : ℂ) (1 + 1 / R), ‖f q‖ ≤ R * s) →
   s ≤ R * ‖f 1‖ → ∃ ν ≤ R ^ 3, s * ν.factorial ≤ R ^ 5 * ‖iteratedDeriv ν f 0‖
 section
 variable (D : Datum2) (R b : ℕ)

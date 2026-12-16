@@ -56,7 +56,7 @@ def FamilyRepresentationBlockForm : Prop := ForAllUniformizingFamilies fun g _ _
     ∀ v, R.K v = fromBlocks (fromBlocks (Siegel2.hcLe2 (MixedShimura2.tau2 (G.point2 v).1)) 0 0 ((2 : ℝ) • ad B.D.L ℝ (G.point2 v).2)) 0 0 0
 def ConnectedSetSubspaceCriterion : Prop := ForAllUniformizingFamilies fun _ _ _ _ B G => ∀ (d e : Type) [Fintype d] [Fintype e] (h : MvPolynomial d ℂ) (S : Set (ParameterFiberPair G.interp d e)) Γ
   (𝔥 : Submodule ℂ (FunctionalTranscendence.MatrixFamily G.interp ℂ)), IsEquivariantSheetCover h S Γ → IsConnected S → isLieSubalgebra 𝔥 → (∀ γ ∈ Γ, Siegel2.AnalyticUniformization.isInertConjugate 𝔥 (conjAction3 ℂ γ)) →
-  (∀ b ∈ 𝔥, b.toBlocks₁₂ = 0 ∧ b.toBlocks₂₁ = 0) → ∃ U : ShiftedBaseIndex B.E.n, (∀ p ∈ S, B.E.IsMinimalLie U (B.flipFirstBlock (G.point2 p.2.1)) ∧
+  (∀ b ∈ 𝔥, b.toBlocks₁₂ = 0 ∧ b.toBlocks₂₁ = 0) → ∃ U : RationalSubspace B.E.n, (∀ p ∈ S, B.E.IsMinimalLie U (B.flipFirstBlock (G.point2 p.2.1)) ∧
     ∀ q ∈ S, B.flipFirstBlock (G.point2 q.2.1) ∈ B.E.scheme_bound_of_auxiliary_inputs U (B.flipFirstBlock (G.point2 p.2.1))) ∧
     ∀ a, LinearGroup.prob B.e 0 a ∈ U → fromBlocks 0 0 0 ((ad B.D.L ℚ a).map (Rat.cast : ℚ → ℂ)) ∈ 𝔥
 def FamilyCriterionAssembly : Prop := FunctionalTranscendence.CommutatorSpanStatement → H.ConnectedCoverTranscendence → FamilyPointRealization → FamilyRepresentationBlockForm → ConnectedSetSubspaceCriterion
@@ -93,7 +93,7 @@ def PolynomialBoundAssembly : Prop := MixedShimura2.Special2.UniformLevelExisten
 def DiscriminantEstimateAssembly : Prop := Z.AuxiliaryHeightSublinear → Z.ExistsAdaptedTranscendenceBasis → Z.uniformGeneralTypeBound → Z.GaloisActionOnDomainPoints → Z.thetaRigidity → RootDiscriminantBound → ∀ S, HeightBoundByDiscriminant S
 def eligible {D : Datum2} (C : D.ThetaFamilyData) (y : Vec2 D.n ℝ) (v : SquareMatrix D.n ℤ) : Prop :=
   ∀ σ u, C.GaloisCompatibleData σ y y u → ∀ M, 0 < M → sameValueAt M (u M * v) (v * u M)
-def DoubleBracketRelation (D : Datum2) (y : Vec2 D.n ℝ) (v w : SquareMatrix D.n ℤ) : Prop := ∃ (V : ShiftedBaseIndex D.n) (N : ℕ) (p : SquareMatrix D.n ℤ) (q : ℚ), D.IsMinimalLie V y ∧ D.IsCellProjection V N p ∧
+def DoubleBracketRelation (D : Datum2) (y : Vec2 D.n ℝ) (v w : SquareMatrix D.n ℤ) : Prop := ∃ (V : RationalSubspace D.n) (N : ℕ) (p : SquareMatrix D.n ℤ) (q : ℚ), D.IsMinimalLie V y ∧ D.IsCellProjection V N p ∧
   w.map (Int.cast : ℤ → ℚ) = q • ∑ i, ∑ j, (p.map (Int.cast : ℤ → ℚ) * (killingMatrix2 D.L ℚ)⁻¹) i j •
     ⁅ad D.L ℚ (Pi.single i 1), ⁅ad D.L ℚ (Pi.single j 1), v.map (Int.cast : ℤ → ℚ)⁆⁆
 def CartanTransferAlongBracket : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) y v w, eligible C y v → DoubleBracketRelation D y v w → eligible C y w

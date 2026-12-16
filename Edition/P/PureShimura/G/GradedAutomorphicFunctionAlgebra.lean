@@ -14,7 +14,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hDivMulLe.GradedRelations
 open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.EntrywiseAnalyticAt.P PureShimura2.hDivMulLe.GaloisTransferData Siegel2.FrobeniusProjectiveFiltration MvPolynomial
-open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn norm2 FrameworkConditions expTwoPiIDeriv Int IsNondegenerate2 HasBoundedRepresentative IsBoundedAlgebraic)
+open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn norm2 FrameworkConditions domainComplexDimension Int IsNondegenerate2 HasBoundedRepresentative IsBoundedAlgebraic)
 open EntrywiseAnalyticAt (domainActionMatrix blockMinGram ProjectiveThetaImageInvariance)
 variable {D : Datum2} {Γ : Subgroup (IntGL D.n)} {γ : IntGL D.n} {l t : SquareMatrix D.n ℚ} {y : Vec2 D.n ℝ} {B k Y : ℕ} {f g : Vec2 D.n ℝ → ℂ}
 
@@ -76,11 +76,11 @@ theorem normFromZero_action_eq (cn : ProjectiveThetaImageInvariance) (h : γ ∈
   ring
 theorem exists_torsion_mul_eval_ne_zero (overflow_le_bucket_capacity : F.SpecialLieStructure) (D : Datum2) : D.IsAnalyticallyIrreducible D.X := (Set.sep_eq_self_iff_mem_true.2 fun _ _ => mem_realSpan_top : D.scheme_bound_of_auxiliary_inputs ⊤ D.y₀ = D.X) ▸
   (overflow_le_bucket_capacity D ⊤ _ ⟨base_point_mem_domain, fun _ _ _ _ => trivial, fun _ _ => mem_realSpan_top⟩).2.2.2.2.2.2.2.1
-theorem exists_domainDim_eq_succ (s : isIrreducibleDatum D) : ∃ e, expTwoPiIDeriv D = e + 1 := Nat.exists_eq_succ_of_ne_zero fun z => s.1 (eq_zero_of_ad_eq_zero D.mem (by
+theorem exists_domainDim_eq_succ (s : isIrreducibleDatum D) : ∃ e, domainComplexDimension D = e + 1 := Nat.exists_eq_succ_of_ne_zero fun z => s.1 (eq_zero_of_ad_eq_zero D.mem (by
   have := finrank_inf_pp_eq_two_mul (D := D) (U := ⊤) ⟨base_point_mem_domain, fun _ _ _ _ => trivial, fun _ _ => mem_realSpan_top⟩
   rw [Datum2.hFinMod, (eq_top_iff.2 fun _ _ => mem_realSpan_top : project2 ⊤ = ⊤), top_inf_eq, show Module.finrank ℝ (D.pp D.y₀) / 2 = 0 from z] at this
   exact toLin'.map_eq_zero_iff.1 (LinearMap.range_eq_bot.1 (Submodule.finrank_eq_zero.1 this))))
-theorem dimension_le : expTwoPiIDeriv D ≤ D.n := (Nat.div_le_self _ _).trans (rank_le_width _)
+theorem dimension_le : domainComplexDimension D ≤ D.n := (Nat.div_le_self _ _).trans (rank_le_width _)
 theorem aeval_apply_eq_eval7 {κ A : Type} (s : A → κ → ℂ) (P : MvPolynomial κ ℂ) (y : A) : aeval (fun i y => s y i) P y = eval (s y) P :=
   comp_aeval_apply _ (Pi.evalAlgHom ℂ (fun _ => ℂ) y) P
 theorem eval_mem_subalgebra2 {κ A : Type} (S : Subalgebra ℂ (A → ℂ)) {s : A → κ → ℂ} (h : ∀ i, (s · i) ∈ S) (P : MvPolynomial κ ℂ) :

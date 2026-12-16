@@ -13,9 +13,9 @@ namespace PureShimuraBounds2.Z
 open PureShimura2 PureShimura2.Z PureShimura2.H Matrix
 open Module (finrank)
 open Height (logHeight₁)
-def iteratedFrameSelection : Prop := ∀ (ι : Type) [Fintype ι] (x : ι → ℂ) (f : ℕ → ℕ) (s : ℕ), ContainsSpecialLinear2 s → (∀ n, GrowthBounds.slotDegree 3 n ≤ f n) →
+def iteratedFrameSelection : Prop := ∀ (ι : Type) [Fintype ι] (x : ι → ℂ) (f : ℕ → ℕ) (s : ℕ), ScaleAtLeast65536 s → (∀ n, GrowthBounds.slotDegree 3 n ≤ f n) →
   ∃ i ≤ 2 ^ Fintype.card ι, ∃ I p, ZilberPink3.H.termModel x ∅ ∅ (GrowthBounds.slotDegree 1 (f^[i] s)) (f^[i + 1] s) I p
-def algebraicRelationHeightBound : Prop := ∀ (k : ComplexSubfield) [NumberField k] (s R : ℕ) (w : Fin s → k) (z : k), ContainsSpecialLinear2 R → s ≤ R → HasBoundedSimpleRootRelation R w z →
+def algebraicRelationHeightBound : Prop := ∀ (k : ComplexSubfield) [NumberField k] (s R : ℕ) (w : Fin s → k) (z : k), ScaleAtLeast65536 R → s ≤ R → HasBoundedSimpleRootRelation R w z →
   logHeight₁ z ≤ A 1 R * (∑ a, logHeight₁ (w a) + finrank ℚ k)
 def frameHeightBoundCriterion : Prop := ZilberPink3.H.LinearFormsHeightBound (GrowthBounds.slotDegree 20) → algebraicRelationHeightBound → PolynomialBezoutPreparation → FrameProjectionLifting → rationalGrowth → UniformIntegralityDenominator → uniformTraceDescentCondition → DerivationClosureBounds → AuxiliaryHeightSublinear
 section

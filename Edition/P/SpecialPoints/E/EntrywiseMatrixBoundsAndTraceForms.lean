@@ -30,7 +30,7 @@ theorem Z.sum2 {s : Finset a} {f : a → K} (n : #s ≤ R) (h : ∀ j, Z R k (f 
 theorem EntrywiseBound.sum2 {s : Finset c} {f : c → Matrix a b K} (n : #s ≤ R) (h : ∀ j, EntrywiseBound R k (f j)) : EntrywiseBound R (k + 1) (∑ j ∈ s, f j) := fun u v =>
   Matrix.sum_apply u v s f ▸ Z.sum2 n fun j => h j u v
 theorem entryBound_of_size {m : ℕ} {M : SquareMatrix m ℚ} (h : (WeightedTensor.Condition M).p R) : EntrywiseBound R k (realSquareMatrix M) := fun u v => Z.up (i := 0) (_root_.PureShimuraBounds2.K.EqualityExpansion.height_bound_map (Rat.castHom ℝ) (polynomial_bound_of_rat_bound (h u v)))
-variable (g : ContainsSpecialLinear2 R)
+variable (g : ScaleAtLeast65536 R)
 include g
 theorem eq_zero_of_zsmul_eq_zero (k : ℕ) : 2 ≤ scale2^[k] R := le_trans (le_trans (by norm_num) g) (ground_le_iterated_scale k R)
 theorem signMatrix {z : ℤ} (h : |z| ≤ 2) : Z R k (z : K) := have := eq_zero_of_zsmul_eq_zero g (4 * k); of_int_cast_abs_le (by omega) (by omega)
@@ -83,7 +83,7 @@ theorem coord_sq_le_inv_diag_mul_quadratic_form {n : ℕ} {M : SquareMatrix n �
     exact this.trans_eq (by ring)
   rw [discrim] at this
   linarith
-theorem exists_bounded_quadratic_form_comparison {m R : ℕ} (g : ContainsSpecialLinear2 R) (l : m ≤ R) {Q b : SquareMatrix m ℝ} (h : Q.PosDef) (p : EntrywiseBound R 20 Q) (r : EntrywiseBound R 20 b) :
+theorem exists_bounded_quadratic_form_comparison {m R : ℕ} (g : ScaleAtLeast65536 R) (l : m ≤ R) {Q b : SquareMatrix m ℝ} (h : Q.PosDef) (p : EntrywiseBound R 20 Q) (r : EntrywiseBound R 20 b) :
     ∃ C : ℕ, C ≤ A 1 R ∧ ∀ u, |u ⬝ᵥ b *ᵥ u| ≤ C * (u ⬝ᵥ Q *ᵥ u) := by
   have hAbsLeIterate : ∀ x : ℝ, Z R 24 x → |x| ≤ (scale2^[96] R + 1 : ℕ) := fun x e => by
     rw [Nat.cast_succ, ← Real.norm_eq_abs, ← Complex.norm_real]

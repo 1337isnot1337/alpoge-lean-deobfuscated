@@ -225,12 +225,12 @@ open Filter Topology ModularFiniteness.F
 
 theorem finish (hEventual5 : eventuallyNearOrigin) (hFiniteCover : pigeonholeLargeSubfamily) {N ℓ s : ℕ} {T : ℕ → ℝ} (hT : Tendsto T PointCountHypotheses atTop)
     {S : SetSequence N ℓ} {π : PointFamilyParameters ℓ} {A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ)} {P : Fin s → π.W N → ℂ}
-    {Φ : π.W N → ℂ} (hB : ContainsSpecialLinear2 T S) (hBase2 : Base T S) (hProj11 : IsAdmissibleEquationSystem T S s π A P)
+    {Φ : π.W N → ℂ} (hB : EventuallyPowerLowerBound T S) (hBase2 : Base T S) (hProj11 : IsAdmissibleEquationSystem T S s π A P)
     (hΦ : AnalyticAt ℂ Φ 0) (hD : CoordinateConstraint A s Φ) (hz : On2 S (fun m x => Φ (π.arg m x) = 0))
     (hs : s < N) (w : Fin N → ℂ) (hw0 : A w ⟨s, hs⟩ ≠ 0)
     (hw1 : ∀ i : Fin N, (i : ℕ) < s → A w i = 0)
     (hNonzero : ¬ (fun u : ℂ => Φ (0, 0, u • w)) =ᶠ[𝓝 0] fun _ => (0 : ℂ)) :
-    ∃ S' : SetSequence N ℓ, boundedSubdatumEmbedding S' S ∧ ContainsSpecialLinear2 T S' ∧ HasAdmissibleEquations T S' (s + 1) := by
+    ∃ S' : SetSequence N ℓ, boundedSubdatumEmbedding S' S ∧ EventuallyPowerLowerBound T S' ∧ HasAdmissibleEquations T S' (s + 1) := by
   classical
   set v0 : π.W N := (0, 0, w) with hvDef3
   have hSmul16 : ∀ u : ℂ, u • v0 = ((0 : Fin π.r → ℂ), (0 : Fin π.p → ℂ), u • w) := by
@@ -388,7 +388,7 @@ theorem tendsto_atTop_or_neg_of_abs {f : ℕ → ℝ} (h : Tendsto (fun m => |f 
     exact h.congr' (h1.mono fun m hm => abs_of_neg hm)
 
 theorem eventually_nonempty_of_large {α : Type} {T : ℕ → ℝ} (hT : Tendsto T PointCountHypotheses atTop) {S : FinsetSequence α}
-    (hB : ContainsSpecialLinear2 T S) : ∀ᶠ m in PointCountHypotheses, (S m).Nonempty := by
+    (hB : EventuallyPowerLowerBound T S) : ∀ᶠ m in PointCountHypotheses, (S m).Nonempty := by
   obtain ⟨η, -, h⟩ := hB
   filter_upwards [h, hT.eventually_ge_atTop 1] with m hm h1
   have : 0 < T m ^ η := Real.rpow_pos_of_pos (by linarith) η
@@ -396,7 +396,7 @@ theorem eventually_nonempty_of_large {α : Type} {T : ℕ → ℝ} (hT : Tendsto
   exact Finset.card_pos.mp this
 
 theorem false_of_nonzero_at_origin (hEventual5 : eventuallyNearOrigin) {N ℓ : ℕ} {T : ℕ → ℝ} (hT : Tendsto T PointCountHypotheses atTop) {S : SetSequence N ℓ}
-    {π : PointFamilyParameters ℓ} (hB : ContainsSpecialLinear2 T S) (hBase2 : Base T S) (hA : IsAdmissibleExtension T π S) {Φ : π.W N → ℂ}
+    {π : PointFamilyParameters ℓ} (hB : EventuallyPowerLowerBound T S) (hBase2 : Base T S) (hA : IsAdmissibleExtension T π S) {Φ : π.W N → ℂ}
     (hΦ : ContinuousAt Φ 0) (h0 : Φ 0 ≠ 0) (hz : On2 S (fun m x => Φ (π.arg m x) = 0)) : False := by
   have hEventually29 : ∀ᶠ y in 𝓝 (0 : π.W N), Φ y ≠ 0 := hΦ.eventually_ne h0
   have hEventual4 := hEventual5 N ℓ T hT S π _ hBase2 hA hEventually29
@@ -621,7 +621,7 @@ theorem rescale_lam_castAdd {ℓ : ℕ} (π : PointFamilyParameters ℓ) (b : �
 
 theorem exists_seq_log_independent (binaryField : BinaryField) (hLambdaSelection : rescaleCoeffsAdmissible) {N ℓ s : ℕ} {T : ℕ → ℝ}
     (hT : Tendsto T PointCountHypotheses atTop) {S : SetSequence N ℓ} {π : PointFamilyParameters ℓ} {A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ)}
-    {Φ : π.W N → ℂ} (hB : ContainsSpecialLinear2 T S) (hA : IsAdmissibleExtension T π S) (hΦ : AnalyticAt ℂ Φ 0) (hD : CoordinateConstraint A s Φ) :
+    {Φ : π.W N → ℂ} (hB : EventuallyPowerLowerBound T S) (hA : IsAdmissibleExtension T π S) (hΦ : AnalyticAt ℂ Φ 0) (hD : CoordinateConstraint A s Φ) :
     ∃ (ρ : PointFamilyParameters ℓ) (evalFun : ρ.W N → ℂ) (x0 : ℕ → X N ℓ), AnalyticallyDetermines ρ π ∧ IsAdmissibleExtension T ρ S ∧
       AnalyticAt ℂ evalFun 0 ∧ CoordinateConstraint A s evalFun ∧ (∀ m y, evalFun (ρ.arg m y) = Φ (π.arg m y)) ∧
       (∀ᶠ m in PointCountHypotheses, x0 m ∈ S m) ∧
@@ -925,7 +925,7 @@ open Filter Topology ModularFiniteness.F
 
 theorem tower_step_of_line_expansion (hEventual5 : eventuallyNearOrigin) (hFiniteCover : pigeonholeLargeSubfamily) {N ℓ s : ℕ} {T : ℕ → ℝ} (hT : Tendsto T PointCountHypotheses atTop)
     {S : SetSequence N ℓ} {π : PointFamilyParameters ℓ} {A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ)} {P : Fin s → π.W N → ℂ}
-    {Φ : π.W N → ℂ} (hB : ContainsSpecialLinear2 T S) (hBase2 : Base T S) (hProj11 : IsAdmissibleEquationSystem T S s π A P)
+    {Φ : π.W N → ℂ} (hB : EventuallyPowerLowerBound T S) (hBase2 : Base T S) (hProj11 : IsAdmissibleEquationSystem T S s π A P)
     (hΦ : AnalyticAt ℂ Φ 0) (hD : CoordinateConstraint A s Φ) (hz : On2 S (fun m x => Φ (π.arg m x) = 0))
     {Y : Type} (hFirstFamily : Finset ((Fin (N - s) →₀ ℕ) × Y)) (st : (Fin (N - s) →₀ ℕ) × Y → ℂ)
     (V : (Fin (N - s) →₀ ℕ) × Y → (Fin (N - s) → ℂ) → ℂ)
@@ -934,7 +934,7 @@ theorem tower_step_of_line_expansion (hEventual5 : eventuallyNearOrigin) (hFinit
     (hst : ∃ q ∈ hFirstFamily, st q ≠ 0)
     (hSmul16 : ∀ (c : Fin (N - s) → ℂ) (u : ℂ),
       Φ (0, 0, u • A.symm (zeroPadPrefix2 s c)) = ∑ q ∈ hFirstFamily, st q * mono (u • c) q.1 * V q (u • c)) :
-    ∃ S' : SetSequence N ℓ, boundedSubdatumEmbedding S' S ∧ ContainsSpecialLinear2 T S' ∧ HasAdmissibleEquations T S' (s + 1) := by
+    ∃ S' : SetSequence N ℓ, boundedSubdatumEmbedding S' S ∧ EventuallyPowerLowerBound T S' ∧ HasAdmissibleEquations T S' (s + 1) := by
   classical
   let activeIndices2 := hFirstFamily.filter (fun q => st q ≠ 0)
   have hAst : activeIndices2.Nonempty := by
@@ -1065,7 +1065,7 @@ open Filter Topology ModularFiniteness.F
 
 theorem exists_refinement_with_extra_equation (hEventual5 : eventuallyNearOrigin) (hFiniteCover : pigeonholeLargeSubfamily) (hTowerExtension : towerTransfer) {N ℓ s : ℕ} {T : ℕ → ℝ}
     (hT : Tendsto T PointCountHypotheses atTop) {S : SetSequence N ℓ} {π : PointFamilyParameters ℓ} {A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ)}
-    {P : Fin s → π.W N → ℂ} {Φ : π.W N → ℂ} (hB : ContainsSpecialLinear2 T S) (hBase2 : Base T S)
+    {P : Fin s → π.W N → ℂ} {Φ : π.W N → ℂ} (hB : EventuallyPowerLowerBound T S) (hBase2 : Base T S)
     (hProj11 : IsAdmissibleEquationSystem T S s π A P) (hz : On2 S (fun m x => Φ (π.arg m x) = 0))
     {ρ : PointFamilyParameters ℓ} (hCoeffMem2 : AnalyticallyDetermines ρ π) (hA : IsAdmissibleExtension T ρ S) {r' : ℕ} {lp : ℕ → Fin r' → ℂ}
     (hTendsto21 : Tendsto lp PointCountHypotheses (𝓝 0)) {Af : Finset ((Fin (N - s) →₀ ℕ) × (Fin ρ.p →₀ ℕ))}
@@ -1085,7 +1085,7 @@ theorem exists_refinement_with_extra_equation (hEventual5 : eventuallyNearOrigin
     (hDominant3 : On2 S (fun m x => ∀ q ∈ HasBoundedProjectiveCoords, q.2 ≠ q0.2 →
       ‖a q (ρ.lam m, lp m)‖ * ‖mono (ρ.nu2 m x.2) q.2‖ <
         Real.exp (-BoxInputIndex T m) * (‖a q0 (ρ.lam m, lp m)‖ * ‖mono (ρ.nu2 m x.2) q0.2‖))) :
-    ∃ S' : SetSequence N ℓ, boundedSubdatumEmbedding S' S ∧ ContainsSpecialLinear2 T S' ∧ HasAdmissibleEquations T S' (s + 1) := by
+    ∃ S' : SetSequence N ℓ, boundedSubdatumEmbedding S' S ∧ EventuallyPowerLowerBound T S' ∧ HasAdmissibleEquations T S' (s + 1) := by
   classical
   let α : (Fin (N - s) →₀ ℕ) × (Fin ρ.p →₀ ℕ) → ℕ → ℂ := fun q m => a q (ρ.lam m, lp m)
   let sameExponent := HasBoundedProjectiveCoords.filter (fun q => q.2 = q0.2)

@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.hBetaLe5.IntegralityBounds
 open PureShimura2 Matrix Complex PureShimura2.L PureShimura2.hPowDiv2.A PureShimura2.hDivMulLe.logDisc Function
-open W (isIrreducibleDatum AdmissibleExtension expTwoPiIDeriv reindexRat)
+open W (isIrreducibleDatum AdmissibleExtension domainComplexDimension reindexRat)
 open hPowDiv2 (queryKey coefficientSpace GradingRep ModelDimensionFormula)
 open EntrywiseAnalyticAt (domainActionMatrix ProjectiveThetaImageInvariance)
 open EntrywiseAnalyticAt.P (base_point_mem_domain arithmeticAction_mem_of_terms)
@@ -43,7 +43,7 @@ theorem holds (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (tensor2
   have t1 := g.mono t
   have t2 := t1.trans (le_apply_of_ground_relation g _)
   have t0 := (le_apply_of_ground_relation g R).trans t2
-  have hBigB : ContainsSpecialLinear2 (F (F B)) := rowJet.1.trans t0
+  have hBigB : ScaleAtLeast65536 (F (F B)) := rowJet.1.trans t0
   have hTransLe := (toF g (Setup6.killing_det_le_ack rowJet.1 ⟨rowJet.2.1.1, fun i k m => Nat.cast_le.1 ((Int.natCast_natAbs _).trans_le (rowJet.2.1.2 i k m))⟩)).trans t2
   have hFactLe : R.factorial ≤ F (F B) := (toF g (j := 1) (toPoint2 rowJet.1 (j := 0) le_rfl)).trans t2
   have hProdLe : e * (killingMatrix2 H.L ℤ).det.natAbs ^ 2 * R.factorial * R.factorial ≤ A 4 (F (F B)) :=
@@ -70,7 +70,7 @@ theorem holds (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (tensor2
   have l := hDivMulLe.GradedRelations.grading_rep (D := H) (mul_pos M0 q0) (hMulLe.mul_right q')
   have l' := Subgroup.relIndex_dvd_of_le_left (H.level2 3) (show _ ≤ projectedSubgroup (AuxiliaryBounds φ) (H.level2 M) (D.level2 (M * L * (d * q))) from fun γ m =>
     mem_projectedSubgroup.2 ⟨roundedWeight_le_scaled (((dvd_mul_right M L).mul_right _).mul_right q') m, hqSpec γ m⟩)
-  have hBigF : ContainsSpecialLinear2 (F (F (F (F (F B))))) := (f2 (j := 0) hBigB (by omega)).trans (le_apply_of_ground_relation g _)
+  have hBigF : ScaleAtLeast65536 (F (F (F (F (F B))))) := (f2 (j := 0) hBigB (by omega)).trans (le_apply_of_ground_relation g _)
   have hh : H.Hom D φ := ⟨b.2.2.1, b.2.2.2.1⟩
   have hqLe : q' ≤ A 2 (F (F B)) := hqBound.trans (scale2 hBigB (Setup6.ad hBigB (j := 0) le_rfl (constantLift hBigB (by omega))) (constantLift hBigB (by omega)))
   have v1 : (M * L * (d * q) * q') ^ H.n ^ 2 ≤ A 12 (F (F B)) :=

@@ -33,7 +33,7 @@ def frameRelationCongruenceInvariance : Prop := ∀ (D : Datum2) (C : D.ThetaFam
 def AdaptedValuationEstimates : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) p (v : Place2 p) r m c 𝔱 δ σ u, p.Prime → 3 < p → DiagonalFrameData v C r m c 𝔱 δ → IsBoundedIsogeny D D p δ → v.IsThetaFrobCongruent σ →
   translateWitt δ c = c → C.GaloisCompatibleData σ c c u → FixesInvariantVectors D δ ∧ ∀ d α, Nat.Coprime d p → IsBoundedIsogeny D D d α → ∃ α' β u', IsBoundedIsogeny D D d α' ∧ C.GaloisCompatibleData σ (translateWitt α c) (translateWitt α' c) u' ∧
     IsRationallyIntertwined u u' α α' ∧ β * α = α' * δ ∧ β ∈ SquareMatrix3.first_height_le_second_height D p 3 δ ∧ FixesInvariantVectors D β
-def FrobHodgeFrameDivisibility : Prop := ∀ D c 𝔱, ContainsSpecialLinear2 D c 𝔱 → ∃ (d : ℕ) (δ₀ : SquareMatrix D.n ℚ), IsBoundedIsogeny D D d δ₀ ∧ translateWitt δ₀ c = c ∧ ∀ p (v : Place2 p) m δ, p.Prime → ¬ p ∣ d →
+def FrobHodgeFrameDivisibility : Prop := ∀ D c 𝔱, IsAdaptedSelfCentralizingSubspace D c 𝔱 → ∃ (d : ℕ) (δ₀ : SquareMatrix D.n ℚ), IsBoundedIsogeny D D d δ₀ ∧ translateWitt δ₀ c = c ∧ ∀ p (v : Place2 p) m δ, p.Prime → ¬ p ∣ d →
   DiagonalTorsion v 𝔱 m (Complex.I • permutationTags c) δ → translateWitt δ c = c ∧ ∀ (s : GradedPairingData) E (k : SquareMatrix s.N v.V), Frame s c E → E * criterion_of_coordinate_denominators δ₀ = k.map (↑) * E →
     ∃ g : SquareMatrix s.N v.V, (p : ℂ) • (E * criterion_of_coordinate_denominators δ) = (diagonal (fun a => (p : v.V) ^ (2 - s.w a : ℕ)) * g).map (↑) * E
 def integralHomogeneousDescent : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) p (v : Place2 p) r m c σ, isRulePieceValuation v → v.IsThetaFrobCongruent σ → σ (C.ζ 3) = C.ζ 3 → ResidueProductClosure v C r m c ⊤ →

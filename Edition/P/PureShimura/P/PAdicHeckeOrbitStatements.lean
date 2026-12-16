@@ -24,7 +24,7 @@ def TriBits (Λ : FiniteGrowthAlgebra.AuxVar2 s.l) (E : Frame2 s D) : Set (Vec2 
 def ControlAssignment (Λ : FiniteGrowthAlgebra.AuxVar2 s.l) (E : Frame2 s D) (S : Set (Vec2 D.n ℝ)) : Prop :=
   ∀ Z w, ActiveKeysBounded s.H s.μ Λ Z → IsNilpotentFrameCurve s E Z w → ∀ᶠ z in 𝓝 (0 : ℂ), w z ∈ S
 def perm2 (Λ : FiniteGrowthAlgebra.AuxVar2 s.l) : Set (Vec2 s.s.N ℂ) := {a | ∀ i, a i ≠ 0 → s.H.wt i ∈ Λ}
-def IsAdaptedChartData (U : ShiftedBaseIndex D.n) (t : Vec2 D.n ℤ) (y : Vec2 D.n ℝ) (Λ : FiniteGrowthAlgebra.AuxVar2 s.l) (E : Frame2 s D) : Prop :=
+def IsAdaptedChartData (U : RationalSubspace D.n) (t : Vec2 D.n ℤ) (y : Vec2 D.n ℝ) (Λ : FiniteGrowthAlgebra.AuxVar2 s.l) (E : Frame2 s D) : Prop :=
   GeneralPosition2 D U t y ∧ productCoeff s E 0 y ∧ E.mulVec '' compatibleVectors D U t y = perm2 s Λ
 def negOneWeightCard (Λ : FiniteGrowthAlgebra.AuxVar2 s.l) : ℕ := Nat.card {i // s.H.wt i ⬝ᵥ s.μ = -1 ∧ s.H.wt i ∈ Λ}
 end

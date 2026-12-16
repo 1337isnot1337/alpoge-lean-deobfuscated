@@ -224,7 +224,7 @@ theorem exists_semisimple_grading [IsAlgClosed K] (s : ∀ a, ∃ b ∈ V, weigh
         ((toLin'_apply _ _).trans q), r⟩⟩), one_smul, sub_self, mulVec_zero]) x
   simpa only [mulVecLin_apply, ← mulVec_mulVec, sub_mulVec, one_mulVec, z, mulVec_zero, sub_zero, pow_one] using this
 omit u
-variable {U : ShiftedBaseIndex n}
+variable {U : RationalSubspace n}
 theorem ambientCone_le {W : Submodule K (Vec2 n K)} (h : ∀ x ∈ U, ratVecCast K x ∈ W) : ∀ x ∈ baseChangeSpan K U, x ∈ W :=
   fun _ p => Submodule.span_le.2 (by rintro _ ⟨x, q, rfl⟩; exact h x q) p
 theorem coeff_mem_subring2 {x} (h : x ∈ U) : ratVecCast K x ∈ baseChangeSpan K U := Submodule.subset_span ⟨x, h, rfl⟩
@@ -239,7 +239,7 @@ theorem mem_ambientCone_of_kernel {g : SquareMatrix n ℚ} (h : ∀ x, g *ᵥ x 
     have := congrArg φ (congrFun e i)
     simpa only [mulVec, dotProduct, map_sum, RingHom.mapMatrix_apply, map_apply, Rat.coe_castHom, ← Rat.smul_def, map_smul, smul_eq_mul,
       Pi.zero_apply, map_zero, Function.comp_apply] using this)
-theorem exists_orthogonal_complement_decomp {D : Datum2} {U : ShiftedBaseIndex D.n} {y} (h : D.TorsionMatrixCompatibility U y) (a : Vec2 D.n K) : ∃ b ∈ baseChangeSpan K U, weightAt D.L (baseChangeSpan K U) (a - b) := by
+theorem exists_orthogonal_complement_decomp {D : Datum2} {U : RationalSubspace D.n} {y} (h : D.TorsionMatrixCompatibility U y) (a : Vec2 D.n K) : ∃ b ∈ baseChangeSpan K U, weightAt D.L (baseChangeSpan K U) (a - b) := by
   choose b b1 b2 using fun i => LinearGroup.CoordinateAgreement.split h (Pi.single i 1)
   refine ⟨∑ i, a i • ratVecCast K (b i), sum_mem fun i _ => Submodule.smul_mem _ _ (coeff_mem_subring2 (b1 i)), fun x p =>
     (toBilin'_apply' _ _ _).symm.trans (LinearMap.mem_ker.1 (ambientCone_le (fun x p => ?_) x p))⟩

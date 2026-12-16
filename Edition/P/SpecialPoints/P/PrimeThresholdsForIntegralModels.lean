@@ -16,7 +16,7 @@ open Matrix PureShimura2 PureShimura2.L PureShimura2.FiniteGrowthAlgebra PureShi
 open Transfer4 (WeightedLieData)
 variable {n N l l₀ R b p : ℕ} {H : WeightedLieData N l} {H₀ : WeightedLieData n l₀}
 
-def IsBoundedData (R : ℕ) {D : Datum2} {C : D.ThetaFamilyData} (g : DominatesLogIterates D C) : Prop := ContainsSpecialLinear2 R ∧ Sc R g.s.L ∧ Sc R g.H₀.L ∧ ∀ i j, flagWeightsSatisfy R (g.P₀ i j)
+def IsBoundedData (R : ℕ) {D : Datum2} {C : D.ThetaFamilyData} (g : DominatesLogIterates D C) : Prop := ScaleAtLeast65536 R ∧ Sc R g.s.L ∧ Sc R g.H₀.L ∧ ∀ i j, flagWeightsSatisfy R (g.P₀ i j)
 def EffectivePrimeBound (F : ℕ → ℕ) (X : Prop) {P : ∀ {D : Datum2} {C : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime], Environment D C p → ℕ → Prop} (_ : X = forAllLargePrimeData P) : Prop :=
   ∀ (D : Datum2) (C : D.ThetaFamilyData) (g : DominatesLogIterates D C), Top.IsVariableOrZero D → ∀ R, IsBoundedData R g → ∃ c ≤ F R, 0 < c ∧
     ∀ (p : ℕ) [Fact p.Prime] (e : Environment D C p), e.toDominatesLogIterates = g → c < p → P e c
@@ -30,7 +30,7 @@ theorem tower_le_level_two (h : 99 ≤ R) {k} (a : k ≤ 99 := by omega) : Auxil
 theorem tensorPow_mul (h : 99 ≤ R) (k) : 99 * PowerOfTwoConstraints R k ≤ PowerOfTwoConstraints R (k + 1) := (val_prod_le_add (h.trans (ground_le_iterated_scale k R)) le_rfl).trans (tensorPow_powerOfTwo k).le
 theorem sum_le_next_level {f : Fin n × Fin n → ℕ} (c : n ≤ R) {k} (a : ∀ s, f s ≤ PowerOfTwoConstraints R (k + 1)) : ∑ s, f s ≤ PowerOfTwoConstraints R (k + 2) :=
   (Finset.sum_le_card_nsmul _ _ _ fun s _ => a s).trans ((val_prod_le_add (by simpa using (val_prod_le_add c c).trans (tensorPow_le k)) le_rfl).trans (tensorPow_powerOfTwo _).le)
-theorem powerOfTwo_bounds (h : ContainsSpecialLinear2 R) : 99 ≤ R ∧ R ≤ PowerOfTwoConstraints R 30 ∧ AuxiliaryBounds R 3 ≤ PowerOfTwoConstraints R 30 ∧ AuxiliaryBounds R 5 ≤ PowerOfTwoConstraints R 30 ∧ AuxiliaryBounds R 6 ≤ PowerOfTwoConstraints R 30 ∧ 99 * PowerOfTwoConstraints R 30 ≤ PowerOfTwoConstraints R 31 ∧
+theorem powerOfTwo_bounds (h : ScaleAtLeast65536 R) : 99 ≤ R ∧ R ≤ PowerOfTwoConstraints R 30 ∧ AuxiliaryBounds R 3 ≤ PowerOfTwoConstraints R 30 ∧ AuxiliaryBounds R 5 ≤ PowerOfTwoConstraints R 30 ∧ AuxiliaryBounds R 6 ≤ PowerOfTwoConstraints R 30 ∧ 99 * PowerOfTwoConstraints R 30 ≤ PowerOfTwoConstraints R 31 ∧
     99 * PowerOfTwoConstraints R 31 ≤ PowerOfTwoConstraints R 32 ∧ 99 * PowerOfTwoConstraints R 32 ≤ PowerOfTwoConstraints R 33 :=
   have a := ninety_nine_le_of_large h
   have b : PowerOfTwoConstraints R 2 ≤ PowerOfTwoConstraints R 30 := iterated_scale_mono (by omega) R

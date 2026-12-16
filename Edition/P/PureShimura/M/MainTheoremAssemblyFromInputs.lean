@@ -10,7 +10,7 @@ noncomputable section
 namespace PureShimura2.HasPermutationExpansion
 open Matrix BinaryPolynomial2 Polynomial
 open Siegel2 (MatrixFamily CoordinateFamily SymplecticIndex hcLe2 extendModuli siegelProof)
-variable {D : Datum2} {g : ℕ} {y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : CoordinateFamily g} {i : MatrixFamily g ℚ}
+variable {D : Datum2} {g : ℕ} {y : Vec2 D.n ℝ} {U : RationalSubspace D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : CoordinateFamily g} {i : MatrixFamily g ℚ}
   {c c₁ c₂ c₃ : HasBoundedDuplicationModel y U ρ i}
 
 theorem exists_domain_genus_constant_le_A60 (l1 : Siegel2.coefficientNorm2) (routing_lower_bound : Siegel2.GramDeterminantBounds) (red : Siegel2.AdaptedPolynomialBasis) (s1 : Siegel2.WeightedSlTwoNormEstimate) (mulVec_eq_zero_of_det_ne_zero : Siegel2.ReducedBoundProperties) (exists_lower_bound_of_four_places : Siegel2.placesFour) (hFrame7 : Siegel2.TraceBoundedConjugatesInSet) (base : Siegel2.ThetaBaseExistence)

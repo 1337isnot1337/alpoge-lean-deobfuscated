@@ -22,7 +22,7 @@ open PureShimura2.EntrywiseAnalyticAt (ProjectiveThetaImageInvariance hasFamilyS
 open PureShimura2.EntrywiseAnalyticAt.P (relMatrix arithmeticAction_mul_apply arithmeticAction_one_apply)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 open Siegel2.F (coordForm)
-variable {l M N N' : ℕ} {D : Datum2} {α β : SquareMatrix D.n ℚ} {γ γ' : IntGL D.n} {B T W : Set (Vec2 D.n ℝ)} {g : SquareMatrix D.n ℝ} {U : ShiftedBaseIndex D.n}
+variable {l M N N' : ℕ} {D : Datum2} {α β : SquareMatrix D.n ℚ} {γ γ' : IntGL D.n} {B T W : Set (Vec2 D.n ℝ)} {g : SquareMatrix D.n ℝ} {U : RationalSubspace D.n}
   {b y : Vec2 D.n ℝ}
 
 theorem exists_closed_superset_of_irreducible (ir : D.IsAnalyticallyIrreducible B) (m : b ∈ B) (hSubset35 : B ⊆ D.X) {𝒞 : Set (Set (Vec2 D.n ℝ))} (fin : 𝒞.Finite)
@@ -63,7 +63,7 @@ theorem lower_doubleCoset (γ γ' : IntGL D.n) (h : Lower2 N α) : Lower2 N (cas
   have z : ∀ γ : IntGL D.n, (castMap2 γ).det ≠ 0 := fun γ => (isUnit_det_of_right_inverse (cast_integral_matrix_inv_products γ).1).ne_zero
   exact ⟨hPos13, by rw [det_mul, det_mul]; exact mul_ne_zero (mul_ne_zero (z γ) d) (z γ'), _, _, k γ γ' a,
     (k γ'⁻¹ γ⁻¹ a').trans (congrArg _ inv_doubleCoset_eq.symm)⟩
-theorem map_inv_map_cancel (i : D.EquivariantBasisChanges D α) (U : ShiftedBaseIndex D.n) : (U.map α⁻¹.mulVecLin).map α.mulVecLin = U ∧
+theorem map_inv_map_cancel (i : D.EquivariantBasisChanges D α) (U : RationalSubspace D.n) : (U.map α⁻¹.mulVecLin).map α.mulVecLin = U ∧
     (U.map α.mulVecLin).map α⁻¹.mulVecLin = U := by
   simp only [← Submodule.map_comp, ← mulVecLin_mul, mul_nonsing_inv _ (isUnit_det_of_basisChange i), nonsing_inv_mul _ (isUnit_det_of_basisChange i),
     mulVecLin_one, Submodule.map_id, and_self]

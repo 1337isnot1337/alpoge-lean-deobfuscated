@@ -30,7 +30,7 @@ theorem degree_dependent_hypersurface_bound : DegreeDependentHypersurfaceBound :
   exact h
 
 theorem degree_dependent_log_divisor_bound : DegreeDependentLogDivisorBound :=
-    truncated_bounds_from_place_facts arithmetic_proof_inputs.slot_optional_label_card_le _ _
+    truncated_bounds_from_place_facts arithmetic_proof_inputs.productFormulaProperties _ _
     AtlasAssembly.explicit_atlas_place_bound
 
 end ArithmeticCore.VarietyHeights

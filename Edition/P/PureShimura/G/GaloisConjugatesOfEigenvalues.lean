@@ -19,7 +19,7 @@ open Matrix Polynomial PureShimura2.L PureShimura2.LT.A IntermediateField
 
 theorem mem_of_galois_fixed (K : IntermediateField ℚ ℂ) [FiniteDimensional ℚ K] {c : ℂ} (h : ∀ σ : IsIntegralAutomorph, (∀ y ∈ K, σ y = y) → σ c = c) : c ∈ K :=
   Siegel2.IsKeyConsistent.mem_of_fixed_by_automorphisms5 (Siegel2.F.complex_automorphism_toolkit Siegel2.F.complex_extensions_and_independence) (K := K.toSubfield) (Module.finBasis ℚ K).equivFun.injective.countable h
-theorem galois_mem_degreeBlock {n : ℕ} {U : ShiftedBaseIndex n} {x} (σ : IsIntegralAutomorph) (h : x ∈ degreeBlock U) : S σ x ∈ degreeBlock U :=
+theorem galois_mem_degreeBlock {n : ℕ} {U : RationalSubspace n} {x} (σ : IsIntegralAutomorph) (h : x ∈ degreeBlock U) : S σ x ∈ degreeBlock U :=
   mem_rationalSpan_iff_forall_functional.2 fun φ => mem_rationalSpan_iff_forall_functional.1 h (φ ∘ₗ σ.toRingHom.toRatAlgHom.toLinearMap)
 theorem exists_primitive_elem {D : Datum2} {E} (p : Top.FrameReduction D E) (q : IsLieStructure D.L.c) : ∃ θ : ℂ, IsIntegral ℚ θ ∧
     (∀ b ∈ E, star b = b → ∃ s : ℚ[X], aeval θ s = b) ∧ ∃ ω : SquareMatrix D.n ℚ, (∀ x, ω * ad D.L ℚ x = ad D.L ℚ x * ω) ∧
@@ -81,7 +81,7 @@ theorem rank_and_reduction_of_inputs (r : ℕ) [Fact r.Prime] : ∃ j : PadicAlg
   rw [← map_natCast (algebraMap ℚ_[r] _), norm_algebraMap']
   exact Padic.norm_p_lt_one
 theorem hundred_le_lam {D : Datum2} {U E} (q : IsLieStructure D.L.c) (f : Top.CoordDual D U) (p : Top.FrameReduction D E) (r : ℕ) [Fact r.Prime]
-    (exists_iterated_contraction : Top.IteratedContraction r (Module.finrank ℚ U) E) : SourceHypotheses.ContainsSpecialLinear2 D r U := by
+    (exists_iterated_contraction : Top.IteratedContraction r (Module.finrank ℚ U) E) : SourceHypotheses.CentralizerWitnessesForSeparableAdjoints D r U := by
   obtain ⟨θ, it, t1, ω, hOmegaBasis, hOmegaSpec, weights⟩ := exists_primitive_elem p q
   obtain ⟨j, hj⟩ := rank_and_reduction_of_inputs r
   refine q.hundred_le_lam (k := PadicAlgCl r) f.2 f.1 hOmegaBasis (minpoly.irreducible it).separable hOmegaSpec fun μ v v0 e g g1 g2 α z => ?_

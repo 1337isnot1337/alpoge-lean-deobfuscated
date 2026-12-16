@@ -16,7 +16,7 @@ namespace PureShimura2.LT.A
 open Matrix PureShimura2.L PureShimura2.Lie Complex
 open NormedSpace (exp)
 variable {n m r : ℕ} {L : LieLattice2 n} {L' : LieLattice2 m} {E : IntermediateField ℚ ℂ} {A : Matrix (Fin r) (Fin r) ℤ} {J : Vec2 n ℝ}
-  {J' : Vec2 m ℝ} {U : ShiftedBaseIndex n}
+  {J' : Vec2 m ℝ} {U : RationalSubspace n}
 
 theorem ofReal_mem_rationalSpan_iff {y : Vec2 n ℝ} : permutationTags y ∈ degreeBlock U ↔ y ∈ project2 U :=
   ⟨fun a => mem_real_span_iff_rho_add_central.2 fun φ => mem_rationalSpan_iff_forall_functional.1 a (φ ∘ₗ reLm.restrictScalars ℚ),
@@ -177,7 +177,7 @@ theorem exists_reduced_subdomain (h : J ∈ periodPoints2 L) (P : RationalSlTwoF
     rintro W w _ ⟨x, a, rfl⟩ _ ⟨y, b, rfl⟩
     exact ⟨_, w x a y b, hm x y⟩
   have hMemOfMulVecMemMap : ∀ (W : Submodule ℂ (Vec2 m ℂ)) x, intToComplex φ *ᵥ x ∈ W.map (intToComplex φ).mulVecLin → x ∈ W := fun W x ⟨y, a, b⟩ => inj b ▸ a
-  have hMemTop : ∀ x, x ∈ degreeBlock (⊤ : ShiftedBaseIndex m) := fun x => mem_rationalSpan_iff_forall_functional.2 fun _ => trivial
+  have hMemTop : ∀ x, x ∈ degreeBlock (⊤ : RationalSubspace m) := fun x => mem_rationalSpan_iff_forall_functional.2 fun _ => trivial
   let P' : RationalSlTwoFrame L' J' E A ⊤ := ⟨ψ ∘ P.e, ψ ∘ P.f, P.c, P.μ, P.isActiveSlot, fun i => ⟨fun z => t.e0 i ((hMulVecPsiBasis i).symm.trans
       ((congrArg _ z).trans (mulVec_zero _))), fun k => ⟨hPsiAux6 _ (t.hMemSmul i) k, hPsiAux6 _ (t.hMem54 i) k⟩,
       (hPsiAction powAct _).trans ((congrArg ψ (t.isFormula_set_eq i)).trans (map_smul _ _ _))⟩, fun i j => ⟨(inj (show _ *ᵥ B L' (B L' (ψ _) (ψ _)) (ψ _) = _ *ᵥ _ • ψ _ by

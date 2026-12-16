@@ -24,7 +24,7 @@ open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 open PureShimura2.scaleFactor5 (certificateBoxes)
 open Siegel2.F (coordForm embed2)
 variable {D : Datum2} {Γ Γ' : Subgroup (IntGL D.n)} {M N k j : ℕ} {f : Vec2 D.n ℝ → ℂ} {g g' : SquareMatrix D.n ℝ} {β γ δ : IntGL D.n}
-  {x y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} {B : Set (Vec2 D.n ℝ)}
+  {x y : Vec2 D.n ℝ} {U : RationalSubspace D.n} {B : Set (Vec2 D.n ℝ)}
 
 theorem inducedMap (D : Datum2) (Γ : Subgroup (IntGL D.n)) : IsGradedFunctionAlgebra (modularFormSet D Γ) :=
   ⟨fun c => ⟨(relMatrix D).algebraMap_mem c, fun _ _ _ _ => by rw [pow_zero, one_mul]⟩,

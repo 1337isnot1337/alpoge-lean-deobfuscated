@@ -23,7 +23,7 @@ variable (Y P) in
 def UniformResiduesBelowDepth (e : μ → κ →₀ ℕ) (y : κ → ℂ) (l : ι) (v : ι → μ → ℂ) : Prop := (∀ w, Y w → (∃ i, ¬E e (v i) w = 0) ∧
   ∀ i (s : ℂ), s * E e (v l) w = E e (v i) w → E e (v l) w = 0 ∨ ev (w, s) (P i l) = 0) ∧ E e (v l) y = 1
 section
-variable (adjugateTracePairing : complexEquivalenceExtension) (b : ContainsSpecialLinear2 R) (n : Fintype.card κ ≤ R) (d : coeffBound2 R Y) (p : ∀ i l, productCoeff R (P i l))
+variable (adjugateTracePairing : complexEquivalenceExtension) (b : ScaleAtLeast65536 R) (n : Fintype.card κ ≤ R) (d : coeffBound2 R Y) (p : ∀ i l, productCoeff R (P i l))
 include adjugateTracePairing b n d p
 theorem dist2 : coeffBound2 (A 9 R) fun a : Unit × (κ → ℂ) => Y a.2 ∧ ∀ i l, ∃ t : ℂ, ¬ev (a.2, t) (P i l) = 0 := by
   have := equivalenceExtension.hcLe3 adjugateTracePairing b

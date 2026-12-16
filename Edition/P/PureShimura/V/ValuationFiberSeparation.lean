@@ -18,7 +18,7 @@ open Siegel2.F (embed2)
 attribute [local irreducible] PureShimuraBounds2.A GrowthBounds.E
 open PureShimuraBounds2.EffectiveResidueSeparation (Place2)
 variable {D : Datum2} {C : D.ThetaFamilyData} {ζ : ℂ} {c₀ : Fin (C.r 3)}
-theorem valuation_separates_slots (hm : SlotPermutationRigidity) (bound_of_combined_polynomial_families : PureShimuraBounds2.EffectiveResidueSeparation.PolynomialGrowthBound2) (hz : zFamily C ζ) (m : ℕ) (G : ControlAssignment (Option (Option (Fin (C.r 3))))) {Z : ℕ} (hSpecialLinear8 : GrowthBounds.ContainsSpecialLinear2 Z)
+theorem valuation_separates_slots (hm : SlotPermutationRigidity) (bound_of_combined_polynomial_families : PureShimuraBounds2.EffectiveResidueSeparation.PolynomialGrowthBound2) (hz : zFamily C ζ) (m : ℕ) (G : ControlAssignment (Option (Option (Fin (C.r 3))))) {Z : ℕ} (hSpecialLinear8 : GrowthBounds.ScaleAtLeast65536 Z)
     (l1 : G.n ≤ Z) (routing_lower_bound : G.M ≤ Z) (exists_singleton_norm_lower_bound : m ≤ Z) (hRLeZ3 : C.r 3 ≤ Z) (int : ∀ i, PureShimuraBounds2.EffectiveResidueSeparation.Condition G.x (G.M * G.ξ i) Z) (g1 : G.j (G.ξ (some none)) = ζ)
     (hG : ∀ s : _ → ℂ, s (some none) = ζ → (∀ f : MvPolynomial _ ℤ, aeval G.ξ f = 0 → aeval s f = 0) →
       ∃ x ∈ D.X, C.θ 3 x c₀ ≠ 0 ∧ ∀ o, s (some o) = zetaThetaCoord C ζ c₀ x o) : ∀ Y (Λ : Σ l, BoxOutputIndex C ζ m l Y), 2 ≤ Y →
@@ -95,7 +95,7 @@ theorem valuation_separates_slots (hm : SlotPermutationRigidity) (bound_of_combi
 theorem effective_stabilizer_bounds_assembly : PureShimuraBounds2.EffectiveResidueSeparation.residueSeparationFromInputs := by
   intro hFactorEq _ hHeightGap bound_of_combined_polynomial_families eqn hm D C ζ hz m R hCentralizer hAux l Y Λ hY x a c₀ b
   classical
-  have hSpecialLinear8 : GrowthBounds.ContainsSpecialLinear2 R := hCentralizer.1
+  have hSpecialLinear8 : GrowthBounds.ScaleAtLeast65536 R := hCentralizer.1
   have hCentralizerProp := hCentralizer.2.1
   have key : ∀ T : C.𝒯 3, ∃ N : ℕ, 0 < N ∧ N ≤ 2 ^ Y ^ GrowthBounds.E 1 (GrowthBounds.E 2 (GrowthBounds.E ((0 + R + 9) * (R + 1)) R)) ∧
       ∀ O : ValuationSubring ℂ, O.valuation (N : ℂ) = 1 → (∀ c, embed2 (C.θ 3) c₀ x c ∈ O) →

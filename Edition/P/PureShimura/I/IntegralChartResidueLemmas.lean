@@ -102,7 +102,7 @@ theorem PullsBackSolutions.projective_chart_result_of_embedding {c a : GaussianR
   fun x y E o => (h x y E o).elim fun _ o => k _ _ _ o
 theorem hCompact2 {a : GaussianRayAgreement w C s 3} {i f} (c : ThetaRatioCoordinates a i f) {x y E} (o : a.On2 x y E) : CoordinateFamily C y fun j => x (f j) :=
   (funext (c x y E o).2).symm ▸ CoordinateFamily.of_dist_le2 (c x y E o).1.1 (c x y E o).1.2.1
-structure HasBoundedFrameCover (𝒢 : Set (GlobalChartModel C s K N)) (𝔱 : ShiftedBaseIndex D.n) (𝒜 : Set (GaussianRayAgreement w C s 3)) : Prop where
+structure HasBoundedFrameCover (𝒢 : Set (GlobalChartModel C s K N)) (𝔱 : RationalSubspace D.n) (𝒜 : Set (GaussianRayAgreement w C s 3)) : Prop where
   all : ∀ a ∈ 𝒜, ∀ x, ∃ y E, a.On2 x y E
   dom : ∀ a ∈ 𝒜, IsDomain (a.R ⧸ Ideal.span {(p : a.R)})
   projective_chart_result_of_embedding : ∀ a ∈ 𝒜, ∃ i f, ThetaRatioCoordinates a i f
@@ -117,7 +117,7 @@ structure HasBoundedFrameCover (𝒢 : Set (GlobalChartModel C s K N)) (𝔱 : S
   ord : ∃ a ∈ 𝒜, ∃ g ∈ 𝒢, ∃ ι φ δ j, LiftsSolutions a g ι ∧ Lift a φ ∧ IsBoundedIsogeny D D (p ^ j) δ ∧ (∀ t ∈ 𝔱, δ *ᵥ t = t) ∧
     ∀ x y E, a.On2 x y E → ∃ γ ∈ D.level2 3, ∃ E', a.On2 (x.comp φ) (translateWitt δ (act2 γ y)) E'
   exists_int_lift_of_reduction : ∀ a ∈ 𝒜, ∀ x : a.R →+* ResidueField w.V, ∃ x' : a.R →+* w.V, (residue w.V).comp x' = x
-variable {𝒢 : Set (GlobalChartModel C s K N)} {𝔱 : ShiftedBaseIndex D.n} {𝒜 : Set (GaussianRayAgreement w C s 3)} (A : HasBoundedFrameCover 𝒢 𝔱 𝒜) {a : GaussianRayAgreement w C s 3} (ha : a ∈ 𝒜)
+variable {𝒢 : Set (GlobalChartModel C s K N)} {𝔱 : RationalSubspace D.n} {𝒜 : Set (GaussianRayAgreement w C s 3)} (A : HasBoundedFrameCover 𝒢 𝔱 𝒜) {a : GaussianRayAgreement w C s 3} (ha : a ∈ 𝒜)
 include A ha
 theorem HasBoundedFrameCover.growthBound_scale {r : a.R} (n : ¬ (p : a.R) ∣ r) : ∃ x y E, a.On2 x y E ∧ w.V.valuation (x r) = 1 := by
   haveI := A.dom a ha

@@ -12,15 +12,15 @@ namespace MixedShimura2.periodMatrix3
 open Siegel2 ZilberPink3 GrowthBounds
 open GrowthBounds.U (ack_le_ack_succ_of_le)
 
-theorem tower_bound_add_three {m x k n a : ℕ} (boxFinset : ContainsSpecialLinear2 x) (hn : U.A m x k n) (h : U.A m x k a) : U.A m x (k + 3) (E n a) :=
+theorem tower_bound_add_three {m x k n a : ℕ} (boxFinset : ScaleAtLeast65536 x) (hn : U.A m x k n) (h : U.A m x k a) : U.A m x (k + 3) (E n a) :=
   (U.E_le_ack_five2 n a).trans (U.A.toSubmodule2 boxFinset (Le.add (Le.pairSub h) (Le.mul Le.discriminant_estimates_le_bound (Le.pairSub hn)))).ack_step
-theorem card_coordIndex_tower_bound {m x k g r M : ℕ} (boxFinset : ContainsSpecialLinear2 x) (hg : U.A m x k g) (hr : U.A m x k r) (hM : U.A m x k M) :
+theorem card_coordIndex_tower_bound {m x k g r M : ℕ} (boxFinset : ScaleAtLeast65536 x) (hg : U.A m x k g) (hr : U.A m x k r) (hM : U.A m x k M) :
     U.A m x (k + 2) (Fintype.card (PreservesUpper g r M)) := (ZilberPink3.ProjectiveTransfer.card_coords_le g r M).trans (U.A.toSubmodule2 boxFinset (Le.mul
       (Le.add (Le.mul (Le.pairSub hr) (Le.pairSub hr)) Le.discriminant_estimates_le_bound) (Le.pow (Le.pairSub hM) (Le.add (Le.pairSub hg) (Le.pairSub hg)))))
 
 theorem vanishing_witness_ack_bound (lm : ∀ g M, logT 7 g M → RationalPeriodMap g M ∧ wronskianDet2 g M) (eq : BoundedThetaChartEquations) (z : LiftedFinitenessCount) (hFixedPair : partitionValue) (key : KeyVanishingStatement) {g r M : ℕ} (lv : logT 9 g M)
     (e : ℕ) (V : Set (CoordinateFamily (g + r))) (hV : IsIrreducibleClosed M V) (he : CoordinateRelationDegreeBound (co M) (complexDimension2 M V) e V) : VanishingWitness M (ack 6 (e + (M + r) + 40)) V := by
-  have boxFinset : ContainsSpecialLinear2 (e + (M + r)) := lv.large_level.mono (by omega)
+  have boxFinset : ScaleAtLeast65536 (e + (M + r)) := lv.large_level.mono (by omega)
   have hGenusLe3 := lv.le_bound
   have heBound : ∀ {k}, U.A 0 (e + (M + r)) k e := U.A.pairSub (by omega)
   have xM : ∀ {k}, U.A 0 (e + (M + r)) k M := U.A.pairSub (by omega)
@@ -60,7 +60,7 @@ theorem maskAssignment_key_statement (l : auxiliaryForms) (fb : factorization3) 
   intro lm eq dg z hFixedPair key hLevel g M lv r δ V hV
   obtain ⟨bM, hbM, s⟩ := auxInput4 g M lv
   have hGenusLe3 := lv.le_bound
-  have boxFinset : ContainsSpecialLinear2 (M + r) := bM.mono (Nat.le_add_right _ _)
+  have boxFinset : ScaleAtLeast65536 (M + r) := bM.mono (Nat.le_add_right _ _)
   obtain ⟨D, e, hBound, d2⟩ := exists_bounded_reindexed_data (r := r) l fb (lm g M hbM).1 (boxFinset.E 95)
     ⟨E_mono 95 (Nat.le_add_right _ _), le_E_of_le 95 (Nat.add_le_add_right hGenusLe3 r)⟩
   have hE1 := (boxFinset.E 95).E 1
@@ -75,13 +75,13 @@ theorem maskAssignment_key_statement (l : auxiliaryForms) (fb : factorization3) 
   rw [E_comp, E_comp, add_assoc δ]
   clear t d hE1 hBound
   generalize M + r = x at boxFinset ⊢
-  have it : ∀ y, ContainsSpecialLinear2 y → x ≤ y → ∀ n, U.A 1 y (7 * n) ((fun e => E 1 (ack 6 (E 1 e + x + 40)))^[n] y) := fun y hy my n => by
+  have it : ∀ y, ScaleAtLeast65536 y → x ≤ y → ∀ n, U.A 1 y (7 * n) ((fun e => E 1 (ack 6 (E 1 e + x + 40)))^[n] y) := fun y hy my n => by
     induction n with
     | zero => exact U.A.pairSub le_rfl
     | succ n ih =>
       rw [Function.iterate_succ_apply']
       exact U.A.hKPow hy (U.A.toSubmodule2 hy (Le.add (Le.add (Le.pairSub (U.A.hKPow hy ih)) (Le.pairSub (U.A.pairSub my))) Le.discriminant_estimates_le_bound)).ack_step
-  have hSpecial : ContainsSpecialLinear2 (δ + x) := boxFinset.mono (Nat.le_add_left _ _)
+  have hSpecial : ScaleAtLeast65536 (δ + x) := boxFinset.mono (Nat.le_add_left _ _)
   have hBound2 : U.A 0 (δ + x) 3 (E (31 + 1 + 95) x) :=
     tower_bound_add_three hSpecial (U.A.pairSub (le_trans (by norm_num) hSpecial)) (U.A.pairSub (Nat.le_add_left _ _))
   have lb := le_E (31 + 1 + 95) x

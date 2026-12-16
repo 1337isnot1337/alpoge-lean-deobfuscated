@@ -27,12 +27,12 @@ theorem height_bound_of_growth_and_placement {V : Type} [AddCommGroup V] [Module
   (Submodule.span_le (p := (Submodule.span ℚ S).comap φ)).2 (fun y v => by
     have := (Submodule.span ℚ S).smul_mem (b.factorial : ℚ)⁻¹ (Submodule.subset_span (h y v))
     rwa [inv_smul_smul₀ (Nat.cast_ne_zero.2 b.factorial_ne_zero)] at this) u
-theorem heightAtMost_sum_mul {k : ℕ} {y z : Vec2 n ℚ} (hContainsSL3 : GrowthBounds.ContainsSpecialLinear2 R) (l : n ≤ R) (h : HeightAtMost2 R y) (h' : ∀ i, PureShimuraBounds2.HeightAtMost2 (E k R) (z i)) :
+theorem heightAtMost_sum_mul {k : ℕ} {y z : Vec2 n ℚ} (hContainsSL3 : GrowthBounds.ScaleAtLeast65536 R) (l : n ≤ R) (h : HeightAtMost2 R y) (h' : ∀ i, PureShimuraBounds2.HeightAtMost2 (E k R) (z i)) :
     PureShimuraBounds2.HeightAtMost2 (E (k + 1) R) (∑ i, y i * z i) :=
   heightAtMost_mono (heightAtMost_sum (B := R * E k R) _ fun i => heightAtMost_mul (h i) (h' i)) (GrowthBounds.le_E_succ_of_Le hContainsSL3 (.pow (.add (.mul (.pairSub (GrowthBounds.le_E k R)) (.pairSub le_rfl))
     (.mul (.pairSub (GrowthBounds.le_E k R)) (.pairSub le_rfl))) (.pairSub ((Finset.card_fin n).trans_le (GrowthBounds.le_E_of_le k l)))))
 
-variable {D : ActionCompatibilityData n} {μ₀ : Vec2 n ℂ} {B : MixedDatum g} {𝔲 : MixedShimura2.Sub r} {e : CoordinateRankEmbedding D μ₀ r B 𝔲} {U : ShiftedBaseIndex n}
+variable {D : ActionCompatibilityData n} {μ₀ : Vec2 n ℂ} {B : MixedDatum g} {𝔲 : MixedShimura2.Sub r} {e : CoordinateRankEmbedding D μ₀ r B 𝔲} {U : RationalSubspace n}
 theorem induced_lie_size_le (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) (s : separatedImageBound e R) (lie : ∀ x ∈ U, ∀ y ∈ U, ad D.L ℚ x *ᵥ y ∈ U) (sp : U ≤ Submodule.span ℚ {x ∈ U | HeightAtMost2 R x})
     (l : (E 1 R).factorial * E 1 R ≤ N) : MixedShimura2.SizeAtMost2 (e.hLabelCoord U).1 N := ⟨1, fun _ => one_mulVec _, fun A h => by
   obtain ⟨x, u, rfl⟩ : A ∈ U.map e.ρ := (LieSubalgebra.lieSpan_le (K := ⟨U.map e.ρ, by
@@ -48,7 +48,7 @@ theorem induced_lie_size_le (algebraic_height_properties : PureShimuraBounds2.K.
   exact Matrix.ext fun u v => (hk (u, v)).1⟩
 theorem bounded_span_induced (a : OptimalSubvarietyInputs) (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) (li : PureShimuraBounds2.B.GaloisAnnihilatorHeightBound) (s : separatedImageBound e R) (sp : U ≤ Submodule.span ℚ {x ∈ U | HeightAtMost2 R x}) :
     LinearGroup.SpannedByBounded (e.hLabelCoord U).2 (E 5 R) := by
-  have hContainsSL3 : GrowthBounds.ContainsSpecialLinear2 R := s.2.2.1.1.1
+  have hContainsSL3 : GrowthBounds.ScaleAtLeast65536 R := s.2.2.1.1.1
   have hGLeR : g ≤ R := le_self_add.trans s.2.1
   have cd : Fintype.card (Siegel2.SymplecticIndex g × Siegel2.SymplecticIndex g) ≤ E 1 R := by
     simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
@@ -87,7 +87,7 @@ theorem bounded_span_induced (a : OptimalSubvarietyInputs) (algebraic_height_pro
 theorem size_bound_sup_closure_holds (a : OptimalSubvarietyInputs) (l1 : SpecialSubvarietyAxioms) (hLieInput2 : embeddingDomainCorrespondence) (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) (li : PureShimuraBounds2.B.GaloisAnnihilatorHeightBound) (scaleChain : PureShimuraBounds2.Ackermann2.uniformAuxiliaryGeneratorBound) {F : ℕ → ℕ} (G : PureShimuraBounds2.MonotoneWithAckermannLowerBound F) :
     sizeBoundSupClosure (PureShimuraBounds2.hxPolar F) := by
   rintro n D μ₀ p g r B 𝔲 e R U hUProp lie sp ⟨μ, m⟩
-  have hContainsSL3 : PureShimuraBounds2.ContainsSpecialLinear2 R := hUProp.2.2.1.1.1
+  have hContainsSL3 : PureShimuraBounds2.ScaleAtLeast65536 R := hUProp.2.2.1.1.1
   have no := (((l1 g r B).2 _ _).1 ((hLieInput2 n D μ₀ p g r B 𝔲 e).2.2.1 U lie μ m).1).1
   have hFormulaPart := hUProp.2.2.1.2.2.1
   obtain ⟨c, cl, hc⟩ := scaleChain B.E R hContainsSL3 ⟨hFormulaPart.2.1.1, fun i j k => Int.ofNat_le.1 ((Int.natCast_natAbs _).trans_le (hFormulaPart.2.1.2 i j k))⟩

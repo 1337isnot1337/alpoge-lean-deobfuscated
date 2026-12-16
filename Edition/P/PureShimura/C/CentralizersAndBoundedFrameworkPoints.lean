@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimura2.GeometricPointStabilizers.R
 open Matrix Module PureShimura2.L PureShimura2.LinearGroup PureShimura2.E PureShimura2.E.Estimates31 Siegel2.FrobeniusProjectiveFiltration
 open Top (CoordDual boundedSubspaceWithPrime)
-variable {D D' D'' : Datum2} {U V W Z : ShiftedBaseIndex D.n} {x y : Vec2 D.n ℝ} {N N' : ℕ} {t : Vec2 D.n ℤ}
+variable {D D' D'' : Datum2} {U V W Z : RationalSubspace D.n} {x y : Vec2 D.n ℝ} {N N' : ℕ} {t : Vec2 D.n ℤ}
 
 theorem exists_uniform_bound_of_finite {ι : Type} {s : Set ι} (h : s.Finite) {P : ι → ℕ → Prop} (k : ∀ a ∈ s, ∃ c, P a c) : ∃ c, ∀ a ∈ s, ∃ c' ≤ c, P a c' := by
   choose! f hf using k

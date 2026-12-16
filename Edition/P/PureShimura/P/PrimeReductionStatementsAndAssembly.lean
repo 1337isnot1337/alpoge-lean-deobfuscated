@@ -19,8 +19,8 @@ open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContractio
 open hEAux7 (Val RationalPeriodMap Place2 Condition productCoeff RootDecomposition)
 open hPowDiv2 (hMem8 hasBoundedRepresentationData)
 open PureShimura2.Top (IsVariableOrZero boundedSubspaceWithPrime)
-def strongSegmentCondition (mm : ℕ) {D : Datum2} (C : D.ThetaFamilyData) (y : Vec2 D.n ℝ) (U : ShiftedBaseIndex D.n) (t : Vec2 D.n ℤ) {p : ℕ} (v : RulePiece p) (E : ℕ) (x : Vec2 D.n ℝ) (w : ℕ → IntGL D.n)
-    (𝔱 : ShiftedBaseIndex D.n) (δ₀ : SquareMatrix D.n ℚ) : Prop := 3 < p ∧ ∃ r₀ γ c e δ, C.GaloisCompatibleData v.σ y y γ ∧ SourceHypotheses.shareChannel C v r₀ y γ c E e x w 𝔱 δ₀ δ ∧
+def strongSegmentCondition (mm : ℕ) {D : Datum2} (C : D.ThetaFamilyData) (y : Vec2 D.n ℝ) (U : RationalSubspace D.n) (t : Vec2 D.n ℤ) {p : ℕ} (v : RulePiece p) (E : ℕ) (x : Vec2 D.n ℝ) (w : ℕ → IntGL D.n)
+    (𝔱 : RationalSubspace D.n) (δ₀ : SquareMatrix D.n ℚ) : Prop := 3 < p ∧ ∃ r₀ γ c e δ, C.GaloisCompatibleData v.σ y y γ ∧ SourceHypotheses.shareChannel C v r₀ y γ c E e x w 𝔱 δ₀ δ ∧
   PureShimuraBounds2.QuantitativeReduction.segmentLocalData mm p E (toFamily2 D U ⊔ hScaledBound D U t) t y x γ w 𝔱
 def boundedTorusElementStatement (mm : ℕ) : Prop := ∀ D : Datum2, ∃ c : ℕ, ∀ 𝔱 x B a f d, D.IsAdmissibleExtension 𝔱 x → SemisimpleElementData D 𝔱 B a f d → 0 < mm → ∃ d', 0 < d' ∧ d' ≤ (B + 2) ^ c ∧
   ∀ (l : ℕ) [Fact l.Prime] (N : ℕ), ¬ l ∣ d' → 0 < N → N.Coprime l → ∃ (s : SquareMatrix D.n ℚ) (q : ℕ) (A : SquareMatrix D.n ℤ), D.Hom D s ∧
@@ -28,10 +28,10 @@ def boundedTorusElementStatement (mm : ℕ) : Prop := ∀ D : Datum2, ∃ c : �
       s ∈ Algebra.adjoin ℚ {ad D.L ℚ (matrixCentralizer a)} ∧ UniformPowerComparison 0 ⊤ (hsCompat l 𝔱) (proj_mul_centralizer_eq_mul_proj (s ^ mm))
 variable (S : Scheme2)
 namespace hTwoLeShift.N
-def HasPrimeLocalData {D : Datum2} (C : D.ThetaFamilyData) (y : Vec2 D.n ℝ) (U : ShiftedBaseIndex D.n) (t : Vec2 D.n ℤ) {p : ℕ} (v : RulePiece p) (E : ℕ) (x : Vec2 D.n ℝ) (w : ℕ → IntGL D.n)
-    (𝔱 : ShiftedBaseIndex D.n) (δ₀ : SquareMatrix D.n ℚ) : Prop := 3 < p ∧ ∃ r₀ γ c e δ, C.GaloisCompatibleData v.σ y y γ ∧ SourceHypotheses.shareChannel C v r₀ y γ c E e x w 𝔱 δ₀ δ ∧
+def HasPrimeLocalData {D : Datum2} (C : D.ThetaFamilyData) (y : Vec2 D.n ℝ) (U : RationalSubspace D.n) (t : Vec2 D.n ℤ) {p : ℕ} (v : RulePiece p) (E : ℕ) (x : Vec2 D.n ℝ) (w : ℕ → IntGL D.n)
+    (𝔱 : RationalSubspace D.n) (δ₀ : SquareMatrix D.n ℚ) : Prop := 3 < p ∧ ∃ r₀ γ c e δ, C.GaloisCompatibleData v.σ y y γ ∧ SourceHypotheses.shareChannel C v r₀ y γ c E e x w 𝔱 δ₀ δ ∧
   PureShimuraBounds2.EffectiveBounds3.subspaceAndVectorPreservation p (toFamily2 D U ⊔ hScaledBound D U t) t y x w 𝔱
-def SchemeClass {D : Datum2} {C : D.ThetaFamilyData} {k y} (R : CompatibleLAdicSystem C k y) (U : ShiftedBaseIndex D.n) (t : Vec2 D.n ℤ) (e : SquareMatrix D.n ℂ) (K : ComplexSubfield) (N : ℕ) (s : hgLe2 k) : Prop :=
+def SchemeClass {D : Datum2} {C : D.ThetaFamilyData} {k y} (R : CompatibleLAdicSystem C k y) (U : RationalSubspace D.n) (t : Vec2 D.n ℤ) (e : SquareMatrix D.n ℂ) (K : ComplexSubfield) (N : ℕ) (s : hgLe2 k) : Prop :=
   0 < N ∧ ∀ p (v : RulePiece p) (σ : hgLe2 k) E x w 𝔱 δ₀, v.σ = σ → ¬ p ∣ N → R.natSmulCancels N σ s → HasPrimeLocalData C y U t v E x w 𝔱 δ₀ → GaloisCompatibility D.L e (intervalProjection2 e 𝔱) K
 def ZetaTheory : Prop := ForAllMinimalIdeals S fun _ D _ k _ R U t _ => ∀ e (K : ComplexSubfield) (G₀ : Subgroup (hgLe2 k)), IsEquivariantEmbedding D U e → FiniteDimensional ℚ K → G₀.index ≠ 0 →
   ∃ N, ∃ s ∈ G₀, SchemeClass R U t e K N s
@@ -60,7 +60,7 @@ namespace PureShimuraBounds2.Setup6
 open PureShimura2 EffectiveLieBound
 open PureShimura2.Top (boundedSubspaceWithPrime)
 open hPowDiv2 (hasBoundedRepresentationData)
-variable (S : Scheme2) (D D' : Datum2) (U₀ : ShiftedBaseIndex D.n) (m f R : ℕ)
+variable (S : Scheme2) (D D' : Datum2) (U₀ : RationalSubspace D.n) (m f R : ℕ)
 def primeReductionWitness := witnessRelation fun h : boundedPrimeReductionStatement S m ∧ boundedSubspaceWithPrime D U₀ ∧ hasBoundedRepresentationData D => h.1 D U₀ h.2.1 h.2.2
 def torusElementWitness := rowSchedule fun h : boundedTorusElementStatement m => h D
 def galoisComparisonWitness := rowSchedule fun h : galoisImageComparisonStatement S m => h D

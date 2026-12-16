@@ -13,9 +13,9 @@ noncomputable section
 namespace PureShimura2.TangentSymplecticCorrespondence.Q
 open Matrix Complex PureShimura2.LatticeModel PureShimura2.L Filter Topology
 open NormedSpace (exp)
-variable {D : Datum2} {x y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} {t : Vec2 D.n ℤ} {a b : Vec2 D.n ℂ}
+variable {D : Datum2} {x y : Vec2 D.n ℝ} {U : RationalSubspace D.n} {t : Vec2 D.n ℤ} {a b : Vec2 D.n ℂ}
 
-def adKernelInvariantSubmodule (U : ShiftedBaseIndex D.n) (t : Vec2 D.n ℤ) (y : Vec2 D.n ℝ) : Submodule ℂ (Vec2 D.n ℂ) :=
+def adKernelInvariantSubmodule (U : RationalSubspace D.n) (t : Vec2 D.n ℤ) (y : Vec2 D.n ℝ) : Submodule ℂ (Vec2 D.n ℂ) :=
   LinearMap.ker (ad D.L ℂ (permutationTags (countable_algebraicClosure_rat (matrixCentralizer t)))).mulVecLin ⊓
   ⨅ x ∈ D.scheme_bound_of_auxiliary_inputs U y, (degreeBlock U).comap (D.pm x).mulVecLin
 theorem mem_partialHom_iff : a ∈ adKernelInvariantSubmodule U t y ↔ ad D.L ℂ (permutationTags (countable_algebraicClosure_rat (matrixCentralizer t))) *ᵥ a = 0 ∧ ∀ x ∈ D.scheme_bound_of_auxiliary_inputs U y, D.pm x *ᵥ a ∈ degreeBlock U := by simp [adKernelInvariantSubmodule]
@@ -145,7 +145,7 @@ theorem curve_point_gives_solution (G : GeneralPosition2 D U t y) : ∃ b ∈ pr
   have s := realSpan_isSub hPointCondition
   have hAdCube : ad D.L ℝ y ^ 3 = -ad D.L ℝ y := (connectedComponentIn_subset _ _ m).1
   obtain ⟨u, n, v, v1, k, k1_2, hVectorSpec, e⟩ := (((eventually_and_frequently_ad_kernel_proj _ i c (a := ⟨_, cast_mem_realSpan a1⟩) fun z e => (p z).2 (realSpan_le_realSpan_iff.2
-    (show (⊥ : ShiftedBaseIndex D.n).comap (ad D.L ℚ a).mulVecLin ≤ U from a2) (mem_realSpan_comap_iff.2 (by
+    (show (⊥ : RationalSubspace D.n).comap (ad D.L ℚ a).mulVecLin ≤ U from a2) (mem_realSpan_comap_iff.2 (by
       rw [← ad_rat_cast_real, e]; exact zero_mem _)))).2 _).and_eventually (eventually_exp_orbit m s my)).exists
   obtain ⟨⟨b, hBMem, hBKer⟩, n1, hBSpec⟩ := (((eventually_and_frequently_ad_kernel_proj (project2 U ⊓ LinearMap.ker (ad D.L ℝ y).mulVecLin) (π := -ad D.L ℝ y ^ 2) (by
     linear_combination (norm := noncomm_ring) hAdCube * ad D.L ℝ y) (fun k e => (Commute.pow_left (sub_eq_zero.1

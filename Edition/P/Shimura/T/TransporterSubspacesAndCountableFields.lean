@@ -16,17 +16,17 @@ open Siegel2 (NonzeroScalarProportional)
 open MixedShimura2 (EventuallyOnPositiveMultiples.mono EventuallyOnPositiveMultiples.conj2)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
-def norm2 (D : Datum2) (U W : ShiftedBaseIndex D.n) : ShiftedBaseIndex D.n where
+def norm2 (D : Datum2) (U W : RationalSubspace D.n) : RationalSubspace D.n where
   carrier := {a | ∀ x ∈ U, ad D.L ℚ a *ᵥ x ∈ W}
   add_mem' := fun a b x u => by rw [ad_add, add_mulVec]; exact add_mem (a x u) (b x u)
   zero_mem' := fun x _ => by rw [ad_zero, zero_mulVec]; exact zero_mem _
   smul_mem' := fun c _ a x u => by rw [ad_smul, smul_mulVec]; exact W.smul_mem c (a x u)
-theorem mem_realSpan_transporter_iff {D : Datum2} {U W : ShiftedBaseIndex D.n} {y : Vec2 D.n ℝ} : y ∈ project2 (norm2 D U W) ↔ ∀ x ∈ U, ad D.L ℝ y *ᵥ countable_algebraicClosure_rat x ∈ project2 W := by
+theorem mem_realSpan_transporter_iff {D : Datum2} {U W : RationalSubspace D.n} {y : Vec2 D.n ℝ} : y ∈ project2 (norm2 D U W) ↔ ∀ x ∈ U, ad D.L ℝ y *ᵥ countable_algebraicClosure_rat x ∈ project2 W := by
   simp only [mem_real_span_iff_rho_add_central, functional_comp_ad_mulVec]
   exact ⟨fun h x u φ => h φ x u, fun h φ x u => h x u φ⟩
-theorem transporter_sub_of_le {D : Datum2} {U W : ShiftedBaseIndex D.n} (h : W ≤ U) : D.Sub (norm2 D U W) := fun a u b v x w => by
+theorem transporter_sub_of_le {D : Datum2} {U W : RationalSubspace D.n} (h : W ≤ U) : D.Sub (norm2 D U W) := fun a u b v x w => by
   rw [ad_bracket_eq_commutator, sub_mulVec, ← mulVec_mulVec, ← mulVec_mulVec]; exact sub_mem (u _ (h (v x w))) (v _ (h (u x w)))
-theorem exists_sub_pullback_condition {E E₂ : Datum2} {f f' : Fin E.n → Fin E₂.n} (i : L.LayeredIndex E₂ E f) (i' : L.LayeredIndex E₂ E f') {U : ShiftedBaseIndex E.n} (s : E.Sub U) (t : Vec2 E.n ℤ) :
+theorem exists_sub_pullback_condition {E E₂ : Datum2} {f f' : Fin E.n → Fin E₂.n} (i : L.LayeredIndex E₂ E f) (i' : L.LayeredIndex E₂ E f') {U : RationalSubspace E.n} (s : E.Sub U) (t : Vec2 E.n ℤ) :
     ∃ G, E₂.Sub G ∧ ∀ z, z ∈ project2 G ↔ (∀ x ∈ U, ad E.L ℝ (z ∘ f) *ᵥ countable_algebraicClosure_rat x ∈ project2 U) ∧ z ∘ f' - z ∘ f ∈ project2 U ∧
       ∀ a ∈ U, ad E.L ℚ a *ᵥ matrixCentralizer t = 0 → LinearGroup.IsKilledByAd E (z ∘ f') a := by
   let C := U ⊓ norm2 E (Submodule.span ℚ {matrixCentralizer t}) ⊥

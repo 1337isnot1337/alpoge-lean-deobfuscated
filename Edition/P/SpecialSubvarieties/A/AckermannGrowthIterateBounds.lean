@@ -8,7 +8,7 @@ import P.SpecialSubvarieties.Z.ZilberPinkStepImplications
 
 set_option autoImplicit false
 namespace ShimuraComponentBounds
-open PureShimuraBounds2 (ContainsSpecialLinear2 A MonotoneWithAckermannLowerBound hxPolar integerLogHeight flagWeightsSatisfy)
+open PureShimuraBounds2 (ScaleAtLeast65536 A MonotoneWithAckermannLowerBound hxPolar integerLogHeight flagWeightsSatisfy)
 open GrowthBounds (E)
 variable {F : ℕ → ℕ} {R R' k m n : ℕ}
 theorem slotDegree_le_ack2 (k x : ℕ) : GrowthBounds.slotDegree k x ≤ ack 4 (x + k) := by
@@ -41,7 +41,7 @@ include g
 theorem lt_growth_self (R : ℕ) : R < F R := (lt_ack_right 6 R).trans_le ((ackIterate_mono (m := 1) (n := 9) (by norm_num) R).trans (g.le R))
 theorem iterate_mono_count (h : m ≤ n) (R : ℕ) : F^[m] R ≤ F^[n] R := Function.monotone_iterate_of_id_le (fun x => (lt_growth_self g x).le) h R
 theorem apply_le_iterate_succ5 (h : R' ≤ F^[m] R) : F R' ≤ F^[m + 1] R := (g.mono h).trans (Function.iterate_succ_apply' F m R).ge
-theorem iterate_bound_step (b : ContainsSpecialLinear2 R') (h : R' ≤ F^[m] R) (l : k ≤ 999 := by norm_num) : E k R' ≤ F^[m + 1] R :=
+theorem iterate_bound_step (b : ScaleAtLeast65536 R') (h : R' ≤ F^[m] R) (l : k ≤ 999 := by norm_num) : E k R' ≤ F^[m + 1] R :=
   have : 65536 ≤ R' := b
   (((explicit_le_ack_six (by omega) (by omega)).trans (ackIterate_mono (m := 1) (n := 9) (by norm_num) R')).trans (g.le R')).trans (apply_le_iterate_succ5 g h)
 theorem ackIterate_le_iterate (n R : ℕ) : A (9 * n) R ≤ F^[n] R := by

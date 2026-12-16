@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.HeightInputs3
 open MixedShimura3 MvPolynomial
-open PureShimuraBounds2 (ContainsSpecialLinear2 A flagWeightsSatisfy productCoeff coeffBound2 FiniteCoords)
+open PureShimuraBounds2 (ScaleAtLeast65536 A flagWeightsSatisfy productCoeff coeffBound2 FiniteCoords)
 open PureShimuraBounds2.AlgebraicHeight (alg_bound_mono bounded_zero3 support_card_and_exponent_bounds)
 open Siegel2 (NonzeroScalarProportional)
 open Siegel2.FrobeniusProjectiveFiltration (HasPermutationExpansion)
@@ -81,14 +81,14 @@ theorem commutant_bound_of_pow_sub (S : SpecialPointSystem) {p : S.A} (m : p ∈
   rintro q v _ ⟨t, -, rfl⟩
   rw [MixedShimura2.toFiltration_smul2 b, c q v, mul_zero]
 theorem A_comp_eq_add (m n R : ℕ) : A m (A n R) = A (m + n) R := (Function.iterate_add_apply _ _ _ _).symm
-theorem le_ack_iterate2 {a : ℕ} (b : ContainsSpecialLinear2 R) (h : Le 99 R a) : a ≤ A 1 R :=
+theorem le_ack_iterate2 {a : ℕ} (b : ScaleAtLeast65536 R) (h : Le 99 R a) : a ≤ A 1 R :=
   have : 65536 ≤ R := b
   (le_E_one_of_Le b h).trans (explicit_le_ack_six (by omega) (by omega))
 theorem le_ackIter (k R : ℕ) : R ≤ A k R := ackIterate_mono (Nat.zero_le k) R
 attribute [local irreducible] PureShimuraBounds2.A
 
 theorem main_height_assembly (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) : GenericParameterFromLattice := fun hBaseInput hMinorsLemma b B => by
-  have hBoundedAll : ∀ k, ContainsSpecialLinear2 (A k b) := fun k => le_trans B (le_ackIter k b)
+  have hBoundedAll : ∀ k, ScaleAtLeast65536 (A k b) := fun k => le_trans B (le_ackIter k b)
   obtain ⟨-, -, ζ, hTraceBounds, hTopGram, hRatioBound, hDerivFourth, hZAux⟩ := hMinorsLemma (A 10 b) {z | flagWeightsSatisfy (A 10 b) z} (hBoundedAll 10) fun _ h => h
   rw [A_comp_eq_add] at hTraceBounds hDerivFourth hZAux
   have l1 : A (1 + 10) b ≤ A 20 b := ackIterate_mono (by norm_num) b

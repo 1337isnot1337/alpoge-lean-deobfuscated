@@ -10,11 +10,11 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.K
 open MvPolynomial Finset Siegel2.FrobeniusProjectiveFiltration
-open GrowthBounds (ContainsSpecialLinear2 E slotDegree Le)
+open GrowthBounds (ScaleAtLeast65536 E slotDegree Le)
 open CyclicIsogenyBounds (affineHeight2)
 open MixedShimura2.Special2 (ComplexSubfield ht)
 
-theorem exists_relation_of_rigid_coordinate {α β : Type} [Fintype α] [Fintype β] {R : ℕ} (hR : ContainsSpecialLinear2 R) (hα : Fintype.card α ≤ R)
+theorem exists_relation_of_rigid_coordinate {α β : Type} [Fintype α] [Fintype β] {R : ℕ} (hR : ScaleAtLeast65536 R) (hα : Fintype.card α ≤ R)
     (hβ : Fintype.card β ≤ R) {a : α → ℂ} {b : β → ℂ} {j : β} (h : ∀ (L : Type) [Field L] [Algebra ℂ L] (y : β → L),
       thetaChar R (Sum.elim a b) (Sum.elim (fun i => algebraMap ℂ L (a i)) y) → y j = algebraMap ℂ L (b j)) :
     ∃ f : MvPolynomial (Option α) ℤ, HasPermutationExpansion f (E 2 R) (2 ^ E 2 R) ∧ aeval (fun o => o.elim (b j) a) f = 0 ∧

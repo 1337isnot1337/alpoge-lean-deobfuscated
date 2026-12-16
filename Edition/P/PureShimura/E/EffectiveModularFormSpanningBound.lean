@@ -27,12 +27,12 @@ end PureShimura2.AlgebraicIdempotentExists.Q
 namespace PureShimura2.AlgebraicIdempotentExists.Q
 open Matrix Complex Filter Topology Asymptotics Metric PureShimura2.hPowDiv2
 open Transfer4 (IsAdaptedPoint)
-open W (expTwoPiIDeriv)
+open W (domainComplexDimension)
 open PureShimura2.EntrywiseAnalyticAt (domainActionMatrix tensor2 blockMinGram ProjectiveThetaImageInvariance)
 open PureShimura2.EntrywiseAnalyticAt.P (relMatrix arithmeticAction_mul_apply arithmeticAction_one_apply arithmeticAction_mem_of_terms matrixPointMap_mem_polyGrowth base_point_mem_domain continuousOn_of_holomorphic2)
 open Z.Lower (isAut_unipotent_real)
 attribute [local irreducible] rho2 derivation_div_self_sub EntrywiseAnalyticAt.blockMinGram Datum2.idx5
-theorem effective_spanning_bound_of_charts {rank7 : ℕ} (specLinear : PureShimuraBounds2.ContainsSpecialLinear2 rank7) (cn : ProjectiveThetaImageInvariance) (modelDim2 : ModelDimensionFormula) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) {n c₀ c₁ c₂ : ℕ} (_ : c₀ ≤ rank7) (_ : c₁ ≤ rank7) (_ : c₂ ≤ rank7)
+theorem effective_spanning_bound_of_charts {rank7 : ℕ} (specLinear : PureShimuraBounds2.ScaleAtLeast65536 rank7) (cn : ProjectiveThetaImageInvariance) (modelDim2 : ModelDimensionFormula) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) {n c₀ c₁ c₂ : ℕ} (_ : c₀ ≤ rank7) (_ : c₁ ≤ rank7) (_ : c₂ ≤ rank7)
     (nu : PureShimuraBounds2.EffectiveStabilizerBounds.C.numericalBound n c₀) (localCharts_of_scaled_bounds : PureShimuraBounds2.EffectiveStabilizerBounds.C.scaledLocalChartBound n c₁) (ta : PureShimuraBounds2.EffectiveStabilizerBounds.C.uniformAuxiliaryChartBound n c₂) : ∃ c ≤ PureShimuraBounds2.A 12 rank7, PureShimuraBounds2.EffectiveStabilizerBounds.C.eventuallyPeriodicConst n c := by
   classical
   obtain ⟨p0, nu⟩ := nu
@@ -43,7 +43,7 @@ theorem effective_spanning_bound_of_charts {rank7 : ℕ} (specLinear : PureShimu
   have N : IsPlaneNorm c₀ D := fun x a y b => let ⟨u1, hLeMul3, hMemCover2, u4, _⟩ := nu D l x a y b
     ⟨u1, hLeMul3, hMemCover2, ((modelDim2 D y b).2.2.1 x a).2.2.1, u4⟩
   have hXiPoint := fun y : Ξ => (hSep8 y y.2).1
-  have : ∀ y : Ξ, ∃ β χ, hPowDiv2.LocalAlgebraicChart c₁ D 1 y.1 (d := expTwoPiIDeriv D) β χ := fun y => by
+  have : ∀ y : Ξ, ∃ β χ, hPowDiv2.LocalAlgebraicChart c₁ D 1 y.1 (d := domainComplexDimension D) β χ := fun y => by
     obtain ⟨d, -, e, h⟩ := localCharts_of_scaled_bounds D l 1 y ⟨⟨⟨by simp, by simp⟩, fun y q => by rwa [one_mulVec]⟩, mul_one _, one_mulVec _, hXiPoint y⟩
     obtain rfl := e rfl
     exact h
@@ -67,7 +67,7 @@ theorem effective_spanning_bound_of_charts {rank7 : ℕ} (specLinear : PureShimu
   have h2 : 2 ^ c₀ * ε ≤ H * ε := mul_le_mul_of_nonneg_right (hH ▸ le_mul_of_one_le_right (by positivity) hOneLePMulPow) ε0.le
   have h3 := le_mul_of_one_le_left ε0.le A1
   have h4 : H * ε ≤ 1 / 8 := by nlinarith
-  let a : (Fin (expTwoPiIDeriv D) → Fin j) → Fin (expTwoPiIDeriv D) → ℂ := fun I l => (ε / (2 * m) : ℝ) • g (I l)
+  let a : (Fin (domainComplexDimension D) → Fin j) → Fin (domainComplexDimension D) → ℂ := fun I l => (ε / (2 * m) : ℝ) • g (I l)
   have a1 : ∀ I, ‖a I‖ ≤ ε := fun I => (pi_norm_le_iff_of_nonneg ε0.le).2 fun l => (norm_smul _ _).trans_le (by
     rw [Real.norm_of_nonneg (by positivity), div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
     exact mul_le_mul_of_nonneg_left (hg _).1 ε0.le)
@@ -78,7 +78,7 @@ theorem effective_spanning_bound_of_charts {rank7 : ℕ} (specLinear : PureShimu
   have d1 : (ε / (2 * m)) ^ 2 / c₁ ≤ ε ^ 2 := (div_le_self (by positivity) c1).trans
     (pow_le_pow_left₀ (by positivity) (div_le_self ε0.le (by linarith)) 2)
   have e1 : ε ^ 2 ≤ 1 := pow_le_one₀ ε0.le (by linarith)
-  let e := (Fintype.equivFinOfCardEq (α := Ξ × (Fin (expTwoPiIDeriv D) → Fin j)) (n := Ξ.card * j ^ complexDimension2 D.L D.y₀) (by simp)).symm
+  let e := (Fintype.equivFinOfCardEq (α := Ξ × (Fin (domainComplexDimension D) → Fin j)) (n := Ξ.card * j ^ complexDimension2 D.L D.y₀) (by simp)).symm
   obtain ⟨f, hFProp, hf⟩ := exists_coeff_bound_of_separated cn modelDim2 height_bound_of_offdiag N p0 (ta D l) p2 lv.2.2.2 (P := fun i => χ (e i).1 (a (e i).2)) (fun _ => hChiPoint _ _)
     (by positivity) (d1.trans e1) (fun i i' γ q l => by
       rw [← e.injective.eq_iff]

@@ -9,7 +9,7 @@ noncomputable section
 namespace ZilberPink3.H
 open Matrix Complex Siegel2 MixedShimura2 Filter Topology
 open MvPolynomial (aeval eval X)
-open GrowthBounds (ContainsSpecialLinear2 E slotDegree)
+open GrowthBounds (ScaleAtLeast65536 E slotDegree)
 open MixedShimura2.Special2 (analyticCurvesStayInSpecial weights5 mul_le_shifted_ack_pow)
 open MixedShimura2.Special2.ResidueBox
 variable {r : ℕ}

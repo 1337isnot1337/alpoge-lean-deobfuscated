@@ -22,7 +22,7 @@ open Classical in
 def ValuationTowerBound : Prop := ForAllLevels fun D C ζ => ∀ (m₀ n N e M X : ℕ) (K : Type) [Field K] [CharZero K] [IsAlgClosed K] (j : K →+* ℂ)
   (Ψ : Finset K) (t : Fin n → K) (b : Option (Fin (C.r 3)) → K) c₀, ∀ p ∈ D.X, 0 < N → 0 < e → 0 < M → C.θ 3 p c₀ ≠ 0 →
   IsTranscendenceBasis ℚ t → (∀ o, b o ∈ insert 0 Ψ ∧ j (b o) = M * o.elim ζ (embed2 (C.θ 3) c₀ p)) →
-  PureShimuraBounds2.ContainsSpecialLinear2 X → C.r 3 + m₀ + n + N + e + M + Ψ.card < X → PureShimuraBounds2.EffectiveResidueSeparation.residueSeparationBound C ζ m₀ X → (∀ ψ ∈ Ψ, PureShimuraBounds2.EffectiveResidueSeparation.Condition t (N * ψ) X) →
+  PureShimuraBounds2.ScaleAtLeast65536 X → C.r 3 + m₀ + n + N + e + M + Ψ.card < X → PureShimuraBounds2.EffectiveResidueSeparation.residueSeparationBound C ζ m₀ X → (∀ ψ ∈ Ψ, PureShimuraBounds2.EffectiveResidueSeparation.Condition t (N * ψ) X) →
   ∀ a m (I : BoundedIndexData C m) (s : K → Fin m) (s' : Fin n → Fin m) x (k : ComplexSubfield) [NumberField k] (y : Fin m → k) (P : ℕ) (𝒬 : Place2),
     IsAdaptedTower Ψ N e a t → I.c₀ = c₀ → ¬ I.t → FieldInequalityAt I ζ x (fun i => y i) → GrowthBounds.E 9 X ≤ P → y I.z ≠ 0 →
     (∀ f : MvPolynomial ↥(insert 0 Ψ) ℤ, aeval Subtype.val f = 0 → aeval (fun ψ => y (s ψ.1)) f = 0) →

@@ -28,8 +28,8 @@ theorem choice_bound_of_congruence_lift (a : OptimalSubvarietyInputs) (x : LieAn
     (mul : PureShimuraBounds2.B.GradingLevelBounds) (sp : uniformCongruenceLiftBound) {F : ℕ → ℕ} (hAck : MonotoneWithAckermannLowerBound F) (gp : CompatibleLevelSubgroup F) : ThetaSubgroupExists (hxPolar F) := by
   intro n D μ₀ h₀ g r B 𝔲 e g' m c τ q M R hFormulaSetEq cs hIgnoreExtra q0 hBoundedPreds hDistLe ⟨M0, _⟩ coordWeight
   have sd := hFormulaSetEq.2.2.1.1
-  have b : GrowthBounds.ContainsSpecialLinear2 R := sd.1
-  have b' : GrowthBounds.ContainsSpecialLinear2 (R + M) := b.mono (Nat.le_add_right _ _)
+  have b : GrowthBounds.ScaleAtLeast65536 R := sd.1
+  have b' : GrowthBounds.ScaleAtLeast65536 (R + M) := b.mono (Nat.le_add_right _ _)
   have i0 : ∀ k R, R ≤ F^[k] R := fun k R => iterate_mono_count hAck (Nat.zero_le k) R
   have hFLarge : 65536 ≤ F R := b.trans (i0 1 R)
   obtain ⟨L, hL⟩ : ∃ L, (F R).factorial = L := ⟨_, rfl⟩

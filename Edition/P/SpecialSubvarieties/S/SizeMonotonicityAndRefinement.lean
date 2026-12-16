@@ -15,11 +15,11 @@ noncomputable section
 namespace ShimuraComponentBounds
 open MixedShimura3 PureShimura2 PureShimura2.L MixedShimura3.MixedDatum Siegel2.F MixedShimura3.SpecialPointSystem MvPolynomial Module Matrix
 open Siegel2 (NonzeroScalarProportional)
-open PureShimuraBounds2 (ContainsSpecialLinear2 flagWeightsSatisfy isBoundedDatum hxPolar)
+open PureShimuraBounds2 (ScaleAtLeast65536 flagWeightsSatisfy isBoundedDatum hxPolar)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
-theorem exists_larger_bounded_span (x : LieAndAnalyticInputs) (exists_iterated_contraction : LinearGroup.BoundedSymplecticDiagonalization) {D : Datum2} {c N' : ℕ} (hN : ∀ (U V : ShiftedBaseIndex D.n) y, D.TorsionMatrixCompatibility U y → D.TorsionMatrixCompatibility V y → D.TorsionMatrixCompatibility (U ⊔ V) y →
-    (∃ n ≤ c, D.PrimePowerOrbitLocalSpec U n) → (∃ n ≤ c, D.PrimePowerOrbitLocalSpec V n) → ∃ n ≤ N', D.PrimePowerOrbitLocalSpec (U ⊔ V) n) {U : ShiftedBaseIndex D.n} {y y' t} (h : D.TorsionMatrixCompatibility U y)
+theorem exists_larger_bounded_span (x : LieAndAnalyticInputs) (exists_iterated_contraction : LinearGroup.BoundedSymplecticDiagonalization) {D : Datum2} {c N' : ℕ} (hN : ∀ (U V : RationalSubspace D.n) y, D.TorsionMatrixCompatibility U y → D.TorsionMatrixCompatibility V y → D.TorsionMatrixCompatibility (U ⊔ V) y →
+    (∃ n ≤ c, D.PrimePowerOrbitLocalSpec U n) → (∃ n ≤ c, D.PrimePowerOrbitLocalSpec V n) → ∃ n ≤ N', D.PrimePowerOrbitLocalSpec (U ⊔ V) n) {U : RationalSubspace D.n} {y y' t} (h : D.TorsionMatrixCompatibility U y)
     (s : D.scheme_bound_of_auxiliary_inputs U y ⊆ D.scheme_bound_of_auxiliary_inputs (D.partner y) y) (w : y' ∈ D.scheme_bound_of_auxiliary_inputs U y) (p : LinearGroup.RationalSlTwoFrame D U t y') (down2 : ∃ n ≤ c, D.PrimePowerOrbitLocalSpec U n) (scaleChain : H.Small2 D y' c) :
     ∃ V, D.TorsionMatrixCompatibility V y ∧ D.scheme_bound_of_auxiliary_inputs V y ⊆ D.scheme_bound_of_auxiliary_inputs (D.partner y) y ∧ D.hFinMod U y < D.hFinMod V y ∧ ∃ n ≤ N', D.PrimePowerOrbitLocalSpec V n := by
   obtain ⟨V, m, v0, v1, v2, v3, hVAux⟩ := scaleChain
@@ -156,7 +156,7 @@ theorem descent_tree_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnaly
   have hTaggedIndex2 : ∀ p ∈ b.B.X b.r, TaggedIndex b.𝔲 (finrank ℚ b.𝔲) (MixedShimura2.modular_uniform_below_budget g b.𝔲, ⊥) p := fun p hp => by
     have n := ((l1 g b.r b.B).1 b.𝔲 b.𝒟.symm p hp).2.1
     have e := finrank_inf_pp_eq_two_mul n.2
-    have z : finrank ℝ ↥(project2 (⊥ : ShiftedBaseIndex b.B.E.n) ⊓ b.B.E.pp (b.B.flipFirstBlock p)) ≤ 0 :=
+    have z : finrank ℝ ↥(project2 (⊥ : RationalSubspace b.B.E.n) ⊓ b.B.E.pp (b.B.flipFirstBlock p)) ≤ 0 :=
       (Submodule.finrank_mono inf_le_left).trans (finrank_realSpan.trans (finrank_bot _ _)).le
     have m := (((a.l.hMatrixInput g b.r).2.2 _ hp.1).2.2.2.2.2 _ b.𝒟.symm).2.2.1
     exact ⟨n, le_rfl, MixedShimura2.locus_mono le_sup_right _, locus_mono2 bot_le, by dsimp only at e ⊢; omega⟩

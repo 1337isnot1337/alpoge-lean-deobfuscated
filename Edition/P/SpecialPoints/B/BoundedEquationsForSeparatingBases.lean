@@ -117,7 +117,7 @@ theorem polynomial_nondegeneracy_bound (s : Sc) [CompatibleData complexEquality 
   unfold VanishingDetectsZeroParameters
   exact predicate_bound_at_level s 50
 end
-theorem exists_bounded_related_equation (exists_common_evaluation_basis2 : BoundedRelatedRepresentativeProperty) {r m j n c : ℕ} {Y : (Fin r → ℂ) → Prop} (exists_model_with_given_periods : ContainsSpecialLinear2 b) (l : n + r + j + N + m ≤ b) (t1 : c ≤ (2 * b + 1) ^ (n * n))
+theorem exists_bounded_related_equation (exists_common_evaluation_basis2 : BoundedRelatedRepresentativeProperty) {r m j n c : ℕ} {Y : (Fin r → ℂ) → Prop} (exists_model_with_given_periods : ScaleAtLeast65536 b) (l : n + r + j + N + m ≤ b) (t1 : c ≤ (2 * b + 1) ^ (n * n))
     (complex_invariant_of_bounded_image : coeffBound2 b Y) (h : ∀ a : Fin (N.factorial ^ c + 1) → polynomialGrowthLiftSubring (Fin r ⊕ Option (Fin m)) (N * (j + 1)) → ℂ, (∀ i, HasDistinctWeightedFibers Y j N (a i)) →
       ∃ i l, i ≠ l ∧ hCoeffIdentity Y j N (a i, a l)) {a : polynomialGrowthLiftSubring (Fin r ⊕ Option (Fin m)) (N * (j + 1)) → ℂ} (g : HasDistinctWeightedFibers Y j N a ∧ VanishingDetectsZeroParameters Y a) :
     ∃ a', (HasDistinctWeightedFibers Y j N a' ∧ VanishingDetectsZeroParameters Y a') ∧ productCoeff (A 20 b) (normalize_permutation_endpoints a') ∧ (hCoeffIdentity Y j N (a, a') ∨ hCoeffIdentity Y j N (a', a)) := by

@@ -57,7 +57,7 @@ structure AdicReductionOfGlobalCharts (𝒢 : Set (GlobalChartModel C s K N)) (�
   exists_finite_valuation_conditions : ∀ a ∈ 𝒜 3, ∀ b ∈ 𝒜 3, ∀ i f f', ThetaRatioCoordinates a i f → ThetaRatioCoordinates b i f' → ∀ (A : Type) [CommRing A] (ξ : a.R →+* A) (baseHom2 : b.R →+* A),
     IsAdicComplete (Ideal.span {(p : A)}) A → IsDomain (A ⧸ Ideal.span {(p : A)}) → (∀ j, ξ (f j) = baseHom2 (f' j)) →
     ∃ c ∈ 𝒜 3, ∃ η η' g g' ζ, Over c a η g 1 ∧ Over c b η' g' 1 ∧ RingHom.comp ζ η = ξ ∧ RingHom.comp ζ η' = baseHom2
-def globalChartModelStatement (S : Scheme2) : Prop := ∀ D c 𝔱, ContainsSpecialLinear2 D c 𝔱 → ∀ m : ℕ, 0 < m → ∃ (s : GradedPairingData) (l : ℕ) (H : Transfer4.WeightedLieData s.N l) (μ : Fin l → ℤ)
+def globalChartModelStatement (S : Scheme2) : Prop := ∀ D c 𝔱, IsAdaptedSelfCentralizingSubspace D c 𝔱 → ∀ m : ℕ, 0 < m → ∃ (s : GradedPairingData) (l : ℕ) (H : Transfer4.WeightedLieData s.N l) (μ : Fin l → ℤ)
   (r N₀ : ℕ) (K : IntermediateField ℚ ℂ) (𝒢 : Set (GlobalChartModel (S.C D) s K N₀)), s.L = H.L ∧ FiniteGrowthAlgebra.Std H ∧
   (∀ i, H.wt i ⬝ᵥ μ + 1 = (s.w i : ℕ)) ∧ r.Prime ∧ ¬ r ∣ 3 * m ∧ 0 < N₀ ∧ 3 * m * r ∣ N₀ ∧ FiniteIntegralCover (S.C D) s 𝒢 ∧
   ∀ (p : ℕ) [Fact p.Prime], ¬ p ∣ N₀ → ∀ v : Place2 p, (∀ M ∈ coprimeLevelSet D.n p, IsFixedByInertia v (S.C D) M 0) ∧

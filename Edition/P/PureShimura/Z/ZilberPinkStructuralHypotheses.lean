@@ -52,7 +52,7 @@ def BoundedSeminormKernelGenerators : Prop := ForAllThetaBases fun D M κ _ θ =
 def SpecialClosureCountableCover : Prop := ForAllThetaBases fun D M _ _ θ => Siegel2.F.hasSpecialClosure D.X (Siegel2.F.coordForm θ) (uniformAuxiliaryCoordinateData D M) ∧
   ∀ W (𝒞 : Set (Set (Vec2 D.n ℝ))), Siegel2.F.Subvariety2 D.X (Siegel2.F.coordForm θ) W → 𝒞.Countable →
     (∀ Z ∈ 𝒞, Siegel2.F.Closed2 D.X (Siegel2.F.coordForm θ) Z) → W ⊆ ⋃₀ 𝒞 → ∃ Z ∈ 𝒞, W ⊆ Z
-def FinitenessStatement2 : Prop := ForAllThetaBases fun D M _ _ θ => ∀ V, Siegel2.F.Subvariety2 D.X (Siegel2.F.coordForm θ) V → ∃ 𝒰 : Set (ShiftedBaseIndex D.n), 𝒰.Finite ∧
+def FinitenessStatement2 : Prop := ForAllThetaBases fun D M _ _ θ => ∀ V, Siegel2.F.Subvariety2 D.X (Siegel2.F.coordForm θ) V → ∃ 𝒰 : Set (RationalSubspace D.n), 𝒰.Finite ∧
   ∀ W, Siegel2.F.Optimal2 D.X (Siegel2.F.coordForm θ) (uniformAuxiliaryCoordinateData D M) V W → ∃ U ∈ 𝒰, ∃ y, D.TorsionMatrixCompatibility U y ∧
     IsLeast {S | uniformAuxiliaryCoordinateData D M S ∧ W ⊆ S} (relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs U y))
 def GeometryFromTransportAndInverse : Prop := zariskiLimit → PeriodCoordinateTopology → HasInvariantPlacementSize → AnalyticCurveStatement → AnalyticProjectionSections → TranscendenceDegreeComparison → BoundedSeminormKernelGenerators → SpecialClosureCountableCover → AnalyticUniformization → ThetaAlgebraicityFromTorsion → F.CanonicalHeights2 → F.LieDomainTransportByIsomorphism → FinitenessStatement2

@@ -29,7 +29,7 @@ theorem comp_symm_apply_vec (σ : IsIntegralAutomorph) (x : a → ℂ) : σ ∘ 
 theorem map_symm_map4 (σ : IsIntegralAutomorph) (A : Matrix a c ℂ) : (A.map σ.symm).map σ = A := Matrix.ext fun _ _ => σ.apply_symm_apply _
 theorem relation_consequence_of_bounds (σ ρ : IsIntegralAutomorph) (A : Matrix a c ℂ) : (A.map (σ.trans ρ.symm)).map ρ = A.map σ := map_symm_map4 ρ (A.map σ)
 theorem ratMatrix_map_aut (σ : IsIntegralAutomorph) (A : Matrix a c ℚ) : (hMem8 A).map σ = hMem8 A := Matrix.ext fun _ _ => map_ratCast σ _
-theorem conj_mem_degreeBlock {n : ℕ} {U : ShiftedBaseIndex n} (σ : IsIntegralAutomorph) {x : Vec2 n ℂ} (m : x ∈ degreeBlock U) : σ ∘ x ∈ degreeBlock U := by
+theorem conj_mem_degreeBlock {n : ℕ} {U : RationalSubspace n} (σ : IsIntegralAutomorph) {x : Vec2 n ℂ} (m : x ∈ degreeBlock U) : σ ∘ x ∈ degreeBlock U := by
   refine Submodule.span_induction (p := fun x _ => σ ∘ x ∈ degreeBlock U) ?_ (by simp [valuation_pointX_nonneg_of_torsion]) (fun x y _ _ p q => comp_add2 σ x y ▸ add_mem p q)
     (fun t x _ p => comp_smul4 σ t x ▸ Submodule.smul_mem _ _ p) m
   rintro _ ⟨y, p, rfl⟩

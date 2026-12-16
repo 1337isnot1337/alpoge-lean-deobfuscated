@@ -27,7 +27,7 @@ open PureShimura2.LT.A (B bracket_apply domainActionMatrix intToComplex int_cast
 open PureShimura2.normProduct.RealRootApproximation (degreeBlock_le_iff2 cast_mem_complexSpan_iff bracket_mem_of_complexSpan reindexRat)
 open PureShimura2.LinearGroup (weights5 queryKey int_cast_mulVec_rat intCastVec_injective exists_common_denominator_vec exists_common_denominator_matrix IsKilledByAd GaloisCorrespondence2 Pair UniformPowerComparison shiftedVertexProduct prob congr_refl2)
 open PureShimura2.LinearGroup.SubmoduleModel (intMatrixToRat_mul int_cast_ad_eq_rational_ad)
-open PureShimura2.normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion isAdaptedTripleBlock ContainsSpecialLinear2 criterion_of_coordinate_denominators)
+open PureShimura2.normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion isAdaptedTripleBlock IsAdaptedSelfCentralizingSubspace criterion_of_coordinate_denominators)
 open PureShimura2.Top.U (ratCastMatrix_mulVec)
 
 variable {n m N p : ℕ} {L : LieLattice2 n}
@@ -73,7 +73,7 @@ theorem liftArgumentPerm {y : Vec2 n ℂ} (h : ad L ℂ y ^ 3 = -ad L ℂ y) {a 
   simp only [mul_add, add_mul, mul_sub, sub_mul, smul_mul_assoc, mul_smul_comm, mul_assoc, mul_one, one_mul, h, g1, g2, mul_neg]
   match_scalars <;> first | ring1 | linear_combination e | linear_combination -e
 
-theorem exists_int_retraction (U : ShiftedBaseIndex n) : ∃ P : SquareMatrix n ℤ, ∀ x, queryKey P *ᵥ x ∈ U ∧ (x ∈ U → queryKey P *ᵥ x = x) := by
+theorem exists_int_retraction (U : RationalSubspace n) : ∃ P : SquareMatrix n ℤ, ∀ x, queryKey P *ᵥ x ∈ U ∧ (x ∈ U → queryKey P *ᵥ x = x) := by
   let f : Vec2 n ℤ →ₗ[ℤ] Vec2 n ℚ ⧸ U := U.mkQ.restrictScalars ℤ ∘ₗ (Algebra.linearMap ℤ ℚ).compLeft (Fin n)
   have k : ∀ a, f.rangeRestrict a = 0 ↔ matrixCentralizer a ∈ U := fun a => Subtype.ext_iff.trans (Submodule.Quotient.mk_eq_zero U)
   have : IsAddTorsionFree (Vec2 n ℚ ⧸ U) := .of_isTorsionFree ℚ _
@@ -124,7 +124,7 @@ theorem intToComplex_intertwine {φ : weights5 n m ℤ} {δ : SquareMatrix n ℚ
   rw [← show Top.U.hqMem3 ℂ (queryKey φ) = intToComplex φ from Matrix.ext fun _ _ => Rat.cast_intCast _]
   exact (Top.U.castMatrix_mul6 δ _).symm.trans ((congrArg (Top.U.hqMem3 ℂ) e).trans (Top.U.castMatrix_mul6 _ δ₁))
 theorem castVec_zsmul (k : ℤ) (a : Vec2 n ℤ) : matrixCentralizer (k • a) = (k : ℚ) • matrixCentralizer a := funext fun _ => Int.cast_mul _ _
-def hom_isSaturated (W : Submodule ℤ (Vec2 n ℤ)) : ShiftedBaseIndex n where
+def hom_isSaturated (W : Submodule ℤ (Vec2 n ℤ)) : RationalSubspace n where
   carrier := {x | ∃ d : ℕ, 0 < d ∧ ∃ a ∈ W, matrixCentralizer a = (d : ℚ) • x}
   add_mem' := by
     rintro x y ⟨d, d0, a, u, e⟩ ⟨d', d1, a', u', e'⟩
@@ -173,11 +173,11 @@ theorem twisted_ad_commutator_mem_ideal {u : SquareMatrix n ℤ} (h : ∀ a, sam
   exact J.mul _ (b k) _ this
 end RingIdealPair
 
-variable {D D₁ : Datum2} {c : Vec2 D.n ℝ} {𝔱 U : ShiftedBaseIndex D.n}
-def Good (c : Vec2 D.n ℝ) (𝔱 : ShiftedBaseIndex D.n) (W : Submodule ℤ (Vec2 D.n ℤ)) : Prop := (∀ x ∈ W, ∀ y ∈ W, ad D.L ℤ x *ᵥ y ∈ W) ∧
+variable {D D₁ : Datum2} {c : Vec2 D.n ℝ} {𝔱 U : RationalSubspace D.n}
+def Good (c : Vec2 D.n ℝ) (𝔱 : RationalSubspace D.n) (W : Submodule ℤ (Vec2 D.n ℤ)) : Prop := (∀ x ∈ W, ∀ y ∈ W, ad D.L ℤ x *ᵥ y ∈ W) ∧
   (∀ a, (∀ y ∈ D.X, IsKilledByAd D y (matrixCentralizer a)) → a ∈ W) ∧ ∀ U h x, isAdaptedTripleBlock c 𝔱 U → matrixCentralizer h ∈ 𝔱 → matrixCentralizer x ∈ U → ad D.L ℤ h *ᵥ x ∈ W
-def GeneralPosition2 (c : Vec2 D.n ℝ) (𝔱 : ShiftedBaseIndex D.n) (d : ℕ) : Prop := ∀ W, Good c 𝔱 W → ∀ i, (d : ℤ) • (Pi.single i 1 : Vec2 D.n ℤ) ∈ W
-theorem gen (sp : LinearGroup.BoundedSymplecticDiagonalization) (b : ContainsSpecialLinear2 D c 𝔱) : ∃ d, 0 < d ∧ GeneralPosition2 c 𝔱 d := by
+def GeneralPosition2 (c : Vec2 D.n ℝ) (𝔱 : RationalSubspace D.n) (d : ℕ) : Prop := ∀ W, Good c 𝔱 W → ∀ i, (d : ℤ) • (Pi.single i 1 : Vec2 D.n ℤ) ∈ W
+theorem gen (sp : LinearGroup.BoundedSymplecticDiagonalization) (b : IsAdaptedSelfCentralizingSubspace D c 𝔱) : ∃ d, 0 < d ∧ GeneralPosition2 c 𝔱 d := by
   let W₀ := sInf {W | Good c 𝔱 W}
   have g : Good c 𝔱 W₀ := ⟨fun x u y v => Submodule.mem_sInf.2 fun W k => k.1 x (Submodule.mem_sInf.1 u W k) y
     (Submodule.mem_sInf.1 v W k), fun a u => Submodule.mem_sInf.2 fun W k => k.2.1 a u,
@@ -204,7 +204,7 @@ theorem gen (sp : LinearGroup.BoundedSymplecticDiagonalization) (b : ContainsSpe
   exact W.smul_mem _ (w W k (u i))
 
 section
-variable (b : ContainsSpecialLinear2 D c 𝔱) (s : ∀ a ∈ 𝔱, ∀ x ∈ U, ad D.L ℚ a *ᵥ x ∈ U)
+variable (b : IsAdaptedSelfCentralizingSubspace D c 𝔱) (s : ∀ a ∈ 𝔱, ∀ x ∈ U, ad D.L ℚ a *ᵥ x ∈ U)
 include b s
 theorem exists_scaled_trace_projection {W : Submodule ℂ (Vec2 D.n ℂ)} (h0 : degreeBlock 𝔱 ≤ W) (h1 : ∀ x ∈ degreeBlock U, x ≠ 0 →
     (∀ f : SquareMatrix D.n ℂ, (∀ t ∈ degreeBlock 𝔱, f * ad D.L ℂ t = ad D.L ℂ t * f) → ∃ r : ℂ, r • x = f *ᵥ x) → x ∈ W) : degreeBlock U ≤ W := fun y u => by
@@ -232,7 +232,7 @@ theorem mulVec_mem2 {x} (u : x ∈ U) : α *ᵥ x ∈ U := by
   exact cast_mem_complexSpan_iff.1 ((ratCastMatrix_mulVec α x).subst (motive := (· ∈ degreeBlock U)) this)
 end
 
-theorem fixes_of_compatible {v : Place2 p} (pp : p.Prime) (hStep16 : Nat.Coprime 3 p) (b : ContainsSpecialLinear2 D c 𝔱) {δ : SquareMatrix D.n ℚ} (t : IsPrimrecBoundedIndex v c 𝔱 δ) {a} (h : IsKilledByAd D c a) :
+theorem fixes_of_compatible {v : Place2 p} (pp : p.Prime) (hStep16 : Nat.Coprime 3 p) (b : IsAdaptedSelfCentralizingSubspace D c 𝔱) {δ : SquareMatrix D.n ℚ} (t : IsPrimrecBoundedIndex v c 𝔱 δ) {a} (h : IsKilledByAd D c a) :
     criterion_of_coordinate_denominators δ *ᵥ LT.A.criterion_of_coordinate_denominators a = LT.A.criterion_of_coordinate_denominators a := by
   obtain ⟨⟨j, -, hm, β, -, -, i, -⟩, f, ⟨k, A, e⟩, ty⟩ := t
   let H := reindexRat (LinearMap.ker (B D.L (permutationTags c)))
@@ -292,7 +292,7 @@ theorem consequence_of_common_and_shared (D : Datum2) : ∃ E, IsAdCompatible D 
   exact Submodule.span_le (p := LinearMap.ker (((B D.L x).restrictScalars ℝ) ∘ₗ (Algebra.linearMap ℝ ℂ).compLeft (Fin D.n))).2
     (fun y t => (ad_mul_vec_antisymm _ _).trans (neg_eq_zero.2 (h y t))) (hESpec.2 _).1
 
-theorem scaled_sub_mul_mem_ideal_of_generalPosition (J : RingIdealPair) (b : ContainsSpecialLinear2 D c 𝔱) {d : ℕ} (G : GeneralPosition2 c 𝔱 d) {u : SquareMatrix D.n ℤ} (hN : (N : ℂ) ∈ J.I)
+theorem scaled_sub_mul_mem_ideal_of_generalPosition (J : RingIdealPair) (b : IsAdaptedSelfCentralizingSubspace D c 𝔱) {d : ℕ} (G : GeneralPosition2 c 𝔱 d) {u : SquareMatrix D.n ℤ} (hN : (N : ℂ) ∈ J.I)
     (wf : ∀ a, sameValueAt N (u * ad D.L ℤ a) (ad D.L ℤ (u *ᵥ a) * u) ∧ ((∀ y ∈ D.X, IsKilledByAd D y (matrixCentralizer a)) → ∀ i, (N : ℤ) ∣ (u *ᵥ a - a) i))
     {g E : SquareMatrix D.n ℂ} (hg : harm D.L g) (ce : IsAdCompatible D E) (hEntriesMem2 : ∀ i j, E i j ∈ J.O)
     (fx : ∀ a, (∀ y ∈ D.X, IsKilledByAd D y (matrixCentralizer a)) → E *ᵥ domainActionMatrix a = domainActionMatrix a ∧ g *ᵥ domainActionMatrix a = domainActionMatrix a)
@@ -330,7 +330,7 @@ theorem scaled_sub_mul_mem_ideal_of_generalPosition (J : RingIdealPair) (b : Con
       rw [mul_assoc, this, ← mul_assoc, (ce.2 t).1, ← (ce.2 t).2, mul_assoc]) (fun t q => by
       rw [← mulVec_mulVec, show ad D.L ℂ (domainActionMatrix h) *ᵥ t = 0 from TorusWeightDecomposition.bilinear_eq_zero_of_mem b.2.1 k q, mulVec_zero]) _ (castVec_intToComplex x ▸ cast_mem_complexSpan_iff.2 t)
 
-theorem mul_eq_smul_one_of_reverse (overflow_le_bucket_capacity : F.SpecialLieStructure) (height_bound_of_offdiag : LinearGroup.MinimalLieDomainGaloisTransport) {T₁ : GaloisCorrespondence2 D₁} {T : GaloisCorrespondence2 D} (p : Pair T₁ T) {U : ShiftedBaseIndex D₁.n} {α : weights5 D.n D₁.n ℚ} {y₁ y σ u u₁}
+theorem mul_eq_smul_one_of_reverse (overflow_le_bucket_capacity : F.SpecialLieStructure) (height_bound_of_offdiag : LinearGroup.MinimalLieDomainGaloisTransport) {T₁ : GaloisCorrespondence2 D₁} {T : GaloisCorrespondence2 D} (p : Pair T₁ T) {U : RationalSubspace D₁.n} {α : weights5 D.n D₁.n ℚ} {y₁ y σ u u₁}
     (progression2 : UniformPowerComparison D₁ D U α y₁ y) (m₁ : T₁.GaloisCompatibleData σ y₁ y₁ u₁) (m : T.GaloisCompatibleData σ y y u) (hN : 0 < N) {a A} (h : matrixCentralizer a ∈ U) (q : matrixCentralizer A = α *ᵥ matrixCentralizer a) :
     ∃ b A', matrixCentralizer b ∈ U ∧ matrixCentralizer A' = α *ᵥ matrixCentralizer b ∧ (∀ i, (N : ℤ) ∣ (u₁ N *ᵥ a - b) i) ∧ ∀ i, (N : ℤ) ∣ (u N *ᵥ A - A') i := by
   obtain ⟨E, e, P, hEmbeddingInput, hPSpec, co⟩ := p
@@ -345,7 +345,7 @@ theorem mul_eq_smul_one_of_reverse (overflow_le_bucket_capacity : F.SpecialLieSt
     fun i => by simpa [LinearGroup.shiftedVertexProduct, prob, mulVec, dotProduct, ← e.sum_comp] using hBSpec (e (.inr i))⟩
 theorem ad_affine_intertwine {α : weights5 D.n D₁.n ℚ} {z} (l : Top.HasCompatibleGaloisLift D₁ D α z) (y) : ad D.L ℝ (realMatrix α *ᵥ y + z) * realMatrix α = realMatrix α * ad D₁.L ℝ y := by
   rw [ad_add, Matrix.add_mul, l.lieCenter.1, add_zero]; exact (Top.U.IsAdjointIntertwiner.splitting_map ℝ l.lie y).symm
-theorem poly_indep_of_linear_indep {α : weights5 D.n D₁.n ℚ} {z y} {U : ShiftedBaseIndex D₁.n} (l : Top.HasCompatibleGaloisLift D₁ D α z) (t : D₁.IsMinimalLie U y) : UniformPowerComparison D₁ D U α y (realMatrix α *ᵥ y + z) :=
+theorem poly_indep_of_linear_indep {α : weights5 D.n D₁.n ℚ} {z y} {U : RationalSubspace D₁.n} (l : Top.HasCompatibleGaloisLift D₁ D α z) (t : D₁.IsMinimalLie U y) : UniformPowerComparison D₁ D U α y (realMatrix α *ᵥ y + z) :=
   ⟨t, l.mem y t.1.1, fun x _ => ⟨fun x' _ => by rw [mulVec_mulVec, l.lie, mulVec_mulVec],
     by rw [← realMatrix_mulVec_cast, mulVec_mulVec, ad_affine_intertwine l, mulVec_mulVec]⟩⟩
 

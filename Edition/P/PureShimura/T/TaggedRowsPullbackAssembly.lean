@@ -20,7 +20,7 @@ theorem mulVec_mem_of_exp_sub_mem {n : ℕ} {S : Submodule ℝ (Vec2 n ℝ)} {A 
   (Subspace.forall_mem_dualAnnihilator_apply_eq_zero_iff S _).1 fun f m => (scaleFactor5.SpanProjection.hxBound3 A x f).unique (by
     simpa only [fun t => sub_eq_zero.1 ((map_sub f _ _).symm.trans ((Submodule.mem_dualAnnihilator f).1 m _ (h t)))]
       using hasDerivAt_const (0 : ℝ) (f x))
-theorem adjoin_eq_top_of_tower_generators (s : isIrreducibleDatum H) {U : ShiftedBaseIndex H.n} (h : ∀ y ∈ H.X, ∀ x ∈ H.X, x - y ∈ project2 U) (v : Vec2 H.n ℚ) : v ∈ U :=
+theorem adjoin_eq_top_of_tower_generators (s : isIrreducibleDatum H) {U : RationalSubspace H.n} (h : ∀ y ∈ H.X, ∀ x ∈ H.X, x - y ∈ project2 U) (v : Vec2 H.n ℚ) : v ∈ U :=
   (Subspace.forall_mem_dualAnnihilator_apply_eq_zero_iff U _).1 fun f m => exists_pth_power_decomp f (fun u v => (Submodule.mem_dualAnnihilator f).1 m _
     ((top s (U := U.comap (ad H.L ℚ u).mulVecLin) fun y p => mem_realSpan_comap_iff.2 (ad_rat_cast_real (L := H.L) u ▸ mulVec_mem_of_exp_sub_mem fun t =>
       h y p _ (ad_smul (L := H.L) t _ ▸ exp_ad_mem_hermitianDomain _ p))).ge (Submodule.mem_top (x := v)))) v

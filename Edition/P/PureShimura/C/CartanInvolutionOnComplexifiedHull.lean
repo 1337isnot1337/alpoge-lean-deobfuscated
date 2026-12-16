@@ -238,7 +238,7 @@ theorem ad_complexify_mulVec2 (x : Vec2 D.n ℝ) : ad D.L ℂ (permutationTags y
   ext k
   simp [permutationTags, Matrix.mulVec, dotProduct, ad_apply5]
 
-theorem complexify_mem_of_mem_realify (V : ShiftedBaseIndex D.n) : ∀ x ∈ project2 V, permutationTags x ∈ degreeBlock V := by
+theorem complexify_mem_of_mem_realify (V : RationalSubspace D.n) : ∀ x ∈ project2 V, permutationTags x ∈ degreeBlock V := by
   intro x hx
   unfold project2 at hx
   induction hx using Submodule.span_induction with
@@ -247,7 +247,7 @@ theorem complexify_mem_of_mem_realify (V : ShiftedBaseIndex D.n) : ∀ x ∈ pro
   | add a b _ _ ha hb => rw [show permutationTags (a + b) = permutationTags a + permutationTags b by ext; simp [permutationTags]]; exact Submodule.add_mem _ ha hb
   | smul r a _ ha => rw [show permutationTags (r • a) = (r : ℂ) • permutationTags a by ext; simp [permutationTags]]; exact Submodule.smul_mem _ _ ha
 
-theorem cartanConjugation_mem (hy : y ∈ D.X) (V : ShiftedBaseIndex D.n) (hV : ∀ x ∈ project2 V, ad D.L ℝ y *ᵥ x ∈ project2 V) :
+theorem cartanConjugation_mem (hy : y ∈ D.X) (V : RationalSubspace D.n) (hV : ∀ x ∈ project2 V, ad D.L ℝ y *ᵥ x ∈ project2 V) :
     ∀ w ∈ degreeBlock V, cartanConjugation D y w ∈ degreeBlock V := by
   have hA : ∀ w ∈ degreeBlock V, ad D.L ℂ (permutationTags y) *ᵥ w ∈ degreeBlock V := by
     intro w hw
@@ -276,7 +276,7 @@ theorem cartanConjugation_mem (hy : y ∈ D.X) (V : ShiftedBaseIndex D.n) (hV : 
   rw [cartanInvolutionMatrix_mulVec]
   exact Submodule.neg_mem _ (Submodule.add_mem _ (hs w hw) (Submodule.smul_mem _ _ (hA _ (hA _ (hs w hw)))))
 
-theorem le_span_brackets_of_le_derived (V : ShiftedBaseIndex D.n) (hp : V ≤ D.shiftDerivation V) :
+theorem le_span_brackets_of_le_derived (V : RationalSubspace D.n) (hp : V ≤ D.shiftDerivation V) :
     degreeBlock V ≤ Submodule.span ℂ {z | ∃ b ∈ degreeBlock V, ∃ b' ∈ degreeBlock V, z = ad D.L ℂ b *ᵥ b'} := by
   refine Submodule.span_le.mpr ?_
   rintro _ ⟨v, hWitness, rfl⟩

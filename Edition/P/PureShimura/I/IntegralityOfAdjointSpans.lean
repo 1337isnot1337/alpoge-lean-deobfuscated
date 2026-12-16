@@ -12,7 +12,7 @@ namespace PureShimura2.BinaryPolynomial2.Ab
 open Matrix PureShimura2.L PureShimura2.HasPermutationExpansion PureShimura2.AdicBranch.M
 open Siegel2 (MatrixFamily intToRat SymplecticIndex)
 open E (ComplexSubfield)
-variable {g : ℕ} {D : Datum2} {C : D.ThetaFamilyData} {y : Vec2 D.n ℝ} {U V : ShiftedBaseIndex D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : Siegel2.CoordinateFamily g} {k k' : ComplexSubfield}
+variable {g : ℕ} {D : Datum2} {C : D.ThetaFamilyData} {y : Vec2 D.n ℝ} {U V : RationalSubspace D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : Siegel2.CoordinateFamily g} {k k' : ComplexSubfield}
   {O : ValuationSubring ℂ}
 
 lemma exists_biadditive_polarization {M : Type} [AddCommGroup M] [Module ℂ M] (f : Vec2 D.n ℂ →ₗ[ℂ] Vec2 D.n ℂ →ₗ[ℂ] M)

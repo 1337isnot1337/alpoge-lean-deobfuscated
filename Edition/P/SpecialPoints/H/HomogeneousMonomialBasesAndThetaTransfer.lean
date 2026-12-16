@@ -44,7 +44,7 @@ theorem seq2 (monoElt : hLtMulDivSucc.ModelChartReductionBridge) (S : Scheme2) :
   rintro D n R R' hR sz ⟨hImageEq, k, hkAux, wt⟩ ⟨c₁, l1, hExponentBound⟩ ⟨c, lc, r, z, hzCondition, hWeightCondition⟩ lR hp
   have kl := killing_det_le_ack hR sz
   have hRLeRPrime : R ≤ R' := (standardProductBasis le_rfl).trans lR
-  have hRPrime : ContainsSpecialLinear2 R' := hR.trans hRLeRPrime
+  have hRPrime : ScaleAtLeast65536 R' := hR.trans hRLeRPrime
   refine ⟨c, standardProductBasis (lc.trans hRLeRPrime), r, z, hzCondition, fun w em => ?_⟩
   obtain ⟨Δ, hΔ⟩ : ∃ Δ, Δ = (proj2 D + 5) ^ c + k + (S.C D).r 3 + 3 := ⟨_, rfl⟩
   have hDeltaBound14 : Δ ≤ A 11 R := hΔ.trans_le (Setup6.ad hR (Setup6.ad hR (Setup6.ad hR (scale2 hR (Setup6.ad hR kl (constantLift hR (by decide))) (standardProductBasis lc)) (standardProductBasis hkAux)) (standardProductBasis hImageEq)) (constantLift hR (by decide)))

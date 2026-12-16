@@ -15,7 +15,7 @@ noncomputable section
 namespace MixedShimura3.PeriodBridge
 open PureShimura2 MixedDatum Matrix PureShimura2.LinearGroup.SubmoduleModel
 
-theorem admissible_extension_iff_arithmetic_action (x : LieAndAnalyticInputs) {D : Datum2} {γ : IntGL D.n} (h : γ ∈ D.level2 1) (U : ShiftedBaseIndex D.n) (y : Vec2 D.n ℝ) :
+theorem admissible_extension_iff_arithmetic_action (x : LieAndAnalyticInputs) {D : Datum2} {γ : IntGL D.n} (h : γ ∈ D.level2 1) (U : RationalSubspace D.n) (y : Vec2 D.n ℝ) :
     D.IsAdmissibleExtension U y ↔ D.IsAdmissibleExtension (U.map (castMap2 γ).mulVecLin) (act2 γ y) := by
   have f : ∀ γ ∈ D.level2 1, ∀ U y, D.IsAdmissibleExtension U y → D.IsAdmissibleExtension (U.map (castMap2 γ).mulVecLin) (act2 γ y) := fun γ h U y a =>
     let n := (PrimeFiltrationFamily.translateWitt x.lv x.map_arithmeticAction2 (((x.lv D 1).1 γ).1 h).1 (PrimeFiltrationFamily.compatible_of_admissible a)).1

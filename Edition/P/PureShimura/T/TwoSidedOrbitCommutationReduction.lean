@@ -46,7 +46,7 @@ theorem pairing_mem_span_conj (F : StructuralData ρ 𝒯) {i j Λ} (h : IsInvar
   have k := add_mem (F.key i j Λ h _ ((F.mem τ m).2 γ⁻¹) τ m _ (intCast_mem_realSpan hy)) e
   rw [pairAd_sub, map_inv, map_inv] at k
   exact pairAd_conj_equivariant lv (ρ j γ) (ρ i γ) _ _ y ▸ realSpan_mul_mem_of_stable (h γ) _ k
-theorem ad_sub_mem_of_invariant (F : StructuralData ρ 𝒯) {W : ShiftedBaseIndex D.n} (h : ∀ γ, ∀ a ∈ W, castMap2 (ρ false γ).1 *ᵥ a ∈ W) {t t'} (ht : t ∈ 𝒯) (ht' : t' ∈ 𝒯)
+theorem ad_sub_mem_of_invariant (F : StructuralData ρ 𝒯) {W : RationalSubspace D.n} (h : ∀ γ, ∀ a ∈ W, castMap2 (ρ false γ).1 *ᵥ a ∈ W) {t t'} (ht : t ∈ 𝒯) (ht' : t' ∈ 𝒯)
     {x} (m : x ∈ project2 W) : ad D.L ℝ (t false - t' false) *ᵥ x ∈ project2 W := by
   obtain ⟨k, z, hz2, sp⟩ := PrimeFiltrationFamily.exists_int_spanning_vectors W
   have i : IsInvariant3 (ρ false) (ρ false) (ad D.L ℤ '' {a | matrixCentralizer a ∈ W}) := by
@@ -186,7 +186,7 @@ theorem main_assembly2 : CoreDichotomyReduction := fun lv eq un height_bound_of_
     · rintro _ ⟨γ, -, rfl⟩
       simpa only [hConjugateEq] using hl γ
 
-variable {U V W : ShiftedBaseIndex D.n} {x y : Vec2 D.n ℝ}
+variable {U V W : RationalSubspace D.n} {x y : Vec2 D.n ℝ}
 theorem mem_commutatorPreimage_iff2 : x ∈ project2 (commutatorPreimage D U U) ↔ ∀ a ∈ U, ad D.L ℝ x *ᵥ countable_algebraicClosure_rat a ∈ project2 U :=
   ⟨fun h a m => mem_real_span_iff_rho_add_central.2 fun φ => by rw [functional_comp_ad_mulVec, ad_mul_vec_antisymm]; exact neg_mem (mem_commutatorPreimage_iff.1 (mem_real_span_iff_rho_add_central.1 h φ) a m),
     fun h => mem_real_span_iff_rho_add_central.2 fun φ => mem_commutatorPreimage_iff.2 fun a m => by rw [ad_mul_vec_antisymm, ← functional_comp_ad_mulVec]; exact neg_mem (mem_real_span_iff_rho_add_central.1 (h a m) φ)⟩

@@ -20,7 +20,7 @@ open Siegel2.F (AlgNumbers)
 variable {σ ι τ : Type} {T : σ → ℂ} {a z : ℂ} {R Y : ℕ}
 
 def Frame2 (T : σ → ℂ) (a : ℂ) (Y : ℕ) : Prop := ∃ c : ℂ, c ≠ 0 ∧ Condition T c Y ∧ Condition T (c * a) Y
-theorem survives (hY : GrowthBounds.ContainsSpecialLinear2 Y) {q : Polynomial (MvPolynomial σ ℤ)} (d : q.natDegree ≤ Y) (h : ∀ k, HasPermutationExpansion (q.coeff k) Y (2 ^ Y))
+theorem survives (hY : GrowthBounds.ScaleAtLeast65536 Y) {q : Polynomial (MvPolynomial σ ℤ)} (d : q.natDegree ≤ Y) (h : ∀ k, HasPermutationExpansion (q.coeff k) Y (2 ^ Y))
     (e : q.eval₂ (intPolyEval T) a = 0) (n : q.map (intPolyEval T) ≠ 0) : Frame2 T a (E 1 Y) := by
   induction c : q.support.card using Nat.strong_induction_on generalizing q with | _ m ih =>
   by_cases l : intPolyEval T q.leadingCoeff = 0
@@ -35,7 +35,7 @@ theorem survives (hY : GrowthBounds.ContainsSpecialLinear2 Y) {q : Polynomial (M
     exacts [zero_polynomial_bound, h k]
   · exact ⟨_, l, (integral_of_bounded_poly hY (h _)).up 1, lead hY d h e⟩
 theorem Frame2.mono {Y' : ℕ} (h : Frame2 T a Y) (l : Y ≤ Y') : Frame2 T a Y' := h.imp fun _ h => ⟨h.1, h.2.1.mono l, h.2.2.mono l⟩
-theorem bounded_ratio_of_root_data (hY : GrowthBounds.ContainsSpecialLinear2 Y) (h : flagWeightsSatisfy Y a) : Frame2 T a (E 1 Y) := by
+theorem bounded_ratio_of_root_data (hY : GrowthBounds.ScaleAtLeast65536 Y) (h : flagWeightsSatisfy Y a) : Frame2 T a (E 1 Y) := by
   obtain ⟨P, P0, d, h, e⟩ := h
   have u : (intPolyEval T).comp C = algebraMap ℤ ℂ := RingHom.ext_int _ _
   refine survives hY (q := P.map C) (Polynomial.natDegree_map_le.trans d) (fun k => ?_) (by rw [Polynomial.eval₂_map, u]; exact e) ?_
@@ -62,7 +62,7 @@ theorem exists_simple_root_expansion (hStep16 : hErrorNonneg2) (n : ℕ) {Q : Mv
         (v ▸ mt Polynomial.natDegree_eq_zero_of_derivative_eq_zero l.ne') o
     · exact ⟨Q, h.mono le_rfl (le_mul_of_one_le_left b (one_le_two_pow_real _)), e, o⟩
 variable [Fintype σ] [Fintype ι] [Fintype τ]
-theorem den (hY : GrowthBounds.ContainsSpecialLinear2 Y) (c : Fintype.card τ ≤ Y) {u : τ → ℂ} (h : ∀ i, Frame2 T (u i) Y) :
+theorem den (hY : GrowthBounds.ScaleAtLeast65536 Y) (c : Fintype.card τ ≤ Y) {u : τ → ℂ} (h : ∀ i, Frame2 T (u i) Y) :
     ∃ Δ : ℂ, Δ ≠ 0 ∧ ∀ o : Option τ, Condition T (o.elim Δ fun i => Δ * u i) (E 2 Y) := by
   classical
   choose f hAtZero3 f1 f2 using h
@@ -73,7 +73,7 @@ theorem den (hY : GrowthBounds.ContainsSpecialLinear2 Y) (c : Fintype.card τ �
   · exact (p _).up 1
   · rw [Option.elim_some, ← Finset.prod_erase_mul _ _ (Finset.mem_univ i), mul_assoc]
     exact (p _).mul (hY.E 1) ((f2 i).up 1)
-theorem exists_root_of_pow_eq (g : GrowthBounds.ContainsSpecialLinear2 R) (c : Fintype.card ι ≤ R) {x : ι → ℂ} (hx : ∀ i, Frame2 T (x i) (E 2 R)) {P : MvPolynomial (ι ⊕ Unit) ℂ}
+theorem exists_root_of_pow_eq (g : GrowthBounds.ScaleAtLeast65536 R) (c : Fintype.card ι ≤ R) {x : ι → ℂ} (hx : ∀ i, Frame2 T (x i) (E 2 R)) {P : MvPolynomial (ι ⊕ Unit) ℂ}
     (p : PureShimuraBounds2.productCoeff R P) (e : eval (Sum.elim x fun _ => z) P = 0) {t : ℂ} (n : eval (Sum.elim x fun _ => t) P ≠ 0) : Frame2 T z (E 5 R) := by
   classical
   have s : P.support.card ≤ (R + 1) ^ (R + 1) := (K.AuxiliaryGaloisFields.card_support_le5 p.1).trans (Nat.pow_le_pow_right (by omega) (by simpa))
@@ -109,7 +109,7 @@ theorem exists_root_of_pow_eq (g : GrowthBounds.ContainsSpecialLinear2 R) (c : F
       · exact zero_polynomial_bound) ((v z).trans (by rw [e, mul_zero])) fun o => mul_ne_zero (pow_ne_zero _ hDelta) n (by
         rw [← v, ← Polynomial.eval_map, o, Polynomial.eval_zero])
   exact ⟨b, exists_injective_family_of_distinct_fibers, (b1.up 2).translateWitt (g.E 4) (c'.trans (le_E 3 _)) h, (b2.up 2).translateWitt (g.E 4) (c'.trans (le_E 3 _)) h⟩
-theorem frame_matrix_of_bounded_relation (p1 : hMulBound6) (p2 : BinaryPolynomial2) (g : GrowthBounds.ContainsSpecialLinear2 R) {s : ℕ} (c : s ≤ R) {w : Fin s → ℂ} (h : HasBoundedSimpleRootRelation R w z) : Frame2 w z (E 2 R) := by
+theorem frame_matrix_of_bounded_relation (p1 : hMulBound6) (p2 : BinaryPolynomial2) (g : GrowthBounds.ScaleAtLeast65536 R) {s : ℕ} (c : s ≤ R) {w : Fin s → ℂ} (h : HasBoundedSimpleRootRelation R w z) : Frame2 w z (E 2 R) := by
   obtain ⟨Q, a, b, d⟩ := h
   obtain ⟨a1, a2⟩ := p1 _ Q _ _ a
   refine survives (g.E 1) (q := optionEquivLeft ℤ _ Q) (((natDegree_optionEquivLeft _ _).trans_le (degreeOf_le_totalDegree _ _)).trans
@@ -118,7 +118,7 @@ theorem frame_matrix_of_bounded_relation (p1 : hMulBound6) (p2 : BinaryPolynomia
   · rw [Fintype.card_fin]
     exact_mod_cast (tower_bound_of_le g (a := (R + 1) ^ s * 2 ^ R)).trans Nat.lt_two_pow_self.le
   · rw [← valuation_operator_le_pow, ← (EqualityExpansion.opt (intPolyEval w) z Q).2, ← Polynomial.derivative_map, o, Polynomial.derivative_zero, Polynomial.eval_zero]
-theorem bounded_relation_of_frame_matrix (hStep16 : hErrorNonneg2) (g : GrowthBounds.ContainsSpecialLinear2 Y) {s : ℕ} {w : Fin s → ℂ} (i : AlgebraicIndependent ℚ w) (h : Frame2 w z Y) : HasBoundedSimpleRootRelation (E 4 Y) w z := by
+theorem bounded_relation_of_frame_matrix (hStep16 : hErrorNonneg2) (g : GrowthBounds.ScaleAtLeast65536 Y) {s : ℕ} {w : Fin s → ℂ} (i : AlgebraicIndependent ℚ w) (h : Frame2 w z Y) : HasBoundedSimpleRootRelation (E 4 Y) w z := by
   obtain ⟨b, exists_injective_family_of_distinct_fibers, b1, b2⟩ := h
   obtain ⟨F, hF, hG, hH⟩ := exists_common_denominator8 g {b} (by have := nine_le_of_large g; simp only [Finset.card_singleton]; omega) (by simpa)
   obtain ⟨p, ⟨m, d, k⟩, e⟩ : Condition w _ (E 3 Y) := (hH b (Finset.mem_singleton_self b)).mul (g.E 2) (b2.up 2)
@@ -145,7 +145,7 @@ theorem exists_approx_zero (p1 : hMulBound6) (p2 : BinaryPolynomial2) (hStep16 :
   have v (t : ℂ) : eval (Sum.elim (fun i : κ × Unit => η i.1) fun _ : Unit => t) P = ev (η, t) P :=
     congrArg (eval · P) (funext fun i => by cases i <;> rfl)
   have c : s ≤ R := (Fintype.card_fin s).ge.trans ((Fintype.card_le_of_injective _ h.1.injective.of_comp).trans n)
-  exact (bounded_relation_of_frame_matrix hStep16 (GrowthBounds.ContainsSpecialLinear2.E g 5) h.1 (exists_root_of_pow_eq g (by simpa) (fun i : κ × Unit => frame_matrix_of_bounded_relation p1 p2 g c (h.2 i.1)) p ((v z).trans e)
+  exact (bounded_relation_of_frame_matrix hStep16 (GrowthBounds.ScaleAtLeast65536.E g 5) h.1 (exists_root_of_pow_eq g (by simpa) (fun i : κ × Unit => frame_matrix_of_bounded_relation p1 p2 g c (h.2 i.1)) p ((v z).trans e)
     ((v t).trans_ne u))).mono ((E_comp 4 5 R).trans_le (iterate_le_ack_bound 9 R g (tower_bound_of_le g)))
 theorem polynomial_bezout_preparation (p1 : hMulBound6) (p2 : BinaryPolynomial2) (hStep16 : hErrorNonneg2) : PolynomialBezoutPreparation := fun s κ _ η I R g n h z r =>
   (exists_approx_zero p1 p2 hStep16 s κ η I R g n h z r).mono (A_mono_left (by omega) R)
@@ -157,7 +157,7 @@ theorem lift {P : MvPolynomial ι ℂ} (h : PureShimuraBounds2.productCoeff R P)
     obtain ⟨p, p0, -, -, e⟩ := h.2 m
     exact ⟨⟨_, mem_algebraicClosure_iff.2 ((IsFractionRing.isAlgebraic_iff ℤ ℚ ℂ).1 ⟨p, p0, e⟩)⟩, rfl⟩
   exact ⟨P, fun x => (aeval_map_algebraMap ℂ x P).symm⟩
-theorem compatible_forms_add_mul {α : Type} [FiniteCoords ℂ α] (g : ContainsSpecialLinear2 R) (n : lexKey ℂ α ≤ R) (k : ℕ) {f f' : α → ℂ} (h : ArithmeticCompatibleForms ℂ (A k R) f) (h' : ArithmeticCompatibleForms ℂ (A k R) f') :
+theorem compatible_forms_add_mul {α : Type} [FiniteCoords ℂ α] (g : ScaleAtLeast65536 R) (n : lexKey ℂ α ≤ R) (k : ℕ) {f f' : α → ℂ} (h : ArithmeticCompatibleForms ℂ (A k R) f) (h' : ArithmeticCompatibleForms ℂ (A k R) f') :
     (ArithmeticCompatibleForms ℂ (A (k + 1) R) fun a => f a + f' a) ∧ ArithmeticCompatibleForms ℂ (A (k + 1) R) fun a => f a * f' a := by
   have l := Z.le_ack_iterate2 k R
   rw [A_succ]

@@ -111,7 +111,7 @@ theorem exists_inverse3 (s : FixedLocusEmbedding D l H φ z) : ∃ ψ : Matrix (
   refine ⟨q⁻¹ • ((killingMatrix2 H.L ℚ)⁻¹ * (φᵀ * killingMatrix2 D.L ℚ)), fun y => ((congrArg (· + _) (mulVec_add _ _ _)).trans (add_neg_cancel_right _ _)).trans
     ((rationalAction_mul _ _ _).symm.trans ?_)⟩
   rw [Matrix.smul_mul, Matrix.mul_assoc, e, Matrix.mul_smul, inv_smul_smul₀ q0.ne', nonsing_inv_mul _ (killing_det_ne_zero H.mem).isUnit, rationalAction_one]
-theorem hundred_le_lam (s : isIrreducibleDatum D) (b : ContainsSpecialLinear2 D) (u : FixedLocusEmbedding D l H φ z) : ContainsSpecialLinear2 H := by
+theorem hundred_le_lam (s : isIrreducibleDatum D) (b : HasNonscalarAdjointCommutant D) (u : FixedLocusEmbedding D l H φ z) : HasNonscalarAdjointCommutant H := by
   obtain ⟨ω, m, n⟩ := b
   obtain ⟨ω', m', e⟩ := u.lieCenter.1 ω m
   obtain ⟨ψ, i⟩ := exists_inverse3 u
@@ -158,7 +158,7 @@ theorem target_matches (s : isIrreducibleDatum D) (a : D.EquivariantBasisChanges
     have : Commute (realMatrix l * realMatrix l') (ad D.L ℝ (ad D.L ℝ y *ᵥ v)) := (((cast_isAutomorphism a').mul (cast_isAutomorphism a)).h _).trans (by rw [mulVec_mulVec, mul_assoc, t])
     rw [← one_mulVec (realMatrix l' *ᵥ _), ← q, ← mulVec_mulVec, mulVec_mulVec _ (realMatrix l) (realMatrix l'), mulVec_mulVec y, mulVecLin_apply, this.exp_right.eq,
       ← mulVec_mulVec, ← mulVec_mulVec, show realMatrix l' *ᵥ y = y from (e m).2, show realMatrix l *ᵥ y = y from m.2]
-  let U : ShiftedBaseIndex D.n :=
+  let U : RationalSubspace D.n :=
     { carrier := {w | ∀ x ∈ D.X, countable_algebraicClosure_rat w ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ x = 0}
       zero_mem' x _ := by simp [countable_algebraicClosure_rat, dotProduct]
       add_mem' := fun {v w} g h x o => by

@@ -128,10 +128,10 @@ theorem hZero5 {g : SquareMatrix D.n ℝ} (a : EntrywiseAnalyticAt.hasFamilySize
   have := harm.monoElt a.1.2 (g⁻¹ *ᵥ y) v
   rwa [k _ (restrictedStabilizer (harm.inv2 a.1.2 i) (mul_eq_one_comm.1 i) (a.2 _ hy) (by
     rwa [mulVec_mulVec, mul_eq_one_comm.1 i, one_mulVec]) hy), mulVec_zero, mulVec_mulVec y, i, one_mulVec, eq_comm] at this
-theorem hConv2 {U : ShiftedBaseIndex D.n} (t : D.IsMinimalLie U D.y₀) {x : Vec2 D.n ℚ} (m : x ∈ U) (z : e *ᵥ countable_algebraicClosure_rat x = 0) : x = 0 := by
+theorem hConv2 {U : RationalSubspace D.n} (t : D.IsMinimalLie U D.y₀) {x : Vec2 D.n ℚ} (m : x ∈ U) (z : e *ᵥ countable_algebraicClosure_rat x = 0) : x = 0 := by
   have k : ∀ c, killingMatrix2 D.L ℝ *ᵥ countable_algebraicClosure_rat c = countable_algebraicClosure_rat (killingMatrix2 D.L ℚ *ᵥ c) := fun c => funext fun i => by simp [countable_algebraicClosure_rat, killingMatrix2, mulVec, dotProduct]
   have hRes : ConsistentWithZero D (countable_algebraicClosure_rat x) := fun y hy => by simpa only [z, sub_zero] using (h.2 (countable_algebraicClosure_rat x)).2 y hy
-  let V : ShiftedBaseIndex D.n :=
+  let V : RationalSubspace D.n :=
     { carrier := {a | ∀ c, ConsistentWithZero D (countable_algebraicClosure_rat c) → a ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ c = 0}
       add_mem' := fun a b c p => by rw [add_dotProduct, a c p, b c p, add_zero]
       zero_mem' := fun c _ => zero_dotProduct _

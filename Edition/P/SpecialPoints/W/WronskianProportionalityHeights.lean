@@ -12,23 +12,23 @@ set_option autoImplicit false
 set_option synthInstance.maxSize 9999
 namespace PureShimuraBounds2.hBetaLe5.WronskianPowerBounds
 open PureShimura2 PureShimuraBounds2.K Matrix MvPolynomial Filter Topology hLtMulDivSucc.K
-open W (expTwoPiIDeriv reindexRat)
+open W (domainComplexDimension reindexRat)
 open Morphism3 (hom)
-variable {D : Datum2} {κ : Type} {M w r Z Δ d₀ : ℕ} {β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D) → ℂ} {y₀ : Vec2 D.n ℝ}
+variable {D : Datum2} {κ : Type} {M w r Z Δ d₀ : ℕ} {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (domainComplexDimension D) → ℂ} {y₀ : Vec2 D.n ℝ}
   {η : Vec2 D.n ℝ → Fin r → ℂ} {𝒞 : Vec2 D.n ℝ → Prop}
-theorem embed2 [Fintype κ] (c : complementDigitSum D β cd) (z : ContainsSpecialLinear2 Z) {V : Vec2 D.n ℝ → κ → ℂ} (coordForm : ∀ i, D.IsAutomorphicForm M w (V · i)) (I₀ : Fin (expTwoPiIDeriv D + 1) → κ)
-    (m₀ : y₀ ∈ D.X) (n₀ : W.local_constancy_of_analytic_ring D β (fun x => V x ∘ I₀) y₀ ≠ 0) (hd : d₀ = (expTwoPiIDeriv D + 1) * (Δ * (w * (expTwoPiIDeriv D + 1) + 1) ^ expTwoPiIDeriv D + 1))
-    (l : expTwoPiIDeriv D + 1 + 1 ≤ Z ∧ d₀ ≤ Z ∧ w ≤ Z)
-    (dim : ∀ k n (f : _ → Fin n → ℂ), (∀ i, D.IsAutomorphicForm M k (f · i)) → LinearIndependentCoords D f → n ≤ Δ * (k + 1) ^ expTwoPiIDeriv D)
+theorem embed2 [Fintype κ] (c : complementDigitSum D β cd) (z : ScaleAtLeast65536 Z) {V : Vec2 D.n ℝ → κ → ℂ} (coordForm : ∀ i, D.IsAutomorphicForm M w (V · i)) (I₀ : Fin (domainComplexDimension D + 1) → κ)
+    (m₀ : y₀ ∈ D.X) (n₀ : W.local_constancy_of_analytic_ring D β (fun x => V x ∘ I₀) y₀ ≠ 0) (hd : d₀ = (domainComplexDimension D + 1) * (Δ * (w * (domainComplexDimension D + 1) + 1) ^ domainComplexDimension D + 1))
+    (l : domainComplexDimension D + 1 + 1 ≤ Z ∧ d₀ ≤ Z ∧ w ≤ Z)
+    (dim : ∀ k n (f : _ → Fin n → ℂ), (∀ i, D.IsAutomorphicForm M k (f · i)) → LinearIndependentCoords D f → n ≤ Δ * (k + 1) ^ domainComplexDimension D)
     (s : ∀ k ≤ w * d₀, ∀ u, D.IsAutomorphicForm M k u → (∀ y, 𝒞 y → u y = 0) → ∀ y ∈ D.X, u y = 0)
     (v : ∀ y, 𝒞 y → y ∈ D.X ∧ ∃ t : ℂ, t ≠ 0 ∧ ∀ i, flagWeightsSatisfy Z (t * V y i)) :
     ∃ k ≤ Fintype.card κ * (w * d₀), ∃ G, D.IsAutomorphicForm M k G ∧ (∃ x ∈ D.X, G x ≠ 0) ∧ ∀ y, 𝒞 y → ∀ J, ∃ a b : ℂ, (flagWeightsSatisfy (A 7 Z) a ∧ flagWeightsSatisfy (A 7 Z) b) ∧
       b * W.local_constancy_of_analytic_ring D β (fun x => V x ∘ J) y ^ w = a * W.local_constancy_of_analytic_ring D β (fun x => V x ∘ I₀) y ^ w ∧ (G y ≠ 0 → b ≠ 0) := by
   classical
   choose! t t0 t1 using fun y h => (v y h).2
-  obtain ⟨p, p0, p1⟩ : ∃ p : κ → Option (Fin (expTwoPiIDeriv D + 1)) → κ, (∀ i, p i none = i) ∧ ∀ i l, p i (some l) = I₀ l :=
+  obtain ⟨p, p0, p1⟩ : ∃ p : κ → Option (Fin (domainComplexDimension D + 1)) → κ, (∀ i, p i none = i) ∧ ∀ i l, p i (some l) = I₀ l :=
     ⟨fun i o => o.elim i I₀, fun _ => rfl, fun _ _ => rfl⟩
-  have hCardLe : Fintype.card (Option (Fin (expTwoPiIDeriv D + 1))) ≤ Z := by simpa using l.1
+  have hCardLe : Fintype.card (Option (Fin (domainComplexDimension D + 1))) ≤ Z := by simpa using l.1
   have k : ∀ i, ∃ d ≤ d₀, ∃ Q : MvPolynomial _ ℂ, Q.IsHomogeneous d ∧ productCoeff (A 4 Z) Q ∧ (∀ x ∈ D.X, eval (fun o => V x (p i o)) Q = 0) ∧
       ∃ x ∈ D.X, eval (fun o => V x (p i o)) (pderiv none Q) ≠ 0 := fun i => by
     obtain ⟨P, a1, a2, a3⟩ := count2 (Δ := Δ) (w := w) (fun (x : D.X) o => V x (p i o)) fun j m P a b =>
@@ -65,7 +65,7 @@ theorem embed2 [Fintype κ] (c : complementDigitSum D β cd) (z : ContainsSpecia
     simp only [hom (hQInt _).pderiv, mul_smul, ← Finset.smul_sum, ← smul_add, this, smul_zero]
   · rw [zero_sub, hom (hQInt _).pderiv]
     exact neg_ne_zero.2 (mul_ne_zero (pow_ne_zero _ (t0 y h)) (Finset.prod_ne_zero_iff.1 g _ (Finset.mem_univ _)))
-theorem scaled_coordinate_bound (z : ContainsSpecialLinear2 Z) {r' a : ℕ} {η₁ : Vec2 D.n ℝ → Fin r → ℂ} {η' : Vec2 D.n ℝ → Fin r' → ℂ} (p : 0 < a) (l : a ≤ Z ∧ r' ≤ Z)
+theorem scaled_coordinate_bound (z : ScaleAtLeast65536 Z) {r' a : ℕ} {η₁ : Vec2 D.n ℝ → Fin r → ℂ} {η' : Vec2 D.n ℝ → Fin r' → ℂ} (p : 0 < a) (l : a ≤ Z ∧ r' ≤ Z)
     (h : HasScaledHomogeneousExpansion D (flagWeightsSatisfy Z) 1 η' fun y i => η y i ^ a) (h' : HasScaledHomogeneousExpansion D (flagWeightsSatisfy Z) 1 η' fun y i => η₁ y i ^ a) : ∃ k : ℂ, k ≠ 0 ∧ ∀ y ∈ D.X, HasBoundedProjectiveCoords Z (η' y) →
       ∃ s : ℂ, s ≠ 0 ∧ (∀ i, flagWeightsSatisfy (A 3 Z) (s * η y i)) ∧ ∀ i, flagWeightsSatisfy (A 3 Z) (s * (k * η₁ y i)) := by
   obtain ⟨t, P, t0, e⟩ := h

@@ -34,7 +34,7 @@ theorem biUnion2 {ι : Type} {δ : ℕ} (Z : ι → Set (CoordinateFamily g)) (h
       exact (mul_eq_zero.1 ((map_mul _ P Q).symm.trans (c.2 _ ⟨P, hP, Q, hQ, rfl⟩))).resolve_left e
 
 theorem cut_out_bound_of_bounded_relations (f : IsTrivialOn) {𝒯} (hl : GradingRep g M 𝒯) {Γ : Subgroup (SubFamily g)} (hΓ : ∀ γ : SubFamily g, CongruentMod M γ.1 1 → γ ∈ Γ) {ω R : ℕ}
-    (hR : ContainsSpecialLinear2 R) (hM : M ^ (2 * g) ≤ R) (hM' : M ≤ R) (hω : ω ≤ R) {W : Set (CoordinateFamily g)} (hW : Subvariety2 (forms2 Γ) W)
+    (hR : ScaleAtLeast65536 R) (hM : M ^ (2 * g) ≤ R) (hM' : M ≤ R) (hω : ω ≤ R) {W : Set (CoordinateFamily g)} (hW : Subvariety2 (forms2 Γ) W)
     (hd : HasBoundedThetaRelations Set.univ M (dim (forms2 Γ) W) ω W) : IsCutOutByThetaEquations Set.univ M (slotDegree 12 R) W := by
   classical
   have hno := (f.hFieldInput _ _ _ _ _ (f.bounded8 g M 𝒯 hl)).1

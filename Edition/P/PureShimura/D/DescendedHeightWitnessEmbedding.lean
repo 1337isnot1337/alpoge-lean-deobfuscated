@@ -33,7 +33,7 @@ theorem jacobian_det_ne_zero_of_relations {n : ℕ} {V : Submodule ℝ (Vec2 n �
       ((mem_dualAnnihilator l).1 hl _ (h t)))))
 theorem derived_top_eq_top_of_irreducible (s : isIrreducibleDatum D) : D.shiftDerivation ⊤ = ⊤ := (s.2 (D.shiftDerivation ⊤) fun x y _ => subset_span ⟨x, trivial, y, trivial, rfl⟩).resolve_left fun e =>
   s.1 (eq_zero_of_ad_eq_zero D.mem (hqMem3 fun z => (ad_eq_zero_of_shift_bot e _ mem_realSpan_top z mem_realSpan_top).trans (zero_mulVec z).symm))
-theorem embed2 (s : isIrreducibleDatum D) {K : ShiftedBaseIndex D.n} (h : ∀ y ∈ D.X, ∀ y' ∈ D.X, y - y' ∈ project2 K) (v : Vec2 D.n ℚ) : v ∈ K := by
+theorem embed2 (s : isIrreducibleDatum D) {K : RationalSubspace D.n} (h : ∀ y ∈ D.X, ∀ y' ∈ D.X, y - y' ∈ project2 K) (v : Vec2 D.n ℚ) : v ∈ K := by
   have a : ∀ Z, ∀ v ∈ scaleFactor5.SpanProjection.fourPermutations D, ad D.L ℝ Z *ᵥ v ∈ project2 K := fun Z => (span_le (p := (project2 K).comap (ad D.L ℝ Z).mulVecLin)).2
     fun y m => jacobian_det_ne_zero_of_relations fun t => h _ (by rw [← ad_smul]; exact exp_ad_mem_hermitianDomain _ m) y m
   have J := (s.2 (span ℚ {u | ∃ φ : ℝ →ₗ[ℚ] ℚ, ∃ v ∈ scaleFactor5.SpanProjection.fourPermutations D, φ ∘ v = u}) fun x y m => (span_le (p := comap (ad D.L ℚ x).mulVecLin
@@ -58,7 +58,7 @@ theorem degreeBlock : ω ∈ adCentralizer2 D ↔ ω ∈ boundedIntegralGenerato
 theorem computable_nat_mul (a : A ∈ boundedIntegralGeneratorData D) (b : B ∈ boundedIntegralGeneratorData D) : A * B ∈ boundedIntegralGeneratorData D := degreeBlock.1 (mul_mem (degreeBlock.2 a) (degreeBlock.2 b))
 theorem sub_mem3 (a : A ∈ boundedIntegralGeneratorData D) (b : B ∈ boundedIntegralGeneratorData D) : A - B ∈ boundedIntegralGeneratorData D := degreeBlock.1 (sub_mem (degreeBlock.2 a) (degreeBlock.2 b))
 theorem cone2 : 1 ∈ boundedIntegralGeneratorData D := degreeBlock.1 (one_mem _)
-theorem consequence_of_common_and_shared {V : ShiftedBaseIndex D.n} (h : ∀ w ∈ V, (∀ x ∈ V, w ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ x = 0) → w = 0) : ∃ π : SquareMatrix D.n ℚ, (∀ z, π *ᵥ z ∈ V) ∧
+theorem consequence_of_common_and_shared {V : RationalSubspace D.n} (h : ∀ w ∈ V, (∀ x ∈ V, w ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ x = 0) → w = 0) : ∃ π : SquareMatrix D.n ℚ, (∀ z, π *ᵥ z ∈ V) ∧
     (∀ z ∈ V, π *ᵥ z = z) ∧ ∀ A A' : SquareMatrix D.n ℚ, Aᵀ * killingMatrix2 D.L ℚ = killingMatrix2 D.L ℚ * A' → (∀ z ∈ V, A *ᵥ z ∈ V ∧ A' *ᵥ z ∈ V) → A * π = π * A := by
   choose b b1 b2 using fun i => exists_killing_orthogonal_projection V h (Pi.single i 1)
   have p : ∀ z, (of b)ᵀ *ᵥ z ∈ V ∧ ∀ x ∈ V, (z - (of b)ᵀ *ᵥ z) ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ x = 0 := fun z => by
@@ -201,7 +201,7 @@ theorem realPeriodCoords (u) : ⁅c, realMatrix φ *ᵥ u⁆ = 0 := (realSpan_le
   (fun x _ => (congrArg (⁅c, ·⁆) (realMatrix_mulVec_cast φ x)).trans (Y.S.hom.2.2 x).2) mem_realSpan_top
 theorem mem_hom_iff_intertwines (m : y ∈ H.X) : realMatrix φ *ᵥ y + c ∈ D.X ∧ realMatrix l *ᵥ (realMatrix φ *ᵥ y + c) = realMatrix φ *ᵥ y + c := Y.S.commutant_bound_of_pow_sub.le ⟨y, m, rfl⟩
 theorem exists_preimage_of_fixed {x} (m : x ∈ D.X) (e : realMatrix l *ᵥ x = x) : ∃ y ∈ H.X, realMatrix φ *ᵥ y + c = x := Y.S.commutant_bound_of_pow_sub.ge ⟨m, e⟩
-theorem all {A : SquareMatrix D.n ℚ} {K : ShiftedBaseIndex D.n} (h : ∀ x ∈ IsTrivialOn D (realSquareMatrix l), ∀ x' ∈ IsTrivialOn D (realSquareMatrix l), realMatrix A *ᵥ x - realMatrix A *ᵥ x' ∈ project2 K) (u) : A *ᵥ φ *ᵥ u ∈ K :=
+theorem all {A : SquareMatrix D.n ℚ} {K : RationalSubspace D.n} (h : ∀ x ∈ IsTrivialOn D (realSquareMatrix l), ∀ x' ∈ IsTrivialOn D (realSquareMatrix l), realMatrix A *ᵥ x - realMatrix A *ᵥ x' ∈ project2 K) (u) : A *ᵥ φ *ᵥ u ∈ K :=
   embed2 Y.S.hom.1 (K := (K.comap A.mulVecLin).comap φ.mulVecLin) (fun y m y' m' => mem_realSpan_comap_iff.2 (mem_realSpan_comap_iff.2 (by
     rw [mulVec_sub, ← add_sub_add_right_eq_sub _ _ c, mulVec_sub]; exact h _ (Y.mem_hom_iff_intertwines m) _ (Y.mem_hom_iff_intertwines m')))) u
 theorem norm_lower_bound_of_conjugate_bounds : l * φ = φ := hqMem3 fun u => by

@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.hBetaLe5.IntegralityBounds
 open PureShimura2 Matrix Complex PureShimura2.L PureShimura2.hPowDiv2.A PureShimura2.hDivMulLe.logDisc Function
-open W (isIrreducibleDatum AdmissibleExtension expTwoPiIDeriv reindexRat)
+open W (isIrreducibleDatum AdmissibleExtension domainComplexDimension reindexRat)
 open hPowDiv2 (queryKey coefficientSpace GradingRep ModelDimensionFormula)
 open EntrywiseAnalyticAt (domainActionMatrix ProjectiveThetaImageInvariance)
 open EntrywiseAnalyticAt.P (base_point_mem_domain arithmeticAction_mem_of_terms)
@@ -22,7 +22,7 @@ variable {D D' : Datum2} {α : Matrix (Fin D'.n) (Fin D.n) ℚ} {x y : Vec2 D.n 
 theorem iff_ad_rational (hy : y ∈ D.X) : D.IsSpecialPoint y ↔ ∀ φ ψ : ℝ →ₗ[ℚ] ℚ, ad D.L ℚ (φ ∘ y) *ᵥ (ψ ∘ y) = 0 := by
   refine ⟨fun c φ ψ => (Submodule.mem_bot ℚ).1 (c.2.le (Submodule.subset_span
     ⟨_, mem_real_span_iff_rho_add_central.1 (admissible_minimal_subspace hy).2.2 φ, _, mem_real_span_iff_rho_add_central.1 (admissible_minimal_subspace hy).2.2 ψ, rfl⟩)), fun e => ?_⟩
-  obtain ⟨U, u, k⟩ : ∃ U : ShiftedBaseIndex D.n, y ∈ project2 U ∧ ∀ a, (∀ φ : ℝ →ₗ[ℚ] ℚ, ad D.L ℚ a *ᵥ (φ ∘ y) = 0) → ∀ b ∈ U, ad D.L ℚ a *ᵥ b = 0 :=
+  obtain ⟨U, u, k⟩ : ∃ U : RationalSubspace D.n, y ∈ project2 U ∧ ∀ a, (∀ φ : ℝ →ₗ[ℚ] ℚ, ad D.L ℚ a *ᵥ (φ ∘ y) = 0) → ∀ b ∈ U, ad D.L ℚ a *ᵥ b = 0 :=
     ⟨Submodule.span ℚ (Set.range fun φ : ℝ →ₗ[ℚ] ℚ => φ ∘ y), mem_real_span_iff_rho_add_central.2 fun φ => Submodule.subset_span ⟨φ, rfl⟩, fun a h _ m =>
       (Submodule.span_le (p := LinearMap.ker (ad D.L ℚ a).mulVecLin)).2 (Set.range_subset_iff.2 h) m⟩
   have z : ∀ a ∈ U, ∀ b ∈ U, ad D.L ℚ a *ᵥ b = 0 := fun a p => k a fun φ => by rw [ad_mul_vec_antisymm, k _ (e φ) a p, neg_zero]

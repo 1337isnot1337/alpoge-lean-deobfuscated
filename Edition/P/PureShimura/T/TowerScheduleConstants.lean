@@ -46,7 +46,7 @@ theorem tower_row_schedule_bound {c₀ : ℕ} (L : ∀ Z : ℕ, c₀ ≤ Z → L
       (productCoeff.mono (p' := 1) (by rwa [one_mul]) (hNPowMono (by omega))) (k 0) (z x)
     refine ⟨_, φ, Fin.cases (by rwa [Fin.update_cons_zero]) fun j => ?_, t2.mono (pow_mul _ _ _).ge⟩
     rw [← Fin.cons_update]; exact (eval_rename _ _ _).trans (r1 j)
-theorem exists_bounded_row_schedule {bound19 : ℕ} (hContainsSL : PureShimuraBounds2.ContainsSpecialLinear2 bound19) {c₀ : ℝ} (l : PureShimuraBounds2.Schedule.rowSchedule (fun h : logDerivValencyBound => h) c₀) (_ : ⌈c₀⌉₊ ≤ bound19) {e : ℕ} (_ : e ≤ bound19) :
+theorem exists_bounded_row_schedule {bound19 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 bound19) {c₀ : ℝ} (l : PureShimuraBounds2.Schedule.rowSchedule (fun h : logDerivValencyBound => h) c₀) (_ : ⌈c₀⌉₊ ≤ bound19) {e : ℕ} (_ : e ≤ bound19) :
     ∃ c ≤ PureShimuraBounds2.A 4 bound19, PureShimuraBounds2.Schedule.rowSchedule (fun h : analyticFiber => h e) c := by
   replace l := fun g => l g
   obtain ⟨c, hc, h⟩ := tower_row_schedule_bound (c₀ := ⌈c₀⌉₊) (fun Z a g r n b d z v => (l g r n b d z v).trans

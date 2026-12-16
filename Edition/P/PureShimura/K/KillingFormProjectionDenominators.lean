@@ -197,7 +197,7 @@ theorem gram_det_ne_zero (hdk : (killingMatrix2 L ℤ).det ≠ 0) {ι κ : Type}
   have h5 := Fintype.linearIndependent_iff.1 hw (fun i => (v i : ℂ)) (eq_zero_of_ad_eq_zero4 L hdk _ hAdZero)
   exact hVNeZero (funext fun i => by exact_mod_cast h5 i)
 
-theorem exists_killing_orthogonal_projection3 (V : ShiftedBaseIndex n) (hnd : ∀ v ∈ V, (∀ x ∈ V, v ⬝ᵥ killingMatrix2 L ℚ *ᵥ x = 0) → v = 0) (a : Vec2 n ℚ) :
+theorem exists_killing_orthogonal_projection3 (V : RationalSubspace n) (hnd : ∀ v ∈ V, (∀ x ∈ V, v ⬝ᵥ killingMatrix2 L ℚ *ᵥ x = 0) → v = 0) (a : Vec2 n ℚ) :
     ∃ p ∈ V, ∀ x ∈ V, (a - p) ⬝ᵥ killingMatrix2 L ℚ *ᵥ x = 0 := by
   let B : V →ₗ[ℚ] Module.Dual ℚ V := LinearMap.mk₂ ℚ (fun v x : V => (v : Vec2 n ℚ) ⬝ᵥ killingMatrix2 L ℚ *ᵥ (x : Vec2 n ℚ))
     (fun _ _ _ => by simp [add_dotProduct]) (fun _ _ _ => by simp [smul_dotProduct])
@@ -222,7 +222,7 @@ theorem killing_cast_rat (u x : Vec2 n ℚ) :
     permutationTags (countable_algebraicClosure_rat u) ⬝ᵥ killingMatrix2 L ℂ *ᵥ permutationTags (countable_algebraicClosure_rat x) = ((u ⬝ᵥ killingMatrix2 L ℚ *ᵥ x : ℚ) : ℂ) := by
   simp [dotProduct, mulVec, killingMatrix2, permutationTags, countable_algebraicClosure_rat]
 
-theorem killing_cast_orthogonal (V : ShiftedBaseIndex n) (u : Vec2 n ℚ) (hu : ∀ x ∈ V, u ⬝ᵥ killingMatrix2 L ℚ *ᵥ x = 0) :
+theorem killing_cast_orthogonal (V : RationalSubspace n) (u : Vec2 n ℚ) (hu : ∀ x ∈ V, u ⬝ᵥ killingMatrix2 L ℚ *ᵥ x = 0) :
     ∀ z ∈ degreeBlock V, permutationTags (countable_algebraicClosure_rat u) ⬝ᵥ killingMatrix2 L ℂ *ᵥ z = 0 := by
   intro z hz
   unfold degreeBlock at hz
@@ -261,7 +261,7 @@ variable {n : ℕ} (L : LieLattice2 n)
 theorem scaled_projection_coord_integral (hdk : (killingMatrix2 L ℤ).det ≠ 0) {κ : Type} [Fintype κ] [DecidableEq κ]
     (w : κ → Vec2 n ℂ) (gramMatrix3 : Matrix κ κ ℤ)
     (hG : (Matrix.of fun i j => w i ⬝ᵥ killingMatrix2 L ℂ *ᵥ w j) = gramMatrix3.map (Int.castRingHom ℂ))
-    (V : ShiftedBaseIndex n) (hSpanEq12 : Submodule.span ℂ (Set.range w) = degreeBlock V) (hwV : ∀ i, w i ∈ degreeBlock V)
+    (V : RationalSubspace n) (hSpanEq12 : Submodule.span ℂ (Set.range w) = degreeBlock V) (hwV : ∀ i, w i ∈ degreeBlock V)
     (c : ℕ) (hAdBound : ∀ i, residualTerm2 c (ad L ℂ (w i))) (b : ℕ) (O : ValuationSubring ℂ) (e : Fin n → SquareMatrix n ℂ)
     (he : CompleteOrthogonalIdempotents e) (hIntegral61 : ∀ χ, IsIntegralMatrix2 O ((b : ℂ) • e χ))
     (hMinRank : ∀ s ∈ degreeBlock V, ad L ℂ s ∈ Submodule.span ℂ (Set.range e))
@@ -342,7 +342,7 @@ theorem cast_mul_natAbs_sq (x : ℤ) (b b' : ℕ) :
     rw [← Int.cast_natCast, h]; push_cast; ring
   push_cast; rw [h2]; ring
 
-theorem exists_bounded_projection_scale (hdk : (killingMatrix2 L ℤ).det ≠ 0) (V : ShiftedBaseIndex n) (c : ℕ)
+theorem exists_bounded_projection_scale (hdk : (killingMatrix2 L ℤ).det ≠ 0) (V : RationalSubspace n) (c : ℕ)
     (hV : degreeBlock V ≤ Submodule.span ℂ {z | z ∈ degreeBlock V ∧ residualTerm2 c (ad L ℂ z)}) (b₁ b₂ : ℕ) (hb₁ : 0 < b₁) (hb₂ : 0 < b₂)
     (hl : ∀ (l : ℕ) [Fact l.Prime], ∃ b, (b = b₁ ∨ b = b₂) ∧ ∃ O : ValuationSubring ℂ,
       (∀ q : ℚ, (q : ℂ) ∈ O → padicNorm l q ≤ 1) ∧ ∃ e : Fin n → SquareMatrix n ℂ, CompleteOrthogonalIdempotents e ∧

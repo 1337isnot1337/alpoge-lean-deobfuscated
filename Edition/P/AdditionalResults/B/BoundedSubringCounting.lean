@@ -203,7 +203,7 @@ theorem encard_boundedLieData_le (X : ℕ) :
     simp only [Fintype.card_prod, Fintype.card_fun, Fintype.card_fin]
     ring
 
-theorem pow_bound_le_counting_bound (R X n : ℕ) (hR : GrowthBounds.ContainsSpecialLinear2 R) (hn : n ≤ R) : (2 * X + 1) ^ (n * n * (n * n + 1)) ≤ scale2 1 R X := by
+theorem pow_bound_le_counting_bound (R X n : ℕ) (hR : GrowthBounds.ScaleAtLeast65536 R) (hn : n ≤ R) : (2 * X + 1) ^ (n * n * (n * n + 1)) ≤ scale2 1 R X := by
   have h1 : 2 * (n * n * (n * n + 1)) ≤ GrowthBounds.E 1 R := by
     apply GrowthBounds.le_E_one_of_Le hR
     have a : GrowthBounds.Le 0 R n := GrowthBounds.Le.pairSub hn

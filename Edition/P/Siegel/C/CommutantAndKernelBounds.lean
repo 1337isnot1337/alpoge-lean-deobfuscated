@@ -21,7 +21,7 @@ section
 variable {κ : Type} [Fintype κ] [DecidableEq κ]
 
 
-theorem integer_entry_bound_of_trace {c : ℝ} (hc : 0 < c) {R₀ : ℕ} (hR : GrowthBounds.ContainsSpecialLinear2 R₀) (hκ : Fintype.card κ ≤ R₀) (hcR : c⁻¹ ≤ R₀) :
+theorem integer_entry_bound_of_trace {c : ℝ} (hc : 0 < c) {R₀ : ℕ} (hR : GrowthBounds.ScaleAtLeast65536 R₀) (hκ : Fintype.card κ ≤ R₀) (hcR : c⁻¹ ≤ R₀) :
     ∃ C : ℝ, C ≤ GrowthBounds.E 5 R₀ ∧ ∀ (Q : Matrix κ κ ℝ) χ
     (A : Matrix κ κ ℤ) (ε ν : ℝ), LaurentPoly c Q χ → 0 < ν → (intMatrixToReal2 A)ᵀ * Q = ε • (Q * intMatrixToReal2 A) →
     ε * (intMatrixToReal2 A * intMatrixToReal2 A).trace ≤ ν → ∀ i j, |(A i j : ℝ)| ≤ C * ν := by
@@ -35,7 +35,7 @@ theorem integer_entry_bound_of_trace {c : ℝ} (hc : 0 < c) {R₀ : ℕ} (hR : G
   · rw [mul_assoc, h1, mul_smul_comm, nonsing_inv_mul_cancel_left _ _ u]
     exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨A, rfl, rfl⟩)
 
-theorem paired_lie_bounds_of_inputs (mulVec_eq_zero_of_det_ne_zero : ReducedBoundProperties) {c : ℝ} (hc : 0 < c) {R₀ : ℕ} (hR : GrowthBounds.ContainsSpecialLinear2 R₀) (hκ : Fintype.card (κ ⊕ κ) ≤ R₀) (hcR : c⁻¹ ≤ R₀) :
+theorem paired_lie_bounds_of_inputs (mulVec_eq_zero_of_det_ne_zero : ReducedBoundProperties) {c : ℝ} (hc : 0 < c) {R₀ : ℕ} (hR : GrowthBounds.ScaleAtLeast65536 R₀) (hκ : Fintype.card (κ ⊕ κ) ≤ R₀) (hcR : c⁻¹ ≤ R₀) :
     ∃ C : ℝ, C ≤ GrowthBounds.E 5 R₀ ∧ ∀ (Q Q' : Matrix κ κ ℝ) χ χ'
     (B B' : Matrix κ κ ℤ) (ν : ℝ), LaurentPoly c Q χ → LaurentPoly c Q' χ' → 0 < ν → Q * intMatrixToReal2 B' = (Q' * intMatrixToReal2 B)ᵀ →
     2 * (intMatrixToReal2 B' * intMatrixToReal2 B).trace ≤ ν → ∀ i j, |(B i j : ℝ)| ≤ C * ν := by
@@ -54,7 +54,7 @@ theorem paired_lie_bounds_of_inputs (mulVec_eq_zero_of_det_ne_zero : ReducedBoun
 
 end
 
-theorem exists_adelic_norm_kronecker (mulVec_eq_zero_of_det_ne_zero : ReducedBoundProperties) {c : ℝ} (hc : 0 < c) {R₀ : ℕ} (hR : GrowthBounds.ContainsSpecialLinear2 R₀) (hκ : g ≤ R₀) (hcR : c⁻¹ ≤ R₀) :
+theorem exists_adelic_norm_kronecker (mulVec_eq_zero_of_det_ne_zero : ReducedBoundProperties) {c : ℝ} (hc : 0 < c) {R₀ : ℕ} (hR : GrowthBounds.ScaleAtLeast65536 R₀) (hκ : g ≤ R₀) (hcR : c⁻¹ ≤ R₀) :
     ∃ c' : ℝ, c'⁻¹ ≤ GrowthBounds.E 4 R₀ ∧ 0 < c' ∧ ∀ τ : CoordinateFamily g,
     IsReduced3 c τ → ∃ χ, LaurentPoly c' (extendModuli τ ⊗ₖ (extendModuli τ)⁻¹) χ := by
   obtain ⟨a, b1, ha, H⟩ := explicit_reduced_metric_bounds g c hc R₀ hR hκ hcR
@@ -113,7 +113,7 @@ theorem commutant_conj_entry_bound_proof (h1 : coefficientNorm2) (h2 : GramDeter
     nlinarith [mul_le_mul_of_nonneg_left this hDPos.le]
 
 theorem exists_commutant_centralizer_bound (h1 : coefficientNorm2) (h3 : hCoordBounds) (h4 : LocalUniformization) (d1 : ThetaStandardAndRational) (dvd_of_hat_eq_zero : ThetaMatrixArithmetic.EffectiveMatrixSubspaceBounds) (hGLe4 : LieSizeExponentBound) {c : ℝ} (hc : 0 < c)
-    {R₀ : ℕ} (hR : GrowthBounds.ContainsSpecialLinear2 R₀) (hκ : g ≤ R₀) (hcR : c⁻¹ ≤ R₀) :
+    {R₀ : ℕ} (hR : GrowthBounds.ScaleAtLeast65536 R₀) (hκ : g ≤ R₀) (hcR : c⁻¹ ≤ R₀) :
     ∃ a : ℕ, a ≤ GrowthBounds.E 14 R₀ ∧ ∀ (𝔫 : Lie g) τ (X : ℕ) (x : ℝ), X + 2 ≤ x → IsReduced3 c τ → TorsionMatrixCompatibility 𝔫 τ → PrimePowerOrbitLocalSpec (intStep 𝔫) X →
     ∃ (𝔷 : Lie g) (D : ℕ), TorsionMatrixCompatibility 𝔷 τ ∧ (∀ A ∈ 𝔫, ∀ B ∈ 𝔷, A * B = B * A) ∧
       (∀ Y, IsInfinitesimallySymplectic Y → (∀ A ∈ 𝔫, Y * toR A = toR A * Y) → Y ∈ project2 𝔷) ∧ PrimePowerOrbitLocalSpec (intStep 𝔷) D ∧ D ≤ x ^ a := by
@@ -232,7 +232,7 @@ theorem finite_orbit_representatives_proof (h1 : coefficientNorm2) (h2 : GramDet
       (agreeOff h1 h5 hProdNonneg24 h hOneLeZ2 hDetNe22 hZSpec hvEq)
 
 theorem kernel_test_transfer_reduced (h4 : LocalUniformization) (hIntBound3 : SubvarietyBasicProperties) (blockLie : BlockLieProducts) (dvd_of_hat_eq_zero : ThetaMatrixArithmetic.EffectiveMatrixSubspaceBounds) (hGLe4 : LieSizeExponentBound) {c : ℝ} (hc : 0 < c)
-    {R₀ : ℕ} (hR : GrowthBounds.ContainsSpecialLinear2 R₀) (hκ : g ≤ R₀) (hcR : c⁻¹ ≤ R₀) :
+    {R₀ : ℕ} (hR : GrowthBounds.ScaleAtLeast65536 R₀) (hκ : g ≤ R₀) (hcR : c⁻¹ ≤ R₀) :
     ∃ κ : ℕ, κ ≤ GrowthBounds.E 14 R₀ ∧ ∀ (𝔫 : Lie g) τ τ₁ X N₁, IsReduced3 c τ₁ → TorsionMatrixCompatibility 𝔫 τ → 𝔫 ≤ partner τ → τ₁ ∈ scheme_bound_of_auxiliary_inputs 𝔫 τ → PrimePowerOrbitLocalSpec (intStep 𝔫) X →
       KernelTestBounds τ₁ N₁ → ∃ N, KernelTestBounds τ N ∧ N ≤ (X + N₁ + 2) ^ κ := by
   obtain ⟨κ, hKappaLe16, H⟩ := hGLe4 g c hc R₀ hR hκ hcR
@@ -293,7 +293,7 @@ theorem kernel_test_transfer_reduced (h4 : LocalUniformization) (hIntBound3 : Su
 
 theorem kernel_test_transfer_bound (h2 : GramDeterminantBounds) (h4 : LocalUniformization) (hIntBound3 : SubvarietyBasicProperties) (blockLie : BlockLieProducts) (h12 : LieDomainTransportByIsomorphism) (dvd_of_hat_eq_zero : ThetaMatrixArithmetic.EffectiveMatrixSubspaceBounds) (hComp11 : hTwoLeShift)
     (hGLe4 : LieSizeExponentBound) {c : ℝ} (hc : 0 < c) (R : ∀ τ ∈ siegelProof g, ∃ γ : SubFamily g, IsReduced3 c (act2 γ.1 τ))
-    {R₀ : ℕ} (hR : GrowthBounds.ContainsSpecialLinear2 R₀) (hκ : g ≤ R₀) (hcR : c⁻¹ ≤ R₀) : ∃ κ : ℕ, κ ≤ GrowthBounds.E 14 R₀ ∧
+    {R₀ : ℕ} (hR : GrowthBounds.ScaleAtLeast65536 R₀) (hκ : g ≤ R₀) (hcR : c⁻¹ ≤ R₀) : ∃ κ : ℕ, κ ≤ GrowthBounds.E 14 R₀ ∧
     ∀ (𝔫 : Lie g) τ τ₁ X N₁, TorsionMatrixCompatibility 𝔫 τ → 𝔫 ≤ partner τ → τ₁ ∈ scheme_bound_of_auxiliary_inputs 𝔫 τ → PrimePowerOrbitLocalSpec (intStep 𝔫) X →
       KernelTestBounds τ₁ N₁ → ∃ N, KernelTestBounds τ N ∧ N ≤ (X + N₁ + 2) ^ κ := by
   obtain ⟨κ, β, H⟩ := kernel_test_transfer_reduced (g := g) h4 hIntBound3 blockLie dvd_of_hat_eq_zero hGLe4 hc hR hκ hcR

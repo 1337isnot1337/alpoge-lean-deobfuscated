@@ -14,7 +14,7 @@ noncomputable section
 namespace ShimuraComponentBounds.E
 open Matrix PureShimura2 PureShimura2.L MixedShimura3 PureShimuraBounds2.K PureShimuraBounds2.AlgebraicHeight Filter
 open MixedShimura3.S hiding exists_symplectic_basis_of_nondegenerate2 ArithmeticCompatibleForms
-open PureShimuraBounds2 (ContainsSpecialLinear2 A flagWeightsSatisfy hasBoundedCoords FiniteCoords lexKey realOrder)
+open PureShimuraBounds2 (ScaleAtLeast65536 A flagWeightsSatisfy hasBoundedCoords FiniteCoords lexKey realOrder)
 variable {s : Sc} {n m g r i j l R : ℕ} {D : ActionCompatibilityData n}
 
 theorem exists_bounded_lie_embedding [u : BoxRow s D.L 0] [smallCols ℚ s D.w 0] : ∃ (m : ℕ) (L' : LieLattice2 m), ∃ α β, IntegralAdjoints D L' α β ∧ BoxRow s L' 60 ∧ smallCols ℚ s α 60 := by
@@ -46,7 +46,7 @@ theorem exists_bounded_lie_embedding [u : BoxRow s D.L 0] [smallCols ℚ s D.w 0
   have := flagWeightsSatisfy_of_poly s 60 (q := (N⁻¹ • α * ad D.L ℚ ((N • β) *ᵥ Pi.single i 1) * N • β) j k)
   rw [q, mulVec_mulVec, Matrix.mul_assoc, b', one_mulVec, Matrix.mul_one] at this
   simpa [ad, Pi.single_apply] using this
-variable (B : ContainsSpecialLinear2 R) [u : BoxRow (hcLe3 B) D.L 0] [smallCols ℚ (hcLe3 B) D.w 0] {y : Vec2 n ℝ} (h : IsHodgeGenerator D y)
+variable (B : ScaleAtLeast65536 R) [u : BoxRow (hcLe3 B) D.L 0] [smallCols ℚ (hcLe3 B) D.w 0] {y : Vec2 n ℝ} (h : IsHodgeGenerator D y)
 include h
 theorem sub_mem_comm {L' : LieLattice2 m} {α β} (a : IntegralAdjoints D L' α β) [smallCols ℚ (hcLe3 B) α 0] [smallCols ℝ (hcLe3 B) (hqMem3 ℝ α *ᵥ y) 0] : hasBoundedCoords ℝ (A 60 R) y := by
   have := u.dim

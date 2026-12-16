@@ -125,7 +125,7 @@ theorem Poly2.lift {F : Vec2 N ℂ → Vec2 s.s.N ℂ} {G : Vec2 N ℂ → Vec2 
     Poly2 fun Z => lift E S (LatticeModel.ex s.H (F Z)) *ᵥ G Z := by
   simpa only [lift_mulVec] using ((h.ex (k.ratio_scalar_descends E)).ratio_scalar_descends S).add (k.sub2 ((k.ratio_scalar_descends E).ratio_scalar_descends S))
 end
-theorem proj {V : ShiftedBaseIndex D.n} (o : D.TorsionMatrixCompatibility V y) : ∃ π : SquareMatrix D.n ℝ, (∀ w, π *ᵥ w = 0 ↔ w ∈ project2 V) ∧
+theorem proj {V : RationalSubspace D.n} (o : D.TorsionMatrixCompatibility V y) : ∃ π : SquareMatrix D.n ℝ, (∀ w, π *ᵥ w = 0 ↔ w ∈ project2 V) ∧
     ∀ t, (∀ z ∈ project2 V, ad D.L ℝ t *ᵥ z ∈ project2 V) → Commute (π.map ofReal) (ad D.L ℂ (permutationTags t)) := by
   obtain ⟨N, v, p⟩ := exists_cell_projection2 o
   have P : H.GradingEigenBounds.HasIntegralGrading D (project2 V) N _ := ⟨LinearGroup.EffectiveHeightBounds4.weight_polynomial_matrix_bound p, fun a _ m => LinearGroup.EffectiveHeightBounds4.two_pow_mono p a m, killing_nondegenerate_on_real_span o⟩

@@ -42,7 +42,7 @@ def mono (M : Matrix (Fin a) (Fin a) ℕ) (w : V a) : V a := fun j => ∏ i, w i
 def eval2 (Q : MvPolynomial (Option (Fin r)) ℂ) (p : V r) : Polynomial ℂ :=
   aeval (fun o => o.elim Polynomial.X fun i => Polynomial.C (p i)) Q
 end
-def HoldsWithIteratedBound (k : ℕ) (P : ∀ {s : ℕ}, V s → ℕ → ℕ → Prop) : Prop := ∀ s (ζ : V s) F R, AdmissibleGrowthFunction ζ F → ContainsSpecialLinear2 R → P ζ R (F^[k] R)
+def HoldsWithIteratedBound (k : ℕ) (P : ∀ {s : ℕ}, V s → ℕ → ℕ → Prop) : Prop := ∀ s (ζ : V s) F R, AdmissibleGrowthFunction ζ F → ScaleAtLeast65536 R → P ζ R (F^[k] R)
 
 def scaledIntegralityTransitivity : Prop := HoldsWithIteratedBound 2 fun ζ R R' => ∀ a m ρ (g : V a → V m) (h : V a → ℂ) (Q : MvPolynomial (Option (Fin m)) ℂ), a ≤ R → m ≤ R →
   AnalyticOnNhd ℂ g (isChartPlace ρ a) → AnalyticOnNhd ℂ h (isChartPlace ρ a) → (∀ i, IsRelated2 ζ R (isChartPlace ρ a) (g · i)) → isDefinable ζ R Q →
@@ -77,11 +77,11 @@ def ExistsBoundedBaseRep : Prop := ∀ (a d k : ℕ) (ρ : ℝ) (P : V a → Pol
 def GraphAvoidanceCharts2 : Prop := HoldsWithIteratedBound 60 fun ζ R R' => ∀ a k (r : V a → V k), IsBoundedCoordinateMap ζ R 1000 r → (∀ x ∈ isChartPlace 1000 a, Function.Injective (r x)) →
   RestrictsWithDiagonal ζ R' {p : V (a + 1) | Fin.tail p ∈ Support2 a ∧ p 0 ∉ Set.range (r (Fin.tail p))} fun a' ψ =>
     ∀ w ∈ isChartPlace 1000 a', Fin.tail (ψ w) ∈ isChartPlace 1000 a ∧ ψ w 0 ∉ Set.range (r (Fin.tail (ψ w)))
-def VanishingPatternInductionStep : Prop := ∀ s (ζ : V s) F R R₁ r, AdmissibleGrowthFunction ζ F → ContainsSpecialLinear2 R → r ≤ R → F^[5] R ≤ R₁ →
+def VanishingPatternInductionStep : Prop := ∀ s (ζ : V s) F R R₁ r, AdmissibleGrowthFunction ζ F → ScaleAtLeast65536 R → r ≤ R → F^[5] R ≤ R₁ →
   RestrictsWithDiagonal ζ R₁ (Set.univ : Set (V r)) (HasConstantVanishingPattern ζ (F^[5] R)) → RestrictsWithDiagonal ζ (F^[110] R₁) (Set.univ : Set (V (r + 1))) (HasConstantVanishingPattern ζ R)
-def UnitDetCoveringMatrices : Prop := ∀ s (ζ : V s) F R r, AdmissibleGrowthFunction ζ F → ContainsSpecialLinear2 R → r ≤ R → RestrictsWithDiagonal ζ (F^[115 * r] R) (Set.univ : Set (V r)) (HasConstantVanishingPattern ζ R)
+def UnitDetCoveringMatrices : Prop := ∀ s (ζ : V s) F R r, AdmissibleGrowthFunction ζ F → ScaleAtLeast65536 R → r ≤ R → RestrictsWithDiagonal ζ (F^[115 * r] R) (Set.univ : Set (V r)) (HasConstantVanishingPattern ζ R)
 def existsAdmissibleGrowth : Prop := ∀ s (ζ : V s), ∃ F, AdmissibleGrowthFunction ζ F
-def algebraicAdmissibleGrowth : Prop := ∀ s (ζ : V s) R, ContainsSpecialLinear2 R → s ≤ R → (∀ i, flagWeightsSatisfy R (ζ i)) → AdmissibleGrowthFunction ζ fun t => A 10 (t + R)
+def algebraicAdmissibleGrowth : Prop := ∀ s (ζ : V s) R, ScaleAtLeast65536 R → s ≤ R → (∀ i, flagWeightsSatisfy R (ζ i)) → AdmissibleGrowthFunction ζ fun t => A 10 (t + R)
 
 def shiftedUpperHalfSpace (η : ℝ) (a : ℕ) : Set (V a) := {z | ∀ j, -η < (z j).im}
 def BoundedWittIndex (a : ℕ) : Set (V a) := {z | ∀ j, |(z j).re| < 1 ∧ -(1 / 4) < (z j).im}
@@ -107,7 +107,7 @@ structure AsympMonotone (R : ℕ) {a n q : ℕ} (G : V a → scaleFactor7 n q) (
     ‖G z i k‖ ≤ R * Real.exp (R * ∑ j, ((z j).im + 1)) ∧ ‖G' z k i‖ ≤ R * Real.exp (R * ∑ j, ((z j).im + 1))
 def Scheme2 (R : ℕ) {a n q m : ℕ} (f : V a → V m) (G : V a → scaleFactor7 n q) : Prop := ∀ j, ∃ Ω : V a → weights5 q,
   (∀ i k, Place2 R (shiftedUpperHalfSpace (3 / 4) a) f (Ω · i k)) ∧ ∀ z ∈ shiftedUpperHalfSpace (3 / 4) a, ∀ i k, fderiv ℂ (G · i k) z (Pi.single j 1) = (G z * Ω z : scaleFactor7 n q) i k
-def BoundedPolynomialForIntegrality : Prop := ∀ R a n q m (f : V a → V m) (G : V a → scaleFactor7 n q) G' T, ContainsSpecialLinear2 R → AsympMonotone R G G' T → bigN R (shiftedUpperHalfSpace (3 / 4) a) f → Scheme2 R f G →
+def BoundedPolynomialForIntegrality : Prop := ∀ R a n q m (f : V a → V m) (G : V a → scaleFactor7 n q) G' T, ScaleAtLeast65536 R → AsympMonotone R G G' T → bigN R (shiftedUpperHalfSpace (3 / 4) a) f → Scheme2 R f G →
   (∀ j, Place2 R (shiftedUpperHalfSpace (3 / 4) a) f (· j) ∧ Place2 R (shiftedUpperHalfSpace (3 / 4) a) f (hIdem4 · j) ∧ Place2 R (shiftedUpperHalfSpace (3 / 4) a) f fun z => (hIdem4 z j)⁻¹) →
   ∃ B : V a → scaleFactor7 q n, (∀ i k, Place2 (A 1 R) (shiftedUpperHalfSpace (3 / 4) a) f (B · i k)) ∧ ∀ z ∈ BoundedWittIndex a, ∀ i k, ‖(G z * B z - 1 : weights5 n) i k‖ ≤ 1 / (2 * n) ∧
     ∀ j, ‖fderiv ℂ (fun w => (G w * B w : weights5 n) i k) z (Pi.single j 1)‖ ≤ A 1 R * Real.exp (-π * (z j).im)

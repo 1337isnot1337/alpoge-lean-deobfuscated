@@ -37,12 +37,12 @@ theorem orbit_hull_mono (h : S ⊆ S') : relfinrank_bounds_of_orbit_card Γ S �
 theorem orbit_image_eq (h : γ ∈ Γ) : relfinrank_bounds_of_orbit_card Γ (act2 γ '' S) = relfinrank_bounds_of_orbit_card Γ S := Set.ext fun _ =>
   ⟨fun ⟨δ, a, _, ⟨x, b, c⟩, e⟩ => ⟨δ * γ, Γ.mul_mem a h, x, b, by rw [PrimeFiltrationFamily.arithmeticAction_mul_apply, c, e]⟩,
     fun ⟨δ, a, x, b, e⟩ => ⟨δ * γ⁻¹, Γ.mul_mem a (Γ.inv_mem h), _, ⟨x, b, rfl⟩, by rw [PrimeFiltrationFamily.arithmeticAction_mul_apply, action_inv_action3, e]⟩⟩
-theorem finrank_map_gl (γ : IntGL n) (U : ShiftedBaseIndex n) : finrank ℚ (U.map (castMap2 γ).mulVecLin) = finrank ℚ U :=
+theorem finrank_map_gl (γ : IntGL n) (U : RationalSubspace n) : finrank ℚ (U.map (castMap2 γ).mulVecLin) = finrank ℚ U :=
   (U.equivMapOfInjective _ (mulVec_injective_iff_isUnit.2 (IsUnit.of_mul_eq_one _ (L.cast_integral_matrix_inv_products γ).1))).finrank_eq.symm
 end
 
 variable {D : Datum2} {T : GaloisCorrespondence2 D} {σ : ℂ ≃+* ℂ} {x x' y y' : Vec2 D.n ℝ} {u v : ℕ → SquareMatrix D.n ℤ} {M N : ℕ} {γ : IntGL D.n}
-  {U V : ShiftedBaseIndex D.n} {B W : Set (Vec2 D.n ℝ)}
+  {U V : RationalSubspace D.n} {B W : Set (Vec2 D.n ℝ)}
 theorem isAut_unipotent_real (h : γ ∈ D.level2 M) : IsAut2 D.L D.y₀ γ := (((canonical_heights_holds3 D M).1 γ).1 h).1
 theorem roundedWeight_le_scaled (d : M ∣ N) : D.level2 N ≤ D.level2 M := Subgroup.closure_mono fun _ h => ⟨h.1, sameValueAt_of_dvd d h.2⟩
 theorem conj_level_three_of_matching (m : T.GaloisCompatibleData σ y y' u) (k : T.IsConjugateAtLevel σ v N x x') : T.IsConjugateAtLevel σ u 3 x x' :=

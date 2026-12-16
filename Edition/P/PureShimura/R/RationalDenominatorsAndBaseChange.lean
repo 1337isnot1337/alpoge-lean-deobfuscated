@@ -50,7 +50,7 @@ theorem den {κ : Type} [Fintype κ] (x : κ → ℚ) : ∃ e : ℕ, 0 < e ∧ �
   exact ⟨_, Finset.prod_pos fun i _ => (x i).den_pos, fun i => (x i).num * c i, fun i => by
     rw [h i]; push_cast; rw [← Rat.mul_den_eq_num]; ring⟩
 section
-variable {D : Datum2} {g : ℕ} {U U' : ShiftedBaseIndex D.n} {K : Type} [Field K] [CharZero K]
+variable {D : Datum2} {g : ℕ} {U U' : RationalSubspace D.n} {K : Type} [Field K] [CharZero K]
 theorem matrixCentralizer_nsmul (t : ℕ) (a : Vec2 D.n ℤ) : matrixCentralizer (t • a) = (t : ℚ) • matrixCentralizer a := by ext; simp [matrixCentralizer]
 theorem exists_uniform_denominator_multiple (ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ) : ∃ e : ℕ, 0 < e ∧ ∀ (t d : ℕ) a, e ∣ t → ∃ A, intToRat A = (d : ℚ) • ρ (matrixCentralizer (t • a)) := by
   obtain ⟨e, p, A, h⟩ := den fun q : Fin D.n × SymplecticIndex g × SymplecticIndex g => ρ (Pi.single q.1 1) q.2.1 q.2.2

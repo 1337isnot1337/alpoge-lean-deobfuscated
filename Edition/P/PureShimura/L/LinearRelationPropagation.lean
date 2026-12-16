@@ -76,7 +76,7 @@ theorem prod_mul_pow_eq_prod_updates (tb : Siegel2.HolomorphicTranscendenceDegre
     exact (Polynomial.map_ne_zero_iff h.1).2 P0
   · rw [e, ← (hβ t ht).2]
     exact hP _ (hβ t ht).1
-theorem sum_mul_idx5_eq_zero_of_eventually_zero (tb : Siegel2.HolomorphicTranscendenceDegreeRules) (ch : N.BoundedFrobeniusPrime) (idealUnit : N.domainAutomorphismProperties) (analytic_charts_of_domain_properties : G.AnalyticProjectionSections) (arc_bound_of_chart_properties : G.TranscendenceDegreeComparison) {D : Datum2} (c : ThetaCoordinateChange D) {U : ShiftedBaseIndex D.n} {p : Vec2 D.n ℝ}
+theorem sum_mul_idx5_eq_zero_of_eventually_zero (tb : Siegel2.HolomorphicTranscendenceDegreeRules) (ch : N.BoundedFrobeniusPrime) (idealUnit : N.domainAutomorphismProperties) (analytic_charts_of_domain_properties : G.AnalyticProjectionSections) (arc_bound_of_chart_properties : G.TranscendenceDegreeComparison) {D : Datum2} (c : ThetaCoordinateChange D) {U : RationalSubspace D.n} {p : Vec2 D.n ℝ}
     (hU : D.TorsionMatrixCompatibility U p) {v : ℂ → smallCols c.N} (hAnalytic2 : AnalyticOnNhd ℂ v (ball 0 1))
     (hWitness : ∀ t ∈ ball (0 : ℂ) 1, v t ∈ c.Ω ∧ c.pt (v t) ∈ D.scheme_bound_of_auxiliary_inputs U p) (arithmetic_action_preserves_curve : D.LocalModelGrowth fun t => c.pt (v t))
     (rk : ∀ a, HasTranscendenceDegreeAtMost a (fun t => D.co D.y₀ (c.pt (v t))) → D.hFinMod U p ≤ a) {ρ : ℕ} (g : Fin ρ → SquareMatrix D.n ℂ) (b : Fin ρ → ℂ)
@@ -149,13 +149,13 @@ theorem local_relation_propagation (tb : Siegel2.HolomorphicTranscendenceDegreeR
     · filter_upwards [ball_mem_nhds w₀ e2] with w h
       rw [show w = w₀ from Set.diff_eq_empty.1 hPuncturedBall h, p2]
       exact ⟨hp, by rw [sub_self]; exact zero_mem _⟩
-    · have le : project2 (⊥ : ShiftedBaseIndex D.n) ≤ ⊥ := Submodule.span_le.2 (by
+    · have le : project2 (⊥ : RationalSubspace D.n) ≤ ⊥ := Submodule.span_le.2 (by
         rintro _ ⟨y, hy, rfl⟩
         rw [(Submodule.mem_bot ℚ).1 hy, q0]
         exact zero_mem _)
       rw [sub_eq_zero.1 ((Submodule.mem_bot ℝ).1 (le hx.2)), ← p2]
       exact h.self_of_nhds
-  let A : ShiftedBaseIndex D.n → Set (smallCols s) := fun U => {w | c.pt (z w) - p ∈ project2 U ∧ D.TorsionMatrixCompatibility U p ∧ ∀ (ρ : ℕ) (g : Fin ρ → SquareMatrix D.n ℂ) (b : Fin ρ → ℂ),
+  let A : RationalSubspace D.n → Set (smallCols s) := fun U => {w | c.pt (z w) - p ∈ project2 U ∧ D.TorsionMatrixCompatibility U p ∧ ∀ (ρ : ℕ) (g : Fin ρ → SquareMatrix D.n ℂ) (b : Fin ρ → ℂ),
     (∀ᶠ w in 𝓝 w₀, ∑ a, b a * D.idx5 (g a) (c.pt (z w)) = 0) → ∀ x ∈ D.scheme_bound_of_auxiliary_inputs U p, ∑ a, b a * D.idx5 (g a) x = 0}
   have hPuncturedBallCover : ∀ w ∈ ball w₀ (ε / 2) \ {w₀}, ∃ U, w ∈ A U := fun w ⟨hMemBall, hNotMemSingleton⟩ => by
     obtain ⟨l, hl⟩ : ∃ l : ℂ → smallCols s, l = fun t => w₀ + t • ((2 : ℂ) • (w - w₀)) := ⟨_, rfl⟩
@@ -188,10 +188,10 @@ theorem local_relation_propagation (tb : Siegel2.HolomorphicTranscendenceDegreeR
       (fun t ht => ⟨(hε _ (lb t ht)).2.1, hUSpec t ht⟩) arithmetic_action_preserves_curve (fun a ha => Nat.le_of_succ_le_succ (hUPathSpec a 1 ha r1)) g b ?_⟩
     rw [← hLineZero] at h
     exact (la 0).continuousAt.eventually h
-  haveI : Countable (ShiftedBaseIndex D.n) := Function.Surjective.countable
+  haveI : Countable (RationalSubspace D.n) := Function.Surjective.countable
     (f := fun s : Finset (Vec2 D.n ℚ) => Submodule.span ℚ (s : Set (Vec2 D.n ℚ))) fun U => IsNoetherian.noetherian U
   have op : IsOpen (ball w₀ (ε / 2) \ {w₀}) := isOpen_ball.sdiff isClosed_singleton
-  obtain ⟨w₁, m1, hMemInterior⟩ := (dense_iUnion_interior_of_closed (f := fun o : Option (ShiftedBaseIndex D.n) =>
+  obtain ⟨w₁, m1, hMemInterior⟩ := (dense_iUnion_interior_of_closed (f := fun o : Option (RationalSubspace D.n) =>
     o.elim (ball w₀ (ε / 2) \ {w₀})ᶜ fun U => closure (A U)) (by
       rintro (_ | U)
       exacts [op.isClosed_compl, isClosed_closure]) (Set.eq_univ_of_forall fun w => Set.mem_iUnion.2 (by

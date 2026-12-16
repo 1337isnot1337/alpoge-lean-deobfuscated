@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.S
 open Siegel2 MixedShimura2 MixedShimura2.SymmetricOrbitExtensions
-open GrowthBounds (ContainsSpecialLinear2 E slotDegree Le)
+open GrowthBounds (ScaleAtLeast65536 E slotDegree Le)
 attribute [local irreducible] GrowthBounds.E GrowthBounds.slotDegree
 
 section
@@ -53,7 +53,7 @@ theorem root_of_unity_mem_algebraic {M : ℕ} (h : 0 < M) : ex (1 / (2 * M ^ 2))
   exact mem_algebraicClosure_iff.2 ⟨_, (Polynomial.monic_X_pow_sub_C (1 : ℚ) (n := 2 * M ^ 2) (by positivity)).ne_zero, by
     rw [map_sub, map_pow, Polynomial.aeval_X, hζ, map_one, map_one, sub_self]⟩
 
-theorem composed_coordinate_bound_le_ack {R R' Q n M i x r w e c z N B : ℕ} (hR : ContainsSpecialLinear2 R') (h : R ≤ R') (hQ : Q ≤ R') (hn : n ≤ R) (hM : M ≤ R) (hi : i ≤ R)
+theorem composed_coordinate_bound_le_ack {R R' Q n M i x r w e c z N B : ℕ} (hR : ScaleAtLeast65536 R') (h : R ≤ R') (hQ : Q ≤ R') (hn : n ≤ R) (hM : M ≤ R) (hi : i ≤ R)
     (hr : r ≤ R) (hx : x ≤ r * r + 1) (he : e ≤ R') (hc : c ≤ i.factorial * (4 * M) ^ (x * i)) (hz : z = 0) (hw : w ≤ R)
     (hB : B ≤ (N + 2) ^ ((2 + e) * ((n + n) * (n + n) * ((n + n) * (n + n))))) : c * B + 1 ≤ (N + 2) ^ slotDegree 99 R' ∧
       (w + 1) * (slotDegree (z + 40) (R + (4 * (n * n) + 1) * 2 + 1 + z + Q) * (i ^ x * (c * B))) + 1 ≤ (N + 2) ^ slotDegree 99 R' := by
@@ -83,7 +83,7 @@ theorem special_count_and_degree_bounds (f : GrowthBounds.IsTrivialOn) (G : Geom
   obtain ⟨hDegree15, f1, f2, -⟩ := hDegree15
   have hg := (hgZero2 g M hLevel21).good
   obtain ⟨m1, hPureUpper⟩ := (hgZero2 g M hLevel21).pure.1.1.le
-  have hR : ContainsSpecialLinear2 R := lv.large_level.mono (m1.trans hDegree15.1)
+  have hR : ScaleAtLeast65536 R := lv.large_level.mono (m1.trans hDegree15.1)
   obtain ⟨e, e1, ms⟩ := ms g M hLevel21 r R hDegree15
   obtain ⟨Γ, g1, hΓ⟩ := (toValueContext2 G l b).exists_bounded_level_representatives (g := g) (r := r) lv.1 (dvd_trans ⟨2, rfl⟩ hg.grading_rep.2.1)
   have hs := al g M hLevel21 r 𝔲 D

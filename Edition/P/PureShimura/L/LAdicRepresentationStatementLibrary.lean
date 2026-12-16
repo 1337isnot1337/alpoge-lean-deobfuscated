@@ -54,7 +54,7 @@ structure CompatibleLAdicSystem {D : Datum2} (C : D.ThetaFamilyData) (k : Comple
 def CompatibleSystemsExist : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) k y, C.Support2 k y → Nonempty (CompatibleLAdicSystem C k y)
 def binaryEncode {n l : ℕ} [Fact l.Prime] (i : ℚ_[l] →+* ℂ) (ε : SquareMatrix n ℂ) (g : SquareMatrix n ℚ_[l]) : ℕ := spectrumCard (ε * g.map i + (1 - ε))
 def curve_valuation_ratio_cases (D : Datum2) (s : SquareMatrix D.n ℂ) : Subalgebra ℂ (SquareMatrix D.n ℂ) := Algebra.adjoin ℂ (insert s (hMem8 '' W.boundedIntegralGeneratorData D))
-def ModularFunctionAlgebra (D : Datum2) (V : ShiftedBaseIndex D.n) (a : Vec2 D.n ℂ) : Prop := a ∈ left_combined_of_linear_input D.L (degreeBlock V) ∧ (minpoly ℂ (ad D.L ℂ a)).Separable ∧
+def ModularFunctionAlgebra (D : Datum2) (V : RationalSubspace D.n) (a : Vec2 D.n ℂ) : Prop := a ∈ left_combined_of_linear_input D.L (degreeBlock V) ∧ (minpoly ℂ (ad D.L ℂ a)).Separable ∧
   ∀ b ∈ degreeBlock V, ad D.L ℂ a *ᵥ b = 0 → ad D.L ℂ b ∈ curve_valuation_ratio_cases D (ad D.L ℂ a)
 def IdempotentsBoundedDenominator {n : ℕ} (v : Val ℂ) (d : ℕ) (𝒜 : Subalgebra ℂ (SquareMatrix n ℂ)) : Prop := ∀ π ∈ 𝒜, π * π = π → RationalPeriodMap v 1 ((d : ℂ) • π)
 section
@@ -104,8 +104,8 @@ def FixedVectorCommutation : Prop := ∀ (D : Datum2) (l : ℕ) [Fact l.Prime] (
 def PrimeToPTorsionGeneration : Prop := ∀ D : Datum2, ∃ c : ℕ, ∀ y U t B, FrameworkConditions D y U t B → IsConjugateAtLevel D (toFamily2 D U) → LatticeModel.GeneralPosition2 D (toFamily2 D U ⊔ hScaledBound D U t) t y ∧
   (∃ N ≤ (B + 2) ^ c, D.PrimePowerOrbitLocalSpec (toFamily2 D U ⊔ hScaledBound D U t) N) ∧ D.shiftDerivation (toFamily2 D U ⊔ hScaledBound D U t) = toFamily2 D U ∧
   ∀ x, D.IsAdmissibleExtension (toFamily2 D U ⊔ hScaledBound D U t) x → x ∈ D.scheme_bound_of_auxiliary_inputs (toFamily2 D U) y
-def HasPrimeLocalData {D : Datum2} (C : D.ThetaFamilyData) (y : Vec2 D.n ℝ) (U : ShiftedBaseIndex D.n) (t : Vec2 D.n ℤ) {p : ℕ} (v : RulePiece p) (E : ℕ) (x : Vec2 D.n ℝ) (w : ℕ → IntGL D.n)
-    (𝔱 : ShiftedBaseIndex D.n) (δ₀ : SquareMatrix D.n ℚ) : Prop := 3 < p ∧ ∃ r₀ γ c e δ, C.GaloisCompatibleData v.σ y y γ ∧ SourceHypotheses.shareChannel C v r₀ y γ c E e x w 𝔱 δ₀ δ ∧
+def HasPrimeLocalData {D : Datum2} (C : D.ThetaFamilyData) (y : Vec2 D.n ℝ) (U : RationalSubspace D.n) (t : Vec2 D.n ℤ) {p : ℕ} (v : RulePiece p) (E : ℕ) (x : Vec2 D.n ℝ) (w : ℕ → IntGL D.n)
+    (𝔱 : RationalSubspace D.n) (δ₀ : SquareMatrix D.n ℚ) : Prop := 3 < p ∧ ∃ r₀ γ c e δ, C.GaloisCompatibleData v.σ y y γ ∧ SourceHypotheses.shareChannel C v r₀ y γ c E e x w 𝔱 δ₀ δ ∧
   Transfer4.Sub p E (toFamily2 D U ⊔ hScaledBound D U t) t y x γ w 𝔱
 def BoundedLocalDataPrimes : Prop := ∀ D U₀, boundedSubspaceWithPrime D U₀ → hasBoundedRepresentationData D → ∃ c N₀ : ℕ, 0 < N₀ ∧ ∀ y ∈ project2 U₀, ∀ k η U t (B : ℕ), (S.C D).Support2 k y → (S.C D).HasIntegralHeightBound k y η →
   FrameworkConditions D y U t B → let X : ℝ := finrank ℚ k + η + B + 2
@@ -150,7 +150,7 @@ def truncWittVars (a : Vec2 n ℚ_[l]) : Prop := ‖a‖ ≤ 1 ∧ (∀ b ∈ te
 def HasIntegralGrading (π : SquareMatrix n ℚ_[l]) (V : centralizerSet n ℚ_[l]) : Prop := EntriesBounded2 1 π ∧ π * π = π ∧ πᵀ * killingMatrix2 L ℚ_[l] = killingMatrix2 L ℚ_[l] * π ∧
   LinearMap.range π.mulVecLin = V ∧ Lie.Sub L V
 def UniformPowerComparison (c : ℕ) (V T : centralizerSet n ℚ_[l]) (g : SquareMatrix n ℚ_[l]) : Prop := ∀ x ∈ V, ∃ x₀ ∈ V ⊓ T, ‖x - x₀‖ ≤ (l : ℝ) ^ c * ‖g *ᵥ x - x‖
-def hsCompat (l : ℕ) [Fact l.Prime] (U : ShiftedBaseIndex n) : centralizerSet n ℚ_[l] := Submodule.span ℚ_[l] (indexMap2 '' (U : Set (Vec2 n ℚ)))
+def hsCompat (l : ℕ) [Fact l.Prime] (U : RationalSubspace n) : centralizerSet n ℚ_[l] := Submodule.span ℚ_[l] (indexMap2 '' (U : Set (Vec2 n ℚ)))
 end
 def ForallWithPeriodPoints (P : ∀ {n : ℕ} (_ : LieLattice2 n) (l : ℕ) [Fact l.Prime], Prop) : Prop := ∀ n (L : LieLattice2 n) (l : ℕ) [Fact l.Prime],
   (periodPoints2 L).Nonempty → P L l
@@ -171,26 +171,26 @@ def UnipotentConjugationSeparation : Prop := ForallWithPeriodPoints fun {n} L l 
   ∃ Z ∈ V, IsNilpotent (ad L ℚ_[l] Z) ∧ let u := IsNilpotent.exp (ad L ℚ_[l] Z)
     EntriesBounded2 (l ^ n) u ∧ EntriesBounded2 (l ^ n) u⁻¹ ∧ EntriesBounded2 1 (u⁻¹ * g * u) ∧ ¬ EntriesBounded2 1 (u⁻¹ * s * u)
 
-structure SemisimpleElementData (D : Datum2) (𝔱 : ShiftedBaseIndex D.n) (B : ℕ) (a : Vec2 D.n ℤ) (f : Polynomial ℤ) (d : ℕ) : Prop where
+structure SemisimpleElementData (D : Datum2) (𝔱 : RationalSubspace D.n) (B : ℕ) (a : Vec2 D.n ℤ) (f : Polynomial ℤ) (d : ℕ) : Prop where
   ker : ∀ b, (b ∈ 𝔱 ↔ ad D.L ℚ (matrixCentralizer a) *ᵥ b = 0) ∧ (b ∈ 𝔱 → ad D.L ℚ b ∈ Algebra.adjoin ℚ {ad D.L ℚ (matrixCentralizer a)})
   right_base_of_compatible_forms : f.Monic ∧ f.natDegree ≤ D.n + 1 ∧ f.eval 0 = 0 ∧ Polynomial.aeval (ad D.L ℤ a) f = 0 ∧ ∀ z ∈ f.rootSet ℂ, ‖z‖ ≤ B
   evalRight : 0 < d ∧ d ≤ B ∧ (d : Polynomial ℤ) ∈ Ideal.span {f, f.derivative}
 def FixesCombinedOffsets : Prop := ∀ D : Datum2, ∃ c : ℕ, ∀ 𝔱 x δ N, D.IsAdmissibleExtension 𝔱 x → D.lieCenter 𝔱 = 𝔱 → D.Hom D δ → Lower2 N δ → (∀ a, a ∈ 𝔱 ↔ δ *ᵥ a = a) →
   ∃ a f d, SemisimpleElementData D 𝔱 ((N + 2) ^ c) a f d
 def rankInvariant : Prop := ∀ (D : Datum2) 𝔱 B a f d tPrime B' a' f' d', SemisimpleElementData D 𝔱 B a f d → SemisimpleElementData D tPrime B' a' f' d' → finrank ℚ 𝔱 = finrank ℚ tPrime
-def intervalProjection2 {n : ℕ} (e : SquareMatrix n ℂ) (𝔱 : ShiftedBaseIndex n) : centralizerSet n ℂ := (degreeBlock 𝔱).map e.mulVecLin
+def intervalProjection2 {n : ℕ} (e : SquareMatrix n ℂ) (𝔱 : RationalSubspace n) : centralizerSet n ℂ := (degreeBlock 𝔱).map e.mulVecLin
 def BoundedSymplecticDiagonalization : Prop := ∀ (D : Datum2) U y e 𝔱 B a f d, D.IsMinimalLie U y → IsEquivariantEmbedding D U e → SemisimpleElementData D 𝔱 B a f d → 𝔱 ≤ toFamily2 D U ⊔ D.lieCenter U →
   Nonempty (RootDecomposition D.L (degreeBlock 𝔱)) ∧ eligible D.L e (intervalProjection2 e 𝔱) ∧ intervalProjection2 e 𝔱 ≤ degreeBlock 𝔱 ∧ intervalProjection2 e 𝔱 = intervalProjection2 e (𝔱 ⊓ toFamily2 D U) ∧
     let F := IntermediateField.adjoin ℚ (f.rootSet ℂ); (∀ i j, e i j ∈ F) ∧ ∀ ν ∈ exists_lattice_matrix_factorization D.L e (intervalProjection2 e 𝔱), ∀ i, ν i ∈ F
 def heightsStatementFromUniform : Prop := ∀ D : Datum2, ∃ c : ℕ, ∀ 𝔱 x B a f d, D.IsAdmissibleExtension 𝔱 x → SemisimpleElementData D 𝔱 B a f d → ∃ d', 0 < d' ∧ d' ≤ (B + 2) ^ c ∧
   ∀ (l : ℕ) [Fact l.Prime] (N : ℕ), ¬ l ∣ d' → 0 < N → N.Coprime l → ∃ (s : SquareMatrix D.n ℚ) (q : ℕ) (A : SquareMatrix D.n ℤ), D.Hom D s ∧
     (∀ b ∈ 𝔱, s *ᵥ b = b) ∧ q.Coprime (l * N) ∧ Lower2 q s ∧ (q : ℚ) • (s - 1) = (N : ℚ) • queryKey A ∧ UniformPowerComparison 0 ⊤ (hsCompat l 𝔱) (proj_mul_centralizer_eq_mul_proj s)
-def ForAllMinimalIdeals (Q : ℕ → ∀ {D : Datum2} {C : D.ThetaFamilyData} {k y}, CompatibleLAdicSystem C k y → ShiftedBaseIndex D.n → Vec2 D.n ℤ → ℕ → Prop) : Prop := ∀ D : Datum2, ∃ c : ℕ,
+def ForAllMinimalIdeals (Q : ℕ → ∀ {D : Datum2} {C : D.ThetaFamilyData} {k y}, CompatibleLAdicSystem C k y → RationalSubspace D.n → Vec2 D.n ℤ → ℕ → Prop) : Prop := ∀ D : Datum2, ∃ c : ℕ,
   ∀ k y (R : CompatibleLAdicSystem (S.C D) k y) U t B, (S.C D).Support2 k y → FrameworkConditions D y U t B → Q c R U t B
 def AdaptedValuationEstimates : Prop := ForAllMinimalIdeals S fun c D C k y R U t B => ∀ p (v : RulePiece p) (σ : hgLe2 k) E x w 𝔱 δ₀, v.σ = σ → HasPrimeLocalData C y U t v E x w 𝔱 δ₀ →
   ∃ (d : ℕ) (𝓑 : Finset ℕ), 0 < d ∧ d ≤ (B + E + 2) ^ c ∧ 2 ^ 𝓑.card ≤ E ∧ ∀ (l : ℕ) [Fact l.Prime] W, ¬ l ∣ d * p → l ∉ 𝓑 →
     HasBoundedProjectiveCoords p w W → UniformPowerComparison c (hsCompat l (toFamily2 D U)) ((hsCompat l 𝔱).map W.mulVecLin) (R.ϱ l σ)
-def SchemeClass {D : Datum2} {C : D.ThetaFamilyData} {k y} (R : CompatibleLAdicSystem C k y) (U : ShiftedBaseIndex D.n) (t : Vec2 D.n ℤ) (e : SquareMatrix D.n ℂ) (K : ComplexSubfield) (N : ℕ) (s : hgLe2 k) : Prop :=
+def SchemeClass {D : Datum2} {C : D.ThetaFamilyData} {k y} (R : CompatibleLAdicSystem C k y) (U : RationalSubspace D.n) (t : Vec2 D.n ℤ) (e : SquareMatrix D.n ℂ) (K : ComplexSubfield) (N : ℕ) (s : hgLe2 k) : Prop :=
   0 < N ∧ ∀ p (v : RulePiece p) (σ : hgLe2 k) E x w 𝔱 δ₀, v.σ = σ → ¬ p ∣ N → R.natSmulCancels N σ s → HasPrimeLocalData C y U t v E x w 𝔱 δ₀ → GaloisCompatibility D.L e (intervalProjection2 e 𝔱) K
 def ZetaTheory : Prop := ForAllMinimalIdeals S fun _ D _ k _ R U t _ => ∀ e (K : ComplexSubfield) (G₀ : Subgroup (hgLe2 k)), IsEquivariantEmbedding D U e → FiniteDimensional ℚ K → G₀.index ≠ 0 →
   ∃ N, ∃ s ∈ G₀, SchemeClass R U t e K N s

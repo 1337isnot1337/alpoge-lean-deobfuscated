@@ -103,7 +103,7 @@ theorem grading_rep (h : HasLocalFactorNetwork n m.z f) : ∃ A, Lattice3.logT m
     exact congrArg Subtype.val (Equiv.congr_fun y ⟨f, a⟩)
   · rw [Subgroup.relIndex, k, Subgroup.index_ker]
     exact (Subgroup.card_subgroup_dvd_card _).trans (by rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_coe]; exact Nat.factorial_dvd_factorial d)
-theorem bounded_relation_signed_symm_sum {σ τ : Type} [Fintype σ] [Fintype τ] (b : ContainsSpecialLinear2 R) (s : Fintype.card σ ≤ R) (t : Fintype.card τ ≤ R) {a : σ → ℂ} {c : τ → ℂ}
+theorem bounded_relation_signed_symm_sum {σ τ : Type} [Fintype σ] [Fintype τ] (b : ScaleAtLeast65536 R) (s : Fintype.card σ ≤ R) (t : Fintype.card τ ≤ R) {a : σ → ℂ} {c : τ → ℂ}
     (h : ∀ x, firstRadius ℂ R a (c x)) (k : ℕ) : HasLocalFactorNetwork (A 18 R) a (∑ t ∈ Finset.univ.powersetCard k, ∏ x ∈ t, -c x) := by
   have : levelPowerOperator (hcLe3 b) _ 0 := ⟨s⟩
   have : levelPowerOperator (hcLe3 b) _ 0 := ⟨t⟩

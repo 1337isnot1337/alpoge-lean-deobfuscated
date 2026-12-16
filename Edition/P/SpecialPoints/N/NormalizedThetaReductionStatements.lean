@@ -10,7 +10,7 @@ noncomputable section
 namespace PureShimuraBounds2.hBetaLe5
 open PureShimura2 PureShimura2.Datum2 Matrix MvPolynomial Filter Topology
 open Siegel2 (NonzeroScalarProportional)
-open W (isIrreducibleDatum AdmissibleExtension expTwoPiIDeriv reindexRat realSquareMatrix)
+open W (isIrreducibleDatum AdmissibleExtension domainComplexDimension reindexRat realSquareMatrix)
 open hPowDiv2 (coefficientSpace GradingRep Span)
 open scaleFactor5 (HasBoundedDuplicationModel LocalAlgebraicChart ExpansionTermIndex padicGL IsCompactFactorProjection ParameterFiberPair translateFamily isChartAnalyticAt)
 variable (F : ℕ → ℕ)

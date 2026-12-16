@@ -415,6 +415,891 @@ This completes the second clause of w938007.
 See [P.M52156 72–79](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M52156.lean#L72-L79)
 and [reading lines 78–85](../../Edition/P/AdditionalResults/J/JacobianOrPowerRatioAssembly.lean#L78-L85).
 
+## The reduction axioms used by the comparison
+
+The reduction axiom package w705646 used in P.M96304 is supplied by w537204; its parameterized statement is [P.M25323 27–34](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M25323.lean#L27-L34) ([reading 33–40](../../Edition/P/AdditionalResults/M/ModPReductionHypothesisStatements.lean#L33-L40)).
+Here the ground field $k$ has characteristic zero and is algebraic over the rationals.
+The fields $K,K'$ are regular finitely generated extensions of $k$ in the given scalar tower.
+Write $q_W$ for the total residue function, which is ordinary residue on the valuation subring $W$ and is zero outside $W$.
+Every eventual assertion below is on the intersection of the at-top filter and the principal filter of primes.
+The basic identities for total reduction, normalization of independent families and choice of a finite transcendence basis are treated in [the determinant-ratio chapter](DeterminantRatios.md).
+The additional declarations below supply the span and kernel assertions used by the comparison.
+
+### Perfectness and correspondence of the residue fields
+
+Source: [P.M83412 47–58](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M83412.lean#L47-L58); [reading 53–64](../../Edition/P/AdditionalResults/R/ResidueReductionModPrimes.lean#L53-L64).
+
+In w323419, assume the residue field of a valuation subring of $k$ has characteristic $p$, for prime $p$.
+The source equips the residue field with its ZMod p algebra structure and proves algebraicity over ZMod p.
+For an arbitrary residue choose an integral lift $a$.
+Algebraicity over the rationals gives a nonzero integer polynomial $f$ annihilating $a$, by the fraction-ring algebraicity lemma.
+Pass to the primitive part of $f$ before reducing its coefficients.
+If the resulting polynomial reduced to zero over ZMod p, equality of coefficients and the integer-cast criterion would imply that every coefficient of the primitive part is divisible by $p$.
+The constant polynomial $p$ would then divide the primitive part.
+Primitivity would force $p$ to be a unit of the integers, contradicting primality.
+Thus the reduced polynomial is nonzero.
+The primitive-part evaluation identity preserves the equation at $a$.
+The coefficients and $a$ are integral; evaluation followed by the ordinary residue homomorphism commutes with evaluation of the reduced polynomial.
+The source identifies the coefficient maps by equality of ring homomorphisms from the integers and uses injectivity of the valuation-subring inclusion to check the zero evaluation in the subring.
+The reduced polynomial annihilates the given residue, proving algebraicity.
+As ZMod p is perfect and the residue field is algebraic over it, the residue field is perfect.
+This does not assert perfectness of an arbitrary residue field of a characteristic-zero function field.
+
+Source: [P.M83412 59–72](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M83412.lean#L59-L72); [reading 65–78](../../Edition/P/AdditionalResults/R/ResidueReductionModPrimes.lean#L65-L78).
+
+For w404072 let a ring homomorphism $\alpha:K\to K'$ satisfy the valuation-subring comap equality.
+Restrict it to a map from $W$ to $W'$ and compose with the residue homomorphism.
+For an integral element with zero residue, w625997 gives the alternatives that the element is zero or its inverse is outside $W$.
+The comap equality and preservation of inverses put the inverse of its image outside $W'$ in the latter case.
+The image thus has zero residue in either case, so the composed map descends to the quotient by the maximal ideal.
+The resulting residue-field homomorphism is compatible with total reduction on integral elements by construction, and on nonintegral elements because both reductions are zero.
+This is the quotient proof of the correspondence, as distinct from the additive-lift construction of P.M74454.
+Under this correspondence membership of a scalar in $W$ is equivalent to membership of its image in $W'$.
+The reduced scalar image is the image of the scalar residue (w285060).
+Hence an integral scalar times an integral vector is integral and its residue is the corresponding scalar product (w237795, w894245).
+
+### Actual integral representatives of a residue span
+
+Source: [P.M83412 73–88](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M83412.lean#L73-L88); [reading 79–94](../../Edition/P/AdditionalResults/R/ResidueReductionModPrimes.lean#L79-L94).
+
+The reduced space of a $K$-submodule $U$ of $K'$ is defined as the span over the residue field of $K$ of all total reductions of elements of $U$.
+The assertion w538126 identifies membership in this span with a single integral representative:
+
+$$
+x\in\operatorname{red}(U)
+\quad\Longleftrightarrow\quad
+\exists g\in U\cap W',\quad q_{W'}(g)=x.
+$$
+
+The implication from right to left is the inclusion of the generating set into its span.
+The other implication is span induction.
+For a generator $q_{W'}(g)$, retain $g$ if it is integral; otherwise replace it by the integral representative zero, since its total reduction is zero.
+The zero case uses the same representative.
+For addition, add the two chosen integral representatives and apply the residue addition identity.
+For scalar multiplication by a residue $c$, lift $c$ to an integral scalar in $W$ by residue surjectivity.
+Multiplication of the representative by this lift stays in $U$ by scalar closure and in $W'$ by w237795.
+Its residue is the required scalar multiple by w894245.
+No finite-generation assumption on $U$ is needed, and once the correspondence is supplied this equivalence holds at the fixed prime.
+
+### The generated subfield at a fixed prime
+
+Source: [P.M83412 122–154](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M83412.lean#L122-L154); [reading 128–160](../../Edition/P/AdditionalResults/R/ResidueReductionModPrimes.lean#L128-L160).
+
+The assertion w500014 assumes that a tuple $f$ consists of integral elements of $W'$ and that the residual tuple is algebraically independent over the residue field of $W$.
+Write $F$ for the intermediate field generated by the residual tuple.
+The goal is membership in $F$ of the total reduction of any element of the intermediate field generated by $f$ over $K$.
+For every finitely supported monomial index, the monomial in $f$ is integral and its residue is the corresponding residual monomial, by the power and product rules.
+First handle a single polynomial $P$ over $K$.
+The source constructs a scalar $c\in K$ and an integral element $u$ with nonzero residue in $F$ such that $P(f)=cu$, with scalar images understood.
+For $P=0$ choose $c=0,u=1$.
+For $P\ne0$, its finite support is nonempty.
+The residual monomials indexed by that support are linearly independent, since evaluation at the algebraically independent residual tuple is injective.
+The normalization lemma w086941 chooses a nonzero coefficient $c$ of maximal valuation.
+Divide the coefficients by $c$ and form the normalized linear combination of monomials.
+All normalized coefficients are integral, and the residue of the normalized linear combination is nonzero by residual independence.
+Its residue lies in $F$ because each summand is a residue scalar times a residual monomial.
+Distributing $c$ and cancelling it against its inverse recovers $P(f)$.
+Now write the given generated-field element as $g=P(f)/Q(f)$ by the field-generation identity.
+Apply the construction to $P$ and $Q$ separately, giving scalars $c,d$ and integral factors $u,v$ with nonzero residues in $F$.
+The totalized division in the source does not add a hypothesis that $d$ is nonzero.
+Both normalized factors are units in $W'$ because their residues are nonzero.
+Thus $g$ is the scalar image of $c/d$ times $u/v$.
+If that scalar image is integral, the product and total inverse rules give
+
+$$
+q_{W'}(g)=\overline{c/d}\,q_{W'}(u)\,q_{W'}(v)^{-1}\in F.
+$$
+
+The correspondence is used to identify the scalar residue.
+Otherwise $g$ cannot be integral: multiplication of an integral $g$ by the integral elements $v,u^{-1}$ would put the scalar image of $c/d$ in $W'$.
+The total residue of $g$ is then zero, which also belongs to $F$.
+
+### Eventual characteristic, finite spans and field generation
+
+Source: [P.M83412 185–198](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M83412.lean#L185-L198); [reading 191–204](../../Edition/P/AdditionalResults/R/ResidueReductionModPrimes.lean#L191-L204).
+
+The characteristic and perfectness lemma w532367 intersects the prime condition, the strict valuation condition for the integer $p$ in the ground field, and the correspondence between $k$ and $K$.
+The strict valuation condition makes the residue of $p$ zero in the ground residue field, and the ordinary residue homomorphism identifies it with the natural-number cast.
+For prime $p$ this implies characteristic $p$ there.
+The correspondence homomorphism takes that zero to the cast of $p$ in the residue field of $K$, proving characteristic $p$ in the latter as well.
+Apply w323419 to the ground field to obtain perfectness.
+
+In w731340, fix a finite set $s\subset K'$.
+Choose a linearly independent subset $b\subseteq s$ spanning the same $K$-submodule.
+Eventually every element of $b$ is integral and the residual family is linearly independent.
+The earlier span estimate w950068 then bounds the reduced span of $s$ by the span of the residual $b$, which lies in the span of the residual $s$.
+For the reverse inclusion each residue of a member of $s$ is a generator of the reduced span.
+Taking spans proves equality.
+The finite set $s$ is fixed before the eventual condition is obtained.
+
+Source: [P.M83412 199–230](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M83412.lean#L199-L230); [reading 205–236](../../Edition/P/AdditionalResults/R/ResidueReductionModPrimes.lean#L205-L236).
+
+The assertion v179057 fixes one element of the field generated by an arbitrary set $s$ over $K$.
+It proves eventual membership of its reduction in the field generated by the reductions of $s$.
+The field-generation induction starts with a member of $s$ or a scalar; the correspondence gives the scalar case.
+Addition and multiplication intersect both induction events with the integrality events of the two fixed operands.
+Inversion needs no extra event because the total inverse formula w772333 holds on the whole field.
+This argument gives an eventual assertion for each fixed element, not yet for every element simultaneously.
+
+The lemma gen makes a finite choice independent of the prime.
+Use v469795 to take a finite algebraically independent tuple $z$ over $k$ with $K'$ finite-dimensional over $E=k(z)$.
+By w120210 the intermediate field $E$ is regular and finitely generated over $k$.
+Choose a finite $E$-basis $b$ of $K'$.
+The selected family is the disjoint union of $z$ and $b$.
+Intersect the two correspondence events for $k\subset K'$ and $E\subset K'$, integrality of the two families, and residual algebraic and linear independence of $z$ and $b$ respectively.
+At such a prime, take a subfield $F$ of the residue field of $K'$ containing the reduced selected family and the reductions in $K'$ of the images of all ground scalars.
+Lift an arbitrary residue to an integral $x\in K'$ and expand $x$ in the basis $b$.
+The coefficient lemma co puts every coefficient of the expansion in the valuation subring of $E$.
+The residue of the expansion is a sum of the residual coefficients times the residual basis elements.
+Each coefficient belongs to $E$, so w500014 puts its reduction in the field generated by the residual $z$ and the ground residue field.
+That field is contained in $F$: every ground residue can be lifted to an integral ground scalar, and the generators were included by hypothesis.
+The residual basis elements are also in $F$.
+The sum is therefore in $F$, proving that $F$ is the whole residue field.
+The finite selection is what permits the subsequent eventual top-field statement.
+
+### Kernel correction and reflection of inclusion
+
+Source: [P.M83412 231–247](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M83412.lean#L231-L247); [reading 237–253](../../Edition/P/AdditionalResults/R/ResidueReductionModPrimes.lean#L237-L253).
+
+In v957874 fix a finitely generated $K$-submodule $U$ of $K'$ and a $K$-linear endomorphism $T$ of $K'$.
+Choose a linearly independent spanning tuple $a$ for $U$ and a linearly independent spanning tuple $b$ for $T(U)$.
+For each $b_i$ choose $c_i\in U$ satisfying $T(c_i)=b_i$.
+Intersect the eventual correspondence, integrality of the finite families $a,T(a),b,c$, and residual independence of $a,b$.
+Fix a prime in the intersection and $g\in U\cap W'$.
+Write $g$ as a linear combination of $a$ with coefficients $x_i\in K$.
+The coefficient lemma co gives integrality of all $x_i$.
+Applying $T$ to the combination and using integrality of $T(a_i)$ proves that $T(g)$ is integral.
+If $g$ has zero residue, the coefficient lemma gives zero residue of every $x_i$, so the reduced combination for $T(g)$ vanishes.
+This is preservation of the zero-residue relation.
+
+For the kernel-correction conclusion assume that $T(g)$ has zero residue.
+Expand it in $b$ with coefficients $y_i$.
+The coefficient lemma now applied to $b$ gives integrality of the $y_i$ and zero residue of each of them.
+Form
+
+$$
+g'=g-\sum_i y_i c_i.
+$$
+
+This correction remains in $U$ and linearity with $T(c_i)=b_i$ gives $T(g')=0$.
+Every summand in the correction is integral with zero residue, so $g'$ is integral and has the same residue as $g$.
+The assertion retains the exact characteristic-zero kernel equation rather than just a zero residue of $T(g')$.
+
+Source: [P.M83412 248–256](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M83412.lean#L248-L256); [reading 254–262](../../Edition/P/AdditionalResults/R/ResidueReductionModPrimes.lean#L254-L262).
+
+The reflection lemma w818011 requires finite generation of $U'$ only.
+It asserts that eventually the inclusion of reduced spaces implies the original inclusion $U\le U'$.
+If that inclusion holds already, the implication is immediate.
+Otherwise choose one element $g\in U\setminus U'$ and a finite linearly independent spanning tuple $a$ of $U'$.
+The augmented tuple obtained by adding $g$ is linearly independent because $g$ is outside the span.
+Eventually the reduced augmented tuple is linearly independent and $a$ is integral.
+If the reduced inclusion held at such a prime, the residue of $g$ would belong to the reduced space of $U'$.
+The bound w950068 puts this residue in the span of the residual $a$, contradicting the augmented independence.
+The argument uses a fixed counterexample and basis, not injectivity of reduction on the ambient field.
+
+### Assembly of the reduction axiom package
+
+Source: [P.M83412 260–280](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M83412.lean#L260-L280); [reading 266–286](../../Edition/P/AdditionalResults/R/ResidueReductionModPrimes.lean#L266-L286).
+
+In w537204 the first entry of w705646 is supplied by eventual correspondence and w532367.
+The second is w538126, the integral-representative equivalence.
+For the entry concerning a finite set $s$, split on the equality of the generated characteristic-zero field with the whole extension.
+In the negative branch, the field-generation implication is vacuous and only the finite-span assertion w731340 is needed.
+In the positive branch choose the finite family furnished by gen.
+Every selected element belongs to the field generated by $s$.
+Apply v179057 to each and intersect the finite set of events with the events of gen and w731340.
+The field generated by the reduced $s$ contains the reduced finite family.
+It contains the reductions in $K'$ of the images of all ground scalars. The scalar tower factors each image through $K$, and the correspondence for $K\subset K'$ identifies its reduction with the image of the residue from $K$.
+Apply gen to this subfield to conclude it is the whole residue field.
+Thus the finite-span and top-field claims hold on a single eventual set.
+
+For the final entry choose finite generating sets $s,t$ for $U,U'$.
+Apply the finite-span equality to $s,t$, their setwise product and their union.
+Intersect these events with integrality of all elements of $s,t$ and the reflection event w818011.
+The sum of the original spans is the span of the union; taking images of the union and spans gives
+
+$$
+\operatorname{red}(U+U')=\operatorname{red}(U)+\operatorname{red}(U').
+$$
+
+The product submodule is the span of pairwise products of generators.
+For each pair the integral multiplication rule identifies its residue with the product of the two residues.
+The image of the set of generator products is therefore the set of products of the residual generators, and taking spans gives
+
+$$
+\operatorname{red}(UU')=\operatorname{red}(U)\operatorname{red}(U').
+$$
+
+The equalities and reflection of inclusion hold together after the original finite generating sets are fixed.
+For the linear-map part of w705646, use v957874 and keep its first conjunct, namely integrality and exact kernel correction.
+Its separate preservation-of-zero-residue conjunct is used by the next theorem.
+
+### Intersecting two spaces of Cartier witnesses
+
+Source: [P.M83412 281–297](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M83412.lean#L281-L297); [reading 287–303](../../Edition/P/AdditionalResults/R/ResidueReductionModPrimes.lean#L287-L303).
+
+The theorem v036057 proves the intersection assertion w602770 in [P.M25323 62–63](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M25323.lean#L62-L63) ([reading 68–69](../../Edition/P/AdditionalResults/M/ModPReductionHypothesisStatements.lean#L68-L69)).
+The underlying predicate w767388 is in [P.M25323 47–49](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M25323.lean#L47-L49) ([reading 53–55](../../Edition/P/AdditionalResults/M/ModPReductionHypothesisStatements.lean#L53-L55)).
+For a fixed frame $z$, positive step $s$, finitely generated input spaces $G,H(r)$ and finite index set $I$, the predicate on a set $A$ asserts that eventually the following holds.
+For every compatible correspondence, every Cartier operator $C$ for the reduced frame, every decomposition $p=sj+r$ with $r\in I$, and every $g\in\operatorname{red}(G)^j\operatorname{red}(H(r))$, the value $C(g)$ is a total reduction of some member of $A$.
+Let $M$ be a finitely generated $k$-submodule of $L$, and $U$ a finitely generated $\Omega$-submodule, where $\Omega$ is regular and finitely generated over $k$ in the scalar tower.
+If $M$ and $U$ satisfy the predicate, the conclusion is the same predicate on their set intersection, not an equality of arbitrary reduced submodule intersections.
+
+Take the $\Omega$-linear quotient map $\pi:L\to L/U$.
+Its surjectivity gives a right inverse $\tau$ with $\pi\tau=\mathrm{id}$.
+Set $T=\tau\pi$, so $T$ vanishes on $U$ and $\pi T=\pi$.
+Choose a finite $k$-generating set $t$ of $M$; each element of $M$ belongs to the $\Omega$-span of $t$.
+Apply v957874 to the finitely generated $\Omega$-submodule $\operatorname{span}_\Omega(t)+U$ and the $\Omega$-linear map $T$.
+Apply it again to the $k$-submodule $M$ and $T$ restricted to $k$.
+Intersect these two events with the two witness-predicate events.
+At a resulting prime, fix arbitrary data $C,j,r,g$ of the predicate.
+The hypothesis on $M$ gives $x\in M$ with residue $C(g)$; the hypothesis on $U$ gives $y\in U$ with the same residue.
+If $C(g)=0$, take the witness zero in the intersection.
+Otherwise both $x$ and $y$ are integral, since a nonintegral element has total residue zero.
+Their difference belongs to $\operatorname{span}_\Omega(t)+U$, is integral, and has zero residue.
+The zero-residue-preservation conjunct of the first application gives zero residue of $T(x-y)$.
+Since $T(y)=0$, the residue of $T(x)$ is zero.
+The kernel-correction conjunct of the second application provides $w\in M$ with $T(w)=0$ and the same residue as $x$.
+Applying $\pi$ and using $\pi\tau=\mathrm{id}$ gives $\pi(w)=0$.
+Hence $w\in U$ as well as $w\in M$, and its residue is $C(g)$.
+The two scalar fields in these applications are essential: the first compares the two witnesses, whereas the second retains membership in the original $k$-submodule.
+This establishes the intersection predicate without treating $M$ as an $\Omega$-submodule.
+
+## The reduction graph behind the distinguished residue map
+
+The auxiliary proof of [P.M96304 51–65, 78–105](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M96304.lean#L51-L105) constructs a subring of a product of two fields in characteristic $p$. The first field comes from the original field, and the second from the residue field of its characteristic-zero valuation. The subring is not asserted to be the graph of a homomorphism defined on the entire first field. The needed properties are one-sided faithfulness, inclusion of selected integral lifts and generation by Frobenius powers and the paired frame coordinates. These are the inputs to the comparison of Cartier images. The following traces the auxiliary results rather than repeating the application in `ReductionOfGrowthFunctions`.
+
+### Monic polynomials and the separable root lemma
+
+Source: [P.M67964 11–28](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M67964.lean#L11-L28); [reading 16–33](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/8cb8a1a20ca1094ad038c44340200739ffb56c4d/Edition/P/AdditionalResults/S/SeparableRootReductionModPrimes.lean#L16-L33).
+
+For a commutative ring $A$ and $c:\operatorname{Fin}(n)\to A$, `w455305`, `v994369` and `v357555` are, respectively, the monic polynomial and its two evaluation expressions:
+
+$$
+\mu_c(X)=X^n+\sum_{l<n}c_lX^l,\quad
+M_c(x)=x^n+\sum_{l<n}c_lx^l,\quad
+D_c(x)=nx^{n-1}+\sum_{l<n}c_l l x^{l-1}.
+$$
+
+Here subtraction in exponents is natural subtraction, including at $l=0$, where the coefficient $l$ vanishes. The formulas are valid also in degree zero. The map identities `w571955` and `w409665` commute these finite expressions with any ring homomorphism. The membership lemmas `w547743` and `w049706` use closure under powers, products, sums and natural-number casts. They therefore need only a subring, not a field of coefficients.
+
+All the summands below the leading monomial have degree strictly less than $n$. This proves monicity (`w981152`); over a nontrivial coefficient ring the natural degree is exactly $n$ (`w447316`). Conversely a monic polynomial is recovered from the coefficients strictly below its natural degree (`w591386`). Under an algebra structure the evaluation and derivative evaluation agree with $M_c,D_c$ after mapping the coefficients (`w018902`, `w053845`).
+
+Source: [P.M67964 30–41](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M67964.lean#L30-L41); [reading 35–46](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/8cb8a1a20ca1094ad038c44340200739ffb56c4d/Edition/P/AdditionalResults/S/SeparableRootReductionModPrimes.lean#L35-L46).
+
+In `v294300`, let $B,T$ be commutative $A$-algebras, $p$ prime with $p=0$ in $B$, and $x\in B$ such that $x^p$ is the image of some $c\in A$. Assume $x$ is a root of $\mu\in A[X]$ and that $\mu'(x)$ is a unit of $B$. For two $A$-algebra homomorphisms $f,g:B\to T$, the conclusion is $f(x)=g(x)$. The proof does not require $T$ to be reduced. After treating the trivial ring by `nontriviality`, the prime-cast relation gives characteristic $p$ in $T$. Put $h=f(x)-g(x)$. Both images have the same $p$-th power because both maps commute with the coefficient algebra map. Consequently $h^p=0$.
+
+Use the binomial expansion of the polynomial with mapped coefficients at $g(x)$ and increment $h$. Since both $f(x)$ and $g(x)$ are roots, the expansion yields
+
+$$
+0=h\bigl(g(\mu'(x))+zh\bigr)
+$$
+
+for some $z\in T$. The element $zh$ is nilpotent, while $g(\mu'(x))$ is a unit. Their sum is a unit in the commutative ring. Cancellation gives $h=0$. This is the separable-root argument later applied to the two maps into a tensor product, where nilpotents cannot simply be excluded.
+
+Source: [P.M67964 44–64](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M67964.lean#L44-L64); [reading 49–69](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/8cb8a1a20ca1094ad038c44340200739ffb56c4d/Edition/P/AdditionalResults/S/SeparableRootReductionModPrimes.lean#L49-L69).
+
+The membership lemma `v254319` is stronger than uniqueness of field embeddings. Let $R\subseteq B$ be a subring of a commutative ring of characteristic $p$ in the sense of the given prime-cast equation. Suppose $x^p\in R$, each coefficient $c_l\in R$, $M_c(x)=0$, and there is $v\in B$ satisfying $vD_c(x)=1$ and $v^p\in R$. Then $x\in R$.
+
+The algebra $A=R[x]\subseteq B$ is finite over $R$, since $x$ satisfies the monic equation with constant term $-x^p$. In $A$ the derivative of the lifted monic polynomial is a unit even though $v$ need not itself have been known to belong to $A$. An inverse is supplied by the expression
+
+$$
+v^p D_c(x)^{p-1}.
+$$
+
+It belongs to $A$ and its product with the derivative is $(vD_c(x))^p=1$. Both inclusions $A\to A\otimes_R A$ send the generator to roots with the same $p$-th power. Apply `v294300` with the derivative unit just constructed; the two inclusions agree at the generator and hence agree as algebra homomorphisms on $A$. The source uses the finite-algebra epimorphism criterion: equality of the two tensor inclusions gives an epimorphism, and for a finite algebra this is equivalent to surjectivity of the algebra map $R\to A$. In particular the generator has a preimage in $R$. Taking its value in $B$ proves the membership claim. No perfectness assumption on $R$ is used here.
+
+### Denominators with nonzero second coordinate
+
+Source: [P.M67964 68–87](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M67964.lean#L68-L87); [reading 73–92](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/8cb8a1a20ca1094ad038c44340200739ffb56c4d/Edition/P/AdditionalResults/S/SeparableRootReductionModPrimes.lean#L73-L92).
+
+For fields $L,S$ and a subring $B$ of $L\times S$, write $D(B)$ for `v807956` (`denominatorClosure`):
+
+$$
+D(B)=\{x:\exists q\in B,\ q_2\ne0,\ xq\in B\}.
+$$
+
+The nonvanishing test is on the second coordinate. It is not the condition $q_1\ne0$ and does not by itself assert that the denominator is invertible in the product. The ring laws use a common denominator $qq'$ for two elements with witnesses $q,q'$. The second coordinate of this denominator is nonzero, since $S$ is a field. The witness $1$ proves $B\subseteq D(B)$ (`w324938`), and any inclusion $B\subseteq B'$ transports witnesses (`w028530`).
+
+The idempotence direction `w733670` uses two levels of denominator certificates. Given $xq\in D(B)$ and $q\in D(B)$ with $q_2\ne0$, choose $s,t\in B$ witnessing $q$ and $xq$ respectively. Thus $qs\in B$, $xqt\in B$, and $s_2,t_2\ne0$. The new denominator $qst=(qs)t$ belongs to $B$ and has nonzero second coordinate. Its product with $x$ is $(xqt)s\in B$. This gives $D(D(B))\subseteq D(B)$; the reverse follows from extensivity.
+
+`w265480` (`FirstFaithful`) means that $x_1=0$ implies $x_2=0$ for every $x\in B$. It is only one direction. If $B$ has this property and $x\in D(B)$ has first coordinate zero, a witness $q$ gives $(xq)_1=0$, hence $(xq)_2=x_2q_2=0$. Since $q_2\ne0$, $x_2=0$. Thus the property passes to the denominator closure.
+
+The inverse lemma `w265480.v308409` takes $d\in D(B)$ with $d_2\ne0$. Faithfulness now implies $d_1\ne0$ as well. Its coordinatewise inverse $v$ satisfies $vd=1$, so $v\in D(D(B))\subseteq D(B)$ using the denominator $d$. This is the precise reason the proof can invert a pair with nonzero second coordinate after faithfulness has been established.
+
+### Faithfulness on generators and after adjoining a monic root
+
+Source: [P.M67964 91–128](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M67964.lean#L91-L128); [reading 96–133](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/8cb8a1a20ca1094ad038c44340200739ffb56c4d/Edition/P/AdditionalResults/S/SeparableRootReductionModPrimes.lean#L96-L133).
+
+Fix a common coefficient field $F$ acting on $L,S$ and pairs $U_j\in L\times S$. The generator set `w744651` is the union of the image of $F$ under the product algebra map and the range of $U$. Let $B_0$ be its subring closure. In `w230021`, assume that the first coordinates $U_{j,1}$ are algebraically independent over $F$. Any element of $B_0$ is the evaluation of a polynomial over $F$ at the pairs $U_j$, since the range of this evaluation is a subring containing the generators. If its first coordinate vanishes, algebraic independence forces that polynomial to be zero. Its second coordinate then vanishes. This gives first faithfulness for $B_0$ and, by the preceding lemma, for $D(B_0)$.
+
+Still assuming the first coordinates of the $U_j$ are algebraically independent over $F$, the extension `w115076` takes a subfield $E\subseteq L$ containing the first coordinates of all generators and a further pair $\Theta$. Suppose coefficients $c_l\in D(B_0)$ satisfy $M_c(\Theta)=0$ and that $1,\Theta_1,\ldots,\Theta_1^{n-1}$ are linearly independent over $E$ in the explicit form given in the source. The claim is first faithfulness of $B_1=\operatorname{Subring.closure}(\{\Theta\}\cup\operatorname{generators})$.
+
+First coordinates of $B_0$ lie in $E$ by closure. For $a\in D(B_0)$ with witness $q$, faithfulness and $q_2\ne0$ give $q_1\ne0$. Hence $a_1=(aq)_1/q_1\in E$. Put $A=D(B_0)$. The range of evaluation of polynomials in $A[X]$ at $\Theta$ contains all generators of $B_1$, so any element of $B_1$ has such a representation. Reduce a representing polynomial modulo the monic polynomial $\mu_c$ in $A[X]$. Because the latter evaluates to zero, the evaluation is unchanged. The monic polynomial cannot equal one, since it has a root in the nontrivial product ring. The remainder modulo the monic polynomial has degree strictly less than $n$ and gives the representation
+
+$$
+x=\sum_{l<n}a_l\Theta^l,\qquad a_l\in A.
+$$
+
+If $x_1=0$, the first-coordinate relation and $a_{l,1}\in E$ force all $a_{l,1}=0$. First faithfulness of $A$ forces all $a_{l,2}=0$. Thus $x_2=0$. The argument requires independence of the finite powers only in the first field; it never assumes that the reduced root in the second field has the same minimal-polynomial degree.
+
+### Recovering the denominator ring from Frobenius powers
+
+Source: [P.M67964 129–149](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M67964.lean#L129-L149); [reading 134–154](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/8cb8a1a20ca1094ad038c44340200739ffb56c4d/Edition/P/AdditionalResults/S/SeparableRootReductionModPrimes.lean#L134-L154).
+
+In `w944889`, the common field $F$ is perfect of characteristic $p$, with $p$ prime. Assume first faithfulness of $B_1$, the coefficient membership and monic root relation above, and $(D_c(\Theta))_2\ne0$. The result is the following generation property of $D(B_1)$. If $R\subseteq L\times S$ is a subring containing every $p$-th power of an element of $D(B_1)$ and containing every $U_j$, then $D(B_1)\subseteq R$.
+
+Every scalar generator already belongs to $R$: choose a $p$-th root in the perfect field $F$, map it into $D(B_1)$, and take its $p$-th power. Together with the assumed membership of $U_j$ this shows $B_0\subseteq R$.
+
+The proof establishes an intermediate localization principle for any subring $B\subseteq B_1$ with $B\subseteq R$. If $x\in D(B)$, choose $q\in B$ with $q_2\ne0$ and $xq\in B$. The inverse lemma in the larger ring gives $v\in D(B_1)$ with $vq=1$. Then
+
+$$
+x=(xq)q^{p-1}v^p.
+$$
+
+All three factors on the right lie in $R$: the first two by membership in $B$, the last by the assumed Frobenius-power condition. Hence $D(B)\subseteq R$. Apply this first to $B_0$ to put every coefficient $c_l$ into $R$.
+
+By the derivative membership lemma $D_c(\Theta)\in D(B_1)$ and its second coordinate is nonzero. The inverse lemma supplies $v\in D(B_1)$ with $vD_c(\Theta)=1$. The elements $v^p$ and $\Theta^p$ belong to $R$. The ring $L\times S$ has the required prime-cast equation because both fields are algebras over $F$. All the hypotheses of `v254319` now hold, so $\Theta\in R$. Thus $B_1\subseteq R$, and a second application of the localization principle proves the generation property. This is why the derivative nonvanishing is imposed on the second coordinate, in addition to the first-coordinate independence condition.
+
+### Cartier extraction on the paired ring
+
+Source: [P.M67964 151–211](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M67964.lean#L151-L211); [reading 156–216](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/8cb8a1a20ca1094ad038c44340200739ffb56c4d/Edition/P/AdditionalResults/S/SeparableRootReductionModPrimes.lean#L156-L216).
+
+For `w094945`, let the frame index set $\sigma$ be finite with decidable equality and distinguish $i\in\sigma$. Suppose $U_i=(t,0)$ with $t\ne0$, and the ring $B$ contains every $U_j$ and has the generation property of the preceding paragraph. Let $C:L\to L$ and $C':S\to S$ be additive operators satisfying the stated $p$-semilinear rules and the Cartier monomial rules for the full first-coordinate tuple and the nondistinguished second-coordinate tuple, respectively. Only $p>0$ and these rules are used in this lemma. The conclusion is
+
+$$
+x\in B\quad\Longrightarrow\quad (tC(x_1/t),C'(x_2))\in B.
+$$
+
+The proof first restates the full monomial rule with the distinguished exponent separated. For $e\in\operatorname{Fin}(p)$ and a family $\gamma_j\in\operatorname{Fin}(p)$ on $j\ne i$, its value is one precisely when $e+1=p$ and all $\gamma_j+1=p$; otherwise it is zero. This is just the original rule after combining the two exponent families and splitting the product over the finite index set.
+
+Apply the generation property to the subring generated by the $p$-th powers of elements of $B$ and the pairs $U_j$. Every $x\in B$ belongs to this subring. Induction on its additive closure reduces the assertion to multiplicative words in those generators: the required map preserves zero, addition and negation by additivity of $C,C'$ and distributivity of division by $t$. Multiplicative-closure induction gives the form $x=a^p\prod_jU_j^{\nu_j}$ with $a\in B$ and natural exponents $\nu_j$. The unit has $a=1,\nu=0$, a Frobenius-power generator has $\nu=0$, a frame generator has the corresponding single exponent one, and multiplication combines the two $a$'s and adds the exponents.
+
+Write $\nu_j=pq_j+r_j$ with $0\le r_j<p$. Absorb all the quotients in $b=a\prod_jU_j^{q_j}\in B$. The remaining expression is
+
+$$
+x=b^p U_i^{r_i}\prod_{j\ne i}U_j^{r_j}.
+$$
+
+If $r_i=0$, the second-coordinate monomial has no distinguished factor. In the first coordinate division by $t$ is rewritten using $t^{-1}=(t^{-1})^p t^{p-1}$, valid for $t\ne0$ and $p>0$. The semilinear rule extracts the coefficient $b_1t^{-1}$ and the external factor $t$ cancels its inverse. Both monomial rules give one when every nondistinguished exponent equals $p-1$, and give zero otherwise. Hence the resulting pair is $b$ or the zero pair, both in $B$.
+
+If $r_i=e+1>0$, the second coordinate of the input is zero because $(U_i)_2=0$. Division by $t$ reduces the first distinguished exponent to $e$. Since $e+1=r_i<p$, this exponent cannot satisfy the top-exponent condition $e+1=p$. The first Cartier value is also zero. This completes the two branches of the membership proof. The external factor $t$ and the division by $t$ are essential; omitting them would not give the asserted compatibility.
+
+### Transferring a product-span containment
+
+Source: [P.M67964 213–252](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M67964.lean#L213-L252); [reading 218–257](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/8cb8a1a20ca1094ad038c44340200739ffb56c4d/Edition/P/AdditionalResults/S/SeparableRootReductionModPrimes.lean#L218-L257).
+
+The statement `v761359` starts with a first-faithful subring $B$ containing the image of the common coefficient field $F$ and satisfying the Cartier compatibility just proved. Let $a,b,d$ be families in $L$ with corresponding families $a',b',d'$ in $S$ such that $(a_l,a_l')$, $(tb_l,b_l')$, $(td_l,d_l')$ belong to $B$. Denote by $A,H,M$ their respective $F$-spans in $L$, and by $A',H',M'$ the corresponding spans in $S$. For a fixed natural number $j$, the assumption $C(A^j H)\subseteq M$ implies $C'((A')^j H')\subseteq M'$.
+
+The first auxiliary step uses finitely supported linear combinations, so the index sets of the three families do not need to be finite in this lemma. If $(tf_l,f'_l)\in B$ for all $l$, then for any finitely supported coefficient vector $w$ over $F$ the pair of linear combinations, with the first combination multiplied by $t$, belongs to $B$. For a single coefficient this is multiplication by the common scalar pair; addition combines the two pairs, and zero gives the zero pair. Consequently any element of the target span has a lift in the source span with the indicated scaling.
+
+The product step uses submodule multiplication induction. If all elements of $V'$ admit lifts from $V$ with multiplier one, and all elements of $W'$ admit lifts from $W$ with multiplier $t$, then all elements of $V'W'$ admit lifts from $VW$ with multiplier $t$. For a product of two elements, multiply the two paired lifts; for a sum, add their paired lifts and distribute the common multiplier. Iteration gives the analogous lifting for $(A')^j$ from $A^j$ with multiplier one. At $j=0$, the submodule one consists of scalar images, which are already paired in $B$.
+
+For $y\in (A')^jH'$, choose $x\in A^jH$ with $(tx,y)\in B$. Cartier compatibility and $t\ne0$ give $(tC(x),C'(y))\in B$. The hypothesis writes $C(x)$ as a finitely supported $F$-linear combination of the $d_l$. Take the same coefficients on the $d'_l$ and denote the resulting element by $z$. The pair $(tC(x),z)$ lies in $B$. Subtracting the Cartier pair gives $(0,z-C'(y))\in B$. First faithfulness forces $z=C'(y)$ and $z\in M'$. This is a membership transfer, not an assertion that a linear map on the entire residue field has been constructed.
+
+### Eventual maps and their graph before choosing a prime
+
+Source: [P.M67964 255–301](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M67964.lean#L255-L301); [reading 260–306](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/8cb8a1a20ca1094ad038c44340200739ffb56c4d/Edition/P/AdditionalResults/S/SeparableRootReductionModPrimes.lean#L260-L306).
+
+The structure `w849040` (`EventuallyMultiplicative`) concerns a filter $\mathcal F$ on the natural numbers and maps $r_p:A\to B_p$ between commutative rings. The zero and one equations are required at every $p$. Addition and multiplication are required eventually for each fixed pair of elements of $A$. There is no assertion that a single prime works for all pairs. Applying eventual additivity to $-a,a$ and the exact zero equation gives $r_p(-a)=-r_p(a)$ eventually (`v480196`).
+
+The graph `w779923` is a subring of $A\times\prod_p B_p$, defined by the relation $r_p(a)=b_p$ eventually. For a sum or product, intersect the eventual equalities for the two graph elements and the corresponding eventual operation identity. For negation use the preceding lemma. The graph contains every pair $(a,(r_p(a))_p)$ by reflexivity. This graph is used before choosing a particular $p$; it should not be confused with the later subring of the product of two fields at a fixed prime.
+
+In `w221971` place the coefficient pairs and the argument pair in this graph. The subring-membership lemmas for $M_c,D_c$ give the evaluation and derivative pairs in the graph. Projecting to the first ring and to the $p$-th coordinate of the second ring, using the ring-homomorphism identities `w571955` and `w409665`, proves both eventual evaluation identities simultaneously.
+
+In `w884758`, membership $x\in\operatorname{Subring.closure}(T)$ implies eventual membership of $r_p(x)$ in the subring closure of $r_p(T)$. Induction on the subring closure uses the image generator directly, the exact zero and one identities, and finite intersections of the appropriate eventual operation identities. In particular, the set $T$ itself need not be finite: the induction is on the construction of the fixed element $x$.
+
+When the rings are fields, `w849040.nz` gives eventual preservation of any fixed nonzero element $a$. Apply eventual multiplicativity to $(a,a^{-1})$; the product of the two reductions is one eventually. This also explains why no separate eventual inverse axiom is needed. The product of two eventually multiplicative maps has the same structure componentwise (`v227210`). For a pair $x\in D(\operatorname{Subring.closure}(T))$, take its denominator $q$ and numerator $xq$. Their reductions eventually lie in the appropriate generated subring by `w884758`. The second component of the reduced denominator is eventually nonzero by `nz`. Eventual multiplicativity identifies the reduced numerator with the product of the reduced $x$ and $q$. These three conditions supply a denominator certificate after reduction (`v714144`).
+
+### Finite integral generators of a scaled residue span
+
+Source: [P.M67964 308–324](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M67964.lean#L308-L324); [reading 313–329](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/8cb8a1a20ca1094ad038c44340200739ffb56c4d/Edition/P/AdditionalResults/S/SeparableRootReductionModPrimes.lean#L313-L329).
+
+In `gen`, fix a valuation subring $O\subseteq L$ and a ring homomorphism $\phi:O\to S$ compatible with the common coefficient field $k$: for every $c\in k$, its image lies in $O$ and $\phi$ of that image is its image in $S$. Let $G\subseteq L$ be a finitely generated $k$-submodule, and assume $tg\in O$ for every $g\in G$. The lemma allows $t=0$. Choose a finite generating family of the module $G$ and regard its entries as elements $g_l$ of $L$. Set $a_l=tg_l$ as elements of $O$.
+
+The map $G\to S$, $g\mapsto\phi(tg)$, is $k$-linear. Additivity uses multiplication by $t$ and the additive law of $\phi$. For scalar multiplication use the compatibility hypothesis on $k$ and the multiplicativity of $\phi$. The linear image of the span of the chosen generators is the span of their images. The source identifies this image with the set of values of $\phi$ on those elements of $O$ whose underlying element lies in $tG$. Thus the two conclusions are $\operatorname{span}_k\{g_l\}=G$ and
+
+$$
+\operatorname{span}_k\{\phi(a_l)\}=\phi\bigl(\{x\in O:x\in tG\}\bigr).
+$$
+
+This choice is made before the prime, which permits the finite intersection of eventual conditions in the next lemma.
+
+### Building the paired subring at almost every prime
+
+Source: [P.M67964 326–379](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M67964.lean#L326-L379); [reading 331–384](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/8cb8a1a20ca1094ad038c44340200739ffb56c4d/Edition/P/AdditionalResults/S/SeparableRootReductionModPrimes.lean#L331-L384).
+
+The main lemma `v044035` takes eventually multiplicative maps $r_p:L\to L'_p$ and $s_p:S\to S'_p$ and the coefficient-compatible $\phi:O\to S$. The frame entries $u_j$, root $\theta$ and monic coefficients $c_l$ are elements of $O$. The coefficient set $E\subseteq L$ contains the $c_l$. Every $a\in E\cap O$ admits a presentation $aQ(u)=P(u)$ with $P,Q$ polynomials over $k$ and valuation of $Q(u)$ equal to one. The monic equation holds at $\theta$ and its derivative evaluation has valuation one. The last characteristic-zero hypothesis says that for any subring containing $\theta$ and $E\cap O$, each $a\in O$ can be multiplied into that subring by an element of the subring of valuation one. A finite family $a_l\in O$ is supplied. The conclusion constructs a paired subring at almost every index, under additional hypotheses on the reduced fields that are quantified after the eventual assertion.
+
+Write $\pi:O\to L\times S$ for the product of the inclusion and $\phi$. For a subring $B$ of the product, let $Z_B$ be the image in $L$ of its inverse image along $\pi$. For $x\in O$, membership $x\in Z_B$ is equivalent to $\pi(x)\in B$ (`w622489`): injectivity of the subtype inclusion identifies the preimage element. If $q\in Z_B$ has valuation one and $xq\in Z_B$, then $q$ comes from a unit of $O$. Its image under $\phi$ is a unit of $S$, hence nonzero. The pair $\pi(q)$ is a valid denominator in $B$ for $\pi(x)$ (`w954871`).
+
+Take $B_0$ to be the subring generated by the common scalar pairs and $\pi(u_j)$. Every polynomial evaluation at $u$ belongs to $Z_{B_0}$ (`w276667`). This is proved by polynomial induction: constants use coefficient compatibility, addition uses subring addition, and multiplication by a variable uses the corresponding paired generator. The denominator presentation of $a\in E\cap O$ then gives $\pi(a)\in D(B_0)$ by `w954871`.
+
+Now put $B_1=\operatorname{Subring.closure}(\{\pi(\theta)\}\cup\operatorname{generators}(B_0))$. The subring $Z_{D(B_1)}$ contains $\theta$ by extensivity of denominator closure and contains $E\cap O$ by the preceding coefficient argument and monotonicity. Apply the characteristic-zero unit-denominator hypothesis to this subring. For every $a\in O$, the resulting unit witness gives $\pi(a)\in D(D(B_1))$. Idempotence removes the second denominator closure. This proves that the whole characteristic-zero integral graph is contained in $D(B_1)$, without making a statement about reduction of every element simultaneously at one prime.
+
+The monic equation passes along the ring homomorphism $\pi$ by `w571955`. The derivative pair has nonzero second coordinate: the derivative value in $O$ is a unit by the valuation-one hypothesis and its image under $\phi$ remains a unit. These are the two identities used below. The proof intersects the following eventual conditions: preservation of the finitely many coefficient denominator certificates, preservation of the finitely many selected integral-pair certificates, simultaneous preservation of the monic equation and derivative evaluation, and nonvanishing of the second-coordinate derivative. The first two intersections are finite because the monic coefficient set and the chosen lift index set are finite. Neither the coefficient field nor the whole graph is required to be finite.
+
+At a prime in this eventual set, take any perfect field $F$ of characteristic $p$ acting on both reduced fields, with $p$ prime. The remaining hypotheses require the two reductions of every original scalar $c\in k$ to be images of one common $d\in F$, algebraic independence of the reduced first frame over $F$, and a subfield $E'\subseteq L'_p$ containing the first-coordinate scalar images and frame. The powers of $r_p(\theta)$ with exponents strictly below $n$ must be linearly independent over $E'$. These hypotheses are not consequences of eventual multiplicativity alone.
+
+Let $U_j=(r_p(u_j),s_p(\phi(u_j)))$, $\Theta=(r_p(\theta),s_p(\phi(\theta)))$. The reductions of the original generator set lie in the new generator set because every original scalar has the stipulated common image from $F$ and each original frame pair maps to the corresponding $U_j$. Monotonicity of subring closure and denominator closure thus puts the reduced coefficients in the denominator closure of the new generator ring. The monic equation holds by its eventual evaluation identity. First faithfulness after adjoining $\Theta$ follows from `w115076`, using the reduced first-coordinate independence assumption.
+
+Choose the new paired subring to be the denominator closure of the subring generated by $\Theta$, the scalar pairs from $F$ and the $U_j$. It is first faithful by `w265480.v807956`. It contains the common scalars and the frame pairs by extensivity. It contains all selected pairs $(r_p(a_l),s_p(\phi(a_l)))$ by the eventual certificate for those finitely many pairs, the image-generator inclusion, and monotonicity. Finally `w944889` supplies its generation by Frobenius powers and frame pairs; its derivative nonvanishing hypothesis follows from the eventual derivative identity and the preserved nonzero second coordinate. This completes the construction used in P.M96304, including the order in which the prime and the reduced-field hypotheses enter the conclusion.
+
+### The primitive-element input in characteristic zero
+
+Source: [P.M61891 8–38](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61891.lean#L8-L38); [reading 14–44](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/8cb8a1a20ca1094ad038c44340200739ffb56c4d/Edition/P/AdditionalResults/P/PrimitiveElementIntegrality.lean#L14-L44).
+
+The primitive-element lemma `w063158` supplies the integral-generator input used in characteristic zero by the paired-ring construction. The lemma itself has no characteristic-zero hypothesis. Its setting is a field extension $K/k$, a valuation subring $O$ of $K$, a generator $\theta$ with $k(\theta)=K$, and a monic polynomial $\chi\in k[X]$ vanishing at $\theta$. All coefficient images of $\chi$ lie in $O$, and the valuation of $\chi'(\theta)$ is one. The lemma does not require that the supplied polynomial be minimal. It proves that $\theta\in O$, that the coefficients of its minimal polynomial over $k$ have images in $O$, and that the derivative of this minimal polynomial at $\theta$ also has valuation one. In addition it proves the unit-denominator property for subrings containing the primitive element and the integral elements of the coefficient field.
+
+The existence of the monic relation implies that $k(\theta)/k$ is finite-dimensional. By the generation equality, each element of $K$ is algebraic over $k$. Apply `v418731` from the imported P.M19253 to each such element to obtain its polynomial witness over the pulled-back valuation ring with some coefficient one. The latter witness will be used for a general integral element at the end, not just for $\theta$.
+
+Let $A=O\cap k$ in the sense of the valuation subring comap along $k\to K$. The hypothesis on the coefficients lifts $\chi$ to a monic polynomial $\chi_0\in A[X]$. Put $\mu=\operatorname{minpoly}_k(\theta)$. Its monicity follows from integrality of $\theta$ over $k$, and divisibility gives $\chi=\mu q$ for a monic quotient $q\in k[X]$. The theorem on integral coefficients of a monic divisor applies both to $\mu$ and to $q$, using the monic polynomial $\chi_0$ over $A$. Because $A$ is an integrally closed valuation ring, their coefficients lift to polynomials $\mu_0,q_0\in A[X]$. This is how integrality of the minimal-polynomial coefficients is obtained; it is not assumed directly from the coefficient condition on $\chi$.
+
+The integral monic relation $\chi_0(\theta)=0$ gives $\theta\in O$ by the imported `w566179`. If a subring $Z\subseteq K$ contains $\theta$ and all images of $A$, evaluation of any polynomial in $A[X]$ at $\theta$ lies in $Z$ by the finite sum formula for polynomial evaluation. In particular, evaluating $q_0$ and $\mu_0'$ gives elements of $O$. Differentiating the factorization $\chi=\mu q$ and evaluating at the root gives
+
+$$
+\chi'(\theta)=\mu'(\theta)q(\theta).
+$$
+
+Both factors have valuation at most one, while the product has valuation one. Hence the minimal-polynomial derivative has valuation one. This is the property needed later to preserve nonvanishing in the second component of the reduced product ring.
+
+Source: [P.M61891 39–64](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61891.lean#L39-L64); [reading 45–70](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/8cb8a1a20ca1094ad038c44340200739ffb56c4d/Edition/P/AdditionalResults/P/PrimitiveElementIntegrality.lean#L45-L70).
+
+For the last clause, let $Z$ be any subring containing $\theta$ and the integral elements of the image of $k$. Fix $a\in O$. The earlier polynomial witness for $a$ gives a polynomial over $A$ vanishing at $a$ with one of its coefficients equal to one. Let $\psi:k[X]\to K$ be evaluation at $\theta$, regarded as an $A$-algebra map. The element $a$ is in its range: since $\theta$ is algebraic over $k$, its generated field is its generated algebra, and the generation hypothesis is equality with the whole field.
+
+Take the $A$-subalgebra $B=\operatorname{integralClosure}_A(K)\cap\operatorname{range}(\psi)$. Every element of $B$ is integral over $A$. For each $y\in B$, apply the derivative multiplication lemma `exists_derivative_mul_eq_and_isIntegral_coeff` to the surjective range restriction of $\psi$. The kernel consists exactly of the multiples of $\mu$ by the minimal-polynomial divisibility theorem. Its conclusion represents $\mu'(\theta)y$ as the value of a polynomial over $k$ with coefficients integral over $A$. These coefficients lift into $A$ by integral closedness, so the polynomial evaluation argument above puts $\mu'(\theta)y$ in $Z$.
+
+Next apply the imported `w348245` to $B$ and the fixed integral element $a$. Elements of $B$ lie in $O$ by `w566179`. The closure hypothesis needed for multiplication by $a$ holds: if $ca$ is integral over $B$, it is integral over $A$ by transitivity, and it belongs to the evaluation range because both $c$ and $a$ do. The polynomial witness over $A$ is mapped to $B[X]$ and retains its coefficient one. This yields $s,b\in B$ with valuation of $s$ equal to one and $b=sa$.
+
+Choose $q=\mu'(\theta)s$. The just-established derivative multiplication property places $q$ in $Z$. Its valuation is one by the two valuation-one identities. Moreover $aq=\mu'(\theta)b\in Z$ by the same property applied to $b$. This proves the exact unit-denominator assertion used in `v044035`, for every permitted $Z$ and every $a\in O$. The proof uses the imported integral-element and derivative lemmas as calls; it does not replace them by an assertion that $O=A[\theta]$.
+
+### Integral basis coefficients and the residue trace
+
+Source: [P.M86379 11–14](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M86379.lean#L11-L14); [reading 17–20](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/76d24f43d4404dee525b5e867ff110195ed36a3d/Edition/P/AdditionalResults/R/ResidueBasisTraceCompatibility.lean#L17-L20).
+
+The direct input `w595857` of P.M96304 74 is proved using a basis whose reductions remain linearly independent. Write $W\subset K$ and $W'\subset K'$ for compatible valuation subrings of a field extension and use a bar for their respective residue operations. Compatibility here includes the comap equality for the algebra map and the commutation of that map with total reduction. The bar operation is zero outside the valuation ring; it need not be additive on the whole field.
+
+In `v072991`, let $(b_j)_{j\in I}$ be a finite basis of $K'/K$, with the family $(\bar b_j)$ linearly independent over the residue field of $W$. Each $b_j$ is integral because its residue is nonzero. If $a\in W'$ and $a=\sum_j c_j b_j$ is its unique basis expansion, the conclusion is
+
+$$
+c_j\in W\quad(j\in I),\qquad
+\bar a=\sum_j\bar c_j\bar b_j.
+$$
+
+The first assertion is the application of `v724479` in [P.M74454 122–130](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M74454.lean#L122-L130): the normalization by a maximal-valuation nonzero coefficient forces the normalized sum to have nonzero residue. Integrality of the sum forces the scalar factor to be integral. The second assertion uses `w602517` there, now that all coefficients are integral. Neither assertion follows from treating total reduction as a field homomorphism.
+
+Source: [P.M86379 15–34](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M86379.lean#L15-L34); [reading 21–40](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/76d24f43d4404dee525b5e867ff110195ed36a3d/Edition/P/AdditionalResults/R/ResidueBasisTraceCompatibility.lean#L21-L40).
+
+In `v159054`, every element of the residue field of $W'$ has an integral lift $a$. The preceding formula expresses its residue as a linear combination of the reduced basis over the residue field of $W$. The independence hypothesis therefore makes the reduced family a basis $b'$ with the same index set $I$.
+
+The equality of cardinalities of these two bases gives
+
+$$
+[\kappa(W'):\kappa(W)]=[K':K].
+$$
+
+For integral $a$, uniqueness of coordinates in $b'$ also identifies its coordinate at $j$ with $\overline{b.\operatorname{repr}(a)_j}$. In particular the coordinate formula applies to each product $ab_j$, since both factors are integral.
+
+The trace of multiplication by $a$ is the sum of the diagonal coefficients of its left multiplication matrix in the basis $b$. These coefficients are the $j$-th coordinates of $ab_j$ and are all integral. The trace thus lies in $W$. The left multiplication matrix of $\bar a$ in $b'$ is computed from the residues of these coordinates, because $\overline{ab_j}=\bar a\bar b_j$. Taking the finite sum of diagonal coefficients commutes with reduction by their integrality. This proves exactly
+
+$$
+\operatorname{Tr}_{\kappa(W')/\kappa(W)}(\bar a)
+=\overline{\operatorname{Tr}_{K'/K}(a)}.
+$$
+
+This proof uses the finite basis and independence of its residues; no unramifiedness or completeness assumption on the valued fields is introduced.
+
+### A subsemiring on which the original derivations are integral
+
+Source: [P.M86379 36–62](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M86379.lean#L36-L62); [reading 42–68](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/76d24f43d4404dee525b5e867ff110195ed36a3d/Edition/P/AdditionalResults/R/ResidueBasisTraceCompatibility.lean#L42-L68).
+
+For `v761929`, let $k\subset K$ be fields with the specified algebra structure, $z:\sigma\to K$ a finite tuple, and $D_i$ derivations over $k$ satisfying $D_i(z_j)=\delta_{ij}$. Put $E=k(z)$, and write $V,U,W$ for valuation subrings of $k,E,K$, respectively. The hypotheses give compatible residue maps for $V,W$ and $U,W$. Let $(b_j)_{j<n}$ be a basis of $K/E$ whose reduced family is linearly independent over $\kappa(U)$. Assume that the reduced coordinates $\bar z_j$ are algebraically independent over $\kappa(V)$, that every $D_i(b_j)$ belongs to $W$, and that the residue of the natural-number cast $n!$ in $K$ is nonzero.
+
+The task is to descend all the $D_i$ to the residue field, not merely to define values on the reduced tuple. Let
+
+$$
+F=\kappa(V)(\bar z_j:j\in\sigma)\subseteq\kappa(W),
+\qquad
+A=\{a\in W: D_i(a)\in W\ (\forall i),\ \bar a\in F\}.
+$$
+
+The source constructs $A$ as a subsemiring. For products it uses the derivation rule $D_i(xy)=xD_i(y)+yD_i(x)$; for sums it uses additivity. The residue conditions hold because reduction on integral arguments respects addition and multiplication. The constants zero and one have zero derivatives. Each $z_j$ is integral, since algebraic independence of the residues gives nonzero residues, and its derivatives are zero or one. Thus $z_j\in A$.
+
+For $q\in V$ its image in $K$ lies in $W$ by compatibility; all $D_i$ kill this image, and its residue lies in the embedded coefficient field $\kappa(V)$. Hence every such scalar belongs to $A$. If $u\in A$ has nonzero residue, the unit criterion of P.M74454 shows $u^{-1}\in W$ and that reduction commutes with this inverse. The derivative formula
+
+$$
+D_i(u^{-1})=-u^{-2}D_i(u)
+$$
+
+then puts all its derivatives in $W$ and its residue in $F$. This proves the inverse-closure rule used below, restricted to elements of nonzero residue.
+
+The residues of the monomials $\prod_j z_j^{m_j}$, indexed by finitely supported exponent vectors, are linearly independent over $\kappa(V)$. Indeed, the monomials form a basis of the multivariate polynomial ring, and evaluation at the reduced tuple is injective by the assumed algebraic independence. Compatibility of reduction with finite products and integral powers identifies the images of that polynomial basis with the reduced monomials.
+
+### Normalized rational expressions and integrality on the whole extension
+
+Source: [P.M86379 63–88](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M86379.lean#L63-L88); [reading 69–94](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/76d24f43d4404dee525b5e867ff110195ed36a3d/Edition/P/AdditionalResults/R/ResidueBasisTraceCompatibility.lean#L69-L94).
+
+For $P\in k[X_\sigma]$, apply the finite coefficient normalization `v418731` of P.M74454 to its monomial support and the independent reduced monomials. The result writes $P(z)=q u$ with $q\in k$, $u\in A$, and $\bar u\ne0$. In the zero-scalar branch, choose $q=0$ and $u=1$. In the other branch, $u$ is the normalized sum of monomials with integral coefficients. Every summand belongs to $A$, and the normalization gives its sum nonzero residue. This is the assertion `w613781`.
+
+Every element of $E$ is represented by a ratio $P(z)/Q(z)$. Apply the same assertion to numerator and denominator, writing them as $qu$ and $q'u'$ with nonzero residues of $u,u'$. The element $u'^{-1}$ belongs to $A$ by the inverse-closure rule, so $uu'^{-1}$ belongs to $A$ and has nonzero residue. Thus every $c\in E$ has an expression, in $K$,
+
+$$
+c=\lambda v,\qquad \lambda\in k,\quad v\in A,\quad\bar v\ne0.
+$$
+
+The source allows total field division; this representation does not require a separate nonzero-denominator assertion in the zero case. For $c\in U$, compatibility gives that its image in $K$ is integral. Multiply the expression for $c$ by the integral inverse $v^{-1}$. The image of $\lambda$ is integral, and compatibility for $V,W$ now gives $\lambda\in V$. Both its image and $v$ belong to $A$, so the image of every $c\in U$ belongs to $A$ (`w427920`). In particular all its derivatives are integral and its residue is in $F$.
+
+Take any $a\in W$, and expand it in the basis $b$ over $E$. The coefficient result `v072991` gives $c_j\in U$ for every basis coefficient. By the preceding step the images of $c_j$ belong to $A$, and the hypothesis puts each $D_i(b_j)$ in $W$. The derivation of each basis term is
+
+$$
+D_i(c_jb_j)=c_jD_i(b_j)+b_jD_i(c_j).
+$$
+
+Both products are integral, using also integrality of $b_j$ from nonzero residue. Summation proves $D_i(a)\in W$ for every $i$ and every $a\in W$. This is the first half of the required descent; it does not yet prove that the derivative is independent of the integral lift.
+
+### Preservation of the maximal ideal and descent of derivations
+
+Source: [P.M86379 89–113](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M86379.lean#L89-L113); [reading 95–119](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/76d24f43d4404dee525b5e867ff110195ed36a3d/Edition/P/AdditionalResults/R/ResidueBasisTraceCompatibility.lean#L95-L119).
+
+In `w942729`, suppose $a\in W$ has zero residue. Normalize its basis expansion using `v418731` over $E$ to write $a=cv$ with $c\in E$ and either $c=0$ or $\bar v\ne0$. If $c=0$ then $a=0$ and the derivative has zero residue. Otherwise use the rational-expression normalization above to write $c=qu$ with $q\in k$, $u\in A$ and $\bar u\ne0$.
+
+The expression $a=quv$ has two unit factors $u,v$ of valuation one. Since $a$ is integral and has zero residue, its valuation is strictly below one, and hence so is the valuation of the image of $q$. The derivations kill the image of $q$, giving
+
+$$
+D_i(a)=qD_i(uv).
+$$
+
+Here $uv$ is integral, and the previous step shows that $D_i(uv)$ is integral as well. Its valuation is at most one. Consequently $D_i(a)$ has valuation strictly below one and its residue vanishes. This argument establishes preservation of the maximal ideal; preservation of the valuation ring alone would not suffice for the quotient construction.
+
+Apply the additive descent lemma `v467982` in [P.M74454 60–68](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M74454.lean#L60-L68) to the additive homomorphism underlying $D_i$. Its two hypotheses have just been proved. Obtain an additive map $T_i$ on $\kappa(W)$ with
+
+$$
+T_i(\bar a)=\overline{D_i(a)}\qquad(a\in W).
+$$
+
+To prove $\kappa(V)$-linearity, take integral representatives $q\in V$ and $x\in W$ of a residue scalar and a residue vector. Reduction commutes with their scalar multiplication by compatibility. The identity $D_i(qx)=qD_i(x)$ and integrality of the derivative give $T_i(\bar q\bar x)=\bar qT_i(\bar x)$.
+
+For the Leibniz identity, take integral representatives $x,y\in W$ of arbitrary residue elements. Their product and the two summands of $D_i(xy)$ are integral. Reduce the original Leibniz identity and use the descent equality to obtain
+
+$$
+T_i(\bar x\bar y)=\bar xT_i(\bar y)+\bar yT_i(\bar x).
+$$
+
+The source packages this additive, scalar-linear map with the Leibniz identity as a derivation over $\kappa(V)$, using `Derivation.mk'`. Choosing one such derivation for each $i$ gives the family $D'_i$ with the stated compatibility on all integral elements.
+
+### Why the reduced frame is finite and separable
+
+Source: [P.M86379 114–133](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M86379.lean#L114-L133); [reading 120–139](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/76d24f43d4404dee525b5e867ff110195ed36a3d/Edition/P/AdditionalResults/R/ResidueBasisTraceCompatibility.lean#L120-L139).
+
+It remains to verify every field-theoretic condition of `w196953` for the reduced tuple. The identity $D'_i(\bar z_j)=\overline{D_i(z_j)}=\delta_{ij}$ proves duality, and independence was a hypothesis of `v761929`.
+
+The finite family $(\bar b_j)_{j<n}$ spans $\kappa(W)$ over $F=\kappa(V)(\bar z)$. For a residue element choose an integral lift $a$. Its expansion has coefficients in $U$ by `v072991`. We proved above that their images belong to $A$, so their residues belong to $F$. Thus the reduced basis expansion of $a$ is also a linear combination over $F$. The source uses this span equality to obtain finite-dimensionality, not an assertion of independence of the reduced basis over $F$.
+
+Let $m=[\kappa(W):F]$. The spanning family yields $m\le n$, and a field extension has positive dimension. Hence $m\mid n!$. If the finite extension were not separable, its trace map would be zero. Applied to one, the trace-of-a-scalar formula implies that the cast of $m$ in $F$ is zero. Mapping to $\kappa(W)$ and using divisibility gives that the cast of $n!$ is zero there. By `w771547` this is the residue of the cast of $n!$ in $K$, contrary to the explicit nonvanishing hypothesis.
+
+The reduced extension is therefore separable. The full frame structure is obtained together with the already proved compatibility
+
+$$
+a\in W\ \Longrightarrow\ D_i(a)\in W,
+\qquad D'_i(\bar a)=\overline{D_i(a)}.
+$$
+
+The factorial condition avoids requiring separability of every arbitrary residue extension and is used only after the finite-dimensionality bound has been proved.
+
+### The generated subfield and the eventual quantifiers
+
+Source: [P.M86379 135–150](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M86379.lean#L135-L150); [reading 141–156](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/76d24f43d4404dee525b5e867ff110195ed36a3d/Edition/P/AdditionalResults/R/ResidueBasisTraceCompatibility.lean#L141-L156).
+
+The field class `w682062` for the algebraic characteristic-zero coefficient field $\mathbb{k}$ requires characteristic zero, finite generation over $\mathbb{k}$, and relative algebraic closure of $\mathbb{k}$. The auxiliary result `w716448` supplies this class on $E=\mathbb{k}(z)$ from the class on the ambient field $K$ and finiteness of the index set of $z$. Characteristic zero follows from the injective algebra map. If an element of $E$ is algebraic over $\mathbb{k}$, its image in $K$ is algebraic and therefore lies in the image of $\mathbb{k}$. Equality of the underlying elements gives the same conclusion in $E$ by subtype equality. Finite generation follows because the internal copies of the coordinates $z_j$ generate $E$ as an intermediate field. The proof verifies this by induction on membership in the original generated field, with the generator, scalar, addition, inversion and multiplication cases. Thus the class used to obtain valuation-family compatibility for $E$ is proved before the eventual reduction step.
+
+Source: [P.M86379 158–169](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M86379.lean#L158-L169); [reading 164–175](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/76d24f43d4404dee525b5e867ff110195ed36a3d/Edition/P/AdditionalResults/R/ResidueBasisTraceCompatibility.lean#L164-L175).
+
+The final theorem `w595857` proves the interface `w972588` for the fixed valuation family. Its first clause assumes a finite-dimensional extension $K'/K$. Take the finite basis supplied by `Module.finBasis`, use the eventual preservation of linear independence from the valuation-family axioms, and apply `v159054` after a prime satisfying that condition has been fixed. This gives dimension and trace compatibility for each supplied instance of corresponding residue fields.
+
+For the second clause let $z,D$ be a frame on $K/\mathbb{k}$. The frame's finiteness condition provides a finite basis $b$ of $K/E$, where $E=\mathbb{k}(z)$. Establish the field-class instance on $E$ using `w716448`. The proof intersects the following eventual assertions in the filter of sufficiently large primes:
+
+- linear independence of the reduced basis $b$ over the residue field of $E$;
+- algebraic independence of the reduced frame $z$ over the residue field of $\mathbb{k}$;
+- comap compatibility of the valuation rings of $E$ and $K$;
+- integrality of the finitely many values $D_i(b_j)$;
+- nonvanishing of the reduction of $n!$, where $n=[K:E]$.
+
+The factorial is a nonzero field element in characteristic zero. The last condition is therefore an application of `w916055` in P.M74454, the eventual nonzero-reduction assertion for a fixed nonzero element (obtained by eventual integrality of it and its inverse). Both index sets for the derivative values are finite, so their eventual conditions can be intersected.
+
+At a prime in this intersection, construct the residue homomorphism for $E\to K$ from the comap equality via `w589670`. Together with the supplied compatibility for $\mathbb{k}\to K$, this gives the instances needed in `v761929`. The latter now returns the reduced frame and the derivative comparison for all integral elements at once. The eventual restriction is on the finite data and the compatibility of the fields, not on an infinite intersection of separate assertions for all elements of $W_K$.
+
+This is the `w595857` call in P.M96304 74, and the resulting frame is the one to which `w023119` is applied at line 78 to obtain the source Cartier operator. The independence of powers of the primitive generator, the graph subring and the final Cartier-span comparison are handled by the other inputs traced in this section.
+
+### Frobenius expansions for the Cartier operator
+
+Source: [P.M73058 10–27](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73058.lean#L10-L27); [reading 15–32](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/8cb8a1a20ca1094ad038c44340200739ffb56c4d/Edition/P/AdditionalResults/F/FrobeniusMonomialExpansions.lean#L15-L32).
+
+For a finite frame $z_i$ in a field $L$, `split` rewrites a monomial with arbitrary natural exponents by quotient and remainder division of each exponent:
+
+$$
+\prod_i z_i^{n_i}=\left(\prod_i z_i^{n_i/p}\right)^p\prod_i z_i^{n_i\bmod p}.
+$$
+
+Here $n_i/p$ denotes natural-number division. The identity is a product of the individual exponent identities, and the source proves it even without a primality or positivity assumption on $p$.
+
+The lemma `w648953` assumes that a derivation $D_i$ is dual to the frame in the $i$-th coordinate and that $D_i(a)=0$. The product over $j\ne i$ has derivative zero, by induction using the Leibniz rule and $D_i(z_j)=0$. Split off the $i$-th coordinate. For $n_i=0$ the derivative is zero; for the successor case the power rule and $D_i(z_i)=1$ yield
+
+$$
+z_i D_i\left(a\prod_j z_j^{n_j}\right)=n_i a\prod_j z_j^{n_j}.
+$$
+
+Now let $p$ be prime and $L$ have characteristic $p$. On coefficient functions indexed by $\alpha:\sigma\to\operatorname{Fin}(p)$ define the additive map `v034202`
+
+$$
+E(h)=\sum_\alpha h_\alpha^p z^\alpha.
+$$
+
+Its additivity uses the characteristic-$p$ power identity. For a single supported coefficient $a$ at $\alpha$, the result is $a^p z^\alpha$ (`w430678`). The source does not assert ordinary $L$-linearity of $E$.
+
+Source: [P.M73058 28–49](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73058.lean#L28-L49); [reading 33–54](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/8cb8a1a20ca1094ad038c44340200739ffb56c4d/Edition/P/AdditionalResults/F/FrobeniusMonomialExpansions.lean#L33-L54).
+
+In `w612654`, assume a full family of dual derivations $D_i$. To prove injectivity of $E$, suppose $E(h)=0$ and fix one multi-index $\alpha$. For every $\beta\ne\alpha$ choose a coordinate $i(\beta)$ where they differ. The source builds, by induction over finite sets $T$ of these competing indices, the identity
+
+$$
+\sum_\gamma\left(\prod_{\beta\in T}(\gamma_{i(\beta)}-\beta_{i(\beta)})\right)h_\gamma^p z^\gamma=0.
+$$
+
+The integer differences are mapped to the field. At the induction step apply the additive operator $x\mapsto z_{i(\beta)}D_{i(\beta)}x-\beta_{i(\beta)}x$ to the previous equation. The derivation kills $p$-th powers in characteristic $p$ and kills integer scalar coefficients. The monomial derivative formula multiplies the summand indexed by $\gamma$ by its exponent in the chosen coordinate. Subtracting the scalar multiple introduces precisely the new difference factor.
+
+Take $T$ to be the whole finite set of competitors. Each summand with $\gamma\ne\alpha$ has a zero factor, by choosing $\beta=\gamma$. Every factor in the surviving coefficient for $\alpha$ is nonzero: the two exponents are distinct natural numbers below $p$, and their casts to a field of characteristic $p$ are distinct. Every frame entry $z_j$ is nonzero because $D_j(z_j)=1$. The surviving identity thus forces $h_\alpha^p=0$, hence $h_\alpha=0$ in the field. Since $\alpha$ was arbitrary, the additive map has zero kernel and is injective. This avoids an independent appeal to a basis theorem about $p$-monomials.
+
+Source: [P.M73058 50–82](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73058.lean#L50-L82); [reading 55–87](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/8cb8a1a20ca1094ad038c44340200739ffb56c4d/Edition/P/AdditionalResults/F/FrobeniusMonomialExpansions.lean#L55-L87).
+
+For surjectivity `w751042`, the hypotheses are that $k$ is perfect of characteristic $p$ and $L/k(z)$ is separable. The monomial splitting formula puts every $a^p\prod_i z_i^{n_i}$ in the range of $E$: take a single coefficient indexed by the remainder exponents and multiply $a$ by the monomial with quotient exponents. In particular every $p$-th power is in the range.
+
+The range is already an additive subgroup; it contains one and is closed under multiplication by expanding a product of two sums and applying the arbitrary-exponent monomial assertion to each term. It is therefore a subring. It is closed under inversion as well: for $x\ne0$ in the range,
+
+$$
+x^{-1}=(x^{-1})^p x^{p-1}.
+$$
+
+The first factor is in the range because it is a $p$-th power, and the second is in the range by the subring property. The zero case uses the field's zero-inverse convention. Thus the range is a subfield $M$ of $L$. It contains the image of $k$ because Frobenius is surjective on $k$, and it contains every $z_i$ by taking the exponent vector with a single one. Hence $k(z)\subseteq M$.
+
+Every element of $L$ has its $p$-th power in $M$, so $L/M$ is purely inseparable. On the other hand, separability over $k(z)$ implies separability over $M$. A separable purely inseparable field extension is trivial; the source uses surjectivity of the algebra map for such an extension. This proves $M=L$, i.e. surjectivity of $E$. The argument uses the source's separability assumption, not an unstated assumption that $L$ itself is perfect.
+
+### Selecting the top Frobenius coefficient
+
+Source: [P.M97399 9–24](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M97399.lean#L9-L24); [reading 15–30](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/8cb8a1a20ca1094ad038c44340200739ffb56c4d/Edition/P/AdditionalResults/D/DerivationFramesAndCartierReduction.lean#L15-L30).
+
+The frame structure `w196953` supplies duality of the derivations, algebraic independence of the tuple, and the finite-dimensional and separable extension over its generated field. The Cartier structure `w033648` requires a Frobenius monomial expansion of every element, the rule $C(a^p b)=aC(b)$, and the monomial rule on exponents below $p$: the value is one if every exponent equals $p-1$, and zero otherwise. The existence interface `w673941` universally quantifies over a prime $p$, a perfect characteristic-$p$ base field and a frame of the stated kind.
+
+Source: [P.M21504 8–24](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M21504.lean#L8-L24); [reading 14–30](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/8cb8a1a20ca1094ad038c44340200739ffb56c4d/Edition/P/AdditionalResults/C/CartierOperatorFrameReduction.lean#L14-L30).
+
+In `w023119` the characteristic of the extension field is obtained from the injective algebra map from the base. Duality and separability of the frame invoke `w612654` and `w751042` to make $E$ an additive equivalence. Let $t$ be the index all of whose exponents are $p-1$, which is a valid index since the prime is positive. Define the additive Cartier map to be the evaluation at $t$ of the inverse of this equivalence. The expansion axiom follows from surjectivity and the inverse identity.
+
+For the semilinear rule, write $b=E(h)$ by surjectivity. Multiplication by $a^p$ gives $a^p b=E(ah)$ by distributing over the finite sum and using $(ah_\alpha)^p=a^p h_\alpha^p$. Applying the inverse equivalence and evaluating at $t$ gives $C(a^p b)=a h_t=aC(b)$.
+
+For the monomial rule, the expansion of $z^\alpha$ has the single coefficient one at $\alpha$ by `w430678`. Evaluation at $t$ gives one exactly if $\alpha=t$, otherwise zero. The equality of these functions is equivalent to all their exponents being $p-1$, which the proof rewrites as the source condition $(\alpha_i).1+1=p$ at every index. These are exactly the properties of `w033648` used for the full reduced frame in P.M96304. The subsequent `w094945` comparison only uses the specified monomial and semilinear rules of the two operators, as shown above.
+
+### Complementary monomials and naturality of the Cartier operator
+
+Source: [P.M21504 28–47](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M21504.lean#L28-L47); [reading 34–53](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/4deab5c39400a241597a4638793af9426566a5c9/Edition/P/AdditionalResults/C/CartierOperatorFrameReduction.lean#L34-L53).
+
+The comparison of two Cartier operators can be reduced to identities on the finite Frobenius expansions. In `v078602` the operator is assumed to satisfy `w033648`; existence has already been proved by `w023119`. Let $I=(\operatorname{Fin}(p))^\sigma$ be the index set and write $z^\alpha=\prod_i z_i^{\alpha_i}$. Additivity and the two rules in that structure give
+
+$$
+C\left(\sum_{\alpha\in I}h_\alpha^p z^\alpha\right)
+=\sum_{\alpha\in I}h_\alpha\,\mathbf1_{\forall i,\ \alpha_i+1=p}.
+$$
+
+The indicator is the element zero or one of the field, with the condition on natural-number representatives of the indices. This formula does not require linearity of $C$ over the field.
+
+In `v757872`, fix two indices $\alpha,\beta\in I$. The reverse index has value $p-1-\alpha_i$. Multiply the corresponding reversed monomial by $z^\beta$; the exponent at $i$ is
+
+$$
+n_i=p-1-\alpha_i+\beta_i.
+$$
+
+If $\alpha=\beta$, every $n_i=p-1$. The monomial rule directly gives value one.
+
+If $\alpha\ne\beta$, use `split` from P.M73058 to separate the quotient and remainder of each $n_i$ on division by $p$. The $p$-th power factor leaves the Cartier operator by its semilinear rule. The remainder monomial can survive only if all $n_i\bmod p=p-1$. To exclude this, the proof considers separately $\beta_i\le\alpha_i$ and $\beta_i>\alpha_i$. In the first case $n_i<p$, so the residue is $n_i$ itself; equality to $p-1$ forces $\beta_i=\alpha_i$. In the second case $p\le n_i<2p$, and the residue is $n_i-p=\beta_i-\alpha_i-1<p-1$. This contradicts the survival condition. Hence survival at every index would imply equality of the two index functions. The conclusion is
+
+$$
+C\bigl(z^{\operatorname{rev}\alpha}z^\beta\bigr)=\mathbf1_{\beta=\alpha}.
+$$
+
+In `v010477`, distribute multiplication by $z^{\operatorname{rev}\alpha}$ across a given expansion. Apply additivity, the semilinear rule to each coefficient power, and the preceding indicator identity. The finite sum has exactly its $\alpha$ term remaining. Thus
+
+$$
+C\left(z^{\operatorname{rev}\alpha}\sum_\beta h_\beta^p z^\beta\right)=h_\alpha.
+$$
+
+The source proves the identity for an arbitrary family of coefficients; it does not require choosing the expansion by a particular algorithm. This is the extraction lemma used in the product formula below and in P.M99007 32–34, whose use is already described in [the product Cartier expansion](Cartier.md#the-coefficientwise-cartier-expansion).
+
+Source: [P.M73058 84–93](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73058.lean#L84-L93); [reading 89–98](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/4deab5c39400a241597a4638793af9426566a5c9/Edition/P/AdditionalResults/F/FrobeniusMonomialExpansions.lean#L89-L98).
+
+Before comparing Cartier with trace, `w881258` proves a separate trace identity. It assumes a field extension $L/K$, characteristic $p$ of $K$, and primality of $p$. No finite-dimensionality or separability hypothesis is imposed on the statement. Its conclusion, for any $x\in L$, is
+
+$$
+\operatorname{Tr}_{L/K}(x^p)=\operatorname{Tr}_{L/K}(x)^p.
+$$
+
+The proof splits on separability, and in the separable case also on finite-dimensionality. For a finite separable extension, pass to an algebraic closure of $K$ by the injective algebra map. The expression of trace as a sum of embeddings identifies the left side with the sum of the $p$-th powers of the images of $x$. This equals the $p$-th power of the sum in characteristic $p$. Injectivity gives the equality back in $K$.
+
+For a separable extension that is not finite-dimensional, the trace in the Lean definition vanishes: existence of a finite basis would contradict the hypothesis. For a nonseparable extension, the corresponding trace-zero theorem applies. In both zero cases the right side is zero as $p\ne0$ as a natural number. These branches explain why the source identity is stated without a finite extension assumption; the argument is not an assertion that an arbitrary infinite extension has a finite sum of embeddings.
+
+Source: [P.M97399 25–27](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M97399.lean#L25-L27); [reading 31–33](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/4deab5c39400a241597a4638793af9426566a5c9/Edition/P/AdditionalResults/D/DerivationFramesAndCartierReduction.lean#L31-L33); [P.M21504 49–68](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M21504.lean#L49-L68); [reading 55–74](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/4deab5c39400a241597a4638793af9426566a5c9/Edition/P/AdditionalResults/C/CartierOperatorFrameReduction.lean#L55-L74).
+
+The naturality statement `w631695` takes a field homomorphism $\iota:K\to L$ in prime characteristic, a tuple $z$ in $K$, and Cartier operators $C,C'$ on $z$ and $\iota\circ z$ respectively. The trace along $\iota$ is `w081230`, namely the algebra trace for the algebra structure induced by $\iota$. The theorem `w219048` proves two assertions, not multiplicativity of either operator.
+
+For $a\in K$, choose an expansion by the generation axiom for $C$. Applying $\iota$ gives an expansion in $L$ with each coefficient and tuple coordinate mapped by $\iota$. The formula `v078602` uses the same indicator on both index sets. The map $\iota$ respects finite sums, products, powers, and the constants zero and one occurring in the indicator. Thus
+
+$$
+C'(\iota(a))=\iota(C(a)).
+$$
+
+For $g\in L$, use the generation axiom for $C'$ to write $g=\sum_\beta h_\beta^p\iota(z^\beta)$. In each summand the second factor is a scalar from $K$. Trace is $K$-linear, so the preceding trace identity gives
+
+$$
+\operatorname{Tr}_{L/K}\bigl(h_\beta^p\iota(z^\beta)\bigr)
+=\operatorname{Tr}_{L/K}(h_\beta)^p z^\beta.
+$$
+
+The source first moves this scalar outside the trace using the algebra scalar-action identity, then applies `w881258` to the coefficient. Taking the trace of the expansion produces a Frobenius expansion of $\operatorname{Tr}(g)$ in $K$. Applying $C$ selects the surviving coefficient. Alternatively, applying $C'$ first gives a sum with zero-or-one factors, and taking its trace selects precisely the same trace coefficient. The termwise proof uses `split_ifs` for those indicators. Hence
+
+$$
+\operatorname{Tr}_{L/K}(C'(g))=C(\operatorname{Tr}_{L/K}(g)).
+$$
+
+The two identities have different domains: the embedding assertion concerns elements of $K$, whereas the trace assertion concerns arbitrary elements of $L$. The same frame coordinates are used via the given embedding. This is not a comparison of Cartier operators on unrelated frames; the separate change-of-frame statement `w492923` has its own nonzero-Jacobian hypothesis.
+
+### The exact earlier Cartier product window
+
+The relative-monomial calculation `w392675` and product expansion `star` are [P.M21504 73–108](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M21504.lean#L73-L108), [reading 79–114](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/4deab5c39400a241597a4638793af9426566a5c9/Edition/P/AdditionalResults/C/CartierOperatorFrameReduction.lean#L79-L114). They use exactly the complementary-index mechanism also explained for P.M99007 in [Cartier.md](Cartier.md#the-coefficientwise-cartier-expansion). Here the embeddings are indexed by `Fin m`. The following application keeps the particular powers and frame hypotheses of the earlier theorem `w283504`, rather than replacing it by the later product statement.
+
+Source: [P.M73058 97–120](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73058.lean#L97-L120); [reading 102–125](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/4deab5c39400a241597a4638793af9426566a5c9/Edition/P/AdditionalResults/F/FrobeniusMonomialExpansions.lean#L102-L125).
+
+First collect the submodule identities used in this application. For a finite family of submodules $N_i$ over $\Omega$, `prod_eq` writes their product submodule as the span of the pointwise product of their underlying sets. The equality follows by expressing each submodule as its own span and using the product-of-spans identity. Consequently, `v094816` proves a containment of the product submodule in $U$ by checking only products of elements $g_i\in N_i$. The reverse generator-membership assertion `w639185` puts each such product in the product submodule by membership in its generating set.
+
+The particular exponent bound in `w318077` is $|\iota|p$ (not $|\iota|(p-1)$ from the later variant). Let $T$ contain one and every $t_i$. For $\gamma_i\in\operatorname{Fin}(p)$, multiply $t_i^{\gamma_i}$ by $1^{p-\gamma_i}$; this places the element in $T^p$. Then the product of these elements lies in the product of $|\iota|$ copies of $T^p$. The constant-family product identity gives
+
+$$
+\prod_i t_i^{\gamma_i}\in T^{|\iota|p}.
+$$
+
+The extra unit factors are supplied by the actual hypothesis $1\in T$; no monotonicity of arbitrary submodule powers is assumed.
+
+In `w139685`, for submodules $X,V$ suppose $XV^c=V^{s+c}$, and let $c\le b$. Write $b=c+d$. The source proves by induction in $n$ that
+
+$$
+X^nV^b=V^{sn+b}.
+$$
+
+The base case uses $X^0=1$. In the successor case move a copy of $X$ next to the factor $V^c$ inside $V^{sn+c+d}$. Replacing $XV^c$ by $V^{s+c}$ yields $V^{s(n+1)+b}$. The factor $V^c$ is available precisely because $b\ge c$; this avoids cancelling any submodule factor.
+
+Finally, `v657442` is the monoid homomorphism $E:U\mapsto\operatorname{span}_\Omega(U)$ from $k$-submodules to $\Omega$-submodules in a scalar tower. It preserves the unit because the span of the smaller-field span of one is the larger-field span of one. It preserves products by expressing products of submodules as spans of products of elements and applying the tower rule for spans. The lemma `w840522` identifies $E(\operatorname{span}_k A)$ with $\operatorname{span}_\Omega A$. These identities supply all the power and product manipulations in `v762676`.
+
+Source: [P.M97399 29–80](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M97399.lean#L29-L80); [reading 35–86](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/4deab5c39400a241597a4638793af9426566a5c9/Edition/P/AdditionalResults/D/DerivationFramesAndCartierReduction.lean#L35-L86).
+
+Use the notation of the original frame data $S$ over $k\subseteq\Omega\subseteq Y\subseteq R$, with base tuple $t$ of length $q$ and relative tuple $y$ of length $\kappa$. Denote by $V$ the $\Omega$-span of the tuple $S.x$ and by $E_n(a)$ the recursive spaces `S.E n a`. The source's `S.G` in the field $L$ with embeddings $\iota_i:R\to L$ is the $k$-submodule
+
+$$
+G(Z;u,v)=T^u\prod_i\left(\operatorname{span}_k\{\iota_i(Z_l):l\}\right)^v,\qquad
+T=\operatorname{span}_k(\{1\}\cup\{t_l:l<q\}).
+$$
+
+Here $Z$ denotes a finite tuple of elements in $R$. The two exponent arguments have distinct roles: the first bounds the common base-coordinate factor, the second bounds the factors from individual embeddings.
+
+The hypothesis `v542217` for the chosen $a,n$ concerns every Cartier operator on the frame $S.z$. Its first part says $C_R(V^{ap-(\kappa+1)})\subseteq E_n(a)$. Its second part gives, for each $h\in E_n(a)$, an element $g\in V^{ap-(\kappa+1)}$ with the scalar-dependent identity
+
+$$
+C_R(cg)=C_R\left(c\prod_l y_l^{p-1}\right)h\quad(c\in\Omega).
+$$
+
+The source uses this identity for all scalars, not merely for $c=1$. For a further tuple $X$ of length $l$, assume the stabilizing identity
+
+$$
+\operatorname{span}_\Omega(X)V^c=V^{s+c},\qquad p=sj+r,\qquad c+\kappa+1\le ar.
+$$
+
+The target `w283504` asserts, for the given Cartier operator $C$ on the combined frame $S.Z$, the equality
+
+$$
+\operatorname{span}_\Omega C\bigl(G(X;qs,a)^jG(S.x;qr,ar-(\kappa+1))\bigr)
+=\prod_i \iota_i(E_n(a)).
+$$
+
+All product symbols between submodules mean the submodule product. The frame data and `v542217` are inputs to this theorem; the proof does not deduce the scalar-dependent lifting identity from the stability of powers.
+
+Source: [P.M21504 107–168](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M21504.lean#L107-L168); [reading 113–174](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/4deab5c39400a241597a4638793af9426566a5c9/Edition/P/AdditionalResults/C/CartierOperatorFrameReduction.lean#L113-L174).
+
+For `v762676`, take from the frame hypothesis the derivation frames on $\Omega$ and $R$. Invoke `w023119` twice to obtain Cartier operators $C_0$ and $C_R$. Apply `v542217` to this $C_R$ to obtain the two conditions just stated. To invoke `star`, rewrite $S.z$ using the scalar-tower law: the base coordinates are mapped directly from $\Omega$ to $R$, and the relative coordinates are the images of $S.y$ from $Y$. The result of `star` is a scalar-dependent finite sum of products of values of $C_R$.
+
+Write $W_i(Z)=\operatorname{span}_k\{\iota_i(Z_l)\}_l$ and set
+
+$$
+B=\prod_i\bigl(W_i(X)^{aj}W_i(S.x)^{ar-(\kappa+1)}\bigr).
+$$
+
+The original equality `w659517` is
+
+$$
+G(X;qs,a)^jG(S.x;qr,ar-(\kappa+1))=T^{qp} B.
+$$
+
+To see it, expand both definitions of $G$. Powers distribute over the commutative submodule products, and the exponent of $T$ is $qsj+qr=q(sj+r)=qp$. Regroup the factors of the finite products over embeddings; the first exponent at each embedding is $aj$. This calculation precedes any use of the stability assumption.
+
+Next, `w131807` gives an equality over $\Omega$:
+
+$$
+E(B)=\prod_i\iota_i\bigl(V^{ap-(\kappa+1)}\bigr).
+$$
+
+The integer inequality $c+\kappa+1\le ar$ implies both $c\le ar-(\kappa+1)$ and
+
+$$
+ap-(\kappa+1)=s(aj)+(ar-(\kappa+1)).
+$$
+
+Thus natural subtraction causes no loss in this equality. Apply `w139685` with $b=ar-(\kappa+1)$ and $n=aj$. After extending scalars, the factor $W_i(X)$ becomes the image of $\operatorname{span}_\Omega(X)$, and $W_i(S.x)$ becomes the image of $V$. The maps induced by the algebra embeddings preserve submodule multiplication and powers. The product of the resulting identities over $i$ gives the stated equality.
+
+The separate equality `w605006` is $E(T)=1$ as an $\Omega$-submodule. Every generator of $T$ lies in the image of $\Omega$, and one is among the generators. This is an equality only after extension of scalars. Combining it with the monoid-homomorphism identities gives
+
+$$
+E(T^{qp}B)=E(B).
+$$
+
+The proof of containment uses `v930451`, the $\Omega$-submodule consisting of all $w$ for which $C(cw)$ lies in a specified target submodule $Q$ for every $c\in\Omega$. Closure under addition uses additivity of $C$; closure under scalars changes $c$ to the product of the two scalars. The zero case uses $C(0)=0$. This construction does not assume $C$ itself is $\Omega$-linear.
+
+Put $Q=\prod_i\iota_i(E_n(a))$. If $x\in T^{qp}B$, then $x\in E(B)$, which is the product submodule displayed above. To prove $x\in v930451(C,Q)$, use `v094816` and check generating products $\prod_i\iota_i(g_i)$ with $g_i\in V^{ap-(\kappa+1)}$. In the formula `star`, every argument $u(\Gamma_i)g_i$ of $C_R$ remains in this $\Omega$-submodule. Its Cartier value belongs to $E_n(a)$ by the first part of `v542217`. Each embedded product belongs to $Q$ by `w639185`. Multiplication by the scalar coefficient and finite summation keep the full expression in $Q$. Taking $c=1$ proves $C(x)\in Q$, hence the span of all such values is contained in $Q$.
+
+For the reverse inclusion, the source first proves the auxiliary containment `lo`, using the same submodule construction:
+
+$$
+E(B)\subseteq v930451\bigl(C,\operatorname{span}_\Omega C(T^{qp}B)\bigr).
+$$
+
+It suffices to verify it for $x\in B$ and arbitrary $c\in\Omega$. Expand $c=\sum_\gamma v_\gamma^p t^\gamma$ using the generation axiom for $C_0$. Then
+
+$$
+C(cx)=\sum_\gamma v_\gamma C(t^\gamma x).
+$$
+
+By the exact earlier lemma `w318077`, $t^\gamma\in T^{qp}$. Hence every term on the right is a scalar multiple of a value on an element of $T^{qp}B$. The entire sum belongs to the span of those values. The closure of `v930451` under $\Omega$-linear combinations proves `lo` on $E(B)$. Notice that the exponent here is $qp$, exactly as in `w659517`.
+
+It remains to generate $Q$. Fix elements $h_i\in E_n(a)$. Choose the witnesses $g_i\in V^{ap-(\kappa+1)}$ from the second part of `v542217`. By `w131807` their product of images belongs to $E(B)$. Use `lo` with $c=\prod_l t_l^{p-1}$ to put $C(c\prod_i\iota_i(g_i))$ in the required span.
+
+Apply `star` with this same scalar $c$ to the alternative family
+
+$$
+\widetilde g_i=h_i^p\prod_l y_l^{p-1}.
+$$
+
+The witness equation and semilinearity imply for every $u\in\Omega$ that $C_R(u\widetilde g_i)=C_R(ug_i)$. This applies to each $u(\Gamma_i)$ in the formula `star`. Consequently the Cartier value on the product of the witnesses equals the value on the product of the alternative family; the latter family is not required to lie in $V^{ap-(\kappa+1)}$.
+
+The image product for the alternative family is the $p$-th power of $\prod_i\iota_i(h_i)$ times the monomial in all relative coordinates with exponent $p-1$. Pull the former factor out of $C$ by semilinearity. The latter monomial, multiplied by the chosen base scalar $c$, has Cartier value one by `w392675` and the monomial rule for $C_0$. The prime hypothesis provides $p>0$, so the indices with exponent $p-1$ are legitimate; the condition $p-1+1=p$ is discharged explicitly. Thus
+
+$$
+C\left(c\prod_i\iota_i(g_i)\right)=\prod_i\iota_i(h_i).
+$$
+
+Every generating product of $Q$ is in the span of values on $T^{qp}B$. By `v094816` this proves the reverse inclusion. The exact earlier product-window statement follows from `w659517`. The argument is the original specialization of the Cartier product mechanism to the recursive frame spaces, not a new estimate on these spaces.
+
 ## Transferring the growth condition through the distinguished residue map
 
 The reduction statement w411425, in

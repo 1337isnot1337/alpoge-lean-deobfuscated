@@ -22,7 +22,7 @@ theorem exists_small_prime_torsion_values (h : hasBoundedFullSymmetricFrame D) :
   have p := fun R => PureShimuraBounds2.W.exists_padic_torsion_values_of_frame (D := D) (R := R) K.everyAtom.complex_equivalence_extension K.everyAtom.complex_fiber_witnesses K.everyAtom.coordinate_height_transfer K.everyAtom.kerFixedField K.everyAtom.algebraic_height_properties
   refine ExponentVector.ofA (j := 74) ?_ fun R b s => p R b s.1 (abs_structureConst_le s) h
   obtain ⟨H, e⟩ := (Set.finite_range fun p : _ × _ × _ => (D.L.c p.1 p.2.1 p.2.2).natAbs).bddAbove
-  exact (p (65536 + D.n + H) (by unfold PureShimuraBounds2.ContainsSpecialLinear2; omega) (by omega)
+  exact (p (65536 + D.n + H) (by unfold PureShimuraBounds2.ScaleAtLeast65536; omega) (by omega)
     (abs_structureConst_le ⟨show D.n ≤ _ by omega, fun i j k => le_add_left (e ⟨(i, j, k), rfl⟩)⟩) h).imp fun _ => And.right
 theorem word_bound_le_ackermann {n r R : ℕ} (a : n ≤ R) (b : r ≤ R) : PureShimuraBounds2.W.slack n R + n * n + n.factorial * r ^ n ≤ PortIndex 99 R := by
   have x : ∀ {m}, m ≤ R → Control (Condition R) (Condition m) 0 := fun l => ⟨fun _ e => l.trans e⟩

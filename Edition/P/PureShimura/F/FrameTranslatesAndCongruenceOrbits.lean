@@ -120,7 +120,7 @@ theorem diagonal_equalizer_stable (energyBounds : F.SubvarietyBasicProperties) (
   have n : ∀ x, (∀ r ∈ project2 V, ad D.L ℝ x *ᵥ r ∈ project2 V) → ad D.L ℝ x *ᵥ countable_algebraicClosure_rat u ∈ project2 U ⊓ D.pp y → ad D.L ℝ x *ᵥ countable_algebraicClosure_rat u = 0 :=
     fun x a m => killing_nondegenerate_on_real_span t.1 _ (q.ge m).1 fun r d => by rw [killing_ad_mulVec_left, killing_orthogonal_extends_to_real_span hbSpec _ (a r d), neg_zero]
   have h := n y (ad_mulVec_mem_of_generators t.1.2.2) ⟨o.2.2 _ c, _, rfl⟩
-  rw [hkAddTwo u (mem_centralizer_iff2.2 fun x a => (ad_mul_vec_antisymm _ _).trans (neg_eq_zero.2 (t.2 ((⊥ : ShiftedBaseIndex D.n).comap (ad D.L ℚ u).mulVecLin)
+  rw [hkAddTwo u (mem_centralizer_iff2.2 fun x a => (ad_mul_vec_antisymm _ _).trans (neg_eq_zero.2 (t.2 ((⊥ : RationalSubspace D.n).comap (ad D.L ℚ u).mulVecLin)
     (fun a (m : _ = 0) b (m' : _ = 0) => (base_scale_input u a b).trans (by
       rw [show ad D.L ℚ u *ᵥ a = 0 from m, show ad D.L ℚ u *ᵥ b = 0 from m', ad_zero]; simp)) (fun x ⟨a, v, e⟩ =>
         mem_realSpan_comap_iff.2 (by

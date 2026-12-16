@@ -101,7 +101,7 @@ theorem mainTheorem_of_pointCount (Y : PointCountHypotheses) : modelInputsFromAn
     obtain ⟨T, k⟩ := input (chartData2 c Y integralInput2) _ ⟨⟨_, w, _, e, θ, m.toExpansionTermIndex, rfl⟩, exists_level_comparison c Y integralInput2 h J C⟩
     have := (Y.map_arithmeticAction2 D D' α ⊤ _ h.first_joint_of_inputs EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.left_combined_of_linear_input).2.2.1
     rw [Submodule.map_top, LinearMap.range_eq_top.2 fun x => ⟨β *ᵥ x, (mulVec_mulVec _ _ _).trans (by rw [h.2.2.2, one_mulVec])⟩,
-      show D.hFinMod ⊤ D.y₀ = complexDimension2 D.L D.y₀ by rw [Datum2.hFinMod, show project2 (⊤ : ShiftedBaseIndex D.n) = ⊤ from top_unique fun _ _ => L.mem_realSpan_top, top_inf_eq]; rfl] at this
+      show D.hFinMod ⊤ D.y₀ = complexDimension2 D.L D.y₀ by rw [Datum2.hFinMod, show project2 (⊤ : RationalSubspace D.n) = ⊤ from top_unique fun _ _ => L.mem_realSpan_top, top_inf_eq]; rfl] at this
     exact ⟨c, T, (Nat.succ.inj (J.wr c c').1).symm.trans ((Y.wz D' M _ _ _ p d (C.base M p d).1 c' _ (h.1.2 _ base_point_mem_domain)).1.trans this), k⟩
   refine ⟨fun D l D' C α M relativeMass h => ?_, fun D C M p d => ?_⟩
   · choose β v using fun i => (h i).1.elim fun _ ⟨_, a, β, b, e, e', _⟩ => (⟨β, a, b, e, e'⟩ : ∃ β, scaledDerivative D (D' i) (α i) β)

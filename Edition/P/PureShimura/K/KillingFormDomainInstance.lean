@@ -33,7 +33,7 @@ def expAdLinear (Z : Vec2 D.n ℝ) : Vec2 D.n ℝ →ₗ[ℝ] Vec2 D.n ℝ := (e
 abbrev auxHeight2 : Prop := A.IsLimitData (killingBilin D) (twistTerm D) (expAdLinear D) D.X (fun y _ e => CommutingSlTwoFamily D y e) fun Y => D.shift_invariant_of_le (I • permutationTags Y)
 def rho2 (φ : ℝ →ₗ[ℚ] ℚ) : Vec2 D.n ℝ →+ Vec2 D.n ℝ := .mk' (fun x => countable_algebraicClosure_rat (φ ∘ x)) fun x y => funext fun i => by simp [countable_algebraicClosure_rat]
 variable {D}
-def hbStep (S : Submodule ℝ (Vec2 D.n ℝ)) : ShiftedBaseIndex D.n := (S.restrictScalars ℚ).comap ((Algebra.linearMap ℚ ℝ).compLeft _)
+def hbStep (S : Submodule ℝ (Vec2 D.n ℝ)) : RationalSubspace D.n := (S.restrictScalars ℚ).comap ((Algebra.linearMap ℚ ℝ).compLeft _)
 
 theorem rationalPart_eq_of_defined {S : Submodule ℝ (Vec2 D.n ℝ)} (h : A.IsInvariantSubmodule (rho2 D) S) : project2 (hbStep S) = S :=
   le_antisymm (realSpan_le_iff.2 fun _ => id) fun x m => mem_real_span_iff_rho_add_central.2 fun φ => h φ x m

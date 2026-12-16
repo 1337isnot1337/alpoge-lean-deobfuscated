@@ -61,8 +61,8 @@ def PigeonholeBound : Prop := forAllLargePrimeData fun {D _ p _} e c => ∀ (M N
 def OrderDiscriminantBound : Prop := forAllLargePrimeData fun e _ => ∀ Λ (P : CoordinateFamily e) h b h', CombinedMaskIndex P h b → e.sameIntegralCoset h h' → h' ∈ FiniteGrowthAlgebra.G e.H Λ ⊤ →
   (∃ k ∈ FiniteGrowthAlgebra.G e.H Λ e.W.toSubring, h'⁻¹ * b * h'.map e.σ = k * e.H.scale2 e.μ e.ϖ) → ∃ Δ : IsUniformizerLike Λ P, Δ.h = h'
 
-def isAdmissibleTorusPoint (D : Datum2) (𝔱 : ShiftedBaseIndex D.n) (x : Vec2 D.n ℝ) : Prop := D.IsAdmissibleExtension 𝔱 x ∧ ∀ b, b ∈ 𝔱 ↔ ∀ a ∈ 𝔱, ad D.L ℚ a *ᵥ b = 0
-def isFixedTorusConjugate (D : Datum2) (𝔱 : ShiftedBaseIndex D.n) (δ : SquareMatrix D.n ℚ) : Prop := D.Hom D δ ∧ δ.det ≠ 0 ∧ ∀ a ∈ 𝔱, δ *ᵥ a = a
+def isAdmissibleTorusPoint (D : Datum2) (𝔱 : RationalSubspace D.n) (x : Vec2 D.n ℝ) : Prop := D.IsAdmissibleExtension 𝔱 x ∧ ∀ b, b ∈ 𝔱 ↔ ∀ a ∈ 𝔱, ad D.L ℚ a *ᵥ b = 0
+def isFixedTorusConjugate (D : Datum2) (𝔱 : RationalSubspace D.n) (δ : SquareMatrix D.n ℚ) : Prop := D.Hom D δ ∧ δ.det ≠ 0 ∧ ∀ a ∈ 𝔱, δ *ᵥ a = a
 def GeneralFrobAndReductionSpec (S : Scheme2) : Prop := ∀ D, Top.IsVariableOrZero D → ∃ (c : ℕ) (ζ : ℂ), 0 < c ∧ IsAlgebraic ℚ ζ ∧ ∀ p (v : RulePiece p) x 𝔱 (f : ℕ) u,
   c < p → v.σ ζ = ζ → c ∣ f → isAdmissibleTorusPoint D 𝔱 x →
   (S.C D).GaloisCompatibleData (v.σ ^ f) x x u → ∃ δ, isFixedTorusConjugate D 𝔱 δ ∧ IsIntegral ℤ ((p : ℚ) ^ f • δ) ∧ ∀ M, logT p M → Eqv p M δ (queryKey (u M))

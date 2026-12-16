@@ -56,7 +56,7 @@ theorem height_sum_elim {μ κ : Type} [Fintype μ] [Fintype κ] {m : ℕ} (e : 
   rw [ht, ht, ht, ← add_div, ← e.sum_comp, Fintype.sum_sum_type]
   simp only [Function.comp_apply, e.symm_apply_apply, Sum.elim_inl, Sum.elim_inr]
 
-theorem congruence_level_embedding_holds {c R r : ℕ} (b : GrowthBounds.ContainsSpecialLinear2 c) (h1 : R ≤ c) (h2 : r ≤ c) : 8 * R ^ 2 ≤ E 1 c ∧ 2 * (c + 1) ≤ E 1 c ∧ 2 * R ≤ E 1 c ∧
+theorem congruence_level_embedding_holds {c R r : ℕ} (b : GrowthBounds.ScaleAtLeast65536 c) (h1 : R ≤ c) (h2 : r ≤ c) : 8 * R ^ 2 ≤ E 1 c ∧ 2 * (c + 1) ≤ E 1 c ∧ 2 * R ≤ E 1 c ∧
     R + r * r ≤ E 1 c ∧ R + R * r * (R * r) ≤ E 1 c ∧ c.factorial ≤ E 1 c := by
   have h5 := le_refl c
   refine ⟨le_E_one_of_Le b ?_, le_E_one_of_Le b ?_, le_E_one_of_Le b ?_, le_E_one_of_Le b ?_, le_E_one_of_Le b ?_, (Nat.factorial_le_pow c).trans (le_E_one_of_Le b ?_)⟩ <;>
@@ -77,7 +77,7 @@ theorem adjoint_separation_assembly (a : OptimalSubvarietyInputs) (y : Auxiliary
   have hLevelMR : PureShimuraBounds2.logT M R := ⟨lv.1, hLevelConsequence, hMLeR⟩
   have hLevelThreeR : PureShimuraBounds2.logT 3 R := ⟨three_pos, dvd_rfl, le_trans (by decide) hRLower⟩
   have up := fun (m n : ℕ) (h : m ≤ n) => iterate_mono_count inducedMap h R
-  have hIterateLower : ∀ n, PureShimuraBounds2.ContainsSpecialLinear2 (F^[n] R) := fun n => hRLower.trans (up 0 n n.zero_le)
+  have hIterateLower : ∀ n, PureShimuraBounds2.ScaleAtLeast65536 (F^[n] R) := fun n => hRLower.trans (up 0 n n.zero_le)
   have rc := (nm.nm _ M R hRConditions.2.1 hLevelMR).r
   obtain ⟨hInitialBound, hKAddTwo, hLower, hFirstTerm, hMulLe, hLeMulLeft⟩ := congruence_level_embedding_holds (hIterateLower 1) (up 0 1 zero_le_one) rc
   have E2 : E 1 (F^[1] R) ≤ F^[2] R := iterate_bound_step inducedMap (hIterateLower 1) le_rfl
@@ -149,7 +149,7 @@ theorem adjoint_separation_assembly (a : OptimalSubvarietyInputs) (y : Auxiliary
       exact le_trans ‹ht z ≤ _› (mul_le_mul_of_nonneg_right (Nat.cast_le.2 ((iterate_bound_step inducedMap (hIterateLower 2) le_rfl).trans (up 3 5 (by norm_num))))
         (by positivity))
   have hEOneLeIterate : E 1 (F^[5] R) ≤ F^[6] R := iterate_bound_step inducedMap (hIterateLower 5) le_rfl
-  have hNestedELe : ∀ k ≤ 999, E k (E 1 (F^[5] R)) ≤ hxPolar F R := fun k o => (iterate_bound_step inducedMap (GrowthBounds.ContainsSpecialLinear2.E (hIterateLower 5) 1) hEOneLeIterate o).trans (up 7 99 (by norm_num))
+  have hNestedELe : ∀ k ≤ 999, E k (E 1 (F^[5] R)) ≤ hxPolar F R := fun k o => (iterate_bound_step inducedMap (GrowthBounds.ScaleAtLeast65536.E (hIterateLower 5) 1) hEOneLeIterate o).trans (up 7 99 (by norm_num))
   refine (relationInput_bound_or_exists_galoisRelated_small a J hp A1 A2 hFinalCondition).imp (fun ⟨k, n, x, b1, b2, first_index_card_le_two_pow_T⟩ => ⟨k, n, x, b1, b2, first_index_card_le_two_pow_T.trans (pow_le_pow_right₀ ?_ (hNestedELe 1 (by norm_num)))⟩)
     fun ⟨σ, p', s, c, u⟩ => ⟨σ, p', s, c, u.imp (fun ⟨𝔫, n1, neg_one_zpow_mul_self3, hSubLe7, hPeriod2⟩ => ⟨𝔫, n1, neg_one_zpow_mul_self3, hSubLe7, MixedShimura2.budget_mono2 hPeriod2 (hNestedELe 170 (by norm_num))⟩)
       fun ⟨U, Y, n1, neg_one_zpow_mul_self3, hSubLe7, hPeriod2, hSizeBound⟩ => ⟨U, Y, n1, neg_one_zpow_mul_self3, hSubLe7, hPeriod2, hSizeBound.trans (Nat.cast_le.2 (hEOneLeIterate.trans (up 6 99 (by norm_num))))⟩⟩

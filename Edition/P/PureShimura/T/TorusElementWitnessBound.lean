@@ -13,7 +13,7 @@ namespace PureShimura2.EffectiveLieBound
 open Matrix
 open Polynomial GeometricPointStabilizers.SpecialPointTorsion PureShimura2.L
 open Transfer4 (queryKey Lower2)
-theorem exists_torus_element_witness_bound {bound22 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 bound22) (D : Datum2) (hn : D.n ≤ bound22) {mm : ℕ} (_ : mm ≤ bound22) (hExistsCode : ∃ c ≤ bound22, PureShimuraBounds2.Setup6.stabilizerConst ((mm + 1) * (1 + D.n + D.n)) c) :
+theorem exists_torus_element_witness_bound {bound22 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 bound22) (D : Datum2) (hn : D.n ≤ bound22) {mm : ℕ} (_ : mm ≤ bound22) (hExistsCode : ∃ c ≤ bound22, PureShimuraBounds2.Setup6.stabilizerConst ((mm + 1) * (1 + D.n + D.n)) c) :
     ∃ c ≤ PureShimuraBounds2.A 14 bound22, PureShimuraBounds2.Setup6.torusElementWitness D mm c := by
   obtain ⟨c, _, hExistsCode⟩ := hExistsCode
   obtain ⟨e1, he1⟩ : ∃ e, e = (c + 1) + c + (c + 1) * c := ⟨_, rfl⟩

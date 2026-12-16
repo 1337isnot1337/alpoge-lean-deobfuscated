@@ -11,7 +11,7 @@ noncomputable section
 namespace PureShimura2.HasPermutationExpansion
 open Matrix BinaryPolynomial2 Polynomial
 open Siegel2 (MatrixFamily CoordinateFamily SymplecticIndex hcLe2 extendModuli siegelProof)
-variable {D : Datum2} {g : ℕ} {y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : CoordinateFamily g} {i : MatrixFamily g ℚ}
+variable {D : Datum2} {g : ℕ} {y : Vec2 D.n ℝ} {U : RationalSubspace D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : CoordinateFamily g} {i : MatrixFamily g ℚ}
   {c c₁ c₂ c₃ : HasBoundedDuplicationModel y U ρ i}
 
 theorem exists_fin_injection_of_bounded {Y : Type} {b : ℕ} {S : Y → Prop} (h : ApproximableFamily b S) :

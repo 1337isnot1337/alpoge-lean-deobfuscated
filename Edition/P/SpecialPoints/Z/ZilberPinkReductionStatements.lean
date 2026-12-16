@@ -21,7 +21,7 @@ def LieFrameReduction : Prop := ∀ (D : Datum2) R U, isBoundedDatum D R → Lat
 def BoundedDefiningMatrices : Prop := forAllGenerators fun D C M R => ∀ Γ, D.level2 M ≤ Γ → Γ ≤ D.level2 1 → ∀ S, ComplexityAtMost2 D.L D.y₀ Γ R S → IntSquareMatrix (F R) D.X (C.θ M) S
 def PeriodCoordinatesSatisfyDomain : Prop := forAllGenerators fun D C M R => ∃ a ≤ F R, ∃ (r : ℕ) (θ' : Fin r → Frame2 D.L D.y₀ → ℂ) (ζ' : ℂ),
   C.ζ M ∈ IntermediateField.adjoin ℚ {ζ'} ∧ ImportedModel D.L D.y₀ θ' M (F R) ζ' ∧ PureShimuraBounds2.F.AuxiliaryBounds D (C.θ M) θ' ζ' a ∧
-    ∀ b S, ContainsSpecialLinear2 b → IntSquareMatrix b D.X (C.θ M) S → CutOutOverIntegers2 D.L D.y₀ θ' (A 9 b) S
+    ∀ b S, ScaleAtLeast65536 b → IntSquareMatrix b D.X (C.θ M) S → CutOutOverIntegers2 D.L D.y₀ θ' (A 9 b) S
 def HolomorphicCoordinateHeightComparison : Prop := ∀ (D : Datum2) M Γ, 0 < M → D.level2 M ≤ Γ → Γ ≤ D.level2 1 → ∀ S V W, Optimal2 D.L D.y₀ Γ V W →
   IsLeast {S | IsSpecialSet D.L D.y₀ Γ S ∧ W ⊆ S} S → Comp2 D.L D.y₀ Γ W (V ∩ S)
 def LieReductionFromGrowth : Prop := ∀ F, MonotoneWithAckermannLowerBound F → LatticeExpressionJoinBound.tripleNormLimit F → LatticeExpressionJoinBound.BoundedSubdatumBasis F → LieFrameReduction (hxPolar F)

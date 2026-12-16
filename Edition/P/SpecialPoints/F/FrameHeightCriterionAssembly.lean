@@ -28,7 +28,7 @@ theorem eventual_height_le_epsilon_mul (h0 : MixedShimura2.Special2.GlobalSectio
   obtain ⟨E, hE⟩ : ∃ E, E = 3 ^ i * e := ⟨_, rfl⟩
   obtain ⟨t, ht⟩ : ∃ t, t = 2 * E * s + s + 1 := ⟨_, rfl⟩
   have nm := le_A_one_of_eq_three_pow_mul b le hNBound hE ht
-  have B : ∀ j, ContainsSpecialLinear2 (A j R) := fun j => linear_log_le_sq b (le_ack_iterate2 j R)
+  have B : ∀ j, ScaleAtLeast65536 (A j R) := fun j => linear_log_le_sq b (le_ack_iterate2 j R)
   have hAckCompose : ∀ i j k, i + j ≤ k → A i (A j R) ≤ A k R := fun i j k h => (A_apply_A i j R).trans_le (A_mono_left h R)
   obtain ⟨hCoordBound, fr⟩ := hAbsCoordLe ℂ κ s (A 1 R) δ η I (B 1) (n.trans (le_ack_iterate2 1 R)) S (pre.mono (le_ack_iterate2 1 R)).2 (t * i + 1) (by omega)
   obtain ⟨L, hL⟩ : ∃ L, L = BoxOutputIndex δ (Set.range η ∪ Set.range η⁻¹) (t * i + 1) := ⟨_, rfl⟩

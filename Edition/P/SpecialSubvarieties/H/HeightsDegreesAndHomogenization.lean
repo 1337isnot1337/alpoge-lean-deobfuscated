@@ -15,7 +15,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.P
 open Siegel2 MixedShimura2 Matrix Complex MvPolynomial
-open GrowthBounds (ContainsSpecialLinear2 E slotDegree Le)
+open GrowthBounds (ScaleAtLeast65536 E slotDegree Le)
 open MixedShimura2.Special2 (ComplexSubfield ht mem_roots_map_of_eval_eq_zero projectiveHeight GlobalSections2)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
@@ -225,7 +225,7 @@ theorem monomial_expansion {σ : Type} (α : σ →₀ ℕ) : FrobeniusProjectiv
   exact Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun i _ =>
     (norm_pow _ _).trans_le (pow_le_pow_left₀ (norm_nonneg _) (h2 i) _)
 
-theorem discriminant_estimates_le_bound {U : ℕ} (hU : ContainsSpecialLinear2 U) {X x : ℝ} (hX : 2 ≤ X) (h : x ≤ 2 * (U * (U * (U * X) ^ U + 1))) : x ≤ X ^ E 1 U := by
+theorem discriminant_estimates_le_bound {U : ℕ} (hU : ScaleAtLeast65536 U) {X x : ℝ} (hX : 2 ≤ X) (h : x ≤ 2 * (U * (U * (U * X) ^ U + 1))) : x ≤ X ^ E 1 U := by
   have u1 : (1 : ℝ) ≤ U := Nat.one_le_cast.2 (le_trans (by norm_num) hU)
   have x1 : 1 ≤ X := by linarith
   have a : (U : ℝ) ≤ X ^ U := (show (U : ℝ) ≤ 2 ^ U by exact_mod_cast Nat.lt_two_pow_self.le).trans

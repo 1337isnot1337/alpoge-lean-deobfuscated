@@ -17,7 +17,7 @@ open PureShimura2.H (modularAction)
 open W (reindexRat)
 open Siegel2.F (coordForm)
 variable {D D₁ : Datum2} {ι : SymplecticGrowth D D₁} {s M : ℕ} {τ : Fin s → SquareMatrix D₁.n ℚ} {x y : Vec2 D.n ℝ}
-def exists_eval_le_pow (ι : SymplecticGrowth D D₁) (τ : Fin s → SquareMatrix D₁.n ℚ) : ShiftedBaseIndex D.n := (fixedSubspace τ).comap ι.mulVecLin
+def exists_eval_le_pow (ι : SymplecticGrowth D D₁) (τ : Fin s → SquareMatrix D₁.n ℚ) : RationalSubspace D.n := (fixedSubspace τ).comap ι.mulVecLin
 theorem mem_realSpan_pullbackFixed_iff : y ∈ project2 (exists_eval_le_pow ι τ) ↔ ∀ j, modularAction D₁ (τ j) (reindexRat ι y) = reindexRat ι y := by
   rw [← mem_realSpan_fixedSpace_iff, L.mem_real_span_iff_rho_add_central, L.mem_real_span_iff_rho_add_central]
   refine forall_congr' fun φ => ?_
@@ -38,7 +38,7 @@ theorem uniform_bound_of_inputs (cn : EntrywiseAnalyticAt.ProjectiveThetaImageIn
     rw [one_apply]; split_ifs <;> rfl⟩, rank_one.trans (Fintype.card_fin _), fun x => by simp, fun y m => Set.mem_of_eq_of_mem (modularAction_one2 y) m, by
     push_cast; omega, fun v _ => Submodule.subset_span ⟨1, v, fun _ => by simp, by simp⟩⟩ three_pos dvd_rfl (by omega)).1
   generalize ((killingMatrix2 D.L ℤ).det.natAbs + 3 + 2) ^ c₂ = Δ at E₀
-  refine ⟨Δ + (3 + c₁ * 2) * D.n ^ 2 + (2 * n * w₀ + (c₁ + 3) * c₂) * W.expTwoPiIDeriv D ^ 2, fun y U B M₀ a d hEntrywise m0 hBound2 => ?_⟩
+  refine ⟨Δ + (3 + c₁ * 2) * D.n ^ 2 + (2 * n * w₀ + (c₁ + 3) * c₂) * W.domainComplexDimension D ^ 2, fun y U B M₀ a d hEntrywise m0 hBound2 => ?_⟩
   obtain ⟨D₁, ι, X, N, s, τ, s₁, n₁, hs1Spec, sz, hSize, ht, hU, ex⟩ := ta y U B a d hEntrywise
   obtain rfl : U = exists_eval_le_pow ι τ := Submodule.ext fun v => (hU v).trans mem_fixedSubmodule_iff.symm
   obtain ⟨w, E, -⟩ := (exceptionRateNNReal D₁ ι (X + 3) 3 s₁ (by omega) ⟨hs1Spec.1.imp fun _ p => ⟨p.1, by omega, p.2.2⟩, hs1Spec.2.1, hs1Spec.2.2.1, hs1Spec.2.2.2.1,
@@ -78,7 +78,7 @@ theorem uniform_bound_of_inputs (cn : EntrywiseAnalyticAt.ProjectiveThetaImageIn
   obtain ⟨t1, t2⟩ := A ⊤ D.y₀ ⟨EntrywiseAnalyticAt.P.base_point_mem_domain, fun _ _ _ _ => trivial, fun _ _ => L.mem_realSpan_top⟩
   rw [show relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs ⊤ D.y₀) = D.X from Set.Subset.antisymm (by rintro _ ⟨γ, g, y, n, rfl⟩; exact action_mem_domain2 g n.1)
     fun y n => mem_orbit_self2 ⟨n, L.mem_realSpan_top⟩] at t1 t2
-  replace t2 : Siegel2.F.dim D.X (coordForm θ) D.X = W.expTwoPiIDeriv D := by rw [t2, Datum2.hFinMod, inf_eq_right.2 fun _ _ => L.mem_realSpan_top]; rfl
+  replace t2 : Siegel2.F.dim D.X (coordForm θ) D.X = W.domainComplexDimension D := by rw [t2, Datum2.hFinMod, inf_eq_right.2 fun _ _ => L.mem_realSpan_top]; rfl
   obtain ⟨-, -, -, hPosAux, wd⟩ := E.pos
   refine fun k => dimBound_mono (hStep _ _ _ θ 𝒯 _ K G _ _ (e * (w + w)) w₀ (Δ * M ^ D.n ^ 2) _ t1 (fun k f a => by_contra fun n => ?_)
     (Set.image_subset_iff.2 fun f q => re _ (roundedWeight_le_scaled hThreeDvd) _ (roundedWeight_le_scaled hThreeDvd) (ex M M0 hThreeDvd) _ f (u q)) (by positivity) E₀.pos.2.2.2.1

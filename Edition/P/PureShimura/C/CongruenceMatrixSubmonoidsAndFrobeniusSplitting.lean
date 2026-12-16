@@ -123,7 +123,7 @@ def pIntegralClosure (p : ℕ) : Subring R where
   mul_mem' := fun ⟨i, a⟩ ⟨k, b⟩ => ⟨i + k, by rw [pow_add, mul_mul_mul_comm]; exact a.mul b⟩
   add_mem' := fun ⟨i, a⟩ ⟨k, b⟩ => ⟨i + k, by rw [mul_add]; exact (isIntegral_pow_mul_mono a le_self_add).add (isIntegral_pow_mul_mono b le_add_self)⟩
   neg_mem' := fun ⟨i, a⟩ => ⟨i, by rw [mul_neg]; exact a.neg⟩
-variable (L R) [CharZero R] [CharZero S] (𝔱 : ShiftedBaseIndex n) (p m : ℕ)
+variable (L R) [CharZero R] [CharZero S] (𝔱 : RationalSubspace n) (p m : ℕ)
 def CellAssignment : Submonoid (SquareMatrix n R) where
   carrier := {g | harm L g ∧ (∀ a ∈ 𝔱, g *ᵥ (Rat.castHom R ∘ a) = Rat.castHom R ∘ a) ∧ ∃ B, g = 1 + m • B ∧ ∀ i k, B i k ∈ pIntegralClosure R p}
   one_mem' := ⟨fun x => by rw [one_mulVec, one_mul, mul_one], fun _ _ => one_mulVec _, 0, by simp, fun _ _ => zero_mem _⟩

@@ -32,14 +32,14 @@ theorem exists_int_of_denom {A : SquareMatrix n ℚ} (x : IsIntegralWithDenom q 
   exact ⟨of B, Matrix.ext h⟩
 theorem reindexRat_mul (A : Matrix (Fin n) (Fin m) ℚ) (B : Matrix (Fin m) (Fin k) ℚ) (y : Vec2 k ℝ) : reindexRat A (reindexRat B y) = reindexRat (A * B) y :=
   (mulVec_mulVec _ _ _).trans (congrArg (· *ᵥ y) (mul_supported (Rat.castHom ℝ) A B).symm)
-theorem ratVec_mem_span_iff {U : ShiftedBaseIndex n} {x : Vec2 n ℚ} : Rat.castHom ℂ ∘ x ∈ degreeBlock U ↔ x ∈ U :=
+theorem ratVec_mem_span_iff {U : RationalSubspace n} {x : Vec2 n ℚ} : Rat.castHom ℂ ∘ x ∈ degreeBlock U ↔ x ∈ U :=
   ⟨fun h => PureShimura2.L.cast_mem_realSpan_iff.1 (PureShimura2.L.mem_real_span_iff_rho_add_central.2 fun φ => by
     simpa [Function.comp_def, countable_algebraicClosure_rat] using PureShimura2.L.mem_rationalSpan_iff_forall_functional.1 h (φ ∘ₗ Complex.reLm.restrictScalars ℚ)),
   fun h => Submodule.subset_span ⟨x, h, funext fun i => Complex.ofReal_ratCast _⟩⟩
-theorem span_le_of_real_mem {U : ShiftedBaseIndex n} {V : Submodule ℂ (Vec2 n ℂ)} (h : ∀ x ∈ U, Rat.castHom ℂ ∘ x ∈ V) : degreeBlock U ≤ V := Submodule.span_le.2 <| by
+theorem span_le_of_real_mem {U : RationalSubspace n} {V : Submodule ℂ (Vec2 n ℂ)} (h : ∀ x ∈ U, Rat.castHom ℂ ∘ x ∈ V) : degreeBlock U ≤ V := Submodule.span_le.2 <| by
   rintro _ ⟨x, m, rfl⟩
   exact (congrArg (· ∈ V) (funext fun i => Complex.ofReal_ratCast (x i))).mpr (h x m)
-theorem span_lie_sub_of_sub {D : Datum2} {U : ShiftedBaseIndex D.n} (h : D.Sub U) : Lie.Sub D.L (degreeBlock U) := fun x p y r => by
+theorem span_lie_sub_of_sub {D : Datum2} {U : RationalSubspace D.n} (h : D.Sub U) : Lie.Sub D.L (degreeBlock U) := fun x p y r => by
   rw [Lie.monoElt, PureShimura2.L.ad_mul_vec_antisymm]
   refine neg_mem (span_le_of_real_mem (V := (degreeBlock U).comap (ad D.L ℂ y).mulVecLin) (fun x p => show ad D.L ℂ y *ᵥ _ ∈ degreeBlock U from ?_) p)
   rw [PureShimura2.L.ad_mul_vec_antisymm]

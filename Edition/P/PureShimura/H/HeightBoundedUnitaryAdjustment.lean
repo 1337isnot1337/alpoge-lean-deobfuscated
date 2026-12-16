@@ -13,7 +13,7 @@ open Matrix Finset
 variable {n Q : ℕ} {ψ a e : M n ℚ} {A C : Subalgebra ℚ (M n ℚ)} {U : Fin 2 → Submodule ℚ (M n ℚ)} {Ψ : M n (MvPolynomial (Fin n × Fin n) ℚ)}
   {S S' : Set (M n ℚ)}
 def HasBoundedBasis (Q : ℕ) (A : Subalgebra ℚ (M n ℚ)) : Prop := ∃ r ≤ Q, ∃ b b' : Fin r → M n ℚ, smallCols A.toSubmodule b b' ∧ ∀ i, EntriesBounded 7 Q (b i) ∧ EntriesBounded 7 Q (b' i)
-variable (g₀ : GrowthBounds.ContainsSpecialLinear2 Q) (hnSqLe : n * n ≤ Q) (lin : PseudoInverseHeightBound)
+variable (g₀ : GrowthBounds.ScaleAtLeast65536 Q) (hnSqLe : n * n ≤ Q) (lin : PseudoInverseHeightBound)
 include g₀ hnSqLe lin
 theorem exists_bounded_conjugator (f : IsAdmissibleData2 ψ a e A C U Ψ) (hBlocksB : HasBoundedBasis Q (B a)) (hcLe3 : HasBoundedBasis Q A) (hSpan30 : ∀ x ∈ C, x ∈ Submodule.span ℚ {y | y ∈ C ∧ EntriesBounded 6 Q y})
     (isFormula_set_eq : EntriesBounded 0 Q e) (hCoeffHeight8 : ∀ i j m, ((Ψ i j).coeff m).den ≤ Q) : ∃ (S S' : Set (M n ℚ)) (c₀ : ℕ),

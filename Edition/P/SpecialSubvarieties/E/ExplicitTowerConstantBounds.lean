@@ -14,7 +14,7 @@ open Siegel2.N ArithmeticCore.AbelianHeights2 ArithmeticCore.AbelianHeights2.Bou
 
 theorem le_div_of_le {j R a b : ℕ} (h : Le j R a) : Le j R (a / b) := Le.of_le2 (Nat.div_le_self _ _) h
 
-def AuxiliaryBounds (c : ℕ) (f : ℕ → ℕ) : Prop := ∀ n R, ContainsSpecialLinear2 R → n ≤ R → f n ≤ slotDegree c R
+def AuxiliaryBounds (c : ℕ) (f : ℕ → ℕ) : Prop := ∀ n R, ScaleAtLeast65536 R → n ≤ R → f n ≤ slotDegree c R
 
 theorem AuxiliaryBounds.ultrafilterProd {c : ℕ} {f : ℕ → ℕ} (h : AuxiliaryBounds c f) (k : ℕ) : AuxiliaryBounds (k * c) f^[k] := fun n R hR hn => by
   induction k with
@@ -23,7 +23,7 @@ theorem AuxiliaryBounds.ultrafilterProd {c : ℕ} {f : ℕ → ℕ} (h : Auxilia
     rw [Function.iterate_succ_apply', add_mul, one_mul, add_comm, ← tower_comp]
     exact h _ _ (hR.slotDegree _) ih
 
-theorem AuxiliaryBounds.up {c : ℕ} {f : ℕ → ℕ} (h : AuxiliaryBounds c f) {n k R : ℕ} (hR : ContainsSpecialLinear2 R) (hn : n ≤ E k R) (hc : c ≤ E k R) :
+theorem AuxiliaryBounds.up {c : ℕ} {f : ℕ → ℕ} (h : AuxiliaryBounds c f) {n k R : ℕ} (hR : ScaleAtLeast65536 R) (hn : n ≤ E k R) (hc : c ≤ E k R) :
     f n ≤ E (k + 1) R := (h n _ (hR.E k) hn).trans (tower_mono_height hc _)
 
 theorem towerBounded_heightBound_step : AuxiliaryBounds 99 PolynomialHeightBounds.base_proof := fun n R hR hn => by
@@ -46,23 +46,23 @@ theorem AuxiliaryBounds.bound_step {c : ℕ} {f : ℕ → ℕ} (h : AuxiliaryBou
 
 variable {R g M n : ℕ}
 
-theorem eight_mul_le_E_one (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) : 8 * reduce2 g ≤ E 1 R := le_E_one_of_Le hR (by
+theorem eight_mul_le_E_one (hR : ScaleAtLeast65536 R) (hg : g ≤ R) : 8 * reduce2 g ≤ E 1 R := le_E_one_of_Le hR (by
   unfold reduce2
   repeat' first | exact Le.pairSub (by with_reducible assumption) | (with_reducible first | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3 | apply Le.max | apply Le.sub2 | apply le_div_of_le) | exact Le.discriminant_estimates_le_bound)
 
-theorem parity_product_le_E_one (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) (hr : reduce2 g ≤ R) (hn : n ≤ R) : admissibleThetaLevel g n * galoisThetaLevel g ≤ E 1 R := le_E_one_of_Le hR (by
+theorem parity_product_le_E_one (hR : ScaleAtLeast65536 R) (hg : g ≤ R) (hr : reduce2 g ≤ R) (hn : n ≤ R) : admissibleThetaLevel g n * galoisThetaLevel g ≤ E 1 R := le_E_one_of_Le hR (by
   unfold admissibleThetaLevel galoisThetaLevel levelConstant2 generatedScoreLowerBound thetaGenerationLevel gaussianMomentCost gaussianSumCost
   repeat' first | exact Le.pairSub (by with_reducible assumption) | (with_reducible first | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3 | apply Le.max | apply Le.sub2 | apply le_div_of_le) | exact Le.discriminant_estimates_le_bound)
 
-theorem scaledTraceProjection_le_E_one (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) (hn : n ≤ R) : exists_scaled_trace_projection g n ≤ E 1 R := le_E_one_of_Le hR (by
+theorem scaledTraceProjection_le_E_one (hR : ScaleAtLeast65536 R) (hg : g ≤ R) (hn : n ≤ R) : exists_scaled_trace_projection g n ≤ E 1 R := le_E_one_of_Le hR (by
   unfold exists_scaled_trace_projection
   repeat' first | exact Le.pairSub (by with_reducible assumption) | (with_reducible first | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3 | apply Le.max | apply Le.sub2 | apply le_div_of_le) | exact Le.discriminant_estimates_le_bound)
 
-theorem auxConstant_le_E_one (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) : relationLevel g ≤ E 1 R := le_E_one_of_Le hR (by
+theorem auxConstant_le_E_one (hR : ScaleAtLeast65536 R) (hg : g ≤ R) : relationLevel g ≤ E 1 R := le_E_one_of_Le hR (by
   unfold relationLevel dual_height_jump thetaLevelThreshold thetaErrorDenominator reductionDenominatorBound symmetricIndexCount
   repeat' first | exact Le.pairSub (by with_reducible assumption) | (with_reducible first | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3 | apply Le.max | apply Le.sub2 | apply le_div_of_le) | exact Le.discriminant_estimates_le_bound)
 
-theorem triple_form_self_le {k H e C δ : ℕ} (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) (hM : M ≤ R) (hk : k ≤ R) (hH : H ≤ R) (he : e ≤ R)
+theorem triple_form_self_le {k H e C δ : ℕ} (hR : ScaleAtLeast65536 R) (hg : g ≤ R) (hM : M ≤ R) (hk : k ≤ R) (hH : H ≤ R) (he : e ≤ R)
     (hC : C ≤ R) (hδ : δ ≤ R) : radicalInstanceSize g M k H e C δ ≤ E 2 R := by
   have h0 : normalizedDimensionGain g ≤ E 1 R := le_E_one_of_Le hR (by
     unfold normalizedDimensionGain
@@ -79,7 +79,7 @@ theorem triple_form_self_le {k H e C δ : ℕ} (hR : ContainsSpecialLinear2 R) (
   unfold radicalInstanceSize relationSizeBound2 coefficientHeightBound relationDegreeBound3
   repeat' first | exact Le.pairSub (by with_reducible assumption) | (with_reducible first | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3 | apply Le.max | apply Le.sub2 | apply le_div_of_le) | exact Le.discriminant_estimates_le_bound
 
-theorem rel_binomial_map_le_norm_defect (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) (hM : M ≤ R) : rel g M ≤ E 4 R := by
+theorem rel_binomial_map_le_norm_defect (hR : ScaleAtLeast65536 R) (hg : g ≤ R) (hM : M ≤ R) : rel g M ≤ E 4 R := by
   have k : ∀ {g k H e C δ : ℕ}, Le 99 R g → Le 99 R k → Le 99 R H → Le 99 R e → Le 99 R C → Le 99 R δ →
       radicalInstanceSize g M k H e C δ ≤ E 3 R := fun a b c d e f => E_comp 2 1 R ▸ triple_form_self_le (hR.E 1) (le_E_one_of_Le hR a) (le_E_of_le 1 hM)
         (le_E_one_of_Le hR b) (le_E_one_of_Le hR c) (le_E_one_of_Le hR d) (le_E_one_of_Le hR e) (le_E_one_of_Le hR f)
@@ -109,21 +109,21 @@ section
 open PeriodLatticeRealization
 variable {c : ℕ} {G : ℕ → ℕ}
 
-theorem reductionConstant_le_E_one (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) : reductionConstant g ≤ E 1 R ∧ projectionBoundConstant g (reductionConstant g) ≤ E 1 R := by
+theorem reductionConstant_le_E_one (hR : ScaleAtLeast65536 R) (hg : g ≤ R) : reductionConstant g ≤ E 1 R ∧ projectionBoundConstant g (reductionConstant g) ≤ E 1 R := by
   refine ⟨le_E_one_of_Le hR ?_, le_E_one_of_Le hR ?_⟩
   · unfold reductionConstant
     repeat' first | exact Le.pairSub (by with_reducible assumption) | (with_reducible first | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3 | apply Le.max | apply Le.sub2 | apply le_div_of_le) | exact Le.discriminant_estimates_le_bound
   · unfold projectionBoundConstant relationDegree2 reductionConstant
     repeat' first | exact Le.pairSub (by with_reducible assumption) | (with_reducible first | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3 | apply Le.max | apply Le.sub2 | apply le_div_of_le) | exact Le.discriminant_estimates_le_bound
 
-theorem basicSubs_le_E_three (h : AuxiliaryBounds c G) (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) (hc : c ≤ E 1 R) : basicSubs G g ≤ E 3 R := by
+theorem basicSubs_le_E_three (h : AuxiliaryBounds c G) (hR : ScaleAtLeast65536 R) (hg : g ≤ R) (hc : c ≤ E 1 R) : basicSubs G g ≤ E 3 R := by
   obtain ⟨h1, h2⟩ := reductionConstant_le_E_one hR hg
   have h3 := le_E_of_le 1 hg
   refine (h.bound_step.ultrafilterProd _).up (k := 2) hR (le_E_succ_of_Le (k := 1) hR ?_) (le_E_succ_of_Le (k := 1) hR ?_) <;>
     unfold PeriodLatticeRealization.size replicate2 jetCountBound
   all_goals repeat' first | exact Le.pairSub (by with_reducible assumption) | (with_reducible first | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3 | apply Le.max | apply Le.sub2 | apply le_div_of_le) | exact Le.discriminant_estimates_le_bound
 
-theorem auxFunction_le_E_four (h : AuxiliaryBounds c G) (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) (hc : c ≤ E 1 R) : heightLevel G g ≤ E 4 R := by
+theorem auxFunction_le_E_four (h : AuxiliaryBounds c G) (hR : ScaleAtLeast65536 R) (hg : g ≤ R) (hc : c ≤ E 1 R) : heightLevel G g ≤ E 4 R := by
   have h1 := up (k := 3) (reductionConstant_le_E_one hR hg).1
   have h2 := up (k := 3) (reductionConstant_le_E_one hR hg).2
   have h3 := le_E_of_le 3 hg
@@ -134,7 +134,7 @@ theorem auxFunction_le_E_four (h : AuxiliaryBounds c G) (hR : ContainsSpecialLin
   unfold replicate2 jetCountBound
   repeat' first | exact Le.pairSub (by with_reducible assumption) | (with_reducible first | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3 | apply Le.max | apply Le.sub2 | apply le_div_of_le) | exact Le.discriminant_estimates_le_bound
 
-theorem context_capacity_le (h : AuxiliaryBounds c G) (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) (hM : M ≤ R) (hc : c ≤ E 1 R) :
+theorem context_capacity_le (h : AuxiliaryBounds c G) (hR : ScaleAtLeast65536 R) (hg : g ≤ R) (hM : M ≤ R) (hc : c ≤ E 1 R) :
     heightCoefficient G g M ≤ E 6 R ∧ heightExponent2 G g ≤ E 6 R := by
   have h0 := basicSubs_le_E_three h hR hg hc
   have h1 : ∑ n ∈ Finset.range (basicSubs G g), G n ≤ E 5 R := le_E_succ_of_Le (k := 4) hR (Le.sum2
@@ -152,10 +152,10 @@ theorem context_capacity_le (h : AuxiliaryBounds c G) (hR : ContainsSpecialLinea
 
 end
 
-theorem error_bound_of_large (hR : ContainsSpecialLinear2 R) : 99 * (99 * (99 * 99)) ≤ E 1 R :=
+theorem error_bound_of_large (hR : ScaleAtLeast65536 R) : 99 * (99 * (99 * 99)) ≤ E 1 R :=
   le_E_one_of_Le hR (Le.mul Le.discriminant_estimates_le_bound (Le.mul Le.discriminant_estimates_le_bound (Le.mul Le.discriminant_estimates_le_bound Le.discriminant_estimates_le_bound)))
 
-theorem low_le (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) (hM : M ≤ R) : slotDegree 3 (g + 8) ≤ E 1 R ∧ M ^ (2 * g) ≤ E 1 R := by
+theorem low_le (hR : ScaleAtLeast65536 R) (hg : g ≤ R) (hM : M ≤ R) : slotDegree 3 (g + 8) ≤ E 1 R ∧ M ^ (2 * g) ≤ E 1 R := by
   rw [show slotDegree 3 (g + 8) = 2 ^ 2 ^ 2 ^ (g + 8) from rfl]
   refine ⟨le_E_one_of_Le hR ?_, le_E_one_of_Le hR ?_⟩
   all_goals repeat' first | exact Le.pairSub (by with_reducible assumption) | (with_reducible first | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3 | apply Le.max | apply Le.sub2 | apply le_div_of_le) | exact Le.discriminant_estimates_le_bound

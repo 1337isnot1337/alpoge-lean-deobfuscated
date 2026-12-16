@@ -22,15 +22,15 @@ section
 variable {R j k : ℕ} {f g : ℕ → ℕ}
 theorem shifted_power_bound_const {a : ℕ} (h : a ≤ A j R) : HasShiftedPowerBound (A j R) fun _ => a := fun q =>
   h.trans (Nat.lt_pow_self (by omega)).le
-theorem shifted_power_bound_id (B : ContainsSpecialLinear2 R) : HasShiftedPowerBound (A j R) fun q => q := fun q =>
+theorem shifted_power_bound_id (B : ScaleAtLeast65536 R) : HasShiftedPowerBound (A j R) fun q => q := fun q =>
   (Nat.le_add_right q 2).trans (Nat.le_self_pow (by have := Setup6.constantLift (j := j) B (show 1 ≤ 65536 by norm_num); omega) _)
 theorem shifted_power_bound_mono (h : HasShiftedPowerBound (A j R) f) (e : j ≤ k) : HasShiftedPowerBound (A k R) f := fun q =>
   (h q).trans (Nat.pow_le_pow_right (by omega) (Setup6.ack_iterate_mono_index e))
-theorem shifted_power_bound_mul (B : ContainsSpecialLinear2 R) (h : HasShiftedPowerBound (A j R) f) (h' : HasShiftedPowerBound (A j R) g) : HasShiftedPowerBound (A (j + 1) R) fun q => f q * g q := fun q =>
+theorem shifted_power_bound_mul (B : ScaleAtLeast65536 R) (h : HasShiftedPowerBound (A j R) f) (h' : HasShiftedPowerBound (A j R) g) : HasShiftedPowerBound (A (j + 1) R) fun q => f q * g q := fun q =>
   (Nat.mul_le_mul (h q) (h' q)).trans ((pow_add _ _ _).symm.trans_le (Nat.pow_le_pow_right (by omega) (Setup6.ad B le_rfl le_rfl)))
-theorem shifted_power_bound_pow (B : ContainsSpecialLinear2 R) (h : HasShiftedPowerBound (A j R) f) (m : ℕ) (hm : m ≤ A j R) : HasShiftedPowerBound (A (j + 1) R) fun q => f q ^ m := fun q =>
+theorem shifted_power_bound_pow (B : ScaleAtLeast65536 R) (h : HasShiftedPowerBound (A j R) f) (m : ℕ) (hm : m ≤ A j R) : HasShiftedPowerBound (A (j + 1) R) fun q => f q ^ m := fun q =>
   (Nat.pow_le_pow_left (h q) m).trans ((pow_mul _ _ _).symm.trans_le (Nat.pow_le_pow_right (by omega) (Setup6.segmentProfile B le_rfl hm)))
-theorem shifted_power_bound_add (B : ContainsSpecialLinear2 R) (h : HasShiftedPowerBound (A j R) f) (h' : HasShiftedPowerBound (A j R) g) : HasShiftedPowerBound (A (j + 1) R) fun q => f q + g q := fun q =>
+theorem shifted_power_bound_add (B : ScaleAtLeast65536 R) (h : HasShiftedPowerBound (A j R) f) (h' : HasShiftedPowerBound (A j R) g) : HasShiftedPowerBound (A (j + 1) R) fun q => f q + g q := fun q =>
   (Nat.add_le_add (h q) (h' q)).trans ((by rw [pow_succ', ← two_mul]; exact Nat.mul_le_mul_right _ (by omega) :
     (q + 2) ^ A j R + (q + 2) ^ A j R ≤ (q + 2) ^ (A j R + 1)).trans
       (Nat.pow_le_pow_right (by omega) (Setup6.ad B le_rfl (Setup6.constantLift B (by norm_num)))))
@@ -66,7 +66,7 @@ theorem assemble_joint_consequence (ch : PureShimura2.N.BoundedFrobeniusPrime) (
     (cos : PureShimura2.heightSubmodule.FiniteCosetRepresentatives) (sym : PureShimura2.heightSubmodule.AuxiliaryPolynomialExistence4) (bounded_growth : PureShimura2.heightSubmodule.TwistedWronskianAutomorphy) (hDom6 : PureShimuraBounds2.heightSubmodule.auxiliaryConstruction) (rel : PureShimuraBounds2.heightSubmodule.BoundedSeminormKernelGenerators) (hOrd3 : PureShimuraBounds2.heightSubmodule.HomogeneousZeroEstimate)
     (hBound61 : PureShimuraBounds2.heightSubmodule.HeightBoundedSubspaces) : PureShimuraBounds2.heightSubmodule.DoubleCoverWithSmallBoundary := fun D C c k wt R ζ z y α hBound hCond => by
   classical
-  have B : ContainsSpecialLinear2 R := hBound.sd.1.1
+  have B : ScaleAtLeast65536 R := hBound.sd.1.1
   have hn : D.n ≤ A 0 R := hBound.sd.1.2.1.1
   have hr : c.N + k + C.r 3 ≤ R := hBound.sd.2.2.2
   obtain ⟨Ω, _, _, weightedSections, τ, e, K, c₀, t, dom, loc, e0, ⟨hC0Spec, hc₀⟩, hStruct, tt, ⟨I, hI⟩, sz⟩ := hDom6 D C c k wt R ζ z y α hBound

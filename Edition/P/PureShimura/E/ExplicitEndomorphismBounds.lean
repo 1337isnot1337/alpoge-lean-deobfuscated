@@ -20,10 +20,10 @@ open W (IsBoundedAlgebraic HasBoundedRepresentative)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 attribute [local irreducible] PureShimuraBounds2.A GrowthBounds.E
 variable {g m N : ℕ} {τ τ' : CoordinateFamily g} {V : Fin m → MatrixFamily g ℤ}
-theorem entry_bound_explicit {sizeBound12 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 sizeBound12) {c : ℝ} (hc : 0 < c) (scaleMatReal : g ≤ sizeBound12) (hCInvLe : c⁻¹ ≤ sizeBound12) : ∃ C ≤ PureShimuraBounds2.A 3 sizeBound12, ∀ (τ : CoordinateFamily g) (A : MatrixFamily g ℤ) (N : ℕ), IsReduced3 c τ → intToRat A ∈ rationalCentralizer τ → symplecticTrace A ≤ N →
+theorem entry_bound_explicit {sizeBound12 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 sizeBound12) {c : ℝ} (hc : 0 < c) (scaleMatReal : g ≤ sizeBound12) (hCInvLe : c⁻¹ ≤ sizeBound12) : ∃ C ≤ PureShimuraBounds2.A 3 sizeBound12, ∀ (τ : CoordinateFamily g) (A : MatrixFamily g ℤ) (N : ℕ), IsReduced3 c τ → intToRat A ∈ rationalCentralizer τ → symplecticTrace A ≤ N →
     ∀ i j, |(A i j : ℝ)| ≤ (C * (N + 1) : ℕ) := by
   obtain ⟨c', β, hc', hBetaSpec⟩ := explicit_reduced_metric_bounds g c hc sizeBound12 exists_model_with_given_periods scaleMatReal hCInvLe
-  obtain ⟨C, β', hCSpec⟩ := explicit_integer_entry_trace_bound (SymplecticIndex g) c' hc' _ (GrowthBounds.ContainsSpecialLinear2.E exists_model_with_given_periods 2) (GrowthBounds.up (GrowthBounds.hMeetEstimate exists_model_with_given_periods scaleMatReal)) β
+  obtain ⟨C, β', hCSpec⟩ := explicit_integer_entry_trace_bound (SymplecticIndex g) c' hc' _ (GrowthBounds.ScaleAtLeast65536.E exists_model_with_given_periods 2) (GrowthBounds.up (GrowthBounds.hMeetEstimate exists_model_with_given_periods scaleMatReal)) β
   refine ⟨⌈C⌉₊, PureShimuraBounds2.Ackermann2.le_triple_iterate_of_tower_bound exists_model_with_given_periods ((Nat.ceil_le.2 β').trans_eq (GrowthBounds.E_comp 5 2 sizeBound12)), fun τ A N r a1 a2 i j => ?_⟩
   obtain ⟨-, hFirstEq, hSecondEq, -⟩ := (complex_structure_properties g).1 τ r.1
   replace hFirstEq : _ = _ := hFirstEq
@@ -57,11 +57,11 @@ theorem entry_bound_explicit {sizeBound12 : ℕ} (exists_model_with_given_period
       ← mul_assoc (J (Fin g) ℤ) (J _ _), one_mul, mul_one]
   · push_cast
     exact mul_le_mul_of_nonneg_right (Nat.le_ceil C) (by positivity)
-theorem kernel_bound_explicit {sizeBound12 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 sizeBound12) (base : Siegel2.ThetaBaseExistence) (hGLe4 : LieSizeExponentBound) {c : ℝ} (hc : 0 < c) (scaleMatReal : g ≤ sizeBound12) (hCInvLe : c⁻¹ ≤ sizeBound12) : ∃ κ ≤ PureShimuraBounds2.A 12 sizeBound12, ∀ (τ : CoordinateFamily g) m (V : Fin m → MatrixFamily g ℤ) (N : ℕ), IsReduced3 c τ →
+theorem kernel_bound_explicit {sizeBound12 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 sizeBound12) (base : Siegel2.ThetaBaseExistence) (hGLe4 : LieSizeExponentBound) {c : ℝ} (hc : 0 < c) (scaleMatReal : g ≤ sizeBound12) (hCInvLe : c⁻¹ ≤ sizeBound12) : ∃ κ ≤ PureShimuraBounds2.A 12 sizeBound12, ∀ (τ : CoordinateFamily g) m (V : Fin m → MatrixFamily g ℤ) (N : ℕ), IsReduced3 c τ →
     (∀ k, intToRat (V k) ∈ rationalCentralizer τ ∧ symplecticTrace (V k) ≤ N) → (∀ k l, V k * V l = V l * V k) →
     hcLe2 τ ∈ Submodule.span ℝ (Set.range fun k => intMatrixToReal2 (V k)) → ∃ N', KernelTestBounds τ N' ∧ (N' : ℝ) ≤ (N + 2) ^ κ := by
   obtain ⟨C, hKappaLe16, en⟩ := entry_bound_explicit exists_model_with_given_periods hc scaleMatReal hCInvLe
-  obtain ⟨b, hBoundLe7, Z⟩ := ThetaMatrixArithmetic.Z.effective_matrix_subspace_bounds ThetaMatrixArithmetic.trace_duality_and_real_span (SymplecticIndex g) _ (GrowthBounds.ContainsSpecialLinear2.E exists_model_with_given_periods 1) (GrowthBounds.hMeetEstimate exists_model_with_given_periods scaleMatReal)
+  obtain ⟨b, hBoundLe7, Z⟩ := ThetaMatrixArithmetic.Z.effective_matrix_subspace_bounds ThetaMatrixArithmetic.trace_duality_and_real_span (SymplecticIndex g) _ (GrowthBounds.ScaleAtLeast65536.E exists_model_with_given_periods 1) (GrowthBounds.hMeetEstimate exists_model_with_given_periods scaleMatReal)
   replace hBoundLe7 := PureShimuraBounds2.Ackermann2.le_triple_iterate_of_tower_bound exists_model_with_given_periods (hBoundLe7.trans_eq (GrowthBounds.E_comp 2 1 sizeBound12))
   obtain ⟨κ, hCardBound19, H⟩ := hGLe4 g c hc sizeBound12 exists_model_with_given_periods scaleMatReal hCInvLe
   replace hCardBound19 := PureShimuraBounds2.Ackermann2.le_triple_iterate_of_tower_bound exists_model_with_given_periods hCardBound19
@@ -90,7 +90,7 @@ theorem kernel_bound_explicit {sizeBound12 : ℕ} (exists_model_with_given_perio
   exact ⟨N', ⟨_, ⟨ad, fun A hA B hB => (a3 A hA.1 B hB.1).symm ▸ zero_mem _⟩, hScaled⟩,
     hTag.trans (T.up scaled_C_zero_add_beta_le_C_zero_aux (by positivity) (T.up scaled_C_zero_add_beta_le_C_zero_aux (by positivity) le_rfl b) κ)⟩
 theorem explicit_descent_assembly (base : Siegel2.ThetaBaseExistence) (g1 : NormalizedThetaGaloisExistence) (hGLe4 : LieSizeExponentBound) : PureShimuraBounds2.Ackermann2.thetaFieldBoundFromCommutingSpan := fun g M c₁ hRelation3 ht => by
-  have exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 c₁ := hRelation3.hundred_le_lam
+  have exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 c₁ := hRelation3.hundred_le_lam
   have hM := hRelation3.scaled_adjoint_product_nonneg
   have scaleMatReal := hRelation3.le_bound
   have hc : (0 : ℝ) < 1 / Siegel2.N.reduce2 g := one_div_pos.2 (by exact_mod_cast Siegel2.N.siegelConstant_pos g)

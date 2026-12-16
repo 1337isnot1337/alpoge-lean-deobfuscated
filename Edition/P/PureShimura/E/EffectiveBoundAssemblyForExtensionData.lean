@@ -20,7 +20,7 @@ open hPowDiv2.A hDivMulLe hDivMulLe.GaloisTransferData
 open hDivMulLe.SubmoduleModel hiding M
 open PureShimuraBounds2 (ReducedFourVertexData flagWeightsSatisfy HeightAtMost2)
 
-def EffectiveHeightBound2 : Prop := ∀ D₀ m₀ ρ₀ backMap a₀ z₀ y₀ t₀ e₀ i H₀ φ₀ c₀ y' s₀ j H₁ φ₁ c₁ e₁ n R, PureShimuraBounds2.ContainsSpecialLinear2 R → n ≤ R → m₀ ≤ R → Datum2.n D₀ ≤ R →
+def EffectiveHeightBound2 : Prop := ∀ D₀ m₀ ρ₀ backMap a₀ z₀ y₀ t₀ e₀ i H₀ φ₀ c₀ y' s₀ j H₁ φ₁ c₁ e₁ n R, PureShimuraBounds2.ScaleAtLeast65536 R → n ≤ R → m₀ ≤ R → Datum2.n D₀ ≤ R →
   (∀ k, ReducedFourVertexData R (ρ₀ k)) → ReducedFourVertexData R a₀ → ReducedFourVertexData R φ₀ → ReducedFourVertexData R φ₁ → GaussianFiltrationData (D := D₀) (m := m₀) ρ₀ backMap a₀ y₀ z₀ t₀ e₀ →
   FixedLocusEmbedding D₀ (t₀ i) H₀ φ₀ c₀ → CutOutInWeight2 H₀ y' s₀ → FixedLocusEmbedding H₀ (s₀ j) H₁ φ₁ c₁ → e₁ * e₀ i = e₁ → (∀ b ∈ Intertwining2 ρ₀ a₀ φ₀, b * hMem8 e₁ = hMem8 e₁ * b) →
   PureShimuraBounds2.LatticeExpressionJoinBound.boundedPolynomialMatrixLift R ρ₀ backMap a₀ (reindexRat φ₀ y' + c₀) (φ₀ * φ₁) e₁ → ∃ c ≤ PureShimuraBounds2.A 23 R, ∀ D ι X t m ρ ψ a z e q α l e' H φ ι' s l', D.n ≤ n →
@@ -54,7 +54,7 @@ theorem le_ack (k R : ℕ) : GrowthBounds.E k R ≤ PureShimuraBounds2.A k R := 
     refine ((t _ _).trans (le_trans ?_ (ack_succ_right_le_ack_succ_left 5 _))).trans (ack_mono_right 6 i)
     rw [ack_succ_succ 4]
     exact ack_mono_right 4 (le_trans (show _ ≤ ack 2 (GrowthBounds.E k R) by rw [ack_two]; omega) (ack_mono_left _ (by norm_num : 2 ≤ 5)))
-theorem factorial_bound_le_ack {Q c n m : ℕ} (g : PureShimuraBounds2.ContainsSpecialLinear2 Q) (h : c ≤ GrowthBounds.E 22 Q) (u : n ≤ Q) (v : m ≤ Q) :
+theorem factorial_bound_le_ack {Q c n m : ℕ} (g : PureShimuraBounds2.ScaleAtLeast65536 Q) (h : c ≤ GrowthBounds.E 22 Q) (u : n ≤ Q) (v : m ≤ Q) :
     (c.factorial + Q.factorial + 2 * (m * n) + 2 + 2) * (n + 9) * 2 * c * 13 ≤ PureShimuraBounds2.A 23 Q :=
   (GrowthBounds.le_E_succ_of_Le g (GrowthBounds.Le.mono (j := 10) (.mul (.mul (.mul (.mul (.add (.add (.add (.add (.factorial3 (.pairSub h)) (.factorial3 (.pairSub (GrowthBounds.le_E 22 Q))))
     (.mul .discriminant_estimates_le_bound (.mul (.pairSub (GrowthBounds.le_E_of_le 22 v)) (.pairSub (GrowthBounds.le_E_of_le 22 u))))) .discriminant_estimates_le_bound) .discriminant_estimates_le_bound) (.add (.pairSub (GrowthBounds.le_E_of_le 22 u)) .discriminant_estimates_le_bound)) .discriminant_estimates_le_bound) (.pairSub h))
@@ -85,10 +85,10 @@ theorem extension_data_transfer {y : Vec2 D.n ℝ} (F : CompositeExtensionData �
   obtain ⟨x', r⟩ := hPsiConclusion fun i => x i
   rw [complexRho_cast_mulVec] at r
   exact ⟨_, sum_mem_of_generators_mem (ρ := ρ) (φ := φ * φ') (fun i => by exact Submodule.subset_span ⟨_, ⟨_, rfl⟩, rfl⟩) x', r⟩
-theorem exists_bounded_schedule (lin : PseudoInverseHeightBound) (g : PureShimuraBounds2.ContainsSpecialLinear2 Q) (mQ : m ≤ Q) (hDimLeQ : D.n ≤ Q) (hQ : H.n ≤ Q) (hQ' : H'.n ≤ Q) (hRhoSpec3 : ∀ k, ReducedFourVertexData Q (ρ k)) (haStep : ReducedFourVertexData Q a)
+theorem exists_bounded_schedule (lin : PseudoInverseHeightBound) (g : PureShimuraBounds2.ScaleAtLeast65536 Q) (mQ : m ≤ Q) (hDimLeQ : D.n ≤ Q) (hQ : H.n ≤ Q) (hQ' : H'.n ≤ Q) (hRhoSpec3 : ∀ k, ReducedFourVertexData Q (ρ k)) (haStep : ReducedFourVertexData Q a)
     (hPhiHeight : ReducedFourVertexData Q φ) (hCoreInput3 : ReducedFourVertexData Q φ') (isFormula_set_eq : ReducedFourVertexData Q f) (hCoeffHeight8 : ∀ i j, PureShimuraBounds2.productCoeff Q (Ψ i j)) (F : CompositeExtensionData ρ ψ a f φ φ' Ψ)
     (hS : B a = Algebra.adjoin ℚ (insert a (Set.range ρ))) : ∃ c ≤ GrowthBounds.E 22 Q, rowSchedule (fun _ : True => exists_integral_unitary_adjustment F hS) c := by
-  replace g : GrowthBounds.ContainsSpecialLinear2 Q := g
+  replace g : GrowthBounds.ScaleAtLeast65536 Q := g
   have z : ∀ {α β : Type} {x : Matrix α β ℚ}, ReducedFourVertexData Q x → EntriesBounded 0 Q x := fun h i j => heightAtMost_of_weights (h i j)
   have s : ∀ {H : Datum2} {φ : Matrix (Fin D.n) (Fin H.n) ℚ}, EntriesBounded 1 Q φ → ∀ i, EntriesBounded 4 Q (rhoRat ρ (φ *ᵥ Pi.single i 1)) := fun h i => by
     rw [mulVec_single_one]

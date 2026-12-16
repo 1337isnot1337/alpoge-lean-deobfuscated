@@ -27,7 +27,7 @@ theorem scale2 (h : a ≤ b + 3) (h' : k ≤ b + 3) : a ^ k ≤ A 1 b :=
 theorem A_le_of_ground_relation (g : MonotoneWithAckermannLowerBound F) (h : j ≤ 9) (R : ℕ) : A j R ≤ F R := (A_mono_left h R).trans (g.le R)
 theorem iterate_mono_left (g : MonotoneWithAckermannLowerBound F) (h : j ≤ k) (R : ℕ) : F^[j] R ≤ F^[k] R := Function.monotone_iterate_of_id_le (A_le_of_ground_relation g (Nat.zero_le 9)) h R
 theorem le_iterate_succ_of_le_A_nine (g : MonotoneWithAckermannLowerBound F) (h : a ≤ A 9 (F^[j] R)) : a ≤ F^[j + 1] R := h.trans ((g.le _).trans_eq (Function.iterate_succ_apply' _ _ _).symm)
-theorem linear_log_le_sq (h : ContainsSpecialLinear2 R) (l : R ≤ R') : ContainsSpecialLinear2 R' := le_trans h l
+theorem linear_log_le_sq (h : ScaleAtLeast65536 R) (l : R ≤ R') : ScaleAtLeast65536 R' := le_trans h l
 theorem algebraic_bound_mono {K : Type} [CommRing K] {z : K} (h : flagWeightsSatisfy R z) (l : R ≤ R') : flagWeightsSatisfy R' z :=
   h.imp fun _ h => ⟨h.1, h.2.1.trans l, fun i => (h.2.2.1 i).trans (Nat.cast_le.2 l), h.2.2.2⟩
 theorem polynomial_bound_mono2 {K : Type} [CommRing K] {P : MvPolynomial κ K} (h : productCoeff R P) (l : R ≤ R') : productCoeff R' P := ⟨h.1.trans l, fun m => algebraic_bound_mono (h.2 m) l⟩

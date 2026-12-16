@@ -368,7 +368,7 @@ The torsion input is supplied by [`torsion_integrality_and_reduction`](../Editio
 (`P.M90289`), which proves `TorsionSeparationReduction2`
 ([`P.M00430 52`](../Edition/P/AbelianHeights/E/ExplicitFamilyHeightIngredients.lean#L58)): the division polynomial formula
 `DivisionPolynomialMultiplication` implies `TorsionIntegralSeparation`. The assembly passes it applied to
-`division_polynomial_mul_formula`. That formula input remains cited by statement only here.
+`division_polynomial_mul_formula`, whose proof is traced after the separation argument below.
 
 Here $v$ is a multiplicative valuation, and the hypotheses include $v(n)=v(\Delta)=1$. Integrality means valuation at most $1$.
 For integrality, [`torsion_coordinates_integral`](../Edition/P/AbelianHeights/W/WeierstrassTorsionValuationBounds.lean#L137-L160)
@@ -400,6 +400,135 @@ contradicting $v(\Delta)=1$
 ([`P.M90289`](../Edition/P/AbelianHeights/W/WeierstrassTorsionValuationBounds.lean#L268-L283)). With the first input
 traced below, none of the three inputs remains cited by statement only in this guide.
 
+**The division polynomial formula.** [`division_polynomial_mul_formula`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L533-L534) (`w932888`, `P.M69214 527–528`) is
+[`multiplication_formula_of_recurrence`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L497-L531) (`w490733`, `P.M69214 491–525`) applied to
+[`normEDS_is_elliptic_sequence`](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L262-L263) (`w069674`, `P.M98465 256–257`), traced after the five steps below: every normalized elliptic
+divisibility sequence $\mathrm{normEDS}\ b\ c\ d$ over a commutative ring is an elliptic sequence. The statement proved is `DivisionPolynomialMultiplication`
+([`P.M94059 15–19`](../Edition/P/Consequences/D/DivisionPolynomialStatements.lean#L20-L24)): for a nonsingular point $P=(x,y)$ on $W$ over a field and every $n\in\mathbb Z$, $nP=0$ exactly when
+$\Psi_n^2(x)=0$, and if $\Psi_n^2(x)\ne0$ the $x$-coordinate of $nP$ is $\Phi_n(x)/\Psi_n^2(x)$. The proof runs in five steps.
+
+1. **One sequence for the point.** Put $\beta=2y+a_1x+a_3$ and $w=$ [`pointEDS`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L414-L415) $=\mathrm{normEDS}\ \beta\ \Psi_3(x)\ \mathrm{pre}\Psi_4(x)$
+   (`w885884`, `P.M69214 408–409`). Evaluating Mathlib's $\psi_n$ at $(x,y)$ gives $w(n)$ through `map_normEDS`, and the coordinate-ring identities `mk_Ψ_sq` and `mk_φ` turn this into
+   $\Psi_n^2(x)=w(n)^2$ and $\Phi_n(x)=x\,w(n)^2-w(n+1)w(n-1)$, since a polynomial that vanishes in the coordinate ring vanishes at a point of the curve
+   ([`P.M69214 411–439`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L417-L445)). The curve equation also gives $\beta^2=4x^3+b_2x^2+2b_4x+b_6$ and
+   $\mathrm{pre}\Psi_4(x)=\Psi_3(x)\,k-\beta^4$ with $k=6x^2+b_2x+b_4$ ([`P.M69214 441–462`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L447-L468)). So the whole claim
+   reduces to `multipleCoordinateFormula` (`w414374`, [`P.M69214 17–19`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L23-L25)): $nP=0\leftrightarrow w(n)=0$, and
+   $w(n)\ne0$ implies $x(nP)=x-w(n+1)w(n-1)/w(n)^2$. The last lines of the assembly substitute the two evaluations and clear denominators with `field_simp`
+   ([`P.M69214 520–525`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L526-L531)).
+2. **Two identities for $w$.** The elliptic-sequence input, specialized at $(m,2,1)$ and simplified with $w(1)=1$, $w(2)=\beta$, $w(3)=\Psi_3(x)$, gives the recurrence
+   $w(m+2)w(m-2)=\beta^2w(m+1)w(m-1)-\Psi_3(x)\,w(m)^2$ ([`norm_eds_recurrence_of_input`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L488-L495), `P.M69214 482–489`). The second identity,
+   `edsConservationIdentity` ([`P.M69214 342–344`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L348-L350)), is
+   $w(m+2)w(m-1)^2+w(m-2)w(m+1)^2=k\,w(m+1)w(m)w(m-1)-\beta^2w(m)^3$. It is proved once for the universal sequence
+   [`universalEDS`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L333-L335) $=\mathrm{normEDS}\ X_0\ X_1\ (X_1X_2-X_0^4)$ in $\mathbb Z[X_0,X_1,X_2]$ (`w650473`, `P.M69214 327–329`) and then
+   specialized by `aeval` at $(b,c,k)$ ([`norm_eds_conservation`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L397-L405), `w300754`, `P.M69214 391–399`).
+3. **The universal identity.** [`universal_eds_conservation`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L352-L395) (`w186244`, `P.M69214 346–389`) checks $m=0,1,2$ by
+   `simp` and `norm_num` with `normEDS_four`. The inductive step from $N$ to $N+1$ multiplies the target by $w(N-1)$ and closes by `linear_combination` of the identity at $N$ and the recurrence at
+   $N$ and $N+1$ ([`P.M69214 353–364`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L359-L370)), so it needs $w(N-1)\ne0$. That holds because evaluating at $(2,3,6)$ gives
+   $\mathrm{normEDS}\ 2\ 3\ 2$, and [`norm_eds_two_three_two`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L309-L331) (`P.M69214 303–325`) shows this sequence is $n\mapsto n$ by `normEDSRec`
+   ([`universal_eds_ne_zero`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L337-L346), `P.M69214 331–340`). Negative indices follow from `normEDS_neg`.
+4. **The case $\beta=0$.** Then $y=-y-a_1x-a_3$, so $2P=0$. Nonsingularity forces $\Psi_3(x)=-(a_1y-3x^2-2a_2x-a_4)^2\ne0$
+   ([`psi_three_ne_zero_of_psi_two_zero`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L469-L484), `P.M69214 463–478`). With $\beta=0$ the even terms of $w$ vanish by the definition of
+   `normEDS`, and the recurrence $w(2j+5)w(2j+1)=-\Psi_3(x)\,w(2j+3)^2$ keeps every odd term nonzero. So $nP=0$, $n$ even and $w(n)=0$ are the same condition, and for odd $n$ the
+   formula reads $x(P)=x-0$ ([`multiple_formula_of_beta_eq_zero`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L248-L303), `w419976`, `P.M69214 242–297`).
+5. **The case $\beta\ne0$.** [`multiple_formula_of_beta_ne_zero`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L189-L246) (`w254540`, `P.M69214 183–240`) settles $n=0,1$ by
+   `simp`. For $n=2$, $y\ne-y-a_1x-a_3$, so $2P\ne0$ and Mathlib's doubling formula matches $x-w(3)w(1)/w(2)^2$ after clearing $\beta^2$. Strong induction then calls
+   [`multiple_formula_succ`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L47-L186) (`w368496`, `P.M69214 41–180`), and $-n$ follows from $w(-m)=-w(m)$ and $x(-Q)=x(Q)$. The step
+   from $n\ge2$ to $n+1$ splits three ways.
+   * If $(n-1)P=0$, then $nP=P$ and $(n+1)P=2P\ne0$. The recurrence at $n-1$ shows $w(n+1)\ne0$. Together, the recurrences at $n-1$ and $n$ and the conservation identity at $n-2$ express $w(n+2)$,
+     $w(n+1)$ and $w(n)$ through $w(n-2)$ and $w(n-3)$, which turns the $n=2$ formula into the one for $n+1$
+     ([`P.M69214 64–114`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L70-L120)).
+   * If $nP=0$, then $(n+1)P=P$ and $w(n)=0$, and the conservation identity at $n-1$ reduces to $w(n+1)w(n-2)^2=-\beta^2w(n-1)^3\ne0$
+     ([`P.M69214 115–131`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L121-L137)).
+   * Otherwise $nP=(x_n,y_n)$ with $w(n),w(n-1)\ne0$. If $(n+1)P=0$ then $nP=-P$, so $x_n=x$ and the formula for $n$ forces $w(n+1)=0$. If not, $x_n\ne x$, and
+     [`x_add_plus_x_sub`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L27-L41) (`w555393`, `P.M69214 21–35`) gives
+     $x(nP+P)+x(nP-P)=\bigl(2(x_n+x)x_nx+b_2x_nx+b_4(x_n+x)+b_6\bigr)/(x_n-x)^2$. Substituting the formulas for $n$ and $n-1$ and solving the conservation identity at $n$ for $w(n-2)$ leaves
+     exactly $x\bigl((n+1)P\bigr)=x-w(n+2)w(n)/w(n+1)^2$ ([`P.M69214 132–180`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L138-L186)).
+
+**The elliptic-sequence input.** The input `normEDS_is_elliptic_sequence` is the composition of
+[`is_elliptic_sequence_of_addition`](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L16-L22)
+(`P.M98465 10–16`) with
+[`normEDS_addition_identity`](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L241-L252)
+(`P.M98465 235–246`), as the last lines of the module record
+([`P.M98465 256–257`](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L262-L263)).
+Each part has a short reason.
+
+The addition identity says, for every $k$ and $l$ over a commutative ring,
+$w(k+l)w(k-l)=w(k+1)w(k-1)w(l)^2-w(l+1)w(l-1)w(k)^2$ for $w=\mathrm{normEDS}\ b\ c\ d$.
+It is proved once for the universal sequence $\mathrm{normEDS}\ X_0\ X_1\ X_2$ over
+$\mathbb Z[X_0,X_1,X_2]$, a domain where $w(2)=X_0\ne0$. There the sequence vanishes at $0$, equals $1$ at $1$,
+is odd, and satisfies the even and odd recurrences
+([`P.M98465 239–242`](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L245-L248)).
+At induction stage $n$ the ordinary identity covers $|k|+|l|<n$ and the shifted identity covers $|2x+1|+|2y+1|<2n$.
+In the [ordinary step](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L77-L129), even $k+l$ uses the shifted hypothesis and odd $k+l$ uses the ordinary one. The [shifted step](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L131-L184) uses the ordinary hypothesis in both cases.
+The small cases follow from the recurrences and initial values. Swaps and sign changes reduce the ordinary indices to ordered nonnegative pairs.
+For shifted indices the reflection is $y\mapsto-1-y$, which negates $2y+1$
+([`P.M98465 180–231`](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L186-L237)).
+Evaluating the universal identity at $(b,c,d)$ through `aeval` gives the identity over any commutative ring,
+since evaluation commutes with the sequence construction
+([`P.M98465 243–246`](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L249-L252)).
+The ordinary step is
+[`addition_induction_step`](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L71-L129)
+(`P.M98465 65–123`). It assumes $0\le l\le k$ and $k+l\le n$, with both
+induction hypotheses available. The cases $l=0$, $l=1$ and $k=l$ close from
+$w(0)=0$, $w(1)=1$ and $w(-1)=-1$. The case $k=l+1$ is the odd recurrence at
+$l$. The case $k=l+2$ is the even recurrence at $l+1$.
+
+Otherwise $l\ge2$ and $k\ge l+3$. When $k+l$ is even, write $k=m+n'$ and
+$l=m-n'$. Four shifted instances enter, at $(m,n')$, $(m-1,n'-1)$,
+$(m,n'-1)$ and $(m-1,n')$, together with the even recurrences at $m$ and
+$n'$. Their combination proves the identity after cancelling $w(2)^2$.
+Cancellation uses $w(2)\ne0$ in a domain. When $k+l$ is odd, write
+$k=m+n'+1$ and $l=m-n'$. Four ordinary instances enter, at $(m+1,n'+1)$,
+$(m,n')$, $(m+1,n')$ and $(m,n'+1)$, with the odd recurrences at $m$ and
+$n'$. No cancellation is needed there.
+
+The shifted step is
+[`shifted_addition_induction_step`](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L131-L184)
+(`P.M98465 125–178`). It assumes $0\le y\le x$ and $x+y<n$. Only the ordinary
+hypothesis enters, so neither a domain nor $w(2)\ne0$ is assumed. The cases
+$y=0$, $y=1$ and $x=y$ close from the initial values. The case $x=y+1$ is
+the even recurrence at $y+1$.
+
+Otherwise $y\ge2$ and $x\ge y+2$. When $x+y$ is even, write $x=m+n'$ and
+$y=m-n'$. Ordinary instances at $(m+1,n'+1)$, $(m,n'-1)$, $(m,n'+1)$ and
+$(m+1,n'-1)$ combine with the odd recurrence at $m$ and the even recurrence
+at $n'$. When $x+y$ is odd, write $x=m+n'+1$ and $y=m-n'$. Ordinary
+instances at $(m+2,n'+1)$, $(m,n')$, $(m+2,n')$ and $(m,n'+1)$ combine
+with the even recurrence at $m+1$ and the odd recurrence at $n'$.
+
+The two steps are assembled in
+[`addition_of_elliptic_recurrences`](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L186-L237)
+(`P.M98465 180–231`). One induction on $n$ carries both bounds at once.
+At stage $n+1$, the ordinary identity for ordered nonnegative indices comes
+from the ordinary step. Swapping the indices and negating either index are
+equivalences
+([`P.M98465 37–48`](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L43-L54)),
+so absolute values reduce every sign pattern to that case.
+
+For the shifted identity at stage $n+1$, nonnegative indices come from the
+shifted step, with a swap when $x<y$
+([`P.M98465 50–54`](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L56-L60)).
+A negative index is reflected by $y\mapsto-1-y$, which preserves
+$|2y+1|$ and is an equivalence
+([`P.M98465 56–63`](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L62-L69)).
+Two negative indices use reflection on both, with a swap between them.
+Taking $n=|k|+|l|+1$ then gives the ordinary identity for every $k$ and $l$.
+
+The linear combination certificates inside the two steps stay at their
+displayed coefficients. The recurrence data for the normalized sequence
+itself is the input already traced above.
+
+A direct way to recover the formula from step 2 is
+[`normEDS_two_step_identity`](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L254-L260)
+(`P.M98465 248–254`), the addition identity at $l=2$. The values $w(1)=1$, $w(2)=b$, and $w(3)=c$ turn it into
+$w(m+2)w(m-2)=b^2w(m+1)w(m-1)-c\,w(m)^2$. In the multiplication proof, [`norm_eds_recurrence_of_input`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L488-L499) obtains the same formula by applying the elliptic net relation at $(m,2,1)$. The specialization above takes $(b,c)=(\beta,\Psi_3(x))$.
+
+An elliptic sequence follows from the addition identity alone. The net relation at three indices is the
+linear combination $w(r)^2$ times the identity at $(p,q)$, minus $w(q)^2$ times the identity at $(p,r)$,
+plus $w(p)^2$ times the identity at $(q,r)$
+([`P.M98465 14–16`](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L20-L22)).
+So no further property of the normalized sequence enters once the addition identity is known.
+
 Write $W=\langle1,4t,0,t,0\rangle$ over $\mathbb Z$, i.e. $a_{1}=1$, $a_{2}=4t$, $a_{3}=0$, $a_{4}=t$, $a_{6}=0$. From $0<t$, `Nat.cast_sub (by omega)`, `simp only [W, Δ, b₂, b₄, b₆, b₈]`, and `push_cast` give
 $W.\Delta=((t(16t-1):\mathbb N):\mathbb Z)^{2}$ by `ring` ([`P.M95388 50–55`](../Edition/P/AbelianHeights/E/EllipticFamilyGoodReduction.lean#L56-L61)). Base change to $K$ is elliptic because `map_Δ`
 transports this square and $t(16t-1)\ne0$ in $\mathbb Z$, hence in $K$ ([`P.M95388 56–58`](../Edition/P/AbelianHeights/E/EllipticFamilyGoodReduction.lean#L62-L64)). The elliptic-curve input then gives $B/K$ of dimension $1$.
@@ -412,15 +541,36 @@ The field-point clauses come from the chart $c$: coordinates exist by `c.exists_
 
 The polynomial clause is the first component of `hc` applied to the $F$-point with structure map $i\circ e$, and the lifting clause is `FieldInequalityAt.exists_factor_of_surjective` ([`ProperModelsInEveryDimension.lean` lines 19–24](../Edition/P/AbelianHeights/P/ProperModelsInEveryDimension.lean#L19-L24)).
 
-Underneath, [`elliptic_curve_is_abelian_variety`](../Edition/P/AbelianHeights/E/EllipticCurveAbelianVariety.lean#L16-L25) base-changes $W$ to the algebraic numbers and takes four facts from `weierstrass_algebraic_props`, cited here by statement only: the projective polynomial is prime, vanishing on the curve implies divisibility by it, every nonzero curve point is nonsingular, and the $2$-torsion has cardinality $4$.
+Underneath, [`elliptic_curve_is_abelian_variety`](../Edition/P/AbelianHeights/E/EllipticCurveAbelianVariety.lean#L16-L25) base-changes $W$ to the algebraic numbers and takes four facts from `weierstrass_algebraic_props`, traced next: the projective polynomial is prime, vanishing on the curve implies divisibility by it, every nonzero curve point is nonsingular, and the $2$-torsion has cardinality $4$.
+
+**The four Weierstrass facts.** The statement `WeierstrassAlgebraicProps` ([`P.M17601 24–26`](../Edition/P/AbelianHeights/G/GoodReductionAbelianVarietyStatements.lean#L30-L32)) asks, for every elliptic Weierstrass curve over $\overline{\mathbb Q}$, for the four facts above. [`weierstrass_algebraic_props`](../Edition/P/AbelianHeights/W/WeierstrassAlgebraicProperties.lean#L163-L165) (`w239535`, `P.M92348 157–159`) specializes four lemmas to $\overline{\mathbb Q}$. For a general field $F$, the hypotheses differ. Primality holds for every projective Weierstrass polynomial, divisibility needs $F$ algebraically closed, nonsingularity needs an elliptic curve, and the torsion count needs both and characteristic $0$. Write the projective polynomial as $Y^2Z+a_1XYZ+a_3YZ^2-X^3-a_2X^2Z-a_4XZ^2-a_6Z^3$.
+
+1. **Primality.** [`finSuccEquiv_polynomial_eq_toCubic`](../Edition/P/AbelianHeights/W/WeierstrassAlgebraicProperties.lean#L23-L34) (`P.M92348 17–28`) reads it as a cubic in $X$ over $F[Y,Z]$, with coefficients $-1$, $-a_2Z$, $a_1YZ-a_4Z^2$ and $Y^2Z+a_3YZ^2-a_6Z^3$ ([`toCubic2`](../Edition/P/AbelianHeights/W/WeierstrassAlgebraicProperties.lean#L19-L21), `P.M92348 13–15`). [`irreducible_toCubic_toPoly`](../Edition/P/AbelianHeights/W/WeierstrassAlgebraicProperties.lean#L36-L68) (`P.M92348 30–62`) applies Eisenstein's criterion at the prime ideal $(Z)$. The leading coefficient $-1$ is not in $(Z)$, the other three are, and the constant term is not in $(Z^2)$: dividing it by $Z$ leaves $Y^2+a_3YZ-a_6Z^2$, which is $1$ at $Y=1$, $Z=0$. The coefficients are primitive because any common divisor divides $-1$. An irreducible element of the factorial ring $F[X,Y,Z]$ is prime ([`prime_polynomial`](../Edition/P/AbelianHeights/W/WeierstrassAlgebraicProperties.lean#L70-L73), `P.M92348 64–67`).
+2. **Divisibility.** Over an algebraically closed field, [`polynomial_dvd_of_eval_eq_zero`](../Edition/P/AbelianHeights/W/WeierstrassAlgebraicProperties.lean#L75-L83) (`P.M92348 69–77`) puts a polynomial that vanishes on every solution of the equation into the vanishing ideal of the zero locus of the principal ideal. The Nullstellensatz identifies that with the radical, and a prime ideal is its own radical.
+3. **Nonsingularity.** [`nonsingular_of_equation`](../Edition/P/AbelianHeights/W/WeierstrassAlgebraicProperties.lean#L85-L97) (`P.M92348 79–91`) splits on $Z$. If $Z=0$, the equation forces $X^3=0$, so $Y\ne0$ because the point is nonzero, and $Y^2\ne0$ meets the nonsingularity condition there. If $Z\ne0$, the point is an affine solution, and on an elliptic curve every affine solution is nonsingular.
+4. **Two-torsion.** [`card_two_torsion_affine`](../Edition/P/AbelianHeights/W/WeierstrassAlgebraicProperties.lean#L100-L151) (`P.M92348 94–145`) uses the two-torsion polynomial $\psi=4x^3+b_2x^2+2b_4x+b_6$, whose discriminant is nonzero because $2$ and $\Delta$ are units. So $\psi$ has three distinct roots. Each root $x$ gives the nonsingular point $(x,-(a_1x+a_3)/2)$. A point $(x,y)$ has $2P=0$ exactly when $P=-P$, that is, when $2y+a_1x+a_3=0$, and then the curve equation gives $\psi(x)=0$. Sending "no root" to $0$ and each root to its point is therefore a bijection onto the two-torsion, which has $1+3=4$ elements. [`card_two_torsion_projective`](../Edition/P/AbelianHeights/W/WeierstrassAlgebraicProperties.lean#L154-L159) (`P.M92348 148–153`) transports the count along the additive equivalence between projective and affine points.
 
 From the first three, [`elliptic_projective_data`](../Edition/P/AbelianHeights/E/EllipticAbelianVariety.lean#L149-L179) builds Galois projective data with each point represented by `P.point.out`: representatives are nonzero, proportional representatives give equal points, Galois conjugation carries the representative to a scalar multiple of the representative of the conjugate point, closedness produces a point from a vanishing triple, and primality splits a product vanishing on the curve.
 
-Applying `exists_abelian_variety_of_sub_law` to that data and the subtraction morphism (used here by statement) gives $A$, $c$, and $\theta$.
+That data and the subtraction morphism go into [`exists_abelian_variety_of_sub_law`](../Edition/P/AdditionalResults/A/AbelianVarietyFromGaloisPoints.lean#L56-L93) (`v960740`, `P.M74768 50–87`), which gives $A$, $c$, and $\theta$. Its hypotheses are a `GaloisProjVariety` $x:G\to\iota\to\overline{\mathbb Q}$ (nonzero, injective up to scalars, Galois-equivariant up to scalars, Zariski closed, irreducible) and a multihomogeneous representation of $(a,b)\mapsto x(a-b)$ over $\overline{\mathbb Q}$.
+
+1. **A model.** [`exists_proper_geometrically_integral_model`](../Edition/P/AdditionalResults/P/ProjectiveModelFromConeIdeal.lean#L156-L161) (`w690042`, `P.M64859 151–156`, used by statement) gives a proper, geometrically integral $X$ over $k$ with a projective coordinate cover $c$ and a bijection $\theta$ from $\overline{\mathbb Q}$-points to $G$, under which each point has coordinates proportional to $x(\theta P)$. Its last clause is the coordinate characterization that $A$ inherits unchanged. Injectivity up to scalars turns "coordinates proportional to $x(a)$" into $\theta P=a$ (`P.M74768 59–61`).
+2. **Descent of the law.** Galois equivariance up to nonzero scalars (`P.M74768 62–64`) lets `HasMultihomogeneousRepresentation.exists_factor_of_surjective` ([`P.M89297 37–40`](../Edition/P/AdditionalResults/M/MultihomogeneousLawGaloisDescent.lean#L43-L46), used by statement) replace the coefficients in $\overline{\mathbb Q}$ by coefficients in $k$ (`P.M74768 72–76`).
+3. **The subtraction morphism.** $X$ is integral, $X\times X$ and $(X\times X)\times X$ are integral and of finite type, and on each of them the $\overline{\mathbb Q}$-points are very dense (`P.M74768 65–71`). Near every point, [`exists_local_subtraction_sections`](../Edition/P/AdditionalResults/L/LocalProjectiveSubtractionCoordinates.lean#L45-L50) (`w791496`, `P.M38224 40–45`) uses the descended law to give sections on an open set whose values are coordinates of $\theta^{-1}(\theta(Q_1)-\theta(Q_2))$ at every point $(Q_1,Q_2)$ there. The gluing lemma `exists_hom_of_points` ([`P.M57733 175–179`](../Edition/P/AdditionalResults/R/ReducedSchemeMorphismGluing.lean#L181-L185)) assembles these into $s:X\times X\to X$ with $\theta((P,Q)\gg s)=\theta P-\theta Q$ (`P.M74768 77–79`). Both lemmas are used by statement.
+4. **A rational identity.** [`exists_rational_zero_point`](../Edition/P/AdditionalResults/A/AbelianVarietyFromGaloisPoints.lean#L33-L52) (`w969876`, `P.M74768 27–46`) picks $j$ with $x(0)_j\ne0$. Each ratio $x(0)_i/x(0)_j$ is fixed by every automorphism over $k$, since conjugation multiplies $x(0)$ by a scalar, so it lies in $k$. Lifting along `FieldInequalityAt.exists_factor_of_surjective` then gives a $k$-point $z$ with $\theta(z)=0$.
+5. **The group law.** [`exists_group_object_of_subtraction`](../Edition/P/AdditionalResults/G/GroupObjectsAndSchemePointEvaluation.lean#L12-L45) (`w983646`, `P.M78347 7–40`) works in any cartesian monoidal category. From $s$ and $z$ it defines the inverse $n=(z\circ{!},\mathrm{id})\gg s$, so $\theta(P\gg n)=-\theta P$, and the product $m=(\mathrm{fst},\mathrm{snd}\gg n)\gg s$, so $\theta((P,Q)\gg m)=\theta P+\theta Q$ (`P.M78347 13–17`). Each group-object axiom is an equality of morphisms out of $X$ or $(X\times X)\times X$. Two such morphisms agree when they agree on all $\overline{\mathbb Q}$-points, by the density from step 3, and on points each axiom is an identity in $G$ (`P.M78347 20–40`).
+6. **Assembly.** The abelian variety is $X$ with this group object, $\theta$ becomes an additive equivalence, and Galois equivariance of $\theta$ again follows from step 1, because conjugating the coordinates of $P$ gives a scalar multiple of $x(g\cdot\theta P)$ (`P.M74768 84–87`).
 
 The dimension is $1$ by [`dim_eq_one_of_equiv_elliptic`](../Edition/P/AbelianHeights/E/EllipticAbelianVariety.lean#L181-L193): $\theta$ identifies the kernel of doubling on $A$ with the $2$-torsion of the curve, the torsion cardinality formula ([`Torsion5.geometric_divisibility_and_torsion`](../Edition/P/AdditionalResults/A/AbelianVarietyTorsionTheorem.lean#L16-L17), [second component](../Edition/P/AdditionalResults/G/GeometricMultiplicationAndTorsion.lean#L12-L15)) gives $2^{2\dim A}=4$, and injectivity of powers of $2$ closes it.
 
 The coordinate characterization is [`forall_homog_eval_eq_zero_iff`](../Edition/P/AbelianHeights/E/EllipticAbelianVariety.lean#L195-L218), which tests a triple over a commutative $K$-algebra. It annihilates every homogeneous equation of the geometric points if and only if it annihilates $W$'s polynomial. One direction tests that cubic itself. In the other, divisibility by the cubic descends from the algebraic numbers to $K$.
+
+**The subtraction morphism.** In [`elliptic_curve_is_abelian_variety`](../Edition/P/AbelianHeights/E/EllipticCurveAbelianVariety.lean#L16-L25), the subtraction law passed to `exists_abelian_variety_of_sub_law` comes from [`weierstrass_sub_morphism`](../Edition/P/AbelianHeights/W/WeierstrassSubtractionFormulas.lean#L239-L291) (`w501278`, `P.M57189 233–285`). It proves `WeierstrassSubMorphism` ([`P.M17601 20–22`](../Edition/P/AbelianHeights/G/GoodReductionAbelianVarietyStatements.lean#L26-L28)): for any choice of representatives $x(P)$ of the points of an elliptic curve over $\overline{\mathbb Q}$, the map $(P,Q)\mapsto x(P-Q)$ has a multihomogeneous representation. By [`HasMultihomogeneousRepresentation`](../Edition/P/AdditionalResults/P/ProjectiveCoversAndDensityDefs.lean#L21-L26) (`v602443`, `P.M10272 15–20`) this means that near each pair $(P_0,Q_0)$ there are three polynomials in the six coordinates of $(P,Q)$, homogeneous of one bidegree, that do not all vanish at $(x(P_0),x(Q_0))$ and whose values at $(x(P),x(Q))$ are a scalar multiple, possibly zero, of $x(P-Q)$ for every pair.
+
+1. **Scalars.** The proof uses Mathlib's projective formulas `addXYZ` for addition and `neg` for negation. Two representatives of one point differ by a nonzero scalar ([`exists_smul_eq_of_point_eq`](../Edition/P/AbelianHeights/W/WeierstrassSubtractionFormulas.lean#L21-L25), `P.M57189 15–19`), and every representative is nonzero ([`coord_ne_zero`](../Edition/P/AbelianHeights/W/WeierstrassSubtractionFormulas.lean#L27-L32), `P.M57189 21–26`). Scaling the inputs scales the outputs: `addXYZ` of $a\,x(P)$ and $b\,x(Q)$ is $c\,x(P+Q)$, with $c\ne0$ when $a,b\ne0$ and $P\ne Q$, and it is $0$ when $P=Q$ ([`addXYZ_smul_eq_smul_add`](../Edition/P/AbelianHeights/W/WeierstrassSubtractionFormulas.lean#L34-L48), `P.M57189 28–42`). Negation behaves the same way ([`P.M57189 44–51`](../Edition/P/AbelianHeights/W/WeierstrassSubtractionFormulas.lean#L50-L57)).
+2. **The plain formula.** [`subPoly`](../Edition/P/AbelianHeights/W/WeierstrassSubtractionFormulas.lean#L196-L198) (`P.M57189 190–192`) is `addXYZ` of the first coordinate triple and `neg` of the second, with coefficients in the polynomial ring. Each of its three components is homogeneous of bidegree $(2,2)$ ([`isWeightedHomogeneous_addXYZ`](../Edition/P/AbelianHeights/W/WeierstrassSubtractionFormulas.lean#L138-L180), `P.M57189 132–174`). Evaluation commutes with the formulas, so at $(x(P),x(Q))$ it gives $c\,x(P-Q)$ with $c\ne0$ whenever $P\ne-Q$ ([`subXYZ_eq_smul_sub`](../Edition/P/AbelianHeights/W/WeierstrassSubtractionFormulas.lean#L70-L75), `P.M57189 64–69`). When $P_0\ne-Q_0$, `subPoly` is the representation ([`P.M57189 276–285`](../Edition/P/AbelianHeights/W/WeierstrassSubtractionFormulas.lean#L282-L291)).
+3. **A translation point.** When $P_0=-Q_0$, `subPoly` vanishes at the base pair, so the proof translates first. [`exists_nontorsion_point_ne_x`](../Edition/P/AbelianHeights/W/WeierstrassSubtractionFormulas.lean#L91-L112) (`P.M57189 85–106`) finds an affine point $(\xi,\eta)$ with $\xi\ne r$ for a given $r$ and $2\eta+a_1\xi+a_3\ne0$. It picks $\xi$ outside $\{r\}$ and the roots of $4x^3+(a_1^2+4a_2)x^2+(2a_1a_3+4a_4)x+a_3^2+4a_6$, then solves the quadratic for $\eta$, which has a root because $\overline{\mathbb Q}$ is algebraically closed. If $2\eta+a_1\xi+a_3$ were $0$, the curve equation would make $\xi$ a root of that cubic. The proof takes $r=x(P_0)_0/x(P_0)_2$ and lets $T=(\xi:\eta:1)$.
+4. **The translated formula.** [`translatedSubPoly`](../Edition/P/AbelianHeights/W/WeierstrassSubtractionFormulas.lean#L200-L204) (`P.M57189 194–198`) computes $(P+T)-(Q+T)$ with the same formulas, which is homogeneous of bidegree $(4,4)$ and gives $c\,x(P-Q)$ at every pair. Its scalar is nonzero when $P\ne T$, $Q\ne T$ and $P+T\ne-(Q+T)$ ([`translated_subXYZ_eq_smul_sub`](../Edition/P/AbelianHeights/W/WeierstrassSubtractionFormulas.lean#L77-L87), `P.M57189 71–81`). All three hold at $(P_0,Q_0)$ ([`P.M57189 243–275`](../Edition/P/AbelianHeights/W/WeierstrassSubtractionFormulas.lean#L249-L281)). $P_0\ne T$, since $P_0=T$ would give $\xi=r$ ([`coord_zero_eq_div_of_z_eq_one`](../Edition/P/AbelianHeights/W/WeierstrassSubtractionFormulas.lean#L59-L68), `P.M57189 53–62`). $Q_0=-P_0\ne T$ because $-T$ has the same $X$-coordinate $\xi$ as $T$. If $P_0+T=-(Q_0+T)=P_0-T$, then $T=-T$, and comparing the $Y$-coordinates of $T$ and $-T$ gives $\eta=-\eta-a_1\xi-a_3$, which step 3 excluded.
 
 **Generating coordinates.** At the generic stalk, the coordinate criterion gives $z:\mathrm{Fin}\,3\to B.\mathrm{functionField2}$ homogeneous for $B$, with one unit coordinate and all other homogeneous
 representatives unit multiples of $z$ ([`P.M95388 61–81`](../Edition/P/AbelianHeights/E/EllipticFamilyGoodReduction.lean#L67-L87)). The auxiliary claim `top` says: if an intermediate field $E$ contains a
@@ -444,6 +594,12 @@ returns $v(x)\le1$, $v(y)\le1$, and: any $n$-torsion conjugate point within $v<1
 (`inertia_of_ringOfIntegers_congr x hx`, similarly $y$), and $n$-torsion is transported by `map_nsmul`. Injectivity of $\vartheta$ concludes $\sigma\bullet P=P$ ([`P.M95388
 82–106`](../Edition/P/AbelianHeights/E/EllipticFamilyGoodReduction.lean#L88-L112)).
 
+**The product input.** The induction below takes `ProductsOfAbelianVarieties` from [`abelian_unit_and_product_data`](../Edition/P/AbelianHeights/P/ProperModelsInEveryDimension.lean#L26-L28) (`P.M90535 21–23`). It asks for a dimension-zero abelian variety whose structure map is an isomorphism, and for each $A,B$ a $C$ with projections $p,q$, $C.\dim=A.\dim+B.\dim$, $\mathrm{lift}\,p\,q$ an isomorphism, and $p,q$ monoid homomorphisms.
+
+1. **The point.** The dimension-zero variety is [`pointAbelianVariety`](../Edition/P/AbelianHeights/T/TrivialNeronModelExample.lean#L15-L21) (`P.M41704 10–16`), the monoidal unit $\operatorname{Spec}K$ itself, so its structure map is the identity. Its dimension is the Krull dimension of the field $K$, which is $0$ ([`dim_trivial_abelian`](../Edition/P/AbelianHeights/A/AbelianVarietyProducts.lean#L109-L112), `P.M87862 103–106`).
+2. **The product.** For $A$ and $B$, $C$ is [`abelianProd`](../Edition/P/AbelianHeights/A/AbelianVarietyProducts.lean#L29-L33) (`P.M87862 23–27`): the fibre product $A\otimes B$ over $\operatorname{Spec}K$, with the group structure that a product of group objects carries, and $p,q$ the two projections. It is proper as the composite of a base change of $B\to\operatorname{Spec}K$ with $A\to\operatorname{Spec}K$. For geometric integrality, [`geometricallyIntegral_tensor`](../Edition/P/AbelianHeights/A/AbelianVarietyProducts.lean#L20-L27) (`P.M87862 14–21`) identifies the base change of $A\otimes B$ to a field $L$ with an iterated pullback over $A_L$, which is integral and locally noetherian. Then $\mathrm{lift}\,p\,q$ is the identity, and the projections are monoid homomorphisms.
+3. **Dimensions add.** Points of $A\otimes B$ with values in a ring are pairs of points, additively ([`prodPointsEquiv`](../Edition/P/AbelianHeights/A/AbelianVarietyProducts.lean#L35-L43), `P.M87862 29–37`), so the $2$-torsion of $C$ has the product of the two cardinalities (`P.M87862 39–53`). The torsion cardinality formula (`Torsion5.convolveMatrix`, used by statement) gives $2^{2\dim}$ for each of $A$, $B$ and $C$ over $\overline{\mathbb Q}$. So $2^{2C.\dim}=2^{2(A.\dim+B.\dim)}$, and injectivity of powers of $2$ gives $C.\dim=A.\dim+B.\dim$ ([`dim_abelianProd`](../Edition/P/AbelianHeights/A/AbelianVarietyProducts.lean#L63-L75), `P.M87862 57–69`).
+
 **Induction to all $g$.** [`exists_family_member_of_parts`](../Edition/P/AbelianHeights/E/EllipticFamilyGoodReduction.lean#L117-L154) (`w934978`, `P.M95388 111–148`) adds `ProductsOfAbelianVarieties`
 (`v595967`, [`P.M95388 18–21`](../Edition/P/AbelianHeights/E/EllipticFamilyGoodReduction.lean#L24-L27)) and `ProductFunctionFieldGeneration` (`w904649`). For $g=0$ it takes the dimension-zero factor with
 `IsIso A.toOver.hom`; the empty coordinates generate by `GenericPointSurjective` applied along the inverse of that isomorphism, and inertia is automatic after `cancel_mono A.toOver.hom` ([`P.M95388
@@ -456,6 +612,12 @@ $\mathrm{Fin.cons}\ (i(a_{0}))\ (j\circ x)$ and $\mathrm{Fin.cons}\ (i(b_{0}))\ 
 (Fin.cons …) ∪ range (Fin.cons …))` contains both $i$- and $j$-images, via the local `key` lemma (`adjoin_map`, `adjoin.mono`). Inertia for $C$: from $P^{n}=1$ one gets $(P\gg p)^{n}=1$ and
 $(P\gg q)^{n}=1$ by `pow_comp`; applying the factor statements and `congrArg₂ lift` gives equality after `lift p q`, and `cancel_mono (lift p q)` removes it ([`P.M95388
 125–148`](../Edition/P/AbelianHeights/E/EllipticFamilyGoodReduction.lean#L131-L154)).
+
+**The product function-field maps.** The input `ProductFunctionFieldGeneration` is supplied as `product_function_field_of_generic_maps closed_point_stalk_locality`. [`product_function_field_of_generic_maps`](../Edition/P/AbelianHeights/P/ProductProjectionFunctionFieldMaps.lean#L101-L145) (`P.M01151 95–139`) proves `ProductGenerationImplication` ([`P.M00430 53`](../Edition/P/AbelianHeights/E/ExplicitFamilyHeightIngredients.lean#L59)), which derives that input from `GenericPointSurjective`.
+
+1. **Sections.** Since $\mathrm{lift}\,p\,q$ is an isomorphism, $s_A=\mathrm{lift}(\mathrm{id},e_B)\gg(\mathrm{lift}\,p\,q)^{-1}$, where $e_B$ is the constant map to the identity of $B$, satisfies $s_A\gg p=\mathrm{id}_A$, and likewise $s_B=\mathrm{lift}(e_A,\mathrm{id})\gg(\mathrm{lift}\,p\,q)^{-1}$ satisfies $s_B\gg q=\mathrm{id}_B$ ([`P.M01151 97–106`](../Edition/P/AbelianHeights/P/ProductProjectionFunctionFieldMaps.lean#L103-L112)). So $p$ and $q$ are surjective. A surjective map between irreducible schemes sends the generic point to the generic point, because the image of a dense point is dense ([`section_maps_generic_point`](../Edition/P/AbelianHeights/P/ProductProjectionFunctionFieldMaps.lean#L33-L48), `P.M01151 27–42`).
+2. **The maps $i$ and $j$.** With $p$ preserving generic points, the stalk map of $p$ at the generic point of $C$ is a ring map $K(A)\to K(C)$ ([`genericStalkMap`](../Edition/P/AbelianHeights/P/ProductProjectionFunctionFieldMaps.lean#L50-L53), `P.M01151 44–47`). It commutes with the structure maps from $K$, because $p$ is a morphism over $\operatorname{Spec}K$, so it is a $K$-algebra map $i$ ([`P.M01151 56–68`](../Edition/P/AbelianHeights/P/ProductProjectionFunctionFieldMaps.lean#L62-L74)). The same construction for $q$ gives $j$.
+3. **Generation.** Let $S$ be the subfield of $K(C)$ generated over $K$ by the ranges of $i$ and $j$. Both maps land in $S$, so their corestrictions followed by the generic points of $A$ and $B$ give points $a:\operatorname{Spec}S\to A$ and $b:\operatorname{Spec}S\to B$ over $K$ ([`intermediateFieldPoint`](../Edition/P/AbelianHeights/P/ProductProjectionFunctionFieldMaps.lean#L86-L97), `P.M01151 80–91`). Then $\mathrm{lift}\,a\,b\gg(\mathrm{lift}\,p\,q)^{-1}$ is a point of $C$. Precomposed with $\operatorname{Spec}K(C)\to\operatorname{Spec}S$ it equals the generic point of $C$. The proof checks this after composing with $\mathrm{lift}\,p\,q$, one projection at a time, where it is the commutation of $\operatorname{Spec}$ of the stalk map with the generic points ([`generic_point_factorization`](../Edition/P/AbelianHeights/P/ProductProjectionFunctionFieldMaps.lean#L76-L84), `P.M01151 70–78`; [`P.M01151 124–133`](../Edition/P/AbelianHeights/P/ProductProjectionFunctionFieldMaps.lean#L130-L139)). `GenericPointSurjective` now makes $S\to K(C)$ surjective, so $S=\top$ ([`P.M01151 134–139`](../Edition/P/AbelianHeights/P/ProductProjectionFunctionFieldMaps.lean#L140-L145)).
 
 **Differential and product form.** On one factor, differentiating $y^{2}+xy=x^{3}+4tx^{2}+tx$ gives $(2y+x)\,dy=(3x^{2}+8tx+t-y)\,dx$ along the curve. The stronger local assertion used here is
 `InvariantDifferentialLogForm` (`w768071`, [`P.M00430 24–25`](../Edition/P/AbelianHeights/E/ExplicitFamilyHeightIngredients.lean#L30-L31)): for every valuation subring $\mathcal O$ and curve point $(x,y)$
@@ -476,12 +638,58 @@ $c_{i}\bullet D(x_{i})=a_{i}\bullet u_{i}^{-1}\bullet D(u_{i})$, and witness `In
 $\prod c_{i}$ and $\prod a_{i}$ over the wedge. Applied with $c_{i}=(2y_{i}+x_{i})^{-1}$ this proves, after `simp only [formIn2, Algebra.algebraMap_self_apply, hmDeg, hmBound]`, that $m.\mathrm{formIn2}$
 lies in the log lattice at every $\mathcal O$ ([`P.M11499 95–100`](../Edition/P/AbelianHeights/L/LogarithmicWedgesAndSlopeSharpness.lean#L100-L105)).
 
+**The logarithmic differential.** `curve_log_differential_representation` (`w269442`, [`P.M37730
+179–210`](../Edition/P/AbelianHeights/W/WeierstrassLogDifferentialRepresentation.lean#L185-L216)) proves `InvariantDifferentialLogForm`. Write $\eta=2y+x$ and $\xi=3x^{2}+8tx+t-y$. If $\eta=0$
+take $a=0$, $u=1$. Otherwise put $\omega=\eta^{-1}\bullet D\ x$.
+
+1. **Four exact multiples of $\omega$** ([`P.M37730 187–205`](../Edition/P/AbelianHeights/W/WeierstrassLogDifferentialRepresentation.lean#L193-L211)). Applying $D$ to the curve equation gives
+   $\eta\bullet D\ y=\xi\bullet D\ x$ (`curve_differential_relation`, [`P.M37730 160–167`](../Edition/P/AbelianHeights/W/WeierstrassLogDifferentialRepresentation.lean#L166-L173)). Hence
+   $D\ x=\eta\,\omega$, $D\ y=\xi\,\omega$, $D\ \eta=(2\xi+\eta)\,\omega$ and $D\ \xi=((6x+8t)\eta-\xi)\,\omega$.
+2. **A good pair gives the form** (`exists_log_differential_of_ratio`, [`P.M37730 169–175`](../Edition/P/AbelianHeights/W/WeierstrassLogDifferentialRepresentation.lean#L175-L181)). Call $(u,c)$
+   good when $u\ne0$, $c\ne0$ and $u/c\in\mathcal O$ ([`P.M37730 15`](../Edition/P/AbelianHeights/W/WeierstrassLogDifferentialRepresentation.lean#L21)). If $D\ u=c\,\omega$ for a good pair, then
+   $\omega=(u/c)\bullet u^{-1}\bullet D\ u$.
+3. **One of the four pairs is good** (`curve_valuation_ratio_cases`, [`P.M37730 35–158`](../Edition/P/AbelianHeights/W/WeierstrassLogDifferentialRepresentation.lean#L41-L164)). The pairs are
+   $(x,\eta)$, $(y,\xi)$, $(\eta,2\xi+\eta)$ and $(\xi,(6x+8t)\eta-\xi)$. Suppose none is good. By `fail` ([`P.M37730 17–26`](../Edition/P/AbelianHeights/W/WeierstrassLogDifferentialRepresentation.lean#L23-L32)),
+   a bad pair with $u\ne0$ has $c=u\,p$ for some $p$ in the maximal ideal $\mathfrak m$ of $\mathcal O$. First $x\ne0$, since $x=0$ forces $y=0$ and so $\eta=0$; then $\eta=x\,p_{1}$. Each case below writes $1$ as an
+   element of $\mathfrak m$.
+   - **$x\in\mathcal O$** ([`P.M37730 52–124`](../Edition/P/AbelianHeights/W/WeierstrassLogDifferentialRepresentation.lean#L58-L130)). Then $y\in\mathcal O$, because $y^{-1}\in\mathfrak m$ would
+     put $1$ in $\mathfrak m$ through the curve equation. Also $y\ne0$, since otherwise $\eta=x$ and $p_{1}=1$, and $\xi\ne0$, since otherwise the third pair is good. The other failures give
+     $\xi=y\,p_{2}$, $2\xi+\eta=\eta\,p_{3}$ and $(6x+8t)\eta-\xi=\xi\,p_{4}$. So three elements lie in $\mathfrak m$: $12x+16t+1=p_{3}-p_{4}+p_{3}p_{4}$, then
+     $6x^{2}+16tx+x+2t=2\,y\,p_{2}+x\,p_{1}$, and $x(4x+1)(x+4t)=\eta^{2}=(x\,p_{1})^{2}$. Since $\mathfrak m$ is prime, one of $x$, $4x+1$, $x+4t$ lies in $\mathfrak m$, and in each case an explicit
+     polynomial identity (checked by `ring`) writes $1$ as a combination of these elements.
+   - **$x\notin\mathcal O$** ([`P.M37730 125–158`](../Edition/P/AbelianHeights/W/WeierstrassLogDifferentialRepresentation.lean#L131-L164)). Then $x^{-1}\in\mathfrak m$. Here $y\ne0$, since $y=0$
+     would make $1=x^{-1}(-4t-t\,x^{-1})$. With $\xi=y\,q$, the identities `h1`–`h4` eliminate $y$ and give
+     $1=x^{-1}(\cdots)+p_{1}(3p_{1}-2-2q)+2q\in\mathfrak m$.
+
+The main proof applies step 2 to whichever pair step 3 returns, using the matching multiple from step 1 ([`P.M37730
+206–210`](../Edition/P/AbelianHeights/W/WeierstrassLogDifferentialRepresentation.lean#L212-L216)).
+
 **From volume to stable height.** In the slope assembly, `hPow` supplies $A,x,y$ with $A.\dim=g$; the fifth assertion supplies a regular $m_{0}$ on $A$; only $m_{0}.\mathrm{isTranscendenceBasis}.1$ is
 passed as algebraic independence of the coordinates of $m_{0}$. `CurveProductFormBounds` then returns $m$ as above ([`P.M11499
 77–83`](../Edition/P/AbelianHeights/L/LogarithmicWedgesAndSlopeSharpness.lean#L82-L88)). Put $U_{t}=\mathrm{chartConst}\cdot t^{\varepsilon-1}$ (where $\mathrm{chartConst}$ is the positive constant from `InverseIntegralBound`, `w535453`,
 [`P.M00430 18`](../Edition/P/AbelianHeights/E/ExplicitFamilyHeightIngredients.lean#L24)) and $V=(2U_{t})^{A.\dim}\in\mathbb R_{>0}$. Then $(2\cdot\mathrm{ofReal}\ U_{t})^{A.\dim}=\mathrm{ofReal}\ V$ by
 `ENNReal.ofReal_pow`/`ofReal_mul`, and `gcongr` with the integral bound $(\mathrm{inverseNormIntegral}\ t)\le\mathrm{ofReal}\ U_{t}$ gives $m.\mathrm{archSqNorm2}\ s\le\mathrm{ofReal}\ V$ for all $s$;
 positivity from the product bound and finiteness from `ofReal_lt_top` give $m.\mathrm{Regular2}$ ([`P.M11499 84–94`](../Edition/P/AbelianHeights/L/LogarithmicWedgesAndSlopeSharpness.lean#L89-L99)).
+
+**The integral bound.** `three_factor_integral_bound` (`w089943`, [`P.M61702 235–307`](../Edition/P/AbelianHeights/C/ComplexIntegralWithThreeSingularities.lean#L240-L312)) proves
+`InverseIntegralBound`: for each $\varepsilon>0$ there is $C>0$ with $\mathrm{inverseNormIntegral}\ t\le\mathrm{ofReal}(C\,t^{\varepsilon-1})$ for every integer $t\ge1$. Put $\delta=\min(\varepsilon,1/2)$ and $T=t$, and let
+$G(w)=\mathbf 1_{|w|>1/2}\,|w|^{-2}|w+1|^{-1}$.
+
+1. **Two integrable majorants.** $z\mapsto|z|^{-(1+\delta)}|4z+1|^{-1}$ is integrable on $\mathbb C$ (`integrable_norm_rpow_affine_inv`, [`P.M61702
+   27–116`](../Edition/P/AbelianHeights/C/ComplexIntegralWithThreeSingularities.lean#L32-L121)), because its singularities at $0$ and $-1/4$ have orders $1+\delta<2$ and $1$, and it decays like
+   $|z|^{-(2+\delta)}$. $G$ is integrable (`integrable_shifted_inverse_tail`, [`P.M61702 118–167`](../Edition/P/AbelianHeights/C/ComplexIntegralWithThreeSingularities.lean#L123-L172)), with a
+   singularity of order $1$ at $-1$ and decay $|w|^{-3}$. Both use `integrable_ball_norm_sub_rpow_neg` ([`P.M61702 11–25`](../Edition/P/AbelianHeights/C/ComplexIntegralWithThreeSingularities.lean#L16-L30))
+   near the singular points and `integrable_one_add_norm` at infinity. Call their integrals $A$ and $B$.
+2. **A pointwise bound** (`three_factor_inv_le_integrable_sum`, [`P.M61702 169–233`](../Edition/P/AbelianHeights/C/ComplexIntegralWithThreeSingularities.lean#L174-L238)). Away from the three poles,
+   $$
+   \bigl(|z|\,|4z+1|\,|z+4T|\bigr)^{-1}\le(2T)^{\delta-1}|z|^{-(1+\delta)}|4z+1|^{-1}+(128T^{3})^{-1}G\bigl(z/(4T)\bigr).
+   $$
+   If $|z|\le2T$ then $|z+4T|\ge2T$, and $(2T)^{-1}=(2T)^{\delta-1}(2T)^{-\delta}\le(2T)^{\delta-1}|z|^{-\delta}$, so the first term suffices. If $|z|>2T$ then $|z/(4T)|>1/2$ and
+   $|4z+1|\ge4|z|-1\ge2|z|$, while the second term equals $(2|z|^{2}|z+4T|)^{-1}$.
+3. **Integration** ([`P.M61702 253–283`](../Edition/P/AbelianHeights/C/ComplexIntegralWithThreeSingularities.lean#L258-L288)). The three poles have measure zero, so the bound holds almost everywhere.
+   Rescaling $w=z/(4T)$ multiplies $B$ by $(4T)^{2}$ (`Measure.integral_comp_inv_smul_of_nonneg`, real dimension $2$), so the majorant integrates to $(2T)^{\delta-1}A+B/(8T)$.
+4. **The power of $t$** ([`P.M61702 284–303`](../Edition/P/AbelianHeights/C/ComplexIntegralWithThreeSingularities.lean#L289-L308)). Since $T\ge1$, $0<\delta\le1/2$ and $\delta\le\varepsilon$,
+   $(2T)^{\delta-1}\le T^{\delta-1}\le T^{\varepsilon-1}$ and $(8T)^{-1}\le T^{-1}\le T^{\varepsilon-1}$. The constant is $C=A+B+1$.
 
 Now `HeightLowerBoundFromVolume` (`w567476`, [`P.M00430 27–30`](../Edition/P/AbelianHeights/E/ExplicitFamilyHeightIngredients.lean#L33-L36)) applied to $K$, $A.\mathrm{functionField2}$, $m$, $V$ yields
 
@@ -499,6 +707,30 @@ $$
 
 Since $A.\dim=g$, $\log V=g\log(2\,\mathrm{chartConst})+g(\varepsilon-1)T$ with $T=\log t$; the computation of this logarithm (`P.M11499 124–143`, [`#L129-L148`](../Edition/P/AbelianHeights/L/LogarithmicWedgesAndSlopeSharpness.lean#L129-L148)) and the choice of $k$ making $\delta T/2$ exceed the $k$-independent intercept (`P.M11499 62–69`, [`#L67-L74`](../Edition/P/AbelianHeights/L/LogarithmicWedgesAndSlopeSharpness.lean#L67-L74))
 are the steps already traced above.
+
+**The product-form model.** `curve_product_form_bounds` (`w590212`, [`P.M40874 455–542`](../Edition/P/AbelianHeights/W/WeierstrassProductFormIntegralBounds.lean#L460-L547)) proves `CurveProductFormBounds`. Write
+$\eta_{i}=2y_{i}+x_{i}$ and $P=\prod_{i}\eta_{i}$. On the curve, $\eta_{i}^{2}=x_{i}(4x_{i}+1)(x_{i}+4t)$ (`curve_completed_square`, [`P.M40874 13–16`](../Edition/P/AbelianHeights/W/WeierstrassProductFormIntegralBounds.lean#L18-L21)).
+
+1. **The coordinates and the coefficient.** Each $y_{i}$ is a root of the monic quadratic $Y^{2}+x_{i}Y-(x_{i}^{3}+4tx_{i}^{2}+tx_{i})$ over $K[x]$, so $F$ is algebraic over $K[x]$, and the
+   independent family $b$ of size $g$ makes $x$ a transcendence basis ([`P.M40874 111–147`](../Edition/P/AbelianHeights/W/WeierstrassProductFormIntegralBounds.lean#L116-L152)). Each $\eta_{i}\ne0$, since otherwise $x_{i}(4x_{i}+1)(x_{i}+4t)=0$ would make
+   $x_{i}$ algebraic over $K$ (`two_mul_y_add_x_ne_zero`, [`P.M40874 149–170`](../Edition/P/AbelianHeights/W/WeierstrassProductFormIntegralBounds.lean#L154-L175)).
+2. **The model** ([`P.M40874 462–532`](../Edition/P/AbelianHeights/W/WeierstrassProductFormIntegralBounds.lean#L467-L537)). The ring is $R=K[x,y][W]$ with $W=P^{-2}$, which is finitely generated and has fraction field $F$ because every element of $F$ is a
+   quotient of elements of $K[x,y]$. The coordinates are $x$, and the coefficient is $W\cdot P$, which equals $\prod_{i}\eta_{i}^{-1}$ in $F$.
+3. **The value at one embedding** (`value2`, [`P.M40874 338–349`](../Edition/P/AbelianHeights/W/WeierstrassProductFormIntegralBounds.lean#L343-L354)). For a ring map $\varphi:R\to\mathbb C$ with $\varphi(x)=z$, the relations
+   $\varphi(\eta_{i})^{2}=z_{i}(4z_{i}+1)(z_{i}+4t)$ and $\varphi(W)\prod_{i}\varphi(\eta_{i})^{2}=1$ give
+   $|\varphi(\mathrm{coeff})|^{2}=\prod_{i}|z_{i}(4z_{i}+1)(z_{i}+4t)|^{-1}$ (`norm_sq_eq_prod_inv_of_mul_eq_one`, [`P.M40874 172–180`](../Edition/P/AbelianHeights/W/WeierstrassProductFormIntegralBounds.lean#L177-L185)).
+4. **At most $2^{g}$ embeddings over each point** (`card`, [`P.M40874 351–375`](../Edition/P/AbelianHeights/W/WeierstrassProductFormIntegralBounds.lean#L356-L380)). A map over $s$ is fixed by its values on $x$, $y$ and $W$
+   (`adjoin_extra_generator_hom_ext`, [`P.M40874 182–225`](../Edition/P/AbelianHeights/W/WeierstrassProductFormIntegralBounds.lean#L187-L230)). With $\varphi(x)=z$ fixed, $\varphi(y_{i})=(\varphi(\eta_{i})-z_{i})/2$ and $\varphi(W)=\prod_{i}\varphi(\eta_{i})^{-2}$, and each
+   $\varphi(\eta_{i})$ is one of the two square roots of a fixed number (`card_le_pow_two_of_fixed_squares`, [`P.M40874 32–52`](../Edition/P/AbelianHeights/W/WeierstrassProductFormIntegralBounds.lean#L37-L57)).
+5. **The upper bound** (`model_integral_le_pow`, [`P.M40874 377–402`](../Edition/P/AbelianHeights/W/WeierstrassProductFormIntegralBounds.lean#L382-L407)). Steps 3 and 4 bound the sum over embeddings at $z$ by $2^{g}\prod_{i}h(z_{i})$ with
+   $h(w)=|w(4w+1)(w+4t)|^{-1}$, and the integral of a product over $\mathbb C^{g}$ is the $g$-th power of $\int h$ (`lintegral_fin_product_eq_pow`, [`P.M40874 18–30`](../Edition/P/AbelianHeights/W/WeierstrassProductFormIntegralBounds.lean#L23-L35))
+   by Tonelli. This gives $(2\cdot\mathrm{inverseNormIntegral}\ t)^{g}$.
+6. **An embedding over each good point** (`exists_complex_curve_evaluation`, [`P.M40874 233–321`](../Edition/P/AbelianHeights/W/WeierstrassProductFormIntegralBounds.lean#L238-L326)). If no $z_{i}(4z_{i}+1)(z_{i}+4t)$ is $0$, send $K[x]$, a polynomial ring
+   by step 1, to $\mathbb C$ by $s$ and $x\mapsto z$. Since $K[x,y]$ is integral over $K[x]$, lying over gives a prime $Q$ above the kernel, and `IsAlgClosed.lift` extends the map to
+   $K[x,y]/Q\to\mathbb C$. The image of $P^{2}$ is $\prod_{i}z_{i}(4z_{i}+1)(z_{i}+4t)\ne0$, so the map extends to $R$ by inverting $P^{2}$ (`extend_hom_to_adjoin_inverse`,
+   [`P.M40874 54–103`](../Edition/P/AbelianHeights/W/WeierstrassProductFormIntegralBounds.lean#L59-L108)).
+7. **Positivity** (`model_integral_pos`, [`P.M40874 418–449`](../Edition/P/AbelianHeights/W/WeierstrassProductFormIntegralBounds.lean#L423-L454)). On the polydisc where every $|z_{i}-1|<1/2$, each $z_{i}$, $4z_{i}+1$ and $z_{i}+4t$ has positive real part
+   (`curve_cubic_ne_zero_on_polydisc`, [`P.M40874 404–416`](../Edition/P/AbelianHeights/W/WeierstrassProductFormIntegralBounds.lean#L409-L421)). So step 6 gives an embedding over every such $z$, step 3 makes its term positive, and the polydisc has positive volume.
 
 ### Top-level assembly: five conjuncts, adapters, and the lower bound
 
@@ -569,6 +801,19 @@ UniqueCompatibleGroupLaw`, proved by `semistable_model_bound_and_unique_compatib
 `P.M67914 55`) is `.1`; `unique_compatible_group_law` (`w235589`, `P.M67914 57`) is `.2`; `importedDegreeStability` (`w780226`, `P.M67914 59`) is `degree_stability_of_semistable_model_bound semistable_model_bound`
 (the closed-ray argument traced above).
 
+**The bad-prime norm bound.** `number_field_principal_ideal_result` (`w105467`, [`P.M34878 11–47`](../Edition/P/AbelianHeights/P/PrincipalIntegerIdealsInNumberFields.lean#L16-L52)) proves
+`BadPrimesNormBound` ([`P.M00430 32–34`](../Edition/P/AbelianHeights/E/ExplicitFamilyHeightIngredients.lean#L38-L40)): for $n\ne0$ there is a finite set $S$ of height-one primes of $\mathcal O_K$
+such that $n\notin w$ for $w\notin S$ and $\sum_{w\in S}\log N(w)\le[K:\mathbb Q]\log n$. Put $I=(n)$, which is nonzero because $n\ne0$ in $\mathcal O_K$, and take $S$ to be the primes dividing $I$
+(`Ideal.finite_factors`).
+
+1. **Primes outside $S$** ([`P.M34878 20–24`](../Edition/P/AbelianHeights/P/PrincipalIntegerIdealsInNumberFields.lean#L25-L29)). If $n\in w$ then $(n)\le w$, so $w\mid I$ and $w\in S$.
+2. **The product divides $I$** ([`P.M34878 25–32`](../Edition/P/AbelianHeights/P/PrincipalIntegerIdealsInNumberFields.lean#L30-L37)). Distinct maximal ideals are coprime, and each $w\in S$ divides $I$, so
+   `Finset.prod_dvd_of_coprime` gives $\prod_{w\in S}w\mid I$.
+3. **The norm of $I$** ([`P.M34878 33–37`](../Edition/P/AbelianHeights/P/PrincipalIntegerIdealsInNumberFields.lean#L38-L42)). `Ideal.absNorm_span_singleton` and `Algebra.norm_algebraMap` give
+   $N(I)=|N_{K/\mathbb Q}(n)|=n^{[K:\mathbb Q]}$, using that $\mathcal O_K$ has rank $[K:\mathbb Q]$ over $\mathbb Z$.
+4. **Comparing norms** ([`P.M34878 38–47`](../Edition/P/AbelianHeights/P/PrincipalIntegerIdealsInNumberFields.lean#L43-L52)). The norm is multiplicative and $N(I)>0$, so step 2 gives
+   $\prod_{w\in S}N(w)\le n^{[K:\mathbb Q]}$. Every $N(w)$ is positive, so taking logarithms turns the product into $\sum_{w\in S}\log N(w)$ and the right side into $[K:\mathbb Q]\log n$.
+
 `importedSlopeSharpness` (`w244196`, `P.M67914 61–65`) is `slope_sharpness_of_log_bounds _ ack_bound_explicit importedAllVarietiesOccurInFamilies dual_bound_holds three_factor_integral_bound
 curve_product_form_bounds curve_log_differential_representation height_bound_of_log_lattice number_field_principal_ideal_result (exists_family_member_of_parts …)`. Against `SlopeSharpReduction` (`w028003`,
 [`P.M00430 54–55`](../Edition/P/AbelianHeights/E/ExplicitFamilyHeightIngredients.lean#L60-L61)) the arguments line up as: $C=\mathrm{ack}_{28}$ (the underscore, fixed by `ack_bound_explicit`),
@@ -580,6 +825,29 @@ curve_product_form_bounds curve_log_differential_representation height_bound_of_
 It supplies $K,A,\mathcal N$ with $\dim A=g$ and $\mathcal N$ Néron with semiabelian reduction (`w710469` defined at [`P.M02850 68–69`](../Edition/P/AbelianHeights/A/AbelianHeightAndReductionStatements.lean#L73-L74))
 from `unique_compatible_group_law` and `auxiliary_height_result` (`SmoothModelIntegrality`, `P.M67914 67–68`). Like `auxiliary_spec_holds`, it is proved in the assembly file and sits outside the five
 tuple entries in `HeightConjectureProved`.
+
+**The volume lower bound.** `height_bound_of_log_lattice` (`w002568`, [`P.M81184 52–90`](../Edition/P/AbelianHeights/N/NonpositiveFiniteHeightContribution.lean#L57-L95)) proves
+`HeightLowerBoundFromVolume` ([`P.M00430 27–30`](../Edition/P/AbelianHeights/E/ExplicitFamilyHeightIngredients.lean#L33-L36)): if $0<V$, every archimedean square norm satisfies
+$\mathrm{archSqNorm2}\ s\le V$, and the top form lies in the logarithmic lattice with constant $1$ at every valuation subring $O$ of $F$, then $[K:\mathbb Q]\cdot(-\log V/2)\le\mathrm{relFaltingsHeight2}\ m$.
+Recall $\mathrm{relFaltingsHeight2}\ m=-(\mathrm{finLogNormSum2}\ m+\sum_{s}\tfrac12\log\mathrm{archSqNorm2}\ s)$
+([`P.M24128 87–88`](../Edition/P/AbelianHeights/T/TopFormHeightOverThetaFields.lean#L93-L94)), so the proof bounds the two parts separately.
+
+1. **Each finite place contributes at most $0$.** $\mathrm{finLogNorm2}\ w$ is an infimum over extensions $L'/K$, fields $K'$ and places $w'$ above $w$ of a supremum over valuation subrings $O$ of
+   $\inf\mathrm{logNormSet2}\ w\ w'\ O$ ([`P.M24128 64–81`](../Edition/P/AbelianHeights/T/TopFormHeightOverThetaFields.lean#L70-L87)). `finite_place_term_nonpos_of_log`
+   ([`P.M81184 25–49`](../Edition/P/AbelianHeights/N/NonpositiveFiniteHeightContribution.lean#L30-L54)) takes the trivial choice $L'=K$, $K'=F$, $w'=w$. The injectivity side condition holds because the
+   product map is then `Algebra.TensorProduct.rid` (`productMap_injective`, [`P.M81184 15–23`](../Edition/P/AbelianHeights/N/NonpositiveFiniteHeightContribution.lean#L20-L28)), and the generation and
+   lying-over conditions hold by `simp`. For every $O$ the lattice hypothesis lets us use $c=1$ as a witness that $0\in\mathrm{logNormSet2}\ w\ w\ O$. Indeed, $\mathrm{normalizedLogAbs2}\ w\ w\ 1=0$ since $\mathrm{placeOrder2}\ w\ 1=0$, so each
+   inner infimum is at most $0$.
+2. **The finite sum is nonpositive** (`hfin`, [`P.M81184 54–61`](../Edition/P/AbelianHeights/N/NonpositiveFiniteHeightContribution.lean#L59-L66)). $\mathrm{finLogNormSum2}$ is the sum of positive parts
+   minus the sum of negative parts ([`P.M24128 83–85`](../Edition/P/AbelianHeights/T/TopFormHeightOverThetaFields.lean#L89-L91)). Step 1 makes every positive part $0$, so the first sum vanishes and what
+   remains is minus a nonnegative extended real.
+3. **The archimedean sum is at most $[K:\mathbb Q]\log V/2$** (`hLogBound` and `hLogSumLe8`, [`P.M81184 62–82`](../Edition/P/AbelianHeights/N/NonpositiveFiniteHeightContribution.lean#L67-L87)).
+   Monotonicity of `ENNReal.log` turns $\mathrm{archSqNorm2}\ s\le V$ into $\tfrac12\log\mathrm{archSqNorm2}\ s\le\log V/2$, and there are $[K:\mathbb Q]$ embeddings $K\to\mathbb C$
+   (`NumberField.Embeddings.card`).
+4. **Negation** ([`P.M81184 83–90`](../Edition/P/AbelianHeights/N/NonpositiveFiniteHeightContribution.lean#L88-L95)). `EReal.le_neg` moves the minus sign across, and adding steps 2 and 3 gives
+   $\mathrm{finLogNormSum2}+\sum_s\tfrac12\log\mathrm{archSqNorm2}\ s\le 0+[K:\mathbb Q]\log V/2$.
+
+No step uses the lattice hypothesis beyond the single element $c=1$, so the finite contribution is bounded by $0$ rather than computed.
 
 The [source inventory](../CONTRIBUTING.md#trace-the-mathematics) locates the slope calculation in [MIT source](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) part 4.
 

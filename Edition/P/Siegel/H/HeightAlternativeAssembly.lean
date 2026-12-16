@@ -248,7 +248,7 @@ open Matrix Complex
 open Siegel2.FrobeniusProjectiveFiltration (integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel SeparatedByPoints IsSaturated2 diagonalEqualizer HasPermutationExpansion)
 open Siegel2.hErrorNonneg2 (ComplexSubfield Support2 HasIntegralHeightBound)
 set_option maxHeartbeats 1600000 in
-theorem explicit_cost_le_pow_of_bounded_params (n c2 finiteness_branch_of_auxiliary_results slotLabels widthFactor hPowerLower2 R₀ : ℕ) (hR : GrowthBounds.ContainsSpecialLinear2 R₀) (hNLeR3 : n ≤ R₀) (hC2Le7 : c2 ≤ R₀) (hBranchLe : finiteness_branch_of_auxiliary_results ≤ R₀) (hSlotsLe : slotLabels ≤ R₀) (hThresholdLe : widthFactor ≤ R₀) (hPowerLowerLe : hPowerLower2 ≤ R₀) :
+theorem explicit_cost_le_pow_of_bounded_params (n c2 finiteness_branch_of_auxiliary_results slotLabels widthFactor hPowerLower2 R₀ : ℕ) (hR : GrowthBounds.ScaleAtLeast65536 R₀) (hNLeR3 : n ≤ R₀) (hC2Le7 : c2 ≤ R₀) (hBranchLe : finiteness_branch_of_auxiliary_results ≤ R₀) (hSlotsLe : slotLabels ≤ R₀) (hThresholdLe : widthFactor ≤ R₀) (hPowerLowerLe : hPowerLower2 ≤ R₀) :
     ∃ c : ℕ, c ≤ GrowthBounds.E 1 R₀ ∧ ∀ X, 2 ≤ X → ∀ l N, l ≤ hFixQ n c2 X ^ hPowerLower2 → N ≤ (X + l) ^ slotLabels →
     fF2 n c2 widthFactor X l ((X + l) ^ finiteness_branch_of_auxiliary_results) N ≤ X ^ c := by
   have hR₁ : GrowthBounds.PolyBoundedBy _ (cubicFactor n) := ((GrowthBounds.PolyBoundedBy.const _).mul GrowthBounds.PolyBoundedBy.id2).mul GrowthBounds.PolyBoundedBy.id2
@@ -300,7 +300,7 @@ theorem explicit_cost_le_pow_of_bounded_params (n c2 finiteness_branch_of_auxili
   beta_reduce
   gcongr
 theorem small_or_valuation_bound (hPrimary : FrobeniusProjectiveFiltration.ExplicitSmallValuationElement) (hST : FrobeniusProjectiveFiltration.vanishingCriterion) (hCanonical : BoundedPointsAndRepresentations) (hH : GeneralPositionBoundedGenerators) (hD : FiniteDegreeBound) (hLocalLog : RelationTransferToFunctionField) (hSubspace : valuationTransfer) (hDiscBounds : DiscreteValueAndLogHeightBounds)
-    (hDistAux3 : PrimeSumHeightBound) (hP : ExistsSmallNondividingPrime) (g M m n : ℕ) (lv : logT g M) (R₀ : ℕ) (hR : GrowthBounds.ContainsSpecialLinear2 R₀) (hHeightAlt : GrowthBounds.HeightAlternativeHypotheses g M R₀)
+    (hDistAux3 : PrimeSumHeightBound) (hP : ExistsSmallNondividingPrime) (g M m n : ℕ) (lv : logT g M) (R₀ : ℕ) (hR : GrowthBounds.ScaleAtLeast65536 R₀) (hHeightAlt : GrowthBounds.HeightAlternativeHypotheses g M R₀)
     (hm₀ : m ≤ R₀) (hn₀ : n ≤ R₀) : ∃ c : ℕ, c ≤ GrowthBounds.E 21 R₀ ∧ ∀ (L : Type) [Field L] [CharZero L] [IsAlgClosed L]
     (I : BoundedIndexData g M m) (c₀ : LayeredIndex g M) (t : IsPrimrecBoundedIndex g M) (τ τ' : CoordinateFamily g) (k : ComplexSubfield) [NumberField k] (y : Fin m → k) (X Z : ℕ)
     (T : Fin (n + 1) → L) (ξ : Fin m → L) (ev : integralClosureSubring T →+* ℂ) (N : ℕ) (𝔥 : Lie g) (N₀ : ℕ) (v : TensorMatrix g ℤ)
@@ -495,7 +495,7 @@ theorem exists_index_layout_realizing_values (g M : ℕ) : ∃ (m : ℕ) (I : Bo
   obtain ⟨⟨a, o⟩, rfl⟩ := e.surjective i
   simp only [Equiv.symm_apply_apply]
   fin_cases a <;> cases o <;> simp [*]
-theorem small_lie_or_prime_sum_explicit (hC : BoundedTorsionLevels) (hH : boundedFieldExtensionStatement) (g M m : ℕ) (lv : logT g M) (R₀ : ℕ) (hR : GrowthBounds.ContainsSpecialLinear2 R₀)
+theorem small_lie_or_prime_sum_explicit (hC : BoundedTorsionLevels) (hH : boundedFieldExtensionStatement) (g M m : ℕ) (lv : logT g M) (R₀ : ℕ) (hR : GrowthBounds.ScaleAtLeast65536 R₀)
     (hHeightAlt : GrowthBounds.HeightAlternativeHypotheses g M R₀) (hm₀ : m ≤ R₀) : ∃ c : ℕ, c ≤ GrowthBounds.E 31 R₀ ∧ ∀ (I : BoundedIndexData g M m) (c₀ : LayeredIndex g M) (t : IsPrimrecBoundedIndex g M)
     (τ τ' : CoordinateFamily g) (k : ComplexSubfield) [NumberField k] (y : Fin m → k) (𝔥 : Lie g) (N P : ℕ) (v : TensorMatrix g ℤ) (v' : ℕ → TensorMatrix g ℤ)
     (𝒬 : Finset ℕ) (H : ℝ), 0 ≤ H → FieldInequalityAt I c₀ τ τ' (fun i => y i) → Is I P y t → y I.z ≠ 0 → IsSubalgebraAdmissible 𝔥 τ → IsCellProjection 𝔥 N v →
@@ -572,7 +572,7 @@ namespace Siegel2.uniformHeightOrSubspace.AnalyticRigidity
 open Matrix Complex NumberField
 open Siegel2.hErrorNonneg2 (ComplexSubfield Support2 HasIntegralHeightBound)
 variable {g M : ℕ}
-theorem prime_log_sum_bound (hC : BoundedTorsionLevels) (hH : boundedFieldExtensionStatement) (h1 : InertiaRelationAtAlgebraicPoint) (hIndexJ : CartanConjugacy) (hTenPowLe3 : ten_pow_eight_le_T) (lv : logT g M) (R₀ : ℕ) (hR : GrowthBounds.ContainsSpecialLinear2 R₀)
+theorem prime_log_sum_bound (hC : BoundedTorsionLevels) (hH : boundedFieldExtensionStatement) (h1 : InertiaRelationAtAlgebraicPoint) (hIndexJ : CartanConjugacy) (hTenPowLe3 : ten_pow_eight_le_T) (lv : logT g M) (R₀ : ℕ) (hR : GrowthBounds.ScaleAtLeast65536 R₀)
     (hHeightAlt : GrowthBounds.HeightAlternativeHypotheses g M R₀) : ∃ c : ℕ, c ≤ GrowthBounds.E 32 R₀ ∧ ∀ (τ : CoordinateFamily g) (k : ComplexSubfield)
     [NumberField k] (c₀ : LayeredIndex g M) (u : LayeredIndex g M → k) (𝔥 : Lie g) (N P : ℕ) (v : TensorMatrix g ℤ) (T : Finset (LayeredIndex g M))
     (φ : k →+* ℂ) (c₁ : LayeredIndex g M) (𝒬 : Finset ℕ) (H : ℝ), Support2 M k τ → bound_of_combined_polynomial_families M τ c₀ ≠ 0 →
@@ -694,7 +694,7 @@ theorem prime_log_sum_bound (hC : BoundedTorsionLevels) (hH : boundedFieldExtens
     rwa [← e] at this
   · have a : σ (y (I.u c)) = y (I.u' c) := by rw [hYProp6, hYzEq, hι, hι', hφ]
     exact (hσ' _ (y (I.u c)).2 (a ▸ (y (I.u' c)).2)).trans a
-theorem ramified_small_lie_or_prime_sum (hC : BoundedTorsionLevels) (hH : boundedFieldExtensionStatement) (h2 : RamifiedDigitRelation) (lv : logT g M) (R₀ : ℕ) (hR : GrowthBounds.ContainsSpecialLinear2 R₀)
+theorem ramified_small_lie_or_prime_sum (hC : BoundedTorsionLevels) (hH : boundedFieldExtensionStatement) (h2 : RamifiedDigitRelation) (lv : logT g M) (R₀ : ℕ) (hR : GrowthBounds.ScaleAtLeast65536 R₀)
     (hHeightAlt : GrowthBounds.HeightAlternativeHypotheses g M R₀) : ∃ c : ℕ, c ≤ GrowthBounds.E 32 R₀ ∧ ∀ (τ : CoordinateFamily g) (k : ComplexSubfield)
     [NumberField k] (c₀ : LayeredIndex g M) (u : LayeredIndex g M → k) (𝔥 : Lie g) (N P : ℕ) (v : TensorMatrix g ℤ) (a : LayeredIndex g M → ℕ)
     (c₁ : LayeredIndex g M) (𝒬 : Finset ℕ) (H : ℝ), Support2 M k τ → bound_of_combined_polynomial_families M τ c₀ ≠ 0 →

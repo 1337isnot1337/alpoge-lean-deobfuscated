@@ -287,7 +287,7 @@ theorem map_eval_eq_eval_map4 {A B : Type} [CommRing A] [CommRing B] (f : A →+
 
 theorem mem_orbit_top_of_mem_domain {D : Datum2} (c y : Vec2 D.n ℝ) (hy : y ∈ D.X) : y ∈ D.scheme_bound_of_auxiliary_inputs ⊤ c := by
   refine ⟨hy, ?_⟩
-  show y - c ∈ Submodule.span ℝ (countable_algebraicClosure_rat '' ((⊤ : ShiftedBaseIndex D.n) : Set (Vec2 D.n ℚ)))
+  show y - c ∈ Submodule.span ℝ (countable_algebraicClosure_rat '' ((⊤ : RationalSubspace D.n) : Set (Vec2 D.n ℚ)))
   rw [pi_eq_sum_univ (y - c)]
   refine Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span
     ⟨fun j => if i = j then 1 else 0, Submodule.mem_top, ?_⟩)

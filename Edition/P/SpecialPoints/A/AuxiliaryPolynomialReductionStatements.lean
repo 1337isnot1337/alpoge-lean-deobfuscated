@@ -46,18 +46,18 @@ def PrimeToPTorsionGeneration : Prop := UniformlyHolds fun D E j e C => ∀ (W :
   (∀ i, IsIrreducibleClosed D (C.θ 3) (W i)) → ∃ p : Fin j → Vec2 D.n ℝ, (∀ i, p i ∈ W i ∧ W i ⊆ Siegel2.F.compare_of_coordinate_dependence D.X (C.θ 3) K (p i)) ∧
     (∀ q : Fin j → Vec2 D.n ℝ, (∀ i, q i ∈ W i) → shiftedVertexProduct e q ∈ Siegel2.F.compare_of_coordinate_dependence E.X (signMatrix e (C.θ 3)) K (shiftedVertexProduct e p)) ∧
     ∑ i, complexDimension2 D (C.θ 3) (W i) ≤ complexDimension2 E (signMatrix e (C.θ 3)) (Siegel2.F.compare_of_coordinate_dependence E.X (signMatrix e (C.θ 3)) K (shiftedVertexProduct e p))
-def ProductEquationBound : Prop := ∀ (κ : Type) [Fintype κ] v d j R, ContainsSpecialLinear2 R → Fintype.card κ ≤ R → d ≤ R → j ≤ R →
+def ProductEquationBound : Prop := ∀ (κ : Type) [Fintype κ] v d j R, ScaleAtLeast65536 R → Fintype.card κ ≤ R → d ≤ R → j ≤ R →
   ∀ c : Fin (segmentProfile (Fintype.card κ) d + j * v + 2) → Fin j → κ, ∃ P : MvPolynomial _ ℂ, P ≠ 0 ∧ CoordDual rationalSet (A 1 R) P ∧
     ∀ (B : Type) (X : Set B) (θ : B → κ → ℂ) 𝒯 V, Siegel2.F.ImportedModel X θ 𝒯 → Siegel2.F.Subvariety2 X (coordForm θ) V → Siegel2.F.dim X (coordForm θ) V = v →
       CoordinateRelationDegreeBound θ v d V → ∀ p : Fin j → B, (∀ i, p i ∈ V) → eval (fun l => ∏ i, θ (p i) (c l i)) P = 0
-def KeyVanishingStatement : Prop := UniformlyHolds fun D E j e C => ∀ μ R V Z, ContainsSpecialLinear2 R → C.r 3 ^ j ≤ R → μ + D.n < j → IsIrreducibleClosed D (C.θ 3) V →
+def KeyVanishingStatement : Prop := UniformlyHolds fun D E j e C => ∀ μ R V Z, ScaleAtLeast65536 R → C.r 3 ^ j ≤ R → μ + D.n < j → IsIrreducibleClosed D (C.θ 3) V →
   Siegel2.F.Closed2 E.X (coordForm (signMatrix e (C.θ 3))) Z → (∀ q : Fin j → Vec2 D.n ℝ, (∀ i, q i ∈ V) → shiftedVertexProduct e q ∈ Z) →
   (∀ W ⊆ Z, IsIrreducibleClosed E (signMatrix e (C.θ 3)) W → complexDimension2 E (signMatrix e (C.θ 3)) W ≤ μ + j * complexDimension2 D (C.θ 3) V) →
   optimalFamilyBounds E (signMatrix e (C.θ 3)) Set.univ R Z → VanishingWitness D (C.θ 3) (A 1 R) V
-def IterationCountBound : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) b f, ContainsSpecialLinear2 b → C.r 3 ≤ b → CoordinateRelationDegreeBound (C.θ 3) (complexDimension2 D (C.θ 3) D.X) b D.X → Monotone f →
+def IterationCountBound : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) b f, ScaleAtLeast65536 b → C.r 3 ≤ b → CoordinateRelationDegreeBound (C.θ 3) (complexDimension2 D (C.θ 3) D.X) b D.X → Monotone f →
   (∀ x, A 1 x ≤ f x) → auxiliaryPolynomialExists2 D (C.θ 3) f → ∀ δ V, IsCutOutByHomogeneousEquations D.X (C.θ 3) Set.univ δ V →
     optimalFamilyBounds D (C.θ 3) Set.univ (f^[3 * b + 9] (δ + b) : ℕ) V
-def ComponentBoundsTransfer : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) b (c : ℕ → ℕ), ContainsSpecialLinear2 b → D.n ≤ b → C.r 3 ≤ b → (∃ k ≤ b, scaleFactor5.ExpansionTermIndex 3 k (C.θ 3)) → Monotone c →
+def ComponentBoundsTransfer : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) b (c : ℕ → ℕ), ScaleAtLeast65536 b → D.n ≤ b → C.r 3 ≤ b → (∃ k ≤ b, scaleFactor5.ExpansionTermIndex 3 k (C.θ 3)) → Monotone c →
   (∀ δ V, IsCutOutByHomogeneousEquations D.X (C.θ 3) Set.univ δ V → optimalFamilyBounds D (C.θ 3) Set.univ (c δ) V) → ∀ J ∈ periodPoints2 D.L, D.y₀ ∈ hermitianDomain2 D.L J →
   ∀ Γ, Index2 D.L J Γ b → HasComponentBounds D.L J Γ fun δ => A 1 (c (A 1 (δ + b)) + b)
 def existsLevelData : Prop := ZilberPink2 → ∀ (D : Datum2) (C : D.ThetaFamilyData), ∃ f, Monotone f ∧ (∀ x, A 1 x ≤ f x) ∧ auxiliaryPolynomialExists2 D (C.θ 3) f

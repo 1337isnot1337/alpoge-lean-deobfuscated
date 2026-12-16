@@ -14,7 +14,7 @@ namespace PureShimuraBounds2.heightSubmodule.isChartPlace
 open Matrix MvPolynomial PureShimura2 Setup6 PureShimuraBounds2.K
 variable {ι : Type} [Fintype ι] {f : MvPolynomial ι ℂ} {Z : (ι → ℂ) → Prop}
 
-theorem gen {R : ℕ} (exists_model_with_given_periods : ContainsSpecialLinear2 R) (n : Fintype.card ι ≤ R) (h : coeffBound2 R Z) (J : Ideal (MvPolynomial ι ℂ))
+theorem gen {R : ℕ} (exists_model_with_given_periods : ScaleAtLeast65536 R) (n : Fintype.card ι ≤ R) (h : coeffBound2 R Z) (J : Ideal (MvPolynomial ι ℂ))
     (k : ∀ f, productCoeff (A 10 R) f → (∀ p, Z p → eval p f = 0) → f ∈ J) (z : ∀ p, Z p → eval p f = 0) : f ∈ J := by
   have : levelPowerOperator (hFrame7 exists_model_with_given_periods) (Fintype.card ι) 0 := ⟨n⟩
   have := (IsBoundedDefinable.of_dist_le2 (s := hFrame7 exists_model_with_given_periods) h).comp

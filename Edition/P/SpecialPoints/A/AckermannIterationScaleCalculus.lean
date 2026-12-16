@@ -88,7 +88,7 @@ theorem iterated_scale_mono (g : MonotoneWithAckermannLowerBound F) (h : F ≤ G
   rw [iterated_scale_eq_pow_iterate, iterated_scale_eq_pow_iterate]; exact g.mono.iterate_le_of_le h _
 theorem Frame2.integerLogHeight (M : IsMonotoneSubadditive X) (k : ℕ) (h : MonotoneWithAckermannLowerBound (B m) → X (hxPolar^[k] (integerLogHeight (hxPolar^[i] (B m))))) (a : 6 ≤ m := by decide) (b : i ≤ 999 := by decide) :
     Frame2 (m + 1) k X := fun _ _ l => M _ _ (iterated_scale_mono (ground_self_iterate (ground_iterated_scale (ground_base_scale a) i)) ((self_iterated_base_le_five_ack a b).B.trans l) k) (h (ground_base_scale a))
-theorem fin (a : 6 ≤ m) (b : i ≤ 999) (R : ℕ) (h : ContainsSpecialLinear2 R) : hxPolar^[i] (B m) R ≤ ack (m + 2) R := by
+theorem fin (a : 6 ≤ m) (b : i ≤ 999) (R : ℕ) (h : ScaleAtLeast65536 R) : hxPolar^[i] (B m) R ≤ ack (m + 2) R := by
   obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le' (le_trans (by decide : 3 ≤ 65536) h)
   refine (iterated_base_le_three_ack a b _).trans ?_
   rw [ack_succ_succ (m + 1) (r + 2), ack_succ_succ (m + 1) (r + 1), ack_succ_succ (m + 1) r]

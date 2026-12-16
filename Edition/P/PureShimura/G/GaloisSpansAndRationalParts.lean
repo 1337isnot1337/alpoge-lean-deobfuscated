@@ -15,14 +15,14 @@ namespace PureShimura2.normProduct.RealRootApproximation
 open Matrix LieAlgebra LieModule LieSubalgebra PureShimura2.LT PureShimura2.LT.A PureShimura2.Lie PureShimura2.L Complex
 open Module (finrank finBasis)
 open Top (TriBits)
-variable {n r : ℕ} {L : LieLattice2 n} {J : Vec2 n ℝ} {E : TriBits} {A : Matrix (Fin r) (Fin r) ℤ} {U : ShiftedBaseIndex n} {V : Submodule ℂ (Vec2 n ℂ)}
+variable {n r : ℕ} {L : LieLattice2 n} {J : Vec2 n ℝ} {E : TriBits} {A : Matrix (Fin r) (Fin r) ℤ} {U : RationalSubspace n} {V : Submodule ℂ (Vec2 n ℂ)}
   {s : Set (Vec2 n ℂ)} {t x y : Vec2 n ℂ} {v : Fin r → ℤ} {σ : IsIntegralAutomorph}
 
-def reindexRat (V : Submodule ℂ (Vec2 n ℂ)) : ShiftedBaseIndex n := (V.restrictScalars ℚ).comap ((Algebra.linearMap ℚ ℂ).compLeft _)
+def reindexRat (V : Submodule ℂ (Vec2 n ℂ)) : RationalSubspace n := (V.restrictScalars ℚ).comap ((Algebra.linearMap ℚ ℂ).compLeft _)
 def isGaloisStable (V : Submodule ℂ (Vec2 n ℂ)) : Prop := ∀ σ, ∀ v ∈ V, S σ v ∈ V
 theorem degreeBlock_le_iff2 : degreeBlock U ≤ V ↔ ∀ u ∈ U, LT.A.criterion_of_coordinate_denominators u ∈ V := Submodule.span_le.trans Set.image_subset_iff
 theorem cast_mem_complexSpan_iff {u} : LT.A.criterion_of_coordinate_denominators u ∈ degreeBlock U ↔ u ∈ U := (ofReal_mem_rationalSpan_iff (y := countable_algebraicClosure_rat u)).trans cast_mem_realSpan_iff
-theorem bracket_mem_of_complexSpan {U' : ShiftedBaseIndex n} (h : ∀ u ∈ U, ∀ w ∈ U', B L (LT.A.criterion_of_coordinate_denominators u) (LT.A.criterion_of_coordinate_denominators w) ∈ V) (a : x ∈ degreeBlock U) (b : y ∈ degreeBlock U') : B L x y ∈ V :=
+theorem bracket_mem_of_complexSpan {U' : RationalSubspace n} (h : ∀ u ∈ U, ∀ w ∈ U', B L (LT.A.criterion_of_coordinate_denominators u) (LT.A.criterion_of_coordinate_denominators w) ∈ V) (a : x ∈ degreeBlock U) (b : y ∈ degreeBlock U') : B L x y ∈ V :=
   mem_transporter_iff.1 (degreeBlock_le_iff2.2 (fun u c => mem_transporter_iff.2 fun _ d => degreeBlock_le_iff2 (V := V.comap (B L (LT.A.criterion_of_coordinate_denominators u))).2 (h u c) d) a) y b
 theorem complexSpan_rationalPart_eq (a2 : Siegel2.F.GaloisTransitivity) (h : isGaloisStable V) : degreeBlock (reindexRat V) = V := by
   classical

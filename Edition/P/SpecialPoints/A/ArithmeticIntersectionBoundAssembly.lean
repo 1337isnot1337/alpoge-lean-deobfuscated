@@ -120,7 +120,7 @@ theorem fin : ThetaTorsionAndClosedSubgroupBounds := fun hSubgroupInput hThetaCo
   have hRLeAckermann : R ≤ ackermannBound2 (ω + R) := le_add_self.trans (le_ackermann_bound _)
   beta_reduce at p x ⊢
   generalize ackermannBound2 (ω + R) = N, ackermannBound2 (ω + ackermannBound2 s) = E' at E hRLeAckermann p x ⊢
-  have BN : ContainsSpecialLinear2 N := B.trans hRLeAckermann
+  have BN : ScaleAtLeast65536 N := B.trans hRLeAckermann
   have B' := hundred_le_lam (j := 4) BN
   obtain ⟨-, -, ξ, a1, -, -, a3, -⟩ := everyAtom.kerFixedField _ {z | flagWeightsSatisfy (A 4 N) z} B' fun _ h => h
   have e : A 1 (A 4 N) ≤ A 1 (A 4 N) := le_rfl

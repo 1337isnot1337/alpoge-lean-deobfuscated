@@ -124,7 +124,7 @@ theorem RealizedByMaxValuation.of_dist_le2 {a : ι → L} (h0 : a ≠ 0) (h : �
 theorem RealizedByMaxValuation.mul {f f'} (h : RealizedByMaxValuation E f) (h' : RealizedByMaxValuation E f') : RealizedByMaxValuation E fun O => f O * f' O := by
   obtain ⟨_, a, a1, a2, a3⟩ := h
   obtain ⟨_, b, hScaledLe, hTagCapacity, hFirstIndexCard⟩ := h'
-  simpa only [SupportingContext.ContainsSpecialLinear2.max_valuation_pairwise_mul, a3, hFirstIndexCard] using RealizedByMaxValuation.of_dist_le2 (SupportingContext.ContainsSpecialLinear2.outer_product_ne_zero a1 hScaledLe) fun p => mul_mem (a2 p.1) (hTagCapacity p.2)
+  simpa only [SupportingContext.HeightAndValuationLemmas.max_valuation_pairwise_mul, a3, hFirstIndexCard] using RealizedByMaxValuation.of_dist_le2 (SupportingContext.HeightAndValuationLemmas.outer_product_ne_zero a1 hScaledLe) fun p => mul_mem (a2 p.1) (hTagCapacity p.2)
 theorem RealizedByMaxValuation.one2 : RealizedByMaxValuation E fun _ => 1 := ⟨1, 1, one_ne_zero, fun _ => one_mem _, fun O => by simp [maxValuation2]⟩
 theorem RealizedByMaxValuation.pow {f} (h : RealizedByMaxValuation E f) (n : ℕ) : RealizedByMaxValuation E fun O => f O ^ n := by
   induction n with
@@ -142,7 +142,7 @@ theorem RealizedByMaxValuation.opt {a : ι → L} (h : ∀ i, a i ∈ E) : Reali
 end
 
 variable {σ : InfiniteDepthScaling} {ι : Type} [Fintype ι]
-theorem height_bound_option_one (a : ι → σ.Q) : SupportingContext.ContainsSpecialLinear2.ResidueBox σ (fun O => max 1 (maxValuation2 O a)) (σ.indicatorWeight fun o : Option ι => o.elim 1 a) :=
+theorem height_bound_option_one (a : ι → σ.Q) : SupportingContext.HeightAndValuationLemmas.ResidueBox σ (fun O => max 1 (maxValuation2 O a)) (σ.indicatorWeight fun o : Option ι => o.elim 1 a) :=
   ⟨_, inferInstance, _, fun e => one_ne_zero (congrFun e none), fun O => max_valuation_option_one O a, le_rfl⟩
 theorem ratio_mem2 {O : ValuationSubring σ.Q} (h : Over Qbar O) (q : ℚ) : (q : σ.Q) ∈ O := by simpa using h q
 theorem pair_height_le_of_coord_eq_one {x : ι → σ.Q} {i} (h : x i = 1) (j) : σ.indicatorWeight ![1, x j] ≤ σ.indicatorWeight x := by

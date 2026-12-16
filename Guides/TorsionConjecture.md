@@ -486,7 +486,7 @@ the single level $X!$ bounds all CM-fixed torsion.
 
 Write $W_a(R,t)=(t+2)^{E(a,R)}$ for the scale (`scale2` in Lean, unfolded
 in every proof below). The numerical package proved in
-`AckermannGrowthBounds` is the conjunction `NumericalBounds`. Under `ContainsSpecialLinear2 R` it gives the nesting
+`AckermannGrowthBounds` is the conjunction `NumericalBounds`. Under `ScaleAtLeast65536 R` it gives the nesting
 rule $X\le W_b(R,Y)\Rightarrow W_a(R,X)\le W_c(R,Y)$ for $a,b<c$
 ([line 66](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L66-L66)),
 the level identities and $X^n\le W_1(R,X)$ for $n\le R$. It also gives the key existence claim
@@ -494,17 +494,96 @@ the level identities and $X^n\le W_1(R,X)$ for $n\le R$. It also gives the key e
 for every $g$ there is $R$ with `Sc (32(g+1)^2) R` and
 $W_{99}(R,d)\le\mathrm{bound}(g,d)$ for all $d>0$. The file proves all
 three components (`nested_bound_le_higher_level`, `level_bound_properties`,
-`exists_scale_le_bound`) from the imported growth lemmas
+`exists_scale_le_bound`). The first two proofs and the weight bound behind the
+third are traced below. Three of the growth lemmas they use are traced after the weight bound.
+The three components are packaged into one result
 ([lines 134–136](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L134-L136));
 the assembly supplies them as `o.num`, and derives
 $W_{61}(R,d)\le\mathrm{bound}$ and
 $W_1(R,W_{61}(R,d))\le\mathrm{bound}$ from $W_{99}$ by two applications of
 the nesting rule ([intermediate bounds](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L68-L70)).
 
+The nesting proof raises both exponents to the larger level first. Write
+$M=E(\max(a,b),R)$. Monotonicity in the level gives $E(a,R)\le M$ and
+$E(b,R)\le M$, so $X\le W_b(R,Y)$ gives $X+2\le(Y+2)^M+2$. One extra power
+absorbs the added two, since $Y+2\ge2$. Hence
+$W_a(R,X)=(X+2)^{E(a,R)}\le((Y+2)^{M+1})^M=(Y+2)^{(M+1)M}$. The exponent
+product is at most the tower step at $M$, by the weight calculus at height
+two and monotonicity of the tower in its height. That tower step is
+$E(\max(a,b)+1,R)$, which is at most $E(c,R)$ because $\max(a,b)<c$. This
+gives $W_a(R,X)\le W_c(R,Y)$
+([nested_bound_le_higher_level](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L33-L56)).
+
+The level identities are direct exponent comparisons. The scale dominates
+its argument because $X\le X+2\le(X+2)^{E(a,R)}$ and the exponent is at
+least one. Shifting the scale parameter raises the level because the
+exponent functions compose. For $n\le R$, the bound $4^{n^2}X\le W_1(R,X)$
+uses $4\le(X+2)^2$ and $X\le X+2$ to reach the exponent $2n^2+1$. A weight
+construction from $n\le R$ bounds that exponent by $E(1,R)$. The bound
+$X^n\le W_1(R,X)$ uses $X\le X+2$ and $n\le R\le E(1,R)$. For the squared
+bound, $E(1,R)X\le(X+2)^{E(1,R)+1}$ because $E(1,R)$ is below the matching
+power of two. Multiplying two copies of the bound and then squaring gives
+the exponent $4(E(1,R)+1)$. A second weight construction bounds it by $E(2,R)$
+([level_bound_properties](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L58-L90)).
+
+The weight bound turns an allowed construction into an Ackermann bound. If
+$a$ is built from $n$ by the allowed operations at weight $99$, and $n$ is
+large in the stated sense, then $a$ is at most the tower of height $99$ at
+$n$. The tower is at most the fourth Ackermann function at $n+99$. The
+shift $n+99$ is itself at most the fifth Ackermann function at $n$, from
+the closed form at level two and the largeness hypothesis. Monotonicity
+then gives $a\le\mathrm{ack}\,5(\mathrm{ack}\,5\,n)$. The factorial variant
+replaces the inner shift by $z!+999$, using $z\le z!$
+([change_support_weight_bound](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L24-L31)).
+
+Three growth lemmas behind those traces have short proofs of their own.
+Write $\mathrm{tower}(k,x)$ for the height $k$ exponential tower at $x$,
+so $\mathrm{tower}(0,x)=x$ and
+$\mathrm{tower}(k+1,x)=2^{\mathrm{tower}(k,x)}$
+([tower step](../Edition/P/AdditionalResults/I/IteratedExponentialTowerCalculus.lean#L15-L15)).
+
+The tower bound says $\mathrm{tower}(k,x)\le\mathrm{ack}\,4\,(x+k)$ for
+every height $k$ and base $x$. The proof is induction on $k$. At height
+zero the claim is $x\le\mathrm{ack}\,4\,x$, since the fourth Ackermann
+function exceeds its argument. For the step, one more tower level
+exponentiates: $\mathrm{tower}(k+1,x)=2^{\mathrm{tower}(k,x)}$. One more
+Ackermann argument also exponentiates, because
+$\mathrm{ack}\,4\,(x+k+1)=\mathrm{ack}\,3\,(\mathrm{ack}\,4\,(x+k))$ and
+the third level has the closed form $\mathrm{ack}\,3\,m=2^{m+3}-3$. The
+induction hypothesis bounds the exponent on the tower side by the
+exponent on the Ackermann side, and the factor $8$ from the $+3$ absorbs
+the $-3$
+([tower_le_ack_four3](../Edition/P/AdditionalResults/T/TowerAndAckermannComparisons.lean#L40-L49)).
+
+The iterate bound says that $R\le\mathrm{ack}\,5\,x$ implies
+$E(k,R)\le\mathrm{ack}\,5\,(x+2k)$, where $E(0,R)=R$ and
+$E(k+1,R)=\mathrm{tower}(E(k,R),E(k,R))$
+([iterate step](../Edition/P/AdditionalResults/I/IteratedExponentialTowerCalculus.lean#L27-L27)).
+The proof is induction on $k$, and the base case is the hypothesis. For
+the step, the tower bound at height and base $E(k,R)$ gives
+$E(k+1,R)\le\mathrm{ack}\,4\,(2E(k,R))$. Doubling is absorbed by the
+second Ackermann level, whose closed form is $\mathrm{ack}\,2\,m=2m+3$,
+and monotonicity in the level raises that to the fourth level at the
+induction bound. Two extra arguments at the fifth level supply the two
+fourth level layers this needs, since
+$\mathrm{ack}\,5\,(x+2k+2)=\mathrm{ack}\,4\,(\mathrm{ack}\,4\,(\mathrm{ack}\,5\,(x+2k)))$.
+Each iterate therefore costs exactly two arguments
+([iterate_le_ack_five](../Edition/P/AdditionalResults/T/TowerAndAckermannComparisons.lean#L50-L56)).
+
+The shift bound says $n+99\le\mathrm{ack}\,5\,n$ once $n$ is large, where
+large means $65536\le n$
+([largeness](../Edition/P/AdditionalResults/T/TowerBoundReductionHypotheses.lean#L21-L21)).
+Monotonicity in the level gives $\mathrm{ack}\,2\,n\le\mathrm{ack}\,5\,n$,
+and the closed form $\mathrm{ack}\,2\,n=2n+3$ then leaves only
+$n+99\le2n+3$, which the largeness hypothesis settles with room to spare
+([lines 24–28](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L24-L28)).
+The monotonicity facts and the closed forms at levels two and three stay
+cited by statement.
+
 The scale is $R=\mathrm{ack}\,5((\mathrm{ack}\,5(H+99))!+999)$ with
 $H=32(g+1)^2$, chosen in `scale_of_ack_factorial`
 ([lines 92–104](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L92-L104)).
-Its proof first shows `ContainsSpecialLinear2 (ack 5 (H+99))` from the
+Its proof first shows `ScaleAtLeast65536 (ack 5 (H+99))` from the
 computed values $\mathrm{ack}\,4\,0=13$, $\mathrm{ack}\,4\,1=65533$ and
 $\mathrm{ack}\,5\,1=\mathrm{ack}\,4(\mathrm{ack}\,4\,1)$
 ([lines 15–22](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L15-L22)),
@@ -518,7 +597,7 @@ $32(g+1)^2+99\le\mathrm{ack}\,6(g+2)$ is obtained from
 `change_support_weight_bound`: `Le 99 (ack 6 g) (32(g+1)^2+99)` by the
 same combinators from $g\le\mathrm{ack}\,6\,g$, a tower bound
 (`tower_le_ack_four3`), and $n+99\le\mathrm{ack}\,5\,n$ from
-`ack_two` and `ContainsSpecialLinear2`
+`ack_two` and `ScaleAtLeast65536`
 ([lines 24–28](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L24-L28),
 [lines 108–113](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L108-L113)).
 Each further application of $\mathrm{ack}\,5(\mathrm{ack}\,6\,k)=
@@ -535,7 +614,7 @@ where the first inequality is the imported `iterate_le_ack_five` and
 $999+2\cdot99=1197$ matches the factorial step
 ([lines 120–123](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L120-L123)).
 Finally, for $d>0$, $d+2\le\mathrm{ack}\,6(g+9)\cdot d$ because
-`ContainsSpecialLinear2 (ack 6 (g+9))` (unfolded and closed by
+`ScaleAtLeast65536 (ack 6 (g+9))` (unfolded and closed by
 `nlinarith`), and monotonicity in base and exponent gives
 $W_{99}(R,d)=(d+2)^{E(99,R)}\le(\mathrm{ack}\,6(g+9)\cdot d)^{\mathrm{ack}\,6(g+9)}
  =\mathrm{bound}(g,d)$

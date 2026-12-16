@@ -28,11 +28,11 @@ structure Support2 : Prop where
     ∀ k, (∀ i, D.IsAutomorphicForm 3 k fun y => (S.C D).θ 3 y i) → ∃ ζ, flagWeightsSatisfy R ζ ∧ thetaWeightWitness S D k ζ
 def SegmentOutputBound : Prop := AnalyticNumberTheoryInputs.ZetaAndFrobeniusBounds → ∀ S D R (r₀ : ℕ) [Fact r₀.Prime], Top.IsVariableOrZero D → Support2 S D R → 2 < r₀ → r₀ ≤ R → BoundedReductionWitnesses S D (ack 8 R) r₀
 
-def SlotParameterBound : Prop := ∀ (s : TaggedSlotIndex) R, ContainsSpecialLinear2 R → Small2 s.s.L R → ∀ a, ∃ c ≤ A 9 R, rowSchedule (fun h : TangentSymplecticCorrespondence.SupportEquationsHeightBound => h s a) c
-def DomainThetaEmbeddingBounds : Prop := ∀ (s : TaggedSlotIndex) R, ContainsSpecialLinear2 R → Small2 s.s.L R → ∃ c ≤ A 9 R, ∃ r ≤ A 9 R, witnessRelation (fun h : TangentSymplecticCorrespondence.CartanConjugacy => h s) c r
-def DimensionParameterBound : Prop := ∀ d J R, ContainsSpecialLinear2 R → d ≤ R → J ≤ R → ∃ c ≤ A 9 R, rowSchedule (fun h : TangentSymplecticCorrespondence.AlgebraicSeriesCoeffHeightBound => h d J) c
-def RankParameterBound : Prop := ∀ n R, ContainsSpecialLinear2 R → n ≤ R → ∃ c ≤ A 9 R, rowSchedule (fun h : TangentSymplecticCorrespondence.BoundedBadPrimeProduct => h n) c
-def WiringBound : Prop := ∀ n l (H : Transfer4.WeightedLieData n l) (σ : FiniteGrowthAlgebra.Std H) R, ContainsSpecialLinear2 R → Small2 H.L R → ∃ N ≤ A 9 R, rowSchedule (fun h : Wiring2 => h n l H σ) N
+def SlotParameterBound : Prop := ∀ (s : TaggedSlotIndex) R, ScaleAtLeast65536 R → Small2 s.s.L R → ∀ a, ∃ c ≤ A 9 R, rowSchedule (fun h : TangentSymplecticCorrespondence.SupportEquationsHeightBound => h s a) c
+def DomainThetaEmbeddingBounds : Prop := ∀ (s : TaggedSlotIndex) R, ScaleAtLeast65536 R → Small2 s.s.L R → ∃ c ≤ A 9 R, ∃ r ≤ A 9 R, witnessRelation (fun h : TangentSymplecticCorrespondence.CartanConjugacy => h s) c r
+def DimensionParameterBound : Prop := ∀ d J R, ScaleAtLeast65536 R → d ≤ R → J ≤ R → ∃ c ≤ A 9 R, rowSchedule (fun h : TangentSymplecticCorrespondence.AlgebraicSeriesCoeffHeightBound => h d J) c
+def RankParameterBound : Prop := ∀ n R, ScaleAtLeast65536 R → n ≤ R → ∃ c ≤ A 9 R, rowSchedule (fun h : TangentSymplecticCorrespondence.BoundedBadPrimeProduct => h n) c
+def WiringBound : Prop := ∀ n l (H : Transfer4.WeightedLieData n l) (σ : FiniteGrowthAlgebra.Std H) R, ScaleAtLeast65536 R → Small2 H.L R → ∃ N ≤ A 9 R, rowSchedule (fun h : Wiring2 => h n l H σ) N
 def FiniteDegreeReductionBound : Prop := ∀ S D R (a : Top.IsVariableOrZero D) (b : Lie.IsIrreducibleRational D.L), Support2 S D R → ∃ c ≤ A 30 R, rowSchedule (fun h : ResidueBox S => h D a b) c
 
 end PureShimuraBounds2.QuantitativeReduction

@@ -106,7 +106,7 @@ theorem analytic_disc_dim_bound (k1_2 : Siegel2.F.AdjointPairs) (k2 : Siegel2.F.
     exact c
   omega
 
-theorem eq_zero_of_mem_reduce_bot {n : ℕ} {x : Vec2 n ℝ} (a : x ∈ project2 (⊥ : ShiftedBaseIndex n)) : x = 0 :=
+theorem eq_zero_of_mem_reduce_bot {n : ℕ} {x : Vec2 n ℝ} (a : x ∈ project2 (⊥ : RationalSubspace n)) : x = 0 :=
   (Submodule.span_le (p := ⊥)).2 (Set.forall_mem_image.2 (by
     rintro _ rfl; exact funext fun _ => Rat.cast_zero)) a
 
@@ -133,7 +133,7 @@ theorem dim_pos_of_disk_in_subvariety (ch : N.BoundedFrobeniusPrime) (idealUnit 
   exact ⟨γ.1, c.symm⟩
 end
 
-theorem slice_eq (overflow_le_bucket_capacity : F.SpecialLieStructure) {U : ShiftedBaseIndex D.n} {x : Vec2 D.n ℝ} (hU : D.IsAdmissibleExtension U x) (hm : D.hFinMod U x = D.sd x) :
+theorem slice_eq (overflow_le_bucket_capacity : F.SpecialLieStructure) {U : RationalSubspace D.n} {x : Vec2 D.n ℝ} (hU : D.IsAdmissibleExtension U x) (hm : D.hFinMod U x = D.sd x) :
     D.slice (D.partner x) x = D.slice U x := by
   have a := overflow_le_bucket_capacity D _ _ (torsionCompat_of_admissible hU)
   have b := (overflow_le_bucket_capacity D _ _ (torsionCompat_of_admissible a.2.2.2.2.1)).2.2.2.2.2.2.1

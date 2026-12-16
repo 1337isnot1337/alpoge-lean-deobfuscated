@@ -216,7 +216,7 @@ lemma reg2 {T : Submodule ℝ (Vec2 D.n ℝ)} {c : Vec2 D.n ℝ} (m : c ∈ D.X)
   have k : ad D.L ℝ (a + s • b) *ᵥ v = 0 := e.ge (sk v z)
   rw [ad_add, ad_smul, add_mulVec, sk v z, zero_add, smul_mulVec] at k
   exact (smul_eq_zero.1 k).resolve_left s0
-lemma isActiveSlot {𝔱 : ShiftedBaseIndex D.n} {c : Vec2 D.n ℝ} (A : D.IsAdmissibleExtension 𝔱 c) (h : ∀ a, a ∈ 𝔱 ↔ ∀ b ∈ 𝔱, ad D.L ℚ a *ᵥ b = 0) {g : SquareMatrix D.n ℂ} (u : IsUnit g)
+lemma isActiveSlot {𝔱 : RationalSubspace D.n} {c : Vec2 D.n ℝ} (A : D.IsAdmissibleExtension 𝔱 c) (h : ∀ a, a ∈ 𝔱 ↔ ∀ b ∈ 𝔱, ad D.L ℚ a *ᵥ b = 0) {g : SquareMatrix D.n ℂ} (u : IsUnit g)
     (a : harm D.L g) (f : ∀ t ∈ 𝔱, g *ᵥ permutationTags (countable_algebraicClosure_rat t) = permutationTags (countable_algebraicClosure_rat t)) (Q) (i : IsAdmissible14 D Q) (v : Vec2 D.n ℂ) : aeval (g *ᵥ v) Q = aeval v Q := by
   have h' : ∀ y, y ∈ project2 𝔱 ↔ ∀ x ∈ project2 𝔱, ad D.L ℝ x *ᵥ y = 0 := fun y => by
     rw [← mem_realSpan_centralizer_iff, show D.lieCenter 𝔱 = 𝔱 from Submodule.ext fun z => by simp only [mem_centralizer_iff2, h z, ad_mul_vec_antisymm z, neg_eq_zero]]

@@ -15,7 +15,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.C
 open PureShimura2 MixedShimura3 MixedShimura3.MixedDatum MvPolynomial
-open PureShimuraBounds2 (A ContainsSpecialLinear2 isBoundedDatum ReducedFourVertexData LevelFunction MonotoneWithAckermannLowerBound StrongGrowth hxPolar)
+open PureShimuraBounds2 (A ScaleAtLeast65536 isBoundedDatum ReducedFourVertexData LevelFunction MonotoneWithAckermannLowerBound StrongGrowth hxPolar)
 open PureShimuraBounds2.HeightSizeComparisons (V BoundedWittIndex)
 open Siegel2 (CoordinateFamily)
 open GrowthBounds (ComplexDegreeBound TowerZeroBound ComplexFunction)

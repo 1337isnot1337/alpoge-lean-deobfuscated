@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3
 open Siegel2 MixedShimura2 Matrix Complex MvPolynomial
-open GrowthBounds (ContainsSpecialLinear2 E slotDegree)
+open GrowthBounds (ScaleAtLeast65536 E slotDegree)
 open MixedShimura2.Special2 (ComplexSubfield ht logRootDiscriminant2 LaurentPoly isInertConjugate mem_roots_map_of_eval_eq_zero specializationData4 IsPlaneNorm analyticCurvesStayInSpecial DiagonalTorsion smallAdmissibleCorrespondence hasSmallSubSpecial depth4 eq_zero_of_posDef_conj)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
@@ -43,9 +43,9 @@ def CoordinateRelationDegreeBound {A κ : Type} (θ : A → κ → ℂ) (w ω : 
 
 def IsValuationCompatible {σ : Type} (R : ℕ) (S : σ → ℂ) (q : Ideal (MvPolynomial σ ℂ)) : Prop := q.IsPrime ∧ (∀ P ∈ q, eval S P = 0) ∧
   ∀ f : MvPolynomial σ ℤ, FrobeniusProjectiveFiltration.HasPermutationExpansion f R (2 ^ R) → aeval S f = 0 → map (Int.castRingHom ℂ) f ∈ q
-def BoundedRelationPrimeExtension : Prop := ∀ (α β : Type) [Fintype α] [Fintype β] (R : ℕ), ContainsSpecialLinear2 R → Fintype.card α ≤ R → Fintype.card β ≤ R →
+def BoundedRelationPrimeExtension : Prop := ∀ (α β : Type) [Fintype α] [Fintype β] (R : ℕ), ScaleAtLeast65536 R → Fintype.card α ≤ R → Fintype.card β ≤ R →
   ∀ (a : α → ℂ) (b : β → ℂ) q', IsValuationCompatible (E 2 R) a q' → ∃ q, IsValuationCompatible R (Sum.elim a b) q ∧ ∀ P, rename Sum.inl P ∈ q ↔ P ∈ q'
-def LinearDescentOfTrivialTorsionFiber : Prop := ∀ (α β γ : Type) [Fintype α] [Fintype β] [Fintype γ] (R : ℕ), ContainsSpecialLinear2 R → Fintype.card α ≤ R →
+def LinearDescentOfTrivialTorsionFiber : Prop := ∀ (α β γ : Type) [Fintype α] [Fintype β] [Fintype γ] (R : ℕ), ScaleAtLeast65536 R → Fintype.card α ≤ R →
   Fintype.card β ≤ R → Fintype.card γ ≤ R → ∀ (a : α → ℂ) (b : β → ℂ) (e : γ → β) d (H : ℝ), RelationInput a d H →
   (∀ q, IsValuationCompatible R (Sum.elim a b) q → (∀ i, X (.inl i) - C (a i) ∈ q) → ∀ j, X (.inr (e j)) - C (b (e j)) ∈ q) →
     RelationInput (Sum.elim a (b ∘ e)) (E 4 R * d) (E 4 R * (H + 1))
@@ -125,7 +125,7 @@ end
 def FinitenessFromHeightBounds : Prop := ForAllBoundedModels2 9 fun g r _ _ D R => PolynomialKernelTestBound (siegelBlockMatrices g r) D.θ D.toFamily2 D.KernelTestBounds R (E (600 * ((g + r) ^ 2 + 2)) R)
 def PointBoundsFromAuxiliaryInputs : Prop := BoundedRelationPrimeExtension → LinearDescentOfTrivialTorsionFiber → BoundedThetaChartEquations → LiftedCountingEstimates → levelFromHeightBound → LiftedSourceBounds → BoundedLieDecomposition → BoundedLieCorrespondenceEquations → FinitenessFromHeightBounds
 def BoundedFormProperty : Prop := ∀ (A κ : Type) [Fintype κ] (X : Set A) (θ : A → κ → ℂ) 𝒯 SpecialSet2 sp KernelTestBounds ζ (R c : ℕ), F.ImportedModel X θ 𝒯 →
-  F.Spec X θ SpecialSet2 sp KernelTestBounds ζ → ContainsSpecialLinear2 R → Fintype.card κ ≤ R → R ≤ c → KernelTestBounds X c → (∀ S, SpecialSet2 S → ∃ N, KernelTestBounds S N) →
+  F.Spec X θ SpecialSet2 sp KernelTestBounds ζ → ScaleAtLeast65536 R → Fintype.card κ ≤ R → R ≤ c → KernelTestBounds X c → (∀ S, SpecialSet2 S → ∃ N, KernelTestBounds S N) →
   (∀ S N N', N ≤ N' → KernelTestBounds S N → KernelTestBounds S N') → (∀ N, {S | SpecialSet2 S ∧ KernelTestBounds S N}.ncard ≤ (N + 2) ^ c ∧
     ∀ S, SpecialSet2 S → KernelTestBounds S N → CoordinateRelationDegreeBound θ (F.dim X (F.coordForm θ) S) ((N + 2) ^ c) S) →
   PolynomialKernelTestBound X θ sp KernelTestBounds (E 1 R) c → OptimalSubvarietyBounds2 X θ SpecialSet2 KernelTestBounds R (E 3 c)

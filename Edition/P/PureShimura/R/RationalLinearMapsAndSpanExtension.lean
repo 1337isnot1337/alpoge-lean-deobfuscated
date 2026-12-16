@@ -12,7 +12,7 @@ namespace PureShimura2.LinearGroup.ResidueSubspaceFamily
 open Matrix HermitianTransfer.B Module
 open Siegel2 (MatrixFamily CoordinateFamily SymplecticIndex SubFamily IsInfinitesimallySymplectic siegelProof hcLe2 intToRat toR CongruentMod)
 variable {n n' : ℕ}
-theorem injOn_iff_finrank_le_map (f : Vec2 n ℚ →ₗ[ℚ] Vec2 n' ℚ) (U : ShiftedBaseIndex n) : Set.InjOn f U ↔ finrank ℚ U ≤ finrank ℚ (U.map f) := by
+theorem injOn_iff_finrank_le_map (f : Vec2 n ℚ →ₗ[ℚ] Vec2 n' ℚ) (U : RationalSubspace n) : Set.InjOn f U ↔ finrank ℚ U ≤ finrank ℚ (U.map f) := by
   have := (f.domRestrict U).finrank_range_add_finrank_ker
   rw [LinearMap.range_domRestrict] at this
   rw [Set.injOn_iff_injective]
@@ -24,7 +24,7 @@ theorem rat_cast_mulVec_real (α : Matrix (Fin n') (Fin n) ℚ) (x : Vec2 n ℚ)
 theorem intCast_mulVec_eq_smul_mulVec {A : Matrix (Fin n') (Fin n) ℤ} {α : Matrix (Fin n') (Fin n) ℚ} {d : ℚ} (e : A.map (Int.cast : ℤ → ℚ) = d • α)
     (a : Vec2 n ℤ) : matrixCentralizer (A *ᵥ a) = d • α *ᵥ matrixCentralizer a :=
   (funext ((Int.castRingHom ℚ).map_mulVec A a)).trans ((congrArg (· *ᵥ matrixCentralizer a) e).trans (smul_mulVec _ _ _))
-theorem eq_on_span_of_eq_on {V : Type} [AddCommGroup V] [Module ℝ V] {U : ShiftedBaseIndex n} {f f' : Vec2 n ℝ →ₗ[ℝ] V} (h : ∀ x ∈ U, f (countable_algebraicClosure_rat x) = f' (countable_algebraicClosure_rat x))
+theorem eq_on_span_of_eq_on {V : Type} [AddCommGroup V] [Module ℝ V] {U : RationalSubspace n} {f f' : Vec2 n ℝ →ₗ[ℝ] V} (h : ∀ x ∈ U, f (countable_algebraicClosure_rat x) = f' (countable_algebraicClosure_rat x))
     {z} (m : z ∈ project2 U) : f z = f' z := LinearMap.eqOn_span' (Set.forall_mem_image.2 h) m
 
 theorem torsion_card_eq_of_base_change : SiegelPairingReduction := by

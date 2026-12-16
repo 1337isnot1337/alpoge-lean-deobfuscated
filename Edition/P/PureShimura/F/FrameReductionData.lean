@@ -50,7 +50,7 @@ theorem congr_four_iff {n : ℕ} {x : SquareMatrix n ℤ} : sameValueAt 4 x 1 �
   choose z hz using h
   exact ⟨of z, eq_add_of_sub_eq' (Matrix.ext fun a b => by rw [hz]; simp)⟩
 
-variable {U : ShiftedBaseIndex D.n} {y : Vec2 D.n ℝ} {Y : ℝ}
+variable {U : RationalSubspace D.n} {y : Vec2 D.n ℝ} {Y : ℝ}
 theorem map_arithmeticAction2 (γ : D.level2 3) (h : D.TorsionMatrixCompatibility U y) : D.TorsionMatrixCompatibility (U.map (castMap2 γ.1).mulVecLin) (act2 γ.1 y) ∧
     D.partner (act2 γ.1 y) = (D.partner y).map (castMap2 γ.1).mulVecLin ∧ (D.IsMinimalLie U y → D.IsMinimalLie (U.map (castMap2 γ.1).mulVecLin) (act2 γ.1 y)) := by
   have := L.lie_domain_transport_by_isomorphism2 D D _ U y ((L.canonical_heights_holds3 D 3).2 _ (isAut_unipotent_real γ)) h

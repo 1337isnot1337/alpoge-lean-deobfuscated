@@ -12,7 +12,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 noncomputable section
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
-theorem MixedShimura2.hCoordBounds.lie_algebra_size_at_most_of_tower_le (l : MixedShimura2.auxiliaryForms) {g r R : ℕ} (hB : GrowthBounds.ContainsSpecialLinear2 R) (hg : g ≤ R) (hr : r ≤ R) {𝔭 : Siegel2.Lie (g + r)} (h : ∀ A, A ∈ 𝔭 ↔ MixedShimura2.IsParabolicInfinitesimal A)
+theorem MixedShimura2.hCoordBounds.lie_algebra_size_at_most_of_tower_le (l : MixedShimura2.auxiliaryForms) {g r R : ℕ} (hB : GrowthBounds.ScaleAtLeast65536 R) (hg : g ≤ R) (hr : r ≤ R) {𝔭 : Siegel2.Lie (g + r)} (h : ∀ A, A ∈ 𝔭 ↔ MixedShimura2.IsParabolicInfinitesimal A)
     {N : ℕ} (n : GrowthBounds.E 9 R ≤ N) : MixedShimura2.SizeAtMost2 𝔭 N := by
   obtain ⟨f, pf, hf⟩ := inter_parabolic_bounded l.hML2 _ (dimension_bounds_of_tower hB hg hr le_rfl) (𝔭 := 𝔭.toSubmodule) h
   have := hf ⊤ 0 ⟨∅, fun _ h => h.elim, fun x => ⟨fun _ _ h => h.elim, fun _ => trivial⟩⟩
@@ -21,7 +21,7 @@ theorem MixedShimura2.hCoordBounds.lie_algebra_size_at_most_of_tower_le (l : Mix
 namespace ShimuraComponentBounds.BoundedDatumAssembly
 open PureShimura2 MixedShimura3 MixedShimura3.ThetaConjugacy MixedShimura3.MixedDatum Matrix
 open Siegel2 (NonzeroScalarProportional)
-open PureShimuraBounds2 (ContainsSpecialLinear2 MonotoneWithAckermannLowerBound coeffBound2 isBoundedDatum hxPolar)
+open PureShimuraBounds2 (ScaleAtLeast65536 MonotoneWithAckermannLowerBound coeffBound2 isBoundedDatum hxPolar)
 variable {F : ℕ → ℕ} {S : Scheme2}
 theorem isBoundedDatum_mono4 {D : Datum2} {R R' : ℕ} (h : isBoundedDatum D R) (l : R ≤ R') : isBoundedDatum D R' :=
   ⟨h.1.trans l, ⟨h.2.1.1.trans l, fun i j k => (h.2.1.2 i j k).trans (Int.ofNat_le.2 l)⟩, fun j => PureShimuraBounds2.AlgebraicHeight.alg_bound_mono (h.2.2 j) l⟩

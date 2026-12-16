@@ -170,9 +170,9 @@ theorem generalPosition_smul (g : boundedSubgroup o) (h : GeneralPosition2 D M �
   have k : ∀ {P P' : SquareMatrix D.n ℚ → Prop}, HasBoundedDenominators (l := l) {α ∈ boundedTwistedSet D M ε | P α} → (∀ u : boundedSubgroup o, P' u.1.1 → P (g⁻¹ * u * g).1.1) →
       HasBoundedDenominators (l := l) {α ∈ boundedTwistedSet D M ε | P' α} := fun b c => let ⟨r, b⟩ := (boundedStepSet_iff_normBall (o := o)).1 b
     (boundedStepSet_iff_normBall (o := o)).2 ⟨_, fun u p => by simpa [mul_assoc] using mul_mem_normBall_add (mul_mem_normBall_add e (b _ (c u p))) (inv_mem_centralizer e)⟩
-  have mm : ∀ (u v : boundedSubgroup o) (U : ShiftedBaseIndex D.n), U.map (u * v).1.1.mulVecLin = (U.map v.1.1.mulVecLin).map u.1.1.mulVecLin := fun u v U => by
+  have mm : ∀ (u v : boundedSubgroup o) (U : RationalSubspace D.n), U.map (u * v).1.1.mulVecLin = (U.map v.1.1.mulVecLin).map u.1.1.mulVecLin := fun u v U => by
     rw [← Submodule.map_comp, ← mulVecLin_mul]; rfl
-  have m1 : ∀ U : ShiftedBaseIndex D.n, U.map (1 : boundedSubgroup o).1.1.mulVecLin = U := fun U => by
+  have m1 : ∀ U : RationalSubspace D.n, U.map (1 : boundedSubgroup o).1.1.mulVecLin = U := fun U => by
     rw [show (1 : boundedSubgroup o).1.1 = 1 from rfl, mulVecLin_one, Submodule.map_id]
   refine ⟨mapsTo2 (first_joint_of_inputs g) h.1, k h.2.1 fun u (p : u • g • y = g • y) => show (g⁻¹ * u * g) • y = y by simp [mul_smul, p],
     fun U t u v => k (h.2.2 (U.map g⁻¹.1.1.mulVecLin) ?_ (fun z => u ?_) fun z => v ?_) fun w p => ?_⟩

@@ -79,7 +79,7 @@ theorem exists_local_uniformization_at_point (a : OptimalSubvarietyInputs) (y : 
     simp only [nonvanishingLocus, Set.mem_ofPred, Finset.prod_ne_zero_iff, Finset.mem_product, stateAt, mul_ne_zero_iff]
     exact ⟨fun m => ⟨⟨m.1.1, fun k i => (m.2 (k, c₀.2) ⟨i, c2⟩).1⟩, m.1.2, fun k i => (m.2 (c₀.1, k) ⟨c1, i⟩).2⟩,
       fun m => ⟨⟨m.1.1, m.2.1⟩, fun k i => ⟨m.1.2 _ i.1, m.2.2 _ i.2⟩⟩⟩
-  have hOptimalWitness : MixedShimura2.AnalyticUniformization.ContainsSpecialLinear2 packing supportFirst := ⟨(blockSumEmbedding.off _ hpMem11.1).1.imp fun T i => ⟨i.1, fun k j => (u₁ _).2 (Finset.prod_ne_zero_iff.1 i.2 k j)⟩,
+  have hOptimalWitness : MixedShimura2.AnalyticUniformization.CoversThetaIndices packing supportFirst := ⟨(blockSumEmbedding.off _ hpMem11.1).1.imp fun T i => ⟨i.1, fun k j => (u₁ _).2 (Finset.prod_ne_zero_iff.1 i.2 k j)⟩,
     fun o => ((blockSumEmbedding.off _ hpMem11.1).2 o).imp fun k => (u₁ _).2⟩
   obtain ⟨U₁, i₁, mu, -⟩ := (anchor.hom_isSaturated_mono g r M c packing hRelation3).2 _ hOptimalWitness _ c1
   obtain ⟨C, hC⟩ := y.chartBound_scale B.D

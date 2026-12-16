@@ -48,7 +48,7 @@ theorem exists_generic_element {ι M : Type} [Fintype ι] [AddCommGroup M] [Modu
   rw [k, k, (φ.isNilRegular_iff_natTrailingDegree_charpoly_eq_nilRank t).1 c2]
   exact φ.nilRank_le_natTrailingDegree_charpoly _
 
-variable {D : Datum2} {U V W 𝔱 : ShiftedBaseIndex D.n} {x y : Vec2 D.n ℝ} {e : SquareMatrix D.n ℂ}
+variable {D : Datum2} {U V W 𝔱 : RationalSubspace D.n} {x y : Vec2 D.n ℝ} {e : SquareMatrix D.n ℂ}
 theorem complexify_mem_iff {a : Vec2 D.n ℚ} : hLowBound3 D.n a ∈ degreeBlock W ↔ a ∈ W := ⟨fun h => cast_mem_realSpan_iff.1 (mem_real_span_iff_rho_add_central.2 fun φ => by
   rw [ratToComplex_eq_ofReal] at h; exact mem_rationalSpan_iff_forall_functional.1 h (φ.comp (reCLM.toLinearMap.restrictScalars ℚ))), mem_degreeBlock2⟩
 theorem lie_eq_zero_of_lie_lie_eq_zero (h : x ∈ D.X) {a : Vec2 D.n ℚ} (u : IsKilledByAd D x a) {z} (k : monoElt D.L (hLowBound3 D.n a) (monoElt D.L (hLowBound3 D.n a) z) = 0) :
@@ -83,7 +83,7 @@ theorem height_bound_of_offdiag (h : x ∈ D.X) (m : x ∈ project2 𝔱) (h1 : 
   ⟨fun t u => ⟨bracket_mem_complexSpan h1 t u, fun _ v => forall_mem_degreeBlock (S := ⊥) (mem_complexify_centralizer_iff.1 (degreeBlock_mono2 h2 v)) t u⟩, fun _ u k => degreeBlock_mono2 h3 (complexSpan_inf.ge
     ⟨u, mem_complexify_centralizer_iff.2 fun t v => lie_eq_zero_of_lie_lie_eq_zero h (mem_realSpan_centralizer_iff.1 (cast_mem_realSpan (h2 v)) x m) (k _ (mem_degreeBlock2 v))⟩)⟩
 theorem lo_top_of_self_centralizing (h : x ∈ D.X) (m : x ∈ project2 𝔱) (h2 : 𝔱 ≤ D.lieCenter 𝔱) (h3 : ⊤ ⊓ D.lieCenter 𝔱 ≤ 𝔱) : IsCartanLike D.L ⊤ (degreeBlock 𝔱) :=
-  (eq_top_iff.2 fun x _ => Top.U.mem_degreeBlock_top x : degreeBlock (⊤ : ShiftedBaseIndex D.n) = ⊤) ▸ height_bound_of_offdiag h m (fun _ _ _ _ => trivial) h2 h3
+  (eq_top_iff.2 fun x _ => Top.U.mem_degreeBlock_top x : degreeBlock (⊤ : RationalSubspace D.n) = ⊤) ▸ height_bound_of_offdiag h m (fun _ _ _ _ => trivial) h2 h3
 theorem mem_span_endomorphism_algebra {X : SquareMatrix D.n ℂ} (h : X ∈ adCentralizer D.L ℂ) : X ∈ Submodule.span ℂ (hMem8 '' PureShimura2.W.boundedIntegralGeneratorData D) := by
   let r := fun (K : Type) [Field K] => (⟨⟨fun v => of fun i j => v (finProdFinEquiv (i, j)), fun _ _ => rfl⟩, fun _ _ => rfl⟩ :
     Vec2 (D.n * D.n) K →ₗ[K] SquareMatrix D.n K)

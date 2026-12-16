@@ -29,7 +29,7 @@ theorem relative_bound_coordinate_pairs {α : Type} [FiniteCoords ℂ α] [Finty
 
 set_option synthInstance.maxSize 9999 in
 set_option synthInstance.maxHeartbeats 200000 in
-theorem isAlgebraicOverCoords_ratio [Fintype κ] [Fintype κ'] {F : ℕ → ℕ} (r1 : AlgRelTransitivity F) (b : ContainsSpecialLinear2 R) (l : A 1 R ≤ R') {n k : ℕ} (n1 : Fintype.card κ ≤ R)
+theorem isAlgebraicOverCoords_ratio [Fintype κ] [Fintype κ'] {F : ℕ → ℕ} (r1 : AlgRelTransitivity F) (b : ScaleAtLeast65536 R) (l : A 1 R ≤ R') {n k : ℕ} (n1 : Fintype.card κ ≤ R)
     (neg_one_zpow_mul_self3 : Fintype.card κ' ≤ R) (hSubLe7 : n ≤ R) (hPeriod2 : k ≤ R) {P : MvPolynomial κ ℂ} {P' : MvPolynomial κ' ℂ} (p : productCoeff R P) (p' : productCoeff R P')
     {w : κ → ℂ} {w' : κ' → ℂ} {δ c : ℂ} (h : firstRadius ℂ R' w w') (h' : firstRadius ℂ R' w δ) (i : κ) (j : κ') (z : eval w' P' * w i ^ (k * (n + 1)) ≠ 0)
     (e : c * (eval w' P' * w i ^ (k * (n + 1))) = δ * eval w P * w' j) : firstRadius ℂ (F R') w c := by
@@ -46,7 +46,7 @@ theorem isAlgebraicOverCoords_ratio [Fintype κ] [Fintype κ'] {F : ℕ → ℕ}
 
 section
 variable [Fintype κ] [Fintype κ'] [Fintype ρ] [Fintype ρ'] {G : (ρ → ℂ) × (ρ' → ℂ) → Prop} {Y : (κ' → ℂ) → Prop} {ι' : Φ' → ρ' → κ'}
-  {l : κ'} {w' : κ' → ℂ} (b : ContainsSpecialLinear2 R) (neg_one_zpow_mul_self3 : Fintype.card κ' ≤ R) (hSubLe7 : Fintype.card ρ ≤ R) (hPeriod2 : Fintype.card ρ' ≤ R) (g : coeffBound2 R G) (y : coeffBound2 R Y)
+  {l : κ'} {w' : κ' → ℂ} (b : ScaleAtLeast65536 R) (neg_one_zpow_mul_self3 : Fintype.card κ' ≤ R) (hSubLe7 : Fintype.card ρ ≤ R) (hPeriod2 : Fintype.card ρ' ≤ R) (g : coeffBound2 R G) (y : coeffBound2 R Y)
 include b neg_one_zpow_mul_self3 hSubLe7 hPeriod2 g y
 
 set_option synthInstance.maxSize 9999 in
@@ -174,7 +174,7 @@ theorem hom_comp2 (h : D.Hom D' α) (h' : D'.Hom D'' β) : D.Hom D'' (β * α) :
 theorem squareZeroMap (h : D.Hom D' α) : SymplecticGrowth D D' α 0 := by
   refine ⟨h.1, ⟨by ext i j; simp [ad, Matrix.mul_apply], le_bot_iff.1 (Submodule.span_le.2 ?_)⟩, fun y k => Set.mem_of_eq_of_mem (add_zero _) (h.2 y k)⟩
   rintro _ ⟨x, -, y, h, rfl⟩
-  have k : ∀ x, ∀ z ∈ (⊥ : ShiftedBaseIndex D'.n), ad D'.L ℚ x *ᵥ z ∈ (⊥ : ShiftedBaseIndex D'.n) := fun x z u => by
+  have k : ∀ x, ∀ z ∈ (⊥ : RationalSubspace D'.n), ad D'.L ℚ x *ᵥ z ∈ (⊥ : RationalSubspace D'.n) := fun x z u => by
     rw [(Submodule.mem_bot ℚ).1 u, mulVec_zero]; exact zero_mem _
   exact k x y ((show D'.partner 0 ≤ ⊥ from sInf_le ⟨fun x _ => k x, zero_mem _⟩) h)
 theorem exists_preimage {T : AuxiliaryBounds} (o : TorsionExponents T D) {d : ℕ} (h : IsBoundedIsogeny D D' d α) {y : Vec2 D'.n ℝ} (k : y ∈ D'.X) : ∃ x, translateWitt α (o.pr x) = y := by
@@ -185,7 +185,7 @@ theorem projection_smul {T : AuxiliaryBounds} (o : TorsionExponents T D) (t : �
 end
 
 abbrev D_one_pos : Datum2 := ⟨0, ⟨0, (·.elim0), (·.elim0)⟩, 0, Subsingleton.elim _ _, (congrArg PosDef (Matrix.ext (·.elim0))).mp PosDef.one⟩
-theorem zero_domain_bound (b : ContainsSpecialLinear2 R) : isBoundedDatum D_one_pos R := ⟨b, ⟨Nat.zero_le _, (·.elim0)⟩, (·.1.elim0)⟩
+theorem zero_domain_bound (b : ScaleAtLeast65536 R) : isBoundedDatum D_one_pos R := ⟨b, ⟨Nat.zero_le _, (·.elim0)⟩, (·.1.elim0)⟩
 
 variable {F : ℕ → ℕ} {S : Scheme2}
 theorem point2 (N : ExplicitInequalities2 F S) {D : Datum2} {M : ℕ} {y : Vec2 D.n ℝ} (s : isBoundedDatum D R) (l : logT M R) (c : D.IsSpecialPoint y) (a : hasBoundedCoords ℝ R y) :
@@ -199,7 +199,7 @@ theorem point2 (N : ExplicitInequalities2 F S) {D : Datum2} {M : ℕ} {y : Vec2 
   exact ⟨s, s0, by simp only [e]⟩
 
 theorem theta_ratio_bounds (g : MonotoneWithAckermannLowerBound F) (N : ExplicitInequalities2 F S) : ThetaRatioBounded (hxPolar F) S := fun D M R y s l c a i j => by
-  have b : ContainsSpecialLinear2 (F R) := le_trans s.1 (A_le2 g 0 R)
+  have b : ScaleAtLeast65536 (F R) := le_trans s.1 (A_le2 g 0 R)
   obtain z | z := eq_or_ne ((S.C D).θ M y j) 0
   · rw [z, div_zero]; exact bounded_zero3 ((eq_zero_of_zsmul_eq_zero b).trans (smul_up_eq_self g 1))
   obtain ⟨G, g1, g2, hComp10⟩ := point2 N s l c a
@@ -217,7 +217,7 @@ theorem hEqOn (g : MonotoneWithAckermannLowerBound F) (N : ExplicitInequalities2
   obtain ⟨a, e, v, -⟩ := h.is.hVertical
   obtain ⟨ι, v1, v2⟩ := exists_reindex_translation (θ := fun x => (S.C D').θ M (translateWitt α (o.pr x))) e v
   have l1 : R ≤ F R := A_le2 g 0 R
-  have b : ContainsSpecialLinear2 (F R) := le_trans s'.1 l1
+  have b : ScaleAtLeast65536 (F R) := le_trans s'.1 l1
   have n := (Fintype.card_fin _).trans_le (N.nm D' M R s' lv).r
   refine ⟨fun D'' β M' m' γ η h' sq eq j => ?_, fun y c al => ?_⟩
   · obtain ⟨-, s'', hSz, ms', d', hk'⟩ := h'.sz

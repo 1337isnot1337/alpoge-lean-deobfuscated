@@ -9,9 +9,9 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.hBetaLe5.WronskianPowerBounds
 open PureShimura2 Matrix MvPolynomial Filter Topology hLtMulDivSucc.K
-open W (expTwoPiIDeriv reindexRat posDef_succ_smul_sub_of_form_le)
+open W (domainComplexDimension reindexRat posDef_succ_smul_sub_of_form_le)
 open scaleFactor5 (isChartAnalyticAt)
-variable {D : Datum2} {σ κ : Type} {M w r j k d : ℕ} {β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D) → ℂ} {y : Vec2 D.n ℝ}
+variable {D : Datum2} {σ κ : Type} {M w r j k d : ℕ} {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (domainComplexDimension D) → ℂ} {y : Vec2 D.n ℝ}
   {u : Vec2 D.n ℝ → σ → ℂ} {η : Vec2 D.n ℝ → Fin r → ℂ} {P : MvPolynomial σ ℂ} {f g : Vec2 D.n ℝ → ℂ}
 variable (c : complementDigitSum D β cd)
 include c
@@ -32,7 +32,7 @@ theorem theta_tangent_eq_zero_of_proportional (hDistLe6 : ThetaBaseExistence) (M
     rw [this, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
     exact congrArg₂ (· + ·) (by rw [Fin.cons_zero]; ring) (Finset.sum_congr rfl fun a _ => by rw [Fin.cons_succ]; ring)
   suffices t : Fin.tail ξ = 0 by
-    have t' : ∀ a : Fin (expTwoPiIDeriv D), ξ a.succ = 0 := congrFun t
+    have t' : ∀ a : Fin (domainComplexDimension D), ξ a.succ = 0 := congrFun t
     exact funext (Fin.cases (by simpa [t', n, hFull.1.ne'] using e o) t')
   by_contra t
   obtain ⟨ε, e0, e1⟩ := Metric.eventually_nhds_iff_ball.1 (Tendsto.eventually (f := fun s : ℂ => cd y + s • Fin.tail ξ)

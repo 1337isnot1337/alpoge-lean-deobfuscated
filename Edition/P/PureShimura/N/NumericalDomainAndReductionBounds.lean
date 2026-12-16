@@ -32,7 +32,7 @@ def NumericalDomainBounds : Prop := uniformInDimension (degree19 := (PureShimura
 theorem NumericalDomainBounds.to_combined_input : NumericalDomainBounds  → NumericalBounds  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance NumericalDomainBounds.coe : Coe (NumericalDomainBounds ) (NumericalBounds ) := ⟨NumericalDomainBounds.to_combined_input⟩
-def LocalChartExistence : Prop := uniformInDimension (degree19 := (PureShimuraBounds2.WeightedTensor.affineLineGrading 8)) (Sₜ := PureShimuraBounds2.WeightedTensor.KernelTestBounds.top) fun c D => ∀ t y, IsAdmissible14 D t y → ∃ d ≤ expTwoPiIDeriv D, (t = 1 → d = expTwoPiIDeriv D) ∧ ∃ β χ, LocalAlgebraicChart c D t y (d := d) β χ
+def LocalChartExistence : Prop := uniformInDimension (degree19 := (PureShimuraBounds2.WeightedTensor.affineLineGrading 8)) (Sₜ := PureShimuraBounds2.WeightedTensor.KernelTestBounds.top) fun c D => ∀ t y, IsAdmissible14 D t y → ∃ d ≤ domainComplexDimension D, (t = 1 → d = domainComplexDimension D) ∧ ∃ β χ, LocalAlgebraicChart c D t y (d := d) β χ
 theorem LocalChartExistence.to_combined_input : LocalChartExistence  → RankStatement  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance LocalChartExistence.coe : Coe (LocalChartExistence ) (RankStatement ) := ⟨LocalChartExistence.to_combined_input⟩

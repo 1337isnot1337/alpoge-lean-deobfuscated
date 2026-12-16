@@ -648,7 +648,7 @@ open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result
 open scoped Kronecker
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
-theorem conjugated_dichotomy (height_bound_of_growth_and_placement : TwistedOrbitSpanGenerators) (gp : CongruenceDichotomy) (g c₁ c₂ R₀ : ℕ) (hR : GrowthBounds.ContainsSpecialLinear2 R₀) (hg₀ : g ≤ R₀) (b₁ : c₁ ≤ GrowthBounds.E 4 R₀)
+theorem conjugated_dichotomy (height_bound_of_growth_and_placement : TwistedOrbitSpanGenerators) (gp : CongruenceDichotomy) (g c₁ c₂ R₀ : ℕ) (hR : GrowthBounds.ScaleAtLeast65536 R₀) (hg₀ : g ≤ R₀) (b₁ : c₁ ≤ GrowthBounds.E 4 R₀)
     (b₂ : c₂ ≤ GrowthBounds.E 4 R₀) : ∃ c : ℕ, c ≤ GrowthBounds.E 5 R₀ ∧ ∀ (G : Type) [Group G] (σ σ' : G →* SubFamily g) (A : Set G)
     (y : TensorMatrix g ℤ) (Y : ℝ) (K m : ℕ), Submonoid.closure A = ⊤ → (∀ γ, CongruentMod 4 (σ γ).1 1) → (∀ γ, CongruentMod 4 (σ' γ).1 1) →
     2 ≤ Y → 2 ≤ Real.exp Y ^ c₁ → Control (Real.exp Y ^ c₁) y → TaggedSlotIndex σ A (Real.exp Y ^ c₁) → TaggedSlotIndex σ' A (Real.exp Y ^ c₁) → 0 < m →
@@ -706,7 +706,7 @@ theorem conjugated_dichotomy (height_bound_of_growth_and_placement : TwistedOrbi
     exact add_le_add (le_mul_of_one_le_right (by positivity) h2) (mul_le_mul_of_nonneg_left h1 (by positivity))
   · refine (level7 l hl (fun k => hd (k.mul_left _)) (AddMonoidHom.mulRight v - AddMonoidHom.mulLeft v')).elim
       (fun k => (hd ((h k).mul_right _)).elim) (has_small_quotient_mono (fun _ k => k) (by omega))
-theorem explicit_elimination_assembly (en : SmallCoreStatement) (hNormSmul : CommonBoundedLieSubalgebra) (g c₀ R₀ : ℕ) (hR : GrowthBounds.ContainsSpecialLinear2 R₀) (hg₀ : g ≤ R₀) (hC0Le : c₀ ≤ R₀) :
+theorem explicit_elimination_assembly (en : SmallCoreStatement) (hNormSmul : CommonBoundedLieSubalgebra) (g c₀ R₀ : ℕ) (hR : GrowthBounds.ScaleAtLeast65536 R₀) (hg₀ : g ≤ R₀) (hC0Le : c₀ ≤ R₀) :
     ∃ c : ℕ, c ≤ GrowthBounds.E 5 R₀ ∧ ∀ (G : Type) [Group G] (ρ : Bool → G →* SubFamily g) 𝒯 A a τ₀ (Y : ℝ),
     TaggedIndex c₀ ρ 𝒯 A a τ₀ Y → Control (Real.exp Y) (hcLe2 (τ₀ false)) → ∀ s ∈ 𝒯, ∀ 𝔥, IsSubalgebraAdmissible 𝔥 (s false) →
     Core (ρ false) 𝔥 (s false) → Small2 (s false) (Y ^ c) := by

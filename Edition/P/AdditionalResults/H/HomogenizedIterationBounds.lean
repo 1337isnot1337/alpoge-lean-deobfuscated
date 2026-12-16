@@ -212,7 +212,7 @@ theorem frameEquations {g M b : ℕ} (hq : ∀ T, T ∈ admissibleFamilies g M �
   · rintro _ ⟨τ, hτ, rfl⟩
     exact (ev _ f).trans (h2 τ hτ.1 hτ.2 f hf)
 
-theorem discriminant_estimates_le_bound {b x : ℕ} {f : ℕ → ℕ} (hb : ContainsSpecialLinear2 b) (hn : n ≤ b) (f1 : Monotone f) (f2 : ∀ x, x ≤ f x) (hx : b ≤ x) :
+theorem discriminant_estimates_le_bound {b x : ℕ} {f : ℕ → ℕ} (hb : ScaleAtLeast65536 b) (hn : n ≤ b) (f1 : Monotone f) (f2 : ∀ x, x ≤ f x) (hx : b ≤ x) :
     ((fun e => f e ^ 2 ^ (n + 5))^[n + 1] x) ^ (n + 1) ^ 2 ≤ (fun e => E 1 (f e))^[b + 2] x := by
   have m := Function.monotone_iterate_of_id_le (f := fun e => E 1 (f e)) fun e => (f2 e).trans (le_E 1 _)
   have h0 : ∀ k, b ≤ f ((fun e => E 1 (f e))^[k] x) := fun k => hx.trans ((m (Nat.zero_le k) x).trans (f2 _))

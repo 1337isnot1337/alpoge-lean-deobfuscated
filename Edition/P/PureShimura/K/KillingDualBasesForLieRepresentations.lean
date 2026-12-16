@@ -12,7 +12,7 @@ namespace PureShimura2.HasPermutationExpansion
 open Matrix Complex PureShimura2.L PureShimura2.BinaryPolynomial2 Polynomial
 open Lie (monoElt)
 open scoped ComplexOrder
-variable {D : Datum2} {y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n}
+variable {D : Datum2} {y : Vec2 D.n ℝ} {U : RationalSubspace D.n}
 theorem ratCast_mulVec_cast {a b : Type} [Fintype b] (K : Type) [Field K] [CharZero K] (p : Matrix a b ℚ) (x : b → ℚ) :
     mul_le_shifted_ack_pow K p *ᵥ (fun i => (x i : K)) = fun i => ((p *ᵥ x) i : K) := funext fun i => ((Rat.castHom K).map_mulVec p x i).symm
 theorem killingMatrix_eq_cast (K : Type) [Field K] [CharZero K] : killingMatrix2 D.L K = mul_le_shifted_ack_pow K (killingMatrix2 D.L ℚ) := by ext; simp [killingMatrix2]
@@ -44,7 +44,7 @@ theorem exists_complex_dual_basis2 (t : D.TorsionMatrixCompatibility U y) : ∃ 
     ⟨?_, e _ (cast_mem_realSpan m)⟩⟩
   simpa only [mulVec_sum, mulVec_smul, tt, mulVec_neg, dotProduct_neg, ← killing_form_involution_symm, neg_smul, smul_neg] using
     congrArg (twistMatrix D.L y *ᵥ ·) (e _ (involution_mem_of_adapted t _ (cast_mem_realSpan m)))
-structure KillingProjectionData (U : ShiftedBaseIndex D.n) (p k : SquareMatrix D.n ℚ) : Prop where
+structure KillingProjectionData (U : RationalSubspace D.n) (p k : SquareMatrix D.n ℚ) : Prop where
   m : ∀ x, p *ᵥ x ∈ U
   fix : ∀ x ∈ U, p *ᵥ x = x
   ad : ∀ x ∈ U, ∀ z, x ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ p *ᵥ z = x ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ z

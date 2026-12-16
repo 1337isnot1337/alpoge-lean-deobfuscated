@@ -22,7 +22,7 @@ open scoped MatrixOrder
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 attribute [local irreducible] PureShimuraBounds2.A GrowthBounds.E
 variable {n : ℕ}
-theorem bounded_multiplier_of_trivial_kernel {bound26 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 bound26) (κ : Type) [Fintype κ] (q : Fintype.card κ ≤ bound26) : ∃ c ≤ PureShimuraBounds2.A 2 bound26, ∀ (S : Set (κ → ℤ)) (X : ℝ), 2 ≤ X → (∀ s ∈ S, ∀ k, |(s k : ℝ)| ≤ X) →
+theorem bounded_multiplier_of_trivial_kernel {bound26 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 bound26) (κ : Type) [Fintype κ] (q : Fintype.card κ ≤ bound26) : ∃ c ≤ PureShimuraBounds2.A 2 bound26, ∀ (S : Set (κ → ℤ)) (X : ℝ), 2 ≤ X → (∀ s ∈ S, ∀ k, |(s k : ℝ)| ≤ X) →
     (∀ x : κ → ℚ, (∀ s ∈ S, (fun k => (s k : ℚ)) ⬝ᵥ x = 0) → x = 0) →
     ∃ m : ℕ, 0 < m ∧ (m : ℝ) ≤ X ^ c ∧ ∀ (l : ℤ) (w : κ → ℤ), (∀ s ∈ S, l ∣ s ⬝ᵥ w) → ∀ k, l ∣ m * w k := by
   classical
@@ -49,7 +49,7 @@ theorem bounded_multiplier_of_trivial_kernel {bound26 : ℕ} (exists_model_with_
   · have : A.det * w i = (A.adjugate *ᵥ (A *ᵥ w)) i := by rw [mulVec_mulVec, adjugate_mul, smul_mulVec, one_mulVec]; rfl
     exact (show l ∣ A.det * w i from this ▸ Finset.dvd_sum fun j _ => (k _ (m (e j))).mul_left _).trans
       (mul_dvd_mul_right (Int.dvd_natAbs.2 dvd_rfl) _)
-theorem bounded_multiplier_of_trace_pairing {bound26 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 bound26) (W K : SquareMatrix n ℤ) (q : n ≤ bound26) (hC : ∀ p : Fin n × Fin n, max ‖W p.1 p.2‖ ‖K p.1 p.2‖ ≤ bound26) : ∃ c ≤ PureShimuraBounds2.A 9 bound26,
+theorem bounded_multiplier_of_trace_pairing {bound26 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 bound26) (W K : SquareMatrix n ℤ) (q : n ≤ bound26) (hC : ∀ p : Fin n × Fin n, max ‖W p.1 p.2‖ ‖K p.1 p.2‖ ≤ bound26) : ∃ c ≤ PureShimuraBounds2.A 9 bound26,
     ∀ (τ : Type) (x : τ → SquareMatrix n ℤ) (B : ℝ), 2 ≤ B → (∀ i, Control B (x i)) →
     (∀ u : SquareMatrix n ℚ, (∀ i, Commute (queryKey (x i)) u) → (∀ z, (∀ i, Commute (queryKey (x i)) z) → (u * (queryKey W * zᵀ * queryKey K)).trace = 0) → u = 0) →
     ∃ m : ℕ, 0 < m ∧ (m : ℝ) ≤ B ^ c ∧ ∀ (l : ℕ) (w : SquareMatrix n ℤ), (∀ z, (∀ i, Commute (queryKey (x i)) (queryKey z)) → (w * (W * zᵀ * K)).trace = 0) →

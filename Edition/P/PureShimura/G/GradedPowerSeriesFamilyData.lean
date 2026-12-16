@@ -29,7 +29,7 @@ def powerSeriesChartCompatible {T : AuxiliaryBounds} (o : TorsionExponents T D) 
     (∀ r, MvPowerSeries.constantCoeff (ϑ r) = x' r) → (∀ j l, ϑ (ι (f j)) * τ (m.z (e l)) = ϑ (ι (f l)) * τ (m.z (e j))) →
     ∀ j l, ϑ (g j) * τ (T.ρ β⁻¹ (m.z (e l))) = ϑ (g l) * τ (T.ρ β⁻¹ (m.z (e j)))
 variable (v C s) {l : ℕ} (H : Transfer4.WeightedLieData s.N l) (𝒜 : ∀ M, Set (GaussianRayAgreement v C s M))
-structure StructuralData {K : IntermediateField ℚ ℂ} {N : ℕ} (𝒢 : Set (GlobalChartModel C s K N)) (r m₀ : ℕ) (c : Vec2 D.n ℝ) (𝔱 : ShiftedBaseIndex D.n) {T : AuxiliaryBounds} (o : TorsionExponents T D)
+structure StructuralData {K : IntermediateField ℚ ℂ} {N : ℕ} (𝒢 : Set (GlobalChartModel C s K N)) (r m₀ : ℕ) (c : Vec2 D.n ℝ) (𝔱 : RationalSubspace D.n) {T : AuxiliaryBounds} (o : TorsionExponents T D)
     (m : T.termModel) (e₀ : Fin (C.r 3) → m.κ) : Prop extends BaseFamilyAxioms v C s H 𝒜 𝒢 r m₀ c 𝔱 where
   existsLift : ∃ k : ℕ, ∀ M j 𝓗, Stab v C j 𝓗 → ∀ a ∈ 𝒜 M, ∀ i f, ThetaRatioCoordinates a i f → ∃ (B : Type) (_ : CommRing B) (ι : a.R →+* B),
     ∃ On2 e g, LocalPowers a ι On2 g k e i 𝓗 ∧ powerSeriesChartCompatible a ι On2 g o m e₀ f ∧ ∀ b ∈ 𝒜 3, ∀ i' f', ThetaRatioCoordinates b i' f' → transitionCompatible a b ι On2 g i' f'

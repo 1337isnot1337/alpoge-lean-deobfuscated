@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.SquareMatrix3
 open Matrix PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.ModPFrobenius PureShimura2.Lattice3
-open normProduct (Place2 IsBoundedIsogeny Eqv ContainsSpecialLinear2 queryKey translateWitt LocalAlgebraicChart UniformResiduesBelowDepth inSomeLocalChart)
+open normProduct (Place2 IsBoundedIsogeny Eqv IsAdaptedSelfCentralizingSubspace queryKey translateWitt LocalAlgebraicChart UniformResiduesBelowDepth inSomeLocalChart)
 
 section
 variable {T : AuxiliaryBounds} (m : T.termModel) (V : ValuationSubring ℂ) (q : ℕ)
@@ -62,7 +62,7 @@ def DeriveSpreadFormalFrobLift : Prop := GoodReductionBound2 → totalVGram → 
 
 def first_height_le_second_height (D : Datum2) (p M : ℕ) (δ : SquareMatrix D.n ℚ) : Set (SquareMatrix D.n ℚ) :=
   {β | IsBoundedIsogeny D D p β ∧ Eqv p M β 1 ∧ ∃ d η η', d.Coprime p ∧ IsBoundedIsogeny D D d η ∧ IsBoundedIsogeny D D d η' ∧ β * η = η' * δ}
-def HeckeCosetCountBound : Prop := ∀ D c 𝔱 M, ContainsSpecialLinear2 D c 𝔱 → 0 < M → 3 ∣ M → FunctionalTranscendence fun p v => ∀ δ, IsPrimrecBoundedIndex v c 𝔱 δ → δ ∈ first_height_le_second_height D p M δ ∧
+def HeckeCosetCountBound : Prop := ∀ D c 𝔱 M, IsAdaptedSelfCentralizingSubspace D c 𝔱 → 0 < M → 3 ∣ M → FunctionalTranscendence fun p v => ∀ δ, IsPrimrecBoundedIndex v c 𝔱 δ → δ ∈ first_height_le_second_height D p M δ ∧
   ∃ S : Finset (SquareMatrix D.n ℚ), S.card < 2 * p ^ complexDimension2 D.L D.y₀ ∧ ∀ β ∈ first_height_le_second_height D p M δ, ∃ t ∈ S, t ∈ first_height_le_second_height D p M δ ∧ ∃ γ ∈ D.level2 M, β = t * queryKey γ.1
 def ExistsComplexFrobLift : Prop := ∀ (p : ℕ) (V : ValuationSubring ℂ), p.Prime → V.valuation p < 1 → ∃ σ, BoundedGraphInput V p σ
 def ActionPreservesClass : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData), HasBoundedProjectiveCoords fun _ v => ∀ d α y, IsBoundedIsogeny D D d α → inSomeLocalChart v C y → inSomeLocalChart v C (translateWitt α y)

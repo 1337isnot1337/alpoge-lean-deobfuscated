@@ -23,7 +23,7 @@ set_option synthInstance.maxHeartbeats 400000
 noncomputable section
 namespace PureShimuraBounds2.Q
 open PureShimura2 PureShimura2.L PureShimura2.LinearGroup PureShimura2.LinearGroup.DomainOrbitGeometry PureShimura2.Top.KernelBound Matrix MvPolynomial PureShimuraBounds2.K LatticeExpressionJoinBound
-variable {D H : Datum2} {U : ShiftedBaseIndex D.n} {y z : Vec2 D.n ℝ} {α : Matrix (Fin D.n) (Fin H.n) ℚ} {R : ℕ}
+variable {D H : Datum2} {U : RationalSubspace D.n} {y z : Vec2 D.n ℝ} {α : Matrix (Fin D.n) (Fin H.n) ℚ} {R : ℕ}
 
 theorem ad_mul_vec_mem_bracket_span {x x'} (a : x ∈ U) (b : x' ∈ U) : ad D.L ℚ x *ᵥ x' ∈ D.shiftDerivation U := Submodule.subset_span ⟨x, a, x', b, rfl⟩
 theorem bracket_span_le_of_sub (h : D.Sub U) : D.shiftDerivation U ≤ U := Submodule.span_le.2 (by rintro _ ⟨x, a, x', b, rfl⟩; exact h x a x' b)

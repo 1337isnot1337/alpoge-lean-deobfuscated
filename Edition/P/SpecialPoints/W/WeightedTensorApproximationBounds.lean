@@ -28,7 +28,7 @@ theorem scaled_succ_sq_le_fourth_pow {n R : ℕ} (l : n ≤ R) (r : 65536 ≤ R)
     _ = 32768 * 1 * R ^ 2 := by ring
     _ ≤ R * R * R ^ 2 := by gcongr <;> omega
     _ = R ^ 4 := by ring
-theorem model_bound_of_growth_and_coordinates (tensor2 : ModelDimensionFormula) (sp : TorusRealizesGoodSet.ZeroEstimates) (quarterMin : hDivMulLe.BoundedCenterConfiguration) {η : ℝ} (hBaseCase7 : 0 < η) {D₀ : Datum2} {y₀ t₀} (C : hPowDiv2.CutOutInWeight2 D₀ y₀ t₀) {n R : ℕ} (b : PureShimuraBounds2.ContainsSpecialLinear2 R)
+theorem model_bound_of_growth_and_coordinates (tensor2 : ModelDimensionFormula) (sp : TorusRealizesGoodSet.ZeroEstimates) (quarterMin : hDivMulLe.BoundedCenterConfiguration) {η : ℝ} (hBaseCase7 : 0 < η) {D₀ : Datum2} {y₀ t₀} (C : hPowDiv2.CutOutInWeight2 D₀ y₀ t₀) {n R : ℕ} (b : PureShimuraBounds2.ScaleAtLeast65536 R)
     (s : ((transport2 D₀ y₀ t₀).conj2 ((Condition n).conj2 (Lower η))).p R) (D : Datum2) (ι X t) (a : isIrreducibleDatum D) (l : D.n ≤ n) (u : AdmissibleExtension D₀ D ι X X) (v : W.ExponentVector D ι t₀ t) :
     archimedeanSum (A 1 (A 1 R)) η D (reindexRat ι y₀) fun i => realSquareMatrix (t i) := by
   obtain ⟨_, _, -, quarterMin⟩ := quarterMin D₀ y₀ t₀ C n

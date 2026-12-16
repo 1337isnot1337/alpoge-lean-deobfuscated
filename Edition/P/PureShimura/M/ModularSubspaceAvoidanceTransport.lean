@@ -16,7 +16,7 @@ open PureShimura2.PrimeFiltrationFamily (lie_image_span_mono)
 open MixedShimura3 (DoubleBracketRelation)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {n l : ℕ} {D : Datum2} {G : Type} [Group G] {ρ : Bool → G →* D.level2 3} {𝒯 : Set (Bool → Vec2 D.n ℝ)} {Λ : Set (SquareMatrix D.n ℤ)}
-  {U V W : ShiftedBaseIndex D.n} {x y : Vec2 D.n ℝ} {v w : SquareMatrix D.n ℤ}
+  {U V W : RationalSubspace D.n} {x y : Vec2 D.n ℝ} {v w : SquareMatrix D.n ℤ}
 
 theorem exists_biadditive_polarization {E : Type} [AddCommGroup E] [Module ℚ E] (B : Vec2 n ℚ →ₗ[ℚ] Vec2 n ℚ →ₗ[ℚ] E) (a M : SquareMatrix n ℚ) :
     ∑ i, ∑ j, (a * M * aᵀ) i j • B (Pi.single i 1) (Pi.single j 1) = ∑ k, ∑ l, M k l • B (a *ᵥ Pi.single k 1) (a *ᵥ Pi.single l 1) := by
@@ -86,7 +86,7 @@ theorem avoidsSubspace_of_conj (α : D.level2 3) {P P' : SquareMatrix D.n ℤ �
 def IsCentral (Λ : Set (SquareMatrix D.n ℤ)) (a : Vec2 D.n ℝ) : Prop := ∀ z : SquareMatrix D.n ℝ, (∀ u ∈ realSpan3 Λ, Commute u z) → DomainSizeBound a a z = 0
 theorem exists_cm_field_of_imaginary_roots {z : SquareMatrix D.n ℝ} (h : ∀ u ∈ Λ, Commute (toReal2 u) z) : ∀ u ∈ realSpan3 Λ, Commute u z := fun u m =>
   sub_eq_zero.1 (realSpan_map_mem_of_generators (LinearMap.mulRight ℝ z - LinearMap.mulLeft ℝ z) ⊥ (fun u k => sub_eq_zero.2 (h u k)) u m)
-theorem exists_subspace_iff_annihilates (Λ : Set (SquareMatrix D.n ℤ)) : ∃ W : ShiftedBaseIndex D.n, ∀ a, a ∈ project2 W ↔ IsCentral Λ a := by
+theorem exists_subspace_iff_annihilates (Λ : Set (SquareMatrix D.n ℤ)) : ∃ W : RationalSubspace D.n, ∀ a, a ∈ project2 W ↔ IsCentral Λ a := by
   have f : ∀ (φ : ℝ →ₗ[ℚ] ℚ) (A : SquareMatrix D.n ℝ) (z : SquareMatrix D.n ℚ), (A * realMatrix z).map φ = A.map φ * z ∧ (realMatrix z * A).map φ = z * A.map φ :=
     fun φ A z => by
       constructor <;> ext <;> simp only [realMatrix, mul_apply, map_apply, map_sum] <;> refine Finset.sum_congr rfl fun k _ => ?_

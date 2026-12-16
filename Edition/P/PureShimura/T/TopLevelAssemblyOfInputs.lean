@@ -17,7 +17,7 @@ open hEAux7 (Place2 Condition)
 open hPowDiv2 (hMem8)
 open A (hNBoundReal norm_mulVec_le_of_norm_le_one integralAuto_iff diagonal_equalizer_stable mem_normalizer_iff4 mem_tensor_iff2 norm_sub_le_of_le_of_le norm_add_le_of_le4)
 open B (mem_fixing_subgroup_iff2 binaryEquiv)
-variable {l : ℕ} [Fact l.Prime] {D : Datum2} {𝔱 V : ShiftedBaseIndex D.n} {N d : ℕ} {z : Vec2 D.n ℤ} {f : Polynomial ℤ}
+variable {l : ℕ} [Fact l.Prime] {D : Datum2} {𝔱 V : RationalSubspace D.n} {N d : ℕ} {z : Vec2 D.n ℤ} {f : Polynomial ℤ}
 
 theorem evalRight (vanishing_of_lattice_translates : BoundedFrobeniusPrime → EffectiveBoundStatement) (hIndex2 : NumberFieldGaloisIndex) (derivation_eq_fderiv_chart : FrobeniusValuationExistence) (unipotentCriterion_holds : UnipotentCriterion) (hPrimeBound11 : GaloisTwistNormalization) (wf : WellFormed) (hIgnore : LocalAlignmentMatrices) (hNormSmul : PrimeToPTorsionGeneration) (st : BoundedDiagonalTorsion) (ta : FixesCombinedOffsets) (hDiagLaws : rankInvariant)
     (sl : BoundedSymplecticDiagonalization) (subspace_conjugation_statement : CentralizerConjugationToTorus) (hSplitBound4 : hEAux7.FieldEnlargementBound) (S : Scheme2) : FieldEnlargementReduction S := by

@@ -17,7 +17,7 @@ open MvPolynomial Height PureShimura2 PureShimura2.Z.logT PureShimura2.Z.SizeAtM
 open Siegel2.F (embed2)
 open MixedShimura2.Special2 (ComplexSubfield mem_roots_map_of_eval_eq_zero ht isInertConjugate GlobalSections2 ht_nonneg)
 open MixedShimura2.Special2.ResidueBox (boundedNormalizedHeight normHeight_nonneg normHeight_eq_of_cast_eq normHeight_le_tupleHeight)
-open PureShimuraBounds2 (A flagWeightsSatisfy productCoeff firstRadius FiniteCoords ContainsSpecialLinear2 MonotoneWithAckermannLowerBound hxPolar isBoundedDatum logT)
+open PureShimuraBounds2 (A flagWeightsSatisfy productCoeff firstRadius FiniteCoords ScaleAtLeast65536 MonotoneWithAckermannLowerBound hxPolar isBoundedDatum logT)
 open PureShimuraBounds2.Setup6 (standardProductBasis constantLift ad segmentProfile scale2)
 section
 variable {k : ComplexSubfield} [NumberField k] {ι : Type} {s : Finset ι} {H : ℝ} {b : ℕ} {x : k}
@@ -140,7 +140,7 @@ theorem assemble_secondary_height_bound (a : OptimalSubvarietyInputs) (theta_con
     (nm : PureShimuraBounds2.ExplicitInequalities2 F S) (red : PureShimuraBounds2.AdaptedPolynomialBasis F) : ShimuraComponentBounds.LevelChangeComparison (hxPolar F) S := fun D M R sd l y m k _ η hEta hEtaAux hη => by
   have hBase := constant_one_bound_of_reduction g nm red sd l
   obtain ⟨M0, hMZero, -⟩ := l
-  have B : ContainsSpecialLinear2 (F (F R)) := le_trans sd.1 (PureShimuraBounds2.Z.iterate_mono_left g (j := 0) (k := 2) (by omega) R)
+  have B : ScaleAtLeast65536 (F (F R)) := le_trans sd.1 (PureShimuraBounds2.Z.iterate_mono_left g (j := 0) (k := 2) (by omega) R)
   have N : A 30 (F (F R)) ≤ hxPolar F R := (PureShimuraBounds2.Z.ack_iterate_le_growth_iterate g 4 2 R (by omega)).trans (PureShimuraBounds2.Z.iterate_mono_left g (by omega) R)
   generalize hxPolar F R = Z at N ⊢
   generalize F (F R) = b at hBase B N

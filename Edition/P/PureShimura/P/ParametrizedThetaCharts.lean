@@ -20,7 +20,7 @@ open PureShimura2.hPowDiv2 (hMem8)
 open Siegel2.F (embed2)
 variable {D : Datum2}
 
-def bigN {κ : Type} (θ : Vec2 D.n ℝ → κ → ℂ) (V : ShiftedBaseIndex D.n) (y : Vec2 D.n ℝ) (e : ℕ) (W : ℝ) (Y : ℕ) : Prop :=
+def bigN {κ : Type} (θ : Vec2 D.n ℝ → κ → ℂ) (V : RationalSubspace D.n) (y : Vec2 D.n ℝ) (e : ℕ) (W : ℝ) (Y : ℕ) : Prop :=
   ∃ (m : ℕ) (I : Fin (e + 1) → κ) (Ψ : (Fin m → ℂ) → Fin e → ℂ), m ≤ D.n ∧ DifferentiableOn ℂ Ψ (ball 0 W⁻¹) ∧
     (∀ z ∈ ball (0 : Fin m → ℂ) W⁻¹, ‖Ψ z‖ ≤ 3) ∧ (∀ τ, ∃ c, fderiv ℂ Ψ 0 c = τ ∧ ‖c‖ ≤ W * ‖τ‖) ∧
     ∀ (ν : Fin m → ℕ) (Q : ℕ), 0 < Q → (fun l => (ν l : ℂ) / Q) ∈ ball (0 : Fin m → ℂ) W⁻¹ → ∃ (α : SquareMatrix D.n ℚ) (N : ℕ),
@@ -31,7 +31,7 @@ theorem IsIntegralHom2.hZero5 {N : ℕ} {α : SquareMatrix D.n ℚ} (h : IsInteg
   have := h.det.isUnit.map (Rat.castHom ℝ)
   rw [RingHom.map_det] at this
   exact ⟨⟨this, realMatrix_mul_ad_eq_ad_mul h.hom⟩, h.hom.2⟩
-theorem exists_coordinates_bound {n m : ℕ} {V : ShiftedBaseIndex n} {a : Fin m → Vec2 n ℤ} {E : ℝ} (hKPow : 1 ≤ E) (minorDet3 : m ≤ n) (b : ∀ l i, |(a l i : ℝ)| ≤ E)
+theorem exists_coordinates_bound {n m : ℕ} {V : RationalSubspace n} {a : Fin m → Vec2 n ℤ} {E : ℝ} (hKPow : 1 ≤ E) (minorDet3 : m ≤ n) (b : ∀ l i, |(a l i : ℝ)| ≤ E)
     (li : LinearIndependent ℚ fun l => matrixCentralizer (a l)) (sp : V ≤ Submodule.span ℚ (Set.range fun l => matrixCentralizer (a l))) {μ : Fin m → ℕ}
     (hMuPos2 : ∀ l, 0 < μ l) {ξ : Vec2 n ℂ} (h : ξ ∈ degreeBlock V) : ∃ w : Fin m → ℂ, (∑ l, (w l * μ l) • fun i => (a l i : ℂ)) = ξ ∧
       ‖w‖ ≤ n * (n.factorial * E ^ n) * ‖ξ‖ := by

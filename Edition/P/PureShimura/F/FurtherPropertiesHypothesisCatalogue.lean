@@ -54,7 +54,7 @@ def ComplexStructureAlgebraicBound : Prop := ∀ m, ∃ c : ℕ, ∀ (Q A : Squa
 section
 variable {g : ℕ} (D : Datum2) (τ : Vec2 D.n ℝ → CoordinateFamily g)
 def JointCoefficientBound (B₀ : Frame2 D.L D.y₀) (p b : ℕ) (𝒥 : Vec2 D.n ℝ → ℂ) (y : Vec2 D.n ℝ) (T : ℕ) (B : ℝ) : Prop := HasBoundedRepresentative B (Sum.elim
-  (fun S : {S : Matrix (Fin D.n) (Fin (expTwoPiIDeriv D)) ℤ // ∀ j, hPolar D y (frameZeroSet (Sᵀ j)) ≤ T} => 𝒥 y * selectByKeyOrder D B₀ y S ^ p)
+  (fun S : {S : Matrix (Fin D.n) (Fin (domainComplexDimension D)) ℤ // ∀ j, hPolar D y (frameZeroSet (Sᵀ j)) ≤ T} => 𝒥 y * selectByKeyOrder D B₀ y S ^ p)
   fun S : {S : Matrix (SymplecticIndex g) (Fin g) ℤ // ∀ j, |(fun i => (S i j : ℝ)) ⬝ᵥ (J (Fin g) ℝ * hcLe2 (τ y)) *ᵥ fun i => (S i j : ℝ)| ≤ T} =>
     hOrderAux (τ y) S ^ b)
 variable (M p b : ℕ) (𝒥 : Vec2 D.n ℝ → ℂ) (Γ : Subgroup (IntGL D.n)) (B c : ℕ)
@@ -75,7 +75,7 @@ def denominatorBound : Prop := ∀ e, ∃ c : ℕ, ∀ (A κ : Type) [Fintype κ
 def ThetaSpanInductionStep : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ q p b c₁, 0 < b → choices g M b → forAllGenerators fun c D B _ t => ∀ r τ 𝒥 Γ k,
   ApproximableFamily (g := g) D 1 r τ B q → thetaChar D 1 τ p b 𝒥 → GradingRep D Γ B → TransformationBound D τ M p b 𝒥 Γ B c₁ →
   (∀ i B' l, HasCompatibleGaloisLift D B' (t i) l → IntegralBasisChange D τ M p b 𝒥 Γ (B + B') c₁ l k) → IntegralBasisChange D τ M p b 𝒥 Γ B c 1 k
-def uniformDegreeBoundStatement : Prop := ∀ g, Siegel2.EventuallyOnPositiveMultiples fun M => ∀ D₀ n q p b c₁, isIrreducibleDatum D₀ → ContainsSpecialLinear2 D₀ → 0 < b → 0 < p → choices g M b → ∃ c : ℕ,
+def uniformDegreeBoundStatement : Prop := ∀ g, Siegel2.EventuallyOnPositiveMultiples fun M => ∀ D₀ n q p b c₁, isIrreducibleDatum D₀ → HasNonscalarAdjointCommutant D₀ → 0 < b → 0 < p → choices g M b → ∃ c : ℕ,
   ∀ D ι r τ B 𝒥 Γ d k, isIrreducibleDatum D → D.n ≤ n → AdmissibleExtension D₀ D ι B B → ApproximableFamily (g := g) D 1 r τ B q → thetaChar D 1 τ p b 𝒥 → GradingRep D Γ B → d ≤ B →
     SeparatedByPoints D 1 τ (fun _ => Γ) D.X d → TransformationBound D τ M p b 𝒥 Γ B c₁ → IntegralBasisChange D τ M p b 𝒥 Γ B c 1 k
 section

@@ -15,8 +15,8 @@ open Transfer4 (WeightedLieData)
 open SecondAuxIndex (selectCoordinateBlock torusElement2)
 open normProduct (criterion_of_coordinate_denominators translateWitt)
 
-structure termModel (D : Datum2) (𝔱 : ShiftedBaseIndex D.n) {l : ℕ} (H : WeightedLieData D.n l) (P : SquareMatrix D.n ℂ) : Prop where
-  hundred_le_lam : normProduct.ContainsSpecialLinear2 D D.y₀ 𝔱
+structure termModel (D : Datum2) (𝔱 : RationalSubspace D.n) {l : ℕ} (H : WeightedLieData D.n l) (P : SquareMatrix D.n ℂ) : Prop where
+  hundred_le_lam : normProduct.IsAdaptedSelfCentralizingSubspace D D.y₀ 𝔱
   σ : Std H
   un : IsUnit P
   hm : ∀ x, P * ad H.L ℂ x = ad D.L ℂ (P *ᵥ x) * P

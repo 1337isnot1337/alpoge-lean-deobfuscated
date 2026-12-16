@@ -39,7 +39,7 @@ theorem polynomial_model_eval_bound (z : FrobeniusNorm m R) (h : HasBoundedAlgCo
   exact alg_bound_mono e ((iterate_le_A_one_of_large z.1).trans inducedMap.iter_le_of_le_nine)
 theorem integral_model_eval_bound (z : FrobeniusNorm m R) (h : HasBoundedAlgCoords m R x) (k : IsBoundedIntegral m R f) : flagWeightsSatisfy (F (F R)) (T.ev x f) := by
   obtain ⟨Q, a, b, c, e⟩ := k
-  have B : ContainsSpecialLinear2 (F R) := z.1.trans (inducedMap.le_apply_self R)
+  have B : ScaleAtLeast65536 (F R) := z.1.trans (inducedMap.le_apply_self R)
   refine alg_bound_mono (bounded_of_root (p := Q.map (T.ev x : T.R →+* ℂ)) (K.P.eq_zero_of_zsmul_eq_zero B) (a.map _).ne_zero (Polynomial.natDegree_map_le.trans (b.trans (inducedMap.le_apply_self R)))
     (fun i => ?_) ?_) ((iterate_le_A_one_of_large B).trans inducedMap.iter_le_of_le_nine)
   · rw [Polynomial.coeff_map]; exact polynomial_model_eval_bound inducedMap z h (c i)
@@ -94,7 +94,7 @@ theorem assemble_model_valuation_bounds (ch : N.BoundedFrobeniusPrime) (idealUni
   obtain ⟨ρ, hRho⟩ := exists_finite_fiber_values _ _ _ l.one.1 b₁
   obtain ⟨T', m', e, L, -, ms, smul_of_isIntegral, lb, lp, hPeriods⟩ := hModelPullback _ _ _ _ o m (F (F R)) traceOrthogonalCenter.up _ _ _ _ o₁ m₁ _ z z₁ (matrix_bounded_mono hbSpec) (coords_bounded_mono sz) l.ignoreExtra.1
   refine splitData_mono_imp_gt (hDynamical _ _ ρ _ _ _ o₁ m₁ _ hRho z₁) fun r _ hr monoElt den x hx2 hxBounded I => ?_
-  have := inducedMap.selectCoordinateBlock (show ContainsSpecialLinear2 r from show 65536 ≤ r by omega)
+  have := inducedMap.selectCoordinateBlock (show ScaleAtLeast65536 r from show 65536 ≤ r by omega)
   have c1 : c = realMatrix (φ.map Int.cast) *ᵥ D₁.y₀ + z := realCast_intMatrix (φ := φ) ▸ l.pt.1
   obtain ⟨y, a, t₀, ry, hPr, e1, e2⟩ : ∃ (y : T'.X) (a : _) (t : ℂˣ), HasBoundedAlgCoords m' (F (F (F (F (F r))))) y ∧ o₁.pr (e.x y) = D₁.y₀ ∧
       t.1 = L.s a y ∧ x = t • L.l y := by
@@ -187,7 +187,7 @@ theorem combine_good_reduction_bounds (hGoodReduction : ModPFrobenius.GoodReduct
   obtain ⟨x₀, hx0Mem, hx₀⟩ := (hModelChart _ _ _ _ o m _ traceOrthogonalCenter).1 c hSplit exists_model_with_given_periods.2.2.1
   obtain ⟨s₀, hs₀⟩ : ∃ s : ℂˣ, x₀ = s • o.sec c := (o.im.2 _ _).1 ((o.sc c hSplit.1).1.trans hx0Mem.symm)
   refine splitData_mono_imp_gt (reduction_of_canonical_inputs D c 𝔱 M T o m R exists_model_with_given_periods traceOrthogonalCenter) fun r _ hr monoElt hLr => ?_
-  have := inducedMap.selectCoordinateBlock (show ContainsSpecialLinear2 r from show 65536 ≤ r by omega)
+  have := inducedMap.selectCoordinateBlock (show ScaleAtLeast65536 r from show 65536 ≤ r by omega)
   choose W _ hGeneratorsAlg hCover33 hGraphInput using fun q : AdaptedSubspace c 𝔱 × LayeredIndex m => hLr q.1.1 q.1.2 x₀ hx0Mem hx₀.up q.2
   refine splitData_mono_imp (splitData_and (splitData_and (splitData_forall hGraphInput) (valuation_bound_prime_power_actions inducedMap coprime_similitude_spec_holds al traceOrthogonalCenter.up hr)) (splitData_and (splitData_and (valData_to_split_alias (hModelChart _ _ _ _ o m _ traceOrthogonalCenter).2) (splitData_of_large_primes hx₀.point2))
     (splitData_gt (F (F r))))) fun p v hp ⟨⟨h1, hTLe⟩, ⟨⟨hG3, _⟩, h5⟩, hDepthExpLower⟩ Δ x hΔ hxc hValuationAux => ?_

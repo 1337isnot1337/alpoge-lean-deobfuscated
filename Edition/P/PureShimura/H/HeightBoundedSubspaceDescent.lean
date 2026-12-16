@@ -18,8 +18,8 @@ open Matrix PureShimura2.L PureShimura2.Datum2
 open PureShimura2.PrimeFiltrationFamily (int_cast_mulVec_rat)
 open ThetaMatrixArithmetic (queryKey)
 attribute [local irreducible] PureShimuraBounds2.A GrowthBounds.E
-variable {n : ℕ} {U V W : ShiftedBaseIndex n} {X Y : ℕ}
-theorem span_bound_of_cutout_bound {rankBound3 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 rankBound3) (l : n ≤ rankBound3) : ∃ c ≤ PureShimuraBounds2.A 3 rankBound3, ∀ (W : ShiftedBaseIndex n) X, CutOutInWeight2 W X → SpannedByBounded W ((X + 2) ^ c) := by
+variable {n : ℕ} {U V W : RationalSubspace n} {X Y : ℕ}
+theorem span_bound_of_cutout_bound {rankBound3 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 rankBound3) (l : n ≤ rankBound3) : ∃ c ≤ PureShimuraBounds2.A 3 rankBound3, ∀ (W : RationalSubspace n) X, CutOutInWeight2 W X → SpannedByBounded W ((X + 2) ^ c) := by
   obtain ⟨c, c1, H⟩ := ThetaMatrixArithmetic.Z.effective_trace_orthogonal_bounds (Fin n) rankBound3 exists_model_with_given_periods (by simpa)
   refine ⟨c, PureShimuraBounds2.Ackermann2.le_triple_iterate_of_tower_bound exists_model_with_given_periods c1, fun W X ⟨S, b, e⟩ x hx => ?_⟩
   have t : ∀ (A : SquareMatrix n ℚ) s, (A * diagonal s).trace = A.diag ⬝ᵥ s := fun A s => by simp [trace, dotProduct]
@@ -38,7 +38,7 @@ theorem span_bound_of_cutout_bound {rankBound3 : ℕ} (exists_model_with_given_p
   rintro _ ⟨m, z, rfl, b'⟩
   exact Submodule.subset_span ⟨(e _).2 fun s k => (t (queryKey z) (matrixCentralizer s)).symm.trans (m _ (Submodule.subset_span ⟨s, k, rfl⟩)), z.diag, rfl,
     fun i => by exact_mod_cast b' i i⟩
-theorem cutout_bound_of_span_bound {rankBound3 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 rankBound3) (l : n ≤ rankBound3) : ∃ c ≤ PureShimuraBounds2.A 3 rankBound3, ∀ (V : ShiftedBaseIndex n) X, SpannedByBounded V X → CutOutInWeight2 V ((X + 2) ^ c) := by
+theorem cutout_bound_of_span_bound {rankBound3 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 rankBound3) (l : n ≤ rankBound3) : ∃ c ≤ PureShimuraBounds2.A 3 rankBound3, ∀ (V : RationalSubspace n) X, SpannedByBounded V X → CutOutInWeight2 V ((X + 2) ^ c) := by
   obtain ⟨c, c1, H⟩ := span_bound_of_cutout_bound exists_model_with_given_periods l
   refine ⟨c, c1, fun V X h => ?_⟩
   have m : ∀ w, w ∈ ⨅ x ∈ V, ofReal_dotProduct x ↔ ∀ x ∈ V, x ⬝ᵥ w = 0 := fun w => by simp only [Submodule.mem_iInf]; rfl
@@ -54,7 +54,7 @@ theorem cutout_bound_of_span_bound {rankBound3 : ℕ} (exists_model_with_given_p
 theorem abs_ad_entry_le {D : Datum2} {C : ℕ} (h : PureShimuraBounds2.Setup6.SizeAtMost2 D C) (a : Vec2 D.n ℤ) (X : ℕ) (b : ∀ i, |a i| ≤ X) (i j) : |ad D.L ℤ a i j| ≤ (D.n * (X * C) : ℕ) := by
   rw [ad, Matrix.sum_apply]
   exact rowSchedule b fun l => (Int.natCast_natAbs _).symm.trans_le (Int.ofNat_le.2 (h.2 l i j))
-theorem exists_polynomial_bound2 {C : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 C) {D : Datum2} (s : PureShimuraBounds2.Setup6.SizeAtMost2 D C) : ∃ c ≤ PureShimuraBounds2.A 3 C, ∀ U X y, SpannedByBounded U X → D.TorsionMatrixCompatibility U y →
+theorem exists_polynomial_bound2 {C : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 C) {D : Datum2} (s : PureShimuraBounds2.Setup6.SizeAtMost2 D C) : ∃ c ≤ PureShimuraBounds2.A 3 C, ∀ U X y, SpannedByBounded U X → D.TorsionMatrixCompatibility U y →
     ∃ N ≤ (D.n * (X * C) + 2) ^ c * (killingMatrix2 D.L ℤ).det.natAbs ^ 2, D.PrimePowerOrbitLocalSpec U N := by
   have hC := abs_ad_entry_le s
   obtain ⟨c, c1, H⟩ := ThetaMatrixArithmetic.Z.effective_trace_orthogonal_bounds (Fin D.n) C exists_model_with_given_periods (by simpa using s.1)
@@ -118,10 +118,10 @@ open PureShimura2.PrimeFiltrationFamily (int_cast_mulVec_rat twisted_killing_pai
 open Siegel2 (intMatrixToReal2)
 open Siegel2.hErrorNonneg2.T (intMatrixToReal_mul3 pair2 gradedProjector count2)
 attribute [local irreducible] PureShimuraBounds2.A GrowthBounds.E
-variable {n : ℕ} {D : Datum2} {U W : ShiftedBaseIndex D.n} {x y w z : Vec2 D.n ℝ} {N : ℕ} {v : SquareMatrix D.n ℤ} {t : Vec2 D.n ℤ} {γ : IntGL D.n}
+variable {n : ℕ} {D : Datum2} {U W : RationalSubspace D.n} {x y w z : Vec2 D.n ℝ} {N : ℕ} {v : SquareMatrix D.n ℤ} {t : Vec2 D.n ℤ} {γ : IntGL D.n}
 def comparisonStatement (D : Datum2) (P P' : IntGL D.n) (c : ℝ) := PureShimuraBounds2.Setup6.rowSchedule fun h : IntertwinerEntryBound ∧ 0 < c => h.1 D P P' c h.2
 def reductionChartWitness2 (D : Datum2) (P : IntGL D.n) (c : ℝ) := PureShimuraBounds2.Setup6.rowSchedule fun h : QuadraticProjectionBound ∧ 0 < c => h.1 D P c h.2
-theorem pair_witness_of_large_bound {rankBound3 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 rankBound3) {P P' : IntGL D.n} {c : ℝ} (hc : 0 < c) (_ : D.n ≤ rankBound3) (l : c⁻¹ ≤ rankBound3) (s : PureShimuraBounds2.CellAssignment rankBound3 P) (s' : PureShimuraBounds2.CellAssignment rankBound3 P') {b : ℕ}
+theorem pair_witness_of_large_bound {rankBound3 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 rankBound3) {P P' : IntGL D.n} {c : ℝ} (hc : 0 < c) (_ : D.n ≤ rankBound3) (l : c⁻¹ ≤ rankBound3) (s : PureShimuraBounds2.CellAssignment rankBound3 P) (s' : PureShimuraBounds2.CellAssignment rankBound3 P') {b : ℕ}
     (u : PureShimuraBounds2.A 12 rankBound3 ≤ b) : comparisonStatement D P P' c b := by
   obtain ⟨C, c1, H⟩ := Siegel2.hErrorNonneg2.T.paired_lie_bounds_of_inputs (κ := Fin D.n) Siegel2.dominance_closure_properties hc (PureShimuraBounds2.Setup6.hundred_le_lam exists_model_with_given_periods (j := 1)) (by simpa using PureShimuraBounds2.Setup6.ad exists_model_with_given_periods (j := 0) (PureShimuraBounds2.Setup6.standardProductBasis ‹_›) (PureShimuraBounds2.Setup6.standardProductBasis ‹_›))
     (l.trans (Nat.cast_le.2 (PureShimuraBounds2.Setup6.standardProductBasis le_rfl)))
@@ -156,7 +156,7 @@ theorem span_and_projection_of_witness {P : IntGL D.n} {c : ℝ} {C : ℕ} (H : 
   refine ⟨le_of_basis_mem ⟨d.1, h⟩ o fun i => Submodule.subset_span ⟨(h _).1, _, rfl, fun j => ?_⟩, v, ⟨d.1, h⟩, b'⟩
   rw [show (v *ᵥ Pi.single i 1) j = v j i by simp]
   exact_mod_cast b' j i
-theorem chart_pair_bound_of_witnesses {rankBound3 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 rankBound3) (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (energyBounds : F.SubvarietyBasicProperties) (minLie : F.MinimalLieDomainProperties) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (exists_iterated_contraction : BoundedSymplecticDiagonalization) (s : PureShimuraBounds2.Setup6.SizeAtMost2 D rankBound3) {P P' : IntGL D.n} {c : ℝ}
+theorem chart_pair_bound_of_witnesses {rankBound3 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 rankBound3) (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (energyBounds : F.SubvarietyBasicProperties) (minLie : F.MinimalLieDomainProperties) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (exists_iterated_contraction : BoundedSymplecticDiagonalization) (s : PureShimuraBounds2.Setup6.SizeAtMost2 D rankBound3) {P P' : IntGL D.n} {c : ℝ}
     (h1 : reductionChartWitness2 D P c rankBound3) (h2 : reductionChartWitness2 D P' c rankBound3) (h3 : comparisonStatement D P P' c rankBound3) (h4 : comparisonStatement D P' P' c rankBound3) : PureShimuraBounds2.Ackermann2.torsionPairBound D P P' c (PureShimuraBounds2.A 50 rankBound3) := by
   obtain ⟨a, _, ha⟩ := integral_descent_of_height_bounds D rankBound3 exists_model_with_given_periods s
   replace h1 := span_and_projection_of_witness h1
@@ -170,7 +170,7 @@ theorem chart_pair_bound_of_witnesses {rankBound3 : ℕ} (exists_model_with_give
     Fintype.card (Fin 3 × Fin D.n × Fin D.n) ≤ (X + 2) ^ PureShimuraBounds2.A 50 rankBound3 := fun X => by repeat' first | exact PureShimuraBounds2.Ackermann2.self_le_shifted_ack_pow exists_model_with_given_periods | exact PureShimuraBounds2.Ackermann2.criterion_of_coordinate_denominators (PureShimuraBounds2.Setup6.standardProductBasis ‹_›) | exact PureShimuraBounds2.Ackermann2.criterion_of_coordinate_denominators (PureShimuraBounds2.Setup6.up ‹_›) | exact PureShimuraBounds2.Ackermann2.criterion_of_coordinate_denominators (PureShimuraBounds2.Setup6.constantLift exists_model_with_given_periods (by decide)) | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift exists_model_with_given_periods (by decide) | with_reducible first | apply PureShimuraBounds2.Ackermann2.auxWidth exists_model_with_given_periods | apply PureShimuraBounds2.Ackermann2.mul_le_shifted_ack_pow exists_model_with_given_periods | apply PureShimuraBounds2.Ackermann2.cartan_form_lie_y exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.ad exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.segmentProfile exists_model_with_given_periods
   intro y U X Y r hYConditions d
   obtain ⟨-, -, ⟨u, hu, hz⟩, hySpec, -⟩ := overflow_le_bucket_capacity D U y hYConditions.1
-  obtain ⟨N, nb, hNSpec2⟩ := (ha (D.lieCenter U) _ ((ha U _ (h1 U y X r hYConditions.1 d).1).2 ⊥ (show (⊥ : ShiftedBaseIndex D.n) ≤ _ from bot_le)).2).1 y hySpec
+  obtain ⟨N, nb, hNSpec2⟩ := (ha (D.lieCenter U) _ ((ha U _ (h1 U y X r hYConditions.1 d).1).2 ⊥ (show (⊥ : RationalSubspace D.n) ≤ _ from bot_le)).2).1 y hySpec
   obtain ⟨v, hvSpec7⟩ := ((overflow_le_bucket_capacity D _ y hySpec).2.1 N).1 hNSpec2
   obtain ⟨S, S1, WeightedMaximum⟩ := count2 (rankBound3 * X ^ 2 + ⌈(rankBound3 : ℝ)⌉₊ * (Y + 1) + ⌈(rankBound3 : ℝ)⌉₊ * (D.n * N ^ 2 + 1))
     (fun (d : Fin 3 × Fin D.n × Fin D.n → ℤ) (p : Vec2 D.n ℝ) => ∃ V t, D.TorsionMatrixCompatibility V p ∧ D.IsCellProjection V X (of fun i j => d (0, i, j)) ∧
@@ -214,7 +214,7 @@ theorem chart_pair_bound_of_witnesses {rankBound3 : ℕ} (exists_model_with_give
     change (N : ℝ) • intMatrixToReal2 γ.1 *ᵥ x - intMatrixToReal2 (γ.1 * v) *ᵥ y ∈ _
     rw [intMatrixToReal_mul3, ← mulVec_mulVec, ← mulVec_smul, ← mulVec_sub, e, ← smul_sub, ← sub_add]
     exact PrimeFiltrationFamily.arithmetic_action_mem_mapped_span (Submodule.smul_mem _ _ (add_mem m.2 hu))
-theorem reduction_bound_of_bounded_family {rankBound3 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 rankBound3) (lv : F.CanonicalHeights2) (energyBounds : F.SubvarietyBasicProperties) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (all_statements_of_orthogonal_to_both : StepDescentProperty) (s : PureShimuraBounds2.Setup6.SizeAtMost2 D rankBound3) (gatherAt : PureShimuraBounds2.EffectiveBounds3.boundedReductionFamily D rankBound3) : PureShimuraBounds2.Ackermann2.auxiliaryGeneratorBound D (PureShimuraBounds2.A 50 rankBound3) := by
+theorem reduction_bound_of_bounded_family {rankBound3 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 rankBound3) (lv : F.CanonicalHeights2) (energyBounds : F.SubvarietyBasicProperties) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (all_statements_of_orthogonal_to_both : StepDescentProperty) (s : PureShimuraBounds2.Setup6.SizeAtMost2 D rankBound3) (gatherAt : PureShimuraBounds2.EffectiveBounds3.boundedReductionFamily D rankBound3) : PureShimuraBounds2.Ackermann2.auxiliaryGeneratorBound D (PureShimuraBounds2.A 50 rankBound3) := by
   obtain ⟨c, PP, ⟨hc, R⟩, -, h1⟩ := gatherAt
   obtain ⟨a, _, ha⟩ := integral_descent_of_height_bounds D rankBound3 exists_model_with_given_periods s
   have : rankBound3 ≤ rankBound3 := le_rfl

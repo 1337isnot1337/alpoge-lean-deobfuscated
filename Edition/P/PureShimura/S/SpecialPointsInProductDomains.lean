@@ -37,7 +37,7 @@ theorem theta_quotient_algebraic (idealUnit : Siegel2.F.GaloisTransitivity) (fra
   rw [algebraicClosure.algebraicClosure_eq_bot, IntermediateField.mem_bot] at a
   obtain ⟨z, a⟩ := a
   exact a ▸ z.2
-theorem special_points_dense_in_orbit (energyBounds : F.SubvarietyBasicProperties) (hBlock5 : F.BlockLieProducts) (frameworkInput : F.SpecialPointCountabilityAndDensity) {U : ShiftedBaseIndex D.n} (o : D.TorsionMatrixCompatibility U y) (c : D.IsSpecialPoint y) :
+theorem special_points_dense_in_orbit (energyBounds : F.SubvarietyBasicProperties) (hBlock5 : F.BlockLieProducts) (frameworkInput : F.SpecialPointCountabilityAndDensity) {U : RationalSubspace D.n} (o : D.TorsionMatrixCompatibility U y) (c : D.IsSpecialPoint y) :
     D.scheme_bound_of_auxiliary_inputs U y ⊆ closure {x ∈ D.scheme_bound_of_auxiliary_inputs U y | D.IsSpecialPoint x} := by
   obtain ⟨a, b⟩ := (hBlock5 D U y).2 o
   rw [((frameworkInput D).2.1 y c.1).1 c] at b

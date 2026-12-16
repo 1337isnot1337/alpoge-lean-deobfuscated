@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimuraBounds2.LatticeExpressionJoinBound.PeriodDomainPowers
 open PureShimura2 PureShimura2.L PureShimura2.normProduct.RealRootApproximation Matrix Submodule Set
 open PureShimura2.LT.A (criterion_of_coordinate_denominators)
-variable {n m d : ℕ} {U : ShiftedBaseIndex n} {x : Vec2 n ℚ}
+variable {n m d : ℕ} {U : RationalSubspace n} {x : Vec2 n ℚ}
 
 theorem trace_zero_on_real_span {K : Type} [Field K] {S : Set (Vec2 n K)} {l x : Vec2 n K} (h : ∀ s ∈ S, s ⬝ᵥ l = 0) (k : x ∈ span K S) : x ⬝ᵥ l = 0 :=
   span_le (p := LinearMap.ker ((dotProductBilin K K).flip l)).2 h k
@@ -166,21 +166,21 @@ theorem hom_isSaturated {X : ℕ} (h : LinearGroup.SpannedByBounded U X) : ∃ (
       (by rw [matrixCentralizer]; exact_mod_cast v i)
   exact le_trans (b := ((m * X : ℕ) : ℤ)) (by rw [transpose_apply, of_apply]; exact_mod_cast this) (Int.ofNat_le.2 (Nat.mul_le_mul_right X l))
 
-variable {D : Datum2} {U : ShiftedBaseIndex D.n} {S : Set (Vec2 D.n ℚ)} {y : Vec2 D.n ℝ}
+variable {D : Datum2} {U : RationalSubspace D.n} {S : Set (Vec2 D.n ℚ)} {y : Vec2 D.n ℝ}
 theorem mem_centralizer_iff_orthogonal (s : S ⊆ U) (h : U ≤ span ℚ S) (z) : z ∈ D.lieCenter U ↔ ∀ l ∈ {l | ∃ x ∈ S, ∃ i, l = ad D.L ℚ x i}, l ⬝ᵥ z = 0 :=
   mem_centralizer_iff2.trans ⟨by rintro a _ ⟨x, p, i, rfl⟩; exact congrFun (a x (s p)) i, fun a x p => by
     rw [ad_mul_vec_antisymm, neg_eq_zero]
     exact span_le (p := LinearMap.ker (ad D.L ℚ z).mulVecLin).2 (fun x p => (ad_mul_vec_antisymm z x).trans (neg_eq_zero.2
       (funext fun i => a _ ⟨x, p, i, rfl⟩))) (h p)⟩
-theorem derived_le_of_brackets {W : ShiftedBaseIndex D.n} (h : U ≤ span ℚ S) (k : ∀ x ∈ S, ∀ z ∈ S, ad D.L ℚ x *ᵥ z ∈ W) : D.shiftDerivation U ≤ W := span_le.2 (by
+theorem derived_le_of_brackets {W : RationalSubspace D.n} (h : U ≤ span ℚ S) (k : ∀ x ∈ S, ∀ z ∈ S, ad D.L ℚ x *ᵥ z ∈ W) : D.shiftDerivation U ≤ W := span_le.2 (by
   rintro _ ⟨u, a, w, b, rfl⟩
   refine span_le (p := W.comap (ad D.L ℚ u).mulVecLin).2 (fun z p => ?_) (h b)
   exact (congrArg (· ∈ W) (ad_mul_vec_antisymm u z)).mpr (neg_mem (span_le (p := W.comap (ad D.L ℚ z).mulVecLin).2 (k z p) (h a))))
-theorem partner_cut_out_by_forms (h : D.IsSpecialPoint y) : ∃ W : ShiftedBaseIndex D.n, (∀ l, l ∈ W ↔ permutationTags y ⬝ᵥ criterion_of_coordinate_denominators l = 0) ∧ ∀ x, x ∈ D.partner y ↔ ∀ l ∈ W, l ⬝ᵥ x = 0 := by
+theorem partner_cut_out_by_forms (h : D.IsSpecialPoint y) : ∃ W : RationalSubspace D.n, (∀ l, l ∈ W ↔ permutationTags y ⬝ᵥ criterion_of_coordinate_denominators l = 0) ∧ ∀ x, x ∈ D.partner y ↔ ∀ l ∈ W, l ⬝ᵥ x = 0 := by
   have a : span ℚ (range fun φ : ℝ →ₗ[ℚ] ℚ => φ ∘ y) ≤ D.partner y := span_le.2 (forall_mem_range.2 (mem_real_span_iff_rho_add_central.1 (admissible_minimal_subspace h.1).2.2))
   have b : D.partner y ≤ _ := sInf_le ⟨fun u p w q => (congrArg (· ∈ _) (span_eq_bot.1 h.2 _ ⟨u, a p, w, a q, rfl⟩)).mpr (zero_mem _),
     mem_real_span_iff_rho_add_central.2 fun φ => subset_span ⟨φ, rfl⟩⟩
-  obtain ⟨W, e⟩ : ∃ W : ShiftedBaseIndex D.n, ∀ l, l ∈ W ↔ ∀ φ : ℝ →ₗ[ℚ] ℚ, (φ ∘ y) ⬝ᵥ l = 0 :=
+  obtain ⟨W, e⟩ : ∃ W : RationalSubspace D.n, ∀ l, l ∈ W ↔ ∀ φ : ℝ →ₗ[ℚ] ℚ, (φ ∘ y) ⬝ᵥ l = 0 :=
     ⟨⨅ φ : ℝ →ₗ[ℚ] ℚ, LinearMap.ker (dotProductBilin ℚ ℚ (φ ∘ y)), fun l => mem_iInf _⟩
   refine ⟨W, fun l => ?_, fun x => ⟨fun p l q => (dotProduct_comm ..).trans (trace_zero_on_real_span (forall_mem_range.2 ((e l).1 q)) (b p)),
     fun p => a (mem_of_forall_dotProduct_eq_zero fun l q => (dotProduct_comm ..).trans (p l ((e l).2 fun φ => q _ (subset_span ⟨φ, rfl⟩))))⟩⟩

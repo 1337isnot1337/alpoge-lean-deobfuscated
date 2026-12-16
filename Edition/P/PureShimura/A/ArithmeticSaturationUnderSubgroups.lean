@@ -59,7 +59,7 @@ theorem height_bound_of_coordinate_selection : HomogeneousComparisonImplication 
     exact ((overflow_le_bucket_capacity D U y N).2.2.2.2.2.2.2.1 f f' f1 hfPrime fun x v => mul_eq_zero.2
       ((u (subset_arithmetic_saturation _ _ v)).imp (hCombined3 _) (hRest _))).elim (fun v => f2 (v x t)) fun v => hxSpec (v x' t')
 
-theorem realSpan_le_iff {a b : ℕ} {U : ShiftedBaseIndex a} {V : Submodule ℝ (Vec2 b ℝ)} (A : Matrix (Fin b) (Fin a) ℝ) (h : ∀ x ∈ U, A *ᵥ countable_algebraicClosure_rat x ∈ V)
+theorem realSpan_le_iff {a b : ℕ} {U : RationalSubspace a} {V : Submodule ℝ (Vec2 b ℝ)} (A : Matrix (Fin b) (Fin a) ℝ) (h : ∀ x ∈ U, A *ᵥ countable_algebraicClosure_rat x ∈ V)
     {y} (u : y ∈ project2 U) : A *ᵥ y ∈ V :=
   (Submodule.span_le (p := V.comap A.mulVecLin)).2 (forall_mem_image.2 h) u
 theorem admissible_compatible_and_domain_eq {U y} (h : D.IsAdmissibleExtension U y) : D.TorsionMatrixCompatibility U y ∧ domain2 D.L D.y₀ U = D.scheme_bound_of_auxiliary_inputs U y :=
@@ -149,7 +149,7 @@ theorem intStep : mixedShimuraReduction := fun n1 hISupMax hShiftedPowLe tensor2
     fun x v => by
       rw [(Submodule.mem_bot ℚ).1 v, show countable_algebraicClosure_rat 0 = 0 from funext fun _ => Rat.cast_zero, mulVec_zero]
       exact zero_mem _⟩
-  have : Countable (ShiftedBaseIndex D.n) := Function.Surjective.countable
+  have : Countable (RationalSubspace D.n) := Function.Surjective.countable
     (f := fun s : Finset (Vec2 D.n ℚ) => Submodule.span ℚ (s : Set (Vec2 D.n ℚ))) fun U => IsNoetherian.noetherian U
   have hClosedAdj : Siegel2.F.hasSpecialClosure D.X (adjugateTracePairing D Λ) (IsSpecialSet D.L D.y₀ Λ) := Siegel4.FiniteIndexZilberPink.exists_local_minimal_denominator gen
     ((countable_range fun U => relfinrank_bounds_of_orbit_card Λ (domain2 D.L D.y₀ U)).mono fun _ h => h.imp fun _ e => e.2.2.symm) (by
@@ -176,7 +176,7 @@ theorem intStep : mixedShimuraReduction := fun n1 hISupMax hShiftedPowLe tensor2
         rw [(Submodule.mem_bot ℚ).1 t, one_mulVec]; exact funext fun _ => Rat.cast_zero) v.2)) ▸ w⟩,
         fun ⟨γ, g, w⟩ => ⟨γ, g, y, mem_own_lie_domain (nb y u), w⟩⟩] at this
     exact this
-  · have t : project2 (⊤ : ShiftedBaseIndex D.n) = ⊤ := eq_top_iff.2 ((Pi.basisFun ℝ _).span_eq.ge.trans (Submodule.span_mono
+  · have t : project2 (⊤ : RationalSubspace D.n) = ⊤ := eq_top_iff.2 ((Pi.basisFun ℝ _).span_eq.ge.trans (Submodule.span_mono
       (range_subset_iff.2 fun i => ⟨Pi.single i 1, trivial, funext fun j => by
         simp [countable_algebraicClosure_rat, Pi.single_apply, apply_ite (Rat.cast : ℚ → ℝ)]⟩)))
     obtain ⟨a, b⟩ := al D 3 _ θ 𝒯 three_pos dvd_rfl B ⊤ _ ⟨base_proof D, fun _ _ _ _ => trivial, fun _ _ => t.ge trivial⟩

@@ -57,7 +57,7 @@ theorem arithmetic_proof_inputs : ArithmeticProofInputs where
   ideal_sheaf_bound := IdealSheafHeightBounds.derive_log_derivative_escape LogJacobianBounds.exists_pole_valuation EffectiveDerivationBounds.valuation_derivation_bound IdealSheafHeightBounds.divisorial_comap_of_algebraic
   base := IdealSheafHeightBounds.divisorial_over_number_field
   closure := TensorValuationExtension.derivation_lift_to_algebraic_closure
-  slot_optional_label_card_le := absolute_value_and_basis_data.slot_optional_label_card_le
+  productFormulaProperties := absolute_value_and_basis_data.productFormulaProperties
   count := importedCharts.trunc_count_properties
   trdeg := trdeg_over_rational
   basis := rational_derivation_basis
@@ -73,9 +73,9 @@ theorem arithmetic_proof_inputs : ArithmeticProofInputs where
   sized := jump_iterate_property.sized
   reg := jump_iterate_property.reg
   regular := germ_local_membership_of_integrality jump_iterate_property.reg jump_iterate_property.dependent
-  transfer := assemble_constraint_reduction absolute_value_and_basis_data.slot_optional_label_card_le jump_iterate_property.reg jump_iterate_property.equation2
+  transfer := assemble_constraint_reduction absolute_value_and_basis_data.productFormulaProperties jump_iterate_property.reg jump_iterate_property.equation2
 
 theorem germ_logJacobian_place_sum_bound : GermLogJacobianPlaceSumBound (fun n β d => tangentMinorTowerBound (n + d) β) fun n β d L => L + tangentMinorTowerBound (n + d) β :=
-  transfer_log_jacobian_estimates absolute_value_and_basis_data.slot_optional_label_card_le jump_iterate_property.reg jump_iterate_property.linear jump_iterate_property.dependent _ _ explicit_tangent_minor_estimate
+  transfer_log_jacobian_estimates absolute_value_and_basis_data.productFormulaProperties jump_iterate_property.reg jump_iterate_property.linear jump_iterate_property.dependent _ _ explicit_tangent_minor_estimate
 
 end ArithmeticCore.EffectiveTranscendence

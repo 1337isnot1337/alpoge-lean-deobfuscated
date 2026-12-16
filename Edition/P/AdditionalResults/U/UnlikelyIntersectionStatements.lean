@@ -47,9 +47,9 @@ def PrimeToPTorsionGeneration : Prop := ∀ g j M (W : Fin j → Set (Coordinate
   (∀ i, Sub M (W i)) → ∃ p : Fin j → CoordinateFamily g, (∀ i, p i ∈ W i ∧ W i ⊆ F.compare_of_coordinate_dependence (siegelProof g) (bound_of_combined_polynomial_families M) K (p i)) ∧
     (∀ τ : Fin j → CoordinateFamily g, (∀ i, τ i ∈ W i) → shiftedVertexProduct τ ∈ F.compare_of_coordinate_dependence (siegelProof (j * g)) (bound_of_combined_polynomial_families M) K (shiftedVertexProduct p)) ∧
     ∑ i, complexDimension2 M (W i) ≤ complexDimension2 M (F.compare_of_coordinate_dependence (siegelProof (j * g)) (bound_of_combined_polynomial_families M) K (shiftedVertexProduct p))
-def EquationHeightBound : Prop := ∀ g M ω R (W : Set (CoordinateFamily g)), logT g M → ContainsSpecialLinear2 R → M ^ (2 * g) ≤ R → ω ≤ R → Sub M W →
+def EquationHeightBound : Prop := ∀ g M ω R (W : Set (CoordinateFamily g)), logT g M → ScaleAtLeast65536 R → M ^ (2 * g) ≤ R → ω ≤ R → Sub M W →
   HasBoundedThetaRelations Set.univ M (complexDimension2 M W) ω W → IsCutOutByThetaEquations Set.univ M (E 1 R) W
-def KeyVanishingStatement : Prop := ∀ g j M μ δ ω R (V : Set (CoordinateFamily g)), logT g M → logT (j * g) M → ContainsSpecialLinear2 R → M ^ (2 * (j * g)) ≤ R → ω ≤ R →
+def KeyVanishingStatement : Prop := ∀ g j M μ δ ω R (V : Set (CoordinateFamily g)), logT g M → logT (j * g) M → ScaleAtLeast65536 R → M ^ (2 * (j * g)) ≤ R → ω ≤ R →
   μ + 4 * g ^ 2 < j → Sub M V → OptimalCountBound rationalSet (j * g) M δ ω →
   HasBoundedThetaRelations rationalSet M (μ + j * complexDimension2 M V) δ (shiftedVertexProduct '' {τ : Fin j → CoordinateFamily g | ∀ i, τ i ∈ V}) → VanishingWitness M (E 2 R) V
 def KeyFromInputs : Prop := BlockDiagonalCompat → DimensionUltraproduct → DuplicationModelHeightLowerBound → PrimeToPTorsionGeneration → EquationHeightBound → KeyVanishingStatement
@@ -71,15 +71,15 @@ def DuplicationFromBlock : Prop := BlockDiagonalCompat → DuplicationModelHeigh
 def BlockDiagonalToUltraproduct : Prop := BlockDiagonalCompat → DimensionUltraproduct
 def GenerationFromBlock : Prop := BlockDiagonalCompat → PrimeToPTorsionGeneration
 def segmentProfile (g M e : ℕ) : ℕ := M ^ (2 * g) * (e + 1) ^ (M ^ (2 * g) + 2)
-def ProductEquationBound : Prop := ∀ g j M M' e R (V V' : Set (CoordinateFamily g)), logT g M → logT g M' → logT (j * g) M' → M ∣ M' → ContainsSpecialLinear2 R → j ≤ R → M' ≤ R →
+def ProductEquationBound : Prop := ∀ g j M M' e R (V V' : Set (CoordinateFamily g)), logT g M → logT g M' → logT (j * g) M' → M ∣ M' → ScaleAtLeast65536 R → j ≤ R → M' ≤ R →
   M' ^ (2 * g) ≤ R → segmentProfile g M e ≤ R → Sub M V → Sub M' V' → relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) V' = V → HasBoundedThetaRelations Set.univ M (complexDimension2 M V) e V →
   HasBoundedThetaRelations rationalSet M' (segmentProfile g M e + j * complexDimension2 M V) (E 1 R) (shiftedVertexProduct '' {τ : Fin j → CoordinateFamily g | ∀ i, τ i ∈ V'})
 def ProductBoundFromInputs : Prop := BlockDiagonalCompat → PrimeToPTorsionGeneration → FiniteGrowthAlgebra → AlgebraicRelationProperty → ProductEquationBound
-def DescentVanishing : Prop := ∀ g M M' e R (V V' : Set (CoordinateFamily g)), logT g M → logT g M' → M ∣ M' → ContainsSpecialLinear2 R → M' ≤ R → M' ^ (2 * g) ≤ R → e ≤ R →
+def DescentVanishing : Prop := ∀ g M M' e R (V V' : Set (CoordinateFamily g)), logT g M → logT g M' → M ∣ M' → ScaleAtLeast65536 R → M' ≤ R → M' ^ (2 * g) ≤ R → e ≤ R →
   Sub M V → Sub M' V' → relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) V' = V → logDetDefect M' V' = logDetDefect M V → HasBoundedThetaRelations Set.univ M (complexDimension2 M V) e V → VanishingWitness M' R V' →
   VanishingWitness M (E 1 R) V
 def DescentFromInputs : Prop := FiniteGrowthAlgebra → AlgebraicRelationProperty → uniformGeneralTypeBound → DescentVanishing
-def IterationCountBound : Prop := ∀ g M b (f : ℕ → ℕ), logT g M → BoundedThetaRatioEquations g M b → ContainsSpecialLinear2 b → M ^ (2 * g) ≤ b → Monotone f → (∀ x, x ≤ f x) →
+def IterationCountBound : Prop := ∀ g M b (f : ℕ → ℕ), logT g M → BoundedThetaRatioEquations g M b → ScaleAtLeast65536 b → M ^ (2 * g) ≤ b → Monotone f → (∀ x, x ≤ f x) →
   (∀ e (V : Set (CoordinateFamily g)), Sub M V → HasBoundedThetaRelations Set.univ M (complexDimension2 M V) (e : ℕ) V → VanishingWitness M (f e) V) →
   ∀ δ, OptimalCountBound Set.univ g M δ ((fun e => E 1 (f e))^[b + 2] (δ + b + 1))
 def BaseCaseAndSquaring : Prop := (∀ g M δ, 0 < M → level2 g ∣ M → logT g M ∧ BoundedThetaRatioEquations g M (ackermannBound2 M) ∧ OptimalCountBound rationalSet g M δ (SampleDomain g M δ 1)) ∧

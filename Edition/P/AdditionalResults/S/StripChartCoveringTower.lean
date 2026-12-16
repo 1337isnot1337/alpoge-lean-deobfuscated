@@ -103,7 +103,7 @@ theorem pow_mul_presentationDegree_le (c n N M : ℕ) (hc : 1 ≤ c) (hc' : c + 
   obtain ⟨M', hM'⟩ : ∃ M', M' = 2 ^ (M + 16) := ⟨_, rfl⟩
   have hLtTwoPow : M < 2 ^ M := Nat.lt_two_pow_self
   have e1 : M' = 2 ^ M * 65536 := by rw [hM', pow_add]; norm_num
-  have hB : ContainsSpecialLinear2 M' := by show 65536 ≤ M'; omega
+  have hB : ScaleAtLeast65536 M' := by show 65536 ≤ M'; omega
   have hSlotEq : slotDegree 6 (M + 16) = slotDegree 5 M' := by rw [hM']; exact (tower_comp 5 1 _).symm
   have hNM : N ≤ M' := by omega
   have hy : (6 * M + 100) ^ (c + 1) ^ N ≤ slotDegree 2 M' := by

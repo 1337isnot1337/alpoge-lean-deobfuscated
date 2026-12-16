@@ -16,7 +16,7 @@ open PureShimura2 PureShimura2.Z PureShimura2.H PureShimura2.Z.logT MvPolynomial
 open Siegel2.F (AlgNumbers definingIdealOver embed2)
 open MixedShimura2.Special2 (projectiveHeight logRootDiscriminant2)
 open Module (finrank)
-theorem prod_X_coeff_bound {κ ι : Type} [Fintype κ] {R : ℕ} (b : ContainsSpecialLinear2 R) (n : Fintype.card κ ≤ R) (e : ι → κ) {T : Finset ι} (c : T.card ≤ R) :
+theorem prod_X_coeff_bound {κ ι : Type} [Fintype κ] {R : ℕ} (b : ScaleAtLeast65536 R) (n : Fintype.card κ ≤ R) (e : ι → κ) {T : Finset ι} (c : T.card ≤ R) :
     productCoeff (A 1 R) (∏ j ∈ T, X (e j) : MvPolynomial κ ℂ) := polynomial_bound_mono2 (AlgebraicHeight.boundedPoly_prod n c fun _ _ => AlgebraicHeight.poly_bound_X (K.P.eq_zero_of_zsmul_eq_zero b) _) (AlgebraicHeight.iterate_le_A_one_of_large b)
 theorem prod_projective_coords_ne_zero {κ α : Type} {θ : α → κ → ℂ} {p c} {T : Finset κ} (t : ∏ j ∈ T, θ p j ≠ 0) (n : θ p c ≠ 0) : ∏ j ∈ T, embed2 θ c p j ≠ 0 :=
   Finset.prod_ne_zero_iff.2 fun j m => div_ne_zero (Finset.prod_ne_zero_iff.1 t j m) n

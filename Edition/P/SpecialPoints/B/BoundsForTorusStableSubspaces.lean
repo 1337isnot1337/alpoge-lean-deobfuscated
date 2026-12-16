@@ -12,7 +12,7 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace PureShimuraBounds2.LatticeExpressionJoinBound.AdjointSeparation
 open PureShimura2 Matrix PureShimura2.LT PureShimura2.LT.A PureShimura2.L Complex Submodule PureShimura2.normProduct.RealRootApproximation PureShimura2.Lattice3.TorusWeightDecomposition
-variable {F G : Sc} {R : ℕ} {D : Datum2} {c : Vec2 D.n ℝ} {𝔱 U : ShiftedBaseIndex D.n}
+variable {F G : Sc} {R : ℕ} {D : Datum2} {c : Vec2 D.n ℝ} {𝔱 U : RationalSubspace D.n}
 
 theorem centralizer_eq_of_self_centralizing (a : ∀ a, a ∈ 𝔱 ↔ ∀ b ∈ 𝔱, ad D.L ℚ a *ᵥ b = 0) : D.lieCenter 𝔱 = 𝔱 := Submodule.ext fun x => by
   rw [a x, Datum2.lieCenter]
@@ -30,9 +30,9 @@ theorem complex_span_le_bounded_span (h : hasBoundedSpanningSet R U) : degreeBlo
   | add x y _ _ p q => rw [auxWidth]; exact add_mem p q
   | smul t x _ p => rw [cast_smul]; exact smul_mem _ _ p
 
-theorem degreeBlock_mono {V : ShiftedBaseIndex D.n} (h : U ≤ V) : degreeBlock U ≤ degreeBlock V := degreeBlock_le_iff2.2 fun _ m => cast_mem_complexSpan_iff.2 (h m)
+theorem degreeBlock_mono {V : RationalSubspace D.n} (h : U ≤ V) : degreeBlock U ≤ degreeBlock V := degreeBlock_le_iff2.2 fun _ m => cast_mem_complexSpan_iff.2 (h m)
 
-theorem joinedRays (r : EigenvectorHeightBound F) (sl : BoxRow R D.L) (b : normProduct.ContainsSpecialLinear2 D c 𝔱) (hSignSq : hasBoundedSpanningSet R 𝔱) {x : Vec2 D.n ℂ} (n : x ∉ degreeBlock 𝔱)
+theorem joinedRays (r : EigenvectorHeightBound F) (sl : BoxRow R D.L) (b : normProduct.IsAdaptedSelfCentralizingSubspace D c 𝔱) (hSignSq : hasBoundedSpanningSet R 𝔱) {x : Vec2 D.n ℂ} (n : x ∉ degreeBlock 𝔱)
     (e : ∀ h ∈ degreeBlock 𝔱, ∃ l : ℂ, ad D.L ℂ h *ᵥ x = l • x) : ∃ s : ℂ, s ≠ 0 ∧ IsIrreducibleClosed (F R) (s • x) := by
   choose! l hl using e
   exact (r D R 𝔱 c (fun t => l (criterion_of_coordinate_denominators t)) x ⊤ sl b.1 (centralizer_eq_of_self_centralizing b.2.1) hSignSq n fun t m =>
@@ -51,8 +51,8 @@ theorem bounded_and_finite_subspaces (g : DominatesIterates F G) (r : Eigenvecto
     representativeOrZero β (fun k f => ((s j).resolve_left n k f).elim fun t g => ⟨_, _, e t, g, fun _ => bracket_mem_of_complexSpan
       (fun r r' w w' => rat_cast_ad_mulVec (L := D.L) r w ▸ cast_mem_complexSpan_iff.2 (u.2.1 r r' w w')) t.2⟩) m d
   refine ⟨fun U u => ?_, ?_⟩
-  · obtain ⟨V, v0, v1⟩ : ∃ V : ShiftedBaseIndex D.n, (∀ t ∈ 𝔱, ∀ x ∈ U, ad D.L ℚ t *ᵥ x ∈ V) ∧
-        ∀ W : ShiftedBaseIndex D.n, (∀ t ∈ 𝔱, ∀ x ∈ U, ad D.L ℚ t *ᵥ x ∈ W) → V ≤ W :=
+  · obtain ⟨V, v0, v1⟩ : ∃ V : RationalSubspace D.n, (∀ t ∈ 𝔱, ∀ x ∈ U, ad D.L ℚ t *ᵥ x ∈ V) ∧
+        ∀ W : RationalSubspace D.n, (∀ t ∈ 𝔱, ∀ x ∈ U, ad D.L ℚ t *ᵥ x ∈ W) → V ≤ W :=
       ⟨sInf {W | ∀ t ∈ 𝔱, ∀ x ∈ U, ad D.L ℚ t *ᵥ x ∈ W}, fun t p x q => mem_sInf.2 fun W w => w t p x q, fun W w => sInf_le w⟩
     have hUCondition := u.1.1.2.1
     have hUConsequence := v1 U u.2.1

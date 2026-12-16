@@ -12,7 +12,7 @@ import P.AdditionalResults.H.HeightBoundsForHomogeneousMaps
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace SupportingContext.ContainsSpecialLinear2
+namespace SupportingContext.HeightAndValuationLemmas
 open SupplementaryConditions MvPolynomial Module IntermediateField Filter BoundContext ArithmeticBackground ENNReal
 noncomputable section
 variable {ν : ℕ}
@@ -564,4 +564,4 @@ theorem boundedExtension_of_isEmpty_data (h : ∀ η : ℝ, 0 < η → ∃ s₀,
 
 
 end
-end SupportingContext.ContainsSpecialLinear2
+end SupportingContext.HeightAndValuationLemmas

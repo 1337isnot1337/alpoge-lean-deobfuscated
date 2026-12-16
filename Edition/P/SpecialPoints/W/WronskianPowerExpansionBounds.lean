@@ -14,9 +14,9 @@ set_option autoImplicit false
 set_option synthInstance.maxSize 9999
 namespace PureShimuraBounds2.hBetaLe5.WronskianPowerBounds
 open PureShimura2 PureShimuraBounds2.K Matrix MvPolynomial Filter Topology hLtMulDivSucc.K
-open W (expTwoPiIDeriv reindexRat)
+open W (domainComplexDimension reindexRat)
 open Morphism3 (hom)
-variable {D : Datum2} {κ : Type} {M w r Z Δ d₀ : ℕ} {β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D) → ℂ} {y₀ : Vec2 D.n ℝ}
+variable {D : Datum2} {κ : Type} {M w r Z Δ d₀ : ℕ} {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (domainComplexDimension D) → ℂ} {y₀ : Vec2 D.n ℝ}
   {η : Vec2 D.n ℝ → Fin r → ℂ} {𝒞 : Vec2 D.n ℝ → Prop}
 open Morphism3 (growthBound_scale finiteIndex vanishing_of_bounds hb bounded_projective_coords_smul)
 open hPowDiv2.J (mem_coeff_space_inf_level grading_rep)
@@ -26,11 +26,11 @@ structure PointCountHypotheses : Prop where
 variable {F : ℕ → ℕ}
 theorem height_dominated_of_expansions (hCubeMul : 3 ∣ M) (h : HasLocalProductExpansion.LaurentPoly D M η w) : Db D w η := ⟨h.1, fun j f a =>
   let ⟨_, p1, p2⟩ := (h.2 j f).1 (homogeneous_of_dvd_level a hCubeMul); (hb p1).imp fun _ c y m => (congrArg norm (p2 y m)).trans_le (c _)⟩
-theorem selectCoordinateBlock (g : MonotoneWithAckermannLowerBound F) {R : ℕ} (z : ContainsSpecialLinear2 R) : ∃ L : ℕ → ℕ, Monotone L ∧ L 0 = R ∧ (∀ i, L (i + 1) = F (L i)) ∧ (∀ i, ContainsSpecialLinear2 (L i)) ∧
+theorem selectCoordinateBlock (g : MonotoneWithAckermannLowerBound F) {R : ℕ} (z : ScaleAtLeast65536 R) : ∃ L : ℕ → ℕ, Monotone L ∧ L 0 = R ∧ (∀ i, L (i + 1) = F (L i)) ∧ (∀ i, ScaleAtLeast65536 (L i)) ∧
     (∀ i k, k ≤ 9 → A k (L i) ≤ L (i + 1)) ∧ ∀ i, L i = F^[i] R :=
   ⟨fun i => F^[i] R, fun _ _ h => ground_iterate_mono_index g h R, rfl, fun i => Function.iterate_succ_apply' F i R, fun i => le_trans z (ground_iterate_mono_index g i.zero_le R),
     fun i _ h => ((ack_iterate_mono_index2 h _).trans (g.le _)).trans_eq (Function.iterate_succ_apply' F i R).symm, fun _ => rfl⟩
-theorem budget {e N K : ℕ} (z : ContainsSpecialLinear2 Z) (a : e ≤ Z) (b : w ≤ Z) (c : r ≤ Z) (d : N ≤ Z) (k : K ≤ Z) : w * (N.factorial ^ 2 * K) ≤ A 1 Z ∧
+theorem budget {e N K : ℕ} (z : ScaleAtLeast65536 Z) (a : e ≤ Z) (b : w ≤ Z) (c : r ≤ Z) (d : N ≤ Z) (k : K ≤ Z) : w * (N.factorial ^ 2 * K) ≤ A 1 Z ∧
     e + 1 + 1 ≤ A 1 Z ∧ (e + 1) * (N * (w * (e + 1) + 1) ^ e + 1) ≤ A 1 Z ∧ w * (e + 1) + 1 ≤ A 1 Z ∧ r ^ (e + 1) ≤ A 1 Z ∧
       (r + r) * (w * N) + (w * K + w * K) ≤ A 1 Z ∧ w * K + (N + r ^ K) ≤ A 1 Z :=
   have : levelPowerOperator (hFrame7 z) e 0 := ⟨a⟩
@@ -45,7 +45,7 @@ theorem bounded_wronskian_power_expansion (H : PointCountHypotheses) (add7 : Bou
   have sd := fun i => isBoundedDatum_mono3 q.sd (b.trans (lb i))
   have hRightSummandLe := fun i => (le_of_add_le_left l).trans (lb i)
   have r1 := fun i => (le_of_add_le_right l).trans (lb i)
-  have e1 : ∀ i, expTwoPiIDeriv D ≤ L i := fun i => ((Nat.div_le_self _ _).trans (rank_le_width _)).trans (sd i).2.1.1
+  have e1 : ∀ i, domainComplexDimension D ≤ L i := fun i => ((Nat.div_le_self _ _).trans (rank_le_width _)).trans (sd i).2.1.1
   obtain ⟨cd, c⟩ := ex H.monoElt hβ
   obtain ⟨y₀, c₀⟩ : ∃ y, fiberTranslationCentralizer D (L 2) y := by_contra fun n => one_ne_zero (growthBound_scale H.lv g q b m (Nat.zero_le _) (homogeneousCoefficients_const 1)
     (fun y c => absurd ⟨y, by rwa [hSelect5, hSelect5, hBlockCondition]⟩ n) _ (mem_connectedComponentIn D.mem))
@@ -99,8 +99,8 @@ theorem normalized_theta_from_faithful (hDistLe6 : ThetaBaseExistence) (monoElt 
     linear_approach_const_mul_pow (pr D M w r η β I lv.1 lv.2.1 (homogeneous_coefficients_coord u.2) hβ).2.1 (s * t⁻¹) fun y p => by
       rw [show W.local_constancy_of_analytic_ring D β _ y ^ w = _ from (e I).2.2 y p, mul_assoc, inv_mul_cancel_left₀ t0]⟩) fun y p =>
     (theta_tangent_eq_zero_of_proportional c hDistLe6 lv.1 lv.2.1 u.2 p).imp fun I x => right_ne_zero_of_mul (((e I).2.2 y p).symm.trans_ne (pow_ne_zero w x))
-  have z : ContainsSpecialLinear2 (F B) := le_trans (le_trans q.sd.1 b) hBLe
-  have e1 : expTwoPiIDeriv D ≤ F B := ((Nat.div_le_self _ _).trans (rank_le_width _)).trans (isBoundedDatum_mono3 q.sd (b.trans hBLe)).2.1.1
+  have z : ScaleAtLeast65536 (F B) := le_trans (le_trans q.sd.1 b) hBLe
+  have e1 : domainComplexDimension D ≤ F B := ((Nat.div_le_self _ _).trans (rank_le_width _)).trans (isBoundedDatum_mono3 q.sd (b.trans hBLe)).2.1.1
   obtain ⟨-, -, -, mulVec_eq_zero_of_det_ne_zero, hBudget6, -⟩ := budget z e1 (le_of_add_le_left l) (le_of_add_le_right l) le_rfl le_rfl
   have a1 := hBetaLe5.le_ack_iterate2 1 (F B)
   have nn : ∀ x, F^[102] x ≤ hxPolar (hxPolar F) x := fun x => (ground_iterate_mono_index g (by norm_num) x).trans_eq (congrFun (iterNinetyNine_iterate F 2) x).symm
@@ -113,12 +113,12 @@ theorem normalized_theta_from_faithful (hDistLe6 : ThetaBaseExistence) (monoElt 
   have hFBLeLevel : F B ≤ L 1 := (g.mono b').trans_eq (li 1).symm
   have hLevelBound := (mulVec_eq_zero_of_det_ne_zero.trans ((ack_monotone 1 hFBLeLevel).trans (la 1 1 (by omega)))).trans (normExponent (show 2 ≤ 100 by omega))
   have r1 := fun i (x : 1 ≤ i) => (Fintype.card_fin r).trans_le (((le_of_add_le_right l).trans hFBLeLevel).trans (normExponent x))
-  have : ∀ a : _ ⊕ (Fin (w * (expTwoPiIDeriv D + 1) + 1) → Fin r), (a.elim Q fun I => ∏ l, X (I l)).IsHomogeneous (w * (expTwoPiIDeriv D + 1) + 1) ∧
+  have : ∀ a : _ ⊕ (Fin (w * (domainComplexDimension D + 1) + 1) → Fin r), (a.elim Q fun I => ∏ l, X (I l)).IsHomogeneous (w * (domainComplexDimension D + 1) + 1) ∧
       productCoeff (L 101) (a.elim Q fun I => ∏ l, X (I l)) := Sum.rec (fun I => ⟨(e I).1, (e I).1.totalDegree_le.trans (hLevelBound.trans (normExponent (by omega))),
     fun μ => weight_mono4 ((e I).2.1 μ) (((ground_iterate_monotone g 100 b').trans_eq (li 100).symm).trans (normExponent (by omega)))⟩) fun I => ⟨isHomogeneous_prod_X3 I, AlgebraicHeight.permutation_expansion_mono
         (AlgebraicHeight.boundedPoly_prod (r1 100 (by omega)) (by simpa using hLevelBound) fun l _ => AlgebraicHeight.poly_bound_X (le_trans (by decide) (exists_model_with_given_periods 100)) _)
           ((((hFrame7 (exists_model_with_given_periods 100)).intStep 0 8).trans (double_ack_level_le_ack_six _ 1)).trans (la 100 1 (by omega)))⟩
-  refine ⟨σ ^ (w * (expTwoPiIDeriv D + 1) + 1) * s⁻¹, mul_ne_zero (pow_ne_zero _ hSigmaCondition) (inv_ne_zero s0), fun i => ?_⟩
+  refine ⟨σ ^ (w * (domainComplexDimension D + 1) + 1) * s⁻¹, mul_ne_zero (pow_ne_zero _ hSigmaCondition) (inv_ne_zero s0), fun i => ?_⟩
   rw [hθ, mul_assoc, inv_mul_cancel_left₀ s0, ← hom (this _).1]
   exact weight_mono4 (height_bound_eval (exists_model_with_given_periods 101) (r1 101 (by omega)) (this _).2 fun i => weight_mono4 (σ1 i) ((li 1).ge.trans (normExponent (by omega))))
     (((la 101 1 (by omega)).trans_eq (li 102)).trans (nn B'))

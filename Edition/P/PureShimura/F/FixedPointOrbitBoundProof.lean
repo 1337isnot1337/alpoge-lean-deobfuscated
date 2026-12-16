@@ -19,7 +19,7 @@ open Transfer4 (Lower2 queryKey)
 open W (reindexRat CoordinateRankEmbedding isIrreducibleDatum)
 open GeometricPointStabilizers (GradingRep absoluteConstsBounded holdsAfterForwardStep leftKer extendedDegree modularFormSet fixedSubspace DimensionAtMost FixedPointDegreeSumBound ChartPointLiftsAlongMorphism ModularFormSpaceAxioms)
 open EntrywiseAnalyticAt (ProjectiveThetaImageInvariance)
-variable {D : Datum2} {Γ : Subgroup (IntGL D.n)} {M N d d' : ℕ} {x y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} {a g : FiniteGrowthAlgebra D.n} {γ : IntGL D.n}
+variable {D : Datum2} {Γ : Subgroup (IntGL D.n)} {M N d d' : ℕ} {x y : Vec2 D.n ℝ} {U : RationalSubspace D.n} {a g : FiniteGrowthAlgebra D.n} {γ : IntGL D.n}
   {Ξ subXi : Set (Vec2 D.n ℝ)} {δ : FiniteGrowthAlgebra D.n × FiniteGrowthAlgebra D.n}
 variable (cn : ProjectiveThetaImageInvariance)
 include cn

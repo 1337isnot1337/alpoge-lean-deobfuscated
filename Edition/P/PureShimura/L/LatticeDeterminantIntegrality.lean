@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hwLe.natSmulCancels
 open Matrix PureShimura2.MatrixGroup PureShimura2.Lattice3 PureShimura2.L
-open normProduct (Place2 IsBoundedIsogeny Eqv ContainsSpecialLinear2 queryKey criterion_of_coordinate_denominators translateWitt DiagonalTorsion)
+open normProduct (Place2 IsBoundedIsogeny Eqv IsAdaptedSelfCentralizingSubspace queryKey criterion_of_coordinate_denominators translateWitt DiagonalTorsion)
 
 theorem compatible_of_cube_and_commutator {𝔸 : Type} [Ring 𝔸] [Algebra ℂ 𝔸] {H k k' : 𝔸} (h : H * H * H = H) (e : k' * k = 1)
     (r : H * (k * H * k') - k * H * k' * H = H - k * H * k') : L.PrimeFieldClosure2 H k ∧ L.PrimeFieldClosure2 H k' := by
@@ -35,7 +35,7 @@ theorem map_apply3 {n : ℕ} (L : LieLattice2 n) {A B : Type} [CommRing A] [Comm
 theorem integral_exp_ad_of_integral {n : ℕ} {L : LieLattice2 n} {A : Type} [CommRing A] {S : Subring A} {t : A} {ξ} (h : t ∈ S) (x : relationArity S ξ) :
     MultiIndex2 S (1 + ad L A ξ + t • ad L A ξ ^ 2) := (MultiIndex2.one2.add (.ad x)).add (pow_two (ad L A ξ) ▸ ((MultiIndex2.ad x).mul (.ad x)).smul h)
 
-variable {D : Datum2} {c : Vec2 D.n ℝ} {𝔱 : ShiftedBaseIndex D.n} {p d d' d'' : ℕ} {v : Place2 p} {g g' δ : SquareMatrix D.n ℚ} {ξ baseHom2 : Vec2 D.n ℂ}
+variable {D : Datum2} {c : Vec2 D.n ℝ} {𝔱 : RationalSubspace D.n} {p d d' d'' : ℕ} {v : Place2 p} {g g' δ : SquareMatrix D.n ℚ} {ξ baseHom2 : Vec2 D.n ℂ}
 variable (c) in
 def residue_partition_sum_mem (g : SquareMatrix D.n ℚ) : Vec2 D.n ℂ := D.co c (translateWitt g c)
 theorem finalCost (m : c ∈ D.X) : IsNilpotentCube D.L (permutationTags c) := tripotent_of_mem_period (connectedComponentIn_subset _ _ m)
@@ -128,7 +128,7 @@ theorem target_matches (ch : N.BoundedFrobeniusPrime) (m : c ∈ D.X) {S : Subri
   have l : ∀ {A B : SquareMatrix D.n ℂ}, A * B = 1 → ∀ X : SquareMatrix D.n ℂ, A * (B * X) = X := fun e X => by rw [← mul_assoc, e, one_mul]
   simpa only [s, rat_cast_int_matrix_mulVec, mul_assoc, l (ratMatrix_mul_inv_of_isogeny u), l (e2_mul_e2_neg2 m b), l (e2_mul_e2_neg2 m b')] using this
 
-theorem split (progression2 : BoundedWeightEigenbasis) (b : ContainsSpecialLinear2 D c 𝔱) : ∃ (E E' : SquareMatrix D.n ℂ) (w : Fin D.n → ℤ), E' * E = 1 ∧ MultiIndex2 AlgNumbers.toSubalgebra.toSubring E ∧
+theorem split (progression2 : BoundedWeightEigenbasis) (b : IsAdaptedSelfCentralizingSubspace D c 𝔱) : ∃ (E E' : SquareMatrix D.n ℂ) (w : Fin D.n → ℤ), E' * E = 1 ∧ MultiIndex2 AlgNumbers.toSubalgebra.toSubring E ∧
     MultiIndex2 AlgNumbers.toSubalgebra.toSubring E' ∧ (∀ i, w i = -1 ∨ w i = 0 ∨ w i = 1) ∧ scaling_zero_iff_components D.L (permutationTags c) = E * diagonal (fun i => (w i : ℂ)) * E' ∧
     ∀ p (v : Place2 p) δ, IsPrimrecBoundedIndex v c 𝔱 δ → ∃ l : _ → ℂ, criterion_of_coordinate_denominators δ = E * diagonal l * E' ∧ ∀ i, v.V.valuation (l i) = v.V.valuation p ^ w i := by
   obtain ⟨-, -, e, al, k⟩ := progression2 D c 𝔱 b

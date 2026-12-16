@@ -359,12 +359,62 @@ and `reg2` of it is the Gram bound
 
 `rel`
 ([PeriodCoordinateHeightsAndRelations](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L54-L56))
-assembles `Over` from many imported inputs listed there (inertia control, discriminant
+assembles `Over` from many inputs listed there (inertia control, discriminant
 bound, integral charts, theta/bad-locus/regular-form bounds, canonical-height agreement,
-§2 regulator bound, generation transfer, growth bounds, height laws, period points);
-`rel` itself proves the assembly and cost absorption. Its output
+§2 regulator bound, generation transfer, growth bounds, height laws, period points).
+The supply chains for inertia control, the discriminant bound, and integral charts
+are traced next. The rest stay imported at this site. `rel` itself proves the
+assembly and cost absorption. Its output
 [BoundedSeminormKernelGenerators](../Edition/P/Heights/P/PeriodRepresentationsAndHeightTransfer.lean#L41-L41)
 takes the transfer bound and the gap-and-count theorem as inputs. Only the gap is used. For $g>0$ it gives `Poly.ImportedOverGround` at the public constant.
+
+*Where the inertia field comes from.*
+[torsion_field_descent_of_inputs](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L101-L140)
+supplies the period setup from tower growth bounds, a coordinate rank embedding, an
+arithmetic period model, and a dual torsion uniformization level
+([assembly](../Edition/P/Heights/G/GroundRelationConditionAssembly.lean#L143-L143)).
+It lifts the algebraic closure into $\mathbb C$, takes a rational exponential and the
+period and coordinate data, then the model with those periods and the level structure
+from the dual input. Write $v=\texttt{levelBound2}(8g)$. The construction of $k$ adjoins a $(16v^2)$-th root of unity
+and $8$-torsion, with factorial degree bound
+([exists_bounded_degree_torsion_field](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L24-L48)).
+A second enlargement $k'$ records the level structure. For a prime $p\nmid 32v^2$, an automorphism fixing $k$ and all
+prime-to-$p$ torsion fixes $k'$ pointwise, by the Witt addition pullback
+([level2](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L50-L76)).
+Theta values at level-$v$ characteristics lie in $k'$ because every automorphism
+fixing $k'$ fixes them, by theta shift invariance
+([bound_of_combined_polynomial_families](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L78-L99)).
+Tower growth absorbs the degree of $k'$ into the slot degree. The four inputs above
+stay cited by statement.
+
+*Where the discriminant bound comes from.*
+[normalized_log_discr_diff_bound](../Edition/P/AdditionalResults/R/RelativeLogDiscriminantBound.lean#L12-L22)
+supplies it with no imported input
+([assembly](../Edition/P/Heights/G/GroundRelationConditionAssembly.lean#L144-L144)).
+Inertia fixing $L$ away from $N$ gives ramification index one at those primes. The
+relative bound
+([reduction_main](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L14-L51))
+then applies. Its proof writes the discriminant of $L$ through the norm $n$ of the
+different ideal. A prime dividing $n$ ramifies, so it divides $N$. Each prime
+exponent in the discriminant is at most $[L:\mathbb Q]^2$, cited by statement, so
+$n$ divides $N^{[L:\mathbb Q]^2}$ and $\log n\le[L:\mathbb Q]^2\log N$. The tower
+formula for discriminants identifies $[L:\mathbb Q]$ times the normalized difference with $\log n$, which
+gives the stated bound with room to spare.
+
+*Where the integral charts come from.*
+[realization_of_degree_and_period_data](../Edition/P/AdditionalResults/P/PeriodLatticeRealizationAssembly.lean#L12-L42)
+supplies them from tower growth bounds and five period lattice inputs: a torsion
+value height bound, an addition certificate, denominator clearing, separable
+relations, and integral specialization
+([assembly](../Edition/P/Heights/G/GroundRelationConditionAssembly.lean#L145-L145)).
+The torsion value bound at $0$ bounds the theta coordinates. Denominator clearing
+scales them to algebraic integers by $d$. It then supplies an integer $m$ for the bound on the nonzero scaled coordinates. The addition certificate
+gives the addition law data. Separable relations are chosen at each index and scaled
+to integral coefficients, keeping positive degree and separability. Integral
+specialization then gives a monic polynomial and a denominator $n$. The chart
+denominator is $4^Gm^2n$. Its logarithm fits the slot degree bound by tower growth.
+The addition law is scaled by $n$, and chart bounds follow, with roots extracted
+from the separable relations. The five period lattice inputs stay cited by statement.
 
 *Transfer bound.*
 [HeightTransferViaPeriodRepresentation](../Edition/P/Heights/P/PeriodRepresentationsAndHeightTransfer.lean#L17-L20):

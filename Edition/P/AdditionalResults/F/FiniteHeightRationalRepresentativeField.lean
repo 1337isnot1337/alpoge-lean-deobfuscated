@@ -12,7 +12,7 @@ namespace DerivationHeights.hErrorNonneg2
 open SupplementaryConditions MvPolynomial Module IntermediateField Filter BoundContext ArithmeticBackground ENNReal
 noncomputable section
 
-def primeFieldContext (σ : InfiniteDepthScaling) : SupportingContext.ContainsSpecialLinear2.NegligibleNumberFieldFamily where
+def primeFieldContext (σ : InfiniteDepthScaling) : SupportingContext.HeightAndValuationLemmas.NegligibleNumberFieldFamily where
   σ := σ
   K _ := ⟨⊥, inferInstance⟩
   neg _ := (σ.ultralimit_eq_scaled_ultralimit_of_real _).trans (σ.scaled_ultralimit_const_eq_zero ofReal_ne_top)

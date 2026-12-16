@@ -20,7 +20,7 @@ attribute [local irreducible] GrowthBounds.E PureShimuraBounds2.A
 variable {P κ : Type} [Fintype κ] {j : ℕ} {Y V : Set P} {𝒯 : Finset (Finset κ)} {θ : P → κ → ℂ}
 
 theorem hParams (G : MixedShimura2.GeometricAndArithmeticHypotheses) (fx : IsTrivialOn) (hRelation3 : BoundedRelationPrimeExtension) (p1 : FrobeniusProjectiveFiltration.hMulBound6) (normExponent : F.ImportedModel Y θ 𝒯) (hV : F.Subvariety2 Y (coordForm θ) V) {R v e w : ℕ}
-    (ev : F.dim Y (coordForm θ) V = v) (hd : CoordinateRelationDegreeBound θ v e V) (hRBound19 : GrowthBounds.ContainsSpecialLinear2 R) (hw : Fintype.card κ * (e + 1) ^ (v + 1) + j * v ≤ w)
+    (ev : F.dim Y (coordForm θ) V = v) (hd : CoordinateRelationDegreeBound θ v e V) (hRBound19 : GrowthBounds.ScaleAtLeast65536 R) (hw : Fintype.card κ * (e + 1) ^ (v + 1) + j * v ≤ w)
     (c1 : w + 2 + j * Fintype.card κ ≤ R) (c2 : (e + 1) ^ (v + 1) ≤ R) (finiteness_branch_of_auxiliary_results : 1 + (v + 1) * e ≤ R) (slotLabels : 1 + j ≤ R)
     (cc : Fin (w + 2) → Fin j → κ) : ∃ H : MvPolynomial (Fin (w + 2)) ℤ, H ≠ 0 ∧ BoundedWittIndex (E 2 R) H ∧ (∃ k, H.IsHomogeneous k) ∧
       ∀ p ∈ piPower j V, aeval (scale2 θ p ∘ cc) H = 0 := by
@@ -129,13 +129,13 @@ theorem exists_homogeneous_poly_vanishing_on_smaller_defect (fx : IsTrivialOn) (
     fun W a b c y m => theta_structure_properties y ⟨W, ⟨a, b, c⟩, m⟩⟩
   rwa [Set.ncard_eq_toFinset_card _ hFirstLe] at hSecondLe
 
-theorem E_le_A_three {k R : ℕ} (b : GrowthBounds.ContainsSpecialLinear2 R) (l : k ≤ 999 := by norm_num) : E k R ≤ PureShimuraBounds2.A 3 R :=
+theorem E_le_A_three {k R : ℕ} (b : GrowthBounds.ScaleAtLeast65536 R) (l : k ≤ 999 := by norm_num) : E k R ≤ PureShimuraBounds2.A 3 R :=
   have : 65536 ≤ R := b
   (explicit_le_ack_six (by omega) (by omega)).trans ((show ack 6 R = PureShimuraBounds2.A 1 R by unfold PureShimuraBounds2.A; rfl).le.trans (ackIterate_mono (by norm_num) R))
 
 theorem keyVanishing (G : MixedShimura2.GeometricAndArithmeticHypotheses) (fx : IsTrivialOn) (hRelation3 : BoundedRelationPrimeExtension) (p1 : FrobeniusProjectiveFiltration.hMulBound6) (p2 : FrobeniusProjectiveFiltration.BinaryPolynomial2) : KeyVanishingStatement := by
   intro P κ _ Y θ 𝒯 SpecialSet2 uniformAuxiliaryCoordinateData b c normExponent s1 s2 _ hb hn _ H d V hV hd
-  have B : GrowthBounds.ContainsSpecialLinear2 (d + b) := le_trans hb le_add_self
+  have B : GrowthBounds.ScaleAtLeast65536 (d + b) := le_trans hb le_add_self
   have a1 : ∀ {k}, Le k (d + b) (Fintype.card κ) := Le.pairSub (hn.trans le_add_self)
   have a2 : ∀ {k}, Le k (d + b) (F.dim Y (coordForm θ) V) := Le.pairSub (((exists_chart_with_degree_bounds G normExponent hV hd).1.trans hn).trans le_add_self)
   have a3 : ∀ {k}, Le k (d + b) d := Le.pairSub le_self_add

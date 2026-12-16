@@ -16,7 +16,7 @@ open Matrix Complex Siegel2.AnalyticUniformization MixedShimura2.AnalyticUniform
 namespace hTPowLeM
 variable {n : ℕ} {L : LieLattice2 n}
 
-theorem mem_real_span_iff_rho_add_central {U : ShiftedBaseIndex n} {x : Vec2 n ℝ} (h : ∀ f : ℝ →ₗ[ℚ] ℚ, (fun i => f (x i)) ∈ U) : x ∈ project2 U := by
+theorem mem_real_span_iff_rho_add_central {U : RationalSubspace n} {x : Vec2 n ℝ} (h : ∀ f : ℝ →ₗ[ℚ] ℚ, (fun i => f (x i)) ∈ U) : x ∈ project2 U := by
   classical
   let b := Module.Basis.ofVectorSpace ℚ ℝ
   have : x = ∑ j ∈ Finset.univ.biUnion fun i => (b.repr (x i)).support, b j • countable_algebraicClosure_rat fun i => b.coord j (x i) :=
@@ -185,7 +185,7 @@ theorem eq_zero_of_ad_compression_eq_zero (D : Datum2) {y z : Vec2 D.n ℝ} {ξ 
   rw [hAdYZ, mulVec_zero] at hAdSq
   exact neg_eq_zero.1 hAdSq.symm
 
-theorem ad_mem_of_invariant_subalgebra (minLie : F.MinimalLieDomainProperties) (D : Datum2) {B : Set (Vec2 D.n ℝ)} {Γ : Set (IntGL D.n)} {U : ShiftedBaseIndex D.n} (h : WittMultiIndex D B Γ U) {y : Vec2 D.n ℝ}
+theorem ad_mem_of_invariant_subalgebra (minLie : F.MinimalLieDomainProperties) (D : Datum2) {B : Set (Vec2 D.n ℝ)} {Γ : Set (IntGL D.n)} {U : RationalSubspace D.n} (h : WittMultiIndex D B Γ U) {y : Vec2 D.n ℝ}
     (hy : y ∈ B) {𝔥 : Submodule ℂ (SquareMatrix D.n ℂ)} (h1 : isLieSubalgebra 𝔥)
     (h2 : ∀ γ ∈ Γ, isInertConjugate 𝔥 fun b => γ.1.map Int.cast * b * γ⁻¹.1.map Int.cast) {z : Vec2 D.n ℝ} (hz : z ∈ project2 U) :
     ad D.L ℂ (permutationTags z) ∈ 𝔥 := by
@@ -229,7 +229,7 @@ theorem ad_mem_of_invariant_subalgebra (minLie : F.MinimalLieDomainProperties) (
   | smul t a _ ha =>
     rw [show permutationTags (t • a) = (t : ℂ) • permutationTags a from funext fun _ => ofReal_mul _ _, ad_smul]; exact 𝔥.smul_mem _ ha
 
-theorem le_finrank_of_ad_injective (D : Datum2) (U : ShiftedBaseIndex D.n) (y : Vec2 D.n ℝ) (P Q : SquareMatrix D.n ℂ) (E : Submodule ℂ (SquareMatrix D.n ℂ))
+theorem le_finrank_of_ad_injective (D : Datum2) (U : RationalSubspace D.n) (y : Vec2 D.n ℝ) (P Q : SquareMatrix D.n ℂ) (E : Submodule ℂ (SquareMatrix D.n ℂ))
     (h1 : ∀ z ∈ project2 U, P * ad D.L ℂ (permutationTags z) * Q ∈ E) (h2 : ∀ z ∈ D.pp y, P * ad D.L ℂ (permutationTags z) * Q = 0 → z = 0) :
     D.hFinMod U y ≤ Module.finrank ℂ E := by
   let φ : ↥(project2 U ⊓ D.pp y) →ₗ[ℝ] E := ⟨⟨fun z => ⟨_, h1 z z.2.1⟩, fun a b => Subtype.ext (by

@@ -17,7 +17,7 @@ def CongruenceLevelEmbedding (F : ℕ → ℕ) : Prop := forAllCoordinateEmbeddi
 namespace SymplecticReduction
 open Siegel2 (SymplecticIndex MatrixFamily SubFamily intToRat)
 open MixedShimura2 (e3 low FixesLowVectors)
-open GrowthBounds (ContainsSpecialLinear2 E Le)
+open GrowthBounds (ScaleAtLeast65536 E Le)
 variable {g r : ℕ}
 
 section
@@ -106,7 +106,7 @@ theorem congruence_level_embedding_holds (a : OptimalSubvarietyInputs) (x : LieA
   intro n D μ₀ _ g r B 𝔲 e R N s hInputs hTarget
   obtain ⟨⟨nR, -⟩, hDimBound, ⟨⟨b, ⟨hnRPrime, -⟩, -⟩, -⟩, sα, hRhoSpec, -⟩ := id s
   have l : E 4 (E 1 R) ≤ F R := (GrowthBounds.E_comp 4 1 R).trans_le (iterate_bound_step (m := 0) f b le_rfl)
-  replace b : ContainsSpecialLinear2 R := b
+  replace b : ScaleAtLeast65536 R := b
   have hFactE := Fact.mk (b.E 1)
   have : ProjectiveVarieties2.N.complementDigitSum (E 1 R) (Fin n) := ⟨(Fintype.card_fin n).trans_le (nR.trans (GrowthBounds.le_E 1 R))⟩
   have : ProjectiveVarieties2.N.complementDigitSum (E 1 R) (SymplecticIndex (g + r) × SymplecticIndex (g + r) ⊕ Fin B.D.n) := ⟨by

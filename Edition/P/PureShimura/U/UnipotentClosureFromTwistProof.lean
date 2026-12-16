@@ -15,7 +15,7 @@ open Matrix Polynomial PureShimura2.L
 open Lie (monoElt isAutomorphismMatrix)
 open NormedSpace (exp)
 
-theorem frameEquations {n : ℕ} (U : ShiftedBaseIndex n) : ∃ M : SquareMatrix n ℚ, ∀ z, z ∈ Submodule.span ℂ (permutationTags '' (project2 U : Set (Vec2 n ℝ))) ↔ criterion_of_coordinate_denominators M *ᵥ z = 0 := by
+theorem frameEquations {n : ℕ} (U : RationalSubspace n) : ∃ M : SquareMatrix n ℚ, ∀ z, z ∈ Submodule.span ℂ (permutationTags '' (project2 U : Set (Vec2 n ℝ))) ↔ criterion_of_coordinate_denominators M *ᵥ z = 0 := by
   obtain ⟨f, e⟩ := U.subtype.exists_leftInverse_of_injective U.ker_subtype
   obtain ⟨M, h⟩ : ∃ M : SquareMatrix n ℚ, ∀ x, x ∈ U ↔ M *ᵥ x = 0 := ⟨LinearMap.toMatrix' (.id - U.subtype ∘ₗ f), fun x => by
     rw [LinearMap.toMatrix'_mulVec, LinearMap.sub_apply, sub_eq_zero]

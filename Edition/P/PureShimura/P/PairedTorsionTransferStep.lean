@@ -18,7 +18,7 @@ open hEAux7 (Place2 Condition)
 open hPowDiv2 (hMem8)
 open A (hNBoundReal norm_mulVec_le_of_norm_le_one integralAuto_iff diagonal_equalizer_stable mem_normalizer_iff4 mem_tensor_iff2 norm_sub_le_of_le_of_le norm_add_le_of_le4)
 open B (mem_fixing_subgroup_iff2 binaryEquiv)
-variable {l : ℕ} [Fact l.Prime] {D : Datum2} {𝔱 V : ShiftedBaseIndex D.n} {N d : ℕ} {z : Vec2 D.n ℤ} {f : Polynomial ℤ}
+variable {l : ℕ} [Fact l.Prime] {D : Datum2} {𝔱 V : RationalSubspace D.n} {N d : ℕ} {z : Vec2 D.n ℤ} {f : Polynomial ℤ}
 
 theorem inv_mem_diagonalEqualizer {A : centralizerSet D.n ℚ_[l]} {W : SquareMatrix D.n ℚ_[l]} (u : IsUnit W) (h : W ∈ diagonal_equalizer_stable A) : W⁻¹ ∈ diagonal_equalizer_stable A := fun a m => by
   have e : A.map W.mulVecLin = A := Submodule.eq_of_le_of_finrank_eq (by rintro _ ⟨b, i, rfl⟩; exact h b i)

@@ -46,14 +46,14 @@ theorem projective_inverse_mul_pow {B κ μ : Type} {Y : Set B} {θ : B → κ �
       ⟨fun i => ?_, fun n => (c y v).2 (right_ne_zero_of_mul ((k y v t).symm.trans_ne n))⟩⟩
   rw [k y v, k y v, mul_left_comm, (c y v).1 i, mul_left_comm]
 variable {R r l : ℕ} {ζ : ℂ}
-theorem complex_coeff_bound_of_integer_size {σ : Type} {P : MvPolynomial σ ℤ} (B : ContainsSpecialLinear2 R) (h : SizeAtMost2 R P) : productCoeff R (map (algebraMap ℤ ℂ) P) :=
+theorem complex_coeff_bound_of_integer_size {σ : Type} {P : MvPolynomial σ ℤ} (B : ScaleAtLeast65536 R) (h : SizeAtMost2 R P) : productCoeff R (map (algebraMap ℤ ℂ) P) :=
   ⟨(Finset.sup_mono (support_map_subset _ _)).trans h.1, fun m => coeff_map (algebraMap ℤ ℂ) P m ▸ AlgebraicHeight.of_int_cast_abs_le (h.2 m) (le_trans (by omega) B)⟩
-theorem bounded_root_of_integer_equation (B : ContainsSpecialLinear2 R) {P : MvPolynomial Unit ℤ} (o : P ≠ 0) (h : SizeAtMost2 R P) (e : aeval (fun _ => ζ) P = 0) : flagWeightsSatisfy (A 2 R) ζ := by
+theorem bounded_root_of_integer_equation (B : ScaleAtLeast65536 R) {P : MvPolynomial Unit ℤ} (o : P ≠ 0) (h : SizeAtMost2 R P) (e : aeval (fun _ => ζ) P = 0) : flagWeightsSatisfy (A 2 R) ζ := by
   have := Place2.eval_poly (s := hFrame7 B) (complex_coeff_bound_of_integer_size B h) (Unit × ℂ) (fun a _ => a.2) _
   refine everyAtom.coordinate_height_transfer.1 Unit ℂ _ (Setup6.hundred_le_lam (j := 1) B) (le_ack_six_of_scale_bound B _) (le_ack_six_of_scale_bound B _) () ζ (·.elim)
     (dependent_of_nontrivial_root (K.P.mono this.h (double_ack_level_le_ack_six B _ (by decide))) ((eval_map _ _ _).trans e) (not_forall.1 fun k => o ?_)) ()
   exact map_injective (algebraMap ℤ ℂ) Int.cast_injective ((MvPolynomial.funext fun x => (k (x ())).trans (map_zero _).symm).trans (map_zero _).symm)
-theorem complex_invariant_of_bounded_image (B : ContainsSpecialLinear2 R) (c : r ≤ R) (c' : l ≤ R) (z : flagWeightsSatisfy R ζ) {𝓔 𝓧 : Set (MvPolynomial (Option (Fin r)) ℤ)} (h : ∀ P ∈ 𝓔 ∪ 𝓧, SizeAtMost2 R P) :
+theorem complex_invariant_of_bounded_image (B : ScaleAtLeast65536 R) (c : r ≤ R) (c' : l ≤ R) (z : flagWeightsSatisfy R ζ) {𝓔 𝓧 : Set (MvPolynomial (Option (Fin r)) ℤ)} (h : ∀ P ∈ 𝓔 ∪ 𝓧, SizeAtMost2 R P) :
     coeffBound2 (A 1 R) fun u : Fin r × Fin r → ℂ => ∃ (v : Option (Fin r) → ℂ) (s : ℂ), v none = ζ ∧
       ((∀ P : 𝓔, eval v (map (algebraMap ℤ ℂ) P.1) = 0) ∧ ∃ P : 𝓧, eval v (map (algebraMap ℤ ℂ) P.1) ≠ 0) ∧
         s ≠ 0 ∧ ∀ m, u m = s * (v (some m.1) * v (some m.2) ^ l) := by

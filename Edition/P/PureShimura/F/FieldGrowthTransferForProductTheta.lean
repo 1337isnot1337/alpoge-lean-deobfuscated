@@ -160,7 +160,7 @@ theorem hProjRight {γ : IntGL E.n} {a : IntGL D.n} {b : IntGL D'.n} (h : γ.1 =
 
 variable {α : Matrix (Fin D'.n) (Fin D.n) ℚ} {z : Vec2 D'.n ℝ}
 theorem special_and_comparison_of_lift (lie : ∀ x, α * ad D.L ℚ x = ad D'.L ℚ (α *ᵥ x) * α) (lieCenter : ad D'.L ℝ z * realMatrix α = 0 ∧ D'.shiftDerivation (D'.partner z) = ⊥)
-    {y₁ : Vec2 D.n ℝ} (cm : D.IsSpecialPoint y₁) (mem : realMatrix α *ᵥ y₁ + z ∈ D'.X) {U : ShiftedBaseIndex D.n} (hFlat13 : D.IsMinimalLie U y₁) :
+    {y₁ : Vec2 D.n ℝ} (cm : D.IsSpecialPoint y₁) (mem : realMatrix α *ᵥ y₁ + z ∈ D'.X) {U : RationalSubspace D.n} (hFlat13 : D.IsMinimalLie U y₁) :
     D'.IsSpecialPoint (realMatrix α *ᵥ y₁ + z) ∧ UniformPowerComparison D D' U α y₁ (realMatrix α *ᵥ y₁ + z) := by
   have hAdCompat : ∀ x x', α *ᵥ ad D.L ℚ x *ᵥ x' = ad D'.L ℚ (α *ᵥ x) *ᵥ α *ᵥ x' := fun x x' => by
     rw [mulVec_mulVec, lie, mulVec_mulVec]
@@ -182,7 +182,7 @@ theorem special_and_comparison_of_lift (lie : ∀ x, α * ad D.L ℚ x = ad D'.L
   rw [ad_add, add_mulVec, show ad D'.L ℝ z *ᵥ _ = 0 from hz x, add_zero, ad_mul_vec_antisymm, ad_rat_cast_real, mulVec_mulVec, ← ratMatrixToReal_mul, ← lie,
     ratMatrixToReal_mul, ← mulVec_mulVec, ← ad_rat_cast_real, ad_mul_vec_antisymm (countable_algebraicClosure_rat x), mulVec_neg, neg_neg]
 
-theorem countable_fiber (lp : productCompat) (hBaseChange16 : IsProductDatum e) {U : ShiftedBaseIndex D.n} {G : ShiftedBaseIndex E.n} (hThetaPair : ∀ x x', prob e x x' ∈ project2 G ↔ x ∈ project2 U ∧ x' = realMatrix α *ᵥ x)
+theorem countable_fiber (lp : productCompat) (hBaseChange16 : IsProductDatum e) {U : RationalSubspace D.n} {G : RationalSubspace E.n} (hThetaPair : ∀ x x', prob e x x' ∈ project2 G ↔ x ∈ project2 U ∧ x' = realMatrix α *ᵥ x)
     (y₁ x : Vec2 D.n ℝ) : {x' | prob e x x' ∈ relfinrank_bounds_of_orbit_card (E.level2 3) (E.scheme_bound_of_auxiliary_inputs G (prob e y₁ (realMatrix α *ᵥ y₁ + z)))}.Countable := by
   have : ∀ n, Countable (IntGL n) := fun n =>
     have : Countable (SquareMatrix n ℤ) := inferInstanceAs (Countable (Fin n → Fin n → ℤ))

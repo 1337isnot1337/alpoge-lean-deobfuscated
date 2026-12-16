@@ -74,7 +74,7 @@ open Siegel2.uniformHeightOrSubspace (IsValuationCompatible IsInertiaOnAlgebraic
 open scoped IntermediateField
 attribute [local irreducible] PureShimuraBounds2.A
 variable {D : Datum2} (C : D.ThetaFamilyData) {ζ : ℂ}
-theorem tower_of_complexity {level18 : ℕ} (hCore16 : PureShimuraBounds2.ContainsSpecialLinear2 level18) (r : Siegel2.uniformHeightOrSubspace.SmallRelationTransfer) (m : ℕ) (b1 : m ≤ level18) (b2 : C.r 3 ≤ level18) : ∃ c ≤ PureShimuraBounds2.A 3 level18,
+theorem tower_of_complexity {level18 : ℕ} (hCore16 : PureShimuraBounds2.ScaleAtLeast65536 level18) (r : Siegel2.uniformHeightOrSubspace.SmallRelationTransfer) (m : ℕ) (b1 : m ≤ level18) (b2 : C.r 3 ≤ level18) : ∃ c ≤ PureShimuraBounds2.A 3 level18,
     ∀ (σ : Type) [Fintype σ] (L : Type) [Field L] [CharZero L] [IsAlgClosed L]
     (S : Fin m → ℂ) (X Z : ℕ) (T : σ → L) ξ ev N (I : BoundedIndexData C m), ImportedModel S X Z T ξ ev N → 2 ≤ X → X ^ c ≤ Z →
     (∀ f : MvPolynomial (Fin m) ℤ, HasPermutationExpansion f X (2 ^ X) → aeval S f = 0 → aeval ξ f = 0) ∧ (Is I X S → Is I X ξ) := by
@@ -101,7 +101,7 @@ theorem tower_of_complexity {level18 : ℕ} (hCore16 : PureShimuraBounds2.Contai
   · have := cd Q
     simpa using K (Siegel2.uniformHeightOrSubspace.I.boundedPoly_prod Q (I.u false)) ((x I.z).mul (x (I.μ Q))) (by omega) (by omega) (by norm_num)
       (by simpa using e2 t Q q)
-theorem small_or_valuation_bound {level18 : ℕ} (hCore16 : PureShimuraBounds2.ContainsSpecialLinear2 level18) (hPrimary : ExplicitSmallValuationElement) (hST : vanishingCriterion) (hSubspace : Siegel2.uniformHeightOrSubspace.valuationTransfer) (hDiscBounds : Siegel2.uniformHeightOrSubspace.DiscreteValueAndLogHeightBounds) (hDistAux3 : Siegel2.uniformHeightOrSubspace.PrimeSumHeightBound) (powAct : ExtendAutomorphismMatchingValuation) (theta_values_galois_transform : GaloisConjugationStatement)
+theorem small_or_valuation_bound {level18 : ℕ} (hCore16 : PureShimuraBounds2.ScaleAtLeast65536 level18) (hPrimary : ExplicitSmallValuationElement) (hST : vanishingCriterion) (hSubspace : Siegel2.uniformHeightOrSubspace.valuationTransfer) (hDiscBounds : Siegel2.uniformHeightOrSubspace.DiscreteValueAndLogHeightBounds) (hDistAux3 : Siegel2.uniformHeightOrSubspace.PrimeSumHeightBound) (powAct : ExtendAutomorphismMatchingValuation) (theta_values_galois_transform : GaloisConjugationStatement)
     (aut : Siegel2.F.domainAutomorphismProperties) (z : zFamily C ζ) (m₀ m c₁ n : ℕ) (exists_injective_family_of_distinct_fibers : m₀ ≤ level18) (b1 : m ≤ level18) (b2 : c₁ ≤ level18) (first_index_card_le_two_pow_T : n ≤ level18)
     (hCanonical : ∃ c ≤ PureShimuraBounds2.A 260 level18, PureShimuraBounds2.H.pointRepresentationConst C ζ m n c) (scaleChain : ∃ c ≤ level18, PureShimuraBounds2.H.thetaLevelConst C ζ m₀ c) : ∃ c ≤ PureShimuraBounds2.A 261 level18,
     ∀ (L : Type) [Field L] [CharZero L] [IsAlgClosed L]

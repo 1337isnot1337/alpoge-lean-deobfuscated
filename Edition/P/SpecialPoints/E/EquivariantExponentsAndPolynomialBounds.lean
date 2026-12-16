@@ -17,7 +17,7 @@ open PureShimura2.GeometricPointStabilizers.SpecialPointTorsion (exists_linear_r
 variable {R d : ℕ}
 
 open MvPolynomial Matrix in
-theorem rel (hFieldInput8 : K.boundedIntegralKernelStatement) {σ : Type} [Fintype σ] (b : ContainsSpecialLinear2 R) (n : Fintype.card σ ≤ R) (x w : σ → ℚ) (h : ∑ i, w i * x i ≠ 0) :
+theorem rel (hFieldInput8 : K.boundedIntegralKernelStatement) {σ : Type} [Fintype σ] (b : ScaleAtLeast65536 R) (n : Fintype.card σ ≤ R) (x w : σ → ℚ) (h : ∑ i, w i * x i ≠ 0) :
     ∃ y : σ → ℤ, (∀ i, |y i| ≤ A 1 R) ∧ 0 < ∑ i, w i * y i ∧ (∀ l : σ → ℤ, (∀ i, |l i| ≤ R) → ∑ i, l i * x i = 0 → ∑ i, l i * y i = 0) ∧
       (∀ i j k, x i + x j = x k → y i + y j = y k) ∧ ∀ i j, x i = x j → y i = y j := by
   classical
@@ -47,7 +47,7 @@ theorem rel (hFieldInput8 : K.boundedIntegralKernelStatement) {σ : Type} [Finty
     simp only [Pi.neg_apply, ← hPreserveAdd i j k q, neg_add]
   · exact ⟨y, y2, c, hLinearRel2, hPreserveAdd, hPreserveEq⟩
 
-theorem exists_bounded_equivariant_exponents (hFieldInput8 : K.boundedIntegralKernelStatement) (b : ContainsSpecialLinear2 R) (n : d ≤ R) (T : Set (Fin d × Fin d × Fin d)) : ∃ (m s : ℕ) (e : Fin d → Fin d → ℕ),
+theorem exists_bounded_equivariant_exponents (hFieldInput8 : K.boundedIntegralKernelStatement) (b : ScaleAtLeast65536 R) (n : d ≤ R) (T : Set (Fin d × Fin d × Fin d)) : ∃ (m s : ℕ) (e : Fin d → Fin d → ℕ),
     s ≤ A 4 R ∧ (∀ a j, e a j ≤ A 4 R) ∧ 0 < m ∧
     (∀ a b c, (a, b, c) ∈ T → ∀ j, e c j + s = e a j + e b j) ∧ (∀ π, IsTripleSymmetry T π → ∀ a j, e (π a) (π j) = e a j) ∧
     ∀ v : Fin d → ℂ, (∀ a b c, (a, b, c) ∈ T → v a + v b = v c) → ∀ a, ∑ j, e a j * v j = ∑ j, s * v j + m * v a := by
@@ -163,7 +163,7 @@ theorem ringBoundProperties_evalBound : RingBoundProperties 2 (HasPolynomialEval
     exact (norm_add_le_of_le (s B r h) (t B r h)).trans ((mul_two _).symm.trans_le (mul_le_mul_of_nonneg_left (o B) (by positivity)))
   · rw [map_mul, norm_mul]
     exact (mul_le_mul (s B r h) (t B r h) (norm_nonneg _) (by positivity)).trans ((pow_add ..).ge.trans (m B (by omega)))
-theorem auxiliary_polynomial_bounds (b : ContainsSpecialLinear2 R) (n : d ≤ R) {e : Fin d → Fin d → ℕ} {s : ℕ} (he : ∀ a j, e a j ≤ A 4 R) (hs : s ≤ A 4 R) :
+theorem auxiliary_polynomial_bounds (b : ScaleAtLeast65536 R) (n : d ≤ R) {e : Fin d → Fin d → ℕ} {s : ℕ} (he : ∀ a j, e a j ≤ A 4 R) (hs : s ≤ A 4 R) :
     HasDegreeAndCoeffBound2 (HasDegreeAndCoeffBound2 HasPolynomialEvalBound) (12 ^ A 6 R) (firstStageValue (C ∘ C ∘ MvPolynomial.X) (C X) X e) ∧ HasDegreeAndCoeffBound2 HasPolynomialEvalBound (12 ^ A 6 R) (rationalSet (C ∘ (MvPolynomial.X : Fin d → _)) X s) ∧
       (separatedDenominator (C ∘ MvPolynomial.X) (X : (MvPolynomial (Fin d) ℤ)[X]) e s).natDegree ≤ 12 ^ A 6 R := by
   have l : A 4 R + 3 * d + 9 ≤ A 6 R := ad b (ad b le_rfl (segmentProfile b (constantLift b (by norm_num)) (standardProductBasis n))) (constantLift b (by norm_num))

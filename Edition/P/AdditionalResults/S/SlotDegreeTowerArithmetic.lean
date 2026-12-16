@@ -20,21 +20,21 @@ open EffectiveZilberPink
 theorem lift {y k k' a : ℕ} (ha : a ≤ slotDegree k y) (h : k ≤ k') : a ≤ slotDegree k' y :=
   ha.trans (tower_mono_height h y)
 
-theorem val_prod_le_add {y k a b : ℕ} (hy : ContainsSpecialLinear2 y) (ha : a ≤ slotDegree k y) (hb : b ≤ slotDegree k y) : a * b ≤ slotDegree (k + 1) y :=
+theorem val_prod_le_add {y k a b : ℕ} (hy : ScaleAtLeast65536 y) (ha : a ≤ slotDegree k y) (hb : b ≤ slotDegree k y) : a * b ≤ slotDegree (k + 1) y :=
   up hy (c := 2) (by norm_num) (by rw [sq]; exact Nat.mul_le_mul ha hb)
 
-theorem valuation_add_le_one2 {y k a b : ℕ} (hy : ContainsSpecialLinear2 y) (ha : a ≤ slotDegree k y) (hb : b ≤ slotDegree k y) : a + b ≤ slotDegree (k + 1) y := by
+theorem valuation_add_le_one2 {y k a b : ℕ} (hy : ScaleAtLeast65536 y) (ha : a ≤ slotDegree k y) (hb : b ≤ slotDegree k y) : a + b ≤ slotDegree (k + 1) y := by
   have ht : 65536 ≤ slotDegree k y := hy.slotDegree k
   refine up hy (c := 2) (by norm_num) ?_
   nlinarith
 
-theorem twice_pow_le {y k a b : ℕ} (hy : ContainsSpecialLinear2 y) (ha : a ≤ slotDegree k y) (hb : b ≤ slotDegree k y) : a ^ b ≤ slotDegree (k + 2) y :=
+theorem twice_pow_le {y k a b : ℕ} (hy : ScaleAtLeast65536 y) (ha : a ≤ slotDegree k y) (hb : b ≤ slotDegree k y) : a ^ b ≤ slotDegree (k + 2) y :=
   pow_le_tower_add_two hy (c := 1) (by norm_num) (ha.trans (slotDegree_le_succ k y)) (by rw [pow_one]; exact hb)
 
-theorem small {y c : ℕ} (hy : ContainsSpecialLinear2 y) (hc : c ≤ 65536) (k : ℕ) : c ≤ slotDegree k y :=
+theorem small {y c : ℕ} (hy : ScaleAtLeast65536 y) (hc : c ≤ 65536) (k : ℕ) : c ≤ slotDegree k y :=
   le_trans (le_trans hc hy) (exponent_le_slotDegree k y)
 
-theorem ackermannBound_le_slotDegree {y B : ℕ} (hy : ContainsSpecialLinear2 y) (hB : B ≤ y) : ackermannBound2 B ≤ slotDegree 2 y := by
+theorem ackermannBound_le_slotDegree {y B : ℕ} (hy : ScaleAtLeast65536 y) (hB : B ≤ y) : ackermannBound2 B ≤ slotDegree 2 y := by
   have h1 : 10 ^ 58 ≤ slotDegree 1 y := by
     rw [tower_succ2, slot_degree_zero]
     calc (10 : ℕ) ^ 58 ≤ 2 ^ 200 := by norm_num
@@ -53,7 +53,7 @@ theorem leftOutputKeys_monotone {ν : ℕ → ℕ} (hν : Monotone ν) (A B D n 
   unfold iteratedBound3
   exact Nat.pow_le_pow_left (Nat.mul_le_mul_left _ (hν (Nat.pow_le_pow_left hab _))) _
 
-theorem leftOutputKeys_le_slotDegree {n A B D y : ℕ} (hy : ContainsSpecialLinear2 y) (hn : n + 10 ≤ y) (hA : A ≤ y) (hB : B ≤ y) (hD : D ≤ y) :
+theorem leftOutputKeys_le_slotDegree {n A B D y : ℕ} (hy : ScaleAtLeast65536 y) (hn : n + 10 ≤ y) (hA : A ≤ y) (hB : B ≤ y) (hD : D ≤ y) :
     iteratedBound3 (nu2 n (4 * ackermannBound2 B)) A B D n y ≤ slotDegree (4 * n + 33) y := by
   have h0 : ∀ c, c ≤ 65536 → ∀ k, c ≤ slotDegree k y := fun c hc k => small hy hc k
   have hy0 : ∀ k, y ≤ slotDegree k y := fun k => exponent_le_slotDegree k y
@@ -143,7 +143,7 @@ theorem effectiveOptimalLoci_of_bound : auxiliaryStatement2 → EffectiveOptimal
   calc (iteratedBound3 (nu2 n (4 * ackermannBound2 B)) A B D n)^[n + 2] (n + δ + A + B + D + 65536)
       ≤ slotDegree ((n + 2) * (4 * n + 33)) (n + δ + A + B + D + 65536) :=
         iterate_le_slotDegree (leftOutputKeys_monotone (nu_monotone n _) A B D n)
-          (fun y hy => leftOutputKeys_le_slotDegree (show ContainsSpecialLinear2 y from le_trans (by omega) hy) (by omega) (by omega) (by omega)
+          (fun y hy => leftOutputKeys_le_slotDegree (show ScaleAtLeast65536 y from le_trans (by omega) hy) (by omega) (by omega) (by omega)
             (by omega)) (n + 2)
     _ ≤ slotDegree ((n + 3) * (4 * n + 40)) (n + δ + A + B + D + 65536) := tower_mono_height (by nlinarith) _
 

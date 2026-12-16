@@ -26,7 +26,7 @@ section
 variable {n n' : ℕ} {L : LieLattice2 n} {L' : LieLattice2 n'} {S : Submodule ℂ (Vec2 n ℂ)} {e : SquareMatrix n ℂ} {e' : SquareMatrix n' ℂ}
   {ψ : Matrix (Fin n') (Fin n) ℂ}
 end
-variable {D D' : Datum2} {U : ShiftedBaseIndex D.n} {U' : ShiftedBaseIndex D'.n} {β : GeometricPointStabilizers.SymplecticGrowth D D'} {e : SquareMatrix D.n ℂ} {e' : SquareMatrix D'.n ℂ} {ψ : Matrix (Fin D'.n) (Fin D.n) ℂ}
+variable {D D' : Datum2} {U : RationalSubspace D.n} {U' : RationalSubspace D'.n} {β : GeometricPointStabilizers.SymplecticGrowth D D'} {e : SquareMatrix D.n ℂ} {e' : SquareMatrix D'.n ℂ} {ψ : Matrix (Fin D'.n) (Fin D.n) ℂ}
 variable (t : ExplicitAbc ψ U U' β e e')
 include t
 omit t

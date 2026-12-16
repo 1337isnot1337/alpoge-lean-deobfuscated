@@ -14,7 +14,7 @@ noncomputable section
 namespace PureShimura2.LatticeModel.B
 open Matrix Polynomial
 open L (harm)
-variable {n m : ℕ} {L : LieLattice2 n} {K : Type} [Field K] {U V W : ShiftedBaseIndex n} {A B π : SquareMatrix n ℚ} {x y : Vec2 n K}
+variable {n m : ℕ} {L : LieLattice2 n} {K : Type} [Field K] {U V W : RationalSubspace n} {A B π : SquareMatrix n ℚ} {x y : Vec2 n K}
 
 theorem intertwine_aeval2 {A : SquareMatrix n K} {B : SquareMatrix m K} {W : Matrix (Fin m) (Fin n) K} (h : W * A = B * W) (P : K[X]) :
     W * aeval A P = aeval B P * W := by

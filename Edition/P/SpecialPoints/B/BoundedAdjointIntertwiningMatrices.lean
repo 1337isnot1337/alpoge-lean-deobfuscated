@@ -26,7 +26,7 @@ theorem map_mem_of_mem_span {k : Type} [Field k] (f : k →+* ℂ) {S : Set (Vec
   ((show f ∘ (0 : Vec2 n k) = 0 from funext fun _ => map_zero f) ▸ W.zero_mem)
   (fun x y _ _ p q => (show f ∘ (x + y) = f ∘ x + f ∘ y from funext fun _ => map_add f _ _) ▸ W.add_mem p q)
   (fun c x _ p => (show f ∘ (c • x) = f c • f ∘ x from funext fun _ => map_mul f _ _) ▸ W.smul_mem _ p) hx
-theorem span_eq_span_bounded_points {U : ShiftedBaseIndex n} (h : LatticeExpressionJoinBound.hasBoundedSpanningSet R U) : Submodule.span ℂ (permutationTags '' (project2 U : Set (Vec2 n ℝ))) =
+theorem span_eq_span_bounded_points {U : RationalSubspace n} (h : LatticeExpressionJoinBound.hasBoundedSpanningSet R U) : Submodule.span ℂ (permutationTags '' (project2 U : Set (Vec2 n ℝ))) =
     Submodule.span ℂ (Set.range fun t : {x // x ∈ U ∧ LatticeExpressionJoinBound.IsIrreducibleClosed R x} => permutationTags (countable_algebraicClosure_rat t.1)) := by
   refine le_antisymm (Submodule.span_le.2 ?_) (Submodule.span_mono ?_)
   · rintro _ ⟨y, hy, rfl⟩
@@ -36,14 +36,14 @@ theorem span_eq_span_bounded_points {U : ShiftedBaseIndex n} (h : LatticeExpress
       (Set.mem_range_self (f := fun t : {x // x ∈ U ∧ LatticeExpressionJoinBound.IsIrreducibleClosed R x} => permutationTags (countable_algebraicClosure_rat t.1)) ⟨x, a⟩)) (h hx)
   · rintro _ ⟨t, rfl⟩
     exact ⟨_, Submodule.subset_span ⟨_, t.2.1, rfl⟩, rfl⟩
-theorem exists_bounded_coords_of_invariant2 {β : Type} [FiniteCoords ℂ β] {S : Unit × β → Prop} (b : ContainsSpecialLinear2 R) (c : lexKey ℂ β ≤ R) (h : coeffBound2 R S) {x} (hx : S ((), x)) :
+theorem exists_bounded_coords_of_invariant2 {β : Type} [FiniteCoords ℂ β] {S : Unit × β → Prop} (b : ScaleAtLeast65536 R) (c : lexKey ℂ β ≤ R) (h : coeffBound2 R S) {x} (hx : S ((), x)) :
     ∃ y, S ((), y) ∧ hasBoundedCoords ℂ (A 3 R) y :=
   have z : ∀ R, lexKey ℂ Unit ≤ R := fun _ => Fintype.card_empty.trans_le (Nat.zero_le _)
   let ⟨y, p, q⟩ := (everyAtom.complex_fiber_witnesses Unit β R b (z _) c _ h () () x hx).1
   ⟨y, p, fun j => alg_bound_mono (everyAtom.coordinate_height_transfer.1 Unit β _ (Setup6.hundred_le_lam b) (z _) (Setup6.standardProductBasis c) () y (fun j => j.elim) q j) Setup6.A_comp_eq_add.le⟩
 set_option synthInstance.maxSize 99999 in
 set_option synthInstance.maxHeartbeats 300000 in
-theorem adjoint_intertwiner_predicate_bound (b : ContainsSpecialLinear2 R) (H : Transfer4.WeightedLieData n l) (L : LieLattice2 n) (h1 : Small2 H.L R) (h2 : Small2 L R) (hWitness : ∀ t, LatticeExpressionJoinBound.IsIrreducibleClosed R (v t)) :
+theorem adjoint_intertwiner_predicate_bound (b : ScaleAtLeast65536 R) (H : Transfer4.WeightedLieData n l) (L : LieLattice2 n) (h1 : Small2 H.L R) (h2 : Small2 L R) (hWitness : ∀ t, LatticeExpressionJoinBound.IsIrreducibleClosed R (v t)) :
     lexKey ℂ (SquareMatrix n ℂ) ≤ A 30 R ∧ coeffBound2 (A 30 R) fun p : Unit × SquareMatrix n ℂ => p.2.det ≠ 0 ∧
       (∀ x, p.2 * ad H.L ℂ x = ad L ℂ (p.2 *ᵥ x) * p.2) ∧
       ∀ x : Vec2 n ℂ, (∀ i, H.wt i ≠ 0 → x i = 0) → ∀ φ : Vec2 n ℂ, (∀ t, φ ⬝ᵥ v t = 0) → φ ⬝ᵥ p.2 *ᵥ x = 0 := by

@@ -61,12 +61,12 @@ theorem lift (ζ : ℂ) {N d k : ℕ} {f : MvPolynomial κ ℂ} (h : f.totalDegr
     rw [← mul_assoc, e, Finset.sum_mul]
     exact Finset.sum_congr rfl fun i _ => (mul_assoc _ _ _).symm
 attribute [local irreducible] PureShimuraBounds2.A
-theorem exists_integral_descent_generator (algebraic_height_properties : algebraicHeightProperties) (kerFixedField : boundedPrimitiveElementStatement) (b : ContainsSpecialLinear2 R) (c : Fintype.card κ ≤ R) : ∃ ζ : ℂ, RelationInput (fun _ : Fin 1 => ζ) (A 1 R) (A 1 R) ∧
+theorem exists_integral_descent_generator (algebraic_height_properties : algebraicHeightProperties) (kerFixedField : boundedPrimitiveElementStatement) (b : ScaleAtLeast65536 R) (c : Fintype.card κ ≤ R) : ∃ ζ : ℂ, RelationInput (fun _ : Fin 1 => ζ) (A 1 R) (A 1 R) ∧
     ∀ (f : MvPolynomial κ ℂ) k, productCoeff R f → f.IsHomogeneous k → ∃ F : MvPolynomial (Fin 1 ⊕ κ) ℤ, RankPresentation (A 1 (A 1 R)) {F} ∧
       ∀ w, aeval (Sum.elim (fun _ => ζ) w) F = 0 ↔ eval w f = 0 := by
   obtain ⟨-, -, ζ, hOneLeZ2, dvd_of_hat_eq_zero, hThreeTermRatio, hRatioAux, hZAux⟩ := kerFixedField R {z | flagWeightsSatisfy R z} b fun _ h => h
   have hLeAck := AlgebraicHeight.le_ack_iterate2 1 R
-  have hBoundA1 : ContainsSpecialLinear2 (A 1 R) := b.trans hLeAck
+  have hBoundA1 : ScaleAtLeast65536 (A 1 R) := b.trans hLeAck
   generalize A 1 R = d at *
   have l1 := le_refl d
   refine ⟨ζ, ?_, fun g k ⟨g2, hMemSpec⟩ w => ?_⟩
@@ -108,7 +108,7 @@ theorem exists_cut_out (p1 : Siegel2.FrobeniusProjectiveFiltration.hMulBound6) {
     exact ((show F.IsHomogeneous k from i).map _).rename_isHomogeneous
   · rw [eval_rename, eval_map, aeval_def, show θ p ∘ Sum.elim Fin.elim0 id = Sum.elim (0 : Fin 0 → ℂ) (θ p) from funext (Sum.rec (·.elim0) fun _ => rfl)]
 
-variable (adjugateTracePairing : complexEquivalenceExtension) (b : ContainsSpecialLinear2 R) (c : Fintype.card κ ≤ R) (c' : Fintype.card κ' ≤ R)
+variable (adjugateTracePairing : complexEquivalenceExtension) (b : ScaleAtLeast65536 R) (c : Fintype.card κ ≤ R) (c' : Fintype.card κ' ≤ R)
 include adjugateTracePairing b c c'
 theorem self (ε : κ' ≃ κ) (e : ∀ p i, θ' p i = θ p (ε i)) (g : coeffBound2 R fun x => ∃ p ∈ X, NonzeroScalarProportional (θ' p) x) : coeffBound2 (A 9 R) (scaledThetaPairs X θ θ) := by
   have := equivalenceExtension.hcLe3 adjugateTracePairing b

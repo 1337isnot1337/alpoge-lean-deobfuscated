@@ -37,11 +37,11 @@ theorem weight_pow {n : ℕ} (h : flagWeightsSatisfy (s.affineLineGrading j) x) 
   simpa using alg_bound_mono (bounded_prod3 (s := range n) (f := fun _ => x) ((card_range n).trans_le c) fun _ _ => h) (s.intStep j 4)
 end
 variable {F G : Sc} {R : ℕ} {E : TriBits}
-theorem fin (h : DominatesIterates F G) (b : ContainsSpecialLinear2 R) (j : ℕ) (l : j ≤ 99 := by omega) : (scaleOfGrowthBound h.1 b).affineLineGrading j ≤ G R := ((scaleOfGrowthBound h.1 b).up l).trans (h.2 R)
+theorem fin (h : DominatesIterates F G) (b : ScaleAtLeast65536 R) (j : ℕ) (l : j ≤ 99 := by omega) : (scaleOfGrowthBound h.1 b).affineLineGrading j ≤ G R := ((scaleOfGrowthBound h.1 b).up l).trans (h.2 R)
 theorem leading_block_matrix_bound (g : MonotoneWithAckermannLowerBound F) (R : ℕ) : A 1 R ≤ F R := aLeM g (j := 1) (n := 1) (by omega) R
 theorem IsBoundedIntegral.up {R' : ℕ} (h : IsBoundedIntegral R E) (l : R ≤ R') : IsBoundedIntegral R' E := h.trans (adjoin.mono _ _ _ fun _ a => ⟨a.1, alg_bound_mono a.2 l⟩)
 
-theorem gen (b : ContainsSpecialLinear2 R) (h : IsBoundedIntegral R E) : ∃ ζ, flagWeightsSatisfy (A 1 R) ζ ∧ IsIntegral ℤ ζ ∧ adjoin ℚ {ζ} = E ∧ FiniteDimensional ℚ E ∧
+theorem gen (b : ScaleAtLeast65536 R) (h : IsBoundedIntegral R E) : ∃ ζ, flagWeightsSatisfy (A 1 R) ζ ∧ IsIntegral ℤ ζ ∧ adjoin ℚ {ζ} = E ∧ FiniteDimensional ℚ E ∧
     finrank ℚ E ≤ A 1 R := by
   obtain ⟨-, -, ζ, hOneLeZ2, dvd_of_hat_eq_zero, hAdjoinEq5, -, hGen14⟩ := AuxiliaryGaloisFields.bounded_primitive_element EqualityExpansion.algebraic_height_properties R {z ∈ E | flagWeightsSatisfy R z} b fun _ => And.right
   rw [show adjoin ℚ {z ∈ E | flagWeightsSatisfy R z} = E from le_antisymm (adjoin_le_iff.2 fun _ => And.left) h] at hAdjoinEq5 hGen14
@@ -103,7 +103,7 @@ theorem exists_int_combo_with_signs {X : ℕ} (K : GaloisTraceDual E) (d : K.d �
     rcases eq_or_eq_neg_of_abs_eq (e t) with q | q <;> rw [q] <;> linarith
 
 section
-variable (g : MonotoneWithAckermannLowerBound F) (lin : GaloisAnnihilatorHeightBound F) (b : ContainsSpecialLinear2 R) {j : ℕ} (h : IsBoundedIntegral ((scaleOfGrowthBound g b).affineLineGrading j) E)
+variable (g : MonotoneWithAckermannLowerBound F) (lin : GaloisAnnihilatorHeightBound F) (b : ScaleAtLeast65536 R) {j : ℕ} (h : IsBoundedIntegral ((scaleOfGrowthBound g b).affineLineGrading j) E)
 include lin h
 theorem exists_galois_basis : ∃ K : GaloisTraceDual E, K.d ≤ (scaleOfGrowthBound g b).affineLineGrading (j + 3) ∧ IsIrreducibleClosed ((scaleOfGrowthBound g b).affineLineGrading (j + 3)) K.a ∧ IsIrreducibleClosed ((scaleOfGrowthBound g b).affineLineGrading (j + 3)) K.b := by
   classical

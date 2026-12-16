@@ -15,7 +15,7 @@ import P.PureShimura.H.HeightDecreaseAssembly
 set_option autoImplicit false
 namespace PureShimura2.hLtMulDivSucc.H.X
 open W PureShimuraBounds2 PureShimuraBounds2.Setup6 PureShimuraBounds2.Schedule
-theorem exists_main_constant_bound {R : ℕ} (hContainsSL : ContainsSpecialLinear2 R) (bs' : ThetaBaseExistence) (model_chart_reduction_bridge_holds : ModelChartReductionBridge) (pr : hPowDiv2.QuotientGrowthBound) (down2 : PrimeZeroLocusOpenDense) (hxBound3 : derivationExtends) (sc : ChartBallJacobianDetBound) (map_log_jacobian_det : existsUnitJacobianMinor) (tb : zeroTubeVolumeBound)
+theorem exists_main_constant_bound {R : ℕ} (hContainsSL : ScaleAtLeast65536 R) (bs' : ThetaBaseExistence) (model_chart_reduction_bridge_holds : ModelChartReductionBridge) (pr : hPowDiv2.QuotientGrowthBound) (down2 : PrimeZeroLocusOpenDense) (hxBound3 : derivationExtends) (sc : ChartBallJacobianDetBound) (map_log_jacobian_det : existsUnitJacobianMinor) (tb : zeroTubeVolumeBound)
     (cast_val_of_dvd : PeriodRepresentationOfChartBounds) (sd : DenseTransverseLinearMaps) {n : ℕ} (h : n ≤ R) : ∃ c ≤ A 114 R, Schedule.rowSchedule (fun h : crossIntegralityBound => h n) c :=
   have hAuxEstimate := F.exists_chart_constant_bound hContainsSL model_chart_reduction_bridge_holds h
   exists_le_ack_add (j := 2) (k := 112) (SpanProof.row_schedule_bound_of_unit_jacobian (hundred_le_lam hContainsSL) map_log_jacobian_det (exists_le_ack_add (j := 30) (k := 82) (spanProductsTransfer_bound (hundred_le_lam hContainsSL) model_chart_reduction_bridge_holds hxBound3 (standardProductBasis h)

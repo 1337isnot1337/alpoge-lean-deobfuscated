@@ -19,7 +19,7 @@ include g
 theorem MonotoneWithAckermannLowerBound.le_apply_self (R : ℕ) : R ≤ F R := (Setup6.standardProductBasis le_rfl).trans (g.le R)
 theorem MonotoneWithAckermannLowerBound.iter_le_of_le_nine {j : ℕ} (h : j ≤ 9 := by decide) : A j R ≤ F R := (Setup6.ack_iterate_mono_index h).trans (g.le R)
 theorem MonotoneWithAckermannLowerBound.hMax2 (j : ℕ) (h : j ≤ 99 := by decide) : F^[j] R ≤ hxPolar F R := Function.monotone_iterate_of_id_le g.le_apply_self h R
-theorem MonotoneWithAckermannLowerBound.selectCoordinateBlock (b : ContainsSpecialLinear2 R) : 65536 ≤ R ∧ R ≤ F R ∧ F R ≤ F (F R) ∧ F (F R) ≤ F (F (F R)) ∧ F (F (F R)) ≤ F (F (F (F R))) ∧
+theorem MonotoneWithAckermannLowerBound.selectCoordinateBlock (b : ScaleAtLeast65536 R) : 65536 ≤ R ∧ R ≤ F R ∧ F R ≤ F (F R) ∧ F (F R) ≤ F (F (F R)) ∧ F (F (F R)) ≤ F (F (F (F R))) ∧
     F (F (F (F R))) ≤ F (F (F (F (F R)))) ∧ F (F (F (F (F R)))) ≤ F (F (F (F (F (F R))))) ∧
     F (F (F (F (F (F R))))) ≤ F (F (F (F (F (F (F R)))))) ∧ F (F (F (F (F (F (F R)))))) ≤ F (F (F (F (F (F (F (F R))))))) ∧
     F (F (F (F (F (F (F (F R))))))) ≤ hxPolar F R :=
@@ -31,10 +31,10 @@ theorem MonotoneWithAckermannLowerBound.branchSelector (x : a ≤ R := by omega)
 omit g
 variable {R} {K : Type} [Field K] {x y : K} {n : Type} [Fintype n] [DecidableEq n]
 theorem flagWeightsSatisfy.up (h : flagWeightsSatisfy R x) {R' : ℕ} (l : R ≤ R' := by first | with_reducible exact le_rfl | omega) : flagWeightsSatisfy R' x := alg_bound_mono h l
-theorem M.mul_bounded (b : ContainsSpecialLinear2 R) (h : flagWeightsSatisfy R x) (k : flagWeightsSatisfy R y) : flagWeightsSatisfy (A 1 R) (x * y) := alg_bound_mono (bounded_mul6 h k (PureShimuraBounds2.K.P.eq_zero_of_zsmul_eq_zero b)) (iterate_le_A_one_of_large b)
-theorem M.hDecodeBound (b : ContainsSpecialLinear2 R) (h : flagWeightsSatisfy R x) (k : flagWeightsSatisfy R y) : flagWeightsSatisfy (A 1 R) (x + y) := alg_bound_mono (bounded_add4 h k (PureShimuraBounds2.K.P.eq_zero_of_zsmul_eq_zero b)) (iterate_le_A_one_of_large b)
-theorem M.int_of_abs_le_one (b : ContainsSpecialLinear2 R) {c : ℤ} (h : |c| ≤ 1) : flagWeightsSatisfy R (c : K) := of_int_cast_abs_le (h.trans (by exact_mod_cast PureShimuraBounds2.K.P.eq_zero_of_zsmul_eq_zero b)) (PureShimuraBounds2.K.P.eq_zero_of_zsmul_eq_zero b)
-theorem M.det_bounded (b : ContainsSpecialLinear2 R) (c : Fintype.card n ≤ R) {E : Matrix n n K} (h : ∀ i j, flagWeightsSatisfy R (E i j)) : flagWeightsSatisfy (A 3 R) E.det := by
+theorem M.mul_bounded (b : ScaleAtLeast65536 R) (h : flagWeightsSatisfy R x) (k : flagWeightsSatisfy R y) : flagWeightsSatisfy (A 1 R) (x * y) := alg_bound_mono (bounded_mul6 h k (PureShimuraBounds2.K.P.eq_zero_of_zsmul_eq_zero b)) (iterate_le_A_one_of_large b)
+theorem M.hDecodeBound (b : ScaleAtLeast65536 R) (h : flagWeightsSatisfy R x) (k : flagWeightsSatisfy R y) : flagWeightsSatisfy (A 1 R) (x + y) := alg_bound_mono (bounded_add4 h k (PureShimuraBounds2.K.P.eq_zero_of_zsmul_eq_zero b)) (iterate_le_A_one_of_large b)
+theorem M.int_of_abs_le_one (b : ScaleAtLeast65536 R) {c : ℤ} (h : |c| ≤ 1) : flagWeightsSatisfy R (c : K) := of_int_cast_abs_le (h.trans (by exact_mod_cast PureShimuraBounds2.K.P.eq_zero_of_zsmul_eq_zero b)) (PureShimuraBounds2.K.P.eq_zero_of_zsmul_eq_zero b)
+theorem M.det_bounded (b : ScaleAtLeast65536 R) (c : Fintype.card n ≤ R) {E : Matrix n n K} (h : ∀ i j, flagWeightsSatisfy R (E i j)) : flagWeightsSatisfy (A 3 R) E.det := by
   rw [det_apply']
   have hDescent := Setup6.hundred_le_lam (j := 1) b
   refine alg_bound_mono (bounded_sum4 (R := A 2 R) (by rw [Finset.card_univ, Fintype.card_perm]; exact Setup6.up (Setup6.toPoint2 (j := 0) b c)) fun σ _ => ?_)
@@ -153,7 +153,7 @@ theorem valData_preserves_relation (al : GoodReductionAndHeckeBounds F S) {D : D
     setB (F R) fun _ v => ∀ d α y, IsBoundedIsogeny D D d α → inSomeLocalChart v C y → inSomeLocalChart v C (translateWitt α y) := e ▸ valData_mono_imp (al D D R s s) fun _ _ _ k => k.2.1
 end
 
-variable {D D' : Datum2} {T : AuxiliaryBounds} {m : T.termModel} {o : TorsionExponents T D} {C : D.ThetaFamilyData} {M r : ℕ} {y : Vec2 D.n ℝ} {𝔱 : ShiftedBaseIndex D.n} {x : T.X} {f : T.R}
+variable {D D' : Datum2} {T : AuxiliaryBounds} {m : T.termModel} {o : TorsionExponents T D} {C : D.ThetaFamilyData} {M r : ℕ} {y : Vec2 D.n ℝ} {𝔱 : RationalSubspace D.n} {x : T.X} {f : T.R}
 theorem small_mono3 {n} {L : LieLattice2 n} (h : Small2 L R) (l : R ≤ R' := by first | with_reducible exact le_rfl | omega) : Small2 L R' :=
   ⟨h.1.trans l, fun i j k => (h.2 i j k).trans (Int.ofNat_le.2 l)⟩
 theorem coords_bounded_mono {K α : Type} [Field K] [FiniteCoords K α] {z : α} (h : hasBoundedCoords K R z) (l : R ≤ R' := by first | with_reducible exact le_rfl | omega) : hasBoundedCoords K R' z := fun j => alg_bound_mono (h j) l
@@ -161,7 +161,7 @@ theorem matrix_bounded_mono {σ τ : Type} {α : Matrix σ τ ℚ} (h : ReducedF
 theorem isBoundedDatum_mono2 (h : isBoundedDatum D R) (l : R ≤ R' := by first | with_reducible exact le_rfl | omega) : isBoundedDatum D R' := ⟨h.1.trans l, small_mono3 h.2.1 l, coords_bounded_mono h.2.2 l⟩
 theorem logT_mono (h : logT M R) (l : R ≤ R' := by first | with_reducible exact le_rfl | omega) : logT M R' := ⟨h.1, h.2.1, h.2.2.trans l⟩
 theorem logT_three2 (h : 65536 ≤ R := by omega) : logT 3 R := ⟨three_pos, dvd_rfl, by omega⟩
-theorem rowSpans_mono {n} {U : ShiftedBaseIndex n} (h : LinearGroup.SpannedByBounded U R) (l : R ≤ R' := by first | with_reducible exact le_rfl | omega) : LinearGroup.SpannedByBounded U R' :=
+theorem rowSpans_mono {n} {U : RationalSubspace n} (h : LinearGroup.SpannedByBounded U R) (l : R ≤ R' := by first | with_reducible exact le_rfl | omega) : LinearGroup.SpannedByBounded U R' :=
   h.trans (Submodule.span_mono fun _ ⟨u, z, e, k⟩ => ⟨u, z, e, fun i => (k i).trans (Int.ofNat_le.2 l)⟩)
 theorem AdmissibleData3.up (h : AdmissibleData3 D y 𝔱 R) (l : R ≤ R' := by first | with_reducible exact le_rfl | omega) : AdmissibleData3 D y 𝔱 R' := ⟨isBoundedDatum_mono2 h.1 l, h.2.1, coords_bounded_mono h.2.2.1 l, rowSpans_mono h.2.2.2 l⟩
 theorem upperThreshold.up {ρ : ModPFrobenius.firstRadius D 𝔱} (h : upperThreshold ρ R) (l : R ≤ R' := by first | with_reducible exact le_rfl | omega) : upperThreshold ρ R' :=

@@ -35,7 +35,7 @@ theorem nat_ceil_le (h : flagWeightsSatisfy N q) : ⌈q⌉₊ ≤ N := Nat.ceil_
 theorem den {m n : ℕ} {M : Matrix (Fin m) (Fin n) ℚ} (h : ReducedFourVertexData N M) : hasBoundedDenominator N.factorial M :=
   ⟨_, N.factorial_pos, le_rfl, fun i j => Nat.dvd_factorial (M i j).den_pos ((algebraic_height_properties N _ (exists_approx (h i j))).2.2.2.2.2.2 _ rfl).1⟩
 end
-variable (g : ContainsSpecialLinear2 R)
+variable (g : ScaleAtLeast65536 R)
 include g
 theorem eq_zero_of_zsmul_eq_zero (k : ℕ) : 2 ≤ scale2^[k] R := le_trans (le_trans (by norm_num) g) (ground_le_iterated_scale k R)
 theorem signMatrix {z : ℤ} (h : |z| ≤ 1) : flagWeightsSatisfy (scale2^[k] R) (z : ℚ) := have := eq_zero_of_zsmul_eq_zero g k; of_int_cast_abs_le (by omega) (by omega)

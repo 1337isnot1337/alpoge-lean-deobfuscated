@@ -39,7 +39,7 @@ structure Pair (D : Datum2) (m : ℕ) (ρ : Fin D.n → SquareMatrix m ℚ) (ψ 
   cross : (e 0).rank = (e 1).rank ∧ (e 0).rank ≤ (e 1 * e 0).rank + (minpoly ℚ a).natDegree ∧ ∃ y ∈ D.X,
     (∀ i, reindexRat (t i) y = y) ∧ ∀ v ∈ D.pp y, (∀ i, reindexRat (t i) v = -v) → v = 0
 def hasBoundedRepresentationData (D : Datum2) : Prop := ∃ m ρ ψ a z t e, Pair D m ρ ψ a z t e
-def isIrreducibleDatum (D : Datum2) : Prop := D.y₀ ≠ 0 ∧ ∀ U : ShiftedBaseIndex D.n, (∀ x, ∀ y ∈ U, ad D.L ℚ x *ᵥ y ∈ U) → U = ⊥ ∨ U = ⊤
+def isIrreducibleDatum (D : Datum2) : Prop := D.y₀ ≠ 0 ∧ ∀ U : RationalSubspace D.n, (∀ x, ∀ y ∈ U, ad D.L ℚ x *ᵥ y ∈ U) → U = ⊥ ∨ U = ⊤
 def positiveRepresentationTraceBounds : Prop := ∀ D : Datum2, isIrreducibleDatum D → ∃ D₀ ι X, isIrreducibleDatum D₀ ∧ AdmissibleExtension D D₀ ι 1 X ∧ hasBoundedRepresentationData D₀
 def IsReduced2 (D : Datum2) (Z : ℕ) (y : Vec2 D.n ℝ) : Prop := y ∈ D.X ∧ ∀ a, a ≠ 0 → 1 ≤ Z * (countable_algebraicClosure_rat (matrixCentralizer a) ⬝ᵥ D.twistedKillingForm y *ᵥ countable_algebraicClosure_rat (matrixCentralizer a))
 def ApproxStatement (D₀ : Datum2) : Prop := ∀ n, ∃ c : ℕ, ∀ D ι X, isIrreducibleDatum D → D.n ≤ n → AdmissibleExtension D₀ D ι X X → ∀ Z y, IsReduced2 D Z y →

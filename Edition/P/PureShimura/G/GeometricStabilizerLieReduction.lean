@@ -100,18 +100,18 @@ def NilpotentFlowVanishingBound : Prop := ForAllAdmissibleData fun D l _ M ε =>
     (∀ (s : ℚ_[l]), ∀ α ∈ UniformResiduesBelowDepth D l M, ‖s‖ ≤ l ^ B → FormAlgebra 1 (proj_mul_centralizer_eq_mul_proj α * IsNilpotent.exp (s • ad D.L ℚ_[l] Z)) 1 → f (reindexRat α y) = 0) →
     l ^ B ≤ (w + 2) ^ c
 
-structure LimitWitness {D₀ : Datum2} (U₀ : ShiftedBaseIndex D₀.n) (y : Vec2 D₀.n ℝ) (k : ComplexSubfield) {l : ℕ} [Fact l.Prime] {p : ℕ} (v : RulePiece p) (E : ℕ) (x : Vec2 D₀.n ℝ)
-    (w : ℕ → IntGL D₀.n) (𝔱 : ShiftedBaseIndex D₀.n) (W : SquareMatrix D₀.n ℚ_[l]) : Prop where
+structure LimitWitness {D₀ : Datum2} (U₀ : RationalSubspace D₀.n) (y : Vec2 D₀.n ℝ) (k : ComplexSubfield) {l : ℕ} [Fact l.Prime] {p : ℕ} (v : RulePiece p) (E : ℕ) (x : Vec2 D₀.n ℝ)
+    (w : ℕ → IntGL D₀.n) (𝔱 : RationalSubspace D₀.n) (W : SquareMatrix D₀.n ℚ_[l]) : Prop where
   chartData2 : boundedSubspaceWithPrime D₀ U₀ ∧ hasBoundedRepresentationData D₀ ∧ D₀.partner y = U₀ ∧ Minimal (fun V => D₀.IsMinimalLie V y ∧ V ≠ ⊥) U₀ ∧ p.Coprime (15 * l)
   pt : (S.C D₀).Support2 k y ∧ (S.C D₀).Support2 k x ∧ D₀.IsAdmissibleExtension 𝔱 x ∧ D₀.lieCenter 𝔱 = 𝔱
   hIgnore : ∀ j, w j ∈ D₀.level2 3 ∧ sameValueAt (l ^ j) (w j).1 (w (j + 1)).1 ∧ ForwardStep (S.C D₀) v E ((15 * l ^ j) ^ 3) (act2 (w (3 * j)) x) y
   lim : Tendsto (fun j => proj_mul_centralizer_eq_mul_proj (queryKey (w j).1)) atTop (𝓝 W)
 def LocalSetupExists : Prop := ∀ (D₀ : Datum2) U₀ y k (l : ℕ) [Fact l.Prime] (ε : SquareMatrix D₀.n (isPrimrecApproximation l)), boundedSubspaceWithPrime D₀ U₀ → hasBoundedRepresentationData D₀ → D₀.partner y = U₀ →
   Minimal (fun V => D₀.IsMinimalLie V y ∧ V ≠ ⊥) U₀ → (S.C D₀).Support2 k y → HasExactLevel D₀ ε → let targetSpace := ackermann_bound_add_one_le_of_lt ε (uniform_points_of_bounds l (S.C D₀) k y)
-  ∃ k' p, ∃ v : RulePiece p, ∃ E x w, ∃ (𝔱 : ShiftedBaseIndex D₀.n) (W : SquareMatrix D₀.n ℚ_[l]) (subalg : _), ∃ a ∈ targetSpace ⊓ ackermann_bound_add_one_le_of_lt ε (W.mulVec '' (indexMap2 '' (𝔱 : Set _))), LimitWitness S U₀ y k' v E x w 𝔱 W ∧
+  ∃ k' p, ∃ v : RulePiece p, ∃ E x w, ∃ (𝔱 : RationalSubspace D₀.n) (W : SquareMatrix D₀.n ℚ_[l]) (subalg : _), ∃ a ∈ targetSpace ⊓ ackermann_bound_add_one_le_of_lt ε (W.mulVec '' (indexMap2 '' (𝔱 : Set _))), LimitWitness S U₀ y k' v E x w 𝔱 W ∧
     uniform_points_of_bounds l (S.C D₀) k' y = uniform_points_of_bounds l (S.C D₀) k y ∧ targetSpace ≠ ⊥ ∧ targetSpace ≤ subalg ∧ subalg ≤ LinearMap.range ε.mulVecLin ⊓ left_combined_of_linear_input D₀.L targetSpace ∧
     Lie.Sub D₀.L subalg ∧ ContainsNilpotentOrbitImages D₀ y ε subalg ∧ ∀ b ∈ subalg, (spectrum (isPrimrecApproximation l) (ad D₀.L _ b)).ncard ≤ (spectrum (isPrimrecApproximation l) (ad D₀.L _ a)).ncard
-structure TangentSymplecticCorrespondence {D₀ D : Datum2} (ι : SymplecticGrowth D₀ D) {l : ℕ} [Fact l.Prime] (𝔩 : centralizerSet D₀.n ℚ_[l]) (𝔱 : ShiftedBaseIndex D₀.n) (W : SquareMatrix D₀.n ℚ_[l])
+structure TangentSymplecticCorrespondence {D₀ D : Datum2} (ι : SymplecticGrowth D₀ D) {l : ℕ} [Fact l.Prime] (𝔩 : centralizerSet D₀.n ℚ_[l]) (𝔱 : RationalSubspace D₀.n) (W : SquareMatrix D₀.n ℚ_[l])
     (ε : SquareMatrix D.n ℚ_[l]) (t : SquareMatrix D.n ℚ) (W' : SquareMatrix D.n ℚ_[l]) (𝔥 𝔰 : centralizerSet D.n ℚ_[l]) (h Z : Vec2 D.n ℚ_[l]) : Prop where
   quarterMin : isIrreducibleDatum D ∧ (∃ X, AdmissibleExtension D₀ D ι 1 X) ∧ Place2 D ε ∧ ∀ a, matrixCentralizer a ∈ Submodule.span ℤ {v | ∃ z x, boundedIntegralGeneratorData D ⊤ z ∧ v = queryKey z *ᵥ ι *ᵥ matrixCentralizer x}
   tor : D.Hom D t ∧ IsOfFinOrder t ∧ CommutesWithGenerators (l := l) D (proj_mul_centralizer_eq_mul_proj t) ∧ (∀ a ∈ 𝔱, t *ᵥ ι *ᵥ a = ι *ᵥ a) ∧ hHeightAux4 D.L W' ∧ CommutesWithGenerators D W' ∧ W' * mul_le_shifted_ack_pow ι = mul_le_shifted_ack_pow ι * W
@@ -124,7 +124,7 @@ def EndomorphismAlgebraBasis : Prop := ∀ (D : Datum2) U₀ U y, isIrreducibleD
     U = Submodule.span ℚ {b | ∃ ω ∈ F₄, ∃ a ∈ U₀, b = ω *ᵥ a} ∧ ∃ (m : ℕ) (e : Fin m → Vec2 D.n ℚ), (∀ i, e i ∈ U₀) ∧
       (∀ a ∈ U, ∃ ω : Fin m → _, (∀ i, ω i ∈ F₄) ∧ a = ∑ i, ω i *ᵥ e i) ∧
         ∀ ω : Fin m → _, (∀ i, ω i ∈ W.boundedIntegralGeneratorData D) → ∑ i, ω i *ᵥ e i = 0 → ω = 0
-def ForAllPeriodSetups (P : ∀ {D₀ : Datum2}, Vec2 D₀.n ℝ → ComplexSubfield → ∀ (l : ℕ) [Fact l.Prime], ℕ → Vec2 D₀.n ℝ → (ℕ → IntGL D₀.n) → ShiftedBaseIndex D₀.n → SquareMatrix D₀.n ℚ_[l] → Prop) :
+def ForAllPeriodSetups (P : ∀ {D₀ : Datum2}, Vec2 D₀.n ℝ → ComplexSubfield → ∀ (l : ℕ) [Fact l.Prime], ℕ → Vec2 D₀.n ℝ → (ℕ → IntGL D₀.n) → RationalSubspace D₀.n → SquareMatrix D₀.n ℚ_[l] → Prop) :
     Prop := ∀ (D₀ : Datum2) U₀ y k (l : ℕ) [Fact l.Prime] p (v : RulePiece p) E x w 𝔱 W, LimitWitness S (D₀ := D₀) U₀ y k v E x w 𝔱 W → P y k l p x w 𝔱 W
 def LocalLogApproximationAndSeparation : Prop := ForAllPeriodSetups S fun {D₀} y k l _ _ _ _ 𝔱 W => ∀ (ε₀ : SquareMatrix D₀.n (isPrimrecApproximation l)) subalg a h₀ hPrime7, HasExactLevel D₀ ε₀ → let targetSpace := ackermann_bound_add_one_le_of_lt ε₀ (uniform_points_of_bounds l (S.C D₀) k y)
   let I := LinearMap.range ε₀.mulVecLin

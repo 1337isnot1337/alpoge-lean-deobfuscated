@@ -35,7 +35,7 @@ theorem ad_embed_eq_zero_iff (κ : ℚ_[l] →+* ℂ) {a b : Vec2 n ℚ_[l]} : a
 theorem mem_baseChange_of_ad_zero {t : Vec2 n ℚ} {b} (h : ad L ℂ (hLowBound3 n t) *ᵥ b = 0) : b ∈ degreeBlock (LinearMap.ker (ad L ℚ t).mulVecLin) :=
   mem_rationalSpan_iff_forall_functional.2 fun φ => funext fun i => by
     simpa [ad_ratToComplex, mulVec, dotProduct, ← Rat.smul_def] using congrArg φ (congrFun h i)
-theorem ad_baseChange_eq_zero {V W : ShiftedBaseIndex n} (h : ∀ a ∈ V, ∀ b ∈ W, ad L ℚ a *ᵥ b = 0) : ∀ a ∈ degreeBlock V, ∀ b ∈ degreeBlock W, ad L ℂ a *ᵥ b = 0 := fun a u b v =>
+theorem ad_baseChange_eq_zero {V W : RationalSubspace n} (h : ∀ a ∈ V, ∀ b ∈ W, ad L ℚ a *ᵥ b = 0) : ∀ a ∈ degreeBlock V, ∀ b ∈ degreeBlock W, ad L ℂ a *ᵥ b = 0 := fun a u b v =>
   (span_le_of_real_mem (S := ⊥)).2 (fun _ u => (congrArg _ u).trans (map_zero _)) (bracket_mem_complexSpan (W' := ⊥) h a u b v)
 end
 theorem log_mul_le {X : ℝ} {a b e f : ℕ} (x : 2 ≤ X) (a0 : 0 < a) (exists_injective_family_of_distinct_fibers : 0 < b) (p : Real.log a ≤ X ^ e) (q : Real.log b ≤ X ^ f) :
@@ -54,7 +54,7 @@ theorem reg2 (hBaseInput15 : StripCentralizerStructure) (main_statement_of_compo
   rw [mulVec_add, ad_mul_vec_antisymm, ad_baseChange_eq_zero (fun a u b v => mem_centralizer_iff2.1 v a u) s hs.1 _ (mem_degreeBlock2 (s2.ge g.fix_advice.1.1)), neg_zero, zero_add] at p'
   rw [ad_add, add_mulVec, hMem b q s hs, zero_add]
   exact ad_baseChange_eq_zero g.fix_advice.2.2 c (complexSpan_inf.ge ⟨s2 ▸ hc, mem_baseChange_of_ad_zero p'⟩) b (mem_baseChange_of_ad_zero q')
-theorem of_rational_approx {U : ShiftedBaseIndex D.n} {N N' : ℕ} (o : 0 < N') (q : ℚ) (e : q * N = N') (h : ∀ a, ∃ b b', matrixCentralizer b' = q • matrixCentralizer b ∧ matrixCentralizer b ∈ U ∧
+theorem of_rational_approx {U : RationalSubspace D.n} {N N' : ℕ} (o : 0 < N') (q : ℚ) (e : q * N = N') (h : ∀ a, ∃ b b', matrixCentralizer b' = q • matrixCentralizer b ∧ matrixCentralizer b ∈ U ∧
     ∀ x ∈ U, ((N : ℚ) • matrixCentralizer a - matrixCentralizer b) ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ x = 0) : D.PrimePowerOrbitLocalSpec U N' := ⟨o, fun a => by
   obtain ⟨b, b', f, u, k⟩ := h a
   exact ⟨b', f ▸ U.smul_mem q u, fun x v => by rw [f, ← e, mul_smul, ← smul_sub, smul_dotProduct, k x v, smul_zero]⟩⟩

@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.hBetaLe5.IntegralityBounds
 open PureShimura2 Matrix Complex PureShimura2.L PureShimura2.hPowDiv2.A PureShimura2.hDivMulLe.logDisc Function
-open W (isIrreducibleDatum AdmissibleExtension expTwoPiIDeriv reindexRat)
+open W (isIrreducibleDatum AdmissibleExtension domainComplexDimension reindexRat)
 open hPowDiv2 (queryKey coefficientSpace GradingRep ModelDimensionFormula)
 open EntrywiseAnalyticAt (domainActionMatrix ProjectiveThetaImageInvariance)
 open EntrywiseAnalyticAt.P (base_point_mem_domain arithmeticAction_mem_of_terms)
@@ -36,7 +36,7 @@ theorem projection_mul_identity (hy : y ∈ D.X) (φ : ℝ →ₗ[ℚ] ℚ) : �
   simp only [← functional_comp_realMatrix_mulVec]
   exact (map_sum (φ.compLeft (Fin D.n)) _ _).symm.trans (congrArg (φ ∘ ·) (c.p y hy))
 theorem k2 (j x) : ad D.L ℚ x * ι j = ι j * ad (E j).L ℚ (π j *ᵥ x) := by
-  obtain ⟨G, g1, g2, hGSum⟩ : ∃ G : ShiftedBaseIndex D.n, D.y₀ ∈ project2 G ∧ (∀ x, ∀ v ∈ G, ad D.L ℚ x *ᵥ v ∈ G) ∧ ∀ v ∈ G, ∑ j, ι j *ᵥ π j *ᵥ v = v := by
+  obtain ⟨G, g1, g2, hGSum⟩ : ∃ G : RationalSubspace D.n, D.y₀ ∈ project2 G ∧ (∀ x, ∀ v ∈ G, ad D.L ℚ x *ᵥ v ∈ G) ∧ ∀ v ∈ G, ∑ j, ι j *ᵥ π j *ᵥ v = v := by
     have a : scaleFactor5.SpanProjection.fourPermutations D ≤ project2 (sInf {U | ∀ y ∈ D.X, y ∈ project2 U}) := Submodule.span_le.2 fun y m => mem_realSpan_sInf_iff.2 fun _ k => k y m
     have b : ∀ V, (∀ y ∈ D.X, y ∈ project2 V) → sInf {U | ∀ y ∈ D.X, y ∈ project2 U} ≤ V := fun _ k => sInf_le k
     exact ⟨_, a (Submodule.subset_span base_point_mem_domain), fun x _ w => Submodule.mem_comap.1 (b (Submodule.comap (ad D.L ℚ x).mulVecLin _) (fun y m =>
@@ -113,7 +113,7 @@ theorem automorphy_factor_eq_prod (r : ∀ j, queryKey (g j) * π j = π j * que
   simp only [Datum2.complexAdjoint, ad_complexify, ← complexMatrix_mul]
   refine (map_sum ofRealHom.mapMatrix _ _).symm.trans (congrArg (Matrix.map · ofReal) ?_)
   exact (Finset.sum_congr rfl fun j _ => by rw [hLower8 (c.hSizeLower2 j), real_ad_intertwine (c.h j)]).trans ((ad_sum _ _).symm.trans (congrArg _ (c.p _ base_point_mem_domain)))
-theorem sum_le2 : ∑ j, expTwoPiIDeriv (E j) ≤ expTwoPiIDeriv D := (Nat.le_div_iff_mul_le two_pos).2 (by
+theorem sum_le2 : ∑ j, domainComplexDimension (E j) ≤ domainComplexDimension D := (Nat.le_div_iff_mul_le two_pos).2 (by
   rw [Finset.sum_mul]
   exact (Finset.sum_le_sum fun j _ => Nat.div_mul_le_self _ _).trans (sum_rank_le_rank_of_intertwining (π := fun j => realMatrix (π j)) (ι := fun j => realMatrix (ι j))
     c.o' c.z' fun j => (c.hSizeLower2 j _).trans (by rw [← c.b j])))

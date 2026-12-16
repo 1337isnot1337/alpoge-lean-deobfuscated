@@ -21,7 +21,7 @@ open Z.Lattice5 (realAut_of_intAut)
 
 section
 variable {D : Datum2} (c : ThetaCoordinateChange D) {e : ℕ}
-theorem survives (h : e = expTwoPiIDeriv D) {b : Fin e → Vec2 D.n ℂ} (i : LinearIndependent ℂ b) (p : ∀ k, D.pm D.y₀ *ᵥ b k = b k) :
+theorem survives (h : e = domainComplexDimension D) {b : Fin e → Vec2 D.n ℂ} (i : LinearIndependent ℂ b) (p : ∀ k, D.pm D.y₀ *ᵥ b k = b k) :
     ∃ T : (Fin e → ℂ) ≃L[ℂ] Fin c.N → ℂ, ∀ v, c.B *ᵥ T v = ∑ k, v k • b k := by
   choose w hw using fun k => FunctionalTranscendence.WronskianJacobian.span_bounded_elements_eq_top c cayley_param_bijection lie_domain_chart_structure (b k)
   have hMulVecComb : ∀ v, c.B *ᵥ Fintype.linearCombination ℂ w v = ∑ k, v k • b k := fun v => by
@@ -75,11 +75,11 @@ theorem period_chart_data_exists (cn : ProjectiveThetaImageInvariance) (height_b
   obtain ⟨κ, hKappaBound18, hk⟩ := change_support_weight_bound c k.op T T (p := point2 D β) fun v m => ⟨(k.mem v m).1, c.op.2.2.2.1 (by
     rw [hT, (c.bij.2 _ (k.mem v m).1).2.2, ← k.co _ (k.mem v m).1, (k.mem v m).2])⟩
   obtain ⟨R, hR⟩ := Metric.isBounded_iff.1 (T.symm.toContinuousLinearMap.lipschitz.isBounded_image c.op.2.2.1)
-  have := FiniteDimensional.proper ℂ ((Fin (expTwoPiIDeriv D) → ℂ) →L[ℂ] Fin (expTwoPiIDeriv D) → ℂ)
-  obtain ⟨C, hC⟩ := (isCompact_closedBall (0 : (Fin (expTwoPiIDeriv D) → ℂ) →L[ℂ] Fin (expTwoPiIDeriv D) → ℂ) (R / 1)).exists_bound_of_continuousOn
+  have := FiniteDimensional.proper ℂ ((Fin (domainComplexDimension D) → ℂ) →L[ℂ] Fin (domainComplexDimension D) → ℂ)
+  obtain ⟨C, hC⟩ := (isCompact_closedBall (0 : (Fin (domainComplexDimension D) → ℂ) →L[ℂ] Fin (domainComplexDimension D) → ℂ) (R / 1)).exists_bound_of_continuousOn
     ContinuousLinearMap.continuous_det.continuousOn
   refine ⟨(C / ‖κ‖) ^ 2, fun φ d m => ?_⟩
-  have z : (0 : Fin (expTwoPiIDeriv D) → ℂ) ∈ Metric.ball 0 1 := Metric.mem_ball_self one_pos
+  have z : (0 : Fin (domainComplexDimension D) → ℂ) ∈ Metric.ball 0 1 := Metric.mem_ball_self one_pos
   obtain ⟨g, g', -, r, e, y⟩ := Z.Lattice5.exists_inverse_pair_moving_base (k.mem _ (m z)).1
   have w := fun u hu => Set.mem_image_of_mem T.symm (c.bij.2 _ (r.2 _ (k.mem _ (@m u hu)).1)).1
   have s := Complex.norm_fderiv_le_div_of_mapsTo_ball (f := (fun v => T.symm (c.cd (g' *ᵥ point2 D β v))) ∘ φ) (R₂ := R)
@@ -141,7 +141,7 @@ theorem base_scale_input (cn : ProjectiveThetaImageInvariance) (height_bound_of_
   have i : Is L' L g g⁻¹ := ⟨mul_nonsing_inv g ((isUnit_iff_isUnit_det g).1 u), h2⟩
   obtain ⟨hBij, -, -, hl, j, -, cVar, hBlockEnd, hLogJacDet⟩ := T ⟨(rank_of_isUnit g u).trans (Fintype.card_fin _), rfl, h2, b _ m0⟩
   obtain ⟨h₀, G, G', r, s, e, eg⟩ := i.exists_iterated_contraction (m' := m) (b _ m0)
-  have h : expTwoPiIDeriv ⟨n', L', a', m'⟩ = expTwoPiIDeriv ⟨n', L, a, m⟩ := show (ad L' ℝ a').rank / 2 = (ad L ℝ a).rank / 2 by
+  have h : domainComplexDimension ⟨n', L', a', m'⟩ = domainComplexDimension ⟨n', L, a, m⟩ := show (ad L' ℝ a').rank / 2 = (ad L ℝ a).rank / 2 by
     rw [e, s.ad, rank_mul_eq_left_of_isUnit_det _ _ (isUnit_det_of_left_inverse s.e),
       rank_mul_eq_right_of_isUnit_det _ _ (isUnit_det_of_right_inverse s.e)]
   have mG : ∀ x ∈ hermitianDomain2 L' a', G *ᵥ x ∈ hermitianDomain2 L a := fun x => s.hermitianDomain2 (by rw [← e]; exact mem_connectedComponentIn m) m'

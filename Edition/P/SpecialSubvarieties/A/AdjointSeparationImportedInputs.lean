@@ -23,7 +23,7 @@ attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlg
 variable {g r M : ℕ} {𝔲 : MixedShimura2.Sub r} {B : MixedDatum g} (𝒟 : MixedShimura2.AsympMonotone g r M 𝔲) (C : B.D.ThetaFamilyData) (C' : B.E.ThetaFamilyData)
 
 structure BoundedData (U c c1 level15 : ℕ) {μ : ℕ} (α : Fin μ → ℂ) (ρ : ℂ) (V : Set (B.P r)) : Prop where
-  hundred_le_lam : GrowthBounds.ContainsSpecialLinear2 U
+  hundred_le_lam : GrowthBounds.ScaleAtLeast65536 U
   le : c1 ≤ c ∧ c ≤ U ∧ Real.log level15 ≤ U ∧ 0 < level15 ∧ (∀ i, (𝒟.α i).degree ≤ U) ∧
     Fintype.card (Fin μ ⊕ (Fin 𝒟.n × Fin (C.r M)) × (Fin 𝒟.n × Fin (C.r M))) ≤ U
   fd : ∃ K : ComplexSubfield, (∀ k : ComplexSubfield, ρ ∈ k → K ≤ k) ∧ (∀ σ : ℂ ≃+* ℂ, σ ρ = ρ → ∀ t ∈ K, σ t = t) ∧ CoordinateFieldData 𝒟 C C' K
@@ -55,7 +55,7 @@ structure BoundedData (U c c1 level15 : ℕ) {μ : ℕ} (α : Fin μ → ℂ) (�
       (∀ i, mem_roots_map_of_eval_eq_zero (𝒟.θ x.1) i ∈ k) → specializationData4 M x.1 k₁ y → MixedShimura2.Special2.IsPlaneNorm M 𝔲 x.1 → LaurentPoly k (DiagonalTorsion M 𝔲 x.1) t →
         ht y ≤ U * (logRootDiscriminant2 k + t + finrank ℚ k + (ht α' + ht ω))
 
-theorem level2 {U c β : ℕ} (hContains4 : GrowthBounds.ContainsSpecialLinear2 U) (h1 : c ≤ U) (hβ : β = 14 * (1 + U + U ^ 3 * (1 + 4 * U)) ^ 4) : β ^ 2 ≤ E 1 U ∧
+theorem level2 {U c β : ℕ} (hContains4 : GrowthBounds.ScaleAtLeast65536 U) (h1 : c ≤ U) (hβ : β = 14 * (1 + U + U ^ 3 * (1 + 4 * U)) ^ 4) : β ^ 2 ≤ E 1 U ∧
     (β ^ 2) ^ c ≤ E 1 U ∧ 2 * U * β * (6 + U ^ 3 * (1 + (4 * β ^ 2 + 1) ^ c)) ≤ E 1 U ∧ 2 * c + 2 + 1 ≤ E 1 U ∧ U + 1 ≤ E 1 U := by
   subst hβ
   have h5 := le_refl U

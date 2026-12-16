@@ -175,7 +175,7 @@ theorem uniformizationHoms_of_limit {x : ℕ → SquareMatrix D.n ℤ} (c : HasA
 theorem padicGaloisImage_commutes_centralizer (eq_zero_of_posDef_conj : CorrespondenceCommutesWithCentralizer) (h : g ∈ hImageMem4 l C k y) : CommutesWithGenerators D g :=
   let ⟨_, ⟨_, _, b⟩, c⟩ := h
   uniformizationHoms_of_limit c fun z q j => eq_zero_of_posDef_conj D C _ _ _ _ b z q _ (integerLogHeight j)
-theorem HasAdicLimit.on (h : HasAdicLimit x a) (h' : HasAdicLimit x' b) {U : ShiftedBaseIndex n} (c : ∀ A, matrixCentralizer A ∈ U → ∀ j i, ((l ^ j : ℕ) : ℤ) ∣ (x j *ᵥ A - x' j *ᵥ A) i)
+theorem HasAdicLimit.on (h : HasAdicLimit x a) (h' : HasAdicLimit x' b) {U : RationalSubspace n} (c : ∀ A, matrixCentralizer A ∈ U → ∀ j i, ((l ^ j : ℕ) : ℤ) ∣ (x j *ᵥ A - x' j *ᵥ A) i)
     {t : Vec2 n ℚ} (m : t ∈ U) : a *ᵥ indexMap2 t = b *ᵥ indexMap2 t := by
   obtain ⟨d, A, -, p, e1, -⟩ := exists_common_denominator_vec t t
   have e2 : (fun i => (A i : ℚ_[l])) = (d : ℚ_[l]) • indexMap2 t := funext fun i => by
@@ -185,7 +185,7 @@ theorem HasAdicLimit.on (h : HasAdicLimit x a) (h' : HasAdicLimit x' b) {U : Shi
   have hMulVecEq : (a *ᵥ fun i => (A i : ℚ_[l])) = b *ᵥ fun i => (A i : ℚ_[l]) := funext fun i => congrFun₂ this i 0
   rw [e2, mulVec_smul, mulVec_smul] at hMulVecEq
   exact smul_right_injective _ (by simpa using p.ne') hMulVecEq
-theorem padicGaloisImage_fixes_subspace (t1 : StabilizerFixesCentralizerModLevel) (h : g ∈ hImageMem4 l C k y) {U : ShiftedBaseIndex D.n} (e : ∀ t ∈ U, IsKilledByAd D y t) {t : Vec2 D.n ℚ} (m : t ∈ U) :
+theorem padicGaloisImage_fixes_subspace (t1 : StabilizerFixesCentralizerModLevel) (h : g ∈ hImageMem4 l C k y) {U : RationalSubspace D.n} (e : ∀ t ∈ U, IsKilledByAd D y t) {t : Vec2 D.n ℚ} (m : t ∈ U) :
     g *ᵥ indexMap2 t = indexMap2 t := by
   obtain ⟨u, ⟨σ, -, b⟩, c⟩ := h
   have := HasAdicLimit.on c (.const 1) (fun A q j i => by rw [one_mulVec]; exact t1 D C σ y u b A (e _ q) _ i (integerLogHeight j)) m

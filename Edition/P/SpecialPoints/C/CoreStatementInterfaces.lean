@@ -20,13 +20,13 @@ namespace PureShimuraBounds2.B
 open Matrix PureShimura2 MvPolynomial
 open HermitianTransfer (PeriodRepresentation)
 open Siegel2 (CoordinateFamily MatrixFamily Lie LayeredIndex siegelProof bound_of_combined_polynomial_families diagonal_equalizer_stable CongruentMod NonzeroScalarProportional IsReduced3 GradingRep IsAdmissibleExtension admissibleFamilies)
-open GrowthBounds (ContainsSpecialLinear2 E CoordDual IsCutOutByThetaEquations)
+open GrowthBounds (ScaleAtLeast65536 E CoordDual IsCutOutByThetaEquations)
 open GrowthBounds.U (Sub OptimalWithin2 logT OptimalCountBound)
 open hPowDiv2 (ApproximableFamily thetaChar choices)
 
 section
 variable {D : Datum2} {g m : ℕ} (c : PeriodRepresentation D.L D.y₀ g m) (τ : Vec2 D.n ℝ → CoordinateFamily g)
-def IsBoundedApproximation (D : Datum2) (R : ℕ) : Prop := ContainsSpecialLinear2 R ∧ Small2 D.L R ∧ ∃ y ∈ D.X, ∀ i, |y i| ≤ R
+def IsBoundedApproximation (D : Datum2) (R : ℕ) : Prop := ScaleAtLeast65536 R ∧ Small2 D.L R ∧ ∃ y ∈ D.X, ∀ i, |y i| ≤ R
 def HasCompatibleGaloisLift : Prop := ∀ x ∈ D.X, c.Corresponds (τ x) x
 def TraceSquareProportionalToKilling (q : ℕ) : Prop := ∀ y ∈ D.X, ∀ v ∈ D.pp y, (c.rho2 ℝ v ^ 2).trace = q * (v ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ v)
 def DiagonalTorsion (D : Datum2) (y : Vec2 D.n ℝ) (u : Fin D.n → Vec2 D.n ℚ) : Prop := y ∈ D.X ∧ (∀ k l, ad D.L ℚ (u k) *ᵥ u l = 0) ∧
@@ -47,7 +47,7 @@ end
 def forAllGenerators (P : ∀ (D : Datum2) {g m : ℕ}, PeriodRepresentation D.L D.y₀ g m → ℕ → Prop) : Prop :=
   ∀ (D : Datum2) g m (c : PeriodRepresentation D.L D.y₀ g m) R, IsBoundedApproximation D R → hermitianDataHeightAtMost c R → P D c R
 
-def GaloisAnnihilatorHeightBound : Prop := ∀ (a b : Type) [Fintype a] [Fintype b] R (A : Matrix a b ℚ), ContainsSpecialLinear2 R → Fintype.card a ≤ R → Fintype.card b ≤ R →
+def GaloisAnnihilatorHeightBound : Prop := ∀ (a b : Type) [Fintype a] [Fintype b] R (A : Matrix a b ℚ), ScaleAtLeast65536 R → Fintype.card a ≤ R → Fintype.card b ≤ R →
   (∀ i j, HeightAtMost2 R (A i j)) → ∃ G : Matrix b a ℚ, A * G * A = A ∧ ∀ i j, HeightAtMost2 (E 1 R) (G i j)
 def BoundedDiagonalTorsion : Prop := ∀ D R, IsBoundedApproximation D R → ∃ y u, DiagonalTorsion D y u ∧ ∀ k i, HeightAtMost2 (E 5 R) (u k i)
 def DiagonalTorsionFromInverse : Prop := GaloisAnnihilatorHeightBound → BoundedDiagonalTorsion
@@ -108,7 +108,7 @@ def HasBoundedEqualityExpansion : Prop := ∀ (D : Datum2) Γ, IsArithmeticSubgr
 def CutOutOrbitTransfer : Prop := ∀ (D : Datum2) (Γ₀ Λ : Subgroup (IntGL D.n)) i δ V, Index2 D.L D.y₀ Γ₀ i → Γ₀ ≤ Λ → Λ ≤ D.level2 1 →
   (∀ γ ∈ Λ, ∀ β ∈ Γ₀, γ * β * γ⁻¹ ∈ Γ₀) → CutOutInWeight2 D.L D.y₀ Γ₀ δ V →
     (∀ γ ∈ Λ, CutOutInWeight2 D.L D.y₀ Γ₀ δ (act2 γ '' V)) ∧ CutOutInWeight2 D.L D.y₀ Λ (i ^ 2 * δ) (relfinrank_bounds_of_orbit_card Λ V)
-def ComponentBoundsTransfer : Prop := ∀ (D : Datum2) Λ Γ R (C : ℕ → ℕ), ContainsSpecialLinear2 R → Index2 D.L D.y₀ Λ R → Index2 D.L D.y₀ Γ R → Monotone C →
+def ComponentBoundsTransfer : Prop := ∀ (D : Datum2) Λ Γ R (C : ℕ → ℕ), ScaleAtLeast65536 R → Index2 D.L D.y₀ Λ R → Index2 D.L D.y₀ Γ R → Monotone C →
   HasComponentBounds D.L D.y₀ Λ C → HasComponentBounds D.L D.y₀ Γ fun δ => E 1 (C (E 1 (δ + R)) + R)
 def TransferFromEqualityExpansion : Prop := HasBoundedEqualityExpansion → CutOutOrbitTransfer → ComponentBoundsTransfer
 def uniformFromCore : Prop := BoundedDiagonalTorsion → BoundedWiringExists → ApproximableFromWiring → ThetaHeightBoundOfGeneratingSet → TorsionReductionRigidity → LatticeIndexBound → ThetaCharacterExists → GradingLevelBounds → CutOutWeightBound → FormsDescendToSiegel → RelativeScaledBasisBound → AdaptedOrbitClosure → EffectiveTowerAndOptimalityBounds → IterationCountBound → ComponentBoundsAssembly → ComponentBoundsTransfer →

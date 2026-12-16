@@ -74,7 +74,7 @@ theorem matrix_ext_on_basis {n : ℕ} {A B : SquareMatrix n ℂ} (h : ∀ j, A *
     rw [← show permutationTags (countable_algebraicClosure_rat (Pi.single j 1)) = Pi.single j 1 from funext fun k => by
       by_cases e : k = j <;> simp [permutationTags, countable_algebraicClosure_rat, e]]
     exact h j
-theorem consequence_of_common_and_shared (overflow_le_bucket_capacity : F.SpecialLieStructure) (hIdempotentExists : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (h : IsCompactFactorProjection D e) {U : ShiftedBaseIndex D.n} (t : D.IsMinimalLie U D.y₀) (s : D.scheme_bound_of_auxiliary_inputs U D.y₀ = D.X) :
+theorem consequence_of_common_and_shared (overflow_le_bucket_capacity : F.SpecialLieStructure) (hIdempotentExists : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (h : IsCompactFactorProjection D e) {U : RationalSubspace D.n} (t : D.IsMinimalLie U D.y₀) (s : D.scheme_bound_of_auxiliary_inputs U D.y₀ = D.X) :
     ∃ π : SquareMatrix D.n ℚ, (∀ v, π *ᵥ v ∈ U) ∧ e.map ofReal * ι π = e.map ofReal ∧ (∀ v, e *ᵥ countable_algebraicClosure_rat v = 0 → π *ᵥ v = 0) ∧
       (∀ B B', e.map ofReal * ι B = e.map ofReal * ι B' → π * B = π * B') ∧
       ∀ v, π * ad D.L ℚ v = ad D.L ℚ v * π ∧ ad D.L ℚ (π *ᵥ v) = π * ad D.L ℚ v := by

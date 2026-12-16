@@ -14,7 +14,7 @@ open Matrix PureShimura2.L PureShimura2.LT PureShimura2.LT.A.K PureShimura2.Geom
 open Algebra (adjoin)
 open hPowDiv2 (hMem8)
 open GeometricPointStabilizers.SpecialPointTorsion (PolynomiallyBounded)
-variable {D : Datum2} {x : Vec2 D.n ℝ} {η : SquareMatrix D.n ℚ} {V : ShiftedBaseIndex D.n}
+variable {D : Datum2} {x : Vec2 D.n ℝ} {η : SquareMatrix D.n ℚ} {V : RationalSubspace D.n}
 
 theorem complexMatrix_natSmul {n : ℕ} (N : ℕ) (A : SquareMatrix n ℚ) : hMem8 ((N : ℚ) • A) = (N : ℂ) • hMem8 A := Matrix.ext fun _ _ => by simp [hMem8]
 theorem shiftOverlap (hx : x ∈ D.X) (h : harm D.L η) (c : Commute (realMatrix η) (ad D.L ℝ x)) (u : η.det ≠ 0) : extendedDegree (hMem8 η) ∧ ∀ N : ℕ,

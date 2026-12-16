@@ -15,7 +15,7 @@ namespace MixedShimura3.RelationInput
 open PureShimura2 MixedDatum
 open Siegel2 (NonzeroScalarProportional CoordinateFamily)
 open MixedShimura2.Special2 (ComplexSubfield mem_roots_map_of_eval_eq_zero ht proportional_of_coordinate_ratios_eq ratios_eq_of_galois_translate beta2)
-open PureShimuraBounds2 (flagWeightsSatisfy A ContainsSpecialLinear2 hxPolar)
+open PureShimuraBounds2 (flagWeightsSatisfy A ScaleAtLeast65536 hxPolar)
 open MixedShimura2 (IsPowerBounded)
 open Module (finrank)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
@@ -40,7 +40,7 @@ theorem kernel_bound_of_size_and_flip (a : OptimalSubvarietyInputs) (b : LieAndA
     fun y m => ⟨m.1, negStep.lie_image_span_mono (sInf_le u1.2) m.2⟩).2 hU.le
   refine ⟨(_, U), (T, p.2), ⟨hOptimal, e1 ▸ u1⟩, ⟨MixedShimura2.budget_mono2 sz (by omega), N₁, by omega, hUSpec⟩, ?_⟩
   simp only [toFamily2, scheme_bound_of_auxiliary_inputs, specialHull, hOptimalSpec, hNegStep, e1]
-theorem exists_bounded_splitting_extension (fl : PureShimuraBounds2.K.boundedPrimitiveElementStatement) {R : ℕ} (b : ContainsSpecialLinear2 R) (k : ComplexSubfield) [NumberField k] : ∃ (K : ComplexSubfield) (_ : NumberField K), k ≤ K ∧
+theorem exists_bounded_splitting_extension (fl : PureShimuraBounds2.K.boundedPrimitiveElementStatement) {R : ℕ} (b : ScaleAtLeast65536 R) (k : ComplexSubfield) [NumberField k] : ∃ (K : ComplexSubfield) (_ : NumberField K), k ≤ K ∧
     (∀ z, flagWeightsSatisfy R z → z ∈ K) ∧ finrank ℚ K ≤ finrank ℚ k * A 1 R := by
   obtain ⟨-, -, ζ, -, hZeta, hSplit, -, hZetaSpec⟩ := fl R {z | flagWeightsSatisfy R z} b fun _ u => u
   haveI : FiniteDimensional ℚ (IntermediateField.adjoin ℚ {z : ℂ | flagWeightsSatisfy R z}) :=
@@ -48,7 +48,7 @@ theorem exists_bounded_splitting_extension (fl : PureShimuraBounds2.K.boundedPri
   haveI := MixedShimura2.PointedDifferentialAlgebra.binaryEquiv (IntermediateField.adjoin ℚ {z : ℂ | flagWeightsSatisfy R z})
   exact ⟨k ⊔ _, MixedShimura2.PointedDifferentialAlgebra.binaryEquiv _, le_sup_left, fun z u => le_sup_right (a := k) (IntermediateField.subset_adjoin ℚ {z : ℂ | flagWeightsSatisfy R z} u),
     (IntermediateField.finrank_sup_le _ _).trans (Nat.mul_le_mul_left _ hZetaSpec.1)⟩
-theorem exists_power_dominating_sum {b c e : ℕ} (hAdmissible55 : ContainsSpecialLinear2 b) (h : e ≤ b) (h' : c ≤ A 1 b) : ∃ n ≤ A 20 b, ∀ X : ℝ, 2 ≤ X →
+theorem exists_power_dominating_sum {b c e : ℕ} (hAdmissible55 : ScaleAtLeast65536 b) (h : e ≤ b) (h' : c ≤ A 1 b) : ∃ n ≤ A 20 b, ∀ X : ℝ, 2 ≤ X →
     0 ≤ X ^ e + b * (X * c) ^ b ∧ X ^ e + b * (X * c) ^ b ≤ X ^ n :=
   have : b ≤ b := le_rfl
   ((IsPowerBounded.id2.pow e).add ((IsPowerBounded.const b).mul ((IsPowerBounded.id2.mul (IsPowerBounded.const c)).pow b))).outputMatrix (by
@@ -59,7 +59,7 @@ theorem assemble_relation_input_bundle (a : OptimalSubvarietyInputs) (b : LieAnd
   replace pm : p ∈ i.B.X i.r := pm
   have inducedMap := hFS.inducedMap.toMonotoneWithAckermannLowerBound
   have hRLarge : 65536 ≤ R := h.2.1.1
-  have badSet : ContainsSpecialLinear2 (F R) := hRLarge.trans (ShimuraComponentBounds.lt_growth_self inducedMap R).le
+  have badSet : ScaleAtLeast65536 (F R) := hRLarge.trans (ShimuraComponentBounds.lt_growth_self inducedMap R).le
   have hLogT : PureShimuraBounds2.logT 3 R := ⟨three_pos, dvd_rfl, by omega⟩
   have n1 := i.𝒟.model.ne _ pm.1
   have neg_one_zpow_mul_self3 := ((S.C i.B.D).base M lv.1

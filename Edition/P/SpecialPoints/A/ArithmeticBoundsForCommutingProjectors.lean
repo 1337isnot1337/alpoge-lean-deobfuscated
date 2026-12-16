@@ -42,7 +42,7 @@ theorem projector_entry_bound_over_field (h : isBoundedDatum D R) {k : Type} [Fi
   P.bound_of_injective_map f (commuting_idempotent_entry_bound h (c.map f).id (fun x => ((c.map f).r x).trans ((c.map f).l x).symm) i j)
 theorem domain_projection_entry_bounds (flip_conjugate_holds : scaleFactor5.CompactProjectionLaws) : DomainProjectionEntryBounds (A 20) := fun _ R _ h e i j => weight_mono4 (projector_entry_bound_over_field h Complex.ofRealHom (scaleFactor5.ProjectionLimits.slotOf flip_conjugate_holds e) i j) (ack_iterate_mono_index2 (by omega) R)
 
-theorem rel {ι τ : Type} [Fintype ι] (b : ContainsSpecialLinear2 R) (l : Fintype.card (Option ι) ≤ R) (w : Option ι → τ → ℚ) (hw : ∀ o t, flagWeightsSatisfy R (w o t))
+theorem rel {ι τ : Type} [Fintype ι] (b : ScaleAtLeast65536 R) (l : Fintype.card (Option ι) ≤ R) (w : Option ι → τ → ℚ) (hw : ∀ o t, flagWeightsSatisfy R (w o t))
     {c : ι → ℚ} (e : ∀ t, ∑ j, c j * w (some j) t = w none t) :
     ∃ c : ι → ℚ, (∀ t, ∑ j, c j * w (some j) t = w none t) ∧ ∀ j, ∃ z : ℤ, ((A 1 R).factorial : ℚ) * c j = z := by
   have u : ∀ x : Option ι → ℚ, (∀ l ∈ Set.range fun t o => (w o t : ℂ), l ⬝ᵥ (fun i => (x i : ℂ)) = 0) ↔
@@ -126,13 +126,13 @@ theorem exists_normalizing_level (overflow_le_bucket_capacity : F.SpecialLieStru
   have hDetCast : ∀ (S : Type) [CommRing S], (killingMatrix2 D.L S).det = ((killingMatrix2 D.L ℤ).det : ℤ) := fun S _ => (Int.cast_det (killingMatrix2 D.L ℤ)).symm
   have hDetInt := ((everyAtom.algebraic_height_properties _ _ hDetWeight).2.2.2.2.2.2 ((killingMatrix2 D.L ℤ).det : ℤ) ((hDetCast ℂ).trans (Rat.cast_intCast _).symm)).2
   rw [Rat.num_intCast] at hDetInt
-  have hSpecial4 : ContainsSpecialLinear2 (A 4 R) := (hcLe3 h.1).exists_model_with_given_periods 4
+  have hSpecial4 : ScaleAtLeast65536 (A 4 R) := (hcLe3 h.1).exists_model_with_given_periods 4
   have hAdWeight : ∀ i a b, flagWeightsSatisfy (A 5 R) (ad D.L ℚ (π *ᵥ Pi.single i 1) a b) := fun i a b => by
     have : BoxRow (hFrame7 hSpecial4) D.L 0 := ⟨(isBoundedDatum_mono3 h (le_ack_iterate2 4 R)).2.1⟩
     have : smallCols ℚ (hFrame7 hSpecial4) π 0 := .exists_lattice_matrix_factorization (projector_entry_bound_over_field h (Rat.castHom ℂ) p.ce)
     exact weight_mono4 (K.degreeBlock (K := ℚ) (hFrame7 hSpecial4) 99 (b := ad D.L ℚ (π *ᵥ Pi.single i 1)) (by decide) (a, b, ())) ((double_ack_level_le_ack_six hSpecial4 99).trans_eq (ack_iterate_comp 1 4 R))
   have hgWeight : ∀ j a b, flagWeightsSatisfy (A 5 R) (g j a b) := fun j a b => by
-    have hSpecial1 : ContainsSpecialLinear2 (A 1 R) := (hcLe3 h.1).exists_model_with_given_periods 1
+    have hSpecial1 : ScaleAtLeast65536 (A 1 R) := (hcLe3 h.1).exists_model_with_given_periods 1
     have : ∀ x y, levelPowerOperator (hFrame7 hSpecial1) ((γ j).1 x y).natAbs 0 := fun x y => .abs2 (((gammaMatrix j).2 x y).trans (Int.ofNat_le.2 hRSqPow))
     have : levelPowerOperator (hFrame7 hSpecial1) D.n 0 := ⟨h.2.1.1.trans (le_ack_iterate2 1 R)⟩
     rw [← embed12]
@@ -152,7 +152,7 @@ theorem exists_normalizing_level (overflow_le_bucket_capacity : F.SpecialLieStru
     Nat.mul_pos (Nat.factorial_pos _) (mul_self_pos.2 (Int.natAbs_ne_zero.2 (Int.cast_ne_zero.1 (hDetCast ℚ ▸ d0))))
   refine ⟨_, hFactPos, ?_, KillingDualReconstruction.Assembly8.coherent_conjugators_of_projection hIdempotentExists flip_conjugate_holds el fx slotDegree minLie frameworkInput t s p hEq (g := fun _ => g) (γ := fun _ => γ) c1 (fun _ j => (gammaMatrix j).1)
     (fun _ => embed12) hFactPos (C := fun i j => (z i j * (killingMatrix2 D.L ℤ).det) • (killingMatrix2 D.L ℤ).adjugate) fun i j => ?_⟩
-  · have hSpecial6 : ContainsSpecialLinear2 (A 6 R) := (hcLe3 h.1).exists_model_with_given_periods 6
+  · have hSpecial6 : ScaleAtLeast65536 (A 6 R) := (hcLe3 h.1).exists_model_with_given_periods 6
     have : levelPowerOperator (hFrame7 hSpecial6) (killingMatrix2 D.L ℤ).det.natAbs 0 := .abs2 (hDetInt.trans (Int.ofNat_le.2 (ack_iterate_mono_index2 (j := 1) (k := 6) (by omega) R)))
     exact (le_ack_six_of_scale_bound hSpecial6 _).trans_eq (ack_iterate_comp 1 6 R)
   · rw [map_zsmul, RingHom.map_adjugate, show (Int.castRingHom ℚ).mapMatrix (killingMatrix2 D.L ℤ) = killingMatrix2 D.L ℚ from rfl, inv_def, Ring.inverse_eq_inv',

@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.H
 open Siegel2 MixedShimura2.Special2.ResidueBox MvPolynomial
-open GrowthBounds (ContainsSpecialLinear2 slotDegree)
+open GrowthBounds (ScaleAtLeast65536 slotDegree)
 namespace BoundedDyadicPoly
 variable {σ κ : Type} {a b : ℕ} {f f' : MvPolynomial σ ℚ}
 theorem mk' {P : MvPolynomial σ ℤ} {D c : ℕ} {B : ℝ} (e : map (Int.castRingHom ℚ) P = 2 ^ a * f) (h : FrobeniusProjectiveFiltration.HasPermutationExpansion P D B)

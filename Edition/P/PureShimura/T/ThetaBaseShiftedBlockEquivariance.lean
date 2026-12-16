@@ -53,7 +53,7 @@ theorem cayley_transform_identity (a : harm L t) (e : t *ᵥ y = y) (k : b ∈ s
   simpa only [sub_mulVec, add_mulVec, one_mulVec, mulVec_sub, mulVec_add, a.monoElt, e] using this
 end
 
-theorem dim {D : Datum2} {y : Vec2 D.n ℝ} (hy : y ∈ D.X) : Module.finrank ℂ (LinearMap.eqLocus (D.pm y).mulVecLin .id) = W.expTwoPiIDeriv D := by
+theorem dim {D : Datum2} {y : Vec2 D.n ℝ} (hy : y ∈ D.X) : Module.finrank ℂ (LinearMap.eqLocus (D.pm y).mulVecLin .id) = W.domainComplexDimension D := by
   have h := mem_periods_of_mem_domain hy
   let E : LinearMap.eqLocus (D.pm y).mulVecLin .id ≃ₗ[ℝ] D.pp y := {
     toFun := fun w => ⟨fun i => (w.1 i).re, (mem_pp_iff_anti_fixed h).2 (odd_realPart_of_eigen_neg_I (eigen_neg_I_of_lowerProj_fixed h w.2)).1⟩
@@ -69,7 +69,7 @@ theorem dim {D : Datum2} {y : Vec2 D.n ℝ} (hy : y ∈ D.X) : Module.finrank �
   simp only [(exp_ad_intertwines_ad Y).ad_mulVec_eq_conj i, rank_mul_eq_left_of_isUnit_det _ _ (isUnit_det_of_left_inverse i),
     rank_mul_eq_right_of_isUnit_det _ _ (isUnit_det_of_right_inverse i)] at r
   rw [finrank_real_complex, r] at a
-  rw [W.expTwoPiIDeriv, complexDimension2, ← a, Nat.mul_div_cancel_left _ two_pos]
+  rw [W.domainComplexDimension, complexDimension2, ← a, Nat.mul_div_cancel_left _ two_pos]
 
 theorem localCharts_of_scaled_bounds (hkLe3 : ModelDimensionFormula) : RankStatement := fun n => ⟨32 * (16 * (n + 1)) ^ 2, by positivity, fun D hn t y ⟨r, _, ty, hy⟩ => by
   have h := mem_periods_of_mem_domain hy

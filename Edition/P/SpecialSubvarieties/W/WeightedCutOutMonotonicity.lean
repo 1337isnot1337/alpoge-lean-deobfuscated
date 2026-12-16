@@ -47,7 +47,7 @@ theorem main_estimate_of_inputs (a : OptimalSubvarietyInputs) (x : LieAndAnalyti
   have hELe : E 3 R ≤ E 1 (F R) := (iterate_bound_step G (m := 0) hRLarge le_rfl).trans r2
   have hCardLe : Fintype.card (MixedShimura2.PreservesUpper g r M) ≤ E 1 (F R) := (ZilberPink3.ProjectiveTransfer.card_bounds_le_tower (δ := 0) (hRLarge.trans r1) (Nat.le_of_add_right_le hZPBound.2)
     (Nat.le_of_add_left_le hZPBound.2) (hGrowth.trans r1) (Nat.zero_le _) (ZilberPink3.ProjectiveTransfer.card_coords_le g r M)).1
-  have hCoreStmt : PureShimuraBounds2.ContainsSpecialLinear2 (δ + R) := le_add_left hRLarge
+  have hCoreStmt : PureShimuraBounds2.ScaleAtLeast65536 (δ + R) := le_add_left hRLarge
   have n1 : levelPowerOperator (scaleOfGrowthBound G hCoreStmt) (F R) 1 := ⟨G.mono le_add_self⟩
   have hScaleProp : levelPowerOperator (scaleOfGrowthBound G hCoreStmt) (E 1 (F R)) 2 := ⟨iterate_bound_step G (m := 1) (hRLarge.trans r1) n1.le⟩
   generalize E 1 (F R) = b at r2 al fs hELe hCardLe hScaleProp

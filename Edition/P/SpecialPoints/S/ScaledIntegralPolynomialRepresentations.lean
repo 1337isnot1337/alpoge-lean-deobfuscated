@@ -124,7 +124,7 @@ theorem toC (h : logT c υ a j) : ∃ f : MvPolynomial τ ℂ, productCoeff (c.a
     rw [coeff_map]; exact height_bound_map _ (p.2 m)⟩, fun ψ => (comp_aeval_apply υ ψ.toIntAlgHom f).trans (eval₂_eq_eval_map _ _ _)⟩
 end logT
 
-theorem exists_bounded_coeffs_det_ne_zero (defectIdeal : LatticeIndexBound) {α : Type} [FiniteCoords ℂ α] (g : ContainsSpecialLinear2 R) (n : lexKey ℂ α ≤ R) (n' : Fintype.card τ ≤ R) {S : α × (τ → ℂ) → Prop} (h : coeffBound2 R S)
+theorem exists_bounded_coeffs_det_ne_zero (defectIdeal : LatticeIndexBound) {α : Type} [FiniteCoords ℂ α] (g : ScaleAtLeast65536 R) (n : lexKey ℂ α ≤ R) (n' : Fintype.card τ ≤ R) {S : α × (τ → ℂ) → Prop} (h : coeffBound2 R S)
     {a : α} {b : MvPolynomial τ ℂ} (exists_injective_family_of_distinct_fibers : b ≠ 0) (hb : ∀ x, eval x b ≠ 0 → S (a, x)) :
     ∃ x : τ → ℕ, (∀ t, x t ≤ A 4 R) ∧ S (a, Nat.cast ∘ x) := by
   classical
@@ -137,7 +137,7 @@ theorem exists_bounded_coeffs_det_ne_zero (defectIdeal : LatticeIndexBound) {α 
   · choose y v w using fun t => Finset.mem_image.1 (u t)
     obtain rfl : Nat.cast ∘ y = x := funext w
     exact q.1 _ (o y fun t => Finset.mem_range_succ_iff.1 (v t))
-theorem presentation_bound_localize_idempotent (defectIdeal : LatticeIndexBound) (g : ContainsSpecialLinear2 R) (h : BoundedGeneratingFamily R υ) {e : U} (he : IsIdempotentElem e) :
+theorem presentation_bound_localize_idempotent (defectIdeal : LatticeIndexBound) (g : ScaleAtLeast65536 R) (h : BoundedGeneratingFamily R υ) {e : U} (he : IsIdempotentElem e) :
     BoundedGeneratingFamily (A 20 R) (algebraMap U (Localization.Away e) ∘ υ) := by
   classical
   obtain ⟨n, top, hTopSpec⟩ := h

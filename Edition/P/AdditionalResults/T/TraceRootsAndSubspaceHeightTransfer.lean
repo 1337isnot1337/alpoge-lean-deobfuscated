@@ -15,7 +15,7 @@ open ThetaMatrixArithmetic (queryKey)
 
 abbrev frameZeroSet {ι : Type} (a : Matrix ι ι ℤ) : Matrix ι ι ℝ := a.map Int.cast
 
-theorem nsmul_eq_zero_of_mem_kernel {n R : ℕ} (g : GrowthBounds.ContainsSpecialLinear2 R) (l : n ≤ R) : ∃ c ≤ GrowthBounds.E 1 R, stripRegion n c := by
+theorem nsmul_eq_zero_of_mem_kernel {n R : ℕ} (g : GrowthBounds.ScaleAtLeast65536 R) (l : n ≤ R) : ∃ c ≤ GrowthBounds.E 1 R, stripRegion n c := by
   obtain ⟨c, lc, H⟩ := ThetaMatrixArithmetic.Z.effective_trace_orthogonal_bounds (Fin n) R g ((Fintype.card_fin n).trans_le l)
   refine ⟨c, lc, fun W X ⟨S, b, e⟩ x hx => ?_⟩
   have t : ∀ (A : SquareMatrix n ℚ) s, (A * diagonal s).trace = A.diag ⬝ᵥ s := fun A s => by simp [trace, dotProduct]
@@ -96,7 +96,7 @@ theorem discriminant_estimates_le_bound (n m c x : ℕ) : n * (((1 + m) ^ (n * m
   exact le_trans (show _ ≤ (K + 1) * (x + 2) ^ 2 by nlinarith [Nat.zero_le (K * x), Nat.zero_le (x ^ 2)]) (Nat.mul_le_mul_right ((x + 2) ^ 2) (a K))
 
 open Siegel2 GrowthBounds in
-theorem small_traceZero_subspace (h R x : ℕ) (τ : CoordinateFamily h) (U : Submodule ℚ (MatrixFamily h ℚ)) (hundred_le_lam : GrowthBounds.ContainsSpecialLinear2 R) (hR : 4 * h ≤ R) (hτ : τ ∈ siegelProof h)
+theorem small_traceZero_subspace (h R x : ℕ) (τ : CoordinateFamily h) (U : Submodule ℚ (MatrixFamily h ℚ)) (hundred_le_lam : GrowthBounds.ScaleAtLeast65536 R) (hR : 4 * h ≤ R) (hτ : τ ∈ siegelProof h)
     (hU : ∀ z ∈ U, IsInfinitesimallySymplectic z ∧ hcLe2 τ * toR z = toR z * hcLe2 τ) (hs : ThetaMatrixArithmetic.Small2 (U : Set (MatrixFamily h ℚ)) x) :
     ThetaMatrixArithmetic.Small2 {z | z ∈ U ∧ (hcLe2 τ * toR z).trace = 0} ((x + 2) ^ E 5 R : ℕ) := by
   obtain ⟨hFirstCond, hSum, hCubic, -⟩ := (complex_structure_properties h).1 τ hτ

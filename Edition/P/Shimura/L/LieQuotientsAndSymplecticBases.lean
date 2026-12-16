@@ -40,7 +40,7 @@ theorem exists_lie_lattice_of_integral_quotient {α : Matrix (Fin m) (Fin n) ℚ
     change (c i).map Int.cast * (c j).map Int.cast - (c j).map Int.cast * (c i).map Int.cast = _
     simp only [hc, ← Matrix.mul_assoc, hAdConj, Matrix.mul_sub, Matrix.sub_mul]
   · exact ((congrArg (· * α) (hSumEq _)).trans ((hAdConj _).trans (hAdConjVec x))).symm
-theorem exists_lie_lattice_quotient_of_ad_stable (K : ShiftedBaseIndex n) (h : ∀ x, ∀ y ∈ K, ad L ℚ x *ᵥ y ∈ K) : ∃ (m : ℕ) (L' : LieLattice2 m) (α : Matrix (Fin m) (Fin n) ℚ)
+theorem exists_lie_lattice_quotient_of_ad_stable (K : RationalSubspace n) (h : ∀ x, ∀ y ∈ K, ad L ℚ x *ᵥ y ∈ K) : ∃ (m : ℕ) (L' : LieLattice2 m) (α : Matrix (Fin m) (Fin n) ℚ)
     (β : Matrix (Fin n) (Fin m) ℚ), α * β = 1 ∧ (∀ x, α *ᵥ x = 0 ↔ x ∈ K) ∧ ∀ x, α * ad L ℚ x = ad L' ℚ (α *ᵥ x) * α := by
   let e := (Module.finBasis ℚ (Vec2 n ℚ ⧸ K)).equivFun
   obtain ⟨g, hg⟩ := (e.toLinearMap ∘ₗ K.mkQ).exists_rightInverse_of_surjective

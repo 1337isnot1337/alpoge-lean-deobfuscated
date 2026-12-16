@@ -50,7 +50,7 @@ theorem e2_line_derivative (a : D.NilpotentConeData) (z : Fin a.m → ℂ) : pla
       dsimp only
       rw [nilpotentSum_smul, Datum2.e2, ad_smul, coe_smul, smul_pow, smul_comm, map_add, map_add, map_smul, map_smul]; rfl
     · simp⟩
-abbrev pushforwardImage (φ : Matrix (Fin D.n) (Fin H.n) ℚ) : ShiftedBaseIndex D.n := (⊤ : ShiftedBaseIndex H.n).map φ.mulVecLin
+abbrev pushforwardImage (φ : Matrix (Fin D.n) (Fin H.n) ℚ) : RationalSubspace D.n := (⊤ : RationalSubspace H.n).map φ.mulVecLin
 variable (s' : isIrreducibleDatum H) (s : isIrreducibleDatum D) (b : AdmissibleExtension H D φ N X)
 include s' s b
 theorem lie_domain_eq_of_admissible : D.TorsionMatrixCompatibility (pushforwardImage φ) (realMatrix φ *ᵥ H.y₀) ∧ D.scheme_bound_of_auxiliary_inputs (pushforwardImage φ) (realMatrix φ *ᵥ H.y₀) = (realMatrix φ).mulVec '' H.X := by

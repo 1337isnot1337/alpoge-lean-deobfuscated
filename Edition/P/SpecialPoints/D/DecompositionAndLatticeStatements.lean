@@ -15,9 +15,9 @@ open PureShimura2 Matrix
 open PureShimura2.W (reindexRat isIrreducibleDatum)
 theorem has_bounded_coords_iff {σ K : Type} [Fintype σ] [Field K] {R : ℕ} {x : σ → K} : hasBoundedCoords K R x ↔ IsIrreducibleClosed R x := ⟨fun h i => h (i, ()), fun h j => h j.1⟩
 variable (F : Sc)
-def RepresentationIdentities : Prop := ∀ R (σ : Type) [Fintype σ] (S : Set (σ → ℂ)), ContainsSpecialLinear2 R → Fintype.card σ ≤ R → (∀ x ∈ S, IsIrreducibleClosed R x) →
+def RepresentationIdentities : Prop := ∀ R (σ : Type) [Fintype σ] (S : Set (σ → ℂ)), ScaleAtLeast65536 R → Fintype.card σ ≤ R → (∀ x ∈ S, IsIrreducibleClosed R x) →
   ∃ m ≤ F R, ∃ b : Module.Basis (Fin m) ℤ (Submodule.span ℤ S), ∀ i, IsIrreducibleClosed (F R) (b i).1
-def SpanCongruenceBound : Prop := ∀ R n (U : ShiftedBaseIndex n), ContainsSpecialLinear2 R → n ≤ R → (hasBoundedSpanningSet R U → LinearGroup.SpannedByBounded U (F R)) ∧ (LinearGroup.SpannedByBounded U R → hasBoundedSpanningSet R U)
+def SpanCongruenceBound : Prop := ∀ R n (U : RationalSubspace n), ScaleAtLeast65536 R → n ≤ R → (hasBoundedSpanningSet R U → LinearGroup.SpannedByBounded U (F R)) ∧ (LinearGroup.SpannedByBounded U R → hasBoundedSpanningSet R U)
 def BoundedSimpleDecomposition : Prop := ∀ D R, isBoundedDatum D R → ∃ m ≤ D.n, ∃ (E : Fin m → Datum2) (π : ∀ j, Matrix (Fin (E j).n) (Fin D.n) ℚ)
   (ι : ∀ j, Matrix (Fin D.n) (Fin (E j).n) ℚ), (∀ j, isBoundedDatum (E j) (F R) ∧ isIrreducibleDatum (E j) ∧ ReducedFourVertexData (F R) (π j) ∧ ReducedFourVertexData (F R) (ι j) ∧ D.Hom (E j) (π j) ∧
     π j * ι j = 1 ∧ ∀ i, i ≠ j → π i * ι j = 0) ∧ (∀ y ∈ D.X, ∑ j, reindexRat (ι j * π j) y = y) ∧

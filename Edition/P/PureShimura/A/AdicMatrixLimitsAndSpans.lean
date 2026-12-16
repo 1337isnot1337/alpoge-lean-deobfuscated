@@ -96,18 +96,18 @@ theorem IsLieLimit.int {g' X' : SquareMatrix m ℚ_[l]} (h : IsLieLimit l g X) (
 theorem IsLieLimit.mulVec_eq_zero_of_fixed (h : IsLieLimit l g X) {a : Vec2 n ℚ_[l]} (e : g *ᵥ a = a) : X *ᵥ a = 0 := by
   simpa using ((show IsLieLimit l (1 : SquareMatrix n ℚ_[l]) 0 by simp [IsLieLimit]).int h (B := 1) (W := LinearMap.eqLocus g.mulVecLin LinearMap.id)
     (fun a e => by simpa using e) e).2
-def toFamily2 (l : ℕ) [Fact l.Prime] (U : ShiftedBaseIndex n) : Submodule ℚ_[l] (Vec2 n ℚ_[l]) := .span _ (ratCastVec _ '' U)
-theorem le_of_forall {U : ShiftedBaseIndex n} {W : Submodule ℚ_[l] (Vec2 n ℚ_[l])} (h : ∀ a, matrixCentralizer a ∈ U → ratCastVec _ (matrixCentralizer a) ∈ W) : toFamily2 l U ≤ W :=
+def toFamily2 (l : ℕ) [Fact l.Prime] (U : RationalSubspace n) : Submodule ℚ_[l] (Vec2 n ℚ_[l]) := .span _ (ratCastVec _ '' U)
+theorem le_of_forall {U : RationalSubspace n} {W : Submodule ℚ_[l] (Vec2 n ℚ_[l])} (h : ∀ a, matrixCentralizer a ∈ U → ratCastVec _ (matrixCentralizer a) ∈ W) : toFamily2 l U ≤ W :=
   Submodule.span_le.2 (Set.forall_mem_image.2 fun a m => by
     obtain ⟨d, A, -, d0, e, -⟩ := LinearGroup.exists_common_denominator_vec a a
     have := h A (e ▸ U.smul_mem _ m)
     rwa [e, show ratCastVec ℚ_[l] ((d : ℚ) • a) = (d : ℚ_[l]) • ratCastVec _ a from funext fun i => by simp [ratCastVec],
       W.smul_mem_iff (Nat.cast_ne_zero.2 d0.ne')] at this)
-theorem base3.isActiveSlot (t : base3 u g) {U : ShiftedBaseIndex n} (h : IsModularlyIntertwined u U U) : ∀ a ∈ toFamily2 l U, g *ᵥ a ∈ toFamily2 l U :=
+theorem base3.isActiveSlot (t : base3 u g) {U : RationalSubspace n} (h : IsModularlyIntertwined u U U) : ∀ a ∈ toFamily2 l U, g *ᵥ a ∈ toFamily2 l U :=
   le_of_forall (W := (toFamily2 l U).comap g.mulVecLin) fun a m => by
     choose b b1 b2 using fun k => h _ (hIgnore (l := l) k) a m
     exact (toFamily2 l U).closed_of_finiteDimensional.mem_of_tendsto (t.modularAction b2) (.of_forall fun k => Submodule.subset_span ⟨_, b1 k, rfl⟩)
-theorem comp_mem_complexSpan (j : ℚ_[l] →+* ℂ) {U : ShiftedBaseIndex n} {a : Vec2 n ℚ_[l]} (h : a ∈ toFamily2 l U) : j ∘ a ∈ degreeBlock U := by
+theorem comp_mem_complexSpan (j : ℚ_[l] →+* ℂ) {U : RationalSubspace n} {a : Vec2 n ℚ_[l]} (h : a ∈ toFamily2 l U) : j ∘ a ∈ degreeBlock U := by
   induction h using Submodule.span_induction with
   | mem _ h => obtain ⟨a, h, rfl⟩ := h; exact Submodule.subset_span ⟨a, h, funext fun i => (map_ratCast j _).symm⟩
   | zero => exact (funext fun _ => map_zero j : j ∘ (0 : Vec2 n ℚ_[l]) = 0) ▸ zero_mem _

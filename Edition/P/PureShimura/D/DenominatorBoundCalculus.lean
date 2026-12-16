@@ -46,7 +46,7 @@ end
 variable {D₀ D : Datum2} {ι : Matrix (Fin D.n) (Fin D₀.n) ℚ} {N X : ℕ}
 theorem slotOf {ω : SquareMatrix D.n ℚ} (h : ω ∈ boundedIntegralGeneratorData D) : IsAdCompatible D ω := fun z => (h z).symm
 theorem sq_le_mul_self (D : Datum2) : killingMatrix2 D.L ℚ = (killingMatrix2 D.L ℤ).map (Int.cast : ℤ → ℚ) := rfl
-theorem gen (b : AdmissibleExtension D₀ D ι N X) {P : ShiftedBaseIndex D.n} (h : ∀ ω ∈ boundedIntegralGeneratorData D, ∀ x, ω *ᵥ ι *ᵥ x ∈ P) (v : Vec2 D.n ℚ) : v ∈ P :=
+theorem gen (b : AdmissibleExtension D₀ D ι N X) {P : RationalSubspace D.n} (h : ∀ ω ∈ boundedIntegralGeneratorData D, ∀ x, ω *ᵥ ι *ᵥ x ∈ P) (v : Vec2 D.n ℚ) : v ∈ P :=
   (b.2.2.2.2.2.trans (Submodule.span_le.2 (by rintro _ ⟨ω, x, w, rfl⟩; exact h ω w x))) trivial
 theorem unique_of_compatible (b : AdmissibleExtension D₀ D ι N X) {s t : SquareMatrix D.n ℚ} (hs : ∀ ω ∈ boundedIntegralGeneratorData D, ω * s = s * ω) (ht : ∀ ω ∈ boundedIntegralGeneratorData D, ω * t = t * ω)
     (e : s * ι = t * ι) : s = t := mulVec_injective (funext (gen b (P := LinearMap.eqLocus s.mulVecLin t.mulVecLin) fun ω w x => by

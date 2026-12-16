@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.hBetaLe5.IntegralityBounds
 open PureShimura2 Matrix Complex PureShimura2.L PureShimura2.hPowDiv2.A PureShimura2.hDivMulLe.logDisc Function
-open W (isIrreducibleDatum AdmissibleExtension expTwoPiIDeriv reindexRat)
+open W (isIrreducibleDatum AdmissibleExtension domainComplexDimension reindexRat)
 open hPowDiv2 (queryKey coefficientSpace GradingRep ModelDimensionFormula)
 open EntrywiseAnalyticAt (domainActionMatrix ProjectiveThetaImageInvariance)
 open EntrywiseAnalyticAt.P (base_point_mem_domain arithmeticAction_mem_of_terms)
@@ -24,11 +24,11 @@ theorem factorial_mul_mem_int {σ τ : Type} {α : Matrix σ τ ℚ} (h : Reduce
   obtain ⟨k, e⟩ := Nat.dvd_factorial (α i j).den_pos
     ((K.everyAtom.algebraic_height_properties R (α i j) (K.EqualityExpansion.height_bound_map (Rat.castHom ℂ) (h i j))).2.2.2.2.2.2 _ rfl).1
   exact Subring.mem_bot.2 ⟨k * (α i j).num, by rw [e, Int.cast_mul, ← Rat.den_mul_eq_num]; push_cast; ring⟩
-theorem weight_sum {K ι : Type} [Field K] [Fintype ι] {f : ι → K} (b : ContainsSpecialLinear2 R) (c : Fintype.card ι ≤ R) (h : ∀ i, flagWeightsSatisfy R (f i)) :
+theorem weight_sum {K ι : Type} [Field K] [Fintype ι] {f : ι → K} (b : ScaleAtLeast65536 R) (c : Fintype.card ι ≤ R) (h : ∀ i, flagWeightsSatisfy R (f i)) :
     flagWeightsSatisfy (A 1 R) (∑ i, f i) := weight_mono4 (AlgebraicHeight.bounded_sum4 c fun i _ => h i) (AlgebraicHeight.iterate_le_A_one_of_large b)
-theorem bounded_flag_weight_prod {K ι : Type} [Field K] [Fintype ι] {f : ι → K} (b : ContainsSpecialLinear2 R) (c : Fintype.card ι ≤ R) (h : ∀ i, flagWeightsSatisfy R (f i)) :
+theorem bounded_flag_weight_prod {K ι : Type} [Field K] [Fintype ι] {f : ι → K} (b : ScaleAtLeast65536 R) (c : Fintype.card ι ≤ R) (h : ∀ i, flagWeightsSatisfy R (f i)) :
     flagWeightsSatisfy (A 1 R) (∏ i, f i) := weight_mono4 (AlgebraicHeight.bounded_prod3 c fun i _ => h i) (AlgebraicHeight.iterate_le_A_one_of_large b)
-theorem bounded_coords_map (b : ContainsSpecialLinear2 R) (n : D.n ≤ R) (h : ReducedFourVertexData R α) (s : hasBoundedCoords ℝ R y) : hasBoundedCoords ℝ (A 2 R) (realMatrix α *ᵥ y) := fun j =>
+theorem bounded_coords_map (b : ScaleAtLeast65536 R) (n : D.n ≤ R) (h : ReducedFourVertexData R α) (s : hasBoundedCoords ℝ R y) : hasBoundedCoords ℝ (A 2 R) (realMatrix α *ᵥ y) := fun j =>
   weight_sum (R := A 1 R) (Setup6.hundred_le_lam b) (standardProductBasis ((Fintype.card_fin _).trans_le n)) fun i => weight_mono4 (AlgebraicHeight.bounded_mul6
     (K.EqualityExpansion.height_bound_map (Rat.castHom ℝ) (h j.1 i)) (s (i, ())) (le_trans (by norm_num) b)) (AlgebraicHeight.iterate_le_A_one_of_large b)
 theorem le_iter_ninety_nine_of_le_iter (g : MonotoneWithAckermannLowerBound F) {j : ℕ} (h : a ≤ A j (F (F (F B)))) (l : j ≤ 9 := by omega) : a ≤ hxPolar F B :=

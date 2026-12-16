@@ -34,7 +34,7 @@ open hEAux7 (pairConsistencyIndicator FiniteGrowthAlgebra padicGL shiftedCoordEv
 open hEAux7.Ab (FinitenessEstimates)
 open A (hNBoundReal norm_mulVec_le_of_norm_le_one norm_add_le_of_le4 norm_sub_le_of_le_of_le forall_mem_countable integralAuto_iff)
 open hTwoLeShift (norm_intMatrix_le_one norm_le_of_prime_pow_dvd norm_and_inv_le_one mul_inv_and_inv_mul_of_isUnit)
-theorem adapted_valuation_estimates_quant {bitBound : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 bitBound) (hbMem : UnipotentConjugationSeparation) (hIgnore : LocalAlignmentMatrices) (hNormSmul : PrimeToPTorsionGeneration) (st : BoundedDiagonalTorsion) (S : Scheme2) (haStep : GeometricPointStabilizers.UnipotentApproximationInput) (ty : GeometricPointStabilizers.TorusDecompositionFacts) (D : Datum2) (hn : D.n ≤ bitBound)
+theorem adapted_valuation_estimates_quant {bitBound : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 bitBound) (hbMem : UnipotentConjugationSeparation) (hIgnore : LocalAlignmentMatrices) (hNormSmul : PrimeToPTorsionGeneration) (st : BoundedDiagonalTorsion) (S : Scheme2) (haStep : GeometricPointStabilizers.UnipotentApproximationInput) (ty : GeometricPointStabilizers.TorusDecompositionFacts) (D : Datum2) (hn : D.n ≤ bitBound)
     (hk : (killingMatrix2 D.L ℤ).det.natAbs ≤ bitBound) (ta : ∃ c ≤ bitBound, PureShimuraBounds2.Setup6.heightConst7 D c) (hOrbitBound3 : ∃ c ≤ bitBound, PureShimuraBounds2.Setup6.normalizerConst D c) : ∃ c ≤ PureShimuraBounds2.A 12 bitBound, PureShimuraBounds2.Setup6.valuationCompareConst S D c := by
   classical
   obtain ⟨c₁, _, ta⟩ := ta
@@ -203,7 +203,7 @@ open hEAux7 (Place2 Condition)
 open hPowDiv2 (hMem8)
 open A (hNBoundReal norm_mulVec_le_of_norm_le_one integralAuto_iff diagonal_equalizer_stable mem_normalizer_iff4 mem_tensor_iff2 norm_sub_le_of_le_of_le norm_add_le_of_le4)
 open B (mem_fixing_subgroup_iff2 binaryEquiv)
-theorem exists_bounded_constant {bitBound : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 bitBound) (ch : ∃ c ≤ bitBound, PureShimuraBounds2.Setup6.globalConst c) (hIndex2 : NumberFieldGaloisIndex) (derivation_eq_fderiv_chart : FrobeniusValuationExistence) (unipotentCriterion_holds : UnipotentCriterion) (hPrimeBound11 : GaloisTwistNormalization) (hIgnore : LocalAlignmentMatrices) (hNormSmul : PrimeToPTorsionGeneration) (st : BoundedDiagonalTorsion) (hDiagLaws : rankInvariant)
+theorem exists_bounded_constant {bitBound : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 bitBound) (ch : ∃ c ≤ bitBound, PureShimuraBounds2.Setup6.globalConst c) (hIndex2 : NumberFieldGaloisIndex) (derivation_eq_fderiv_chart : FrobeniusValuationExistence) (unipotentCriterion_holds : UnipotentCriterion) (hPrimeBound11 : GaloisTwistNormalization) (hIgnore : LocalAlignmentMatrices) (hNormSmul : PrimeToPTorsionGeneration) (st : BoundedDiagonalTorsion) (hDiagLaws : rankInvariant)
     (sl : BoundedSymplecticDiagonalization) (subspace_conjugation_statement : CentralizerConjugationToTorus) (S : Scheme2) (ty : TorusDecompositionFacts) {f₀ : ℕ} (_ : f₀ ≤ bitBound) (D : Datum2) (hn : D.n ≤ bitBound) (relfinrank_bounds_of_orbit_card : ∃ c ≤ bitBound, PureShimuraBounds2.Setup6.valuationCompareConst S D c)
     (tr : ∃ c ≤ bitBound, PureShimuraBounds2.Setup6.heightConst7 D c) : ∃ c ≤ PureShimuraBounds2.A 20 bitBound, PureShimuraBounds2.Setup6.valuationFieldConst S D f₀ c := by
   obtain ⟨c₁, _, ch⟩ := ch

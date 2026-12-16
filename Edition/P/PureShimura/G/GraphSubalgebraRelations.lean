@@ -13,10 +13,10 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.G.GraphRelations
 open Matrix PureShimura2.L PureShimura2.TranscendenceData MvPolynomial
-variable {D : Datum2} {U : ShiftedBaseIndex D.n}
+variable {D : Datum2} {U : RationalSubspace D.n}
 
 variable (D U) in
-def nz : ShiftedBaseIndex D.n := ⨅ u ∈ U, U.comap (ad D.L ℚ u).mulVecLin
+def nz : RationalSubspace D.n := ⨅ u ∈ U, U.comap (ad D.L ℚ u).mulVecLin
 theorem mem_normalizer_iff2 {x : Vec2 D.n ℚ} : x ∈ nz D U ↔ ∀ u ∈ U, ad D.L ℚ x *ᵥ u ∈ U := by
   simp only [nz, Submodule.mem_iInf, Submodule.mem_comap, mulVecLin_apply]
   exact forall₂_congr fun u _ => by rw [ad_mul_vec_antisymm, neg_mem_iff]
@@ -24,7 +24,7 @@ theorem mem_real_normalizer_iff {y : Vec2 D.n ℝ} : y ∈ project2 (nz D U) ↔
   simp only [L.mem_real_span_iff_rho_add_central, mem_normalizer_iff2, functional_comp_ad_mulVec]
   exact ⟨fun h u a φ => h φ u a, fun h φ u a => h u a φ⟩
 variable (D U) in
-def inducedMap : ShiftedBaseIndex (D.n + D.n) := ((nz D U).comap (LinearMap.fst ℚ _ _) ⊓ U.comap (LinearMap.snd ℚ _ _ - LinearMap.fst ℚ _ _)).map (concatLinear ℚ)
+def inducedMap : RationalSubspace (D.n + D.n) := ((nz D U).comap (LinearMap.fst ℚ _ _) ⊓ U.comap (LinearMap.snd ℚ _ _ - LinearMap.fst ℚ _ _)).map (concatLinear ℚ)
 theorem mem_iff3 {a b : Vec2 D.n ℚ} : hJT a b ∈ inducedMap D U ↔ a ∈ nz D U ∧ b - a ∈ U :=
   ⟨fun ⟨p, h, e⟩ => by
     obtain ⟨rfl, rfl⟩ := (concat_inj_iff p.1 a p.2 b).1 e

@@ -30,10 +30,58 @@ pairs. Dropping the lower bound would allow $f(x,y)=x$, which fills every
 integer in the window.
 
 [`P.M03983 8`](../Edition/P/Arithmetic/S/ShafarevichPairingConsequences.lean#L14) (`fewValuesProof`, `w627533`) selects the second result from the wrapper [`P.M00790 113–114`](../Edition/P/Arithmetic/S/ShafarevichPairingReduction.lean#L119-L120) (`binary_values_and_pairings_from_estimates`, `w067306`), which instantiates the conditional four-part theorem [`P.M88718 400–421`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L406-L427) with the proved bundle `binary_value_and_pairing_estimates` (`w652370`, [`P.M00790 59–111`](../Edition/P/Arithmetic/S/ShafarevichPairingReduction.lean#L65-L117)).
-Its two remaining inputs, supplied as proved theorems by [`P.M05948 8`](../Edition/P/Arithmetic/S/ShafarevichInputSpecialization.lean#L14) (`v511422`) and [`10`](../Edition/P/Arithmetic/S/ShafarevichInputSpecialization.lean#L16) (`w305037`), are a Jacobian
+Its two inputs, supplied as proved theorems by [`P.M05948 8`](../Edition/P/Arithmetic/S/ShafarevichInputSpecialization.lean#L14) (`v511422`) and [`10`](../Edition/P/Arithmetic/S/ShafarevichInputSpecialization.lean#L16) (`w305037`), are a Jacobian
 estimate outside a polynomial zero set and a bound for integral points on a curve
 that lie on no nonconstant polynomial parametrization of that curve
-([`P.M88718 32–37`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L38-L43)).
+([`P.M88718 32–37`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L38-L43)). The next two passages trace how each input is supplied.
+
+**Jacobian estimate.** The supplier at [line 14](../Edition/P/Arithmetic/S/ShafarevichInputSpecialization.lean#L14) applies [`jacobian_estimate_holds`](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L178-L330) to a tangent minor height bound.
+
+That bound is [`ack_twelve_base_height_bound`](../Edition/P/Arithmetic/C/ClosedFormAckermannDiophantineBoundsPart2.lean#L233), the first component of the bundle at $g\mapsto\mathrm{ack}\ 12\ (g+5)$ ([lines 218–223](../Edition/P/Arithmetic/C/ClosedFormAckermannDiophantineBoundsPart2.lean#L218-L223)).
+
+The interface being filled says that any tangent minor height bound gives the Jacobian determinant bound ([line 15](../Edition/P/Arithmetic/C/ConditionalHeightBoundInterfaces.lean#L15)).
+
+In the proof, a zero Jacobian determinant is settled with exceptional polynomial $1$ and constant $0$ ([lines 181–184](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L181-L184)).
+
+Otherwise denominators are cleared to integer polynomials $G_1,G_2$ ([lines 187–188](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L187-L188)), and the frame $(x+1,y+1,G_1,G_2)$ is fixed ([line 142](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L142)).
+
+A parameter $g\ge6$ is chosen so the graph closure equations are bounded at size $g$ and the total degree sum is at most $\varepsilon(g+1)$ ([lines 197–203](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L197-L203)).
+
+The exceptional polynomial is $g_1g_2$ times the Jacobian determinant times the product of all nonzero bounded integer polynomials at the height bound size, and the constant is an exponential of coefficient and discriminant terms ([lines 204–211](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L204-L211)).
+
+At a point off that zero set, the height bound offers two outcomes ([lines 220–224](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L220-L224)).
+
+A small relation vanishing at the lifted point would divide the exceptional product, which the point avoids ([lines 225–234](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L225-L234)).
+
+The other outcome bounds a sum over places.
+
+At the infinite place the tangent minor is the Jacobian determinant divided by $g_1g_2$ ([lines 245–258](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L245-L258)).
+
+At each finite place, each coordinate is replaced by its shift by one when needed, so both chosen coordinates are units and the finite contributions vanish ([lines 259–300](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L259-L300)).
+
+The coordinate heights sum to at most a coefficient term plus the degree sum times $\log$ of the budget ([lines 305–311](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L305-L311)).
+
+Dividing by $g+1$ turns the degree choice into the $\varepsilon\log$ budget term, and exponentiating gives the estimate ([lines 313–330](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L313-L330)).
+
+The tangent minor height bound itself stays cited by statement.
+
+**Integral points off polynomial curves.** The supplier at [line 16](../Edition/P/Arithmetic/S/ShafarevichInputSpecialization.lean#L16) applies [`uniform_count_of_curve_dimension`](../Edition/P/Arithmetic/P/PlaneCurveDimensionCounting.lean#L28-L85) to an integral point bound.
+
+That bound holds at the explicit final bound function ([line 56](../Edition/P/Arithmetic/F/FinalExplicitBounds.lean#L56) and [lines 129–131](../Edition/P/Arithmetic/F/FinalExplicitBounds.lean#L129-L131)).
+
+The interface being filled says that any such integral point bound gives the curve count ([line 17](../Edition/P/Arithmetic/C/ConditionalHeightBoundInterfaces.lean#L17)).
+
+In the proof, $n$ is the maximum of $2$, the degree of $H$, and the ceiling of $1/\varepsilon$, and the constant is the bound function at $n$ ([lines 30–31](../Edition/P/Arithmetic/P/PlaneCurveDimensionCounting.lean#L30-L31)).
+
+The point set is mapped injectively to coordinate vectors ([lines 32–38](../Edition/P/Arithmetic/P/PlaneCurveDimensionCounting.lean#L32-L38)).
+
+The quotient by the principal ideal $(H)$ has Krull dimension at most one, from dimension two for the bivariate ring and the principal quotient step ([lines 16–26](../Edition/P/Arithmetic/P/PlaneCurveDimensionCounting.lean#L16-L26)).
+
+The budget bound gives $|z_1|, |z_2| \le Y$ for each point, $H$ vanishes, and a parametrization by a pair of polynomials would give the excluded pair of coordinate polynomials ([lines 44–75](../Edition/P/Arithmetic/P/PlaneCurveDimensionCounting.lean#L44-L75)).
+
+The bound gives a count of at most the constant times $Y^{1/(n+1)}$, and $1/(n+1)\le\varepsilon$ weakens the exponent to $\varepsilon$ ([lines 76–85](../Edition/P/Arithmetic/P/PlaneCurveDimensionCounting.lean#L76-L85)).
+
+The integral point bound at the final bound function stays cited by statement.
 
 The classification in [`P.M88718 39–57`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L45-L63) and [`P.M88718 266–268`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L272-L274) leads to the
 case split in [`P.M45988 164–175`](../Edition/P/Arithmetic/I/IntegralSectionsAndLowerBoundedValues.lean#L169-L180). Follow the sparse case first.
@@ -124,6 +172,44 @@ Each implication is stated as a field of `BinaryValueAndPairingEstimates` (`w836
   * `CurveHeightBound` (`w040161`, archive lines 274–275; proved by [`curve_height_bound`](../Edition/P/Arithmetic/C/CurveCoordinateHeightBounds.lean#L304-L322), `w836093`, `P.M98326 299–317`): $\mathrm{budget}(z)=1+|z_1|+|z_2|$ (`v115716`, [`P.M88718 30`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L36)) is at most $C(1+|\mathrm{val}\,f\,z|)^A$ ($A\in\mathbb N$) on integral zeros of irreducible $G$ once $\mathrm{val}\,f\,z$ avoids a finite set $E\subseteq\mathbb Q$.
   * `CurveCountAssembly` (`w050875`, archive line 282; proved by [`curve_value_sqrt_count`](../Edition/P/Arithmetic/C/CurveValueSqrtCounting.lean#L297-L332), `w377090`, `P.M20918 291–326`): combines both with `IntegralPointBoundOffPolynomialCurves` ([`P.M88718 35–37`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L41-L43)) and `PolyDerivLowerCount` ([`P.M88718 100–102`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L106-L108), `w355330`) to prove `CurveValueSqrtCount` (`w048710`, archive lines 277–280), factoring $H\ne0$ into irreducibles, taking the union of their section lists $L$ and summing their constants $C$ (if $H$ is a nonzero constant unit, the factor set and $L$ are empty and $C=0$).
 
+**Integral parametrization off a finite set.** [`integral_parametrization_cofinite`](../Edition/P/Arithmetic/I/IntegralParametrizationOutsideFiniteSet.lean#L23-L83) (`P.M18849 17–77`) first replaces the given pair by a primitive pair $(p_1,q_1)$.
+
+The replacement carries a common right factor and inverse data $A,B$ ([line 25](../Edition/P/Arithmetic/I/IntegralParametrizationOutsideFiniteSet.lean#L25)).
+
+The primitive pair still lies on $G=0$, and one component has positive degree ([lines 26–37](../Edition/P/Arithmetic/I/IntegralParametrizationOutsideFiniteSet.lean#L26-L37)).
+
+Since $G$ does not divide $B$ ([lines 38–40](../Edition/P/Arithmetic/I/IntegralParametrizationOutsideFiniteSet.lean#L38-L40)), their common integer zeros form a finite set. That finite set is the exception list. The returned parametrization rescales the parameter by a fixed denominator $a$ ([lines 52–54](../Edition/P/Arithmetic/I/IntegralParametrizationOutsideFiniteSet.lean#L52-L54)).
+
+At an integral zero $z$ outside the exception list, $B$ does not vanish ([lines 55–56](../Edition/P/Arithmetic/I/IntegralParametrizationOutsideFiniteSet.lean#L55-L56)). A divisibility by $G$ then forces each component value at the ratio $A(z)/B(z)$ to equal the matching coordinate of $z$ ([lines 58–73](../Edition/P/Arithmetic/I/IntegralParametrizationOutsideFiniteSet.lean#L58-L73)).
+
+The denominator choice makes $aA(z)/B(z)$ an integer $t$, and evaluating the rescaled pair at $t$ returns $z$ ([lines 74–83](../Edition/P/Arithmetic/I/IntegralParametrizationOutsideFiniteSet.lean#L74-L83)).
+
+**Coordinate height from the value.** The proof of [`curve_height_bound`](../Edition/P/Arithmetic/C/CurveCoordinateHeightBounds.lean#L304-L322) (`P.M98326 299–317`) bounds each coordinate separately and then adds the two bounds.
+
+The exceptional values are the union of the two finite sets, the constant is $1+K_0+K_1$, and the exponent is $n_0+n_1$ ([lines 306–312](../Edition/P/Arithmetic/C/CurveCoordinateHeightBounds.lean#L306-L312)). Both powers are absorbed into the summed exponent since $1+|f(z)|\ge1$ ([lines 313–322](../Edition/P/Arithmetic/C/CurveCoordinateHeightBounds.lean#L313-L322)).
+
+One coordinate bound starts from a linear combination of terms $x^i f^j$ that is divisible by $G$ and has at least one nonzero coefficient ([lines 139–141](../Edition/P/Arithmetic/C/CurveCoordinateHeightBounds.lean#L139-L141)). It comes from a dimension count.
+
+The coefficient grid is smaller than the space of coefficient pairs, so the comparison map has a nonzero kernel ([lines 147–162](../Edition/P/Arithmetic/C/CurveCoordinateHeightBounds.lean#L147-L162)).
+
+Take the highest row of coefficients that is not zero. Its polynomial in the value $r=f(z)$ is bounded below away from zero once $|r|$ is large ([lines 225–238](../Edition/P/Arithmetic/C/CurveCoordinateHeightBounds.lean#L225-L238)).
+
+Small values of $r$ form the finite exception set, using a common denominator for values of $f$ at integer points ([lines 239–256](../Edition/P/Arithmetic/C/CurveCoordinateHeightBounds.lean#L239-L256)).
+
+At a zero of $G$, the relation becomes a polynomial equation for the coordinate $x$ with coefficients depending on $r$ ([lines 257–272](../Edition/P/Arithmetic/C/CurveCoordinateHeightBounds.lean#L257-L272)).
+
+A root bound then controls $|x|$ by $1$ plus the coefficient sum divided by $\varepsilon$, and the coefficient sum grows at most like $(1+|r|)^n$ ([lines 273–300](../Edition/P/Arithmetic/C/CurveCoordinateHeightBounds.lean#L273-L300)).
+
+**Counting values factor by factor.** The proof of [`curve_value_sqrt_count`](../Edition/P/Arithmetic/C/CurveValueSqrtCounting.lean#L297-L332) (`P.M20918 291–326`) treats one irreducible factor at a time. If the factor has a nonconstant polynomial parametrization, the integral parametrization above feeds the parametrized count.
+
+If not, the non-parametrized count applies with an empty section list ([lines 280–292](../Edition/P/Arithmetic/C/CurveValueSqrtCounting.lean#L280-L292)).
+
+The section list for $H$ is the union over its irreducible factors, and the constant is the sum of the factor constants ([lines 300–314](../Edition/P/Arithmetic/C/CurveValueSqrtCounting.lean#L300-L314)).
+
+Each counted value has a witness where some factor vanishes, so the value set is covered by the factor value sets ([lines 315–323](../Edition/P/Arithmetic/C/CurveValueSqrtCounting.lean#L315-L323)). Adding the factor bounds gives the square-root count for $H$ ([lines 324–332](../Edition/P/Arithmetic/C/CurveValueSqrtCounting.lean#L324-L332)).
+
+The helpers below these proofs stay cited by statement: the common right factor, the divisibility from a common parametrization, the finite common zeros, the root bound, and the two one-factor counts.
+
 * **Exceptional-form consequences ([`P.M88718 284–291`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L290-L297)).**
   `ExceptionalFormConsequences` (`w517788`, archive line 291; proved by [`assemble_lattice_obstructions`](../Edition/P/Arithmetic/L/LatticeCollisionsForLinearSlices.lean#L309-L310), `w919885`, `P.M98101 303–304`) derives three facts from `CoordinateChangeTransport`: `LineFamilyNotInjective` (`w869498`, archive lines 284–285), `LineFamilyBoundedBelow` (`w448136`, archive line 287: `HasLinearRayFamily f S` plus `BddBelow (Set.range (val f))` on all of $\mathbb Z^2$ implies `IsCompositeOrQuadraticNorm f`), and `QuadraticFormNotInjective` (`w896656`, archive line 289).
   Only the middle conjunct `o₂ : LineFamilyBoundedBelow` enters `assemble_bounded_below_value_cases` ([`P.M88718 415–417`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L421-L423)); the other two serve the pairing theorems.
@@ -131,6 +217,7 @@ Each implication is stated as a field of `BinaryValueAndPairingEstimates` (`w836
 * **Inert-prime character, harmonic sum and degenerate forms ([`P.M88718 293–309`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L299-L315)).**
   * `IsInertEvenValuation χ m` (`w566262`, archive lines 293–294): for a $\mathbb Z$-valued (hence trivial or quadratic, taking values in $\{-1,0,1\}$) `χ : DirichletCharacter ℤ q`, requires $0<m$ and even `m.factorization l` at every prime $l$ with $\chi(l)=-1$.
   * `QuadraticNormCharacterExists` (`w827422`, archive lines 296–297; proved by [`quadratic_norm_character_exists`](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L204-L227), `w967193`, `P.M29873 198–221`): supplies $q>0$ and $\chi\ne1$ for any nonsquare $\Delta\in\mathbb Z$ such that $|x^2-\Delta y^2|$ is admissible whenever $x^2-\Delta y^2\ne0$.
+    The construction is traced [below](#how-the-jacobi-symbol-gives-the-inert-prime-character).
   * `InertEvenHarmonicSum` (`w882342`, archive lines 299–300; proved by [`admissible_reciprocal_sum_bound`](../Edition/P/Arithmetic/D/DirichletCharacterReciprocalSumBound.lean#L337-L414), `w239582`, `P.M08879 332–409`): for any $q>0$, $\chi\ne1$, yields $C_1$ such that $\sum_{m\in T}1/m\le C_1\sqrt{\log Y}$ for every $Y\ge2$ and finite $T\subseteq\mathbb N$ of admissible $m\le Y$.
   * `HarmonicImpliesCount` (`w191495`, archive line 305; proved by [`count_bound_from_prime_power_sieve`](../Edition/P/Arithmetic/P/PrimePowerLogarithmSieveBound.lean#L199-L247), `w007950`, `P.M01170 194–242`): deduces `InertEvenCount` (`w324770`, archive lines 302–303: $|T|\le CY/\sqrt{\log Y}$) with $C=1+2C_1C_2$, where $C_2\ge0$ satisfies `primePowerLogSum x ≤ C₂ x` for all $x\ge0$ ([lines 203–205](../Edition/P/Arithmetic/P/PrimePowerLogarithmSieveBound.lean#L203-L205), `P.M01170 198–200`).
     Dividing out the full prime-power part $p^{v_p(m)}$ (`p ^ m.factorization p`) for a prime $p$ preserves `IsInertEvenValuation χ` (`even_exponent_cond_div_prime_part`, starting at [line 84](../Edition/P/Arithmetic/P/PrimePowerLogarithmSieveBound.lean#L84), `P.M01170 79`, called at [line 218](../Edition/P/Arithmetic/P/PrimePowerLogarithmSieveBound.lean#L218), `P.M01170 213`), giving $\sum_{m\in T}\log m\le C_1C_2Y\sqrt{\log Y}$ ([lines 213–231](../Edition/P/Arithmetic/P/PrimePowerLogarithmSieveBound.lean#L213-L231), `P.M01170 208–226`); splitting $T$ at $\sqrt Y$ via `card_le_sqrt_add_of_sum_log_le` and using $\sqrt Y\le Y/\sqrt{\log Y}$ yields
@@ -138,6 +225,74 @@ Each implication is stated as a field of `BinaryValueAndPairingEstimates` (`w836
     |T|\le\sqrt Y+\frac{2\,C_1C_2Y\sqrt{\log Y}}{\log Y}\le(1+2C_1C_2)\,\frac{Y}{\sqrt{\log Y}}.
     $$
   * `DegenerateSparseAssembly` (`w458703`, archive line 309; proved by [`few_values_of_special_form`](../Edition/P/Arithmetic/S/SparseValuesOfSpecialForms.lean#L285-L289), `w848976`, `P.M56095 280–284`): yields `DegenerateFormsSparse` (`w665932`, archive line 307: `IsCompositeOrQuadraticNorm f → sourceLandauFew f`) from `PolyDerivLowerCount`, `QuadraticNormCharacterExists` and `InertEvenCount`, dispatching $P(Q)$ and $c(u^2-\Delta v^2)+e$ to `few_values_of_nonlinear_composition` and `few_values_of_quadratic_norm`.
+
+### How the Jacobi symbol gives the inert-prime character
+
+`QuadraticNormCharacterExists` ([`P.M88718 296–297`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L302-L303)) is proved in the module `P.M29873`, which contains one definition and seven theorems (all but the last inside `QuadraticNormCharacter`, `w570825`).
+For a nonsquare $\Delta\in\mathbb Z$ the modulus is $q=4|\Delta|$, and the character sends an odd $n$ to the Jacobi symbol $J(\Delta\mid n)$ and an even $n$ to $0$.
+Here $J(a\mid b)$ is Mathlib's `J(a | b)` for $a\in\mathbb Z$ and $b\in\mathbb N$.
+The module imports only `P.M88718`, for the two definitions in the statement; the lemmas it calls are Mathlib's.
+
+1. **Even exponent at a prime where $\Delta$ is a nonsquare ([lines 18–58](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L18-L58), `P.M29873 12–52`).**
+   [`even_norm_valuation_of_nonsquare`](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L18-L19) (`w054835`, `P.M29873 12–13`) takes a prime $l$ such that $\Delta$ is not a square in $\mathbb Z/l$, and proves that `n.factorization l` is even for every nonzero $n=|x^2-\Delta y^2|$.
+   The proof is a strong induction on $n$ ([line 21](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L21), `P.M29873 15`).
+   If $l\nmid n$, the exponent is $0$ ([lines 57–58](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L57-L58), `P.M29873 51–52`).
+   If $l\mid n$, then $x^2-\Delta y^2=0$ in $\mathbb Z/l$ ([lines 25–28](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L25-L28), `P.M29873 19–22`).
+   If $y$ were nonzero there, $\Delta=(xy^{-1})^2$ would be a square, so $y=0$ and then $x=0$ in $\mathbb Z/l$ ([lines 29–37](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L29-L37), `P.M29873 23–31`).
+   Write $x=la$ and $y=lb$, so that $n=l^2\,|a^2-\Delta b^2|$ ([lines 38–43](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L38-L43), `P.M29873 32–37`).
+   The number $n'=|a^2-\Delta b^2|$ is nonzero, and $n'<n$ because $l^2>1$ ([lines 44–53](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L44-L53), `P.M29873 38–47`).
+   The exponent of $l$ in $n$ is $2$ plus its exponent in $n'$, which is even by the induction hypothesis ([lines 54–56](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L54-L56), `P.M29873 48–50`).
+2. **Two facts about the modulus $4|\Delta|$ ([lines 60–70](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L60-L70), `P.M29873 54–64`).**
+   [`odd_mod_four_mul_nat_abs_iff`](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L60-L61) (`w892686`, `P.M29873 54–55`) says that $n\bmod4|\Delta|$ is odd exactly when $n$ is odd, because $2$ divides $4|\Delta|$.
+   [`coprime_four_mul_nat_abs_of_odd`](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L63-L70) (`w162530`, `P.M29873 57–64`) says that an odd $n$ with $\gcd(\Delta,n)=1$ is coprime to $4|\Delta|$.
+3. **The character ([lines 72–98](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L72-L98), `P.M29873 66–92`).**
+   [`jacobiCharacter`](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L72-L90) (`w862490`, `P.M29873 66–84`) takes $\Delta\ne0$ and defines a `DirichletCharacter ℤ (4 * Δ.natAbs)`.
+   Its value at a residue class $a$ is $J(\Delta\mid a.\mathrm{val})$ if the representative `a.val` in $[0,4|\Delta|)$ is odd, and $0$ otherwise ([line 73](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L73), `P.M29873 67`).
+   Three fields are proved.
+   The value at the class of $1$ is $J(\Delta\mid1)=1$ ([lines 74–76](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L74-L76), `P.M29873 68–70`).
+   For multiplicativity ([lines 77–82](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L77-L82), `P.M29873 71–76`), the representative of $ab$ is $(a.\mathrm{val}\cdot b.\mathrm{val})\bmod4|\Delta|$.
+   By item 2 it is odd exactly when the product $a.\mathrm{val}\cdot b.\mathrm{val}$ is odd, that is, when both representatives are odd.
+   In that case Mathlib's `jacobiSym.mod_right` (for odd $b$, $J(a\mid b)=J(a\mid b\bmod4|a|)$) removes the reduction, and `jacobiSym.mul_right'` splits the symbol of the product.
+   Otherwise both sides are $0$.
+   A non-unit goes to $0$ ([lines 83–90](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L83-L90), `P.M29873 77–84`): if `a.val` is odd and $\gcd(\Delta,a.\mathrm{val})=1$, item 2 would make $a$ a unit, so the gcd is not $1$ and `jacobiSym.eq_zero_iff` gives $J(\Delta\mid a.\mathrm{val})=0$.
+   The hypothesis $\Delta\ne0$ is used here, to make the modulus nonzero ([line 84](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L84), `P.M29873 78`).
+   [`jacobi_character_nat_cast`](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L92-L98) (`w535380`, `P.M29873 86–92`) evaluates the character at the class of any $n\in\mathbb N$: the value is $J(\Delta\mid n)$ for odd $n$ and $0$ for even $n$, again by item 2 and `jacobiSym.mod_right`.
+4. **A number $b\equiv1\pmod{4r}$ with $J(p\mid b)=-1$ ([lines 100–138](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L100-L138), `P.M29873 94–132`).**
+   [`exists_jacobi_neg_one_in_progression`](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L100-L101) (`w355853`, `P.M29873 94–95`) takes a prime $p$ and $r>0$ with $p\nmid r$.
+   For $p=2$ ([lines 103–116](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L103-L116), `P.M29873 97–110`), the Chinese remainder theorem gives $b\equiv5\pmod8$ and $b\equiv1\pmod r$, since $8$ and $r$ are coprime.
+   Then $b\equiv1$ modulo $4$ and modulo $r$, hence modulo $4r$.
+   By `jacobiSym.at_two` and `ZMod.χ₈_nat_eq_if_mod_eight`, $J(2\mid b)=\chi_8(b)=-1$ because $b\equiv5\pmod8$.
+   For odd $p$ ([lines 117–138](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L117-L138), `P.M29873 111–132`), `FiniteField.exists_nonsquare` gives a nonsquare $a\in\mathbb Z/p$.
+   Since $p$ is coprime to $4r$, the Chinese remainder theorem gives $b\equiv a\pmod p$ and $b\equiv1\pmod{4r}$.
+   Because $b\equiv1\pmod4$, quadratic reciprocity in the form `jacobiSym.quadratic_reciprocity_one_mod_four` gives $J(p\mid b)=J(b\mid p)$.
+   This is $-1$ by `ZMod.nonsquare_iff_jacobiSym_eq_neg_one`, because $b\equiv a$ is not a square modulo $p$.
+5. **An odd $b$ with $J(\Delta\mid b)=-1$ ([lines 140–199](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L140-L199), `P.M29873 134–193`).**
+   [`exists_odd_jacobi_neg_one`](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L140-L141) (`w684881`, `P.M29873 134–135`) assumes only that $\Delta$ is not a square in $\mathbb Z$, so $\Delta\ne0$ ([lines 142–145](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L142-L145), `P.M29873 136–139`).
+   The proof splits on whether every prime has an even exponent in $|\Delta|$ ([line 146](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L146), `P.M29873 140`).
+   If so ([lines 147–177](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L147-L177), `P.M29873 141–171`), $|\Delta|=s^2$ with $s\ge1$.
+   A nonnegative $\Delta$ would then be a square, so $\Delta<0$ and $\Delta=-s^2$.
+   Take $b=4s^2-1$, which is odd and coprime to $s$ because $4s\cdot s-(4s^2-1)=1$.
+   Then $J(\Delta\mid b)=J(-1\mid b)\,J(s\mid b)^2=\chi_4(b)\cdot1=-1$, since $b\equiv3\pmod4$ (`jacobiSym.at_neg_one`, `jacobiSym.sq_one` and `ZMod.χ₄_nat_three_mod_four`).
+   If not ([lines 178–199](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L178-L199), `P.M29873 172–193`), let $p$ be a prime whose exponent $e$ in $|\Delta|$ is odd, and let $r=|\Delta|/p^e$.
+   Then $r>0$, $p\nmid r$ and $\Delta=p^e\cdot\operatorname{sign}(\Delta)\,r$ ([lines 181–188](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L181-L188), `P.M29873 175–182`).
+   Item 4 gives $b\equiv1\pmod{4r}$ with $J(p\mid b)=-1$, and such a $b$ is odd ([lines 189–193](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L189-L193), `P.M29873 183–187`).
+   Since $|\operatorname{sign}(\Delta)\,r|=r$, `jacobiSym.mod_right` replaces $b$ by $b\bmod4r=1$ in the second factor below, and $(-1)^e=-1$ because $e$ is odd ([lines 194–199](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L194-L199), `P.M29873 188–193`):
+   $$
+   J(\Delta\mid b)=J(p\mid b)^e\cdot J(\operatorname{sign}(\Delta)\,r\mid b)=(-1)^e\cdot J(\operatorname{sign}(\Delta)\,r\mid1)=-1.
+   $$
+6. **Assembly ([lines 204–227](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L204-L227), `P.M29873 198–221`).**
+   [`quadratic_norm_character_exists`](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L204-L227) (`w967193`, `P.M29873 198–221`) takes a nonsquare $\Delta$, so $\Delta\ne0$.
+   It takes the odd $b$ with $J(\Delta\mid b)=-1$ from item 5 and returns $q=4|\Delta|>0$ with $\chi$ the character of item 3 ([lines 205–210](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L205-L210), `P.M29873 199–204`).
+   The number $b$ shows $\chi\ne1$ ([lines 211–221](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L211-L221), `P.M29873 205–215`).
+   Its symbol is not $0$, so $\gcd(\Delta,b)=1$ by `jacobiSym.eq_zero_iff`, and item 2 makes $b$ a unit modulo $4|\Delta|$.
+   The trivial character takes the value $1$ at a unit, but $\chi(b)=J(\Delta\mid b)=-1$ by item 3.
+   For admissibility ([lines 222–227](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L222-L227), `P.M29873 216–221`), let $x^2-\Delta y^2\ne0$ and $m=|x^2-\Delta y^2|$, so $m>0$.
+   Let $l$ be a prime with $\chi(l)=-1$.
+   By item 3, $l$ is odd, since $\chi(l)=0$ for even $l$, and $J(\Delta\mid l)=-1$.
+   Mathlib's `ZMod.nonsquare_of_jacobiSym_eq_neg_one` then says that $\Delta$ is not a square in $\mathbb Z/l$, and item 1 gives an even exponent of $l$ in $m$.
+
+The outputs $0<q$ and $\chi\ne1$ are the two hypotheses of `InertEvenHarmonicSum` in the list above.
+The statement does not ask that $q$ be the conductor of $\chi$, and the proof does not show it.
 
 ## Two different sector statements
 

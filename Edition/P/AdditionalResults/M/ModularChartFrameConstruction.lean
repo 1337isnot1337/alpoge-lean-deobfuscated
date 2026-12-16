@@ -20,7 +20,7 @@ theorem eventually_one_le : ∀ᶠ m in PointCountHypotheses, 1 ≤ m :=
   Filter.Eventually.filter_mono (hyperfilter_le_cofinite.trans_eq Nat.cofinite_eq_atTop)
     (eventually_ge_atTop 1)
 
-theorem exists_point_of_eventually {α : Type} {T : ℕ → ℝ} (hT : ModularFiniteness.GL.baseMultiplicity T) {S : FinsetSequence α} (hB : ContainsSpecialLinear2 T S)
+theorem exists_point_of_eventually {α : Type} {T : ℕ → ℝ} (hT : ModularFiniteness.GL.baseMultiplicity T) {S : FinsetSequence α} (hB : EventuallyPowerLowerBound T S)
     {P : ℕ → α → Prop} (hP : On2 S P) : ∃ m x, x ∈ S m ∧ P m x := by
   obtain ⟨η, -, hb⟩ := hB
   obtain ⟨m, hm1, hPm2⟩ := (hb.and hP).exists

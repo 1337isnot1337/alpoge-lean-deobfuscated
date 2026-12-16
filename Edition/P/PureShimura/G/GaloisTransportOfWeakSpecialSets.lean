@@ -18,7 +18,7 @@ theorem dvd_mul_vec_of_dvd {n : ℕ} {N : ℤ} (A : SquareMatrix n ℤ) {w : Vec
   unfold mulVec dotProduct
   exact Finset.dvd_sum fun j _ => (h j).mul_left _
 
-theorem target_matches (minLie : F.MinimalLieDomainProperties) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (fieldInput2 : F.LocalFinitenessAndTranslateLifting) {D : Datum2} {U V : ShiftedBaseIndex D.n} {x y : Vec2 D.n ℝ} (ht : D.IsMinimalLie U y)
+theorem target_matches (minLie : F.MinimalLieDomainProperties) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (fieldInput2 : F.LocalFinitenessAndTranslateLifting) {D : Datum2} {U V : RationalSubspace D.n} {x y : Vec2 D.n ℝ} (ht : D.IsMinimalLie U y)
     (hn : D.TorsionMatrixCompatibility V x) (s : D.scheme_bound_of_auxiliary_inputs U y ⊆ relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs V x)) (r : finrank ℚ V ≤ finrank ℚ U) :
     ∃ γ ∈ D.level2 3, V.map (castMap2 γ).mulVecLin = U ∧ act2 γ '' D.scheme_bound_of_auxiliary_inputs V x = D.scheme_bound_of_auxiliary_inputs U y := by
   obtain ⟨γ, a, h⟩ := (fieldInput2 D V x hn).2 3 U y ht.1 s
@@ -30,7 +30,7 @@ theorem target_matches (minLie : F.MinimalLieDomainProperties) (map_arithmeticAc
 theorem height_bound_of_offdiag (base : ThetaBaseExistence) (alg : ThetaAlgebraicityFromTorsion) (overflow_le_bucket_capacity : F.SpecialLieStructure) (energyBounds : F.SubvarietyBasicProperties) (minLie : F.MinimalLieDomainProperties) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (fieldInput2 : F.LocalFinitenessAndTranslateLifting) (c2 : F.hTwoLeC) (k : K)
     (m0 : FrobeniusNorm) (tr : CorrespondencePreservesClosedSets) (slotLabels : DiagonalAbsoluteValueEstimates) (hPowerLower2 : growthStatement) : MinimalLieDomainGaloisTransport := by
   intro D T σ y y' u U co m ht
-  have rk : ∀ {σ a b u} {V V' : ShiftedBaseIndex D.n}, T.GaloisCompatibleData σ a b u → IsModularlyIntertwined u V V' → finrank ℚ V ≤ finrank ℚ V' := fun m c =>
+  have rk : ∀ {σ a b u} {V V' : RationalSubspace D.n}, T.GaloisCompatibleData σ a b u → IsModularlyIntertwined u V V' → finrank ℚ V ≤ finrank ℚ V' := fun m c =>
     let ⟨_, w, _⟩ := (m0 D T _ _ _ _ m).1; (k D _ _ w _ _ c).1
   obtain ⟨U', ht', r, d, exists_orbit_subset_with_same_saturation⟩ : ∃ U', D.IsMinimalLie U' y' ∧ finrank ℚ U' = finrank ℚ U ∧ D.hFinMod U' y' = D.hFinMod U y ∧
       T.MapsIntoAtAllLevels σ u (D.scheme_bound_of_auxiliary_inputs U y) (D.scheme_bound_of_auxiliary_inputs U' y') := by

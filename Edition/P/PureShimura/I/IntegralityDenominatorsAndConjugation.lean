@@ -141,7 +141,7 @@ end
 open hEAux7.exponentialTransportMatrix (inj normalize_permutation_endpoints compatibility_holds)
 open GeometricPointStabilizers.R (semisimple_commutantSpan exists_transfer_level)
 section
-variable {D : Datum2} {U 𝔱 : ShiftedBaseIndex D.n} {y x : Vec2 D.n ℝ}
+variable {D : Datum2} {U 𝔱 : RationalSubspace D.n} {y x : Vec2 D.n ℝ}
 theorem idealizer_antitone_of_le (minLie : F.MinimalLieDomainProperties) (t : D.IsMinimalLie U y) (u : U ≤ D.partner y) : left_combined_of_linear_input D.L (D.partner y) ≤ left_combined_of_linear_input D.L U := fun a p => by
   have b : D.partner y ≤ left_combined_of_linear_input D.L U := sInf_le ⟨fun x p x' q => mem_normalizer_iff4.2 fun b r => by
     rw [ad_bracket_eq_commutator, sub_mulVec, ← mulVec_mulVec, ← mulVec_mulVec]

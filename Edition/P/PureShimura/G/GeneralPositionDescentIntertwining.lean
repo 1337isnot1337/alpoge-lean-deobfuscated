@@ -16,10 +16,10 @@ open PureShimura2.LT.A (B bracket_apply domainActionMatrix intToComplex action_m
 open PureShimura2.normProduct.RealRootApproximation (degreeBlock_le_iff2)
 open PureShimura2.LinearGroup (weights5 queryKey int_cast_mulVec_rat intCastVec_injective exists_common_denominator_matrix IsKilledByAd correspondenceOfDatum sameValueAt_of_dvd sameValueAt_symm sameValueAt_trans dvd_mulVec_sub)
 open PureShimura2.LinearGroup.SubmoduleModel (intMatrixToRat_mul)
-open PureShimura2.normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion isAdaptedTripleBlock ContainsSpecialLinear2 criterion_of_coordinate_denominators coprimeLevelSet inSomeLocalChart IsFixedByInertia)
+open PureShimura2.normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion isAdaptedTripleBlock IsAdaptedSelfCentralizingSubspace criterion_of_coordinate_denominators coprimeLevelSet inSomeLocalChart IsFixedByInertia)
 open PureShimura2.Top.KernelBound (cancel_left_of_injective ker_ratCast_eq_bot injective_realCast_of_ker realCast_intToRat eq_map_of_mem_iff)
 
-variable {N M d j p : ℕ} {D D₁ : Datum2} {c z : Vec2 D.n ℝ} {𝔱 U : ShiftedBaseIndex D.n} {baseIndex10 : ShiftedBaseIndex D₁.n} {φ : weights5 D.n D₁.n ℤ} {v : Place2 p}
+variable {N M d j p : ℕ} {D D₁ : Datum2} {c z : Vec2 D.n ℝ} {𝔱 U : RationalSubspace D.n} {baseIndex10 : RationalSubspace D₁.n} {φ : weights5 D.n D₁.n ℤ} {v : Place2 p}
 theorem mem_validAct_of_le {m n : ℕ} (hp : p.Prime) (h : m ≤ n) (a : M ∈ coprimeLevelSet n p) : M ∈ coprimeLevelSet m p := ⟨a.1, fun l b e k => a.2 l b e (by
   have := Fact.mk b
   rw [card_GL_field, ZMod.card, hp.dvd_mul] at k ⊢
@@ -127,7 +127,7 @@ theorem sameValueAt_intertwine (overflow_le_bucket_capacity : F.SpecialLieStruct
 end
 
 theorem compatibleIdempotent_one : IsAdCompatible D 1 := ⟨one_mul _, fun x => by simp⟩
-variable (hp : p.Prime) (b : ContainsSpecialLinear2 D c 𝔱) (G : GeneralPosition2 c 𝔱 d) (dp : d.Coprime p) {C : D.ThetaFamilyData} {σ : ℂ ≃+* ℂ} {u : ℕ → SquareMatrix D.n ℤ}
+variable (hp : p.Prime) (b : IsAdaptedSelfCentralizingSubspace D c 𝔱) (G : GeneralPosition2 c 𝔱 d) (dp : d.Coprime p) {C : D.ThetaFamilyData} {σ : ℂ ≃+* ℂ} {u : ℕ → SquareMatrix D.n ℤ}
   (m : C.GaloisCompatibleData σ c c u)
 include hp b G dp m
 theorem charactersAgreeOn_of_descent {E} (ce : IsAdCompatible D E) (kl : ∀ x, isPrimrecApproximation D x ↔ E *ᵥ x = x) (hEntriesMem2 : ∀ i j, E i j ∈ v.V) {δ : SquareMatrix D.n ℚ} (hm : harm D.L δ)

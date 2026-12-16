@@ -182,7 +182,7 @@ theorem optimal_subvariety_auxiliary_result (G : GeometricAndArithmeticHypothese
               Matrix.of (B s) ∈ D.compare_of_coordinate_dependence F.AlgNumbers _)
         exact ⟨_, ⟨γ, hγ, rfl⟩, T', x1, scaled_C_zero_add_beta_le_C_zero_aux.symm⟩
     exact fun s hs => (image_weakly_special_translate G l D.symm (fixes_low_of_mem_level_group l hγ) hOpenCondition).2 (y ⟨w, hw, rfl⟩) (y ⟨s, hs, rfl⟩)
-  obtain ⟨x, v1, v2, v3, hxSpec⟩ : ∃ x : ContainsSpecialLinear2 𝒥 (z + u) ω → ℂ, (∀ k, x (inl k) = Sum.elim (𝒥.η (Matrix.of (B w))) thetaValues k) ∧
+  obtain ⟨x, v1, v2, v3, hxSpec⟩ : ∃ x : ExtendedGermCoordIndex 𝒥 (z + u) ω → ℂ, (∀ k, x (inl k) = Sum.elim (𝒥.η (Matrix.of (B w))) thetaValues k) ∧
       (∀ j k, x (inr (inl (j, k))) = exists_periodic_growth_bound 𝒥.η (Matrix.of (B w)) (Matrix.of (fderiv ℂ B w (Pi.single j 1))) k) ∧
       (∀ s, x (inr (inr (inl s))) = t s) ∧ ∀ j k, x (inr (inr (inr (j, k)))) = lam j k :=
     ⟨Sum.elim (Sum.elim (𝒥.η (Matrix.of (B w))) thetaValues)

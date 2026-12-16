@@ -12,7 +12,7 @@ noncomputable section
 namespace PureShimura2.E7
 open Matrix PureShimura2.L PureShimura2.GeometricPointStabilizers PureShimura2.E PureShimura2.E.Estimates31 PureShimura2.Top.U Module PureShimura2.LinearGroup PureShimura2.GeometricPointStabilizers.R
 open W (AdmissibleExtension reindexRat isIrreducibleDatum)
-variable {l : ℕ} [Fact l.Prime] {S : Scheme2} {D D₁ : Datum2} {k : ComplexSubfield} {y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} {C : D.ThetaFamilyData}
+variable {l : ℕ} [Fact l.Prime] {S : Scheme2} {D D₁ : Datum2} {k : ComplexSubfield} {y : Vec2 D.n ℝ} {U : RationalSubspace D.n} {C : D.ThetaFamilyData}
 variable (l C k y) in
 def hIgnore : centralizerSet D.n (isPrimrecApproximation l) := Submodule.span (isPrimrecApproximation l) ((algebraMap ℚ_[l] (isPrimrecApproximation l) ∘ ·) '' (uniform_points_of_bounds l C k y : Set _))
 theorem mem_extendedLieAlgebra {a} (h : a ∈ uniform_points_of_bounds l C k y) : padicAlgebraMap l ∘ a ∈ hIgnore l k y C := Submodule.subset_span ⟨a, h, rfl⟩

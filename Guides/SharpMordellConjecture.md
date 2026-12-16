@@ -174,11 +174,71 @@ None of `CopyFamilyHypotheses`, `FieldIsoExtends` and `ThreePointLineFamilyExist
 
 No statement of `Edition/Statements/SharpMordellConjectureDefinitions.lean` names `IsBaseChange2`. Its two splitting conversions [`toProofPairSplitting`](../Edition/Statements/SharpMordellConjectureDefinitions.lean#L99-L102) and [`toStatementPairSplitting`](../Edition/Statements/SharpMordellConjectureDefinitions.lean#L104-L107) (`w638122` and `w455887`, `Statements.SharpMordellConjectureDefinitions 94–97, 99–102`) pass the `change` field unchanged ([line 101](../Edition/Statements/SharpMordellConjectureDefinitions.lean#L101) and [line 106](../Edition/Statements/SharpMordellConjectureDefinitions.lean#L106), `Statements.SharpMordellConjectureDefinitions 96, 101`). The two definitions have the same body: `IsBaseChange` (`Statements.SharpMordellConjecture 443–444`) and `IsBaseChange2` (`P.M76473 47–48`).
 
-Step 4 uses the statement of `ThreePointedGenusZero.change`. This passage omits its proof (`P.M42001 88–102`) and the proofs of `copy_family_assembly`, `curve_iso_of_function_field_equiv`, `three_point_line_family_exists` and the inputs of `importedPsiFibre` named below.
+Step 4 uses the statement of `ThreePointedGenusZero.change`. Its proof is traced below. The proofs of `copy_family_assembly`, `curve_iso_of_function_field_equiv` and `three_point_line_family_exists` are also traced below. The inputs of `importedPsiFibre` named below stay cited by statement.
 
 `PsiFibre` is the second member of `AuxiliaryInequalities` (`Statements.SharpMordellConjecture 771–772`). [`auxiliaryInequalities_iff_imported`](../Edition/Statements/SharpMordellConjectureDefinitions.lean#L541-L543) (`w724987`, `Statements.SharpMordellConjectureDefinitions 536–538`), the sixth member of the `and_congr` chain ([line 77](../EntryPoints/project-02/SharpMordellConjecture.lean#L77)), uses `psi_fibre_iff` for this component ([line 543](../Edition/Statements/SharpMordellConjectureDefinitions.lean#L543), `Statements.SharpMordellConjectureDefinitions 538`).
 
 [`three_point_family_of_auxiliary_data`](../Edition/P/Curves/T/ThreePointedGenusZeroBaseChange.lean#L135-L136) (`w527658`, `P.M42001 130–131`) takes `b : BaseIngredients`, `S : WeightedCopyFamily.WeightedCopySteps` and `split : SplittingProperties2`. It applies `three_point_family_of_split_line` to `copy_family_assembly S b`, `curve_iso_of_function_field_equiv (copy_family_assembly S b)`, `split` and `three_point_line_family_exists b S`. [`importedPsiFibre`](../Edition/P/Curves/F/FamilyHeightAndFourPointAssembly.lean#L42) (`w227862`, `P.M14962 36`) applies it to [`weighted_copy_family_properties`](../Edition/P/Curves/S/SplittingAndGenusHeightReductions.lean#L17) (`w049560`, `P.M16748 12`), `WeightedCopyFamily.weighted_copy_steps` and `importedSplittingProperties`. `sharpMordellConjectureTheorem` supplies `importedPsiFibre` as the second component of the tuple for `AuxiliaryInequalities` ([line 95](../EntryPoints/project-02/SharpMordellConjecture.lean#L95)).
+
+**The proof of `copy_family_assembly`.** [`copy_family_assembly`](../Edition/P/Curves/L/LogHeightEstimateAssembly.lean#L90-L181) (`w519636`, `P.M55303 85–176`) takes `s : WeightedCopyFamily.WeightedCopySteps` and `b : BaseIngredients`. It returns a `CopyFamilyHypotheses`.
+
+That structure extends `BaseIngredients` with 77 fields ([lines 11–88](../Edition/P/Curves/L/LogHeightEstimateAssembly.lean#L11-L88), `P.M55303 6–83`). The proof fills each field by applying one field of `s` to `b`.
+
+Some applications also take earlier results. For example, `s.tangent_space` takes the first four results ([line 95](../Edition/P/Curves/L/LogHeightEstimateAssembly.lean#L95), `P.M55303 90`). `s.discriminant_bound` takes six earlier results ([line 121](../Edition/P/Curves/L/LogHeightEstimateAssembly.lean#L121), `P.M55303 116`).
+
+The last result comes from `s.main_theorem2` ([line 172](../Edition/P/Curves/L/LogHeightEstimateAssembly.lean#L172), `P.M55303 167`). Lines [173–181](../Edition/P/Curves/L/LogHeightEstimateAssembly.lean#L173-L181) (`P.M55303 168–176`) then form the tuple. It starts with `b` and lists the 77 results in field order.
+
+No field of `s` is proved here. Each one is used by its statement.
+
+**The proof of `curve_iso_of_function_field_equiv`.** [`curve_iso_of_function_field_equiv`](../Edition/P/Curves/C/CurveIsomorphismsFromFunctionFields.lean#L31-L46) proves `FunctionFieldIsomorphismInput`. That input says `CopyFamilyHypotheses` gives `FieldIsoExtends` ([line 192](../Edition/P/Curves/L/LogHeightEstimateAssembly.lean#L192), `P.M55303 187`).
+
+Fix `b`, a field $F$, curves $C$ and $C'$ over $F$, and an $F$-algebra isomorphism $e$ from the function field of $C'$ to that of $C$. The field `b.exists_embedding_extension` gives a map $f$ from $C$ to $C'$ over $F$. At the generic points, $f$ is the map of spectra induced by $e$.
+
+The same field at $e^{-1}$ gives a map $g$ back. A private lemma ([lines 20–29](../Edition/P/Curves/C/CurveIsomorphismsFromFunctionFields.lean#L20-L29)) shows each composite is the identity. Two maps out of a curve agree once they agree at the generic point and over the base. At the generic point, $e$ and $e^{-1}$ cancel.
+
+It remains to match rational points. The field `b.hSections7` identifies rational points of $C'$ with valuation rings of its function field. So it is enough to show that $x$ followed by $f$ and $x'$ give the same valuation ring.
+
+One inclusion comes from `b.functionExtension`. Write $y=f(x)$. For $u$ regular at $y$, this field supplies a generic value $u'$ regular at $x$, and says that $u'$ is a unit there exactly when $u$ is a unit at $y$. A second private lemma ([lines 12–18](../Edition/P/Curves/C/CurveIsomorphismsFromFunctionFields.lean#L12-L18)) identifies $u'$ with $e(u)$. The local ring condition in `FieldIsoExtends` then gives the inclusion.
+
+Conversely, suppose $u$ is regular at $x'$. The case $u=0$ is immediate. If $u$ does not already lie in the valuation ring at $y$, then $u^{-1}$ does. Applying the same argument to $u^{-1}$ shows that $e(u^{-1})$ is regular at $x$. Its inverse $e(u)$ is regular there by the local ring condition at $x'$. Thus $e(u^{-1})$ is a unit at $x$, so $u^{-1}$ is a unit at $y$. Its inverse $u$ belongs to the valuation ring at $y$.
+
+The fields `exists_embedding_extension`, `hSections7`, `functionExtension` and `placeResidueProperties` are used by their statements. Their proofs are not opened here.
+
+**The proof of `three_point_line_family_exists`.** [`three_point_line_family_exists`](../Edition/P/Curves/T/ThreePointLineFamilyConstruction.lean#L248-L249) is one application. It applies [`final_consequence`](../Edition/P/Curves/T/ThreePointLineFamilyConstruction.lean#L211-L244) at $F=\mathbb Q$, with the identity map of $\operatorname{Spec}\mathbb Q$ as the base map.
+
+In `final_consequence`, five fields of `S` are applied to `b` first ([lines 216–220](../Edition/P/Curves/T/ThreePointLineFamilyConstruction.lean#L216-L220)). The field `b.genus_zero_monic_model` then gives a genus zero curve with a coordinate $u$. The coordinate has a pole at one rational point.
+
+Valuation rings at all points come from `valuationRingsAt`. The pole gives rational points $y_0,y_1,y_2$. At those points, $u$, $u-1$ and $u^{-1}$ have valuation below one. Every rational value $a$ also has a point where $u-a$ has valuation below one.
+
+A frame input from `S` and the chart ratio construction give a nonzero function $\eta$. The pointed family $\Phi$ is built from the curve, the points $y_0,y_1,y_2$ and equations cutting them out. Its presentation pair is $s=(\eta u,\eta)$.
+
+Three cited results finish the family properties. One gives ampleness of the logarithmic data. One gives finite moduli for three markings. One gives the presentation condition for $s$, $![1]$ and $k=1$.
+
+For $a\ne0$ and $a\ne1$, the point where $u$ has value $a$ gives the required pair. Its split is the curve itself with $y_0,y_1,y_2$ as its split points. The image of $s$ at that point is $(a,1)$, after the factor $\eta$ is cancelled.
+
+The three finishing results have the following proofs. The other results named in this passage stay used by their statements.
+
+**Ampleness.** [`Construction4.isAmple`](../Edition/P/Curves/C/CurveValuationCorrespondenceAndSeparation.lean#L134-L148) (`w649625`, `P.M95793 129–143`) takes $F(u)$ equal to the whole function field, a nonzero $\eta$, and the chart ratio identity $|c(z)|_z=|\eta|_z\max(1,|u|_z)$ at every point $z$.
+
+Fix an open set $O$ and a point $y$ in it. The complement of $O$ is finite, so its image under $W$ is a finite set of valuation rings. No ring in that image contains $W(y)$. Since $O$ contains $y$, it contains the generic point. Thus any $z$ outside $O$ is non-generic. If $W(y)\le W(z)$, `Construction4.closed` would force $z=y$, contradicting $y\in O$.
+
+A separator result ([lines 12–34](../Edition/P/Curves/C/CurveValuationCorrespondenceAndSeparation.lean#L12-L34), `P.M95793 7–33`) then gives $m>0$ and a function $g$. At every valuation ring over $F$, $|g|\le\max(1,|u|)^m$. At $y$ equality holds. At each point outside $O$ the inequality is strict.
+
+The section $\eta^m g$ over the whole curve finishes the proof. By the chart ratio identity, $|\eta^m g/c^m|_z=|g|_z/\max(1,|u|_z)^m$ at every $z$. So the ratio is regular everywhere, a unit at $y$, and a unit only inside $O$.
+
+**Finite moduli.** [`Construction4.base_change_iso`](../Edition/P/Curves/T/ThreePointLineFamilyConstruction.lean#L138-L154) (`w265185`, `P.M81896`) bounds the maps $q$ that come from a pullback $i$ of the curve, with a fixed rational point composed with $i$ equal to $q$, and with the three marked centres sent into the cut-out set $T$.
+
+Each marked centre lands where one of $u$, $u-1$, $u^{-1}$ has valuation below one. Recording which factor is small at each centre gives a function $\sigma$ from three markings to three factors. There are finitely many such $\sigma$, so it is enough that each fixed $\sigma$ admits at most one $q$.
+
+Two candidates $i$ and $i'$ with the same $\sigma$ are equal by a pullback uniqueness result ([lines 107–135](../Edition/P/Curves/T/ThreePointLineFamilyConstruction.lean#L107-L135), `w199536`, `P.M81896`). Equal pullbacks give equal $q$.
+
+In `final_consequence` the generation hypothesis of that result comes from [`isUnit_ratio`](../Edition/P/Curves/T/ThreePointLineFamilyConstruction.lean#L13-L18) (`P.M81896`), applied with a field of `S`. The valuation rings on the second curve come from `valuationRingsAt`.
+
+**The presentation condition.** [`Construction4.exists_presentation`](../Edition/P/Curves/T/ThreePointLineFamilyConstruction.lean#L24-L43) (`v863302`, `P.M81896`) takes the same nonzero $\eta$ and chart ratio identity. At a point $y$ the scale is $(c(y))^{-1}$. The scaled pair has valuations $|\eta u/c(y)|_y=|u|_y/\max(1,|u|_y)$ and $|\eta/c(y)|_y=1/\max(1,|u|_y)$.
+
+Both are at most one, so both scaled entries are regular at $y$. One of them equals one. If $|u|_y\le1$ the second does. Otherwise the first does. That entry is the frame index. The weight condition is $(c(y))^{-1}c(y)^1\cdot1$, a unit since $c(y)\ne0$ by the chart ratio identity.
+
+The separator result, the pullback uniqueness result and `isUnit_ratio` stay cited by statement, as do the genus zero model, the frame input, the chart ratio construction and the equations cutting out the markings.
 
 **The proof of `ThreePointedGenusZero.change`.** The four-point walkthrough above cites only [the statement of `ThreePointedGenusZero.change`](../Edition/P/Curves/T/ThreePointedGenusZeroBaseChange.lean#L89-L92) (`v174531.change`, `P.M42001 84–87`), recalled in its step 4; its proof (`P.M42001 88–102`) runs as follows. Over number fields $F$ and $E$ with `Algebra F E`, for curves $C_0$ over $F$ and $C$ over $E$, the statement names the genus hypotheses `g₀` for $C_0$ and `g` for $C$, the triples `y₀` and `y` of rational points and their injectivity hypotheses `hy₀` and `hy`. For a rational point $x$ of a curve over a field $K$, that is, a section of the structure map ([`RationalPoint2`](../Edition/P/Arithmetic/A/ArithmeticCurveStatements.lean#L46), `v294081`, `P.M83574 41`), [`centre2`](../Edition/P/Arithmetic/A/ArithmeticCurveStatements.lean#L48) (`v294081.v903378`, `P.M83574 43`) is the image under $x$ of the closed point of $\operatorname{Spec}K$.
 

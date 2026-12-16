@@ -16,7 +16,7 @@ noncomputable section
 namespace PureShimura2.LieFrameReduction
 open Matrix Complex Finset Lie
 open W (reindexRat realSquareMatrix isIrreducibleDatum)
-open hPowDiv2 (hMem8 complexRho Intertwining2 FixedLocusEmbedding ContainsSpecialLinear2 hasBoundedFullSymmetricFrame)
+open hPowDiv2 (hMem8 complexRho Intertwining2 FixedLocusEmbedding HasNonscalarAdjointCommutant hasBoundedFullSymmetricFrame)
 open LT.A (IsIntegralAutomorph weights_eq_of_agree weights_neg_of_conj)
 variable {Φ Ψ : ℕ → ℕ} {startValue : ℕ}
 theorem iteratedBound3 (g : PureShimuraBounds2.MonotoneWithAckermannLowerBound Φ) (R j k : ℕ) (h : j < k := by omega) : Φ (Φ^[j] R) ≤ Φ^[k] R :=

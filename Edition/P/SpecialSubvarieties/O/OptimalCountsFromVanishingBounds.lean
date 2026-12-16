@@ -13,13 +13,13 @@ open Siegel2 MvPolynomial Finset ZilberPink3 GrowthBounds GrowthBounds.U.Iterati
 open MixedShimura2.periodMatrix3 (readIdx)
 variable {P κ : Type} [Fintype κ] {Y : Set P} {θ : P → κ → ℂ} {𝒯 : Finset (Finset κ)} {SpecialSet2 : Set P → Prop} {V : Set P}
 
-def OptimalBoundsFromVanishing : Prop := ∀ (P κ : Type) [Fintype κ] X (θ : P → κ → ℂ) 𝒯 SpecialSet2 b f, F.ImportedModel X θ 𝒯 → F.Subvariety2 X (F.coordForm θ) X → PureShimuraBounds2.ContainsSpecialLinear2 b →
+def OptimalBoundsFromVanishing : Prop := ∀ (P κ : Type) [Fintype κ] X (θ : P → κ → ℂ) 𝒯 SpecialSet2 b f, F.ImportedModel X θ 𝒯 → F.Subvariety2 X (F.coordForm θ) X → PureShimuraBounds2.ScaleAtLeast65536 b →
   Fintype.card κ ≤ b → CoordinateRelationDegreeBound θ (F.dim X (F.coordForm θ) X) b X → Monotone f → (∀ x, PureShimuraBounds2.A 1 x ≤ f x) → auxiliaryPolynomialExists2 X θ SpecialSet2 f →
     optimalBoundsOfDegree X θ SpecialSet2 fun δ => f^[3 * b + 9] (δ + b)
 omit [Fintype κ] in
 theorem optimal_count_bound_mono {ω ω' : ℕ} (h : OptimalCountBound2 Y θ SpecialSet2 ω V) (l : ω ≤ ω') : OptimalCountBound2 Y θ SpecialSet2 ω' V :=
   ⟨h.1, h.2.1.trans l, fun W o => A.CoordinateRelationDegreeBound.mono (h.2.2 W o) l⟩
-theorem optimal_bound_of_exp_iterates (fx : IsTrivialOn) (hM : F.ImportedModel Y θ 𝒯) (hTwist2 : F.Subvariety2 Y (F.coordForm θ) Y) {b : ℕ} {f : ℕ → ℕ} (hb : ContainsSpecialLinear2 b) (hn : Fintype.card κ ≤ b)
+theorem optimal_bound_of_exp_iterates (fx : IsTrivialOn) (hM : F.ImportedModel Y θ 𝒯) (hTwist2 : F.Subvariety2 Y (F.coordForm θ) Y) {b : ℕ} {f : ℕ → ℕ} (hb : ScaleAtLeast65536 b) (hn : Fintype.card κ ≤ b)
     (hd : CoordinateRelationDegreeBound θ (F.dim Y (F.coordForm θ) Y) b Y) (f1 : Monotone f) (hAtZero3 : ∀ x, x ≤ f x) (selectByKeyOrder : auxiliaryPolynomialExists2 Y θ SpecialSet2 f) :
     optimalBoundsOfDegree Y θ SpecialSet2 fun δ => (fun e => E 1 (f (E 1 e)))^[b + 2] (δ + E 1 b) := by
   rintro δ V ⟨𝒢, g1, hV⟩

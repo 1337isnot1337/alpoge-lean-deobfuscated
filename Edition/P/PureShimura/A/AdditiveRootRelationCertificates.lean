@@ -16,7 +16,7 @@ open Polynomial Filter Finset
 variable {d : ℕ}
 
 set_option maxHeartbeats 800000 in
-theorem exists_explicit_relation_certificate (a2 : Siegel2.F.GaloisTransitivity) {dimN : ℕ} (hSpecialLinear6 : PureShimuraBounds2.ContainsSpecialLinear2 dimN) (hn : d ≤ dimN) (T : Set (Fin d × Fin d × Fin d)) (B : ℕ) (r : Fin d → ℂ)
+theorem exists_explicit_relation_certificate (a2 : Siegel2.F.GaloisTransitivity) {dimN : ℕ} (hSpecialLinear6 : PureShimuraBounds2.ScaleAtLeast65536 dimN) (hn : d ≤ dimN) (T : Set (Fin d × Fin d × Fin d)) (B : ℕ) (r : Fin d → ℂ)
     (inj : Function.Injective r) (hT : ∀ a b c, (a, b, c) ∈ T ↔ r a + r b = r c)
     (hr : ∀ a, IsIntegral ℤ (r a) ∧ ‖r a‖ ≤ B ∧ ∀ σ : ℂ ≃+* ℂ, ∃ b, r b = σ (r a)) :
     ∃ P q m z₀, BoundedEquationFamily (12 ^ PureShimuraBounds2.A 6 dimN) B (Set.range r) P q m z₀ := by

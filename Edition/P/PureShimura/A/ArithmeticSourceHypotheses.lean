@@ -16,7 +16,7 @@ open Transfer4 (RulePiece queryKey Lower2 Eqv logT digitIndex ForwardStep bounde
 variable {D : Datum2} (C : D.ThetaFamilyData) {p n : ℕ} (v : RulePiece p)
 def Good (y : Vec2 D.n ℝ) : Prop := y ∈ D.X ∧ (∃ T ∈ C.𝒯 3, v.ν (∏ i ∈ T, C.θ 3 y i) = digitIndex C v y ^ T.card) ∧
   ∀ i j (ε : ℝ), 0 < ε → ∃ q : ℚ, v.ν (C.θ 3 y i / C.θ 3 y j - q) < ε
-structure shareChannel (r₀ : ℕ) (y : Vec2 D.n ℝ) (γ : ℕ → SquareMatrix D.n ℤ) (c E e : ℕ) (x : Vec2 D.n ℝ) (w : ℕ → IntGL D.n) (𝔱 : ShiftedBaseIndex D.n)
+structure shareChannel (r₀ : ℕ) (y : Vec2 D.n ℝ) (γ : ℕ → SquareMatrix D.n ℤ) (c E e : ℕ) (x : Vec2 D.n ℝ) (w : ℕ → IntGL D.n) (𝔱 : RationalSubspace D.n)
     (δ₀ δ : SquareMatrix D.n ℚ) : Prop where
   tor : D.IsAdmissibleExtension 𝔱 x ∧ (∀ b, b ∈ 𝔱 ↔ ∀ a ∈ 𝔱, ad D.L ℚ a *ᵥ b = 0) ∧ ∀ a, a ∈ 𝔱 ↔ δ₀ *ᵥ a = a
   reg : D.Hom D δ₀ ∧ ∃ N ≤ E, Lower2 N δ₀
@@ -32,13 +32,13 @@ section
 variable (D : Datum2) (r₀ : ℕ) [Fact r₀.Prime]
 def residualTerm2 (h : Vec2 D.n ℚ_[r₀]) : Prop :=
   ∃ s : Finset ℤ, Polynomial.aeval (ad D.L ℚ_[r₀] h) (∏ i ∈ s, (Polynomial.X - Polynomial.C i : Polynomial ℤ)) = 0
-def ContainsSpecialLinear2 (U₀ : ShiftedBaseIndex D.n) : Prop := ∀ a : Vec2 D.n ℚ_[r₀], (minpoly ℚ_[r₀] (ad D.L ℚ_[r₀] a)).Separable →
+def CentralizerWitnessesForSeparableAdjoints (U₀ : RationalSubspace D.n) : Prop := ∀ a : Vec2 D.n ℚ_[r₀], (minpoly ℚ_[r₀] (ad D.L ℚ_[r₀] a)).Separable →
   (∀ x ∈ U₀, ad D.L ℚ_[r₀] a *ᵥ (fun i => (x i : ℚ_[r₀])) ∈
     Submodule.span ℚ_[r₀] ((fun (x : Vec2 D.n ℚ) i => (x i : ℚ_[r₀])) '' (U₀ : Set (Vec2 D.n ℚ)))) →
   ∃ h h', residualTerm2 D r₀ h ∧ residualTerm2 D r₀ h' ∧ ad D.L ℚ_[r₀] h *ᵥ a = 0 ∧
     (∀ b b', ad D.L ℚ_[r₀] h *ᵥ b = 0 → ad D.L ℚ_[r₀] h *ᵥ b' = 0 → ad D.L ℚ_[r₀] b *ᵥ b' = 0) ∧
     ∀ b, ad D.L ℚ_[r₀] a *ᵥ b = 0 ↔ ad D.L ℚ_[r₀] h' *ᵥ b = 0
-def Condition (y : Vec2 D.n ℝ) : Prop := ∃ U₀, D.IsAdmissibleExtension U₀ y ∧ ContainsSpecialLinear2 D r₀ U₀
+def Condition (y : Vec2 D.n ℝ) : Prop := ∃ U₀, D.IsAdmissibleExtension U₀ y ∧ CentralizerWitnessesForSeparableAdjoints D r₀ U₀
 end
 def uniformPrimeForSubspacePoints : Prop := ∀ D U₀, Top.boundedSubspaceWithPrime D U₀ → ∃ (r₀ : ℕ) (_ : Fact r₀.Prime), 2 < r₀ ∧ ∀ y ∈ D.X, y ∈ project2 U₀ → Condition D r₀ y
 def weightedSimplex (r₀ : ℕ) (γ : ℕ → SquareMatrix D.n ℤ) (t : Vec2 D.n ℤ) : Prop := ∃ m : ℕ, ∀ a b : Vec2 D.n ℤ, ∀ j : ℕ, ad D.L ℤ t *ᵥ a = 0 →

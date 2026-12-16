@@ -11,12 +11,12 @@ noncomputable section
 namespace PureShimuraBounds2.LatticeExpressionJoinBound.KernelSpans
 open PureShimura2 PureShimura2.LT.A Matrix PureShimuraBounds2.AlgebraicHeight
 variable {F G : Sc} {R : ℕ} {σ τ ι : Type} [Fintype σ] {M : ι → Matrix τ σ ℂ} {x : σ → ℂ}
-theorem nsmul_eq_zero_of_mem_kernel (lin : GaloisAnnihilatorHeightBound F) (b : ContainsSpecialLinear2 R) (c : Fintype.card σ ≤ R) (m : ∀ a, Condition R (M a)) (e : ∀ a, M a *ᵥ x = 0) :
+theorem nsmul_eq_zero_of_mem_kernel (lin : GaloisAnnihilatorHeightBound F) (b : ScaleAtLeast65536 R) (c : Fintype.card σ ≤ R) (m : ∀ a, Condition R (M a)) (e : ∀ a, M a *ᵥ x = 0) :
     x ∈ Submodule.span ℂ {y | (∀ a, M a *ᵥ y = 0) ∧ IsIrreducibleClosed (F R) y} := by
   refine Submodule.span_mono ?_ (((lin R σ (ι × τ) (of fun p => M p.1 p.2) 0 ⊤ b c
     (fun p => m p.1 p.2) fun _ => bounded_zero3 (b2 b)).1 fun _ => ⟨trivial, fun _ => trivial⟩).1 x (funext fun p => congrFun (e p.1) p.2))
   exact fun _ h => ⟨fun a => funext fun i => congrFun h.1 (a, i), h.2.1⟩
-theorem bounded_of_joint_kernel_trivial (lin : GaloisAnnihilatorHeightBound F) (b : ContainsSpecialLinear2 R) (c : Fintype.card σ ≤ R) (m : ∀ a, Condition R (M a)) (v : ∀ a, IsIrreducibleClosed R (M a *ᵥ x))
+theorem bounded_of_joint_kernel_trivial (lin : GaloisAnnihilatorHeightBound F) (b : ScaleAtLeast65536 R) (c : Fintype.card σ ≤ R) (m : ∀ a, Condition R (M a)) (v : ∀ a, IsIrreducibleClosed R (M a *ᵥ x))
     (u : ∀ y, (∀ a, M a *ᵥ y = 0) → y = 0) : IsIrreducibleClosed (F R) x := by
   obtain ⟨y, e, s, -⟩ := ((lin R σ (ι × τ) (of fun p => M p.1 p.2) (fun p => (M p.1 *ᵥ x) p.2) ⊤ b c
     (fun p => m p.1 p.2) fun p => v p.1 p.2).1 fun _ => ⟨trivial, fun _ => trivial⟩).2 x rfl

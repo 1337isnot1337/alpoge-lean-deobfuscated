@@ -18,7 +18,7 @@ theorem uniform_bound_all_levels (hSum8 : AnalyticUniformization.hLambdaBounds) 
     (polynomial_cut_statement_holds : BoundedThetaChartEquations) (lc : ZilberPink3.L.lieSizeHeightBound2) :
     ∀ g M, logT 8 g M → ∀ r R, layeredSizeAtMost g r M R → LambdaSystemBound g r M (GrowthBounds.E 42 R) := fun g M lv r R hTowerInput => by
   have hLevelSix : logT 6 g M := ⟨lv.1, (Nat.factorial_dvd_factorial (GrowthBounds.E_mono_index (by norm_num) _)).trans lv.2⟩
-  have hR : GrowthBounds.ContainsSpecialLinear2 R := (hgZero2 g M hLevelSix).pure.1.1.hundred_le_lam.mono hTowerInput.1
+  have hR : GrowthBounds.ScaleAtLeast65536 R := (hgZero2 g M hLevelSix).pure.1.1.hundred_le_lam.mono hTowerInput.1
   refine uniform_bound_of_hypotheses hSum8 hAuxInput12 hStep53 c0 ci c2 p1 guardedPhi h3 re frameEquations op hComp11 hSizeBound9 f2 c1 X hAuxRel2 (hgZero2 g M hLevelSix) (hq g M lv.1) polynomial_cut_statement_holds hLevelSix hTowerInput ?_
   rw [← GrowthBounds.E_comp 40 1]
   exact lc _ M lv.approximable_level_step_sub_inv _ _ ⟨GrowthBounds.le_E_of_le 1 hTowerInput.1, (add_add_add_comm g g r r).trans_le (ZilberPink3.R.add_le_E_one hR hTowerInput.2 hTowerInput.2)⟩

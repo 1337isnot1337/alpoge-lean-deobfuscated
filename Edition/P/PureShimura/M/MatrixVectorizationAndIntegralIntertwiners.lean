@@ -12,7 +12,7 @@ noncomputable section
 namespace PureShimura2.HasPermutationExpansion.FactorNormBound
 open Matrix PureShimura2.L BinaryPolynomial2
 open scoped Kronecker
-variable {ι : Type} [Fintype ι] [DecidableEq ι] {D : Datum2} {y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} {Γ : Subring ℚ}
+variable {ι : Type} [Fintype ι] [DecidableEq ι] {D : Datum2} {y : Vec2 D.n ℝ} {U : RationalSubspace D.n} {Γ : Subring ℚ}
 
 def lowerUnit {K : Type} (T : Matrix ι ι K) : ι × ι → K := fun p => T p.1 p.2
 theorem kronecker_mulVec_vec2 {K : Type} [Field K] (A B T : Matrix ι ι K) : (A ⊗ₖ B) *ᵥ lowerUnit T = lowerUnit (A * T * Bᵀ) := funext fun p => by
@@ -60,7 +60,7 @@ theorem vec_sub {K : Type} [Field K] (S T : Matrix ι ι K) : lowerUnit S - lowe
 theorem sylvester_transpose {K : Type} [Field K] (A B : Matrix ι ι K) : (kroneckerDiff A B)ᵀ = kroneckerDiff Aᵀ Bᵀ := by
   rw [kroneckerDiff, kroneckerDiff, transpose_sub, ← kroneckerMap_transpose, ← kroneckerMap_transpose, transpose_one]
 
-structure IntegralRepresentationData (y : Vec2 D.n ℝ) (U : ShiftedBaseIndex D.n) (Γ : Subring ℚ) (ρ : Vec2 D.n ℚ →ₗ[ℚ] Matrix ι ι ℚ) : Prop where
+structure IntegralRepresentationData (y : Vec2 D.n ℝ) (U : RationalSubspace D.n) (Γ : Subring ℚ) (ρ : Vec2 D.n ℚ →ₗ[ℚ] Matrix ι ι ℚ) : Prop where
   r : ∀ x ∈ U, ∀ z ∈ U, ρ (ad D.L ℚ x *ᵥ z) = ρ x * ρ z - ρ z * ρ x
   q : ∃ Q : Matrix ι ι ℝ, Q.PosDef ∧ ∀ x ∈ project2 U, (guardedPhi ρ ℝ x)ᵀ * Q = -(Q * guardedPhi ρ ℝ (twistMatrix D.L y *ᵥ x))
   m : ∀ x ∈ U, (∀ j, x j ∈ Γ) → ρ x ∈ Γ.matrix

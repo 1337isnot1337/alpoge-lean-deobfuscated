@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.P
 open Siegel2 MixedShimura2 Matrix Complex MvPolynomial
-open GrowthBounds (ContainsSpecialLinear2 E slotDegree Le)
+open GrowthBounds (ScaleAtLeast65536 E slotDegree Le)
 open MixedShimura2.Special2 (ComplexSubfield ht mem_roots_map_of_eval_eq_zero projectiveHeight GlobalSections2)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 attribute [local irreducible] GrowthBounds.E
@@ -34,7 +34,7 @@ theorem level_bound_mono {R' : ℕ} (h : layeredSizeAtMost g r M R) (l : R ≤ R
 theorem size_params_mono {𝔲 : Sub r} {D : AsympMonotone g r M 𝔲} {R' : ℕ} (h : HasBoundedPresentation D R) (l : R ≤ R') : HasBoundedPresentation D R' :=
   ⟨level_bound_mono h.1 l, h.2.1.trans l, fun i => (h.2.2.1 i).trans l, le_trans h.2.2.2 (Submodule.span_mono
     fun _ ⟨a, B, b, c⟩ => ⟨a, B, fun i j => (b i j).trans (Int.ofNat_le.2 l), c⟩)⟩
-theorem level_bound_large {k : ℕ} (lv : logT k g M) (h : layeredSizeAtMost g r M R) : ContainsSpecialLinear2 R ∧ M ≤ R :=
+theorem level_bound_large {k : ℕ} (lv : logT k g M) (h : layeredSizeAtMost g r M R) : ScaleAtLeast65536 R ∧ M ≤ R :=
   ⟨((logT.hundred_le_lam g).E k).mono (lv.le.trans ((GrowthBounds.le_E 95 M).trans h.1)), (GrowthBounds.le_E 95 M).trans h.1⟩
 
 theorem card_coords_le (h1 : M ≤ R) (h2 : g + r ≤ R) : Le 4 R (Fintype.card (PreservesUpper g r M)) := by
@@ -54,11 +54,11 @@ theorem galois_conj_preserves_fiber (G : GeometricAndArithmeticHypotheses) {𝔲
     ((fiber_defined_by _ _ h le_rfl (K := (σ : ℂ →+* ℂ).eqLocusField (RingHom.id ℂ)) s1).closure_subset2 subset_rfl)
   exact ⟨hFirstCond, hStep53.1 m, fun k => mapProp (hFixedFieldConclusion k), (ratios_eq_of_proportional c.2.2).trans (funext fun i => (map_div₀ σ _ _).symm)⟩
 
-theorem scale2 {U e : ℕ} {y X : ℝ} (hU : ContainsSpecialLinear2 U) (hX : 2 ≤ X) (hyPos : 0 ≤ y) (h : y ≤ U * X) (he : e ≤ U) :
+theorem scale2 {U e : ℕ} {y X : ℝ} (hU : ScaleAtLeast65536 U) (hX : 2 ≤ X) (hyPos : 0 ≤ y) (h : y ≤ U * X) (he : e ≤ U) :
     y ^ e ≤ (U * X) ^ U := (pow_le_pow_left₀ hyPos h e).trans (pow_le_pow_right₀ (one_le_mul_of_one_le_of_one_le
       (Nat.one_le_cast.2 (le_trans (by norm_num) hU)) (by linarith)) he)
 
-theorem le_pow_of_le_scaled {U : ℕ} (hU : ContainsSpecialLinear2 U) {X x : ℝ} (hX : 2 ≤ X) (h : x ≤ U * (U * X) ^ U) : x ≤ X ^ E 1 U := by
+theorem le_pow_of_le_scaled {U : ℕ} (hU : ScaleAtLeast65536 U) {X x : ℝ} (hX : 2 ≤ X) (h : x ≤ U * (U * X) ^ U) : x ≤ X ^ E 1 U := by
   have u1 : (1 : ℝ) ≤ U := Nat.one_le_cast.2 (le_trans (by norm_num) hU)
   have w : 0 ≤ U * (U * X) ^ U := by positivity
   exact discriminant_estimates_le_bound hU hX (by nlinarith [mul_le_mul_of_nonneg_right u1 w])

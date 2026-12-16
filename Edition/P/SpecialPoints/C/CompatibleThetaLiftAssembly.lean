@@ -33,7 +33,7 @@ theorem binaryEncode (p : 0 < a) (x : Fin r → ℂ) : ‖x‖ ^ a ≤ ‖fun I 
 theorem weight_I2 (z : 2 ≤ Z) : flagWeightsSatisfy Z Complex.I :=
   ⟨.X ^ 2 + .C 1, (Polynomial.monic_X_pow_add_C _ two_ne_zero).ne_zero, Polynomial.natDegree_X_pow_add_C.trans_le z, fun i => by
     rw [Polynomial.coeff_add, Polynomial.coeff_X_pow, Polynomial.coeff_C, abs_le]; split_ifs <;> omega, by simp⟩
-theorem bounded_proj_coords_monomials (z : ContainsSpecialLinear2 Z) (l : a ≤ Z) {x : Fin r → ℂ} (h : HasBoundedProjectiveCoords Z x) : HasBoundedProjectiveCoords (A 1 Z) fun I : Fin a → Fin r => ∏ l, x (I l) := by
+theorem bounded_proj_coords_monomials (z : ScaleAtLeast65536 Z) (l : a ≤ Z) {x : Fin r → ℂ} (h : HasBoundedProjectiveCoords Z x) : HasBoundedProjectiveCoords (A 1 Z) fun I : Fin a → Fin r => ∏ l, x (I l) := by
   obtain ⟨n, t, t0, h⟩ := h
   obtain ⟨i, n⟩ := Function.ne_iff.1 n
   refine ⟨fun e => Finset.prod_ne_zero_iff.2 (fun _ _ => n) (congrFun e fun _ => i), t ^ a, pow_ne_zero _ t0, fun I => ?_⟩
@@ -44,14 +44,14 @@ theorem conj_proportional {x : Fin r → ℂ} {σ : ℂ ≃+* ℂ} (f : IsTrivia
   let ⟨t, t0, h⟩ := h.2
   ⟨σ t / t, div_ne_zero ((map_ne_zero σ).2 t0) t0, funext fun i => show x i = σ t / t * σ (x i) by
     rw [div_mul_eq_mul_div, ← map_mul, f _ (h i), mul_div_cancel_left₀ _ t0]⟩
-theorem hbStep {σ : ℂ ≃+* ℂ} (z : ContainsSpecialLinear2 Z) (l : r ≤ Z) (f : IsTrivialOn Z σ) (h : coeffBound2 Z fun p => ∃ y ∈ D.X, NonzeroScalarProportional (u y) p) : PreservesProjectiveImage σ u := fun y m =>
+theorem hbStep {σ : ℂ ≃+* ℂ} (z : ScaleAtLeast65536 Z) (l : r ≤ Z) (f : IsTrivialOn Z σ) (h : coeffBound2 Z fun p => ∃ y ∈ D.X, NonzeroScalarProportional (u y) p) : PreservesProjectiveImage σ u := fun y m =>
   have e := fun τ f => (everyAtom.exists_int_lift_of_reduction _ Z _ z ((Fintype.card_fin r).trans_le l) h).2.2 τ f _ ⟨y, m, 1, one_ne_zero, (one_smul _ _).symm⟩
   ⟨(e σ f).imp fun x ⟨a, t, t0, b⟩ => ⟨a, t⁻¹, inv_ne_zero t0, by rw [b, inv_smul_smul₀ t0]⟩,
     (e σ.symm fun v a => σ.symm_apply_eq.2 (f v a).symm).imp fun x ⟨a, t, t0, b⟩ => ⟨a, σ t, (map_ne_zero σ).2 t0,
       funext fun i => (σ.symm_apply_eq.1 (congrFun b i)).trans (map_mul σ _ _)⟩⟩
 theorem den (h : ReducedFourVertexData Z β) (i j) : (β i j).den ∣ Z.factorial :=
   Nat.dvd_factorial (β i j).den_pos ((everyAtom.algebraic_height_properties Z _ (EqualityExpansion.height_bound_map (Rat.castHom ℂ) (h i j))).2.2.2.2.2.2 _ rfl).1
-theorem small_point_map_of_rational (overflow_le_bucket_capacity : PureShimura2.F.SpecialLieStructure) (map_arithmeticAction2 : PureShimura2.F.LieDomainTransportByIsomorphism) (frameworkInput : PureShimura2.F.SpecialPointCountabilityAndDensity) {y} (z : ContainsSpecialLinear2 Z) (n : D.n ≤ Z) (h : D.EquivariantBasisChanges D β) (q : ReducedFourVertexData Z β) (c : fiberTranslationCentralizer D Z y) :
+theorem small_point_map_of_rational (overflow_le_bucket_capacity : PureShimura2.F.SpecialLieStructure) (map_arithmeticAction2 : PureShimura2.F.LieDomainTransportByIsomorphism) (frameworkInput : PureShimura2.F.SpecialPointCountabilityAndDensity) {y} (z : ScaleAtLeast65536 Z) (n : D.n ≤ Z) (h : D.EquivariantBasisChanges D β) (q : ReducedFourVertexData Z β) (c : fiberTranslationCentralizer D Z y) :
     fiberTranslationCentralizer D (A 1 Z) (realMatrix β *ᵥ y) := by
   obtain ⟨-, -, a, b, -⟩ := map_arithmeticAction2 D D _ _ y h (L.compatible_of_admissible (overflow_le_bucket_capacity D ⊤ y ⟨c.1.1, fun _ _ _ _ => trivial, fun _ _ => L.mem_realSpan_top⟩).2.2.2.2.1)
   exact ⟨((frameworkInput D).2.1 _ (h.2.2.2 y c.1.1)).2 ((congrArg (D.hFinMod · _) b).trans (a.trans (((frameworkInput D).2.1 y c.1.1).1 c.1))),

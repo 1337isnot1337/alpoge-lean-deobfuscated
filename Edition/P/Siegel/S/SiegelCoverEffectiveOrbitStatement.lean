@@ -13,7 +13,7 @@ open Matrix Complex Filter Topology Metric
 open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf ackermannBound2 IsCommutatorStable)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
-def EffectiveDomainAndChartBounds : Prop := ∀ (g c₀ : ℕ) (d : Type) [Fintype d], ∀ R₀ : ℕ, GrowthBounds.ContainsSpecialLinear2 R₀ → g ≤ R₀ → c₀ ≤ R₀ → Fintype.card d ≤ R₀ → ∃ c : ℕ, c ≤ GrowthBounds.E 12 R₀ ∧
+def EffectiveDomainAndChartBounds : Prop := ∀ (g c₀ : ℕ) (d : Type) [Fintype d], ∀ R₀ : ℕ, GrowthBounds.ScaleAtLeast65536 R₀ → g ≤ R₀ → c₀ ≤ R₀ → Fintype.card d ≤ R₀ → ∃ c : ℕ, c ≤ GrowthBounds.E 12 R₀ ∧
   ∀ (e : Type) [Fintype e] (X : ℝ)
   (h : MvPolynomial (Option d) ℤ) (S : Set (ParameterFiberPair (g + g) (Option d) e)) (Γ : Subgroup (SubFamily (g + g)))
   (ρ : Bool → Γ →* SubFamily g), 2 ≤ X → IsHeightBounded3 X h → MvPolynomial.X none ∣ h → IsEquivariantSheetCover (complexify2 h) S Γ → IsBasedInDomain S → IsConnected S →

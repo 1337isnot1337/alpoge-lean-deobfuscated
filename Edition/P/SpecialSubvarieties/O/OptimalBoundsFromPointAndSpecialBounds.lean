@@ -18,13 +18,13 @@ theorem size_at_most_mono2 {g r N N' : ℕ} {𝔥 : Lie (g + r)} (h : SizeAtMost
   let ⟨γ, a, b⟩ := h
   ⟨γ, a, b.trans (Submodule.span_mono fun _ ⟨a, B, b, c⟩ => ⟨a, B, fun i j => (b i j).trans (Nat.cast_le.2 l), c⟩)⟩
 
-def LevelReductionAndKernelBounds : Prop := ∀ g M, logT 9 g M → ContainsSpecialLinear2 M ∧ logT 7 g M ∧ ∀ r 𝔲 (D : AsympMonotone g r M 𝔲),
+def LevelReductionAndKernelBounds : Prop := ∀ g M, logT 9 g M → ScaleAtLeast65536 M ∧ logT 7 g M ∧ ∀ r 𝔲 (D : AsympMonotone g r M 𝔲),
   F.Spec (siegelBlockMatrices g r) D.θ D.SpecialSet2 D.toFamily2 D.KernelTestBounds (seq2 M) ∧ ∀ R, layeredSizeAtMost g r M R → D.KernelTestBounds (siegelBlockMatrices g r) (E 9 R)
 
 theorem optimal_bounds_of_point_and_special (hHeightAux28 : SquareMatrix3) (auxInput4 : LevelReductionAndKernelBounds) (pt : FinitenessFromHeightBounds) (dg : SpecialCountAndDegreeBounds) (all : BoundedFormProperty) : LiftedFinitenessCount := by
   intro g M lv r 𝔲 D R hAssumptions
   obtain ⟨bM, hModelSpec, s⟩ := auxInput4 g M lv
-  have hContainsSpecialLinear : ContainsSpecialLinear2 R := (bM.E 95).mono hAssumptions.1.1
+  have hContainsSpecialLinear : ScaleAtLeast65536 R := (bM.E 95).mono hAssumptions.1.1
   have hKernelBoundsMono : ∀ S N N', N ≤ N' → D.KernelTestBounds S N → D.KernelTestBounds S N' := fun S N N' l ⟨𝔥, T, a, b, c⟩ => ⟨𝔥, T, a, size_at_most_mono2 b l, c⟩
   have p := pt g M lv r 𝔲 D _ (hAssumptions.mono (le_E 1 R))
   beta_reduce at p

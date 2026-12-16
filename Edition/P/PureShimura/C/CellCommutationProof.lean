@@ -14,7 +14,7 @@ noncomputable section
 namespace PureShimura2.H.CellCommutation
 open Matrix PureShimura2.L
 
-theorem eq_zero_of_form_orthogonal {D : Datum2} {U : ShiftedBaseIndex D.n} {y : Vec2 D.n ℝ} (h : D.TorsionMatrixCompatibility U y) :
+theorem eq_zero_of_form_orthogonal {D : Datum2} {U : RationalSubspace D.n} {y : Vec2 D.n ℝ} (h : D.TorsionMatrixCompatibility U y) :
     ∀ w ∈ U, (∀ x ∈ U, w ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ x = 0) → w = 0 := fun _ a k => funext fun j => Rat.cast_eq_zero.1
   (congrFun (killing_nondegenerate_on_real_span h _ (cast_mem_realSpan a) (killing_orthogonal_extends_to_real_span k)) j)
 

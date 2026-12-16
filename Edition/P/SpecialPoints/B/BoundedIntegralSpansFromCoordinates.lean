@@ -13,12 +13,12 @@ noncomputable section
 namespace PureShimuraBounds2.Ackermann2
 open PureShimura2 PureShimura2.L Matrix
 
-theorem integral_span_bound_mono {n : ℕ} {U : ShiftedBaseIndex n} {X X' : ℕ} (h : LinearGroup.SpannedByBounded U X) (l : X ≤ X') : LinearGroup.SpannedByBounded U X' :=
+theorem integral_span_bound_mono {n : ℕ} {U : RationalSubspace n} {X X' : ℕ} (h : LinearGroup.SpannedByBounded U X) (l : X ≤ X') : LinearGroup.SpannedByBounded U X' :=
   h.trans (Submodule.span_mono (by
     rintro _ ⟨m, a, rfl, b⟩
     exact ⟨m, a, rfl, fun i => (b i).trans (by exact_mod_cast l)⟩))
 
-theorem shifted_ack_pow_le_ack_nine {R c : ℕ} (B : ContainsSpecialLinear2 R) (hc : c ≤ A 3 R) : (A 1 R + 2) ^ c ≤ A 9 R := by
+theorem shifted_ack_pow_le_ack_nine {R c : ℕ} (B : ScaleAtLeast65536 R) (hc : c ≤ A 3 R) : (A 1 R + 2) ^ c ≤ A 9 R := by
   have p : A 1 R + 2 ≤ A 3 R := by
     have h1 : A 1 R + 2 ≤ A 2 R := by
       rw [Setup6.A_succ_eq (j := 1)]
@@ -44,7 +44,7 @@ theorem bounded_integral_span_of_coords : MinimalSubspaceSpanBound := by
     rintro l rfl
     exact hTagsBounded)
   let SizeAtMost2 : Set (Vec2 D.n ℤ) := {a | (∀ i, |a i| ≤ (A 1 R : ℤ)) ∧ ∑ i, (a i : ℝ) * z i = 0}
-  obtain ⟨T, hT⟩ : ∃ T : ShiftedBaseIndex D.n, ∀ w, w ∈ T ↔ ∀ a ∈ SizeAtMost2, matrixCentralizer a ⬝ᵥ w = 0 :=
+  obtain ⟨T, hT⟩ : ∃ T : RationalSubspace D.n, ∀ w, w ∈ T ↔ ∀ a ∈ SizeAtMost2, matrixCentralizer a ⬝ᵥ w = 0 :=
     ⟨⨅ a ∈ SizeAtMost2, LinearGroup.HeightBoundedSubspaces.ofReal_dotProduct (matrixCentralizer a), fun w => by simp only [Submodule.mem_iInf]; rfl⟩
   have hTAProp : LinearGroup.HeightBoundedSubspaces.CutOutInWeight2 T (A 1 R) := ⟨SizeAtMost2, fun s hs i => hs.1 i, fun x =>
     (hT x).trans (forall₂_congr fun a _ => by rw [dotProduct_comm])⟩

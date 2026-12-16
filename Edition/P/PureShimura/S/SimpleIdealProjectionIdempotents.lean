@@ -49,7 +49,7 @@ theorem ad_mulVec_of_commute {L : LieLattice2 n} {K : Type} [Field K] (μ : Squa
   simp only [Matrix.toLin'_apply]
   rw [ad_mul_vec_antisymm, mulVec_mulVec, ← hμ z, ← mulVec_mulVec, ← mulVec_mulVec, ad_mul_vec_antisymm x z, mulVec_neg]
 
-theorem commute_of_fixes_torus (D : Datum2) (𝔱 : ShiftedBaseIndex D.n) (δ : SquareMatrix D.n ℚ) (hc : D.lieCenter 𝔱 = 𝔱) (hδ : Lie.isAutomorphismMatrix D.L δ)
+theorem commute_of_fixes_torus (D : Datum2) (𝔱 : RationalSubspace D.n) (δ : SquareMatrix D.n ℚ) (hc : D.lieCenter 𝔱 = 𝔱) (hδ : Lie.isAutomorphismMatrix D.L δ)
     (hf : ∀ a ∈ 𝔱, δ *ᵥ a = a) (ω : SquareMatrix D.n ℚ) (hω : ω ∈ W.boundedIntegralGeneratorData D) : δ * ω = ω * δ := by
   have hMemIffAdZero : ∀ t, t ∈ 𝔱 ↔ ∀ x ∈ 𝔱, ad D.L ℚ x *ᵥ t = 0 := by
     intro t

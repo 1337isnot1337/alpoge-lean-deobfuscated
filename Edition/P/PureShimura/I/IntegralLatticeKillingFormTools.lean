@@ -208,11 +208,11 @@ theorem rational_functional_pairing (φ : ℝ →ₗ[ℚ] ℚ) (x : Vec2 D.n ℝ
   show _ = φ (countable_algebraicClosure_rat z ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ x)
   rw [killing_symm, ← functional_comp_realMatrix_mulVec, this]
   simp only [dotProduct, map_sum, countable_algebraicClosure_rat, ← Rat.smul_def, map_smul, smul_eq_mul, Function.comp_apply]
-theorem filtration_iff {W : ℤ → ShiftedBaseIndex D.n} {V : ℤ → Submodule ℝ (Vec2 D.n ℝ)} (e : ∀ b, project2 (W b) = V b) :
+theorem filtration_iff {W : ℤ → RationalSubspace D.n} {V : ℤ → Submodule ℝ (Vec2 D.n ℝ)} (e : ∀ b, project2 (W b) = V b) :
     N.Filtration2 D W ↔ TriBits V ∧ Dual (killingBilin D) V := by
   obtain rfl := funext e
-  have z : project2 (⊥ : ShiftedBaseIndex D.n) = ⊥ := le_bot_iff.1 (realSpan_le_iff.2 fun x (k : x = 0) => funext fun i => by simp [k, countable_algebraicClosure_rat])
-  have k : ∀ (S : ShiftedBaseIndex D.n) x, (∀ u ∈ project2 S, killingBilin D u x = 0) ↔ ∀ u ∈ S, killingBilin D (countable_algebraicClosure_rat u) x = 0 := fun S x =>
+  have z : project2 (⊥ : RationalSubspace D.n) = ⊥ := le_bot_iff.1 (realSpan_le_iff.2 fun x (k : x = 0) => funext fun i => by simp [k, countable_algebraicClosure_rat])
+  have k : ∀ (S : RationalSubspace D.n) x, (∀ u ∈ project2 S, killingBilin D u x = 0) ↔ ∀ u ∈ S, killingBilin D (countable_algebraicClosure_rat u) x = 0 := fun S x =>
     realSpan_le_iff (W := LinearMap.ker ((killingBilin D).flip x))
   have k' : ∀ u x, killingBilin D (countable_algebraicClosure_rat u) (countable_algebraicClosure_rat x) = 0 ↔ x ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ u = 0 := fun u x => by
     rw [show killingBilin D (countable_algebraicClosure_rat u) (countable_algebraicClosure_rat x) = _ from PrimeFiltrationFamily.killing_pairing_rat_cast_real u x, Rat.cast_eq_zero, killing_symm]

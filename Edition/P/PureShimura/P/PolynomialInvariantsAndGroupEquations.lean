@@ -16,7 +16,7 @@ open PureShimuraBounds2.FiniteGrowthAlgebra (AuxiliaryBounds Sc lie_dimension_an
 open Transfer4 (WeightedLieData)
 open SecondAuxIndex (WittMultiIndex IntLatticeAut AdmissibleRing IsRegularCoweight)
 open IsLocalRing MvPolynomial
-theorem _root_.PureShimuraBounds2.FiniteGrowthAlgebra.invariant_polynomials_separate_orbits {n l : ℕ} (H : WeightedLieData n l) (σ : Std H) {R₀ : ℕ} (hR : PureShimuraBounds2.ContainsSpecialLinear2 R₀) (sz : Sc R₀ H.L) : ∃ c ≤ AuxiliaryBounds R₀ 5, 0 < c ∧ ∀ _ : AuxVar2 l,
+theorem _root_.PureShimuraBounds2.FiniteGrowthAlgebra.invariant_polynomials_separate_orbits {n l : ℕ} (H : WeightedLieData n l) (σ : Std H) {R₀ : ℕ} (hR : PureShimuraBounds2.ScaleAtLeast65536 R₀) (sz : Sc R₀ H.L) : ∃ c ≤ AuxiliaryBounds R₀ 5, 0 < c ∧ ∀ _ : AuxVar2 l,
     ∃ 𝒬 : Finset (MvPolynomial (Fin n) ℤ), (∀ Q ∈ 𝒬, Q.totalDegree ≤ PureShimuraBounds2.FiniteGrowthAlgebra.PowerOfTwoConstraints R₀ 3 ∧ ∀ m, |Q.coeff m| ≤ PureShimuraBounds2.FiniteGrowthAlgebra.PowerOfTwoConstraints R₀ 3) ∧ ∀ (k : Type) [Field k], withinBounds c (⊤ : Subring k) →
   (∀ P ∈ 𝒬, ∀ g ∈ H.K (⊤ : Subring k), ∀ y, MvPolynomial.aeval (g *ᵥ y) P = MvPolynomial.aeval y P) ∧ ∀ y y' : Vec2 _ k,
     IsZeroWeightSupported H y → IsZeroWeightSupported H y' → (∀ P ∈ 𝒬, MvPolynomial.aeval y P = MvPolynomial.aeval y' P) → ∃ w ∈ N H ⊤ (⊤ : Subring k), y' = w *ᵥ y := by
@@ -100,7 +100,7 @@ end PureShimura2.FiniteGrowthAlgebra
 namespace PureShimura2.matrixSubring2
 open Matrix
 open normProduct (criterion_of_coordinate_denominators)
-theorem _root_.PureShimuraBounds2.FiniteGrowthAlgebra.fixer_of_torus_in_group {N l : ℕ} (H : Transfer4.WeightedLieData N l) (hs : FiniteGrowthAlgebra.Std H) {R₀ : ℕ} (hR : PureShimuraBounds2.ContainsSpecialLinear2 R₀) (sz : PureShimuraBounds2.FiniteGrowthAlgebra.Sc R₀ H.L) : ∃ c ≤ PureShimuraBounds2.FiniteGrowthAlgebra.AuxiliaryBounds R₀ 3, ∀ (k : Type) [Field k] [IsAlgClosed k],
+theorem _root_.PureShimuraBounds2.FiniteGrowthAlgebra.fixer_of_torus_in_group {N l : ℕ} (H : Transfer4.WeightedLieData N l) (hs : FiniteGrowthAlgebra.Std H) {R₀ : ℕ} (hR : PureShimuraBounds2.ScaleAtLeast65536 R₀) (sz : PureShimuraBounds2.FiniteGrowthAlgebra.Sc R₀ H.L) : ∃ c ≤ PureShimuraBounds2.FiniteGrowthAlgebra.AuxiliaryBounds R₀ 3, ∀ (k : Type) [Field k] [IsAlgClosed k],
     FiniteGrowthAlgebra.withinBounds c (⊤ : Subring k) → ∀ ψ : SquareMatrix N k, Lie.isAutomorphismMatrix H.L ψ → (∀ y, FiniteGrowthAlgebra.IsZeroWeightSupported H y → ψ *ᵥ y = y) → ψ ∈ FiniteGrowthAlgebra.G H ⊤ (⊤ : Subring k) := by
   obtain ⟨c, b, -, c1⟩ := PureShimuraBounds2.FiniteGrowthAlgebra.exists_factorial_unit_bound hs sz (PureShimuraBounds2.FiniteGrowthAlgebra.ninety_nine_le_of_large hR)
   refine ⟨c, b, fun k _ _ ok ψ a f => ?_⟩
@@ -110,7 +110,7 @@ theorem _root_.PureShimuraBounds2.FiniteGrowthAlgebra.fixer_of_torus_in_group {N
   have e := congrFun₂ (a.2 h) i j
   rw [f h h0, hd, mul_diagonal, diagonal_mul, mul_comm, eq_comm, ← sub_eq_zero, ← sub_mul] at e
   exact (d2 i j (sub_ne_zero.1 t)).mul_right_eq_zero.1 e
-theorem _root_.PureShimuraBounds2.FiniteGrowthAlgebra.mem_centralizer_group {N l : ℕ} (H : Transfer4.WeightedLieData N l) (hs : FiniteGrowthAlgebra.Std H) {R₀ : ℕ} (hR : PureShimuraBounds2.ContainsSpecialLinear2 R₀) (sz : PureShimuraBounds2.FiniteGrowthAlgebra.Sc R₀ H.L) :
+theorem _root_.PureShimuraBounds2.FiniteGrowthAlgebra.mem_centralizer_group {N l : ℕ} (H : Transfer4.WeightedLieData N l) (hs : FiniteGrowthAlgebra.Std H) {R₀ : ℕ} (hR : PureShimuraBounds2.ScaleAtLeast65536 R₀) (sz : PureShimuraBounds2.FiniteGrowthAlgebra.Sc R₀ H.L) :
     ∃ c ≤ PureShimuraBounds2.FiniteGrowthAlgebra.AuxiliaryBounds R₀ 3, ∀ (k : Type) [Field k], FiniteGrowthAlgebra.withinBounds c (⊤ : Subring k) → ∀ (μ : Fin l → ℤ) (g : SquareMatrix N k),
       g ∈ FiniteGrowthAlgebra.G H ⊤ (⊤ : Subring k) → isLevelPreserving H μ g → g ∈ FiniteGrowthAlgebra.G H (FiniteGrowthAlgebra.hPrimeCase ⊤ μ) (⊤ : Subring k) := by
   obtain ⟨c1, _ : c1 ≤ PureShimuraBounds2.FiniteGrowthAlgebra.AuxiliaryBounds R₀ 3, -, hc1⟩ := PureShimuraBounds2.FiniteGrowthAlgebra.rel N l H hs R₀ hR sz
@@ -163,7 +163,7 @@ theorem _root_.PureShimuraBounds2.FiniteGrowthAlgebra.mem_centralizer_group {N l
       rw [h3, Matrix.one_apply_ne (fun e => hd (by rw [e]))]
   have : g = m := by rw [← one_mul m, ← key, mul_assoc, hMPrimeMulM, mul_one]
   rw [this]; exact hm
-theorem _root_.PureShimuraBounds2.FiniteGrowthAlgebra.group_defined_by_polynomials {N l : ℕ} (H : Transfer4.WeightedLieData N l) (hs : FiniteGrowthAlgebra.Std H) {R₀ : ℕ} (hR : PureShimuraBounds2.ContainsSpecialLinear2 R₀) (sz : PureShimuraBounds2.FiniteGrowthAlgebra.Sc R₀ H.L) :
+theorem _root_.PureShimuraBounds2.FiniteGrowthAlgebra.group_defined_by_polynomials {N l : ℕ} (H : Transfer4.WeightedLieData N l) (hs : FiniteGrowthAlgebra.Std H) {R₀ : ℕ} (hR : PureShimuraBounds2.ScaleAtLeast65536 R₀) (sz : PureShimuraBounds2.FiniteGrowthAlgebra.Sc R₀ H.L) :
     ∃ c ≤ PureShimuraBounds2.FiniteGrowthAlgebra.AuxiliaryBounds R₀ 7, ∃ 𝒬 : Finset (MvPolynomial (Fin N) ℤ), (∀ Q ∈ 𝒬, Q.totalDegree ≤ PureShimuraBounds2.FiniteGrowthAlgebra.PowerOfTwoConstraints R₀ 3 ∧ ∀ m, |Q.coeff m| ≤ PureShimuraBounds2.FiniteGrowthAlgebra.PowerOfTwoConstraints R₀ 3) ∧
       ∀ (k : Type) [Field k] [IsAlgClosed k], FiniteGrowthAlgebra.withinBounds c (⊤ : Subring k) → ∀ g : SquareMatrix N k,
         (g ∈ FiniteGrowthAlgebra.G H ⊤ ⊤ ↔ Lie.isAutomorphismMatrix H.L g ∧ ∀ Q ∈ 𝒬, hbStep (Int.castRingHom k) g Q = MvPolynomial.map (Int.castRingHom k) Q) := by

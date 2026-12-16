@@ -13,7 +13,7 @@ open Siegel2 MixedShimura2 MixedShimura2.periodMatrix3 MvPolynomial ZilberPink3
 open GrowthBounds (E)
 attribute [local irreducible] GrowthBounds.E
 
-theorem exists_ne_zero_homogeneous_poly_aeval_eq_zero (hRelation3 : BoundedRelationPrimeExtension) (hStepAux5 : F.GenericPointOverCountable) (p1 : FrobeniusProjectiveFiltration.hMulBound6) {κ : Type} [Fintype κ] {j R v e w : ℕ} (hRBound19 : GrowthBounds.ContainsSpecialLinear2 R)
+theorem exists_ne_zero_homogeneous_poly_aeval_eq_zero (hRelation3 : BoundedRelationPrimeExtension) (hStepAux5 : F.GenericPointOverCountable) (p1 : FrobeniusProjectiveFiltration.hMulBound6) {κ : Type} [Fintype κ] {j R v e w : ℕ} (hRBound19 : GrowthBounds.ScaleAtLeast65536 R)
     {f : κ → (Option (Fin v) → ℂ) → ℂ} (hf : ∀ c, ProductDatumExists e (f c)) (t : κ → ℂ) (I : Fin v → κ)
     (hw : Fintype.card κ * (e + 1) ^ (v + 1) + j * v ≤ w) (c1 : w + 2 + j * Fintype.card κ ≤ R) (c2 : (e + 1) ^ (v + 1) ≤ R)
     (finiteness_branch_of_auxiliary_results : 1 + (v + 1) * e ≤ R) (slotLabels : 1 + j ≤ R) {y : Fin j → κ → ℂ}

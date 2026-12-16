@@ -17,10 +17,10 @@ open L (harm adLinear ad_mul_vec_antisymm mem_rationalSpan_iff_forall_functional
 open GeometricPointStabilizers (toFamily2 hScaledBound IsEquivariantEmbedding IsTrivialModOnSubspace)
 open hPowDiv2 (hMem8)
 section
-variable {n m : ℕ} {U : ShiftedBaseIndex n}
+variable {n m : ℕ} {U : RationalSubspace n}
 end
 section
-variable {D : Datum2} {U : ShiftedBaseIndex D.n} {e : SquareMatrix D.n ℂ}
+variable {D : Datum2} {U : RationalSubspace D.n} {e : SquareMatrix D.n ℂ}
 end
 theorem bounded_index_preimage_holds [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.T.HasSizeBound Datum2] [hzPrimeBound] : PureShimura2.hEAux7.T.BoundedIndexPreimageSubgroup := fun D D' => ⟨0, fun c _ => ⟨(2 * c + 1) ^ D.n * ((Module.finrank ℂ (SquareMatrix D.n ℂ)).factorial *
     (Module.finrank ℂ (SquareMatrix D'.n ℂ)).factorial), fun i q s τ l hl Γ _ ρ ρ' ϱ hRho h => by
@@ -29,7 +29,7 @@ theorem bounded_index_preimage_holds [PureShimuraBounds2.T.Sc] [PureShimuraBound
   have hFix : ∀ g, (∀ a ∈ degreeBlock (hScaledBound D i.U i.t), (padicGLToComplex (τ.v l) (ϱ g)).1 *ᵥ a = a) →
       padicGLToComplex (τ.v l) (ϱ g) ∈ ⨅ a ∈ degreeBlock (hScaledBound D i.U i.t), smul_up_eq_self a := fun g f =>
     Subgroup.mem_iInf.2 fun a => Subgroup.mem_iInf.2 fun m => mem_stabilizer_iff3.2 (f a m)
-  have tor : ∀ (𝔱 : ShiftedBaseIndex D.n) (R : RootDecomposition D.L (degreeBlock 𝔱)) w, R.BoxRow i.e → hScaledBound D i.U i.t ≤ 𝔱 → w ∈ degreeBlock 𝔱 → (∀ j,
+  have tor : ∀ (𝔱 : RationalSubspace D.n) (R : RootDecomposition D.L (degreeBlock 𝔱)) w, R.BoxRow i.e → hScaledBound D i.U i.t ≤ 𝔱 → w ∈ degreeBlock 𝔱 → (∀ j,
       IsBoundedApproximation (τ.v l).toVal (τ.r l) (lo D.L w j) (lo D.L τ.h j) ∧ IsBoundedApproximation (τ.v l).toVal (τ.r l) (lo D.L τ.h j) (lo D.L w j)) →
       (∀ g, IsTrivialModOnSubspace 𝔱 (ρ g)) → Γ₁.index = 1 := fun 𝔱 R w sl le m N f => Subgroup.index_eq_one.2 (eq_top_iff.2 fun g _ => by
     have a := tensor2 h (τ.v l) g

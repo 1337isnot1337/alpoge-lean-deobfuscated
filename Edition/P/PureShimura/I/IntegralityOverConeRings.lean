@@ -130,9 +130,9 @@ theorem upper_companion : UniformDimensionBoundStage := fun inputData li n => by
   obtain ⟨cd, ch⟩ := ex inputData hβ
   have M0 := E.pos.2.1
   have hBaseMemX : D.y₀ ∈ D.X := mem_connectedComponentIn D.mem
-  have en : W.expTwoPiIDeriv D ≤ n := ((Fintype.card_fin _).symm.trans_le (hβ.1.fintype_card_le_finrank.trans_eq (Module.finrank_fin_fun ℂ))).trans down
+  have en : W.domainComplexDimension D ≤ n := ((Fintype.card_fin _).symm.trans_le (hβ.1.fintype_card_le_finrank.trans_eq (Module.finrank_fin_fun ℂ))).trans down
   have cl := Finset.single_le_sum (f := c₂) (fun _ _ => Nat.zero_le _) (Finset.mem_range.2 (Nat.lt_succ_of_le en))
-  have hDimProductBound : ∀ j ≤ (Δ + 2) ^ 2, Δ * M ^ D.n ^ 2 * j ^ W.expTwoPiIDeriv D ≤ (Δ + 2) ^ (1 + n ^ 2 + 2 * n) := fun j l => by
+  have hDimProductBound : ∀ j ≤ (Δ + 2) ^ 2, Δ * M ^ D.n ^ 2 * j ^ W.domainComplexDimension D ≤ (Δ + 2) ^ (1 + n ^ 2 + 2 * n) := fun j l => by
     rw [pow_add, pow_add, pow_one, pow_mul]
     exact Nat.mul_le_mul (Nat.mul_le_mul (by omega) ((Nat.pow_le_pow_left (by omega) _).trans (Nat.pow_le_pow_right (by omega)
       (Nat.pow_le_pow_left down 2)))) ((Nat.pow_le_pow_left l _).trans (Nat.pow_le_pow_right (by positivity) en))
@@ -176,7 +176,7 @@ theorem upper_companion : UniformDimensionBoundStage := fun inputData li n => by
   have fa : ∀ i, D.IsAutomorphicForm M k fun y => (ρ • a y) i := fun i => homogeneous_const_mul ρ (fa i)
   generalize (2 * T ^ 2 + 2 * T) ^ c₁ = V at p1 h1 hα hγ
   have hHomogeneousEstimate : ∀ k k' m (f : _ → ℂ) (b : _ → Fin m → ℂ) α (γ : Fin m → Fin r' → ℂ), 0 < k → 0 < k' → k + k' + m ≤ Δ → D.IsAutomorphicForm M (k' * k) f →
-      (∀ j, D.IsAutomorphicForm M k' (b · j)) → (∀ i, W.Int D.X Set.univ k (u · i) b) → (∃ I : Fin (W.expTwoPiIDeriv D + 1) → _, IsNondegenerate2 D.X fun y => b y ∘ I) →
+      (∀ j, D.IsAutomorphicForm M k' (b · j)) → (∀ i, W.Int D.X Set.univ k (u · i) b) → (∃ I : Fin (W.domainComplexDimension D + 1) → _, IsNondegenerate2 D.X fun y => b y ∘ I) →
       (∀ i, IsBoundedAlgebraic V (α i)) → (∀ j i, IsBoundedAlgebraic V (γ j i)) → (∀ y ∈ D.X, l * f y = α ⬝ᵥ u y) → (∀ y ∈ D.X, ∀ j, l * b y j ^ k = γ j ⬝ᵥ u y) →
       ∃ d, d ≠ 0 ∧ IsBoundedAlgebraic ((4 * (V + T + T ^ g) + T) ^ c₃) d ∧ IntegralBoundedRelation D.X ((4 * (V + T + T ^ g) + T) ^ c₃) k (fun y => d * f y) b :=
     fun k k' m f b α γ hK6 hkPrimePos hSumLeDelta hFHomogeneous fb it ib hα hγ eα eγ => by
@@ -193,7 +193,7 @@ theorem upper_companion : UniformDimensionBoundStage := fun inputData li n => by
       (hDimProductBound _ (by nlinarith))) ib (integral_of_scaled_linear_combination it hLNeZero eα)
     have hSumLeDelta : (k + k' + m : ℝ) ≤ Δ := by exact_mod_cast hSumLeDelta
     have le := (pow_le_pow_left₀ (by positivity) (show (((Δ + 2) ^ g : ℕ) : ℝ) + k + Fintype.card (Fin m) + (r' + (V + B)) + 2 ≤
-      4 * (V + T + T ^ g) + T by rw [Fintype.card_fin]; linarith [k'.cast_nonneg (α := ℝ)]) (c₂ (W.expTwoPiIDeriv D))).trans (pow_le_pow_right₀ (by linarith) cl)
+      4 * (V + T + T ^ g) + T by rw [Fintype.card_fin]; linarith [k'.cast_nonneg (α := ℝ)]) (c₂ (W.domainComplexDimension D))).trans (pow_le_pow_right₀ (by linarith) cl)
     exact ⟨d, hDCond, W.CramerKernelSpan.mono h le, boundedIntegral_mono h' le⟩
   choose d n1 h2 h3 using fun i => hHomogeneousEstimate k k' m' _ b _ γ hK6 hkPrimePos (by omega) (homogeneous_pow3 (fa i) k') fb (fun i => (it i).2) ⟨I, ib⟩ (hα i) hγ
     (fun y v => eα y v i) eγ

@@ -79,7 +79,7 @@ theorem PoincareSeriesProperties.to_combined_input : PoincareSeriesProperties  �
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance PoincareSeriesProperties.coe : Coe (PoincareSeriesProperties ) (poincareSeriesConverges ) := ⟨PoincareSeriesProperties.to_combined_input⟩
 def ModularFormDimSqBound : Prop := ∀ D₀, isIrreducibleDatum D₀ → ∀ n, PureShimuraBounds2.WeightedTensor.ExponentVector ((PureShimuraBounds2.WeightedTensor.Condition D₀).conj2 (PureShimuraBounds2.WeightedTensor.Condition n)) (PureShimuraBounds2.WeightedTensor.affineLineGrading 40) PureShimuraBounds2.WeightedTensor.Condition fun (c : ℕ) => ∀ D ι X k j (f : Fin j → Vec2 D.n ℝ → ℂ), isIrreducibleDatum D → D.n ≤ n → AdmissibleExtension D₀ D ι X X →
-  (∀ i, D.IsAutomorphicForm 3 k (f i)) → LinearIndependent ℂ (fun i (y : D.X) => f i y) → j ^ 2 ≤ (X + 2) ^ c * (k + 1) ^ (2 * expTwoPiIDeriv D + 1)
+  (∀ i, D.IsAutomorphicForm 3 k (f i)) → LinearIndependent ℂ (fun i (y : D.X) => f i y) → j ^ 2 ≤ (X + 2) ^ c * (k + 1) ^ (2 * domainComplexDimension D + 1)
 theorem ModularFormDimSqBound.to_combined_input : ModularFormDimSqBound  → formDimensionSquareBound  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance ModularFormDimSqBound.coe : Coe (ModularFormDimSqBound ) (formDimensionSquareBound ) := ⟨ModularFormDimSqBound.to_combined_input⟩

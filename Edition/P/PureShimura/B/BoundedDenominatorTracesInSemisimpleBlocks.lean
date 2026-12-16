@@ -66,8 +66,8 @@ theorem exists_inverse_on_image {x : Matrix ι ι ℚ} (h : ∀ (t : ℂ) v, v �
   | zero => rw [pow_zero, one_mul] at this; rw [this, mul_zero]
   | succ k ih => exact n w (ih _ (by rw [← mul_assoc, ← pow_succ, this]))
 end
-variable {D : Datum2} {y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n}
-structure IsKillingDualPair (U : ShiftedBaseIndex D.n) {κ : Type} [Fintype κ] (x x' : κ → Vec2 D.n ℂ) : Prop where
+variable {D : Datum2} {y : Vec2 D.n ℝ} {U : RationalSubspace D.n}
+structure IsKillingDualPair (U : RationalSubspace D.n) {κ : Type} [Fintype κ] (x x' : κ → Vec2 D.n ℂ) : Prop where
   m : ∀ j, x j ∈ degreeBlock U ∧ x' j ∈ degreeBlock U
   e : ∀ a ∈ degreeBlock U, ∑ j, (a ⬝ᵥ killingMatrix2 D.L ℂ *ᵥ x' j) • x j = a ∧ ∑ j, (a ⬝ᵥ killingMatrix2 D.L ℂ *ᵥ x j) • x' j = a
 theorem IsKillingDualPair.swapLabel {κ κ' N : Type} [Fintype κ] [Fintype κ'] [AddCommGroup N] [Module ℂ N] {x x' : κ → Vec2 D.n ℂ} {u u' : κ' → Vec2 D.n ℂ}
@@ -83,7 +83,7 @@ theorem IsKillingDualPair.swapLabel {κ κ' N : Type} [Fintype κ] [Fintype κ']
   simp only [h1, h2]; exact Finset.sum_comm
 theorem le_of_galois_stable_lie_subspace (fx : ∀ c : ℂ, (∀ σ : ℂ ≃+* ℂ, σ c = c) → ∃ q : ℚ, (q : ℂ) = c) (t : D.IsMinimalLie U y) {W : Submodule ℂ (Vec2 D.n ℂ)}
     (w : Lie.Sub D.L W) (s : ∀ τ : ℂ ≃+* ℂ, ∀ x ∈ W, τ ∘ x ∈ W) (p : ∀ x ∈ project2 U ⊓ D.pp y, permutationTags x ∈ W) : degreeBlock U ≤ W := by
-  obtain ⟨U', u⟩ : ∃ U' : ShiftedBaseIndex D.n, ∀ x, x ∈ U' ↔ permutationTags (countable_algebraicClosure_rat x) ∈ W :=
+  obtain ⟨U', u⟩ : ∃ U' : RationalSubspace D.n, ∀ x, x ∈ U' ↔ permutationTags (countable_algebraicClosure_rat x) ∈ W :=
     ⟨(W.restrictScalars ℚ).comap ((Algebra.linearMap ℚ ℂ).compLeft _), fun x => by rw [complexify_ratCast2]; rfl⟩
   have d : W ≤ degreeBlock U' := dual_apply_sum_mul_eval fx s fun q a => by rw [← complexify_ratCast2] at a ⊢; exact complexify_mem_iff_mem_real.2 (cast_mem_realSpan ((u q).2 a))
   refine span_le_of_real_mem fun x a => (u x).1 (t.2 U' (fun x a z b => (u _).2 ?_) (fun x a => complexify_mem_iff_mem_real.1 (d (p x a))) a)

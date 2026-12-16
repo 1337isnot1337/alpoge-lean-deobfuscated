@@ -61,7 +61,7 @@ noncomputable def size (f : HomogeneousMap2 K de) : ℝ :=
 
 end NumberField
 
-def ContainsSpecialLinear2 (de : ℕ) : Prop :=
+def SizeBoundOfManySmallPoints (de : ℕ) : Prop :=
   ∃ B C η : ℝ, 0 < B ∧ 0 < C ∧ 0 < η ∧
     ∀ (K : Type) [Field K] [NumberField K] (f : HomogeneousMap2 K de),
       (∃ T : Finset (Option K), B < (T.card : ℝ) ∧ ∀ x ∈ T, canonicalHeight4 f x ≤ η * size f) →
@@ -69,7 +69,7 @@ def ContainsSpecialLinear2 (de : ℕ) : Prop :=
         (1 + Real.log |((NumberField.discr K : ℤ) : ℝ)|)
 
 def UniformSmallHeightPointBound (de : ℕ) : Prop :=
-  2 ≤ de → ContainsSpecialLinear2 de →
+  2 ≤ de → SizeBoundOfManySmallPoints de →
     ∃ c : ℕ, 0 < c ∧
       ∀ (K : Type) [Field K] [NumberField K] (f : HomogeneousMap2 K de) (T : Finset (Option K)),
         (∀ x ∈ T, canonicalHeight4 f x ≤

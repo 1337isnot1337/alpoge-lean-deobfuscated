@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.P
 open Siegel2 MixedShimura2 Matrix Complex MvPolynomial
-open GrowthBounds (ContainsSpecialLinear2 E slotDegree Le)
+open GrowthBounds (ScaleAtLeast65536 E slotDegree Le)
 open MixedShimura2.Special2 (ComplexSubfield ht mem_roots_map_of_eval_eq_zero projectiveHeight GlobalSections2)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 attribute [local irreducible] GrowthBounds.E

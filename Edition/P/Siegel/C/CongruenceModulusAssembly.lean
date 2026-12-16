@@ -479,7 +479,7 @@ open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result
 open scoped Kronecker
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
-theorem orbit_commutes_or_bounded_modulus (height_bound_of_growth_and_placement : TwistedOrbitSpanGenerators) (cg : CommutingOrBoundedPrimeModulus) (g R₀ : ℕ) (hR : GrowthBounds.ContainsSpecialLinear2 R₀) (hg₀ : g ≤ R₀) : ∃ c : ℕ, c ≤ GrowthBounds.E 4 R₀ ∧
+theorem orbit_commutes_or_bounded_modulus (height_bound_of_growth_and_placement : TwistedOrbitSpanGenerators) (cg : CommutingOrBoundedPrimeModulus) (g R₀ : ℕ) (hR : GrowthBounds.ScaleAtLeast65536 R₀) (hg₀ : g ≤ R₀) : ∃ c : ℕ, c ≤ GrowthBounds.E 4 R₀ ∧
     ∀ (G : Type) [Group G] (σ σ' : G →* SubFamily g) (A : Set G)
     (y : TensorMatrix g ℤ) (B : ℝ) (𝔥 : Lie g) τ N v, 2 ≤ B → Control B y → TaggedSlotIndex σ A B → TaggedSlotIndex σ' A B → TorsionMatrixCompatibility 𝔥 τ → IsCellProjection 𝔥 N v →
     (N : ℝ) ≤ B → Stab (DomainSizeBound (hcLe2 τ) (hcLe2 τ)) (twoSidedOrbit σ σ' A y) → (∀ z ∈ realSpan3 (twoSidedOrbit σ σ' A y), z * toReal2 v = toReal2 v * z) ∨

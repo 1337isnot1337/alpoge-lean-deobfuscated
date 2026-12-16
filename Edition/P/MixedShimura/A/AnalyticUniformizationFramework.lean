@@ -41,7 +41,7 @@ def HasPolynomialGrowth5 (F : Point3 (g + r) → ℂ) : Prop := AnalyticOnNhd �
 def nonvanishingLocus {A κ : Type} (X : Set A) (θ : A → κ → ℂ) (𝒰 : Finset κ) : Set A := {T ∈ X | ∏ k ∈ 𝒰, θ T k ≠ 0}
 def ratioCoords2 {A κ : Type} (θ : A → κ → ℂ) (c₀ : κ) (𝒰 : Finset κ) (T : A) (j : Option κ) : ℂ :=
   j.elim (θ T c₀ ^ 𝒰.card / ∏ k ∈ 𝒰, θ T k) (F.embed2 θ c₀ T)
-def ContainsSpecialLinear2 {M : ℕ} (𝒯 : Finset (Finset (LayeredIndex g M))) (𝒰 : Finset (PreservesUpper g r M)) : Prop :=
+def CoversThetaIndices {M : ℕ} (𝒯 : Finset (Finset (LayeredIndex g M))) (𝒰 : Finset (PreservesUpper g r M)) : Prop :=
   (∃ T ∈ 𝒯, ∀ c ∈ T, (none, c) ∈ 𝒰) ∧ ∀ o, ∃ c, (o, c) ∈ 𝒰
 def IsThetaRatioChart {M : ℕ} (U : Uniform2 (g + r) (Option (PreservesUpper g r M))) (c₀ : PreservesUpper g r M) (𝒰 : Finset (PreservesUpper g r M)) : Prop :=
   U.Γ = degree_closure_realization g r M ∧ U.Ω = sym ⁻¹' nonvanishingLocus (siegelBlockMatrices g r) (co M) 𝒰 ∧ U.x = fun v => ratioCoords2 (co M) c₀ 𝒰 (sym v)
@@ -79,7 +79,7 @@ def CompatibilityData : Prop := ∀ g r : ℕ, IsOpen (HasEqualityFactorization 
 def GrowthAlgebraImplication : Prop := hJCube → MixedShimura2.hBOne → CompatibilityData
 def ThetaChartExistence : Prop := ∀ g r M c 𝒯, Good g M c 𝒯 → (∀ c₀, ∀ v ∈ HasEqualityFactorization g r, co M (sym v) c₀ ≠ 0 → ∃ f : archimedeanSum (g + r) → PreservesUpper g r M,
     Function.Injective (fderiv ℂ (fun y p => F.embed2 (co M) c₀ (sym y) (f p)) v)) ∧
-  ∀ 𝒰, ContainsSpecialLinear2 𝒯 𝒰 → ∀ c₀ ∈ 𝒰, ∃ U : Uniform2 (g + r) (Option (PreservesUpper g r M)), IsThetaRatioChart U c₀ 𝒰 ∧ IsAdmissibleUniformization U ∧ (U.Ω.Nonempty → ∃ P, IsDefiningPrime U P)
+  ∀ 𝒰, CoversThetaIndices 𝒯 𝒰 → ∀ c₀ ∈ 𝒰, ∃ U : Uniform2 (g + r) (Option (PreservesUpper g r M)), IsThetaRatioChart U c₀ 𝒰 ∧ IsAdmissibleUniformization U ∧ (U.Ω.Nonempty → ∃ P, IsDefiningPrime U P)
 def ThetaChartImplication : Prop := GramDeterminantBounds → JacobiGroupLiftStatement → MixedCoordinateStatement → ComplexStructureEquivariance → MumfordTateAlgebraStatement → ActionCocycleIdentities → isBoundedMeasurable2 → uniformThetaSelfBound → NonvanishingLocusConnected → ThetaRatioClosureStatement → CompatibilityData → ThetaChartExistence
 def ThetaInverseGrowth : Prop := ∀ g M 𝒯, GradingRep g M 𝒯 → ∃ (C : ℝ) (n : ℕ), ∀ v ∈ heightSubmodule g, ∀ X : ℝ, 1 ≤ X → Siegel2.AnalyticUniformization.SizeAtMost2 v X →
   ‖bound_of_combined_polynomial_families M (sym v)‖⁻¹ ≤ C * X ^ n
@@ -92,7 +92,7 @@ def AlgebraicDependenceStatement2 : Prop := ∀ (G : ℕ) (m : Type) [Fintype m]
   ∀ v1 ∈ U.Ω, Function.Injective (fderiv ℂ (fun y p => U.x y (f p)) v1) → ∀ φ, AnalyticOnNhd ℂ φ U.Ω →
     (∀ γ ∈ U.Γ, ∀ v ∈ U.Ω, φ (act5 γ v) = φ v) → ShiftChainCondition U φ → isAlgebraicOver U.Ω (fun v p => U.x v (f p)) φ
 def AlgebraicDependenceImplication : Prop := existsTranscendenceBasis → existsSeparableSystem → InverseFunctionTheorem2 → Siegel2.AnalyticUniformization.PointMorphisms → pairedRowProduct → BinaryField → IntegralScalingHeightBound → TranscendenceStatement → InvariantFunctionDescends → AlgebraicDependenceStatement2
-def AdmissibleAlgebraExistence : Prop := ∀ g r M c 𝒯, Good g M c 𝒯 → ∀ 𝒰, ContainsSpecialLinear2 𝒯 𝒰 → ∀ c₀ ∈ 𝒰, ∀ U : Uniform2 (g + r) (Option (PreservesUpper g r M)),
+def AdmissibleAlgebraExistence : Prop := ∀ g r M c 𝒯, Good g M c 𝒯 → ∀ 𝒰, CoversThetaIndices 𝒯 𝒰 → ∀ c₀ ∈ 𝒰, ∀ U : Uniform2 (g + r) (Option (PreservesUpper g r M)),
   IsThetaRatioChart U c₀ 𝒰 → IsAdmissibleUniformization U → ∃ 𝓜 : Subalgebra ℂ (Point3 (g + r) → ℂ), (∀ F, HasPolynomialGrowth5 F → F ∈ 𝓜) ∧
     (∀ k ∈ 𝒰, (fun v => (co M (sym v) k)⁻¹) ∈ 𝓜) ∧ (∀ φ ∈ 𝓜, ShiftChainCondition U φ ∧ IsPreconnected {v ∈ U.Ω | φ v ≠ 0}) ∧
     ∀ P (f : archimedeanSum (g + r) → PreservesUpper g r M), IsDefiningPrime U P → (∃ v1 ∈ U.Ω, Function.Injective

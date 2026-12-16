@@ -209,7 +209,7 @@ theorem isDomain_boundedStrip (hI : D.IsAnalyticallyIrreducible D.X) : IsDomain 
     · exact Or.inr (Subtype.ext ((eq_zero_of_vanish_on_infinite hb _ h fun t ht y => ht y).trans (ZeroMemClass.coe_zero _).symm))⟩
   exact NoZeroDivisors.to_isDomain _
 
-theorem reduceInteger_top (n : ℕ) : project2 (⊤ : ShiftedBaseIndex n) = ⊤ := by
+theorem reduceInteger_top (n : ℕ) : project2 (⊤ : RationalSubspace n) = ⊤ := by
   rw [eq_top_iff]
   intro v _
   rw [pi_eq_sum_univ v]

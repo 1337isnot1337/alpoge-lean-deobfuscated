@@ -37,22 +37,22 @@ theorem E_mono (k : ℕ) {R R' : ℕ} (h : R ≤ R') : E k R ≤ E k R' := by
   induction k with
   | zero => exact h
   | succ k ih => exact (tower_mono_height ih _).trans (tower_mono_base _ ih)
-theorem ContainsSpecialLinear2.mono {R R' : ℕ} (h : ContainsSpecialLinear2 R) (h' : R ≤ R') : ContainsSpecialLinear2 R' := le_trans h h'
-theorem ContainsSpecialLinear2.E {R : ℕ} (h : ContainsSpecialLinear2 R) (k : ℕ) : ContainsSpecialLinear2 (E k R) := h.mono (le_E k R)
+theorem ScaleAtLeast65536.mono {R R' : ℕ} (h : ScaleAtLeast65536 R) (h' : R ≤ R') : ScaleAtLeast65536 R' := le_trans h h'
+theorem ScaleAtLeast65536.E {R : ℕ} (h : ScaleAtLeast65536 R) (k : ℕ) : ScaleAtLeast65536 (E k R) := h.mono (le_E k R)
 theorem up {a j k R : ℕ} (h : a ≤ E j R) (hjk : j ≤ k := by norm_num) : a ≤ E k R := h.trans (E_mono_index hjk R)
 theorem le_E_of_le {a R : ℕ} (k : ℕ) (h : a ≤ R) : a ≤ E k R := h.trans (le_E k R)
 theorem real_le_E_of_le_E {x : ℝ} {j k R : ℕ} (h : x ≤ E j R) (hjk : j ≤ k := by norm_num) : x ≤ E k R :=
   h.trans (Nat.cast_le.2 (E_mono_index hjk R))
 theorem real_le_E_of_le_base {x : ℝ} {R : ℕ} (k : ℕ) (h : x ≤ R) : x ≤ E k R := h.trans (Nat.cast_le.2 (le_E k R))
 
-def Le (j R a : ℕ) : Prop := ContainsSpecialLinear2 R → a ≤ slotDegree j R
-theorem square_le_bound {x : ℕ} (h : ContainsSpecialLinear2 x) : x * x ≤ 2 ^ x := by
+def Le (j R a : ℕ) : Prop := ScaleAtLeast65536 R → a ≤ slotDegree j R
+theorem square_le_bound {x : ℕ} (h : ScaleAtLeast65536 x) : x * x ≤ 2 ^ x := by
   have h4 : 4 ≤ x := le_trans (by norm_num) h
   clear h
   induction x, h4 using Nat.le_induction with
   | base => norm_num
   | succ n hn ih => rw [pow_succ]; nlinarith
-theorem ContainsSpecialLinear2.slotDegree {R : ℕ} (h : ContainsSpecialLinear2 R) (j : ℕ) : ContainsSpecialLinear2 (slotDegree j R) := h.mono (exponent_le_slotDegree j R)
+theorem ScaleAtLeast65536.slotDegree {R : ℕ} (h : ScaleAtLeast65536 R) (j : ℕ) : ScaleAtLeast65536 (slotDegree j R) := h.mono (exponent_le_slotDegree j R)
 namespace Le
 variable {j R a b : ℕ}
 theorem pairSub (h : a ≤ R) : Le j R a := fun _ => h.trans (exponent_le_slotDegree j R)
@@ -77,10 +77,10 @@ theorem sum2 {ι : Type} {s : Finset ι} {f : ι → ℕ} (hs : Le j R s.card) (
   (Finset.sum_le_card_nsmul s f _ fun i hi => hf i hi hR).trans
     ((Nat.mul_le_mul_right _ (hs hR)).trans (square_le_bound (hR.slotDegree j)))
 end Le
-theorem le_E_succ_of_Le {k R a : ℕ} (hR : ContainsSpecialLinear2 R) (h : Le 99 (E k R) a) : a ≤ E (k + 1) R :=
+theorem le_E_succ_of_Le {k R a : ℕ} (hR : ScaleAtLeast65536 R) (h : Le 99 (E k R) a) : a ≤ E (k + 1) R :=
   (h (hR.E k)).trans (tower_mono_height (le_trans (by norm_num) (hR.E k)) _)
-theorem le_E_one_of_Le {R a : ℕ} (hR : ContainsSpecialLinear2 R) (h : Le 99 R a) : a ≤ E 1 R := le_E_succ_of_Le (k := 0) hR h
-theorem ultrafilterProd {R n : ℕ} (hR : ContainsSpecialLinear2 R) (hn : n ≤ R) : slotDegree (99 * n) R ≤ E 2 R :=
+theorem le_E_one_of_Le {R a : ℕ} (hR : ScaleAtLeast65536 R) (h : Le 99 R a) : a ≤ E 1 R := le_E_succ_of_Le (k := 0) hR h
+theorem ultrafilterProd {R n : ℕ} (hR : ScaleAtLeast65536 R) (hn : n ≤ R) : slotDegree (99 * n) R ≤ E 2 R :=
   (tower_mono_height (le_E_one_of_Le hR ((Le.mul Le.discriminant_estimates_le_bound (Le.pairSub hn) : Le 1 R _).mono)) R).trans (tower_mono_base _ (le_E 1 R))
 
 def AbsLe (j R : ℕ) (x : ℝ) : Prop := ∃ a : ℕ, |x| ≤ a ∧ Le j R a
@@ -114,16 +114,16 @@ theorem exp (hx : AbsLe j R x) : AbsLe (j + 2) R (Real.exp x) :=
 theorem nat_ceil_le (hx : AbsLe j R x) : Le j R ⌈x⌉₊ :=
   let ⟨_, h1, h2⟩ := hx; h2.of_le2 (Nat.ceil_le.2 ((le_abs_self x).trans h1))
 end AbsLe
-theorem real_le_E_succ_of_abs_le {k R : ℕ} {x : ℝ} (hR : ContainsSpecialLinear2 R) (h : AbsLe 99 (E k R) x) : x ≤ E (k + 1) R :=
+theorem real_le_E_succ_of_abs_le {k R : ℕ} {x : ℝ} (hR : ScaleAtLeast65536 R) (h : AbsLe 99 (E k R) x) : x ≤ E (k + 1) R :=
   let ⟨_, h1, h2⟩ := h; ((le_abs_self x).trans h1).trans (Nat.cast_le.2 (le_E_succ_of_Le hR h2))
 
-example {R a b : ℕ} (hR : ContainsSpecialLinear2 R) (ha : a ≤ R) (hb : b ≤ E 3 R) : (a + 2) ^ b * b.factorial + 7 ≤ E 5 R := by
+example {R a b : ℕ} (hR : ScaleAtLeast65536 R) (ha : a ≤ R) (hb : b ≤ E 3 R) : (a + 2) ^ b * b.factorial + 7 ≤ E 5 R := by
   have ha := le_E_of_le 4 ha
   have hb : b ≤ E 4 R := up hb
   refine le_E_succ_of_Le hR ?_
   repeat' first | exact Le.pairSub ha | exact Le.pairSub hb | (apply Le.of_nat2; decide) | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3
 
-theorem Good.hundred_le_lam {g M b : ℕ} (h : Good g M b) : ContainsSpecialLinear2 b :=
+theorem Good.hundred_le_lam {g M b : ℕ} (h : Good g M b) : ScaleAtLeast65536 b :=
   le_trans (le_trans (show 65536 ≤ slotDegree 2 4 from le_rfl) ((tower_mono_base 2 (by omega)).trans (tower_mono_height (by norm_num) _)))
     (h.low.trans h.le.1)
 theorem Good.le_bound {g M b : ℕ} (h : Good g M b) : g ≤ b :=

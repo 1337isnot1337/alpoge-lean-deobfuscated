@@ -13,22 +13,22 @@ noncomputable section
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 namespace ZilberPink3
 open Siegel2 MixedShimura2 NumberField
-open GrowthBounds (ContainsSpecialLinear2 E le_E)
+open GrowthBounds (ScaleAtLeast65536 E le_E)
 open MixedShimura2.Special2 (ComplexSubfield IsPlaneNorm mem_roots_map_of_eval_eq_zero)
-def boundedModelExistence : Prop := ∀ g M c 𝒯, MixedShimura2.Good g M c 𝒯 → ∀ (r : ℕ) (𝔲 : MixedShimura2.Sub r) R, ContainsSpecialLinear2 R → g ≤ R → r ≤ R → M ≤ R →
+def boundedModelExistence : Prop := ∀ g M c 𝒯, MixedShimura2.Good g M c 𝒯 → ∀ (r : ℕ) (𝔲 : MixedShimura2.Sub r) R, ScaleAtLeast65536 R → g ≤ R → r ≤ R → M ≤ R →
   (∀ S ∈ 𝔲, S.IsSymm) → SpannedByBounded 𝔲 R → ∃ D : AsympMonotone g r M 𝔲, D.n ≤ E 4 R ∧ ∀ i, (D.α i).degree ≤ E 4 R
 def conjugateCountBound : Prop := ForAllBoundedModels2 6 fun g r M 𝔲 D R => ∀ p ∈ siegelBlockMatrices g r, ∃ T ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) p, IsPlaneNorm M 𝔲 T ∧
   ∀ (k : ComplexSubfield) [NumberField k], Special2.seq2 M ∈ k → (∀ i, mem_roots_map_of_eval_eq_zero (D.θ T) i ∈ k) →
     (∀ i, IsAlgebraic ℚ (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T) i)) ∧ (Special2.HasBoundedDuplicationModel k (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T))).ncard ≤ E 9 R
 def sizeBoundSupClosure : Prop := ∀ (g r : ℕ) (𝔲 : MixedShimura2.Sub r) R, SpannedByBounded 𝔲 R → ∀ (𝔩 : Lie (g + r)) N, (∀ A ∈ 𝔩, IsParabolicInfinitesimal A) → SizeAtMost2 𝔩 N →
   SizeAtMost2 (modular_uniform_below_budget g 𝔲 ⊔ 𝔩) (N + R)
-theorem layeredSizeAtMost.hundred_le_lam {k g r M R : ℕ} (l : logT k g M) (h : layeredSizeAtMost g r M R) : ContainsSpecialLinear2 R ∧ g ≤ R ∧ r ≤ R ∧ M ≤ R :=
+theorem layeredSizeAtMost.hundred_le_lam {k g r M R : ℕ} (l : logT k g M) (h : layeredSizeAtMost g r M R) : ScaleAtLeast65536 R ∧ g ≤ R ∧ r ≤ R ∧ M ≤ R :=
   ⟨(l.large_level.E 95).mono h.1, by have := h.2; omega, by have := h.2; omega, (le_E 95 M).trans h.1⟩
 end ZilberPink3
 
 namespace MixedShimura2.hCoordBounds
 open Matrix Complex Siegel2
-open GrowthBounds (E ContainsSpecialLinear2 Le)
+open GrowthBounds (E ScaleAtLeast65536 Le)
 variable {g r : ℕ}
 theorem size_at_most_of_integral_span {𝔩 : Lie (g + r)} {N : ℕ} (h : SpannedByBounded 𝔩.toSubmodule N) : SizeAtMost2 𝔩 N :=
   ⟨1, fun _ => one_mulVec _, h.trans (Submodule.span_mono fun A ⟨a, B, b, e⟩ => ⟨a, B, b, by
@@ -84,7 +84,7 @@ theorem pair_form_property_one (o : UpperIndex r) : HasBoundedIntegerCoefficient
 theorem card_pairs_le_sq (r : ℕ) : Fintype.card (Special2.weights5 r) ≤ r * r := (Fintype.card_subtype_le _).trans (by simp)
 theorem card_option_pairs_le (r : ℕ) : Fintype.card (UpperIndex r) ≤ r * r + 1 := by
   rw [Fintype.card_option]; exact Nat.add_le_add_right (card_pairs_le_sq r) 1
-theorem exists_bounded_relation_generators {𝔲 : Sub r} {R : ℕ} (hB : ContainsSpecialLinear2 R) (hr : r ≤ R) (h : SpannedByBounded 𝔲 R) : ∃ (K : ℕ) (t : Set (UpperIndex r → ℤ)),
+theorem exists_bounded_relation_generators {𝔲 : Sub r} {R : ℕ} (hB : ScaleAtLeast65536 R) (hr : r ≤ R) (h : SpannedByBounded 𝔲 R) : ∃ (K : ℕ) (t : Set (UpperIndex r → ℤ)),
     K ≤ E 2 R ∧ (∀ a ∈ t, ∀ o, (a o).natAbs ≤ K) ∧
       ∀ a, a ∈ AddSubgroup.closure t ↔ ∀ v ∈ C.augmentedCoordinates 𝔲, ∑ o, (a o : ℚ) * v o = 0 := by
   let lv : (UpperIndex r → ℚ) → Matrix Unit (UpperIndex r) ℚ →ₗ[ℚ] ℚ := fun v => ∑ o, v o • entryLinearMap ℚ ℚ () o
@@ -126,7 +126,7 @@ theorem exists_bounded_relation_generators {𝔲 : Sub r} {R : ℕ} (hB : Contai
         have := dvd_of_hat_eq_zero () o
         rw [← hK, ← Int.natCast_natAbs] at this
         exact Nat.cast_le.1 this⟩) (of fun _ => a) ((hU _).2 ha)
-theorem den_pair_eval_le {𝔲 : Sub r} {R : ℕ} (hB : ContainsSpecialLinear2 R) (hr : r ≤ R) (h : SpannedByBounded 𝔲 R) {s : Finset (Special2.weights5 r)}
+theorem den_pair_eval_le {𝔲 : Sub r} {R : ℕ} (hB : ScaleAtLeast65536 R) (hr : r ≤ R) (h : SpannedByBounded 𝔲 R) {s : Finset (Special2.weights5 r)}
     (hs : Function.Injective fun (S : 𝔲) (m : s) => Special2.mul_le_shifted_ack_pow S.1 m.1) (e : 𝔲) (m : s) (h1 : Special2.mul_le_shifted_ack_pow e.1 m.1 = 1)
     (h0 : ∀ m' : s, m' ≠ m → Special2.mul_le_shifted_ack_pow e.1 m'.1 = 0) (m' : Special2.weights5 r) : (Special2.mul_le_shifted_ack_pow e.1 m').den ≤ E 2 R := by
   let W : Sub r := ⨅ a : {a : s // a ≠ m}, LinearMap.ker (pairQuadraticForm (some a.1.1))
@@ -157,7 +157,7 @@ theorem den_pair_eval_le {𝔲 : Sub r} {R : ℕ} (hB : ContainsSpecialLinear2 R
   exact (Nat.le_of_dvd (Int.natAbs_pos.2 (Int.cast_ne_zero.1 hCoordNeZero)) (Int.natCast_dvd.1 (Rat.den_dvd w z))).trans
     ((Nat.cast_le.1 hOneLeZ2).trans (GrowthBounds.le_E_succ_of_Le hB (Le.mono ((Le.pairSub h2).mul (Le.mul Le.discriminant_estimates_le_bound (((kernel_bound_explicit_poly _ _ h2).mono (j := 11)).val
       (((kernel_bound_explicit_poly _ _ h2).val (Le.pairSub (GrowthBounds.le_E 1 R))).add Le.discriminant_estimates_le_bound)))))))
-theorem kernel_test_bounds_grid (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) {M R : ℕ} {𝔲 : Sub r} (D : AsympMonotone g r M 𝔲) (hB : ContainsSpecialLinear2 R) (hg : g ≤ R) (hr : r ≤ R) :
+theorem kernel_test_bounds_grid (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) {M R : ℕ} {𝔲 : Sub r} (D : AsympMonotone g r M 𝔲) (hB : ScaleAtLeast65536 R) (hg : g ≤ R) (hr : r ≤ R) :
     D.KernelTestBounds (siegelBlockMatrices g r) (E 9 R) := by
   obtain ⟨𝔭, T, a, e, p⟩ := C.exists_full_lie_domain G l (g := g) (r := r)
   obtain ⟨f, pf, hf⟩ := inter_parabolic_bounded l.hML2 _ (dimension_bounds_of_tower hB hg hr le_rfl) (𝔭 := 𝔭.toSubmodule) fun A => ⟨a.2.1 A, p A⟩
@@ -403,7 +403,7 @@ theorem size_bound_sup_closure_holds (l : auxiliaryForms) : ZilberPink3.sizeBoun
   · rintro A ⟨a, B, b, e⟩
     exact ⟨le_sup_right (a := modular_uniform_below_budget g 𝔲) a, B, fun i j => (b i j).trans (by push_cast; omega), e⟩
 theorem exists_conjugate_count_bound (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (b : factorization3) {M : ℕ} {c : ℝ} {𝒯 : Finset (Finset (LayeredIndex g M))} (hg : Good g M c 𝒯)
-    {𝔲 : Sub r} (D : AsympMonotone g r M 𝔲) {R : ℕ} (hB : GrowthBounds.ContainsSpecialLinear2 R) (hr : r ≤ R) (sp : SpannedByBounded 𝔲 R) :
+    {𝔲 : Sub r} (D : AsympMonotone g r M 𝔲) {R : ℕ} (hB : GrowthBounds.ScaleAtLeast65536 R) (hr : r ≤ R) (sp : SpannedByBounded 𝔲 R) :
     ∃ n : ℕ, n ≤ GrowthBounds.E 3 R ∧ ∀ p ∈ siegelBlockMatrices g r, ∃ T ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) p, IsPlaneNorm M 𝔲 T ∧
       ∀ (k : ComplexSubfield) [NumberField k], Special2.seq2 M ∈ k → (∀ i, mem_roots_map_of_eval_eq_zero (D.θ T) i ∈ k) →
         (∀ i, IsAlgebraic ℚ (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T) i)) ∧ (HasBoundedDuplicationModel k (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T))).ncard ≤ n := by

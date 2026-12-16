@@ -526,7 +526,7 @@ end
 section
 namespace MixedShimura2.MixedArithmeticBounds
 open Matrix Siegel2
-theorem kernel_spanned_by_small_vectors (exists_uniform_linear_system_bound : PointedDifferentialAlgebra.EffectiveIntegerLinearSolutions) (κ : Type) [Fintype κ] (k : ℕ) {R₀ : ℕ} (hB₀ : GrowthBounds.ContainsSpecialLinear2 R₀)
+theorem kernel_spanned_by_small_vectors (exists_uniform_linear_system_bound : PointedDifferentialAlgebra.EffectiveIntegerLinearSolutions) (κ : Type) [Fintype κ] (k : ℕ) {R₀ : ℕ} (hB₀ : GrowthBounds.ScaleAtLeast65536 R₀)
     (β : Fintype.card κ ≤ R₀) (β' : k ≤ R₀) : ∃ c, c ≤ GrowthBounds.E 2 R₀ ∧ ∀ (ε : Type) (X : ℕ) (A : Matrix ε κ ℚ), IntBoundedEntries X k A →
     ∀ x, A *ᵥ x = 0 → x ∈ Submodule.span ℚ {y | A *ᵥ y = 0 ∧ ∀ i, ∃ z : ℤ, |z| ≤ (X + 2) ^ c ∧ (z : ℚ) = y i} := by
   obtain ⟨e, heBound7, he⟩ := exists_uniform_linear_system_bound κ R₀ hB₀ β
@@ -547,7 +547,7 @@ theorem kernel_spanned_by_small_vectors (exists_uniform_linear_system_bound : Po
     push_cast
     rw [pow_add]
     nlinarith
-theorem symplectic_stabilizer_small_span (exists_uniform_linear_system_bound : PointedDifferentialAlgebra.EffectiveIntegerLinearSolutions) (g r : ℕ) {R₀ : ℕ} (hB₀ : GrowthBounds.ContainsSpecialLinear2 R₀)
+theorem symplectic_stabilizer_small_span (exists_uniform_linear_system_bound : PointedDifferentialAlgebra.EffectiveIntegerLinearSolutions) (g r : ℕ) {R₀ : ℕ} (hB₀ : GrowthBounds.ScaleAtLeast65536 R₀)
     (hgLe7 : g ≤ R₀) (β' : r ≤ R₀) : ∃ c, c ≤ GrowthBounds.E 4 R₀ ∧ ∀ (𝔩 : Submodule ℚ (MatrixFamily g ℚ)) (U : Submodule ℚ (MixedShimura2.IsPowerProductForm g r ℚ)) (X : ℕ),
     SpannedByBounded 𝔩 X → SpannedByBounded U X → ∀ a ∈ 𝔩, IsInfinitesimallySymplectic a → (∀ w ∈ U, a * w ∈ U) →
       a ∈ Submodule.span ℚ {a | (a ∈ 𝔩 ∧ IsInfinitesimallySymplectic a ∧ ∀ w ∈ U, a * w ∈ U) ∧ IntBoundedEntries X c a} := by

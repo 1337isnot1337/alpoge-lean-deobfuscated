@@ -12,9 +12,9 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace PureShimura2.LinearGroup.SubmoduleModel
 open Matrix Module PureShimura2.L PureShimura2.Datum2
-variable {D D' E : Datum2} {e : Fin D.n ⊕ Fin D'.n ≃ Fin E.n} {α : weights5 D'.n D.n ℚ} {U : ShiftedBaseIndex D.n}
+variable {D D' E : Datum2} {e : Fin D.n ⊕ Fin D'.n ≃ Fin E.n} {α : weights5 D'.n D.n ℚ} {U : RationalSubspace D.n}
 
-theorem mem_graph_extend_iff {G : ShiftedBaseIndex E.n} (g : IsMatrixGraph e U α G) {x : Vec2 D.n firstCoordsSubmodule} {x' : Vec2 D'.n firstCoordsSubmodule} :
+theorem mem_graph_extend_iff {G : RationalSubspace E.n} (g : IsMatrixGraph e U α G) {x : Vec2 D.n firstCoordsSubmodule} {x' : Vec2 D'.n firstCoordsSubmodule} :
     prob e x x' ∈ hStab2 G ↔ x ∈ hStab2 U ∧ x' = mul_le_shifted_ack_pow α *ᵥ x := by
   have k : ∀ φ : firstCoordsSubmodule →ₗ[ℚ] ℚ, φ ∘ prob e x x' ∈ G ↔ φ ∘ x ∈ U ∧ φ ∘ x' = φ ∘ (mul_le_shifted_ack_pow α *ᵥ x) := fun φ => by
     rw [comp_baseChangePointMap, g, dual_comp_ratEmbed_mulVec]

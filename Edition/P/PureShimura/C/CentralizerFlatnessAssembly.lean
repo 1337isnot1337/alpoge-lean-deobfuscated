@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.BinaryPolynomial2.EffectivePrimeBound
 open Matrix Finset PureShimura2.hasTranslationInvariantSize PureShimura2.L PureShimura2.BinaryPolynomial2.A Filter Topology
-variable {D : Datum2} {U V : ShiftedBaseIndex D.n} {x y : Vec2 D.n ℝ}
+variable {D : Datum2} {U V : RationalSubspace D.n} {x y : Vec2 D.n ℝ}
 theorem centralizer_antitone (h : U ≤ V) : D.lieCenter V ≤ D.lieCenter U := le_centralizer_symm (h.trans (le_centralizer_symm le_rfl))
 theorem auxNode (overflow_le_bucket_capacity : F.SpecialLieStructure) (h : D.TorsionMatrixCompatibility U y) {e} (n : ∀ u ∈ U, ad D.L ℚ u *ᵥ e ∈ U) : ∃ a ∈ U, e - a ∈ D.lieCenter U := by
   obtain ⟨N, hPos13, hNSpec⟩ := (overflow_le_bucket_capacity D U y h).1

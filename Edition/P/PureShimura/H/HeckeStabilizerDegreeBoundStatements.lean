@@ -19,8 +19,8 @@ open E (ComplexSubfield IsConjugateAtLevel RationalSlTwoFrame ColumnTransferFrom
 open LinearGroup (SpannedByBounded)
 variable (S : Scheme2)
 def modularFormSet (D : Datum2) (Γ : Subgroup (IntGL D.n)) (k : ℕ) : Set (Vec2 D.n ℝ → ℂ) := {f | isAutomorphicOfWeight D Γ k f}
-def leftKer (D : Datum2) (Γ : Subgroup (IntGL D.n)) (U : ShiftedBaseIndex D.n) (x : Vec2 D.n ℝ) (d : ℕ) : Prop := extendedDegree (modularFormSet D Γ) (D.scheme_bound_of_auxiliary_inputs U x) (D.hFinMod U x) d
-def fixedSubspace {n : ℕ} {ι : Type} (δ : ι → SquareMatrix n ℚ) : ShiftedBaseIndex n := ⨅ j, LinearMap.ker (δ j - 1).mulVecLin
+def leftKer (D : Datum2) (Γ : Subgroup (IntGL D.n)) (U : RationalSubspace D.n) (x : Vec2 D.n ℝ) (d : ℕ) : Prop := extendedDegree (modularFormSet D Γ) (D.scheme_bound_of_auxiliary_inputs U x) (D.hFinMod U x) d
+def fixedSubspace {n : ℕ} {ι : Type} (δ : ι → SquareMatrix n ℚ) : RationalSubspace n := ⨅ j, LinearMap.ker (δ j - 1).mulVecLin
 
 def ModularFormSpaceAxioms : Prop := ∀ D : Datum2, (∀ Γ, IsGradedFunctionAlgebra (modularFormSet D Γ)) ∧ (∀ M (κ : Type) [Fintype κ] θ 𝒯, D.Base M (κ := κ) θ 𝒯 →
     ∃ k₀, GradedFunctionFramework D.X θ 𝒯 (modularFormSet D (D.level2 M)) k₀) ∧ ∀ α Γ Γ' k f, D.EquivariantBasisChanges D α → Γ ≤ D.level2 1 → Γ' ≤ D.level2 1 →

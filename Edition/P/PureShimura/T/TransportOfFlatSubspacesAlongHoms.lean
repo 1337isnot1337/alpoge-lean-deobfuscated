@@ -18,9 +18,9 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.GeometricPointStabilizers.R
 open Matrix Module PureShimura2.L PureShimura2.LinearGroup PureShimura2.E
-variable {D D' D'' : Datum2} {U V : ShiftedBaseIndex D.n} {U' : ShiftedBaseIndex D'.n} {x y : Vec2 D.n ℝ} {y' : Vec2 D'.n ℝ} {y'' : Vec2 D''.n ℝ} {α : SymplecticGrowth D D'} {β : SymplecticGrowth D' D''}
+variable {D D' D'' : Datum2} {U V : RationalSubspace D.n} {U' : RationalSubspace D'.n} {x y : Vec2 D.n ℝ} {y' : Vec2 D'.n ℝ} {y'' : Vec2 D''.n ℝ} {α : SymplecticGrowth D D'} {β : SymplecticGrowth D' D''}
 
-def IsIntertwiner (D D' : Datum2) (U : ShiftedBaseIndex D.n) (α : SymplecticGrowth D D') (y : Vec2 D.n ℝ) (y' : Vec2 D'.n ℝ) : Prop :=
+def IsIntertwiner (D D' : Datum2) (U : RationalSubspace D.n) (α : SymplecticGrowth D D') (y : Vec2 D.n ℝ) (y' : Vec2 D'.n ℝ) : Prop :=
   y' ∈ D'.X ∧ ∀ x ∈ U, (∀ x' ∈ U, α *ᵥ (ad D.L ℚ x *ᵥ x') = ad D'.L ℚ (α *ᵥ x) *ᵥ (α *ᵥ x')) ∧
   ad D'.L ℝ y' *ᵥ countable_algebraicClosure_rat (α *ᵥ x) = realMatrix α *ᵥ (ad D.L ℝ y *ᵥ countable_algebraicClosure_rat x)
 theorem forall_mem_map_of_forall {P : Vec2 D'.n ℚ → Prop} (h : ∀ a ∈ U, P (α.mulVecLin a)) : ∀ x ∈ U.map α.mulVecLin, P x := fun _ ⟨a, u, e⟩ => e ▸ h a u
@@ -125,7 +125,7 @@ theorem commutatorPreimage_le_sup_centralizer (h : D.TorsionMatrixCompatibility 
   · rw [mulVec_sub, ad_mul_vec_antisymm]
     exact sub_mem (neg_mem (mem_commutatorPreimage_iff.1 u b w)) (h.2.1 b w v v1)
   · rw [killing_ad_mulVec_left, v2 _ (h.2.1 b w c m), neg_zero]
-abbrev IsMinimalFlat2 (D : Datum2) (y : Vec2 D.n ℝ) : ShiftedBaseIndex D.n → Prop := Minimal fun V => D.IsMinimalLie V y ∧ V ≠ ⊥
+abbrev IsMinimalFlat2 (D : Datum2) (y : Vec2 D.n ℝ) : RationalSubspace D.n → Prop := Minimal fun V => D.IsMinimalLie V y ∧ V ≠ ⊥
 theorem split (overflow_le_bucket_capacity : F.SpecialLieStructure) (energyBounds : F.SubvarietyBasicProperties) (minLie : F.MinimalLieDomainProperties) (t : D.IsMinimalLie U y) (l : U ≤ D.partner y) (d : U ≠ ⊥) :
     ∃ V V', IsMinimalFlat2 D y V ∧ D.IsMinimalLie V' y ∧ V' ≤ D.lieCenter V ∧ U = V ⊔ V' ∧ V' < U := by
   obtain ⟨V, v, m⟩ := exists_minimal_le_of_wellFoundedLT (fun V => D.IsMinimalLie V y ∧ V ≠ ⊥) U ⟨t, d⟩

@@ -17,13 +17,13 @@ theorem coordinate_witness_of_degree_data {S : Scheme2} {D : Datum2} {n R : ℕ}
   refine ⟨c, l, r, z, fun D ι X M a b c d e f => ?_⟩
   obtain ⟨⟨w, h1, h2, h3⟩, h4⟩ := hz D ι X M a b c d e f
   exact ⟨⟨w, h1, h2⟩, fun Ξ hXi => let ⟨s, 𝔇, _, _, h5, _⟩ := h3 Ξ hXi; ⟨s, 𝔇, h5⟩, h4⟩
-theorem hNext2 {R : ℕ} (b : ContainsSpecialLinear2 R) : (ack 6)^[T.affineLineGrading 8] R ≤ ack 8 R := by
+theorem hNext2 {R : ℕ} (b : ScaleAtLeast65536 R) : (ack 6)^[T.affineLineGrading 8] R ≤ ack 8 R := by
   have t : ∀ c, (ack 6)^[c] R ≤ ack 7 (R + c) := fun c => by
     induction c with
     | zero => exact (lt_ack_right 7 R).le
     | succ c h => rw [Function.iterate_succ_apply', ← add_assoc, ack_succ_succ]; exact ack_mono_right 6 h
-  obtain ⟨r, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (n := R) (by unfold ContainsSpecialLinear2 at b; omega)
-  have p : T.affineLineGrading 8 ≤ 2 ^ r := le_trans (by norm_num [T.affineLineGrading]) (Nat.pow_le_pow_right two_pos (show 2700 ≤ r by unfold ContainsSpecialLinear2 at b; omega))
+  obtain ⟨r, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (n := R) (by unfold ScaleAtLeast65536 at b; omega)
+  have p : T.affineLineGrading 8 ≤ 2 ^ r := le_trans (by norm_num [T.affineLineGrading]) (Nat.pow_le_pow_right two_pos (show 2700 ≤ r by unfold ScaleAtLeast65536 at b; omega))
   have q := @Nat.lt_two_pow_self r
   rw [ack_succ_succ]
   refine (t _).trans (ack_mono_right 7 (le_trans ?_ (ack_mono_left r (show 3 ≤ 7 + 1 by decide))))

@@ -18,7 +18,7 @@ noncomputable section
 namespace PureShimura2.ZilberPinkStatement2
 open Matrix Module PureShimura2.L PureShimura2.LinearGroup Set
 open Siegel2.F (coordForm)
-variable {D : Datum2} {U V W : ShiftedBaseIndex D.n} {x y : Vec2 D.n ℝ}
+variable {D : Datum2} {U V W : RationalSubspace D.n} {x y : Vec2 D.n ℝ}
 
 def SpecialPointLevelBound (S : Scheme2) (D : Datum2) : Prop := ∃ c : ℕ, ∀ y k, (S.C D).Support2 k y → D.IsSpecialPoint y → ∃ N, D.KernelTestBounds y N ∧ N ≤ (finrank ℚ k + 2) ^ c
 
@@ -114,7 +114,7 @@ theorem finite_of_level_bound (n1 : Siegel2.F.hNPos4) (tensor2 : Siegel2.F.Model
   have f' := f.biUnion (t := fun U => {W | ∃ y, D.TorsionMatrixCompatibility U y ∧ W ≤ U ∧ D.IsMinimalLie W y ∧ D.hFinMod U y ≤ D.hFinMod W y}) fun U _ =>
     Set.Subsingleton.finite fun W ⟨x, a1, a2, a3, hMulLeftLe⟩ W' ⟨y, b1, b2, first_index_card_le_two_pow_T, hWPrimeSpec⟩ =>
       (hTLe6 overflow_le_bucket_capacity b1 first_index_card_le_two_pow_T b2 hWPrimeSpec a1 a3 a2).antisymm (hTLe6 overflow_le_bucket_capacity a1 a3 a2 hMulLeftLe b1 first_index_card_le_two_pow_T b2)
-  choose! X hX using fun (W : ShiftedBaseIndex D.n) (h : ∃ y, D.TorsionMatrixCompatibility W y) => (overflow_le_bucket_capacity D W _ h.choose_spec).1
+  choose! X hX using fun (W : RationalSubspace D.n) (h : ∃ y, D.TorsionMatrixCompatibility W y) => (overflow_le_bucket_capacity D W _ h.choose_spec).1
   choose c pd using exists_frame_point_bounded_degree re hQuadProj m0 pt t1 t2 hEstimate13 zilber_pink_of_orthogonal_to_both (S.C D)
   obtain ⟨M, hM⟩ := (f'.image fun W => X W + c (X W)).bddAbove
   obtain ⟨e, fl⟩ := CoordinateAgreement.kerFixedField (κ := Fin ((S.C D).r 3)) hζ

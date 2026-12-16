@@ -45,18 +45,18 @@ theorem linear_relation_of_span_explicit_holds : EntrywiseAnalyticAt.ProjectiveT
   have hB1 : 1 ≤ B := le_trans (Nat.one_le_pow _ _ (by omega)) hB
   obtain ⟨u₀, hUZeroSpec, hUZeroAux, hUZeroBound⟩ := hL D ι X t hDimX hn hBC hExistsE B k₀ hXPowLeKZero
   have hUZeroCoeffSpace : coefficientSpace D Γ 1 k₀ u₀ := coefficientSpace_mono_subgroup hUZeroSpec.1 hΓ
-  have hde : expTwoPiIDeriv D ≤ n := by
-    unfold expTwoPiIDeriv complexDimension2
+  have hde : domainComplexDimension D ≤ n := by
+    unfold domainComplexDimension complexDimension2
     exact le_trans (Nat.div_le_self _ _) (le_trans (Matrix.rank_le_width _) hn)
-  obtain ⟨d₀, hd₀⟩ : ∃ d₀, d₀ = (X + 2) ^ constM * Y * (k₀ + k + 1) ^ expTwoPiIDeriv D := ⟨_, rfl⟩
+  obtain ⟨d₀, hd₀⟩ : ∃ d₀, d₀ = (X + 2) ^ constM * Y * (k₀ + k + 1) ^ domainComplexDimension D := ⟨_, rfl⟩
   try have hWeightEq14 := PureShimuraBounds2.WeightedTensor.FieldInequalityAt.eq hd₀
   have hDZeroPowBound : d₀ ≤ (X + Y + k + k₀ + 2) ^ (constM + n + 1) := by
     rw [hd₀]
     have a1 : (X + 2) ^ constM ≤ (X + Y + k + k₀ + 2) ^ constM := Nat.pow_le_pow_left (by omega) constM
     have a2 : Y ≤ X + Y + k + k₀ + 2 := by omega
-    have a3 : (k₀ + k + 1) ^ expTwoPiIDeriv D ≤ (X + Y + k + k₀ + 2) ^ n :=
+    have a3 : (k₀ + k + 1) ^ domainComplexDimension D ≤ (X + Y + k + k₀ + 2) ^ n :=
       le_trans (Nat.pow_le_pow_left (by omega) _) (Nat.pow_le_pow_right (by omega) hde)
-    calc (X + 2) ^ constM * Y * (k₀ + k + 1) ^ expTwoPiIDeriv D ≤ (X + Y + k + k₀ + 2) ^ constM * (X + Y + k + k₀ + 2) *
+    calc (X + 2) ^ constM * Y * (k₀ + k + 1) ^ domainComplexDimension D ≤ (X + Y + k + k₀ + 2) ^ constM * (X + Y + k + k₀ + 2) *
           (X + Y + k + k₀ + 2) ^ n := Nat.mul_le_mul (Nat.mul_le_mul a1 a2) a3
       _ = (X + Y + k + k₀ + 2) ^ (constM + n + 1) := by ring
   obtain ⟨P, hP⟩ : ∃ P : ℝ, P = ((k₀ : ℝ) + k + Real.log (B + Y + 2) + 2) ^ constL := ⟨_, rfl⟩

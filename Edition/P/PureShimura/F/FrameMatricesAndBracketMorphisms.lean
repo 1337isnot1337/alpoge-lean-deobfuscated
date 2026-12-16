@@ -121,7 +121,7 @@ theorem Frame2.co (f : Frame2 s y E) (c : E *ᵥ (-I • permutationTags y) ∈ 
   · rw [t, Int.cast_zero]; linear_combination (k a).1 t.le / 2 - v.1 (by omega) / 2
   · rw [show s.H.wt a ⬝ᵥ s.μ = 1 by omega, Int.cast_one]; linear_combination -v.2 (by omega)
 
-variable {𝔱 : ShiftedBaseIndex D.n} {H₀ : WeightedLieData D.n l₀} {P : SquareMatrix D.n ℂ}
+variable {𝔱 : RationalSubspace D.n} {H₀ : WeightedLieData D.n l₀} {P : SquareMatrix D.n ℂ}
 namespace termModel
 variable (d : termModel D 𝔱 H₀ P)
 include d

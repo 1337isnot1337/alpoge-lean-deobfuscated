@@ -73,7 +73,7 @@ theorem exists_specialization_of (symplecticMap : SpecializationCompatibility) {
   ⟨(g.all _).2 fun a => (f ⟨_, m _⟩ (is_algebraic_map_of_is_algebraic_int (x.comp g.o) a.isIntegral.isAlgebraic)).trans ((g.all x).1 ⟨y, E, o⟩ a),
     fun y' _ o' => symplecticMap D C p V t y y' g.i (fun j => ⟨_, m (g.f j)⟩) f q (chart_point_properties o).1 (chart_point_properties o').1 fun j =>
       ⟨((g.fr _ _ _ o).2.2.1 j).symm, ((g.fr _ _ _ o').2.2.1 j).symm⟩⟩
-variable {𝒢 : Set (GlobalChartModel C s K N)} {𝔱 : ShiftedBaseIndex D.n} {𝒜 : Set (GaussianRayAgreement w C s 3)}
+variable {𝒢 : Set (GlobalChartModel C s K N)} {𝔱 : RationalSubspace D.n} {𝒜 : Set (GaussianRayAgreement w C s 3)}
 theorem HasBoundedFrameCover.arithmetic_action_preserves_curve (A : HasBoundedFrameCover 𝒢 𝔱 𝒜) (scale2 : ValuationCompatible u w) (levelSubgroupEtaleReduction_holds : LatticeModel.LevelSubgroupEtaleReduction) (main_of_countable_algebraicClosure : universeConstructionInputs) (etale_reduction_holds : etaleLiftingProperty) (rep : boundedFrameRescaling) (symplecticMap : SpecializationCompatibility) (hS : MainAssembly2 S)
     (i : ∀ γ ∈ D.level2 3, Support2 Q (normProduct.queryKey γ.1)) {α : ℤ_[p]} (X : KernelTestBounds C S Q (u.j α)) {b} (hb : b ∈ 𝒜) {i₀ f₀} (c₀ : normProduct.ThetaRatioCoordinates b i₀ f₀)
     {e O} (ar : LocalModelGrowth u e O) {V : ValuationSubring ℂ} (l : O ≤ V.toSubring) {t : V.toSubring →+* ℂ} (finiteType_of_etale : fixesAlgebraics t)

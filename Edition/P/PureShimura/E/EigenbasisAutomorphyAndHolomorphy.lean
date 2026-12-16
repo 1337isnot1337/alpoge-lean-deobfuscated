@@ -11,7 +11,7 @@ noncomputable section
 namespace PureShimura2.ModPFrobenius.hSqLeCube
 open Matrix Complex Filter Topology PureShimura2.L PureShimura2.MatrixGroup PureShimura2.ModPFrobenius.IsIntegralAutomorph
 open normProduct (criterion_of_coordinate_denominators translateWitt)
-variable {D : Datum2} {𝔱 : ShiftedBaseIndex D.n} (ρ : firstRadius D 𝔱) {g : SquareMatrix D.n ℂ} {T : AuxiliaryBounds}
+variable {D : Datum2} {𝔱 : RationalSubspace D.n} (ρ : firstRadius D 𝔱) {g : SquareMatrix D.n ℂ} {T : AuxiliaryBounds}
 
 theorem det_eq_prod_eigen {ι : Type} [Fintype ι] {n : ℕ} (e : Module.Basis ι ℂ (Vec2 n ℂ)) {A : SquareMatrix n ℂ} {d : ι → ℂ}
     (h : ∀ i, A *ᵥ e i = d i • e i) : A.det = ∏ i, d i := by

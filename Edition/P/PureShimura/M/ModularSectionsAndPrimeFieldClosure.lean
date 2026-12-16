@@ -12,7 +12,7 @@ noncomputable section
 namespace PureShimura2.Lattice3.Reduction25
 open Matrix MvPowerSeries PureShimura2.MatrixGroup PureShimura2.ModPFrobenius
 open PureShimura2.MatrixGroup.AuxiliaryBounds hiding X ext
-open normProduct (Place2 IsBoundedIsogeny Eqv isAdaptedTripleBlock ContainsSpecialLinear2 queryKey criterion_of_coordinate_denominators translateWitt coprimeLevelSet inSomeLocalChart LocalAlgebraicChart Control UniformResiduesBelowDepth ResidueProductClosure commonUnitTranslate)
+open normProduct (Place2 IsBoundedIsogeny Eqv isAdaptedTripleBlock IsAdaptedSelfCentralizingSubspace queryKey criterion_of_coordinate_denominators translateWitt coprimeLevelSet inSomeLocalChart LocalAlgebraicChart Control UniformResiduesBelowDepth ResidueProductClosure commonUnitTranslate)
 open Filter Topology
 variable {D : Datum2} {C : D.ThetaFamilyData} {T T' : AuxiliaryBounds} {o : TorsionExponents T D} {m : T.termModel} {m' : T'.termModel} {M r p : ℕ} {Δ : Subgroup T.G} {x : T.X} {y : T'.X} {t : ℂˣ}
   {V : ValuationSubring ℂ}

@@ -105,10 +105,10 @@ theorem hcBound3 : ‖(2 : ℂ)⁻¹‖ ≤ 1 := by norm_num
 theorem hDivUpper : ‖(2 * I)⁻¹‖ ≤ 1 := by norm_num
 theorem hR5 : ‖(2 : ℝ)⁻¹‖ ≤ 1 := by norm_num
 theorem hTwoLe7 : ‖(2 : ℚ)⁻¹‖ ≤ 1 := by rw [← Rat.norm_cast_real]; norm_num
-theorem base_le_pow_of_two_le {B : ℝ} {R : ℕ} (hR : GrowthBounds.ContainsSpecialLinear2 R) (h : 2 ≤ B) : B ≤ B ^ R ∧ 2 ≤ B ^ R ∧ (R : ℝ) ≤ B ^ R :=
+theorem base_le_pow_of_two_le {B : ℝ} {R : ℕ} (hR : GrowthBounds.ScaleAtLeast65536 R) (h : 2 ≤ B) : B ≤ B ^ R ∧ 2 ≤ B ^ R ∧ (R : ℝ) ≤ B ^ R :=
   have a := le_self_pow₀ (one_le_two.trans h) (lt_of_lt_of_le (by norm_num) hR).ne'
   ⟨a, h.trans a, le_trans (by exact_mod_cast Nat.lt_two_pow_self.le) (pow_le_pow_left₀ zero_le_two h R)⟩
-theorem mul_le_tower_of_le_65536 {R c : ℕ} (hR : GrowthBounds.ContainsSpecialLinear2 R) (h : c ≤ 65536) : R * c ≤ GrowthBounds.E 1 R :=
+theorem mul_le_tower_of_le_65536 {R c : ℕ} (hR : GrowthBounds.ScaleAtLeast65536 R) (h : c ≤ 65536) : R * c ≤ GrowthBounds.E 1 R :=
   GrowthBounds.le_E_one_of_Le hR (GrowthBounds.Le.mul (GrowthBounds.Le.pairSub le_rfl) (GrowthBounds.Le.of_nat2 h))
 
 theorem polynomial_bound_statement_of_inputs (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (hSum8 : AnalyticUniformization.hLambdaBounds) (rho_inv_mul_rho : JacobiGroupLiftStatement) (base_ad_cube_mul_vec : MixedCoordinateStatement) : EffectiveLiftStatement := by
@@ -200,7 +200,7 @@ theorem exists_exponent_translated_height_bound (l1 : coefficientNorm2) (routing
   rw [up, a3 _ (isSymm_smul_one _)] at this ⊢
   exact H _ a1 lam B h1 h2 (upImagPosSemidef_of_mem this) h4
 
-theorem exists_bounded_symplectic_multiplier (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (hInput39 : ExplicitReducedMetricBounds) (g : ℕ) {c : ℝ} (hc : 0 < c) (R₀ : ℕ) (hR₀ : GrowthBounds.ContainsSpecialLinear2 R₀)
+theorem exists_bounded_symplectic_multiplier (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (hInput39 : ExplicitReducedMetricBounds) (g : ℕ) {c : ℝ} (hc : 0 < c) (R₀ : ℕ) (hR₀ : GrowthBounds.ScaleAtLeast65536 R₀)
     (hg₀ : g ≤ R₀) (hc₀ : c⁻¹ ≤ R₀) : ∃ K : ℝ, K ≤ GrowthBounds.E 3 R₀ ∧ 1 ≤ K ∧ ∀ τ ∈ siegelProof g,
     ∀ (γ : SubFamily g) (B : ℝ), 1 ≤ B → Control B (hcLe2 τ) → IsReduced3 c (act2 γ.1 τ) → Control (K * B) (repMatrix ℝ γ) := by
   obtain ⟨c', k₁, h', hInput39⟩ := hInput39 g c hc R₀ hR₀ hg₀ hc₀
@@ -312,7 +312,7 @@ theorem conjugated_element_height_bound (routing_lower_bound : GramDeterminantBo
   rw [(E τ h).1] at a2
   exact a2.trans (mul_le_mul_of_nonneg_right (by nlinarith) (quadratic_form_nonneg τ h _))
 
-theorem exists_exponent_dominating_expression (c₀ c₁ c₂ c₄ : ℕ) (C : ℝ) (R₀ : ℕ) (hR₀ : GrowthBounds.ContainsSpecialLinear2 R₀) (k₀ : c₀ ≤ R₀) (k₁ : c₁ ≤ R₀) (k₂ : c₂ ≤ R₀)
+theorem exists_exponent_dominating_expression (c₀ c₁ c₂ c₄ : ℕ) (C : ℝ) (R₀ : ℕ) (hR₀ : GrowthBounds.ScaleAtLeast65536 R₀) (k₀ : c₀ ≤ R₀) (k₁ : c₁ ≤ R₀) (k₂ : c₂ ≤ R₀)
     (k₄ : c₄ ≤ R₀) (h0 : 0 ≤ C) (hCLe23 : C ≤ R₀) : ∃ c : ℕ, c ≤ GrowthBounds.E 1 R₀ ∧ ∀ X Y : ℝ, 2 ≤ X →
     Y = c₂ * ((X + X ^ c₁) ^ c₀ + X * X ^ c₁ + 1) + 4 * (X ^ c₁ + 2 * X + 2) + C → 2 * (Y + Y ^ c₄) ≤ X ^ c := by
   have hB : BaseLowerBound 0 fun i : {X : ℝ // 2 ≤ X} => i.1 := fun i => ⟨i.2, Nat.cast_zero.trans_le (zero_le_two.trans i.2)⟩

@@ -11,9 +11,9 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace PureShimura2.LinearGroup
 open Matrix Module PureShimura2.L
-variable {n m : ℕ} {U U' V : ShiftedBaseIndex n}
+variable {n m : ℕ} {U U' V : RationalSubspace n}
 
-def hStab2 (U : ShiftedBaseIndex n) : Submodule firstCoordsSubmodule (Vec2 n firstCoordsSubmodule) where
+def hStab2 (U : RationalSubspace n) : Submodule firstCoordsSubmodule (Vec2 n firstCoordsSubmodule) where
   carrier := {y | ∀ φ : firstCoordsSubmodule →ₗ[ℚ] ℚ, φ ∘ y ∈ U}
   zero_mem' φ := (congrArg (· ∈ U) (funext fun _ => φ.map_zero)).mpr U.zero_mem
   add_mem' a b φ := (congrArg (· ∈ U) (funext fun _ => φ.map_add _ _)).mpr (U.add_mem (a φ) (b φ))
@@ -35,11 +35,11 @@ theorem baseChange_mono (h : U ≤ V) : hStab2 U ≤ hStab2 V := fun _ a φ => h
 theorem mem_baseChange_top (y : Vec2 n firstCoordsSubmodule) : y ∈ hStab2 ⊤ := fun _ => trivial
 theorem eq_zero_of_mem_baseChange_bot {y : Vec2 n firstCoordsSubmodule} (h : y ∈ hStab2 ⊥) : y = 0 := sector_and_auxiliary_inputs fun φ => (h φ).trans (funext fun _ => φ.map_zero.symm)
 theorem mem_baseChange_inf {y : Vec2 n firstCoordsSubmodule} (a : y ∈ hStab2 U) (b : y ∈ hStab2 V) : y ∈ hStab2 (U ⊓ V) := fun φ => ⟨a φ, b φ⟩
-theorem ratEmbed_mulVec_mem_baseChange {α : weights5 m n ℚ} {W : ShiftedBaseIndex m} (h : ∀ x ∈ U, α *ᵥ x ∈ W) {y : Vec2 n firstCoordsSubmodule} (a : y ∈ hStab2 U) : mul_le_shifted_ack_pow α *ᵥ y ∈ hStab2 W :=
+theorem ratEmbed_mulVec_mem_baseChange {α : weights5 m n ℚ} {W : RationalSubspace m} (h : ∀ x ∈ U, α *ᵥ x ∈ W) {y : Vec2 n firstCoordsSubmodule} (a : y ∈ hStab2 U) : mul_le_shifted_ack_pow α *ᵥ y ∈ hStab2 W :=
   fun φ => dual_comp_ratEmbed_mulVec φ α y ▸ h _ (a φ)
 theorem mulVec_dual_eq_zero {α : weights5 m n ℚ} {y : Vec2 n firstCoordsSubmodule} (h : mul_le_shifted_ack_pow α *ᵥ y = 0) (φ : firstCoordsSubmodule →ₗ[ℚ] ℚ) : α *ᵥ (φ ∘ y) = 0 := by
   rw [← dual_comp_ratEmbed_mulVec, h]; exact funext fun _ => φ.map_zero
-theorem proj (U : ShiftedBaseIndex n) : ∃ P : SquareMatrix n ℚ, (∀ x, P *ᵥ x ∈ U) ∧ ∀ x ∈ U, P *ᵥ x = x := by
+theorem proj (U : RationalSubspace n) : ∃ P : SquareMatrix n ℚ, (∀ x, P *ᵥ x ∈ U) ∧ ∀ x ∈ U, P *ᵥ x = x := by
   obtain ⟨f, h⟩ := U.subtype.exists_leftInverse_of_injective U.ker_subtype
   refine ⟨LinearMap.toMatrix' (U.subtype ∘ₗ f), fun x => ?_, fun x a => ?_⟩ <;> rw [← toLin'_apply, toLin'_toMatrix']
   exacts [(f x).2, congrArg Subtype.val (LinearMap.congr_fun h ⟨x, a⟩)]
@@ -52,14 +52,14 @@ theorem baseChange_le_of_generators {W : Submodule firstCoordsSubmodule (Vec2 n 
   exact W.smul_mem _ (h _ (p _))
 theorem natCast_smul_mem_iff {M : Type} [AddCommGroup M] [Module ℚ M] {W : Submodule ℚ M} {d : ℕ} (p : 0 < d) {x : M} :
     (d : ℚ) • x ∈ W ↔ x ∈ W := W.smul_mem_iff (Nat.cast_ne_zero.2 p.ne')
-theorem hStepLe3 {W : ShiftedBaseIndex n} (h : ∀ a, matrixCentralizer a ∈ U → matrixCentralizer a ∈ W) : U ≤ W := fun x a => by
+theorem hStepLe3 {W : RationalSubspace n} (h : ∀ a, matrixCentralizer a ∈ U → matrixCentralizer a ∈ W) : U ≤ W := fun x a => by
   obtain ⟨d, A, _, p, e, -⟩ := exists_common_denominator_vec x x
   exact (natCast_smul_mem_iff p).1 (e ▸ h A (e ▸ U.smul_mem _ a))
 theorem val_prod_le_add {g : weights5 m n firstCoordsSubmodule} {W : Submodule firstCoordsSubmodule (Vec2 m firstCoordsSubmodule)} (h : ∀ x ∈ U, g *ᵥ auxWidth x ∈ W) : ∀ y ∈ hStab2 U, g *ᵥ y ∈ W :=
   baseChange_le_of_generators (W := W.comap g.mulVecLin) h
 theorem mul_le' {g : weights5 m n firstCoordsSubmodule} {W : Submodule firstCoordsSubmodule (Vec2 m firstCoordsSubmodule)} (h : ∀ a, matrixCentralizer a ∈ U → g *ᵥ auxWidth (matrixCentralizer a) ∈ W) :
     ∀ y ∈ hStab2 U, g *ᵥ y ∈ W := val_prod_le_add (hStepLe3 (W := ((W.comap g.mulVecLin).restrictScalars ℚ).comap auxWidth) h)
-theorem exists_int_complement_projector (U : ShiftedBaseIndex n) : ∃ (d : ℕ) (Q : SquareMatrix n ℤ), 0 < d ∧ (∀ x ∈ U, queryKey Q *ᵥ x = 0) ∧ ∀ x, (d : ℚ) • x - queryKey Q *ᵥ x ∈ U := by
+theorem exists_int_complement_projector (U : RationalSubspace n) : ∃ (d : ℕ) (Q : SquareMatrix n ℤ), 0 < d ∧ (∀ x ∈ U, queryKey Q *ᵥ x = 0) ∧ ∀ x, (d : ℚ) • x - queryKey Q *ᵥ x ∈ U := by
   obtain ⟨P, p, q⟩ := proj U
   obtain ⟨d, Q, _, a, e, -⟩ := exists_common_denominator_matrix (1 - P) 1
   refine ⟨d, Q, a, fun x b => ?_, fun x => ?_⟩ <;> rw [e, smul_mulVec, sub_mulVec, one_mulVec]

@@ -21,7 +21,7 @@ theorem adjoin_eq_ev {σ : CoordinateFamily g} (h : σ ∈ siegelProof g) (hyPol
     (extendModuli σ)⁻¹ * Wᵀ * extendModuli σ = hcLe2 σ * W * hcLe2 σ := ext_iff_trace_mul_right.2 fun Y => by
   rw [← Siegel2.hErrorNonneg2.T.adjoin_eq_ev complex_structure_properties h s, ← trace_transpose (Yᵀ * _)]
   simp only [transpose_mul, transpose_transpose, hyPolar, mul_assoc]
-theorem pow_bound_le_counting_bound (exists_lower_bound_of_four_places : Siegel2.ExplicitReducedMetricBounds) (hFrame7 : Siegel2.ExplicitIntegerTraceBound) (b : GrowthBounds.ContainsSpecialLinear2 R) (gatherAt : SiegelReductionBound g R) (hgLeR : g ≤ R) : ∀ σ ∈ siegelProof g, ∃ δ : Siegel2.SubFamily g,
+theorem pow_bound_le_counting_bound (exists_lower_bound_of_four_places : Siegel2.ExplicitReducedMetricBounds) (hFrame7 : Siegel2.ExplicitIntegerTraceBound) (b : GrowthBounds.ScaleAtLeast65536 R) (gatherAt : SiegelReductionBound g R) (hgLeR : g ≤ R) : ∀ σ ∈ siegelProof g, ∃ δ : Siegel2.SubFamily g,
     ∀ (ι : Type) (A : ι → MatrixFamily g ℤ) (ν : ℝ), 0 < ν → (∀ u, IsInfinitesimallySymplectic (intMatrixToReal2 (A u)) ∧ digitIndex (hcLe2 σ) (intMatrixToReal2 (A u)) ≤ ν ∧
       hcLe2 σ * intMatrixToReal2 (A u) * hcLe2 σ ∈ Submodule.span ℝ (Set.range fun u => intMatrixToReal2 (A u))) →
         ∀ u i j, |((δ.1 * A u * δ⁻¹.1) i j : ℝ)| ≤ E 7 R * ν := fun σ hσ => by

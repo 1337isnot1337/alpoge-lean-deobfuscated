@@ -171,7 +171,7 @@ theorem assembly_of_inputs (closureRules : ComplexDegreeClosureRules) (netParams
     ((GrowthBounds.E_mono_index (by norm_num) M).trans hFiniteType.1) hFiniteType.2
   obtain ⟨F, f1, f2⟩ := exists_finset_same_zero_locus (Set.range f)
   obtain ⟨F', hFSub, hFCard⟩ := exists_finset_same_zero_locus (Set.range Q)
-  have hContainsSL : GrowthBounds.ContainsSpecialLinear2 (E 8 R) := (lv.large_level.mono ((GrowthBounds.le_E 95 M).trans hFiniteType.1)).E 8
+  have hContainsSL : GrowthBounds.ScaleAtLeast65536 (E 8 R) := (lv.large_level.mono ((GrowthBounds.le_E 95 M).trans hFiniteType.1)).E 8
   have hE8LeE9 : E 8 R ≤ E 9 R := GrowthBounds.E_mono_index (by norm_num) R
   generalize E 8 R = b at c1 c2 hLowerBound hC8Le hContainsSL hE8LeE9
   generalize E 9 R = b' at hc hE8LeE9

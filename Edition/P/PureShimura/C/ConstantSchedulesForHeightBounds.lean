@@ -137,26 +137,26 @@ theorem rowSchedule_fr_of_core {e n c c' : ℕ} (core : PureShimuraBounds2.Sched
     rw [pow_mul]; gcongr
   exact ⟨∏ o, d o, Finset.prod_ne_zero_iff.2 fun o _ => d0 o, CramerKernelSpan.mono (CramerKernelSpan.abelianProd _ d _ fun o _ => d1 o) (by simpa using this),
     Le.mono (heightLe_prod_option ((nz ω).2 mω) rfl d1 d2) this⟩
-theorem primrec_bound_fr_composite {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ContainsSpecialLinear2 level10) {e r c : ℕ} (_ : e ≤ level10) (_ : r ≤ level10) (_ : c ≤ PureShimuraBounds2.A 5 level10) : PureShimuraBounds2.Schedule.PolynomialGrowth2 (PureShimuraBounds2.A 40 level10) fun x => x * rowSchedule e r c (x * (x * x + x * x)) := by
+theorem primrec_bound_fr_composite {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 level10) {e r c : ℕ} (_ : e ≤ level10) (_ : r ≤ level10) (_ : c ≤ PureShimuraBounds2.A 5 level10) : PureShimuraBounds2.Schedule.PolynomialGrowth2 (PureShimuraBounds2.A 40 level10) fun x => x * rowSchedule e r c (x * (x * x + x * x)) := by
   simp only [rowSchedule, inducedMap, b1, specializationGrowthFactor]
   repeat' first | (with_reducible first | apply PureShimuraBounds2.Schedule.growth_add2 hContainsSL | apply PureShimuraBounds2.Schedule.pm hContainsSL | apply PureShimuraBounds2.Schedule.scale2 hContainsSL | exact PureShimuraBounds2.Schedule.growth_id hContainsSL | exact PureShimuraBounds2.Schedule.weight_polynomial_matrix_bound hContainsSL | exact PureShimuraBounds2.Schedule.two_pow_mono hContainsSL | apply PureShimuraBounds2.Schedule.growth_const2 hContainsSL | apply PureShimuraBounds2.Setup6.toPoint2 hContainsSL) | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_›
-theorem exists_fr_constant_bound {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ContainsSpecialLinear2 level10) {e n : ℕ} (a : e ≤ level10) (b : n ≤ level10) : ∃ c ≤ PureShimuraBounds2.A 41 level10, PureShimuraBounds2.Schedule.rowSchedule (fun h : EmbeddingValuationEquidistribution => h e n) c :=
+theorem exists_fr_constant_bound {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 level10) {e n : ℕ} (a : e ≤ level10) (b : n ≤ level10) : ∃ c ≤ PureShimuraBounds2.A 41 level10, PureShimuraBounds2.Schedule.rowSchedule (fun h : EmbeddingValuationEquidistribution => h e n) c :=
   let ⟨c, l, h⟩ := lattice_kernel_generators_bound hContainsSL a
   ⟨_, PureShimuraBounds2.Setup6.segmentProfile hContainsSL (PureShimuraBounds2.Setup6.constantLift hContainsSL (by decide)) le_rfl, rowSchedule_fr_of_core (rowSchedule_core_of_family e c h) fun _ t => primrec_bound_fr_composite hContainsSL a (t.trans b) l⟩
 end PureShimura2.hLtMulDivSucc.H.F
 namespace PureShimura2.hLtMulDivSucc.H.F
 open MvPolynomial W W.Closure4 A V K
 open Siegel2.F (AlgNumbers)
-theorem exists_chart_constant_bound {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ContainsSpecialLinear2 level10) (model_chart_reduction_bridge_holds : ModelChartReductionBridge) {n : ℕ} (_ : n ≤ level10) : ∃ c ≤ PureShimuraBounds2.A 5 level10, PureShimuraBounds2.Schedule.rowSchedule (fun h : ChartIntegralityStatement => h n) c := ⟨1 + n ^ 2 + n + n * n + 1, by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift hContainsSL (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad hContainsSL | apply PureShimuraBounds2.Setup6.segmentProfile hContainsSL | apply PureShimuraBounds2.Setup6.scale2 hContainsSL | apply PureShimuraBounds2.Setup6.toPoint2 hContainsSL, fun D r M w z Δ hn hM E A M' k a y hYCondition M0 d f v => by
+theorem exists_chart_constant_bound {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 level10) (model_chart_reduction_bridge_holds : ModelChartReductionBridge) {n : ℕ} (_ : n ≤ level10) : ∃ c ≤ PureShimuraBounds2.A 5 level10, PureShimuraBounds2.Schedule.rowSchedule (fun h : ChartIntegralityStatement => h n) c := ⟨1 + n ^ 2 + n + n * n + 1, by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift hContainsSL (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad hContainsSL | apply PureShimuraBounds2.Setup6.segmentProfile hContainsSL | apply PureShimuraBounds2.Setup6.scale2 hContainsSL | apply PureShimuraBounds2.Setup6.toPoint2 hContainsSL, fun D r M w z Δ hn hM E A M' k a y hYCondition M0 d f v => by
   obtain ⟨β, hβ⟩ := (model_chart_reduction_bridge_holds D).1
   obtain ⟨cd, c⟩ := ex model_chart_reduction_bridge_holds hβ
   have S : depth4 M' w z (optionWeights k) (fun y (o : Option _) => o.elim (a y) (z y)) some := ⟨fun o => by
     cases o; exacts [f, (mul_one w).symm ▸ homogeneous_of_dvd_level (E.coordForm _) d], fun _ => rfl, fun _ _ => rfl⟩
   obtain ⟨m, l, H, h1, -, h2, -⟩ := c.squareZeroMap E S (indexWeight E M0 E.pos.2.2.2.1 S.coordForm le_rfl) (subalgebra_eq_top_of_generators2 E M0 S hYCondition) (k := k) (isWeightedHomogeneous_X ℂ _ none)
   refine coordinate_height_transfer h1 (by simpa only [eval_X, Option.elim_none] using h2) v ((Nat.mul_le_mul_right _ l).trans ?_)
-  have h1 : expTwoPiIDeriv D ≤ n := (Nat.div_le_self _ _).trans ((Matrix.rank_le_width _).trans hn)
+  have h1 : domainComplexDimension D ≤ n := (Nat.div_le_self _ _).trans ((Matrix.rank_le_width _).trans hn)
   have h2 := E.pos.2.2.2.2
-  generalize expTwoPiIDeriv D = e at h1 ⊢
+  generalize domainComplexDimension D = e at h1 ⊢
   have p : ∀ {a i j}, a ≤ Δ + M' + k + 2 → i ≤ j → a ^ i ≤ (Δ + M' + k + 2) ^ j := fun a b =>
     (Nat.pow_le_pow_left a _).trans (Nat.pow_le_pow_right (by omega) b)
   simp only [pow_add, pow_one, pow_mul]
@@ -309,10 +309,10 @@ theorem local_to_global_schedule {e n c c' : ℕ} (h1 : PureShimuraBounds2.Sched
     rintro (_ | ⟨i, l | l⟩)
     exacts [by simpa using t', (norm_coeff_ratio_le (rootPolynomial_coeff_zero_ne_zero (n0 i)) ((natDegree_restrict_le_totalDegree i).trans (n1 i)) φ (k i) _).trans t,
       (congrArg (‖φ ·‖) (hDivSubSwap _ i l)).trans_le (by rw [map_neg, norm_neg]; exact (k i _ (hRootMem7 i l)).trans t')]
-theorem primrec_bound_local_global {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ContainsSpecialLinear2 level10) {e c : ℕ} (_ : e ≤ level10) (_ : c ≤ PureShimuraBounds2.A 42 level10) : PureShimuraBounds2.Schedule.PolynomialGrowth2 (PureShimuraBounds2.A 60 level10) fun x => x ^ e * ((e + 1) * (x + 2) * x + (e + 1) * (x + 2) * x + 2) ^ c +
+theorem primrec_bound_local_global {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 level10) {e c : ℕ} (_ : e ≤ level10) (_ : c ≤ PureShimuraBounds2.A 42 level10) : PureShimuraBounds2.Schedule.PolynomialGrowth2 (PureShimuraBounds2.A 60 level10) fun x => x ^ e * ((e + 1) * (x + 2) * x + (e + 1) * (x + 2) * x + 2) ^ c +
       ((e + 1) * (x + 2) * x + (e + 1) * (x + 2) * x + 2) ^ c + (e * x + 1) * x := by
   repeat' first | (with_reducible first | apply PureShimuraBounds2.Schedule.growth_add2 hContainsSL | apply PureShimuraBounds2.Schedule.pm hContainsSL | apply PureShimuraBounds2.Schedule.scale2 hContainsSL | exact PureShimuraBounds2.Schedule.growth_id hContainsSL | exact PureShimuraBounds2.Schedule.weight_polynomial_matrix_bound hContainsSL | exact PureShimuraBounds2.Schedule.two_pow_mono hContainsSL | apply PureShimuraBounds2.Schedule.growth_const2 hContainsSL | apply PureShimuraBounds2.Setup6.toPoint2 hContainsSL) | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_›
-theorem exists_local_global_constant {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ContainsSpecialLinear2 level10) {e n : ℕ} (a : e ≤ level10) (b : n ≤ level10) : ∃ c ≤ PureShimuraBounds2.A 60 level10, PureShimuraBounds2.Schedule.rowSchedule (fun h : IntegralScalingExists => h e n) c :=
+theorem exists_local_global_constant {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 level10) {e n : ℕ} (a : e ≤ level10) (b : n ≤ level10) : ∃ c ≤ PureShimuraBounds2.A 60 level10, PureShimuraBounds2.Schedule.rowSchedule (fun h : IntegralScalingExists => h e n) c :=
   let ⟨c, l, h⟩ := F.exists_fr_constant_bound (PureShimuraBounds2.Setup6.hundred_le_lam (j := 1) hContainsSL) (PureShimuraBounds2.Setup6.standardProductBasis a) (PureShimuraBounds2.Setup6.ad (j := 0) hContainsSL b a)
   ⟨_, le_rfl, local_to_global_schedule (integral_multiple_schedule e n c h) (primrec_bound_local_global hContainsSL a (l.trans_eq PureShimuraBounds2.Setup6.A_comp_eq_add))⟩
 end PureShimura2.hLtMulDivSucc.H.Y
@@ -361,9 +361,9 @@ theorem dual_bound_of_schedules {e c c₁ c₂ : ℕ} (ar : PureShimuraBounds2.S
   have hQLe19 : (Q : ℝ) ≤ Q + Q₁ := le_add_of_nonneg_right Q₁.cast_nonneg
   push_cast
   gcongr
-theorem primrec_bound_dual {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ContainsSpecialLinear2 level10) {e c₁ c₂ : ℕ} (_ : e ≤ level10) (_ : c₁ ≤ PureShimuraBounds2.A 3 level10) (_ : c₂ ≤ PureShimuraBounds2.A 3 level10) : PureShimuraBounds2.Schedule.PolynomialGrowth2 (PureShimuraBounds2.A 20 level10) fun x => e.factorial * (((x + 2) ^ c₂ + 2 * (e * (e * x)) + 2) ^ c₁) ^ e := by
+theorem primrec_bound_dual {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 level10) {e c₁ c₂ : ℕ} (_ : e ≤ level10) (_ : c₁ ≤ PureShimuraBounds2.A 3 level10) (_ : c₂ ≤ PureShimuraBounds2.A 3 level10) : PureShimuraBounds2.Schedule.PolynomialGrowth2 (PureShimuraBounds2.A 20 level10) fun x => e.factorial * (((x + 2) ^ c₂ + 2 * (e * (e * x)) + 2) ^ c₁) ^ e := by
   repeat' first | (with_reducible first | apply PureShimuraBounds2.Schedule.growth_add2 hContainsSL | apply PureShimuraBounds2.Schedule.pm hContainsSL | apply PureShimuraBounds2.Schedule.scale2 hContainsSL | exact PureShimuraBounds2.Schedule.growth_id hContainsSL | exact PureShimuraBounds2.Schedule.weight_polynomial_matrix_bound hContainsSL | exact PureShimuraBounds2.Schedule.two_pow_mono hContainsSL | apply PureShimuraBounds2.Schedule.growth_const2 hContainsSL | apply PureShimuraBounds2.Setup6.toPoint2 hContainsSL) | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_›
-theorem exists_dual_constant_bound {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ContainsSpecialLinear2 level10) (tb : zeroTubeVolumeBound) {e : ℕ} (a : e ≤ level10) : ∃ c ≤ PureShimuraBounds2.A 20 level10, PeriodTranscendenceBound e c :=
+theorem exists_dual_constant_bound {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 level10) (tb : zeroTubeVolumeBound) {e : ℕ} (a : e ≤ level10) : ∃ c ≤ PureShimuraBounds2.A 20 level10, PeriodTranscendenceBound e c :=
   let ⟨_, l, h⟩ := LogDerivativeHeights.log_deriv_height_constant_le_A3 hContainsSL tb a
   let ⟨_, l', h'⟩ := AlgebraicTransitivity.alg_transitivity_constant_le_A3 hContainsSL a
   ⟨_, le_rfl, dual_bound_of_schedules h h' (primrec_bound_dual hContainsSL a l l')⟩

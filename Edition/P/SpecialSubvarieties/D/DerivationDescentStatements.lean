@@ -12,7 +12,7 @@ noncomputable section
 namespace ZilberPink3.matrixTracedHeight
 open Matrix Complex Siegel2 MixedShimura2 Filter Topology
 open MvPolynomial (aeval)
-open GrowthBounds (ContainsSpecialLinear2 E slotDegree)
+open GrowthBounds (ScaleAtLeast65536 E slotDegree)
 open MixedShimura2.Special2 (ComplexSubfield ht logRootDiscriminant2 LaurentPoly weights5 eq_zero_of_posDef_conj derivation_div_self_sub two_pow_d_le_D)
 open MixedShimura2.Special2.ResidueBox
 open ZilberPink3.H (BoundedDyadicPoly permutationTags)
@@ -22,7 +22,7 @@ def LocalModelGrowth {γ ν : Type} [Fintype ν] (Y : ℕ) (κ : γ → ℂ) (x 
 def realPeriodCoords {ι σ F : Type} [Field F] (y : ι → F) (I : σ → ι) (P : ι → MvPolynomial (Option σ) ℤ) (s : σ) (j : ι) : F :=
   -aeval (y ∘ extendIndex I j) (MvPolynomial.pderiv (some s) (P j)) / aeval (y ∘ extendIndex I j) (MvPolynomial.pderiv none (P j))
 def PrimeToPTorsionGeneration : Prop := ∀ (ι σ F : Type) [Fintype ι] [Fintype σ] [Field F] [CharZero F] (Y Z : ℕ) (z : ι → F) (I : σ → ι) P,
-  LocalAlgebraicChart Y Z z I P → ContainsSpecialLinear2 Y → Fintype.card ι ≤ Y → slotDegree 20 Y ≤ Z → ∃ q : Set (MvPolynomial ι ℤ), (∀ f ∈ q, aeval z f = 0) ∧
+  LocalAlgebraicChart Y Z z I P → ScaleAtLeast65536 Y → Fintype.card ι ≤ Y → slotDegree 20 Y ≤ Z → ∃ q : Set (MvPolynomial ι ℤ), (∀ f ∈ q, aeval z f = 0) ∧
     (∀ f, Condition Y f → aeval z f = 0 → f ∈ q) ∧ (∀ 𝒟, (∀ j, coordWeight MvPolynomial.X 𝒟 (MvPolynomial.rename (extendIndex I j) (P j)) ∈ q) →
       ∀ f ∈ q, coordWeight MvPolynomial.X 𝒟 f ∈ q) ∧ ∀ s, ∀ f ∈ q, ∃ f' ∈ q, ∀ (K : Type) [Field K] (y : ι → K),
       (∀ j, aeval (y ∘ extendIndex I j) (MvPolynomial.pderiv none (P j)) ≠ 0) →
@@ -75,7 +75,7 @@ def IsCompatibleTangentLift (v : D.tailIndices → k) (Δ : CoordinateFamily (g 
   ∀ χ, (D.logarithmicCoordinate v (c, χ) : ℂ) = ∑ o, D.e χ o * correctedThetaLogDeriv M D.T Δ (c.1 o) o 0 0
 def IsBoundedChart (v : AbsoluteValue k ℝ) (c : NonvanishingCoordinateChoice M D.T) : Prop := ∀ p, v (D.x (c, .inl p)) ≤ 1
 structure withinBounds (N : ℕ) : Prop where
-  hundred_le_lam : ContainsSpecialLinear2 N
+  hundred_le_lam : ScaleAtLeast65536 N
   card : 2 * Fintype.card D.tailIndices + Fintype.card (α ⊕ FlowVariable g r M X) ≤ N
   mem : D.T ∈ siegelBlockMatrices g r
   ζ : (D.ζ : ℂ) = Special2.seq2 M

@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hwLe.natSmulCancels
 open Matrix PureShimura2.MatrixGroup PureShimura2.Lattice3 PureShimura2.L
-open normProduct (Place2 IsBoundedIsogeny Eqv ContainsSpecialLinear2 queryKey criterion_of_coordinate_denominators translateWitt DiagonalTorsion)
+open normProduct (Place2 IsBoundedIsogeny Eqv IsAdaptedSelfCentralizingSubspace queryKey criterion_of_coordinate_denominators translateWitt DiagonalTorsion)
 open PureShimura2.ModPFrobenius
 
 section
@@ -102,7 +102,7 @@ theorem exists_small_nondegenerate_subspace {n p : ℕ} [Fact p.Prime] {F : Type
       show (ω - t • 1) *ᵥ x = 0 from hx, zero_dotProduct]
   · exact funext fun j => ι.injective (by simpa [sub_mulVec, smul_mulVec, sub_eq_zero] using congrFun q j)
 
-variable {D : Datum2} {𝔱 : ShiftedBaseIndex D.n} {ρ : firstRadius D 𝔱} {p M d : ℕ} {v : Place2 p} {σ : Fin ρ.r} {β β' δ : SquareMatrix D.n ℚ} {γ : IntGL D.n}
+variable {D : Datum2} {𝔱 : RationalSubspace D.n} {ρ : firstRadius D 𝔱} {p M d : ℕ} {v : Place2 p} {σ : Fin ρ.r} {β β' δ : SquareMatrix D.n ℚ} {γ : IntGL D.n}
 theorem killing_transpose_of_commutes {R : Type} [CommRing R] {z : SquareMatrix D.n R} (h : ∀ t, z * ad D.L R t = ad D.L R t * z) : zᵀ * killingMatrix2 D.L R = killingMatrix2 D.L R * z := by
   have e : ∀ t, ad D.L R (z *ᵥ t) = z * ad D.L R t := fun t => ext_iff_mulVec.2 fun w => by
     rw [ad_mul_vec_antisymm, mulVec_mulVec, ← h, ← mulVec_mulVec, ← mulVec_mulVec, ad_mul_vec_antisymm t, mulVec_neg]

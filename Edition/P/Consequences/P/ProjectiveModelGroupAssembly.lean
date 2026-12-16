@@ -26,7 +26,7 @@ theorem projModel_group_law_holds : CotangentRealizationReduction := by
       glue := fun L _ _ x y hxy _ a b b' hb hb' => by
         rw [← CotangentRealizationReduction.normalized_sum_eq_logValue (hhom a b) (hMSpec a b) hb,
           ← CotangentRealizationReduction.normalized_sum_eq_logValue (hhom a b') (hMSpec a b') hb']
-        exact CotangentRealizationReduction.exists_pow_eval_lower_bound T hρ hT hCSpec hxy hb hb' a }
+        exact CotangentRealizationReduction.normalized_sum_eq_on_overlap T hρ hT hCSpec hxy hb hb' a }
   have hΛ : ∀ b, ω.Λ b = ∅ := fun _ => rfl
   let E : ∀ (L : Type) [Field L] [Algebra k L], T.CoordinateFamily L ≃ ω.RationalPoint2 L := fun L _ _ =>
     CotangentRealizationReduction.pointsEquiv T hρ hΛ hT

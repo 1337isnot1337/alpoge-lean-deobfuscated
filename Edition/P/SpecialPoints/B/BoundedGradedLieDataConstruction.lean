@@ -16,7 +16,7 @@ open hCoordBounds.coordDiff (bracket_morphism_iff_ad mul_diagonal_comm_iff)
 open Transfer4 (WeightedLieData)
 variable {R b : ℕ}
 
-theorem bounded_graded_data_of_weights {s : normProduct.GradedPairingData} {l} {H : WeightedLieData s.N l} {μ} (d : s.L = H.L ∧ Std H ∧ ∀ i, ((s.w i : ℕ) : ℤ) = 1 - H.wt i ⬝ᵥ μ) (hR : ContainsSpecialLinear2 R)
+theorem bounded_graded_data_of_weights {s : normProduct.GradedPairingData} {l} {H : WeightedLieData s.N l} {μ} (d : s.L = H.L ∧ Std H ∧ ∀ i, ((s.w i : ℕ) : ℤ) = 1 - H.wt i ⬝ᵥ μ) (hR : ScaleAtLeast65536 R)
     (sz : Sc R H.L) (e : PowerOfTwoConstraints R 6 ≤ b) : ∃ 𝒬, C.BoundedGradedLieData b s H μ 𝒬 := by
   have σ := d.2.1
   have h := ninety_nine_le_of_large hR
@@ -54,7 +54,7 @@ theorem bounded_graded_data_of_weights {s : normProduct.GradedPairingData} {l} {
   obtain ⟨hUCondition, u4⟩ := mem_top_and_level_of_mem_kernel ⊤ u u1
   rw [mul_one, one_mul] at hUMulBound
   exact ⟨u, ((sep u).1 hUCondition).1, (w u).2 u4, ((sep u).1 hUCondition).2, (congrArg (· * g) hUMulBound.symm).trans (by rw [mul_assoc, mul_eq_one_comm.1 g2, mul_one])⟩
-theorem exists_bounded_graded_lie_model (o : RectangleKernelExistence) (D : Datum2) (hR : ContainsSpecialLinear2 R) (c : D.n ≤ R) (e : A 1 R ≤ b) :
+theorem exists_bounded_graded_lie_model (o : RectangleKernelExistence) (D : Datum2) (hR : ScaleAtLeast65536 R) (c : D.n ≤ R) (e : A 1 R ≤ b) :
     ∃ (s : normProduct.GradedPairingData) (l : ℕ) (H : WeightedLieData s.N l), ∃ ν 𝒬 E₀, C.BoundedGradedLieData b s H ν 𝒬 ∧ CompatibleData D s E₀ := by
   obtain ⟨s, l, H, ν, -, E, ⟨⟨d1, σ, d2⟩, -⟩, hESpec, ⟨f1, f2, hFamilyBound, hFamilyConstraint, hFamilySpec⟩, hOutputBound⟩ := o D
   have h := ninety_nine_le_of_large hR

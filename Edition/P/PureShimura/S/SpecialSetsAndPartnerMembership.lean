@@ -15,7 +15,7 @@ variable {D : Datum2} {Γ : Subgroup (IntGL D.n)}
 theorem rat_conj_mem_partner {n : ℕ} (L : LieLattice2 n) (P) (α : SquareMatrix n ℚ) (h : ∀ x, α * ad L ℚ x = ad L ℚ (α *ᵥ x) * α) :
     α.map (Rat.cast : ℚ → ℝ) *ᵥ P ∈ imagePointsOfMorphisms L L P :=
   ⟨⊤, α, ⟨fun _ _ _ _ => trivial, PureShimura2.L.mem_realSpan_top⟩, fun x _ y _ => by rw [mulVec_mulVec, h, mulVec_mulVec], rfl⟩
-theorem finite_bounded_generated_subspaces (n N : ℕ) : {U : ShiftedBaseIndex n | Small2 U N}.Finite :=
+theorem finite_bounded_generated_subspaces (n N : ℕ) : {U : RationalSubspace n | Small2 U N}.Finite :=
   (((finite_Icc (fun _ => -(N : ℤ)) fun _ => (N : ℤ)).image (matrixCentralizer (n := n))).finite_subsets.image (Submodule.span ℚ)).subset
     fun U u => ⟨{x ∈ U | ∃ a : Fin n → ℤ, (x = fun i => (a i : ℚ)) ∧ ∀ i, |a i| ≤ N}, fun _ ⟨_, a, e, b⟩ =>
       ⟨a, ⟨fun i => (abs_le.1 (b i)).1, fun i => (abs_le.1 (b i)).2⟩, e.symm⟩,
@@ -33,7 +33,7 @@ theorem exists_degree_one_witness (v : Environment) (formChar : HasFrameModularF
     fun i j => IntermediateField.algebraMap_mem _ (⟨_, Subfield.subset_closure (Finset.mem_image_of_mem _ (Finset.mem_univ (j, i)))⟩ :
       Subfield.closure _)⟩⟩
 theorem special_point_mem_partner {y} (h : D.IsSpecialPoint y) {m : ℕ} (L' : LieLattice2 m) (P) : y ∈ graphSpecialPoints D.L L' P := by
-  refine ⟨(⊤ : ShiftedBaseIndex m).prod (D.partner y), fun a u b w => ⟨trivial, (L.admissible_minimal_subspace h.1).2.1 _ u.2 _ w.2⟩, ?_, fun b u =>
+  refine ⟨(⊤ : RationalSubspace m).prod (D.partner y), fun a u b w => ⟨trivial, (L.admissible_minimal_subspace h.1).2.1 _ u.2 _ w.2⟩, ?_, fun b u =>
     L.bracket_mem_of_generators (W := ⊥) (fun a i z j => reduce_bot2.le (L.cast_mem_realSpan (h.2.le (Submodule.subset_span ⟨a, i, z, j, rfl⟩)))) y
       (L.admissible_minimal_subspace h.1).2.2 _ (L.cast_mem_realSpan u.2)⟩
   rw [show (P, y) = (P, 0) + (0, y) by simp]

@@ -26,27 +26,27 @@ def DenseTransverseLinearMaps : Prop := ∀ (e r : ℕ) (Ω : Set (Fin e → ℂ
   Dense {c : Fin e → Fin r → ℂ | ∀ v ∈ Ω, z v ≠ 0 → of c *ᵥ z v = 0 → ∀ ξ, of c *ᵥ fderiv ℂ z v ξ = 0 → ξ = 0}
 
 section
-variable (D : Datum2) (β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ)
-def SampleDomain : Set (Fin (expTwoPiIDeriv D) → ℂ) := {v | ∑ i, v i • β i ∈ D.co D.y₀ '' D.X}
-def point2 (v : Fin (expTwoPiIDeriv D) → ℂ) : Vec2 D.n ℝ := Function.invFunOn (D.co D.y₀) D.X (∑ i, v i • β i)
-def IsGoodSection (M w : ℕ) (s : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D + 1) → ℂ) (𝔇 : MvPolynomial (Fin (expTwoPiIDeriv D + 1)) ℂ) (h : Vec2 D.n ℝ → ℂ) : Prop := ExpansionTermIndex D β ∧
-  (∃ m, D.IsAutomorphicForm M m h ∧ m + (w * (expTwoPiIDeriv D + 1) + 1) = w * 𝔇.totalDegree) ∧ ∀ y ∈ D.X, eval (s y) 𝔇 = h y * local_constancy_of_analytic_ring D β s y
+variable (D : Datum2) (β : Fin (domainComplexDimension D) → Vec2 D.n ℂ)
+def SampleDomain : Set (Fin (domainComplexDimension D) → ℂ) := {v | ∑ i, v i • β i ∈ D.co D.y₀ '' D.X}
+def point2 (v : Fin (domainComplexDimension D) → ℂ) : Vec2 D.n ℝ := Function.invFunOn (D.co D.y₀) D.X (∑ i, v i • β i)
+def IsGoodSection (M w : ℕ) (s : Vec2 D.n ℝ → Fin (domainComplexDimension D + 1) → ℂ) (𝔇 : MvPolynomial (Fin (domainComplexDimension D + 1)) ℂ) (h : Vec2 D.n ℝ → ℂ) : Prop := ExpansionTermIndex D β ∧
+  (∃ m, D.IsAutomorphicForm M m h ∧ m + (w * (domainComplexDimension D + 1) + 1) = w * 𝔇.totalDegree) ∧ ∀ y ∈ D.X, eval (s y) 𝔇 = h y * local_constancy_of_analytic_ring D β s y
 end
 def ModelChartReductionBridge : Prop := ∀ D : Datum2, (∃ β, ExpansionTermIndex D β) ∧ Set.InjOn (D.co D.y₀) D.X ∧ ∀ β, ExpansionTermIndex D β → IsOpen (SampleDomain D β) ∧ Convex ℝ (SampleDomain D β) ∧
   Bornology.IsBounded (SampleDomain D β) ∧ ContinuousOn (point2 D β) (SampleDomain D β) ∧
-    ∃ cd : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D) → ℂ, ContinuousOn cd D.X ∧ ∀ y ∈ D.X, ∑ i, cd y i • β i = D.co D.y₀ y
-def ChartBallJacobianDetBound : Prop := ∀ (D : Datum2) β, ExpansionTermIndex D β → ∃ C : ℝ, ∀ φ : (Fin (expTwoPiIDeriv D) → ℂ) → Fin (expTwoPiIDeriv D) → ℂ,
+    ∃ cd : Vec2 D.n ℝ → Fin (domainComplexDimension D) → ℂ, ContinuousOn cd D.X ∧ ∀ y ∈ D.X, ∑ i, cd y i • β i = D.co D.y₀ y
+def ChartBallJacobianDetBound : Prop := ∀ (D : Datum2) β, ExpansionTermIndex D β → ∃ C : ℝ, ∀ φ : (Fin (domainComplexDimension D) → ℂ) → Fin (domainComplexDimension D) → ℂ,
   DifferentiableOn ℂ φ (Metric.ball 0 1) → Set.MapsTo φ (Metric.ball 0 1) (SampleDomain D β) →
     ‖(fderiv ℂ φ 0).det‖ ^ 2 ≤ C * blockMinGram D (point2 D β (φ 0))
 def existsUnitJacobianMinor : Prop := ∀ (D D' : Datum2) α (N : ℕ) β β', D'.EquivariantBasisChanges D α → (∀ i k, (α i k).den ∣ N) → 0 < N → ExpansionTermIndex D β → ExpansionTermIndex D' β' →
-  Set.SurjOn (reindexRat α) D'.X D.X ∧ ∃ (h : expTwoPiIDeriv D' = expTwoPiIDeriv D) (J : Vec2 D'.n ℝ → Matrix (Fin (expTwoPiIDeriv D')) (Fin (expTwoPiIDeriv D')) ℂ),
+  Set.SurjOn (reindexRat α) D'.X D.X ∧ ∃ (h : domainComplexDimension D' = domainComplexDimension D) (J : Vec2 D'.n ℝ → Matrix (Fin (domainComplexDimension D')) (Fin (domainComplexDimension D')) ℂ),
     (∀ y ∈ D'.X, (J y).det ≠ 0) ∧ D'.IsHolomorphicAtIdentity (fun y => (J y).det) ∧ (∀ f, D.IsHolomorphicAtIdentity f → D'.IsHolomorphicAtIdentity (fun x => f (reindexRat α x)) ∧ ∀ y ∈ D'.X, ∀ i,
       posDef_succ_smul_sub_of_form_le D' (β' i) (fun x => f (reindexRat α x)) y = ∑ k, J y i k * posDef_succ_smul_sub_of_form_le D (β (k.cast h)) f (reindexRat α y)) ∧ ∀ M k f, D.IsAutomorphicForm M k f →
         D'.IsAutomorphicForm (M * N ^ 2 * (killingMatrix2 D'.L ℤ).det.natAbs) k fun y => (J y).det ^ k * f (reindexRat α y)
 def heightBound24 : Prop := forAllCoordinateEmbeddings fun c D _ M w z Δ => ∀ β lam (B : ℝ), 0 ≤ B → logBalancedWordCount D M w z β lam ((Δ + 2) ^ c) B →
   ∀ Ξ : Finset _, ↑Ξ ⊆ D.X → ∃ s 𝔇, GaussianRayAgreement D z Ξ ((Δ + B + Real.log (1 + Ξ.card) + 2) ^ c) s 𝔇 ∧ (∃ h, IsGoodSection D β M w s 𝔇 h) ∧
     ∃ d, d ≠ 0 ∧ IsBoundedAlgebraic ((Δ + B + Real.log (1 + Ξ.card) + 2) ^ c) d ∧ IntegralBoundedRelation D.X ((Δ + B + Real.log (1 + Ξ.card) + 2) ^ c)
-      (w * (expTwoPiIDeriv D + 1) + 1) (fun y => d * (lam * local_constancy_of_analytic_ring D β s y ^ w)) s
+      (w * (domainComplexDimension D + 1) + 1) (fun y => d * (lam * local_constancy_of_analytic_ring D β s y ^ w)) s
 def ModelProjectiveEmbeddingBounds (S : Scheme2) : Prop := ∀ D₀, hPowDiv2.hasBoundedRepresentationData D₀ → ∀ n, ∃ (c : ℕ) (r : Datum2 → ℕ → ℕ)
   (z : ∀ D M, Vec2 D.n ℝ → Fin (r D M) → ℂ), ∀ D ι X M, isIrreducibleDatum D → D.n ≤ n → AdmissibleExtension D₀ D ι X X → 0 < M → 3 ∣ M → M ≤ X →
   (∃ w, CoordinateRankEmbedding D M w (z D M) ((X + 2) ^ c) ∧ scaledOrbitSet D M w ((S.C D).θ M) (z D M) ∧ ∀ Ξ : Finset _, ↑Ξ ⊆ D.X →

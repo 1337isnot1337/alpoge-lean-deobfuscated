@@ -48,7 +48,7 @@ theorem use {Q} (h : ForAllLargePrimes Q) {s : TaggedSlotIndex} {p : ℕ} [Fact 
 structure HasLocalProductExpansion {D : Datum2} (C : D.ThetaFamilyData) (p : ℕ) [Fact p.Prime] extends TaggedSlotIndex where
   v : Place2 p
   c : Vec2 D.n ℝ
-  𝔱 : ShiftedBaseIndex D.n
+  𝔱 : RationalSubspace D.n
   δ : SquareMatrix D.n ℚ
   (r m N : ℕ)
   K₁ : IntermediateField ℚ ℂ

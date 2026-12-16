@@ -14,7 +14,7 @@ open Siegel2 (MatrixFamily toR intToRat hcLe2 SymplecticIndex)
 open E (ComplexSubfield)
 open AdicBranch (IsIntegralAutomorph CombinedMaskIndex cartan_form_lie_y)
 open LinearGroup.ResidueSubspaceFamily (taggedConsistencyRows basisCombination_map latticeMap_apply)
-variable {n g l : ℕ} [hl : Fact l.Prime] {D : Datum2} {C : D.ThetaFamilyData} {y : Vec2 D.n ℝ} {U V : ShiftedBaseIndex D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : Siegel2.CoordinateFamily g}
+variable {n g l : ℕ} [hl : Fact l.Prime] {D : Datum2} {C : D.ThetaFamilyData} {y : Vec2 D.n ℝ} {U V : RationalSubspace D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : Siegel2.CoordinateFamily g}
   {σ σ' : IsIntegralAutomorph} {a : SquareMatrix D.n ℤ_[l]} {b b' : MatrixFamily g ℤ_[l]} {k k' : ComplexSubfield} (P : Place2 l)
 
 def hFlatRep (j : ℕ) : MatrixFamily g ℤ_[l] →+* MatrixFamily g (ZMod (l ^ j)) := (toZModPow j).mapMatrix

@@ -8,7 +8,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hDivMulLe.GradedRelations
 open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.EntrywiseAnalyticAt.P PureShimura2.hDivMulLe.GaloisTransferData Siegel2.FrobeniusProjectiveFiltration MvPolynomial
-open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn norm2 FrameworkConditions expTwoPiIDeriv Int IsNondegenerate2 HasBoundedRepresentative IsBoundedAlgebraic)
+open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn norm2 FrameworkConditions domainComplexDimension Int IsNondegenerate2 HasBoundedRepresentative IsBoundedAlgebraic)
 open EntrywiseAnalyticAt (domainActionMatrix blockMinGram ProjectiveThetaImageInvariance)
 variable {D : Datum2} {Γ : Subgroup (IntGL D.n)} {k : ℕ}
 
@@ -134,7 +134,7 @@ theorem exists_pow_eval_lower_bound (cn : ProjectiveThetaImageInvariance) (heigh
   haveI := hermitianDomain2 ir
   obtain ⟨w, r, w0, hWidthBound, z, hOneLeZ2, hTopGram⟩ := h1 D X hn s b.2.2.2.2.1 3 three_pos dvd_rfl
   replace hWidthBound : w ≤ (S + 3) ^ c₁ := hWidthBound.trans (Nat.pow_le_pow_left (by omega) _)
-  have G : ∃ (σ : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D + 1) → ℂ) (h : ∀ i, coefficientSpace D Γ 1 w (σ · i)), GradedGenerationData (automorphicSpace D Γ) (fun i => mk (h i)) w (S ^ c₂ * S) := by
+  have G : ∃ (σ : Vec2 D.n ℝ → Fin (domainComplexDimension D + 1) → ℂ) (h : ∀ i, coefficientSpace D Γ 1 w (σ · i)), GradedGenerationData (automorphicSpace D Γ) (fun i => mk (h i)) w (S ^ c₂ * S) := by
     obtain ⟨A, a1, a2⟩ := fs D 3 w r z three_pos dvd_rfl w0 hOneLeZ2 hTopGram
     refine ⟨fun x => A *ᵥ z x, fun i => mem_coefficientSpace_iff2.2 ⟨adjustedPlaceLogSum Finset.univ fun j => (relMatrix D).smul_mem (hOneLeZ2 j).1 (A i j), fun γ q y m => ?_⟩,
       hRelation3 L.1 w0 _ a1 (fun k f => a2 Γ Y k f L) fun k j f u v => (h2 D ι X Γ Y k j f s hn b L u v).trans (by gcongr <;> omega)⟩

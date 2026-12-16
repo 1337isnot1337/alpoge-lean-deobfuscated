@@ -284,7 +284,7 @@ theorem exists_uniformizer_congr2 [IsGalois ℚ K] (j : K →+* ℂ) {m : ℕ} (
   refine this.symm.trans ?_
   obtain a | a := Int.natAbs_eq_iff.1 a <;> simp [a]
 
-theorem exists_diagonal_torsion [IsGalois ℚ K] {D : Datum2} {c : Vec2 D.n ℝ} {𝔱 : ShiftedBaseIndex D.n} {m : ℕ} (hundred_le_lam : normProduct.ContainsSpecialLinear2 D c 𝔱) (z : 0 < m)
+theorem exists_diagonal_torsion [IsGalois ℚ K] {D : Datum2} {c : Vec2 D.n ℝ} {𝔱 : RationalSubspace D.n} {m : ℕ} (hundred_le_lam : normProduct.IsAdaptedSelfCentralizingSubspace D c 𝔱) (z : 0 < m)
     (e : Module.Basis (Fin D.n) ℂ (Vec2 D.n ℂ)) (he : ∀ i, (∀ h ∈ degreeBlock 𝔱, ∃ l : ℂ, ad D.L ℂ h *ᵥ e i = l • e i) ∧ ∀ g : SquareMatrix D.n ℂ,
       (∀ x, g * ad D.L ℂ x = ad D.L ℂ (g *ᵥ x) * g) → (∀ h ∈ degreeBlock 𝔱, g *ᵥ h = h) → ∃ l : ℂ, g *ᵥ e i = l • e i)
     (j : K →+* ℂ) (E : SquareMatrix D.n K) (hE : ∀ i, j ∘ E.col i = e i) (y : ℤ)

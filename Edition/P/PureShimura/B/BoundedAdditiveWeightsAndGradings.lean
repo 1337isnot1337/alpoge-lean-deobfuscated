@@ -14,7 +14,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LatticeModel.A
 open Matrix Finset Polynomial PureShimura2.L Module NumberField H IntermediateField
-variable {D : Datum2} {𝔱 : ShiftedBaseIndex D.n} {x : Vec2 D.n ℝ}
+variable {D : Datum2} {𝔱 : RationalSubspace D.n} {x : Vec2 D.n ℝ}
 theorem exists_small_additive_weights (k : ℕ) : PureShimuraBounds2.Y.ExponentVector (PureShimuraBounds2.Y.Condition k) (PureShimuraBounds2.Y.affineLineGrading 1) PureShimuraBounds2.Y.Condition fun (K : ℕ) => ∀ S : Finset ℂ, S.card ≤ k → ∃ w : ℂ → ℤ, (∀ b, w b ∈ I K) ∧
     ∀ a ∈ S, ∀ b ∈ S, ∀ c ∈ S, a + b = c ↔ w a + w b = w c :=
   ⟨8 ^ 4 ^ k, PureShimuraBounds2.Params.exists_small_additive_encoding k⟩

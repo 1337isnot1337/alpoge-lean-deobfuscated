@@ -15,7 +15,7 @@ open Matrix PureShimura2.L Polynomial Submodule
 open Siegel2 (MatrixFamily SymplecticIndex IsInfinitesimallySymplectic)
 variable {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ]
 
-theorem exists_integral_spanning_family3 {n : ℕ} (U : ShiftedBaseIndex n) : ∃ a : Fin n → Vec2 n ℤ, (∀ j, matrixCentralizer (a j) ∈ U) ∧ ∀ x ∈ U, ∑ j, x j • matrixCentralizer (a j) = x := by
+theorem exists_integral_spanning_family3 {n : ℕ} (U : RationalSubspace n) : ∃ a : Fin n → Vec2 n ℤ, (∀ j, matrixCentralizer (a j) ∈ U) ∧ ∀ x ∈ U, ∑ j, x j • matrixCentralizer (a j) = x := by
   obtain ⟨p, hp⟩ := U.subtype.exists_leftInverse_of_injective U.ker_subtype
   obtain ⟨c, hc⟩ : ∃ c : Vec2 n ℤ →ₗ[ℤ] Vec2 n ℚ, ∀ x, matrixCentralizer x = c x := ⟨(Algebra.linearMap ℤ ℚ).compLeft _, fun _ => rfl⟩
   obtain ⟨f, k⟩ : ∃ f : Vec2 n ℤ →ₗ[ℤ] Vec2 n ℚ, ∀ x, f x = 0 ↔ c x ∈ U :=
@@ -82,7 +82,7 @@ theorem witness_of_injective_algHom [DecidableEq κ] {l : ℕ} [Fact l.Prime] (�
   have := k' _ (h k)
   rwa [map_smul, ← map_pow, show f (Ψ (x ^ k)) = x ^ k from LinearMap.congr_fun hf _, isScaledIntegral_smul_zpow_iff, ← Nat.cast_add] at this
 
-variable {D : Datum2} {U : ShiftedBaseIndex D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] Matrix ι ι ℚ} {i : Matrix ι ι ℚ} {K : Type} [Field K] [CharZero K]
+variable {D : Datum2} {U : RationalSubspace D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] Matrix ι ι ℚ} {i : Matrix ι ι ℚ} {K : Type} [Field K] [CharZero K]
 variable (U ρ i) in
 def hgLe2 (m : ℕ) (Γ : Subring K) : Set (Matrix ι ι K) := insert (mul_le_shifted_ack_pow K i)
   ((fun x => (m : K) • guardedPhi ρ K x) '' {x ∈ span K ((fun (x : Vec2 D.n ℚ) j => (x j : K)) '' U) | ∀ j, x j ∈ Γ})

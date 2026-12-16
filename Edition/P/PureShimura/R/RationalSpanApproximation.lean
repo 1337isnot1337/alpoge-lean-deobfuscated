@@ -14,12 +14,12 @@ open Filter Topology
 variable {n : ℕ}
 
 def frameZeroSet (z : Vec2 n ℤ) : Vec2 n ℝ := countable_algebraicClosure_rat (matrixCentralizer z)
-theorem mem_real_span_iff_rho_add_central {U : ShiftedBaseIndex n} {x : Vec2 n ℚ} (h : x ∈ U) : countable_algebraicClosure_rat x ∈ project2 U := Submodule.subset_span ⟨x, h, rfl⟩
-theorem realSpan_le_iff {U U' : ShiftedBaseIndex n} (h : U ≤ U') : project2 U ≤ project2 U' := Submodule.span_mono (Set.image_mono h)
+theorem mem_real_span_iff_rho_add_central {U : RationalSubspace n} {x : Vec2 n ℚ} (h : x ∈ U) : countable_algebraicClosure_rat x ∈ project2 U := Submodule.subset_span ⟨x, h, rfl⟩
+theorem realSpan_le_iff {U U' : RationalSubspace n} (h : U ≤ U') : project2 U ≤ project2 U' := Submodule.span_mono (Set.image_mono h)
 theorem cast_add3 (x y : Vec2 n ℚ) : countable_algebraicClosure_rat (x + y) = countable_algebraicClosure_rat x + countable_algebraicClosure_rat y := funext fun _ => Rat.cast_add _ _
 theorem ratCast_smul (t : ℚ) (x : Vec2 n ℚ) : countable_algebraicClosure_rat (t • x) = (t : ℝ) • countable_algebraicClosure_rat x := funext fun _ => Rat.cast_mul _ _
 
-theorem exists_rational_ray_near {U : ShiftedBaseIndex n} {x : Vec2 n ℝ} (h : x ∈ project2 U) {O : Set (Vec2 n ℝ)} (o : O ∈ 𝓝 x) :
+theorem exists_rational_ray_near {U : RationalSubspace n} {x : Vec2 n ℝ} (h : x ∈ project2 U) {O : Set (Vec2 n ℝ)} (o : O ∈ 𝓝 x) :
     ∃ z, matrixCentralizer z ∈ U ∧ ∃ s : ℝ, 0 < s ∧ s • frameZeroSet z ∈ O := by
   have : x ∈ closure (countable_algebraicClosure_rat '' (U : Set (Vec2 n ℚ))) := by
     clear o
@@ -99,7 +99,7 @@ theorem expansion_of_single {z : Vec2 n ℤ} {x : Vec2 n ℝ} {φ : Vec2 n ℝ �
       inv_mul_cancel₀ z0, one_mul, sub_self])
 end
 
-theorem exists_expansion_in_nhds (V' : ShiftedBaseIndex n) (V : ShiftedBaseIndex n) : V ≤ V' → ∀ S ∈ project2 V', S ∉ project2 V → ∀ O ∈ 𝓝 S, ∃ (ι : Type) (_ : Fintype ι)
+theorem exists_expansion_in_nhds (V' : RationalSubspace n) (V : RationalSubspace n) : V ≤ V' → ∀ S ∈ project2 V', S ∉ project2 V → ∀ O ∈ 𝓝 S, ∃ (ι : Type) (_ : Fintype ι)
     (N : ι → Vec2 n ℤ) (c : _), ExpansionTermIndex (project2 V) (project2 V') N c ∧ ∀ j, matrixCentralizer (N j) ∈ V' ∧ (∃ s : ℝ, 0 < s ∧ s • frameZeroSet (N j) ∈ O) ∧ 0 < c j S := by
   induction V using WellFoundedGT.induction with | ind V ih => ?_
   intro le S s1 s2 O o

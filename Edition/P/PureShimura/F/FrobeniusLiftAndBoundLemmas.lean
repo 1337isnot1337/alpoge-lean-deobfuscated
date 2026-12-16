@@ -46,7 +46,7 @@ def IsCompatibleGauge (e : Environment D C p) : Prop := ∀ a ∈ e.hImageMem4, 
 theorem IsCompatibleGauge.inv2 (G : IsCompatibleGauge e) {a} (h : a ∈ e.hImageMem4) : a * a⁻¹ = 1 ∧ a⁻¹ * a = 1 :=
   have := (isUnit_iff_isUnit_det a).1 (G a h).1.1
   ⟨mul_nonsing_inv a this, nonsing_inv_mul a this⟩
-variable {Y c₀ Λ} {P : CoordinateFamily e} {b γ ϱ N f h₁ Q Z Δ} {𝔱 : ShiftedBaseIndex D.n} {r₀ c c' : ℕ}
+variable {Y c₀ Λ} {P : CoordinateFamily e} {b γ ϱ N f h₁ Q Z Δ} {𝔱 : RationalSubspace D.n} {r₀ c c' : ℕ}
 theorem FrobeniusStepData.exists_rational_frobenius_lift (R : SameCoset e r₀ c c') (h3 : 3 < p) (hOrderAux : FrobeniusStepData Y c₀ Λ P b γ ϱ N f h₁ Q Z Δ) (m : isAdmissibleTorusPoint D 𝔱 Z.y) :
     ∃ δ, isFixedTorusConjugate D 𝔱 δ ∧ IsIntegral ℤ ((p : ℚ) ^ (f * c) • δ) ∧ auxWidth p δ * Z.a = Z.a * γ ^ (f * c) := by
   obtain ⟨u, u', h1, h2, h4⟩ := hOrderAux.frob.2.2.2 c
@@ -125,7 +125,7 @@ theorem fixedVectorsCommuteAt.pow {q η} (h : fixedVectorsCommuteAt (p := p) D q
   rw [← pow_mul]
   exact h _ (Nat.mul_pos hm hk)
 omit hp in
-theorem mem_realSpan_top {n : ℕ} (y : Vec2 n ℝ) : y ∈ project2 (⊤ : ShiftedBaseIndex n) := by
+theorem mem_realSpan_top {n : ℕ} (y : Vec2 n ℝ) : y ∈ project2 (⊤ : RationalSubspace n) := by
   rw [pi_eq_sum_univ' y]
   exact sum_mem fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨Pi.single i 1, trivial, funext fun j => by
     simp only [countable_algebraicClosure_rat, Pi.single_apply]; split_ifs <;> simp⟩)
@@ -149,7 +149,7 @@ theorem generalPosition_of_expansion (h : ExpansionTermIndex P b γ) : GeneralPo
   exact sum_mem fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨Pi.single i 1, mem_realSpan_top _, funext fun j => by
     simp only [permutationTags, Pi.single_apply]; split_ifs <;> simp⟩)
 omit hp in
-theorem commute_of_mem_realSpan {U : ShiftedBaseIndex D.n} {t : Vec2 D.n ℚ} {y : Vec2 D.n ℝ} (hy : y ∈ project2 U) (h : ∀ a ∈ U, ad D.L ℚ a *ᵥ t = 0) :
+theorem commute_of_mem_realSpan {U : RationalSubspace D.n} {t : Vec2 D.n ℚ} {y : Vec2 D.n ℝ} (hy : y ∈ project2 U) (h : ∀ a ∈ U, ad D.L ℚ a *ᵥ t = 0) :
     ad D.L ℝ y *ᵥ countable_algebraicClosure_rat t = 0 := by
   induction hy using Submodule.span_induction with
   | mem z hz =>

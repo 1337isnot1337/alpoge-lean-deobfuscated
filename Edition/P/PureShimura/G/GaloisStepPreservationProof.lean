@@ -20,7 +20,7 @@ theorem restrictedStabilizer (energyBounds : F.SubvarietyBasicProperties) (hMini
   obtain ⟨V, l, t, e⟩ := (hMinimalLie D U y).1 o
   have q : project2 V ⊓ D.pp y = project2 U ⊓ D.pp y := Submodule.eq_of_le_of_finrank_le (inf_le_inf_right _ (realSpan_le_realSpan_iff.2 l)) (by
     rw [finrank_inf_pp_eq_two_mul o, finrank_inf_pp_eq_two_mul t.1]; exact Nat.mul_le_mul_left 2 ((energyBounds D U y o).2.1 V t.1 e.ge).1)
-  obtain ⟨H, h⟩ : ∃ H : ShiftedBaseIndex D.n, ∀ z, z ∈ H ↔ ad D.L ℝ y *ᵥ countable_algebraicClosure_rat z = 0 :=
+  obtain ⟨H, h⟩ : ∃ H : RationalSubspace D.n, ∀ z, z ∈ H ↔ ad D.L ℝ y *ᵥ countable_algebraicClosure_rat z = 0 :=
     ⟨LinearMap.ker ((ad D.L ℝ y).mulVecLin.restrictScalars ℚ ∘ₗ (Algebra.linearMap ℚ ℝ).compLeft _), fun _ => Iff.rfl⟩
   have s : U = V ⊔ U ⊓ H := le_antisymm (fun z k => by
     obtain ⟨b, hbCond, hbSpec⟩ := exists_killing_orthogonal_projection V (fun _ a k => funext fun j => Rat.cast_eq_zero.1

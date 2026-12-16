@@ -11,11 +11,11 @@ noncomputable section
 namespace ThetaMatrixArithmetic
 open Matrix Complex
 
-def AuxiliaryLevelParameterExists : Prop := ∀ n : ℕ, ∀ R₀ : ℕ, GrowthBounds.ContainsSpecialLinear2 R₀ → n ≤ R₀ → ∃ c : ℕ, c ≤ GrowthBounds.E 1 R₀ ∧
+def AuxiliaryLevelParameterExists : Prop := ∀ n : ℕ, ∀ R₀ : ℕ, GrowthBounds.ScaleAtLeast65536 R₀ → n ≤ R₀ → ∃ c : ℕ, c ≤ GrowthBounds.E 1 R₀ ∧
   ∀ (d : ℕ) (η s : ℝ), 0 ≤ η → 0 < s → ∃ M : ℕ, 0 < M ∧
   2 * 2 ^ n * d * (Real.log (2 * M ^ n + 1) + η) + Real.log 3 < M ^ 2 / (90 * s) ∧
   (2 * M ^ n : ℝ) ≤ (d + η + s + 2) ^ c
-def EffectivePairingDenominatorBound : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι], ∀ R₀ : ℕ, GrowthBounds.ContainsSpecialLinear2 R₀ → Fintype.card ι ≤ R₀ → ∃ c : ℕ, c ≤ GrowthBounds.E 2 R₀ ∧
+def EffectivePairingDenominatorBound : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι], ∀ R₀ : ℕ, GrowthBounds.ScaleAtLeast65536 R₀ → Fintype.card ι ≤ R₀ → ∃ c : ℕ, c ≤ GrowthBounds.E 2 R₀ ∧
   ∀ (E : Matrix ι ι ℤ) (J : Matrix ι ι ℝ)
   (θ : (ι → ℝ) → ℂ) (k : IntermediateField ℚ ℂ) [FiniteDimensional ℚ k] (η : ℝ)
   (L : AddSubgroup (ι → ℤ)) (N' : ℕ) (ω : ι → ℤ) (W : Submodule ℝ (ι → ℝ)), thetaChar E J θ → IntegralBoundedRelation k θ η →

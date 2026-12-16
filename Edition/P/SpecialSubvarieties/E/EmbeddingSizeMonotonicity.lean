@@ -12,7 +12,7 @@ noncomputable section
 namespace ShimuraComponentBounds.E
 open Matrix Complex PureShimura2 PureShimura2.L MixedShimura3 PureShimuraBounds2.K PureShimuraBounds2.AlgebraicHeight Set
 open MixedShimura3.S hiding exists_symplectic_basis_of_nondegenerate2 ArithmeticCompatibleForms
-open PureShimuraBounds2 (ContainsSpecialLinear2 A flagWeightsSatisfy hasBoundedCoords MonotoneWithAckermannLowerBound hxPolar isBoundedDatum ReducedFourVertexData)
+open PureShimuraBounds2 (ScaleAtLeast65536 A flagWeightsSatisfy hasBoundedCoords MonotoneWithAckermannLowerBound hxPolar isBoundedDatum ReducedFourVertexData)
 open Siegel2 (coefficientNorm2)
 open MixedShimura2 (toSubmodule2 LieBlockAlgebraStatement MixedCoordinateStatement ComplexStructureEquivariance siegelBlockMatrices)
 variable {n m g r i j a b R : ℕ} {D : ActionCompatibilityData n} {F : ℕ → ℕ}
@@ -56,7 +56,7 @@ theorem copyIndex (l : coefficientNorm2) (M : LieBlockAlgebraStatement) (hCubeMu
     obtain ⟨z', b⟩ := t j'
     rw [p s, a, b]
     exact_mod_cast Rat.den_intCast (N * (z - z'))
-theorem ackIterate_le_grading (g : MonotoneWithAckermannLowerBound F) (B : ContainsSpecialLinear2 R) (k : ℕ) (h : j + 9 * i ≤ 9 * k := by omega) : A j ((scaleOfGrowthBound g B).affineLineGrading i) ≤ (scaleOfGrowthBound g B).affineLineGrading k := by
+theorem ackIterate_le_grading (g : MonotoneWithAckermannLowerBound F) (B : ScaleAtLeast65536 R) (k : ℕ) (h : j + 9 * i ≤ 9 * k := by omega) : A j ((scaleOfGrowthBound g B).affineLineGrading i) ≤ (scaleOfGrowthBound g B).affineLineGrading k := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : i ≤ k)
   exact (aLeM g (by omega) _).trans (Function.iterate_add_apply F m i R).ge
 theorem hasBoundedCoords_mono {K β : Type} [Field K] [PureShimuraBounds2.FiniteCoords K β] {x : β} (h : hasBoundedCoords K a x) (l : a ≤ b) : hasBoundedCoords K b x := fun j => alg_bound_mono (h j) l

@@ -17,7 +17,7 @@ open Siegel2 (intMatrixToReal2)
 
 theorem sum_single_mul_eq : IntegralBasisChangeBound := fun n R Q U χ χ' g l d b w w' i j => by
   have p : (0 : ℝ) < R := Nat.cast_pos.2 (lt_of_lt_of_le (by decide) g)
-  obtain ⟨C, c, H⟩ := Siegel2.hErrorNonneg2.T.paired_lie_bounds_of_inputs (κ := Fin n) Siegel2.dominance_closure_properties (c := 1 / R) (by positivity) (GrowthBounds.ContainsSpecialLinear2.E g 1)
+  obtain ⟨C, c, H⟩ := Siegel2.hErrorNonneg2.T.paired_lie_bounds_of_inputs (κ := Fin n) Siegel2.dominance_closure_properties (c := 1 / R) (by positivity) (GrowthBounds.ScaleAtLeast65536.E g 1)
     (by rw [Fintype.card_sum, Fintype.card_fin]; exact GrowthBounds.le_E_one_of_Le g ((GrowthBounds.Le.add (.pairSub l) (.pairSub l) : GrowthBounds.Le 1 R _).mono))
     (by rw [one_div, inv_inv]; exact GrowthBounds.real_le_E_of_le_base 1 le_rfl)
   have m : ∀ A : SquareMatrix n ℤ, intMatrixToReal2 (U.det • A) = (U.det : ℝ) • intMatrixToReal2 A := fun A => Matrix.ext fun _ _ => Int.cast_mul _ _
@@ -32,7 +32,7 @@ theorem sum_single_mul_eq : IntegralBasisChangeBound := fun n R Q U χ χ' g l d
   rw [GrowthBounds.E_comp] at c
   have a := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E 6 R)
   have y : GrowthBounds.E 6 R * (2 * (R * R * R)) ≤ A 1 R := (GrowthBounds.le_E_succ_of_Le g ((GrowthBounds.Le.pairSub le_rfl).mul (GrowthBounds.Le.mul .discriminant_estimates_le_bound
-    (((a 0).mul (a _)).mul (a _)))).mono).trans (tower_le_ack_of_index_le_nine_mul_sq g (by unfold ContainsSpecialLinear2 at g; nlinarith))
+    (((a 0).mul (a _)).mul (a _)))).mono).trans (tower_le_ack_of_index_le_nine_mul_sq g (by unfold ScaleAtLeast65536 at g; nlinarith))
   have z : |(U.det • U) i j| ≤ (GrowthBounds.E 6 R * (2 * (R * R * R)) : ℕ) := by
     exact_mod_cast this.trans (mul_le_mul_of_nonneg_right c (by positivity))
   rw [Matrix.smul_apply, smul_eq_mul, abs_mul] at z

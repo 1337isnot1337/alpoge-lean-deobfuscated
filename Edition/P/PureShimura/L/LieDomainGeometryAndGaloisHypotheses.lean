@@ -15,14 +15,14 @@ open Siegel2 (NonzeroScalarProportional EventuallyOnPositiveMultiples HasTransce
 open Datum2
 
 def castMap2 {n : ℕ} (γ : IntGL n) : SquareMatrix n ℚ := γ.1.map (Int.cast : ℤ → ℚ)
-def degreeBlock {n : ℕ} (U : ShiftedBaseIndex n) : Submodule ℂ (Vec2 n ℂ) := Submodule.span ℂ ((fun x => permutationTags (countable_algebraicClosure_rat x)) '' (U : Set (Vec2 n ℚ)))
+def degreeBlock {n : ℕ} (U : RationalSubspace n) : Submodule ℂ (Vec2 n ℂ) := Submodule.span ℂ ((fun x => permutationTags (countable_algebraicClosure_rat x)) '' (U : Set (Vec2 n ℚ)))
 def realMatrix {n n' : ℕ} (α : Matrix (Fin n') (Fin n) ℚ) : Matrix (Fin n') (Fin n) ℝ := α.map (Rat.cast : ℚ → ℝ)
 namespace Datum2
 variable (D : Datum2)
-def lieCenter (U : ShiftedBaseIndex D.n) : ShiftedBaseIndex D.n := ⨅ x ∈ U, LinearMap.ker (ad D.L ℚ x).mulVecLin
-def shiftDerivation (U : ShiftedBaseIndex D.n) : ShiftedBaseIndex D.n := Submodule.span ℚ {z | ∃ x ∈ U, ∃ x' ∈ U, z = ad D.L ℚ x *ᵥ x'}
-def slice (U : ShiftedBaseIndex D.n) (y : Vec2 D.n ℝ) : Submodule ℂ (Vec2 D.n ℂ) := degreeBlock U ⊓ LinearMap.range (D.pm y).mulVecLin
-def IsCellProjection (U : ShiftedBaseIndex D.n) (N : ℕ) (v : SquareMatrix D.n ℤ) : Prop := 0 < N ∧ ∀ a, matrixCentralizer (v *ᵥ a) ∈ U ∧
+def lieCenter (U : RationalSubspace D.n) : RationalSubspace D.n := ⨅ x ∈ U, LinearMap.ker (ad D.L ℚ x).mulVecLin
+def shiftDerivation (U : RationalSubspace D.n) : RationalSubspace D.n := Submodule.span ℚ {z | ∃ x ∈ U, ∃ x' ∈ U, z = ad D.L ℚ x *ᵥ x'}
+def slice (U : RationalSubspace D.n) (y : Vec2 D.n ℝ) : Submodule ℂ (Vec2 D.n ℂ) := degreeBlock U ⊓ LinearMap.range (D.pm y).mulVecLin
+def IsCellProjection (U : RationalSubspace D.n) (N : ℕ) (v : SquareMatrix D.n ℤ) : Prop := 0 < N ∧ ∀ a, matrixCentralizer (v *ᵥ a) ∈ U ∧
   ∀ x ∈ U, ((N : ℚ) • matrixCentralizer a - matrixCentralizer (v *ᵥ a)) ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ x = 0
 def IsSpecialPoint (y : Vec2 D.n ℝ) : Prop := y ∈ D.X ∧ D.shiftDerivation (D.partner y) = ⊥
 def translatesMeeting (S K : Set (Vec2 D.n ℝ)) : Set (Set (Vec2 D.n ℝ)) :=
@@ -30,7 +30,7 @@ def translatesMeeting (S K : Set (Vec2 D.n ℝ)) : Set (Set (Vec2 D.n ℝ)) :=
 def GeneralPosition2 (S : Set (Vec2 D.n ℝ)) (x : Vec2 D.n ℝ) : Prop := x ∈ S ∧ ∀ γ ∈ D.level2 3, act2 γ x ∈ S → act2 γ '' S = S
 def IsAnalyticallyIrreducible (B : Set (Vec2 D.n ℝ)) : Prop :=
   ∀ f f', D.IsHolomorphicAtIdentity f → D.IsHolomorphicAtIdentity f' → (∀ y ∈ B, f y * f' y = 0) → (∀ y ∈ B, f y = 0) ∨ ∀ y ∈ B, f' y = 0
-def IsMonotoneSubadditive (B : Set (Vec2 D.n ℝ)) (U : ShiftedBaseIndex D.n) : Prop := ∀ x ∈ U, ∃ (m : ℕ) (c : Fin m → ℚ) (γ : Fin m → IntGL D.n),
+def IsMonotoneSubadditive (B : Set (Vec2 D.n ℝ)) (U : RationalSubspace D.n) : Prop := ∀ x ∈ U, ∃ (m : ℕ) (c : Fin m → ℚ) (γ : Fin m → IntGL D.n),
   (∀ i, γ i ∈ D.level2 3 ∧ ∀ y ∈ B, act2 (γ i) y ∈ B) ∧ ad D.L ℚ x = ∑ i, c i • (castMap2 (γ i) - 1)
 variable {D} (C : D.ThetaFamilyData)
 def ThetaFamilyData.IsConjugateAtLevel (σ : ℂ ≃+* ℂ) (u : ℕ → SquareMatrix D.n ℤ) (N : ℕ) (x x' : Vec2 D.n ℝ) : Prop := ∃ v, C.GaloisCompatibleData σ x x' v ∧ sameValueAt N (v N) (u N)

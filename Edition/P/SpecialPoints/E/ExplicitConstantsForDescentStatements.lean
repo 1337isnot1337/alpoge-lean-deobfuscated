@@ -78,7 +78,7 @@ theorem series_coeff_constant_witness (d J : ℕ) : rowSchedule (fun h : Algebra
   exact fun ν l => u (Nat.mul_le_mul_left _ (Nat.succ_le_succ (c ν l))) (all ν l)
 
 section
-variable {σ : Type} [Fintype σ] {R n a : ℕ} {P Q : MvPolynomial σ ℚ} (b : ContainsSpecialLinear2 R) (c : Fintype.card σ ≤ R)
+variable {σ : Type} [Fintype σ] {R n a : ℕ} {P Q : MvPolynomial σ ℚ} (b : ScaleAtLeast65536 R) (c : Fintype.card σ ≤ R)
 include b
 omit [Fintype σ] in
 theorem polynomial_bound_add2 (h : productCoeff (scale2^[a] R) P) (k : productCoeff (scale2^[a] R) Q) : productCoeff (scale2^[4 + a] R) (P + Q) := by
@@ -116,7 +116,7 @@ theorem bracket_word_poly_bound {l r : ℕ} (H : Transfer4.WeightedLieData n l) 
 end
 
 open MvPolynomial in
-theorem exists_bounded_kernel_projector (sl : BoundedSolutions) (ι n : Type) [Fintype ι] [Fintype n] {R : ℕ} (b : ContainsSpecialLinear2 R) (c : Fintype.card ((ι × n × n) ⊕ n) ≤ R)
+theorem exists_bounded_kernel_projector (sl : BoundedSolutions) (ι n : Type) [Fintype ι] [Fintype n] {R : ℕ} (b : ScaleAtLeast65536 R) (c : Fintype.card ((ι × n × n) ⊕ n) ≤ R)
     (k : IntermediateField ℚ ℂ) (E : ℝ) (L : ι → Matrix n n ℂ) [FiniteDimensional ℚ k] (e : 2 ≤ E) (h : ∀ l i j, HasBoundedDenominator3 E.exp (L l i j))
     (g : ∀ σ : ℂ ≃+* ℂ, (∀ a ∈ k, σ a = a) → ∀ z, (∀ l, L l *ᵥ z = 0) → ∀ l, L l *ᵥ (σ ∘ z) = 0) :
     ∃ M : Matrix n n ℂ, (∀ i j, M i j ∈ k ∧ HasBoundedDenominator3 (E ^ A 3 (A 1 R)).exp (M i j)) ∧ (∀ l, L l * M = 0) ∧ ∀ z, (∀ l, L l *ᵥ z = 0) → M *ᵥ z = z := by
@@ -155,7 +155,7 @@ theorem exists_bounded_kernel_projector (sl : BoundedSolutions) (ι n : Type) [F
       u _ _ (fun l => by rw [mulVec_mulVec, m, zero_mulVec]) a fun i m => by simp [mulVec, dotProduct, v3 _ i m]⟩
   simp [v3 j i m, apply_ite σ]
 
-theorem embedding_constants_bound (sl : BoundedSolutions) (s : TaggedSlotIndex) {R₀ : ℕ} (b₀ : ContainsSpecialLinear2 R₀) (scaleChain : Small2 s.H.L R₀) : ∃ c ≤ A 15 R₀, ∃ r ≤ A 9 R₀, witnessRelation (fun h : CartanConjugacy => h s) c r := by
+theorem embedding_constants_bound (sl : BoundedSolutions) (s : TaggedSlotIndex) {R₀ : ℕ} (b₀ : ScaleAtLeast65536 R₀) (scaleChain : Small2 s.H.L R₀) : ∃ c ≤ A 15 R₀, ∃ r ≤ A 9 R₀, witnessRelation (fun h : CartanConjugacy => h s) c r := by
   classical
   obtain ⟨c₀, c0, -, hC0Bound⟩ := (FiniteGrowthAlgebra.of_groundRelation ⟨(ack_mono_right 6).iterate 9, fun _ => le_rfl⟩).rank_four_ingredient_bound _ _ s.H s.hH.1 R₀ b₀ scaleChain
   obtain ⟨c₁, -, hC1Bound⟩ := PureShimura2.FiniteGrowthAlgebra.kernel_generators _ _ s.H s.hH.1
@@ -173,7 +173,7 @@ theorem embedding_constants_bound (sl : BoundedSolutions) (s : TaggedSlotIndex) 
   change c₀ ≤ A 9 R₀ at c0
   generalize A 9 R₀ = S at *
   have t1 : 4 * (S * S) ≤ A 1 S ∧ 99 * S ≤ S * S ∧ s.s.N * s.s.N ≤ S * S ∧ 99 ≤ S := by
-    unfold ContainsSpecialLinear2 at hBoundStep
+    unfold ScaleAtLeast65536 at hBoundStep
     exact ⟨le_trans (Nat.mul_le_mul_right _ (by nlinarith)) tb, Nat.mul_le_mul_right _ (by omega), Nat.mul_le_mul hBoundAck hBoundAck, by omega⟩
   clear tb
   generalize A 1 S = T' at *

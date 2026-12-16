@@ -196,8 +196,31 @@ sites. Their own proofs were not inspected here:
   `ThueSiegelAdmissibleChernoff`. Both forms ask for `∃ K h e t₀, w053542 ∧ w428036`
   at `κ + 1 / (t + 1)`, but the bound in the present
   statement is `k = w581183 n d t`.
-- The Witt substitution machinery: `w317477`, `w199037`, `w664217` and the ring
-  `w080701.w702044 p`, used at `P.M10391:50–53` at their types only.
+- The Witt substitution machinery is traced here. The Witt variables
+  `w317477` give, for each coordinate `l`, the Witt vector whose `j`-th
+  coefficient is the coordinate variable `X (l, j)` when `j < dep l`, and
+  `0` past the depth
+  ([`wittVariables`](../Edition/P/CoordinateModels/W/WittPolynomialCoreDefinitions.lean#L72-L74),
+  `P.M36453`). At depth `n` in all three coordinates, the graph relation is
+  therefore read in the Witt coefficients below depth `n` in each
+  coordinate. Coefficients at or past the depth vanish by
+  definition.
+- The Frobenius substitution `w199037` is the algebra map sending each
+  variable `X l` to the zeroth Witt coefficient of that coordinate, raised
+  to `p ^ (dep l - 1)`
+  ([`wittFrobeniusSubstitution`](../Edition/P/CoordinateModels/F/FrobeniusDescentForWittPolynomials.lean#L24-L26),
+  `P.M58801`). When `1 ≤ dep l` for every `l`, the [image of `X l`](../Edition/P/CoordinateModels/F/FrobeniusDescentForWittPolynomials.lean#L47-L48) is `X (l, 0)` raised to that
+  power. Under that same hypothesis, a homogeneous polynomial of degree `δ` lands in
+  `exactWeight p dep K 1 δ`
+  ([`homogeneous_lift_exactWeight`](../Edition/P/CoordinateModels/F/FrobeniusDescentForWittPolynomials.lean#L71-L76)).
+  That weight fact is why the pair entries can be tested at the stated
+  thresholds.
+- The integer point `w664217` sends each integer coordinate `y l` to its
+  image in the Witt vectors over the coefficient ring
+  ([`integerWittPoint`](../Edition/P/CoordinateModels/W/WittPolynomialCoreDefinitions.lean#L92-L93),
+  `P.M36453`). Evaluation then reads the Witt coefficients of
+  `(x, y, F(x, y))`. The ring `w080701.w702044 p` itself stays at its type
+  here. Its construction is not traced in this passage.
 - The universal vanishing component `w307406` at `P.M07083:177`, used at line
   247. Step 2 above already traces its prime selection. Its proof is not read
   here beyond the call site.
@@ -238,6 +261,49 @@ with `g`, then `resultant f g ≠ 0`
 ([`resultant_ne_zero_of_no_common_prime`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L240-L297),
 `P.M30137:234–291`). The latter proof passes to the fraction ring (`P.M30137:241–249` in the same range) and clears denominators
 by integer normalization (`P.M30137:269–283`).
+
+The determinant step is a permutation expansion. Each entry in column `j`
+has weight `c j` minus its row index
+([`det_weighted_homogeneous_of_entries`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L151-L172),
+`P.M30137:145–166`). A permutation term picks one entry from each column.
+Its weight is the sum of the column weights minus the sum of the row
+indices. The permutation only reorders the row indices, so that second sum
+never changes. Every term has the same weight. Signs do not affect weight,
+and a sum of equal-weight terms keeps that weight.
+
+The squarefree step writes `f = h·q` and differentiates the product
+([`squarefree_derivative_no_common_prime`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L220-L238),
+`P.M30137:214–232`). The term `h·q′` is already divisible by `h`. So `h`
+dividing `f′` forces `h` to divide `h′·q`. Primality leaves two cases. If
+`h` divides `h′`, degrees clash. In characteristic zero the derivative of
+a positive-degree polynomial has degree exactly one less
+([`nat_degree_derivative_eq_sub_one`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L174-L185),
+`P.M30137:168–179`), and `h′` is nonzero. If `h` divides `q`, then `h²`
+divides `f`, against squarefreeness.
+
+The resultant step argues by contradiction over the fraction ring
+([`resultant_ne_zero_of_no_common_prime`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L240-L297),
+`P.M30137:234–291`). A vanishing resultant gives a common divisor `d` of
+the images of `f` and `g` there. The divisor is not a unit, so it has
+positive degree. Writing `f = d·a′` and `g = d·b′` gives `g·a′ = f·b′`,
+with `a′` of smaller degree than `f`. Integer normalization clears the
+denominators in `a′` and `b′` without changing degrees. The identity then
+holds over the original ring, with the multiplier of `g` still of smaller
+degree than `f`.
+
+That last inequality is ruled out prime factor by prime factor
+([`degree_le_of_no_common_prime`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L186-L218),
+`P.M30137:180–212`). Induction on the prime factorization of `f` handles a
+unit at once. For `f = a·q` with `q` prime, `q` divides one side of
+`g·A = f·C′`. If `q` divides `g` and has positive degree, the exclusion
+hypothesis fires. A degree-zero `q` cancels and the induction hypothesis
+applies. If `q` divides `A`, both sides cancel `q` and the degree bound
+gains `q.natDegree` on each side. So `f` has degree at most the multiplier degree,
+against the strict inequality above.
+
+Library facts below these proofs stay cited by statement: weighted
+homogeneity of products and sums, the vanishing resultant criterion over a
+field, and integer normalization.
 
 Apply this to `P` and its derivative over `ℚ[Y]`. Squarefreeness over `ℚ` transfers through `finSuccEquiv`; the degree is exactly `d`
 because the top coefficient is `F(1, 0) ≠ 0`, and the derivative then has degree `d − 1`

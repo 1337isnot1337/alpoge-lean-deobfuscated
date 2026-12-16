@@ -75,16 +75,16 @@ theorem scaled_pow_mul_le_of_le_mul {a s W δ F K C u t : ℝ} {n w e : ℕ} (a0
           (W ^ (w * n * e) * s ^ ((w * e + 1) * e)) := by gcongr
     _ = _ := by simp only [mul_pow, div_pow, ← pow_mul]; field_simp; ring
 
-variable {D : Datum2} {M w r Δ : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} {y : Vec2 D.n ℝ} {β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ}
-  {cd : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D) → ℂ} {A : Fin (expTwoPiIDeriv D + 1) → Fin r → ℂ} {lam d₁ d₂ : ℂ} {i : Fin r}
+variable {D : Datum2} {M w r Δ : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} {y : Vec2 D.n ℝ} {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ}
+  {cd : Vec2 D.n ℝ → Fin (domainComplexDimension D) → ℂ} {A : Fin (domainComplexDimension D + 1) → Fin r → ℂ} {lam d₁ d₂ : ℂ} {i : Fin r}
 variable (w z β A lam d₁ d₂ i) in
-abbrev chartCoordinates5 (x : Vec2 D.n ℝ) : Option (Option (Fin (expTwoPiIDeriv D))) → ℂ :=
-  logDeriv2 (linearCoordinates z A x) (d₁ * z x i) (d₂ * (lam * local_constancy_of_analytic_ring D β (linearCoordinates z A) x ^ w)) (w * (expTwoPiIDeriv D + 1) + 1)
+abbrev chartCoordinates5 (x : Vec2 D.n ℝ) : Option (Option (Fin (domainComplexDimension D))) → ℂ :=
+  logDeriv2 (linearCoordinates z A x) (d₁ * z x i) (d₂ * (lam * local_constancy_of_analytic_ring D β (linearCoordinates z A) x ^ w)) (w * (domainComplexDimension D + 1) + 1)
 
 theorem exists_point_of_vanishing_closure (bs : ThetaBaseExistence) (down2 : PrimeZeroLocusOpenDense) (pr : hPowDiv2.QuotientGrowthBound) (c : complementDigitSum D β cd) (E : CoordinateRankEmbedding D M w z Δ) (bounds_pull : IntegralOverCoordinates z A) {v}
     (ld : ∀ P, (∀ x ∈ D.X, linearCoordinates z A x 0 ≠ 0 → eval (chartCoordinates5 w z β A lam d₁ d₂ i x) P = 0) → eval v P = 0) (v0 : v none ≠ 0) :
     ∃ x ∈ D.X, linearCoordinates z A x 0 ≠ 0 ∧ v = chartCoordinates5 w z β A lam d₁ d₂ i x :=
-  have S : depth4 M w z (optionWeights (w * (expTwoPiIDeriv D + 1) + 1)) (fun x o => o.elim (lam * local_constancy_of_analytic_ring D β (linearCoordinates z A) x ^ w) (z x)) some :=
+  have S : depth4 M w z (optionWeights (w * (domainComplexDimension D + 1) + 1)) (fun x o => o.elim (lam * local_constancy_of_analytic_ring D β (linearCoordinates z A) x ^ w) (z x)) some :=
     ⟨fun o => o.casesOn (homogeneous_const_mul lam (homogeneous_pow3 (wronskian_combination_homogeneous pr E c.bs A) w)) fun k => (mul_one w).symm ▸ E.coordForm k, fun _ => rfl, fun _ _ => rfl⟩
   inl_mem_of_theta_nonvanishing (s := linearCoordinates z A) (fun _ _ => rfl) (subalgebra_eq_top_of_generators2 E E.pos.2.1 S bounds_pull) (fun t a b => c.controlledTensor bs down2 E S (isWeightedHomogeneous_X ℂ _ none)
     (by simp only [eval_X]; exact c.wronskian_power_small_at_cusp E A lam) a (by rwa [eval_X])) ld v0

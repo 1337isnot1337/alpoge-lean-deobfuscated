@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimura2.hLtMulDivSucc.upperThreshold
 open Matrix MvPolynomial PureShimura2.W.Closure4 PureShimura2.hLtMulDivSucc.K
 open W (IsBoundedAlgebraic HasBoundedRepresentative IntegralBoundedRelation IsNondegenerate2 HolomorphicGrowth)
-theorem witness_of_bounded_exponents {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ContainsSpecialLinear2 level10) {g a b : ℕ} (_ : g ≤ level10) (_ : a ≤ level10) (_ : b ≤ level10) : PureShimuraBounds2.Schedule.PolynomialGrowth2 (PureShimuraBounds2.A 12 level10) fun x => (1 + x) * (4 * ((2 * x ^ 2 + 2 * x) ^ a + x + x ^ g) + x) ^ b +
+theorem witness_of_bounded_exponents {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 level10) {g a b : ℕ} (_ : g ≤ level10) (_ : a ≤ level10) (_ : b ≤ level10) : PureShimuraBounds2.Schedule.PolynomialGrowth2 (PureShimuraBounds2.A 12 level10) fun x => (1 + x) * (4 * ((2 * x ^ 2 + 2 * x) ^ a + x + x ^ g) + x) ^ b +
     (x * (x ^ g + x) ^ b + 2 * x ^ 2) := by
   have hConstantFour : ∀ j, PureShimuraBounds2.Schedule.PolynomialGrowth2 (PureShimuraBounds2.A j level10) fun _ => 4 := fun j => PureShimuraBounds2.Schedule.growth_const2 hContainsSL (a := 4) (PureShimuraBounds2.Setup6.constantLift hContainsSL (by decide))
   repeat' first | (with_reducible first | apply PureShimuraBounds2.Schedule.growth_add2 hContainsSL | apply PureShimuraBounds2.Schedule.pm hContainsSL | apply PureShimuraBounds2.Schedule.scale2 hContainsSL | exact PureShimuraBounds2.Schedule.growth_id hContainsSL | exact hConstantFour _ | exact PureShimuraBounds2.Schedule.weight_polynomial_matrix_bound hContainsSL | exact PureShimuraBounds2.Schedule.two_pow_mono hContainsSL | exact PureShimuraBounds2.Schedule.hStep16 hContainsSL | apply PureShimuraBounds2.Schedule.growth_const2 hContainsSL | apply PureShimuraBounds2.Setup6.toPoint2 hContainsSL | apply PureShimuraBounds2.Setup6.ad hContainsSL | apply PureShimuraBounds2.Setup6.segmentProfile hContainsSL | apply PureShimuraBounds2.Setup6.scale2 hContainsSL | (apply PureShimuraBounds2.Setup6.standardProductBasis; assumption) | assumption) | exact PureShimuraBounds2.Setup6.constantLift hContainsSL (by decide)
@@ -26,9 +26,9 @@ theorem dimension_witness_const_of_bound (monoElt : ModelChartReductionBridge) {
   obtain ⟨cd, ch⟩ := ex monoElt hβ
   have M0 := E.pos.2.1
   have hBaseMemX : D.y₀ ∈ D.X := mem_connectedComponentIn D.mem
-  have en : W.expTwoPiIDeriv D ≤ n := ((Fintype.card_fin _).symm.trans_le (hβ.1.fintype_card_le_finrank.trans_eq (Module.finrank_fin_fun ℂ))).trans hDown
+  have en : W.domainComplexDimension D ≤ n := ((Fintype.card_fin _).symm.trans_le (hβ.1.fintype_card_le_finrank.trans_eq (Module.finrank_fin_fun ℂ))).trans hDown
   replace cl := cl _ en
-  have hDimProductBound : ∀ j ≤ (Δ + 2) ^ 2, Δ * M ^ D.n ^ 2 * j ^ W.expTwoPiIDeriv D ≤ (Δ + 2) ^ (1 + n ^ 2 + 2 * n) := fun j l => by
+  have hDimProductBound : ∀ j ≤ (Δ + 2) ^ 2, Δ * M ^ D.n ^ 2 * j ^ W.domainComplexDimension D ≤ (Δ + 2) ^ (1 + n ^ 2 + 2 * n) := fun j l => by
     rw [pow_add, pow_add, pow_one, pow_mul]
     exact Nat.mul_le_mul (Nat.mul_le_mul (by omega) ((Nat.pow_le_pow_left (by omega) _).trans (Nat.pow_le_pow_right (by omega)
       (Nat.pow_le_pow_left hDown 2)))) ((Nat.pow_le_pow_left l _).trans (Nat.pow_le_pow_right (by positivity) en))
@@ -71,7 +71,7 @@ theorem dimension_witness_const_of_bound (monoElt : ModelChartReductionBridge) {
   have fa : ∀ i, D.IsAutomorphicForm M k fun y => (ρ • a y) i := fun i => homogeneous_const_mul ρ (fa i)
   generalize (2 * T ^ 2 + 2 * T) ^ c₁ = V at p1 h1 hα hγ
   have hHomogeneousEstimate : ∀ k k' m (f : _ → ℂ) (b : _ → Fin m → ℂ) α (γ : Fin m → Fin r' → ℂ), 0 < k → 0 < k' → k + k' + m ≤ Δ → D.IsAutomorphicForm M (k' * k) f →
-      (∀ j, D.IsAutomorphicForm M k' (b · j)) → (∀ i, W.Int D.X Set.univ k (u · i) b) → (∃ I : Fin (W.expTwoPiIDeriv D + 1) → _, IsNondegenerate2 D.X fun y => b y ∘ I) →
+      (∀ j, D.IsAutomorphicForm M k' (b · j)) → (∀ i, W.Int D.X Set.univ k (u · i) b) → (∃ I : Fin (W.domainComplexDimension D + 1) → _, IsNondegenerate2 D.X fun y => b y ∘ I) →
       (∀ i, IsBoundedAlgebraic V (α i)) → (∀ j i, IsBoundedAlgebraic V (γ j i)) → (∀ y ∈ D.X, l * f y = α ⬝ᵥ u y) → (∀ y ∈ D.X, ∀ j, l * b y j ^ k = γ j ⬝ᵥ u y) →
       ∃ d, d ≠ 0 ∧ IsBoundedAlgebraic ((4 * (V + T + T ^ g) + T) ^ c₃) d ∧ IntegralBoundedRelation D.X ((4 * (V + T + T ^ g) + T) ^ c₃) k (fun y => d * f y) b :=
     fun k k' m f b α γ hK6 hkPrimePos hSumLeDelta hFHomogeneous fb it ib hα hγ eα eγ => by
@@ -88,7 +88,7 @@ theorem dimension_witness_const_of_bound (monoElt : ModelChartReductionBridge) {
       (hDimProductBound _ (by nlinarith))) ib (integral_of_scaled_linear_combination it hLNeZero eα)
     have hSumLeDelta : (k + k' + m : ℝ) ≤ Δ := by exact_mod_cast hSumLeDelta
     have le := (pow_le_pow_left₀ (by positivity) (show (((Δ + 2) ^ g : ℕ) : ℝ) + k + Fintype.card (Fin m) + (r' + (V + B)) + 2 ≤
-      4 * (V + T + T ^ g) + T by rw [Fintype.card_fin]; linarith [k'.cast_nonneg (α := ℝ)]) (c₂ (W.expTwoPiIDeriv D))).trans (pow_le_pow_right₀ (by linarith) cl)
+      4 * (V + T + T ^ g) + T by rw [Fintype.card_fin]; linarith [k'.cast_nonneg (α := ℝ)]) (c₂ (W.domainComplexDimension D))).trans (pow_le_pow_right₀ (by linarith) cl)
     exact ⟨d, hDCond, W.CramerKernelSpan.mono h le, boundedIntegral_mono h' le⟩
   choose d n1 h2 h3 using fun i => hHomogeneousEstimate k k' m' _ b _ γ hK6 hkPrimePos (by omega) (homogeneous_pow3 (fa i) k') fb (fun i => (it i).2) ⟨I, ib⟩ (hα i) hγ
     (fun y v => eα y v i) eγ
@@ -103,7 +103,7 @@ theorem dimension_witness_const_of_bound (monoElt : ModelChartReductionBridge) {
   rw [add_mul, one_mul] at h1
   exact ⟨_, ρ, Finset.prod_ne_zero_iff.2 (by rintro (o | o) -; exacts [n1 o, neg_one_zpow_mul_self3 o]), W.CramerKernelSpan.mono (sc _ 0 b 0).1 (by linarith),
     fun i => boundedIntegral_mono ((sc _ _ _ _).2 (.inl i) (h3 i)) h1, fun j => boundedIntegral_mono ((sc _ _ _ _).2 (.inr j) (h5 j)) h1⟩
-theorem exists_dimension_witness_const {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ContainsSpecialLinear2 level10) (monoElt : ModelChartReductionBridge) {n : ℕ} (h : n ≤ level10) : ∃ c ≤ PureShimuraBounds2.A 18 level10, PureShimuraBounds2.Schedule.rowSchedule (fun h : W.uniformDimensionWitnessBound => h n) c := by
+theorem exists_dimension_witness_const {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 level10) (monoElt : ModelChartReductionBridge) {n : ℕ} (h : n ≤ level10) : ∃ c ≤ PureShimuraBounds2.A 18 level10, PureShimuraBounds2.Schedule.rowSchedule (fun h : W.uniformDimensionWitnessBound => h n) c := by
   obtain ⟨c₁, a, li⟩ := integrality_const_level_five hContainsSL monoElt h
   have g : 1 + n ^ 2 + 2 * n ≤ PureShimuraBounds2.A 5 level10 := by clear a li; repeat' first | (with_reducible first | apply PureShimuraBounds2.Schedule.growth_add2 hContainsSL | apply PureShimuraBounds2.Schedule.pm hContainsSL | apply PureShimuraBounds2.Schedule.scale2 hContainsSL | exact PureShimuraBounds2.Schedule.growth_id hContainsSL | exact PureShimuraBounds2.Schedule.weight_polynomial_matrix_bound hContainsSL | exact PureShimuraBounds2.Schedule.two_pow_mono hContainsSL | exact PureShimuraBounds2.Schedule.hStep16 hContainsSL | apply PureShimuraBounds2.Schedule.growth_const2 hContainsSL | apply PureShimuraBounds2.Setup6.toPoint2 hContainsSL | apply PureShimuraBounds2.Setup6.ad hContainsSL | apply PureShimuraBounds2.Setup6.segmentProfile hContainsSL | apply PureShimuraBounds2.Setup6.scale2 hContainsSL | (apply PureShimuraBounds2.Setup6.standardProductBasis; assumption) | assumption) | exact PureShimuraBounds2.Setup6.constantLift hContainsSL (by decide)
   exact (PureShimuraBounds2.Schedule.exists_le_ack_add (j := 13) (k := 5) (PureShimuraBounds2.Schedule.hRBound7 (PureShimuraBounds2.Setup6.hundred_le_lam hContainsSL) (witness_of_bounded_exponents (PureShimuraBounds2.Setup6.hundred_le_lam hContainsSL) g a le_rfl))).imp fun c p => ⟨p.1, dimension_witness_const_of_bound monoElt li W.Closure4.relation_constant_witness

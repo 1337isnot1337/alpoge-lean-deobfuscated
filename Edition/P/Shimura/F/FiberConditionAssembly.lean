@@ -96,7 +96,7 @@ theorem fiber_condition_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAn
   rw [← e0] at a1 a2 hCurveBound
   have hBasePointProp : B.E.TorsionMatrixCompatibility (scaledBoxBudget (B.e ∘ .inr) ⊥) (B.flipFirstBlock (T₁ 0, y)) := (right_projection_preserves_bracket B.levelPowerOperator_prod).left_combined_of_linear_input (paired_point_mem_domain hp) (by rw [flipFirstBlock_inr]; exact bot_compatible hp.2)
   have n : TorsionMatrixCompatibility (B := B) (𝔩, scaledBoxBudget (B.e ∘ .inr) ⊥) (T₁ 0, y) := ⟨a1, hBasePointProp⟩
-  have hBotCase := (locUnif g r B _ _ ⊥ n fun v => Iff.of_eq (congrArg (· ∈ (⊥ : ShiftedBaseIndex B.D.n)) (funext fun i => (paired_vector_apply_right i).symm))).2
+  have hBotCase := (locUnif g r B _ _ ⊥ n fun v => Iff.of_eq (congrArg (· ∈ (⊥ : RationalSubspace B.D.n)) (funext fun i => (paired_vector_apply_right i).symm))).2
   rw [locus_dim_bot] at hBotCase
   obtain ⟨hBaseLeft, hBaseRight⟩ := a0 _ _ n
   have hWEq : W = relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs (B := B) (𝔩, scaledBoxBudget (B.e ∘ .inr) ⊥) (T₁ 0, y)) := by_contra fun ne => by

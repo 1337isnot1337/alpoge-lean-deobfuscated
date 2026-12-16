@@ -12,7 +12,7 @@ set_option linter.unusedSectionVars false
 noncomputable section
 namespace PureShimura2.H.IsNoetherNormal
 open Siegel2.FrobeniusProjectiveFiltration PureShimura2.N PureShimuraBounds2.EffectiveResidueSeparation
-open GrowthBounds (E le_E E_comp E_mono_index ContainsSpecialLinear2)
+open GrowthBounds (E le_E E_comp E_mono_index ScaleAtLeast65536)
 attribute [local irreducible] GrowthBounds.E
 variable {K : Type} [Field K] [CharZero K] [IsAlgClosed K] {n X Y : ℕ}
 
@@ -35,7 +35,7 @@ theorem exists_bounded_conjugate_set {x : Fin n → K} {φ : K} (h : Condition x
   obtain ⟨r, hr⟩ := (IsAlgClosed.splits _).mem_range_of_isRoot p0 z
   exact ⟨r, (s2 r).2 ((eval_map _ _).symm.trans ((isRoot_map_iff j.injective).1 (hr ▸ z))), hr⟩
 
-theorem normalization_step_bounded {x : Fin (n + 1) → K} (hx : AlgebraicIndependent ℚ x) {F : MvPolynomial (Fin (n + 1)) ℤ} (hFirstFamily : F ≠ 0) (hX : ContainsSpecialLinear2 X)
+theorem normalization_step_bounded {x : Fin (n + 1) → K} (hx : AlgebraicIndependent ℚ x) {F : MvPolynomial (Fin (n + 1)) ℤ} (hFirstFamily : F ≠ 0) (hX : ScaleAtLeast65536 X)
     (hSuccLe4 : n + 1 ≤ X) (hF : Height3.productCoeff F X) : ∃ (x' : Fin n → K) (P : Finset K) (y : K) (N : ℕ) (S : Multiset K) (μ : ℕ) (ν : ℤ) (k : ℕ), 0 < N ∧
       (N ≤ E 5 X ∧ P.card ≤ E 5 X ∧ ∀ i, Condition (fun o : Option (Fin n) => o.elim y x') (μ * x i) (E 5 X)) ∧
       (∀ i, Condition x (x' i) (E 5 X)) ∧ Condition x y (E 5 X) ∧ y ∈ P ∧ (∀ p ∈ P, p ≠ 0 ∧ Condition x' (p - y) (E 5 X)) ∧
@@ -113,7 +113,7 @@ theorem normalization_step_bounded {x : Fin (n + 1) → K} (hx : AlgebraicIndepe
 
 end
 
-theorem towerData_of_polynomial_data {x : Fin n → K} {Φ : Finset K} (hX : ContainsSpecialLinear2 X) (l : E 1 (E 1 (E 1 X)) ≤ Y)
+theorem towerData_of_polynomial_data {x : Fin n → K} {Φ : Finset K} (hX : ScaleAtLeast65536 X) (l : E 1 (E 1 (E 1 X)) ≤ Y)
     (H : ∀ F, F ≠ 0 → Height3.productCoeff F (E 1 (E 1 X)) → BoundedPresentation3 x {intPolyEval x F} Y) (hCardLe60 : Φ.card ≤ X) (hΦ : ∀ φ ∈ Φ, φ ≠ 0 ∧ Condition x φ X) : BoundedPresentation3 x Φ (E 1 Y) := by
   classical
   choose! s s0 s1 s2 using fun φ (h : φ ∈ Φ) => exists_bounded_conjugate_set (hΦ φ h).2
@@ -162,7 +162,7 @@ theorem towerData_of_polynomial_data {x : Fin n → K} {Φ : Finset K} (hX : Con
     rw [← mul_div_cancel₀ (intPolyEval x F) (hΦ φ m').1, map_mul, map_mul]
     exact mul_le_of_le_one_right' (valuation_le_one_of_mem4 (az O o _ (hF φ (Finset.mem_union_left _ m'))))
 
-theorem towerData_zero_vars (hX : ContainsSpecialLinear2 X) (x : Fin 0 → K) (F : MvPolynomial (Fin 0) ℤ) (hFirstFamily : F ≠ 0) (hF : Height3.productCoeff F X) : BoundedPresentation3 x {intPolyEval x F} (E 1 X) := by
+theorem towerData_zero_vars (hX : ScaleAtLeast65536 X) (x : Fin 0 → K) (F : MvPolynomial (Fin 0) ℤ) (hFirstFamily : F ≠ 0) (hF : Height3.productCoeff F X) : BoundedPresentation3 x {intPolyEval x F} (E 1 X) := by
   obtain ⟨c, rfl⟩ := MvPolynomial.C_surjective (Fin 0) F
   have c0 : c ≠ 0 := MvPolynomial.C_ne_zero.1 hFirstFamily
   have s : Condition x (intPolyEval x (.C c)) (E 1 X) := (integral_of_bounded_poly hX hF).up 1
@@ -174,7 +174,7 @@ theorem towerData_zero_vars (hX : ContainsSpecialLinear2 X) (x : Fin 0 → K) (F
   rw [Finset.mem_singleton.1 h, map_intCast, pow_zero]
   exact valuation_eq_one_of_dvd2 (k.hNPos4 O o) (Int.natAbs_pos.2 c0) (Int.dvd_natAbs.2 dvd_rfl)
 
-theorem towerData_succ_step (hX : ContainsSpecialLinear2 X) (hSuccLe4 : n + 1 ≤ X) (l : E 1 (E 5 X) ≤ Y) (ih : ∀ (x : Fin n → K) (Φ : Finset K), AlgebraicIndependent ℚ x →
+theorem towerData_succ_step (hX : ScaleAtLeast65536 X) (hSuccLe4 : n + 1 ≤ X) (l : E 1 (E 5 X) ≤ Y) (ih : ∀ (x : Fin n → K) (Φ : Finset K), AlgebraicIndependent ℚ x →
     Φ.card ≤ E 1 (E 5 X) → (∀ φ ∈ Φ, φ ≠ 0 ∧ Condition x φ (E 1 (E 5 X))) → BoundedPresentation3 x Φ Y) {x : Fin (n + 1) → K} (hx : AlgebraicIndependent ℚ x)
     (F : MvPolynomial (Fin (n + 1)) ℤ) (hFirstFamily : F ≠ 0) (hF : Height3.productCoeff F X) : BoundedPresentation3 x {intPolyEval x F} (E 1 (E 1 (E 1 (E 1 Y)))) := by
   classical
@@ -258,7 +258,7 @@ theorem towerData_succ_step (hX : ContainsSpecialLinear2 X) (hSuccLe4 : n + 1 �
   simp only [map_mul, map_pow, map_intCast, valuation_eq_one_of_dvd2 h hPos13 d1, valuation_eq_one_of_dvd2 h hPos13 d2, one_pow, one_mul] at this
   exact this.trans (multiset_prod2 S (fun q m => hAllP q (hS q m)) O o)
 
-theorem towerData_exists (n : ℕ) : ∀ (X : ℕ), ContainsSpecialLinear2 X → n ≤ X → ∀ (x : Fin n → K) (Φ : Finset K), AlgebraicIndependent ℚ x → Φ.card ≤ X →
+theorem towerData_exists (n : ℕ) : ∀ (X : ℕ), ScaleAtLeast65536 X → n ≤ X → ∀ (x : Fin n → K) (Φ : Finset K), AlgebraicIndependent ℚ x → Φ.card ≤ X →
     (∀ φ ∈ Φ, φ ≠ 0 ∧ Condition x φ X) → BoundedPresentation3 x Φ (E (13 * n + 4) X) := by
   induction n with
   | zero => exact fun X hX _ x _ _ c h => by simpa only [E_comp] using towerData_of_polynomial_data hX le_rfl (towerData_zero_vars ((hX.E 1).E 1) x) c h
@@ -276,7 +276,7 @@ theorem _root_.PureShimuraBounds2.EffectiveResidueSeparation.mono : PureShimuraB
   intro n K _ _ _ x Φ X Y hX hSuccLe4 l hx hCardLe60 hΦ
   classical
   obtain ⟨Ψ, B, N, A₁, sub, hPos13, ⟨hAPos6, hOneLeZ2, hRemainderBound3, hSubtypeBound⟩, hΨ, hB, H⟩ := towerData_exists n X hX hSuccLe4 x Φ hx hCardLe60 hΦ
-  have hIteratedX := ContainsSpecialLinear2.E hX (13 * n + 4)
+  have hIteratedX := ScaleAtLeast65536.E hX (13 * n + 4)
   have hXIterateBound := hSuccLe4.trans (le_E (13 * n + 4) X)
   replace l : E 1 (E 1 (E 1 (E (13 * n + 4) X))) ≤ Y := le_trans (by simp only [E_comp]; exact E_mono_index (by omega) X) l
   generalize E (13 * n + 4) X = Z at *

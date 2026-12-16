@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.M
 open PureShimura2 PureShimura2.MatrixGroup PureShimura2.Lattice3 Matrix
-variable {F : ℕ → ℕ} {S : Scheme2} (g : MonotoneWithAckermannLowerBound F) (sp : LatticeExpressionJoinBound.SpanCongruenceBound F) {D : Datum2} {c : Vec2 D.n ℝ} {𝔱 : ShiftedBaseIndex D.n} {R : ℕ}
+variable {F : ℕ → ℕ} {S : Scheme2} (g : MonotoneWithAckermannLowerBound F) (sp : LatticeExpressionJoinBound.SpanCongruenceBound F) {D : Datum2} {c : Vec2 D.n ℝ} {𝔱 : RationalSubspace D.n} {R : ℕ}
 theorem norm_bound_of_explicit_inequalities (h : ExplicitInequalities2 F S) : ComplementaryIndex F S := fun D _ R e s M l => e ▸ h.nm D M R s l
 include sp
 theorem AdmissibleData3.hPowSevenLe (h : AdmissibleData3 D c 𝔱 R) : LatticeExpressionJoinBound.boundedPointAndTorus R D c 𝔱 := ⟨h.1, h.2.1, (sp R _ 𝔱 h.1.1 h.1.2.1.1).2 h.2.2.2, LatticeExpressionJoinBound.has_bounded_coords_iff.1 h.2.2.1⟩

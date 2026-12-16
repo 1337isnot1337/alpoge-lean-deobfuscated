@@ -12,7 +12,7 @@ set_option linter.all false
 noncomputable section
 namespace PureShimura2.hLtMulDivSucc.H.SpanProof
 open Matrix W
-theorem row_schedule_bound_of_unit_jacobian {bound21 : ℕ} (hContainsSL : PureShimuraBounds2.ContainsSpecialLinear2 bound21) (jac : existsUnitJacobianMinor) {n : ℕ} (cellsFromWires : ∃ c ≤ bound21, PureShimuraBounds2.Schedule.rowSchedule (fun h : SpanProductsTransfer => h n) c) :
+theorem row_schedule_bound_of_unit_jacobian {bound21 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 bound21) (jac : existsUnitJacobianMinor) {n : ℕ} (cellsFromWires : ∃ c ≤ bound21, PureShimuraBounds2.Schedule.rowSchedule (fun h : SpanProductsTransfer => h n) c) :
     ∃ c ≤ PureShimuraBounds2.A 2 bound21, PureShimuraBounds2.Schedule.rowSchedule (fun h : crossIntegralityBound => h n) c := by
   obtain ⟨c, s₀, H⟩ := cellsFromWires
   replace H := fun D => H D

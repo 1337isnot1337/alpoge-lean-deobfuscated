@@ -16,7 +16,7 @@ attribute [local irreducible] A
 theorem hOrderAux {σ : Type} {P : MvPolynomial σ ℂ} {x y : ℕ} (p : productCoeff x P) (l : x ≤ y) : productCoeff y P := ⟨p.1.trans l, fun i => bounded_polynomial_root_mono (p.2 i) l⟩
 section
 variable {D : Datum2} {M k r j N m c : ℕ} {θ : Vec2 D.n ℝ → Fin r → ℂ} {𝒯 : Finset (Finset (Fin r))} {Γ : Subgroup (IntGL D.n)}
-theorem model_reduction_of_scaled_pair_bounds (g2 : scaledPairBoundTransfer) (hInversePoly : boundedProjectiveInversePolynomials) (hGenerator4 : commonModelFieldGenerator) {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {R : ℕ} (b : ContainsSpecialLinear2 R) {ι : Type} {_ : Fintype ι} {Z : Vec2 D.n ℝ → ι → ℂ}
+theorem model_reduction_of_scaled_pair_bounds (g2 : scaledPairBoundTransfer) (hInversePoly : boundedProjectiveInversePolynomials) (hGenerator4 : commonModelFieldGenerator) {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {R : ℕ} (b : ScaleAtLeast65536 R) {ι : Type} {_ : Fintype ι} {Z : Vec2 D.n ℝ → ι → ℂ}
     {η : Vec2 D.n ℝ → Fin m → ℂ} {r' l n : ℕ} {thetas : Fin r' → Frame2 D.L D.y₀ → ℂ} {θ' : Fin n → Frame2 D.L D.y₀ → ℂ} {thetaLin a ζ ζ₁}
     (d1 : coeffBound2 ((scaleOfGrowthBound g b).affineLineGrading 20) (scaledThetaPairs D.X η Z)) (ch : ThetaCoordinateChange D η thetas thetaLin 1 l a) (alpha_add_three_le_two_pow_I_two : IsAdmissible14 D.X η fun y => evalFamily4 a (η y)) (one_le_second_constant : IsAdmissible14 D.X Z thetaLin) (x : FunctionalTranscendence.ThetaCoordinateChange D)
     (li : AnalyticOnNhd ℂ (fun v => η (x.pt v)) x.Ω ∧ hasLocalProjectiveInverse x.Ω (fun v => η (x.pt v)) ∧ hasAnalyticFiberTransitions x.Ω fun v => η (x.pt v))
@@ -50,7 +50,7 @@ theorem model_reduction_of_scaled_pair_bounds (g2 : scaledPairBoundTransfer) (hI
     fun h => p2 (funext (f.surjective.forall.2 fun i => congrFun h i))⟩
 variable (M0 : 0 < M) (hCubeMul : 3 ∣ M) (B : D.Base M θ 𝒯) (wt : HasLocalProductExpansion.LaurentPoly D M θ k)
 include M0 hCubeMul B wt
-theorem exists_augmented_projective_model (hFlatRep : AugmentedCoordinateModelBound) (re : GramDeterminantAndGenerationBounds) (hFinMod : ProjectiveModelOfCoordinates) (one : ∀ T ∈ 𝒯, T.card = 1) (le : D.level2 M ≤ D.level2 1) (z : ContainsSpecialLinear2 c) (l : r + 1 + 0 ≤ c) (l' : k ≤ c)
+theorem exists_augmented_projective_model (hFlatRep : AugmentedCoordinateModelBound) (re : GramDeterminantAndGenerationBounds) (hFinMod : ProjectiveModelOfCoordinates) (one : ∀ T ∈ 𝒯, T.card = 1) (le : D.level2 M ≤ D.level2 1) (z : ScaleAtLeast65536 c) (l : r + 1 + 0 ≤ c) (l' : k ≤ c)
     (redMap : coeffBound2 c (· ∈ natSmulCancels D.X θ)) : ∃ (n : ℕ) (f : Fin n ≃ {p : Fin r // {p} ∈ 𝒯} × (Fin r ⊕ Fin 0)) (θ' : Fin n → Frame2 D.L D.y₀ → ℂ) (ζ : ℂ),
       ProjectiveModel2 D.L D.y₀ θ' (D.level2 M) (A 20 (A 1 c)) ζ ∧ ∀ y ∈ D.X, cone2 D.L D.y₀ θ' {y} = natSmulCancels {y} fun x => augmentedCoords 𝒯 1 (θ x) Fin.elim0 ∘ f := by
   obtain ⟨c2, p2, hC⟩ := ThetaEval.CongruenceCountingBounds.triv (D := D) (M := M) (k := k) (j := 1) (θ := θ) z
@@ -62,13 +62,13 @@ theorem exists_augmented_projective_model (hFlatRep : AugmentedCoordinateModelBo
     (re D M k r θ 𝒯 M0 hCubeMul B wt one 1 1 0 (fun _ _ => Fin.elim0) _ 0 one_pos c2)
   exact ⟨n, e, θ', ζ, hModel20, hThetaAgree⟩
 theorem cast_val_of_dvd (aevalTower_aeval_scaled : SeparatingFormsExist) (sh : separatingBasisConstruction) {F : ℕ → ℕ} {R R' : ℕ} (Q : hBetaLe5.BoundedFormData F D R) (h : R ≤ R') (v : hPowDiv2.GradingRep D Γ R') (le : Γ ≤ D.level2 M)
-    (i0 : Γ.relIndex (D.level2 M) ≠ 0) (z : ContainsSpecialLinear2 c) (l₁ : D.n ≤ c) (l₂ : r ≤ c) (l₃ : k ≤ c) (l₄ : A 1 c ≤ j) :
-    ∃ m ≤ F R' * (k * j + 1) ^ W.expTwoPiIDeriv D, ∃ (u : _ → Fin (Γ.relIndex (D.level2 M)) → Fin m → ℂ), ∃ o,
+    (i0 : Γ.relIndex (D.level2 M) ≠ 0) (z : ScaleAtLeast65536 c) (l₁ : D.n ≤ c) (l₂ : r ≤ c) (l₃ : k ≤ c) (l₄ : A 1 c ≤ j) :
+    ∃ m ≤ F R' * (k * j + 1) ^ W.domainComplexDimension D, ∃ (u : _ → Fin (Γ.relIndex (D.level2 M)) → Fin m → ℂ), ∃ o,
       ApproximableFamily D M (k * j) u Γ o ∧ IntegralBasisChange D Γ (k * j) (u · o) :=
   sh D M (k * j) _ Γ le hCubeMul i0 (fun n f => Q.dim R' h Γ _ n f v)
     (aevalTower_aeval_scaled D M k r θ 𝒯 M0 hCubeMul B wt Γ le c _ z l₁ l₂ l₃ (l₄.trans (Nat.le_mul_of_pos_left j wt.1)))
 theorem mid (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (aevalTower_aeval_scaled : SeparatingFormsExist) (hFlatRep : AugmentedCoordinateModelBound) (re : GramDeterminantAndGenerationBounds) (hFinMod : ProjectiveModelOfCoordinates) (sh : separatingBasisConstruction) (scaleChain : boundedFamilyEquationReplacement) (hChartInverse : basisChartInverseConditions) (hThetaCompare : linearThetaCoordinateComparison) (g1 : scaledPairBoundFromFamilyEquation) (g2 : scaledPairBoundTransfer)
-    (hInversePoly : boundedProjectiveInversePolynomials) (hGenerator4 : commonModelFieldGenerator) {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {R : ℕ} (b : ContainsSpecialLinear2 R) (one : ∀ T ∈ 𝒯, T.card = 1) (le : ∀ a, a ∣ M → D.level2 M ≤ D.level2 a)
+    (hInversePoly : boundedProjectiveInversePolynomials) (hGenerator4 : commonModelFieldGenerator) {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {R : ℕ} (b : ScaleAtLeast65536 R) (one : ∀ T ∈ 𝒯, T.card = 1) (le : ∀ a, a ∣ M → D.level2 M ≤ D.level2 a)
     (Q : hBetaLe5.BoundedFormData F D ((scaleOfGrowthBound g b).affineLineGrading 1)) (finiteIndex : Index2 D.L D.y₀ Γ R) (l : M ≤ R) (l' : D.n ≤ R) (n1 : r ≤ (scaleOfGrowthBound g b).affineLineGrading 2) (neg_one_zpow_mul_self3 : k ≤ (scaleOfGrowthBound g b).affineLineGrading 2)
     (redMap : coeffBound2 ((scaleOfGrowthBound g b).affineLineGrading 9) (· ∈ natSmulCancels D.X θ)) {s r' : ℕ} {Θ : Fin r' → Frame2 D.L D.y₀ → ℂ} {ζ : ℂ} (hs : s ≤ R)
     (mG : ProjectiveModel2 D.L D.y₀ Θ (Γ ⊓ D.level2 M) s ζ) : ExplicitAbc D.L D.y₀ Θ (Γ ⊓ D.level2 M) M ((scaleOfGrowthBound g b).affineLineGrading 40) := by
@@ -121,7 +121,7 @@ theorem mid (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateT
 end
 theorem eq_zero_of_zsmul_eq_zero (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) : principalModelReductionFromInputs := fun aevalTower_aeval_scaled hFlatRep re hFinMod sh scaleChain hChartInverse hThetaCompare g1 g2 hInversePoly hGenerator4 F ok al n L J M s m sl M0 hCubeMul l Γ finiteIndex r' Θ ζ mG => by
   have g := ok.inducedMap.1.toMonotoneWithAckermannLowerBound
-  have b : ContainsSpecialLinear2 (s + 65536) := le_add_self
+  have b : ScaleAtLeast65536 (s + 65536) := le_add_self
   have o : ∀ i, s ≤ (scaleOfGrowthBound g b).affineLineGrading i := fun i => le_self_add.trans ((scaleOfGrowthBound g b).up (Nat.zero_le i))
   have hGradingOk : ∀ i, Small2 L ((scaleOfGrowthBound g b).affineLineGrading i) := fun i => ⟨sl.1.trans (o i), fun a j k => (sl.2 a j k).trans (Int.ofNat_le.2 (o i))⟩
   obtain ⟨J', hFirstCond, hSum⟩ := ok.hyPos n L _ b (hGradingOk 0) J m

@@ -96,9 +96,9 @@ theorem chart_integrality_from_bridge_holds : ChartIntegralityFromBridge := fun 
     cases o; exacts [f, (mul_one w).symm ▸ homogeneous_of_dvd_level (E.coordForm _) d], fun _ => rfl, fun _ _ => rfl⟩
   obtain ⟨m, l, H, h1, -, h2, -⟩ := c.squareZeroMap E S (indexWeight E M0 E.pos.2.2.2.1 S.coordForm le_rfl) (subalgebra_eq_top_of_generators2 E M0 S yParam) (k := k) (isWeightedHomogeneous_X ℂ _ none)
   refine coordinate_height_transfer h1 (by simpa only [eval_X, Option.elim_none] using h2) v ((Nat.mul_le_mul_right _ l).trans ?_)
-  have h1 : expTwoPiIDeriv D ≤ n := (Nat.div_le_self _ _).trans ((Matrix.rank_le_width _).trans hn)
+  have h1 : domainComplexDimension D ≤ n := (Nat.div_le_self _ _).trans ((Matrix.rank_le_width _).trans hn)
   have h2 := E.pos.2.2.2.2
-  generalize expTwoPiIDeriv D = e at h1 ⊢
+  generalize domainComplexDimension D = e at h1 ⊢
   have p : ∀ {a i j}, a ≤ Δ + M' + k + 2 → i ≤ j → a ^ i ≤ (Δ + M' + k + 2) ^ j := fun a b =>
     (Nat.pow_le_pow_left a _).trans (Nat.pow_le_pow_right (by omega) b)
   simp only [pow_add, pow_one, pow_mul]

@@ -41,7 +41,7 @@ section
 variable (hB : IsAdaptedFrame2 D.L D.y₀ D.y₀ B₀)
 include hB
 theorem exists_fiber_transfer_matrix {M : SquareMatrix D.n ℂ} (hx : x ∈ D.X) (a : N.isAutomorphismMatrix D M) (t : N.movesTo D M x y) :
-    ∃ u : Matrix (Fin (W.expTwoPiIDeriv D)) (Fin (W.expTwoPiIDeriv D)) ℂ, M * parameterFiber D B₀ x = parameterFiber D B₀ y * u ∧ u.det = D.idx5 M x := by
+    ∃ u : Matrix (Fin (W.domainComplexDimension D)) (Fin (W.domainComplexDimension D)) ℂ, M * parameterFiber D B₀ x = parameterFiber D B₀ y * u ∧ u.det = D.idx5 M x := by
   have s := HermitianTransfer.FrameCompactness.projector_eq_frame_formula hB
   have p := HermitianTransfer.FrameCompactness.mul_eq_self2 (D := HermitianTransfer.FrameCompactness.hMem8 _) hB.2.1
   rw [← EntrywiseAnalyticAt.P.ad_ofReal_eq_map, ← EntrywiseAnalyticAt.P.digitCombo_eq_baseChange] at s p

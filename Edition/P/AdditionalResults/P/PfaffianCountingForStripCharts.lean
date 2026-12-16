@@ -245,7 +245,7 @@ theorem left_independent_input_proof (hJCastNonneg : hJ8) (hIndexJ : ModularStri
       exacts [gi (e n, 2), gi (e n, 3), hCompatibleOfBase (.gen (hgen _ q hq).1), hCompatibleOfBase (.gen (hgen _ q hq).2)]
   · show EffectiveZilberPink.slotDegree 6 _ ≤ _
     rw [show EffectiveZilberPink.slotDegree 8 S = EffectiveZilberPink.slotDegree 6 (EffectiveZilberPink.slotDegree 1 (EffectiveZilberPink.slotDegree 1 S)) by rw [tower_comp, tower_comp]]
-    have hB : ContainsSpecialLinear2 (EffectiveZilberPink.slotDegree 1 S) := by
+    have hB : ScaleAtLeast65536 (EffectiveZilberPink.slotDegree 1 S) := by
       show 2 ^ 16 ≤ 2 ^ S
       exact Nat.pow_le_pow_right (by norm_num) hS
     refine tower_mono_base 6 (up (k := 0) (c := 2) hB (by norm_num) ?_)

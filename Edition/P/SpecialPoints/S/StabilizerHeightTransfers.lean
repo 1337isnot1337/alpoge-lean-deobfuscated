@@ -28,7 +28,7 @@ theorem is_bounded_datum_mono3 (h : isBoundedDatum D a) (l : a ≤ b) : isBounde
   ⟨h.1.trans l, ⟨h.2.1.1.trans l, fun i j k => (h.2.1.2 i j k).trans (Int.ofNat_le.2 l)⟩, fun j => flag_weights_satisfy_mono (h.2.2 j) l⟩
 theorem size_at_most_of_bounded_datum (h : isBoundedDatum D R) : Setup6.SizeAtMost2 D R := ⟨h.2.1.1, fun i k m => Int.ofNat_le.1 ((Int.natCast_natAbs _).trans_le (h.2.1.2 i k m))⟩
 theorem theta_value_bound_of_torsion (g : MonotoneWithAckermannLowerBound F) (nm : ExplicitInequalities2 F S) {y} (sd : isBoundedDatum D R) (cm : hBetaLe5.fiberTranslationCentralizer D R y) : hBetaLe5.HasBoundedProjectiveCoords (A 5 (F R)) ((S.C D).θ 3 y) := by
-  have exists_model_with_given_periods : ContainsSpecialLinear2 (F R) := sd.1.trans ((standardProductBasis le_rfl).trans (g.le R))
+  have exists_model_with_given_periods : ScaleAtLeast65536 (F R) := sd.1.trans ((standardProductBasis le_rfl).trans (g.le R))
   have lv : logT 3 R := ⟨three_pos, dvd_rfl, le_trans (by decide) sd.1⟩
   have hR := (nm.nm D 3 R sd lv).r
   have h := nm.inducedMap D D 0 y 3 3 R sd sd lv lv (fun _ _ => ⟨Polynomial.X, Polynomial.X_ne_zero, by simpa using le_trans (by decide) sd.1,
@@ -51,7 +51,7 @@ theorem theta_value_bound_of_torsion (g : MonotoneWithAckermannLowerBound F) (nm
   have := a (.inr (i, ()))
   simp only [realMatrix, A_comp_eq_add, Matrix.map_zero _ Rat.cast_zero, zero_mulVec, zero_add] at this
   exact this
-theorem factorial_scaled_integral_bound (exists_model_with_given_periods : ContainsSpecialLinear2 b) {z : ℂ} (h : flagWeightsSatisfy b z) : W.IsBoundedAlgebraic (A 2 b : ℕ) (b.factorial * z) := ⟨(K.everyAtom.algebraic_height_properties b z h).2.2.2.2.1, fun σ => by
+theorem factorial_scaled_integral_bound (exists_model_with_given_periods : ScaleAtLeast65536 b) {z : ℂ} (h : flagWeightsSatisfy b z) : W.IsBoundedAlgebraic (A 2 b : ℕ) (b.factorial * z) := ⟨(K.everyAtom.algebraic_height_properties b z h).2.2.2.2.1, fun σ => by
   rw [map_mul, map_natCast, norm_mul, Complex.norm_natCast]
   refine (mul_le_mul_of_nonneg_left (K.everyAtom.algebraic_height_properties b _ ((K.everyAtom.algebraic_height_properties b z h).2.2.2.1 σ)).1 (Nat.cast_nonneg _)).trans
     (le_trans ?_ ((le_add_of_nonneg_right zero_le_one).trans (Real.add_one_le_exp _)))
@@ -70,7 +70,7 @@ theorem bounded_field_point_existence (g : MonotoneWithAckermannLowerBound F) (n
   obtain ⟨y, m, c⟩ := cm D R _ sd le_rfl
   have l := J.le_ground_apply g R
   have l' := J.le_ground_apply g (F R)
-  have exists_model_with_given_periods : ContainsSpecialLinear2 (A 5 (F (F R))) := hundred_le_lam ((sd.1.trans l).trans l')
+  have exists_model_with_given_periods : ScaleAtLeast65536 (A 5 (F (F R))) := hundred_le_lam ((sd.1.trans l).trans l')
   obtain ⟨-, s, s0, p⟩ := theta_value_bound_of_torsion g nm (is_bounded_datum_mono3 sd l) ⟨⟨m.1, c.2⟩, c.1⟩
   have a : ∀ z ∈ insert ((S.C D).ζ 3) (Set.range fun i => s * (S.C D).θ 3 y i), flagWeightsSatisfy (A 5 (F (F R))) z :=
     Set.forall_mem_insert.2 ⟨flag_weights_satisfy_mono (nm.nm D 3 R sd ⟨three_pos, dvd_rfl, le_trans (by decide) sd.1⟩).ζ (standardProductBasis l'), Set.forall_mem_range.2 p⟩

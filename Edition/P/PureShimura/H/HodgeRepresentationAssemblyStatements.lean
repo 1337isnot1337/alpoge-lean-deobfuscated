@@ -14,7 +14,7 @@ noncomputable section
 namespace PureShimura2.LieFrameReduction
 open Matrix Complex
 open W (reindexRat realSquareMatrix boundedIntegralGeneratorData isIrreducibleDatum FrameworkConditions)
-open hPowDiv2 (hMem8 complexRho Intertwining2 FixedLocusEmbedding ContainsSpecialLinear2 hasBoundedFullSymmetricFrame)
+open hPowDiv2 (hMem8 complexRho Intertwining2 FixedLocusEmbedding HasNonscalarAdjointCommutant hasBoundedFullSymmetricFrame)
 open LT.A (IsIntegralAutomorph Place2)
 open LT.M (GaloisTraceDual)
 abbrev TriBits := IntermediateField ℚ ℂ
@@ -69,10 +69,10 @@ def ValuationCenterCountBound : Prop := ForallBoundedRoot fun D _ E _ _ _ h _ �
   (∀ ω ∈ boundedIntegralGeneratorData D, ∃ f ∈ E, star f = f ∧ ∀ x, ρ (hMem8 ω *ᵥ x) = f • ρ x) ∧
   ∀ f ∈ E, star f = f → ∃ ω ∈ boundedIntegralGeneratorData D, ∀ x, ρ (hMem8 ω *ᵥ x) = f • ρ x
 def EquationHeightBound : Prop := ForallBoundedRoot fun D J E _ _ _ h ν 𝔪 ρ => (∀ K K', IsAdmissibleConjugator E h ν 𝔪 K K' → IsRootOfBoundedPoly D J E h ν 𝔪 (powAct ρ K K')) ∧
-  ∀ (subspace3 : Fin 2 → _) (U : Fin 2 → _) K K', (∀ i, logT E h ν 𝔪 (subspace3 i) (U i)) → IsAdmissibleConjugator E h ν 𝔪 K K' → TrivialAnticommutant ν 𝔪 U K K' → isIrreducibleDatum D → ContainsSpecialLinear2 D → hasBoundedFullSymmetricFrame D →
+  ∀ (subspace3 : Fin 2 → _) (U : Fin 2 → _) K K', (∀ i, logT E h ν 𝔪 (subspace3 i) (U i)) → IsAdmissibleConjugator E h ν 𝔪 K K' → TrivialAnticommutant ν 𝔪 U K K' → isIrreducibleDatum D → HasNonscalarAdjointCommutant D → hasBoundedFullSymmetricFrame D →
     ∃ t, hPowDiv2.CutOutInWeight2 D J t ∧ firstCoordsSubmodule ρ (totalVariationDistance (U 0)) (t 0) ∧ firstCoordsSubmodule (powAct ρ K K') (totalVariationDistance (U 1)) (t 1)
-def DensePeriodSubspaceIsTop : Prop := ForallBoundedRoot fun D J E _ _ _ h ν 𝔪 ρ => ∀ subspace3 U t, logT E h ν 𝔪 subspace3 U → firstCoordsSubmodule ρ (totalVariationDistance U) t → D.EquivariantBasisChanges D t → reindexRat t J = J → ContainsSpecialLinear2 D →
-  ∃ H φ c J', FixedLocusEmbedding D t H φ c ∧ reindexRat φ J' + c = J ∧ ContainsSpecialLinear2 H ∧ hasBoundedFullSymmetricFrame H ∧ IsRootOfBoundedPoly H J' E h ν subspace3 (ρ ∘ₗ (hMem8 φ).mulVecLin)
+def DensePeriodSubspaceIsTop : Prop := ForallBoundedRoot fun D J E _ _ _ h ν 𝔪 ρ => ∀ subspace3 U t, logT E h ν 𝔪 subspace3 U → firstCoordsSubmodule ρ (totalVariationDistance U) t → D.EquivariantBasisChanges D t → reindexRat t J = J → HasNonscalarAdjointCommutant D →
+  ∃ H φ c J', FixedLocusEmbedding D t H φ c ∧ reindexRat φ J' + c = J ∧ HasNonscalarAdjointCommutant H ∧ hasBoundedFullSymmetricFrame H ∧ IsRootOfBoundedPoly H J' E h ν subspace3 (ρ ∘ₗ (hMem8 φ).mulVecLin)
 def TermModelProperties : Prop := ForallTermModel fun D J E _ _ _ h ν 𝔪 ρ m β ϱ ψ a z n =>
   (∀ K K', IsAdmissibleConjugator E h ν 𝔪 K K' → termModel J E h ν 𝔪 (powAct ρ K K') (K' * β) ϱ ψ a z n) ∧ (∀ X, IsIntegralMatrix2 E X → ∃ c, Intertwines β X c) ∧
   (∀ i j, ϱ i * ϱ j - ϱ j * ϱ i = ∑ k, (D.L.c i k j : ℚ) • ϱ k ∧ (ϱ i)ᵀ * ψ + ψ * ϱ i = 0 ∧ a * ϱ i = ϱ i * a) ∧
@@ -98,7 +98,7 @@ def HyperbolicityFromHeightBounds : Prop := ForallTermModel fun D J E _ _ _ h ν
   (φ' : Matrix (Fin D.n) (Fin H'.n) ℚ) J' weights2 subspace3 residueSpace2 U U' e, IsRootOfBoundedPoly H J' E h ν subspace3 (ρ ∘ₗ (hMem8 φ).mulVecLin) →
   IsRootOfBoundedPoly H' weights2 E h ν residueSpace2 (ρ ∘ₗ (hMem8 φ').mulVecLin) → UniformResiduesBelowDepth h ν subspace3 residueSpace2 U U' → Intertwines β (blockProjectionMatrix U) e →
   ∃ e', e' * e = e' ∧ (∀ b ∈ Intertwining2 ϱ a φ, b * hMem8 e' = hMem8 e' * b) ∧ hPowDiv2.DualityCondition ϱ ψ a J φ' e'
-def KillingTraceProportionalFrame : Prop := ∀ D, isIrreducibleDatum D → ContainsSpecialLinear2 D → hasBoundedFullSymmetricFrame D → ∃ y t m ϱ ψ a z e, hPowDiv2.GaussianFiltrationData (D := D) (m := m) ϱ ψ a y z t e ∧
+def KillingTraceProportionalFrame : Prop := ∀ D, isIrreducibleDatum D → HasNonscalarAdjointCommutant D → hasBoundedFullSymmetricFrame D → ∃ y t m ϱ ψ a z e, hPowDiv2.GaussianFiltrationData (D := D) (m := m) ϱ ψ a y z t e ∧
   (realSquareMatrix ψ * NormedSpace.exp ((Real.pi / 2) • matrix_point_norm_two_sided ϱ z y)).PosDef ∧ ∃ q : ℚ, 0 < q ∧ ∀ i, ∀ y ∈ D.X, reindexRat (t i) y = y →
     ∀ v ∈ D.pp y, reindexRat (t i) v = v → ((∑ k, v k • realSquareMatrix (ϱ k)) ^ 2 * realSquareMatrix (e i)).trace = q * (v ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ v)
 def AssemblyOfIngredients : Prop := Lie.boundedWeightRealization → MinusculeSetsNormalize → CanonicalHeights2 → BoundedConjugatorPair → RetractionForLocalCharts → BoundedTermModelExists → EquationHeightBound → DensePeriodSubspaceIsTop → TermModelProperties → ProjectorTraceCompatibility → PrimeToPTorsionGeneration → HyperbolicityFromHeightBounds → KillingTraceProportionalFrame

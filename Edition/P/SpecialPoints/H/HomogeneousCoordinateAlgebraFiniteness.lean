@@ -12,10 +12,10 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.hBetaLe5.HomogeneousCoordinateAlgebra
 open PureShimura2 PureShimura2.Datum2 PureShimuraBounds2.K MvPolynomial Matrix PureShimura2.W.Closure4 PureShimura2.hLtMulDivSucc.A PureShimura2.hLtMulDivSucc.K PureShimura2.hPowDiv2.FieldPredicate2 PureShimura2.EntrywiseAnalyticAt.P
-open W (Int IsNondegenerate2 expTwoPiIDeriv)
+open W (Int IsNondegenerate2 domainComplexDimension)
 open hPowDiv2.IsFreeSeparatingTheta (mem_coefficientSpace_iff2)
-variable {D : Datum2} {M w r j h Δ N δ : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} {f : Vec2 D.n ℝ → ℂ} {β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ}
-  {cd : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D) → ℂ}
+variable {D : Datum2} {M w r j h Δ N δ : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} {f : Vec2 D.n ℝ → ℂ} {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ}
+  {cd : Vec2 D.n ℝ → Fin (domainComplexDimension D) → ℂ}
 theorem weight_zero_form_constant (hDistLe6 : ThetaBaseExistence) (m0 : 0 < M) (base_ad_cube_mul_vec : 3 ∣ M) (hf : D.IsAutomorphicForm M 0 f) : ∃ c, ∀ y ∈ D.X, f y = c := by
   obtain ⟨_, θ, _, b⟩ := hDistLe6 D M m0 base_ad_cube_mul_vec
   obtain ⟨k, -, hk⟩ := b.full
@@ -67,13 +67,13 @@ theorem SeparatingHomogeneousCoordinates.wt (S : SeparatingHomogeneousCoordinate
   exact ⟨_, IsHomogeneous.sum Finset.univ P _ fun t _ => u t, fun y m => by simp only [e2 y m, v _ y m, map_sum]⟩
 variable (c : complementDigitSum D β cd)
 include c
-theorem SeparatingHomogeneousCoordinates.exists_polynomial_simple_root (S : SeparatingHomogeneousCoordinates D M w z) {A₀ : Matrix (Fin (expTwoPiIDeriv D + 1)) (Fin r) ℂ} (ind : IsNondegenerate2 D.X fun y => A₀ *ᵥ z y)
+theorem SeparatingHomogeneousCoordinates.exists_polynomial_simple_root (S : SeparatingHomogeneousCoordinates D M w z) {A₀ : Matrix (Fin (domainComplexDimension D + 1)) (Fin r) ℂ} (ind : IsNondegenerate2 D.X fun y => A₀ *ᵥ z y)
     (it : ∀ k f, D.IsAutomorphicForm M (w * k) f → Int D.X Set.univ k f fun y => A₀ *ᵥ z y) (hf : D.IsAutomorphicForm M (w * j) f)
-    (dg : DegreeBound4 D.X (optionWeights j) (fun y o => o.elim (f y) (z y)) (expTwoPiIDeriv D) Δ) : ∃ n ≤ Δ * (expTwoPiIDeriv D + 1) ^ expTwoPiIDeriv D, ∃ p : ℕ → MvPolynomial (Fin r) ℂ,
+    (dg : DegreeBound4 D.X (optionWeights j) (fun y o => o.elim (f y) (z y)) (domainComplexDimension D) Δ) : ∃ n ≤ Δ * (domainComplexDimension D + 1) ^ domainComplexDimension D, ∃ p : ℕ → MvPolynomial (Fin r) ℂ,
       (∀ i, (p i).IsHomogeneous ((n - i) * j)) ∧ ∀ y ∈ D.X, f y ^ n + ∑ i : Fin n, eval (z y) (p i) * f y ^ (i : ℕ) = 0 := by
   have hyPolar := S.hyPolar hf
   have := c.hermitianDomain2 hyPolar.coordForm
-  let g : Fin (expTwoPiIDeriv D + 1) → MvPolynomial (Option (Fin r)) ℂ := fun o => ∑ i, C (A₀ o i) * X (some i)
+  let g : Fin (domainComplexDimension D + 1) → MvPolynomial (Option (Fin r)) ℂ := fun o => ∑ i, C (A₀ o i) * X (some i)
   have g1 : ∀ o, IsWeightedHomogeneous (optionWeights j) (g o) 1 := fun o => IsWeightedHomogeneous.sum _ _ _ fun i _ =>
     (isWeightedHomogeneous_C _ _).mul (isWeightedHomogeneous_X ℂ _ (some i))
   have g2 : (fun y o => eval (fun o : Option _ => o.elim (f y) (z y)) (g o)) = fun y => A₀ *ᵥ z y := by
@@ -101,12 +101,12 @@ theorem SeparatingHomogeneousCoordinates.faithful_of_theta_system (S : Separatin
   have : levelPowerOperator (scaleOfGrowthBound g exists_model_with_given_periods) M 0 := ⟨hMLeB3⟩
   have : levelPowerOperator (scaleOfGrowthBound g exists_model_with_given_periods) m 0 := ⟨m1⟩
   have : levelPowerOperator (scaleOfGrowthBound g exists_model_with_given_periods) D.n 0 := ⟨Q.sd.2.1.1⟩
-  have : levelPowerOperator (scaleOfGrowthBound g exists_model_with_given_periods) (expTwoPiIDeriv D) 0 := ⟨hDivMulLe.GradedRelations.dimension_le.trans Q.sd.2.1.1⟩
+  have : levelPowerOperator (scaleOfGrowthBound g exists_model_with_given_periods) (domainComplexDimension D) 0 := ⟨hDivMulLe.GradedRelations.dimension_le.trans Q.sd.2.1.1⟩
   have : levelPowerOperator (scaleOfGrowthBound g exists_model_with_given_periods) (F (F^[2] B)) 3 := ⟨le_rfl⟩
   have hMain := hDivMulLe.GradedRelations.grading_rep (D := D) S.m0 S.base_ad_cube_mul_vec
   have hDim10 := fun k n (f : _ → Fin n → ℂ) (a : ∀ i, D.IsAutomorphicForm M k (f · i)) =>
     Q.dim _ (up 2 B le_rfl) _ k n f (subgroup_bound_mono hMain (le_affineLineGrading_of_le (scaleOfGrowthBound g exists_model_with_given_periods) _ 2)) fun i => mem_coefficientSpace_iff2.2 (a i)
-  have dg : ∀ (σ : Type) wt (u : _ → σ → ℂ), (∀ o, D.IsAutomorphicForm M (w * wt o) (u · o)) → DegreeBound4 D.X wt u (expTwoPiIDeriv D) (F (F^[2] B) * w ^ expTwoPiIDeriv D) :=
+  have dg : ∀ (σ : Type) wt (u : _ → σ → ℂ), (∀ o, D.IsAutomorphicForm M (w * wt o) (u · o)) → DegreeBound4 D.X wt u (domainComplexDimension D) (F (F^[2] B) * w ^ domainComplexDimension D) :=
     fun σ wt u a j n P p q => (hDim10 _ n (fun y i => eval (u y) (P i)) (fun i => homogeneous_eval_weighted a (p i)) q).trans (by
       rw [mul_assoc, ← mul_pow, mul_add_one]
       exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Nat.add_le_add_left S.w0 _) _))
@@ -115,12 +115,12 @@ theorem SeparatingHomogeneousCoordinates.faithful_of_theta_system (S : Separatin
   obtain ⟨δ, 𝒟, hDivisor, d1, d0, nm⟩ := IsPlaneNorm.homog_integral_closure_bound _ _ _ _ D.X z (fun j j' P P' a b e => c.eq_zero_of_eventually_zero_convex (S.ev a).1.1 (S.ev b).1.1 fun y m =>
     (map_mul _ _ _).symm.trans (e y m)) (dg _ 1 z (by simpa using S.coordForm)) ⟨A₀, ind⟩
   have eq := fun j f (a : D.IsAutomorphicForm M (w * j) f) => S.exists_polynomial_simple_root c ind it a (dg _ _ _ (S.hyPolar a).coordForm)
-  have hScaleFirst : levelPowerOperator (scaleOfGrowthBound g exists_model_with_given_periods) (F (F^[2] B) * w ^ expTwoPiIDeriv D * (expTwoPiIDeriv D + 1) ^ expTwoPiIDeriv D) 7 := ⟨le_affineLineGrading_of_le _ _ 7⟩
+  have hScaleFirst : levelPowerOperator (scaleOfGrowthBound g exists_model_with_given_periods) (F (F^[2] B) * w ^ domainComplexDimension D * (domainComplexDimension D + 1) ^ domainComplexDimension D) 7 := ⟨le_affineLineGrading_of_le _ _ 7⟩
   beta_reduce at nm
-  generalize F (F^[2] B) * w ^ expTwoPiIDeriv D * (expTwoPiIDeriv D + 1) ^ expTwoPiIDeriv D = n₀ at hScaleFirst eq nm hDivisor
-  have hScaleIter : levelPowerOperator (scaleOfGrowthBound g exists_model_with_given_periods) ((ack 5)^[8] (n₀ + expTwoPiIDeriv D + 16)) 10 := ⟨((ack_mono_right 6).le_iterate_of_le (fun y => ack_mono_left y
+  generalize F (F^[2] B) * w ^ domainComplexDimension D * (domainComplexDimension D + 1) ^ domainComplexDimension D = n₀ at hScaleFirst eq nm hDivisor
+  have hScaleIter : levelPowerOperator (scaleOfGrowthBound g exists_model_with_given_periods) ((ack 5)^[8] (n₀ + domainComplexDimension D + 16)) 10 := ⟨((ack_mono_right 6).le_iterate_of_le (fun y => ack_mono_left y
     (by omega : 5 ≤ 6)) 8 _).trans ((ack_iterate_mono_index2 (by omega : 8 ≤ 9) _).trans ((g.le _).trans ((g.mono (le_affineLineGrading_of_le (scaleOfGrowthBound g exists_model_with_given_periods) _ 9)).trans ((scaleOfGrowthBound g exists_model_with_given_periods).succ_of_scale_by_q 9).ge)))⟩
-  generalize (ack 5)^[8] (n₀ + expTwoPiIDeriv D + 16) = N₀ at hScaleIter nm
+  generalize (ack 5)^[8] (n₀ + domainComplexDimension D + 16) = N₀ at hScaleIter nm
   obtain ⟨h, hh⟩ : ∃ h, h = m * (N₀ + 1) := ⟨_, rfl⟩
   have h1 : N₀ < h := hh ▸ Nat.le_mul_of_pos_left _ m0
   have : levelPowerOperator (scaleOfGrowthBound g exists_model_with_given_periods) h 12 := ⟨hh ▸ le_affineLineGrading_of_le _ _ 12⟩

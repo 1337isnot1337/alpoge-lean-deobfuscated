@@ -17,8 +17,8 @@ namespace PureShimuraBounds2.ValuationMatrixBounds.DomainPointBounds
 open PureShimura2 PureShimura2.L Matrix K
 variable {F : ℕ → ℕ}
 
-theorem ack_le_scale_add {R : ℕ} (b : ContainsSpecialLinear2 R) (i j : ℕ) : A i ((hcLe3 b).affineLineGrading j) ≤ (hcLe3 b).affineLineGrading (i + j) := (Function.iterate_add_apply _ _ _ _).ge
-theorem exists_point_with_bounded_coords (D : Datum2) {R : ℕ} (b : ContainsSpecialLinear2 R) (l : Small2 D.L R) : ∃ z ∈ D.X, hasBoundedCoords ℝ (A 65 R) z := by
+theorem ack_le_scale_add {R : ℕ} (b : ScaleAtLeast65536 R) (i j : ℕ) : A i ((hcLe3 b).affineLineGrading j) ≤ (hcLe3 b).affineLineGrading (i + j) := (Function.iterate_add_apply _ _ _ _).ge
+theorem exists_point_with_bounded_coords (D : Datum2) {R : ℕ} (b : ScaleAtLeast65536 R) (l : Small2 D.L R) : ∃ z ∈ D.X, hasBoundedCoords ℝ (A 65 R) z := by
   have := everyAtom.real_equivalence_extension.hcLe3 b
   have : BoxRow (hcLe3 b) D.L 0 := ⟨l⟩
   obtain ⟨⟨y, k, a⟩, -⟩ := real_bounded_witness (β := Vec2 D.n ℝ) ((hcLe3 b).exists_model_with_given_periods 30) (le_affineLineGrading_of_le (hcLe3 b) _ 30) (S := fun y => y ∈ periodPoints2 D.L) (predicate_bound_of_prod_unit (hcLe3 b) 30) D.mem

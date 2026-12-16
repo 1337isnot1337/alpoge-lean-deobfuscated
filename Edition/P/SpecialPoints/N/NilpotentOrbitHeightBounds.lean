@@ -23,16 +23,16 @@ theorem tower_add2 (j k x : ℕ) : slotDegree (j + k) x = slotDegree j (slotDegr
   | succ j ih => rw [Nat.succ_add, slotDegree, ih, slotDegree]
 theorem tower_mono7 (k : ℕ) {a b : ℕ} (l : a ≤ b) : slotDegree k a ≤ slotDegree k b := k.rec l fun _ => Nat.pow_le_pow_right two_pos
 theorem exponent_le_slotDegree (k x : ℕ) : x ≤ slotDegree k x := k.rec le_rfl fun _ h => h.trans Nat.lt_two_pow_self.le
-theorem hPowFiveLeEight (b : ContainsSpecialLinear2 X) : X ^ 8 ≤ 2 ^ X := by
+theorem hPowFiveLeEight (b : ScaleAtLeast65536 X) : X ^ 8 ≤ 2 ^ X := by
   have h := @Nat.lt_two_pow_self (X / 16)
   refine (Nat.pow_le_pow_left (show X ≤ 2 ^ (X / 16) * 2 ^ (X / 16) from ?_) 8).trans ?_
   · generalize 2 ^ (X / 16) = y at h
-    unfold ContainsSpecialLinear2 at b
+    unfold ScaleAtLeast65536 at b
     exact le_trans (by omega : X ≤ 16 * y) (Nat.mul_le_mul_right _ (by omega))
   · rw [← pow_add, ← pow_mul]
     exact Nat.pow_le_pow_right two_pos (by omega)
-theorem selectByKeyOrder (b : ContainsSpecialLinear2 X) (h : k ≤ k') : X ^ k ≤ X ^ k' := Nat.pow_le_pow_right (lt_of_lt_of_le (by decide) b) h
-theorem two_pow_mono (b : ContainsSpecialLinear2 X) (h : k ≤ 9 * X ^ 2) : (X : ℝ) ^ k ≤ slotDegree 2 X := by
+theorem selectByKeyOrder (b : ScaleAtLeast65536 X) (h : k ≤ k') : X ^ k ≤ X ^ k' := Nat.pow_le_pow_right (lt_of_lt_of_le (by decide) b) h
+theorem two_pow_mono (b : ScaleAtLeast65536 X) (h : k ≤ 9 * X ^ 2) : (X : ℝ) ^ k ≤ slotDegree 2 X := by
   have : X * k ≤ 2 ^ X := le_trans (le_trans (Nat.mul_le_mul_left X (h.trans (Nat.mul_le_mul_right _ (le_trans (by decide) b))))
     ((show _ = X ^ 4 by ring).trans_le (selectByKeyOrder b (by decide)))) (hPowFiveLeEight b)
   exact_mod_cast ((Nat.pow_le_pow_left Nat.lt_two_pow_self.le k).trans_eq (pow_mul ..).symm).trans (Nat.pow_le_pow_right two_pos this)
@@ -76,20 +76,20 @@ def Control (X k : ℕ) (M : SquareMatrix n ℝ) : Prop := ∀ i j, |M i j| ≤ 
 def commonBound (X k : ℕ) (v : Vec2 n ℝ) : Prop := ∀ i, |v i| ≤ (X : ℝ) ^ k
 section
 variable {M M' Q : SquareMatrix n ℝ} {v v' : Vec2 n ℝ}
-theorem two_le_cast (b : ContainsSpecialLinear2 X) : (2 : ℝ) ≤ X := by exact_mod_cast le_trans (by decide) b
-theorem prob (b : ContainsSpecialLinear2 X) (h : k ≤ k') : (X : ℝ) ^ k ≤ X ^ k' := by exact_mod_cast selectByKeyOrder b h
+theorem two_le_cast (b : ScaleAtLeast65536 X) : (2 : ℝ) ≤ X := by exact_mod_cast le_trans (by decide) b
+theorem prob (b : ScaleAtLeast65536 X) (h : k ≤ k') : (X : ℝ) ^ k ≤ X ^ k' := by exact_mod_cast selectByKeyOrder b h
 theorem abs_dot_product_le_pow (l : n ≤ X) (h : commonBound X k v) (h' : commonBound X k' v') : |v ⬝ᵥ v'| ≤ (X : ℝ) ^ (k + k' + 1) :=
   (scaleChain h (fun j _ => h' j) (by positivity)).trans (by rw [pow_succ', pow_add]; gcongr)
-theorem abs_add_abs_le_pow_succ (b : ContainsSpecialLinear2 X) {x y : ℝ} (h : |x| ≤ (X : ℝ) ^ k) (h' : |y| ≤ (X : ℝ) ^ k) : |x| + |y| ≤ (X : ℝ) ^ (k + 1) := by
+theorem abs_add_abs_le_pow_succ (b : ScaleAtLeast65536 X) {x y : ℝ} (h : |x| ≤ (X : ℝ) ^ k) (h' : |y| ≤ (X : ℝ) ^ k) : |x| + |y| ≤ (X : ℝ) ^ (k + 1) := by
   have := mul_le_mul_of_nonneg_left (two_le_cast b) (show 0 ≤ (X : ℝ) ^ k by positivity)
   rw [pow_succ]; linarith
 theorem Control.mul (l : n ≤ X) (h : Control X k M) (h' : Control X k' M') : Control X (k + k' + 1) (M * M') := fun i j => abs_dot_product_le_pow l (h i) fun r => h' r j
 theorem Control.matrix_action (l : n ≤ X) (h : Control X k M) (h' : commonBound X k' v) : commonBound X (k + k' + 1) (M *ᵥ v) := fun i => abs_dot_product_le_pow l (h i) h'
 theorem Control.translateWitt (h : Control X k M) : Control X k Mᵀ := fun i j => h j i
-theorem Control.add (b : ContainsSpecialLinear2 X) (h : Control X k M) (h' : Control X k M') : Control X (k + 1) (M + M') := fun i j => (abs_add_le _ _).trans (abs_add_abs_le_pow_succ b (h i j) (h' i j))
+theorem Control.add (b : ScaleAtLeast65536 X) (h : Control X k M) (h' : Control X k M') : Control X (k + 1) (M + M') := fun i j => (abs_add_le _ _).trans (abs_add_abs_le_pow_succ b (h i j) (h' i j))
 theorem Control.up {Y : ℕ} (h : Control X k M) (l : (X : ℝ) ^ k ≤ Y) : Control Y 1 M := fun i j => (h i j).trans (l.trans_eq (pow_one _).symm)
 theorem common_bound_of_norm_le (h : ‖v‖ ≤ X) : commonBound X 1 v := fun i => (norm_le_pi_norm v i).trans (h.trans_eq (pow_one _).symm)
-theorem Control.inv2 {P : SquareMatrix n ℤ} (b : ContainsSpecialLinear2 X) (l : n ≤ X) (d : P.det ≠ 0) (h : Control X k (Siegel2.intMatrixToReal2 P)) : Control X (n + k * n) (Siegel2.intMatrixToReal2 P)⁻¹ := fun i j => by
+theorem Control.inv2 {P : SquareMatrix n ℤ} (b : ScaleAtLeast65536 X) (l : n ≤ X) (d : P.det ≠ 0) (h : Control X k (Siegel2.intMatrixToReal2 P)) : Control X (n + k * n) (Siegel2.intMatrixToReal2 P)⁻¹ := fun i j => by
   have d1 : 1 ≤ |(Siegel2.intMatrixToReal2 P).det| := by
     rw [show (Siegel2.intMatrixToReal2 P).det = P.det from ((Int.castRingHom ℝ).map_det P).symm]
     exact_mod_cast Int.one_le_abs d
@@ -138,7 +138,7 @@ theorem StrictlyRaisesWeights.prob (h : StrictlyRaisesWeights l M) (h' : Strictl
 theorem StrictlyRaisesWeights.translateWitt (h : StrictlyRaisesWeights l M) : M.trace = 0 := sum_eq_zero fun i _ => h i i (lt_irrefl _)
 theorem abs_le_abs_int_mul {x : ℝ} {z : ℤ} (h : z ≠ 0) : |x| ≤ |z * x| := by
   rw [abs_mul]; exact le_mul_of_one_le_left (abs_nonneg _) (by exact_mod_cast Int.one_le_abs h)
-theorem common_bound_of_weight_equations (b : ContainsSpecialLinear2 X) (x : n ≤ X) (T : Fin a → Prop) (h : ∀ m, T m → ∃ B, StrictlyRaisesWeights l B ∧ Control X 1 B ∧ (weightDiagonal l m + B) *ᵥ v = 0)
+theorem common_bound_of_weight_equations (b : ScaleAtLeast65536 X) (x : n ≤ X) (T : Fin a → Prop) (h : ∀ m, T m → ∃ B, StrictlyRaisesWeights l B ∧ Control X 1 B ∧ (weightDiagonal l m + B) *ᵥ v = 0)
     (h0 : ∀ i, (∀ m, T m → l i m = 0) → |v i| ≤ (X : ℝ) ^ k) : commonBound X (2 * n + k) v := fun i => by
   have k1_2 : 1 ≤ (X : ℝ) ^ 2 := (pow_zero _).symm.trans_le (prob b (by decide))
   refine (le_pow_card_mul_of_preorder_bound l (x := fun i => |v i|) k1_2 (C := (X : ℝ) ^ k) (by positivity) (fun i M c ih => ?_) i).trans_eq (by rw [Fintype.card_fin]; ring)
@@ -154,7 +154,7 @@ theorem common_bound_of_weight_equations (b : ContainsSpecialLinear2 X) (x : n �
   rw [this, abs_neg]
   refine (scaleChain (d i) (fun j u => ih j (not_not.1 fun w => u (s i j w))) m0).trans ?_
   rw [sq, pow_one, mul_assoc]; gcongr
-theorem agreeOff (b : ContainsSpecialLinear2 X) (x : n ≤ X) {χ : Vec2 n ℝ} (c0 : ∀ i, 0 < χ i) (hAnalytic2 : ∀ i j, l i ≤ l j → χ j ≤ χ i)
+theorem agreeOff (b : ScaleAtLeast65536 X) (x : n ≤ X) {χ : Vec2 n ℝ} (c0 : ∀ i, 0 < χ i) (hAnalytic2 : ∀ i j, l i ≤ l j → χ j ≤ χ i)
     (h : ∀ m, ∃ B, StrictlyRaisesWeights l B ∧ Control X 1 B ∧ (weightDiagonal l m + B)ᵀ * Q = Q * (weightDiagonal l m + B))
     (h0 : ∀ i j, l i = l j → |Q i j| ≤ X * χ i) (i j) : |Q i j| ≤ (X : ℝ) ^ (3 * (n * n) + 1) * χ i := by
   have k1_2 : 1 ≤ (X : ℝ) ^ 3 := (pow_zero _).symm.trans_le (prob b (by decide))
@@ -204,7 +204,7 @@ def expWeightedAd : SquareMatrix D.n ℝ := NormedSpace.exp (ad D.L ℝ (∑ m, 
 def E (i : Fin D.n) : ℝ := Real.exp (∑ m, ℓ m * l i m)
 def Upper (y : Vec2 D.n ℝ) : Prop := ∀ i, q p y i i ≤ X * E l ℓ i ^ 2
 structure ExpansionTermIndex : Prop where
-  b : ContainsSpecialLinear2 X
+  b : ScaleAtLeast65536 X
   sl : Small2 D.L X
   e : p * p' = 1
   hWeight14 : ∀ m i, LaurentPoly (h m) (l i m) (pᵀ i)

@@ -12,7 +12,7 @@ set_option linter.all false
 noncomputable section
 namespace PureShimura2.Auxiliary56.A
 open MvPolynomial Classical
-open W (expTwoPiIDeriv)
+open W (domainComplexDimension)
 open GeometricPointStabilizers (isAutomorphicOfWeight GradingRep IsSeparatedSet)
 set_option maxSynthPendingDepth 3
 variable {S : Scheme2}
@@ -21,13 +21,13 @@ theorem absolute_bound_double (hSmallPoints : MultiplicityEstimate) (hHomogeneou
   refine fun D Γ M w Ξ Y s 𝔇 β h down2 c subset2 sub d ⟨m, U, x₀, d', sd, hChartData, hCastVal⟩ k j => ?_
   obtain ⟨x, δ, dl, hBreakpoints⟩ := minimalBreakpoints D Γ M w Ξ Y s 𝔇 β h c
   obtain ⟨aevalTower_aeval_scaled, hTangentSpec⟩ := hTangentAux D Γ M w Ξ Y s 𝔇 β h x δ down2 c dl hBreakpoints
-  obtain ⟨_, hSmallPoints⟩ := hSmallPoints (expTwoPiIDeriv D)
+  obtain ⟨_, hSmallPoints⟩ := hSmallPoints (domainComplexDimension D)
   obtain ⟨-, hWidthBound, d1, -, nz⟩ := budget c
   obtain ⟨lv, -, y2, hStab2, -⟩ := c.level2
   have coordForm := fun k r => ((hHomogeneous12 D M w).2.2.2.2 Γ lv.2.2.2 k r).1
   have t1 : (1 : ℝ) ≤ k + j + 1 := le_add_of_nonneg_left (by positivity)
   have hOneLeY8 : 1 ≤ Y ^ 2 := by nlinarith
-  have one : ∀ i, ∃ (ρ : ℕ) (Λ : ModularFunctionAlgebra D M w →ₗ[ℂ] Fin ρ → ℂ), (ρ : ℝ) ≤ d' i * ((k + j + 1) * Y ^ 2) ^ expTwoPiIDeriv D ∧ ∀ r ∈ Point3 M w Γ k,
+  have one : ∀ i, ∃ (ρ : ℕ) (Λ : ModularFunctionAlgebra D M w →ₗ[ℂ] Fin ρ → ℂ), (ρ : ℝ) ≤ d' i * ((k + j + 1) * Y ^ 2) ^ domainComplexDimension D ∧ ∀ r ∈ Point3 M w Γ k,
       Λ r = 0 → ∀ y ∈ D.scheme_bound_of_auxiliary_inputs (U i) (x₀ i), evalAtOne3 (aeval x 𝔇) y ≠ 0 → Transfer4.IsAdaptedPoint D (evalAtOne3 r) y j := fun i => by
     by_cases e : ∃ y ∈ D.scheme_bound_of_auxiliary_inputs (U i) (x₀ i), evalAtOne3 (aeval x 𝔇) y ≠ 0
     swap
@@ -64,7 +64,7 @@ theorem absolute_bound_double (hSmallPoints : MultiplicityEstimate) (hHomogeneou
   · exact (finSigmaFinEquiv.symm.surjective.forall (p := fun u => Λ u.1 r u.2 = 0)).2 (congrFun z) ⟨i, t⟩
   · rw [← eval_aeval_eq2 dl ⟨_, hStab2 (sub hb)⟩, ← subst_computed_eq_eval_one, (coordForm _ _ (aeval_homogeneous_mem hBreakpoints hBreakpoints.hInvol.1)).1.2 γ g y u.1, e, mul_zero]
 set_option maxHeartbeats 1000000 in
-theorem exists_combined_constant {sizeBound14 : ℕ} (specLinear : PureShimuraBounds2.ContainsSpecialLinear2 sizeBound14) (integrality_holds2 : archimedeanSizeBoundInputs) (sum_single_mul_eq : IntegralBasisChangeBound) (hConstExists3 : ZeroEstimateExtension) (hChartInput : homogeneousVanishingPolynomialExists) (hHomogeneous12 : gradedModularAlgebraAxioms) (minimalBreakpoints : ExistsGoodChart S) (hDescentInput3 : vanishingOrderAxioms) (hTangentAux : vanishingIdealCompatibility S)
+theorem exists_combined_constant {sizeBound14 : ℕ} (specLinear : PureShimuraBounds2.ScaleAtLeast65536 sizeBound14) (integrality_holds2 : archimedeanSizeBoundInputs) (sum_single_mul_eq : IntegralBasisChangeBound) (hConstExists3 : ZeroEstimateExtension) (hChartInput : homogeneousVanishingPolynomialExists) (hHomogeneous12 : gradedModularAlgebraAxioms) (minimalBreakpoints : ExistsGoodChart S) (hDescentInput3 : vanishingOrderAxioms) (hTangentAux : vanishingIdealCompatibility S)
     (span : ModPSpanWitness S) {n C₂ c₁ c₃ c₄ : ℕ} {c₂ : ℕ → ℕ} (_ : n ≤ sizeBound14) (_ : C₂ ≤ sizeBound14) (_ : c₁ ≤ sizeBound14) (_ : c₃ ≤ sizeBound14) (_ : c₄ ≤ sizeBound14)
     (hPerDegree : ∀ e, PureShimuraBounds2.EffectiveStabilizerBounds.C.secondScheduleConst e (c₂ e)) (hC : ∀ e ≤ n, c₂ e ≤ C₂) (extended_group_law_consequences : PureShimuraBounds2.EffectiveStabilizerBounds.C.specScheduleConst S n c₁) (abs : PureShimuraBounds2.EffectiveStabilizerBounds.C.specAuxScheduleConst S n c₃) (chartsCombined : PureShimuraBounds2.EffectiveStabilizerBounds.C.eventuallyPeriodicConst n c₄) :
     ∃ c ≤ PureShimuraBounds2.A 20 sizeBound14, PureShimuraBounds2.EffectiveStabilizerBounds.C.analyticDimensionBound2 S n c := by
@@ -91,7 +91,7 @@ theorem exists_combined_constant {sizeBound14 : ℕ} (specLinear : PureShimuraBo
   have hEvalNe : ∀ b : D.X, b.1 ∈ Ξ → evalAlgHom4 b 1 (aeval x 𝔇) ≠ 0 := fun b a => eval_aeval_eq2 dl b 𝔇 ▸ nz _ a
   obtain ⟨Y₁, hY⟩ : ∃ Y₁, Y₁ = 2 * Y + 2 * Y ^ c₁ + n ^ 2 * Y := ⟨_, rfl⟩
   have hYLeY1 : Y ≤ Y₁ := by rw [hY, two_mul, add_assoc, add_assoc]; exact le_add_of_nonneg_right (by positivity)
-  obtain ⟨m', φ, κ, N, C, K, op⟩ := hPerDegree (expTwoPiIDeriv D) _ _ x δ 𝔇 e hBreakpoints Δ _ Y₁ cl (fun μ => ⟨(hz μ).1, fun τ => ((hz μ).2 τ).trans
+  obtain ⟨m', φ, κ, N, C, K, op⟩ := hPerDegree (domainComplexDimension D) _ _ x δ 𝔇 e hBreakpoints Δ _ Y₁ cl (fun μ => ⟨(hz μ).1, fun τ => ((hz μ).2 τ).trans
     (Real.exp_le_exp.2 hYLeY1)⟩) (by
       have : Real.log (Δ * M ^ D.n ^ 2 : ℕ) ≤ Δ + n ^ 2 * Y := by
         obtain rfl | z := eq_or_ne Δ 0
@@ -99,9 +99,9 @@ theorem exists_combined_constant {sizeBound14 : ℕ} (specLinear : PureShimuraBo
         rw [Nat.cast_mul, Nat.cast_pow, Real.log_mul (Nat.cast_ne_zero.2 z) (by positivity), Real.log_pow, Nat.cast_pow]
         exact add_le_add (Real.log_le_self Δ.cast_nonneg) (mul_le_mul (by gcongr) hLevel (Real.log_nonneg hOneLeM) (by positivity))
       linarith)
-  have hPowLe : Y₁ ^ c₂ (expTwoPiIDeriv D) ≤ Y₁ ^ C₂ := pow_le_pow_right₀ (hOneLeY8.trans hYLeY1) (hC _ en)
-  have P0 : 0 ≤ Y₁ ^ c₂ (expTwoPiIDeriv D) := pow_nonneg (hYNonneg.trans hYLeY1) _
-  generalize Y₁ ^ c₂ (expTwoPiIDeriv D) = P at op P0 hPowLe
+  have hPowLe : Y₁ ^ c₂ (domainComplexDimension D) ≤ Y₁ ^ C₂ := pow_le_pow_right₀ (hOneLeY8.trans hYLeY1) (hC _ en)
+  have P0 : 0 ≤ Y₁ ^ c₂ (domainComplexDimension D) := pow_nonneg (hYNonneg.trans hYLeY1) _
+  generalize Y₁ ^ c₂ (domainComplexDimension D) = P at op P0 hPowLe
   have hPolyLe : 2 * P + 2 + (Y + 1) * Y ≤ Y ^ c := by
     refine le_trans ?_ (hc Y y2)
     rw [← hY, add_assoc (_ + _ + _)]
@@ -109,16 +109,16 @@ theorem exists_combined_constant {sizeBound14 : ℕ} (specLinear : PureShimuraBo
   obtain ⟨𝒯, hMemT⟩ : ∃ 𝒯 : Finset (Finset (Vec2 D.n ℝ)), ∀ T, T ∈ 𝒯 ↔ T ⊆ pointSet ∧ ∃ subfamily : Finset _, R ≤ subfamily.card ∧ IsSeparatedSet D Γ Z subfamily ∧
       ∀ b ∈ subfamily, ∃ γ ∈ Γ, ∃ a ∈ T, a ∈ D.X ∧ b = act2 γ a :=
     ⟨pointSet.powerset.filter _, fun T => Finset.mem_filter.trans (and_congr_left' Finset.mem_powerset)⟩
-  obtain ⟨C', sum_single_mul_eq⟩ := (sum_single_mul_eq (expTwoPiIDeriv D)).choose_spec _ _ x δ 𝔇 e hBreakpoints m' φ κ N P C K _ _ _ (subset2.subtype (· ∈ D.X)) Y 𝒯.card op aevalTower_aeval_scaled P0 hYNonneg
+  obtain ⟨C', sum_single_mul_eq⟩ := (sum_single_mul_eq (domainComplexDimension D)).choose_spec _ _ x δ 𝔇 e hBreakpoints m' φ κ N P C K _ _ _ (subset2.subtype (· ∈ D.X)) Y 𝒯.card op aevalTower_aeval_scaled P0 hYNonneg
     fun b a => ⟨hEvalNe b (sub (Finset.mem_subtype.1 a)), eval_comp_eq dl b ▸ hp _ (Finset.mem_subtype.1 a)⟩
-  obtain ⟨C'', hConstExists3⟩ := (hConstExists3 (expTwoPiIDeriv D)).choose_spec _ _ x δ 𝔇 e hBreakpoints Ξ.card
+  obtain ⟨C'', hConstExists3⟩ := (hConstExists3 (domainComplexDimension D)).choose_spec _ _ x δ 𝔇 e hBreakpoints Ξ.card
   obtain ⟨t, ht⟩ := exists_nat_ge (C'' + C')
   obtain ⟨j₀, hj⟩ : ∃ j₀, j₀ = q * (t + k₀ + 1) := ⟨_, rfl⟩
   obtain ⟨k, hk⟩ : ∃ k, k = 2 * (Z + 2) ^ c₄ * j₀ := ⟨_, rfl⟩
   have hFirstCond : t + k₀ + 1 ≤ j₀ := hj ▸ Nat.le_mul_of_pos_left _ q0
   have hSum8 : j₀ ≤ k := hk ▸ Nat.le_mul_of_pos_left _ (by positivity)
   obtain ⟨ρ, Λ, hRho, hΛ⟩ := abs k (m * k)
-  have hRhoLt : (m + 1 + 1) * ρ < R * j₀ ^ expTwoPiIDeriv D := by
+  have hRhoLt : (m + 1 + 1) * ρ < R * j₀ ^ domainComplexDimension D := by
     have hTwoLe : 2 ≤ Y + Z + m := by linarith [(Z.cast_nonneg : (0 : ℝ) ≤ Z), (m.cast_nonneg : (0 : ℝ) ≤ m)]
     have hSumBounds : Y ≤ Y + Z + m ∧ (m + 1 + 1 : ℝ) ≤ Y + Z + m ∧ (Z + 2 : ℝ) ≤ Y + Z + m := by
       refine ⟨?_, ?_, ?_⟩ <;> linarith [(Z.cast_nonneg : (0 : ℝ) ≤ Z), (m.cast_nonneg : (0 : ℝ) ≤ m)]
@@ -129,15 +129,15 @@ theorem exists_combined_constant {sizeBound14 : ℕ} (specLinear : PureShimuraBo
       calc _ ≤ (m + 1 + 1) * (k : ℝ) := by push_cast; linarith [(Nat.one_le_cast.2 (by omega) : (1 : ℝ) ≤ k)]
         _ = (m + 1 + 1) * (2 * (Z + 2) ^ c₄) * (j₀ : ℝ) := by rw [hk]; push_cast; ring
         _ ≤ _ := by gcongr; exacts [hSumBounds.2.1, hSumBounds.2.2]
-    have hPowLe2 : (U * (2 * U ^ c₄)) ^ expTwoPiIDeriv D ≤ (U * (2 * U ^ c₄)) ^ n := pow_le_pow_right₀ (by
+    have hPowLe2 : (U * (2 * U ^ c₄)) ^ domainComplexDimension D ≤ (U * (2 * U ^ c₄)) ^ n := pow_le_pow_right₀ (by
       nlinarith [one_le_pow₀ (show 1 ≤ U by linarith) (n := c₄)]) en
     have hJNonneg5 : (0 : ℝ) < j₀ := Nat.cast_pos.2 (by omega)
     refine Nat.cast_lt (α := ℝ).1 ?_
     push_cast
-    calc _ ≤ U * (d * (U * (2 * U ^ c₄) * j₀) ^ expTwoPiIDeriv D * U ^ c₃) := mul_le_mul hSumBounds.2.1 (hRho.trans (by gcongr; exact hSumBounds.1))
+    calc _ ≤ U * (d * (U * (2 * U ^ c₄) * j₀) ^ domainComplexDimension D * U ^ c₃) := mul_le_mul hSumBounds.2.1 (hRho.trans (by gcongr; exact hSumBounds.1))
           ρ.cast_nonneg u0.le
-      _ = d * (U * (U * (2 * U ^ c₄)) ^ expTwoPiIDeriv D * U ^ c₃) * j₀ ^ expTwoPiIDeriv D := by ring
-      _ ≤ d * U ^ c * j₀ ^ expTwoPiIDeriv D := by
+      _ = d * (U * (U * (2 * U ^ c₄)) ^ domainComplexDimension D * U ^ c₃) * j₀ ^ domainComplexDimension D := by ring
+      _ ≤ d * U ^ c * j₀ ^ domainComplexDimension D := by
         gcongr
         exact le_trans (le_add_of_le_of_nonneg (le_add_of_nonneg_of_le (by positivity) (by gcongr)) (by positivity)) u4
       _ < _ := by gcongr
@@ -176,7 +176,7 @@ theorem exists_combined_constant {sizeBound14 : ℕ} (specLinear : PureShimuraBo
         ⟨hEvalNe b (a1 (Finset.mem_subtype.1 a)), mt (hTangentSpec F b j).1 (a2 _ (Finset.mem_subtype.1 a))⟩
     have hK6 : (0 : ℝ) ≤ k := k.cast_nonneg
     have hJNonneg5 : (0 : ℝ) ≤ j := j.cast_nonneg
-    refine ⟨_, evalAtOne3 G, by push_cast; nlinarith, (coordForm _ _ g1).1, ((integrality_holds2 (expTwoPiIDeriv D)).choose_spec _ _ x δ 𝔇 e hBreakpoints).1 _ _ G g2 (fun τ χ a =>
+    refine ⟨_, evalAtOne3 G, by push_cast; nlinarith, (coordForm _ _ g1).1, ((integrality_holds2 (domainComplexDimension D)).choose_spec _ _ x δ 𝔇 e hBreakpoints).1 _ _ G g2 (fun τ χ a =>
       (hGProp τ χ a).trans (mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 ?_) (by positivity))) _ _ _ _ fun y u =>
       ⟨evalAlgHom4 ⟨y, u⟩ 1, (subst_computed_eq_eval_one u G).symm, eval_comp_eq dl _⟩, fun b a => subst_computed_eq_eval_one (hStab2 (a1 a)) G ▸ hGAux _ (Finset.mem_subtype.2 a),
       fun y u i o => (hTangentSpec G ⟨y, u⟩ i).1 (hGLast _ i ((hTangentSpec F ⟨y, u⟩ _).2 o))⟩
@@ -184,7 +184,7 @@ theorem exists_combined_constant {sizeBound14 : ℕ} (specLinear : PureShimuraBo
     have htLeK : (t : ℝ) ≤ k := Nat.cast_le.2 (by omega)
     nlinarith [mul_le_mul_of_nonneg_left hPolyLe (add_nonneg hK6 hJNonneg5), mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right d1 hYNonneg) hK6,
       mul_nonneg hJNonneg5 P0, mul_nonneg hJNonneg5 (mul_nonneg hYNonneg hYNonneg), mul_nonneg hJNonneg5 hYNonneg]
-  obtain ⟨j, a1, Ψ, a2, a3, hPsi⟩ := (hChartInput (expTwoPiIDeriv D)).choose_spec _ _ x δ 𝔇 e hBreakpoints _ _ _
+  obtain ⟨j, a1, Ψ, a2, a3, hPsi⟩ := (hChartInput (domainComplexDimension D)).choose_spec _ _ x δ 𝔇 e hBreakpoints _ _ _
     ((Ξ.filter (Transfer4.IsAdaptedPoint D (evalAtOne3 F) · k)).subtype (· ∈ D.X)) _ k F f1.1 aevalTower_aeval_scaled cl.1 (by omega) (fun z => v (by rw [subst_computed_eq_eval_one u, z, map_zero]))
     fun b a => (Finset.mem_filter.1 (Finset.mem_subtype.1 a)).imp (hEvalNe b) (hTangentSpec F b k).2
   obtain ⟨g1, g2⟩ := ((hHomogeneous12 D M w).2.2.2.2 _ le_rfl j _).1 (aeval_homogeneous_mem hDeltaSpec a3)

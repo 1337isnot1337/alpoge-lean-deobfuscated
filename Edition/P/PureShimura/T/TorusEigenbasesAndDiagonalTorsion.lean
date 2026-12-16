@@ -14,7 +14,7 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace PureShimura2.Lattice3.TorusWeightDecomposition
 open Matrix PureShimura2.LT PureShimura2.LT.A PureShimura2.L Complex Submodule PureShimura2.normProduct.RealRootApproximation
-open normProduct (Place2 IsBoundedIsogeny Eqv DiagonalTorsion isAdaptedTripleBlock ContainsSpecialLinear2)
+open normProduct (Place2 IsBoundedIsogeny Eqv DiagonalTorsion isAdaptedTripleBlock IsAdaptedSelfCentralizingSubspace)
 
 section
 variable {I V : Type} [Fintype I] [AddCommGroup V] [Module ℂ V] (β : Module.Basis I ℂ V) {f : V →ₗ[ℂ] V} {χ : I → ℂ} {y : V} {j : I}
@@ -42,7 +42,7 @@ theorem representativeOrZero {N : Submodule ℂ V} (h : ∀ k, k ≠ j → ∃ (
     rw [e k (by simp [z]) z, zero_smul]] at m
   exact (smul_mem_iff _ d).1 m
 end
-variable {D : Datum2} {c : Vec2 D.n ℝ} {𝔱 : ShiftedBaseIndex D.n} {x : Vec2 D.n ℂ}
+variable {D : Datum2} {c : Vec2 D.n ℝ} {𝔱 : RationalSubspace D.n} {x : Vec2 D.n ℂ}
 section
 variable (h : D.IsAdmissibleExtension 𝔱 c) (a : ∀ a, a ∈ 𝔱 ↔ ∀ b ∈ 𝔱, ad D.L ℚ a *ᵥ b = 0)
 include a

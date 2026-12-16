@@ -19,7 +19,7 @@ open Siegel4.FiniteIndexZilberPink (closed_iff2 FinitelyManyOptimal dim_saturati
 open Metric MvPolynomial
 variable {D : Datum2} {Λ Γ : Subgroup (IntGL D.n)}
 
-def IsSpecialOrbit (D : Datum2) (G : Subgroup (IntGL D.n)) (U : ShiftedBaseIndex D.n) (S : Set (Vec2 D.n ℝ)) : Prop := ∃ y, D.TorsionMatrixCompatibility U y ∧ S = relfinrank_bounds_of_orbit_card G (D.scheme_bound_of_auxiliary_inputs U y)
+def IsSpecialOrbit (D : Datum2) (G : Subgroup (IntGL D.n)) (U : RationalSubspace D.n) (S : Set (Vec2 D.n ℝ)) : Prop := ∃ y, D.TorsionMatrixCompatibility U y ∧ S = relfinrank_bounds_of_orbit_card G (D.scheme_bound_of_auxiliary_inputs U y)
 theorem arithmeticAction_torsionCompatibility (lv : F.CanonicalHeights2) (hFInput : F.LieDomainTransportByIsomorphism) {γ} (g : γ ∈ D.level2 1) {U y} (h : D.TorsionMatrixCompatibility U y) :
     D.TorsionMatrixCompatibility (U.map (castMap2 γ).mulVecLin) (act2 γ y) ∧ act2 γ '' D.scheme_bound_of_auxiliary_inputs U y = D.scheme_bound_of_auxiliary_inputs (U.map (castMap2 γ).mulVecLin) (act2 γ y) := by
   obtain ⟨a, b, -⟩ := hFInput D D _ U y ((lv D 1).2 γ (isAut_unipotent_real lv g)) h

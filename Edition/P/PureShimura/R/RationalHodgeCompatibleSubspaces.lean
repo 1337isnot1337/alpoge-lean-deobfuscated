@@ -14,7 +14,7 @@ namespace PureShimura2.BinaryPolynomial2.IsAdStable
 open Matrix Complex PureShimura2.L PureShimura2.HasPermutationExpansion Polynomial Submodule
 open Lie (monoElt)
 open scoped ComplexOrder
-variable {D : Datum2} {y : Vec2 D.n ℝ} {T U V A B : ShiftedBaseIndex D.n} {v : Vec2 D.n ℚ}
+variable {D : Datum2} {y : Vec2 D.n ℝ} {T U V A B : RationalSubspace D.n} {v : Vec2 D.n ℚ}
 
 theorem killing_cast_real (u v : Vec2 D.n ℚ) : countable_algebraicClosure_rat u ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ countable_algebraicClosure_rat v = ((u ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ v : ℚ) : ℝ) := by
   simp [countable_algebraicClosure_rat, killingMatrix2, dotProduct, mulVec]
@@ -31,7 +31,7 @@ theorem trace_zero_on_real_span (l : A ≤ V) (h : ∀ v ∈ V, (∀ a ∈ A, v 
     Subspace.dual_finrank_eq.le)
 theorem diagonal_equalizer_stable (l : A ≤ V) (h : ∀ φ : ℝ →ₗ[ℚ] ℚ, ∀ v ∈ V, ad D.L ℚ (φ ∘ y) *ᵥ v ∈ A) :
     ∀ x ∈ D.partner y, ∀ v ∈ V, ad D.L ℚ x *ᵥ v ∈ A := by
-  obtain ⟨N, n⟩ : ∃ N : ShiftedBaseIndex D.n, ∀ x, x ∈ N ↔ ∀ v ∈ V, ad D.L ℚ x *ᵥ v ∈ A :=
+  obtain ⟨N, n⟩ : ∃ N : RationalSubspace D.n, ∀ x, x ∈ N ↔ ∀ v ∈ V, ad D.L ℚ x *ᵥ v ∈ A :=
     ⟨⨅ v ∈ V, A.comap (ad D.L ℚ v).mulVecLin, fun x => by
       simp only [mem_iInf, mem_comap, mulVecLin_apply, ad_mul_vec_antisymm x, neg_mem_iff]⟩
   refine fun x m => (n x).1 (sInf_le (s := {U | D.Sub U ∧ y ∈ project2 U}) (a := N)
@@ -82,7 +82,7 @@ theorem ad_cast_mulVec4 (x z : Vec2 D.n ℚ) : ad D.L ℂ (permutationTags (coun
 theorem coe_coeff_ne_zero {n : ℕ} : permutationTags (countable_algebraicClosure_rat (0 : Vec2 n ℚ)) = 0 := funext fun _ => by simp [permutationTags, countable_algebraicClosure_rat]
 theorem stabilizer_proj_eq_of_cond_indep (h : B ≤ D.lieCenter A) : ∀ x ∈ degreeBlock A, ∀ z ∈ degreeBlock B, ad D.L ℂ x *ᵥ z = 0 :=
   bilinear_vanishes_on_span (toLin'.toLinearMap ∘ₗ adLinear D.L ℂ) fun x a z b => (ad_cast_mulVec4 x z).trans (by rw [mem_centralizer_iff2.1 (h b) x a, coe_coeff_ne_zero])
-theorem embed2 (W : Condition D.n ℂ) : ∃ U : ShiftedBaseIndex D.n, ∀ x, x ∈ U ↔ permutationTags (countable_algebraicClosure_rat x) ∈ W :=
+theorem embed2 (W : Condition D.n ℂ) : ∃ U : RationalSubspace D.n, ∀ x, x ∈ U ↔ permutationTags (countable_algebraicClosure_rat x) ∈ W :=
   ⟨(W.restrictScalars ℚ).comap ((Algebra.linearMap ℚ ℂ).compLeft _), fun x => by rw [complexify_ratCast2]; rfl⟩
 theorem genericFiberMap (m : v ∈ U) : permutationTags (countable_algebraicClosure_rat v) ∈ degreeBlock U := complexify_mem_iff_mem_real.2 (cast_mem_realSpan m)
 theorem eq_zero_of_rational_functionals {x : Vec2 D.n ℂ} (h : ∀ φ : ℂ →ₗ[ℚ] ℚ, φ ∘ x = 0) : x = 0 :=
@@ -282,7 +282,7 @@ theorem real_ceiling_bound {g : ℕ} {ρ : Vec2 D.n ℚ →ₗ[ℚ] Siegel2.Matr
     mul_comm (x _), ← Rat.smul_def, map_smul, Matrix.zero_apply, map_zero] at this
   simpa [Matrix.sum_apply, mul_comm] using this
 theorem ex (D : Datum2) (y : Vec2 D.n ℝ) (hy : y ∈ D.X) : ∃ 𝔢 U, isAdmissible (D := D) y U 𝔢 := by
-  obtain ⟨U, ⟨n, l, m, σ, s, i⟩, hUMin⟩ := wellFounded_gt.has_min {U : ShiftedBaseIndex D.n | D.TorsionMatrixCompatibility U y ∧ U ≤ D.shiftDerivation (D.partner y) ∧
+  obtain ⟨U, ⟨n, l, m, σ, s, i⟩, hUMin⟩ := wellFounded_gt.has_min {U : RationalSubspace D.n | D.TorsionMatrixCompatibility U y ∧ U ≤ D.shiftDerivation (D.partner y) ∧
     ∃ (m : ℕ) (σ : Vec2 D.n ℂ →ₗ[ℂ] SquareMatrix m ℂ), SpecialSet2 y U σ ∧ Set.InjOn σ (degreeBlock U)} ⟨⊥, left_combined_of_linear_input hy bot_le (by simp), bot_le,
       SubFamily.exists_injective_representation (E := ℂ) (σ := 0) (fun _ _ => by simp) fun _ a _ => eq_zero_of_rational_functionals (mem_rationalSpan_iff_forall_functional.1 a)⟩
   refine ⟨_, U, ⟨hConv2 (compatible_inf_center (compatible_bracketSpan_partner hy) (complexDimension2 hy) n) inf_le_left, inf_le_left.trans (complexDimension2 hy), fun V l' n0 g ρ τ r => ?_⟩,

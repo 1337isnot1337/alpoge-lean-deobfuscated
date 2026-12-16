@@ -14,7 +14,7 @@ open Siegel2 (NonzeroScalarProportional)
 
 variable {D : Datum2} {u u' : ℕ → SquareMatrix D.n ℤ} {y : Vec2 D.n ℝ}
 
-theorem killing_cast_eq_zero_of_orth {U : ShiftedBaseIndex D.n} {r : Vec2 D.n ℚ} (o : ∀ a ∈ U, bounded_generated_field_properties D r a = 0) {w : Vec2 D.n ℝ} (hw : w ∈ project2 U) :
+theorem killing_cast_eq_zero_of_orth {U : RationalSubspace D.n} {r : Vec2 D.n ℚ} (o : ∀ a ∈ U, bounded_generated_field_properties D r a = 0) {w : Vec2 D.n ℝ} (hw : w ∈ project2 U) :
     bounded_generated_field_properties D (countable_algebraicClosure_rat r) w = 0 := by
   have z := PrimeFiltrationFamily.map_real_span_mem (Matrix.toLinearMap₂' ℝ (killingMatrix2 D.L ℝ) (countable_algebraicClosure_rat r)) ⊥ (fun a ha => by
     rw [Matrix.toLinearMap₂'_apply', PrimeFiltrationFamily.killing_pairing_rat_cast_real, show _ ⬝ᵥ _ = _ from o a ha]; simp) hw
@@ -68,7 +68,7 @@ theorem chart_reduction_assembly : PositiveFormRigidityReduction := by
   have := r2 ⟨a, (mem_partner_subalgebra_iff hy).2 ha⟩ N hN i
   rwa [key] at this
 
-theorem split {U : ShiftedBaseIndex D.n} (h : D.TorsionMatrixCompatibility U y) (a : Vec2 D.n ℚ) : ∃ b ∈ U, ∀ x ∈ U, bounded_generated_field_properties D (a - b) x = 0 := by
+theorem split {U : RationalSubspace D.n} (h : D.TorsionMatrixCompatibility U y) (a : Vec2 D.n ℚ) : ∃ b ∈ U, ∀ x ∈ U, bounded_generated_field_properties D (a - b) x = 0 := by
   have e : ∀ z, z ∈ (toBilin' (killingMatrix2 D.L ℚ)).orthogonal U → ∀ x ∈ U, bounded_generated_field_properties D z x = 0 := fun z hz x hx =>
     (killing_symm z x).trans ((toBilin'_apply' _ x z).symm.trans (hz x hx))
   have c := (LinearMap.BilinForm.isCompl_orthogonal_iff_disjoint (B := toBilin' (killingMatrix2 D.L ℚ)) (W := U) fun x z h => by
@@ -79,7 +79,7 @@ theorem split {U : ShiftedBaseIndex D.n} (h : D.TorsionMatrixCompatibility U y) 
 theorem shift_derivation_eq_bot_iff : D.shiftDerivation (D.partner y) = ⊥ ↔ D.partner y ≤ D.lieCenter (D.partner y) :=
   Submodule.span_eq_bot.trans ⟨fun h a ha => mem_centralizer_iff2.2 fun x hx => h _ ⟨x, hx, a, ha, rfl⟩,
     fun h _ ⟨x, hx, a, ha, e⟩ => e ▸ mem_centralizer_iff2.1 (h ha) x hx⟩
-theorem le_centralizer_comm {U : ShiftedBaseIndex D.n} : U ≤ D.lieCenter (D.lieCenter U) := fun a ha => mem_centralizer_iff2.2 fun x hx => by
+theorem le_centralizer_comm {U : RationalSubspace D.n} : U ≤ D.lieCenter (D.lieCenter U) := fun a ha => mem_centralizer_iff2.2 fun x hx => by
   rw [ad_mul_vec_antisymm, mem_centralizer_iff2.1 hx a ha, neg_zero]
 
 theorem galois_reduction_assembly : InertiaFinitenessReduction := by

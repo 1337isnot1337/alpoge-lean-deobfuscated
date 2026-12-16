@@ -1,7 +1,7 @@
 /- Reading edition
-Produces residue maps with controlled local models from Nullstellensatz witnesses and
-transfers dualising derivations along ring isomorphisms. Every prime of a ring is also
-killed by a map to an algebraically closed field.
+Transfer étale hypersurface charts and smooth or nodal fibre charts along residue
+maps. For a proper flat curve model with the specified generic fibre and base-change
+data, smooth or nodal geometric fibres give an affine chart around every point.
 -/
 
 import P.SurfaceInequalities.L.LocalNodalOrSmoothApproximation

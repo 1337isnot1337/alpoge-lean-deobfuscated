@@ -166,7 +166,7 @@ theorem diagonal_mem_matrix_ring {V : ValuationSubring ℂ} {d : Vec2 n ℂ} (h 
   rw [diagonal_apply]
   split_ifs
   exacts [h i, zero_mem V]
-theorem ratMatrix_fixes_span {𝔱 : ShiftedBaseIndex n} {β : SquareMatrix n ℚ} (h : ∀ a ∈ 𝔱, β *ᵥ a = a) {x : Vec2 n ℂ} (m : x ∈ Submodule.span ℂ (permutationTags '' (project2 𝔱 : Set (Vec2 n ℝ)))) :
+theorem ratMatrix_fixes_span {𝔱 : RationalSubspace n} {β : SquareMatrix n ℚ} (h : ∀ a ∈ 𝔱, β *ᵥ a = a) {x : Vec2 n ℂ} (m : x ∈ Submodule.span ℂ (permutationTags '' (project2 𝔱 : Set (Vec2 n ℝ)))) :
     criterion_of_coordinate_denominators β *ᵥ x = x := by
   refine LinearMap.mem_eqLocus.1 ((Submodule.span_le (p := LinearMap.eqLocus (criterion_of_coordinate_denominators β).mulVecLin .id)).2 ?_ m)
   rintro _ ⟨y, m, rfl⟩

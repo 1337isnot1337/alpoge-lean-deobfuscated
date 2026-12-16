@@ -15,7 +15,7 @@ noncomputable section
 namespace PureShimuraBounds2.K.R
 open MvPolynomial Matrix Function AlgebraicHeight P
 variable {R n : ℕ} {β σ τ : Type} [FiniteCoords ℂ β] [Fintype σ] [Fintype τ]
-instance {b : ContainsSpecialLinear2 R} : CompatibleData valuationOrder (hcLe3 b) := ValuationBound2.valuation_equivalence_extension.hcLe3 b
+instance {b : ScaleAtLeast65536 R} : CompatibleData valuationOrder (hcLe3 b) := ValuationBound2.valuation_equivalence_extension.hcLe3 b
 theorem coordinate_polynomial_dependence {a : σ → ℂ} {c : β} (h : firstRadius ℂ n a c) (x) : HasLocalFactorNetwork n a (FiniteCoords.e (K := ℂ) c x) := by
   obtain ⟨P, s, z, t, o⟩ := h x
   obtain ⟨Q, -, rfl⟩ := lift s
@@ -32,7 +32,7 @@ theorem polynomial_dependence_mono (h : HasLocalFactorNetwork n a c) (l : n ≤ 
 theorem polynomial_dependence_map_iff {ψ : B →ₐ[AlgNumbers] C} (i : Injective ψ) : HasLocalFactorNetwork n (ψ ∘ a) (ψ c) ↔ HasLocalFactorNetwork n a c := exists_congr fun p => by
   rw [(eval_and_map_comp_alg_hom ψ a p).1, (eval_and_map_comp_alg_hom ψ a p).2, map_eq_zero_iff ψ i, Polynomial.map_ne_zero_iff i]
 end
-variable (b : ContainsSpecialLinear2 R) (s : Fintype.card σ ≤ R)
+variable (b : ScaleAtLeast65536 R) (s : Fintype.card σ ≤ R)
 include b s
 theorem mem_ideal_span_of_aeval_eq_zero (defectIdeal : LatticeIndexBound) (t : Fintype.card τ ≤ R) {S : (σ → ℂ) → Prop} (h : coeffBound2 R S) {a} (m : S a)
     (l : ∀ w, S w → ∀ P : MvPolynomial σ AlgNumbers, aeval a P = 0 → aeval w P = 0) {c : τ → ℂ} (u : ∀ x, HasLocalFactorNetwork R a (c x)) (P : MvPolynomial (σ ⊕ τ) AlgNumbers)

@@ -92,7 +92,7 @@ theorem evalGraphClosure (s : ∀ (c : ℚ) x, t (c • x) = (c : ℂ) • t x) 
     exact ⟨by rintro ⟨z, a, rfl⟩; exact ⟨_, ⟨z, a, rfl⟩, k z a⟩, by rintro ⟨_, ⟨z, a, rfl⟩, rfl⟩; exact ⟨z, a, (k z a).symm⟩⟩
 end
 
-variable {D : Datum2} {g g' : ℕ} {y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : CoordinateFamily g} {i : MatrixFamily g ℚ}
+variable {D : Datum2} {g g' : ℕ} {y : Vec2 D.n ℝ} {U : RationalSubspace D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : CoordinateFamily g} {i : MatrixFamily g ℚ}
   {ρ' : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g' ℚ} {τ' : CoordinateFamily g'} {i' : MatrixFamily g' ℚ}
 theorem free_lift_comp {m : ℕ} (Φ : MatrixFamily g ℂ →ₐ[ℂ] SquareMatrix m ℂ) :
     FreeAlgebra.lift ℂ (fun x : U => (Φ.toLinearMap ∘ₗ guardedPhi ρ ℂ) (permutationTags (countable_algebraicClosure_rat x))) = Φ.comp (Λ U (auxWidth ℂ) ρ) :=

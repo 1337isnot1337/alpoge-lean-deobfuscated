@@ -46,13 +46,13 @@ structure LocalCompatibility2 (D : Datum2) (u u' : ℕ → SquareMatrix D.n ℤ)
   inv : ∀ N, 0 < N → sameValueAt N (u' N * u N) 1 ∧ sameValueAt N (u N * u' N) 1
 def shareChannel (u : ℕ → SquareMatrix n ℤ) (a a' : Vec2 n ℚ) : Prop := ∃ (d : ℕ) (A A' : Vec2 n ℤ), 0 < d ∧ matrixCentralizer A = (d : ℚ) • a ∧
   matrixCentralizer A' = (d : ℚ) • a' ∧ ∀ N : ℕ, 0 < N → ∀ i, (N : ℤ) ∣ (u N *ᵥ A - A') i
-def congruentIntertwinerOn (u : ℕ → SquareMatrix n ℤ) (u₁ : ℕ → SquareMatrix n' ℤ) (U : ShiftedBaseIndex n) (α β : Matrix (Fin n') (Fin n) ℚ) : Prop :=
+def congruentIntertwinerOn (u : ℕ → SquareMatrix n ℤ) (u₁ : ℕ → SquareMatrix n' ℤ) (U : RationalSubspace n) (α β : Matrix (Fin n') (Fin n) ℚ) : Prop :=
   ∃ (d : ℕ) (A B : Matrix (Fin n') (Fin n) ℤ), 0 < d ∧ A.map (Int.cast : ℤ → ℚ) = (d : ℚ) • α ∧
     B.map (Int.cast : ℤ → ℚ) = (d : ℚ) • β ∧ ∀ N : ℕ, 0 < N → ∀ a, matrixCentralizer a ∈ U → ∀ i, (N : ℤ) ∣ ((u₁ N * A - B * u N) *ᵥ a) i
 def bounded_generated_field_properties (D : Datum2) {R : Type} [CommRing R] (a b : Vec2 D.n R) : R := a ⬝ᵥ killingMatrix2 D.L R *ᵥ b
 def IsKilledByAd (D : Datum2) (y : Vec2 D.n ℝ) (a : Vec2 D.n ℚ) : Prop := ad D.L ℝ y *ᵥ countable_algebraicClosure_rat a = 0
 def IsAdjointIntertwiner (D D' : Datum2) (α : Matrix (Fin D'.n) (Fin D.n) ℚ) : Prop := ∀ x, α * ad D.L ℚ x = ad D'.L ℚ (α *ᵥ x) * α
-def UniformPowerComparison (D D' : Datum2) (U : ShiftedBaseIndex D.n) (α : Matrix (Fin D'.n) (Fin D.n) ℚ) (y : Vec2 D.n ℝ) (y₁ : Vec2 D'.n ℝ) : Prop :=
+def UniformPowerComparison (D D' : Datum2) (U : RationalSubspace D.n) (α : Matrix (Fin D'.n) (Fin D.n) ℚ) (y : Vec2 D.n ℝ) (y₁ : Vec2 D'.n ℝ) : Prop :=
   D.IsMinimalLie U y ∧ y₁ ∈ D'.X ∧ ∀ x ∈ U, (∀ x' ∈ U, α *ᵥ (ad D.L ℚ x *ᵥ x') = ad D'.L ℚ (α *ᵥ x) *ᵥ (α *ᵥ x')) ∧
     ad D'.L ℝ y₁ *ᵥ countable_algebraicClosure_rat (α *ᵥ x) = realMatrix α *ᵥ (ad D.L ℝ y *ᵥ countable_algebraicClosure_rat x)
 variable (e : Fin D.n ⊕ Fin D'.n ≃ Fin E.n)
@@ -64,7 +64,7 @@ def IsProductTriple (T : GaloisCorrespondence2 D) (T' : GaloisCorrespondence2 D'
   T.GaloisCompatibleData σ x y u ∧ T'.GaloisCompatibleData σ x' y' u' ∧ z = prob e x x' ∧ z' = prob e y y' ∧ ∀ N, 0 < N → sameValueAt N (w N) (shiftedVertexProduct e (u N) (u' N))
 def stateAt {κ κ' : Type} (θ : Vec2 D.n ℝ → κ → ℂ) (θ' : Vec2 D'.n ℝ → κ' → ℂ) (z : Vec2 E.n ℝ) (p : κ × κ') : ℂ :=
   θ (fun i => z (e (.inl i))) p.1 * θ' (fun i => z (e (.inr i))) p.2
-def IsMatrixGraph (U : ShiftedBaseIndex D.n) (α : Matrix (Fin D'.n) (Fin D.n) ℚ) (G : ShiftedBaseIndex E.n) : Prop := ∀ z, z ∈ G ↔ ∃ x ∈ U, z = prob e x (α *ᵥ x)
+def IsMatrixGraph (U : RationalSubspace D.n) (α : Matrix (Fin D'.n) (Fin D.n) ℚ) (G : RationalSubspace E.n) : Prop := ∀ z, z ∈ G ↔ ∃ x ∈ U, z = prob e x (α *ᵥ x)
 def Pair (T : GaloisCorrespondence2 D) (T' : GaloisCorrespondence2 D') : Prop :=
   ∃ (E : Datum2) (e : Fin D.n ⊕ Fin D'.n ≃ Fin E.n) (P : GaloisCorrespondence2 E), IsProductDatum e ∧ IsProductTriple e T T' P ∧ LocalPowers P
 end
@@ -79,7 +79,7 @@ def Transfer4 : Prop := ∀ (D : Datum2) u u', LocalCompatibility2 D u u' → (�
     (∀ b b', shareChannel u b b' → shareChannel u (a + b) (a' + b') ∧ shareChannel u (ad D.L ℚ a *ᵥ b) (ad D.L ℚ a' *ᵥ b') ∧ bounded_generated_field_properties D a b = bounded_generated_field_properties D a' b' ∧
       (a = b → a' = b')) ∧ (∀ U U', IsModularlyIntertwined u U U' → a ∈ U → a' ∈ U') ∧ IsRationallyIntertwined u u (ad D.L ℚ a) (ad D.L ℚ a') ∧
     ∀ A, a = matrixCentralizer A → ∃ A', a' = matrixCentralizer A' ∧ ∀ N : ℕ, 0 < N → ∀ i, (N : ℤ) ∣ (u N *ᵥ A - A') i) ∧
-  (∀ U U' : ShiftedBaseIndex D.n, (∀ a ∈ U, ∃ a' ∈ U', shareChannel u a a') → IsModularlyIntertwined u U U') ∧
+  (∀ U U' : RationalSubspace D.n, (∀ a ∈ U, ∃ a' ∈ U', shareChannel u a a') → IsModularlyIntertwined u U U') ∧
   (∀ a B, IsRationallyIntertwined u u (ad D.L ℚ a) B → ∃ a', shareChannel u a a' ∧ B = ad D.L ℚ a') ∧
   ∀ α β (Q : Polynomial ℚ), IsRationallyIntertwined u u α β → IsRationallyIntertwined u u (Polynomial.aeval α Q) (Polynomial.aeval β Q)
 def MatrixTransportAxioms : Prop := ∀ (D D' : Datum2) u u' v v' α, LocalCompatibility2 D u u' → LocalCompatibility2 D' v v' →
@@ -125,7 +125,7 @@ def hasSizeBound : Prop := ∀ (D D' : Datum2) (C : D.ThetaFamilyData) (C' : D'.
 def LeafIsExpOrbit : Prop := ∀ (D : Datum2) U y, D.TorsionMatrixCompatibility U y → ∀ x, x ∈ D.scheme_bound_of_auxiliary_inputs U y ↔ ∃ Y ∈ project2 U, x = NormedSpace.exp (ad D.L ℝ Y) *ᵥ y
 def LinearLeafMapIntoTarget : Prop := ∀ (D D' : Datum2) U α y y₁, UniformPowerComparison D D' U α y y₁ → ∀ x ∈ D.scheme_bound_of_auxiliary_inputs U y, y₁ + realMatrix α *ᵥ (x - y) ∈ D'.X
 def ProductCompatibility3 : Prop := ForAllThetaCoordinateModels fun D D' E e => (∀ U α, ∃ G, IsMatrixGraph e U α G) ∧
-  (∀ G : ShiftedBaseIndex E.n, (∀ x', prob e 0 x' ∈ G → x' = 0) → ∃ U α, IsMatrixGraph e U α G) ∧ ∀ U α G, IsMatrixGraph e U α G →
+  (∀ G : RationalSubspace E.n, (∀ x', prob e 0 x' ∈ G → x' = 0) → ∃ U α, IsMatrixGraph e U α G) ∧ ∀ U α G, IsMatrixGraph e U α G →
     Module.finrank ℚ G = Module.finrank ℚ U ∧ (∀ x x', prob e x x' ∈ project2 G ↔ x ∈ project2 U ∧ x' = realMatrix α *ᵥ x) ∧
     ∀ y y₁, E.IsMinimalLie G (prob e y y₁) ↔ UniformPowerComparison D D' U α y y₁
 def PairedLeafTransport : Prop := ∀ (D D' : Datum2) (T : GaloisCorrespondence2 D) (T' : GaloisCorrespondence2 D') σ U α y y' u y₁ yFirst v, Pair T T' → UniformPowerComparison D D' U α y y₁ →
@@ -178,9 +178,9 @@ def positiveRepresentationTraceBounds : Prop := ForAllThetaCoordinateModels fun 
   IsMatrixGraph e U α G → Siegel2.F.Subvariety2 E.X (coordForm (stateAt e (C.θ M) (C'.θ M))) (relfinrank_bounds_of_orbit_card (E.level2 M) (E.scheme_bound_of_auxiliary_inputs G (prob e y y₁))) ∧ (D.IsSpecialPoint y → D'.IsSpecialPoint y₁ →
     Siegel2.F.idealDefinedOver (stateAt e (C.θ M) (C'.θ M)) Siegel2.F.AlgNumbers (relfinrank_bounds_of_orbit_card (E.level2 M) (E.scheme_bound_of_auxiliary_inputs G (prob e y y₁))))
 
-def SpannedByBounded {n : ℕ} (U : ShiftedBaseIndex n) (X : ℕ) : Prop := U ≤ Submodule.span ℚ {x ∈ U | ∃ a, x = matrixCentralizer a ∧ ∀ i, |a i| ≤ X}
-def commutatorPreimage (D : Datum2) (U V : ShiftedBaseIndex D.n) : ShiftedBaseIndex D.n := ⨅ x ∈ U, V.comap (ad D.L ℚ x).mulVecLin
-def RationalSlTwoFrame (D : Datum2) (U : ShiftedBaseIndex D.n) (t : Vec2 D.n ℤ) (y : Vec2 D.n ℝ) : Prop := matrixCentralizer t ∈ U ∧ ∀ a ∈ U, ad D.L ℚ a *ᵥ matrixCentralizer t = 0 → IsKilledByAd D y a
+def SpannedByBounded {n : ℕ} (U : RationalSubspace n) (X : ℕ) : Prop := U ≤ Submodule.span ℚ {x ∈ U | ∃ a, x = matrixCentralizer a ∧ ∀ i, |a i| ≤ X}
+def commutatorPreimage (D : Datum2) (U V : RationalSubspace D.n) : RationalSubspace D.n := ⨅ x ∈ U, V.comap (ad D.L ℚ x).mulVecLin
+def RationalSlTwoFrame (D : Datum2) (U : RationalSubspace D.n) (t : Vec2 D.n ℤ) (y : Vec2 D.n ℝ) : Prop := matrixCentralizer t ∈ U ∧ ∀ a ∈ U, ad D.L ℚ a *ᵥ matrixCentralizer t = 0 → IsKilledByAd D y a
 def DominatingRationalVectorExists : Prop := ∀ D : Datum2, ∃ t : Vec2 D.n ℤ, ∀ x ∈ D.X, ‖x‖ ≤ -bounded_generated_field_properties D (countable_algebraicClosure_rat (matrixCentralizer t)) x
 def HeightSizeComparisons : Prop := ∀ (D : Datum2) t U y N v, (∀ x ∈ D.X, ‖x‖ ≤ -bounded_generated_field_properties D (countable_algebraicClosure_rat (matrixCentralizer t)) x) → D.TorsionMatrixCompatibility U y → D.IsCellProjection U N v →
   ∃ y₁ ∈ D.scheme_bound_of_auxiliary_inputs U y, RationalSlTwoFrame D U (v *ᵥ t) y₁

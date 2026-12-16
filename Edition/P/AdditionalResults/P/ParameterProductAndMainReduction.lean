@@ -256,8 +256,8 @@ theorem change_support_weight_bound {Y : Type} [TopologicalSpace Y] (x : Y) (Z :
     exact Filter.not_eventually.1 he
 
 theorem exists_large_subfamily_of_finite_cover {α : Type} (T : ℕ → ℝ) (hT : Tendsto T PointCountHypotheses atTop) (S : FinsetSequence α) (d : ℕ)
-    (Q : ℕ → α → Fin d → Prop) (hS : ContainsSpecialLinear2 T S) (hQ : On2 S (fun m x => ∃ i, Q m x i)) :
-    ∃ i : Fin d, ∃ S' : FinsetSequence α, boundedSubdatumEmbedding S' S ∧ ContainsSpecialLinear2 T S' ∧ On2 S' (fun m x => Q m x i) := by
+    (Q : ℕ → α → Fin d → Prop) (hS : EventuallyPowerLowerBound T S) (hQ : On2 S (fun m x => ∃ i, Q m x i)) :
+    ∃ i : Fin d, ∃ S' : FinsetSequence α, boundedSubdatumEmbedding S' S ∧ EventuallyPowerLowerBound T S' ∧ On2 S' (fun m x => Q m x i) := by
   classical
   obtain ⟨η, hη, hSGrowth⟩ := hS
   let filteredSets : Fin d → FinsetSequence α := fun i m => (S m).filter (fun x => Q m x i)

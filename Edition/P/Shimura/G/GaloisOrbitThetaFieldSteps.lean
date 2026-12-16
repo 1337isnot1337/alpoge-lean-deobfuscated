@@ -14,7 +14,7 @@ namespace MixedShimura3.MatrixPresentation
 open Matrix Module PureShimura2 PureShimura2.L PureShimura2.Datum2 PureShimura2.LinearGroup
 open MixedShimura2.Special2 (mem_roots_map_of_eval_eq_zero)
 
-variable {D : Datum2} {x y x' y' : Vec2 D.n ℝ} {U b : ShiftedBaseIndex D.n}
+variable {D : Datum2} {x y x' y' : Vec2 D.n ℝ} {U b : RationalSubspace D.n}
 
 theorem sup_sub_of_le_center (hb : D.Sub b) (hU : D.Sub U) (c : U ≤ D.lieCenter b) : D.Sub (b ⊔ U) := fun p hp q hq => by
   obtain ⟨a, ha, z, hz, rfl⟩ := Submodule.mem_sup.1 hp

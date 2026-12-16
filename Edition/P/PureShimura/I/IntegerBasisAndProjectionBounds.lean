@@ -35,7 +35,7 @@ theorem boundedDenominator_holds : BoundedDenominatorProperty := fun D D' E e _ 
   obtain ⟨S, s1, s2⟩ := ha G x s
   have dt : ∀ u v t, LinearGroup.prob e u v ⬝ᵥ matrixCentralizer t = u ⬝ᵥ matrixCentralizer (t ∘ e ∘ .inl) + v ⬝ᵥ matrixCentralizer (t ∘ e ∘ .inr) := fun u v t =>
     (comp_equiv_symm_dotProduct ..).trans (Fintype.sum_sum_type _)
-  let K : ShiftedBaseIndex D'.n := ⨅ t ∈ S, LinearMap.ker ((dotProductBilin ℚ ℚ).flip (matrixCentralizer (t ∘ e ∘ .inr)))
+  let K : RationalSubspace D'.n := ⨅ t ∈ S, LinearMap.ker ((dotProductBilin ℚ ℚ).flip (matrixCentralizer (t ∘ e ∘ .inr)))
   have hMemKIff : ∀ z, z ∈ K ↔ ∀ t ∈ S, z ⬝ᵥ matrixCentralizer (t ∘ e ∘ .inr) = 0 := fun z => by simp only [K, Submodule.mem_iInf]; rfl
   have hZeroPairMemGIff : ∀ z, LinearGroup.prob e 0 z ∈ G ↔ z ∈ K := fun z => by simp only [s2, hMemKIff, dt, zero_dotProduct, zero_add]
   have hKBound := hb K _ ⟨(· ∘ e ∘ .inr) '' S, Set.forall_mem_image.2 fun t m i => s1 t m _, fun z => (hMemKIff z).trans

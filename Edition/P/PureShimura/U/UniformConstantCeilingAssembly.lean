@@ -8,7 +8,7 @@ import P.SpecialPoints.U.UniformConstantSchedule
 
 set_option autoImplicit false
 open PureShimuraBounds2.UniformConstantBounds (ExistsAckBounded hPos13 add_le_pow_add_succ2 mul_le_pow_add9 pow_le_pow_mul7 le_add_two_pow_one le_add_two_pow_self)
-variable {R₀ : ℕ} (B₀ : PureShimuraBounds2.ContainsSpecialLinear2 R₀)
+variable {R₀ : ℕ} (B₀ : PureShimuraBounds2.ScaleAtLeast65536 R₀)
 include B₀
 
 section
@@ -86,7 +86,7 @@ noncomputable section
 namespace PureShimura2.HasPermutationExpansion
 open Matrix BinaryPolynomial2 Polynomial
 open Siegel2 (MatrixFamily CoordinateFamily SymplecticIndex hcLe2 extendModuli siegelProof)
-variable {D : Datum2} {g : ℕ} {y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : CoordinateFamily g} {i : MatrixFamily g ℚ}
+variable {D : Datum2} {g : ℕ} {y : Vec2 D.n ℝ} {U : RationalSubspace D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : CoordinateFamily g} {i : MatrixFamily g ℚ}
   {c c₁ c₂ c₃ : HasBoundedDuplicationModel y U ρ i}
 theorem bounded_constant_of_generator_family (statement_of_coefficientNorm : uniformAlgebraTransportStatement) (D : Datum2) {g : ℕ} (io : Fintype.card (SymplecticIndex g) ≤ R₀) : ExistsAckBounded 8 R₀ (PureShimuraBounds2.UniformConstantBounds.expansionTransferConst D g) :=
   ⟨((Fintype.card (SymplecticIndex g) + 1) ^ Fintype.card (SymplecticIndex g) ^ 2) ^ Fintype.card (SymplecticIndex g × SymplecticIndex g) + 1, by
@@ -138,7 +138,7 @@ noncomputable section
 namespace PureShimura2.HasPermutationExpansion
 open Matrix BinaryPolynomial2 Polynomial
 open Siegel2 (MatrixFamily CoordinateFamily SymplecticIndex hcLe2 extendModuli siegelProof)
-variable {D : Datum2} {g : ℕ} {y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : CoordinateFamily g} {i : MatrixFamily g ℚ}
+variable {D : Datum2} {g : ℕ} {y : Vec2 D.n ℝ} {U : RationalSubspace D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : CoordinateFamily g} {i : MatrixFamily g ℚ}
   {c c₁ c₂ c₃ : HasBoundedDuplicationModel y U ρ i}
 theorem linear_descent_of_trivial_torsion_fiber3 (l1 : Siegel2.coefficientNorm2) (hrZeroCond : hodgeCompatibilityStatement) (r1 : uniformImpliesSemisimpleData) (statement_of_coefficientNorm : uniformAlgebraTransportStatement) (D : Datum2) {g : ℕ} (io : Fintype.card (SymplecticIndex g) ≤ R₀) :
     ExistsAckBounded 9 R₀ (PureShimuraBounds2.UniformConstantBounds.trivialTorsionFiberDescentBound D g) := by
@@ -196,7 +196,7 @@ noncomputable section
 namespace PureShimura2.HasPermutationExpansion.Intertwiners
 open Matrix BinaryPolynomial2 Topology
 open Siegel2 (MatrixFamily CoordinateFamily SymplecticIndex)
-variable {D : Datum2} {g : ℕ} {y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : CoordinateFamily g} {i : MatrixFamily g ℚ} {c₁ c₂ c₃ : HasBoundedDuplicationModel y U ρ i}
+variable {D : Datum2} {g : ℕ} {y : Vec2 D.n ℝ} {U : RationalSubspace D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : CoordinateFamily g} {i : MatrixFamily g ℚ} {c₁ c₂ c₃ : HasBoundedDuplicationModel y U ρ i}
 variable {l m : ℕ} [Fact l.Prime] {n n' χ : MatrixFamily g ℚ_[l]}
 variable (u : UniformResiduesBelowDepth y U ρ τ i) (z : SemisimpleAdjointConditions U ρ τ i) (m0 : 0 < m)
 include u
@@ -270,7 +270,7 @@ noncomputable section
 namespace PureShimura2.HasPermutationExpansion.FactorNormBound
 open Matrix PureShimura2.L BinaryPolynomial2
 open Siegel2 (MatrixFamily CoordinateFamily SymplecticIndex hcLe2 extendModuli siegelProof)
-variable {D : Datum2} {g : ℕ} {y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : CoordinateFamily g} {i : MatrixFamily g ℚ}
+variable {D : Datum2} {g : ℕ} {y : Vec2 D.n ℝ} {U : RationalSubspace D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : CoordinateFamily g} {i : MatrixFamily g ℚ}
   {l : ℕ} [Fact l.Prime] {m M : ℕ}
 theorem gram_reduction (a2 : Siegel2.F.GaloisTransitivity) (l1 : Siegel2.coefficientNorm2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (minLie : F.MinimalLieDomainProperties) (hrZeroCond : hodgeCompatibilityStatement) (r1 : uniformImpliesSemisimpleData) (D : Datum2) {g : ℕ}
     (io : Fintype.card (SymplecticIndex g) ≤ R₀) (n₀ : D.n ≤ R₀) (k₀ : (killingMatrix2 D.L ℤ).det.natAbs ≤ R₀) : ExistsAckBounded 20 R₀ (PureShimuraBounds2.UniformConstantBounds.quadraticExtensionBound D g) := by
@@ -310,7 +310,7 @@ noncomputable section
 namespace PureShimura2.HasPermutationExpansion
 open Matrix BinaryPolynomial2 Polynomial
 open Siegel2 (MatrixFamily CoordinateFamily SymplecticIndex hcLe2 extendModuli siegelProof)
-variable {D : Datum2} {g : ℕ} {y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : CoordinateFamily g} {i : MatrixFamily g ℚ}
+variable {D : Datum2} {g : ℕ} {y : Vec2 D.n ℝ} {U : RationalSubspace D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : CoordinateFamily g} {i : MatrixFamily g ℚ}
   {c c₁ c₂ c₃ : HasBoundedDuplicationModel y U ρ i}
 theorem bounded_constant_of_component_bounds (l1 : Siegel2.coefficientNorm2) (localReg : galoisCompatibilityStatement) (r1 : uniformImpliesSemisimpleData) (hLeMul3 : centerSpectrumBoundStatement) {S : Scheme2} {D : Datum2} {g G : ℕ} (hG : 4 * Fintype.card (SymplecticIndex g) = G) (g₀ : G ≤ R₀)
     (shiftedCoordEval : hPos13 R₀ (PureShimuraBounds2.UniformConstantBounds.expansionBoundConst D g)) (gp : hPos13 R₀ (PureShimuraBounds2.UniformConstantBounds.quadraticExtensionBound D G)) (is : hPos13 R₀ (PureShimuraBounds2.UniformConstantBounds.trivialTorsionFiberDescentBound D G)) (bp : hPos13 R₀ (PureShimuraBounds2.UniformConstantBounds.expansionRouteConst D G))

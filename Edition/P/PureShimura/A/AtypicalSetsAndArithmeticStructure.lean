@@ -91,7 +91,7 @@ structure ArithmeticFamilyModel (D : Datum2) (Γ : Subgroup (IntGL D.n)) (𝓕 :
   gen : GeneralPosition2 D.X 𝓕
   finite_orbit_dim_eq : ∀ U y, D.TorsionMatrixCompatibility U y → Siegel2.F.Subvariety2 D.X 𝓕 (relfinrank_bounds_of_orbit_card Γ (D.scheme_bound_of_auxiliary_inputs U y)) ∧ Siegel2.F.dim D.X 𝓕 (relfinrank_bounds_of_orbit_card Γ (D.scheme_bound_of_auxiliary_inputs U y)) = D.hFinMod U y
 
-variable {D : Datum2} {Γ : Subgroup (IntGL D.n)} {𝓕 𝓕' : Set (Vec2 D.n ℝ → ℂ)} {V W S : Set (Vec2 D.n ℝ)} {p : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n}
+variable {D : Datum2} {Γ : Subgroup (IntGL D.n)} {𝓕 𝓕' : Set (Vec2 D.n ℝ → ℂ)} {V W S : Set (Vec2 D.n ℝ)} {p : Vec2 D.n ℝ} {U : RationalSubspace D.n}
 theorem ArithmeticFamilyModel.congr (h : ArithmeticFamilyModel D Γ 𝓕) (c : ∀ W, Siegel2.F.Closed2 D.X 𝓕' W ↔ Siegel2.F.Closed2 D.X D.polynomialGrowthFunctions W ∧ relfinrank_bounds_of_orbit_card Γ W = W) : ArithmeticFamilyModel D Γ 𝓕' := by
   have e : Siegel2.F.Closed2 D.X 𝓕 = Siegel2.F.Closed2 D.X 𝓕' := funext fun W => propext ((h.cl W).trans (c W).symm)
   obtain ⟨a, b, d, -, ⟨n1, hN1Spec, sampleDegrees, hSampleSpec⟩, g, l⟩ := h
@@ -126,20 +126,20 @@ theorem isArithmeticSubgroup_of_bounds (lv : F.CanonicalHeights2) (f : IntegralO
 theorem arithmeticFamilyModel_of_base (v : Environment) {κ : Type} [Fintype κ] {θ : Vec2 D.n ℝ → κ → ℂ} {𝒯} (B : D.Base 3 θ 𝒯) : ArithmeticFamilyModel D (D.level2 3) (coordForm θ) :=
   (grading_rep v (isArithmeticSubgroup_of_bounds v.lv ((v.finiteIndex D).1 3 three_pos))).congr (v.algRoot D 3 _ θ 𝒯 three_pos dvd_rfl B)
 
-instance : Countable (ShiftedBaseIndex D.n) := Function.Surjective.countable
+instance : Countable (RationalSubspace D.n) := Function.Surjective.countable
   (f := fun s : Finset (Vec2 D.n ℚ) => Submodule.span ℚ (s : Set (Vec2 D.n ℚ))) fun U => IsNoetherian.noetherian U
 theorem orbitSet_mono (l : W ⊆ V) : relfinrank_bounds_of_orbit_card Γ W ⊆ relfinrank_bounds_of_orbit_card Γ V := fun _ ⟨γ, g, x, u, e⟩ => ⟨γ, g, x, l u, e⟩
 theorem orbitSet_image_of_mem {γ} (g : γ ∈ Γ) (W : Set (Vec2 D.n ℝ)) : relfinrank_bounds_of_orbit_card Γ (act2 γ '' W) = relfinrank_bounds_of_orbit_card Γ W := Subset.antisymm
   (by rintro _ ⟨δ, d, _, ⟨x, u, rfl⟩, rfl⟩; exact ⟨_, mul_mem d g, x, u, (arithmeticAction_mul_apply _ _ x).symm⟩)
   (by rintro _ ⟨δ, d, x, u, rfl⟩; exact ⟨_, mul_mem d (inv_mem g), _, ⟨x, u, rfl⟩, by rw [arithmeticAction_mul_apply, arithmetic_action_inv_apply2]⟩)
-theorem reduce_bot2 {n : ℕ} : project2 (⊥ : ShiftedBaseIndex n) = ⊥ := eq_bot_iff.2 (L.realSpan_le_iff.2 fun x u => by
+theorem reduce_bot2 {n : ℕ} : project2 (⊥ : RationalSubspace n) = ⊥ := eq_bot_iff.2 (L.realSpan_le_iff.2 fun x u => by
   rw [(Submodule.mem_bot ℚ).1 u]; exact funext fun _ => Rat.cast_zero)
 theorem bot_compatible (u : p ∈ D.X) : D.TorsionMatrixCompatibility ⊥ p ∧ D.scheme_bound_of_auxiliary_inputs ⊥ p = {p} ∧ D.hFinMod ⊥ p = 0 :=
   ⟨⟨u, fun _ _ _ v => by rw [(Submodule.mem_bot ℚ).1 v, mulVec_zero]; rfl, fun x v => by
     rw [(Submodule.mem_bot ℝ).1 (reduce_bot2.le (L.cast_mem_realSpan v)), mulVec_zero]; exact zero_mem _⟩,
   Set.ext fun x => ⟨fun a => sub_eq_zero.1 (reduce_bot2.le a.2), fun a => by rw [show x = p from a]; exact ⟨u, by simp⟩⟩,
   by rw [Datum2.hFinMod, reduce_bot2, bot_inf_eq, finrank_bot]⟩
-theorem periodCoordinate_mono {U' : ShiftedBaseIndex D.n} (l : U ≤ U') : D.hFinMod U p ≤ D.hFinMod U' p :=
+theorem periodCoordinate_mono {U' : RationalSubspace D.n} (l : U ≤ U') : D.hFinMod U p ≤ D.hFinMod U' p :=
   Nat.div_le_div_right (Submodule.finrank_mono (inf_le_inf_right _ (L.realSpan_le_realSpan_iff.2 l)))
 theorem partner_le_of_admissible (h : D.IsAdmissibleExtension U p) : D.partner p ≤ U := sInf_le h.2
 theorem isSpecial_orbitSet_of_admissible (h : D.IsAdmissibleExtension U p) : IsSpecialSet D.L D.y₀ Γ (relfinrank_bounds_of_orbit_card Γ (D.scheme_bound_of_auxiliary_inputs U p)) :=

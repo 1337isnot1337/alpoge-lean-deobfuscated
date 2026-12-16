@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.hBetaLe5.IntegralityBounds
 open PureShimura2 Matrix Complex PureShimura2.L PureShimura2.hPowDiv2.A PureShimura2.hDivMulLe.logDisc Function
-open W (isIrreducibleDatum AdmissibleExtension expTwoPiIDeriv reindexRat)
+open W (isIrreducibleDatum AdmissibleExtension domainComplexDimension reindexRat)
 open hPowDiv2 (queryKey coefficientSpace GradingRep ModelDimensionFormula)
 open EntrywiseAnalyticAt (domainActionMatrix ProjectiveThetaImageInvariance)
 open EntrywiseAnalyticAt.P (base_point_mem_domain arithmeticAction_mem_of_terms)
@@ -33,14 +33,14 @@ theorem singleton_base_criterion (g : MonotoneWithAckermannLowerBound F) (dec : 
 variable {D : Datum2} {m : ℕ} {E : Fin m → Datum2} {π : ∀ j, Matrix (Fin (E j).n) (Fin D.n) ℚ} {ι : ∀ j, Matrix (Fin D.n) (Fin (E j).n) ℚ}
   {B : ℕ} (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (tensor2 : ModelDimensionFormula) (g : MonotoneWithAckermannLowerBound F) (c : IsProductDecomp D E π ι) (sd : isBoundedDatum D B)
   (h : ∀ j, BoundedFormData F (E j) (F (F B)) ∧ ReducedFourVertexData (F B) (π j) ∧ ReducedFourVertexData (F B) (ι j) ∧ (E j).n ≤ F B)
-theorem bounded_coords_of_sum_embedding {R} {x : ∀ j, Vec2 (E j).n ℝ} (b : ContainsSpecialLinear2 R) (l : m ≤ R) (h : ∀ j, hasBoundedCoords ℝ (A 2 R) (realMatrix (ι j) *ᵥ x j)) :
+theorem bounded_coords_of_sum_embedding {R} {x : ∀ j, Vec2 (E j).n ℝ} (b : ScaleAtLeast65536 R) (l : m ≤ R) (h : ∀ j, hasBoundedCoords ℝ (A 2 R) (realMatrix (ι j) *ᵥ x j)) :
     hasBoundedCoords ℝ (A 3 R) (toOptionMvPolynomial ι x) := fun i => by
   have := weight_sum (f := fun j => (realMatrix (ι j) *ᵥ x j) i.1) (Setup6.hundred_le_lam (j := 2) b) (standardProductBasis ((Fintype.card_fin _).trans_le l)) fun j => h j i
   rwa [ack_iterate_comp, ← Finset.sum_apply] at this
 section
 include cn tensor2 g c sd h
 theorem exists_finite_expansion {Γ} (l : GradingRep D Γ B) (k j) : ∃ (Γ' : _) (T : Finset _) (s : _ → _ → ℂ), GradingRep (E j) Γ' (F (F B)) ∧ ↑T ⊆ (E j).X ∧
-    T.card ≤ F (F (F B)) * (k + 1) ^ expTwoPiIDeriv (E j) ∧ (∀ t, s t ∈ CorrespondenceActsOnThetaBases (E j) Γ' k) ∧ ∀ f ∈ CorrespondenceActsOnThetaBases D Γ k, ∀ x, (∀ i, x i ∈ (E i).X) →
+    T.card ≤ F (F (F B)) * (k + 1) ^ domainComplexDimension (E j) ∧ (∀ t, s t ∈ CorrespondenceActsOnThetaBases (E j) Γ' k) ∧ ∀ f ∈ CorrespondenceActsOnThetaBases D Γ k, ∀ x, (∀ i, x i ∈ (E i).X) →
       (fun t => f (toOptionMvPolynomial ι (update x j t))) ∈ CorrespondenceActsOnThetaBases (E j) Γ' k ∧ f (toOptionMvPolynomial ι x) = ∑ t ∈ T, f (toOptionMvPolynomial ι (update x j t)) * s t (x j) := by
   have b := (isBoundedDatum_mono3 sd (le_apply_of_ground_relation g B)).1
   obtain ⟨Γ', l', t⟩ := c.certificateBoxes (fun j => factorial_mul_mem_int (h j).2.1) (fun j => factorial_mul_mem_int (h j).2.2.1) cn tensor2 (Nat.factorial_pos _) l j
@@ -50,7 +50,7 @@ theorem exists_finite_expansion {Γ} (l : GradingRep D Γ B) (k j) : ∃ (Γ' : 
   obtain ⟨T, s, t1, t2, hEstimate13, zilber_pink_of_orthogonal_to_both⟩ := wittVariables (CorrespondenceActsOnThetaBases (E j) Γ' k) (E j).X fun n f p q => (h j).1.dim _ le_rfl Γ' k n f l' (fun i => swapLabel.2 (p i)) q
   exact ⟨Γ', T, s, l', t1, t2, hEstimate13, fun f p x q => ⟨t k f p x q, by simpa only [update_eq_self] using zilber_pink_of_orthogonal_to_both _ (t k f p x q) _ (q j)⟩⟩
 theorem dimension_bound_of_independent_forms {Γ k n} {f : _ → Fin n → ℂ} (l : GradingRep D Γ B) (p : ∀ i, coefficientSpace D Γ 1 k (f · i)) (q : LinearIndependentCoords D f) :
-    n ≤ hxPolar F B * (k + 1) ^ expTwoPiIDeriv D := by
+    n ≤ hxPolar F B * (k + 1) ^ domainComplexDimension D := by
   choose Γ' T s _ t1 t2 _ zilber_pink_of_orthogonal_to_both using exists_finite_expansion cn tensor2 g c sd h l k
   have b := isBoundedDatum_mono3 sd ((le_apply_of_ground_relation g B).trans ((le_apply_of_ground_relation g _).trans (le_apply_of_ground_relation g _)))
   have : LinearIndependent ℂ fun i (t : ∀ j, T j) => f (toOptionMvPolynomial ι fun j => t j) i := Fintype.linearIndependent_iff.2 fun a z =>
@@ -122,7 +122,7 @@ theorem exists_subgroup_with_columns (hOrderAux : EntrywiseAnalyticAt.HasPermuta
     have hEstimate13 := g.mono (g.mono t1)
     choose n z z0 w using fun j => (s j).sz.2.2 _ (g.mono t1) _ ⟨map6 (c.h j) p.1, bounded_coords_mono (bounded_coords_map (b.trans t1)
       (sd.2.1.1.trans (t.trans (le_apply_of_ground_relation g _))) (rational_matrix_bound_mono (h j).2.1 t1) (bounded_coords_mono p.2 (le_apply_of_ground_relation g _))) (toF g (j := 2) le_rfl)⟩
-    have b' : ContainsSpecialLinear2 (F (F (F B'))) := hSdProp.1.trans hEstimate13
+    have b' : ScaleAtLeast65536 (F (F (F B'))) := hSdProp.1.trans hEstimate13
     refine ⟨fun v => tensor_ne_zero3 n (e.surjective.injective_comp_right v), _, Finset.prod_ne_zero_iff.2 fun j (_ : j ∈ Finset.univ) =>
       pow_ne_zero (a j) (z0 j), fun i => ?_⟩
     beta_reduce

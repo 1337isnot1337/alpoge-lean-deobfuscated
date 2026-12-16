@@ -35,7 +35,7 @@ theorem quadratic_binomial_add (h : M ^ 3 = 0) (ξ η : ℂ) : quadraticBinomial
   module
 theorem commute_unipotent_exp (h : Commute T M) (ξ : ℂ) : Commute T (quadraticBinomial M ξ) :=
   ((Commute.one_right _).add_right (h.smul_right _)).add_right ((h.mul_right h).smul_right _)
-theorem quadratic_binomial_entrywise_bound (b : ContainsSpecialLinear2 R) (u : n ≤ R) (h : EntrywiseNormBound (2 * R) M) {t : ℝ} (p : 0 ≤ t) (x : ‖ξ‖ ≤ 6 + t) : EntrywiseNormBound (R ^ 4 * Real.exp (2 * t)) (quadraticBinomial M ξ) := fun i k => by
+theorem quadratic_binomial_entrywise_bound (b : ScaleAtLeast65536 R) (u : n ≤ R) (h : EntrywiseNormBound (2 * R) M) {t : ℝ} (p : 0 ≤ t) (x : ‖ξ‖ ≤ 6 + t) : EntrywiseNormBound (R ^ 4 * Real.exp (2 * t)) (quadraticBinomial M ξ) := fun i k => by
   have r : (65536 : ℝ) ≤ R := by exact_mod_cast b
   have s := Real.add_one_le_exp t
   have e : Real.exp (2 * t) = Real.exp t * Real.exp t := by rw [two_mul, Real.exp_add]
@@ -52,7 +52,7 @@ theorem quadratic_binomial_entrywise_bound (b : ContainsSpecialLinear2 R) (u : n
   refine norm_add₃_le.trans ?_
   simp only [norm_mul, norm_inv, Complex.norm_ofNat]
   nlinarith [entrywise_bound_one i k]
-theorem exists_bounded_nilpotent_product (b : ContainsSpecialLinear2 R) (u : n ≤ R) {N : Fin a → weights5 n} (h : ∀ j, N j ^ 3 = 0 ∧ (∀ l, Commute (N j) (N l)) ∧ EntrywiseNormBound (2 * R) (N j)) (S : Finset (Fin a)) :
+theorem exists_bounded_nilpotent_product (b : ScaleAtLeast65536 R) (u : n ≤ R) {N : Fin a → weights5 n} (h : ∀ j, N j ^ 3 = 0 ∧ (∀ l, Commute (N j) (N l)) ∧ EntrywiseNormBound (2 * R) (N j)) (S : Finset (Fin a)) :
     ∃ Θ : V a → weights5 n, (∀ z w, Θ (z + w) = Θ z * Θ w) ∧ (∀ j ξ, Θ (Pi.single j ξ) = if j ∈ S then quadraticBinomial (N j) ξ else 1) ∧ (∀ j z, Commute (N j) (Θ z)) ∧
       (∀ z i k, AnalyticAt ℂ (Θ · i k) z) ∧ Θ 0 = 1 ∧
         ∀ z (t : Fin a → ℝ), (∀ j, 0 ≤ t j ∧ ‖z j‖ ≤ 6 + t j) → EntrywiseNormBound ((R ^ 5) ^ S.card * Real.exp (2 * ∑ j ∈ S, t j)) (Θ z) := by
@@ -97,7 +97,7 @@ theorem sq_le_two_pow2 {Y : ℕ} (h : 10 ≤ Y) : 9 * (Y ^ 2 + 1) ≤ 2 ^ Y := b
   | base => norm_num
   | succ Y h u => rw [pow_succ 2]; nlinarith
 open AlgebraicHeight in
-theorem exists_auxiliary_degree_bounds (b : ContainsSpecialLinear2 R) (h : a ≤ R) : ∃ X L : ℕ, R ≤ X ∧ slotDegree 3 (3 + 2 * R + 9) ≤ X ∧ (R ^ 5) ^ a ≤ X ∧ 3 ^ (8 * R ^ 2) ≤ X ∧
+theorem exists_auxiliary_degree_bounds (b : ScaleAtLeast65536 R) (h : a ≤ R) : ∃ X L : ℕ, R ≤ X ∧ slotDegree 3 (3 + 2 * R + 9) ≤ X ∧ (R ^ 5) ^ a ≤ X ∧ 3 ^ (8 * R ^ 2) ≤ X ∧
     X ^ (a + 13) * (9 * (L + 1)) ^ a ≤ 2 ^ L ∧ a * L * R + a * (R * R) + a * ((3 * (2 * R + 2) + 1 + 3) * R) ≤ A 1 R := by
   have b' : 65536 ≤ R := b
   have t : ∀ {x y}, x ≤ y → 2 ^ x ≤ scale2 y := fun l => twice_pow_le (by omega) (by omega)

@@ -44,10 +44,10 @@ end
 end
 
 section
-variable {D D' : Datum2} {f : Fin D'.n → Fin D.n} {U U' : ShiftedBaseIndex D.n} {V : ShiftedBaseIndex D'.n} {y y' y'' w : Vec2 D.n ℝ}
+variable {D D' : Datum2} {f : Fin D'.n → Fin D.n} {U U' : RationalSubspace D.n} {V : RationalSubspace D'.n} {y y' y'' w : Vec2 D.n ℝ}
 def LayeredIndex (D D' : Datum2) (f : Fin D'.n → Fin D.n) : Prop :=
   ∀ (R : Type) [CommRing R] (a b : Vec2 D.n R), (ad D.L R a *ᵥ b) ∘ f = ad D'.L R (a ∘ f) *ᵥ (b ∘ f)
-def scaledBoxBudget {n n' : ℕ} (f : Fin n' → Fin n) (V : ShiftedBaseIndex n') : ShiftedBaseIndex n := V.comap (LinearMap.funLeft ℚ ℚ f)
+def scaledBoxBudget {n n' : ℕ} (f : Fin n' → Fin n) (V : RationalSubspace n') : RationalSubspace n := V.comap (LinearMap.funLeft ℚ ℚ f)
 theorem mem_real_coordinate_comap_iff : w ∈ project2 (scaledBoxBudget f V) ↔ w ∘ f ∈ project2 V := by
   simp only [mem_real_span_iff_rho_add_central]; rfl
 theorem LayeredIndex.sub2 (h : LayeredIndex D D' f) (s : D'.Sub V) : D.Sub (scaledBoxBudget f V) := fun a u b v => by
@@ -63,7 +63,7 @@ theorem LayeredIndex.partner (h : LayeredIndex D D' f) (hy : y ∘ f ∈ D'.X) :
 theorem dim_le_of_real_pp_inclusion (h : ∀ w ∈ project2 U, w ∈ D.pp y → w ∈ project2 U') : D.hFinMod U y ≤ D.hFinMod U' y :=
   Nat.div_le_div_right (Submodule.finrank_mono fun w u => ⟨h w u.1 u.2, u.2⟩)
 theorem locus_dim_mono (h : U ≤ U') : D.hFinMod U y ≤ D.hFinMod U' y := dim_le_of_real_pp_inclusion fun _ u _ => realSpan_le_realSpan_iff.2 h u
-theorem real_span_bot {n : ℕ} : project2 (⊥ : ShiftedBaseIndex n) = ⊥ := le_bot_iff.1 (realSpan_le_iff.2 fun x u => by
+theorem real_span_bot {n : ℕ} : project2 (⊥ : RationalSubspace n) = ⊥ := le_bot_iff.1 (realSpan_le_iff.2 fun x u => by
   rw [(Submodule.mem_bot _).1 u]; exact funext fun _ => Rat.cast_zero)
 theorem locus_dim_bot : D.hFinMod ⊥ y = 0 := by rw [Datum2.hFinMod, real_span_bot, bot_inf_eq, finrank_bot]
 theorem bot_compatible (h : y ∈ D.X) : D.TorsionMatrixCompatibility ⊥ y := ⟨h, fun x _ z u => by rw [(Submodule.mem_bot _).1 u, mulVec_zero]; exact zero_mem _,
@@ -343,8 +343,8 @@ open Siegel2 (CoordinateFamily)
 open MixedShimura2 (IsParabolicInfinitesimal tau2 siegelBlockMatrices modular_uniform_below_budget)
 open MixedDatum
 variable {g r : ℕ} {B : MixedDatum g} {𝔩 𝔨 : Siegel2.Lie (g + r)} {T T' : CoordinateFamily (g + r)} {𝔲 otherSub : MixedShimura2.Sub r} {l k : B.L r} {x z : B.P r}
-def toGeometricPoint3 (B : MixedDatum g) (𝔩 : Siegel2.Lie (g + r)) : ShiftedBaseIndex B.IsDirectSumDecomposition.n := (bracket2 𝔩).toSubmodule.comap B.ρ
-def ignoreExtra (l : B.L r) : ShiftedBaseIndex B.E.n := l.2 ⊓ scaledBoxBudget (B.e ∘ .inl) (toGeometricPoint3 B l.1)
+def toGeometricPoint3 (B : MixedDatum g) (𝔩 : Siegel2.Lie (g + r)) : RationalSubspace B.IsDirectSumDecomposition.n := (bracket2 𝔩).toSubmodule.comap B.ρ
+def ignoreExtra (l : B.L r) : RationalSubspace B.E.n := l.2 ⊓ scaledBoxBudget (B.e ∘ .inl) (toGeometricPoint3 B l.1)
 theorem projected_comap_mono (h : 𝔩 ≤ 𝔨) : toGeometricPoint3 B 𝔩 ≤ toGeometricPoint3 B 𝔨 := fun _ u => block_projection_mono h u
 theorem mixed_projection_mono (h : l ≤ k) : ignoreExtra l ≤ ignoreExtra k := inf_le_inf h.2 fun _ u => projected_comap_mono h.1 u
 theorem flip_inl : B.flipFirstBlock x ∘ (B.e ∘ .inl) = B.π (tau2 x.1) := paired_vector_comp_left _ _

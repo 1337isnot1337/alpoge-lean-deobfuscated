@@ -1,6 +1,6 @@
 /- Reading edition
-Proves formal smoothness of stalk maps is preserved under pullback of finitely presented
-morphisms, and deduces that imported curve models have smooth-or-node geometric fibers.
+For a morphism locally of finite presentation, formal smoothness of the stalk map passes to a pullback. With
+the node identities, each point of a geometric fibre of an adapted curve model is formally smooth or a node.
 -/
 
 import P.SurfaceInequalities.D.DerivationChartsAndLatticeInputs

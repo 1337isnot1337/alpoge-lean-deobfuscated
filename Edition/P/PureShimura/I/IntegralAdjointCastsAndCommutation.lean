@@ -38,7 +38,7 @@ theorem transpose_hodge_commute {z : SquareMatrix D.n ℝ} (h : ∀ t, z * ad D.
 theorem exists_multiple_mem {x : Vec2 D.n ℝ} (c : D.IsSpecialPoint x) (I : Submodule ℤ (Vec2 D.n ℤ)) (h1 : ∀ a, IsKilledByAd D x (matrixCentralizer a) → a ∈ I)
     (h2 : ∀ g, ∀ a ∈ I, ad D.L ℤ g *ᵥ a ∈ I) (a : Vec2 D.n ℤ) : ∃ t : ℤ, t ≠ 0 ∧ t • a ∈ I := by
   let ι : Vec2 D.n ℤ →ₗ[ℤ] Vec2 D.n ℚ := ((Int.castAddHom ℚ).compLeft (Fin D.n)).toIntLinearMap
-  obtain ⟨V, hV⟩ : ∃ V : ShiftedBaseIndex D.n, V = Submodule.span ℚ (I.map ι : Set _) := ⟨_, rfl⟩
+  obtain ⟨V, hV⟩ : ∃ V : RationalSubspace D.n, V = Submodule.span ℚ (I.map ι : Set _) := ⟨_, rfl⟩
   have m : ∀ a ∈ I, matrixCentralizer a ∈ V := fun a k => hV ▸ Submodule.subset_span ⟨a, k, rfl⟩
   have hCastRatSmul : ∀ (r : ℚ) (w : Vec2 D.n ℚ), countable_algebraicClosure_rat (r • w) = (r : ℝ) • countable_algebraicClosure_rat w := fun r w => funext fun i => Rat.cast_mul _ _
   have hd : ∀ w, IsKilledByAd D x w → w ∈ V := fun w k => by

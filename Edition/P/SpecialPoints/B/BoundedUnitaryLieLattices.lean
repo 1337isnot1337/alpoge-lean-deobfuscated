@@ -16,7 +16,7 @@ open PureShimura2.LT.M (DegreeCompatible GaloisTraceDual unitaryLieAlgebra basis
 attribute [local instance 100] LieRing.ofAssociativeRing
 variable {F G : Sc} {R n r : ℕ} {L : LieLattice2 n} {ι σ τ : Type} [Fintype ι] [DecidableEq ι] {E : TriBits} {h : ι → ℂ} {J : Vec2 n ℝ}
 
-theorem mem_span_bounded_kernel [Fintype σ] [DecidableEq σ] (g : MonotoneWithAckermannLowerBound F) (b : ContainsSpecialLinear2 R) (c : Fintype.card σ ≤ R) (ψ : τ → (σ → ℚ) →+ ℂ)
+theorem mem_span_bounded_kernel [Fintype σ] [DecidableEq σ] (g : MonotoneWithAckermannLowerBound F) (b : ScaleAtLeast65536 R) (c : Fintype.card σ ≤ R) (ψ : τ → (σ → ℚ) →+ ℂ)
     (m : ∀ t s, flagWeightsSatisfy R (ψ t (Pi.single s 1))) {x : σ → ℚ} (e : ∀ t, ψ t x = 0) :
     x ∈ span ℚ {y | (∀ t, ψ t y = 0) ∧ IsIrreducibleClosed (F R) y} := by
   have z := (K.everyAtom.bounded_integral_kernel σ R (Set.range fun t s => ψ t (Pi.single s 1)) b c (by rintro _ ⟨t, rfl⟩ k; exact m t k.1)).1
@@ -35,14 +35,14 @@ theorem mem_span_bounded_kernel [Fintype σ] [DecidableEq σ] (g : MonotoneWithA
   · obtain ⟨c, e⟩ := Finset.dvd_prod_of_mem (fun i => (x i).den) (Finset.mem_univ i)
     rw [Pi.smul_apply, smul_eq_mul, e, Nat.cast_mul, mul_right_comm, Rat.den_mul_eq_num, ← Int.cast_natCast, ← Int.cast_mul]
     exact Rat.den_intCast _
-theorem exists_int_eq_factorial_mul (g : MonotoneWithAckermannLowerBound F) (b : ContainsSpecialLinear2 R) {q : ℚ} (h : flagWeightsSatisfy R q) : ∃ z : ℤ, (z : ℚ) = R.factorial * q ∧ |z| ≤ F R := by
+theorem exists_int_eq_factorial_mul (g : MonotoneWithAckermannLowerBound F) (b : ScaleAtLeast65536 R) {q : ℚ} (h : flagWeightsSatisfy R q) : ∃ z : ℤ, (z : ℚ) = R.factorial * q ∧ |z| ≤ F R := by
   have w := (K.everyAtom.algebraic_height_properties _ _ (height_bound_map (Rat.castHom ℂ) h)).2.2.2.2.2.2 _ rfl
   obtain ⟨t, e⟩ := Nat.dvd_factorial q.den_pos w.1
   refine ⟨t * q.num, by rw [e, Nat.cast_mul, mul_right_comm, Rat.den_mul_eq_num]; push_cast; ring, ?_⟩
   rw [abs_mul, Nat.abs_cast]
   exact (mul_le_mul (Int.ofNat_le.2 (Nat.le_of_dvd R.factorial_pos (Dvd.intro_left _ e.symm))) w.2 (abs_nonneg _)
     (Int.natCast_nonneg _)).trans (by exact_mod_cast (Setup6.segmentProfile b (Setup6.toPoint2 (j := 0) b le_rfl) (Setup6.standardProductBasis le_rfl)).trans (ack_le_ground (F := F) g R))
-theorem coordinate_bound_of_inverse_basis (ln : GaloisAnnihilatorHeightBound F) (b : ContainsSpecialLinear2 R) (c : n ≤ R) (e : unitaryLieAlgebra E h ≃ₗ[ℚ] Vec2 n ℚ) (s : ∀ k, Condition R (e.symm (Pi.single k 1)).1) (N : unitaryLieAlgebra E h)
+theorem coordinate_bound_of_inverse_basis (ln : GaloisAnnihilatorHeightBound F) (b : ScaleAtLeast65536 R) (c : n ≤ R) (e : unitaryLieAlgebra E h ≃ₗ[ℚ] Vec2 n ℚ) (s : ∀ k, Condition R (e.symm (Pi.single k 1)).1) (N : unitaryLieAlgebra E h)
     (m : Condition R N.1) : IsIrreducibleClosed (F R) (e N) := by
   let Θ := of fun (t : ι × ι) k => (e.symm (Pi.single k 1)).1 t.1 t.2
   have M : ∀ y : Vec2 n ℚ, Θ *ᵥ (fun j => (y j : ℂ)) = fun t => (e.symm y).1 t.1 t.2 := fun y => funext fun t => by
@@ -50,7 +50,7 @@ theorem coordinate_bound_of_inverse_basis (ln : GaloisAnnihilatorHeightBound F) 
   obtain ⟨y, u, v⟩ := (ln R _ _ Θ (fun t => N.1 t.1 t.2) ⊤ b ((Fintype.card_fin n).trans_le c) (fun t k => s k t.1 t.2)
     fun t => m t.1 t.2).2 (e N) ((M _).trans (by rw [e.symm_apply_apply]))
   rwa [← e.symm_apply_eq.1 (Subtype.ext (Matrix.ext fun p q => congrFun ((M y).symm.trans u) (p, q)) : e.symm y = N)]
-theorem vector_bound_of_conjugate_images (ln : GaloisAnnihilatorHeightBound F) (b : ContainsSpecialLinear2 R) (c : n ≤ R) (Q : DegreeCompatible L J E ι) (s : ∀ k, Condition R (Q.ρ (Pi.single k 1))) {x : Vec2 n ℂ}
+theorem vector_bound_of_conjugate_images (ln : GaloisAnnihilatorHeightBound F) (b : ScaleAtLeast65536 R) (c : n ≤ R) (Q : DegreeCompatible L J E ι) (s : ∀ k, Condition R (Q.ρ (Pi.single k 1))) {x : Vec2 n ℂ}
     (m : ∀ σ : IsIntegralAutomorph, Condition R (Q.ρ (σ ∘ x))) : IsIrreducibleClosed (F R) x := by
   let Θ := of fun (t : IsIntegralAutomorph × ι × ι) k => t.1 (Q.ρ (Pi.single k 1) t.2.1 t.2.2)
   have M : ∀ y, Θ *ᵥ y = fun t => t.1 (Q.ρ (t.1.symm ∘ y) t.2.1 t.2.2) := fun y => funext fun t => by
@@ -75,7 +75,7 @@ theorem bound_f_of_e_and_reconstruction (g : MonotoneWithAckermannLowerBound F) 
     rw [(P.mem i).2.2, Pi.smul_apply, smul_eq_mul, ← mul_two, mul_right_comm, inv_mul_cancel_left₀ (mul_ne_zero (t.coe_coeff_ne_zero i) two_ne_zero)]
   exact this ▸ height_bound_mul (F := F) g (large_growth_iterate g s.1 4) (bounded_inv a) (alg_bound_mono (height_bound_add (F := F) g s.1 (hStarEntryProp k) (hStarEntryProp k)) (up g R 1 4))
 section
-variable [FiniteDimensional ℚ E] (g : MonotoneWithAckermannLowerBound F) (b : ContainsSpecialLinear2 R) (c : Fintype.card ι ≤ R) (sh : IsIrreducibleClosed R h) (κ : GaloisTraceDual E) (d : κ.d ≤ R) (a : IsIrreducibleClosed R κ.a)
+variable [FiniteDimensional ℚ E] (g : MonotoneWithAckermannLowerBound F) (b : ScaleAtLeast65536 R) (c : Fintype.card ι ≤ R) (sh : IsIrreducibleClosed R h) (κ : GaloisTraceDual E) (d : κ.d ≤ R) (a : IsIrreducibleClosed R κ.a)
 include g b c sh d a
 theorem finrank_and_bounded_span : Module.finrank ℚ (unitaryLieAlgebra E h) ≤ F R ∧ ⊤ ≤ span ℚ {N : unitaryLieAlgebra E h | Condition (F^[5] R) N.1} := by
   let Φ : ((ι × ι) × Fin κ.d → ℚ) →+ Matrix ι ι ℂ := .mk' (fun y => of fun p q => ∑ k, (y ((p, q), k) : ℂ) * κ.a k)

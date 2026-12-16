@@ -45,11 +45,11 @@ theorem main_theorem_of_inputs2 (l1 : coefficientNorm2) (routing_lower_bound : G
     (p1 : FrobeniusProjectiveFiltration.hMulBound6) : unipotentGrowth := by
   intro g M hM hd
   obtain ⟨baseData, hbase, hconj, hAuxBound, hrel⟩ := closure_subset2
-  obtain ⟨R, hR, hg, hA⟩ : ∃ R, ContainsSpecialLinear2 R ∧ g ≤ R ∧ E 4 R ≤ ack 5 (g + 99) := ⟨65536 + g, Nat.le_add_right _ _,
+  obtain ⟨R, hR, hg, hA⟩ : ∃ R, ScaleAtLeast65536 R ∧ g ≤ R ∧ E 4 R ≤ ack 5 (g + 99) := ⟨65536 + g, Nat.le_add_right _ _,
     Nat.le_add_left _ _, (iterate_le_ack_five2 (add_le_ack_five g) 4).trans (ack_le_ack le_rfl (by omega))⟩
   have hSmallDvdM : ∀ a, 0 < a → a ≤ E 4 R → a ∣ M := fun a h0 h => (Nat.dvd_factorial h0 (h.trans hA)).trans hd
   have hEFourLeM : E 4 R ≤ M := hA.trans ((Nat.self_le_factorial _).trans (Nat.le_of_dvd hM hd))
-  have bM : ContainsSpecialLinear2 M := (hR.E 4).mono hEFourLeM
+  have bM : ScaleAtLeast65536 M := (hR.E 4).mono hEFourLeM
   have hGLeM : g ≤ M := (le_E_of_le 4 hg).trans hEFourLeM
   have hBasePos := siegelConstant_pos g
   have r1 := eight_mul_le_E_one hR hg

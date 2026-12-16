@@ -98,8 +98,8 @@ open Matrix Polynomial PureShimura2.L PureShimura2.GeometricPointStabilizers.Spe
 open hEAux7 (RootDecomposition)
 open hEAux7.CellAssignment (modularAction scaleFilter comp_injective4 valuation_pointX_nonneg_of_torsion ratVec_mem_span_iff span_le_of_real_mem mem_of_proj_vanish_or_mem matrix_eq_of_agree_torus_roots)
 open Transfer4 (queryKey Lower2)
-variable {D : Datum2} {U : ShiftedBaseIndex D.n} {x y : Vec2 D.n ℝ}
-theorem explicit_stabilizer_schedule {bound20 : ℕ} (hLamLe4 : PureShimuraBounds2.ContainsSpecialLinear2 bound20) (D : Datum2) (_ : D.n ≤ bound20) (el : ∃ c ≤ bound20, PureShimuraBounds2.Setup6.stabilizerConst (1 + D.n + D.n) c) : ∃ c ≤ PureShimuraBounds2.A 12 bound20, PureShimuraBounds2.Setup6.rowSchedule (fun h => exists_bounded_level_polynomial_hom h D) c := by
+variable {D : Datum2} {U : RationalSubspace D.n} {x y : Vec2 D.n ℝ}
+theorem explicit_stabilizer_schedule {bound20 : ℕ} (hLamLe4 : PureShimuraBounds2.ScaleAtLeast65536 bound20) (D : Datum2) (_ : D.n ≤ bound20) (el : ∃ c ≤ bound20, PureShimuraBounds2.Setup6.stabilizerConst (1 + D.n + D.n) c) : ∃ c ≤ PureShimuraBounds2.A 12 bound20, PureShimuraBounds2.Setup6.rowSchedule (fun h => exists_bounded_level_polynomial_hom h D) c := by
   obtain ⟨c, _, E⟩ := el
   obtain ⟨c', shiftedVertexProduct, b⟩ := PureShimuraBounds2.Setup6.exists_eval_shifted_power_bound ((C (c + 1) * ((C D.n * (X + 1) + 2) ^ c * C ((c + 1) ^ c))) ^ 2)
   simp only [eval_add, eval_mul, eval_pow, eval_C, eval_X, eval_ofNat, eval_one] at b shiftedVertexProduct
@@ -186,7 +186,7 @@ theorem explicit_spectrum_assembly (lv : F.CanonicalHeights2) (overflow_le_bucke
   obtain ⟨P, N, n1, hNSpec, hSampleDegrees, hPeriod, hPeriodAux⟩ := el x m.1 t _ (LinearGroup.EffectiveHeightBounds4.ad_mulVec_centralizer_eq_zero p) b
   rw [LinearGroup.RationalSlTwoFrame] at p
   generalize matrixCentralizer t = t at *
-  obtain ⟨𝔱, e, hMemKerIff⟩ : ∃ 𝔱 : ShiftedBaseIndex D.n, 𝔱 = LinearMap.ker (ad D.L ℚ t).mulVecLin ∧ ∀ a, a ∈ 𝔱 ↔ ad D.L ℚ t *ᵥ a = 0 := ⟨_, rfl, fun _ => Iff.rfl⟩
+  obtain ⟨𝔱, e, hMemKerIff⟩ : ∃ 𝔱 : RationalSubspace D.n, 𝔱 = LinearMap.ker (ad D.L ℚ t).mulVecLin ∧ ∀ a, a ∈ 𝔱 ↔ ad D.L ℚ t *ᵥ a = 0 := ⟨_, rfl, fun _ => Iff.rfl⟩
   have A (a) : (ad D.L ℚ a).map (Rat.cast : ℚ → ℂ) = ad D.L ℂ (intCast_mulVec_eq a) := scaleFilter (Rat.castHom ℂ) a
   have tt : t ∈ 𝔱 := (hMemKerIff t).2 (ad_mulVec_self t)
   have hd (a) (q : a ∈ 𝔱) : LinearGroup.IsKilledByAd D x a := p.2 a (k a ((hMemKerIff a).1 q)) (by rw [ad_mul_vec_antisymm, (hMemKerIff a).1 q, neg_zero])

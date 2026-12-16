@@ -17,11 +17,11 @@ namespace PureShimuraBounds2.K.R
 open MvPolynomial Matrix Function AlgebraicHeight P
 abbrev AlgNumbers := algebraicClosure ℚ ℂ
 variable {R n i j k : ℕ} {α β γ σ τ : Type} [FiniteCoords ℂ α] [FiniteCoords ℂ β] [FiniteCoords ℂ γ]
-instance {b : ContainsSpecialLinear2 R} : CompatibleData complexEquality (hcLe3 b) := FieldClosureComparison.complex_equivalence_extension.hcLe3 b
+instance {b : ScaleAtLeast65536 R} : CompatibleData complexEquality (hcLe3 b) := FieldClosureComparison.complex_equivalence_extension.hcLe3 b
 theorem LevelVector (i j R : ℕ) : A i (A j R) = A (j + i) R := add_comm i j ▸ (iterate_add_apply _ i j R).symm
 theorem le_A_of_le (j : ℕ) (h : n ≤ R) : n ≤ A j R := h.trans (id_le_iterate_of_id_le (fun x => (lt_ack_right 6 x).le) j R)
 theorem ackIter_mono (h : i ≤ j := by omega) : A i R ≤ A j R := monotone_iterate_of_id_le (fun x => (lt_ack_right 6 x).le) h R
-instance levelPowerIterate {b : ContainsSpecialLinear2 R} [h : levelPowerOperator (hcLe3 b) n j] : levelPowerOperator (hcLe3 b) (A k n) (j + k) := ⟨((ack_mono_right 6).iterate k h.le).trans_eq (LevelVector k j R)⟩
+instance levelPowerIterate {b : ScaleAtLeast65536 R} [h : levelPowerOperator (hcLe3 b) n j] : levelPowerOperator (hcLe3 b) (A k n) (j + k) := ⟨((ack_mono_right 6).iterate k h.le).trans_eq (LevelVector k j R)⟩
 theorem funCoordCount [Fintype σ] (h : Fintype.card σ ≤ n) : lexKey ℂ (σ → ℂ) ≤ n := ((Fintype.card_prod σ Unit).trans (mul_one _)).trans_le h
 instance : Countable AlgNumbers := (Algebraic.countable ℚ ℂ).mono fun _ h => mem_algebraicClosure_iff.1 h
 theorem mem_algebraicNumbers_of_flagWeights {z : ℂ} (h : flagWeightsSatisfy n z) : z ∈ AlgNumbers :=
@@ -62,9 +62,9 @@ variable [Fintype σ] [Fintype τ]
 theorem poly_eval_bounded {P : MvPolynomial σ AlgNumbers} (h : productCoeff n P) : ArithmeticCompatibleForms ℂ n fun w : σ → ℂ => aeval w P := fun _ =>
   ⟨rename (·, ()) (map (algebraMap AlgNumbers ℂ) P), productCoeff_rename (fun _ _ => congrArg Prod.fst) (productCoeff_map_algebraMap_iff.2 h), fun w =>
     by rw [ev, eval_rename, eval_map]; rfl⟩
-variable (b : ContainsSpecialLinear2 R)
+variable (b : ScaleAtLeast65536 R)
 include b
-theorem containsSpecialLinear_A (j : ℕ) : ContainsSpecialLinear2 (A j R) := le_A_of_le j b
+theorem containsSpecialLinear_A (j : ℕ) : ScaleAtLeast65536 (A j R) := le_A_of_le j b
 theorem poly_eval2_bounded (s : Fintype.card σ ≤ R) {p : Polynomial (MvPolynomial σ AlgNumbers)} (d : p.natDegree ≤ R) (h : ∀ i, productCoeff R (p.coeff i)) :
     ArithmeticCompatibleForms ℂ (A 6 R) fun w : (σ → ℂ) × ℂ => p.eval₂ (aeval w.1 : _ →ₐ[AlgNumbers] ℂ) w.2 := by
   have : levelPowerOperator (hcLe3 b) _ 0 := ⟨s⟩

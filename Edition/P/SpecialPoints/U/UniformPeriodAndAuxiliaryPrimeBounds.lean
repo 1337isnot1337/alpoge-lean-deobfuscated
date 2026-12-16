@@ -19,11 +19,11 @@ open PureShimura2 Setup6 Matrix NumberField
 open Transfer4 (RulePiece Lower2)
 open SourceHypotheses (shareChannel Condition Good weightedSimplex)
 variable (F : ℕ → ℕ) (S : Scheme2)
-def forAllBoundedDimensions (P : ℕ → ℕ → Prop) : Prop := ∀ n R, ContainsSpecialLinear2 R → n ≤ R → ∃ c ≤ F R, P n c
+def forAllBoundedDimensions (P : ℕ → ℕ → Prop) : Prop := ∀ n R, ScaleAtLeast65536 R → n ≤ R → ∃ c ≤ F R, P n c
 def ForAllPeriodSetups (P : Datum2 → ℕ → Prop) : Prop := ∀ D R, isBoundedDatum D R → ∃ c ≤ F R, P D c
 def UniformlyBounded3 (P : Datum2 → ℕ → Prop) : Prop := ∀ D R, LatticeExpressionJoinBound.hasBoundedRepresentationData R D → ∃ c ≤ F R, P D c
 
-def uniformTraceDescentCondition : Prop := ∀ R, ContainsSpecialLinear2 R → Setup6.absoluteConstsBounded R
+def uniformTraceDescentCondition : Prop := ∀ R, ScaleAtLeast65536 R → Setup6.absoluteConstsBounded R
 def RankStatement := forAllBoundedDimensions F fun n => rowSchedule fun h : hPowDiv2.RankStatement => h n
 def NumericalBounds := forAllBoundedDimensions F fun n => rowSchedule fun h : hPowDiv2.NumericalBounds => h n
 def uniformAuxiliaryChartBounds := forAllBoundedDimensions F fun n => rowSchedule fun h : hPowDiv2.uniformAuxiliaryChartBounds => h n
@@ -56,7 +56,7 @@ def uniformAuxiliaryPrimeGenerators : Prop := ∀ D R (r₀ : ℕ) [Fact r₀.Pr
   ∃ c, ∃ c' ≤ F R, ∃ ζ, flagWeightsSatisfy (F R) ζ ∧ auxiliaryPrimeGeneratorCondition S D r₀ c c' ζ
 def BoundedSplitDataTransport : Prop := ∀ D R (r₀ : ℕ) [Fact r₀.Prime], isBoundedDatum D R → Top.IsVariableOrZero D → Lie.IsIrreducibleRational D.L → 2 < r₀ → r₀ ≤ R →
   ∃ c, ∃ c' ≤ F R, exceptionalPrimeFieldCondition S D r₀ c c'
-structure Support2 (D : Datum2) (U₀ : ShiftedBaseIndex D.n) (R : ℕ) : Prop where
+structure Support2 (D : Datum2) (U₀ : RationalSubspace D.n) (R : ℕ) : Prop where
   selectionMatrix : Top.boundedSubspaceWithPrime D U₀
   sz : Setup6.SizeAtMost2 D R
   hFinMod : (S.C D).r 3 ≤ R ∧ flagWeightsSatisfy R ((S.C D).ζ 3)

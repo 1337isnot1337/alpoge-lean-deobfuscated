@@ -53,13 +53,13 @@ theorem restrictsWithDiagonal_of_cover {S : Set (V r)} {Q : ∀ a, (V a → V r)
   exact ⟨n, x⟩
 
 structure H (ζ : V s) (F : ℕ → ℕ) (R : ℕ) : Prop where
-  (cmp : HolomorphicCoordinateHeightComparison) (unit : AnalyticUnitMonomialComparison) (exists_lipschitz_bound : lipschitzOnPolydisc) (ref : SmallDiameterChartRefinement) (ord : EigenDecomposition) (L : AdmissibleGrowthFunction ζ F) (B : ContainsSpecialLinear2 R)
+  (cmp : HolomorphicCoordinateHeightComparison) (unit : AnalyticUnitMonomialComparison) (exists_lipschitz_bound : lipschitzOnPolydisc) (ref : SmallDiameterChartRefinement) (ord : EigenDecomposition) (L : AdmissibleGrowthFunction ζ F) (B : ScaleAtLeast65536 R)
 namespace H
 variable (h : H ζ F R) {φ : V a → V r} {ψ : V a' → V a} {S S' : Set (V r)} {Q Q' : ∀ a, (V a → V r) → Prop} {x : ℕ}
 include h
 theorem le (p : x ≤ F^[j] R) (l : j ≤ k := by omega) : x ≤ F^[k] R :=
   p.trans (Function.monotone_iterate_of_id_le (fun y => (standardProductBasis le_rfl).trans (h.L.inducedMap.le y)) l R)
-theorem hundred_le_lam (j : ℕ) : ContainsSpecialLinear2 (F^[j] R) := h.le (j := 0) h.B
+theorem hundred_le_lam (j : ℕ) : ScaleAtLeast65536 (F^[j] R) := h.le (j := 0) h.B
 theorem intStep {i : ℕ} (p : x ≤ A i (F^[j] R)) (l : j + 1 ≤ k := by omega) (e : i ≤ 9 := by decide) : x ≤ F^[k] R :=
   h.le (((up p e).trans (h.L.inducedMap.le _)).trans_eq (Function.iterate_succ_apply' F j R).symm) l
 theorem on {P : ∀ {s : ℕ}, V s → ℕ → ℕ → Prop} (p : HoldsWithIteratedBound k P) (j : ℕ) : P ζ (F^[j] R) (F^[k + j] R) :=

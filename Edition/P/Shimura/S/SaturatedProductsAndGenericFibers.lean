@@ -18,7 +18,7 @@ def eval2 : Set (Vec2 n ℂ) := {μ ∈ hermitianDomain2 D μ₀ | Sum.elim a μ
 end
 def IsSaturated2 {g r : ℕ} (𝔲 : MixedShimura2.Sub r) (𝔥 : Siegel2.Lie ((g + g) + (r + r))) : Prop := ∀ T T', MixedShimura2.IsAdmissibleExtension 𝔥 (MixedShimura2.reindexedBlockDiagonal T T') →
   ∀ Z ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g 𝔲) T, ∀ Z' ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g 𝔲) T', MixedShimura2.IsAdmissibleExtension 𝔥 (MixedShimura2.reindexedBlockDiagonal Z Z')
-def SaturatedActionInvariance : Prop := ForAllBoundedTuples fun _ r B => ∀ 𝔲 (E₂ : Datum2) e₂ 𝔥 (G : ShiftedBaseIndex E₂.n) γ, ∀ δ ∈ B.D.level2 3, LinearGroup.IsProductDatum (E := E₂) e₂ → MixedShimura2.FixesLowVectors γ → IsSaturated2 𝔲 𝔥 →
+def SaturatedActionInvariance : Prop := ForAllBoundedTuples fun _ r B => ∀ 𝔲 (E₂ : Datum2) e₂ 𝔥 (G : RationalSubspace E₂.n) γ, ∀ δ ∈ B.D.level2 3, LinearGroup.IsProductDatum (E := E₂) e₂ → MixedShimura2.FixesLowVectors γ → IsSaturated2 𝔲 𝔥 →
   ∃ hPrime7 G', IsSaturated2 𝔲 hPrime7 ∧ ∀ a, ∀ z ∈ B.X r, ExplicitAbc B B e₂ 𝔥 G a z ↔ ExplicitAbc B B e₂ hPrime7 G' a (modularAction γ δ z)
 def GenericFiberCorrespondence : Prop := forAllCoordinateEmbeddings fun _ D μ₀ _ _ B 𝔲 e => ∀ a ∈ hermitianDomain2 D μ₀, ∀ (E₂ : Datum2) e₂, LinearGroup.IsProductDatum (E := E₂) e₂ →
   (∀ G, IsLieClosed2 D G → (eval2 D μ₀ a G).Nonempty → ∃ 𝔥 G₂, IsSaturated2 𝔲 𝔥 ∧ {z | ExplicitAbc B B e₂ 𝔥 G₂ (e.σ a) z} = e.σ '' eval2 D μ₀ a G) ∧

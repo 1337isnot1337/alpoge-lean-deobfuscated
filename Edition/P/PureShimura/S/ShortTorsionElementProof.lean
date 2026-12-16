@@ -21,7 +21,7 @@ variable {n c c₀ q : ℕ} [Fact q.Prime] {L : LieLattice2 n} {h : Vec2 n ℚ_[
 variable (H : RankOneEigenDecomposition L c h E)
 include H
 end
-variable {D : Datum2} {C : D.ThetaFamilyData} {p N N' : ℕ} {a b g : SquareMatrix D.n (HasBoundedProjectiveCoords p)} {𝔱 : ShiftedBaseIndex D.n} {π : SquareMatrix D.n ℚ}
+variable {D : Datum2} {C : D.ThetaFamilyData} {p N N' : ℕ} {a b g : SquareMatrix D.n (HasBoundedProjectiveCoords p)} {𝔱 : RationalSubspace D.n} {π : SquareMatrix D.n ℚ}
 theorem nested_power_bound2 (s c₁ c₂ : ℕ) : PureShimuraBounds2.Y.ExponentVector ((PureShimuraBounds2.Y.Condition s).conj2 ((PureShimuraBounds2.Y.Condition c₁).conj2 (PureShimuraBounds2.Y.Condition c₂))) (PureShimuraBounds2.Y.affineLineGrading 1) PureShimuraBounds2.Y.Condition fun (K : ℕ) => ∀ (Z a l : ℝ) (N p : ℕ), Le Z a 1 → Le Z l 2 → Le Z p 1 → Le Z N 1 →
     (a + (p + ((p ^ s + 1) * ((3 * N * p) ^ c₁ + 1) : ℕ) * l) + 2) ^ c₂ ≤ Z ^ K :=
   ⟨_, fun _ _ _ _ _ a l p N => (((a.add (p.add ((((p.hNormLeR s).add7 (Le.c a.1 1)).digitIndex ((((((Le.c a.1 3).digitIndex N).digitIndex p).hNormLeR c₁).add7

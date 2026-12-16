@@ -53,12 +53,12 @@ theorem directional_deriv_eq_fderiv_chart (ch : FunctionalTranscendence.ThetaCoo
     W.posDef_succ_smul_sub_of_form_le D (ch.B *ᵥ w) f y = fderiv ℂ (fun v => f (ch.pt v)) (ch.cd y) w := by
   rw [directional_deriv_eq_chart_line ch hy]; exact deriv_line_eq_fderiv3 hf w
 
-theorem exists_chart_preimages (ch : FunctionalTranscendence.ThetaCoordinateChange D) (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility) {β : Fin (W.expTwoPiIDeriv D) → Vec2 D.n ℂ} (hβ : W.ExpansionTermIndex D β) :
-    ∃ ω : Fin (W.expTwoPiIDeriv D) → Fin ch.N → ℂ, ∀ a, ch.B *ᵥ ω a = β a :=
+theorem exists_chart_preimages (ch : FunctionalTranscendence.ThetaCoordinateChange D) (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility) {β : Fin (W.domainComplexDimension D) → Vec2 D.n ℂ} (hβ : W.ExpansionTermIndex D β) :
+    ∃ ω : Fin (W.domainComplexDimension D) → Fin ch.N → ℂ, ∀ a, ch.B *ᵥ ω a = β a :=
   ⟨fun a => (FunctionalTranscendence.WronskianJacobian.span_bounded_elements_eq_top ch hc ce (β a)).choose, fun a => (FunctionalTranscendence.WronskianJacobian.span_bounded_elements_eq_top ch hc ce (β a)).choose_spec.trans (hβ.2 a)⟩
 
-theorem directional_deriv_holomorphic_leibniz (ch : FunctionalTranscendence.ThetaCoordinateChange D) (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility) (analyticity_and_normal_sums : MixedShimura2.AnalyticUniformization.AnalyticityAndNormalSums) {β : Fin (W.expTwoPiIDeriv D) → Vec2 D.n ℂ}
-    (hβ : W.ExpansionTermIndex D β) (a : Fin (W.expTwoPiIDeriv D)) (f g : Vec2 D.n ℝ → ℂ) (κ : ℂ) (hf : D.IsHolomorphicAtIdentity f) (hg : D.IsHolomorphicAtIdentity g) :
+theorem directional_deriv_holomorphic_leibniz (ch : FunctionalTranscendence.ThetaCoordinateChange D) (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility) (analyticity_and_normal_sums : MixedShimura2.AnalyticUniformization.AnalyticityAndNormalSums) {β : Fin (W.domainComplexDimension D) → Vec2 D.n ℂ}
+    (hβ : W.ExpansionTermIndex D β) (a : Fin (W.domainComplexDimension D)) (f g : Vec2 D.n ℝ → ℂ) (κ : ℂ) (hf : D.IsHolomorphicAtIdentity f) (hg : D.IsHolomorphicAtIdentity g) :
     D.IsHolomorphicAtIdentity (W.posDef_succ_smul_sub_of_form_le D (β a) f) ∧ ∀ y ∈ D.X, W.posDef_succ_smul_sub_of_form_le D (β a) (f * g) y = f y * W.posDef_succ_smul_sub_of_form_le D (β a) g y + g y * W.posDef_succ_smul_sub_of_form_le D (β a) f y ∧
       ∀ u, Set.EqOn u (κ • f + g) D.X → W.posDef_succ_smul_sub_of_form_le D (β a) u y = κ * W.posDef_succ_smul_sub_of_form_le D (β a) f y + W.posDef_succ_smul_sub_of_form_le D (β a) g y := by
   obtain ⟨ω, hω⟩ := exists_chart_preimages ch hc ce hβ
@@ -133,8 +133,8 @@ theorem two_chart_dim_le_rank (ch : FunctionalTranscendence.ThetaCoordinateChang
   rw [LinearMap.finrank_range_of_inj hinj, finrank_real_of_complex, Module.finrank_fin_fun] at this
   exact this
 
-theorem chart_preimages_linIndep_card (ch : FunctionalTranscendence.ThetaCoordinateChange D) (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility) {β : Fin (W.expTwoPiIDeriv D) → Vec2 D.n ℂ} (hβ : W.ExpansionTermIndex D β)
-    {ω : Fin (W.expTwoPiIDeriv D) → Fin ch.N → ℂ} (hω : ∀ a, ch.B *ᵥ ω a = β a) : LinearIndependent ℂ ω ∧ W.expTwoPiIDeriv D = ch.N := by
+theorem chart_preimages_linIndep_card (ch : FunctionalTranscendence.ThetaCoordinateChange D) (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility) {β : Fin (W.domainComplexDimension D) → Vec2 D.n ℂ} (hβ : W.ExpansionTermIndex D β)
+    {ω : Fin (W.domainComplexDimension D) → Fin ch.N → ℂ} (hω : ∀ a, ch.B *ᵥ ω a = β a) : LinearIndependent ℂ ω ∧ W.domainComplexDimension D = ch.N := by
   have li : LinearIndependent ℂ ω := by
     refine LinearIndependent.of_comp ch.B.mulVecLin ?_
     have : ch.B.mulVecLin ∘ ω = β := funext fun a => hω a
@@ -198,14 +198,14 @@ theorem fderiv_automorphy_chain (ch : FunctionalTranscendence.ThetaCoordinateCha
     smul_eq_mul, nsmul_eq_mul] at this
   rw [this]; ring
 
-theorem exists_jacobian_matrix_det_eq_factor (ch : FunctionalTranscendence.ThetaCoordinateChange D) (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility) {β : Fin (W.expTwoPiIDeriv D) → Vec2 D.n ℂ} (hβ : W.ExpansionTermIndex D β)
-    {ω : Fin (W.expTwoPiIDeriv D) → Fin ch.N → ℂ} (hω : ∀ a, ch.B *ᵥ ω a = β a) {γ : IntGL D.n} (g : IsAut2 D.L D.y₀ γ)
+theorem exists_jacobian_matrix_det_eq_factor (ch : FunctionalTranscendence.ThetaCoordinateChange D) (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility) {β : Fin (W.domainComplexDimension D) → Vec2 D.n ℂ} (hβ : W.ExpansionTermIndex D β)
+    {ω : Fin (W.domainComplexDimension D) → Fin ch.N → ℂ} (hω : ∀ a, ch.B *ᵥ ω a = β a) {γ : IntGL D.n} (g : IsAut2 D.L D.y₀ γ)
     {v : Fin ch.N → ℂ} (hWitness : v ∈ ch.Ω) :
-    ∃ C : Matrix (Fin (W.expTwoPiIDeriv D)) (Fin (W.expTwoPiIDeriv D)) ℂ,
+    ∃ C : Matrix (Fin (W.domainComplexDimension D)) (Fin (W.domainComplexDimension D)) ℂ,
       (∀ a, fderiv ℂ (fun v => ch.cd (act2 γ (ch.pt v))) v (∑ b, C b a • ω b) = ω a) ∧
         C.det = D.idx5 (HermitianTransfer.B.hgZero2 ℂ γ) (ch.pt v) := by
   obtain ⟨li, hN⟩ := chart_preimages_linIndep_card ch hc ce hβ hω
-  let omegaLinearCombination : (Fin (W.expTwoPiIDeriv D) → ℂ) →ₗ[ℂ] (Fin ch.N → ℂ) := Fintype.linearCombination ℂ ω
+  let omegaLinearCombination : (Fin (W.domainComplexDimension D) → ℂ) →ₗ[ℂ] (Fin ch.N → ℂ) := Fintype.linearCombination ℂ ω
   have inj : Function.Injective omegaLinearCombination := by
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
     intro u hu
@@ -213,7 +213,7 @@ theorem exists_jacobian_matrix_det_eq_factor (ch : FunctionalTranscendence.Theta
     funext a
     exact Fintype.linearIndependent_iff.1 li u hu a
   have surj := (LinearMap.injective_iff_surjective_of_finrank_eq_finrank (by simp [hN])).1 inj
-  let e : (Fin (W.expTwoPiIDeriv D) → ℂ) ≃ₗ[ℂ] (Fin ch.N → ℂ) := LinearEquiv.ofBijective omegaLinearCombination ⟨inj, surj⟩
+  let e : (Fin (W.domainComplexDimension D) → ℂ) ≃ₗ[ℂ] (Fin ch.N → ℂ) := LinearEquiv.ofBijective omegaLinearCombination ⟨inj, surj⟩
   have he : ∀ u, e u = ∑ b, u b • ω b := fun u => by
     show Fintype.linearCombination ℂ ω u = _
     rw [Fintype.linearCombination_apply]
@@ -223,8 +223,8 @@ theorem exists_jacobian_matrix_det_eq_factor (ch : FunctionalTranscendence.Theta
   have hd : LinearMap.det (A : (Fin ch.N → ℂ) →ₗ[ℂ] (Fin ch.N → ℂ)) ≠ 0 := right_ne_zero_of_mul_eq_one j
   let linEquiv := LinearMap.equivOfDetNeZero _ hd
   have hAEquiv : ∀ z, A z = linEquiv z := fun z => rfl
-  let linMap : (Fin (W.expTwoPiIDeriv D) → ℂ) →ₗ[ℂ] (Fin (W.expTwoPiIDeriv D) → ℂ) :=
-    (e.symm : (Fin ch.N → ℂ) →ₗ[ℂ] _) ∘ₗ (linEquiv.symm : (Fin ch.N → ℂ) →ₗ[ℂ] _) ∘ₗ (e : (Fin (W.expTwoPiIDeriv D) → ℂ) →ₗ[ℂ] _)
+  let linMap : (Fin (W.domainComplexDimension D) → ℂ) →ₗ[ℂ] (Fin (W.domainComplexDimension D) → ℂ) :=
+    (e.symm : (Fin ch.N → ℂ) →ₗ[ℂ] _) ∘ₗ (linEquiv.symm : (Fin ch.N → ℂ) →ₗ[ℂ] _) ∘ₗ (e : (Fin (W.domainComplexDimension D) → ℂ) →ₗ[ℂ] _)
   refine ⟨LinearMap.toMatrix' linMap, fun a => ?_, ?_⟩
   · have h0 : e (Pi.single a 1) = ω a := by
       rw [he]; simp [Pi.single_apply]
@@ -233,19 +233,19 @@ theorem exists_jacobian_matrix_det_eq_factor (ch : FunctionalTranscendence.Theta
     rw [← h1, hAEquiv]
     simp [linMap, h0]
   · have hMapEq : linMap = (e.symm : (Fin ch.N → ℂ) →ₗ[ℂ] _) ∘ₗ (linEquiv.symm : (Fin ch.N → ℂ) →ₗ[ℂ] _) ∘ₗ
-        (e.symm.symm : (Fin (W.expTwoPiIDeriv D) → ℂ) →ₗ[ℂ] _) := by rw [LinearEquiv.symm_symm]
+        (e.symm.symm : (Fin (W.domainComplexDimension D) → ℂ) →ₗ[ℂ] _) := by rw [LinearEquiv.symm_symm]
     rw [LinearMap.det_toMatrix', hMapEq, LinearMap.det_conj, LinearEquiv.det_coe_symm]
     exact (eq_inv_of_mul_eq_one_left j).symm
 
 theorem wronskian_det_isAutomorphic (ch : FunctionalTranscendence.ThetaCoordinateChange D) (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility) (fr : Lie.AnalyticFrameCoordinates) (analyticity_and_normal_sums : MixedShimura2.AnalyticUniformization.AnalyticityAndNormalSums)
-    {β : Fin (W.expTwoPiIDeriv D) → Vec2 D.n ℂ} (hβ : W.ExpansionTermIndex D β) (Γ : Subgroup (IntGL D.n)) (hΓ : Γ ≤ D.level2 3) (w k : ℕ)
-    (s : Vec2 D.n ℝ → Fin (W.expTwoPiIDeriv D + 1) → ℂ) (f : Vec2 D.n ℝ → ℂ) (i : Fin (W.expTwoPiIDeriv D + 1))
+    {β : Fin (W.domainComplexDimension D) → Vec2 D.n ℂ} (hβ : W.ExpansionTermIndex D β) (Γ : Subgroup (IntGL D.n)) (hΓ : Γ ≤ D.level2 3) (w k : ℕ)
+    (s : Vec2 D.n ℝ → Fin (W.domainComplexDimension D + 1) → ℂ) (f : Vec2 D.n ℝ → ℂ) (i : Fin (W.domainComplexDimension D + 1))
     (hs : ∀ j, GeometricPointStabilizers.isAutomorphicOfWeight D Γ w (s · j)) (hf : GeometricPointStabilizers.isAutomorphicOfWeight D Γ (w * k) f) :
-    GeometricPointStabilizers.isAutomorphicOfWeight D Γ (w * (k + W.expTwoPiIDeriv D) + 1) (fun y => ((Matrix.of fun j => (Fin.cons (s y j) fun a => W.posDef_succ_smul_sub_of_form_le D (β a) (s · j) y :
-      Fin (W.expTwoPiIDeriv D + 1) → ℂ)).updateRow i (Fin.cons (k * f y) fun a => W.posDef_succ_smul_sub_of_form_le D (β a) f y)).det) := by
+    GeometricPointStabilizers.isAutomorphicOfWeight D Γ (w * (k + W.domainComplexDimension D) + 1) (fun y => ((Matrix.of fun j => (Fin.cons (s y j) fun a => W.posDef_succ_smul_sub_of_form_le D (β a) (s · j) y :
+      Fin (W.domainComplexDimension D + 1) → ℂ)).updateRow i (Fin.cons (k * f y) fun a => W.posDef_succ_smul_sub_of_form_le D (β a) f y)).det) := by
   obtain ⟨ω, hω⟩ := exists_chart_preimages ch hc ce hβ
-  let G : Fin (W.expTwoPiIDeriv D + 1) → (Fin ch.N → ℂ) → ℂ := fun r u => if r = i then f (ch.pt u) else s (ch.pt u) r
-  let X : Fin (W.expTwoPiIDeriv D + 1) → (Fin ch.N → ℂ) → ℂ := fun r u => if r = i then (k : ℂ) * G r u else G r u
+  let G : Fin (W.domainComplexDimension D + 1) → (Fin ch.N → ℂ) → ℂ := fun r u => if r = i then f (ch.pt u) else s (ch.pt u) r
+  let X : Fin (W.domainComplexDimension D + 1) → (Fin ch.N → ℂ) → ℂ := fun r u => if r = i then (k : ℂ) * G r u else G r u
   have hGi : G i = fun u => f (ch.pt u) := funext fun u => if_pos rfl
   have hGOther : ∀ r, r ≠ i → G r = fun u => s (ch.pt u) r := fun r h => funext fun u => if_neg h
   have hGAnalytic : ∀ r, AnalyticOnNhd ℂ (G r) ch.Ω := fun r => by
@@ -253,9 +253,9 @@ theorem wronskian_det_isAutomorphic (ch : FunctionalTranscendence.ThetaCoordinat
     · subst h; rw [hGi]; exact (FunctionalTranscendence.BoundedDomainChart.holomorphic ch analyticity_and_normal_sums _).1 hf.1.1
     · rw [hGOther r h]; exact (FunctionalTranscendence.BoundedDomainChart.holomorphic ch analyticity_and_normal_sums (s · r)).1 (hs r).1.1
   have hDetEval : ∀ y ∈ D.X, ((Matrix.of fun j => (Fin.cons (s y j) fun a => W.posDef_succ_smul_sub_of_form_le D (β a) (s · j) y :
-      Fin (W.expTwoPiIDeriv D + 1) → ℂ)).updateRow i (Fin.cons (k * f y) fun a => W.posDef_succ_smul_sub_of_form_le D (β a) f y)).det =
+      Fin (W.domainComplexDimension D + 1) → ℂ)).updateRow i (Fin.cons (k * f y) fun a => W.posDef_succ_smul_sub_of_form_le D (β a) f y)).det =
       (of fun r => Fin.cons (X r (ch.cd y)) fun a => fderiv ℂ (G r) (ch.cd y) (ω a) :
-        Matrix (Fin (W.expTwoPiIDeriv D + 1)) (Fin (W.expTwoPiIDeriv D + 1)) ℂ).det := by
+        Matrix (Fin (W.domainComplexDimension D + 1)) (Fin (W.domainComplexDimension D + 1)) ℂ).det := by
     intro y hy
     have hBijSpec := (ch.bij.2 y hy).1
     congr 1
@@ -284,7 +284,7 @@ theorem wronskian_det_isAutomorphic (ch : FunctionalTranscendence.ThetaCoordinat
         exact FunctionalTranscendence.WronskianJacobian.mem_polynomialGrowth_of_eqOn hf.1 fun y hy => congrArg f (ch.bij.2 y hy).2.1
       · rw [hGOther r h]
         exact FunctionalTranscendence.WronskianJacobian.mem_polynomialGrowth_of_eqOn (hs r).1 fun y hy => congrArg (s · r) (ch.bij.2 y hy).2.1
-    let derivMatrix : Matrix (Fin (W.expTwoPiIDeriv D + 1)) (Fin (W.expTwoPiIDeriv D + 1)) 𝓗 := of fun r =>
+    let derivMatrix : Matrix (Fin (W.domainComplexDimension D + 1)) (Fin (W.domainComplexDimension D + 1)) 𝓗 := of fun r =>
       Fin.cons (if r = i then (k : 𝓗) * ⟨G r, m r⟩ else ⟨G r, m r⟩) fun a => ⟨fun u => fderiv ℂ (G r) u (ω a), h2 _ (m r) (ω a)⟩
     refine FunctionalTranscendence.WronskianJacobian.mem_polynomialGrowth_of_eqOn ((h1 _).1 derivMatrix.det.2) fun y hy => ?_
     rw [hDetEval y hy]

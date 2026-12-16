@@ -377,7 +377,7 @@ open MixedShimura2.Special2 (beta2 depth4 projectiveHeight mem_roots_map_of_eval
 open ThetaMatrixArithmetic (IntLatticeEnd queryKey)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
-theorem explicit_arith_data_bound (x : Ext) (h0 : GlobalSections2) (h1 : HeightAxioms) (hq : PointedDifferentialAlgebra.SymplecticActionHeightBound) {M R₀ : ℕ} (hRelation3 : PointedDifferentialAlgebra.TaggedIndex g M) (hB₀ : GrowthBounds.ContainsSpecialLinear2 R₀) (β : g ≤ R₀)
+theorem explicit_arith_data_bound (x : Ext) (h0 : GlobalSections2) (h1 : HeightAxioms) (hq : PointedDifferentialAlgebra.SymplecticActionHeightBound) {M R₀ : ℕ} (hRelation3 : PointedDifferentialAlgebra.TaggedIndex g M) (hB₀ : GrowthBounds.ScaleAtLeast65536 R₀) (β : g ≤ R₀)
     (β' : r ≤ R₀) (hLeBeta : M ≤ R₀) : ∃ a : ℕ, a ≤ GrowthBounds.E 4 R₀ ∧ ∀ (T : CoordinateFamily (g + r)) (k : Special2.ComplexSubfield) [NumberField k]
     y (γ : SubFamily (g + r)) (X : ℕ), specializationData4 M T k y → FixesLowVectors γ → act2 γ.1 T ∈ siegelBlockMatrices g r → Module.finrank ℚ k + ht y ≤ X →
       0 ≤ ht y ∧ ∃ k', HasBoundedArithmeticData M (act2 γ.1 T) k' (a * X : ℕ) := by

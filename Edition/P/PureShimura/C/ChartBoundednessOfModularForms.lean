@@ -25,7 +25,7 @@ open Metric
 open EntrywiseAnalyticAt (ActiveKeysBounded)
 open EntrywiseAnalyticAt.P (relMatrix arithmeticAction_mem_of_terms)
 open FunctionalTranscendence (ThetaCoordinateChange)
-open W (posDef_succ_smul_sub_of_form_le expTwoPiIDeriv)
+open W (posDef_succ_smul_sub_of_form_le domainComplexDimension)
 variable {D : Datum2} {M k w : ℕ} {f g : Vec2 D.n ℝ → ℂ} {y : Vec2 D.n ℝ}
 
 theorem exp_mul_poly_bounded {δ : ℝ} (h : 0 < δ) (m : ℕ) : ∃ C, ∀ σ : ℝ, 0 ≤ σ → Real.exp (-(δ * σ)) * (1 + σ) ^ m ≤ C :=

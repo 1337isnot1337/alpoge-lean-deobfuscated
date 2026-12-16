@@ -14,7 +14,7 @@ open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result
 open MvPolynomial (eval)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
-def SiegelQuadraticNormComparisons : Prop := ∀ g, ∀ R₀ : ℕ, GrowthBounds.ContainsSpecialLinear2 R₀ → g ≤ R₀ → ∃ C : ℝ, C ≤ GrowthBounds.E 1 R₀ ∧
+def SiegelQuadraticNormComparisons : Prop := ∀ g, ∀ R₀ : ℕ, GrowthBounds.ScaleAtLeast65536 R₀ → g ≤ R₀ → ∃ C : ℝ, C ≤ GrowthBounds.E 1 R₀ ∧
   1 ≤ C ∧ ∀ τ ∈ siegelProof g, (∀ (γ : SubFamily g) x, quadraticForm3 (act2 γ.1 τ) (repMatrix ℝ γ *ᵥ x) = quadraticForm3 τ x) ∧
   (∀ B, 1 ≤ B → Control B (hcLe2 τ) → Control (C * B ^ 2) τ) ∧ Eqv 1 τ τ ∧ ∀ τ' ∈ siegelProof g,
     (∀ (B μ : ℝ) (A : MatrixFamily g ℝ), 0 ≤ μ → Control B (hcLe2 τ) → Control B (hcLe2 τ') → (∀ x, quadraticForm3 τ' (A *ᵥ x) ≤ μ ^ 2 * quadraticForm3 τ x) →
@@ -22,7 +22,7 @@ def SiegelQuadraticNormComparisons : Prop := ∀ g, ∀ R₀ : ℕ, GrowthBounds
       (∀ κ' τ'', 0 ≤ κ' → Eqv κ' τ' τ'' → Eqv (κ * κ') τ τ'') ∧ (∀ γ : SubFamily g, Eqv κ (act2 γ.1 τ) (act2 γ.1 τ')) ∧
       (∀ B, Control B (hcLe2 τ) → Control (κ * B) (hcLe2 τ')) ∧
       ∀ (B : ℝ) (γ : SubFamily g), τ' = act2 γ.1 τ → Control B (hcLe2 τ) → Control (C * B * κ) γ.1 ∧ Control (C * B * κ) (γ⁻¹).1
-def GoodSliceBasePointExists : Prop := ∀ R₀ : ℕ, GrowthBounds.ContainsSpecialLinear2 R₀ → ∃ c : ℕ, c ≤ GrowthBounds.E 0 R₀ ∧
+def GoodSliceBasePointExists : Prop := ∀ R₀ : ℕ, GrowthBounds.ScaleAtLeast65536 R₀ → ∃ c : ℕ, c ≤ GrowthBounds.E 0 R₀ ∧
   ∀ (d : Type) [Fintype d] (h : MvPolynomial (Option d) ℤ) (X : ℝ), 2 ≤ X → IsHeightBounded3 X h →
   h ≠ 0 → MvPolynomial.X none ∣ h → ∃ (r ε : ℝ) (a : d → ℂ) (o : Option d → ℂ) (D : MvPolynomial (Option d) ℂ),
     let b := upperRay r a I
@@ -30,7 +30,7 @@ def GoodSliceBasePointExists : Prop := ∀ R₀ : ℕ, GrowthBounds.ContainsSpec
     (∀ o', eval o' D ≠ 0 → IsMaximalFiber (complexify2 h) b o') ∧ eval o D ≠ 0 ∧ (hPrimeCase (complexify2 h) b o).Finite ∧
     (hPrimeCase (complexify2 h) b o).Nonempty ∧ ((hPrimeCase (complexify2 h) b o).ncard : ℝ) ≤ X ∧ IsWellSeparated (hPrimeCase (complexify2 h) b o) (Real.exp (-X ^ c)) ∧
     ∀ m Q : ℕ, 0 < Q → m ≤ Q → IsSmallRationalPoint (X ^ c + Real.log Q) (b + ((m : ℂ) / Q) • o)
-def CoverReferencePointEquivalences : Prop := ∀ (g c₀ : ℕ), ∀ R₀ : ℕ, GrowthBounds.ContainsSpecialLinear2 R₀ → g ≤ R₀ → c₀ ≤ R₀ → ∃ c : ℕ, c ≤ GrowthBounds.E 4 R₀ ∧
+def CoverReferencePointEquivalences : Prop := ∀ (g c₀ : ℕ), ∀ R₀ : ℕ, GrowthBounds.ScaleAtLeast65536 R₀ → g ≤ R₀ → c₀ ≤ R₀ → ∃ c : ℕ, c ≤ GrowthBounds.E 4 R₀ ∧
   ∀ (d e : Type) [Fintype d] [Fintype e] (X : ℝ)
   (h : MvPolynomial (Option d) ℤ) (S : Set (ParameterFiberPair (g + g) (Option d) e)) (Γ : Subgroup (SubFamily (g + g)))
   (ρ : Bool → Γ →* SubFamily g), 2 ≤ X → IsHeightBounded3 X h → MvPolynomial.X none ∣ h → IsEquivariantSheetCover (complexify2 h) S Γ → IsBasedInDomain S → IsConnected S →

@@ -45,7 +45,7 @@ def mono {D D₁ : Datum2} {F : ComplexSubfield} {ε : SquareMatrix D.n ℂ} {q 
     quarterMin := let ⟨a, _, ⟨c₁, c₂, c₃, c₄, hBoundLe10, c₆⟩, e, f⟩ := b.quarterMin
       ⟨a, p, ⟨c₁, c₂, c₃, c₄, hBoundLe10.trans (Nat.cast_le.2 (Nat.le_of_dvd p d)), c₆⟩, e.trans (Int.natCast_dvd_natCast.2 d), f⟩
     rat := ⟨b.rat.1, b.rat.2.1, of_dvd7 b.rat.2.2.1 d, of_dvd7 b.rat.2.2.2.1 d, b.rat.2.2.2.2⟩ }
-theorem conj_mem_degreeBlock {n : ℕ} {U : ShiftedBaseIndex n} (σ : ℂ ≃+* ℂ) {a : Vec2 n ℂ} (h : a ∈ degreeBlock U) : σ ∘ a ∈ degreeBlock U :=
+theorem conj_mem_degreeBlock {n : ℕ} {U : RationalSubspace n} (σ : ℂ ≃+* ℂ) {a : Vec2 n ℂ} (h : a ∈ degreeBlock U) : σ ∘ a ∈ degreeBlock U :=
   L.mem_rationalSpan_iff_forall_functional.2 fun φ => L.mem_rationalSpan_iff_forall_functional.1 h (φ ∘ₗ σ.toAddMonoidHom.toRatLinearMap)
 variable {D D' : Datum2} {i : Support2 D D'} {c q : ℕ} {s : BoundedReductionData i c q}
 theorem main_statement_of_component_inputs (τ : SeparationBoundData s) : ∀ l ∈ τ.𝓛, ∀ ρ, (τ.v l).IsProductDecomp ρ → IsRelated2 i.F ρ (.refl ℂ) → IsRelated2 s.L ρ (.refl ℂ) := by

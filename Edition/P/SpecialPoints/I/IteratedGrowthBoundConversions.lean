@@ -30,6 +30,6 @@ theorem Le.of_dist_le2 [h : SizeLeIterate F j R a] : Le F j R a := Nat.cast_le.1
 theorem AbsLeIterate.of_dist_le2 [h : SizeLeIterate F j R x] : AbsLeIterate F j R x := h.le
 theorem Le.to_is_plane_norm (h : Le F j R a) : IsPlaneNorm (iterate4 F j) R a := is_plane_norm_of_le h
 theorem AbsLeIterate.to_is_plane_norm (h : AbsLeIterate F j R x) : IsPlaneNorm (iterate4 F j) R x := ⟨h⟩
-theorem lower_bound_add_65536 (R : ℕ) : ContainsSpecialLinear2 (R + 65536) := le_add_self
+theorem lower_bound_add_65536 (R : ℕ) : ScaleAtLeast65536 (R + 65536) := le_add_self
 
 end PureShimuraBounds2.N

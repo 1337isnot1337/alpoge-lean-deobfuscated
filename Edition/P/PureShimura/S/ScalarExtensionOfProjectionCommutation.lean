@@ -8,7 +8,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.scaleFactor5.ProjectionAlgebra
 open Matrix Filter Topology PureShimura2.L Polynomial
-variable {D : Datum2} {U : ShiftedBaseIndex D.n} {F K : Type} [Field F] [CommRing K] [Algebra ℚ F] [Algebra F K] [Algebra ℚ K] {π : SquareMatrix D.n F}
+variable {D : Datum2} {U : RationalSubspace D.n} {F K : Type} [Field F] [CommRing K] [Algebra ℚ F] [Algebra F K] [Algebra ℚ K] {π : SquareMatrix D.n F}
   {α : SquareMatrix D.n ℚ} {y : Vec2 D.n ℝ} {x : Vec2 D.n ℚ}
 
 theorem algebraMap_algebraMap_rat (q : ℚ) : algebraMap F K (algebraMap ℚ F q) = algebraMap ℚ K q :=

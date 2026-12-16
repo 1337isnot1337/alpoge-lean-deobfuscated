@@ -91,7 +91,7 @@ theorem reduction_chain_assembly (m0 : FrobeniusNorm) (hIgnore : Transfer4) (pc 
   have := key Q
   rwa [← hMulLeftLe, c2, trace_ad_pm_eq_killing, trace_ad_pm_eq_killing, map_mul, map_inv₀, map_ofNat, mul_right_inj' (inv_ne_zero two_ne_zero)] at this
 
-theorem mapsIntegerSteps_of_congr {u v : ℕ → SquareMatrix D.n ℤ} {U U' : ShiftedBaseIndex D.n} (c : IsModularlyIntertwined u U U') (h : ∀ N, 0 < N → ∃ γ : IntGL D.n,
+theorem mapsIntegerSteps_of_congr {u v : ℕ → SquareMatrix D.n ℤ} {U U' : RationalSubspace D.n} (c : IsModularlyIntertwined u U U') (h : ∀ N, 0 < N → ∃ γ : IntGL D.n,
     U'.map (castMap2 γ).mulVecLin ≤ U' ∧ sameValueAt N (v N) (γ.1 * u N)) : IsModularlyIntertwined v U U' := fun N hN a ha => by
   obtain ⟨γ, e1, e2⟩ := h N hN
   obtain ⟨b, hb, e3⟩ := c N hN a ha

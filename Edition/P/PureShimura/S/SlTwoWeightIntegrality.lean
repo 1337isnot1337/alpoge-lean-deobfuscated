@@ -90,7 +90,7 @@ theorem cellsFromWires {ρ h : Vec2 n ℂ} (a : ∀ i, B L ρ (e i) = e i) (b : 
 theorem exists_const_smul_of_torsion_lifts {J : Vec2 n ℝ} (P : RationalSlTwoFrame L J E A ⊤) (hyPolar : ∀ x y, β x y = β y x) (ga : ∀ σ x, β x = 0 → β (S σ x) = 0) {o : Fin r}
     (z : β (B L (P.e o) (P.f o)) (B L (P.e o) (P.f o)) = 0) (x : Vec2 n ℂ) : β x = 0 := by
   have t := degree_blockSum_ge P
-  have hMemTop : ∀ x, x ∈ degreeBlock (⊤ : ShiftedBaseIndex n) := fun x => mem_rationalSpan_iff_forall_functional.2 fun _ => trivial
+  have hMemTop : ∀ x, x ∈ degreeBlock (⊤ : RationalSubspace n) := fun x => mem_rationalSpan_iff_forall_functional.2 fun _ => trivial
   obtain ⟨d, d1, d2⟩ := P.isActiveSlot.1.pos
   have hb : ∀ i j, β (B L (P.e i) (P.f i)) (B L (P.e j) (P.f j)) = A i j * β (P.f i) (P.e i) := fun i j => by
     rw [inv, bracket_antisymm, t.he]; simp

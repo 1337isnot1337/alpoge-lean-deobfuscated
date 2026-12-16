@@ -49,7 +49,7 @@ theorem torus_eigen_commute_and_rank (c0 : 0 < c₀) (t : ∀ i, τ * E i = (q :
   rw [norm_pow, norm_one, pow_eq_one_iff_of_nonneg (norm_nonneg _) m0.ne', N] at this
   exact this.trans (zpow_zero _).symm
 end
-variable {D : Datum2} {C : D.ThetaFamilyData} {p N N' : ℕ} {a b g : SquareMatrix D.n (HasBoundedProjectiveCoords p)} {𝔱 : ShiftedBaseIndex D.n} {π : SquareMatrix D.n ℚ}
+variable {D : Datum2} {C : D.ThetaFamilyData} {p N N' : ℕ} {a b g : SquareMatrix D.n (HasBoundedProjectiveCoords p)} {𝔱 : RationalSubspace D.n} {π : SquareMatrix D.n ℚ}
 abbrev ev (q : PrimesAwayFromP p) : SquareMatrix D.n (HasBoundedProjectiveCoords p) →+* SquareMatrix D.n ℚ_[q.1.1] := (Pi.evalRingHom _ q).mapMatrix
 theorem eq_of_eval_eq (h : ∀ q, ev q a = ev q b) : a = b := Matrix.ext fun i j => funext fun q => congrFun₂ (h q) i j
 theorem integral_eval_of_bounded {q : PrimesAwayFromP p} (h : densityProperty q 1 a) : Support2 (padicIntegers q.1.1) (ev q a) := h

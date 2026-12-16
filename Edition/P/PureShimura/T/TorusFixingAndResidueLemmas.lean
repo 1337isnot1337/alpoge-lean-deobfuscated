@@ -14,7 +14,7 @@ open Matrix PureShimura2.L PureShimura2.FiniteGrowthAlgebra PureShimura2.LT.A La
 open Transfer4 (WeightedLieData)
 open SecondAuxIndex (selectCoordinateBlock torusElement2)
 open normProduct (criterion_of_coordinate_denominators translateWitt IsBoundedIsogeny)
-variable {D : Datum2} {l p : ℕ} {𝔱 T : ShiftedBaseIndex D.n} {H : WeightedLieData D.n l} {P : SquareMatrix D.n ℂ} {k : Fin D.n} {θ : SquareMatrix D.n ℚ}
+variable {D : Datum2} {l p : ℕ} {𝔱 T : RationalSubspace D.n} {H : WeightedLieData D.n l} {P : SquareMatrix D.n ℂ} {k : Fin D.n} {θ : SquareMatrix D.n ℚ}
 
 theorem toVec_translate_eq_mulVec (x) : permutationTags (normProduct.translateWitt θ x) = criterion_of_coordinate_denominators θ *ᵥ permutationTags x := funext fun i => by simp [criterion_of_coordinate_denominators, normProduct.translateWitt, permutationTags, mulVec, dotProduct]
 theorem torus_fixes_cartan {u x} (h : x ∈ zeroWeightSpace H) : torusElement2 H u *ᵥ x = x := funext fun i => by

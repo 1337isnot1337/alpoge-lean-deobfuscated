@@ -114,7 +114,7 @@ theorem leadingCoefficientSpace (bs : ThetaBaseExistence) (energyBounds : PureSh
   classical
   intro D c 𝔱 R h
   have m : c ∈ D.X := h.2.1.1.1
-  have B : ContainsSpecialLinear2 (F R) := h.1.1.trans (inducedMap.le_apply_self R)
+  have B : ScaleAtLeast65536 (F R) := h.1.1.trans (inducedMap.le_apply_self R)
   have n : D.n ≤ F R := h.1.2.1.1.trans (inducedMap.le_apply_self R)
   obtain ⟨J, _, γ, cd, s, sp⟩ := exists_bounded_orbit_span (vanish_of_level_three_orbit bs energyBounds al fieldInput2 hInput30 m) ((gatherAt D R h.1).2.2 3 three_pos (K.P.eq_zero_of_zsmul_eq_zero h.1.1)) (K.P.eq_zero_of_zsmul_eq_zero B) (2 * D.n)
   have hTwiceNLeAckOne : 2 * D.n ≤ A 1 (F R) := Setup6.segmentProfile (j := 0) B (K.P.eq_zero_of_zsmul_eq_zero B) n

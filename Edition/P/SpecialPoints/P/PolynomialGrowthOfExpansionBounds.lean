@@ -22,7 +22,7 @@ theorem IsPowerBounded3.add (h : IsPowerBounded3 c f) (h' : IsPowerBounded3 c' g
   have v := (h' X l).trans (Nat.pow_le_pow_right (by omega) (Nat.le_add_left c' c))
   rw [pow_succ]; nlinarith
 theorem IsPowerBounded3.pow (h : IsPowerBounded3 c f) (n : ℕ) : IsPowerBounded3 (c * n) fun X => f X ^ n := fun X l => pow_mul X c n ▸ Nat.pow_le_pow_left (h X l) n
-variable {R a n r N e : ℕ} (hSpecialLinear7 : ContainsSpecialLinear2 R)
+variable {R a n r N e : ℕ} (hSpecialLinear7 : ScaleAtLeast65536 R)
 include hSpecialLinear7
 theorem exists_power_bound_le_A_forty (ha : a ≤ A 9 R) (hn : n ≤ R) (hr : r ≤ R) (hN : N ≤ R) (he : e ≤ A 9 R) : ∃ c ≤ A 40 R, IsPowerBounded3 c fun M =>
     (a * (n + 2).factorial + M) * (((M + 2 + 1) * n + 1) * (4 * r + 1) * (M + 1) ^ N + 1) * (((M + 2 + 1) * n + e + 9) * (2 * M) + 1) := by

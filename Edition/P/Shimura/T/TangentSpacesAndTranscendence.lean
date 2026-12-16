@@ -140,7 +140,7 @@ theorem tangent_mem_compatLocus {N : ℕ} {d : LayeredIndex B r → ℂ} (h1 : l
   simpa only [Sum.elim_inl, Sum.elim_inr, add_sub_cancel_left, map_smul] using this
 
 include a in
-theorem tangent_mem_slice_tangent (routing_lower_bound : SpecialLocalParametrization) {U : ShiftedBaseIndex B.E.n} {N : ℕ} {v : LayeredIndex B r → ℤ} (pj : B.E.IsCellProjection U N (lowerBlock v)) (hU : B.E.IsAdmissibleExtension U (B.flipFirstBlock p))
+theorem tangent_mem_slice_tangent (routing_lower_bound : SpecialLocalParametrization) {U : RationalSubspace B.E.n} {N : ℕ} {v : LayeredIndex B r → ℤ} (pj : B.E.IsCellProjection U N (lowerBlock v)) (hU : B.E.IsAdmissibleExtension U (B.flipFirstBlock p))
     {𝔭 : Siegel2.Lie (g + r)} (h1 : ∀ A, A ∈ 𝔭 ↔ MixedShimura2.IsParabolicInfinitesimal A) (h2 : MixedShimura2.TorsionMatrixCompatibility 𝔭 p.1) (h3 : MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔭 p.1 = MixedShimura2.siegelBlockMatrices g r)
     (h : IsTangent (PrimeFieldClosure2 B r) (fun e => v e) (lexKey p) Δ) : B.D.pm B.D.y₀ *ᵥ rho_inv_mul_rho Δ = rho_inv_mul_rho Δ ∧ Δ ∈ MixedDatum.tangent4 (scheme_bound_of_auxiliary_inputs (𝔭, U) p) p := by
   have hUCond := negStep.torsionCompat_of_admissible hU
@@ -171,7 +171,7 @@ theorem tangent_mem_slice_tangent (routing_lower_bound : SpecialLocalParametriza
       rw [e2, Pi.zero_apply, mul_zero, add_zero]
   · refine Eq.trans ?_ (routing_lower_bound g r B (𝔭, U) p ⟨h2, hUCond⟩).2.1.symm
     rw [(routing_lower_bound g r B (𝔭, ⊥) p ⟨h2, PrimeFiltrationFamily.bot_compatible hU.1⟩).2.1, s1, hFinMod, hFinMod, bot_inf_eq, (inf_eq_left (a := U)).2, Datum2.hFinMod.eq_1 B.E ⊥,
-      show project2 (⊥ : ShiftedBaseIndex B.E.n) = ⊥ from Submodule.span_eq_bot.2 (Set.forall_mem_image.2 fun x (e : x = 0) => by
+      show project2 (⊥ : RationalSubspace B.E.n) = ⊥ from Submodule.span_eq_bot.2 (Set.forall_mem_image.2 fun x (e : x = 0) => by
         rw [e]; exact funext fun _ => Rat.cast_zero), bot_inf_eq, finrank_bot]
     · rfl
     exact fun x _ => Submodule.subset_span ⟨MixedShimura2.toSubmodule2 0 _ 0 0, (h1 _).2 ((((a.l.hML2 g r).2.1 ℚ _ 0).2 ⟨_, 0, 0, (B.sum_single_mul_eq.2.1 _).2 ⟨_, rfl⟩,

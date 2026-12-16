@@ -55,7 +55,7 @@ theorem iteration_count_of_irreducible_domain (hX : ∀ (D : Datum2) (C : D.Thet
   rintro D C b f hb hr hd f1 hFData hCoverExists δ V ⟨𝒢, g1, hV⟩
   have hM : Siegel2.F.ImportedModel D.X (C.θ 3) (C.𝒯 3) := (C.base 3 (by norm_num) (by norm_num)).1.model
   have fx : GrowthBounds.IsTrivialOn := GrowthBounds.smul_up_eq_self
-  have hb' : GrowthBounds.ContainsSpecialLinear2 b := hb
+  have hb' : GrowthBounds.ScaleAtLeast65536 b := hb
   have hn : Fintype.card (Fin (C.r 3)) ≤ b := by simpa using hr
   have hE := ZilberPink3.A.effective_bound_of_degree fx hM (hX D C) (Nat.add_le_add_right hn 2) (ZilberPink3.A.CoordinateRelationDegreeBound.mono hd (Nat.le_add_right b 2))
   have hTowerBound : (b + 2) ^ ZilberPink3.A.levelStepCount (Fintype.card (Fin (C.r 3))) + 1 ≤ GrowthBounds.E 1 b :=

@@ -13,7 +13,7 @@ open GrowthBounds
 
 variable {k k' g g' M M' : ℕ}
 
-theorem hundred_le_lam (g : ℕ) : ContainsSpecialLinear2 (g + 65536) := Nat.le_add_left _ _
+theorem hundred_le_lam (g : ℕ) : ScaleAtLeast65536 (g + 65536) := Nat.le_add_left _ _
 
 theorem of_le2 (h : logT k g M) (l : E k' (g' + 65536) ≤ E k (g + 65536)) : logT k' g' M :=
   ⟨h.1, (Nat.factorial_dvd_factorial l).trans h.2⟩
@@ -28,7 +28,7 @@ theorem dvd_of_le (h : logT k g M) {a : ℕ} (h0 : 0 < a) (l : a ≤ E k (g + 65
 
 theorem le (h : logT k g M) : E k (g + 65536) ≤ M := (Nat.self_le_factorial _).trans (Nat.le_of_dvd h.1 h.2)
 
-theorem large_level (h : logT k g M) : ContainsSpecialLinear2 M := ((hundred_le_lam g).E k).mono h.le
+theorem large_level (h : logT k g M) : ScaleAtLeast65536 M := ((hundred_le_lam g).E k).mono h.le
 
 theorem le_bound (h : logT k g M) : g ≤ M := (le_E_of_le k (Nat.le_add_right _ _)).trans h.le
 

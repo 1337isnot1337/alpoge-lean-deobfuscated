@@ -300,7 +300,7 @@ open Siegel2.uniformHeightOrSubspace (Control SubmoduleReindexing RelChain Integ
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 open Siegel2.uniformHeightOrSubspace.G
-theorem effective_parameter_choice (c₀ p R₀ : ℕ) (hR₀ : GrowthBounds.ContainsSpecialLinear2 R₀) (k₁ : c₀ ≤ R₀) (k₂ : p ≤ R₀) : ∃ m c : ℕ, m ≤ GrowthBounds.E 1 R₀ ∧ c ≤ GrowthBounds.E 1 R₀ ∧
+theorem effective_parameter_choice (c₀ p R₀ : ℕ) (hR₀ : GrowthBounds.ScaleAtLeast65536 R₀) (k₁ : c₀ ≤ R₀) (k₂ : p ≤ R₀) : ∃ m c : ℕ, m ≤ GrowthBounds.E 1 R₀ ∧ c ≤ GrowthBounds.E 1 R₀ ∧
     ∀ Y Z R : ℝ, 2 ≤ Y → Y ≤ Z → Real.exp (-Y) ≤ R → ∃ Q J : ℕ, 0 < Q ∧ J ≤ Q ∧
     (∀ j < J, (j : ℝ) / Q ≤ R / 18) ∧ (Y + Real.log Q) ^ c₀ ≤ Z ^ c ∧ (Y + Real.log Q) ^ c₀ ≤ Real.exp Z ^ (m + 1) ∧
     (Real.exp Z ^ (m + 1)) ^ p * Real.exp Z ≤ J := by

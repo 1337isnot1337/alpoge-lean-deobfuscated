@@ -11,7 +11,7 @@ noncomputable section
 namespace TorsionPoints2.P.EquivariantBasisChanges
 open Matrix
 open Siegel2 (LaurentPoly)
-open GrowthBounds (ContainsSpecialLinear2)
+open GrowthBounds (ScaleAtLeast65536)
 open Fintype (card)
 
 variable {Γ ι κ μ : Type} [Group Γ] [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
@@ -61,7 +61,7 @@ theorem TorsionPoints2.P.first_joint_of_inputs (h1 : TorsionPoints2.HomSaturatio
   obtain ⟨γ', L₁', E', w', hγ', hLPrime, hESpec, hw'⟩ := h2 Γ κ L' χ hP'
   have hS := (h1 Γ ι κ L L').2.2.2.1 L₁ L₁' (relation_of_invertible_hom γ hγ) (relation_of_invertible_hom γ' hγ')
   obtain ⟨N, hNX, hN⟩ := hF _ hS
-  have hB : GrowthBounds.ContainsSpecialLinear2 (GrowthBounds.E 1 R) := hR.E 1
+  have hB : GrowthBounds.ScaleAtLeast65536 (GrowthBounds.E 1 R) := hR.E 1
   have hn' : Fintype.card ι + Fintype.card κ ≤ GrowthBounds.E 1 R := GrowthBounds.le_E_of_le 1 hn
   have hf : (Fintype.card ι + Fintype.card κ + 1).factorial ≤ GrowthBounds.E 1 R :=
     GrowthBounds.le_E_one_of_Le hR (GrowthBounds.Le.factorial3 (GrowthBounds.Le.add (j := 0) (GrowthBounds.Le.pairSub hn) GrowthBounds.Le.discriminant_estimates_le_bound)).mono

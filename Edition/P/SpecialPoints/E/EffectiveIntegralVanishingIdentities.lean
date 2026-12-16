@@ -20,12 +20,12 @@ open AlgebraicHeight (alg_bound_mono of_int_cast_abs_le bounded_zero3 bounded_su
 open scoped Classical
 variable {σ κ : Type} [Fintype σ] [Fintype κ] {R j k : ℕ}
 
-theorem hAll2 (b : ContainsSpecialLinear2 R) (h : k ≤ 16384 := by omega) : AlgebraicHeight.scale2^[k] (A j R) ≤ A (j + 1) R := (AlgebraicHeight.iterate_le_A_one_of_large (hundred_le_lam b) h).trans_eq A_succ_eq.symm
+theorem hAll2 (b : ScaleAtLeast65536 R) (h : k ≤ 16384 := by omega) : AlgebraicHeight.scale2^[k] (A j R) ≤ A (j + 1) R := (AlgebraicHeight.iterate_le_A_one_of_large (hundred_le_lam b) h).trans_eq A_succ_eq.symm
 omit [Fintype σ] in
-theorem integer_poly_size_iff_coeff_bound (b : ContainsSpecialLinear2 R) {P : MvPolynomial σ ℤ} : SizeAtMost2 R P ↔ productCoeff R P := and_congr_right' (forall_congr' fun m =>
+theorem integer_poly_size_iff_coeff_bound (b : ScaleAtLeast65536 R) {P : MvPolynomial σ ℤ} : SizeAtMost2 R P ↔ productCoeff R P := and_congr_right' (forall_congr' fun m =>
   ⟨fun h => of_int_cast_abs_le (K := ℤ) h (le_trans (by norm_num) b), fun h =>
     ((algebraic_height_properties R _ (height_bound_map (Int.castRingHom ℂ) h)).2.2.2.2.2.2 (P.coeff m) (Rat.cast_intCast _).symm).2⟩)
-theorem finite_and_card_le_of_sizeAtMost (b : ContainsSpecialLinear2 R) (n : Fintype.card σ ≤ R) {S : Set (MvPolynomial σ ℤ)} (h : ∀ P ∈ S, SizeAtMost2 R P) : Finite S ∧ Nat.card S ≤ A 3 R := by
+theorem finite_and_card_le_of_sizeAtMost (b : ScaleAtLeast65536 R) (n : Fintype.card σ ≤ R) {S : Set (MvPolynomial σ ℤ)} (h : ∀ P ∈ S, SizeAtMost2 R P) : Finite S ∧ Nat.card S ≤ A 3 R := by
   have i : Function.Injective fun (P : S) (u : σ → Fin (R + 1)) => (⟨P.1.coeff (Finsupp.equivFunOnFinite.symm fun i => u i),
       Finset.mem_Icc.2 (abs_le.1 ((h P P.2).2 _))⟩ : Finset.Icc (-R : ℤ) R) := fun P Q e => Subtype.ext (MvPolynomial.ext _ _ fun m => by
     by_cases c : ∀ i, m i < R + 1
@@ -38,7 +38,7 @@ theorem finite_and_card_le_of_sizeAtMost (b : ContainsSpecialLinear2 R) (n : Fin
   have o : R + 1 ≤ A 1 R := ad b (j := 0) le_rfl (constantLift b (a := 1) (by norm_num))
   exact scale2 b (.trans (by omega) (ad b o (standardProductBasis le_rfl))) (scale2 b o (standardProductBasis n))
 omit [Fintype σ] in
-theorem ratio_scalar_descends (hInput31 : boundedIntegralKernelStatement) (b : ContainsSpecialLinear2 R) (n : Fintype.card κ ≤ R) {v : κ → MvPolynomial σ ℚ} (h : ∀ t m, flagWeightsSatisfy R ((v t).coeff m)) {x : κ → ℚ}
+theorem ratio_scalar_descends (hInput31 : boundedIntegralKernelStatement) (b : ScaleAtLeast65536 R) (n : Fintype.card κ ≤ R) {v : κ → MvPolynomial σ ℚ} (h : ∀ t m, flagWeightsSatisfy R ((v t).coeff m)) {x : κ → ℚ}
     (e : ∑ t, x t • v t = 0) {t₀ : κ} (z : x t₀ ≠ 0) : ∃ y : κ → ℤ, (∀ t, |y t| ≤ A 1 R) ∧ y t₀ < 0 ∧ ∑ t, (y t : ℚ) • v t = 0 := by
   have i : ∀ x : κ → ℚ, (∀ l ∈ Set.range fun m t => ((v t).coeff m : ℂ), l ⬝ᵥ (fun i => (x i : ℂ)) = 0) ↔ ∑ t, x t • v t = 0 := fun x => by
     rw [Set.forall_mem_range, MvPolynomial.ext_iff]
@@ -51,7 +51,7 @@ theorem ratio_scalar_descends (hInput31 : boundedIntegralKernelStatement) (b : C
   replace y2 : ∀ t, |y t| ≤ A 1 R := fun t => by exact_mod_cast (show |(y t : ℚ)| ≤ A 1 R from (y2 t).2)
   obtain c | c := lt_or_gt_of_ne (show y t₀ ≠ 0 by simpa using hZeroSupport)
   exacts [⟨y, y2, c, (i _).1 hYSpec27⟩, ⟨-y, by simpa using y2, neg_neg_of_pos c, by simpa using (i _).1 hYSpec27⟩]
-theorem exists_bounded_integral_ideal_identity (hInput31 : boundedIntegralKernelStatement) (B : ContainsSpecialLinear2 R) (n : Fintype.card σ ≤ R) (n' : Fintype.card κ ≤ R) {f : κ → MvPolynomial σ ℤ} {b : MvPolynomial σ ℤ}
+theorem exists_bounded_integral_ideal_identity (hInput31 : boundedIntegralKernelStatement) (B : ScaleAtLeast65536 R) (n : Fintype.card σ ≤ R) (n' : Fintype.card κ ≤ R) {f : κ → MvPolynomial σ ℤ} {b : MvPolynomial σ ℤ}
     (h : ∀ i, SizeAtMost2 R (f i)) (h' : SizeAtMost2 R b) (v : ∀ x : σ → ℂ, (∀ i, aeval x (f i) = 0) → aeval x b = 0) : ∃ N e : ℕ, 0 < N ∧ N ≤ A 8 R ∧ e ≤ A 8 R ∧
       ∃ c : κ → MvPolynomial σ ℤ, (∀ i, SizeAtMost2 (A 8 R) (c i)) ∧ N * b ^ e = ∑ i, c i * f i := by
   have o : ∀ {j}, 1 ≤ A j R := constantLift B (by norm_num)
@@ -92,7 +92,7 @@ theorem exists_bounded_integral_ideal_identity (hInput31 : boundedIntegralKernel
   rw [← Int.cast_natCast, Int.ofNat_natAbs_of_nonpos y2.le, map_mul, map_intCast, map_pow, ← zsmul_eq_mul, neg_smul, ← Int.cast_smul_eq_zsmul ℚ,
     neg_eq_of_add_eq_zero_right hZeroSupport]
   simp only [q, map_sum, map_mul, map_monomial, eq_intCast]
-theorem rename_and_transform_size_bounds (b : ContainsSpecialLinear2 R) (n : Fintype.card σ ≤ R) {P : MvPolynomial σ ℤ} (h : SizeAtMost2 R P) :
+theorem rename_and_transform_size_bounds (b : ScaleAtLeast65536 R) (n : Fintype.card σ ≤ R) {P : MvPolynomial σ ℤ} (h : SizeAtMost2 R P) :
     SizeAtMost2 (A 5 R) (rename (Sum.inl : σ → σ ⊕ σ) P) ∧ SizeAtMost2 (A 5 R) (hVDep P) := by
   have o : ∀ {j}, 2 ≤ A j R := constantLift b (by norm_num)
   have n' : Fintype.card (σ ⊕ σ) ≤ A 3 R := up (Fintype.card_sum.trans_le (ad b (j := 0) n n))

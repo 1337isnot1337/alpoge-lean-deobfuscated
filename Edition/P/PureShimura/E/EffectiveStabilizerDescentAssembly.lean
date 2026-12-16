@@ -95,7 +95,7 @@ open Matrix Complex PureShimura2.Z.logT
 open Transfer4 (RulePiece logT IsAdaptedPoint ForwardStep queryKey)
 open W (reindexRat HasBoundedRepresentative)
 open GeometricPointStabilizers (SymplecticGrowth IsSeparatedSet IsAdmissibleField)
-theorem effective_witness_of_descent_and_aux {level17 : ℕ} (specLinear : PureShimuraBounds2.ContainsSpecialLinear2 level17) (S : Scheme2) (isogeny_conjugation_holds : Auxiliary56.correspondenceIntertwinesLevelGroups) (hBound63 : Auxiliary56.vanishingOrderAxioms) (pl : FaithfulEmbeddingsFromColumns) (cls : SchemeClassFromZeroBound) (directionalDerivative11 : hPowDiv2.boundedIntegralityClosure) {D₀ : Datum2} (cr : hPowDiv2.hasBoundedRepresentationData D₀)
+theorem effective_witness_of_descent_and_aux {level17 : ℕ} (specLinear : PureShimuraBounds2.ScaleAtLeast65536 level17) (S : Scheme2) (isogeny_conjugation_holds : Auxiliary56.correspondenceIntertwinesLevelGroups) (hBound63 : Auxiliary56.vanishingOrderAxioms) (pl : FaithfulEmbeddingsFromColumns) (cls : SchemeClassFromZeroBound) (directionalDerivative11 : hPowDiv2.boundedIntegralityClosure) {D₀ : Datum2} (cr : hPowDiv2.hasBoundedRepresentationData D₀)
     {n c₁ c₂ c₃ : ℕ} (_ : D₀.n ≤ level17) (_ : c₁ ≤ level17) (_ : c₂ ≤ level17) (_ : c₃ ≤ level17) (hStab8 : PureShimuraBounds2.EffectiveStabilizerBounds.C.thetaComparisonBound S D₀ n c₁) (aux : PureShimuraBounds2.EffectiveStabilizerBounds.C.analyticDimensionBound2 S n c₂)
     (lp : PureShimuraBounds2.EffectiveStabilizerBounds.C.periodicStabilizerConst S D₀ c₃) : ∃ c ≤ PureShimuraBounds2.A 30 level17, PureShimuraBounds2.EffectiveStabilizerBounds.C.indexedSchemeStabilizerBound2 S D₀ n c := by
   classical

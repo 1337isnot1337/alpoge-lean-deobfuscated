@@ -72,7 +72,7 @@ theorem cutOut_over_subfield_of_stable (dq : Siegel2.uniformHeightOrSubspace.gal
   obtain ⟨⟨n, l, w⟩, -⟩ := a P p
   exact (Submodule.span_le (p := LinearMap.ker (aeval (θ y)).toLinearMap)).2 (fun Q q => u.2 Q ⟨⟨⟨n, l, q.1⟩, q.2.1⟩, q.2.2⟩)
     (dq B κ V θ K c k n P w fun x m => (e.le m).2 P p)
-theorem exists_countable_field_bounded (fl : boundedPrimitiveElementStatement) (b : ContainsSpecialLinear2 R) : ∃ K, FinitelyGeneratedOfDegree2 (A 1 R) K ∧ Countable K.toSubfield ∧ ∀ z, flagWeightsSatisfy R z → z ∈ K := by
+theorem exists_countable_field_bounded (fl : boundedPrimitiveElementStatement) (b : ScaleAtLeast65536 R) : ∃ K, FinitelyGeneratedOfDegree2 (A 1 R) K ∧ Countable K.toSubfield ∧ ∀ z, flagWeightsSatisfy R z → z ∈ K := by
   obtain ⟨-, -, ζ, ⟨P, p0, p1, -, p2⟩, i, e, -⟩ := fl R {z | flagWeightsSatisfy R z} b fun _ => id
   have j : IsIntegral (IntermediateField.adjoin ℚ (range (Fin.elim0 : Fin 0 → ℂ))) ζ := i.tower_top
   refine ⟨_, ⟨0, Fin.elim0, IntermediateField.adjoin _ {ζ}, algebraicIndependent_empty_type,
@@ -93,7 +93,7 @@ theorem slot_degree_mono (k x : ℕ) : slotDegree k x ≤ ack 4 (x + k) := by
     rw [← add_assoc, show ack 4 (x + k + 1) = ack 3 (ack 4 (x + k)) from ack_succ_succ 3 _, ack_three, pow_add, slotDegree]
     omega
 
-variable (b : ContainsSpecialLinear2 R) (c : Fintype.card κ ≤ R) (c' : Fintype.card κ' ≤ R)
+variable (b : ScaleAtLeast65536 R) (c : Fintype.card κ ≤ R) (c' : Fintype.card κ' ≤ R)
 include b c c'
 theorem scaledThetaPairs_swap (g : coeffBound2 R (scaledThetaPairs X θ θ')) : coeffBound2 (A 9 R) (scaledThetaPairs X θ' θ) := by
   have : levelPowerOperator (hcLe3 b) (Fintype.card κ) 0 := ⟨c⟩

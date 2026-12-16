@@ -19,7 +19,7 @@ theorem height_size_bound_holds (G : GeometricAndArithmeticHypotheses) (l : auxi
   classical
   intro g M lv r 𝔲 D R ⟨hBounds, hn, hα, sp⟩
   have hM : M ≤ R := (GrowthBounds.le_E 95 M).trans hBounds.1
-  have hR : GrowthBounds.ContainsSpecialLinear2 R := le_trans (Nat.le_add_left _ g) ((GrowthBounds.le_E 7 _).trans ((Nat.self_le_factorial _).trans
+  have hR : GrowthBounds.ScaleAtLeast65536 R := le_trans (Nat.le_add_left _ g) ((GrowthBounds.le_E 7 _).trans ((Nat.self_le_factorial _).trans
     ((Nat.le_of_dvd lv.1 lv.2).trans hM)))
   have hg : g ≤ R := (Nat.le_add_right g r).trans hBounds.2
   have hr : r ≤ R := (Nat.le_add_left r g).trans hBounds.2

@@ -12,7 +12,7 @@ set_option synthInstance.maxSize 9999
 set_option synthInstance.maxHeartbeats 400000
 namespace PureShimuraBounds2.hBetaLe5.WronskianPowerBounds
 open PureShimura2 PureShimuraBounds2.K Matrix MvPolynomial
-variable {σ κ ι β : Type} [Fintype σ] [Fintype κ] {Z j n w : ℕ} (z : ContainsSpecialLinear2 Z) {P : MvPolynomial σ ℂ}
+variable {σ κ ι β : Type} [Fintype σ] [Fintype κ] {Z j n w : ℕ} (z : ScaleAtLeast65536 Z) {P : MvPolynomial σ ℂ}
 include z
 theorem height_bound_eval (l : Fintype.card σ ≤ Z) (p : productCoeff Z P) {x : σ → ℂ} (s : ∀ i, flagWeightsSatisfy Z (x i)) : flagWeightsSatisfy (A 1 Z) (eval x P) := by
   classical

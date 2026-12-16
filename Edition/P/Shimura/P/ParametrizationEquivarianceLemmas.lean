@@ -85,7 +85,7 @@ theorem comm_period_and_translate (hyPolar : ∀ S ∈ 𝔲, S.IsSymm) (hT : T �
 
 theorem frameEquations (fiberPoint : ScalarExtendedLieEmbedding) (pt : DomainPointsHaveHermitianLifts) : BoundedDefiningMatrices := fun n g r 𝔲 D ρ T₀ μ₀ P h₀ M _ _ Γ _ im => by
   obtain ⟨inj, hImage, monoElt, -⟩ := fiberPoint n g r 𝔲 D ρ P ℂ
-  have hLieImage : ∀ 𝔥 : Siegel2.Lie (g + r), (∀ A ∈ 𝔥, MixedShimura2.IsParabolicInfinitesimal A) → ∀ U : ShiftedBaseIndex n, (∀ x, x ∈ U ↔ ρ x ∈ 𝔥) → (𝔥 : Set (MatrixFamily (g + r) ℚ)) = ρ '' U :=
+  have hLieImage : ∀ 𝔥 : Siegel2.Lie (g + r), (∀ A ∈ 𝔥, MixedShimura2.IsParabolicInfinitesimal A) → ∀ U : RationalSubspace n, (∀ x, x ∈ U ↔ ρ x ∈ 𝔥) → (𝔥 : Set (MatrixFamily (g + r) ℚ)) = ρ '' U :=
     fun 𝔥 p U e => Set.ext fun A => ⟨fun m => let ⟨x, u⟩ := (P.mem_range_ev_iff_is_symm A).1 (p A m); ⟨x, (e x).2 (u ▸ m), u⟩, fun ⟨x, u, v⟩ => v ▸ (e x).1 u⟩
   have u0 := hLieImage _ (((a.l.hMatrixInput g r).2.2 _ h₀.1).2.2.2.2.2 𝔲 P.u.1).2.1.2.1 _ P.u.2
   have hWeightBound := fun T μ (h : IsSiegelLift ρ T μ) Y => comm_period_and_translate (Y := Y) a P.u.1 h.1 (by
@@ -114,14 +114,14 @@ theorem frameEquations (fiberPoint : ScalarExtendedLieEmbedding) (pt : DomainPoi
       rw [st T μ h s m']
       exact inj (smul_right_injective _ two_mul_i_ne_zero (h'.2.symm.trans (param_point_action a (MixedShimura2.fixes_low_of_mem_level_group a.l m) b2
         ⟨w.1, by rw [map_add, smul_add, ← h.2, e, smul_inv_smul₀ two_mul_i_ne_zero, add_sub_cancel]⟩).2))
-  have hSubalgSpec : ∀ (𝔥 : Siegel2.Lie (g + r)) (U : ShiftedBaseIndex n), (𝔥 : Set (MatrixFamily (g + r) ℚ)) = ρ '' U → (∀ μ ∈ domain2 D μ₀ U, ∃ T, IsSiegelLift ρ T μ ∧ MixedShimura2.IsAdmissibleExtension 𝔥 T) ∧
+  have hSubalgSpec : ∀ (𝔥 : Siegel2.Lie (g + r)) (U : RationalSubspace n), (𝔥 : Set (MatrixFamily (g + r) ℚ)) = ρ '' U → (∀ μ ∈ domain2 D μ₀ U, ∃ T, IsSiegelLift ρ T μ ∧ MixedShimura2.IsAdmissibleExtension 𝔥 T) ∧
       ∀ T, MixedShimura2.IsAdmissibleExtension 𝔥 T → ∃ μ ∈ domain2 D μ₀ U, IsSiegelLift ρ T μ := fun 𝔥 U e => ⟨fun μ m =>
     (((pt n g r 𝔲 D ρ T₀ μ₀ P h₀).2 μ).1 m.1).imp fun T h => ⟨h, h.1, fun A u => (P.mem_range_ev_iff_is_symm A).2 ((e.le u).imp fun _ v => v.2),
       h.2 ▸ Submodule.smul_mem _ _ ((complex_lie_eq_map_span e).ge ⟨μ, m.2, rfl⟩)⟩, fun T h => by
     obtain ⟨μ, m, v⟩ := (complex_lie_eq_map_span e).le (Submodule.smul_mem _ (2 * I)⁻¹ h.2.2)
     have : IsSiegelLift ρ T μ := ⟨h.1, by rw [v, smul_inv_smul₀ two_mul_i_ne_zero]⟩
     exact ⟨μ, ⟨((pt n g r 𝔲 D ρ T₀ μ₀ P h₀).2 μ).2 ⟨T, this⟩, m⟩, this⟩⟩
-  have e2 : ∀ (𝔥 : Siegel2.Lie (g + r)) (U : ShiftedBaseIndex n), (𝔥 : Set (MatrixFamily (g + r) ℚ)) = ρ '' U → ∀ T, MixedShimura2.IsAdmissibleExtension 𝔥 T → modular_uniform_below_budget g 𝔲 ≤ 𝔥 →
+  have e2 : ∀ (𝔥 : Siegel2.Lie (g + r)) (U : RationalSubspace n), (𝔥 : Set (MatrixFamily (g + r) ℚ)) = ρ '' U → ∀ T, MixedShimura2.IsAdmissibleExtension 𝔥 T → modular_uniform_below_budget g 𝔲 ≤ 𝔥 →
       MixedShimura2.hull2 (Eqv D Γ) (domain2 D μ₀ U) = {μ | ∃ T' ∈ Siegel2.relfinrank_bounds_of_orbit_card (MixedShimura2.degree_closure_realization g r M) (MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 T), IsSiegelLift ρ T' μ} := fun 𝔥 U e T h u =>
     Set.ext fun μ' => ⟨fun ⟨μ, m, v⟩ => let ⟨T₁, t1, t2⟩ := (hSubalgSpec 𝔥 U e).1 μ m
       ((e1 T₁ μ μ' t1).1 v).imp fun _ w => ⟨MixedShimura2.orbit_hull_mono _ ((MixedShimura2.locus_mono u _).trans (h.lie_domain_eq_of_admissible t2).le) w.1, w.2⟩,

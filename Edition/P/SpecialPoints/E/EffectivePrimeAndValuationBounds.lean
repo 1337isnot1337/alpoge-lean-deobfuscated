@@ -552,7 +552,7 @@ theorem prime_valuation_bounds_of_estimates (hCyclotomic : K.boundedPrimitiveEle
     intro h0; apply hNonzero; rw [h0, map_zero]
   have hAOnePos : 0 < A 1 R := by
     have : R ≤ A 1 R := by simpa [A] using (lt_ack_right 6 R).le
-    unfold ContainsSpecialLinear2 at hR; omega
+    unfold ScaleAtLeast65536 at hR; omega
   have hCoeffBound2 : ∀ i, ((minpoly ℤ ζ).coeff i).natAbs ≤ (A 1 R + 1 + 1) ^ (minpoly ℤ ζ).natDegree *
       2 ^ (minpoly ℤ ζ).natDegree * A 1 R ∧ ((derivative (minpoly ℤ ζ)).coeff i).natAbs ≤
       (A 1 R + 1 + 1) ^ (minpoly ℤ ζ).natDegree * 2 ^ (minpoly ℤ ζ).natDegree * A 1 R := by

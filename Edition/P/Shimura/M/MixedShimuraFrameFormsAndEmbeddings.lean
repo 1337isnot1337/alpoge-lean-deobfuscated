@@ -40,7 +40,7 @@ structure CoordinateRankEmbedding {g : ℕ} (r : ℕ) (B : MixedDatum g) (𝔲 :
     {v | ∀ j, v j ∈ inducedMap D.L D.w ℚ 1} Set.univ
   localShiftPoint : ∀ s ∈ inducedMap D.L D.w ℚ 2, (∀ i j, (2 * ρ s i j).den = 1) → ∀ i, (s i).den = 1
 variable {D μ₀} {g r : ℕ} {B : MixedDatum g} {𝔲 : MixedShimura2.Sub r} (e : CoordinateRankEmbedding D μ₀ r B 𝔲)
-def CoordinateRankEmbedding.hLabelCoord (U : ShiftedBaseIndex n) : B.L r := (LieSubalgebra.lieSpan ℚ _ (e.ρ '' U),
+def CoordinateRankEmbedding.hLabelCoord (U : RationalSubspace n) : B.L r := (LieSubalgebra.lieSpan ℚ _ (e.ρ '' U),
   Submodule.span ℚ {z | ∃ x ∈ U, ∃ a, B.ρ a = MixedShimura2.castBlock (e.ρ x) ∧ z = LinearGroup.prob B.e a (e.α *ᵥ x)})
 def CoordinateRankEmbedding.IsLevelCompatible (M : ℕ) (Γ : Subgroup (IntGL n)) : Prop := IsArithmeticSubgroup D μ₀ Γ ∧
   (∀ γ ∈ Γ, ∃ β ∈ MixedShimura2.degree_closure_realization g r M, ∃ δ ∈ B.D.level2 M, e.α * γ.1.map Int.cast = δ.1.map Int.cast * e.α ∧
@@ -59,9 +59,9 @@ def existsWeightZeroQuotient : Prop := ∀ n (D : ActionCompatibilityData n) J�
   ∀ J ∈ connectedComponentIn {J | IsHodgeGenerator D J} J₀, ∀ z ∈ inducedMap D.L D.w ℚ 0, α *ᵥ z = 0 → countable_algebraicClosure_rat z ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ (J - J₀) = 0
 def coordinateEmbeddingExists : Prop := forAllPeriodPoints fun _ D μ₀ => ∃ g r, ∃ (B : MixedDatum g), ∃ 𝔲, Nonempty (CoordinateRankEmbedding D μ₀ r B 𝔲)
 def embeddingDomainCorrespondence : Prop := forAllCoordinateEmbeddings fun _ D μ₀ g _ _ 𝔲 e => hFinMod (e.hLabelCoord ⊤) (e.σ μ₀) = complexDimension2 D μ₀ ∧ Module.finrank ℚ 𝔲 = Module.finrank ℚ D.u ∧
-  (∀ U : ShiftedBaseIndex _, (∀ x ∈ U, ∀ y ∈ U, ad D.L ℚ x *ᵥ y ∈ U) → ∀ μ ∈ domain2 D μ₀ U, IsAdmissibleExtension (e.hLabelCoord U) (e.σ μ) ∧
+  (∀ U : RationalSubspace _, (∀ x ∈ U, ∀ y ∈ U, ad D.L ℚ x *ᵥ y ∈ U) → ∀ μ ∈ domain2 D μ₀ U, IsAdmissibleExtension (e.hLabelCoord U) (e.σ μ) ∧
     (D.u ≤ U → MixedShimura2.modular_uniform_below_budget g 𝔲 ≤ (e.hLabelCoord U).1) ∧ scheme_bound_of_auxiliary_inputs (e.hLabelCoord U) (e.σ μ) = e.σ '' domain2 D μ₀ U) ∧
-  ∀ l, ∀ μ ∈ hermitianDomain2 D μ₀, IsAdmissibleExtension l (e.σ μ) → MixedShimura2.modular_uniform_below_budget g 𝔲 ≤ l.1 → ∃ U : ShiftedBaseIndex _, (∀ x ∈ U, ∀ y ∈ U, ad D.L ℚ x *ᵥ y ∈ U) ∧ D.u ≤ U ∧
+  ∀ l, ∀ μ ∈ hermitianDomain2 D μ₀, IsAdmissibleExtension l (e.σ μ) → MixedShimura2.modular_uniform_below_budget g 𝔲 ≤ l.1 → ∃ U : RationalSubspace _, (∀ x ∈ U, ∀ y ∈ U, ad D.L ℚ x *ᵥ y ∈ U) ∧ D.u ≤ U ∧
     domain2 D μ₀ U = {μ' ∈ hermitianDomain2 D μ₀ | e.σ μ' ∈ scheme_bound_of_auxiliary_inputs l (e.σ μ)}
 def convexFrameParametrization : Prop := forAllPeriodPoints fun n D μ₀ => ∃ (B₀ A : Matrix (Fin n) (Fin (complexDimension2 D μ₀)) ℂ) (Ω : Set (Vec2 (complexDimension2 D μ₀) ℂ)) (Φ : Vec2 (complexDimension2 D μ₀) ℂ → Vec2 n ℂ),
   IsOpen Ω ∧ Convex ℝ Ω ∧ Set.BijOn Φ Ω (hermitianDomain2 D μ₀) ∧ AnalyticOnNhd ℝ Φ Ω ∧ Φ 0 = μ₀ ∧ ad D.L ℂ μ₀ * A = -A ∧ Aᵀ * B₀ = 1 ∧

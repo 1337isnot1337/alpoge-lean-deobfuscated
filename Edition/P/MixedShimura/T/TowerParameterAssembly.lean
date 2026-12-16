@@ -13,7 +13,7 @@ namespace MixedShimura2.Special2
 open Matrix Complex Siegel2 NumberField
 open ZilberPink3 (logT layeredSizeAtMost HasBoundedPresentation ForAllBoundedModels2 RelationInput RankPresentation StepFiber HeightAlternativeFromEstimates)
 open ZilberPink3.P (logHeight2 extendedDegree heightsBoundedBy degree_height_of_input input_of_height_bound ratio_heights_le_two_mul exists_root_of_pow_eq fiber_defined_by expansion_mono_bound proportional_normalized)
-open GrowthBounds (E ContainsSpecialLinear2 Le le_E_succ_of_Le le_E_one_of_Le le_E up E_comp)
+open GrowthBounds (E ScaleAtLeast65536 Le le_E_succ_of_Le le_E_one_of_Le le_E up E_comp)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
 def BoundedAlgebraicCoordinateOrbit : Prop := ForAllBoundedModels2 6 fun g r M 𝔲 D R => ∀ p ∈ siegelBlockMatrices g r, ∃ T ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) p, IsPlaneNorm M 𝔲 T ∧
@@ -25,12 +25,12 @@ def sizeBoundSupClosure : Prop := ∀ g r (𝔲 : Sub r) R, SpannedByBounded �
 lemma size_params_mono {g r M R R' : ℕ} {𝔲 : Sub r} {D : AsympMonotone g r M 𝔲} (h : HasBoundedPresentation D R) (l : R ≤ R') : HasBoundedPresentation D R' :=
   ⟨⟨h.1.1.trans l, h.1.2.trans l⟩, h.2.1.trans l, fun i => (h.2.2.1 i).trans l, h.2.2.2.trans (Submodule.span_mono
     fun _ ⟨a, B, b, c⟩ => ⟨a, B, fun i j => (b i j).trans (Nat.cast_le.2 l), c⟩)⟩
-lemma tower_exponent_bounds {R c : ℕ} (hR8 : ContainsSpecialLinear2 R) (h : c ≤ E 130 R) : 2 * (c + 1) ≤ E 131 R ∧ E 130 R ≤ E 30 (E 131 R) ∧
+lemma tower_exponent_bounds {R c : ℕ} (hR8 : ScaleAtLeast65536 R) (h : c ≤ E 130 R) : 2 * (c + 1) ≤ E 131 R ∧ E 130 R ≤ E 30 (E 131 R) ∧
     E 170 (E 1 (E 30 (E 131 R))) + R ≤ E 350 R ∧ E 1 (E 1 (E 30 (E 131 R))) ≤ E 350 R := by
   simp only [E_comp, Nat.reduceAdd]
   exact ⟨le_E_succ_of_Le hR8 (Le.mul Le.discriminant_estimates_le_bound (Le.add (Le.pairSub h) Le.discriminant_estimates_le_bound)), up le_rfl,
     up (le_E_succ_of_Le hR8 (Le.add (Le.pairSub le_rfl) (Le.pairSub (le_E _ _)))), up le_rfl⟩
-lemma parameter_bounds_le_tower {U c M μ n B : ℕ} (hContains4 : ContainsSpecialLinear2 U) (h1 : c ≤ U) (h2 : M ≤ U) (h3 : μ ≤ U) (h4 : n ≤ U)
+lemma parameter_bounds_le_tower {U c M μ n B : ℕ} (hContains4 : ScaleAtLeast65536 U) (h1 : c ≤ U) (h2 : M ≤ U) (h3 : μ ≤ U) (h4 : n ≤ U)
     (hB : B = 2 + 2 * U * (U ^ 3 * (1 + 4 * U) + U)) : B ^ 2 ≤ E 1 U ∧ 8 * M ^ 2 ≤ E 1 U ∧ 2 * c + 2 + 1 ≤ E 1 U ∧
       μ + n * n ≤ E 1 U ∧ U + 2 * U * (5 + ((U ^ 3 + U) * ((2 * B) ^ 2) ^ c + 1)) + 2 ≤ E 1 U := by
   subst hB
@@ -48,7 +48,7 @@ theorem main_assembly_from_count_and_size (G : GeometricAndArithmeticHypotheses)
   have hLevelSeven : logT 7 g M := lv.mono (by norm_num) le_rfl
   obtain ⟨c₀, 𝒯, hg⟩ := go g M lv
   have hMLeR : M ≤ R := (le_E 95 M).trans hRBounds.1.1
-  have hR8 : ContainsSpecialLinear2 R := lv.large_level.mono hMLeR
+  have hR8 : ScaleAtLeast65536 R := lv.large_level.mono hMLeR
   have A := Siegel2.ValuationGaloisDescent.isAut_of G.f.fieldTag
   have hu : depth4 𝔲 := D.symm
   have cut := fiber_defined_by (siegelBlockMatrices g r) D.θ pr (le_E 131 R) (a := a) (K := ⊤) fun _ => trivial

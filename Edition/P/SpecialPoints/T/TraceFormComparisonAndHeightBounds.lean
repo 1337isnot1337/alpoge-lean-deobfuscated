@@ -16,7 +16,7 @@ open Matrix PureShimura2 PureShimura2.L
 open HermitianTransfer (PeriodRepresentation)
 open HermitianTransfer.B (rhoLinear zCombination rho_linear_bracket rho_linear_injective affine_commutator_rho central_commutes_rho central_commutes_central to_real_rho_linear to_real_central_linear)
 open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex hcLe2 toR intMatrixToReal2 IsInfinitesimallySymplectic complex_structure_properties local_uniformization)
-open GrowthBounds (ContainsSpecialLinear2 E Le)
+open GrowthBounds (ScaleAtLeast65536 E Le)
 open hPowDiv2 (hPolar symplecticTrace)
 variable {D : Datum2} {g m R : ℕ} (c : PeriodRepresentation D.L D.y₀ g m) {y v : Vec2 D.n ℝ} {σ : CoordinateFamily g}
 section
@@ -73,9 +73,9 @@ theorem domain_mul_comparison_pos_semidef (h : y ∈ D.X) (o : c.Corresponds σ 
   rw [mul_assoc _ _ (rhoLinear ℝ c v), mul_assoc, conjTranspose_eq_transpose_of_trivial, Siegel2.hErrorNonneg2.T.adjoin_eq_ev complex_structure_properties o.1.1 (rho_linear_mem_lie_algebra c v),
     HermitianTransfer.U.exceptionRateNNReal complex_structure_properties o, neg_mul, trace_neg] at this
   rwa [star_trivial, comparison_quad_form_eq_neg_trace c h]
-theorem symplectic_index_card_le (b : ContainsSpecialLinear2 R) (h : g ≤ R) : Fintype.card (SymplecticIndex g) ≤ E 1 R := GrowthBounds.le_E_one_of_Le b (by
+theorem symplectic_index_card_le (b : ScaleAtLeast65536 R) (h : g ≤ R) : Fintype.card (SymplecticIndex g) ≤ E 1 R := GrowthBounds.le_E_one_of_Le b (by
   simpa using (Le.add (.pairSub h) (.pairSub h) : Le 99 R _))
-theorem matrixTracedHeight.translateWitt {ι : Type} [Fintype ι] {j : ℕ} {A : Matrix ι ι ℚ} (b : ContainsSpecialLinear2 R) (l : Fintype.card ι ≤ R) (h : matrixTracedHeight j R A) :
+theorem matrixTracedHeight.translateWitt {ι : Type} [Fintype ι] {j : ℕ} {A : Matrix ι ι ℚ} (b : ScaleAtLeast65536 R) (l : Fintype.card ι ≤ R) (h : matrixTracedHeight j R A) :
     tracedHeight (j + 3) R A.trace := tracedHeight.sum2 b (.pairSub l) fun i => h i i
 variable {c}
 theorem comparison_matrix_traced_height (lin : GaloisAnnihilatorHeightBound) (n : IsBoundedApproximation D R) (s : hermitianDataHeightAtMost c R) : matrixTracedHeight 11 (E 2 R) (logDeriv2 c ℚ) := by
@@ -91,7 +91,7 @@ theorem comparison_matrix_traced_height (lin : GaloisAnnihilatorHeightBound) (n 
   have r : ∀ i, matrixTracedHeight 0 (E 2 R) (c.ρ i) := fun i x y => .pairSub (s.2.2.1 i x y) (GrowthBounds.le_E _ _)
   exact matrixTracedHeight.mul (b.E 2) (GrowthBounds.le_E_of_le 2 l) (fun i j => .pairSub (g2 i j) le_rfl) fun i j =>
     ((r i).mul (b.E 2) (GrowthBounds.up (symplectic_index_card_le b s.1)) (r j)).translateWitt (b.E 2) (GrowthBounds.up (symplectic_index_card_le b s.1))
-theorem height_dominated_of_entry_bounds (b : ContainsSpecialLinear2 R) (h : g ≤ R) {A : MatrixFamily g ℚ} (a : ∀ i j, HeightAtMost2 R (A i j)) : hPowDiv2.Db (E 2 R) A :=
+theorem height_dominated_of_entry_bounds (b : ScaleAtLeast65536 R) (h : g ≤ R) {A : MatrixFamily g ℚ} (a : ∀ i j, HeightAtMost2 R (A i j)) : hPowDiv2.Db (E 2 R) A :=
   ⟨∏ p : SymplecticIndex g × SymplecticIndex g, (A p.1 p.2).den, Finset.prod_pos fun _ _ => Rat.den_pos _, (Finset.prod_le_pow_card _ _ R fun p _ => (a _ _).2).trans
     (GrowthBounds.le_E_succ_of_Le b (by
       rw [Finset.card_univ, Fintype.card_prod]

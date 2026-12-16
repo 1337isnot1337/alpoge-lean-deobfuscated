@@ -105,7 +105,7 @@ theorem coordinate_dependence_of_reindex {A κ κ' : Type} {θ : A → κ → �
     {W : Set A} (d : CoordinateRelationDegreeBound θ' w ω W) : CoordinateRelationDegreeBound θ w ω W := fun c =>
   let ⟨P, a, b, z⟩ := d (e.symm ∘ c)
   ⟨P, a, b, fun p m => (congrArg (eval · P) (_root_.funext fun i => by simp [h])).trans (z p m)⟩
-theorem exists_bounded_reindexed_data (l : auxiliaryForms) (b : factorization3) {g r M R : ℕ} (lm : RationalPeriodMap g M) (hContainsSL4 : ContainsSpecialLinear2 R) (hParams19 : layeredSizeAtMost g r M R) :
+theorem exists_bounded_reindexed_data (l : auxiliaryForms) (b : factorization3) {g r M R : ℕ} (lm : RationalPeriodMap g M) (hContainsSL4 : ScaleAtLeast65536 R) (hParams19 : layeredSizeAtMost g r M R) :
     ∃ (D : AsympMonotone g r M ⊥) (e : Fin D.n ≃ PreservesUpper g r M), HasBoundedPresentation D (E 1 R) ∧ ∀ T i, D.θ T i = co M T (e i) := by
   obtain ⟨⟨𝒯, hM⟩, -⟩ := b.hDefMatrix g r M _ _ lm.good
   obtain ⟨D, e, d1, d2⟩ := ZilberPink3.ProjectiveTransfer.exists_linear_coordinate_family l.hMatrixInput (b.hMLeB2 g r M _ _ lm.good) hM
@@ -135,7 +135,7 @@ theorem box (σ : Type) [Fintype σ] (Z : ℕ) : ∃ s : Finset (MvPolynomial σ
   rw [Set.ncard_coe_finset, Fintype.card_piFinset, prod_const, card_univ, Fintype.card_fun, Fintype.card_fin, Int.card_Icc]
   exact Nat.pow_le_pow_left (Int.toNat_le.2 (by push_cast; omega)) _
 
-theorem polynomial_box_cost_le {R w : ℕ} (hContainsSL4 : ContainsSpecialLinear2 R) (hw : w ≤ R) :
+theorem polynomial_box_cost_le {R w : ℕ} (hContainsSL4 : ScaleAtLeast65536 R) (hw : w ≤ R) :
     (R + R * (w + 2)) * (2 ^ R + 1 + 2 ^ R) ^ (R + 1) ^ (w + 2) ≤ E 1 R := by
   have a : ∀ i, Le i R R := fun _ => Le.pairSub le_rfl
   have c : ∀ i, Le (i + 1) R (w + 2) := fun _ => Le.add (.pairSub hw) .discriminant_estimates_le_bound
@@ -147,7 +147,7 @@ theorem polynomial_box_cost_le {R w : ℕ} (hContainsSL4 : ContainsSpecialLinear
 theorem hFixedPair (l : auxiliaryForms) (b : factorization3) (p2 : FrobeniusProjectiveFiltration.BinaryPolynomial2) : partitionValue := by
   intro z g M lv lm r w R hParams19 hw
   classical
-  have hContainsSL4 : ContainsSpecialLinear2 R := (lv.large_level.E 95).mono hParams19.1
+  have hContainsSL4 : ScaleAtLeast65536 R := (lv.large_level.E 95).mono hParams19.1
   obtain ⟨D, e, hDSpec, d2⟩ := exists_bounded_reindexed_data l b lm hContainsSL4 hParams19
   obtain ⟨s₀, s1, s2⟩ := box (Fin (w + 2)) R
   obtain ⟨s, mulVec_eq_zero_of_det_ne_zero, hsProp⟩ : ∃ s : Finset (MvPolynomial (Fin (w + 2)) ℤ), s.card ≤ s₀.card ∧

@@ -102,7 +102,7 @@ theorem perm_apply_eq_of_fixes_torsion (hCombined3 : IntegralScalingHeightBound)
   have e := f2 z hz M m
   rwa [show f z = z from this] at e
 
-theorem projection_commutes_twisted_killing {U : ShiftedBaseIndex D.n} {N : ℕ} {v : SquareMatrix D.n ℤ} (h : D.TorsionMatrixCompatibility U y) (p : D.IsCellProjection U N v) :
+theorem projection_commutes_twisted_killing {U : RationalSubspace D.n} {N : ℕ} {v : SquareMatrix D.n ℤ} (h : D.TorsionMatrixCompatibility U y) (p : D.IsCellProjection U N v) :
     (v.map Int.cast)ᵀ * D.twistedKillingForm y = D.twistedKillingForm y * v.map Int.cast := by
   have e : ((N : ℝ) • 1 - v.map Int.cast)ᵀ * D.twistedKillingForm y * v.map Int.cast = 0 := Matrix.ext fun i j => by
     have a := killing_cast_eq_zero_of_orth (p.2 (Pi.single i 1)).2 (PrimeFiltrationFamily.involution_mulVec_mem_real_span h (cast_mem_realSpan (p.2 (Pi.single j 1)).1))
@@ -119,7 +119,7 @@ theorem projection_commutes_twisted_killing {U : ShiftedBaseIndex D.n} {N : ℕ}
   refine smul_right_injective _ (Nat.cast_ne_zero.2 p.1.ne' : (N : ℝ) ≠ 0) ?_
   simpa using e.symm
 
-theorem integer_steps_of_galois_flat (hCombined3 : IntegralScalingHeightBound) (overflow_le_bucket_capacity : F.SpecialLieStructure) (m0 : FrobeniusNorm) (k : K) (height_bound_of_offdiag : MinimalLieDomainGaloisTransport) {C : GaloisCorrespondence2 D} (c1 : LocalPowers C) {σ : ℂ ≃+* ℂ} {U : ShiftedBaseIndex D.n}
+theorem integer_steps_of_galois_flat (hCombined3 : IntegralScalingHeightBound) (overflow_le_bucket_capacity : F.SpecialLieStructure) (m0 : FrobeniusNorm) (k : K) (height_bound_of_offdiag : MinimalLieDomainGaloisTransport) {C : GaloisCorrespondence2 D} (c1 : LocalPowers C) {σ : ℂ ≃+* ℂ} {U : RationalSubspace D.n}
     (m : C.GaloisCompatibleData σ y y u) (hAdmissible56 : D.IsMinimalLie U y) : IsModularlyIntertwined u U U := by
   obtain ⟨u', w, -⟩ := (m0 D C σ y y u m).1
   have st : ∀ N U v, D.IsMinimalLie U y → D.IsCellProjection U N v → ∃ U' v', D.IsMinimalLie U' y ∧ D.IsCellProjection U' N v' ∧ IsModularlyIntertwined u U U' ∧

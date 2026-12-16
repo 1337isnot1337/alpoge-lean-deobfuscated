@@ -15,7 +15,7 @@ abbrev countable4 {n : ℕ} (γ : SquareMatrix n ℤ) : SquareMatrix n ℚ := γ
 
 def OrbitDensityOnSubvarieties : Prop := ForAllThetaBases fun D M _ _ θ => (∀ x ∈ D.X, ∀ P : MvPolynomial (Fin D.n) ℂ,
     (∀ γ ∈ D.level2 M, eval (D.co D.y₀ (act2 γ x)) P = 0) → ∀ y ∈ D.X, eval (D.co D.y₀ y) P = 0) ∧
-  ∀ W, Siegel2.F.Subvariety2 D.X (Siegel2.F.coordForm θ) W → ∃ (B : Set (Vec2 D.n ℝ)) (h : Vec2 D.n ℝ → ℂ) (U : ShiftedBaseIndex D.n), B ⊆ W ∧ h ∈ Siegel2.F.coordForm θ ∧
+  ∀ W, Siegel2.F.Subvariety2 D.X (Siegel2.F.coordForm θ) W → ∃ (B : Set (Vec2 D.n ℝ)) (h : Vec2 D.n ℝ → ℂ) (U : RationalSubspace D.n), B ⊆ W ∧ h ∈ Siegel2.F.coordForm θ ∧
     (∃ y ∈ W, h y ≠ 0) ∧ (∀ y ∈ W, h y ≠ 0 → y ∈ relfinrank_bounds_of_orbit_card (D.level2 M) B) ∧
     (∀ f f', D.IsHolomorphicAtIdentity f → D.IsHolomorphicAtIdentity f' → (∀ y ∈ B, f y * f' y = 0) → (∀ y ∈ B, f y = 0) ∨ ∀ y ∈ B, f' y = 0) ∧
     ∀ y ∈ B, D.IsMinimalLie U y ∧ B ⊆ D.scheme_bound_of_auxiliary_inputs U y ∧ (∀ f, D.IsHolomorphicAtIdentity f → (∀ᶠ x in nhdsWithin y B, f x = 0) → ∀ x ∈ B, f x = 0) ∧

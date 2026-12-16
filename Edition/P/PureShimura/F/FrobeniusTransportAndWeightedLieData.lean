@@ -33,7 +33,7 @@ def IsAdaptedPoint (D : Datum2) (f : Vec2 D.n ℝ → ℂ) (y : Vec2 D.n ℝ) (m
 def ForwardStep (E M : ℕ) (y₀ y₁ : Vec2 D.n ℝ) : Prop := ∀ κ m f, CoordDual C v M κ f → IsAdaptedPoint D f y₀ m → ∃ (α : SquareMatrix D.n ℚ) (j : ℕ),
   D.Hom D α ∧ p ^ j ≤ E ∧ Lower2 (p ^ j) α ∧ Eqv p M α 1 ∧
     v.ν (f (realMatrix α *ᵥ y₁)) ≤ digitIndex C v (realMatrix α *ᵥ y₁) ^ κ * (p : ℝ) ^ ((E * κ : ℝ) - m / E)
-structure shareChannel (y : Vec2 D.n ℝ) (γ : ℕ → SquareMatrix D.n ℤ) (c E e : ℕ) (x : Vec2 D.n ℝ) (w : ℕ → IntGL D.n) (𝔱 : ShiftedBaseIndex D.n)
+structure shareChannel (y : Vec2 D.n ℝ) (γ : ℕ → SquareMatrix D.n ℤ) (c E e : ℕ) (x : Vec2 D.n ℝ) (w : ℕ → IntGL D.n) (𝔱 : RationalSubspace D.n)
     (δ₀ δ : SquareMatrix D.n ℚ) : Prop where
   tor : D.IsAdmissibleExtension 𝔱 x ∧ (∀ a ∈ 𝔱, ∀ b ∈ 𝔱, ad D.L ℚ a *ᵥ b = 0) ∧ ∀ a, a ∈ 𝔱 ↔ δ₀ *ᵥ a = a
   reg : D.Hom D δ₀ ∧ ∃ N ≤ E, Lower2 N δ₀
@@ -42,7 +42,7 @@ structure shareChannel (y : Vec2 D.n ℝ) (γ : ℕ → SquareMatrix D.n ℤ) (c
     ∀ M, logT p M → Eqv p M (queryKey (w M).1 * δ ^ e) (queryKey (γ M ^ (c * e) * (w M).1))
   step : ∀ M, logT p M → ForwardStep C v E M y (act2 (w M) x) ∧ ForwardStep C v E M (act2 (w M) x) y
   fix : ∀ M, logT p M → ∀ a, matrixCentralizer a ∈ 𝔱 → ∀ i, (M : ℤ) ∣ (γ M *ᵥ (w M).1 *ᵥ a - (w M).1 *ᵥ a) i
-def Sub (p E : ℕ) (U : ShiftedBaseIndex D.n) (t : Vec2 D.n ℤ) (y x : Vec2 D.n ℝ) (γ : ℕ → SquareMatrix D.n ℤ) (w : ℕ → IntGL D.n) (𝔱 : ShiftedBaseIndex D.n) : Prop :=
+def Sub (p E : ℕ) (U : RationalSubspace D.n) (t : Vec2 D.n ℤ) (y x : Vec2 D.n ℝ) (γ : ℕ → SquareMatrix D.n ℤ) (w : ℕ → IntGL D.n) (𝔱 : RationalSubspace D.n) : Prop :=
   x ∈ D.scheme_bound_of_auxiliary_inputs U y ∧ 𝔱 ≤ U ∧ (∀ M, logT p M → (w M).1 *ᵥ t = t ∧ ∀ a ∈ U, queryKey (w M).1 *ᵥ a ∈ U) ∧
   ∀ (N : ℕ) (g : SquareMatrix D.n ℚ), logT p N → D.Hom D g → g *ᵥ matrixCentralizer t = matrixCentralizer t → Lower2 N g → (∃ A, queryKey (γ (N ^ 2)) * g = g * queryKey A) →
     Set.encard {Λ : Set (SquareMatrix D.n ℚ) | ∃ (s : SquareMatrix D.n ℚ) (d : ℕ), D.Hom D s ∧ (∀ a ∈ 𝔱, s *ᵥ a = a) ∧ d.Coprime N ∧ Lower2 d s ∧

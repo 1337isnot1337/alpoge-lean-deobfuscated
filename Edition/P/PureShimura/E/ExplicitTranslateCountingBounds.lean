@@ -17,7 +17,7 @@ open Transfer4 (Lower2)
 open W (reindexRat CoordinateRankEmbedding)
 open scaleFactor5.SpecialPointStructure (basisChange_iff_entrywise)
 variable {D : Datum2}
-theorem explicit_rank_embedding {levelBound6 : ℕ} (hLevelInput4 : PureShimuraBounds2.ContainsSpecialLinear2 levelBound6) {S : Scheme2} (sz : PureShimuraBounds2.Setup6.SizeAtMost2 D levelBound6) (exceptionRateNNReal : PureShimuraBounds2.EffectiveStabilizerBounds.boundedCoordinateWitness S D D.n levelBound6) (c : hPowDiv2.hasBoundedRepresentationData D) :
+theorem explicit_rank_embedding {levelBound6 : ℕ} (hLevelInput4 : PureShimuraBounds2.ScaleAtLeast65536 levelBound6) {S : Scheme2} (sz : PureShimuraBounds2.Setup6.SizeAtMost2 D levelBound6) (exceptionRateNNReal : PureShimuraBounds2.EffectiveStabilizerBounds.boundedCoordinateWitness S D D.n levelBound6) (c : hPowDiv2.hasBoundedRepresentationData D) :
     ∃ w r z, ∃ Δ ≤ PureShimuraBounds2.A 9 levelBound6, CoordinateRankEmbedding D 3 w (r := r) z Δ := by
   have := PureShimuraBounds2.Setup6.killing_det_le_ack hLevelInput4 sz
   obtain ⟨_, _, _, _, h⟩ := exceptionRateNNReal
@@ -82,7 +82,7 @@ open Siegel2 (intMatrixToReal2)
 open Siegel2.hErrorNonneg2.T (intMatrixToReal_mul3 count2)
 open Polynomial (C eval_add eval_mul eval_pow eval_C eval_X eval_ofNat eval_one)
 variable {D : Datum2}
-theorem explicit_translate_set_bound {levelBound6 : ℕ} (hLevelInput4 : PureShimuraBounds2.ContainsSpecialLinear2 levelBound6) (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (energyBounds : F.SubvarietyBasicProperties) (minLie : F.MinimalLieDomainProperties) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (exists_iterated_contraction : BoundedSymplecticDiagonalization) (_ : D.n ≤ levelBound6)
+theorem explicit_translate_set_bound {levelBound6 : ℕ} (hLevelInput4 : PureShimuraBounds2.ScaleAtLeast65536 levelBound6) (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (energyBounds : F.SubvarietyBasicProperties) (minLie : F.MinimalLieDomainProperties) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (exists_iterated_contraction : BoundedSymplecticDiagonalization) (_ : D.n ≤ levelBound6)
     (scaleChain : ∃ c ≤ levelBound6, PureShimuraBounds2.Setup6.thetaLevelConst D c) {Cb : ℝ} (_ : ⌈Cb⌉₊ ≤ levelBound6) (c : ℝ) : ∃ k ≤ PureShimuraBounds2.A 20 levelBound6, ∀ P P', PureShimuraBounds2.EffectiveStabilizerBounds.B.reductionChartWitness D P c levelBound6 → PureShimuraBounds2.EffectiveStabilizerBounds.B.reductionChartWitness D P' c levelBound6 →
     PureShimuraBounds2.EffectiveStabilizerBounds.B.reductionChartPairWitness D P P' c Cb → PureShimuraBounds2.EffectiveStabilizerBounds.B.reductionChartPairWitness D P' P' c Cb → ∀ y U (B : ℕ), D.IntegralChangeOfBasis P c y → D.IsMinimalLie U y → D.PrimePowerOrbitLocalSpec U B →
     ∃ S : Finset (Vec2 D.n ℝ), S.card ≤ (B + 2) ^ k ∧ ∀ t, ∀ x ∈ D.scheme_bound_of_auxiliary_inputs (D.lieCenter U) y, ∀ γ ∈ D.level2 3, LinearGroup.RationalSlTwoFrame D (D.lieCenter U) t x →
@@ -96,7 +96,7 @@ theorem explicit_translate_set_bound {levelBound6 : ℕ} (hLevelInput4 : PureShi
   refine ⟨k, kl.trans (by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift hLevelInput4 (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad hLevelInput4 | apply PureShimuraBounds2.Setup6.segmentProfile hLevelInput4 | apply PureShimuraBounds2.Setup6.scale2 hLevelInput4 | apply PureShimuraBounds2.Setup6.toPoint2 hLevelInput4), fun P P' h1 h2 h3 h4 y U B r hFlatY d => ?_⟩
   obtain ⟨-, -, ⟨u, hu, hz⟩, hySpec, -⟩ := overflow_le_bucket_capacity D U y hFlatY.1
   obtain ⟨s, v, hVCondition, -⟩ := h1 U y B r hFlatY.1 d
-  obtain ⟨N, nb, hDist7⟩ := (ha (D.lieCenter U) _ ((ha U _ s).2 ⊥ (show (⊥ : ShiftedBaseIndex D.n) ≤ _ from bot_le)).2).1 y hySpec
+  obtain ⟨N, nb, hDist7⟩ := (ha (D.lieCenter U) _ ((ha U _ s).2 ⊥ (show (⊥ : RationalSubspace D.n) ≤ _ from bot_le)).2).1 y hySpec
   obtain ⟨S, S1, hSProp⟩ := count2 (levelBound6 * N ^ 2 + ⌈Cb⌉₊ * (B + 1) + ⌈Cb⌉₊ * (D.n * B ^ 2 + 1))
     (fun (d : Fin 3 × Fin D.n × Fin D.n → ℤ) (p : Vec2 D.n ℝ) => ∃ V t, D.TorsionMatrixCompatibility V p ∧ D.IsCellProjection V N (of fun i j => d (0, i, j)) ∧
       LinearGroup.RationalSlTwoFrame D V t p ∧ ad D.L ℤ t = (of fun i j => d (1, i, j)) ∧ (B : ℝ) • p - intMatrixToReal2 (of fun i j => d (2, i, j)) *ᵥ y ∈ project2 V) (by

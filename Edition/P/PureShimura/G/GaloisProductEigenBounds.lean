@@ -87,7 +87,7 @@ end PureShimura2.H.SpecialPointTorsion
 namespace PureShimura2.heightSubmodule.SpecialPointStabilizer
 open Matrix Complex Polynomial PureShimura2.L PureShimura2.H PureShimura2.H.SpecialPointTorsion
 open PureShimura2.N.PowerSeriesHeightBounds (isBoundedDatum isBoundedDatum_finset_sum isBoundedDatum_one isBoundedDatum_zero)
-open PureShimuraBounds2 (A ContainsSpecialLinear2)
+open PureShimuraBounds2 (A ScaleAtLeast65536)
 variable {n d e R j T Z : ℕ} {D : Datum2} {y : Vec2 D.n ℝ} {K : ComplexSubfield} {a : ℂ} {f : ℤ[X]}
 
 theorem add_le_pow_add_succ3 {a b : ℕ} (z : 2 ≤ Z) (p : a ≤ Z ^ d) (q : b ≤ Z ^ e) : a + b ≤ Z ^ (d + e + 1) := by
@@ -119,7 +119,7 @@ theorem exists_large_eval_dvd {x : ℤ} (d : f.natDegree ≤ T) (c : ∀ i, |f.c
   generalize (f.eval x).natAbs * (T + x.natAbs) = p at u v w
   exact ⟨x + p, by omega, le_trans (by omega) v, by
     simpa using ((w.trans (dvd_of_eq (add_sub_cancel_left x p).symm)).trans (sub_dvd_eval_sub (x + p) x f)).add (dvd_refl _)⟩
-theorem squareZeroMap (exists_model_with_given_periods : ContainsSpecialLinear2 R) (m : f.Monic) (d : f.natDegree ≤ A 1 R) (r : ∀ z : ℂ, aeval z f = 0 → PureShimuraBounds2.flagWeightsSatisfy (A 1 R) z) (i : ℕ) :
+theorem squareZeroMap (exists_model_with_given_periods : ScaleAtLeast65536 R) (m : f.Monic) (d : f.natDegree ≤ A 1 R) (r : ∀ z : ℂ, aeval z f = 0 → PureShimuraBounds2.flagWeightsSatisfy (A 1 R) z) (i : ℕ) :
     |f.coeff i| ≤ A 4 R := by
   have b := coeff_bdd_of_roots_le (B := A 1 R + 1) (Int.castRingHom ℂ) m (IsAlgClosed.splits _) d
     (fun z k => (PureShimuraBounds2.K.everyAtom.algebraic_height_properties _ z (r z ((eval_map_algebraMap f z).symm.trans (isRoot_of_mem_roots k)))).1) i
@@ -128,7 +128,7 @@ theorem squareZeroMap (exists_model_with_given_periods : ContainsSpecialLinear2 
     (PureShimuraBounds2.Setup6.constantLift exists_model_with_given_periods (by decide))) (PureShimuraBounds2.Setup6.ack_iterate_mono_index (by decide))) ((Nat.choose_le_two_pow _ _).trans
       (PureShimuraBounds2.Setup6.scale2 exists_model_with_given_periods (PureShimuraBounds2.Setup6.constantLift exists_model_with_given_periods (by decide)) (PureShimuraBounds2.Setup6.ack_iterate_mono_index (by decide))))
   exact_mod_cast b.trans (show _ ≤ (A 4 R : ℝ) by exact_mod_cast this)
-theorem isAlgebraic_imaginary_unit (exists_model_with_given_periods : ContainsSpecialLinear2 R) : PureShimuraBounds2.flagWeightsSatisfy R I := ⟨X ^ 2 + C 1, (monic_X_pow_add_C 1 two_ne_zero).ne_zero,
+theorem isAlgebraic_imaginary_unit (exists_model_with_given_periods : ScaleAtLeast65536 R) : PureShimuraBounds2.flagWeightsSatisfy R I := ⟨X ^ 2 + C 1, (monic_X_pow_add_C 1 two_ne_zero).ne_zero,
   natDegree_X_pow_add_C.trans_le (le_trans (by decide) exists_model_with_given_periods), fun i => by
     have : 65536 ≤ R := exists_model_with_given_periods
     rw [coeff_add, coeff_X_pow, coeff_C, abs_le]
@@ -156,7 +156,7 @@ theorem boundedDatum_profile (b : isBoundedDatum K d a) (b' : isBoundedDatum K d
     ((b'.add (isBoundedDatum_one d0).neg2 le_rfl).mul (p i j).2) le_rfl).add (boundedDatum_one (by positivity) i j) le_rfl)
   simp only [segmentProfile, Matrix.add_apply, Matrix.smul_apply, Matrix.sub_apply, smul_eq_mul]
   ring
-theorem den_dvd_of_boundedDatum {x : ℚ} (d0 : 0 < d) (h : isBoundedDatum K d x) : x.den ∣ d ∧ ∀ {R j}, ContainsSpecialLinear2 R → d ≤ A j R → PureShimuraBounds2.flagWeightsSatisfy (A (j + 2) R) x := by
+theorem den_dvd_of_boundedDatum {x : ℚ} (d0 : 0 < d) (h : isBoundedDatum K d x) : x.den ∣ d ∧ ∀ {R j}, ScaleAtLeast65536 R → d ≤ A j R → PureShimuraBounds2.flagWeightsSatisfy (A (j + 2) R) x := by
   obtain ⟨w, e : (w : ℚ) = _⟩ := IsIntegrallyClosed.isIntegral_iff.1 ((isIntegral_algebraMap_iff (R := ℤ) (A := ℚ) (B := ℂ)
     (x := d * x)).1 (by simpa using h.2.1))
   have e' : x = w / (d : ℤ) := by rw [e, Int.cast_natCast, mul_div_cancel_left₀ _ (by positivity)]

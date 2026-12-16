@@ -1,6 +1,6 @@
 /- Reading edition
-Defines the inverse archimedean factor of a number field and proves it is entire, vanishes
-at zero, and is nonzero on the right half plane.
+Study the inverse gamma factor including the discriminant term |discr K|^(-s/2). It is entire, vanishes at zero and is nonzero
+for Re s > 0. Use the Dedekind zeta functional equation and the assumed zero-free half-plane Re s > 1/2 to derive ERH.
 -/
 
 module

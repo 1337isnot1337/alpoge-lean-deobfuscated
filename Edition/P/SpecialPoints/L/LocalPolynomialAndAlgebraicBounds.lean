@@ -19,15 +19,15 @@ open scoped Classical
 variable {B B' K σ τ α κ : Type} [CommRing B] [CommRing B'] [CommRing K] [Fintype σ] [Fintype τ] [Fintype κ] {R i j k e : ℕ}
 
 structure ArithmeticBoundSystem (R : ℕ) (S : ℕ → B → Prop) : Prop where
-  hundred_le_lam : ContainsSpecialLinear2 R
+  hundred_le_lam : ScaleAtLeast65536 R
   up : ∀ {i j a}, S i a → i ≤ j → S j a
   int : ∀ {j} {c : ℤ}, |c| ≤ A j R → S j c
   sum : ∀ {α : Type} {j} {s : Finset α} {f : α → B}, s.card ≤ A j R → (∀ a ∈ s, S j (f a)) → S (j + 1) (∑ a ∈ s, f a)
   prod : ∀ {α : Type} {j} {s : Finset α} {f : α → B}, s.card ≤ A j R → (∀ a ∈ s, S j (f a)) → S (j + 1) (∏ a ∈ s, f a)
-theorem algebraic_bound_system (b : ContainsSpecialLinear2 R) : ArithmeticBoundSystem R fun j (z : K) => flagWeightsSatisfy (A j R) z :=
+theorem algebraic_bound_system (b : ScaleAtLeast65536 R) : ArithmeticBoundSystem R fun j (z : K) => flagWeightsSatisfy (A j R) z :=
   ⟨b, fun h l => alg_bound_mono h (ack_iterate_mono_index l), fun h => of_int_cast_abs_le h (constantLift b (by decide)), fun c h => alg_bound_mono (bounded_sum4 c h) (baseError.hAll2 b),
     fun c h => alg_bound_mono (bounded_prod3 c h) (baseError.hAll2 b)⟩
-theorem polynomial_bound_system (b : ContainsSpecialLinear2 R) (n : card σ ≤ R) : ArithmeticBoundSystem R fun j (P : MvPolynomial σ K) => productCoeff (A j R) P :=
+theorem polynomial_bound_system (b : ScaleAtLeast65536 R) (n : card σ ≤ R) : ArithmeticBoundSystem R fun j (P : MvPolynomial σ K) => productCoeff (A j R) P :=
   ⟨b, fun h l => permutation_expansion_mono h (ack_iterate_mono_index l), fun h => (congrArg (productCoeff _) (map_intCast (C : K →+* MvPolynomial σ K) _)).mp (boundedPoly_C ((algebraic_bound_system b).int h)),
     fun c h => permutation_expansion_mono (poly_bound_sum_monomials c h) (baseError.hAll2 b), fun c h => permutation_expansion_mono (boundedPoly_prod (standardProductBasis n) c h) (baseError.hAll2 b)⟩
 namespace ArithmeticBoundSystem
@@ -78,7 +78,7 @@ end ArithmeticBoundSystem
 
 def polyQbar (R : ℕ) (c : K →+* B) (ρ : σ → B) (j : ℕ) (f : B) : Prop := ∃ P, productCoeff (A j R) P ∧ f = eval₂Hom c ρ P
 section
-variable {c : K →+* B} {ρ : σ → B} {f : B} (b : ContainsSpecialLinear2 R)
+variable {c : K →+* B} {ρ : σ → B} {f : B} (b : ScaleAtLeast65536 R)
 omit [Fintype σ] in
 theorem poly_bound_of_algebraic_constant {z : K} (h : flagWeightsSatisfy (A j R) z) : polyQbar R c ρ j (c z) := ⟨_, boundedPoly_C h, (eval₂Hom_C _ _ _).symm⟩
 omit [Fintype σ] [Fintype τ] in
@@ -155,7 +155,7 @@ theorem equiv_aut_comp_injective_reindex {w w' : complexEquality.W} {a a' : σ �
       (congrArg (flagWeightsSatisfy k) (coeff_map _ P m)).mpr (K.EqualityExpansion.height_bound_map _ (p.2 m))⟩ l)
   exact (show _ = _ ↔ _ by rw [e, e, g.injective.eq_iff]; rfl).trans ((h _ _ (u P p) (u Q q)).trans
     (show _ ↔ _ = _ by rw [e, e, g.injective.eq_iff]; rfl))
-theorem exists_bounded_span_coefficients (b : ContainsSpecialLinear2 R) (n : card τ ≤ R) {v : κ → τ → AlgNumbers} {w : τ → AlgNumbers} (h : ∀ t i, flagWeightsSatisfy R (v t i)) (h' : ∀ i, flagWeightsSatisfy R (w i))
+theorem exists_bounded_span_coefficients (b : ScaleAtLeast65536 R) (n : card τ ≤ R) {v : κ → τ → AlgNumbers} {w : τ → AlgNumbers} (h : ∀ t i, flagWeightsSatisfy R (v t i)) (h' : ∀ i, flagWeightsSatisfy R (w i))
     (s : w ∈ Submodule.span AlgNumbers (Set.range v)) : ∃ y : κ → AlgNumbers, (∀ t, flagWeightsSatisfy (A 9 R) (y t)) ∧ ∑ t, y t • v t = w := by
   obtain ⟨β, r, hrInjective, u, l⟩ := exists_linearIndependent' AlgNumbers v
   have := Fintype.ofInjective r hrInjective
@@ -219,7 +219,7 @@ theorem bounded_power_repr_of_linear_bound (n : Fintype.card σ ≤ R) {f : κ �
   rw [map_pow, map_sum, ← mul_one (_ ^ k), ← this, Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ => by rw [map_mul, c2]; ring
 end
-theorem normSq2 (b : ContainsSpecialLinear2 R) (n : card σ ≤ R) {f c : κ → MvPolynomial σ AlgNumbers} {g : MvPolynomial σ AlgNumbers} (z : g ≠ 0) (h : ∀ i, productCoeff R (f i)) (h' : productCoeff R g)
+theorem normSq2 (b : ScaleAtLeast65536 R) (n : card σ ≤ R) {f c : κ → MvPolynomial σ AlgNumbers} {g : MvPolynomial σ AlgNumbers} (z : g ≠ 0) (h : ∀ i, productCoeff R (f i)) (h' : productCoeff R g)
     (w : ∑ i, c i * f i = g ^ e) : ∃ (e : ℕ) (c : κ → MvPolynomial σ AlgNumbers), (∀ i, productCoeff (A 15 R) (c i)) ∧ g ^ e = ∑ i, c i * f i := by
   have o : ∀ {j}, 1 ≤ A j R := constantLift b (by norm_num)
   have r : R + 1 ≤ A 1 R := ad b (j := 0) le_rfl o

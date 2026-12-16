@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LinearGroup.isChartPlace
 open Matrix PureShimura2.L
-variable {D D' E : Datum2} {e : Fin D.n ⊕ Fin D'.n ≃ Fin E.n} {U : ShiftedBaseIndex D.n} {α : Matrix (Fin D'.n) (Fin D.n) ℚ} {G : ShiftedBaseIndex E.n}
+variable {D D' E : Datum2} {e : Fin D.n ⊕ Fin D'.n ≃ Fin E.n} {U : RationalSubspace D.n} {α : Matrix (Fin D'.n) (Fin D.n) ℚ} {G : RationalSubspace E.n}
 
 theorem rat_dual_comp_concat (φ : ℝ →ₗ[ℚ] ℚ) (a : Vec2 D.n ℝ) (b : Vec2 D'.n ℝ) : φ ∘ hJT e a b = hJT e (φ ∘ a) (φ ∘ b) := map_concat_comp a b φ
 theorem eq_of_rat_dual_comp_eq {n : ℕ} {a b : Vec2 n ℝ} (h : ∀ φ : ℝ →ₗ[ℚ] ℚ, φ ∘ a = φ ∘ b) : a = b := funext fun i =>

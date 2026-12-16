@@ -19,7 +19,7 @@ open PureShimura2.MatrixGroup.AuxiliaryBounds hiding X ext
 variable {T : AuxiliaryBounds} {m : T.termModel} {R : ℕ} {ι : Type} {b : ι → T.R}
 set_option synthInstance.maxSize 9999 in
 set_option synthInstance.maxHeartbeats 400000 in
-theorem isTypeInvariant_no_unit_solution {κ : Type} [Fintype κ] (B : ContainsSpecialLinear2 R) (n : Fintype.card κ ≤ R) {G : (κ → ℂ) → Prop} (g : coeffBound2 R G) {P : ι → MvPolynomial κ ℂ}
+theorem isTypeInvariant_no_unit_solution {κ : Type} [Fintype κ] (B : ScaleAtLeast65536 R) (n : Fintype.card κ ≤ R) {G : (κ → ℂ) → Prop} (g : coeffBound2 R G) {P : ι → MvPolynomial κ ℂ}
     (p : ∀ I, productCoeff R (P I)) (s : Finset κ) : isTypeInvariant valuationOrder (A 1 R) fun O (_ : Unit) => ¬ ∃ u, G u ∧ (∀ i, u i ∈ O.1 ∧ (i ∈ s → O.1.valuation (u i) = 1)) ∧
       ∀ I, ¬ O.1.valuation (eval u (P I)) = 1 := by
   classical
@@ -50,7 +50,7 @@ theorem exists_unit_eval_of_no_common_zero [Fintype ι] (h : FrobeniusNorm m R) 
   exact z I (ev x I ▸ t)
 set_option synthInstance.maxSize 9999 in
 set_option synthInstance.maxHeartbeats 400000 in
-theorem bounded_ratio_of_theta_products (B : ContainsSpecialLinear2 R) {Y : Type} {U : Set Y} {r r' a a' : ℕ} {θ : Y → Fin r → ℂ} {θ' : Y → Fin r' → ℂ} {f : ι → Fin a → Fin r}
+theorem bounded_ratio_of_theta_products (B : ScaleAtLeast65536 R) {Y : Type} {U : Set Y} {r r' a a' : ℕ} {θ : Y → Fin r → ℂ} {θ' : Y → Fin r' → ℂ} {f : ι → Fin a → Fin r}
     {f' : m.κ → Fin a' → Fin r'} {π : T.X → Y} (p : ∀ x, π x ∈ U) (unitaryLieAlgebra : ∀ y ∈ U, ∃ x, ∀ u : ℂˣ, π (u • x) = y) (fx : ∀ I, b I ∈ T.perm_apply_eq_of_fixes_torsion m.Γ)
     (v : ∀ x, ∃ s ≠ 0, ∀ I, T.ev x (b I) = s * ∏ k, θ (π x) (f I k)) (v' : ∀ x, ∃ s ≠ 0, ∀ i, hCrossIntegral m x i = s * ∏ k, θ' (π x) (f' i k))
     (g : coeffBound2 R (scaledThetaPairs U θ' θ)) (l : r ≤ R ∧ r' ≤ R ∧ a ≤ R ∧ a' ≤ R ∧ Fintype.card m.κ ≤ R) (ξ I J) :
@@ -84,7 +84,7 @@ theorem bounded_ratio_of_theta_products (B : ContainsSpecialLinear2 R) {Y : Type
     rw [← i, comp_aeval_apply, comp_aeval_apply]; exact congrArg (aeval · P) e
   rw [Set.mem_singleton_iff, e, e, k _ t n, w]
   exact (em _).elim (fun y => (z y).trans (div_eq_zero_iff.2 (.inr y)).symm) fun y => (eq_div_iff y).2 (z' y)
-theorem reducedFourVertexData_one {n : ℕ} (B : ContainsSpecialLinear2 R) : ReducedFourVertexData R (1 : SquareMatrix n ℚ) := fun i j => by
+theorem reducedFourVertexData_one {n : ℕ} (B : ScaleAtLeast65536 R) : ReducedFourVertexData R (1 : SquareMatrix n ℚ) := fun i j => by
   rw [Matrix.one_apply]; split_ifs
   exacts [Int.cast_one (R := ℚ) ▸ of_int_cast_abs_le (by exact_mod_cast P.eq_zero_of_zsmul_eq_zero B (k := 1)) (P.eq_zero_of_zsmul_eq_zero B), bounded_zero3 (P.eq_zero_of_zsmul_eq_zero B)]
 end PureShimuraBounds2.M.ThetaRatiosAndUnitValues
@@ -128,7 +128,7 @@ theorem scheme_bound_of_theta_model_estimates {F : ℕ → ℕ} (g : MonotoneWit
   have fx := fun I γ k => (q I).2.1 γ ((l₃ γ).2 (((is.level2 γ).1 k).imp fun _ => And.imp_left fun s => LinearGroup.roundedWeight_le_scaled t0 s))
   obtain ⟨ξ, hXiSpec⟩ := (noether_normalization2 T m R ms.1).2.1
   obtain ⟨r1, a', a2, f', v'⟩ := PureShimuraBounds2.M.ThetaRatiosAndUnitValues.exists_theta_product_form is (ms.1.2.1.trans (g.le_apply_self R))
-  have B' : ContainsSpecialLinear2 (F R) := B.1.trans (g.le_apply_self R)
+  have B' : ScaleAtLeast65536 (F R) := B.1.trans (g.le_apply_self R)
   obtain ⟨c, c0, scaleChain⟩ := hLt2 T m _ (ms.1.up (standardProductBasis (standardProductBasis (g.le_apply_self R)))) _ b₀ ξ _ (standardProductBasis (standardProductBasis hWidthBound)) (standardProductBasis (by simpa using scale2 (j := 0) B' hImageEq a1)) hXiSpec (fun I => ⟨fx I, (q I).1,
     PureShimuraBounds2.M.ThetaRatiosAndUnitValues.bounded_ratio_of_theta_products B' (f := id) (π := o.pr) proj_mem2 (fun y k => ⟨o.sec y, fun u => ((o.im.2 _ _).2 ⟨u, rfl⟩).symm.trans (o.sc y k).1⟩) fx
       (fun x => by simp only [add_zero]; exact v₀ x) v' inducedMap ⟨hImageEq, r1, a1, a2, ms.1.2.1.trans (g.le_apply_self R)⟩ ξ I⟩)

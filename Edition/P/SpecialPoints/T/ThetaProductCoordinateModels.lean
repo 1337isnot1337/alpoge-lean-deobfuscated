@@ -25,14 +25,14 @@ theorem reindexRat {f g : α → ℂ} (h : ArithmeticCompatibleForms ℂ R fun p
   · exact dependent_of_nontrivial_root h' (div_eq_zero_iff.2 (.inr z)) ⟨1, one_ne_zero⟩
   · exact dependent_of_nontrivial_root h (sub_eq_zero.2 (div_mul_cancel₀ _ z)) ⟨f a / g a + 1, show (_ + 1) * g a - f a ≠ 0 by
       rwa [add_mul, div_mul_cancel₀ _ z, one_mul, add_sub_cancel_left]⟩
-theorem bounded_coordinate_ratios (b : ContainsSpecialLinear2 R) (n : Fintype.card κ ≤ R) (l : N ≤ R) (x : κ → ℂ) (i j : κ) :
+theorem bounded_coordinate_ratios (b : ScaleAtLeast65536 R) (n : Fintype.card κ ≤ R) (l : N ≤ R) (x : κ → ℂ) (i j : κ) :
     firstRadius ℂ (A 1 R) x (x i / x j) ∧ ∀ v : ℂ, firstRadius ℂ (A 1 R) (x, v) (x i ^ N * v / x j ^ N) := by
   have : levelPowerOperator (hFrame7 b) (Fintype.card κ) 0 := ⟨n⟩
   have : levelPowerOperator (hFrame7 b) N 0 := ⟨l⟩
   exact ⟨reindexRat (f := fun x : κ → ℂ => x i) (g := fun x : κ → ℂ => x j) (P.mono (bracket2 (hFrame7 b) 30) (double_ack_level_le_ack_six b 30)) (P.mono (bracket2 (hFrame7 b) 30) (double_ack_level_le_ack_six b 30)) x,
     fun v => reindexRat (f := fun p : (κ → ℂ) × ℂ => p.1 i ^ N * p.2) (g := fun p : (κ → ℂ) × ℂ => p.1 j ^ N) (P.mono (bracket2 (hFrame7 b) 30) (double_ack_level_le_ack_six b 30))
       (P.mono (bracket2 (hFrame7 b) 30) (double_ack_level_le_ack_six b 30)) (x, v)⟩
-theorem hVertical (b : ContainsSpecialLinear2 R) (n : Fintype.card κ ≤ R) (n' : Fintype.card ι ≤ R) (l : N ≤ R) (ε : κ → Fin N → ι)
+theorem hVertical (b : ScaleAtLeast65536 R) (n : Fintype.card κ ≤ R) (n' : Fintype.card ι ≤ R) (l : N ≤ R) (ε : κ → Fin N → ι)
     {S : (ι → ℂ) × (ι → ℂ) → Prop} (h : coeffBound2 R S) :
     coeffBound2 (A 1 R) fun w : κ → ℂ => ∃ u : ι → ℂ, ∃ t : ℂ, S (u, u) ∧ t ≠ 0 ∧ ∀ i, w i = t * ∏ j, u (ε i j) := by
   have : levelPowerOperator (hFrame7 b) (Fintype.card κ) 0 := ⟨n⟩
@@ -51,7 +51,7 @@ theorem exists_nonzero_smul_subFamily {F : ℕ → ℕ} (g : MonotoneWithAckerma
   replace n' := (Setup6.scale2 b (Setup6.standardProductBasis h1) n').trans g.iter_le_of_le_nine
   choose t ht using fun (I : Fin (T.n + 1) → m.κ) (a : Fin T.n) => (T.mem_const_range_iff _).2 ⟨1, _, _, m.hOneLeZ2 (I a.succ), m.hOneLeZ2 (I 0), rfl⟩
   obtain ⟨e, he⟩ : ∃ e : T.Ω →+* ℂ, ∀ f, e (T.ι f) = T.ev ξ f := ⟨_, IsFractionRing.lift_algebraMap (g := (T.ev ξ).toRingHom) hξ⟩
-  have q := bounded_coordinate_ratios (N := T.k * (T.n + 1)) (le_trans b c.2.1 : ContainsSpecialLinear2 (F R)) (h1.trans c.2.1) (by omega) (hCrossIntegral m ξ)
+  have q := bounded_coordinate_ratios (N := T.k * (T.n + 1)) (le_trans b c.2.1 : ScaleAtLeast65536 (F R)) (h1.trans c.2.1) (by omega) (hCrossIntegral m ξ)
   have a := g.iter_le_of_le_nine (R := F R) (j := 1)
   have r : ∀ I a, firstRadius ℂ (F (F R)) (hCrossIntegral m ξ) (e (T.φ (t I a))) := fun I _ => by
     rw [ht, map_div₀, he, he]; exact isAlgebraicOverCoords_mono (q _ _).1 a
@@ -166,7 +166,7 @@ theorem theta_model_conclusions_of_estimates (Y : PointCountHypotheses) (integra
     obtain ⟨T, k⟩ := W.exists_model_with_galois_descent (chartData2 c Y integralInput2) _ ⟨⟨_, w, _, e, θ, m.toExpansionTermIndex, rfl⟩, exists_level_comparison c Y integralInput2 h J C⟩
     have := (Y.map_arithmeticAction2 D D' α ⊤ _ h.first_joint_of_inputs EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.left_combined_of_linear_input).2.2.1
     rw [Submodule.map_top, LinearMap.range_eq_top.2 fun x => ⟨β *ᵥ x, (mulVec_mulVec _ _ _).trans (by rw [h.2.2.2, one_mulVec])⟩,
-      show D.hFinMod ⊤ D.y₀ = complexDimension2 D.L D.y₀ by rw [Datum2.hFinMod, show project2 (⊤ : ShiftedBaseIndex D.n) = ⊤ from top_unique fun _ _ => L.mem_realSpan_top, top_inf_eq]; rfl] at this
+      show D.hFinMod ⊤ D.y₀ = complexDimension2 D.L D.y₀ by rw [Datum2.hFinMod, show project2 (⊤ : RationalSubspace D.n) = ⊤ from top_unique fun _ _ => L.mem_realSpan_top, top_inf_eq]; rfl] at this
     exact ⟨c, T, (Nat.succ.inj (J.wr c c').1).symm.trans ((Y.wz D' M _ _ _ p d (C.base M p d).1 c' _ (h.1.2 _ base_point_mem_domain)).1.trans this), k⟩
   refine ⟨fun D R l D' α M relativeMass lR s h => ?_, fun D M R s l => ?_⟩
   · choose β v using fun i => (h i).1.elim fun _ ⟨_, a, β, b, e, e', _⟩ => (⟨β, a, b, e, e'⟩ : ∃ β, scaledDerivative D (D' i) (α i) β)

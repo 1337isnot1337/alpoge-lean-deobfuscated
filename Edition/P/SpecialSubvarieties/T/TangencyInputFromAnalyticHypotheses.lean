@@ -12,7 +12,7 @@ namespace ZilberPink3.matrixTracedHeight
 open Matrix Complex Filter Topology Siegel2 MixedShimura2
 open Siegel2.AnalyticUniformization (Point3 sym projective_chart_result_of_embedding)
 open MvPolynomial (X aeval rename)
-open GrowthBounds (ContainsSpecialLinear2 E)
+open GrowthBounds (ScaleAtLeast65536 E)
 open MixedShimura2.Special2 (sym_is_symm2 tau_add_corner add_corner_mem_mixed)
 open MixedShimura2.Special2.ResidueBox
 

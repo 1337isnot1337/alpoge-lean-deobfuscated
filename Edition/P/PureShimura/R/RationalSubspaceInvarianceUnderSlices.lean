@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimura2.N.RationalSubspaceInvariance
 open Matrix Complex Filter Topology PureShimura2.Datum2 PureShimura2.L
 open PureShimura2.N.NilpotentOrbitSlice (graphPoint nilpotentCombo_apply complexCombo_eq G G_zero analyticAt_sliceMap tendsto_sliceMap_one isAutomorphism_sliceMap fderiv_sliceMap_zero isAutomorphism_e2_combo projector_fixes_sum)
-variable {D : Datum2} {U : ShiftedBaseIndex D.n} {x₀ x y : Vec2 D.n ℝ} {Q : SquareMatrix D.n ℝ}
+variable {D : Datum2} {U : RationalSubspace D.n} {x₀ x y : Vec2 D.n ℝ} {Q : SquareMatrix D.n ℝ}
 
 theorem ad_basePoint_mem (h : D.TorsionMatrixCompatibility U x₀) : ∀ z ∈ project2 U, ad D.L ℝ x₀ *ᵥ z ∈ project2 U := fun _ hz =>
   (realSpan_le_iff (W := (project2 U).comap (ad D.L ℝ x₀).mulVecLin)).2 h.2.2 hz

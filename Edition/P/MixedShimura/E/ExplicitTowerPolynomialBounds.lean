@@ -14,7 +14,7 @@ set_option linter.deprecated false
 noncomputable section
 namespace MixedShimura2.hCoordBounds
 open Matrix Complex Siegel2 Filter Topology Kronecker
-open GrowthBounds (E ContainsSpecialLinear2 Le)
+open GrowthBounds (E ScaleAtLeast65536 Le)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 
@@ -51,7 +51,7 @@ theorem kernel_bound_explicit_poly (R : ℕ) (κ : Type) [Fintype κ] (h : Finty
   ((cramer_bound_explicit_poly R κ).comp ((Place2.const R (Fintype.card κ)).mul ((Place2.id2 R).mul (Place2.id2 R)))).mono
 def complementDigitSum (g r R : ℕ) : Prop := Fintype.card (SymplecticIndex g) ≤ R ∧ Fintype.card (SymplecticIndex g × SymplecticIndex g) ≤ R ∧ Fintype.card (SymplecticIndex g × Fin r) ≤ R ∧
   Fintype.card (Fin r × Fin r) ≤ R ∧ Fintype.card (SymplecticIndex (g + r)) ≤ R ∧ Fintype.card (SymplecticIndex (g + r) × SymplecticIndex (g + r)) ≤ R
-theorem dimension_bounds_of_tower {R₀ R : ℕ} (hB : ContainsSpecialLinear2 R₀) (hg : g ≤ R₀) (hr : r ≤ R₀) (h : E 1 R₀ ≤ R) : complementDigitSum g r R := by
+theorem dimension_bounds_of_tower {R₀ R : ℕ} (hB : ScaleAtLeast65536 R₀) (hg : g ≤ R₀) (hr : r ≤ R₀) (h : E 1 R₀ ≤ R) : complementDigitSum g r R := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> refine le_trans (GrowthBounds.le_E_one_of_Le hB ?_) h <;>
     simp only [Fintype.card_prod, Fintype.card_sum, Fintype.card_fin] <;>
     repeat' first | exact Le.pairSub hg | exact Le.pairSub hr | apply Le.mul | apply Le.add
@@ -131,7 +131,7 @@ theorem normalizer_equations_bounded (n : Type) [Fintype n] [DecidableEq n] (R :
     · exact Submodule.span_le (p := 𝔪.toSubmodule.comap (LinearMap.mulLeft ℚ x - LinearMap.mulRight ℚ x)) |>.2
         (fun z hz => (h2 _).2 fun l hl => hx _ ⟨l, hl, z, hz.1, hz.2, rfl⟩) (h hy)
 theorem exists_uniform_reduction_constant (s1 : WeightedSlTwoNormEstimate) (mulVec_eq_zero_of_det_ne_zero : ReducedBoundProperties) (m n : Type) [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n] {c : ℝ}
-    (hc : 0 < c) (R₀ R : ℕ) (hB : ContainsSpecialLinear2 R₀) (d0 : Fintype.card (m × n) ≤ R₀) (d1 : (c ^ 2)⁻¹ ≤ R₀) (hR : GrowthBounds.E 5 R₀ ≤ R) :
+    (hc : 0 < c) (R₀ R : ℕ) (hB : ScaleAtLeast65536 R₀) (d0 : Fintype.card (m × n) ≤ R₀) (d1 : (c ^ 2)⁻¹ ≤ R₀) (hR : GrowthBounds.E 5 R₀ ≤ R) :
     ∃ f, Place2 11 R f ∧ ∀ (Q : Matrix m m ℝ) χ (Q' : Matrix n n ℝ) χ' (E : Matrix m m ℤ) (E' : Matrix n n ℤ)
       (U : Submodule ℚ (Matrix m n ℚ)) (𝒢 : Set (Matrix m n ℤ)) (X : ℕ), LaurentPoly c Q χ → LaurentPoly c Q' χ' →
       (∀ x ∈ 𝒢, intMatrixCast2 ℚ x ∈ U) → U ≤ Submodule.span ℚ (intMatrixCast2 ℚ '' 𝒢) → (∀ x ∈ 𝒢, ∀ y ∈ 𝒢, |((E * x * E')ᵀ * y).trace| ≤ X) →
@@ -184,7 +184,7 @@ theorem exists_uniform_reduction_constant (s1 : WeightedSlTwoNormEstimate) (mulV
   exact_mod_cast this
 theorem projections_bounded_explicit (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (overflow_le_bucket_capacity : SpecialLieStructure) (s1 : WeightedSlTwoNormEstimate) (mulVec_eq_zero_of_det_ne_zero : ReducedBoundProperties) (m1 : LieBlockAlgebraStatement) (rho_inv_mul_rho : JacobiGroupLiftStatement) (hAdmissible42 : UnipotentDecompositionStatement)
     (g r : ℕ) {c : ℝ} (hc : 0 < c)
-    (R₀ : ℕ) (hB : ContainsSpecialLinear2 R₀) (hg : g ≤ R₀) (hr₀ : r ≤ R₀) (hc' : c⁻¹ ≤ R₀) (R : ℕ) (hR : E 9 R₀ ≤ R) : ∃ f, Place2 29 R f ∧ ∀ (𝔨 𝔪 : Lie (g + r)) T (γ : SubFamily g) b s N, s.IsSymm →
+    (R₀ : ℕ) (hB : ScaleAtLeast65536 R₀) (hg : g ≤ R₀) (hr₀ : r ≤ R₀) (hc' : c⁻¹ ≤ R₀) (R : ℕ) (hR : E 9 R₀ ≤ R) : ∃ f, Place2 29 R f ∧ ∀ (𝔨 𝔪 : Lie (g + r)) T (γ : SubFamily g) b s N, s.IsSymm →
       HasBoundedDuplicationModel (group_compatibility_of_lifts (intToRat γ.1) b s) 𝔨 𝔪 → SpannedByBounded 𝔪.toSubmodule N → TorsionMatrixCompatibility 𝔨 T → IsReduced3 c (tau2 T) → lowerRightBlock2 g r ∈ 𝔨.normalizer →
       SpannedByBounded (projection_zero_of_neg_eigenvector 𝔨).toSubmodule (f N) ∧ SpannedByBounded (weight_polynomial_matrix_bound 𝔨) (f N) ∧ SpannedByBounded (two_pow_mono 𝔨) (f N) := by
   have hd : complementDigitSum g r R := dimension_bounds_of_tower hB hg hr₀ ((GrowthBounds.E_mono_index (by decide) _).trans hR)
@@ -336,7 +336,7 @@ def BoundedLieReduction (g r : ℕ) (c : ℝ) (e : ℕ) : Prop := ∀ (𝔩 : Li
     SpannedByBounded (two_pow_mono liePrime) ((N + 2) ^ e)
 theorem has_small_lie_generators_explicit (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (overflow_le_bucket_capacity : SpecialLieStructure) (s1 : WeightedSlTwoNormEstimate) (mulVec_eq_zero_of_det_ne_zero : ReducedBoundProperties) (m1 : LieBlockAlgebraStatement) (rho_inv_mul_rho : JacobiGroupLiftStatement) (base_ad_cube_mul_vec : MixedCoordinateStatement)
     (hPullData : ComplexStructureEquivariance) (hPullCompat : MumfordTateAlgebraStatement) (hAuxBound24 : ConjugationTransportStatement) (hAdmissible42 : UnipotentDecompositionStatement) (g r : ℕ) {c : ℝ} (hc : 0 < c)
-    (R₀ : ℕ) (hB : ContainsSpecialLinear2 R₀) (hg : g ≤ R₀) (hr₀ : r ≤ R₀) (hc' : c⁻¹ ≤ R₀) (R : ℕ) (hR : E 9 R₀ ≤ R) :
+    (R₀ : ℕ) (hB : ScaleAtLeast65536 R₀) (hg : g ≤ R₀) (hr₀ : r ≤ R₀) (hc' : c⁻¹ ≤ R₀) (R : ℕ) (hR : E 9 R₀ ≤ R) :
     ∃ e, Le 55 R e ∧ BoundedLieReduction g r c e := by
   have hd : complementDigitSum g r R := dimension_bounds_of_tower hB hg hr₀ ((GrowthBounds.E_mono_index (by decide) _).trans hR)
   obtain ⟨d1, d2, d3, hCardLe56, hDataPart, hMatrixBound7⟩ := id hd

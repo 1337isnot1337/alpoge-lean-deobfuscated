@@ -17,7 +17,7 @@ theorem ratio_scalar_descends : GaloisAnnihilatorHeightBound := fun _ _ _ _ _ _ 
     fun h => (eventually_eq_homogeneous_taylor_term p0 p1 v hE e 1 (by rw [h, pow_one])).mono fun _ u => by simpa using u⟩
 set_option synthInstance.maxSize 9999 in
 set_option synthInstance.maxHeartbeats 200000 in
-theorem bounded_coords_of_isolated_point {σ : Type} [Fintype σ] {R : ℕ} {S : (σ → ℂ) → Prop} {x} (b : ContainsSpecialLinear2 R) (l : Fintype.card σ ≤ R) (h : coeffBound2 R S) (s : S x)
+theorem bounded_coords_of_isolated_point {σ : Type} [Fintype σ] {R : ℕ} {S : (σ → ℂ) → Prop} {x} (b : ScaleAtLeast65536 R) (l : Fintype.card σ ≤ R) (h : coeffBound2 R S) (s : S x)
     (i : ∀ᶠ y in 𝓝[≠] x, ¬ S y) : hasBoundedCoords ℂ (A 5 R) x := fun j => by
   have : levelPowerOperator (hFrame7 b) (Fintype.card σ) 0 := ⟨l⟩
   have := (IsBoundedDefinable.of_dist_le2 (s := hFrame7 b) h).realPeriodCoords.comp

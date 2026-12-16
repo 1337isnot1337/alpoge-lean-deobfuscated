@@ -16,7 +16,7 @@ attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlg
 variable {g r : ℕ}
 open ZilberPink3 (JordanSl2Decomposition CountingToAnalyticCurve logT layeredSizeAtMost UniformThetaBoundsAndRelations LiftedCountingEstimates)
 open ZilberPink3.S (ad pow_le_of_le_max dimension_constant_le_E_one)
-open GrowthBounds (E ContainsSpecialLinear2 Le)
+open GrowthBounds (E ScaleAtLeast65536 Le)
 attribute [local irreducible] GrowthBounds.E GrowthBounds.slotDegree
 
 theorem epsilon_eq_first_offset_mul_ratio {M : ℕ} {𝔲 : Sub r} (D : AsympMonotone g r M 𝔲) (T : CoordinateFamily (g + r)) :
@@ -52,9 +52,9 @@ theorem modular_image_inter_equations (G : GeometricAndArithmeticHypotheses) (l 
     rw [arithmetic_action_inv_apply2 G l hγ a.1]
     exact a.2 P.1 P.2
 
-theorem inv_E_pos {R : ℕ} (hR : ContainsSpecialLinear2 R) : (0 : ℝ) < 1 / E 1 R :=
+theorem inv_E_pos {R : ℕ} (hR : ScaleAtLeast65536 R) : (0 : ℝ) < 1 / E 1 R :=
   one_div_pos.2 (Nat.cast_pos.2 (lt_of_lt_of_le (by norm_num) (hR.E 1)))
-theorem exists_subgroup_reduction (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (prod_pow_bounds : Siegel2.N.SiegelReductionBound2) {R : ℕ} (hR : ContainsSpecialLinear2 R) (h : g ≤ R) {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) :
+theorem exists_subgroup_reduction (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (prod_pow_bounds : Siegel2.N.SiegelReductionBound2) {R : ℕ} (hR : ScaleAtLeast65536 R) (h : g ≤ R) {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) :
     ∃ γ : SubFamily (g + r), FixesLowVectors γ ∧ JordanSl2Decomposition (act2 γ.1 T) ∧ IsReducedMixedPoint (1 / E 1 R) (act2 γ.1 T) :=
   (MixedShimura2.hCoordBounds.exists_low_fixing_reduction G.f.hLTwo l.hML2 l.hOptimalInput l.hSymmetricInput prod_pow_bounds hT).imp fun _ a => ⟨a.1, a.2, a.2.1, integralChange_mono_const (inv_E_pos hR)
     (one_div_le_one_div_of_le (by unfold Siegel2.N.reduce2; positivity) (Nat.cast_le.2 (dimension_constant_le_E_one hR h))) ((prod_pow_bounds g).2 _ a.2.2.1), a.2.2.2⟩
@@ -71,7 +71,7 @@ theorem rpow_scaled_level_le (R N m : ℕ) {e : ℕ} (h : 0 < e) : ((((R + 3) * 
     mul_inv_cancel_left₀ (by positivity), Nat.cast_mul, Real.mul_rpow (Nat.cast_nonneg _) (Nat.cast_nonneg _), one_div]
   exact mul_le_mul_of_nonneg_right ((Real.rpow_le_rpow_of_exponent_le (Nat.one_le_cast.2 (by omega))
     (inv_le_one_of_one_le₀ (Nat.one_le_cast.2 h))).trans_eq (Real.rpow_one _)) (by positivity)
-theorem combined_constant_le_towerBound {R n M i x r e m c B ι : ℕ} (hR : ContainsSpecialLinear2 R) (hn : n ≤ R + R) (hM : M ≤ R) (hi : i ≤ R) (hr : r ≤ R)
+theorem combined_constant_le_towerBound {R n M i x r e m c B ι : ℕ} (hR : ScaleAtLeast65536 R) (hn : n ≤ R + R) (hM : M ≤ R) (hi : i ≤ R) (hr : r ≤ R)
     (hx : x ≤ r * r + 1) (he : e ≤ R) (hm : m ≤ E 11 R) (hc : c ≤ i.factorial * (4 * M) ^ (x * i)) (hB : B = 4 * (n * n) + 1)
     (hι : ι = (n + n) * (n + n) * ((n + n) * (n + n))) : c * i ^ x * (B * B) *
       rangeSubfield2 ι (R * R + 4 * M + (B + B + 1) * 3 + (m + 1) * e) R * (R + 3) ≤ E 30 R := by
@@ -103,7 +103,7 @@ theorem main_counting_assembly (G : GeometricAndArithmeticHypotheses) (l : auxil
   obtain ⟨hDegree15, -, f2, hParameterBound⟩ := hDegree15
   have hg := (hgZero2 g M hLevelSix).good
   obtain ⟨m1, hPureUpper⟩ := (hgZero2 g M hLevelSix).pure.1.1.le
-  have hR : ContainsSpecialLinear2 R := lv.large_level.mono (m1.trans hDegree15.1)
+  have hR : ScaleAtLeast65536 R := lv.large_level.mono (m1.trans hDegree15.1)
   have hgLeR : g ≤ R := le_self_add.trans hDegree15.2
   have rR : r ≤ R := le_add_self.trans hDegree15.2
   have hDoubleRLe : R + R ≤ E 1 R := GrowthBounds.le_E_one_of_Le hR (Le.add (.pairSub le_rfl) (.pairSub le_rfl))

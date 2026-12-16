@@ -15,7 +15,7 @@ open Matrix Complex PureShimura2 PureShimura2.L Set
 open Siegel4.FiniteIndexZilberPink (closed_iff2 PeriodRepresentation)
 open Siegel2.F (hom_isSaturated)
 
-variable {n : ℕ} {D : ActionCompatibilityData n} {μ₀ μ s : Vec2 n ℂ} {Γ Λ : Subgroup (IntGL n)} {γ : IntGL n} {W : Set (Vec2 n ℂ)} {U : ShiftedBaseIndex n}
+variable {n : ℕ} {D : ActionCompatibilityData n} {μ₀ μ s : Vec2 n ℂ} {Γ Λ : Subgroup (IntGL n)} {γ : IntGL n} {W : Set (Vec2 n ℂ)} {U : RationalSubspace n}
 section
 variable {R S : Type} [CommRing R] [CommRing S] (φ : R →+* S) {L : LieLattice2 n} {g : SquareMatrix n R}
 theorem ad_map_ringHom (x : Vec2 n R) : (ad L R x).map φ = ad L S (φ ∘ x) := by ext; simp [ad, Matrix.sum_apply]
@@ -144,7 +144,7 @@ theorem act_image_subdomain (h : IsIntegralAutomorph D μ₀ γ) (u : IsLieStabl
     exact ⟨h.mem_hom_iff_intertwines m.1, e.ge ⟨x, m.2, rfl⟩⟩
   · obtain ⟨x, a, rfl⟩ := e.le m.2
     exact ⟨x, ⟨act_inv_act γ x ▸ h.mem' m.1, a⟩, rfl⟩
-theorem countable_rat_submodule : Countable (ShiftedBaseIndex n) := Function.Surjective.countable
+theorem countable_rat_submodule : Countable (RationalSubspace n) := Function.Surjective.countable
   (f := fun s : Finset (Vec2 n ℚ) => Submodule.span ℚ (s : Set (Vec2 n ℚ))) fun U => IsNoetherian.noetherian U
 variable (aut : domainAutomorphismProperties) (hOrderAux : formClosureAndSeparation) (p : μ₀ ∈ periodPoints2 D)
 include aut p

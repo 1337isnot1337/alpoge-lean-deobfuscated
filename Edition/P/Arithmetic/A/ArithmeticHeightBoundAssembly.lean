@@ -23,7 +23,7 @@ structure ArithmeticProofInputs : Prop where
   ideal_sheaf_bound : IdealSheafHeightBounds.DivisorialPoleValuationExists
   base : IdealSheafHeightBounds.DivisorialOverNumberField
   closure : TensorValuationExtension.DerivationStatement
-  slot_optional_label_card_le : ProductFormulaProperties
+  productFormulaProperties : ProductFormulaProperties
   count : importedCharts.TruncatedCountProperties
   trdeg : TrdegOverRational
   basis : RationalDerivationBasis
@@ -115,13 +115,13 @@ theorem core_at_size_depth (k : ArithmeticProofInputs) (p : TranscendenceReducti
   have hLiftStep := p.branchBound2 k.derivation_step k.det_criterion _ _ _ (st (99 ^ 2) (99 ^ 3) (by norm_num) (by norm_num))
     (re _ (by norm_num)) hFractionStep
   have hDescentStep := p.valuationJacobian k.det_criterion _ _ _ (st (99 ^ 3) (99 ^ 4) (by norm_num) (by norm_num)) (re _ (by norm_num)) hLiftStep
-  have la := fun j hj => p.sizeLemma k.slot_optional_label_card_le _ _ _ (st (99 ^ 2 * c) j (by omega) hj) hStepBase
-  have hBaseStep := fun j hj => p.basisSizeBound k.slot_optional_label_card_le _ _ _ (st 1 j one_pos hj)
+  have la := fun j hj => p.sizeLemma k.productFormulaProperties _ _ _ (st (99 ^ 2 * c) j (by omega) hj) hStepBase
+  have hBaseStep := fun j hj => p.basisSizeBound k.productFormulaProperties _ _ _ (st 1 j one_pos hj)
   have hMidStep := p.placewiseRegularity _ _ _ (st (99 ^ 4) (99 ^ 6 * c) (by norm_num) (by omega)) hDescentStep
-  have hFinalStep := p.countLemma k.slot_optional_label_card_le _ _ _ (st (99 ^ 6 * c) (99 ^ 7 * c) (by omega) (by omega)) (la _ (by omega)) hMidStep
-  have fa := p.spanLemma k.slot_optional_label_card_le _ _ _ (st (99 ^ 7 * c) (99 ^ 8 * c) (by omega) (by omega)) (hBaseStep _ (by omega))
+  have hFinalStep := p.countLemma k.productFormulaProperties _ _ _ (st (99 ^ 6 * c) (99 ^ 7 * c) (by omega) (by omega)) (la _ (by omega)) hMidStep
+  have fa := p.spanLemma k.productFormulaProperties _ _ _ (st (99 ^ 7 * c) (99 ^ 8 * c) (by omega) (by omega)) (hBaseStep _ (by omega))
     (la _ (by omega)) hFinalStep
-  have hg := p.rankLemma k.slot_optional_label_card_le k.count _ _ _ (st (99 ^ 8 * c) (99 ^ 9 * c) (by omega) (by omega))
+  have hg := p.rankLemma k.productFormulaProperties k.count _ _ _ (st (99 ^ 8 * c) (99 ^ 9 * c) (by omega) (by omega))
     (hBaseStep _ (by omega)) fa
   exact ⟨_, pairModel_property _ (by omega), hBaseStep _ (by omega), hg, p.lowDegreeStep _ _ _ (st 1 _ one_pos (by omega)), bound⟩
 

@@ -85,7 +85,7 @@ theorem preserves_of_mem (locUnif : Siegel2.LocalUniformization) : ∀ A ∈ log
   obtain ⟨a, t, b⟩ := (e.monoElt x).1
   exact ⟨blockSum_form_condition_iff.2 ⟨a, generated_lie_is_symplectic c locUnif _ ((mem_lie_span_iff_rho_add_central c _).2 ⟨_, _, rfl⟩)⟩, t, (blockSum_low_action_iff t).2 ⟨b, fun j => j.elim0⟩⟩
 theorem sizeAtMost_imageSet (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) {R : ℕ} (s : separatedImageBound e R) (z : PureShimuraBounds2.hermitianDataHeightAtMost c R) : MixedShimura2.SizeAtMost2 (logHeight2 e c) (E 2 R) := by
-  have b : GrowthBounds.ContainsSpecialLinear2 R := s.2.2.1.1.1
+  have b : GrowthBounds.ScaleAtLeast65536 R := s.2.2.1.1.1
   have p : 65536 ≤ R := b
   have l : R ≤ (R * R + R * R) ^ R := (show R ≤ R * R + R * R by nlinarith).trans (Nat.le_self_pow (by omega) _)
   have h0 : PureShimuraBounds2.HeightAtMost2 ((R * R + R * R) ^ R) 0 := ⟨Nat.zero_le _, le_trans (show 1 ≤ R by omega) l⟩

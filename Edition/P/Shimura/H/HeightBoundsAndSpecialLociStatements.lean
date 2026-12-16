@@ -29,7 +29,7 @@ def RootDiscriminantBound : Prop := ∃ c : ℝ, ∀ (K k : ComplexSubfield) [Nu
   (∀ baseHom2 ∈ T, ∀ (k' : ComplexSubfield) [NumberField k'], k ≤ k' → (∀ i, baseHom2 i ∈ k') → LaurentPoly k' (isInertConjugate ξ baseHom2) (lam baseHom2)) →
     logRootDiscriminant2 k ≤ logRootDiscriminant2 K + c * (Module.finrank ℚ k : ℝ) ^ 2 + ∑ baseHom2 ∈ T, lam baseHom2
 def levelPowerOperator (D : Datum2) (X : ℝ) (y y' : Vec2 D.n ℝ) : Prop :=
-  ∃ (U : ShiftedBaseIndex D.n) (N : ℕ), D.IsMinimalLie U y ∧ U ≤ D.partner y ∧ D.PrimePowerOrbitLocalSpec U N ∧ (N : ℝ) ≤ X ∧ y' ∈ relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs U y)
+  ∃ (U : RationalSubspace D.n) (N : ℕ), D.IsMinimalLie U y ∧ U ≤ D.partner y ∧ D.PrimePowerOrbitLocalSpec U N ∧ (N : ℝ) ≤ X ∧ y' ∈ relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs U y)
 def InertConjugateAlternative (S : Scheme2) : Prop := ∀ D : Datum2, ∃ c : ℕ, ∀ A : ℝ, 2 ≤ A → ∀ y y' (k₀ k : ComplexSubfield) [NumberField k₀] [NumberField k],
   (S.C D).Support2 k₀ y → k₀ ≤ k → (S.C D).Support2 k y' → levelPowerOperator D (A ^ c) y y' ∨
     LaurentPoly k (isInertConjugate (mem_roots_map_of_eval_eq_zero ((S.C D).θ 3 y)) (mem_roots_map_of_eval_eq_zero ((S.C D).θ 3 y'))) (logRootDiscriminant2 k₀ / A + (A + Module.finrank ℚ k) ^ c)
@@ -48,7 +48,7 @@ variable {g r M : ℕ} {𝔲 : MixedShimura2.Sub r} (B : MixedDatum g)
 abbrev P (r : ℕ) := CoordinateFamily (g + r) × Vec2 B.D.n ℝ
 def X (r : ℕ) : Set (B.P r) := MixedShimura2.siegelBlockMatrices g r ×ˢ B.D.X
 def flipFirstBlock (x : B.P r) : Vec2 B.E.n ℝ := LinearGroup.prob B.e (B.π (MixedShimura2.tau2 x.1)) x.2
-abbrev L (r : ℕ) := Siegel2.Lie (g + r) × ShiftedBaseIndex B.E.n
+abbrev L (r : ℕ) := Siegel2.Lie (g + r) × RationalSubspace B.E.n
 variable {B}
 def scheme_bound_of_auxiliary_inputs (l : B.L r) (x : B.P r) : Set (B.P r) := {z | z.1 ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs l.1 x.1 ∧ B.flipFirstBlock z ∈ B.E.scheme_bound_of_auxiliary_inputs l.2 (B.flipFirstBlock x)}
 def TorsionMatrixCompatibility (l : B.L r) (x : B.P r) : Prop := MixedShimura2.TorsionMatrixCompatibility l.1 x.1 ∧ B.E.TorsionMatrixCompatibility l.2 (B.flipFirstBlock x)

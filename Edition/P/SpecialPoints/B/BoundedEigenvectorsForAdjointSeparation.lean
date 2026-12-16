@@ -12,7 +12,7 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace PureShimuraBounds2.LatticeExpressionJoinBound.AdjointSeparation
 open PureShimura2 Matrix PureShimura2.LT PureShimura2.LT.A PureShimura2.L Complex Submodule PureShimura2.normProduct.RealRootApproximation PureShimura2.Lattice3.TorusWeightDecomposition
-variable {F G : Sc} {R : ℕ} {D : Datum2} {c : Vec2 D.n ℝ} {𝔱 U : ShiftedBaseIndex D.n}
+variable {F G : Sc} {R : ℕ} {D : Datum2} {c : Vec2 D.n ℝ} {𝔱 U : RationalSubspace D.n}
 
 theorem exists_bounded_eigenvector_data (g : MonotoneWithAckermannLowerBound F) (r : EigenvectorHeightBound F) (sc : TorusElementsBounded F) (sl : BoxRow R D.L) (st : hasBoundedSpanningSet R 𝔱) (o : ModPFrobenius.One D 𝔱) :
     ∃ ρ : ModPFrobenius.firstRadius D 𝔱, ∀ i, IsIrreducibleClosed (F (F R)) (ρ.e i) := by

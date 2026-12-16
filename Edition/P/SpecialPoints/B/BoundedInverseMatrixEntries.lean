@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimuraBounds2.QuantitativeReduction.CoordPolynomial
 open Matrix PureShimuraBounds2 PureShimuraBounds2.AlgebraicHeight
 
-theorem matrix_inverse_entries_bounded (R n : ℕ) (P : Matrix (Fin n) (Fin n) ℂ) (b : ContainsSpecialLinear2 R) (c : n ≤ R) (h : ∀ i j, flagWeightsSatisfy R (P i j)) :
+theorem matrix_inverse_entries_bounded (R n : ℕ) (P : Matrix (Fin n) (Fin n) ℂ) (b : ScaleAtLeast65536 R) (c : n ≤ R) (h : ∀ i j, flagWeightsSatisfy R (P i j)) :
     flagWeightsSatisfy (A 9 R) P.det⁻¹ ∧ ∀ i j, flagWeightsSatisfy (A 9 R) (P⁻¹ i j) := by
   have t : 2 ≤ R := le_trans (by norm_num) b
   have c' : Fintype.card (Fin n) ≤ R := by simpa using c

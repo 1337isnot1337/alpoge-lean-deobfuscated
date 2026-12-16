@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.P
 open Siegel2 MixedShimura2 Matrix Complex MvPolynomial
-open GrowthBounds (ContainsSpecialLinear2 E slotDegree Le)
+open GrowthBounds (ScaleAtLeast65536 E slotDegree Le)
 open MixedShimura2.Special2 (ComplexSubfield ht mem_roots_map_of_eval_eq_zero projectiveHeight GlobalSections2)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r M R : ℕ}
@@ -240,7 +240,7 @@ theorem coordinate_y_prime_mem_ideal (hAlgebraic27 : ∀ j, s.y j ∈ F.AlgNumbe
 def vanishingRelations2 (R' : ℕ) : Set (MvPolynomial (Fin s.m' ⊕ Fin s.D₁.n) ℤ) := {P | (FrobeniusProjectiveFiltration.HasPermutationExpansion P R' (2 ^ R') ∧
   ∃ k : ℕ, P.IsWeightedHomogeneous (wt _ _) k) ∧ aeval (Sum.elim s.a (s.D₁.θ s.q)) P = 0}
 
-theorem lift (hRelation3 : BoundedRelationPrimeExtension) (hR : ContainsSpecialLinear2 R) (c1 : Fintype.card (Fin s.m' ⊕ Fin s.D₁.n) ≤ R)
+theorem lift (hRelation3 : BoundedRelationPrimeExtension) (hR : ScaleAtLeast65536 R) (c1 : Fintype.card (Fin s.m' ⊕ Fin s.D₁.n) ≤ R)
     (c2 : Fintype.card ((PreservesUpper g r M ⊕ PreservesUpper g r M) ⊕ Fin s.D.n) ≤ R) :
     ¬ s.D₁.IsOptimalAt (StepFiber (siegelBlockMatrices g r) s.D₁.θ (s.vanishingRelations2 (E 3 R)) s.a) s.q := by
   rintro ⟨W, hW, hWPoint, hWSpec, hScaleLe, hAddBound⟩

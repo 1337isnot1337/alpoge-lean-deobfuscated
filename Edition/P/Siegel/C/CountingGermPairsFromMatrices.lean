@@ -343,7 +343,7 @@ theorem false_of_isRegularResolution_containsSpecialLinear [Fintype L] [Fintype 
     (hA : ∀ m, ∀ p' ∈ CellAssignment m, ∃ A : κ → Fin K → ℤ, (∀ k j, |(A k j : ℝ)| ≤ T m) ∧
       (∀ s ζ, ratio_scalar_descends A s = 0 → IsTranslationBound (R m) (hBoxCompat (v m p')) ζ → IsTranslationBound (R m) (hBoxCompat (v m p')) (ζ + s)) ∧
       ∀ p ∈ CellAssignment m, IsTranslationBound (R m) (hBoxCompat (v m p')) p → ‖ratio_scalar_descends A p‖ ≤ T m)
-    (S : SetSequence K 0) (g : IntegerMatrixFamily (hSqLeCube F CellAssignment v a R)) (hR : D.IsRegularResolution (hSqLeCube F CellAssignment v a R) S g) (hB : ContainsSpecialLinear2 T S) :
+    (S : SetSequence K 0) (g : IntegerMatrixFamily (hSqLeCube F CellAssignment v a R)) (hR : D.IsRegularResolution (hSqLeCube F CellAssignment v a R) S g) (hB : EventuallyPowerLowerBound T S) :
     False := by
   classical
   refine D.dual_apply_sum_mul_eval (hSqLeCube F CellAssignment v a R) T ⟨fun m d ζ h => (eval_eq_zero_iff2 F CellAssignment v a R m d ζ).2 h.2,

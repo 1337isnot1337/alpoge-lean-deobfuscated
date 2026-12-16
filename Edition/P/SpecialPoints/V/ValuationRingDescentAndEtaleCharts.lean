@@ -127,7 +127,7 @@ theorem etaOfScale {k E κ ν P : Type} [Field k] [CommRing E] [IsDomain E] [Alg
       ((coe_eval_hom_eq_aeval cl _ q).symm.trans ((congrArg Subtype.val t).trans (coe_eval_hom_eq_aeval cl _ q')))).trans (aeval_map_subtype2 _ _ q').symm)))
   exact @etale_of_formallyUnramified _ _ _ _ _ _ _ _ _ u' u
 variable {F : ℕ → ℕ} {b R : ℕ} {T : AuxiliaryBounds} {m : T.termModel} {V : ValuationSubring ℂ} {K : IntermediateField ℚ ℂ}
-theorem bounded_descent_of_flatness (flt : IntegralLinearSolvability F) (o : ContainsSpecialLinear2 b) (l : b ≤ F b) : Ab (F b) fun _ V => ∀ L, boundedAlgField b ≤ L → withinBounds (coefficientRing2 V L) b := fun p hp t V v L u =>
+theorem bounded_descent_of_flatness (flt : IntegralLinearSolvability F) (o : ScaleAtLeast65536 b) (l : b ≤ F b) : Ab (F b) fun _ V => ∀ L, boundedAlgField b ≤ L → withinBounds (coefficientRing2 V L) b := fun p hp t V v L u =>
   ⟨fun c h => have := P.height_bound_map (algebraMap AlgNumbers ℂ) h
     ⟨(everyAtom.algebraic_height_properties b _ this).2.2.2.2.2.1 p hp (l.trans_lt t) V v, u (IntermediateField.subset_adjoin _ _ this)⟩,
   fun σ μ ν _ _ M n n' q x c e => by
@@ -190,7 +190,7 @@ theorem curve_point_gives_solution (G : MonotoneWithAckermannLowerBound F) (noet
   have l1 : ∀ x, A 1 x ≤ F x := fun x => (Function.id_le_iterate_of_id_le (fun n => (lt_ack_right 6 n).le) 8 _).trans (G.le x)
   have hLeF : ∀ x, x ≤ F x := fun x => (lt_ack_right 6 x).le.trans (l1 x)
   obtain ⟨⟨o, n, -, n', -⟩, hRest⟩ := id h
-  have o₁ : ContainsSpecialLinear2 (F R) := o.trans (hLeF R)
+  have o₁ : ScaleAtLeast65536 (F R) := o.trans (hLeF R)
   have r2 : 2 ≤ F R := le_trans (by norm_num) o₁
   replace n := n.trans (hLeF R)
   obtain ⟨ν, _, g, c, q, e⟩ := exists_finite_bounded_generators (b := F R) fun P : MvPolynomial m.κ AlgNumbers => aeval m.z P = 0

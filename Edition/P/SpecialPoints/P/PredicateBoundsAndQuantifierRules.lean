@@ -16,8 +16,8 @@ class IsBoundedDefinable {K : Type} [Field K] (T : thetaChar K) (s : Sc) {α : T
   h : isTypeInvariant T (s.affineLineGrading j) S
 class CompatibleData {K : Type} [Field K] (T : thetaChar K) (s : Sc) : Prop where
   h : On2 K fun α β _ _ R => ∀ w (a : α) w' a', Eqv T (s.F R) w a w' a' → ∀ b : β, ∃ b', Eqv T R w (a, b) w' (a', b')
-theorem equivalenceExtension.hcLe3 (h : equivalenceExtension T) {R : ℕ} (b : ContainsSpecialLinear2 R) : CompatibleData T (hcLe3 b) := ⟨h⟩
-theorem equivalenceExtension.scaleOfGrowthBound (h : equivalenceExtension T) {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {R : ℕ} (b : ContainsSpecialLinear2 R) : CompatibleData T (scaleOfGrowthBound g b) :=
+theorem equivalenceExtension.hcLe3 (h : equivalenceExtension T) {R : ℕ} (b : ScaleAtLeast65536 R) : CompatibleData T (hcLe3 b) := ⟨h⟩
+theorem equivalenceExtension.scaleOfGrowthBound (h : equivalenceExtension T) {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {R : ℕ} (b : ScaleAtLeast65536 R) : CompatibleData T (scaleOfGrowthBound g b) :=
   ⟨fun α β _ _ R b n n' w a w' a' e => h α β R b n n' w a w' a' (eqv_of_le e ((le_ack_iterate2 8 _).trans (g.le R)))⟩
 variable (T) in
 class ZeroDetectedByRelation : Prop where h : ∀ w x, x = 0 ↔ T.r w x 0 ∧ T.r w 0 x
@@ -124,7 +124,7 @@ theorem valuation_bound_of_prod_unit (s : Sc) (n : ℕ) {α : Type} [FiniteCoord
 section
 set_option synthInstance.maxSize 9999
 set_option synthInstance.maxHeartbeats 200000
-variable {R n : ℕ} (b : ContainsSpecialLinear2 R) (l : n ≤ R)
+variable {R n : ℕ} (b : ScaleAtLeast65536 R) (l : n ≤ R)
 example (adjugateTracePairing : valuationEquivalenceExtension) (c : Fin n → Matrix (Fin n) (Fin n) ℤ) (h : ∀ i j k, (c i j k).natAbs ≤ R) :
     valuedInvariant (A 30 R) fun O (x : Fin n → ℂ) => ∀ g : Matrix (Fin n) (Fin n) ℂ, (∀ i j, g i j ∈ O) → g.det ≠ 0 → ∃ t : ℂ, O.valuation t < 1 ∧
       g *ᵥ x = t • x + ∑ i, x i • (fun j => (c i j j : ℂ)) ∧ ¬(g * g - 1).trace = 2 := by

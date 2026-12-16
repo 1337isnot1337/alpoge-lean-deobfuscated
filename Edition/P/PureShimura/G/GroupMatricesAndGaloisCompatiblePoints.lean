@@ -15,9 +15,9 @@ open Matrix PureShimura2.L PureShimura2.MatrixGroup PureShimura2.MatrixGroup.Aux
 open PureShimura2.Lattice3.P hiding affineLineGrading
 open PureShimura2.LinearGroup.SubmoduleModel (intMatrixToRat_mul intMatrixToRat_injective)
 open PureShimura2.LinearGroup (weights5 queryKey adjoint_map_ringHom congr_refl2 sameValueAt_symm sameValueAt_trans sameValueAt_mul2 sameValueAt_of_dvd correspondenceOfDatum inverse_matching_holds roundedWeight_le_scaled)
-open PureShimura2.normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion ContainsSpecialLinear2 criterion_of_coordinate_denominators translateWitt affineLineGrading coprimeLevelSet inSomeLocalChart SubFamily)
+open PureShimura2.normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion IsAdaptedSelfCentralizingSubspace criterion_of_coordinate_denominators translateWitt affineLineGrading coprimeLevelSet inSomeLocalChart SubFamily)
 variable {D : Datum2} {p d M N j e : ℕ} {v : Place2 p} {V : ValuationSubring ℂ} {C : D.ThetaFamilyData} {T : AuxiliaryBounds} {o : TorsionExponents T D} {m : T.termModel} {g g' : T.G}
-  {γ γ' : IntGL D.n} {A : Subgroup T.G} {x x' : T.X} {σ : ℂ ≃+* ℂ} {u : ℕ → SquareMatrix D.n ℤ} {E : SquareMatrix D.n ℂ} {c y y' : Vec2 D.n ℝ} {𝔱 : ShiftedBaseIndex D.n}
+  {γ γ' : IntGL D.n} {A : Subgroup T.G} {x x' : T.X} {σ : ℂ ≃+* ℂ} {u : ℕ → SquareMatrix D.n ℤ} {E : SquareMatrix D.n ℂ} {c y y' : Vec2 D.n ℝ} {𝔱 : RationalSubspace D.n}
 
 theorem mat_mul_eq (h : o.mat g = queryKey γ.1) (k : o.mat g' = queryKey γ'.1) : o.mat (g * g') = queryKey (γ * γ').1 := by rw [map_mul, h, k, ← intMatrixToRat_mul]; rfl
 theorem mat_inv_eq (h : o.mat g = queryKey γ.1) : o.mat g⁻¹ = queryKey γ⁻¹.1 :=
@@ -187,7 +187,7 @@ theorem main_reduction_assembly3 (hIdempotentExists : scaleFactor5.AlgebraicIdem
   have hKeyAtZero := key 0 _ _ _ 0 (base_case inj G t r) (by simpa using absoluteHeight_self D) (by rw [map_one]; exact eqv_refl) fun σ F =>
     f σ (.inl (by simpa using F))
   refine ⟨by simpa using hKeyAtZero, fun δ' ty' => ?_⟩
-  have cc := t1 D _ 𝔱 (projectiveNumerator ▸ one.1 : ContainsSpecialLinear2 D (o.pr x) 𝔱)
+  have cc := t1 D _ 𝔱 (projectiveNumerator ▸ one.1 : IsAdaptedSelfCentralizingSubspace D (o.pr x) 𝔱)
   obtain rfl := (cc.2 p v 3 _ _ _ _ hp hStep16 cc.1 cc.1 ty ty').2 dvd_rfl rfl
   obtain ⟨s, Φ, B⟩ := b 1 I τ (by rwa [one_smul]) (by rwa [one_smul])
   simpa using key 1 s δ Φ _ (by simpa using B) ty.1.choose_spec ty.2.2.1 fun σ F => f σ (.inr ⟨sp, by simpa using F⟩)

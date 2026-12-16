@@ -25,7 +25,7 @@ open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 open PureShimura2.scaleFactor5 (certificateBoxes)
 open PureShimura2.W (CoordinateRankEmbedding)
 open Siegel2.F (coordForm embed2 hSegment)
-variable {D : Datum2} {M w r Δ k : ℕ} {x y : Vec2 D.n ℝ} {V : ShiftedBaseIndex D.n} {z : Vec2 D.n ℝ → Fin r → ℂ} {f F : Vec2 D.n ℝ → ℂ} {g : SquareMatrix D.n ℝ}
+variable {D : Datum2} {M w r Δ k : ℕ} {x y : Vec2 D.n ℝ} {V : RationalSubspace D.n} {z : Vec2 D.n ℝ → Fin r → ℂ} {f F : Vec2 D.n ℝ → ℂ} {g : SquareMatrix D.n ℝ}
   {B : Set (Vec2 D.n ℝ)} {β β' γ : IntGL D.n}
 
 theorem image_eq_of_mem_image_generalPosition (h : D.GeneralPosition2 B x) (g : γ ∈ D.level2 3) (b : β ∈ D.level2 3) (m : act2 γ x ∈ act2 β '' B) : act2 β '' B = act2 γ '' B := by

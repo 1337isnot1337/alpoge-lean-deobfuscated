@@ -12,7 +12,7 @@ noncomputable section
 namespace ZilberPink3.C
 open Siegel2 Matrix Complex Filter Topology
 open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym projective_chart_result_of_embedding heightSubmodule)
-open GrowthBounds (E slotDegree ContainsSpecialLinear2 LevelFunction Place2 TowerZeroBound ComplexDegreeBound ComplexFunction Ext IsSmoothComplexFunction coordFunction)
+open GrowthBounds (E slotDegree ScaleAtLeast65536 LevelFunction Place2 TowerZeroBound ComplexDegreeBound ComplexFunction Ext IsSmoothComplexFunction coordFunction)
 open GrowthBounds.P (sameValueAt HasExpGrowthOnReals scaleChain InputCodeIndex thetaChar ten_pow_eight_le_T firstMomentMatrix logHeight2 twistedBlock hPos13 expDot BoxInputIndex)
 open MixedShimura2 (siegelBlockMatrices tau2 traceOrthogonalCenter PreservesUpper)
 open PfaffianCounting (hasGraphSizeBound Condition HasBoundedPartials)

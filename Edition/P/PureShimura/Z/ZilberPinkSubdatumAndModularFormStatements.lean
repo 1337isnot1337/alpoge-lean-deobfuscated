@@ -20,11 +20,11 @@ def queryKey {n : ℕ} (γ : IntGL n) : SquareMatrix n ℚ := γ.1.map (Int.cast
 section
 variable (D : Datum2)
 def hPolar (y v : Vec2 D.n ℝ) : ℝ := v ⬝ᵥ D.twistedKillingForm y *ᵥ v
-def ContainsSpecialLinear2 : Prop := ∃ ω ∈ boundedIntegralGeneratorData D, ∀ q : ℚ, ω ≠ q • 1
+def HasNonscalarAdjointCommutant : Prop := ∃ ω ∈ boundedIntegralGeneratorData D, ∀ q : ℚ, ω ≠ q • 1
 def hasBoundedFullSymmetricFrame : Prop := ∃ J ∈ D.X, ∃ (E : _) (r : ℕ) (A : Matrix (Fin r) (Fin r) ℤ) (P : Lie.RationalSlTwoFrame D.L J E A ⊤),
   Lie.IsSpecialPoint E ∧ P.IsGaloisCompatible2 ∧ Aᵀ = A ∧ 2 ≤ r
 structure CutOutInWeight2 (y : Vec2 D.n ℝ) (t : Fin 2 → SquareMatrix D.n ℚ) : Prop where
-  chartData2 : isIrreducibleDatum D ∧ ContainsSpecialLinear2 D ∧ hasBoundedFullSymmetricFrame D ∧ y ∈ D.X
+  chartData2 : isIrreducibleDatum D ∧ HasNonscalarAdjointCommutant D ∧ hasBoundedFullSymmetricFrame D ∧ y ∈ D.X
   inv : ∀ i, D.EquivariantBasisChanges D (t i) ∧ t i * t i = 1 ∧ (∀ ω ∈ boundedIntegralGeneratorData D, ω * t i = t i * ω) ∧ reindexRat (t i) y = y
   tr : ∀ v ∈ D.pp y, (∀ i, reindexRat (t i) v = -v) → v = 0
   nd : ∀ i, ∃ P ∈ Submodule.span ℝ (realSquareMatrix '' boundedIntegralGeneratorData D), P ≠ 0 ∧ P * P = P ∧ ∀ W : Submodule ℝ (Vec2 D.n ℝ),
@@ -61,7 +61,7 @@ structure GaussianFiltrationData (y : Vec2 D.n ℝ) (z : SquareMatrix m ℝ) (t 
 end
 def CoordStepRel (D : Datum2) (y : Vec2 D.n ℝ) (t : Fin 2 → SquareMatrix D.n ℚ) : Prop := ∃ m ρ ψ a z e, GaussianFiltrationData (m := m) ρ ψ a y z t e
 def hasBoundedRepresentationData (D : Datum2) : Prop := ∃ y t, CoordStepRel D y t
-def positiveRepresentationTraceBounds : Prop := ∀ D, isIrreducibleDatum D → ContainsSpecialLinear2 D → hasBoundedFullSymmetricFrame D → hasBoundedRepresentationData D
+def positiveRepresentationTraceBounds : Prop := ∀ D, isIrreducibleDatum D → HasNonscalarAdjointCommutant D → hasBoundedFullSymmetricFrame D → hasBoundedRepresentationData D
 
 section
 variable (D : Datum2)
@@ -106,14 +106,14 @@ def LocalApproximation : Prop := forAllPeriodPoints fun c D X => ∀ (Z k : ℕ)
     ∀ x, approxClosure D (1 / k) x y → ‖f x * D.idx5 (EntrywiseAnalyticAt.tensor2 D y) x ^ k / √(EntrywiseAnalyticAt.blockMinGram D y ^ k) - b - ℓ (D.co y x)‖ ≤ 1 / k ^ 3
 def finiteCover : Prop := forAllPeriodPoints fun c D X => ∀ M, 0 < M → 3 ∣ M → ∃ w r, 0 < w ∧ w ≤ (X + M + 2) ^ c ∧ ∃ z : Vec2 D.n ℝ → Fin r → ℂ,
   (∀ i, D.IsAutomorphicForm M w (z · i)) ∧ ∀ k f, D.IsAutomorphicForm M (w * k) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖z y‖ ^ k
-def DerivationFromBoundedRelations : Prop := forAllPeriodPoints fun c D _ => ∀ M w (s : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D + 1) → ℂ), 0 < M → 3 ∣ M → 0 < w → (∀ i, D.IsAutomorphicForm M w (s · i)) →
+def DerivationFromBoundedRelations : Prop := forAllPeriodPoints fun c D _ => ∀ M w (s : Vec2 D.n ℝ → Fin (domainComplexDimension D + 1) → ℂ), 0 < M → 3 ∣ M → 0 < w → (∀ i, D.IsAutomorphicForm M w (s · i)) →
   (∀ k f, D.IsAutomorphicForm M (w * k) f → Int D.X Set.univ k f s) → ∀ k, c * w ≤ k → ∀ y ∈ D.X, ∀ g, D.IsHolomorphicAtIdentity g → ∃ f, D.IsAutomorphicForm M k f ∧ Control D k f ∧
     f y = g y ∧ (∀ v, D.pm D.y₀ *ᵥ v = v → posDef_succ_smul_sub_of_form_le D v f y = posDef_succ_smul_sub_of_form_le D v g y) ∧
     ∀ x ∈ D.X, Siegel2.NonzeroScalarProportional (s x) (s y) → f x = 0 ∨ ∃ γ ∈ D.level2 M, x = act2 γ y
-def holomorphicQuotientIsModular : Prop := ∀ D Γ Y k k' f g φ, isIrreducibleDatum D → ContainsSpecialLinear2 D → GradingRep D Γ Y → coefficientSpace D Γ 1 (k + k') f → coefficientSpace D Γ 1 k' g → (∃ y ∈ D.X, g y ≠ 0) →
+def holomorphicQuotientIsModular : Prop := ∀ D Γ Y k k' f g φ, isIrreducibleDatum D → HasNonscalarAdjointCommutant D → GradingRep D Γ Y → coefficientSpace D Γ 1 (k + k') f → coefficientSpace D Γ 1 k' g → (∃ y ∈ D.X, g y ≠ 0) →
   D.IsHolomorphicAtIdentity φ → (∀ y ∈ D.X, f y = φ y * g y) → coefficientSpace D Γ 1 k φ
 def coordinateDependenceTransfer : Prop := ∀ D₀, isIrreducibleDatum D₀ → ∀ n, ∃ c : ℕ, ∀ D ι X Γ Y k j (f : Fin j → Vec2 D.n ℝ → ℂ), isIrreducibleDatum D → D.n ≤ n → AdmissibleExtension D₀ D ι X X →
-  GradingRep D Γ Y → (∀ i, coefficientSpace D Γ 1 k (f i)) → LinearIndependent ℂ (fun i (y : D.X) => f i y) → j ≤ (X + 2) ^ c * Y * (k + 1) ^ expTwoPiIDeriv D
+  GradingRep D Γ Y → (∀ i, coefficientSpace D Γ 1 k (f i)) → LinearIndependent ℂ (fun i (y : D.X) => f i y) → j ≤ (X + 2) ^ c * Y * (k + 1) ^ domainComplexDimension D
 def boundedSectionSpan : Prop := ∀ w₀, 0 < w₀ → forAllGenerators fun c D X _ _ => ∀ M, 0 < M → 3 ∣ M → ∃ w, w₀ ∣ w ∧ ∀ r (z : Vec2 D.n ℝ → Fin r → ℂ),
   LinearIndependent ℂ (fun i (y : D.X) => z y i) → Span D D.X (D.IsAutomorphicForm M w) z → CoordinateRankEmbedding D M w z ((X + M + 2) ^ c)
 def productValueTransferBound : Prop := ∀ e, ∃ c : ℕ, ∀ (f g : (Fin e → ℂ) → ℂ) (p q : Fin e → ℂ), DifferentiableOn ℂ f (Metric.ball 0 5) →
@@ -163,7 +163,7 @@ def existsGradedFamily : Prop := ForAllLatticeBases CoordStepRel (fun τ : ℕ �
 def boundedHeightBasis : Prop := ForAllLatticeBases CoordStepRel (fun w₀ : ℕ => 0 < w₀) fun c w₀ D X _ t => ∀ M w B, 0 < M → 3 ∣ M → w₀ ∣ w →
   ∃ (r : ℕ) (z : Vec2 D.n ℝ → Fin r → ℂ), LinearIndependent ℂ (fun i (y : D.X) => z y i) ∧ Span D D.X (D.IsAutomorphicForm M w) z ∧
     ∀ l y, HasCompatibleGaloisLift D B (t 0) l → reindexRat l y = y → SubFamily D B y → z y ≠ 0 → HasBoundedRepresentative ((X + M + w + B + 2) ^ c) (z y)
-def thetaFrameFromSpanningSections (S : Scheme2) : Prop := ∀ (D : Datum2) M w r (z : Vec2 D.n ℝ → Fin r → ℂ) Δ A B, ContainsSpecialLinear2 D → CoordinateRankEmbedding D M w z Δ →
+def thetaFrameFromSpanningSections (S : Scheme2) : Prop := ∀ (D : Datum2) M w r (z : Vec2 D.n ℝ → Fin r → ℂ) Δ A B, HasNonscalarAdjointCommutant D → CoordinateRankEmbedding D M w z Δ →
   Span D D.X (D.IsAutomorphicForm M w) z → HolomorphicGrowth D M (2 * w) A → (∀ y ∈ A, D.sd y = 0 ∧ HasBoundedRepresentative B (z y)) → scaledOrbitSet D M w ((S.C D).θ M) z
 def boundedIntegralityClosure : Prop := ∀ (A κ κ' : Type) [Fintype κ] [Fintype κ'] (X : Set A) (B B' : ℝ) (k k' : ℕ) a (b : A → κ → ℂ)
   (c : A → κ' → ℂ), 0 < k' → IntegralBoundedRelation X B k a b → ((∀ i, IntegralBoundedRelation X B' k' (b · i) c) → IntegralBoundedRelation X (B + k * B') (k * k') a c) ∧

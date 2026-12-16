@@ -37,11 +37,11 @@ structure thetaChar (p b : ℕ) (𝒥 : Vec2 D.n ℝ → ℂ) : Prop where
   norm2 : ∃ C > 0, ∀ y ∈ IsTrivialOn D (realSquareMatrix l), ‖𝒥 y‖ ^ 2 * blockMinGram D y ^ p = C * ((τ y).map im).det ^ b
   eqv : ∀ γ ∈ D.level2 3, ∀ δ : Siegel2.SubFamily g, Siegel2.CongruentMod 3 δ.1 1 → queryKey γ * l = l * queryKey γ → (∀ y ∈ IsTrivialOn D (realSquareMatrix l), τ (act2 γ y) = Siegel2.act2 δ.1 (τ y)) →
     ∀ y ∈ IsTrivialOn D (realSquareMatrix l), 𝒥 (act2 γ y) * (Siegel2.den δ.1 (τ y)).det ^ b = D.idx5 (domainActionMatrix D γ) y ^ p * 𝒥 y
-def selectByKeyOrder (B₀ : Frame2 D.L D.y₀) (y : Vec2 D.n ℝ) (S : Matrix (Fin D.n) (Fin (expTwoPiIDeriv D)) ℤ) : ℂ :=
+def selectByKeyOrder (B₀ : Frame2 D.L D.y₀) (y : Vec2 D.n ℝ) (S : Matrix (Fin D.n) (Fin (domainComplexDimension D)) ℤ) : ℂ :=
   Matrix.det ((S.map (Int.cast : ℤ → ℂ))ᵀ * killingMatrix2 D.L ℂ * HasLocalProductExpansion.parameterFiber D B₀ y :)
 def hOrderAux (σ : CoordinateFamily g) (S : Matrix (SymplecticIndex g) (Fin g) ℤ) : ℂ := Matrix.det (periodGraphQuotient σ * S.map (Int.cast : ℤ → ℂ) :)
 def JointCoefficientBound (B₀ : Frame2 D.L D.y₀) (p b : ℕ) (𝒥 : Vec2 D.n ℝ → ℂ) (y : Vec2 D.n ℝ) (T : ℕ) (B : ℝ) : Prop := HasBoundedRepresentative B (Sum.elim
-  (fun S : {S : Matrix (Fin D.n) (Fin (expTwoPiIDeriv D)) ℤ // ∀ j, hPolar D y (frameZeroSet (Sᵀ j)) ≤ T} => 𝒥 y * selectByKeyOrder D B₀ y S ^ p)
+  (fun S : {S : Matrix (Fin D.n) (Fin (domainComplexDimension D)) ℤ // ∀ j, hPolar D y (frameZeroSet (Sᵀ j)) ≤ T} => 𝒥 y * selectByKeyOrder D B₀ y S ^ p)
   fun S : {S : Matrix (SymplecticIndex g) (Fin g) ℤ // ∀ j, |(fun i => (S i j : ℝ)) ⬝ᵥ (J (Fin g) ℝ * hcLe2 (τ y)) *ᵥ fun i => (S i j : ℝ)| ≤ T} =>
     hOrderAux (τ y) S ^ b)
 def SeparatedByPoints (Γ : ℕ → Subgroup (IntGL D.n)) (A : Set (Vec2 D.n ℝ)) (d : ℕ) : Prop := 0 < d ∧ ∀ N, 0 < N → 3 ∣ N → ∀ x ∈ A, ∀ x' ∈ A,
@@ -105,7 +105,7 @@ def denominatorBound : Prop := ∀ e, ∃ c : ℕ, ∀ (A κ : Type) [Fintype κ
 def BoundedDenominatorAssembly : Prop := siegelKernelSpanBound → BoundedSeminormKernelGenerators → denominatorBound
 def HomogeneousQuotientRepresentation : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ (D : Datum2) r τ B q p b 𝒥 Γ Y d, isIrreducibleDatum D → ApproximableFamily (g := g) D 1 r τ B q → thetaChar D 1 τ p b 𝒥 →
   choices g M b → GradingRep D Γ Y → SeparatedByPoints D 1 τ (fun _ => Γ) D.X d → let z := fun y => bound_of_combined_polynomial_families (M * (3 * d)) (τ y)
-  HasSmoothConeCharts D.X z (expTwoPiIDeriv D) ∧ ∀ k f, coefficientSpace D Γ 1 (p * k) f → Int D.X Set.univ (2 * b * k) (fun y => f y / 𝒥 y ^ k) z ∧ ∃ (i : ℕ) (P Q : MvPolynomial _ ℂ),
+  HasSmoothConeCharts D.X z (domainComplexDimension D) ∧ ∀ k f, coefficientSpace D Γ 1 (p * k) f → Int D.X Set.univ (2 * b * k) (fun y => f y / 𝒥 y ^ k) z ∧ ∃ (i : ℕ) (P Q : MvPolynomial _ ℂ),
     P.IsHomogeneous (i + 2 * b * k) ∧ Q.IsHomogeneous i ∧ (∃ y ∈ D.X, eval (z y) Q ≠ 0) ∧
       ∀ y ∈ D.X, f y / 𝒥 y ^ k * eval (z y) Q = eval (z y) P
 def ThetaQuotientCriterionAssembly : Prop := Siegel2.ThetaBaseExistence → FrobeniusChoiceStatement → Siegel2.ThetaAlgebraicityFromTorsion → Siegel2.LocalFinitenessAndTranslateLifting → PeriodMapProperties → CongruenceLiftOfLevel → BoundedPolynomialForIntegrality → DenseGenericProjection → HomogeneousQuotientRepresentation
@@ -117,7 +117,7 @@ def IntegralBasisChange (l : SquareMatrix D.n ℚ) (k : ℕ) : Prop := ∃ m ≤
   Span D (IsTrivialOn D (realSquareMatrix l)) (coefficientSpace D Γ l (p * k)) φ ∧ ∀ T y, reindexRat l y = y → SubFamily D T y →
     HasBoundedRepresentative ((B + T + k + 2) ^ c) (Sum.elim (fun i => totalVariationDistance D τ M b 𝒥 y i ^ k) (φ y))
 end
-def existsAdmissibleThetaChoice : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ D₀ n q p b c₁, isIrreducibleDatum D₀ → ContainsSpecialLinear2 D₀ → 0 < b → choices g M b → ∃ c : ℕ, ∀ D ι r τ B 𝒥 Γ d k,
+def existsAdmissibleThetaChoice : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ D₀ n q p b c₁, isIrreducibleDatum D₀ → HasNonscalarAdjointCommutant D₀ → 0 < b → choices g M b → ∃ c : ℕ, ∀ D ι r τ B 𝒥 Γ d k,
   isIrreducibleDatum D → D.n ≤ n → AdmissibleExtension D₀ D ι B B → ApproximableFamily (g := g) D 1 r τ B q → thetaChar D 1 τ p b 𝒥 → GradingRep D Γ B → d ≤ B →
   SeparatedByPoints D 1 τ (fun _ => Γ) D.X d → TransformationBound D τ M p b 𝒥 Γ B c₁ → IntegralBasisChange D τ M p b 𝒥 Γ B c 1 k
 def ThetaSpanAssembly : Prop := Siegel2.ThetaBaseExistence → FrobeniusChoiceStatement → boundedCoordinateWitness → thetaHeightFromCommutingMatrices → PeriodMapProperties → CongruenceLiftOfLevel → BoundedPolynomialForIntegrality → HomogeneousQuotientRepresentation → denominatorBound → coordinateDependenceTransfer → holomorphicQuotientIsModular → vanishingAtSmallPointsCriterion → siegelKernelSpanBound → existsAdmissibleThetaChoice

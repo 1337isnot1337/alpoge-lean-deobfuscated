@@ -39,7 +39,7 @@ def transferAcrossDomain : Prop := ∀ n (L : LieLattice2 n), ∀ J ∈ periodPo
   (HasComponentBounds L J' Γ c → HasComponentBounds L J Γ c)) ∧ ∀ M R r (θ' : Fin r → Frame2 L J' → ℂ) ζ c k, ImportedModel L J' θ' M R ζ → UniformCoordinateBounds L J' θ' M ζ c k →
     ∃ θ : Fin r → Frame2 L J → ℂ, ImportedModel L J θ M R ζ ∧ UniformCoordinateBounds L J θ M ζ c k
 structure ReductionInputs : Prop where
-  inducedMap : StrongGrowth F ∧ ∀ R, ContainsSpecialLinear2 R → F R ≤ ack 18 R
+  inducedMap : StrongGrowth F ∧ ∀ R, ScaleAtLeast65536 R → F R ≤ ack 18 R
   hFinMod : existsAdmissibleThetaChoice hFirstFamily
   hyPos : approxPoint F
   chartData2 : ArithmeticFormBounds F

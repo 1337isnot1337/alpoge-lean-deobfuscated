@@ -16,7 +16,7 @@ namespace PureShimura2.hEAux7.ComplexRootDecomposition
 open Matrix Finset Complex PureShimura2.L PureShimura2.LT PureShimura2.GeometricPointStabilizers.R HeightsFromUniform LiftedCellExistence PureShimura2.E.Estimates31
 open hPowDiv2 (hMem8)
 open GeometricPointStabilizers (toFamily2 hScaledBound TorusDecompositionFacts uniformPointStabilizerBound)
-variable {D : Datum2} {U : ShiftedBaseIndex D.n} {t : Vec2 D.n ℤ} {a : Vec2 D.n ℚ}
+variable {D : Datum2} {U : RationalSubspace D.n} {t : Vec2 D.n ℤ} {a : Vec2 D.n ℚ}
 set_option maxHeartbeats 800000 in
 theorem central_idempotent_data_of_inputs [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.T.HasSizeBound Datum2] [hzPrimeBound] (ty : TorusDecompositionFacts) (el : PureShimura2.GeometricPointStabilizers.T.uniformPointStabilizerBound) (pl : BoundedSplitPrimeForPairs) : PureShimura2.hEAux7.T.centralIdempotentDataStatement := by
   intro D
@@ -62,7 +62,7 @@ theorem central_idempotent_data_of_inputs [PureShimuraBounds2.T.Sc] [PureShimura
         change hMem8 ω * ad D.L ℂ (hLowBound3 _ b) = ad D.L ℂ (hLowBound3 _ b) * hMem8 ω
         rw [ad_ratToComplex]; exact (complexMatrix_mul _ _).symm.trans ((congrArg hMem8 (m b)).trans (complexMatrix_mul _ _))) (mem_rationalSpan_iff_forall_functional.2 fun _ => trivial)
   have hAdCommutesEps : ∀ a b, monoElt D.L a (ε *ᵥ b) = ε *ᵥ monoElt D.L a b := fun a b => by rw [monoElt, monoElt, mulVec_mulVec, mulVec_mulVec, hEpsMemCentralizer]
-  have hEpsPreservesBlock : ∀ V : ShiftedBaseIndex D.n, (∀ ω ∈ W.boundedIntegralGeneratorData D, ∀ a ∈ V, ω *ᵥ a ∈ V) → ∀ a ∈ degreeBlock V, ε *ᵥ a ∈ degreeBlock V := fun V k a m =>
+  have hEpsPreservesBlock : ∀ V : RationalSubspace D.n, (∀ ω ∈ W.boundedIntegralGeneratorData D, ∀ a ∈ V, ω *ᵥ a ∈ V) → ∀ a ∈ degreeBlock V, ε *ᵥ a ∈ degreeBlock V := fun V k a m =>
     hEpsMemOfContainsMatrices ((degreeBlock V).comap ((mulVecBilin ℂ ℂ).flip a)) fun ω o => conj_mem_degreeBlock (fun b u => complexMatrix_mulVec_ratToComplex ω b ▸ mem_degreeBlock2 (k ω o b u)) a m
   have hEpsPreservesTBlock : ∀ a ∈ degreeBlock 𝔱, ε *ᵥ a ∈ degreeBlock 𝔱 := fun a m => hMemT3 R fun b k => by rw [hAdCommutesEps, monoElt, (R.norm_charpoly_root_le b k).1 a m, mulVec_zero]
   have hOmegaBound := hEpsPreservesBlock _ fun ω o => commutant_preserves_span (U := U) (mem_centralizer_iff3.2 o)

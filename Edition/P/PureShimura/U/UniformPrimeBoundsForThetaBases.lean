@@ -245,7 +245,7 @@ end PureShimura2.LatticeModel.Witness
 namespace PureShimura2.LatticeModel.Witness
 open Matrix TriBits IsLocalRing
 open Transfer4 (WeightedLieData)
-theorem exists_bound_of_groundRelation {ℱ : ℕ → ℕ} (hGround6 : PureShimuraBounds2.MonotoneWithAckermannLowerBound ℱ) {n l R₀ : ℕ} {H : WeightedLieData n l} (σ : FiniteGrowthAlgebra.Std H) (B : PureShimuraBounds2.ContainsSpecialLinear2 R₀) (s₀ : PureShimuraBounds2.FiniteGrowthAlgebra.Sc R₀ H.L) :
+theorem exists_bound_of_groundRelation {ℱ : ℕ → ℕ} (hGround6 : PureShimuraBounds2.MonotoneWithAckermannLowerBound ℱ) {n l R₀ : ℕ} {H : WeightedLieData n l} (σ : FiniteGrowthAlgebra.Std H) (B : PureShimuraBounds2.ScaleAtLeast65536 R₀) (s₀ : PureShimuraBounds2.FiniteGrowthAlgebra.Sc R₀ H.L) :
     ∃ c ≤ 2 * ℱ R₀, hgLe2 H c := by
   obtain ⟨c, _, -, h⟩ := PureShimuraBounds2.FiniteGrowthAlgebra.exists_factorial_unit_bound (σ := σ) (s := s₀) (h := PureShimuraBounds2.FiniteGrowthAlgebra.ninety_nine_le_of_large B)
   have := PureShimuraBounds2.FiniteGrowthAlgebra.power_scale_le_growth (k := 3) hGround6 B

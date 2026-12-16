@@ -14,13 +14,13 @@ open Matrix PureShimura2.L PureShimura2.Lie Complex
 open PureShimura2.LieFrameReduction (IsRootOfBoundedPoly weights5 IsIntegralMatrix2 degree4 blockProjectionMatrix totalVariationDistance HasLocalProductExpansion fiberTranslationCentralizer IsAdmissibleConjugator logT TrivialAnticommutant firstCoordsSubmodule)
 open PureShimura2.W (reindexRat realSquareMatrix boundedIntegralGeneratorData)
 open PureShimura2.hPowDiv2 (hMem8)
-open PureShimuraBounds2 (ContainsSpecialLinear2 ReducedFourVertexData flagWeightsSatisfy)
+open PureShimuraBounds2 (ScaleAtLeast65536 ReducedFourVertexData flagWeightsSatisfy)
 open PureShimuraBounds2.LatticeExpressionJoinBound (IsIrreducibleClosed BoundedRepresentation GaloisAnnihilatorHeightBound frameCoordinateAndSubspaceBounds BoundedSubdatumBasis BoundedSubdatumReduction DominatesIterates height_bound_map height_bound_sum_mul height_bound_sub vector_height_bound_mul_vec b2 large_growth_iterate up bounded_datum_mono bounded_datum_iff_lattice_and_point)
 
 section
 variable {n r : ℕ} {L : LieLattice2 n} {E : IntermediateField ℚ ℂ} {A : Matrix (Fin r) (Fin r) ℤ}
 theorem IsSplitGadget.toNormedData {e f : Fin r → Vec2 n ℂ} {c : Fin r → ℂ} (t : IsSplitGadget L E A e f c) (cm : IsSpecialPoint E) (isActiveSlot : eligible A ∧ 0 < r) (F : GaloisCompatibility L E e f)
-    {J : Vec2 n ℝ} {μ : IsIntegralAutomorph → Fin r → ℤ} (h : ∀ σ i, B L (permutationTags J) (S σ (e i)) = (I * μ σ i) • S σ (e i)) {U : ShiftedBaseIndex n}
+    {J : Vec2 n ℝ} {μ : IsIntegralAutomorph → Fin r → ℤ} (h : ∀ σ i, B L (permutationTags J) (S σ (e i)) = (I * μ σ i) • S σ (e i)) {U : RationalSubspace n}
     (s : Lie.Sub L (degreeBlock U)) (m : ∀ σ i, S σ (e i) ∈ degreeBlock U) (g : ∀ W, (∀ σ, ∀ x ∈ generatedLieSubmodule L e f, S σ x ∈ W) → degreeBlock U ≤ W) :
     ∃ P : RationalSlTwoFrame L J E A U, P.IsGaloisCompatible2 ∧ P.μ = μ ∧ P.e = e ∧ P.f = f := by
   refine ⟨⟨e, f, c, μ, isActiveSlot, fun i => ⟨t.e0 i, fun k => ⟨t.hMemSmul i k, t.hMem54 i k⟩, t.isFormula_set_eq i⟩, fun i j =>
@@ -40,7 +40,7 @@ end
 variable {D : Datum2} {J : Vec2 D.n ℝ} {E : IntermediateField ℚ ℂ} {ι : Type} [Fintype ι] [DecidableEq ι] {h : ι → ℂ} {ν : IsIntegralAutomorph → ι → ℤ}
   {𝔪 subspace3 : Submodule ℂ (weights5 ι)} {ρ : Vec2 D.n ℂ →ₗ[ℂ] weights5 ι} {Φ G : ℕ → ℕ} {N : ℕ}
 section
-variable (R : IsRootOfBoundedPoly D J E h ν 𝔪 ρ) (ln : GaloisAnnihilatorHeightBound Φ) (b₀ : ContainsSpecialLinear2 N) (c₀ : D.n ≤ N) (s₀ : ∀ k, PureShimuraBounds2.LatticeExpressionJoinBound.Condition N (ρ (Pi.single k 1)))
+variable (R : IsRootOfBoundedPoly D J E h ν 𝔪 ρ) (ln : GaloisAnnihilatorHeightBound Φ) (b₀ : ScaleAtLeast65536 N) (c₀ : D.n ≤ N) (s₀ : ∀ k, PureShimuraBounds2.LatticeExpressionJoinBound.Condition N (ρ (Pi.single k 1)))
 include R ln b₀ c₀ s₀
 theorem irreducible_closed_of_block {x : Vec2 D.n ℂ} (a : x ∈ HasCompatibleGaloisLift E ρ) (v : PureShimuraBounds2.LatticeExpressionJoinBound.Condition N (ρ x)) : IsIrreducibleClosed (Φ N) x := by
   let M : Matrix ({σ : IsIntegralAutomorph // σ = .refl ℂ ∨ ¬ Place2 E σ (.refl ℂ)} × ι × ι) (Fin D.n) ℂ :=
@@ -62,7 +62,7 @@ theorem irreducible_closed_of_block {x : Vec2 D.n ℂ} (a : x ∈ HasCompatibleG
   have k : ∀ σ : IsIntegralAutomorph, σ = .refl ℂ ∨ ¬ Place2 E σ (.refl ℂ) → ρ (S σ y) = ρ (S σ x) := fun σ p => Matrix.ext fun i j =>
     σ.symm.injective ((e y (⟨σ, p⟩, i, j)).symm.trans ((congrFun u _).trans (e x _)))
   exact injOn_galoisKernelMeet R (mem_galoisKernelMeet_iff.2 fun σ => (em _).imp_right fun p => (k σ (.inr p)).trans ((mem_galoisKernelMeet_iff.1 a σ).resolve_left p)) a (k _ (.inl rfl)) ▸ t
-theorem exists_bounded_split_gadget (a2 : Siegel2.F.GaloisTransitivity) (le : subspace3 ≤ 𝔪) {N₀ : ℕ} (hLevel24 : BoundedRepresentation N₀ E h ν subspace3) (l : N₀ ≤ N) : ∃ (V : ShiftedBaseIndex D.n) (r : ℕ) (A : Matrix (Fin r) (Fin r) ℤ) (P : RationalSlTwoFrame D.L J E A V), P.IsGaloisCompatible2 ∧ Aᵀ = A ∧ 2 ≤ r ∧
+theorem exists_bounded_split_gadget (a2 : Siegel2.F.GaloisTransitivity) (le : subspace3 ≤ 𝔪) {N₀ : ℕ} (hLevel24 : BoundedRepresentation N₀ E h ν subspace3) (l : N₀ ≤ N) : ∃ (V : RationalSubspace D.n) (r : ℕ) (A : Matrix (Fin r) (Fin r) ℤ) (P : RationalSlTwoFrame D.L J E A V), P.IsGaloisCompatible2 ∧ Aᵀ = A ∧ 2 ≤ r ∧
     (∃ σ, P.μ σ ≠ 0) ∧ (∀ v, v ∈ degreeBlock V ↔ ∀ σ, ρ (S σ v) ∈ subspace3) ∧ (∀ x ∈ HasCompatibleGaloisLift E ρ, ρ x ∈ subspace3 → x ∈ degreeBlock V) ∧
       ∀ i, IsIrreducibleClosed (Φ N) (P.e i) ∧ IsIrreducibleClosed (Φ N) (P.f i) := by
   have cm := R.mem.2.1
@@ -111,11 +111,11 @@ theorem exists_bounded_split_gadget (a2 : Siegel2.F.GaloisTransitivity) (le : su
     ⟨irreducible_closed_of_block R ln b₀ c₀ s₀ (x1 i) (scaled_C_zero_add_beta_le_C_zero_aux i ▸ (hRegular i).mono l), irreducible_closed_of_block R ln b₀ c₀ s₀ (theta_mem_projective_cone i) (y2 i ▸ fun p q => (hRegular i).mono l q p)⟩⟩
 end
 
-def IsRelated (J : Vec2 D.n ℝ) (V : ShiftedBaseIndex D.n) (H : Datum2) (α : Matrix (Fin D.n) (Fin H.n) ℚ) : Prop := ad D.L ℝ (J - realMatrix α *ᵥ H.y₀) * realMatrix α = 0 ∧
+def IsRelated (J : Vec2 D.n ℝ) (V : RationalSubspace D.n) (H : Datum2) (α : Matrix (Fin D.n) (Fin H.n) ℚ) : Prop := ad D.L ℝ (J - realMatrix α *ᵥ H.y₀) * realMatrix α = 0 ∧
   Function.Injective (hMem8 α).mulVec ∧ (∀ x y, hMem8 α *ᵥ B H.L x y = B D.L (hMem8 α *ᵥ x) (hMem8 α *ᵥ y)) ∧
     (∀ y, hMem8 α *ᵥ B H.L (permutationTags H.y₀) y = B D.L (permutationTags J) (hMem8 α *ᵥ y)) ∧ ∀ v, v ∈ degreeBlock V ↔ ∃ x, hMem8 α *ᵥ x = v
 section
-variable {V : ShiftedBaseIndex D.n} {H H' : Datum2} {α : Matrix (Fin D.n) (Fin H.n) ℚ}
+variable {V : RationalSubspace D.n} {H H' : Datum2} {α : Matrix (Fin D.n) (Fin H.n) ℚ}
 theorem integral_cast_maps_eq {n m : ℕ} (φ : Matrix (Fin n) (Fin m) ℤ) : intToComplex φ = hMem8 (φ.map Int.cast) ∧ graphPoint φ = realMatrix (φ.map Int.cast) :=
   ⟨Matrix.ext fun _ _ => (Rat.cast_intCast _).symm, Matrix.ext fun _ _ => (Rat.cast_intCast _).symm⟩
 theorem exists_related {r A} (hIndexJ : J ∈ periodPoints2 D.L) (P : RationalSlTwoFrame D.L J E (r := r) A V) : ∃ H α, IsRelated J V H α := by

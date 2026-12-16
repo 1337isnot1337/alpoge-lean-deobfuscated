@@ -45,7 +45,7 @@ theorem _root_.PureShimuraBounds2.EffectiveStabilizerBounds.bound_of_galois_inpu
     have := Real.log_le_self (Nat.cast_nonneg d.natAbs)
     have := Real.log_le_self (Nat.cast_nonneg r)
     exact h.trans ((pow_le_pow_left₀ (by positivity) (by push_cast; linarith) cP).trans_eq (Nat.cast_pow _ _).symm)
-  have fx : ∀ {z} {V : ShiftedBaseIndex D.n} {σ u}, (∀ a ∈ V, IsKilledByAd D z a) → (S.C D).GaloisCompatibleData σ z z u → IsTrivialModOnSubspace V u := fun h m N p a v i =>
+  have fx : ∀ {z} {V : RationalSubspace D.n} {σ u}, (∀ a ∈ V, IsKilledByAd D z a) → (S.C D).GaloisCompatibleData σ z z u → IsTrivialModOnSubspace V u := fun h m N p a v i =>
     t1 D _ _ _ _ m a (h _ v) N i p
   have pair : ∀ W r : ℕ, X ≤ W → r ≤ W → 0 < r → 3 ∣ r → ∃ q N, q.Coprime r ∧ N + q ≤ W ^ c₃ ∧ HasIntegralScaling ψ q N := fun W r hWidthBound periodVector3 hRPos hThreeDvdR => by
     obtain ⟨cube_apply_eq_zero, hScaleLe4, hScaleSpec, hInitialBound⟩ := x0 W hWidthBound

@@ -11,7 +11,7 @@ noncomputable section
 namespace ZilberPink3.H
 open Matrix Complex Siegel2 MixedShimura2 Filter Topology
 open MvPolynomial (aeval eval X)
-open GrowthBounds (ContainsSpecialLinear2 E slotDegree)
+open GrowthBounds (ScaleAtLeast65536 E slotDegree)
 open MixedShimura2.Special2 (analyticCurvesStayInSpecial weights5 mul_le_shifted_ack_pow)
 open MixedShimura2.Special2.ResidueBox
 
@@ -31,7 +31,7 @@ theorem boundedDyadic_of_intPoly {σ : Type} {P : MvPolynomial σ ℤ} {N : ℕ}
   rw [map_mul, map_pow, map_ofNat, norm_mul, norm_pow, Complex.norm_ofNat, show (4 : ℝ) = 2 * 2 by norm_num, mul_pow, mul_assoc]
   exact mul_le_mul_of_nonneg_left (h t ρ h1 h2) (by positivity)⟩
 
-theorem exists_invariant_monomials (hPullCompat : MumfordTateAlgebraStatement) {g r M : ℕ} {𝔲 : MixedShimura2.Sub r} (D : AsympMonotone g r M 𝔲) {R : ℕ} (hR : ContainsSpecialLinear2 R) (hD : HasBoundedPresentation D R) {μ : ℕ}
+theorem exists_invariant_monomials (hPullCompat : MumfordTateAlgebraStatement) {g r M : ℕ} {𝔲 : MixedShimura2.Sub r} (D : AsympMonotone g r M 𝔲) {R : ℕ} (hR : ScaleAtLeast65536 R) (hD : HasBoundedPresentation D R) {μ : ℕ}
     (𝒢 : Set (MvPolynomial (Fin μ ⊕ Fin D.n) ℤ)) (c₀ : UpperIndex r → LayeredIndex g M) (hGenerate3 : RankPresentation R 𝒢) :
     ∃ e : Fin D.n → UpperIndex r → ℤ, (∀ i, IsBalancedRelation 𝔲 (e i) ∧ ∀ o, (e i o).natAbs ≤ R) ∧
     ∀ a : Fin μ → ℂ, ∀ T ∈ StepFiber (siegelBlockMatrices g r) D.θ 𝒢 a, (∀ o, MixedShimura2.co M T (o, c₀ o) ≠ 0) → ∀ (Δ : CoordinateFamily (g + r)) (S : CoordinateFamily r),

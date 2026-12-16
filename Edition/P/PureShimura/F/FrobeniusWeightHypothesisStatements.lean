@@ -18,7 +18,7 @@ open Top (TriBits)
 open LatticeModel (isAdmissibleTorusPoint isFixedTorusConjugate)
 
 variable (D : Datum2)
-def SeparatedByPoints (𝔱 : ShiftedBaseIndex D.n) (δ₀ : SquareMatrix D.n ℚ) : Prop := isFixedTorusConjugate D 𝔱 δ₀ ∧ (∀ a, δ₀ *ᵥ a = a → a ∈ 𝔱) ∧ (minpoly ℚ δ₀).Separable ∧
+def SeparatedByPoints (𝔱 : RationalSubspace D.n) (δ₀ : SquareMatrix D.n ℚ) : Prop := isFixedTorusConjugate D 𝔱 δ₀ ∧ (∀ a, δ₀ *ᵥ a = a → a ∈ 𝔱) ∧ (minpoly ℚ δ₀).Separable ∧
   D.n ≤ (minpoly ℚ δ₀).natDegree - 1 + Module.finrank ℚ 𝔱
 variable {D}
 def TorsionReductionRigidity : Prop := ∀ (D : Datum2) 𝔱 x, isAdmissibleTorusPoint D 𝔱 x → ∃ δ₀, SeparatedByPoints D 𝔱 δ₀ ∧ (∀ δ, isFixedTorusConjugate D 𝔱 δ → ∃ P : ℚ[X], δ = aeval δ₀ P) ∧

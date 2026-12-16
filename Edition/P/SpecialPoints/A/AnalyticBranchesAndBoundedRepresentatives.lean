@@ -70,7 +70,7 @@ theorem exists_common_evaluation_basis2 : BoundedRelatedRepresentativeProperty :
     cases e : Nat.find ex with
     | zero => exact ⟨0, finZeroElim, finZeroElim⟩
     | succ s => simpa using Nat.find_min ex (e ▸ s.lt_succ_self)
-  have hRadiusSpec : ContainsSpecialLinear2 (A 1 R) := Setup6.hundred_le_lam b
+  have hRadiusSpec : ScaleAtLeast65536 (A 1 R) := Setup6.hundred_le_lam b
   have up : ∀ j, R ≤ A j R := fun j => K.P.le_ack_iterate2 j R
   have c0 : ∀ r, lexKey ℂ Unit ≤ r := fun r => by simp [lexKey, FiniteCoords.ι]
   have c1 : lexKey ℂ (σ → ℂ) ≤ R := by simpa [lexKey, FiniteCoords.ι] using n

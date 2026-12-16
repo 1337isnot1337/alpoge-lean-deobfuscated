@@ -45,7 +45,7 @@ theorem norm_weight_le {y : Vec2 n ℂ} {t ρ} (h : ConjugateToCartanPlusPositiv
   refine (norm_sum_le _ _).trans (hSumLe _ _ (by positivity) fun i => ?_)
   rw [Matrix.smul_apply, norm_smul, r, map_apply, Complex.norm_intCast]
   exact mul_le_mul_of_nonneg_left (by exact_mod_cast s.2 i k j) hRhoNonneg
-theorem invariant_poly_coeff_bounds (b : ContainsSpecialLinear2 R) {Ψ : MvPolynomial (Option (Fin l)) (MvPolynomial (Fin n) ℤ)} (ex : ∀ y : Vec2 n ℂ, ∃ t, ConjugateToCartanPlusPositive H y t)
+theorem invariant_poly_coeff_bounds (b : ScaleAtLeast65536 R) {Ψ : MvPolynomial (Option (Fin l)) (MvPolynomial (Fin n) ℤ)} (ex : ∀ y : Vec2 n ℂ, ∃ t, ConjugateToCartanPlusPositive H y t)
     (key : ∀ (y : Vec2 n ℂ) t, ConjugateToCartanPlusPositive H y t → MvPolynomial.map (eval₂Hom (Int.castRingHom ℂ) y) Ψ = weylOrbitPolynomial (σ.weylGroup_finite (Λ := ⊤)).toFinset t) :
     ∀ Q ∈ Ψ.coeffs, Q.totalDegree ≤ PowerOfTwoConstraints R 3 ∧ ∀ m, |Q.coeff m| ≤ PowerOfTwoConstraints R 3 := fun Q u => by
   obtain ⟨m, -, rfl⟩ := mem_coeffs_iff.1 u

@@ -95,7 +95,7 @@ theorem valuation_conj_le_inv_of_isIntegral (h : IsIntegral ℤ (q * u)) : v.ν 
 theorem bounded_map_of_denominator {a b : Type} {A : Matrix a b ℂ} (h : IsIntegralWithDenom q A) : RationalPeriodMap v (v.ν q)⁻¹ (A.map σ) := fun i j => valuation_conj_le_inv_of_isIntegral v pl q0 σ (h i j)
 theorem one_le_inv_valuation_natCast : 1 ≤ (v.ν q)⁻¹ := by simpa using valuation_conj_le_inv_of_isIntegral v pl q0 (.refl ℂ) (u := 1) (by simpa using isIntegral_natCast q)
 end
-theorem tor (pl : BoundedSplitPrimeForPairs) {D : Datum2} {x : Vec2 D.n ℝ} {𝔱 : ShiftedBaseIndex D.n} {δ : SquareMatrix D.n ℚ} {R : RootDecomposition D.L (degreeBlock 𝔱)} {L : ComplexSubfield} {q q₁ c : ℕ}
+theorem tor (pl : BoundedSplitPrimeForPairs) {D : Datum2} {x : Vec2 D.n ℝ} {𝔱 : RationalSubspace D.n} {δ : SquareMatrix D.n ℚ} {R : RootDecomposition D.L (degreeBlock 𝔱)} {L : ComplexSubfield} {q q₁ c : ℕ}
     (mem_roots_map_of_eval_eq_zero : firstRadius x δ R L q) (d : q ∣ q₁) (q0 : 0 < q₁) {a : Vec2 D.n ℂ} (h : a ∈ degreeBlock 𝔱)
     (z : residualTerm2 D.L c a) : ∃ g : ℂ → SquareMatrix D.n ℂ, ∀ u, u ≠ 0 → FiniteCoords D.L a u (g u) ∧ (∀ s ∈ degreeBlock 𝔱, g u *ᵥ s = s) ∧
       (∃ k ∈ G D.L ℂ, k.1 = g u ∧ k⁻¹.1 = g u⁻¹) ∧ ((∃ k : _ → ℤ, g u = 1 + ∑ j, (u ^ k j - 1) • R.π j) ∧ ∀ F, shift_invariant_of_le F →

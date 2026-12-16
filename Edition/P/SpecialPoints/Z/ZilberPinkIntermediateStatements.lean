@@ -35,9 +35,9 @@ def HasAuxiliaryAnalyticFunction [Fintype κ] {ι : Type} (J : ι → κ) : Prop
     ∀ β, coefficientSpace η I β (η ∘ I) → β (η ∘ I) = η → Ξ β (η ∘ I) ≠ 0
 end
 def ForAllFrameReductions (P : ∀ {s : ℕ} {κ : Type} [Fintype κ], (κ → ℂ) → (Fin s → κ) → ℕ → Prop) : Prop :=
-  ∀ (s : ℕ) (κ : Type) [Fintype κ] (η : κ → ℂ) (I : Fin s → κ) (R : ℕ), ContainsSpecialLinear2 R → Fintype.card κ ≤ R → FrameReduction R η I → P η I R
+  ∀ (s : ℕ) (κ : Type) [Fintype κ] (η : κ → ℂ) (I : Fin s → κ) (R : ℕ), ScaleAtLeast65536 R → Fintype.card κ ≤ R → FrameReduction R η I → P η I R
 
-def PeriodCoordinatesSatisfyDomain : Prop := ∀ (κ : Type) [Fintype κ] (x : κ → ℂ) (f : ℕ → ℕ) (R : ℕ), ContainsSpecialLinear2 R → (∀ j, IsAlgebraic ℚ (x j)) → (∀ n, A 1 n ≤ f n) →
+def PeriodCoordinatesSatisfyDomain : Prop := ∀ (κ : Type) [Fintype κ] (x : κ → ℂ) (f : ℕ → ℕ) (R : ℕ), ScaleAtLeast65536 R → (∀ j, IsAlgebraic ℚ (x j)) → (∀ n, A 1 n ≤ f n) →
   ∃ i ≤ 2 ^ Fintype.card κ, ∃ (s : ℕ) (I : Fin s → κ) (η : κ → ℂ), FrameReduction (A 1 (f^[i] R)) η I ∧ x ∈ combinedVector η ∧ Indep (x ∘ I) (f^[i + 1] R)
 def PolynomialBezoutPreparation : Prop := ForAllFrameReductions fun η I R => ∀ z : ℂ, firstRadius ℂ R η z → HasBoundedSimpleRootRelation (A 5 R) (η ∘ I) z
 def FrameProjectionLifting : Prop := ForAllFrameReductions fun {s κ} _ η I R => ∀ (ι : Type) [Fintype ι] (π : ι → κ) (I' : Fin s → ι), π ∘ I' = I →
@@ -56,11 +56,11 @@ def UniformIntegralityDenominator : Prop := ForAllFrameReductions fun {_ κ} _ �
   (∀ t, productCoeff R (g t) ∧ ∃ Q, MonicRelationForRatio η (a * g t) b (S t) Q) → ∃ a' b', productCoeff (A 40 R) a' ∧ productCoeff (A 40 R) b' ∧ a' * b' ∉ definingIdealOver AlgNumbers η ∧
     ∀ t, ∃ Q, MonicRelationForRatio η (a' * g t) b' (S t) Q ∧ Q.natDegree ≤ A 40 R ∧ ∀ i, productCoeff (A 40 R) (Q.coeff i)
 def uniformTraceDescentCondition : Prop := ∀ (k : ComplexSubfield) (σ : Type) [Fintype σ] (R : ℕ) (Q : Polynomial (MvPolynomial σ ℂ)) (v : AbsoluteValue k ℝ) (s : ℝ)
-  (y : σ → k) (ω : k), ContainsSpecialLinear2 R → Fintype.card σ ≤ R → (∀ z : ℂ, flagWeightsSatisfy R z → z ∈ k) → Q.Monic → Q.natDegree ≤ R → (∀ i, productCoeff R (Q.coeff i)) →
+  (y : σ → k) (ω : k), ScaleAtLeast65536 R → Fintype.card σ ≤ R → (∀ z : ℂ, flagWeightsSatisfy R z → z ∈ k) → Q.Monic → Q.natDegree ≤ R → (∀ i, productCoeff R (Q.coeff i)) →
   0 ≤ s → (∀ p q, v (p + q) ≤ Real.exp s * max (v p) (v q)) → (∀ j, v (y j) ≤ 1) → Q.eval₂ (eval fun j => (y j : ℂ)) ω = 0 →
     v (R.factorial * ω) ≤ Real.exp (A 1 R * s)
 def DerivationClosureBounds : Prop := ∀ (K κ : Type) [Field K] [CharZero K] [Fintype κ] (s R : ℕ) (δ : Fin s → Derivation ℚ K K) (e : κ → K) (I : Fin s → κ),
-  ContainsSpecialLinear2 R → Fintype.card κ ≤ R → IsNoetherNormal.HasLocalProductExpansion δ (Set.range e ∪ Set.range e⁻¹) (e ∘ I) → (∀ j, HasBoundedSimpleRootRelation R (e ∘ I) (e j)) → ∀ n ≤ R,
+  ScaleAtLeast65536 R → Fintype.card κ ≤ R → IsNoetherNormal.HasLocalProductExpansion δ (Set.range e ∪ Set.range e⁻¹) (e ∘ I) → (∀ j, HasBoundedSimpleRootRelation R (e ∘ I) (e j)) → ∀ n ≤ R,
   let L := IsNoetherNormal.BoxOutputIndex δ (Set.range e ∪ Set.range e⁻¹) n
   L.ncard ≤ A 1 R ∧ ∀ q ∈ L, ∃ a b : MvPolynomial κ ℤ, productCoeff (A 1 R) a ∧ productCoeff (A 1 R) b ∧ aeval e b ≠ 0 ∧ q * aeval e b = aeval e a
 def AuxiliaryHeightSublinear : Prop := ForAllFrameReductions fun {_ κ} _ η I R => ∀ (ι : Type) [Fintype ι] (J : ι → κ) (k : ComplexSubfield) [NumberField k] (y : κ → k),
@@ -91,7 +91,7 @@ structure AdmissibleLevelData (b M : ℕ) {a : ℕ} (𝒜 : Fin (a + 1) → Squa
   sz : M + a + C.r M + C.r 3 + D.n ≤ b ∧ flagWeightsSatisfy b (C.ζ M) ∧ flagWeightsSatisfy b (C.ζ 3)
   logDetDefect : (∀ i, coeffBound2 b (IsThetaCorrespondencePair C M 3 (𝒜 i))) ∧ ∀ γ ∈ D.level2 3, coeffBound2 b (IsThetaCorrespondencePair C M M (castMap2 γ))
 structure BoundedData (c : ThetaCoordinateChange D) (F : ℕ → ℕ) (R : ℕ) : Prop where
-  sz : ContainsSpecialLinear2 R ∧ D.n + C.r 3 ≤ R ∧ ∃ k ≤ R, ∀ i, D.IsAutomorphicForm 3 k fun y => C.θ 3 y i
+  sz : ScaleAtLeast65536 R ∧ D.n + C.r 3 ≤ R ∧ ∃ k ≤ R, ∀ i, D.IsAutomorphicForm 3 k fun y => C.θ 3 y i
   con : ∀ y ∈ D.X, 1 ≤ R * (1 + ‖y‖) ^ R * blockMinGram D y ∧ ∃ γ ∈ D.level2 3, thetaMonomialSum D (C.θ 3) (C.𝒯 3) y * ‖act2 γ y‖ ≤ R
   mul : ∃ e ≤ R, ∃ u : D.level2 3 → ℝ, Summable u ∧ ∑' γ, u γ ≤ R ∧ ∀ y ∈ D.X, ∀ γ : D.level2 3, blockMinGram D (act2 γ.1 y) ^ e ≤ (1 + ‖y‖) ^ e * u γ
   hTheta25 : ∃ v₁ ∈ c.Ω, ∃ ε > (0 : ℝ), ∃ e ≤ R, ∀ t r, hasFamilySizeWithAdvice D t → r = ε * thetaMonomialSum D (C.θ 3) (C.𝒯 3) (t *ᵥ c.pt v₁) ^ e →
@@ -117,7 +117,7 @@ def ExistsAdaptedTranscendenceBasis : Prop := ForAllImportedInputs fun {D} C _ F
 def AnalyticSideAssembly : Prop := powerSumNonvanishing → GeneralizedWronskianNonvanishing → WronskianChangeOfVariables → LocalWronskianOrbitBounds → DerivativeTransferBound → ExistsAdaptedTranscendenceBasis
 
 def ForAllAdmissibleMatrixFamilies (P : ∀ {D : Datum2} (_ : D.ThetaFamilyData) (_ _ : ℕ) {a : ℕ}, (Fin (a + 1) → SquareMatrix D.n ℚ) → Prop) : Prop :=
-  ∀ (D : Datum2) (C : D.ThetaFamilyData) b M a (𝒜 : Fin (a + 1) → SquareMatrix D.n ℚ), ContainsSpecialLinear2 b → AdmissibleLevelData C b M 𝒜 → P C b M 𝒜
+  ∀ (D : Datum2) (C : D.ThetaFamilyData) b M a (𝒜 : Fin (a + 1) → SquareMatrix D.n ℚ), ScaleAtLeast65536 b → AdmissibleLevelData C b M 𝒜 → P C b M 𝒜
 def BoundedPointsAndRepresentations : Prop := ForAllAdmissibleMatrixFamilies fun {D} C b M _ 𝒜 => ∀ c₁, (coeffBound2 (A 3 b) fun u => ∃ x ∈ D.X, C.θ 3 x c₁ ≠ 0 ∧ embed2 (C.θ 3) c₁ x = u) ∧
   ∀ p ∈ D.X, C.θ 3 p c₁ ≠ 0 → ∀ c₀ j, firstRadius ℂ (A 7 b) (embed2 (C.θ 3) c₁ p) (etaOfScale C M 𝒜 c₀ p j)
 def ValuativeCongruenceLevel : Prop := ForAllAdmissibleMatrixFamilies fun {D} C b M _ _ => Ab (A 30 b) fun _ O => ∀ x ∈ D.X, ∀ γ ∈ D.level2 3, ∀ c₀, ¬ errorSubspace C x O → C.θ M x c₀ ≠ 0 →

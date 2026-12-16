@@ -129,7 +129,7 @@ theorem mem_squareSite_of_bounded {d : ℂ} (h : IntegralBoundedRelation Y B k (
   let ⟨_, p, q, r, _⟩ := h
   inv_mul_cancel_left₀ n.1 f ▸ mul_mem (inv_mem (algebraic_mem_squareSite (queryKey n.2.1))) (mem_squareSite_of_poly_root (p.map _).ne_zero (fun m μ => queryKey ((q m).2 μ)) u (r y m))
 end
-variable {D : Datum2} {P P' : Vec2 D.n ℝ → Prop} {β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D) → ℂ} {σ : Type} {U : Vec2 D.n ℝ → σ → ℂ}
+variable {D : Datum2} {P P' : Vec2 D.n ℝ → Prop} {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (domainComplexDimension D) → ℂ} {σ : Type} {U : Vec2 D.n ℝ → σ → ℂ}
 def GenericProperty (D : Datum2) (P : Vec2 D.n ℝ → Prop) : Prop := ∃ (ι : Type) (_ : Countable ι) (F : ι → Vec2 D.n ℝ → ℂ), (∀ i, D.IsHolomorphicAtIdentity (F i)) ∧
   ∀ y ∈ D.X, (∀ i, F i y = 0 → ∀ x ∈ D.X, F i x = 0) → P y
 theorem GenericProperty.conj2 (h : GenericProperty D P) (h' : GenericProperty D P') : GenericProperty D fun y => P y ∧ P' y :=

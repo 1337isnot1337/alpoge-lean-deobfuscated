@@ -15,7 +15,7 @@ open Siegel2 (NonzeroScalarProportional EventuallyOnPositiveMultiples HasTransce
 
 abbrev Vec2 (n : ℕ) (R : Type) := Fin n → R
 abbrev SquareMatrix (n : ℕ) (R : Type) := Matrix (Fin n) (Fin n) R
-abbrev ShiftedBaseIndex (n : ℕ) := Submodule ℚ (Vec2 n ℚ)
+abbrev RationalSubspace (n : ℕ) := Submodule ℚ (Vec2 n ℚ)
 abbrev IntGL (n : ℕ) := GL (Fin n) ℤ
 structure Datum2 where
   n : ℕ
@@ -27,29 +27,29 @@ variable {n n' : ℕ}
 def countable_algebraicClosure_rat (x : Vec2 n ℚ) : Vec2 n ℝ := fun i => x i
 def matrixCentralizer (x : Vec2 n ℤ) : Vec2 n ℚ := fun i => x i
 def permutationTags (y : Vec2 n ℝ) : Vec2 n ℂ := fun i => y i
-def project2 (U : ShiftedBaseIndex n) : Submodule ℝ (Vec2 n ℝ) := Submodule.span ℝ (countable_algebraicClosure_rat '' (U : Set (Vec2 n ℚ)))
+def project2 (U : RationalSubspace n) : Submodule ℝ (Vec2 n ℝ) := Submodule.span ℝ (countable_algebraicClosure_rat '' (U : Set (Vec2 n ℚ)))
 def sameValueAt (N : ℕ) (A B : Matrix (Fin n') (Fin n) ℤ) : Prop := ∀ i j, (N : ℤ) ∣ (A - B) i j
 def relfinrank_bounds_of_orbit_card (Γ : Subgroup (IntGL n)) (S : Set (Vec2 n ℝ)) : Set (Vec2 n ℝ) := {y | ∃ γ ∈ Γ, ∃ y' ∈ S, y = act2 γ y'}
 def IsRationallyIntertwined (u₁ : ℕ → SquareMatrix n ℤ) (secondSeq : ℕ → SquareMatrix n' ℤ) (α β : Matrix (Fin n') (Fin n) ℚ) : Prop :=
   ∃ (d : ℕ) (A B : Matrix (Fin n') (Fin n) ℤ), 0 < d ∧ A.map (Int.cast : ℤ → ℚ) = (d : ℚ) • α ∧
     B.map (Int.cast : ℤ → ℚ) = (d : ℚ) • β ∧ ∀ N, 0 < N → sameValueAt N (secondSeq N * A) (B * u₁ N)
-def IsModularlyIntertwined (u : ℕ → SquareMatrix n ℤ) (U U' : ShiftedBaseIndex n) : Prop :=
+def IsModularlyIntertwined (u : ℕ → SquareMatrix n ℤ) (U U' : RationalSubspace n) : Prop :=
   ∀ N : ℕ, 0 < N → ∀ a, matrixCentralizer a ∈ U → ∃ b, matrixCentralizer b ∈ U' ∧ ∀ i, (N : ℤ) ∣ (u N *ᵥ a - b) i
 end
 
 namespace Datum2
 variable (D : Datum2)
 abbrev X : Set (Vec2 D.n ℝ) := hermitianDomain2 D.L D.y₀
-def Sub (U : ShiftedBaseIndex D.n) : Prop := ∀ x ∈ U, ∀ x' ∈ U, ad D.L ℚ x *ᵥ x' ∈ U
-def TorsionMatrixCompatibility (U : ShiftedBaseIndex D.n) (y : Vec2 D.n ℝ) : Prop := y ∈ D.X ∧ D.Sub U ∧ ∀ x ∈ U, ad D.L ℝ y *ᵥ countable_algebraicClosure_rat x ∈ project2 U
-def IsAdmissibleExtension (U : ShiftedBaseIndex D.n) (y : Vec2 D.n ℝ) : Prop := y ∈ D.X ∧ D.Sub U ∧ y ∈ project2 U
-def scheme_bound_of_auxiliary_inputs (U : ShiftedBaseIndex D.n) (y : Vec2 D.n ℝ) : Set (Vec2 D.n ℝ) := {y' ∈ D.X | y' - y ∈ project2 U}
+def Sub (U : RationalSubspace D.n) : Prop := ∀ x ∈ U, ∀ x' ∈ U, ad D.L ℚ x *ᵥ x' ∈ U
+def TorsionMatrixCompatibility (U : RationalSubspace D.n) (y : Vec2 D.n ℝ) : Prop := y ∈ D.X ∧ D.Sub U ∧ ∀ x ∈ U, ad D.L ℝ y *ᵥ countable_algebraicClosure_rat x ∈ project2 U
+def IsAdmissibleExtension (U : RationalSubspace D.n) (y : Vec2 D.n ℝ) : Prop := y ∈ D.X ∧ D.Sub U ∧ y ∈ project2 U
+def scheme_bound_of_auxiliary_inputs (U : RationalSubspace D.n) (y : Vec2 D.n ℝ) : Set (Vec2 D.n ℝ) := {y' ∈ D.X | y' - y ∈ project2 U}
 def pp (y : Vec2 D.n ℝ) : Submodule ℝ (Vec2 D.n ℝ) := LinearMap.range (ad D.L ℝ y).mulVecLin
-def hFinMod (U : ShiftedBaseIndex D.n) (y : Vec2 D.n ℝ) : ℕ := Module.finrank ℝ ↥(project2 U ⊓ D.pp y) / 2
-def IsMinimalLie (U : ShiftedBaseIndex D.n) (y : Vec2 D.n ℝ) : Prop := D.TorsionMatrixCompatibility U y ∧ ∀ U', D.Sub U' → project2 U ⊓ D.pp y ≤ project2 U' → U ≤ U'
-def partner (y : Vec2 D.n ℝ) : ShiftedBaseIndex D.n := sInf {U | D.Sub U ∧ y ∈ project2 U}
+def hFinMod (U : RationalSubspace D.n) (y : Vec2 D.n ℝ) : ℕ := Module.finrank ℝ ↥(project2 U ⊓ D.pp y) / 2
+def IsMinimalLie (U : RationalSubspace D.n) (y : Vec2 D.n ℝ) : Prop := D.TorsionMatrixCompatibility U y ∧ ∀ U', D.Sub U' → project2 U ⊓ D.pp y ≤ project2 U' → U ≤ U'
+def partner (y : Vec2 D.n ℝ) : RationalSubspace D.n := sInf {U | D.Sub U ∧ y ∈ project2 U}
 def sd (y : Vec2 D.n ℝ) : ℕ := D.hFinMod (D.partner y) y
-def PrimePowerOrbitLocalSpec (U : ShiftedBaseIndex D.n) (N : ℕ) : Prop := 0 < N ∧ ∀ a, ∃ b, matrixCentralizer b ∈ U ∧
+def PrimePowerOrbitLocalSpec (U : RationalSubspace D.n) (N : ℕ) : Prop := 0 < N ∧ ∀ a, ∃ b, matrixCentralizer b ∈ U ∧
   ∀ x ∈ U, ((N : ℚ) • matrixCentralizer a - matrixCentralizer b) ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ x = 0
 def level2 (M : ℕ) : Subgroup (IntGL D.n) := Subgroup.closure {γ | IsAut2 D.L D.y₀ γ ∧ sameValueAt M γ.1 1}
 def twistedKillingForm (y : Vec2 D.n ℝ) : SquareMatrix D.n ℝ := -(killingMatrix2 D.L ℝ * (1 + (2 : ℝ) • ad D.L ℝ y ^ 2))

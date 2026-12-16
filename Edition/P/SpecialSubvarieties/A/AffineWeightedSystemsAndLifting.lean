@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.P
 open Siegel2 MixedShimura2 MvPolynomial ZilberPink3 ZilberPink3.P MixedShimura3 MixedShimura3.SpecialPointSystem
-open GrowthBounds (ContainsSpecialLinear2 E Le)
+open GrowthBounds (ScaleAtLeast65536 E Le)
 open MixedShimura2.Special2 (ComplexSubfield ht mem_roots_map_of_eval_eq_zero GlobalSections2)
 open PureShimuraBounds2 (MonotoneWithAckermannLowerBound hxPolar integerLogHeight flagWeightsSatisfy)
 attribute [local irreducible] GrowthBounds.E
@@ -127,7 +127,7 @@ theorem coordinate_y_prime_mem_ideal (hAlgebraic27 : ∀ j, s.y j ∈ F.AlgNumbe
 def vanishingRelations2 (R' : ℕ) : Set (MvPolynomial (Fin s.m' ⊕ s.S'.κ) ℤ) := {P | (FrobeniusProjectiveFiltration.HasPermutationExpansion P R' (2 ^ R') ∧
   ∃ k : ℕ, P.IsWeightedHomogeneous (wt _ _) k) ∧ aeval (Sum.elim s.a (s.S'.θ s.q)) P = 0}
 
-theorem lift (hRelation3 : BoundedRelationPrimeExtension) (hR : ContainsSpecialLinear2 R) (c1 : Fintype.card (Fin s.m' ⊕ s.S'.κ) ≤ R) (c2 : Fintype.card s.S.κ ≤ R) :
+theorem lift (hRelation3 : BoundedRelationPrimeExtension) (hR : ScaleAtLeast65536 R) (c1 : Fintype.card (Fin s.m' ⊕ s.S'.κ) ≤ R) (c2 : Fintype.card s.S.κ ≤ R) :
     ¬ F.IsOptimalAt s.S'.X s.S'.θ s.S'.sp (StepFiber s.S'.X s.S'.θ (s.vanishingRelations2 (E 3 R)) s.a) s.q := by
   rintro ⟨W, hWidthBound, periodVector3, hWCompat, hWModel, hWSpec⟩
   obtain ⟨pr, hz, -⟩ := ((s.G.f.hAnticommutators _ _ _ s.S'.θ s.S'.𝒯 s.S'.model).2 s.i').1 W hWidthBound ⟨_, periodVector3, s.ne.2⟩
@@ -187,7 +187,7 @@ theorem point2 (G₀ : GeometricAndArithmeticHypotheses) (k₀ : Inputs2) (h0 : 
     | succ s ih =>
     intro j b₀ p q lt hBaseBound hLamLeB gj hp dg mapProp
     obtain ⟨-, hContinuous, unmatchedRankBits, admissibleOfIndex, g1, g2, hComp⟩ := hBound j
-    have hLargeB0 : ContainsSpecialLinear2 b₀ := le_trans hundred_le_lam hLamLeB
+    have hLargeB0 : ScaleAtLeast65536 b₀ := le_trans hundred_le_lam hLamLeB
     obtain ⟨ρ, r1, r2, hRhoSpec⟩ := weightPairs b₀ hLargeB0
     obtain ⟨b, hb⟩ : ∃ b, b = PureShimuraBounds2.A 20 b₀ := ⟨_, rfl⟩
     have lb : b₀ ≤ b := (ackIterate_mono (m := 0) (by norm_num) b₀).trans hb.ge
@@ -282,7 +282,7 @@ theorem point2 (G₀ : GeometricAndArithmeticHypotheses) (k₀ : Inputs2) (h0 : 
   obtain ⟨U, hU⟩ : ∃ U, U = Φ^[(R + 1) * 7] R := ⟨_, rfl⟩
   rw [← hU] at hb
   have hELeU : E 1 R ≤ U := ((iterate_bound_step (m := 0) g hundred_le_lam le_rfl).trans (iterate_mono_count g (by omega) _)).trans hU.ge
-  have hContainsSL5 : ContainsSpecialLinear2 U := (GrowthBounds.ContainsSpecialLinear2.E hundred_le_lam 1).mono hELeU
+  have hContainsSL5 : ScaleAtLeast65536 U := (GrowthBounds.ScaleAtLeast65536.E hundred_le_lam 1).mono hELeU
   have u1 : (1 : ℝ) ≤ U := by exact_mod_cast le_trans (by norm_num) hContainsSL5
   have w := fun e (h : e ≤ U) => scale2 hContainsSL5 hTwoLeX2 (by linarith) (le_mul_of_one_le_left (by linarith) u1) h
   obtain ⟨k, binaryEquiv, y, theta_mem_projective_cone, y2, hYSpec⟩ := input_of_height_bound h0 (U := U) (t := (U * (d + t + 2)) ^ U) dg (by
@@ -318,7 +318,7 @@ theorem exists_galois_lift (G₀ : GeometricAndArithmeticHypotheses) (h0 : Globa
   have hb := (degree_height_of_input h0 (htp μ hμ 𝒢 h𝒢 a _ t _ p hp (by
     obtain ⟨k, binaryEquiv, y, theta_mem_projective_cone, y2⟩ := ar
     exact ⟨k, binaryEquiv, y, theta_mem_projective_cone.trans ((Nat.le_mul_of_pos_right d (by omega)).trans (Nat.le_mul_of_pos_left _ n1)), y2⟩) (input_of_bounded_degree h0 dg) mapProp)).2.1
-  have hContainsSL5 : ContainsSpecialLinear2 U := le_trans hundred_le_lam hPhiGrowth
+  have hContainsSL5 : ScaleAtLeast65536 U := le_trans hundred_le_lam hPhiGrowth
   have g1 := hContainsSL5.E 1
   have hLeMul3 : (2 : ℝ) ≤ U := by exact_mod_cast le_trans (by norm_num) hContainsSL5
   have mU : (R : ℝ) ≤ U := Nat.cast_le.2 hPhiGrowth
@@ -383,7 +383,7 @@ theorem exists_galois_lift (G₀ : GeometricAndArithmeticHypotheses) (h0 : Globa
   have hSolution := solve c0 hOneLeN (Nat.cast_nonneg _) (Nat.cast_nonneg _) (by linarith) (Nat.floor_le (by linarith)) key hYLe
   obtain ⟨N, b1, b2⟩ := hConjInvariant (RingEquiv.refl ℂ) p hp.1 rfl
   have exists_singleton_norm_lower_bound := (lt_growth_self g (E 3 U)).le
-  have hLargePhi : ContainsSpecialLinear2 (Φ (E 3 U)) := (hContainsSL5.E 3).mono exists_singleton_norm_lower_bound
+  have hLargePhi : ScaleAtLeast65536 (Φ (E 3 U)) := (hContainsSL5.E 3).mono exists_singleton_norm_lower_bound
   have hBoundE := hLargePhi.E 1
   have c2 : ((Φ (E 3 U) : ℕ) : ℝ) * U ≤ E 1 (Φ (E 3 U)) := by
     exact_mod_cast GrowthBounds.le_E_one_of_Le hLargePhi (Le.mono (j := 1) (Le.mul (Le.pairSub le_rfl) (Le.pairSub ((GrowthBounds.le_E 3 U).trans exists_singleton_norm_lower_bound))))

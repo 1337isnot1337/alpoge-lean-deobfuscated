@@ -16,7 +16,7 @@ namespace PureShimura2.LinearGroup.CoordinateAgreement
 open Matrix Module PureShimura2.L PureShimura2.Datum2
 open Siegel2 (NonzeroScalarProportional)
 attribute [local irreducible] PureShimuraBounds2.A GrowthBounds.E
-theorem killing_quadratic_bound_effective {rankBound3 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 rankBound3) {D : Datum2} (z : PureShimuraBounds2.Setup6.SizeAtMost2 D rankBound3) {t : Vec2 D.n ℤ} (l : ∀ i, |t i| ≤ rankBound3) : ∃ B ≤ PureShimuraBounds2.A 9 rankBound3, ∀ (v : SquareMatrix D.n ℤ) (s : ℕ), (∀ i j, |v i j| ≤ s) →
+theorem killing_quadratic_bound_effective {rankBound3 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 rankBound3) {D : Datum2} (z : PureShimuraBounds2.Setup6.SizeAtMost2 D rankBound3) {t : Vec2 D.n ℤ} (l : ∀ i, |t i| ≤ rankBound3) : ∃ B ≤ PureShimuraBounds2.A 9 rankBound3, ∀ (v : SquareMatrix D.n ℤ) (s : ℕ), (∀ i j, |v i j| ≤ s) →
     |bounded_generated_field_properties D (v *ᵥ t) (v *ᵥ t)| ≤ (B * s ^ 2 : ℕ) := by
   obtain ⟨T, hT⟩ := Int.eq_ofNat_of_zero_le (Finset.sum_nonneg (s := .univ) fun i _ => abs_nonneg (t i))
   obtain ⟨K, hK⟩ := Int.eq_ofNat_of_zero_le (Finset.sum_nonneg (s := .univ) fun i _ =>
@@ -163,7 +163,7 @@ theorem torsion_level_from_descent (t0 : F.LevelThreeSpecialSetDescription) (all
   exact Nat.pow_le_pow_left (by nlinarith) b
 theorem branch_witness_assembly (f1 : ThetaMatrixArithmetic.pairedRowProduct) (t0 : PureShimuraBounds2.F.SpecialClosureSpec) (hcLe2 : PureShimuraBounds2.Ackermann2.torsionLevelFromDescentBounds) : PureShimuraBounds2.torsionLevelOfIterate := fun F g ar D C M R s n l => by
   obtain ⟨S, nm, rfl, -⟩ := n.rankStructure n
-  have exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 (F R) := s.1.trans (PureShimuraBounds2.Ackermann2.le_apply_of_ground_relation g.toMonotoneWithAckermannLowerBound R)
+  have exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 (F R) := s.1.trans (PureShimuraBounds2.Ackermann2.le_apply_of_ground_relation g.toMonotoneWithAckermannLowerBound R)
   have z := fun M l => PureShimuraBounds2.Setup6.height_bound_mono6 (nm.nm D M R s l).ζ (g.hAtZero3 R)
   have hAtThree := z 3 ⟨three_pos, dvd_rfl, le_trans (by decide) s.1⟩
   obtain ⟨a, b, c⟩ := ar D _ M R s n l

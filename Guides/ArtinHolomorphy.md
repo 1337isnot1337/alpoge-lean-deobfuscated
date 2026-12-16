@@ -652,10 +652,10 @@ as hypotheses here. Their own proofs are not traced in this passage.
 **The spectral comparison (`P.M36439`).** The second called lemma is [`exists_target_spectral_bounds`](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L57-L65) (`w983485.w199773`, `P.M36439 52–60`), stated in the failed-positivity passage above.
 Its proof ([lines 66–325](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L66-L325)) is an assembly of called estimates.
 The choices come first ([lines 66–116](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L66-L116)).
-For each record index $k$ and center $c\in\{0,\gamma,-\gamma\}$, a called lemma (`spectral_weight_sub_order_kernel_bdd`, cited by statement) gives a radius and a bound $M_f(k,c)$ on the absolute difference between the shifted spectral weight and the local Poisson kernel multiplied by the order at $c$.
+For each record index $k$ and center $c\in\{0,\gamma,-\gamma\}$, a called lemma (`spectral_weight_sub_order_kernel_bdd`, traced below) gives a radius and a bound $M_f(k,c)$ on the absolute difference between the shifted spectral weight and the local Poisson kernel multiplied by the order at $c$.
 The working radius $r$ is at most $1$, at most $|\gamma|/3$ when $\gamma\ne0$, and small enough to sit below every chosen radius.
 Distinct centers are then more than $2r$ apart (`target_centers_separated`).
-A second called lemma (`exists_uniform_shifted_weight_bound`, cited by statement) gives one bound on the integral of the absolute weight against the sum of the three Cauchy kernels for all $k$ and all shifts $0<\delta\le1$.
+A second called lemma (`exists_uniform_shifted_weight_bound`, traced below) gives one bound on the integral of the absolute weight against the sum of the three Cauchy kernels for all $k$ and all shifts $0<\delta\le1$.
 The constant is $C=A(72nM+24n\,\mathrm{kernelBound}/r^2)+1+K(60n\,\mathrm{kernelBound})$, where $A$ is the coefficient norm sum, $n=|G|$, $K$ is the number of record indices, and $M$ is the sum of $|M_f(k,c)|$ over all indices and distinct centers.
 
 Write $B$ for the logarithmic mass $R$ and $N(t)=\sum_\tau\|\widehat F_\tau(t)\|^2$ for the squared transform mass.
@@ -666,17 +666,140 @@ Integrating gives $\int N\le72nB$: the three shifted copies contribute equally b
 Weighting by the shifted logarithmic derivative and using the kernel bound gives the two bounds the rest of the proof consumes, with factors $3n\cdot2(B^2+4)$ in general and $3n(8/r^2)$ away from the centers ([lines 196–235](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L196-L235)).
 
 For the pairing bound, write $q_k(t)$ for the real part of the diagonal correlation and $m_k(c)$ for the order of $D_k$ at $1/2+ci$.
-The local Poisson integrals of $q_k$ at the centers tend to $\pi q_k(c)$ as $\delta\to0^+$ (`tendsto_local_poisson_integral`, cited by statement), so some $\delta_0>0$ makes their weighted sum at most the limit plus $1$ ([lines 238–259](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L238-L259)).
-For each $k$, a called comparison lemma (`integral_le_local_poisson_sum_add_error`, cited by statement) bounds the shifted integral by that local sum plus $(\sum_\sigma\|c_{\sigma k}\|)E$, where $E=72nMB+3n(8/r^2)\mathrm{kernelBound}$ ([lines 260–276](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L260-L276)).
+The local Poisson integrals of $q_k$ at the centers tend to $\pi q_k(c)$ as $\delta\to0^+$ (`tendsto_local_poisson_integral`, traced below), so some $\delta_0>0$ makes their weighted sum at most the limit plus $1$ ([lines 238–259](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L238-L259)).
+For each $k$, a called comparison lemma (`integral_le_local_poisson_sum_add_error`, traced below) bounds the shifted integral by that local sum plus $(\sum_\sigma\|c_{\sigma k}\|)E$, where $E=72nMB+3n(8/r^2)\mathrm{kernelBound}$ ([lines 260–276](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L260-L276)).
 In particular, the proof supplies the pointwise correlation bound and uses $M_f(k,c)\le M$ for the local error inside the chosen radius.
 Summing over $k$ turns the error into $AE$.
-The limit is identified with $\pi$ times the correlation sum over the centers by `order_sum_eq_correlationForm_re`, cited by statement ([lines 277–298](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L277-L298)).
+The limit is identified with $\pi$ times the correlation sum over the centers by `order_sum_eq_correlationForm_re`, traced below ([lines 277–298](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L277-L298)).
 Since $B\ge2/3$, the error and the extra $1$ are absorbed into $C(B+1)$ by `nlinarith`.
 
 The energy bound is shorter ([lines 299–325](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L299-L325)).
 Summing the weighted bound over the $K$ indices gives $K$ copies of $3n\cdot2(B^2+4)\mathrm{kernelBound}$.
 The inequality $B^2+4\le10B^2$, again from $B\ge2/3$, bounds each copy by $60n\,\mathrm{kernelBound}\,B^2$.
 The total is at most $CB^2$, by the choice of $C$.
+
+**The local spectral weight bound (`P.M23278`).** The first called lemma is
+[`spectral_weight_sub_order_kernel_bdd`](../Edition/P/Zeta/L/LocalSpectralWeightExpansion.lean#L19-L22).
+Fix a record index $k$ and a center $t_0$, and write $\rho=1/2+t_0i$.
+The function $D_k$ is analytic everywhere and nonzero at $2$, so its order $m$ at $\rho$ is finite
+([lines 23–33](../Edition/P/Zeta/L/LocalSpectralWeightExpansion.lean#L23-L33)).
+Near $\rho$ it factors as $(z-\rho)^m g(z)$ with $g$ analytic and nonzero
+([lines 34–37](../Edition/P/Zeta/L/LocalSpectralWeightExpansion.lean#L34-L37)).
+On a smaller closed ball, the logarithmic derivative $g'/g$ is continuous, so it has a bound $M$
+([lines 38–44](../Edition/P/Zeta/L/LocalSpectralWeightExpansion.lean#L38-L44)).
+Take $r$ to be a quarter of the factoring radius.
+For $0<\delta\le r$ and $|s|\le r$, the point $z=1/2+\delta+(t_0+s)i$ stays in the closed ball and differs from $\rho$
+([lines 45–60](../Edition/P/Zeta/L/LocalSpectralWeightExpansion.lean#L45-L60)).
+The logarithmic derivative splits as $m/(z-\rho)+g'(z)/g(z)$
+([lines 61–74](../Edition/P/Zeta/L/LocalSpectralWeightExpansion.lean#L61-L74)).
+The real part of the pole term is $m\delta/(\delta^2+s^2)$, the order times the Poisson kernel
+([lines 75–78](../Edition/P/Zeta/L/LocalSpectralWeightExpansion.lean#L75-L78)).
+What remains is the real part of $g'(z)/g(z)$, at most $M$ in absolute value
+([lines 79–81](../Edition/P/Zeta/L/LocalSpectralWeightExpansion.lean#L79-L81)).
+
+**The uniform shifted weight bound (`P.M63463`).** The second called lemma is
+[`exists_uniform_shifted_weight_bound`](../Edition/P/Zeta/S/ShiftedTargetTransformBounds.lean#L132-L134).
+It uses the one-center bound `exists_uniform_weight_integral_bound` proved below.
+That bound is applied at the three centers $0$, $-\gamma$ and $\gamma$
+([lines 135–137](../Edition/P/Zeta/S/ShiftedTargetTransformBounds.lean#L135-L137)).
+The constant $C$ is the sum of the three one-center constants, each replaced by its maximum with $0$, so $C$ is nonnegative
+([line 138](../Edition/P/Zeta/S/ShiftedTargetTransformBounds.lean#L138)).
+The integrand splits into the three one-center terms, since $1/(1+t^2)$, $1/(1+(t+\gamma)^2)$ and $1/(1+(t-\gamma)^2)$ are the Cauchy kernels at those centers
+([lines 142–152](../Edition/P/Zeta/S/ShiftedTargetTransformBounds.lean#L142-L152)).
+Continuity of the spectral weight gives measurability of each term
+([lines 139–141](../Edition/P/Zeta/S/ShiftedTargetTransformBounds.lean#L139-L141)).
+The integral of the sum is the sum of the integrals, each term is bounded by its one-center constant, and the three bounds add back up to $C$
+([lines 153–164](../Edition/P/Zeta/S/ShiftedTargetTransformBounds.lean#L153-L164)).
+The bound holds for every record index and every shift $0<\delta\le1$, which is what the spectral comparison consumes.
+
+**The Poisson kernel limit (`P.M71923`).** The limit lemma is
+[`tendsto_local_poisson_integral`](../Edition/P/Zeta/L/LocalPoissonKernelLimit.lean#L126-L128).
+For a continuous $h$ and a fixed radius $r>0$, the integral of $\delta/(\delta^2+s^2)$ times $h(s)$ over $[-r,r]$ tends to $\pi h(0)$ as $\delta$ decreases to $0$.
+The proof writes $h(s)$ as $h(0)$ plus the difference $h(s)-h(0)$
+([lines 130–139](../Edition/P/Zeta/L/LocalPoissonKernelLimit.lean#L130-L139)).
+The constant part needs the kernel integral alone.
+An antiderivative is $\arctan(s/\delta)$, so the integral over $[-r,r]$ is $2\arctan(r/\delta)$
+([lines 31–43](../Edition/P/Zeta/L/LocalPoissonKernelLimit.lean#L31-L43)).
+As $\delta$ decreases to $0$, $r/\delta$ grows without bound and $2\arctan(r/\delta)$ tends to $\pi$
+([lines 45–54](../Edition/P/Zeta/L/LocalPoissonKernelLimit.lean#L45-L54)).
+The difference part tends to $0$
+([lines 56–58](../Edition/P/Zeta/L/LocalPoissonKernelLimit.lean#L56-L58)).
+Close to $0$, continuity keeps $|h(s)-h(0)|$ small, and the integral of the kernel over the whole interval is at most $\pi$.
+Away from $0$, the kernel is at most $\delta/\eta^2$ for the chosen cutoff $\eta$, while $h(s)-h(0)$ stays bounded on the compact interval.
+The proof adds the two pointwise bounds and integrates over $[-r,r]$. The contribution from the second bound is at most a constant times $\delta$ and tends to zero
+([lines 59–124](../Edition/P/Zeta/L/LocalPoissonKernelLimit.lean#L59-L124)).
+Adding the two parts gives the limit $\pi h(0)$
+([lines 140–144](../Edition/P/Zeta/L/LocalPoissonKernelLimit.lean#L140-L144)).
+
+**The one-center weight bound (`P.M06283`).** Behind the uniform shifted bound sits
+[`exists_uniform_weight_integral_bound`](../Edition/P/Zeta/U/UniformWeightedSpectralIntegrals.lean#L88-L89).
+Fix a center $c$.
+For every record index $k$ and shift $0<\delta\le1$, it bounds the integral of
+$|w_{k,\delta}(t)|/(1+(t-c)^2)$, where $w_{k,\delta}$ is the real part of the logarithmic
+derivative on the shifted line.
+The bound does not depend on $k$ or $\delta$.
+It is the sum over integers $n$ of $3\max(C_0,0)\log(2+|n|)/(1+(n-c)^2)$, where $C_0$
+comes from the record bound `D.exists_logDeriv_bound`, cited by statement
+([lines 90–99](../Edition/P/Zeta/U/UniformWeightedSpectralIntegrals.lean#L90-L99)).
+That series converges
+([`summable_log_div_shifted_quadratic`](../Edition/P/Zeta/U/UniformWeightedSpectralIntegrals.lean#L36-L37)).
+Far from the origin, $\log(2+|n|)$ grows slower than $|n|^{1/2}$ and $(n-c)^2$ is at
+least $|n|^2/4$, so the terms are at most a constant times $|n|^{-3/2}$
+([lines 38–86](../Edition/P/Zeta/U/UniformWeightedSpectralIntegrals.lean#L38-L86)).
+The integral splits over the unit intervals $(n,n+1]$
+([lines 100–107](../Edition/P/Zeta/U/UniformWeightedSpectralIntegrals.lean#L100-L107)).
+On one interval the kernel $1/(1+(t-c)^2)$ is at most $3/(1+(n-c)^2)$
+([lines 108–122](../Edition/P/Zeta/U/UniformWeightedSpectralIntegrals.lean#L108-L122)).
+The record bound controls the integral of $|w_{k,\delta}|$ on that interval by
+$\max(C_0,0)\log(2+|n|)$, using continuity of the weight to pass between the two
+integral forms
+([lines 123–145](../Edition/P/Zeta/U/UniformWeightedSpectralIntegrals.lean#L123-L145)).
+Summing over $n$ gives the stated bound.
+The three-center bound then applies this at $0$, $-\gamma$ and $\gamma$ and adds.
+
+**The local Poisson comparison (`P.M03918`).** The comparison lemma is
+[`integral_le_local_poisson_sum_add_error`](../Edition/P/Zeta/S/SeparatedPoissonIntegralComparison.lean#L18-L29).
+It is a general statement about continuous functions $w$, $q$ and $N$ on the real line.
+The centers in $S$ are more than $2r$ apart.
+Near each center, $w$ differs from $m(c)$ times the Poisson kernel
+$\delta/(\delta^2+s^2)$ by at most $M$.
+Everywhere, $|q|\le AN$ with $N$ nonnegative, and the absolute integrals of $N$ and
+$|w|N$ are finite.
+The conclusion bounds $\int wq$ by the sum of the local Poisson integrals, plus $A$
+times two errors.
+One error is $M$ times the total integral of $N$.
+The other is the integral of $|w|N$ outside all the center neighborhoods.
+Separation makes the neighborhoods $[c-r,c+r]$ disjoint
+([lines 30–44](../Edition/P/Zeta/S/SeparatedPoissonIntegralComparison.lean#L30-L44)).
+The size bound on $q$ gives integrability of $wq$ and the pointwise bound
+$wq\le A|w|N$ ([lines 45–61](../Edition/P/Zeta/S/SeparatedPoissonIntegralComparison.lean#L45-L61)).
+On one neighborhood, shifting the variable to $s=t-c$ and splitting
+$w(c+s)q(c+s)$ into the kernel term and the difference term gives the local Poisson
+integral plus $AM$ times the integral of $N$ there
+([lines 62–95](../Edition/P/Zeta/S/SeparatedPoissonIntegralComparison.lean#L62-L95)).
+Summing over the disjoint neighborhoods bounds their total $N$ integral by the total
+integral of $N$
+([lines 96–116](../Edition/P/Zeta/S/SeparatedPoissonIntegralComparison.lean#L96-L116)).
+Outside the neighborhoods, the pointwise bound gives the second error term.
+Adding the two parts gives the conclusion.
+
+**The order sum identification (`P.M63710`).** The last identification is
+[`order_sum_eq_correlationForm_re`](../Edition/P/Zeta/G/GroupCorrelationQuadraticForm.lean#L119-L121).
+For each record index $k$, take the order of $D_k$ at $1/2+ti$ times the real part of
+the diagonal correlation at frequency $t$.
+The sum over $k$ equals the real part of the correlation form of the weighted zero
+multiplicity $\theta_t$ against the truncated transforms at $t$.
+The proof is bookkeeping.
+Each real multiple moves inside the real part, and the real part of the sum is the
+sum of the real parts
+([lines 122–127](../Edition/P/Zeta/G/GroupCorrelationQuadraticForm.lean#L122-L127)).
+Unfolding the diagonal correlation, the correlation form and the weighted zero
+multiplicity leaves a triple sum over $k$ and two group elements.
+Swapping the order of summation twice aligns the two sides, and each term then
+matches by ring normalization
+([lines 128–133](../Edition/P/Zeta/G/GroupCorrelationQuadraticForm.lean#L128-L133)).
+No estimate enters.
+The identity only renames the limit that the local Poisson integrals approach.
 
 ## Filling in the removable singularities
 
@@ -876,7 +999,43 @@ Proof walk-through of `w184098` (`P.M71019:22`):
    On $(n,n+1]$ the shifted quantity $\max(|n|-1,0)$ is at most $|t|$ ([shift](../Edition/P/Zeta/S/SmallEnergyFromFourierDecay.lean#L36-L43)), so $t^2$ in the denominator can be replaced by $\max(|n|-1,0)^2$.
    Summing over $\tau$ gives a factor $|G|$ ([interval bound](../Edition/P/Zeta/S/SmallEnergyFromFourierDecay.lean#L170-L181)).
    For each fixed index $k$, the integral of the absolute weight over the interval is at most $\max(C,1)\log(2+|n|)$.
-   Here $C$ comes from the record bound `D.exists_logDeriv_bound`, used by statement only ([weight bound](../Edition/P/Zeta/S/SmallEnergyFromFourierDecay.lean#L193-L197)).
+   Here $C$ comes from the record bound `D.exists_logDeriv_bound` ([weight bound](../Edition/P/Zeta/S/SmallEnergyFromFourierDecay.lean#L193-L197)).
+   That bound is [`exists_logDeriv_bound`](../Edition/P/Zeta/L/LogDerivativeZeroExpansion.lean#L187-L306) (`D.w157998`, `P.M30363:181–300`), which gives one $C$ for two estimates on each factor $f=$ `D.fn k`: $\int_t^{t+1}|\operatorname{Re}(f'/f)(1/2+\delta+iu)|\,du\le C\log(2+|t|)$, and $\|f'/f(s)\|\le C\log(2+|\operatorname{Im}s|)/\delta$ when $1/2+\delta\le\operatorname{Re}s\le3$, both for $0<\delta\le1$.
+   Both rest on [`exists_uniform_log_deriv_partial_fractions`](../Edition/P/Zeta/L/LogDerivativeZeroExpansion.lean#L59-L183) (`w391324`, `P.M30363:53–177`). For every centre $c$ with $\operatorname{Re}c=2$ it gives $n\le L\log(2+|\operatorname{Im}c|)$ points $\rho_i$ with $\operatorname{Re}\rho_i\le1/2$ and $\|f'/f(z)-\sum_i1/(z-\rho_i)\|\le L\log(2+|\operatorname{Im}c|)$ wherever $\|z-c\|\le13/8$ and $f(z)\ne0$.
+   The record fields supply the growth data ([`LogDerivDecomposition`](../Edition/P/Zeta/F/FrobeniusLogDerivativeData.lean#L27-L40), `P.M98670:21–34`): $\|f(c)\|\ge1/C_D$ on $\operatorname{Re}=2$, and $\|f(z)\|\le C_D(1+\|z\|)^{B}$ on $\operatorname{Re}z\ge0$, which contains the disc $\|z-c\|\le15/8$.
+   So $\|f(z)\|\le M\|f(c)\|$ there with $M=C_D^2(5+|\operatorname{Im}c|)^{|B|}+2$ (`P.M30363:79–116`), and $\log M$ is at most a constant times $\log(2+|\operatorname{Im}c|)$ (`P.M30363:122–132`).
+   Three disc estimates supply the factorization, the zero count and the quotient bound (`P.M30363:134–136`). Each now has its own passage.
+
+   The factorization is [`exists_zero_free_factor_on_closed_ball`](../Edition/P/Zeta/E/EntireDiskZeroFactorization.lean#L124-L127) (`P.M92634`). It writes $f=\prod_i(z-\rho_i)\,g$ with every $\rho_i$ in the disc of radius $7/4$ around $c$ and $g$ zero-free on that disc. The zeros of $f$ in the closed disc form a finite set.
+
+   The function is analytic there and nonzero at $c$, so its zero set is discrete in the disc, and a discrete subset of a compact disc is finite ([lines 26–38](../Edition/P/Zeta/E/EntireDiskZeroFactorization.lean#L26-L38)). One zero $\rho$ comes out with its full multiplicity.
+
+   The analytic order at $\rho$ is finite, since $f$ is not identically zero ([lines 40–46](../Edition/P/Zeta/E/EntireDiskZeroFactorization.lean#L40-L46)).
+
+   Dividing by $(z-\rho)^m$ away from $\rho$ and taking the local quotient value at $\rho$ gives an entire quotient that is nonzero at $\rho$ and has the same zeros as $f$ elsewhere ([lines 48–80](../Edition/P/Zeta/E/EntireDiskZeroFactorization.lean#L48-L80)). Induction on the number of distinct zeros in the disc finishes the factorization. With no zeros, $g$ is $f$ itself.
+
+   Otherwise one zero comes out as above, the quotient has one fewer distinct zero in the disc, and the induction appends $m$ copies of that zero to the list from the quotient ([lines 82–120](../Edition/P/Zeta/E/EntireDiskZeroFactorization.lean#L82-L120)).
+
+   The zero count is [`zero_count_mul_log_le_log_bound`](../Edition/P/Zeta/E/EntireDiskZeroCountBound.lean#L17-L21) (`P.M06376`). It assumes $\|f(z)\|\le M\|f(c)\|$ on the disc of radius $15/8$ and concludes $n\log(15/14)\le\log M$. The proof reflects each zero across the circle of radius $15/8$.
+
+   The reflected function $F$ is $g$ times the product of the factors $((15/8)^2-\overline{\rho_i-c}\,(z-c))/(15/8)$ ([lines 30–34](../Edition/P/Zeta/E/EntireDiskZeroCountBound.lean#L30-L34)).
+
+   On the circle each reflected factor has the same modulus as $z-\rho_i$, so $\|F\|=\|f\|$ there ([lines 22–29](../Edition/P/Zeta/E/EntireDiskZeroCountBound.lean#L22-L29), [lines 35–41](../Edition/P/Zeta/E/EntireDiskZeroCountBound.lean#L35-L41)). The maximum modulus principle then bounds $\|F(c)\|$ by $M\|f(c)\|$ ([lines 42–49](../Edition/P/Zeta/E/EntireDiskZeroCountBound.lean#L42-L49)).
+
+   At the centre every reflected factor equals $15/8$, so $\|F(c)\|=\|g(c)\|(15/8)^n$ ([lines 50–53](../Edition/P/Zeta/E/EntireDiskZeroCountBound.lean#L50-L53)). Each factor of $f$ at $c$ is at most $7/4$, so $\|f(c)\|\le(7/4)^n\|g(c)\|$ ([lines 58–63](../Edition/P/Zeta/E/EntireDiskZeroCountBound.lean#L58-L63)).
+
+   Cancelling $\|g(c)\|$, which is positive since $f(c)\ne0$, gives $(15/8)^n\le M(7/4)^n$. Dividing and taking logarithms gives the stated count ([lines 64–83](../Edition/P/Zeta/E/EntireDiskZeroCountBound.lean#L64-L83)).
+
+   The quotient bound is [`norm_nonvanishing_factor_le`](../Edition/P/Zeta/N/NonvanishingFactorModulusBound.lean#L17-L21) (`P.M05478`). Under the same growth bound it gives $\|g(z)\|\le M\cdot14^n\|g(c)\|$ for $z$ in the disc of radius $7/4$.
+
+   On the circle of radius $15/8$ each factor $w-\rho_i$ has modulus at least $15/8-7/4=1/8$, so the product has modulus at least $(1/8)^n$ ([lines 30–38](../Edition/P/Zeta/N/NonvanishingFactorModulusBound.lean#L30-L38)). The growth bound on $f$ then gives $\|g(w)\|\le M\|f(c)\|8^n$ on that circle ([lines 39–46](../Edition/P/Zeta/N/NonvanishingFactorModulusBound.lean#L39-L46)).
+
+   The maximum modulus principle carries the same bound inside the disc, where $z$ sits ([lines 47–52](../Edition/P/Zeta/N/NonvanishingFactorModulusBound.lean#L47-L52)). The centre estimate $\|f(c)\|\le(7/4)^n\|g(c)\|$ and the identity $14^n=(7/4)^n8^n$ finish the bound ([lines 53–63](../Edition/P/Zeta/N/NonvanishingFactorModulusBound.lean#L53-L63)).
+   With $A=\log M+n\log14$, a fourth disc estimate, `w537355`, also used by statement, bounds $\|g'/g\|$ by $KA$ on the disc of radius $13/8$ (`P.M30363:145–159`). Its [proof](../Edition/P/Zeta/E/EntireLogDerivDiskBounds.lean#L103-L107) takes $K=864$.
+   Each $\rho_i$ is a zero of $f$, so `hNonvanish` forces $\operatorname{Re}\rho_i\le1/2$, and [`logDeriv_prod_sub_mul`](../Edition/P/Zeta/L/LogDerivativeZeroExpansion.lean#L27-L40) splits $f'/f$ as $\sum_i1/(z-\rho_i)+g'/g$ (`P.M30363:160–177`).
+   For the integral bound take $c=2+i(t+1/2)$. Every $s=1/2+\delta+iu$ with $u\in[t,t+1]$ is within $13/8$ of $c$, and $\operatorname{Re}\,1/(s-\rho_i)$ is the Poisson kernel $a_i/(a_i^2+(u-\operatorname{Im}\rho_i)^2)$ with $a_i=1/2+\delta-\operatorname{Re}\rho_i>0$ (`P.M30363:205–242`).
+   Each kernel integrates to at most $\pi$ over a unit interval, by the arctangent ([`integral_poisson_kernel_le_pi`](../Edition/P/Zeta/L/LogDerivativeZeroExpansion.lean#L42-L57), `w782459`). So the integral is at most $n\pi+L\log(2+|t+1/2|)\le(\pi+1)L\cdot2\log(2+|t|)$ (`P.M30363:243–262`).
+   For the pointwise bound take $c=2+i\operatorname{Im}s$. Then $\|s-c\|\le3/2$, and $\operatorname{Re}(s-\rho_i)\ge\delta$ gives $\|\sum_i1/(s-\rho_i)\|\le n/\delta$. Adding the error term and using $\delta\le1$ gives $2L\log(2+|\operatorname{Im}s|)/\delta$ (`P.M30363:263–300`). Both estimates hold with $C=2(\pi+1)L$.
    So one interval contributes at most $|G|M^2\max(C,1)$ times the term $2\varepsilon^2\log(2+|n|)/(1+\varepsilon^2\max(|n|-1,0)^2)$ ([per-interval bound](../Edition/P/Zeta/S/SmallEnergyFromFourierDecay.lean#L187-L220)).
    The series of these terms over $n$ tends to $0$ as $\varepsilon\to0$.
    For $\varepsilon^2\le1$ each term is at most $2\log(2+|n|)/(1+\max(|n|-1,0)^2)$ ([domination](../Edition/P/Zeta/S/SmallEnergyFromFourierDecay.lean#L54-L57)), and that dominating series converges because its terms are at most $40|n|^{-3/2}$ for $|n|\ge1$ ([summable](../Edition/P/Zeta/S/SmallEnergyFromFourierDecay.lean#L84-L92)).

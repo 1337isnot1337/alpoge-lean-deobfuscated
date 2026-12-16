@@ -16,7 +16,7 @@ namespace PureShimuraBounds2.B
 attribute [local irreducible] GrowthBounds.E GrowthBounds.slotDegree
 open Matrix PureShimura2
 open Siegel2 (CoordinateFamily diagonal_equalizer_stable CongruentMod)
-open GrowthBounds (ContainsSpecialLinear2 E Le IsCutOutByThetaEquations le_E_succ_of_Le le_E_one_of_Le up le_E_of_le le_E)
+open GrowthBounds (ScaleAtLeast65536 E Le IsCutOutByThetaEquations le_E_succ_of_Le le_E_one_of_Le up le_E_of_le le_E)
 open GrowthBounds.U (A)
 
 theorem HasComponentBounds.mono {n : ℕ} {L : LieLattice2 n} {J Γ} {C C' : ℕ → ℕ} (h : HasComponentBounds L J Γ C) (l : ∀ δ, C δ ≤ C' δ) : HasComponentBounds L J Γ C' :=
@@ -32,11 +32,11 @@ theorem stepIndex {n R R' : ℕ} {L : LieLattice2 n} {J Γ} (h : Index2 L J Γ R
   ⟨h.1, h.2.imp fun _ a => ⟨a.1.trans l, a.2⟩⟩
 theorem coordForm {κ : Type} {a b : ℕ} {P : MvPolynomial κ ℂ} (h : GrowthBounds.CoordDual Set.univ a P) (l : a ≤ b) : GrowthBounds.CoordDual Set.univ b P :=
   ⟨h.1.imp fun _ k => ⟨k.1.trans l, k.2⟩, h.2⟩
-theorem iterated_step_bound {m x k a : ℕ} (boxFinset : ContainsSpecialLinear2 x) (h : A m x k a) (j : ℕ) : A m x (k + 2 * j) (E j a) := by
+theorem iterated_step_bound {m x k a : ℕ} (boxFinset : ScaleAtLeast65536 x) (h : A m x k a) (j : ℕ) : A m x (k + 2 * j) (E j a) := by
   induction j with
   | zero => rwa [GrowthBounds.E_zero]
   | succ j ih => rw [add_comm j, ← GrowthBounds.E_comp, mul_add, add_comm (2 * 1), ← add_assoc]; exact ih.hKPow boxFinset
-theorem ackermann_iterate_bound (M y : ℕ) (b : ContainsSpecialLinear2 y) (l : M ≤ y) (n : ℕ) : A 3 y (3 * n) ((fun δ => ack 8 (δ + M + 3))^[n] y) := by
+theorem ackermann_iterate_bound (M y : ℕ) (b : ScaleAtLeast65536 y) (l : M ≤ y) (n : ℕ) : A 3 y (3 * n) ((fun δ => ack 8 (δ + M + 3))^[n] y) := by
   induction n with
   | zero => exact A.pairSub le_rfl
   | succ n ih =>
@@ -55,7 +55,7 @@ theorem discriminant_estimates_le_bound {s g R M N q b Δ R' δ : ℕ} (g1 : g �
     E 1 (2 * q * b * ((fun δ => ack 8 (δ + M + 3))^[g ^ 2 + 2] (Δ * (2 * b * E 1 (δ + R')) + ack 8 (Δ + M + 3)) ^ (g ^ 2 + 2) + 4 ^ g) + R') ≤
       ack 12 (δ + s + 1) := by
   refine le_trans ?_ (fin (δ + s))
-  have boxFinset : ContainsSpecialLinear2 (δ + s + 65536) := Nat.le_add_left _ _
+  have boxFinset : ScaleAtLeast65536 (δ + s + 65536) := Nat.le_add_left _ _
   have a0 : A 4 (δ + s + 65536) 16 (E 8 (s + 65536)) := iterated_step_bound boxFinset (A.pairSub (k := 0) (by omega)) 8
   have hBound16 : A 4 (δ + s + 65536) 16 g := g1.trans a0
   have a1 : A 4 (δ + s + 65536) 21 (GrowthBounds.level2 g) := A.toSubmodule2 boxFinset (Le.factorial3 (Le.pairSub (A.toSubmodule2 boxFinset (Le.add (Le.pairSub hBound16) Le.discriminant_estimates_le_bound)).ack_step))

@@ -12,7 +12,7 @@ noncomputable section
 namespace PureShimura2.LatticeModel.Y
 open Matrix K A
 open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
-variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p n : ℕ} {𝔱 : ShiftedBaseIndex D.n} {X θ : SquareMatrix D.n ℚ}
+variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p n : ℕ} {𝔱 : RationalSubspace D.n} {X θ : SquareMatrix D.n ℚ}
 theorem inv_mem_and_lie {l : ℕ} {H : Transfer4.WeightedLieData n l} {Λ : FiniteGrowthAlgebra.AuxVar2 l} (σ : FiniteGrowthAlgebra.Std H) {F : Type} [Field F] [CharZero F] {S : Subring F} {g : SquareMatrix n F}
     (h : g ∈ FiniteGrowthAlgebra.G H Λ S) : g⁻¹ ∈ FiniteGrowthAlgebra.G H Λ S ∧ Lie.isAutomorphismMatrix H.L g := by
   have γ : FiniteGrowthAlgebra.TaggedIndex H F := σ.hRelation3 le_rfl (Nat.cast_ne_zero.2 (Nat.factorial_ne_zero _)).isUnit

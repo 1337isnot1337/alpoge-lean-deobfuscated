@@ -110,7 +110,7 @@ theorem span_bounded_elements_eq_top {O : Subring (Matrix ι ι ℤ)} {X : ℕ} 
   obtain ⟨y, m, e⟩ := (AddSubgroup.closure_le ((Submodule.span ℤ (Set.range (Subtype.val : {a : O // ∀ i j, |O.subtype a i j| ≤ X} → O))).toAddSubgroup.map
     O.subtype.toAddMonoidHom)).2 (fun a h => ⟨⟨a, h.1⟩, Submodule.subset_span ⟨⟨_, h.2⟩, rfl⟩, rfl⟩) (hGenBounded x.2)
   exact (Subtype.ext e : y = x) ▸ m
-theorem discriminant_estimates_le_bound {R X n r : ℕ} (hundred_le_lam : GrowthBounds.ContainsSpecialLinear2 R) (hNLeR4 : n ≤ R) (rk : r ≤ R * R) : X ≤ scale2 2 R X ∧ r.factorial * (r * (n * (n * (X * X)))) ^ r ≤ scale2 2 R X := by
+theorem discriminant_estimates_le_bound {R X n r : ℕ} (hundred_le_lam : GrowthBounds.ScaleAtLeast65536 R) (hNLeR4 : n ≤ R) (rk : r ≤ R * R) : X ≤ scale2 2 R X ∧ r.factorial * (r * (n * (n * (X * X)))) ^ r ≤ scale2 2 R X := by
   have hOneLeR : 1 ≤ R := le_trans (by norm_num) hundred_le_lam
   have a : ∀ j, GrowthBounds.Le j R R := fun _ => .pairSub le_rfl
   have hCubeLe : R * 8 * (R * R) ≤ GrowthBounds.E 2 R := GrowthBounds.up (GrowthBounds.le_E_one_of_Le hundred_le_lam ((((a 0).mul .discriminant_estimates_le_bound).mul ((a 0).mul (a 0))).mono))

@@ -46,7 +46,7 @@ theorem base_scale_input (x y : Vec2 n R) : ad L R (ad L R x *ᵥ y) = ad L R x 
   refine (Finset.sum_congr rfl fun j _ => Finset.sum_comm).trans (Finset.sum_comm.trans ?_)
   simp only [mul_right_comm]
 
-theorem bracket_mem_reduce {U U' : ShiftedBaseIndex n} {W : Submodule ℝ (Vec2 n ℝ)} (h : ∀ a ∈ U, ∀ b ∈ U', countable_algebraicClosure_rat (ad L ℚ a *ᵥ b) ∈ W) {x y : Vec2 n ℝ}
+theorem bracket_mem_reduce {U U' : RationalSubspace n} {W : Submodule ℝ (Vec2 n ℝ)} (h : ∀ a ∈ U, ∀ b ∈ U', countable_algebraicClosure_rat (ad L ℚ a *ᵥ b) ∈ W) {x y : Vec2 n ℝ}
     (hx : x ∈ project2 U) (hy : y ∈ project2 U') : ad L ℝ x *ᵥ y ∈ W :=
   by
   induction hx using Submodule.span_induction with
@@ -60,11 +60,11 @@ theorem bracket_mem_reduce {U U' : ShiftedBaseIndex n} {W : Submodule ℝ (Vec2 
   | zero => rw [eq_zero_of_ad_eq_zero, zero_mulVec]; exact zero_mem _
   | add _ _ _ _ a b => rw [ad_add, add_mulVec]; exact add_mem a b
   | smul _ _ _ a => rw [ad_smul, smul_mulVec]; exact W.smul_mem _ a
-theorem lie_image_span_mono {U U' : ShiftedBaseIndex n} (h : U ≤ U') : project2 U ≤ project2 U' := Submodule.span_mono (Set.image_mono h)
-theorem cast_mem_realSpan {U : ShiftedBaseIndex n} {x : Vec2 n ℚ} (h : x ∈ U) : countable_algebraicClosure_rat x ∈ project2 U := Submodule.subset_span ⟨x, h, rfl⟩
+theorem lie_image_span_mono {U U' : RationalSubspace n} (h : U ≤ U') : project2 U ≤ project2 U' := Submodule.span_mono (Set.image_mono h)
+theorem cast_mem_realSpan {U : RationalSubspace n} {x : Vec2 n ℚ} (h : x ∈ U) : countable_algebraicClosure_rat x ∈ project2 U := Submodule.subset_span ⟨x, h, rfl⟩
 end
 
-variable {D : Datum2} {U : ShiftedBaseIndex D.n} {x y : Vec2 D.n ℝ} {u ξ η : Vec2 D.n ℂ} {a b : ℂ} {N : ℕ} {v : SquareMatrix D.n ℤ}
+variable {D : Datum2} {U : RationalSubspace D.n} {x y : Vec2 D.n ℝ} {u ξ η : Vec2 D.n ℂ} {a b : ℂ} {N : ℕ} {v : SquareMatrix D.n ℤ}
 
 theorem bilin_reduction (h : y ∈ D.X) : y ∈ periodPoints2 D.L := connectedComponentIn_subset _ _ h
 theorem torsionCompat_of_admissible (h : D.IsAdmissibleExtension U y) : D.TorsionMatrixCompatibility U y :=

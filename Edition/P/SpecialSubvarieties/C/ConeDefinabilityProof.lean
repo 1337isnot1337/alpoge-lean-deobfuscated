@@ -41,7 +41,7 @@ theorem eval_eq_zero_iff_of_eqv {x x' : κ → ℂ} {P : MvPolynomial κ ℂ} (l
   have k : ∀ x : κ → ℂ, ev x (rename (fun i => (i, ())) P : MvPolynomial (κ × Unit) ℂ) = eval x P := fun x => eval_rename _ _ _
   have := e _ 0 (productCoeff_rename2 (f := fun i => (i, ())) l (fun _ _ => congrArg Prod.fst) h) ⟨Nat.zero_le _, fun _ => AlgebraicHeight.bounded_zero3 l⟩
   rwa [k, k, ev, ev, map_zero, map_zero] at this
-theorem exists_productCoeff_eval_eq (b : ContainsSpecialLinear2 R) (c : Fintype.card κ ≤ R) (a : flagWeightsSatisfy R η) {P : MvPolynomial (Option κ) ℤ} (h : SizeAtMost2 R P) :
+theorem exists_productCoeff_eval_eq (b : ScaleAtLeast65536 R) (c : Fintype.card κ ≤ R) (a : flagWeightsSatisfy R η) {P : MvPolynomial (Option κ) ℤ} (h : SizeAtMost2 R P) :
     ∃ Q, productCoeff (A 2 R) Q ∧ ∀ x, eval x Q = aeval (fun o => o.elim η x) P := by
   refine ⟨bind₁ (fun o => o.elim (C η) X) (map (algebraMap ℤ ℂ) P), polynomial_bound_mono2 (AlgebraicHeight.boundedPoly_bind (R := A (0 + 1) R) (Setup6.standardProductBasis c)
     (Fintype.card_option.trans_le (Setup6.ad b (Setup6.standardProductBasis c) (Setup6.constantLift b (by decide)))) (Setup6.constantLift b (by decide)) (fun o => ?_)

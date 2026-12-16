@@ -16,7 +16,7 @@ variable {F G : Sc} {R n m : ℕ} {D H : Datum2}
 
 theorem modularAction {A B : Type} [CommRing A] [CommRing B] (f : A →+* B) (M : Matrix (Fin n) (Fin m) A) (x) : f ∘ (M *ᵥ x) = M.map f *ᵥ (f ∘ x) :=
   funext (f.map_mulVec M x)
-theorem bounded_of_injective_mulVec2 (li : GaloisAnnihilatorHeightBound F) (b : ContainsSpecialLinear2 R) (l : m ≤ R) {M : Matrix (Fin n) (Fin m) ℚ} (i : Function.Injective M.mulVec) (s : Condition R M) {x}
+theorem bounded_of_injective_mulVec2 (li : GaloisAnnihilatorHeightBound F) (b : ScaleAtLeast65536 R) (l : m ≤ R) {M : Matrix (Fin n) (Fin m) ℚ} (i : Function.Injective M.mulVec) (s : Condition R M) {x}
     (t : IsIrreducibleClosed R (M *ᵥ x)) : IsIrreducibleClosed (F R) x := by
   obtain ⟨y, e, q⟩ := (li R _ _ _ _ ⊥ b ((Fintype.card_fin m).trans_le l) (s.map (Rat.castHom ℂ))
     fun j => height_bound_map (Rat.castHom ℂ) (t j)).2 x (modularAction (Rat.castHom ℂ) M x).symm

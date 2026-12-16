@@ -61,7 +61,7 @@ theorem mem_trace_space_of_orth_conj {x} (h : ∀ σ, B D.L (S σ (permutationTa
     exact smul_right_injective _ (Int.cast_ne_zero.2 w : ((p.P j).μ σ l : ℂ) ≠ 0) hK.symm⟩
   exact ⟨τ c, by rw [← galoisMap_smul, e, galoisMap_bracket, galoisMap_galoisMap_symm]⟩
 omit a
-variable {𝔱 : ShiftedBaseIndex D.n} {l : ℕ} {H : Transfer4.WeightedLieData D.n l} {P : SquareMatrix D.n ℂ} (m : termModel D 𝔱 H P) {o : Fin D.n}
+variable {𝔱 : RationalSubspace D.n} {l : ℕ} {H : Transfer4.WeightedLieData D.n l} {P : SquareMatrix D.n ℂ} (m : termModel D 𝔱 H P) {o : Fin D.n}
 include m
 theorem termModel.one_le_I_two (z) : P *ᵥ P⁻¹ *ᵥ z = z := by rw [mulVec_mulVec, mul_nonsing_inv _ ((isUnit_iff_isUnit_det P).1 m.un), one_mulVec]
 theorem termModel.ij {x y} (h : P *ᵥ x = P *ᵥ y) : x = y := mulVec_injective_iff_isUnit.2 m.un h

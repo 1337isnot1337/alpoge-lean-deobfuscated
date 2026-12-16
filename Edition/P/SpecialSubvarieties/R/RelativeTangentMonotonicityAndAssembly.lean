@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.matrixTracedHeight
 open Siegel2 MixedShimura2 Siegel2.FrobeniusProjectiveFiltration
-open GrowthBounds (ContainsSpecialLinear2 slotDegree E Le)
+open GrowthBounds (ScaleAtLeast65536 slotDegree E Le)
 open MixedShimura2.Special2 (ComplexSubfield ht logRootDiscriminant2 LaurentPoly)
 open MixedShimura2.Special2.ResidueBox
 
@@ -37,7 +37,7 @@ theorem finrank_relTangent_eq_of_injective [CharZero F] {y : Φ → F} (h : HasL
     exact ⟨⟨_, relTangent_antitone h.le subset_rfl a⟩, rfl⟩
 end
 
-theorem le_tower_mul_of_nested_bound {X K j K' : ℕ} {h S B : ℝ} (hX : ContainsSpecialLinear2 X) (a : h ≤ slotDegree K (slotDegree j X) * S) (b : S ≤ slotDegree 3 X * B) (importedConstantZero : 0 ≤ B)
+theorem le_tower_mul_of_nested_bound {X K j K' : ℕ} {h S B : ℝ} (hX : ScaleAtLeast65536 X) (a : h ≤ slotDegree K (slotDegree j X) * S) (b : S ≤ slotDegree 3 X * B) (importedConstantZero : 0 ≤ B)
     (l : K + j + 4 ≤ K') : h ≤ slotDegree K' X * B := by
   have : slotDegree K (slotDegree j X) * slotDegree 3 X ≤ slotDegree K' X := ((Le.mul (j := K + j + 3) (fun _ => (GrowthBounds.tower_comp _ _ _).trans_le
     (GrowthBounds.tower_mono_height (by omega) X)) fun _ => GrowthBounds.tower_mono_height (by omega) X) hX).trans (GrowthBounds.tower_mono_height l X)

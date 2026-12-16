@@ -15,7 +15,7 @@ namespace PureShimura2.hwLe
 open Matrix PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.ModPFrobenius PureShimura2.ModPFrobenius.P PureShimura2.Lattice3 PureShimura2.Lattice3.Q
 open PureShimura2.LinearGroup.SubmoduleModel (intMatrixToRat_mul)
 open PureShimura2.LinearGroup (queryKey congr_refl2 sameValueAt_symm sameValueAt_trans sameValueAt_mul2 sameValueAt_of_dvd correspondenceOfDatum)
-open normProduct (Place2 IsBoundedIsogeny Eqv ContainsSpecialLinear2 translateWitt)
+open normProduct (Place2 IsBoundedIsogeny Eqv IsAdaptedSelfCentralizingSubspace translateWitt)
 open SquareMatrix3 (first_height_le_second_height IsAdmissibleData2)
 variable {D : Datum2} {p M : ℕ} {γ : IntGL D.n} {δ β : SquareMatrix D.n ℚ}
 
@@ -121,7 +121,7 @@ theorem reduction_step3 (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExi
       (sameValueAt_symm (action_entry_compatible n₀ _ _ hOneLeZ2 (Dvd.intro_left _ rfl))))))))))
   rw [← intMatrixToRat_mul, Units.inv_mul_cancel_right, e] at hEvalProp
   exact ⟨_, mul_mem q f, by rwa [← mulVec_castInt_eq, ← rational_action_mul], (agree_iff_eqv_and_adapted ev.P ev.i hp (Nat.mul_pos three_pos (pos_of_coprime_prime hp k)) (action_entry_compatible n)).1 hEvalProp⟩
-theorem action_mem_of_fixes_torus {c : Vec2 D.n ℝ} {𝔱 : ShiftedBaseIndex D.n} (h : c ∈ project2 𝔱) (k : ∀ a ∈ 𝔱, δ *ᵥ a = a) : translateWitt (D' := D) δ c = c :=
+theorem action_mem_of_fixes_torus {c : Vec2 D.n ℝ} {𝔱 : RationalSubspace D.n} (h : c ∈ project2 𝔱) (k : ∀ a ∈ 𝔱, δ *ᵥ a = a) : translateWitt (D' := D) δ c = c :=
   (Submodule.span_le.2 (by
     rintro _ ⟨a, r, rfl⟩
     exact funext fun i => (RingHom.map_mulVec (Rat.castHom ℝ) δ a i).symm.trans (congrArg (Rat.cast : ℚ → ℝ) (congrFun (k a r) i))) :

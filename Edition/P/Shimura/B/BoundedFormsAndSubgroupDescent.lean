@@ -273,7 +273,7 @@ theorem subgroup_descent_of_noetherian (aut : domainAutomorphismProperties) (sp 
   have f : ∀ {j x}, Le (j + 3) (x + R) (R * R).factorial := ((Le.pairSub (Nat.le_add_left _ _)).mul (Le.pairSub (Nat.le_add_left _ _))).factorial3
   have s : ∀ {x a}, Le 99 (x + R) a → a ≤ PureShimuraBounds2.A 1 (x + R) := fun l =>
     have : 65536 ≤ R := coeffRing
-    (le_E_one_of_Le (ContainsSpecialLinear2.mono coeffRing (Nat.le_add_left _ _)) l).trans (explicit_le_ack_six (by omega) (by omega))
+    (le_E_one_of_Le (ScaleAtLeast65536.mono coeffRing (Nat.le_add_left _ _)) l).trans (explicit_le_ack_six (by omega) (by omega))
   exact s (((f.pow Le.discriminant_estimates_le_bound).mul ((Le.pow Le.discriminant_estimates_le_bound (Le.of_le2 hQSpec f)).mul ((Le.of_le2 hQSpec f).mul (Le.pairSub ((hAB
     (s (((f.pow Le.discriminant_estimates_le_bound).mul (Le.pairSub (Nat.le_add_right _ _))).add Le.discriminant_estimates_le_bound).factorial3)).trans (Nat.le_add_right _ _)))))).add Le.discriminant_estimates_le_bound).factorial3
 theorem stepIndex (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (emb : coordinateEmbeddingExists) (grp : compatibleLevelsExist) (hPrimeCase : FormClosedImpliesCoordinateClosed) (aut : domainAutomorphismProperties) (hOrderAux : formClosureAndSeparation) (sp : distinguishedSetsAreSubvarieties) : ComponentBoundsTransfer :=

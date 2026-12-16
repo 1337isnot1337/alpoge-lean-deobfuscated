@@ -219,9 +219,9 @@ theorem bounded_height_monomial_value {R : ℕ} {κ : Type} [Fintype κ] (hκ : 
     ((Finset.card_le_univ _).trans (hκ.trans (AlgebraicHeight.ground_le_iterated_scale 4 R))) (fun k _ => hPowWeights k)
   simpa [Finsupp.prod, ← Function.iterate_add_apply] using this
 
-theorem bounded_height_det {R r : ℕ} (hB : ContainsSpecialLinear2 R) (hr : r ≤ AlgebraicHeight.scale2 R) (M : Matrix (Fin r) (Fin r) ℂ)
+theorem bounded_height_det {R r : ℕ} (hB : ScaleAtLeast65536 R) (hr : r ≤ AlgebraicHeight.scale2 R) (M : Matrix (Fin r) (Fin r) ℂ)
     (hM : ∀ i j, flagWeightsSatisfy (AlgebraicHeight.scale2^[8] R) (M i j)) : flagWeightsSatisfy (AlgebraicHeight.scale2^[20] R) M.det := by
-  have h2 : ∀ k, 2 ≤ AlgebraicHeight.scale2^[k] R := fun k => le_trans (by unfold ContainsSpecialLinear2 at hB; omega) (AlgebraicHeight.ground_le_iterated_scale k R)
+  have h2 : ∀ k, 2 ≤ AlgebraicHeight.scale2^[k] R := fun k => le_trans (by unfold ScaleAtLeast65536 at hB; omega) (AlgebraicHeight.ground_le_iterated_scale k R)
   rw [Matrix.det_apply]
   have hProdWeights : ∀ τ : Equiv.Perm (Fin r), flagWeightsSatisfy (AlgebraicHeight.scale2^[12] R) (∏ i, M (τ i) i) := by
     intro τ

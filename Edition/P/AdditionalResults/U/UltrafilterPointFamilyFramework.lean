@@ -30,7 +30,7 @@ def BoxInputIndex (T : ℕ → ℝ) (m : ℕ) : ℝ := Real.log (T m) ^ 2
 def On2 {α : Type} (S : FinsetSequence α) (P : ℕ → α → Prop) : Prop :=
   ∀ᶠ m in PointCountHypotheses, ∀ x ∈ S m, P m x
 
-def ContainsSpecialLinear2 {α : Type} (T : ℕ → ℝ) (S : FinsetSequence α) : Prop :=
+def EventuallyPowerLowerBound {α : Type} (T : ℕ → ℝ) (S : FinsetSequence α) : Prop :=
   ∃ η : ℝ, 0 < η ∧ ∀ᶠ m in PointCountHypotheses, T m ^ η ≤ ((S m).card : ℝ)
 
 def boundedSubdatumEmbedding {α : Type} (S' S : FinsetSequence α) : Prop := ∀ m, S' m ⊆ S m
@@ -108,7 +108,7 @@ theorem eventuallyOn_of_subfamily {α : Type} {S S' : FinsetSequence α} {P : �
   h.mono fun m hm x hx => hm x (hs m hx)
 
 theorem not_largeFamily_empty {α : Type} (T : ℕ → ℝ) (hT : Tendsto T PointCountHypotheses atTop) :
-    ¬ ContainsSpecialLinear2 T (fun _ => (∅ : Finset α)) := by
+    ¬ EventuallyPowerLowerBound T (fun _ => (∅ : Finset α)) := by
   rintro ⟨η, -, h⟩
   have h2 : ∀ᶠ m in PointCountHypotheses, 1 ≤ T m := hT.eventually_ge_atTop 1
   obtain ⟨m, hm, h1⟩ := (h.and h2).exists

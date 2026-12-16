@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.matrixTracedHeight
 open Siegel2.FrobeniusProjectiveFiltration MvPolynomial
-open GrowthBounds (ContainsSpecialLinear2 slotDegree Le)
+open GrowthBounds (ScaleAtLeast65536 slotDegree Le)
 variable {ι σ F : Type} [Fintype ι]
 
 theorem support_card_le_of_total_degree_le3 {f : MvPolynomial ι ℤ} {D : ℕ} (h : f.totalDegree ≤ D) : f.support.card ≤ (D + 1) ^ Fintype.card ι := by
@@ -65,7 +65,7 @@ theorem finrank_adjoin_image_le_pow_card {K L : Type} [Field K] [Field L] [Algeb
 
 variable [Fintype σ] [Field F] [CharZero F] {Y Z : ℕ} {z : ι → F} {I : σ → ι} {P : ι → MvPolynomial (Option σ) ℤ}
 
-theorem exists_generic_point_of_local_chart [IsAlgClosed F] (h : LocalAlgebraicChart Y Z z I P) (hY : ContainsSpecialLinear2 Y) (m : Fintype.card ι ≤ Y) (hDataZ : slotDegree 20 Y ≤ Z) :
+theorem exists_generic_point_of_local_chart [IsAlgClosed F] (h : LocalAlgebraicChart Y Z z I P) (hY : ScaleAtLeast65536 Y) (m : Fintype.card ι ≤ Y) (hDataZ : slotDegree 20 Y ≤ Z) :
     ∃ (L : Type) (_ : Field L) (_ : CharZero L) (_ : IsAlgClosed L) (ζ : ι → L), IsTranscendenceBasis ℚ (ζ ∘ I) ∧
       (∀ f : MvPolynomial ι ℤ, aeval ζ f = 0 → aeval z f = 0) ∧ ∀ f, Condition Y f → aeval z f = 0 → aeval ζ f = 0 := by
   classical

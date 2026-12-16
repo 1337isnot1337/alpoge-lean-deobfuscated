@@ -18,7 +18,7 @@ variable {F : ℕ → ℕ} {R : ℕ} {D D' E : Datum2}
 variable (g : MonotoneWithAckermannLowerBound F)
 include g
 theorem sup_orbit_bound {c : ℕ} (c1 : c ≤ A 30 R) (h : ∀ U X, SpannedByBounded U X → ∀ y, D.TorsionMatrixCompatibility U y → ∃ N ≤ (X + 2) ^ c, D.PrimePowerOrbitLocalSpec U N) (red : PureShimuraBounds2.AdaptedPolynomialBasis F) (s : isBoundedDatum D R)
-    {U V : ShiftedBaseIndex D.n} {y m n} (u : D.TorsionMatrixCompatibility U y) (v : D.TorsionMatrixCompatibility V y) (w : D.TorsionMatrixCompatibility (U ⊔ V) y)
+    {U V : RationalSubspace D.n} {y m n} (u : D.TorsionMatrixCompatibility U y) (v : D.TorsionMatrixCompatibility V y) (w : D.TorsionMatrixCompatibility (U ⊔ V) y)
     (m1 : m ≤ R) (d : D.PrimePowerOrbitLocalSpec U m) (n1 : n ≤ R) (e : D.PrimePowerOrbitLocalSpec V n) : ∃ N ≤ hxPolar F R, D.PrimePowerOrbitLocalSpec (U ⊔ V) N := by
   obtain ⟨γ, hγ, r⟩ := (red D R s).1 y u.1
   have a := fun γ h => (((canonical_heights_holds3 D 3).1 γ).1 h).1

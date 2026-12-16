@@ -51,28 +51,28 @@ def GoodReductionAndHeckeBounds (S : Scheme2) : Prop := ∀ D D' : Datum2, ∃ N
   (∀ M ∈ coprimeLevelSet D.n p, ShiftChainCondition v (S.C D) (3 * M) 0 ∧ ∀ d ∈ coprimeLevelSet D.n p, SubFamilyIsogenyCompatible v (S.C D) (S.C D') (3 * M) 0 d) ∧
   (∀ d α y, IsBoundedIsogeny D D' d α → inSomeLocalChart v (S.C D) y → inSomeLocalChart v (S.C D') (translateWitt α y)) ∧ ∀ y ∈ D.X, D.sd y = 0 → inSomeLocalChart v (S.C D) y
 
-def isAdaptedTripleBlock (c : Vec2 D.n ℝ) (𝔱 U : ShiftedBaseIndex D.n) : Prop := D.IsMinimalLie U c ∧ (∀ a ∈ 𝔱, ∀ x ∈ U, ad D.L ℚ a *ᵥ x ∈ U) ∧
+def isAdaptedTripleBlock (c : Vec2 D.n ℝ) (𝔱 U : RationalSubspace D.n) : Prop := D.IsMinimalLie U c ∧ (∀ a ∈ 𝔱, ∀ x ∈ U, ad D.L ℚ a *ᵥ x ∈ U) ∧
   Module.finrank ℚ U = 3 * Module.finrank ℚ ↥(U ⊓ 𝔱) ∧ ∀ x ∈ U, IsNilpotent (ad D.L ℚ x) → x = 0
-def ContainsSpecialLinear2 (D : Datum2) (c : Vec2 D.n ℝ) (𝔱 : ShiftedBaseIndex D.n) : Prop := D.IsAdmissibleExtension 𝔱 c ∧ (∀ a, a ∈ 𝔱 ↔ ∀ b ∈ 𝔱, ad D.L ℚ a *ᵥ b = 0) ∧
+def IsAdaptedSelfCentralizingSubspace (D : Datum2) (c : Vec2 D.n ℝ) (𝔱 : RationalSubspace D.n) : Prop := D.IsAdmissibleExtension 𝔱 c ∧ (∀ a, a ∈ 𝔱 ↔ ∀ b ∈ 𝔱, ad D.L ℚ a *ᵥ b = 0) ∧
   D.pp c ≤ ⨆ U, ⨆ _ : isAdaptedTripleBlock c 𝔱 U, project2 U
-def boundedCommonFieldExtension : Prop := ∀ D, Top.IsVariableOrZero D → ∃ 𝔱, ContainsSpecialLinear2 D D.y₀ 𝔱
+def boundedCommonFieldExtension : Prop := ∀ D, Top.IsVariableOrZero D → ∃ 𝔱, IsAdaptedSelfCentralizingSubspace D D.y₀ 𝔱
 def effectiveRealTailBounds : Prop := ∀ (L : Type) [Field L] [NumberField L] (ι : NumberField.RingOfIntegers L ≃+* NumberField.RingOfIntegers L),
   (∀ (τ : L →+* ℂ) a, τ (ι a : L) = starRingEnd ℂ (τ a)) → (∃ a, ι a ≠ a) → ∀ m : ℕ, 0 < m →
   ∃ (N₀ : ℕ) (f : Polynomial ℤ), 0 < N₀ ∧ f.Monic ∧ ∀ p : ℕ, p.Prime → ¬ p ∣ N₀ → (f.map (Int.castRingHom (ZMod p))).Splits →
     ∀ P : Ideal (NumberField.RingOfIntegers L), P.IsMaximal → (p : NumberField.RingOfIntegers L) ∈ P →
       ∃ a, a * ι a = p ^ 2 ∧ (m : NumberField.RingOfIntegers L) ∣ a - p ∧
         Ideal.span {a} * P.map ι = Ideal.span {(p : NumberField.RingOfIntegers L)} * P
-def DiagonalTorsion (𝔱 : ShiftedBaseIndex D.n) (m : ℕ) (h : Vec2 D.n ℂ) (δ : SquareMatrix D.n ℚ) : Prop := (∃ j, IsBoundedIsogeny D D (p ^ j) δ) ∧ (∀ a ∈ 𝔱, δ *ᵥ a = a) ∧
+def DiagonalTorsion (𝔱 : RationalSubspace D.n) (m : ℕ) (h : Vec2 D.n ℂ) (δ : SquareMatrix D.n ℚ) : Prop := (∃ j, IsBoundedIsogeny D D (p ^ j) δ) ∧ (∀ a ∈ 𝔱, δ *ᵥ a = a) ∧
   Eqv p m δ 1 ∧ ∀ (x : Vec2 D.n ℂ) (k : ℤ) (l : ℂ), x ≠ 0 → ad D.L ℂ h *ᵥ x = (k : ℂ) • x → criterion_of_coordinate_denominators δ *ᵥ x = l • x →
     v.V.valuation l = v.V.valuation p ^ k
-def ResidueProductClosure (r m : ℕ) (c : Vec2 D.n ℝ) (U : ShiftedBaseIndex D.n) : Prop := ∀ (k : ℕ) (h h' : MvPolynomial (Fin (C.r 3)) v.V),
+def ResidueProductClosure (r m : ℕ) (c : Vec2 D.n ℝ) (U : RationalSubspace D.n) : Prop := ∀ (k : ℕ) (h h' : MvPolynomial (Fin (C.r 3)) v.V),
   h.IsHomogeneous k → h'.IsHomogeneous k → (∃ y ∈ D.scheme_bound_of_auxiliary_inputs U c, UniformResiduesBelowDepth v C h y) → (∃ y ∈ D.scheme_bound_of_auxiliary_inputs U c, UniformResiduesBelowDepth v C h' y) →
   ∃ j α, IsBoundedIsogeny D D (r ^ j) α ∧ Eqv r m α 1 ∧ (∀ x ∈ U, α *ᵥ x ∈ U) ∧
     (∀ a, (∀ x ∈ U, ad D.L ℚ a *ᵥ x = 0) → α *ᵥ a = a) ∧ UniformResiduesBelowDepth v C (h * h') (translateWitt α c)
 def Frame2 (α : SquareMatrix D.n ℚ) (y : Vec2 D.n ℝ) : Prop := ∀ σ y' u, v.IsThetaFrobCongruent σ → C.GaloisCompatibleData σ y y' u → ∀ M j : ℕ, M.Coprime p →
   ∃ γ ∈ D.level2 3, SubFamily v C (3 * M) j (act2 γ (translateWitt α y)) y' ∧ Eqv p (3 * M) (queryKey γ.1 * α) (queryKey (u (3 * M))) ∧
     IsAdapted v D j (queryKey γ.1 * α) (queryKey (u (p ^ j)))
-structure DiagonalFrameData (r m : ℕ) (c : Vec2 D.n ℝ) (𝔱 : ShiftedBaseIndex D.n) (δ : SquareMatrix D.n ℚ) : Prop where
+structure DiagonalFrameData (r m : ℕ) (c : Vec2 D.n ℝ) (𝔱 : RationalSubspace D.n) (δ : SquareMatrix D.n ℚ) : Prop where
   bounded_equiv_of_indep_specialization : DiagonalTorsion v 𝔱 m (Complex.I • permutationTags c) δ
   upperRay : ∀ h ∈ Submodule.span ℂ (permutationTags '' (project2 𝔱 : Set (Vec2 D.n ℝ))),
     (∀ (x : Vec2 D.n ℂ) (l : ℂ), x ≠ 0 → ad D.L ℂ h *ᵥ x = l • x → ∃ k : ℤ, l = k) → ∃ δ', DiagonalTorsion v 𝔱 m h δ'
@@ -178,11 +178,11 @@ structure FrobeniusAtlasData (δ : SquareMatrix D.n ℚ) (𝒜 : ∀ M, Set (Gau
     (∀ I, (∏ i, (I i).factorial) • q I = ∏ i, (φ' (a.t i) - φ (a.t i)) ^ I i) → ∀ k : ℕ, ∀ᶠ n in Filter.atTop,
       ∃ Q : SquareMatrix s.N a.R, Φ a φ' - (∑ I ∈ Fintype.piFinset fun _ => Finset.range n, q I • (jets a (generated_app I)).map φ) * Φ a φ =
         p ^ k • Q
-def DefiningMatrixHeightBound (S : Scheme2) : Prop := ∀ D c 𝔱, ContainsSpecialLinear2 D c 𝔱 → ∀ m : ℕ, 0 < m → ∃ (s : GradedPairingData) (r N₀ : ℕ) (f : Polynomial ℤ), r.Prime ∧ ¬ r ∣ 3 * m ∧
+def DefiningMatrixHeightBound (S : Scheme2) : Prop := ∀ D c 𝔱, IsAdaptedSelfCentralizingSubspace D c 𝔱 → ∀ m : ℕ, 0 < m → ∃ (s : GradedPairingData) (r N₀ : ℕ) (f : Polynomial ℤ), r.Prime ∧ ¬ r ∣ 3 * m ∧
   0 < N₀ ∧ 3 * m * r ∣ N₀ ∧ f.Monic ∧ ∀ (p : ℕ) [Fact p.Prime], ¬ p ∣ N₀ → ∀ v : Place2 p, (∀ M ∈ coprimeLevelSet D.n p, IsFixedByInertia v (S.C D) M 0) ∧
     ((f.map (Int.castRingHom (ZMod p))).Splits → ∃ δ, DiagonalFrameData v (S.C D) r (3 * m) c 𝔱 δ ∧
       (IsAdicComplete (Ideal.span {(p : v.V)}) v.V → ∃ 𝒜 Φ, FrobeniusAtlasData v (S.C D) s δ 𝒜 Φ))
-def FrobeniusLiftStatement2 (S : Scheme2) : Prop := ∀ D D' α z c 𝔱, Top.HasCompatibleGaloisLift D D' α z → ContainsSpecialLinear2 D' c 𝔱 → ∃ N₀ : ℕ, 0 < N₀ ∧ ∀ p, p.Prime → ¬ p ∣ N₀ →
+def FrobeniusLiftStatement2 (S : Scheme2) : Prop := ∀ D D' α z c 𝔱, Top.HasCompatibleGaloisLift D D' α z → IsAdaptedSelfCentralizingSubspace D' c 𝔱 → ∃ N₀ : ℕ, 0 < N₀ ∧ ∀ p, p.Prime → ¬ p ∣ N₀ →
   ∀ v : Place2 p, ∀ M ∈ coprimeLevelSet D'.n p, IsFixedByInertia v (S.C D) M 0
 def allAuxiliaryInputs : Prop := CharacterizationStatement ∧ PrimeFiltrationFamily ∧ ThetaAlgebraicityFromTorsion ∧ GaloisTransportOfLieDomains ∧ GaloisTransportOfHomomorphisms ∧ StabilizerFixesCentralizerModLevel ∧ LevelThreeSpecialSetSpec ∧ H.PowerGrowthBound ∧ H.GaloisEquivThetaRatios ∧
   LinearGroup.ProductDatumExists ∧ LinearGroup.hasSizeBound ∧ LinearGroup.PairedLeafTransport ∧ LinearGroup.positiveRepresentationTraceBounds ∧ LinearGroup.BoundedSymplecticDiagonalization ∧ LinearGroup.LeafIsExpOrbit ∧ LinearGroup.LinearLeafMapIntoTarget ∧ EntrywiseAnalyticAt.integralityFromGrowthBound

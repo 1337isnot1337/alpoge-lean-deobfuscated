@@ -16,7 +16,7 @@ open MixedShimura3.J (conj_mul_eq2)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable (F : ℕ → ℕ) (S : Scheme2)
 def diagonalJoinRealizable {g : ℕ} (r : ℕ) (B B' : MixedDatum g) (B₂ : MixedDatum (g + g)) (e : Fin B.D.n ⊕ Fin B'.D.n ≃ Fin B₂.D.n) {E₂ : Datum2}
-    (e₂ : Fin B.E.n ⊕ Fin B'.E.n ≃ Fin E₂.n) (c : ℕ) : Prop := ∀ G : ShiftedBaseIndex E₂.n, ∃ U : ShiftedBaseIndex B₂.E.n,
+    (e₂ : Fin B.E.n ⊕ Fin B'.E.n ≃ Fin E₂.n) (c : ℕ) : Prop := ∀ G : RationalSubspace E₂.n, ∃ U : RationalSubspace B₂.E.n,
   (∀ N y, E₂.TorsionMatrixCompatibility G y → E₂.PrimePowerOrbitLocalSpec G N → ∃ N' ≤ (N + 2) ^ c, B₂.E.PrimePowerOrbitLocalSpec U N') ∧
     ∀ 𝔥 (x : B.P r) (x' : B'.P r), IsAdmissibleExtension (B := B₂) (𝔥, U) (MixedShimura2.reindexedBlockDiagonal x.1 x'.1, LinearGroup.prob e x.2 x'.2) ↔ ExplicitAbc B B' e₂ 𝔥 G x x'
 def DiagonalJoinBound : Prop := ∀ g r (B B' : MixedDatum g) (B₂ : MixedDatum (g + g)) e (E₂ : Datum2) e₂ R, LinearGroup.IsProductDatum (E := B₂.D) e → LinearGroup.IsProductDatum (E := E₂) e₂ → g ≤ R →

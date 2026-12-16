@@ -84,11 +84,11 @@ theorem exists_cm_field_of_imaginary_roots {P : ℚ[X]} (d : P ≠ 0) (i : aeval
 theorem ev (t : Vec2 n ℚ) : aeval l (ad L ℚ t).charpoly = 0 ↔ ∃ x, x ≠ 0 ∧ ad L ℂ (hLowBound3 n t) *ᵥ x = l • x := by
   rw [aeval_def, eval₂_eq_eval_map, ← charpoly_map, eval_charpoly, ← exists_mulVec_eq_zero_iff, ad_ratToComplex]
   simp only [sub_mulVec, sub_eq_zero, scalar_apply, diagonal_const_mulVec, eq_comm]
-theorem exists_rational_abelian_subalgebra (frameworkInput : F.SpecialPointCountabilityAndDensity) (h : J ∈ periodPoints2 L) : ∃ y ∈ hermitianDomain2 L J, ∃ a : ShiftedBaseIndex n, y ∈ project2 a ∧ ∀ z, z ∈ a ↔ ∀ x ∈ a, ad L ℚ x *ᵥ z = 0 := by
+theorem exists_rational_abelian_subalgebra (frameworkInput : F.SpecialPointCountabilityAndDensity) (h : J ∈ periodPoints2 L) : ∃ y ∈ hermitianDomain2 L J, ∃ a : RationalSubspace n, y ∈ project2 a ∧ ∀ z, z ∈ a ↔ ∀ x ∈ a, ad L ℚ x *ᵥ z = 0 := by
   let D : Datum2 := ⟨n, L, J, h⟩
   obtain ⟨y, -, hy, cm⟩ := closure_nonempty_iff.1 ⟨J, (frameworkInput D).2.2 ⊤ J
     ⟨mem_connectedComponentIn h, fun _ _ _ _ => trivial, mem_realSpan_top⟩⟩
-  obtain ⟨a, ⟨a1, a2⟩, a3⟩ := (wellFounded_gt (α := ShiftedBaseIndex n)).has_min {a | y ∈ project2 a ∧ ∀ x ∈ a, ∀ z ∈ a, ad L ℚ x *ᵥ z = 0}
+  obtain ⟨a, ⟨a1, a2⟩, a3⟩ := (wellFounded_gt (α := RationalSubspace n)).has_min {a | y ∈ project2 a ∧ ∀ x ∈ a, ∀ z ∈ a, ad L ℚ x *ᵥ z = 0}
     ⟨D.partner y, (admissible_minimal_subspace hy).2.2, fun x u z v => cm.le (Submodule.subset_span ⟨x, u, z, v, rfl⟩)⟩
   refine ⟨y, hy, a, a1, fun z => ⟨fun u x v => a2 x v z u, fun k => (le_sup_left.eq_of_not_lt (a3 (a ⊔ ℚ ∙ z)
     ⟨realSpan_le_realSpan_iff.2 le_sup_left a1, fun x u w v => ?_⟩)).ge (Submodule.mem_sup_right (Submodule.mem_span_singleton_self z))⟩⟩
@@ -111,7 +111,7 @@ theorem exists_rational_vector_in_galois_stable (aut : Siegel2.F.domainAutomorph
   · obtain ⟨σ, s⟩ := (aut E.toSubfield (finBasis ℚ E).equivFun.injective.countable).1 τ.toRingHom
     exact Set.mem_of_eq_of_mem (funext fun k => (s ⟨_, div_mem (h k) (h j)⟩).symm.trans
       ((map_div₀ σ _ _).trans (div_eq_inv_mul _ _))) (W.smul_mem (σ (x j))⁻¹ (w σ))
-theorem exists_cm_galois_stable_torus (h : y ∈ periodPoints2 L) {a : ShiftedBaseIndex n} (a1 : y ∈ project2 a) (a2 : ∀ z, z ∈ a ↔ ∀ x ∈ a, ad L ℚ x *ᵥ z = 0) :
+theorem exists_cm_galois_stable_torus (h : y ∈ periodPoints2 L) {a : RationalSubspace n} (a1 : y ∈ project2 a) (a2 : ∀ z, z ∈ a ↔ ∀ x ∈ a, ad L ℚ x *ᵥ z = 0) :
     ∃ (H : Submodule ℂ (Vec2 n ℂ)) (E : IntermediateField ℚ ℂ), IsSpecialPoint E ∧ permutationTags y ∈ H ∧ (∀ σ : ℂ ≃+* ℂ, ∀ x ∈ H, σ ∘ x ∈ H) ∧
       (∀ x ∈ H, ∀ z ∈ H, ad L ℂ x *ᵥ z = 0) ∧ (∀ z, (∀ x ∈ H, ad L ℂ x *ᵥ ad L ℂ x *ᵥ z = 0) → z ∈ H) ∧
       ∀ (β : Vec2 n ℂ →ₗ[ℂ] ℂ) z, z ≠ 0 → (∀ x ∈ H, ad L ℂ x *ᵥ z = β x • z) → ∃ w : Vec2 n ℂ, w ≠ 0 ∧ (∀ k, w k ∈ E) ∧

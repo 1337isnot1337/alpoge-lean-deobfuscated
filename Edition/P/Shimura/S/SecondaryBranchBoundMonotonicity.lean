@@ -14,7 +14,7 @@ namespace MixedShimura3.J
 open PureShimura2 MixedShimura3.L MixedDatum Siegel2.F
 open MixedShimura2 (modular_uniform_below_budget FixesLowVectors)
 open MixedShimura2.N (subset_of_closed6)
-open PureShimuraBounds2 (isBoundedDatum ContainsSpecialLinear2)
+open PureShimuraBounds2 (isBoundedDatum ScaleAtLeast65536)
 open PureShimuraBounds2.K (scaleOfGrowthBound le_affineLineGrading_of_le)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {R R' : ℕ}

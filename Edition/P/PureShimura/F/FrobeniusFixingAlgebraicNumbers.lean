@@ -13,9 +13,9 @@ noncomputable section
 namespace PureShimura2.hwLe
 open Matrix PureShimura2.L PureShimura2.MatrixGroup PureShimura2.ModPFrobenius.P PureShimura2.Lattice3 PureShimura2.Lattice3.Q PureShimura2.normProduct.RealRootApproximation
 open PureShimura2.LinearGroup hiding k
-open normProduct (Place2 IsBoundedIsogeny Eqv ContainsSpecialLinear2 translateWitt criterion_of_coordinate_denominators)
+open normProduct (Place2 IsBoundedIsogeny Eqv IsAdaptedSelfCentralizingSubspace translateWitt criterion_of_coordinate_denominators)
 open LT.A (ofReal_injective2 ofReal_ad_mulVec bracket_apply)
-variable {D : Datum2} {c : Vec2 D.n ℝ} {𝔱 : ShiftedBaseIndex D.n} {δ : SquareMatrix D.n ℚ}
+variable {D : Datum2} {c : Vec2 D.n ℝ} {𝔱 : RationalSubspace D.n} {δ : SquareMatrix D.n ℚ}
 
 theorem hScaledFixed2 {a : ℂ} (h : IsAlgebraic ℚ a) : HasBoundedProjectiveCoords fun p v => a ∈ v.V ∧ ∀ σ : ℂ ≃+* ℂ, (∀ x, IsAlgebraic ℚ x → (σ x ∈ v.V ↔ x ∈ v.V)) →
     v.V.valuation (a ^ p - a) < 1 → σ a = a := by
@@ -38,7 +38,7 @@ theorem fixed_of_preserves_algebraic_valuation (K : TriBits) [FiniteDimensional 
       ((Algebra.IsAlgebraic.isAlgebraic (R := ℚ) (Module.finBasis ℚ K i)).algHom K.val)))) fun _ _ _ ⟨s, h⟩ σ k a r =>
   LinearMap.congr_fun ((Module.finBasis ℚ K).ext (f₁ := (σ.toRingHom.toRatAlgHom.comp K.val).toLinearMap) (f₂ := K.val.toLinearMap)
     fun i => (h i).2 σ k (s _ (Module.finBasis ℚ K i).2 (h i).1)) ⟨a, r⟩
-theorem commute_of_kernel_commuting (b : ContainsSpecialLinear2 D c 𝔱) {A A' : SquareMatrix D.n ℚ} (h : ∀ a ∈ 𝔱, A *ᵥ a = 0 ∧ A * ad D.L ℚ a = ad D.L ℚ a * A)
+theorem commute_of_kernel_commuting (b : IsAdaptedSelfCentralizingSubspace D c 𝔱) {A A' : SquareMatrix D.n ℚ} (h : ∀ a ∈ 𝔱, A *ᵥ a = 0 ∧ A * ad D.L ℚ a = ad D.L ℚ a * A)
     (h' : ∀ a ∈ 𝔱, A' *ᵥ a = 0 ∧ A' * ad D.L ℚ a = ad D.L ℚ a * A') : A * A' = A' * A := by
   obtain ⟨I, _, β, χ, e, s⟩ := TorusWeightDecomposition.exists_simultaneous_eigenbasis b.1 b.2.1
   have k : ∀ A : SquareMatrix D.n ℚ, (∀ a ∈ 𝔱, A *ᵥ a = 0 ∧ A * ad D.L ℚ a = ad D.L ℚ a * A) → ∀ j, ∃ r : ℂ, r • β j = criterion_of_coordinate_denominators A *ᵥ β j := fun A h j =>
@@ -54,7 +54,7 @@ theorem commute_of_kernel_commuting (b : ContainsSpecialLinear2 D c 𝔱) {A A' 
   obtain ⟨r, q⟩ := k A h j
   obtain ⟨r', q'⟩ := k A' h' j
   simp only [toLin'_apply, rat_cast_int_matrix_mulVec, ← mulVec_mulVec, ← q, ← q', mulVec_smul, smul_comm r r']
-theorem galois_matrix_commutes_of_fixes_torus (hStabilizer2 : StabilizerFixesCentralizerModLevel) (b : ContainsSpecialLinear2 D c 𝔱) {C : D.ThetaFamilyData} {σ u} (n : C.GaloisCompatibleData σ c c u) (h : D.Hom D δ) (k : ∀ a ∈ 𝔱, δ *ᵥ a = a) :
+theorem galois_matrix_commutes_of_fixes_torus (hStabilizer2 : StabilizerFixesCentralizerModLevel) (b : IsAdaptedSelfCentralizingSubspace D c 𝔱) {C : D.ThetaFamilyData} {σ u} (n : C.GaloisCompatibleData σ c c u) (h : D.Hom D δ) (k : ∀ a ∈ 𝔱, δ *ᵥ a = a) :
     smooth_hypersurfaces_result u * mul_le_shifted_ack_pow δ = mul_le_shifted_ack_pow δ * smooth_hypersurfaces_result u := by
   obtain ⟨u', w, -⟩ := (inverse_matching_holds D (correspondenceOfDatum C) σ _ _ u n).1
   have f : ∀ a ∈ 𝔱, smooth_hypersurfaces_result u *ᵥ auxWidth a = auxWidth a := fun a r => (transports_iff_limMatrix w.c).1 (by

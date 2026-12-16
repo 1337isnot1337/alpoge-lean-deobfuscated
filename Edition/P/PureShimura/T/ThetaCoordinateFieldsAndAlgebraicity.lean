@@ -17,7 +17,7 @@ open PureShimura2.LT.A (B bracket_apply domainActionMatrix intToComplex action_m
 open PureShimura2.normProduct.RealRootApproximation (degreeBlock_le_iff2)
 open PureShimura2.LinearGroup (weights5 queryKey int_cast_mulVec_rat intCastVec_injective exists_common_denominator_matrix IsKilledByAd correspondenceOfDatum sameValueAt_of_dvd sameValueAt_symm sameValueAt_trans dvd_mulVec_sub)
 open PureShimura2.LinearGroup.SubmoduleModel (intMatrixToRat_mul)
-open PureShimura2.normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion isAdaptedTripleBlock ContainsSpecialLinear2 criterion_of_coordinate_denominators coprimeLevelSet inSomeLocalChart IsFixedByInertia)
+open PureShimura2.normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion isAdaptedTripleBlock IsAdaptedSelfCentralizingSubspace criterion_of_coordinate_denominators coprimeLevelSet inSomeLocalChart IsFixedByInertia)
 open PureShimura2.Top.KernelBound (cancel_left_of_injective ker_ratCast_eq_bot injective_realCast_of_ker realCast_intToRat eq_map_of_mem_iff)
 
 variable {N M p : ℕ} {D D' : Datum2} {C : D.ThetaFamilyData} {T : AuxiliaryBounds} {o : TorsionExponents T D} {m : T.termModel} {V : ValuationSubring ℂ} {x : T.X}

@@ -36,7 +36,7 @@ theorem rankDistance_eval_poly {s : Sc} {α : Type} [FiniteCoords ℂ α] {i j k
   have : levelPowerOperator s (lexKey ℂ α) i := ⟨u.c⟩
   exact (inferInstance : Place2 ℂ s (fun a => ∑ μ, if ∑ i, (μ i : ℕ) = d then f a μ * ∏ i, x i ^ (μ i : ℕ) else 0) _).up.isFormula_congr fun a => aeval_homogenize_eq_zero_iff _ _
 attribute [local instance] rankDistance_eval_poly
-theorem exists_bounded_and_bounded_of_countable {β : Type} [FiniteCoords ℂ β] (b : ContainsSpecialLinear2 R) (c : lexKey ℂ β ≤ R) {S : β → Prop} (h : coeffBound2 R fun p : Unit × β => S p.2) {x : β} (m : S x) :
+theorem exists_bounded_and_bounded_of_countable {β : Type} [FiniteCoords ℂ β] (b : ScaleAtLeast65536 R) (c : lexKey ℂ β ≤ R) {S : β → Prop} (h : coeffBound2 R fun p : Unit × β => S p.2) {x : β} (m : S x) :
     (∃ x', S x' ∧ hasBoundedCoords ℂ (A 3 R) x') ∧ ({x | S x}.Countable → hasBoundedCoords ℂ (A 3 R) x) := by
   have u : ∀ R, lexKey ℂ Unit ≤ R := fun R => Fintype.card_empty.trans_le R.zero_le
   have k : ∀ x : β, firstRadius ℂ (A 2 R) () x → hasBoundedCoords ℂ (A 3 R) x := fun x a =>
@@ -59,7 +59,7 @@ theorem gammaLower.translateWitt {p} (s : gammaLower δ h l x p) {x' : T' → κ
         rw [Nat.sub_eq_of_eq_add' e]
         conv_lhs => rw [e]
         ring))).1 (by simpa using s.2.2 t)
-theorem gammaLower.output {p} (s : gammaLower δ h l x p) (b : ContainsSpecialLinear2 R) (l1 : Fintype.card κ ≤ R) (routing_lower_bound : N ≤ R) (exists_singleton_norm_lower_bound : r ≤ R) (a : ∀ y, hasBoundedCoords ℂ R (x y)) :
+theorem gammaLower.output {p} (s : gammaLower δ h l x p) (b : ScaleAtLeast65536 R) (l1 : Fintype.card κ ≤ R) (routing_lower_bound : N ≤ R) (exists_singleton_norm_lower_bound : r ≤ R) (a : ∀ y, hasBoundedCoords ℂ R (x y)) :
     ∃ p, gammaLower δ h l x p ∧ hasBoundedCoords ℂ (A 63 R) p := by
   have := FieldClosureComparison.complex_equivalence_extension.hcLe3 b
   have : levelPowerOperator (hcLe3 b) (Fintype.card κ) 0 := ⟨l1⟩
@@ -68,7 +68,7 @@ theorem gammaLower.output {p} (s : gammaLower δ h l x p) (b : ContainsSpecialLi
   have : ∀ t, levelPowerOperator (hcLe3 b) (n t) 0 := fun t => ⟨(l t).trans routing_lower_bound⟩
   have : ∀ y, smallCols ℂ (hcLe3 b) (x y) 0 := fun y => ⟨a y⟩
   exact ack_iterate_comp 3 60 R ▸ (exists_bounded_and_bounded_of_countable ((hcLe3 b).exists_model_with_given_periods 60) (le_affineLineGrading_of_le (hcLe3 b) _ 60) (by unfold gammaLower; exact predicate_bound_at_level (hcLe3 b) 60) s).1
-theorem exists_root_of_pow_eq {n : ℕ} {c : Fin n → (κ → Fin N) → ℂ} {x : κ → ℂ} {e : Fin n → ℕ} {τ : ℂ} (b : ContainsSpecialLinear2 R) (l1 : Fintype.card κ ≤ R) (routing_lower_bound : N ≤ R)
+theorem exists_root_of_pow_eq {n : ℕ} {c : Fin n → (κ → Fin N) → ℂ} {x : κ → ℂ} {e : Fin n → ℕ} {τ : ℂ} (b : ScaleAtLeast65536 R) (l1 : Fintype.card κ ≤ R) (routing_lower_bound : N ≤ R)
     (exists_singleton_norm_lower_bound : n ≤ R) (a : hasBoundedCoords ℂ R c) (a' : hasBoundedCoords ℂ R x) (z : τ ^ n + ∑ i, eval x (smooth_hypersurfaces_result (e i) (c i)) * τ ^ (i : ℕ) = 0) : flagWeightsSatisfy (A 27 R) τ := by
   have : levelPowerOperator (hcLe3 b) (Fintype.card κ) 0 := ⟨l1⟩
   have : levelPowerOperator (hcLe3 b) N 0 := ⟨routing_lower_bound⟩

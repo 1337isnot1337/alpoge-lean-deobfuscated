@@ -15,16 +15,16 @@ structure Sc where
   F : ℕ → ℕ
   R : ℕ
   mono : Monotone F
-  le : ∀ x, ContainsSpecialLinear2 x → scale2^[99] x ≤ F x
-  hundred_le_lam : ContainsSpecialLinear2 R
-def ackScale (m : ℕ) {R : ℕ} (b : ContainsSpecialLinear2 R) : Sc := ⟨ack (m + 4), R, ack_mono_right _, fun _ b => (ground_iterate_mono_count (eq_zero_of_zsmul_eq_zero b)).trans (ack_le_ack (by omega) le_rfl), b⟩
-def hcLe3 {R : ℕ} (b : ContainsSpecialLinear2 R) : Sc := ackScale 2 b
-def scaleOfGrowthBound {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {R : ℕ} (b : ContainsSpecialLinear2 R) : Sc := ⟨F, R, g.mono, fun x b => ((iterate_le_A_one_of_large b).trans (le_ack_iterate2 8 _)).trans (g.le x), b⟩
+  le : ∀ x, ScaleAtLeast65536 x → scale2^[99] x ≤ F x
+  hundred_le_lam : ScaleAtLeast65536 R
+def ackScale (m : ℕ) {R : ℕ} (b : ScaleAtLeast65536 R) : Sc := ⟨ack (m + 4), R, ack_mono_right _, fun _ b => (ground_iterate_mono_count (eq_zero_of_zsmul_eq_zero b)).trans (ack_le_ack (by omega) le_rfl), b⟩
+def hcLe3 {R : ℕ} (b : ScaleAtLeast65536 R) : Sc := ackScale 2 b
+def scaleOfGrowthBound {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {R : ℕ} (b : ScaleAtLeast65536 R) : Sc := ⟨F, R, g.mono, fun x b => ((iterate_le_A_one_of_large b).trans (le_ack_iterate2 8 _)).trans (g.le x), b⟩
 namespace Sc
 variable (s : Sc) {i j : ℕ}
 def affineLineGrading (j : ℕ) : ℕ := s.F^[j] s.R
 theorem succ_of_scale_by_q (j : ℕ) : s.affineLineGrading (j + 1) = s.F (s.affineLineGrading j) := Function.iterate_succ_apply' _ _ _
-theorem exists_model_with_given_periods (j : ℕ) : ContainsSpecialLinear2 (s.affineLineGrading j) := j.rec s.hundred_le_lam fun j b => b.trans (((ground_le_iterated_scale _ _).trans (s.le _ b)).trans (s.succ_of_scale_by_q j).ge)
+theorem exists_model_with_given_periods (j : ℕ) : ScaleAtLeast65536 (s.affineLineGrading j) := j.rec s.hundred_le_lam fun j b => b.trans (((ground_le_iterated_scale _ _).trans (s.le _ b)).trans (s.succ_of_scale_by_q j).ge)
 theorem intStep (j : ℕ) (k : ℕ) (h : k ≤ 99 := by omega) : scale2^[k] (s.affineLineGrading j) ≤ s.affineLineGrading (j + 1) :=
   (iterated_scale_mono h _).trans ((s.le _ (s.exists_model_with_given_periods j)).trans (s.succ_of_scale_by_q j).ge)
 theorem up (h : i ≤ j := by omega) : s.affineLineGrading i ≤ s.affineLineGrading j := monotone_nat_of_le_succ (s.intStep · 0) h
@@ -41,9 +41,9 @@ class IsTrueBool (b : Bool) : Prop where h : b = true
 instance : IsTrueBool (no_index true) := ⟨rfl⟩
 instance (priority := 10) of_nat2 [h : IsTrueBool (Nat.ble n 65536)] : levelPowerOperator s (no_index (OfNat.ofNat n)) 0 := ⟨eq_zero_of_zsmul_eq_zero s.hundred_le_lam (Nat.le_of_ble_eq_true h.h)⟩
 instance affineLineGrading : levelPowerOperator s (s.affineLineGrading j) j := ⟨le_rfl⟩
-instance ackSixBase {R : ℕ} {b : ContainsSpecialLinear2 R} : levelPowerOperator (hcLe3 b) R 0 := ⟨le_rfl⟩
-instance growthScaleBase {F R} {g : MonotoneWithAckermannLowerBound F} {b : ContainsSpecialLinear2 R} : levelPowerOperator (scaleOfGrowthBound g b) R 0 := ⟨le_rfl⟩
-instance ackScaleBase {R : ℕ} {b : ContainsSpecialLinear2 R} : levelPowerOperator (ackScale k b) R 0 := ⟨le_rfl⟩
+instance ackSixBase {R : ℕ} {b : ScaleAtLeast65536 R} : levelPowerOperator (hcLe3 b) R 0 := ⟨le_rfl⟩
+instance growthScaleBase {F R} {g : MonotoneWithAckermannLowerBound F} {b : ScaleAtLeast65536 R} : levelPowerOperator (scaleOfGrowthBound g b) R 0 := ⟨le_rfl⟩
+instance ackScaleBase {R : ℕ} {b : ScaleAtLeast65536 R} : levelPowerOperator (ackScale k b) R 0 := ⟨le_rfl⟩
 section
 variable [a : levelPowerOperator s m i] [b : levelPowerOperator s n j]
 instance mul : levelPowerOperator s (m * n) (max i j + 1) := ⟨(val_prod_le_add (le_affineLineGrading_of_le s m _) (le_affineLineGrading_of_le s n _)).trans (s.intStep _ 1)⟩
@@ -93,10 +93,10 @@ variable (K β) in
 class IsScaledLinearChange [AddCommGroup β] : Prop where add : ∀ x y : β, FiniteCoords.e (K := K) (x + y) = FiniteCoords.e x + FiniteCoords.e y
 variable (K E) in
 class generatedSubalgebra [CommRing E] : Prop extends IsScaledLinearChange K E where
-  prod : ∀ {α ι : Type} [FiniteCoords K α] {R : ℕ}, ContainsSpecialLinear2 R → lexKey K α ≤ R → ∀ {t : Finset ι} {f : ι → α → E}, t.card ≤ R → (∀ i ∈ t, ArithmeticCompatibleForms K R (f i)) →
+  prod : ∀ {α ι : Type} [FiniteCoords K α] {R : ℕ}, ScaleAtLeast65536 R → lexKey K α ≤ R → ∀ {t : Finset ι} {f : ι → α → E}, t.card ≤ R → (∀ i ∈ t, ArithmeticCompatibleForms K R (f i)) →
     ArithmeticCompatibleForms K (scale2^[28] R) fun a => ∏ i ∈ t, f i a
-  al : ∀ {R : ℕ} {z : E}, ContainsSpecialLinear2 R → flagWeightsSatisfy R z → hasBoundedCoords K (scale2^[8] R) z
-  la : ∀ {R : ℕ} {z : E}, ContainsSpecialLinear2 R → hasBoundedCoords K R z → flagWeightsSatisfy (scale2^[8] R) z
+  al : ∀ {R : ℕ} {z : E}, ScaleAtLeast65536 R → flagWeightsSatisfy R z → hasBoundedCoords K (scale2^[8] R) z
+  la : ∀ {R : ℕ} {z : E}, ScaleAtLeast65536 R → hasBoundedCoords K R z → flagWeightsSatisfy (scale2^[8] R) z
 instance : generatedSubalgebra K K where
   add _ _ := rfl
   prod _ n _ _ c h := mono (abelianProd n c h) (iterated_scale_mono (by omega) _)

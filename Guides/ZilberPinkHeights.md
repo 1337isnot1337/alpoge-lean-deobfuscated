@@ -462,7 +462,33 @@ $\operatorname{Re}s>1/2$.
 If $\operatorname{Re}s<1/2$, the symmetry of the completed witness moves
 the zero to $1-s$, which lies in the nonzero region.
 Only $\operatorname{Re}s=1/2$ remains.
-Here the helper lemmas for differentiability, agreement and symmetry are used by statement.
+The helper lemmas behind these steps are short.
+The witness $\xi_K$ is the function chosen from the functional-equation hypothesis
+([`dedekindZetaWitness`](../Edition/P/Analytic/H/HeckeMangoldtAndCompletedZeta.lean#L45-L46), `P.M58045 40–41`).
+By that choice it is entire, satisfies $\xi_K(1-s)=\xi_K(s)$, and equals
+$s(s-1)|d_K|^{s/2}\Gamma_{\mathbb R}(s)^{r_1}\Gamma_{\mathbb C}(s)^{r_2}\zeta_K(s)$ when $\operatorname{Re}s>1$
+([`P.M58045 45–54`](../Edition/P/Analytic/H/HeckeMangoldtAndCompletedZeta.lean#L50-L59)).
+The proof removes the archimedean factors:
+$Z(s)=\xi_K(s)|d_K|^{-s/2}\Gamma_{\mathbb R}(s)^{-r_1}\Gamma_{\mathbb C}(s)^{-r_2}$
+([`zetaFromCompleted`](../Edition/P/SpecialSubvarieties/D/DedekindZetaAuxiliaryFunctions.lean#L28-L30), `P.M08264 22–24`).
+$Z$ is entire because $1/\Gamma_{\mathbb R}$ and $1/\Gamma_{\mathbb C}$ are entire and $|d_K|\ne0$
+([`P.M14921 12–20`](../Edition/P/SpecialSubvarieties/Z/ZetaFromCompletedSlopeRegularity.lean#L18-L26)).
+Mathlib's $\Gamma$ takes the value $0$ at its poles, so both inverse factors vanish at $0$.
+Since $r_1+r_2>0$, $Z(0)=0$
+([`P.M14921 22–32`](../Edition/P/SpecialSubvarieties/Z/ZetaFromCompletedSlopeRegularity.lean#L28-L38)).
+The function used above is the slope of $Z$ at $0$
+([`zetaFromCompletedSlope`](../Edition/P/SpecialSubvarieties/D/DedekindZetaAuxiliaryFunctions.lean#L32-L33), `P.M08264 26–27`).
+It is entire, and it equals $Z(s)/s$ for $s\ne0$
+([`P.M14921 34–42`](../Edition/P/SpecialSubvarieties/Z/ZetaFromCompletedSlopeRegularity.lean#L40-L48)).
+For $\operatorname{Re}s>1$ the discriminant and Gamma factors cancel and $s$ divides out, leaving $(s-1)\zeta_K(s)$
+([`zetaFromCompletedSlope_eq_residue_zeta`](../Edition/P/SpecialSubvarieties/C/CompletedZetaRecoveryIdentities.lean#L33-L47), `P.M68137 28–42`).
+For $\operatorname{Re}s>0$ the removed factors are nonzero, so $Z(s)=0$ exactly when $\xi_K(s)=0$
+([`P.M68137 44–50`](../Edition/P/SpecialSubvarieties/C/CompletedZetaRecoveryIdentities.lean#L49-L55)).
+The agreement step is the identity theorem on the convex half-plane $\operatorname{Re}s>\sigma$.
+The two functions agree on the open set $\operatorname{Re}s>1$, which contains the point $\max(\sigma,1)+1$ of the half-plane
+([`eq_on_halfplane_of_eq_right_halfplane`](../Edition/P/SpecialSubvarieties/A/AnalyticContinuationUniqueness.lean#L33-L46), `P.M59122 28–41`).
+The symmetry used to move a zero from $s$ to $1-s$ is the second clause of the chosen witness
+([`completedZeta_one_sub`](../Edition/P/Analytic/H/HeckeMangoldtAndCompletedZeta.lean#L53-L54), `P.M58045 48–49`).
 
 The result then goes to `chebotarev_inputs_of_dedekind_erh`
 ([`P.M31378`](../Edition/P/SpecialSubvarieties/S/StageHypothesesFromDedekindERH.lean#L12-L16)),
@@ -473,8 +499,35 @@ That last step is a six-part tuple.
 It fills the six fields in order with the two derived inputs, then
 `dedekind_zeta_functional_equation`, `character_result`,
 `completed_hecke_growth_bound_holds` and `exists_character_of_extension`.
-Those four established inputs, and the Dirichlet derivation, are used by
-statement.
+Those four established inputs are used by statement.
+
+The Dirichlet derivation `dirichlet_grh_of_internal_erh`
+([`P.M31378 7–8`](../Edition/P/SpecialSubvarieties/S/StageHypothesesFromDedekindERH.lean#L12-L13))
+forwards to `PairBounds2.dirichlet_grh_of_internal_erh`
+([`P.M90489 13–46`](../Edition/P/SpecialSubvarieties/D/DirichletGRHFromDedekindRiemann.lean#L18-L51)).
+Let $\chi$ be a character modulo $N$ with $L(s,\chi)=0$ and $0<\operatorname{Re}s<1$, so $s\ne1$.
+The proof takes $K=\mathbb Q(\zeta_N)$ and the function $Z$ that `internalERH` gives for $K$.
+Write $E_N(s)=\prod_{\mathfrak p\mid N}(1-\mathrm N\mathfrak p^{-s})$ for the Euler factors of $K$ at the primes above $N$
+([`badEulerFactor`](../Edition/P/SpecialSubvarieties/D/DedekindZetaAuxiliaryFunctions.lean#L24-L26), `P.M08264 18–20`).
+For $\operatorname{Re}s>1$, $\zeta_K(s)E_N(s)=\prod_{\chi'}L(s,\chi')$, the product over all characters modulo $N$
+([`dedekindZeta_mul_badEuler_eq_prod_LFunction`](../Edition/P/SpecialSubvarieties/C/CyclotomicZetaFactorization.lean#L21-L44), `P.M04336 16–39`).
+Its proof compares logarithms.
+For $\operatorname{Re}s>1$, $\zeta_K$, $1/E_N$ and each $L(s,\chi')$ are exponentials of L-series with coefficients of the form $\Lambda(n)/\log n$.
+The von Mangoldt function of $K$ splits as $\sum_{\chi'}\chi'(n)\Lambda(n)$ plus the contribution of the primes above $N$
+([`mangoldt_eq_sum_chars_add_bad`](../Edition/P/SpecialSubvarieties/C/CyclotomicMangoldtCharacterSum.lean#L20-L23), `P.M28472 15–18`, used by statement).
+So $Z(s)E_N(s)=(s-1)\prod_{\chi'}L(s,\chi')$ for $\operatorname{Re}s>1$
+([`P.M90489 36–39`](../Edition/P/SpecialSubvarieties/D/DirichletGRHFromDedekindRiemann.lean#L41-L44)).
+$E_N$ is a finite product of entire functions
+([`differentiable_badEulerProduct`](../Edition/P/SpecialSubvarieties/B/BadPrimeEulerProductAnalytic.lean#L97-L108), `P.M05590 92–103`),
+and each $L(s,\chi')$ is differentiable away from $s=1$.
+Both sides are therefore differentiable on $\mathbb C\setminus\{1\}$, which is connected.
+The identity theorem there extends the identity to every $s\ne1$
+([`eq_off_point_of_eq_right_halfplane`](../Edition/P/SpecialSubvarieties/A/AnalyticContinuationUniqueness.lean#L14-L31), `P.M59122 9–26`).
+At the zero of $L(s,\chi)$ the right side vanishes.
+On the left, $E_N(s)\ne0$ for $\operatorname{Re}s>0$, because there it equals the exponential of minus an L-series
+([`badEulerProduct_ne_zero`](../Edition/P/SpecialSubvarieties/B/BadPrimeEulerProductAnalytic.lean#L110-L112), `P.M05590 105–107`).
+Hence $Z(s)=0$, and the third clause of `internalERH` gives $\operatorname{Re}s=1/2$
+([`P.M90489 41–46`](../Edition/P/SpecialSubvarieties/D/DirichletGRHFromDedekindRiemann.lean#L46-L51)).
 
 **Specialization.** [`P.M90928 8–12`](../Edition/P/SpecialSubvarieties/C/ClosedEncodingConsequences.lean#L13-L17)
 is five one-line theorems, each the corresponding conditional internal theorem
@@ -579,7 +632,191 @@ heights and Ackermann arguments in `mixed_statement_iff` are the same
 on both sides. Only the model component needs a record rebuild, through
 `mixed_model_iff`. Its two directions transport `form` by the predicate equality and `cl` by the equality of families. The other four fields pass through unchanged.
 
-The ten `rfl` steps use definitional equality. This passage leaves the underlying definitions folded.
+**The period points.** The public definition
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L152-L155))
+builds each point from three pieces. The first is a real vector $J$ in the
+weight-zero graded part. It satisfies the public `Pure` conditions
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L144-L150)).
+The second is a real weight-one vector $v$. The third is a complex
+weight-two vector $s$.
+
+The point itself is a matrix product applied to $-iJ-w/2$, coordinate by
+coordinate. One factor is $1$ plus the adjoint matrix of $s$. The other is
+$1$ plus the adjoint matrix of $v$, plus half its square, then mapped from
+real to complex entries.
+
+The internal definition
+([`MixedPeriodDomainsAndIndexedForms`](../Edition/P/Shimura/M/MixedPeriodDomainsAndIndexedForms.lean#L39-L42))
+has the same three pieces and the same product. Its weight parts come from
+`inducedMap`
+([`MixedPeriodDomainsAndIndexedForms`](../Edition/P/Shimura/M/MixedPeriodDomainsAndIndexedForms.lean#L18-L19)),
+which is the public `gradedPart`
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L131-L132))
+with renamed helpers. Its condition on $J$ is `IsHodgeGenerator`
+([`MixedPeriodDomainsAndIndexedForms`](../Edition/P/Shimura/M/MixedPeriodDomainsAndIndexedForms.lean#L31-L37)),
+which repeats the public `Pure` conditions clause by clause.
+
+The adjoint matrices also match. Both are the same weighted sum of the
+structure-constant matrices, public
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L22-L23))
+and internal
+([`LieDomainZilberPinkFormulation`](../Edition/P/PureShimura/L/LieDomainZilberPinkFormulation.lean#L20-L21)).
+The datum transport `toD` copies the lattice, weight, submodule and the
+three proof fields without change
+([`Statements.ZilberPinkHeightsDefinitions`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L26)).
+That is why the equality of period points closes by `rfl`.
+
+**The Hermitian domain.** Both sides take the connected component of the
+period points that contains the base point $\mu_0$. The public definition is
+one line
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L159)).
+The internal definition is the same line with the internal period points
+([`MixedPeriodDomainsAndIndexedForms`](../Edition/P/Shimura/M/MixedPeriodDomainsAndIndexedForms.lean#L46)).
+Once the period points match, no further choice is made. The base point is
+not moved, and no component is selected by a separate rule.
+
+**The complex dimension.** Both sides subtract a rank from $n$. The matrix
+is the adjoint matrix at $\mu_0$, plus the identity. The public definition
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L161))
+and the internal definition
+([`MixedPeriodDomainsAndIndexedForms`](../Edition/P/Shimura/M/MixedPeriodDomainsAndIndexedForms.lean#L48))
+use the same matrix and the same subtraction. So the frame width built from
+this number is the same on both sides.
+
+**The arithmetic subgroup.** The public definition
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L172-L174))
+has two clauses. Every element of $\Gamma$ is an automorphism. And some
+finite set $T$ in $\mathrm{GL}_n(\mathbb Z)$ meets every coset of $\Gamma$ among the integral automorphisms.
+For each such $\gamma$ there is a $t$ in $T$ with $t^{-1}\gamma$ in
+$\Gamma$. So $\Gamma$ has finite index in the group of integral automorphisms.
+There is no requirement to choose exactly one representative per coset.
+
+The internal definition
+([`MixedPeriodDomainsAndIndexedForms`](../Edition/P/Shimura/M/MixedPeriodDomainsAndIndexedForms.lean#L59-L61))
+has the same two clauses, with the same finite set $T$ and the same
+condition $t^{-1}\gamma\in\Gamma$. The automorphism predicate also
+matches. Both sides ask for nonzero determinant, commutation with the
+adjoint action, pointwise fixing of the weight-two part, and preservation
+of the Hermitian domain, public
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L168-L170))
+and internal
+([`MixedPeriodDomainsAndIndexedForms`](../Edition/P/Shimura/M/MixedPeriodDomainsAndIndexedForms.lean#L55-L57)).
+The weight-two part is the same eigenspace on both sides, public
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L131-L132))
+and internal
+([`MixedPeriodDomainsAndIndexedForms`](../Edition/P/Shimura/M/MixedPeriodDomainsAndIndexedForms.lean#L18-L19)).
+The adjoint matrix is the same weighted sum of structure-constant
+matrices, public
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L22-L23))
+and internal
+([`LieDomainZilberPinkFormulation`](../Edition/P/PureShimura/L/LieDomainZilberPinkFormulation.lean#L20-L21)).
+The datum transport `toD` copies the lattice, weight, submodule and the
+three proof fields without change
+([`Statements.ZilberPinkHeightsDefinitions`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L26)).
+That is why the equality of arithmetic predicates closes by `rfl`.
+
+**The special set.** The public definition
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L198-L200))
+asks for a rational submodule $U$ with four properties. It is closed
+under the bracket: $\operatorname{ad}(x)y$ stays in $U$ for $x$ and $y$
+in $U$. It contains the datum submodule $u$. Its domain is nonempty.
+And the set $S$ is the hull of that domain under orbit equivalence.
+
+The domain is the part of the Hermitian domain that lies in the complex
+span of $U$, public
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L195-L196))
+and internal
+([`MixedPeriodDomainsAndIndexedForms`](../Edition/P/Shimura/M/MixedPeriodDomainsAndIndexedForms.lean#L82-L83)).
+Orbit equivalence moves a point by an element of $\Gamma$ and a factor
+$1+\operatorname{ad}(s)$, where $s$ lies in the complex span of $u$,
+public
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L192-L193))
+and internal
+([`MixedPeriodDomainsAndIndexedForms`](../Edition/P/Shimura/M/MixedPeriodDomainsAndIndexedForms.lean#L79-L80)).
+The hull of a set under a relation is the set of points related to a
+point of the set, public
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L112))
+and internal
+([`OptimalAndAtypicalSubvarietyFramework`](../Edition/P/MixedShimura/O/OptimalAndAtypicalSubvarietyFramework.lean#L35)).
+The complex span is the span of the cast rational vectors on both sides,
+public
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L118-L119))
+and internal
+([`OptimalAndAtypicalSubvarietyFramework`](../Edition/P/MixedShimura/O/OptimalAndAtypicalSubvarietyFramework.lean#L71-L72)).
+The internal definition
+([`MixedPeriodDomainsAndIndexedForms`](../Edition/P/Shimura/M/MixedPeriodDomainsAndIndexedForms.lean#L85-L87))
+repeats the four properties of $U$ clause by clause. No larger or
+smaller family of special sets is admitted on either side.
+
+**The index.** The public definition
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L340-L342))
+is the arithmetic condition with a bound. Every element of $\Gamma$ is
+an automorphism, as above. There is a finite
+set $T\subseteq\mathrm{GL}_n(\mathbb Z)$ with at most $s$ elements, again meeting every integral
+automorphism $\gamma$ through some $t$ in $T$ with
+$t^{-1}\gamma\in\Gamma$.
+
+The internal definition
+([`ShimuraComponentBoundDefinitions`](../Edition/P/SpecialSubvarieties/S/ShimuraComponentBoundDefinitions.lean#L22-L24))
+has the same two clauses and the same bound on the size of $T$. It uses
+the internal automorphism predicate already matched above. So the index
+bound $s$ counts the same representatives on both sides. Nothing is
+rescaled in the transport.
+
+**The small datum.** Both sides bound the same four pieces of data by
+$s$. The dimension satisfies $n\le s$. Every structure constant
+satisfies $|c_{ijk}|\le s$. The weight vector has height at most $s$,
+meaning each rational coordinate has numerator of absolute value at most $s$ and denominator at
+most $s$. The submodule $u$ is spanned by its own elements of height
+at most $s$. The public definition
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L333-L338))
+and the internal definition
+([`ShimuraComponentBoundDefinitions`](../Edition/P/SpecialSubvarieties/S/ShimuraComponentBoundDefinitions.lean#L15-L20))
+state these clauses in the same order. The transport `toD` copies the
+lattice, weight and submodule, so no clause changes.
+
+**The Ackermann bound.** Both sides use the same function of the size
+parameter. It sends $s$ to $\operatorname{ack}(26,s+1)$. The public
+definition is one line
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L383)).
+The internal definition is the same line
+([`EffectiveShimuraModelDefinitions`](../Edition/P/SpecialSubvarieties/E/EffectiveShimuraModelDefinitions.lean#L43)).
+No datum enters either side. The index and model size use $\operatorname{ack}(26,s+1)$.
+For the equations and heights the argument varies. Both use $x\mapsto\operatorname{ack}(26,x+s+1)$, with $x=\omega$ for equations and $x=b$ for heights.
+
+**The cut-out predicate.** Both sides say that a set $S$ is cut out
+over the integers with bound $b$ in the same way. There is a complex
+number $\eta$ killed by a nonzero one-variable integer polynomial of
+degree and coefficient absolute values at most $b$. There is a family of integer
+polynomials in the cone coordinates plus one extra coordinate. Each
+polynomial has total degree and coefficient absolute values at most $b$. The set $S$ is
+the set of domain points where every polynomial vanishes on every
+nonzero scalar multiple of the coordinate vector, with $\eta$ in the
+extra coordinate. The public definition
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L352-L374))
+and the internal definition
+([`EffectiveShimuraModelDefinitions`](../Edition/P/SpecialSubvarieties/E/EffectiveShimuraModelDefinitions.lean#L13-L34))
+build the size bound, the annihilating polynomial and the cone from
+the same clauses. Only the names differ.
+
+**The equations predicate.** Both sides quantify over the same
+rational subspaces. Fix a height parameter $\omega$ and a subspace
+$U$ closed under the adjoint action of its own elements. Assume $U$
+is spanned by its elements of height at most $\omega$. Then the
+$\Lambda$-translates of the domain points lying in the complex span
+of $U$ must be cut out over the integers with bound $c(\omega)$.
+The public definition
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L376-L378))
+and the internal definition
+([`EffectiveShimuraModelDefinitions`](../Edition/P/SpecialSubvarieties/E/EffectiveShimuraModelDefinitions.lean#L36-L38))
+use the same closure clause, the same spanning clause and the same
+translated set. The domain clause is the Hermitian domain intersected
+with the complex span of $U$ on both sides, public
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L195-L196))
+and internal
+([`MixedPeriodDomainsAndIndexedForms`](../Edition/P/Shimura/M/MixedPeriodDomainsAndIndexedForms.lean#L82-L83)).
+
+No `rfl` step in this list still leaves its definition folded.
 
 ## Pure callers: the pair construction and the reduction inputs
 
@@ -705,7 +942,7 @@ The mixed proof body traced above is `final_assembly6`/`w791585`
 ([`P.M98842 147–149`](../Edition/P/SpecialSubvarieties/O/OptimalTransportAndFinalAssembly.lean#L153-L155)):
 eight plain inputs, then nine inputs parameterized by a growth function
 $F$ (with `MonotoneWithAckermannLowerBound F` and $F(R)\le\mathrm{ack}(23,R)$ whenever
-`ContainsSpecialLinear2 R`) and a scheme $S$: seventeen explicit arguments. This
+`ScaleAtLeast65536 R`) and a scheme $S$: seventeen explicit arguments. This
 section traces only where that caller in `P.M96381` gets each one; it does not
 repeat the $P.M98842$ argument.
 

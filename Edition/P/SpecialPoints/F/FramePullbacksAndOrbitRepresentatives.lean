@@ -69,14 +69,14 @@ theorem leadingCoefficientSpace (c : IsBoundedImmersion ζ R 1000 φ) (mp : Set.
       ∀ x ∈ Support2 a, ∃ w ∈ O, 𝔉 w ∧ HasBoundedKillingFormReduction (A 8 (F^[2] R)) w ∧ ψ w = φ x := by
   obtain ⟨K, -⟩ := two_mul_add_one_pow_sq_le_comp D
   have hAnalytic2 := c.1.hAnalytic2
-  have hRBound : ContainsSpecialLinear2 R := le_trans g.scaleChain.1 l
+  have hRBound : ScaleAtLeast65536 R := le_trans g.scaleChain.1 l
   have gp : ∀ k, ∀ x ∈ isChartPlace 900 a, ‖φ x k‖ * ∏ j, ‖x j‖ ^ R ≤ (F^[2] R : ℕ) := fun k =>
     hCentral4 s ζ F R o hRBound a c.1.1 (φ · k) (fun x u => analyticAt_pi_iff.1 (hAnalytic2 x u) k) (c.1.algebraic_coord k)
   have hLeIter : R ≤ F^[2] R := ground_iterate_mono_count o (j := 0) zero_le_two R
   generalize F^[2] R = S at gp hLeIter
   obtain ⟨⟨hGainLe, -, m, hMProp, f, unipotentCriterion_holds, algebraic_coord, hk⟩, im⟩ := c
   choose ι hι using hk
-  have B : ContainsSpecialLinear2 S := le_trans hRBound hLeIter
+  have B : ScaleAtLeast65536 S := le_trans hRBound hLeIter
   have hBLe13 := l.trans hLeIter
   have hScaleLe := g.scaleChain.2.1.trans hBLe13
   have hOneMem : (1 : V a) ∈ Support2 a := fun j => ⟨one_ne_zero, norm_one.le⟩

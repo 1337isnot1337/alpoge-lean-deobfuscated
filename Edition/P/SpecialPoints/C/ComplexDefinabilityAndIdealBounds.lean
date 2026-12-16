@@ -46,9 +46,9 @@ theorem definable_comp_coord_inj (p : 1 ≤ R) (h : coeffBound2 R S) (f : β →
     obtain ⟨n, rfl, -⟩ := coeff_rename_ne_zero j P m z
     exact (coeff_rename_mapDomain j i P n).symm ▸ u.2 n⟩
   simpa only [ev, eval_rename, c] using e _ _ (r P u) (r Q v)
-theorem definable_exists (adjugateTracePairing : complexEquivalenceExtension) (b : ContainsSpecialLinear2 R) (p : lexKey ℂ α ≤ R) (q : lexKey ℂ β ≤ R) {S : α × β → Prop} (h : coeffBound2 R S) :
+theorem definable_exists (adjugateTracePairing : complexEquivalenceExtension) (b : ScaleAtLeast65536 R) (p : lexKey ℂ α ≤ R) (q : lexKey ℂ β ≤ R) {S : α × β → Prop} (h : coeffBound2 R S) :
     coeffBound2 (A 1 R) fun a => ∃ b, S (a, b) := fun w a w' a' e ⟨x, u⟩ => (adjugateTracePairing α β R b p q w a w' a' e x).imp fun _ v => h _ _ _ _ v u
-theorem definable_forall (adjugateTracePairing : complexEquivalenceExtension) (b : ContainsSpecialLinear2 R) (p : lexKey ℂ α ≤ R) (q : lexKey ℂ β ≤ R) {S : α × β → Prop} (h : coeffBound2 R S) :
+theorem definable_forall (adjugateTracePairing : complexEquivalenceExtension) (b : ScaleAtLeast65536 R) (p : lexKey ℂ α ≤ R) (q : lexKey ℂ β ≤ R) {S : α × β → Prop} (h : coeffBound2 R S) :
     coeffBound2 (A 1 R) fun a => ∀ b, S (a, b) := fun w a w' a' e u x => (adjugateTracePairing α β R b p q w' a' w a (fun P Q p q => (e P Q p q).symm) x).elim
   fun y v => h _ _ _ _ (fun P Q p q => (v P Q p q).symm) (u y)
 theorem coord_dim_prod : lexKey ℂ (α × β) = lexKey ℂ α + lexKey ℂ β := Fintype.card_sum
@@ -75,7 +75,7 @@ theorem definable_aeval_poly_eq_zero (c : Fintype.card (σ → Fin (d + 1)) ≤ 
             map_one, one_mul, one_mul]
           exact congrArg₂ (· * ·) ((Finsupp.prod_single_index (by exact pow_zero _)).trans (pow_one _))
             (Finsupp.prod_mapDomain_index (fun _ => pow_zero _) fun _ _ _ => pow_add _ _ _)).trans (map_sum (aeval x.2) _ _).symm)) fun _ => map_zero _
-theorem small (adjugateTracePairing : complexEquivalenceExtension) (wt : complexFiberWitnesses) (mem_roots_map_of_eval_eq_zero : coordinateHeightTransfer) (b : ContainsSpecialLinear2 R) {S : α × (σ → ℂ) → Prop} (h : coeffBound2 R S) (s : Fintype.card σ ≤ R)
+theorem small (adjugateTracePairing : complexEquivalenceExtension) (wt : complexFiberWitnesses) (mem_roots_map_of_eval_eq_zero : coordinateHeightTransfer) (b : ScaleAtLeast65536 R) {S : α × (σ → ℂ) → Prop} (h : coeffBound2 R S) (s : Fintype.card σ ≤ R)
     (c : lexKey ℂ α + Fintype.card (σ → Fin (d + 1)) + Fintype.card (σ → Fin (d + 1)) ≤ R) (t : 1 + Fintype.card σ * d ≤ R) {a : α}
     (al : hasBoundedCoords ℂ R a) (g : (σ → Fin (d + 1)) → ℂ) {i Z v} {U : Set ((σ → Fin (d + 1)) → ℂ)}
     (e : ∀ v, right_base_of_compatible_forms d g * right_base_of_compatible_forms d v ∈ vanishingIdeal ℂ {x | S (a, x)} ↔ v ∈ U) (u : IsNormalizedAt U i Z v ∧ ∀ c', IsNormalizedAt U i Z c' → c' = v) (μ) :
@@ -127,7 +127,7 @@ theorem defectIdeal (he : polynomialMatrixDegreeBounds) (fl : boundedPrimitiveEl
       (congrArg (eval · P) (funext (by
         rintro (_ | _)
         exacts [aeval_C _ _, aeval_X _ _])))⟩
-  unfold ContainsSpecialLinear2 at b
+  unfold ScaleAtLeast65536 at b
   obtain ⟨Y, hY⟩ : ∃ Y, Y = ack 6 (E 5 R) := ⟨_, rfl⟩
   obtain ⟨B, hB⟩ : ∃ B, B = ack 6 (E 8 Y) := ⟨_, rfl⟩
   have hELeY : E 5 R ≤ Y := hY ▸ (lt_ack_right 6 _).le

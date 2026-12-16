@@ -29,7 +29,7 @@ theorem commute_of_fixes_offset {t : Vec2 D.n ℚ} {θ : SquareMatrix D.n ℚ} (
     exact (scalar_commute _ (fun _ => Commute.all _ _) g).symm
   | add x y _ _ hx hy => rw [show auxWidth p (x + y) = auxWidth p x + auxWidth p y from map_add (paired_bounds_of_height_and_growth p).mapMatrix x y, mul_add, add_mul, hx, hy]
   | mul x y _ _ hx hy => rw [adelic_map_mul, ← Matrix.mul_assoc, hx, Matrix.mul_assoc, hy, Matrix.mul_assoc]
-theorem translate_eq_self_of_fixes_span {U : ShiftedBaseIndex D.n} {θ : SquareMatrix D.n ℚ} {y : Vec2 D.n ℝ} (hy : y ∈ project2 U) (h : ∀ a ∈ U, θ *ᵥ a = a) : normProduct.translateWitt θ y = y := by
+theorem translate_eq_self_of_fixes_span {U : RationalSubspace D.n} {θ : SquareMatrix D.n ℚ} {y : Vec2 D.n ℝ} (hy : y ∈ project2 U) (h : ∀ a ∈ U, θ *ᵥ a = a) : normProduct.translateWitt θ y = y := by
   refine LinearMap.eqOn_span (f := (θ.map (Rat.cast : ℚ → ℝ)).mulVecLin) (g := LinearMap.id) ?_ hy
   rintro _ ⟨a, ha, rfl⟩
   exact funext fun i => (RingHom.map_mulVec (Rat.castHom ℝ) θ a i).symm.trans (by rw [h a ha]; rfl)
@@ -132,7 +132,7 @@ theorem IntegralChangeOfBasis.eventual_base_mem {P : CoordinateFamily e} {y a E}
   obtain ⟨P', Q', a1, ⟨d, c, α, hk, e1, e2, -⟩, a2⟩ := h
   obtain ⟨-, -, β, -, e3, -⟩ := id hk
   exact ⟨P', ⟨Q'.y, Q'.a, E' * normProduct.criterion_of_coordinate_denominators β⟩, a1, ⟨d, c, α, hk, e1, e2, by rw [Matrix.mul_assoc, ← rat_cast_int_matrix_mulVec, e3, rat_cast_single_one, Matrix.mul_one]⟩, a2⟩
-theorem exists_conjugating_frobenius {Z : CoordinateFamily e} {η j} {𝔱 : ShiftedBaseIndex D.n} (h : Eq (Z.height_properties_of_number_field_eq η) (Z.survives j)) (z : Z.a * Z.a⁻¹ = 1) (ta : FixesCombinedOffsets Z.a 𝔱 η) :
+theorem exists_conjugating_frobenius {Z : CoordinateFamily e} {η j} {𝔱 : RationalSubspace D.n} (h : Eq (Z.height_properties_of_number_field_eq η) (Z.survives j)) (z : Z.a * Z.a⁻¹ = 1) (ta : FixesCombinedOffsets Z.a 𝔱 η) :
     ∃ β, isFixedTorusConjugate D 𝔱 β ∧ auxWidth p β * Z.a = Z.a * η := by
   obtain ⟨d, -, α, ⟨-, -, β, b, e1, -⟩, -, e2, -⟩ := h
   have e3 : auxWidth p β * Z.a = Z.a * η := (congrArg (auxWidth p β * ·) e2).trans (by

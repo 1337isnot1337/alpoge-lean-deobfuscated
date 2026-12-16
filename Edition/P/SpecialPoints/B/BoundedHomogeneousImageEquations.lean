@@ -54,7 +54,7 @@ theorem eq_zero_of_eventually_zero_convex (monoElt : hLtMulDivSucc.ModelChartRed
   obtain ⟨cd, c⟩ := hLtMulDivSucc.K.ex monoElt hβ
   exact c.eq_zero_of_eventually_zero_convex h h' e
 theorem bounded_projective_closure_reduction : ProjectiveClosureReduction := fun monoElt hReduce D Γ k κ _ s Δ d R S hSpec b n l hd fs hIndep ind ap hApply => by
-  have H := hReduce (W.expTwoPiIDeriv D) (Δ * (k + 1) ^ W.expTwoPiIDeriv D) _ κ D.X s
+  have H := hReduce (W.domainComplexDimension D) (Δ * (k + 1) ^ W.domainComplexDimension D) _ κ D.X s
     (fun j j' P P' a a' e => eq_zero_of_eventually_zero_convex monoElt (homogeneous_eval_mem_form_space fs a).1.1 (homogeneous_eval_mem_form_space fs a').1.1 fun y hy => (map_mul _ _ _).symm.trans (e y hy))
     (fun j m P a i => (hIndep (k * j) m (fun y i => eval (s y) (P i)) (fun i => homogeneous_eval_mem_form_space fs (a i)) i).trans (by
       rw [mul_assoc, ← mul_pow]

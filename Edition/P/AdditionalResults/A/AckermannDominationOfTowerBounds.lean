@@ -32,7 +32,7 @@ theorem slotDegree_le_iterate_ack (h : 3 ≤ i) (k x : ℕ) : slotDegree k x ≤
     rw [ack_three, pow_add]
     omega
 theorem isLinearApproach_tower (h : 3 ≤ i) (k : ℕ) : Control i (k + 6) (T k) := fun x => by
-  have b : ContainsSpecialLinear2 (slotDegree 5 x) := le_trans (by simp [slotDegree]) (tower_mono_base 5 x.zero_le)
+  have b : ScaleAtLeast65536 (slotDegree 5 x) := le_trans (by simp [slotDegree]) (tower_mono_base 5 x.zero_le)
   rw [T]
   exact ((tower_mono_base k ((Le.add (j := 0) (Le.pairSub (exponent_le_slotDegree 5 x)) (Le.of_nat2 le_rfl) b).trans_eq (slotDegree_comp _ _ _))).trans_eq (slotDegree_comp _ _ _)).trans
     (slotDegree_le_iterate_ack h _ _)

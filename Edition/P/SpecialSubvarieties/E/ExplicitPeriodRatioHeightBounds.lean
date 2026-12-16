@@ -135,7 +135,7 @@ theorem RatioHeightBound.mono {g M C C' : ℕ} (h : RatioHeightBound g M C) (l :
     (add_nonneg (div_nonneg (log_abs_discr_nonneg2 k) (Nat.cast_nonneg _)) (Nat.cast_nonneg _)))
 
 open GrowthBounds GrowthBounds.G in
-theorem scaled_period_coefficient_le {c R g M : ℕ} {G : ℕ → ℕ} (h : AuxiliaryBounds c G) (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) (hM : M ≤ R) (hc : c ≤ E 1 R) :
+theorem scaled_period_coefficient_le {c R g M : ℕ} {G : ℕ → ℕ} (h : AuxiliaryBounds c G) (hR : ScaleAtLeast65536 R) (hg : g ≤ R) (hM : M ≤ R) (hc : c ≤ E 1 R) :
     Fintype.card (LayeredIndex g M) ^ 2 * importedConstantSizeC G g M ≤ E 7 R := by
   have h0 := basicSubs_le_E_three h hR hg hc
   have h1 : ∑ n ∈ Finset.range (basicSubs G g), G n * (3 * (G n).factorial) ≤ E 6 R := up (le_E_succ_of_Le (k := 4) hR (Le.sum2
@@ -151,7 +151,7 @@ theorem scaled_period_coefficient_le {c R g M : ℕ} {G : ℕ → ℕ} (h : Auxi
   repeat' first | exact Le.pairSub (by with_reducible assumption) | (with_reducible first | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3 | apply Le.max | apply Le.sub2 | apply le_div_of_le) | exact Le.discriminant_estimates_le_bound
 
 open GrowthBounds GrowthBounds.G in
-theorem explicit_ratio_height_bound (h0 : GlobalSections2) {R g M : ℕ} (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) (hM : 0 < M) (hR' : M ≤ R) (hd : heightLevel PolynomialHeightBounds.size g ∣ M) :
+theorem explicit_ratio_height_bound (h0 : GlobalSections2) {R g M : ℕ} (hR : ScaleAtLeast65536 R) (hg : g ≤ R) (hM : 0 < M) (hR' : M ≤ R) (hd : heightLevel PolynomialHeightBounds.size g ∣ M) :
     RatioHeightBound g M (E 7 R) :=
   (ratio_bound_of_realization_bound h0 hM (scalar_estimate (height_input_of_explicit_inequalities PolynomialHeightBounds.explicit_weighted_tangent_bound) hM.ne' hd)).mono (scaled_period_coefficient_le towerBounded_heightBound_size hR hg hR' (error_bound_of_large hR))
 

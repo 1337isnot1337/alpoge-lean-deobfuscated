@@ -19,9 +19,9 @@ open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContractio
 open hEAux7 (Place2 Condition)
 open hPowDiv2 (hMem8)
 open A (hNBoundReal norm_mulVec_le_of_norm_le_one integralAuto_iff diagonal_equalizer_stable mem_normalizer_iff4 norm_sub_le_of_le_of_le norm_add_le_of_le4)
-variable {n l p : ℕ} [Fact l.Prime] {L : LieLattice2 n} {κ : ℚ_[l] →+* ℂ} {e g₀ ω : SquareMatrix n ℂ} {g g' W : SquareMatrix n ℚ_[l]} {U : ShiftedBaseIndex n}
+variable {n l p : ℕ} [Fact l.Prime] {L : LieLattice2 n} {κ : ℚ_[l] →+* ℂ} {e g₀ ω : SquareMatrix n ℂ} {g g' W : SquareMatrix n ℚ_[l]} {U : RationalSubspace n}
   {a b : Vec2 n ℚ_[l]} {𝔰 admissibleSet eligibleB : centralizerSet n ℂ}
-variable {D : Datum2} {𝔱 V : ShiftedBaseIndex D.n} {N d E : ℕ} {z t : Vec2 D.n ℤ} {f : Polynomial ℤ} {C : D.ThetaFamilyData} {k : ComplexSubfield} {y x : Vec2 D.n ℝ}
+variable {D : Datum2} {𝔱 V : RationalSubspace D.n} {N d E : ℕ} {z t : Vec2 D.n ℤ} {f : Polynomial ℤ} {C : D.ThetaFamilyData} {k : ComplexSubfield} {y x : Vec2 D.n ℝ}
 variable {v : RulePiece p} {w : ℕ → IntGL D.n} {δ₀ : SquareMatrix D.n ℚ} {e : SquareMatrix D.n ℂ}
 theorem tor (ta : FixesCombinedOffsets) (D : Datum2) : ∃ c, ∀ {C : D.ThetaFamilyData} {y V t p} {v : RulePiece p} {E x w 𝔱 δ₀}, HasPrimeLocalData C y V t v E x w 𝔱 δ₀ →
     𝔱 ≤ toFamily2 D V ⊔ D.lieCenter V ∧ ∃ N z f d, N ≤ (E + 2) ^ c ∧ SemisimpleElementData D 𝔱 N z f d := (ta D).imp fun c h _ _ _ _ _ _ _ _ _ _ _ ⟨_, _, _, _, _, _, _, k, s⟩ =>
@@ -55,7 +55,7 @@ open hEAux7 (Place2 Condition)
 open hPowDiv2 (hMem8)
 open A (hNBoundReal norm_mulVec_le_of_norm_le_one integralAuto_iff diagonal_equalizer_stable mem_normalizer_iff4 mem_tensor_iff2 norm_sub_le_of_le_of_le norm_add_le_of_le4)
 open B (mem_fixing_subgroup_iff2 binaryEquiv)
-variable {l : ℕ} [Fact l.Prime] {D : Datum2} {𝔱 V : ShiftedBaseIndex D.n} {N d : ℕ} {z : Vec2 D.n ℤ} {f : Polynomial ℤ}
+variable {l : ℕ} [Fact l.Prime] {D : Datum2} {𝔱 V : RationalSubspace D.n} {N d : ℕ} {z : Vec2 D.n ℤ} {f : Polynomial ℤ}
 theorem sup_eq_and_ad_mem {C : D.ThetaFamilyData} {y t p} {v : RulePiece p} {E x w δ₀} (st : BoundedDiagonalTorsion) (G : FrameworkConditions D y V t N) (h : HasPrimeLocalData C y V t v E x w 𝔱 δ₀) :
     𝔱 ⊔ toFamily2 D V = toFamily2 D V ⊔ hScaledBound D V t ∧ ∀ a ∈ 𝔱, ∀ b ∈ toFamily2 D V, ad D.L ℚ a *ᵥ b ∈ toFamily2 D V := by
   obtain ⟨-, _, _, _, _, _, -, k, u⟩ := h
@@ -75,7 +75,7 @@ open hEAux7 (Place2 Condition)
 open hPowDiv2 (hMem8)
 open A (hNBoundReal norm_mulVec_le_of_norm_le_one integralAuto_iff diagonal_equalizer_stable mem_normalizer_iff4 mem_tensor_iff2 norm_sub_le_of_le_of_le norm_add_le_of_le4)
 open B (mem_fixing_subgroup_iff2 binaryEquiv)
-variable {l : ℕ} [Fact l.Prime] {D : Datum2} {𝔱 V : ShiftedBaseIndex D.n} {N d : ℕ} {z : Vec2 D.n ℤ} {f : Polynomial ℤ}
+variable {l : ℕ} [Fact l.Prime] {D : Datum2} {𝔱 V : RationalSubspace D.n} {N d : ℕ} {z : Vec2 D.n ℤ} {f : Polynomial ℤ}
 theorem exists_isTwistedConj_transfer (unipotentCriterion_holds : UnipotentCriterion) (hIgnore : LocalAlignmentMatrices) (hNormSmul : PrimeToPTorsionGeneration) (st : BoundedDiagonalTorsion) (hDiagLaws : rankInvariant) (subspace_conjugation_statement : CentralizerConjugationToTorus) {C : D.ThetaFamilyData} {k K : ComplexSubfield} {y} (R : CompatibleLAdicSystem C k y) {U t B e ω}
     (G : FrameworkConditions D y U t B) (realSquareMatrix : IsConjugateAtLevel D (toFamily2 D U)) (F : IsEquivariantEmbedding D U e) {p p'} {v : RulePiece p} {v' : RulePiece p'} {σ σ' : hgLe2 k} {E E' x x' w w' tPrime δ₀ δ' B₁ B₂ z' f' d'}
     (s : v.σ = σ) (s' : v'.σ = σ') (h : HasPrimeLocalData C y U t v E x w 𝔱 δ₀) (h' : HasPrimeLocalData C y U t v' E' x' w' tPrime δ') (T : SemisimpleElementData D 𝔱 B₁ z f d)
@@ -157,7 +157,7 @@ open A (hNBoundReal norm_mulVec_le_of_norm_le_one integralAuto_iff diagonal_equa
 open B (mem_fixing_subgroup_iff2 binaryEquiv)
 variable {n l : ℕ} [Fact l.Prime] {D : Datum2} {C : D.ThetaFamilyData} {k : ComplexSubfield} {y : Vec2 D.n ℝ} {R : CompatibleLAdicSystem C k y} {σ : hgLe2 k}
 variable (R) in
-def GaloisRealizationCondition (U : ShiftedBaseIndex D.n) (t : Vec2 D.n ℤ) (e : SquareMatrix D.n ℂ) (K : ComplexSubfield) (𝔰 : centralizerSet D.n ℂ) (N : ℕ) (s : hgLe2 k) (ω : SquareMatrix D.n ℂ) : Prop :=
+def GaloisRealizationCondition (U : RationalSubspace D.n) (t : Vec2 D.n ℤ) (e : SquareMatrix D.n ℂ) (K : ComplexSubfield) (𝔰 : centralizerSet D.n ℂ) (N : ℕ) (s : hgLe2 k) (ω : SquareMatrix D.n ℂ) : Prop :=
   ∀ p (v : RulePiece p) (σ : hgLe2 k) E x w 𝔱 δ₀ M, v.σ = σ → s⁻¹ * σ ∈ B.K R N → HasPrimeLocalData C y U t v E x w 𝔱 δ₀ → logT p M → N ∣ M →
     boundFn D.L e (hMem8 (queryKey (w M).1))⁻¹ ∧ ∃ τ ∈ hgLe2 K, ∃ g ∈ neatCompatibleMonoid D.L e, isTwistedConj D.L e 𝔰 (intervalProjection2 e 𝔱) τ ω ((hMem8 (queryKey (w M).1))⁻¹ * g * 1)
 theorem one2 (slotDegree : LocalGaloisTwistExistence) (ap : LocalIntegrality2) (hDiagInput : CentralizerConjugacyUnderPerturbation) (unipotentCriterion_holds : UnipotentCriterion) (hIgnore : LocalAlignmentMatrices) (hNormSmul : PrimeToPTorsionGeneration) (st : BoundedDiagonalTorsion) (ta : FixesCombinedOffsets) (sl : BoundedSymplecticDiagonalization) {U t B₀ e 𝔰 ω} {K K' : ComplexSubfield}

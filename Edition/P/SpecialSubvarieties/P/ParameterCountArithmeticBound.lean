@@ -16,7 +16,7 @@ open GrowthBounds (E Le)
 open ZilberPink3.S (ad segmentProfile pow_le_of_le_max scale2)
 attribute [local irreducible] GrowthBounds.E GrowthBounds.slotDegree
 
-theorem composed_coordinate_bound_le_ack {Q n n' n'' M i x r w e c K z N B : ℕ} (hR : GrowthBounds.ContainsSpecialLinear2 Q) (hn : n ≤ Q) (h1 : n' ≤ Q) (h2 : n'' ≤ Q) (hM : M ≤ Q) (hi : i ≤ Q)
+theorem composed_coordinate_bound_le_ack {Q n n' n'' M i x r w e c K z N B : ℕ} (hR : GrowthBounds.ScaleAtLeast65536 Q) (hn : n ≤ Q) (h1 : n' ≤ Q) (h2 : n'' ≤ Q) (hM : M ≤ Q) (hi : i ≤ Q)
     (hr : r ≤ Q) (hx : x ≤ r * r + 1) (he : e ≤ Q) (hc : c ≤ Q) (hK : K ≤ Q) (hz : z ≤ i.factorial * (4 * M) ^ (x * i) * (M ^ n') ^ n')
     (hw : w ≤ Q * Q) (hB : B ≤ (N + 2) ^ ((2 + e) * ((n + n) * (n + n) * ((n + n) * (n + n))) + (2 * c + 2) * (n'' * n''))) :
     z * B + 1 ≤ (N + 2) ^ E 1 Q ∧ (w + 1) * (K * (i ^ x * (z * B))) + 1 ≤ (N + 2) ^ E 1 Q := by
@@ -47,7 +47,7 @@ theorem commutator_eq_two_mul (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyt
   dsimp only at hDegree15 f1 f2 s1 hAuxCondition
   have hg := (hgZero2 g M hLevelSix).good
   obtain ⟨m1, hUpperBound⟩ := (hgZero2 g M hLevelSix).pure.1.1.le
-  have hR : GrowthBounds.ContainsSpecialLinear2 R := s1.1
+  have hR : GrowthBounds.ScaleAtLeast65536 R := s1.1
   have hRLower : 65536 ≤ R := hR
   have g1 : g ≤ R := (Nat.le_add_right _ _).trans hDegree15.2
   have r1 : r ≤ R := (Nat.le_add_left _ _).trans hDegree15.2

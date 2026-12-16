@@ -61,11 +61,11 @@ def HomogeneousHeightComparison : Prop := forAllLargePrimeData fun {D _ p _} e _
     ∀ ϱ, e.DiagonalTorsion ⊤ ϱ → e.isFixedTorusConjugate ϱ j → (∀ i, e.H.wt i ≠ 0 → (ϱ⁻¹ * e.C j * ϱ) i i ≠ 1) ∧
       ∀ j' ∈ FiniteGrowthAlgebra.G e.H ⊤ ⊤, j'.map e.σ = j' → j' * j = j * j' → e.isFixedTorusConjugate ϱ j'
 
-def compatibleVectors (D : Datum2) (U : ShiftedBaseIndex D.n) (t : Vec2 D.n ℤ) (y : Vec2 D.n ℝ) : Set (Vec2 D.n ℂ) := {a | ad D.L ℂ (fun i => (t i : ℂ)) *ᵥ a = 0 ∧
+def compatibleVectors (D : Datum2) (U : RationalSubspace D.n) (t : Vec2 D.n ℤ) (y : Vec2 D.n ℝ) : Set (Vec2 D.n ℂ) := {a | ad D.L ℂ (fun i => (t i : ℂ)) *ᵥ a = 0 ∧
   ∀ x ∈ D.scheme_bound_of_auxiliary_inputs U y, D.pm x *ᵥ a ∈ Submodule.span ℂ (permutationTags '' (project2 U : Set (Vec2 D.n ℝ)))}
-def genericFiberImageIsWeightSpace (U : ShiftedBaseIndex D.n) (t : Vec2 D.n ℤ) (Λ : FiniteGrowthAlgebra.AuxVar2 e.l) (P : CoordinateFamily e) : Prop :=
+def genericFiberImageIsWeightSpace (U : RationalSubspace D.n) (t : Vec2 D.n ℤ) (Λ : FiniteGrowthAlgebra.AuxVar2 e.l) (P : CoordinateFamily e) : Prop :=
   P.E.mulVec '' compatibleVectors D U t P.y = {a | ∀ i, a i ≠ 0 → e.H.wt i ∈ Λ}
-def GeneralPosition2 (D : Datum2) (U : ShiftedBaseIndex D.n) (t : Vec2 D.n ℤ) (y : Vec2 D.n ℝ) : Prop := D.IsAdmissibleExtension U y ∧ matrixCentralizer t ∈ U ∧
+def GeneralPosition2 (D : Datum2) (U : RationalSubspace D.n) (t : Vec2 D.n ℤ) (y : Vec2 D.n ℝ) : Prop := D.IsAdmissibleExtension U y ∧ matrixCentralizer t ∈ U ∧
   (∀ a ∈ U, ad D.L ℚ (matrixCentralizer t) *ᵥ a = 0) ∧ (∀ a ∈ U, (∀ a' ∈ U, ad D.L ℚ a *ᵥ a' = 0) → ∀ b, ad D.L ℚ (matrixCentralizer t) *ᵥ b = 0 →
     ad D.L ℚ a *ᵥ b = 0) ∧ ∃ a ∈ U, ∀ b, ad D.L ℚ a *ᵥ b = 0 → b ∈ U
 def AuxFieldAndModelExists (S : Scheme2) : Prop := ∀ D, Top.IsVariableOrZero D → Lie.IsIrreducibleRational D.L → ∀ (g : DominatesLogIterates D (S.C D)) (ζ : ℂ), IsAlgebraic ℚ ζ → ∃ c : ℕ,

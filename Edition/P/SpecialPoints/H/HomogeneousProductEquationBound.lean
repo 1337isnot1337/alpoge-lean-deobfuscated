@@ -19,7 +19,7 @@ open Siegel2.F (coordForm)
 open ZilberPink3 (CoordinateRelationDegreeBound)
 open PureShimura2.HasLocalProductExpansion (eval_smul_of_isHomogeneous11)
 
-def HomogeneousProductEquationBound : Prop := ∀ (κ : Type) [Fintype κ] v d j R, ContainsSpecialLinear2 R → Fintype.card κ ≤ R → d ≤ R → j ≤ R →
+def HomogeneousProductEquationBound : Prop := ∀ (κ : Type) [Fintype κ] v d j R, ScaleAtLeast65536 R → Fintype.card κ ≤ R → d ≤ R → j ≤ R →
   ∀ c : Fin (segmentProfile (Fintype.card κ) d + j * v + 2) → Fin j → κ, ∃ (P : MvPolynomial _ ℂ) (k : ℕ), P ≠ 0 ∧ k ≤ A 45 R ∧ P.IsHomogeneous k ∧
     (∀ σ : ℂ ≃+* ℂ, (∀ z, flagWeightsSatisfy (A 45 R) z → σ z = z) → ∀ m, σ (P.coeff m) = P.coeff m) ∧
     ∀ (B : Type) (X : Set B) (θ : B → κ → ℂ) 𝒯 V, Siegel2.F.ImportedModel X θ 𝒯 → Siegel2.F.Subvariety2 X (coordForm θ) V → Siegel2.F.dim X (coordForm θ) V = v →
@@ -29,7 +29,7 @@ theorem homogeneous_of_productEquationBound (h : ProductEquationBound) : Homogen
 
 theorem preimage_basic_open_iff_ev_ne_zero {σ : Type} {P : MvPolynomial σ ℂ} (h : P ≠ 0) : ∃ x, eval x P ≠ 0 :=
   not_forall.1 fun z => h (MvPolynomial.funext fun x => (z x).trans (map_zero _).symm)
-theorem invariant_of_algebraic_independence (fl : boundedPrimitiveElementStatement) {α : Type} [FiniteCoords ℂ α] {R : ℕ} (b : ContainsSpecialLinear2 R) {S : α → Prop} (h : coeffBound2 R S) {a : α}
+theorem invariant_of_algebraic_independence (fl : boundedPrimitiveElementStatement) {α : Type} [FiniteCoords ℂ α] {R : ℕ} (b : ScaleAtLeast65536 R) {S : α → Prop} (h : coeffBound2 R S) {a : α}
     (g : AlgebraicIndependent (algebraicClosure ℚ ℂ) (FiniteCoords.e (K := ℂ) a)) (n : ¬ S a) : ∃ f ≠ 0, ∀ x, S x → ev (K := ℂ) x f = 0 := by
   classical
   have f : {P : MvPolynomial (FiniteCoords.ι ℂ α) ℂ | productCoeff R P}.Finite := Finite.of_injOn (t := pi univ fun _ => {z | flagWeightsSatisfy R z})

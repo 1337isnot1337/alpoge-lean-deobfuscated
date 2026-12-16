@@ -13,7 +13,7 @@ namespace PureShimuraBounds2.LatticeExpressionJoinBound.RootSpaces
 open PureShimura2 Matrix AlgebraicHeight K K.P PureShimura2.L PureShimura2.LT PureShimura2.LT.A PureShimura2.Lattice3.TorusWeightDecomposition PureShimura2.normProduct.RealRootApproximation Submodule
 open PureShimura2.Lie (RationalSlTwoFrame monoElt)
 open PureShimura2.Top (TriBits)
-variable {D : Datum2} {𝔱 : ShiftedBaseIndex D.n} {F G : Sc} {R n r j : ℕ} {L : LieLattice2 n} {E E₀ : TriBits}
+variable {D : Datum2} {𝔱 : RationalSubspace D.n} {F G : Sc} {R n r j : ℕ} {L : LieLattice2 n} {E E₀ : TriBits}
 
 theorem dist_sq_le_of_segment (c : D.lieCenter 𝔱 = 𝔱) (a) : a ∈ 𝔱 ↔ ∀ b ∈ 𝔱, ad D.L ℚ a *ᵥ b = 0 :=
   (SetLike.ext_iff.1 c a).symm.trans (L.mem_centralizer_iff2.trans (forall₂_congr fun b _ => by rw [ad_mul_vec_antisymm, neg_eq_zero]))
@@ -51,7 +51,7 @@ theorem ad_bounded_of_bounded (h : IsIrreducibleClosed (s.affineLineGrading j) v
   exact det_eq_sum_vandermonde_div c h fun k => up (of_int_cast_abs_le (c.2 k p q) (eq_zero_of_zsmul_eq_zero (s.exists_model_with_given_periods 0)))
 theorem hBEstimate2 (h : IsIrreducibleClosed (s.affineLineGrading j) v) (h' : IsIrreducibleClosed (s.affineLineGrading j) w) : IsIrreducibleClosed (s.affineLineGrading (j + 4)) (B L v w) := fun p => det_eq_sum_vandermonde_div c (ad_bounded_of_bounded c h p) fun k => up (h' k)
 end
-theorem fin (h : DominatesIterates F G) (b : ContainsSpecialLinear2 R) (j : ℕ) (l : j ≤ 99 := by omega) : (scaleOfGrowthBound h.1 b).affineLineGrading j ≤ G R := ((scaleOfGrowthBound h.1 b).up l).trans (h.2 R)
+theorem fin (h : DominatesIterates F G) (b : ScaleAtLeast65536 R) (j : ℕ) (l : j ≤ 99 := by omega) : (scaleOfGrowthBound h.1 b).affineLineGrading j ≤ G R := ((scaleOfGrowthBound h.1 b).up l).trans (h.2 R)
 
 theorem weight_vector_bound_of_inputs (h : DominatesIterates F G) (lin : GaloisAnnihilatorHeightBound F) (jet_row_reconstruction_of_inputs : jetRowReconstruction F) : EigenvectorHeightBound G := fun D R 𝔱 y l x E ⟨b, c⟩ a z u m w => by
   have x0 : x ≠ 0 := fun e => m (e ▸ zero_mem _)

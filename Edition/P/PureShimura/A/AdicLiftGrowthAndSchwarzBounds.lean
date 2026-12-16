@@ -18,7 +18,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hPowDiv2.J
 open Matrix Complex Filter Topology Metric HermitianTransfer.B PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.LinearGroup.Ab PureShimura2.heightSubmodule.P
-open PureShimura2.W (posDef_succ_smul_sub_of_form_le expTwoPiIDeriv Int IsNondegenerate2 isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData ExpansionTermIndex CoordinateRankEmbedding norm2 IsReduced2 approxClosure IsTrivialOn isLieEmbeddingWithBasepoint IsGenericPair reindexRat realSquareMatrix hasBoundedDenominator)
+open PureShimura2.W (posDef_succ_smul_sub_of_form_le domainComplexDimension Int IsNondegenerate2 isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData ExpansionTermIndex CoordinateRankEmbedding norm2 IsReduced2 approxClosure IsTrivialOn isLieEmbeddingWithBasepoint IsGenericPair reindexRat realSquareMatrix hasBoundedDenominator)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 open PureShimura2.LinearGroup.FunctionalRelations (aevalTower_aeval_scaled eval_mvPolynomial_mem)
 open PureShimura2.N.ComplexStructureProjections (analyticAtSubalgebra)
@@ -67,12 +67,12 @@ theorem core_estimate_of_auxiliary_results (uniformSpreadGain_holds : PureShimur
     rw [← Real.sq_sqrt (show 0 ≤ blockMinGram D y ^ k₀ from pow_nonneg (norm_nonneg _) _), ← mul_pow]
     exact pow_le_pow_left₀ (mul_nonneg (norm_nonneg _) (Real.sqrt_nonneg _)) (hUZero y m) 2⟩
   obtain ⟨s, s1, s2⟩ := hStepHi D X hn stateLabels dt _ 1 ((X + 2) ^ c₁ + 4 * c₃) l1
-  have : ∀ p ∈ D.X, ∃ β χ, LocalAlgebraicChart c₃ D 1 p (d := expTwoPiIDeriv D) β χ := fun p m => by
+  have : ∀ p ∈ D.X, ∃ β χ, LocalAlgebraicChart c₃ D 1 p (d := domainComplexDimension D) β χ := fun p m => by
     obtain ⟨d, -, e, h⟩ := H₃ D hn 1 p ⟨⟨⟨by simp, by simp⟩, by simp⟩, mul_one _, one_mulVec _, m⟩
     obtain rfl := e rfl
     exact h
   choose! β χ hc using this
-  have en : expTwoPiIDeriv D ≤ n := (Nat.div_le_self _ _).trans ((rank_le_height _).trans hn)
+  have en : domainComplexDimension D ≤ n := (Nat.div_le_self _ _).trans ((rank_le_height _).trans hn)
   have hLtPowLog := Nat.lt_pow_succ_log_self one_lt_two (X + (k + k₀) + 2)
   have hPowLogLe := Nat.pow_log_le_self 2 (X + (k + k₀) + 1).succ_ne_zero
   generalize Nat.log 2 (X + (k + k₀) + 2) = l at hLtPowLog hPowLogLe

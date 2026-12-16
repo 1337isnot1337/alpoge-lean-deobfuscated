@@ -24,7 +24,7 @@ theorem level_bound_of_height_bound (E : Ext) (h0 : GlobalSections2) (wt : Weigh
     (cast_val_of_dvd : ∀ g M, ZilberPink3.logT 8 g M → ∀ r R, ZilberPink3.layeredSizeAtMost g r M R → LambdaSystemBound g r M (GrowthBounds.E j R)) : ZilberPink3.HeightGapAlternative := by
   intro g M lv r R hR2
   have hM : M ≤ R := (GrowthBounds.le_E 95 M).trans hR2.1
-  have hR : GrowthBounds.ContainsSpecialLinear2 R := le_trans (Nat.le_add_left _ g) ((GrowthBounds.le_E 8 _).trans ((Nat.self_le_factorial _).trans
+  have hR : GrowthBounds.ScaleAtLeast65536 R := le_trans (Nat.le_add_left _ g) ((GrowthBounds.le_E 8 _).trans ((Nat.self_le_factorial _).trans
     ((Nat.le_of_dvd lv.1 lv.2).trans hM)))
   have hg : g ≤ R := (Nat.le_add_right g r).trans hR2.2
   have la : ∀ a ≤ g, ZilberPink3.logT 8 a M := fun a ha =>

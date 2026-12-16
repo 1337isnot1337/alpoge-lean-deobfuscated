@@ -18,7 +18,7 @@ def sumImAddOne (z : V a) : ℝ := ∑ j, ((z j).im + 1)
 def inverseExponentialWeight (R : ℕ) (z : V a) : ℝ := Real.exp (2 * π * R * ∑ j, (z j).im)
 theorem inverse_exponential_weight_pos : 0 < inverseExponentialWeight R z := Real.exp_pos _
 theorem shifted_im_sum_nonneg (c : z ∈ U a) : 0 ≤ sumImAddOne z := sum_nonneg fun j _ => by linarith [c j]
-theorem exp_product_le_scaled_weight (b : ContainsSpecialLinear2 R) (h : a ≤ R) {X : ℕ} (x : 3 ^ (8 * R ^ 2) ≤ X) (c : z ∈ U a) :
+theorem exp_product_le_scaled_weight (b : ScaleAtLeast65536 R) (h : a ≤ R) {X : ℕ} (x : 3 ^ (8 * R ^ 2) ≤ X) (c : z ∈ U a) :
     Real.exp (R * sumImAddOne z) * Real.exp (2 * sumImAddOne z) * Real.exp (2 * sumImAddOne z) ≤ X * inverseExponentialWeight R z := by
   have r : (65536 : ℝ) ≤ R := by exact_mod_cast b
   have r' : (a : ℝ) ≤ R := by exact_mod_cast h

@@ -40,20 +40,20 @@ def submoduleComap2 (f : K →+* K') (W : Submodule K' (κ → K')) : Submodule 
 theorem mem_pullback_of_comp_eq {f : K →+* K'} {W : Submodule K' (κ → K')} {x z} (e : f ∘ x = z) (m : z ∈ W) : x ∈ submoduleComap2 f W := show f ∘ x ∈ W from e ▸ m
 theorem ringHom_comp_cast_eq [CharZero K] (f : K →+* ℂ) (x : Vec2 n ℚ) : (f ∘ fun i => (x i : K)) = permutationTags (countable_algebraicClosure_rat x) :=
   funext fun _ => (map_ratCast f _).trans (ofReal_ratCast _).symm
-theorem cast_mem_degreeBlock {U : ShiftedBaseIndex n} {x} (m : x ∈ U) : permutationTags (countable_algebraicClosure_rat x) ∈ degreeBlock U := Submodule.subset_span ⟨x, m, rfl⟩
-theorem degreeBlock_mono4 {U V : ShiftedBaseIndex n} (h : U ≤ V) : degreeBlock U ≤ degreeBlock V := span_le_of_real_mem fun _ m => cast_mem_degreeBlock (h m)
-theorem bilinear_vanishes_on_degreeBlock {M : Type} [AddCommGroup M] [Module ℂ M] {U V : ShiftedBaseIndex n} (B : Vec2 n ℂ →ₗ[ℂ] Vec2 n ℂ →ₗ[ℂ] M)
+theorem cast_mem_degreeBlock {U : RationalSubspace n} {x} (m : x ∈ U) : permutationTags (countable_algebraicClosure_rat x) ∈ degreeBlock U := Submodule.subset_span ⟨x, m, rfl⟩
+theorem degreeBlock_mono4 {U V : RationalSubspace n} (h : U ≤ V) : degreeBlock U ≤ degreeBlock V := span_le_of_real_mem fun _ m => cast_mem_degreeBlock (h m)
+theorem bilinear_vanishes_on_degreeBlock {M : Type} [AddCommGroup M] [Module ℂ M] {U V : RationalSubspace n} (B : Vec2 n ℂ →ₗ[ℂ] Vec2 n ℂ →ₗ[ℂ] M)
     (h : ∀ x ∈ U, ∀ z ∈ V, B (permutationTags (countable_algebraicClosure_rat x)) (permutationTags (countable_algebraicClosure_rat z)) = 0) : ∀ x ∈ degreeBlock U, ∀ z ∈ degreeBlock V, B x z = 0 := fun x a _ b =>
   span_le_of_real_mem (W := LinearMap.ker (B x)) (fun z b => span_le_of_real_mem (W := LinearMap.ker (B.flip _)) (fun x a => h x a z b) a) b
 variable (L) in
 def adMulVecBilin : Vec2 n ℂ →ₗ[ℂ] Vec2 n ℂ →ₗ[ℂ] Vec2 n ℂ := mulVecBilin ℂ ℂ ∘ₗ adLinear L ℂ
 theorem ad_cast_mulVec (x z : Vec2 n ℚ) : ad L ℂ (permutationTags (countable_algebraicClosure_rat x)) *ᵥ permutationTags (countable_algebraicClosure_rat z) = permutationTags (countable_algebraicClosure_rat (ad L ℚ x *ᵥ z)) := by rw [← ad_cast_mulVec_cast, complexify_ad, monoElt]
-theorem span_normalizes_of_le_centralizer {U V : ShiftedBaseIndex n} (h : ∀ x ∈ U, ∀ z ∈ V, ad L ℚ z *ᵥ x = 0) : ∀ x ∈ degreeBlock U, ∀ z ∈ degreeBlock V, ad L ℂ x *ᵥ z = 0 :=
+theorem span_normalizes_of_le_centralizer {U V : RationalSubspace n} (h : ∀ x ∈ U, ∀ z ∈ V, ad L ℚ z *ᵥ x = 0) : ∀ x ∈ degreeBlock U, ∀ z ∈ degreeBlock V, ad L ℂ x *ᵥ z = 0 :=
   bilinear_vanishes_on_degreeBlock (adMulVecBilin L) fun x a z b => (ad_cast_mulVec x z).trans (by rw [ad_mul_vec_antisymm, h x a z b, neg_zero, complexify_ratCast2]; exact funext fun _ => Rat.cast_zero)
 theorem semisimple_of_nondegenerate {V : Condition n ℂ} (h : IsNondegenerateSubalgebra L V) : IsSemisimpleSubalgebra L V := ⟨h.1, fun I l s a => eq_bot_iff.2 fun x m => h.2 x (l m) fun y p =>
   a x m _ (ad_mul_vec_antisymm (L := L) x y ▸ neg_mem (s y p x m))⟩
 
-variable {D : Datum2} {y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : Siegel2.CoordinateFamily g} {i : MatrixFamily g ℚ}
+variable {D : Datum2} {y : Vec2 D.n ℝ} {U : RationalSubspace D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : Siegel2.CoordinateFamily g} {i : MatrixFamily g ℚ}
 theorem complexified_bracket_compat (h : ∀ x ∈ U, ∀ x' ∈ U, ρ (ad D.L ℚ x *ᵥ x') = ρ x * ρ x' - ρ x' * ρ x) : ∀ x ∈ degreeBlock U, ∀ z ∈ degreeBlock U,
     guardedPhi ρ ℂ (ad D.L ℂ x *ᵥ z) = guardedPhi ρ ℂ x * guardedPhi ρ ℂ z - guardedPhi ρ ℂ z * guardedPhi ρ ℂ x := fun x a z b => sub_eq_zero.1
   (bilinear_vanishes_on_degreeBlock ((adMulVecBilin D.L).compr₂ (guardedPhi ρ ℂ) - LinearMap.compl₁₂ (LinearMap.mul ℂ (MatrixFamily g ℂ) - (LinearMap.mul ℂ _).flip) (guardedPhi ρ ℂ) (guardedPhi ρ ℂ)) (fun x a z b =>
@@ -190,7 +190,7 @@ theorem decomposition_invariant {Z E H V W : Condition D.n ℂ} (hStage8 : IsNon
   rw [inv_eq_right_inv e, scaling_zero_iff_components, ← ad_smul, ← o.ad_mulVec_eq_conj e, ← monoElt, galois_bracket, hyPolar] at this
   exact Set.mem_of_eq_of_mem (congrArg (monoElt D.L ℂ · z) (comp_mulVec_map (t : ℂ →+* ℂ) _ _).symm) this
 set_option maxHeartbeats 800000 in
-theorem exists_pow_eval_lower_bound (fx : UniformConjugationBound) (hAtZero3 : ∀ c : ℂ, (∀ σ : IsIntegralAutomorph, σ c = c) → ∃ q : ℚ, (q : ℂ) = c) {𝔢 : ShiftedBaseIndex D.n} (d : isAdmissible y U 𝔢)
+theorem exists_pow_eval_lower_bound (fx : UniformConjugationBound) (hAtZero3 : ∀ c : ℂ, (∀ σ : IsIntegralAutomorph, σ c = c) → ∃ q : ℚ, (q : ℂ) = c) {𝔢 : RationalSubspace D.n} (d : isAdmissible y U 𝔢)
     (m : D.partner y = traceOrthogonalCenter y ⊔ D.shiftDerivation (D.partner y)) (ke : IsSemisimpleSubalgebra D.L (degreeBlock 𝔢)) (isUnit_killingMatrix_det : IsSemisimpleSubalgebra D.L (degreeBlock U)) (h : UniformResiduesBelowDepth y U ρ τ i) {H : Condition D.n ℂ}
     (h1 : Lie.Sub D.L H) (h2 : H ≤ degreeBlock (D.partner y))
     (rk : ∀ x ∈ 𝔢, permutationTags (countable_algebraicClosure_rat x) ∈ Submodule.span ℂ {b | ∃ ω ∈ PureShimura2.W.boundedIntegralGeneratorData D, ∃ a ∈ H, b = ω.map (Rat.castHom ℂ) *ᵥ a})

@@ -68,7 +68,7 @@ theorem exists_finite_coset_representatives2 {G : Type} [Group G] {Λ H : Subgro
     exact a.out⁻¹.2
   · obtain ⟨ρ, e⟩ := QuotientGroup.mk_out_eq_mul (Λ.subgroupOf H) ⟨γ, g⟩⁻¹
     exact ⟨_, (Finite.mem_toFinset _).2 ⟨_, congrArg (fun a : H => a⁻¹.1) e⟩, ρ.1.1, ρ.2, by simp⟩
-theorem rowSpans_map_bound {n : ℕ} {U : ShiftedBaseIndex n} {X H : ℕ} (h : SpannedByBounded U X) {γ : IntGL n} (b : ∀ i j, |γ.1 i j| ≤ H) :
+theorem rowSpans_map_bound {n : ℕ} {U : RationalSubspace n} {X H : ℕ} (h : SpannedByBounded U X) {γ : IntGL n} (b : ∀ i j, |γ.1 i j| ≤ H) :
     SpannedByBounded (U.map (castMap2 γ).mulVecLin) (n * (H * X)) := Submodule.map_le_iff_le_comap.2 (HeightBoundedSubspaces.indicator2 h fun a m c =>
   Submodule.subset_span ⟨⟨_, m, rfl⟩, γ.1 *ᵥ a, (PrimeFiltrationFamily.int_cast_mulVec_rat _ a).symm, fun i => HeightBoundedSubspaces.rowSchedule (b i) c⟩)
 

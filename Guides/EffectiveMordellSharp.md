@@ -217,7 +217,7 @@ Geometric irreducibility over $\overline F$ is a second field of the same struct
 **Step 1: a small nonvanishing chart point.** [`exists_bounded_nat_pair_eval_ne_zero`](../Edition/P/Arithmetic/N/NonvanishingIntegerChartPoint.lean#L34-L35) gives naturals $u,v\le N$ with $G(u,1,v)\ne0$. The proof is by contradiction on the grid $\{0,\dots,N\}^2$: substituting $(X_0,1,X_1)$ gives $Q$ of degree at most $N$ in each variable ([lines 51–58](../Edition/P/Arithmetic/N/NonvanishingIntegerChartPoint.lean#L51-L58)), so vanishing on the $(N+1)\times(N+1)$ grid forces $Q=0$; homogeneity gives vanishing wherever $r_1\ne0$. Hence $X_1G$ vanishes
 everywhere. Over the infinite field this gives $X_1G=0$ as a polynomial, so $G=0$ ([lines 64–79](../Edition/P/Arithmetic/N/NonvanishingIntegerChartPoint.lean#L64-L79)).
 
-**Step 2: shear and normalize.** [`chart2` and `normalizedSpecialization`](../Edition/P/Arithmetic/P/PlaneCurveShearChart.lean#L15-L20) send $G$ to $G(U+uZ,Z,V+vZ)$ and divide by $G(u,1,v)$, exactly the substitution displayed above. That the result is `WeightedMonicForm 1 N` is **imported** (`coord_dual_masked_pushforward`), used at ([`PlaneCurveChartCommonDivisorDegree` lines 27–30](../Edition/P/Arithmetic/P/PlaneCurveChartCommonDivisorDegree.lean#L27-L30)).
+**Step 2: shear and normalize.** [`chart2` and `normalizedSpecialization`](../Edition/P/Arithmetic/P/PlaneCurveShearChart.lean#L15-L20) send $G$ to $G(U+uZ,Z,V+vZ)$ and divide by $G(u,1,v)$, exactly the substitution displayed above. That the result is `WeightedMonicForm 1 N` is **imported** (`coord_dual_masked_pushforward`, traced in A.4), used at ([`PlaneCurveChartCommonDivisorDegree` lines 27–30](../Edition/P/Arithmetic/P/PlaneCurveChartCommonDivisorDegree.lean#L27-L30)).
 
 **Step 3: choose $j\le 2N^3$.** [`exists_direction_common_divisor_degree_lt`](../Edition/P/Arithmetic/P/PlaneCurveChartCommonDivisorDegree.lean#L22-L26) states the conclusion with $(\alpha,\beta,\lambda)=(1,j,j^2)$: every common divisor $h$ of the two norms has $\deg h+2N<1\cdot N(N-1)$. The proof has three inputs, all imported by name; A.4 follows their proofs:
 
@@ -300,7 +300,35 @@ Step 3 of A.2 rests on four lemmas proved in other files of project 03: the thre
 4. $F$ has positive degree, since a monic polynomial of degree zero is $1$, and a unit is not irreducible ([lines 39–43](../Edition/P/Arithmetic/R/ResultantWithDerivativeNonzero.lean#L39-L43)). So there are $p,q$ with $Fp+F_Zq=\operatorname{Res}(F,F_Z)$ ([lines 44–45](../Edition/P/Arithmetic/R/ResultantWithDerivativeNonzero.lean#L44-L45)). Modulo $F$ this reads $\overline{F_Z}\cdot\bar q=\operatorname{Res}(F,F_Z)$ in $k[U,V][Z]/(F)$ ([lines 46–49](../Edition/P/Arithmetic/R/ResultantWithDerivativeNonzero.lean#L46-L49)).
 5. The quotient is free over $k[U,V]$, with the power basis ([line 50](../Edition/P/Arithmetic/R/ResultantWithDerivativeNonzero.lean#L50)), and the norm of a scalar $r$ is $r^m$, where $m$ is the rank. Taking norms gives $\Delta\cdot\operatorname{Norm}(\bar q)=\operatorname{Res}(F,F_Z)^m\ne0$. So $\Delta\ne0$ ([lines 51–56](../Edition/P/Arithmetic/R/ResultantWithDerivativeNonzero.lean#L51-L56)).
 
-At the call site the irreducibility hypothesis comes from `irreducible_lift_masked_pushforward` ([line 29 of the chart argument](../Edition/P/Arithmetic/P/PlaneCurveChartCommonDivisorDegree.lean#L29)), which is not traced here.
+At the call site the irreducibility hypothesis comes from [`irreducible_lift_masked_pushforward`](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L215-L216) ([line 29 of the chart argument](../Edition/P/Arithmetic/P/PlaneCurveChartCommonDivisorDegree.lean#L29)). Its proof has three parts.
+
+**Why smoothness makes a homogeneous polynomial irreducible.** [`irreducible_of_gradient_ne_zero`](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L143-L145) works over an algebraically closed field. It assumes $G$ homogeneous and some partial derivative nonzero at every nonzero point.
+
+1. A constant polynomial has all derivatives zero. So $G$ is not constant and not a unit ([lines 146–155](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L146-L155)).
+2. Suppose $G=ab$ with neither factor a unit. Both factors are nonzero. Each has positive total degree ([lines 130–136](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L130-L136) and [lines 159–164](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L159-L164)).
+3. The top homogeneous component of a product is the product of the top components ([lines 101–103](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L101-L103)). Since $G$ is homogeneous, $G$ equals that product ([lines 165–169](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L165-L169)).
+4. The next paragraph gives a nonzero point where both top components vanish. At that point every partial derivative of the product vanishes by the product rule ([lines 173–179](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L173-L179)).
+
+That contradicts smoothness. So one factor is a unit, and $G$ is irreducible.
+
+**Why the two top components have a common nonzero zero.** [`exists_nonzero_common_zero2`](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L54-L57) is a dimension count. It takes two polynomials in at least three variables. Both vanish at the origin. The field is an algebraically closed extension.
+
+1. Suppose their only common zero is the origin. The ideal they generate then has radical equal to the maximal ideal of the origin ([lines 59–80](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L59-L80)).
+2. So that maximal ideal is the only minimal prime over the generated ideal ([lines 81–83](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L81-L83)).
+3. A height bound for minimal primes bounds its height by the number of generators. That number is two ([lines 84–90](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L84-L90)).
+4. Killing the first three variables one at a time gives a strict chain of prime ideals inside it ([lines 16–18](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L16-L18) and [lines 28–36](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L28-L36)).
+5. So the height is at least three ([lines 38–52](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L38-L52) and [lines 91–99](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L91-L99)).
+
+The two bounds clash. A positive-degree homogeneous component vanishes at the origin ([lines 138–141](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L138-L141)). So the count applies to both top components ([lines 170–172](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L170-L172)).
+
+**Why irreducibility passes to the normalized chart.** The chart substitution is a ring isomorphism. Its inverse sends the coefficient variables to $X_0-uX_1$ and $X_2-vX_1$. It sends the root variable to $X_1$ ([lines 198–213](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L198-L213)).
+
+1. Base change commutes with the chart substitution. The proof is by induction on the polynomial ([lines 187–196](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L187-L196)).
+2. So the lifted normalized chart polynomial is a constant times the image of the base-changed $G$ ([lines 217–223](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L217-L223)).
+3. The constant is the inverse of $G(u,1,v)$. It is nonzero by the choice of chart point, hence a unit ([lines 224–226](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L224-L226)).
+4. Units and ring isomorphisms preserve irreducibility. Homogeneity and smoothness pass to the algebraic closure with $G$ ([lines 227–228](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L227-L228)).
+
+The previous parts then finish the proof.
 
 **Why the three derivatives have no common zero on the chart.** [`ProjectiveSmoothnessCondition`](../Edition/P/Arithmetic/N/NumberFieldCurveHeightStatements.lean#L41-L43) says that $G$ is homogeneous of degree $N$ and that at every nonzero $P\in\bar k^3$ some partial derivative $\partial_iG(P)$ is nonzero. [`masked_pushforward_gradient_ne_zero`](../Edition/P/Arithmetic/C/ChartDerivativeChainRule.lean#L106-L109) carries this to the chart: at every nonzero $(x,y,z)\in\bar k^3$, one of $F_U^{\mathrm{coef}}$, $F_V^{\mathrm{coef}}$, $F_Z$ is nonzero.
 
@@ -340,9 +368,67 @@ So the bound $2N^3$ is a product of three counts: base points, roots over each b
 2. **The divisor keeps its degree.** $\sigma h$ divides $\sigma\Delta$ ([lines 75–76](../Edition/P/Arithmetic/C/CoprimeResultantCriterion.lean#L75-L76)). It is not constant: otherwise, undoing $\sigma$, $h$ would be constant ([lines 77–87](../Edition/P/Arithmetic/C/CoprimeResultantCriterion.lean#L77-L87)). By [`dehomogenize_degree_of_dvd`](../Edition/P/Arithmetic/B/BinaryFormsAndSylvesterRank.lean#L121-L137), a divisor $h'$ of a form $\Delta'$ of degree $D$ with $\Delta'(0,1)\ne0$ satisfies $\deg_{\mathrm{tot}}h'\le\deg h'(1,t)$. The reason: $\Delta'(0,1)$ is the coefficient of $t^D$ in $\Delta'(1,t)$ ([`eval_zero_one_eq_dehom_coeff`](../Edition/P/Arithmetic/B/BinaryFormsAndSylvesterRank.lean#L86-L94)), so $\Delta'(1,t)$ has degree exactly $D$. Write $\Delta'=h'q$. The total degrees of $h'$ and $q$ add up to $D$, the degrees of $h'(1,t)$ and $q(1,t)$ add up to $D$, and neither one-variable degree exceeds the total degree ([`natDegree_dehomogenize_le`](../Edition/P/Arithmetic/B/BinaryFormsAndSylvesterRank.lean#L96-L104)). So both are equalities. Without step 1 this can fail: $h'=X_0$ divides the form $X_0X_1$, and $h'(1,t)=1$.
 3. **A root gives a common zero.** So $(\sigma h)(1,t)$ has positive degree, and it has a root $t\in\bar k$ ([lines 88–91](../Edition/P/Arithmetic/C/CoprimeResultantCriterion.lean#L88-L91)). Unwinding $\sigma$ gives $h(t, 1+ct)=0$ ([lines 92–97](../Edition/P/Arithmetic/C/CoprimeResultantCriterion.lean#L92-L97)). The pair $(t,1+ct)$ is not $(0,0)$, since $t=0$ makes the second entry $1$ ([lines 98–102](../Edition/P/Arithmetic/C/CoprimeResultantCriterion.lean#L98-L102)). As $h$ divides both, $\Delta$ and $\Phi$ vanish at $(t,1+ct)$ ([lines 103–107](../Edition/P/Arithmetic/C/CoprimeResultantCriterion.lean#L103-L107)). This contradicts the hypothesis on $\Phi$.
 
-**Back at the call site.** In [`exists_direction_common_divisor_degree_lt`](../Edition/P/Arithmetic/P/PlaneCurveChartCommonDivisorDegree.lean#L22-L26) the criterion is applied with $\Phi=\operatorname{Norm}(\alpha F_U^{\mathrm{coef}}+\beta F_V^{\mathrm{coef}}+\lambda F_Z)$ ([line 34](../Edition/P/Arithmetic/P/PlaneCurveChartCommonDivisorDegree.lean#L34)). Two further statements connect a zero of $\Phi$ to a point of the chart. Base change commutes with the norm for monic $F$ ([`map_upper_companion`](../Edition/P/Arithmetic/R/ResultantBaseChange.lean#L15-L17)). Over an algebraically closed field, $\operatorname{Norm}(H)$ vanishes at $(x,z)$ exactly when some $y$ has $F(x,y,z)=0$ and $H(x,y,z)=0$ ([`eval_upper_companion_eq_zero_iff`](../Edition/P/Arithmetic/R/ResultantVanishesIffCommonRoot.lean#L73-L74)). Both are used as statements here. Together they turn a common zero of $\Delta$ and $\Phi$ into a point excluded by the choice of $j$ ([lines 35–39](../Edition/P/Arithmetic/P/PlaneCurveChartCommonDivisorDegree.lean#L35-L39)).
+**Back at the call site.** In [`exists_direction_common_divisor_degree_lt`](../Edition/P/Arithmetic/P/PlaneCurveChartCommonDivisorDegree.lean#L22-L26) the criterion is applied with $\Phi=\operatorname{Norm}(\alpha F_U^{\mathrm{coef}}+\beta F_V^{\mathrm{coef}}+\lambda F_Z)$ ([line 34](../Edition/P/Arithmetic/P/PlaneCurveChartCommonDivisorDegree.lean#L34)). Two further statements connect a zero of $\Phi$ to a point of the chart. Base change commutes with the norm for monic $F$ ([`map_upper_companion`](../Edition/P/Arithmetic/R/ResultantBaseChange.lean#L15-L17)). Over an algebraically closed field, $\operatorname{Norm}(H)$ vanishes at $(x,z)$ exactly when some $y$ has $F(x,y,z)=0$ and $H(x,y,z)=0$ ([`eval_upper_companion_eq_zero_iff`](../Edition/P/Arithmetic/R/ResultantVanishesIffCommonRoot.lean#L73-L74)). Both proofs are traced below. Together they turn a common zero of $\Delta$ and $\Phi$ into a point excluded by the choice of $j$ ([lines 35–39](../Edition/P/Arithmetic/P/PlaneCurveChartCommonDivisorDegree.lean#L35-L39)).
 
-Still imported after this subsection: `irreducible_lift_masked_pushforward`, `coord_dual_masked_pushforward`, `resultant_isHomogeneous`, `vector_field_deriv_coeff_homogeneous`, `vector_field_deriv_coeff_eq_zero_of_ge`, `map_upper_companion` and `eval_upper_companion_eq_zero_iff`.
+Three coefficient and homogeneity facts come from `P.M17239`. The coefficient formula behind two of them is [`coeff_vector_field_deriv`](../Edition/P/Arithmetic/V/VectorFieldDerivativeHeights.lean#L39-L42): the $Z^i$ coefficient of the directional derivative is $\alpha (F_i)_U+\beta (F_i)_V+\lambda (i+1)F_{i+1}$, where $F_i$ is the $Z^i$ coefficient of $F$.
+
+**Why the coefficient formula holds.** The directional derivative is defined as $\alpha$ times the coefficientwise $U$ derivative, plus $\beta$ times the coefficientwise $V$ derivative, plus $\lambda$ times the $Z$ derivative ([lines 20–25](../Edition/P/Arithmetic/V/VectorFieldDerivativeHeights.lean#L20-L25)).
+
+The $Z^j$ coefficient of a coefficientwise derivative is the partial derivative of the $Z^j$ coefficient, since the defining sum has one term at each index ([lines 30–37](../Edition/P/Arithmetic/V/VectorFieldDerivativeHeights.lean#L30-L37)). The $Z^j$ coefficient of the $Z$ derivative is $(j+1)F_{j+1}$.
+
+Adding the three pieces gives the formula ([lines 39–42](../Edition/P/Arithmetic/V/VectorFieldDerivativeHeights.lean#L39-L42)).
+
+**Why the directional derivative has no terms of degree $N$ or higher.** [`vector_field_deriv_coeff_eq_zero_of_ge`](../Edition/P/Arithmetic/V/VectorFieldDerivativeHeights.lean#L68-L79) says the $Z^i$ coefficient is zero for $i\ge N$. The term $(i+1)F_{i+1}$ vanishes because $F$ has degree $N$. At $i=N$, $F_i$ is the leading coefficient $1$, so both partial derivatives vanish. Above $N$, $F_i$ itself is zero.
+
+**Why each directional derivative coefficient is homogeneous.** [`vector_field_deriv_coeff_homogeneous`](../Edition/P/Arithmetic/V/VectorFieldDerivativeHeights.lean#L84-L113) assumes $a\ge1$ and $\lambda$ homogeneous of degree $a-1$. It gives degree $aN-1-ai$ for the $Z^i$ coefficient. For $i<N$, $F_i$ has degree $a(N-i)$, so each partial derivative has degree $a(N-i)-1$. The last term has degree $(a-1)+a(N-i-1)$, the same number.
+
+For $i\ge N$ the coefficient is zero by the previous paragraph, and zero is homogeneous of every degree. At $a=1$ and $\lambda=j^2$, the degree is $N-1-i$.
+
+**Why the discriminant is homogeneous.** [`resultant_isHomogeneous`](../Edition/P/Arithmetic/V/VectorFieldDerivativeHeights.lean#L117-L120) says $\Delta$, the norm of $F_Z$ in the quotient by $F$, is homogeneous of degree $N(a(N-1))$. The proof feeds two facts about $F_Z$ into [`adjoin_root_norm_is_homogeneous`](../Edition/P/Arithmetic/W/WeightedHomogeneityOfAdjoinRootNorm.lean#L146-L148) with weight $w=a(N-1)$. The lemma multiplies the weight by the degree $N$ of the monic form.
+
+Its $Z^i$ coefficient is homogeneous of degree $a(N-1)-ai$ ([lines 52–62](../Edition/P/Arithmetic/V/VectorFieldDerivativeHeights.lean#L52-L62)). It vanishes for $i\ge N$ ([lines 64–66](../Edition/P/Arithmetic/V/VectorFieldDerivativeHeights.lean#L64-L66)). At $a=1$ the degree is $N(N-1)$, the degree used for the base point count above.
+
+**Why the norm degree is the weight times $N$.** [`adjoin_root_norm_is_homogeneous`](../Edition/P/Arithmetic/W/WeightedHomogeneityOfAdjoinRootNorm.lean#L146-L148) assumes $G$ has weighted monic form of degree $N$ and each $Z^i$ coefficient of $H$ is homogeneous of degree $w-ai$, or zero when $ai>w$. It concludes that the norm of $H$ modulo $G$ is homogeneous of degree $Nw$.
+
+The proof gives $Z$ weight $a$. Then $G$ has total weight $aN$ and $H$ has total weight $w$ ([lines 28–29](../Edition/P/Arithmetic/W/WeightedHomogeneityOfAdjoinRootNorm.lean#L28-L29), [lines 135–144](../Edition/P/Arithmetic/W/WeightedHomogeneityOfAdjoinRootNorm.lean#L135-L144) and [lines 149–159](../Edition/P/Arithmetic/W/WeightedHomogeneityOfAdjoinRootNorm.lean#L149-L159)).
+
+The remainder on division by the monic $G$ preserves weight. Subtracting a multiple of $G$ chosen to kill the top term keeps the same total weight, and induction on degree finishes ([lines 76–131](../Edition/P/Arithmetic/W/WeightedHomogeneityOfAdjoinRootNorm.lean#L76-L131)). Since [weights add under multiplication](../Edition/P/Arithmetic/W/WeightedHomogeneityOfAdjoinRootNorm.lean#L43-L52) and [$Z^j$ has weight $aj$](../Edition/P/Arithmetic/W/WeightedHomogeneityOfAdjoinRootNorm.lean#L66-L74), the remainder of $HZ^j$ modulo $G$ has weight $w+aj$.
+
+Its $Z^i$ coefficient has integer weight $w+aj-ai$ and vanishes if $w+aj<ai$ ([lines 163–168](../Edition/P/Arithmetic/W/WeightedHomogeneityOfAdjoinRootNorm.lean#L163-L168)). These coefficients are the entries of the multiplication matrix in the power basis. In each term of the determinant, the $aj$ and $-ai$ parts cancel over a permutation.
+
+Every term has degree $Nw$, and so does the determinant ([lines 169–184](../Edition/P/Arithmetic/W/WeightedHomogeneityOfAdjoinRootNorm.lean#L169-L184)).
+
+**Why the normalized chart polynomial has weighted form.** [`coord_dual_masked_pushforward`](../Edition/P/Arithmetic/P/PlaneCurveChartHomogeneity.lean#L108-L109) assumes $G$ homogeneous of degree $N$ and $G(u,1,v)\ne0$. It concludes `WeightedMonicForm 1 N` for the normalized specialization.
+
+The proof works with a graded notion for chart polynomials. `HasHomogeneousCoeffs n P` says $\deg P\le n$ and the $Z^i$ coefficient is homogeneous of degree $n-i$ ([lines 15–16](../Edition/P/Arithmetic/P/PlaneCurveChartHomogeneity.lean#L15-L16)).
+
+1. The three chart factors $U+uZ$, $Z$ and $V+vZ$ have this property at $n=1$ ([lines 57–74](../Edition/P/Arithmetic/P/PlaneCurveChartHomogeneity.lean#L57-L74)). It is closed under sums, products, powers and constant multiples ([lines 18–55](../Edition/P/Arithmetic/P/PlaneCurveChartHomogeneity.lean#L18-L55)).
+2. A monomial $cX_0^{s_0}X_1^{s_1}X_2^{s_2}$ maps to a constant times $(U+uZ)^{s_0}Z^{s_1}(V+vZ)^{s_2}$ ([lines 76–83](../Edition/P/Arithmetic/P/PlaneCurveChartHomogeneity.lean#L76-L83)). So its image has graded coefficients at $n=s_0+s_1+s_2$ ([lines 84–90](../Edition/P/Arithmetic/P/PlaneCurveChartHomogeneity.lean#L84-L90)).
+3. Every monomial in $G$ has $s_0+s_1+s_2=N$, by homogeneity. Summing over the support gives graded coefficients at $n=N$ for the whole chart polynomial ([lines 111–121](../Edition/P/Arithmetic/P/PlaneCurveChartHomogeneity.lean#L111-L121)).
+4. The top coefficient is computed monomial by monomial. It equals the constant $G(u,1,v)$ ([lines 92–106](../Edition/P/Arithmetic/P/PlaneCurveChartHomogeneity.lean#L92-L106) and [lines 122–126](../Edition/P/Arithmetic/P/PlaneCurveChartHomogeneity.lean#L122-L126)).
+5. Normalizing divides by that nonzero constant. The top coefficient becomes $1$, the degree is exactly $N$, and the graded coefficients are the weighted form at $a=1$ ([lines 127–136](../Edition/P/Arithmetic/P/PlaneCurveChartHomogeneity.lean#L127-L136)).
+
+**Why base change commutes with the norm.** [`map_upper_companion`](../Edition/P/Arithmetic/R/ResultantBaseChange.lean#L15-L17) says mapping the coefficients of $\operatorname{Norm}(H)$ along $k\to L$ gives the norm of the base-changed pair.
+
+Here `lift` maps every coefficient along the algebra map ([`PlaneCurveShearChart` lines 24–25](../Edition/P/Arithmetic/P/PlaneCurveShearChart.lean#L24-L25)). The proof is one line. It applies [`map_adjoin_root_norm_mk`](../Edition/P/Arithmetic/A/AdjoinRootNormBaseChange.lean#L22-L24), which is the same statement for a general ring map $f$.
+
+1. On both sides the norm is the determinant of multiplication by the class of $H$ in the power basis. A ring map commutes with determinants ([lines 25–29](../Edition/P/Arithmetic/A/AdjoinRootNormBaseChange.lean#L25-L29)).
+2. The matrix entries are explicit. The $(i,j)$ entry is the $Z^i$ coefficient of $HZ^j$ reduced modulo $G$ ([lines 11–20](../Edition/P/Arithmetic/A/AdjoinRootNormBaseChange.lean#L11-L20)).
+3. Mapping coefficients commutes with that reduction, since $G$ is monic. So the two matrices agree entry by entry, after reindexing by the preserved degree ([lines 30–37](../Edition/P/Arithmetic/A/AdjoinRootNormBaseChange.lean#L30-L37)).
+
+**Why the norm vanishes exactly at a common root.** [`eval_upper_companion_eq_zero_iff`](../Edition/P/Arithmetic/R/ResultantVanishesIffCommonRoot.lean#L73-L74) works over an algebraically closed field.
+
+It says $\operatorname{Norm}(H)$ vanishes at $(x,z)$ exactly when some $y$ has $F(x,y,z)=0$ and $H(x,y,z)=0$.
+
+1. Evaluating the norm at $(x,z)$ gives the algebra norm of the class of the specialized $H$ modulo the specialized $F$. Both are determinants of the same multiplication matrix. The entries are coefficients of reductions modulo $F$, and evaluation commutes with reduction since $F$ is monic ([lines 35–48](../Edition/P/Arithmetic/R/ResultantVanishesIffCommonRoot.lean#L35-L48)).
+2. In a finite free algebra over a field, the norm of an element is zero exactly when the element is not a unit. The norm is the determinant of multiplication by the element ([lines 50–53](../Edition/P/Arithmetic/R/ResultantVanishesIffCommonRoot.lean#L50-L53)).
+3. The class of $H$ modulo $F$ is a unit exactly when $F$ and $H$ have no common root.
+
+   A common root $y$ gives an evaluation map sending the class to $0$, so it cannot be a unit ([lines 55–65](../Edition/P/Arithmetic/R/ResultantVanishesIffCommonRoot.lean#L55-L65)). With no common root, the two polynomials are coprime over the algebraically closed field.
+
+   A Bezout identity then exhibits an inverse for the class ([lines 66–71](../Edition/P/Arithmetic/R/ResultantVanishesIffCommonRoot.lean#L66-L71)).
+4. Chaining the three steps gives the stated equivalence ([lines 75–80](../Edition/P/Arithmetic/R/ResultantVanishesIffCommonRoot.lean#L75-L80)).
+
 
 ### B. Project 06, Siegel: from $\deg R>N$ to $\deg h+N<\deg D_0$
 
@@ -423,6 +509,48 @@ weight $a=2\delta m=28\delta^9$. B.4 uses this equation and $\ell$ (lines 150–
 #### C.1 What is imported
 
 [`all_degrees_mordell_of_witt`](../Edition/P/Arithmetic/R/RationalPointHeightBoundAssembly.lean#L104-L109) assumes `uniformWittVanishing` and imports, in one application, `auxiliary_bound_of_extension_data` fed by six top-level provider arguments (`exists_plane_model_with_height_bounds`, `ramified_place_uniformizer_representation`, `adapted_generator_reduction` [which itself takes five nested inputs: `finite_place_bounds_and_integrality`, `local_derivative_estimate`, `pole_clearing_from_local_derivative`, `ramified_place_uniformizer_representation`, and `iterated_derivative_numerator_bound`], `bounded_integral_generator_equation`, `exists_shift_large_norm_denominator`, and `planeModelNormBound_holds`). The proof uses the weighted curve data with $a=28\delta^9$, $2\le N\le\delta$ (line 110), a transformed height cost $D$, and the dichotomy `hPeriod`: either the original coordinate already satisfies the transformed estimate, or there is a transformed solution $(s,t)$ with a return estimate costing $(\delta+2)^6$. The uniform vanishing rule supplies $B\le k^{2^{406}}$ at $k=\mathrm{hCompat8}(a,N)$ (line 109), as unpacked above.
+
+Three of these providers are assembled in their own files, and their proofs show where the bounds come from.
+
+**The adapted generator.** [`adapted_generator_reduction`](../Edition/P/Arithmetic/A/AdaptedGeneratorFromLocalEstimates.lean#L32-L171) takes the five nested inputs named above. At each ramified place, the local estimates give a proper subspace of coefficient vectors.
+
+Outside that subspace, the derivative of the pole-cleared combination has valuation exactly $\exp(e-1)$, where $e$ is the ramification index ([lines 38–48](../Edition/P/Arithmetic/A/AdaptedGeneratorFromLocalEstimates.lean#L38-L48)). There are at most $2\delta^4$ ramified places.
+
+A vector with coordinates $j^{p_2+\delta p_1}$ indexed by pairs $(p_1,p_2)$ avoids every one of these subspaces at once, with $j\le2\delta^4\cdot\delta(2\delta^3+1)$ ([lines 49–74](../Edition/P/Arithmetic/A/AdaptedGeneratorFromLocalEstimates.lean#L49-L74)).
+
+The resulting combination $w$ is integral over $\overline{\mathbb Q}[t]$, and the numerator estimate writes $w$ as a quotient with a height-controlled numerator $A'$ and denominator $\Delta^{2\delta^5+1}$ ([lines 75–84](../Edition/P/Arithmetic/A/AdaptedGeneratorFromLocalEstimates.lean#L75-L84)).
+
+One more scalar $c\le\delta^2+2\delta^4$ is chosen outside two finite bad sets: scalars where $w+cy$ fails to generate, at most $\delta^2$ of them, and at most one scalar per ramified place where the derivative valuation drops ([lines 87–124](../Edition/P/Arithmetic/A/AdaptedGeneratorFromLocalEstimates.lean#L87-L124)).
+
+Then $w+cy$ is integral, generates the function field over $\overline{\mathbb Q}(t)$, and its derivative has valuation exactly $\exp(e-1)$ at every ramified place: the choice of $c$ gives the lower bound, and integrality gives the matching upper bound ([lines 151–171](../Edition/P/Arithmetic/A/AdaptedGeneratorFromLocalEstimates.lean#L151-L171)).
+
+The height cost of the final polynomial is absorbed into a twelfth power ([lines 145–148](../Edition/P/Arithmetic/A/AdaptedGeneratorFromLocalEstimates.lean#L145-L148)).
+
+**The integral generator equation.** [`bounded_integral_generator_equation`](../Edition/P/Arithmetic/I/IntegralElementCharacteristicEquation.lean#L223-L246) builds the equation from a homogenized quotient characteristic polynomial.
+
+Its top coefficient is $1$ and each coefficient is homogeneous of the required weight, so it has the weighted monic form ([lines 54–71](../Edition/P/Arithmetic/I/IntegralElementCharacteristicEquation.lean#L54-L71)).
+
+The nested coefficient height sum is at most $(m+\delta+2)^{14}(L+\Lambda+1)$ ([lines 154–221](../Edition/P/Arithmetic/I/IntegralElementCharacteristicEquation.lean#L154-L221)).
+
+Integrality of the generator makes a power of $\Delta$ divide each scaled characteristic coefficient, and that divisibility is what lets the homogenized polynomial vanish at the generator point ([lines 72–101](../Edition/P/Arithmetic/I/IntegralElementCharacteristicEquation.lean#L72-L101) and [lines 223–237](../Edition/P/Arithmetic/I/IntegralElementCharacteristicEquation.lean#L223-L237)).
+
+At any other point the same vanishing holds, unless $\Delta$ itself vanishes there. In that case the point is a root of $\Delta$, and a root height bound from its coefficient sizes applies instead ([lines 238–246](../Edition/P/Arithmetic/I/IntegralElementCharacteristicEquation.lean#L238-L246)).
+
+**The dehomogenized norm bound.** [`planeModelNormBound_holds`](../Edition/P/Arithmetic/D/DerivativeNormAndPolynomialData.lean#L285-L409) is the conversion already used in B.4, proved directly.
+
+The plane equation $G$, read over $\overline{\mathbb Q}(t)$, is the minimal polynomial of $s$: it is monic, vanishes at $s$, and its degree equals the covering degree ([lines 295–306](../Edition/P/Arithmetic/D/DerivativeNormAndPolynomialData.lean#L295-L306)).
+
+So the adjoin-root norm of any polynomial in $s$ equals the field norm of its value ([lines 307–319](../Edition/P/Arithmetic/D/DerivativeNormAndPolynomialData.lean#L307-L319)).
+
+The chain rule then writes the directional derivative value as $G_Z(t,s)\cdot(\ell+ds)$, and $G_Z(t,s)\ne0$ by separability ([lines 320–339](../Edition/P/Arithmetic/D/DerivativeNormAndPolynomialData.lean#L320-L339)).
+
+Absolute irreducibility follows because a factorization over the algebraic closure would map down to a factorization of the minimal polynomial, and a unit factor downstairs forces a unit factor upstairs by comparing leading coefficients ([lines 350–379](../Edition/P/Arithmetic/D/DerivativeNormAndPolynomialData.lean#L350-L379)).
+
+Finally, a common divisor $h$ of the two norms is cancelled from the norm identity, leaving $\operatorname{Norm}(\ell+ds)\cdot k=m$ in dehomogenized form. The hypothesis from B.3 bounds $\deg k$ from below, and the total degree of the discriminant norm bounds $\deg h+\deg k$ from above.
+
+Subtracting gives the required degree inequality ([lines 380–407](../Edition/P/Arithmetic/D/DerivativeNormAndPolynomialData.lean#L380-L407)).
+
+The remaining providers in the list above, and the helper results inside these three proofs, stay cited by statement.
 
 #### C.2 Bound the size at $s=a+N+2$
 

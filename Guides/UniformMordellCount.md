@@ -240,6 +240,117 @@ which is `UniformPointCountBound G'` ([`UniformPointCountBound`](../Edition/P/Co
 It remains to name where the pipeline inputs come from. In `quantitative_bounds_of_pipeline` ([`quantitative_bounds_of_pipeline`](../Edition/P/Consequences/Q/QuantitativeBoundsAssemblyPart2.lean#L144) at `P.M84528 138`) the seven curve-pipeline bindings are `PlaceResidueProperties` from `point_evaluation_and_fiber_bounds`, `DiscriminantNorthcottStatement` from `discriminant_and_northcott_bounds`, `LargeHeightPlaceCountAssembly` from `assemble_large_height_point_count`, `ExplicitCurvePointBoundReduction` from `explicit_curve_point_bound_reduction`, `NumberFieldDescentAssembly` from `assemble_model_fiber_bounds`, `SmallHeightPlaceAssembly` from `model_bounds_from_point_selection`, and `HasPlaneModelOfBoundedDegree modelDegreeBound` from `bounded_model_of_differential_model` ([`P.M84528 172–195`](../Edition/P/Consequences/Q/QuantitativeBoundsAssemblyPart2.lean#L178-L201) and [`P.M84528 246–247`](../Edition/P/Consequences/Q/QuantitativeBoundsAssemblyPart2.lean#L252-L253)); `NumberFieldHeightFacts` is supplied by `number_field_height_facts` ([`P.M84528 154`](../Edition/P/Consequences/Q/QuantitativeBoundsAssemblyPart2.lean#L160)), and `assemble_curve_reductions` takes `BoundedDegreeDenseHeightBound` as the premise
 of its second implication and passes it through `bounds_mono_of_le` ([`P.M05735 305–306`](../Edition/P/Consequences/C/CurveBoundMonotonicityAndAssembly.lean#L310-L311)). These are fed to `assemble_curve_reductions`, which is applied to the named hypotheses at the end of the same proof ([`P.M84528 284–286`](../Edition/P/Consequences/Q/QuantitativeBoundsAssemblyPart2.lean#L290-L292)). The sixteen-jump bookkeeping that turns the resulting `UniformPointCountBound` at $G_{16}$ into the statement of the theorem is traced in [Recover the point count and its growth rate](#recover-the-point-count-and-its-growth-rate) above; the last identification is definitional, since `degreeBound` for the public statement is *equal* (by `rfl`) to `sixteenJumpPointBound`, and the point-count equivalence transports the imported bound to `Statement` ([`bound` and `uniformMordellCount`](../EntryPoints/project-08/UniformMordellCount.lean#L31-L43)).
 
+### Three supplier proofs
+
+**Place residues and the fiber bound.** [`point_evaluation_and_fiber_bounds`](../Edition/P/Consequences/V/ValuationSeparationAndCurvePointFibers.lean#L337-L375) (`P.M07004`) proves `PlaceResidueProperties` in two parts. First it builds the residue map at a place $O$ from `residueValue`. The ring homomorphism fields are `value_algebra_map`, `value_mul4`, and `value_add4`. A nonzero value gives an inverse in the valuation ring by `inv_mem_of_value_ne_zero`.
+
+Then it bounds the fiber over a value $c$ of a transcendental element $t$. Every place in the fiber lies in one of two sets. Either $t$ is in the valuation ring and $t-c$ has valuation below $1$. Or $t$ is outside the ring, so $t^{-1}$ has valuation below $1$ and the place lies in the fiber of $t^{-1}$ over $0$. The lemma `regular_fiber_encard_le_finrank` bounds each set by the degree $[K:F(t)]$, resp. $[K:F(t^{-1})]$.
+
+The two fields agree, since $F(t^{-1})=F(t)$. The fiber bound is $2[K:F(t)]$. That regular fiber lemma is traced next.
+
+**The regular fiber lemma.** [`regular_fiber_encard_le_finrank`](../Edition/P/Consequences/V/ValuationSeparationAndCurvePointFibers.lean#L311-L333) (`P.M07004 305–327`) bounds the number of places $O$ with $t\in O$ and $v_O(t-a)<1$ by $n=[K:F(t)]$. Suppose there were $n+1$ of them, $O_1,\dots,O_{n+1}$.
+
+1. **Distinct places are incomparable** ([`point_eq_of_le`](../Edition/P/Consequences/V/ValuationSeparationAndCurvePointFibers.lean#L244-L252)). Let $O\le O'$ be places and $f\in O'$. Every residue of $O'$ lies in $F$, so some $c\in F$ has $v_{O'}(f-c)<1$. A nonunit of $O'$ is a nonunit of $O$, so $f-c\in O$ and $f\in O$. Hence $O=O'$.
+2. **Residue indicators** ([`exists_residue_indicator`](../Edition/P/Consequences/V/ValuationSeparationAndCurvePointFibers.lean#L93-L108)). For incomparable rings $A,B$, a quotient $p/q$ has valuation below $1$ at $A$ and above $1$ at $B$ ([`exists_separator_of_incomparable`](../Edition/P/Consequences/V/ValuationSeparationAndCurvePointFibers.lean#L19-L33)). Induction over the other rings gives $y$ with $v_i(y)<1$ and $v_j(y)>1$ for $j\ne i$ ([`exists_separator_for_finset`](../Edition/P/Consequences/V/ValuationSeparationAndCurvePointFibers.lean#L60-L91)). Let $z$ separate $O_i$ from the rings already treated. To include $O_k$, choose $w$ separating $O_i$ from $O_k$. Every candidate $z+w^{m+1}$ still has valuation below $1$ at $O_i$. If all $r+1$ candidates failed, two exponents would fail at the same ring, contradicting [`exponent_unique_of_valuation_le_one`](../Edition/P/Consequences/V/ValuationSeparationAndCurvePointFibers.lean#L35-L58). Then $x_i=(1+y)^{-1}$ has $v_i(x_i-1)<1$ and $v_j(x_i)<1$ for $j\ne i$.
+3. **Independence over $F(t)$** ([`residue_indicators_linearIndependent`](../Edition/P/Consequences/V/ValuationSeparationAndCurvePointFibers.lean#L210-L236)). Clearing denominators turns a relation into $\sum_iP_i(t)\,x_i=0$ with polynomials $P_i$. Reducing at $O_i$, where $t$ is close to $a$, $x_i$ to $1$ and every other $x_j$ to $0$, gives $P_i(a)=0$ ([`eval_eq_zero_of_indicator_relation`](../Edition/P/Consequences/V/ValuationSeparationAndCurvePointFibers.lean#L152-L184)). Dividing every $P_j$ by $X-a$ and repeating shows $(X-a)^k\mid P_i$ for every $k$ ([`linear_pow_dvd_relation_coeff`](../Edition/P/Consequences/V/ValuationSeparationAndCurvePointFibers.lean#L186-L208)), so $P_i=0$. The division uses $t-a\ne0$, which holds because $t$ is transcendental.
+4. **The count** ([lines 315–333](../Edition/P/Consequences/V/ValuationSeparationAndCurvePointFibers.lean#L315-L333)). The $n+1$ indicators are then independent in a space of dimension $n$ over $F(t)$, a contradiction.
+
+**Discriminant and Northcott bounds.** [`discriminant_and_northcott_bounds`](../Edition/P/Consequences/D/DiscriminantAndNorthcottBounds.lean#L282-L297) (`P.M46960`) proves both clauses of `DiscriminantNorthcottStatement` by weakening a sharper bound to the lifted growth function. For the discriminant clause, `log_discr_le_growth_iterate` gives the bound with $G(G([F:\mathbb Q]))$ in place of $G'([F:\mathbb Q])$. Two iterates of $G$ sit below $99$ iterates, and the lift hypothesis bounds those by $G'$.
+
+For the Northcott clause, `encard_bounded_ht_le` reduces the count to a height bound, and `northcott_count_le_three_pow` bounds that count by a power of three. The lemma `three_pow_quartic_le_third_iterate` puts the power of three below three iterates of $G$ at $[F:\mathbb Q]+H$. The same lift step finishes.
+
+The discriminant lemma [`log_discr_le_growth_iterate`](../Edition/P/Consequences/D/DiscriminantAndNorthcottBounds.lean#L145-L165) (`P.M46960`) starts from generators of normalized height at most $H$. The unnormalized height is the degree times the normalized one. So every generator has $\mathrm{logHeight}_1$ at most $J=d(1+H)$, and $J\ge1$.
+
+Its engine [`log_discr_le_of_generator_height`](../Edition/P/Consequences/D/DiscriminantAndNorthcottBounds.lean#L87-L119) first replaces the generating set by a bounded subset. A primitive element is then a weighted sum of that subset. Its $\mathrm{logHeight}_1$ is at most $(d^2+d^4+d)J$. Clearing denominators multiplies the height bound by $d+1$.
+
+The absolute value of the field discriminant is at most the absolute value of the power discriminant of the cleared element. The logarithm of this latter absolute value is at most $2(d-1)$ times the height, plus $d^2\log 2$. Use $J\ge1$ to bound the last term by $(d^2\log 2)J$. With $J=d(1+H)$, the resulting upper bound for $\log|\operatorname{discr} F|$ has coefficient of $1+H$ equal to $\bigl(2(d-1)(d+1)(d^2+d^4+d)+d^2\log 2\bigr)d$.
+
+The estimate [`discr_coeff_poly_le_seven_pow`](../Edition/P/Consequences/D/DiscriminantAndNorthcottBounds.lean#L121-L143) bounds this by $7d^7$. It uses $\log 2\le1$, $(d-1)(d+1)\le d^2$, and $d^2+d^4+d\le3d^4$.
+
+Finally, $7d^7\le(G(d)+2)^8\le G(G(d))$. A good growth function dominates $(y+2)^{y+2}$, and $8\le G(d)+2$. The bounded generating subset, the primitive element, the height bounds, and the power discriminant estimate stay cited by statement.
+
+The Northcott count is reduced to a power of three in [`northcott_count_le_three_pow`](../Edition/P/Consequences/D/DiscriminantAndNorthcottBounds.lean#L207-L278). Since $e\le3$, the factor $\lfloor e^{dH}\rfloor$ is at most $3^{dH}$. Inside the ceiling, the maximum is the exponential product, because that product is at least $1$.
+
+Its $d$-th power times the central binomial coefficient is at most $(3^{2dH})^d\cdot2^d$. That is at most $3^{2d^2H+d}$. So twice the ceiling plus one is at most $3^{2d^2H+d+1}$. The last factor $d$ is at most $3^d$.
+
+The total exponent is $dH+(2d^2H+d+1)(d+1)+d$. Each piece is at most $(d+H)^4$. The pieces sum to at most $10(d+H)^4$.
+
+The quartic exponent is absorbed by three iterates in [`three_pow_quartic_le_third_iterate`](../Edition/P/Consequences/D/DiscriminantAndNorthcottBounds.lean#L61-L85). Write $y=G(b)$ and $w=G(y)$ for $b\ge1$. Then $10b^4\le(y+2)^5\le w$. Here $b+2\le y$, and a good growth function dominates $(y+2)^{y+2}$ with $5\le y+2$.
+
+Raising three to that exponent gives $3^{10b^4}\le3^{w+2}\le(w+2)^{w+2}\le G(w)=G^{[3]}(b)$. The reduction `encard_bounded_ht_le` from bounded height to the explicit count stays cited by statement.
+
+**Descent and the exceptional set.** [`assemble_model_fiber_bounds`](../Edition/P/Consequences/P/PrimitiveCurveModelsAndFiberBounds.lean#L114-L234) (`P.M69209`) proves `NumberFieldDescentAssembly` from four inputs. They are the place residue properties, a descent alternative, genus invariance, and a model comparison. The input polynomial $P$ is defined over $F_0$, with $\iota:F_0\to F$. The descent alternative gives a curve function field $K_0$ over $F_0$ modeled by $P$, since the other branch contradicts the given model over $F$.
+
+The primitive part $Q$ of $P$ is still a model, with degree at most $g$.
+
+The exceptional set $S$ has three parts. They are $0$, the roots of the leading coefficient of $P$, and the first coordinates of the singular locus of $Q$. The singular locus has at most $g^2(2g-1)$ points by `singular_fibres_bounded`. The leading coefficient has at most $g$ roots. So $\#S\le1+g+g^2(2g-1)$.
+
+Each fiber of $t$ has at most $2g$ places, by the place residue input and $[K:F(t)]\le g$. The places whose $t$-residue lies in $\iota(S)$ number at most $2g(1+g+g^2(2g-1))$, which the growth hypotheses put below $G'(g)$.
+
+Suppose the $t$-residue lies outside $\iota(S)$ and the $t,y$-residues are $\iota(a),\iota(b)$ for $a,b\in F_0$. The leading coefficient of $P$ is nonzero at $a$, so its content is nonzero there. Thus $P(a,b)=0$ gives $Q(a,b)=0$. The choice of $S$ makes the $y$-derivative of $Q$ nonzero at this point. The lemma `smooth_point_gives_place` then gives a place of the descended model with the same residue values. The singular locus bound and the smooth point lemma are cited by statement.
+
+### Supplier proofs for the height and model inputs
+
+**Large height count.** [`assemble_large_height_point_count`](../Edition/P/Consequences/L/LargeHeightPointCountAssembly.lean#L18-L375) proves [`LargeHeightPlaceCountAssembly`](../Edition/P/Consequences/C/CurvesProofDependencyStatements.lean#L62-L63).
+
+The inputs are the place residue properties, the differential basis properties, and, at the unlifted growth function, function arithmetic bounds, a sized basis model, local auxiliary bounds, and point selection with an error bound. The output is the large height point count bound at the lifted function.
+
+The proof first replaces the given model by a smooth basis model. It then sets four successive scales by iterating the growth function. Function arithmetic is applied at the last three scales. Two basis elements give a ratio with nonzero derivative, since the genus is at least two.
+
+At a [good place](../Edition/P/Consequences/L/LargeHeightPointCountAssembly.lean#L74-L78), the valuation ring contains `𝓑.t` and `y₁` and is closed under `𝓑.D`. The residues of every basis element, its dual and `s₀` are nonzero. The determinant polynomial evaluated at the residue of `𝓑.t` is nonzero, and four height comparisons hold. Their complement has size at most $\beta$, as counted in [the nine exceptional sets](#the-nine-exceptional-sets-in-the-large-height-proof) below.
+
+The count bound is proved by contradiction. If more places than the bound allows have large height, removing the bad places still leaves more good large places than point selection needs.
+
+The growth bookkeeping absorbs $\beta$ and the local constants into seven iterates, hence into the lifted function ([`P.M50494 166–234`](../Edition/P/Consequences/L/LargeHeightPointCountAssembly.lean#L171-L239)). Point selection then returns one good large place with the local covering data.
+
+The local bounds control the height of the basis ratio at that place. A final height estimate contradicts the assumption that the place was large. The point selection input and the final height estimate are cited by statement.
+
+**Small height model.** [`model_bounds_from_point_selection`](../Edition/P/Consequences/P/PointSelectionAndModelHeightReduction.lean#L348-L480) proves [`SmallHeightPlaceAssembly`](../Edition/P/Consequences/C/CurvesProofDependencyStatements.lean#L64-L65).
+
+The inputs are the place residue properties, the differential basis properties, independent curve copies, and, at the unlifted growth function, function arithmetic bounds, a sized basis model, point selection, auxiliary ratio bounds, and a bounded model from ratios. The output is the small model and point existence statement at the lifted function.
+
+The proof again starts from a smooth basis model. A shift chain removes an error set of bounded size. Outside that set, every place in the given set is a good point at the second height scale. The remaining places are still numerous enough for two further steps. First, an admissible family of places and the auxiliary ratio bounds produce ratio data on independent copies.
+
+Second, point selection specializes that data at places outside a further bounded exceptional set ([`P.M51829 402–438`](../Edition/P/Consequences/P/PointSelectionAndModelHeightReduction.lean#L407-L443)).
+
+The bounded model from ratios input then rebuilds a model of degree at most $12g^3$ from the specialized ratios. One height lemma bounds both the height of the new model and the coordinate height at the chosen place. The proof returns the new model and that place together. The shift chain, the admissible family, and the height lemma are cited by statement.
+
+The constants are absorbed into the lifted function before the two selection steps, in [`model_parameters_le_lift`](../Edition/P/Consequences/P/PointSelectionAndModelHeightReduction.lean#L160-L262), applied at [`P.M51829 370-373`](../Edition/P/Consequences/P/PointSelectionAndModelHeightReduction.lean#L375-L378).
+
+Every constant in the small height proof is built from $b=G(g)$ by sums, products and applications of $G$. The proof bounds each one by an iterate of $G$ at $g$, $g+k$ or $g+k+N(g')$.
+
+The model degree bound sits below $G^{[13]}(g)$, the second scale below $G^{[17]}(g)$, and `constBound4` below $G^{[40]}(g+k)$. Each sum or product adds at most one iterate. That is the content of the three iterate lemmas the proof applies throughout.
+
+All seven conclusions then follow from the lift. Ninety-nine iterates of $G$ sit below $G'$, and the [product in `A2`](../Edition/P/Consequences/P/PointSelectionAndModelHeightReduction.lean#L220-L232) needs one more step after `constBound4`, taking the count to forty-one. Two conclusions land at $G'(g)$, two at $G'(g+k)$, two below the parameter $g'$, and the last at $G'(g+k+N(g'))$. The iterate lemmas are cited by statement.
+
+**Bounded degree model.** [`bounded_model_of_differential_model`](../Edition/P/Consequences/D/DifferentialModelBoundedness.lean#L60-L68) proves `BoundedModelOfDifferentialModel`. That statement takes a regular dual basis, the differential basis properties, and the homogeneous construction at a degree bound $n$.
+
+It returns [`HasPlaneModelOfBoundedDegree n`](../Edition/P/Consequences/C/CurveSpecializationAndHeightReductions.lean#L112-L113): over a field of characteristic zero, every curve function field of genus at least two has a model with both degrees at most $n$ evaluated at the genus.
+
+In the pipeline $n$ is the model degree bound, so the bound is $12g^3$ ([`P.M84528 246–247`](../Edition/P/Consequences/Q/QuantitativeBoundsAssemblyPart2.lean#L252-L253)).
+
+The proof chooses the parameter first. Two independent basis elements exist since the genus is at least two. Their ratio is transcendental. If it were algebraic over the constant field, it would lie in that field, and the two elements would be dependent. A second basis at this parameter writes one basis element as a coefficient $s$ times the differential of the parameter.
+
+Then $s$ and $t s$ are both regular differential coefficients, and $s$ is nonzero ([`exists_transcendental_regular_pair`](../Edition/P/Consequences/D/DifferentialModelBoundedness.lean#L29-L55)).
+
+The homogeneous construction is then applied to this pair and to the basis elements, reindexed by the genus. It returns a polynomial $G$ and a second generator $y$ with `importedIsModel G t y` and both degrees bounded by $n(g)$.
+
+In the pipeline the homogeneous construction is supplied by [`bounded_model_of_differential_basis`](../Edition/P/Consequences/P/PrimitiveCurveModelDegreeBounds.lean#L136-L146), applied to the regular dual basis and differential basis properties at [`P.M84528 246-247`](../Edition/P/Consequences/Q/QuantitativeBoundsAssemblyPart2.lean#L252-L253).
+
+The proof uses the basis `𝓑.ω` to establish finite dimensionality over $k(t)$. The family $\sigma$ supplies the regular coefficients. A bound on the basis size gives $m+1\le2g$ for the genus $g$. The regular coefficients generate the whole field. A primitive element step then chooses an integer $e$ so that one weighted sum of the elements of $\sigma$, with weights $e^a$, is a second generator $y$. That weighted sum is still a regular differential coefficient, since each term is a scalar multiple of one.
+
+The model polynomial comes from a primitive model construction applied to $t$ and $y$. Both degrees have the [same bound](../Edition/P/Consequences/P/PrimitiveCurveModelDegreeBounds.lean#L40-L45), $m(g+2m(g+1)+2(g+1))$. The weight parameter satisfies $e\le gm^2$. The [two estimates](../Edition/P/Consequences/P/PrimitiveCurveModelDegreeBounds.lean#L125-L134) use $m+1\le2g$ to put each bound at most $12g^3$. The field generation, primitive element and primitive model steps are cited by statement.
+
+**Bounded degree height bound.** This is the last pipeline input. It does not come from the curve pipeline itself. The starting determinant estimate gives the degree bound statement at $G_9$, as the first component of the combined arithmetic bounds ([`combined_bounds_at_height_threshold`](../Edition/P/Arithmetic/C/CombinedBoundsAtHeightThreshold.lean#L11-L12)).
+
+One jump then converts it. [`height_bound_implications_of_lift`](../Edition/P/Consequences/H/HeightBoundLiftImplicationsPart2.lean#L18-L20) takes an iterated lift of length one and returns two implications. The second sends the degree bound statement at $G$ to the bounded degree dense height bound at the lifted function. Its proof is the dense height bound derivation traced above.
+
+In that derivation the bounded degree branch assumes $[F:\mathbb Q]\le r$. It sets the error to $L_F/(r+1)+G'(r)$.
+
+The conversion is packaged as `first` in [`uniform_bounds_of_jump_seven`](../Edition/P/Arithmetic/E/ExplicitUniformCurveAndPointBounds.lean#L90-L104). For every $n\ge1$ it gives the bounded degree bound at $J^{[n]}(G)$, by applying the second implication to the lift from $G$ to $J^{[n]}(G)$. Both pipeline calls use `first 1` at $G_{10}$. The first yields `c₆` at $G_{15}$ and the second yields `hPointAndZeroCounts` at $G_{16}$.
+
+Inside the assembly the bound is only weakened to larger growth functions, by [`bounds_mono_of_le`](../Edition/P/Consequences/C/CurveBoundMonotonicityAndAssembly.lean#L177-L183). A pointwise larger function gives a larger threshold and a larger error, so the same dense set works. The determinant estimate behind the degree bound statement is cited by statement.
+
 ## The constants of `P.M20793`, in one table
 
 The global constants below ($a,q,c_k,r,e,c,M,\Lambda_{\max}$) are defined at [`P.M20793 108–126`](../Edition/P/Consequences/E/ExplicitGrowthBoundForCurvePoints.lean#L114-L132); the local constants $m,\Lambda_0,H,E_1$ are set inside `encard_bound_of_discriminant_estimate` at [`P.M20793 173–181`](../Edition/P/Consequences/E/ExplicitGrowthBoundForCurvePoints.lean#L179-L187) (with $\Lambda_0$ also set at [`P.M20793 276–278`](../Edition/P/Consequences/E/ExplicitGrowthBoundForCurvePoints.lean#L282-L284) in `parameter_image_bound_over_adjoin`).
@@ -416,6 +527,8 @@ finite-to-all transfer, and fiber-covering assembly (`encard_bound_of_discrimina
 (`height_add_sigma_explicit_bound`, `scaled_ratio_mul_le`, `max_zero_div_add_le`,
 `coordinate_height_le_of_sum_bound`) and the growth bookkeeping
 (`subfield_count_le_iterate_twenty_eight`, `subfield_count_sum_mul_le_iterate`).
+The arguments above trace the residue, discriminant, Northcott, descent,
+large-height, small-model, Gaussian filtration and bounded-degree inputs.
 
 To inspect the field grouping, locate [MIT source](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) part 8 with the [source inventory](../CONTRIBUTING.md#trace-the-mathematics).
 

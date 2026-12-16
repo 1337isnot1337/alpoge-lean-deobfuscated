@@ -26,13 +26,13 @@ def IsFixedByInertia (r : ℕ) (a : ℂ) : Prop := ∀ (q : ℕ) (O : ValuationS
   O.valuation (q : ℂ) < 1 → (∀ b ∈ O, IsAlgebraic ℚ b → O.valuation (σ b - b) < 1) → σ a = a
 section
 variable {D : Datum2} (C : D.ThetaFamilyData) (k : ComplexSubfield) (y : Vec2 D.n ℝ) {l : ℕ} [Fact l.Prime] (P : Place2 l)
-def traceOrthogonalCenter : ShiftedBaseIndex D.n := D.partner y ⊓ D.lieCenter (D.partner y)
+def traceOrthogonalCenter : RationalSubspace D.n := D.partner y ⊓ D.lieCenter (D.partner y)
 def projective_height_properties : Condition D.n ℂ := Submodule.span ℂ {z | ∃ u g x, absoluteGaloisGroup C k y u ∧ HasTaggedMatrixLimit u g ∧ IsMatrixLogarithm g (ad D.L ℚ_[l] x) ∧ z = P.j ∘ x}
 def hSignSq : Condition D.n ℂ := degreeBlock (D.shiftDerivation (D.partner y)) ⊓ (projective_height_properties C k y P ⊔ degreeBlock (traceOrthogonalCenter y))
-variable (U : ShiftedBaseIndex D.n)
+variable (U : RationalSubspace D.n)
 def SpecialSet2 {m : ℕ} (σ : Vec2 D.n ℂ →ₗ[ℂ] SquareMatrix m ℂ) : Prop := ∀ x ∈ degreeBlock U, (∀ x' ∈ degreeBlock U, σ (monoElt D.L ℂ x x') = σ x * σ x' - σ x' * σ x) ∧
   (D.bracket2 y *ᵥ x = x ∨ D.pm y *ᵥ x = x → ∀ τ : ℂ ≃+* ℂ, σ (τ ∘ x) ^ 2 = 0)
-def isAdmissible (𝔢 : ShiftedBaseIndex D.n) : Prop := IsMinimalFlat D 𝔢 y ∧ D.IsMinimalLie U y ∧ 𝔢 ⊔ U = D.shiftDerivation (D.partner y) ∧ 𝔢 ≤ D.lieCenter U ∧
+def isAdmissible (𝔢 : RationalSubspace D.n) : Prop := IsMinimalFlat D 𝔢 y ∧ D.IsMinimalLie U y ∧ 𝔢 ⊔ U = D.shiftDerivation (D.partner y) ∧ 𝔢 ≤ D.lieCenter U ∧
   ∃ (m : ℕ) (σ : Vec2 D.n ℂ →ₗ[ℂ] SquareMatrix m ℂ), SpecialSet2 y U σ ∧ Set.InjOn σ (degreeBlock U)
 variable {g : ℕ} (ρ : Vec2 D.n ℚ →ₗ[ℚ] Siegel2.MatrixFamily g ℚ)
 def ext (R : Type) [Field R] [CharZero R] (x : Vec2 D.n R) : Siegel2.MatrixFamily g R := ∑ i, x i • (ρ (Pi.single i 1)).map Rat.cast

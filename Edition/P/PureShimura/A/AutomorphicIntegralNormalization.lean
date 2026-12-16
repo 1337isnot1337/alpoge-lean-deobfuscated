@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hDivMulLe.GradedRelations
 open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.EntrywiseAnalyticAt.P PureShimura2.hDivMulLe.GaloisTransferData Siegel2.FrobeniusProjectiveFiltration MvPolynomial
-open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn norm2 FrameworkConditions expTwoPiIDeriv Int IsNondegenerate2 HasBoundedRepresentative IsBoundedAlgebraic)
+open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn norm2 FrameworkConditions domainComplexDimension Int IsNondegenerate2 HasBoundedRepresentative IsBoundedAlgebraic)
 open EntrywiseAnalyticAt (domainActionMatrix blockMinGram ProjectiveThetaImageInvariance)
 open HasLocalProductExpansion (dist_sq_le_of_segment IntegralOverCoordinates AutomorphyHypothesis)
 variable {D : Datum2} {κ : Type}
@@ -105,12 +105,12 @@ theorem theta_tangent_eq_zero_of_proportional {e r : ℕ} {F : (Fin e → ℂ) �
   filter_upwards [U, ContinuousAt.eventually_ne (g := fun v : Fin (e + 1) → ℂ => 1 + v 0) (y := 0)
     (continuous_const.add (continuous_apply 0)).continuousAt (by simp)] with v v1 v2
   exact not_not.2 ((congrArg (eval · P) (LinearMap.toMatrix'_mulVec L _).symm).trans (hMulBound6 _ v2 _ v1))
-theorem dim_top_eq_domainDim : D.hFinMod ⊤ D.y₀ = expTwoPiIDeriv D := by rw [Datum2.hFinMod, (eq_top_iff.2 fun _ _ => mem_realSpan_top : project2 ⊤ = ⊤), top_inf_eq]; rfl
+theorem dim_top_eq_domainDim : D.hFinMod ⊤ D.y₀ = domainComplexDimension D := by rw [Datum2.hFinMod, (eq_top_iff.2 fun _ _ => mem_realSpan_top : project2 ⊤ = ⊤), top_inf_eq]; rfl
 
 theorem exists_algebraic_dependence (hDistLe6 : ThetaBaseExistence) (con : HasLocalProductExpansion.boundedRepresentatives) (it : HasLocalProductExpansion.AlgebraicRelationProperty) (local_chart_from_base : HasLocalProductExpansion.LocalWeakSpecialCharts) (ib : Z.BoundedQuotientIntegralOver) (overflow_le_bucket_capacity : F.SpecialLieStructure) {M w k : ℕ} (m0 : 0 < M) (base_ad_cube_mul_vec : 3 ∣ M)
     {Λ : Subgroup (IntGL D.n)} (bounds_pull : IntegralOverCoordinates D M Λ) (w0 : 0 < w) [Fintype κ] {z : Vec2 D.n ℝ → κ → ℂ} (hz : ∀ i, coefficientSpace D Λ 1 w (z · i))
     (rowSchedule : ∀ k f, D.IsAutomorphicForm M (w * k) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖z y‖ ^ k) {f : Vec2 D.n ℝ → ℂ} (hf : coefficientSpace D Λ 1 (w * k) f) :
-    (∃ I : Fin (expTwoPiIDeriv D + 1) → κ, IsNondegenerate2 D.X fun y => z y ∘ I) ∧ Int D.X Set.univ k f z := by
+    (∃ I : Fin (domainComplexDimension D + 1) → κ, IsNondegenerate2 D.X fun y => z y ∘ I) ∧ Int D.X Set.univ k f z := by
   simp only [mem_coefficientSpace_iff2] at hz hf
   obtain ⟨r, θ, 𝒯, B⟩ := hDistLe6 D M m0 base_ad_cube_mul_vec
   obtain ⟨a, a0, hFull⟩ := B.full
@@ -185,7 +185,7 @@ theorem exists_algebraic_dependence (hDistLe6 : ThetaBaseExistence) (con : HasLo
     rw [eval_X] at this
     rw [← pow_mul]
     exact this
-  have rk : HasLocalProductExpansion.TaggedMatrixRank S (expTwoPiIDeriv D) := HasLocalProductExpansion.dimLe_of_integral p Sum.inr (fun o => HasLocalProductExpansion.integral_of_monic_relation _ _ (Q o) (cartanForm_map_one o) (by
+  have rk : HasLocalProductExpansion.TaggedMatrixRank S (domainComplexDimension D) := HasLocalProductExpansion.dimLe_of_integral p Sum.inr (fun o => HasLocalProductExpansion.integral_of_monic_relation _ _ (Q o) (cartanForm_map_one o) (by
       have e : (aeval (R := ℂ) fun i => Ideal.Quotient.mkₐ ℂ (vanishingIdeal ℂ S) (X (Sum.inr i))).toRingHom =
           (Ideal.Quotient.mk _).comp (rename Sum.inr).toRingHom := ringHom_ext
         (fun c => (aeval_C _ c).trans (congrArg (Ideal.Quotient.mk _) (rename_C _ c)).symm)
@@ -236,7 +236,7 @@ theorem mul_le_E_one (hrZeroCond : HasLocalProductExpansion.WeakSpecialTranscend
     (coefficientSpace_of_le h inf_le_left)
   have L : GradingRep D (D.level2 3) 1 := ⟨le_rfl, by simp⟩
   obtain ⟨⟨I, hI⟩, -⟩ := k _ _ 0 0 L coefficientSpace_zero
-  obtain rfl : m = expTwoPiIDeriv D + 1 := le_antisymm (le_of_not_gt fun l => by
+  obtain rfl : m = domainComplexDimension D + 1 := le_antisymm (le_of_not_gt fun l => by
     obtain ⟨R, hRSpec, hRBound⟩ := (dim_top_eq_domainDim ▸ LinearGroup.ThetaProductConstruction.theta_image_tagged_rank hDistLe6 hrZeroCond it (exists_torsion_mul_eval_ne_zero overflow_le_bucket_capacity D) m0 base_ad_cube_mul_vec (levelCondition_inf_congruence L base_ad_cube_mul_vec) w0 (b := fun _ => 1) fun i =>
       mem_coefficientSpace_iff2.1 (coefficientSpace_of_le ((mul_one w).symm ▸ s i) inf_le_right)) fun j => X (Fin.castLE l j)
     exact hRSpec (rename_injective _ (Fin.castLE_injective l) ((eq_zero_of_vanishing i fun y a t t0 => (eval_rename _ _ _).trans (Eq.trans

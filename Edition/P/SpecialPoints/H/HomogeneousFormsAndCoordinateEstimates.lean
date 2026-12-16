@@ -28,14 +28,14 @@ theorem is_form_homogeneous_eval (h : ∀ i, IsForm2 D.L D.y₀ Γ k (θ i)) {P 
     by_contra fun n => mem_support_iff.1 a (p.coeff_eq_zero n)] at this
 theorem polynomial_size_mono3 {σ : Type} {P : MvPolynomial σ ℤ} (h : SizeAtMost2 k P) (l : k ≤ N) : SizeAtMost2 N P := ⟨h.1.trans l, fun m => (h.2 m).trans (Nat.cast_le.2 l)⟩
 theorem hDegLe4 : MonotoneWithAckermannLowerBound ackermannBound2 := ⟨fun _ _ h => J.ack_monotone_arg 20 (Nat.add_le_add_right h 9), fun R => (J.ack_iterate_le_next_level 6 9 R).trans (ack_mono_left _ (by decide))⟩
-theorem scaledBoxBudget : ContainsSpecialLinear2 (ackermannBound2 k) := le_trans (by decide) (J.iteration_count_le_ack (m := 19) (i := 3) (by decide) (by decide) _)
+theorem scaledBoxBudget : ScaleAtLeast65536 (ackermannBound2 k) := le_trans (by decide) (J.iteration_count_le_ack (m := 19) (i := 3) (by decide) (by decide) _)
 theorem A_mono_right2 (h : k ≤ N) : A j k ≤ A j N := (J.ack_monotone_arg 6).iterate j h
 attribute [local irreducible] A ackermannBound2
-theorem coordinate_eq_one_of_equiv (b : ContainsSpecialLinear2 N) {x x' : Fin r → ℂ} (e : Eqv complexEquality N () x () x') {i : Fin r} (h : x i = 1) : x' i = 1 := by
+theorem coordinate_eq_one_of_equiv (b : ScaleAtLeast65536 N) {x x' : Fin r → ℂ} (e : Eqv complexEquality N () x () x') {i : Fin r} (h : x i = 1) : x' i = 1 := by
   have := e (X (i, ())) (C 1) (poly_bound_X (le_trans (by decide) b) _) (AlgebraicHeight.boundedPoly_C (LatticeExpressionJoinBound.height_bound_one b))
   rw [ev, ev, ev, ev, eval_X, eval_X, eval_C, eval_C] at this
   exact this.1 h
-theorem bounded_specialization_none (b : ContainsSpecialLinear2 N) (c : r + 1 ≤ N) (a : flagWeightsSatisfy N η) {P : MvPolynomial (Option (Fin r)) ℂ} (h : productCoeff N P) :
+theorem bounded_specialization_none (b : ScaleAtLeast65536 N) (c : r + 1 ≤ N) (a : flagWeightsSatisfy N η) {P : MvPolynomial (Option (Fin r)) ℂ} (h : productCoeff N P) :
     ∃ Q, productCoeff (A 1 N) Q ∧ ∀ x, eval x Q = eval (fun o => o.elim η x) P := by
   have l : 1 ≤ N := le_trans (by decide) b
   have p1 : ArithmeticCompatibleForms ℂ N fun (x : Fin r → ℂ) (o : Option (Fin r)) => o.elim η x := by
@@ -51,11 +51,11 @@ theorem bounded_specialization_none (b : ContainsSpecialLinear2 N) (c : r + 1 �
     (((complex_dimension_pi_eq_card _).trans (by simp)).trans_le c)).2.2.2.2.1 ℂ _ _ p1 p2 ()
   exact ⟨rename (Prod.fst : Fin r × Unit → Fin r) Q, productCoeff_rename2 (standardProductBasis l) (fun _ _ e => Prod.ext e rfl) cartanForm_map_one, fun x =>
     (eval_rename (Prod.fst : Fin r × Unit → Fin r) x Q).trans (complement_mul_add x).symm⟩
-theorem exists_bounded_polynomial_specialization (b : ContainsSpecialLinear2 N) (c : r ≤ N) (a : flagWeightsSatisfy (A 2 N) η) {P : MvPolynomial (Option (Fin r)) ℤ} (h : SizeAtMost2 N P) :
+theorem exists_bounded_polynomial_specialization (b : ScaleAtLeast65536 N) (c : r ≤ N) (a : flagWeightsSatisfy (A 2 N) η) {P : MvPolynomial (Option (Fin r)) ℤ} (h : SizeAtMost2 N P) :
     ∃ Q, productCoeff (A 3 N) Q ∧ ∀ x, eval x Q = aeval (fun o => o.elim η x) P :=
   (bounded_specialization_none (hundred_le_lam b) (Setup6.ad (j := 1) b (standardProductBasis c) (constantLift b (by decide))) a (polynomial_bound_mono2 (Closure3.Coordinates3.complex_coeff_bound_of_integer_size b h) (standardProductBasis le_rfl))).imp fun _ q =>
     ⟨polynomial_bound_mono2 q.1 A_comp_eq_add.le, fun x => (q.2 x).trans (eval_map _ _ _)⟩
-theorem logDeriv2 {n κ R : ℕ} (b : ContainsSpecialLinear2 R) (c : n ≤ R) (l : κ ≤ R) : SampleDomain n κ (A 3 R) 1 * A 4 R ≤ A 9 R :=
+theorem logDeriv2 {n κ R : ℕ} (b : ScaleAtLeast65536 R) (c : n ≤ R) (l : κ ≤ R) : SampleDomain n κ (A 3 R) 1 * A 4 R ≤ A 9 R :=
   segmentProfile b ((U.isDefinedAtLevel.slot_degree_mono _ _).trans ((ack_le_ack (by decide) (Setup6.ad (j := 6) b (Setup6.ad b (Setup6.ad b (ack_iterate_mono_index (by decide)) (constantLift b (by decide))) (standardProductBasis l))
     (Setup6.ad b (Setup6.scale2 b (standardProductBasis c) (constantLift b (by decide))) (constantLift b (by decide))))).trans_eq A_succ_eq.symm)) (ack_iterate_mono_index (by decide))
 variable (lv : PureShimura2.F.CanonicalHeights2) (fr : HasLocalProductExpansion.LocalStructureStatement) (ho : HasLocalProductExpansion.HolomorphicFunctionAxioms) (coordForm : HasLocalProductExpansion.AnalyticFrameCoordinates) (exists_bezout_on_zero_locus : B.HasBoundedEqualityExpansion) (n1 : Siegel2.F.hNPos4)
@@ -90,14 +90,14 @@ theorem htSpec {M s : ℕ} {ζ : ℂ} (scaleChain : D.n ≤ s) (M0 : 0 < M) (nor
       exact mul_eq_zero_of_right _ (h _ ⟨P, p, n, l, rfl⟩ F w)
   have hExistsRepresentation : ∀ W, Closed2 D.L D.y₀ (D.level2 M) W → ∃ 𝒢, W = scaledOrbitSet D.X φ 𝒢 := fun W w =>
     let ⟨_, _, _, _, _, 𝒢, _, e⟩ := (rowSchedule _ le_rfl (u.trans v) W w).1; ⟨𝒢, e.trans (c1 𝒢)⟩
-  have zc : ∀ N a W, ContainsSpecialLinear2 N → r ≤ N → a ≤ N → CutOutOverIntegers2 D.L D.y₀ θ a W → ∃ 𝒢, (∀ P ∈ 𝒢, productCoeff (A 3 N) P) ∧ W = scaledOrbitSet D.X φ 𝒢 := by
+  have zc : ∀ N a W, ScaleAtLeast65536 N → r ≤ N → a ≤ N → CutOutOverIntegers2 D.L D.y₀ θ a W → ∃ 𝒢, (∀ P ∈ 𝒢, productCoeff (A 3 N) P) ∧ W = scaledOrbitSet D.X φ 𝒢 := by
     rintro N a _ B c l ⟨η, ⟨P, p⟩, 𝓔, x, rfl⟩
     choose Q cartanForm_map_one complement_mul_add using fun G : 𝓔 => exists_bounded_polynomial_specialization B c (Closure3.Coordinates3.bounded_root_of_integer_equation B p.1 (polynomial_size_mono3 p.2.1 l) p.2.2) (polynomial_size_mono3 (x _ G.2) l)
     exact ⟨range Q, forall_mem_range.2 cartanForm_map_one, Eq.trans (by simp only [forall_mem_range, complement_mul_add, Subtype.forall]) (c1 _)⟩
   have le := le_ackermann_bound
   have hAckSLeAckSum : ackermannBound2 s ≤ ackermannBound2 (b + s) := hDegLe4.mono le_add_self
   have hAckMonoBound := hDegLe4.mono hAckSLeAckSum
-  have B : ContainsSpecialLinear2 (ackermannBound2 (ackermannBound2 (b + s))) := scaledBoxBudget
+  have B : ScaleAtLeast65536 (ackermannBound2 (ackermannBound2 (b + s))) := scaledBoxBudget
   have hSumLeDoubleAck : b + s ≤ ackermannBound2 (ackermannBound2 (b + s)) := (le _).trans (le _)
   have hIterateLower := (le _).trans hAckMonoBound
   have hAIterateBound : ∀ j, j ≤ 63 → A j (ackermannBound2^[3] (ackermannBound2 (ackermannBound2 (b + s)))) ≤ ackermannBound2^[12] (b + s) := fun j l =>
@@ -107,7 +107,7 @@ theorem htSpec {M s : ℕ} {ζ : ℂ} (scaleChain : D.n ≤ s) (M0 : 0 < M) (nor
   have hAckALeTripleIterate : ∀ j, j ≤ 18 → ackermannBound2 (A j R) ≤ ackermannBound2^[3] R := fun j l => (hDegLe4.mono (aLeM hDegLe4 (n := 2) l R)).trans (Function.iterate_succ_apply' ackermannBound2 2 R).ge
   have hRLeTripleIterate : R ≤ ackermannBound2^[3] R := (standardProductBasis le_rfl).trans ((le _).trans (hAckALeTripleIterate 0 (by decide)))
   generalize ackermannBound2^[3] R = N at hAIterateBound hAckALeTripleIterate hRLeTripleIterate
-  have BN : ContainsSpecialLinear2 N := B.trans hRLeTripleIterate
+  have BN : ScaleAtLeast65536 N := B.trans hRLeTripleIterate
   have rR := normExponent.card.trans hIterateLower
   obtain ⟨P₀, z0, hPolynomialBound, hPolynomialRelation⟩ := normExponent.alg
   obtain ⟨𝒱, v1, rfl⟩ := zc R b V B rR (by omega) z

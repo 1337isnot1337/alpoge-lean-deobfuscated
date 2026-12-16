@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hwLe.natSmulCancels
 open Matrix PureShimura2.MatrixGroup PureShimura2.Lattice3 PureShimura2.L
-open normProduct (Place2 IsBoundedIsogeny Eqv ContainsSpecialLinear2 queryKey criterion_of_coordinate_denominators translateWitt DiagonalTorsion)
+open normProduct (Place2 IsBoundedIsogeny Eqv IsAdaptedSelfCentralizingSubspace queryKey criterion_of_coordinate_denominators translateWitt DiagonalTorsion)
 
 theorem den {V : ValuationSubring ℂ} {p : ℕ} (hp : p.Prime) (l : V.valuation p < 1) {a : ℂ} (m : a ∈ V) (h : IsAlgebraic ℚ a) :
     ∃ s, V.valuation s = 1 ∧ IsIntegral ℤ s ∧ IsIntegral ℤ (s * a) := by

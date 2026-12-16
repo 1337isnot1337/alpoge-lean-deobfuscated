@@ -326,11 +326,11 @@ theorem exists_large_clustered_subset {N ℓ : ℕ} (S : Finset (X N ℓ)) (R : 
       rw [hx.2] at this
       simpa using this
 
-theorem exists_subfamily_concentrated {N ℓ : ℕ} {T : ℕ → ℝ} (hT : Tendsto T PointCountHypotheses atTop) (S : SetSequence N ℓ) (hSpecialLinear2 : ContainsSpecialLinear2 T S)
+theorem exists_subfamily_concentrated {N ℓ : ℕ} {T : ℕ → ℝ} (hT : Tendsto T PointCountHypotheses atTop) (S : SetSequence N ℓ) (hSpecialLinear2 : EventuallyPowerLowerBound T S)
     (K0 : ℝ) (hK0 : 0 ≤ K0) (ρ : ℕ → ℝ) (hRhoLe6 : ResidueSubspaceFamily T ρ)
     (hCluster : ∀ᶠ m in PointCountHypotheses, ∃ F ⊆ S m, ((S m).card : ℝ) ≤ (K0 + 1) * F.card ∧
       ∃ w : Fin N → ℂ, ∀ x ∈ F, ‖x.1 - w‖ ≤ ρ m) :
-    ∃ S' : SetSequence N ℓ, boundedSubdatumEmbedding S' S ∧ ContainsSpecialLinear2 T S' ∧
+    ∃ S' : SetSequence N ℓ, boundedSubdatumEmbedding S' S ∧ EventuallyPowerLowerBound T S' ∧
       ∀ C : ℝ, ∀ᶠ m in PointCountHypotheses, ∃ t0 : Fin N → ℂ, ∀ x ∈ S' m, ‖x.1 - t0‖ ≤ T m ^ (-C) := by
   classical
   let admissible : ℕ → Finset (X N ℓ) → Prop := fun m F => F ⊆ S m ∧

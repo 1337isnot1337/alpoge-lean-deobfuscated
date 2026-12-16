@@ -121,7 +121,7 @@ theorem secondEmbed_bracket (x y : Fin n ⊕ Fin n → ℚ) : kappa43 e P e₂ (
   have h : ∀ x y, H e P *ᵥ ad D.L ℚ x *ᵥ y = ad B.E.L ℚ (H e P *ᵥ x) *ᵥ H e P *ᵥ y := fun x y => by
     rw [mulVec_mulVec, combined_map_intertwines_ad e a p, mulVec_mulVec]
   (congrArg₂ (hJT e₂) (h _ _) (h _ _)).trans ((congrArg (· *ᵥ _) (q.1 ℚ _ _)).trans (block_diag_mulVec_concat _ _ (_, _))).symm
-theorem eq_zero_of_zsmul_eq_zero {𝔥} {G : ShiftedBaseIndex E₂.n} (m : μ ∈ hermitianDomain2 D μ₀) (m' : ν ∈ hermitianDomain2 D μ₀) : ExplicitAbc B B e₂ 𝔥 G (e.σ μ) (e.σ ν) ↔ (∀ A ∈ 𝔥, IsParabolicInfinitesimal A) ∧
+theorem eq_zero_of_zsmul_eq_zero {𝔥} {G : RationalSubspace E₂.n} (m : μ ∈ hermitianDomain2 D μ₀) (m' : ν ∈ hermitianDomain2 D μ₀) : ExplicitAbc B B e₂ 𝔥 G (e.σ μ) (e.σ ν) ↔ (∀ A ∈ 𝔥, IsParabolicInfinitesimal A) ∧
     E₂.Sub G ∧ ∀ φ : ℂ →ₗ[ℚ] ℚ, blockSumRepresentation e (φ ∘ Sum.elim μ ν) ∈ 𝔥 ∧ kappa43 e P e₂ (φ ∘ Sum.elim μ ν) ∈ G := by
   obtain ⟨k, k1_2, k2⟩ := sigma_mem_and_period_identities e a p m
   obtain ⟨l, l1, hLSpec⟩ := sigma_mem_and_period_identities e a p m'
@@ -161,7 +161,7 @@ theorem one2 {G} (m : μ ∈ hermitianDomain2 D μ₀) (t : IsLieClosed2 D G) (n
     refine ⟨_, add_mem (t.2 s c).1 (t.2 s' c').2, ?_⟩
     rw [biquadratic_eval_difference_bounds a h.1 b, d, d']
     exact congrArg₂ left_auxiliary_condition_proof (congrArg _ (add_zero s)) (congrArg _ (zero_add s'))
-  · have s : ∀ x ∈ (⊤ : ShiftedBaseIndex n), ∀ y ∈ (⊤ : ShiftedBaseIndex n), ad D.L ℚ x *ᵥ y ∈ (⊤ : ShiftedBaseIndex n) := fun _ _ _ _ => trivial
+  · have s : ∀ x ∈ (⊤ : RationalSubspace n), ∀ y ∈ (⊤ : RationalSubspace n), ad D.L ℚ x *ᵥ y ∈ (⊤ : RationalSubspace n) := fun _ _ _ _ => trivial
     have m' : μ ∈ domain2 D μ₀ ⊤ := ⟨m, mem_rationalSpan_iff_forall_functional.2 fun _ => trivial⟩
     have o := induced_pair_admissible e a p s m'
     obtain ⟨ν, ⟨v, -⟩, rfl⟩ := lift e a p s m' (z := z) ⟨⟨((M _ _).1.1 h.1.1).2, o.1.2.1, MixedShimura2.BlockLieProducts.mem_rationalSpan_iff_forall_functional.2 fun φ => by
@@ -187,7 +187,7 @@ theorem one2 {G} (m : μ ∈ hermitianDomain2 D μ₀) (t : IsLieClosed2 D G) (n
     rintro _ ⟨x, u, rfl⟩ _ ⟨y, u', rfl⟩
     exact ⟨_, ⟨t.1 x u.1 y u'.1, (mem_of_eq_of_mem2 (pairEmbed_bracket e x y) (𝔭.lie_mem u.2 u'.2) :)⟩, secondEmbed_bracket e a p q x y⟩
 
-theorem eq_of_comp_equiv_symm_eq {𝔥} {G₂ : ShiftedBaseIndex E₂.n} (s : IsSaturated2 𝔲 𝔥) (m : μ ∈ hermitianDomain2 D μ₀) (m' : ν ∈ hermitianDomain2 D μ₀) (h : ExplicitAbc B B e₂ 𝔥 G₂ (e.σ μ) (e.σ ν)) :
+theorem eq_of_comp_equiv_symm_eq {𝔥} {G₂ : RationalSubspace E₂.n} (s : IsSaturated2 𝔲 𝔥) (m : μ ∈ hermitianDomain2 D μ₀) (m' : ν ∈ hermitianDomain2 D μ₀) (h : ExplicitAbc B B e₂ 𝔥 G₂ (e.σ μ) (e.σ ν)) :
     ∃ G, IsLieClosed2 D G ∧ eval2 D μ₀ μ G = {μ' ∈ hermitianDomain2 D μ₀ | ExplicitAbc B B e₂ 𝔥 G₂ (e.σ μ) (e.σ μ')} := by
   refine ⟨𝔥.toSubmodule.comap (blockSumRepresentation e) ⊓ G₂.comap (kappa43 e P e₂), ⟨fun x u y v => ⟨(mem_of_eq_of_mem2 (pairEmbed_bracket e x y) (𝔥.lie_mem u.1 v.1) :),
     (mem_of_eq_of_mem2 (secondEmbed_bracket e a p q x y) (h.2.2.1 _ u.2 _ v.2) :)⟩, fun y b => ?_⟩, Set.ext fun μ' => and_congr_right fun c =>

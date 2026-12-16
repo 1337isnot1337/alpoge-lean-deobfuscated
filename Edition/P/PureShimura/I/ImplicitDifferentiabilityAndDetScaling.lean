@@ -41,17 +41,17 @@ theorem analyticOnNhd_of_differentiableOn : WronskianBoundFromBridge := by
   obtain ⟨C, hC⟩ := (boundedCoannihilator D M (w * (N + 1)) _ (fun x j => a x ^ N * s x j) β id M0 hNilpotent
     (fun j => (show N * w + w = w * (N + 1) by ring) ▸ homogeneous_mul (homogeneous_pow3 fa N) (fs j)) hβ).2.1
   have hs := fun j => (fs j).1.1
-  refine ⟨√(|C'| ^ (w * (N + 1) * (expTwoPiIDeriv D + 1) + 1) * C), Real.sqrt_nonneg _, fun y hy ψ s0 hPsiMem hPsiSpec hBallSpec => ?_⟩
-  have o := Metric.mem_ball_self (x := (0 : Fin (expTwoPiIDeriv D) → ℂ)) one_pos
-  have := (convex_ball (0 : Fin (expTwoPiIDeriv D) → ℂ) 1).contractibleSpace ⟨_, o⟩
-  have := (Metric.isOpen_ball (x := (0 : Fin (expTwoPiIDeriv D) → ℂ)) (ε := 1)).locallyPathConnectedSpace
-  have hDiffOn : DifferentiableOn ℂ (fun v => (Fin.cons 1 (ψ v) : Fin (expTwoPiIDeriv D + 1) → ℂ)) (Metric.ball 0 1) :=
+  refine ⟨√(|C'| ^ (w * (N + 1) * (domainComplexDimension D + 1) + 1) * C), Real.sqrt_nonneg _, fun y hy ψ s0 hPsiMem hPsiSpec hBallSpec => ?_⟩
+  have o := Metric.mem_ball_self (x := (0 : Fin (domainComplexDimension D) → ℂ)) one_pos
+  have := (convex_ball (0 : Fin (domainComplexDimension D) → ℂ) 1).contractibleSpace ⟨_, o⟩
+  have := (Metric.isOpen_ball (x := (0 : Fin (domainComplexDimension D) → ℂ)) (ε := 1)).locallyPathConnectedSpace
+  have hDiffOn : DifferentiableOn ℂ (fun v => (Fin.cons 1 (ψ v) : Fin (domainComplexDimension D + 1) → ℂ)) (Metric.ball 0 1) :=
     differentiableOn_pi.2 (Fin.cases (differentiableOn_const 1) (differentiableOn_pi.1 hPsiSpec))
   obtain ⟨L, ⟨hLift, L1⟩, -⟩ := hCastVal.existsUnique_continuousMap_lifts
-    (⟨fun v => Fin.cons 1 (ψ v), hDiffOn.continuousOn.restrict⟩ : C(Metric.ball (0 : Fin (expTwoPiIDeriv D) → ℂ) 1, Fin (expTwoPiIDeriv D + 1) → ℂ)) (a₀ := ⟨0, o⟩)
+    (⟨fun v => Fin.cons 1 (ψ v), hDiffOn.continuousOn.restrict⟩ : C(Metric.ball (0 : Fin (domainComplexDimension D) → ℂ) 1, Fin (domainComplexDimension D + 1) → ℂ)) (a₀ := ⟨0, o⟩)
     (e₀ := (⟨y, hy⟩, (Units.mk0 _ s0)⁻¹)) (funext (Fin.cases (inv_mul_cancel₀ s0) fun j => (div_eq_inv_mul _ _).symm.trans (congrFun hPsiMem j).symm))
     fun v => hBallSpec v v.2
-  obtain ⟨g, hg⟩ : ∃ g : (Fin (expTwoPiIDeriv D) → ℂ) → (Fin (expTwoPiIDeriv D) → ℂ) × ℂ, ∀ v : Metric.ball (0 : Fin (expTwoPiIDeriv D) → ℂ) 1, g v = (cd (L v).1, ((L v).2 : ℂ)) :=
+  obtain ⟨g, hg⟩ : ∃ g : (Fin (domainComplexDimension D) → ℂ) → (Fin (domainComplexDimension D) → ℂ) × ℂ, ∀ v : Metric.ball (0 : Fin (domainComplexDimension D) → ℂ) 1, g v = (cd (L v).1, ((L v).2 : ℂ)) :=
     ⟨fun v => if h : v ∈ Metric.ball 0 1 then (cd (L ⟨v, h⟩).1, ((L ⟨v, h⟩).2 : ℂ)) else 0, fun v => dif_pos v.2⟩
   have gc : ContinuousOn g (Metric.ball 0 1) := continuousOn_iff_continuous_restrict.2 ((c.copyIndex.continuous.comp L.continuous).congr fun v => (hg v).symm)
   have e : ∀ v ∈ Metric.ball 0 1, (g v).2 • s (point2 D β (g v).1) = Fin.cons 1 (ψ v) := fun v u => by
@@ -65,17 +65,17 @@ theorem analyticOnNhd_of_differentiableOn : WronskianBoundFromBridge := by
   have b := hC' (fun v => (g v).1) (fun v u => (dg v u).fst.differentiableWithinAt) fun v u =>
     show (g v).1 ∈ _ from (congrArg Prod.fst (hg ⟨v, u⟩)).symm ▸ (c.inv _ (L ⟨v, u⟩).1.2).1
   have d : DifferentiableAt ℂ (fun v => s (point2 D β v)) (g 0).1 := hgNonneg2 ▸ differentiableAt_pi.2 fun j => (c.hAnalytic2 (hs j) _ (c.inv y hy).1).differentiableAt
-  have hLocalEq : (fun v => (Fin.cons 1 (ψ v) : Fin (expTwoPiIDeriv D + 1) → ℂ)) =ᶠ[𝓝 0] fun v => (g v).2 • ((fun v => s (point2 D β v)) ∘ fun v => (g v).1) v :=
+  have hLocalEq : (fun v => (Fin.cons 1 (ψ v) : Fin (domainComplexDimension D + 1) → ℂ)) =ᶠ[𝓝 0] fun v => (g v).2 • ((fun v => s (point2 D β v)) ∘ fun v => (g v).1) v :=
     mem_of_superset n fun v u => (e v u).symm
   have q := fun a j => ContinuousLinearMap.ext_iff.1 ((hasFDerivAt_pi'.1 (((dg 0 o).snd.hasFDerivAt.fun_smul
     (HasFDerivAt.comp 0 (f := fun v => (g v).1) d.hasFDerivAt (dg 0 o).fst.hasFDerivAt)).congr_of_eventuallyEq hLocalEq) j).unique
-      (show HasFDerivAt (fun v => (Fin.cons 1 (ψ v) : Fin (expTwoPiIDeriv D + 1) → ℂ) j) ((Fin.cons 0 fun i => (ContinuousLinearMap.proj i).comp (fderiv ℂ ψ 0) :
-        Fin (expTwoPiIDeriv D + 1) → _) j) 0 from Fin.cases (hasFDerivAt_const 1 0) (hasFDerivAt_pi'.1 (hPsiSpec.differentiableAt n).hasFDerivAt) j)) (Pi.single a 1)
-  have key : s y 0 ^ (expTwoPiIDeriv D + 1) * (fderiv ℂ ψ 0).det = local_constancy_of_analytic_ring D β s y * (fderiv ℂ (fun v => (g v).1) 0).det := by
+      (show HasFDerivAt (fun v => (Fin.cons 1 (ψ v) : Fin (domainComplexDimension D + 1) → ℂ) j) ((Fin.cons 0 fun i => (ContinuousLinearMap.proj i).comp (fderiv ℂ ψ 0) :
+        Fin (domainComplexDimension D + 1) → _) j) 0 from Fin.cases (hasFDerivAt_const 1 0) (hasFDerivAt_pi'.1 (hPsiSpec.differentiableAt n).hasFDerivAt) j)) (Pi.single a 1)
+  have key : s y 0 ^ (domainComplexDimension D + 1) * (fderiv ℂ ψ 0).det = local_constancy_of_analytic_ring D β s y * (fderiv ℂ (fun v => (g v).1) 0).det := by
     have := det_cons_scale_shear (s y 0)⁻¹ (fun a => fderiv ℂ (fun v => (g v).2) 0 (Pi.single a 1)) (s y)
       fun j a => ∑ i, posDef_succ_smul_sub_of_form_le D (β i) (s · j) y * of (fun i a => fderiv ℂ (fun v => (g v).1) 0 (Pi.single a 1) i) i a
     have r : ∀ j a, (s y 0)⁻¹ * ∑ i, posDef_succ_smul_sub_of_form_le D (β i) (s · j) y * of (fun i a => fderiv ℂ (fun v => (g v).1) 0 (Pi.single a 1) i) i a +
-        s y j * fderiv ℂ (fun v => (g v).2) 0 (Pi.single a 1) = (Fin.cons 0 (fderiv ℂ ψ 0 (Pi.single a 1)) : Fin (expTwoPiIDeriv D + 1) → ℂ) j := fun j a => by
+        s y j * fderiv ℂ (fun v => (g v).2) 0 (Pi.single a 1) = (Fin.cons 0 (fderiv ℂ ψ 0 (Pi.single a 1)) : Fin (domainComplexDimension D + 1) → ℂ) j := fun j a => by
       have := q a j
       induction j using Fin.cases <;> simpa [hgNonneg2, c.fderiv_chart_eq_sum_derivations hs hy, (c.inv y hy).2, mul_comm (s y _)] using this
     rw [scale_rows_matrix_mul, eq_head_mul_det_of_first_row_zero _ _ (r 0), inv_mul_cancel₀ s0, one_mul, inv_pow, eq_inv_mul_iff_mul_eq₀ (pow_ne_zero _ s0)] at this

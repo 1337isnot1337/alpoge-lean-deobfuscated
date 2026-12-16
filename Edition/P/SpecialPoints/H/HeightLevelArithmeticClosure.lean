@@ -19,9 +19,9 @@ variable {R R' j k n : ℕ} {a b : ℂ} {σ : Type}
 theorem height_bound_iterate (h : flagWeightsSatisfy R a) : flagWeightsSatisfy (A j R) a := height_bound_mono6 h (standardProductBasis le_rfl)
 theorem idealUnit (h : flagWeightsSatisfy (A j R) a) (e : j ≤ k := by decide) : flagWeightsSatisfy (A k R) a := height_bound_mono6 h (ack_iterate_mono_index e)
 theorem mul_le_pow_add4 {P : MvPolynomial σ ℂ} (h : productCoeff (A j R) P) (e : j ≤ k := by decide) : productCoeff (A k R) P := AlgebraicHeight.permutation_expansion_mono h (ack_iterate_mono_index e)
-theorem scale_le_next_iterate (B : ContainsSpecialLinear2 (A j R)) (i : ℕ) (h : i ≤ 9999 := by omega) : (hFrame7 B).affineLineGrading i ≤ A (j + 1) R := (double_ack_level_le_ack_six B i h).trans_eq A_succ_eq.symm
+theorem scale_le_next_iterate (B : ScaleAtLeast65536 (A j R)) (i : ℕ) (h : i ≤ 9999 := by omega) : (hFrame7 B).affineLineGrading i ≤ A (j + 1) R := (double_ack_level_le_ack_six B i h).trans_eq A_succ_eq.symm
 section
-variable (B : ContainsSpecialLinear2 R)
+variable (B : ScaleAtLeast65536 R)
 include B
 theorem matchesActivity_rho (p : flagWeightsSatisfy (A j R) a) (q : flagWeightsSatisfy (A j R) b) : flagWeightsSatisfy (A (j + 1) R) (a * b) :=
   height_bound_mono6 (AlgebraicHeight.bounded_mul6 p q (constantLift B (by decide))) (((hFrame7 (hundred_le_lam B (j := j))).intStep 0 4).trans (scale_le_next_iterate _ 1))

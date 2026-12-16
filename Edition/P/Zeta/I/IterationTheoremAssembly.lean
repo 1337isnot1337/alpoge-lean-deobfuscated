@@ -92,7 +92,7 @@ theorem iteration_statement_holds (hH : ZeroEstimates.BandApproximantExists) (hL
   have hRescaleOne : scaleWeights2 (1 : ℝ≥0) (shiftedWeightSystem m f) = shiftedWeightSystem m f := by
     funext α j k; simp [scaleWeights2]
   obtain ⟨localFactors, hExpansion⟩ := HasLocalProductExpansion.congr_weights_preserving_y hRescaleOne.symm S
-  obtain ⟨chainStep_of_tensorPow, hy0⟩ := HasLocalProductExpansion.mono (D' := stageDegreeBound2 h η m f e E) (R' := ρ * Real.sqrt (Fintype.card (Λ × Fin (m + 1))))
+  obtain ⟨initialExpansion, hy0⟩ := HasLocalProductExpansion.mono (D' := stageDegreeBound2 h η m f e E) (R' := ρ * Real.sqrt (Fintype.card (Λ × Fin (m + 1))))
     (o' := o) (ε' := ε₀) le_rfl le_rfl le_rfl (le_max_left _ _) localFactors
   have hSumEq : ∑ s ∈ Finset.range (m + 1), shiftedWeightSum η m f s * (((L.foldl incrementAt e s : ℕ) : ℝ) - e s) =
       ∑ s ∈ Finset.range (m + 1), shiftedWeightSum η m f s * ((e' s : ℝ) - e s) := by
@@ -105,7 +105,7 @@ theorem iteration_statement_holds (hH : ZeroEstimates.BandApproximantExists) (hL
   obtain ⟨hExpansion33, hExpansionBound2⟩ := iterate_truncation_scaling hNodeStep hRestrictShifted N.hNonneg40 N.etaPos N.hG N.one_le_initial hLSpec hV hBounds
     (A := 1) (by rw [NNReal.coe_one]; exact N.coe_sub_two_mul_of_le) le_rfl N.D_nonneg (by rw [hSumEq]; exact N.hDBound11)
     N.hRBound9 hErrorNonneg18 N.hOBound3 (le_max_right _ _) N.hErrorBound8 hK1 hK2 hTermAux hTermBound hNodeLower hPowerBound hThree hKLower le_rfl N.hUBound2
-    hKBound hNodeBound hNodeAux hNodeUpper chainStep_of_tensorPow
+    hKBound hNodeBound hNodeAux hNodeUpper initialExpansion
   obtain ⟨A, hA⟩ : ∃ A : ℝ≥0, A = 1 - 2 * (L.sum : ℝ≥0) * smallWeight Θ := ⟨_, rfl⟩
   have hAEq : (A : ℝ) = 1 - 2 * L.sum * (smallWeight Θ : ℝ) := by rw [hA]; exact_mod_cast N.hCoeSub
   have hAPos : 0 < (A : ℝ) := by rw [hAEq]; linarith [N.coe_sub_two_mul_of_le]
@@ -113,13 +113,13 @@ theorem iteration_statement_holds (hH : ZeroEstimates.BandApproximantExists) (hL
   set κ : ℝ≥0 := A⁻¹ with hκ
   have hKappaMulA : κ * A = 1 := by rw [hκ]; exact inv_mul_cancel₀ hANeZero
   have hKappaMul : (κ : ℝ) * (1 - 2 * L.sum * smallWeight Θ) = 1 := by rw [← hAEq]; exact_mod_cast hKappaMulA
-  obtain ⟨hKappa, -, hKappaAux7, hFixSmul, hKappaBound, hPhaseFinite, hRescaleAux, fU, hFUSpec⟩ := N.hRescale3 κ hKappaMul
+  obtain ⟨hKappa, -, hKappaAux7, hRescaledDegreeBound, hKappaBound, hRescaledOffsetBound, hRescaleAux, fU, hFUSpec⟩ := N.hRescale3 κ hKappaMul
   have hRescaleInv : scaleWeights2 κ (scaleWeights2 (1 - 2 * (L.sum : ℝ≥0) * smallWeight Θ) (shiftedWeightSystem m f)) = shiftedWeightSystem m f := by
     funext α j k; simp only [scaleWeights2]; rw [← mul_assoc, ← hA, hKappaMulA, one_mul]
-  have hWeightEq : ∀ α : Λ × Fin (m + 1), dyadicModulus m (L.foldl incrementAt e) α = dyadicModulus m e' α := by
+  have hModulusEq : ∀ α : Λ × Fin (m + 1), dyadicModulus m (L.foldl incrementAt e) α = dyadicModulus m e' α := by
     intro α; simp only [dyadicModulus, hF]; rw [hExtensionEq α.2 (Nat.lt_succ_iff.mp α.2.isLt)]
   have hLogEq : ∀ α : Λ × Fin (m + 1), Real.log (dyadicModulus m (L.foldl incrementAt e) α) = Real.log (2 ^ e' α.2) := by
-    intro α; rw [hWeightEq]; simp [dyadicModulus]
+    intro α; rw [hModulusEq]; simp [dyadicModulus]
   have hKappaLeTwo : (κ : ℝ) ≤ 2 := by
     have h1 : (κ : ℝ) * (1 / 2) ≤ (κ : ℝ) * (1 - 2 * L.sum * smallWeight Θ) :=
       mul_le_mul_of_nonneg_left (by linarith [N.coe_sub_two_mul_of_le]) κ.coe_nonneg
@@ -146,13 +146,13 @@ theorem iteration_statement_holds (hH : ZeroEstimates.BandApproximantExists) (hL
     N.initialData.logBound2 N.initialData.valLeOne N.initialData.rat (N.hRBound9.trans N.initialData.hSizeLeHalfS) N.initialData.hCardMulZLeS
     (by simpa only [hSumEq] using N.costBound) (fun α => by rw [hLogEq]; exact N.hU2 _ (Nat.lt_succ_iff.mp α.2.isLt)) N.hLoMargin hIndexLower3
     (by linarith [hyp.u_bound]) (fun α => by rw [hRescaleInv]; exact N.hWeightsWithinBounds α) hKappa hKappaLeT Fintype.card_pos hExpansion33
-  obtain ⟨decodeChoice, hExpansion2⟩ := HasLocalProductExpansion.congr_weights_preserving_y hRescaleInv hFirst20
-  obtain ⟨localData2, hLocalProduct⟩ := HasLocalProductExpansion.congr_modulus (q' := dyadicModulus m e') (funext hWeightEq) decodeChoice
+  obtain ⟨rescaledExpansion, hExpansion2⟩ := HasLocalProductExpansion.congr_weights_preserving_y hRescaleInv hFirst20
+  obtain ⟨localData2, hLocalProduct⟩ := HasLocalProductExpansion.congr_modulus (q' := dyadicModulus m e') (funext hModulusEq) rescaledExpansion
   obtain ⟨restrictedFactors, hExpansionMono⟩ := HasLocalProductExpansion.mono (D' := stageDegreeBound2 h η m f e' (E + 1 / Θ))
     (R' := Θ ^ 3 * Real.sqrt (Fintype.card (Λ × Fin (m + 1)))) (o' := 2 * o + sc.T⁻¹) (ε' := Θ ^ (-c₁))
-    (by simpa only [hSumEq] using hFixSmul) hKappaBound hPhaseFinite (hRescaleAux.trans hc₁) localData2
+    (by simpa only [hSumEq] using hRescaledDegreeBound) hKappaBound hRescaledOffsetBound (hRescaleAux.trans hc₁) localData2
   refine ⟨restrictedFactors, fun hResult7 => ?_⟩
-  have h0 : PrimePowerApproximation.UniformStackApproximation sc (boundedStepFamily h η (scaleWeights2 1 (shiftedWeightSystem m f))) chainStep_of_tensorPow.y lo U δ := by
+  have h0 : PrimePowerApproximation.UniformStackApproximation sc (boundedStepFamily h η (scaleWeights2 1 (shiftedWeightSystem m f))) initialExpansion.y lo U δ := by
     rw [hy0, hExpansion, hRescaleOne]; exact hResult7
   have h1 := hExpansionBound2 δ h0
   have h2 := hScaleConclusion2 _ h1

@@ -53,7 +53,7 @@ theorem wronskian_eq_coord_pow_mul_jacobian (c : FunctionalTranscendence.ThetaCo
 
 theorem wronskian_scale_lower_bound : WronskianScaleLowerBound := fun D C c R b k t Q B l r1 hAdjointPairs hOneLeY c1 n1 hAux lo h => by
   have hBase := (C.base 3 three_pos dvd_rfl).1
-  replace B : ContainsSpecialLinear2 b := B.trans l
+  replace B : ScaleAtLeast65536 b := B.trans l
   obtain ⟨i, hNormOne⟩ : ∃ i, ‖C.θ 3 D.y₀ i‖ = 1 := by
     by_contra! q
     exact ((pi_norm_lt_iff one_pos).2 fun i => ((norm_le_pi_norm _ i).trans n1.le).lt_of_ne (q i)).ne n1

@@ -12,7 +12,7 @@ set_option linter.deprecated false
 noncomputable section
 namespace MixedShimura2.hCoordBounds
 open Matrix Complex Siegel2 Filter Topology
-open GrowthBounds (E ContainsSpecialLinear2 Le)
+open GrowthBounds (E ScaleAtLeast65536 Le)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 

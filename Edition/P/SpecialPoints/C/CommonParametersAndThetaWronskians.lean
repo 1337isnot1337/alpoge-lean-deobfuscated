@@ -65,7 +65,7 @@ theorem val_of_cleared_denominator (F S) : TorsionValuesFromExplicitBounds F S :
     ⟨fun x => by simp, ⟨by rw [z, Matrix.mul_zero], cm.2⟩, fun x _ => by rw [z, zero_mulVec, zero_add]; exact cm.1⟩
   simp only [z, zero_mulVec, zero_add] at d
   have r := (nm.nm D M b sd l).r
-  have B : ContainsSpecialLinear2 (F b) := sd.1.trans (J.le_ground_apply g b)
+  have B : ScaleAtLeast65536 (F b) := sd.1.trans (J.le_ground_apply g b)
   have n := ((S.C D).base M l.1 l.2.1).1.model.ne y cm.1
   obtain ⟨i, i0⟩ := Function.ne_iff.1 n
   generalize (S.C D).θ M = θ at *
@@ -96,14 +96,14 @@ theorem directional_deriv_eq_chart_fderiv (c : FunctionalTranscendence.ThetaCoor
   rw [← i.leftInvOn_invFunOn x, ← (c.bij.2 _ x).2.2, w, mulVec_add, mulVec_smul, mulVec_single_one, e]
 theorem wronskian_rep_of_torsion_bounds (lv : PureShimura2.F.CanonicalHeights2) (wz : LinearGroup.WronskianNonvanishing) (F S) : WronskiansFromTorsionValues F S := fun g nm wo hWitnessAux va D M R sd l c k hChartBounds bs => by
   have b := ((S.C D).base M l.1 l.2.1).1
-  have e : c.N = W.expTwoPiIDeriv D := (wz D M _ _ _ l.1 l.2.1 b c _ EntrywiseAnalyticAt.P.base_point_mem_domain).1.trans PureShimura2.hDivMulLe.GradedRelations.dim_top_eq_domainDim
+  have e : c.N = W.domainComplexDimension D := (wz D M _ _ _ l.1 l.2.1 b c _ EntrywiseAnalyticAt.P.base_point_mem_domain).1.trans PureShimura2.hDivMulLe.GradedRelations.dim_top_eq_domainDim
   have r := J.le_ground_apply g
   have h := fun β => wo D R (hWitnessAux D R sd).1 (hWitnessAux D R sd).2 (F (F R)) ((r _).trans (r _)) M k _ _ β ⟨l.1, l.2.1, l.2.2.trans ((r _).trans (r _))⟩
     ((Setup6.ad (j := 8) (sd.1.trans (r R)) (Setup6.standardProductBasis (hChartBounds.trans (r R))) (Setup6.standardProductBasis (nm.nm D M R sd l).r)).trans (g.le _)) ⟨bs.2.2.2.1, weight_property_of_expansion lv bs⟩
     fun x u => va D M R sd l x (((r _).trans (r _)).trans u)
   have p := fun i y u => directional_deriv_eq_chart_fderiv c (y := y) (b.holomorphic i).1 u
   obtain ⟨N, B, Ω, pt, cd, op, h1, h2, h3, h4⟩ := c
-  obtain rfl : N = W.expTwoPiIDeriv D := e
+  obtain rfl : N = W.domainComplexDimension D := e
   obtain ⟨t, P, t0, q⟩ := h B.col ⟨mulVec_injective_iff.1 op.2.2.2.1, fun i => congrArg (·.col i) op.2.2.2.2⟩
   refine ⟨t, P, t0, fun I => ⟨(q I).1, fun m => AlgebraicHeight.alg_bound_mono ((q I).2.1 m) ?_, fun y u => Eq.trans (congrArg (fun A => det A ^ k)
     (congrArg of (_root_.funext fun j => congrArg _ (_root_.funext fun i => (p (I j) y u i).symm)))) ((q I).2.2 y u)⟩⟩

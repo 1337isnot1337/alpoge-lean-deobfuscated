@@ -106,7 +106,7 @@ theorem KernelTestBounds.val (X : KernelTestBounds C S Q z) (h : z ∈ u.K) {y v
     have := a.isBetweenAt_of_affine j i
     rw [mem_roots_map_of_eval_eq_zero] at this
     rw [this]; exact div_mem (e i) (e j)⟩).exists
-variable {s : GradedPairingData} {K : IntermediateField ℚ ℂ} {N : ℕ} {𝒢 : Set (GlobalChartModel C s K N)} {𝔱 : ShiftedBaseIndex D.n} {𝒜 : Set (GaussianRayAgreement w C s 3)}
+variable {s : GradedPairingData} {K : IntermediateField ℚ ℂ} {N : ℕ} {𝒢 : Set (GlobalChartModel C s K N)} {𝔱 : RationalSubspace D.n} {𝒜 : Set (GaussianRayAgreement w C s 3)}
   (A : HasBoundedFrameCover 𝒢 𝔱 𝒜) (scale2 : ValuationCompatible u w) (hK : ∀ a ∈ K, a ∈ u.j.range) {b : GaussianRayAgreement w C s 3} (hb : b ∈ 𝒜) {g : GlobalChartModel C s K N} {ι : g.R →+* b.R}
   (hReindex9 : LiftsSolutions b g ι)
 include A scale2 hK hb hReindex9

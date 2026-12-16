@@ -381,7 +381,7 @@ def explicitEvaluationBounds (g r M b : ℕ) : Prop := (∀ T ∈ siegelBlockMat
     ∃ (k' : ComplexSubfield) (κ : Type) (_ : Fintype κ) (Z : κ → ℂ) (ϑ : ℂ), ϑ ≠ 0 ∧ FiniteDimensional ℚ k' ∧ k ≤ k' ∧
       Module.finrank ℚ k' ≤ Module.finrank ℚ k * (N + 2) ^ c ∧ ex (1 / (2 * N ^ 2 : ℕ)) ∈ k' ∧ HasBoundedAnnihilatingPolynomial Z ∧
       projectiveHeight Z ≤ C + projectiveHeight (mem_roots_map_of_eval_eq_zero (co M T)) ∧ ∀ x, ∀ m ∈ 𝓜, withinBounds k' Z (c * (n ^ 2 + 1)) (c * (n ^ 2 + 1)) (thetaFourierTerm T (survives N x) m / ϑ)
-theorem explicit_evaluation_bounds (E : Ext) (h0 : GlobalSections2) (h1 : HeightAxioms) {g r M R₀ : ℕ} (hRelation3 : PointedDifferentialAlgebra.TaggedIndex g M) (hR : GrowthBounds.ContainsSpecialLinear2 R₀) (hg : g ≤ R₀) (hr : r ≤ R₀)
+theorem explicit_evaluation_bounds (E : Ext) (h0 : GlobalSections2) (h1 : HeightAxioms) {g r M R₀ : ℕ} (hRelation3 : PointedDifferentialAlgebra.TaggedIndex g M) (hR : GrowthBounds.ScaleAtLeast65536 R₀) (hg : g ≤ R₀) (hr : r ≤ R₀)
     (hM : M ≤ R₀) : explicitEvaluationBounds g r M (GrowthBounds.E 2 R₀) := by
   have hWeight := Special2.K.frobenius_step_of_ext E g M hRelation3
   obtain ⟨c₁, 𝒯, G⟩ := hRelation3

@@ -153,7 +153,7 @@ theorem period_coordinates_satisfy_domain_of_growth (lv : PureShimura2.F.Canonic
   obtain ⟨r1, ⟨k, hK, bs⟩, -, hSecondBound, -⟩ := nm.nm D M R sd l
   have d := bounded_theta_pair_relation nm sd l
   have f := g.hAtZero3 R
-  have B : ContainsSpecialLinear2 (F R) := le_trans (Setup6.hundred_le_lam (j := 9) sd.1) (g.le R)
+  have B : ScaleAtLeast65536 (F R) := le_trans (Setup6.hundred_le_lam (j := 9) sd.1) (g.le R)
   have N : A (15 + 1) (F R) ≤ hxPolar F R := Setup6.nat_le_iterate_of_bound g.toMonotoneWithAckermannLowerBound (by decide)
   generalize hFirstFamily R = b₀ at d f r1 hK hSecondBound
   generalize hxPolar F R = R' at N ⊢

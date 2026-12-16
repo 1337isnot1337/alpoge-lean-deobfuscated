@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.K
 open MvPolynomial Finset Siegel2 Siegel2.FrobeniusProjectiveFiltration MixedShimura2 MixedShimura2.Special2.ResidueBox Matrix
-open GrowthBounds (ContainsSpecialLinear2 E Le)
+open GrowthBounds (ScaleAtLeast65536 E Le)
 open MixedShimura2.Special2 (eq_zero_of_posDef_conj)
 open Siegel2.AnalyticUniformization (archimedeanSum)
 open TorusUnlikelyIntersections (total_degree_aeval_le_sq)

@@ -12,7 +12,7 @@ set_option synthInstance.maxSize 9999
 set_option synthInstance.maxHeartbeats 400000
 namespace PureShimuraBounds2.hBetaLe5.WronskianPowerBounds
 open PureShimura2 PureShimuraBounds2.K Matrix MvPolynomial
-variable {σ κ ι β : Type} [Fintype σ] [Fintype κ] {Z j n w : ℕ} (z : ContainsSpecialLinear2 Z) {P : MvPolynomial σ ℂ}
+variable {σ κ ι β : Type} [Fintype σ] [Fintype κ] {Z j n w : ℕ} (z : ScaleAtLeast65536 Z) {P : MvPolynomial σ ℂ}
 theorem normalize_isHomogeneous_of_offdeg_zero [DecidableEq σ] {c : polynomialGrowthLiftSubring σ j → ℂ} (h : ∀ μ : {μ : polynomialGrowthLiftSubring σ j // Finsupp.weight 1 (normExponent μ) ≠ j}, c μ.1 = 0) :
     (normalize_permutation_endpoints c).IsHomogeneous j := fun μ n => by
   obtain ⟨μ, rfl⟩ : μ ∈ Set.range normExponent := by_contra fun q => n (coeff_zero_outside_exponent_range _ q)

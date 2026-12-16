@@ -15,7 +15,7 @@ open Siegel2.FrobeniusProjectiveFiltration hiding encodedChartWitness
 open GrowthBounds (E)
 open PureShimuraBounds2.EffectiveResidueSeparation (Condition tower_bound_of_le poly_bound_sum_monomials rename_bound)
 
-theorem exists_E_bounds_le_E_nine {B N M n : ℕ} (hB : GrowthBounds.ContainsSpecialLinear2 B) (h1 : N ≤ B) (h2 : M ≤ B) (h3 : n ≤ B) : ∃ W slotLabels hPowerLower2, GrowthBounds.ContainsSpecialLinear2 W ∧ B + 9 ≤ W ∧
+theorem exists_E_bounds_le_E_nine {B N M n : ℕ} (hB : GrowthBounds.ScaleAtLeast65536 B) (h1 : N ≤ B) (h2 : M ≤ B) (h3 : n ≤ B) : ∃ W slotLabels hPowerLower2, GrowthBounds.ScaleAtLeast65536 W ∧ B + 9 ≤ W ∧
     E 1 B + N * M + 1 ≤ W ∧ n ^ n ≤ W ∧ W ≤ slotLabels ∧ E 1 W = slotLabels ∧ slotLabels ≤ E 9 B ∧ E 5 (E 1 B) = hPowerLower2 ∧ hPowerLower2 ≤ E 9 B := by
   have l := GrowthBounds.le_E 1 B
   have a1 := h1.trans l
@@ -24,7 +24,7 @@ theorem exists_E_bounds_le_E_nine {B N M n : ℕ} (hB : GrowthBounds.ContainsSpe
   refine ⟨E 1 (E 1 B), _, _, (hB.E 1).E 1, tower_bound_of_le (hB.E 1), tower_bound_of_le (hB.E 1), tower_bound_of_le (hB.E 1), GrowthBounds.le_E 1 _, rfl, ?_, rfl, ?_⟩
   · rw [GrowthBounds.E_comp, GrowthBounds.E_comp]; exact GrowthBounds.E_mono_index (by decide) B
   · rw [GrowthBounds.E_comp]; exact GrowthBounds.E_mono_index (by decide) B
-theorem rel {σ L : Type} [Field L] {T : σ → L} {a : L} {N B : ℕ} (hB : GrowthBounds.ContainsSpecialLinear2 B) (hPos13 : 0 < N) (hN : N ≤ B) (h : Condition T (N * a) B) :
+theorem rel {σ L : Type} [Field L] {T : σ → L} {a : L} {N B : ℕ} (hB : GrowthBounds.ScaleAtLeast65536 B) (hPos13 : 0 < N) (hN : N ≤ B) (h : Condition T (N * a) B) :
     ∃ P : MvPolynomial (Option σ) ℤ, P ≠ 0 ∧ productCoeff P (E 1 B) ∧ aeval (fun o : Option σ => o.elim a T) P = 0 := by
   obtain ⟨p, u, z⟩ := h
   have ev : ∀ {F : Type} [Field F] (v : F) (w : σ → F), intPolyEval (fun o : Option σ => o.elim v w)
@@ -41,7 +41,7 @@ theorem rel {σ L : Type} [Field L] {T : σ → L} {a : L} {N B : ℕ} (hB : Gro
     · exact Nat.add_le_add_left (Nat.mul_le_mul_right _ ((Nat.lt_succ_iff.1 (Finset.mem_range.1 m)).trans u.2.1)) _
     · rw [Finset.card_range]
       exact u.2.1.trans_lt Nat.lt_two_pow_self
-theorem cut2 {K σ : Type} [Field K] [CharZero K] {N B : ℕ} (hB : GrowthBounds.ContainsSpecialLinear2 B) (j : K →+* ℂ) (Ψ : Finset K) {t : σ → K}
+theorem cut2 {K σ : Type} [Field K] [CharZero K] {N B : ℕ} (hB : GrowthBounds.ScaleAtLeast65536 B) (j : K →+* ℂ) (Ψ : Finset K) {t : σ → K}
     (ht : AlgebraicIndependent ℚ t) (m : ∀ r, t r ∈ Ψ) (c : Ψ.card ≤ B) (hPos13 : 0 < N) (hN : N ≤ B) (h : ∀ ψ ∈ Ψ, Condition t (N * ψ) B) :
     ∃ 𝓔 : Finset (MvPolynomial Ψ ℤ), (∀ f ∈ 𝓔, productCoeff f (E 5 (E 1 B)) ∧ aeval Subtype.val f = 0) ∧
       ∀ (F : Type) [Field F] [CharZero F] (_ : F →+* ℂ) (x : Ψ → F), (∀ f ∈ 𝓔, aeval x f = 0) →

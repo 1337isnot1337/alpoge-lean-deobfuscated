@@ -16,8 +16,8 @@ namespace PureShimura2.Top.ProductDatumLevels
 open Matrix PureShimura2.L PureShimura2.Datum2 PureShimura2.TranscendenceData PureShimura2.LinearGroup PureShimura2.LinearGroup.HeightBoundedSubspaces
 open Polynomial (C eval_add eval_mul eval_pow eval_C eval_X eval_ofNat)
 attribute [local irreducible] PureShimuraBounds2.A GrowthBounds.E
-theorem sup_inf_level_bound_explicit {rankBound3 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 rankBound3) (lv : F.CanonicalHeights2) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) {E : Datum2} (z : PureShimuraBounds2.Setup6.SizeAtMost2 E rankBound3) {q : ℕ} (_ : q ≤ rankBound3) (gatherAt : PureShimuraBounds2.EffectiveBounds3.boundedReductionFamily E q) {N₀ : ℕ}
-    (_ : N₀ ≤ PureShimuraBounds2.A 80 rankBound3) : ∀ y (A B G H : ShiftedBaseIndex E.n) X,
+theorem sup_inf_level_bound_explicit {rankBound3 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 rankBound3) (lv : F.CanonicalHeights2) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) {E : Datum2} (z : PureShimuraBounds2.Setup6.SizeAtMost2 E rankBound3) {q : ℕ} (_ : q ≤ rankBound3) (gatherAt : PureShimuraBounds2.EffectiveBounds3.boundedReductionFamily E q) {N₀ : ℕ}
+    (_ : N₀ ≤ PureShimuraBounds2.A 80 rankBound3) : ∀ y (A B G H : RationalSubspace E.n) X,
     (∀ U ∈ [A, B, G, H], E.TorsionMatrixCompatibility U y ∧ ∃ N ≤ X + N₀, E.PrimePowerOrbitLocalSpec U N) → E.TorsionMatrixCompatibility ((A ⊔ B ⊔ G) ⊓ H) y →
       ∃ N ≤ (X + 2) ^ PureShimuraBounds2.A 95 rankBound3, E.PrimePowerOrbitLocalSpec ((A ⊔ B ⊔ G) ⊓ H) N := by
   obtain ⟨c, PP, ⟨hc, R⟩, -, h1⟩ := gatherAt
@@ -38,14 +38,14 @@ theorem sup_inf_level_bound_explicit {rankBound3 : ℕ} (exists_model_with_given
   rw [← Submodule.map_comp, show (castMap2 γ⁻¹).mulVecLin ∘ₗ (castMap2 γ).mulVecLin = LinearMap.id from LinearMap.ext hInvCancel,
     Submodule.map_id] at this
   exact ⟨N, nb.trans (hk _), this⟩
-theorem top_spannedBySmall_one {n : ℕ} : SpannedByBounded (⊤ : ShiftedBaseIndex n) 1 := fun x _ => by
+theorem top_spannedBySmall_one {n : ℕ} : SpannedByBounded (⊤ : RationalSubspace n) 1 := fun x _ => by
   rw [pi_eq_sum_univ' x]
   refine Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨trivial, Pi.single i 1, funext fun j => ?_, fun j => ?_⟩) <;>
     simp only [matrixCentralizer, Pi.single_apply] <;> split_ifs <;> simp
 theorem abs_concat_le {n n' : ℕ} {a : Vec2 n ℤ} {a' : Vec2 n' ℤ} {Y : ℤ} (h : ∀ i, |a i| ≤ Y) (h' : ∀ i, |a' i| ≤ Y) (i) : |hJT a a' i| ≤ Y := by
   obtain ⟨i | i, rfl⟩ := (hIdem4 n n').surjective i <;> rw [concat_apply_equiv]
   exacts [h i, h' i]
-theorem map_compatibility {n X Y : ℕ} {D D' : Datum2} {U : ShiftedBaseIndex n} (f : Vec2 n ℚ →ₗ[ℚ] Vec2 D.n ℚ × Vec2 D'.n ℚ) (h : SpannedByBounded U X) (k : ∀ a : Vec2 n ℤ, (∀ i, |a i| ≤ X) →
+theorem map_compatibility {n X Y : ℕ} {D D' : Datum2} {U : RationalSubspace n} (f : Vec2 n ℚ →ₗ[ℚ] Vec2 D.n ℚ × Vec2 D'.n ℚ) (h : SpannedByBounded U X) (k : ∀ a : Vec2 n ℤ, (∀ i, |a i| ≤ X) →
     ∃ (d : ℚ) (b : Vec2 D.n ℤ) (b' : Vec2 D'.n ℤ), d ≠ 0 ∧ d • f (matrixCentralizer a) = (matrixCentralizer b, matrixCentralizer b') ∧ (∀ i, |b i| ≤ Y) ∧ ∀ i, |b' i| ≤ Y) :
     SpannedByBounded (blockProjectionMatrix (U.map f)) Y := by
   refine Submodule.map_le_iff_le_comap.2 (Submodule.map_le_iff_le_comap.2 (indicator2 h fun a u l => ?_))
@@ -53,9 +53,9 @@ theorem map_compatibility {n X Y : ℕ} {D D' : Datum2} {U : ShiftedBaseIndex n}
   rw [Submodule.mem_comap, ← Submodule.smul_mem_iff _ d0, e]
   exact Submodule.subset_span ⟨⟨_, e ▸ Submodule.smul_mem _ d (Submodule.mem_map_of_mem u), rfl⟩, hJT b b', (castVec_concat b b').symm, abs_concat_le v v'⟩
 theorem cast_zero3 {n : ℕ} : matrixCentralizer (0 : Vec2 n ℤ) = 0 := funext fun _ => Int.cast_zero
-theorem nonarchimedean_row_spans {R : ℕ} {D D' : Datum2} (s : PureShimuraBounds2.isBoundedDatum D R) {α : Matrix (Fin D'.n) (Fin D.n) ℚ} (q : PureShimuraBounds2.ReducedFourVertexData R α) {T : ShiftedBaseIndex D'.n} (t : SpannedByBounded T (PureShimuraBounds2.A 9 R)) :
-    SpannedByBounded (blockProjectionMatrix α.mulVecLin.graph) (PureShimuraBounds2.A 40 R) ∧ SpannedByBounded (blockProjectionMatrix ((⊥ : ShiftedBaseIndex D.n).prod T)) (PureShimuraBounds2.A 40 R) ∧
-      SpannedByBounded (blockProjectionMatrix ((D.lieCenter (LinearMap.ker α.mulVecLin)).prod (⊥ : ShiftedBaseIndex D'.n))) (PureShimuraBounds2.A 40 R) := by
+theorem nonarchimedean_row_spans {R : ℕ} {D D' : Datum2} (s : PureShimuraBounds2.isBoundedDatum D R) {α : Matrix (Fin D'.n) (Fin D.n) ℚ} (q : PureShimuraBounds2.ReducedFourVertexData R α) {T : RationalSubspace D'.n} (t : SpannedByBounded T (PureShimuraBounds2.A 9 R)) :
+    SpannedByBounded (blockProjectionMatrix α.mulVecLin.graph) (PureShimuraBounds2.A 40 R) ∧ SpannedByBounded (blockProjectionMatrix ((⊥ : RationalSubspace D.n).prod T)) (PureShimuraBounds2.A 40 R) ∧
+      SpannedByBounded (blockProjectionMatrix ((D.lieCenter (LinearMap.ker α.mulVecLin)).prod (⊥ : RationalSubspace D'.n))) (PureShimuraBounds2.A 40 R) := by
   have exists_model_with_given_periods := s.1
   choose β b1 b2 using fun i j => PureShimuraBounds2.Ackermann2.exists_bounded_int_eq_factorial_mul (q i j)
   have hFactNe : (R.factorial : ℚ) ≠ 0 := Nat.cast_ne_zero.2 R.factorial_ne_zero
@@ -70,7 +70,7 @@ theorem nonarchimedean_row_spans {R : ℕ} {D D' : Datum2} (s : PureShimuraBound
   refine ⟨map_compatibility _ top_spannedBySmall_one fun x l => ⟨_, (R.factorial : ℤ) • x, fun i => x ⬝ᵥ β i, hFactNe, ?_, fun i => ?_, fun i =>
     (rowSchedule l (b2 i)).trans (Int.ofNat_le.2 (by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift exists_model_with_given_periods (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.segmentProfile exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.scale2 exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.toPoint2 exists_model_with_given_periods))⟩, map_compatibility _ t fun x l => ⟨1, 0, x, one_ne_zero, by rw [one_smul, cast_zero3]; rfl,
       by simp, fun i => (l i).trans (Int.ofNat_le.2 (PureShimuraBounds2.Setup6.up le_rfl))⟩, map_compatibility _ ((ha _ _ (hc _ _ ⟨Set.range β, Set.forall_mem_range.2 b2,
-        fun x => ?_⟩)).2 ⊥ (show (⊥ : ShiftedBaseIndex D.n) ≤ _ from bot_le)).2 fun x l => ⟨1, x, 0, one_ne_zero, by rw [one_smul, cast_zero3]; rfl,
+        fun x => ?_⟩)).2 ⊥ (show (⊥ : RationalSubspace D.n) ≤ _ from bot_le)).2 fun x l => ⟨1, x, 0, one_ne_zero, by rw [one_smul, cast_zero3]; rfl,
           fun i => (l i).trans (Int.ofNat_le.2 (by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift exists_model_with_given_periods (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.segmentProfile exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.scale2 exists_model_with_given_periods | apply PureShimuraBounds2.Setup6.toPoint2 exists_model_with_given_periods)), by simp⟩⟩
   · exact Prod.ext (funext fun i => by simp [matrixCentralizer]) (funext fun i => (e (matrixCentralizer x) i).symm.trans (by simp [matrixCentralizer, dotProduct]))
   · rw [Pi.smul_apply, smul_eq_mul, abs_mul, Nat.abs_cast]
@@ -96,8 +96,8 @@ theorem compatibleLift_of_productBound (lv : F.CanonicalHeights2) (map_arithmeti
   let K := LinearMap.ker α.mulVecLin
   have hXGood : ∀ y ∈ D.X, D.IsAdmissibleExtension (D.lieCenter K) y := fun y h => ⟨h, lieCenter_isSub, mem_center_span_of_ad_eq_zero fun x hx => ignoreExtra.ker x hx y h⟩
   have no : ∀ y ∈ D.X, (prodDatum D D').TorsionMatrixCompatibility (blockProjectionMatrix α.mulVecLin.graph) (hJT y (realMatrix α *ᵥ y + z)) ∧
-      (prodDatum D D').TorsionMatrixCompatibility (blockProjectionMatrix ((⊥ : ShiftedBaseIndex D.n).prod T)) (hJT y (realMatrix α *ᵥ y + z)) ∧
-      (prodDatum D D').TorsionMatrixCompatibility (blockProjectionMatrix ((D.lieCenter K).prod (⊥ : ShiftedBaseIndex D'.n))) (hJT y (realMatrix α *ᵥ y + z)) := fun y h => by
+      (prodDatum D D').TorsionMatrixCompatibility (blockProjectionMatrix ((⊥ : RationalSubspace D.n).prod T)) (hJT y (realMatrix α *ᵥ y + z)) ∧
+      (prodDatum D D').TorsionMatrixCompatibility (blockProjectionMatrix ((D.lieCenter K).prod (⊥ : RationalSubspace D'.n))) (hJT y (realMatrix α *ᵥ y + z)) := fun y h => by
     have h' := ignoreExtra.mem y h
     refine ⟨compat_product_of_stable h h' (fun p a q b => ?_) fun q b φ => ?_, compat_prod_of_compat (PrimeFiltrationFamily.bot_compatible h) (compat_iff.2 ⟨h', fun t a t' b => ?_,
       fun t a φ => ?_⟩), compat_prod_of_compat (compatible_of_admissible (hXGood y h)) (PrimeFiltrationFamily.bot_compatible h')⟩
@@ -132,7 +132,7 @@ theorem compatibleLift_of_productBound (lv : F.CanonicalHeights2) (map_arithmeti
       exact Submodule.mem_sup_left (show α *ᵥ _ ∈ V from e ▸ a1.2.1 u a u' a')⟩,
     mem_real_span_iff_rho_add_central.2 fun φ => ⟨mem_real_span_iff_rho_add_central.1 (hXGood y h).2.2 φ, show α *ᵥ _ ∈ V ⊔ T from eq_sub_of_add_eq (hPhiAffine φ y).symm ▸
       sub_mem (Submodule.mem_sup_left (mem_real_span_iff_rho_add_central.1 a1.2.2 φ)) (Submodule.mem_sup_right (hPartnerMem φ))⟩⟩
-  have e : (blockProjectionMatrix α.mulVecLin.graph ⊔ blockProjectionMatrix ((⊥ : ShiftedBaseIndex D.n).prod V) ⊔ blockProjectionMatrix ((⊥ : ShiftedBaseIndex D.n).prod T)) ⊓ blockProjectionMatrix ((D.lieCenter K).prod ⊥) =
+  have e : (blockProjectionMatrix α.mulVecLin.graph ⊔ blockProjectionMatrix ((⊥ : RationalSubspace D.n).prod V) ⊔ blockProjectionMatrix ((⊥ : RationalSubspace D.n).prod T)) ⊓ blockProjectionMatrix ((D.lieCenter K).prod ⊥) =
       blockProjectionMatrix (U.prod ⊥) := by
     rw [blockProjection_sup, blockProjection_sup, blockProjection_inf]
     refine congrArg blockProjectionMatrix (Submodule.ext fun p => ⟨fun ⟨a, b⟩ => ⟨⟨b.1, ?_⟩, b.2⟩, fun ⟨a, b⟩ => ⟨?_, a.1, b⟩⟩)
@@ -188,7 +188,7 @@ theorem kernelLevel_proof : PureShimuraBounds2.Ackermann2.kernelLevelFromProduct
   replace sz := PureShimuraBounds2.Ackermann2.bounded_coords_mono3 sz (l _)
   replace sα := PureShimuraBounds2.Ackermann2.matrix_height_bound_mono2 sα (l _)
   have exists_singleton_norm_lower_bound : PureShimuraBounds2.logT 3 (F (F R)) := ⟨three_pos, dvd_rfl, le_trans (by decide) s.1⟩
-  have exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 (F (F (F R))) := s.1.trans (l _)
+  have exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 (F (F (F R))) := s.1.trans (l _)
   have hb := dg D D' _ _ α z _ exists_model_with_given_periods (nm.nm D 3 _ s exists_singleton_norm_lower_bound).r (nm.nm D' 3 _ s' exists_singleton_norm_lower_bound).r (nm.nm D' 3 _ s' exists_singleton_norm_lower_bound).ζ ignoreExtra.mem
     (nm.inducedMap D D' α z 3 3 _ s s' exists_singleton_norm_lower_bound exists_singleton_norm_lower_bound sα sz ⟨ignoreExtra.lie, ignoreExtra.lieCenter, ignoreExtra.mem⟩)
   obtain ⟨c, _, hc⟩ := hDescentInput D D' α z _ (PureShimuraBounds2.Ackermann2.bounded_datum_mono4 s (l _)) (PureShimuraBounds2.Ackermann2.bounded_datum_mono4 s' (l _)) (PureShimuraBounds2.Ackermann2.matrix_height_bound_mono2 sα (l _)) (PureShimuraBounds2.Ackermann2.bounded_coords_mono3 sz (l _)) ignoreExtra (re _ _ _ sp le_rfl)
@@ -225,11 +225,11 @@ attribute [local irreducible] PureShimuraBounds2.A GrowthBounds.E
 theorem symplecticGrowth_zero_of_hom {D D' : Datum2} {α} (h : D.Hom D' α) : PureShimuraBounds2.SymplecticGrowth D D' α 0 :=
   have l : D'.partner 0 ≤ ⊥ := sInf_le ⟨(PrimeFiltrationFamily.bot_compatible (mem_connectedComponentIn D'.mem)).2.1, zero_mem _⟩
   ⟨h.1, ⟨by rw [ad_zero, Matrix.zero_mul], shift_derivation_eq_bot_iff.2 (l.trans bot_le)⟩, fun y hy => by rw [add_zero]; exact h.2 y hy⟩
-theorem hasBoundedCoords_zero {n R : ℕ} (b : PureShimuraBounds2.ContainsSpecialLinear2 R) : PureShimuraBounds2.hasBoundedCoords ℝ R (0 : Vec2 n ℝ) := fun _ => PureShimuraBounds2.AlgebraicHeight.bounded_zero3 (le_trans (by decide) b)
+theorem hasBoundedCoords_zero {n R : ℕ} (b : PureShimuraBounds2.ScaleAtLeast65536 R) : PureShimuraBounds2.hasBoundedCoords ℝ R (0 : Vec2 n ℝ) := fun _ => PureShimuraBounds2.AlgebraicHeight.bounded_zero3 (le_trans (by decide) b)
 theorem homogeneous_trans : PureShimuraBounds2.Ackermann2.homomorphismBoundFromThetaPairs := by
   intro dg F S g nm D D' α R s s' q h
   have exists_singleton_norm_lower_bound : PureShimuraBounds2.logT 3 R := ⟨three_pos, dvd_rfl, le_trans (by decide) s.1⟩
-  have exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 (F R) := s.1.trans (PureShimuraBounds2.Ackermann2.le_apply_of_ground_relation g _)
+  have exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 (F R) := s.1.trans (PureShimuraBounds2.Ackermann2.le_apply_of_ground_relation g _)
   have hc := dg D D' _ _ α 0 _ exists_model_with_given_periods (nm.nm D 3 _ s exists_singleton_norm_lower_bound).r (nm.nm D' 3 _ s' exists_singleton_norm_lower_bound).r (nm.nm D' 3 _ s' exists_singleton_norm_lower_bound).ζ (symplecticGrowth_zero_of_hom h).mem
     (nm.inducedMap D D' α 0 3 3 _ s s' exists_singleton_norm_lower_bound exists_singleton_norm_lower_bound q (hasBoundedCoords_zero s.1) (symplecticGrowth_zero_of_hom h))
   have o : PureShimuraBounds2.A 20 (F R) + 1 ≤ PureShimuraBounds2.hxPolar F R := PureShimuraBounds2.Ackermann2.outputMatrix g (i := 1) (PureShimuraBounds2.Setup6.ad exists_model_with_given_periods (j := 20) le_rfl (PureShimuraBounds2.Setup6.constantLift exists_model_with_given_periods (a := 1) (by decide)))

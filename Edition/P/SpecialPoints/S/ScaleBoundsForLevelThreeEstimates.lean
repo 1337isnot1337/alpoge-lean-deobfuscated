@@ -15,7 +15,7 @@ namespace PureShimuraBounds2.U
 open PureShimura2 PureShimura2.HasLocalProductExpansion PureShimura2.BoundedEquationFamily MvPolynomial Set PureShimuraBounds2.K
 open GrowthBounds (IsCutOutByHomogeneousEquations)
 
-theorem scale_twenty_le_ack_six {R : ℕ} (b : ContainsSpecialLinear2 R) : (ackScale 0 b).affineLineGrading 20 ≤ A 1 R := by
+theorem scale_twenty_le_ack_six {R : ℕ} (b : ScaleAtLeast65536 R) : (ackScale 0 b).affineLineGrading 20 ≤ A 1 R := by
   have k : ∀ j, (ackScale 0 b).affineLineGrading j ≤ ack 5 (R + j) := fun j => j.rec (lt_ack_right _ _).le fun j i =>
     ((ackScale 0 b).succ_of_scale_by_q j).trans_le ((ack_mono_right 4 i).trans_eq (ack_succ_succ 4 _).symm)
   obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le' (show 19 ≤ R from le_trans (by decide) b)
@@ -44,7 +44,7 @@ theorem combine_level_three_scale_bounds (v : Environment) (ch : PeriodCoordinat
       obtain ⟨H, r⟩ := d1 x (e.le s).1
       exact (p2 x (e.le s).1).symm.trans (pow_eq_zero_iff hBsMid.ne' |>.2 ((a x H r).symm.trans
         (mul_eq_zero_of_left ((e.le s).2 f i H r) _)))⟩⟩
-  have g' : ContainsSpecialLinear2 (c δ + b) := g.trans le_add_self
+  have g' : ScaleAtLeast65536 (c δ + b) := g.trans le_add_self
   have : levelPowerOperator (ackScale 0 g') k 0 := ⟨hAdjointPairs.trans le_add_self⟩
   have : levelPowerOperator (ackScale 0 g') (C.r 3) 0 := ⟨N.r.trans le_add_self⟩
   have : levelPowerOperator (ackScale 0 g') (c δ) 0 := ⟨le_self_add⟩

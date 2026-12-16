@@ -95,7 +95,7 @@ theorem reduction_main2 (u1 : hNeg) : ChartVariationFromInputs := by
     exact ⟨(hA _ i j).trans (mul_le_mul (by linarith) b (by positivity) (by positivity)),
       (hB _ i j).trans (mul_le_mul (by linarith) b (by positivity) (by positivity))⟩
 
-variable {D : Datum2} {U : ShiftedBaseIndex D.n} {x y : Vec2 D.n ℝ}
+variable {D : Datum2} {U : RationalSubspace D.n} {x y : Vec2 D.n ℝ}
 
 lemma commutator_mem_of_invariant (h : ∀ u ∈ U, ad D.L ℝ y *ᵥ countable_algebraicClosure_rat u ∈ project2 U) : ∀ u ∈ project2 U, ad D.L ℝ y *ᵥ u ∈ project2 U := fun _ hu =>
   (Submodule.span_le (p := (project2 U).comap (ad D.L ℝ y).mulVecLin)).2 (by rintro _ ⟨u, hu, rfl⟩; exact h u hu) hu

@@ -29,7 +29,7 @@ theorem isLinearApproach_reindex_of_bounded (pl : BoundedSplitPrimeForPairs) {k 
     (e : (v.ν q)⁻¹ * (r * (v.ν q)⁻¹) ≤ R) (hSizeBound8 : 1 ≤ R) : Control (padicVal l) R (shiftedCoordEval l A) :=
   isLinearApproach_mono2 ⟨composeLeft b pl v realZero fun σ => ⟨_, retract_map_padic_intertwine b h.2 v σ, map_sub_one4 _ σ ▸ (a σ).1⟩,
     composeLeft b pl v realZero fun σ => ⟨_, retract_map_padic_intertwine b (embed_inv_eq_inv_embed b h) v σ, map_sub_one4 _ σ ▸ (a σ).2⟩⟩ (max_le e hSizeBound8)
-theorem mem_Q_and_fixes_base_point (arithmetic_group_properties_hold : arithmeticGroupFacts) (e : ε ∈ lieCenter D.L ℂ) {k : GL (Fin D.n) ℂ} (g : k ∈ G D.L ℂ) (h : b.Upper A k.1) {𝔱 : ShiftedBaseIndex D.n} {x : Vec2 D.n ℝ}
+theorem mem_Q_and_fixes_base_point (arithmetic_group_properties_hold : arithmeticGroupFacts) (e : ε ∈ lieCenter D.L ℂ) {k : GL (Fin D.n) ℂ} (g : k ∈ G D.L ℂ) (h : b.Upper A k.1) {𝔱 : RationalSubspace D.n} {x : Vec2 D.n ℝ}
     (a : D.IsAdmissibleExtension 𝔱 x) (f : ∀ s ∈ degreeBlock 𝔱, k.1 *ᵥ s = s) : A ∈ Q D₁ ∧ reindexRat A.1 (reindexRat (height_mul2 ℚ b.ι) x) = reindexRat (height_mul2 ℚ b.ι) x := by
   have : reindexRat A.1 (reindexRat (height_mul2 ℚ b.ι) x) = reindexRat (height_mul2 ℚ b.ι) x := by
     change realMatrix _ *ᵥ realMatrix _ *ᵥ _ = realMatrix _ *ᵥ _

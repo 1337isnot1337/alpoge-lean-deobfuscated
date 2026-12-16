@@ -19,7 +19,7 @@ open PureShimura2.LatticeModel.A hiding coe_add_le_add2
 open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
 open Transfer4 (queryKey)
 open MvPolynomial (eval aeval vanishingIdeal)
-variable {D : Datum2} {C : D.ThetaFamilyData} {p d N : ℕ} {β : SquareMatrix D.n ℚ} {U : ShiftedBaseIndex D.n} {y : Vec2 D.n ℝ}
+variable {D : Datum2} {C : D.ThetaFamilyData} {p d N : ℕ} {β : SquareMatrix D.n ℚ} {U : RationalSubspace D.n} {y : Vec2 D.n ℝ}
 
 theorem domainActionMatrix {n : ℕ} (B : SquareMatrix n ℤ) (a : Vec2 n ℤ) : queryKey B *ᵥ matrixCentralizer a = matrixCentralizer (B *ᵥ a) := funext fun i => ((Int.castRingHom ℚ).map_mulVec B a i).symm
 theorem den [Fact p.Prime] (h3 : 3 < p) {v} (h : D.IsCellProjection U N v) (u : IsBoundedIsogeny D D d β) (c : d.Coprime p) {η} (g : η ∈ LinearGroup D p)

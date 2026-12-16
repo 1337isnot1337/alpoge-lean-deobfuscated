@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.periodMatrix3
 open Siegel2 Matrix MvPolynomial ZilberPink3
-open GrowthBounds (ContainsSpecialLinear2 E IsCutOutByHomogeneousEquations CoordDual Le le_E_succ_of_Le le_E_one_of_Le le_E E_mono_index E_comp)
+open GrowthBounds (ScaleAtLeast65536 E IsCutOutByHomogeneousEquations CoordDual Le le_E_succ_of_Le le_E_one_of_Le le_E E_mono_index E_comp)
 open Siegel2.FrobeniusProjectiveFiltration (HasPermutationExpansion)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
@@ -81,7 +81,7 @@ theorem theta_const_pow_eq_one {M : ℕ} (hM : 0 < M) : Special2.seq2 M ^ (8 * M
   exact Complex.exp_two_pi_mul_I
 def intStep {α₀ α β : Type} {j M : ℕ} (c : PreservesUpper g r M) (a₀ : α₀ → ℂ) (a : α → ℂ) (b : β → ℂ) (p : Fin j → CoordinateFamily (g + r)) :
     (α₀ ⊕ α) ⊕ β ⊕ Fin j × PreservesUpper g r M → ℂ := Sum.elim (Sum.elim a₀ a) (Sum.elim b fun x => F.embed2 (co M) c (p x.1) x.2)
-theorem exists_lift_preserving_relations (hRelation3 : BoundedRelationPrimeExtension) (hStepAux5 : F.GenericPointOverCountable) {α₀ α β : Type} [Fintype α₀] [Fintype α] [Fintype β] {R j M : ℕ} (hRBound19 : GrowthBounds.ContainsSpecialLinear2 R)
+theorem exists_lift_preserving_relations (hRelation3 : BoundedRelationPrimeExtension) (hStepAux5 : F.GenericPointOverCountable) {α₀ α β : Type} [Fintype α₀] [Fintype α] [Fintype β] {R j M : ℕ} (hRBound19 : GrowthBounds.ScaleAtLeast65536 R)
     (hM : 0 < M) (blockSumEmbedding : ThetaFamilyStructure g r M (admissibleFamilies g M)) (eq : hasEliminationPolynomials g r M R) (c0 : 8 * M ^ 2 ≤ R) (c1 : Fintype.card (α₀ ⊕ α) ≤ R)
     (c2 : Fintype.card β + j * Fintype.card (PreservesUpper g r M) + 1 ≤ R) (K : Subfield ℂ) [Countable K] [IsAlgClosed K]
     (c : PreservesUpper g r M) (a₀ : α₀ → ℂ) (a : α → ℂ) (b : β → ℂ) {p : Fin j → CoordinateFamily (g + r)}

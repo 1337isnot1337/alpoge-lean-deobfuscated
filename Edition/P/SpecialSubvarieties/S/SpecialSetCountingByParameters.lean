@@ -24,7 +24,7 @@ def IsAdmissiblePoint2 (b : ℕ) (p : B.P r) : Prop := ZilberPink3.JordanSl2Deco
 def complexDimension2 (l : B.L r) : Set (B.P r) := {z | IsAdmissibleExtension l z}
 theorem admissible_locus_subset {l : B.L r} : complexDimension2 l ⊆ B.X r := fun _ h => MixedShimura3.L.mem_domain_of_paired_point h.1.1 h.2.1
 
-theorem consequence_of_common_and_shared {D : Datum2} {U : ShiftedBaseIndex D.n} {y v} (o : D.TorsionMatrixCompatibility U y) (h : D.IsCellProjection U N v) :
+theorem consequence_of_common_and_shared {D : Datum2} {U : RationalSubspace D.n} {y v} (o : D.TorsionMatrixCompatibility U y) (h : D.IsCellProjection U N v) :
     LinearMap.range (v.map (Int.cast : ℤ → ℚ)).mulVecLin = U := by
   have m : ∀ a, v.map (Int.cast : ℤ → ℚ) *ᵥ a ∈ U := PrimeFiltrationFamily.mem_of_forall_int_mem (W := U.comap (v.map (Int.cast : ℤ → ℚ)).mulVecLin)
     fun a => by rw [Submodule.mem_comap, mulVecLin_apply, ← PrimeFiltrationFamily.int_cast_mulVec_rat]; exact (h.2 a).1

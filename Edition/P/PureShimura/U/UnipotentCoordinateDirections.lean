@@ -112,7 +112,7 @@ theorem exists_periodic_growth_bound (j : Fin a.m) : ∃ C : ℝ, 0 ≤ C ∧ Pe
     simp only [(c.bij.2 x hx).2.1] at this
     exact this
 
-theorem exists_uniform_bound8 (s : isIrreducibleDatum D) (b : ContainsSpecialLinear2 D) (inducedMap : H.HasGradingProjectors a) : ∃ S : ℝ, ∀ x ∈ a.K, ∀ t : Fin a.m → ℝ, (∀ j, 0 ≤ t j) →
+theorem exists_uniform_bound8 (s : isIrreducibleDatum D) (b : HasNonscalarAdjointCommutant D) (inducedMap : H.HasGradingProjectors a) : ∃ S : ℝ, ∀ x ∈ a.K, ∀ t : Fin a.m → ℝ, (∀ j, 0 ≤ t j) →
     ‖val ψ k x (a.coordVal fun j => I * t j)‖ ≤ S := by
   choose C C0 d using exists_periodic_growth_bound a cn c P0 hψ hf hg hIndependent3 ignoreExtra size2 e n0
   replace d := fun j => (d j).mono (Finset.single_le_sum (fun j _ => C0 j) (Finset.mem_univ j))

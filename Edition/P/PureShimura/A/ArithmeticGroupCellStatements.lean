@@ -105,9 +105,9 @@ def ResiduePowerLifting : Prop := ForAllLatticeBases fun {D D₁ F ε _} b => (�
 
 structure Support2 (D D' : Datum2) where
   (y x x' : Vec2 D.n ℝ)
-  (U 𝔱 tPrime : ShiftedBaseIndex D.n)
+  (U 𝔱 tPrime : RationalSubspace D.n)
   t : Vec2 D.n ℤ
-  U' : ShiftedBaseIndex D'.n
+  U' : RationalSubspace D'.n
   β : SymplecticGrowth D D'
   e : SquareMatrix D.n ℂ
   e' : SquareMatrix D'.n ℂ

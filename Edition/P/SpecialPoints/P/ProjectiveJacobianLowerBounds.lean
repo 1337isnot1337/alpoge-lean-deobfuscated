@@ -86,7 +86,7 @@ def HasLocalLipschitzCoords {κ : Type} (V : (κ → ℂ) → Prop) (T : Finset 
     p.2 * δ ≤ 1 → (∀ i, ‖v i - u i‖ ≤ δ) → (∀ i, ‖v' i - u i‖ ≤ δ) → 0 ≤ ε → (∀ a, ‖v (I a) - v' (I a)‖ ≤ ε) → ∀ i, ‖v i - v' i‖ ≤ p.2 * ε
 set_option synthInstance.maxSize 20000 in
 set_option synthInstance.maxHeartbeats 400000 in
-theorem local_injectivity_definable (adjugateTracePairing : K.realEquivalenceExtension) {R r N : ℕ} (b : ContainsSpecialLinear2 R) (l : r ≤ R) {S : (Fin r → ℂ) × (Fin r → ℂ) → Prop} (h : coeffBound2 R S) (i₀ : Fin r) (T : Finset (Fin r)) :
+theorem local_injectivity_definable (adjugateTracePairing : K.realEquivalenceExtension) {R r N : ℕ} (b : ScaleAtLeast65536 R) (l : r ≤ R) {S : (Fin r → ℂ) × (Fin r → ℂ) → Prop} (h : coeffBound2 R S) (i₀ : Fin r) (T : Finset (Fin r)) :
     PointedDifferentialAlgebra (A 40 R) (HasLocalLipschitzCoords (fun u => u i₀ = 1 ∧ S (u, u)) T N) := by
   have := adjugateTracePairing.hcLe3 b
   have : K.levelPowerOperator (K.hcLe3 b) r 0 := ⟨l⟩
@@ -290,7 +290,7 @@ theorem base_scale_input (hFinMod : FunctionalTranscendence.DefiningMatrixHeight
     (K.smallCols.topPath (s := K.hcLe3 B)).al (squareZeroMap basisChange_one)
   rw [show (fun y => (S.C D).θ 3 (realMatrix (1 : SquareMatrix D.n ℚ) *ᵥ y + 0)) = (S.C D).θ 3 from
     funext fun y => congrArg _ ((add_zero _).trans (modularAction_one2 y))] at inducedMap
-  have hFBound : ContainsSpecialLinear2 (F R) := (bounded_datum_iterate g sd 1).1
+  have hFBound : ScaleAtLeast65536 (F R) := (bounded_datum_iterate g sd 1).1
   have : K.levelPowerOperator (K.scaleOfGrowthBound g B) ((S.C D).r 3) 1 := ⟨hNmBound.r⟩
   have : K.levelPowerOperator (K.scaleOfGrowthBound g B) c.N 0 := ⟨le_trans (by
     simpa using LinearMap.finrank_le_finrank_of_injective (f := c.B.mulVecLin) c.op.2.2.2.1) sd.2.1.1⟩

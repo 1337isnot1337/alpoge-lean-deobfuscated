@@ -11,7 +11,7 @@ noncomputable section
 namespace PureShimura2.hasTranslationInvariantSize
 open Matrix Polynomial
 
-theorem torsion_rigidity_chain (D : Datum2) (𝔱 : ShiftedBaseIndex D.n) (x : Vec2 D.n ℝ) (hmax : LatticeModel.isAdmissibleTorusPoint D 𝔱 x) (IsAdmissibleVector : Vec2 D.n ℚ → Prop) (AdmissibleSubspaceSequence : SquareMatrix D.n ℚ → Prop) (h1 : AdmissibleSubspaceSequence 1)
+theorem torsion_rigidity_chain (D : Datum2) (𝔱 : RationalSubspace D.n) (x : Vec2 D.n ℝ) (hmax : LatticeModel.isAdmissibleTorusPoint D 𝔱 x) (IsAdmissibleVector : Vec2 D.n ℚ → Prop) (AdmissibleSubspaceSequence : SquareMatrix D.n ℚ → Prop) (h1 : AdmissibleSubspaceSequence 1)
     (hS : ∀ (ι : Type) (V : Finset ι) (g : ι → 𝔱 →ₗ[ℚ] ℂ), V.card ≤ D.n * D.n + D.n → (∀ v ∈ V, LinearMap.ker (g v) ≠ ⊤) →
       ∃ a : 𝔱, IsAdmissibleVector a ∧ ∀ v ∈ V, g v a ≠ 0)
     (hT : ∀ a, IsAdmissibleVector a → ∃ P : ℚ[X], AdmissibleSubspaceSequence (aeval (ad D.L ℚ a) P) ∧ Set.InjOn (aeval · P) (mem_roots_map_of_eval_eq_zero (ad D.L ℚ a)) ∧ ∀ b ∈ mem_roots_map_of_eval_eq_zero (ad D.L ℚ a),

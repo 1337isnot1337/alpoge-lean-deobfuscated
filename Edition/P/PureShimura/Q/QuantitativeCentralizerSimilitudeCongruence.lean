@@ -36,7 +36,7 @@ theorem centralizer_similitude_congr_quantitative {F : ℕ → ℕ} (g : PureShi
     refine (Commute.sum_right _ _ _ fun γ m => ?_).smul_right _
     rw [map_zsmul]
     exact (h _ ⟨_, ⟨γ, (q γ m).1, pow_one _⟩, rfl⟩).smul_right _
-  have c2 := PureShimuraBounds2.M.natAbs_det_le_of_entry_bound g (show PureShimuraBounds2.ContainsSpecialLinear2 (F R) from ch.1.trans ch.2.1) (sd.2.1.1.trans ch.2.1) (E := killingMatrix2 D.L ℤ) (PureShimuraBounds2.M.abs_trace_mul_le g sd)
+  have c2 := PureShimuraBounds2.M.natAbs_det_le_of_entry_bound g (show PureShimuraBounds2.ScaleAtLeast65536 (F R) from ch.1.trans ch.2.1) (sd.2.1.1.trans ch.2.1) (E := killingMatrix2 D.L ℤ) (PureShimuraBounds2.M.abs_trace_mul_le g sd)
   replace c2 : ((killingMatrix2 D.L ℤ).det * c).natAbs ≤ PureShimuraBounds2.hxPolar F R := (Int.natAbs_mul _ _).trans_le ((g.mul (F (F (F R))) c2).trans (by omega))
   have κ : ∀ (A : Type) [CommRing A], (killingMatrix2 D.L A).det = ((killingMatrix2 D.L ℤ).det : ℤ) := fun A _ => ((Int.castRingHom A).map_det (killingMatrix2 D.L ℤ)).symm
   replace c0 : (killingMatrix2 D.L ℤ).det * c ≠ 0 := mul_ne_zero (fun z => killing_det_ne_zero (R := ℚ) D.mem (by simp [κ ℚ, z])) c0

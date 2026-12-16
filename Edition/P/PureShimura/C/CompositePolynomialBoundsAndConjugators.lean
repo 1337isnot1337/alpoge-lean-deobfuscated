@@ -19,7 +19,7 @@ open Matrix PureShimura2.LatticeModel PureShimura2.LatticeModel.TriBits PureShim
 open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
 open Lie (isAutomorphismMatrix)
 variable {D : Datum2} {C : D.ThetaFamilyData} {s : TaggedSlotIndex} {E : Frame2 s D} {q c : SquareMatrix s.s.N ℂ} {x y : Vec2 D.n ℝ} {Z a z : Vec2 s.s.N ℂ} {Λ : FiniteGrowthAlgebra.AuxVar2 s.l}
-  {U : ShiftedBaseIndex D.n} {t : Vec2 D.n ℤ} {N M : ℕ} {θ : SquareMatrix D.n ℚ} {K : IntermediateField ℚ ℂ} {g : normProduct.GlobalChartModel C s.s K N} {ξ : g.R →+* ℂ}
+  {U : RationalSubspace D.n} {t : Vec2 D.n ℤ} {N M : ℕ} {θ : SquareMatrix D.n ℚ} {K : IntermediateField ℚ ℂ} {g : normProduct.GlobalChartModel C s.s K N} {ξ : g.R →+* ℂ}
 open W (IsBoundedAlgebraic)
 open AuxiliaryHypothesis (uniformGaloisWitnessDegree_mono add_bound2 bounded_alg_neg bounded_alg_of_bounded_int)
 section

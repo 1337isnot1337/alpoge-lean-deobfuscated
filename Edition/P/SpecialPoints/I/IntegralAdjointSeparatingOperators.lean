@@ -11,7 +11,7 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace PureShimuraBounds2.LatticeExpressionJoinBound.AdjointSeparation
 open PureShimura2 Matrix PureShimura2.LT PureShimura2.LT.A PureShimura2.L Complex Submodule PureShimura2.normProduct.RealRootApproximation PureShimura2.Lattice3.TorusWeightDecomposition
-variable {F G : Sc} {R : ℕ} {D : Datum2} {c : Vec2 D.n ℝ} {𝔱 U : ShiftedBaseIndex D.n}
+variable {F G : Sc} {R : ℕ} {D : Datum2} {c : Vec2 D.n ℝ} {𝔱 U : RationalSubspace D.n}
 open MvPolynomial (C X eval eval_X eval_C)
 
 theorem matrix_eq_of_mulVec_eq_on_basis {n : ℕ} {ι : Type} (e : Module.Basis ι ℂ (Vec2 n ℂ)) {M N : SquareMatrix n ℂ} (h : ∀ i, M *ᵥ e i = N *ᵥ e i) : M = N :=
@@ -23,7 +23,7 @@ theorem row_dotProduct_eq_mulVec {n : ℕ} (p : Fin n) (y : Vec2 n ℂ) (x : Fin
   rw [dotProduct, Fintype.sum_prod_type, Finset.sum_eq_single p (fun u _ d => by simp [row, d]) (by simp)]
   simp [row, ofEntries, mulVec, dotProduct, mul_comm]
 
-theorem logDeriv2 (g : MonotoneWithAckermannLowerBound F) (b : ContainsSpecialLinear2 R) (n : D.n ≤ R) (ρ : ModPFrobenius.firstRadius D 𝔱) (s : ∀ i, IsIrreducibleClosed R (ρ.e i)) : ∃ (ω : SquareMatrix D.n ℤ) (a : Fin ρ.r → ℂ),
+theorem logDeriv2 (g : MonotoneWithAckermannLowerBound F) (b : ScaleAtLeast65536 R) (n : D.n ≤ R) (ρ : ModPFrobenius.firstRadius D 𝔱) (s : ∀ i, IsIrreducibleClosed R (ρ.e i)) : ∃ (ω : SquareMatrix D.n ℤ) (a : Fin ρ.r → ℂ),
     Condition (F^[3] R) ω ∧ Function.Injective a ∧ (∀ x, ω * ad D.L ℤ x = ad D.L ℤ x * ω) ∧ ∀ i, ω.map Int.cast *ᵥ ρ.e i = a i.1 • ρ.e i := by
   classical
   choose q hq using fun σ => Function.ne_iff.1 (ρ.e.ne_zero (σ, 1))

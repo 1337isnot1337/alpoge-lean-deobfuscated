@@ -14,15 +14,15 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.BoundedDatumAssembly
 open PureShimura2 PureShimura2.LinearGroup PureShimura2.LinearGroup.SubmoduleModel Matrix
-open PureShimuraBounds2 (SymplecticGrowth ContainsSpecialLinear2 MonotoneWithAckermannLowerBound coeffBound2)
+open PureShimuraBounds2 (SymplecticGrowth ScaleAtLeast65536 MonotoneWithAckermannLowerBound coeffBound2)
 variable {D D' E E' : Datum2} {e : Fin D.n ⊕ Fin D'.n ≃ Fin E.n}
 theorem product_killing_pairing (h : IsProductDatum e) (x y : Vec2 D.n ℚ) (x' y' : Vec2 D'.n ℚ) :
     prob e x x' ⬝ᵥ killingMatrix2 E.L ℚ *ᵥ prob e y y' = x ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ y + x' ⬝ᵥ killingMatrix2 D'.L ℚ *ᵥ y' := by
   rw [L.killing_eq_trace_ad_mul, L.killing_eq_trace_ad_mul, L.killing_eq_trace_ad_mul, h.1, h.1, block_diag_mul, trace, ← e.sum_comp, Fintype.sum_sum_type]
   simp only [diag_apply, block_diagonal_apply_equiv, fromBlocks_apply₁₁, fromBlocks_apply₂₂, trace]
 theorem exists_separating_subspace {e' : Fin D.n ⊕ Fin E.n ≃ Fin E'.n} (h : IsProductDatum e) (h' : IsProductDatum e') :
-    ∃ U : ShiftedBaseIndex E'.n, E'.Sub U ∧ E'.PrimePowerOrbitLocalSpec U 2 ∧ ∀ a b c, prob e' a (prob e b c) ∈ project2 U ↔ a = b := by
-  obtain ⟨U, m⟩ : ∃ U : ShiftedBaseIndex E'.n, ∀ a b c, prob e' a (prob e b c) ∈ U ↔ a = b :=
+    ∃ U : RationalSubspace E'.n, E'.Sub U ∧ E'.PrimePowerOrbitLocalSpec U 2 ∧ ∀ a b c, prob e' a (prob e b c) ∈ project2 U ↔ a = b := by
+  obtain ⟨U, m⟩ : ∃ U : RationalSubspace E'.n, ∀ a b c, prob e' a (prob e b c) ∈ U ↔ a = b :=
     ⟨LinearMap.eqLocus (LinearMap.funLeft ℚ ℚ fun i => e' (.inl i)) (LinearMap.funLeft ℚ ℚ fun i => e' (.inr (e (.inl i)))), fun a b c => by
       simp only [LinearMap.mem_eqLocus, funext_iff, LinearMap.funLeft_apply, SubmoduleModel.baseChangePointMap_inl, SubmoduleModel.baseChangePointMap_inr]⟩
   have o : ∀ {α : Type} (z : Vec2 E'.n α), ∃ a b c, z = prob e' a (prob e b c) := fun z => by
@@ -52,12 +52,12 @@ theorem equivariant_of_intertwining {α : Matrix (Fin D'.n) (Fin D.n) ℚ} (h : 
   refine ⟨h, ⟨by simp [ad], Submodule.span_eq_bot.2 fun _ ⟨_, _, x, u, o⟩ => ?_⟩, k⟩
   have b : D'.Sub ⊥ := fun _ _ b hb => by rw [(Submodule.mem_bot ℚ).1 hb, mulVec_zero]; exact zero_mem _
   rw [o, (Submodule.mem_bot ℚ).1 ((sInf_le ⟨b, zero_mem _⟩ : D'.partner 0 ≤ ⊥) u), mulVec_zero]
-theorem indicator_rat_height_bound {R : ℕ} (b : ContainsSpecialLinear2 R) (p : Prop) [Decidable p] : PureShimuraBounds2.flagWeightsSatisfy R (if p then 1 else 0 : ℚ) := by
+theorem indicator_rat_height_bound {R : ℕ} (b : ScaleAtLeast65536 R) (p : Prop) [Decidable p] : PureShimuraBounds2.flagWeightsSatisfy R (if p then 1 else 0 : ℚ) := by
   have : 1 ≤ R := le_trans (by decide) b
   split_ifs
   exacts [by simpa using PureShimuraBounds2.AlgebraicHeight.of_int_cast_abs_le (K := ℚ) (c := 1) (by simpa using this) this, PureShimuraBounds2.AlgebraicHeight.bounded_zero3 this]
 theorem realMatrix_one_mulVec (y : Vec2 D.n ℝ) : realMatrix (1 : SquareMatrix D.n ℚ) *ᵥ y + 0 = y := by simp [realMatrix]
-theorem exists_bounded_second_projection (h : IsProductDatum e) : ∃ α : Matrix (Fin D'.n) (Fin E.n) ℚ, SymplecticGrowth E D' α 0 ∧ (∀ R, ContainsSpecialLinear2 R → PureShimuraBounds2.ReducedFourVertexData R α) ∧
+theorem exists_bounded_second_projection (h : IsProductDatum e) : ∃ α : Matrix (Fin D'.n) (Fin E.n) ℚ, SymplecticGrowth E D' α 0 ∧ (∀ R, ScaleAtLeast65536 R → PureShimuraBounds2.ReducedFourVertexData R α) ∧
     ∀ x x', realMatrix α *ᵥ prob e x x' + 0 = x' := by
   obtain ⟨α, a⟩ : ∃ α : Matrix (Fin D'.n) (Fin E.n) ℚ, ∀ i j, α i j = if e (.inr i) = j then 1 else 0 := ⟨of _, fun _ _ => rfl⟩
   have k : ∀ x x', α *ᵥ prob e x x' = x' := fun x x' => funext fun i => by simp [a, mulVec, dotProduct, SubmoduleModel.baseChangePointMap_inr]
@@ -73,7 +73,7 @@ theorem exists_bounded_second_projection (h : IsProductDatum e) : ∃ α : Matri
 open PureShimuraBounds2.K
 set_option synthInstance.maxSize 9999
 set_option synthInstance.maxHeartbeats 200000
-variable {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {R : ℕ} (b : ContainsSpecialLinear2 R) {κ ι a c d : Type} [Fintype κ] [Fintype ι] [Fintype a] [Fintype c] [Fintype d]
+variable {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {R : ℕ} (b : ScaleAtLeast65536 R) {κ ι a c d : Type} [Fintype κ] [Fintype ι] [Fintype a] [Fintype c] [Fintype d]
 include g b
 theorem complex_bound_monomial_product_image (n1 : Fintype.card κ ≤ R) (neg_one_zpow_mul_self3 : Fintype.card ι ≤ R) (hSubLe7 : Fintype.card a ≤ R) (hPeriod2 : Fintype.card c ≤ R) (hPeriod3 : Fintype.card d ≤ R)
     (α : ι → κ →₀ ℕ) (n : ∀ i k, α i k ≤ R) {H : (κ × d → ℂ) → Prop} {G : (d → ℂ) × (a → ℂ) → Prop} {G' : (d → ℂ) × (c → ℂ) → Prop}

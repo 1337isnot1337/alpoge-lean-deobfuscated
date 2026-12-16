@@ -55,7 +55,7 @@ theorem iterate_le_ack_five {R x : ℕ} (h : R ≤ ack 5 x) (k : ℕ) : E k R �
     refine (tower_le_ack_four3 _ _).trans (ack_le_ack le_rfl (le_trans ?_ (ack_le_ack (show 2 ≤ 4 by norm_num) ih)))
     rw [ack_two]; omega
 
-theorem tower_combined_bound_le (n : ℕ) {x b₁ b₂ δ e : ℕ} (boxFinset : ContainsSpecialLinear2 x) (x1 : b₁ ≤ x) (scaled_C_zero_add_beta_le_C_zero_aux : b₂ ≤ x) (hDeltaLe22 : δ ≤ x) (hELe15 : e ≤ x) :
+theorem tower_combined_bound_le (n : ℕ) {x b₁ b₂ δ e : ℕ} (boxFinset : ScaleAtLeast65536 x) (x1 : b₁ ≤ x) (scaled_C_zero_add_beta_le_C_zero_aux : b₂ ≤ x) (hDeltaLe22 : δ ≤ x) (hELe15 : e ≤ x) :
     (slotDegree 3 b₁ * (slotDegree (n + 27) (δ + 1 + 16 * b₁ * e + b₂) + 1)) ^ 8 ≤ slotDegree (n + 40) x := by
   have hSlotDegreeLe : slotDegree 3 b₁ ≤ slotDegree (n + 31) x := (tower_mono_base 3 x1).trans (tower_mono_height (by omega) x)
   have y2 : slotDegree (n + 27) (δ + 1 + 16 * b₁ * e + b₂) ≤ slotDegree (n + 31) x := by
@@ -100,7 +100,7 @@ theorem top (hq : ∀ g M, 0 < M → ∀ T, T ∈ admissibleFamilies g M ↔ uni
   have scaled_C_zero_add_beta_le_C_zero_aux : E (1 + 2) b ≤ δ + e + κ := (up le_rfl).trans x1
   have hDeltaLe22 : δ ≤ δ + e + κ := by omega
   have hELe15 : e ≤ δ + e + κ := by omega
-  have boxFinset : ContainsSpecialLinear2 (δ + e + κ) := (hGoodComponent.E _).mono x1
+  have boxFinset : ScaleAtLeast65536 (δ + e + κ) := (hGoodComponent.E _).mono x1
   exact tower_combined_bound_le _ boxFinset x1 scaled_C_zero_add_beta_le_C_zero_aux hDeltaLe22 hELe15
 
 end GrowthBounds

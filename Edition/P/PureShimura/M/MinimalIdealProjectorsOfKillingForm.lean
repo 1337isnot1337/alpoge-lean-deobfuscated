@@ -162,7 +162,7 @@ theorem map_mulVec2 {m : ℕ} (A : Matrix (Fin m) (Fin n) ℂ) (x : Vec2 n ℂ) 
 theorem complexMatrix_map_ringEquiv {m : ℕ} (A : Matrix (Fin m) (Fin n) ℚ) : (hMem8 A).map σ = hMem8 A := Matrix.ext fun _ _ => map_ratCast σ _
 theorem forall_of_forall_conj {P : Vec2 n ℂ → Prop} (h : ∀ x, P (σ ∘ x)) (x : Vec2 n ℂ) : P x := galois_symm_cancel σ x ▸ h _
 theorem killing_map_ringEquiv (a b : Vec2 n ℂ) : bounded_generated_field_properties L (σ ∘ a) (σ ∘ b) = σ (bounded_generated_field_properties L a b) := by simp [killingMatrix2, mulVec, dotProduct]
-theorem ringEquiv_mem_complexSpan {W : ShiftedBaseIndex n} (h : x ∈ degreeBlock W) : σ ∘ x ∈ degreeBlock W :=
+theorem ringEquiv_mem_complexSpan {W : RationalSubspace n} (h : x ∈ degreeBlock W) : σ ∘ x ∈ degreeBlock W :=
   mem_rationalSpan_iff_forall_functional.2 fun φ => mem_rationalSpan_iff_forall_functional.1 h (φ.comp σ.toRingHom.toRatAlgHom.toLinearMap)
 theorem RestIndex.map (h : RestIndex L S e) (c : ∀ τ : ℂ ≃+* ℂ, ∀ a ∈ S, τ ∘ a ∈ S) : RestIndex L S (e.map σ) :=
   have i : ∀ {a b : Vec2 n ℂ}, σ ∘ a = σ ∘ b → a = b := fun u => σ.injective.comp_left u
@@ -177,21 +177,21 @@ theorem RestIndex.map (h : RestIndex L S e) (c : ∀ τ : ℂ ≃+* ℂ, ∀ a �
           (fun z => d (by rw [z]; exact funext fun _ => map_zero σ)) b⟩
 end
 
-theorem span_le_of_real_mem {W : ShiftedBaseIndex n} : degreeBlock W ≤ S ↔ ∀ a ∈ W, hLowBound3 n a ∈ S :=
+theorem span_le_of_real_mem {W : RationalSubspace n} : degreeBlock W ≤ S ↔ ∀ a ∈ W, hLowBound3 n a ∈ S :=
   Submodule.span_le.trans (Set.image_subset_iff.trans (forall₂_congr fun a _ => by rw [ratToComplex_eq_ofReal]; rfl))
-theorem mem_degreeBlock2 {W : ShiftedBaseIndex n} {a : Vec2 n ℚ} (h : a ∈ W) : hLowBound3 n a ∈ degreeBlock W := span_le_of_real_mem.1 le_rfl a h
+theorem mem_degreeBlock2 {W : RationalSubspace n} {a : Vec2 n ℚ} (h : a ∈ W) : hLowBound3 n a ∈ degreeBlock W := span_le_of_real_mem.1 le_rfl a h
 theorem complexMatrix_mulVec_ratToComplex {m : ℕ} (A : Matrix (Fin m) (Fin n) ℚ) (a : Vec2 n ℚ) : hMem8 A *ᵥ hLowBound3 n a = hLowBound3 m (A *ᵥ a) :=
   funext fun i => ((Rat.castHom ℂ).map_mulVec A a i).symm
-theorem conj_mem_degreeBlock {m : ℕ} {W : ShiftedBaseIndex n} {A : Matrix (Fin m) (Fin n) ℂ} {V : Submodule ℂ (Vec2 m ℂ)} (h : ∀ a ∈ W, A *ᵥ hLowBound3 n a ∈ V) :
+theorem conj_mem_degreeBlock {m : ℕ} {W : RationalSubspace n} {A : Matrix (Fin m) (Fin n) ℂ} {V : Submodule ℂ (Vec2 m ℂ)} (h : ∀ a ∈ W, A *ᵥ hLowBound3 n a ∈ V) :
     ∀ a ∈ degreeBlock W, A *ᵥ a ∈ V := (span_le_of_real_mem (S := V.comap A.mulVecLin)).2 h
-theorem forall_mem_degreeBlock {W : ShiftedBaseIndex n} (h : ∀ a ∈ W, monoElt L (hLowBound3 n a) b ∈ S) : ∀ a ∈ degreeBlock W, monoElt L a b ∈ S := fun a u => by
+theorem forall_mem_degreeBlock {W : RationalSubspace n} (h : ∀ a ∈ W, monoElt L (hLowBound3 n a) b ∈ S) : ∀ a ∈ degreeBlock W, monoElt L a b ∈ S := fun a u => by
   rw [monoElt, ad_mul_vec_antisymm]
   exact neg_mem (conj_mem_degreeBlock (fun a v => by rw [ad_mul_vec_antisymm]; exact neg_mem (h a v)) a u)
-theorem bracket_mem_complexSpan {V W W' : ShiftedBaseIndex n} (h : ∀ a ∈ V, ∀ b ∈ W, ad L ℚ a *ᵥ b ∈ W') : ∀ a ∈ degreeBlock V, ∀ b ∈ degreeBlock W, monoElt L a b ∈ degreeBlock W' :=
+theorem bracket_mem_complexSpan {V W W' : RationalSubspace n} (h : ∀ a ∈ V, ∀ b ∈ W, ad L ℚ a *ᵥ b ∈ W') : ∀ a ∈ degreeBlock V, ∀ b ∈ degreeBlock W, monoElt L a b ∈ degreeBlock W' :=
   fun a u b v => forall_mem_degreeBlock (fun a u => conj_mem_degreeBlock (fun b v => ratToComplex_ad_mulVec a b ▸ mem_degreeBlock2 (h a u b v)) b v) a u
-theorem complexify_mem_iff_mem_real {W : ShiftedBaseIndex n} {y : Vec2 n ℝ} (h : y ∈ project2 W) : permutationTags y ∈ degreeBlock W :=
+theorem complexify_mem_iff_mem_real {W : RationalSubspace n} {y : Vec2 n ℝ} (h : y ∈ project2 W) : permutationTags y ∈ degreeBlock W :=
   mem_rationalSpan_iff_forall_functional.2 fun φ => mem_real_span_iff_rho_add_central.1 h (φ.comp (ofRealCLM.toLinearMap.restrictScalars ℚ))
-variable {D D' : Datum2} {U W : ShiftedBaseIndex D.n} {y : Vec2 D.n ℝ}
+variable {D D' : Datum2} {U W : RationalSubspace D.n} {y : Vec2 D.n ℝ}
 open scoped ComplexOrder in
 theorem semisimple_complexSpan (h : D.TorsionMatrixCompatibility W y) (d : W ≤ D.shiftDerivation W) : hasBoundedSpanningSet D.L (degreeBlock W) := by
   have p := PrimeFiltrationFamily.mem_period_points_of_mem_domain h.1
@@ -224,7 +224,7 @@ theorem localRelation_iff_minimalProjector {e : SquareMatrix D.n ℂ} : IsEquiva
       fun h a u b v => by have := h _ (mem_degreeBlock2 u) b v; rwa [monoElt, ad_ratToComplex] at this⟩))
   rw [IsEquivariantEmbedding, this, transpose_killing_comm_iff]
   exact ⟨fun h => (minimal_range_iff_minimalProjector h.1 h.2.1).1 h.2.2, fun h => ⟨h.id, h.haStep, (minimal_range_iff_minimalProjector h.id h.haStep).2 h⟩⟩
-theorem toFamily_le_iff {V : ShiftedBaseIndex D.n} : toFamily2 D U ≤ V ↔ ∀ ω ∈ adCentralizer D.L ℚ, ∀ a ∈ U, ω *ᵥ a ∈ V :=
+theorem toFamily_le_iff {V : RationalSubspace D.n} : toFamily2 D U ≤ V ↔ ∀ ω ∈ adCentralizer D.L ℚ, ∀ a ∈ U, ω *ᵥ a ∈ V :=
   Submodule.span_le.trans ⟨fun h ω u a v => h ⟨ω, mem_centralizer_iff3.1 u, a, v, rfl⟩, fun h _ ⟨ω, u, a, v, e⟩ => e ▸ h ω (mem_centralizer_iff3.2 u) a v⟩
 theorem le_commutantSpan : U ≤ toFamily2 D U := fun a u => one_mulVec a ▸ toFamily_le_iff.1 le_rfl 1 (one_mem _) a u
 theorem commutant_preserves_span {ω : SquareMatrix D.n ℚ} (h : ω ∈ adCentralizer D.L ℚ) : ∀ a ∈ toFamily2 D U, ω *ᵥ a ∈ toFamily2 D U :=
@@ -259,7 +259,7 @@ theorem RestIndex.jet_block_map_eq_top {e : SquareMatrix D.n ℂ} (h : RestIndex
   obtain ⟨z, -, w⟩ := h.lieCenter s (ω := hMem8 ω) (ratCastMatrix_mem_adCentralizer u) (complex_commutant_preserves_span u)
   exact ⟨z • hLowBound3 D.n a, Submodule.smul_mem _ _ (mem_degreeBlock2 v), show e *ᵥ _ = e *ᵥ _ by
     rw [← complexMatrix_mulVec_ratToComplex, mulVec_mulVec, w, smul_mulVec, mulVec_smul]⟩
-theorem exists_transfer_level (minLie : F.MinimalLieDomainProperties) {U' : ShiftedBaseIndex D'.n} {y' β e e'} {ψ : Matrix (Fin D'.n) (Fin D.n) ℂ} (h : D.IsMinimalLie U y) (h' : D'.IsMinimalLie U' y')
+theorem exists_transfer_level (minLie : F.MinimalLieDomainProperties) {U' : RationalSubspace D'.n} {y' β e e'} {ψ : Matrix (Fin D'.n) (Fin D.n) ℂ} (h : D.IsMinimalLie U y) (h' : D'.IsMinimalLie U' y')
     (t : ExplicitAbc ψ U U' β e e') (q : ℕ) : ∃ N, HasIntegralScaling ψ q N := by
   obtain ⟨T, -, a1, -⟩ := (semisimple_commutantSpan minLie h).exists_scaled_trace_projection
   obtain ⟨T', -, a2, -⟩ := (semisimple_commutantSpan minLie h').exists_scaled_trace_projection

@@ -68,27 +68,27 @@ def analyticToolkit : Prop := weierstrassDivisionStmt ∧ monomialRelationReduct
 
 def pigeonholeLargeSubfamily : Prop :=
   ∀ (α : Type) (T : ℕ → ℝ), Tendsto T PointCountHypotheses atTop → ∀ (S : FinsetSequence α) (ι : Type) [Fintype ι]
-    (F : ι → FinsetSequence α), ContainsSpecialLinear2 T S → (∀ᶠ m in PointCountHypotheses, ∀ x ∈ S m, ∃ i, x ∈ F i m) →
-    ∃ (i : ι) (S' : FinsetSequence α), boundedSubdatumEmbedding S' S ∧ ContainsSpecialLinear2 T S' ∧ boundedSubdatumEmbedding S' (F i)
+    (F : ι → FinsetSequence α), EventuallyPowerLowerBound T S → (∀ᶠ m in PointCountHypotheses, ∀ x ∈ S m, ∃ i, x ∈ F i m) →
+    ∃ (i : ι) (S' : FinsetSequence α), boundedSubdatumEmbedding S' S ∧ EventuallyPowerLowerBound T S' ∧ boundedSubdatumEmbedding S' (F i)
 
 def coveringLargeSubfamily : Prop :=
   ∀ (α : Type) (T : ℕ → ℝ), Tendsto T PointCountHypotheses atTop → ∀ (S : FinsetSequence α) (η : ℝ), 0 < η →
     (∀ᶠ m in PointCountHypotheses, T m ^ η ≤ ((S m).card : ℝ)) →
     ∀ cast_val_of_dvd : ℕ → Finset (Finset α),
       (∀ᶠ m in PointCountHypotheses, ((cast_val_of_dvd m).card : ℝ) ≤ T m ^ (η / 2) ∧ ∀ x ∈ S m, ∃ B ∈ cast_val_of_dvd m, x ∈ B) →
-      ∃ S' : FinsetSequence α, boundedSubdatumEmbedding S' S ∧ ContainsSpecialLinear2 T S' ∧ ∀ᶠ m in PointCountHypotheses, ∃ B ∈ cast_val_of_dvd m, S' m ⊆ B
+      ∃ S' : FinsetSequence α, boundedSubdatumEmbedding S' S ∧ EventuallyPowerLowerBound T S' ∧ ∀ᶠ m in PointCountHypotheses, ∃ B ∈ cast_val_of_dvd m, S' m ⊆ B
 
 theorem pigeonhole_large_subfamily (h : pigeonholeLargeSubfamily) (N ℓ : ℕ) (T : ℕ → ℝ) (hT : Tendsto T PointCountHypotheses atTop) (S : SetSequence N ℓ)
-    (ι : Type) [Fintype ι] (F : ι → SetSequence N ℓ) (hS : ContainsSpecialLinear2 T S)
+    (ι : Type) [Fintype ι] (F : ι → SetSequence N ℓ) (hS : EventuallyPowerLowerBound T S)
     (hF : ∀ᶠ m in PointCountHypotheses, ∀ x ∈ S m, ∃ i, x ∈ F i m) :
-    ∃ (i : ι) (S' : SetSequence N ℓ), boundedSubdatumEmbedding S' S ∧ ContainsSpecialLinear2 T S' ∧ boundedSubdatumEmbedding S' (F i) :=
+    ∃ (i : ι) (S' : SetSequence N ℓ), boundedSubdatumEmbedding S' S ∧ EventuallyPowerLowerBound T S' ∧ boundedSubdatumEmbedding S' (F i) :=
   h (X N ℓ) T hT S ι F hS hF
 
 theorem covering_large_subfamily (h : coveringLargeSubfamily) (N ℓ : ℕ) (T : ℕ → ℝ) (hT : Tendsto T PointCountHypotheses atTop) (S : SetSequence N ℓ)
     (η : ℝ) (hη : 0 < η) (hS : ∀ᶠ m in PointCountHypotheses, T m ^ η ≤ ((S m).card : ℝ))
     (cast_val_of_dvd : ℕ → Finset (Finset (X N ℓ)))
     (hc : ∀ᶠ m in PointCountHypotheses, ((cast_val_of_dvd m).card : ℝ) ≤ T m ^ (η / 2) ∧ ∀ x ∈ S m, ∃ B ∈ cast_val_of_dvd m, x ∈ B) :
-    ∃ S' : SetSequence N ℓ, boundedSubdatumEmbedding S' S ∧ ContainsSpecialLinear2 T S' ∧ ∀ᶠ m in PointCountHypotheses, ∃ B ∈ cast_val_of_dvd m, S' m ⊆ B :=
+    ∃ S' : SetSequence N ℓ, boundedSubdatumEmbedding S' S ∧ EventuallyPowerLowerBound T S' ∧ ∀ᶠ m in PointCountHypotheses, ∃ B ∈ cast_val_of_dvd m, S' m ⊆ B :=
   h (X N ℓ) T hT S η hη hS cast_val_of_dvd hc
 
 def eventuallyNearOrigin : Prop :=
@@ -177,9 +177,9 @@ def subfamilyClosed : Prop :=
 def vanishingFunctionStep : Prop :=
   analyticToolkit → ∀ (N ℓ s : ℕ) (T : ℕ → ℝ), Tendsto T PointCountHypotheses atTop → ∀ (S : SetSequence N ℓ) (π : PointFamilyParameters ℓ)
     (A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ)) (P : Fin s → π.W N → ℂ) (f : ℕ → X N ℓ → ℂ),
-    ContainsSpecialLinear2 T S → Base T S → IsAdmissibleEquationSystem T S s π A P → isModelledFunction T S f →
+    EventuallyPowerLowerBound T S → Base T S → IsAdmissibleEquationSystem T S s π A P → isModelledFunction T S f →
     On2 S (fun m x => f m x = 0 ∧ ∃ᶠ y in 𝓝[scaledOrbitSet π P m] x, f m y ≠ 0) →
-    ∃ S' : SetSequence N ℓ, boundedSubdatumEmbedding S' S ∧ ContainsSpecialLinear2 T S' ∧ (hasConcentratedCharacter T S' ∨ HasAdmissibleEquations T S' (s + 1))
+    ∃ S' : SetSequence N ℓ, boundedSubdatumEmbedding S' S ∧ EventuallyPowerLowerBound T S' ∧ (hasConcentratedCharacter T S' ∨ HasAdmissibleEquations T S' (s + 1))
 
 def BinaryField : Prop :=
   ∀ (T : ℕ → ℝ), Tendsto T PointCountHypotheses atTop → ∀ (p : ℕ) (v : ℕ → Fin p → ℝ),
@@ -215,9 +215,9 @@ def integralDependence : Prop :=
 def integralFractionGeneratorBounds : Prop :=
   analyticToolkit → ∀ (N ℓ s : ℕ) (T : ℕ → ℝ), Tendsto T PointCountHypotheses atTop → ∀ (S : SetSequence N ℓ) (π : PointFamilyParameters ℓ)
     (A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ)) (P : Fin s → π.W N → ℂ) (Φ : π.W N → ℂ),
-    ContainsSpecialLinear2 T S → Base T S → IsAdmissibleEquationSystem T S s π A P → AnalyticAt ℂ Φ 0 → CoordinateConstraint A s Φ →
+    EventuallyPowerLowerBound T S → Base T S → IsAdmissibleEquationSystem T S s π A P → AnalyticAt ℂ Φ 0 → CoordinateConstraint A s Φ →
     On2 S (fun m x => Φ (π.arg m x) = 0 ∧ ∃ᶠ y in 𝓝 x, Φ (π.arg m y) ≠ 0) →
-    ∃ S' : SetSequence N ℓ, boundedSubdatumEmbedding S' S ∧ ContainsSpecialLinear2 T S' ∧ (hasConcentratedCharacter T S' ∨ HasAdmissibleEquations T S' (s + 1))
+    ∃ S' : SetSequence N ℓ, boundedSubdatumEmbedding S' S ∧ EventuallyPowerLowerBound T S' ∧ (hasConcentratedCharacter T S' ∨ HasAdmissibleEquations T S' (s + 1))
 
 def vanishingStepReduction : Prop := BinaryField → triangularDivision → integralDependence → integralFractionGeneratorBounds → analyticToolkit → vanishingFunctionStep
 
@@ -276,21 +276,21 @@ def GramDeterminantBounds : Prop :=
 def noFullTowerWithoutCharacters : Prop :=
   analyticToolkit → ∀ (N ℓ : ℕ) (T : ℕ → ℝ), Tendsto T PointCountHypotheses atTop → ∀ (S : SetSequence N ℓ) (π : PointFamilyParameters ℓ)
     (A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ)) (P : Fin N → π.W N → ℂ),
-    ℓ = 0 → ContainsSpecialLinear2 T S → Base T S → IsAdmissibleEquationSystem T S N π A P → False
+    ℓ = 0 → EventuallyPowerLowerBound T S → Base T S → IsAdmissibleEquationSystem T S N π A P → False
 
 def fullTowerLocalizes : Prop :=
   analyticToolkit → ∀ (N ℓ : ℕ) (T : ℕ → ℝ), Tendsto T PointCountHypotheses atTop → ∀ (S : SetSequence N ℓ) (π : PointFamilyParameters ℓ)
     (A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ)) (P : Fin N → π.W N → ℂ),
-    ContainsSpecialLinear2 T S → Base T S → IsAdmissibleEquationSystem T S N π A P →
-    ∃ S' : SetSequence N ℓ, boundedSubdatumEmbedding S' S ∧ ContainsSpecialLinear2 T S' ∧
+    EventuallyPowerLowerBound T S → Base T S → IsAdmissibleEquationSystem T S N π A P →
+    ∃ S' : SetSequence N ℓ, boundedSubdatumEmbedding S' S ∧ EventuallyPowerLowerBound T S' ∧
       ∀ C : ℝ, ∀ᶠ m in PointCountHypotheses, ∃ t0 : Fin N → ℂ, ∀ x ∈ S' m, ‖x.1 - t0‖ ≤ T m ^ (-C)
 
 def analyticFiber : Prop :=
-  ∀ (N ℓ a offset18 k : ℕ) (T : ℕ → ℝ), Tendsto T PointCountHypotheses atTop → ∀ S : SetSequence N ℓ, ContainsSpecialLinear2 T S → Base T S →
+  ∀ (N ℓ a offset18 k : ℕ) (T : ℕ → ℝ), Tendsto T PointCountHypotheses atTop → ∀ S : SetSequence N ℓ, EventuallyPowerLowerBound T S → Base T S →
     ∀ f : Fin a → ℕ → X N ℓ → ℂ, (∀ i, isModelledFunction T S (f i)) → (∀ i, On2 S (fun m x => f i m x = 0)) →
     ∀ h : ℕ → X N ℓ →ₗ[ℂ] (Fin offset18 → ℂ), offset18 ≤ ℓ →
     ∀ J : Fin k → Fin N, Function.Injective J → On2 S (isScaledIntegral T J) →
-    ∃ S' : SetSequence N ℓ, boundedSubdatumEmbedding S' S ∧ ContainsSpecialLinear2 T S' ∧
+    ∃ S' : SetSequence N ℓ, boundedSubdatumEmbedding S' S ∧ EventuallyPowerLowerBound T S' ∧
       (hasConcentratedCharacter T S' ∨
        (1 ≤ k ∧ ∃ D : ℕ, ∀ᶠ m in PointCountHypotheses, ∃ G : MvPolynomial (Fin k) ℂ, G ≠ 0 ∧ G.totalDegree ≤ D ∧
           ∀ x ∈ S' m, MvPolynomial.eval (fun i => x.1 (J i)) G = 0) ∨

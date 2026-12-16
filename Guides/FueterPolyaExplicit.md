@@ -452,6 +452,25 @@ Constants $\le2^{20}\le2^y$ (for $y\ge20$) sit at shift $0$ via `tower_bound_of_
 
 Validity and numerics are separate statements about the same constant.
 [`default_kappa39_valid`](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L20-L25) (`w582772`, `P.M15024 15–20`) is the term `bound_chain_of` ([`SubspaceAndUnitEquationBoundAssembly.lean` lines 50–55](../Edition/P/Roth/S/SubspaceAndUnitEquationBoundAssembly.lean#L50-L55), `w426400`, `P.M47743 45–50`) fed with `default_kappa30_valid` and twelve further subspace/wedge/scaling inputs, concluding `UniformZeroSumProximityBound (importedKappa39 defaultKappa30 secondMinkowskiConstant (reducedBasisConstant integralApproximationDegreeFactor) (wedgeRigidityConstant secondMinkowskiConstant) integralPointScalingConstant)`.
+
+The bound chain itself is one application term ([`bound_chain_of`](../Edition/P/Roth/S/SubspaceAndUnitEquationBoundAssembly.lean#L50-L55), `w426400`, `P.M47743 45–50`).
+The zero-sum reduction `hE` receives the successive minima existence, product bound and gap rigidity inputs, the integral vector scaling bound, and the rigid tail input.
+Its remaining argument is the wedge input `hG` applied to the annihilator height bound, the product bound again, the triangular basis bound, compound matrix identities, the two determinant bounds, and complementary wedge normality.
+In `default_kappa39_valid` those slots are filled, in order, by the wedge assembly, unit equation reduction, linear forms estimate, successive minima product bound, reduced basis bound, compound matrix identities, determinant minimum product bound, ultrametric determinant bound, complementary wedge normal, large gap span bound, integral vector scaling bound, and rigid tail vanishing.
+
+The annihilator bound behind the default constant is [`default_kappa30_valid`](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L16-L18).
+It applies [`annihilator_bound_of_integer_vanishing`](../Edition/P/Roth/A/ArithmeticAnnihilatorBoundAssembly.lean#L89-L93) to uniform integer vanishing, the number field vanishing reduction, prime selection and its transfer, relation system size bounds, discriminant height bounds, arithmetic solution existence, final null membership, and normal height from bounded weights.
+Prime selection first converts the two vanishing inputs into a uniform prime selection bound at the block prime selection constant.
+Then [`annihilator_bound_of_prime_selection`](../Edition/P/Roth/A/ArithmeticAnnihilatorBoundAssembly.lean#L84-L87) applies normal height from bounded weights to the arithmetic bound.
+That bound argues by contradiction ([lines 20–82](../Edition/P/Roth/A/ArithmeticAnnihilatorBoundAssembly.lean#L20-L82)): a bounded presentation supplies the relation data, prime selection gives a prime and embeddings avoiding the norm product, final null membership puts the auxiliary point in the null space, and coefficient nonvanishing at the `energy`, `g` and `oneFour` coordinates contradicts the transferred estimate.
+The constant is `kappa30_2` applied to [`importedKappa29`](../Edition/P/Roth/A/ArithmeticAnnihilatorBoundAssembly.lean#L17-L18), whose value is $(B(5\,\mathrm{totalSize}^2)+1)(c_F+1)$ with $B$ the block prime selection bound and $c_F$ given by `compositeKappa`. This gives `defaultKappa30` ([line 14](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L14)).
+
+The wedge assembly is [`wedge_height_bound_assembly2`](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L19-L575).
+Its hypotheses are the annihilator height bound, successive minima product bound, triangular basis bound, compound matrix identities, determinant minimum product bound, ultrametric determinant bound, and complementary wedge normality.
+The proof first bounds the prefactors, including $n!$, $C_3$, $c_{\mathrm{exp}}$ and $c_{\mathrm{ind}}$, by the wedge height constant ([lines 56–117](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L56-L117)). The determinant bound and monotonicity give positivity and a logarithmic lower bound on the minima. The product bound controls the sum of their logarithms from above. A separate gap estimate gives the remaining inequality ([lines 122–156](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L122-L156)).
+The triangular basis input gives a unitriangular change of the initial vectors, and the compound matrix family of the selected forms is integral, with nonzero determinants at the chosen places.
+Finally the annihilator bound is applied in dimension $\binom{n}{n-k}$ to a family of $R^n$ compound matrices at scale $J=(n+R+1)h$, and the unitriangular step rewrites the conclusion back to the original vectors ([lines 565–573](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L565-L573)).
+Helpers below these three assemblies stay cited by statement.
 [`importedKappa39`](../Edition/P/Roth/S/SubspaceAndUnitEquationBoundAssembly.lean#L14-L15) (`w662709`, `P.M47743 9–10`) is `exceptionalSubspaceThreshold (wedgeHeightBoundConstant boundFun C₃ degreeBound9) C₃ C₇ (fun _ _ _ => 0) exponentFn n (n+1) d t`, i.e. with $G=$ `wedgeHeightBoundConstant` and $C_S\equiv0$:
 
 $$

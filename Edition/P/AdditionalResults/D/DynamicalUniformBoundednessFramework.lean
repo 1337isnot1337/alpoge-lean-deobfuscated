@@ -101,7 +101,7 @@ def BilinearRelationGivesEqualizer : Prop := ∀ (K L : Type) [Field K] [Field L
 def PowerParameterExistence : Prop := ∀ W : ℕ, 1024 ≤ W → ∃ P : InterpolationParams, P.D = W ^ 2 ∧ P.Q = W ^ 5 ∧ P.s₀ = W ^ 9 ∧ P.s₁ = W ^ 247 ∧
   P.E = W ^ 413 ∧ P.p₀ = W ^ 513 ∧ 2 * P.m * P.N ≤ W ^ 670
 
-def noSpreadCountBound : Prop := ∀ (de : ℕ) (C : ℝ), 2 ≤ de → 1 ≤ C → SmallHeightBasisAndInterpolation de C → ContainsSpecialLinear2 de → ∃ c₀ : ℕ,
+def noSpreadCountBound : Prop := ∀ (de : ℕ) (C : ℝ), 2 ≤ de → 1 ≤ C → SmallHeightBasisAndInterpolation de C → SizeBoundOfManySmallPoints de → ∃ c₀ : ℕ,
   ∀ (K : Type) [Field K] [NumberField K] (f : HomogeneousMap2 K de) (T : Finset (Option K)) (i W : ℕ), W = de ^ i →
     c₀ * finrank ℚ K ≤ W → budget f ≤ 2 * size f → (∀ x ∈ T, canonicalHeight4 f x ≤ size f / W ^ 1000) →
     (∀ σ σ' : K →+* AlgNumbers, σ ≠ σ' → ¬ AdelicallyClose σ σ' (W ^ 513) (2 * C * size f / finrank ℚ K / W ^ 5)) → T.card ≤ W ^ 1041

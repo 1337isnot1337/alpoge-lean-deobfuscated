@@ -128,13 +128,43 @@ all $q\in\mathcal Q$ between $x^A$ and $x^B$, all $c$ and every finite set $S$ o
 The order matters. The error constant may depend on $B$ but must work uniformly in $q,c,S$.
 A separate input `w924064` in `P.M18924:23` supplies `w812585` (`P.M29208 23–25`). It is [`isLogDenseModuli_splitPrimes`](../Edition/P/ZeroEstimates/S/SplitPrimesLogDensityAndDyadicBound.lean#L29-L105). For $0<A$ it produces $B$ so that $\sum_{x^A\le q\le x^B,\,q\in\mathcal Q}1/q\ge1$ for all large $x$.
 
-Write $\Phi(\varepsilon)=\sum_{q\in\mathcal Q}q^{-(1+\varepsilon)}$ and $n=[L:\mathbb Q]$. Two inputs are cited by statement.
+Write $\Phi(\varepsilon)=\sum_{q\in\mathcal Q}q^{-(1+\varepsilon)}$ and $n=[L:\mathbb Q]$. Two inputs are used, and both are traced after this argument.
 
 The [first](../Edition/P/ZeroEstimates/S/SplitPrimeDirichletAsymptotics.lean#L112-L114) gives $|n\Phi(\varepsilon)-\log(1/\varepsilon)|\le K$ for small $\varepsilon>0$. The [second](../Edition/P/ZeroEstimates/L/LogWeightedPrimeSeriesNearOne.lean#L58-L59) bounds $\sum_p(\log p)p^{-(1+\varepsilon)}\le C/\varepsilon$.
 
 Set $M=e^{3n+2\max(K,0)}$, $a=1/(MeCA)$ and $B=C/a+1$. At $\varepsilon=a/\log x$, the first input applied at $\varepsilon$ and $M\varepsilon$ gives $\Phi(\varepsilon)-\Phi(M\varepsilon)\ge3$, because $\log M-2K\ge 3n$.
 
 A [pointwise bound](../Edition/P/ZeroEstimates/S/SplitPrimeReciprocalWindow.lean#L27-L31) bounds that difference from above by the window sum over $x^A\le q\le x^B$ and two tails. Write $S(t)=\sum_p (\log p)p^{-(1+t)}$. The first tail is bounded by $M\varepsilon e S(1/(A\log x))\le M a e C A=1$. The second is bounded by $S(\varepsilon)/(B\log x)\le C/(aB)\le1$. The window sum is therefore at least $1$.
+
+**Where the two inputs come from.** Both are proved from the pole at $s=1$, of $\zeta_L$ for the first and of $\zeta$ for the second.
+
+1. **The prime-norm series.** [`split_prime_dirichlet_log_bound`](../Edition/P/ZeroEstimates/S/SplitPrimeDirichletAsymptotics.lean#L112-L188) (`w225785`, `P.M77887 106–182`) starts from
+   [`dedekindZeta_eq_exp_prime_sum`](../Edition/P/ZeroEstimates/D/DedekindZetaExponentialPrimeExpansion.lean#L21-L24) (`w191062`, `P.M48857 15–18`), used here by statement:
+   $\zeta_L(w)=\exp\bigl(\sum_pN_p\,p^{-w}+h(w)\bigr)$ for $\operatorname{Re}w>1$, where $N_p$ counts the prime ideals of norm $p$ and $h$ is differentiable on $\operatorname{Re}w>1/2$. At $w=1+\varepsilon$, taking norms and
+   logarithms gives $\log\|\zeta_L(1+\varepsilon)\|=S(\varepsilon)+\operatorname{Re}h(1+\varepsilon)$ with $S(\varepsilon)=\sum_pN_p\,p^{-(1+\varepsilon)}$
+   ([`P.M77887 143–147`](../Edition/P/ZeroEstimates/S/SplitPrimeDirichletAsymptotics.lean#L149-L153)).
+2. **Split and ramified primes.** For $p\nmid\operatorname{disc}L$, [`primesOfNormCount_galois`](../Edition/P/ZeroEstimates/F/FrobeniusSharesAndSplittingCounts.lean#L73-L74) (`w001740`, `P.M48539 67–68`, used by statement) gives $N_p=n$ when $p$ splits
+   completely and $N_p=0$ otherwise. A prime dividing the discriminant is never in $\mathcal Q$, since its Frobenius share is $0$
+   ([`P.M77887 21–23`](../Edition/P/ZeroEstimates/S/SplitPrimeDirichletAsymptotics.lean#L27-L29)). So $S(\varepsilon)=n\Phi(\varepsilon)+\sum_{p\mid\operatorname{disc}L}N_p\,p^{-(1+\varepsilon)}$
+   ([`P.M77887 66–78`](../Edition/P/ZeroEstimates/S/SplitPrimeDirichletAsymptotics.lean#L72-L84), [`96–104`](../Edition/P/ZeroEstimates/S/SplitPrimeDirichletAsymptotics.lean#L102-L110)), and the finite sum lies between $0$ and
+   $K'=\sum_{p\mid\operatorname{disc}L}N_p$ because $p^{-(1+\varepsilon)}\le1$ ([`P.M77887 84–94`](../Edition/P/ZeroEstimates/S/SplitPrimeDirichletAsymptotics.lean#L90-L100)).
+3. **The residue fixes $K$.** Mathlib's `tendsto_sub_one_mul_dedekindZeta_nhdsGT` says $(s-1)\zeta_L(s)$ tends to the residue $\rho\ne0$ as $s\to1^+$, so for small $\varepsilon$ the number
+   $\log\varepsilon+\log\|\zeta_L(1+\varepsilon)\|$ is within $1$ of $\log\|\rho\|$. Continuity of $h$ at $1$ gives $|\operatorname{Re}h(1+\varepsilon)|\le\|h(1)\|+1$
+   ([`P.M77887 130–134`](../Edition/P/ZeroEstimates/S/SplitPrimeDirichletAsymptotics.lean#L136-L140), [`151–158`](../Edition/P/ZeroEstimates/S/SplitPrimeDirichletAsymptotics.lean#L157-L164)). Since
+   $n\Phi(\varepsilon)-\log(1/\varepsilon)=\bigl(\log\varepsilon+\log\|\zeta_L(1+\varepsilon)\|\bigr)-\operatorname{Re}h(1+\varepsilon)-\sum_{p\mid\operatorname{disc}L}N_p\,p^{-(1+\varepsilon)}$, the triangle inequality gives
+   $K=(|\log\|\rho\||+1)+(\|h(1)\|+1)+K'$ ([`P.M77887 168–182`](../Edition/P/ZeroEstimates/S/SplitPrimeDirichletAsymptotics.lean#L174-L188)).
+4. **Prime powers are harmless.** [`prime_log_series_eq_neg_zeta_log_deriv_sub_analytic`](../Edition/P/ZeroEstimates/P/PrimeLogSeriesAndZetaDerivative.lean#L111-L123) (`w565709`, `P.M69285 106–118`) writes
+   $\sum_p(\log p)p^{-w}=-\zeta'(w)/\zeta(w)-h(w)$ for $\operatorname{Re}w>1$, using Mathlib's `LSeries_vonMangoldt_eq_deriv_riemannZeta_div`. Here $h$ is the $L$-series of `higherPrimePowerWeight`
+   $=\Lambda-\log p\cdot\mathbf 1_{\text{prime}}$, which is $\log p$ at $p^{k+2}$ and $0$ elsewhere ([`P.M69285 42–61`](../Edition/P/ZeroEstimates/P/PrimeLogSeriesAndZetaDerivative.lean#L47-L66)).
+   It is analytic on $\operatorname{Re}w>1/2$ because [`lseries_summable_higher_prime_powers`](../Edition/P/ZeroEstimates/P/PrimeLogSeriesAndZetaDerivative.lean#L68-L109) (`w919019`, `P.M69285 63–104`) bounds the term at
+   $p^{k+2}$ and real $y>1/2$ by $\bigl(\log p/p^{2y}\bigr)\cdot(2^{-y})^k$, a product of the prime series at $2y>1$ and a geometric series.
+5. **The pole of $-\zeta'/\zeta$.** [`neg_zeta_log_deriv_pole_at_one`](../Edition/P/ZeroEstimates/P/PrimeLogSeriesAndZetaDerivative.lean#L132-L169) (`w827226`, `P.M69285 127–164`) sets $Z(w)=(w-1)\zeta(w)$ with $Z(1)=1$. It is
+   continuous at $1$ by `riemannZeta_residue_one` and differentiable on a punctured neighbourhood, hence analytic at $1$, and $Z(1)\ne0$. Differentiating $(w-1)\zeta(w)$ gives
+   $-\zeta'/\zeta=1/(w-1)+R$ near $1$ with $R=-Z'/Z$ analytic at $1$.
+6. **The bound $C/\varepsilon$.** [`prime_sum_eventually_le_const_div`](../Edition/P/ZeroEstimates/L/LogWeightedPrimeSeriesNearOne.lean#L58-L103) (`w748093`, `P.M97400 53–98`) puts $K=\|R(1)-h(1)\|+1$. For small $\varepsilon\in(0,1)$, steps 4 and 5
+   give $\sum_p(\log p)p^{-(1+\varepsilon)}=1/\varepsilon+R(1+\varepsilon)-h(1+\varepsilon)$ in $\mathbb C$, and continuity of $R-h$ at $1$ bounds the last two terms by $K$
+   ([`P.M97400 84–86`](../Edition/P/ZeroEstimates/L/LogWeightedPrimeSeriesNearOne.lean#L89-L91)). So the sum is at most $1/\varepsilon+K\le(1+K)/\varepsilon$, which is the second input with $C=1+K$
+   ([`P.M97400 89–98`](../Edition/P/ZeroEstimates/L/LogWeightedPrimeSeriesNearOne.lean#L94-L103)).
 
 ### How the cutoff disappears
 
@@ -206,7 +236,73 @@ Its threshold is [`exists_idealCoverBound`](../Edition/P/ZeroEstimates/G/GaloisC
 
 The threshold is $\sum_\tau C_\tau$. Every $\lambda$ at or above it is at least each $C_\tau$, since all terms are positive. The equality $d=[L:\mathbb Q]$ ([`card_index_eq_finrank3`](../Edition/P/ZeroEstimates/G/GaloisConjugateBounds.lean#L23-L24)) converts the exponent.
 
-The assembly takes this threshold as one of the twelve bounds ([`BoxEstimatesAssembly`](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L38)) and fills `cover` from it ([line 67](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L67)). The small representative lemma is cited by statement only.
+The small representative lemma is [`exists_small_coord_rep_mod_ideal`](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L253-L297) (`P.M12782`). It first takes a representative $y$ with small house from [`exists_small_house_rep_mod_ideal`](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L206-L209).
+
+That representative already satisfies $x-y\in\mathfrak a$. Only its coordinates in the chosen basis $\omega$ still need a bound.
+
+Write $y$ in the standard integral basis. The $j$-th $\omega$-coordinate is the sum over $i$ of the $i$-th standard coordinate times the $j$-th $\omega$-coordinate of the $i$-th standard basis element ([lines 266-272](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L266-L272)).
+
+A cited coordinate bound controls each standard coordinate by a fixed operator norm times the house of $y$ ([`abs_basis_repr_le_norm_mul_house`](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L114-L123)).
+
+Let $E$ be the sum over all $i$ and $j$ of that operator norm times the absolute basis-change entry ([lines 259-261](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L259-L261)).
+
+The triangle inequality bounds every $\omega$-coordinate by $E$ times the house of $y$ ([lines 273–294](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L273-L294)).
+
+The constant is $(E+1)C$, where $C$ is the small house constant ([lines 263-265](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L263-L265), [lines 295-297](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L295-L297)).
+
+The assembly takes this threshold as one of the twelve bounds ([line 38 of `BoxEstimatesAssembly`](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L38)) and fills `cover` from it ([line 67](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L67)).
+
+The small house representative behind that lemma is [`exists_small_house_rep_mod_ideal`](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L206-L251). It starts from generators $b_i$ of $\mathfrak a$ as an integer module. Each generator has house at most $C(\mathrm{absNorm}\,\mathfrak a)^{1/d}$, where $d$ is the degree.
+
+Write $N$ for the norm of $\mathfrak a$. Since $Nx$ lies in the span of the generators, $Nx=\sum_i m_i b_i$ for integers $m_i$ ([lines 213-218](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L213-L218)).
+
+The representative is $y=x-\sum_i (m_i/N)b_i$, with integer division in each coefficient. Then $x-y$ lies in $\mathfrak a$, since every $b_i$ does ([lines 219-221](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L219-L221)).
+
+Multiplying by $N$ replaces each coefficient by its remainder: $Ny=\sum_i (m_i\bmod N)b_i$ ([lines 223-234](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L223-L234)).
+
+Each remainder lies between $0$ and $N$. The house of a sum is at most the sum of the houses, and the house of a product is at most the product of the houses. So the house of $Ny$ is at most $d$ times $N$ times the generator bound ([lines 235-247](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L235-L247)).
+
+Cancelling $N$ gives the bound for $y$. The constant is $dC$ ([lines 210-212](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L210-L212), [lines 248-251](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L248-L251)).
+
+The generators come from [`exists_small_house_ideal_generators`](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L124-L204). A cited Minkowski input gives a nonzero $\alpha\in\mathfrak a$ whose value at every infinite place is below $r=c(\mathrm{absNorm}\,\mathfrak a)^{1/d}$. In particular the house of $\alpha$ is at most $r$ ([lines 129-144](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L129-L144)).
+
+Write the principal ideal $(\alpha)$ as $\mathfrak a\mathfrak c$. A cited norm product bound then gives $\mathrm{absNorm}\,\mathfrak c\le c^d$ ([lines 145-152](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L145-L152)).
+
+Write $k$ for the norm of $\mathfrak c$. The auxiliary ideal $\mathfrak b$ consists of the $y$ with $\alpha y\in (k)\mathfrak a$. Its norm is at most $\lceil c^d\rceil^d$, since $k$ itself lies in $\mathfrak b$ ([lines 160-177](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L160-L177)).
+
+A cited bounded norm input gives generators $b_i$ of $\mathfrak b$ with house at most $K$, where $K$ depends only on the norm bound above ([lines 131-133](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L131-L133), [line 178](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L178)).
+
+Each $\alpha b_i$ equals $k a_i$ for some $a_i\in\mathfrak a$. The $a_i$ span $\mathfrak a$. Any $x\in\mathfrak a$ gives a member of $\mathfrak b$ after multiplying by $k$ and dividing by $\alpha$, and cancelling $k$ writes $x$ in terms of the $a_i$ ([lines 161-196](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L161-L196)).
+
+For the house bound, $\mathrm{house}(a_i)\le k\,\mathrm{house}(a_i)=\mathrm{house}(\alpha b_i)\le r\max(K,1)$. The constant is $c\max(K,1)$ ([lines 197-204](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L197-L204)).
+
+The Minkowski input is [`exists_small_nonzero_mem_ideal`](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L18-L63). Its constant comes from the volume of a fundamental domain for the lattice basis of the ring of integers.
+
+Write $V$ for that volume times $2$ raised to the real dimension of the mixed embedding space. The volume is finite, so Lean takes its real value `V.toReal` and sets $\lambda=V+1$. The constant is $\lambda^{1/d}$ ([lines 25-31](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L25-L31)).
+
+For a nonzero ideal $\mathfrak a$ of norm $N$, a library Minkowski result is applied to $\mathfrak a$ as a fractional ideal. The radius at every infinite place is $t=(\lambda N)^{1/d}$ ([lines 34-44](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L34-L44)).
+
+The volume condition is checked by rewriting with the volume formula for the convex body. The rewrites also use the Minkowski bound and the volume of the fundamental domain of the fractional ideal.
+
+After the rewrites, the remaining inequality follows from two facts. The convex body factor is at least $1$, and $t^d=\lambda N$ ([lines 39-60](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L39-L60)).
+
+So the result gives a nonzero $\alpha\in\mathfrak a$ below $t$ at every infinite place. Writing $t$ as $\lambda^{1/d}N^{1/d}$ gives the stated bound ([lines 35-38](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L35-L38), [lines 61-63](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L61-L63)).
+
+The norm product bound is [`absNorm_mul_le_pow_of_places_le`](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L101-L112). Suppose $(\alpha)=\mathfrak a\mathfrak c$ and every infinite place value of $\alpha$ is at most $r$.
+
+The product of the two norms equals the product over infinite places of $w(\alpha)$ raised to its multiplicity. This step uses the product formula for the norm. It also uses multiplicativity of the norm and the norm of a principal ideal ([lines 105-109](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L105-L109)).
+
+The multiplicities sum to $d$. Bounding each factor by $r$ raised to its multiplicity gives $r^d$ ([lines 110-112](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L110-L112)).
+
+The bounded norm generator input is [`exists_ideal_generators_house_le`](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L81-L99). For one nonzero ideal, a spanning tuple comes from a basis of the ideal as an integer module.
+
+The tuple entries lie in the ideal. Every member of the ideal expands in the basis, so the entries span the ideal ([`exists_ideal_int_spanning_tuple`](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L65-L79)).
+
+The sum of the houses of the entries bounds each house, since houses are nonnegative ([lines 85-94](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L85-L94)).
+
+Only finitely many ideals have norm at most a given bound. An upper bound for the finitely many house sums gives one constant $K$ for all of them ([lines 95-99](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L95-L99)).
+
+The library results behind these passages are cited by statement only. They are the Minkowski convex body result, the norm product formula, the ideal basis construction and the finiteness of ideals of bounded norm.
 
 Another of the twelve is the `box` field, [`BoxDefectLowerBound`](../Edition/P/ZeroEstimates/B/BoxEstimateHypotheses.lean#L59-L63) (`P.M90161`).
 For finite basic $y,z$ that are grid bounded at scales $0<\delta\le R$, and a finite set $s$ of places whose underlying primes differ from every prime in the support of $\nu$, it requires
@@ -236,7 +332,29 @@ The threshold is $\sum_\tau K_\tau$. Every $\lambda$ at or above it is at least 
 
 For the reverse bound, [`house_basis_equivFun_symm_le`](../Edition/P/ZeroEstimates/I/IntegralBasisHouseBounds.lean#L81-L82) applied to the coordinate vector of $a$ bounds the house of $a$ by $\sum_j |a_j|\,\mathrm{house}(b_j)$, where $a=\sum_j a_j b_j$ in the twisted basis. Replacing each basis house by $\lambda$ gives the stated bound.
 
-The assembly takes this threshold as one of the twelve bounds ([line 39](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L39)) and fills `house` from it ([line 68](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L68)). The two basis lemmas are cited by statement only.
+The first basis lemma is [`exists_basis_coord_le_mul_house`](../Edition/P/ZeroEstimates/I/IntegralBasisHouseBounds.lean#L22-L60) (`P.M43925`). A library bound controls the coordinates of an algebraic integer in the integral basis reindexed by the complex embeddings by a constant $c_0$ times its house ([lines 27-30](../Edition/P/ZeroEstimates/I/IntegralBasisHouseBounds.lean#L27-L30)).
+
+Undoing the reindexing gives the same control in $b=$ `RingOfIntegers.basis L`, with $\max(c_0,0)$ in place of $c_0$ ([lines 31-40](../Edition/P/ZeroEstimates/I/IntegralBasisHouseBounds.lean#L31-L40)).
+
+For a general basis $\omega$, each $\omega$-coordinate is a sum of $b$-coordinates times basis-change entries ([lines 41-45](../Edition/P/ZeroEstimates/I/IntegralBasisHouseBounds.lean#L41-L45)).
+
+The triangle inequality and the $b$-coordinate bound control that sum by $\max(c_0,0)$ times the house times the sum of the absolute entries in one column ([lines 48-54](../Edition/P/ZeroEstimates/I/IntegralBasisHouseBounds.lean#L48-L54)).
+
+Enlarging the column sum to the sum over all entries gives one constant for every coordinate ([lines 46](../Edition/P/ZeroEstimates/I/IntegralBasisHouseBounds.lean#L46), [lines 55-60](../Edition/P/ZeroEstimates/I/IntegralBasisHouseBounds.lean#L55-L60)).
+
+The second basis lemma is [`house_basis_equivFun_symm_le`](../Edition/P/ZeroEstimates/I/IntegralBasisHouseBounds.lean#L81-L88). The element with coordinate vector $y$ is the sum of the integer multiples $y_j$ of the basis elements ([line 83](../Edition/P/ZeroEstimates/I/IntegralBasisHouseBounds.lean#L83)).
+
+The house of a sum is at most the sum of the houses. The house of $y_j$ times a basis element is at most $|y_j|$ times the house of that element ([lines 85-88](../Edition/P/ZeroEstimates/I/IntegralBasisHouseBounds.lean#L85-L88)).
+
+The assembly takes this threshold as one of the twelve bounds ([line 39](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L39)) and fills `house` from it ([line 68](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L68)). The library house facts behind the two basis bounds are cited by statement only.
+
+The coordinate norm bound behind the small coordinate representative is [`abs_basis_repr_le_norm_mul_house`](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L114-L122). It bounds the absolute value of the $i$-th standard integral basis coordinate of $y$ by an operator norm fixed for $i$ times the house of $y$.
+
+The operator is the $i$-th coordinate functional of the lattice basis of the canonical embedding. Its operator norm bound at the embedding of $y$ says the absolute value of the coordinate is at most the norm times the size of the embedding ([lines 118-119](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L118-L119)).
+
+Two rewrites identify that coordinate value with the standard integral basis coordinate of $y$. The size of the embedding is the house by definition ([lines 120-122](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L120-L122)).
+
+The operator norm bound and the embedding identifications are library facts cited by name.
 
 Another of the twelve is the auxiliary cell bound, the `localBound6` field ([`auxCellBound`](../Edition/P/ZeroEstimates/B/BoxEstimateHypotheses.lean#L124-L130), `P.M90161`). Start with a finite basic $S_0$, grid bounded at scales $\delta$ and $R$, supported on $J$, with integrated score at most $B$. Take $I'$ disjoint from $J$, $1\le R$, $0\le B$, $0<\kappa\le1$ and $0<\delta\le\kappa/(B+3)$.
 
@@ -859,7 +977,7 @@ $$
 
 ## Scope of the translation
 
-`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The guide now traces the assembly of all twelve box estimates. The individual passages identify which auxiliary lemmas they use by statement. The prime supply, the discretization estimate, the evaluation degree estimate, the Frobenius pair local estimate construction, the layer change bound construction, the combined height estimate construction, the band approximant construction, the inductive depth step construction, the ideal cover estimate, the box defect estimate, the house coordinate comparison, the auxiliary cell estimate, the threshold projection bound, the good reduction bound, the frame value height bound, the width bound, the node reduction bound, the discretization height bound, the tower span bound, the short generator bound, the Lipschitz limit lemma, the kernel convolution bound behind it, the kernel integrability facts, the boundary Fourier identification with its limit, and the damped convolution formula at positive damping are traced above. In that formula the Laplace identity for $F$ is a hypothesis. The integral swap, the substitution, the inverse Fourier transform formula, and the exponential and Schwartz integrability facts are library results cited by name. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
+`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The guide now traces the assembly of all twelve box estimates. The individual passages identify which auxiliary lemmas they use by statement. The prime supply, the discretization estimate, the evaluation degree estimate, the Frobenius pair local estimate construction, the layer change bound construction, the combined height estimate construction, the band approximant construction, the inductive depth step construction, the ideal cover estimate, the box defect estimate, the house coordinate comparison, the small coordinate representative bound, the basis coordinate house bounds, the small house representative, the small house ideal generators, the coordinate norm bound, the auxiliary cell estimate, the threshold projection bound, the good reduction bound, the frame value height bound, the width bound, the node reduction bound, the discretization height bound, the tower span bound, the short generator bound, the Lipschitz limit lemma, the kernel convolution bound behind it, the kernel integrability facts, the boundary Fourier identification with its limit, and the damped convolution formula at positive damping are traced above. In that formula the Laplace identity for $F$ is a hypothesis. The integral swap, the substitution, the inverse Fourier transform formula, and the exponential and Schwartz integrability facts are library results cited by name. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
 
 ## Source dictionary
 

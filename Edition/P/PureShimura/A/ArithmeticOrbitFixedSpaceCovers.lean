@@ -20,7 +20,7 @@ open Transfer4 (Lower2 queryKey)
 open W (reindexRat CoordinateRankEmbedding isIrreducibleDatum)
 open GeometricPointStabilizers (GradingRep absoluteConstsBounded holdsAfterForwardStep leftKer extendedDegree modularFormSet fixedSubspace DimensionAtMost FixedPointDegreeSumBound ChartPointLiftsAlongMorphism ModularFormSpaceAxioms)
 open EntrywiseAnalyticAt (ProjectiveThetaImageInvariance)
-variable {D : Datum2} {Γ : Subgroup (IntGL D.n)} {M N d d' : ℕ} {x y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} {a g : FiniteGrowthAlgebra D.n} {γ : IntGL D.n}
+variable {D : Datum2} {Γ : Subgroup (IntGL D.n)} {M N d d' : ℕ} {x y : Vec2 D.n ℝ} {U : RationalSubspace D.n} {a g : FiniteGrowthAlgebra D.n} {γ : IntGL D.n}
   {Ξ subXi : Set (Vec2 D.n ℝ)} {δ : FiniteGrowthAlgebra D.n × FiniteGrowthAlgebra D.n}
 
 theorem reindexRat_mul (g h : FiniteGrowthAlgebra D.n) (y : Vec2 D.n ℝ) : reindexRat (g * h).1 y = reindexRat g.1 (reindexRat h.1 y) :=
@@ -77,7 +77,7 @@ theorem period_dim_lt_complexDimension (s : isIrreducibleDatum D) (h : a ∈ Fin
       rw [hJDef, ← L.ad_bracket_eq_commutator, ← hJDef, mulVec_add, mulVec_mulVec, mulVec_mulVec, ← pow_three', hJCubeEqNeg, neg_mulVec, add_neg_cancel, L.ad_zero])).symm⟩
   obtain ⟨C, hC⟩ : ∃ C : Submodule ℝ (Vec2 D.n ℝ), ∀ c, c ∈ C ↔ ad D.L ℝ c * J = 0 :=
     ⟨LinearMap.ker (LinearMap.mulRight ℝ J ∘ₗ L.adLinear D.L ℝ), fun _ => Iff.rfl⟩
-  obtain ⟨I, hI⟩ : ∃ I : ShiftedBaseIndex D.n, ∀ c, c ∈ I ↔ countable_algebraicClosure_rat c ∈ C :=
+  obtain ⟨I, hI⟩ : ∃ I : RationalSubspace D.n, ∀ c, c ∈ I ↔ countable_algebraicClosure_rat c ∈ C :=
     ⟨(C.restrictScalars ℚ).comap ((Algebra.linearMap ℚ ℝ).compLeft _), fun _ => Iff.rfl⟩
   rcases s.2 I (fun z c m => by
     obtain ⟨k, p, e1, e2⟩ := dec (countable_algebraicClosure_rat z)

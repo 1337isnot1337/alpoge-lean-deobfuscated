@@ -183,7 +183,7 @@ theorem exists_transported_embedding (Y : EmbeddingData D₀ H₀ t₀ φ₀ bac
       Matrix.mul_assoc _ φ, ← c1 ω w, Matrix.mul_assoc])
   generalize ψ * ι * φ₀ = ι' at hMulEq
   have hMulVecEq : ∀ u, φ *ᵥ ι' *ᵥ u = ι *ᵥ φ₀ *ᵥ u := fun u => by rw [mulVec_mulVec, hMulEq, mulVec_mulVec]
-  have hg : ∀ P : ShiftedBaseIndex H.n, (∀ ω ∈ boundedIntegralGeneratorData D, ∀ x, (ψ * ω * φ) *ᵥ ι' *ᵥ x ∈ P) → ∀ v, v ∈ P := fun P h v =>
+  have hg : ∀ P : RationalSubspace H.n, (∀ ω ∈ boundedIntegralGeneratorData D, ∀ x, (ψ * ω * φ) *ᵥ ι' *ᵥ x ∈ P) → ∀ v, v ∈ P := fun P h v =>
     f1 v ▸ gen b (P := P.comap ψ.mulVecLin) (fun ω w x => show ψ *ᵥ _ ∈ P by
       rw [← f1 (ψ *ᵥ _), mulVec_mulVec _ φ, hxPi.modularAction w, ← mulVec_mulVec, ← hMulVecEq]
       simpa only [← mulVec_mulVec] using h ω w _) (φ *ᵥ v)

@@ -12,7 +12,7 @@ namespace PureShimura2.keyEstimate.X
 open Matrix PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.ModPFrobenius PureShimura2.Lattice3 PureShimura2.L PureShimura2.hwLe.natSmulCancels
 open normProduct (Place2 IsBoundedIsogeny Eqv DiagonalTorsion queryKey criterion_of_coordinate_denominators)
 
-variable {D : Datum2} {𝔱 : ShiftedBaseIndex D.n} (ρ : firstRadius D 𝔱) {p d M : ℕ} {v : Place2 p} {β δ η : SquareMatrix D.n ℚ}
+variable {D : Datum2} {𝔱 : RationalSubspace D.n} (ρ : firstRadius D 𝔱) {p d M : ℕ} {v : Place2 p} {β δ η : SquareMatrix D.n ℚ}
 theorem omega_commute_ad (x : Vec2 D.n ℂ) : ρ.ω.map Int.cast * ad D.L ℂ x = ad D.L ℂ x * ρ.ω.map Int.cast := by
   simp only [ad, Matrix.mul_sum, Matrix.sum_mul, mul_smul_comm, smul_mul_assoc]
   refine Finset.sum_congr rfl fun j _ => congrArg _ ?_
@@ -76,7 +76,7 @@ theorem false_of_trivial_eigenvalues (hFlat12 : D.IsMinimalLie ⊤ D.y₀) {ι :
     rw [sub_mulVec, ρ.lieCenter.2.2, smul_mulVec, one_mulVec, sub_smul]
   have e' : ∀ i j, (criterion_of_coordinate_denominators (g i) - 1) *ᵥ ρ.e j = (x i j - 1) • ρ.e j := fun i j => by rw [sub_mulVec, e, one_mulVec, sub_smul, one_smul]
   let R := LinearMap.range Ω.mulVecLin
-  let U : ShiftedBaseIndex D.n := (R.restrictScalars ℚ).comap ((Algebra.linearMap ℚ ℂ).compLeft _)
+  let U : RationalSubspace D.n := (R.restrictScalars ℚ).comap ((Algebra.linearMap ℚ ℂ).compLeft _)
   have c : ∀ y : Vec2 D.n ℚ, permutationTags (countable_algebraicClosure_rat y) = Rat.castHom ℂ ∘ y := fun y => funext fun _ => Complex.ofReal_ratCast _
   have u : ∀ y, y ∈ U ↔ permutationTags (countable_algebraicClosure_rat y) ∈ R := fun y => c y ▸ Iff.rfl
   have b : ∀ j, Pi.basisFun ℂ _ j = permutationTags (countable_algebraicClosure_rat (Pi.single j 1 : Vec2 D.n ℚ)) := fun j => funext fun a => by

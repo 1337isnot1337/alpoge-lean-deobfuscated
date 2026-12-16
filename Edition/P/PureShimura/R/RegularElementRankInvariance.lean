@@ -152,13 +152,13 @@ theorem eventually_low_charpoly_coeffs_zero {l : ℕ} [Fact l.Prime] {L : LieLat
         rw [LinearMap.mem_ker, Matrix.toLin'_apply] at hb ⊢; exact hKerComap w b hb
     _ ≤ _ := finrank_ker_le_trailing_degree _
 
-theorem tangent_poly_annihilates_ad {D : Datum2} {𝔱 : ShiftedBaseIndex D.n} {B : ℕ} {a : Vec2 D.n ℤ} {f : ℤ[X]} {d : ℕ} (T : SemisimpleElementData D 𝔱 B a f d)
+theorem tangent_poly_annihilates_ad {D : Datum2} {𝔱 : RationalSubspace D.n} {B : ℕ} {a : Vec2 D.n ℤ} {f : ℤ[X]} {d : ℕ} (T : SemisimpleElementData D 𝔱 B a f d)
     (K : Type) [Field K] [CharZero K] : aeval (ad D.L K (fun i => (a i : K))) f = 0 := by
   have e : ad D.L K (fun i => (a i : K)) = (ad D.L ℤ a).map (algebraMap ℤ K) := by rw [ad_map_eq]; simp
   rw [e, aeval_map_algebra_map, T.right_base_of_compatible_forms.2.2.2.1]
   simp
 
-theorem finrank_eq_trailing_degree {D : Datum2} {𝔱 : ShiftedBaseIndex D.n} {B : ℕ} {a : Vec2 D.n ℤ} {f : ℤ[X]} {d : ℕ} (T : SemisimpleElementData D 𝔱 B a f d) :
+theorem finrank_eq_trailing_degree {D : Datum2} {𝔱 : RationalSubspace D.n} {B : ℕ} {a : Vec2 D.n ℤ} {f : ℤ[X]} {d : ℕ} (T : SemisimpleElementData D 𝔱 B a f d) :
     finrank ℚ 𝔱 = (ad D.L ℚ (matrixCentralizer a)).charpoly.natTrailingDegree := by
   obtain ⟨g, hfg, hSupport34⟩ := eq_X_mul_of_separable_root_zero f d T.right_base_of_compatible_forms.2.2.1 T.evalRight.1 T.evalRight.2.2
   obtain ⟨hSignSq, -, -⟩ := semisimple_zero_and_projection (ad D.L ℚ (matrixCentralizer a)) f g hfg hSupport34 (tangent_poly_annihilates_ad T ℚ)
@@ -167,9 +167,9 @@ theorem finrank_eq_trailing_degree {D : Datum2} {𝔱 : ShiftedBaseIndex D.n} {B
     ext b
     rw [LinearMap.mem_ker, Matrix.toLin'_apply]
     exact (T.ker b).1
-  exact congrArg (fun V : ShiftedBaseIndex D.n => finrank ℚ V) e
+  exact congrArg (fun V : RationalSubspace D.n => finrank ℚ V) e
 
-theorem eventually_low_coeffs_zero_two_adic {D : Datum2} {𝔱 : ShiftedBaseIndex D.n} {B : ℕ} {a : Vec2 D.n ℤ} {f : ℤ[X]} {d : ℕ} (T : SemisimpleElementData D 𝔱 B a f d) :
+theorem eventually_low_coeffs_zero_two_adic {D : Datum2} {𝔱 : RationalSubspace D.n} {B : ℕ} {a : Vec2 D.n ℤ} {f : ℤ[X]} {d : ℕ} (T : SemisimpleElementData D 𝔱 B a f d) :
     ∀ᶠ t in 𝓝 (fun i => (a i : ℚ_[2])), ∀ k < finrank ℚ 𝔱, (ad D.L ℚ_[2] t).charpoly.coeff k = 0 := by
   obtain ⟨g, hfg, hSupport34⟩ := eq_X_mul_of_separable_root_zero f d T.right_base_of_compatible_forms.2.2.1 T.evalRight.1 T.evalRight.2.2
   obtain ⟨A, hA⟩ : ∃ A, A = ad D.L ℚ_[2] (fun i => (a i : ℚ_[2])) := ⟨_, rfl⟩
@@ -222,7 +222,7 @@ theorem eventually_low_coeffs_zero_two_adic {D : Datum2} {𝔱 : ShiftedBaseInde
     exact hr ⟨w, rfl⟩
   exact eventually_low_charpoly_coeffs_zero A _ hA _ hSignSq hMulBound6 BinaryPolynomial2 _ hTrailingDegree hKerComap
 
-theorem finrank_le_of_tangent_data {D : Datum2} {𝔱 tPrime : ShiftedBaseIndex D.n} {B B' : ℕ} {a a' : Vec2 D.n ℤ} {f f' : ℤ[X]} {d d' : ℕ}
+theorem finrank_le_of_tangent_data {D : Datum2} {𝔱 tPrime : RationalSubspace D.n} {B B' : ℕ} {a a' : Vec2 D.n ℤ} {f f' : ℤ[X]} {d d' : ℕ}
     (T : SemisimpleElementData D 𝔱 B a f d) (T' : SemisimpleElementData D tPrime B' a' f' d') : finrank ℚ 𝔱 ≤ finrank ℚ tPrime := by
   rw [finrank_eq_trailing_degree T']
   obtain ⟨u, hu⟩ : ∃ u : Vec2 D.n ℚ, u = matrixCentralizer a' - matrixCentralizer a := ⟨_, rfl⟩

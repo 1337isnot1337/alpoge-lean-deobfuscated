@@ -54,7 +54,7 @@ theorem exists_scaled_trace_projection {V : centralizerSet n ℚ_[l]} {A : Squar
   rw [mulVec_sub, ← hE, ← hE, sub_eq_zero]
   exact (congrArg Subtype.val ((congrArg E (E.apply_symm_apply _)).trans (E.apply_symm_apply ⟨_, x, m, rfl⟩))).symm
 variable (R) in
-def GaloisRealizationCondition (U : ShiftedBaseIndex D.n) (t : Vec2 D.n ℤ) (e : SquareMatrix D.n ℂ) (K : ComplexSubfield) (𝔰 : centralizerSet D.n ℂ) (N : ℕ) (s : hgLe2 k) (ω : SquareMatrix D.n ℂ) : Prop :=
+def GaloisRealizationCondition (U : RationalSubspace D.n) (t : Vec2 D.n ℤ) (e : SquareMatrix D.n ℂ) (K : ComplexSubfield) (𝔰 : centralizerSet D.n ℂ) (N : ℕ) (s : hgLe2 k) (ω : SquareMatrix D.n ℂ) : Prop :=
   ∀ p (v : RulePiece p) (σ : hgLe2 k) E x w 𝔱 δ₀ M, v.σ = σ → s⁻¹ * σ ∈ B.K R N → HasPrimeLocalData C y U t v E x w 𝔱 δ₀ → logT p M → N ∣ M →
     boundFn D.L e (hMem8 (queryKey (w M).1))⁻¹ ∧ ∃ τ ∈ hgLe2 K, ∃ g ∈ neatCompatibleMonoid D.L e, isTwistedConj D.L e 𝔰 (intervalProjection2 e 𝔱) τ ω ((hMem8 (queryKey (w M).1))⁻¹ * g * 1)
 theorem one2 (slotDegree : LocalGaloisTwistExistence) (ap : LocalIntegrality2) (hDiagInput : CentralizerConjugacyUnderPerturbation) (unipotentCriterion_holds : UnipotentCriterion) (hIgnore : LocalAlignmentMatrices) (hNormSmul : PrimeToPTorsionGeneration) (st : BoundedDiagonalTorsion) (ta : FixesCombinedOffsets) (sl : BoundedSymplecticDiagonalization) {U t B₀ e 𝔰 ω} {K K' : ComplexSubfield}

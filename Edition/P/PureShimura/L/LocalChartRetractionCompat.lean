@@ -55,7 +55,7 @@ theorem cast_single_eq_single2 (j : Fin n) : hLowBound3 n (matrixCentralizer (Pi
   rw [Pi.single_apply, Pi.single_apply]
   split_ifs <;> simp
 end
-theorem idempotent_integral_of_compat {n : ℕ} {L : LieLattice2 n} {D : Datum2} {W : ShiftedBaseIndex D.n} {e : SquareMatrix n ℂ} {e' : SquareMatrix D.n ℂ} {ψ : Matrix (Fin D.n) (Fin n) ℂ} {N q q' c : ℕ}
+theorem idempotent_integral_of_compat {n : ℕ} {L : LieLattice2 n} {D : Datum2} {W : RationalSubspace D.n} {e : SquareMatrix n ℂ} {e' : SquareMatrix D.n ℂ} {ψ : Matrix (Fin D.n) (Fin n) ℂ} {N q q' c : ℕ}
     (p : productCoeff L D.L e e' ψ) (f : RestIndex D.L (degreeBlock W) e') (s : hasBoundedSpanningSet D.L (degreeBlock W)) (d : D.PrimePowerOrbitLocalSpec W N) (k : ∀ a b, (q : ℂ) * (ψ *ᵥ a) ⬝ᵥ killingMatrix2 D.L ℂ *ᵥ ψ *ᵥ b =
       q' * (ad L ℂ (e *ᵥ a) * ad L ℂ (e *ᵥ b) * e).trace) (v : q * (killingMatrix2 D.L ℤ).det.natAbs ∣ c) : IsIntegralWithDenom (c * N ^ 2) e' := by
   choose π pivotElem hPiMap using d.2
@@ -99,7 +99,7 @@ theorem idempotent_integral_of_compat {n : ℕ} {L : LieLattice2 n} {D : Datum2}
   show ((c * N ^ 2 : ℕ) : ℂ) * e' i j = (m : ℂ) * (((killingMatrix2 D.L ℤ).det : ℤ) * (((q * N ^ 2 : ℕ) : ℂ) * (e' *ᵥ Pi.single j 1) i))
   rw [mulVec_single_one, col_apply, Nat.cast_mul, Nat.cast_mul, hc]
   ring
-variable {D D' : Datum2} {U : ShiftedBaseIndex D.n} {U' : ShiftedBaseIndex D'.n} {β : GeometricPointStabilizers.SymplecticGrowth D D'} {e : SquareMatrix D.n ℂ} {e' : SquareMatrix D'.n ℂ} {ψ : Matrix (Fin D'.n) (Fin D.n) ℂ}
+variable {D D' : Datum2} {U : RationalSubspace D.n} {U' : RationalSubspace D'.n} {β : GeometricPointStabilizers.SymplecticGrowth D D'} {e : SquareMatrix D.n ℂ} {e' : SquareMatrix D'.n ℂ} {ψ : Matrix (Fin D'.n) (Fin D.n) ℂ}
 theorem jet_block_map_eq_top {g : SquareMatrix D.n ℂ} (h : ∀ ω ∈ adCentralizer D.L ℚ, ∃ z : ℂ, g * hMem8 ω = z • g) : ∀ b ∈ degreeBlock (toFamily2 D U), ∃ a ∈ degreeBlock U, g *ᵥ a = g *ᵥ b :=
   conj_mem_degreeBlock (V := (degreeBlock U).map g.mulVecLin) ((toFamily_le_iff (V := ((((degreeBlock U).map g.mulVecLin).comap g.mulVecLin).restrictScalars
     ℚ).comap (hLowBound3 D.n))).2 fun ω u a v => (h ω u).elim fun z w => ⟨z • hLowBound3 D.n a, Submodule.smul_mem _ _ (mem_degreeBlock2 v),
@@ -127,7 +127,7 @@ theorem ratIso_intertwines_ad : ∀ b ∈ degreeBlock U, ∀ a ∈ degreeBlock U
 theorem compatibility_holds (hU : D.Sub U) (s : hasBoundedSpanningSet D.L (degreeBlock (toFamily2 D U))) (s' : hasBoundedSpanningSet D'.L (degreeBlock (toFamily2 D' U'))) : productCoeff D.L D'.L e e' ψ := by
   have f := localRelation_iff_minimalProjector.1 t.fac.1
   have f' := localRelation_iff_minimalProjector.1 t.fac.2
-  have l : ∀ {D : Datum2} {U : ShiftedBaseIndex D.n} {a}, a ∈ degreeBlock U → a ∈ degreeBlock (toFamily2 D U) := fun m => span_le_of_real_mem.2 (fun a u => mem_degreeBlock2 (le_commutantSpan u)) m
+  have l : ∀ {D : Datum2} {U : RationalSubspace D.n} {a}, a ∈ degreeBlock U → a ∈ degreeBlock (toFamily2 D U) := fun m => span_le_of_real_mem.2 (fun a u => mem_degreeBlock2 (le_commutantSpan u)) m
   refine ⟨block_statements_of_torsion_inputs f s, block_statements_of_torsion_inputs f' s', t.psi.1, le_antisymm ?_ ?_, fun a => ext_iff_mulVec.2 fun x => ?_⟩
   · rintro _ ⟨x, rfl⟩
     obtain ⟨a, m, k⟩ := f.jet_block_map_eq_top s x

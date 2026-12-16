@@ -12,7 +12,7 @@ namespace TorsionPoints2
 open Matrix Module
 open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 GaloisCompatibleData LaurentPoly)
 open Siegel2.hErrorNonneg2 (ComplexSubfield)
-open GrowthBounds (ContainsSpecialLinear2)
+open GrowthBounds (ScaleAtLeast65536)
 open Fintype (card)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
@@ -42,41 +42,41 @@ def CommutantBoundFromPowerSubgroups : Prop := One fun {_ ι} _ _ _ L => ∀ X, 
 def ReductionTheoryExists : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (Q : Matrix ι ι ℝ), Q.PosDef → ∃ (γ : GL ι ℤ) (w : ι → ℝ),
   LaurentPoly (1 / (card ι + 1).factorial) ((intMatrixCast4 ℝ γ.1)ᵀ * Q * intMatrixCast4 ℝ γ.1) w
 def ReducedFormGeneratorBound : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (R N : ℕ) (c : ℝ) (Q : Matrix ι ι ℝ) (w : ι → ℝ)
-  (U : AddSubgroup (Matrix ι ι ℤ)), ContainsSpecialLinear2 R → card ι ≤ R → 0 < c → c⁻¹ ≤ R → LaurentPoly c Q w → IntegralAdjoints Q U → Proj U N →
+  (U : AddSubgroup (Matrix ι ι ℤ)), ScaleAtLeast65536 R → card ι ≤ R → 0 < c → c⁻¹ ≤ R → LaurentPoly c Q w → IntegralAdjoints Q U → Proj U N →
     Small2 (scale2 12 R N) (U : Set (Matrix ι ι ℤ))
 def ReducedPolarizationBasis : Prop := One fun {Γ ι} _ _ _ L => ∀ χ, ArithmeticCompatibleForms χ L → ∃ (γ : GL ι ℤ) (L₁ : LatticeRepresentationData Γ ι) (E : _) (w : _),
   γ.1 ∈ Hom L₁ L ⊤ ∧ γ⁻¹.1 ∈ Hom L L₁ ⊤ ∧ IsPolarizationForm2 χ L₁ E ∧ LaurentPoly (1 / (card ι + 1).factorial) (L₁.jᵀ * intMatrixCast4 ℝ E) w
-def SmallHomSetStatement : Prop := ForallSchemePairs fun {_ ι κ} _ _ _ _ _ L L' => ∀ (R N : ℕ) (c : ℝ) χ E E' w w' Δ, ContainsSpecialLinear2 R → card ι + card κ ≤ R →
+def SmallHomSetStatement : Prop := ForallSchemePairs fun {_ ι κ} _ _ _ _ _ L L' => ∀ (R N : ℕ) (c : ℝ) χ E E' w w' Δ, ScaleAtLeast65536 R → card ι + card κ ≤ R →
   0 < c → c⁻¹ ≤ R → IsPolarizationForm2 χ L E → IsPolarizationForm2 χ L' E' → LaurentPoly c (L.jᵀ * intMatrixCast4 ℝ E) w → LaurentPoly c (L'.jᵀ * intMatrixCast4 ℝ E') w' →
     Proj (Hom (L.sum2 L') (L.sum2 L') Δ) N → Small2 (scale2 12 R N) (Hom L L' Δ : Set (Matrix κ ι ℤ))
 def BoundedScaledLeftInverse : Prop := ∀ (ι κ : Type) [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] (R X : ℕ)
-  (U : AddSubgroup (Matrix κ ι ℤ)), ContainsSpecialLinear2 R → card ι + card κ ≤ R → Small2 X (U : Set (Matrix κ ι ℤ)) →
+  (U : AddSubgroup (Matrix κ ι ℤ)), ScaleAtLeast65536 R → card ι + card κ ≤ R → Small2 X (U : Set (Matrix κ ι ℤ)) →
     (∃ a ∈ U, ∃ δ, HasScaledLeftInverse a δ) → ∃ a ∈ U, ∃ δ ≤ scale2 1 R X, ∃ a' : Matrix ι κ ℤ, 0 < δ ∧ a' * a = δ • 1 ∧
       ∀ i j, |a i j| ≤ scale2 1 R X ∧ |a' j i| ≤ scale2 1 R X
-def BasisChangeBoundFromSumProjections : Prop := ForallSchemePairs fun {_ ι κ} _ _ _ _ _ L L' => ∀ R X χ Δ, ContainsSpecialLinear2 R → card ι + card κ ≤ R → ArithmeticCompatibleForms χ L → ArithmeticCompatibleForms χ L' →
+def BasisChangeBoundFromSumProjections : Prop := ForallSchemePairs fun {_ ι κ} _ _ _ _ _ L L' => ∀ R X χ Δ, ScaleAtLeast65536 R → card ι + card κ ≤ R → ArithmeticCompatibleForms χ L → ArithmeticCompatibleForms χ L' →
   IsometricProjectionBound (L.sum2 L') Δ X → EquivariantBasisChanges L L' Δ (scale2 16 R X)
 def OrderDiscriminantBound : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (R X : ℕ) (Q : Matrix ι ι ℝ) (O : Subring (Matrix ι ι ℤ)),
-  ContainsSpecialLinear2 R → card ι ≤ R → Q.PosDef → IntegralAdjoints Q O.toAddSubgroup → Small2 X (O : Set (Matrix ι ι ℤ)) → Order (scale2 2 R X) O
-def EndomorphismOrdersFromProjectionBound : Prop := One fun {_ ι} _ _ _ L => ∀ R X χ Δ, ContainsSpecialLinear2 R → card ι ≤ R → ArithmeticCompatibleForms χ L → IsometricProjectionBound L Δ X → EndomorphismOrders L Δ (scale2 16 R X)
-def SaturatedSubringAndLieDataCountBound : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (R X : ℕ), ContainsSpecialLinear2 R → card ι ≤ R →
+  ScaleAtLeast65536 R → card ι ≤ R → Q.PosDef → IntegralAdjoints Q O.toAddSubgroup → Small2 X (O : Set (Matrix ι ι ℤ)) → Order (scale2 2 R X) O
+def EndomorphismOrdersFromProjectionBound : Prop := One fun {_ ι} _ _ _ L => ∀ R X χ Δ, ScaleAtLeast65536 R → card ι ≤ R → ArithmeticCompatibleForms χ L → IsometricProjectionBound L Δ X → EndomorphismOrders L Δ (scale2 16 R X)
+def SaturatedSubringAndLieDataCountBound : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (R X : ℕ), ScaleAtLeast65536 R → card ι ≤ R →
   {O : Subring (Matrix ι ι ℤ) | Small2 X (O : Set (Matrix ι ι ℤ)) ∧ IsSaturated2 O.toAddSubgroup}.encard ≤ scale2 1 R X ∧
     {x : LieSubalgebra ℚ (Matrix ι ι ℚ) × Matrix ι ι ℤ | BoundedLieData X x}.encard ≤ scale2 1 R X
 def PeriodMatrixChangeOfBasis : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] g Λ (P : Matrix (Fin g) ι ℂ) j j₁ (γ : GL ι ℤ), IsLatticePeriodMatrix Λ P j →
   intMatrixCast4 ℝ γ.1 * j₁ = j * intMatrixCast4 ℝ γ.1 → IsLatticePeriodMatrix Λ (P * intMatrixCast4 ℂ γ.1) j₁
-def NumericalBounds : Prop := (∀ a b c R X Y, ContainsSpecialLinear2 R → a < c → b < c → X ≤ scale2 b R Y → scale2 a R X ≤ scale2 c R Y) ∧
-  (∀ a R X, ContainsSpecialLinear2 R → X ≤ scale2 a R X ∧ scale2 a (GrowthBounds.E 1 R) X = scale2 (a + 1) R X ∧
+def NumericalBounds : Prop := (∀ a b c R X Y, ScaleAtLeast65536 R → a < c → b < c → X ≤ scale2 b R Y → scale2 a R X ≤ scale2 c R Y) ∧
+  (∀ a R X, ScaleAtLeast65536 R → X ≤ scale2 a R X ∧ scale2 a (GrowthBounds.E 1 R) X = scale2 (a + 1) R X ∧
     ∀ n ≤ R, 4 ^ (n * n) * X ≤ scale2 1 R X ∧ X ^ n ≤ scale2 1 R X ∧ (GrowthBounds.E 1 R * X * (GrowthBounds.E 1 R * X)) ^ 2 ≤ scale2 2 R X) ∧
   ∀ g, ∃ R, Sc (32 * (g + 1) ^ 2) R ∧ ∀ d, 0 < d → scale2 99 R d ≤ bound g d
 
 def kernelBoundTransfer : Prop := ∀ h R (k : ComplexSubfield) (τ : CoordinateFamily h), Sc h R → FiniteDimensional ℚ k → Over k τ →
   ∃ (γ : Siegel2.SubFamily h) (𝔥 : Siegel2.Lie h), Siegel2.IsReduced3 (1 / Siegel2.N.reduce2 h) (Siegel2.act2 γ.1 τ) ∧ Siegel2.hErrorNonneg2.IsCommutingModCentralizer 𝔥 (Siegel2.act2 γ.1 τ) ∧
     ThetaMatrixArithmetic.Small2 (Siegel2.hErrorNonneg2.intStep 𝔥) (scale2 16 R (finrank ℚ k))
-def BoundedSeminormKernelGenerators : Prop := ∀ h R X (τ : CoordinateFamily h) (U : Submodule ℚ (MatrixFamily h ℚ)), ContainsSpecialLinear2 R → 4 * h ≤ R → τ ∈ siegelProof h →
+def BoundedSeminormKernelGenerators : Prop := ∀ h R X (τ : CoordinateFamily h) (U : Submodule ℚ (MatrixFamily h ℚ)), ScaleAtLeast65536 R → 4 * h ≤ R → τ ∈ siegelProof h →
   (∀ z ∈ U, Siegel2.IsInfinitesimallySymplectic z ∧ hcLe2 τ * Siegel2.toR z = Siegel2.toR z * hcLe2 τ) → ThetaMatrixArithmetic.Small2 (U : Set (MatrixFamily h ℚ)) (X : ℕ) →
     ThetaMatrixArithmetic.Small2 {z | z ∈ U ∧ (hcLe2 τ * Siegel2.toR z).trace = 0} (scale2 5 R X)
-def MinimalSubspaceSpanBound : Prop := ∀ h R X (τ : CoordinateFamily h) 𝔥, ContainsSpecialLinear2 R → 4 * h ≤ R → Siegel2.hErrorNonneg2.IsCommutingModCentralizer 𝔥 τ → ThetaMatrixArithmetic.Small2 (Siegel2.hErrorNonneg2.intStep 𝔥) (X : ℕ) →
+def MinimalSubspaceSpanBound : Prop := ∀ h R X (τ : CoordinateFamily h) 𝔥, ScaleAtLeast65536 R → 4 * h ≤ R → Siegel2.hErrorNonneg2.IsCommutingModCentralizer 𝔥 τ → ThetaMatrixArithmetic.Small2 (Siegel2.hErrorNonneg2.intStep 𝔥) (X : ℕ) →
   ThetaMatrixArithmetic.Small2 (Siegel2.hErrorNonneg2.intStep (Siegel2.partner τ)) (scale2 9 R X)
-def SiegelProjectionStatement : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] h R X (τ : CoordinateFamily h) (j : Matrix ι ι ℝ), ContainsSpecialLinear2 R → 4 * h ≤ R →
+def SiegelProjectionStatement : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] h R X (τ : CoordinateFamily h) (j : Matrix ι ι ℝ), ScaleAtLeast65536 R → 4 * h ≤ R →
   IsComplexStructureRetract j τ → τ ∈ siegelProof h → (∀ γ : Siegel2.SubFamily h, IsComplexStructureRetract j (Siegel2.act2 γ.1 τ)) ∧ (Core τ X → ∃ N ≤ scale2 4 R X,
     Proj (Hom (.ofComplexStructure j) (.ofComplexStructure j) ⊥) N ∧
       Proj (Hom ((LatticeRepresentationData.ofComplexStructure j).sum2 (.ofComplexStructure (-hcLe2 τ))) ((LatticeRepresentationData.ofComplexStructure j).sum2 (.ofComplexStructure (-hcLe2 τ))) ⊥) N)

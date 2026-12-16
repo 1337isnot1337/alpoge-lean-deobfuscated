@@ -21,7 +21,7 @@ theorem ack_le_iterate (k R : ℕ) : A (9 * k) R ≤ F^[k] R := by
   | succ k ih => rw [Function.iterate_succ_apply', mul_add, add_comm, ← A_comp_eq_add]; exact (g.le _).trans (g.mono ih)
 omit g in
 theorem intStep (j : ℕ) : F (F^[j] R) ≤ F^[j + 1] R := (Function.iterate_succ_apply' F j R).ge
-variable (b : ContainsSpecialLinear2 R)
+variable (b : ScaleAtLeast65536 R)
 include b
 omit g in
 theorem weight_natCast_of_le {K : Type} [CommRing K] (l : c ≤ R) : flagWeightsSatisfy R (c : K) := by

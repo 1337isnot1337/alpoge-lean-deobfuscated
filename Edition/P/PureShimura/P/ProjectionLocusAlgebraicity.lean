@@ -126,9 +126,9 @@ theorem interp (k1_2 : Siegel2.F.AdjointPairs) (k2 : Siegel2.F.OperatorAnticommu
   have hMonoSub : ∀ {W S}, Siegel2.F.Subvariety2 D.X (coordForm θ) W → Siegel2.F.Subvariety2 D.X (coordForm θ) S → W ⊆ S →
       Siegel2.F.dim D.X (coordForm θ) S ≤ Siegel2.F.dim D.X (coordForm θ) W → W = S := fun {W S} u v x y =>
     by_contra fun n => ((hCubicLe W u).2 S v (x.ssubset_of_ne n)).not_ge y
-  have : Countable (ShiftedBaseIndex D.n) := Function.Surjective.countable (f := fun s : Finset (Vec2 D.n ℚ) => Submodule.span ℚ (s : Set (Vec2 D.n ℚ)))
+  have : Countable (RationalSubspace D.n) := Function.Surjective.countable (f := fun s : Finset (Vec2 D.n ℚ) => Submodule.span ℚ (s : Set (Vec2 D.n ℚ)))
     fun U => IsNoetherian.noetherian U
-  obtain ⟨en, hEnumSurj⟩ := exists_surjective_nat (ShiftedBaseIndex D.n)
+  obtain ⟨en, hEnumSurj⟩ := exists_surjective_nat (RationalSubspace D.n)
   by_contra con
   choose W hW using fun n => not_forall.1 fun u => con ⟨en '' Iic n, (finite_Iic n).image en, u⟩
   have op := fun n => (Classical.not_imp.1 (hW n)).1

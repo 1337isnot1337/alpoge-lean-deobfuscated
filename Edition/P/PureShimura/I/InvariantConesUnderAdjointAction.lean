@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LatticeModel.A
 open Matrix Datum2 PureShimura2.L
-variable {D : Datum2} {p : ℕ} {U : ShiftedBaseIndex D.n}
+variable {D : Datum2} {p : ℕ} {U : RationalSubspace D.n}
 theorem mem_adelicCone_of_local {v : Vec2 D.n (HasBoundedProjectiveCoords p)} (h : ∀ q : PrimesAwayFromP p, (fun i => v i q) ∈ baseChangeSpan ℚ_[q.1.1] U) : v ∈ padicSpan p U := by
   obtain ⟨f, hf⟩ := LinearMap.exists_leftInverse_of_injective U.subtype U.ker_subtype
   have k : ∀ x, LinearMap.toMatrix' (U.subtype ∘ₗ f) *ᵥ x = f x := fun x => LinearMap.toMatrix'_mulVec _ x

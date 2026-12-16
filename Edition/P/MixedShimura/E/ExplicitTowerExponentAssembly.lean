@@ -202,7 +202,7 @@ open Matrix Complex Siegel2 Siegel2.uniformHeightOrSubspace.AnalyticRigidity MvP
 open Siegel2.FrobeniusProjectiveFiltration (integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel SeparatedByPoints IsSaturated2 diagonalEqualizer HasPermutationExpansion)
 open Siegel2.uniformHeightOrSubspace.I (boundedPoly_prod)
 variable {g r M m : ℕ}
-theorem exists_bounded_exponent_for_model_transfer (h : Siegel2.uniformHeightOrSubspace.SmallRelationTransfer) (g r M m : ℕ) (R₀ : ℕ) (hB₀ : GrowthBounds.ContainsSpecialLinear2 R₀) (hg₀ : g ≤ R₀) (hr₀ : r ≤ R₀) (hMLe19 : M ≤ R₀)
+theorem exists_bounded_exponent_for_model_transfer (h : Siegel2.uniformHeightOrSubspace.SmallRelationTransfer) (g r M m : ℕ) (R₀ : ℕ) (hB₀ : GrowthBounds.ScaleAtLeast65536 R₀) (hg₀ : g ≤ R₀) (hr₀ : r ≤ R₀) (hMLe19 : M ≤ R₀)
     (hm₀ : m ≤ R₀) : ∃ c : ℕ, c ≤ GrowthBounds.E 2 R₀ ∧ ∀ (σ : Type) [Fintype σ] (L : Type) [Field L] [CharZero L]
     [IsAlgClosed L] (S : Fin m → ℂ) (C X Z : ℕ) (T : σ → L) ξ ev N (I : RefinementWitness g r M m) t, ImportedModel S X Z T ξ ev N → 2 ≤ X →
     X ^ c ≤ Z → Is I C X S t → Is I C X ξ t := by
@@ -240,7 +240,7 @@ theorem exists_bounded_exponent_for_model_transfer (h : Siegel2.uniformHeightOrS
         (by norm_num) (by simpa using (h4 c hc).1)
     · simpa using K ((x (I.ρ c)).mul (x (I.ρ' c))) HasPermutationExpansion.one2 (by omega) (by omega) (by norm_num)
         (by simpa using (h4 c hc).2)
-theorem exists_exponent_bound_of_explicit_params (n c2 finiteness_branch_of_auxiliary_results widthFactor hPowerLower2 R₀ : ℕ) (hB₀ : GrowthBounds.ContainsSpecialLinear2 R₀) (b₀ : n ≤ R₀) (b₂ : c2 ≤ R₀) (b₃ : finiteness_branch_of_auxiliary_results ≤ R₀) (hWidthLe7 : widthFactor ≤ R₀)
+theorem exists_exponent_bound_of_explicit_params (n c2 finiteness_branch_of_auxiliary_results widthFactor hPowerLower2 R₀ : ℕ) (hB₀ : GrowthBounds.ScaleAtLeast65536 R₀) (b₀ : n ≤ R₀) (b₂ : c2 ≤ R₀) (b₃ : finiteness_branch_of_auxiliary_results ≤ R₀) (hWidthLe7 : widthFactor ≤ R₀)
     (b₆ : hPowerLower2 ≤ R₀) : ∃ c : ℕ, c ≤ GrowthBounds.E 2 R₀ ∧ ∀ X, 2 ≤ X → ∀ l N, l ≤ augmentedPowerBound n c2 X ^ hPowerLower2 → N ≤ (X + l) ^ finiteness_branch_of_auxiliary_results →
     combinedArithmeticBound n c2 widthFactor X l ((X + l) ^ finiteness_branch_of_auxiliary_results) N ≤ X ^ c := by
   have hR : GrowthBounds.PolyBoundedBy _ (cubicFactor n) := ((GrowthBounds.PolyBoundedBy.const _).mul GrowthBounds.PolyBoundedBy.id2).mul GrowthBounds.PolyBoundedBy.id2
@@ -266,7 +266,7 @@ theorem exists_exponent_bound_of_explicit_params (n c2 finiteness_branch_of_auxi
   gcongr
 theorem relation_valuation_bound (hPrimary : FrobeniusProjectiveFiltration.ExplicitSmallValuationElement) (hST : FrobeniusProjectiveFiltration.vanishingCriterion) (hCanonical : GaloisFrobeniusStatement) (hH : FieldGenerationStatement) (hLocalLog : LocalValuationTransferStatement) (hSubspace : Siegel2.uniformHeightOrSubspace.valuationTransfer) (hDiscBounds : Siegel2.uniformHeightOrSubspace.DiscreteValueAndLogHeightBounds)
     (hBaseInput17 : ValuationDominationCountStatement) (hW : WeightedTensor) (hP : Siegel2.uniformHeightOrSubspace.ExistsSmallNondividingPrime) (g r M m n : ℕ) (lv : Lw g M) (M0 : 0 < M)
-    (R₀ : ℕ) (hB₀ : GrowthBounds.ContainsSpecialLinear2 R₀) (hg₀ : g ≤ R₀) (hr₀ : r ≤ R₀) (hMLe19 : M ≤ R₀) (hm₀ : m ≤ R₀) (hn₀ : n ≤ R₀) (hParams20 : LambdaSystemBound g r M R₀) :
+    (R₀ : ℕ) (hB₀ : GrowthBounds.ScaleAtLeast65536 R₀) (hg₀ : g ≤ R₀) (hr₀ : r ≤ R₀) (hMLe19 : M ≤ R₀) (hm₀ : m ≤ R₀) (hn₀ : n ≤ R₀) (hParams20 : LambdaSystemBound g r M R₀) :
     ∃ C c : ℕ, C ≤ GrowthBounds.E 10 R₀ ∧ c ≤ GrowthBounds.E 56 R₀ ∧ ∀ X : ℕ, ∃ B : ℕ, B ≤ GrowthBounds.E 22 (GrowthBounds.E 54 R₀ + X) ∧
     ∀ (L : Type) [Field L] [CharZero L] [IsAlgClosed L] (I : RefinementWitness g r M m) (c₀ : LayeredIndex g M) (t : CaseIndex g r M)
     (T₁ T₂ : CoordinateFamily (g + r)) (𝔲 : Sub r) (k : ComplexSubfield) [NumberField k] (y : Fin m → k) (Z : ℕ) (T : Fin (n + 1) → L)

@@ -19,12 +19,12 @@ theorem hom {r d : ℕ} {P : MvPolynomial (Fin r) ℂ} (h : P.IsHomogeneous d) (
   refine Finset.sum_congr rfl fun m hm => ?_
   have : ∑ i, m i = d := by rw [← h (mem_support_iff.1 hm)]; simp [Finsupp.weight_apply, Finsupp.sum_fintype]
   rw [this]; ring
-theorem two_pow_mul_le_A_one {b : ℕ} (h : ContainsSpecialLinear2 b) : 2 ^ (400 * b) ≤ A 1 b := by
+theorem two_pow_mul_le_A_one {b : ℕ} (h : ScaleAtLeast65536 b) : 2 ^ (400 * b) ≤ A 1 b := by
   have := Nat.two_mul_sq_add_one_le_two_pow_two_mul (b / 2 + 1)
   have l : 2 ^ (2 * (b / 2 + 1)) ≤ 2 ^ (b + 5) := Nat.pow_le_pow_right two_pos (by omega)
   have : 400 * b ≤ 2 * (b / 2 + 1) ^ 2 := by
     have a : b ≤ 2 * (b / 2 + 1) := by omega
-    have c : 400 ≤ b / 2 + 1 := by unfold ContainsSpecialLinear2 at h; omega
+    have c : 400 ≤ b / 2 + 1 := by unfold ScaleAtLeast65536 at h; omega
     nlinarith [Nat.mul_le_mul c a]
   exact (Nat.pow_le_pow_right two_pos (by omega)).trans (N.hundred_le_lam b)
 theorem scaled_affine_pow_le_tensor_pow {b c j : ℕ} {x : ℝ} (h : 1 ≤ b) (l : b ≤ c) (l' : j ≤ c) (x0 : 0 ≤ x) : (b * (1 + x)) ^ j ≤ scale2 c x := by

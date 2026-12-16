@@ -60,7 +60,7 @@ theorem growth_le_of_norm_le (h : ‖y‖ ≤ a) (l : (a' * (1 + a)) ^ a' ≤ b)
   le_trans (by unfold bracket2; push_cast; gcongr) (Nat.cast_le.2 l)
 end
 
-variable (B : ContainsSpecialLinear2 R)
+variable (B : ScaleAtLeast65536 R)
 include B
 theorem real_eventual_of_bound {S : ℝ → Prop} (h : PointedDifferentialAlgebra R S) (e : ∀ᶠ u in atTop, S u) (l : A 1 R ≤ b) {u : ℝ} (k : b ≤ u := by rfl) : S u :=
   (everyAtom.upperRay R B).1 S h e.frequently u ((Nat.cast_le.2 l).trans k)

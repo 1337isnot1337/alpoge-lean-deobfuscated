@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds
 open Matrix PureShimura2 MixedShimura3 MixedShimura3.MixedDatum MvPolynomial
-open PureShimuraBounds2 (ContainsSpecialLinear2 A MonotoneWithAckermannLowerBound hxPolar)
+open PureShimuraBounds2 (ScaleAtLeast65536 A MonotoneWithAckermannLowerBound hxPolar)
 open ZilberPink3 (CoordinateRelationDegreeBound)
 open GrowthBounds (IsCutOutByHomogeneousEquations CoordDual)
 open Siegel2.F (coordForm)
@@ -57,9 +57,9 @@ def OptimalBoundsReduction : Prop := RationalPeriodMapEventually → ProductOpti
 def ForAllRationalPeriodMaps (Q : ∀ (n : ℕ) (D : ActionCompatibilityData n) (μ₀ : Vec2 n ℂ) (g r : ℕ) (B : MixedDatum g) (𝔲 : MixedShimura2.Sub r) (_ : CoordinateRankEmbedding D μ₀ r B 𝔲) (_M : ℕ) (κ : Type) [Fintype κ],
     (B.P r → κ → ℂ) → Subgroup (IntGL n) → Prop) : Prop :=
   forAllCoordinateEmbeddings fun n D μ₀ g r B 𝔲 e => ∀ M (κ : Type) [Fintype κ] (θ : _ → κ → ℂ) Γ, RationalPeriodMap B r M θ → e.IsLevelCompatible M Γ → Q n D μ₀ g r B 𝔲 e M _ (stateAt (MixedShimura2.co M) θ) Γ
-def ComponentBoundsFromOptimal : Prop := ForAllRationalPeriodMaps fun _ D μ₀ _ r B _ e M κ _ Θ Γ => ∀ b (c c' : ℕ → ℕ), ContainsSpecialLinear2 b → Fintype.card κ ≤ b → Monotone c → Monotone c' →
+def ComponentBoundsFromOptimal : Prop := ForAllRationalPeriodMaps fun _ D μ₀ _ r B _ e M κ _ Θ Γ => ∀ b (c c' : ℕ → ℕ), ScaleAtLeast65536 b → Fintype.card κ ≤ b → Monotone c → Monotone c' →
   (∀ x, x ≤ c x) → CutOutCorrespondence e Θ M Γ c → optimalBoundsOfDegree (B.X r) Θ (SpecialSet2 M ⊥) c' → HasComponentBounds D μ₀ Γ fun δ => c (A 1 (c' (c δ) + b))
 def UniformBoundsExist : Prop := ForAllRationalPeriodMaps fun _ _ _ _ _ _ _ e M _ _ Θ Γ => ∃ c, Monotone c ∧ CutOutCorrespondence e Θ M Γ c
 def QualitativeReduction : Prop := ThetaBaseExistence → coordinateEmbeddingExists → compatibleLevelsExist → RationalPeriodMapEventually → ComponentBoundsFromOptimal → ComponentBoundsTransfer → UniformBoundsExist → ∀ S, optimalBoundsExist S → QualitativeComponentBoundsForm
-def FaithfulActionFromPeriods : Prop := RationalPeriodMapAtLevel → ComponentBoundsFromOptimal → ComponentBoundsTransfer → MixedShimura2.periodMatrix3.TrivialUnipotentOptimal → ∀ F, MonotoneWithAckermannLowerBound F → (∀ R, ContainsSpecialLinear2 R → F R ≤ ack 10 R) → PureEmbeddingExists F → CompatibleLevelSubgroup F → PureEmbeddingBounds F → FaithfulActionComponentBoundsForm
+def FaithfulActionFromPeriods : Prop := RationalPeriodMapAtLevel → ComponentBoundsFromOptimal → ComponentBoundsTransfer → MixedShimura2.periodMatrix3.TrivialUnipotentOptimal → ∀ F, MonotoneWithAckermannLowerBound F → (∀ R, ScaleAtLeast65536 R → F R ≤ ack 10 R) → PureEmbeddingExists F → CompatibleLevelSubgroup F → PureEmbeddingBounds F → FaithfulActionComponentBoundsForm
 end ShimuraComponentBounds

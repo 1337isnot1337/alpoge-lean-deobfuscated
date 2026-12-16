@@ -17,7 +17,7 @@ open Matrix PureShimura2.L PureShimura2.LinearGroup PureShimura2.LinearGroup.Hei
 open Siegel2 (intMatrixToReal2)
 open Siegel2.hErrorNonneg2.T (intMatrixToReal_mul3 count2)
 open Polynomial (C eval_add eval_mul eval_pow eval_C eval_X eval_ofNat eval_one)
-variable {D : Datum2} {U V : ShiftedBaseIndex D.n} {x x' y : Vec2 D.n ℝ} {t : Vec2 D.n ℤ} {γ : IntGL D.n} {natSmulCancels : D.ThetaFamilyData} {σ : ℂ ≃+* ℂ} {u v : ℕ → SquareMatrix D.n ℤ}
+variable {D : Datum2} {U V : RationalSubspace D.n} {x x' y : Vec2 D.n ℝ} {t : Vec2 D.n ℤ} {γ : IntGL D.n} {natSmulCancels : D.ThetaFamilyData} {σ : ℂ ≃+* ℂ} {u v : ℕ → SquareMatrix D.n ℤ}
 
 theorem lie_domain_eq_of_admissible (h : x ∈ D.scheme_bound_of_auxiliary_inputs V y) : D.scheme_bound_of_auxiliary_inputs V x = D.scheme_bound_of_auxiliary_inputs V y := by
   exact Set.ext fun z => and_congr_right' ⟨fun a => sub_add_sub_cancel z x y ▸ add_mem a h.2,
@@ -58,7 +58,7 @@ theorem finite_translate_set_bound (smul_of_isIntegral : QuadraticProjectionBoun
   refine ⟨k, fun y U B r hFlatY d => ?_⟩
   obtain ⟨-, -, ⟨u, hu, hz⟩, hCapacity3, -⟩ := overflow_le_bucket_capacity D U y hFlatY.1
   obtain ⟨s, v, hVCondition, -⟩ := h1 U y B r hFlatY.1 d
-  obtain ⟨N, nb, hNSpec⟩ := (ha (D.lieCenter U) _ ((ha U _ s).2 ⊥ (show (⊥ : ShiftedBaseIndex D.n) ≤ _ from bot_le)).2).1 y hCapacity3
+  obtain ⟨N, nb, hNSpec⟩ := (ha (D.lieCenter U) _ ((ha U _ s).2 ⊥ (show (⊥ : RationalSubspace D.n) ≤ _ from bot_le)).2).1 y hCapacity3
   obtain ⟨S, S1, hSSpec⟩ := count2 (hTwoLeC * N ^ 2 + ⌈linearBound⌉₊ * (B + 1) + ⌈crossBound⌉₊ * (D.n * B ^ 2 + 1))
     (fun (d : Fin 3 × Fin D.n × Fin D.n → ℤ) (p : Vec2 D.n ℝ) => ∃ V t, D.TorsionMatrixCompatibility V p ∧ D.IsCellProjection V N (of fun i j => d (0, i, j)) ∧
       LinearGroup.RationalSlTwoFrame D V t p ∧ ad D.L ℤ t = (of fun i j => d (1, i, j)) ∧ (B : ℝ) • p - intMatrixToReal2 (of fun i j => d (2, i, j)) *ᵥ y ∈ project2 V) (by

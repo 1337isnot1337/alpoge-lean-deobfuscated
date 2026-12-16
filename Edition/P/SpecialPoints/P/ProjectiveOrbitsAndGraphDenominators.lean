@@ -54,7 +54,7 @@ theorem generated_field_countable_degree_pos (h : FinitelyGeneratedOfDegree2 d K
     (IntermediateField.adjoin ℚ (range t)) L).trans (max_le ((IntermediateField.cardinalMk_adjoin_le _ _).trans
       (max_le (max_le Cardinal.mk_le_aleph0 Cardinal.mk_le_aleph0) le_rfl)) le_rfl))
   exact ⟨this, Module.finrank_pos.trans_le h2⟩
-theorem extend_field_by_bounded_elements (fl : PureShimuraBounds2.K.boundedPrimitiveElementStatement) (b : ContainsSpecialLinear2 R) (h : FinitelyGeneratedOfDegree2 d K) : ∃ K', FinitelyGeneratedOfDegree2 (d * A 1 R) K' ∧ K ≤ K' ∧ ∀ z, flagWeightsSatisfy R z → z ∈ K' := by
+theorem extend_field_by_bounded_elements (fl : PureShimuraBounds2.K.boundedPrimitiveElementStatement) (b : ScaleAtLeast65536 R) (h : FinitelyGeneratedOfDegree2 d K) : ∃ K', FinitelyGeneratedOfDegree2 (d * A 1 R) K' ∧ K ≤ K' ∧ ∀ z, flagWeightsSatisfy R z → z ∈ K' := by
   obtain ⟨-, -, ζ, ⟨P, p0, p1, -, p2⟩, i, e, -⟩ := fl R {z | flagWeightsSatisfy R z} b fun _ => id
   obtain ⟨m, t, L, a1, a2, a3, rfl⟩ := h
   have j : IsIntegral (IntermediateField.adjoin ℚ (range t)) ζ := i.tower_top
@@ -121,7 +121,7 @@ theorem exists_orbit_rep_with_bounded_span (n1 : Siegel2.F.hNPos4) (tensor2 : Si
   exact (n1 _ _ _ (tensor2 _ _ _ θ 𝒯 B.model).1).2.2.2.1 _ _ (s.2 ⟨⟨_, b.2.1, ⟨x, b.1, b.2.2⟩, rfl⟩,
     i _ (orbit_is_invariant_family le_rfl _) ⟨γ, u, x, ⟨b.1, b.2.2⟩, rfl⟩⟩)
 theorem coordinate_map_of_bracket_preserving (f : Fin D.n → Fin E.n) (monoElt : ∀ x y, (fun a => (ad E.L ℚ x *ᵥ y) (f a)) = ad D.L ℚ (fun a => x (f a)) *ᵥ fun a => y (f a))
-    (m : ∀ z ∈ E.X, (fun a => z (f a)) ∈ D.X) (b : ContainsSpecialLinear2 R) : ∃ α, ReducedFourVertexData R α ∧ SymplecticGrowth E D α 0 ∧ ∀ z, realMatrix α *ᵥ z + 0 = fun a => z (f a) := by
+    (m : ∀ z ∈ E.X, (fun a => z (f a)) ∈ D.X) (b : ScaleAtLeast65536 R) : ∃ α, ReducedFourVertexData R α ∧ SymplecticGrowth E D α 0 ∧ ∀ z, realMatrix α *ᵥ z + 0 = fun a => z (f a) := by
   have k : ∀ z : Vec2 E.n ℚ, (of fun a k => if f a = k then 1 else 0) *ᵥ z = fun a => z (f a) := fun z => funext fun a => by
     simp [mulVec, dotProduct]
   have k' : ∀ z, realMatrix (of fun a k => if f a = k then 1 else 0) *ᵥ z + 0 = fun a => z (f a) := fun z => funext fun a => by

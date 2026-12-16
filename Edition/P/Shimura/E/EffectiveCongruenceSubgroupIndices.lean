@@ -16,7 +16,7 @@ namespace MixedShimura3.ProjectiveVarieties2.N
 open Matrix Complex PureShimura2 PureShimura2.L MixedShimura3.S AddSubgroup Kronecker
 open Siegel2 (SymplecticIndex IsInfinitesimallySymplectic MatrixFamily hcLe2 intToRat SubFamily)
 open MixedShimura2 (toSubmodule2 scaledBoxBudget matrixBlock e3 IsPowerProductForm ReducedFourVertexData tau2 local_rules FixesLowVectors IsLowFixingSymplectic)
-open GrowthBounds (ContainsSpecialLinear2 E Le)
+open GrowthBounds (ScaleAtLeast65536 E Le)
 open PureShimuraBounds2 (HeightAtMost2)
 open PureShimuraBounds2.B (tracedHeight matrixTracedHeight)
 
@@ -24,7 +24,7 @@ class complementDigitSum (Ω : ℕ) (a : Type) [Fintype a] : Prop where
   le : Fintype.card a ≤ Ω
 def SizeAtMost2 {a b : Type} (ν Ω : ℕ) (A : Matrix a b ℚ) : Prop := ∀ x y, HeightAtMost2 (E ν Ω) (A x y)
 def HasLinearLift (ν Ω : ℕ) (P : ℕ → Prop) : Prop := ∀ M, 0 < M → (E ν Ω).factorial ∣ M → P M
-variable {Ω ν ν' : ℕ} [hSpecial7 : Fact (ContainsSpecialLinear2 Ω)]
+variable {Ω ν ν' : ℕ} [hSpecial7 : Fact (ScaleAtLeast65536 Ω)]
 section
 variable {a b c d : Type} {P Q : ℕ → Prop}
 theorem HasLinearLift.mono (h : HasLinearLift ν Ω P) (l : ν ≤ ν' := by omega) : HasLinearLift ν' Ω P := fun M o e =>
@@ -498,7 +498,7 @@ namespace ShimuraComponentBounds.EffectiveIndex
 open Matrix PureShimura2 MixedShimura3 MixedShimura3.ProjectiveVarieties2 MixedShimura3.ProjectiveVarieties2.N
 open PureShimuraBounds2 (MonotoneWithAckermannLowerBound ReducedFourVertexData)
 open Siegel2 (SymplecticIndex)
-open GrowthBounds (ContainsSpecialLinear2 E Le)
+open GrowthBounds (ScaleAtLeast65536 E Le)
 def BoundedCosetRepresentatives : Prop := ∀ g r M, 0 < M → 2 ∣ M → ∃ G : Finset (Siegel2.SubFamily (g + r)),
   G.card ≤ (Fintype.card (Siegel2.LayeredIndex g M)).factorial * (4 * M) ^ Fintype.card (MixedShimura2.PreservesUpper g r M) ∧
     ∀ γ, MixedShimura2.FixesLowVectors γ → ∃ γ' ∈ G, MixedShimura2.FixesLowVectors γ' ∧ γ'⁻¹ * γ ∈ MixedShimura2.degree_closure_realization g r M
@@ -510,7 +510,7 @@ theorem matrix_size_of_algebraic_bound (algebraic_height_properties : PureShimur
 theorem effective_embedding_index_bound (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) (go : MixedShimura2.growthFunctionExists 9) (cos : BoundedCosetRepresentatives) : forAllCoordinateEmbeddings fun _ D μ₀ _ _ _ _ e => ∀ R, separatedImageBound e R → ∀ M, 0 < M →
     (E 20 R).factorial ∣ M → e.IsLevelCompatible M (absoluteGaloisGroup2 e M) ∧ Index2 D μ₀ (absoluteGaloisGroup2 e M) (E 25 (R + M)) := by
   rintro n D μ₀ h₀ g r B 𝔲 e R ⟨⟨nR, hSqTermNonneg, wR, -⟩, hSecondPart, ⟨⟨b, ⟨nRPrime, hSlackBound⟩, -⟩, -⟩, sα, hRhoSpec, -⟩ M hM coordWeight
-  replace b : ContainsSpecialLinear2 R := b
+  replace b : ScaleAtLeast65536 R := b
   have := Fact.mk (b.E 1)
   have g1 : g ≤ R := le_self_add.trans hSecondPart
   have r1 : r ≤ R := le_add_self.trans hSecondPart

@@ -12,7 +12,7 @@ open Matrix Complex PureShimura2 PureShimura2.L MixedShimura3.S MvPolynomial
 open MixedShimura3 hiding LayeredIndex
 open Siegel2 (CoordinateFamily LayeredIndex SymplecticIndex siegelProof bound_of_combined_polynomial_families GradingRep admissibleFamilies)
 open MixedShimura2 (co siegelBlockMatrices hSignSq tau2 PreservesUpper UpperIndex)
-open GrowthBounds (E Le ContainsSpecialLinear2 le_E_succ_of_Le le_E_one_of_Le le_E_of_le)
+open GrowthBounds (E Le ScaleAtLeast65536 le_E_succ_of_Le le_E_one_of_Le le_E_of_le)
 open PureShimuraBounds2.B
 variable {g M R : ℕ} {𝒯 : Finset (Finset (LayeredIndex g M))}
 
@@ -24,7 +24,7 @@ theorem toPaired (a : OptimalSubvarietyInputs) (go : ZilberPink3.UniformThetaBou
   have hGood := a.b.hMLeB2 g r M _ _ G.good
   have c0 := fun (T : CoordinateFamily (g + r)) t => MixedShimura2.ProjectiveTransfer.coord_none_eq_thetaNull (M := M) a.b.hB1 (T := T) t
   have m : M ≤ R := (GrowthBounds.le_E 95 M).trans hR2.1
-  have hR : ContainsSpecialLinear2 R := lv.large_level.mono m
+  have hR : ScaleAtLeast65536 R := lv.large_level.mono m
   have g1 : g ≤ R := le_self_add.trans hR2.2
   have r1 : r ≤ R := le_add_self.trans hR2.2
   have M0 := lv.1

@@ -95,7 +95,7 @@ theorem ad_complexify_eq_map (D : Datum2) (x : Vec2 D.n ℝ) : ad D.L ℂ (permu
   ext i j
   simp [ad, permutationTags, Matrix.sum_apply, Matrix.map_apply]
 
-theorem realMap_fixes_of_fixes_torus (D : Datum2) {𝔱 : ShiftedBaseIndex D.n} {x : Vec2 D.n ℝ} (hx : x ∈ project2 𝔱) {δ : SquareMatrix D.n ℚ} (h : ∀ a ∈ 𝔱, δ *ᵥ a = a) :
+theorem realMap_fixes_of_fixes_torus (D : Datum2) {𝔱 : RationalSubspace D.n} {x : Vec2 D.n ℝ} (hx : x ∈ project2 𝔱) {δ : SquareMatrix D.n ℚ} (h : ∀ a ∈ 𝔱, δ *ᵥ a = a) :
     realMatrix δ *ᵥ x = x := by
   have e : ∀ a, realMatrix δ *ᵥ countable_algebraicClosure_rat a = countable_algebraicClosure_rat (δ *ᵥ a) := fun a =>
     funext fun i => (RingHom.map_mulVec (Rat.castHom ℝ) δ a i).symm
@@ -105,7 +105,7 @@ theorem realMap_fixes_of_fixes_torus (D : Datum2) {𝔱 : ShiftedBaseIndex D.n} 
       exact LinearMap.mem_eqLocus.2 ((e a).trans (congrArg countable_algebraicClosure_rat (h a ha))))
   exact LinearMap.mem_eqLocus.1 (this hx)
 
-theorem isSpecialPoint_of_admissible (D : Datum2) {𝔱 : ShiftedBaseIndex D.n} {x : Vec2 D.n ℝ} (h : LatticeModel.isAdmissibleTorusPoint D 𝔱 x) : D.IsSpecialPoint x := by
+theorem isSpecialPoint_of_admissible (D : Datum2) {𝔱 : RationalSubspace D.n} {x : Vec2 D.n ℝ} (h : LatticeModel.isAdmissibleTorusPoint D 𝔱 x) : D.IsSpecialPoint x := by
   have le : D.partner x ≤ 𝔱 := sInf_le ⟨h.1.2.1, h.1.2.2⟩
   refine ⟨h.1.1, Submodule.span_eq_bot.2 ?_⟩
   rintro z ⟨a, ha, b, hb, rfl⟩
@@ -404,7 +404,7 @@ theorem fixes_int_vector_of_congruences {n p : ℕ} (hp : p.Prime) {δ : SquareM
   linear_combination e2 + (p : ℚ) ^ j * hw'
 
 
-theorem ad_kills_torus (D : Datum2) {𝔱 : ShiftedBaseIndex D.n} {x : Vec2 D.n ℝ} (h : isAdmissibleTorusPoint D 𝔱 x) {t : Vec2 D.n ℚ} (ht : t ∈ 𝔱) :
+theorem ad_kills_torus (D : Datum2) {𝔱 : RationalSubspace D.n} {x : Vec2 D.n ℝ} (h : isAdmissibleTorusPoint D 𝔱 x) {t : Vec2 D.n ℚ} (ht : t ∈ 𝔱) :
     ad D.L ℝ x *ᵥ countable_algebraicClosure_rat t = 0 := by
   let f : Vec2 D.n ℝ →ₗ[ℝ] Vec2 D.n ℝ :=
     { toFun := fun y => ad D.L ℝ y *ᵥ countable_algebraicClosure_rat t

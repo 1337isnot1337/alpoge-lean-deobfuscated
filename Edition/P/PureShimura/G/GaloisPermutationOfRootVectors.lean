@@ -12,7 +12,7 @@ noncomputable section
 namespace PureShimura2.hCoordBounds.coordDiff
 open Matrix PureShimura2.L PureShimura2.FiniteGrowthAlgebra PureShimura2.LT.A LatticeModel Complex Filter Topology
 open Transfer4 (WeightedLieData)
-variable {D : Datum2} {l : ℕ} {𝔱 : ShiftedBaseIndex D.n} {H : WeightedLieData D.n l} {P : SquareMatrix D.n ℂ} {σ τ : IsIntegralAutomorph} {i j k o o' : Fin D.n} {x : Vec2 D.n ℂ}
+variable {D : Datum2} {l : ℕ} {𝔱 : RationalSubspace D.n} {H : WeightedLieData D.n l} {P : SquareMatrix D.n ℂ} {σ τ : IsIntegralAutomorph} {i j k o o' : Fin D.n} {x : Vec2 D.n ℂ}
 
 variable (P σ i j) in
 abbrev UniformPowerComparison : Prop := (P⁻¹ * P.map σ) i j ≠ 0

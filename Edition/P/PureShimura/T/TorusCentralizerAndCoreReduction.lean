@@ -24,11 +24,11 @@ def TorusFixesAndRegularElement : Prop := ∀ (D : Datum2) 𝔱 x, isAdmissibleT
   ∀ (F : Type) [Field F] [CharZero F] (g : SquareMatrix D.n F), inUnipotentClosure D.L g → g * δ.map Rat.cast = δ.map Rat.cast * g →
     ∀ a ∈ 𝔱, (g *ᵥ fun i => (a i : F)) = fun i => (a i : F)) ∧
   ∃ t, matrixCentralizer t ∈ 𝔱 ∧ D.n ≤ (minpoly ℚ (ad D.L ℚ (matrixCentralizer t))).natDegree - 1 + Module.finrank ℚ 𝔱
-def FixesCombinedOffsets (a : SquareMatrix D.n (HasBoundedProjectiveCoords p)) (𝔱 : ShiftedBaseIndex D.n) (g : SquareMatrix D.n (HasBoundedProjectiveCoords p)) : Prop := ∀ x ∈ 𝔱, (a * g) *ᵥ a⁻¹ *ᵥ alpha_coroot p x = alpha_coroot p x
-def BoxTagIndex {C : D.ThetaFamilyData} (e : Environment D C p) (γ : SquareMatrix D.n (HasBoundedProjectiveCoords p)) (θ : SquareMatrix D.n ℚ) (a : SquareMatrix D.n (HasBoundedProjectiveCoords p)) (𝔱 : ShiftedBaseIndex D.n) : Prop :=
+def FixesCombinedOffsets (a : SquareMatrix D.n (HasBoundedProjectiveCoords p)) (𝔱 : RationalSubspace D.n) (g : SquareMatrix D.n (HasBoundedProjectiveCoords p)) : Prop := ∀ x ∈ 𝔱, (a * g) *ᵥ a⁻¹ *ᵥ alpha_coroot p x = alpha_coroot p x
+def BoxTagIndex {C : D.ThetaFamilyData} (e : Environment D C p) (γ : SquareMatrix D.n (HasBoundedProjectiveCoords p)) (θ : SquareMatrix D.n ℚ) (a : SquareMatrix D.n (HasBoundedProjectiveCoords p)) (𝔱 : RationalSubspace D.n) : Prop :=
   a ∈ levelCongruenceSet D p 3 ∧ (∃ x, isAdmissibleTorusPoint D 𝔱 x) ∧ ∀ g ∈ e.hImageMem4, (g * γ = γ * g ∧ g * auxWidth p θ = auxWidth p θ * g ↔ FixesCombinedOffsets a 𝔱 g) ∧
     ∀ g' ∈ e.hImageMem4, FixesCombinedOffsets a 𝔱 g → FixesCombinedOffsets a 𝔱 g' → g * g' = g' * g
-def padicSpan (p : ℕ) (U : ShiftedBaseIndex D.n) : Submodule (HasBoundedProjectiveCoords p) (Vec2 D.n (HasBoundedProjectiveCoords p)) := Submodule.span (HasBoundedProjectiveCoords p) (alpha_coroot p '' (U : Set (Vec2 D.n ℚ)))
+def padicSpan (p : ℕ) (U : RationalSubspace D.n) : Submodule (HasBoundedProjectiveCoords p) (Vec2 D.n (HasBoundedProjectiveCoords p)) := Submodule.span (HasBoundedProjectiveCoords p) (alpha_coroot p '' (U : Set (Vec2 D.n ℚ)))
 def TorusFixingProperty : Prop := forAllLargePrimeData fun {D C p _} e _ => ∀ (r₀ : ℕ) U t y u γ θ N a 𝔱 x δ (f : ℕ), r₀.Prime → 2 < r₀ → r₀ ≠ p → GeneralPosition2 D U t y →
   C.GaloisCompatibleData e.v.σ y y u → HasTaggedMatrixLimit u γ → sameValueAt r₀ (u r₀) 1 → weightedSimplex r₀ u t → thetaChar D t θ N → a ∈ levelCongruenceSet D p 3 → isAdmissibleTorusPoint D 𝔱 x → FixesCombinedOffsets a 𝔱 γ → 0 < f →
   isFixedTorusConjugate D 𝔱 δ → auxWidth p δ * a = a * γ ^ f → (∃ (m : ℕ) (θ' : SquareMatrix D.n ℚ), 0 < m ∧ isFixedTorusConjugate D 𝔱 θ' ∧ auxWidth p θ' * a = a * auxWidth p θ ^ m) →

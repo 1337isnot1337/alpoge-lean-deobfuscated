@@ -64,7 +64,7 @@ theorem fixed_of_pow_fixed (h2 : 2 < l) {m : ℕ} (h0 : 0 < m) : ∀ {γ : Squar
       (h.pow_sub_one_bounded (norm_nonneg _) Padic.norm_p_lt_one.le m) hq ?_))
     rw [show γ ^ m *ᵥ v - v = (γ ^ m - 1) *ᵥ v by rw [sub_mulVec, one_mulVec], mulVec_mulVec, geom_sum_mul, ← pow_mul, mul_comm m,
       sub_mulVec, e, one_mulVec, sub_self]
-theorem auxiliary_bound_of_function_estimate (U : ShiftedBaseIndex n) {a : Vec2 n ℚ_[l]} (h : a ∈ baseChangeSpan ℚ_[l] U) : ∃ N : ℕ, 0 < N ∧ ∀ ε > 0, ∃ b : Vec2 n ℤ, matrixCentralizer b ∈ U ∧
+theorem auxiliary_bound_of_function_estimate (U : RationalSubspace n) {a : Vec2 n ℚ_[l]} (h : a ∈ baseChangeSpan ℚ_[l] U) : ∃ N : ℕ, 0 < N ∧ ∀ ε > 0, ∃ b : Vec2 n ℤ, matrixCentralizer b ∈ U ∧
     ‖(N : ℚ_[l]) • a - ratVecCast ℚ_[l] (matrixCentralizer b)‖ ≤ ε := by
   have hCentralizerSmul : ∀ (k : ℤ) (b : Vec2 n ℤ), matrixCentralizer (k • b) = (k : ℚ) • matrixCentralizer b ∧ ratVecCast ℚ_[l] (matrixCentralizer (k • b)) = (k : ℚ_[l]) • ratVecCast ℚ_[l] (matrixCentralizer b) := fun k b =>
     ⟨funext fun i => by simp [matrixCentralizer], funext fun i => by simp [matrixCentralizer, ratVecCast]⟩
@@ -123,10 +123,10 @@ theorem ad_ratCast2 (t : Vec2 n ℚ) : ad Lt F (ratVecCast F t) = (ad Lt ℚ t).
   simp [ad, ratVecCast, Matrix.sum_apply]
 theorem ratCast_injective {x y : Vec2 n ℚ} (h : ratVecCast F x = ratVecCast F y) : x = y := funext fun i => Rat.cast_injective (congrFun h i)
 theorem ratCast_zero : ratVecCast F (0 : Vec2 n ℚ) = 0 := funext fun _ => Rat.cast_zero
-theorem ratCast_mem_ambientCone {U : ShiftedBaseIndex n} {x : Vec2 n ℚ} (h : x ∈ U) : ratVecCast F x ∈ baseChangeSpan F U := Submodule.subset_span ⟨x, h, rfl⟩
+theorem ratCast_mem_ambientCone {U : RationalSubspace n} {x : Vec2 n ℚ} (h : x ∈ U) : ratVecCast F x ∈ baseChangeSpan F U := Submodule.subset_span ⟨x, h, rfl⟩
 theorem comp_mulVec3 (φ : F →ₗ[ℚ] ℚ) (α : SquareMatrix n ℚ) (y : Vec2 n F) : α *ᵥ (φ ∘ y) = φ ∘ (α.map Rat.cast *ᵥ y) := funext fun i => by
   simp [mulVec, dotProduct, ← Rat.smul_def]
-theorem mulVec_mem_of_span {U : ShiftedBaseIndex n} {W : Submodule F (Vec2 n F)} (A : SquareMatrix n F) (h : ∀ x ∈ U, A *ᵥ ratVecCast F x ∈ W) : ∀ x ∈ baseChangeSpan F U, A *ᵥ x ∈ W :=
+theorem mulVec_mem_of_span {U : RationalSubspace n} {W : Submodule F (Vec2 n F)} (A : SquareMatrix n F) (h : ∀ x ∈ U, A *ᵥ ratVecCast F x ∈ W) : ∀ x ∈ baseChangeSpan F U, A *ᵥ x ∈ W :=
   (Submodule.span_le (p := W.comap A.mulVecLin)).2 (by rintro _ ⟨x, a, rfl⟩; exact h x a)
 theorem kernel_inclusion_ratCast {α β : SquareMatrix n ℚ} (h : ∀ x, α *ᵥ x = 0 → β *ᵥ x = 0) {y : Vec2 n F} (e : α.map Rat.cast *ᵥ y = 0) :
     β.map Rat.cast *ᵥ y = 0 := mulVec_mem_of_span (W := ⊥) (U := LinearMap.ker α.mulVecLin) _
@@ -209,7 +209,7 @@ theorem approx_limit_norm_le (hTaggedLimit : HasTaggedMatrixLimit u γ) (q : Pri
 omit hp in
 theorem ratCast_intCast_sub {F : Type} [Field F] [CharZero F] (a b : Vec2 n ℤ) : ratVecCast F (matrixCentralizer (a - b)) = ratVecCast F (matrixCentralizer a) - ratVecCast F (matrixCentralizer b) :=
   funext fun i => by simp [ratVecCast, matrixCentralizer]
-theorem limit_preserves_ambientCone {U : ShiftedBaseIndex n} (c : IsModularlyIntertwined u U U) (hTaggedLimit : HasTaggedMatrixLimit u γ) (q : PrimesAwayFromP p) : ∀ x ∈ baseChangeSpan _ U, localMatrixProj q γ *ᵥ x ∈ baseChangeSpan _ U :=
+theorem limit_preserves_ambientCone {U : RationalSubspace n} (c : IsModularlyIntertwined u U U) (hTaggedLimit : HasTaggedMatrixLimit u γ) (q : PrimesAwayFromP p) : ∀ x ∈ baseChangeSpan _ U, localMatrixProj q γ *ᵥ x ∈ baseChangeSpan _ U :=
   mulVec_mem_of_span _ fun x hx => by
     obtain ⟨d, A, -, d0, e, -⟩ := LinearGroup.exists_common_denominator_vec x x
     rw [← Submodule.smul_mem_iff _ (Nat.cast_ne_zero.2 d0.ne' : (d : ℚ_[q.1.1]) ≠ 0), ← mulVec_smul,
@@ -267,7 +267,7 @@ theorem transport_preserves_admissible (energyBounds : F.SubvarietyBasicProperti
   obtain ⟨V, l, t, e⟩ := (hMinimalLie D U y).1 o
   have q : project2 V ⊓ D.pp y = project2 U ⊓ D.pp y := Submodule.eq_of_le_of_finrank_le (inf_le_inf_right _ (realSpan_le_realSpan_iff.2 l)) (by
     rw [finrank_inf_pp_eq_two_mul o, finrank_inf_pp_eq_two_mul t.1]; exact Nat.mul_le_mul_left 2 ((energyBounds D U y o).2.1 V t.1 e.ge).1)
-  obtain ⟨H, h⟩ : ∃ H : ShiftedBaseIndex D.n, ∀ z, z ∈ H ↔ ad D.L ℝ y *ᵥ countable_algebraicClosure_rat z = 0 :=
+  obtain ⟨H, h⟩ : ∃ H : RationalSubspace D.n, ∀ z, z ∈ H ↔ ad D.L ℝ y *ᵥ countable_algebraicClosure_rat z = 0 :=
     ⟨LinearMap.ker ((ad D.L ℝ y).mulVecLin.restrictScalars ℚ ∘ₗ (Algebra.linearMap ℚ ℝ).compLeft _), fun _ => Iff.rfl⟩
   have s : U = V ⊔ U ⊓ H := le_antisymm (fun z k => by
     obtain ⟨b, b1, b2⟩ := exists_killing_orthogonal_projection V (fun _ a k => funext fun j => Rat.cast_eq_zero.1

@@ -17,7 +17,7 @@ open PureShimuraBounds2.K (scaleOfGrowthBound levelPowerOperator smallCols predi
 open PureShimura2.LT.M (DegreeCompatible IsRelated exists_weight_representation eq_of_agree_on_generators eq_sum_single)
 variable {F G : Sc} {R n r : ℕ} {L : LieLattice2 n} {ι : Type} [Fintype ι] [DecidableEq ι]
 
-theorem output (g : MonotoneWithAckermannLowerBound F) {β : Type} [FiniteCoords ℂ β] {S : Unit × β → Prop} (b : ContainsSpecialLinear2 R) (c : lexKey ℂ β ≤ R ∧ coeffBound2 R S) {x} (hx : S ((), x)) :
+theorem output (g : MonotoneWithAckermannLowerBound F) {β : Type} [FiniteCoords ℂ β] {S : Unit × β → Prop} (b : ScaleAtLeast65536 R) (c : lexKey ℂ β ≤ R ∧ coeffBound2 R S) {x} (hx : S ((), x)) :
     ∃ y, S ((), y) ∧ hasBoundedCoords ℂ (F R) y :=
   have z : ∀ R, lexKey ℂ Unit ≤ R := fun _ => Fintype.card_empty.trans_le (Nat.zero_le _)
   let ⟨y, p, q⟩ := (K.everyAtom.complex_fiber_witnesses Unit β R b (z _) c.1 _ c.2 () () x hx).1
@@ -43,7 +43,7 @@ theorem lie_representation_equations_bound (g : MonotoneWithAckermannLowerBound 
   unfold ad
   exact ⟨le_affineLineGrading_of_le (scaleOfGrowthBound g b) _ 30, predicate_bound_at_level (scaleOfGrowthBound g b) 30⟩
 omit [DecidableEq ι] in
-theorem normalized_ratio_equations_bound (g : MonotoneWithAckermannLowerBound F) (b : ContainsSpecialLinear2 R) (c : Fintype.card ι ≤ R) {a : Fin r → ℂ} (h : IsIrreducibleClosed R a) (o : ι) (T : ι → ι → Fin r → Prop) :
+theorem normalized_ratio_equations_bound (g : MonotoneWithAckermannLowerBound F) (b : ScaleAtLeast65536 R) (c : Fintype.card ι ≤ R) {a : Fin r → ℂ} (h : IsIrreducibleClosed R a) (o : ι) (T : ι → ι → Fin r → Prop) :
     lexKey ℂ (ι → ℂ) ≤ F^[30] R ∧ coeffBound2 (F^[30] R) fun p : Unit × (ι → ℂ) => p.2 o = 1 ∧ ∀ m m' i, T m m' i → p.2 m' * a i = p.2 m := by
   have := K.everyAtom.complex_equivalence_extension.scaleOfGrowthBound g b
   have : levelPowerOperator (scaleOfGrowthBound g b) (Fintype.card ι) 0 := ⟨c⟩

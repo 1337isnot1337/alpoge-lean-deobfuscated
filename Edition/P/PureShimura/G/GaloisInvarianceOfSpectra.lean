@@ -349,7 +349,7 @@ omit [Fintype ι] [DecidableEq ι] in
 theorem rep_ext_ring_equiv (τ : ℂ ≃+* ℂ) (x : Vec2 n ℂ) : (guardedPhi ρ ℂ x).map τ = guardedPhi ρ ℂ (τ ∘ x) := by
   ext a b; simp [guardedPhi, Fintype.linearCombination_apply, Matrix.sum_apply]
 theorem guardedPhi_rat_cast (x : Vec2 n ℚ) : guardedPhi ρ ℂ (permutationTags (countable_algebraicClosure_rat x)) = (Algebra.ofId ℚ ℂ).mapMatrix (ρ x) := by rw [complexify_ratCast2, linearExtension_ratCast]; rfl
-theorem guardedPhi_bracket_complex {V : ShiftedBaseIndex n} (h : ∀ x ∈ V, ∀ y ∈ V, ρ (ad L ℚ x *ᵥ y) = ρ x * ρ y - ρ y * ρ x) : ∀ x ∈ degreeBlock V, ∀ y ∈ degreeBlock V,
+theorem guardedPhi_bracket_complex {V : RationalSubspace n} (h : ∀ x ∈ V, ∀ y ∈ V, ρ (ad L ℚ x *ᵥ y) = ρ x * ρ y - ρ y * ρ x) : ∀ x ∈ degreeBlock V, ∀ y ∈ degreeBlock V,
     guardedPhi ρ ℂ (ad L ℂ x *ᵥ y) = guardedPhi ρ ℂ x * guardedPhi ρ ℂ y - guardedPhi ρ ℂ y * guardedPhi ρ ℂ x := fun x a y b => by
   induction a, b using Submodule.span_induction₂ with
   | mem_mem _ _ a b =>
@@ -363,9 +363,9 @@ theorem guardedPhi_bracket_complex {V : ShiftedBaseIndex n} (h : ∀ x ∈ V, �
   | smul_left _ _ _ _ _ p => rw [ad_smul, smul_mulVec, map_smul, map_smul, p, smul_sub, smul_mul_assoc, mul_smul_comm]
   | smul_right _ _ _ _ _ p => rw [mulVec_smul, map_smul, map_smul, p, smul_sub, smul_mul_assoc, mul_smul_comm]
 
-variable {D : Datum2} {y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n}
+variable {D : Datum2} {y : Vec2 D.n ℝ} {U : RationalSubspace D.n}
 theorem disjoint_center (t : D.IsMinimalLie U y) : Disjoint (D.lieCenter U) U := Submodule.disjoint_def.2 fun z a b => by
-  have := t.2 (U ⊓ (⊥ : ShiftedBaseIndex 1).comap (of fun _ => z ᵥ* killingMatrix2 D.L ℚ).mulVecLin) (fun x p x' p' => ⟨t.1.2.1 x p.1 x' p'.1,
+  have := t.2 (U ⊓ (⊥ : RationalSubspace 1).comap (of fun _ => z ᵥ* killingMatrix2 D.L ℚ).mulVecLin) (fun x p x' p' => ⟨t.1.2.1 x p.1 x' p'.1,
     funext fun _ => (dotProduct_mulVec z (killingMatrix2 D.L ℚ) (ad D.L ℚ x *ᵥ x')).symm.trans (neg_eq_zero (a := (_ : ℚ)).1 (by
       rw [← killing_ad_mulVec_left, mem_centralizer_iff2.1 a x p.1, zero_dotProduct]))⟩) fun p m => by
     rw [realSpan_inf]

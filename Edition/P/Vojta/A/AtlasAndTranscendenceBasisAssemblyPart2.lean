@@ -53,7 +53,7 @@ theorem bounded_parameter_data : BoundedParameterInputs :=
   { growth_properties_hold3 := growth_properties_hold3
     bounded := polynomial_bound_properties2
     parameters := readCoordinate.parameters
-    slot_optional_label_card_le := AbcCriteria.Compatibility.finite_place_ramification_discriminant_bounds
+    finitePlaceDiscriminantBounds := AbcCriteria.Compatibility.finite_place_ramification_discriminant_bounds
     importedIteratedJumpAckermannBound := One.padic_row_reduction
     minpoly := Main7.Compatibility.minpoly_coefficient_height_bound
     placeLogSum := SmallHeight.place_log_sum_le_sum_heights
@@ -65,7 +65,7 @@ open ArithmeticCore.Complete2
 
 theorem absolute_value_and_basis_data : AbsoluteValueAndBasisInputs :=
   have basis := local_diff_basis_of_fractions regular_fraction_on_affine
-  { slot_optional_label_card_le := rational_places_facts_hold
+  { productFormulaProperties := rational_places_facts_hold
     dual := dual_derivation_basis_reduction rank_differentials_eq_dim derivation_basis_exists LogJacobianBounds.dual_derivations_exist
     logNorm3 := fun h => h valuative_center_exists rank_differentials_eq_dim det_pairing_exists
       (affine_canonical_form_reduction closed_center_dominating basis wedge_sum_collapse)

@@ -103,7 +103,7 @@ theorem complexMap_mulVec_cast {n : ℕ} (δ : SquareMatrix n ℚ) (v : Vec2 n �
     δ.map (Rat.cast : ℚ → ℂ) *ᵥ (fun k => ((v k : ℚ) : ℂ)) = fun k => (((δ *ᵥ v) k : ℚ) : ℂ) := by
   ext k; simp [Matrix.mulVec, dotProduct]
 
-theorem eigenspaces_simple_of_degree_bound {n : ℕ} (δ : SquareMatrix n ℚ) (𝔱 : ShiftedBaseIndex n) (h1 : ∀ a ∈ 𝔱, δ *ᵥ a = a) (hsep : (minpoly ℚ δ).Separable)
+theorem eigenspaces_simple_of_degree_bound {n : ℕ} (δ : SquareMatrix n ℚ) (𝔱 : RationalSubspace n) (h1 : ∀ a ∈ 𝔱, δ *ᵥ a = a) (hsep : (minpoly ℚ δ).Separable)
     (hNLe29 : n ≤ (minpoly ℚ δ).natDegree - 1 + Module.finrank ℚ 𝔱) :
     (∀ b : ℂ, b ≠ 1 → ∀ z z' : Vec2 n ℂ, z ≠ 0 → δ.map (Rat.cast : ℚ → ℂ) *ᵥ z = b • z →
       δ.map (Rat.cast : ℚ → ℂ) *ᵥ z' = b • z' → ∃ c : ℂ, z' = c • z) ∧
@@ -177,7 +177,7 @@ theorem ad_cast_mulVec3 {n : ℕ} (L : LieLattice2 n) (b a : Vec2 n ℚ) :
   simp only [countable_algebraicClosure_rat, ad, Matrix.mulVec, dotProduct, Matrix.sum_apply, Matrix.smul_apply, Matrix.map_apply,
     smul_eq_mul, Finset.sum_mul, Rat.cast_sum, Rat.cast_mul, Rat.cast_intCast]
 
-theorem ad_kills_torus_real {D : Datum2} {𝔱 : ShiftedBaseIndex D.n} {x : Vec2 D.n ℝ} (hm : isAdmissibleTorusPoint D 𝔱 x) {z : Vec2 D.n ℝ} (hz : z ∈ project2 𝔱) :
+theorem ad_kills_torus_real {D : Datum2} {𝔱 : RationalSubspace D.n} {x : Vec2 D.n ℝ} (hm : isAdmissibleTorusPoint D 𝔱 x) {z : Vec2 D.n ℝ} (hz : z ∈ project2 𝔱) :
     ad D.L ℝ x *ᵥ z = 0 := by
   have hx := hm.1.2.2
   have base : ∀ a ∈ 𝔱, ∀ b ∈ 𝔱, ad D.L ℝ (countable_algebraicClosure_rat b) *ᵥ countable_algebraicClosure_rat a = 0 := fun a ha b hb => by
@@ -196,7 +196,7 @@ theorem ad_kills_torus_real {D : Datum2} {𝔱 : ShiftedBaseIndex D.n} {x : Vec2
   | add y y' _ _ h h' => rw [Matrix.mulVec_add, h, h', add_zero]
   | smul r y _ h => rw [Matrix.mulVec_smul, h, smul_zero]
 
-theorem sd_eq_zero_of_admissible {D : Datum2} {𝔱 : ShiftedBaseIndex D.n} {x : Vec2 D.n ℝ} (hm : isAdmissibleTorusPoint D 𝔱 x) : D.sd x = 0 := by
+theorem sd_eq_zero_of_admissible {D : Datum2} {𝔱 : RationalSubspace D.n} {x : Vec2 D.n ℝ} (hm : isAdmissibleTorusPoint D 𝔱 x) : D.sd x = 0 := by
   have hx := hm.1
   have hle : D.partner x ≤ 𝔱 := sInf_le ⟨hx.2.1, hx.2.2⟩
   have hrs : project2 (D.partner x) ≤ project2 𝔱 := Submodule.span_mono (Set.image_mono hle)
@@ -213,7 +213,7 @@ theorem sd_eq_zero_of_admissible {D : Datum2} {𝔱 : ShiftedBaseIndex D.n} {x :
   unfold Datum2.sd Datum2.hFinMod
   rw [hbot, finrank_bot, Nat.zero_div]
 
-theorem translate_fixes_of_fixes_torus {D : Datum2} {𝔱 : ShiftedBaseIndex D.n} {x : Vec2 D.n ℝ} (hm : isAdmissibleTorusPoint D 𝔱 x) {δ : SquareMatrix D.n ℚ} (hδ : ∀ a ∈ 𝔱, δ *ᵥ a = a) :
+theorem translate_fixes_of_fixes_torus {D : Datum2} {𝔱 : RationalSubspace D.n} {x : Vec2 D.n ℝ} (hm : isAdmissibleTorusPoint D 𝔱 x) {δ : SquareMatrix D.n ℚ} (hδ : ∀ a ∈ 𝔱, δ *ᵥ a = a) :
     normProduct.translateWitt δ x = x := by
   have hx := hm.1.2.2
   show δ.map (Rat.cast : ℚ → ℝ) *ᵥ x = x
@@ -334,7 +334,7 @@ theorem complexMap_eq_comp {n : ℕ} (δ : SquareMatrix n ℚ) :
 theorem castInt_mulVec2 {n : ℕ} (B : SquareMatrix n ℤ) (v : Vec2 n ℤ) : queryKey B *ᵥ matrixCentralizer v = matrixCentralizer (B *ᵥ v) := by
   ext i; simp [queryKey, matrixCentralizer, Matrix.mulVec, dotProduct]
 
-theorem commute_ad_of_equivariant {D : Datum2} {𝔱 : ShiftedBaseIndex D.n} {x : Vec2 D.n ℝ} (hm : isAdmissibleTorusPoint D 𝔱 x) {δ : SquareMatrix D.n ℚ}
+theorem commute_ad_of_equivariant {D : Datum2} {𝔱 : RationalSubspace D.n} {x : Vec2 D.n ℝ} (hm : isAdmissibleTorusPoint D 𝔱 x) {δ : SquareMatrix D.n ℚ}
     (hH : ∀ a, δ * ad D.L ℚ a = ad D.L ℚ (δ *ᵥ a) * δ) (hδ : ∀ a ∈ 𝔱, δ *ᵥ a = a) :
     δ.map (Rat.cast : ℚ → ℝ) * ad D.L ℝ x = ad D.L ℝ x * δ.map (Rat.cast : ℚ → ℝ) := by
   have hx := hm.1.2.2
@@ -349,7 +349,7 @@ theorem commute_ad_of_equivariant {D : Datum2} {𝔱 : ShiftedBaseIndex D.n} {x 
   | add y y' _ _ h h' => rw [(ad_linear D.L ℝ y y' 1).1, Matrix.mul_add, Matrix.add_mul, h, h']
   | smul r y _ h => rw [(ad_linear D.L ℝ y y r).2, Matrix.mul_smul, Matrix.smul_mul, h]
 
-theorem exists_integer_weights {D : Datum2} {𝔱 : ShiftedBaseIndex D.n} {x : Vec2 D.n ℝ} (hm : isAdmissibleTorusPoint D 𝔱 x) {δ₀ : SquareMatrix D.n ℚ} (hs : SeparatedByPoints D 𝔱 δ₀) :
+theorem exists_integer_weights {D : Datum2} {𝔱 : RationalSubspace D.n} {x : Vec2 D.n ℝ} (hm : isAdmissibleTorusPoint D 𝔱 x) {δ₀ : SquareMatrix D.n ℚ} (hs : SeparatedByPoints D 𝔱 δ₀) :
     ∃ wt : ℂ → ℤ, ∀ z b, normProduct.criterion_of_coordinate_denominators δ₀ *ᵥ z = b • z → ad D.L ℂ (Complex.I • permutationTags x) *ᵥ z = (wt b : ℂ) • z := by
   classical
   obtain ⟨⟨hDetPos7, -, hfix⟩, -, hsep, hNLe29⟩ := hs

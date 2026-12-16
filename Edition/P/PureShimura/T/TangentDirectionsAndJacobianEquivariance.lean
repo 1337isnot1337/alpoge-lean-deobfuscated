@@ -49,7 +49,7 @@ theorem jacobian_det_ne_zero_of_relations {S : Scheme2} (local_chart_from_base :
   have ho := fun r => ((hHomogeneous12 D M w).2.1 r).1
   obtain ⟨P, hP⟩ : ∃ P : ℕ → Prop, ∀ m, P m ↔ ∃ (g : Fin m → ModularFunctionAlgebra D M w) (j : Fin m → heightFactor D), (∀ a, (∃ k, g a ∈ Point3 M w Γ k) ∧
       ∀ y ∈ D.scheme_bound_of_auxiliary_inputs U y₀, evalAtOne3 (g a) y = 0) ∧ ∃ y ∈ D.scheme_bound_of_auxiliary_inputs U y₀, evalAtOne3 (of fun a b => δ (j b) (g a)).det y ≠ 0 := ⟨_, fun _ => .rfl⟩
-  have hAddLeBound : ∀ m, P m → m + D.hFinMod U y₀ ≤ W.expTwoPiIDeriv D := fun m p => by
+  have hAddLeBound : ∀ m, P m → m + D.hFinMod U y₀ ≤ W.domainComplexDimension D := fun m p => by
     obtain ⟨g, j, g1, y, u, z⟩ := (hP m).1 p
     obtain ⟨n', e⟩ := (energyBounds D U y₀ n).1 y u
     obtain ⟨T, t1, t2⟩ := exists_tangent_subspace local_chart_from_base (S.C D) c n'
@@ -75,7 +75,7 @@ theorem jacobian_det_ne_zero_of_relations {S : Scheme2} (local_chart_from_base :
     simp only [Fintype.card_fin, finrank_fin_fun] at *
     omega
   obtain ⟨m, p, q⟩ := Nat.exists_not_and_succ_of_not_zero_of_exists (p := fun m => ¬ P m) (not_not.2 ((hP 0).2 ⟨default, default,
-    fun a => a.elim0, y₀, ⟨n.1, sub_self y₀ ▸ zero_mem _⟩, by rw [subst_computed_eq_eval_one n.1]; simp⟩)) ⟨W.expTwoPiIDeriv D + 1, fun p => by have := hAddLeBound _ p; omega⟩
+    fun a => a.elim0, y₀, ⟨n.1, sub_self y₀ ▸ zero_mem _⟩, by rw [subst_computed_eq_eval_one n.1]; simp⟩)) ⟨W.domainComplexDimension D + 1, fun p => by have := hAddLeBound _ p; omega⟩
   obtain ⟨g, j, g1, y, u, z⟩ := (hP m).1 (not_not.1 p)
   refine ⟨Finset.univ.image j, (Nat.add_le_add_right (Finset.card_image_le.trans_eq (Finset.card_fin m)) _).trans
     (hAddLeBound m (not_not.1 p)), fun k g₀ a b i => ((overflow_le_bucket_capacity D U y₀ n).2.2.2.2.2.2.2.1 _ _ (ho _) (ho _) fun y u => by_contra fun o =>

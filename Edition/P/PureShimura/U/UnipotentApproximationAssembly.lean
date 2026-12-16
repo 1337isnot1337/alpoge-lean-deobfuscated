@@ -66,7 +66,7 @@ theorem exists_rational_approx_conj_pow (r : IsTranslationBound D.L π π') (mk 
   exact ⟨τ, hTauMem, j, v, v', w, hTau15, hMulInv12, hLift35, coordWeight.trans_lt d2, hHomog12, hLtBound2, by rw [hTauProperty, conj_pow3 hMulInv12 hReverseMulOne]⟩
 
 omit [Fact l.Prime] in
-theorem mem_baseChange_fixed_iff_mulVec_eq {K : Type} [Field K] [CharZero K] {U : ShiftedBaseIndex D.n} (h : ∀ x, x ∈ U ↔ π *ᵥ x = x) {z : Vec2 D.n K} :
+theorem mem_baseChange_fixed_iff_mulVec_eq {K : Type} [Field K] [CharZero K] {U : RationalSubspace D.n} (h : ∀ x, x ∈ U ↔ π *ᵥ x = x) {z : Vec2 D.n K} :
     z ∈ Submodule.span K ((fun (x : Vec2 D.n ℚ) i => (x i : K)) '' (U : Set _)) ↔ criterion_of_coordinate_denominators K π *ᵥ z = z :=
   ⟨fun m => (Submodule.span_le (p := LinearMap.eqLocus (criterion_of_coordinate_denominators K π).mulVecLin LinearMap.id)).2 (by
     rintro _ ⟨x, m, rfl⟩; exact (cast_mulVec_cast π x).trans (by rw [(h x).1 m]; rfl)) m,

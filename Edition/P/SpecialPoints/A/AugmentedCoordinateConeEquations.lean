@@ -40,7 +40,7 @@ def memAugmentedCone (z : {p : Fin r // {p} ∈ 𝒯} × (Fin r ⊕ Fin m) → �
 variable {j Φ Y}
 set_option synthInstance.maxSize 100000 in
 set_option synthInstance.maxHeartbeats 400000 in
-theorem augmented_cone_formula_bound (B : ContainsSpecialLinear2 b) (l : r + j + m ≤ b) (d : coeffBound2 b (· ∈ Y)) (p : productCoeff b Φ) :
+theorem augmented_cone_formula_bound (B : ScaleAtLeast65536 b) (l : r + j + m ≤ b) (d : coeffBound2 b (· ∈ Y)) (p : productCoeff b Φ) :
     coeffBound2 (A 1 b) fun z : {p : Fin r // {p} ∈ 𝒯} × (Fin r ⊕ Fin m) → ℂ => ∃ (c : ℂ) (x : Fin r → ℂ) (v : Fin m → ℂ), c ≠ 0 ∧ x ∈ Y ∧
       (∀ w : Fin r ⊕ Option (Fin m) → ℂ, (∀ i, w (.inl i) = x i) → w (.inr none) = ∑ a, w (.inr (some a)) * v a → eval w Φ = 0) ∧
         ∀ q, (∀ i, z (q, .inl i) = c * (x q.1 ^ j * x i)) ∧ ∀ a, z (q, .inr a) = c * (x q.1 * v a) := by
@@ -50,7 +50,7 @@ theorem augmented_cone_formula_bound (B : ContainsSpecialLinear2 b) (l : r + j +
   have := (IsBoundedDefinable.of_dist_le2 (s := hFrame7 B) d).comp
   have := Place2.eval_poly (s := hFrame7 B) p
   exact predicate_bound_ack_six B
-theorem complex_invariant_of_bounded_image (B : ContainsSpecialLinear2 b) (l : r + j + m ≤ b) (d : coeffBound2 b (· ∈ Y)) (p : productCoeff b Φ) : coeffBound2 (A 1 b) (memAugmentedCone 𝒯 j Φ Y) := by
+theorem complex_invariant_of_bounded_image (B : ScaleAtLeast65536 b) (l : r + j + m ≤ b) (d : coeffBound2 b (· ∈ Y)) (p : productCoeff b Φ) : coeffBound2 (A 1 b) (memAugmentedCone 𝒯 j Φ Y) := by
   rintro _ _ _ z e ⟨c, x, v, c0, y, h, rfl⟩
   obtain ⟨c, x, v, c0, y, h, k⟩ := augmented_cone_formula_bound 𝒯 B l d p _ _ _ _ e ⟨c, x, v, c0, y, fun w a a' => by
     refine .trans ?_ (h fun a => w (.inr (some a)))

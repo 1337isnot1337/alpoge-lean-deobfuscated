@@ -14,12 +14,12 @@ open Matrix Complex MvPolynomial
 open Siegel2 (NonzeroScalarProportional EventuallyOnPositiveMultiples HasTranscendenceDegreeAtMost partitionEntropy ex)
 namespace PrimeFiltrationFamily
 open PureShimura2.L
-variable {n : ℕ} {D : Datum2} {U : ShiftedBaseIndex D.n} {x y : Vec2 D.n ℝ}
+variable {n : ℕ} {D : Datum2} {U : RationalSubspace D.n} {x y : Vec2 D.n ℝ}
 
 theorem finite_bounded_int_matrices {ι κ : Type} [Finite ι] [Finite κ] (B : ℝ) : {v : ι → κ → ℤ | ∀ i j, |(v i j : ℝ)| ≤ B}.Finite :=
   (Set.Finite.pi' fun _ : ι => Set.Finite.pi' fun _ : κ => Set.finite_Icc (-⌈B⌉) ⌈B⌉).subset fun v h i j =>
     abs_le.1 (by exact_mod_cast (h i j).trans (Int.le_ceil B))
-theorem mem_of_forall_int_mem {W : ShiftedBaseIndex n} (h : ∀ a, matrixCentralizer a ∈ W) (a : Vec2 n ℚ) : a ∈ W := by
+theorem mem_of_forall_int_mem {W : RationalSubspace n} (h : ∀ a, matrixCentralizer a ∈ W) (a : Vec2 n ℚ) : a ∈ W := by
   rw [pi_eq_sum_univ' a]
   refine Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ ?_
   convert h (Pi.single i 1) using 1
@@ -96,7 +96,7 @@ theorem pow_bound_le_counting_bound (s2 : Siegel2.WeightedMaximum) (P : IntGL D.
     have hZSqLtOne : z ^ 2 < 1 := by exact_mod_cast a3
     exact_mod_cast (by nlinarith : z = 0)) j
   exact Real.abs_le_sqrt (by simpa [frameZeroSet, countable_algebraicClosure_rat, matrixCentralizer] using this)
-theorem exists_int_spanning_vectors (V : ShiftedBaseIndex n) : ∃ (s : ℕ) (z : Fin s → Vec2 n ℤ), (∀ i, matrixCentralizer (z i) ∈ V) ∧
+theorem exists_int_spanning_vectors (V : RationalSubspace n) : ∃ (s : ℕ) (z : Fin s → Vec2 n ℤ), (∀ i, matrixCentralizer (z i) ∈ V) ∧
     project2 V ≤ Submodule.span ℝ (Set.range fun i => frameZeroSet (z i)) := by
   obtain ⟨s, t, rfl⟩ := Submodule.fg_iff_exists_fin_generating_family.1 (IsNoetherian.noetherian V)
   choose d hd using fun i => IsLocalization.exist_integer_multiples_of_finite (nonZeroDivisors ℤ) (t i)
@@ -185,7 +185,7 @@ theorem exists_reduction_const_of_compact {K : Set (Vec2 D.n ℝ)} (kX : K ⊆ D
     refine (mul_le_mul (min_le_left _ _) s (by positivity) (by positivity)).trans (le_trans (le_of_eq ?_) this)
     field_simp
 theorem cast_val_of_dvd (lv : F.CanonicalHeights2) (energyBounds : F.SubvarietyBasicProperties) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (ch : HasLocalProductExpansion.PeriodCoordinateTopology) (o : D.TorsionMatrixCompatibility U y)
-    (f : ∀ K ⊆ D.X, IsCompact K → (D.translatesMeeting (D.scheme_bound_of_auxiliary_inputs U y) K).Finite) {U' : ShiftedBaseIndex D.n} (o' : D.TorsionMatrixCompatibility U' x) {O : Set (Vec2 D.n ℝ)}
+    (f : ∀ K ⊆ D.X, IsCompact K → (D.translatesMeeting (D.scheme_bound_of_auxiliary_inputs U y) K).Finite) {U' : RationalSubspace D.n} (o' : D.TorsionMatrixCompatibility U' x) {O : Set (Vec2 D.n ℝ)}
     (op : IsOpen O) (hxO : x ∈ O) (p : IntGL D.n → Prop) (a : ∀ γ, p γ → IsAut2 D.L D.y₀ γ)
     (h : ∀ v ∈ O ∩ D.scheme_bound_of_auxiliary_inputs U' x, ∃ γ, p γ ∧ v ∈ act2 γ '' D.scheme_bound_of_auxiliary_inputs U y) : ∃ γ, p γ ∧ D.scheme_bound_of_auxiliary_inputs U' x ⊆ act2 γ '' D.scheme_bound_of_auxiliary_inputs U y := by
   obtain ⟨_, ⟨-, γ, b, rfl⟩, c⟩ := (energyBounds D U' x o').2.2 _ _ (op.inter Metric.isOpen_ball) ⟨hxO, Metric.mem_ball_self one_pos⟩

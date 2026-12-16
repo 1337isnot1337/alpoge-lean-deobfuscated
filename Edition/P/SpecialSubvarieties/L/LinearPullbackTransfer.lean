@@ -152,7 +152,7 @@ theorem second_branch_reduction_holds (a : OptimalSubvarietyInputs) (x : LieAndA
   have hLevelProp := lv.le_bound
   have hFormulaAux := hFormula.2.1
   obtain ⟨N, hN⟩ : ∃ N, N = δ + R + M := ⟨_, rfl⟩
-  have bN : GrowthBounds.ContainsSpecialLinear2 N := lv.large_level.mono (by omega)
+  have bN : GrowthBounds.ScaleAtLeast65536 N := lv.large_level.mono (by omega)
   have hEMLeEN : E 95 M ≤ E 95 N := GrowthBounds.E_mono 95 (by omega)
   obtain ⟨a₁, a1, fs⟩ := fst g M r _ (lv.mono le_rfl le_self_add) ⟨hEMLeEN, GrowthBounds.le_E_of_le 95 (by omega)⟩
   obtain ⟨a₂, a2, j, hJBound, 𝒥, sc, hSectionProp⟩ := sec n D μ₀ h₀ g r B 𝔲 e g' m c τ q M R hFormula cs hExtra q0 ratMatrixToRealHom bal lv

@@ -34,7 +34,7 @@ def SubdomainIdempotentDecomposition : Prop := ∀ D₀ D ι N X, isIrreducibleD
       (Finset.univ.filter fun w => P w * P v ≠ 0).card * D₀.n = D.n ∧ (ε v * realMatrix ι)ᵀ * killingMatrix2 D.L ℝ * realMatrix ι = (P v)ᵀ * killingMatrix2 D₀.L ℝ
 def ExponentVectorLiftExists : Prop := ∀ D₀ D ι N X (t₀ : Fin 2 → SquareMatrix D₀.n ℚ), isIrreducibleDatum D₀ → isIrreducibleDatum D → AdmissibleExtension D₀ D ι N X →
   (∀ i, ∀ ω ∈ boundedIntegralGeneratorData D₀, ω * t₀ i = t₀ i * ω) → ∃ t, ExponentVector D ι t₀ t
-def BoundedCenterConfiguration : Prop := forAllGenerators fun c D X y t => ContainsSpecialLinear2 D ∧ IsReduced2 D ((X + 2) ^ c) y ∧ (∀ v ∈ D.pp y, (∀ i, reindexRat (t i) v = -v) → v = 0) ∧
+def BoundedCenterConfiguration : Prop := forAllGenerators fun c D X y t => HasNonscalarAdjointCommutant D ∧ IsReduced2 D ((X + 2) ^ c) y ∧ (∀ v ∈ D.pp y, (∀ i, reindexRat (t i) v = -v) → v = 0) ∧
   ∀ i, D.EquivariantBasisChanges D (t i) ∧ t i * t i = 1 ∧ reindexRat (t i) y = y ∧ (∃ P ∈ Submodule.span ℝ (realSquareMatrix '' boundedIntegralGeneratorData D), P ≠ 0 ∧ P * P = P ∧
     ∀ W : Submodule ℝ (Vec2 D.n ℝ), (∀ x ∈ W, P *ᵥ x = x ∧ x ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ x = 0 ∧ ∀ v ∈ D.pp y, reindexRat (t i) v = v →
       ad D.L ℝ v *ᵥ x ∈ W) → W = ⊥) ∧ ∀ B l, HasCompatibleGaloisLift D B (t i) l → D.EquivariantBasisChanges D l ∧ l * l = 1 ∧ hasBoundedDenominator ((X + B + 2) ^ c) l
@@ -43,9 +43,9 @@ def DomainModelTransitionAndLift : Prop := forAllPeriodPoints fun c D X => ∀ B
     (B = 1 → hasBoundedDenominator 1 α⁻¹ → (IsReduced2 D T y → IsReduced2 D T (reindexRat α y)) ∧ (SubFamily D T y → SubFamily D T (reindexRat α y)))
 def ProjectiveEmbeddingFromForms : Prop := ∀ (D : Datum2) Γ Y w (κ : Type) [Fintype κ] (z : Vec2 D.n ℝ → κ → ℂ), isIrreducibleDatum D → GradingRep D Γ Y → 0 < w →
   (∀ i, coefficientSpace D Γ 1 w (z · i)) → (∀ k f, D.IsAutomorphicForm 3 (w * k) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖z y‖ ^ k) →
-    (∃ I : Fin (expTwoPiIDeriv D + 1) → κ, IsNondegenerate2 D.X fun y => z y ∘ I) ∧ ∀ Γ' Y' k f, GradingRep D Γ' Y' → coefficientSpace D Γ' 1 (w * k) f → Int D.X Set.univ k f z
+    (∃ I : Fin (domainComplexDimension D + 1) → κ, IsNondegenerate2 D.X fun y => z y ∘ I) ∧ ∀ Γ' Y' k f, GradingRep D Γ' Y' → coefficientSpace D Γ' 1 (w * k) f → Int D.X Set.univ k f z
 def LinearProjectiveEmbedding : Prop := ∀ (D : Datum2) M w r (z : Vec2 D.n ℝ → Fin r → ℂ), 0 < M → 3 ∣ M → 0 < w → (∀ i, D.IsAutomorphicForm M w (z · i)) →
-  (∀ k f, D.IsAutomorphicForm M (w * k) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖z y‖ ^ k) → ∃ A : Matrix (Fin (expTwoPiIDeriv D + 1)) (Fin r) ℂ,
+  (∀ k f, D.IsAutomorphicForm M (w * k) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖z y‖ ^ k) → ∃ A : Matrix (Fin (domainComplexDimension D + 1)) (Fin r) ℂ,
     IsNondegenerate2 D.X (fun x => A *ᵥ z x) ∧ ∀ Γ Y k f, GradingRep D Γ Y → coefficientSpace D Γ 1 (w * k) f → Int D.X Set.univ k f fun x => A *ᵥ z x
 
 end PureShimura2.hDivMulLe

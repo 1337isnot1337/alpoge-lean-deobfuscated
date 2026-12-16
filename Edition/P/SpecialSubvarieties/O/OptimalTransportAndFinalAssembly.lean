@@ -15,7 +15,7 @@ namespace ShimuraComponentBounds.Q
 open Matrix PureShimura2 MixedShimura3 MixedShimura3.MixedDatum Set MvPolynomial ShimuraComponentBounds.FinitenessStatement
 open MixedShimura2.ProjectiveTransfer (closed_subset_ambient mem_closed_of_proportional proportional_refl closed_of_separating_functions exists_separator_of_closed)
 open PureShimuraBounds2.B.OptimalityTransfer (restrictedPreimage first_joint_of_inputs)
-open PureShimuraBounds2 (ContainsSpecialLinear2 A MonotoneWithAckermannLowerBound coeffBound2)
+open PureShimuraBounds2 (ScaleAtLeast65536 A MonotoneWithAckermannLowerBound coeffBound2)
 open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (coordForm)
 open GrowthBounds (E)
@@ -85,14 +85,14 @@ theorem mem_of_zariski_closure_image (z : Siegel2.F.Closed2 X (coordForm Θ) Z) 
     (h : ∀ f : MvPolynomial κ ℂ, (∀ y, (∃ q ∈ Z, NonzeroScalarProportional (Θ q) y) → eval y f = 0) → eval x f = 0) : p ∈ Z := by_contra fun u => by
   obtain ⟨_, ⟨k, f, hk, -, rfl⟩, f1, f2⟩ := exists_separator_of_closed z m u
   exact f2 ((ZilberPink3.P.homogeneous_zero_iff_proportional hk e).1 (h f fun y ⟨q, v, w⟩ => (ZilberPink3.P.homogeneous_zero_iff_proportional hk w).2 (f1 q v)))
-theorem outputMatrix (matrixCentralizer : ConeClosureDefinability) (b : ContainsSpecialLinear2 R) (k : Fintype.card κ ≤ R) (m : MapsTo σ (MixedShimura3.hermitianDomain2 D μ₀) X) (z : Siegel2.F.Closed2 X (coordForm Θ) Z) (d : complementDigitSum Θ R Z)
+theorem outputMatrix (matrixCentralizer : ConeClosureDefinability) (b : ScaleAtLeast65536 R) (k : Fintype.card κ ≤ R) (m : MapsTo σ (MixedShimura3.hermitianDomain2 D μ₀) X) (z : Siegel2.F.Closed2 X (coordForm Θ) Z) (d : complementDigitSum Θ R Z)
     (l : A 20 R ≤ R') : CutOutOverIntegers2 D μ₀ (fun μ => Θ (σ μ)) R' (restrictedPreimage (MixedShimura3.hermitianDomain2 D μ₀) σ Z) := by
   obtain ⟨η, a, 𝓔, e1, e2⟩ := (matrixCentralizer κ R b k).2 _ d
   refine ⟨η, a.up l, 𝓔, fun f u => (e1 f u).up l, Set.ext fun μ => and_congr_right fun u => ⟨?_, fun h => ?_⟩⟩
   · rintro h f v x ⟨_, rfl, w⟩
     exact (e2 x).2 (fun f t => t x ⟨_, h, w⟩) f v
   · exact mem_of_zariski_closure_image z (m u) (proportional_refl _) ((e2 _).1 fun f v => h f v _ ⟨μ, rfl, proportional_refl _⟩)
-theorem complementDigitSum_hom_isSaturated (matrixCentralizer : ConeClosureDefinability) (b : ContainsSpecialLinear2 R) (k : Fintype.card κ ≤ R) (d : complementDigitSum Θ R (hom_isSaturated X Θ σ (MixedShimura3.hermitianDomain2 D μ₀))) {V}
+theorem complementDigitSum_hom_isSaturated (matrixCentralizer : ConeClosureDefinability) (b : ScaleAtLeast65536 R) (k : Fintype.card κ ≤ R) (d : complementDigitSum Θ R (hom_isSaturated X Θ σ (MixedShimura3.hermitianDomain2 D μ₀))) {V}
     (v : CutOutOverIntegers2 D μ₀ (fun μ => Θ (σ μ)) R' V) (l : R' ≤ R) : complementDigitSum Θ (A 9 R) (hom_isSaturated X Θ σ V) := by
   obtain ⟨η, a, 𝓔, e1, rfl⟩ := v
   rintro w x w' x' e ⟨p, ⟨m, μ, u, q⟩, t⟩
@@ -104,7 +104,7 @@ theorem complementDigitSum_hom_isSaturated (matrixCentralizer : ConeClosureDefin
   obtain ⟨s', s1, rfl⟩ := orthogonal_trans3 q' t'
   have := this f i (s * s'⁻¹) (mul_ne_zero s0 (inv_ne_zero s1))
   rwa [mul_smul, inv_smul_smul₀ s1] at this
-theorem exists_polynomial_simple_root (matrixCentralizer : ConeClosureDefinability) (b : ContainsSpecialLinear2 R) (k : Fintype.card κ + 1 ≤ R) (m : MapsTo σ (MixedShimura3.hermitianDomain2 D μ₀) X) (hFinMod : Siegel2.F.ImportedModel X Θ 𝒯)
+theorem exists_polynomial_simple_root (matrixCentralizer : ConeClosureDefinability) (b : ScaleAtLeast65536 R) (k : Fintype.card κ + 1 ≤ R) (m : MapsTo σ (MixedShimura3.hermitianDomain2 D μ₀) X) (hFinMod : Siegel2.F.ImportedModel X Θ 𝒯)
     (z : Siegel2.F.Closed2 X (coordForm Θ) (hom_isSaturated X Θ σ (MixedShimura3.hermitianDomain2 D μ₀))) (d : complementDigitSum Θ R (hom_isSaturated X Θ σ (MixedShimura3.hermitianDomain2 D μ₀))) (l : A 20 R ≤ R') :
     ∃ ζ, HasBoundedAnnihilatingPolynomial R' ζ ∧ ∃ 𝓔 𝓧 : Set (MvPolynomial (Option κ) ℤ), (∀ P ∈ 𝓔 ∪ 𝓧, SizeAtMost2 R' P) ∧ cone2 (fun μ => Θ (σ μ)) (MixedShimura3.hermitianDomain2 D μ₀) =
       {x | (∀ P ∈ 𝓔, aeval (fun o => o.elim ζ x) P = 0) ∧ ∃ P ∈ 𝓧, aeval (fun o => o.elim ζ x) P ≠ 0} := by
@@ -136,7 +136,7 @@ theorem exists_polynomial_simple_root (matrixCentralizer : ConeClosureDefinabili
     obtain ⟨-, μ, m', q⟩ := mem_of_zariski_closure_image z v w ((e2 x).1 h)
     exact ⟨μ, m', orthogonal_trans3 q w⟩
 end
-theorem iterate_add_le_of_ground_relation {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (hF : ∀ R, ContainsSpecialLinear2 R → F R ≤ ack 23 R) {s Q : ℕ} (h : Q ≤ F^[12] (s + 65536)) (δ : ℕ) :
+theorem iterate_add_le_of_ground_relation {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (hF : ∀ R, ScaleAtLeast65536 R → F R ≤ ack 23 R) {s Q : ℕ} (h : Q ≤ F^[12] (s + 65536)) (δ : ℕ) :
     F^[9] (δ + Q) ≤ ackermannBound2 (δ + s) := by
   have t : δ + s + 65536 + (9 + 13) ≤ ack 26 (δ + s) := by
     refine le_trans ?_ (LevelChoiceProof.ack_add_le 3 (δ + s) 23)
@@ -148,10 +148,10 @@ theorem iterate_add_le_of_ground_relation {F : ℕ → ℕ} (g : MonotoneWithAck
   exact g.mono.iterate 9 (LevelChoiceProof.L.ad g (x := δ + s + 65536) (i := 0) (j := 12) (show δ ≤ δ + s + 65536 by omega)
     (h.trans (g.mono.iterate 12 (by omega))))
 
-def CongruenceEmbeddingExists (F : ℕ → ℕ) : Prop := forAllPeriodPoints fun _ D μ₀ => ∀ R N, ContainsSpecialLinear2 R → Small2 D R → 0 < N → N ≤ R → ∃ (g r : ℕ) (B : MixedDatum g) (𝔲 : MixedShimura2.Sub r)
+def CongruenceEmbeddingExists (F : ℕ → ℕ) : Prop := forAllPeriodPoints fun _ D μ₀ => ∀ R N, ScaleAtLeast65536 R → Small2 D R → 0 < N → N ≤ R → ∃ (g r : ℕ) (B : MixedDatum g) (𝔲 : MixedShimura2.Sub r)
   (e : CoordinateRankEmbedding D μ₀ r B 𝔲), separatedImageBound e (F R) ∧ ∀ M Λ, ZilberPink3.logT 9 g M → (F R).factorial ∣ M → e.IsLevelCompatible M Λ → ∀ γ ∈ Λ, ∀ i j, (N : ℤ) ∣ (γ.1 - 1) i j
 theorem final_assembly6 (fx : GrowthBounds.IsTrivialOn) (hOrderAux : formClosureAndSeparation) (l1 : SpecialSubvarietyAxioms) (hAlgebra3 : embeddingDomainCorrespondence) (matrixCentralizer : ConeClosureDefinability) (opt : OptimalSubgroupDescent) (lm : RationalPeriodMapAtLevel) (closedness_statement : GrowthDataFromUniform) {F : ℕ → ℕ} {S : Scheme2} (inducedMap : MonotoneWithAckermannLowerBound F)
-    (hF : ∀ R, ContainsSpecialLinear2 R → F R ≤ ack 23 R) (nm : PureShimuraBounds2.ExplicitInequalities2 F S) (emb : CongruenceEmbeddingExists F) (grp : CompatibleLevelSubgroup F) (heights_statement_holds : EmbeddingUniformBounds F S) (hx : HasEqualityFactorization F S) (rat : RationalImageAndCanonicalHeightBound F S)
+    (hF : ∀ R, ScaleAtLeast65536 R → F R ≤ ack 23 R) (nm : PureShimuraBounds2.ExplicitInequalities2 F S) (emb : CongruenceEmbeddingExists F) (grp : CompatibleLevelSubgroup F) (heights_statement_holds : EmbeddingUniformBounds F S) (hx : HasEqualityFactorization F S) (rat : RationalImageAndCanonicalHeightBound F S)
     (size_bound_sup_closure_holds : sizeBoundSupClosure F) : EffectiveMixedShimuraModelForm := fun n D μ₀ N s h₀ h₁ hThetaBounds hAux => by
   have lt := lt_growth_self inducedMap
   obtain ⟨g, r, B, 𝔲, e, s1, hSpec⟩ := emb n D μ₀ h₀ (s + 65536) N (Nat.le_add_left _ _) (LevelChoiceProof.small_mono28 h₁ (Nat.le_add_right _ _)) hThetaBounds (by omega)
@@ -184,7 +184,7 @@ theorem final_assembly6 (fx : GrowthBounds.IsTrivialOn) (hOrderAux : formClosure
   have hChain := fun δ {i} (l : i ≤ 9) => (iterate_mono_count inducedMap l (δ + Q)).trans (iterate_add_le_of_ground_relation inducedMap hF hQLe δ)
   have sq := fun y (l : Q ≤ y) => LevelChoiceProof.isFormula_set_eq s1 (show R ≤ y by omega)
   replace hx := fun y (l : Q ≤ y) => hx g r M y B hLevelNine ⟨by omega, (sq y l).2.1⟩ (sq y l).2.2.1
-  have hSq := fun y (l : Q ≤ y) => show ContainsSpecialLinear2 y from (sq y l).2.2.1.1.1
+  have hSq := fun y (l : Q ≤ y) => show ScaleAtLeast65536 y from (sq y l).2.2.1.1.1
   have L := lm g M (lv 7 (by norm_num)) r B _ _ _ ((S.C B.D).base M m0 hThreeDvd).1
   obtain ⟨mapWitness, mp, du⟩ := closedness_statement n D μ₀ h₀ g r B 𝔲 e M _ _ Λ L gp
   obtain ⟨down2, up⟩ := du _ (heights_statement_holds n D μ₀ h₀ g r B 𝔲 e Q M Λ (sq Q le_rfl) hLevelNine (by omega) gp)
@@ -199,7 +199,7 @@ theorem final_assembly6 (fx : GrowthBounds.IsTrivialOn) (hOrderAux : formClosure
   have le : ∀ y i, y ≤ F^[i] y := fun y i => iterate_mono_count (m := 0) (n := i) inducedMap (Nat.zero_le _) y
   have a3 : ∀ y i, A 20 (F^[i] y) ≤ F^[3 + i] y := fun y i =>
     ((ackIterate_mono (by norm_num) _).trans (ackIterate_le_iterate inducedMap 3 _)).trans (Function.iterate_add_apply F 3 i y).ge
-  have hU : ∀ y ≥ Q, ∀ U : ShiftedBaseIndex n, (∀ x ∈ U, ∀ y ∈ U, ad D.L ℚ x *ᵥ y ∈ U) → U ≤ Submodule.span ℚ {x ∈ U | HeightAtMost2 y x} →
+  have hU : ∀ y ≥ Q, ∀ U : RationalSubspace n, (∀ x ∈ U, ∀ y ∈ U, ad D.L ℚ x *ᵥ y ∈ U) → U ≤ Submodule.span ℚ {x ∈ U | HeightAtMost2 y x} →
       Siegel2.F.Closed2 (B.X r) (coordForm Θ) (hom_isSaturated (B.X r) Θ e.σ (domain2 D μ₀ U)) ∧ complementDigitSum Θ (F^[2] y) (hom_isSaturated (B.X r) Θ e.σ (domain2 D μ₀ U)) := fun y l U u v => by
     rcases (domain2 D μ₀ U).eq_empty_or_nonempty with z | ⟨μ, m⟩
     · rw [show hom_isSaturated (B.X r) Θ e.σ (domain2 D μ₀ U) = ∅ from eq_empty_of_forall_notMem fun _ ⟨_, _, t, _⟩ => z.le t]

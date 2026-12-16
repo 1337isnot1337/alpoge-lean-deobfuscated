@@ -52,7 +52,7 @@ def ThetaRatioHeightBound (S : Scheme2) : Prop := ∀ D : Datum2, ∃ c : ℕ, �
   (S.C D).HasIntegralHeightBound k y ((Module.finrank ℚ k + 2) ^ c * (R + 1))
 def PrimeSumHeightBound2 (S : Scheme2) : Prop := ∀ D : Datum2, ∃ c : ℕ, ∀ y (k : ComplexSubfield) [NumberField k] (N : ℕ) (η A : ℝ), GeneralPosition2 (S.C D) k y → D.KernelTestBounds y N →
   (S.C D).HasIntegralHeightBound k y η → Module.finrank ℚ k + Real.log (3 * N) + 2 ≤ A → BadPrimesBound (S.C D) k y (η / A + A ^ c) ∨
-    ∃ (U : ShiftedBaseIndex D.n) (X : ℕ), U ≠ ⊥ ∧ D.IsMinimalLie U y ∧ U ≤ D.partner y ∧ D.PrimePowerOrbitLocalSpec U X ∧ (X : ℝ) ≤ A ^ c
+    ∃ (U : RationalSubspace D.n) (X : ℕ), U ≠ ⊥ ∧ D.IsMinimalLie U y ∧ U ≤ D.partner y ∧ D.PrimePowerOrbitLocalSpec U X ∧ (X : ℝ) ≤ A ^ c
 def mainImplication : Prop := AdaptedPolynomialBasis → UniformGenusBound → CharacterizationStatement → GaloisTransportOfHomomorphisms → LocalZariskiDensityOfBlocks → LargePrimeDividesPolyValue → ∀ S, WeightedTensor S → BlockStatementFamily S
 def HeightFromDiscriminant : Prop := AdaptedPolynomialBasis → UniformGenusBound → CharacterizationStatement → ThetaAlgebraicityFromTorsion → GaloisTransportOfHomomorphisms → LocalZariskiDensityOfBlocks → PowerGrowthBound → DerivativeIdealCriterion → PigeonholeBound → ∀ S, WeightedTensor S → ThetaRatioHeightBound S
 def MainStepReduction2 : Prop := AdaptedPolynomialBasis → UniformGenusBound → QuadraticProjectionBound → CharacterizationStatement → PrimeFiltrationFamily → LocalZariskiDensityOfBlocks → GaloisTransportOfHomomorphisms → GaloisTransportOfLieDomains → DerivativeIdealCriterion → ∀ S, BlockStatementFamily S → uniformKernelLevelBound S → PrimeSumHeightBound2 S

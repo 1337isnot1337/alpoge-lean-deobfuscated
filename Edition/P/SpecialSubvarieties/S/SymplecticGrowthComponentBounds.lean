@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds
 open Matrix PureShimura2 MixedShimura3 MixedShimura3.MixedDatum
-open PureShimuraBounds2 (ContainsSpecialLinear2 A MonotoneWithAckermannLowerBound StrongGrowth hermitianDataHeightAtMost)
+open PureShimuraBounds2 (ScaleAtLeast65536 A MonotoneWithAckermannLowerBound StrongGrowth hermitianDataHeightAtMost)
 open GrowthBounds (IsCutOutByHomogeneousEquations)
 open Siegel2 (NonzeroScalarProportional CoordinateFamily)
 open Siegel2.F (coordForm)
@@ -29,14 +29,14 @@ def Upper (c : ℕ → ℕ) : Prop := ∀ δ Z, IsCutOutByHomogeneousEquations X
 def degreeZeroFaithful : Prop := ∀ x ∈ inducedMap D.L D.w ℚ 0, (∀ v ∈ inducedMap D.L D.w ℚ 1 ∪ inducedMap D.L D.w ℚ 2, ad D.L ℚ x *ᵥ v = 0) → x = 0
 end
 def ComponentBoundsFromGrowth : Prop := forAllPeriodPoints fun _ D μ₀ => ∀ Γ (P κ : Type) [Fintype κ] X (Θ : P → κ → ℂ) 𝒯 SpecialSet2 σ b (c c' : ℕ → ℕ), MixedShimura3.IsArithmeticSubgroup D μ₀ Γ →
-  Siegel2.F.ImportedModel X Θ 𝒯 → Siegel2.F.hasSpecialClosure X (coordForm Θ) SpecialSet2 → SymplecticGrowth D μ₀ Γ X Θ SpecialSet2 σ → ContainsSpecialLinear2 b → Fintype.card κ ≤ b → Monotone c → (∀ x, x ≤ c x) →
+  Siegel2.F.ImportedModel X Θ 𝒯 → Siegel2.F.hasSpecialClosure X (coordForm Θ) SpecialSet2 → SymplecticGrowth D μ₀ Γ X Θ SpecialSet2 σ → ScaleAtLeast65536 b → Fintype.card κ ≤ b → Monotone c → (∀ x, x ≤ c x) →
   Lower2 D μ₀ Γ X Θ σ c → Upper D μ₀ Γ X Θ σ c → optimalBoundsOfDegree X Θ SpecialSet2 c' → HasComponentBounds D.trivialValue2 μ₀ Γ fun δ => c (A 1 (c' (c δ) + b))
 def GrowthDataFromUniform : Prop := ForAllRationalPeriodMaps fun _ D μ₀ _ r B _ e M _ _ Θ Γ => Siegel2.F.hasSpecialClosure (B.X r) (coordForm Θ) (SpecialSet2 M ⊥) ∧ SymplecticGrowth D μ₀ Γ (B.X r) Θ (SpecialSet2 M ⊥) e.σ ∧
   ∀ c, CutOutCorrespondence e Θ M Γ c → Lower2 D μ₀ Γ (B.X r) Θ e.σ c ∧ Upper D μ₀ Γ (B.X r) Θ e.σ c
 def QualitativeGrowthReduction : Prop := ThetaBaseExistence → coordinateEmbeddingExists → compatibleLevelsExist → RationalPeriodMapEventually → ComponentBoundsFromGrowth → GrowthDataFromUniform → ComponentBoundsDescend → ComponentBoundsTransfer → UniformBoundsExist → ∀ S, optimalBoundsExist S → QualitativeComponentBoundsForm
 def boundedOptimalBounds (F : ℕ → ℕ) (S : Scheme2) : Prop := ∀ g r M R (B : MixedDatum g), ZilberPink3.logT 9 g M → ZilberPink3.layeredSizeAtMost g r M R → IsBoundedContext B R →
   optimalBoundsOfDegree (B.X r) (stateAt (MixedShimura2.co M) ((S.C B.D).θ M)) (SpecialSet2 M ⊥) fun δ => F (δ + R)
-def AutomorphicZilberPinkReduction : Prop := RationalPeriodMapAtLevel → ComponentBoundsFromGrowth → GrowthDataFromUniform → ComponentBoundsDescend → ComponentBoundsTransfer → ∀ F S, StrongGrowth F → (∀ R, ContainsSpecialLinear2 R → F R ≤ ack 23 R) → PureShimuraBounds2.ExplicitInequalities2 F S →
+def AutomorphicZilberPinkReduction : Prop := RationalPeriodMapAtLevel → ComponentBoundsFromGrowth → GrowthDataFromUniform → ComponentBoundsDescend → ComponentBoundsTransfer → ∀ F S, StrongGrowth F → (∀ R, ScaleAtLeast65536 R → F R ≤ ack 23 R) → PureShimuraBounds2.ExplicitInequalities2 F S →
   boundedFactorizationOnMinimalSpaces F → CompatibleLevelSubgroup F → EmbeddingUniformBounds F S → boundedOptimalBounds F S → AckermannComponentBoundsForm
 
 section
@@ -57,6 +57,6 @@ def ThetaUpperBounds : Prop := ForAllLatticeBases fun _ D μ₀ g r _ _ e g' τ 
   Upper D μ₀ Γ (MixedShimura2.siegelBlockMatrices (g + g') (r + 0)) (MixedShimura2.co M) (signMatrix e τ) fun δ => F (δ + R + M)
 def ThetaLowerBounds : Prop := ForAllLatticeBases fun _ D μ₀ g r _ _ e g' τ M R => ∀ Γ, IsCompatibleArithmeticGroup e τ M Γ → SymplecticGrowth D μ₀ Γ (MixedShimura2.siegelBlockMatrices (g + g') (r + 0)) (MixedShimura2.co M) (MixedShimura2.periodMatrix3.SpecialPointSystem M) (signMatrix e τ) →
   Lower2 D μ₀ Γ (MixedShimura2.siegelBlockMatrices (g + g') (r + 0)) (MixedShimura2.co M) (signMatrix e τ) fun δ => F (δ + R + M)
-def ThetaFaithfulReduction : Prop := ComponentBoundsFromGrowth → ComponentBoundsDescend → ComponentBoundsTransfer → PureShimuraBounds2.B.BoundedWiringExists → MixedShimura2.periodMatrix3.TrivialUnipotentOptimal → ∀ F, MonotoneWithAckermannLowerBound F → (∀ R, ContainsSpecialLinear2 R → F R ≤ ack 11 R) →
+def ThetaFaithfulReduction : Prop := ComponentBoundsFromGrowth → ComponentBoundsDescend → ComponentBoundsTransfer → PureShimuraBounds2.B.BoundedWiringExists → MixedShimura2.periodMatrix3.TrivialUnipotentOptimal → ∀ F, MonotoneWithAckermannLowerBound F → (∀ R, ScaleAtLeast65536 R → F R ≤ ack 11 R) →
   boundedFactorizationOnMinimalSpaces F → PeriodRepresentationOfChartBounds F → ThetaSubgroupExists F → ThetaUpperBounds F → ThetaLowerBounds F → FaithfulActionComponentBoundsForm
 end ShimuraComponentBounds

@@ -15,7 +15,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.ProjectiveTransfer
 open Siegel2 Matrix MvPolynomial
-open GrowthBounds (ContainsSpecialLinear2 E slotDegree Le tower_succ2 E_succ E_comp E_mono E_mono_index le_E le_E_of_le le_E_one_of_Le)
+open GrowthBounds (ScaleAtLeast65536 E slotDegree Le tower_succ2 E_succ E_comp E_mono E_mono_index le_E le_E_of_le le_E_one_of_Le)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
 theorem tower_le_ack_four3 (k x : ℕ) : slotDegree k x ≤ ack 4 (x + k) := by
@@ -56,7 +56,7 @@ theorem le_add_pow_of_le_add_mul_pow {R c x M D μ ω : ℕ} {H : ℝ} (h0 : 0 �
     rw [← pow_add]; exact pow_le_pow_right₀ theta_mem_projective_cone (by omega)
   · refine (mul_le_mul (pow_le_pow_left₀ (Nat.cast_nonneg _) (rho_inv_mul_rho.trans b) 2) w (Nat.cast_nonneg _) (by positivity)).trans ?_
     rw [← pow_mul, ← pow_add]; exact pow_le_pow_right₀ theta_mem_projective_cone (by omega)
-theorem card_bounds_le_tower {x g r M δ n : ℕ} (boxFinset : ContainsSpecialLinear2 x) (h1 : g ≤ x) (h2 : r ≤ x) (h3 : M ≤ x) (h4 : δ ≤ x)
+theorem card_bounds_le_tower {x g r M δ n : ℕ} (boxFinset : ScaleAtLeast65536 x) (h1 : g ≤ x) (h2 : r ≤ x) (h3 : M ≤ x) (h4 : δ ≤ x)
     (h : n ≤ (r * r + 1) * M ^ (g + g)) : n ≤ E 1 x ∧ (δ + 1) ^ n ≤ E 1 x ∧ (δ + 1) ^ n * (δ + 1) ^ n ≤ E 1 x := by
   have c1 : Le 3 x (r * r + 1) := Le.add (j := 2) (Le.mul (j := 1) (Le.pairSub h2) (Le.pairSub h2)) Le.discriminant_estimates_le_bound
   have c2 : Le 3 x (M ^ (g + g)) := Le.pow (j := 1) (Le.pairSub h3) (Le.add (j := 0) (Le.pairSub h1) (Le.pairSub h1))
@@ -64,18 +64,18 @@ theorem card_bounds_le_tower {x g r M δ n : ℕ} (boxFinset : ContainsSpecialLi
   have cp : Le 6 x ((δ + 1) ^ n) := Le.pow (j := 4) (Le.add (j := 3) (Le.pairSub h4) Le.discriminant_estimates_le_bound) cn
   have hPowProductBound : Le 7 x ((δ + 1) ^ n * (δ + 1) ^ n) := Le.mul cp cp
   exact ⟨le_E_one_of_Le boxFinset (Le.mono cn), le_E_one_of_Le boxFinset (Le.mono cp), le_E_one_of_Le boxFinset (Le.mono hPowProductBound)⟩
-theorem twice_mul_add_twice_le_E_one {R c : ℕ} (hSpecial6 : ContainsSpecialLinear2 c) (h : R ≤ c) : 2 * ((R + 1) * c) + 2 * R ≤ E 1 c := by
+theorem twice_mul_add_twice_le_E_one {R c : ℕ} (hSpecial6 : ScaleAtLeast65536 c) (h : R ≤ c) : 2 * ((R + 1) * c) + 2 * R ≤ E 1 c := by
   have c1 : Le 3 c (2 * ((R + 1) * c)) :=
     Le.mul (j := 2) Le.discriminant_estimates_le_bound (Le.mul (j := 1) (Le.add (j := 0) (Le.pairSub h) Le.discriminant_estimates_le_bound) (Le.pairSub le_rfl))
   have c2 : Le 3 c (2 * R) := Le.mul (j := 2) Le.discriminant_estimates_le_bound (Le.pairSub h)
   exact le_E_one_of_Le hSpecial6 (Le.mono (Le.add c1 c2))
-theorem exists_parameter_below_ackermann_bound {g r M δ n : ℕ} (bM : ContainsSpecialLinear2 M) (h : n ≤ (r * r + 1) * M ^ (g + g)) : ∃ R, ContainsSpecialLinear2 R ∧ M + g + r + δ ≤ R ∧
+theorem exists_parameter_below_ackermann_bound {g r M δ n : ℕ} (bM : ScaleAtLeast65536 M) (h : n ≤ (r * r + 1) * M ^ (g + g)) : ∃ R, ScaleAtLeast65536 R ∧ M + g + r + δ ≤ R ∧
     E 95 M ≤ R ∧ n ≤ R ∧ (δ + 1) ^ n ≤ R ∧ (δ + 1) ^ n * (δ + 1) ^ n ≤ R ∧
     2 * ((R + 1) * E (600 * ((g + r) ^ 2 + 3)) R) + 2 * R ≤ ackermannComplexityBound g r M δ := by
   have e : M + g + r + δ + 2 * (1 + 600 * ((g + r) ^ 2 + 3) + 95) ≤ M + δ + 1500 * (g + r + 2) ^ 2 := by nlinarith
   obtain ⟨x, hx⟩ : ∃ x, x = M + g + r + δ := ⟨_, rfl⟩
   rw [← hx] at e ⊢
-  have boxFinset : ContainsSpecialLinear2 x := bM.mono (by omega)
+  have boxFinset : ScaleAtLeast65536 x := bM.mono (by omega)
   obtain ⟨a, b, c⟩ := card_bounds_le_tower boxFinset (δ := δ) (by omega) (by omega) (by omega) (by omega) h
   have u : E 1 x ≤ E 95 x := E_mono_index (by norm_num) x
   refine ⟨E 95 x, boxFinset.E 95, le_E 95 x, E_mono 95 (by omega), a.trans u, b.trans u, c.trans u,
@@ -110,7 +110,7 @@ def LevelThreeSpecialSetSpec : Prop := ∀ g M, logT 6 g M → ∀ r 𝔲 (D : M
 end ZilberPink3.ProjectiveTransfer
 namespace MixedShimura2.ProjectiveTransfer
 open Siegel2 Matrix MvPolynomial ZilberPink3 ZilberPink3.ProjectiveTransfer
-open GrowthBounds (ContainsSpecialLinear2 E slotDegree Le E_comp E_mono E_mono_index le_E le_E_of_le le_E_one_of_Le)
+open GrowthBounds (ScaleAtLeast65536 E slotDegree Le E_comp E_mono E_mono_index le_E le_E_of_le le_E_one_of_Le)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
 theorem rational_hull_bound (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) {g r M ω : ℕ} (hM : 0 < M) (Γ : Subgroup (SubFamily (g + r))) {𝔥 : Lie (g + r)}

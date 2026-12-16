@@ -505,7 +505,7 @@ theorem algebraic_mem_almost_all_valuations (q : ℂ) (hq : IsAlgebraic ℚ q) :
 
 
 open Matrix PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds
-open normProduct (IsBoundedIsogeny Eqv DiagonalTorsion isAdaptedTripleBlock ContainsSpecialLinear2 queryKey criterion_of_coordinate_denominators translateWitt)
+open normProduct (IsBoundedIsogeny Eqv DiagonalTorsion isAdaptedTripleBlock IsAdaptedSelfCentralizingSubspace queryKey criterion_of_coordinate_denominators translateWitt)
 
 theorem ad_cast_eq_map2 (D : Datum2) (v : Vec2 D.n ℤ) :
     ad D.L ℚ (matrixCentralizer v) = (Int.castRingHom ℚ).mapMatrix (ad D.L ℤ v) := by
@@ -515,7 +515,7 @@ theorem ad_cast_eq_map2 (D : Datum2) (v : Vec2 D.n ℤ) :
   push_cast
   rfl
 
-theorem nilpotent_count_eq_zero {D : Datum2} {𝔱 : ShiftedBaseIndex D.n} (h : isAdaptedTripleBlock D.y₀ 𝔱 ⊤) (c : D.NilpotentConeData) : c.m = 0 := by
+theorem nilpotent_count_eq_zero {D : Datum2} {𝔱 : RationalSubspace D.n} (h : isAdaptedTripleBlock D.y₀ 𝔱 ⊤) (c : D.NilpotentConeData) : c.m = 0 := by
   by_contra hm
   let j : Fin c.m := ⟨0, Nat.pos_of_ne_zero hm⟩
   have hnil : IsNilpotent (ad D.L ℚ (matrixCentralizer (c.N j))) := by
@@ -566,7 +566,7 @@ theorem continuousOn_growth_family (D : Datum2) {κ : Type} (θ : Vec2 D.n ℝ �
   exact (hφ.continuousOn.comp hCoCont (Set.mapsTo_image _ _)).congr fun y hy => hPhiEqOn y hy
 
 
-theorem exists_monomial_nonvanishing_support {D : Datum2} {𝔱 : ShiftedBaseIndex D.n} {C : D.ThetaFamilyData} {M : ℕ} {T : AuxiliaryBounds} {o : TorsionExponents T D} {m : T.termModel}
+theorem exists_monomial_nonvanishing_support {D : Datum2} {𝔱 : RationalSubspace D.n} {C : D.ThetaFamilyData} {M : ℕ} {T : AuxiliaryBounds} {o : TorsionExponents T D} {m : T.termModel}
     (hOne7 : One D 𝔱) (hM : 0 < M) (h3 : 3 ∣ M) (hIs : Is o 1 C M m) (w : m.κ → ℂ) (hw0 : w ≠ 0)
     (hwr : ∀ P : MvPolynomial m.κ AlgNumbers, MvPolynomial.aeval m.z P = 0 → MvPolynomial.aeval w P = 0) :
     ∃ c ∈ m.χ, ∀ i ∈ c.support, w i ≠ 0 := by

@@ -40,7 +40,7 @@ open PureShimuraBounds2.FiniteGrowthAlgebra (HoldsAt AuxiliaryBounds Sc lie_dime
 open Transfer4 (WeightedLieData)
 open SecondAuxIndex (WittMultiIndex IntLatticeAut AdmissibleRing IsRegularCoweight)
 open IsLocalRing PowerSeries
-theorem _root_.PureShimuraBounds2.FiniteGrowthAlgebra.exists_factorial_bound_good_field {n l : ℕ} {H : WeightedLieData n l} (σ : Std H) {R₀ : ℕ} (hR : PureShimuraBounds2.ContainsSpecialLinear2 R₀) (sz : Sc R₀ H.L) : ∃ c ≤ AuxiliaryBounds R₀ 3 + AuxiliaryBounds R₀ 4, 0 < c ∧ ∀ c', c ≤ c' → ∀ (k : Type) [Field k], IsUnit (c'.factorial : k) →
+theorem _root_.PureShimuraBounds2.FiniteGrowthAlgebra.exists_factorial_bound_good_field {n l : ℕ} {H : WeightedLieData n l} (σ : Std H) {R₀ : ℕ} (hR : PureShimuraBounds2.ScaleAtLeast65536 R₀) (sz : Sc R₀ H.L) : ∃ c ≤ AuxiliaryBounds R₀ 3 + AuxiliaryBounds R₀ 4, 0 < c ∧ ∀ c', c ≤ c' → ∀ (k : Type) [Field k], IsUnit (c'.factorial : k) →
     IsGoodRing H k ∧ AdmissibleRing H k ∧ ∀ Λ, powerSeriesHenselProperty H k Λ :=
   let ⟨c, p, a, b⟩ := exists_factorial_unit_bound σ sz (PureShimuraBounds2.FiniteGrowthAlgebra.ninety_nine_le_of_large hR); let ⟨d, q, _, e⟩ := PureShimuraBounds2.FiniteGrowthAlgebra.reg2 n l H σ R₀ hR sz
   ⟨c + d, add_le_add p q, by omega, fun c' f k _ u => ⟨(b c' (by omega) k u).1, (b c' (by omega) k u).2, fun Λ =>

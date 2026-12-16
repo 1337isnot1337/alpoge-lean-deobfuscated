@@ -39,7 +39,7 @@ theorem exists_eigenvalue_functional (v : Vec2 n R) : ∃ ω : Vec2 n R →ₗ[R
     show (v j)⁻¹ * (-(ad L R v *ᵥ t)) j = s
     rw [← ad_mul_vec_antisymm, e, Pi.smul_apply, smul_eq_mul, mul_comm, mul_inv_cancel_right₀ k]⟩
 end
-variable {D D' : Datum2} {U V 𝔱 : ShiftedBaseIndex D.n} {x y : Vec2 D.n ℝ} {δ : SquareMatrix D.n ℚ} {v w : Vec2 D.n ℂ}
+variable {D D' : Datum2} {U V 𝔱 : RationalSubspace D.n} {x y : Vec2 D.n ℝ} {δ : SquareMatrix D.n ℚ} {v w : Vec2 D.n ℂ}
 theorem le_centralizer_symm (h : U ≤ D.lieCenter V) : V ≤ D.lieCenter U := fun a p => mem_centralizer_iff2.2 fun b q => by rw [ad_mul_vec_antisymm, mem_centralizer_iff2.1 (h q) a p, neg_zero]
 theorem sup_le_centralizer_sup (a : U ≤ D.lieCenter U) (b : V ≤ D.lieCenter V) (c : U ≤ D.lieCenter V) : U ⊔ V ≤ D.lieCenter (U ⊔ V) :=
   sup_le (le_centralizer_symm (sup_le a (le_centralizer_symm c))) (le_centralizer_symm (sup_le c b))

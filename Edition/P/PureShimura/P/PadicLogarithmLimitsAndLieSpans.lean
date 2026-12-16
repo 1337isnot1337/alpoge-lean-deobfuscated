@@ -43,7 +43,7 @@ theorem commutator_of_log_limits {G X : SquareMatrix n ℚ_[l]} {b Λ : Matrix �
     ← (e _).2]
   congr 1; noncomm_ring
 
-variable {D : Datum2} {C : D.ThetaFamilyData} {y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : Siegel2.CoordinateFamily g} {σ : IsIntegralAutomorph} {a : SquareMatrix D.n ℤ_[l]}
+variable {D : Datum2} {C : D.ThetaFamilyData} {y : Vec2 D.n ℝ} {U : RationalSubspace D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : Siegel2.CoordinateFamily g} {σ : IsIntegralAutomorph} {a : SquareMatrix D.n ℤ_[l]}
   {b : MatrixFamily g ℤ_[l]} {k : ComplexSubfield} (P : Place2 l)
 theorem log_limit_commutator {G : SquareMatrix D.n ℚ_[l]} {b Λ : MatrixFamily g ℚ_[l]} {x} (p : IsLogLimit G (ad D.L _ x)) (q : IsLogLimit b Λ) (k : ∀ z ∈ degreeBlock U, G.map P.j *ᵥ z ∈ degreeBlock U ∧
     b.map P.j * guardedPhi ρ ℂ z = guardedPhi ρ ℂ (G.map P.j *ᵥ z) * b.map P.j) :

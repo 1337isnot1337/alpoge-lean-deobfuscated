@@ -16,7 +16,7 @@ open Siegel2 (intMatrixToReal2)
 variable {D : Datum2} {R : ℕ} (s : isBoundedDatum D R) {w : Vec2 D.n ℝ} {G : SquareMatrix D.n ℤ}
 include s
 theorem small {P : IntGL D.n} (p : CellAssignment R P) {J : Set (Fin D.n)} {𝔮 : Submodule ℝ (Vec2 D.n ℝ)} (q : ∀ x, x ∈ 𝔮 ↔ ∀ i ∈ J, (hgZero2 ℝ P⁻¹ *ᵥ x) i = 0)
-    (o : N.A.withinBounds 𝔮 w) {V : ShiftedBaseIndex D.n} (e : project2 V = N.A.ev w 2) : ∃ G, SubFamily (A 47 R) G (N.A.ev w 2) := by
+    (o : N.A.withinBounds 𝔮 w) {V : RationalSubspace D.n} (e : project2 V = N.A.ev w 2) : ∃ G, SubFamily (A 47 R) G (N.A.ev w 2) := by
   have := everyAtom.real_equivalence_extension.hcLe3 s.1
   have : DomainSizeBound (hcLe3 s.1) D 0 := ⟨s⟩
   have : ∀ i j, levelPowerOperator (hcLe3 s.1) (P⁻¹.1 i j).natAbs 0 := fun i j => .abs2 (p i j).2

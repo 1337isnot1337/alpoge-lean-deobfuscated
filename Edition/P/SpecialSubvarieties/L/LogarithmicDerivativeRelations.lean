@@ -11,7 +11,7 @@ noncomputable section
 namespace ZilberPink3.matrixTracedHeight.TangentMultiplicativeRelations
 open Matrix Complex Siegel2 MixedShimura2 Filter Topology
 open MvPolynomial (aeval X rename)
-open GrowthBounds (ContainsSpecialLinear2 slotDegree Le)
+open GrowthBounds (ScaleAtLeast65536 slotDegree Le)
 open Siegel2.FrobeniusProjectiveFiltration (HasPermutationExpansion)
 open MixedShimura2.Special2 (ComplexSubfield weights5 eq_zero_of_posDef_conj derivation_div_self_sub)
 open MixedShimura2.Special2.ResidueBox

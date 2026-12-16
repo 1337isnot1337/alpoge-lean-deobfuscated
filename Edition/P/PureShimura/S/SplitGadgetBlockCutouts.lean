@@ -17,7 +17,7 @@ open PureShimura2.hPowDiv2 (hMem8)
 
 section
 variable {n r : ℕ} {L : LieLattice2 n} {E : IntermediateField ℚ ℂ} {A : Matrix (Fin r) (Fin r) ℤ}
-theorem evalRight (a2 : Siegel2.F.GaloisTransitivity) {V : Submodule ℂ (Vec2 n ℂ)} (h : ∀ σ, ∀ v ∈ V, S σ v ∈ V) : ∃ U : ShiftedBaseIndex n, degreeBlock U = V := by
+theorem evalRight (a2 : Siegel2.F.GaloisTransitivity) {V : Submodule ℂ (Vec2 n ℂ)} (h : ∀ σ, ∀ v ∈ V, S σ v ∈ V) : ∃ U : RationalSubspace n, degreeBlock U = V := by
   classical
   have lt : ∀ {u v : Vec2 n ℂ} {k}, (∀ i, v i = 0 → u i = 0) → v k ≠ 0 → u k = 0 →
       (Finset.univ.filter fun i => u i ≠ 0).card < (Finset.univ.filter fun i => v i ≠ 0).card := fun {u v k} a b c =>
@@ -52,7 +52,7 @@ theorem evalRight (a2 : Siegel2.F.GaloisTransitivity) {V : Submodule ℂ (Vec2 n
   exact add_mem (ih _ (lt (k := j) (fun i f => by simp [f, e i f]) (fun f => one_ne_zero (b.symm.trans (e j f))) (by simp [b])) _ rfl
     (sub_mem m (V.smul_mem _ a))) (Submodule.smul_mem _ _ (Submodule.subset_span ⟨w, a, rfl⟩))
 theorem IsSplitGadget.exists_package_with_weights {e f : Fin r → Vec2 n ℂ} {c : Fin r → ℂ} (t : IsSplitGadget L E A e f c) (cm : IsSpecialPoint E) (isActiveSlot : eligible A ∧ 0 < r) (F : GaloisCompatibility L E e f)
-    {J : Vec2 n ℝ} {μ : IsIntegralAutomorph → Fin r → ℤ} (h : ∀ σ i, B L (permutationTags J) (S σ (e i)) = (I * μ σ i) • S σ (e i)) {U : ShiftedBaseIndex n}
+    {J : Vec2 n ℝ} {μ : IsIntegralAutomorph → Fin r → ℤ} (h : ∀ σ i, B L (permutationTags J) (S σ (e i)) = (I * μ σ i) • S σ (e i)) {U : RationalSubspace n}
     (s : Lie.Sub L (degreeBlock U)) (m : ∀ σ i, S σ (e i) ∈ degreeBlock U) (g : ∀ W, (∀ σ, ∀ x ∈ generatedLieSubmodule L e f, S σ x ∈ W) → degreeBlock U ≤ W) :
     ∃ P : RationalSlTwoFrame L J E A U, P.IsGaloisCompatible2 ∧ P.μ = μ := by
   refine ⟨⟨e, f, c, μ, isActiveSlot, fun i => ⟨t.e0 i, fun k => ⟨t.hMemSmul i k, t.hMem54 i k⟩, t.isFormula_set_eq i⟩, fun i j =>
@@ -73,7 +73,7 @@ variable {D : Datum2} {J : Vec2 D.n ℝ} {E : IntermediateField ℚ ℂ} {ι : T
   {𝔪 subspace3 : Submodule ℂ (weights5 ι)} {ρ : Vec2 D.n ℂ →ₗ[ℂ] weights5 ι} {U : Finset ι} {t : SquareMatrix D.n ℚ} (R : IsRootOfBoundedPoly D J E h ν 𝔪 ρ) (a2 : Siegel2.F.GaloisTransitivity)
   (l : logT E h ν 𝔪 subspace3 U)
 include R a2 l
-theorem exists_split_gadget_cutting_out_block : ∃ (V : ShiftedBaseIndex D.n) (r : ℕ) (A : Matrix (Fin r) (Fin r) ℤ) (P : RationalSlTwoFrame D.L J E A V), P.IsGaloisCompatible2 ∧ Aᵀ = A ∧ 2 ≤ r ∧
+theorem exists_split_gadget_cutting_out_block : ∃ (V : RationalSubspace D.n) (r : ℕ) (A : Matrix (Fin r) (Fin r) ℤ) (P : RationalSlTwoFrame D.L J E A V), P.IsGaloisCompatible2 ∧ Aᵀ = A ∧ 2 ≤ r ∧
     (∃ σ, P.μ σ ≠ 0) ∧ (∀ v, v ∈ degreeBlock V ↔ ∀ σ, ρ (S σ v) ∈ subspace3) ∧ ∀ x ∈ HasCompatibleGaloisLift E ρ, ρ x ∈ subspace3 → x ∈ degreeBlock V := by
   have cm := R.mem.2.1
   obtain ⟨r, A, e, c, μ, g1, g2, hComp, hCompose, hSizeBound, hGLe, ⟨hDoubleG, hDoubleBound⟩, hGenRest⟩ := l.gen
@@ -119,7 +119,7 @@ theorem exists_split_gadget_cutting_out_block : ∃ (V : ShiftedBaseIndex D.n) (
       rwa [map_sub, map_sub, sub_eq_zero, ← e u u1, ← galoisMap_galoisMap τ σ, galoisMap_galoisMap_symm] at this
   exact ⟨V, r, A, P, p1, g2, g1, hSizeBound, mv, fun u a b => hMemSpan u (hMemOfTarget u a b)⟩
 omit a2 in
-theorem domain_slice_eq_fixed_locus (a : firstCoordsSubmodule ρ (totalVariationDistance U) t) (i : D.EquivariantBasisChanges D t) (j : reindexRat t J = J) {V : ShiftedBaseIndex D.n} (mv : ∀ v, v ∈ degreeBlock V ↔ ∀ σ, ρ (S σ v) ∈ subspace3)
+theorem domain_slice_eq_fixed_locus (a : firstCoordsSubmodule ρ (totalVariationDistance U) t) (i : D.EquivariantBasisChanges D t) (j : reindexRat t J = J) {V : RationalSubspace D.n} (mv : ∀ v, v ∈ degreeBlock V ↔ ∀ σ, ρ (S σ v) ∈ subspace3)
     (s : Lie.Sub D.L (degreeBlock V)) (hStable11 : ∀ v ∈ degreeBlock V, B D.L (permutationTags J) v ∈ degreeBlock V) : {x ∈ hermitianDomain2 D.L J | x - J ∈ project2 V} = W.IsTrivialOn D (realSquareMatrix t) := by
   have hIndexJ := mem_periods_of_mem_domain R.mem.1
   have hb : harm D.L (realSquareMatrix t) := Top.U.IsAdjointIntertwiner.splitting_map ℝ i.2.2.1

@@ -102,11 +102,11 @@ theorem bounded_family_mul_homogeneous (guardedPhi : SideFactorFamily) (M0 : 0 <
   exact mul_le_mul_of_nonneg_right ((mul_le_of_le_one_right (norm_nonneg _) (div_self_le_one _)).trans
     (hC _ ⟨exp_div_mem_closedBall_of_im_nonneg M0 z, rfl⟩)) (norm_nonneg _)
 
-theorem mem_realSpan_top : project2 (⊤ : ShiftedBaseIndex N) = ⊤ := eq_top_iff.2 fun v _ => pi_eq_sum_univ' v ▸ sum_mem fun i _ =>
+theorem mem_realSpan_top : project2 (⊤ : RationalSubspace N) = ⊤ := eq_top_iff.2 fun v _ => pi_eq_sum_univ' v ▸ sum_mem fun i _ =>
   Submodule.smul_mem _ _ (Submodule.subset_span ⟨Pi.single i 1, trivial, funext fun j => by
     simp [countable_algebraicClosure_rat, Pi.single_apply, apply_ite (Rat.cast : ℚ → ℝ)]⟩)
 
-theorem degreeBlock_top : degreeBlock (⊤ : ShiftedBaseIndex N) = ⊤ := eq_top_iff.2 fun v _ => pi_eq_sum_univ' v ▸ sum_mem fun i _ =>
+theorem degreeBlock_top : degreeBlock (⊤ : RationalSubspace N) = ⊤ := eq_top_iff.2 fun v _ => pi_eq_sum_univ' v ▸ sum_mem fun i _ =>
   Submodule.smul_mem _ _ (Submodule.subset_span ⟨Pi.single i 1, trivial, funext fun j => by
     simp [permutationTags, countable_algebraicClosure_rat, Pi.single_apply, apply_ite (Rat.cast : ℚ → ℂ)]⟩)
 

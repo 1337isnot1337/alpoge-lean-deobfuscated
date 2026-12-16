@@ -26,9 +26,9 @@ theorem star_involution_mulVec (y : Vec2 n ℝ) (w : Vec2 n ℂ) : star (twistMa
 variable (L) in
 def adEnd : Vec2 n ℂ →ₗ[ℂ] End ℂ (Vec2 n ℂ) := toLin'.toLinearMap ∘ₗ adLinear L ℂ
 theorem monoElt (x v : Vec2 n ℂ) : adEnd L x v = ad L ℂ x *ᵥ v := rfl
-theorem span_le_of_real_mem {U : ShiftedBaseIndex n} {W : Submodule ℂ (Vec2 n ℂ)} (h : ∀ x ∈ U, permutationTags (countable_algebraicClosure_rat x) ∈ W) : degreeBlock U ≤ W :=
+theorem span_le_of_real_mem {U : RationalSubspace n} {W : Submodule ℂ (Vec2 n ℂ)} (h : ∀ x ∈ U, permutationTags (countable_algebraicClosure_rat x) ∈ W) : degreeBlock U ≤ W :=
   Submodule.span_le.2 (Set.image_subset_iff.2 h)
-theorem lieCenter {D : Datum2} {U : ShiftedBaseIndex D.n} {c : Vec2 D.n ℂ} : IsAnnihilated (adEnd D.L) (degreeBlock U) c ↔ c ∈ degreeBlock (D.lieCenter U) := by
+theorem lieCenter {D : Datum2} {U : RationalSubspace D.n} {c : Vec2 D.n ℂ} : IsAnnihilated (adEnd D.L) (degreeBlock U) c ↔ c ∈ degreeBlock (D.lieCenter U) := by
   refine ⟨fun h => mem_rationalSpan_iff_forall_functional.2 fun φ => mem_centralizer_iff2.2 fun x a => funext fun i => ?_, fun h => span_le_of_real_mem (W := LinearMap.ker ((adEnd D.L).flip c))
     fun x a => span_le_of_real_mem (W := LinearMap.ker (adEnd D.L (permutationTags (countable_algebraicClosure_rat x)))) (fun z b => ?_) h⟩
   · have := congrArg φ (congrFun (h _ (Submodule.subset_span ⟨x, a, rfl⟩)) i)
@@ -37,7 +37,7 @@ theorem lieCenter {D : Datum2} {U : ShiftedBaseIndex D.n} {c : Vec2 D.n ℂ} : I
   · rw [LinearMap.mem_ker, monoElt, ad_complexify, ← complexify_mulVec2, ad_cast_mulVec_cast, mem_centralizer_iff2.1 b x a]
     exact funext fun _ => by simp [permutationTags, countable_algebraicClosure_rat]
 
-theorem change_support_weight_bound (o : GradingDecompositionStatement) {𝔥 : Set (SquareMatrix n ℂ)} {U : ShiftedBaseIndex n} {V : Submodule ℂ (Vec2 n ℂ)} (i : ∀ x ∈ 𝔥, ∃ a ∈ V, x = ad L ℂ a)
+theorem change_support_weight_bound (o : GradingDecompositionStatement) {𝔥 : Set (SquareMatrix n ℂ)} {U : RationalSubspace n} {V : Submodule ℂ (Vec2 n ℂ)} (i : ∀ x ∈ 𝔥, ∃ a ∈ V, x = ad L ℂ a)
     (H : ∀ T P, respectsWeights L T P → (∀ x ∈ 𝔥, Filtration2 P x) → VanishesBelowZero P U) (h : Vec2 n ℂ) (hEigenTop : ⨆ t : ℝ, End.eigenspace (adEnd L h) t = ⊤)
     (v : V ≤ nonnegEigenspan (adEnd L h)) : ∀ a ∈ degreeBlock U, a ∈ nonnegEigenspan (adEnd L h) ∧ (a ∈ nonnegEigenspan (adEnd L (-h)) → adEnd L h a = 0) := by
   obtain ⟨T, P, t, g, m, t0, e⟩ := o n L (ad L ℂ h) (fun x => (ad_bracket_eq_commutator h x).symm) hEigenTop

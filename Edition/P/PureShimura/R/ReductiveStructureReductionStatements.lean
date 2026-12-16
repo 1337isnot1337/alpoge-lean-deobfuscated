@@ -32,10 +32,10 @@ def UnipotentGeneratedTorusAction : Prop := ∀ n (L : LieLattice2 n), (killingM
 def ChartPointLiftsAlongMorphism : Prop := forAllBoundedCharts fun p _ _ _ H μ Λ R _ a A _ => ∀ m' (R' : Type) [CommRing R'] (a' : LocalAlgebraicChart _ m' R') (η : R' →+* R) Γ,
   a'.withinBounds p H μ Λ → isLatticeAutomorphism H Λ Γ → isWeightTriangular H μ Γ → (∀ i, isGaugeCompatible H a a' (a.d i) (RingHom.id R) η Γ) → ∀ I (π : A) (x : R →+* A) y,
     isChartPlace p I π → AsympMonotone (Ideal.span {π}) (x.comp η) y → ∃ x', AsympMonotone (Ideal.span {π}) x x' ∧ x'.comp η = y
-def PeriodCoordinatesSatisfyDomain : Prop := ∀ (D : Datum2) 𝔱, Top.IsVariableOrZero D → normProduct.ContainsSpecialLinear2 D D.y₀ 𝔱 → E.SourceSlot D ∧ ∃ (l : ℕ) (H : Transfer4.WeightedLieData D.n l) (P : SquareMatrix D.n ℂ), FiniteGrowthAlgebra.Std H ∧
+def PeriodCoordinatesSatisfyDomain : Prop := ∀ (D : Datum2) 𝔱, Top.IsVariableOrZero D → normProduct.IsAdaptedSelfCentralizingSubspace D D.y₀ 𝔱 → E.SourceSlot D ∧ ∃ (l : ℕ) (H : Transfer4.WeightedLieData D.n l) (P : SquareMatrix D.n ℂ), FiniteGrowthAlgebra.Std H ∧
   IsUnit P ∧ (∀ i j, IsAlgebraic ℚ (P i j)) ∧ (∀ x, P * ad H.L ℂ x = ad D.L ℂ (P *ᵥ x) * P) ∧
     ∀ x, FiniteGrowthAlgebra.IsZeroWeightSupported H x → P *ᵥ x ∈ Submodule.span ℂ (permutationTags '' (project2 𝔱 : Set (Vec2 D.n ℝ)))
-def LargePrimeCoprimeFactorization : Prop := ∀ (D : Datum2) 𝔱, Top.IsVariableOrZero D → normProduct.ContainsSpecialLinear2 D D.y₀ 𝔱 → ∃ (c : ℕ) (ζ : ℂ), IsAlgebraic ℚ ζ ∧ ∀ p (e : Loc p), c < p →
+def LargePrimeCoprimeFactorization : Prop := ∀ (D : Datum2) 𝔱, Top.IsVariableOrZero D → normProduct.IsAdaptedSelfCentralizingSubspace D D.y₀ 𝔱 → ∃ (c : ℕ) (ζ : ℂ), IsAlgebraic ℚ ζ ∧ ∀ p (e : Loc p), c < p →
   e.v.σ ζ = ζ → (∀ h ∈ Submodule.span ℂ (permutationTags '' (project2 𝔱 : Set (Vec2 D.n ℝ))), (∀ (x : Vec2 D.n ℂ) (l : ℂ), x ≠ 0 →
     ad D.L ℂ h *ᵥ x = l • x → ∃ k : ℤ, l = k) → ∃ δ', normProduct.DiagonalTorsion e.w 𝔱 3 h δ') → hasCoprimePPowerFactorization D p
 def WiringOfKernelAndAutomorphism : Prop := FiniteGrowthAlgebra.BoundedSeminormKernelGenerators → FiniteGrowthAlgebra.domainAutomorphismProperties → Wiring2

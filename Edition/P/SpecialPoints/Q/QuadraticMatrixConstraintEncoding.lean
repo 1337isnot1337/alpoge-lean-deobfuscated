@@ -68,7 +68,7 @@ theorem slotDegree_eq_head_add (k x : ℕ) : slotDegree k x = GrowthBounds.slotD
   induction k with
   | zero => rfl
   | succ k ih => exact congrArg (2 ^ ·) ih
-theorem discriminant_estimates_le_bound {b : ℕ} (δ e : ℕ) (B : ContainsSpecialLinear2 b) (h : n ≤ b) : ∃ x, n * n + b ≤ x ∧ 2 * (δ * b) ≤ x ∧ 1 + 2 * b + (1 + 2 * b) ≤ x ∧ e ≤ x ∧
+theorem discriminant_estimates_le_bound {b : ℕ} (δ e : ℕ) (B : ScaleAtLeast65536 b) (h : n ≤ b) : ∃ x, n * n + b ≤ x ∧ 2 * (δ * b) ≤ x ∧ 1 + 2 * b + (1 + 2 * b) ≤ x ∧ e ≤ x ∧
     PfaffianCounting.slotDegree (n * n + 14 + 11) x ≤ slotDegree (n ^ 2 + 40) (δ + e + b) := by
   obtain ⟨x, hx⟩ : ∃ x, δ + e + b = x := ⟨_, rfl⟩
   have b1 : 65536 ≤ b := B

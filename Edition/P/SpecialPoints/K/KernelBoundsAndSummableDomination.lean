@@ -132,7 +132,7 @@ lemma dominated_translate {Ψ : Vec2 D.n ℝ → ℝ} {e : ℕ} {u : D.level2 3 
 section
 variable {M a i q m e e' : ℕ} {𝒜 : Fin (a + 1) → SquareMatrix D.n ℚ} {c₀ : Fin (C.r M)} {c₁ : Fin (C.r 3)} {I : Fin s → Fin (C.r 3)}
   {F : (smallCols s → smallCols c.N) → smallCols s → ℂ} {Ψ : Vec2 D.n ℝ → ℝ}
-  {u : D.level2 3 → ℝ} {p : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} (K : boundedAlgField (C.θ 3) i c₁ (D.scheme_bound_of_auxiliary_inputs U p) F q m e' Ψ) (J : IsSummableMajorant D Ψ e u)
+  {u : D.level2 3 → ℝ} {p : Vec2 D.n ℝ} {U : RationalSubspace D.n} (K : boundedAlgField (C.θ 3) i c₁ (D.scheme_bound_of_auxiliary_inputs U p) F q m e' Ψ) (J : IsSummableMajorant D Ψ e u)
   (L : GradingRep M 𝒜) (hANonneg11 : 𝒜 0 = 1) (cast_val_of_dvd : ∀ α, HasBoundedDenominator D q α → ∃ i, ∃ δ ∈ D.level2 3, α = castMap2 δ * 𝒜 i) (p1 : C.θ 3 p c₁ ≠ 0)
 include K J L hANonneg11 cast_val_of_dvd p1
 lemma wronskian_nonzero {R : ℕ} (hR : m + i + e' ≤ R) (exists_int_lift_of_reduction : BoundedResidueBasisDegree) (level2 : uniformGeneralTypeBound) (hp : p ∈ D.X) (p0 : C.θ M p c₀ ≠ 0) (f1 : ∀ z z' w, z =ᶠ[𝓝 w] z' → F z w = F z' w)

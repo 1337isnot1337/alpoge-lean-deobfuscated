@@ -106,7 +106,7 @@ theorem abs_entry_le_of_trace_eq_zero (h1 : coefficientNorm2) {W : MatrixFamily 
       ZilberPink3.ProjectiveVarieties2.abs_mul_entry_le_card_mul hLower8 hLower8 a a).trans_eq (nsmul_eq_mul _ _))
   linarith [le_mul_of_one_le_left (abs_nonneg (hcLe2 τ i j)) hD, neg_abs_le (W * W).trace, abs_nonneg (hcLe2 τ i j)]
 
-theorem log_power_le_tower_bound {R d N : ℕ} (hR : GrowthBounds.ContainsSpecialLinear2 R) (h : d ≤ GrowthBounds.E 9 R) (h' : (N : ℝ) ≤ GrowthBounds.E 16 R) :
+theorem log_power_le_tower_bound {R d N : ℕ} (hR : GrowthBounds.ScaleAtLeast65536 R) (h : d ≤ GrowthBounds.E 9 R) (h' : (N : ℝ) ≤ GrowthBounds.E 16 R) :
     (d * Real.log (3 * N) + 2 : ℝ) ^ R ≤ GrowthBounds.E 17 R := by
   refine le_trans (b := (d * (3 * N) + 2 : ℝ) ^ R) ?_
     (GrowthBounds.real_le_E_succ_of_abs_le (k := 16) hR (by have := GrowthBounds.le_E 16 R; have := GrowthBounds.up (k := 16) h; repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound))
@@ -221,7 +221,7 @@ theorem exists_field_degree_and_size_bound {M R : ℕ} (G : GrowthBounds.Good g 
     rintro _ ⟨x, hx, y, hy, rfl⟩
     exact sub_eq_zero.2 (hCommute x (this hx) y (this hy))
 
-theorem entry_bound {c : ℝ} (c0 : 0 < c) {R : ℕ} (hR : GrowthBounds.ContainsSpecialLinear2 R) (hκ : g ≤ R) (hcR : c⁻¹ ≤ R) {𝔩 : Lie g} {τ : CoordinateFamily g}
+theorem entry_bound {c : ℝ} (c0 : 0 < c) {R : ℕ} (hR : GrowthBounds.ScaleAtLeast65536 R) (hκ : g ≤ R) (hcR : c⁻¹ ≤ R) {𝔩 : Lie g} {τ : CoordinateFamily g}
     (a3 : IsAdmissibleExtension 𝔩 τ) (r' : IsReduced3 c τ) {D : ℕ} (e : PrimePowerOrbitLocalSpec (intStep 𝔩) D) (e' : (D : ℝ) ≤ GrowthBounds.E 17 R)
     (p' : ∀ A ∈ 𝔩, hcLe2 τ * toR A = toR A * hcLe2 τ) (i j) : |hcLe2 τ i j| ≤ GrowthBounds.E 21 R := by
   obtain ⟨u, u1, hUSpec⟩ := explicit_projection_entry_bound_proof f.hOneLeL4 f.polyBounds g c R hR hκ c0 hcR 𝔩 _ D r' ((f.hFrameSpec2 g _).2.1 _ a3).1 e
@@ -240,7 +240,7 @@ theorem entry_bound {c : ℝ} (c0 : 0 < c) {R : ℕ} (hR : GrowthBounds.Contains
   generalize GrowthBounds.E 12 R = x, GrowthBounds.E 20 R = y, Fintype.card (SymplecticIndex g) = z at *
   repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound
 
-theorem exists_reduced_point_bounded_entries {c : ℝ} (c0 : 0 < c) {R : ℕ} (hR : GrowthBounds.ContainsSpecialLinear2 R) (hκ : g ≤ R) (hcR : c⁻¹ ≤ R) {𝔥 : Lie g} {τ : CoordinateFamily g}
+theorem exists_reduced_point_bounded_entries {c : ℝ} (c0 : 0 < c) {R : ℕ} (hR : GrowthBounds.ScaleAtLeast65536 R) (hκ : g ≤ R) (hcR : c⁻¹ ≤ R) {𝔥 : Lie g} {τ : CoordinateFamily g}
     (h : IsAdmissibleExtension 𝔥 τ) (r : IsReduced3 c τ) (hTheta24 : ThetaMatrixArithmetic.Small2 (intStep 𝔥) R) : ∃ τ₁, IsAdmissibleExtension 𝔥 τ₁ ∧ ∀ γ : SubFamily g,
       IsReduced3 c (act2 γ.1 τ₁) → ∀ i j, |hcLe2 (act2 γ.1 τ₁) i j| ≤ GrowthBounds.E 21 R := by
   have hTraceAux := explicit_projection_entry_bound_proof f.hOneLeL4 f.polyBounds g c R hR hκ c0 hcR

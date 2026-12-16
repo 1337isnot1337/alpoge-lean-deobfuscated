@@ -40,7 +40,7 @@ def IsCompatibleChartData {D : Datum2} (c : ThetaCoordinateChange D) (M : ℕ) (
 def ForAllGaloisExtensions (P : ∀ (D : Datum2) (M : ℕ) (g : ActionDatum), (Point3 g → Vec2 D.n ℝ) → (SubFamily g → D.level2 M) → (SquareMatrix D.n ℂ → MatrixFamily g ℂ) → Prop) : Prop :=
   ∀ (D : Datum2) (c : ThetaCoordinateChange D) (M : ℕ) a ρ WeightControlled AdmissibleSubspaceSequence h₁ h₂, IsCompatibleChartData c M a ρ WeightControlled AdmissibleSubspaceSequence →
     P D M ⟨Fin c.N, Fin D.n, D.level2 M, c.Ω, a, ρ, WeightControlled, AdmissibleSubspaceSequence, D.bracket2 D.y₀, c.op.1, h₁, h₂⟩ c.pt id id
-structure WittMultiIndex (D : Datum2) (B : Set (Vec2 D.n ℝ)) (Γ : Set (IntGL D.n)) (U : ShiftedBaseIndex D.n) : Prop where
+structure WittMultiIndex (D : Datum2) (B : Set (Vec2 D.n ℝ)) (Γ : Set (IntGL D.n)) (U : RationalSubspace D.n) : Prop where
   hConv2 : ∀ y ∈ B, D.IsMinimalLie U y ∧ B ⊆ D.scheme_bound_of_auxiliary_inputs U y
   span : ∀ x ∈ U, ∃ (m : ℕ) (c : Fin m → ℚ) (γ : Fin m → IntGL D.n), (∀ i, γ i ∈ Γ) ∧ ∀ b : SquareMatrix D.n ℚ,
     ad D.L ℚ x * b - b * ad D.L ℚ x = ∑ i, c i • ((γ i).1.map Int.cast * b * (γ i)⁻¹.1.map Int.cast - b)

@@ -55,7 +55,7 @@ omit a in
 theorem single_step_contraction_one : SingleStepContraction D k u 1 p p := fun y m => by
   rw [EntrywiseAnalyticAt.P.arithmeticAction_one_apply, show EntrywiseAnalyticAt.domainActionMatrix D 1 = 1 from Matrix.map_one _ Int.cast_zero Int.cast_one, EntrywiseAnalyticAt.P.matrixPointMap_one cn m, one_pow, one_smul]
 end
-variable {r m : ℕ} (B : ContainsSpecialLinear2 b) (l : r + j + N + m ≤ b) {Y : Set (Fin r → ℂ)} (d : coeffBound2 b (· ∈ Y))
+variable {r m : ℕ} (B : ScaleAtLeast65536 b) (l : r + j + N + m ≤ b) {Y : Set (Fin r → ℂ)} (d : coeffBound2 b (· ∈ Y))
 include B l d
 theorem tagged_image_constructible (𝒯 : Finset (Finset (Fin r))) {Φ : MvPolynomial (Fin r ⊕ Option (Fin m)) ℂ} (h : productCoeff b Φ) :
     coeffBound2 (A 1 b) fun z : {p // {p} ∈ 𝒯} × (Fin r ⊕ Fin m) → ℂ => ∃ (c : ℂ) (x : Fin r → ℂ) (v : Fin m → ℂ), c ≠ 0 ∧ x ∈ Y ∧

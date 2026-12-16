@@ -114,6 +114,47 @@ $$
 \log\bigl(N!\,(k!)^N\bigr)+Nk\,h_L\le Nr(1+r+h_L)\le4^r\,r\,(h_L+r).
 $$
 
+The three helpers in this step are proved as follows. The determinant bounds they call, and the local suprema comparison behind the height bound, are traced after the factorial estimate.
+
+**The Cramer matrix.** `w895140` (`P.M25325 92–191`), reading [exists_cramer_matrix_of_wedge_line](../Edition/P/ExplicitBounds/S/SubspaceHeightFromCramerMinors.lean#L97-L196), collects every $J$ with $L_J\cdot\omega=0$ into a matrix $F$ whose rows are those $L_J$. The kernel of $F$ is the relation space by definition.
+
+The line condition makes that kernel one-dimensional. Rank and nullity then give $\dim\operatorname{span}(\text{rows of }F)+1=N$.
+
+Take an independent subset $s$ of the rows that spans the same space. It has $N-1$ rows. Some unit vector $e_{j_0}$ lies outside their span, since otherwise the span would be everything and its dimension would be $N$. Adjoining $e_{j_0}$ gives $N$ independent rows. Reindexing them by $\mathrm{Fin}\,N$ gives the matrix $A$, and independence of the rows makes $\det A\ne0$.
+
+The Cramer vector $v$ satisfies $Av=\det(A)e_{i_0}$, where row $i_0$ of $A$ is $e_{j_0}$. Every row in $s$ is therefore orthogonal to $v$.
+
+The unit row gives $v_{j_0}=\det A$, so $v\ne0$. Span induction extends the orthogonality from $s$ to every relation row $L_J$. Hence $v$ lies in the relation space, which the line condition identifies with $K\omega$. So $v$ is a nonzero multiple of $\omega$, row $i_0$ is a unit vector, and every other row is a selected wedge $L_J$.
+
+**The minor bound.** `w069745` (`P.M25325 194–211`), reading [abs_wedge_entry_le_prod_sup](../Edition/P/ExplicitBounds/S/SubspaceHeightFromCramerMinors.lean#L199-L216), writes the entry $(L_J)_I$ as the determinant of the $k\times k$ matrix with entries $L_{J(a)}$ at the coordinates of $I$. The transpose in the definition does not change the determinant.
+
+Each entry in row $a$ is one coordinate of the form $L_{J(a)}$. It is therefore at most $\|(1,L_{J(a)})\|_w$, since the extra coordinate only enlarges the supremum.
+
+Two determinant bounds finish the estimate. At an archimedean place, the factorial-weighted bound charges one factor of $k!$ for the $k!$ terms of the expansion. At a nonarchimedean place, the ultrametric bound charges nothing, because a sum is at most its largest term. Either way the bound is the product over $a$ of the suprema $\|(1,L_{J(a)})\|_w$, with the constant $k!$ or $1$ as displayed above.
+
+**The factorial estimate.** `w778729` (`P.M36955 107–148`), reading [log_factorial_bound_le](../Edition/P/ExplicitBounds/R/RigidSubspaceHeightBound.lean#L113-L154), proves the packaged form
+$\log\bigl(N!\,(k!\,e^{h_1 k})^N\bigr)\le4^r r(h_1+r)$ for $1\le k\le r$, $1\le N\le2^r$ and $h_1\ge0$. The bound $m!\le m^m$ gives $\log N!\le N\log N$ and $\log k!\le k\log k$. From $N\le2^r$ and $\log2<1$ comes $\log N\le r$. From $\log k\le k-1$ comes $\log k\le r$.
+
+Expanding the logarithm gives $\log N!+N(\log k!+kh_1)$. The inner bracket is at most $r^2+rh_1$. The total is therefore at most $Nr(1+r+h_1)$. Using $N\le2^r$ once and $1+r+h_1\le2^r(h_1+r)$ once more gives $4^r r(h_1+r)$. At $h_1=h_L$ the left side is $\log(N!(k!)^N)+Nkh_L$, so this is the closing estimate above with no step left over.
+
+**The factorial determinant bound.** The archimedean bound `det_le_factorial_weighted_bound` in `P.M46190`, reading [DeterminantBoundsForAbsoluteValues](../Edition/P/ExplicitBounds/D/DeterminantBoundsForAbsoluteValues.lean#L33-L62), expands the determinant over all permutations. The sign of a permutation has absolute value one, so each term contributes the product of its entry bounds.
+
+Each entry bound has the form $E\,\alpha_{\sigma(i)}\min(a_{\sigma(i)},b_i)$. The factors $E$ collect into $E^s$. The factors $\alpha_{\sigma(i)}$ reorder into $\prod_i\alpha_i$. The minimum factors are at most $\prod_i a_i$ and at most $\prod_j b_j$, so they are at most the smaller of the two products.
+
+Every one of the $s!$ terms therefore obeys the same bound. The triangle inequality adds them. That sum is where the factor $s!$ comes from. In the minor bound above, $E=1$ and the $a$ and $b$ weights are all $1$, which leaves $k!$ times the product of row suprema.
+
+**The ultrametric determinant bound.** The nonarchimedean bound `det_le_prod_row_bounds_ultrametric` in `P.M46190`, reading [DeterminantBoundsForAbsoluteValues](../Edition/P/ExplicitBounds/D/DeterminantBoundsForAbsoluteValues.lean#L64-L72), uses the same permutation expansion. The sign again drops out.
+
+Each term is at most $\prod_i\beta_{\sigma(i)}$, which reorders into $\prod_i\beta_i$. An ultrametric absolute value bounds a sum by its largest term, proved by induction on the index set in the same module. So the whole sum obeys the bound for one term. No factorial appears. In the minor bound, the row bounds $\beta_a$ are the suprema $\|(1,L_{J(a)})\|_w$, which gives the constant $1$.
+
+**From local suprema to height.** The comparison `w342778` (`P.M25325`, lines 40–75 in the guide's earlier citation), reading [height_bound_of_sup](../Edition/P/ExplicitBounds/S/SubspaceHeightFromCramerMinors.lean#L45-L80), turns local bounds into a height bound. Suppose the suprema of $x$ are at most $c$ times the suprema of a nonzero $X$ at archimedean places, and at most the suprema of $X$ at nonarchimedean places, with $c\ge1$.
+
+The zero case is separate, since heights are at least $1$. Otherwise the multiplicative height splits into an archimedean product and a nonarchimedean product. The archimedean factors each gain one $c$, and the total weight counts them, giving $c^{\mathrm{totalWeight}}$.
+
+The nonarchimedean product only decreases, using finite support of the suprema away from $1$. Multiplying the two parts gives the height of $x$ at most $c^{\mathrm{totalWeight}}$ times the height of $X$.
+
+Helpers below these three bounds, such as finite support of nonarchimedean suprema and the height splitting formulas, stay cited by statement.
+
 **A normal vector from signed minors.** Let $u_1,\dots,u_k$ be the chosen basis of $U$, with $k<r$. `w054260` (`P.M63654 96–184`) finds a $k$-set $I$ of coordinates with nonzero minor (lines 57–94) and picks $j\notin I$. Order $I\cup\{j\}$ as $e_0<\dots<e_k$ and set
 
 $$
@@ -527,8 +568,33 @@ then proves the published statement. Here are the other inputs to follow.
   (`P.M17711`, `P.M56745`, `P.M42929`, `P.M44981`) and the common-factor
   extraction (`P.M23324`, `P.M51462`, `P.M42929`), assembled as `w399254` at
   `P.M50883:12–14`. Already traced in the guide above.
-- The quantities `house`, `w285502 T` (the norm product over `T`, reading name
-  `placesNormProduct` at
-  `Edition/P/Roth/O/OrthogonalVectorHeightSpecifications.lean:23`), and
-  `v818239` (`absoluteLogProjectiveHeight`). Used at their types only.
+- The house of an entry. For $a$ in a number field, `house a` is the largest
+  modulus $|\sigma(a)|$ over the complex embeddings $\sigma$. The matrix size
+  [`matrixFamilyHouse`](../Edition/P/Roth/O/OrthogonalVectorHeightSpecifications.lean#L16-L17)
+  takes the supremum of the houses of all entries of all matrices in the
+  family, then takes the maximum with $1$. The floor at $1$ keeps its
+  logarithm nonnegative when the budget
+  [`matrixLogBound`](../Edition/P/Roth/O/OrthogonalVectorHeightSpecifications.lean#L22-L23)
+  adds that logarithm.
+- The norm product over a finite set of places. The quantity `w285502 T`,
+  reading name
+  [`placesNormProduct`](../Edition/P/Roth/S/SubspaceTheoremEffectiveStatements.lean#L30-L31),
+  is the product over $v\in T$ of the absolute norm of the maximal ideal at
+  $v$. An empty $T$ gives the empty product $1$, so its logarithm contributes
+  nothing. The same logarithm appears in `matrixLogBound` above and in
+  [`subspaceHeightParameter`](../Edition/P/Roth/S/SubspaceTheoremEffectiveStatements.lean#L33-L34),
+  beside the list height and the logarithm of the discriminant.
+- The absolute logarithmic projective height. The quantity `v818239`,
+  reading name
+  [`absoluteLogProjectiveHeight`](../Edition/P/Roth/S/SubspaceTheoremEffectiveStatements.lean#L24),
+  is the logarithm of
+  [`relativeMultiplicativeHeight`](../Edition/P/Roth/S/SubspaceTheoremEffectiveStatements.lean#L21-L22)
+  divided by the degree of the field. That product runs over every infinite
+  place, with the largest coordinate modulus raised to the multiplicity of
+  the place, and over every finite place, with the largest coordinate value
+  there. A form is measured by first adding a coordinate $1$
+  ([`formHeight2`](../Edition/P/Roth/S/SubspaceTheoremEffectiveStatements.lean#L26)).
+  In the orthogonal vector statement this height of the annihilating vector
+  is the quantity bounded by $J/(u+1)$
+  ([line 40](../Edition/P/Roth/O/OrthogonalVectorHeightSpecifications.lean#L40)).
 <!-- passage-translation:end -->

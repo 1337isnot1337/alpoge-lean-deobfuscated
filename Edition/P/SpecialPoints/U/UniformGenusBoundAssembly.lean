@@ -16,7 +16,7 @@ open Siegel2 GrowthBounds
 theorem ack_iterate_bound {x : ℕ} : ack 5 (x + 999) ≤ A 2 x ∨ x < 999 := (lt_or_ge x 999).symm.imp_left fun h => by
   have : x + 999 ≤ ack 6 x := le_trans (by nlinarith [Nat.pow_le_pow_right (show 0 < x by omega) (show 2 ≤ x by omega)]) (Setup6.intStep x)
   exact ack_le_ack (by decide) this
-theorem tower_le_ack_of_index_le_four_hundred {x : ℕ} (B : ContainsSpecialLinear2 x) {k : ℕ} (h : k ≤ 400 := by decide) : E k x ≤ A 2 x :=
+theorem tower_le_ack_of_index_le_four_hundred {x : ℕ} (B : ScaleAtLeast65536 x) {k : ℕ} (h : k ≤ 400 := by decide) : E k x ≤ A 2 x :=
   ((iterate_le_ack_five (lt_ack_right 5 x).le k).trans (ack_le_ack le_rfl (by omega))).trans (ack_iterate_bound.resolve_right (not_lt.2 (le_trans (by decide) B)))
 theorem uniform_genus_bound_of_auxiliaries (mem_admissible_iff : ∀ g M, 0 < M → ∀ T, T ∈ admissibleFamilies g M ↔ Siegel2.uniformHeightOrSubspace.IsCharacteristicCover T) (good : unipotentGrowth) (exists_scheme_bound_of_orthogonality : KernelAndDescentFromGrowthBounds) (eqn : ThetaRatioEquationsFromGrowthBounds) (htBound6 : algebraicRelationHeightBound) (assemble_relation_input_bundle : torsionLevelFromDescentBounds)
     (defectIdeal : DerivedSubalgebraIndexBound) (n1 : ExplicitWeightedInverseBound) (hPeriod2 : ExplicitReducedMetricBounds) (hPeriod3 : ExplicitIntegerTraceBound) : UniformGenusBound := fun g R B h => by

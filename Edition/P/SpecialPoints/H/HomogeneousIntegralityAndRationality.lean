@@ -15,7 +15,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.hBetaLe5.HomogeneousCoordinateAlgebra
 open PureShimura2 PureShimura2.Datum2 MvPolynomial Matrix PureShimura2.W.Closure4 PureShimura2.hLtMulDivSucc.A PureShimura2.hLtMulDivSucc.K PureShimura2.hPowDiv2.FieldPredicate2 PureShimura2.EntrywiseAnalyticAt.P Filter Topology
-open W (Int IsNondegenerate2 expTwoPiIDeriv)
+open W (Int IsNondegenerate2 domainComplexDimension)
 open hPowDiv2.U (exists_common_denominator_of_finite cone_rename_of_unit_weights)
 theorem hIL : HomogeneousEquationDegreeCutoff := by
   intro e Δ A κ _ Y z V hVInput hd ⟨M, ind⟩ x hx j P hP v
@@ -125,7 +125,7 @@ theorem integral_of_monic_relation {n : ℕ} {p : Fin n → MvPolynomial κ ℂ}
   ring
 end
 
-variable {D : Datum2} {M w r j d δ : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} {f g : Vec2 D.n ℝ → ℂ} {β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D) → ℂ}
+variable {D : Datum2} {M w r j d δ : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} {f g : Vec2 D.n ℝ → ℂ} {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (domainComplexDimension D) → ℂ}
 variable (D M w z) in
 structure SeparatingHomogeneousCoordinates : Prop where
   m0 : 0 < M

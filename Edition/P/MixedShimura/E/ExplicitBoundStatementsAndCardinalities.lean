@@ -12,23 +12,23 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2
 open Matrix Complex Siegel2
-open GrowthBounds (E ContainsSpecialLinear2)
+open GrowthBounds (E ScaleAtLeast65536)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
-def SmallIntegerSolutionStatement : Prop := ∀ (κ : Type) [Fintype κ], ∀ R₀ : ℕ, ContainsSpecialLinear2 R₀ → Fintype.card κ ≤ R₀ → ∃ e : ℕ, e ≤ E 5 R₀ ∧
+def SmallIntegerSolutionStatement : Prop := ∀ (κ : Type) [Fintype κ], ∀ R₀ : ℕ, ScaleAtLeast65536 R₀ → Fintype.card κ ≤ R₀ → ∃ e : ℕ, e ≤ E 5 R₀ ∧
   ∀ (ι : Type) (N : ℕ) (A : ι → κ → ℤ) (b : ι → ℤ),
   (∀ i, |b i| ≤ N ∧ ∀ k, |A i k| ≤ N) →
   (∀ x : κ → ℚ, (∀ i, ∑ k, (A i k : ℚ) * x k = 0) → x ∈ Submodule.span ℚ
     {y | ∃ z : κ → ℤ, (∀ k, |z k| ≤ (N + 2) ^ e) ∧ (∀ i, ∑ k, A i k * z k = 0) ∧ y = fun k => (z k : ℚ)}) ∧
   ((∃ x : κ → ℝ, ∀ i, ∑ k, (A i k : ℝ) * x k = b i) → ∃ (q : ℕ) (z : κ → ℤ), 0 < q ∧ q ≤ (N + 2) ^ e ∧
     (∀ k, |z k| ≤ (N + 2) ^ e) ∧ ∀ i, ∑ k, A i k * z k = q * b i)
-def BoundedLiftNormalizerStatement : Prop := ∀ g r (c : ℝ), 0 < c → ∀ R₀ : ℕ, ContainsSpecialLinear2 R₀ → g ≤ R₀ → r ≤ R₀ → c⁻¹ ≤ R₀ → ∃ e : ℕ, e ≤ E 10 R₀ ∧
+def BoundedLiftNormalizerStatement : Prop := ∀ g r (c : ℝ), 0 < c → ∀ R₀ : ℕ, ScaleAtLeast65536 R₀ → g ≤ R₀ → r ≤ R₀ → c⁻¹ ≤ R₀ → ∃ e : ℕ, e ≤ E 10 R₀ ∧
   ∀ (𝔩 : Lie (g + r)) T N, IsReducedMixedPoint c T → TorsionMatrixCompatibility 𝔩 T → SizeAtMost2 𝔩 N →
   ∃ (q : ℕ) (v₀ : IsPowerProductForm g r ℤ) (s₀ : ReducedFourVertexData r ℤ) (liePrime : Lie (g + r)), 0 < q ∧ q ≤ (N + 2) ^ e ∧ s₀.IsSymm ∧
     (∀ i j, |v₀ i j| ≤ (N + 2) ^ e) ∧ (∀ i j, |s₀ i j| ≤ (N + 2) ^ e) ∧
     HasBoundedDuplicationModel (group_compatibility_of_lifts 1 ((q : ℚ)⁻¹ • v₀.map Int.cast) ((q : ℚ)⁻¹ • s₀.map Int.cast)) liePrime 𝔩 ∧ lowerRightBlock2 g r ∈ liePrime.normalizer ∧
     (IsAdmissibleExtension 𝔩 T → lowerRightBlock2 g r ∈ liePrime) ∧ SpannedByBounded (projection_zero_of_neg_eigenvector liePrime).toSubmodule ((N + 2) ^ e) ∧ SpannedByBounded (weight_polynomial_matrix_bound liePrime) ((N + 2) ^ e) ∧
     SpannedByBounded (two_pow_mono liePrime) ((N + 2) ^ e)
-def BoundedLieEquationsStatement : Prop := ∀ g r (c : ℝ), 0 < c → ∀ R₀ : ℕ, ContainsSpecialLinear2 R₀ → g ≤ R₀ → r ≤ R₀ → c⁻¹ ≤ R₀ → ∃ e : ℕ, e ≤ E 10 R₀ ∧
+def BoundedLieEquationsStatement : Prop := ∀ g r (c : ℝ), 0 < c → ∀ R₀ : ℕ, ScaleAtLeast65536 R₀ → g ≤ R₀ → r ≤ R₀ → c⁻¹ ≤ R₀ → ∃ e : ℕ, e ≤ E 10 R₀ ∧
   ∀ (𝔥 : Lie (g + r)) T N, IsReducedMixedPoint c T → IsAdmissibleExtension 𝔥 T → SizeAtMost2 𝔥 N →
   ∃ (h l : SymplecticIndex (g + r) × SymplecticIndex (g + r) → MatrixFamily (g + r) ℤ), (∀ k i j, |h k i j| ≤ (N + 2) ^ e ∧ |l k i j| ≤ (N + 2) ^ e) ∧
     degreeBlock 𝔥 = Submodule.span ℂ (Set.range fun k => toC (intToRat (h k))) ∧
@@ -51,7 +51,7 @@ end MixedShimura2
 
 namespace ZilberPink3.R
 open Siegel2 GrowthBounds
-variable {g r M a b R₀ : ℕ} (hB₀ : ContainsSpecialLinear2 R₀)
+variable {g r M a b R₀ : ℕ} (hB₀ : ScaleAtLeast65536 R₀)
 include hB₀
 theorem add_le_E_one (ha : a ≤ R₀) (hb : b ≤ R₀) : a + b ≤ E 1 R₀ := le_E_succ_of_Le (k := 0) hB₀ (by repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide))
 theorem card_symplectic_index_le (hg : g ≤ R₀) : Fintype.card (SymplecticIndex g) ≤ E 1 R₀ := le_E_succ_of_Le (k := 0) hB₀ (by simp only [Fintype.card_sum, Fintype.card_fin]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide))

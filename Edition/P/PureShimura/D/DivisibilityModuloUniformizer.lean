@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hwLe.natSmulCancels
 open Matrix PureShimura2.MatrixGroup PureShimura2.Lattice3 PureShimura2.L
-open normProduct (Place2 IsBoundedIsogeny Eqv ContainsSpecialLinear2 queryKey criterion_of_coordinate_denominators translateWitt DiagonalTorsion)
+open normProduct (Place2 IsBoundedIsogeny Eqv IsAdaptedSelfCentralizingSubspace queryKey criterion_of_coordinate_denominators translateWitt DiagonalTorsion)
 open PureShimura2.ModPFrobenius
 open LinearGroup (IsCoherentSeq smooth_hypersurfaces_result mul_le_shifted_ack_pow limMatrix_mul preservesLie_complexify limMatrix_eq_of_congr limMatrix_const_one exists_int_of_limMatrix_eq_rat congr_iff_limMatrix_eq ratCongr_iff_limMatrix_intertwines ratEmbed_mul ratEmbed_one injective_restrict)
 
@@ -78,7 +78,7 @@ theorem valuation_add_eq_one {x y : ℂ} (h : v.V.valuation x = 1) (k : v.V.valu
 theorem ne_zero_of_valuation_eq_one5 {x : ℂ} (h : v.V.valuation x = 1) : x ≠ 0 := fun e => by simp [e] at h
 end
 
-variable {D : Datum2} {𝔱 : ShiftedBaseIndex D.n} {p : ℕ} {v : Place2 p} {θ : SquareMatrix D.n ℚ} {a : Vec2 D.n ℚ}
+variable {D : Datum2} {𝔱 : RationalSubspace D.n} {p : ℕ} {v : Place2 p} {θ : SquareMatrix D.n ℚ} {a : Vec2 D.n ℚ}
 theorem hasHomogeneousRepresentation_map5 {R S : Type} [CommRing R] [CommRing S] (f : R →+* S) {g : SquareMatrix D.n R} (h : L.harm D.L g) : L.harm D.L (g.map f) := fun x => by
   have e : ∀ i, g.map f * adLinear D.L S (Pi.single i 1) = adLinear D.L S (g.map f *ᵥ Pi.single i 1) * g.map f := fun i => by
     have := congrArg f.mapMatrix (h (Pi.single i 1))

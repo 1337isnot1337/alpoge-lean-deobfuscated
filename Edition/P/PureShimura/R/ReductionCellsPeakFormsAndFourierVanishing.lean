@@ -29,7 +29,7 @@ def pointCountingAssembly : Prop := NumericalBounds → boundedBasisAndDisplacem
 def logGapApproximation : Prop := ∀ (ι : Type) [Fintype ι], ∃ c₀ : ℕ, ∀ C : ℕ, ∃ e : Fin c₀ → ℕ, ∀ (τ : ℝ) (l : ι → ℝ), 0 < τ →
   ∃ (s : Fin c₀) (a : ι → ℤ) (φ : ι → ℝ), 0 < e s ∧ (∀ i, |l i - φ i| ≤ e s * τ) ∧ ∀ m : ι → ℤ, ∑ i, |m i| ≤ 4 →
     (∑ i, m i * a i = 0 → ∑ i, m i * φ i = 0) ∧ (0 < ∑ i, m i * a i → C * e s * τ ≤ ∑ i, m i * φ i)
-def filtrationSubspace {n : ℕ} (P : IntGL n) (a : Fin n → ℤ) (b : ℤ) : ShiftedBaseIndex n := Submodule.span ℚ ((fun i => matrixCentralizer (P.1ᵀ i)) '' {i | b ≤ a i})
+def filtrationSubspace {n : ℕ} (P : IntGL n) (a : Fin n → ℤ) (b : ℤ) : RationalSubspace n := Submodule.span ℚ ((fun i => matrixCentralizer (P.1ᵀ i)) '' {i | b ≤ a i})
 structure CellAssignment (D : Datum2) (T C : ℕ) (y y₁ h : Vec2 D.n ℝ) : Prop where
   pt : 2 ≤ T ∧ IsReduced2 D T y₁ ∧ h ∈ D.pp y₁ ∧ y = NormedSpace.exp (ad D.L ℝ h) *ᵥ y₁
   exists_bounded_lift2 : ∃ (P : IntGL D.n) (a : Fin D.n → ℤ) (ψ : ℤ → ℝ), N.Filtration2 D (filtrationSubspace P a) ∧ (∀ i, hPolar D y₁ (frameZeroSet (P.1ᵀ i)) ≤ T ∧
@@ -85,7 +85,7 @@ def growthFunctionVanishingOnZeros : Prop := ∀ e (Ω : Set (Fin e → ℂ)) a 
     ∀ᶠ z in 𝓝 0, z j ^ μ = ∑ i, b i z * l i z) → ∃ G, HasHolomorphicBoundaryBound Ω (m * a) G ∧ G 0 ≠ 0 ∧ ∀ z ∈ Ω, z ≠ 0 → (∀ i, l i z = 0) → G z = 0
 def vanishingFunctionFromDivision : Prop := hadamardDivisionGrowth → growthFunctionVanishingOnZeros
 def growthEstimate2 : Prop := forAllBoundedDimensions fun c D => (∀ M k f, 0 < M → D.IsAutomorphicForm M k f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * (1 + ‖y‖) ^ (c * k)) ∧
-  ∀ β, ExpansionTermIndex D β → ∃ C : ℝ, ∀ y ∈ D.X, ∀ z : Fin (expTwoPiIDeriv D) → ℂ, D.co D.y₀ y = ∑ i, z i • β i → 0 < expTwoPiIDeriv D →
+  ∀ β, ExpansionTermIndex D β → ∃ C : ℝ, ∀ y ∈ D.X, ∀ z : Fin (domainComplexDimension D) → ℂ, D.co D.y₀ y = ∑ i, z i • β i → 0 < domainComplexDimension D →
     let d := infDist z {w | ∑ i, w i • β i ∉ D.co D.y₀ '' D.X}
     (1 + ‖y‖) * d ≤ C ∧ 1 ≤ C * (1 + ‖y‖) * d
 def poincareSeriesConverges : Prop := forAllBoundedDimensions fun c D => ∀ M a k h (C : ℝ), 0 < M → 3 ∣ M → D.IsHolomorphicAtIdentity h → (∀ y ∈ D.X, ‖h y‖ ≤ C * (1 + ‖y‖) ^ a) →
@@ -94,10 +94,10 @@ def poincareSeriesConverges : Prop := forAllBoundedDimensions fun c D => ∀ M a
 def poincareSeriesAssembly : Prop := ModelDimensionFormula → NumericalBounds → uniformAuxiliaryChartBounds → poincareSeriesConverges
 def derivationFromRelationsAssembly : Prop := ThetaBaseExistence → growthFunctionVanishingOnZeros → growthEstimate2 → poincareSeriesConverges → DerivationFromBoundedRelations
 
-def unitEscapesFunctional : Prop := ∀ (D : Datum2) (a : D.NilpotentConeData) (j : Fin a.m), isIrreducibleDatum D → ContainsSpecialLinear2 D → ∀ φ : SquareMatrix D.n ℚ →ₗ[ℚ] ℚ, φ 1 < 0 → ∀ m : ℚ,
+def unitEscapesFunctional : Prop := ∀ (D : Datum2) (a : D.NilpotentConeData) (j : Fin a.m), isIrreducibleDatum D → HasNonscalarAdjointCommutant D → ∀ φ : SquareMatrix D.n ℚ →ₗ[ℚ] ℚ, φ 1 < 0 → ∀ m : ℚ,
   ∃ γ ∈ D.level2 3, ∃ ε ∈ boundedIntegralGeneratorData D, φ ε < m ∧ ∀ ω ∈ boundedIntegralGeneratorData D, queryKey γ *ᵥ ω *ᵥ matrixCentralizer (a.N j) = (ε * ω) *ᵥ matrixCentralizer (a.N j)
 def unitEscapeAssembly : Prop := FiniteGrowthAlgebra.JordanSl2Decomposition → boundedUnitGenerators → unitEscapesFunctional
-def negativeFourierCoeffsVanish : Prop := ∀ (D : Datum2) (a : D.NilpotentConeData) (j : Fin a.m) k φ (m : ℕ), isIrreducibleDatum D → ContainsSpecialLinear2 D → D.IsHolomorphicAtIdentity φ → HasLocalProductExpansion.AutomorphyHypothesis D (D.level2 3) k φ →
+def negativeFourierCoeffsVanish : Prop := ∀ (D : Datum2) (a : D.NilpotentConeData) (j : Fin a.m) k φ (m : ℕ), isIrreducibleDatum D → HasNonscalarAdjointCommutant D → D.IsHolomorphicAtIdentity φ → HasLocalProductExpansion.AutomorphyHypothesis D (D.level2 3) k φ →
   let c := fun (r : ℤ) x => ∫ t in (0 : ℝ)..1, Siegel2.ex (-(r * t)) * φ (NormedSpace.exp (ad D.L ℝ ((6 * t) • frameZeroSet (a.N j))) *ᵥ x) /
     realScaledPeriod D (NormedSpace.exp (ad D.L ℝ ((6 * t) • frameZeroSet (a.N j)))) x ^ k
   (∀ r < -(m : ℤ), ∀ x ∈ D.X, c r x = 0) → ∀ r < 0, ∀ x ∈ D.X, c r x = 0
@@ -106,14 +106,14 @@ def holomorphicQuotientFromFourier : Prop := negativeFourierCoeffsVanish → hol
 def EmbeddingConjugacy : Prop := ∀ D₀ D ι D' ι' N X N' X', isIrreducibleDatum D₀ → isIrreducibleDatum D → isIrreducibleDatum D' → AdmissibleExtension D₀ D ι N X → AdmissibleExtension D₀ D' ι' N' X' → D.n = D'.n →
   ∃ g, isLieEmbeddingWithBasepoint D D' g ∧ g * realMatrix ι = realMatrix ι' ∧ ∀ ω ∈ boundedIntegralGeneratorData D, ∃ ω' ∈ Submodule.span ℝ (realSquareMatrix '' boundedIntegralGeneratorData D'), g * realSquareMatrix ω = ω' * g
 def formDimensionSquareBound : Prop := ∀ D₀, isIrreducibleDatum D₀ → ∀ n, ∃ c : ℕ, ∀ D ι X k j (f : Fin j → Vec2 D.n ℝ → ℂ), isIrreducibleDatum D → D.n ≤ n → AdmissibleExtension D₀ D ι X X →
-  (∀ i, D.IsAutomorphicForm 3 k (f i)) → LinearIndependent ℂ (fun i (y : D.X) => f i y) → j ^ 2 ≤ (X + 2) ^ c * (k + 1) ^ (2 * expTwoPiIDeriv D + 1)
+  (∀ i, D.IsAutomorphicForm 3 k (f i)) → LinearIndependent ℂ (fun i (y : D.X) => f i y) → j ^ 2 ≤ (X + 2) ^ c * (k + 1) ^ (2 * domainComplexDimension D + 1)
 def dimensionSquareBoundAssembly : Prop := HasPairedFlagTransfer → ModelDimensionFormula → QuadraticFieldExtensionBound → NumericalBounds → RankStatement → EmbeddingConjugacy → nearbyBoundedFixedPoint → boundedQuotientFamily → IsGenericPair → LocalApproximation → SmallPointGapAndCounting → formDimensionSquareBound
 def DenseGenericProjection : Prop := ∀ (D : Datum2) M w r (z : Vec2 D.n ℝ → Fin r → ℂ), 0 < M → 3 ∣ M → 0 < w → (∀ i, D.IsAutomorphicForm M w (z · i)) →
-  (∀ k f, D.IsAutomorphicForm M (w * k) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖z y‖ ^ k) → Dense {A : Matrix (Fin (expTwoPiIDeriv D + 1)) (Fin r) ℂ |
+  (∀ k f, D.IsAutomorphicForm M (w * k) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖z y‖ ^ k) → Dense {A : Matrix (Fin (domainComplexDimension D + 1)) (Fin r) ℂ |
     IsNondegenerate2 D.X (fun x => A *ᵥ z x) ∧ ∀ Γ Y k f, GradingRep D Γ Y → coefficientSpace D Γ 1 (w * k) f → Int D.X Set.univ k f fun x => A *ᵥ z x}
 def dimensionBoundFromProjections : Prop := ThetaBaseExistence → finiteCover → DenseGenericProjection → DerivationFromBoundedRelations → formDimensionSquareBound → E.GlobalSections2 → coordinateDependenceTransfer
 def QuotientGrowthBound : Prop := ∀ (D : Datum2) M w r (z : Vec2 D.n ℝ → Fin r → ℂ) β J, 0 < M → 3 ∣ M → (∀ i, D.IsAutomorphicForm M w (z · i)) → ExpansionTermIndex D β →
-  D.IsAutomorphicForm M (w * (expTwoPiIDeriv D + 1) + 1) (local_constancy_of_analytic_ring D β fun x => z x ∘ J) ∧ Control D (w * (expTwoPiIDeriv D + 1) + 1) (local_constancy_of_analytic_ring D β fun x => z x ∘ J) ∧
+  D.IsAutomorphicForm M (w * (domainComplexDimension D + 1) + 1) (local_constancy_of_analytic_ring D β fun x => z x ∘ J) ∧ Control D (w * (domainComplexDimension D + 1) + 1) (local_constancy_of_analytic_ring D β fun x => z x ∘ J) ∧
     ∀ C : ℝ, 0 < w → (∀ k f, D.IsAutomorphicForm M (w * k) f → ∃ C' : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C' * ‖z y‖ ^ k) → ∃ K ⊆ D.X, IsCompact K ∧
       ∀ y ∈ D.X \ relfinrank_bounds_of_orbit_card (D.level2 M) K, C ≤ ‖z y‖ * √(blockMinGram D y ^ w)
 def sectionSpanFromJacobian : Prop := finiteCover → DenseGenericProjection → DerivationFromBoundedRelations → holomorphicQuotientIsModular → coordinateDependenceTransfer → QuotientGrowthBound → boundedSectionSpan

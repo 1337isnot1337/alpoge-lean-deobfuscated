@@ -17,7 +17,7 @@ open Matrix Polynomial PureShimura2.L PureShimura2.GeometricPointStabilizers.Spe
 open hEAux7 (RootDecomposition)
 open hEAux7.CellAssignment (modularAction scaleFilter comp_injective4 valuation_pointX_nonneg_of_torsion ratVec_mem_span_iff span_le_of_real_mem mem_of_proj_vanish_or_mem matrix_eq_of_agree_torus_roots)
 open Transfer4 (queryKey Lower2)
-variable {D : Datum2} {U : ShiftedBaseIndex D.n} {x y : Vec2 D.n ℝ}
+variable {D : Datum2} {U : RationalSubspace D.n} {x y : Vec2 D.n ℝ}
 
 abbrev intCast_mulVec_eq {n : ℕ} (a : Vec2 n ℚ) : Vec2 n ℂ := Rat.castHom ℂ ∘ a
 theorem exists_bounded_level_polynomial_hom (a2 : Siegel2.F.GaloisTransitivity) (D : Datum2) : ∃ c : ℕ, ∀ x ∈ D.X, ∀ (a : Vec2 D.n ℤ) (B : ℕ), LinearGroup.IsKilledByAd D x (matrixCentralizer a) → |a ⬝ᵥ killingMatrix2 D.L ℤ *ᵥ a| ≤ B →
@@ -82,7 +82,7 @@ theorem exists_generic_spectrum_polynomial (binaryEncode : SpectrumCardAlgebraic
       (φ Q).totalDegree) (Finset.mem_range.2 (k.ge.trans (spectrum_ncard_le _)))), mt (e a Q).1 p.2,
       fun t n => not_le.1 fun l => n ((e t Q).2 ((h m ℂ _).1 l Q (s1 m p.1)))⟩
 
-def TaggedIndex (D : Datum2) (U : ShiftedBaseIndex D.n) (y : Vec2 D.n ℝ) (B : ℕ) : Prop := ∃ t, ∃ x ∈ D.scheme_bound_of_auxiliary_inputs U y, LinearGroup.RationalSlTwoFrame D U t x ∧ |t ⬝ᵥ killingMatrix2 D.L ℤ *ᵥ t| ≤ B ∧
+def TaggedIndex (D : Datum2) (U : RationalSubspace D.n) (y : Vec2 D.n ℝ) (B : ℕ) : Prop := ∃ t, ∃ x ∈ D.scheme_bound_of_auxiliary_inputs U y, LinearGroup.RationalSlTwoFrame D U t x ∧ |t ⬝ᵥ killingMatrix2 D.L ℤ *ᵥ t| ≤ B ∧
   (∀ b, ad D.L ℚ (matrixCentralizer t) *ᵥ b = 0 → b ∈ U) ∧ ∀ a ∈ U, spectrumCard (ad D.L ℂ (intCast_mulVec_eq a)) ≤ spectrumCard (ad D.L ℂ (intCast_mulVec_eq (matrixCentralizer t)))
 theorem eq_of_comp_equiv_symm_eq (lv : F.CanonicalHeights2) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) {γ : IntGL D.n} (g : IsAut2 D.L D.y₀ γ) (o : D.TorsionMatrixCompatibility U y) {B : ℕ}
     (h : TaggedIndex D (U.map (castMap2 γ).mulVecLin) (act2 γ y) B) : TaggedIndex D U y B := by
@@ -141,7 +141,7 @@ theorem tagged_index_polynomial_bound (lv : F.CanonicalHeights2) (overflow_le_bu
   exact ⟨t, x, m, p, (LinearGroup.HeightBoundedSubspaces.rowSchedule b fun i => LinearGroup.HeightBoundedSubspaces.rowSchedule (fun j => (Int.natCast_natAbs _).symm.trans_le (Int.ofNat_le.2 (hs (i, j)))) b).trans
     (Int.ofNat_le.2 (he B)), hGeneratorSpec _ p.1 n.1, fun a' m' => (hGreatest ⟨a', m', rfl⟩).trans (hLast _ n.2)⟩
 
-theorem growthRate {n : ℕ} {L : LieLattice2 n} {𝔱 : ShiftedBaseIndex n} (R : RootDecomposition L (degreeBlock 𝔱)) : n ≤ R.m + Module.finrank ℚ 𝔱 := by
+theorem growthRate {n : ℕ} {L : LieLattice2 n} {𝔱 : RationalSubspace n} (R : RootDecomposition L (degreeBlock 𝔱)) : n ≤ R.m + Module.finrank ℚ 𝔱 := by
   have b := Module.finBasis ℚ 𝔱
   simpa using finrank_le_of_span_eq_top (R := ℂ) (v := Sum.elim R.z fun k => intCast_mulVec_eq (b k).1) (top_unique fun y _ => mem_of_proj_vanish_or_mem R (span_le_of_real_mem fun a m => by
     rw [show Rat.castHom ℂ ∘ a = ∑ k, (b.repr ⟨a, m⟩ k : ℂ) • intCast_mulVec_eq (b k).1 from funext fun i => by
@@ -157,7 +157,7 @@ theorem projectionStabilizerBound_of_hypotheses (a2 : Siegel2.F.GaloisTransitivi
   obtain ⟨P, N, n1, hNSpec, hSampleDegrees, hPeriod, hPeriodAux⟩ := el x m.1 t _ (LinearGroup.EffectiveHeightBounds4.ad_mulVec_centralizer_eq_zero p) b
   rw [LinearGroup.RationalSlTwoFrame] at p
   generalize matrixCentralizer t = t at *
-  obtain ⟨𝔱, e, hMemKerIff⟩ : ∃ 𝔱 : ShiftedBaseIndex D.n, 𝔱 = LinearMap.ker (ad D.L ℚ t).mulVecLin ∧ ∀ a, a ∈ 𝔱 ↔ ad D.L ℚ t *ᵥ a = 0 := ⟨_, rfl, fun _ => Iff.rfl⟩
+  obtain ⟨𝔱, e, hMemKerIff⟩ : ∃ 𝔱 : RationalSubspace D.n, 𝔱 = LinearMap.ker (ad D.L ℚ t).mulVecLin ∧ ∀ a, a ∈ 𝔱 ↔ ad D.L ℚ t *ᵥ a = 0 := ⟨_, rfl, fun _ => Iff.rfl⟩
   have A (a) : (ad D.L ℚ a).map (Rat.cast : ℚ → ℂ) = ad D.L ℂ (intCast_mulVec_eq a) := scaleFilter (Rat.castHom ℂ) a
   have tt : t ∈ 𝔱 := (hMemKerIff t).2 (ad_mulVec_self t)
   have hd (a) (q : a ∈ 𝔱) : LinearGroup.IsKilledByAd D x a := p.2 a (k a ((hMemKerIff a).1 q)) (by rw [ad_mul_vec_antisymm, (hMemKerIff a).1 q, neg_zero])

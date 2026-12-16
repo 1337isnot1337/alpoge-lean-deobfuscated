@@ -19,7 +19,7 @@ namespace PureShimura2.hPowDiv2.U
 open Matrix Filter Topology W.Closure4 hLtMulDivSucc.A
 open MvPolynomial (eval X aeval)
 open Siegel2 (CoordinateFamily MatrixFamily siegelProof periodGraphInclusion conjugateTauMatrix gram_bounds bound_of_combined_polynomial_families NonzeroScalarProportional LayeredIndex)
-open W (realSquareMatrix IsTrivialOn isIrreducibleDatum Int expTwoPiIDeriv AdmissibleExtension)
+open W (realSquareMatrix IsTrivialOn isIrreducibleDatum Int domainComplexDimension AdmissibleExtension)
 open EntrywiseAnalyticAt (blockMinGram domainActionMatrix)
 open hLtMulDivSucc (point2 SampleDomain)
 open hLtMulDivSucc.K (complementDigitSum)
@@ -127,7 +127,7 @@ theorem final_assembly_of_inputs2 (hDistLe6 : PureShimuraBounds2.WeightedTensor.
   have hTheta := mem_natSmulCancels_of_eval_ne_zero (w := optionWeights (2 * b * k)) (ι := some) (fun _ => rfl) hUCont2 nu (hh T t) (fun ε e0 => (hCompactBound T t ε e0).imp fun K k =>
     ⟨k.1, k.2.1, fun y m l =>
       let ⟨y', o, γ, g1, g2⟩ := k.2.2 y m (by rwa [hCompose] at l)
-      ⟨y', o, g2 ▸ mu γ g1.1 (mv γ g1) y' (k.1 o)⟩⟩) fl (by positivity) (e2.subst (motive := fun z => DegreeBound4 D.X 1 z (expTwoPiIDeriv D) Δ) hd) all
+      ⟨y', o, g2 ▸ mu γ g1.1 (mv γ g1) y' (k.1 o)⟩⟩) fl (by positivity) (e2.subst (motive := fun z => DegreeBound4 D.X 1 z (domainComplexDimension D) Δ) hd) all
       fun y m => ⟨_, ch y m⟩
   simp only [congrFun e1, ← hCompose]
   refine denominator_mul_inv_height_pow_le all EntrywiseAnalyticAt.P.base_point_mem_domain (by rwa [hCompose]) ?_

@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.Lattice3
 open Matrix MvPowerSeries PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.ModPFrobenius
-open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion isAdaptedTripleBlock ContainsSpecialLinear2 queryKey criterion_of_coordinate_denominators translateWitt affineLineGrading coprimeLevelSet inSomeLocalChart LocalAlgebraicChart SubFamily Control UniformResiduesBelowDepth IsFixedByInertia ShiftChainCondition SubFamilyIsogenyCompatible ResidueProductClosure commonUnitTranslate ReductionSplitData)
+open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion isAdaptedTripleBlock IsAdaptedSelfCentralizingSubspace queryKey criterion_of_coordinate_denominators translateWitt affineLineGrading coprimeLevelSet inSomeLocalChart LocalAlgebraicChart SubFamily Control UniformResiduesBelowDepth IsFixedByInertia ShiftChainCondition SubFamilyIsogenyCompatible ResidueProductClosure commonUnitTranslate ReductionSplitData)
 
 theorem valuation_natCast_eq_one_of_not_dvd8 (V : ValuationSubring ℂ) {p d : ℕ} (hp : p.Prime)
     (hV : V.valuation (p : ℂ) < 1) (hd : ¬ p ∣ d) : V.valuation (d : ℂ) = 1 := by
@@ -300,7 +300,7 @@ theorem splitPrimes_mono {P Q : ∀ p, Place2 p → Prop} (h : FunctionalTransce
   obtain ⟨K, hK, N, hN, h⟩ := h
   exact ⟨K, hK, N, hN, fun p hp hpd V hV hl hs => hPQ p ⟨V, hl⟩ (h p hp hpd V hV hl hs)⟩
 
-abbrev AdaptedSubspace {D : Datum2} (c : Vec2 D.n ℝ) (𝔱 : ShiftedBaseIndex D.n) := {U : ShiftedBaseIndex D.n // isAdaptedTripleBlock c 𝔱 U}
+abbrev AdaptedSubspace {D : Datum2} (c : Vec2 D.n ℝ) (𝔱 : RationalSubspace D.n) := {U : RationalSubspace D.n // isAdaptedTripleBlock c 𝔱 U}
 
 theorem prime_power_orbit_assembly : PrimePowerOrbitAssembly := by
   intro hUniformInput hGoodReduction hInputBound2 hBaseInput hLocalTransfer2 hClosed hSizeAux hLowerEstimates hGrowthEstimate3 hKInput hGrowthTransfer

@@ -13,7 +13,7 @@ namespace PureShimuraBounds2.EffectiveBounds3
 open PureShimura2 Setup6 Matrix Metric GeometricPointStabilizers GeometricPointStabilizers.bigN
 local notation "natPolynomialX" => (Polynomial.X : Polynomial ℕ)
 
-theorem chart_perturbation_estimate {R a k c₁ c₂ : ℕ} (exists_model_with_given_periods : ContainsSpecialLinear2 R) (overflow_le_bucket_capacity : F.SpecialLieStructure) {D : Datum2} {C : D.ThetaFamilyData} (c : FunctionalTranscendence.ThetaCoordinateChange D) (st : rowSchedule (fun _ : True => exists_big_bound c) k)
+theorem chart_perturbation_estimate {R a k c₁ c₂ : ℕ} (exists_model_with_given_periods : ScaleAtLeast65536 R) (overflow_le_bucket_capacity : F.SpecialLieStructure) {D : Datum2} {C : D.ThetaFamilyData} (c : FunctionalTranscendence.ThetaCoordinateChange D) (st : rowSchedule (fun _ : True => exists_big_bound c) k)
     (hInvU : witnessRelation (fun h : uniformPointStabilizerBound => exists_basis_certificates (D := D) h) c₁ c₂) (_ : c₁ ≤ R) (_ : c₂ ≤ R) (pr : matrixEntryBoundAtPoint D R) (normalize_permutation_endpoints : ValuationMatrixBounds.ThetaChartAnalyticBound a R C)
     (finalCost : hasBoundedCoords ℂ a c.B) (hyPos : ‖D.y₀‖ ≤ a) : ∃ k₁ ≤ A 30 R, 1 ≤ k₁ ∧ IsGenericPair C k k₁ R := by
   have : R ≤ R := le_rfl

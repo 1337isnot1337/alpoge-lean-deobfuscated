@@ -12,7 +12,7 @@ noncomputable section
 namespace ZilberPink3.matrixTracedHeight
 open Matrix Complex Siegel2 MixedShimura2 Filter Topology
 open MvPolynomial (aeval)
-open GrowthBounds (ContainsSpecialLinear2 slotDegree)
+open GrowthBounds (ScaleAtLeast65536 slotDegree)
 open Siegel2.FrobeniusProjectiveFiltration (HasPermutationExpansion)
 open MixedShimura2.Special2 (ComplexSubfield weights5 eq_zero_of_posDef_conj derivation_div_self_sub two_pow_d_le_D)
 open MixedShimura2.Special2.ResidueBox

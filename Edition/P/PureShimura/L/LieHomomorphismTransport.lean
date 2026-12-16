@@ -13,7 +13,7 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace PureShimura2.LinearGroup.SubmoduleModel
 open Matrix Module PureShimura2.L PureShimura2.Datum2
-variable {D D' E : Datum2} {α : weights5 D'.n D.n ℚ} {U : ShiftedBaseIndex D.n}
+variable {D D' E : Datum2} {α : weights5 D'.n D.n ℚ} {U : RationalSubspace D.n}
 
 theorem real_cast_hom_ad (h : IsAdjointIntertwiner D D' α) (x : Vec2 D.n ℝ) : realMatrix α * ad D.L ℝ x = ad D'.L ℝ (realMatrix α *ᵥ x) * realMatrix α := by
   induction (mem_realSpan_top : x ∈ _) using Submodule.span_induction with

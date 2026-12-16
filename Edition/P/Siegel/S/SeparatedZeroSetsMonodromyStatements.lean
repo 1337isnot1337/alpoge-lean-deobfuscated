@@ -14,10 +14,10 @@ open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result
 open MvPolynomial (eval)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
-def DiagonalJoinBound : Prop := ∀ R₀ : ℕ, GrowthBounds.ContainsSpecialLinear2 R₀ → ∃ C : ℕ, C ≤ GrowthBounds.E 1 R₀ ∧
+def DiagonalJoinBound : Prop := ∀ R₀ : ℕ, GrowthBounds.ScaleAtLeast65536 R₀ → ∃ C : ℕ, C ≤ GrowthBounds.E 1 R₀ ∧
   ∀ (P : Set ℂ) (ρ Y : ℝ) (t : ℂ) (k : ℕ), P.Finite → P.Nonempty → IsWellSeparated P ρ → 1 ≤ Y →
   (P.ncard : ℝ) ≤ Y → Real.exp (-Y) ≤ ρ → t ∈ squareThickening P ρ → C * Y ^ 2 ≤ k → RelChain (IsNearPair P) k t 0
-def CoverPathMonodromyBounds : Prop := ∀ R₀ : ℕ, GrowthBounds.ContainsSpecialLinear2 R₀ → ∃ C : ℕ, C ≤ GrowthBounds.E 2 R₀ ∧
+def CoverPathMonodromyBounds : Prop := ∀ R₀ : ℕ, GrowthBounds.ScaleAtLeast65536 R₀ → ∃ C : ℕ, C ≤ GrowthBounds.E 2 R₀ ∧
   ∀ (g : ℕ) (d e : Type) [Fintype d] [Fintype e] (h : MvPolynomial d ℂ)
   (S : Set (ParameterFiberPair g d e)) (Γ : Subgroup (SubFamily g)) (b o : d → ℂ) (ρ Y : ℝ), IsEquivariantSheetCover h S Γ → IsBasedInDomain S → (hPrimeCase h b o).Finite →
   (hPrimeCase h b o).Nonempty → IsWellSeparated (hPrimeCase h b o) ρ → 1 ≤ Y → ((hPrimeCase h b o).ncard : ℝ) ≤ Y → Real.exp (-Y) ≤ ρ →

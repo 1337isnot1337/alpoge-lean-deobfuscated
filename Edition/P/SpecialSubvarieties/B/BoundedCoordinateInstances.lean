@@ -18,7 +18,7 @@ noncomputable section
 namespace ShimuraComponentBounds.E
 open Matrix PureShimura2 PureShimura2.L MixedShimura3 PureShimuraBounds2.K PureShimuraBounds2.AlgebraicHeight Filter
 open MixedShimura3.S hiding exists_symplectic_basis_of_nondegenerate2 ArithmeticCompatibleForms
-open PureShimuraBounds2 (ContainsSpecialLinear2 A flagWeightsSatisfy hasBoundedCoords FiniteCoords lexKey realOrder)
+open PureShimuraBounds2 (ScaleAtLeast65536 A flagWeightsSatisfy hasBoundedCoords FiniteCoords lexKey realOrder)
 open Siegel2 (SymplecticIndex MatrixFamily)
 open MixedShimura2 (toSubmodule2 LieBlockAlgebraStatement)
 variable {s : Sc} {n m g r i j l R : ℕ} {D : ActionCompatibilityData n} {K σ τ : Type} [Field K] [CharZero K] [Fintype σ] [Fintype τ]

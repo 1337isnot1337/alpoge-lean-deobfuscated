@@ -19,7 +19,7 @@ open normProduct (Place2 IsBoundedIsogeny IsAdapted DiagonalTorsion isAdaptedTri
 open SquareMatrix3 (first_height_le_second_height IsoData IsAdmissibleData2)
 open normalizationMatrix (IsScaledLinearChange IsWeightLabelMatch GoodReductionPrimeData AdmissibleLevel)
 section
-variable (b b' : ℕ) {D : Datum2} (C : D.ThetaFamilyData) (c : Vec2 D.n ℝ) (𝔱 : ShiftedBaseIndex D.n) {T : AuxiliaryBounds} (o : TorsionExponents T D) (m : T.termModel)
+variable (b b' : ℕ) {D : Datum2} (C : D.ThetaFamilyData) (c : Vec2 D.n ℝ) (𝔱 : RationalSubspace D.n) {T : AuxiliaryBounds} (o : TorsionExponents T D) (m : T.termModel)
 def FrobAndInertiaTorsionSpec : Prop := (setB b fun p v => ∀ M ∈ coprimeLevelSet D.n p, SameCoset v C c 1 1 M 0) ∧
   ExpansionTermIndex b fun p v => ∀ M j : ℕ, M.Coprime p → SameCoset v C c 1 1 M j ∧ ∀ δ, IsPrimrecBoundedIndex v c 𝔱 δ → SameCoset v C c p δ M j
 def SourceCodeIndex : Prop := FrobAndInertiaTorsionSpec b C c 𝔱 ∧ ExpansionTermIndex b fun _ v => polynomialGrowthLiftSubring v C c
@@ -27,7 +27,7 @@ def PrimePowerOrbitLocalSpec (M r : ℕ) : Prop := ExpansionTermIndex b fun _ v 
 def LocalFrobLiftChartSpec : Prop := ExpansionTermIndex b fun p v => ∀ δ x I τ, IsPrimrecBoundedIndex v c 𝔱 (o.mat δ) → o.pr x = c → m.CoordinatesIn AlgNumbers x → IsGoodPoint4 m v.V x I τ → ∃ s Φ,
   hBound6 m v.V p s δ Φ x I τ ∧ ∀ w, LaurentPoly m v.V τ w → ∃ j, ∃ h ∈ m.A v.V ⊤, T.extendedDegree j h ∧ v.V.valuation (T.ev x h) = 1 ∧ ∀ y,
     v.V.valuation (T.ev y h) = 1 → On2 m v.V w (m.Γ ⊓ powAct δ m.Γ) y → m.CoordinateFamily v.V (s • δ • y) ∧ EtaleCoordinates3 m v.V Φ (m.Γ ⊓ powAct δ m.Γ) y
-def SubspaceVanishingFactorSpec (M r : ℕ) (U : ShiftedBaseIndex D.n) : Prop := ∀ x, o.pr x = c → HasBoundedAlgCoords m b x → ∀ I, ∃ W : Set (Fin (T.n + 1) → ℂ), W.Finite ∧
+def SubspaceVanishingFactorSpec (M r : ℕ) (U : RationalSubspace D.n) : Prop := ∀ x, o.pr x = c → HasBoundedAlgCoords m b x → ∀ I, ∃ W : Set (Fin (T.n + 1) → ℂ), W.Finite ∧
   (∀ ξ ∈ W, ∀ i, flagWeightsSatisfy b' (ξ i)) ∧ LatticeExpression c o m I U ⊆ Submodule.span ℂ W ∧ ExpansionTermIndex b' fun _ v => (∀ y ∈ D.scheme_bound_of_auxiliary_inputs U c, inSomeLocalChart v C y) ∧
     ∀ Δ j j', Lattice3.IsMatrixPreimageSubgroup o (PreservesSubspaceFixingCenter r M U) Δ → ∀ f ∈ m.B v.V ⊥, ∀ f' ∈ m.B v.V ⊥, T.extendedDegree j f → T.extendedDegree j' f' →
       (∀ y I τ, IsGoodPoint4 m v.V y I τ → rescaleRange v.V (τ f) ∧ rescaleRange v.V (τ f')) → VanishesAtPoint v.V Δ x (f * f') → ∃ g ∈ ({f, f'} : Set T.R),
@@ -38,14 +38,14 @@ variable (F : ℕ → ℕ) (S : Scheme2)
 structure Z (R : ℕ) {T : AuxiliaryBounds} {D : Datum2} (o : TorsionExponents T D) (C : D.ThetaFamilyData) (M : ℕ) (m : T.termModel) : Prop extends Support2 R o 1 C M m where
   eq : C = S.C D
 def ForAllBoundedDomains (P : ∀ D : Datum2, D.ThetaFamilyData → ℕ → Prop) : Prop := ∀ D C R, C = S.C D → isBoundedDatum D R → P D C R
-def ForAllBoundedTorusData (P : ∀ D : Datum2, Vec2 D.n ℝ → ShiftedBaseIndex D.n → ℕ → Prop) : Prop := ∀ D c 𝔱 R, AdmissibleData3 D c 𝔱 R → P D c 𝔱 R
-def ForAllBoundedChartTorusData (P : ∀ D : Datum2, D.ThetaFamilyData → Vec2 D.n ℝ → ShiftedBaseIndex D.n → ℕ → Prop) : Prop := ∀ D C c 𝔱 R, C = S.C D → AdmissibleData3 D c 𝔱 R → P D C c 𝔱 R
+def ForAllBoundedTorusData (P : ∀ D : Datum2, Vec2 D.n ℝ → RationalSubspace D.n → ℕ → Prop) : Prop := ∀ D c 𝔱 R, AdmissibleData3 D c 𝔱 R → P D c 𝔱 R
+def ForAllBoundedChartTorusData (P : ∀ D : Datum2, D.ThetaFamilyData → Vec2 D.n ℝ → RationalSubspace D.n → ℕ → Prop) : Prop := ∀ D C c 𝔱 R, C = S.C D → AdmissibleData3 D c 𝔱 R → P D C c 𝔱 R
 def ForAllBoundedDomainModels (P : ∀ (D : Datum2) (_ : D.ThetaFamilyData) (_ : ℕ) (T : AuxiliaryBounds), TorsionExponents T D → T.termModel → ℕ → Prop) : Prop := ∀ D C M T o m R, Z S R o C M m → P D C M T o m R
-def ForAllBoundedModelsWithRep (P : ∀ (D : Datum2) (𝔱 : ShiftedBaseIndex D.n) (_ : ModPFrobenius.firstRadius D 𝔱) (_ : ℕ) (T : AuxiliaryBounds), TorsionExponents T D → T.termModel → ℕ → Prop) : Prop :=
+def ForAllBoundedModelsWithRep (P : ∀ (D : Datum2) (𝔱 : RationalSubspace D.n) (_ : ModPFrobenius.firstRadius D 𝔱) (_ : ℕ) (T : AuxiliaryBounds), TorsionExponents T D → T.termModel → ℕ → Prop) : Prop :=
   ∀ D 𝔱 ρ C M T o m R, upperThreshold ρ R → Z S R o C M m → P D 𝔱 ρ M T o m R
-def ForAllBoundedTorusModels (P : ∀ (D : Datum2) (_ : D.ThetaFamilyData) (_ : Vec2 D.n ℝ) (_ : ShiftedBaseIndex D.n) (_ : ℕ) (T : AuxiliaryBounds), TorsionExponents T D → T.termModel → ℕ → Prop) : Prop :=
+def ForAllBoundedTorusModels (P : ∀ (D : Datum2) (_ : D.ThetaFamilyData) (_ : Vec2 D.n ℝ) (_ : RationalSubspace D.n) (_ : ℕ) (T : AuxiliaryBounds), TorsionExponents T D → T.termModel → ℕ → Prop) : Prop :=
   ∀ D c 𝔱 M T o m R, AdmissibleData3 D c 𝔱 R → Z S R o (S.C D) M m → P D (S.C D) c 𝔱 M T o m R
-def truncatedSpace (P : ∀ (D : Datum2) (_ : ShiftedBaseIndex D.n) (T : AuxiliaryBounds), TorsionExponents T D → T.termModel → T.X → ℕ → Prop) : Prop :=
+def truncatedSpace (P : ∀ (D : Datum2) (_ : RationalSubspace D.n) (T : AuxiliaryBounds), TorsionExponents T D → T.termModel → T.X → ℕ → Prop) : Prop :=
   ∀ D 𝔱 T o m x R, AdmissibleData3 D (TorsionExponents.pr o x) 𝔱 R → Z S R o (S.C D) 3 m → HasBoundedAlgCoords m R x → P D 𝔱 T o m x R
 
 def ExistsThetaCoordModel : Prop := ∀ (D : Datum2) M R, isBoundedDatum D R → logT M R → ∃ (T : AuxiliaryBounds) (o : TorsionExponents T D) (m : T.termModel), Z S (F R) o (S.C D) M m ∧

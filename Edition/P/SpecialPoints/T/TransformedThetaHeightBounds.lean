@@ -47,7 +47,7 @@ theorem cellsFromWires {E : Type} {s : Set E} {u : E → ℝ} (c : BddAbove (u '
   obtain ⟨_, ⟨q, n, rfl⟩, w⟩ := exists_lt_of_lt_csSup ⟨_, Set.mem_image_of_mem u m⟩ (half_lt_self (v.trans_le (l p m)))
   exact ⟨q, n, by linarith [l p m], fun p m => by linarith [l p m]⟩
 
-theorem entry_and_degree_bounds (B : ContainsSpecialLinear2 R) (n : D.n ≤ R) (h : HasBoundedDenominator2 D R α) : (∀ i j, |(α i j : ℝ)| ≤ R + 1) ∧ ∃ d ≤ A 6 R, IsBoundedIsogeny D D d α := by
+theorem entry_and_degree_bounds (B : ScaleAtLeast65536 R) (n : D.n ≤ R) (h : HasBoundedDenominator2 D R α) : (∀ i j, |(α i j : ℝ)| ≤ R + 1) ∧ ∃ d ≤ A 6 R, IsBoundedIsogeny D D d α := by
   have l := fun i j => PureShimuraBounds2.K.everyAtom.algebraic_height_properties R _ (PureShimuraBounds2.K.P.height_bound_map (Rat.castHom ℂ) (h.2 i j))
   have s : ∀ i j, |(α i j : ℝ)| ≤ R + 1 := fun i j => (Complex.norm_ratCast _).ge.trans (l i j).1
   obtain ⟨Z, z⟩ := (mem_all_valuation_iff_integral (d := R.factorial) (α := α)).1 fun i j => by

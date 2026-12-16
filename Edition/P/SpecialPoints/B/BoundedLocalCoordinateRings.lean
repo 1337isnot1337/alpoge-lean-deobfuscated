@@ -100,7 +100,7 @@ theorem exists_bounded_derivative_numerator (g : MonotoneWithAckermannLowerBound
   · simpa [w, (coordinate_and_jacobian_ne_zero v).2] using congrArg (·.coeff k) z
 section
 variable {B σ : Type} [CommRing B] [Fintype σ] {q : Fin 2 → AlgNumbers}
-theorem conv (g : ContainsSpecialLinear2 R') (n : card (Fin 2 ⊕ σ) ≤ R') (l : A j b ≤ R') (h : ∀ z, flagWeightsSatisfy (A j b) z → SubmoduleReindexing R' q z) {c : AlgNumbers →+* B} {ρ : σ → B}
+theorem conv (g : ScaleAtLeast65536 R') (n : card (Fin 2 ⊕ σ) ≤ R') (l : A j b ≤ R') (h : ∀ z, flagWeightsSatisfy (A j b) z → SubmoduleReindexing R' q z) {c : AlgNumbers →+* B} {ρ : σ → B}
     {y : B} (p : polyQbar b c ρ j y) : SubmoduleReindexing (A 4 R') (Sum.elim (c ∘ q) ρ) y := by
   obtain ⟨P, p, rfl⟩ := p
   obtain ⟨Q, u, v⟩ := (evaluated_polynomial_bound_system (c := algebraMap ℤ B) (ρ := Sum.elim (c ∘ q) ρ) g n).ev (j := 0) (f := c) (g := ρ)
@@ -165,7 +165,7 @@ theorem ring (pt : DomainPointsHaveHermitianLifts) (s : HasBoundedModelData m b)
       (∀ f, S 30 f → ∃ v : f ∈ a'.A, SubmoduleReindexing (A 4 R') ρ ⟨f, v⟩) ∧ (∀ i, S 0 (a.t i) ∧ (∀ t, S 12 (a.d i (ρ t))) ∧ ∀ j f, 12 ≤ j → S j f → S (j + 3) (a.d i f)) ∧
       (∀ f, Corresponds b m a (SubFamily m b) f → S 9 f) ∧ ∀ f, T.φ f * T.ι u = T.ι (m.z (a.I 0) * m.J a.I) ^ E → S 3 f := by
   have B := s.1.1
-  have B' : ContainsSpecialLinear2 R' := (Setup6.hundred_le_lam B).trans l
+  have B' : ScaleAtLeast65536 R' := (Setup6.hundred_le_lam B).trans l
   have z0 : T.ι (m.z (a.I 0)) ≠ 0 := embed_ne_zero_of_eval_ne_zero (coordinate_and_jacobian_ne_zero h).1
   have r := subfamily_bounds_of_model_bounds s.1
   have hHomogeneous : T.extendedDegree m.e (m.degree_le_of_bounded_shear c) := monomial_value_eq_aeval c ▸ isHomogeneous_aeval2 m (isHomogeneous_monomial _ (m.mapSub.2 c k))

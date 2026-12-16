@@ -206,7 +206,7 @@ theorem tor (a2 : Siegel2.F.GaloisTransitivity) (h : D.IsSpecialPoint y) : (∀ 
     refine ⟨x, cast_mem_realSpan_iff.1 (e ▸ height_mul2 b), fun t α a => adjoin_eq_ev c (fun ε ε' s => ?_) (fun ε v hWitness => ⟨s2 b x e ε v hWitness, s1 t α a ε v hWitness⟩)
       (Algebra.self_mem_adjoin_singleton ℚ α)⟩
     rw [sub_eq_zero.1 (hMemCover2 b m (ε, ε') (by simp only [Pi.sub_apply, mul_sub, Finset.sum_sub_distrib, s, sub_self, exp_zero]))]
-  let V : ShiftedBaseIndex D.n := ⟨⟨⟨{x | ∃ b ∈ K, countable_algebraicClosure_rat x = Fintype.linearCombination ℝ w b}, fun ⟨b, p, q⟩ ⟨b', p', q'⟩ => ⟨b + b', add_mem p p',
+  let V : RationalSubspace D.n := ⟨⟨⟨{x | ∃ b ∈ K, countable_algebraicClosure_rat x = Fintype.linearCombination ℝ w b}, fun ⟨b, p, q⟩ ⟨b', p', q'⟩ => ⟨b + b', add_mem p p',
     by rw [ratCast_add, map_add, q, q']⟩⟩, 0, zero_mem _, (funext fun _ => Rat.cast_zero).trans (map_zero _).symm⟩,
     fun r x ⟨b, p, q⟩ => ⟨(r : ℝ) • b, mul_mem (hConstMem r) p, by rw [map_smul, ← q]; exact funext fun _ => Rat.cast_mul _ _⟩⟩
   obtain ⟨b, k, e⟩ := (sInf_le ⟨fun a ⟨b, _, q⟩ a' ⟨b', _, q'⟩ => cast_mem_realSpan_iff.1 (by
@@ -284,7 +284,7 @@ theorem jacobian_det_ne_zero_of_relations (h : y ∈ D.X) {W : Submodule ℝ (Ve
     ((t.eventually e).mono fun v k => sub_eq_zero.1 ((map_sub l _ _).symm.trans ((Submodule.mem_dualAnnihilator l).1 hl _ k))))
   rw [mulVecLin_apply, ad_mul_vec_antisymm, map_neg, ad_eq_ad_linear, ← f1, neg_eq_zero]
   exact congrArg (· w) this
-theorem mem_reduce_of_le (h : y ∈ D.X) {U : ShiftedBaseIndex D.n} (s : D.Sub U) (p : D.pp y ≤ project2 U) : y ∈ project2 U := by
+theorem mem_reduce_of_le (h : y ∈ D.X) {U : RationalSubspace D.n} (s : D.Sub U) (p : D.pp y ≤ project2 U) : y ∈ project2 U := by
   refine (Subspace.forall_mem_dualAnnihilator_apply_eq_zero_iff _ _).1 fun l hl => ?_
   have u := (killing_det_ne_zero (R := ℝ) D.mem).isUnit
   obtain ⟨z, hz⟩ : ∃ z, ∀ v, l v = v ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ z := ⟨(killingMatrix2 D.L ℝ)⁻¹ *ᵥ fun i => l (Pi.single i 1), fun v => by

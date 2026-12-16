@@ -49,11 +49,11 @@ theorem bounded_integral_of_add_eq_zero {a : ℕ} (l : 1 ≤ a) {f f' : T.R} (p 
   · rwa [Polynomial.coeff_add, Polynomial.coeff_X_zero, Polynomial.coeff_C_zero, zero_add]
   · have : flagWeightsSatisfy a ((if i = 0 then 1 else 0 : ℤ) : AlgNumbers) := of_int_cast_abs_le (by rw [abs_le]; split_ifs <;> omega) l
     exact ⟨C _, subFamily_C (σ := m.κ) this, by rw [coeff_succ_X_add_C, aeval_C, map_intCast]⟩
-theorem bounded_integral_int_linear_comb (o : ContainsSpecialLinear2 B) (n : card m.κ ≤ B) {c : m.κ → ℤ} (h : ∀ i, |c i| ≤ B) : IsBoundedIntegral m (A 1 B) (∑ i, c i • m.z i) :=
+theorem bounded_integral_int_linear_comb (o : ScaleAtLeast65536 B) (n : card m.κ ≤ B) {c : m.κ → ℤ} (h : ∀ i, |c i| ≤ B) : IsBoundedIntegral m (A 1 B) (∑ i, c i • m.z i) :=
   bounded_integral_of_add_eq_zero m (Setup6.constantLift o (by omega)) (exists_bounded_linear_comb_polynomial (k := AlgNumbers) o n m.z (c := fun i => -c i) fun i => (abs_neg _).trans_le (h i))
     (Finset.sum_add_distrib.symm.trans (Finset.sum_eq_zero fun i _ => by rw [neg_smul, add_neg_cancel]))
 
-theorem hRelation3 (val : ∀ K, ValuationRing (coefficientRing2 V K)) {r : ℕ} {x : Fin r → T.R} {y : T.R} (o : ContainsSpecialLinear2 B) (n : card m.κ ≤ B) (n' : r ≤ B)
+theorem hRelation3 (val : ∀ K, ValuationRing (coefficientRing2 V K)) {r : ℕ} {x : Fin r → T.R} {y : T.R} (o : ScaleAtLeast65536 B) (n : card m.κ ≤ B) (n' : r ≤ B)
     (w0 : ∀ o : Option _, ∃ c : m.κ → ℤ, (∀ i, |c i| ≤ B) ∧ o.elim y x = ∑ i, c i • m.z i) (scaled_C_zero_add_beta_le_C_zero_aux : AlgebraicIndependent AlgNumbers x)
     (hs : ∀ i, Polynomial.aeval y (minpoly (adjoin AlgNumbers (range x)) y).derivative * m.z i ∈ adjoin (adjoin AlgNumbers (range x)) {y})
     (q : Option m.κ → Polynomial (MvPolynomial (Fin r) AlgNumbers)) (hq : ∀ o, (q o).Monic ∧ Irreducible (q o) ∧ (q o).natDegree ≤ B ∧
@@ -177,7 +177,7 @@ theorem integrality_bound_of_normalization {F : ℕ → ℕ} (g : MonotoneWithAc
   obtain ⟨framework, -, ⟨x₀, r₀⟩, -⟩ := noether_normalization2 T m R ms.1
   obtain ⟨o, n, -, n', -⟩ := id ms.1
   have ch := g.selectCoordinateBlock o
-  have hMonoBound : ∀ {a}, R ≤ a → ContainsSpecialLinear2 a := fun l => o.trans l
+  have hMonoBound : ∀ {a}, R ≤ a → ScaleAtLeast65536 a := fun l => o.trans l
   replace n' : T.n + 1 ≤ F R := (Setup6.ad (j := 0) o n' (Setup6.constantLift o (by omega))).trans g.iter_le_of_le_nine
   have sf : ∀ {c : m.κ → ℤ}, (∀ i, |c i| ≤ F R) → IsBoundedIntegral m (F (F R)) (∑ i, c i • m.z i) := fun h =>
     (bounded_integral_int_linear_comb m (hMonoBound ch.2.1) (by omega) h).up g.iter_le_of_le_nine

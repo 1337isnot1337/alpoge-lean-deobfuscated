@@ -50,7 +50,7 @@ theorem imported_model_bound_mono2 {n r : ℕ} {L : LieLattice2 n} {J} {θ : Fin
   have k : ∀ {κ : Type} {P : MvPolynomial κ ℤ}, SizeAtMost2 R P → SizeAtMost2 R' P := fun p => ⟨p.1.trans l, fun m => (p.2 m).trans (Int.ofNat_le.2 l)⟩
   ⟨h.card.trans l, h.form.imp fun _ a => ⟨a.1, a.2.1.trans l, a.2.2⟩, h.ne, h.sep, h.alg.imp fun _ a => ⟨a.1, k a.2.1, a.2.2⟩,
     h.eqn.imp fun _ a => a.imp fun _ a => ⟨fun P p => k (a.1 P p), a.2⟩⟩
-theorem scale_at_ninety_nine_le_ack_bound {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (h : ∀ R, ContainsSpecialLinear2 R → F R ≤ ack 18 R) (s : ℕ) (b : ContainsSpecialLinear2 (s + 65536)) : (scaleOfGrowthBound g b).affineLineGrading 99 ≤ ackermannBound2 s := by
+theorem scale_at_ninety_nine_le_ack_bound {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (h : ∀ R, ScaleAtLeast65536 R → F R ≤ ack 18 R) (s : ℕ) (b : ScaleAtLeast65536 (s + 65536)) : (scaleOfGrowthBound g b).affineLineGrading 99 ≤ ackermannBound2 s := by
   have k : ∀ j, (scaleOfGrowthBound g b).affineLineGrading j ≤ ack 19 (s + 65536 + j) := fun j => j.rec (lt_ack_right _ _).le fun j i =>
     ((scaleOfGrowthBound g b).succ_of_scale_by_q j).trans_le ((h _ ((scaleOfGrowthBound g b).exists_model_with_given_periods j)).trans ((ack_mono_right 18 i).trans_eq (ack_succ_succ 18 _).symm))
   refine (k 99).trans ((ack_mono_right 19 ?_).trans_eq (ack_succ_succ 19 (s + 8)).symm)
@@ -60,10 +60,10 @@ theorem scale_at_ninety_nine_le_ack_bound {F : ℕ → ℕ} (g : MonotoneWithAck
   omega
 
 theorem two_variety_of_orbit_and_model_bounds (n1 : Siegel2.F.hNPos4) (tensor2 : Siegel2.F.ModelDimensionFormula) (dq : Siegel2.uniformHeightOrSubspace.galoisClosedDescent) (lv : F.CanonicalHeights2) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (algRoot : CharacterizationStatement) (hOrderAux : AutomorphicClosedSetCriterion) (fa : LocalStructureStatement) (fr : AnalyticFrameCoordinates)
-    (ho : HolomorphicFunctionAxioms) (al : ThetaAlgebraicityFromTorsion) (fl : boundedPrimitiveElementStatement) (ms : MinimalSubspaceSpanBound) (hInvExt : BoundedDenominator) (mv : G.transferAcrossDomain) {F : ℕ → ℕ} (g1 : StrongGrowth F) (g2 : ∀ R, ContainsSpecialLinear2 R → F R ≤ ack 18 R)
+    (ho : HolomorphicFunctionAxioms) (al : ThetaAlgebraicityFromTorsion) (fl : boundedPrimitiveElementStatement) (ms : MinimalSubspaceSpanBound) (hInvExt : BoundedDenominator) (mv : G.transferAcrossDomain) {F : ℕ → ℕ} (g1 : StrongGrowth F) (g2 : ∀ R, ScaleAtLeast65536 R → F R ≤ ack 18 R)
     (hFinMod : existsAdmissibleThetaChoice hFirstFamily) (hyPos : approxPoint F) (boxFinset : GeneratorBounds F) (zero_add_shift_eq_mixed_add_zero : PeriodCoordinatesSatisfyDomain F) : importedTwoVarietyStatement := fun n L J M s m scaleChain M0 hNilpotent hGrowth => by
   have g := g1.toMonotoneWithAckermannLowerBound
-  have b : ContainsSpecialLinear2 (s + 65536) := le_add_self
+  have b : ScaleAtLeast65536 (s + 65536) := le_add_self
   have o : ∀ i, s ≤ (scaleOfGrowthBound g b).affineLineGrading i := fun i => le_self_add.trans ((scaleOfGrowthBound g b).up (Nat.zero_le i))
   have hScaleBound : ∀ i, Small2 L ((scaleOfGrowthBound g b).affineLineGrading i) := fun i => ⟨scaleChain.1.trans (o i), fun a j k => (scaleChain.2 a j k).trans (Int.ofNat_le.2 (o i))⟩
   obtain ⟨J', hFirstCond, hSum⟩ := hyPos n L _ b (hScaleBound 0) J m

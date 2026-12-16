@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimura2.L
 open Matrix Module
 open Complex Filter Topology
-variable {D : Datum2} {U : ShiftedBaseIndex D.n} {x y b : Vec2 D.n ℝ}
+variable {D : Datum2} {U : RationalSubspace D.n} {x y b : Vec2 D.n ℝ}
 
 theorem exists_killing_orthogonal_projection {n : ℕ} {L : LieLattice2 n} {R : Type} [Field R] (V : Submodule R (Vec2 n R))
     (h : ∀ w ∈ V, (∀ x ∈ V, w ⬝ᵥ killingMatrix2 L R *ᵥ x = 0) → w = 0) (z : Vec2 n R) :

@@ -201,10 +201,10 @@ theorem local_expansion_assembly3 : LocalExpansionAssembly := by
   refine ⟨2 * (2 + n₀ ^ 2 + n₀) + 2, ?_⟩
   intro D r M w z Δ hDelta hHeightBound7 hE k r' n u h g k' S B hB0 hS hu hli hg hPointwise hgne hH
   have hM : 0 < M := hE.pos.2.1
-  have hde : expTwoPiIDeriv D ≤ D.n := by
+  have hde : domainComplexDimension D ≤ D.n := by
     obtain ⟨β, hβ⟩ := (dimension D).1
     simpa using hβ.1.fintype_card_le_finrank
-  have hr' : r' ≤ Δ * M ^ D.n ^ 2 * (k + 1) ^ expTwoPiIDeriv D := hE.dim M k r' (fun i y => u y i) hM hu hli
+  have hr' : r' ≤ Δ * M ^ D.n ^ 2 * (k + 1) ^ domainComplexDimension D := hE.dim M k r' (fun i y => u y i) hM hu hli
   have hGHomogeneous : ∀ j, D.IsAutomorphicForm M k' (g · j) := fun j => (hg j).1
   choose coeffVector4 hCoeffSpec14 using fun j => (hg j).2
   let H : Vec2 D.n ℝ → Fin n → ℂ := fun y j => coeffVector4 j ⬝ᵥ u y
@@ -342,7 +342,7 @@ theorem local_expansion_assembly3 : LocalExpansionAssembly := by
       apply hVCoordNeZero
       rw [hPsiRelation y₂ hy₂ j₂, hc y₂ hy₂, h0, zero_mul]
     · intro j l
-      exact CramerKernelSpan.mono (hVBound (j, l)) (rank_product_bound_le_pow n₀ D.n (expTwoPiIDeriv D) Δ M k n r' B hB0 hDelta (hde.trans hDelta) hHeightBound7 hr')
+      exact CramerKernelSpan.mono (hVBound (j, l)) (rank_product_bound_le_pow n₀ D.n (domainComplexDimension D) Δ M k n r' B hB0 hDelta (hde.trans hDelta) hHeightBound7 hr')
     · intro y hy j
       rw [hCoeffSpec14 j y hy, ← hc y hy]
       exact (hPsiRelation y hy j).symm

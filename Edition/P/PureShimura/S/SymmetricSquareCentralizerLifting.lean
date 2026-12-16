@@ -93,7 +93,7 @@ theorem sl2_entries_of_symSquare_bounds (V : ValuationSubring ℂ) {N : ℕ} {a 
   · have z : c ≠ 0 := fun z => by simp [z] at e
     exact ⟨z, by convert sub_mem (mul_mem q t.2) p using 1; field_simp; linear_combination -N * e⟩
 
-variable {D : Datum2} {𝔱 : ShiftedBaseIndex D.n} (ρ : firstRadius D 𝔱)
+variable {D : Datum2} {𝔱 : RationalSubspace D.n} (ρ : firstRadius D 𝔱)
 abbrev omegaComplex : SquareMatrix D.n ℂ := ρ.ω.map Int.cast
 structure WeightControlled where
   P : Fin ρ.r → Matrix (Fin D.n) (Fin 3) ℂ
@@ -253,7 +253,7 @@ theorem certificateBoxes (c : Commute (omegaComplex ρ) z) (h : harm D.L z) (u :
 end WeightControlled
 
 section
-variable {c : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} {D₁ : Datum2} {baseIndex10 : ShiftedBaseIndex D₁.n} {φ z} (f : holdsAfterForwardStep c 𝔱 U D₁ baseIndex10 φ z)
+variable {c : Vec2 D.n ℝ} {U : RationalSubspace D.n} {D₁ : Datum2} {baseIndex10 : RationalSubspace D₁.n} {φ z} (f : holdsAfterForwardStep c 𝔱 U D₁ baseIndex10 φ z)
 include f
 theorem map_mul_ad_eq_ad_mulVec_mul (x) : φ.map (Int.cast : ℤ → ℂ) * ad D₁.L ℂ x = ad D.L ℂ (φ.map (Int.cast : ℤ → ℂ) *ᵥ x) * φ.map (Int.cast : ℤ → ℂ) := by
   convert ad_intertwine_map (Rat.castHom ℂ) f.ignoreExtra.1.lie x <;> simp [Function.comp_def]
@@ -316,14 +316,14 @@ theorem exists_integral_lift_of_level_one (hBaseRep2 : ExistsBoundedBaseRep) (is
   exact ⟨g, g1, t.ext fun σ => by simpa [Matrix.mul_assoc, w] using g2 σ, u.imp (v _ _ (by positivity)) (v _ _ (by positivity)),
     fun a b => (mem_powerLocalization_iff_valuations p.ne_zero).2 fun V i => (hComp10 _ N (y V i)).1 a b, fun a b => (mem_powerLocalization_iff_valuations p.ne_zero).2 fun V i => (hComp10 _ N (y V i)).2 a b⟩
 end
-theorem ad_span_mem_of_rat_generators {U V : ShiftedBaseIndex n} {W : Submodule ℂ (Vec2 n ℂ)} (h : ∀ v ∈ V, ∀ x ∈ U, permutationTags (countable_algebraicClosure_rat (ad L ℚ x *ᵥ v)) ∈ W) :
+theorem ad_span_mem_of_rat_generators {U V : RationalSubspace n} {W : Submodule ℂ (Vec2 n ℂ)} (h : ∀ v ∈ V, ∀ x ∈ U, permutationTags (countable_algebraicClosure_rat (ad L ℚ x *ᵥ v)) ∈ W) :
     ∀ v ∈ degreeBlock V, ∀ x ∈ degreeBlock U, ad L ℂ x *ᵥ v ∈ W := fun v a x b => (Submodule.span_le (p := W.comap (ad L ℂ x).mulVecLin)).2 (by
   rintro _ ⟨v, a, rfl⟩
   refine Set.mem_of_eq_of_mem (s := W) (ad_mul_vec_antisymm (L := L) x (permutationTags (countable_algebraicClosure_rat v))) (W.neg_mem ((Submodule.span_le (p := W.comap (ad L ℂ (permutationTags (countable_algebraicClosure_rat v))).mulVecLin)).2 ?_ b))
   rintro _ ⟨x, b, rfl⟩
   change ad L ℂ (permutationTags (countable_algebraicClosure_rat v)) *ᵥ permutationTags (countable_algebraicClosure_rat x) ∈ W
   rw [ad_mul_vec_antisymm, cast_ratVec_eq_comp_castHom, cast_ratVec_eq_comp_castHom, scaleFilter, modularAction, ← cast_ratVec_eq_comp_castHom]; exact neg_mem (h v a x b)) a
-theorem fixes_span_of_mem_framework {U : ShiftedBaseIndex D.n} {g} (h : g ∈ nilpotentExpClosure D.L (degreeBlock U)) : ∀ a ∈ degreeBlock (D.lieCenter U), g *ᵥ a = a := fun a m => sub_eq_zero.1
+theorem fixes_span_of_mem_framework {U : RationalSubspace D.n} {g} (h : g ∈ nilpotentExpClosure D.L (degreeBlock U)) : ∀ a ∈ degreeBlock (D.lieCenter U), g *ᵥ a = a := fun a m => sub_eq_zero.1
   (mulVec_sub_mem_of_ad_mem (W' := ⊥) h (by simp) a (ad_span_mem_of_rat_generators (fun v a x b => by rw [mem_centralizer_iff2.1 a x b]; exact funext fun i => by simp [permutationTags, countable_algebraicClosure_rat]) a m))
 theorem forward_step_of_ascending (hBaseRep2 : ExistsBoundedBaseRep) (isFormula_set_eq : UnitSquareRootsGenerateFiniteField) : IntegralConjugatorStatement := by
   intro D c 𝔱 U D₁ baseIndex10 φ z r f p q

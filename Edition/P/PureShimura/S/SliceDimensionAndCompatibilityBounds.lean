@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimura2.L
 open Matrix Module
 open Complex Filter Topology
-variable {D : Datum2} {U : ShiftedBaseIndex D.n} {x y b : Vec2 D.n ℝ}
+variable {D : Datum2} {U : RationalSubspace D.n} {x y b : Vec2 D.n ℝ}
 
 variable (D y) in
 def realToComplexEmbedding : Vec2 D.n ℝ →ₗ[ℝ] Vec2 D.n ℂ where
@@ -61,7 +61,7 @@ theorem periodCoordinate_le_of_compatible (h : D.TorsionMatrixCompatibility U y)
 theorem compatible_of_mem_slice (h : D.TorsionMatrixCompatibility U y) (a : x ∈ D.scheme_bound_of_auxiliary_inputs U y) : D.TorsionMatrixCompatibility U x := ⟨a.1, h.2.1, fun z c => by
   rw [← sub_add_cancel x y, ad_add, add_mulVec]
   exact add_mem (realSpan_isSub h.2.1 _ a.2 _ (cast_mem_realSpan c)) (h.2.2 z c)⟩
-theorem slice_subset_of_le (hc : Lie.Comparison2) (co : Lie.PeriodDomainCompatibility) {V : ShiftedBaseIndex D.n} (h : D.TorsionMatrixCompatibility U y) (h' : D.TorsionMatrixCompatibility V y) (l : project2 U ⊓ D.pp y ≤ project2 V) :
+theorem slice_subset_of_le (hc : Lie.Comparison2) (co : Lie.PeriodDomainCompatibility) {V : RationalSubspace D.n} (h : D.TorsionMatrixCompatibility U y) (h' : D.TorsionMatrixCompatibility V y) (l : project2 U ⊓ D.pp y ≤ project2 V) :
     D.scheme_bound_of_auxiliary_inputs U y ⊆ D.scheme_bound_of_auxiliary_inputs V y := by
   intro x a
   obtain ⟨b, hBMem, hMemIff⟩ := exists_rep_mem_iff_invariant hc co h.1 a.1

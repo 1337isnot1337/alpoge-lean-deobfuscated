@@ -24,7 +24,7 @@ theorem boundedCoords_of_proportional (h : HasBoundedProjectiveCoords R a) (p : 
 theorem signMatrix_proportional (h : NonzeroScalarProportional a a') (k : NonzeroScalarProportional b b') (l : NonzeroScalarProportional c c') : NonzeroScalarProportional (signMatrix a b c) (signMatrix a' b' c') := by
   obtain ⟨⟨s, s0, rfl⟩, ⟨t, t0, rfl⟩, u, u0, rfl⟩ := And.intro h (And.intro k l)
   exact ⟨s * (t * u), mul_ne_zero s0 (mul_ne_zero t0 u0), funext fun i => by simp only [signMatrix, Pi.smul_apply, smul_eq_mul]; ring⟩
-theorem boundedCoords_signMatrix (g : ContainsSpecialLinear2 R) (n : signMatrix a b c ≠ 0) (h : HasBoundedProjectiveCoords R a) (k : HasBoundedProjectiveCoords R b) (l : HasBoundedProjectiveCoords R c) : HasBoundedProjectiveCoords (A 1 R) (signMatrix a b c) := by
+theorem boundedCoords_signMatrix (g : ScaleAtLeast65536 R) (n : signMatrix a b c ≠ 0) (h : HasBoundedProjectiveCoords R a) (k : HasBoundedProjectiveCoords R b) (l : HasBoundedProjectiveCoords R c) : HasBoundedProjectiveCoords (A 1 R) (signMatrix a b c) := by
   obtain ⟨⟨s, s0, h⟩, ⟨t, t0, k⟩, u, u0, l⟩ := And.intro h.2 (And.intro k.2 l.2)
   refine ⟨n, s * (t * u), mul_ne_zero s0 (mul_ne_zero t0 u0), fun i => ?_⟩
   have := bounded_prod3 (s := Finset.univ) (f := ![s * a i.1, t * b i.2.1, u * c i.2.2]) (le_trans (by simp) g) fun j _ => by
@@ -39,7 +39,7 @@ theorem exists_unique_normalized (n : a ≠ 0) : ∃ i p, NonzeroScalarProportio
   refine ⟨i, _, ⟨_, inv_ne_zero h, rfl⟩, inv_mul_cancel₀ h, ?_⟩
   rintro _ ⟨t, -, rfl⟩ e
   rw [eq_inv_of_mul_eq_one_left e]
-variable [Fintype κ] [Fintype κ'] (g : ContainsSpecialLinear2 R) (n : Fintype.card κ ≤ R) (n' : Fintype.card κ' ≤ R)
+variable [Fintype κ] [Fintype κ'] (g : ScaleAtLeast65536 R) (n : Fintype.card κ ≤ R) (n' : Fintype.card κ' ≤ R)
 include g n n'
 theorem boundedCoords_of_local_rigidity (iso : LinearDescentOfTrivialTorsionFiber) {T : (κ × κ' × κ' → ℂ) → Prop} (d : coeffBound2 R T) (a0 : a ≠ 0) (exists_injective_family_of_distinct_fibers : b ≠ 0) (h : ∀ p₁ p, NonzeroScalarProportional a p₁ → NonzeroScalarProportional b p →
     T (signMatrix p₁ p p) ∧ ∀ᶠ q in 𝓝 (p₁, p), T (signMatrix q.1 q.2 q.2) → NonzeroScalarProportional a q.1 ∧ NonzeroScalarProportional b q.2) : HasBoundedProjectiveCoords (A 16 R) b := by
@@ -68,7 +68,7 @@ theorem exists_bounded_linear_relation {S : Set Y} {z : Y → κ → ℂ} {z' : 
   have k : coeffBound2 (A 1 R) fun p : Unit × Matrix κ κ' ℂ => p.2 ≠ 0 ∧ ∀ y i j, (p.2 *ᵥ x' y) i * x y j = (p.2 *ᵥ x' y) j * x y i := predicate_bound_ack_six g
   have c1 : lexKey ℂ Unit ≤ A 1 R := le_ack_six_of_scale_bound g _
   have c2 : lexKey ℂ (Matrix κ κ' ℂ) ≤ A 1 R := le_ack_six_of_scale_bound g _
-  have hAOne : ContainsSpecialLinear2 (A 1 R) := g.trans (P.le_ack_iterate2 1 R)
+  have hAOne : ScaleAtLeast65536 (A 1 R) := g.trans (P.le_ack_iterate2 1 R)
   have l := P.le_ack_iterate2 2 (A 1 R)
   obtain ⟨L', ⟨l1, hLSecond⟩, hLConclusion⟩ := (everyAtom.complex_fiber_witnesses _ _ _ hAOne c1 c2 _ k () () L ⟨hLPos10, fun y i j => by
     simp only [hx, hx', mulVec_smul, ← e y y.2, Pi.smul_apply, smul_eq_mul]; ring⟩).1

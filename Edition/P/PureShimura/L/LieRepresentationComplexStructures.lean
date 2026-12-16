@@ -84,7 +84,7 @@ theorem exists_rep_with_complex_structure (hFinMod : Lie.DefiningMatrixHeightBou
       simp only [this, map_smul, hRhoSpec, Matrix.sub_apply, diagonal_mul, mul_diagonal, Matrix.smul_apply, transpose_apply, of_apply,
         smul_eq_mul] <;> split_ifs with e <;> simp [e] <;> ring
 
-variable {D : Datum2} {R : Vec2 D.n ℂ →ₗ[ℂ] Matrix ι ι ℂ} {U V : ShiftedBaseIndex D.n} {x y Y : Vec2 D.n ℝ}
+variable {D : Datum2} {R : Vec2 D.n ℂ →ₗ[ℂ] Matrix ι ι ℂ} {U V : RationalSubspace D.n} {x y Y : Vec2 D.n ℝ}
 theorem exp_ad_mulVec_mem_real_span (s : D.Sub V) (m : Y ∈ project2 V) (u : y ∈ project2 V) : exp (ad D.L ℝ Y) *ᵥ y ∈ project2 V :=
   sub_add_cancel (_ *ᵥ y) y ▸ add_mem (DomainOrbitGeometry.exp_sub_mem (realSpan_isSub s Y m) (realSpan_isSub s Y m y u)) u
 open scoped Matrix.Norms.Operator in

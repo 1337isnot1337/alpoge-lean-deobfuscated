@@ -11,7 +11,7 @@ noncomputable section
 namespace PureShimura2.normProduct.RealRootApproximation
 open Matrix PureShimura2.LT PureShimura2.LT.A PureShimura2.Lie PureShimura2.L Complex Submodule
 open Top (TriBits FrameReduction)
-variable {D : Datum2} {E : TriBits} {p : FrameReduction D E} {x : Vec2 D.n ℂ} {𝔱 : ShiftedBaseIndex D.n}
+variable {D : Datum2} {E : TriBits} {p : FrameReduction D E} {x : Vec2 D.n ℂ} {𝔱 : RationalSubspace D.n}
 
 theorem mem_of_fixed_by_automorphisms4 (a2 : Siegel2.F.GaloisTransitivity) (K : Subfield ℂ) (k : Countable K) {c : ℂ} (h : ∀ σ : IsIntegralAutomorph, (∀ e ∈ K, σ e = e) → σ c = c) : c ∈ K := by
   obtain ⟨-, a, b⟩ := a2 K k
@@ -72,11 +72,11 @@ theorem mem_torus_iff_commutes_conj_basepoint (al : p.everyAtom) : x ∈ T p ↔
     (mul_ne_zero I_ne_zero (Int.cast_ne_zero.2 d)))))
   rw [map_log_jacobian_det, bracket_eq_zero_of_mem_torus (torus_galois_stable p σ _ (torus_galois_stable p _ _ (basepoint_mem_torus p))) a, galoisMap_galoisMap, h]
   simp
-theorem torus_eq_rationalPart (a2 : Siegel2.F.GaloisTransitivity) (al : p.everyAtom) (b : ContainsSpecialLinear2 D D.y₀ 𝔱) : 𝔱 = reindexRat (T p) :=
+theorem torus_eq_rationalPart (a2 : Siegel2.F.GaloisTransitivity) (al : p.everyAtom) (b : IsAdaptedSelfCentralizingSubspace D D.y₀ 𝔱) : 𝔱 = reindexRat (T p) :=
   have le : 𝔱 ≤ reindexRat (T p) := fun _ m => (mem_torus_iff_commutes_conj_basepoint al).2 fun σ => bracket_mem_of_complexSpan (V := ⊥) (fun u c w d => by
     rw [← rat_cast_ad_mulVec, (b.2.1 u).1 c w d]; exact castComplex_zero) (galois_mem_rationalSpan σ _ (ofReal_mem_rationalSpan_iff.2 b.1.2.2)) (cast_mem_complexSpan_iff.2 m)
   le.antisymm fun a m => (b.2.1 a).2 fun c d => (mem_centralizer_iff_commute2 a2 a).1 m c (le d)
-theorem lieCenter_eq_self {c} (b : ContainsSpecialLinear2 D c 𝔱) : D.lieCenter 𝔱 = 𝔱 := Submodule.ext fun a =>
+theorem lieCenter_eq_self {c} (b : IsAdaptedSelfCentralizingSubspace D c 𝔱) : D.lieCenter 𝔱 = 𝔱 := Submodule.ext fun a =>
   mem_centralizer_iff2.trans ((b.2.1 a).trans (forall₂_congr fun x _ => by rw [ad_mul_vec_antisymm, neg_eq_zero])).symm
 theorem exists_eigenvalue_in_field (a2 : Siegel2.F.GaloisTransitivity) {a} (m : a ∈ reindexRat (T p)) (j i) : ∃ l ∈ E, B D.L (A.criterion_of_coordinate_denominators a) ((p.P j).e i) = l • (p.P j).e i := by
   obtain ⟨l, e⟩ := (mem_torus_iff p).1 m j (.refl ℂ) i

@@ -19,7 +19,7 @@ open Transfer4 (RulePiece queryKey Lower2)
 def extractTriplePredicate {X : Prop} {α β : Type} {γ : β → Type} {P : α → ∀ b, γ b → Prop} (_ : X → ∃ a b c, P a b c) := P
 variable (S : Scheme2) (D : Datum2) (n b : ℕ)
 
-def uniformDimensionWitnessBound2 : Prop := ∀ n R, ContainsSpecialLinear2 R → n ≤ R → ∃ c ≤ A 9 R, stabilizerConst n c
+def uniformDimensionWitnessBound2 : Prop := ∀ n R, ScaleAtLeast65536 R → n ≤ R → ∃ c ≤ A 9 R, stabilizerConst n c
 def factorialSpanModulusBound : Prop := ∀ n, rowSchedule (fun h : GeometricPointStabilizers.ModularNonmembershipWitness => h n) (n.factorial * (n + 1) ^ (n + 1)).factorial
 def adjointPolynomialDegreeBound : Prop := ∀ D : Datum2, rowSchedule (fun h => GeometricPointStabilizers.SpectrumMaximizingElements.exists_generic_spectrum_polynomial h D) (2 * D.n ^ 2)
 def congruencePreservesPrimeBlock : Prop := ∀ (D : Datum2) (r₀ : ℕ) [Fact r₀.Prime], ∀ γ ∈ D.level2 3, ∀ y, SourceHypotheses.Condition D r₀ y → SourceHypotheses.Condition D r₀ (act2 γ y)
@@ -45,12 +45,12 @@ def boundedThetaComparisonSystem : Prop := ∃ c ≤ b, ∃ r z, extractTriplePr
 def boundedAlternateThetaSystem : Prop := ∃ c ≤ b, ∃ r z, extractTriplePredicate (fun h : hLtMulDivSucc.ModelProjectiveEmbeddingBounds S ∧ hPowDiv2.hasBoundedRepresentationData D => h.1 D h.2 n) c r z ∧ scaledThetaComparison S D b (z D 3)
 
 variable {D}
-def UniformQuantitativeBounds (c p E : ℕ) (t : Vec2 D.n ℤ) (γ : ℕ → SquareMatrix D.n ℤ) (w : ℕ → IntGL D.n) (𝔱 : ShiftedBaseIndex D.n) : Prop := c < p ∧
+def UniformQuantitativeBounds (c p E : ℕ) (t : Vec2 D.n ℤ) (γ : ℕ → SquareMatrix D.n ℤ) (w : ℕ → IntGL D.n) (𝔱 : RationalSubspace D.n) : Prop := c < p ∧
   ∀ (N : ℕ) (g : SquareMatrix D.n ℚ), Transfer4.logT p N → c.factorial ∣ N → D.Hom D g → g *ᵥ matrixCentralizer t = matrixCentralizer t → Lower2 N g → (∃ A, queryKey (γ (N ^ 2)) * g = g * queryKey A) →
     Set.encard {Λ : Set (SquareMatrix D.n ℚ) | ∃ (s : SquareMatrix D.n ℚ) (d : ℕ), D.Hom D s ∧ (∀ a ∈ 𝔱, s *ᵥ a = a) ∧ d.Coprime N ∧ Lower2 d s ∧
       Λ = {B | ∃ (d' : ℕ) (A : SquareMatrix D.n ℤ), d'.Coprime N ∧ (d' : ℚ) • B = s * queryKey (w (N ^ 2))⁻¹.1 * g * queryKey A}} ≤ E
-def subspaceAndVectorPreservation (p : ℕ) (U : ShiftedBaseIndex D.n) (t : Vec2 D.n ℤ) (y x : Vec2 D.n ℝ) (w : ℕ → IntGL D.n) (𝔱 : ShiftedBaseIndex D.n) : Prop :=
+def subspaceAndVectorPreservation (p : ℕ) (U : RationalSubspace D.n) (t : Vec2 D.n ℤ) (y x : Vec2 D.n ℝ) (w : ℕ → IntGL D.n) (𝔱 : RationalSubspace D.n) : Prop :=
   x ∈ D.scheme_bound_of_auxiliary_inputs U y ∧ 𝔱 ≤ U ∧ (∀ M, Transfer4.logT p M → (w M).1 *ᵥ t = t ∧ ∀ a ∈ U, queryKey (w M).1 *ᵥ a ∈ U) ∧ True
-def Sub (c p E : ℕ) (U : ShiftedBaseIndex D.n) (t : Vec2 D.n ℤ) (y x : Vec2 D.n ℝ) (γ : ℕ → SquareMatrix D.n ℤ) (w : ℕ → IntGL D.n) (𝔱 : ShiftedBaseIndex D.n) : Prop :=
+def Sub (c p E : ℕ) (U : RationalSubspace D.n) (t : Vec2 D.n ℤ) (y x : Vec2 D.n ℝ) (γ : ℕ → SquareMatrix D.n ℤ) (w : ℕ → IntGL D.n) (𝔱 : RationalSubspace D.n) : Prop :=
   UniformQuantitativeBounds c p E t γ w 𝔱 ∧ subspaceAndVectorPreservation p U t y x w 𝔱
 end PureShimuraBounds2.EffectiveBounds3

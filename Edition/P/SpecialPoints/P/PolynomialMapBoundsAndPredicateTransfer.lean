@@ -46,7 +46,7 @@ theorem predicate_comp {S : T.W → β → Prop} (k : isTypeInvariant T R S) : i
   let ⟨_, u⟩ := exists_poly_pullback n n' l h
   k _ _ _ _ fun P Q p q => by simpa only [(u _).2] using e _ _ ((u P).1 p) ((u Q).1 q)
 end
-theorem eq_zero_of_zsmul_eq_zero {R : ℕ} (b : ContainsSpecialLinear2 R) {k : ℕ} (h : k ≤ 65536 := by omega) : k ≤ R := h.trans b
+theorem eq_zero_of_zsmul_eq_zero {R : ℕ} (b : ScaleAtLeast65536 R) {k : ℕ} (h : k ≤ 65536 := by omega) : k ≤ R := h.trans b
 theorem right_base_of_compatible_forms (K : Type) [Field K] : polynomialClosureProperties K := fun α β _ _ _ b n n' => ⟨identity_bound (eq_zero_of_zsmul_eq_zero b), fun j => identity_bound (K := K) (α := α × β) (eq_zero_of_zsmul_eq_zero b) (Sum.inl j),
   fun j => identity_bound (K := K) (α := α × β) (eq_zero_of_zsmul_eq_zero b) (Sum.inr j),
   fun _ => constantLift, fun _ _ _ _ h k => mono (comp n n' (eq_zero_of_zsmul_eq_zero b) h k) (iterate_le_A_one_of_large b), fun _ _ _ c h => ⟨mono (sum2 c h) (iterate_le_A_one_of_large b),
@@ -56,7 +56,7 @@ theorem height_bound_map {K L : Type} [CommRing K] [CommRing L] (φ : K →+* L)
   h.imp fun P k => ⟨k.1, k.2.1, k.2.2.1, (Polynomial.aeval_algHom_apply φ.toIntAlgHom z P).trans (by rw [k.2.2.2, map_zero])⟩
 theorem bound_of_injective_map {K L : Type} [Field K] [CommRing L] [Nontrivial L] (φ : K →+* L) {R : ℕ} {z : K} (h : flagWeightsSatisfy R (φ z)) : flagWeightsSatisfy R z :=
   h.imp fun P k => ⟨k.1, k.2.1, k.2.2.1, (map_eq_zero φ).1 ((Polynomial.aeval_algHom_apply φ.toIntAlgHom z P).symm.trans k.2.2.2)⟩
-theorem height_bound_of_mul_fourth_pow_eq_one {K : Type} [CommRing K] {R : ℕ} {z : K} (b : ContainsSpecialLinear2 R) (c : ℕ) (l : c ≤ 16) (h : c * z ^ 4 = 1) : flagWeightsSatisfy R z := by
+theorem height_bound_of_mul_fourth_pow_eq_one {K : Type} [CommRing K] {R : ℕ} {z : K} (b : ScaleAtLeast65536 R) (c : ℕ) (l : c ≤ 16) (h : c * z ^ 4 = 1) : flagWeightsSatisfy R z := by
   have k : ∀ i, (Polynomial.monomial 4 (c : ℤ) - 1).coeff i = (if 4 = i then (c : ℤ) else 0) - if i = 0 then 1 else 0 := fun i => by
     rw [Polynomial.coeff_sub, Polynomial.coeff_monomial, Polynomial.coeff_one]
   have := eq_zero_of_zsmul_eq_zero b (k := 20)
@@ -65,7 +65,7 @@ theorem height_bound_of_mul_fourth_pow_eq_one {K : Type} [CommRing K] {R : ℕ} 
   rw [k, abs_le]
   split_ifs <;> omega
 section
-variable {α ι : Type} [FiniteCoords ℝ α] {R : ℕ} (b : ContainsSpecialLinear2 R)
+variable {α ι : Type} [FiniteCoords ℝ α] {R : ℕ} (b : ScaleAtLeast65536 R)
 include b
 theorem real_coordinates_of_complex_bound {z : ℂ} (h : flagWeightsSatisfy R z) : hasBoundedCoords ℝ (scale2^[8] R) z := fun j => by
   have k : ∀ c : ℂ, 16 * c ^ 4 = 1 → flagWeightsSatisfy (scale2^[8] R) (z * c + starRingEnd ℂ (z * c)) := fun c u =>
@@ -119,7 +119,7 @@ instance [FiniteCoords ℂ β] [FiniteCoords ℝ β] [v : ComplexRealCoordsCompa
 instance : ComplexRealCoordsCompat (σ → α) := ⟨fun j b => (u.a j.2 b).elim fun k e => ⟨(j.1, k), fun x => e (x j.1)⟩,
   fun k => let ⟨j, b, e⟩ := u.b k.2; ⟨(k.1, j), b, fun x => e (x k.1)⟩⟩
 instance : ComplexRealCoordsCompat (Matrix σ τ α) := inferInstanceAs (ComplexRealCoordsCompat (σ → τ → α))
-variable (b : ContainsSpecialLinear2 R) (n' : lexKey ℂ α ≤ R) (n : lexKey ℝ α ≤ R)
+variable (b : ScaleAtLeast65536 R) (n' : lexKey ℂ α ≤ R) (n : lexKey ℝ α ≤ R)
 include b n n'
 theorem complex_eval_as_real_map {P : MvPolynomial (FiniteCoords.ι ℂ α) ℂ} (h : productCoeff R P) : ArithmeticCompatibleForms ℝ (scale2^[48] R) fun a : α => ev a P := by
   choose Q q e using fun j => toC b n (f := fun a : α => FiniteCoords.e (K := ℂ) a j) fun c => (u.a j c).elim fun k e =>
@@ -136,7 +136,7 @@ theorem real_predicate_of_complex {S : α → Prop} (h : coeffBound2 R S) : Poin
       (rel (T := realOrder) (co (complex_eval_as_real_map b n' n q) c) (co (complex_eval_as_real_map b n' n p) c) _ _ _ _ e (congrArg (FiniteCoords.e · c) r).ge))
   exact ⟨k e, k (eqv_symm2 e)⟩
 end
-theorem valuation_predicate_of_complex {α : Type} [FiniteCoords ℂ α] {R : ℕ} (b : ContainsSpecialLinear2 R) (n' : lexKey ℂ α ≤ R) {S : α → Prop} (h : coeffBound2 R S) : valuedInvariant (scale2^[12] R) fun _ => S := fun O a O' a' e => h () a () a' fun P Q p q => by
+theorem valuation_predicate_of_complex {α : Type} [FiniteCoords ℂ α] {R : ℕ} (b : ScaleAtLeast65536 R) (n' : lexKey ℂ α ≤ R) {S : α → Prop} (h : coeffBound2 R S) : valuedInvariant (scale2^[12] R) fun _ => S := fun O a O' a' e => h () a () a' fun P Q p q => by
   have l := ground_le_iterated_scale 8 R
   have k : productCoeff (scale2^[4] (scale2^[8] R)) (∑ i, cond i P (C ((-1 : ℤ) : ℂ) * Q)) := poly_bound_sum_monomials ((eq_zero_of_zsmul_eq_zero b (k := 2)).trans l)
     fun | true, _ => permutation_expansion_mono p l | false, _ => boundedPoly_mul n' (boundedPoly_C (of_int_cast_abs_le (by simpa using eq_zero_of_zsmul_eq_zero b (k := 1)) (eq_zero_of_zsmul_eq_zero b))) q (eq_zero_of_zsmul_eq_zero b)

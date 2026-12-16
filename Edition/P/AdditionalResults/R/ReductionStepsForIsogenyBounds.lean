@@ -33,7 +33,7 @@ def FieldOfDefinitionBound2 : Prop := ForAllAbelianVarietyPairs fun {K} _ A _ =>
 def IntegralScalarsOnly : Prop := ∀ (F α : Type) [Field F] [Fintype α] [DecidableEq α] (i : F →+* Algebraic2) (G : GroupSchemeOver F) (t : TorsionFamily α (PointsOverEmbedding i G))
   U, IsTorsionParametrization t → Dual t t U → IsEndomorphismRing G ℤ → ∀ a ∈ U, ∃ k : ℤ, a = k • 1
 def EllipticImageFromCommutatorBound : Prop := ForAllAbelianVarietyPairs fun A _ => ∀ g (Φ : LevelStructure3 A g) M X, g = 1 → 0 < M → M ≤ X → GradingRep Φ.L M → BoundedIndexData Φ.L X → BoundedIndexEllipticImage X A
-def TowerBoundArithmetic : Prop := ∀ R X m, GrowthBounds.ContainsSpecialLinear2 R → (∀ n ≤ R, (X + 1) ^ (n ^ 2 + 1) ≤ scale2 1 R X) ∧ X * X ^ 4 ≤ scale2 1 R X ∧
+def TowerBoundArithmetic : Prop := ∀ R X m, GrowthBounds.ScaleAtLeast65536 R → (∀ n ≤ R, (X + 1) ^ (n ^ 2 + 1) ≤ scale2 1 R X) ∧ X * X ^ 4 ≤ scale2 1 R X ∧
   GrowthBounds.E 1 R * X * X ≤ scale2 2 R X ∧ GrowthBounds.E 1 R * X ≤ scale2 2 R X ∧
     scale2 60 R ((GrowthBounds.E 1 R * X * (X * m)) ^ 2) ≤ (GrowthBounds.E 1 R * X * X * m + 2) ^ GrowthBounds.E 61 R
 

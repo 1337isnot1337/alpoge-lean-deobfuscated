@@ -280,7 +280,7 @@ open LatticeExpressionJoinBound (up self_le_ground exists_model_with_given_perio
 theorem assembled_bound_of_inputs {F : ℕ → ℕ} (g : PureShimuraBounds2.MonotoneWithAckermannLowerBound F) (pt : DomainPointsHaveHermitianLifts) (vb : boundedFrameReductionCover F) (binaryEquiv : boundedNumberFieldGenerators F) (hRecBound : uniformFactorialLocalization F) (sl : effectiveEtaleChartLifting F) : effectiveArithmeticModelExistence (hxPolar F) :=
     fun T D o C₀ m hIsBase C ε R s l H ν 𝒬 E₀ is li scaleChain sh auxHyp al => by
   classical
-  have b : ContainsSpecialLinear2 R := scaleChain.2.1.1.1
+  have b : ScaleAtLeast65536 R := scaleChain.2.1.1.1
   obtain ⟨ξ, d₀, d0, d1, hNormSmul, el, cl, hXiSpec⟩ := binaryEquiv (F R) (exists_model_with_given_periods g b)
   have hScaleBound15 : C.ζ 3 ∈ M.boundedAlgField (F R) := IntermediateField.subset_adjoin _ _ (AlgebraicHeight.alg_bound_mono al (self_le_ground g R))
   obtain ⟨R₂, e2⟩ : ∃ x, F (F R) = x := ⟨_, rfl⟩

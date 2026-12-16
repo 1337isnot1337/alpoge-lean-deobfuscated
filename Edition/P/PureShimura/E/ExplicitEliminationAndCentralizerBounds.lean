@@ -16,7 +16,7 @@ open MvPolynomial hiding funext
 open Transfer4 (Lower2)
 open W (reindexRat IsBoundedAlgebraic HasBoundedRepresentative)
 open scaleFactor5.SpecialPointStructure (basisChange_iff_entrywise)
-theorem exists_vanishing_polynomial {bound24 : ℕ} (hHundredLe11 : PureShimuraBounds2.ContainsSpecialLinear2 bound24) (hz : W.siegelKernelSpanBound) (e r w w' : ℕ) (hTLeL : PureShimuraBounds2.EffectiveStabilizerBounds.factorialStabilizerWitness e (e.factorial + 3 * e + 4)) (_ : r ≤ PureShimuraBounds2.A 1 bound24)
+theorem exists_vanishing_polynomial {bound24 : ℕ} (hHundredLe11 : PureShimuraBounds2.ScaleAtLeast65536 bound24) (hz : W.siegelKernelSpanBound) (e r w w' : ℕ) (hTLeL : PureShimuraBounds2.EffectiveStabilizerBounds.factorialStabilizerWitness e (e.factorial + 3 * e + 4)) (_ : r ≤ PureShimuraBounds2.A 1 bound24)
     (_ : w ≤ PureShimuraBounds2.A 1 bound24) (_ : w' ≤ bound24) : ∃ c : ℕ, (e ≤ bound24 → c ≤ PureShimuraBounds2.A 30 bound24) ∧ ∀ (A κ : Type) [Fintype κ] (𝓕 : ℕ → Set (A → ℂ)) (Z Ξ : Set A)
     (π : A → Fin (e + 1) → ℂ) (s : A → ℂ) (z u : A → κ → ℂ) (q : Fin (e + 1) → MvPolynomial κ ℤ) (T b : ℕ), Fintype.card κ = r → IsGradedFunctionAlgebra 𝓕 →
     IsIntegralZeroSet 𝓕 Z → extendedDegree 𝓕 Z e T → 0 < w' → (∀ i, (π · i) ∈ 𝓕 w') → s ∈ 𝓕 w → (∀ i, (z · i) ∈ 𝓕 w) → (∀ y, s y ≠ 0 → ∀ i, z y i = s y * u y i) →
@@ -169,7 +169,7 @@ theorem explicit_lie_center_height_bound {bound24 : ℕ} (lv : F.CanonicalHeight
   have g := FunctionalTranscendence.HasBoundedAnnihilatingPolynomial.isAut_of_mem_congruence hγ
   have o' := (PrimeFiltrationFamily.translateWitt lv map_arithmeticAction2 g o).1
   refine ((ha (D.lieCenter _) _ ((ha _ _ (LinearGroup.HeightBoundedSubspaces.mono (hReductionSpec P hP _ _ B hr o' (PrimeFiltrationFamily.projection_level_map_aut g de)).1 (Nat.mul_le_mul le_rfl
-    (Nat.pow_le_pow_left le 2)))).2 ⊥ (show (⊥ : ShiftedBaseIndex D.n) ≤ _ from bot_le)).2).1 _ (overflow_le_bucket_capacity D _ _ o').2.2.2.1).imp fun N h => ⟨h.1, ?_⟩
+    (Nat.pow_le_pow_left le 2)))).2 ⊥ (show (⊥ : RationalSubspace D.n) ≤ _ from bot_le)).2).1 _ (overflow_le_bucket_capacity D _ _ o').2.2.2.1).imp fun N h => ⟨h.1, ?_⟩
   have := PrimeFiltrationFamily.projection_level_map_aut (FunctionalTranscendence.HasBoundedAnnihilatingPolynomial.isAut_of_mem_congruence (inv_mem hγ)) h.2
   rwa [← lie_center_map_aut g, ← Submodule.map_comp, ← mulVecLin_mul, show castMap2 γ⁻¹ * castMap2 γ = 1 from (cast_integral_matrix_inv_products γ).2, mulVecLin_one,
     Submodule.map_id] at this

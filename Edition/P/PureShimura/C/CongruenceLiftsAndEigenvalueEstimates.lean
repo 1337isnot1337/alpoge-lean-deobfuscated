@@ -13,8 +13,8 @@ namespace PureShimura2.Lattice3.polynomialGrowthLiftSubring
 open Matrix PureShimura2.L PureShimura2.MatrixGroup PureShimura2.ModPFrobenius PureShimura2.Lattice3.Q PureShimura2.ModPFrobenius.IsIntegralAutomorph
 open PureShimura2.LinearGroup.SubmoduleModel (intMatrixToRat_mul intMatrixToRat_injective)
 open PureShimura2.LinearGroup (queryKey congr_refl2 sameValueAt_symm sameValueAt_trans sameValueAt_mul2 congr_iff_reduce_eq2 IsCoherentSeq)
-open PureShimura2.normProduct (Place2 IsBoundedIsogeny Eqv criterion_of_coordinate_denominators translateWitt ContainsSpecialLinear2)
-variable {D : Datum2} {p d n i : ℕ} {v : Place2 p} {V : ValuationSubring ℂ} {𝔱 : ShiftedBaseIndex D.n}
+open PureShimura2.normProduct (Place2 IsBoundedIsogeny Eqv criterion_of_coordinate_denominators translateWitt IsAdaptedSelfCentralizingSubspace)
+variable {D : Datum2} {p d n i : ℕ} {v : Place2 p} {V : ValuationSubring ℂ} {𝔱 : RationalSubspace D.n}
 
 theorem integral_of_monic_relation (hp : p.Prime) (v : Place2 p) {z : ℤ} (k : ℕ) : ∀ x : ℚ, p ^ k * x = z → (x : ℂ) ∈ v.V → ∃ y : ℤ, x = y := by
   induction k with
@@ -115,7 +115,7 @@ theorem sharedInterval_of_fixed_hom (fn : GaloisTransportOfHomomorphisms) (hp : 
     rw [Matrix.one_mul, Matrix.mul_one] at this
     exact Int.eq_zero_of_dvd_of_natAbs_lt_natAbs (this i j) (Nat.lt_succ_of_le (Nat.le_mul_of_pos_left _ hp.pos)))
   exact ⟨d, A, A, d0, a, a, l⟩
-theorem compatible_on_torus (t1 : StabilizerFixesCentralizerModLevel) {C : D.ThetaFamilyData} {σ c u} (b : ContainsSpecialLinear2 D c 𝔱) (n : C.GaloisCompatibleData σ c c u) : ∀ a ∈ 𝔱, LinearGroup.shareChannel u a a := fun a m => by
+theorem compatible_on_torus (t1 : StabilizerFixesCentralizerModLevel) {C : D.ThetaFamilyData} {σ c u} (b : IsAdaptedSelfCentralizingSubspace D c 𝔱) (n : C.GaloisCompatibleData σ c c u) : ∀ a ∈ 𝔱, LinearGroup.shareChannel u a a := fun a m => by
   have e : matrixCentralizer (fun i => (((∏ i, (a i).den : ℕ) : ℚ) * a i).num) = ((∏ i, (a i).den : ℕ) : ℚ) • a := funext fun i =>
     Rat.coe_int_num_of_den_eq_one (den_mul_eq_one_of_dvd (by simp) (Finset.dvd_prod_of_mem _ (Finset.mem_univ i)))
   refine ⟨_, _, _, Finset.prod_pos fun i _ => (a i).pos, e, e, fun N h i => t1 D C σ c u n _ ?_ N i h⟩

@@ -15,7 +15,7 @@ attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlg
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
 
 
-theorem exists_trace_solution_bounded_exp {R₀ : ℕ} (hR : GrowthBounds.ContainsSpecialLinear2 R₀) (hκ : Fintype.card ι ≤ R₀) : ∃ c : ℕ, c ≤ GrowthBounds.E 1 R₀ ∧ ∀ (r : ℕ) (b b' : Fin r → Matrix ι ι ℤ) (x : ℝ), r ≤ Fintype.card (ι × ι) → 2 ≤ x →
+theorem exists_trace_solution_bounded_exp {R₀ : ℕ} (hR : GrowthBounds.ScaleAtLeast65536 R₀) (hκ : Fintype.card ι ≤ R₀) : ∃ c : ℕ, c ≤ GrowthBounds.E 1 R₀ ∧ ∀ (r : ℕ) (b b' : Fin r → Matrix ι ι ℤ) (x : ℝ), r ≤ Fintype.card (ι × ι) → 2 ≤ x →
     (∀ k i j, |(b k i j : ℝ)| ≤ x) → (∀ k i j, |(b' k i j : ℝ)| ≤ x) →
     (∀ y, squareInterp b (Fintype.linearCombination ℤ b' y) = 0 → y = 0) →
     ∃ (D : ℤ) (F : (Fin r → ℤ) →ₗ[ℤ] Fin r → ℤ), D ≠ 0 ∧ |(D : ℝ)| ≤ x ^ c ∧

@@ -24,7 +24,7 @@ def unitMonomialSupport (χ : Finset (κ →₀ ℕ)) (V : ValuationSubring ℂ)
   ∃ c ∈ χ, ∀ i ∈ c.support, V.valuation 1 ≤ V.valuation (w i)
 theorem FieldInequalityAt.unitMonomialSupport_iff (h : FieldInequalityAt V a V' a') (χ : Finset (κ →₀ ℕ)) (k : κ → FiniteCoords.ι ℂ α) : unitMonomialSupport χ V (FiniteCoords.e a ∘ k) ↔ unitMonomialSupport χ V' (FiniteCoords.e a' ∘ k) :=
   (forall_congr' fun i => h (some (k i)) none).and (exists_congr fun _ => and_congr_right' (forall₂_congr fun i _ => h none (some (k i))))
-theorem translateWitt (b : ContainsSpecialLinear2 R) (c : lexKey ℂ α ≤ R) {G : α → Prop} (g : coeffBound2 R G) {Φ : ValuationSubring ℂ → α → Prop}
+theorem translateWitt (b : ScaleAtLeast65536 R) (c : lexKey ℂ α ≤ R) {G : α → Prop} (g : coeffBound2 R G) {Φ : ValuationSubring ℂ → α → Prop}
     (φ : ∀ V a V' a', FieldInequalityAt V a V' a' → Φ V a → Φ V' a') (h : ForAlmostAllPrimes fun _ V => ∀ a, G a → Φ V a) : Ab (A 2 R) fun _ V => ∀ a, G a → Φ V a := by
   have l := le_ack_iterate2 1 R
   have b' : 65536 ≤ R := b

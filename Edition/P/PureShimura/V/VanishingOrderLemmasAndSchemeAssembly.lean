@@ -121,7 +121,7 @@ theorem order_ideal_axioms_of_inputs (hc : Lie.Comparison2) (ce : Lie.PeriodDoma
   have hHolomorphic : D.IsHolomorphicAtIdentity hh := hFormSpec.1.1
   have hs : ∀ i, D.IsHolomorphicAtIdentity (s · i) := fun i => holomorphic_congr_on2 (polynomialGrowthFunctions (x i)).1 fun z hz => by
     rw [subst_computed_apply (x i) ⟨z, hz⟩, (hAuxBound i).1]; simp [hat]
-  let matrixAt : Vec2 D.n ℝ → Matrix (Fin (W.expTwoPiIDeriv D + 1)) (Fin (W.expTwoPiIDeriv D + 1)) ℂ := fun z =>
+  let matrixAt : Vec2 D.n ℝ → Matrix (Fin (W.domainComplexDimension D + 1)) (Fin (W.domainComplexDimension D + 1)) ℂ := fun z =>
     of fun j => Fin.cons (s z j) fun a => W.posDef_succ_smul_sub_of_form_le D (β a) (s · j) z
   have hW : ∀ y ∈ D.X, ContinuousWithinAt matrixAt D.X y := fun y hy => by
     refine continuousWithinAt_pi.2 fun j => continuousWithinAt_pi.2 fun l => ?_
@@ -153,7 +153,7 @@ theorem order_ideal_axioms_of_inputs (hc : Lie.Comparison2) (ce : Lie.PeriodDoma
       rw [order_congr_on (fun z _ => det_updateRow_eq_adjugate_sum (matrixAt z) _ i)]
       refine order_sum fun l => order_mul_continuous ?_
         (((continuous_apply l).comp (continuous_apply i) :
-          Continuous fun A : Matrix (Fin (W.expTwoPiIDeriv D + 1)) (Fin (W.expTwoPiIDeriv D + 1)) ℂ => A i l).continuousAt.comp_continuousWithinAt hadj)
+          Continuous fun A : Matrix (Fin (W.domainComplexDimension D + 1)) (Fin (W.domainComplexDimension D + 1)) ℂ => A i l).continuousAt.comp_continuousWithinAt hadj)
       refine Fin.cases ?_ (fun a => ?_) l
       · simp only [Fin.cons_zero]
         exact order_mul_continuous (order_of_order_succ ((key y (j + 1) r).1 hr1)) continuousWithinAt_const
@@ -185,7 +185,7 @@ theorem order_ideal_axioms_of_inputs (hc : Lie.Comparison2) (ce : Lie.PeriodDoma
       rw [order_congr_nhdsWithin ev]
       refine order_mul_continuous (order_sum fun i => order_mul_continuous (hUpdateRowRegular i) ?_) (hDetContinuousWithin.inv₀ hDetYNeZero)
       exact ((continuous_apply a.succ).comp (continuous_apply i) :
-        Continuous fun A : Matrix (Fin (W.expTwoPiIDeriv D + 1)) (Fin (W.expTwoPiIDeriv D + 1)) ℂ => A i a.succ).continuousAt.comp_continuousWithinAt (hW y y.2)
+        Continuous fun A : Matrix (Fin (W.domainComplexDimension D + 1)) (Fin (W.domainComplexDimension D + 1)) ℂ => A i a.succ).continuousAt.comp_continuousWithinAt (hW y y.2)
 
 theorem order_ideal_axioms_hold (S : Scheme2) : vanishingIdealCompatibility S :=
   order_ideal_axioms_of_inputs PureShimura2.L.cayley_param_bijection PureShimura2.L.lie_domain_chart_structure MixedShimura2.AnalyticUniformization.Q.analyticity_and_normal_sums

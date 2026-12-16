@@ -139,7 +139,7 @@ theorem exists_field_extension_good (f1 : ThetaMatrixArithmetic.pairedRowProduct
   have := congrArg φ hMulEq
   rw [map_mul, hBMem, mul_one] at this
   exact Set.mem_of_eq_of_mem ((congr_iff_reduce_eq2.1 (sameValueAt_of_pair c2 m0 (m ⟨σ, _⟩) w _ hStep16)).trans this.symm) (hComp10 a u1)
-variable {S} {U 𝔱 : ShiftedBaseIndex D.n} {t x δ} {E E' : ℕ}
+variable {S} {U 𝔱 : RationalSubspace D.n} {t x δ} {E E' : ℕ}
 theorem _root_.PureShimura2.GeometricPointStabilizers.DiagonalTorsion.le (h : DiagonalTorsion D y U t E x 𝔱 δ) (l : E ≤ E') : DiagonalTorsion D y U t E' x 𝔱 δ :=
   ⟨h.tor, ⟨h.reg.1, h.reg.2.1.imp fun _ u => ⟨u.1.trans l, u.2⟩, h.reg.2.2⟩, h.sub⟩
 theorem operatorModel_of_mem_centralizer (c : D.lieCenter 𝔱 = 𝔱) {z} (u : z ∈ project2 𝔱) : ∀ a ∈ 𝔱, IsKilledByAd D z a := fun a v =>
@@ -188,7 +188,7 @@ theorem galois_level_bound_of_inputs (f1 : ThetaMatrixArithmetic.pairedRowProduc
     have := Real.log_le_self (Nat.cast_nonneg d.natAbs)
     have := Real.log_le_self (Nat.cast_nonneg r)
     exact h.trans ((pow_le_pow_left₀ (by positivity) (by push_cast; linarith) auxBound).trans_eq (Nat.cast_pow _ _).symm)
-  have fx : ∀ {z} {V : ShiftedBaseIndex D.n} {σ u}, (∀ a ∈ V, IsKilledByAd D z a) → (S.C D).GaloisCompatibleData σ z z u → IsTrivialModOnSubspace V u := fun h m N p a v i =>
+  have fx : ∀ {z} {V : RationalSubspace D.n} {σ u}, (∀ a ∈ V, IsKilledByAd D z a) → (S.C D).GaloisCompatibleData σ z z u → IsTrivialModOnSubspace V u := fun h m N p a v i =>
     t1 D _ _ _ _ m a (h _ v) N i p
   have pair : ∀ W r : ℕ, X ≤ W → r ≤ W → 0 < r → 3 ∣ r → ∃ q N, q.Coprime r ∧ N + q ≤ W ^ c₃ ∧ HasIntegralScaling ψ q N := fun W r hWidthBound periodVector3 hRPos hThreeDvdR => by
     obtain ⟨cube_apply_eq_zero, hScaleLe4, hScaleSpec, hInitialBound⟩ := x0 W hWidthBound

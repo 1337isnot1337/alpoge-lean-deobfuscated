@@ -50,7 +50,7 @@ theorem hyperUltrafilter (o : Hypotheses) (a : Setup6.absoluteConstsBounded R₀
     cn := Reduction16.small_point_gap_and_counting3
     hbMem := Reduction16.reduction_from_subgroup_counting (estimates_upper_branch o) (bridge_orbit_aux_input o) (aux_final_consequence o) (Reduction16.reduction_from_matrix_bound (gamma_orbit_input o))
     ce := Reduction16.deltaBound_from_counting (estimates_upper_branch o) (bridge_orbit_aux_input o) }
-theorem ground_iterate_mono_count {h : ℕ} (b : ContainsSpecialLinear2 R) (e : h ≤ 99 := by decide) : letI := projectiveNumerator R; PortIndex (affineLineGrading h) R ≤ ack 8 R := by
+theorem ground_iterate_mono_count {h : ℕ} (b : ScaleAtLeast65536 R) (e : h ≤ 99 := by decide) : letI := projectiveNumerator R; PortIndex (affineLineGrading h) R ≤ ack 8 R := by
   letI := projectiveNumerator R
   have t : ∀ x, 2 ^ (x + 2) ≤ ack 3 x := fun x => by have := Nat.two_pow_pos x; rw [ack_three, pow_add, pow_add]; omega
   have a : ∀ k, PortIndex k R ≤ A (2 * k) R := fun k => by
@@ -63,7 +63,7 @@ theorem ground_iterate_mono_count {h : ℕ} (b : ContainsSpecialLinear2 R) (e : 
       exact ack_mono_right 6 (le_trans (by rw [pow_add]; unfold PortIndex at *; omega) ((t _).trans (ack_le_ack (by decide) i)))
   obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le' ((by decide : 1 ≤ 65536).trans b)
   have c : affineLineGrading h ≤ 2 ^ (r - 1) := ((Nat.pow_le_pow_left (show Nat.pow 10 100 ≤ 2 ^ 400 by decide) h).trans_eq (pow_mul 2 400 h).symm).trans
-    (Nat.pow_le_pow_right two_pos (by unfold ContainsSpecialLinear2 at b; omega))
+    (Nat.pow_le_pow_right two_pos (by unfold ScaleAtLeast65536 at b; omega))
   have d := @Nat.lt_two_pow_self r
   have f : 2 ^ (r - 1) ≤ 2 ^ r := Nat.pow_le_pow_right two_pos (r.sub_le 1)
   rw [ack_succ_succ 7]

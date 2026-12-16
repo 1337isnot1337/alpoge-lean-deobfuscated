@@ -96,8 +96,8 @@ theorem spanProductsNonzero_of_period_bound {e e' k : ℕ} (h : e' = e) (pt : Pe
       simp [hJNe5, hLeftFactorNeZero, hDenFactorNeZero, s0, hsNe3]) hK hQTwoPos4 (fun j f u => r1 j f (by rw [u, cons_ratio_eq_div s0]; field_simp; ring)) hμ x1 hExpBound27 (by
       rw [hf, mul_div_assoc, div_mul_eq_mul_div (_ * _), mul_assoc (_ / _), ← mul_pow, mul_assoc (J ^ w), mul_div_cancel₀ _ s0]) r2)
     (Set.mem_univ ()) (s' 0) (mul_div_cancel₀ _ (pow_ne_zero _ hsNe3)).symm fun j => by rw [cons_ratio_eq_div hsNe3, mul_div_cancel₀ _ hsNe3]
-variable {D D' : Datum2} {M M' M'' L Δ : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} {z' : Vec2 D'.n ℝ → Fin r' → ℂ} {β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ}
-  {β' : Fin (expTwoPiIDeriv D') → Vec2 D'.n ℂ} {lam scaleFactor19 : ℂ}
+variable {D D' : Datum2} {M M' M'' L Δ : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} {z' : Vec2 D'.n ℝ → Fin r' → ℂ} {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ}
+  {β' : Fin (domainComplexDimension D') → Vec2 D'.n ℂ} {lam scaleFactor19 : ℂ}
 theorem option_elim_holomorphic {κ : Type} {a} {s : _ → κ → ℂ} (h : D.IsHolomorphicAtIdentity a) (h' : ∀ j, D.IsHolomorphicAtIdentity (s · j)) (o : Option κ) : D.IsHolomorphicAtIdentity fun x => o.elim (a x) (s x) := by
   cases o
   exacts [h, h' _]
@@ -108,14 +108,14 @@ theorem holomorphic_sum {κ κ' : Type} {s : _ → κ → ℂ} {s' : _ → κ' �
 theorem option_elim_wronskian_holomorphic {cd} (lam : ℂ) (A) (c : complementDigitSum D β cd) (E : CoordinateRankEmbedding D M w z Δ) (o : Option (Fin r)) :
     D.IsHolomorphicAtIdentity fun x => o.elim (lam * local_constancy_of_analytic_ring D β (linearCoordinates z A) x ^ w) (z x) :=
   option_elim_holomorphic ((first_height_le_second_height D).mul_mem ((first_height_le_second_height D).algebraMap_mem lam) ((first_height_le_second_height D).pow_mem (c.wronskian_holomorphic fun j => (combination_homogeneous E A j).1.1) w)) (fun i => (E.coordForm i).1.1) o
-theorem wronskian_det_eq_derivation {s : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D + 1) → ℂ} {y} {ξ : Fin (expTwoPiIDeriv D) → Derivation ℚ ℂ ℂ} (h : ∀ a j, ξ a (s y j) = posDef_succ_smul_sub_of_form_le D (β a) (s · j) y) :
+theorem wronskian_det_eq_derivation {s : Vec2 D.n ℝ → Fin (domainComplexDimension D + 1) → ℂ} {y} {ξ : Fin (domainComplexDimension D) → Derivation ℚ ℂ ℂ} (h : ∀ a j, ξ a (s y j) = posDef_succ_smul_sub_of_form_le D (β a) (s · j) y) :
     dyadicScale (s y) (fun j a => ξ a (s y j)) = local_constancy_of_analytic_ring D β s y := congrArg (dyadicScale _) (funext₂ fun j a => h a j)
 theorem spanProductsNonzero_transfer {cd digitSum2 A A' q q' π J} (hxBound3 : derivationExtends) (c : complementDigitSum D β cd) (c' : complementDigitSum D' β' digitSum2) (E : CoordinateRankEmbedding D M w z Δ) (E' : CoordinateRankEmbedding D' M' w' z' Δ)
-    (pt : PeriodTranscendenceBound (expTwoPiIDeriv D) c₃) (cl : SchemeClass (expTwoPiIDeriv D) c₄) (rk : TaggedMatrixRank extraCoeff) (l : AuxiliaryChartPackage D w z (fun y => lam * local_constancy_of_analytic_ring D β (linearCoordinates z A) y ^ w) Q B A q d)
+    (pt : PeriodTranscendenceBound (domainComplexDimension D) c₃) (cl : SchemeClass (domainComplexDimension D) c₄) (rk : TaggedMatrixRank extraCoeff) (l : AuxiliaryChartPackage D w z (fun y => lam * local_constancy_of_analytic_ring D β (linearCoordinates z A) y ^ w) Q B A q d)
     (l' : AuxiliaryChartPackage D' w' z' (fun y => scaleFactor19 * local_constancy_of_analytic_ring D' β' (linearCoordinates z' A') y ^ w') Q' B A' q' d') (coordWeight : M * L ∣ M'') (hQTwoPos4 : 0 < Q₂)
     (exists_root2 : ∀ a y, D'.IsAutomorphicForm M'' (w' * w) a → zeroLocus4 D'.X (fun x (o : Option _) => o.elim (a x) (linearCoordinates z' A' x)) y → ∀ f, f = a y / linearCoordinates z' A' y 0 ^ w →
       IsIntegral (codeBit_closed (extendProfiles (linearCoordinates z' A' y))) f → firstRadius Q₂ (extendProfiles (linearCoordinates z' A' y)) f ∧ PortIndex w f (extendProfiles (linearCoordinates z' A' y)))
-    (hμ : μ = (ν * (Q + Q').factorial ^ (r' + 1)) ^ (expTwoPiIDeriv D * w)) (x1 : LogBound2 a₁ μ) (hExpBound27 : LogBound2 a₂ ((Q + Q' + (Q₂ + 2) ^ extraCoeff + 2) ^ (c₃ * w)))
+    (hμ : μ = (ν * (Q + Q').factorial ^ (r' + 1)) ^ (domainComplexDimension D * w)) (x1 : LogBound2 a₁ μ) (hExpBound27 : LogBound2 a₂ ((Q + Q' + (Q₂ + 2) ^ extraCoeff + 2) ^ (c₃ * w)))
     (T : shift_invariant_of_le D D' β β' π J L) (co : LocalPowers D'.X (fun y => z (π y)) z' ν) (i : Fin r) :
     IntegralBoundedRelation D'.X (w' * (a₁ + (B + a₂)) + w * B + c₄ * w + w * B) w
       (fun y => (μ * d) ^ w' * d' ^ w * (scaleFactor19 ^ w / lam ^ w' * (J y ^ w * z (π y) i) ^ w')) z' := by
@@ -169,7 +169,7 @@ theorem spanProductsTransfer_holds (model_chart_reduction_bridge_holds : ModelCh
     simp only [b1, b2, boundPolynomial]
     with_reducible_and_instances repeat' first | exact Place2.identity5 | exact Place2.const _ | apply Place2.add | apply Place2.mul | apply Place2.pow)) n
   refine ⟨c, fun D D' r r' M M' w w' z z' Δ β β' lam scaleFactor19 B L ν hn hn' hM hM' hZero hNonneg hNeTwo E E' la la' => ?_⟩
-  obtain ⟨h1, h2⟩ := hc (expTwoPiIDeriv D) (((Nat.div_le_self _ _).trans (Matrix.rank_le_width _)).trans hn)
+  obtain ⟨h1, h2⟩ := hc (domainComplexDimension D) (((Nat.div_le_self _ _).trans (Matrix.rank_le_width _)).trans hn)
   obtain ⟨Q, A, q, d, l⟩ := ignoreExtra D r M w z Δ hn hM E β lam B hZero (logBalancedWordCount_anti la (Nat.pow_le_pow_right (by omega) h1))
   obtain ⟨Q', A', q', d', l'⟩ := ignoreExtra D' r' M' w' z' Δ hn' hM' E' β' scaleFactor19 B hZero (logBalancedWordCount_anti la' (Nat.pow_le_pow_right (by omega) h1))
   obtain ⟨cd, k⟩ := ex model_chart_reduction_bridge_holds la.1
@@ -191,14 +191,14 @@ theorem spanProductsTransfer_holds (model_chart_reduction_bridge_holds : ModelCh
   have hWLeY := hCastLeY (le_self_add.trans E.pos.2.2.2.2)
   have hWPrimeLeY := hCastLeY (le_self_add.trans E'.pos.2.2.2.2)
   have hMulWLeMulY : ∀ a : ℕ, ((a * w : ℕ) : ℝ) ≤ a * Y := fun a => (Nat.cast_mul _ _).trans_le (mul_le_mul_of_nonneg_left hWLeY a.cast_nonneg)
-  have x1 : LogBound2 (b1 (expTwoPiIDeriv D) Y) _ := ((hLogBound.le (Nat.le_mul_of_pos_left ν hNonneg)).mul ((LogBound2.branchSelector hSumQLeDoubleY).pow ((Nat.cast_succ r').trans_le
+  have x1 : LogBound2 (b1 (domainComplexDimension D) Y) _ := ((hLogBound.le (Nat.le_mul_of_pos_left ν hNonneg)).mul ((LogBound2.branchSelector hSumQLeDoubleY).pow ((Nat.cast_succ r').trans_le
     (add_le_add_left (hCastLeY (le_add_self.trans E'.pos.2.2.2.2)) 1)))).pow (hMulWLeMulY _)
-  have hExpBound27 : LogBound2 (b2 c₂ (c₃ (expTwoPiIDeriv D)) extraCoeff Y) _ := ((LogBound2.of_dist_le2 hSumQLeDoubleY).add (((((LogBound2.of_dist_le2 y2).add ((LogBound2.of_dist_le2 (hCastLeY hM')).mul ((LogBound2.of_dist_le2 (hCastLeY hM)).mul
+  have hExpBound27 : LogBound2 (b2 c₂ (c₃ (domainComplexDimension D)) extraCoeff Y) _ := ((LogBound2.of_dist_le2 hSumQLeDoubleY).add (((((LogBound2.of_dist_le2 y2).add ((LogBound2.of_dist_le2 (hCastLeY hM')).mul ((LogBound2.of_dist_le2 (hCastLeY hM)).mul
     (hLogBound.le (Nat.le_mul_of_pos_right L hNeTwo))))).add (.of_dist_le2 hWLeY)).eq_zero_of_zsmul_eq_zero.pow le_rfl).eq_zero_of_zsmul_eq_zero.pow le_rfl)).eq_zero_of_zsmul_eq_zero.pow (hMulWLeMulY _)
   have hXNonneg := x1.1
   have hLeftNonneg := hExpBound27.1
   have hRightNonneg := hLogBound.1
-  have hAbsConstNonneg := abs_nonneg (c₄ (expTwoPiIDeriv D))
+  have hAbsConstNonneg := abs_nonneg (c₄ (domainComplexDimension D))
   refine ⟨_, ?_, CramerKernelSpan.mono (CramerKernelSpan.mul (CramerKernelSpan.pow (CramerKernelSpan.mul x1.gradingPoly l.d0.2.1) w') (CramerKernelSpan.pow l'.d0.2.1 w)) (.trans ?_ h2), fun π J T co i =>
     spanProductsNonzero_mono (spanProductsNonzero_transfer hxBound3 k k' E E' (pt _) (cl _) rk l l' (dvd_mul_left _ M') (Nat.pow_pos (Nat.succ_pos _)) (fun a y f v _ e => e ▸
       (exists_root2 D' r' M' w' z' Δ hn' hM' E' A' _ w a y l'.lin.1 (Nat.mul_pos E'.pos.2.1 (Nat.mul_pos E.pos.2.1 hNonneg)) (dvd_mul_right _ _) f v).2.2)

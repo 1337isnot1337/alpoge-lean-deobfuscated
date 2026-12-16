@@ -36,7 +36,7 @@ theorem derive_uniform_paired_subspace_bound (h : geomProduct S) (g : MonotoneWi
   obtain ⟨boundN, _, en⟩ : existsBounded (F^[2] R) _ := en D n _ (c.mono (le_ground_apply g R)) l
   obtain ⟨bound, _, is⟩ := existsBounded.up (is D R c) (iterate_le_iterate_of_le32 g R 1 2)
   have : n ≤ F^[2] R := l.trans (iterate_le_iterate_of_le32 g R 1 2)
-  have exists_model_with_given_periods : ContainsSpecialLinear2 (F^[2] R) := (hcLe2 c).1.trans (iterate_le_iterate_of_le32 g R 0 2)
+  have exists_model_with_given_periods : ScaleAtLeast65536 (F^[2] R) := (hcLe2 c).1.trans (iterate_le_iterate_of_le32 g R 0 2)
   have m := iterate_le_iterate_of_le32 g R 0 3
   exact existsBounded.intStep g 4 99 (h D U D' U' _ n boundN bound (exists_model_with_given_periods.trans (iterate_le_iterate_of_le32 g R 2 4)) en is (co _ (F^[3] R) m (st' (j := 9) g 2 3 (by repeat' first | exact standardProductBasis ‹_› | exact up ‹_› | exact constantLift exists_model_with_given_periods (by decide) | with_reducible first | apply Setup6.ad exists_model_with_given_periods | apply segmentProfile exists_model_with_given_periods | apply scale2 exists_model_with_given_periods | apply toPoint2 exists_model_with_given_periods)))
     (pl D D' U U' _ _ (c.mono m) (s.mono m) (s'.mono m) (st' (j := 9) g 2 3 (by repeat' first | exact standardProductBasis ‹_› | exact up ‹_› | exact constantLift exists_model_with_given_periods (by decide) | with_reducible first | apply Setup6.ad exists_model_with_given_periods | apply mu exists_model_with_given_periods | apply scale2 exists_model_with_given_periods | apply toPoint2 exists_model_with_given_periods))))
@@ -45,7 +45,7 @@ theorem derive_uniform_period_witness_bound (lv : PureShimura2.F.CanonicalHeight
   obtain ⟨ι, _, E, α, β, l, a, b⟩ := em D R s
   have m := iterate_le_iterate_of_le32 g R 1 2
   have m' := iterate_le_iterate_of_le32 g R 1 3
-  have exists_model_with_given_periods : ContainsSpecialLinear2 (F^[2] R) := s.1.trans (iterate_le_iterate_of_le32 g R 0 2)
+  have exists_model_with_given_periods : ScaleAtLeast65536 (F^[2] R) := s.1.trans (iterate_le_iterate_of_le32 g R 0 2)
   refine existsBounded.intStep g 4 99 (h D (F^[2] R) (F^[4] R) ι E α β (fun j => {W | LatticeExpressionJoinBound.boundedSubspaceWithPrime (F^[3] R) (E j) W}) exists_model_with_given_periods (iterate_le_iterate_of_le32 g R 2 4)
     (s.2.1.1.trans (iterate_le_iterate_of_le32 g R 0 2)) (l.trans m) (fun j => ?_) b)
   obtain ⟨a1, c, a2, a3, U₀, u, hJBound⟩ := a j

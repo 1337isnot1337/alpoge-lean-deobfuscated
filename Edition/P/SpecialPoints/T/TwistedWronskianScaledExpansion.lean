@@ -11,21 +11,21 @@ set_option autoImplicit false
 set_option synthInstance.maxSize 9999
 namespace PureShimuraBounds2.hBetaLe5.WronskianPowerBounds
 open PureShimura2 PureShimuraBounds2.K Matrix MvPolynomial Filter Topology hLtMulDivSucc.K
-open W (expTwoPiIDeriv reindexRat)
+open W (domainComplexDimension reindexRat)
 open Morphism3 (hom)
-variable {D : Datum2} {κ : Type} {M w r Z Δ d₀ : ℕ} {β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D) → ℂ} {y₀ : Vec2 D.n ℝ}
+variable {D : Datum2} {κ : Type} {M w r Z Δ d₀ : ℕ} {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (domainComplexDimension D) → ℂ} {y₀ : Vec2 D.n ℝ}
   {η : Vec2 D.n ℝ → Fin r → ℂ} {𝒞 : Vec2 D.n ℝ → Prop}
-theorem hasScaledHomogeneousExpansion_pow (c : complementDigitSum D β cd) (it : scaleFactor5.ChartAnalyticityLaws) (pr : hPowDiv2.QuotientGrowthBound) (z : ContainsSpecialLinear2 Z) (M0 : 0 < M) (hCubeMul : 3 ∣ M) (LaurentPoly : HasLocalProductExpansion.LaurentPoly D M η w) {α q δ} {k : ℂ} {j : ℕ}
+theorem hasScaledHomogeneousExpansion_pow (c : complementDigitSum D β cd) (it : scaleFactor5.ChartAnalyticityLaws) (pr : hPowDiv2.QuotientGrowthBound) (z : ScaleAtLeast65536 Z) (M0 : 0 < M) (hCubeMul : 3 ∣ M) (LaurentPoly : HasLocalProductExpansion.LaurentPoly D M η w) {α q δ} {k : ℂ} {j : ℕ}
     (h : WronskianPullbackConditions β α q δ) (q0 : 0 < q) (hK6 : k ≠ 0) (c₀ : 𝒞 y₀) (fx : reindexRat α y₀ = y₀) (li : ∀ u a, scaleFactor5.isChartAnalyticAt D u y₀ → u y₀ ≠ 0 →
-      (∀ᶠ x in 𝓝[D.X] y₀, u (reindexRat α x) = a * u x) → ∀ᶠ x in 𝓝[D.X] y₀, u x = u y₀) (I₀ : Fin (expTwoPiIDeriv D + 1) → Fin r)
-    (n₀ : W.local_constancy_of_analytic_ring D β (fun x => η x ∘ I₀) y₀ ≠ 0) (hd : d₀ = (expTwoPiIDeriv D + 1) * (Δ * (w * (expTwoPiIDeriv D + 1) + 1) ^ expTwoPiIDeriv D + 1)) (hj : j = w * (expTwoPiIDeriv D + 1) + 1)
-    (l : expTwoPiIDeriv D + 1 + 1 ≤ Z ∧ d₀ ≤ Z ∧ w ≤ Z) (l' : r ≤ Z ∧ j ≤ Z ∧ r ^ (expTwoPiIDeriv D + 1) ≤ Z)
-    (dim : ∀ k n (f : _ → Fin n → ℂ), (∀ i, D.IsAutomorphicForm (M * q) k (f · i)) → LinearIndependentCoords D f → n ≤ Δ * (k + 1) ^ expTwoPiIDeriv D)
+      (∀ᶠ x in 𝓝[D.X] y₀, u (reindexRat α x) = a * u x) → ∀ᶠ x in 𝓝[D.X] y₀, u x = u y₀) (I₀ : Fin (domainComplexDimension D + 1) → Fin r)
+    (n₀ : W.local_constancy_of_analytic_ring D β (fun x => η x ∘ I₀) y₀ ≠ 0) (hd : d₀ = (domainComplexDimension D + 1) * (Δ * (w * (domainComplexDimension D + 1) + 1) ^ domainComplexDimension D + 1)) (hj : j = w * (domainComplexDimension D + 1) + 1)
+    (l : domainComplexDimension D + 1 + 1 ≤ Z ∧ d₀ ≤ Z ∧ w ≤ Z) (l' : r ≤ Z ∧ j ≤ Z ∧ r ^ (domainComplexDimension D + 1) ≤ Z)
+    (dim : ∀ k n (f : _ → Fin n → ℂ), (∀ i, D.IsAutomorphicForm (M * q) k (f · i)) → LinearIndependentCoords D f → n ≤ Δ * (k + 1) ^ domainComplexDimension D)
     (s : ∀ k ≤ (r + r) * (w * d₀) + (w * j + w * j), ∀ u, D.IsAutomorphicForm (M * q) k u → (∀ y, 𝒞 y → u y = 0) → ∀ y ∈ D.X, u y = 0)
     (v : ∀ y, 𝒞 y → y ∈ D.X ∧ ∃ t : ℂ, t ≠ 0 ∧ (∀ i, flagWeightsSatisfy Z (t * η y i)) ∧ ∀ i, flagWeightsSatisfy Z (t * (k * (δ y ^ w * η (reindexRat α y) i)))) :
     HasScaledHomogeneousExpansion D (flagWeightsSatisfy (A 11 Z)) j η fun y I => W.local_constancy_of_analytic_ring D β (fun x => η x ∘ I) y ^ w := by
   obtain ⟨η', e'⟩ : ∃ η' : Vec2 D.n ℝ → Fin r → ℂ, ∀ y, η' y = fun i => k * δ y ^ w * η (reindexRat α y) i := ⟨_, fun _ => rfl⟩
-  obtain ⟨N, hN⟩ : ∃ N : (Fin (expTwoPiIDeriv D + 1) → Fin r) → Vec2 D.n ℝ → ℂ, ∀ I y, N I y = W.local_constancy_of_analytic_ring D β (fun x => η x ∘ I) y ^ w := ⟨_, fun _ _ => rfl⟩
+  obtain ⟨N, hN⟩ : ∃ N : (Fin (domainComplexDimension D + 1) → Fin r) → Vec2 D.n ℝ → ℂ, ∀ I y, N I y = W.local_constancy_of_analytic_ring D β (fun x => η x ∘ I) y ^ w := ⟨_, fun _ _ => rfl⟩
   obtain ⟨N', hN'⟩ : ∃ N' : Vec2 D.n ℝ → ℂ, ∀ y, N' y = W.local_constancy_of_analytic_ring D β (fun x => η' x ∘ I₀) y ^ w := ⟨_, fun _ => rfl⟩
   have hWeights := homogeneous_coefficients_coord LaurentPoly
   have f1 : ∀ i, D.IsAutomorphicForm (M * q) w (η · i) := fun i => homogeneous_of_dvd_level (hWeights i) (dvd_mul_right M q)
@@ -54,9 +54,9 @@ theorem hasScaledHomogeneousExpansion_pow (c : complementDigitSum D β cd) (it :
   have kl : ∀ H, D.IsAutomorphicForm (M * q) (w * j + w * j) H → (∀ y, 𝒞 y → G y ≠ 0 → H y = 0) → ∀ y ∈ D.X, H y = 0 := fun H a b =>
     (c.eq_zero_of_eventually_zero_convex g1.1.1 a.1.1 (s _ (Nat.add_le_add_right hgSpec _) _ (homogeneous_mul g1 a) fun y m =>
       mul_eq_zero.2 (or_iff_not_imp_left.2 (b y m)))).resolve_left fun u => hx1Eval (u x₁ x1)
-  obtain ⟨a, b, a1, a2, a3, hCombo⟩ : ∃ a b : {y // 𝒞 y} → Option (Fin (expTwoPiIDeriv D + 1) → Fin r) → ℂ, (∀ y o, flagWeightsSatisfy (A 7 Z) (a y o) ∧ flagWeightsSatisfy (A 7 Z) (b y o)) ∧
+  obtain ⟨a, b, a1, a2, a3, hCombo⟩ : ∃ a b : {y // 𝒞 y} → Option (Fin (domainComplexDimension D + 1) → Fin r) → ℂ, (∀ y o, flagWeightsSatisfy (A 7 Z) (a y o) ∧ flagWeightsSatisfy (A 7 Z) (b y o)) ∧
       (∀ y I, b y (some I) * N I y = a y (some I) * N I₀ y) ∧ (∀ y, b y none * N' y = a y none * N I₀ y) ∧ ∀ y o, G y.1 ≠ 0 → b y o ≠ 0 := by
-    choose a b a1 a2 a3 using fun (y : {y // 𝒞 y}) (o : Option (Fin (expTwoPiIDeriv D + 1) → Fin r)) => g2 y y.2 (o.elim (.inr ∘ I₀) (.inl ∘ ·))
+    choose a b a1 a2 a3 using fun (y : {y // 𝒞 y}) (o : Option (Fin (domainComplexDimension D + 1) → Fin r)) => g2 y y.2 (o.elim (.inr ∘ I₀) (.inl ∘ ·))
     exact ⟨a, b, a1, fun y I => by rw [hN, hN]; exact a2 y (some I), fun y => by rw [hN, hN']; exact a2 y none, a3⟩
   choose P p1 p2 using fun I => (LaurentPoly.2 j _).1 (hNHomog I)
   have hModel := hBetaLe5.le_ack_iterate2 7 Z

@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hPowDiv2.J
 open Matrix Complex Filter Topology Metric HermitianTransfer.B PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.LinearGroup.Ab PureShimura2.heightSubmodule.P
-open PureShimura2.W (posDef_succ_smul_sub_of_form_le expTwoPiIDeriv Int IsNondegenerate2 isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData ExpansionTermIndex CoordinateRankEmbedding norm2 IsReduced2 approxClosure IsTrivialOn isLieEmbeddingWithBasepoint IsGenericPair reindexRat realSquareMatrix hasBoundedDenominator)
+open PureShimura2.W (posDef_succ_smul_sub_of_form_le domainComplexDimension Int IsNondegenerate2 isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData ExpansionTermIndex CoordinateRankEmbedding norm2 IsReduced2 approxClosure IsTrivialOn isLieEmbeddingWithBasepoint IsGenericPair reindexRat realSquareMatrix hasBoundedDenominator)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 open PureShimura2.LinearGroup.FunctionalRelations (aevalTower_aeval_scaled eval_mvPolynomial_mem)
 open PureShimura2.N.ComplexStructureProjections (analyticAtSubalgebra)
@@ -35,7 +35,7 @@ theorem grading_rep (lv : F.CanonicalHeights2) (p : 0 < M) : GradingRep D (D.lev
   refine ⟨inf_le_right, Nat.card_pos, (Nat.card_le_card_of_injective (β := Fin D.n → Fin D.n → ZMod M) (fun g => g.1.1)
     fun _ _ h => Subtype.ext (Units.ext h)).trans_eq ?_⟩
   simp [← pow_mul, sq]
-theorem hundred_le_lam {D₀ : Datum2} {ι N X} (h : ContainsSpecialLinear2 D₀) (b : AdmissibleExtension D₀ D ι N X) : ContainsSpecialLinear2 D := by
+theorem hundred_le_lam {D₀ : Datum2} {ι N X} (h : HasNonscalarAdjointCommutant D₀) (b : AdmissibleExtension D₀ D ι N X) : HasNonscalarAdjointCommutant D := by
   by_contra H
   obtain ⟨ω, a, q⟩ := h
   obtain ⟨l, hl⟩ := ι.mulVecLin.exists_leftInverse_of_injective (Submodule.finrank_eq_zero.1 (by
@@ -107,10 +107,10 @@ theorem norm_pow_small_off_compact (cn : ProjectiveThetaImageInvariance) {ζ : V
   refine le_of_mul_le_mul_right (h1.trans ?_) (by positivity)
   rw [mul_assoc, ← mul_pow, ← div_le_iff₀' p]
   linarith
-theorem dim_eq_chart_dim (ch : N.BoundedFrobeniusPrime) (overflow_le_bucket_capacity : F.SpecialLieStructure) (c : ThetaCoordinateChange D) : expTwoPiIDeriv D = c.N := by
+theorem dim_eq_chart_dim (ch : N.BoundedFrobeniusPrime) (overflow_le_bucket_capacity : F.SpecialLieStructure) (c : ThetaCoordinateChange D) : domainComplexDimension D = c.N := by
   rw [← FinitelyGeneratedOfDegree2.periodModel_top_basepoint_eq ch overflow_le_bucket_capacity c, Datum2.hFinMod, FinitelyGeneratedOfDegree2.mem_realSpan_top, top_inf_eq]; rfl
 theorem exists_integral_generating_sections (lv : F.CanonicalHeights2) (fs : hDivMulLe.LinearProjectiveEmbedding) (p : 0 < M) (d : 3 ∣ M) (w0 : 0 < w) {r : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} (a : ∀ i, D.IsAutomorphicForm M w (z · i))
-    (b : ∀ k f, D.IsAutomorphicForm M (w * k) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖z y‖ ^ k) : ∃ s : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D + 1) → ℂ,
+    (b : ∀ k f, D.IsAutomorphicForm M (w * k) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖z y‖ ^ k) : ∃ s : Vec2 D.n ℝ → Fin (domainComplexDimension D + 1) → ℂ,
       (∀ i, D.IsAutomorphicForm M w (s · i)) ∧ IsNondegenerate2 D.X s ∧ (∀ Γ Y k f, GradingRep D Γ Y → coefficientSpace D Γ 1 (w * k) f → Int D.X Set.univ k f s) ∧
         ∀ M' k f, 0 < M' → D.IsAutomorphicForm M' (w * k) f → Int D.X Set.univ k f s := by
   obtain ⟨A, h1, h2⟩ := fs D M w r z p d w0 a b
@@ -191,7 +191,7 @@ theorem copyIndex (ch : N.BoundedFrobeniusPrime) (hc : Lie.Comparison2) (ce : Li
       exact Finset.sum_eq_zero fun i _ => by rw [← Finset.mul_sum, ← mul_add, q, mul_zero]
     have u0 : u 0 = 0 := by simpa using k _ one
     refine funext (Fin.cases u0 (Fintype.linearIndependent_iff.1 b.1 _ ?_))
-    have : ∑ p : Fin (expTwoPiIDeriv D), u p.succ • v p = 0 := funext fun i => by
+    have : ∑ p : Fin (domainComplexDimension D), u p.succ • v p = 0 := funext fun i => by
       have e : ∀ x ∈ c.Ω, c.cd (c.pt x) i = x i := fun x h => congrFun (c.bij.1 x h).2 i
       have := k (c.cd · i) ((holomorphic_iff_chart c).2 ((differentiable_apply i).differentiableOn.congr e))
       rw [((hasFDerivAt_apply i _).congr_of_eventuallyEq (f₁ := fun v => c.cd (c.pt v) i) (o.mono e)).fderiv] at this

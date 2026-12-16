@@ -14,14 +14,14 @@ open Siegel2.AnalyticUniformization (Point3 sym ParameterFiberPair StepFiber IsE
 open Siegel2.FrobeniusProjectiveFiltration (integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel SeparatedByPoints IsSaturated2 diagonalEqualizer HasPermutationExpansion)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
-def SmallRelationTransfer : Prop := ∀ m : ℕ, ∀ R₀ : ℕ, GrowthBounds.ContainsSpecialLinear2 R₀ → m ≤ R₀ → ∃ c : ℕ, c ≤ GrowthBounds.E 1 R₀ ∧
+def SmallRelationTransfer : Prop := ∀ m : ℕ, ∀ R₀ : ℕ, GrowthBounds.ScaleAtLeast65536 R₀ → m ≤ R₀ → ∃ c : ℕ, c ≤ GrowthBounds.E 1 R₀ ∧
   ∀ (σ : Type) [Fintype σ] (L : Type) [Field L] [CharZero L] [IsAlgClosed L] (S : Fin m → ℂ) (X Y Z : ℕ) (T : σ → L) ξ ev N,
   ImportedModel S X Z T ξ ev N → 2 ≤ Y → X ≤ Y → Y ^ c ≤ Z → ∀ f : MvPolynomial (Fin m) ℤ, HasPermutationExpansion f Y (2 ^ Y) →
     MvPolynomial.aeval S f = 0 → MvPolynomial.aeval ξ f = 0
-def IndexRelationTransfer : Prop := ∀ g M m : ℕ, ∀ R₀ : ℕ, GrowthBounds.ContainsSpecialLinear2 R₀ → g ≤ R₀ → M ^ (2 * g) ≤ R₀ → m ≤ R₀ → ∃ c : ℕ, c ≤ GrowthBounds.E 2 R₀ ∧
+def IndexRelationTransfer : Prop := ∀ g M m : ℕ, ∀ R₀ : ℕ, GrowthBounds.ScaleAtLeast65536 R₀ → g ≤ R₀ → M ^ (2 * g) ≤ R₀ → m ≤ R₀ → ∃ c : ℕ, c ≤ GrowthBounds.E 2 R₀ ∧
   ∀ (σ : Type) [Fintype σ] (L : Type) [Field L] [CharZero L] [IsAlgClosed L] (S : Fin m → ℂ) (X Z : ℕ) (T : σ → L) ξ ev N
   (I : BoundedIndexData g M m) t, ImportedModel S X Z T ξ ev N → 2 ≤ X → X ^ c ≤ Z → Is I X S t → Is I X ξ t
-def BoundedDefiningPolynomialsExist : Prop := ∀ n q : ℕ, ∀ R₀ : ℕ, GrowthBounds.ContainsSpecialLinear2 R₀ → n ≤ R₀ → q ≤ R₀ → ∃ c : ℕ, c ≤ GrowthBounds.E 1 R₀ ∧
+def BoundedDefiningPolynomialsExist : Prop := ∀ n q : ℕ, ∀ R₀ : ℕ, GrowthBounds.ScaleAtLeast65536 R₀ → n ≤ R₀ → q ≤ R₀ → ∃ c : ℕ, c ≤ GrowthBounds.E 1 R₀ ∧
   ∀ (L : Type) [Field L] [CharZero L] [IsAlgClosed L] (T : Fin (n + 1) → L), IsTranscendenceBasis ℚ T →
   ∀ (κ : Type) [Fintype κ] (b : κ → L) (N : κ → ℕ) (e : κ → ℕ) (Y : ℕ), Fintype.card κ ≤ q → 2 ≤ Y →
   (∀ k, 0 < N k ∧ diagonalEqualizer T (N k * T 0 ^ e k * b k) Y (2 ^ Y) ∧ FrobeniusProjectiveFiltration.indexWeight T (b k) ≤ Y) →
@@ -30,20 +30,20 @@ def BoundedDefiningPolynomialsExist : Prop := ∀ n q : ℕ, ∀ R₀ : ℕ, Gro
     (∀ (φ : integralClosureSubring T →+* ℂ) k (y : ℂ), N k * val φ (T 0) ^ e k * y = val φ (N k * T 0 ^ e k * b k) →
       AnalyticUniformization.polyEvalAt (Q.P k) (netParams fun i => val φ (T i)) y = 0) ∧
     ∀ (σ : L ≃ₐ[baseKernel T] L) k, σ (b k) ≠ b k → ∃ x ∈ integralClosureSubring T, ∃ i : ℕ, (σ (b k) - b k) * x = (T 0 * intPolyEval T J) ^ i
-def DiagonalRestrictionPointExists : Prop := ∀ g M m n, logT g M → ∀ R₀ : ℕ, GrowthBounds.ContainsSpecialLinear2 R₀ → GrowthBounds.HeightAlternativeHypotheses g M R₀ → m ≤ R₀ → n ≤ R₀ → ∃ c : ℕ, c ≤ GrowthBounds.E 4 R₀ ∧
+def DiagonalRestrictionPointExists : Prop := ∀ g M m n, logT g M → ∀ R₀ : ℕ, GrowthBounds.ScaleAtLeast65536 R₀ → GrowthBounds.HeightAlternativeHypotheses g M R₀ → m ≤ R₀ → n ≤ R₀ → ∃ c : ℕ, c ≤ GrowthBounds.E 4 R₀ ∧
   ∀ (L : Type) [Field L] [CharZero L] [IsAlgClosed L] (I : BoundedIndexData g M m) c₀ t τ τ' S X Z
   (T : Fin (n + 1) → L) ξ ev N, GaussianFiltrationData I c₀ t τ τ' S X Z T ξ ev N → X ^ c ≤ Z → ∃ J 𝒮 Γ ρ,
     RestrictsWithDiagonal I c₀ T ξ (X ^ c) J 𝒮 Γ ρ ∧ ∃ p ∈ 𝒮, p.1 = netParams (fun i => val ev (T i)) ∧ zilber_pink_main p.2 = τ ∧ special_closure_of_analytic_curve p.2 = τ' ∧ p.2.2 = S
-def LiftedSourceBounds : Prop := ∀ g M m n, logT g M → ∀ R₀ : ℕ, GrowthBounds.ContainsSpecialLinear2 R₀ → GrowthBounds.HeightAlternativeHypotheses g M R₀ → m ≤ R₀ → n ≤ R₀ → ∃ c : ℕ, c ≤ GrowthBounds.E 5 R₀ ∧
+def LiftedSourceBounds : Prop := ∀ g M m n, logT g M → ∀ R₀ : ℕ, GrowthBounds.ScaleAtLeast65536 R₀ → GrowthBounds.HeightAlternativeHypotheses g M R₀ → m ≤ R₀ → n ≤ R₀ → ∃ c : ℕ, c ≤ GrowthBounds.E 5 R₀ ∧
   ∀ (L : Type) [Field L] [CharZero L] [IsAlgClosed L] (I : BoundedIndexData g M m) c₀ S X Z (T : Fin (n + 1) → L) ξ ev N Y J 𝒮 Γ ρ,
   ImportedModel (F := ℂ) S X Z T ξ ev N → 2 ≤ X → X ≤ Y → RestrictsWithDiagonal I c₀ T ξ Y J 𝒮 Γ ρ → HasSubalgebraBound c Y 𝒮
-def GeneralPositionBoundedGenerators : Prop := ∀ g M m n, 16 ∣ M → 0 < M → ∀ R₀ : ℕ, GrowthBounds.ContainsSpecialLinear2 R₀ → g ≤ R₀ → M ≤ R₀ → m ≤ R₀ → n ≤ R₀ → ∃ c : ℕ, c ≤ GrowthBounds.E 1 R₀ ∧
+def GeneralPositionBoundedGenerators : Prop := ∀ g M m n, 16 ∣ M → 0 < M → ∀ R₀ : ℕ, GrowthBounds.ScaleAtLeast65536 R₀ → g ≤ R₀ → M ≤ R₀ → m ≤ R₀ → n ≤ R₀ → ∃ c : ℕ, c ≤ GrowthBounds.E 1 R₀ ∧
   ∀ (L : Type) [Field L] [CharZero L] [IsAlgClosed L] (I : BoundedIndexData g M m) c₀ S X Z (T : Fin (n + 1) → L) ξ ev N
   (l : ℕ) (G : GeneralPosition2 g L), ImportedModel (F := ℂ) S X Z T ξ ev N → 2 ≤ X → Odd l → G.withinBounds I c₀ l ξ →
   (∀ k, G.ζ k ∈ integralHull T) ∧ (∀ a, 2 ^ g * N * G.U a ∈ integralHull T ∧ 2 ^ g * N * G.U' a ∈ integralHull T) ∧
   ∃ (κ : Type) (_ : Fintype κ) (x : κ → L), Fintype.card κ ≤ (X + l) ^ c ∧
     G.K T ξ = IntermediateField.adjoin (baseKernel T) (Set.range x) ∧ ∀ i, diagonalEqualizer T (x i) (X ^ c) (2 ^ X ^ c)
-def FiniteDegreeBound : Prop := ∀ g M m n, logT g M → ∀ R₀ : ℕ, GrowthBounds.ContainsSpecialLinear2 R₀ → GrowthBounds.HeightAlternativeHypotheses g M R₀ → m ≤ R₀ → n ≤ R₀ → ∃ c : ℕ, c ≤ GrowthBounds.E 1 R₀ ∧
+def FiniteDegreeBound : Prop := ∀ g M m n, logT g M → ∀ R₀ : ℕ, GrowthBounds.ScaleAtLeast65536 R₀ → GrowthBounds.HeightAlternativeHypotheses g M R₀ → m ≤ R₀ → n ≤ R₀ → ∃ c : ℕ, c ≤ GrowthBounds.E 1 R₀ ∧
   ∀ (L : Type) [Field L] [CharZero L] [IsAlgClosed L] (I : BoundedIndexData g M m) c₀ S X Z (T : Fin (n + 1) → L) ξ ev N
   (l : ℕ) (G : GeneralPosition2 g L), ImportedModel (F := ℂ) S X Z T ξ ev N → 2 ≤ X → 0 < l → G.withinBounds I c₀ l ξ →
   FiniteDimensional (baseKernel T) (G.K T ξ) ∧ Module.finrank (baseKernel T) (G.K T ξ) ≤ (X + l) ^ c

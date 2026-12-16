@@ -17,12 +17,12 @@ set_option linter.all false
 noncomputable section
 namespace PureShimura2.Lattice3.GoodParams
 open Matrix PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.ModPFrobenius
-open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted queryKey criterion_of_coordinate_denominators translateWitt affineLineGrading coprimeLevelSet ContainsSpecialLinear2 inSomeLocalChart)
+open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted queryKey criterion_of_coordinate_denominators translateWitt affineLineGrading coprimeLevelSet IsAdaptedSelfCentralizingSubspace inSomeLocalChart)
 open LinearGroup (congr_refl2 sameValueAt_of_dvd)
 open LatticeModel.K (absoluteHeight_iff admissible_mul_inv admissible_inv_mul admissible_inv isogeny_trans admissible_one2 mem_principalCongruence_iff roundedWeight_le_scaled)
 variable {D : Datum2} {d M N p j r : ℕ} {α β : SquareMatrix D.n ℚ} {γ : IntGL D.n} {v : Place2 p}
   {T : AuxiliaryBounds} {o : TorsionExponents T D} {m : T.termModel} {C : D.ThetaFamilyData} {g η : T.G} {A : Subgroup T.G}
-theorem bounded_integral_preservation_quantitative {ℱ : ℕ → ℕ} (hRelation32 : PureShimuraBounds2.MonotoneWithAckermannLowerBound ℱ) (progression2 : PureShimuraBounds2.M.BoundedWeightEigenbasis ℱ) {c : Vec2 D.n ℝ} {𝔱 : ShiftedBaseIndex D.n} {R} (z₀ : PureShimuraBounds2.M.AdmissibleData3 D c 𝔱 R) :
+theorem bounded_integral_preservation_quantitative {ℱ : ℕ → ℕ} (hRelation32 : PureShimuraBounds2.MonotoneWithAckermannLowerBound ℱ) (progression2 : PureShimuraBounds2.M.BoundedWeightEigenbasis ℱ) {c : Vec2 D.n ℝ} {𝔱 : RationalSubspace D.n} {R} (z₀ : PureShimuraBounds2.M.AdmissibleData3 D c 𝔱 R) :
     PureShimuraBounds2.M.setB (ℱ (ℱ R)) fun _ v => ∀ δ, IsPrimrecBoundedIndex v c 𝔱 δ → PreservesIntegralCutOut v.V δ ∧ PreservesIntegralCutOut v.V δ⁻¹ := by
   obtain ⟨e, hProg, he⟩ := progression2 D c 𝔱 R z₀
   have al := fun i j => PureShimuraBounds2.M.is_algebraic_of_bounded (hProg i j)
@@ -139,7 +139,7 @@ end PureShimura2.Lattice3.GoodParams
 namespace PureShimura2.Lattice3.Reduction25
 open Matrix MvPowerSeries PureShimura2.MatrixGroup PureShimura2.ModPFrobenius
 open PureShimura2.MatrixGroup.AuxiliaryBounds hiding X ext
-open normProduct (Place2 IsBoundedIsogeny Eqv isAdaptedTripleBlock ContainsSpecialLinear2 queryKey criterion_of_coordinate_denominators translateWitt coprimeLevelSet inSomeLocalChart LocalAlgebraicChart Control UniformResiduesBelowDepth ResidueProductClosure commonUnitTranslate)
+open normProduct (Place2 IsBoundedIsogeny Eqv isAdaptedTripleBlock IsAdaptedSelfCentralizingSubspace queryKey criterion_of_coordinate_denominators translateWitt coprimeLevelSet inSomeLocalChart LocalAlgebraicChart Control UniformResiduesBelowDepth ResidueProductClosure commonUnitTranslate)
 variable {D : Datum2} {C : D.ThetaFamilyData} {T : AuxiliaryBounds} {o : TorsionExponents T D} {m : T.termModel} {p j j' : ℕ} {A Δ : Subgroup T.G} {x : T.X} {v : Place2 p} {y : Vec2 D.n ℝ}
   {f f' : T.R}
 theorem prime_power_similitude_quantitative {ℱ : ℕ → ℕ} {S : Scheme2} (hRelation32 : PureShimuraBounds2.MonotoneWithAckermannLowerBound ℱ) (coprime_similitude_spec_holds : PureShimuraBounds2.M.CoprimeSimilitudeZpowersSpec ℱ S) (al : PureShimuraBounds2.M.GoodReductionAndHeckeBounds ℱ S) {M R r} (z₀ : PureShimuraBounds2.M.Z S R o C M m) (hr : r.Prime) (l : r ≤ R) :
@@ -217,7 +217,7 @@ end PureShimura2.Lattice3.Reduction25
 namespace PureShimura2.keyEstimate.Assembly3
 open Matrix PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.ModPFrobenius PureShimura2.Lattice3 PureShimura2.Lattice3.Reduction25
 open normProduct (Place2 IsBoundedIsogeny DiagonalTorsion coprimeLevelSet inSomeLocalChart)
-variable {D : Datum2} {p M N : ℕ} {v : Place2 p} {V : ValuationSubring ℂ} {T : AuxiliaryBounds} {m : T.termModel} {𝔱 : ShiftedBaseIndex D.n}
+variable {D : Datum2} {p M N : ℕ} {v : Place2 p} {V : ValuationSubring ℂ} {T : AuxiliaryBounds} {m : T.termModel} {𝔱 : RationalSubspace D.n}
 theorem reduction_statement_quantitative {ℱ : ℕ → ℕ} {S : Scheme2} (hRelation32 : PureShimuraBounds2.MonotoneWithAckermannLowerBound ℱ) (ta : torus_fixed_point_tangent_eigenvalues) (div : valuationTransfer) (den : ThetaHeightBoundOfGeneratingSet) (pairModel_property : Lattice3.isBoundedMeasurable2.KummerInertiaRootGeneration) (slotLabels : PureShimuraBounds2.M.DiagonalAbsoluteValueEstimates ℱ S) (nb : PureShimuraBounds2.M.RepSubgroupConjAndIndex ℱ) (tor : PureShimuraBounds2.M.ConditionalRationalTorsionBound ℱ)
     (gp : PureShimuraBounds2.M.QuadraticFieldExtensionBound ℱ S) (coprime_similitude_spec_holds : PureShimuraBounds2.M.CoprimeSimilitudeZpowersSpec ℱ S) (model_chart_reduction_bridge_holds : PureShimuraBounds2.M.ModelChartReductionBridge ℱ S) : PureShimuraBounds2.M.DynamicalSetting2 (PureShimuraBounds2.hxPolar ℱ) S := by
   intro D 𝔱 ρ C M T o m R hRParam z₀
@@ -273,7 +273,7 @@ theorem reduction_statement_quantitative {ℱ : ℕ → ℕ} {S : Scheme2} (hRel
 end PureShimura2.keyEstimate.Assembly3
 namespace PureShimura2.Lattice3
 open Matrix MvPowerSeries PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.ModPFrobenius
-open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion isAdaptedTripleBlock ContainsSpecialLinear2 queryKey criterion_of_coordinate_denominators translateWitt affineLineGrading coprimeLevelSet inSomeLocalChart LocalAlgebraicChart SubFamily Control UniformResiduesBelowDepth IsFixedByInertia ShiftChainCondition SubFamilyIsogenyCompatible ResidueProductClosure commonUnitTranslate ReductionSplitData)
+open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted DiagonalTorsion isAdaptedTripleBlock IsAdaptedSelfCentralizingSubspace queryKey criterion_of_coordinate_denominators translateWitt affineLineGrading coprimeLevelSet inSomeLocalChart LocalAlgebraicChart SubFamily Control UniformResiduesBelowDepth IsFixedByInertia ShiftChainCondition SubFamilyIsogenyCompatible ResidueProductClosure commonUnitTranslate ReductionSplitData)
 theorem level_subgroup_etale_reduction_quantitative {ℱ : ℕ → ℕ} {S : Scheme2} (hRelation32 : PureShimuraBounds2.MonotoneWithAckermannLowerBound ℱ) (hGround7 : GoodPointStatement) (hRA : hasFamilySizeWithAdvice) (eigenbasis : BoundedWeightEigenbasis) (hT1Mem : DiagonalTorsionMultiplicative) (hTorsionBound : PureShimuraBounds2.M.ConditionalRationalTorsionBound ℱ) (hTransfer10 : PureShimuraBounds2.M.LocalFrobLiftFromOrbit ℱ S) (hBridge4 : PureShimuraBounds2.M.ModelChartReductionBridge ℱ S)
     (hIndepBound : PureShimuraBounds2.M.UnramifiedAndSplitPrimeBound ℱ) (hLevel22 : PureShimuraBounds2.M.CongruenceSubgroupLevelData ℱ S) (hSourceIndex : PureShimuraBounds2.M.GeneralFrobAndReductionSpec ℱ S) (hSplitInput : PureShimuraBounds2.M.GeneralPrimePowerOrbit ℱ S) : PureShimuraBounds2.M.LevelSubgroupEtaleReduction (PureShimuraBounds2.hxPolar ℱ) S := by
   intro D c 𝔱 M T o m R hData17 z₀
@@ -300,7 +300,7 @@ theorem level_subgroup_etale_reduction_quantitative {ℱ : ℕ → ℕ} {S : Sch
 end PureShimura2.Lattice3
 namespace PureShimura2.Lattice3
 open Matrix PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.ModPFrobenius
-open normProduct (Place2 IsBoundedIsogeny Eqv DiagonalTorsion ContainsSpecialLinear2 queryKey translateWitt inSomeLocalChart)
+open normProduct (Place2 IsBoundedIsogeny Eqv DiagonalTorsion IsAdaptedSelfCentralizingSubspace queryKey translateWitt inSomeLocalChart)
 theorem combined_reduction_quantitative {ℱ : ℕ → ℕ} {S : Scheme2} (hRelation32 : PureShimuraBounds2.MonotoneWithAckermannLowerBound ℱ) (hGround7 : GoodPointStatement) (hAdvice : EtaleChartUpwardClosed) (al : PureShimuraBounds2.M.GoodReductionAndHeckeBounds ℱ S) (hTransfer10 : PureShimuraBounds2.M.LocalFrobLiftFromOrbit ℱ S) (hBridge4 : PureShimuraBounds2.M.ModelChartReductionBridge ℱ S) (hIndepBound : PureShimuraBounds2.M.UnramifiedAndSplitPrimeBound ℱ)
     (hLevel22 : PureShimuraBounds2.M.CongruenceSubgroupLevelData ℱ S) (hSourceIndex : PureShimuraBounds2.M.GeneralFrobAndReductionSpec ℱ S) (hKInput : PureShimuraBounds2.M.CoprimeSimilitudeZpowersSpec ℱ S) (hSplitInput : PureShimuraBounds2.M.GeneralPrimePowerOrbit ℱ S) (hExtraInput : PureShimuraBounds2.M.LevelSubgroupEtaleReduction ℱ S) (hFiltration7 : PureShimuraBounds2.M.NestedSplitFrobSimilitude ℱ S) : PureShimuraBounds2.M.ExistsSplitFrobModelLift (PureShimuraBounds2.hxPolar ℱ) S := by
   intro D 𝔱 T o m x R hData17 z₀ xs m₀ hm₀ hM0Spec

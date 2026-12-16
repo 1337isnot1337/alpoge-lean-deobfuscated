@@ -71,7 +71,7 @@ theorem exists_bounded_extension_datum (hc : Comparison2) (m0 : Lie.boundedWeigh
   rintro _ ⟨ω, s, v, rfl⟩
   exact ⟨ω, s, _, ⟨v, rfl⟩, rfl⟩
 theorem exists_bounded_product_embedding (pairing5 : BoundedProductDatum F) {m : ℕ} {B H : Fin m → Datum2} {ρ : ∀ j, Matrix (Fin (B j).n) (Fin D.n) ℚ} {α : ∀ j, Matrix (Fin (H j).n) (Fin (B j).n) ℚ}
-    (b : ContainsSpecialLinear2 R) (l : m ≤ R) (h : ∀ j, D.Hom (B j) (ρ j)) (k : ∀ x, (∀ j, ρ j *ᵥ x = 0) → ∀ y ∈ D.X, ad D.L ℝ y *ᵥ countable_algebraicClosure_rat x = 0)
+    (b : ScaleAtLeast65536 R) (l : m ≤ R) (h : ∀ j, D.Hom (B j) (ρ j)) (k : ∀ x, (∀ j, ρ j *ᵥ x = 0) → ∀ y ∈ D.X, ad D.L ℝ y *ᵥ countable_algebraicClosure_rat x = 0)
     (a : ∀ j, HasCompatibleGaloisLift (B j) (H j) (α j) 0) (s : ∀ j, isBoundedDatum (H j) R ∧ (B j).n ≤ R ∧ ReducedFourVertexData R (α j) ∧ ReducedFourVertexData R (ρ j)) : ∃ D' ι π γ, IsDirectSumDecomposition D' H ι π ∧
       isBoundedDatum D' (F^[3] R) ∧ (∀ j, ReducedFourVertexData (F^[3] R) (π j) ∧ π j * γ = α j * ρ j) ∧ HasCompatibleGaloisLift D D' γ 0 ∧ ReducedFourVertexData (F^[3] R) γ := by
   obtain ⟨D', ι, π, d, s1, s2⟩ := pairing5 R m H b l fun j => (s j).1

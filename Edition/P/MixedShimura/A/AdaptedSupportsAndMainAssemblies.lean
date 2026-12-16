@@ -114,7 +114,7 @@ theorem reduced_main_assembly : AtlasEnvelopeReduction := by
   omega
 
 theorem exists_support_of_adapted {g r M : ℕ} {𝒯 : Finset (Finset (LayeredIndex g M))} {x : PreservesUpper g r M → ℂ} (h : IsAdapted 𝒯 x) :
-    ∃ 𝒰 : Finset (PreservesUpper g r M), ContainsSpecialLinear2 𝒯 𝒰 ∧ ∀ k, k ∈ 𝒰 ↔ x k ≠ 0 := by
+    ∃ 𝒰 : Finset (PreservesUpper g r M), CoversThetaIndices 𝒯 𝒰 ∧ ∀ k, k ∈ 𝒰 ↔ x k ≠ 0 := by
   classical
   obtain ⟨⟨T, hT, h1⟩, h2⟩ := h
   refine ⟨Finset.univ.filter fun k => x k ≠ 0, ⟨⟨T, hT, fun c hc => ?_⟩, fun o => (h2 o).imp fun c hc => ?_⟩,
@@ -122,7 +122,7 @@ theorem exists_support_of_adapted {g r M : ℕ} {𝒯 : Finset (Finset (LayeredI
   · simpa using Finset.prod_ne_zero_iff.1 h1 c hc
   · simpa using hc
 
-theorem adapted_of_nonvanishing_product {g r M : ℕ} {𝒯 : Finset (Finset (LayeredIndex g M))} {𝒰 : Finset (PreservesUpper g r M)} (h : ContainsSpecialLinear2 𝒯 𝒰)
+theorem adapted_of_nonvanishing_product {g r M : ℕ} {𝒯 : Finset (Finset (LayeredIndex g M))} {𝒰 : Finset (PreservesUpper g r M)} (h : CoversThetaIndices 𝒯 𝒰)
     {x : PreservesUpper g r M → ℂ} (hx : ∏ k ∈ 𝒰, x k ≠ 0) : IsAdapted 𝒯 x := by
   obtain ⟨⟨T, hT, h1⟩, h2⟩ := h
   rw [Finset.prod_ne_zero_iff] at hx

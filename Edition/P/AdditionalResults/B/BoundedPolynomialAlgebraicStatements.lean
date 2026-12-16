@@ -28,7 +28,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace SupplementaryConsequences.B
-open MvPolynomial IntermediateField Module BoundContext ArithmeticBackground SupplementaryConditions SupportingContext.ContainsSpecialLinear2 EffectiveAlgebra.Vojta EffectiveAlgebra.Nullstellensatz2 Height
+open MvPolynomial IntermediateField Module BoundContext ArithmeticBackground SupplementaryConditions SupportingContext.HeightAndValuationLemmas EffectiveAlgebra.Vojta EffectiveAlgebra.Nullstellensatz2 Height
 open Fintype (card)
 noncomputable section
 

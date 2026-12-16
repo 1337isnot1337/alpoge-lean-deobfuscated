@@ -16,7 +16,7 @@ open Matrix PureShimura2 PureShimura2.L PureShimura2.LinearGroup PureShimura2.Li
 open Siegel2 (MatrixFamily CoordinateFamily SymplecticIndex IsInfinitesimallySymplectic SubFamily siegelProof)
 
 section
-variable {E F : Datum2} {α : Matrix (Fin F.n) (Fin E.n) ℚ} {U : ShiftedBaseIndex E.n} {y : Vec2 E.n ℝ} {z : Vec2 F.n ℝ}
+variable {E F : Datum2} {α : Matrix (Fin F.n) (Fin E.n) ℚ} {U : RationalSubspace E.n} {y : Vec2 E.n ℝ} {z : Vec2 F.n ℝ}
 structure BoundedEntries2 (E F : Datum2) (α : Matrix (Fin F.n) (Fin E.n) ℚ) : Prop where
   inj : Function.Injective (realMatrix α).mulVecLin
   monoElt : ∀ a b, α *ᵥ (ad E.L ℚ a *ᵥ b) = ad F.L ℚ (α *ᵥ a) *ᵥ (α *ᵥ b)

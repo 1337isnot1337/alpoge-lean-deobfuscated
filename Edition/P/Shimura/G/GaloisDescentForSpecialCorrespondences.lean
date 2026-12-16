@@ -149,7 +149,7 @@ theorem input_of_height_bound (exists_iterated_contraction : LinearGroup.Bounded
   have hTaggedIndex : ∀ p ∈ b.B.X b.r, TaggedIndex b.𝔲 (finrank ℚ b.𝔲) (MixedShimura2.modular_uniform_below_budget g b.𝔲, ⊥) p := fun p hp => by
     have n := ((l1 g b.r b.B).1 b.𝔲 b.𝒟.symm p hp).2.1
     have e := finrank_inf_pp_eq_two_mul n.2
-    have z : finrank ℝ ↥(project2 (⊥ : ShiftedBaseIndex b.B.E.n) ⊓ b.B.E.pp (b.B.flipFirstBlock p)) ≤ 0 :=
+    have z : finrank ℝ ↥(project2 (⊥ : RationalSubspace b.B.E.n) ⊓ b.B.E.pp (b.B.flipFirstBlock p)) ≤ 0 :=
       (Submodule.finrank_mono inf_le_left).trans (finrank_realSpan.trans (finrank_bot _ _)).le
     have m := (((a.l.hMatrixInput g b.r).2.2 _ hp.1).2.2.2.2.2 _ b.𝒟.symm).2.2.1
     exact ⟨n, le_rfl, MixedShimura2.locus_mono le_sup_right _, locus_mono2 bot_le, by dsimp only at e ⊢; omega⟩

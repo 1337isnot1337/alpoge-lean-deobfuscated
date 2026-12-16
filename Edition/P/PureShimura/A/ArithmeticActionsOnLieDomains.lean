@@ -14,7 +14,7 @@ open Matrix Complex MvPolynomial
 open Siegel2 (NonzeroScalarProportional EventuallyOnPositiveMultiples HasTranscendenceDegreeAtMost partitionEntropy ex)
 namespace PrimeFiltrationFamily
 open PureShimura2.L
-variable {n : ℕ} {D : Datum2} {U U' : ShiftedBaseIndex D.n} {x y : Vec2 D.n ℝ} {γ : IntGL D.n}
+variable {n : ℕ} {D : Datum2} {U U' : RationalSubspace D.n} {x y : Vec2 D.n ℝ} {γ : IntGL D.n}
 
 theorem arithmeticAction_mul_apply (γ δ : IntGL n) (v : Vec2 n ℝ) : act2 (γ * δ) v = act2 γ (act2 δ v) := by
   change hgZero2 ℝ (γ * δ) *ᵥ v = hgZero2 ℝ γ *ᵥ hgZero2 ℝ δ *ᵥ v
@@ -36,9 +36,9 @@ theorem ad_rat_cast_real (a : Vec2 D.n ℚ) : ad D.L ℝ (countable_algebraicClo
   ext p q; simp [ad, countable_algebraicClosure_rat, realMatrix, Matrix.sum_apply]
 theorem killing_pairing_rat_cast_real (a b : Vec2 D.n ℚ) : countable_algebraicClosure_rat a ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ countable_algebraicClosure_rat b = ((a ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ b : ℚ) : ℝ) := by
   simp [countable_algebraicClosure_rat, killingMatrix2, mulVec, dotProduct]
-theorem mem_real_span_iff_rho_add_central {V : ShiftedBaseIndex n} {a : Vec2 n ℚ} (h : a ∈ V) : countable_algebraicClosure_rat a ∈ project2 V := Submodule.subset_span ⟨a, h, rfl⟩
-theorem lie_image_span_mono {V V' : ShiftedBaseIndex n} (h : V ≤ V') : project2 V ≤ project2 V' := Submodule.span_mono (Set.image_mono h)
-theorem map_real_span_mem {V : ShiftedBaseIndex n} {E : Type} [AddCommGroup E] [Module ℝ E] (f : Vec2 n ℝ →ₗ[ℝ] E) (W : Submodule ℝ E)
+theorem mem_real_span_iff_rho_add_central {V : RationalSubspace n} {a : Vec2 n ℚ} (h : a ∈ V) : countable_algebraicClosure_rat a ∈ project2 V := Submodule.subset_span ⟨a, h, rfl⟩
+theorem lie_image_span_mono {V V' : RationalSubspace n} (h : V ≤ V') : project2 V ≤ project2 V' := Submodule.span_mono (Set.image_mono h)
+theorem map_real_span_mem {V : RationalSubspace n} {E : Type} [AddCommGroup E] [Module ℝ E] (f : Vec2 n ℝ →ₗ[ℝ] E) (W : Submodule ℝ E)
     (h : ∀ a ∈ V, f (countable_algebraicClosure_rat a) ∈ W) {v : Vec2 n ℝ} (hWitness : v ∈ project2 V) : f v ∈ W :=
   (Submodule.span_le (p := W.comap f)).2 (by rintro _ ⟨a, ha, rfl⟩; exact h a ha) hWitness
 theorem ad_mulVec_mem_real_span (h : D.TorsionMatrixCompatibility U y) {v : Vec2 D.n ℝ} (hWitness : v ∈ project2 U) : ad D.L ℝ y *ᵥ v ∈ project2 U :=

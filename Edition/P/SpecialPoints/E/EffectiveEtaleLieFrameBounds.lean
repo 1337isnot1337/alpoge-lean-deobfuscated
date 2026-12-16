@@ -115,7 +115,7 @@ theorem frame_solution_derivative_bounds (h : frameEquations P m J φ n y = 0) {
   rw [d.leibniz_of_mul_eq_one u, smul_eq_mul]
   exact .of_dist_le2 50
 end
-theorem frame_solution_ring_bound {N : ℕ} (g : ContainsSpecialLinear2 N) (l : R ≤ N) (scaleChain : Small2 s.L R) (pd : boundedChartPresentation R ρ P 𝒬) (ε : τ ≃ σ ⊕ FrameVariable s) {n : Fin s.N → ℕ} (hn : ∀ b, n b ≤ N) :
+theorem frame_solution_ring_bound {N : ℕ} (g : ScaleAtLeast65536 N) (l : R ≤ N) (scaleChain : Small2 s.L R) (pd : boundedChartPresentation R ρ P 𝒬) (ε : τ ≃ σ ⊕ FrameVariable s) {n : Fin s.N → ℕ} (hn : ∀ b, n b ≤ N) :
     BoundedGeneratingFamily (A 50 N) (Sum.elim (hShiftIndep3 P N J (.id B) (Nat.cast ∘ n) ∘ ρ) (frameCoordinate P N J (.id B) (Nat.cast ∘ n)) ∘ ε) := by
   classical
   have : levelPowerOperator (hcLe3 g) R 0 := ⟨l⟩
@@ -159,7 +159,7 @@ theorem frame_solution_ring_bound {N : ℕ} (g : ContainsSpecialLinear2 N) (l : 
       rwa [← RingHom.comp_assoc, ← Function.comp_assoc, ← Function.comp_assoc _ _ ε, Sum.comp_elim, ← Function.comp_assoc _ _ ρ,
         ← RingHom.coe_comp, a, b, w, h] at this)
     exact ⟨θ, w.symm.trans (funext fun t => by simp only [Function.comp]; cases ε t <;> rfl)⟩
-variable (g : ContainsSpecialLinear2 R) (scaleChain : Small2 s.L R) (hQ : ∀ Q ∈ 𝒬, SizeAtMost2 R Q)
+variable (g : ScaleAtLeast65536 R) (scaleChain : Small2 s.L R) (hQ : ∀ Q ∈ 𝒬, SizeAtMost2 R Q)
 include g scaleChain hQ
 theorem nz (h : ∀ δ ∈ S, ∀ i j, flagWeightsSatisfy R (δ i j)) {p : ℕ} (l : A 4 R < p) (k : Type) [Field k] [CharP k p] : PreservesNonzeroCoefficientNumerators 𝒬 S k := fun δ d Q q e u => by
   have := lie_dimension_bound (c := hcLe3 g) scaleChain
@@ -243,7 +243,7 @@ theorem exists_etale_extension_bounded_generators (hDomainAuto : Siegel2.F.domai
   have vp : V.valuation p < 1 := map_natCast ε p ▸ (v p).2.2 h
   have l := (Nat.self_le_factorial _).trans (Nat.le_of_dvd hPos13 d)
   have l' := (le_ack_iterate2 91 R).trans l
-  have g' : ContainsSpecialLinear2 N := g.trans l'
+  have g' : ScaleAtLeast65536 N := g.trans l'
   obtain ⟨J, n, hn, y, hYMemV, y2⟩ := bounded_valuation_frame_solutions g scaleChain hQ pd defectIdeal hy p hp (lt_of_not_ge fun o => u ((hp.dvd_factorial.2 o).trans d)) V vp
     (ε.codRestrict V fun a => (v a).1)
   obtain ⟨e, η, e1, e2, hEtaCond, hEtaSpec⟩ := comp (m := N) hy expDot ((Nat.factorial_dvd_factorial (le_ack_iterate2 91 R)).trans d) _

@@ -14,7 +14,7 @@ variable {n m r : ℕ} {L : LieLattice2 n} {L' : LieLattice2 m} {E E' : Intermed
 theorem exists_full_frame_of_generation {e f : Fin r → Vec2 n ℂ} {c : Fin r → ℂ} (t : IsSplitGadget L E A e f c) (cm : IsSpecialPoint E) (isActiveSlot : eligible A ∧ 0 < r) (F : GaloisCompatibility L E e f) {J : Vec2 n ℝ} {μ : IsIntegralAutomorph → Fin r → ℤ}
     (h : ∀ σ i, B L (permutationTags J) (S σ (e i)) = (I * μ σ i) • S σ (e i))
     (g : ∀ W, Lie.Sub L W → (∀ σ, ∀ x ∈ generatedLieSubmodule L e f, S σ x ∈ W) → ⊤ ≤ W) : ∃ P : RationalSlTwoFrame L J E A ⊤, P.IsGaloisCompatible2 ∧ P.μ = μ ∧ P.e = e ∧ P.f = f := by
-  have hMemTop : ∀ x, x ∈ degreeBlock (⊤ : ShiftedBaseIndex n) := fun x => mem_rationalSpan_iff_forall_functional.2 fun _ => trivial
+  have hMemTop : ∀ x, x ∈ degreeBlock (⊤ : RationalSubspace n) := fun x => mem_rationalSpan_iff_forall_functional.2 fun _ => trivial
   refine ⟨⟨e, f, c, μ, isActiveSlot, fun i => ⟨t.e0 i, fun k => ⟨t.hMemSmul i k, t.hMem54 i k⟩, t.isFormula_set_eq i⟩, fun i j =>
     ⟨(t.he i j).trans (Int.cast_smul_eq_zsmul ℂ _ _), t.hEq6 i j⟩, h, fun σ i j => ?_, ⟨⟨fun _ _ _ _ => hMemTop _, fun _ _ => hMemTop _⟩,
     fun W w => le_top.trans (g W w.1 fun σ x a => galoisMap_mem_of_generators w.1 (fun i => ⟨w.2 σ i, by

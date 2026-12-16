@@ -62,7 +62,7 @@ theorem exists_idempotent_splitting [IsTotallyReal F] (s : isIrreducibleDatum D�
   refine ⟨⟨m, L', _, pt _ D₀.mem⟩, Estimates31.queryKey ι, ω, P, isIrreducibleDatum_of_centralizer_division (fun z => s.1 ?_) fun a u z => ?_, ⟨(killingMatrix2 L' ℤ).det.natAbs,
     ⟨1, one_pos, le_rfl, fun i k => (Rat.den_intCast _).dvd⟩, ?_, ad_intertwine, fun y a => map_mem_hermitianDomain pt a, (Int.abs_eq_natAbs _).le,
       fun x _ => ?_⟩, Set.ext fun ψ => ⟨?_, fun a => lieCenter ψ (mem_centralizer_iff3.2 a)⟩, fun x => ?_, h, l, hω, hι⟩
-  · have : D₀.y₀ ∈ project2 ((⊥ : ShiftedBaseIndex m).comap (Estimates31.queryKey ι).mulVecLin) := mem_realSpan_comap_iff.2 ((show realMatrix (Estimates31.queryKey ι) *ᵥ D₀.y₀ = 0 from z) ▸ zero_mem _)
+  · have : D₀.y₀ ∈ project2 ((⊥ : RationalSubspace m).comap (Estimates31.queryKey ι).mulVecLin) := mem_realSpan_comap_iff.2 ((show realMatrix (Estimates31.queryKey ι) *ᵥ D₀.y₀ = 0 from z) ▸ zero_mem _)
     rw [Submodule.comap_bot, ker] at this
     exact (realSpan_le_iff (W := ⊥)).2 (fun x a => by rw [(Submodule.mem_bot ℚ).1 a]; exact funext fun _ => Rat.cast_zero) this
   · obtain ⟨f, rfl⟩ := lieCenter a u

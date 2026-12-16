@@ -16,13 +16,13 @@ set_option synthInstance.maxHeartbeats 400000
 noncomputable section
 namespace ShimuraComponentBounds.EntrywiseAnalyticAt
 open PureShimura2 MixedShimura3 MixedShimura3.MixedDatum MvPolynomial PureShimuraBounds2.K PureShimuraBounds2.U.isDefinedAtLevel Set hVolumeBound
-open PureShimuraBounds2 (ContainsSpecialLinear2 A MonotoneWithAckermannLowerBound hxPolar integerLogHeight coeffBound2 scaledThetaPairs isBoundedDatum)
+open PureShimuraBounds2 (ScaleAtLeast65536 A MonotoneWithAckermannLowerBound hxPolar integerLogHeight coeffBound2 scaledThetaPairs isBoundedDatum)
 open GrowthBounds (Le E le_E_one_of_Le)
 open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (coordForm)
 open ZilberPink3 (RankPresentation StepFiber)
 
-theorem tensor_product_construction (adjugateTracePairing : complexEquivalenceExtension) {κ₁ κ₂ μ₁ μ₂ ν₁ ν₂ : Type} [Fintype κ₁] [Fintype κ₂] [Fintype μ₁] [Fintype μ₂] [Fintype ν₁] [Fintype ν₂] {j R : ℕ} (b : ContainsSpecialLinear2 R)
+theorem tensor_product_construction (adjugateTracePairing : complexEquivalenceExtension) {κ₁ κ₂ μ₁ μ₂ ν₁ ν₂ : Type} [Fintype κ₁] [Fintype κ₂] [Fintype μ₁] [Fintype μ₂] [Fintype ν₁] [Fintype ν₂] {j R : ℕ} (b : ScaleAtLeast65536 R)
     (l : j ≤ R) (c₁ : Fintype.card κ₁ ≤ R) (c₂ : Fintype.card κ₂ ≤ R) (m₁ : Fintype.card μ₁ ≤ R) (m₂ : Fintype.card μ₂ ≤ R)
     (n₁ : Fintype.card ν₁ ≤ R) (n₂ : Fintype.card ν₂ ≤ R) {C₁ : (μ₁ × μ₂ → ℂ) → Prop} {C₂ : (ν₁ × ν₂ → ℂ) → Prop}
     {G : Fin j → (ν₂ → ℂ) × (κ₂ → ℂ) → Prop} (d₁ : coeffBound2 R C₁) (d₂ : coeffBound2 R C₂) (g : ∀ i, coeffBound2 R (G i)) (ι : κ₁ → μ₁) (π : Fin j → ν₁ → μ₁) :
@@ -43,15 +43,15 @@ theorem tensor_product_construction (adjugateTracePairing : complexEquivalenceEx
   exact predicate_bound_at_level (hcLe3 b) 45
 def IntegralBasisChangeBound : Prop := ∀ M, 0 < M → 3 ∣ M → ∀ (D E : Datum2) j (e : Fin j × Fin D.n ≃ Fin E.n), PureShimuraBounds2.U.PowerOfTwoConstraints e → ∀ p q,
   PureShimuraBounds2.U.shiftedVertexProduct e q ∈ PureShimura2.relfinrank_bounds_of_orbit_card (E.level2 M) {PureShimuraBounds2.U.shiftedVertexProduct e p} → ∀ i, q i ∈ PureShimura2.relfinrank_bounds_of_orbit_card (D.level2 M) {p i}
-theorem card_le_E_one {g r M R : ℕ} (b : ContainsSpecialLinear2 R) (l : g + r ≤ R) (m : M ≤ R) : Fintype.card (MixedShimura2.PreservesUpper g r M) ≤ E 1 R := le_E_one_of_Le b (by
+theorem card_le_E_one {g r M R : ℕ} (b : ScaleAtLeast65536 R) (l : g + r ≤ R) (m : M ≤ R) : Fintype.card (MixedShimura2.PreservesUpper g r M) ≤ E 1 R := le_E_one_of_Le b (by
   have r' : ∀ {j}, Le j R r := Le.pairSub (by omega)
   have g' : ∀ {j}, Le j R g := Le.pairSub (by omega)
   refine Le.of_le2 (b := (r * r + 1) * M ^ (g + g)) ?_ (((r'.mul r').add Le.discriminant_estimates_le_bound).mul ((Le.pairSub m).pow (g'.add g')))
   rw [Fintype.card_prod, Fintype.card_option]
   exact Nat.mul_le_mul (Nat.succ_le_succ ((Fintype.card_subtype_le _).trans_eq (by simp))) (by simp))
 variable {F : ℕ → ℕ} {S : Scheme2} {g r M R m n k : ℕ}
-theorem exists_model_with_given_periods (γ : MonotoneWithAckermannLowerBound F) (b : ContainsSpecialLinear2 R) (m : ℕ) : ContainsSpecialLinear2 (F^[m] R) := b.trans (iterate_mono_count (m := 0) γ (Nat.zero_le m) R)
-theorem intStep {x : ℕ} (γ : MonotoneWithAckermannLowerBound F) (b : ContainsSpecialLinear2 R) (m : ℕ) (h : Le 99 (F^[m] R) x) : x ≤ F^[m + 1] R := (le_E_one_of_Le (exists_model_with_given_periods γ b m) h).trans (iterate_bound_step γ (exists_model_with_given_periods γ b m) le_rfl)
+theorem exists_model_with_given_periods (γ : MonotoneWithAckermannLowerBound F) (b : ScaleAtLeast65536 R) (m : ℕ) : ScaleAtLeast65536 (F^[m] R) := b.trans (iterate_mono_count (m := 0) γ (Nat.zero_le m) R)
+theorem intStep {x : ℕ} (γ : MonotoneWithAckermannLowerBound F) (b : ScaleAtLeast65536 R) (m : ℕ) (h : Le 99 (F^[m] R) x) : x ≤ F^[m + 1] R := (le_E_one_of_Le (exists_model_with_given_periods γ b m) h).trans (iterate_bound_step γ (exists_model_with_given_periods γ b m) le_rfl)
 theorem haStep {x : ℕ} (γ : MonotoneWithAckermannLowerBound F) (n : ℕ) (h : x ≤ F^[m] R) (l : k ≤ 9 * n := by omega) : A k x ≤ F^[n + m] R :=
   (aLeM γ l x).trans ((γ.mono.iterate n h).trans_eq (Function.iterate_add_apply F n m R).symm)
 theorem assemble_theta_level_estimates {D : Datum2} (d : m ∣ n) : D.level2 n ≤ D.level2 m :=
@@ -60,7 +60,7 @@ theorem level_seven_of_level_nine (h : ZilberPink3.logT 9 g M) : ZilberPink3.log
 theorem three_dvd_admissible_level (h : ZilberPink3.logT 9 g M) : 3 ∣ M := (Nat.dvd_factorial three_pos (le_trans (by omega) (GrowthBounds.le_E 9 _))).trans h.2
 theorem exists_local_datum (a : OptimalSubvarietyInputs) (lm : RationalPeriodMapAtLevel) (fa : embeddingFactorizationBound F S) (h : ZilberPink3.logT 9 g M) (r : ℕ) (B : MixedDatum g) : RationalPeriodMap B r M ((S.C B.D).θ M) ∧
     ∃ (𝒟 : MixedShimura2.AsympMonotone g r M ⊥) (ε : Fin 𝒟.n ≃ MixedShimura2.PreservesUpper g r M) (f : QuasiperiodicLift S ⟨r, ⊥, 𝒟, B⟩), (∀ T i, 𝒟.θ T i = MixedShimura2.co M T (ε i)) ∧
-      ∀ Q R, ContainsSpecialLinear2 Q → g + r ≤ Q → M ≤ Q → E 95 Q ≤ R → IsBoundedContext B R → layeredSizeAtMost ⟨r, ⊥, 𝒟, B⟩ R ∧ natSmulCancels f.toFamily2 (F R) := by
+      ∀ Q R, ScaleAtLeast65536 Q → g + r ≤ Q → M ≤ Q → E 95 Q ≤ R → IsBoundedContext B R → layeredSizeAtMost ⟨r, ⊥, 𝒟, B⟩ R ∧ natSmulCancels f.toFamily2 (F R) := by
   have l := lm g M (level_seven_of_level_nine h) r B _ _ _ ((S.C B.D).base M h.1 (three_dvd_admissible_level h)).1
   obtain ⟨c, hWitness, hWeightedBound⟩ := l.level2.2.2.1
   obtain ⟨⟨hHeightLeft, hHeightRight⟩, -⟩ := a.b.hDefMatrix _ r _ c hWitness hWeightedBound
@@ -230,11 +230,11 @@ theorem tower_bound_of_inputs (y : LieAndAnalyticInputs) (t : frameTransportUnde
     | zero => exact fun _ _ => le_rfl
     | succ n ih => exact fun x l => (ih _ (hf ▸ l.trans ((PureShimuraBounds2.AlgebraicHeight.le_ack_iterate2 1 x).trans (hAckShiftBound x)))).trans (((γ.mono.iterate _ (hf ▸ f1 x l))).trans_eq
         (Function.iterate_add_apply F (35 * n) 35 x).symm)
-  have boxFinset : ContainsSpecialLinear2 (δ + R) := b.trans le_add_self
+  have boxFinset : ScaleAtLeast65536 (δ + R) := b.trans le_add_self
   have hOneLeZ2 := intStep γ boxFinset 7 ((Le.pairSub (le_self_add.trans (iterate_mono_count (m := 0) γ (Nat.zero_le 7) _))).add (Le.pairSub hIterateLeShift))
   have dvd_of_hat_eq_zero := (intStep γ boxFinset 7 ((Le.pairSub hIterateLeShift).add (Le.pairSub hIterateLeShift))).trans (iterate_mono_count (n := 99) γ (by omega) _)
   refine (f2 _ _ le_add_self).trans (((γ.mono.iterate _ hOneLeZ2).trans_eq (Function.iterate_add_apply F _ _ _).symm).trans ((iterate_mono_count γ
-    (n := 99 * F^[99] (δ + R)) (by unfold ContainsSpecialLinear2 at hIterateSpec; omega) _).trans_eq (congrFun (Function.iterate_mul F 99 _) _)))
+    (n := 99 * F^[99] (δ + R)) (by unfold ScaleAtLeast65536 at hIterateSpec; omega) _).trans_eq (congrFun (Function.iterate_mul F 99 _) _)))
 omit a fx p1 adjugateTracePairing defectIdeal algebraic_height_properties kerFixedField scale2 sl bL lm projectiveNumerator slotDegree x fa zp
 theorem sum_single_mul_eq (ch : N.BoundedFrobeniusPrime) (cn : PureShimura2.EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (lv : PureShimura2.F.CanonicalHeights2) (base : ThetaBaseExistence) (hPrimeCase : CharacterizationStatement) (dq : Siegel2.uniformHeightOrSubspace.galoisClosedDescent) (S : Scheme2) : IntegralBasisChangeBound := fun _ m0 hBound2_2 D _ _ _ h p q =>
   ((PureShimuraBounds2.U.PeriodDomainPowers.combine_domain_arithmetic_inputs ch cn lv hBound2_2 base hPrimeCase dq m0 (S.C D) h).2.2.2 p q).1

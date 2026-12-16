@@ -37,11 +37,11 @@ theorem entry_mem_of_mul_eq {n : Type} [Fintype n] [DecidableEq n] {E : Subfield
   have : σ = E.subtype.mapMatrix (A' * B'⁻¹) := by rw [map_mul, eA, ← h, Matrix.mul_assoc, e1, Matrix.mul_one]
   rw [this]; exact ((A' * B'⁻¹) i j).2
 theorem ratio_entry_preserves_subfield {M n ω : ℕ} {𝒥 : AnalyticCoordinateData g r M} (K : Subfield ℂ) (ε : Bool) (i j : Fin (g + r)) :
-    IsPolynomialOver K fun x : ContainsSpecialLinear2 𝒥 n ω → ℂ => ratio_scalar_descends x ε i j := (IsPolynomialOver.coord3 _).add (IsPolynomialOver.sum2 _ fun _ => (IsPolynomialOver.coord3 _).mul (IsPolynomialOver.coord3 _))
+    IsPolynomialOver K fun x : ExtendedGermCoordIndex 𝒥 n ω → ℂ => ratio_scalar_descends x ε i j := (IsPolynomialOver.coord3 _).add (IsPolynomialOver.sum2 _ fun _ => (IsPolynomialOver.coord3 _).mul (IsPolynomialOver.coord3 _))
 theorem transport_inf {G : ℕ} {α : MatrixFamily G ℚ} {𝔩 liePrime 𝔨 kPrime : Lie G} (h : HasBoundedDuplicationModel α 𝔩 liePrime) (h' : HasBoundedDuplicationModel α 𝔨 kPrime) : HasBoundedDuplicationModel α (𝔩 ⊓ 𝔨) (liePrime ⊓ kPrime) :=
   fun A => and_congr (h A) (h' A)
 
-theorem tangent_relation_of_polynomial_relation (k : Inputs2) {M n ω : ℕ} {𝒥 : AnalyticCoordinateData g r M} {x : ContainsSpecialLinear2 𝒥 n ω → ℂ}
+theorem tangent_relation_of_polynomial_relation (k : Inputs2) {M n ω : ℕ} {𝒥 : AnalyticCoordinateData g r M} {x : ExtendedGermCoordIndex 𝒥 n ω → ℂ}
     (tan : ∀ P, Over 𝒥.k₀ P → eval (fun k => x (inl k)) P = 0 → ∀ j,
       ∑ k, eval (fun k => x (inl k)) (pderiv k P) * Sum.elim (fun k => x (inr (inl (j, k)))) (fun _ => 0) k = 0)
     (inv : ∀ j j', ∑ k, x (inr (inr (inr (j, k)))) * x (inr (inl (j', inr (inl k)))) = if j = j' then 1 else 0) :
@@ -86,7 +86,7 @@ theorem orbit_slice_statement_of_inputs (G : GeometricAndArithmeticHypotheses) (
     have := hStep60 hg hs hu mul_mul_of_mul_eq S1 hSRest (hp m).1
     rwa [(hp m).2, (hp 0).1.mixed_dim_eq_kernel_add_projected l (hp m).1] at this)
   obtain ⟨ω, -, ev⟩ := (Ultrafilter.eventually_exists_mem_iff (Set.finite_Iic _)).1 ev
-  obtain ⟨X, hT, hXEventually⟩ := exists_choice_of_eventually_exists (α := CoordinateFamily (g + r) × (ContainsSpecialLinear2 𝒥 (z + Module.finrank ℚ 𝔲) ω → ℂ)) (P := fun y => y.1 ∈ siegelBlockMatrices g r)
+  obtain ⟨X, hT, hXEventually⟩ := exists_choice_of_eventually_exists (α := CoordinateFamily (g + r) × (ExtendedGermCoordIndex 𝒥 (z + Module.finrank ℚ 𝔲) ω → ℂ)) (P := fun y => y.1 ∈ siegelBlockMatrices g r)
     (Q := fun m y => Germ D 𝔮 (p m) 𝒥.k₀ 𝒥 z ω S y.1 y.2) (ev.mono fun m ⟨T, x, h⟩ => ⟨(T, x), h.adm.1, h⟩)
   obtain ⟨T, x, rfl⟩ : ∃ (T : ℕ → _) (x : ℕ → _), X = fun m => (T m, x m) := ⟨fun m => (X m).1, fun m => (X m).2, rfl⟩
   simp only at hT hXEventually
@@ -256,7 +256,7 @@ theorem orbit_slice_statement_of_inputs (G : GeometricAndArithmeticHypotheses) (
   choose Q cartanForm_map_one complement_mul_add theta_structure_properties using fun i => exists_separable_relation_of_closure_mem k.growth2 (K := F.AlgNumbers) (x := fun i => ξ (inl (inl (inr (inl i)))))
     (y := F.embed2 (co M) c₁ q' i) fun E hE _ hx => (chain E hE q (mem_own_lie_domain _ hGrowth.1) _ q0 fun i => (hCoordEq i).symm ▸ hx i).2 c₁ i
   have hOverAlg : ∀ i {P : MvPolynomial (Option (PreservesUpper g r M)) ℂ}, Over F.AlgNumbers P → IsPolynomialOver 𝒥.k₀
-      fun v : ContainsSpecialLinear2 𝒥 (z + Module.finrank ℚ 𝔲) ω ⊕ PreservesUpper g r M → ℂ =>
+      fun v : ExtendedGermCoordIndex 𝒥 (z + Module.finrank ℚ 𝔲) ω ⊕ PreservesUpper g r M → ℂ =>
         eval (fun o => o.elim (v (inr i)) fun j => v (inl (inl (inl (inr (inl j)))))) P := fun i P o =>
     IsPolynomialOver.ev (o.mono hJSpec) fun o => by cases o <;> exact IsPolynomialOver.coord3 _
   have hyMemAlg : ∀ᶠ m in (𝒰 : Filter ℕ), ∀ i, y m i ∈ F.AlgNumbers := by

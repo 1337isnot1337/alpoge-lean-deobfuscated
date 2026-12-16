@@ -15,16 +15,16 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.H
 open Matrix PureShimura2 MixedShimura3 MixedShimura3.MixedDatum
-open PureShimuraBounds2 (ContainsSpecialLinear2 A MonotoneWithAckermannLowerBound hxPolar coeffBound2 isBoundedDatum ReducedFourVertexData ExplicitInequalities2)
+open PureShimuraBounds2 (ScaleAtLeast65536 A MonotoneWithAckermannLowerBound hxPolar coeffBound2 isBoundedDatum ReducedFourVertexData ExplicitInequalities2)
 open Siegel2 (NonzeroScalarProportional bound_of_combined_polynomial_families siegelProof)
 open Siegel2.F (coordForm)
 def SubdatumRealization : Prop := ∀ (D : Datum2) U y, D.IsAdmissibleExtension U y → ∃ (H : Datum2) (φ : Matrix (Fin D.n) (Fin H.n) ℚ), φ.rank = H.n ∧
   (∀ x, φ * ad H.L ℚ x = ad D.L ℚ (φ *ᵥ x) * φ) ∧ LinearMap.range φ.mulVecLin = D.shiftDerivation U ∧ y - realMatrix φ *ᵥ H.y₀ ∈ project2 (U ⊓ D.lieCenter U) ∧
   (fun x => realMatrix φ *ᵥ x + (y - realMatrix φ *ᵥ H.y₀)) '' H.X = D.scheme_bound_of_auxiliary_inputs U y
-def ThetaProductRepresentation : Prop := LinearGroup.ForAllPeriodSetups fun g D _ π => ∀ M 𝒯 R, Siegel2.GradingRep g M 𝒯 → 3 ∣ M → ContainsSpecialLinear2 R → g ≤ R → M ≤ R → D.n ≤ R →
+def ThetaProductRepresentation : Prop := LinearGroup.ForAllPeriodSetups fun g D _ π => ∀ M 𝒯 R, Siegel2.GradingRep g M 𝒯 → 3 ∣ M → ScaleAtLeast65536 R → g ≤ R → M ≤ R → D.n ≤ R →
   ∃ (Λ : _) (k m : ℕ) (H : _ → ℂ) (t : _ → Siegel2.CoordinateFamily g), hPowDiv2.GradingRep D Λ (A 3 R) ∧ k + m ≤ A 3 R ∧ (∀ τ ∈ siegelProof g, t (π τ) = τ) ∧
     (∀ y ∈ D.X, H y ≠ 0) ∧ LinearGroup.ThetaBaseData D M Λ k fun y (I : Fin m → Siegel2.LayeredIndex g M) => H y * ∏ l, bound_of_combined_polynomial_families M (t y) (I l)
-def HolomorphicCoordinateHeightComparison : Prop := ∀ (P κ : Type) [Fintype κ] X (θ : P → κ → ℂ) 𝒯 R Y Z, Siegel2.F.ImportedModel X θ 𝒯 → ContainsSpecialLinear2 R → Fintype.card κ ≤ R → Siegel2.F.Closed2 X (coordForm θ) Y →
+def HolomorphicCoordinateHeightComparison : Prop := ∀ (P κ : Type) [Fintype κ] X (θ : P → κ → ℂ) 𝒯 R Y Z, Siegel2.F.ImportedModel X θ 𝒯 → ScaleAtLeast65536 R → Fintype.card κ ≤ R → Siegel2.F.Closed2 X (coordForm θ) Y →
   Maximal (fun W => Siegel2.F.Subvariety2 X (coordForm θ) W ∧ W ⊆ Y) Z → (coeffBound2 R fun z => ∃ p ∈ Y, NonzeroScalarProportional (θ p) z) → coeffBound2 (A 9 R) fun z => ∃ p ∈ Z, NonzeroScalarProportional (θ p) z
 def boundedRepresentatives : Prop := ∀ g M, ZilberPink3.logT 8 g M → ∀ r R, ZilberPink3.layeredSizeAtMost g r M R → ∀ (𝔥 : Siegel2.Lie (g + r)) T, MixedShimura2.IsAdmissibleExtension 𝔥 T → MixedShimura2.SizeAtMost2 𝔥 R →
   coeffBound2 (A 30 R) fun z => ∃ T' ∈ Siegel2.relfinrank_bounds_of_orbit_card (MixedShimura2.degree_closure_realization g r M) (MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 T), NonzeroScalarProportional (MixedShimura2.co M T') z

@@ -53,7 +53,7 @@ theorem trace_ad_mul_proj_nonpos (h : y ∈ periodPoints2 D.L) {r : SquareMatrix
       s * ad D.L ℝ (twistMatrix D.L y *ᵥ x))
   rwa [neg_mul, trace_neg, neg_nonneg, neg_eq_zero, mul_assoc, trace_mul_comm, mul_assoc, mul_assoc, i, ← mul_assoc] at k
 
-theorem proj_mul_and_eigenvalue_bound_of_integral_grading {U V : ShiftedBaseIndex D.n} (hCompatU : D.TorsionMatrixCompatibility U y) (hCompatV : D.TorsionMatrixCompatibility V y) (le : V ≤ U)
+theorem proj_mul_and_eigenvalue_bound_of_integral_grading {U V : RationalSubspace D.n} (hCompatU : D.TorsionMatrixCompatibility U y) (hCompatV : D.TorsionMatrixCompatibility V y) (le : V ≤ U)
     (id : ∀ x ∈ project2 U, ∀ z ∈ project2 V, ad D.L ℝ x *ᵥ z ∈ project2 V) (pf : D.shiftDerivation V = V) {p T : SquareMatrix D.n ℝ} {d : ℝ} (hPos13 : N ≠ 0)
     (d0 : d ≠ 0) (E : HasIntegralGrading D (project2 U) N e) (P : HasIntegralGrading D (project2 V) 1 p) (hT : ∀ a b, a ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ T *ᵥ b =
       d * (ad D.L ℝ (e *ᵥ a) * ad D.L ℝ (e *ᵥ b) * p).trace) : p * T = T ∧ (∀ c, T *ᵥ c = 0 → p *ᵥ c = 0) ∧

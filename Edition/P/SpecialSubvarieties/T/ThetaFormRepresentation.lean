@@ -15,7 +15,7 @@ noncomputable section
 namespace ShimuraComponentBounds.Q.firstRadius
 open Matrix Complex PureShimura2 PureShimura2.L MixedShimura3 MixedShimura3.S MixedShimura3.EmbeddingCompatibility MixedShimura3.MixedDatum MvPolynomial ShimuraComponentBounds.IsProductDecomp
 open MixedShimura2 (co hSignSq PreservesUpper)
-open GrowthBounds (E Le ContainsSpecialLinear2 le_E_succ_of_Le le_E_of_le)
+open GrowthBounds (E Le ScaleAtLeast65536 le_E_succ_of_Le le_E_of_le)
 open PureShimuraBounds2.B (tracedHeight)
 open PureShimura2.EntrywiseAnalyticAt (blockMinGram domainActionMatrix)
 

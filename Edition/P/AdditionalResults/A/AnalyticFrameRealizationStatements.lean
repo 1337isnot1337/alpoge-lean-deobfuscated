@@ -36,7 +36,7 @@ def TorsionHomDuality : Prop := ForAllAbelianVarietyPairs fun A B => ∀ e g g' 
   Dual (G := A.toGrp) (H := B.toGrp) Φ.t Φ'.t (Hom Φ.L Φ'.L ⊤)
 def UniformizationHomDuality : Prop := ForAllAbelianVarietyPairs fun A B => ∀ e g g' (Φ : LevelStructure3 A g) (Φ' : LevelStructure3 B g') u u', Real e Φ → Real e Φ' → IsBaseChangeCompatible u → IsBaseChangeCompatible u' →
   Dual (Φ.up u) (Φ'.up u') (Hom Φ.L Φ'.L ⊥)
-def SiegelModelFieldBound : Prop := ForAllAbelianVarietyPairs fun {K} _ A _ => ∀ e g (Φ : LevelStructure3 A g) R, Real e Φ → GrowthBounds.ContainsSpecialLinear2 R → g ≤ R → ∃ k : ComplexSubfield,
+def SiegelModelFieldBound : Prop := ForAllAbelianVarietyPairs fun {K} _ A _ => ∀ e g (Φ : LevelStructure3 A g) R, Real e Φ → GrowthBounds.ScaleAtLeast65536 R → g ≤ R → ∃ k : ComplexSubfield,
   FiniteDimensional ℚ k ∧ finrank ℚ k ≤ GrowthBounds.E 1 R * finrank ℚ K ∧ (∀ x : K, e x ∈ k) ∧
     ∀ k', k ≤ k' → ∀ r : FixingAutomorphisms k' →* absoluteGaloisGroup K, IsEmbeddingCompatible e r → HasSiegelModel k' (Φ.L.comap2 r)
 def EmbeddingAndPeriodMatrixExistence : Prop := ForAllAbelianVarietyPairs fun {K} _ A _ => ∀ σ, (∃ e : Algebraic2 →+* ℂ, e.comp (algebraMap K _) = σ) ∧ (∃ Λ, A.PeriodLatticeRealization2 σ Λ) ∧

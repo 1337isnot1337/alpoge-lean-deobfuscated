@@ -12,8 +12,8 @@ namespace PureShimura2.LatticeModel
 open Matrix Datum2 PureShimura2.L
 section
 variable {n : ℕ} {F : Type} [Field F] [CharZero F]
-theorem mem_ambientCone_top (x : Vec2 n F) : x ∈ baseChangeSpan F (⊤ : ShiftedBaseIndex n) := mem_span_iff_functionals.2 fun _ => trivial
-theorem finrank_ambientCone_le (U : ShiftedBaseIndex n) : Module.finrank F (baseChangeSpan F U) ≤ Module.finrank ℚ U := by
+theorem mem_ambientCone_top (x : Vec2 n F) : x ∈ baseChangeSpan F (⊤ : RationalSubspace n) := mem_span_iff_functionals.2 fun _ => trivial
+theorem finrank_ambientCone_le (U : RationalSubspace n) : Module.finrank F (baseChangeSpan F U) ≤ Module.finrank ℚ U := by
   let b := Module.finBasis ℚ U
   refine (Submodule.finrank_mono (t := Submodule.span F (Set.range fun i => ratVecCast F (b i).1)) (Submodule.span_le.2 ?_)).trans
     ((finrank_range_le_card _).trans_eq (Fintype.card_fin _))
@@ -22,12 +22,12 @@ theorem finrank_ambientCone_le (U : ShiftedBaseIndex n) : Module.finrank F (base
   have := congrArg (fun z : U => ((z.1 j : ℚ) : F)) (b.sum_repr ⟨x, m⟩)
   simp only [Submodule.coe_sum, Submodule.coe_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Rat.cast_sum, Rat.cast_mul] at this ⊢
   exact this
-theorem mem_span_sup_range {U : ShiftedBaseIndex n} {α : SquareMatrix n ℚ} (h : ∀ x, ∃ a ∈ U, ∃ z, x = a + α *ᵥ z) (x : Vec2 n F) :
+theorem mem_span_sup_range {U : RationalSubspace n} {α : SquareMatrix n ℚ} (h : ∀ x, ∃ a ∈ U, ∃ z, x = a + α *ᵥ z) (x : Vec2 n F) :
     x ∈ baseChangeSpan F U ⊔ LinearMap.range (α.map Rat.cast : SquareMatrix n F).mulVecLin :=
   one_mulVec x ▸ mulVec_mem_of_span 1 (fun x _ => by
     obtain ⟨a, m, z, rfl⟩ := h x
     exact Submodule.mem_sup.2 ⟨_, ratCast_mem_ambientCone m, _, ⟨ratVecCast F z, ratCast_mulVec2 α z⟩, funext fun i => by simp [ratVecCast]⟩) x (mem_ambientCone_top x)
-theorem ad_mulVec_eq_zero_of_span2 {Lt : LieLattice2 n} {U : ShiftedBaseIndex n} (h : ∀ a ∈ U, ∀ b ∈ U, ad Lt ℚ a *ᵥ b = 0) : ∀ a ∈ baseChangeSpan F U, ∀ b ∈ baseChangeSpan F U, ad Lt F a *ᵥ b = 0 :=
+theorem ad_mulVec_eq_zero_of_span2 {Lt : LieLattice2 n} {U : RationalSubspace n} (h : ∀ a ∈ U, ∀ b ∈ U, ad Lt ℚ a *ᵥ b = 0) : ∀ a ∈ baseChangeSpan F U, ∀ b ∈ baseChangeSpan F U, ad Lt F a *ᵥ b = 0 :=
   fun a m => mulVec_mem_of_span (W := ⊥) _ fun b m' => show _ = 0 by
     rw [ad_mul_vec_antisymm, show ad Lt F (ratVecCast F b) *ᵥ a = 0 from mulVec_mem_of_span (W := ⊥) _ (fun x k => show _ = 0 by
       rw [ad_ratCast2, ratCast_mulVec2, h b m' x k, ratCast_zero]) a m, neg_zero]

@@ -67,7 +67,7 @@ theorem rank_idempotent_le {J} (hIndexJ : J ∈ periodPoints2 L) {g ε : SquareM
       rw [t, t (ε * _), ← mul_assoc, ← (semiconj_aeval s _).eq, mul_add, mul_assoc, mul_one]; abel,
     spectrumCard, spectrum.map_polynomial_aeval_of_nonempty _ _ (spectrum.nonempty_of_isAlgClosed_of_finiteDimensional ℂ _)]
   exact Set.ncard_image_le (finite_spectrum _)
-theorem mem_normalizer_complexify_iff {V : ShiftedBaseIndex n} {a : Vec2 n ℂ} : a ∈ left_combined_of_linear_input L (degreeBlock V) ↔ a ∈ degreeBlock (left_combined_of_linear_input L V) := by
+theorem mem_normalizer_complexify_iff {V : RationalSubspace n} {a : Vec2 n ℂ} : a ∈ left_combined_of_linear_input L (degreeBlock V) ↔ a ∈ degreeBlock (left_combined_of_linear_input L V) := by
   refine ⟨fun h => mem_rationalSpan_iff_forall_functional.2 fun φ => Submodule.mem_iInf _ |>.2 fun x => Submodule.mem_iInf _ |>.2 fun m => ?_, fun h =>
     Submodule.span_le.2 ?_ h⟩
   · have := mem_rationalSpan_iff_forall_functional.1 (neg_mem (mem_normalizer_iff4.1 h (Rat.castHom ℂ ∘ x) (Submodule.subset_span ⟨x, m, rfl⟩))) φ
@@ -120,7 +120,7 @@ theorem ultralimitFiltration (h : C.GaloisCompatibleData σ.1 y y u) : HasTagged
     simpa [norm_sub_rev] using matchesActivity_rho R (l := l) h i j _ (pow_pos (Fact.out : l.Prime).pos m))
       (tendsto_pow_atTop_nhds_zero_of_lt_one (norm_nonneg _) (Padic.norm_p_lt_one (p := l))))
 open hEAux7.HasTaggedMatrixLimit in
-theorem restrictedStabilizer {n : ℕ} {U : ShiftedBaseIndex n} {g : SquareMatrix n ℚ_[l]} {u} (h : matchesActivity g u) (f : IsModularlyIntertwined u U U) (i : ℚ_[l] →+* ℂ) : ∀ a ∈ degreeBlock U, g.map i *ᵥ a ∈ degreeBlock U :=
+theorem restrictedStabilizer {n : ℕ} {U : RationalSubspace n} {g : SquareMatrix n ℚ_[l]} {u} (h : matchesActivity g u) (f : IsModularlyIntertwined u U U) (i : ℚ_[l] →+* ℂ) : ∀ a ∈ degreeBlock U, g.map i *ᵥ a ∈ degreeBlock U :=
   span_cast_le_of_int (K := ℂ) (P := (degreeBlock U).comap (g.map i).mulVecLin) fun a m => by
     have k : g *ᵥ augmentedCoords _ a ∈ Submodule.span ℚ_[l] ((fun x i => (x i : ℚ_[l])) '' (U : Set (Vec2 n ℚ))) := by
       refine (Submodule.closed_of_finiteDimensional _).closure_subset (Metric.mem_closure_iff.2 fun ε e => ?_)

@@ -37,7 +37,7 @@ theorem depth_eq (a : OptimalSubvarietyInputs) (heights_statement_holds : FormCh
   have hRankLe := periodCoordinate_le_of_compatible (mixed_projection_maps_locus_onto a heights_statement_holds n).1 n₁.2.1
   have hDimRel := periodCoordinate_le_of_compatible (mixed_projection_maps_locus_onto a heights_statement_holds n₁).1 n.2.1
   rw [L.mixed_dim_eq_kernel_add_projected a n.1.2.1, L.mixed_dim_eq_kernel_add_projected a n.1.2.1]; omega
-theorem exists_sub {E E₂ : Datum2} {f f' : Fin E.n → Fin E₂.n} (i : L.LayeredIndex E₂ E f) (i' : L.LayeredIndex E₂ E f') {U : ShiftedBaseIndex E.n} (s : E.Sub U) :
+theorem exists_sub {E E₂ : Datum2} {f f' : Fin E.n → Fin E₂.n} (i : L.LayeredIndex E₂ E f) (i' : L.LayeredIndex E₂ E f') {U : RationalSubspace E.n} (s : E.Sub U) :
     ∃ G, E₂.Sub G ∧ ∀ z, z ∈ project2 G ↔ (∀ x ∈ U, ad E.L ℝ (z ∘ f) *ᵥ countable_algebraicClosure_rat x ∈ project2 U) ∧ z ∘ f' - z ∘ f ∈ project2 U := by
   refine ⟨scaledBoxBudget f (norm2 E U U) ⊓ U.comap (LinearMap.funLeft ℚ ℚ f' - LinearMap.funLeft ℚ ℚ f),
     fun a u b v => ⟨i.sub2 (transporter_sub_of_le le_rfl) a u.1 b v.1, ?_⟩, fun z => ?_⟩

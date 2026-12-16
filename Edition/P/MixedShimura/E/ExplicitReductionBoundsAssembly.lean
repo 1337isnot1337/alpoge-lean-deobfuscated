@@ -154,7 +154,7 @@ open MixedShimura2.MixedArithmeticBounds (rowSchedule Ext)
 open MixedShimura2.hCoordBounds (HasBoundedIntEntries intMatrixCast2 matrixFlatten quadratic_schedule_bound intVecToComplex DefiningMatrices HasBoundedIntegerCoefficients)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
-theorem exists_reducing_lattice_element (fr : hErrorNonneg2.Frame) (gatherAt : UniformSiegelReductionBound) (g R₀ : ℕ) (hR : GrowthBounds.ContainsSpecialLinear2 R₀) (hg : g ≤ R₀) : ∃ f, ShiftedNatPowerBound (GrowthBounds.E 4 R₀) f ∧ ∀ α ∈ symplecticGroup (Fin g) ℚ, ∀ D, Lower2 D α →
+theorem exists_reducing_lattice_element (fr : hErrorNonneg2.Frame) (gatherAt : UniformSiegelReductionBound) (g R₀ : ℕ) (hR : GrowthBounds.ScaleAtLeast65536 R₀) (hg : g ≤ R₀) : ∃ f, ShiftedNatPowerBound (GrowthBounds.E 4 R₀) f ∧ ∀ α ∈ symplecticGroup (Fin g) ℚ, ∀ D, Lower2 D α →
     ∃ γ : SubFamily g, Control (f D) (intToRat γ.1 * α) := by
   obtain ⟨c₀, exists_injective_family_of_distinct_fibers, c0, red⟩ := gatherAt g R₀ hR hg
   obtain ⟨c, b1, hc, exists_lower_bound_of_four_places⟩ := explicit_reduced_metric_bounds g c₀ c0 _ (hR.E 1) (GrowthBounds.le_E_of_le 1 hg) exists_injective_family_of_distinct_fibers
@@ -325,7 +325,7 @@ theorem symplectic_lie_bounded_equations {𝔰 : Lie g} (h : ∀ A, A ∈ 𝔰 �
     exact hCoordBounds.boundedInt_iff_entries.2 fun i j => hCoordBounds.boundedInt_iff_entries.1 (((hCoordBounds.boundedInt_single i j).translateWitt.mul J_has_bounded_int_entries).add (J_has_bounded_int_entries.mul (hCoordBounds.boundedInt_single i j))) x y
   · rintro k _ ⟨x, y, rfl⟩
     exact congrFun (congrFun k x) y
-theorem explicit_reduction_bound (fr : hErrorNonneg2.Frame) (g r : ℕ) {c₀ : ℝ} (c0 : 0 < c₀) (R₀ : ℕ) (hR : GrowthBounds.ContainsSpecialLinear2 R₀) (hg : g ≤ R₀) (hr : r ≤ R₀)
+theorem explicit_reduction_bound (fr : hErrorNonneg2.Frame) (g r : ℕ) {c₀ : ℝ} (c0 : 0 < c₀) (R₀ : ℕ) (hR : GrowthBounds.ScaleAtLeast65536 R₀) (hg : g ≤ R₀) (hr : r ≤ R₀)
     (exists_injective_family_of_distinct_fibers : c₀⁻¹ ≤ GrowthBounds.E 1 R₀) : ∃ f, ShiftedNatPowerBound (GrowthBounds.E 10 R₀) f ∧ ∀ τ : CoordinateFamily g, IsReduced3 c₀ τ →
     ∀ D P, IsCompatibleScaledProjector (r := r) τ D P → ∀ i j, |P i j| ≤ (f D : ℕ) := by
   obtain ⟨c', b1, hc', exists_lower_bound_of_four_places⟩ := explicit_reduced_metric_bounds g c₀ c0 _ (hR.E 1) (GrowthBounds.le_E_of_le 1 hg) exists_injective_family_of_distinct_fibers

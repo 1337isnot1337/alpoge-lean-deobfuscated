@@ -31,7 +31,7 @@ theorem isAutomorphismMatrix_inv {K : Type} [Field K] {g : SquareMatrix n K} (h 
 omit [Fact l.Prime] in
 theorem mono21 {D₀ D : Datum2} {ι N N' X X'} (h : AdmissibleExtension D₀ D ι N X) (a : N ≤ N') (b : X ≤ X') : AdmissibleExtension D₀ D ι N' X' :=
   ⟨h.1.imp fun _ q => ⟨q.1, q.2.1.trans a, q.2.2⟩, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1.trans (Int.ofNat_le.2 b), h.2.2.2.2.2⟩
-variable {D : Datum2} {U₀ 𝔱 : ShiftedBaseIndex D.n} {x y : Vec2 D.n ℝ} {k : ComplexSubfield} {p E : ℕ} {v : Transfer4.RulePiece p} {w : ℕ → IntGL D.n} {W : SquareMatrix D.n ℚ_[l]}
+variable {D : Datum2} {U₀ 𝔱 : RationalSubspace D.n} {x y : Vec2 D.n ℝ} {k : ComplexSubfield} {p E : ℕ} {v : Transfer4.RulePiece p} {w : ℕ → IntGL D.n} {W : SquareMatrix D.n ℚ_[l]}
   {ε : SquareMatrix D.n (isPrimrecApproximation l)}
 omit [Fact l.Prime] in
 theorem congruence_commutes_with_centralizer2 (eq_zero_of_posDef_conj : CorrespondenceCommutesWithCentralizer) (C : D.ThetaFamilyData) {γ : IntGL D.n} (h : γ ∈ D.level2 3) (z : SquareMatrix D.n ℤ) (q : ∀ x, z * ad D.L ℤ x = ad D.L ℤ x * z)

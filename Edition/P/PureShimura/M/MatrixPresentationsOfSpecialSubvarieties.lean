@@ -13,14 +13,14 @@ namespace PureShimura2.GeometricPointStabilizers.R
 open Matrix Module PureShimura2.L PureShimura2.LinearGroup PureShimura2.E PureShimura2.LT Siegel2.FrobeniusProjectiveFiltration
 open Top (boundedSubspaceWithPrime)
 open hPowDiv2 (hMem8 hasBoundedRepresentationData)
-variable {S : Scheme2} {D D' D'' : Datum2} {U : ShiftedBaseIndex D.n} {y : Vec2 D.n ℝ}
+variable {S : Scheme2} {D D' D'' : Datum2} {U : RationalSubspace D.n} {y : Vec2 D.n ℝ}
 
 variable (S U y) in
-def HasGoodImage (𝒰 : Set (ShiftedBaseIndex D'.n)) (α : SymplecticGrowth D D') (B : ℕ) : Prop := (∀ a ∈ U, α *ᵥ a = 0 → a = 0) ∧ ∃ W ∈ 𝒰, ∃ x ∈ project2 W, ∃ k t,
+def HasGoodImage (𝒰 : Set (RationalSubspace D'.n)) (α : SymplecticGrowth D D') (B : ℕ) : Prop := (∀ a ∈ U, α *ᵥ a = 0 → a = 0) ∧ ∃ W ∈ 𝒰, ∃ x ∈ project2 W, ∃ k t,
   (S.C D').Support2 k x ∧ (S.C D').HasIntegralHeightBound k x B ∧ finrank ℚ k ≤ B ∧ FrameworkConditions D' x (U.map α.mulVecLin) t B ∧ IsIntertwiner D D' U α y x
 theorem exists_good_image (X : Ext S) (ty : TorusDecompositionFacts) (exceptionRateNNReal : combinedStabilizerBound S) (r1 : hSizeBound8 S) (gatherAt : AdaptedPolynomialBasis) (smul_of_isIntegral : QuadraticProjectionBound) (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (minLie : F.MinimalLieDomainProperties)
     (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (fd : F.FiniteCompatibleSubspacesAtLevel) (scaleChain : BlockStatementFamily) (p0 : DominatingRationalVectorExists) (t1 : HeightSizeComparisons) (zilber_pink_of_orthogonal_to_both : ValuationMatrixBounds) {α : SymplecticGrowth D D'} {U₀} (h : D.Hom D' α) (s : boundedSubspaceWithPrime D' U₀)
-    (cr : hasBoundedRepresentationData D') (l : ∀ a, α *ᵥ a ∈ U₀) : ∃ (𝒰 : Set (ShiftedBaseIndex D'.n)) (c : ℕ), 𝒰.Finite ∧ (∀ W ∈ 𝒰, boundedSubspaceWithPrime D' W) ∧
+    (cr : hasBoundedRepresentationData D') (l : ∀ a, α *ᵥ a ∈ U₀) : ∃ (𝒰 : Set (RationalSubspace D'.n)) (c : ℕ), 𝒰.Finite ∧ (∀ W ∈ 𝒰, boundedSubspaceWithPrime D' W) ∧
       ∀ y k η U (Z B : ℕ), (S.C D).Support2 k y → (S.C D).HasIntegralHeightBound k y η → IsMinimalFlat D U y → finrank ℚ k + η + 2 ≤ Z → Z ^ c ≤ B →
         ∃ γ ∈ D'.level2 3, (∀ a ∈ U, α *ᵥ a = 0 → a = 0) → HasGoodImage S U y 𝒰 (castMap2 γ * α) B := by
   have a0 : ∀ y ∈ D.X, D'.IsAdmissibleExtension U₀ (realMatrix α *ᵥ y) := fun y u => ⟨h.2 y u, s.1.1, mem_real_span_iff_rho_add_central.2 fun φ => functional_comp_realMatrix_mulVec φ α y ▸ l _⟩

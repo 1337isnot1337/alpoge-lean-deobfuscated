@@ -18,7 +18,7 @@ noncomputable section
 namespace ShimuraComponentBounds.H.IntegralSpansAndAdjointDegrees
 open Matrix PureShimura2 PureShimura2.L PureShimura2.LinearGroup.EffectiveHeightBounds4 PureShimuraBounds2 PureShimuraBounds2.K
 open Siegel2 (NonzeroScalarProportional)
-variable {D H : Datum2} {U : ShiftedBaseIndex D.n} {R R' : ℕ}
+variable {D H : Datum2} {U : RationalSubspace D.n} {R R' : ℕ}
 
 theorem isBoundedDatum_mono9 (h : isBoundedDatum D R) (l : R ≤ R') : isBoundedDatum D R' :=
   ⟨h.1.trans l, ⟨h.2.1.1.trans l, fun i k m => (h.2.1.2 i k m).trans (Nat.cast_le.2 l)⟩, fun i => AlgebraicHeight.alg_bound_mono (h.2.2 i) l⟩
@@ -27,7 +27,7 @@ theorem affine_image_change_basis {φ : Matrix (Fin D.n) (Fin H.n) ℚ} {z : Vec
     (im : (fun x => realMatrix φ *ᵥ x + z) '' H.X = W) : ad D.L ℝ z * realMatrix φ = 0 ∧ ∀ (H' : Datum2) β β', H'.Hom H β → H.Hom H' β' → β * β' = 1 →
       PureShimuraBounds2.SymplecticGrowth H' D (φ * β) z ∧ (fun x => realMatrix (φ * β) *ᵥ x + z) '' H'.X = W := by
   have c : ad D.L ℝ z * realMatrix φ = 0 := Matrix.ext_of_mulVec_single fun i => by
-    have m : realMatrix φ *ᵥ Pi.single i 1 ∈ project2 ((⊤ : ShiftedBaseIndex H.n).map φ.mulVecLin) := (map_real_span_mem φ).ge ⟨_, mem_realSpan_top, rfl⟩
+    have m : realMatrix φ *ᵥ Pi.single i 1 ∈ project2 ((⊤ : RationalSubspace H.n).map φ.mulVecLin) := (map_real_span_mem φ).ge ⟨_, mem_realSpan_top, rfl⟩
     rw [Submodule.map_top, hFlatRep] at m
     rw [← mulVec_mulVec, ad_mul_vec_antisymm, zero_mulVec, mem_realSpan_centralizer_iff.1 (realSpan_inf.le hz).2 _ (PrimeFiltrationFamily.lie_image_span_mono (Submodule.span_le.2 (by
       rintro _ ⟨x, a, x', b, rfl⟩; exact unitaryLieAlgebra x a x' b)) m), neg_zero]

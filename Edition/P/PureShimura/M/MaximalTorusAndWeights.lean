@@ -16,7 +16,7 @@ open LatticeModel (isAdmissibleTorusPoint isFixedTorusConjugate)
 open LatticeModel.H (exists_finite_fiber_values matrixCastHom)
 open Transfer4 (RulePiece Eqv)
 
-variable {n : ℕ} {U : ShiftedBaseIndex n}
+variable {n : ℕ} {U : RationalSubspace n}
 theorem galois_comp_mem (σ : IsIntegralAutomorph) {v : Vec2 n ℂ} (h : v ∈ degreeBlock U) : σ ∘ v ∈ degreeBlock U := mem_rationalSpan_iff_forall_functional.2 fun φ => mem_rationalSpan_iff_forall_functional.1 h (φ ∘ₗ (paired_bounds_of_height_and_growth σ).toLinearMap)
 theorem complexify_mem_iff_mem_real {x : Vec2 n ℝ} : permutationTags x ∈ degreeBlock U ↔ x ∈ project2 U := ⟨fun h => mem_real_span_iff_rho_add_central.2 fun φ => mem_rationalSpan_iff_forall_functional.1 h (φ ∘ₗ reLm.restrictScalars ℚ),
   fun h => mem_rationalSpan_iff_forall_functional.2 fun φ => mem_real_span_iff_rho_add_central.1 h (φ ∘ₗ ofRealHom.toRatAlgHom.toLinearMap)⟩
@@ -47,9 +47,9 @@ theorem rel {ι : Type} [Fintype ι] {δ : SquareMatrix n ℚ} {k : Top.TriBits}
   · exact ⟨w, fun σ => by rw [v, h, zpow_zero]⟩
   · exact (exists_padic_place p).imp fun z _ σ => by rw [e]; simp [map_prod, fun i => ((y r z x).2 _ (mem_rootSet_of_galois σ (hb i))).1]
 
-variable {D : Datum2} {𝔱 : ShiftedBaseIndex D.n} {x : Vec2 D.n ℝ} {δ : SquareMatrix D.n ℚ}
-theorem exists_torus_containing {U : ShiftedBaseIndex D.n} (h : x ∈ D.X) (m : x ∈ project2 U) (a : U ≤ D.lieCenter U) : ∃ 𝔱, isAdmissibleTorusPoint D 𝔱 x ∧ U ≤ 𝔱 := by
-  obtain ⟨M, ⟨l, c⟩, z⟩ := set_has_maximal_iff_noetherian.2 inferInstance {W : ShiftedBaseIndex D.n | U ≤ W ∧ W ≤ D.lieCenter W} ⟨U, le_rfl, a⟩
+variable {D : Datum2} {𝔱 : RationalSubspace D.n} {x : Vec2 D.n ℝ} {δ : SquareMatrix D.n ℚ}
+theorem exists_torus_containing {U : RationalSubspace D.n} (h : x ∈ D.X) (m : x ∈ project2 U) (a : U ≤ D.lieCenter U) : ∃ 𝔱, isAdmissibleTorusPoint D 𝔱 x ∧ U ≤ 𝔱 := by
+  obtain ⟨M, ⟨l, c⟩, z⟩ := set_has_maximal_iff_noetherian.2 inferInstance {W : RationalSubspace D.n | U ≤ W ∧ W ≤ D.lieCenter W} ⟨U, le_rfl, a⟩
   refine ⟨M, ⟨⟨h, fun a p b q => mem_centralizer_iff2.1 (c q) a p ▸ zero_mem _, realSpan_le_realSpan_iff.2 l m⟩, fun b => ⟨fun p => mem_centralizer_iff2.1 (c p), fun p =>
     (le_sup_left.eq_of_not_lt (z (M ⊔ ℚ ∙ b) ⟨l.trans le_sup_left, fun s hs => mem_centralizer_iff2.2 fun t ht => ?_⟩)).ge
       (Submodule.mem_sup_right (Submodule.mem_span_singleton_self b))⟩⟩, l⟩

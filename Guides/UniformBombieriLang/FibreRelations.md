@@ -289,7 +289,7 @@ arbitrary ideal combinations is involved.
 
 **Lifting a parameter field from equality of evaluation kernels.**
 [P.M99418 47–60](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99418.lean#L47-L60)
-(`w620623`; [reading `exists_int_lift_of_reduction`](../../Edition/P/UniformPoints/G/GenericLinearFormSpecialization.lean#L53-L66))
+(`w620623`; [reading `exists_algHom_of_same_polynomial_relations`](../../Edition/P/UniformPoints/G/GenericLinearFormSpecialization.lean#L53-L66))
 takes a tuple $w$ generating a field $W/k$ and a tuple $r$ in another field $L/k$,
 with $I_k(w)=I_k(r)$. The source first shows that $W$ is the fraction field of
 $A=\operatorname{im}(\operatorname{ev}_w)$, using field generation to write

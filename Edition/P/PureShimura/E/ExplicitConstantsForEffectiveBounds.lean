@@ -212,7 +212,7 @@ theorem combined_effective_bound (cn : ProjectiveThetaImageInvariance) (ch : Fun
   obtain ⟨t1, t2⟩ := al D M _ θ 𝒯 M0 hThreeDvd b ⊤ D.y₀ ⟨EntrywiseAnalyticAt.P.base_point_mem_domain, fun _ _ _ _ => trivial, fun _ _ => L.mem_realSpan_top⟩
   rw [show relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs ⊤ D.y₀) = D.X from Set.Subset.antisymm (by rintro _ ⟨γ, g, y, n, rfl⟩; exact action_mem_domain2 g n.1)
     fun y n => mem_orbit_self2 ⟨n, L.mem_realSpan_top⟩] at t1 t2
-  have de : D.hFinMod ⊤ D.y₀ = W.expTwoPiIDeriv D := by rw [Datum2.hFinMod, inf_eq_right.2 fun _ _ => L.mem_realSpan_top]; rfl
+  have de : D.hFinMod ⊤ D.y₀ = W.domainComplexDimension D := by rw [Datum2.hFinMod, inf_eq_right.2 fun _ _ => L.mem_realSpan_top]; rfl
   have hVolume : ∀ i e, extendedDegree (modularFormSet D (D.level2 M)) (⋃₀ {W | Siegel2.F.dim D.X (coordForm θ) W = e ∧ Maximal (fun W => Siegel2.F.Subvariety2 D.X (coordForm θ) W ∧ W ⊆ scaledOrbitSet (δ i)) W})
       e (Δ * M ^ D.n ^ 2 * ((w + w) * w + 1) ^ D.hFinMod ⊤ D.y₀ ^ 2) := fun i e => by
     obtain ⟨T, u, v⟩ := exists_forms_cutting_twistedFixedSet (I i) (l i) cn c E hThreeDvd

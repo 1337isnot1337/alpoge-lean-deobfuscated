@@ -67,7 +67,7 @@ variable {g : ℕ} {B B' : MixedDatum g} {B₂ : MixedDatum (g + g)} {E₂ : Dat
   {e₂ : Fin B.E.n ⊕ Fin B'.E.n ≃ Fin E₂.n} {b : Fin B.IsDirectSumDecomposition.n → MatrixFamily g ℤ} {b' : Fin B'.IsDirectSumDecomposition.n → MatrixFamily g ℤ} {b₂ : Fin B₂.IsDirectSumDecomposition.n → MatrixFamily (g + g) ℤ}
   {Λ : Matrix (Fin B₂.E.n) (Fin E₂.n) ℤ} (h : RationalPeriodMap e e₂ b b' b₂ Λ)
 include h
-theorem RationalPeriodMap.abs_entry_le_tower_bound {R : ℕ} (hContainsSL2 : PureShimuraBounds2.ContainsSpecialLinear2 R) (hg : g ≤ R) (n1 : B.IsDirectSumDecomposition.n ≤ R) (neg_one_zpow_mul_self3 : B'.IsDirectSumDecomposition.n ≤ R) (hSubLe7 : B₂.IsDirectSumDecomposition.n ≤ R) (s1 : ∀ i p q, |b i p q| ≤ R)
+theorem RationalPeriodMap.abs_entry_le_tower_bound {R : ℕ} (hContainsSL2 : PureShimuraBounds2.ScaleAtLeast65536 R) (hg : g ≤ R) (n1 : B.IsDirectSumDecomposition.n ≤ R) (neg_one_zpow_mul_self3 : B'.IsDirectSumDecomposition.n ≤ R) (hSubLe7 : B₂.IsDirectSumDecomposition.n ≤ R) (s1 : ∀ i p q, |b i p q| ≤ R)
     (s2 : ∀ i p q, |b' i p q| ≤ R) (mulVec_eq_zero_of_det_ne_zero : ∀ i p q, |b₂ i p q| ≤ R) (i k) : |Λ i k| ≤ PureShimuraBounds2.A 9 R := by
   obtain ⟨a, d, a', d', w⟩ := jet_block_map_eq_top (e₂ := e₂) (Pi.single k (1 : ℤ))
   have o : ∀ j, |(Pi.single k 1 : Vec2 E₂.n ℤ) j| ≤ (1 : ℕ) := fun j => by rw [Pi.single_apply]; split_ifs <;> simp
@@ -94,7 +94,7 @@ theorem RationalPeriodMap.abs_entry_le_tower_bound {R : ℕ} (hContainsSL2 : Pur
   · simp only [Fintype.card_prod, Fintype.card_sum, Fintype.card_fin]
     exact by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift hContainsSL2 (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad hContainsSL2 | apply PureShimuraBounds2.Setup6.segmentProfile hContainsSL2 | apply PureShimuraBounds2.Setup6.scale2 hContainsSL2 | apply PureShimuraBounds2.Setup6.toPoint2 hContainsSL2
 open Polynomial (C eval_add eval_mul eval_pow eval_C eval_X eval_ofNat) in
-theorem RationalPeriodMap.exists_denominator_pow_bound (l : MixedShimura2.auxiliaryForms) (G : MixedShimura2.GeometricAndArithmeticHypotheses) (x : LieAndAnalyticInputs) (scaleChain : PureShimuraBounds2.Ackermann2.uniformAuxiliaryGeneratorBound) {R₀ R : ℕ} (hContainsSL2 : PureShimuraBounds2.ContainsSpecialLinear2 R) (sz : PureShimuraBounds2.Setup6.SizeAtMost2 B₂.E R) (n₂ : E₂.n ≤ R)
+theorem RationalPeriodMap.exists_denominator_pow_bound (l : MixedShimura2.auxiliaryForms) (G : MixedShimura2.GeometricAndArithmeticHypotheses) (x : LieAndAnalyticInputs) (scaleChain : PureShimuraBounds2.Ackermann2.uniformAuxiliaryGeneratorBound) {R₀ R : ℕ} (hContainsSL2 : PureShimuraBounds2.ScaleAtLeast65536 R) (sz : PureShimuraBounds2.Setup6.SizeAtMost2 B₂.E R) (n₂ : E₂.n ≤ R)
     (hA : ∀ i k, |Λ i k| ≤ R) (re : PureShimuraBounds2.fundamentalDomainReach E₂ R₀) (smul_of_isIntegral : PureShimuraBounds2.projectionEntryBound E₂ R₀ R) : ∃ c ≤ PureShimuraBounds2.A 36 R, ∀ U N y, E₂.TorsionMatrixCompatibility U y → E₂.PrimePowerOrbitLocalSpec U N →
     ∃ N' ≤ (N + 2) ^ c, B₂.E.PrimePowerOrbitLocalSpec (U.map (Λ.map Int.cast).mulVecLin) N' := by
   obtain ⟨a, _, ha⟩ := scaleChain B₂.E R hContainsSL2 sz

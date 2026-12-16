@@ -13,7 +13,7 @@ namespace PureShimura2.TangentSymplecticCorrespondence.AuxiliaryHypothesis
 open Matrix MvPowerSeries LatticeModel LatticeModel.TriBits LatticeModel.AuxiliaryHypothesis
 open W (IsBoundedAlgebraic)
 open W.CramerKernelSpan (mono topPath one2 mul signOf abelianProd ratio_scalar_descends hSizeBound18 representativeOrZero)
-open PureShimuraBounds2 (A ContainsSpecialLinear2)
+open PureShimuraBounds2 (A ScaleAtLeast65536)
 open PureShimuraBounds2.QuantitativeReduction (matrix_entry_bounds_of_series_coeff_bounds two_mul_A_le_A_succ A_monotone_level pow_le_two_pow_pow_seven pow_le_two_pow_cube tower_bounds_le_A_one ad_cube_zero_real_cast)
 
 section
@@ -100,7 +100,7 @@ theorem kernelConstant_le_cube {t : ℕ} (a : Fintype.card ρ ≤ t) (b : Fintyp
   simp only [linearSystemCardBound, Fintype.card_prod]
   nlinarith
 end
-theorem activeIndexCard_le (s : TaggedSlotIndex) {d R : ℕ} (b : ContainsSpecialLinear2 R) (n : s.s.N ≤ R) (l : d ≤ R) :
+theorem activeIndexCard_le (s : TaggedSlotIndex) {d R : ℕ} (b : ScaleAtLeast65536 R) (n : s.s.N ≤ R) (l : d ≤ R) :
     linearSystemCardBound (NegWeightIndex s d) (Fin s.s.N) (Fin d × extendedDegree d) ≤ A 1 R ∧ optionCardBound (NegWeightIndex s d ⊕ NegWeightIndex s d) (Fin s.s.N) (Fin d × extendedDegree d) ≤ A 1 R := by
   have b' : 65536 ≤ R := b
   obtain ⟨r1, -, hR1Spec⟩ := tower_bounds_le_A_one b

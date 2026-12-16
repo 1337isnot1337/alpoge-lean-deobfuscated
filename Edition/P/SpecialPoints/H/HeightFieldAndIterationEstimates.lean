@@ -60,7 +60,7 @@ theorem assemble_height_transfer (kf : PureShimuraBounds2.heightSubmodule.bounde
     (lv : PureShimura2.F.CanonicalHeights2) (cn : PureShimura2.EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (m0 : PureShimura2.LinearGroup.FrobeniusNorm) (pc : PureShimura2.LinearGroup.hasSizeBound) (hk : PureShimura2.LinearGroup.ProjectiveHeightLaws) (cos : PureShimura2.heightSubmodule.FiniteCosetRepresentatives) (main_theorem8 : PureShimura2.heightSubmodule.BoundedLocalDataPrimes)
     (hHeightSpec7 : PureShimura2.heightSubmodule.WitnessOfCongruenceData) (bounded_growth : PureShimura2.heightSubmodule.TwistedWronskianAutomorphy) (sep : PureShimura2.heightSubmodule.TorsionReductionRigidity) : PureShimuraBounds2.heightSubmodule.BlockStatementFamily := by
   intro F placeLabel D C R ⟨sd, gen, hMemGenerators, coeffDerivation, c, k, z, y, w, sz, hSizeAux, cm, projectiveDenominator⟩
-  have B : ContainsSpecialLinear2 R := sd.1
+  have B : ScaleAtLeast65536 R := sd.1
   obtain ⟨-, -, -, ζ, hZeta11, hPolarY, hZCoordEq⟩ := kf R B
   have hZetaFamily : zFamily C ζ := ⟨hPolarY, by rw [hZCoordEq]; exact IntermediateField.subset_adjoin ℚ _ hMemGenerators⟩
   have G := levelProduct D C c k w R z ζ hSizeAux hZetaFamily hZCoordEq.ge
@@ -75,7 +75,7 @@ theorem assemble_height_transfer (kf : PureShimuraBounds2.heightSubmodule.bounde
       ⟨G, hSizeAux.1, fun I => (hSizeAux.2 I).imp fun _ h => ⟨h.1, fun ν => coefficient_bound_mono2 (h.2.1 ν) hRLeF, h.2.2⟩⟩, hAlphaBound5,
       projectiveDenominator _ (standardProductBasis (standardProductBasis le_rfl)) q₀ hq₀ α hAlphaRelation dα hAlphaSpec3⟩
   obtain ⟨c0, hc0, joint_consequence_of_inputs⟩ := joint_consequence_of_inputs D C c k w _ ζ z y α hZetaAlphaRelation (complex_invariant_mono2 hRLeF coeffDerivation)
-  have hScaleCondition : ContainsSpecialLinear2 (F (PureShimuraBounds2.A 80 (PureShimuraBounds2.A 60 R))) := (datum_bound_mono2 sd hRLeF).1
+  have hScaleCondition : ScaleAtLeast65536 (F (PureShimuraBounds2.A 80 (PureShimuraBounds2.A 60 R))) := (datum_bound_mono2 sd hRLeF).1
   have hConeLeScale : c1 ≤ PureShimuraBounds2.A 320 (F (PureShimuraBounds2.A 80 (PureShimuraBounds2.A 60 R))) := standardProductBasis (hc1.trans e2)
   have hDimLeScale : D.n ≤ PureShimuraBounds2.A 320 (F (PureShimuraBounds2.A 80 (PureShimuraBounds2.A 60 R))) := standardProductBasis (sd.2.1.1.trans hRLeF)
   have t1 : 3 * c1 + 2 ≤ PureShimuraBounds2.A 322 (F (PureShimuraBounds2.A 80 (PureShimuraBounds2.A 60 R))) := ad hScaleCondition (segmentProfile hScaleCondition (constantLift hScaleCondition (by decide)) hConeLeScale) (constantLift hScaleCondition (by decide))

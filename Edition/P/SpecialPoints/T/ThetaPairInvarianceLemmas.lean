@@ -55,7 +55,7 @@ theorem norm2 (lv : F.CanonicalHeights2) (ho : HolomorphicFunctionAxioms) (nu : 
   rw [MulAction.toPerm_apply, ← MulAction.Quotient.coe_smul_out, s2 _ y v, smul_eq_mul, _root_.mul_inv_rev, inv_inv]
 theorem shiftDerivation_add_eq_bot {α : Matrix (Fin D'.n) (Fin D.n) ℚ} {z y} (lie : ∀ x, α * ad D.L ℚ x = ad D'.L ℚ (α *ᵥ x) * α)
     (c : ad D'.L ℝ z * realMatrix α = 0 ∧ D'.shiftDerivation (D'.partner z) = ⊥) (h : D.shiftDerivation (D.partner y) = ⊥) : D'.shiftDerivation (D'.partner (realMatrix α *ᵥ y + z)) = ⊥ := by
-  have hAdZero : ∀ {E : Datum2} {U : ShiftedBaseIndex E.n}, E.shiftDerivation U = ⊥ → ∀ a ∈ U, ∀ b ∈ U, ad E.L ℚ a *ᵥ b = 0 := fun e a p b q =>
+  have hAdZero : ∀ {E : Datum2} {U : RationalSubspace E.n}, E.shiftDerivation U = ⊥ → ∀ a ∈ U, ∀ b ∈ U, ad E.L ℚ a *ᵥ b = 0 := fun e a p b q =>
     (Submodule.mem_bot ℚ).1 (e.le (Submodule.subset_span ⟨a, p, b, q, rfl⟩))
   have k : ∀ a ∈ (D.partner y).map α.mulVecLin ⊔ (D'.partner z ⊓ D'.lieCenter (Submodule.map α.mulVecLin ⊤)),
       ∀ b ∈ (D.partner y).map α.mulVecLin ⊔ (D'.partner z ⊓ D'.lieCenter (Submodule.map α.mulVecLin ⊤)), ad D'.L ℚ a *ᵥ b = 0 := fun a p b q => by

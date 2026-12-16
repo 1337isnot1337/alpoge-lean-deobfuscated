@@ -12,7 +12,7 @@ namespace TorsionPoints2.P
 open Siegel2 Siegel2.hErrorNonneg2 ZilberPinkAssembly3 Matrix Complex IntermediateField
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
-theorem TowerBounds3.change_support_weight_bound (hDoubleG : PeriodMatrixStructure) {g M R₀ : ℕ} (hR : GrowthBounds.ContainsSpecialLinear2 R₀) (hκ : g ≤ R₀) (exists_scheme_bound_of_orthogonality : GrowthBounds.kernelLevelBound g M R₀) (lt : GrowthBounds.dimensionDescentStep g M R₀)
+theorem TowerBounds3.change_support_weight_bound (hDoubleG : PeriodMatrixStructure) {g M R₀ : ℕ} (hR : GrowthBounds.ScaleAtLeast65536 R₀) (hκ : g ≤ R₀) (exists_scheme_bound_of_orthogonality : GrowthBounds.kernelLevelBound g M R₀) (lt : GrowthBounds.dimensionDescentStep g M R₀)
     (ht : GrowthBounds.heightOrSubspaceAlt g M R₀) : ∃ b ≤ GrowthBounds.E 2 R₀, ∀ (τ : CoordinateFamily g) k, Support2 M k τ →
       ∃ N, KernelTestBounds τ N ∧ N ≤ (Module.finrank ℚ k + 2) ^ b := by
   have key : ∀ r : ℕ, ∃ b : ℕ, b ≤ GrowthBounds.slotDegree (99 * r) R₀ ∧ ∀ (τ : CoordinateFamily g) k, Support2 M k τ → Module.finrank ℚ (partner τ) < r →

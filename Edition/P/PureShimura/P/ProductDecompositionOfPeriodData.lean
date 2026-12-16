@@ -12,12 +12,12 @@ noncomputable section
 namespace PureShimura2.FiniteCoords
 open Matrix Set PureShimura2.HasLocalProductExpansion PureShimura2.LinearGroup PureShimura2.LinearGroup.isChartPlace Module
 open Siegel4.FiniteIndexZilberPink (closed_iff2 subset_of_closed3)
-variable {D D' E : Datum2} {e : Fin D.n ⊕ Fin D'.n ≃ Fin E.n} {x : Vec2 D.n ℝ} {y : Vec2 D'.n ℝ} {G : ShiftedBaseIndex E.n}
+variable {D D' E : Datum2} {e : Fin D.n ⊕ Fin D'.n ≃ Fin E.n} {x : Vec2 D.n ℝ} {y : Vec2 D'.n ℝ} {G : RationalSubspace E.n}
 
 variable (e) in
-def firstProjectionSubspace (G : ShiftedBaseIndex E.n) : ShiftedBaseIndex D.n := (G.comap (concatLinear ℚ e)).map (LinearMap.fst ℚ _ _)
+def firstProjectionSubspace (G : RationalSubspace E.n) : RationalSubspace D.n := (G.comap (concatLinear ℚ e)).map (LinearMap.fst ℚ _ _)
 variable (e) in
-def tensor2 (G : ShiftedBaseIndex E.n) : ShiftedBaseIndex D'.n := (G.comap (concatLinear ℚ e)).comap (LinearMap.inr ℚ _ _)
+def tensor2 (G : RationalSubspace E.n) : RationalSubspace D'.n := (G.comap (concatLinear ℚ e)).comap (LinearMap.inr ℚ _ _)
 theorem mem_firstProjection_iff {a} : a ∈ firstProjectionSubspace e G ↔ ∃ b, hJT e a b ∈ G := ⟨fun ⟨p, u, k⟩ => ⟨p.2, k ▸ u⟩, fun ⟨b, u⟩ => ⟨(a, b), u, rfl⟩⟩
 theorem mem_secondSlice_iff {b} : b ∈ tensor2 e G ↔ hJT e 0 b ∈ G := Iff.rfl
 theorem linearMap_comp_append (φ : ℝ →ₗ[ℚ] ℚ) : φ ∘ hJT e x y = hJT e (φ ∘ x) (φ ∘ y) := map_concat_comp x y φ

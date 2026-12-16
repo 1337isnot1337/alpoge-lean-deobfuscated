@@ -32,7 +32,7 @@ theorem rowSpans_sup_of_le_normalizer {G X Y : ℕ} {𝔫 𝔨 : Lie G} (h : Spa
   · exact ⟨(le_sup_right : 𝔨 ≤ 𝔫 ⊔ 𝔨) k.1, HasBoundedIntEntries.mono k.2 (Nat.le_add_left _ _)⟩
 theorem growth_statement_of_inputs (a : OptimalSubvarietyInputs) (l1 : Siegel2.coefficientNorm2) (routing_lower_bound : Siegel2.GramDeterminantBounds) (overflow_le_bucket_capacity : Siegel2.SpecialLieStructure) (hOneLeZ2 : Siegel2.WeightedSlTwoNormEstimate) (hCubeNonneg3 : Siegel2.ReducedBoundProperties) {F : ℕ → ℕ} (inducedMap : PureShimuraBounds2.MonotoneWithAckermannLowerBound F) : LieSpanEnlargement F := by
   rintro g r N hB hg 𝔮 𝔫 ambientLie 𝔲 uPrime T T' ratSymp hSOneSpec s u hSU n w hAdmissibleExt hWSpec sz ⟨𝔨, hK, hKRel, hLower, hKSize⟩
-  replace hB : GrowthBounds.ContainsSpecialLinear2 N := hB
+  replace hB : GrowthBounds.ScaleAtLeast65536 N := hB
   have n0 : 65536 ≤ N := hB
   obtain ⟨c₀, c1, c0, red⟩ := PointedDifferentialAlgebra.exists_uniform_reduction_constant g N hB (by omega)
   obtain ⟨d1, -, -, -, hDInput, hDSpec⟩ : complementDigitSum g r (E 10 N) := dimension_bounds_of_tower hB (by omega) (by omega) (GrowthBounds.E_mono_index (by decide) _)

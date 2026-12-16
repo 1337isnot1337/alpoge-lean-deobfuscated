@@ -12,7 +12,7 @@ noncomputable section
 namespace PureShimuraBounds2.hBetaLe5.ProjectiveImageBounds
 open PureShimura2 PureShimuraBounds2.K PureShimuraBounds2.AlgebraicHeight Matrix PureShimura2.hLtMulDivSucc.K PureShimura2.hDivMulLe.GradedRelations PureShimura2.hDivMulLe.GaloisTransferData
 open Siegel2 (NonzeroScalarProportional)
-open W (reindexRat realSquareMatrix CoordinateRankEmbedding hasBoundedDenominator expTwoPiIDeriv)
+open W (reindexRat realSquareMatrix CoordinateRankEmbedding hasBoundedDenominator domainComplexDimension)
 variable {D : Datum2} {t α : SquareMatrix D.n ℚ} {y : Vec2 D.n ℝ} {B B' N M k k' : ℕ} {f g : Vec2 D.n ℝ → ℂ}
 def CoordinateFamily (t : SquareMatrix D.n ℚ) (B : ℕ) (y : Vec2 D.n ℝ) : Prop := ∃ l, hPowDiv2.HasCompatibleGaloisLift D B t l ∧ reindexRat l y = y ∧ W.SubFamily D B y
 def IsNonvanishingForm (M k : ℕ) (f : Vec2 D.n ℝ → ℂ) : Prop := D.IsAutomorphicForm M k f ∧ ∃ y ∈ D.X, f y ≠ 0
@@ -35,7 +35,7 @@ theorem rank_embedding_mono {w r : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} (E 
     (E.dim M' k n f a b c).trans (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ l)), E.boundedCoannihilator, E.exists_uniform_bound8, E.modular_form_division_statement⟩
 theorem factorial_denominator_bound (h : ReducedFourVertexData B α) : hasBoundedDenominator B.factorial α := ⟨_, B.factorial_pos, le_rfl, fun i j =>
   Nat.dvd_factorial (α i j).den_pos ((everyAtom.algebraic_height_properties B _ (EqualityExpansion.height_bound_map (Rat.castHom ℂ) (h i j))).2.2.2.2.2.2 _ rfl).1⟩
-theorem exists_iterate_scale {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (b : ContainsSpecialLinear2 B) : ∃ s : Sc, (∀ j, s.affineLineGrading j = F^[j] B) ∧ (∀ j, F (s.affineLineGrading j) = s.affineLineGrading (j + 1)) ∧
+theorem exists_iterate_scale {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (b : ScaleAtLeast65536 B) : ∃ s : Sc, (∀ j, s.affineLineGrading j = F^[j] B) ∧ (∀ j, F (s.affineLineGrading j) = s.affineLineGrading (j + 1)) ∧
     ∀ i j k, k ≤ 9 * i → A k (s.affineLineGrading j) ≤ s.affineLineGrading (i + j) := ⟨scaleOfGrowthBound g b, fun _ => rfl, fun j => ((scaleOfGrowthBound g b).succ_of_scale_by_q j).symm, fun i j _ h =>
   (aLeM g h _).trans_eq (Function.iterate_add_apply F i j B).symm⟩
 
@@ -66,7 +66,7 @@ theorem projectiveImage_main : SamplingToRankEmbeddingReduction := fun monoElt g
   have n₀ : levelPowerOperator s₀ D.n 0 := ⟨Q.sd.2.1.1.trans (le_trans hB (b₀ 0))⟩
   have m₀ : levelPowerOperator s₀ M 0 := ⟨L.2.2.trans (b₀ 0)⟩
   have : levelPowerOperator s D.n 0 := ⟨n₀.le.trans (hLevelMono 0)⟩
-  have : levelPowerOperator s (expTwoPiIDeriv D) 0 := ⟨dimension_le.trans (le_affineLineGrading_of_le s _ _)⟩
+  have : levelPowerOperator s (domainComplexDimension D) 0 := ⟨dimension_le.trans (le_affineLineGrading_of_le s _ _)⟩
   have : levelPowerOperator s M 0 := ⟨m₀.le.trans (hLevelMono 0)⟩
   have L₁ : logT (M * q) (s.affineLineGrading 6) := ⟨mul_pos L.1 q0, L.2.1.mul_right q, le_affineLineGrading_of_le s _ _⟩
   obtain ⟨w₁, em₁, exists_graded_data⟩ := (Z _ (le_trans hB (b 6))).2 _ L₁

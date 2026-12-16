@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.Ackermann2
 open PureShimura2 PureShimura2.Datum2 Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hDivMulLe.GradedRelations Setup6
-open W (SubFamily isIrreducibleDatum expTwoPiIDeriv reindexRat)
+open W (SubFamily isIrreducibleDatum domainComplexDimension reindexRat)
 
 variable {D : Datum2}
 
@@ -21,12 +21,12 @@ theorem arithmetic_action_mul (a b : IntGL D.n) (y : Vec2 D.n ℝ) : act2 (a * b
   rw [← reindex_eq_action, intMatrixToRat_mul, reindexRat_mul, reindex_eq_action, reindex_eq_action]
 theorem level_three_action_mem_domain {γ : IntGL D.n} (h : γ ∈ D.level2 3) {y : Vec2 D.n ℝ} (m : y ∈ D.X) : act2 γ y ∈ D.X :=
   reindex_eq_action γ y ▸ (isAutomorphism_of_congruence h).2.2.2 y m
-theorem derivation_eq_bot_map_equivariant {α : SquareMatrix D.n ℚ} (a : D.EquivariantBasisChanges D α) {U : ShiftedBaseIndex D.n} (h : D.shiftDerivation U = ⊥) :
+theorem derivation_eq_bot_map_equivariant {α : SquareMatrix D.n ℚ} (a : D.EquivariantBasisChanges D α) {U : RationalSubspace D.n} (h : D.shiftDerivation U = ⊥) :
     D.shiftDerivation (U.map α.mulVecLin) = ⊥ := by
   refine eq_bot_iff.2 (Submodule.span_le.2 ?_)
   rintro _ ⟨_, ⟨x, m, rfl⟩, _, ⟨x', m', rfl⟩, rfl⟩
   have e : ad D.L ℚ x *ᵥ x' = 0 := (Submodule.mem_bot ℚ).1 (h ▸ Submodule.subset_span ⟨x, m, x', m', rfl⟩)
-  change ad D.L ℚ (α *ᵥ x) *ᵥ (α *ᵥ x') ∈ (⊥ : ShiftedBaseIndex D.n)
+  change ad D.L ℚ (α *ᵥ x) *ᵥ (α *ᵥ x') ∈ (⊥ : RationalSubspace D.n)
   rw [mulVec_mulVec, ← a.2.2.1 x, ← mulVec_mulVec, e, mulVec_zero]
   exact Submodule.zero_mem _
 theorem level_three_action_preserves_point {γ : IntGL D.n} (h : γ ∈ D.level2 3) {x : Vec2 D.n ℝ} (c : D.IsSpecialPoint x) : D.IsSpecialPoint (act2 γ x) := by
@@ -37,7 +37,7 @@ theorem level_three_action_preserves_point {γ : IntGL D.n} (h : γ ∈ D.level2
   change D.shiftDerivation (D.partner (realMatrix (queryKey γ) *ᵥ x)) = ⊥
   rw [m]
   exact derivation_eq_bot_map_equivariant a c.2
-theorem killing_det_nat_abs_add_one_le {B : ℕ} (exists_model_with_given_periods : ContainsSpecialLinear2 B) (z : Setup6.SizeAtMost2 D B) : (killingMatrix2 D.L ℤ).det.natAbs + 1 ≤ A 6 B := by
+theorem killing_det_nat_abs_add_one_le {B : ℕ} (exists_model_with_given_periods : ScaleAtLeast65536 B) (z : Setup6.SizeAtMost2 D B) : (killingMatrix2 D.L ℤ).det.natAbs + 1 ≤ A 6 B := by
   have h := Matrix.det_le (abv := AbsoluteValue.abs) (fun i j => (abs_killing_matrix_entry_le3 z i j))
   simp only [AbsoluteValue.abs_apply, Fintype.card_fin, nsmul_eq_mul] at h
   have h' : (killingMatrix2 D.L ℤ).det.natAbs ≤ D.n.factorial * (D.n * (D.n * (B * B))) ^ D.n := by
@@ -58,11 +58,11 @@ theorem identity_map_killing_det_bound : W.AdmissibleExtension D D 1 ((killingMa
     fun v _ => Submodule.subset_span ⟨1, v, fun z => by simp, by simp⟩⟩
   · rw [Matrix.one_apply]; split_ifs <;> simp
   · push_cast; rw [Int.abs_eq_natAbs]; omega
-theorem bounded_coords_arithmetic_action {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {B k c : ℕ} (exists_model_with_given_periods : ContainsSpecialLinear2 B) (hn : D.n ≤ B) (hk : k ≤ B) (hc : c ≤ F B)
+theorem bounded_coords_arithmetic_action {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {B k c : ℕ} (exists_model_with_given_periods : ScaleAtLeast65536 B) (hn : D.n ≤ B) (hk : k ≤ B) (hc : c ≤ F B)
     (hX : (killingMatrix2 D.L ℤ).det.natAbs + 1 ≤ A 6 B) {t : IntGL D.n} {w : Vec2 D.n ℝ}
     (st : CellAssignment ((D.n * F B + 1) ^ B) t)
     (al : hasBoundedCoords ℝ (F (((killingMatrix2 D.L ℤ).det.natAbs + 1 + B + k + 2) ^ c + B)) w) : hasBoundedCoords ℝ (hxPolar F B) (act2 t w) := by
-  have hContains5 : ContainsSpecialLinear2 (F B) := exists_model_with_given_periods.trans (le_apply_of_ground_relation g B)
+  have hContains5 : ScaleAtLeast65536 (F B) := exists_model_with_given_periods.trans (le_apply_of_ground_relation g B)
   have a1 : (killingMatrix2 D.L ℤ).det.natAbs + 1 + B ≤ A 7 B := ad exists_model_with_given_periods hX (standardProductBasis le_rfl)
   have a2 : (killingMatrix2 D.L ℤ).det.natAbs + 1 + B + k ≤ A 8 B := ad exists_model_with_given_periods a1 (standardProductBasis hk)
   have a3 : (killingMatrix2 D.L ℤ).det.natAbs + 1 + B + k + 2 ≤ A 0 (F B) := (up (ad exists_model_with_given_periods a2 (constantLift exists_model_with_given_periods (by decide))) (by decide : 9 ≤ 9)).trans (g.le B)
@@ -73,7 +73,7 @@ theorem bounded_coords_arithmetic_action {F : ℕ → ℕ} (g : MonotoneWithAcke
   have s2 : D.n * F B + 1 ≤ A 2 (F B) := ad hContains5 s1 (constantLift hContains5 (by decide))
   have hPowBLeAThree : (D.n * F B + 1) ^ B ≤ A 3 (F B) := scale2 hContains5 s2 (standardProductBasis (le_apply_of_ground_relation g B))
   have hPowBLeTripleF : (D.n * F B + 1) ^ B ≤ F (F (F B)) := ((up hPowBLeAThree (by decide : 3 ≤ 9)).trans (g.le _)).trans (le_apply_of_ground_relation g _)
-  have hTripleFBound : ContainsSpecialLinear2 (F (F (F B))) := (hContains5.trans (le_apply_of_ground_relation g _)).trans (le_apply_of_ground_relation g _)
+  have hTripleFBound : ScaleAtLeast65536 (F (F (F B))) := (hContains5.trans (le_apply_of_ground_relation g _)).trans (le_apply_of_ground_relation g _)
   have K2 : 2 ≤ F (F (F B)) := (show 2 ≤ 65536 by decide).trans hTripleFBound
   have fin : A 1 (F (F (F B))) ≤ hxPolar F B := outputMatrix g (i := 3) (j := 1) le_rfl
   intro j
@@ -89,18 +89,18 @@ theorem torsion_bound_from_period_generation : torsionBoundFromPeriodGeneration 
   refine ⟨s, ?_, ?_, ?_⟩
   · intro B hB Γ k n f lv sec li
     have hDim12 := bounded_datum_mono4 s hB
-    have exists_model_with_given_periods : ContainsSpecialLinear2 B := hDim12.1
+    have exists_model_with_given_periods : ScaleAtLeast65536 B := hDim12.1
     obtain ⟨c, hc, e⟩ := dim D B hDim12 hSCondition
     have h := e D 1 _ Γ B k n (fun i y => f y i) hSCondition le_rfl identity_map_killing_det_bound lv sec li
     refine h.trans (Nat.mul_le_mul_right _ ?_)
-    have hContains5 : ContainsSpecialLinear2 (F B) := exists_model_with_given_periods.trans (le_apply_of_ground_relation g B)
+    have hContains5 : ScaleAtLeast65536 (F B) := exists_model_with_given_periods.trans (le_apply_of_ground_relation g B)
     have x0 : (killingMatrix2 D.L ℤ).det.natAbs + 1 + 2 ≤ A 0 (F B) :=
       (up (ad exists_model_with_given_periods (killing_det_nat_abs_add_one_le exists_model_with_given_periods (size_at_most_of_bounded_datum hDim12)) (constantLift exists_model_with_given_periods (by decide))) (by decide : 7 ≤ 9)).trans (g.le B)
     have p1 : ((killingMatrix2 D.L ℤ).det.natAbs + 1 + 2) ^ c ≤ A 1 (F B) := scale2 hContains5 x0 hc
     exact (segmentProfile hContains5 p1 (standardProductBasis (le_apply_of_ground_relation g B))).trans (nat_le_iterate_of_bound g (by decide))
   · intro B hB Γ k hk f lv sec hf
     have hDim12 := bounded_datum_mono4 s hB
-    have exists_model_with_given_periods : ContainsSpecialLinear2 B := hDim12.1
+    have exists_model_with_given_periods : ScaleAtLeast65536 B := hDim12.1
     obtain ⟨c, hc, e⟩ := hDimAux D.n B exists_model_with_given_periods hDim12.2.1.1
     refine e D _ le_rfl hSCondition identity_map_killing_det_bound.2.2.2.2.1 Γ B k f lv sec fun y sp => ?_
     have hRLeDetPowAddB : R ≤ ((killingMatrix2 D.L ℤ).det.natAbs + 1 + B + k + 2) ^ c + B := hB.trans le_add_self

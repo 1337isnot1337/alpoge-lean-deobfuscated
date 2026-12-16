@@ -99,14 +99,14 @@ def BoundedConjugationIntoIntegers : Prop := FiniteGrowthAlgebra.everyAtom fun {
 def DiscriminantBoundOfDefinition : Prop := ∀ D : Datum2, ∃ c : ℕ, ∀ y k η, (S.C D).Support2 k y → (S.C D).HasIntegralHeightBound k y η → ∃ (k₀ : ComplexSubfield) (_ : NumberField k₀),
   k₀ ≤ k ∧ (S.C D).Support2 k₀ y ∧ (S.C D).HasIntegralHeightBound k₀ y (Module.finrank ℚ k * η) ∧
     Real.log |(discr k₀ : ℝ)| ≤ (Module.finrank ℚ k + η + 2) ^ c
-def boundedIntegralGeneratorData (D : Datum2) (U : ShiftedBaseIndex D.n) (z : SquareMatrix D.n ℤ) : Prop := ∀ a, matrixCentralizer a ∈ U → matrixCentralizer (z *ᵥ a) ∈ U ∧
+def boundedIntegralGeneratorData (D : Datum2) (U : RationalSubspace D.n) (z : SquareMatrix D.n ℤ) : Prop := ∀ a, matrixCentralizer a ∈ U → matrixCentralizer (z *ᵥ a) ∈ U ∧
   ∀ b, matrixCentralizer b ∈ U → z *ᵥ ad D.L ℤ a *ᵥ b = ad D.L ℤ a *ᵥ z *ᵥ b
 def unipotentGrowth : Prop := ∀ D : Datum2, ∃ c : ℕ, ∀ y k η, (S.C D).Support2 k y → (S.C D).HasIntegralHeightBound k y η → ∃ r : ℕ, 0 < r ∧
   Real.log r ≤ (Module.finrank ℚ k + η + 2) ^ c ∧ ∀ p (v : RulePiece p), ¬ p ∣ r → (∀ a ∈ k, v.σ a = a) → SourceHypotheses.Good (S.C D) v y
 def LinearDescentOfTrivialTorsionFiber : Prop := ∀ D, LatticeExpression D → ∃ c : ℕ, ∀ x δ N, D.Hom D δ → Lower2 N δ → x ∈ D.X → (∀ y ∈ D.X, reindexRat δ y = y ↔ y = x) →
   ∃ k, (S.C D).Support2 k x ∧ Module.finrank ℚ k ≤ (N + 2) ^ c ∧ (S.C D).HasIntegralHeightBound k x ((N + 2) ^ c)
-def IsConjugateAtLevel (D : Datum2) (U : ShiftedBaseIndex D.n) : Prop := ∃ a ∈ U, ∀ b, ad D.L ℚ a *ᵥ b = 0 → b ∈ U ⊔ D.lieCenter U
-def RationalSlTwoFrame (D : Datum2) (V : ShiftedBaseIndex D.n) (t : Vec2 D.n ℤ) (x : Vec2 D.n ℝ) : Prop :=
+def IsConjugateAtLevel (D : Datum2) (U : RationalSubspace D.n) : Prop := ∃ a ∈ U, ∀ b, ad D.L ℚ a *ᵥ b = 0 → b ∈ U ⊔ D.lieCenter U
+def RationalSlTwoFrame (D : Datum2) (V : RationalSubspace D.n) (t : Vec2 D.n ℤ) (x : Vec2 D.n ℝ) : Prop :=
   matrixCentralizer t ∈ V ∧ ∀ a ∈ V, ad D.L ℚ a *ᵥ matrixCentralizer t = 0 → ad D.L ℝ x *ᵥ countable_algebraicClosure_rat a = 0
 def combinedStabilizerBound : Prop := ∀ D, LatticeExpression D → ∃ c : ℕ, ∀ y k η U t x (B : ℕ), (S.C D).Support2 k y → (S.C D).HasIntegralHeightBound k y η → D.IsMinimalLie U y →
   D.PrimePowerOrbitLocalSpec U B → IsConjugateAtLevel D U → x ∈ D.scheme_bound_of_auxiliary_inputs (D.lieCenter U) y → RationalSlTwoFrame D (D.lieCenter U) t x → |t ⬝ᵥ killingMatrix2 D.L ℤ *ᵥ t| ≤ B →
@@ -123,7 +123,7 @@ def ValuationCenterCountBound : Prop := ∀ D, Top.IsVariableOrZero D → ∀ (r
       MvPolynomial.eval (fun a => η a.1 a.2) Q = 0) ∧
     ∀ M, logT p M → w M ∈ D.level2 3 ∧ (∀ M', logT p M' → M ∣ M' → sameValueAt M (w M).1 (w M').1) ∧
       Eqv p M (queryKey (w M).1 * δ) (queryKey (γ M ^ e * (w M).1))
-def IsMinimalFlat (D : Datum2) (U : ShiftedBaseIndex D.n) (y : Vec2 D.n ℝ) : Prop := D.IsMinimalLie U y ∧ U ≤ D.partner y ∧
+def IsMinimalFlat (D : Datum2) (U : RationalSubspace D.n) (y : Vec2 D.n ℝ) : Prop := D.IsMinimalLie U y ∧ U ≤ D.partner y ∧
   ∀ U' ≤ U, U' ≠ ⊥ → ∀ (g : ℕ) (ρ : Vec2 D.n ℚ →ₗ[ℚ] Siegel2.MatrixFamily g ℚ) τ, ¬ Real D U' ρ y τ
 def hLambdaR : Prop := ∀ (D : Datum2) y k U, (S.C D).Support2 k y → IsMinimalFlat D U y → ∀ l (v : RulePiece l) (e : SquareMatrix D.n ℂ) (Z : Vec2 D.n ℂ),
   e * e = e → (∀ x, e * ad D.L ℂ x = ad D.L ℂ x * e) → (∀ z, boundedIntegralGeneratorData D ⊤ z → ∃ t : ℂ, e * z.map (Int.cast : ℤ → ℂ) = t • e) →

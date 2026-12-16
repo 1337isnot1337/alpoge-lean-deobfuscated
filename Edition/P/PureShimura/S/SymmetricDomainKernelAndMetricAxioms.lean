@@ -54,7 +54,7 @@ structure LocalAlgebraicChart (c : ℕ) (D : Datum2) (t : SquareMatrix D.n ℝ) 
     derivation_div_self_sub D (χ a) (χ b) ≤ ‖a - b‖ ^ 2
   jet_block_map_eq_top : χ 0 = y ∧ ∀ x ∈ IsTrivialOn D t, c * derivation_div_self_sub D y x < 1 → x ∈ χ '' ball 0 1
   oddSymmetry : ∀ a ∈ ball 0 1, χ (-a) = N.exceptionRateNNReal D y *ᵥ χ a
-def RankStatement : Prop := forAllBoundedDimensions fun c D => ∀ t y, IsAdmissible14 D t y → ∃ d ≤ expTwoPiIDeriv D, (t = 1 → d = expTwoPiIDeriv D) ∧ ∃ β χ, LocalAlgebraicChart c D t y (d := d) β χ
+def RankStatement : Prop := forAllBoundedDimensions fun c D => ∀ t y, IsAdmissible14 D t y → ∃ d ≤ domainComplexDimension D, (t = 1 → d = domainComplexDimension D) ∧ ∃ β χ, LocalAlgebraicChart c D t y (d := d) β χ
 def latticePointPackingBound : Prop := ∀ n (Q : SquareMatrix n ℝ) (R : ℝ) (s : Finset (Vec2 n ℝ)), Q.PosDef → 0 ≤ R → (∀ v ∈ s, v ⬝ᵥ Q *ᵥ v ≤ R ^ 2 ∧
   ∀ w ∈ s, v ≠ w → 1 ≤ (v - w) ⬝ᵥ Q *ᵥ (v - w)) → (s.card : ℝ) ≤ (2 * R + 1) ^ n
 def chartVolumeAssembly : Prop := ModelDimensionFormula → NumericalBounds → RankStatement → LipschitzNormBound

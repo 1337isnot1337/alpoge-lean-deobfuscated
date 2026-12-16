@@ -14,7 +14,7 @@ noncomputable section
 namespace PureShimuraBounds2.hBetaLe5
 open PureShimura2 PureShimura2.Datum2 Matrix MvPolynomial Filter Topology
 open Siegel2 (NonzeroScalarProportional)
-open W (isIrreducibleDatum AdmissibleExtension expTwoPiIDeriv reindexRat realSquareMatrix)
+open W (isIrreducibleDatum AdmissibleExtension domainComplexDimension reindexRat realSquareMatrix)
 open hPowDiv2 (coefficientSpace GradingRep Span)
 open scaleFactor5 (HasBoundedDuplicationModel LocalAlgebraicChart ExpansionTermIndex padicGL IsCompactFactorProjection ParameterFiberPair translateFamily)
 
@@ -27,7 +27,7 @@ def LinearIndependentCoords (f : Vec2 D.n ℝ → κ → ℂ) : Prop := LinearIn
 def Db [Fintype κ] (k : ℕ) (u : Vec2 D.n ℝ → κ → ℂ) : Prop := 0 < k ∧ ∀ j f, D.IsAutomorphicForm 3 (k * j) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖u y‖ ^ j
 structure BoundedFormData (R : ℕ) : Prop where
   sd : isBoundedDatum D R
-  dim : ∀ B ≥ R, ∀ Γ k n (f : _ → Fin n → ℂ), GradingRep D Γ B → (∀ i, coefficientSpace D Γ 1 k (f · i)) → LinearIndependentCoords D f → n ≤ F B * (k + 1) ^ expTwoPiIDeriv D
+  dim : ∀ B ≥ R, ∀ Γ k n (f : _ → Fin n → ℂ), GradingRep D Γ B → (∀ i, coefficientSpace D Γ 1 k (f · i)) → LinearIndependentCoords D f → n ≤ F B * (k + 1) ^ domainComplexDimension D
   growthBound_scale : ∀ B ≥ R, ∀ Γ, ∀ k ≤ B, ∀ f, GradingRep D Γ B → coefficientSpace D Γ 1 k f → (∀ y, fiberTranslationCentralizer D (F B) y → f y = 0) → ∀ y ∈ D.X, f y = 0
   gen : ∀ B ≥ R, ∀ M, logT M B → congruenceGeneration D M (F B)
 structure ModularEmbeddingData (B : ℕ) (Γ : Subgroup (IntGL D.n)) (k : ℕ) (u : Vec2 D.n ℝ → Fin r → ℂ) : Prop where
@@ -67,7 +67,7 @@ def HomogeneousEquationDegreeCutoff : Prop := ∀ (e Δ : ℕ) (Y κ : Type) [Fi
   (∀ j n (P : Fin n → MvPolynomial κ ℂ), (∀ i, (P i).IsHomogeneous j) → LinearIndependent ℂ (fun i (y : X) => eval (z y) (P i)) →
     n ≤ Δ * (j + 1) ^ e) → (∃ L : Matrix (Fin (e + 1)) κ ℂ, W.IsNondegenerate2 X fun y => L *ᵥ z y) → ∀ x,
   (∀ j ≤ Δ * (e + 1) ^ e, ∀ P, P.IsHomogeneous j → V P → eval x P = 0) → ∀ j P, P.IsHomogeneous j → V P → eval x P = 0
-def LinearDescentOfTrivialTorsionFiber : Prop := ∀ (σ : Type) [Fintype σ] R (S : (σ → ℂ) → Prop) x, ContainsSpecialLinear2 R → Fintype.card σ ≤ R → coeffBound2 R S → S x →
+def LinearDescentOfTrivialTorsionFiber : Prop := ∀ (σ : Type) [Fintype σ] R (S : (σ → ℂ) → Prop) x, ScaleAtLeast65536 R → Fintype.card σ ≤ R → coeffBound2 R S → S x →
   (∀ᶠ x' in 𝓝[≠] x, ¬ S x') → hasBoundedCoords ℂ (A 15 R) x
 def GaloisAnnihilatorHeightBound : Prop := ∀ (n : ℕ) (l : Fin n → ℂ) (f : (Fin n → ℂ) → ℂ) (O : ValuationSubring ℂ) (π a : ℂ), π ≠ 0 → O.valuation π < 1 →
   (∀ i, O.valuation (l i) = O.valuation π) → AnalyticAt ℂ f 0 → (∀ᶠ v in 𝓝 0, f (l * v) = a * f v) →
@@ -87,7 +87,7 @@ def FaithfulEmbeddingsFromColumns : Prop := ForallBoundedForm F fun D R => HasCo
 def BoundedFormExpansion : Prop := ForallBoundedForm F fun D R => ∀ B ≥ R, ∀ M w r (η : _ → Fin r → ℂ) j s (f : _ → Fin s → ℂ), logT M B → w + r + j + s ≤ B → IndependentExpansion D M w η →
   Val F D B η → (∀ i, D.IsAutomorphicForm M (w * j) (f · i)) → Db D (w * j) f → Val F D B f → HasScaledHomogeneousExpansion D (flagWeightsSatisfy (hxPolar F B)) j η f
 def BoundedWronskianPowerExpansion : Prop := ForallBoundedForm F fun D R => Has2 F D (IndependentExpansion D) R → ∀ B ≥ R, ∀ M w r (η : _ → Fin r → ℂ) β, logT M B → w + r ≤ B → IndependentExpansion D M w η →
-  Val F D B η → W.ExpansionTermIndex D β → HasScaledHomogeneousExpansion D (flagWeightsSatisfy (hxPolar F B)) (w * (expTwoPiIDeriv D + 1) + 1) η fun y I => W.local_constancy_of_analytic_ring D β (fun x => η x ∘ I) y ^ w
+  Val F D B η → W.ExpansionTermIndex D β → HasScaledHomogeneousExpansion D (flagWeightsSatisfy (hxPolar F B)) (w * (domainComplexDimension D + 1) + 1) η fun y I => W.local_constancy_of_analytic_ring D β (fun x => η x ∘ I) y ^ w
 def SingletonBaseCriterion : Prop := ∀ (D : Datum2) M w r (η : _ → Fin r → ℂ) (T : Finset (Fin r)), 0 < M → 3 ∣ M → IndependentExpansion D M w η →
   (∀ i ∈ T, EntrywiseAnalyticAt.Control D w (η · i)) → (∀ y ∈ D.X, ∃ i ∈ T, η y i ≠ 0) → D.Base M η (T.image ({·}))
 def ThetaSystemsFromFaithfulEmbeddings : Prop := ForallBoundedForm F fun D R => Has2 F D (IndependentExpansion D) R → Has2 (hxPolar (hxPolar F)) D ExpansionTermIndex R
@@ -130,7 +130,7 @@ def ThetaBasepointChange : Prop := ∀ (D : Datum2) c (h : c ∈ periodPoints2 D
 def uniformFromCore : Prop := MonotoneWithAckermannLowerBound F → PeriodRepresentationDichotomy F → ColumnsFromPeriodRepresentation F → IrreducibleFormBounds F → BoundedIrreducibleDecomposition F → AdaptedPolynomialBasis F → WeightedAffinePullback F → (∀ G, MonotoneWithAckermannLowerBound G → F ≤ G → RankEmbeddingsFromSampling G ∧ ColumnTransferFromRankEmbeddings G ∧ BlockDiagonalFactorization G ∧ FaithfulEmbeddingsFromColumns G ∧ ThetaSystemsFromFaithfulEmbeddings G ∧ BoundedDenominator G ∧
   CompatibleLiftsFromThetaSystems G ∧ GaloisDescentProperty G) → ThetaBasepointChange → existsAdmissibleThetaChoice (hxPolar^[20] F)
 def PeriodCoordinatesSatisfyDomain : Prop := ∀ (D : Datum2) R M w r (θ : _ → Fin r → ℂ) β algElem, isBoundedDatum D R → logT M R → w + r ≤ R → ExpansionTermIndex M w θ → W.ExpansionTermIndex D β → flagWeightsSatisfy R algElem → coeffBound2 R (scaledThetaPairs D.X θ θ) →
-  HasScaledHomogeneousExpansion D (flagWeightsSatisfy R) (w * (expTwoPiIDeriv D + 1) + 1) θ (fun y I => W.local_constancy_of_analytic_ring D β (fun x => θ x ∘ I) y ^ w) → ∃ (s : ℕ) (ϑ : Fin s → _) (ζ : ℂ) (P : Fin s → MvPolynomial (Fin r) ℂ),
+  HasScaledHomogeneousExpansion D (flagWeightsSatisfy R) (w * (domainComplexDimension D + 1) + 1) θ (fun y I => W.local_constancy_of_analytic_ring D β (fun x => θ x ∘ I) y ^ w) → ∃ (s : ℕ) (ϑ : Fin s → _) (ζ : ℂ) (P : Fin s → MvPolynomial (Fin r) ℂ),
     ImportedModel D.L D.y₀ ϑ M (A 20 R) ζ ∧ algElem ∈ IntermediateField.adjoin ℚ {ζ} ∧ (∀ i, productCoeff (A 1 R) (P i)) ∧
       ∀ y B, IsAdaptedFrame2 D.L D.y₀ y B → NonzeroScalarProportional (fun i => eval (θ y) (P i)) (ϑ · B)
 

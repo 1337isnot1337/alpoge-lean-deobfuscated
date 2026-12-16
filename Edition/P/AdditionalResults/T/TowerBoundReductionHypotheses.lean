@@ -18,7 +18,7 @@ open Siegel2.hErrorNonneg2 (ComplexSubfield Support2 HasIntegralHeightBound intS
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
 
-def ContainsSpecialLinear2 (R : ℕ) : Prop := 65536 ≤ R
+def ScaleAtLeast65536 (R : ℕ) : Prop := 65536 ≤ R
 def E : ℕ → ℕ → ℕ
   | 0, R => R
   | k + 1, R => slotDegree (E k R) (E k R)
@@ -61,7 +61,7 @@ def frameExistence2 : Prop := ∀ g M 𝒯 (𝔉 : CoordinateFamily g → Prop) 
   16 ≤ b → M ≤ b → M ^ (2 * g) ≤ b → 0 < c → (∀ τ ∈ siegelProof g, ∃ γ : SubFamily g, 𝔉 (act2 γ.1 τ)) → (∀ τ, 𝔉 τ → IsReduced3 c τ) →
   projectionEntryBound g c b → polyTorsionLevelBound g M b → countingYieldsCurve g M 𝔉 C →
     UniformCoordinateBounds g M (fun δ e => (slotDegree 3 b * (C (δ + 1) (16 * b * e) + 1)) ^ 8) (8 * b)
-def ExplicitProjectionEntryBound : Prop := ∀ g (c : ℝ) R, ContainsSpecialLinear2 R → g ≤ R → 0 < c → c⁻¹ ≤ R → projectionEntryBound g c (E 12 R)
+def ExplicitProjectionEntryBound : Prop := ∀ g (c : ℝ) R, ScaleAtLeast65536 R → g ≤ R → 0 < c → c⁻¹ ≤ R → projectionEntryBound g c (E 12 R)
 
 def levelBoundConstant (g : ℕ) : ℕ := 2 ^ (g + 4) ^ 2
 def coordFunction (v : Point3 g) (i j : Fin g) : ℝ := (sym v i j).im
@@ -101,7 +101,7 @@ def AnalyticCurveSelection : Prop := ∀ (κ ι : Type) [Fintype κ] (f : ι →
 def SmallPointGapAndCounting : Prop := ∀ g M b, 0 < M → slotDegree 3 (g + 8) ≤ b → HasBoundedGraphParametrization g M b →
   countingYieldsCurve g M isSiegelReduced fun δ e => slotDegree (16 * g ^ 4 + 27) (δ + e + b)
 
-def TracePairingDivisibilityBound : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (R : ℕ), ContainsSpecialLinear2 R → Fintype.card ι ≤ R → ∃ c ≤ E 2 R,
+def TracePairingDivisibilityBound : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (R : ℕ), ScaleAtLeast65536 R → Fintype.card ι ≤ R → ∃ c ≤ E 2 R,
   ∀ (𝔫 : LieSubalgebra ℚ (Matrix ι ι ℚ)) (q δ : ℕ) (𝒰 : Set (Matrix ι ι ℤ)), ThetaMatrixArithmetic.isPerfect (𝔫 : Set (Matrix ι ι ℚ)) →
   0 < q → 0 < δ → (∀ u ∈ 𝒰, IsCoprime u.det q ∧ ThetaMatrixArithmetic.normalizesModN (𝔫 : Set (Matrix ι ι ℚ)) q u) →
   (∀ q' : ℕ, q' ∣ q → ∀ x, ThetaMatrixArithmetic.queryKey x ∈ 𝔫 → (∀ u ∈ 𝒰, (q' : ℤ) ∣ (u * x).trace) → ∀ i j, (q' : ℤ) ∣ δ * x i j) →
@@ -127,7 +127,7 @@ def HeightAlternativeHypotheses (g M b : ℕ) : Prop := Good g M b ∧ kernelLev
 def algebraicRelationHeightBound : Prop := ∀ g M b, uniformHeightOrSubspace.logT g M → HeightAlternativeHypotheses g M b → heightOrSubspaceAlt g M (E 40 b)
 def ReducedEntryBoundFromIntegralSize : Prop := ∀ g M b, Good g M b → ∀ (τ : CoordinateFamily g) k η, IsReduced3 (1 / reduce2 g) τ → Support2 M k τ → HasIntegralHeightBound M k τ η →
   ∀ i j, |hcLe2 τ i j| ≤ E 4 b * ((Module.finrank ℚ k + 1) * η + 1)
-def torsionLevelFromDescentBounds : Prop := ∀ g M b, ContainsSpecialLinear2 b → g ≤ b → 0 < M → M ≤ b → kernelLevelBound g M b → dimensionDescentStep g M b → heightOrSubspaceAlt g M b → polyTorsionLevelBound g M (E 3 b)
+def torsionLevelFromDescentBounds : Prop := ∀ g M b, ScaleAtLeast65536 b → g ≤ b → 0 < M → M ≤ b → kernelLevelBound g M b → dimensionDescentStep g M b → heightOrSubspaceAlt g M b → polyTorsionLevelBound g M (E 3 b)
 def uniformFromCore : Prop := unipotentGrowth → frameExistence2 → ExplicitProjectionEntryBound → ThetaSystemFromGrowthBounds → ThreeCirclesBound → SmallPointGapAndCounting → KernelAndDescentFromGrowthBounds → ThetaRatioEquationsFromGrowthBounds → algebraicRelationHeightBound → torsionLevelFromDescentBounds → CombinedExplicitBoundsForm
 
 end GrowthBounds

@@ -49,7 +49,7 @@ theorem diagonal_equalizer_stable {φ : Module.End ℝ (SquareMatrix D.n ℝ)} {
   fun _ m => (Submodule.span_le (p := (realSpan3 Λ).comap φ)).2 (Set.image_subset_iff.2 h) m
 theorem mulVec_eq_act (γ : IntGL D.n) (y : Vec2 D.n ℝ) : realMatrix (castMap2 γ) *ᵥ y = act2 γ y :=
   congrArg (· *ᵥ y) (Matrix.ext fun _ _ => Rat.cast_intCast _)
-theorem exists_fixed_center (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (minLie : F.MinimalLieDomainProperties) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (c2 : F.hTwoLeC) {B : Set (Vec2 D.n ℝ)} {U : ShiftedBaseIndex D.n}
+theorem exists_fixed_center (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (minLie : F.MinimalLieDomainProperties) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (c2 : F.hTwoLeC) {B : Set (Vec2 D.n ℝ)} {U : RationalSubspace D.n}
     (n : B.Nonempty) (h : ∀ y ∈ B, D.TorsionMatrixCompatibility U y ∧ B ⊆ D.scheme_bound_of_auxiliary_inputs U y) :
     ∃ Z, (∀ y ∈ B, y - Z ∈ project2 U) ∧ ∀ γ ∈ D.level2 3, act2 γ '' B = B → act2 γ Z = Z := by
   obtain ⟨y, m⟩ := n

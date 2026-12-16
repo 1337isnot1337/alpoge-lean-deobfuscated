@@ -83,7 +83,7 @@ lemma tsum_cutoff_reindex (hF : ∀ z z' w, z =ᶠ[𝓝 w] z' → F z w = F z' w
   rw [← (Equiv.mulRight (⟨δ, g⟩ : D.level2 M)).tsum_eq fun γ => indicatorOnRegion c W F (actOnChart c γ z) w]
   refine tsum_congr fun γ => cutoff_congr hF ((h.and e).mono fun w' k => congrArg c.cd ?_)
   rw [k.2, (actOnChart_mem_domain g k.1).2, ← EntrywiseAnalyticAt.P.arithmeticAction_mul_apply]; rfl
-lemma differentiableOn_cutoff {U : ShiftedBaseIndex D.n} {r : ℝ} (hF : ∀ z w, AnalyticAt ℂ z w → z w ∈ c.Ω → AnalyticAt ℂ (F z) w)
+lemma differentiableOn_cutoff {U : RationalSubspace D.n} {r : ℝ} (hF : ∀ z w, AnalyticAt ℂ z w → z w ∈ c.Ω → AnalyticAt ℂ (F z) w)
     (h : ∀ w' ∈ ball w r, AnalyticAt ℂ z w' ∧ z w' ∈ c.Ω) : DifferentiableOn ℂ (indicatorOnRegion c (D.scheme_bound_of_auxiliary_inputs U p) F z) (ball w r) := by
   by_cases k : ∃ w₁ ∈ ball w r, ∀ᶠ w' in 𝓝 w₁, c.pt (z w') ∈ D.scheme_bound_of_auxiliary_inputs U p
   · obtain ⟨w₁, k1_2, k2⟩ := k

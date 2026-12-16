@@ -23,14 +23,14 @@ variable {F : ℕ → ℕ} {R a j : ℕ} {σ τ : Type}
 theorem le_of_le_ack (g : MonotoneWithAckermannLowerBound F) (h : a ≤ A j R) (l : j ≤ 9 := by decide) : a ≤ F R := (Setup6.up h l).trans (g.le R)
 theorem definable_coordinate_ne_zero {α : Type} [FiniteCoords ℂ α] (l : 1 ≤ R) (i) : coeffBound2 R fun x : α => FiniteCoords.e (K := ℂ) x i ≠ 0 := fun w x w' x' e h z =>
   h (P.rel (T := complexEquality) (P.co (P.identity_bound l) i) (P.constantLift (b := (0 : ℂ)) fun _ => AlgebraicHeight.bounded_zero3 l) w' x' w x (P.eqv_symm2 e) z)
-theorem bounded_proj_coords_product (B : ContainsSpecialLinear2 R) {x : σ → ℂ} {y : τ → ℂ} (h : HasBoundedProjectiveCoords R x) (h' : HasBoundedProjectiveCoords R y) : HasBoundedProjectiveCoords (A 1 R) fun i : σ × τ => x i.1 * y i.2 := by
+theorem bounded_proj_coords_product (B : ScaleAtLeast65536 R) {x : σ → ℂ} {y : τ → ℂ} (h : HasBoundedProjectiveCoords R x) (h' : HasBoundedProjectiveCoords R y) : HasBoundedProjectiveCoords (A 1 R) fun i : σ × τ => x i.1 * y i.2 := by
   obtain ⟨x0, s, s0, h⟩ := h
   obtain ⟨witness, t, t0, h'⟩ := h'
   obtain ⟨i, hi⟩ := Function.ne_iff.1 x0
   obtain ⟨k, hk⟩ := Function.ne_iff.1 witness
   exact ⟨fun e => mul_ne_zero hi hk (congrFun e (i, k)), _, mul_ne_zero s0 t0, fun i => by
     rw [mul_mul_mul_comm]; exact weight_mono4 (AlgebraicHeight.bounded_mul6 (h _) (h' _) (P.eq_zero_of_zsmul_eq_zero B)) (AlgebraicHeight.iterate_le_A_one_of_large B)⟩
-theorem bounded_coords_affine_map {n m : ℕ} (B : ContainsSpecialLinear2 R) (l : n ≤ R) {α : Matrix (Fin m) (Fin n) ℚ} {y z} (a : ReducedFourVertexData R α) (h : hasBoundedCoords ℝ R y) (h' : hasBoundedCoords ℝ R z) :
+theorem bounded_coords_affine_map {n m : ℕ} (B : ScaleAtLeast65536 R) (l : n ≤ R) {α : Matrix (Fin m) (Fin n) ℚ} {y z} (a : ReducedFourVertexData R α) (h : hasBoundedCoords ℝ R y) (h' : hasBoundedCoords ℝ R z) :
     hasBoundedCoords ℝ (A 1 (A 1 (A 1 R))) (realMatrix α *ᵥ y + z) := fun i => by
   have u : flagWeightsSatisfy (A 1 (A 1 R)) (∑ k, (α i.1 k : ℝ) * y k) := weight_mono4 (AlgebraicHeight.bounded_sum4 ((Finset.card_fin n).le.trans (Setup6.standardProductBasis l)) fun k _ =>
     weight_mono4 (AlgebraicHeight.bounded_mul6 (P.height_bound_map (Rat.castHom ℝ) (a i.1 k)) (h (k, ())) (P.eq_zero_of_zsmul_eq_zero B)) (AlgebraicHeight.iterate_le_A_one_of_large B)) (AlgebraicHeight.iterate_le_A_one_of_large (Setup6.hundred_le_lam B))
@@ -44,7 +44,7 @@ theorem lexKey_pi : lexKey ℂ (σ → ℂ) = Fintype.card σ := by
 theorem lexKey_prod : lexKey ℂ ((σ → ℂ) × (τ → ℂ)) = Fintype.card σ + Fintype.card τ := by
   unfold lexKey
   exact (Fintype.card_congr (β := σ × Unit ⊕ τ × Unit) (Equiv.refl _)).trans (by simp)
-theorem definable_product_condition (B : ContainsSpecialLinear2 R) (l : Fintype.card σ + Fintype.card τ ≤ R) (l' : Fintype.card (σ × τ) ≤ R) {C : (σ → ℂ) → Prop}
+theorem definable_product_condition (B : ScaleAtLeast65536 R) (l : Fintype.card σ + Fintype.card τ ≤ R) (l' : Fintype.card (σ × τ) ≤ R) {C : (σ → ℂ) → Prop}
     {Z : (σ × τ → ℂ) → Prop} (c : coeffBound2 R C) (z : coeffBound2 R Z) :
     coeffBound2 (A 1 (A 1 R)) fun p : (σ → ℂ) × (τ → ℂ) => C p.1 ∧ (∃ i, p.2 i ≠ 0) ∧ Z fun i => p.1 i.1 * p.2 i.2 := by
   have n := lexKey_prod.le.trans l
@@ -63,16 +63,16 @@ end
 
 theorem cone2 (hCover31 : CompactProjectiveRealization) (frameZeroSet : BoundedProjectiveClosure) (F : ℕ → ℕ) (g : MonotoneWithAckermannLowerBound F) : ProjectiveThetaImageInvariance F := fun D R Q B hB M w r θ l s bs v => by
   obtain ⟨⟨𝒯, b, one⟩, w0, hAtZero3, -, full⟩ := bs
-  have hSpecialB : ContainsSpecialLinear2 B := le_trans Q.sd.1 hB
+  have hSpecialB : ScaleAtLeast65536 B := le_trans Q.sd.1 hB
   have n1 : D.n ≤ B := Q.sd.2.1.1.trans hB
   have L := subgroup_bound_mono (grading_rep (D := D) l.1 l.2.1) (le_of_le_ack g (Setup6.scale2 (j := 1) hSpecialB (Setup6.standardProductBasis l.2.2) (Setup6.scale2 (j := 0) hSpecialB (Setup6.standardProductBasis n1) (Setup6.constantLift hSpecialB (by decide)))))
   have u := le_apply_of_ground_relation g
   have hBLeFF : B ≤ F (F B) := (u _).trans (u _)
   have hFFFLe : F (F (F B)) ≤ F (F (F (F (F B)))) := (u _).trans (u _)
-  have hSpecialFFB : ContainsSpecialLinear2 (F (F B)) := le_trans hSpecialB hBLeFF
-  have e1 : W.expTwoPiIDeriv D ≤ F (F B) := (Nat.div_le_self _ _).trans ((rank_le_width _).trans (n1.trans hBLeFF))
+  have hSpecialFFB : ScaleAtLeast65536 (F (F B)) := le_trans hSpecialB hBLeFF
+  have e1 : W.domainComplexDimension D ≤ F (F B) := (Nat.div_le_self _ _).trans ((rank_le_width _).trans (n1.trans hBLeFF))
   have e2 : w ≤ F (F B) := le_trans (by omega) hBLeFF
-  have map_four_eq_zero : F (F B) * (w + 1) ^ W.expTwoPiIDeriv D * (W.expTwoPiIDeriv D + 1) ^ W.expTwoPiIDeriv D ≤ A (3 + 1) (F (F B)) :=
+  have map_four_eq_zero : F (F B) * (w + 1) ^ W.domainComplexDimension D * (W.domainComplexDimension D + 1) ^ W.domainComplexDimension D ≤ A (3 + 1) (F (F B)) :=
     Setup6.segmentProfile hSpecialFFB (Setup6.segmentProfile (j := 2) hSpecialFFB (Setup6.standardProductBasis le_rfl) (Setup6.scale2 (j := 1) hSpecialFFB (Setup6.ad (j := 0) hSpecialFFB (Setup6.standardProductBasis e2) (Setup6.constantLift hSpecialFFB (by decide))) (Setup6.standardProductBasis e1)))
       (Setup6.scale2 (j := 2) hSpecialFFB (Setup6.ad (j := 1) hSpecialFFB (Setup6.standardProductBasis e1) (Setup6.constantLift hSpecialFFB (by decide))) (Setup6.standardProductBasis e1))
   have Z := complex_invariant_mono (frameZeroSet D (D.level2 M) w (Fin r) θ (F (F B)) _ (F (F (F (F (F B))))) {y | fiberTranslationCentralizer D (F (F (F (F B)))) y} (fun y h => h.1.1)
@@ -105,7 +105,7 @@ theorem theta_pair_invariance_reduction (lv : PureShimura2.F.CanonicalHeights2) 
   have hRLeF3 : R ≤ F (F (F R)) := hRLeF.trans ((u _).trans (u _))
   have hF3LeF6 : F (F (F R)) ≤ F (F (F (F (F (F R))))) := (u _).trans ((u _).trans (u _))
   have hRLeIter : R ≤ F^[9] R := ground_iterate_mono_index g (j := 0) (by decide) R
-  have B : ContainsSpecialLinear2 (F R) := le_trans sd.1 hRLeF
+  have B : ScaleAtLeast65536 (F R) := le_trans sd.1 hRLeF
   have hLeA : ∀ {a j}, a ≤ F R → a ≤ A j (F R) := Setup6.standardProductBasis
   have L : hPowDiv2.GradingRep D (Γ ⊓ D.level2 M) (F (F R)) := ⟨inf_le_left.trans hGammaSpec.1, Nat.pos_of_ne_zero (Subgroup.relIndex_inf_ne_zero hGammaSpec.2.1.ne' hGrading.2.1.ne'),
     Subgroup.relIndex_inf_le.trans (le_of_le_ack g (Setup6.segmentProfile (j := 2) B (hLeA hGammaSpec.2.2) (hGrading.2.2.trans (Setup6.scale2 (j := 1) B (hLeA (l.2.2.trans hRLeF))

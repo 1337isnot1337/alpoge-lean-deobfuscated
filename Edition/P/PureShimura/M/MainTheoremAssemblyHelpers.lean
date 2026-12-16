@@ -14,7 +14,7 @@ namespace PureShimura2.keyEstimate.Assembly3
 open Matrix PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.ModPFrobenius PureShimura2.Lattice3 PureShimura2.Lattice3.Reduction25
 open normProduct (Place2 IsBoundedIsogeny DiagonalTorsion coprimeLevelSet inSomeLocalChart)
 
-variable {D : Datum2} {p M N : ℕ} {v : Place2 p} {V : ValuationSubring ℂ} {T : AuxiliaryBounds} {m : T.termModel} {𝔱 : ShiftedBaseIndex D.n}
+variable {D : Datum2} {p M N : ℕ} {v : Place2 p} {V : ValuationSubring ℂ} {T : AuxiliaryBounds} {m : T.termModel} {𝔱 : RationalSubspace D.n}
 theorem coprime_of_mem {n : ℕ} (hp : p.Prime) (h : N ∈ coprimeLevelSet n p) : N.Coprime p :=
   ((Nat.Prime.coprime_iff_not_dvd hp).2 fun k => h.2 p hp k (Dvd.intro _ rfl)).symm
 theorem gateVar_of_integral_eigenbasis {ι : Type} (b : Module.Basis ι ℂ (Vec2 D.n ℂ)) {h} (a : h ∈ degreeBlock 𝔱) (k : ∀ i, ∃ l : ℤ, ad D.L ℂ h *ᵥ b i = (l : ℂ) • b i) :

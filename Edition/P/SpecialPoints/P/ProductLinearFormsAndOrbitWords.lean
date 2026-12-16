@@ -95,7 +95,7 @@ theorem exists_norm_prod_lower_bound : ∃ c : ℝ, 0 < c ∧ ∀ v : Q → κ �
     simp [selectCoordinateBlock, Finset.prod_mul_distrib], norm_smul, norm_inv, norm_prod, ← div_eq_inv_mul,
     le_div_iff₀ (Finset.prod_pos fun q _ => by simp [n q])] at this
   simpa using this
-theorem bounded_selectCoordinateBlock {R : ℕ} (b : ContainsSpecialLinear2 R) (l : Fintype.card Q ≤ R) (l' : Fintype.card κ ≤ R) (h : hasBoundedCoords ℂ R v) (a) : flagWeightsSatisfy (A 9 R) (selectCoordinateBlock v a) := by
+theorem bounded_selectCoordinateBlock {R : ℕ} (b : ScaleAtLeast65536 R) (l : Fintype.card Q ≤ R) (l' : Fintype.card κ ≤ R) (h : hasBoundedCoords ℂ R v) (a) : flagWeightsSatisfy (A 9 R) (selectCoordinateBlock v a) := by
   have : levelPowerOperator (hcLe3 b) (Fintype.card Q) 0 := ⟨l⟩
   have : levelPowerOperator (hcLe3 b) (Fintype.card κ) 0 := ⟨l'⟩
   have : ∀ i, levelPowerOperator (hcLe3 b) (a i) 0 := fun i => ⟨(Nat.lt_succ_iff.1 (a i).2).trans l⟩
@@ -103,7 +103,7 @@ theorem bounded_selectCoordinateBlock {R : ℕ} (b : ContainsSpecialLinear2 R) (
   exact K.degreeBlock (K := ℂ) (hcLe3 b) 9 (b := ∏ q, ∑ i, ((a i : ℕ) : ℂ) * v q i) (by decide) ()
 end
 
-def ArithmeticActionHeightBound : Prop := ∀ (D : Datum2) M Z (γ : IntGL D.n) y, ContainsSpecialLinear2 Z → D.n ≤ Z → γ ∈ D.level2 M → (∀ i j, |γ.1 i j| ≤ Z) → fiberTranslationCentralizer D Z y → fiberTranslationCentralizer D (A 1 Z) (act2 γ y)
+def ArithmeticActionHeightBound : Prop := ∀ (D : Datum2) M Z (γ : IntGL D.n) y, ScaleAtLeast65536 Z → D.n ≤ Z → γ ∈ D.level2 M → (∀ i j, |γ.1 i j| ≤ Z) → fiberTranslationCentralizer D Z y → fiberTranslationCentralizer D (A 1 Z) (act2 γ y)
 variable {D : Datum2} {F : ℕ → ℕ} {Γ : Subgroup (IntGL D.n)} {M B k r : ℕ} {u : Vec2 D.n ℝ → Fin r → ℂ}
 theorem exists_finite_coset_reps (L : Γ.relIndex (D.level2 M) ≠ 0) (l : Γ.relIndex (D.level2 M) ≤ k) (g : congruenceGeneration D M B) (q : D.level2 M ⧸ Γ.subgroupOf (D.level2 M)) :
     ∃ γ : D.level2 M, CellAssignment ((D.n * (B + 1) + 1) ^ k) γ.1 ∧ (γ : D.level2 M ⧸ Γ.subgroupOf (D.level2 M)) = q := by

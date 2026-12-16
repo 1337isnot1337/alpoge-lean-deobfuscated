@@ -14,7 +14,7 @@ namespace PureShimura2.LinearGroup.HeightBoundedSubspaces
 open Matrix PureShimura2.L PureShimura2.Datum2
 open PureShimura2.PrimeFiltrationFamily (int_cast_mulVec_rat)
 open ThetaMatrixArithmetic (queryKey)
-theorem span_to_cutout_of_cutout_to_span {n c : ℕ} (H : ∀ (W : ShiftedBaseIndex n) X, CutOutInWeight2 W X → SpannedByBounded W ((X + 2) ^ c)) : ∀ (V : ShiftedBaseIndex n) X, SpannedByBounded V X → CutOutInWeight2 V ((X + 2) ^ c) := by
+theorem span_to_cutout_of_cutout_to_span {n c : ℕ} (H : ∀ (W : RationalSubspace n) X, CutOutInWeight2 W X → SpannedByBounded W ((X + 2) ^ c)) : ∀ (V : RationalSubspace n) X, SpannedByBounded V X → CutOutInWeight2 V ((X + 2) ^ c) := by
   intro V X h
   have m : ∀ w, w ∈ ⨅ x ∈ V, ofReal_dotProduct x ↔ ∀ x ∈ V, x ⬝ᵥ w = 0 := fun w => by simp only [Submodule.mem_iInf]; rfl
   have := H _ X ⟨{a | matrixCentralizer a ∈ V ∧ ∀ i, |a i| ≤ X}, fun _ => And.right, fun w => (m w).trans
@@ -41,7 +41,7 @@ theorem norm_toBilin_le_of_entry_bound {n s : ℕ} {M : SquareMatrix n ℝ} (h :
   exact (a u (M *ᵥ x) ‖u‖ _ (fun i => norm_le_pi_norm u i) fun i => a (M i) x s ‖x‖ (h i) fun j => norm_le_pi_norm x j).trans_eq
     (by push_cast; ring)
 open Polynomial in
-theorem exists_small_projection_vector (ke : PureShimuraBounds2.EffectiveStabilizerBounds.TwistedTorsionFiberOfHeightBounds) {sizeBound11 : ℕ} (hSpecialLinear4 : PureShimuraBounds2.ContainsSpecialLinear2 sizeBound11) (sz : PureShimuraBounds2.Setup6.SizeAtMost2 D sizeBound11) (t₀ : Vec2 D.n ℤ) (ht : ∀ i, |t₀ i| ≤ sizeBound11) :
+theorem exists_small_projection_vector (ke : PureShimuraBounds2.EffectiveStabilizerBounds.TwistedTorsionFiberOfHeightBounds) {sizeBound11 : ℕ} (hSpecialLinear4 : PureShimuraBounds2.ScaleAtLeast65536 sizeBound11) (sz : PureShimuraBounds2.Setup6.SizeAtMost2 D sizeBound11) (t₀ : Vec2 D.n ℤ) (ht : ∀ i, |t₀ i| ≤ sizeBound11) :
     ∃ c ≤ PureShimuraBounds2.A 35 sizeBound11, ∀ V y (B : ℕ), D.TorsionMatrixCompatibility V y → SpannedByBounded V B → ∃ (l : ℤ) (w : Vec2 D.n ℤ), 0 < l ∧ matrixCentralizer w ∈ V ∧
     (∀ x ∈ V, ((l : ℚ) • matrixCentralizer t₀ - matrixCentralizer w) ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ x = 0) ∧ ∀ i, |w i| ≤ ((B + 2) ^ c : ℕ) := by
   have hn := sz.1
@@ -58,7 +58,7 @@ theorem exists_small_projection_vector (ke : PureShimuraBounds2.EffectiveStabili
   simp only [eval_add, eval_mul, eval_pow, eval_C, eval_X, eval_ofNat] at H H'
   refine ⟨c, H'.trans (by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift hSpecialLinear4 (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad hSpecialLinear4 | apply PureShimuraBounds2.Setup6.segmentProfile hSpecialLinear4 | apply PureShimuraBounds2.Setup6.scale2 hSpecialLinear4 | apply PureShimuraBounds2.Setup6.toPoint2 hSpecialLinear4), fun V y B h sp => ?_⟩
   obtain ⟨S, s1, s2⟩ := hb V B sp
-  obtain ⟨W, m⟩ : ∃ W : ShiftedBaseIndex (D.n + 1), ∀ p, p ∈ W ↔ p ∘ Fin.succ ∈ V ∧
+  obtain ⟨W, m⟩ : ∃ W : RationalSubspace (D.n + 1), ∀ p, p ∈ W ↔ p ∘ Fin.succ ∈ V ∧
       ∀ x ∈ V, (p 0 • matrixCentralizer t₀ - p ∘ Fin.succ) ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ x = 0 :=
     ⟨V.comap (LinearMap.funLeft ℚ ℚ Fin.succ) ⊓ ⨅ x ∈ V, (ofReal_dotProduct (killingMatrix2 D.L ℚ *ᵥ x)).comap
       ((LinearMap.proj 0 : (Fin (D.n + 1) → ℚ) →ₗ[ℚ] ℚ).smulRight (matrixCentralizer t₀) - LinearMap.funLeft ℚ ℚ Fin.succ), fun p => by

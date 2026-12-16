@@ -23,7 +23,7 @@ open Siegel2.uniformHeightOrSubspace (Control placeDividesInt StructuralData adj
 open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget exists_conj_invariant_lie_torsionMatrixCompatibility
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
-theorem exists_explicit_integral_idempotent (l1 : coefficientNorm2) (exists_uniform_linear_system_bound : SmallIntegerSolutionStatement) (g : ℕ) (R₀ : ℕ) (hB₀ : GrowthBounds.ContainsSpecialLinear2 R₀) (hg₀ : g ≤ R₀) : ∃ c : ℕ, c ≤ GrowthBounds.E 7 R₀ ∧
+theorem exists_explicit_integral_idempotent (l1 : coefficientNorm2) (exists_uniform_linear_system_bound : SmallIntegerSolutionStatement) (g : ℕ) (R₀ : ℕ) (hB₀ : GrowthBounds.ScaleAtLeast65536 R₀) (hg₀ : g ≤ R₀) : ∃ c : ℕ, c ≤ GrowthBounds.E 7 R₀ ∧
     ∀ (𝔥 : Lie g) τ (N : ℕ) (ε : MatrixFamily g ℚ), Siegel2.IsAdmissibleExtension 𝔥 τ →
     SpannedByBounded 𝔥.toSubmodule N → ε * ε = ε → εᵀ * J (Fin g) ℚ = J (Fin g) ℚ * ε → (∀ A ∈ 𝔥, A * ε = ε * A) →
     (∀ φ : MatrixFamily g ℚ, (∀ A ∈ 𝔥, A * φ = φ * A) → φ * ε = ε * φ) → ∃ (q : ℕ) (e : MatrixFamily g ℤ), 0 < q ∧ q ≤ (N + 2) ^ c ∧
@@ -128,7 +128,7 @@ open Siegel2.uniformHeightOrSubspace (Control placeDividesInt StructuralData adj
 open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget exists_conj_invariant_lie_torsionMatrixCompatibility
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
-theorem Frame2.exists_exponent_graph_mem_complexification (F : Frame2) (bounded_lie_generators_holds : BoundedLieEquationsStatement) (g r : ℕ) {c : ℝ} (hc : 0 < c) (R₀ : ℕ) (hB₀ : GrowthBounds.ContainsSpecialLinear2 R₀) (hg₀ : g ≤ R₀) (hr₀ : r ≤ R₀)
+theorem Frame2.exists_exponent_graph_mem_complexification (F : Frame2) (bounded_lie_generators_holds : BoundedLieEquationsStatement) (g r : ℕ) {c : ℝ} (hc : 0 < c) (R₀ : ℕ) (hB₀ : GrowthBounds.ScaleAtLeast65536 R₀) (hg₀ : g ≤ R₀) (hr₀ : r ≤ R₀)
     (hc₀ : c⁻¹ ≤ GrowthBounds.E 1 R₀) : ∃ e : ℕ, e ≤ GrowthBounds.E 11 R₀ ∧ ∀ (a : Bool → CoordinateFamily (g + r)) (N : ℕ), (∀ j, IsReducedMixedPoint c (a j)) →
     SizeAtMost2 (beta2 ⊥ (pairedProduct2 a)) N → ∃ 𝔮, SizeAtMost2 𝔮 ((N + 2) ^ e) ∧ MixedShimura2.partner (a true) ≤ 𝔮 ∧ 𝔮 ≤ beta2 ⊥ (a true) ∧
       ∀ T : Bool → CoordinateFamily (g + r), (∀ j, T j ∈ siegelBlockMatrices g r) → MixedShimura2.IsAdmissibleExtension (beta2 ⊥ (pairedProduct2 a)) (pairedProduct2 T) → inducedMap (T true) ∈ MixedShimura2.degreeBlock (MixedShimura2.partner (a true)) := by
@@ -189,7 +189,7 @@ open Siegel2.uniformHeightOrSubspace (Control placeDividesInt StructuralData adj
 open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget exists_conj_invariant_lie_torsionMatrixCompatibility
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
-theorem Frame2.explicit_lift_reduction_bound (F : Frame2) (hAdmissible42 : UnipotentDecompositionStatement) (ms : BoundedLiftNormalizerStatement) (g r : ℕ) {c : ℝ} (hc : 0 < c) (R₀ : ℕ) (hB₀ : GrowthBounds.ContainsSpecialLinear2 R₀) (hg₀ : g ≤ R₀) (hr₀ : r ≤ R₀)
+theorem Frame2.explicit_lift_reduction_bound (F : Frame2) (hAdmissible42 : UnipotentDecompositionStatement) (ms : BoundedLiftNormalizerStatement) (g r : ℕ) {c : ℝ} (hc : 0 < c) (R₀ : ℕ) (hB₀ : GrowthBounds.ScaleAtLeast65536 R₀) (hg₀ : g ≤ R₀) (hr₀ : r ≤ R₀)
     (hc₀ : c⁻¹ ≤ GrowthBounds.E 1 R₀) : ∃ e : ℕ, e ≤ GrowthBounds.E 11 R₀ ∧ ∀ (𝔮 : Lie (g + r)) a N,
     IsReducedMixedPoint c a → MixedShimura2.IsAdmissibleExtension 𝔮 a → SizeAtMost2 𝔮 N → ∃ (q : ℕ) (v₀ : MixedShimura2.IsPowerProductForm g r ℤ) (𝔥 : Lie g) (B : Submodule ℚ (MixedShimura2.IsPowerProductForm g r ℚ)), 0 < q ∧
       q ≤ (N + 2) ^ e ∧ Control ((N + 2) ^ e : ℕ) v₀ ∧ SpannedByBounded 𝔥.toSubmodule ((N + 2) ^ e) ∧ SpannedByBounded B ((N + 2) ^ e) ∧
@@ -214,7 +214,7 @@ theorem Frame2.explicit_lift_reduction_bound (F : Frame2) (hAdmissible42 : Unipo
     rw [hEstimate13, zilber_pink_of_orthogonal_to_both] at this
     exact ⟨this.1, this.2.1⟩
 theorem explicit_unipotent_level_bound (F : Frame2) (locUnif : LocalUniformization) (overflow_le_bucket_capacity : SpecialLieStructure) (energyBounds : SubvarietyBasicProperties) (hAdmissible42 : UnipotentDecompositionStatement) (ms : BoundedLiftNormalizerStatement) (bounded_lie_generators_holds : BoundedLieEquationsStatement) (exists_uniform_linear_system_bound : SmallIntegerSolutionStatement) (g r : ℕ) {c₀ : ℝ}
-    (hc : 0 < c₀) (R₀ : ℕ) (hB₀ : GrowthBounds.ContainsSpecialLinear2 R₀) (hg₀ : g ≤ R₀) (hr₀ : r ≤ R₀) (hc₀ : c₀⁻¹ ≤ GrowthBounds.E 1 R₀) : ∃ c : ℕ, c ≤ GrowthBounds.E 20 R₀ ∧
+    (hc : 0 < c₀) (R₀ : ℕ) (hB₀ : GrowthBounds.ScaleAtLeast65536 R₀) (hg₀ : g ≤ R₀) (hr₀ : r ≤ R₀) (hc₀ : c₀⁻¹ ≤ GrowthBounds.E 1 R₀) : ∃ c : ℕ, c ≤ GrowthBounds.E 20 R₀ ∧
     ∀ (G : Type) [Group G] (ρ : Bool → G →* SubFamily (g + r)) π 𝒯 (R : G) (N : ℕ), PairedMonodromyData ρ π 𝒯 →
     (repMatrix ℚ (ρ true R) - 1) * (repMatrix ℚ (ρ true R) - 1) = 0 → IsInfinitesimallySymplectic (repMatrix ℚ (ρ true R) - 1) → castBlock (repMatrix ℚ (ρ true R) - 1) ≠ 0 →
     ∀ a ∈ 𝒯, (∀ j, IsReducedMixedPoint c₀ (a j)) → SizeAtMost2 (beta2 ⊥ (pairedProduct2 a)) N → (∀ T ∈ 𝒯, MixedShimura2.IsAdmissibleExtension (beta2 ⊥ (pairedProduct2 a)) (pairedProduct2 T)) → ∀ s ∈ 𝒯,
@@ -427,7 +427,7 @@ open Siegel2.uniformHeightOrSubspace (Control placeDividesInt StructuralData adj
 open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget exists_conj_invariant_lie_torsionMatrixCompatibility
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
-theorem exists_explicit_level_operator (height_bound_of_growth_and_placement : uniformHeightOrSubspace.TwistedOrbitSpanGenerators) (gp : PrimeAvoidingLevelStatement) (G R₀ : ℕ) (hB₀ : GrowthBounds.ContainsSpecialLinear2 R₀) (hg₀ : G ≤ R₀) : ∃ c : ℕ, c ≤ GrowthBounds.E 5 R₀ ∧
+theorem exists_explicit_level_operator (height_bound_of_growth_and_placement : uniformHeightOrSubspace.TwistedOrbitSpanGenerators) (gp : PrimeAvoidingLevelStatement) (G R₀ : ℕ) (hB₀ : GrowthBounds.ScaleAtLeast65536 R₀) (hg₀ : G ≤ R₀) : ∃ c : ℕ, c ≤ GrowthBounds.E 5 R₀ ∧
     ∀ (Γ : Type) [Group Γ] (σ σ' : Γ →* SubFamily G) (α α' : SubFamily G) (A : Set Γ)
     (y : TensorMatrix G ℤ) (K : ℕ) (B : ℝ), Submonoid.closure A = ⊤ → (∀ γ, CongruentMod 4 (σ γ).1 1) → (∀ γ, CongruentMod 4 (σ' γ).1 1) → 2 ≤ B →
     Control B (adjointKron α * y * adjointKron α'⁻¹) → uniformHeightOrSubspace.TaggedSlotIndex (conjHom α σ) A B → uniformHeightOrSubspace.TaggedSlotIndex (conjHom α' σ') A B → ∃ levelPowerOperator : ℕ, 0 < levelPowerOperator ∧

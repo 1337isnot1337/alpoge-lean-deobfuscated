@@ -12,7 +12,7 @@ noncomputable section
 namespace ShimuraComponentBounds.IsProductDecomp
 open Matrix Complex PureShimura2 PureShimura2.L MixedShimura3 MixedShimura3.S MixedShimura3.EmbeddingCompatibility MixedShimura3.MixedDatum MvPolynomial
 open MixedShimura2 (co hSignSq PreservesUpper)
-open GrowthBounds (E Le ContainsSpecialLinear2 le_E_succ_of_Le le_E_of_le)
+open GrowthBounds (E Le ScaleAtLeast65536 le_E_succ_of_Le le_E_of_le)
 open PureShimuraBounds2.B (tracedHeight)
 open PureShimura2.EntrywiseAnalyticAt (blockMinGram domainActionMatrix)
 
@@ -28,10 +28,10 @@ theorem boundedWeightRepresentation.mono {e : CoordinateRankEmbedding D μ₀ r 
 theorem forms_mono {Γ} : formsLe2 D μ₀ Γ b ⊆ formsLe2 D μ₀ Γ b' := fun _ ⟨k, p, s, f, h, q⟩ =>
   ⟨k, p.trans l, s, f, fun c m => ⟨fun i => PureShimuraBounds2.B.heightAtMost_mono ((h c m).1 i) l, (h c m).2⟩, q⟩
 omit l
-theorem E_le_of_ground_relation {F k R} (g : PureShimuraBounds2.MonotoneWithAckermannLowerBound F) (b : ContainsSpecialLinear2 R) (l : k ≤ 999) : E k R ≤ F R := iterate_bound_step (m := 0) g b le_rfl l
+theorem E_le_of_ground_relation {F k R} (g : PureShimuraBounds2.MonotoneWithAckermannLowerBound F) (b : ScaleAtLeast65536 R) (l : k ≤ 999) : E k R ≤ F R := iterate_bound_step (m := 0) g b le_rfl l
 theorem first_branch_reduction_holds (b1 : MixedShimura2.hBOne) (hOptimal8 : MixedShimura2.ProductCompatibilityStatement) : FirstBranchReduction := by
   rintro fs sc sr up F placeLabel n D μ₀ h₀ g r B 𝔲 e g' m c τ q M R hIsFormula cs ignoreExtra q0 ratMatrixToRealHom bal hBounds Γ lb δ _ ⟨𝒢, hG, rfl⟩
-  have hBoundSum : ContainsSpecialLinear2 (R + M) := hBounds.large_level.mono le_add_self
+  have hBoundSum : ScaleAtLeast65536 (R + M) := hBounds.large_level.mono le_add_self
   obtain ⟨a, p, fs⟩ := fs g M r (E 95 (R + M)) (hBounds.mono le_rfl le_self_add) ⟨GrowthBounds.E_mono 95 le_add_self, le_E_of_le 95 (hIsFormula.2.1.trans le_self_add)⟩
   obtain ⟨a', p', j, pj, 𝒥, sc, ms⟩ := sc n D μ₀ h₀ g r B 𝔲 e g' m c τ q M R hIsFormula cs ignoreExtra q0 ratMatrixToRealHom bal hBounds
   rw [GrowthBounds.E_comp] at p fs

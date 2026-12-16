@@ -97,7 +97,7 @@ theorem growthBound_scale {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound
   obtain ⟨c, hc⟩ := (ch D R _ s le_rfl).1
   have hRPos8 : 65536 ≤ R := s.1
   have l₁ : 2 * R ≤ F R := (up (segmentProfile s.1 (j := 0) (constantLift s.1 (by omega)) le_rfl)).trans (g.le R)
-  have B : ContainsSpecialLinear2 (F R) := hRPos8.trans (by omega)
+  have B : ScaleAtLeast65536 (F R) := hRPos8.trans (by omega)
   have n : ∀ {j}, F R ≤ A j (F R) := standardProductBasis le_rfl
   have k : ∀ {j a}, a ≤ 8 → a ≤ A j (F R) := fun h => constantLift B (by omega)
   have u : A 3 (F R) ^ 3 ≤ A 4 (F R) := scale2 B le_rfl (k (by omega))

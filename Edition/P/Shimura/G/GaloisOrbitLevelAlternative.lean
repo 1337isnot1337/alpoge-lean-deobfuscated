@@ -30,7 +30,7 @@ theorem LevelOrLocalAlternative.up {c c' : ℕ} (h : LevelOrLocalAlternative C c
   fun h => localProduct_mono h (fun _ => id) (add_le_add le_rfl (pow_le_pow_right₀ (le_add_of_le_of_nonneg (by linarith) (Nat.cast_nonneg _)) l))
 end
 open PureShimuraBounds2 PureShimuraBounds2.AlgebraicHeight in
-theorem exists_uniform_level_of_height {R : ℕ} (exists_model_with_given_periods : ContainsSpecialLinear2 R) {ζ : ℂ} (h : flagWeightsSatisfy R ζ) : ∃ N, 0 < N ∧ N ≤ A 4 R ∧ ∀ O σ, IsInertiaOnAlgebraic O σ → O.valuation (N : ℂ) < 1 ∨ σ ζ = ζ := by
+theorem exists_uniform_level_of_height {R : ℕ} (exists_model_with_given_periods : ScaleAtLeast65536 R) {ζ : ℂ} (h : flagWeightsSatisfy R ζ) : ∃ N, 0 < N ∧ N ≤ A 4 R ∧ ∀ O σ, IsInertiaOnAlgebraic O σ → O.valuation (N : ℂ) < 1 ∨ σ ζ = ζ := by
   refine ⟨R.factorial * (A 2 R).factorial, by positivity, Setup6.segmentProfile exists_model_with_given_periods (Setup6.toPoint2 exists_model_with_given_periods (Setup6.standardProductBasis le_rfl)) (Setup6.toPoint2 exists_model_with_given_periods le_rfl),
     fun O σ a => or_iff_not_imp_right.2 fun n => ?_⟩
   have b : 65536 ≤ R := exists_model_with_given_periods
@@ -60,7 +60,7 @@ theorem exponent_arith_bound {a κ W c₁ B c g q e : ℕ} (k1_2 : κ ≤ B) (hW
   omega
 attribute [local irreducible] PureShimuraBounds2.A
 theorem exists_finite_conjugate_reps (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (energyBounds : F.SubvarietyBasicProperties) (minLie : F.MinimalLieDomainProperties) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (exists_iterated_contraction : BoundedSymplecticDiagonalization) (m0 : FrobeniusNorm) (t1 : HeightSizeComparisons) (t2 : hMulLe17) {D : Datum2} (C : D.ThetaFamilyData)
-    {A : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 A) (s : PureShimuraBounds2.Setup6.SizeAtMost2 D A) (gatherAt : PureShimuraBounds2.EffectiveBounds3.boundedReductionFamily D A) (pt : PureShimuraBounds2.EffectiveBounds3.boundedIntegralVector D A) :
+    {A : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 A) (s : PureShimuraBounds2.Setup6.SizeAtMost2 D A) (gatherAt : PureShimuraBounds2.EffectiveBounds3.boundedReductionFamily D A) (pt : PureShimuraBounds2.EffectiveBounds3.boundedIntegralVector D A) :
     ∃ κ ≤ PureShimuraBounds2.A 99 A, ∃ R : Set (Vec2 D.n ℝ), (∀ y ∈ D.X, ∃ γ ∈ D.level2 3, act2 γ y ∈ R) ∧ ∀ y ∈ R, ∀ U X, D.IsMinimalLie U y → D.PrimePowerOrbitLocalSpec U X →
       ∃ x ∈ D.scheme_bound_of_auxiliary_inputs U y, ∃ t, RationalSlTwoFrame D U t x ∧ ∃ Q : Finset (Vec2 D.n ℝ), Q.card ≤ (X + 2) ^ κ ∧
         ∀ σ u, C.GaloisCompatibleData σ y y u → ∃ x' ∈ Q, ∃ v, C.GaloisCompatibleData σ x x' v := by
@@ -186,7 +186,7 @@ theorem alternative_of_uniform_level (wt : WeightedTensor) (h0 : GlobalSections2
   exact_mod_cast (Nat.mul_le_mul_right _ ((Finset.card_filter_le _ _).trans hTCardLe)).trans_eq (by ring)
 
 theorem exists_alternative_exponent (wt : WeightedTensor) (h0 : GlobalSections2) (f1 : ThetaMatrixArithmetic.pairedRowProduct) (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (energyBounds : F.SubvarietyBasicProperties) (minLie : F.MinimalLieDomainProperties) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (exists_iterated_contraction : BoundedSymplecticDiagonalization) (powAct : GaloisTransportOfLieDomains)
-    (m0 : FrobeniusNorm) (hK : K) (t1 : HeightSizeComparisons) (t2 : hMulLe17) (zilber_pink_of_orthogonal_to_both : ValuationMatrixBounds) (commutatorPreimage_eq : SelfCorrespondencePreservesLeafSpace) (hSecondary3 : ShimuraComponentBounds.DiscriminantOfAdjoin) {S : Scheme2} {D : Datum2} {β c₁ c₂ : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 β)
+    (m0 : FrobeniusNorm) (hK : K) (t1 : HeightSizeComparisons) (t2 : hMulLe17) (zilber_pink_of_orthogonal_to_both : ValuationMatrixBounds) (commutatorPreimage_eq : SelfCorrespondencePreservesLeafSpace) (hSecondary3 : ShimuraComponentBounds.DiscriminantOfAdjoin) {S : Scheme2} {D : Datum2} {β c₁ c₂ : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 β)
     (s : PureShimuraBounds2.Setup6.SizeAtMost2 D β) (gatherAt : PureShimuraBounds2.EffectiveBounds3.boundedReductionFamily D β) (pt : PureShimuraBounds2.EffectiveBounds3.boundedIntegralVector D β) (az : PureShimuraBounds2.flagWeightsSatisfy β ((S.C D).ζ 3)) (r1 : (S.C D).r 3 ≤ β) (l1 : c₁ ≤ β)
     (routing_lower_bound : c₂ ≤ β) (radius2 : SmallOrLocalProduct (S.C D) c₁) (sz : HeightBoundedByLocal (S.C D) c₂) : ∃ c ≤ PureShimuraBounds2.A 120 β, LevelOrLocalAlternative (S.C D) c := by
   obtain ⟨κ, k1_2, R, hR, hKRSpec⟩ := exists_finite_conjugate_reps lv overflow_le_bucket_capacity energyBounds minLie map_arithmeticAction2 exists_iterated_contraction m0 t1 t2 (S.C D) exists_model_with_given_periods s gatherAt pt

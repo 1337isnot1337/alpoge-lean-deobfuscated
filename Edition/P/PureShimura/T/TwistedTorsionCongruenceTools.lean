@@ -45,9 +45,9 @@ theorem FactorialHypotheses.inner_frame_apply_eq_matrix_sum (κ : FactorialHypot
   exact mul_mem (mul_mem (FiniteGrowthAlgebra.T_le_G ht) (inv_mem7 κ.complex_good_structure m₀)) (inv_mem7 κ.complex_good_structure m₁)
 
 def FieldInequalityAt {X : Prop} {S : EnvironmentProperty} (_ : X = consistentBlockSum S) (e : Environment D 𝒞 p) : Prop := S e
-variable {M k : ℕ} {a : LevelStructure2 e (3 * M)} {φ : a.R →+* a.R} {U J : LocalChart4 e} {S : ShiftedBaseIndex D.n} {F : Matrix (Fin e.s.N) (Fin D.n) e.W} {t₀ : SquareMatrix e.s.N ℂ}
+variable {M k : ℕ} {a : LevelStructure2 e (3 * M)} {φ : a.R →+* a.R} {U J : LocalChart4 e} {S : RationalSubspace D.n} {F : Matrix (Fin e.s.N) (Fin D.n) e.W} {t₀ : SquareMatrix e.s.N ℂ}
   {y : Vec2 D.n ℝ} {E : EnvironmentMatrix e} {P : MatrixGroup e}
-def truncatedSpace (I : inductionData a J φ k) (S : ShiftedBaseIndex D.n) (E₀ : EnvironmentMatrix e) : Set (J.S →+* e.W) := {z | z ∈ J.coefficientSpace ∧ ∃ α E ε, normProduct.IsAdmissibleIsogeny D e.r 3 S α ∧
+def truncatedSpace (I : inductionData a J φ k) (S : RationalSubspace D.n) (E₀ : EnvironmentMatrix e) : Set (J.S →+* e.W) := {z | z ∈ J.coefficientSpace ∧ ∃ α E ε, normProduct.IsAdmissibleIsogeny D e.r 3 S α ∧
   a.On2 ((e.ι.comp z).comp I.x) (translateWitt α D.y₀) E ∧ netParams e ε * E * criterion_of_coordinate_denominators α = E₀ ∧ tailComplementSum p k (I.e.map z) ε}
 namespace FactorialHypotheses
 variable (κ : FactorialHypotheses e)

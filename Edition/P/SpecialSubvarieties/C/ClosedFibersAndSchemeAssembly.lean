@@ -59,7 +59,7 @@ theorem scheme_conclusion_of_branch_inputs (a : OptimalSubvarietyInputs) (y : Li
     exact ⟨c, fun 𝒢 i => optimal_count_bound_mono (o 𝒢 i) (l ⟨𝒢, fun F m => v F ⟨(p1 _ F R _ (i F m).1).1, fun μ => by
       exact_mod_cast (p1 _ F R _ (i F m).1).2 μ⟩, rfl⟩)⟩
   choose isSpecial neighborhood k c k' using k
-  obtain ⟨b, hContainsSpecialLinear, hIndexCardLeB, hBaseLeB, hConstructionSizeLeB⟩ : ∃ b, PureShimuraBounds2.ContainsSpecialLinear2 b ∧ Fintype.card (MixedShimura2.PreservesUpper g r M × Fin ((S.C B.D).r M)) ≤ b ∧ b₀ ≤ b ∧ (g + r) ^ 2 + B.E.n ≤ b :=
+  obtain ⟨b, hContainsSpecialLinear, hIndexCardLeB, hBaseLeB, hConstructionSizeLeB⟩ : ∃ b, PureShimuraBounds2.ScaleAtLeast65536 b ∧ Fintype.card (MixedShimura2.PreservesUpper g r M × Fin ((S.C B.D).r M)) ≤ b ∧ b₀ ≤ b ∧ (g + r) ^ 2 + B.E.n ≤ b :=
     (((Filter.eventually_ge_atTop 65536).and ((Filter.eventually_ge_atTop _).and ((Filter.eventually_ge_atTop _).and
       (Filter.eventually_ge_atTop _))))).exists
   obtain ⟨C, c1, c2⟩ : ∃ C : ℕ → ℕ, Monotone C ∧ ∀ R j, j ≤ R → c j R ≤ C R := ⟨_, (partialSups fun R => partialSups (c · R) R).monotone,

@@ -19,7 +19,7 @@ theorem weightedCopies_bounded {κ μ : Type} [Fintype κ] [Fintype μ] {b : ℕ
   ⟨rename (·, ()) (a j.1), AlgebraicHeight.boundedPoly_rename (Prod.mk_left_injective ()) (h _), fun y => (eval_rename (·, ()) (fun j => y j.1) _).symm⟩
 set_option synthInstance.maxSize 9999 in
 set_option synthInstance.maxHeartbeats 200000 in
-theorem invariant_projective_polynomial_relation (adjugateTracePairing : K.complexEquivalenceExtension) {κ : Type} [Fintype κ] {r l b : ℕ} (B : ContainsSpecialLinear2 b) (c : Fintype.card κ ≤ b) (r1 : r ≤ b) (l1 : l ≤ b)
+theorem invariant_projective_polynomial_relation (adjugateTracePairing : K.complexEquivalenceExtension) {κ : Type} [Fintype κ] {r l b : ℕ} (B : ScaleAtLeast65536 b) (c : Fintype.card κ ≤ b) (r1 : r ≤ b) (l1 : l ≤ b)
     {a : Fin r × Fin r → MvPolynomial κ ℂ} (h : ∀ m, productCoeff b (a m)) {Y : (κ → ℂ) → Prop} (d : coeffBound2 b Y) {𝒢 : Set (MvPolynomial κ ℂ)}
     (g : ∀ P ∈ 𝒢, productCoeff b P) : coeffBound2 (A 30 b) fun p : Unit × (Fin r → ℂ) => ∃ u, Y u ∧ (∀ (s : ℂ) (P : 𝒢), evalFamily4 (fun _ : Unit => P.1) (s • u) = 0) ∧
       ∃ s : ℂ, ¬s = 0 ∧ evalFamily4 a u = s • fun m : Fin r × Fin r => p.2 m.1 * p.2 m.2 ^ l := by

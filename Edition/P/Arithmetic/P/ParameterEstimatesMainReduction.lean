@@ -27,12 +27,12 @@ structure TowerHeightReductionSteps : Prop where
 
 theorem main_reduction_of_parameters (p : TowerHeightReductionSteps) : AtlasHeightEstimateTransfer :=
   have k := absolute_value_and_basis_data
-  p.levelData4 k.slot_optional_label_card_le k.dual jump_iterate_property.reg variety_point_local_realization (k.logNorm3 atlas_local_integrality) arithmetic_proof_inputs.regular p.frames.alg_of_size_finite_card_le2
-    (local_place_bounds_of_reduction k.slot_optional_label_card_le jump_iterate_property.reg arithmetic_proof_inputs.transfer) (assemble_log_jacobian_witness k.slot_optional_label_card_le jump_iterate_property.reg jump_iterate_property.linear arithmetic_proof_inputs.transfer)
-    (assemble_parameter_height_bound k.slot_optional_label_card_le bounded_parameter_data.growth_properties_hold3 bounded_parameter_data.bounded bounded_parameter_data.root jump_iterate_property.reg jump_iterate_property.dependent arithmetic_proof_inputs.transfer)
+  p.levelData4 k.productFormulaProperties k.dual jump_iterate_property.reg variety_point_local_realization (k.logNorm3 atlas_local_integrality) arithmetic_proof_inputs.regular p.frames.alg_of_size_finite_card_le2
+    (local_place_bounds_of_reduction k.productFormulaProperties jump_iterate_property.reg arithmetic_proof_inputs.transfer) (assemble_log_jacobian_witness k.productFormulaProperties jump_iterate_property.reg jump_iterate_property.linear arithmetic_proof_inputs.transfer)
+    (assemble_parameter_height_bound k.productFormulaProperties bounded_parameter_data.growth_properties_hold3 bounded_parameter_data.bounded bounded_parameter_data.root jump_iterate_property.reg jump_iterate_property.dependent arithmetic_proof_inputs.transfer)
     (p.inputData2 (derive_ideal_jacobian_valuation_bound affine_valuation_center rank_differentials_eq_dim det_pairing_exists arithmetic_proof_inputs.base)
       arithmetic_proof_inputs.sizes (reduction_of_auxiliary_estimates arithmetic_proof_inputs p.frames) fun g => regularity_of_iterated_growth arithmetic_proof_inputs p.frames (g + 1))
-    (p.auxData8 k.slot_optional_label_card_le jump_iterate_property.reg arithmetic_proof_inputs.transfer)
+    (p.auxData8 k.productFormulaProperties jump_iterate_property.reg arithmetic_proof_inputs.transfer)
 
 theorem explicit_bounds (p : TowerHeightReductionSteps) : ExplicitTowerBounds.ExplicitAtlasPlaceBound ∧ SharpIdealAtlasInequality uniformTowerBound := by
   have h := main_reduction_of_parameters p _ _ germ_logJacobian_place_sum_bound

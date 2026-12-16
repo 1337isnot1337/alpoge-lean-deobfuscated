@@ -50,7 +50,7 @@ theorem embed2 (V : (Matrix ι ι ℚ_[l])ˣ) : ∃ γ : (Matrix ι ι ℚ)ˣ, �
     rw [← RingHom.map_det, z, map_zero]))
   exact ⟨γ, fun a b k => by rw [Units.mul_inv_eq_iff_eq_mul, e, ← map_mul_cast2, k, map_cast_mul]⟩
 
-variable {D : Datum2} {g : ℕ} {U U' : ShiftedBaseIndex D.n} {u : ℕ → SquareMatrix D.n ℤ} {v : ℕ → MatrixFamily g ℤ} {w : SquareMatrix D.n ℚ_[l]} {V : MatrixFamily g ℚ_[l]}
+variable {D : Datum2} {g : ℕ} {U U' : RationalSubspace D.n} {u : ℕ → SquareMatrix D.n ℤ} {v : ℕ → MatrixFamily g ℤ} {w : SquareMatrix D.n ℚ_[l]} {V : MatrixFamily g ℚ_[l]}
 theorem hIgnore (h : RationalPeriodMap v V) {a b : MatrixFamily g ℚ} (k : Siegel2.IsRationallyIntertwined v v a b) : V * auxWidth _ a = auxWidth _ b * V := by
   obtain ⟨d, A, B, p, e1, e2, c⟩ := k
   have : V * intMatrixToPadic l A = intMatrixToPadic l B * V := eq_of_tendsto_congr_mod_pow (A := fun k => v (l ^ k) * A) (B := fun k => B * v (l ^ k))

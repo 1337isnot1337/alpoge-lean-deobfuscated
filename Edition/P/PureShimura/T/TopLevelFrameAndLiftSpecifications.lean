@@ -17,7 +17,7 @@ structure FrameReduction (D : Datum2) (E : TriBits) where
   m : ℕ
   r : Fin m → ℕ
   A : ∀ j, Matrix (Fin (r j)) (Fin (r j)) ℤ
-  U : Fin m → ShiftedBaseIndex D.n
+  U : Fin m → RationalSubspace D.n
   P : ∀ j, Lie.RationalSlTwoFrame D.L D.y₀ E (A j) (U j)
   cm : Lie.IsSpecialPoint E
   sum : ⨆ j, U j = ⊤ ∧ ∀ i j, i ≠ j → U i ≤ D.lieCenter (U j)
@@ -27,9 +27,9 @@ def FrameReduction.everyAtom {D : Datum2} {E : TriBits} (p : FrameReduction D E)
 def IsVariableOrZero (D : Datum2) : Prop := ∃ E, ∃ p : FrameReduction D E, p.everyAtom
 def IteratedContraction (r n : ℕ) (E : TriBits) : Prop := ∀ ν : AbsoluteValue ℂ ℝ, IsNonarchimedean ν → ν r < 1 → ∀ f : Polynomial ℤ, f.Monic →
   f.natDegree ≤ n → ∀ a : ℂ, Polynomial.aeval a f = 0 → ∀ ε : ℝ, 0 < ε → ∃ b ∈ E, star b = b ∧ ν (a - b) < ε
-def CoordDual (D : Datum2) (U₀ : ShiftedBaseIndex D.n) : Prop := D.Sub U₀ ∧
+def CoordDual (D : Datum2) (U₀ : RationalSubspace D.n) : Prop := D.Sub U₀ ∧
   ⊤ ≤ Submodule.span ℚ {v | ∃ ω : SquareMatrix D.n ℚ, (∀ z, ω * ad D.L ℚ z = ad D.L ℚ z * ω) ∧ ∃ x ∈ U₀, v = ω *ᵥ x}
-def boundedSubspaceWithPrime (D : Datum2) (U₀ : ShiftedBaseIndex D.n) : Prop := CoordDual D U₀ ∧ ∃ E, ∃ p : FrameReduction D E, p.everyAtom ∧
+def boundedSubspaceWithPrime (D : Datum2) (U₀ : RationalSubspace D.n) : Prop := CoordDual D U₀ ∧ ∃ E, ∃ p : FrameReduction D E, p.everyAtom ∧
   ∃ r : ℕ, r.Prime ∧ 3 < r ∧ IteratedContraction r (Module.finrank ℚ U₀) E
 structure HasCompatibleGaloisLift (D D' : Datum2) (α : Matrix (Fin D'.n) (Fin D.n) ℚ) (z : Vec2 D'.n ℝ) : Prop where
   lie : ∀ x, α * ad D.L ℚ x = ad D'.L ℚ (α *ᵥ x) * α

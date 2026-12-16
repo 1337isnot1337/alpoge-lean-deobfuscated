@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace GrowthBounds
 variable {i j k R a : ℕ} {α β : Type}
-theorem le_tower_of_le_base (hR : ContainsSpecialLinear2 R) (h : Le 99 (E 0 R) a) : a ≤ slotDegree 99 R := h hR
+theorem le_tower_of_le_base (hR : ScaleAtLeast65536 R) (h : Le 99 (E 0 R) a) : a ≤ slotDegree 99 R := h hR
 namespace Le
 theorem parameterCoord (h : a ≤ R) : Le j (E k R) a := pairSub (le_E_of_le k h)
 theorem of_le_E_mono (h : a ≤ E i R) (hik : i ≤ k) : Le j (E k R) a := pairSub (up h hik)
@@ -25,10 +25,10 @@ theorem card_subtype2 [Fintype α] {p : α → Prop} {x : Fintype {y // p y}} (h
 theorem card_fun3 [Fintype α] [Fintype β] {x : Fintype (α → β)} (h : Le j R (Fintype.card α)) (h' : Le j R (Fintype.card β)) :
     Le (j + 2) R (@Fintype.card (α → β) x) := (h'.pow h).of_le2 (by classical convert (Fintype.card_fun (α := α) (β := β)).le)
 end Le
-theorem hBoundA {b b' c y B : ℕ} {x A : ℝ} (hb : ContainsSpecialLinear2 b') (h1 : b ≤ b') (h2 : c ≤ b') (hANonneg12 : 0 ≤ A) (hx : x ≤ A ^ c)
+theorem hBoundA {b b' c y B : ℕ} {x A : ℝ} (hb : ScaleAtLeast65536 b') (h1 : b ≤ b') (h2 : c ≤ b') (hANonneg12 : 0 ≤ A) (hx : x ≤ A ^ c)
     (hy : (y : ℝ) ≤ A ^ c) (hB : B ≤ E j (b + ⌈x⌉₊)) : B + y ≤ E (j + 2) (b' + ⌈A⌉₊) := by
   have p : A ^ c ≤ (⌈A⌉₊ ^ c : ℕ) := by push_cast; exact pow_le_pow_left₀ hANonneg12 (Nat.le_ceil A) c
-  have hR : ContainsSpecialLinear2 (b' + ⌈A⌉₊) := hb.mono (Nat.le_add_right _ _)
+  have hR : ScaleAtLeast65536 (b' + ⌈A⌉₊) := hb.mono (Nat.le_add_right _ _)
   have q : b + ⌈A⌉₊ ^ c ≤ E 1 (b' + ⌈A⌉₊) := le_E_one_of_Le hR ((Le.pairSub (h1.trans (Nat.le_add_right _ _))).add
     ((Le.pairSub (Nat.le_add_left _ _)).pow (Le.pairSub (h2.trans (Nat.le_add_right _ _)))))
   refine le_E_succ_of_Le hR ((Le.pairSub ?_).add (Le.pairSub (up ((Nat.cast_le.1 (hy.trans p)).trans ((Nat.le_add_left _ _).trans q)) (by omega))))

@@ -111,7 +111,7 @@ theorem exists_auxiliary_tower_bound {a : ℕ} (h : 3 ≤ a) : ∃ u, a ≤ u �
 theorem jacobianBound_scale (hFinMod : FunctionalTranscendence.DefiningMatrixHeightBound) {F : ℕ → ℕ} {S : Scheme2} (g : MonotoneWithAckermannLowerBound F) (jac : existsUnitJacobianMinor F S) (nu : FrameDeterminantBounds F S) (up : DimensionUltraproduct F S) (ch : PeriodCoordinateTopology F) (sz : valuationBounds3 F) :
     ThetaChartLocalInvertibility (hxPolar F) S := fun D R b s l => by
   have hRLe21 : R ≤ F R := J.ground_iterate_mono_count g zero_le_one R
-  have B : ContainsSpecialLinear2 (F R) := s.1.trans hRLe21
+  have B : ScaleAtLeast65536 (F R) := s.1.trans hRLe21
   obtain ⟨u, u0, u1, hLeMul3, huLast⟩ := exists_auxiliary_tower_bound (a := F R) (le_trans (by omega) B)
   exact jacobian_bound_assembly hFinMod (s.2.1.1.trans hRLe21) hRLe21 (le_trans (by omega) B) u0 u1 hLeMul3 (huLast.trans ((AlgebraicHeight.iterate_le_A_one_of_large B).trans
     ((A_iterate_le_iterate (i := 1) (k := 2) g R).trans (iterate_le_of_scale_le g l)))) (jac D R _ s le_rfl) (nu D R _ s le_rfl) (up D R _ s le_rfl) (ch D R _ s le_rfl)

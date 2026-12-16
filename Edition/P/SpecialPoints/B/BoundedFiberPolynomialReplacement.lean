@@ -67,7 +67,7 @@ theorem permutation_action_of_generators (ge : congruenceGeneration D M b) (h : 
       rw [arithmeticAction_mul_apply, p q _ (arithmeticAction_mem_of_terms (isAut_of_mem_congruence a') m), p' _ y m, smul_smul, ← mul_pow, action_mul6, (finite_coord_valuations_below_one cn (isAut_of_mem_congruence a') m).2.1]; rfl⟩) (ge.1 g)).2
 
 omit cn
-theorem exists_bounded_joint_factorization (exists_common_evaluation_basis2 : BoundedRelatedRepresentativeProperty) {r m j n c : ℕ} {Y : (Fin r → ℂ) → Prop} (exists_model_with_given_periods : ContainsSpecialLinear2 b) (l : n + r + j + N + m ≤ b) (t1 : c ≤ (2 * b + 1) ^ (n * n))
+theorem exists_bounded_joint_factorization (exists_common_evaluation_basis2 : BoundedRelatedRepresentativeProperty) {r m j n c : ℕ} {Y : (Fin r → ℂ) → Prop} (exists_model_with_given_periods : ScaleAtLeast65536 b) (l : n + r + j + N + m ≤ b) (t1 : c ≤ (2 * b + 1) ^ (n * n))
     (complex_invariant_of_bounded_image : coeffBound2 b Y) (h : ∀ a : Fin (N.factorial ^ c + 1) → polynomialGrowthLiftSubring (Fin r ⊕ Option (Fin m)) (N * (j + 1)) → ℂ, (∀ i, HasDistinctWeightedFibers Y j N (a i)) →
       ∃ i l, i ≠ l ∧ hCoeffIdentity Y j N (a i, a l)) {a : polynomialGrowthLiftSubring (Fin r ⊕ Option (Fin m)) (N * (j + 1)) → ℂ} (g : HasDistinctWeightedFibers Y j N a) :
     ∃ a', HasDistinctWeightedFibers Y j N a' ∧ productCoeff (A 20 b) (normalize_permutation_endpoints a') ∧ (hCoeffIdentity Y j N (a, a') ∨ hCoeffIdentity Y j N (a', a)) := by
@@ -165,7 +165,7 @@ theorem transfer_family_of_joint_factorization (monoElt : hLtMulDivSucc.ModelCha
   obtain ⟨c', a, h⟩ | ⟨c', a, h⟩ := e
   · exact fin cn W compatible_family_of_fiber_data n0 @pm monoElt intCast_mulVec_eq p₀ g Sum.inl Sum.inr (c := c') a fun x i w p => ⟨(h x i w p).1, (h x i w p).2⟩
   · exact fin cn W compatible_family_of_fiber_data n0 @pm monoElt intCast_mulVec_eq p₀ g Sum.inr Sum.inl (c := c') a fun x i w p => ⟨(h x i w p).2, (h x i w p).1⟩
-theorem exists_bounded_fiber_polynomial (monoElt : hLtMulDivSucc.ModelChartReductionBridge) (sym : AuxiliaryPolynomialExistence4) (exists_common_evaluation_basis2 : BoundedRelatedRepresentativeProperty) {u : _ → Fin N → Fin m → ℂ} {Γ o} (exists_model_with_given_periods : ContainsSpecialLinear2 b) (l : D.n + r + j + N + m ≤ b)
+theorem exists_bounded_fiber_polynomial (monoElt : hLtMulDivSucc.ModelChartReductionBridge) (sym : AuxiliaryPolynomialExistence4) (exists_common_evaluation_basis2 : BoundedRelatedRepresentativeProperty) {u : _ → Fin N → Fin m → ℂ} {Γ o} (exists_model_with_given_periods : ScaleAtLeast65536 b) (l : D.n + r + j + N + m ≤ b)
     (ge : congruenceGeneration D M b) (complex_invariant_of_bounded_image : coeffBound2 b (· ∈ natSmulCancels D.X θ)) (intCast_mulVec_eq : ApproximableFamily D M (k * j) u Γ o) : ∃ (Φ : MvPolynomial (Fin r ⊕ Option (Fin m)) ℂ)
       (u' : _ → Fin N → Fin m → ℂ), ∃ o', productCoeff (A 20 b) Φ ∧ ApproximableFamily D M (k * j) u' Γ o' ∧ Corresponds Φ D u' θ j := by
   obtain ⟨c₀, g₀, p₀⟩ := exists_fiber_polynomial_of_injective_family W sym intCast_mulVec_eq.1 intCast_mulVec_eq.2.1

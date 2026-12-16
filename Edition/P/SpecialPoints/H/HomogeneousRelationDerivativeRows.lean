@@ -12,9 +12,9 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.hBetaLe5.WronskianPowerBounds
 open PureShimura2 Matrix MvPolynomial Filter Topology hLtMulDivSucc.K
-open W (expTwoPiIDeriv reindexRat posDef_succ_smul_sub_of_form_le)
+open W (domainComplexDimension reindexRat posDef_succ_smul_sub_of_form_le)
 open scaleFactor5 (isChartAnalyticAt)
-variable {D : Datum2} {σ κ : Type} {M w r j k d : ℕ} {β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D) → ℂ} {y : Vec2 D.n ℝ}
+variable {D : Datum2} {σ κ : Type} {M w r j k d : ℕ} {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (domainComplexDimension D) → ℂ} {y : Vec2 D.n ℝ}
   {u : Vec2 D.n ℝ → σ → ℂ} {η : Vec2 D.n ℝ → Fin r → ℂ} {P : MvPolynomial σ ℂ} {f g : Vec2 D.n ℝ → ℂ}
 theorem homogeneous_coefficients_eval (h : ∀ o, D.IsAutomorphicForm M w (u · o)) (p : P.IsHomogeneous j) : D.IsAutomorphicForm M (w * j) fun y => eval (u y) P :=
   homogeneous_eval_weighted (wt := 1) (fun o => (mul_one w).symm ▸ h o) p
@@ -26,7 +26,7 @@ theorem heightDominated_pow [Fintype κ] {v : Vec2 D.n ℝ → κ → ℂ} (h : 
   ⟨mul_pos h.1 p, fun j f a => let ⟨C, c⟩ := h.2 (k * j) f (mul_assoc w k j ▸ a); ⟨|C|, fun y m => (c y m).trans (by
     rw [pow_mul]; exact mul_le_mul (le_abs_self C) (pow_le_pow_left₀ (by positivity) (pow_bounds _ p) j) (by positivity) (abs_nonneg C))⟩⟩
 variable (β) in
-def row (f : Vec2 D.n ℝ → ℂ) (y : Vec2 D.n ℝ) : Fin (expTwoPiIDeriv D + 1) → ℂ := Fin.cons (f y) fun i => posDef_succ_smul_sub_of_form_le D (β i) f y
+def row (f : Vec2 D.n ℝ → ℂ) (y : Vec2 D.n ℝ) : Fin (domainComplexDimension D + 1) → ℂ := Fin.cons (f y) fun i => posDef_succ_smul_sub_of_form_le D (β i) f y
 variable (c : complementDigitSum D β cd)
 include c
 theorem sum_pderiv_smul_row_eq_cons [Fintype σ] (h : ∀ o, D.IsHolomorphicAtIdentity (u · o)) (p : P.IsHomogeneous d) (m : y ∈ D.X) :
@@ -36,7 +36,7 @@ theorem sum_pderiv_smul_row_eq_cons [Fintype σ] (h : ∀ o, D.IsHolomorphicAtId
 theorem vanishing_polynomial_linear_combination [Fintype σ] (h : ∀ o, D.IsHolomorphicAtIdentity (u · o)) (p : P.IsHomogeneous d) (z : ∀ x ∈ D.X, eval (u x) P = 0) (m : y ∈ D.X) :
     ∑ o, eval (u y) (pderiv o P) • row β (u · o) y = 0 := (sum_pderiv_smul_row_eq_cons c h p m).trans (funext (Fin.cases (mul_eq_zero_of_right _ (z y m))
       fun i => (c.derivation_congr (g := fun _ => 0) z m i).trans (by simp [posDef_succ_smul_sub_of_form_le])))
-theorem exists_pderiv_none_ne_zero {u : Vec2 D.n ℝ → Option (Fin (expTwoPiIDeriv D + 1)) → ℂ} {P} (h : ∀ o, D.IsHolomorphicAtIdentity (u · o)) (p : P.IsHomogeneous d) (n : P ≠ 0)
+theorem exists_pderiv_none_ne_zero {u : Vec2 D.n ℝ → Option (Fin (domainComplexDimension D + 1)) → ℂ} {P} (h : ∀ o, D.IsHolomorphicAtIdentity (u · o)) (p : P.IsHomogeneous d) (n : P ≠ 0)
     (z : ∀ x ∈ D.X, eval (u x) P = 0) (l : ∀ j < d, ∀ Q, Q.IsHomogeneous j → (∀ x ∈ D.X, eval (u x) Q = 0) → Q = 0) (m : y ∈ D.X)
     (w0 : W.local_constancy_of_analytic_ring D β (fun x i => u x (some i)) y ≠ 0) : ∃ x ∈ D.X, eval (u x) (pderiv none P) ≠ 0 := by
   by_contra! b

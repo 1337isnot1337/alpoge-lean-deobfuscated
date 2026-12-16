@@ -16,7 +16,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hDivMulLe.GradedRelations.H
 open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.EntrywiseAnalyticAt.P PureShimura2.hDivMulLe.GaloisTransferData Siegel2.FrobeniusProjectiveFiltration MvPolynomial
-open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn norm2 FrameworkConditions expTwoPiIDeriv Int IsNondegenerate2 HasBoundedRepresentative IsBoundedAlgebraic)
+open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn norm2 FrameworkConditions domainComplexDimension Int IsNondegenerate2 HasBoundedRepresentative IsBoundedAlgebraic)
 open EntrywiseAnalyticAt (domainActionMatrix blockMinGram ProjectiveThetaImageInvariance)
 open W (IntegralBoundedRelation BoundedSeminormKernelGenerators)
 open Siegel2 (siegelProof bound_of_combined_polynomial_families)
@@ -120,8 +120,8 @@ theorem height_framework_assembly (routing_lower_bound : Siegel2.GramDeterminant
   have hMulPowLeWAFour : ∀ j x, j ≤ W → x ≤ W + W ^ a₃ + (W ^ a₃) ^ cc → j * x ^ c₁ ≤ W ^ a₄ := fun j x u v => le_trans (by gcongr) (hA4Bound W hPowDiv2)
   have hPowLeWAFour := fun x v => (one_mul _).ge.trans (hMulPowLeWAFour 1 x (by omega) v)
   have hIndependentFamilyBound : ∀ j m (f : Fin m → Vec2 D.n ℝ → ℂ), (∀ i, coefficientSpace D (Γ ⊓ Γ₁) 1 (p * j) (f i)) → LinearIndependent ℂ (fun i (y : D.X) => f i y) →
-      m ≤ W ^ a₂ * (j + 1) ^ expTwoPiIDeriv D := fun j m f u v => (hDim10 D ι B _ _ _ m f s hn hSCond L₂ u v).trans (le_trans (by
-    have := Nat.pow_le_pow_left (show p * j + 1 ≤ p * (j + 1) by rw [mul_add]; omega) (expTwoPiIDeriv D)
+      m ≤ W ^ a₂ * (j + 1) ^ domainComplexDimension D := fun j m f u v => (hDim10 D ι B _ _ _ m f s hn hSCond L₂ u v).trans (le_trans (by
+    have := Nat.pow_le_pow_left (show p * j + 1 ≤ p * (j + 1) by rw [mul_add]; omega) (domainComplexDimension D)
     rw [mul_pow] at this
     rw [mul_assoc (_ * _)]
     exact Nat.mul_le_mul (by gcongr; omega) (this.trans (by gcongr))) (Nat.mul_le_mul_right _ (p2 W hPowDiv2)))
@@ -142,7 +142,7 @@ theorem height_framework_assembly (routing_lower_bound : Siegel2.GramDeterminant
           (D.idx5 (domainActionMatrix D γ) y ^ (p * (k + 1)) * θ y (i₀ y) ^ (k + 1)) by ring)).mp (FurtherProperties.P.pow (s1 (.inr (i₀ y))) (k + 1))⟩
   clear bounded_projective_inverse_polynomials fr bs hCOneCond mu hBoundedPoly up u hThetaInput hKAux hKCond hDim10 hMulPowLeWAFour p1 p2 hA3Bound hA4Bound routing_lower_bound L₁
   obtain ⟨g1, g2⟩ := fg D _ _ p _ θ s L₂ p0 (fun i => mul_one p ▸ hThetaCoeffSpace i) fun j f h => hThetaAux _ 1 j f ⟨le_rfl, by simp⟩ (mem_coefficientSpace_iff2.2 h)
-  obtain ⟨hRSpec, c1, hChoice2⟩ := hr (expTwoPiIDeriv D) (by omega)
+  obtain ⟨hRSpec, c1, hChoice2⟩ := hr (domainComplexDimension D) (by omega)
   choose e e0 _ e1 using fun j => by
     have hOptionCoeffSpace : ∀ o : Option (Siegel2.LayeredIndex g M), coefficientSpace D (Γ ⊓ Γ₁) 1 (p * o.elim (k + 1) fun _ => 1) fun y => o.elim (φ y j) (θ y) := by
       rintro (_ | i); exacts [coefficientSpace_of_le (hWSpec.1 j) inf_le_left, hThetaCoeffSpace i]

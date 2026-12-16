@@ -262,6 +262,42 @@ $W.{\rm valuation}\,f \le \max(1, W.{\rm valuation}\,\varphi)^m$; and the quotie
 $\varphi$-chart by multiplication by $\varphi$ has dimension $[K:k(\varphi)]$. The fourth clause
 is the bridge in the genus comparison; the fifth gives the pole divisor its degree.
 
+The assembly theorem
+[`AuxiliaryParameterEstimates.top`](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L196-L287)
+shows where three of these bundled inputs come from. Each is built from
+named fields of the input record. The fields themselves stay hypotheses
+at this level.
+
+* The [curve and function field comparison](../Edition/P/Curves/C/CurveFunctionFieldDictionary.lean#L32-L34) is
+  `words'`. It applies the field `semiabelianBasicExamples` to the genus
+  and regular-forms data, the curve valuation properties, the statement
+  that algebraic functions are constant, and the identification of points
+  with places
+  ([line 279](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L279)).
+  The implication it uses is
+  [`CurveFieldPropertiesOfSections`](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L79).
+* The smooth model from a function field is `hModelInput6`. It applies
+  `structureInput2` to the presentation of the glued model and to
+  `hGroupInput`, the smooth curve built from the integral closure model
+  ([line 281](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L281)).
+  The presentation comes from the overlap field `matrixInput` through
+  `globalMatrixApproximationBound`
+  ([lines 271–272](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L271-L272)).
+* Separatedness enters as the field `approximationInput`. It is read off
+  directly and fed, with the overlap data, into `globalInput`, which
+  supplies two [implications](../Edition/P/Curves/I/IntegralClosureModelsAndCurveGeometry.lean#L82-L84) for $\varphi\ne0$. Finiteness of both integral closures over their respective chart rings gives properness. Smoothness of both closures over the base gives smoothness of the glued model
+  ([lines 273–274](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L273-L274)).
+  That output is one of the inputs to `hGroupInput`
+  ([line 277](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L277)).
+  The separatedness statement itself asks that every glued model from the
+  two integral closures be separated over the base
+  ([`IntegralClosureModelSeparated`](../Edition/P/Curves/I/IntegralClosureModelsAndCurveGeometry.lean#L80)).
+
+The final tuple places `words'` and `hModelInput6` in the `curveFieldComparison` and
+`reduction_input` fields of the [exported record](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L177-L182). The distinct [genus comparison](../Edition/P/Arithmetic/A/ArithmeticCurveStatements.lean#L62-L63) is `hComparisonInput5`, [derived using `words'`](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L282) and passed to `pushout_input`. Separatedness does not appear
+there because the proof uses it earlier to establish properness and smoothness
+([lines 286–287](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L286-L287)).
+
 ## The genus comparison: a quantifier, a uniqueness lemma, and one large $m$
 
 [`HasRiemannRochGenus`](../Edition/P/GeometricBounds/F/FunctionFieldDifferentialBounds.lean#L19-L24)
@@ -388,6 +424,54 @@ pushforward is supported on its image, the sum equals $\deg({\rm push}\,R)=\deg 
 is $\deg B \ge 2g-2+2N > 2N$ — precisely the norm-denominator hypothesis $2N < \deg B$ required
 by `DehomogenizedEquationBounds` to conclude `WeightedCurveData` (including its clause `R`), with
 the genus margin $2g-2>0$ giving strictness.
+
+Three inputs in this estimate deserve a closer look.
+
+The degree $2g-2$ comes from a residue functional.
+[`exists_differential_canonical`](../Edition/P/AdditionalResults/R/ResidueSumDifferential.lean#L59-L95)
+builds a linear functional on adeles as a finite sum of local residues.
+The sum is finite because a residue vanishes wherever the divisor bound
+does not exceed the differential divisor.
+The functional vanishes on constant adeles by the residue theorem.
+It vanishes on the space of adeles bounded by $D$ precisely when $D$ is below the differential
+divisor.
+One direction tests a single place with a uniformizer term whose residue
+is $1$.
+The other direction uses the same local vanishing.
+So the differential divisor carries a differential in the sense of
+[`IsDifferentialWithDivisor.is_canonical_divisor`](../Edition/P/AdditionalResults/R/RiemannRochViaAdeleDuality.lean#L250-L275),
+which identifies the annihilator of the sum of bounded and constant adeles and reads off the
+Riemann–Roch dimension formula for every divisor.
+[`IsCanonicalDivisor.indexWeight`](../Edition/P/AdditionalResults/R/RiemannRochViaAdeleDuality.lean#L277-L284)
+then evaluates that formula at the zero divisor and at the divisor itself.
+Write $W$ for the differential divisor. The first evaluation gives $\ell(W)=g$. Substitution into $\ell(W)+g=\deg W+2$ gives $\deg W=2g-2$.
+[`degree_and_dimension_differentialDivisor`](../Edition/P/AdditionalResults/C/CanonicalDifferentialDimensions.lean#L24-L27)
+is only this packaging.
+
+The root multiplicity bound is
+[`pow_dvd_of_valuation_le`](../Edition/P/AdditionalResults/F/FiberSeparatorsAndDerivativeBounds.lean#L22-L52).
+Write a nonzero polynomial $p$ as a power of $X-c$ times a factor not vanishing at $c$.
+At a place where $y-c$ has valuation $\exp(-1)$, the factor prime to $X-c$
+evaluates to a unit.
+Its value at $c$ is a nonzero constant, so it has valuation $1$.
+The correction term carries the factor $y-c$ and has valuation below $1$.
+The ultrametric inequality then fixes the valuation of the whole evaluation.
+It is $\exp(-r)$, where $r$ is the multiplicity of the root $c$.
+A bound $\exp(-e)$ on that valuation therefore forces $e \le r$.
+That inequality is the divisibility $(X-c)^e \mid p$.
+
+The exponent sum bound is
+[`sum_le_nat_degree_of_pow_sub_dvd`](../Edition/P/Arithmetic/S/ShiftedDerivativeNormDenominator.lean#L27-L34).
+Distinct linear factors are coprime, and powers of coprime factors stay
+coprime.
+So the product of all the powers $(X-b)^{k_b}$ divides the polynomial.
+That product is monic, with degree the sum of the exponents.
+A divisor of a nonzero polynomial has degree at most the degree of the
+polynomial.
+Hence the exponent sum is at most $\deg B$.
+
+The pole divisor degree, the pushforward degree, and the genus
+identification above remain cited by statement.
 
 ## The weighted height bound is a prime-selection contradiction
 

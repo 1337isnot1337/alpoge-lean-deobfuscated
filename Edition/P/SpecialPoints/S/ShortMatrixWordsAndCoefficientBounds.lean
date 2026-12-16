@@ -449,7 +449,7 @@ theorem adjoint_span_of_dominating_bound (F G : ℕ → ℕ) (g : MonotoneWithAc
   obtain ⟨hn, hc⟩ := hInvariant
   have gen := (red D R ⟨hGrowth, ⟨hn, hc⟩, hy⟩).2.2 M hMiddleHyp.1 hMiddleHyp.2.2
   have hRLeF : R ≤ F R := le_growth_function3 g R
-  have hTenLeF : 10 ≤ F R := by unfold ContainsSpecialLinear2 at hGrowth; omega
+  have hTenLeF : 10 ≤ F R := by unfold ScaleAtLeast65536 at hGrowth; omega
   have hnx : D.n ≤ F R := hn.trans hRLeF
   let hG7 : Set (PureShimura2.IntGL D.n) := {γ | γ ∈ D.level2 M ∧ CellAssignment (F R) γ}
   have hs : ∀ g ∈ hG7, g⁻¹ ∈ hG7 := fun g hg =>

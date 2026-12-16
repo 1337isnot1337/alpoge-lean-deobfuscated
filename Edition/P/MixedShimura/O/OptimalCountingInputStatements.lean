@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.periodMatrix3
 open Siegel2 Matrix MvPolynomial ZilberPink3
-open GrowthBounds (ContainsSpecialLinear2 E IsCutOutByHomogeneousEquations CoordDual)
+open GrowthBounds (ScaleAtLeast65536 E IsCutOutByHomogeneousEquations CoordDual)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 
@@ -67,11 +67,11 @@ def VanishingWitness (M D : ℕ) (V : Set (CoordinateFamily (g + r))) : Prop := 
   (∃ T ∈ V, eval (co M T) Θ ≠ 0) ∧ ∀ W, IsIrreducibleClosed M W → W ⊆ V → logDetDefect M W < logDetDefect M V → ∀ T ∈ W, eval (co M T) Θ = 0
 def segmentProfile (n e : ℕ) : ℕ := n * (e + 1) ^ (n + 1)
 def KeyVanishingStatement : Prop := ∀ g r j M M' e R ω (V : Set (CoordinateFamily (g + r))), RationalPeriodMap g M → wronskianDet2 g M → RationalPeriodMap g M' → (∀ i ≤ j, RationalPeriodMap (g * i) M') → M ∣ M' →
-  ContainsSpecialLinear2 R → segmentProfile (Fintype.card (PreservesUpper g r M)) e + (g + r) ^ 2 < j → j ≤ R → e ≤ R → M' ≤ R → Fintype.card (PreservesUpper g r M) ≤ R →
+  ScaleAtLeast65536 R → segmentProfile (Fintype.card (PreservesUpper g r M)) e + (g + r) ^ 2 < j → j ≤ R → e ≤ R → M' ≤ R → Fintype.card (PreservesUpper g r M) ≤ R →
   Fintype.card (PreservesUpper g r M') ≤ R → Fintype.card (PreservesUpper (g * j) (r * j) M') ≤ R → hasEliminationPolynomials g r M' R → R ≤ ω → IsIrreducibleClosed M V →
   CoordinateRelationDegreeBound (co M) (complexDimension2 M V) e V → (∀ w ≤ E 1 R, F.Closed2 (siegelBlockMatrices (g * j) (r * j)) (F.formsOver (co M') F.AlgNumbers)
     (blockTest (g * j) (r * j) M' w (E 3 R)) ∧ OptimalCountBound2 M' ω (blockTest (g * j) (r * j) M' w (E 3 R))) → VanishingWitness M (E 6 ω) V
-def IterationCountBound : Prop := ∀ g r M b (f : ℕ → ℕ), RationalPeriodMap g M → ContainsSpecialLinear2 b → Fintype.card (PreservesUpper g r M) ≤ b →
+def IterationCountBound : Prop := ∀ g r M b (f : ℕ → ℕ), RationalPeriodMap g M → ScaleAtLeast65536 b → Fintype.card (PreservesUpper g r M) ≤ b →
   CoordinateRelationDegreeBound (co M) (complexDimension2 M (siegelBlockMatrices g r)) b (siegelBlockMatrices g r) → Monotone f → (∀ x, x ≤ f x) →
   (∀ e (V : Set (CoordinateFamily (g + r))), IsIrreducibleClosed M V → CoordinateRelationDegreeBound (co M) (complexDimension2 M V) e V → VanishingWitness M (f e) V) →
   ∀ δ V, IsCutOutByHomogeneousEquations (siegelBlockMatrices g r) (co M) Set.univ δ V → OptimalCountBound2 M ((fun e => E 1 (f (E 1 e)))^[b + 2] (δ + E 1 b)) V

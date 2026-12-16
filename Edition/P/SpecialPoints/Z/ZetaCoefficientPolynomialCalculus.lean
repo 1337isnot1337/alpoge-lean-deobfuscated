@@ -20,12 +20,12 @@ variable {s : ℕ} {ζ : V s} {κ τ ι : Type} {d d' L L' R R' j k : ℕ} {Q Q'
 theorem AdmissibleGrowthFunction.le_apply2 (h : AdmissibleGrowthFunction ζ F) (R : ℕ) : R ≤ F R := (Setup6.standardProductBasis le_rfl).trans (h.inducedMap.le R)
 theorem AdmissibleGrowthFunction.le (h : AdmissibleGrowthFunction ζ F) (k R : ℕ) : R ≤ F^[k] R := Function.id_le_iterate_of_id_le h.le_apply2 k R
 theorem AdmissibleGrowthFunction.mono (h : AdmissibleGrowthFunction ζ F) (R : ℕ) (l : j ≤ k) : F^[j] R ≤ F^[k] R := Function.monotone_iterate_of_id_le h.le_apply2 l R
-theorem AdmissibleGrowthFunction.hundred_le_lam (h : AdmissibleGrowthFunction ζ F) (b : ContainsSpecialLinear2 R) (k : ℕ) : ContainsSpecialLinear2 (F^[k] R) := le_trans b (h.le k R)
+theorem AdmissibleGrowthFunction.hundred_le_lam (h : AdmissibleGrowthFunction ζ F) (b : ScaleAtLeast65536 R) (k : ℕ) : ScaleAtLeast65536 (F^[k] R) := le_trans b (h.le k R)
 theorem AdmissibleGrowthFunction.iterate_mono7 (h : AdmissibleGrowthFunction ζ F) (l : R ≤ R') (k : ℕ) : F^[k] R ≤ F^[k] R' := h.inducedMap.mono.iterate k l
 theorem iterate_iterate_eq_add (F : ℕ → ℕ) (j k R : ℕ) : F^[j] (F^[k] R) = F^[j + k] R := (Function.iterate_add_apply ..).symm
 theorem AdmissibleGrowthFunction.le_iterate_succ_of_level_bound (h : AdmissibleGrowthFunction ζ F) {x : ℕ} (p : x ≤ A j (F^[k] R)) (l : j ≤ 9 := by decide) : x ≤ F^[k + 1] R :=
   (Setup6.up p l).trans ((h.inducedMap.le _).trans_eq (Function.iterate_succ_apply' F k R).symm)
-theorem AdmissibleGrowthFunction.le_iterate_succ_of_tower_bound (h : AdmissibleGrowthFunction ζ F) (b : ContainsSpecialLinear2 R) {x : ℕ} (p : x ≤ AlgebraicHeight.scale2^[j] (F^[k] R)) (l : j ≤ 16384 := by decide) : x ≤ F^[k + 1] R :=
+theorem AdmissibleGrowthFunction.le_iterate_succ_of_tower_bound (h : AdmissibleGrowthFunction ζ F) (b : ScaleAtLeast65536 R) {x : ℕ} (p : x ≤ AlgebraicHeight.scale2^[j] (F^[k] R)) (l : j ≤ 16384 := by decide) : x ≤ F^[k + 1] R :=
   h.le_iterate_succ_of_level_bound (j := 1) (p.trans (AlgebraicHeight.iterate_le_A_one_of_large (h.hundred_le_lam b k) l))
 theorem AdmissibleGrowthFunction.apply_zero_le_iterate_succ (h : AdmissibleGrowthFunction ζ F) (k R : ℕ) : F 0 ≤ F^[k + 1] R := (h.inducedMap.mono R.zero_le).trans (h.mono R (j := 1) (by omega))
 theorem AdmissibleGrowthFunction.parameter_count_le_iterate_succ (h : AdmissibleGrowthFunction ζ F) (k R : ℕ) : s ≤ F^[k + 1] R := h.up.1.trans (h.apply_zero_le_iterate_succ k R)
@@ -173,7 +173,7 @@ theorem isDefinable.of_bounded_coeffs (a : Q.totalDegree ≤ d) (h : ∀ w ∈ Q
 theorem isDefinable.of_coeffs_subset (h : isDefinable ζ R Q) {Q' : MvPolynomial τ ℂ} (a : Q'.totalDegree ≤ d) (g : ∀ w ∈ Q'.support, ∃ v, Q'.coeff w = Q.coeff v) :
     isDefinable ζ (R + d) Q' := .of_bounded_coeffs a fun w c => by obtain ⟨v, e⟩ := g w c; exact e ▸ (h.degree_and_coeff_bounds v).2
 open Setup6 in
-theorem finite_and_card_le_of_size_at_most {σ : Type} [Fintype σ] (b : ContainsSpecialLinear2 R) (n : Fintype.card σ ≤ R) {S : Set (MvPolynomial σ ℤ)} (h : ∀ P ∈ S, SizeAtMost2 R P) : Finite S ∧ Nat.card S ≤ A 3 R := by
+theorem finite_and_card_le_of_size_at_most {σ : Type} [Fintype σ] (b : ScaleAtLeast65536 R) (n : Fintype.card σ ≤ R) {S : Set (MvPolynomial σ ℤ)} (h : ∀ P ∈ S, SizeAtMost2 R P) : Finite S ∧ Nat.card S ≤ A 3 R := by
   have i : Function.Injective fun (P : S) (u : σ → Fin (R + 1)) => (⟨P.1.coeff (Finsupp.equivFunOnFinite.symm fun i => u i),
       Finset.mem_Icc.2 (abs_le.1 ((h P P.2).2 _))⟩ : Finset.Icc (-R : ℤ) R) := fun P Q e => Subtype.ext (MvPolynomial.ext _ _ fun m => by
     by_cases c : ∀ i, m i < R + 1
@@ -185,7 +185,7 @@ theorem finite_and_card_le_of_size_at_most {σ : Type} [Fintype σ] (b : Contain
   simp only [Nat.card_eq_fintype_card, Fintype.card_fun, Fintype.card_coe, Int.card_Icc, Fintype.card_fin]
   have o : R + 1 ≤ A 1 R := ad b (j := 0) le_rfl (constantLift b (a := 1) (by norm_num))
   exact Setup6.scale2 b (.trans (by omega) (ad b o (standardProductBasis le_rfl))) (Setup6.scale2 b o (standardProductBasis n))
-theorem finite_bounded_zeta_polys [Fintype κ] (b : ContainsSpecialLinear2 R') (l : R ≤ R') (n : s + Fintype.card κ ≤ R') :
+theorem finite_bounded_zeta_polys [Fintype κ] (b : ScaleAtLeast65536 R') (l : R ≤ R') (n : s + Fintype.card κ ≤ R') :
     ∃ S : Finset (MvPolynomial κ ℂ), S.card ≤ A 3 R' ∧ ∀ Q, Q ∈ S ↔ isDefinable ζ R Q := by
   obtain ⟨f, c⟩ := finite_and_card_le_of_size_at_most b (σ := Fin s ⊕ κ) (by simpa using n) (S := {P | SizeAtMost2 R P}) fun P h => ⟨h.1.trans l, fun m => (h.2 m).trans (Nat.cast_le.2 l)⟩
   have := Fintype.ofFinite {P : MvPolynomial (Fin s ⊕ κ) ℤ | SizeAtMost2 R P}

@@ -24,7 +24,7 @@ theorem den {ι : Type} [Fintype ι] (x : ι → ℚ) : ∃ d : ℕ, 0 < d ∧ �
     exact ⟨k * (x i).num, by rw [e]; push_cast; rw [← Rat.mul_den_eq_num]; ring⟩
   choose a h using this
   exact ⟨a, h⟩
-theorem span_cast_le_of_int [CharZero K] {U : ShiftedBaseIndex n} {P : Submodule K (Vec2 n K)} (h : ∀ a, matrixCentralizer a ∈ U → augmentedCoords K a ∈ P) :
+theorem span_cast_le_of_int [CharZero K] {U : RationalSubspace n} {P : Submodule K (Vec2 n K)} (h : ∀ a, matrixCentralizer a ∈ U → augmentedCoords K a ∈ P) :
     Submodule.span K ((fun x i => (x i : K)) '' (U : Set (Vec2 n ℚ))) ≤ P := Submodule.span_le.2 (by
   rintro _ ⟨x, m, rfl⟩
   obtain ⟨d, d0, a, e⟩ := den x
@@ -165,7 +165,7 @@ theorem ex (l : ℕ) [Fact l.Prime] (h : DegreeCompatible D ρ) : ∃ ϱ : Γ �
     exact ((hm g).mul (matchesActivity_const _)).eq ((((hm g).mul_vec_eq_of_cm_fixed_torsion a).ad D.L).mul (hm g)) fun N p => ((h g).2 N p).2.2.2.1 a
   · exact (((hm g).mul (matchesActivity_const z)).eq ((matchesActivity_const z).mul (hm g)) fun N p => ((h g).2 N p).2.2.2.2 z fun a _ =>
       ⟨trivial, fun b _ => by rw [mulVec_mulVec, q, mulVec_mulVec]⟩).symm
-variable (h : IsCompatibleLadic ρ ϱ) (v : Place2 l) (g : Γ) {U : ShiftedBaseIndex D.n}
+variable (h : IsCompatibleLadic ρ ϱ) (v : Place2 l) (g : Γ) {U : RationalSubspace D.n}
 include h
 theorem matchesActivity_rho : matchesActivity (ϱ g).1 (ρ g) := fun i j N p => (h g).2 N p i j
 theorem int : RationalPeriodMap v.toVal 1 (padicGLToComplex v (ϱ g)).1 := fun i j => (v.nm _).trans_le (matchesActivity_rho h g i j).one2

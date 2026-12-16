@@ -16,7 +16,7 @@ open PureShimura2.E.TorsionApproximation hiding ad_map_ringHom mapMatrix_mulVec
 open scoped PureShimura2.E.TorsionApproximation
 open E (ComplexSubfield absoluteGaloisGroup FormAlgebra proj_mul_centralizer_eq_mul_proj UniformResiduesBelowDepth)
 open scoped IntermediateField
-variable {l : ℕ} [Fact l.Prime] {D : Datum2} {x y : Vec2 D.n ℝ} {k : ComplexSubfield} {S : Scheme2} {C : D.ThetaFamilyData} {U 𝔱 : ShiftedBaseIndex D.n} {ε : SquareMatrix D.n (isPrimrecApproximation l)}
+variable {l : ℕ} [Fact l.Prime] {D : Datum2} {x y : Vec2 D.n ℝ} {k : ComplexSubfield} {S : Scheme2} {C : D.ThetaFamilyData} {U 𝔱 : RationalSubspace D.n} {ε : SquareMatrix D.n (isPrimrecApproximation l)}
   {g : SquareMatrix D.n ℚ_[l]}
 omit [Fact l.Prime] in
 theorem operatorModel_of_centralizer_fixed (c : D.lieCenter 𝔱 = 𝔱) {z} (u : z ∈ project2 𝔱) : ∀ a ∈ 𝔱, IsKilledByAd D z a := fun a v =>

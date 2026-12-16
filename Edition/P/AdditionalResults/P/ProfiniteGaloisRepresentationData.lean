@@ -15,7 +15,7 @@ namespace TorsionPoints2
 open Matrix
 open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 GaloisCompatibleData LaurentPoly)
 open Siegel2.hErrorNonneg2 (ComplexSubfield)
-open GrowthBounds (ContainsSpecialLinear2)
+open GrowthBounds (ScaleAtLeast65536)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
 def ProfiniteIntegers : Subring (∀ N : ℕ+, ZMod N) := ⨅ (N : ℕ+) (N' : ℕ+) (h : (N : ℕ) ∣ N'),
@@ -104,7 +104,7 @@ def Over {h : ℕ} (k : ComplexSubfield) (τ : CoordinateFamily h) : Prop := τ 
   ∀ σ, Siegel2.hErrorNonneg2.Invariant2 k σ → ∃ (τ' : CoordinateFamily h) (u : _) (γ : Siegel2.SubFamily h), GaloisCompatibleData σ τ τ' u ∧ Siegel2.act2 γ.1 τ' = τ
 def Core {h : ℕ} (τ : CoordinateFamily h) (X : ℕ) : Prop := Siegel2.IsReduced3 (1 / Siegel2.N.reduce2 h) τ ∧ ThetaMatrixArithmetic.Small2 (Siegel2.hErrorNonneg2.intStep (Siegel2.partner τ)) X
 def IsComplexConjugation {k : ComplexSubfield} (c : FixingAutomorphisms k →* FixingAutomorphisms k) : Prop := ∀ σ z, (c σ).1 z = starRingEnd ℂ (σ.1 (starRingEnd ℂ z))
-def Sc (h R : ℕ) : Prop := ContainsSpecialLinear2 R ∧ ∀ h' ≤ h, GrowthBounds.ackermannBound2 (GrowthBounds.level2 h') ≤ R ∧ Siegel2.N.reduce2 h' ≤ R ∧ 4 * h' ≤ R
+def Sc (h R : ℕ) : Prop := ScaleAtLeast65536 R ∧ ∀ h' ≤ h, GrowthBounds.ackermannBound2 (GrowthBounds.level2 h') ≤ R ∧ Siegel2.N.reduce2 h' ≤ R ∧ 4 * h' ≤ R
 
 structure Good (k : ComplexSubfield) (r : FixingAutomorphisms k →* Γ) (χ : Γ → ProfiniteIntegers) (L : LatticeRepresentationData Γ ι) : Prop where
   right_base_of_compatible_forms : ArithmeticCompatibleForms χ L

@@ -15,7 +15,7 @@ noncomputable section
 namespace PureShimura2.GeometricPointStabilizers.bigN
 open Matrix PureShimura2.L PureShimura2.LinearGroup PureShimura2.LinearGroup.HeightBoundedSubspaces
 
-theorem right_independent_of_basis_change {n : ℕ} {V : ShiftedBaseIndex n} (p : Vec2 n ℤ → Prop) (h : V ≤ Submodule.span ℚ (matrixCentralizer '' {a | p a})) : ∃ (m : ℕ) (g : Fin m → Vec2 n ℤ),
+theorem right_independent_of_basis_change {n : ℕ} {V : RationalSubspace n} (p : Vec2 n ℤ → Prop) (h : V ≤ Submodule.span ℚ (matrixCentralizer '' {a | p a})) : ∃ (m : ℕ) (g : Fin m → Vec2 n ℤ),
     m ≤ n ∧ (∀ l, p (g l)) ∧ LinearIndependent ℚ (fun l => matrixCentralizer (g l)) ∧ V ≤ Submodule.span ℚ (Set.range fun l => matrixCentralizer (g l)) := by
   obtain ⟨f, f1, f2, hSpanEq⟩ := Submodule.exists_fun_fin_finrank_span_eq ℚ (matrixCentralizer '' {a | p a})
   choose g g1 g2 using f1

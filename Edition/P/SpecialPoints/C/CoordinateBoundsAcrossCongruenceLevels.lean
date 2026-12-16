@@ -85,14 +85,14 @@ theorem subgroup_bounds_of_equation_height (hRefine3 : ThetaEval.EquationHeightB
       exact mul_eq_zero_of_right _ (h _ ⟨P, p, n, l, rfl⟩ F w)
   have hWRepresentation : ∀ W, Closed2 D.L D.y₀ (Γ ⊓ D.level2 M) W → ∃ 𝒢, W = scaledOrbitSet D.X φ 𝒢 := fun W w =>
     let ⟨_, _, _, _, _, 𝒢, _, e⟩ := hRefine3 _ _ _ _ _ _ _ _ _ W normExponent le_rfl w; ⟨𝒢, e.trans (c1 𝒢)⟩
-  have zc : ∀ N a W, ContainsSpecialLinear2 N → r ≤ N → a ≤ N → CutOutOverIntegers2 D.L D.y₀ θ a W → ∃ 𝒢, (∀ P ∈ 𝒢, productCoeff (A 3 N) P) ∧ W = scaledOrbitSet D.X φ 𝒢 := by
+  have zc : ∀ N a W, ScaleAtLeast65536 N → r ≤ N → a ≤ N → CutOutOverIntegers2 D.L D.y₀ θ a W → ∃ 𝒢, (∀ P ∈ 𝒢, productCoeff (A 3 N) P) ∧ W = scaledOrbitSet D.X φ 𝒢 := by
     rintro N a _ B c l ⟨η, ⟨P, p⟩, 𝓔, x, rfl⟩
     choose Q cartanForm_map_one complement_mul_add using fun G : 𝓔 => exists_bounded_polynomial_specialization B c (Closure3.Coordinates3.bounded_root_of_integer_equation B p.1 (polynomial_size_mono3 p.2.1 l) p.2.2) (polynomial_size_mono3 (x _ G.2) l)
     exact ⟨range Q, forall_mem_range.2 cartanForm_map_one, Eq.trans (by simp only [forall_mem_range, complement_mul_add, Subtype.forall]) (c1 _)⟩
   have le := le_ackermann_bound
   have hAckSLeAckSum : ackermannBound2 s ≤ ackermannBound2 (b + s) := hDegLe4.mono le_add_self
   have hAckMonoBound := hDegLe4.mono hAckSLeAckSum
-  have B : ContainsSpecialLinear2 (ackermannBound2 (ackermannBound2 (b + s))) := scaledBoxBudget
+  have B : ScaleAtLeast65536 (ackermannBound2 (ackermannBound2 (b + s))) := scaledBoxBudget
   have hSumLeDoubleAck : b + s ≤ ackermannBound2 (ackermannBound2 (b + s)) := (le _).trans (le _)
   have hIterateLower := (le _).trans hAckMonoBound
   have hAIterateBound : ∀ j, j ≤ 63 → A j (ackermannBound2^[3] (ackermannBound2 (ackermannBound2 (b + s)))) ≤ ackermannBound2^[12] (b + s) := fun j l =>
@@ -102,7 +102,7 @@ theorem subgroup_bounds_of_equation_height (hRefine3 : ThetaEval.EquationHeightB
   have hAckALeTripleIterate : ∀ j, j ≤ 18 → ackermannBound2 (A j R) ≤ ackermannBound2^[3] R := fun j l => (hDegLe4.mono (aLeM hDegLe4 (n := 2) l R)).trans (Function.iterate_succ_apply' ackermannBound2 2 R).ge
   have hRLeTripleIterate : R ≤ ackermannBound2^[3] R := (standardProductBasis le_rfl).trans ((le _).trans (hAckALeTripleIterate 0 (by decide)))
   generalize ackermannBound2^[3] R = N at hAIterateBound hAckALeTripleIterate hRLeTripleIterate
-  have BN : ContainsSpecialLinear2 N := B.trans hRLeTripleIterate
+  have BN : ScaleAtLeast65536 N := B.trans hRLeTripleIterate
   have rR := normExponent.card.trans hIterateLower
   obtain ⟨P₀, z0, hPolynomialBound, hPolynomialRelation⟩ := normExponent.alg
   obtain ⟨𝒱, v1, rfl⟩ := zc R b V B rR (by omega) z

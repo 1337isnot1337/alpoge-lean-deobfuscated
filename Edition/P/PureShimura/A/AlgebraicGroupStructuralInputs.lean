@@ -12,7 +12,7 @@ namespace PureShimura2.LatticeModel
 open Matrix Datum2
 
 def ratVecCast {n : ℕ} (F : Type) [Field F] [CharZero F] (a : Vec2 n ℚ) : Vec2 n F := fun i => (a i : F)
-def baseChangeSpan {n : ℕ} (F : Type) [Field F] [CharZero F] (U : ShiftedBaseIndex n) : Submodule F (Vec2 n F) :=
+def baseChangeSpan {n : ℕ} (F : Type) [Field F] [CharZero F] (U : RationalSubspace n) : Submodule F (Vec2 n F) :=
   Submodule.span F ((fun x i => (x i : F)) '' (U : Set (Vec2 n ℚ)))
 def InertiaAutoFixesIntegral : Prop := ∀ (D : Datum2), ∀ y ∈ D.X, ∀ d δ (F : Type) [Field F] [CharZero F], normProduct.IsBoundedIsogeny D D d δ → normProduct.translateWitt δ y = y →
   inUnipotentClosure D.L (δ.map (Rat.cast : ℚ → F)) → (∀ m : ℕ, 0 < m → ∀ a b, δ ^ m *ᵥ a = a → δ ^ m *ᵥ b = b → ad D.L ℚ a *ᵥ b = 0) →

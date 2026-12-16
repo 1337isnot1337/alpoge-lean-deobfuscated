@@ -17,7 +17,7 @@ open PureShimura2 PureShimura2.Z PureShimura2.H PureShimuraBounds2.K
 open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (embed2)
 section
-variable {b r r' r'' : ℕ} (B : ContainsSpecialLinear2 b) (h : r ≤ b) (h' : r' ≤ b) {G : (Fin r → ℂ) × (Fin r' → ℂ) → Prop} (g : coeffBound2 b G)
+variable {b r r' r'' : ℕ} (B : ScaleAtLeast65536 b) (h : r ≤ b) (h' : r' ≤ b) {G : (Fin r → ℂ) × (Fin r' → ℂ) → Prop} (g : coeffBound2 b G)
 include B h h' g
 theorem dist2 (c : Fin r') : coeffBound2 (A 1 b) fun u : Fin r' → ℂ => ∃ v, G (v, u) ∧ u c = 1 := by
   have : levelPowerOperator (hFrame7 B) r 0 := ⟨h⟩
@@ -61,7 +61,7 @@ theorem up {v u} (h : IsThetaCorrespondencePair C M 3 1 (v, u)) {p} (m : p ∈ D
   rw [modular_action_one] at t
   exact point2 (((C.base 3 three_pos dvd_rfl).1.sep _ m _ n).2 ((((C.base M l.lv.1.1 (exists_singleton_norm_lower_bound l)).1.sep _ m _ n).1 (point2 e s)).imp fun _ =>
     And.imp_left fun k => LinearGroup.roundedWeight_le_scaled (exists_singleton_norm_lower_bound l) k)) (point2 (prob _) t)
-theorem mem_roots_map_of_eval_eq_zero (B : ContainsSpecialLinear2 b) {M' α} (s : C.r M' ≤ b) (g : coeffBound2 b (IsThetaCorrespondencePair C M M' α)) {p} (m : p ∈ D.X) {c} (n : C.θ 3 p c ≠ 0) (i j) :
+theorem mem_roots_map_of_eval_eq_zero (B : ScaleAtLeast65536 b) {M' α} (s : C.r M' ≤ b) (g : coeffBound2 b (IsThetaCorrespondencePair C M M' α)) {p} (m : p ∈ D.X) {c} (n : C.θ 3 p c ≠ 0) (i j) :
     firstRadius ℂ (A 7 b) (embed2 (C.θ 3) c p) (embed2 (C.θ M') j (modularAction D α p) i) := by
   have := l.sz.1
   have : Countable (SquareMatrix D.n ℤ) := inferInstanceAs (Countable (Fin D.n → Fin D.n → ℤ))

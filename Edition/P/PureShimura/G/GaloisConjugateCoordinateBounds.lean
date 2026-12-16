@@ -19,7 +19,7 @@ namespace PureShimura2.ZilberPinkStatement2
 open Matrix Module Complex PureShimura2.L PureShimura2.Top.U
 open hasTranslationInvariantSize (IsIntegralAutomorph mem_roots_map_of_eval_eq_zero)
 open Transfer4 (RulePiece)
-variable {n : ℕ} {D : Datum2} {x y : Vec2 D.n ℝ} {U V : ShiftedBaseIndex D.n} {a b : Vec2 D.n ℂ}
+variable {n : ℕ} {D : Datum2} {x y : Vec2 D.n ℝ} {U V : RationalSubspace D.n} {a b : Vec2 D.n ℂ}
 
 theorem mul_det_mem_of_mulVec_mem {R : Subring ℂ} {G : SquareMatrix n ℤ} {e : ℂ} {w : Vec2 n ℂ} (h : ∀ i, e * (G.map (Int.cast : ℤ → ℂ) *ᵥ w) i ∈ R) (i) :
     e * G.det * w i ∈ R := by
@@ -95,7 +95,7 @@ theorem logHeight_mem_degreeBlock (h : x ∈ project2 U) (σ : IsIntegralAutomor
   LinearMap.mulLeft ℚ I ∘ₗ ofRealHom.toRatAlgHom.toLinearMap)
 theorem cast_mem_complexSpan2 {u} (h : u ∈ U) : padicVal ℂ u ∈ degreeBlock U := Submodule.subset_span ⟨u, h, rfl⟩
 theorem ad_mulVec_eq_zero_of_span (h : ∀ u ∈ U, ∀ v ∈ V, ad D.L ℚ u *ᵥ v = 0) (m : a ∈ degreeBlock U) (m' : b ∈ degreeBlock V) : ad D.L ℂ a *ᵥ b = 0 := by
-  have k : ∀ {W : ShiftedBaseIndex D.n} {a b}, (∀ v ∈ W, ad D.L ℂ a *ᵥ padicVal ℂ v = 0) → b ∈ degreeBlock W → ad D.L ℂ a *ᵥ b = 0 := fun {W a b} e c =>
+  have k : ∀ {W : RationalSubspace D.n} {a b}, (∀ v ∈ W, ad D.L ℂ a *ᵥ padicVal ℂ v = 0) → b ∈ degreeBlock W → ad D.L ℂ a *ᵥ b = 0 := fun {W a b} e c =>
     Submodule.span_le (p := LinearMap.ker (ad D.L ℂ a).mulVecLin).2 (Set.forall_mem_image.2 e) c
   refine k (fun v c => ?_) m'
   rw [ad_mul_vec_antisymm, k (fun u d => ?_) m, neg_zero]
@@ -137,7 +137,7 @@ theorem span_le_conjugates : degreeBlock (D.partner x) ≤ Submodule.span ℂ (S
   have : FiniteDimensional ℚ (IntermediateField.adjoin ℚ (Set.range (I • permutationTags x))) := IntermediateField.finiteDimensional_adjoin
     (Set.forall_mem_range.2 fun i => (IsIntegral.of_pow two_pos ((congrArg _ I_sq).mpr isIntegral_one.neg)).mul (H.SpecialPointTorsion.special_point_coords_integral c i))
   have : D.partner x ≤ D.partner x ⊓ ((Submodule.span ℂ (Set.range (logHeight2 x))).restrictScalars ℚ).comap ((Algebra.linearMap ℚ ℂ).compLeft _) :=
-    sInf_le ⟨fun u d v e => bot_le (α := ShiftedBaseIndex D.n) (c.2.le (Submodule.subset_span ⟨u, d.1, v, e.1, rfl⟩)),
+    sInf_le ⟨fun u d v e => bot_le (α := RationalSubspace D.n) (c.2.le (Submodule.subset_span ⟨u, d.1, v, e.1, rfl⟩)),
       mem_real_span_iff_rho_add_central.2 fun φ => ⟨mem_real_span_iff_rho_add_central.1 (admissible_minimal_subspace c.1).2.2 φ, (congrArg (· ∈ Submodule.span ℂ (Set.range (logHeight2 x)))
         (funext fun i => by simp [permutationTags])).mp (dual_apply_sum_mul_eval (z := I • permutationTags x) _ (ext' _)
           (fun i => IntermediateField.subset_adjoin ℚ (Set.range (I • permutationTags x)) ⟨i, rfl⟩) (φ ∘ₗ imLm.restrictScalars ℚ))⟩⟩

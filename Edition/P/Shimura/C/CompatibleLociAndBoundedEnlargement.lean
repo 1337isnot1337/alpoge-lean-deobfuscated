@@ -13,9 +13,9 @@ namespace MixedShimura3
 open PureShimura2 PureShimura2.L Matrix Module
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 section
-variable {D : Datum2} {U V : ShiftedBaseIndex D.n} {y y' : Vec2 D.n ℝ} {γ : IntGL D.n}
+variable {D : Datum2} {U V : RationalSubspace D.n} {y y' : Vec2 D.n ℝ} {γ : IntGL D.n}
 theorem partner_preserves_subspace (h : D.TorsionMatrixCompatibility U y) : ∀ a ∈ D.partner y, ∀ x ∈ U, ad D.L ℚ a *ᵥ x ∈ U := by
-  let N : ShiftedBaseIndex D.n :=
+  let N : RationalSubspace D.n :=
     { carrier := {a | ∀ x ∈ U, ad D.L ℚ a *ᵥ x ∈ U}
       add_mem' := fun a b x u => by rw [ad_add, add_mulVec]; exact add_mem (a x u) (b x u)
       zero_mem' := fun x _ => by rw [ad_zero, zero_mulVec]; exact zero_mem _
@@ -47,7 +47,7 @@ theorem sd_arithmetic_action (g : PureShimura2.IsAut2 D.L D.y₀ γ) (h : y ∈ 
   obtain ⟨-, -, a, b, -⟩ := arithmetic_action_preserves_geometry x g (compatible_of_admissible (admissible_minimal_subspace h))
   rw [Datum2.sd, b, a]; rfl
 omit x in
-theorem map_inverse_map_eq_self (γ : IntGL D.n) (U : ShiftedBaseIndex D.n) : (U.map (castMap2 γ).mulVecLin).map (castMap2 γ⁻¹).mulVecLin = U := by
+theorem map_inverse_map_eq_self (γ : IntGL D.n) (U : RationalSubspace D.n) : (U.map (castMap2 γ).mulVecLin).map (castMap2 γ⁻¹).mulVecLin = U := by
   rw [← Submodule.map_comp, ← mulVecLin_mul, show castMap2 γ⁻¹ * castMap2 γ = 1 from (cast_integral_matrix_inv_products (R := ℚ) γ).2, mulVecLin_one, Submodule.map_id]
 theorem size_preserved_level_three (consequence_of_common_and_shared : FinitenessEstimates.BoundedInvariantProjector) (g : γ ∈ D.level2 3) (h : D.TorsionMatrixCompatibility U y) {n : ℕ} (d : D.PrimePowerOrbitLocalSpec U n) : D.PrimePowerOrbitLocalSpec (U.map (castMap2 γ).mulVecLin) n := by
   obtain ⟨v, hv⟩ := ((x.overflow_le_bucket_capacity D U y h).2.1 n).1 d
@@ -56,7 +56,7 @@ theorem small_preserved_level_three (consequence_of_common_and_shared : Finitene
   obtain ⟨U, X, a1, a2, a3, hUSpec, hRest⟩ := h
   obtain ⟨-, -, -, b1, b2⟩ := arithmetic_action_preserves_geometry x (((x.lv D 3).1 γ).1 g).1 a2.1
   exact ⟨_, X, fun e => a1 (by rw [← map_inverse_map_eq_self γ U, e, Submodule.map_bot]), b2 a2, b1 ▸ Submodule.map_mono a3, size_preserved_level_three x consequence_of_common_and_shared g a2.1 hUSpec, hRest⟩
-theorem exists_uniform_sup_size_bound (consequence_of_common_and_shared : FinitenessEstimates.BoundedInvariantProjector) (D : Datum2) (N : ℕ) : ∃ N', ∀ (U V : ShiftedBaseIndex D.n) y, D.TorsionMatrixCompatibility U y → D.TorsionMatrixCompatibility V y → D.TorsionMatrixCompatibility (U ⊔ V) y →
+theorem exists_uniform_sup_size_bound (consequence_of_common_and_shared : FinitenessEstimates.BoundedInvariantProjector) (D : Datum2) (N : ℕ) : ∃ N', ∀ (U V : RationalSubspace D.n) y, D.TorsionMatrixCompatibility U y → D.TorsionMatrixCompatibility V y → D.TorsionMatrixCompatibility (U ⊔ V) y →
     (∃ n ≤ N, D.PrimePowerOrbitLocalSpec U n) → (∃ n ≤ N, D.PrimePowerOrbitLocalSpec V n) → ∃ n ≤ N', D.PrimePowerOrbitLocalSpec (U ⊔ V) n := by
   classical
   obtain ⟨c, PP, c0, hr⟩ := x.red D
@@ -72,7 +72,7 @@ theorem exists_uniform_sup_size_bound (consequence_of_common_and_shared : Finite
   refine ⟨_, hN ⟨(U.map (castMap2 γ).mulVecLin, V.map (castMap2 γ).mulVecLin), ⟨Set.mem_biUnion p (Set.mem_biUnion n1 ⟨size_preserved_level_three x consequence_of_common_and_shared g a neg_one_zpow_mul_self3, _, r, (arithmetic_action_preserves_geometry x g' a).1⟩),
     Set.mem_biUnion p (Set.mem_biUnion m1 ⟨size_preserved_level_three x consequence_of_common_and_shared g b rho_inv_mul_rho, _, r, (arithmetic_action_preserves_geometry x g' b).1⟩)⟩, ?_⟩, d⟩
   simp only [← Submodule.map_sup, dif_pos e]
-theorem exists_bounded_larger_dimension (consequence_of_common_and_shared : FinitenessEstimates.BoundedInvariantProjector) (exists_iterated_contraction : LinearGroup.BoundedSymplecticDiagonalization) (D : Datum2) (N c : ℕ) : ∃ N', ∀ (U : ShiftedBaseIndex D.n) y y' t, D.TorsionMatrixCompatibility U y →
+theorem exists_bounded_larger_dimension (consequence_of_common_and_shared : FinitenessEstimates.BoundedInvariantProjector) (exists_iterated_contraction : LinearGroup.BoundedSymplecticDiagonalization) (D : Datum2) (N c : ℕ) : ∃ N', ∀ (U : RationalSubspace D.n) y y' t, D.TorsionMatrixCompatibility U y →
     D.scheme_bound_of_auxiliary_inputs U y ⊆ D.scheme_bound_of_auxiliary_inputs (D.partner y) y → y' ∈ D.scheme_bound_of_auxiliary_inputs U y → LinearGroup.RationalSlTwoFrame D U t y' → (∃ n ≤ N, D.PrimePowerOrbitLocalSpec U n) → H.Small2 D y' c →
       ∃ V, D.TorsionMatrixCompatibility V y ∧ D.scheme_bound_of_auxiliary_inputs V y ⊆ D.scheme_bound_of_auxiliary_inputs (D.partner y) y ∧ D.hFinMod U y < D.hFinMod V y ∧ ∃ n ≤ N', D.PrimePowerOrbitLocalSpec V n := by
   obtain ⟨N', hN⟩ := exists_uniform_sup_size_bound x consequence_of_common_and_shared D (max N c)
