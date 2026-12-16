@@ -676,9 +676,31 @@ sites. Their own proofs were not inspected here:
      and the term bound at `hs.le` and `le_rfl`.
   We use `ZeroEstimates.summable_abs_norm_neg_rpow` here by its statement. It gives
   summability of $\mathrm{absNorm}(I)^{-\sigma}$ over nonzero ideals for $\sigma > 1$.
-- The contraction machinery inside `w924382`: Mathlib's
-  `Ideal.absNorm_pow_inertiaDeg` (`P.M62316:44`) and the integrality argument
-  in `w716101` (`P.M62316:32–33`) are used at their statements.
+- The contraction machinery inside `w924382` (`P.M62316:39–45`), read as
+  [`absNorm_eq_pow_contraction`](../Edition/P/Zeta/I/InductionOfLocalFactorSeries.lean#L44-L55).
+  It rests on two steps.
+  1. The contraction is nonzero. [`comap_ring_of_integers_ne_bot`](../Edition/P/Zeta/I/InductionOfLocalFactorSeries.lean#L34-L38)
+     (`w716101`, `P.M62316:29–33`) picks a nonzero $x$ in the prime ideal of $v$
+     by `Submodule.exists_mem_ne_zero_of_ne_bot`. The element $x$ is integral over
+     $\mathbb Z$ by `RingOfIntegers.isIntegral`, hence integral over
+     $\mathcal O_{\mathbb Q}$ by `IsIntegral.tower_top`. Then
+     `Ideal.comap_ne_bot_of_integral_mem` gives that the contraction of the ideal
+     to $\mathcal O_{\mathbb Q}$ is not $\bot$. With primality from `v.isPrime`,
+     [`rationalPrimeBelow`](../Edition/P/Zeta/I/InductionOfLocalFactorSeries.lean#L40-L42)
+     (`v746011`, `P.M62316:35–37`) packages the contraction as a height-one prime
+     of $\mathbb Q$.
+  2. The norm is a power of the norm below. The proof first registers
+     `Module.Finite (𝓞 ℚ) (𝓞 K)`, from finiteness over $\mathbb Z$ by
+     `Module.Finite.of_restrictScalars_finite`, and the `LiesOver` instance for
+     the prime of $v$ over its contraction, which holds by `rfl`. Mathlib's
+     `Ideal.absNorm_pow_inertiaDeg` (`P.M62316:44`) then gives
+     $\mathrm{absNorm}(\mathrm{below}\ v)^{\mathrm{inertiaDeg}}=\mathrm{absNorm}(v)$,
+     and the proof takes $f$ to be that inertia degree. Positivity is by
+     contradiction. If $f=0$, the same equation gives $\mathrm{absNorm}(v)=1$.
+     That contradicts `w411799` (`P.M62316:15–19`), read as
+     [`two_le_abs_norm5`](../Edition/P/Zeta/I/InductionOfLocalFactorSeries.lean#L20-L24):
+     the norm is not $0$, since the ideal is not $\bot$, and not $1$, since the
+     ideal is not $\top$.
 - The counting inside `w008144`: the average is over the Frobenius pairs
   `w856676` (`P.M82919:23–28`) in the extension `M/K`. How those pairs are
   counted is inside `w425004` and is not traced here.
