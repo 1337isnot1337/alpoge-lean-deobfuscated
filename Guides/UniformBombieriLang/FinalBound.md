@@ -2629,7 +2629,7 @@ It also assumes that $\xi_n\circ e$ is a transcendence basis eventually.
 The goal is that general type of $E/F$ implies general type of at least one $B_n/k$.
 Use the frame input w846000 to obtain the derivations $D_a$ dual to the selected basis of $E/F$.
 Apply the general-type model input w811516 to obtain a certificate.
-The certificate interface w558391 in [P.M69038 10–21](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69038.lean#L10-L21) uses a finite generating family $x_i$, a nonzero $\theta$, a positive natural number $m$, and another natural number $N$.
+The certificate interface w558391 in [P.M69038 10–21](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69038.lean#L10-L21) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9321880aaeb148804116827f20e4383934e11803/Edition/P/AdditionalResults/W/WronskianCertificatesAndFiberPowerCriteria.lean#L16-L27)) uses a finite generating family $x_i$, a nonzero $\theta$, a positive natural number $m$, and another natural number $N$.
 The family contains one and the selected transcendence basis.
 Write $V$ for the span of $x_i$ over $F$, and $J$ for the span of determinants of matrices whose columns are chosen from the family and whose rows are the values and the dual derivatives (the option-indexed determinant v778588).
 The certificate inclusion is
@@ -2640,7 +2640,7 @@ $$
 $$
 
 The other fields of the certificate are generation of $E/F$, nonzero $\theta$, positivity of $m$, and the inclusion of one and the basis in the family.
-The supplied certificate theorem w870198 of [P.M69038 47–49](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69038.lean#L47-L49) gives general type from such a certificate, along with a further regularity conclusion not needed in low.
+The supplied certificate theorem w870198 of [P.M69038 47–49](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69038.lean#L47-L49) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9321880aaeb148804116827f20e4383934e11803/Edition/P/AdditionalResults/W/WronskianCertificatesAndFiberPowerCriteria.lean#L53-L55)) gives general type from such a certificate, along with a further regularity conclusion not needed in low.
 
 For each $n$ where the selected tuple is a transcendence basis, choose the dual derivation family $D'_n$ from w846000.
 The field generation hypothesis and finiteness of the tuple give the required finite generation.
