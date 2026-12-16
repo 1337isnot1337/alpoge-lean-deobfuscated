@@ -1464,7 +1464,7 @@ This translation verifies every cited line above directly from the recovered sou
 
 - The ERH-guide inputs (completion and right half-plane nonvanishing) remain upstream hypotheses, as in the existing guide text.
 
-The final `linarith` at `P.M71019:149` was verified at the level of the named inequalities fed to it; the internal arithmetic of the quantifier package `w789340` beyond its statement (`P.M32764:21–37`) was not re-derived.
+The final `linarith` at `P.M71019:149` was verified at the level of the named inequalities fed to it. Passage 3 below traces the construction in `w789340`; the layered correlation estimate it uses remains an input.
 <!-- passage-translation:end -->
 
 ### Passage 3 · How the two errors depend on the same quantity
@@ -1572,6 +1572,10 @@ For the [decay bound at nonzero frequency](../Edition/P/Zeta/B/BlockSumFourierDi
 For the [$L^1$ estimate](../Edition/P/Zeta/S/StepApproximationL1ErrorBound.lean#L40-L106) (`P.M71877 35–101`), the pointwise error in a complete bin is at most $(2+|\gamma|)\Delta\,u_0/(u_0+r\Delta)$. Integrating and summing uses the bound $\Delta+L$ for the sum of $\Delta u_0/(u_0+r\Delta)$. After the last bin the average is zero; that tail has length at most $2\Delta$ and the target is at most $2$, so the tail costs at most $4\Delta$.
 
 The [variation estimate](../Edition/P/Zeta/S/StepApproximationVariationBound.lean#L140-L252) (`P.M78253 134–246`) also counts the jumps. At an interior bin boundary, Lean compares both adjacent averages with the target at that boundary and adds the two discrepancies. At the last boundary the average jumps to zero. It adds these jump bounds to the target's variation on each bin and on the tail. The construction then applies the [$L^1$ and variation Fourier estimates](../Edition/P/Zeta/T/TestFunctionPrimeCorrelationBound.lean#L210-L244) (`P.M32764 204–238`): substituting $\Delta=1/m$ gives the factor $1/m$ in the all-frequency bound, while the variation bound gives the $1/|t|$ decay without that factor.
+
+**Assembling the test family.** The [order of choices](../Edition/P/Zeta/T/TestFunctionPrimeCorrelationBound.lean#L44-L70) (`P.M32764 38–64`) matters: Lean fixes $C_0=1100(|G|+1)$, then uses the layered correlation input at $\beta$ to obtain $c_1,C_1,K_0$ and fix $A$. When $\varepsilon,\delta$ and the requested lower bound on $T$ arrive, it raises that lower bound to at least $1/(2\varepsilon)+4\log(1/\varepsilon+1)+2$. This ensures both $u_0\ge1$ and the logarithmic threshold used in the bin-scale proof. It [keeps $N$ full bins](../Edition/P/Zeta/T/TestFunctionPrimeCorrelationBound.lean#L71-L95) (`P.M32764 65–89`), where $N=\lfloor T/\Delta\rfloor-1$ satisfies $N\Delta\le T\le(N+2)\Delta$.
+
+The [normalization and assembly](../Edition/P/Zeta/T/TestFunctionPrimeCorrelationBound.lean#L133-L164) (`P.M32764 127–158`) use positivity of the profile sum and the block mass bound to cancel the denominator in the bin coefficient. The two errors telescope to $F-\text{target}$. For the squared mass, [disjoint support reduces the square to one block per bin](../Edition/P/Zeta/B/BlockSumFourierDifferenceBounds.lean#L194-L224) (`P.M77031 188–218`); the squared envelope is bounded in sum by $256(\Delta+u_0)\le512u_0$ per group element. Summing over $G$ gives $S(F)\le C_0u_0$ without using the prime correlation estimate. The [last call](../Edition/P/Zeta/T/TestFunctionPrimeCorrelationBound.lean#L245-L246) (`P.M32764 239–240`) supplies that separate estimate for the half-twist of this same $F$, using the arithmetic profile data and the pointwise bound $0\le F\le16$.
 
 The additional estimate used in step 2 has a different role.
 [The proof of `w314569`](../Edition/P/Zeta/A/AuxiliaryStatementProof.lean#L23-L28)
