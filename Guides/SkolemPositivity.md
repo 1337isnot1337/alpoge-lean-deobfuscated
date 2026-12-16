@@ -254,6 +254,72 @@ $$
 Hence $c\ge6$. If $c=7$, the inequality forces $d=1$, but then $7-2=5$ would have to be even.
 This proves the exclusion in `P.M75304 87–91`. It explains the clause for **count seven**. An order-seven recurrence could still have count six.
 
+### How the count bound and its parity are proved
+
+The two relations above are proved in the module `P.M56468`, by the theorem [`dominantCount_lower_and_parity`](../Edition/P/Roth/D/DominantCountParity.lean#L41-L93) (`w527588`, `P.M56468 36–88`).
+This subsection follows that proof, the two short lemmas before it and the theorem after it.
+Labels such as L52–L54 link to lines of the reading-edition file `DominantCountParity.lean`.
+The matching lines of `P.M56468` are five lower.
+
+The definitions are in `P.M75304`: [`dominantModulus2`](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L27-L28) is $\rho$, [`maximalModulusIndices`](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L30-L31) is $I$, [`maximalDominantDegree`](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L36-L37) is $d$ and [`dominantMultiplicitySum`](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L42-L43) is $c$.
+As before, $\deg$ denotes `Polynomial.natDegree`.
+
+The theorem assumes the following ([L41–L46](../Edition/P/Roth/D/DominantCountParity.lean#L41-L46)).
+The bases are distinct.
+They satisfy [`hasNondegenerateBases`](../Edition/P/Roth/U/UniformDiophantineBoundStatements.lean#L95-L96): every $\beta_i$ is nonzero, and no ratio $\beta_i/\beta_j$ with $i\ne j$ is a root of unity.
+For every $i$ there is an index $i'$ with $\beta_{i'}=\overline{\beta_i}$ and $Q_{i'}=\overline{Q_i}$, where the bar on a polynomial conjugates its coefficients.
+There is an index $i_0$ with $\beta_{i_0}=\rho$ and $\deg Q_{i_0}=d$.
+There is an index $j\in I$ with $\beta_j\ne\rho$ and $\deg Q_j=d$.
+The conclusion is that $3d+3\le c$ and that $c-(d+1)$ is even ([L47–L48](../Edition/P/Roth/D/DominantCountParity.lean#L47-L48)).
+
+**Two lemmas.** [`mem_dominantIndices_of_eq`](../Edition/P/Roth/D/DominantCountParity.lean#L16-L20) (`w002224`, `P.M56468 11–15`) says that an index $i$ with $\beta_i=\rho$ lies in $I$, because $\rho\ge0$ and so $|\rho|=\rho$.
+[`conj_ne_self_of_dominant_ne`](../Edition/P/Roth/D/DominantCountParity.lean#L22-L39) (`w586237`, `P.M56468 17–34`) says that $\overline{\beta_i}\ne\beta_i$ when $i\in I$ and $i\ne i_0$.
+Suppose $\overline{\beta_i}=\beta_i$.
+Then the imaginary part of $\beta_i$ is $0$, so $\beta_i$ is real, and $|\beta_i|=\rho$ leaves $\beta_i=\rho$ or $\beta_i=-\rho$ ([L29–L35](../Edition/P/Roth/D/DominantCountParity.lean#L29-L35)).
+In the first case $\beta_i=\beta_{i_0}$, which contradicts $i\ne i_0$ because the bases are distinct ([L36](../Edition/P/Roth/D/DominantCountParity.lean#L36)).
+In the second case $\beta_i/\beta_{i_0}=-1$, whose square is $1$, and this contradicts the hypothesis on ratios with exponent $2$ ([L37–L39](../Edition/P/Roth/D/DominantCountParity.lean#L37-L39)).
+The division uses $\rho\ne0$, which holds because $\beta_{i_0}$ is nonzero ([L26](../Edition/P/Roth/D/DominantCountParity.lean#L26)).
+This is the step that excludes the base $-\rho$.
+
+**The conjugation map on the other dominant indices.** The proof chooses a function $g$ on the indices with $\beta_{g(i)}=\overline{\beta_i}$ and $Q_{g(i)}=\overline{Q_i}$, and sets $T=I\setminus\{i_0\}$ ([L50–L51](../Edition/P/Roth/D/DominantCountParity.lean#L50-L51)).
+Four facts about $g$ follow.
+Conjugating the coefficients does not change the degree, so $\deg Q_{g(i)}=\deg Q_i$ ([L52–L54](../Edition/P/Roth/D/DominantCountParity.lean#L52-L54)).
+The map is an involution, because $\beta_{g(g(i))}=\beta_i$ and the bases are distinct ([L55](../Edition/P/Roth/D/DominantCountParity.lean#L55)).
+It maps $T$ into $T$ ([L56–L66](../Edition/P/Roth/D/DominantCountParity.lean#L56-L66)).
+If $g(i)=i_0$, then $\overline{\beta_i}=\rho$, so $\beta_i=\rho=\beta_{i_0}$ and $i=i_0$, which is not in $T$.
+Also $|\beta_{g(i)}|=|\beta_i|=\rho$, so $g(i)\in I$.
+It has no fixed point in $T$, because $g(i)=i$ would mean $\overline{\beta_i}=\beta_i$, against the second lemma ([L67–L70](../Edition/P/Roth/D/DominantCountParity.lean#L67-L70)).
+
+**The count.** The index $i_0$ lies in $I$ by the first lemma, so the sum that defines $c$ splits ([L71–L73](../Edition/P/Roth/D/DominantCountParity.lean#L71-L73)):
+
+$$
+c=(\deg Q_{i_0}+1)+\sum_{i\in T}(\deg Q_i+1).
+$$
+
+The index $j$ lies in $T$, because $\beta_j\ne\rho=\beta_{i_0}$ ([L74](../Edition/P/Roth/D/DominantCountParity.lean#L74)).
+So $j$ and $g(j)$ are two different elements of $T$, and both polynomials have degree $d$.
+Their two terms add up to $2(d+1)$, and the sum over $T$ is at least that, since every term is a natural number ([L75–L84](../Edition/P/Roth/D/DominantCountParity.lean#L75-L84)).
+The sum over $T$ is also even ([L85–L90](../Edition/P/Roth/D/DominantCountParity.lean#L85-L90)).
+The proof reduces it modulo $2$ and applies Mathlib's `Finset.sum_involution` to $g$.
+The terms at $i$ and $g(i)$ are equal, so they cancel in $\mathbb Z/2$, and $g$ is an involution of $T$ with no fixed point.
+With $\deg Q_{i_0}=d$ the split gives $c\ge(d+1)+2(d+1)=3d+3$, and $c-(d+1)$ is the sum over $T$, which is even ([L91–L93](../Edition/P/Roth/D/DominantCountParity.lean#L91-L93)).
+
+**From the two relations to the two clauses.** [`critical_count_from_canonical`](../Edition/P/Roth/D/DominantCountParity.lean#L95-L102) (`w374012`, `P.M56468 90–97`) proves [`CriticalCountFromCanonical`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L59-L60) (`P.M16422 53–54`).
+It takes three statements as hypotheses and proves [`LowMultiplicityDichotomy`](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L93-L97) (`P.M75304 87–91`): for a nonempty class form that is neither stable nor oscillating, $6\le c$ and $c\ne7$.
+[`ClassFormCanonical`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L37-L41) supplies the hypothesis on ratios and the conjugate indices for every class form, and its count bound is not used ([L97](../Edition/P/Roth/D/DominantCountParity.lean#L97)).
+[`RealDominantRootExists`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L46-L50) supplies $i_0$ ([L98](../Edition/P/Roth/D/DominantCountParity.lean#L98)).
+Its statement needs only that the class is not oscillating, not that it fails to be stable.
+[`ComplexDominantRootExists`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L52-L57) supplies $d\ge1$ and $j$ ([L99](../Edition/P/Roth/D/DominantCountParity.lean#L99)).
+The bases are distinct because that is part of a class form ([L100–L101](../Edition/P/Roth/D/DominantCountParity.lean#L100-L101)).
+The last line is `omega` ([L102](../Edition/P/Roth/D/DominantCountParity.lean#L102)).
+From $d\ge1$ and $c\ge3d+3$ it gets $c\ge6$.
+If $c=7$, then $3d+3\le7$ forces $d=1$, and $c-(d+1)=5$ is not even.
+
+The three hypotheses are proved in other modules, and those proofs are not traced here.
+`ClassFormCanonical` follows from [`transfer_class_form_bounds`](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L81), applied to the uniqueness statement and to the existence theorem [traced above](#how-the-existence-proof-builds-a-class-form).
+The two results on dominant bases are [`real_dominant_root_exists_holds`](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L261-L265) and [`complex_dominant_root_exists_holds`](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L155-L158), and the second assumes `ClassFormCanonical` itself.
+[`classification_of_effective_inputs`](../Edition/P/Roth/M/MainClassificationFromInputs.lean#L16-L23) passes these theorems and `critical_count_from_canonical` to [`main_classification_assembly`](../Edition/P/Roth/P/PositivityClassificationAssembly.lean#L40-L47), which applies the count theorem at [L49](../Edition/P/Roth/P/PositivityClassificationAssembly.lean#L49) of `PositivityClassificationAssembly.lean`.
+
 ### The count-six exception
 
 At $c=6$ the remaining case has exactly three dominant terms, each of degree one.
