@@ -415,8 +415,8 @@ The normalization hypothesis `w883580.w909312` (reading name [`isShareSystem`](.
 Nonnegativity is by cases on the defining condition: the share is a ratio of two counts, or it is $0$ ([lines 28–29](../Edition/P/ZeroEstimates/F/FrobeniusSharesAndSplittingCounts.lean#L28-L29)).
 For a prime $p$ not dividing the discriminant, the shares sum to $1$ ([`sum_frobeniusShare_eq_one`](../Edition/P/ZeroEstimates/F/FrobeniusSharesAndSplittingCounts.lean#L19-L24)).
 The proof puts the shares over their common denominator, the number of prime ideals above $p$.
-The numerators count those ideals by their arithmetic Frobenius, so they add up to the same total (`card_primes_over_eq_sum_frob_counts`, cited by statement).
-The denominator is nonzero (`card_primes_over_ne_zero`, also cited by statement), so the ratio is $1$.
+Each prime ideal contributes to exactly one numerator, so the numerators add up to the denominator (`card_primes_over_eq_sum_frob_counts`).
+The denominator is nonzero (`card_primes_over_ne_zero`), so the ratio is $1$.
 At every other $p$ each share is $0$, so the sum is $0\le1$ ([lines 30–33](../Edition/P/ZeroEstimates/F/FrobeniusSharesAndSplittingCounts.lean#L30-L33)).
 The exceptional primes, where the sum is not $1$, therefore divide the discriminant.
 They form a subset of the divisors of $|\mathrm{discr}\,L|$, a finite set since the discriminant is nonzero ([lines 34–40](../Edition/P/ZeroEstimates/F/FrobeniusSharesAndSplittingCounts.lean#L34-L40)).

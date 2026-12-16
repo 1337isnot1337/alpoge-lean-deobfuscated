@@ -257,7 +257,7 @@ The two fields agree, since $F(t^{-1})=F(t)$. The fiber bound is $2[K:F(t)]$. Th
 
 **Discriminant and Northcott bounds.** [`discriminant_and_northcott_bounds`](../Edition/P/Consequences/D/DiscriminantAndNorthcottBounds.lean#L282-L297) (`P.M46960`) proves both clauses of `DiscriminantNorthcottStatement` by weakening a sharper bound to the lifted growth function. For the discriminant clause, `log_discr_le_growth_iterate` gives the bound with $G(G([F:\mathbb Q]))$ in place of $G'([F:\mathbb Q])$. Two iterates of $G$ sit below $99$ iterates, and the lift hypothesis bounds those by $G'$.
 
-For the Northcott clause, `encard_bounded_ht_le` reduces the count to a height bound, and `northcott_count_le_three_pow` bounds that count by a power of three. The lemma `three_pow_quartic_le_third_iterate` puts the power of three below three iterates of $G$ at $[F:\mathbb Q]+H$. The same lift step finishes.
+For the Northcott clause, `encard_bounded_ht_le` counts the possible denominators, polynomials and roots. Then `northcott_count_le_three_pow` bounds their product by a power of three. The lemma `three_pow_quartic_le_third_iterate` puts the power of three below three iterates of $G$ at $[F:\mathbb Q]+H$. The same lift step finishes.
 
 The discriminant lemma [`log_discr_le_growth_iterate`](../Edition/P/Consequences/D/DiscriminantAndNorthcottBounds.lean#L145-L165) (`P.M46960`) starts from generators of normalized height at most $H$. The unnormalized height is the degree times the normalized one. So every generator has $\mathrm{logHeight}_1$ at most $J=d(1+H)$, and $J\ge1$.
 
@@ -277,7 +277,7 @@ The total exponent is $dH+(2d^2H+d+1)(d+1)+d$. Each piece is at most $(d+H)^4$. 
 
 The quartic exponent is absorbed by three iterates in [`three_pow_quartic_le_third_iterate`](../Edition/P/Consequences/D/DiscriminantAndNorthcottBounds.lean#L61-L85). Write $y=G(b)$ and $w=G(y)$ for $b\ge1$. Then $10b^4\le(y+2)^5\le w$. Here $b+2\le y$, and a good growth function dominates $(y+2)^{y+2}$ with $5\le y+2$.
 
-Raising three to that exponent gives $3^{10b^4}\le3^{w+2}\le(w+2)^{w+2}\le G(w)=G^{[3]}(b)$. The reduction `encard_bounded_ht_le` from bounded height to the explicit count stays cited by statement.
+Raising three to that exponent gives $3^{10b^4}\le3^{w+2}\le(w+2)^{w+2}\le G(w)=G^{[3]}(b)$.
 
 **Why bounded height leaves few elements.** [`encard_bounded_ht_le`](../Edition/P/Consequences/D/DiscriminantAndNorthcottBounds.lean#L168-L201) (`w721832`, `P.M46960 162–195`) bounds the number of $x\in F$ with normalized logarithmic height $\mathrm{ht}\,x\le H$ by $\lfloor e^{B}\rfloor\,(2M+1)^{d+1}\,d$. Here $H$ is a natural number, $d=[F:\mathbb Q]$, $B=dH$ and $M=\lceil\max(e^Be^B,1)^d\binom{d}{\lfloor d/2\rfloor}\rceil$ ([reading lines 175–177](../Edition/P/Consequences/D/DiscriminantAndNorthcottBounds.lean#L175-L177)). This is the count that `northcott_count_le_three_pow` starts from. The proof has two steps.
 
