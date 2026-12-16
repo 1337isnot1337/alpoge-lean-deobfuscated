@@ -393,7 +393,15 @@ The dominator is a constant multiple of $\lVert\text{bump}\rVert$, integrable si
 The limit in $T$ is [`tendsto_bump_fourier_atTop_zero`](../Edition/P/ZeroEstimates/B/BoundaryLaplaceFourierConvolutionLimit.lean#L128-L140). It is the Riemann-Lebesgue lemma in the form `Real.tendsto_integral_exp_smul_cocompact`, applied to $\xi\mapsto\text{bump}(\xi)F(2\pi i\xi)$. Composing with $T\mapsto -T$ sends $T\to\infty$ into the cocompact filter, the filter of complements of compact sets. A short rewriting step matches the Fourier character with the factor $e^{2\pi iT\xi}$.
 
 So eventually the convolution and the tail term are each below $\varepsilon/2$, and the triangle inequality gives $|G(T)|\le LM+\varepsilon$.
-The kernel facts used here (integrability, integral $1$, first-moment integrability) and the damped convolution formula at positive damping are cited by statement from the imported modules.
+The kernel facts used here (integrability, integral $1$, first-moment integrability) come from one construction in `P.M63315`.
+The bump `complexBump` is a smooth compactly supported function with value $1$ at $0$ ([`complexBump`](../Edition/P/ZeroEstimates/S/SmoothBumpInverseFourierKernel.lean#L17-L30)).
+Compact support and smoothness make it a Schwartz function. The bump and every derivative decay faster than any inverse power of $|u|$ ([`bumpSchwartz`](../Edition/P/ZeroEstimates/S/SmoothBumpInverseFourierKernel.lean#L32-L33)).
+The kernel `inverseBumpKernel` is its inverse Fourier transform, and it agrees with the inverse transform of the Schwartz function ([`inverseBumpKernel_eq_coe`](../Edition/P/ZeroEstimates/S/SmoothBumpInverseFourierKernel.lean#L35-L43)).
+Schwartz functions are integrable, and multiplying by $|u|$ keeps integrability.
+Those two facts give `inverseBumpKernel_integrable` and `abs_mul_norm_kernel_integrable` ([`P.M63315`](../Edition/P/ZeroEstimates/S/SmoothBumpInverseFourierKernel.lean#L50-L57)).
+The integral is $1$ by Fourier inversion at $0$.
+Taking the Fourier transform of the inverse transform returns the bump, whose value at $0$ is $1$ ([`integral_inverseBumpKernel_eq_one`](../Edition/P/ZeroEstimates/S/SmoothBumpInverseFourierKernel.lean#L59-L64)).
+The damped convolution formula at positive damping remains cited by statement from its imported module.
 
 **2. Force an eventual sign.** Take $x=e^t$. For the chosen $x'$ set $t'=\log x'\ge t+\log2$. The integral identity in `P.M77103:58-62` and the estimate through prime cutoff $N$ leave an error $12\log(4)x'/N$. Holding $x'$ fixed and sending $N\to\infty$ cancels $4(t'-t)$ and gives $U_0(t')-U_0(t)\le C_*e^{-\delta t}$ (`P.M47327:11-17`, `P.M47327:100-135`). No upper bound on the jump is needed. The $k$th iterate is at least $t+k\log2$, so telescoping to the known limit gives
 $4c_0-U_0(t)\le C'e^{-\delta t}$ eventually, with $C'=\max(C_*,0)/(1-2^{-\delta})$ (`P.M01728:11-75`).
@@ -480,7 +488,7 @@ $$
 
 ## Scope of the translation
 
-`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The constructions behind those predicates, the twelve extension estimates and the prime supply remain upstream inputs here. The Lipschitz limit lemma, the kernel convolution bound behind it, and the boundary Fourier identification with its limit are traced above. The kernel integrability facts and the damped convolution formula at positive damping remain cited inputs. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
+`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The constructions behind those predicates, the twelve extension estimates and the prime supply remain upstream inputs here. The Lipschitz limit lemma, the kernel convolution bound behind it, the kernel integrability facts, and the boundary Fourier identification with its limit are traced above. The damped convolution formula at positive damping remains a cited input. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
 
 ## Source dictionary
 
