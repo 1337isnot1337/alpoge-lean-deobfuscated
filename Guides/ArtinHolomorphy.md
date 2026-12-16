@@ -754,6 +754,22 @@ Proof walk-through of `w184098` (`P.M71019:22`):
 
     At the call site (`P.M71019:107`), $P$ and $Q$ are the two approximation pieces. Their separate bounds then give the combined bound above.
 12. Transfer the test-function upper bound across the decomposition `F = target + (w047994 + w260135)` using `D.w689551`: `D.w874905 T δ' F ≤ −κR² + C(R+u0) + κ/4·R²` (`P.M71019:114–121`).
+
+    The transfer uses `D.w689551`, reading name [`pairing_perturbation_le`](../Edition/P/Zeta/P/PairingPerturbationBound.lean#L289-L294) in `P.M27915`. For interval-integrable families $F$ and $P$ with finite energies, it bounds the change in the pairing `D.explicitFormulaPairing` (`D.w874905`) when $P$ is added to $F$.
+
+    The bound is `D.coefNormSum` (`D.w502354`) times $2\sqrt{E_F E_P}+E_P$. Here $E_F$ and $E_P$ are the real values of the energies `D.weightedL2Energy T δ F` and `D.weightedL2Energy T δ P` (`D.w172219`). The hypothesis $0<\delta$ is not used in the proof.
+
+    The proof writes the pairing difference as a sum over $k$ of integrals ([difference](../Edition/P/Zeta/P/PairingPerturbationBound.lean#L296-L305)). Finite energy for $F+P$ comes from the energy bound for a sum. Each pairing integral is integrable, so the integrals subtract term by term.
+
+    Pointwise, expanding the correlation for $F+P$ leaves two cross terms and one $P$ term ([pointwise bound](../Edition/P/Zeta/P/PairingPerturbationBound.lean#L194-L215)). Each term is bounded by the coefficient norm sum for that $k$, the weight $|D.\mathtt{v668546}\ k\ \delta\ t|$, and products of square roots of the summed squared transform norms. The two cross terms give the factor $2$.
+
+    Integrating that bound uses integrability of the cross integrand ([cross integrability](../Edition/P/Zeta/P/PairingPerturbationBound.lean#L174-L192)) and of the $P$ energy integrand ([weighted energy](../Edition/P/Zeta/P/PairingPerturbationBound.lean#L141-L147)).
+
+    The cross integral is bounded by a product of square roots ([cross bound](../Edition/P/Zeta/P/PairingPerturbationBound.lean#L217-L255)). The integrand is rewritten as a product of two square roots, and Hölder with exponents $2$ and $2$ applies.
+
+    Each index $k$ contributes at most the total energy, since all terms are nonnegative ([per-index bound](../Edition/P/Zeta/P/PairingPerturbationBound.lean#L306-L317)). Summing over $k$ gives the stated bound ([summation](../Edition/P/Zeta/P/PairingPerturbationBound.lean#L318-L344)).
+
+    At the call site (`P.M71019:119`), $F$ is the target family and $P$ is `w047994 + w260135`. The upper half of the absolute bound, the target bound, and the tolerance bound from step 3 give the inequality above.
 13. The squared-norm bound of step 6 controls both the prime-sum error coefficient and the pole coefficient: `(w686899 + w145145/(2π))·∑∫F² ≤ (|w686899| + |w145145|/(2π))·C0·u0` (`P.M71019:128–135`).
 14. Substitute the identity and the bounds: the prime sum is at least `w620971 − 1` minus the pole term minus `(1/2π)(−κR² + C(R+u0) + κ/4·R²)` (`P.M71019:139–143`), while the upper bound of step 2 gives `(1/2π)(3κ/4)R² ≤ 1 + (1/2π)C(R+u0) + (w417772 − w620971) +` the controlled error (`P.M71019:144–148`).
 15. The upper bound `w540136` controls the difference `w417772 − w620971`. Use `hS` for the squared-norm contribution. The resulting right side is strictly below the left side by `w619423`, the numerical estimate chosen in step 5 and applied in `P.M71019:53`. Lean finishes by linear arithmetic (`P.M71019:149`).
@@ -775,7 +791,7 @@ The assembly `w991658` (`P.M29129:87–95`) takes the critical-line positivity a
 This translation verifies every cited line above directly from the recovered source, but the following inputs are used as black boxes at the cited call sites; their own proofs were not inspected:
 
 - The spectral comparison `w983485.w199773`, called at `P.M90937:26`. The construction of `ψ` and `κ` from failed positivity, `w983485.w393973` (called at `P.M90937:25`), is now traced in [the proof trace above](#proof-trace-the-central-value-and-the-failed-positivity-package); its input `w055356` (`P.M87396:72–73`) is used there as a statement only.
-- The record-level approximation and error-transfer lemmas `D.w395792` and `D.w689551`, called at `P.M71019:33` and `P.M71019:119`.
+- The record-level approximation lemma `D.w395792`, called at `P.M71019:33`.
 - The arithmetic estimate `w285283` and the weight inputs `w883580.w909312`, `w883580.w761053` (hypotheses at `P.M71019:22`, `P.M29129:89`), and the truncated prime sum `w417772` (used at `P.M32764:34`).
 - The assembly inputs `w201118`, `w112399`, `w685711`, `w131417`, `w566170`, `w961033`, `w074658`, `w254530` (called at `P.M29129:98`, `P.M29129:100`, `P.M29129:102`, `P.M29129:104`, `P.M29129:113`, `P.M29129:129`, `P.M29129:148`, `P.M29129:93`).
 - The ERH-guide inputs (completion and right half-plane nonvanishing) remain upstream hypotheses, as in the existing guide text.
