@@ -40,30 +40,30 @@ private theorem reduce_base_zero : R.reduceBase 0 = 0 := by
   rw [← reduce_algebraMap, map_zero, map_zero, reduce_zero2]
 
 theorem independent_reduction_of_pivots {κ Q : Type} [Fintype κ] [DecidableEq κ] [Fintype Q] {u : Q → L} (hu : R.HasIndependentReductions u)
-    {importedConstantZero : L} (hB0 : R.valuation4 importedConstantZero = 1) {g : κ → L} {w : κ → Q → F}
-    (hg : ∀ a, importedConstantZero * g a = ∑ q, algebraMap F L (w a q) * u q)
+    {unitScale : L} (hB0 : R.valuation4 unitScale = 1) {g : κ → L} {w : κ → Q → F}
+    (hg : ∀ a, unitScale * g a = ∑ q, algebraMap F L (w a q) * u q)
     (hWitness : ∀ a q, R.valuation4 (algebraMap F L (w a q)) ≤ 1) {J : κ → Q}
     (hIndexJ : ∀ a b, w a (J b) = if a = b then 1 else 0) : R.HasIndependentReductions g := by
-  have hConstantMemW : importedConstantZero ∈ R.W := mem_iff_valuation_le_one.mpr hB0.le
-  have hConstantNe : importedConstantZero ≠ 0 := by
+  have hConstantMemW : unitScale ∈ R.W := mem_iff_valuation_le_one.mpr hB0.le
+  have hConstantNe : unitScale ≠ 0 := by
     intro h0
     rw [h0, map_zero] at hB0
     exact zero_ne_one hB0
   have hMulMem : ∀ a q, algebraMap F L (w a q) * u q ∈ R.W := fun a q =>
     (mul_mem_and_reduce_base_smul (hWitness a q) (hu.mem q)).1
-  have hMulMemW : ∀ a, importedConstantZero * g a ∈ R.W := fun a => by
+  have hMulMemW : ∀ a, unitScale * g a ∈ R.W := fun a => by
     rw [hg a]
     exact R.W.sum_mem fun q _ => hMulMem a q
   have hgMem : ∀ a, g a ∈ R.W := fun a => by
     have := (div_mem_and_reduce_div (hMulMemW a) hB0).1
     rwa [mul_div_cancel_left₀ _ hConstantNe] at this
   refine ⟨hgMem, Fintype.linearIndependent_iff.mpr fun l hl b => ?_⟩
-  have hres : ∀ a, R.residueMap8 (importedConstantZero * g a) =
+  have hres : ∀ a, R.residueMap8 (unitScale * g a) =
       ∑ q, R.reduceBase (algebraMap F k (w a q)) • R.residueMap8 (u q) := fun a => by
     rw [hg a, reduce_sum2 fun q _ => hMulMem a q]
     exact Finset.sum_congr rfl fun q _ => (mul_mem_and_reduce_base_smul (hWitness a q) (hu.mem q)).2
   have hsum : ∑ q, (∑ a, l a * R.reduceBase (algebraMap F k (w a q))) • R.residueMap8 (u q) = 0 := by
-    have h1 : ∑ a, l a • R.residueMap8 (importedConstantZero * g a) = R.residueMap8 importedConstantZero * ∑ a, l a • R.residueMap8 (g a) := by
+    have h1 : ∑ a, l a • R.residueMap8 (unitScale * g a) = R.residueMap8 unitScale * ∑ a, l a • R.residueMap8 (g a) := by
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun a _ => ?_
       rw [reduce_mul3 hConstantMemW (hgMem a), mul_smul_comm]

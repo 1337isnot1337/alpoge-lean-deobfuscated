@@ -115,7 +115,7 @@ theorem petersson_bound_on_translate (H : PointCountHypotheses) (S : HasLocalPro
   rw [← hn1] at fin
   haveI := (H.a2 g M 𝒯 S.grading_rep).2.2.1
   obtain ⟨C, n, hC⟩ := hf.tagCoordMap
-  obtain ⟨B, importedConstantZero, hB⟩ := siegel_domain_bounds (g := g) H.metricBounds hc
+  obtain ⟨B, hBPos, hB⟩ := siegel_domain_bounds (g := g) H.metricBounds hc
   choose K K0 hK using fun γ : SubFamily g => trace_sandwich_le_sq (graphPoint γ⁻¹) (graphPoint γ⁻¹)⁻¹
   let φ : SubFamily g → Set (CoordinateFamily g) × (SubFamily g ⧸ diagonal_equalizer_stable g M) := fun γ => (act2 γ.1 '' domain2 𝔥, γ)
   obtain ⟨L, hL⟩ := ((fin.prod Set.finite_univ).image fun x => K (Function.invFun φ x)).bddAbove
@@ -144,7 +144,7 @@ theorem intermediate_bounds_of_final_bound (H : PointCountHypotheses) (S : HasLo
       ‖bound_of_combined_polynomial_families M τ‖ ^ 4 * (τ.map im).det ≤ C * (1 + t) ^ g := by
   obtain ⟨M0, -, c₁, c, η, hc, cc, -, red, -, bs⟩ := id S.grading_rep
   obtain ⟨C, n, C0, hC⟩ := petersson_bound_on_translate H S hf hc
-  obtain ⟨B, importedConstantZero, hB⟩ := siegel_domain_bounds (g := g) H.metricBounds hc
+  obtain ⟨B, hBPos, hB⟩ := siegel_domain_bounds (g := g) H.metricBounds hc
   obtain ⟨D, δ, δ0, hD⟩ := bs.decay
   have p1 : 0 ≤ C * (B / δ ^ 4) ^ (w * k) := by positivity
   have p2 : 0 ≤ |D| / δ ^ 4 ^ g := by positivity

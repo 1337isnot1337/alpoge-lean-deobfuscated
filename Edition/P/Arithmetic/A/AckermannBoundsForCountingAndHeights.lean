@@ -21,10 +21,10 @@ open ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticResults ArithmeticR
 structure CountingAndHeightBounds (A B C : ℕ → ℕ) : Prop where
   integral_point_bound : Integral.integralPointBoundWith A
   degree : UniformPointCountBound B
-  importedPlaneHeightTheorem : UniformAffineZeroCountBound B
+  affineZeroCountBound : UniformAffineZeroCountBound B
   thue_bound : Integral.numberFieldThueBoundWith C
   line : ConjugateSquareBounds.RationalDistanceStructureAt (C 0)
-  importedLogarithmicGeneralBound : ConjugateSquareBounds.GeneralPositionBoundAt (C 0)
+  generalPositionBound : ConjugateSquareBounds.GeneralPositionBoundAt (C 0)
   final_bound2 : HyperellipticHeights.lineOrCircleExceptionBound (C 0)
 
 theorem bounds_of_step_estimates {G A B C : ℕ → ℕ} (h : Good G) (frames : DegreeBoundStatement G G) (hA : IteratedLift 1 (jump2^[1] G) A)
@@ -50,7 +50,7 @@ theorem closing_condition : CountingAndHeightBounds (fun g => ack 7 (g + 5)) (fu
 
 theorem uniform_count_ack : UniformPointCountBound fun g => ack 11 (g + 5) := closing_condition.degree
 
-theorem uniform_affine_zero_count_ack : UniformAffineZeroCountBound fun g => ack 11 (g + 5) := closing_condition.importedPlaneHeightTheorem
+theorem uniform_affine_zero_count_ack : UniformAffineZeroCountBound fun g => ack 11 (g + 5) := closing_condition.affineZeroCountBound
 
 theorem integral_bound_ack_seven : Integral.integralPointBoundWith fun g => ack 7 (g + 5) := closing_condition.integral_point_bound
 
@@ -62,7 +62,7 @@ theorem line_bound_ack : ConjugateSquareBounds.RationalDistanceStructureAt (ack 
   rwa [Nat.zero_add] at h
 
 theorem general_position_bound_ack : ConjugateSquareBounds.GeneralPositionBoundAt (ack 12 5) := by
-  have h := closing_condition.importedLogarithmicGeneralBound
+  have h := closing_condition.generalPositionBound
   beta_reduce at h
   rwa [Nat.zero_add] at h
 

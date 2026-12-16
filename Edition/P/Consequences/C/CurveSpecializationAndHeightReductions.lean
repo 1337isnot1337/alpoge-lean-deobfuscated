@@ -231,7 +231,7 @@ theorem assemble_integral_and_thue_corollaries {n : ℕ → ℕ} (compare : Plan
     (hMonotoneTransfer : ∀ 𝒟 err, (∀ L, 0 ≤ L → Monotone fun C => err C L) → TowerConstants2 𝒟 err → LargeHeightPointFiniteness 𝒟 err)
     (key : ∀ 𝒟 err, (∀ L, 0 ≤ L → Monotone fun C => err C L) → TowerConstants2 𝒟 err → ErrorBoundedPointCount n 𝒟 err)
     (field : FixedFieldCorollaryReduction) (twice_score_sub_norm_sq_le : DiscriminantModelBoundReduction) (hPartialStep : DiscriminantModelCorollaryReduction) (degree : FixedDegreePointBoundReduction)
-    (importedPlaneHeightTheorem : PlaneCorollaryOfDegreePointBound) : IntegralAndThueCorollaries := by
+    (hPlaneCorollary : PlaneCorollaryOfDegreePointBound) : IntegralAndThueCorollaries := by
   have weak : ∀ L : ℝ, 0 ≤ L → Monotone fun C : ℝ => C * (1 + L) := fun L hL _ _ h =>
     mul_le_mul_of_nonneg_right h (by linarith)
   have hAddMono : ∀ L : ℝ, 0 ≤ L → Monotone fun C : ℝ => L + C := fun L _ _ _ h => by simpa using h
@@ -241,6 +241,6 @@ theorem assemble_integral_and_thue_corollaries {n : ℕ → ℕ} (compare : Plan
     exact ⟨hs, hPartialStep facts hs⟩
   · have hd := degree compare facts n model (fun d => hMonotoneTransfer _ _ hAddMono (expTower _ _ (h d)))
       fun d => key _ _ hAddMono (expTower _ _ (h d))
-    exact ⟨hd, importedPlaneHeightTheorem compare hd⟩
+    exact ⟨hd, hPlaneCorollary compare hd⟩
 
 end ArithmeticResults.Curves2

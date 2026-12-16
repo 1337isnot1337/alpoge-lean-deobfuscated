@@ -40,7 +40,7 @@ structure EmbeddedSequencePushforward (S S' : EmbeddedSequenceData k Y hDimY) wh
   locallyOfFiniteType2 : AlgebraicGeometry.IsClosedImmersion baseMap2
   embedding3 : S.emb ≫ baseMap2 = S'.emb
   lengthEq2 : S.length3 = S'.length3
-  stageMap : ∀ i : ℕ, i ≤ S'.length3 → (S.importedProjectiveLevelBound i ⟶ S'.importedProjectiveLevelBound i)
+  stageMap : ∀ i : ℕ, i ≤ S'.length3 → (S.stageScheme i ⟶ S'.stageScheme i)
   componentProperty :
     ∀ (i : ℕ) (hi : i ≤ S'.length3), AlgebraicGeometry.IsClosedImmersion (stageMap i hi)
   globalProperty :
@@ -151,9 +151,9 @@ private theorem map_strict_ideal {T T' : EmbeddedSequenceData k Y hDimY}
   | succ n ih =>
     intro hi
     have hn : n < T'.length3 := Nat.lt_of_succ_le hi
-    have : AlgebraicGeometry.IsNoetherian (T.importedProjectiveLevelBound (n + 1)) :=
+    have : AlgebraicGeometry.IsNoetherian (T.stageScheme (n + 1)) :=
       T.isNoetherian_level (n + 1) (P.le_source_length_of_le_target_length hi)
-    have : AlgebraicGeometry.IsNoetherian (T'.importedProjectiveLevelBound (n + 1)) :=
+    have : AlgebraicGeometry.IsNoetherian (T'.stageScheme (n + 1)) :=
       T'.isNoetherian_level (n + 1) hi
     have hsq : P.stageMap (n + 1) hi ≫ T'.stepMap3 n = T.stepMap3 n ≫ P.stageMap n hn.le :=
       P.componentMap n hn
@@ -261,11 +261,11 @@ private theorem ker_support_eq_range2 {U W : Scheme.{u}} (h : U ⟶ W)
     (range_subset_of_ker_le h _ (le_of_eq hKerEq14))
 
 theorem center_support_eq_image (P : EmbeddedSequencePushforward S S') (i : ℕ) (hi : i < S'.length3) :
-    ((S'.centerAt2 i).support : Set ↥(S'.importedProjectiveLevelBound i)) =
-      ⇑(P.stageMap i hi.le) '' ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)) := by
+    ((S'.centerAt2 i).support : Set ↥(S'.stageScheme i)) =
+      ⇑(P.stageMap i hi.le) '' ((S.centerAt2 i).support : Set ↥(S.stageScheme i)) := by
   have hStep := P.componentEq i hi
   rw [pushforwardIdeal_eq_ker] at hStep
-  have hI : ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i))
+  have hI : ((S.centerAt2 i).support : Set ↥(S.stageScheme i))
       = Set.range ⇑((S.centerAt2 i).subschemeι) := by
     have h2 := ker_support_eq_range2 ((S.centerAt2 i).subschemeι)
     rwa [Scheme.IdealSheafData.ker_subschemeι] at h2

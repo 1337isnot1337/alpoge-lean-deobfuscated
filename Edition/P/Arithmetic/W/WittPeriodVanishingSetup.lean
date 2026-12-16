@@ -60,7 +60,7 @@ structure WeightedPolynomialPlaceData (F : Type) [Field F] [NumberField F] (n k 
     v ((aeval z (μ (inf v) ψ) : 𝓞 F) : F) * Real.exp (V v + lam (inf v) * θ) ≤
       v ((aeval z (Λ (inf v)) : 𝓞 F) : F) * Real.exp (mu (inf v) ψ * θ)
   bounded : ∑ v ∈ S, up v * mass2 v + ∑ v : InfinitePlace F, v.mult * |V v| ≤ finrank ℚ F * (k ^ 3 * θ)
-  importedHeightGapProof : finrank ℚ F * ((E + 4) * θ) ≤
+  weightedDifferenceLowerBound : finrank ℚ F * ((E + 4) * θ) ≤
     ∑ v ∈ S, ((up v : ℝ) - primeMultiplicity2 v (aeval z (Λ (fin v)))) * mass2 v + ∑ v : InfinitePlace F, v.mult * V v
 
 def WeightedPolynomialPlaceData.admitsExpansions {F : Type} [Field F] [NumberField F] {n k : ℕ} {ι κ Φ Ψ :

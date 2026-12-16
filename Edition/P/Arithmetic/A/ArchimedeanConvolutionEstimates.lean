@@ -24,13 +24,13 @@ theorem log_house_le_of_place_logs (additionLawsExistIff : HouseBoundsStatement)
     exact (Real.exp_pos L).le
   · exact (Real.log_le_iff_le_exp hpos).mp (h v)
 
-theorem positive_place_log_le_degree_mul (importedMixedShimuraHeightsProof : HeightAndFrameNormProperties) {F : Type} [Field F] [NumberField F] {d : ℕ} (hd : finrank ℚ F = d)
+theorem positive_place_log_le_degree_mul (hHeightFrameNorm : HeightAndFrameNormProperties) {F : Type} [Field F] [NumberField F] {d : ℕ} (hd : finrank ℚ F = d)
     {x : F} {H : ℝ} (hH : 0 ≤ H) (hx : ht x ≤ H) (v : InfinitePlace F) : max 0 (Real.log (v x)) ≤ d * H := by
   have hdNonneg : (0 : ℝ) ≤ d := Nat.cast_nonneg _
   refine max_le (mul_nonneg hdNonneg hH) ?_
   rcases eq_or_ne x 0 with rfl | hx0
   · simpa using mul_nonneg hdNonneg hH
-  · have := (importedMixedShimuraHeightsProof F).2 x hx0 v
+  · have := (hHeightFrameNorm F).2 x hx0 v
     rw [hd] at this
     exact (le_abs_self _).trans (this.trans (mul_le_mul_of_nonneg_left hx hdNonneg))
 
@@ -69,7 +69,7 @@ theorem mul_le_of_log_add_le {c x y : ℝ} (hc : 0 < c) (hx : 0 < x) (hy : 0 < y
   rw [← Real.log_mul hc.ne' hx.ne'] at h
   exact (Real.log_le_log_iff (mul_pos hc hx) hy).mp h
 
-theorem bounded_denominator (additionLawsExistIff : HouseBoundsStatement) (importedMixedShimuraHeightsProof : HeightAndFrameNormProperties) {F ζ : Type} [Field F] [NumberField F]
+theorem bounded_denominator (additionLawsExistIff : HouseBoundsStatement) (hHeightFrameNorm : HeightAndFrameNormProperties) {F ζ : Type} [Field F] [NumberField F]
     [Fintype ζ] {d : ℕ} (hd : finrank ℚ F = d) {K : ℝ}
     (hK : ∀ (z : ζ → F) (H : ℝ), 0 ≤ H → (∀ i, ht (z i) ≤ H) → ∀ t : InfinitePlace F → ℝ,
       K * H ≤ ∑ v, v.mult * t v → ∃ n : 𝓞 F, n ≠ 0 ∧ (∀ i, ∃ y : 𝓞 F, (y : F) = n * z i) ∧
@@ -84,7 +84,7 @@ theorem bounded_denominator (additionLawsExistIff : HouseBoundsStatement) (impor
   have hSBound : ∀ v, S v ≤ Fintype.card ζ * (d * H) := fun v => by
     rw [hS]
     calc ∑ i, max 0 (Real.log (v (z i))) ≤ ∑ _i : ζ, (d : ℝ) * H :=
-          Finset.sum_le_sum fun i _ => positive_place_log_le_degree_mul importedMixedShimuraHeightsProof hd hH (hz i) v
+          Finset.sum_le_sum fun i _ => positive_place_log_le_degree_mul hHeightFrameNorm hd hH (hz i) v
       _ = _ := by simp
   have hMaxLogLeS : ∀ v i, max 0 (Real.log (v (z i))) ≤ S v := fun v i => by
     rw [hS]
@@ -146,7 +146,7 @@ end InfinitePlaceCombinationReduction
 
 open InfinitePlaceCombinationReduction in
 theorem infinite_place_convolution_bound : InfinitePlaceCombinationReduction := by
-  intro additionLawsExistIff hIndependent2 importedMixedShimuraHeightsProof sized ζ φ _ _ d A C
+  intro additionLawsExistIff hIndependent2 hHeightFrameNorm sized ζ φ _ _ d A C
   obtain ⟨K, hK⟩ := sized d ζ
   obtain ⟨C₀, hC₀⟩ : ∃ x : ℝ, x = max C 0 := ⟨_, rfl⟩
   obtain ⟨a₁, ha₁⟩ : ∃ x : ℝ, x = C₀ + max K 0 * C₀ + d * Fintype.card ζ * C₀ + 2 * d := ⟨_, rfl⟩
@@ -186,7 +186,7 @@ theorem infinite_place_convolution_bound : InfinitePlaceCombinationReduction := 
     rw [hT₁]
     linarith
   choose n hnNe3 hInfNLe hCoordinateBound hw hnLower using fun f =>
-    bounded_denominator additionLawsExistIff importedMixedShimuraHeightsProof hd (hK F hd) (z f) hH (fun i => (hz f i).trans hCJLeCZeroJ) (by linarith) hK₁
+    bounded_denominator additionLawsExistIff hHeightFrameNorm hd (hK F hd) (z f) hH (fun i => (hz f i).trans hCJLeCZeroJ) (by linarith) hK₁
   choose w hwz hWHeight using hw
   obtain ⟨Y, hY⟩ : ∃ x : ℝ, x = b₁ * J := ⟨_, rfl⟩
   choose y hy0 hYHeight2 hLoVal eval_bound using fun f => exists_integer_with_prescribed_sizes additionLawsExistIff hIndependent2 hd a f (hY ▸ mul_nonneg hbOneNonneg hJNonneg)
@@ -194,7 +194,7 @@ theorem infinite_place_convolution_bound : InfinitePlaceCombinationReduction := 
   have hnCastNe : ∀ f, (n f : F) ≠ 0 := fun f => by exact_mod_cast hnNe3 f
   have hyNeZero : ∀ f, (y f : F) ≠ 0 := fun f => by exact_mod_cast hy0 f
   have hAbsLogBetaLe : ∀ (v : InfinitePlace F) f, |Real.log (v (β f))| ≤ d * (C₀ * J) := fun v f => by
-    have := (importedMixedShimuraHeightsProof F).2 (β f) (hBetaNeZero f) v
+    have := (hHeightFrameNorm F).2 (β f) (hBetaNeZero f) v
     rw [hd] at this
     exact this.trans (mul_le_mul_of_nonneg_left ((hβ f).2.trans hCJLeCZeroJ) (Nat.cast_nonneg _))
   have hpos : ∀ (v : InfinitePlace F) f, 0 < v ((y f : F) * n f ^ A / β f) := fun v f =>

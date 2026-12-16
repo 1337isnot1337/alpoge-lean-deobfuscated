@@ -145,7 +145,7 @@ theorem algebraic_component_inputs : FrameImplications where
   energyInvariance := energy_substitution_invariance
   coefficientMinorBound := gram_estimate_of_form_laws
   derivativeGrowth := implication_of_size_bounds
-  importedSetup := bounds_of_smooth_form_witness
+  chartEnergyBound := bounds_of_smooth_form_witness
   core := core_of_energy_and_chart_bounds
   coefficientDerivativeMatrix := coefficient_derivative_matrix_of_core
   integral_log_tensor_expansion := valuation_frames_of_derivative_bounds

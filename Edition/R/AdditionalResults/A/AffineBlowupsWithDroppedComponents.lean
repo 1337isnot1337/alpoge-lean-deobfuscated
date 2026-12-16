@@ -191,7 +191,7 @@ theorem strict_ideal_succ_eq_transform (i : ℕ) :
 theorem strictInclusion_eq (j : ℕ) : S.strictInclusion j = (S.strictIdeal j).subschemeι := rfl
 
 theorem noetherianSpace_strictSubscheme (j : ℕ)
-    (h : TopologicalSpace.NoetherianSpace ↥(S.importedProjectiveLevelBound j)) :
+    (h : TopologicalSpace.NoetherianSpace ↥(S.stageScheme j)) :
     TopologicalSpace.NoetherianSpace ↥(S.strictSubscheme j) :=
   noetherian_space_of_closed_immersion (S.strictInclusion j) h
 
@@ -207,14 +207,14 @@ theorem mem_components_in_center_open (i : ℕ) (h : IsOpen (S.componentsInCente
 
 theorem image_components_subset_center (i : ℕ) :
     ⇑(S.strictInclusion i).base '' (S.componentsInCenterUnion i) ⊆
-      ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)) := by
+      ((S.centerAt2 i).support : Set ↥(S.stageScheme i)) := by
   rintro y ⟨x, hx, rfl⟩
   obtain ⟨C, hC, hxC⟩ := Set.mem_sUnion.mp hx
   exact ((S.mem_componentsInCenter i C).mp hC).2 (Set.mem_image_of_mem _ hxC)
 
 theorem strict_step_range_subset_kept_open (i : ℕ) (_hi : i < S.length3)
     (hN : TopologicalSpace.NoetherianSpace ↥(S.strictSubscheme i))
-    (hN' : TopologicalSpace.NoetherianSpace ↥(S.importedProjectiveLevelBound (i + 1)))
+    (hN' : TopologicalSpace.NoetherianSpace ↥(S.stageScheme (i + 1)))
     (hopen : IsOpen (S.componentsInCenterUnion i)) :
     Set.range ⇑(S.strictStep i).base ⊆
       ((S.keptOpen i : (S.strictSubscheme i).Opens) : Set ↥(S.strictSubscheme i)) := by
@@ -232,8 +232,8 @@ theorem strict_step_range_subset_kept_open (i : ℕ) (_hi : i < S.length3)
     refine hClosedEmb.isClosedMap _ ?_
     rw [hOpenSetSpec]
     exact hopen.isClosed_compl
-  have hsub : (((S.strictIdeal i).support : Set ↥(S.importedProjectiveLevelBound i)) \
-        ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)))
+  have hsub : (((S.strictIdeal i).support : Set ↥(S.stageScheme i)) \
+        ((S.centerAt2 i).support : Set ↥(S.stageScheme i)))
       ⊆ ⇑(S.strictInclusion i).base ''
         ((S.keptOpen i : (S.strictSubscheme i).Opens) : Set ↥(S.strictSubscheme i)) := by
     rintro w ⟨hw, hw'⟩
@@ -246,22 +246,22 @@ theorem strict_step_range_subset_kept_open (i : ℕ) (_hi : i < S.length3)
     intro hz
     exact hw' (S.image_components_subset_center i ⟨z, hz, rfl⟩)
   have hClosed4 : closure (⇑(S.stepMap3 i).base ⁻¹'
-        (((S.strictIdeal i).support : Set ↥(S.importedProjectiveLevelBound i)) \
-          ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i))))
+        (((S.strictIdeal i).support : Set ↥(S.stageScheme i)) \
+          ((S.centerAt2 i).support : Set ↥(S.stageScheme i))))
       ⊆ ⇑(S.stepMap3 i).base ⁻¹' (⇑(S.strictInclusion i).base ''
         ((S.keptOpen i : (S.strictSubscheme i).Opens) : Set ↥(S.strictSubscheme i))) :=
     closure_minimal (Set.preimage_mono hsub)
       (hImageClosed2.preimage (S.stepMap3 i).base.hom.continuous)
   rintro _ ⟨x, rfl⟩
   have h1 : ⇑(S.strictInclusion (i + 1)).base x ∈
-      ((S.strictIdeal (i + 1)).support : Set ↥(S.importedProjectiveLevelBound (i + 1))) := by
+      ((S.strictIdeal (i + 1)).support : Set ↥(S.stageScheme (i + 1))) := by
     rw [← Scheme.IdealSheafData.range_subschemeι (S.strictIdeal (i + 1))]
     exact Set.mem_range_self x
   rw [S.strictIdeal_succ i, strict_support_eq_closure_preimage] at h1
   have h2 := hClosed4 h1
   have he : ⇑(S.strictInclusion i).base (⇑(S.strictStep i).base x)
       = ⇑(S.stepMap3 i).base (⇑(S.strictInclusion (i + 1)).base x) := by
-    have h := congrArg (fun m : S.strictSubscheme (i + 1) ⟶ S.importedProjectiveLevelBound i => ⇑m.base x) (S.strictStep_comm i)
+    have h := congrArg (fun m : S.strictSubscheme (i + 1) ⟶ S.stageScheme i => ⇑m.base x) (S.strictStep_comm i)
     simpa using h
   have h3 : ⇑(S.strictInclusion i).base (⇑(S.strictStep i).base x) ∈
       ⇑(S.strictInclusion i).base ''
@@ -413,7 +413,7 @@ private theorem is_blowup_coprod_desc_of_kept_open (i : ℕ)
       exact is_blowup_of_iso_factorization _ _ e.hom he1 _ hFactorEq19
 
 theorem isReduced_strictSubscheme [AlgebraicGeometry.IsReduced Y]
-    (hN : ∀ j, j ≤ S.length3 → AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound j))
+    (hN : ∀ j, j ≤ S.length3 → AlgebraicGeometry.IsNoetherian (S.stageScheme j))
     (j : ℕ) (hj : j ≤ S.length3) :
     AlgebraicGeometry.IsReduced (S.strictSubscheme j) := by
   revert hj
@@ -427,8 +427,8 @@ theorem isReduced_strictSubscheme [AlgebraicGeometry.IsReduced Y]
     intro hj
     have hn : n < S.length3 := Nat.lt_of_succ_le hj
     have : AlgebraicGeometry.IsReduced (S.strictIdeal n).subscheme := ih (le_of_lt hn)
-    have hNoetherianSucc : TopologicalSpace.NoetherianSpace ↥(S.importedProjectiveLevelBound (n + 1)) := by
-      have : AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound (n + 1)) := hN (n + 1) hj
+    have hNoetherianSucc : TopologicalSpace.NoetherianSpace ↥(S.stageScheme (n + 1)) := by
+      have : AlgebraicGeometry.IsNoetherian (S.stageScheme (n + 1)) := hN (n + 1) hj
       infer_instance
     have : AlgebraicGeometry.QuasiCompact
         (offCenterInclusion (S.stepMap3 n) (S.centerAt2 n) (S.strictIdeal n)) :=
@@ -457,7 +457,7 @@ theorem isBlowup_totalStep_of_coprod (i : ℕ)
 
 private theorem strict_step_lift_is_blowup (hres : BlowupRestrictionProperty.{u})
     (i : ℕ)
-    (hi : i < S.length3) (hLevelsNoetherian : AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound i))
+    (hi : i < S.length3) (hLevelsNoetherian : AlgebraicGeometry.IsNoetherian (S.stageScheme i))
     (hNoetherianSpace3 : TopologicalSpace.NoetherianSpace ↥(S.strictSubscheme i))
     (hopen : IsOpen (S.componentsInCenterUnion i))
     (hf : Set.range ⇑(S.strictStep i).base ⊆ Set.range ⇑(S.keptOpen i).ι.base) :
@@ -490,7 +490,7 @@ private theorem strict_step_lift_is_blowup (hres : BlowupRestrictionProperty.{u}
     exact hfin
   have hComponents6 : ∀ T ∈ irreducibleComponents ↥((S.keptOpen i).toScheme),
       ¬ (⇑((S.keptOpen i).ι ≫ S.strictInclusion i).base '' T
-        ⊆ ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i))) := by
+        ⊆ ((S.centerAt2 i).support : Set ↥(S.stageScheme i))) := by
     intro T hT hsub
     have hImageComp : ⇑(S.keptOpen i).ι.base '' T
         ∈ irreducibleComponents ↥(S.strictSubscheme i) := by
@@ -523,7 +523,7 @@ private theorem strict_step_lift_is_blowup (hres : BlowupRestrictionProperty.{u}
       ⊆ ((S.keptOpen i : (S.strictSubscheme i).Opens) : Set ↥(S.strictSubscheme i)) := by
     intro x hx
     have hx' : ⇑(S.strictInclusion i).base x
-        ∉ ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)) := hx
+        ∉ ((S.centerAt2 i).support : Set ↥(S.stageScheme i)) := hx
     rw [hOpenSetSpec]
     intro hfr
     exact hx' (S.image_components_subset_center i ⟨x, hfr, rfl⟩)
@@ -536,7 +536,7 @@ private theorem strict_step_lift_is_blowup (hres : BlowupRestrictionProperty.{u}
     rw [S.strictIdeal_succ i]
     refine strict_ideal_eq_of_eq_off_center (S.stepMap3 i) (S.centerAt2 i) _ _ ?_
     rw [hSupportPreimage, hKerEq7]
-  have hResApply := hres (S.importedProjectiveLevelBound i) (S.importedProjectiveLevelBound (i + 1)) ((S.keptOpen i).toScheme)
+  have hResApply := hres (S.stageScheme i) (S.stageScheme (i + 1)) ((S.keptOpen i).toScheme)
       ((S.keptOpen i).ι ≫ S.strictInclusion i) (S.stepMap3 i) (S.centerAt2 i)
       (S.blowupSequence.step_center_spec i hi) hComponents6
   rw [hST] at hResApply
@@ -568,7 +568,7 @@ def AffineLevelsNoetherian (A : PrincipalizationAlgorithm.{u}) (hClosedEmbed : A
     [AlgebraicGeometry.QuasiCompact hDimY] [AlgebraicGeometry.IsReduced Y]
     [AlgebraicGeometry.IsAffine Y] (i : ℕ),
     i ≤ (AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).length3 →
-      AlgebraicGeometry.IsNoetherian ((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).importedProjectiveLevelBound i)
+      AlgebraicGeometry.IsNoetherian ((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).stageScheme i)
 
 theorem affine_total_steps_are_blowups (A : PrincipalizationAlgorithm.{u})
     (hClosedEmbed : AffineEmbeddingAvoidingComponents.{u})
@@ -581,9 +581,9 @@ theorem affine_total_steps_are_blowups (A : PrincipalizationAlgorithm.{u})
   set S := AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY with hS4
   intro i hi
   have hopen : IsOpen (S.componentsInCenterUnion i) := hiso k Y hDimY i hi
-  have hLevelsNoetherian : ∀ j, j ≤ S.length3 → TopologicalSpace.NoetherianSpace ↥(S.importedProjectiveLevelBound j) := by
+  have hLevelsNoetherian : ∀ j, j ≤ S.length3 → TopologicalSpace.NoetherianSpace ↥(S.stageScheme j) := by
     intro j hj
-    have : AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound j) := hLocal55 k Y hDimY j hj
+    have : AlgebraicGeometry.IsNoetherian (S.stageScheme j) := hLocal55 k Y hDimY j hj
     infer_instance
   have hNoetherianSpace3 : TopologicalSpace.NoetherianSpace ↥(S.strictSubscheme i) :=
     S.noetherianSpace_strictSubscheme i (hLevelsNoetherian i (le_of_lt hi))

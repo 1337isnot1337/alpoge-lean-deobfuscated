@@ -29,7 +29,7 @@ variable {s : WeightedBasisSetup} {d : ℕ} {la : s.σ.Γ → ExtendedGridPoint 
 abbrev HasBoundedChartExpression (c : s.σ.Γ) (n : ℕ) (w : X.K) : Prop := HasBoundedRationalExpression2 X.F J (C.chartX3 c) (C.chartY3 c) n w
 
 structure ChartExpressionBounds (n : ℕ) : Prop where
-  equation2 : ∀ c, (scaledHeightSize X.F J).importedPlaneHeightTheorem.size (C.G c) ≤ n
+  equation2 : ∀ c, (scaledHeightSize X.F J).bivariatePolySize.size (C.G c) ≤ n
   poly : (scaledHeightSize X.F J).doubleCoverPoly.size C.π ≤ n
   value : ∀ a, (scaledHeightSize X.F J).size (C.a a) ≤ n
   chartX3 : ∀ c c', C.HasBoundedChartExpression J c n (C.chartX3 c')

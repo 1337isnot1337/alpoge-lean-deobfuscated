@@ -63,7 +63,7 @@ theorem one2 (o : One (T.r w)) (l : 45 ≤ x) (c : lexKey K α < x) (z : K) :
   by_cases h : z ∈ exists_finite_fiber_values (baseDim (scale2^[8] x) a)
   · exact have := roots_mono_of_le ((ground_le_iterated_scale 8 _).trans ((ground_le_iterated_scale 8 _).trans e)) h; ⟨.inl this, z, this, fun _ _ _ _ => .rfl⟩
   obtain ⟨f, n⟩ := bounded_roots_finite_card_le a (c.le.trans y)
-  obtain ⟨Y, hYLower, y2, z', hYBound, hYAux⟩ := o.importedHeightGapProof _ f z h
+  obtain ⟨Y, hYLower, y2, z', hYBound, hYAux⟩ := o.uncountableFiber _ f z h
   have t : Y ⊆ {z' | Eqv T x w (a, z) w (a, z')} := fun z' m P Q p q => by
     have := hYLower z' m _ ⟨_, productCoeff_sub p q (by omega), rfl⟩
     rwa [eval_specialize_eq_ev, eval_specialize_eq_ev, PureShimuraBounds2.ev, PureShimuraBounds2.ev, map_sub, map_sub, ← o.sub, ← o.sub] at this

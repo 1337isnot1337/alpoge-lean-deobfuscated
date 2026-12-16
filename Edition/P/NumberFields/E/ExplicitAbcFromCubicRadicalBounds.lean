@@ -51,7 +51,7 @@ theorem abc_of_cubic_projective_bound {e₀ n B : ℕ} (hScaledEq2 : binaryFormR
   have hT := (imported_projective_level_bound_properties e₀ F).2.2.2.2 B
   have hN := logarithmic_radical_nonneg ((a : F) / b)
   have hε : (0 : ℝ) ≤ 1 / ((n : ℝ) + 1) := by positivity
-  by_cases hlt : StatementData.ht ((a : F) / b) < importedProjectiveLevelBound e₀ B F
+  by_cases hlt : StatementData.ht ((a : F) / b) < fieldErrorTerm e₀ B F
   · nlinarith
   push Not at hlt
   have hhom : (X 0 * X 1 * (X 0 - X 1) : MvPolynomial (Fin 2) (𝓞 F)).IsHomogeneous 3 :=
@@ -79,7 +79,7 @@ private lemma log_pow_le_factorial_mul_exp (B : ℕ) {d : ℝ} (hd : 1 ≤ d) :
   linarith
 
 theorem projective_bound_le_discr_factor (e₀ B : ℕ) (F : Type) [Field F] [NumberField F] :
-    importedProjectiveLevelBound e₀ B F ≤ (9 * B * e₀.factorial : ℕ) * (1 + Real.log |(discr F : ℝ)|) := by
+    fieldErrorTerm e₀ B F ≤ (9 * B * e₀.factorial : ℕ) * (1 + Real.log |(discr F : ℝ)|) := by
   set d : ℝ := (finrank ℚ F : ℝ) with hdDef
   set L : ℝ := Real.log |(discr F : ℝ)| with hLDef3
   have hOneLeD : (1 : ℝ) ≤ d := by
@@ -97,7 +97,7 @@ theorem projective_bound_le_discr_factor (e₀ B : ℕ) (F : Type) [Field F] [Nu
   have hf : (0 : ℝ) ≤ e₀.factorial := Nat.cast_nonneg _
   have hr : 0 ≤ 1 + L / d := by positivity
   have key : (1 + L / d) * d = d + L := by field_simp
-  unfold importedProjectiveLevelBound logRootDiscriminant
+  unfold fieldErrorTerm logRootDiscriminant
   rw [← hdDef, ← hLDef3]
   push_cast
   have one : 1 ≤ (1 + Real.log d) ^ e₀ := one_le_pow₀ (by linarith [Real.log_nonneg hOneLeD])

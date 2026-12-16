@@ -76,7 +76,7 @@ structure TransvectionHypotheses {σ : Type} [Fintype σ] [DecidableEq σ] (Z : 
   hundred_le_lam : ∀ δ, K.hXAux ≤ z δ
   card : Fintype.card σ ≤ K.Q ^ 15
   ne : α ≠ γ
-  importedHeightGapProof : z γ + K.hXAux ≤ z α
+  widthGap : z γ + K.hXAux ≤ z α
   hCardBound4 : K.UniformlyBounded y
   shifted_power_root_bound : K.WittRepresentable Z a y (K.invLogPow 60) 100 1
   isPairCompatible : InterlacingTails (fun j => a (α, j)) fun j => a (γ, j)

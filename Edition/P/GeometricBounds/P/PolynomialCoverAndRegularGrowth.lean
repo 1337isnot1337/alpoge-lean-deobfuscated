@@ -94,7 +94,7 @@ private theorem is_covering_map_on_period_projection (hS : RootMonodromy) (Z : P
     refine is_local_homeomorph_of_local_inverses hContinuousG fun q => ?_
     obtain ⟨a, ha⟩ := ((hS n 0 0 Z Fin.elim0).2.2).exists
     obtain ⟨-, -, t, hTBound, hTEval, -⟩ := ha q.1 q.2
-    set r := Z.importedHeightGapProof a q.1.1
+    set r := Z.scaledEvalPower a q.1.1
     have hNormSqNonneg5 : 0 ≤ normSq2 q.1.1 := Finset.sum_nonneg fun _ _ => by positivity
     have hr0 : 0 < r := pow_pos (div_pos (norm_pos_iff.2 q.2.2) (pow_pos (by linarith) _)) _
     have huniq := (hS n 0 0 Z Fin.elim0).2.1 q.1 q.2 _ t hTBound (mem_ball_self hr0) hTEval
@@ -131,7 +131,7 @@ private theorem differentiable_on_continuous_branch (hS : RootMonodromy) (Z : Pe
   obtain ⟨a, ha⟩ := homogeneousEvaluation.exists
   obtain ⟨-, -, t', ht', hEvalT, -⟩ := ha (zetaZero, τ zetaZero) (hmem zetaZero hZetaZero)
   have hNormSqNonneg5 : 0 ≤ normSq2 zetaZero := Finset.sum_nonneg fun _ _ => by positivity
-  have hr : 0 < Z.importedHeightGapProof a zetaZero :=
+  have hr : 0 < Z.scaledEvalPower a zetaZero :=
     pow_pos (div_pos (norm_pos_iff.2 (hmem zetaZero hZetaZero).2) (pow_pos (by linarith) _)) _
   have hLocApplied := hloc (zetaZero, τ zetaZero) (hmem zetaZero hZetaZero) _ t' ht' (mem_ball_self hr) hEvalT
   have htend : Tendsto (fun ζ => (ζ, τ ζ)) (𝓝 zetaZero) (𝓝[Z.periodPoints2] (zetaZero, τ zetaZero)) :=

@@ -49,7 +49,7 @@ structure ProfilePerturbationData (w : Setup2 L) (sc : InfiniteDepthScaling) (g 
   base_le : g.β ≤ betaScale2
   betaUpper : betaScale2 ≤ g.β * sc.T ^ 2
   int : ∀ m μ, a (some (.inr j), τ) m μ ≤ a (none, τ) m μ ∧ a (none, τ) (m + 1) μ ≤ a (some (.inr j), τ) m μ
-  importedHeightGapProof : ∀ m μ, (a (none, τ) m μ : ℝ) - a (some (.inr j), τ) m μ ≠ 0 →
+  scaledGapBounds : ∀ m μ, (a (none, τ) m μ : ℝ) - a (some (.inr j), τ) m μ ≠ 0 →
     g.β / sc.T ^ 2 ≤ betaScale2 * ((a (none, τ) m μ : ℝ) - a (some (.inr j), τ) m μ) ∧
     betaScale2 * ((a (none, τ) m μ : ℝ) - a (some (.inr j), τ) m μ) ≤ μ
   eq : ∀ τ', τ' ≠ τ → a (none, τ') = a (some (.inr j), τ')

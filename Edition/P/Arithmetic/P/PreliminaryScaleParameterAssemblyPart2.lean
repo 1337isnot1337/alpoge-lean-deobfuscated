@@ -83,7 +83,7 @@ theorem parameter_bounds_of_preconditions : primePowerTransvectionReduction := b
       hQPowLeTPow hρ hc.hCardBound4.2 (hEvalAtInt u) (height_nat_le hJ1 hu)
   have hπ' : 2 * 0 + 2 * ((Q ^ 122 : ℕ) : ℝ) * Real.exp (z γ - z α) ≤ 2 * J ^ (-1 / 2 : ℝ) := by
     have hx : z γ - z α ≤ -t ^ 2 := by
-      have := hc.importedHeightGapProof; change z γ + t ^ 2 ≤ z α at this; linarith
+      have := hc.widthGap; change z γ + t ^ 2 ≤ z α at this; linarith
     have := mul_exp_neg_sq_le hTLarge hJ1 hpb.2.2.2.2 hQPowLeT hx
     linarith
   refine ⟨fun u => F.eval2 ((u : ℤ), 1), fun u hu => ?_, ?_⟩

@@ -139,7 +139,7 @@ theorem exists_scaled_orthogonal_parameters {B : Type} [Fintype B] (j : B → �
         hBoxMeasHi := fun G hG hG' => hSigmaSqBound hG' (P.measurableSet_y_slice hG) (P.volume_y_slice hΔ.le hG) ?_
         tail := ?_
         hSNonneg := show 0 ≤ A * σ / (2 * n) by positivity
-        importedHeightGapProof := fun β => ?_
+        s_le_level_bound := fun β => ?_
         small := ?_ }
     · rintro ω ⟨hWitness, hx⟩ β
       have h₁ := hWitness β

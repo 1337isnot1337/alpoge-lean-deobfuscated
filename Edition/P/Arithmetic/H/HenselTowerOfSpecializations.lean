@@ -55,28 +55,28 @@ theorem eval_map_mem_and_val {K E : Type} [Field K] [Field E] [CharZero E] {k : 
   rw [e1, val_eq_map_of_mem z (SetLike.coe_mem _), val_eq_map_of_mem z hρ, aeval_def, eval₂_map, eval_map, Subtype.coe_eta,
     hom_eval₂, hφ]
 
-def importedLogarithmicSpecialBound {k : ℕ} (a : ℚ) : MvPolynomial (Fin (k + 1)) ℚ →+* MvPolynomial (Fin k) ℚ :=
+def specializeFirstVar {k : ℕ} (a : ℚ) : MvPolynomial (Fin (k + 1)) ℚ →+* MvPolynomial (Fin k) ℚ :=
   MvPolynomial.eval₂Hom MvPolynomial.C (Fin.cons (MvPolynomial.C a) MvPolynomial.X)
 
 private theorem constantCoeff_comp_shift {K : Type} [Field K] [CharZero K] {k : ℕ}
     (ψ : MvPolynomial (Fin k) ℚ →+* K) (a : ℚ) :
-    PowerSeries.constantCoeff.comp (shift ψ a) = ψ.comp (importedLogarithmicSpecialBound a) := by
+    PowerSeries.constantCoeff.comp (shift ψ a) = ψ.comp (specializeFirstVar a) := by
   refine MvPolynomial.ringHom_ext (fun q => ?_) (fun i => ?_)
-  · simp only [RingHom.comp_apply, shift_C, PowerSeries.constantCoeff_C, importedLogarithmicSpecialBound, MvPolynomial.eval₂Hom_C]
+  · simp only [RingHom.comp_apply, shift_C, PowerSeries.constantCoeff_C, specializeFirstVar, MvPolynomial.eval₂Hom_C]
     exact eq_ratCast (algebraMap ℚ K) q ▸ (eq_ratCast (ψ.comp MvPolynomial.C) q).symm
   · refine Fin.cases ?_ (fun j => ?_) i
     · simp only [RingHom.comp_apply, shift_X_zero, map_add, PowerSeries.constantCoeff_C, PowerSeries.constantCoeff_X,
-        add_zero, importedLogarithmicSpecialBound, MvPolynomial.eval₂Hom_X', Fin.cons_zero]
+        add_zero, specializeFirstVar, MvPolynomial.eval₂Hom_X', Fin.cons_zero]
       exact eq_ratCast (algebraMap ℚ K) _ ▸ (eq_ratCast (ψ.comp MvPolynomial.C) _).symm
-    · simp [importedLogarithmicSpecialBound]
+    · simp [specializeFirstVar]
 
 private theorem eval_comp_specializeFirst {k : ℕ} (t₀ : Fin (k + 1) → ℚ) :
-    (MvPolynomial.eval (t₀ ∘ Fin.succ)).comp (importedLogarithmicSpecialBound (t₀ 0)) = MvPolynomial.eval t₀ := by
+    (MvPolynomial.eval (t₀ ∘ Fin.succ)).comp (specializeFirstVar (t₀ 0)) = MvPolynomial.eval t₀ := by
   refine MvPolynomial.ringHom_ext (fun q => ?_) (fun i => ?_)
-  · simp [importedLogarithmicSpecialBound]
+  · simp [specializeFirstVar]
   · refine Fin.cases ?_ (fun j => ?_) i
-    · simp [importedLogarithmicSpecialBound]
-    · simp [importedLogarithmicSpecialBound]
+    · simp [specializeFirstVar]
+    · simp [specializeFirstVar]
 
 theorem expTower (E : Type) [Field E] [CharZero E] : ∀ (k : ℕ) (t₀ : Fin k → ℚ),
     ∃ (K : Type) (_ : Field K) (_ : CharZero K) (z : RationalPoint2 K E) (ψ : MvPolynomial (Fin k) ℚ →+* K),
@@ -102,9 +102,9 @@ theorem expTower (E : Type) [Field E] [CharZero E] : ∀ (k : ℕ) (t₀ : Fin k
     obtain ⟨z', hz', hlift⟩ := exists_laurent_series_extension z hz
     have hcs := constantCoeff_comp_shift ψ (t₀ 0)
     have hShift := eval_comp_specializeFirst t₀
-    have hcc : ∀ p, PowerSeries.constantCoeff (shift ψ (t₀ 0) p) = ψ (importedLogarithmicSpecialBound (t₀ 0) p) :=
+    have hcc : ∀ p, PowerSeries.constantCoeff (shift ψ (t₀ 0) p) = ψ (specializeFirstVar (t₀ 0) p) :=
       fun p => congrArg (fun f : MvPolynomial (Fin (k + 1)) ℚ →+* K => f p) hcs
-    have hEvalShift : ∀ p, MvPolynomial.eval (t₀ ∘ Fin.succ) (importedLogarithmicSpecialBound (t₀ 0) p) = MvPolynomial.eval t₀ p :=
+    have hEvalShift : ∀ p, MvPolynomial.eval (t₀ ∘ Fin.succ) (specializeFirstVar (t₀ 0) p) = MvPolynomial.eval t₀ p :=
       fun p => congrArg (fun f : MvPolynomial (Fin (k + 1)) ℚ →+* ℚ => f p) hShift
     have : CharZero (LaurentSeries K) :=
       charZero_of_injective_algebraMap (algebraMap K (LaurentSeries K)).injective
@@ -114,12 +114,12 @@ theorem expTower (E : Type) [Field E] [CharZero E] : ∀ (k : ℕ) (t₀ : Fin k
       refine ⟨(hlift _ hm).1, ?_⟩
       rw [RingHom.comp_apply, (hlift _ hm).2, hcc, (hψ _).2, hEvalShift]
     · intro Q alpha6 hQ h₀ h₁
-      have hMapEval : (Q.map (importedLogarithmicSpecialBound (t₀ 0))).map (MvPolynomial.eval (t₀ ∘ Fin.succ)) = Q.map (MvPolynomial.eval t₀) := by
+      have hMapEval : (Q.map (specializeFirstVar (t₀ 0))).map (MvPolynomial.eval (t₀ ∘ Fin.succ)) = Q.map (MvPolynomial.eval t₀) := by
         rw [map_map, hShift]
-      obtain ⟨ρ', hRhoPrime3, hRhoSpec, hRhoPrimeSpec⟩ := hLift (Q.map (importedLogarithmicSpecialBound (t₀ 0))) alpha6 (hQ.map _) (by rwa [hMapEval]) (by rwa [hMapEval])
-      have hf : (Q.map (shift ψ (t₀ 0))).map PowerSeries.constantCoeff = (Q.map (importedLogarithmicSpecialBound (t₀ 0))).map ψ := by
+      obtain ⟨ρ', hRhoPrime3, hRhoSpec, hRhoPrimeSpec⟩ := hLift (Q.map (specializeFirstVar (t₀ 0))) alpha6 (hQ.map _) (by rwa [hMapEval]) (by rwa [hMapEval])
+      have hf : (Q.map (shift ψ (t₀ 0))).map PowerSeries.constantCoeff = (Q.map (specializeFirstVar (t₀ 0))).map ψ := by
         rw [map_map, map_map, hcs]
-      have hd := eval_map_mem_and_val z ψ (t₀ ∘ Fin.succ) hψ (Q.map (importedLogarithmicSpecialBound (t₀ 0))).derivative hRhoPrime3
+      have hd := eval_map_mem_and_val z ψ (t₀ ∘ Fin.succ) hψ (Q.map (specializeFirstVar (t₀ 0))).derivative hRhoPrime3
       simp only [← derivative_map] at hd
       rw [hRhoPrimeSpec, hMapEval] at hd
       obtain ⟨a, ha, ha0⟩ := exists_powerSeries_root_of_simple (Q.map (shift ψ (t₀ 0))) (hQ.map _) ρ'

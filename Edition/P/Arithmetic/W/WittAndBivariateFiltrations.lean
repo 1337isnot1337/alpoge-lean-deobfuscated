@@ -63,7 +63,7 @@ private theorem eval_mem_of_mem_weightedPolynomial {w : ℕ} {a : ℤ} {b : ℕ}
   convert h1 using 2
   ring
 
-def importedPlaneHeightTheorem (d : ℕ) : RingBifiltration T[X][Y] := (Φ.Estimates6 d).Estimates6 (d * (d + 1))
+def bivariateFiltration (d : ℕ) : RingBifiltration T[X][Y] := (Φ.Estimates6 d).Estimates6 (d * (d + 1))
 
 def isBoundedBivariate (d : ℕ) (Q : T[X][Y]) : Prop :=
   Q.natDegree ≤ d ∧ ∀ j, (Q.coeff j).natDegree ≤ d ∧ ∀ i, (Q.coeff j).coeff i ∈ Φ.F d 0
@@ -85,20 +85,20 @@ private theorem isBoundedBivariate.coeff_mem_weightedPolynomial {Q : T[X][Y]} (h
   convert h1 using 2
   ring
 
-theorem isBoundedBivariate.mem_bivariateFiltration {Q : T[X][Y]} (h : Φ.isBoundedBivariate d Q) : Q ∈ (Φ.importedPlaneHeightTheorem d).F (d * (d + 1) ^ 2) 0 := by
+theorem isBoundedBivariate.mem_bivariateFiltration {Q : T[X][Y]} (h : Φ.isBoundedBivariate d Q) : Q ∈ (Φ.bivariateFiltration d).F (d * (d + 1) ^ 2) 0 := by
   have h1 := (Φ.Estimates6 d).mem_of_degree_and_coeff_bounds (d * (d + 1)) h.1 h.coeff_mem_weightedPolynomial
-  refine (Φ.importedPlaneHeightTheorem d).mem_of_le3 h1 (le_of_eq ?_) le_rfl
+  refine (Φ.bivariateFiltration d).mem_of_le3 h1 (le_of_eq ?_) le_rfl
   push_cast
   ring
 
-theorem derivative_mem_bivariateFiltration {a : ℤ} {b : ℕ} {Q : T[X][Y]} (h : Q ∈ (Φ.importedPlaneHeightTheorem d).F a b) :
-    derivative Q ∈ (Φ.importedPlaneHeightTheorem d).F a b := by
+theorem derivative_mem_bivariateFiltration {a : ℤ} {b : ℕ} {Q : T[X][Y]} (h : Q ∈ (Φ.bivariateFiltration d).F a b) :
+    derivative Q ∈ (Φ.bivariateFiltration d).F a b := by
   have h1 := (Φ.Estimates6 d).derivative_mem_weightedPolynomial h
   have h0 : (0 : ℤ) ≤ ((d * (d + 1) : ℕ) : ℤ) := by positivity
-  exact (Φ.importedPlaneHeightTheorem d).mem_of_le3 h1 (by omega) le_rfl
+  exact (Φ.bivariateFiltration d).mem_of_le3 h1 (by omega) le_rfl
 
 theorem isBoundedBivariate.modByMonic_mem_bivariateFiltration {G : T[X][Y]} (hG : Φ.isBoundedBivariate d G) (hm : G.Monic) {a : ℤ} {b : ℕ}
-    {Q : T[X][Y]} (h : Q ∈ (Φ.importedPlaneHeightTheorem d).F a b) : Q %ₘ G ∈ (Φ.importedPlaneHeightTheorem d).F a b :=
+    {Q : T[X][Y]} (h : Q ∈ (Φ.bivariateFiltration d).F a b) : Q %ₘ G ∈ (Φ.bivariateFiltration d).F a b :=
   (Φ.Estimates6 d).modByMonic_mem_filtration hm
     ((Φ.Estimates6 d).monic_mem_of_lower_coeff_bounds (d * (d + 1)) hm fun i _ => hG.coeff_mem_weightedPolynomial i) h
 
@@ -115,9 +115,9 @@ theorem isBoundedBivariate.reduceCoeffs2 {Q : (WittTwo p T)[X][Y]} (h : (Φ.Esti
   rw [ArithmeticCore.FrobeniusProjectiveFiltration.reduceCoeffs2, coeff_map, coe_mapRingHom]
   exact ⟨(natDegree_map_le).trans (h.2 j).1, fun i => by rw [coeff_map]; exact ((h.2 j).2 i).1⟩
 
-theorem secondCoeff_mem_filtration {a : ℤ} {Q : (WittTwo p T)[X][Y]} (h : Q ∈ ((Φ.Estimates7 p).importedPlaneHeightTheorem d).F a 0) :
-    secondCoordPolynomial Q ∈ (Φ.importedPlaneHeightTheorem d).F (p * a) 1 := by
-  set Ψ := (Φ.importedPlaneHeightTheorem d).Estimates7 p
+theorem secondCoeff_mem_filtration {a : ℤ} {Q : (WittTwo p T)[X][Y]} (h : Q ∈ ((Φ.Estimates7 p).bivariateFiltration d).F a 0) :
+    secondCoordPolynomial Q ∈ (Φ.bivariateFiltration d).F (p * a) 1 := by
+  set Ψ := (Φ.bivariateFiltration d).Estimates7 p
   have hMemZero : ∀ {a' : ℤ} {u : WittTwo p T}, u ∈ (Φ.Estimates7 p).F a' 0 →
       mapLattice ((C : T[X] →+* T[X][Y]).comp C) u ∈ Ψ.F a' 0 := fun hu =>
     ⟨by rw [firstCoeff_map]; exact (Φ.Estimates6 d).C_mem_weightedPolynomial _ (Φ.C_mem_weightedPolynomial d hu.1),
@@ -127,9 +127,9 @@ theorem secondCoeff_mem_filtration {a : ℤ} {Q : (WittTwo p T)[X][Y]} (h : Q �
     rw [mapWittCoeffs, coeff_map, coe_mapRingHom, coeff_map]
     exact hMemZero (h j i)
   have hx : (teichmuller2 (C X) : WittTwo p T[X][Y]) ∈ Ψ.F d 0 :=
-    (Φ.importedPlaneHeightTheorem d).teichmuller_mem_wittFiltration ((Φ.Estimates6 d).C_mem_weightedPolynomial _ (Φ.X_mem_weightedPolynomial d))
+    (Φ.bivariateFiltration d).teichmuller_mem_wittFiltration ((Φ.Estimates6 d).C_mem_weightedPolynomial _ (Φ.X_mem_weightedPolynomial d))
   have hy : (teichmuller2 Y : WittTwo p T[X][Y]) ∈ Ψ.F (d * (d + 1) : ℕ) 0 :=
-    (Φ.importedPlaneHeightTheorem d).teichmuller_mem_wittFiltration ((Φ.Estimates6 d).X_mem_weightedPolynomial _)
+    (Φ.bivariateFiltration d).teichmuller_mem_wittFiltration ((Φ.Estimates6 d).X_mem_weightedPolynomial _)
   exact (Ψ.eval_mem_of_mem_weightedPolynomial ((Ψ.Estimates6 d).eval_mem_of_mem_weightedPolynomial hQ (Ψ.C_mem_weightedPolynomial d hy)) hx).2
 
 end RingBifiltration

@@ -19,7 +19,7 @@ open scoped Polynomial.Bivariate
 namespace ArithmeticCore.FrobeniusProjectiveFiltration
 
 theorem iterated_critical_resultant_size_le {F : Type} [Field F] [NumberField F] {J : ℝ} {G : ℕ → ℕ} (hG : Good G) {b n r : ℕ}
-    (hn : n ≤ b) (hr : r ≤ b) {E : F[X][Y]} (hE : (scaledHeightSize F J).importedPlaneHeightTheorem.size E ≤ b) :
+    (hn : n ≤ b) (hr : r ≤ b) {E : F[X][Y]} (hE : (scaledHeightSize F J).bivariatePolySize.size E ≤ b) :
     (scaledHeightSize F J).doubleCoverPoly.size (iteratedCriticalPolynomial r (padMonic r (derivativeResultant2 n E))) ≤ jump2^[2] G b ∧
       ∀ a, (scaledHeightSize F J).size (iteratedCriticalValues r (padMonic r (derivativeResultant2 n E)) a) ≤ jump2^[2] G b := by
   have hd : (scaledHeightSize F J).doubleCoverPoly.size (derivativeResultant2 n E) ≤ G^[9] b :=

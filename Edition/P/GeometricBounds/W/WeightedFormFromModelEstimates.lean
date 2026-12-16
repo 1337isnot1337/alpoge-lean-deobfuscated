@@ -99,7 +99,7 @@ private lemma is_form_map6 {R R' : Type} [CommRing R] [CommRing R'] {g : ℕ} {C
   show ρ (C.c j w) = 0
   rw [h.2.1 j w hw, map_zero]
 
-private lemma projective_level_bound_pos {Q : System} (hQ : Q.BoxEstimates) (c : ℕ) : 0 < Q.importedProjectiveLevelBound c :=
+private lemma projective_level_bound_pos {Q : System} (hQ : Q.BoxEstimates) (c : ℕ) : 0 < Q.valuationExponent c :=
   Nat.mul_pos hQ.weights.1 (Nat.factorial_pos _)
 
 private lemma is_unit_small_subalgebra {K : Type} [Field K] [CharZero K] (R : Subalgebra ℚ K) (g : ℕ) : IsUnit (small g : R) := by
@@ -246,7 +246,7 @@ theorem bound_of_auxiliary_and_pullback_vanishing : BoundOfAuxiliaryAndPullbackV
   obtain ⟨R, x', len, w, hRData, hx', hCoordSpec, hFourth⟩ := hReindex Q K L c x hQ hx hsplit hc
   obtain ⟨C, hCf, hCSpec13⟩ := exists_form_with_coordinates hCellData hg hD x hx R x' hx'
   have hm := projective_level_bound_pos hQ c
-  let P : RepresentsUpperLevels K := ⟨len, fun i l => (w i l : K), Q.importedProjectiveLevelBound c⟩
+  let P : RepresentsUpperLevels K := ⟨len, fun i l => (w i l : K), Q.valuationExponent c⟩
   have hRK := hCoordSpec K R.val.toRingHom
   have hNonzero : ∀ i, ∃ l, P.w i l ≠ 0 := fun i => by
     obtain ⟨l, hl⟩ := hRK.2.1 i
@@ -281,12 +281,12 @@ theorem bound_of_auxiliary_and_pullback_vanishing : BoundOfAuxiliaryAndPullbackV
   have hRegular : ∀ a : R, U.IsRegularFunction fun φ => restrictRingHom hle φ a := fun a => by
     rw [hValEq14]; exact hU.hData27 _ (hle a.2)
   have : Algebra.FiniteType ℚ R := (Subalgebra.fg_iff_finiteType R).1 ⟨G, hG⟩
-  have hAuxApp := hAux g S₀ Q co cell hg hD R C len (Q.importedProjectiveLevelBound c) n w (ComplexPoint R') U (restrictRingHom hle) hCf hm
+  have hAuxApp := hAux g S₀ Q co cell hg hD R C len (Q.valuationExponent c) n w (ComplexPoint R') U (restrictRingHom hle) hCf hm
     (hCSpec13 ▸ hCoordSpec) hU.regular8.1 hRegular
   have hwt : ∀ i, lossWeight (restrictRingHom hle) (w i) = P.logNormSq i := fun i => funext fun φ => by
     simp only [lossWeight, RepresentsUpperLevels.logNormSq, restrict_ring_hom_apply]
     rfl
-  have hψ : ((Q.importedProjectiveLevelBound c : ℝ)⁻¹ • (lossWeight (restrictRingHom hle) (w 0) - lossWeight (restrictRingHom hle) (w 1))) = P.ψ := by
+  have hψ : ((Q.valuationExponent c : ℝ)⁻¹ • (lossWeight (restrictRingHom hle) (w 0) - lossWeight (restrictRingHom hle) (w 1))) = P.ψ := by
     rw [hwt, hwt]; rfl
   have hθ : lossWeight (restrictRingHom hle) (w 2) - lossWeight (restrictRingHom hle) (w 3) = P.θ := by
     rw [hwt, hwt]; rfl

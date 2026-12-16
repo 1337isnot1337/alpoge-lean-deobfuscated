@@ -321,7 +321,7 @@ private theorem ThetaJetTransformation.bounded_fourier_weighted_jet_entry (hM : 
       c * thetaJetWeight r.isRight x t = p v) :
     HasBoundedFourierExpansion {ξ | IsPeriodMatrix (thetaPointOfCoords M ξ).1} (A + 2 * g) fun ξ =>
       (if r.isRight then fourierMonomial (thetaCoordinateShiftExponent g M) ξ else 1) *
-        (c * s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) r t) := by
+        (c * s.transformedJetRow (thetaPointOfCoords M ξ) r t) := by
   have h1 : IsOfFinOrder (s.phase r) :=
     isOfFinOrder_iff_pow_eq_one.2 ⟨_, by positivity, s.phasePow r⟩
   have h2 (b : BoundedCoordinatePair (Fin g) M) : IsOfFinOrder (characteristicPhase4 b) :=
@@ -331,7 +331,7 @@ private theorem ThetaJetTransformation.bounded_fourier_weighted_jet_entry (hM : 
     refine (((bounded_fourier_weighted_theta_sum false (s.left b) t hp hw).root_of_unity_mul (h2 (s.left b))).root_of_unity_mul
       h1).congr
       fun ξ hξ => ?_
-    simp only [importedIteratedJumpAckermannBound, Sum.map_inl, thetaJetEntry_inl hξ, Pi.smul_apply, smul_eq_mul, Sum.isRight_inl,
+    simp only [transformedJetRow, Sum.map_inl, thetaJetEntry_inl hξ, Pi.smul_apply, smul_eq_mul, Sum.isRight_inl,
       Bool.false_eq_true,
       ite_false]
     ring
@@ -339,14 +339,14 @@ private theorem ThetaJetTransformation.bounded_fourier_weighted_jet_entry (hM : 
     refine (((bounded_fourier_weighted_theta_sum true (s.right b) t hp hw).root_of_unity_mul (h2 (s.right b))).root_of_unity_mul
       h1).congr
       fun ξ hξ => ?_
-    simp only [importedIteratedJumpAckermannBound, Sum.map_inr, thetaJetEntry_inr hξ, Pi.smul_apply, smul_eq_mul, Sum.isRight_inr,
+    simp only [transformedJetRow, Sum.map_inr, thetaJetEntry_inr hξ, Pi.smul_apply, smul_eq_mul, Sum.isRight_inr,
       ite_true]
     ring
 
 theorem ThetaJetTransformation.hasBoundedFourierExpansion_jet (hM : M ≠ 0) (s : ThetaJetTransformation g M)
     (r : ThetaRowIndex g M) (e : Bool) :
     HasBoundedFourierExpansion {ξ | IsPeriodMatrix (thetaPointOfCoords M ξ).1} (2 * g) fun ξ =>
-      (if r.isRight then fourierMonomial (thetaCoordinateShiftExponent g M) ξ else 1) * s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) r
+      (if r.isRight then fourierMonomial (thetaCoordinateShiftExponent g M) ξ else 1) * s.transformedJetRow (thetaPointOfCoords M ξ) r
         (.inl (.inl e)) := by
   have key := s.bounded_fourier_weighted_jet_entry hM r (.inl (.inl e)) (c := 1) (A := 0) (p := fun _ =>
     if e = r.isRight then 1 else 0)
@@ -358,7 +358,7 @@ private theorem ThetaJetTransformation.bounded_fourier_scaled_jet_entry (hM : M 
     (t : ThetaColumnIndex g) :
       HasBoundedFourierExpansion {ξ | IsPeriodMatrix (thetaPointOfCoords M ξ).1} (M ^ 2 + M + 2 + 2 * g) fun ξ =>
       (if r.isRight then fourierMonomial (thetaCoordinateShiftExponent g M) ξ else 1) *
-        (M ^ 2 * s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) r t) := by
+        (M ^ 2 * s.transformedJetRow (thetaPointOfCoords M ξ) r t) := by
   rcases t with (e | j) | q
   · refine (s.bounded_fourier_weighted_jet_entry hM r _ (A := M ^ 2) (p := fun _ => if e = r.isRight then M ^ 2 else 0)
       (fun _ n _ => ?_) fun _ _ _ => by simp [thetaJetWeight]).mono (by omega)
@@ -394,16 +394,16 @@ theorem ThetaJetTransformation.bounded_fourier_scaled_det_fourth (hM : M ≠ 0) 
       fourierMonomial (thetaCoordinateShiftExponent g M) ξ ^ (4 * (Finset.univ.filter fun i =>
         (f i).isRight).card) *
         ((M ^ (8 * Fintype.card ι) : ℕ) * (of fun i j =>
-          s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) (f i) (u j)).det ^ 4) := by
+          s.transformedJetRow (thetaPointOfCoords M ξ) (f i) (u j)).det ^ 4) := by
   have hDet := HasBoundedFourierExpansion.det (F := fun ξ => of fun i j =>
     (if (f i).isRight then fourierMonomial (thetaCoordinateShiftExponent g M) ξ
-    else 1) * (M ^ 2 * s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) (f i) (u j))) fun i j =>
+    else 1) * (M ^ 2 * s.transformedJetRow (thetaPointOfCoords M ξ) (f i) (u j))) fun i j =>
       s.bounded_fourier_scaled_jet_entry hM (f i) (u j)
   refine (hDet.pow 4).congr fun ξ _ => ?_
-  have e : (of fun i j => (M : ℂ) ^ 2 * s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) (f i) (u j)) =
-      (M : ℂ) ^ 2 • of fun i j => s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) (f i) (u j) := rfl
+  have e : (of fun i j => (M : ℂ) ^ 2 * s.transformedJetRow (thetaPointOfCoords M ξ) (f i) (u j)) =
+      (M : ℂ) ^ 2 • of fun i j => s.transformedJetRow (thetaPointOfCoords M ξ) (f i) (u j) := rfl
   refine (congrArg (· ^ 4) (det_mul_column _ (of fun i j =>
-    (M : ℂ) ^ 2 * s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) (f i) (u j)))).trans ?_
+    (M : ℂ) ^ 2 * s.transformedJetRow (thetaPointOfCoords M ξ) (f i) (u j)))).trans ?_
   rw [e, det_smul, Finset.prod_ite, Finset.prod_const_one, Finset.prod_const]
   push_cast
   ring

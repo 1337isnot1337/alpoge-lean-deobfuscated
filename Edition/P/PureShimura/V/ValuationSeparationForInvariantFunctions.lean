@@ -77,7 +77,7 @@ theorem scale2 (binaryEncode : totalVGram) (a : f ∈ T.perm_apply_eq_of_fixes_t
   simp only [map_mul, map_pow, map_natCast, div_pow, pow_mul]; field_simp
 theorem point2 (k : m.CoordinateFamily V y) (u : V.valuation (T.ev y e) = 1) (l : γ ∈ m.Γ) (n : γ ∉ A) : V.valuation (T.ev y (T.ρ γ e)) < 1 := by
   rw [← valuation_mul_of_valuation_eq_one u, ← map_mul]
-  refine empty2 G S.hModel14 (mul_mem (importedConstantZero S.mem) (rho_mem_B_bot l S.mem)) (fun a b => ?_) k
+  refine empty2 G S.hModel14 (mul_mem (mem_B_bot S.mem) (rho_mem_B_bot l S.mem)) (fun a b => ?_) k
   rw [map_mul, map_mul, ← rho_mul_apply]
   by_cases c : a ∈ A
   exacts [valuation_mul_lt_one_right (mem_of_integral3 S.hModel14 (rho_mem_B_bot b S.mem)) (S.off _ (mul_mem b l) fun z => n ((A.mul_mem_cancel_left c).1 z)),

@@ -136,7 +136,7 @@ theorem cast_pair_mem_graph (n : ℕ+) (f : Matrix κ ι ℤ) (v : ι → ℤ) :
   ext i
   simp [mulVec, dotProduct]
 
-theorem importedProjectiveLevelBound (L : LatticeRepresentationData Γ ι) (L' : LatticeRepresentationData Γ κ) (X : ℕ) (sat : IsSaturated2 (Hom L L' ⊤))
+theorem exists_bounded_intertwiner_lift (L : LatticeRepresentationData Γ ι) (L' : LatticeRepresentationData Γ κ) (X : ℕ) (sat : IsSaturated2 (Hom L L' ⊤))
     (nd : ∀ y ∈ Hom (L.sum2 L') (L.sum2 L') ⊤, (∀ z ∈ Hom (L.sum2 L') (L.sum2 L') ⊤, (y * z).trace = 0) → y = 0)
     (hApprox56 : LevelFourRigidity (L.sum2 L') ⊤ X) (n : ℕ+) (f : Matrix κ ι ℤ) (hf : f ∈ modularHomSubgroup L L' n) :
     ∃ N, 0 < N ∧ N ≤ X ∧ ∃ c, N • f - (n : ℕ) • c ∈ Hom L L' ⊤ := by
@@ -210,7 +210,7 @@ theorem TorsionPoints2.P.hom_lifting_from_sum_of_adjoints (hDataZ : TorsionPoint
   intro Γ ι κ _ _ _ _ _ L L' χ X ⟨E, hE⟩ ⟨E', hEPrime⟩ hApprox56
   have I := hI Γ ι κ L L'
   obtain ⟨N, p, l, k⟩ := exists_uniform_multiplier_of_lifts (TorsionPoints2.Hom L L' ⊤) (I.1 ⊤) (modularHomSubgroup L L') (lift hDataZ L L') X
-    (importedProjectiveLevelBound L L' X (I.1 ⊤) (hA _ _ (L.sum2 L') χ _ ⊤ (I.2.2.2.2 χ E E' hE hEPrime)).2 hApprox56)
+    (exists_bounded_intertwiner_lift L L' X (I.1 ⊤) (hA _ _ (L.sum2 L') χ _ ⊤ (I.2.2.2.2 χ E E' hE hEPrime)).2 hApprox56)
   refine ⟨N, p, l, fun n φ h => ?_⟩
   have e : TorsionPoints2.intMatrixCast4 (ZMod n) (φ.map fun x => (x.val : ℤ)) = φ := by ext; simp
   obtain ⟨c, hc⟩ := k n (φ.map fun x => (x.val : ℤ)) fun s => by rw [e]; exact h s

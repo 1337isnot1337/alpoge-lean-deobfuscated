@@ -183,10 +183,10 @@ private theorem exists_independent_test_family {F : Type} [Field F] [CharZero F]
     (hS : S.card ≤ g) (hBoundedS : ∀ s ∈ S, Bounded2 g s)
     (hy : ∀ k, 𝒢.weightedSimplex X L (y k) ∧ ∃ c : ℚ, 𝒢.z.val (y k) = c)
     (hValEq14 : ∀ s ∈ S, MvPolynomial.aeval y s ≠ 0 → 𝒢.z.val (MvPolynomial.aeval y s) ≠ 0)
-    (hli : LinearIndependent F (𝒢.importedIteratedJumpAckermannBound u y).row) :
+    (hli : LinearIndependent F (𝒢.derivationEvalMatrix u y).row) :
     ∃ (N : ℕ) (τ : Fin N → MvPolynomial γ ℤ), (∀ l, Bounded2 g (τ l)) ∧
       𝒢.NonexceptionalSUnitValuationBound (2 * g) X (L + endpointCutWeight a' 1) (fun l => MvPolynomial.aeval y (τ l)) ∧
-      LinearIndependent F (𝒢.importedIteratedJumpAckermannBound u fun l => MvPolynomial.aeval y (τ l)).row ∧
+      LinearIndependent F (𝒢.derivationEvalMatrix u fun l => MvPolynomial.aeval y (τ l)).row ∧
       (∀ s ∈ S, MvPolynomial.aeval y s ≠ 0 → ∃ l, τ l = s) ∧
       ∀ k, ∃ l, ∃ m : ℤ, MvPolynomial.aeval y (τ l) = y k + m := by
   classical
@@ -225,7 +225,7 @@ private theorem exists_independent_test_family {F : Type} [Field F] [CharZero F]
     have h := congrFun hc (T.equivFin ⟨_, hshift k⟩)
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
       Pi.zero_apply] at h ⊢
-    simpa [Germ.importedIteratedJumpAckermannBound, Matrix.row, map_intCast] using h
+    simpa [Germ.derivationEvalMatrix, Matrix.row, map_intCast] using h
   · intro s hs hNonzero
     exact ⟨T.equivFin ⟨s, Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨hs, hNonzero⟩)⟩, by simp⟩
   · intro k

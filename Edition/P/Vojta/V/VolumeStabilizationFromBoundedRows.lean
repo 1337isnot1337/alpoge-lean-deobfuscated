@@ -46,7 +46,7 @@ theorem place_norm_det_mul_local_volume_le (slot_optional_label_card_le : Produc
     (hmul : ∀ f ∈ Φ, ∀ c, 𝒮.𝔸.val i ((e *ᵥ X.logDerivVector v f) c) =
       ∑ a, 𝒮.𝔸.val i (e c a) * 𝒮.𝔸.val i (X.logDerivVector v f a))
     (hRowBound5 : ∀ f ∈ Φ, X.admissibleTermAssignment i w f → ∀ c, placeNorm w (𝒮.𝔸.val i ((e *ᵥ X.logDerivVector v f) c)) ≤ bound 𝒮 (-μ) i w) :
-    placeNorm w (𝒮.𝔸.val i e.det) * determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X v) i w) ≤
+    placeNorm w (𝒮.𝔸.val i e.det) * determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ (logDerivFamily X v) i w) ≤
       archimedeanFactor2 (stageFactor w) (r.factorial : ℝ) * bound 𝒮 (-μ) i w ^ r * 1 := by
   have hw : ∀ x, placeNorm w x = stageFactor w x := fun x => (slot_optional_label_card_le.1 w x).symm
   have hB0 := bound_nonneg3 𝒮 (-μ) i w
@@ -55,22 +55,22 @@ theorem place_norm_det_mul_local_volume_le (slot_optional_label_card_le : Produc
   rw [mul_one, hDet26, hw, determinantValue, Real.mul_iSup_of_nonneg ((stageFactor w).nonneg _)]
   refine Real.iSup_le (fun f => ?_) hR
   by_cases imported_bound_spec : ∀ b, X.admissibleTermAssignment i w (f b).1
-  · have hM : (Matrix.of fun b a => importedIteratedJumpAckermannBound X Φ (logDerivFamily X v) i w (f b) a) * (e.map (𝒮.𝔸.val i)).transpose =
+  · have hM : (Matrix.of fun b a => admissiblePlaceMatrix X Φ (logDerivFamily X v) i w (f b) a) * (e.map (𝒮.𝔸.val i)).transpose =
         Matrix.of fun b c => 𝒮.𝔸.val i ((e *ᵥ X.logDerivVector v (f b).1) c) := by
       ext b c
-      simp only [Matrix.mul_apply, Matrix.of_apply, Matrix.transpose_apply, Matrix.map_apply, importedIteratedJumpAckermannBound,
+      simp only [Matrix.mul_apply, Matrix.of_apply, Matrix.transpose_apply, Matrix.map_apply, admissiblePlaceMatrix,
         imported_bound_spec b, ↓reduceIte]
       rw [hmul _ (f b).2 c]
       exact Finset.sum_congr rfl fun a _ => mul_comm _ _
-    rw [← map_mul, show (e.map (𝒮.𝔸.val i)).det * (Matrix.of fun b a => importedIteratedJumpAckermannBound X Φ (logDerivFamily X v) i w (f b) a).det =
-        ((Matrix.of fun b a => importedIteratedJumpAckermannBound X Φ (logDerivFamily X v) i w (f b) a) * (e.map (𝒮.𝔸.val i)).transpose).det by
+    rw [← map_mul, show (e.map (𝒮.𝔸.val i)).det * (Matrix.of fun b a => admissiblePlaceMatrix X Φ (logDerivFamily X v) i w (f b) a).det =
+        ((Matrix.of fun b a => admissiblePlaceMatrix X Φ (logDerivFamily X v) i w (f b) a) * (e.map (𝒮.𝔸.val i)).transpose).det by
       rw [Matrix.det_mul, Matrix.det_transpose, mul_comm], hM]
     refine det_le_component_entropy_factorial_mul_pow (stageFactor w) _ fun b c => ?_
     rw [Matrix.of_apply, ← hw]
     exact hRowBound5 _ (f b).2 (imported_bound_spec b) c
   · obtain ⟨b, hb⟩ := not_forall.1 imported_bound_spec
-    have hz : (Matrix.of fun b a => importedIteratedJumpAckermannBound X Φ (logDerivFamily X v) i w (f b) a).det = 0 :=
-      Matrix.det_eq_zero_of_row_eq_zero b fun a => by simp [importedIteratedJumpAckermannBound, hb]
+    have hz : (Matrix.of fun b a => admissiblePlaceMatrix X Φ (logDerivFamily X v) i w (f b) a).det = 0 :=
+      Matrix.det_eq_zero_of_row_eq_zero b fun a => by simp [admissiblePlaceMatrix, hb]
     rw [hz, map_zero, mul_zero]
     exact hR
 
@@ -89,7 +89,7 @@ theorem volume_le_image_dim_log_add_cost (values : PlaceResidueProperties) (slot
     exact Finset.sum_congr rfl fun a _ => h2 a
   have hEventAll := Filter.eventually_all.2 hRowBound5
   have key : X.volume3 Φ (X.logDerivVector v) + (r : ℝ) * (-μ) ≤ 0 := by
-    refine sum 𝒮 (fun i w => determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X v) i w)) (fun _ _ => 1)
+    refine sum 𝒮 (fun i w => determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ (logDerivFamily X v) i w)) (fun _ _ => 1)
       (X.volume3 Φ (X.logDerivVector v)) 0 (-μ) (r.factorial : ℝ) r e.det he ?_ hlim ?_
     · filter_upwards [hBdd, hmul, hEventAll, hDet26 (Fin r) e] with i hg hm hs hd
       refine ⟨hg.2, by simp, fun w => ⟨hg.1 w, one_pos, ?_⟩⟩

@@ -13,7 +13,7 @@ def LatticeRealizationOfStageHypotheses : Prop := ∀ (F : Type) [Field F] [Numb
     CoordinateModels.InfiniteDepthScaling)
     (m : ℕ) (J : ℝ),
   E.LiftedConstraints.satisfiesStageHypotheses T s m → hasAtMostOnePlacement T →
-      importedProjectiveLevelBound (projectiveExponent T.n) (stageCoefficient T.n m) F ≤ J →
+      fieldErrorTerm (projectiveExponent T.n) (stageCoefficient T.n m) F ≤ J →
     PrimeApproximationForRuleSystem F T s m (stageCoefficient T.n m) J
 
 end ArithmeticCore.NumberFields.ExplicitAbc

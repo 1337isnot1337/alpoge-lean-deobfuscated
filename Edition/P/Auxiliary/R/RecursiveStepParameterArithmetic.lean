@@ -62,7 +62,7 @@ lemma stageConst_bounds {μ X k k' : ℕ} (hMuPos2 : 0 < μ) (hK6 : 0 < k') (h1 
     Nat.mul_le_mul_right k' hX, Nat.mul_le_mul_left c (hMuLeMulKPrime.trans h1)]
 
 set_option maxHeartbeats 1000000 in
-lemma importedProjectiveLevelBound (H : HasThreeStepBoxReduction x c c₂ C) (H' : HasIteratedBoxBound x C C') (E : FrameSetup V Frame2 x C T h i₀ i₁ v₀ K n)
+lemma recursiveStep_of_box_reductions (H : HasThreeStepBoxReduction x c c₂ C) (H' : HasIteratedBoxBound x C C') (E : FrameSetup V Frame2 x C T h i₀ i₁ v₀ K n)
     (c1 : 1 ≤ c) (hcLe2 : c ≤ x) (xC : x ≤ C) (hBranch5 : 1 ≤ c₂) {r μ l w₀ Λ κ k₀ W₀ v₁ : ℕ} (hLowerPos : 0 < r)
     (hMuPos2 : 0 < μ) (hX : (4 * widthFactor C + 2) * μ ≤ x ^ r) (hl : Nat.log 2 T + 3 ≤ l) (hn : n ∣ w₀)
     (hw₀ : C' * (7 * T) ^ 5 ≤ w₀) (hT₀ : T ≤ w₀) (hΛ : size2 (x ^ l * w₀ * (x ^ r * (widthFactor C * T))) ≤ Λ)

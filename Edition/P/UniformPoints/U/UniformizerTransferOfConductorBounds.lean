@@ -28,7 +28,7 @@ theorem isDiscreteValuationRing_iff_uniformizer (d : IsDiscreteValuationRing O) 
   · simp [n]
   obtain ⟨e, r⟩ := h a n ((O.valuation_le_one_iff a).1 q.le)
   exact r.trans_le (pow_le_of_le_one zero_le l.le fun z => q.ne (by rw [r, z, pow_zero]))
-theorem importedHeightGapProof (u : IsValuationUniformizer O π) {a b : K} (h : O.valuation a < O.valuation b) : O.valuation a ≤ O.valuation (π * b) := by
+theorem valuation_le_uniformizer_mul_of_lt (u : IsValuationUniformizer O π) {a b : K} (h : O.valuation a < O.valuation b) : O.valuation a ≤ O.valuation (π * b) := by
   have p := zero_le.trans_lt h
   have := u.2.2 (a / b) (by rwa [map_div₀, div_lt_one₀ p])
   rwa [map_div₀, div_le_iff₀ p, ← map_mul] at this
@@ -119,7 +119,7 @@ theorem transfer_uniformizer_bound_of_failure (hRightU : IsDiscreteValuationRing
   · exact up left_supplement_of_base coordinate_bound_of_frame dvr_of_transcendence_center hLocalJacobian f f' φ jacobianDet_map3 hRightO2 un hRightU (by simp) (ceil_div_le_self2 _ _) h
   obtain ⟨u, q⟩ := (size2 left_supplement_of_base coordinate_bound_of_frame dvr_of_transcendence_center hLocalJacobian f hRightU u0 m0 (ceil_div_le_self2 _ _) g).1 (h π u0)
   obtain ⟨y, p⟩ := (size2 left_supplement_of_base coordinate_bound_of_frame dvr_of_transcendence_center hLocalJacobian f' hRightO2 un hWPos13 (ceil_div_le_self2 _ _) _).1 hb
-  have n := importedHeightGapProof u0 (not_le.1 fun a => nb ((size2 left_supplement_of_base coordinate_bound_of_frame dvr_of_transcendence_center hLocalJacobian f hRightU u0 hWPos13 (ceil_div_le_self2 _ _) b).2 ⟨u, a⟩))
+  have n := valuation_le_uniformizer_mul_of_lt u0 (not_le.1 fun a => nb ((size2 left_supplement_of_base coordinate_bound_of_frame dvr_of_transcendence_center hLocalJacobian f hRightU u0 hWPos13 (ceil_div_le_self2 _ _) b).2 ⟨u, a⟩))
   obtain ⟨c, hc⟩ := Nat.exists_eq_succ_of_ne_zero fun a : w ⌈/⌉ r = 0 => hWPos13.not_ge ((ceilDiv_le_iff_le_mul hRPos33).1 a.le)
   obtain ⟨hDvr2, u', tensorPow⟩ := isDiscreteValuationRing_iff_uniformizer hRightO2.1
   obtain ⟨e, he⟩ := tensorPow (φ π) ((map_ne_zero φ).2 u0.1) (((U.comap φ).valuation_le_one_iff π).1 u0.2.1.le)
@@ -130,7 +130,7 @@ theorem transfer_uniformizer_bound_of_failure (hRightU : IsDiscreteValuationRing
   simp only [map_mul, map_pow, he, uniformizer_valuation_eq u' un, hc] at q n p ⊢
   rcases lt_or_ge (U.valuation (φ (map_log_jacobian_det D u / ∏ i, u i))) (U.valuation (map_log_jacobian_det D' y / ∏ i, y i)) with l | l
   · refine ⟨y, q.trans ((mul_le_of_le_one_left' (pow_le_one' (pow_le_one' un.2.1.le _) _)).trans
-      ((pow_le_pow_left' (importedHeightGapProof un l) m).trans ?_))⟩
+      ((pow_le_pow_left' (valuation_le_uniformizer_mul_of_lt un l) m).trans ?_))⟩
     rw [map_mul, mul_pow]
     exact mul_le_mul_left (pow_le_pow_right_of_le_one' un.2.1.le (ceil_div_le_self2 _ _)) _
   refine ⟨φ ∘ u, q.trans ?_⟩

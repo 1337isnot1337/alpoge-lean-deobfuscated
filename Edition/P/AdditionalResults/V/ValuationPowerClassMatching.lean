@@ -119,7 +119,7 @@ theorem valuation_mul_pow_lt_iff {L Γ : Type} [Field L] [Algebra k L] [LinearOr
   exact ⟨mul_lt_mul_iff_right2 h0, mul_lt_mul_iff_right2 h0⟩
 
 theorem similar_aeval_of_cuts {y : K} {y' : K'} (s : SamePowerClass y y') (hNonzero44 : y ≠ 0) {n : ℕ}
-    (importedHeightGapProof : ∀ m, m ≠ 0 → m < n → ∀ c, v (y ^ m) ≠ v (ι c))
+    (hPowValNe : ∀ m, m ≠ 0 → m < n → ∀ c, v (y ^ m) ≠ v (ι c))
     (cut : ∀ m, m ≠ 0 → ∀ c, (v (ι c) < v (y ^ m) → v' (ι' c) < v' (y' ^ m)) ∧
       (v (y ^ m) < v (ι c) → v' (y' ^ m) < v' (ι' c))) {g : k[X]} (hg : g.natDegree < n) :
     SamePowerClass (aeval y g) (aeval y' g) := by
@@ -134,11 +134,11 @@ theorem similar_aeval_of_cuts {y : K} {y' : K'} (s : SamePowerClass y y') (hNonz
     · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le l.le
       rw [ne_iff_lt_or_gt, (valuation_mul_pow_lt_iff v hNonzero44 c hd i m).1, (valuation_mul_pow_lt_iff v hNonzero44 c hd i m).2,
         (valuation_mul_pow_lt_iff v' hNotMem c hd i m).1]
-      exact ⟨(importedHeightGapProof m (by omega) (by omega) _).symm.lt_or_gt, (cut m (by omega) _).1⟩
+      exact ⟨(hPowValNe m (by omega) (by omega) _).symm.lt_or_gt, (cut m (by omega) _).1⟩
     · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le l.le
       rw [ne_iff_lt_or_gt, (valuation_mul_pow_lt_iff v hNonzero44 d hc j m).1, (valuation_mul_pow_lt_iff v hNonzero44 d hc j m).2,
         (valuation_mul_pow_lt_iff v' hNotMem d hc j m).2]
-      exact ⟨(importedHeightGapProof m (by omega) (by omega) _).lt_or_gt, (cut m (by omega) _).2⟩
+      exact ⟨(hPowValNe m (by omega) (by omega) _).lt_or_gt, (cut m (by omega) _).2⟩
   obtain ⟨i, hi, hm⟩ := g.support.exists_max_image (fun i => v (ι (g.coeff i) * y ^ i))
     (support_nonempty.2 hgNe7)
   have lt : ∀ j ∈ g.support, j < n := fun j hj => (le_natDegree_of_mem_supp j hj).trans_lt hg
@@ -176,7 +176,7 @@ theorem exists_valuation_eq_of_pow {y : K} (hy : ∃ n, n ≠ 0 ∧ ∃ c, v (y 
   rcases eq_or_ne y 0 with rfl | hNonzero44
   · exact ⟨0, by simp⟩
   obtain ⟨hn, c, hc⟩ := Nat.find_spec hy
-  have importedHeightGapProof : ∀ m, m ≠ 0 → m < Nat.find hy → ∀ c, v (y ^ m) ≠ v (ι c) :=
+  have hPowValNe : ∀ m, m ≠ 0 → m < Nat.find hy → ∀ c, v (y ^ m) ≠ v (ι c) :=
     fun m m0 hm c e => Nat.find_min hy hm ⟨m0, c, e⟩
   generalize Nat.find hy = n at *
   have h0 := (v).ne_zero_iff.2 (pow_ne_zero n hNonzero44)
@@ -215,7 +215,7 @@ theorem exists_valuation_eq_of_pow {y : K} (hy : ∃ n, n ≠ 0 ∧ ∃ c, v (y 
   obtain ⟨c, hc⟩ := hmax z z' ⟨_, hm.ne_zero, r1⟩ fun g => by
     rw [← aeval_modByMonic_eq_self_of_root (p := g) r1, ← aeval_modByMonic_eq_self_of_root (p := g) r2]
     refine similar_aeval_of_cuts h h' hs s z0 (n := n) (fun m a b c => by
-      rw [map_pow, hz, ← map_pow]; exact importedHeightGapProof m a b c) (fun m _ c => ?_) ?_
+      rw [map_pow, hz, ← map_pow]; exact hPowValNe m a b c) (fun m _ c => ?_) ?_
     · rw [← pow_lt_pow_iff hn, ← pow_lt_pow_iff hn (a := z ^ m), ← pow_lt_pow_iff hn (a := ι' c), ← pow_lt_pow_iff hn (a := z' ^ m),
         pow_right_comm, pow_right_comm z', hd, hzMem15]
       simp only [← map_pow (algebraMap k _), valuation_lt_iff h h' hs, imp_self, and_self]

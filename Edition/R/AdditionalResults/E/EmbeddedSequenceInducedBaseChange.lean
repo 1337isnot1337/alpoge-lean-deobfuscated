@@ -173,7 +173,7 @@ private theorem skipped_center_comap_eq_top2 (F : EmbeddedSequenceBaseChange S S
       (↑(S.closureCenterIdeal i).support : Set (S.strictSubscheme i))) :=
     hce.isClosedMap _ hSupportClosed2
   obtain ⟨a, ha, hax⟩ := (closure_minimal hrange hclosed) hmem
-  have hMemCenter : (S.strictInclusion i) a ∈ (↑(S.centerAt2 i).support : Set (S.importedProjectiveLevelBound i)) :=
+  have hMemCenter : (S.strictInclusion i) a ∈ (↑(S.centerAt2 i).support : Set (S.stageScheme i)) :=
     S.closureCenter_support_subset i ha
   set b := (pullback.fst F.baseMap8 ((S.inducedSequence h).structureMap2 i)) x with hb
   have hPullbackApply := hom_apply_eq_of_eq (pullback.condition (f := F.baseMap8)

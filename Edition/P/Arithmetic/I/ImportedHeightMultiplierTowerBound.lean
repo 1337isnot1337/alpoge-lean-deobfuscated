@@ -33,7 +33,7 @@ private theorem importedBelow_initialNumeratorDegree {y q s l m : ℕ} (hy : 20 
   exact ((((n 4).mul (Y.of_le2 hq)).mul M).mul
     (((n 8).mul (M.pow 2)).mul (Y.of_le2 ((Nat.sub_le l (2 * s + 1)).trans hl)))).mono (by decide)
 
-private theorem importedBelow_heightThreshold {y d q r : ℕ} (hy : 20 ≤ y) (hd : d ≤ y) (hq : q ≤ y) (hr : r ≤ y) :
+private theorem below_factorizationConstant {y d q r : ℕ} (hy : 20 ≤ y) (hd : d ≤ y) (hq : q ≤ y) (hr : r ≤ y) :
     ImportedBelow 0 y 20 (factorizationConstant d q r) := by
   have n := @tower_bound_of_le_two_pow_twenty 0 y hy
   have Y : ImportedBelow 0 y 0 y := tower_bound_of_le_two_pow Nat.lt_two_pow_self.le
@@ -56,7 +56,7 @@ theorem height_multiplier_below : HeightMultiplierBelow := by
   have O := (block_size_tower_bound (le_add_right hy) K.absorb_shift).restore_shift
   have B := (integer_vanishing_tower_bound (le_add_right hy) O.absorb_shift).restore_shift
   have A := importedBelow_initialNumeratorDegree (s := LocalCertificateExistence.rootAuxiliaryOffset q) hy hq' hl' (certificateDepth_succ_le_two_pow d q (auxiliaryLength2 q t))
-  have C := importedBelow_heightThreshold hy hd hq' (hr.trans hl')
+  have C := below_factorizationConstant hy hd hq' (hr.trans hl')
   have n := @tower_bound_of_le_two_pow_twenty 0 _ hy
   have one : ImportedBelow 7 (towerInput2 d q t) 0 1 := tower_bound_of_le_two_pow_twenty hy 1
   have two : ImportedBelow 7 (towerInput2 d q t) 0 2 := tower_bound_of_le_two_pow_twenty hy 2

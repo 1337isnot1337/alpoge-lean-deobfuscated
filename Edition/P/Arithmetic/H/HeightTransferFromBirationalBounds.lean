@@ -31,7 +31,7 @@ namespace ArithmeticCore.ProjectiveHeights2
 
 open V.SchemeSetting2 SearchHeights2
 
-theorem importedProjectiveLevelBound : recursiveStep := logarithmic_sections_ack_bound monomial_section_criterion_holds (le_refl 16)
+theorem recursive_step_holds : recursiveStep := logarithmic_sections_ack_bound monomial_section_criterion_holds (le_refl 16)
 
 theorem general_case_transfer_holds : GeneralCaseTransfer :=
   general_case_transfer_proof trdeg_over_rational rational_derivation_basis pluriform_evaluation_of_basis

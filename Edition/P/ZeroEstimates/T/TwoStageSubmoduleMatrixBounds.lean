@@ -118,7 +118,7 @@ theorem cut_parameter_bounds2 {d supportedSet N T G e Λ G' A H₁ M₂ H₂ : �
   · linarith [mul_le_mul_of_nonneg_left hOneLeConstMulT (mul_nonneg (sq_nonneg N) hGPrimeNonneg)]
   · linarith [mul_nonneg hNPos7 hK0]
 
-theorem importedMixedShimuraHeightsProof {d supportedSet N T G' L₁ L₂ : ℝ} (hOneLeCardD2 : 1 ≤ d) (hdc : d ≤ supportedSet) (hN : 1 ≤ N) (hT : 100 ≤ T)
+theorem two_stage_parameter_bounds {d supportedSet N T G' L₁ L₂ : ℝ} (hOneLeCardD2 : 1 ≤ d) (hdc : d ≤ supportedSet) (hN : 1 ≤ N) (hT : 100 ≤ T)
     (hOneLeGPrime : 1 ≤ G') (hLOneNonneg : 0 ≤ L₁) (h1b : L₁ ≤ 4 * T) (hLTwoNonneg : 0 ≤ L₂) (h2b : L₂ ≤ 4 * T) :
     0 ≤ N * (G' + 2) ∧ N * (G' + 2) ≤ 3 * N * G' ∧
     0 ≤ N * G' + supportedSet * N * (N * (G' + 2)) * L₁ ∧
@@ -193,7 +193,7 @@ theorem two_stage_matrix_bounds {d supportedSet N T G e Λ G' e' : ℝ} (hOneLeC
     (by norm_num) hOneLeRatio2 hRatioLeSixteenNSqGDivE
   generalize Real.log (2 * (N * (G' + 2)) / (e' / N)) = L₁ at hLOneNonneg h1b ⊢
   generalize Real.log (2 * (N * (2 * (N * (G' + 2)) + 2)) / e') = L₂ at hLTwoNonneg h2b ⊢
-  obtain ⟨hNormNonneg5, hA, hHOneNonneg2, hH₁, hNestedProductNonneg, hM₂, hHTwoNonneg, hH₂⟩ := GridParameterBounds.importedMixedShimuraHeightsProof hOneLeCardD2 hdc hN hT hOneLeGPrime hLOneNonneg h1b hLTwoNonneg h2b
+  obtain ⟨hNormNonneg5, hA, hHOneNonneg2, hH₁, hNestedProductNonneg, hM₂, hHTwoNonneg, hH₂⟩ := GridParameterBounds.two_stage_parameter_bounds hOneLeCardD2 hdc hN hT hOneLeGPrime hLOneNonneg h1b hLTwoNonneg h2b
   exact ⟨hHOneNonneg2, GridParameterBounds.cut_parameter_bounds2 hOneLeCardD2 hdc hN hT hTLeG he he1 hΛ hOneLeGPrime hG hNormNonneg5 hA hHOneNonneg2 hH₁ hNestedProductNonneg hM₂ hHTwoNonneg hH₂⟩
 
 end ZeroEstimates.Field.Quantitative2.Foundations

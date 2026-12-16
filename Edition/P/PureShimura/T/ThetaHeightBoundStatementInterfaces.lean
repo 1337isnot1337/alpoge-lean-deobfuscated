@@ -31,7 +31,7 @@ def ExistsCommutingIdempotentInverse : Prop := ∀ (D : Datum2) U y₁, D.Torsio
   ∀ x ∈ D.scheme_bound_of_auxiliary_inputs U y₁, t *ᵥ x ∈ D.scheme_bound_of_auxiliary_inputs U y₁
 def ChartTranslationJacobian : Prop := ∀ (D : Datum2) (c : ThetaCoordinateChange D) t, hasFamilySizeWithAdvice D t → ∀ v ∈ c.Ω, AnalyticAt ℂ (fun v => c.cd (t *ᵥ c.pt v)) v ∧
   (fderiv ℂ (fun v => c.cd (t *ᵥ c.pt v)) v).det * D.idx5 (t.map ofReal) (c.pt v) = 1
-def importedIteratedJumpAckermannBound {D : Datum2} (c : ThetaCoordinateChange D) {s i ρ ρ' : ℕ} (g : Fin ρ → SquareMatrix D.n ℂ) (P : Fin ρ' → MvPolynomial (Fin c.N) ℂ)
+def combinedEvalFamily {D : Datum2} (c : ThetaCoordinateChange D) {s i ρ ρ' : ℕ} (g : Fin ρ → SquareMatrix D.n ℂ) (P : Fin ρ' → MvPolynomial (Fin c.N) ℂ)
     (σ : MultiIndex2 s i ≃ Fin ρ ⊕ Fin ρ') (z : smallCols s → smallCols c.N) (μ : MultiIndex2 s i) : smallCols s → ℂ :=
   Sum.elim (fun a w => D.idx5 (g a) (c.pt (z w))) (fun b w => eval (z w) (P b)) (σ μ)
 def ZeroEstimate2 : Prop := ∀ (D : Datum2) (c : ThetaCoordinateChange D) U y₁, D.TorsionMatrixCompatibility U y₁ → ∃ (ρ : ℕ) (g : Fin ρ → SquareMatrix D.n ℂ),
@@ -39,7 +39,7 @@ def ZeroEstimate2 : Prop := ∀ (D : Datum2) (c : ThetaCoordinateChange D) U y�
     ∃ (C : ℝ) (e : ℕ), ∀ y ∈ D.scheme_bound_of_auxiliary_inputs U y₁, ∃ t, hasFamilySizeWithAdvice D t ∧ t * t = 1 ∧ t *ᵥ y₁ = y ∧ ∀ z w A (x : ℝ), AnalyticAt ℂ z w →
       AnalyticAt ℂ A w → z w = c.cd y → (∀ᶠ w' in 𝓝 w, c.pt (z w') ∈ D.scheme_bound_of_auxiliary_inputs U y₁) → 1 ≤ x →
       (∀ j, DerivBounded A i (fun w' => c.cd (t *ᵥ c.pt (z w')) j - c.cd y₁ j) w x) →
-        ‖local_constancy_of_analytic_ring A (importedIteratedJumpAckermannBound c g P σ z) w‖ ^ 2 ≤ C * blockMinGram D y * x ^ e
+        ‖local_constancy_of_analytic_ring A (combinedEvalFamily c g P σ z) w‖ ^ 2 ≤ C * blockMinGram D y * x ^ e
 def ThetaDecayBeatsPolynomial : Prop := CoordSpace3 fun D _ _ θ 𝒯 k => ∀ c : ℕ, ∃ C : ℝ, ∀ y ∈ D.X, ∃ γ ∈ D.level2 3,
   thetaMonomialSum D θ 𝒯 y * ((1 + ‖act2 γ y‖) * (1 + ‖θ y‖ ^ 2 * blockMinGram D y ^ k)) ^ c ≤ C
 def ThetaChartLocalInvertibility : Prop := CoordSpace3 fun D κ _ θ 𝒯 _ => ∀ (c : ThetaCoordinateChange D), ∀ v₁ ∈ c.Ω, ∃ (ε : ℝ) (e : ℕ), 0 < ε ∧ ∀ t r, hasFamilySizeWithAdvice D t →

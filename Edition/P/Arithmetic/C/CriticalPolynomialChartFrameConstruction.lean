@@ -108,7 +108,7 @@ theorem IsFourCanonicalChart.padded_resultant_monic_nat_degree (hg : 2 ≤ g) (h
     (padMonic (2 * (8 * g - 8) ^ 2) (derivativeResultant2 (8 * g - 8) G)).Monic ∧
       (padMonic (2 * (8 * g - 8) ^ 2) (derivativeResultant2 (8 * g - 8) G)).natDegree = 2 * (8 * g - 8) ^ 2 := by
   have hc : IsSeparatingPlaneChart _ _ _ := h
-  obtain ⟨-, hCoverProp, hCritical, -⟩ := hc.importedPlaneHeightTheorem.iterated_critical_cover_properties (h.natDegree_eq3 hg) (h.total_degree_le hg) rfl
+  obtain ⟨-, hCoverProp, hCritical, -⟩ := hc.isPlaneModel.iterated_critical_cover_properties (h.natDegree_eq3 hg) (h.total_degree_le hg) rfl
   exact ⟨hCoverProp, hCritical⟩
 
 theorem IsFourCanonicalChart.critical_polynomial_degree_and_order (hg : 2 ≤ g) (h : X.IsFourCanonicalChart e la G) {ι : Type} {a : ι → X.F}
@@ -121,7 +121,7 @@ theorem IsFourCanonicalChart.critical_polynomial_degree_and_order (hg : 2 ≤ g)
       ∀ P : Place2 X.closure2 X.L, P.1 (algebraMap X.K X.L (chartX (evalLinearTriple e la))) ≤ 1 →
         (∀ i, P.ev t ≠ algebraMap X.F X.closure2 (a i)) → P.ord2 (t - algebraMap X.closure2 X.L (P.ev t)) = 1 := by
   have hc : IsSeparatingPlaneChart _ _ _ := h
-  have hp := hc.importedPlaneHeightTheorem
+  have hp := hc.isPlaneModel
   rw [show chartX (fun i => algebraMap X.K X.L (evalLinearTriple e la i)) = algebraMap X.K X.L (chartX (evalLinearTriple e la))
       from (map_div₀ _ _ _).symm,
     show chartY (fun i => algebraMap X.K X.L (evalLinearTriple e la i)) = algebraMap X.K X.L (chartY (evalLinearTriple e la))

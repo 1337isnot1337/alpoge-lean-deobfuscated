@@ -35,7 +35,7 @@ private theorem bivariateCoeffs_size_le_jump_six {R : Type} [CommRing R] (ν : R
   exact hG.le_next_jump_of_billion_iterates (by norm_num) (ν.size_coeff_le_iterate (hG.jump_iterate_step_bounded 5) (hG.le_succ_iterate_of_le_jump_level hk hq) i)
 
 private theorem bivariateCoeffSet_size_le_jump_six {R : Type} [CommRing R] (ν : RingSize2 R) (hG : Good G) {k : ℕ} (hk : k ≤ 5)
-    {q : R[X][Y]} (hq : ν.importedPlaneHeightTheorem.size q ≤ jump2^[k] G ((jump2^[5] G)^[1] b)) :
+    {q : R[X][Y]} (hq : ν.bivariatePolySize.size q ≤ jump2^[k] G ((jump2^[5] G)^[1] b)) :
     ∀ z ∈ bivariateCoeffSet q, ν.size z ≤ jump2^[6] G b := by
   rintro _ ⟨⟨i, j⟩, rfl⟩
   exact hG.le_next_jump_of_billion_iterates (by norm_num)

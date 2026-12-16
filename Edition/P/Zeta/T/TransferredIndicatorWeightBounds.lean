@@ -132,7 +132,7 @@ theorem transferred_weights_within_bounds {sc : InfiniteDepthScaling} {h η : �
     · show (transferredIndicatorWeights e h η lam A f (e.up π)).withinBounds m k₀ k₁
       refine ⟨fun c => antitone_nat_of_succ_le fun j => ?_, fun j c => ?_, fun j c hj => ?_, fun j c hNonzero => ?_⟩
       · rw [IndicatorTransferBounds.transferred_indicator_weights_up, IndicatorTransferBounds.transferred_indicator_weights_up]
-        have := hH.importedPlaneHeightTheorem π c
+        have := hH.pairStepBounds π c
         split_ifs <;> first | exact le_rfl | exact (by positivity) | exact tsub_le_self | (exfalso; omega)
       · rw [IndicatorTransferBounds.transferred_indicator_weights_up]
         split_ifs
@@ -150,7 +150,7 @@ theorem transferred_weights_within_bounds {sc : InfiniteDepthScaling} {h η : �
     · show (transferredIndicatorWeights e h η lam A f (e.lo π)).withinBounds m k₀ k₁
       refine ⟨fun c => antitone_nat_of_succ_le fun j => ?_, fun j c => ?_, fun j c hj => ?_, fun j c hNonzero => ?_⟩
       · rw [IndicatorTransferBounds.transferred_indicator_weights_lo, IndicatorTransferBounds.transferred_indicator_weights_lo]
-        have := hH.importedPlaneHeightTheorem π c
+        have := hH.pairStepBounds π c
         have hφA : f (e.lo π) c < f (e.up π) c → PairDecomposition.squareInterp h η lam c ≤ A :=
           fun hc => (IndicatorTransferBounds.square_interp_le_amplitude_and_one hH (IndicatorTransferBounds.index_bounds_of_strict_height_gap hH hc).2).1
         split_ifs <;> first | exact le_rfl | exact (by positivity) | exact hφA (by omega) | (exfalso; omega)
@@ -161,7 +161,7 @@ theorem transferred_weights_within_bounds {sc : InfiniteDepthScaling} {h η : �
         · exact zero_le_one
       · rw [IndicatorTransferBounds.transferred_indicator_weights_lo]
         have h1 := hH.stage_identity (e.up π) c
-        have h2 := (hH.importedPlaneHeightTheorem π c).1
+        have h2 := (hH.pairStepBounds π c).1
         split_ifs <;> first | rfl | (exfalso; omega)
       · rw [IndicatorTransferBounds.transferred_indicator_weights_lo] at hNonzero
         split_ifs at hNonzero with h1 h2

@@ -39,11 +39,11 @@ namespace ThetaTransformation2
 
 variable (s : ThetaTransformation2 g M)
 
-noncomputable def importedIteratedJumpAckermannBound (P : ThetaEvaluationPoint g) (r : ThetaRowIndex g M) : ThetaColumnIndex g → ℂ :=
+noncomputable def transformedJetRow (P : ThetaEvaluationPoint g) (r : ThetaRowIndex g M) : ThetaColumnIndex g → ℂ :=
   s.phase r • thetaJetEntry M P (r.map s.left s.right)
 
 def HasTriangularJetRelation (c d : ℂ) (P Q : ThetaEvaluationPoint g) : Prop := ∃ B, HasBlockDeterminantShape c B ∧
-  ∀ r, thetaJetEntry M P r = (if r.isRight then d else c) • s.importedIteratedJumpAckermannBound Q r ᵥ* B
+  ∀ r, thetaJetEntry M P r = (if r.isRight then d else c) • s.transformedJetRow Q r ᵥ* B
 
 def AffineCompatible (P Q : ThetaEvaluationPoint g) : Prop := ∃ c d : ℂ, c ≠ 0 ∧ d ≠ 0 ∧ s.HasTriangularJetRelation c d P Q
 

@@ -426,10 +426,10 @@ theorem common_pointwise_input : RootMonodromy := by
     have hu := two_le_two_add_sq_norm p.1
     obtain ⟨h1, h2, h3⟩ := ha _ _ hu hδ (hBound p hp).1
     refine ⟨h2, (hBound p hp).2.trans h1, ?_⟩
-    have hGapPos : 0 < Z.importedHeightGapProof a p.1 := by
+    have hGapPos : 0 < Z.scaledEvalPower a p.1 := by
       have : 0 < 2 + normSq2 p.1 := by linarith
-      unfold PeriodRepresentation.importedHeightGapProof; positivity
-    obtain ⟨t, ρ, hρ, hLoc, -⟩ := hloc p hp (Z.importedHeightGapProof a p.1) hGapPos h3
+      unfold PeriodRepresentation.scaledEvalPower; positivity
+    obtain ⟨t, ρ, hρ, hLoc, -⟩ := hloc p hp (Z.scaledEvalPower a p.1) hGapPos h3
     exact ⟨t, hLoc⟩
 
 end ArithmeticCore.Hyperbolic2

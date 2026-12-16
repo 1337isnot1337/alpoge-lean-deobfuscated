@@ -61,7 +61,7 @@ structure FieldArithmeticInputs : Prop where
   dual : Normalization2.Dual
   lowerBound : Normalization2.LowerBoundCondition
   limit : Normalization2.NonvanishingLimitCriterion
-  importedHeightGapProof : ChartCover2.PolynomialLocalVariationBound
+  localVariation : ChartCover2.PolynomialLocalVariationBound
   levelGeometry : Count2.CuspL2Characterization
   riemann_roch_dimension_formula : Count2.CurveSectionDimension
   exists_derivation_adapted_chart : ArithmeticModel.GoodModelExistence

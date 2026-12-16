@@ -33,10 +33,10 @@ private theorem resultant_map_ne_zero {R : Type} [CommRing R] {k K : Type} [Fiel
 
 theorem RingSize2.exists_coordinate_denominator2 {R : Type} [CommRing R] (ν : RingSize2 R) {G : ℕ → ℕ} (hG : Good G) {i b n m : ℕ}
     (hn : 0 < n) (hm : 0 < m) {E Q : R[X][Y]} (hE : MonicOfDegree n E) {π : R[X]} (hπ : MonicOfDegree m π) {c ρ ρ' : R}
-    (hρ : ρ * ρ' = 1) (hn' : n ≤ G^[i] b) (hm' : m ≤ G^[i] b) (hESize2 : ν.importedPlaneHeightTheorem.size E ≤ G^[i] b)
-    (hQ : ν.importedPlaneHeightTheorem.size Q ≤ G^[i] b) (hπ' : ν.doubleCoverPoly.size π ≤ G^[i] b) (hc : ν.size c ≤ G^[i] b)
+    (hρ : ρ * ρ' = 1) (hn' : n ≤ G^[i] b) (hm' : m ≤ G^[i] b) (hESize2 : ν.bivariatePolySize.size E ≤ G^[i] b)
+    (hQ : ν.bivariatePolySize.size Q ≤ G^[i] b) (hπ' : ν.doubleCoverPoly.size π ≤ G^[i] b) (hc : ν.size c ≤ G^[i] b)
     (hRhoSize3 : ν.size ρ ≤ G^[i] b) (hRhoInvSize : ν.size ρ' ≤ G^[i] b) :
-    ∃ (U : R[X][Y]) (D : R[X]), ν.importedPlaneHeightTheorem.size U ≤ G^[i + 50] b ∧ ν.doubleCoverPoly.size D ≤ G^[i + 50] b ∧
+    ∃ (U : R[X][Y]) (D : R[X]), ν.bivariatePolySize.size U ≤ G^[i + 50] b ∧ ν.doubleCoverPoly.size D ≤ G^[i + 50] b ∧
       E ∣ U * Q - C (D.comp (C ρ' * (π - C c))) ∧
       ∀ (k K : Type) [Field k] [Field K] [Algebra k K] (φ : R →+* k) (x y : K),
         IsPlaneModel x y (E.map (mapRingHom φ)) → aevalAeval x y (Q.map (mapRingHom φ)) ≠ 0 → D.map φ ≠ 0 := by
@@ -51,9 +51,9 @@ theorem RingSize2.exists_coordinate_denominator2 {R : Type} [CommRing R] (ν : R
   have hLinSizeLe : ν.doubleCoverPoly.size (C ρ * X + C c) ≤ G^[i + 3] b :=
     ν.doubleCoverPoly.val_add_le hG (ν.doubleCoverPoly.val_prod_le_add hG (hG.up (ν.polySize_C_le_iterate hG hRhoSize3) (by omega)) (ν.polySize_X_le_iterate hG))
       (hG.up (ν.polySize_C_le_iterate hG hc) (by omega))
-  have hHeightSize : ν.importedPlaneHeightTheorem.size shiftedPoly ≤ G^[i + 5] b :=
-    hG.up (ν.importedPlaneHeightTheorem.scheme_sub_le_sum_pair hG (hG.up (ν.bivariateSize_map_C_le hG hπ') (by omega)) (ν.doubleCoverPoly.polySize_C_le_iterate hG hLinSizeLe)) (by omega)
-  have hMapSizeLe : ν.importedPlaneHeightTheorem.size (r.map C) ≤ G^[i + 5] b := ν.bivariateSize_map_C_le hG hr
+  have hHeightSize : ν.bivariatePolySize.size shiftedPoly ≤ G^[i + 5] b :=
+    hG.up (ν.bivariatePolySize.scheme_sub_le_sum_pair hG (hG.up (ν.bivariateSize_map_C_le hG hπ') (by omega)) (ν.doubleCoverPoly.polySize_C_le_iterate hG hLinSizeLe)) (by omega)
+  have hMapSizeLe : ν.bivariatePolySize.size (r.map C) ≤ G^[i + 5] b := ν.bivariateSize_map_C_le hG hr
   have hrd : r.natDegree ≤ G^[i + 5] b := ν.natDegree_le2 hG hr
   have hMLe : m ≤ G^[i + 5] b := hG.up hm' (by omega)
   obtain ⟨a', b', -, -, hab, -, hb'⟩ :=
@@ -90,7 +90,7 @@ theorem RingSize2.exists_coordinate_denominator2 {R : Type} [CommRing R] (ν : R
     rw [map_add, map_mul, map_mul, hPsiZero, zero_mul, zero_add, hPsiMapC, hPsiC2] at this
     exact this.symm
   refine ⟨C (ψ b') * v, resultant shiftedPoly (r.map C) m r.natDegree,
-    hG.up (ν.importedPlaneHeightTheorem.val_prod_le_add hG (i := i + 24) (ν.doubleCoverPoly.polySize_C_le_iterate hG hPsiSizeLe) (hG.up hCoeffBound2 (by omega))) (by omega),
+    hG.up (ν.bivariatePolySize.val_prod_le_add hG (i := i + 24) (ν.doubleCoverPoly.polySize_C_le_iterate hG hPsiSizeLe) (hG.up hCoeffBound2 (by omega))) (by omega),
     hG.up hD (by omega), ⟨-(C (ψ b') * u), ?_⟩, ?_⟩
   · rw [hcomp, C_mul]
     linear_combination (C (ψ b')) * huv

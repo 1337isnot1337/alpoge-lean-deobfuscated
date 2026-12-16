@@ -32,7 +32,7 @@ structure AdelicMeasure (E : IntermediateField ℚ Qbar) (p₀ D : ℕ) (θ : �
   nonarchimedean2 : ∀ x, IsNonarchimedean (v x)
   int : ∀ x (n : ℕ), 1 ≤ n → n ≤ p₀ → v x n = 1
   law : ∀ x a, τ x a ∈ E → v x a ≤ 1 → v x (τ x a - a) < 1
-  importedHeightGapProof : ∀ x a, (minpoly ℚ a).natDegree ≤ D → v x a < 1 → v x a ≤ Real.exp (-1)
+  valuationGap : ∀ x a, (minpoly ℚ a).natDegree ≤ D → v x a < 1 → v x a ≤ Real.exp (-1)
   exists_uniform_multiplier_of_lifts : ∀ x, ∃ ϖ, v x ϖ = Real.exp (-1)
   one : M 1 = 1
   pos : ∀ f : X → ℝ, (∀ x, 0 ≤ f x) → (∃ C, ∀ x, f x ≤ C) → 0 ≤ M f

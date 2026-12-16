@@ -145,7 +145,7 @@ private theorem pencil_norm_lower_bound :
     (p ^ 2 + 1) * norm2 (Place2 Φ c b' (e p 0)) ^ 2 + p * (X.S ^ 2 - 2 * norm2 Φ.shiftedVertexProduct ^ 2) ≤
     projectiveStarNorm (fun s => Place2 Φ c b' (projectiveVector s)) ^ 2 := by
   set t : ℝ≥0 := (p : ℝ≥0) / (p + 1)
-  have pl := Φ.importedPlaneHeightTheorem
+  have pl := Φ.projectiveStarNormBound
   have hEstimateAtT := sq_projective_bound_le_residual_add Φ hc hM (level_H0 Φ (by norm_num)) t
   have key : ((p : ℝ) + 1) ^ 2 * ((t : ℝ) ^ 2 * norm2 (X.f 0) ^ 2 - 2 * t * pairing2 Φ.b (X.f 0)) =
       p ^ 2 * norm2 (X.f 0) ^ 2 - 2 * p * (p + 1) * pairing2 Φ.b (X.f 0) := by
@@ -245,7 +245,7 @@ theorem refines_of_close_f0 [IsAlgClosed K] (hM : M.mass2 = 1) {X P : Equivarian
   rw [normOf_smul, inner_smul_right2, inner_comm] at hScaledPairAux
   rw [pairing4] at g2
   push_cast at hScaledPairAux
-  have hDistXPNonneg : 0 ≤ importedHeightGapProof X P := dist_nonneg
+  have hDistXPNonneg : 0 ≤ scaledInftyDist X P := dist_nonneg
   have s0 : 0 ≤ X.S := normOf_nonneg _
   nlinarith
 

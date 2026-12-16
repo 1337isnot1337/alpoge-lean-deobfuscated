@@ -27,7 +27,7 @@ theorem RationalEquationData.PolynomialSizeBound.exists_small_lifting_set {t : R
   · have hu {j : ℕ} {Z W : Set S} (hDataZ : Z.encard ≤ (G^[j] b : ℕ)) (hW : W.encard ≤ (G^[i + 5] b : ℕ))
         (hj : i + 5 ≤ j) : (Z ∪ W).encard ≤ (G^[j + 1] b : ℕ) :=
       hG.encard_union_le_iterate hDataZ (hG.encard_le_iterate_mono hW hj)
-    have h₂ {q : S[X][Y]} (hq : (trivialSize S).importedPlaneHeightTheorem.size q ≤ G^[i] b) :
+    have h₂ {q : S[X][Y]} (hq : (trivialSize S).bivariatePolySize.size q ≤ G^[i] b) :
         (bivariateCoeffSet q).encard ≤ (G^[i + 5] b : ℕ) := (trivialSize S).encard_bivariateCoeffSet_le_iterate hG hq
     have h₁ {q : S[X]} (hq : (trivialSize S).doubleCoverPoly.size q ≤ G^[i] b) :
         (coeffRange q).encard ≤ (G^[i + 5] b : ℕ) := hG.encard_le_iterate_mono ((trivialSize S).encard_coeffs_le_iterate hG hq) (by omega)

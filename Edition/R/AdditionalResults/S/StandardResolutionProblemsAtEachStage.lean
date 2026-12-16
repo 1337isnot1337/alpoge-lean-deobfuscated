@@ -150,7 +150,7 @@ def StageDimensionBound : Prop :=
 
 namespace ResolutionProblem
 
-def importedProjectiveLevelBound (T : ResolutionProblem.{u}) (s : T.Resolution3) (i : ℕ) : ResolutionProblem.{u} where
+def stageProblem (T : ResolutionProblem.{u}) (s : T.Resolution3) (i : ℕ) : ResolutionProblem.{u} where
   base := T.base
   instField := T.instField
   scheme := s.toBlowupSequence2.obj2 i
@@ -161,35 +161,35 @@ def importedProjectiveLevelBound (T : ResolutionProblem.{u}) (s : T.Resolution3)
 
 @[simp]
 theorem stageProblem_base (T : ResolutionProblem.{u}) (s : T.Resolution3) (i : ℕ) :
-    (T.importedProjectiveLevelBound s i).base = T.base := rfl
+    (T.stageProblem s i).base = T.base := rfl
 
 @[simp]
 theorem stageProblem_scheme (T : ResolutionProblem.{u}) (s : T.Resolution3) (i : ℕ) :
-    (T.importedProjectiveLevelBound s i).scheme = s.toBlowupSequence2.obj2 i := rfl
+    (T.stageProblem s i).scheme = s.toBlowupSequence2.obj2 i := rfl
 
 @[simp]
 theorem stageProblem_structureMap (T : ResolutionProblem.{u}) (s : T.Resolution3) (i : ℕ) :
-    (T.importedProjectiveLevelBound s i).structureMap2 = s.stageStructureMap i := rfl
+    (T.stageProblem s i).structureMap2 = s.stageStructureMap i := rfl
 
 @[simp]
 theorem stageProblem_ideal (T : ResolutionProblem.{u}) (s : T.Resolution3) (i : ℕ) :
-    (T.importedProjectiveLevelBound s i).ideal = s.ideal i := rfl
+    (T.stageProblem s i).ideal = s.ideal i := rfl
 
 @[simp]
 theorem stageProblem_mult (T : ResolutionProblem.{u}) (s : T.Resolution3) (i : ℕ) :
-    (T.importedProjectiveLevelBound s i).mult = T.mult := rfl
+    (T.stageProblem s i).mult = T.mult := rfl
 
 @[simp]
 theorem stageProblem_boundary (T : ResolutionProblem.{u}) (s : T.Resolution3) (i : ℕ) :
-    (T.importedProjectiveLevelBound s i).boundary = s.boundary i := rfl
+    (T.stageProblem s i).boundary = s.boundary i := rfl
 
 @[simp]
 theorem stageProblem_dim (T : ResolutionProblem.{u}) (s : T.Resolution3) (i : ℕ) :
-    (T.importedProjectiveLevelBound s i).dim = schemeDimNat (s.toBlowupSequence2.obj2 i) := rfl
+    (T.stageProblem s i).dim = schemeDimNat (s.toBlowupSequence2.obj2 i) := rfl
 
-theorem Valid3.importedProjectiveLevelBound (hCartier2 : DivisorSupportAvoidsComponents.{u}) {T : ResolutionProblem.{u}}
+theorem Valid3.stageProblem_valid (hCartier2 : DivisorSupportAvoidsComponents.{u}) {T : ResolutionProblem.{u}}
     (hT : T.Valid3) (s : T.Resolution3) (i : ℕ) (hi : i ≤ s.toBlowupSequence2.length) :
-    (T.importedProjectiveLevelBound s i).Valid3 := by
+    (T.stageProblem s i).Valid3 := by
   obtain ⟨hSmooth31, hNormalCrossings2⟩ := smooth_and_snc_at_stages hCartier2 hT s i hi
   have : AlgebraicGeometry.Smooth (s.stageStructureMap i) := hSmooth31
   have : AlgebraicGeometry.IsNoetherian (s.toBlowupSequence2.obj2 i) :=
@@ -210,7 +210,7 @@ theorem Valid3.importedProjectiveLevelBound (hCartier2 : DivisorSupportAvoidsCom
 
 theorem stageProblem_dim_le (hdim : StageDimensionBound.{u}) {T : ResolutionProblem.{u}} (hT : T.Valid3)
     (s : T.Resolution3) (i : ℕ) (hi : i ≤ s.toBlowupSequence2.length) :
-    (T.importedProjectiveLevelBound s i).dim ≤ T.dim :=
+    (T.stageProblem s i).dim ≤ T.dim :=
   hdim T hT s i hi
 
 end ResolutionProblem

@@ -126,7 +126,7 @@ structure LocalGeodesicModel (K : ValueContext d n) (dep : ι → ℕ) (τ : ι 
   volume3 : (A.pl q).relativeVolume Λ = 0
   hCoordFamily : JointLawApproximation F finiteBlockFiltration 0
   size : ∀ α, finiteBlockFiltration α ∈ K.S.sizes ∧ K.hXAux ≤ finiteBlockFiltration α
-  importedHeightGapProof : ∀ β, finiteBlockFiltration (β, true) + K.hXAux ≤ finiteBlockFiltration (β, false)
+  widthGap : ∀ β, finiteBlockFiltration (β, true) + K.hXAux ≤ finiteBlockFiltration (β, false)
   hMax2 : ∀ l, τ l * K.J ≤ SubmodulesInCoordinateSpan l * Real.log (q : ℕ) ∧ SubmodulesInCoordinateSpan l * Real.log (q : ℕ) ≤ 2 * K.J
   actOn_zero : mv 0 = 1
   hAdapted9 : ∀ z, HasScaledCoefficientBound K q SubmodulesInCoordinateSpan z → IsAdapted (renameFamily2 (mv z) F) (G.survives dep z F) K.π

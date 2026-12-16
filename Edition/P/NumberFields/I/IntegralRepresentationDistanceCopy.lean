@@ -70,7 +70,7 @@ theorem integral_representation_reduction : primeSelectionInputReduction := by
   have hM := hSlopeInput K.S
   have hStageSigma := (hStageInput K).1 σ
   have hReduced := (hStageReduction K hK).2 Z z hc hcard
-  have hL := hFirstConseq K hK Z (K.importedIteratedJumpAckermannBound σ)
+  have hL := hFirstConseq K hK Z (K.indexedBlockRow σ)
   have hloc : ∀ l, Loc (Z l) := hc.1
   obtain ⟨-, -, -, -, -, -, hLogBound, -, -⟩ := hLogHouseBounds (F := A.F) 0 0
   have hKOne2 : 1 ≤ K.k := le_trans (hK.one_le_Q_pow 122) hK.nodes.1
@@ -106,7 +106,7 @@ theorem integral_representation_reduction : primeSelectionInputReduction := by
       _ = Real.exp (z γ + 2 * K.hXAux) := by rw [← Real.exp_add]; ring_nf
       _ ≤ Real.exp (z α) := Real.exp_le_exp.2 hGapLe
   choose g hg using fun v => hReduced.2.1 α γ (N v) hNonzero (hGamma19 γ) (hNExpBound v)
-  obtain ⟨C, hCSpec, hCBound⟩ := hIntermediateStep K hK Z (K.importedIteratedJumpAckermannBound σ) (K.importedIteratedJumpAckermannBound σ) α γ a y N g
+  obtain ⟨C, hCSpec, hCBound⟩ := hIntermediateStep K hK Z (K.indexedBlockRow σ) (K.indexedBlockRow σ) α γ a y N g
     (fun v => mapEmptyColumn (singleCoordinateShear α γ (N v))) hloc hNonzero hIL hNInj hNAbsLe hNodes3 hrp hStageSigma.frame
     fun v => ⟨le_trans (hg v) hπ, hStageSigma.add α γ (N v) hNonzero hAddBound8⟩
   obtain ⟨G, hGSpec, hGBound⟩ := K.S.additionLawsExistIff.saturated_of_lift_base.step C hTwoLeK hNNeg
@@ -150,7 +150,7 @@ theorem integral_representation_reduction : primeSelectionInputReduction := by
     exact Real.exp_le_exp.2 (by linarith)
   obtain ⟨g', hg'⟩ := hReduced.2.1 α γ (((P.1 : ℕ) : ℤ) ^ m) hNonzero (hGamma19 γ) hPowExpBound
   refine ⟨g', hg', ?_⟩
-  have hy : K.WittRepresentable Z (K.importedIteratedJumpAckermannBound σ) ((K.k : ℝ≥0) • a) ((K.k : ℝ≥0) • y) (K.k * K.invLogPow 60) 100 1 :=
+  have hy : K.WittRepresentable Z (K.indexedBlockRow σ) ((K.k : ℝ≥0) • a) ((K.k : ℝ≥0) • y) (K.k * K.invLogPow 60) 100 1 :=
     hL.hCardBound4 a y (K.invLogPow 60) 100 hNodes3 hrp
   have hsN : ∀ u : ℤ, 0 ≤ u → ∀ v, (u : A.CoordPolynomial) ≠ (N v : A.CoordPolynomial) := fun u hu v h => by
     have := Int.cast_injective h
@@ -161,7 +161,7 @@ theorem integral_representation_reduction : primeSelectionInputReduction := by
     linarith [hK.j_pos]
   have h0 := hCBound 0 hZeroHeight (by simpa using hsN 0 le_rfl)
   have hTrivialEq :
-      addRowsWithCoefficients (fun _ : Unit => α) (fun _ => γ) (fun _ => (0 : A.CoordPolynomial)) (K.importedIteratedJumpAckermannBound σ) = K.importedIteratedJumpAckermannBound σ := by
+      addRowsWithCoefficients (fun _ : Unit => α) (fun _ => γ) (fun _ => (0 : A.CoordPolynomial)) (K.indexedBlockRow σ) = K.indexedBlockRow σ := by
     funext β l
     simp [addRowsWithCoefficients]
   rw [hTrivialEq] at h0

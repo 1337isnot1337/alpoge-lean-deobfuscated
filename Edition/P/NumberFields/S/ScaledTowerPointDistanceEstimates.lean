@@ -56,7 +56,7 @@ theorem chain_contraction_conclusion : contractionConsequence := by
       (K.π / (K.Q : ℝ) ^ 20) (m * K.invLogPow 59) hloc (div_nonneg hK.piBound2.1.le (hK.prime_pow_real_pos 20).le)
       (mul_nonneg hm (hK.errorBound_pos 59).le) hG.step
     have hB := (extraInput R.Z ((A.bracket2 q).centeredLift ((m : ℝ≥0) • R.yp)) hloc).2.2.2 _ _ _ (R.point2 q m) hL
-    have h5 := secondConsequence K hK R.Z (K.importedIteratedJumpAckermannBound _) (prodA K dep τ) (action2 K dep τ) R.y₀ R.yp (K.invLogPow 60) (K.invLogPow 60)
+    have h5 := secondConsequence K hK R.Z (K.indexedBlockRow _) (prodA K dep τ) (action2 K dep τ) R.y₀ R.yp (K.invLogPow 60) (K.invLogPow 60)
       100 100 1 1 hStageTenPi R.extension9 R.hYp.2 (by norm_num) (by norm_num) hc
     have hdist : dist R.yp R.y₀ ≤ 7 / 10 * (K.Q : ℝ) ^ 2 * K.lam + (K.invLogPow 60 + K.invLogPow 60 + 1) := by
       rw [dist_comm]
@@ -94,22 +94,22 @@ theorem chain_contraction_conclusion : contractionConsequence := by
     have hLeftStageTenPi : K.S.StructuralData (R.Z ∘ Prod.map Sum.inl id) ((10 : ℕ) * K.π) :=
       ((hStageReduction K hK).2 _ (budget K dep ∘ Sum.inl) hLeftBudgetZero initialData.card.2.1).1 (fun α => hBudgetLower _) 10
         (by norm_num)
-    have hIdCompatibility : IsRowFormPullback id (K.importedIteratedJumpAckermannBound (DigitLayerIndex K dep)) (K.importedIteratedJumpAckermannBound (DigitLayerIndex K dep)) :=
+    have hIdCompatibility : IsRowFormPullback id (K.indexedBlockRow (DigitLayerIndex K dep)) (K.indexedBlockRow (DigitLayerIndex K dep)) :=
       ⟨⟨fun _ _ => rfl, Function.surjective_id⟩, fun _ _ => rfl⟩
     have hLeftMapRelation : IsAdapted (renameFamily2 g (R.Z ∘ Prod.map Sum.inl id)) (map_mem2 id (R.Z ∘ Prod.map Sum.inl id))
         ((1 : ℕ) * K.π) := by
       rw [Nat.cast_one, one_mul]
       exact hoff
-    have h2 := (firstConsequence K hK (R.Z ∘ Prod.map Sum.inl id) (K.importedIteratedJumpAckermannBound (DigitLayerIndex K dep))).carry
-      (R.Z ∘ Prod.map Sum.inl id) id (K.importedIteratedJumpAckermannBound (DigitLayerIndex K dep)) g (activeLayerWeight K dep τ) R.y₀ (K.invLogPow 60) 99 1 1
+    have h2 := (firstConsequence K hK (R.Z ∘ Prod.map Sum.inl id) (K.indexedBlockRow (DigitLayerIndex K dep))).carry
+      (R.Z ∘ Prod.map Sum.inl id) id (K.indexedBlockRow (DigitLayerIndex K dep)) g (activeLayerWeight K dep τ) R.y₀ (K.invLogPow 60) 99 1 1
       (fun α => hloc _) hLeftMapRelation hIdCompatibility R.hBase45
-    have h3 := secondConsequence K hK (R.Z ∘ Prod.map Sum.inl id) (K.importedIteratedJumpAckermannBound (DigitLayerIndex K dep)) (activeLayerWeight K dep τ) (activeLayerWeight K dep τ)
+    have h3 := secondConsequence K hK (R.Z ∘ Prod.map Sum.inl id) (K.indexedBlockRow (DigitLayerIndex K dep)) (activeLayerWeight K dep τ) (activeLayerWeight K dep τ)
       (g • R.y₀) R.y₀ (K.invLogPow 60) (K.invLogPow 60) 99 100 1 1 hLeftStageTenPi h2 R.hBase45 (by norm_num) (by norm_num) hc
     have hy : dist (g • R.y₀) R.y₀ ≤ 3 * K.invLogPow 60 := by
       linarith [(abs_le.1 h3.1).2, h3.2.2.2.2]
     exact (dist_smul_nu_self_le g m R.y₀).trans (mul_le_mul_of_nonneg_left hy hm)
   ·
-    have h4 := secondConsequence K hK R.Z (K.importedIteratedJumpAckermannBound _) (prodA K dep τ) (prodA K dep τ) R.y₀ R.y₀ (K.invLogPow 60) (K.invLogPow 60)
+    have h4 := secondConsequence K hK R.Z (K.indexedBlockRow _) (prodA K dep τ) (prodA K dep τ) R.y₀ R.y₀ (K.invLogPow 60) (K.invLogPow 60)
       100 100 1 1 hStageTenPi R.extension9 R.extension9 (by norm_num) (by norm_num) hc
     have hN : 0 ≤ norm2 R.y₀.centerByFirstMoment := by
       have h := dist_nonneg (x := (A.bracket2 q).centeredLift R.y₀) (y := IntegrableChain.o)

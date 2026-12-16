@@ -112,8 +112,8 @@ private theorem sum_abs_scaled_weight_sub_floor_le_one {ι : Type} {dep : ι →
 theorem rectangle_threshold_reduction : RectangleThresholdReduction := by
   intro hSlopeAux hInitialInput hFirstConsequence hStageInput hStageReduction hSecondConsequence A n ι _ _ K dep τ a hN hS V t ht
   have hInit := hInitialInput K dep τ hN hS
-  have hR : LocalFactorNetworkLaws K a.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) := hFirstConsequence K hN a.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep))
-  have hw : ∀ P, IsFrameAtPrime P (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) := ((hStageInput K).1 (IsPlaneNorm dep)).frame
+  have hR : LocalFactorNetworkLaws K a.F (K.indexedBlockRow (IsPlaneNorm dep)) := hFirstConsequence K hN a.F (K.indexedBlockRow (IsPlaneNorm dep))
+  have hw : ∀ P, IsFrameAtPrime P (K.indexedBlockRow (IsPlaneNorm dep)) := ((hStageInput K).1 (IsPlaneNorm dep)).frame
   have hCardLe : Fintype.card (IsPlaneNorm dep) ≤ K.Q ^ 15 := hInit.card.2.2
   have hCardSignedLe : Fintype.card (SignedDigitExpansion dep) ≤ K.Q ^ 15 := by
     have h := hCardLe
@@ -142,14 +142,14 @@ theorem rectangle_threshold_reduction : RectangleThresholdReduction := by
       (Nat.floor_le (by positivity)).trans
         (mul_le_of_le_one_right hNPos.le (by exact_mod_cast ht b))
     exact_mod_cast h
-  have hx : ∀ b, K.WittRepresentable a.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) (G.wt dep 0 (Pi.single b 1)) (V.x 0 (Pi.single b 1))
+  have hx : ∀ b, K.WittRepresentable a.F (K.indexedBlockRow (IsPlaneNorm dep)) (G.wt dep 0 (Pi.single b 1)) (V.x 0 (Pi.single b 1))
       (K.invLogPow 60) 100 1 := fun b =>
     (V.rep 0 (Pi.single b 1) fun β => ⟨by simp, by by_cases h : β = b <;> simp [h]⟩).2.1
   obtain ⟨y, hy, hYDist⟩ := exists_combined_factor_network hR hw (fun b => V.x 0 (Pi.single b 1)) r N
     (K.invLogPow 60) (hN.errorBound_pos 60).le hx hr Finset.univ (by rw [Finset.card_univ]; exact hCardMulLePow)
   refine ⟨(N : ℝ≥0)⁻¹ • y, ?_, fun S hS' => ?_⟩
   ·
-    have hxt : K.WittRepresentable a.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) (G.wt dep 0 t) (V.x 0 t) (K.invLogPow 60) 100 1 :=
+    have hxt : K.WittRepresentable a.F (K.indexedBlockRow (IsPlaneNorm dep)) (G.wt dep 0 t) (V.x 0 t) (K.invLogPow 60) 100 1 :=
       (V.rep 0 t fun β => ⟨by simp, ht β⟩).2.1
     have hSmul := hR.smul _ _ _ _ _ N hxt
     have hScaled : K.S.StructuralData a.F ((10 : ℕ) * K.π) :=

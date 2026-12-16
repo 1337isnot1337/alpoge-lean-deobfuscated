@@ -74,7 +74,7 @@ theorem selected_pair_has_good_reduction : C.HasGoodReductionAt3 (C.pair l).1 (C
     rw [hReductionB.hXReduction]
     exact hB.is_separating_parameter2
   have hTransport := C.selected_frame_good_reduction he hl
-  have hNatDegreeGA : (C.G A).natDegree = n := hTransport.importedPlaneHeightTheorem.natDegree_eq.trans ((C.finrank_adjoin_line_coord (.inl A)).trans (mul_one _))
+  have hNatDegreeGA : (C.G A).natDegree = n := hTransport.isPlaneModel.natDegree_eq.trans ((C.finrank_adjoin_line_coord (.inl A)).trans (mul_one _))
   have hMapInjective2 : Function.Injective (mapRingHom (algebraMap R.baseValuationSubring X.closure2)) :=
     map_injective _ Subtype.val_injective
   obtain ⟨liftA, hLiftAEq⟩ := FrobeniusPointReduction.exists_bivariate_lift_of_coeff_mem2 (R := R) hReductionA.coeff_mem
@@ -85,7 +85,7 @@ theorem selected_pair_has_good_reduction : C.HasGoodReductionAt3 (C.pair l).1 (C
   have hMapSecondPoly : isConjugateInto.map (mapRingHom R.baseMap9) = secondPoly := by
     ext j i
     rw [FrobeniusPointReduction.lift_coeff_reduction_eq hLiftBEq, hReductionB.hCoeffReduction]
-  have hLiftAMonic : liftA.Monic := monic_of_injective hMapInjective2 (hLiftAEq ▸ hTransport.importedPlaneHeightTheorem.monic.map _)
+  have hLiftAMonic : liftA.Monic := monic_of_injective hMapInjective2 (hLiftAEq ▸ hTransport.isPlaneModel.monic.map _)
   have hGeneratorDegree : liftA.natDegree = n := by
     rw [← natDegree_map_eq_of_injective hMapInjective2, hLiftAEq,
       natDegree_map_eq_of_injective (map_injective _ (algebraMap X.F X.closure2).injective), hNatDegreeGA]
@@ -119,7 +119,7 @@ theorem selected_pair_has_good_reduction : C.HasGoodReductionAt3 (C.pair l).1 (C
       FrobeniusPointReduction.reduce_pow2, (hRatioMemAndVal 0).2, hSecondPolyAux, scaledPlaneDerivative, hSecondPolyDegree, div_pow]
     ring
   have hbound := C.transition_factor_bounded A B
-  obtain ⟨N, hNSpec, hNBound⟩ := Frame.IsIntegralOverParameter.exists_reduced_derivative_numerator hTransport.importedPlaneHeightTheorem hbound.1
+  obtain ⟨N, hNSpec, hNBound⟩ := Frame.IsIntegralOverParameter.exists_reduced_derivative_numerator hTransport.isPlaneModel hbound.1
   rw [hNatDegreeGA] at hNSpec
   have hAevalProduct : aevalAeval (C.chartX3 A) (C.chartY3 A) N = C.scaledPolarValue A B * C.chartDerivative2 A := hNBound
   have hdisc := C.transition_resultant_eq A B (N := N) ⟨hNSpec, hAevalProduct⟩

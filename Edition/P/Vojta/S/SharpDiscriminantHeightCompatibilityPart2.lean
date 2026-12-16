@@ -120,14 +120,14 @@ def ExceptionalSplitStatement : Prop := BoundedUltraproductExists → Assumption
 
 theorem assemble_sharp_discriminant_bound (dual : DualDerivationsExist) (ext : LogJacobianBounds.DerivationBasisExtensionality) (contraction : JacobianContractionBound)
     (toChartAtlas : AdditiveErrorToSharpBound) (hInput42 : BoundedUltraproductExists) (reduction9 : ScaledEmbeddingsExist) (free : CoordinateRowTransformBound)
-    (importedMixedShimuraHeightsProof : Assumptions2.DegreeEstimates) (values : Assumptions2.PlaceResidueProperties) (points : Assumptions2.FiniteSetPointRealization)
+    (hDegreeEstimates : Assumptions2.DegreeEstimates) (values : Assumptions2.PlaceResidueProperties) (points : Assumptions2.FiniteSetPointRealization)
     (constants : Assumptions2.FiniteConstantFieldDescent) (adjoin : stages2.RationalExtensionExistence) (bound : TensorValuationExtension.UniformLogJacobianRatioBound)
     (compare : SmallHeight.numberFieldTransferStatement) (independence : SmallHeight.GeneratedFieldHeightBound) (coordinate : SmallHeight.HeightProductStatement)
     (le : SmallHeight.PlaceLogJacobianBound) (slot_optional_label_card_le : FinitePlaceRamificationDiscriminantBounds) (rankOne : NonarchimedeanDetRankOneUpdateBound) (logDeriv6 : ProductEmbeddingOfHeightsAndValues)
     (expansion : ExpansionOfTensorValuationBound) (residue2 : TowerPlaceSumComparisonReduction) (pole : RationalRowTransformReduction) (sum : TangentMinorPlaceSumAssembly)
     (expTower : SimpleRootTowerLiftReduction) (contradiction : CounterexampleExclusionReduction) (frames : ExceptionalSplitStatement) : SharpDiscriminantPairHeightBound :=
   toChartAtlas (frames hInput42 values independence coordinate le
-    (contradiction hInput42 values points (logDeriv6 importedMixedShimuraHeightsProof values) (expTower dual ext reduction9)
+    (contradiction hInput42 values points (logDeriv6 hDegreeEstimates values) (expTower dual ext reduction9)
       (residue2 dual ext constants contraction compare) (expansion bound) (pole values ext adjoin free)
       (sum slot_optional_label_card_le rankOne)))
 

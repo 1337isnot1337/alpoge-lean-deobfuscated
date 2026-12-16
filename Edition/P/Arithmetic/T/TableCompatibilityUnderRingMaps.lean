@@ -49,20 +49,20 @@ theorem BoundedKernelInclusion.table_compatibility_transfer (h : BoundedKernelIn
   have hcard : (Finset.univ : Finset κ).card ≤ G^[i] b := hG.card_univ_le_iterate hκ
   refine ⟨fun c => ?_, fun c => ?_, fun γ => ?_⟩
   · exact ((h.dropUnit hG (i := i + 3) (by omega)).doubleCoverPoly hG (i := i + 2)).monicOfDegree_map hG (ht.eqn c) (H.monic c)
-  · have hE : ν.importedPlaneHeightTheorem.size (∑ j ∈ Finset.range (n * m + 1), C (((t.χ c).coeff j).comp L.coordPoly3) *
+  · have hE : ν.bivariatePolySize.size (∑ j ∈ Finset.range (n * m + 1), C (((t.χ c).coeff j).comp L.coordPoly3) *
         L.num c ^ j * C (L.D.comp L.coordPoly3) ^ (L.wt c * (n * m - j))) ≤ G^[i + 10] b := by
-      refine ν.importedPlaneHeightTheorem.val_sum_le_log_card hG (i := i + 9) (hG.card_range_le_iterate (hG.up (hG.add_one_le_iterate_succ hnm) (by omega))) fun j hj => ?_
+      refine ν.bivariatePolySize.val_sum_le_log_card hG (i := i + 9) (hG.card_range_le_iterate (hG.up (hG.add_one_le_iterate_succ hnm) (by omega))) fun j hj => ?_
       have hj : j ≤ G^[i + 1] b := (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)).trans hnm
-      have h1 : ν.importedPlaneHeightTheorem.size (C (((t.χ c).coeff j).comp L.coordPoly3)) ≤ G^[i + 6] b :=
+      have h1 : ν.bivariatePolySize.size (C (((t.χ c).coeff j).comp L.coordPoly3)) ≤ G^[i + 6] b :=
         ν.doubleCoverPoly.polySize_C_le_iterate hG (ν.bounded_comp hG (hG.up (ν.doubleCoverPoly.size_coeff_le_iterate hG (ht.eqn c) j) (by omega)) hcp)
-      have h2 : ν.importedPlaneHeightTheorem.size (L.num c ^ j) ≤ G^[i + 2] b := ν.importedPlaneHeightTheorem.twice_pow_le hG (hG.up (hL.num c) (by omega)) hj
-      have h3 : ν.importedPlaneHeightTheorem.size (C (L.D.comp L.coordPoly3)) ≤ G^[i + 6] b :=
+      have h2 : ν.bivariatePolySize.size (L.num c ^ j) ≤ G^[i + 2] b := ν.bivariatePolySize.twice_pow_le hG (hG.up (hL.num c) (by omega)) hj
+      have h3 : ν.bivariatePolySize.size (C (L.D.comp L.coordPoly3)) ≤ G^[i + 6] b :=
         ν.doubleCoverPoly.polySize_C_le_iterate hG (ν.bounded_comp hG (hG.up hL.denom (by omega)) hcp)
       have hw : L.wt c * (n * m - j) ≤ G^[i + 6] b :=
         hG.up (hG.val_prod_le_add (hG.up (hL.weight c) (by omega)) (hG.scheme_sub_le_sum_pair hnm)) (by omega)
-      have h4 := ν.importedPlaneHeightTheorem.twice_pow_le hG h3 hw
-      have h5 := ν.importedPlaneHeightTheorem.val_prod_le_add hG (i := i + 7) (hG.up h1 (by omega)) (hG.up h2 (by omega))
-      exact ν.importedPlaneHeightTheorem.val_prod_le_add hG (i := i + 8) (hG.up h5 (by omega)) (hG.up h4 (by omega))
+      have h4 := ν.bivariatePolySize.twice_pow_le hG h3 hw
+      have h5 := ν.bivariatePolySize.val_prod_le_add hG (i := i + 7) (hG.up h1 (by omega)) (hG.up h2 (by omega))
+      exact ν.bivariatePolySize.val_prod_le_add hG (i := i + 8) (hG.up h5 (by omega)) (hG.up h4 (by omega))
     have hd := H.eqn c
     rw [← map_cleared_equation_sum] at hd
     rw [← map_cleared_equation_sum]
@@ -76,9 +76,9 @@ theorem BoundedKernelInclusion.table_compatibility_transfer (h : BoundedKernelIn
           hG.val_prod_le_add (hL.weight c) ((γ c).2.le.trans hN)
       have hD := ν.doubleCoverPoly.twice_pow_le hG (hG.up hL.denom (by omega)) he
       exact hG.up (ν.doubleCoverPoly.val_prod_le_add hG (hG.up (ht.trace γ) (by omega)) hD) (by omega)
-    · have hP : ν.importedPlaneHeightTheorem.size (∏ c, L.num c ^ (γ c : ℕ)) ≤ G^[i + 2] b :=
-        ν.importedPlaneHeightTheorem.size_prod_le_iterate hG (i := i + 1) (hG.up hcard (by omega)) fun c _ =>
-          ν.importedPlaneHeightTheorem.twice_pow_le hG (hL.num c) ((γ c).2.le.trans hN)
+    · have hP : ν.bivariatePolySize.size (∏ c, L.num c ^ (γ c : ℕ)) ≤ G^[i + 2] b :=
+        ν.bivariatePolySize.size_prod_le_iterate hG (i := i + 1) (hG.up hcard (by omega)) fun c _ =>
+          ν.bivariatePolySize.twice_pow_le hG (hL.num c) ((γ c).2.le.trans hN)
       have hT := ν.bivariate_division_value_size_le hG (i := i + 2) (hG.up hn (by omega)) (hG.up hm (by omega))
         (hG.up hL.equation2 (by omega)) (hG.up hL.poly (by omega)) hP
       have hSizeLe : ν.doubleCoverPoly.size (C L.ρ * X + C L.b) ≤ G^[i + 28] b :=

@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticCore.UniformSelection.Core
 open ArithmeticCore
 
-theorem theta_height_of_core_inputs {importedConstantSizeC : ℕ → ℕ} (hM : gradeExposedConj) (hC : IntegerVanishingReduction importedConstantSizeC)
+theorem theta_height_of_core_inputs {integerSizeBound : ℕ → ℕ} (hM : gradeExposedConj) (hC : IntegerVanishingReduction integerSizeBound)
     (latticeApprox : LatticeDualEstimate) (approxToBasis : LatticeIndependenceOfDual) (basisToScaled : basisImpliesScaledBasis)
     (hGood7 : ArithmeticCore.UniformSelection.SplitGadget.QuantitativeInputs) (hAlg : ArithmeticCore.UniformSelection.SplitGadget.wittSubspaceFromQuantitativeInputs) (hSelect4 : ArithmeticCore.UniformSelection.SplitGadget.integerVanishingFromWittInputs)
     (rationalFromVanishing : ArithmeticCore.UniformSelection.SplitGadget.rationalBoundFromIntegerVanishing) (exists_bound5 : rationalImpliesAlgebraicCriterion)

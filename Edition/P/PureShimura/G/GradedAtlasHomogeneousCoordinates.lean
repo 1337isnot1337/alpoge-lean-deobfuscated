@@ -71,10 +71,10 @@ theorem matrixCentralizer {σ : Type} {η : σ → Y → ℂ} {e} (h : ∀ i, η
 theorem eq_sum_monomials_support (p : ring A) : p = ∑ k ∈ p.1.support, normExponent (p.2 k) :=
   Subtype.ext (by rw [AddSubmonoidClass.coe_finsetSum]; exact p.1.as_sum_support)
 
-theorem norm_pow_le_of_coord_pow_le {ι : Type} [Fintype ι] {t : ι → ℂ} {j : ℕ} (hJCastNonneg : 0 < j) {B : ℝ} (importedConstantZero : 0 ≤ B) (h : ∀ i, ‖t i ^ j‖ ≤ B) :
+theorem norm_pow_le_of_coord_pow_le {ι : Type} [Fintype ι] {t : ι → ℂ} {j : ℕ} (hJCastNonneg : 0 < j) {B : ℝ} (hBNonneg : 0 ≤ B) (h : ∀ i, ‖t i ^ j‖ ≤ B) :
     ‖t‖ ^ j ≤ B := by
   obtain z | ⟨i, -, z⟩ := Finset.univ.eq_empty_or_nonempty.imp_right (Finset.exists_max_image _ fun i => ‖t i‖)
-  · rw [Pi.norm_def, z]; simpa [hJCastNonneg.ne'] using importedConstantZero
+  · rw [Pi.norm_def, z]; simpa [hJCastNonneg.ne'] using hBNonneg
   · exact (pow_le_pow_left₀ (norm_nonneg _) ((pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun l =>
       z l (Finset.mem_univ _)) j).trans ((norm_pow _ _).ge.trans (h i))
 

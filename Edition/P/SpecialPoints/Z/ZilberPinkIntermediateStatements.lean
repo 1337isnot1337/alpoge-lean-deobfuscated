@@ -81,7 +81,7 @@ def LocalWronskianOrbitBounds : Prop := ∀ (D : Datum2) (c : ThetaCoordinateCha
   (∀ b : Fin ρ → ℂ, (∀ x ∈ D.scheme_bound_of_auxiliary_inputs U y₁, ∑ a, b a * D.idx5 (g a) x = 0) → b = 0) ∧ ∀ y₂ ∈ D.scheme_bound_of_auxiliary_inputs U y₁,
     ∀ s i ρ' (σ : MultiIndex2 s i ≃ Fin ρ ⊕ Fin ρ') P, ∃ C : ℝ, ∃ e ≤ A 2 (s + i + D.n), ∀ y ∈ D.scheme_bound_of_auxiliary_inputs U y₁, ∃ t, hasFamilySizeWithAdvice D t ∧ t * t = 1 ∧ t *ᵥ y₂ = y ∧
       ∀ z w A (x : ℝ), AnalyticAt ℂ z w → AnalyticAt ℂ A w → z w = c.cd y → (∀ᶠ w' in 𝓝 w, c.pt (z w') ∈ D.scheme_bound_of_auxiliary_inputs U y₁) → 1 ≤ x →
-        (∀ j, DerivBounded A i (fun w' => c.cd (t *ᵥ c.pt (z w')) j - c.cd y₂ j) w x) → ‖local_constancy_of_analytic_ring A (importedIteratedJumpAckermannBound c g P σ z) w‖ ^ 2 ≤ C * blockMinGram D y * x ^ e
+        (∀ j, DerivBounded A i (fun w' => c.cd (t *ᵥ c.pt (z w')) j - c.cd y₂ j) w x) → ‖local_constancy_of_analytic_ring A (combinedEvalFamily c g P σ z) w‖ ^ 2 ≤ C * blockMinGram D y * x ^ e
 section
 variable {D : Datum2} (C : D.ThetaFamilyData)
 def IsThetaCorrespondencePair (M M' : ℕ) (α : SquareMatrix D.n ℚ) (u : (Fin (C.r M) → ℂ) × (Fin (C.r M') → ℂ)) : Prop :=

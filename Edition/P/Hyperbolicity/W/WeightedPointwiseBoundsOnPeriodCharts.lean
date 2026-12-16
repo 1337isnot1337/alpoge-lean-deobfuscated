@@ -86,8 +86,8 @@ private lemma one_le_period_weight_mul_bound {n : ℕ} (a : ℕ) (Z : PeriodRepr
     (hy : MvPolynomial.eval y Z.additional_joint_input_proof ≠ 0)
     (hd : ‖MvPolynomial.eval y Z.additional_joint_input_proof‖ ≤ 2 * ‖MvPolynomial.eval ξ Z.additional_joint_input_proof‖)
     (hn : 2 + normSq2 ξ ≤ c * (2 + normSq2 y)) :
-    1 ≤ Z.importedHeightGapProof a ξ * (2 * c ^ a * (2 + normSq2 y) ^ a / ‖MvPolynomial.eval y Z.additional_joint_input_proof‖) ^ a := by
-  unfold PeriodRepresentation.importedHeightGapProof
+    1 ≤ Z.scaledEvalPower a ξ * (2 * c ^ a * (2 + normSq2 y) ^ a / ‖MvPolynomial.eval y Z.additional_joint_input_proof‖) ^ a := by
+  unfold PeriodRepresentation.scaledEvalPower
   rw [← mul_pow]
   apply one_le_pow₀
   have hδ : 0 < ‖MvPolynomial.eval y Z.additional_joint_input_proof‖ := norm_pos_iff.2 hy
@@ -193,15 +193,15 @@ theorem pointwise_bound_of_period_estimates : PointwiseEstimateStep2 := by
   have hnp := sq_norm_nonneg4 p.1
   have hD : (0 : ℝ) < 2 + normSq2 p.1 := by linarith
   obtain ⟨hNormBound, hρ⟩ := one_le_norm_and_norm_sq_of_first_coord Z X hX hp
-  have hHeightPos : 0 < Z.importedHeightGapProof b p.1 := by unfold PeriodRepresentation.importedHeightGapProof; exact pow_pos (div_pos hδ (pow_pos hD b)) b
+  have hHeightPos : 0 < Z.scaledEvalPower b p.1 := by unfold PeriodRepresentation.scaledEvalPower; exact pow_pos (div_pos hδ (pow_pos hD b)) b
   set K := Real.exp A * ((2 * n + 2) * (1 + normSq2 p.1)) ^ j * (9 / 4 * (N + 1) / normSq2 (Z.normalizedPolynomialEval X e p)) ^ i *
     (2 * (2 * n + 2) ^ a * (2 + normSq2 p.1) ^ a / ‖MvPolynomial.eval p.1 Z.additional_joint_input_proof‖) ^ a with hK
   have hKNonneg3 : 0 ≤ K := by
     refine mul_nonneg (mul_nonneg (mul_nonneg (Real.exp_pos A).le
       (pow_nonneg (mul_nonneg hc0.le (by linarith)) j)) (pow_nonneg (div_nonneg hNineNonneg (by linarith)) i))
       (pow_nonneg (div_nonneg (mul_nonneg (by positivity) (pow_nonneg hD.le a)) hδ.le) a)
-  have hSubmean : ∀ ξ ∈ ball p.1 (Z.importedHeightGapProof b p.1), ‖h (ξ, t ξ)‖ ^ 2 ≤
-      K * (Z.importedHeightGapProof a ξ * ‖h (ξ, t ξ)‖ ^ 2 * Real.exp (-w (ξ, t ξ))) := by
+  have hSubmean : ∀ ξ ∈ ball p.1 (Z.scaledEvalPower b p.1), ‖h (ξ, t ξ)‖ ^ 2 ≤
+      K * (Z.scaledEvalPower a ξ * ‖h (ξ, t ξ)‖ ^ 2 * Real.exp (-w (ξ, t ξ))) := by
     intro ξ hξ
     obtain ⟨hXiMem, hXiSpec⟩ := hball ξ hξ
     have hq : (ξ, t ξ) ∈ Z.periodPoints2 := hU.2.2 ξ hξ
@@ -232,10 +232,10 @@ theorem pointwise_bound_of_period_estimates : PointwiseEstimateStep2 := by
       calc (1 : ℝ) = Real.exp (w (ξ, t ξ)) * Real.exp (-w (ξ, t ξ)) := by
             rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
         _ ≤ _ := mul_le_mul_of_nonneg_right hExpLe (Real.exp_pos _).le
-    have hRewrite2 : K * (Z.importedHeightGapProof a ξ * ‖h (ξ, t ξ)‖ ^ 2 * Real.exp (-w (ξ, t ξ))) =
+    have hRewrite2 : K * (Z.scaledEvalPower a ξ * ‖h (ξ, t ξ)‖ ^ 2 * Real.exp (-w (ξ, t ξ))) =
         ‖h (ξ, t ξ)‖ ^ 2 * (((Real.exp A * ((2 * n + 2) * (1 + normSq2 p.1)) ^ j *
           (9 / 4 * (N + 1) / normSq2 (Z.normalizedPolynomialEval X e p)) ^ i) * Real.exp (-w (ξ, t ξ))) *
-          (Z.importedHeightGapProof a ξ * (2 * (2 * n + 2) ^ a * (2 + normSq2 p.1) ^ a /
+          (Z.scaledEvalPower a ξ * (2 * (2 * n + 2) ^ a * (2 + normSq2 p.1) ^ a /
             ‖MvPolynomial.eval p.1 Z.additional_joint_input_proof‖) ^ a)) := by
       rw [hK]; ring
     rw [hRewrite2]

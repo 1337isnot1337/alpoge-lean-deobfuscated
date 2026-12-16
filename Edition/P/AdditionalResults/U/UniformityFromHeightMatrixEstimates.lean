@@ -26,6 +26,6 @@ namespace DerivationHeights
 open Frame2 in
 theorem matrix_height_statement : HomogeneousReductionInterpolation := matrix_bound_of_stability_and_product fin
   (frame_reduction_assembly exists_cartier_operator (Frame2.embed2 exists_cartier_operator segre_closed_of_polynomial_maps center2) filteredWindow definingMatrixHeightBound_holds reductionAxioms_holds residue_degree_trace_compat (reduction_of_axioms reductionAxioms_holds) (localPairing reductionAxioms_holds residue_degree_trace_compat) (val reductionAxioms_holds residue_degree_trace_compat exists_cartier_operator segre_closed_of_polynomial_maps center2) cut2 logDerivativeBound_holds)
-theorem importedStrengthenedLargeImageExplicitBound : Uniform3 := uniform_of_height_matrix_bound matrix_height_statement
+theorem uniform_of_matrix_estimates : Uniform3 := uniform_of_height_matrix_bound matrix_height_statement
 
 end DerivationHeights

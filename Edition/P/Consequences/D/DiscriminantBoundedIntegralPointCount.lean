@@ -64,7 +64,7 @@ private lemma discr_count_bound_le_iterate {G : ℕ → ℕ} (hG : Good G) (d H 
   have tot := (hBounded 16 b _ _ (up 16 hBoundFive (by norm_num)) hBoundFifteen).1
   exact max_le (up 99 hBoundFiveAlt (by norm_num)) (up 99 tot (by norm_num))
 
-private lemma discr_bounded_point_count_explicit (importedMixedShimuraHeightsProof : WeightedMassHeightProperties) (hExplicitMass2 : ExplicitWeightedMassHeightBounds)
+private lemma discr_bounded_point_count_explicit (hMassHeight : WeightedMassHeightProperties) (hExplicitMass2 : ExplicitWeightedMassHeightBounds)
     (sum : FibreImpliesExplicitSmallMass) {G : ℕ → ℕ} (facts : DiscriminantAndHeightCountBound G) (fibre : UnrestrictedDenseHeightBound G) {F : Type} [Field F]
     [NumberField F] {a b c : F} {H : ℕ} (hc : c ≠ 0) (hcHeight4 : ht c ≤ H) (hDiscLe5 : Real.log |(discr F : ℝ)| ≤ H)
     (hΔ : 4 * a ^ 3 + 27 * b ^ 2 ≠ 0) {X B₀ B₁ bigConst3 : ℕ} (hX : X = G (2 * 10 ^ 6 + finrank ℚ F))
@@ -74,7 +74,7 @@ private lemma discr_bounded_point_count_explicit (importedMixedShimuraHeightsPro
       (G (finrank ℚ F + bigConst3) + G (finrank ℚ F + bigConst3))) : ℕ) := by
   by_cases hNotLe10 : (integralPointsAwayFrom a b c).encard ≤ (2 * G (2 * 10 ^ 6) + 25 : ℕ)
   · exact hNotLe10.trans (by exact_mod_cast le_max_left _ _)
-  obtain ⟨u, hu, hab⟩ := scaled_height_le_of_many_points importedMixedShimuraHeightsProof hExplicitMass2 sum fibre hc hΔ (not_le.1 hNotLe10)
+  obtain ⟨u, hu, hab⟩ := scaled_height_le_of_many_points hMassHeight hExplicitMass2 sum fibre hc hΔ (not_le.1 hNotLe10)
   rw [← hX] at hab
   set L := Real.log |(discr F : ℝ)|
   have hLNonneg : 0 ≤ L := log_abs_discriminant_nonneg3 F
@@ -88,7 +88,7 @@ private lemma discr_bounded_point_count_explicit (importedMixedShimuraHeightsPro
     have e : 400 * (X : ℝ) * (1 + L) = 400 * (X * (1 + L)) := by ring
     rw [e] at hab
     linarith
-  obtain ⟨hScale, -, hh⟩ := importedMixedShimuraHeightsProof
+  obtain ⟨hScale, -, hh⟩ := hMassHeight
   have hDiscrScale : 4 * (u ^ 4 * a) ^ 3 + 27 * (u ^ 6 * b) ^ 2 = u ^ 12 * (4 * a ^ 3 + 27 * b ^ 2) := by ring
   have hDiscScaled : 4 * (u ^ 4 * a) ^ 3 + 27 * (u ^ 6 * b) ^ 2 ≠ 0 := by
     rw [hDiscrScale]; exact mul_ne_zero (pow_ne_zero _ hu) hΔ
@@ -146,14 +146,14 @@ private lemma discr_bounded_point_count_explicit (importedMixedShimuraHeightsPro
         exact_mod_cast hlo
     _ ≤ _ := by exact_mod_cast le_max_right _ _
 
-theorem discr_bounded_point_count_of_lift (importedMixedShimuraHeightsProof : WeightedMassHeightProperties) (hExplicitMass2 : ExplicitWeightedMassHeightBounds) (sum : FibreImpliesExplicitSmallMass)
+theorem discr_bounded_point_count_of_lift (hMassHeight : WeightedMassHeightProperties) (hExplicitMass2 : ExplicitWeightedMassHeightBounds) (sum : FibreImpliesExplicitSmallMass)
     (G G' : ℕ → ℕ) (hL : Lift G G') (facts : DiscriminantAndHeightCountBound G) (fibre : UnrestrictedDenseHeightBound G) : discrBoundedIntegralPointCount G' := by
   intro F _ _ a b c H hc hcHeight4 hDiscLe5 hΔ
   obtain ⟨X, hX⟩ : ∃ X, X = G (2 * 10 ^ 6 + finrank ℚ F) := ⟨_, rfl⟩
   obtain ⟨B₀, hB₀⟩ : ∃ B₀, B₀ = H + 2400 + 400 * X * (1 + H) := ⟨_, rfl⟩
   obtain ⟨B₁, hB₁⟩ : ∃ B₁, B₁ = B₀ + H + 2 * X * (1 + H) + 10 := ⟨_, rfl⟩
   obtain ⟨bigConst3, hBigDef⟩ : ∃ bigConst3, bigConst3 = 100 * (1 + B₀ + B₁) := ⟨_, rfl⟩
-  refine (discr_bounded_point_count_explicit importedMixedShimuraHeightsProof hExplicitMass2 sum facts fibre hc hcHeight4 hDiscLe5 hΔ hX hB₀ hB₁ hBigDef).trans ?_
+  refine (discr_bounded_point_count_explicit hMassHeight hExplicitMass2 sum facts fibre hc hcHeight4 hDiscLe5 hΔ hX hB₀ hB₁ hBigDef).trans ?_
   exact_mod_cast (discr_count_bound_le_iterate hL.1 _ H X B₀ B₁ bigConst3 hX hB₀ hB₁ hBigDef).trans (hL.2 _)
 
 end ArithmeticResults.Integral

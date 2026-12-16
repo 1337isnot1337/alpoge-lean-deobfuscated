@@ -17,7 +17,7 @@ open scoped Polynomial.Bivariate
 
 variable {F : Type} [Field F] [NumberField F] {K : Type} [Field K] [Algebra F K] {J : ℝ} {x y : K}
   {G : ℕ → ℕ} (hG : Good G) {i b : ℕ} {E : F[X][Y]}
-  (hE : IsPlaneModel x y E) (hSizeLe29 : (scaledHeightSize F J).importedPlaneHeightTheorem.size E ≤ G^[i] b)
+  (hE : IsPlaneModel x y E) (hSizeLe29 : (scaledHeightSize F J).bivariatePolySize.size E ≤ G^[i] b)
 include hG hE hSizeLe29
 
 theorem IsPlaneModel.exists_bounded_relation_generators3 {ι : Type*} [Fintype ι] {u : ι → K} (hι : Nat.card ι ≤ G^[i] b)

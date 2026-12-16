@@ -46,7 +46,7 @@ namespace MixedShimura2.AnalyticUniformization
 open Matrix Complex Filter Topology Metric Siegel2 Siegel2.AnalyticUniformization
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
-theorem importedIteratedJumpAckermannBound  : JetIndex where
+theorem jetIndex_package  : JetIndex where
   hPAux4 := MixedShimura2.AnalyticUniformization.P.lift_condition_of_analytic_inputs
   hPGrading := MixedShimura2.AnalyticUniformization.P.connected_lift_consequence
   hProjEmbed := MixedShimura2.AnalyticUniformization.P.embed2
@@ -121,6 +121,6 @@ theorem importedIteratedJumpAckermannBound  : JetIndex where
   hWBound7 := MixedShimura2.AnalyticUniformization.ThetaTensorPowerProperties.algebraic_analytic_assembly_proof
 
 theorem analytic_inputs (c : Siegel2.AnalyticUniformization.Core) (m : Siegel2.AnalyticUniformization.ImportedModel) (G : GeometricAndArithmeticHypotheses) (fl : auxiliaryForms) (reducedPoly : Inputs2) (fb : factorization3) : hasModularRealizations ∧ MinimalLieDataExists ∧ MinimalLieAlgebraLeast ∧ BoundedDegreeAlgebraicRelations :=
-  modular_and_lie_package importedIteratedJumpAckermannBound c m G fl reducedPoly fb
+  modular_and_lie_package jetIndex_package c m G fl reducedPoly fb
 
 end MixedShimura2.AnalyticUniformization

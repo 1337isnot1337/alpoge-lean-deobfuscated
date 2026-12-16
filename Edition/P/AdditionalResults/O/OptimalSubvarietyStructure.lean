@@ -254,7 +254,7 @@ theorem combine_explicit_coordinate_bounds (x : IsTrivialOn) (zp : ZilberPink2) 
   coordinate_bounds_upgrade x zp (good g M hM hd).grading_rep (good g M hM hd).is_galois_of_algebraic_alg_closed (e g M hM hd)
 
 theorem two_variety_result_of_hypotheses (x : IsTrivialOn) (hq : ∀ g M, 0 < M → ∀ T, T ∈ admissibleFamilies g M ↔ uniformHeightOrSubspace.IsCharacteristicCover T) (good : unipotentGrowth) (hTheta26 : ExplicitProjectionEntryBound) (exists_scheme_bound_of_orthogonality : KernelAndDescentFromGrowthBounds)
-    (eqn : ThetaRatioEquationsFromGrowthBounds) (ht : algebraicRelationHeightBound) (hcLe2 : torsionLevelFromDescentBounds) : importedTwoVarietyStatement := by
+    (eqn : ThetaRatioEquationsFromGrowthBounds) (ht : algebraicRelationHeightBound) (hcLe2 : torsionLevelFromDescentBounds) : MinimalSpecialSetComplexityBound := by
   intro g M hM hd Γ hΓ d τ hτ hTauAux
   have hGoodAtM := good g M hM hd
   generalize hb : E 20 M = b at hGoodAtM

@@ -183,7 +183,7 @@ theorem triangular_elimination_exists : TriangularEliminationAssembly := by
   have hcard : card (Fin (card S)) ≤ a := by
     rw [Fintype.card_fin]
     exact (Fintype.card_subtype_le _).trans hσ
-  set R := 𝒢.importedIteratedJumpAckermannBound 𝒢.D ξ with hRDef
+  set R := 𝒢.derivationEvalMatrix 𝒢.D ξ with hRDef
   have hRankRLeft : (R.submatrix id .inl).rank = card S := by
     exact (hrk _ _ M hσ fun k b => hSimplexXi k (.inl b)).trans hRankM
   have hRankEq : ((R.submatrix id .inl).submatrix id e).rank = card S := by

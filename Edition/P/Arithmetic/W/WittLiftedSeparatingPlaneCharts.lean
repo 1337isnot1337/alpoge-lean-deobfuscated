@@ -148,7 +148,7 @@ def chart2 (h : LiftedChartData x M z) (c : σ.Γ) : SeparatingPlaneChart M (eva
     exact mul_eq_of_common_factor ha hs hU
   heightBound22 := by
     rw [h.red_section_ratio c 1, h.red_section_ratio c 2]
-    exact (h.realizes_atlas_of_plane_model.toIsPlaneAtlas.to_chart_system.importedPlaneHeightTheorem c).heightBound22
+    exact (h.realizes_atlas_of_plane_model.toIsPlaneAtlas.to_chart_system.isPlaneModel c).heightBound22
   is_separating_parameter2 := by
     rw [h.red_section_ratio c 1]
     exact h.realizes_atlas_of_plane_model.toIsPlaneAtlas.to_chart_system.is_separating_parameter2 c

@@ -82,7 +82,7 @@ theorem exists_chart_equation {G₁ : X.closure2[X][Y]}
   have hm : evalLinearTriple (fun a => algebraMap X.K X.L (e a)) la = fun i => algebraMap X.K X.L (evalLinearTriple e la i) :=
     funext fun i => (algebraMap_section_triple i).symm
   rw [hm] at h
-  have hp := h.importedPlaneHeightTheorem
+  have hp := h.isPlaneModel
   rw [← algebraMap_chart_x, ← algebraMap_chart_y] at hp
   obtain ⟨G₀, hG₀, -⟩ := hp.galois_descent (F := X.F)
   exact ⟨G₀, hG₀, by rw [IsFourCanonicalChart, hG₀]; exact h⟩
@@ -90,7 +90,7 @@ theorem exists_chart_equation {G₁ : X.closure2[X][Y]}
 theorem IsFourCanonicalChart.plane_model (h : X.IsFourCanonicalChart e la G) :
     IsPlaneModel (chartX (evalLinearTriple e la)) (chartY (evalLinearTriple e la)) G := by
   have hc : IsSeparatingPlaneChart _ _ _ := h
-  have hp := hc.importedPlaneHeightTheorem
+  have hp := hc.isPlaneModel
   rw [← algebraMap_chart_x, ← algebraMap_chart_y] at hp
   obtain ⟨G₀, hG₀, h₀⟩ := hp.galois_descent (F := X.F)
   rwa [bivariate_base_change_injective hG₀] at h₀
@@ -113,7 +113,7 @@ theorem IsFourCanonicalChart.ne_zero_of_ne_zero (h : X.IsFourCanonicalChart e la
     aevalAeval (chartX (evalLinearTriple e la)) (chartY (evalLinearTriple e la)) (derivative G) ≠ 0 ∧
     derivativeWrt X.F X.x (chartX (evalLinearTriple e la)) ≠ 0 := by
   have hc : IsSeparatingPlaneChart _ _ _ := h
-  have hy := hc.importedPlaneHeightTheorem.derivative_ne_zero_iff_separating.2 hc.is_separating_parameter2
+  have hy := hc.isPlaneModel.derivative_ne_zero_iff_separating.2 hc.is_separating_parameter2
   rw [← algebraMap_chart_x, ← algebraMap_chart_y, derivative_map, aevalAeval_base_change] at hy
   have hx := (isSeparating_iff_derivative_ne_zero base_change_is_separating).1 hc.is_separating_parameter2
   rw [← algebraMap_chart_x, ← differential_base_change X.closure2 X.L X.transcendental] at hx
@@ -149,8 +149,8 @@ theorem IsFourCanonicalChart.exists_bounded_numerator_for_section (hg : 2 ≤ g)
     rw [Nat.cast_one, one_smul]
     exact hs
   obtain ⟨q, hqMem, hqt, hq⟩ :=
-    hc.importedPlaneHeightTheorem.exists_reduced_derivative_numerator hc.isDeg hc.is_separating_parameter2 ((hc.mem_iff_div_pow_mem_pole_space 1 _).1 hs')
-  have hp := hc.importedPlaneHeightTheorem
+    hc.isPlaneModel.exists_reduced_derivative_numerator hc.isDeg hc.is_separating_parameter2 ((hc.mem_iff_div_pow_mem_pole_space 1 _).1 hs')
+  have hp := hc.isPlaneModel
   rw [natDegree_map_eq_of_injective hinj, h.natDegree_eq3 hg, Nat.add_sub_cancel_left] at hqt
   rw [← algebraMap_chart_x, ← algebraMap_chart_y] at hp hq
   rw [derivative_map, aevalAeval_base_change, pow_one, ← map_div₀, ← map_mul] at hq

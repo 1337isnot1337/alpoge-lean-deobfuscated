@@ -236,30 +236,30 @@ theorem _root_.ArithmeticCore.V.AbcCriteria.Main9.place_bound_of_volume_limit : 
     ring
   filter_upwards [hvol, e0, hNegOneEv, hDetEventually2, hEventually18, hAddOneEv, hPolyEv] with i hvol e0 hNegOneEv hDetEventually2 hEventually18 hAddOneEv hPolyEv
   intro w
-  obtain ⟨V, hVDef⟩ : ∃ V, determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X v) i w) = V := ⟨_, rfl⟩
-  obtain ⟨V', hVPrimeDef⟩ : ∃ V', determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ' (logDerivFamily X v) i w) = V' := ⟨_, rfl⟩
+  obtain ⟨V, hVDef⟩ : ∃ V, determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ (logDerivFamily X v) i w) = V := ⟨_, rfl⟩
+  obtain ⟨V', hVPrimeDef⟩ : ∃ V', determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ' (logDerivFamily X v) i w) = V' := ⟨_, rfl⟩
   have hV : 0 < V := hVDef ▸ hvol.1 w
   have hAdmissible : ∀ (Ψ : Finset X.K) (f : Fin r → Ψ), (∀ k, X.admissibleTermAssignment i w (f k)) →
-      (Matrix.of fun b a => importedIteratedJumpAckermannBound X Ψ (logDerivFamily X v) i w (f b) a) =
+      (Matrix.of fun b a => admissiblePlaceMatrix X Ψ (logDerivFamily X v) i w (f b) a) =
         (Matrix.of fun b a => X.ι (v a (f b) / f b)).map (𝒮.𝔸.val i) := by
     intro Ψ f hf
     ext b a
-    simp [importedIteratedJumpAckermannBound, hf b, logDerivFamily]
+    simp [admissiblePlaceMatrix, hf b, logDerivFamily]
   have hNonempty : Nonempty (Fin r → Φ) := by
     by_contra h
     rw [not_nonempty_iff] at h
-    have h0 : determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X v) i w) = 0 := Real.iSup_of_isEmpty _
+    have h0 : determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ (logDerivFamily X v) i w) = 0 := Real.iSup_of_isEmpty _
     rw [hVDef] at h0
     linarith
   obtain ⟨argMaxFn, hMaxEq⟩ := exists_eq_ciSup_of_finite
-    (f := fun f : Fin r → Φ => stageFactor w (Matrix.of fun b a => importedIteratedJumpAckermannBound X Φ (logDerivFamily X v) i w (f b) a).det)
-  have hMaxV : stageFactor w (Matrix.of fun b a => importedIteratedJumpAckermannBound X Φ (logDerivFamily X v) i w (argMaxFn b) a).det = V := by
+    (f := fun f : Fin r → Φ => stageFactor w (Matrix.of fun b a => admissiblePlaceMatrix X Φ (logDerivFamily X v) i w (f b) a).det)
+  have hMaxV : stageFactor w (Matrix.of fun b a => admissiblePlaceMatrix X Φ (logDerivFamily X v) i w (argMaxFn b) a).det = V := by
     rw [← hVDef]; exact hMaxEq
   have hAdmissible27 : ∀ k, X.admissibleTermAssignment i w (argMaxFn k) := by
     intro k
     by_contra hk
-    have h0 : (Matrix.of fun b a => importedIteratedJumpAckermannBound X Φ (logDerivFamily X v) i w (argMaxFn b) a).det = 0 :=
-      Matrix.det_eq_zero_of_row_eq_zero k fun a => by simp [importedIteratedJumpAckermannBound, hk]
+    have h0 : (Matrix.of fun b a => admissiblePlaceMatrix X Φ (logDerivFamily X v) i w (argMaxFn b) a).det = 0 :=
+      Matrix.det_eq_zero_of_row_eq_zero k fun a => by simp [admissiblePlaceMatrix, hk]
     rw [h0, map_zero] at hMaxV
     linarith
   let maxFamily : Fin r → X.K := fun k => argMaxFn k
@@ -276,7 +276,7 @@ theorem _root_.ArithmeticCore.V.AbcCriteria.Main9.place_bound_of_volume_limit : 
     have hfMem : ∀ k, f k ∈ Φ' := Fintype.mem_piFinset.1 hf
     let f' : Fin r → Φ' := fun k => ⟨f k, hfMem k⟩
     rw [hDetEventually2 f hf, ← hAdmissible Φ' f' hfAdm, ← hVPrimeDef]
-    exact le_ciSup (f := fun f : Fin r → Φ' => stageFactor w (Matrix.of fun b a => importedIteratedJumpAckermannBound X Φ' (logDerivFamily X v) i w (f b) a).det)
+    exact le_ciSup (f := fun f : Fin r → Φ' => stageFactor w (Matrix.of fun b a => admissiblePlaceMatrix X Φ' (logDerivFamily X v) i w (f b) a).det)
       (Set.finite_range _).bddAbove f'
   have hVLe : V ≤ V' := by
     rw [← hMaxValV]; exact hle maxFamily hMemPPrime hAdmissible27

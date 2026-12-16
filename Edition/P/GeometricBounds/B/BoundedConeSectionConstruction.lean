@@ -72,8 +72,8 @@ theorem cone_section_from_bounded_section : ConeSectionFromBoundedSection := by
   have hns : n ≤ s := hRData.2.1
   obtain ⟨i, F, hi, hF0, hFSpec, hRepresentationBound⟩ := hAuxPolynomial Q n s (s * ((n + 5) * Q.E + 1)) X x hEstimates hRatCase hSl
   obtain ⟨exponent, he0, hEStep, hExponentBound9, hWeightBound12, hsum⟩ := GrowthIterateBounds.import_level_bounds hG (i := i) hQs hns hi hWPos
-  set M := (s * ((n + 5) * Q.E + 1) * Q.importedProjectiveLevelBound s + (n + 5) * Q.E + 1) * Q.W with hM
-  set e := (s * ((n + 5) * Q.E + 1) * Q.importedProjectiveLevelBound s + i) * Q.W with he
+  set M := (s * ((n + 5) * Q.E + 1) * Q.valuationExponent s + (n + 5) * Q.E + 1) * Q.W with hM
+  set e := (s * ((n + 5) * Q.E + 1) * Q.valuationExponent s + i) * Q.W with he
   set s₁ := G^[10] s with hs₁
   have hIterLe : ∀ k ≤ 10, G^[k] s ≤ s₁ := fun k hk => iterate_le_iterate8 hG hk
   have hPowOne : Q.pow x p₀ = 1 := by simp [System.pow, hp₀, hx₀]
@@ -112,7 +112,7 @@ theorem cone_section_from_bounded_section : ConeSectionFromBoundedSection := by
     obtain ⟨u, hu⟩ := (hRepresentationBound p i').1 O a ha hO (hValBound20 O hc)
     refine ⟨u, ?_⟩
     have : Q.pow x p * a ^ e * ιB (scaleFactor23 i' * preimage) =
-        Q.pow x p * Q.pow x i' * a ^ ((s * ((n + 5) * Q.E + 1) * Q.importedProjectiveLevelBound s + i) * Q.W) * F := by
+        Q.pow x p * Q.pow x i' * a ^ ((s * ((n + 5) * Q.E + 1) * Q.valuationExponent s + i) * Q.W) * F := by
       rw [map_mul, hScaleEq30, hPreimageEq]; ring
     show X.Le O M _ u
     rw [this]; exact hu
@@ -138,7 +138,7 @@ theorem cone_section_from_bounded_section : ConeSectionFromBoundedSection := by
       (IntermediateField.subset_adjoin _ _ ⟨Fin.natAdd _ q, Fin.append_right _ _ q⟩)
     choose x' hx' using hScaleSurj
     choose z' hz' using hLiftZ
-    obtain ⟨scaleFactor24, hPowerUpper⟩ := exists_preimage_of_range_eq_field ι hRange (hsub _ (hScaledPowMem a ha p (s * ((n + 5) * Q.E + 1) * Q.importedProjectiveLevelBound s + i)))
+    obtain ⟨scaleFactor24, hPowerUpper⟩ := exists_preimage_of_range_eq_field ι hRange (hsub _ (hScaledPowMem a ha p (s * ((n + 5) * Q.E + 1) * Q.valuationExponent s + i)))
     obtain ⟨κ, hKappa18⟩ := ScaledGenerators.exists_lift_of_range_subset ιB ι (by
       rintro _ ⟨b, rfl⟩
       have : ιB b ∈ K₀ := by

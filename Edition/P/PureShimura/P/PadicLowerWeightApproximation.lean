@@ -54,19 +54,19 @@ theorem small {K : Type} [Field K] {v : Val K} {J : Matrix (Fin m) (Fin n) K} {J
     (a : ∀ y ∈ lo L₁ h₁ 0, logT v (B * B) y → ∃ y' ∈ lo L₁ h₁ 0, logT v (B * t * (B * B)) (g *ᵥ y - y'))
     (hHeightJ2 : RationalPeriodMap v B J) (hDvdB : RationalPeriodMap v B J') (hHeightProd2 : RationalPeriodMap v B (J' * g)) (hHeightPi : RationalPeriodMap v B π) (k : ∀ y ∈ lo L hw 0, π *ᵥ y = 0)
     (hy : y ∈ lo L hw 0) (b : logT v B y) : logT v (B * (B ^ 4 * max r t)) ((π * J' * g * J) *ᵥ y) := by
-  have importedConstantZero : 0 ≤ B := one_pos.le.trans hBOne
+  have hBNonneg : 0 ≤ B := one_pos.le.trans hBOne
   have p : B ^ 3 ≤ B ^ 4 := pow_le_pow_right₀ hBOne (by norm_num)
-  obtain ⟨y₁, m₁, b₁, d₁⟩ := hProd5.1 y hy B importedConstantZero b
-  have b₂ := hHeightJ2.mul_vec_eq_of_cm_fixed_torsion b₁ importedConstantZero importedConstantZero
+  obtain ⟨y₁, m₁, b₁, d₁⟩ := hProd5.1 y hy B hBNonneg b
+  have b₂ := hHeightJ2.mul_vec_eq_of_cm_fixed_torsion b₁ hBNonneg hBNonneg
   obtain ⟨y₂, m₂, d₂⟩ := a _ (mulVec_mem_lo_of_intertwine e m₁) b₂
-  have d₃ := mono45 (hDvdB.mul_vec_eq_of_cm_fixed_torsion d₂ importedConstantZero (by positivity)) (show _ ≤ B ^ 4 * t from le_of_eq (by ring))
+  have d₃ := mono45 (hDvdB.mul_vec_eq_of_cm_fixed_torsion d₂ hBNonneg (by positivity)) (show _ ≤ B ^ 4 * t from le_of_eq (by ring))
   obtain ⟨y₃, m₃, -, hYSpec⟩ := hProd5.2 _ (mulVec_mem_lo_of_intertwine e' m₂) (B ^ 4) (by positivity) (by
-    have := sub8 (mono45 (hHeightProd2.mul_vec_eq_of_cm_fixed_torsion b₂ importedConstantZero (by positivity)) (le_of_eq_of_le (by ring) p))
+    have := sub8 (mono45 (hHeightProd2.mul_vec_eq_of_cm_fixed_torsion b₂ hBNonneg (by positivity)) (le_of_eq_of_le (by ring) p))
       (mono45 d₃ (mul_le_of_le_one_right (by positivity) t1))
     rwa [mulVec_sub, ← mulVec_mulVec, sub_sub_cancel] at this)
-  have := hHeightPi.mul_vec_eq_of_cm_fixed_torsion (s := B ^ 4 * max r t) ((logT.add (mono45 (hHeightProd2.mul_vec_eq_of_cm_fixed_torsion (hHeightJ2.mul_vec_eq_of_cm_fixed_torsion d₁ importedConstantZero (by positivity)) importedConstantZero (by positivity))
+  have := hHeightPi.mul_vec_eq_of_cm_fixed_torsion (s := B ^ 4 * max r t) ((logT.add (mono45 (hHeightProd2.mul_vec_eq_of_cm_fixed_torsion (hHeightJ2.mul_vec_eq_of_cm_fixed_torsion d₁ hBNonneg (by positivity)) hBNonneg (by positivity))
     (le_of_eq_of_le (by ring) (mul_le_mul p (le_max_left r t) realZero (by positivity))))
-    (mono45 d₃ (by gcongr; exact le_max_right r t))).add (mono45 hYSpec (by rw [mul_comm]; gcongr; exact le_max_left r t))) importedConstantZero (by positivity)
+    (mono45 d₃ (by gcongr; exact le_max_right r t))).add (mono45 hYSpec (by rw [mul_comm]; gcongr; exact le_max_left r t))) hBNonneg (by positivity)
   simp only [mulVec_sub, ← mulVec_mulVec, sub_add_sub_cancel, k y₃ m₃, sub_zero] at this ⊢
   exact this
 end
@@ -135,26 +135,26 @@ theorem traceProjectionBound_of_inputs (main_statement_of_inputs4 : BoundedSplit
   replace hHeightJ2 := mono30 hHeightJ2 u1
   replace hDvdB := mono30 hDvdB u1
   replace hEq := mono30 hEq u1
-  have importedConstantZero : 0 < B := one_pos.trans_le hOneLePow
+  have hBPos : 0 < B := one_pos.trans_le hOneLePow
   have fin : ∀ {x y t : ℝ} {X : SquareMatrix D.n ℂ} {Y : Matrix (Fin D.n) (Fin κ.D₁.n) ℂ} {Y' : SquareMatrix κ.D₁.n ℂ}, RationalPeriodMap (τ.v l).toVal x X →
       RationalPeriodMap (τ.v l).toVal y (Y * Y') → 0 ≤ x → 0 ≤ y → x * y * B ≤ t * B ^ 8 →
       (τ.v l).ν (X * Y * Y' * κ.b.J.map σ).trace * (B ^ 8)⁻¹ ≤ t := fun a b p q w => by
     rw [mul_inv_le_iff₀ (by positivity), Matrix.mul_assoc _ _ (_ : SquareMatrix κ.D₁.n ℂ)]
-    exact (trace_val_le_of_entries ((a.mul b p q).mul hHeightJ2 (by positivity) importedConstantZero.le) (by positivity)).trans w
-  refine ⟨fin ((((hHeightPi.mul hDvdB importedConstantZero.le importedConstantZero.le).mul (mono30 G₁ hPowMono) (by positivity) (by positivity)).mul hHeightJ2 (by positivity) importedConstantZero.le).mul hEq
-    (by positivity) importedConstantZero.le) (hDvdB.mul (mono30 G₂ hPowMono) importedConstantZero.le (by positivity)) (by positivity) (by positivity) (le_of_eq (by ring)),
+    exact (trace_val_le_of_entries ((a.mul b p q).mul hHeightJ2 (by positivity) hBPos.le) (by positivity)).trans w
+  refine ⟨fin ((((hHeightPi.mul hDvdB hBPos.le hBPos.le).mul (mono30 G₁ hPowMono) (by positivity) (by positivity)).mul hHeightJ2 (by positivity) hBPos.le).mul hEq
+    (by positivity) hBPos.le) (hDvdB.mul (mono30 G₂ hPowMono) hBPos.le (by positivity)) (by positivity) (by positivity) (le_of_eq (by ring)),
     fun nb => ?_⟩
   obtain ⟨o₁, o₂, -⟩ := hEKLast.off σ nb
   replace W₁ := mono30 (W₁ o₁) hPowSuccGe
   replace W₂ := mono30 (W₂ o₁) hPowSuccGe
-  have X := hHeightPi.mul W₁ importedConstantZero.le importedConstantZero.le
+  have X := hHeightPi.mul W₁ hBPos.le hBPos.le
   rw [← Matrix.mul_assoc] at X
-  refine ⟨fin ((X.mul hHeightJ2 (by positivity) importedConstantZero.le).mul hEq (by positivity) importedConstantZero.le) W₂ (by positivity) importedConstantZero.le
+  refine ⟨fin ((X.mul hHeightJ2 (by positivity) hBPos.le).mul hEq (by positivity) hBPos.le) W₂ (by positivity) hBPos.le
     (le_of_eq_of_le (by ring) ((pow_le_pow_right₀ hOneLePow (show 6 ≤ 8 by norm_num)).trans_eq (one_mul _).symm)), fun hArg => ?_⟩
   have realZero := (τ.pl l hl).2.2.2.1.le
   replace o₂ := o₂ fun z m => hArg z (le_sup_left (a := s.L) m)
   rw [map_eq_self_of_entries_fixed σ (s.mem_roots_map_of_eval_eq_zero.2.1.pr j).2.2.1 fun z m => hArg z (le_sup_right (a := s.L) m)] at hHeightPi ⊢
-  refine fin (x := B * (B ^ 4 * max (τ.r l) A⁻¹)) (fun p k => ?_) W₂ (by positivity) importedConstantZero.le
+  refine fin (x := B * (B ^ 4 * max (τ.r l) A⁻¹)) (fun p k => ?_) W₂ (by positivity) hBPos.le
     (le_of_eq_of_le (by ring) (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hOneLePow (show 7 ≤ 8 by norm_num)) (by positivity)))
   have hw := τ.htPos2.w.1
   have := small hOneLePow realZero (t := A⁻¹) (by positivity) (inv_le_one_of_one_le₀ A1) (o₂ ▸ jp.embed_mul_ad_eq_ad_mul_embed _) (o₂ ▸ jp.retract_mul_ad_eq _)

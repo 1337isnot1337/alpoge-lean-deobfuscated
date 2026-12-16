@@ -137,11 +137,11 @@ private theorem exists_prod_sub_pow_mul_mem (M : Submodule (PrimeFieldClosure p)
       exact (mul_le_mul' le_rfl (D.shift_span_mono (le_of_eq (by push_cast; ring))) : _ ≤ _)
         (D.mul_mem_succ_power_filtration (hUnitMem 0) h₂)
 
-private theorem parameter_bounds3 {n N T c importedConstantZero : ℕ} (hT : 1 ≤ T) (hB0 : importedConstantZero ≤ T)
+private theorem parameter_bounds3 {n N T c auxiliaryBound : ℕ} (hT : 1 ≤ T) (hB0 : auxiliaryBound ≤ T)
     (hc : 4 * (n + 1) * (n * N + 1) * T + n * N + N + 1 ≤ c) :
-    1 ≤ (n * N + 1) * T ∧ 2 * ((n * N + 1) * T) ≤ c ∧ n * importedConstantZero * N ≤ (n * N + 1) * T ∧
-      n * T - n * importedConstantZero + (n * importedConstantZero + n * (2 * ((n * N + 1) * T) - 1)) ≤ c ∧
-      2 * ((n * N + 1) * T) + n * N * (2 * ((n * N + 1) * T)) + (n * T - n * importedConstantZero) * N ≤ 2 * c ^ 2 ∧
+    1 ≤ (n * N + 1) * T ∧ 2 * ((n * N + 1) * T) ≤ c ∧ n * auxiliaryBound * N ≤ (n * N + 1) * T ∧
+      n * T - n * auxiliaryBound + (n * auxiliaryBound + n * (2 * ((n * N + 1) * T) - 1)) ≤ c ∧
+      2 * ((n * N + 1) * T) + n * N * (2 * ((n * N + 1) * T)) + (n * T - n * auxiliaryBound) * N ≤ 2 * c ^ 2 ∧
       c ^ 2 + n * (2 * ((n * N + 1) * T)) * N ≤ 2 * c ^ 2 := by
   obtain ⟨s, hs⟩ : ∃ s, s = n * N + 1 := ⟨_, rfl⟩
   obtain ⟨X, hX⟩ : ∃ X, X = s * T := ⟨_, rfl⟩
@@ -151,12 +151,12 @@ private theorem parameter_bounds3 {n N T c importedConstantZero : ℕ} (hT : 1 �
   have hTLeX : T ≤ X := by rw [hX]; exact Nat.le_mul_of_pos_left _ hs1
   have hsLeX : s ≤ X := by rw [hX]; exact Nat.le_mul_of_pos_right _ hT
   have h4 : 4 * (n + 1) * X = 4 * (n * X) + 4 * X := by ring
-  have hnB : n * importedConstantZero ≤ n * T := Nat.mul_le_mul_left _ hB0
+  have hnB : n * auxiliaryBound ≤ n * T := Nat.mul_le_mul_left _ hB0
   have hnTLeNX : n * T ≤ n * X := Nat.mul_le_mul_left _ hTLeX
   have hnN : n * N < s := by omega
   have hNX : n * N * X ≤ s * X := Nat.mul_le_mul_right _ hnN.le
-  have h3 : n * importedConstantZero * N ≤ X := by
-    calc n * importedConstantZero * N ≤ n * T * N := Nat.mul_le_mul_right _ hnB
+  have h3 : n * auxiliaryBound * N ≤ X := by
+    calc n * auxiliaryBound * N ≤ n * T * N := Nat.mul_le_mul_right _ hnB
       _ = n * N * T := by ring
       _ ≤ s * T := Nat.mul_le_mul_right _ hnN.le
       _ = X := hX.symm
@@ -168,8 +168,8 @@ private theorem parameter_bounds3 {n N T c importedConstantZero : ℕ} (hT : 1 �
     have := Nat.mul_le_mul (show 4 * X ≤ c by omega) (show 4 * s ≤ c by omega)
     nlinarith
   have hXLeSX : X ≤ s * X := Nat.le_mul_of_pos_left _ hs1
-  have hProdLeX : (n * T - n * importedConstantZero) * N ≤ X := by
-    calc (n * T - n * importedConstantZero) * N ≤ n * T * N := Nat.mul_le_mul_right _ (Nat.sub_le _ _)
+  have hProdLeX : (n * T - n * auxiliaryBound) * N ≤ X := by
+    calc (n * T - n * auxiliaryBound) * N ≤ n * T * N := Nat.mul_le_mul_right _ (Nat.sub_le _ _)
       _ = n * N * T := by ring
       _ ≤ s * T := Nat.mul_le_mul_right _ hnN.le
       _ = X := hX.symm
@@ -187,8 +187,8 @@ private theorem lift_transform_mem_null_succ (𝒞 : ℕ → Submodule (PrimeFie
     D.liftGraphVars (D.T A) ∈ D.scaledGermValuation (3 * a + 1) := by
   have hn := D.nPos
   have hReindex10 := D.split_gadget_property_all_levels (Sum.inl : α ⊕ β → (α ⊕ β) ⊕ Bool) Sum.inl_injective
-  obtain ⟨importedConstantZero, hB0⟩ : ∃ importedConstantZero, importedConstantZero = (D.H + 2) ^ a * ((D.N + 1) * D.k) + D.spanLevel a := ⟨_, rfl⟩
-  have hConstLeGlobal : importedConstantZero ≤ D.globalWeightBound := by rw [hB0]; have := D.stage_bound_add_power_cost_le_global ha.le; omega
+  obtain ⟨auxiliaryBound, hB0⟩ : ∃ auxiliaryBound, auxiliaryBound = (D.H + 2) ^ a * ((D.N + 1) * D.k) + D.spanLevel a := ⟨_, rfl⟩
+  have hConstLeGlobal : auxiliaryBound ≤ D.globalWeightBound := by rw [hB0]; have := D.stage_bound_add_power_cost_le_global ha.le; omega
   have htop : 1 ≤ D.globalWeightBound := by
     have : 0 < D.globalWeightBound := by unfold globalWeightBound eq_inner_of_bounded; positivity
     omega
@@ -210,30 +210,30 @@ private theorem lift_transform_mem_null_succ (𝒞 : ℕ → Submodule (PrimeFie
     exact_mod_cast Nat.mul_le_mul_right _ (Nat.le_succ _)
   have hSupLeSpan : 𝒞 a ⊔ D.differenceChartEquations ≤ D.span_bounded_elements_eq_top ((D.N + 1) * D.k : ℕ) :=
     sup_le (hCLeSpan.trans (D.shift_span_mono hKLeCast)) (D.relation_space_le_filtration.trans (D.shift_span_mono hCardLeSucc))
-  have hEvalMem : D.graphEval2 A ∈ D.span_bounded_elements_eq_top importedConstantZero := by
+  have hEvalMem : D.graphEval2 A ∈ D.span_bounded_elements_eq_top auxiliaryBound := by
     have := (mul_le_mul' (D.pow_le_filtration_of_le hSupLeSpan _) le_rfl : _ ≤ _) hy
     exact D.shift_span_mono (le_of_eq (by rw [hB0]; push_cast; ring)) (D.filtration_mul_le_add _ _ this)
   obtain ⟨clearedNumerator, hQNonneg, hQSpec⟩ := D.exists_bounded_numerator hEvalMem
-  have hLower : D.n * importedConstantZero ≤ D.denominatorExponent3 := Nat.mul_le_mul_left _ hConstLeGlobal
-  have hTransfer := D.transfer (b := b) (e := D.n * importedConstantZero) hb1 (hbc.trans (by nlinarith [hCLeK])) heN
+  have hLower : D.n * auxiliaryBound ≤ D.denominatorExponent3 := Nat.mul_le_mul_left _ hConstLeGlobal
+  have hTransfer := D.transfer (b := b) (e := D.n * auxiliaryBound) hb1 (hbc.trans (by nlinarith [hCLeK])) heN
     (mem_weight_at_most_of_le16 hA (by exact_mod_cast hd.trans hGlobalLeB))
     (mem_weight_at_most_of_le16 hQNonneg (by rw [hb]; exact_mod_cast Nat.mul_le_mul_left _ hConstLeGlobal)) hQSpec.symm
-  have hQ := hPrevBound _ hy (clearedNumerator * D.denominatorFrobeniusPower2 ^ (D.denominatorExponent3 - D.n * importedConstantZero)) (by
+  have hQ := hPrevBound _ hy (clearedNumerator * D.denominatorFrobeniusPower2 ^ (D.denominatorExponent3 - D.n * auxiliaryBound)) (by
     rw [map_mul, hQSpec, map_pow]
     conv_rhs => rw [← Nat.add_sub_cancel' hLower, pow_add]
     ring)
   have hBaseMem : D.pullLeft D.denominatorFrobeniusPower2 ∈ weightAtMost p _ (PrimeFieldClosure p) 1 D.N :=
     (D.split_gadget_property_all_levels _ (Sum.inl_injective.comp Sum.inl_injective)).1 1 D.N _
       (by rw [Pi.one_comp]; exact Tagging.den_frobenius_power_weight_bound hn D.den D.denLe)
-  have hE : D.pullLeft D.denominatorFrobeniusPower2 ^ ((D.denominatorExponent3 - D.n * importedConstantZero) + (D.n * importedConstantZero + D.n * (2 * b - 1))) *
+  have hE : D.pullLeft D.denominatorFrobeniusPower2 ^ ((D.denominatorExponent3 - D.n * auxiliaryBound) + (D.n * auxiliaryBound + D.n * (2 * b - 1))) *
       D.liftGraphVars (D.T A) ∈ (D.scaledGermValuation (3 * a) ⊔ D.relationSubmodule3) * weightAtMost p _ (PrimeFieldClosure p) 1
           ((2 * D.c ^ 2 : ℕ) : ℝ) := by
-    have e2 : D.pullLeft D.denominatorFrobeniusPower2 ^ ((D.denominatorExponent3 - D.n * importedConstantZero) + (D.n * importedConstantZero + D.n * (2 * b - 1))) *
-        D.liftGraphVars (D.T A) = (D.pullLeft D.denominatorFrobeniusPower2 ^ (D.n * importedConstantZero + D.n * (2 * b - 1)) * D.liftGraphVars
+    have e2 : D.pullLeft D.denominatorFrobeniusPower2 ^ ((D.denominatorExponent3 - D.n * auxiliaryBound) + (D.n * auxiliaryBound + D.n * (2 * b - 1))) *
+        D.liftGraphVars (D.T A) = (D.pullLeft D.denominatorFrobeniusPower2 ^ (D.n * auxiliaryBound + D.n * (2 * b - 1)) * D.liftGraphVars
             (D.T A) -
           D.pullLeft D.denominatorFrobeniusPower2 ^ (D.n * (2 * b)) * D.pullLeft clearedNumerator) * D.pullLeft
-              D.denominatorFrobeniusPower2 ^ (D.denominatorExponent3 - D.n * importedConstantZero) +
-        D.pullLeft (clearedNumerator * D.denominatorFrobeniusPower2 ^ (D.denominatorExponent3 - D.n * importedConstantZero)) * D.pullLeft
+              D.denominatorFrobeniusPower2 ^ (D.denominatorExponent3 - D.n * auxiliaryBound) +
+        D.pullLeft (clearedNumerator * D.denominatorFrobeniusPower2 ^ (D.denominatorExponent3 - D.n * auxiliaryBound)) * D.pullLeft
             D.denominatorFrobeniusPower2 ^ (D.n * (2 * b)) := by
       rw [map_mul, map_pow]
       ring

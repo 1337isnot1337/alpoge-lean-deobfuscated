@@ -14,7 +14,7 @@ noncomputable section
 namespace ArithmeticCore.V.AbcCriteria.stages2
 open Module StatementData Filter ArithmeticCore.V.AbcCriteria.Assumptions2
 
-def importedIteratedJumpAckermannBound {𝒮 : ProductCompatibility} (X : ScaledEmbedding 𝒮) {κ : Type} (Φ : Finset X.K) (m : X.K → κ → 𝒮.𝔸.L) (i : ℕ) (w : Option Nat.Primes) :
+def admissiblePlaceMatrix {𝒮 : ProductCompatibility} (X : ScaledEmbedding 𝒮) {κ : Type} (Φ : Finset X.K) (m : X.K → κ → 𝒮.𝔸.L) (i : ℕ) (w : Option Nat.Primes) :
     Φ → κ → ℚ := fun f a => by classical exact if X.admissibleTermAssignment i w f then 𝒮.𝔸.val i (m f a) else 0
 
 def stageFactor (w : Option Nat.Primes) : AbsoluteValue ℚ ℝ :=
@@ -27,7 +27,7 @@ def GridBoundary {𝒮 : ProductCompatibility} (X : ScaledEmbedding 𝒮) {κ : 
   (∀ a, ∀ x ∈ X.κ, v a x = 0) ∧ LinearIndependent X.K v
 
 def placeVolumeSum {𝒮 : ProductCompatibility} (X : ScaledEmbedding 𝒮) {κ : Type} [Fintype κ] [DecidableEq κ] (Φ : Finset X.K)
-    (v : κ → Derivation ℚ X.K X.K) (i : ℕ) : ℝ := ∑ᶠ w, Real.log (determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X v) i w))
+    (v : κ → Derivation ℚ X.K X.K) (i : ℕ) : ℝ := ∑ᶠ w, Real.log (determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ (logDerivFamily X v) i w))
 
 def bound (𝒮 : ProductCompatibility) (μ : ℝ) (i : ℕ) (w : Option Nat.Primes) : ℝ := w.elim (Real.exp (-μ * 𝒮.J i)) fun _ => 1
 
@@ -51,8 +51,8 @@ def ProductFormulaProperties : Prop := (∀ w x, stageFactor w x = placeNorm w x
 def VolumeLimitIdentification : Prop := ∀ (𝒮 : ProductCompatibility) (X : ScaledEmbedding 𝒮) (Φ : Finset X.K) (κ : Type) [Fintype κ] [DecidableEq κ]
   (u : κ → Derivation ℚ X.K X.K) (r : ℕ) (v : Fin r → Derivation ℚ X.K X.K), X.RepresentsWithOpposite Φ → GridBoundary X u → X.IndependentVerticalDerivations v →
   Submodule.span X.K (Set.range u) = Submodule.span X.K (Set.range v) →
-    (∀ᶠ i in 𝒮.U, (∀ w, 0 < determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X u) i w)) ∧
-      (Function.support fun w => Real.log (determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X u) i w))).Finite) ∧
+    (∀ᶠ i in 𝒮.U, (∀ w, 0 < determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ (logDerivFamily X u) i w)) ∧
+      (Function.support fun w => Real.log (determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ (logDerivFamily X u) i w))).Finite) ∧
     Tendsto (fun i => placeVolumeSum X Φ u i / 𝒮.J i) 𝒮.U (nhds (X.volume3 Φ (X.logDerivVector v)))
 
 def LimitInequalityTransfer : Prop := ∀ (𝒮 : ProductCompatibility) (a a' : ℕ → Option Nat.Primes → ℝ) (x x' μ N : ℝ) (n : ℕ) (y : 𝒮.𝔸.L), y ≠ 0 →
@@ -108,7 +108,7 @@ def RankReductionStep : Prop := PlaceResidueProperties → RationalExtensionExis
 def CoordinateRowBoundStep : Prop :=
   ScaledEmbeddingsExist → SmallCombinationOrRowTransform → TowerExcessComparison → RankReductionOfSmallCombination → FirstIntegralCriterion → FirstIntegralHeightBound → CoordinateRowTransformBound
 
-theorem row_transform_of_local (values : PlaceResidueProperties) (importedMixedShimuraHeightsProof : DegreeEstimates) (expansion : DerivationBasisExpansion) (dual : DualDerivationsExist)
+theorem row_transform_of_local (values : PlaceResidueProperties) (hDegreeEstimates : DegreeEstimates) (expansion : DerivationBasisExpansion) (dual : DualDerivationsExist)
     (reduction9 : ScaledEmbeddingsExist) (preliminary_hypotheses : FirstIntegralCriterion) (space : FirstIntegralHeightBound) (slot_optional_label_card_le : ProductFormulaProperties) (pivot : PivotNormalization)
     (bounds2 : VolumeLemmasFromPivot) (transfer : seminormTransference) (lattice : PrimeMatrixEstimate) (short : PadicImplication)
     (bracket : DerivationIndependence) (jacobianMatrix : DerivationImplication) (limit : VolumeLimitStep) (sum : LimitInequalityStep)
@@ -116,7 +116,7 @@ theorem row_transform_of_local (values : PlaceResidueProperties) (importedMixedS
     (mono : SubsetBoundFromExtension) (dichotomy : SmallCombinationOrRowTransformReduction) (step : RankReductionStep) (free : CoordinateRowBoundStep) : CoordinateRowTransformBound :=
   let limitValue := limit values slot_optional_label_card_le expansion
   let expansionSum := symmetricTowerExcess values reduction9 expansion (places dual expansion) limitValue (sum values slot_optional_label_card_le) (bounds2 pivot).2.2
-  free reduction9 (dichotomy values importedMixedShimuraHeightsProof slot_optional_label_card_le limitValue (short transfer lattice)) (mono expansionSum)
+  free reduction9 (dichotomy values hDegreeEstimates slot_optional_label_card_le limitValue (short transfer lattice)) (mono expansionSum)
     (step values (adjoin reduction9) (places dual expansion) (jacobianMatrix bracket) expansionSum
       (auxiliary_structure_of_components values slot_optional_label_card_le limitValue (sum values slot_optional_label_card_le) (bounds2 pivot).1 (bounds2 pivot).2.1 bracket)) preliminary_hypotheses space
 

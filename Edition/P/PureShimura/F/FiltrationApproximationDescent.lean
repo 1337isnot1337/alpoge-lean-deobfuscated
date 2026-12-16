@@ -61,7 +61,7 @@ variable {l : ℕ} [Fact l.Prime] {v : Place2 l}
 theorem approxFilt_lift_of_conj (hε : ε ∈ lieCenter D.L ℂ) {k : SquareMatrix D.n ℚ_[l]} {k₁ : SquareMatrix D₁.n ℚ_[l]}
     (e : ∀ σ : IsIntegralAutomorph, b.J'.map σ * k₁.map v.κ = k.map v.κ * b.J'.map σ) (one_le_I_two : RationalPeriodMap (padicVal l) 1 k₁) {h : Vec2 D₁.n ℚ_[l]} {h₀ : Vec2 D.n ℂ}
     (hc : ∀ σ : IsIntegralAutomorph, b.J'.map σ *ᵥ (v.κ ∘ h) = 0 ∨ ∃ ρ, v.IsProductDecomp ρ ∧ b.J'.map σ *ᵥ (v.κ ∘ h) = ρ ∘ h₀) {r B : ℝ} {c m : ℕ}
-    (f : PreservesFiltrationApprox D.L v.toVal h₀ r (k.map v.κ)) (z : residualTerm2 D₁.L c h) (importedConstantZero : 0 ≤ B)
+    (f : PreservesFiltrationApprox D.L v.toVal h₀ r (k.map v.κ)) (z : residualTerm2 D₁.L c h) (hBNonneg : 0 ≤ B)
     (g : ∀ S : Set ℤ, ∃ π ∈ Algebra.adjoin ℚ {ad D₁.L ℂ (v.κ ∘ h)}, RationalPeriodMap v.toVal B π ∧ ∀ i, ∀ y ∈ wt D₁.L (v.κ ∘ h) i,
       (i ∈ S → π *ᵥ y = y) ∧ (i ∉ S → π *ᵥ y = 0))
     (N : B * (l ^ q.factorization l * (|r| * l ^ q.factorization l)) * l ^ m < l) : PreservesFiltrationApprox D₁.L (padicVal l) h ((l : ℝ) ^ m)⁻¹ k₁ := by
@@ -93,7 +93,7 @@ theorem approxFilt_lift_of_conj (hε : ε ∈ lieCenter D.L ℂ) {k : SquareMatr
     have := p2.mul_vec_eq_of_cm_fixed_torsion (x := ∑ σ ∈ b.s, b.J.map σ *ᵥ (k.map v.κ *ᵥ b.J'.map σ *ᵥ (v.κ ∘ x) - y σ)) (fun j => by
       rw [Finset.sum_apply]
       exact nu_sum_le _ (by positivity) fun σ _ => (matBound_of_denominator_conj v b.quarterMin.2.1 b.rat.2.2.1 σ).mul_vec_eq_of_cm_fixed_torsion (y2 σ) (by positivity) (by positivity) j)
-      importedConstantZero (by positivity : (0 : ℝ) ≤ l ^ q.factorization l * (|r| * (l ^ q.factorization l * s)))
+      hBNonneg (by positivity : (0 : ℝ) ≤ l ^ q.factorization l * (|r| * (l ^ q.factorization l * s)))
     rw [← E] at this
     exact (vecBound_embed_iff.1 this j).trans_eq (by ring)) s0 lx
   refine ⟨k₁ *ᵥ x - π *ᵥ k₁ *ᵥ x, weight_induction_of_bounded z (fun y => y - π *ᵥ y ∈ lo D₁.L h i) (by simp) (fun x y p q => by

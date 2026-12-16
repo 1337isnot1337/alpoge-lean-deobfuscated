@@ -18,12 +18,12 @@ private theorem valuation_unit_adjustment (O : ValuationSubring K) {x : K} (hx :
 
 private theorem valuation_normalized_diff_prod_eq_one {d : ℕ} (O : ValuationSubring K) (y : Fin (d + 2) → K)
     (hy0 : y 0 = 0) (hy : ∀ i j, i ≠ j → O.valuation (y i - y j) = 1) {l : Fin (d + 2)} (hl : y l ≠ 0) :
-    O.valuation (importedHeightGapProof fun j => y j / y l) = 1 := by
+    O.valuation (pairwiseDiffProduct fun j => y j / y l) = 1 := by
   have hZeroNeL : (0 : Fin (d + 2)) ≠ l := fun h => hl (h ▸ hy0)
   have hValOne : O.valuation (y l) = 1 := by
     have := hy 0 l hZeroNeL
     rwa [hy0, zero_sub, Valuation.map_neg] at this
-  unfold importedHeightGapProof
+  unfold pairwiseDiffProduct
   rw [map_prod]
   refine Finset.prod_eq_one fun i _ => ?_
   rw [map_prod]

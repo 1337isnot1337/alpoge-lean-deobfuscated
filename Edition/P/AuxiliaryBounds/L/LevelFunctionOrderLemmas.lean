@@ -65,7 +65,7 @@ private theorem exists_lift_ge2 (O : GrowthLiftData D η l G) {q' : DigitFamily 
     (fun E E' hE => ?_) (fun E => inFixedPolar_importedPlaneHeight hq'.symmetric2 r' _) (fun E => inFixedPolar_importedPlaneHeight hq.symmetric2 r _)
     (fun E => FiniteBound.fibre_interp_six_eq_energy_shifted_step h' hG' hq' .univ (Set.subset_univ _) hx'
       (E₁ := fun ω => (E ω).1))
-    (fun E => hqSpec (fun ω => (E ω).1) (fun ω => (E ω).2)) fun v => importedPlaneHeight_mono hx'.symmetric2 y' hx.symmetric2.eqv
+    (fun E => hqSpec (fun ω => (E ω).1) (fun ω => (E ω).2)) fun v => pairComponent_mono hx'.symmetric2 y' hx.symmetric2.eqv
       y.eqv ((prepend_digit_mono hG'.symmetric2.eqv (hG'.le_partition_element_bound h') hG.symmetric2.eqv le).smul c)
       ((FiniteBound.up_le_up j.le_succ le).smul c) v)⟩
   exact hx'.fibre_interp_shifted_step_box_of_indep h' hG' (E₁ := fun ω => (E ω).1) hE.of_pair_left _ hE.linear_independent_of_cover _

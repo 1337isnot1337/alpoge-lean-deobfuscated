@@ -33,7 +33,7 @@ theorem hPos12 {κ : Type} [Fintype κ] (ξ : κ → k) : 0 ≤ ht ξ :=
   div_nonneg (Finset.sum_nonneg fun _ _ => Height.zero_le_logHeight₁ _) (Nat.cast_nonneg _)
 end
 
-theorem mul_add_le_div_add_of_linear_bound {r c c' W q A A' B L H d n t : ℝ} (hrNonneg3 : 0 ≤ r) (c0 : 0 ≤ c) (hcNonneg : 0 ≤ c') (hOneLeQ8 : 1 ≤ q) (A1 : 1 ≤ A) (importedConstantZero : 0 ≤ B)
+theorem mul_add_le_div_add_of_linear_bound {r c c' W q A A' B L H d n t : ℝ} (hrNonneg3 : 0 ≤ r) (c0 : 0 ≤ c) (hcNonneg : 0 ≤ c') (hOneLeQ8 : 1 ≤ q) (A1 : 1 ≤ A) (hBNonneg : 0 ≤ B)
     (hLNonneg18 : 0 ≤ L) (t0 : 0 ≤ t) (d1 : 1 ≤ d) (n0 : 0 ≤ n) (w : 2 * r * c + 2 + c' + n ≤ W) (hA : W * q ^ 3 * A ≤ A')
     (ht : t = r * H / A' + B) (h : H ≤ c * (L + (c' + 1) * (d * q) ^ 2 + q * t)) :
     q ^ 3 * t + n ≤ L / A + W * q ^ 3 * (d ^ 2 + B) := by

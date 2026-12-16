@@ -22,7 +22,7 @@ open Classical in
 def WeightedL2Solvability : Prop := ∀ (n : ℕ) (Z : PeriodRepresentation n), ∃ a : ℕ, ∀ (U : Set (ComplexVec n)) (t : ComplexVec n → ℂ) (y : ComplexVec n) (r : ℝ),
   Z.IsLocalSection U t → closedBall y r ⊆ U → ∃ C : NNReal, ∀ (w : ComplexVec n × ℂ → ℝ) (l : ℝ) (g : ComplexVec n → ℂ),
     Z.isViscosityPshOnBranches w → 1 ≤ l → isTestFunctionOn (ball y r) g → ∃ h, Z.isHolomorphicOnBranches h ∧ ∀ U' t', Z.IsLocalSection U' t' →
-      mass2 U' (fun ξ => Z.importedHeightGapProof a ξ * ‖(if t' ξ = t ξ then g ξ else 0) - h (ξ, t' ξ)‖ ^ 2)
+      mass2 U' (fun ξ => Z.scaledEvalPower a ξ * ‖(if t' ξ = t ξ then g ξ else 0) - h (ξ, t' ξ)‖ ^ 2)
           (fun ξ => w (ξ, t' ξ) + logDistanceWeight2 l y (ξ, t' ξ)) ≤
         C * mass2 (ball y r) (fun ξ => normSq2 fun j => wirtingerDbar g ξ (restrictToVar j)) fun ξ => w (ξ, t ξ) + logDistanceWeight2 l y (ξ, t ξ)
 
@@ -36,7 +36,7 @@ def NormalFamilyCompactness : Prop := ∀ (n : ℕ) (Z : PeriodRepresentation n)
 
 def WeightedSectionExistence : Prop := ∀ (n m : ℕ) (Z : PeriodRepresentation n) (W : ComplexVec n × ℂ → ℝ), IsAdmissibleExtension Z W → ∃ (a l : ℕ) (h : ComplexVec n × ℂ → ℂ)
   (B : NNReal), Z.isHolomorphicOnBranches h ∧ (∃ q ∈ Z.periodPoints2, h q ≠ 0) ∧ ∀ ε > 0, ∀ U t, Z.IsLocalSection U t →
-    mass2 U (fun ξ => Z.importedHeightGapProof a ξ * ‖h (ξ, t ξ)‖ ^ 2)
+    mass2 U (fun ξ => Z.scaledEvalPower a ξ * ‖h (ξ, t ξ)‖ ^ 2)
       (fun ξ => m * Real.log (max (W (ξ, t ξ)) ε) + l * Real.log (1 + normSq2 ξ)) ≤ B
 
 def VanishingSectionDivision : Prop := ∀ (n c : ℕ) (Z : PeriodRepresentation n) (W : ComplexVec n × ℂ → ℝ) (π : ComplexVec n × ℂ → ℂ) (B : ℝ), IsAdmissibleExtension Z W →

@@ -31,7 +31,7 @@ theorem norm_det_mul_le [DecidableEq ι] {M : Matrix ι ι ℂ} {x : ℝ} (x1 : 
   rw [updateRow_apply, Pi.single_apply]
   split_ifs
   exacts [norm_one.trans_le x1, norm_zero.trans_le (zero_le_one.trans x1), h p q]
-theorem importedIteratedJumpAckermannBound {e : ℕ} (A : Matrix κ (Fin e) ℂ) (inj : ∀ v, A *ᵥ v = 0 → v = 0) :
+theorem exists_row_restriction_with_norm_bound {e : ℕ} (A : Matrix κ (Fin e) ℂ) (inj : ∀ v, A *ᵥ v = 0 → v = 0) :
     ∃ I : Fin e → κ, ∀ τ, ∃ v, (A *ᵥ v) ∘ I = τ ∧ ‖A *ᵥ v‖ ≤ e * ‖τ‖ := by
   obtain ⟨I₀, h0⟩ := LinearGroup.Ab.representativeOrZero A fun w h => inj w (funext h)
   haveI : Nonempty (Fin e → κ) := ⟨I₀⟩

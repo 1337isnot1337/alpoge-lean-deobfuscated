@@ -32,5 +32,5 @@ theorem modular_uniform_below_budget (hFinMod : PeriodCoordinatesSatisfyDomain) 
   uniform_of_explicit_tower_bounds (survives o) (withTensor o) (quadratic_projection_bound o) (toFamily2 o) (LevelReduction.assemble_level_degree_bounds (theta_paired_row_product o) (special_sets_and_minimal_closure o)) (dist_sq_le_of_segment o) hFinMod (hcLe2 o S)
 theorem hFinMod : PeriodCoordinatesSatisfyDomain := model_bound_of_growth_and_coordinates (canonical_heights_finiteness o) (bounded_coordinate_descent2 o) (local_expansion_product o) (local_expansion_chart_bound o) (numerical_bounds2 o) (automorphic_closed_set_criterion2 o)
 omit o in
-theorem importedStrengthenedLargeImageExplicitBound (h : AnalyticNumberTheoryInputs.ZetaAndFrobeniusBounds) : Uniform3 := modular_uniform_below_budget ⟨h.zeroFreeRegion, h.ch⟩ (hFinMod ⟨h.zeroFreeRegion, h.ch⟩)
+theorem uniform_of_zeta_and_frobenius_bounds (h : AnalyticNumberTheoryInputs.ZetaAndFrobeniusBounds) : Uniform3 := modular_uniform_below_budget ⟨h.zeroFreeRegion, h.ch⟩ (hFinMod ⟨h.zeroFreeRegion, h.ch⟩)
 end PureShimuraBounds2.F.everyAtom

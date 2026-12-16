@@ -66,25 +66,25 @@ theorem rothTypeBound_of_seq {C : ℕ → ℕ → ℕ} (h : RothTypeApproximatio
   have h1 : (1 : ℝ) ≤ y := by exact_mod_cast hy
   exact lt_of_le_of_lt (Real.rpow_le_rpow_of_exponent_le h1 (by linarith)) (h d t hd f hf hirr α hα x y hy hY)
 
-theorem exists_prime_selection_bounds2 {importedConstantSizeC : ℕ → ℕ} (hM : gradeExposedConj) (hC : IntegerVanishingReduction importedConstantSizeC) (n k : ℕ) (hn : 0 < n) (hnk : n ≤ k)
+theorem exists_prime_selection_bounds2 {integerSizeBound : ℕ → ℕ} (hM : gradeExposedConj) (hC : IntegerVanishingReduction integerSizeBound) (n k : ℕ) (hn : 0 < n) (hnk : n ≤ k)
     (hk : 3 ≤ k) : ∃ J₀ Q : ℕ, PrimeSelectionBound (Fin 3) Unit (Fin 2) n 2 k J₀ Q := by
   obtain ⟨𝒯, hT, h⟩ := hC (Fin 3) Unit (Fin 2) n 2 k (by rw [Fintype.card_fin]; omega)
     (by rw [Fintype.card_unit]; omega) (by rw [Fintype.card_fin]; omega) hn hnk (by omega)
   obtain ⟨J₀, Q, hH⟩ := exists_common_grade_exposure hM 𝒯 fun T hT' => (hT T hT').1
   exact ⟨_, _, h J₀ Q hH⟩
 
-theorem exists_step_prime_selection_functions {importedConstantSizeC : ℕ → ℕ} (hM : gradeExposedConj) (hC : IntegerVanishingReduction importedConstantSizeC) :
+theorem exists_step_prime_selection_functions {integerSizeBound : ℕ → ℕ} (hM : gradeExposedConj) (hC : IntegerVanishingReduction integerSizeBound) :
     ∃ J₀ Q : ℕ → ℕ → ℕ, ∀ n d t : ℕ, 2 ≤ n → 3 ≤ d →
       PrimeSelectionBound (Fin 3) Unit (Fin 2) n 2 (rothIndexBound n d t) (J₀ n (rothIndexBound n d t)) (Q n (rothIndexBound n d t)) := by
   choose! J₀ Q hJSpec18 using exists_prime_selection_bounds2 hM hC
   exact ⟨J₀, Q, fun n d t hn _ => hJSpec18 n _ (by omega) (step_gap_lower_bounds n d t).1 (step_gap_lower_bounds n d t).2.1⟩
 
-theorem roth_of_prime_selection_reduction {importedConstantSizeC : ℕ → ℕ} (hM : gradeExposedConj) (hC : IntegerVanishingReduction importedConstantSizeC) (hBinaryAux : RothParametersExist ThueSiegelAdmissibleChernoff)
+theorem roth_of_prime_selection_reduction {integerSizeBound : ℕ → ℕ} (hM : gradeExposedConj) (hC : IntegerVanishingReduction integerSizeBound) (hBinaryAux : RothParametersExist ThueSiegelAdmissibleChernoff)
     (hL : SelectionImpliesRestrictedRangeBound) (hS : RestrictedRangeImpliesFullBound) (hR : ChernoffImpliesRothApproximation) : EffectiveRothTypeApproximation := by
   obtain ⟨J₀, Q, hk⟩ := exists_step_prime_selection_functions hM hC
   exact rothTypeBound_of_seq (hR _ (binary_form_growth_of_prime_selection hk hBinaryAux hL hS))
 
-theorem form_bound_of_prime_selection_reduction {importedConstantSizeC : ℕ → ℕ} (hM : gradeExposedConj) (hC : IntegerVanishingReduction importedConstantSizeC) (hP : ThueSiegelRothParametersExist) (hL : SelectionImpliesRestrictedRangeBound)
+theorem form_bound_of_prime_selection_reduction {integerSizeBound : ℕ → ℕ} (hM : gradeExposedConj) (hC : IntegerVanishingReduction integerSizeBound) (hP : ThueSiegelRothParametersExist) (hL : SelectionImpliesRestrictedRangeBound)
     (hS : RestrictedRangeImpliesFullBound) : EffectiveCoprimeFormValueBound := by
   obtain ⟨J₀, Q, hk⟩ := exists_step_prime_selection_functions hM hC
   exact coprime_form_log_bound_of_bound_with (binary_form_growth_of_prime_selection hk hP hL hS)

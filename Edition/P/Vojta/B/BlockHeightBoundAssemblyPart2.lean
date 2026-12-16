@@ -153,9 +153,9 @@ def normalizedBoundFromFrameEstimates : Prop := (∀ (S : System) (lead : S.B �
 theorem of_system_height_estimates (hBase47 : PrimeSelectionBoundExists) (dual : DualDerivationsExist) (contraction : JacobianContractionBound) (gate : TransferAllDegreesGate)
     (sectionFamily_exists : TowerHeightBound) (uniform_bounds_of_system_bounds : UniformBoundsImplyCenteredGaussian) (normal : normalizationReduction) (euler : IsCenteredGaussian)
     (components : FiniteImportedModelCover) (exit : ImportedModelPointExtension) (covering : specializationCoverFromModels) (slot_optional_label_card_le : leadingSystemBound)
-    (frames : frameBoundFromLogJacobian) (importedMixedShimuraHeightsProof : FiniteSystemBound) (bound : normalizedBoundFromFrameEstimates) : CenteredGaussianCombinations :=
+    (frames : frameBoundFromLogJacobian) (hFiniteSystemBound : FiniteSystemBound) (bound : normalizedBoundFromFrameEstimates) : CenteredGaussianCombinations :=
   uniform_bounds_of_system_bounds fun S ε hε => normal S ε hε fun lead hl =>
-    bound (covering components exit) slot_optional_label_card_le (frames (sectionFamily_exists dual contraction _ (gate hBase47))) importedMixedShimuraHeightsProof euler
+    bound (covering components exit) slot_optional_label_card_le (frames (sectionFamily_exists dual contraction _ (gate hBase47))) hFiniteSystemBound euler
       S lead hl ε hε
 
 end ArithmeticCore.V.CenteredGaussianCombinations

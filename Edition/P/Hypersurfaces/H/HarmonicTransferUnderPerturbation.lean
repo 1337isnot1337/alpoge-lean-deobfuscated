@@ -54,7 +54,7 @@ theorem harmonic_transfer_of_series_bounds : HarmonicTermRecurrenceAndBounds →
   have d' : h.D' u + A' u = 0 := by
     have := LinearMap.congr_fun h₁.pairEq u
     rwa [Module.End.mul_apply, u1, N.decomp] at this
-  have g := h.importedHeightGapProof u
+  have g := h.remainderBound u
   have b := N.bound u
   have b' := N.bound' u
   rw [u0, sub_zero] at g

@@ -149,6 +149,6 @@ theorem exists_separating_chart_good_at_places {io : Type} [Fintype io] {A : Div
     rw [hA, Int.cast_natCast]
     exact hc n (by omega) (by omega))
   exact ⟨la₁, la₂, G, hG, fun P hP =>
-    hG.importedPlaneHeightTheorem.good_reduction_of_unique_point P (hx1 P hP) (hy1 P hP) (hsep P hP)⟩
+    hG.isPlaneModel.good_reduction_of_unique_point P (hx1 P hP) (hy1 P hP) (hsep P hP)⟩
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

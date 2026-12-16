@@ -4,10 +4,10 @@ cρ about ξ, then ρ > 0, so Δ(ξ) ≠ 0. The extra power of 1 + normSq2 ξ in
 denominator of ρ puts ζ inside the closed ball where hPolynomialLocalVariation
 gives ‖Δ(ζ) − Δ(ξ)‖ ≤ ‖Δ(ξ)‖ / 2. Thus ‖Δ(ζ)‖ ≥ ‖Δ(ξ)‖ / 2 > 0.
 
-The bound ‖ζ − ξ‖ ≤ 1 controls the normalization factor at ζ. The section through
-the center on this ball agrees with the given section on the smaller ball. The
-holomorphic distance estimate divides by cρ, raising the exponent in the weighted
-Lipschitz bound by one.
+The bound ‖ζ − ξ‖ ≤ 1 gives ρ(ξ) ≤ K ρ(ζ) together with the estimate for Δ above.
+The section through σ ξ over ξ agrees with σ on the smaller ball. The ratio bound
+transfers the uniform bound on ρ(ζ)^b ‖F i‖ to a bound with ρ(ξ)^b. Dividing by
+cρ(ξ) in the holomorphic distance estimate raises the exponent to b + 1.
 -/
 
 import P.GeometricBounds.F.FiberSumsAndLocalSectionUniqueness

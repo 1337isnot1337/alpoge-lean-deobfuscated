@@ -137,7 +137,7 @@ theorem MinimalPoleFunction.derivOrd (h : MinimalPoleFunction O x) : ∃ D : Der
     rw [map_sub, d1, D.map_algebraMap, sub_zero, v.order_one6] at this
     omega
 
-theorem importedHeightGapProof (h : MinimalPoleFunction O x) {l : ℕ} (hl : ∀ a, a ≠ 0 → weightedSimplex O a → O.ord2 a ≠ -l) : ratIndicator k Φ ≤ 1 - l := by
+theorem ratIndicator_le_one_sub (h : MinimalPoleFunction O x) {l : ℕ} (hl : ∀ a, a ≠ 0 → weightedSimplex O a → O.ord2 a ≠ -l) : ratIndicator k Φ ≤ 1 - l := by
   classical
   have hNegMem := O.transcendental_of_ord_ne_zero h.neg.ne
   have x0 : x ≠ 0 := fun e => by simpa [e] using h.neg

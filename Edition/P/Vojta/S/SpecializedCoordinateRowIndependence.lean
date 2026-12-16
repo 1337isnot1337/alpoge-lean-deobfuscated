@@ -27,7 +27,7 @@ theorem coordinate_rows_linearIndependent : CoordinateRowIndependence := by
   intro s g hg i hi
   obtain ⟨l, hl⟩ := hy i
   have h := congrFun hg l
-  simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply, Matrix.row, Germ.importedIteratedJumpAckermannBound,
+  simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply, Matrix.row, Germ.derivationEvalMatrix,
     Matrix.of_apply, Function.comp_apply, hl, 𝒢.dual, he.eq_iff, CoordinateRowIndependence.val_ite_one_zero] at h
   simpa [he.eq_iff, hi] using h
 

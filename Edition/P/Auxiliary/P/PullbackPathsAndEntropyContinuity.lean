@@ -78,7 +78,7 @@ theorem entropy_comap_inf_sub_eq_conditional (J : Finset N') (A A' : Config N' �
 
 theorem entropy_gap_comap_small_of_mismatch (I : Finset N) {ε : ℝ} (hε : 0 < ε) : ∃ δ > 0, ∀ (J : Finset N')
     (A A' : Config N' → Config N) (Y : ConfigPartition N), Y.DependsOnlyOn I → finiteProb J (fun ω => ¬ agreeOn I (A ω) (A' ω)) ≤ δ →
-      importedHeightGapProof J (Setoid.comap A Y) (Setoid.comap A' Y) ≤ ε := by
+      entropyGap J (Setoid.comap A Y) (Setoid.comap A' Y) ≤ ε := by
   classical
   obtain ⟨δ, hδ, hF⟩ := conditional_entropy_small_of_mismatch (Fintype.card ((n : I) → Fin (SizedIndex.size (n : N))))
     (pow_pos (half_pos hε) 2)
@@ -94,7 +94,7 @@ theorem entropy_gap_comap_small_of_mismatch (I : Finset N) {ε : ℝ} (hε : 0 <
       ((prob_mono fun _ h hf => h (Quotient.sound (hY hf))).trans hB))
   have h2 := key A' A ((prob_congr fun _ => not_congr ⟨(agreeOn I).symm, (agreeOn I).symm⟩).trans_le hp)
   rw [inf_comm] at h2
-  unfold importedHeightGapProof
+  unfold entropyGap
   linarith [key A A' hp]
 
 theorem dist_pullback_small_of_mismatch (m : PointModel N') (h : x.AdaptedTo I) {ε : ℝ} (hε : 0 < ε) :

@@ -57,7 +57,7 @@ theorem up (rowSchedule : Bornology.IsBounded (Lie.forall_mem_countable L J)) : 
   obtain ⟨R, hRNonneg3, hR⟩ := rowSchedule.exists_pos_norm_le
   obtain ⟨s, s0, hs⟩ := exists_pos_quadratic_lower hIndexJ.2
   obtain ⟨A, hANonneg11, hA⟩ := exists_ad_mulVec_bound L
-  obtain ⟨B, importedConstantZero, hB⟩ := exists_biadditive_polarization (pairing2 L J)
+  obtain ⟨B, hBPos, hB⟩ := exists_biadditive_polarization (pairing2 L J)
   refine ⟨2 * (B * (‖J‖ + A * R * ‖J‖ + 1)) / s, by positivity, fun b hb ε e0 e1 h => ?_⟩
   have e := squareInterp hb
   generalize Lie.constrainedValue L J b = y at *
@@ -84,7 +84,7 @@ theorem down2 (fr : Lie.AnalyticFrameCoordinates) : ∃ c : ℝ, 0 < c ∧ ∀ b
   obtain ⟨s, s0, hs⟩ := exists_pos_quadratic_lower hIndexJ.2
   obtain ⟨A, hANonneg11, hA⟩ := exists_biadditive_polarization ((toLin'.toLinearMap ∘ₗ adLinear L ℝ) ∘ₗ
     ((2 : ℝ)⁻¹ • (ad L ℝ J * (1 - (1 + (2 : ℝ) • ad L ℝ J ^ 2)))).mulVecLin)
-  obtain ⟨B, importedConstantZero, hB⟩ := exists_biadditive_polarization (pairing2 L J)
+  obtain ⟨B, hBPos, hB⟩ := exists_biadditive_polarization (pairing2 L J)
   refine ⟨s / (2 * A * B), by positivity, fun b hb ε e0 h => ?_⟩
   obtain ⟨m, t, c, f, k, -⟩ := fr n L J hIndexJ _ (Submodule.smul_mem _ (1 + ε) hb.1)
   refine k.2 fun a => not_le.1 fun t1 => ?_

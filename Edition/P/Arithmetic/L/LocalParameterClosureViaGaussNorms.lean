@@ -25,7 +25,7 @@ variable {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K] {η : Fr
 
 variable (η l) in
 structure IntegralPlaneModel (W : ValuationSubring K) (y : K) (G : F[X][Y]) : Prop where
-  importedPlaneHeightTheorem : IsPlaneModel η.T y G
+  isPlaneModel : IsPlaneModel η.T y G
   algebra_map_mem : ∀ c : F, l.valuation F c ≤ 1 → algebraMap F K c ∈ W
   hTMem24 : η.T ∈ W
   yMem : y ∈ W
@@ -168,29 +168,29 @@ private theorem eval_mem_parameterClosure (hy : y ∈ η.localIntegralClosure l)
   exact Subring.mul_mem _ (aeval_mem_order_ring (hA j)) (Subring.pow_mem _ hy _)
 
 private theorem IntegralPlaneModel.y_integral_of_plane_equation (h : η.IntegralPlaneModel l W y G) : y ∈ η.localIntegralClosure l := by
-  have hG := h.importedPlaneHeightTheorem.monic
-  refine mem_order_ring_iff_monic_equation.2 ⟨G, hG, fun j => ?_, h.importedPlaneHeightTheorem.aeval_eq_zero⟩
+  have hG := h.isPlaneModel.monic
+  refine mem_order_ring_iff_monic_equation.2 ⟨G, hG, fun j => ?_, h.isPlaneModel.aeval_eq_zero⟩
   rcases eq_or_ne j G.natDegree with rfl | hj
   · intro i
     rw [hG.coeff_natDegree, coeff_one]
     split_ifs <;> simp
   · have hEraseLeadEval : aevalAeval η.T y G.eraseLead = -(y ^ G.natDegree) := by
       have e := congrArg (aevalAeval η.T y) G.eraseLead_add_monomial_natDegree_leadingCoeff
-      rw [map_add, h.importedPlaneHeightTheorem.aeval_eq_zero, hG.leadingCoeff, ← C_mul_X_pow_eq_monomial, map_mul, map_pow,
+      rw [map_add, h.isPlaneModel.aeval_eq_zero, hG.leadingCoeff, ← C_mul_X_pow_eq_monomial, map_mul, map_pow,
         aevalAeval_C, aevalAeval_Y, map_one, one_mul] at e
       linear_combination e
     have hEraseLeadDeg : G.eraseLead.natDegree < η.degree3 := by
-      refine lt_of_lt_of_eq ?_ h.importedPlaneHeightTheorem.natDegree_eq
+      refine lt_of_lt_of_eq ?_ h.isPlaneModel.natDegree_eq
       rcases G.eraseLead_natDegree_lt_or_eraseLead_eq_zero with hlt | h0
       · exact hlt
       · rw [h0, natDegree_zero]
-        exact h.importedPlaneHeightTheorem.nat_degree_pos
+        exact h.isPlaneModel.nat_degree_pos
     have := h.hCoeffsMem4 _ hEraseLeadDeg (by rw [hEraseLeadEval]; exact neg_mem (pow_mem h.yMem _)) j
     rwa [eraseLead_coeff_of_ne _ hj] at this
 
 theorem IntegralPlaneModel.mem_local_integral_closure (h : η.IntegralPlaneModel l W y G) {u : K} (hu : η.IsIntegralOverParameter u) (hW : u ∈ W) :
     u ∈ η.localIntegralClosure l := by
-  obtain ⟨D, hD, ⟨i, hi⟩, A, hADegree, hA⟩ := exists_normalized_plane_fraction (l := l) h.importedPlaneHeightTheorem u
+  obtain ⟨D, hD, ⟨i, hi⟩, A, hADegree, hA⟩ := exists_normalized_plane_fraction (l := l) h.isPlaneModel u
   have hDMem : aeval η.T D ∈ W := h.mem_of_mem_local_integral_closure (aeval_mem_order_ring hD)
   have hCoeffMemW := h.hCoeffsMem4 A hADegree (by rw [← hA]; exact mul_mem hDMem hW)
   have hWitness : aeval η.T D * u ∈ η.localIntegralClosure l := hA ▸ eval_mem_parameterClosure h.y_integral_of_plane_equation hCoeffMemW
@@ -200,7 +200,7 @@ theorem IntegralPlaneModel.mem_local_integral_closure (h : η.IntegralPlaneModel
   exact integral_coeffs_of_pow_mul hD hi _ this
 
 theorem IntegralPlaneModel.y_mem_parameterClosure (h : η.IntegralPlaneModel l W y G) : y ∈ η.localIntegralClosure l :=
-  h.mem_local_integral_closure (integral_iff_exists_monic_equation.2 ⟨G, h.importedPlaneHeightTheorem.monic, h.importedPlaneHeightTheorem.aeval_eq_zero⟩) h.yMem
+  h.mem_local_integral_closure (integral_iff_exists_monic_equation.2 ⟨G, h.isPlaneModel.monic, h.isPlaneModel.aeval_eq_zero⟩) h.yMem
 
 end Frame
 

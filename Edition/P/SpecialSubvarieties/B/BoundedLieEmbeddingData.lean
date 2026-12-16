@@ -22,7 +22,7 @@ theorem exists_bounded_lie_embedding [u : BoxRow s D.L 0] [smallCols ℚ s D.w 0
   obtain ⟨M, _, hM⟩ : ∃ M : Matrix (Fin n × Fin n) (Fin n) ℚ, smallCols ℚ s M 11 ∧ ∀ x, M *ᵥ x = 0 ↔ jNumeratorPoly2 D ℚ * ad D.L ℚ x = 0 :=
     ⟨of fun p k => (jNumeratorPoly2 D ℚ * (D.L.c k).map (Int.cast : ℤ → ℚ)) p.1 p.2, ⟨degreeBlock s _⟩, fun x => by
       simp [funext_iff, ← Matrix.ext_iff, ad, Matrix.mul_sum, Matrix.sum_apply, mulVec, dotProduct, mul_comm (x _)]⟩
-  obtain ⟨m, l, p, d, a⟩ := importedIteratedJumpAckermannBound M
+  obtain ⟨m, l, p, d, a⟩ := exists_row_submatrix_with_same_kernel M
   have : levelPowerOperator s m 0 := ⟨l.trans (le_affineLineGrading_of_le s _ 0)⟩
   have : smallCols ℚ s (M.submatrix p id) 11 := ⟨degreeBlock s _⟩
   replace a := fun x => (a x).trans (hM x)

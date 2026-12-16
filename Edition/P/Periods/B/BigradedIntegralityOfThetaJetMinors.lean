@@ -26,8 +26,8 @@ private theorem finite2 (hM : M ≠ 0) : Finite (ThetaTransformation2 g M) := by
     (funext fun b => congrArg Subtype.val (congrFun (congrArg (·.2.2) e) b))
 
 private theorem norm_entry_eq (hM : M ≠ 0) (s : ThetaTransformation2 g M) (P : ThetaEvaluationPoint g) (r : ThetaRowIndex g M)
-    (t : ThetaColumnIndex g) : ‖s.importedIteratedJumpAckermannBound P r t‖ = ‖thetaJetEntry M P (r.map s.left s.right) t‖ := by
-  rw [ThetaTransformation2.importedIteratedJumpAckermannBound, Pi.smul_apply, norm_smul, norm_eq_one_of_pow_eq_one (s.hPhasePow r) (by positivity),
+    (t : ThetaColumnIndex g) : ‖s.transformedJetRow P r t‖ = ‖thetaJetEntry M P (r.map s.left s.right) t‖ := by
+  rw [ThetaTransformation2.transformedJetRow, Pi.smul_apply, norm_smul, norm_eq_one_of_pow_eq_one (s.hPhasePow r) (by positivity),
     one_mul]
 
 private theorem norm_thetaConstant_eq_norm_theta (hM : M ≠ 0) {Ω : Matrix (Fin g) (Fin g) ℂ} (h : CellAssignment Ω) (b : LayeredIndex (Fin g) M) :
@@ -36,7 +36,7 @@ private theorem norm_thetaConstant_eq_norm_theta (hM : M ≠ 0) {Ω : Matrix (Fi
     one_mul]
 
 private theorem norm_entry_eq_norm_theta (hM : M ≠ 0) (s : ThetaTransformation2 g M) {P : ThetaEvaluationPoint g} (h : CellAssignment P.1)
-    (a : LayeredIndex (Fin g) M) : ‖s.importedIteratedJumpAckermannBound P (.inl a) (.inl (.inl false))‖ = ‖thetaChar P.1 (point2 (s.left a))‖ :=
+    (a : LayeredIndex (Fin g) M) : ‖s.transformedJetRow P (.inl a) (.inl (.inl false))‖ = ‖thetaChar P.1 (point2 (s.left a))‖ :=
   (norm_entry_eq hM s P (.inl a) (.inl (.inl false))).trans (norm_thetaConstant_eq_norm_theta hM h (s.left a))
 
 private theorem hasDerivAt_of_root_of_unity_mul {F : ℂ → ℂ} {η c x : ℂ} {n : ℕ} (hn : n ≠ 0) (hη : η ^ n = 1)
@@ -49,7 +49,7 @@ theorem theta_jet_det_bigraded_integral (hL : reductionConstant g ≤ M) (h₄ :
     (hf : (Finset.univ.filter fun i => (f i).isRight).card = m)
     (law : ∀ (s : ThetaTransformation2 g M) c d P Q, s.HasTriangularJetRelation c d P Q →
       (of fun i j => thetaJetEntry M P (f i) (u j)).det ^ 4 =
-        c ^ (4 * k) * d ^ (4 * m) * (of fun i j => s.importedIteratedJumpAckermannBound Q (f i) (u j)).det ^ 4) :
+        c ^ (4 * k) * d ^ (4 * m) * (of fun i j => s.transformedJetRow Q (f i) (u j)).det ^ 4) :
     IsBigradedIntegral M k m fun P => (of fun i j => thetaJetEntry M P (f i) (u j)).det := by
   have hM : M ≠ 0 := (lt_of_lt_of_le (by unfold reductionConstant; positivity) hL).ne'
   have h₂ : Even M := even_iff_two_dvd.2 ((show 2 ∣ 4 by norm_num).trans h₄)
@@ -64,10 +64,10 @@ theorem theta_jet_det_bigraded_integral (hL : reductionConstant g ≤ M) (h₄ :
   generalize ((3 ^ ((g + 4) * (2 * R)) * 4 ^ g : ℕ) : ℝ) = C at hC
   obtain ⟨n, hn⟩ : ∃ n, n = M ^ (8 * Fintype.card ι) := ⟨_, rfl⟩
   have both : ∀ {s t : ThetaTransformation2 g M} {P Q Z}, s.AffineCompatible P Q → t.AffineCompatible P Z → ∃ c d : ℂ, c ≠ 0 ∧ d ≠ 0 ∧
-      (fun a => s.importedIteratedJumpAckermannBound Q (.inl a) (.inl (.inl false))) = c • (fun a => t.importedIteratedJumpAckermannBound Z (.inl a) (.inl (.inl false))) ∧
-      (fun b => s.importedIteratedJumpAckermannBound Q (.inr b) (.inl (.inl true))) = d • (fun b => t.importedIteratedJumpAckermannBound Z (.inr b) (.inl (.inl true))) ∧
-      n * (of fun i j => s.importedIteratedJumpAckermannBound Q (f i) (u j)).det ^ 4 =
-        c ^ (4 * k) * d ^ (4 * m) * (n * (of fun i j => t.importedIteratedJumpAckermannBound Z (f i) (u j)).det ^ 4) := by
+      (fun a => s.transformedJetRow Q (.inl a) (.inl (.inl false))) = c • (fun a => t.transformedJetRow Z (.inl a) (.inl (.inl false))) ∧
+      (fun b => s.transformedJetRow Q (.inr b) (.inl (.inl true))) = d • (fun b => t.transformedJetRow Z (.inr b) (.inl (.inl true))) ∧
+      n * (of fun i j => s.transformedJetRow Q (f i) (u j)).det ^ 4 =
+        c ^ (4 * k) * d ^ (4 * m) * (n * (of fun i j => t.transformedJetRow Z (f i) (u j)).det ^ 4) := by
     rintro s t P Q Z ⟨c, d, hc, hd, h₁⟩ ⟨c', d', hc', hd', h₃⟩
     refine ⟨c' / c, d' / d, div_ne_zero hc' hc, div_ne_zero hd' hd, funext fun a => ?_, funext fun b => ?_, ?_⟩
     · have e : c * _ = c' * _ := (h₁.value2 (.inl a) false).symm.trans (h₃.value2 (.inl a) false)
@@ -80,9 +80,9 @@ theorem theta_jet_det_bigraded_integral (hL : reductionConstant g ≤ M) (h₄ :
       {s : ThetaTransformation2 g M // s.IsBiTotal} (4 * k) (4 * m) :=
     { domain := {ξ | CellAssignment (thetaPointOfCoords M ξ).1}
       reduced := {ξ | IsReducedThetaPoint M (thetaPointOfCoords M ξ)}
-      base := fun s ξ a => s.1.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) (.inl a) (.inl (.inl false))
-      fibre := fun s ξ b => s.1.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) (.inr b) (.inl (.inl true))
-      form := fun s ξ => n * (of fun i j => s.1.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) (f i) (u j)).det ^ 4
+      base := fun s ξ a => s.1.transformedJetRow (thetaPointOfCoords M ξ) (.inl a) (.inl (.inl false))
+      fibre := fun s ξ b => s.1.transformedJetRow (thetaPointOfCoords M ξ) (.inr b) (.inl (.inl true))
+      form := fun s ξ => n * (of fun i j => s.1.transformedJetRow (thetaPointOfCoords M ξ) (f i) (u j)).det ^ 4
       denominator := thetaCoordinateShiftExponent g M
       map19 := χ
       isOpen := isOpen_posDef_coords
@@ -107,7 +107,7 @@ theorem theta_jet_det_bigraded_integral (hL : reductionConstant g ≤ M) (h₄ :
           {ξ | ThetaPointLowerBound M (2 * R) (thetaPointOfCoords M ξ)}, fun ξ hξ => (hR M hM _ hξ).double_radius hRNeZero,
           fun ξ hξ => ThetaPointLowerBound.isSiegel_of_lowerBound (mul_ne_zero two_ne_zero hRNeZero) hξ,
           fun ξ hξ B hB t ht => (hR M hM _ hξ).shift hRNeZero hB ht, fun s ξ hξ => ?_⟩
-        have k : ∀ r t, ‖s.1.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) r t‖ ≤ C := fun r t =>
+        have k : ∀ r t, ‖s.1.transformedJetRow (thetaPointOfCoords M ξ) r t‖ ≤ C := fun r t =>
           (norm_entry_eq hM _ _ r t).trans_le (hC _ (ThetaPointLowerBound.isSiegel_of_lowerBound (mul_ne_zero two_ne_zero hRNeZero) hξ) hξ _ _)
         refine ⟨fun a => le_max_of_le_left (k _ _), fun b => le_max_of_le_left (k _ _), le_max_of_le_right ?_⟩
         rw [norm_mul, norm_pow, Complex.norm_natCast]

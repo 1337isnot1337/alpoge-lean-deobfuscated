@@ -184,7 +184,7 @@ theorem copied_family_norm_le {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScal
     have hLoc : Loc (fun o => e.shearCarryIndicator (ν v) (X₀ o)) := hXZero2.1.comp (e.shearCarryIndicator (ν v))
     have hsq := normFromZero_partitionElement_sq (W := w.A.toEquivariantModel) hLoc
     have hNuNonneg : (0 : ℤ) ≤ ν v := by have := (hH.nodes v).1; omega
-    have hNodeBound := e.entropy_carryBits_le hNuNonneg (hH.nodes v).2 hH.lowerBound7 X₀ hXZero2 hH.importedHeightGapProof
+    have hNodeBound := e.entropy_carryBits_le hNuNonneg (hH.nodes v).2 hH.lowerBound7 X₀ hXZero2 hH.pairRatioLowerBound
     rw [← hH.hWidthSq] at hNodeBound
     have h0 := normOf_nonneg (partitionValue w.A.toEquivariantModel fun o => e.shearCarryIndicator (ν v) (X₀ o))
     rw [← Real.sqrt_sq h0, ← Real.sqrt_sq hH.hVarpiNonneg, ← Real.sqrt_mul (by positivity)]

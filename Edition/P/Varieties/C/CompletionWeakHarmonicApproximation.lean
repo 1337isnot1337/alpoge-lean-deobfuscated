@@ -179,7 +179,7 @@ theorem finiteDim_kernel_and_estimate {H : Type} [NormedAddCommGroup H] [InnerPr
   rw [inner_self_eq_zero.1 (huOrth u huMem), norm_zero] at u1
   exact zero_ne_one u1
 
-theorem importedHeightGapProof (D : Module.End ℂ S) (hD : ∀ u v, ⟪D u, v⟫_ℂ = ⟪u, D v⟫_ℂ) (K : Submodule ℂ (Completion S))
+theorem weak_kernel_basis_and_approximation (D : Module.End ℂ S) (hD : ∀ u v, ⟪D u, v⟫_ℂ = ⟪u, D v⟫_ℂ) (K : Submodule ℂ (Completion S))
     (hK : ∀ u, u ∈ K ↔ ∀ s : S, ⟪((D s : S) : Completion S), u⟫_ℂ = 0)
     (st : ∀ u ∈ K, ∃ s : ℕ → S, Tendsto (fun j => (s j : Completion S)) atTop (𝓝 u) ∧ Tendsto (fun j => D (s j)) atTop (𝓝 0))
     {m : ℕ} (F : S →L[ℂ] (Fin m → ℂ)) (h : ∀ s, ‖s‖ ≤ 2 * ‖F s‖ + ‖D s‖) : FiniteDimensional ℂ K ∧

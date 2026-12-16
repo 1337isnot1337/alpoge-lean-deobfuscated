@@ -202,14 +202,14 @@ theorem div_mem_and_val_div3 {K F : Type} [Field K] [Field F] (z : RationalPoint
 theorem wronskian_ne_zero_of_specialized_det {F : Type} [Field F] (𝒢 : Germ F) {κ ι : Type} [Fintype κ]
     [DecidableEq κ] (v : κ → Derivation ℚ 𝒢.K 𝒢.K) (x : ι → 𝒢.K) (I : κ → ι)
     (hx : ∀ l, x l ∈ 𝒢.z.A ∧ 𝒢.z.val (x l) ≠ 0) (hvx : ∀ a l, v a (x l) ∈ 𝒢.z.A)
-    (h : (ratioMinorMatrix (𝒢.z.val ∘ x) (𝒢.importedIteratedJumpAckermannBound v x) I).det ≠ 0) : logJacobianDet v (x ∘ I) ≠ 0 := by
+    (h : (ratioMinorMatrix (𝒢.z.val ∘ x) (𝒢.derivationEvalMatrix v x) I).det ≠ 0) : logJacobianDet v (x ∘ I) ≠ 0 := by
   intro h0
   have hd := det_mem_and_val_det4 𝒢.z (Matrix.of fun a i => v a ((x ∘ I) i) / (x ∘ I) i)
     (fun a i => (div_mem_and_val_div3 𝒢.z 𝒢.isLocal (hvx a (I i)) (hx (I i)).1 (hx (I i)).2).1)
   have hm : (Matrix.of fun a i => v a ((x ∘ I) i) / (x ∘ I) i).map 𝒢.z.val =
-      ratioMinorMatrix (𝒢.z.val ∘ x) (𝒢.importedIteratedJumpAckermannBound v x) I := by
+      ratioMinorMatrix (𝒢.z.val ∘ x) (𝒢.derivationEvalMatrix v x) I := by
     ext a i
-    simp only [Matrix.map_apply, Matrix.of_apply, Function.comp_apply, ratioMinorMatrix, Germ.importedIteratedJumpAckermannBound]
+    simp only [Matrix.map_apply, Matrix.of_apply, Function.comp_apply, ratioMinorMatrix, Germ.derivationEvalMatrix]
     exact (div_mem_and_val_div3 𝒢.z 𝒢.isLocal (hvx a (I i)) (hx (I i)).1 (hx (I i)).2).2
   apply h
   rw [← hm, ← hd.2]
@@ -220,7 +220,7 @@ theorem linear_independent_rows_of_log_det_ne_zero {F : Type} [Field F] [CharZer
     (hChainRule6 : PerturbationStabilityStatement) {a X L r : ℕ} (hRealizable6 : 𝒢.Admissible4 a X L 2) {ι : Type} [Fintype ι]
     (hι : card ι ≤ a) (v : Fin r → Derivation ℚ 𝒢.K 𝒢.K) (ξ : ι → 𝒢.K) (I : Fin r → ι)
     (hreg : ∀ i l, 𝒢.weightedSimplex X L (v i (ξ l))) (hDetNe43 : logJacobianDet v (ξ ∘ I) ≠ 0) :
-    LinearIndependent F (𝒢.importedIteratedJumpAckermannBound v ξ).row := by
+    LinearIndependent F (𝒢.derivationEvalMatrix v ξ).row := by
   classical
   set M : Matrix (Fin r) ι 𝒢.K := Matrix.of fun i l => v i (ξ l) with hM
   have hRowIndep : LinearIndependent 𝒢.K M.row := by
@@ -235,7 +235,7 @@ theorem linear_independent_rows_of_log_det_ne_zero {F : Type} [Field F] [CharZer
         ← mul_div_assoc, ← Finset.sum_div, this, zero_div]
     exact congrFun (Matrix.eq_zero_of_vecMul_eq_zero hDetNe43 hMulZero)
   have h1 := (hChainRule6 F 𝒢 a X L hRealizable6).1 (Fin r) ι M hι fun i j => hreg i j
-  have h2 : M.map 𝒢.z.val = 𝒢.importedIteratedJumpAckermannBound v ξ := by ext i l; rfl
+  have h2 : M.map 𝒢.z.val = 𝒢.derivationEvalMatrix v ξ := by ext i l; rfl
   rw [h2, hRowIndep.rank_matrix, Matrix.rank_eq_finrank_span_row] at h1
   exact linearIndependent_iff_card_eq_finrank_span.mpr (by rw [Set.finrank]; exact h1.symm)
 

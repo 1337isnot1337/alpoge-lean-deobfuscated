@@ -105,7 +105,7 @@ theorem perturbation_bound_of_aux_hypothesis (L : Type) [Field L] [NumberField L
     { j := j, τ := τ, card := hcard, a := fun α => (S α).toBoundedStep,
       toBoundedStep := fun α => ZeroEstimates.step_isBounded (S α) (hf α), nonneg6 := fun α => ZeroEstimates.step_adapted (S α),
       le_one := fun α => ZeroEstimates.step_le_one (S α), betaScale2 := g.β, betaLower := le_rfl,
-      betaUpper := le_mul_of_one_le_right hβ.le hOneLeTSq, int := hStepComparison, importedHeightGapProof := fun m μ hd => (hdiff m μ hd).2,
+      betaUpper := le_mul_of_one_le_right hβ.le hOneLeTSq, int := hStepComparison, scaledGapBounds := fun m μ hd => (hdiff m μ hd).2,
       eq := heq, X := X, T₀ := T₀, T₁ := T₁, firstBound := hHundred, firstLower := hFirstLower, exists_uniform_multiplier_of_lifts := hJoint3, U := U, uniformBound2 := hU,
       baseCondition2 := hU₀, factorsThrough := hU₁, qBounds := hQb, errorBound5 := hE, cardBounds := ⟨hN, hN'⟩ }
   exact hc w sc g hR σ₀ σ₁ scaleBound indexType N AlgNumbers scaleData p hp _ _ hlo hBetaExpMono hhi hBetaExpRatioBound (fun m μ hd => (hdiff m μ hd).1)

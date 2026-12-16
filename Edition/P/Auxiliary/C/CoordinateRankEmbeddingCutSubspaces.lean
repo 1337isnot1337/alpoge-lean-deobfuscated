@@ -72,7 +72,7 @@ theorem dim_sigma_col_read_eq_rank {a : ι → F.C} (ha : ∀ i, IsCoordinateCol
   exact congrArg _ (E.tag_compat (level2 0 fun _ => F.pr PartitionPath.zeroPath) (level2 0 a) q)
 
 theorem dim_jump_row_read_eq_rank [DecidableEq μ] {b : κ → F.R} (hb : ∀ k, IsCoordinateRow F (b k)) (p : Matrix κ μ ℚ) :
-    FiniteRankModel.size2 (M := W.N) (importedIteratedJumpAckermannBound p fun k => nsmul_eq_zero_of_mem_kernel W (fr (b k))) =
+    FiniteRankModel.size2 (M := W.N) (matrixComapInf p fun k => nsmul_eq_zero_of_mem_kernel W (fr (b k))) =
       Fintype.card μ - F.r.N (level2 0 b) (level2 0 fun _ => F.pc PartitionPath.zeroPath) p := by
   rw [Congruence2.dim_jump_row_read_eq_rank (W := W) (fun k => E.row_mem _ (hb k)) p, ← rank_one_top_path_eq_card F μ]
   exact congrArg₂ (fun s t : ℝ≥0 => (s : ℝ) - t)
@@ -81,7 +81,7 @@ theorem dim_jump_row_read_eq_rank [DecidableEq μ] {b : κ → F.R} (hb : ∀ k,
 
 theorem dim_top : FiniteRankModel.size2 (⊤ : W.N.Sub Unit) = 1 := by
   have h := E.dim_jump_row_read_eq_rank W (b := Empty.elim) (fun k => k.elim) (0 : Matrix Empty Unit ℚ)
-  simpa [importedIteratedJumpAckermannBound, F.r.zero] using h
+  simpa [matrixComapInf, F.r.zero] using h
 
 theorem gaussian_realizable_mapped_shift (h : PartitionFiltrationModel r₀) {x : PartitionPath BinaryIndex} (hx : IsAdmissible I x) :
     IsGaussianRealizable r (fun (_ : Bool) y => colMap (F.pc (shift3 x y))) (fun _ y => fr (F.pr (shift3 x y)))
@@ -134,7 +134,7 @@ theorem exists_column_sum_representation {U : ι → W.N.Sub Unit} (hU : ∀ i, 
 
 theorem exists_row_preimage_representation {K : κ → W.N.Sub Unit} (hK : ∀ k, IsCoordinateSubspace colMap fr W (K k)) (p : Matrix κ μ ℚ) :
     ∃ (b : κ → F.R) (p' : Matrix κ μ ℚ), (∀ k, IsCoordinateRow F (b k)) ∧
-      importedIteratedJumpAckermannBound p K = importedIteratedJumpAckermannBound p' fun k => nsmul_eq_zero_of_mem_kernel W (fr (b k)) := by
+      matrixComapInf p K = matrixComapInf p' fun k => nsmul_eq_zero_of_mem_kernel W (fr (b k)) := by
   have : ∀ k, ∃ (τ : F.R) (v : μ → ℚ), IsCoordinateRow F τ ∧
       comap2 (fun _ m => p k m) (K k) = comap2 (fun _ m => v m) (nsmul_eq_zero_of_mem_kernel W (fr τ)) := fun k => by
     rcases hK k with h | h | ⟨-, τ, -, hτ, -, h⟩

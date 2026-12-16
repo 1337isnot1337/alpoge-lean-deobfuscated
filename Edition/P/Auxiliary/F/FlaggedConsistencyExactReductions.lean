@@ -56,7 +56,7 @@ private lemma layer_reduction_cost_bounds {G β L n d b τ₁ τ₂ : ℕ} (hGPo
     Nat.mul_le_mul_left L (add_le_add hVWidthLeThreeVW hGnTauTwoLeVW), Nat.mul_le_mul_left L P]
 
 theorem layered_reduction_bounds {T G β L B n d b τ₁ τ₂ : ℕ} (Q J CodeBit Kv : Type) [Fintype Q] [Fintype J]
-    [Fintype CodeBit] [Fintype Kv] (hGPos4 : 0 < G) (hBetaPos : 0 < β) (importedConstantZero : 0 < B) (hIndexJ : card J ≤ G * B * β)
+    [Fintype CodeBit] [Fintype Kv] (hGPos4 : 0 < G) (hBetaPos : 0 < β) (hBPos : 0 < B) (hIndexJ : card J ≤ G * B * β)
     (hWitness : card CodeBit + card Kv + 1 ≤ L * d) (hb : L * d + card CodeBit + card Kv + 1 ≤ b)
     (hn : B + L * 2 ^ d ≤ n) (h1 : n * β ≤ 2 ^ τ₁) (h2 : G * n ≤ 2 ^ τ₂) :
     ExactReduction (10 ^ 8 * (L + 1) * card Q * (G * n * β) * (b + τ₁ + τ₂)) 0

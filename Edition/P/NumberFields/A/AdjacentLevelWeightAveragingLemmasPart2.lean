@@ -71,23 +71,23 @@ theorem weighted_bound_adjacent_bounds {A : LocalExpansionData} (S : IntervalDim
     linarith
 end Weights
 
-def importedPlaneHeightTheorem {R 𝒜 : Type} [CommRing R] (w : 𝒜 → R) (s : R) : Bool → 𝒜 ⊕ 𝒜 → R :=
+def shearedRowWeights {R 𝒜 : Type} [CommRing R] (w : 𝒜 → R) (s : R) : Bool → 𝒜 ⊕ 𝒜 → R :=
   fun b => cond b (Sum.elim 0 w) (Sum.elim w fun l => s * w l)
 def shift {𝒜 : Type} (N : ℤ) (v : 𝒜 ⊕ 𝒜 → ℤ) : 𝒜 ⊕ 𝒜 → ℤ := Sum.elim (fun α => N * v (.inr α)) 0
 def exists_rounded_average {K : ℕ} (v : Fin (K + 2)) : ℝ≥0 := if (v : ℕ) < 2 then 1 else 2⁻¹
 
 theorem shift_relates_planeHeight {R 𝒜 : Type} [CommRing R] [Fintype 𝒜] (w : 𝒜 → R) (N : ℤ) :
-    IsRowFormPullback (fun v => v + shift N v) (importedPlaneHeightTheorem w 0) (importedPlaneHeightTheorem w N) := by
+    IsRowFormPullback (fun v => v + shift N v) (shearedRowWeights w 0) (shearedRowWeights w N) := by
   refine ⟨⟨fun v v' => funext fun x => ?_, fun v => ⟨v + shift (-N) v, funext fun x => ?_⟩⟩, fun b v => ?_⟩
   · cases x <;> simp [shift]
     ring
   · cases x <;> simp [shift]
-  · cases b <;> simp [tripleForm, importedPlaneHeightTheorem, shift, Fintype.sum_sum_type, mul_add, Finset.sum_add_distrib, mul_left_comm, mul_assoc]
+  · cases b <;> simp [tripleForm, shearedRowWeights, shift, Fintype.sum_sum_type, mul_add, Finset.sum_add_distrib, mul_left_comm, mul_assoc]
 theorem planeMatrix_eq_addScaledRows {A : LocalExpansionData} {𝒜 : Type} (P : A.pairConsistencyIndicator) (w : 𝒜 → A.CoordPolynomial) (s : A.CoordPolynomial) :
-    (Matrix.of fun α l => P.2 (importedPlaneHeightTheorem w s α l)) =
-      inverseBasisMatrix (fun _ : Unit => false) (fun _ => true) (P.2 s) (Matrix.of fun α l => P.2 (importedPlaneHeightTheorem w 0 α l)) := by
+    (Matrix.of fun α l => P.2 (shearedRowWeights w s α l)) =
+      inverseBasisMatrix (fun _ : Unit => false) (fun _ => true) (P.2 s) (Matrix.of fun α l => P.2 (shearedRowWeights w 0 α l)) := by
   ext b l : 1
-  cases b <;> cases l <;> simp [importedPlaneHeightTheorem, inverseBasisMatrix]
+  cases b <;> cases l <;> simp [shearedRowWeights, inverseBasisMatrix]
 theorem sum_two_then_const {K : ℕ} (a b : ℝ) : ∑ v : Fin (K + 2), (if (v : ℕ) < 2 then a else b) = 2 * a + K * b := by
   rw [Fin.sum_univ_succ, Fin.sum_univ_succ, Finset.sum_congr rfl fun i _ => if_neg (by simp)]
   simp

@@ -26,7 +26,7 @@ lemma firstStage_bounded (hFinMod : FunctionalTranscendence.DefiningMatrixHeight
       (∀ μ, AnalyticAt ℂ (f μ) p) → local_constancy_of_analytic_ring A (fun μ w => h w * f μ w) p = (of (A p)).det ^ m * h p ^ Fintype.card (MultiIndex2 s i) * local_constancy_of_analytic_ring (standard_statement s) f p)
     (tb : ∀ y ∈ W, ∃ t, hasFamilySizeWithAdvice D t ∧ t * t = 1 ∧ t *ᵥ p = y ∧ ∀ z w A (x : ℝ),
       AnalyticAt ℂ z w → AnalyticAt ℂ A w → z w = c.cd y → (∀ᶠ w' in 𝓝 w, c.pt (z w') ∈ W) → 1 ≤ x →
-      (∀ j, DerivBounded A i (fun w' => c.cd (t *ᵥ c.pt (z w')) j - c.cd p j) w x) → ‖local_constancy_of_analytic_ring A (importedIteratedJumpAckermannBound c g P σ z) w‖ ^ 2 ≤ C * blockMinGram D y * x ^ e)
+      (∀ j, DerivBounded A i (fun w' => c.cd (t *ᵥ c.pt (z w')) j - c.cd p j) w x) → ‖local_constancy_of_analytic_ring A (combinedEvalFamily c g P σ z) w‖ ^ 2 ≤ C * blockMinGram D y * x ^ e)
     (hj : ∀ t, hasFamilySizeWithAdvice D t → ∃ (α : SquareMatrix D.n ℚ) (i₀ : κ), HasBoundedDenominator D q α ∧ (∀ j, ‖embed2 θ i₀ (modularAction D α (t *ᵥ c.pt (c.cd p))) j‖ ≤ 1) ∧
       ∀ s (A : smallCols s → Fin s → smallCols s) (v : smallCols s → smallCols c.N) w (x : ℝ), AnalyticAt ℂ A w → AnalyticAt ℂ v w → v w = c.cd p → 1 ≤ x →
         (∀ j, DerivBounded A i (fun w' => embed2 θ i₀ (modularAction D α (t *ᵥ c.pt (v w'))) j) w x) → ∃ x' : ℝ, 1 ≤ x' ∧ (∀ j, DerivBounded A i (fun w' => v w' j - c.cd p j) w x') ∧
@@ -57,7 +57,7 @@ lemma firstStage_bounded (hFinMod : FunctionalTranscendence.DefiningMatrixHeight
     (hCn _ (pt_mem_of_mem_domain h)).1.le (hCn _ (pt_mem_of_mem_domain h)).2.1 Lower.normalizedSize_nonneg (zero_le_one.trans x1) (zero_le_one.trans hxMem)
     (tb z w A x' a hAnalytic41 (c.bij.1 _ h).2.symm v hxMem hxEq) rowSchedule
   refine (Eq.trans_le ?_ this).trans_eq (by unfold thetaGrowthWeight; change _ * (thetaMonomialSum D θ 𝒯 _ * _) * _ = _; ring)
-  rw [← norm_pow, ← norm_pow, ← norm_mul, ← norm_mul, show local_constancy_of_analytic_ring A (importedIteratedJumpAckermannBound c g P σ z) w = _ from e1, firstStageValue, mul_pow, ← pow_mul]
+  rw [← norm_pow, ← norm_pow, ← norm_mul, ← norm_mul, show local_constancy_of_analytic_ring A (combinedEvalFamily c g P σ z) w = _ from e1, firstStageValue, mul_pow, ← pow_mul]
   congr 1; ring
 
 lemma kernel_bound_pow_mul {F : (smallCols s → smallCols c.N) → smallCols s → ℂ} {q m e : ℕ} {Ψ Ψ₁ : Vec2 D.n ℝ → ℝ} (K : boundedAlgField θ i c₁ W F q m e Ψ) {ν : Vec2 D.n ℝ → ℂ} {U : ℝ}

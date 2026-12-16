@@ -142,7 +142,7 @@ def CuspFactsFromMassGrowthAndDegree : Prop := BranchedDomainBasicProperties →
 def ReductionFromCuspChartsAndRegularity : Prop := BranchedDomainBasicProperties → CoverPullbackProperties → RegularFunctionFacts → CuspChartsExist → CuspChartFacts → DegreeFacts
 
 structure AnalyticChartSteps : Prop where
-  importedHeightGapProof : PolynomialLocalVariationBound
+  localVariation : PolynomialLocalVariationBound
   initialBound4 : ExteriorDiscGrowthBound
   initialAux2 : PuncturedDiskCoverDecomposition
   stepInput4 : ZeroLocusFromCountingAndExtension
@@ -186,11 +186,11 @@ theorem AnalyticChartSteps.additionLawsExistIff (s : AnalyticChartSteps) (k : Hy
   have hRealMat := s.derivBound2 sh hLinInd fl
   have sl := s.restrictionFacts hStep sh
   have be := s.bernstein sh s.initialBound4
-  have hPointwise := s.pointwise k sh s.importedHeightGapProof (s.oscillation k sh s.importedHeightGapProof fl)
+  have hPointwise := s.pointwise k sh s.localVariation (s.oscillation k sh s.localVariation fl)
   have hKStep := s.chartBound4 k sh
   have al := s.cone_reduction_inputs sh hLinInd
   have ch := s.baseInput6 k hStep sh co hRealMat
-  have re := s.extensionBound2 k sh hRealMat al (s.globalInputs k sh s.importedHeightGapProof)
+  have re := s.extensionBound2 k sh hRealMat al (s.globalInputs k sh s.localVariation)
   have en := s.weightBound5 s.initialAux2
   have el := s.restrictAux sh (s.weightAux2 sh hShAux) (s.restrictBound sh)
   exact ⟨k, sh, hShAux, co, sl, s.frameRigidity2 sl, rem, hRealMat, be, hPointwise, s.chartAux sh hShAux hRealMat be hPointwise hKStep,

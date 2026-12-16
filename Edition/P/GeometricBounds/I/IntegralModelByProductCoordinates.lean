@@ -33,8 +33,8 @@ private lemma pow_mem_localRing {A : Subalgebra k K} {q : PrimeSpectrum A} {x : 
   | succ m ih => rw [pow_succ]; exact mul_mem_localization_set ih hx
 
 private lemma difference_product_mul_left {R : Type} [CommRing R] {m : ℕ} (c : R) (y : Fin m → R) :
-    importedHeightGapProof (fun i => c * y i) = c ^ (∑ i : Fin m, ∑ _j ∈ Finset.univ.erase i, 1) * importedHeightGapProof y := by
-  simp only [importedHeightGapProof, ← mul_sub, Finset.prod_mul_distrib, Finset.prod_const, ← Finset.card_eq_sum_ones,
+    pairwiseDiffProduct (fun i => c * y i) = c ^ (∑ i : Fin m, ∑ _j ∈ Finset.univ.erase i, 1) * pairwiseDiffProduct y := by
+  simp only [pairwiseDiffProduct, ← mul_sub, Finset.prod_mul_distrib, Finset.prod_const, ← Finset.card_eq_sum_ones,
     Finset.prod_pow_eq_pow_sum]
 
 private def productIndexEquiv (m d : ℕ) : Fin ((m + 1) * (d + 1) - 1 + 1) ≃ Fin (m + 1) × Fin (d + 1) :=
@@ -69,20 +69,20 @@ theorem integral_model_reduction : IntegralModelReduction := by
   intro auxLemma k K _ _ _ _ n d y ⟨W⟩ hWSpec hy h0 h1
   let Y₀ := productCoordinateModel W y hy h0 h1
   let D : ℕ := ∑ i : Fin (d + 2), ∑ _j ∈ Finset.univ.erase i, 1
-  let g : Fin (W.M + 1) → MvPolynomial (Fin (Y₀.M + 1)) k := fun a => importedHeightGapProof (zeroPrefixedVariable W.M d a)
+  let g : Fin (W.M + 1) → MvPolynomial (Fin (Y₀.M + 1)) k := fun a => pairwiseDiffProduct (zeroPrefixedVariable W.M d a)
   have hx : ∀ a i, Y₀.x ((productIndexEquiv W.M d).symm (a, i)) = W.x a * y i.succ := fun a i => by
     simp [Y₀, productCoordinateModel]
   have hAevalM : ∀ a i, aeval Y₀.x (zeroPrefixedVariable W.M d a i) = W.x a * y i := fun a i => by
     cases i using Fin.cases with
     | zero => simp only [zeroPrefixedVariable, Fin.cases_zero, h0, mul_zero]; exact map_zero _
     | succ i => simp only [zeroPrefixedVariable, Fin.cases_succ]; exact (aeval_X (R := k) Y₀.x _).trans (hx a i)
-  have hAevalG : ∀ a, aeval Y₀.x (g a) = W.x a ^ D * importedHeightGapProof y := fun a => by
+  have hAevalG : ∀ a, aeval Y₀.x (g a) = W.x a ^ D * pairwiseDiffProduct y := fun a => by
     rw [← difference_product_mul_left]
-    simp only [g, importedHeightGapProof, map_prod]
+    simp only [g, pairwiseDiffProduct, map_prod]
     refine Finset.prod_congr rfl fun i _ => Finset.prod_congr rfl fun j _ => ?_
     rw [← hAevalM a i, ← hAevalM a j]
     exact map_sub _ _ _
-  have hHeightGapNe : importedHeightGapProof y ≠ 0 := Finset.prod_ne_zero_iff.mpr fun i _ => Finset.prod_ne_zero_iff.mpr
+  have hHeightGapNe : pairwiseDiffProduct y ≠ 0 := Finset.prod_ne_zero_iff.mpr fun i _ => Finset.prod_ne_zero_iff.mpr
     fun j hj => sub_ne_zero.mpr (hy.ne (Finset.ne_of_mem_erase hj).symm)
   have hhom : ∀ a, (g a).IsHomogeneous D := fun a =>
     IsHomogeneous.prod _ _ _ fun i _ => IsHomogeneous.prod _ _ _ fun j _ =>
@@ -107,11 +107,11 @@ theorem integral_model_reduction : IntegralModelReduction := by
   have hw : ∀ a, W.x a / W.x p.1 ∈ localizationSet (Y.chart2 b) q := fun a => by
     have := hsub ((productIndexEquiv W.M d).symm (a, p.2))
     rwa [hx, hxb, mul_div_mul_right _ _ hYNe] at this
-  have hGapScale : importedHeightGapProof (fun j => y j / y p.2.succ) = (y p.2.succ)⁻¹ ^ D * importedHeightGapProof y := by
+  have hGapScale : pairwiseDiffProduct (fun j => y j / y p.2.succ) = (y p.2.succ)⁻¹ ^ D * pairwiseDiffProduct y := by
     rw [← difference_product_mul_left]; simp [div_eq_inv_mul]
-  have hGapRatioNe : importedHeightGapProof (fun j => y j / y p.2.succ) ≠ 0 := by
+  have hGapRatioNe : pairwiseDiffProduct (fun j => y j / y p.2.succ) ≠ 0 := by
     rw [hGapScale]; exact mul_ne_zero (pow_ne_zero _ (inv_ne_zero hYNe)) hHeightGapNe
-  have hG : ∀ a, aeval Y₀.x (g a) / Y₀.x b₀ ^ D = (W.x a / W.x p.1) ^ D * importedHeightGapProof (fun j => y j / y p.2.succ) :=
+  have hG : ∀ a, aeval Y₀.x (g a) / Y₀.x b₀ ^ D = (W.x a / W.x p.1) ^ D * pairwiseDiffProduct (fun j => y j / y p.2.succ) :=
     fun a => by
       rw [hAevalG, hxb, hGapScale, div_pow, inv_pow, mul_pow]
       field_simp [W.x_ne a, W.x_ne p.1, hYNe]

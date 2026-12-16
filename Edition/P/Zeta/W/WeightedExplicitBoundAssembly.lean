@@ -25,10 +25,10 @@ theorem weightedExplicitBound_of_inputs (hH : ZeroEstimates.Field.Quantitative2.
   refine ⟨K₀, Fintype.card (L ≃ₐ[ℚ] L) * Real.log Q, 12, fun a => ?_⟩
   by_cases ha : 0 ≤ a
   · obtain ⟨c₀, hC0Spec⟩ := RefinedSetup.quantitative_approximation_bound hH hR hC β₀ 12 a K₀ Q cH
-    obtain ⟨constK, importedPrimitiveElementConstant, c₁, hApproxSpec3⟩ := hApplication β₀ 12 a hBeta hBetaLe le_rfl ha c₀
+    obtain ⟨constK, upperExponent, c₁, hApproxSpec3⟩ := hApplication β₀ 12 a hBeta hBetaLe le_rfl ha c₀
     refine ⟨c₁, fun B => ?_⟩
     obtain ⟨x₁, hx₁⟩ := hApproxSpec3 c₁ le_rfl B
-    obtain ⟨x₂, hx₂⟩ := hC0Spec c₀ le_rfl constK importedPrimitiveElementConstant c₁ B
+    obtain ⟨x₂, hx₂⟩ := hC0Spec c₀ le_rfl constK upperExponent c₁ B
     refine ⟨max x₁ x₂, ?_⟩
     intro x hx η hEtaLe hEtaSmall2 K hK w _ sc h hS q _ hqLower hTwoLe N I matrixBlock hN hI hEval start num ψ hψ hnum hPsiNonneg hst hap D J
       hFamilyEstimate

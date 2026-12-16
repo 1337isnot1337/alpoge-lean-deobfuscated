@@ -58,7 +58,7 @@ theorem exists_good_specialization {s : κ → ℂ} {ξ : κ → L} (hX : Growth
     eval_eq_zero_of_specialization_eq_zero hX c hPos13 hNPos4 int g' hj
   exact ⟨⟨r, L, j, T, ξ, N, hT, hPos13, fun i => (int i).mem_of_mem_polyImage, p1⟩, ev, rfl, ⟨r1, hNPos4⟩, int, p2, fun _ => rfl, g, rel, alg⟩
 
-theorem importedHeightGapProof : boundedSpecializationExists := by
+theorem bounded_specialization_exists : boundedSpecializationExists := by
   intro κ _ s k R hR c
   replace hR : GrowthBounds.ScaleAtLeast65536 R := hR
   obtain ⟨e⟩ : Nonempty (κ ≃ Fin (Fintype.card κ)) := ⟨Fintype.equivFin κ⟩

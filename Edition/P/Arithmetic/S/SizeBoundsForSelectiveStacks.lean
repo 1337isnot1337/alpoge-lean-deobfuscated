@@ -24,7 +24,7 @@ theorem RingSize2.size_coeff_le {q : R[X]} (hq : ν.doubleCoverPoly.size q ≤ G
   obtain ⟨k, rfl⟩ := hz
   exact ν.size_coeff_le_iterate hG hq k
 
-theorem RingSize2.size_bivariate_coeff_le {q : R[X][Y]} (hq : ν.importedPlaneHeightTheorem.size q ≤ G^[i] b) {z : R} (hz : z ∈ bivariateCoeffSet q) :
+theorem RingSize2.size_bivariate_coeff_le {q : R[X][Y]} (hq : ν.bivariatePolySize.size q ≤ G^[i] b) {z : R} (hz : z ∈ bivariateCoeffSet q) :
     ν.size z ≤ G^[i + 2] b := by
   obtain ⟨⟨k, l⟩, rfl⟩ := hz
   exact ν.size_coeff_le_iterate hG (ν.doubleCoverPoly.size_coeff_le_iterate hG hq l) k

@@ -81,7 +81,7 @@ def DegreeTheoryFromBasisChange : Prop := ∀ (A : ArithmeticModel) (d : DegreeT
   (ω : Basis (Fin (finrank ℚ F)) ℤ (𝓞 F)) (e : Basis (Fin (finrank ℚ F) ⊕ Fin (finrank ℚ F)) ℤ (𝓞 F × 𝓞 F))
   (B : ArithmeticModel2 A F), isHouseBoundedBasis e → IntegralBasisChange2 (ω := ω) B → ∃ dg : ArithmeticDegreeTheory d B, satisfiesDegreeBound dg
 
-theorem arithmetic_model_exists_of_inputs (importedPlaneHeightTheorem : BoundedPlaneBasisExistence) (power : ClosedSystemPowerExistence) (act : PowerActionLift) (bounded_images_form_sublattice : ScalarExtensionExistence)
+theorem arithmetic_model_exists_of_inputs (hPlaneBasis : BoundedPlaneBasisExistence) (power : ClosedSystemPowerExistence) (act : PowerActionLift) (bounded_images_form_sublattice : ScalarExtensionExistence)
     (scaledPartitionFamily : EquivariantScalarExtensionExistence) (char : LogNormCharacterization) (prime : WittResidueKernelAndUniqueness) (cmFieldPropertiesProof : GeneratedExtensionAndDensity) (hFieldProperties : GeneratedScalarDefectFromLogNorm)
     (hExtensionByDensity : ScalarDefectExtensionByDensity) (hReductionDimension : ReductionDimensionFromScalarDefect) (rw : ScalarExtensionReductionCompatibility) (hDefectBound3 : ReductionDefectBoundFromWittResidues) (powers : ScalarExtensionExistenceReduction)
     (hFrob6 : IntegralBasisChangeLaws) (degree : DegreeTheoryFromBasisChange) : ArithmeticModelExistence := by
@@ -91,7 +91,7 @@ theorem arithmetic_model_exists_of_inputs (importedPlaneHeightTheorem : BoundedP
   have index := hExtensionByDensity cmFieldPropertiesProof (hFieldProperties char cmFieldPropertiesProof)
   obtain ⟨B, ⟨powerData⟩⟩ := powers power act A F ω E (cmFieldPropertiesProof A F ω E) (index A F ω E) (hReductionDimension prime index A F ω E frob)
     (rw A F ω E) (hDefectBound3 prime A F ω E)
-  obtain ⟨e, he⟩ := importedPlaneHeightTheorem F
+  obtain ⟨e, he⟩ := hPlaneBasis F
   obtain ⟨dg, hDegree⟩ := degree A d F ω e B he powerData
   exact ⟨B, dg, hFrob6 A F ω B powerData, hDegree⟩
 

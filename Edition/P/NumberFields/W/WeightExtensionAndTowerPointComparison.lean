@@ -301,11 +301,11 @@ theorem tower_point_comparison_reduction : TowerPointComparisonReduction := by
   intro initialInput hInitialConsequence firstConsequence hStageReduction secondConsequence A n ι _ _ K dep τ hK hS R q m hg ω hω hClosed x hx
   have hR := initialInput K dep τ hK hS
   have hG := hInitialConsequence K dep τ hK hS
-  have L := firstConsequence K hK R.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep))
+  have L := firstConsequence K hK R.F (K.indexedBlockRow (IsPlaneNorm dep))
   have hSBound : K.S.StructuralData R.F ((10 : ℕ) * K.π) :=
     ((hStageReduction K hK).2 R.F (budget K dep ∘ base_proof K dep τ) R.hFrameFixed2 hR.card.2.2).1
       (fun α => (hR.size (base_proof K dep τ α)).2) 10 (by norm_num)
-  have hΘ : K.WittRepresentable R.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) (exceptionRateNNReal K dep τ ω) (R.Θ ω) (K.invLogPow 60) 100 1 := R.hNetwork2 ω
+  have hΘ : K.WittRepresentable R.F (K.indexedBlockRow (IsPlaneNorm dep)) (exceptionRateNNReal K dep τ ω) (R.Θ ω) (K.invLogPow 60) 100 1 := R.hNetwork2 ω
   have hSmulQ := L.smul _ _ _ _ _ (K.Q ^ 13) hx
   have hQPowSumLe : 1 + (K.Q ^ 13 + 1) * K.Q ^ 10 ≤ K.Q ^ 59 := by
     have h₁ := hK.hundred_mul_pow_le_pow_nat (i := 23) (j := 59) (by norm_num)

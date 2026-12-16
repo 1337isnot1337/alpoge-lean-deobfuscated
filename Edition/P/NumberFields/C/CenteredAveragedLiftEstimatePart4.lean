@@ -138,9 +138,9 @@ theorem averaged_lift_params_eight_mul_pow_five {A : LocalExpansionData} {n : �
 
 theorem centered_lift_estimate : CenteredLiftEstimateReduction := by
   intro hPrimeDensity house point move hBoxBound hSlope hAuxiliaryStep finish A n L hN 𝒜 _ _ z z' w j u D c ok hHeightGap u0 hu lift Z hCoordFamily
-  have zero : (fun b => cond b (Sum.elim 0 w) (Sum.elim w 0) : Bool → 𝒜 ⊕ 𝒜 → A.CoordPolynomial) = importedPlaneHeightTheorem w 0 := by
+  have zero : (fun b => cond b (Sum.elim 0 w) (Sum.elim w 0) : Bool → 𝒜 ⊕ 𝒜 → A.CoordPolynomial) = shearedRowWeights w 0 := by
     funext b l
-    cases b <;> cases l <;> simp [importedPlaneHeightTheorem]
+    cases b <;> cases l <;> simp [shearedRowWeights]
   rw [zero] at lift
   obtain ⟨y, ⟨fin, hLiftSpec, hD⟩, rep⟩ := lift Z hCoordFamily
   obtain ⟨K, un⟩ : ∃ K, AdjacentLevelShearLift.ParameterConditions L K := ⟨_, averaged_lift_params_eight_mul_pow_five hN⟩
@@ -207,9 +207,9 @@ theorem centered_lift_estimate : CenteredLiftEstimateReduction := by
   have red := hSlope L.S C u _ (2 * L.J) ne un.range.2.1 (le_trans (add_le_add (hSumD.trans (mul_le_mul_of_nonneg_left
     (show _ ≤ L.top by linarith [ok.ht, un.height.2.1]) (by positivity))) le_rfl) un.height.2.2.2) (by linarith [un.levelBounds3.2.1])
   have good := M.mono (M.and rep red) (m' := ((c + 1 : ℕ) : ℝ) * L.μ₁) (by rw [Nat.cast_succ c]; linarith [un.levelBounds3.1]) fun _ _ h => h
-  have hForallPoints : ∀ P ∈ L.S.W, L.S.IsFrameApproximationAtPrime P Z (importedPlaneHeightTheorem w 0) (adjacentLevelWeights j) y (c * L.ε) (100 * L.π) → ∀ E,
+  have hForallPoints : ∀ P ∈ L.S.W, L.S.IsFrameApproximationAtPrime P Z (shearedRowWeights w 0) (adjacentLevelWeights j) y (c * L.ε) (100 * L.π) → ∀ E,
       ModApprox ((P.1 : ℕ) ^ n) Z E (90 * L.π) →
-      (∀ v, dist (A.restrictValue P (g v • y)) (L.S.point2 (importedPlaneHeightTheorem w (N v)) (adjacentLevelWeights j) P E) ≤ c * L.ε) ∧
+      (∀ v, dist (A.restrictValue P (g v • y)) (L.S.point2 (shearedRowWeights w (N v)) (adjacentLevelWeights j) P E) ≤ c * L.ε) ∧
       ∀ v, dist (A.restrictValue P (g v • p v)) (exists_rounded_average v • A.restrictValue P (g v • y)) ≤ 2 := fun P hP h E hE =>
     ⟨fun v => ((move L.S P Z _ _ y _ _ hP h).carry Z _ _ (g v) _ hCoordFamily.1 (off v) (shift_relates_planeHeight w (N v))).2 E
       ⟨hE.1, hE.2.trans (by linarith)⟩, fun v => by
@@ -217,18 +217,18 @@ theorem centered_lift_estimate : CenteredLiftEstimateReduction := by
       refine ((LocalExpansionData.lipschitz_reduce P).dist_le_mul _ _).trans ?_
       rw [NNReal.coe_one, one_mul, _root_.dist_smul]
       exact hYPrimeSpec v⟩
-  have frames : ∀ P ∈ L.S.W, IsFrameAtPrime P (importedPlaneHeightTheorem w 0) → ∀ t, IsFrameAtPrime P (importedPlaneHeightTheorem w t) := fun P hP f t => by
+  have frames : ∀ P ∈ L.S.W, IsFrameAtPrime P (shearedRowWeights w 0) → ∀ t, IsFrameAtPrime P (shearedRowWeights w t) := fun P hP f t => by
     obtain ⟨E, hE⟩ := hMemPi P hP
     have := ((point L.S P _ E hP f hE.1).shearMatrix (fun _ : Unit => false) (fun _ => true) (fun _ => t)
       ⟨fun _ _ _ => rfl, by simp⟩).1
-    rwa [show addRowsWithCoefficients (fun _ : Unit => false) (fun _ => true) (fun _ => t) (importedPlaneHeightTheorem w 0) = importedPlaneHeightTheorem w t by
-      funext b l; cases b <;> cases l <;> simp [importedPlaneHeightTheorem, addRowsWithCoefficients]] at this
+    rwa [show addRowsWithCoefficients (fun _ : Unit => false) (fun _ => true) (fun _ => t) (shearedRowWeights w 0) = shearedRowWeights w t by
+      funext b l; cases b <;> cases l <;> simp [shearedRowWeights, addRowsWithCoefficients]] at this
   obtain ⟨k, hk⟩ : ∃ k : ℝ≥0, k = ∑ v : Fin (K + 2), exists_rounded_average v := ⟨_, rfl⟩
   have hK : (k : ℝ) = 2 + K / 2 := by rw [hk, NNReal.coe_sum, sum_weights_eq_two_add_half]
-  have hPointwiseEstimate4 : ∀ P ∈ L.S.W, L.S.IsFrameApproximationAtPrime P Z (importedPlaneHeightTheorem w 0) (adjacentLevelWeights j) y (c * L.ε) (100 * L.π) ∧
+  have hPointwiseEstimate4 : ∀ P ∈ L.S.W, L.S.IsFrameApproximationAtPrime P Z (shearedRowWeights w 0) (adjacentLevelWeights j) y (c * L.ε) (100 * L.π) ∧
       Function.Injective (fun v => (N v : ZMod P.1)) ∧ (∀ v, IsUnit (P.2 u - (N v : ResidueClosureWittVectors P.1))) ∧ dist (A.restrictValue P (C.eval2 u))
         (perfectFieldFiltration P.1 (fun v => residueProjectivePoint (N v : ZMod P.1)) (fun v => A.restrictValue P (g v • p v)) (wittResiduePoint (P.2 u))) ≤ 1 → ∀ E, ModApprox ((P.1 : ℕ) ^ n) Z E (90 * L.π) →
-      dist (A.restrictValue P (C.eval2 u)) (k • L.S.point2 (importedPlaneHeightTheorem w u) (adjacentLevelWeights j) P E) ≤ k * (c * L.ε + L.ε / 2) :=
+      dist (A.restrictValue P (C.eval2 u)) (k • L.S.point2 (shearedRowWeights w u) (adjacentLevelWeights j) P E) ≤ k * (c * L.ε + L.ε / 2) :=
     fun P hP h E hE => by
       have := dist_averaged_lift_le (x := A.restrictValue P (C.eval2 u)) (s := (u : A.CoordPolynomial)) hP hE.1 h.1.1 h.2.1 h.2.2.1
         (hForallPoints P hP h.1 E hE).1 (hForallPoints P hP h.1 E hE).2 h.2.2.2
@@ -255,8 +255,8 @@ theorem centered_lift_estimate : CenteredLiftEstimateReduction := by
     have hCenteredNormEq : norm2 (A.restrictValue P (C.eval2 u)).center2 = norm2 (C.eval2 u).center2 := by
       rw [Filtration2.center2, LocalExpansionData.degree_reduce, ← LocalExpansionData.reduce_translate, LocalExpansionData.norm_reduce, Filtration2.center2]
     have up : norm2 (C.eval2 u).center2 ≤ k * (hRelation3 L.S (adjacentLevelWeights j) 0 + (c * L.ε + L.ε / 2)) := by
-      have degree_blockSum_ge : norm2 (A.restrictValue P (C.eval2 u)) ≤ _ + MetricCone.norm2 (k • L.S.point2 (importedPlaneHeightTheorem w u) (adjacentLevelWeights j) P E) :=
-        dist_triangle (A.restrictValue P (C.eval2 u)) (k • L.S.point2 (importedPlaneHeightTheorem w u) (adjacentLevelWeights j) P E) 0
+      have degree_blockSum_ge : norm2 (A.restrictValue P (C.eval2 u)) ≤ _ + MetricCone.norm2 (k • L.S.point2 (shearedRowWeights w u) (adjacentLevelWeights j) P E) :=
+        dist_triangle (A.restrictValue P (C.eval2 u)) (k • L.S.point2 (shearedRowWeights w u) (adjacentLevelWeights j) P E) 0
       rw [LocalExpansionData.norm_reduce, normOf_smul, (hr u).1] at degree_blockSum_ge
       linarith [Filtration2.norm_truncation_le hm (C.eval2 u), hPointwiseEstimate4 P hP ⟨h, inj, unit, hx⟩ E hE]
     have hSumNormLe : ∑ v, norm2 (g v • p v).center2 ≤ (2 + K / 2) * norm2 y + 2 * (K + 2) := by
@@ -279,7 +279,7 @@ theorem centered_lift_estimate : CenteredLiftEstimateReduction := by
     have err := un.height.2.2.1
     push_cast at err
     linarith
-  obtain ⟨y', obj', hFinishBound⟩ := finish L hN Z Z id (importedPlaneHeightTheorem w u) (importedPlaneHeightTheorem w u) (adjacentLevelWeights j) (C.eval2 u) 1 k _ (c * L.ε + L.ε / 2) _
+  obtain ⟨y', obj', hFinishBound⟩ := finish L hN Z Z id (shearedRowWeights w u) (shearedRowWeights w u) (adjacentLevelWeights j) (C.eval2 u) 1 k _ (c * L.ε + L.ε / 2) _
     (by rw [← NNReal.coe_pos, hK]; positivity) (L.S.additionLawsExistIff.saturated_of_lift_base.height C u ne).1 height
     (M.mono good le_rfl fun P hP h => ⟨frames P hP h.1.1 u, fun E hE => by
       rw [IntervalDimensionModel.point2, (L.S.cont P hP).spanningFamily.smul E _ k _ hE.1 (frames P hP h.1.1 u)]

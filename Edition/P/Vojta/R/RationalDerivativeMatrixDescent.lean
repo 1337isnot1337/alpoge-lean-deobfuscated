@@ -80,7 +80,7 @@ theorem specialized_derivative_matrix_descent : SpecializedRowsTransfer := by
   have hZCast : ∀ l, 𝒢'.z.val (aeval (ε.j ∘ c) (τ l)) = ((𝒢.z.val (f₀ l) : ℚ) : F) := by
     intro l
     rw [← hj l, hCols l, eq_ratCast]
-  have hMatrixCast : 𝒢'.importedIteratedJumpAckermannBound (𝒢'.D ∘ ε.e) (fun l => aeval (ε.j ∘ c) (τ l)) = (𝒢.importedIteratedJumpAckermannBound 𝒢.D f₀).map Rat.cast := by
+  have hMatrixCast : 𝒢'.derivationEvalMatrix (𝒢'.D ∘ ε.e) (fun l => aeval (ε.j ∘ c) (τ l)) = (𝒢.derivationEvalMatrix 𝒢.D f₀).map Rat.cast := by
     have hFunEq : (fun l => aeval (ε.j ∘ c) (τ l)) = ε.j ∘ f₀ := funext fun l => (hj l).symm
     rw [hFunEq, hrows]
     ext i l

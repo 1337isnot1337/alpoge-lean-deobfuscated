@@ -55,7 +55,7 @@ def SampleDomain (g M δ e : ℕ) : ℕ := slotDegree (16 * g ^ 4 + 40) (δ + e 
 
 def CombinedExplicitBoundsForm : Prop := ∀ g M, 0 < M → level2 g ∣ M → UniformCoordinateBounds g M (SampleDomain g M) (ackermannBound2 M)
 
-theorem CombinedExplicitBoundsForm.importedStrengthenedLargeImageExplicitBound (h : CombinedExplicitBoundsForm) : Uniform3 := fun g =>
+theorem CombinedExplicitBoundsForm.uniform_coordinate_bounds (h : CombinedExplicitBoundsForm) : Uniform3 := fun g =>
   ⟨level2 g, Nat.factorial_pos _, fun M h₀ h₁ => ⟨_, _, h g M h₀ h₁⟩⟩
 
 end GrowthBounds

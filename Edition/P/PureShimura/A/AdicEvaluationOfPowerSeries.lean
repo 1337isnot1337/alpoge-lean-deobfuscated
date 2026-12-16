@@ -109,7 +109,7 @@ theorem exists_eval_extension {W : Type} [CommRing W] (ι : W →+* V) (h : ∀ 
     fun i => ((congrArg f (map_X ι i)).trans (hf i)).symm).symm⟩
 theorem exists_uniform_bound4 [IsAlgClosed F] (add7 : IsNonarchimedean ν) (cs : ∀ I : Ideal V, IsAdicComplete I V →
       IsAdicComplete (I.map C ⊔ span (Set.range (X : Unit → MvPowerSeries Unit V))) (MvPowerSeries Unit V))
-    (G : MvPowerSeries σ V) (ev specialization5 : MvPowerSeries σ V →ₐ[V] V) (A ρ : ℝ) (B : ℕ) (importedConstantZero : 0 < B) (r1 : ν ϖ ^ B ≤ ρ) (r2 : ρ < 1)
+    (G : MvPowerSeries σ V) (ev specialization5 : MvPowerSeries σ V →ₐ[V] V) (A ρ : ℝ) (B : ℕ) (hBPos : 0 < B) (r1 : ν ϖ ^ B ≤ ρ) (r2 : ρ < 1)
     (d : ∀ i, ν (specialization5 (X i) - ev (X i) : V) ≤ ρ)
     (h : ∀ e : MvPowerSeries σ V →ₐ[V] V, (∀ i, ν (e (X i) - ev (X i) : V) ≤ ν ϖ ^ B) → ν (e G) ≤ ν ϖ ^ A) : ν (specialization5 G) ≤ ρ ^ (A / B) := by
   have l : ∀ (e : MvPowerSeries σ V →ₐ[V] V) i, ν (e (X i)) < 1 := fun e => valuation_eval_X_lt_one hMemIff14 e.toRingHom fun x =>
@@ -146,6 +146,6 @@ theorem exists_uniform_bound4 [IsAlgClosed F] (add7 : IsNonarchimedean ν) (cs :
     ((map_zero ν).trans_le (by positivity)) fun n k => ?_) (q _ _ (q' _ _ (Nat.le_ceil _))))
   rw [map_mul, map_pow, e1, show e (.C _) = _ from e.commutes _]
   refine q _ _ (.trans ?_ (Real.rpow_le_rpow t0.le r1 (sub_nonneg.2 (Nat.lt_ceil.1 (mem_range.1 k)).le)))
-  rw [Real.rpow_sub_natCast t0.ne', le_div_iff₀ (pow_pos t0 n), ← Real.rpow_natCast_mul h0.le, mul_div_cancel₀ _ (Nat.cast_ne_zero.2 importedConstantZero.ne'), ← pB]
+  rw [Real.rpow_sub_natCast t0.ne', le_div_iff₀ (pow_pos t0 n), ← Real.rpow_natCast_mul h0.le, mul_div_cancel₀ _ (Nat.cast_ne_zero.2 hBPos.ne'), ← pB]
   exact m n
 end PureShimura2.TangentSymplecticCorrespondence.AdicPowerSeriesEvaluation

@@ -64,20 +64,20 @@ theorem assemble_volume_excess_recursion : AtlasAssemblyReduction := by
     fun germ2 d => by
       rw [(hSizeAux ℚ germ2 0 0 0).2.2.1 d]
       exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
-  have hSumRowsIndep : LinearIndependent ℚ (𝒢.importedIteratedJumpAckermannBound (Sum.elim v u) f).row :=
+  have hSumRowsIndep : LinearIndependent ℚ (𝒢.derivationEvalMatrix (Sum.elim v u) f).row :=
     linear_independent_rows_of_mem_span hSizeAux hPairNondeg hLocalFour (by simpa using hSLeA) hHeightAux2.1 (basis_derivations_bounded hSizeAux 𝒢 hX) hfR
       (fun _ => hDerivSpan 𝒢 _) hFiberSpec
-  have hRowIndep : LinearIndependent ℚ (𝒢.importedIteratedJumpAckermannBound v f).row := by
+  have hRowIndep : LinearIndependent ℚ (𝒢.derivationEvalMatrix v f).row := by
     rw [derivMatrix_sumElim_eq_fromRows] at hSumRowsIndep
     exact hSumRowsIndep.comp Sum.inl Sum.inl_injective
-  have hng : ¬ DeterminantDecayBound (𝒢.z.val ∘ f) (emptyRowMatrix ι) (𝒢.importedIteratedJumpAckermannBound v f) (2 * J) :=
+  have hng : ¬ DeterminantDecayBound (𝒢.z.val ∘ f) (emptyRowMatrix ι) (𝒢.derivationEvalMatrix v f) (2 * J) :=
     not_gap_of_rank_descent hTransfer hG0 hGEstimate hSizeAux hPairNondeg ha0
       ((hSizeSpec a L _ (hSLeCard.trans hCardLeA) (by omega) hLPos).1
         (hMulLBound _ ((endpoint_cut_weight_mono_left2 9 (by omega)).trans (endpoint_cut_weight_mono_right3 a' (by norm_num)))))
       ⟨hSupportFiber, hFiberSpec, hHeightAux2, hInv⟩ hG hInitial5
   have hConstruct := inverse_logDeriv_height_le hFH _ _ θ hx hSupportFiber.2 (hNLeJ _ (hsq r (by omega))) hΛ hθ hng
   obtain ⟨I₀, hI₀, -⟩ := exists_log_minor_inv_mul_vec_bound hPL hB3 hEquivExt _ _ θ _ hx hRowIndep hθ none
-  set M₀ := ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound v f) I₀ with hM5
+  set M₀ := ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.derivationEvalMatrix v f) I₀ with hM5
   set γ₀ := M₀⁻¹ *ᵥ θ with hGammaNonneg2
   have hMulVecEq3 : M₀ *ᵥ γ₀ = θ := by
     rw [hGammaNonneg2, mulVec_mulVec, Matrix.mul_nonsing_inv M₀ (isUnit_iff_ne_zero.2 hI₀), one_mulVec]
@@ -179,9 +179,9 @@ theorem assemble_volume_excess_recursion : AtlasAssemblyReduction := by
   have hValCompG : 𝒢'.z.val ∘ g = (γ₀ i₀)⁻¹ • θ := funext fun i => by
     rw [Function.comp_apply, (hgA i).2, hValG2, mulVec_smul, ← hM5, hMulVecEq3]
   have hValCompF : 𝒢'.z.val ∘ (ε.j ∘ f) = 𝒢.z.val ∘ f := funext fun l => hfv' l
-  have hMatrixEq : 𝒢'.importedIteratedJumpAckermannBound (v' ∘ Sum.inl) (ε.j ∘ f) = 𝒢.importedIteratedJumpAckermannBound v f := by
+  have hMatrixEq : 𝒢'.derivationEvalMatrix (v' ∘ Sum.inl) (ε.j ∘ f) = 𝒢.derivationEvalMatrix v f := by
     ext i l
-    simp only [Germ.importedIteratedJumpAckermannBound, Matrix.of_apply, Function.comp_apply, hLiftInl]
+    simp only [Germ.derivationEvalMatrix, Matrix.of_apply, Function.comp_apply, hLiftInl]
     exact (embedding_mem_and_val ε (hVfMem i l)).2
   obtain ⟨n, f', hNBound13, hFPrime3, hγ⟩ := hTLe 𝒢' a' X' (L' + endpointCutWeight a' 3) R ((2 * a + 4) * J) ι (Fin r) (ε.j ∘ f)
     (v' ∘ Sum.inl) g (hLocalRange _ 4 (by have := hCutSumLeFive 3 4 (by norm_num) (by norm_num); have := endpoint_cut_weight_mono_right3 a' (show 5 ≤ 6 by norm_num); omega) (by omega))
@@ -202,9 +202,9 @@ theorem assemble_volume_excess_recursion : AtlasAssemblyReduction := by
   set L₂ := L' + endpointCutWeight a' 5 with hL₂
   have hLPrimeLe : L' ≤ L₂ := Nat.le_add_right _ _
   set F : ι ⊕ Fin n → 𝒢'.K := Sum.elim (ε.j ∘ f) f' with hF
-  have hγ' : ∀ I, (ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound v f) I).det ≠ 0 → ∃ γ : Fin r → 𝒢'.K,
+  have hγ' : ∀ I, (ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.derivationEvalMatrix v f) I).det ≠ 0 → ∃ γ : Fin r → 𝒢'.K,
       (∀ i, 𝒢'.weightedSimplex X' L₂ (γ i)) ∧
-      𝒢'.z.val ∘ γ = (γ₀ i₀)⁻¹ • ((ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound v f) I)⁻¹ *ᵥ θ) ∧
+      𝒢'.z.val ∘ γ = (γ₀ i₀)⁻¹ • ((ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.derivationEvalMatrix v f) I)⁻¹ *ᵥ θ) ∧
       (∀ i, logDerivPairing (ε.j ∘ f ∘ I) γ (v' (.inl i)) = g i) ∧ ratioCombinationsInRange R F γ := fun I hI => by
     obtain ⟨γ, hGammaLevel, hGammaSpan, hGammaEq13, hγt⟩ := hγ I (by rwa [hValCompF, hMatrixEq])
     refine ⟨γ, fun i => weighted_simplex_mono (by omega) le_rfl hCutThreeFour (hGammaLevel i), ?_, hGammaEq13, ?_⟩
@@ -242,11 +242,11 @@ theorem assemble_volume_excess_recursion : AtlasAssemblyReduction := by
     rw [Fintype.card_sum, hB'.2]
     exact hSPrimeLeA
   have hSumBoundary : 𝒢'.GridBoundary X' L₂ (Sum.elim v' u') := grid_boundary_mono (by omega) le_rfl hLPrimeLe hB'.1
-  have hLiftRowsIndep : LinearIndependent ℚ (𝒢'.importedIteratedJumpAckermannBound (Sum.elim v' u') F).row :=
+  have hLiftRowsIndep : LinearIndependent ℚ (𝒢'.derivationEvalMatrix (Sum.elim v' u') F).row :=
     lifted_rows_independent hSizeAux hPairNondeg ε f F Sum.inl (fun l => rfl) v u v' u' hlift c hT hcF hLocalTwo2 hLocalPrimeFour
       (by omega) hfR hHeightAux2 ⟨hSumBoundary, hB'.2⟩ (fun i => weighted_simplex_mono (by omega) le_rfl hLPrimeLe (hc i).1) hSumRowsIndep
   have hSizeEst := mem_span_of_point_expansion hSizeAux (⟨hSumBoundary, hB'.2⟩ : 𝒢'.CompleteDerivationFrame X' L₂ v' u')
-  have hBRowsIndep : LinearIndependent ℚ (𝒢'.importedIteratedJumpAckermannBound b F).row :=
+  have hBRowsIndep : LinearIndependent ℚ (𝒢'.derivationEvalMatrix b F).row :=
     linear_independent_rows_of_mem_span hSizeAux hPairNondeg hLocalPrimeFour hSumCardLe hBBoundary hSumBoundary (fun l => (hFSpec l).1) (fun i => hSizeEst _) hLiftRowsIndep
 
   have hLocallyRealizable2 : 𝒢'.Admissible4 a' X' L₂ 2 := hLocalRange L₂ 2 (hCutSumLeSix 2 (by norm_num)) hLPrimeLe
@@ -257,14 +257,14 @@ theorem assemble_volume_excess_recursion : AtlasAssemblyReduction := by
   have hul : ∀ i l, 𝒢'.z.val (ε.j (u i (f l))) = 𝒢.z.val (u i (f l)) := fun i l =>
     (embedding_mem_and_val ε ((hSizeAux ℚ 𝒢 a' X L).2.2.2.2.2.1 (f l) (u i) hLocalTwo2 (hfR l) (fun m => huF.2 i m)).1).2
   set P : Matrix (Fin r ⊕ Fin n₁) (Fin r) ℚ := Matrix.of fun m a => if m = Sum.inl a then 1 else 0 with hPEq
-  have hP : (𝒢'.importedIteratedJumpAckermannBound v' F).submatrix id Sum.inl = P * 𝒢.importedIteratedJumpAckermannBound v f := by
+  have hP : (𝒢'.derivationEvalMatrix v' F).submatrix id Sum.inl = P * 𝒢.derivationEvalMatrix v f := by
     ext (m | m) l
-    · simp [hPEq, Matrix.mul_apply, Germ.importedIteratedJumpAckermannBound, hF, hLiftInl, hValEq]
-    · simp [hPEq, Matrix.mul_apply, Germ.importedIteratedJumpAckermannBound, hF, hnew, hValZero]
-  have hSubmatrixEq : (𝒢'.importedIteratedJumpAckermannBound u' F).submatrix id Sum.inl =
-      (0 : Matrix β (Fin r) ℚ) * 𝒢.importedIteratedJumpAckermannBound v f + (1 : Matrix β β ℚ) * (𝒢.importedIteratedJumpAckermannBound u f).submatrix (Equiv.refl β) id := by
+    · simp [hPEq, Matrix.mul_apply, Germ.derivationEvalMatrix, hF, hLiftInl, hValEq]
+    · simp [hPEq, Matrix.mul_apply, Germ.derivationEvalMatrix, hF, hnew, hValZero]
+  have hSubmatrixEq : (𝒢'.derivationEvalMatrix u' F).submatrix id Sum.inl =
+      (0 : Matrix β (Fin r) ℚ) * 𝒢.derivationEvalMatrix v f + (1 : Matrix β β ℚ) * (𝒢.derivationEvalMatrix u f).submatrix (Equiv.refl β) id := by
     ext m l
-    simp [Germ.importedIteratedJumpAckermannBound, hF, (hlift _).2.2, hul]
+    simp [Germ.derivationEvalMatrix, hF, (hlift _).2.2, hul]
   have hω : ∀ m, logDerivPairing (ε.j ∘ f ∘ I₀) g₀ (v' m) ∈ 𝒢'.z.A ∧
       γ₀ i₀ * 𝒢'.z.val (logDerivPairing (ε.j ∘ f ∘ I₀) g₀ (v' m)) = (P *ᵥ θ) m := by
     rintro (m | m)
@@ -275,7 +275,7 @@ theorem assemble_volume_excess_recursion : AtlasAssemblyReduction := by
     · have h0 : logDerivPairing (ε.j ∘ f ∘ I₀) g₀ (v' (.inr m)) = 0 := by simp [logDerivPairing, hnew]
       rw [h0, hValZero]
       exact ⟨𝒢'.z.A.zero_mem, by simp [hPEq, mulVec, dotProduct]⟩
-  have hRestriction9 := sloped_bound_of_combination F Sum.inl (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound v f) θ (Real.exp (-Λ)) hθ (fun l => (hfv' l).symm)
+  have hRestriction9 := sloped_bound_of_combination F Sum.inl (𝒢.z.val ∘ f) (𝒢.derivationEvalMatrix v f) θ (Real.exp (-Λ)) hθ (fun l => (hfv' l).symm)
     v' P hP hVMem (ε.j ∘ f ∘ I₀) g₀ (γ₀ i₀) hω b N (fun y m => (hNBound y m).1) hNRelation
   have hper : ∀ w, ∃ (I : Fin r → ι ⊕ Fin n) (γ : Fin r → 𝒢'.K),
       (∀ y, logDerivPairing (F ∘ I) γ (b y) = logDerivPairing (ε.j ∘ f ∘ I₀) g₀ (b y)) ∧ ratioCombinationsInRange R F γ ∧
@@ -288,7 +288,7 @@ theorem assemble_volume_excess_recursion : AtlasAssemblyReduction := by
     · rcases m with m | m
       · exact hGammaEq13 m
       · simp [logDerivPairing, hnew, hF]
-    · have hValGamma : 𝒢'.z.val (γ i) = (γ₀ i₀)⁻¹ * ((ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound v f) I)⁻¹ *ᵥ θ) i :=
+    · have hValGamma : 𝒢'.z.val (γ i) = (γ₀ i₀)⁻¹ * ((ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.derivationEvalMatrix v f) I)⁻¹ *ᵥ θ) i :=
         congrFun hGammaSpan i
       rw [hValGamma, ← mul_assoc, mul_inv_cancel₀ hi₀, one_mul]
       exact hISpec i
@@ -298,20 +298,20 @@ theorem assemble_volume_excess_recursion : AtlasAssemblyReduction := by
     (fun i => weighted_simplex_mono (by omega) le_rfl hLPrimeLe (hGSimplex i)) hBBoundary hBRowsIndep hCardLe hi₀ hRPos hRestriction9 hper
 
   have hxF : (𝒢'.z.val ∘ F) ∘ Sum.inl = 𝒢.z.val ∘ f := funext fun l => hfv' l
-  have hCongV : DeterminantDecayBound (𝒢'.z.val ∘ F) (𝒢'.importedIteratedJumpAckermannBound v' F) (𝒢'.importedIteratedJumpAckermannBound u' F) G :=
-    hGEstimate.1 ι (ι ⊕ Fin n) (Fin r) (Fin r ⊕ Fin n₁) β β (𝒢'.z.val ∘ F) Sum.inl (𝒢.importedIteratedJumpAckermannBound v f) (𝒢.importedIteratedJumpAckermannBound u f)
-      (𝒢'.importedIteratedJumpAckermannBound v' F) (𝒢'.importedIteratedJumpAckermannBound u' F) P 0 1 (Equiv.refl β) G G le_rfl hP hSubmatrixEq (by simp) (by rw [hxF]; exact hInitial5)
+  have hCongV : DeterminantDecayBound (𝒢'.z.val ∘ F) (𝒢'.derivationEvalMatrix v' F) (𝒢'.derivationEvalMatrix u' F) G :=
+    hGEstimate.1 ι (ι ⊕ Fin n) (Fin r) (Fin r ⊕ Fin n₁) β β (𝒢'.z.val ∘ F) Sum.inl (𝒢.derivationEvalMatrix v f) (𝒢.derivationEvalMatrix u f)
+      (𝒢'.derivationEvalMatrix v' F) (𝒢'.derivationEvalMatrix u' F) P 0 1 (Equiv.refl β) G G le_rfl hP hSubmatrixEq (by simp) (by rw [hxF]; exact hInitial5)
   have hSpecialization5 := derivation_matrix_eq_val_mul_of_expansion 𝒢' b v' N F hNRelation (fun y m => (hNBound y m).1) hVMem
-  have hCongB : DeterminantDecayBound (𝒢'.z.val ∘ F) (𝒢'.importedIteratedJumpAckermannBound b F) (𝒢'.importedIteratedJumpAckermannBound u' F) G :=
-    hGEstimate.1 _ _ _ _ β β (𝒢'.z.val ∘ F) id (𝒢'.importedIteratedJumpAckermannBound v' F) (𝒢'.importedIteratedJumpAckermannBound u' F) (𝒢'.importedIteratedJumpAckermannBound b F) (𝒢'.importedIteratedJumpAckermannBound u' F)
+  have hCongB : DeterminantDecayBound (𝒢'.z.val ∘ F) (𝒢'.derivationEvalMatrix b F) (𝒢'.derivationEvalMatrix u' F) G :=
+    hGEstimate.1 _ _ _ _ β β (𝒢'.z.val ∘ F) id (𝒢'.derivationEvalMatrix v' F) (𝒢'.derivationEvalMatrix u' F) (𝒢'.derivationEvalMatrix b F) (𝒢'.derivationEvalMatrix u' F)
       (N.map 𝒢'.z.val) 0 1 (Equiv.refl β) G G le_rfl (by simpa using hSpecialization5) (by simp) (by simp) hCongV
-  have hσ : Matrix.fromRows (𝒢'.importedIteratedJumpAckermannBound (b ∘ Sum.inl ∘ Sum.inl) F)
-      (𝒢'.importedIteratedJumpAckermannBound (Sum.elim (b ∘ Sum.inl ∘ Sum.inr) (b ∘ Sum.inr)) F) =
-      (𝒢'.importedIteratedJumpAckermannBound b F).submatrix (Equiv.sumAssoc _ _ _).symm id := by
+  have hσ : Matrix.fromRows (𝒢'.derivationEvalMatrix (b ∘ Sum.inl ∘ Sum.inl) F)
+      (𝒢'.derivationEvalMatrix (Sum.elim (b ∘ Sum.inl ∘ Sum.inr) (b ∘ Sum.inr)) F) =
+      (𝒢'.derivationEvalMatrix b F).submatrix (Equiv.sumAssoc _ _ _).symm id := by
     ext (i | i | i) l <;> rfl
-  have hGEst := hGEstimate.1 _ _ _ _ β β (𝒢'.z.val ∘ F) id (𝒢'.importedIteratedJumpAckermannBound b F) (𝒢'.importedIteratedJumpAckermannBound u' F)
-    (Matrix.fromRows (𝒢'.importedIteratedJumpAckermannBound (b ∘ Sum.inl ∘ Sum.inl) F)
-      (𝒢'.importedIteratedJumpAckermannBound (Sum.elim (b ∘ Sum.inl ∘ Sum.inr) (b ∘ Sum.inr)) F)) (𝒢'.importedIteratedJumpAckermannBound u' F)
+  have hGEst := hGEstimate.1 _ _ _ _ β β (𝒢'.z.val ∘ F) id (𝒢'.derivationEvalMatrix b F) (𝒢'.derivationEvalMatrix u' F)
+    (Matrix.fromRows (𝒢'.derivationEvalMatrix (b ∘ Sum.inl ∘ Sum.inl) F)
+      (𝒢'.derivationEvalMatrix (Sum.elim (b ∘ Sum.inl ∘ Sum.inr) (b ∘ Sum.inr)) F)) (𝒢'.derivationEvalMatrix u' F)
     (Matrix.of fun y m => if m = (Equiv.sumAssoc _ _ _).symm y then (1 : ℚ) else 0) 0 1
     (Equiv.refl β) G G le_rfl (by rw [Matrix.submatrix_id_id, hσ]; exact submatrix_eq_selection_mul _ _) (by simp) (by simp) hCongB
   have hΨ : LinearIndependent 𝒢'.K (Sum.elim b u') :=
@@ -326,21 +326,21 @@ theorem assemble_volume_excess_recursion : AtlasAssemblyReduction := by
     refine ⟨hPhiEq ▸ hΨ.comp e₁ e₁.injective, ?_⟩
     rintro ((i | i | i) | i) m
     exacts [hBBoundary.2 _ m, hBBoundary.2 _ m, hBBoundary.2 _ m, hSumBoundary.2 (.inr i) m]
-  have hPhiRows : 𝒢'.importedIteratedJumpAckermannBound Φ F = Matrix.fromRows (Matrix.fromRows (𝒢'.importedIteratedJumpAckermannBound (b ∘ Sum.inl ∘ Sum.inl) F)
-      (𝒢'.importedIteratedJumpAckermannBound (Sum.elim (b ∘ Sum.inl ∘ Sum.inr) (b ∘ Sum.inr)) F)) (𝒢'.importedIteratedJumpAckermannBound u' F) := by
+  have hPhiRows : 𝒢'.derivationEvalMatrix Φ F = Matrix.fromRows (Matrix.fromRows (𝒢'.derivationEvalMatrix (b ∘ Sum.inl ∘ Sum.inl) F)
+      (𝒢'.derivationEvalMatrix (Sum.elim (b ∘ Sum.inl ∘ Sum.inr) (b ∘ Sum.inr)) F)) (𝒢'.derivationEvalMatrix u' F) := by
     ext ((i | i | i) | i) l <;> rfl
-  have hPhiIndep : LinearIndependent ℚ (𝒢'.importedIteratedJumpAckermannBound Φ F).row :=
+  have hPhiIndep : LinearIndependent ℚ (𝒢'.derivationEvalMatrix Φ F).row :=
     linear_independent_rows_of_mem_span hSizeAux hPairNondeg hLocalPrimeFour hSumCardLe hPhiBoundary hSumBoundary (fun l => (hFSpec l).1) (fun i => hSizeEst _) hLiftRowsIndep
   rw [hPhiRows] at hPhiIndep
-  have hG0Applied := hG0 (ι ⊕ Fin n) (Fin channelSide) (Fin finalCost ⊕ Unit) β (𝒢'.z.val ∘ F) _ _ (𝒢'.importedIteratedJumpAckermannBound u' F) G _
+  have hG0Applied := hG0 (ι ⊕ Fin n) (Fin channelSide) (Fin finalCost ⊕ Unit) β (𝒢'.z.val ∘ F) _ _ (𝒢'.derivationEvalMatrix u' F) G _
     (fun l => (hFSpec l).2) hPhiIndep hGEst hLargeEstimate
   set equivSum := (Fintype.equivFin ((Fin finalCost ⊕ Unit) ⊕ β)).symm with heAux2
   set u'' : Fin (card ((Fin finalCost ⊕ Unit) ⊕ β)) → Derivation ℚ 𝒢'.K 𝒢'.K :=
     fun i => Sum.elim (Sum.elim (b ∘ Sum.inl ∘ Sum.inr) (b ∘ Sum.inr)) u' (equivSum i) with hu''
-  have hURows : 𝒢'.importedIteratedJumpAckermannBound u'' F = (Matrix.fromRows (𝒢'.importedIteratedJumpAckermannBound (Sum.elim (b ∘ Sum.inl ∘ Sum.inr) (b ∘ Sum.inr)) F)
-      (𝒢'.importedIteratedJumpAckermannBound u' F)).submatrix equivSum id := by
+  have hURows : 𝒢'.derivationEvalMatrix u'' F = (Matrix.fromRows (𝒢'.derivationEvalMatrix (Sum.elim (b ∘ Sum.inl ∘ Sum.inr) (b ∘ Sum.inr)) F)
+      (𝒢'.derivationEvalMatrix u' F)).submatrix equivSum id := by
     ext i l
-    simp only [Matrix.submatrix_apply, id, hu'', Germ.importedIteratedJumpAckermannBound, Matrix.of_apply]
+    simp only [Matrix.submatrix_apply, id, hu'', Germ.derivationEvalMatrix, Matrix.of_apply]
     generalize equivSum i = z
     rcases z with (z | z) | z <;> rfl
   have hcards : card (Fin channelSide) + card (Fin finalCost ⊕ Unit) + card β = 𝒢'.s := by
@@ -358,10 +358,10 @@ theorem assemble_volume_excess_recursion : AtlasAssemblyReduction := by
       _ ≤ 1000 ^ 3 * (a' + 1) ^ 3 := Nat.mul_le_mul_right _ (by norm_num)
       _ = endpointCutWeight a' 3 := by rw [endpointCutWeight]; ring
       _ ≤ endpointCutWeight a' 10 := endpoint_cut_weight_mono_right3 a' (by norm_num)
-  have hCongRestrict : DeterminantDecayBound (𝒢'.z.val ∘ F) (𝒢'.importedIteratedJumpAckermannBound (b ∘ Sum.inl ∘ Sum.inl) F) (𝒢'.importedIteratedJumpAckermannBound u'' F)
+  have hCongRestrict : DeterminantDecayBound (𝒢'.z.val ∘ F) (𝒢'.derivationEvalMatrix (b ∘ Sum.inl ∘ Sum.inl) F) (𝒢'.derivationEvalMatrix u'' F)
       (G + min Λ (r * Λ) - 2 * J / k) := by
-    refine matrix_bound_antitone2 (hGEstimate.1 _ _ _ _ _ _ (𝒢'.z.val ∘ F) id _ _ (𝒢'.importedIteratedJumpAckermannBound (b ∘ Sum.inl ∘ Sum.inl) F)
-      (𝒢'.importedIteratedJumpAckermannBound u'' F) 1 0 1 equivSum _ _ le_rfl (by simp) (by simp [hURows]) (by simp) hG0Applied) ?_
+    refine matrix_bound_antitone2 (hGEstimate.1 _ _ _ _ _ _ (𝒢'.z.val ∘ F) id _ _ (𝒢'.derivationEvalMatrix (b ∘ Sum.inl ∘ Sum.inl) F)
+      (𝒢'.derivationEvalMatrix u'' F) 1 0 1 equivSum _ _ le_rfl (by simp) (by simp [hURows]) (by simp) hG0Applied) ?_
     have hc : finalCost + 2 ≤ 2 * r := by simpa using hCardLe.rank.2
     have hLogSumLe : ((2 * r * a * k : ℕ) : ℝ) * ∑ q ∈ S, Real.log (q : ℕ) ≤ 2 * (a * J) :=
       hSSpec.trans (by simpa using mul_le_mul_of_nonneg_left hSupportFiber.2 (by norm_num : (0 : ℝ) ≤ 2))
@@ -395,7 +395,7 @@ theorem assemble_volume_excess_recursion : AtlasAssemblyReduction := by
     · refine (Finset.sum_le_sum (g := fun _ => (2 * (a : ℝ) + 4) * J + r * R) fun m _ => ?_).trans_eq
         (by rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul])
       simpa [hF] using hFPrime3 m
-  have hDF : LinearIndependent ℚ (𝒢'.importedIteratedJumpAckermannBound 𝒢'.D F).row :=
+  have hDF : LinearIndependent ℚ (𝒢'.derivationEvalMatrix 𝒢'.D F).row :=
     linear_independent_rows_of_mem_span hSizeAux hPairNondeg hLocalPrimeFour hSumCardLe (basis_derivations_bounded hSizeAux 𝒢' hX') hSumBoundary (fun l => (hFSpec l).1)
       (fun i => hSizeEst _) hLiftRowsIndep
   set e₂ := (Equiv.sumCongr (Equiv.refl (Fin channelSide)) equivSum).trans (Equiv.sumAssoc _ _ _).symm with he₂
@@ -413,8 +413,8 @@ theorem assemble_volume_excess_recursion : AtlasAssemblyReduction := by
   set equivIndex := (Fintype.equivFin (ι ⊕ Fin n)).symm with heF
   refine ⟨𝒢', X', L₂, card (ι ⊕ Fin n), channelSide, card ((Fin finalCost ⊕ Unit) ⊕ β), F ∘ equivIndex, b ∘ Sum.inl ∘ Sum.inl, u'',
     by simpa using hCardLe.rank.1, hAdmissibleSpecialization, rankDescent_reindex equivIndex hFinal, ?_⟩
-  have h1 : 𝒢'.importedIteratedJumpAckermannBound (b ∘ Sum.inl ∘ Sum.inl) (F ∘ equivIndex) = (𝒢'.importedIteratedJumpAckermannBound (b ∘ Sum.inl ∘ Sum.inl) F).submatrix id equivIndex := rfl
-  have h2 : 𝒢'.importedIteratedJumpAckermannBound u'' (F ∘ equivIndex) = (𝒢'.importedIteratedJumpAckermannBound u'' F).submatrix id equivIndex := rfl
+  have h1 : 𝒢'.derivationEvalMatrix (b ∘ Sum.inl ∘ Sum.inl) (F ∘ equivIndex) = (𝒢'.derivationEvalMatrix (b ∘ Sum.inl ∘ Sum.inl) F).submatrix id equivIndex := rfl
+  have h2 : 𝒢'.derivationEvalMatrix u'' (F ∘ equivIndex) = (𝒢'.derivationEvalMatrix u'' F).submatrix id equivIndex := rfl
   unfold Germ.HasVolumeExcess
   rw [h1, h2]
   exact gap_reindex hGEstimate equivIndex hCongRestrict

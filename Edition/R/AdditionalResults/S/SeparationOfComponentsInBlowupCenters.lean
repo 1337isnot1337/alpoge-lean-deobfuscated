@@ -79,7 +79,7 @@ structure ComponentSeparationHypotheses (V : ClosedSetIdealAssignment.{u}) (A : 
       ∀ ξ : ↥((D.toEmbeddedData A).strictSubscheme i), IsGenericPoint ξ C →
       ∀ hC : IsClosed (⇑((D.toEmbeddedData A).strictInclusion i).base '' C),
         IdealsAgreeNear ((embeddingPrincipalization k Y hDimY D A).ideal i)
-            (V ((D.toEmbeddedData A).importedProjectiveLevelBound i)
+            (V ((D.toEmbeddedData A).stageScheme i)
               ⟨⇑((D.toEmbeddedData A).strictInclusion i).base '' C, hC⟩)
             (((D.toEmbeddedData A).strictInclusion i).base ξ) ∧
           orderAt ((embeddingPrincipalization k Y hDimY D A).ideal i)
@@ -91,17 +91,17 @@ theorem disjoint_of_in_center_of_not_in_center
     {hDimY : Y ⟶ Spec (CommRingCat.of k)} [AlgebraicGeometry.LocallyOfFiniteType hDimY]
     (S : EmbeddedSequenceData k Y hDimY) (i : ℕ)
     [TopologicalSpace.NoetherianSpace ↥(S.strictSubscheme i)]
-    (I : (S.importedProjectiveLevelBound i).IdealSheafData) (Mem : Set ↥(S.importedProjectiveLevelBound i))
+    (I : (S.stageScheme i).IdealSheafData) (Mem : Set ↥(S.stageScheme i))
     (hClosed4 : Topology.IsClosedEmbedding ⇑(S.strictInclusion i).base)
     (hmem : ∀ C ∈ irreducibleComponents ↥(S.strictSubscheme i),
       ∀ ξ : ↥(S.strictSubscheme i), IsGenericPoint ξ C → ((S.strictInclusion i).base ξ) ∉ Mem)
     (hAgree : ∀ C ∈ irreducibleComponents ↥(S.strictSubscheme i),
       ∀ ξ : ↥(S.strictSubscheme i), IsGenericPoint ξ C →
       ∀ hC : IsClosed (⇑(S.strictInclusion i).base '' C),
-        IdealsAgreeNear I (V (S.importedProjectiveLevelBound i) ⟨⇑(S.strictInclusion i).base '' C, hC⟩) ((S.strictInclusion i).base ξ) ∧
+        IdealsAgreeNear I (V (S.stageScheme i) ⟨⇑(S.strictInclusion i).base '' C, hC⟩) ((S.strictInclusion i).base ξ) ∧
           orderAt I ((S.strictInclusion i).base ξ) = 1)
-    (hStageHyp2 : ∃ q : S.importedProjectiveLevelBound i ⟶ Spec (CommRingCat.of k),
-      CenterCondition (S.importedProjectiveLevelBound i) q I 1 Mem (S.centerAt2 i))
+    (hStageHyp2 : ∃ q : S.stageScheme i ⟶ Spec (CommRingCat.of k),
+      CenterCondition (S.stageScheme i) q I 1 Mem (S.centerAt2 i))
     {C₁ C₂ : Set ↥(S.strictSubscheme i)}
     (h₁ : C₁ ∈ S.componentsInCenter i)
     (h₂ : C₂ ∈ irreducibleComponents ↥(S.strictSubscheme i))
@@ -128,12 +128,12 @@ theorem disjoint_of_in_center_of_not_in_center
   obtain ⟨hGenericOne, hAgreeRight⟩ := hAgree C₁ hCOneComponent ξ₁ hGenericFirst hImageClosed
   obtain ⟨hAgreeLeft, hAgreeRight2⟩ := hAgree C₂ h₂ ξ₂ hGenericSecond hImageTwoClosed
   have hXiTwoNotMemSupport :
-      ((S.strictInclusion i).base ξ₂) ∉ ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)) := by
+      ((S.strictInclusion i).base ξ₂) ∉ ((S.centerAt2 i).support : Set ↥(S.stageScheme i)) := by
     intro hContra
     apply h₂'
     rw [S.mem_componentsInCenter i C₂]
     exact ⟨h₂, (hg2.mem_closed_set_iff
-      (hV.isClosed_support (S.importedProjectiveLevelBound i) (S.centerAt2 i))).mp hContra⟩
+      (hV.isClosed_support (S.stageScheme i) (S.centerAt2 i))).mp hContra⟩
   rw [Set.disjoint_left]
   intro x hx1 hx2
   exact hiso
@@ -149,17 +149,17 @@ theorem is_open_components_in_center_union
     {hDimY : Y ⟶ Spec (CommRingCat.of k)} [AlgebraicGeometry.LocallyOfFiniteType hDimY]
     (S : EmbeddedSequenceData k Y hDimY) (i : ℕ)
     [TopologicalSpace.NoetherianSpace ↥(S.strictSubscheme i)]
-    (I : (S.importedProjectiveLevelBound i).IdealSheafData) (Mem : Set ↥(S.importedProjectiveLevelBound i))
+    (I : (S.stageScheme i).IdealSheafData) (Mem : Set ↥(S.stageScheme i))
     (hClosed4 : Topology.IsClosedEmbedding ⇑(S.strictInclusion i).base)
     (hmem : ∀ C ∈ irreducibleComponents ↥(S.strictSubscheme i),
       ∀ ξ : ↥(S.strictSubscheme i), IsGenericPoint ξ C → ((S.strictInclusion i).base ξ) ∉ Mem)
     (hAgree : ∀ C ∈ irreducibleComponents ↥(S.strictSubscheme i),
       ∀ ξ : ↥(S.strictSubscheme i), IsGenericPoint ξ C →
       ∀ hC : IsClosed (⇑(S.strictInclusion i).base '' C),
-        IdealsAgreeNear I (V (S.importedProjectiveLevelBound i) ⟨⇑(S.strictInclusion i).base '' C, hC⟩) ((S.strictInclusion i).base ξ) ∧
+        IdealsAgreeNear I (V (S.stageScheme i) ⟨⇑(S.strictInclusion i).base '' C, hC⟩) ((S.strictInclusion i).base ξ) ∧
           orderAt I ((S.strictInclusion i).base ξ) = 1)
-    (hStageHyp2 : ∃ q : S.importedProjectiveLevelBound i ⟶ Spec (CommRingCat.of k),
-      CenterCondition (S.importedProjectiveLevelBound i) q I 1 Mem (S.centerAt2 i)) :
+    (hStageHyp2 : ∃ q : S.stageScheme i ⟶ Spec (CommRingCat.of k),
+      CenterCondition (S.stageScheme i) q I 1 Mem (S.centerAt2 i)) :
     IsOpen (S.componentsInCenterUnion i) := by
   rw [EmbeddedSequenceData.componentsInCenterUnion_eq]
   exact is_open_sUnion_of_disjoint_components _

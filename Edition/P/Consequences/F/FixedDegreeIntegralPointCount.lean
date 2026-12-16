@@ -26,13 +26,13 @@ theorem adjoin_preimage_generators_eq_top {F : Type} [Field F] [NumberField F] (
 private theorem ht_nonneg4 {F : Type} [Field F] [NumberField F] (z : F) : 0 ≤ ht z :=
   div_nonneg (zero_le_logHeight₁ z) (Nat.cast_nonneg _)
 
-private theorem nonzero_coordinate_finset_card_le (importedMixedShimuraHeightsProof : WeightedMassHeightProperties) (facts : NumberFieldHeightFacts)
+private theorem nonzero_coordinate_finset_card_le (hMassHeight : WeightedMassHeightProperties) (facts : NumberFieldHeightFacts)
     (sum : ∀ d, SmallWeightedMassPointBound {d} fun C L => L + C) (d c : ℕ) (hc : c ≠ 0) : ∃ L : ℕ,
     ∀ (F : Type) [Field F] [NumberField F], finrank ℚ F = d → ∀ a b : F, 4 * a ^ 3 + 27 * b ^ 2 ≠ 0 →
       ∀ s : Finset (F × F), (∀ p ∈ s, p ∈ integralPointsAwayFrom a b (c : F) ∧ p.1 * p.2 ≠ 0) →
         s.card ≤ d * (L + 1) := by
-  obtain ⟨chartConst, hChartProp, hh⟩ := id importedMixedShimuraHeightsProof
-  obtain ⟨L, hL⟩ := integral_points_encard_bounded importedMixedShimuraHeightsProof facts sum d c hc (chartConst + chartConst ^ 2)
+  obtain ⟨chartConst, hChartProp, hh⟩ := id hMassHeight
+  obtain ⟨L, hL⟩ := integral_points_encard_bounded hMassHeight facts sum d c hc (chartConst + chartConst ^ 2)
   refine ⟨L, fun F _ _ hd a b hΔ s hs => ?_⟩
   by_contra hlt
   push Not at hlt
@@ -163,8 +163,8 @@ private theorem nonzero_coordinate_finset_card_le (importedMixedShimuraHeightsPr
         rfl rfl (by simp) rfl w hValBounds hWeightLeFour ha hb hDeltaBound
 
 theorem fixed_degree_bound_of_small_mass : SmallMassImpliesFixedDegreeBound := by
-  intro importedMixedShimuraHeightsProof facts sum d c hc
-  obtain ⟨L, hL⟩ := nonzero_coordinate_finset_card_le importedMixedShimuraHeightsProof facts sum d c hc
+  intro hMassHeight facts sum d c hc
+  obtain ⟨L, hL⟩ := nonzero_coordinate_finset_card_le hMassHeight facts sum d c hc
   refine ⟨d * (L + 1) + 5, fun F _ _ hd a b hΔ => ?_⟩
   have hsub : integralPointsAwayFrom a b (c : F) ⊆ {p ∈ integralPointsAwayFrom a b (c : F) | p.1 * p.2 ≠ 0} ∪
       {p : F × F | p.2 ^ 2 = p.1 ^ 3 + a * p.1 + b ∧ p.1 * p.2 = 0} := by

@@ -93,7 +93,7 @@ theorem stack_column_image (q : Matrix μ ι ℚ) (U : ι → ∀ i, (M i).Sub U
   (stack_submodules_finset_sup _ _).trans (congrArg _ (funext fun _ => stack_submodules_map _ _))
 
 theorem stack_row_preimage (p : Matrix κ μ ℚ) (K : κ → ∀ i, (M i).Sub Unit) :
-    stackSubmodules (fun i => importedIteratedJumpAckermannBound p fun j => K j i) = importedIteratedJumpAckermannBound p fun j => stackSubmodules (K j) :=
+    stackSubmodules (fun i => matrixComapInf p fun j => K j i) = matrixComapInf p fun j => stackSubmodules (K j) :=
   (stack_submodules_finset_inf _ _).trans (congrArg _ (funext fun _ => stack_submodules_comap _ _))
 end prod
 
@@ -106,7 +106,7 @@ theorem realization_of_eventual_relations {I : Type} (𝒰 : Ultrafilter I)
     (hK : ∀ b b', b ≤ b' → ∀ᶠ i in (𝒰 : Filter I), K b i ≤ K b' i)
     (hN : ∀ {ι κ μ : Type} [Fintype ι] [Fintype κ] [Fintype μ] (a : ι → C) (b : κ → R)
       (p : Matrix κ μ ℚ) (q : Matrix μ ι ℚ), ∀ᶠ i in (𝒰 : Filter I),
-        (M i).rel (span2 q fun j => U (a j) i) (importedIteratedJumpAckermannBound p fun k => K (b k) i) = r.N b a (p * q)) :
+        (M i).rel (span2 q fun j => U (a j) i) (matrixComapInf p fun k => K (b k) i) = r.N b a (p * q)) :
     Nonempty (RankRealization r) := by
   obtain ⟨N, φ, -, hφ⟩ := FiniteRankModel.exists_strict_limit_rel_of_mem_iff 𝒰 M hc
   have lim {ι : Type} [Fintype ι] (S T : ∀ i, (M i).toSubmoduleModel.Sub ι) (v : ℝ≥0∞)

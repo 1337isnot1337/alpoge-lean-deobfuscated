@@ -1248,7 +1248,7 @@ theorem weighted_y_val_eq_swap_first {K F : Type} [Field K] [IsAlgClosed K] [Cha
     have h' := dim_lt_of_lt_of_order_eq2 hTwoValAux one_ne_zero (by rw [S.real2, valuationOrder_one2]) hTwoLt7
     rwa [dim_one12] at h'
   have hThetaDimNeg : size2 Θ < 0 := dim_neg_of_valuationOrder_eq_zero_of_lt_one hΘ hN.2.2.2.1 hThetaLtOne2
-  have importedKappa9 : size2 Θ ≤ size2 (S.projectedUnitValuation (a 1)) - size2 (S.projectedUnitValuation (a 3)) := by
+  have hThetaSizeLe : size2 Θ ≤ size2 (S.projectedUnitValuation (a 1)) - size2 (S.projectedUnitValuation (a 3)) := by
     have h' := dim_mono_of_ne_zero2 hΘ hFilterBound
     rwa [map_div₀, dim_div_nonzero2 (hwn _ (han 1)) (hwn _ (han 3))] at h'
   have hDimOneLeThree2 : size2 (S.projectedUnitValuation (a 1)) ≤ size2 (S.projectedUnitValuation (a 3)) := dim_mono_of_ne_zero2 (hwn _ (han 1)) (hLeLast 1)

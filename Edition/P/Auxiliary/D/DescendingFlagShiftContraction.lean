@@ -62,7 +62,7 @@ theorem norm_embed (y : M.F) : norm2 (C.gradedFiltration y) = norm2 y := (sq_eq_
 theorem dist_embed_le (y y' : M.F) : dist (C.gradedFiltration y) (C.gradedFiltration y') ≤ dist y y' :=
   ((Filtration2.lipschitz_map _ _ _).dist_le_mul y y').trans (by simp)
 
-def importedProjectiveLevelBound (c : Fin C.n → ℝ) : ℝ := ∑ j, c j * (size2 (C.up Unit j) - size2 (C.low Unit j))
+def meanShiftOffset (c : Fin C.n → ℝ) : ℝ := ∑ j, c j * (size2 (C.up Unit j) - size2 (C.low Unit j))
 
 private theorem mass_eq_sum_gram_diff (c : Fin C.n → ℝ) (y : M.F) : (C.shift2 c y).mean2 = ∑ j,
     (pairing2 (Filtration2.indicator2 (C.c j.castSucc)) (y.translate2 (-c j)) - pairing2 (Filtration2.indicator2 (C.c j.succ)) (y.translate2 (-c j))) := by
@@ -80,12 +80,12 @@ private theorem mass_eq_sum_gram_diff (c : Fin C.n → ℝ) (y : M.F) : (C.shift
     ring
   · exact fun j _ => (i _ j).sub (i _ j)
 
-theorem degree_shiftedGlue (c : Fin C.n → ℝ) (y : M.F) : (C.shift2 c y).mean2 = y.mean2 - C.importedProjectiveLevelBound c := by
+theorem degree_shiftedGlue (c : Fin C.n → ℝ) (y : M.F) : (C.shift2 c y).mean2 = y.mean2 - C.meanShiftOffset c := by
   have t₁ := Fin.sum_univ_castSucc fun i => pairing2 (Filtration2.indicator2 (C.c i)) y
   have t₂ := Fin.sum_univ_succ fun i => pairing2 (Filtration2.indicator2 (C.c i)) y
   simp only [C.last, C.first, Filtration2.indicator_bot, gram_zero_left4, Filtration2.indicator_top, Filtration2.inner_const_left, one_mul,
     add_zero] at t₁ t₂
-  simp only [mass_eq_sum_gram_diff, Filtration2.inner_translate_right, Filtration2.degree_indicator, importedProjectiveLevelBound, up, low, pow_unit, val_eq_dim, mul_sub,
+  simp only [mass_eq_sum_gram_diff, Filtration2.inner_translate_right, Filtration2.degree_indicator, meanShiftOffset, up, low, pow_unit, val_eq_dim, mul_sub,
     neg_mul, Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.sum_neg_distrib]
   linarith
 
@@ -97,7 +97,7 @@ theorem shiftedGlue_add_of_inf_le (c c' : Fin C.n → ℝ) {y z : M.F}
     refine C.graded_family_le_of_projection_le fun j =>
       (C.cell_mono_ae j ((h j _ _).trans (C.cell_mono_ae j (Filtration2.inf_step_le_box_step_add y z _ _)))).trans_eq ?_
     rw [interval_projection_idempotent, Pi.add_apply, add_add_add_comm]
-  · simp only [degree_shiftedGlue, Filtration2.degree_box, importedProjectiveLevelBound, Pi.add_apply, add_mul, Finset.sum_add_distrib]; ring
+  · simp only [degree_shiftedGlue, Filtration2.degree_box, meanShiftOffset, Pi.add_apply, add_mul, Finset.sum_add_distrib]; ring
 
 theorem shiftedGlue_zero_add (c c' : Fin C.n → ℝ) (y : M.F) : C.shift2 c 0 ⊞₂ C.shift2 c' y = C.shift2 (c + c') y := by
   rw [C.shiftedGlue_add_of_inf_le c c' fun j a b => ?_, box_comm, box_zero]

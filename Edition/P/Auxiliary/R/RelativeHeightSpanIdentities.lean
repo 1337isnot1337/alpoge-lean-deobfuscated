@@ -63,8 +63,8 @@ theorem map_vector_le_pow (v : σ → ℚ) (U : M.Sub Unit) : mapVector v U ≤ 
   rwa [pow_unit] at this
 
 theorem cutOut_one [DecidableEq σ] (K : M.Sub Unit) :
-    importedIteratedJumpAckermannBound (1 : Matrix σ σ ℚ) (fun _ => K) = pow σ K := by
-  rw [pow_eq_finset_inf_comap]; unfold importedIteratedJumpAckermannBound
+    matrixComapInf (1 : Matrix σ σ ℚ) (fun _ => K) = pow σ K := by
+  rw [pow_eq_finset_inf_comap]; unfold matrixComapInf
   refine Finset.inf_congr rfl fun i _ => ?_
   congr 1; ext _ m; simp [selectionMatrix, Matrix.one_apply, eq_comm]
 

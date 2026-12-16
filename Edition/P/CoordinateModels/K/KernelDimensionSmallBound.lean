@@ -102,7 +102,7 @@ private theorem dim_cell_inf_shift_le (β : WittPolynomials.CoordIndex dep) :
       ring
     have := div_le_self (a := (ω β).2 + S.P.y ω β) (by linarith) hk
     have hYDef : S.P.y ω β = S.P.A + S.P.Δ - (ω β).1 := rfl
-    exact ⟨by linarith [hy β], by linarith [hy β, S.ok.importedHeightGapProof β]⟩
+    exact ⟨by linarith [hy β], by linarith [hy β, S.ok.s_le_level_bound β]⟩
   have hf := (abs_le.1 (S.ok.hBoxMeasLo (Set.Icc 0 fun _ => 3 * S.P.N) measurableSet_Icc fun x hx β =>
     ⟨hx.1 β, (hx.2 β).trans (by linarith : 3 * S.P.N ≤ 4 * S.P.N)⟩)).2
   rw [measureReal_def (μ := volume), Real.volume_Icc_pi_toReal fun _ => by simp; linarith] at hf

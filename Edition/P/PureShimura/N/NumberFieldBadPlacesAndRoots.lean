@@ -15,12 +15,12 @@ variable {L K : Type} [Field L] [NumberField L] [Field K] [NumberField K] {l n k
 
 theorem exists_pow_eq_mul_dvd_pow {α : Type} [CommMonoidWithZero α] [UniqueFactorizationMonoid α] {I N : α} (hINe : I ≠ 0) (relativeMass : l ≠ 0)
     (h : ∀ P, Prime P → P ∣ I → P ∣ N) : ∃ B C, B ≠ 0 ∧ B ^ l = I * C ∧ C ∣ N ^ l := by
-  obtain ⟨B, ⟨importedConstantZero, C, e⟩, m⟩ := wellFounded_dvdNotUnit.has_min {B : α | B ≠ 0 ∧ I ∣ B ^ l} ⟨I, hINe, dvd_pow_self I relativeMass⟩
+  obtain ⟨B, ⟨hBNeZero, C, e⟩, m⟩ := wellFounded_dvdNotUnit.has_min {B : α | B ≠ 0 ∧ I ∣ B ^ l} ⟨I, hINe, dvd_pow_self I relativeMass⟩
   have k : ∀ P, Prime P → ¬ P ^ l ∣ C := fun P q ⟨C', f⟩ => by
     obtain ⟨B', rfl⟩ := q.dvd_of_dvd_pow (e ▸ f ▸ ((dvd_pow_self P relativeMass).mul_right C').mul_left I)
-    refine m B' ⟨right_ne_zero_of_mul importedConstantZero, C', mul_left_cancel₀ (pow_ne_zero l q.ne_zero) ?_⟩ ⟨right_ne_zero_of_mul importedConstantZero, P, q.not_isUnit, mul_comm _ _⟩
+    refine m B' ⟨right_ne_zero_of_mul hBNeZero, C', mul_left_cancel₀ (pow_ne_zero l q.ne_zero) ?_⟩ ⟨right_ne_zero_of_mul hBNeZero, P, q.not_isUnit, mul_comm _ _⟩
     rw [← mul_pow, e, f, mul_left_comm]
-  refine ⟨B, C, importedConstantZero, e, (UniqueFactorizationMonoid.dvd_iff_emultiplicity_le (right_ne_zero_of_mul (e ▸ pow_ne_zero l importedConstantZero))).2 fun P q => ?_⟩
+  refine ⟨B, C, hBNeZero, e, (UniqueFactorizationMonoid.dvd_iff_emultiplicity_le (right_ne_zero_of_mul (e ▸ pow_ne_zero l hBNeZero))).2 fun P q => ?_⟩
   by_cases c : P ∣ C
   · exact (emultiplicity_lt_iff_not_dvd.2 (k P q)).le.trans (le_emultiplicity_of_pow_dvd (pow_dvd_pow_of_dvd (h P q (by_contra fun o =>
       k P q (q.pow_dvd_of_dvd_mul_left l o (e ▸ pow_dvd_pow_of_dvd (q.dvd_of_dvd_pow (e ▸ c.mul_left I)) l)))) l))
@@ -62,16 +62,16 @@ theorem exists_root_absNorm (a : 𝓞 K) (relativeMass : l ≠ 0) : ∃ r : Infi
   rw [NNReal.coe_pow, NNReal.coe_prod, ← Finset.prod_pow, Finset.prod_congr rfl fun w _ => by rw [NNReal.coe_pow, pow_right_comm, hr],
     InfinitePlace.prod_eq_abs_norm, Ideal.absNorm_span_singleton, ← Algebra.coe_norm_int, NNReal.coe_natCast, Nat.cast_natAbs]
   norm_cast
-theorem exists_small_element {a : 𝓞 K} {B C : Ideal (𝓞 K)} (importedConstantZero : B ≠ 0) (relativeMass : l ≠ 0) (n0 : n ≠ 0) (e : B ^ l = Ideal.span {a} * C)
+theorem exists_small_element {a : 𝓞 K} {B C : Ideal (𝓞 K)} (hBNeZero : B ≠ 0) (relativeMass : l ≠ 0) (n0 : n ≠ 0) (e : B ^ l = Ideal.span {a} * C)
     (c : C ∣ Ideal.span {(n : 𝓞 K)} ^ l) : ∃ β ∈ B, β ≠ 0 ∧ ∀ w : InfinitePlace K, w β ^ l ≤ ((discrBound K * n + 1) ^ l : ℕ) * w a := by
   obtain ⟨r, hr, t⟩ := exists_root_absNorm a relativeMass
   have c := Nat.le_of_dvd (by rw [map_pow, Ideal.absNorm_span_natCast]; exact pow_pos (pow_pos (Nat.pos_of_ne_zero n0) _) _)
     (map_dvd Ideal.absNorm c)
   rw [map_pow, Ideal.absNorm_span_natCast, RingOfIntegers.rank] at c
-  have c := pow_mul_lt (c := discrBound K) finrank_pos.ne' relativeMass c (mt Ideal.absNorm_eq_zero_iff.1 (left_ne_zero_of_mul (e.symm.trans_ne (pow_ne_zero l importedConstantZero))))
+  have c := pow_mul_lt (c := discrBound K) finrank_pos.ne' relativeMass c (mt Ideal.absNorm_eq_zero_iff.1 (left_ne_zero_of_mul (e.symm.trans_ne (pow_ne_zero l hBNeZero))))
   rw [← map_mul, ← e, map_pow, ← mul_pow] at c
   generalize discrBound K * n + 1 = s at c ⊢
-  refine (exists_ne_zero_lt importedConstantZero (fun w => s * r w) (lt_of_pow_lt_pow_left₀ l zero_le ?_)).imp fun β k => ⟨k.1, k.2.1, fun w => ?_⟩
+  refine (exists_ne_zero_lt hBNeZero (fun w => s * r w) (lt_of_pow_lt_pow_left₀ l zero_le ?_)).imp fun β k => ⟨k.1, k.2.1, fun w => ?_⟩
   · rw [Finset.prod_congr rfl fun w _ => mul_pow _ _ _, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, InfinitePlace.sum_mult_eq, mul_pow, t]
     generalize discrBound K * Ideal.absNorm B = x at c ⊢
     exact_mod_cast c
@@ -79,10 +79,10 @@ theorem exists_small_element {a : 𝓞 K} {B C : Ideal (𝓞 K)} (importedConsta
     exact pow_le_pow_left₀ (apply_nonneg w (β : K)) (k.2.2 w).le l
 theorem exists_pow_factor_bound {a : 𝓞 K} (a0 : a ≠ 0) (relativeMass : l ≠ 0) (n0 : n ≠ 0) (h : ∀ v : Place2 K, a ∈ v.asIdeal → (n : 𝓞 K) ∈ v.asIdeal) :
     ∃ β γ : 𝓞 K, β ≠ 0 ∧ β ^ l = a * γ ∧ ∀ φ : K →+* ℂ, ‖φ γ‖ ≤ ((discrBound K * n + 1) ^ l : ℕ) := by
-  obtain ⟨B, C, importedConstantZero, e, c⟩ : ∃ B C : Ideal (𝓞 K), B ≠ 0 ∧ B ^ l = Ideal.span {a} * C ∧ C ∣ Ideal.span {(n : 𝓞 K)} ^ l :=
+  obtain ⟨B, C, hBNeZero, e, c⟩ : ∃ B C : Ideal (𝓞 K), B ≠ 0 ∧ B ^ l = Ideal.span {a} * C ∧ C ∣ Ideal.span {(n : 𝓞 K)} ^ l :=
     exists_pow_eq_mul_dvd_pow (mt Ideal.span_singleton_eq_bot.1 a0) relativeMass fun P q d => Ideal.dvd_span_singleton.2
       (h ⟨P, Ideal.isPrime_of_prime q, q.ne_zero⟩ (Ideal.dvd_span_singleton.1 d))
-  obtain ⟨β, m, hEq59, k⟩ := exists_small_element importedConstantZero relativeMass n0 e c
+  obtain ⟨β, m, hEq59, k⟩ := exists_small_element hBNeZero relativeMass n0 e c
   generalize (discrBound K * n + 1) ^ l = s at k ⊢
   obtain ⟨γ, g⟩ : a ∣ β ^ l := Ideal.mem_span_singleton.1 (Ideal.le_of_dvd ⟨C, e⟩ (Ideal.pow_mem_pow m l))
   refine ⟨β, γ, hEq59, g, fun φ => ?_⟩

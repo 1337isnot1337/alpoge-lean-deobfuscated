@@ -196,12 +196,12 @@ theorem eventually_val_sum_sub_triple_products (values : PlaceResidueProperties)
 
 theorem admissible_row_eq_val_log_deriv (X : ScaledEmbedding 𝒮) {κ : Type} (Φ : Finset X.K) (v : κ → Derivation ℚ X.K X.K) (i : ℕ)
     (w : Option Nat.Primes) {f : X.K} (hf : f ∈ Φ) (h : X.admissibleTermAssignment i w f) (a : κ) :
-    importedIteratedJumpAckermannBound X Φ (logDerivFamily X v) i w ⟨f, hf⟩ a = 𝒮.𝔸.val i (X.ι (v a f / f)) := by
-  unfold importedIteratedJumpAckermannBound; exact if_pos h
+    admissiblePlaceMatrix X Φ (logDerivFamily X v) i w ⟨f, hf⟩ a = 𝒮.𝔸.val i (X.ι (v a f / f)) := by
+  unfold admissiblePlaceMatrix; exact if_pos h
 
 theorem normalized_log_volume_sq_eq_twice (X : ScaledEmbedding 𝒮) {κ : Type} [Fintype κ] [DecidableEq κ] (Φ : Finset X.K)
     (u : κ → Derivation ℚ X.K X.K) (i : ℕ) :
-    (∑ᶠ w, Real.log (determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X u) i w) ^ 2)) / 𝒮.J i =
+    (∑ᶠ w, Real.log (determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ (logDerivFamily X u) i w) ^ 2)) / 𝒮.J i =
       2 * (placeVolumeSum X Φ u i / 𝒮.J i) := by
   simp only [Real.log_pow, placeVolumeSum]
   rw [← mul_finsum]; push_cast; ring
@@ -297,13 +297,13 @@ theorem contact_approximation_reduction_holds : ContactApproximationReduction :=
   have hEventuallyValDet : ∀ᶠ i in 𝒮.U, 𝒮.𝔸.val i coeffMatrix.det = (coeffMatrix.map (𝒮.𝔸.val i)).det := hValuesAux (Fin c) coeffMatrix
   have hValBound : ∀ᶠ i in 𝒮.U, ∀ w,
       placeNorm w (𝒮.𝔸.val i (t * X.ι (logDerivPairing f₀ g₀ (b (.inr ()))))) *
-          determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w) ≤
-        archimedeanFactor2 (stageFactor w) N₁ * bound 𝒮 μ i w ^ 1 * determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X b) i w) ∧
+          determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w) ≤
+        archimedeanFactor2 (stageFactor w) N₁ * bound 𝒮 μ i w ^ 1 * determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ (logDerivFamily X b) i w) ∧
       placeNorm w (𝒮.𝔸.val i
           (t ^ c * X.ι (Matrix.of fun a a' => logDerivPairing f₀ g₀ ⁅b (.inl (.inr a)), b (.inl (.inr a'))⁆).det)) *
-          determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun a : Fin r => b (.inl (.inl a))) i w) ^ 2 ≤
+          determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ (logDerivFamily X fun a : Fin r => b (.inl (.inl a))) i w) ^ 2 ≤
         archimedeanFactor2 (stageFactor w) N₂ * bound 𝒮 μ i w ^ c *
-          determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w) ^ 2 := by
+          determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w) ^ 2 := by
     filter_upwards [hUpper, hValZero, hEventuallyValNe, projSplit, hValRatio, hEventuallyValOneAdd, hEventuallyValAdd, hEventuallyValRelation, hEventuallyValDet, hV, hV₁] with
       i hs e0 hValNe7 hValEq22 hEventually18 hValOneAdd hAddMem2 hValRelation hDetEventually2 hRange35 hStageData3
     intro w
@@ -321,13 +321,13 @@ theorem contact_approximation_reduction_holds : ContactApproximationReduction :=
     have hPlNe : p.2 l ≠ 0 := by
       intro h0; apply hρ; rw [h0, map_zero, mul_zero, e0]
     have hRhoAux8 : stageFactor w (𝒮.𝔸.val i (t * X.ι (p.2 l))) ≤ bound 𝒮 μ i w := by rw [hCard]; exact (hWitness2 l).2.2
-    have hA : ∀ z, ∑ k, 𝒮.𝔸.val i (t * X.ι (p.2 k)) * importedIteratedJumpAckermannBound X Φ (logDerivFamily X b) i w ⟨p.1 k, (hWitness2 k).1⟩ z =
+    have hA : ∀ z, ∑ k, 𝒮.𝔸.val i (t * X.ι (p.2 k)) * admissiblePlaceMatrix X Φ (logDerivFamily X b) i w ⟨p.1 k, (hWitness2 k).1⟩ z =
         𝒮.𝔸.val i (t * X.ι (logDerivPairing f₀ g₀ (b z))) := fun z => by
       rw [← hSumIdentity p hp z, hValEq22 p hp z]
       exact Finset.sum_congr rfl fun k _ => by simp only [admissible_row_eq_val_log_deriv 𝒮 X Φ b i w (hWitness2 k).1 (hWitness2 k).2.1]
     refine ⟨?_, ?_⟩
     ·
-      have h := scaled_single_column_volume_bound (stageFactor w) N₁ (hN₁ ℚ (stageFactor w)) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X b) i w)
+      have h := scaled_single_column_volume_bound (stageFactor w) N₁ (hN₁ ℚ (stageFactor w)) (admissiblePlaceMatrix X Φ (logDerivFamily X b) i w)
         (fun k => 𝒮.𝔸.val i (t * X.ι (p.2 k))) (fun k => ⟨p.1 k, (hWitness2 k).1⟩) _ _ (hRange35.1 w) hρ hle hRhoAux8
         (fun a => (hA (.inl a)).trans (by rw [hKernelEq a, map_zero, mul_zero, e0]))
       rw [hA, hCard] at h
@@ -403,27 +403,27 @@ theorem contact_approximation_reduction_holds : ContactApproximationReduction :=
           subst hq
           exact ((hnon q) _ _).trans (max_le le_rfl (hle k))
       have hB : ∀ x y : Fin r ⊕ Fin c, ∑ k, (𝒮.𝔸.val i (C p l χ k) *
-            importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w ⟨p.1 k, (hWitness2 k).1⟩ x *
-            importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w ⟨φ p l χ k, (hφ' k).1⟩ y -
+            admissiblePlaceMatrix X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w ⟨p.1 k, (hWitness2 k).1⟩ x *
+            admissiblePlaceMatrix X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w ⟨φ p l χ k, (hφ' k).1⟩ y -
           𝒮.𝔸.val i (C p l χ k) *
-            importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w ⟨φ p l χ k, (hφ' k).1⟩ x *
-            importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w ⟨p.1 k, (hWitness2 k).1⟩ y) =
+            admissiblePlaceMatrix X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w ⟨φ p l χ k, (hφ' k).1⟩ x *
+            admissiblePlaceMatrix X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w ⟨p.1 k, (hWitness2 k).1⟩ y) =
           𝒮.𝔸.val i (t * X.ι (logDerivPairing f₀ g₀ ⁅b (.inl x), b (.inl y)⁆)) := fun x y => by
         rw [← hChiCases p hp l χ hPlNe h0 h1 h2 x y, hValRelation p hp l χ x y]
         exact Finset.sum_congr rfl fun k _ => by
           simp only [admissible_row_eq_val_log_deriv 𝒮 X Φ _ i w (hWitness2 k).1 (hWitness2 k).2.1, admissible_row_eq_val_log_deriv 𝒮 X Φ _ i w (hφ' k).1 (hφ' k).2]
       have h := scaled_alternating_det_volume_bound (stageFactor w) N₂ (hN₂ ℚ (stageFactor w))
-        (importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w)
+        (admissiblePlaceMatrix X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w)
         (fun k => 𝒮.𝔸.val i (C p l χ k)) (fun k => ⟨p.1 k, (hWitness2 k).1⟩) (fun k => ⟨φ p l χ k, (hφ' k).1⟩)
         _ _ (hStageData3.1 w) hρ hStageLe hRhoAux8
         (fun a x => ⟨(hB (.inl a) x).trans (by rw [hCommute38 a x, map_zero, mul_zero, e0]),
           (hB x (.inl a)).trans (by rw [← lie_skew, log_deriv_pairing_neg, hCommute38 a x, neg_zero, map_zero, mul_zero, e0])⟩)
       have hMatrixEq : (Matrix.of fun a a' : Fin c => ∑ k, (𝒮.𝔸.val i (C p l χ k) *
-            importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w ⟨p.1 k, (hWitness2 k).1⟩ (.inr a) *
-            importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w ⟨φ p l χ k, (hφ' k).1⟩ (.inr a') -
+            admissiblePlaceMatrix X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w ⟨p.1 k, (hWitness2 k).1⟩ (.inr a) *
+            admissiblePlaceMatrix X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w ⟨φ p l χ k, (hφ' k).1⟩ (.inr a') -
           𝒮.𝔸.val i (C p l χ k) *
-            importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w ⟨φ p l χ k, (hφ' k).1⟩ (.inr a) *
-            importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w ⟨p.1 k, (hWitness2 k).1⟩ (.inr a'))).det =
+            admissiblePlaceMatrix X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w ⟨φ p l χ k, (hφ' k).1⟩ (.inr a) *
+            admissiblePlaceMatrix X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w ⟨p.1 k, (hWitness2 k).1⟩ (.inr a'))).det =
           𝒮.𝔸.val i
             (t ^ c * X.ι (Matrix.of fun a a' => logDerivPairing f₀ g₀ ⁅b (.inl (.inr a)), b (.inl (.inr a'))⁆).det) := by
         rw [← hML, hDetEventually2]; congr 1; ext a a'
@@ -431,15 +431,15 @@ theorem contact_approximation_reduction_holds : ContactApproximationReduction :=
       rw [hMatrixEq, hCard, Fintype.card_fin] at h
       exact h
   have lin := hProductFormula 𝒮
-    (fun i w => determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w))
-    (fun i w => determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X b) i w)) _ _ μ N₁ 1
+    (fun i w => determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w))
+    (fun i w => determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ (logDerivFamily X b) i w)) _ _ μ N₁ 1
     (t * X.ι (logDerivPairing f₀ g₀ (b (.inr ())))) (mul_ne_zero ht ((map_ne_zero _).2 hlast))
     (by
       filter_upwards [hValBound, hV, hV₁] with i hL hWitness hv₁
       exact ⟨hv₁.2, hWitness.2, fun w => ⟨hv₁.1 w, hWitness.1 w, (hL w).1⟩⟩) hLimitFull hLimit
   have hProduct := hProductFormula 𝒮
-    (fun i w => determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun a : Fin r => b (.inl (.inl a))) i w) ^ 2)
-    (fun i w => determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w) ^ 2) _ _ μ N₂ c
+    (fun i w => determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ (logDerivFamily X fun a : Fin r => b (.inl (.inl a))) i w) ^ 2)
+    (fun i w => determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w) ^ 2) _ _ μ N₂ c
     (t ^ c * X.ι (Matrix.of fun a a' => logDerivPairing f₀ g₀ ⁅b (.inl (.inr a)), b (.inl (.inr a'))⁆).det)
     (mul_ne_zero (pow_ne_zero _ ht) ((map_ne_zero _).2 hDetAlg2))
     (by

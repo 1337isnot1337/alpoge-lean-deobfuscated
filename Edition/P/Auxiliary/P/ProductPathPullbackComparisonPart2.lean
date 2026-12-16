@@ -76,9 +76,9 @@ variable {w} {ρ : RankRealization w.r}
 
 include ha hb' in
 theorem dim_column_sum_times_row_preimage : FiniteRankModel.size2 (M := W.N) ((span2 q fun i => commutant_bound_of_pow_sub W (a i, w.B.pc PartitionPath.zeroPath)).vectorTimesRow
-      (importedIteratedJumpAckermannBound p' fun k => nsmul_eq_zero_of_mem_kernel W (w.A.pr PartitionPath.zeroPath, b' k))) =
+      (matrixComapInf p' fun k => nsmul_eq_zero_of_mem_kernel W (w.A.pr PartitionPath.zeroPath, b' k))) =
     FiniteRankModel.size2 (M := W.N) (span2 q fun i => commutant_bound_of_pow_sub W (a i, w.B.pc PartitionPath.zeroPath)) *
-      FiniteRankModel.size2 (M := W.N) (importedIteratedJumpAckermannBound p' fun k => nsmul_eq_zero_of_mem_kernel W (w.A.pr PartitionPath.zeroPath, b' k)) := by
+      FiniteRankModel.size2 (M := W.N) (matrixComapInf p' fun k => nsmul_eq_zero_of_mem_kernel W (w.A.pr PartitionPath.zeroPath, b' k)) := by
   classical
   rw [product_eq_left_inf_right, left_column_sum, right_row_preimage, dim_sigma_inf_jump_eq_rank (fun i => product_column_le_left w (ha i.1) (w.B.pc _))
     (fun k => product_row_le_right w (w.A.pr _) (hb' k.2)), ← Matrix.mul_kronecker_mul, Matrix.one_mul,
@@ -88,9 +88,9 @@ theorem dim_column_sum_times_row_preimage : FiniteRankModel.size2 (M := W.N) ((s
   ring
 
 include hb ha' in
-theorem dim_row_preimage_times_column_sum : FiniteRankModel.size2 (M := W.N) ((importedIteratedJumpAckermannBound p fun k => nsmul_eq_zero_of_mem_kernel W (b k, w.B.pr PartitionPath.zeroPath)).vectorTimesRow
+theorem dim_row_preimage_times_column_sum : FiniteRankModel.size2 (M := W.N) ((matrixComapInf p fun k => nsmul_eq_zero_of_mem_kernel W (b k, w.B.pr PartitionPath.zeroPath)).vectorTimesRow
       (span2 q' fun i => commutant_bound_of_pow_sub W (w.A.pc PartitionPath.zeroPath, a' i))) =
-    FiniteRankModel.size2 (M := W.N) (importedIteratedJumpAckermannBound p fun k => nsmul_eq_zero_of_mem_kernel W (b k, w.B.pr PartitionPath.zeroPath)) *
+    FiniteRankModel.size2 (M := W.N) (matrixComapInf p fun k => nsmul_eq_zero_of_mem_kernel W (b k, w.B.pr PartitionPath.zeroPath)) *
       FiniteRankModel.size2 (M := W.N) (span2 q' fun i => commutant_bound_of_pow_sub W (w.A.pc PartitionPath.zeroPath, a' i)) := by
   classical
   rw [product_eq_left_inf_right, left_row_preimage, right_column_sum, inf_comm, dim_sigma_inf_jump_eq_rank
@@ -129,10 +129,10 @@ theorem dim_column_sum_times_column_sum : FiniteRankModel.size2 (M := W.N) ((spa
   linarith
 
 include hb hb' in
-theorem dim_row_preimage_times_row_preimage : FiniteRankModel.size2 (M := W.N) ((importedIteratedJumpAckermannBound p fun k => nsmul_eq_zero_of_mem_kernel W (b k, w.B.pr PartitionPath.zeroPath)).vectorTimesRow
-      (importedIteratedJumpAckermannBound p' fun k => nsmul_eq_zero_of_mem_kernel W (w.A.pr PartitionPath.zeroPath, b' k))) =
-    FiniteRankModel.size2 (M := W.N) (importedIteratedJumpAckermannBound p fun k => nsmul_eq_zero_of_mem_kernel W (b k, w.B.pr PartitionPath.zeroPath)) *
-      FiniteRankModel.size2 (M := W.N) (importedIteratedJumpAckermannBound p' fun k => nsmul_eq_zero_of_mem_kernel W (w.A.pr PartitionPath.zeroPath, b' k)) := by
+theorem dim_row_preimage_times_row_preimage : FiniteRankModel.size2 (M := W.N) ((matrixComapInf p fun k => nsmul_eq_zero_of_mem_kernel W (b k, w.B.pr PartitionPath.zeroPath)).vectorTimesRow
+      (matrixComapInf p' fun k => nsmul_eq_zero_of_mem_kernel W (w.A.pr PartitionPath.zeroPath, b' k))) =
+    FiniteRankModel.size2 (M := W.N) (matrixComapInf p fun k => nsmul_eq_zero_of_mem_kernel W (b k, w.B.pr PartitionPath.zeroPath)) *
+      FiniteRankModel.size2 (M := W.N) (matrixComapInf p' fun k => nsmul_eq_zero_of_mem_kernel W (w.A.pr PartitionPath.zeroPath, b' k)) := by
   classical
   have hIndexJ : ∀ k, w.r.RowDominatedBy (kronPaddingCols (w.A.pr PartitionPath.zeroPath) (w.B.pr PartitionPath.zeroPath) b b' μ μ' k)
       (w.A.pr PartitionPath.zeroPath, w.B.pr PartitionPath.zeroPath) := by
@@ -153,8 +153,8 @@ theorem dim_product_of_coordinate_families {U : ι → W.N.Sub Unit} {U' : ι' �
       (fun τ => (τ, w.B.pr PartitionPath.zeroPath)) W (U i))
     (hU' : ∀ i, IsCoordinateSubspace (F := w.B) (fun u => (w.A.pc PartitionPath.zeroPath, u))
       (fun τ => (w.A.pr PartitionPath.zeroPath, τ)) W (U' i))
-    {S : W.N.Sub μ} {T : W.N.Sub μ'} (hS : (∃ q, S = span2 q U) ∨ ∃ p, S = importedIteratedJumpAckermannBound p U)
-    (hT : (∃ q, T = span2 q U') ∨ ∃ p, T = importedIteratedJumpAckermannBound p U') :
+    {S : W.N.Sub μ} {T : W.N.Sub μ'} (hS : (∃ q, S = span2 q U) ∨ ∃ p, S = matrixComapInf p U)
+    (hT : (∃ q, T = span2 q U') ∨ ∃ p, T = matrixComapInf p U') :
     FiniteRankModel.size2 (M := W.N) (S.vectorTimesRow T) = FiniteRankModel.size2 S * FiniteRankModel.size2 T := by
   rcases hS with ⟨q, rfl⟩ | ⟨p, rfl⟩ <;> rcases hT with ⟨q', rfl⟩ | ⟨p', rfl⟩
   · obtain ⟨a, q, ha, e⟩ := exists_column_sum_representation hU q
@@ -218,7 +218,7 @@ theorem exists_comparable_left_generated (h : PartitionFiltrationModel r₀) {S 
       ∃ (κ : Type) (_ : Fintype κ) (U : κ → W.N.Sub Unit),
         (∀ k, IsCoordinateSubspace (F := w.A) (fun u => (u, w.B.pc PartitionPath.zeroPath))
           (fun τ => (τ, w.B.pr PartitionPath.zeroPath)) W (U k)) ∧
-        ((∃ q, S' = span2 q U) ∨ ∃ p, S' = importedIteratedJumpAckermannBound p U) := by
+        ((∃ q, S' = span2 q U) ∨ ∃ p, S' = matrixComapInf p U) := by
   refine (contract2 ρ₀ ρ).exists_generated_comparable (Or.inr (Or.inl rfl)) (Or.inl rfl) ?_ hS
   rintro _ ⟨x, b, hx, hI, rfl⟩
   exact ⟨_, comparable_of_shift_decomposition W m hx (fun y => ⟨(shift3 x y, PartitionPath.zeroPath),
@@ -232,7 +232,7 @@ theorem exists_comparable_right_generated (h : PartitionFiltrationModel r₀) {T
       ∃ (κ : Type) (_ : Fintype κ) (U : κ → W.N.Sub Unit),
         (∀ k, IsCoordinateSubspace (F := w.B) (fun u => (w.A.pc PartitionPath.zeroPath, u))
           (fun τ => (w.A.pr PartitionPath.zeroPath, τ)) W (U k)) ∧
-        ((∃ q, T' = span2 q U) ∨ ∃ p, T' = importedIteratedJumpAckermannBound p U) := by
+        ((∃ q, T' = span2 q U) ∨ ∃ p, T' = matrixComapInf p U) := by
   refine (contract2 ρ₀ ρ).exists_generated_comparable (Or.inr (Or.inl rfl)) (Or.inl rfl) ?_ hT
   rintro _ ⟨x, b, hx, hI, rfl⟩
   exact ⟨_, comparable_of_shift_decomposition W m hx (fun y => ⟨(PartitionPath.zeroPath, shift3 x y), adapted_chain_top_path I,

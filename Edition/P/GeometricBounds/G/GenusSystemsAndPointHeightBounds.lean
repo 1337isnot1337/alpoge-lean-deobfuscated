@@ -51,7 +51,7 @@ def IsValuativeCertificate (Q : System) {R : Type} [CommRing R] (x : Fin Q.N →
 def FiniteTypeValuationData : Prop := ∀ (Q : System) (K L : Type) [Field K] [CharZero K] [Field L] [Algebra K L] (c : ℕ)
   (x : Fin Q.N → K), Q.BoxEstimates → Q.IsPoint2 x → Q.IsSplitAlong (algebraMap K L ∘ x) → (Q.forms2 (algebraMap K L ∘ x)).encard ≤ c →
     ∃ (R : Subalgebra ℚ K) (x' : Fin Q.N → R) (len : ℕ) (w : Fin 5 → Fin len → R), R.FG ∧ (∀ p, (x' p : K) = x p) ∧
-      IsValuativeCertificate Q x' w (Q.importedProjectiveLevelBound c) ∧ insert 0 (Set.range fun l => (w 4 l : K)) = insert 0 (Set.range (Q.pow x))
+      IsValuativeCertificate Q x' w (Q.valuationExponent c) ∧ insert 0 (Set.range fun l => (w 4 l : K)) = insert 0 (Set.range (Q.pow x))
 
 def lossWeight {R X : Type} [CommRing R] {len : ℕ} (ρ : X → R →+* ℂ) (w : Fin len → R) (x : X) : ℝ :=
   Real.log (Hyperbolic2.normSq2 fun l => ρ x (w l))

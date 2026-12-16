@@ -16,7 +16,7 @@ theorem normal_family_compactness : ExplicitEstimateStatements → NormalFamilyC
   obtain ⟨Ω, root, a, ⟨o, -⟩, hSpec, m, tb⟩ := z.baseComparison n Z
   obtain ⟨-, s2, hNonempty⟩ := z.exists_local_sheets_of_covering n 0 0 Z Fin.elim0
   obtain ⟨a', ha⟩ := hNonempty.exists
-  have gp : ∀ a, ∀ q ∈ Z.periodPoints2, 0 < Z.importedHeightGapProof a q.1 := fun a q h =>
+  have gp : ∀ a, ∀ q ∈ Z.periodPoints2, 0 < Z.scaledEvalPower a q.1 := fun a q h =>
     pow_pos (div_pos (norm_pos_iff.2 h.2) (pow_pos (add_pos_of_pos_of_nonneg two_pos (Finset.sum_nonneg fun _ _ => sq_nonneg _)) _)) _
   have hTb := fun p (hp : p ∈ Z.periodPoints2) => tb p hp p.2 (by simpa using gp a p hp)
   obtain ⟨g, σ, hσ, dg, lim⟩ := (z.pointwiseInput (n + 1) Ω o).2 (fun k q => h k (Fin.tail q, root q)) fun q hq => by

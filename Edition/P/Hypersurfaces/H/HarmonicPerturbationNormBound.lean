@@ -72,7 +72,7 @@ theorem perturbed_norm_sq_bound : HarmonicTermRecurrenceAndBounds → TransportN
     rw [hν, ← Module.End.mul_apply h.H h.G, h.hMulZero]
     rfl
   have a7 : ‖A ν‖ ≤ δ * ‖v‖ := by
-    have g := h.importedHeightGapProof ν
+    have g := h.remainderBound ν
     have b := N.bound ν
     rw [hGrowth10, sub_zero, a1, hMulRightLe, norm_neg, norm_zero, add_zero] at g
     rw [graphNorm, a1, hMulRightLe, norm_neg, norm_zero, add_zero] at b

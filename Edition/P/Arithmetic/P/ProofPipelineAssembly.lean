@@ -50,7 +50,7 @@ structure ExplicitInequalitySteps : Prop where
   heightSum2 : GlobalHeightSum
   periodBounds_simplify : LiftedPairHeightBounds
   lang : LiftedLangVojtaBounds
-  importedBombieriLangProof : LangVojtaToBombieriLang
+  langVojtaToBombieriLang : LangVojtaToBombieriLang
 
 theorem unit_step_holds_above (k : Complete2.CountingPrerequisites) (s : Preliminaries) (a : ProofInputs) (p : ExplicitInequalitySteps) {G : ℕ → ℕ} (h₀ : Good G)
     (hHolds : HoldsAbove G WeakArithmeticEstimates) : HoldsAbove (jump2 (jump2 G))^[99 ^ 0] fun H => UnitFrameImprovement H fun _ => True := by
@@ -92,7 +92,7 @@ theorem two_jump_atlas_bounds (k : Complete2.CountingPrerequisites) (s : Prelimi
   have hg := h₁.holds_above_succ_of_lift 5 fun _ h => p.heightSum2 s.slot_optional_label_card_le a.count _ _ h (additionLawsExistIff 5) (hLiftSize.at h₁ 5) (fa.at h₁ 5)
   have hLiftGp := h₁.holds_above_succ_of_lift 6 fun _ h => (p.periodBounds_simplify _ _ h (additionLawsExistIff 6) (hLiftSize.at h₁ 6) (gp.at h₁ 6) (hg.at h₁ 6)).1 (hFirstHolds.at h₁ 6)
   have lv := h₁.holds_above_succ_of_lift 7 fun _ h => (p.lang _ _ h (hs.at h₁ 7)).1 (hLiftGp.at h₁ 7)
-  have hLiftBombieriLang := h₁.holds_above_succ_of_lift 8 fun _ h => p.importedBombieriLangProof a.trdeg a.basis a.evaluation q.base _ _ h (additionLawsExistIff 8) (lv.at h₁ 8)
+  have hLiftBombieriLang := h₁.holds_above_succ_of_lift 8 fun _ h => p.langVojtaToBombieriLang a.trdeg a.basis a.evaluation q.base _ _ h (additionLawsExistIff 8) (lv.at h₁ 8)
   have top : ∀ {i P}, i ≤ 99 → HoldsAbove H^[99 ^ i] P → P (jump2 H) := fun hi h => h _ (h₁.iterate_le_of_le_ninety_nine hi)
   refine ⟨⟨top (by norm_num) hLiftGp, top (by norm_num) lv, top (by norm_num) hLiftBombieriLang⟩, fun sharp_inequalities_and_all_degrees => ?_⟩
   have fs := h₁.holds_above_succ_of_lift 1 fun _ h => (s.placeLogSum s.slot_optional_label_card_le _ _ h (additionLawsExistIff 1) (ce.at h₁ 1)).1 (sharp_inequalities_and_all_degrees.at h₁ 1)

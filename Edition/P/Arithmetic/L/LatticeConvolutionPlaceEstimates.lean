@@ -65,7 +65,7 @@ theorem log_house_sum_le_add_card2 (additionLawsExistIff : HouseBoundsStatement)
     push_cast
     linarith
 
-theorem log_house_le_of_mul_height (additionLawsExistIff : HouseBoundsStatement) (importedMixedShimuraHeightsProof : HeightAndFrameNormProperties) (n y : 𝓞 F) (x : F) (B : ℝ) (hB : 0 ≤ B)
+theorem log_house_le_of_mul_height (additionLawsExistIff : HouseBoundsStatement) (hHeightFrameNorm : HeightAndFrameNormProperties) (n y : 𝓞 F) (x : F) (B : ℝ) (hB : 0 ≤ B)
     (hx : ht x ≤ B) (hy : (y : F) = n * x) : logHouse y ≤ logHouse n + finrank ℚ F * B := by
   have hL : 0 ≤ logHouse n + finrank ℚ F * B := add_nonneg (logHouse_nonneg2 additionLawsExistIff n) (by positivity)
   refine (logHouse_le_iff_forall_le_exp additionLawsExistIff y _ hL).2 fun v => ?_
@@ -74,7 +74,7 @@ theorem log_house_le_of_mul_height (additionLawsExistIff : HouseBoundsStatement)
     by_cases hx0 : x = 0
     · simp [hx0, Real.exp_nonneg]
     · have hpos : 0 < v x := InfinitePlace.pos_iff.2 hx0
-      have habs := (importedMixedShimuraHeightsProof F).2 x hx0 v
+      have habs := (hHeightFrameNorm F).2 x hx0 v
       have hLogLe : Real.log (v x) ≤ finrank ℚ F * B :=
         (le_abs_self _).trans (habs.trans (mul_le_mul_of_nonneg_left hx (by positivity)))
       exact (Real.log_le_iff_le_exp hpos).1 hLogLe
@@ -157,7 +157,7 @@ end LatticeConvolutionFromComponents
 
 open LatticeConvolutionFromComponents in
 theorem assemble_lattice_convolution : LatticeConvolutionFromComponents := by
-  intro additionLawsExistIff common importedMixedShimuraHeightsProof product absNorm coprime quotient reduce infinite ζ φ _ _ d A C
+  intro additionLawsExistIff common hHeightFrameNorm product absNorm coprime quotient reduce infinite ζ φ _ _ d A C
   classical
   obtain ⟨K₁, hK₁⟩ := coprime d ζ
   obtain ⟨C₀, hC₀, hCLe⟩ : ∃ C₀ : ℝ, 0 ≤ C₀ ∧ C ≤ C₀ := ⟨max C 0, le_max_right _ _, le_max_left _ _⟩
@@ -208,7 +208,7 @@ theorem assemble_lattice_convolution : LatticeConvolutionFromComponents := by
   have hTNonneg : 0 ≤ T := by linarith
   have hLogNZeroLeT : ∀ f, logHouse (n₀ f) ≤ T := fun f => by linarith [hLogNZeroBound f]
   have hwLe : ∀ f i, logHouse (w₀ f i) ≤ T := fun f i => by
-    have h := log_house_le_of_mul_height additionLawsExistIff importedMixedShimuraHeightsProof (n₀ f) (w₀ f i) (z f i) (C₀ * J) hCJNonneg (hzC₀ f i) (hw₀ f i)
+    have h := log_house_le_of_mul_height additionLawsExistIff hHeightFrameNorm (n₀ f) (w₀ f i) (z f i) (C₀ * J) hCJNonneg (hzC₀ f i) (hw₀ f i)
     rw [hd'] at h
     linarith [hLogNZeroBound f]
   have hCZeroJLe : C₀ * J ≤ (K₁' * (C₀ + 1) + d * C₀ + C₀ + 1) * J := by
@@ -222,7 +222,7 @@ theorem assemble_lattice_convolution : LatticeConvolutionFromComponents := by
   obtain ⟨commonDen, scaledInv, hDenPos4, -, hDenSpec⟩ := common F φ fun f => (β f)⁻¹
   have hSumInvHeight : ∑ f, ht (β f)⁻¹ ≤ c * (C₀ * J) := by
     have h := Finset.sum_le_sum fun f (_ : f ∈ Finset.univ) =>
-      ((importedMixedShimuraHeightsProof F).1 (β f)).trans_le ((hβ f).2.trans hCJLe)
+      ((hHeightFrameNorm F).1 (β f)).trans_le ((hβ f).2.trans hCJLe)
     rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← hcCard] at h
     exact h
   have hNumeratorBound : ∀ f, logHouse (scaledInv f) ≤ powerBound * J := fun f => by

@@ -44,7 +44,7 @@ theorem of_split_by_predicate (R : ℕ → Prop) (exists_injective_family_of_dis
   simpa using of_finite_cover3 (W := W) (𝒬 := 𝒬) (fun (t : Bool) p => cond t (p ∈ 𝒬 ∧ R p) (p ∈ 𝒬 ∧ ¬ R p)) (cond · 0 n) (cond · b b')
     (Bool.forall_bool.2 ⟨b1, exists_injective_family_of_distinct_fibers⟩) (fun p a => (em (R p)).elim (fun r => ⟨true, a, r⟩) fun r => ⟨false, a, r⟩)
     (Bool.forall_bool.2 ⟨o', fun s _ a => topPath (o s a)⟩)
-theorem sum_log_le3 (h : SegmentOutputs W n b 𝒬) {B : ℝ} (importedConstantZero : 0 ≤ B) (w : ∀ s, W s → ∑ p ∈ s, Real.log p ≤ B) :
+theorem sum_log_le3 (h : SegmentOutputs W n b 𝒬) {B : ℝ} (hBNonneg : 0 ≤ B) (w : ∀ s, W s → ∑ p ∈ s, Real.log p ≤ B) :
     ∑ p ∈ 𝒬, Real.log p ≤ b + n * B := by
   obtain ⟨F, x, y, z⟩ := h
   have l := fun {s t : Finset ℕ} (a : s ⊆ t) => Finset.sum_le_sum_of_subset_of_nonneg a fun p _ _ => Real.log_natCast_nonneg p
@@ -53,7 +53,7 @@ theorem sum_log_le3 (h : SegmentOutputs W n b 𝒬) {B : ℝ} (importedConstantZ
       exacts [let ⟨s, d, e⟩ := Finset.mem_sup.1 c; ⟨some ⟨s, d⟩, e⟩, ⟨none, Finset.mem_sdiff.2 ⟨a, c⟩⟩])
     (Option.forall.2 ⟨fun s a => (l a).trans y, fun t s a => (l a).trans (w _ (z _ t.2))⟩)
   simp only [Fintype.sum_option, Option.elim, Finset.sum_const, Finset.card_univ, Fintype.card_coe, nsmul_eq_mul] at this
-  exact this.trans (add_le_add le_rfl (mul_le_mul_of_nonneg_right (Nat.cast_le.2 x) importedConstantZero))
+  exact this.trans (add_le_add le_rfl (mul_le_mul_of_nonneg_right (Nat.cast_le.2 x) hBNonneg))
 end SegmentOutputs
 
 variable {D : Datum2} (C : D.ThetaFamilyData) (ζ : ℂ) (m₀ m c : ℕ)

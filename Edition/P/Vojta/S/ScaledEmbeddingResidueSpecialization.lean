@@ -240,7 +240,7 @@ theorem val_logDerivDirection_basis (derivationEvalFormula : ArithmeticCore.Exte
     (hr : 𝒢.Admissible4 a X L 3) (hu : 𝒢.NonexceptionalSUnitValuationBound a X L ξ) (hS : 𝒮.Size2 0 (size L)) (hc : ∀ k, ht (c k) ≤ size L * Real.log X)
     (hTheta13 : 𝒢.weightedSimplex X L ϑ) (hgen : IsGenericScaledPresentation 𝒮 c (𝒢.T ∘ j) ϑ ξ) (i : Fin s) (l : σ ⊕ Fin r) :
     𝒮.logDeriv4 (algebraMap ℚ F ∘ c) (𝒢.z.val ∘ 𝒢.T ∘ j) (𝒢.z.val ϑ) (Sum.elim 0 (Pi.single i 1)) l =
-      𝒢.importedIteratedJumpAckermannBound 𝒢.D ξ (j i) l / 𝒢.z.val (ξ l) := by
+      𝒢.derivationEvalMatrix 𝒢.D ξ (j i) l / 𝒢.z.val (ξ l) := by
   have hX : 2 ≤ X := hr.2.2.1
   have hq := fun q : ℚ => ratCast_mem_and_val2 (K := 𝒢.K) 𝒢.z 𝒢.isLocal q
   have hCoordComp2 : 𝒢.z.val ∘ (algebraMap ℚ 𝒢.K ∘ c) = algebraMap ℚ F ∘ c := funext fun k => (hq (c k)).2

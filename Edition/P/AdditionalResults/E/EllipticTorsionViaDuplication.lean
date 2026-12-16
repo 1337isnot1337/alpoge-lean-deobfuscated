@@ -37,7 +37,7 @@ theorem preperiodic_of_iterate_eq {K : Type} [Field K] {de : ℕ} (f : Homogeneo
   obtain ⟨b, hb, e₂⟩ := iterate_lift_eq_smul f x n
   exact ⟨m, n, hmn, b * a⁻¹, mul_ne_zero hb (inv_ne_zero ha), by rw [e₁, e₂, e, smul_smul, inv_mul_cancel_right₀ ha]⟩
 
-theorem importedUniformLangCover (de : ℕ) : canonicalHeightLowerBound de := by
+theorem canonicalHeightLowerBound_holds (de : ℕ) : canonicalHeightLowerBound de := by
   intro hde hundred_le_lam
   obtain ⟨c, hc, h⟩ := heightBoundAtDim_holds de hde hundred_le_lam
   have t := supporting_conditions_hold
@@ -162,4 +162,4 @@ end TwoEmbeddingInterpolation.Resultant3
 
 theorem TwoEmbeddingInterpolation.elliptic_torsion_card_bound : TwoEmbeddingInterpolation.torsionCountBound := TwoEmbeddingInterpolation.Resultant3.Proof8.torsion_card_le2
 
-theorem TwoEmbeddingInterpolation.uniform_preperiodic_bound (de : ℕ) : TwoEmbeddingInterpolation.canonicalHeightLowerBound de := TwoEmbeddingInterpolation.Resultant3.Proof8.importedUniformLangCover de
+theorem TwoEmbeddingInterpolation.uniform_preperiodic_bound (de : ℕ) : TwoEmbeddingInterpolation.canonicalHeightLowerBound de := TwoEmbeddingInterpolation.Resultant3.Proof8.canonicalHeightLowerBound_holds de

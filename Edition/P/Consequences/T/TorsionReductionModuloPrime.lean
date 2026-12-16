@@ -52,14 +52,14 @@ theorem scaled_mem_of_galois_fixed_torsion {S : ProductCompatibility} {O : Valua
       omega
     rw [h1, add_nsmul, one_nsmul, mul_comm, ← smul_smul, hLiftEq]
     simp only [smul_comm (p ^ a) (p ^ i) w, hpa, smul_zero, zero_add]
-  set V : ℕ → O.ValueGroup := fun i => R.importedHeightGapProof (X i) with hVDef
-  have hn : ∀ i, R.importedHeightGapProof (R.n • X i) = R.importedHeightGapProof (X i) := fun i => R.retract_size_nsmul_eq_of_periodic (hXs i) (hXMem i) hj
+  set V : ℕ → O.ValueGroup := fun i => R.energySize (X i) with hVDef
+  have hn : ∀ i, R.energySize (R.n • X i) = R.energySize (X i) := fun i => R.retract_size_nsmul_eq_of_periodic (hXs i) (hXMem i) hj
       (hper i)
   have hVSucc : ∀ i, V (i + 1) ≤ max (O.valuation (p : S.E)) (V i) * V i := fun i => by
     have h := R.retract_size_double_nsmul_le (hXs i) (hXMem i) p
     rw [← hXSucc, hn (i + 1)] at h
     exact h
-  have hVLt : ∀ i, V i < 1 := fun i => lt_of_le_of_lt (R.importedHeightGap_le_size (hXs i) (hXMem i)) (hXs i).size_lt_one2
+  have hVLt : ∀ i, V i < 1 := fun i => lt_of_le_of_lt (R.energySize_le_size (hXs i) (hXMem i)) (hXs i).size_lt_one2
   have hVStrictDecr : ∀ i, V i ≠ 0 → V (i + 1) < V i := fun i h0 =>
     lt_of_le_of_lt (hVSucc i) (by
       simpa using mul_lt_mul_of_pos_right (max_lt hValLt17 (hVLt i)) (zero_lt_iff.2 h0))

@@ -15,7 +15,7 @@ open Siegel2 ZilberPinkAssembly3
 theorem importedMixedShimuraEffectiveBound : GrowthBounds.CombinedExplicitBoundsForm := GrowthBounds.importedMixedShimuraEffectiveBound
 theorem explicit_atypical_cover_proof : X.ExplicitAtypicalCover := X.few_optimal_of_combined importedMixedShimuraZilberPink GrowthBounds.importedMixedShimuraEffectiveBound
 theorem combined_explicit_bounds_proof : Y.CombinedExplicitBoundsForm := Y.importedMixedShimuraEffectiveBound growth_at_twentieth_iterate GrowthBounds.importedMixedShimuraEffectiveBound
-theorem twoVarietyResultProof : Y.importedTwoVarietyStatement :=
+theorem twoVarietyResultProof : Y.MinimalSpecialSetComplexityBound :=
   Y.two_variety_result_of_hypotheses smul_up_eq_self J.mem_admissible_iff growth_at_twentieth_iterate explicit_projection_entry_bound (hErrorNonneg2.tower_bound_from_frame J.dyadic_theta_frame lie_congruence_divisibility) (combined_hypotheses.eqn (uniform_height_key_assembly ⟨⟩) combined_hypotheses.cut) J.htBound6
     (hErrorNonneg2.explicit_bound_from_frame J.dyadic_theta_frame)
 

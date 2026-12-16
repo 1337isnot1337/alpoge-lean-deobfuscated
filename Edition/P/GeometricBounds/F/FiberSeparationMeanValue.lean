@@ -98,7 +98,7 @@ private lemma normSq_le_mass_of_ball (l : BoxEstimates) {n : ℕ} {X : Type} [To
 theorem fiber_separation_step : FiberSeparationStep := by
   intro l e hConst n Δ
   obtain ⟨C, hC⟩ := hConst n
-  obtain ⟨cg, hcg, hcgSpec⟩ := e.importedHeightGapProof n Δ
+  obtain ⟨cg, hcg, hcgSpec⟩ := e.localVariation n Δ
   refine ⟨n + 1 + 2 * Δ.totalDegree * n, fun X _ U hU hUGood x₀ hx₀ => ?_⟩
   subst hUGood
   set D := U.Δ.totalDegree

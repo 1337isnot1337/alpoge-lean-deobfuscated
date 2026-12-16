@@ -101,7 +101,7 @@ theorem step_scale_estimate_reduction : expansionLowerBoundReduction := by
   have hEllLeL : (m : ℝ) * Real.log ((q : ℕ) : ℝ) ≤ K.L := hg.hi.trans (by linarith [h.xs2.1])
   obtain ⟨a, haLower, haUpper, haAux, haSpec⟩ :=
     initialStep K dep τ h hs N s t ((m : ℝ) * Real.log ((q : ℕ) : ℝ)) hst hg.lo
-  have hStage10 : K.WittRepresentable R.Z (K.importedIteratedJumpAckermannBound (LayeredIndex K dep)) a y (N * K.invLogPow 50) 10 (K.Q ^ 10) :=
+  have hStage10 : K.WittRepresentable R.Z (K.indexedBlockRow (LayeredIndex K dep)) a y (N * K.invLogPow 50) 10 (K.Q ^ 10) :=
     hBaseStage K h (base_proof K dep τ) R.Z a ((N : ℝ≥0) • G.wt dep s t) y _ _ _ R.hCoordFamily.1 hInputApplied.injective9 hInputApplied.kind.2
       haLower haUpper hy
   have hTenPi : K.S.StructuralData R.Z ((10 : ℕ) * K.π) :=
@@ -110,7 +110,7 @@ theorem step_scale_estimate_reduction : expansionLowerBoundReduction := by
     have h1 := h.hundred_mul_pow_le_pow_nat (i := 10) (j := 59) (by norm_num)
     have h2 := h.one_le_Q_pow 10
     omega
-  have dst := (secondConsequence K h R.Z (K.importedIteratedJumpAckermannBound (LayeredIndex K dep)) a (prodA K dep τ) y R.y₀ (N * K.invLogPow 50) (K.invLogPow 60)
+  have dst := (secondConsequence K h R.Z (K.indexedBlockRow (LayeredIndex K dep)) a (prodA K dep τ) y R.y₀ (N * K.invLogPow 50) (K.invLogPow 60)
     10 100 (K.Q ^ 10) 1 hTenPi hStage10 R.extension9 le_rfl (by norm_num) hc).2.1
   have hSmulY0 := ((A.bracket2 q).inner_le_busemann y ((m : ℝ≥0) • R.y₀)).1
   rw [Filtration2.truncation_smul, MetricCone.inner_smul_right2, NNReal.coe_natCast] at hSmulY0

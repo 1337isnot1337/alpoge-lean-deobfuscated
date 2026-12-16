@@ -96,7 +96,7 @@ variable [IsAlgClosed K] (hM : M.mass2 = 1) (hN : N.mass2 = 1)
 include hM in
 theorem lower_bound_projectiveStarNorm_hat_sq : (p ^ 2 + p + 1) * (Y.doubleLowerThreshold - p * norm2 (Y.f 0) ^ 2) ≤
     projectiveStarNorm (shifted_orbit_sum_le_eventually (b.comp (reindexHom p succEmbedding)) (d.toFiltration3 (hat Φ))) ^ 2 := by
-  refine (Φ.importedPlaneHeightTheorem.trans_eq (add_zero _)).trans (pow_le_pow_left₀ (normOf_nonneg _)
+  refine (Φ.projectiveStarNormBound.trans_eq (add_zero _)).trans (pow_le_pow_left₀ (normOf_nonneg _)
     ((projectiveStarNorm_le_map hM d.toDimensionPreservingMap _).trans_eq (congrArg projectiveStarNorm (funext fun s => ?_))) 2)
   rw [shifted_orbit_sum_le_eventually, GroupAction2.induced_comp, ← EquivariantDimensionMap.toFiltration_equivariant, reindex_projective_hat]; rfl
 

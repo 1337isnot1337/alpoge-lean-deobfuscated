@@ -141,7 +141,7 @@ theorem base_vanishing_of_near_integer (span : hTwoLeC) (hL : ScaleBounds3 ι κ
 theorem stage_vanishing_of_near_integer (span : hTwoLeC) (hL : ScaleBounds3 ι κ φ n s k) (hk : 1 ≤ k) (hn : 0 < n)
     (hρ : ∀ c, (ρ c).totalDegree ≤ k ∧ (p : ℤ) ^ n ∣ eval z (ρ c)) (hu : ∀ j, j < s → ∀ f, (u j f).totalDegree ≤ k)
     (hp : Size2.sz k < p) (hN : 0 < N) (hy : IsNearInteger p n y' (vertexInput (s := s) (k := k) n z ρ u)) (he : 0 ≤ e)
-    (importedHeightGapProof : (2 * s + 8) * e ≤ errorThreshold2 k s) (attachUnit : (8 * (k : ℝ) ^ 4 + 2) ^ s * (32 * k ^ 4 + 1 + 1 / errorThreshold2 k s) ≤ Size2.sz k)
+    (hErrorBound : (2 * s + 8) * e ≤ errorThreshold2 k s) (attachUnit : (8 * (k : ℝ) ^ 4 + 2) ^ s * (32 * k ^ 4 + 1 + 1 / errorThreshold2 k s) ≤ Size2.sz k)
     (additionLawsExistIff : AdmissibleLength p (coordinateDepth ι κ φ n s) N e (Size2.sz k) y' len) {x : RuleParameters ι φ s k}
     {dp : VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ φ s → ℝ} {dq : Fin s → φ → ℝ}
     (hDimPos : ∀ (i : Fin s) (f : φ), dp (.inr (.inl i)) (.inr (.inr (.inl (i, f)))) = dq i f) (hGap2 : DegreeBalance x dq)

@@ -94,10 +94,10 @@ theorem eval_le_supportFiberLimit_step (N : Finset (OnePoint K)) (Λ : OnePoint 
 
 omit [Infinite K] [PerfectRing K p] [CharP K p] [Fact p.Prime]
 
-def diagonalPlane (M : FiniteRankModel.{0} K) : (importedPlaneHeightTheorem M).Sub (Fin 2) :=
+def diagonalPlane (M : FiniteRankModel.{0} K) : (doubledModel M).Sub (Fin 2) :=
   (flat (M := M.toSubmoduleModel)).symm (Sub.mapVector (fun q : Fin 2 × Fin 2 => if q.1 = q.2 then 1 else 0) ⊤)
 
-def joinedRays (M : FiniteRankModel.{0} K) (s : OnePoint K) : (importedPlaneHeightTheorem M).Sub Unit := (diagonalPlane M).map (evalRow (point2 s) 2)
+def joinedRays (M : FiniteRankModel.{0} K) (s : OnePoint K) : (doubledModel M).Sub Unit := (diagonalPlane M).map (evalRow (point2 s) 2)
 
 def mul_vec_eq_of_cm_fixed_torsion (s : OnePoint K) : Fin 2 → K := ![(point2 s).2, (point2 s).1]
 
@@ -134,15 +134,15 @@ theorem lineFamily_inf_eq_bot {s s' : OnePoint K} (h : s ≠ s') : joinedRays M 
 theorem dim_lineFamily (hM : M.mass2 = 1) (s : OnePoint K) : size2 (joinedRays M s) = 1 / 2 := by
   obtain ⟨k, hk⟩ : ∃ k, mul_vec_eq_of_cm_fixed_torsion s k = 1 := by
     induction s using OnePoint.rec <;> simp [mul_vec_eq_of_cm_fixed_torsion, point2, Fin.exists_fin_two]
-  rw [show size2 (M := importedPlaneHeightTheorem M) (joinedRays M s) = size2 (M := M) (flat (joinedRays M s : (M.toSubmoduleModel.power2 (Fin 2)).Sub Unit)) / 2
+  rw [show size2 (M := doubledModel M) (joinedRays M s) = size2 (M := M) (flat (joinedRays M s : (M.toSubmoduleModel.power2 (Fin 2)).Sub Unit)) / 2
     from dim_doubled_eq_half_flat _, flat_joinedRays_eq_map, SubmoduleModel.Sub.mapVector, dim_map_of_injective, FiniteRankModel.dim_top, hM]
   · norm_num
   · intro x hx
     funext u
     simpa [arithmeticAction_apply, hk] using congrFun hx ((), k)
 
-theorem mass_doubled (hM : M.mass2 = 1) : (importedPlaneHeightTheorem M).mass2 = 1 := by
-  rw [FiniteRankModel.mass2, show size2 (M := importedPlaneHeightTheorem M) (⊤ : (importedPlaneHeightTheorem M).Sub Unit) =
+theorem mass_doubled (hM : M.mass2 = 1) : (doubledModel M).mass2 = 1 := by
+  rw [FiniteRankModel.mass2, show size2 (M := doubledModel M) (⊤ : (doubledModel M).Sub Unit) =
     size2 (M := M) (flat (⊤ : (M.toSubmoduleModel.power2 (Fin 2)).Sub Unit)) / 2 from dim_doubled_eq_half_flat _, OrderIso.map_top, FiniteRankModel.dim_top, hM]
   norm_num
 

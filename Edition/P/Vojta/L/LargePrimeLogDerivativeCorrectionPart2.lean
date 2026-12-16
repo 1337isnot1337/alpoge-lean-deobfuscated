@@ -273,7 +273,7 @@ theorem large_prime_log_correction_of_lifts : PrimeCorrectionFromValuationLifts 
         q * (hCProp l - ρ * e) := by
       rw [mem_and_val_mul 𝒢.z hQMem hDiffMem, val_natCast2, val_sub12 𝒢.z hm1 (hRatMem _), mem_and_val_mul 𝒢.z hDFMem.1 (hfi l).1,
         hDFMem.2, (hfi l).2, hValRat]
-      simp only [hCProp, Matrix.vecMul, dotProduct, Germ.importedIteratedJumpAckermannBound, Matrix.of_apply, Function.comp_apply]
+      simp only [hCProp, Matrix.vecMul, dotProduct, Germ.derivationEvalMatrix, Matrix.of_apply, Function.comp_apply]
       push_cast
       ring
     have hlt : O.valuation (ι' ((q : 𝒢.K) * (d (f l) * (f l)⁻¹ - ((ρ * e : ℚ) : 𝒢.K)))) < 1 := by
@@ -295,31 +295,31 @@ theorem large_prime_log_correction_of_lifts : PrimeCorrectionFromValuationLifts 
   have hUt : 𝒢.NonexceptionalSUnitValuationBound a' X L (ξ ∘ I) := ⟨by simpa using hRLeA, fun k => hMemPreimage.2 (I k)⟩
   obtain ⟨P₀, hP₀⟩ := hDual F 𝒢 a' X L (Fin r) (ξ ∘ I) v hRealizableThree hUt hBasisLeft hJac
   have hP0Aux := hP₀.2.2.1
-  have hRowsIndependent2 : LinearIndependent F (𝒢.importedIteratedJumpAckermannBound v ξ).row := by
+  have hRowsIndependent2 : LinearIndependent F (𝒢.derivationEvalMatrix v ξ).row := by
     rw [Fintype.linearIndependent_iff]
     intro g hg
-    have h0 : g ᵥ* ratioMinorMatrix (𝒢.z.val ∘ (ξ ∘ I)) (𝒢.importedIteratedJumpAckermannBound v (ξ ∘ I)) id = 0 := by
+    have h0 : g ᵥ* ratioMinorMatrix (𝒢.z.val ∘ (ξ ∘ I)) (𝒢.derivationEvalMatrix v (ξ ∘ I)) id = 0 := by
       ext k
       have := congrFun hg (I k)
       simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply, Matrix.row,
-        Germ.importedIteratedJumpAckermannBound, Matrix.of_apply] at this
-      simp only [Matrix.vecMul, dotProduct, ratioMinorMatrix, Matrix.of_apply, Germ.importedIteratedJumpAckermannBound,
+        Germ.derivationEvalMatrix, Matrix.of_apply] at this
+      simp only [Matrix.vecMul, dotProduct, ratioMinorMatrix, Matrix.of_apply, Germ.derivationEvalMatrix,
         Function.comp_apply,
         id, Pi.zero_apply]
       simp_rw [mul_div_assoc']
       rw [← Finset.sum_div, this, zero_div]
     exact fun i => congrFun (Matrix.eq_zero_of_vecMul_eq_zero hP0Aux h0) i
-  obtain ⟨J, hMinorDetNeZero, hMinorSpec2⟩ := hEquivExt F ι (Fin r) w (fun l => 𝒢.z.val (ξ l)) (𝒢.importedIteratedJumpAckermannBound v ξ) hXiValNe hRowsIndependent2
+  obtain ⟨J, hMinorDetNeZero, hMinorSpec2⟩ := hEquivExt F ι (Fin r) w (fun l => 𝒢.z.val (ξ l)) (𝒢.derivationEvalMatrix v ξ) hXiValNe hRowsIndependent2
   set scaledMat : Matrix (Fin r) ι 𝒢.K := Matrix.of fun i l => v i (ξ l) * (ξ l)⁻¹ with hWAux
   have hEntriesMem : ∀ i l, scaledMat i l ∈ 𝒢.z.A := fun i l => 𝒢.z.A.mul_mem (hVXiMem i l) (hXiInv l).1
-  have hEntriesVal : ∀ i l, 𝒢.z.val (scaledMat i l) = 𝒢.importedIteratedJumpAckermannBound v ξ i l / 𝒢.z.val (ξ l) := by
+  have hEntriesVal : ∀ i l, 𝒢.z.val (scaledMat i l) = 𝒢.derivationEvalMatrix v ξ i l / 𝒢.z.val (ξ l) := by
     intro i l
     simp only [hWAux, Matrix.of_apply]
     rw [mem_and_val_mul 𝒢.z (hVXiMem i l) (hXiInv l).1, (hXiInv l).2, div_eq_mul_inv]
     rfl
   set M : Matrix (Fin r) (Fin r) 𝒢.K := scaledMat.submatrix id J with hM
   have hEntriesMem4 : ∀ i k, M i k ∈ 𝒢.z.A := fun i k => hEntriesMem i (J k)
-  have hMapLogDet : M.map 𝒢.z.val = ratioMinorMatrix (fun l => 𝒢.z.val (ξ l)) (𝒢.importedIteratedJumpAckermannBound v ξ) J := by
+  have hMapLogDet : M.map 𝒢.z.val = ratioMinorMatrix (fun l => 𝒢.z.val (ξ l)) (𝒢.derivationEvalMatrix v ξ) J := by
     ext i k
     simp only [hM, Matrix.map_apply, Matrix.submatrix_apply, id, ratioMinorMatrix, Matrix.of_apply]
     exact hEntriesVal i (J k)
@@ -356,7 +356,7 @@ theorem large_prime_log_correction_of_lifts : PrimeCorrectionFromValuationLifts 
     rw [hWeightBound, Matrix.mul_apply]
     exact 𝒢.z.A.sum_mem fun i _ => 𝒢.z.A.mul_mem (hInvMem8 k i) (hEntriesMem i l)
   have hNormVal : ∀ k l, 𝒢.z.val (coeffMat k l) =
-      ((ratioMinorMatrix (fun l => 𝒢.z.val (ξ l)) (𝒢.importedIteratedJumpAckermannBound v ξ) J)⁻¹ * 𝒢.importedIteratedJumpAckermannBound v ξ) k l / 𝒢.z.val (ξ l) := by
+      ((ratioMinorMatrix (fun l => 𝒢.z.val (ξ l)) (𝒢.derivationEvalMatrix v ξ) J)⁻¹ * 𝒢.derivationEvalMatrix v ξ) k l / 𝒢.z.val (ξ l) := by
     intro k l
     have hs := sum_mem_and_val_sum5 𝒢.z Finset.univ (fun i => M⁻¹ k i * scaledMat i l)
       (fun i _ => 𝒢.z.A.mul_mem (hInvMem8 k i) (hEntriesMem i l))
@@ -381,14 +381,14 @@ theorem large_prime_log_correction_of_lifts : PrimeCorrectionFromValuationLifts 
     have hs := sum_mem_and_val_sum5 𝒢.z Finset.univ (fun i => c₀ i * scaledMat i l)
       (fun i _ => 𝒢.z.A.mul_mem (hCoeffsMem i) (hEntriesMem i l))
     have e1 : 𝒢.z.val (G l) = q * (𝒢.z.val (d (ξ l)) * (𝒢.z.val (ξ l))⁻¹) +
-        ∑ i, 𝒢.z.val (c₀ i) * (𝒢.importedIteratedJumpAckermannBound v ξ i l / 𝒢.z.val (ξ l)) := by
+        ∑ i, 𝒢.z.val (c₀ i) * (𝒢.derivationEvalMatrix v ξ i l / 𝒢.z.val (ξ l)) := by
       simp only [hG]
       rw [mem_and_val_add 𝒢.z (𝒢.z.A.mul_mem hQMem (hDXiInvMem l)) hs.1, mem_and_val_mul 𝒢.z hQMem (hDXiInvMem l), val_natCast2,
         mem_and_val_mul 𝒢.z (hDXiMem l).1 (hXiInv l).1, (hXiInv l).2, hs.2]
       refine congrArg _ (Finset.sum_congr rfl fun i _ => ?_)
       rw [mem_and_val_mul 𝒢.z (hCoeffsMem i) (hEntriesMem i l), hEntriesVal]
     rw [e1, (hDXiMem l).2]
-    simp only [hCBound, hC', Matrix.vecMul, dotProduct, Pi.add_apply, Germ.importedIteratedJumpAckermannBound, Matrix.of_apply,
+    simp only [hCBound, hC', Matrix.vecMul, dotProduct, Pi.add_apply, Germ.derivationEvalMatrix, Matrix.of_apply,
       Function.comp_apply]
     simp only [div_eq_mul_inv, Finset.sum_mul, Finset.mul_sum, mul_add, add_mul]
     rw [add_comm]

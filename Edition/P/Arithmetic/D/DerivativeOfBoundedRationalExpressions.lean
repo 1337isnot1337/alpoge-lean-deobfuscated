@@ -20,7 +20,7 @@ open scoped Polynomial.Bivariate
 
 variable {F : Type} [Field F] [NumberField F] {K : Type} [Field K] [Algebra F K] {J : ℝ} {x y : K}
   {G : ℕ → ℕ} (hG : Good G) {i b : ℕ} {E : F[X][Y]}
-  (hE : IsPlaneModel x y E) (hSizeLe28 : (scaledHeightSize F J).importedPlaneHeightTheorem.size E ≤ G^[i] b)
+  (hE : IsPlaneModel x y E) (hSizeLe28 : (scaledHeightSize F J).bivariatePolySize.size E ≤ G^[i] b)
 include hG hE hSizeLe28
 
 omit hG hE hSizeLe28 in
@@ -40,7 +40,7 @@ private theorem derivation_div_chain_rule (d : Derivation F K K) (R : F[X][Y]) :
 
 omit hE hSizeLe28 in
 private theorem bounded_expr_derivative_of_poly (d : Derivation F K K) {j : ℕ} {R : F[X][Y]}
-    (hR : (scaledHeightSize F J).importedPlaneHeightTheorem.size R ≤ G^[j] b) (hy : HasBoundedRationalExpression2 F J x y (G^[j + 18] b) (d y / d x)) :
+    (hR : (scaledHeightSize F J).bivariatePolySize.size R ≤ G^[j] b) (hy : HasBoundedRationalExpression2 F J x y (G^[j + 18] b) (d y / d x)) :
     HasBoundedRationalExpression2 F J x y (G^[j + 20] b) (d (aevalAeval x y R) / d x) := by
   rw [derivation_div_chain_rule]
   have hRPartialBound : HasBoundedRationalExpression2 F J x y (G^[j + 18] b) (aevalAeval x y (partialX2 R)) :=

@@ -66,7 +66,7 @@ theorem not_realizableByFlat (h : ¬ hardFineApprox) : ¬ RealizableByFlat cubic
   rw [show (β : ℝ) = 12000 by exact_mod_cast hβ] at key
   nlinarith
 
-theorem not_fourPointViolation (h : ¬ hardFineApprox) : ¬ FourPointViolation cubicGrowth := fun hn => not_realizableByFlat h hn.importedPlaneHeightTheorem
+theorem not_fourPointViolation (h : ¬ hardFineApprox) : ¬ FourPointViolation cubicGrowth := fun hn => not_realizableByFlat h hn.realizableByFlat
 
 theorem obstruction_of_not_hardFineApprox (h : ¬ hardFineApprox) : DiagonalApproximationHypothesis := main_of_not_violation_cubic (not_fourPointViolation h)
 

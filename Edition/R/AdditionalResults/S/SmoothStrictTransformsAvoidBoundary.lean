@@ -223,23 +223,23 @@ private theorem smooth_strict_succ_of_avoids_center {k : Type u} [Field k] [Char
     [AlgebraicGeometry.IsAffine Y] [AlgebraicGeometry.IsReduced Y]
     {hDimY : Y ⟶ Spec (CommRingCat.of k)} [AlgebraicGeometry.LocallyOfFiniteType hDimY]
     (S : EmbeddedSequenceData k Y hDimY)
-    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound j))
+    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.stageScheme j))
     (i : ℕ) (hi' : i < S.length3)
     (ih' : AlgebraicGeometry.Smooth (S.strictInclusion i ≫ S.levelStructureMap i))
     (hClosed4 : ∀ y : ↥(S.strictSubscheme (i + 1)),
       (S.stepMap3 i).base ((S.strictInclusion (i + 1)).base y) ∉
-        ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i))) :
+        ((S.centerAt2 i).support : Set ↥(S.stageScheme i))) :
     AlgebraicGeometry.Smooth (S.strictInclusion (i + 1) ≫ S.levelStructureMap (i + 1)) := by
   have := ih'
   have hReduced : AlgebraicGeometry.IsReduced (S.strictSubscheme i) :=
     EmbeddedSequenceData.isReduced_strictSubscheme S hN i (Nat.le_of_lt hi')
   have hReducedSucc : AlgebraicGeometry.IsReduced (S.strictSubscheme (i + 1)) :=
     EmbeddedSequenceData.isReduced_strictSubscheme S hN (i + 1) hi'
-  set U : (S.importedProjectiveLevelBound (i + 1)).Opens :=
+  set U : (S.stageScheme (i + 1)).Opens :=
     (TopologicalSpace.Opens.map (S.stepMap3 i).base).obj (S.centerComplement i) with hMemU14
-  have hSubset57 : (U : Set ↥(S.importedProjectiveLevelBound (i + 1))) ⊆
+  have hSubset57 : (U : Set ↥(S.stageScheme (i + 1))) ⊆
       ⇑(S.stepMap3 i).base ⁻¹'
-        ((S.centerComplement i : (S.importedProjectiveLevelBound i).Opens) : Set ↥(S.importedProjectiveLevelBound i)) := fun _ hx => hx
+        ((S.centerComplement i : (S.stageScheme i).Opens) : Set ↥(S.stageScheme i)) := fun _ hx => hx
   have hgi : AlgebraicGeometry.IsOpenImmersion (U.ι ≫ S.stepMap3 i) :=
     EmbeddedSequenceData.open_immersion_step_off_center S i hi' U hSubset57
   have hRangeSub : Set.range ⇑(S.strictInclusion (i + 1)).base ⊆ Set.range ⇑U.ι.base := by
@@ -266,8 +266,8 @@ private theorem smooth_strict_succ_of_avoids_center {k : Type u} [Field k] [Char
       rw [S.strictStep_comm i]
     exact h.symm
   set pre : Set ↥(U.toScheme) := ⇑(U.ι ≫ S.stepMap3 i).base ⁻¹'
-      (((S.strictIdeal i).support : TopologicalSpace.Closeds ↥(S.importedProjectiveLevelBound i)) :
-        Set ↥(S.importedProjectiveLevelBound i)) with hpre
+      (((S.strictIdeal i).support : TopologicalSpace.Closeds ↥(S.stageScheme i)) :
+        Set ↥(S.stageScheme i)) with hpre
   have hPreClosed : IsClosed pre := by
     rw [hpre]
     exact (S.strictIdeal i).support.2.preimage
@@ -298,23 +298,23 @@ private theorem smooth_strict_succ_of_avoids_center {k : Type u} [Field k] [Char
         ← Scheme.IdealSheafData.range_subschemeι (S.strictIdeal i)]
       exact ⟨(S.strictStep i).base y, rfl⟩
     · intro hz
-      have hzMemU : U.ι.base z ∈ ((U : (S.importedProjectiveLevelBound (i + 1)).Opens) :
-          Set ↥(S.importedProjectiveLevelBound (i + 1))) := by
+      have hzMemU : U.ι.base z ∈ ((U : (S.stageScheme (i + 1)).Opens) :
+          Set ↥(S.stageScheme (i + 1))) := by
         rw [← Scheme.Opens.range_ι U]
         exact ⟨z, rfl⟩
       have hnc : (S.stepMap3 i).base (U.ι.base z) ∉
-          (((S.centerAt2 i).support : TopologicalSpace.Closeds ↥(S.importedProjectiveLevelBound i)) :
-            Set ↥(S.importedProjectiveLevelBound i)) :=
+          (((S.centerAt2 i).support : TopologicalSpace.Closeds ↥(S.stageScheme i)) :
+            Set ↥(S.stageScheme i)) :=
         (S.mem_center_complement_iff i _).mp (hSubset57 hzMemU)
       have hStepMem2 : (S.stepMap3 i).base (U.ι.base z) ∈
-          (((S.strictIdeal i).support : TopologicalSpace.Closeds ↥(S.importedProjectiveLevelBound i)) :
-            Set ↥(S.importedProjectiveLevelBound i)) := hz
+          (((S.strictIdeal i).support : TopologicalSpace.Closeds ↥(S.stageScheme i)) :
+            Set ↥(S.stageScheme i)) := hz
       have hRangeClosure : Set.range ⇑(S.strictInclusion (i + 1)).base
           = closure (⇑(S.stepMap3 i).base ⁻¹'
-              ((((S.strictIdeal i).support : TopologicalSpace.Closeds ↥(S.importedProjectiveLevelBound i)) :
-                  Set ↥(S.importedProjectiveLevelBound i)) \
-                (((S.centerAt2 i).support : TopologicalSpace.Closeds ↥(S.importedProjectiveLevelBound i)) :
-                  Set ↥(S.importedProjectiveLevelBound i)))) :=
+              ((((S.strictIdeal i).support : TopologicalSpace.Closeds ↥(S.stageScheme i)) :
+                  Set ↥(S.stageScheme i)) \
+                (((S.centerAt2 i).support : TopologicalSpace.Closeds ↥(S.stageScheme i)) :
+                  Set ↥(S.stageScheme i)))) :=
         EmbeddedSequenceData.strict_range_eq_closure_preimage S hN i hi'
       have hx : U.ι.base z ∈ Set.range ⇑(S.strictInclusion (i + 1)).base := by
         rw [hRangeClosure]
@@ -373,12 +373,12 @@ private theorem ideal_agrees_on_strict_components
       ∀ C : Set ↥((D.toEmbeddedData A).strictSubscheme t),
         C ∈ irreducibleComponents ↥((D.toEmbeddedData A).strictSubscheme t) →
         ∀ hClosed29 : IsClosed (⇑((D.toEmbeddedData A).strictInclusion t).base '' C),
-        ∀ x : ↥((D.toEmbeddedData A).importedProjectiveLevelBound t),
+        ∀ x : ↥((D.toEmbeddedData A).stageScheme t),
           x ∈ ⇑((D.toEmbeddedData A).strictInclusion t).base '' C →
           IdealsAgreeNear ((embeddingPrincipalization k Y hDimY D A).ideal t)
             (Scheme.IdealSheafData.vanishingIdeal
               (⟨⇑((D.toEmbeddedData A).strictInclusion t).base '' C, hClosed29⟩ :
-                TopologicalSpace.Closeds ↥((D.toEmbeddedData A).importedProjectiveLevelBound t))) x := by
+                TopologicalSpace.Closeds ↥((D.toEmbeddedData A).stageScheme t))) x := by
   intro t
   induction t with
   | zero =>
@@ -390,7 +390,7 @@ private theorem ideal_agrees_on_strict_components
     have hClosedEmbed := (D.toEmbeddedData A).strict_inclusion_closed_embedding 0
     have hRangeClosed : IsClosed (Set.range ⇑((D.toEmbeddedData A).strictInclusion 0).base) := hClosedEmbed.isClosed_range
     have hAux2 := initial_ideal_eq_vanishing_ideal D A hRangeClosed
-    obtain ⟨errorSet, hSetEq⟩ : ∃ B : Set ↥((D.toEmbeddedData A).importedProjectiveLevelBound 0),
+    obtain ⟨errorSet, hSetEq⟩ : ∃ B : Set ↥((D.toEmbeddedData A).stageScheme 0),
         B = ⋃ C'' ∈ (irreducibleComponents ↥((D.toEmbeddedData A).strictSubscheme 0) \ {C}),
           ⇑((D.toEmbeddedData A).strictInclusion 0).base '' C'' := ⟨_, rfl⟩
     have hfin : (irreducibleComponents ↥((D.toEmbeddedData A).strictSubscheme 0) \ {C}).Finite :=
@@ -451,27 +451,27 @@ private theorem ideal_agrees_on_strict_components
     obtain ⟨V, hxV, hVSpec⟩ := (ideals_agree_near_iff _ _ _).mp
       (ih (fun s hs => hClosed4 s (le_trans hs (Nat.le_succ i))) (Nat.le_of_succ_le hi)
         C' hCPrimeComponent hImageClosed _ hxImage)
-    obtain ⟨V', hV'⟩ : ∃ V' : ((D.toEmbeddedData A).importedProjectiveLevelBound i).Opens, V' = V := ⟨V, rfl⟩
+    obtain ⟨V', hV'⟩ : ∃ V' : ((D.toEmbeddedData A).stageScheme i).Opens, V' = V := ⟨V, rfl⟩
     have hxV3 : ((D.toEmbeddedData A).stepMap3 i).base x ∈ V' := by
       rw [hV']; exact hxV
     have hComapEq3 : ((embeddingPrincipalization k Y hDimY D A).ideal i).comap V'.ι
         = (Scheme.IdealSheafData.vanishingIdeal
             (⟨⇑((D.toEmbeddedData A).strictInclusion i).base '' C', hImageClosed⟩ :
-              TopologicalSpace.Closeds ↥((D.toEmbeddedData A).importedProjectiveLevelBound i))).comap V'.ι := by
+              TopologicalSpace.Closeds ↥((D.toEmbeddedData A).stageScheme i))).comap V'.ι := by
       rw [hV']; exact hVSpec
-    obtain ⟨U, hUSpec⟩ : ∃ U : ((D.toEmbeddedData A).importedProjectiveLevelBound (i + 1)).Opens,
+    obtain ⟨U, hUSpec⟩ : ∃ U : ((D.toEmbeddedData A).stageScheme (i + 1)).Opens,
         U = (TopologicalSpace.Opens.map ((D.toEmbeddedData A).stepMap3 i).base).obj
           (V' ⊓ (D.toEmbeddedData A).centerComplement i) := ⟨_, rfl⟩
-    have hSubset57 : (U : Set ↥((D.toEmbeddedData A).importedProjectiveLevelBound (i + 1))) ⊆
+    have hSubset57 : (U : Set ↥((D.toEmbeddedData A).stageScheme (i + 1))) ⊆
         ⇑((D.toEmbeddedData A).stepMap3 i).base ⁻¹'
-          (((D.toEmbeddedData A).centerComplement i : ((D.toEmbeddedData A).importedProjectiveLevelBound i).Opens) :
-            Set ↥((D.toEmbeddedData A).importedProjectiveLevelBound i)) := by
+          (((D.toEmbeddedData A).centerComplement i : ((D.toEmbeddedData A).stageScheme i).Opens) :
+            Set ↥((D.toEmbeddedData A).stageScheme i)) := by
       rw [hUSpec]
       intro z hz
       exact hz.2
     have hNotMem : ∀ z : ↥U, ((D.toEmbeddedData A).stepMap3 i).base (U.ι.base z) ∉
         (((D.toEmbeddedData A).centerAt2 i).support :
-          Set ↥((D.toEmbeddedData A).importedProjectiveLevelBound i)) := by
+          Set ↥((D.toEmbeddedData A).stageScheme i)) := by
       intro z
       exact hSubset57 z.2
     have hxU : x ∈ U := by
@@ -500,18 +500,18 @@ private theorem ideal_agrees_on_strict_components
           (U.ι ≫ (D.toEmbeddedData A).stepMap3 i)
         = (Scheme.IdealSheafData.vanishingIdeal
             (⟨⇑((D.toEmbeddedData A).strictInclusion i).base '' C', hImageClosed⟩ :
-              TopologicalSpace.Closeds ↥((D.toEmbeddedData A).importedProjectiveLevelBound i))).comap
+              TopologicalSpace.Closeds ↥((D.toEmbeddedData A).stageScheme i))).comap
             (U.ι ≫ (D.toEmbeddedData A).stepMap3 i) :=
       AlgebraicGeometry.Scheme.IdealSheafData.comap_eq_of_eq_on_open
         ((D.toEmbeddedData A).stepMap3 i) V' U hle _ _ hComapEq3
     have hLHS : (Scheme.IdealSheafData.vanishingIdeal
           (⟨⇑((D.toEmbeddedData A).strictInclusion i).base '' C', hImageClosed⟩ :
-            TopologicalSpace.Closeds ↥((D.toEmbeddedData A).importedProjectiveLevelBound i))).comap
+            TopologicalSpace.Closeds ↥((D.toEmbeddedData A).stageScheme i))).comap
           (U.ι ≫ (D.toEmbeddedData A).stepMap3 i)
         = Scheme.IdealSheafData.vanishingIdeal
             (SchemeGeometry.closedPreimage U.ι
               (⟨⇑((D.toEmbeddedData A).strictInclusion (i + 1)).base '' C, hClosed29⟩ :
-                TopologicalSpace.Closeds ↥((D.toEmbeddedData A).importedProjectiveLevelBound (i + 1)))) := by
+                TopologicalSpace.Closeds ↥((D.toEmbeddedData A).stageScheme (i + 1)))) := by
       refine SchemeGeometry.vanishing_ideal_comap_of_preimage_eq
         (U.ι ≫ (D.toEmbeddedData A).stepMap3 i) _ _ ?_
       ext z
@@ -539,7 +539,7 @@ private theorem ideal_agrees_on_strict_components
     exact hSuccComap.trans (hStepComap.trans (hLHS.trans
       (SchemeGeometry.vanishing_ideal_comap_open_immersion U.ι
         (⟨⇑((D.toEmbeddedData A).strictInclusion (i + 1)).base '' C, hClosed29⟩ :
-          TopologicalSpace.Closeds ↥((D.toEmbeddedData A).importedProjectiveLevelBound (i + 1)))).symm))
+          TopologicalSpace.Closeds ↥((D.toEmbeddedData A).stageScheme (i + 1)))).symm))
 
 private theorem smooth_strict_component_image
     {k : Type u} [Field k] [CharZero k]
@@ -555,7 +555,7 @@ private theorem smooth_strict_component_image
     AlgebraicGeometry.Smooth
       ((Scheme.IdealSheafData.vanishingIdeal
           (⟨⇑((D.toEmbeddedData A).strictInclusion t).base '' C, hClosed29⟩ :
-            TopologicalSpace.Closeds ↥((D.toEmbeddedData A).importedProjectiveLevelBound t))).subschemeι ≫
+            TopologicalSpace.Closeds ↥((D.toEmbeddedData A).stageScheme t))).subschemeι ≫
         ambientStructureMap2 k Y hDimY D A t) := by
   have := hSmooth3
   have hStructMapEq : (D.toEmbeddedData A).levelStructureMap t = ambientStructureMap2 k Y hDimY D A t := rfl
@@ -577,7 +577,7 @@ private theorem smooth_strict_component_image
   have : AlgebraicGeometry.IsReduced
       (Scheme.IdealSheafData.vanishingIdeal
         (⟨⇑((D.toEmbeddedData A).strictInclusion t).base '' C, hClosed29⟩ :
-          TopologicalSpace.Closeds ↥((D.toEmbeddedData A).importedProjectiveLevelBound t))).subscheme :=
+          TopologicalSpace.Closeds ↥((D.toEmbeddedData A).stageScheme t))).subscheme :=
     AlgebraicGeometry.Scheme.IdealSheafData.vanishing_ideal_subscheme_reduced _ _
   have hrange :
       Set.range ⇑((Scheme.IdealSheafData.vanishingIdeal
@@ -587,7 +587,7 @@ private theorem smooth_strict_component_image
           (D.toEmbeddedData A).strictInclusion t).base
         = Set.range ⇑(Scheme.IdealSheafData.vanishingIdeal
             (⟨⇑((D.toEmbeddedData A).strictInclusion t).base '' C, hClosed29⟩ :
-              TopologicalSpace.Closeds ↥((D.toEmbeddedData A).importedProjectiveLevelBound t))).subschemeι.base := by
+              TopologicalSpace.Closeds ↥((D.toEmbeddedData A).stageScheme t))).subschemeι.base := by
     rw [Scheme.Hom.range_comp_base, SchemeGeometry.range_subscheme_inclusion_eq_support,
       SchemeGeometry.range_subscheme_inclusion_eq_support,
       AlgebraicGeometry.Scheme.IdealSheafData.coe_support_vanishingIdeal,
@@ -625,7 +625,7 @@ private theorem strict_component_point_avoids_center
     (z : ↥((D.toEmbeddedData (principalizationAlgorithm hres hRadical8)).strictSubscheme t)) (hz : z ∈ C) :
     ((D.toEmbeddedData (principalizationAlgorithm hres hRadical8)).strictInclusion t).base z ∉
       (((D.toEmbeddedData (principalizationAlgorithm hres hRadical8)).centerAt2 t).support :
-        Set ↥((D.toEmbeddedData (principalizationAlgorithm hres hRadical8)).importedProjectiveLevelBound t)) := by
+        Set ↥((D.toEmbeddedData (principalizationAlgorithm hres hRadical8)).stageScheme t)) := by
   classical
   intro hmem
   have hClosedEmbed := (D.toEmbeddedData (principalizationAlgorithm hres hRadical8)).strict_inclusion_closed_embedding t
@@ -651,7 +651,7 @@ private theorem strict_component_point_avoids_center
         (AlgebraicGeometry.Scheme.Hom.ker D.emb) []))
       t ht
   have hStageHyp2 : SchemeGeometry.CenterCondition
-      ((D.toEmbeddedData (principalizationAlgorithm hres hRadical8)).importedProjectiveLevelBound t)
+      ((D.toEmbeddedData (principalizationAlgorithm hres hRadical8)).stageScheme t)
       (ambientStructureMap2 k Y hDimY D (principalizationAlgorithm hres hRadical8) t)
       ((embeddingPrincipalization k Y hDimY D (principalizationAlgorithm hres hRadical8)).ideal t) 1
       (⋃ E ∈ (embeddingPrincipalization k Y hDimY D (principalizationAlgorithm hres hRadical8)).boundary t,
@@ -678,13 +678,13 @@ private theorem strict_component_point_avoids_center
     ideal_not_contains_component (embeddingPrincipalization k Y hDimY D (principalizationAlgorithm hres hRadical8))
       D.kernel_eq t (le_of_lt ht)
   have hcomp : ∀ E ∈ irreducibleComponents
-      ↥((D.toEmbeddedData (principalizationAlgorithm hres hRadical8)).importedProjectiveLevelBound t),
+      ↥((D.toEmbeddedData (principalizationAlgorithm hres hRadical8)).stageScheme t),
       ¬ E ⊆ (⇑((D.toEmbeddedData (principalizationAlgorithm hres hRadical8)).strictInclusion t).base '' C) := by
     intro E hE hELe
     exact (SchemeGeometry.support_contains_no_component_iff _).1 hnz E hE (hELe.trans hImageSub3)
   have hxi : ((D.toEmbeddedData (principalizationAlgorithm hres hRadical8)).strictInclusion t).base η ∉
       ((((D.toEmbeddedData (principalizationAlgorithm hres hRadical8)).centerAt2 t).support) :
-        Set ↥((D.toEmbeddedData (principalizationAlgorithm hres hRadical8)).importedProjectiveLevelBound t)) :=
+        Set ↥((D.toEmbeddedData (principalizationAlgorithm hres hRadical8)).stageScheme t)) :=
     (D.toEmbeddedData
       (principalizationAlgorithm hres hRadical8)).generic_point_avoids_center t
       C hC hfr η hη

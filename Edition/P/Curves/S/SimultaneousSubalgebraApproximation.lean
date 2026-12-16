@@ -87,7 +87,7 @@ theorem scalarStableIdeal_coprime_of_sup_top (hB : Bounded2) (hO : IsAdicComplet
   refine isUnit_iff_exists_inv.mpr ⟨y, IsFractionRing.injective O F ?_⟩
   rw [map_mul, hy, map_one, mul_inv_cancel₀ hIrreducible]
 
-theorem importedComplete (hB : Bounded2) (hO : IsAdicComplete (IsLocalRing.maximalIdeal O) O)
+theorem simultaneous_approximation_of_complete (hB : Bounded2) (hO : IsAdicComplete (IsLocalRing.maximalIdeal O) O)
     [FiniteDimensional F E]
     {ι : Type} [Finite ι] (C : ι → Subalgebra O E)
     (hC : ∀ i (e : E), ∃ a : O, a ≠ 0 ∧ a • e ∈ C i)
@@ -358,7 +358,7 @@ theorem chinese_remainder_holds : ValuationPowerOfCompletionBounds := by
   have _ : IsScalarTower O' (FractionRing O') (O' ⊗[O] E) :=
     IsScalarTower.of_algebraMap_eq fun x => (IsLocalization.lift_eq _ x).symm
   have := chinese_remainder_holds.finite_dimensional_tensor_of_fraction_ring (F := F) (E := E) hinj (FractionRing O')
-  obtain ⟨b', hb'⟩ := chinese_remainder_holds.importedComplete (F := FractionRing O') hB hcomp
+  obtain ⟨b', hb'⟩ := chinese_remainder_holds.simultaneous_approximation_of_complete (F := FractionRing O') hB hcomp
     (fun i => chinese_remainder_holds.ext O' (C i)) (fun i => chinese_remainder_holds.exists_nonzero_smul_mem_ext hinj (C i) (hC i))
     (fun i j hij => chinese_remainder_holds.ext_sup_eq_top_of_sup_eq_top _ _ (hp hij)) (fun i => (1 : O') ⊗ₜ[O] e i)
   obtain ⟨b, hb⟩ := chinese_remainder_holds.exists_simultaneous_tensor_approximation hmax hDense2 C hC b'

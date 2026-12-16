@@ -234,12 +234,12 @@ private lemma weighted_monomial_of_chart (hy : Function.Injective y) (hR : A.Adm
   set q : Fin d → K := fun j => y j / y l
   set m : K := ∏ i, A.z b i ^ A.a b i
   have hqMem : ∀ j, q j ∈ A.ring b := hq
-  have hgm : importedHeightGapProof q / m ∈ A.ring b := hg
-  have hInvMem : m / importedHeightGapProof q ∈ A.ring b := hg'
+  have hgm : pairwiseDiffProduct q / m ∈ A.ring b := hg
+  have hInvMem : m / pairwiseDiffProduct q ∈ A.ring b := hg'
   have hmMem : m ∈ A.ring b := prod_mem fun i _ => pow_mem (A.coordinate_mem_ring b i) _
-  have hHeightGapMem : importedHeightGapProof q ∈ A.ring b := prod_mem fun i _ => prod_mem fun j _ => sub_mem (hqMem i) (hqMem j)
+  have hHeightGapMem : pairwiseDiffProduct q ∈ A.ring b := prod_mem fun i _ => prod_mem fun j _ => sub_mem (hqMem i) (hqMem j)
   have hm0 : m ≠ 0 := Finset.prod_ne_zero_iff.mpr fun i _ => pow_ne_zero _ ((A.chart2 b).2.mem i).2
-  have hg0 : importedHeightGapProof q ≠ 0 := Finset.prod_ne_zero_iff.mpr fun i _ => Finset.prod_ne_zero_iff.mpr fun j hj =>
+  have hg0 : pairwiseDiffProduct q ≠ 0 := Finset.prod_ne_zero_iff.mpr fun i _ => Finset.prod_ne_zero_iff.mpr fun j hj =>
     sub_ne_zero.mpr fun h => (Finset.ne_of_mem_erase hj) (hy ((div_left_inj' hl).mp h)).symm
   have hK := isCompact_closedBall T.c (2 * T.r)
   have hcont : ∀ s : K, ContinuousOn (fun ζ => (Φ ζ).val s) (closedBall T.c (2 * T.r)) :=
@@ -247,8 +247,8 @@ private lemma weighted_monomial_of_chart (hy : Function.Injective y) (hR : A.Adm
   have hY : ContinuousOn (fun ζ => (Φ ζ).mul_vec_eq_of_cm_fixed_torsion q) (closedBall T.c (2 * T.r)) :=
     continuousOn_pi.mpr fun j => hcont (q j)
   obtain ⟨C₁, hC₁⟩ := hK.exists_bound_of_continuousOn hY
-  obtain ⟨C₂, hC₂⟩ := hK.exists_bound_of_continuousOn (hcont (importedHeightGapProof q / m))
-  obtain ⟨C₃, hC3Bound⟩ := hK.exists_bound_of_continuousOn (hcont (m / importedHeightGapProof q))
+  obtain ⟨C₂, hC₂⟩ := hK.exists_bound_of_continuousOn (hcont (pairwiseDiffProduct q / m))
+  obtain ⟨C₃, hC3Bound⟩ := hK.exists_bound_of_continuousOn (hcont (m / pairwiseDiffProduct q))
   refine ⟨l, fun ζ => (Φ ζ).mul_vec_eq_of_cm_fixed_torsion q, max C₁ (max C₂ C₃), hY.mono ball_subset_closedBall, fun ζ hζ => ?_,
     fun ζ hζ => ?_⟩
   · funext j
@@ -260,15 +260,15 @@ private lemma weighted_monomial_of_chart (hy : Function.Injective y) (hR : A.Adm
     rw [val_prod _ _ fun i _ => pow_mem (A.coordinate_mem_ring b i) _]
     refine Finset.prod_congr rfl fun i _ => ?_
     rw [val_pow2 (A.coordinate_mem_ring b i), ← congrFun (hPhiAux ζ hζ') i]; rfl
-  have hGapMap : importedHeightGapProof ((Φ ζ).mul_vec_eq_of_cm_fixed_torsion q) = (Φ ζ).val (importedHeightGapProof q) := by
-    unfold importedHeightGapProof
+  have hGapMap : pairwiseDiffProduct ((Φ ζ).mul_vec_eq_of_cm_fixed_torsion q) = (Φ ζ).val (pairwiseDiffProduct q) := by
+    unfold pairwiseDiffProduct
     rw [val_prod _ _ fun i _ => prod_mem fun j _ => sub_mem (hqMem i) (hqMem j)]
     refine Finset.prod_congr rfl fun i _ => ?_
     rw [val_prod _ _ fun j _ => sub_mem (hqMem i) (hqMem j)]
     exact Finset.prod_congr rfl fun j _ => (val_sub16 (hqMem i) (hqMem j) _).symm
-  have e₁ : (Φ ζ).val (importedHeightGapProof q) = (Φ ζ).val (importedHeightGapProof q / m) * (Φ ζ).val m := by
+  have e₁ : (Φ ζ).val (pairwiseDiffProduct q) = (Φ ζ).val (pairwiseDiffProduct q / m) * (Φ ζ).val m := by
     rw [← val_mul44 hgm hmMem, div_mul_cancel₀ _ hm0]
-  have e₂ : (Φ ζ).val m = (Φ ζ).val (m / importedHeightGapProof q) * (Φ ζ).val (importedHeightGapProof q) := by
+  have e₂ : (Φ ζ).val m = (Φ ζ).val (m / pairwiseDiffProduct q) * (Φ ζ).val (pairwiseDiffProduct q) := by
     rw [← val_mul44 hInvMem hHeightGapMem, div_mul_cancel₀ _ hg0]
   refine ⟨(hC₁ ζ hζ').trans (le_max_left _ _), ?_, ?_⟩
   · rw [hm, hGapMap, e₂, norm_mul]

@@ -19,7 +19,7 @@ def polydisc (basePoint32 : ComplexVec n) (ρ : Fin n → ℝ) : Set (ComplexVec
 
 def supportProduct {R : Type} [CommMonoid R] (a : Fin n → ℕ) (z : Fin n → R) : R := ∏ i with 0 < a i, z i
 
-def importedHeightGapProof {R : Type} [CommRing R] (y : Fin d → R) : R := ∏ i, ∏ j ∈ Finset.univ.erase i, (y i - y j)
+def pairwiseDiffProduct {R : Type} [CommRing R] (y : Fin d → R) : R := ∏ i, ∏ j ∈ Finset.univ.erase i, (y i - y j)
 
 structure LocalChart3 (X : Type) (n : ℕ) where
   V : BranchedDomain X n
@@ -40,7 +40,7 @@ def ExistsRegularLift (φ : X → ℝ) : Prop := ∃ l, DifferentiableOn ℂ l T
 
 def HasMonomialComparison (y : X → ComplexVec d) (a : Fin n → ℕ) : Prop := ∃ (l : Fin d) (Y : ComplexVec n → ComplexVec d) (C : ℝ),
   ContinuousOn Y (ball T.c (2 * T.r)) ∧ (∀ ζ ∈ T.regularLocus, y (T.ι ζ) = y (T.ι ζ) l • Y ζ) ∧ ∀ ζ ∈ ball T.c (2 * T.r),
-    ‖Y ζ‖ ≤ C ∧ ‖∏ i, ζ i ^ a i‖ ≤ C * ‖importedHeightGapProof (Y ζ)‖ ∧ ‖importedHeightGapProof (Y ζ)‖ ≤ C * ‖∏ i, ζ i ^ a i‖
+    ‖Y ζ‖ ≤ C ∧ ‖∏ i, ζ i ^ a i‖ ≤ C * ‖pairwiseDiffProduct (Y ζ)‖ ∧ ‖pairwiseDiffProduct (Y ζ)‖ ≤ C * ‖∏ i, ζ i ^ a i‖
 
 def Adapted2 [TopologicalSpace X] (U : BranchedDomain X n) : Prop := U.IsLeadingScaledAuto T.V T.J ∧ 0 < T.r ∧ T.V.IsLocalSection T.regularLocus T.ι
 

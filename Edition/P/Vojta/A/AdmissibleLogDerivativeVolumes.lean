@@ -198,7 +198,7 @@ theorem local_volume_comparison_and_max (slot_optional_label_card_le : ProductFo
     (hDetEq32 : ∀ f : κ → Φ, (Matrix.of fun b a => 𝒮.𝔸.val i (X.ι (u a (f b) / f b))).det =
       𝒮.𝔸.val i g * 𝒮.𝔸.val i (X.ι (logDerivDet X v fun k => f (e.symm k))))
     (hpos : ∃ f : Fin r → Φ, 𝒮.𝔸.val i (X.ι (logDerivDet X v fun k => f k)) ≠ 0 ∧ ∀ k, X.admissibleTermAssignment i w (f k)) :
-    determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X u) i w) = placeNorm w (𝒮.𝔸.val i g) * X.localVolume Φ (X.logDerivVector v) i w ∧
+    determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ (logDerivFamily X u) i w) = placeNorm w (𝒮.𝔸.val i g) * X.localVolume Φ (X.logDerivVector v) i w ∧
       0 < X.localVolume Φ (X.logDerivVector v) i w ∧ ∃ f : Fin r → Φ, 𝒮.𝔸.val i (X.ι (logDerivDet X v fun k => f k)) ≠ 0 ∧
         X.localVolume Φ (X.logDerivVector v) i w = placeNorm w (𝒮.𝔸.val i (X.ι (logDerivDet X v fun k => f k))) := by
   classical
@@ -220,10 +220,10 @@ theorem local_volume_comparison_and_max (slot_optional_label_card_le : ProductFo
   · rw [← slot_optional_label_card_le.1 w, hL, Real.mul_iSup_of_nonneg (hnn _)]
     unfold determinantValue
     have hRowIndep3 : ∀ f : κ → Φ, (∀ b, X.admissibleTermAssignment i w (f b)) →
-        (Matrix.of fun b a => importedIteratedJumpAckermannBound X Φ (logDerivFamily X u) i w (f b) a) =
+        (Matrix.of fun b a => admissiblePlaceMatrix X Φ (logDerivFamily X u) i w (f b) a) =
           Matrix.of fun b a => 𝒮.𝔸.val i (X.ι (u a (f b) / f b)) := fun f hf => by
       ext b a
-      simp [importedIteratedJumpAckermannBound, logDerivFamily, hf b]
+      simp [admissiblePlaceMatrix, logDerivFamily, hf b]
     apply le_antisymm
     · refine Real.iSup_le (fun f => ?_) (Real.iSup_nonneg fun _ => mul_nonneg (hnn _) (hnn _))
       by_cases hf : ∀ b, X.admissibleTermAssignment i w (f b)
@@ -231,7 +231,7 @@ theorem local_volume_comparison_and_max (slot_optional_label_card_le : ProductFo
         exact le_ciSup_of_le (Set.finite_range _).bddAbove
           ⟨fun k => f (e.symm k), fun k => ⟨(f (e.symm k)).2, hf _⟩⟩ le_rfl
       · obtain ⟨b, hb⟩ := not_forall.1 hf
-        rw [Matrix.det_eq_zero_of_row_eq_zero b fun a => by simp [importedIteratedJumpAckermannBound, hb], map_zero]
+        rw [Matrix.det_eq_zero_of_row_eq_zero b fun a => by simp [admissiblePlaceMatrix, hb], map_zero]
         exact Real.iSup_nonneg fun _ => mul_nonneg (hnn _) (hnn _)
     · refine Real.iSup_le (fun f => ?_) (Real.iSup_nonneg fun _ => hnn _)
       let f' : κ → Φ := fun b => ⟨f.1 (e b), (f.2 (e b)).1⟩
@@ -341,8 +341,8 @@ theorem volume_limit_of_derivation_expansion : VolumeLimitStep := by
   choose C hC using fun f : Fin r → Φ => 𝒮.𝔸.bounded (X.ι (logDerivDet X v fun k => f k))
   have hHeightEventually : ∀ᶠ i in 𝒮.U, ∀ f : Fin r → Φ,
       ht (𝒮.𝔸.val i (X.ι (logDerivDet X v fun k => f k))) ≤ C f * 𝒮.J i := Filter.eventually_all.2 hC
-  have key : ∀ᶠ i in 𝒮.U, ((∀ w, 0 < determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X u) i w)) ∧
-      (Function.support fun w => Real.log (determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X u) i w))).Finite) ∧
+  have key : ∀ᶠ i in 𝒮.U, ((∀ w, 0 < determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ (logDerivFamily X u) i w)) ∧
+      (Function.support fun w => Real.log (determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ (logDerivFamily X u) i w))).Finite) ∧
       placeVolumeSum X Φ u i = ∑ᶠ w, Real.log (X.localVolume Φ (X.logDerivVector v) i w) ∧
       |∑ᶠ w, Real.log (X.localVolume Φ (X.logDerivVector v) i w)| ≤ (∑ f, 2 * |C f|) * 𝒮.J i := by
     filter_upwards [hDetEventually, E2, hAddEventually, hHeightEventually, hPairingNe _ ((map_ne_zero X.ι).2 hG), 𝒮.tendsto.eventually_ge_atTop 1]
@@ -356,7 +356,7 @@ theorem volume_limit_of_derivation_expansion : VolumeLimitStep := by
     let N : Finset (Fin r → Φ) :=
       Finset.univ.filter fun f => 𝒮.𝔸.val i (X.ι (logDerivDet X v fun k => f k)) ≠ 0
     obtain ⟨hfin, hsum, hbound⟩ := log_sum_bound_of_finite_choices N
-      (fun w => determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X u) i w)) (fun w => placeNorm w (𝒮.𝔸.val i (X.ι G.det)))
+      (fun w => determinantValue (stageFactor w) (admissiblePlaceMatrix X Φ (logDerivFamily X u) i w)) (fun w => placeNorm w (𝒮.𝔸.val i (X.ι G.det)))
       (fun w => X.localVolume Φ (X.logDerivVector v) i w) (fun f w => placeNorm w (𝒮.𝔸.val i (X.ι (logDerivDet X v fun k => f k))))
       (fun f => 2 * ht (𝒮.𝔸.val i (X.ι (logDerivDet X v fun k => f k))))
       (fun w => (hloc w).1) (fun w => place_norm_pos4 slot_optional_label_card_le w hLocal69) (fun w => (hloc w).2.1)

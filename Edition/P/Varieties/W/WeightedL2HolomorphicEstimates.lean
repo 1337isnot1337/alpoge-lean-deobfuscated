@@ -97,7 +97,7 @@ theorem target_of_conjecture_inputs : ExplicitEstimateStatements → WeightedL2S
       have : Tendsto (fun q' => (T n q', root q')) (𝓝 q) (𝓝[Z.periodPoints2] (T n q, root q)) := tendsto_nhdsWithin_iff.2
         ⟨hTCont.continuousAt.prodMk (cr q m), eventually_of_mem (o.mem_nhds m) fun q' m' => (h1 q' m').1⟩
       exact (this.eventually k).mono fun _ => Eq.symm
-  have gp : ∀ p ∈ Z.periodPoints2, 0 < Z.importedHeightGapProof a p.1 := fun p m =>
+  have gp : ∀ p ∈ Z.periodPoints2, 0 < Z.scaledEvalPower a p.1 := fun p m =>
     pow_pos (div_pos (norm_pos_iff.2 m.2) (pow_pos (add_pos_of_pos_of_nonneg two_pos (normSq_nonneg5 _)) _)) _
   refine ⟨a, fun U t y r sh hU => ⟨2 * (NNReal.pi * Real.toNNReal ((1 + n * r ^ 2) ^ 2)), fun w l g hw hl hg => ?_⟩⟩
   have hPsh : isPlurisubharmonic Ω fun q => w (T n q, root q) := weight_of_local_pullbacks z.baseConsequence o fun q m => by
@@ -142,16 +142,16 @@ theorem target_of_conjecture_inputs : ExplicitEstimateStatements → WeightedL2S
       (h2 _ (s'.2.2 ξ m) (t' ξ) (by simpa using gp _ (s'.2.2 ξ m))).1
   refine le_trans ?_ (hHRest.trans ?_)
   · refine low o (measurable_coe_real o ((hEst.1.continuousOn.sub hHProp.continuousOn).norm.pow 2) hPsh.1.1 hEst.2.1.continuousOn) s'.1 fun ξ m => ?_
-    have b : ∀ s ∈ ball (t' ξ) √(Z.importedHeightGapProof a ξ), (Fin.cons s ξ : ComplexVec (n + 1)) ∈ Ω ∧ root (Fin.cons s ξ) = t' ξ := fun s u =>
+    have b : ∀ s ∈ ball (t' ξ) √(Z.scaledEvalPower a ξ), (Fin.cons s ξ : ComplexVec (n + 1)) ∈ Ω ∧ root (Fin.cons s ξ) = t' ξ := fun s u =>
       h2 (ξ, t' ξ) (s'.2.2 ξ m) s ((Real.lt_sqrt (norm_nonneg _)).1 (mem_ball_iff_norm.1 u))
-    have d : DifferentiableOn ℂ (fun s => H (Fin.cons s ξ)) (ball (t' ξ) √(Z.importedHeightGapProof a ξ)) :=
+    have d : DifferentiableOn ℂ (fun s => H (Fin.cons s ξ)) (ball (t' ξ) √(Z.scaledEvalPower a ξ)) :=
       hHProp.comp (DifferentiableOn.finCons (F' := fun _ => ℂ) differentiableOn_id (differentiableOn_const ξ)) fun s u => (b s u).1
     have key : ∀ c : ℂ, (t' ξ = t ξ → c = g ξ) → (t' ξ ≠ t ξ → c = 0) → ∃ (c' : ℂ) (ρ : ℝ) (u : ℂ → ENNReal),
         (∀ s ∈ ball c' ρ, (Fin.cons s ξ : ComplexVec (n + 1)) ∈ Ω ∧ u s = ENNReal.ofReal (‖G (Fin.cons s ξ) - H (Fin.cons s ξ)‖ ^ 2 *
           Real.exp (-(w (T n (Fin.cons s ξ), root (Fin.cons s ξ)) + l * Real.log (1 + normSq2 (T n (Fin.cons s ξ) - y)))))) ∧
-        ENNReal.ofReal (Z.importedHeightGapProof a ξ * ‖c - H (Fin.cons (t' ξ) ξ)‖ ^ 2 * Real.exp (-(w (ξ, t' ξ) + l * Real.log (1 + normSq2 (ξ - y))))) ≤
+        ENNReal.ofReal (Z.scaledEvalPower a ξ * ‖c - H (Fin.cons (t' ξ) ξ)‖ ^ 2 * Real.exp (-(w (ξ, t' ξ) + l * Real.log (1 + normSq2 (ξ - y))))) ≤
           ∫⁻ s in ball c' ρ, u s := fun c c1 c0 => by
-      have k := mean2 z.pointwiseInput (f := fun s => c - H (Fin.cons s ξ)) (c := t' ξ) (γ := Z.importedHeightGapProof a ξ) (gp (ξ, t' ξ) (s'.2.2 ξ m))
+      have k := mean2 z.pointwiseInput (f := fun s => c - H (Fin.cons s ξ)) (c := t' ξ) (γ := Z.scaledEvalPower a ξ) (gp (ξ, t' ξ) (s'.2.2 ξ m))
         (Real.exp_nonneg (-(w (ξ, t' ξ) + l * Real.log (1 + normSq2 (ξ - y))))) (d.const_sub c)
       refine ⟨_, _, _, fun s u => ⟨(b s u).1, ?_⟩, k⟩
       have g1 := hGOn (Fin.cons s ξ)

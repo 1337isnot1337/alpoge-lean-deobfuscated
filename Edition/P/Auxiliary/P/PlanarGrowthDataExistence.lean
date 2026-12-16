@@ -146,7 +146,7 @@ private theorem exists_growth_data_of_samples (hC : SeparatedApproximation K ε 
     rw [hM.sum_weights_eq_integral_sub i, hPosImageFiberEq]
     refine le_trans ?_ (sub_le_sub_left (halfPerimeter_mono ?_
       ((hK i.1).subset (Set.diff_subset (t := Metric.ball (i.2 : EuclideanPlane) r)))) _)
-    · linarith [hIntegralGap i.1, hC.importedHeightGapProof i.1 i.2 i.2.2]
+    · linarith [hIntegralGap i.1, hC.support_integral_gap i.1 i.2 i.2.2]
     · rintro _ ⟨⟨c, v, hWitness⟩, ⟨rfl, hc⟩, rfl⟩
       exact ⟨hVK _ hWitness, fun hb => hc ((hcap _ _).2 ⟨rfl, hb⟩)⟩
   · dsimp only [PlanarGrowthData.combined_hypotheses, PlanarGrowthData.nodePoints, PlanarGrowthData.clusterWeight, nodePositions]

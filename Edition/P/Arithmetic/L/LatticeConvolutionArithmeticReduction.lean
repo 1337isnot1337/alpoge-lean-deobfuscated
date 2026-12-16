@@ -76,11 +76,11 @@ def LatticeConvolutionFromComponents : Prop := HouseBoundsStatement → SmallHei
   SmallExcessDenominatorExists → ControlledIdealQuotient → BoundedIdealRepresentation → InfinitePlaceCombinationBound → LatticeConvolution
 
 theorem lattice_convolution_reduction (product : LogProductFormula) (absNorm : IdealNormFinitePlaceBound) (hCoprime23 : FinitePlaceExcessBound)
-    (importedMixedShimuraHeightsProof : HeightAndFrameNormProperties) (ideal : DenominatorIdealFromSmallHeight) (sized : SizedDenominatorFromIdeal)
+    (hHeightFrameNorm : HeightAndFrameNormProperties) (ideal : DenominatorIdealFromSmallHeight) (sized : SizedDenominatorFromIdeal)
     (coprime : SmallExcessDenominatorReduction) (quotient : IdealQuotientReduction) (reduce : IdealRepresentationFromResidues)
     (infinite : InfinitePlaceCombinationReduction) (parts : LatticeConvolutionFromComponents) : latticeConvolutionReduction := fun infiniteCase partsCase residue denominator =>
-  parts infiniteCase denominator importedMixedShimuraHeightsProof product absNorm (coprime infiniteCase partsCase (ideal denominator) hCoprime23)
+  parts infiniteCase denominator hHeightFrameNorm product absNorm (coprime infiniteCase partsCase (ideal denominator) hCoprime23)
     (quotient infiniteCase partsCase) (reduce infiniteCase residue)
-    (infinite infiniteCase partsCase importedMixedShimuraHeightsProof (sized partsCase (ideal denominator)))
+    (infinite infiniteCase partsCase hHeightFrameNorm (sized partsCase (ideal denominator)))
 
 end ArithmeticCore.ExtendedVars.Constants2.LatticeConvolution

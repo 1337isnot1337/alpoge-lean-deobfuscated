@@ -45,12 +45,12 @@ lemma rank_descent_hypotheses_mono (hGerm7 : GermBasicProperties) {𝒢 : Germ �
 lemma volume_excess_append (hAux60 : RelativeTangentHeightTransfer) {𝒢 : Germ ℚ} {ι β : Type} [Fintype β] [DecidableEq β] {r m : ℕ}
     (f : ι → 𝒢.K) (f' : Fin m → 𝒢.K) (v : Fin r → Derivation ℚ 𝒢.K 𝒢.K) (u : β → Derivation ℚ 𝒢.K 𝒢.K) {G : ℝ}
     (h : 𝒢.HasVolumeExcess f v u G) : 𝒢.HasVolumeExcess (Sum.elim f f') v u G :=
-  hAux60.1 ι (ι ⊕ Fin m) (Fin r) (Fin r) β β (𝒢.z.val ∘ Sum.elim f f') Sum.inl (𝒢.importedIteratedJumpAckermannBound v f) (𝒢.importedIteratedJumpAckermannBound u f)
-    (𝒢.importedIteratedJumpAckermannBound v (Sum.elim f f')) (𝒢.importedIteratedJumpAckermannBound u (Sum.elim f f')) 1 0 1 (Equiv.refl β) G G le_rfl
+  hAux60.1 ι (ι ⊕ Fin m) (Fin r) (Fin r) β β (𝒢.z.val ∘ Sum.elim f f') Sum.inl (𝒢.derivationEvalMatrix v f) (𝒢.derivationEvalMatrix u f)
+    (𝒢.derivationEvalMatrix v (Sum.elim f f')) (𝒢.derivationEvalMatrix u (Sum.elim f f')) 1 0 1 (Equiv.refl β) G G le_rfl
     (by rw [Matrix.one_mul]; rfl) (by rw [Matrix.zero_mul, zero_add, Matrix.one_mul]; rfl) (by simp) h
 
 lemma derivative_row_indep_append {𝒢 : Germ ℚ} {ι : Type} {m : ℕ} (f : ι → 𝒢.K) (f' : Fin m → 𝒢.K)
-    (h : LinearIndependent ℚ (𝒢.importedIteratedJumpAckermannBound 𝒢.D f).row) : LinearIndependent ℚ (𝒢.importedIteratedJumpAckermannBound 𝒢.D (Sum.elim f f')).row :=
+    (h : LinearIndependent ℚ (𝒢.derivationEvalMatrix 𝒢.D f).row) : LinearIndependent ℚ (𝒢.derivationEvalMatrix 𝒢.D (Sum.elim f f')).row :=
   LinearIndependent.of_comp (LinearMap.funLeft ℚ ℚ Sum.inl) h
 
 lemma sq_mul_div_le_succ_sq_with_min {n r k : ℕ} {J : ℝ} (hr : r ≤ n) (hIndexJ : 0 ≤ J) :

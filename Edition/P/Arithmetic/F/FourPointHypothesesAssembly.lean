@@ -114,7 +114,7 @@ theorem low_genus_model_exists : LowGenusModelExistence :=
   have h := Curves2.integral_basis_corollaries_reduction Curves2.exists_two_chart_integral_basis Curves2.trace_dual_denominator_bounds (Curves2.differential_basis_of_trace_duality Curves2.trace_dual_denominator_bounds)
   bounded_family_reduction h.2 (quadratic_cover_case h.1)
 
-theorem toChartAtlas : importedCharts := chart_construction_of_path_approximation rectangle_representation basic_bound_from_admissible_frame centered_path_approximation_exists
+theorem toChartAtlas : AdaptedTransformationExistence := chart_construction_of_path_approximation rectangle_representation basic_bound_from_admissible_frame centered_path_approximation_exists
 
 theorem small_alpha_local_case : UnitDiscriminantAtlasWithChartData := curve_derivation_main toChartAtlas exists_boundary_germ_valuation gauss_approximation_comparison derivation_flow_from_smooth_cubic
 

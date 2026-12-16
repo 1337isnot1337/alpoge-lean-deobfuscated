@@ -70,7 +70,7 @@ theorem exists_stage_joint_input_bound : ∃ c : ℕ, ∀ {w : ZeroEstimates.Set
     rcases le_or_gt μ 0 with hμ | hμ
     · simp [step_weights_of_nonpos _ hμ]
     · rw [step_base_weights_of_pos _ _ hμ, step_base_weights_of_pos _ _ hμ, step_base_weights_of_pos _ _ hμ]
-      obtain ⟨p1, p2⟩ := hH.importedPlaneHeightTheorem π (⌈Real.log (μ / h) / η⌉ - 1)
+      obtain ⟨p1, p2⟩ := hH.pairStepBounds π (⌈Real.log (μ / h) / η⌉ - 1)
       constructor
       · apply mul_le_mul_of_nonneg_left _ bot_le
         split_ifs <;> first | exact le_rfl | exact zero_le_one | (exfalso; omega)
@@ -88,7 +88,7 @@ theorem exists_stage_joint_input_bound : ∃ c : ℕ, ∀ {w : ZeroEstimates.Set
     rcases le_or_gt μ 0 with hμ | hμ
     · left; simp [step_weights_of_nonpos _ hμ]
     simp only [Pi.smul_apply, smul_eq_mul, step_base_weights_of_pos _ _ hμ]
-    obtain ⟨p1, p2⟩ := hH.importedPlaneHeightTheorem π (⌈Real.log (μ / h) / η⌉ - 1)
+    obtain ⟨p1, p2⟩ := hH.pairStepBounds π (⌈Real.log (μ / h) / η⌉ - 1)
     by_cases hu : j < f (e.up π) (⌈Real.log (μ / h) / η⌉ - 1) <;>
       by_cases hl : j < f (e.lo π) (⌈Real.log (μ / h) / η⌉ - 1)
     · left; simp [hu, hl]

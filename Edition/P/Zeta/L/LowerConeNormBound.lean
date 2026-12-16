@@ -255,7 +255,7 @@ theorem exists_lower_cone_norm_bound (hS : BandApproximantExists) : ∃ c₀ : �
     omega
   have hYNormBound : norm2 ((e.transformedShearFamily hH.inj wi t R' hH.admissibleScale_weightTarget s.y).Y X) ≤
       norm2 ((saturated_of_lift_base hH.inj pt t R' (fun v => e.transformedFamily2 (ν v) s.y)).Y fun o => e.ex a wi (X o)) + Real.sqrt (2 * Fintype.card Pl) * ϖ :=
-    ZetaTheory.WeightedStepFiberCompatibility.SplitBoxComparison.transformed_norm_le_comparison_norm hH.admissibleScale_weightTarget hH.aPrime_le_add hWiNonneg hWiLeHn hOneLeHn hH.lowerBound7 hH.importedHeightGapProof hH.hWidthSq
+    ZetaTheory.WeightedStepFiberCompatibility.SplitBoxComparison.transformed_norm_le_comparison_norm hH.admissibleScale_weightTarget hH.aPrime_le_add hWiNonneg hWiLeHn hOneLeHn hH.lowerBound7 hH.pairRatioLowerBound hH.hWidthSq
     hH.hVarpiNonneg hH.inj t R' s.y X hX
   have hLiftEstimate := normFromZero_eq_of_nondegenerate (saturated_of_lift_base hH.inj pt t R' (fun v => e.transformedFamily2 (ν v) s.y)) (fun o => e.ex a wi (X o)) X₀
     (nondegenerate_comp_balanced (e.ex_balanced hH.admissibleScale_weightTarget wi) X hX) hXZero2

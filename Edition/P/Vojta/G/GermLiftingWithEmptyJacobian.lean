@@ -38,7 +38,7 @@ theorem assemble_germ_lift : LiftedRealizationPackage := by
     refine ⟨(hreg F 𝒢' 0 X L).1 _ _ _ (by omega) le_rfl (Nat.le_add_right _ _)
       (hRegAux.1 ℚ F 𝒢 𝒢' ε X L _ (hc k)), 𝒢.z.val (c k), ?_⟩
     rw [Function.comp_apply, (ε.val _ (hc k).1).2, eq_ratCast]
-  have hRowsIndep : LinearIndependent F (𝒢'.importedIteratedJumpAckermannBound (𝒢'.D ∘ ε.e) (ε.j ∘ c)).row := by
+  have hRowsIndep : LinearIndependent F (𝒢'.derivationEvalMatrix (𝒢'.D ∘ ε.e) (ε.j ∘ c)).row := by
     refine hrows F 𝒢' (Fin 𝒢.s) _ ε.e (ε.j ∘ c) ε.e.injective fun k => ?_
     obtain ⟨m, hm⟩ := hT k
     exact ⟨m, by simp [hm, ε.coord]⟩

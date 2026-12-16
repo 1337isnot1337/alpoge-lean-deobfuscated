@@ -37,7 +37,7 @@ theorem level_bound_of_prime_inputs {bitBound : ℕ} (exists_model_with_given_pe
       exact_mod_cast (Nat.le_succ B).trans (Nat.le_mul_of_pos_right _ n0))
   have hFinite36 := o.1
   have d0 : (0 : ℝ) ≤ finrank ℚ k := Nat.cast_nonneg _
-  have importedConstantZero : (0 : ℝ) ≤ B := B.cast_nonneg
+  have hBNonneg : (0 : ℝ) ≤ B := B.cast_nonneg
   have scaled_C_zero_add_beta_le_C_zero_aux : ∀ p : ℝ, 0 ≤ p → 2 ≤ X + p := fun p q => by simp only [X]; linarith
   have hX : ∀ p : ℝ, 0 ≤ p → (finrank ℚ k + η + ((B + 1) * N : ℕ) + 2 + p) ^ c' ≤ (X + p) ^ ((1 + (1 * b + 1) + 1) * c') := fun p q =>
     pow_le_pow_mul5 (le_of_eq_of_le (by push_cast; ring) (add_le_pow_succ_add (scaled_C_zero_add_beta_le_C_zero_aux p q) (weight_polynomial_matrix_bound (a := finrank ℚ k + η + 2 + p) (by simp only [X]; linarith)) (mul_le_pow_add7 (scaled_C_zero_add_beta_le_C_zero_aux p q)
@@ -208,7 +208,7 @@ theorem pair_bound_uniform {bitBound : ℕ} (exists_model_with_given_periods : P
   obtain ⟨k', R, R', l, j, hDegBound23⟩ := h y hy y' hy' k η k₁ r₁ i q i' q' f1 u
   have hFinite36 := q.1
   have d0 : (0 : ℝ) ≤ finrank ℚ k := Nat.cast_nonneg _
-  have importedConstantZero : (0 : ℝ) ≤ B := B.cast_nonneg
+  have hBNonneg : (0 : ℝ) ≤ B := B.cast_nonneg
   have l1 := Real.log_natCast_nonneg r
   have hLogAbsDiscrNonneg : 0 ≤ Real.log |(discr F : ℝ)| := (Real.log_intCast_nonneg _).trans_eq (Real.log_abs _).symm
   generalize hY : finrank ℚ k + η + B + 2 + Real.log |(discr F : ℝ)| + Real.log r = Y

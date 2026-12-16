@@ -42,7 +42,7 @@ theorem Core.field_arithmetic_inputs : Core.FieldArithmeticInputs := by
   exact ⟨ratio_input, lawExists, normBound3, slopeLower, slopeUpper, s.common additionLawsExistIff, s.local_estimates additionLawsExistIff closing_condition normBound3 slopeLower, closing_estimate,
     slope_gap_input, slopeGap, s.evaluation additionLawsExistIff, s.lower_estimate additionLawsExistIff, ratioBound, s.derivEstimate, finalBound2,
     s.dual additionLawsExistIff slopeLower closing_estimate slope_gap_input finalBound2, s.lowerBound additionLawsExistIff normBound3 (s.diamond additionLawsExistIff closing_condition independent_differential_extension),
-    s.limit s.ratioData, ChartCover2.analytic_chart_steps.importedHeightGapProof, Count2.section_counting_steps.levelGeometry additionLawsExistIff, Count2.riemann_roch_dimension_formula, ArithmeticModel.exists_derivation_adapted_chart,
+    s.limit s.ratioData, ChartCover2.analytic_chart_steps.localVariation, Count2.section_counting_steps.levelGeometry additionLawsExistIff, Count2.riemann_roch_dimension_formula, ArithmeticModel.exists_derivation_adapted_chart,
     bounded_derivation_facts2⟩
 
 end ArithmeticCore.MilnorWood2

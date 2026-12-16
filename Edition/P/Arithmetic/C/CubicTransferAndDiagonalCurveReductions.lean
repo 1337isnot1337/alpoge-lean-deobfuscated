@@ -60,7 +60,7 @@ def BasicBoundFromAdmissibleFrame : Prop := Over fun _ _ _ _ _ D => ∀ z c η �
 def CenteredPathApproximationExistence : Prop := Over fun p _ F _ _ D => ∀ l z c η Φ, isApproxLog p l → IsIntegralAnnulusPresentation z c η Φ → ∀ H : Hypotheses2 D z c, H.IsAdapted3 η →
   ∀ a ρ, AdmissibleRadius c a ρ → ∃ δ : F → F, IsApproximateDerivation2 p (H.v a ρ) δ ∧ δ (z - algebraMap _ F a) = 0 ∧
     ∀ t, δ (algebraMap _ F t) = algebraMap _ F (t * l t)
-def importedCharts : Prop := Over fun p _ _ _ _ D => ∀ l z c η Φ, isApproxLog p l → IsIntegralAnnulusPresentation z c η Φ → D z ≠ 0 →
+def AdaptedTransformationExistence : Prop := Over fun p _ _ _ _ D => ∀ l z c η Φ, isApproxLog p l → IsIntegralAnnulusPresentation z c η Φ → D z ≠ 0 →
   ∃ H : AdmissibleTransformation l D z c, H.toHypotheses2.IsAdapted3 η ∧ HasCoprimeRationalUnitFactorization z c η
 def GaussianGermValuationExistence : Prop := Over fun p _ F _ _ D => ∀ l z c (H : AdmissibleTransformation l D z c) (b : Bool), (b = false → c ≠ 0) →
   ∃ w, H.Germ b w ∧ IsApproximateDerivation2 p w (H.δ 0) ∧ (∀ g, ∃ t : PadicAlgCl p, size2 (w g) = Real.log ‖t‖ ∧ (t = 0 ↔ g = 0)) ∧
@@ -93,9 +93,9 @@ def NormalizedWeierstrassModelTransfer : Prop := PadicModelTransfer fun _ _ _ _ 
 def PadicFlowAndCoreTransfer : Prop := PadicModelTransfer fun p _ _ _ _ D => RegularDerivationWithConstantKernel D ∧ HasComplexWithCore p D
 def DiagonalLowGenusModelReduction : Prop := DiagonalCurveSpecialization HasSimpleOrCubicModel
 
-def ChartConstructionOfPathApproximation : Prop := ScaleCondition → BasicBoundFromAdmissibleFrame → CenteredPathApproximationExistence → importedCharts
-def UnitDiscriminantAtlasReduction : Prop := importedCharts → GaussianGermValuationExistence → GaussApproximationComparison → DerivationFlowFromSmoothCubic → Good
-def LargeParameterAtlasReduction : Prop := importedCharts → GaussianGermValuationExistence → GaussApproximationComparison → DerivationFlowFromSmoothCubic → LargeParameterAtlasExistence
+def ChartConstructionOfPathApproximation : Prop := ScaleCondition → BasicBoundFromAdmissibleFrame → CenteredPathApproximationExistence → AdaptedTransformationExistence
+def UnitDiscriminantAtlasReduction : Prop := AdaptedTransformationExistence → GaussianGermValuationExistence → GaussApproximationComparison → DerivationFlowFromSmoothCubic → Good
+def LargeParameterAtlasReduction : Prop := AdaptedTransformationExistence → GaussianGermValuationExistence → GaussApproximationComparison → DerivationFlowFromSmoothCubic → LargeParameterAtlasExistence
 def WeierstrassModelTransferImplication : Prop := AdmissibleParameterForJ → NormalizedWeierstrassModelTransfer
 def CubicTransferReduction : Prop := padicApproximateLogExists → NormalizedWeierstrassModelTransfer → DerivationFlowFromSmoothCubic → Good → LargeParameterAtlasExistence → CoreExistenceOfFlowAndAtlas → PadicFlowAndCoreTransfer
 def LowGenusModelOfDimensionAndGenus : Prop := EventualPoleSpaceDimension → QuadraticModelGenusFormula → LowGenusModelExistence

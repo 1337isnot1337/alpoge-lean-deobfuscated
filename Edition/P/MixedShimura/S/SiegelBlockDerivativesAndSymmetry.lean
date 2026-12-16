@@ -54,7 +54,7 @@ theorem hasMatrixDerivAt.sub2 {f f' k k' : E → Matrix m n ℝ} (h : hasMatrixD
     hasMatrixDerivAt (fun y => f y - k y) x fun z => f' z - k' z := by simpa only [sub_eq_add_neg] using h.add h'.neg2
 theorem hasMatrixDerivAt.translateWitt {f f' : E → Matrix m n ℝ} (h : hasMatrixDerivAt f x f') : hasMatrixDerivAt (fun y => (f y)ᵀ) x fun z => (f' z)ᵀ :=
   hasMatrixDerivAt.mk' fun i j => h.toSubmodule2 j i
-theorem hasMatrixDerivAt.importedIteratedJumpAckermannBound {f f' : E → Matrix l n ℝ} {k k' : E → Matrix m n ℝ} (h : hasMatrixDerivAt f x f') (h' : hasMatrixDerivAt k x k') :
+theorem hasMatrixDerivAt.stackRows {f f' : E → Matrix l n ℝ} {k k' : E → Matrix m n ℝ} (h : hasMatrixDerivAt f x f') (h' : hasMatrixDerivAt k x k') :
     hasMatrixDerivAt (fun y => fromRows (f y) (k y)) x fun z => fromRows (f' z) (k' z) := hasMatrixDerivAt.mk' fun i j => by
   rcases i with i | i
   exacts [h.toSubmodule2 i j, h'.toSubmodule2 i j]
@@ -132,7 +132,7 @@ theorem derivative_formula_from_inputs : CoordinateAnalyticityFromInputs := by
   rw [show (⇑reCLM : ℂ → ℝ) = re from rfl] at hX hA hP
   rw [show (⇑imCLM : ℂ → ℝ) = im from rfl] at hY hB hQ
   have hu := (hY.inv2 u1 hLeMul3 hd).mul u1 hB
-  have hDiff : hasMatrixDerivAt (fun y => lowerUnit (sym y)) x _ := (hA.sub2 (hX.mul u1 hu)).importedIteratedJumpAckermannBound hu.neg2
+  have hDiff : hasMatrixDerivAt (fun y => lowerUnit (sym y)) x _ := (hA.sub2 (hX.mul u1 hu)).stackRows hu.neg2
   have h1 := hP.add (((hu.neg2.translateWitt.mul u1 hA).add (hA.translateWitt.mul u1 hu.neg2)).smul 2⁻¹)
   have h2 := hQ.add (((hu.neg2.translateWitt.mul u1 hB).add (hB.translateWitt.mul u1 hu.neg2)).smul 2⁻¹)
   rw [funext fun y => (lower_block_re_im_formula (sym y)).1, funext fun y => (lower_block_re_im_formula (sym y)).2]

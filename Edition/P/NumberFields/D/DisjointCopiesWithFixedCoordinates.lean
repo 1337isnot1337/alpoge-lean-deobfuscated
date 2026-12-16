@@ -195,11 +195,11 @@ theorem card_coordinate_subtype_le (p : σ × K.C → Prop) [DecidablePred p] :
   simp [Fintype.card_prod, Fintype.card_finset]
 
 theorem empty_coordinate_frame (P : A.pairConsistencyIndicator) :
-    IsFrameAtPrime P fun (α : σ) (x : {l : σ × K.C // ¬l.2 ≠ ∅}) => K.importedIteratedJumpAckermannBound σ α x.1 := by
+    IsFrameAtPrime P fun (α : σ) (x : {l : σ × K.C // ¬l.2 ≠ ∅}) => K.indexedBlockRow σ α x.1 := by
   refine Fintype.linearIndependent_iff.2 fun g hg α => ?_
   have h := congrFun hg ⟨(α, ∅), by simp⟩
-  have hr : ∀ β, K.importedIteratedJumpAckermannBound σ β (α, ∅) = if α = β then 1 else 0 := fun β => by
-    simp only [ValueContext.importedIteratedJumpAckermannBound, ValueContext.row]
+  have hr : ∀ β, K.indexedBlockRow σ β (α, ∅) = if α = β then 1 else 0 := fun β => by
+    simp only [ValueContext.indexedBlockRow, ValueContext.row]
     split_ifs <;> simp_all [K.monEmpty]
   simp only [Finset.sum_apply, Pi.smul_apply, Matrix.of_apply, hr] at h
   rw [Finset.sum_eq_single α (fun β _ hβ => by simp [Ne.symm hβ]) (by simp)] at h
@@ -217,7 +217,7 @@ theorem adapted_reindex_equiv {τ : Type} [Fintype τ] (e : τ ≃ σ × K.C) (Z
   exact (PrimeCoordinates.Locality.prob_eq_zero h).le
 
 theorem coordinate_rows_intertwine_reindex {τ : Type} [Fintype τ] (e : τ ≃ σ × K.C) :
-    IsRowFormPullback (fun v => v ∘ e.symm) (K.importedIteratedJumpAckermannBound σ) (fun α => K.importedIteratedJumpAckermannBound σ α ∘ e) := by
+    IsRowFormPullback (fun v => v ∘ e.symm) (K.indexedBlockRow σ) (fun α => K.indexedBlockRow σ α ∘ e) := by
   refine ⟨⟨fun _ _ => rfl, fun u => ⟨u ∘ e, by funext l; simp⟩⟩, fun α v => ?_⟩
   simp only [tripleForm]
   rw [← Equiv.sum_comp e]
@@ -235,7 +235,7 @@ theorem disjoint_copy_system_of_inputs : DisjointSupportSwaps := by
   let z₀ : {l : σ × K.C // l.2 ≠ ∅} → ℝ := fun s => K.flipFirstBlock z s.1
   let s₀ : admissibleDefect A n {l : σ × K.C // l.2 ≠ ∅} :=
     ⟨{l : σ × K.C // ¬l.2 ≠ ∅}, σ, inferInstance, inferInstance, inferInstance, inferInstance,
-      fun x => Z x.1, fun x => K.flipFirstBlock z x.1, fun α => K.importedIteratedJumpAckermannBound σ α ∘ e, a, y, K.invLogPow 60, 1, I⟩
+      fun x => Z x.1, fun x => K.flipFirstBlock z x.1, fun α => K.indexedBlockRow σ α ∘ e, a, y, K.invLogPow 60, 1, I⟩
   have hElimZEq : Sum.elim Z₀ s₀.Z = Z ∘ e := by
     funext x
     cases x <;> rfl
@@ -251,8 +251,8 @@ theorem disjoint_copy_system_of_inputs : DisjointSupportSwaps := by
     exact ArithmeticCore.E.CoordIndex.box_approx_restrict Z (K.flipFirstBlock z) 0 hFrame36 e.toEmbedding
   have hStepHolds : K.WittRepresentable (Sum.elim Z₀ s₀.Z) s₀.w a y (K.invLogPow 60) 100 1 := by
     rw [hElimZEq]
-    have h := (hRK K hK Z (K.importedIteratedJumpAckermannBound σ)).carry (Z ∘ e) (fun v => v ∘ e.symm)
-      (fun α => K.importedIteratedJumpAckermannBound σ α ∘ e) 1 a y (K.invLogPow 60) 100 0 1 hFrame36.1 (adapted_reindex_equiv e Z) (coordinate_rows_intertwine_reindex e)
+    have h := (hRK K hK Z (K.indexedBlockRow σ)).carry (Z ∘ e) (fun v => v ∘ e.symm)
+      (fun α => K.indexedBlockRow σ α ∘ e) 1 a y (K.invLogPow 60) 100 0 1 hFrame36.1 (adapted_reindex_equiv e Z) (coordinate_rows_intertwine_reindex e)
       (by simpa using hrep)
     simpa using h
   have h₀ : IterationInvariant K Z₀ z₀ I₀ (K.Q ^ 15 * 2 ^ K.r) (hRelation3 K.S a 0) 0 s₀ :=

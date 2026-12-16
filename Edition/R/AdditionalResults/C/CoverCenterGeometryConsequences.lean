@@ -68,7 +68,7 @@ structure CoverCenterHypotheses : Prop where
       CenterHasNormalCrossings p Z (H :: N)
   stageGeometry :
     ∀ (T : ResolutionProblem.{u}), T.Valid3 → ∀ (s : T.Resolution3) (i : ℕ), i ≤ s.toBlowupSequence2.length →
-      (T.importedProjectiveLevelBound s i).Valid3
+      (T.stageProblem s i).Valid3
   orderAt_le_mult_at_resolution_stage :
     ∀ (T : ResolutionProblem.{u}), T.Valid3 →
       (∀ x : ↥T.scheme, orderAt T.ideal x ≤ (T.mult : ℕ∞)) →

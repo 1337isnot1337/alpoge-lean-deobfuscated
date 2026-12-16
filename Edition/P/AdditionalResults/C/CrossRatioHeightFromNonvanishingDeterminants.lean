@@ -41,7 +41,7 @@ theorem logHouse_le_of_rowColumnSelection_D_ne_zero {c : Fin (2 * m + 3) → L} 
   have key : ∀ v w, IsAdmissibleExtension v w → ∀ θ, w < θ → θ ^ A = v (ξ pc / η pc) →
       ∃ γ, θ * v ((μ γ).D x) ≤ w ^ ex m (μ γ).κ (μ γ).r * (μ γ).B x v := fun v w h θ t ht => by
     have t1 : 1 < θ := h.1.trans_lt t
-    obtain ⟨i, hGapLeft, hGapRight⟩ := importedHeightGapProof (fun j : _ × _ => v (α j.1 j.2)) (fun j => v (β j.1 j.2)) (fun _ => v.nonneg _) t1.le
+    obtain ⟨i, hGapLeft, hGapRight⟩ := exists_geometric_gap (fun j : _ × _ => v (α j.1 j.2)) (fun j => v (β j.1 j.2)) (fun _ => v.nonneg _) t1.le
     simp only [Fintype.card_prod, Fintype.card_fin] at hGapLeft
     let I := fun s => univ.filter fun j => v (β s j) ≤ θ ^ (2 * i) * v (α s j)
     obtain ⟨k, hk⟩ := Fintype.exists_lt_card_fiber_of_mul_lt_card

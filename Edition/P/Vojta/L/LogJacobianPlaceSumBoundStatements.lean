@@ -53,15 +53,15 @@ def NonexceptionalLiftExists : Prop := ∀ (F σ : Type) [Field F] [NumberField 
 def RowDenominatorBound : Prop := ∀ (F : Type) [Field F] [NumberField F] (𝒢 : Germ F) (ι μ β : Type) [Fintype μ] [Fintype β]
   (n M s : ℕ) (Λ : ℝ) (ξ : ι → 𝒢.K) (f : μ → 𝒢.K) (u : β → Derivation ℚ 𝒢.K 𝒢.K) (y : μ → ℚ) (U : Matrix β μ ℚ)
   (C : Matrix (Fin s) β ℚ), 2 ≤ M → 𝒢.canTransfer n M ξ f (Fin.elim0 : Fin 0 → _) u → (∀ l, y l ≠ 0 ∧ 𝒢.z.val (f l) = y l) →
-  𝒢.importedIteratedJumpAckermannBound u f = U.map Rat.cast → (∀ w i, WittCoeffFiltrationBound2 w (Real.exp Λ) y ((C * U) i)) →
+  𝒢.derivationEvalMatrix u f = U.map Rat.cast → (∀ w i, WittCoeffFiltrationBound2 w (Real.exp Λ) y ((C * U) i)) →
     ∃ N : ℕ, 0 < N ∧ Real.log N ≤ 4 * n ^ 2 * (finrank ℚ F + 2) * Real.log M ∧
-      TangentRowPlaceBounds N (Λ + Real.log M + 1) (𝒢.z.val ∘ ξ) (C.map Rat.cast * 𝒢.importedIteratedJumpAckermannBound u ξ)
+      TangentRowPlaceBounds N (Λ + Real.log M + 1) (𝒢.z.val ∘ ξ) (C.map Rat.cast * 𝒢.derivationEvalMatrix u ξ)
 
 def TriangularEliminationExists : Prop := ∀ (F σ ν : Type) [Field F] [CharZero F] [Fintype σ] [DecidableEq σ] [Fintype ν] [DecidableEq ν]
   (𝒢 : Germ F) (a X L : ℕ) (ρ : ν → MvPolynomial (σ ⊕ ν) ℤ) (ξ : σ ⊕ ν → 𝒢.K) (V : Matrix σ (σ ⊕ ν) F), 𝒢.Admissible4 a X L 3 →
   card σ ≤ a → (∀ l, 𝒢.weightedSimplex X L (ξ l)) → (∀ i, aeval ξ (ρ i) = 0) → IsTangentData ρ (𝒢.z.val ∘ ξ) V →
     ∃ (s : ℕ) (e : Fin s ↪ σ) (P : σ → MvPolynomial (Option (Fin s)) ℤ) (A : Matrix (Fin s) (σ ⊕ ν) F)
-      (N : Matrix (Fin 𝒢.s) (Fin s) F), AlgebraicIndependent ℚ (ξ ∘ .inl ∘ e) ∧ 𝒢.importedIteratedJumpAckermannBound 𝒢.D ξ = N * A ∧ N.rank = s ∧
+      (N : Matrix (Fin 𝒢.s) (Fin s) F), AlgebraicIndependent ℚ (ξ ∘ .inl ∘ e) ∧ 𝒢.derivationEvalMatrix 𝒢.D ξ = N * A ∧ N.rank = s ∧
       A = A.submatrix id .inl * V ∧ A.submatrix id (.inl ∘ e) = 1 ∧ ∀ i ∉ Set.range e,
         let c : Option (Fin s) → σ ⊕ ν := fun o => .inl (o.elim i e)
         let x := 𝒢.z.val ∘ ξ
@@ -76,7 +76,7 @@ def SpecializationDenominatorBound : Prop := ∀ (F σ : Type) [Field F] [Number
   BoundedAlgebraicRelation (baseBudget a β) (ε.j ∘ c) (Fin.elim0 : Fin 0 → 𝒢'.K) ξ →
     ∃ e : Matrix (Fin 𝒢'.s) (Fin 𝒢'.s) F, e.det ≠ 0 ∧ ∀ (s : ℕ) (I : Fin s → Fin 𝒢'.s), ∃ N : ℕ,
       0 < N ∧ Real.log N ≤ J / (2 ^ (β + 3) * a ^ 2) ∧
-        TangentRowPlaceBounds N (J / (2 ^ (β + 1) * a ^ 2)) (𝒢'.z.val ∘ ξ) (e.submatrix I id * 𝒢'.importedIteratedJumpAckermannBound 𝒢'.D ξ)
+        TangentRowPlaceBounds N (J / (2 ^ (β + 1) * a ^ 2)) (𝒢'.z.val ∘ ξ) (e.submatrix I id * 𝒢'.derivationEvalMatrix 𝒢'.D ξ)
 
 def ExceptionalOrPlaceSumBound : Prop := ∀ (F σ : Type) [Field F] [NumberField F] [Fintype σ] [DecidableEq σ] (a β X L r : ℕ) (J : ℝ)
   (R : Fin r → MvPolynomial (Option σ) ℤ) (x : σ ⊕ Fin r → F) V (𝒢 : Germ ℚ) (c : σ × Fin (finrank ℚ F) → 𝒢.K),

@@ -58,15 +58,15 @@ theorem mem_column_sum_iff {q : Matrix μ ι ℚ} {U : ι → M.Sub Unit} {x} :
     exact Submodule.sum_mem _ fun i _ => mapVector_le_sigma q U i (mem_vectorImage.2 ⟨y i, hy i, rfl⟩)
 
 theorem mem_product_iff {p : Matrix κ μ ℚ} {K : κ → M.Sub Unit} {x} :
-    x ∈ (importedIteratedJumpAckermannBound p K).1 ↔ ∀ k, (fun _ => act2 M.W p x k) ∈ (K k).1 := by
-  simp only [PlanarValuation.importedIteratedJumpAckermannBound, mem_finset_inf, mem_univ, true_implies]
+    x ∈ (matrixComapInf p K).1 ↔ ∀ k, (fun _ => act2 M.W p x k) ∈ (K k).1 := by
+  simp only [PlanarValuation.matrixComapInf, mem_finset_inf, mem_univ, true_implies]
   rfl
 
 theorem one_eq_pow [DecidableEq μ] (K : M.Sub Unit) :
-    importedIteratedJumpAckermannBound (1 : Matrix μ μ ℚ) (fun _ => K) = pow μ K :=
+    matrixComapInf (1 : Matrix μ μ ℚ) (fun _ => K) = pow μ K :=
   ext2 fun x => by simp only [Congruence2.mem_product_iff, arithmeticAction_one_apply, mem_step_iff_fixed]
 
-theorem span_one [DecidableEq μ] (U : μ → M.Sub Unit) : span2 (1 : Matrix μ μ ℚ) U = importedIteratedJumpAckermannBound 1 U :=
+theorem span_one [DecidableEq μ] (U : μ → M.Sub Unit) : span2 (1 : Matrix μ μ ℚ) U = matrixComapInf 1 U :=
   ext2 fun x => by simp [Congruence2.mem_column_sum_iff, Congruence2.mem_product_iff, arithmeticAction_one_apply]
 
 theorem pow_top : pow μ (⊤ : M.Sub Unit) = ⊤ :=
@@ -92,13 +92,13 @@ theorem span_fromCols (q : Matrix μ ι ℚ) (q' : Matrix μ ι' ℚ) (U : ι �
 
 theorem cutOut_fromRows (p : Matrix κ μ ℚ) (p' : Matrix κ' μ ℚ) (K : κ → M.Sub Unit)
     (K' : κ' → M.Sub Unit) :
-    importedIteratedJumpAckermannBound (Matrix.fromRows p p') (Sum.elim K K') = importedIteratedJumpAckermannBound p K ⊓ importedIteratedJumpAckermannBound p' K' :=
+    matrixComapInf (Matrix.fromRows p p') (Sum.elim K K') = matrixComapInf p K ⊓ matrixComapInf p' K' :=
   ext2 fun x => by
     simp only [Congruence2.mem_product_iff, arithmeticAction_fromRows, Sum.forall, Sum.elim_inl, Sum.elim_inr,
       SubmoduleModel.Sub.mem_inf2]
 
-theorem cutOut_of_isEmpty [IsEmpty κ] (p : Matrix κ μ ℚ) (K : κ → M.Sub Unit) : importedIteratedJumpAckermannBound p K = ⊤ := by
-  rw [PlanarValuation.importedIteratedJumpAckermannBound, Finset.univ_eq_empty, Finset.inf_empty]
+theorem cutOut_of_isEmpty [IsEmpty κ] (p : Matrix κ μ ℚ) (K : κ → M.Sub Unit) : matrixComapInf p K = ⊤ := by
+  rw [PlanarValuation.matrixComapInf, Finset.univ_eq_empty, Finset.inf_empty]
 
 theorem column_sum_le_sup_pow_of_expansion (q : Matrix μ ι ℚ) (q' : Matrix μ ι' ℚ) {U : ι → M.Sub Unit}
     {U' : ι' → M.Sub Unit} {K : M.Sub Unit}
@@ -144,13 +144,13 @@ theorem arithmetic_action_one_kronecker [DecidableEq ι] (t : Matrix μ κ ℚ) 
   simp [arithmeticAction_apply, Fintype.sum_prod_type, Matrix.one_apply]
 
 theorem left_row_preimage [DecidableEq μ'] (p : Matrix κ μ ℚ) (K : κ → M.Sub Unit) :
-    left μ' (importedIteratedJumpAckermannBound p K) = importedIteratedJumpAckermannBound (p ⊗ₖ (1 : Matrix μ' μ' ℚ)) fun k => K k.1 :=
+    left μ' (matrixComapInf p K) = matrixComapInf (p ⊗ₖ (1 : Matrix μ' μ' ℚ)) fun k => K k.1 :=
   ext2 fun x => by
     simp only [mem_left_iff, Congruence2.mem_product_iff, arithmetic_action_kronecker_one, Prod.forall]
     exact forall_comm
 
 theorem right_row_preimage [DecidableEq μ] (p : Matrix κ μ' ℚ) (K : κ → M.Sub Unit) :
-    right μ (importedIteratedJumpAckermannBound p K) = importedIteratedJumpAckermannBound ((1 : Matrix μ μ ℚ) ⊗ₖ p) fun k => K k.2 :=
+    right μ (matrixComapInf p K) = matrixComapInf ((1 : Matrix μ μ ℚ) ⊗ₖ p) fun k => K k.2 :=
   ext2 fun x => by simp only [mem_right_iff, Congruence2.mem_product_iff, arithmetic_action_one_kronecker, Prod.forall]
 
 theorem left_column_sum [DecidableEq μ'] (q : Matrix μ ι ℚ) (U : ι → M.Sub Unit) :
@@ -180,7 +180,7 @@ end Comparison3
 
 theorem basic_generated_sum_or_preimage {M : FiniteRankModel.{0} ℚ} {B : Set (M.Sub Unit)} {ι : Type} [Fintype ι] {S : M.Sub ι}
     (h : BasicGenerated B ι S) : ∃ (κ : Type) (_ : Fintype κ) (U : κ → M.Sub Unit),
-      (∀ k, U k ∈ B ∨ U k = ⊤ ∨ U k = ⊥) ∧ ((∃ q, S = span2 q U) ∨ ∃ p, S = importedIteratedJumpAckermannBound p U) := by
+      (∀ k, U k ∈ B ∨ U k = ⊤ ∨ U k = ⊥) ∧ ((∃ q, S = span2 q U) ∨ ∃ p, S = matrixComapInf p U) := by
   cases h with
   | sum v U hU =>
     exact ⟨_, inferInstance, U, fun k => (hU k).imp_right Or.inl,

@@ -251,12 +251,12 @@ theorem assemble_bracket_volume_estimate : ContactApproximationReduction := by
       Fintype.card_unit] at this
     exact this.trans hU.1
   set x : ι → ℚ := 𝒢.z.val ∘ f with hx
-  set V := 𝒢.importedIteratedJumpAckermannBound (b ∘ .inl ∘ .inl) f with hV
-  set W := 𝒢.importedIteratedJumpAckermannBound (b ∘ .inl ∘ .inr) f with hW
-  set U₁ := 𝒢.importedIteratedJumpAckermannBound (b ∘ .inr) f with hU₁
-  have hrows : 𝒢.importedIteratedJumpAckermannBound b f = fromRows (fromRows V W) U₁ := by
+  set V := 𝒢.derivationEvalMatrix (b ∘ .inl ∘ .inl) f with hV
+  set W := 𝒢.derivationEvalMatrix (b ∘ .inl ∘ .inr) f with hW
+  set U₁ := 𝒢.derivationEvalMatrix (b ∘ .inr) f with hU₁
+  have hrows : 𝒢.derivationEvalMatrix b f = fromRows (fromRows V W) U₁ := by
     ext ((j | j) | j) l <;> rfl
-  have htarget : 𝒢.importedIteratedJumpAckermannBound (Sum.elim (b ∘ .inl ∘ .inr) (b ∘ .inr)) f = fromRows W U₁ := by
+  have htarget : 𝒢.derivationEvalMatrix (Sum.elim (b ∘ .inl ∘ .inr) (b ∘ .inr)) f = fromRows W U₁ := by
     ext (j | j) l <;> rfl
   have hSimplexN : 𝒢.weightedSimplex X N (logDerivPairing f₀ g₀ (b (.inr ()))) :=
     germ_bound_log_deriv_pairing hR hsa haLeL hX hOneLeA8 hκ hL2 hSimplexF hg₀ (hSimplex5 _)
@@ -291,7 +291,7 @@ theorem assemble_bracket_volume_estimate : ContactApproximationReduction := by
     intro xCoeffs y
     funext l
     rw [(val_linear_combination (Sum.elim xCoeffs y) (fun x => b (.inl x)) fun x => hbf _ l).2]
-    simp [hV, hW, Germ.importedIteratedJumpAckermannBound, vecMul, dotProduct, Fintype.sum_sum_type]
+    simp [hV, hW, Germ.derivationEvalMatrix, vecMul, dotProduct, Fintype.sum_sum_type]
   have hBilinEq : ∀ (xCoeffs otherCoeffs : Fin r → ℚ) (y y' : Fin c → ℚ), y ⬝ᵥ B *ᵥ y' =
       ϑ * 𝒢.z.val (logDerivPairing f₀ g₀
         ⁅∑ x, Sum.elim xCoeffs y x • b (.inl x), ∑ x, Sum.elim otherCoeffs y' x • b (.inl x)⁆) := by

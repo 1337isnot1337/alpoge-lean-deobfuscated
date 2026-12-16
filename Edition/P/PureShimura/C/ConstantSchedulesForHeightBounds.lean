@@ -172,7 +172,7 @@ variable {e Q : ℕ} {κ : Type} [Fintype κ]
 theorem integral_multiple_schedule (e n c : ℕ) (fr : PureShimuraBounds2.Schedule.rowSchedule (fun h : EmbeddingValuationEquidistribution => h e (n + e)) c) : PureShimuraBounds2.Schedule.rowSchedule (fun h : EmbeddingValuationEquidistribution => exists_model_valuation_bound h e n) c := by
   intro κ _ ω j o o' q Q w B hn h f r Y hX
   obtain ⟨m, m', hAnalytic2⟩ := h.analyticOnNhd_of_differentiableOn
-  obtain ⟨hQTwoPos4, wQ, importedConstantZero⟩ := h.num
+  obtain ⟨hQTwoPos4, wQ, hBNonneg⟩ := h.num
   let ι : Fin e → κ ⊕ Fin e := fun i => inl (j i)
   let a : MvPolynomial (κ ⊕ Fin e) AlgebraicIntegers := X (inl o) * (∏ i, rename ι (q i)) ^ w
   let a' : MvPolynomial (κ ⊕ Fin e) AlgebraicIntegers := X (inl o') * (∏ i, X (inr i)) ^ w
@@ -257,13 +257,13 @@ theorem local_to_global_schedule {e n c c' : ℕ} (h1 : PureShimuraBounds2.Sched
       ((e + 1) * (x + 2) * x + (e + 1) * (x + 2) * x + 2) ^ c + (e * x + 1) * x) :
     PureShimuraBounds2.Schedule.rowSchedule (fun h : IntegralScalingExists => h e n) c' := by
   intro κ _ ω j o o' q Q w B hn h
-  obtain ⟨hQTwoPos4, wQ, importedConstantZero⟩ := h.num
+  obtain ⟨hQTwoPos4, wQ, hBNonneg⟩ := h.num
   obtain ⟨X, hX⟩ : ∃ X : ℝ, X = _ := ⟨_, rfl⟩
   choose! d d0 hd le using fun f r => h1 κ ω j o o' q Q w B hn h f r X hX
   have hXNonneg : 0 ≤ X := hX ▸ by positivity
   have rowSchedule : (Q ^ e : ℕ) * X + X + (e * w + 1 : ℕ) * (Q : ℝ) ≤ (Q + B + 2) ^ c' := by
     refine le_trans ?_ ((le_abs_self _).trans (h2 _ (by positivity)))
-    have a : (Q : ℝ) ≤ Q + B := le_add_of_nonneg_right importedConstantZero
+    have a : (Q : ℝ) ≤ Q + B := le_add_of_nonneg_right hBNonneg
     have a' : (w : ℝ) ≤ Q + B := (Nat.cast_le.2 wQ).trans a
     rw [hX, add_comm B]
     push_cast

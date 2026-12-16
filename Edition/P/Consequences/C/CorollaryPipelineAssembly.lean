@@ -45,8 +45,8 @@ structure CorollaryPipeline : Prop where
   cluster : ∀ B n N N' : ℕ, QuantitativePolynomialCover B n N → QuantitativeCurveSquareBound n 2 N' →
     QuantitativeQuadraticFieldBound B (N + 2 * n * (B + N') + 1)
   stepUp : ∀ B : ℕ, SexticGenusTwoPointBound B → LineOrCircleExtension (B + 2)
-  importedPlaneHeightTheorem : ∀ B N : ℕ, QuantitativeQuadraticFieldBound B N → LineOrCircleExtension B → RationalDistanceStructureAt (B + N + 1)
-  importedLogarithmicGeneralBound : ∀ N : ℕ, RationalDistanceStructureAt N → GeneralPositionBoundAt (N + 7)
+  toRationalDistanceStructure : ∀ B N : ℕ, QuantitativeQuadraticFieldBound B N → LineOrCircleExtension B → RationalDistanceStructureAt (B + N + 1)
+  toGeneralPositionBound : ∀ N : ℕ, RationalDistanceStructureAt N → GeneralPositionBoundAt (N + 7)
 
 theorem CorollaryPipeline.plane_bound_of_pipeline (h : CorollaryPipeline) {R C : ℕ → ℕ → ℕ} {U : ℕ → ℕ} {B : ℕ}
     (hE : ∀ M t, 0 < M → QuantitativeSmallExcessSelection M 2 t (R M t) (C M t))
@@ -55,7 +55,7 @@ theorem CorollaryPipeline.plane_bound_of_pipeline (h : CorollaryPipeline) {R C :
   have hm : 10200 ≤ enlargedSize (B + 2) := Nat.le_add_left _ _
   have hlt : B + 2 < enlargedSize (B + 2) ^ 2 :=
     lt_of_lt_of_le (by simp [enlargedSize]) (Nat.le_self_pow two_ne_zero _)
-  exact h.importedPlaneHeightTheorem _ _ (h.cluster _ _ _ _ (h.frameNormalizedBound _ _ _ _ _ (h.patchState _ _ _ _ _ hlt hm
+  exact h.toRationalDistanceStructure _ _ (h.cluster _ _ _ _ (h.frameNormalizedBound _ _ _ _ _ (h.patchState _ _ _ _ _ hlt hm
     (Nat.le_succ _) (hE _ _ (by omega)))) (h.square_point_bound _ _ _ (hU _))) (h.stepUp B hB)
 
 theorem exists_uniform_place_count (h : DegreeUniformPlaceBound) (c d : ℕ) : ∃ U, CurvePointCountBound c d U := by
@@ -74,7 +74,7 @@ theorem CorollaryPipeline.integral_thue_of_pipeline (h : CorollaryPipeline) (hEx
   obtain ⟨B, hB⟩ := hH 6 (by norm_num) 1
   have key := h.plane_bound_of_pipeline (fun M t _ => hSum5 M 2 t _ _ (hParamSpec7 M t)) hU
     fun f hf hsq => hB ℚ (Module.finrank_self ℚ) f hf hsq
-  exact ⟨⟨_, key⟩, ⟨_, h.importedLogarithmicGeneralBound _ key⟩⟩
+  exact ⟨⟨_, key⟩, ⟨_, h.toGeneralPositionBound _ key⟩⟩
 
 theorem count_le_iterate_ninety {G : ℕ → ℕ} (h : Good G) : countingBoundFromGrowth G + 7 ≤ G^[90] 0 := by
   have num : ∀ {i n : ℕ}, n ≤ 10 ^ 9 → 3 ≤ i → n ≤ G^[i] 0 := fun hn hi =>
@@ -101,7 +101,7 @@ theorem CorollaryPipeline.plane_bounds_of_growth (h : CorollaryPipeline) (hSum5 
     h.plane_bound_of_pipeline (fun M t hM => hSum5 G M t hM hF)
       (fun c F _ _ hF K _ _ hK h₂ hc => (hD F K hK h₂).trans
         (by exact_mod_cast hG (by omega))) (hPlaneGrowth G hP)
-  exact ⟨key, h.importedLogarithmicGeneralBound _ key⟩
+  exact ⟨key, h.toGeneralPositionBound _ key⟩
 
 theorem CorollaryPipeline.plane_bounds_of_lift (h : CorollaryPipeline) (hSum5 : ParameterizedExcessEstimate)
     (hPlaneGrowth : ∀ G : ℕ → ℕ, UniformAffineZeroCountBound G → SexticGenusTwoPointBound (G 7)) {G G' : ℕ → ℕ}

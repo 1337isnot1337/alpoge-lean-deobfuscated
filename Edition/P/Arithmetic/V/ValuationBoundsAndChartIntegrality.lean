@@ -67,8 +67,8 @@ theorem chart_transition_valuation_eq_one {A : Divisor3 k L} {s s' : Fin 3 → L
     exact div_self WithZero.exp_ne_zero
   have hsep := h.is_separating_parameter2
   have hRingProp := h'.is_separating_parameter2
-  have hOrderZero := hP.differentialOrder_eq_zero h.importedPlaneHeightTheorem.monic h.importedPlaneHeightTheorem.aeval_eq_zero h.importedPlaneHeightTheorem.heightBound22
-  have hOrderZeroPrime := hP'.differentialOrder_eq_zero h'.importedPlaneHeightTheorem.monic h'.importedPlaneHeightTheorem.aeval_eq_zero h'.importedPlaneHeightTheorem.heightBound22
+  have hOrderZero := hP.differentialOrder_eq_zero h.isPlaneModel.monic h.isPlaneModel.aeval_eq_zero h.isPlaneModel.heightBound22
+  have hOrderZeroPrime := hP'.differentialOrder_eq_zero h'.isPlaneModel.monic h'.isPlaneModel.aeval_eq_zero h'.isPlaneModel.heightBound22
   have u1 := right_ne_zero_of_mul_eq_one (differential_mul_reciprocal_eq_one hsep P)
   have hRightNe := right_ne_zero_of_mul_eq_one (differential_mul_reciprocal_eq_one hRingProp P)
   have hc := derivative_chain_rule2 (uniformizer_isSeparating P) hsep (chartX s')

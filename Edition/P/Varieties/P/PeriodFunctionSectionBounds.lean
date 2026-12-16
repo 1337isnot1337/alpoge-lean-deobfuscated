@@ -15,7 +15,7 @@ namespace PeriodSectionProof
 variable {n : ℕ}
 
 theorem one_le_one_add_normSq2 (ξ : ComplexVec n) : 1 ≤ 1 + normSq2 ξ := le_add_of_nonneg_right (Finset.sum_nonneg fun _ _ => sq_nonneg _)
-theorem pos_of_mem_periodPoints (Z : PeriodRepresentation n) (a : ℕ) {q : ComplexVec n × ℂ} (h : q ∈ Z.periodPoints2) : 0 < Z.importedHeightGapProof a q.1 :=
+theorem pos_of_mem_periodPoints (Z : PeriodRepresentation n) (a : ℕ) {q : ComplexVec n × ℂ} (h : q ∈ Z.periodPoints2) : 0 < Z.scaledEvalPower a q.1 :=
   pow_pos (div_pos (norm_pos_iff.2 h.2) (pow_pos (by linarith [one_le_one_add_normSq2 q.1]) _)) _
 theorem sub2 {Z : PeriodRepresentation n} {U U' : Set (ComplexVec n)} {t : ComplexVec n → ℂ} (h : Z.IsLocalSection U t) (o : IsOpen U') (s : U' ⊆ U) : Z.IsLocalSection U' t :=
   ⟨o, h.2.1.mono s, fun ξ m => h.2.2 ξ (s m)⟩
@@ -59,16 +59,16 @@ theorem period_bound_of_inputs : ExplicitEstimateStatements → WeightedSectionE
     have hRadiusPos := pos_of_mem_periodPoints Z a' m
     obtain ⟨C, hC⟩ := lp _ t s y (mem_ball_self hRadiusPos) w
     have cn : Continuous fun ξ : ComplexVec n => normSq2 ξ := by unfold normSq2; fun_prop
-    have c1 : ContinuousAt (fun ξ => Z.importedHeightGapProof a ξ) y :=
+    have c1 : ContinuousAt (fun ξ => Z.scaledEvalPower a ξ) y :=
       ((differentiable_eval5 Z.additional_joint_input_proof).continuous.norm.continuousAt.div₀ ((cn.const_add 2).pow a).continuousAt (pow_pos (by linarith [one_le_one_add_normSq2 y]) _).ne').pow a
     have c2 : ContinuousAt (fun ξ => h (ξ, t ξ)) y := (hh _ t s).continuousOn.continuousAt (ball_mem_nhds y hRadiusPos)
     have hLogCont : ContinuousAt (fun ξ : ComplexVec n => (l : ℝ) * Real.log (1 + normSq2 ξ)) y :=
       ((cn.const_add 1).continuousAt.log (one_pos.trans_le (one_le_one_add_normSq2 y)).ne').const_mul _
-    have hProdCont : ContinuousAt (fun ξ => Z.importedHeightGapProof a ξ * ‖h (ξ, t ξ)‖ ^ 2) y := c1.mul (c2.norm.pow 2)
-    have hGapPos : 0 < Z.importedHeightGapProof a y := pos_of_mem_periodPoints (q := (y, t y)) Z a m
+    have hProdCont : ContinuousAt (fun ξ => Z.scaledEvalPower a ξ * ‖h (ξ, t ξ)‖ ^ 2) y := c1.mul (c2.norm.pow 2)
+    have hGapPos : 0 < Z.scaledEvalPower a y := pos_of_mem_periodPoints (q := (y, t y)) Z a m
     have : h (y, t y) = 0 := by
       by_contra ne
-      have hGapProdPos : 0 < Z.importedHeightGapProof a y * ‖h (y, t y)‖ ^ 2 := mul_pos hGapPos (pow_pos (norm_pos_iff.2 ne) 2)
+      have hGapProdPos : 0 < Z.scaledEvalPower a y * ‖h (y, t y)‖ ^ 2 := mul_pos hGapPos (pow_pos (norm_pos_iff.2 ne) 2)
       refine lintegral_exp_log_not_bounded (B := B₁) (W := fun ξ => W (ξ, t ξ)) hRadiusPos hProdCont hLogCont hGapProdPos hC fun r hr ε ε0 => ?_
       exact ms ε ε0 (ball y r) t (sub2 s isOpen_ball (ball_subset_ball hr))
     rw [hS _ m, this, mul_zero, mul_zero]

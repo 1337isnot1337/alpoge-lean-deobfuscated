@@ -82,7 +82,7 @@ private theorem exceptional_strip_weight_lower {P : StripData} {t : CoordIndex d
 theorem liftWeightBounds : scaleToSandwich := by
   intro scale p _ ι _ _ dep n a e σ S
   obtain ⟨hGapLe, hSizeAux, hNReal⟩ := gridCorner_param_bounds scale S
-  have he := S.sizes.importedHeightGapProof.1
+  have he := S.sizes.eBounds.1
   set P := gridCorner (Fintype.card (CoordIndex dep)) n a e σ
   have hO : ∀ {t : CoordIndex dep → ℕ} {ω : SampleSpace (CoordIndex dep)}, ω ∈ P.exceptionalRegion → ω ∈ P.boundedStrip →
       (∀ β, |P.y ω β - scaledCoord2 p t β| ≤ 3) → (1 - e) * P.N ≤ weightedCoordSum p 1 t :=

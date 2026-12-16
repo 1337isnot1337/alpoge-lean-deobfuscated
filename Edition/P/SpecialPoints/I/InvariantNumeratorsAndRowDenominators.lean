@@ -41,9 +41,9 @@ theorem valuation_condition_algebraic_iff (cn : EntrywiseAnalyticAt.ProjectiveTh
     exact v.symm.trans (mul_comm _ _)⟩
   obtain ⟨l, c, g, hg, e⟩ := (o.coordForm 3 j G three_pos).1 coordForm
   obtain ⟨j', A, B, dA, hBSpec, q⟩ := (T.mem_const_range_iff _).1 ⟨f, rfl⟩
-  by_cases importedConstantZero : B = 0
-  · exact ⟨0, fun _ _ => map_zero _, homogeneous_of_zero j, by rw [q, importedConstantZero, map_zero, div_zero, zero_mul]⟩
-  have hIotaBNeZero : T.ι B ≠ 0 := (map_ne_zero_iff _ iota_injective).2 importedConstantZero
+  by_cases hBEqZero : B = 0
+  · exact ⟨0, fun _ _ => map_zero _, homogeneous_of_zero j, by rw [q, hBEqZero, map_zero, div_zero, zero_mul]⟩
+  have hIotaBNeZero : T.ι B ≠ 0 := (map_ne_zero_iff _ iota_injective).2 hBEqZero
   have q' : T.φ f * T.ι B = T.ι A := by rw [q]; exact div_mul_cancel₀ _ hIotaBNeZero
   obtain ⟨A', hA⟩ := HasCompatibleGaloisLift.ex μ (sectionEval_mem_growth_class o (j := j') dA)
   obtain ⟨B', hB⟩ := HasCompatibleGaloisLift.ex μ (sectionEval_mem_growth_class o (j := j') hBSpec)

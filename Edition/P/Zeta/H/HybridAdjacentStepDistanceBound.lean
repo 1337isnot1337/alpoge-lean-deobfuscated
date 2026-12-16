@@ -261,7 +261,7 @@ theorem dist_nu_mixRows_succ_le (hH : Quantitative2.BandApproximantExists L) : �
       betaLower := le_mul_of_one_le_right (by linarith) hOneLeZ
       betaUpper := mul_le_mul_of_nonneg_left (hZT.trans (le_self_pow₀ (by linarith) (by norm_num))) (by linarith)
       int := fun m μ => profile_step_interlacing F k m μ
-      importedHeightGapProof := fun m μ h => by
+      scaledGapBounds := fun m μ h => by
         have := profile_diff_bounds_of_ne_zero F k m μ (by linarith) h
         rw [hA] at this
         exact ⟨this.1, this.2.1⟩

@@ -40,7 +40,7 @@ theorem liftWordBounds : exprBoundReduction := by
   have hσ : 0 < σ := by
     have hn : (1 : ℝ) ≤ n := by exact_mod_cast S.sizes.order
     have ha : (3 : ℝ) ≤ a := S.sizes.tail.1
-    have he : 0 < e := S.sizes.importedHeightGapProof.1
+    have he : 0 < e := S.sizes.eBounds.1
     refine lt_of_lt_of_le ?_ S.sizes.hLogLarge
     have : (0 : ℝ) < Fintype.card (CoordIndex dep) := by linarith
     have : (0 : ℝ) < n := by linarith

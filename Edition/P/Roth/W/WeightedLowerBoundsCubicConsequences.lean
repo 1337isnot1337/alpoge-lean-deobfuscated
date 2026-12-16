@@ -50,7 +50,7 @@ theorem weighted_ineffective_of_uniform_lower_bound (h : EffectiveWeightedValueB
   refine ⟨C0 + C1 * Real.log (binaryCoeffNorm Φ), fun x y hxy hX => hC Φ hΦ x y hxy ?_⟩
   simpa using hX
 
-theorem exists_small_prime_selection_bound {importedConstantSizeC : ℕ → ℕ} (hM : gradeExposedConj) (hC : IntegerVanishingReduction importedConstantSizeC) (k : ℕ) (hk : 3 ≤ k) :
+theorem exists_small_prime_selection_bound {integerSizeBound : ℕ → ℕ} (hM : gradeExposedConj) (hC : IntegerVanishingReduction integerSizeBound) (k : ℕ) (hk : 3 ≤ k) :
     ∃ J₀ Q : ℕ, PrimeSelectionBound (Fin 3) Unit Unit 2 1 k J₀ Q := by
   obtain ⟨𝒯, hT, h⟩ := hC (Fin 3) Unit Unit 2 1 k (by rw [Fintype.card_fin]; omega)
     (by rw [Fintype.card_unit]; omega) (by rw [Fintype.card_unit]; omega) (by norm_num) (by omega) (by omega)

@@ -35,7 +35,7 @@ structure FrameImplications : Prop where
   energyInvariance : SubstitutionLaws → EnergySubstitutionInvariance
   coefficientMinorBound : GramDeterminantEstimates → EnergyCoefficientMinorBound
   derivativeGrowth : SubstitutionLaws → PolynomialRadiusDerivationFlow → NormalizedDerivativeGrowthBound
-  importedSetup : EliminationExists → SubstitutionLaws → GramDeterminantEstimates → NormalizedDerivativeGrowthBound → ChartEnergyDeterminantBound
+  chartEnergyBound : EliminationExists → SubstitutionLaws → GramDeterminantEstimates → NormalizedDerivativeGrowthBound → ChartEnergyDeterminantBound
   eliminationInput : EliminationExists → SubstitutionLaws → SmoothTransversalitySpecialization
   core : ExistsInvariantFormMetric → EliminationExists → SubstitutionLaws → GoodReductionCriterion → DerivationCriteria → ExistsDerivationStableFiniteModel → EnergyConditionOfTransversality → EnergySubstitutionInvariance → EnergyCoefficientMinorBound →
     ChartEnergyDeterminantBound → SmoothTransversalitySpecialization → FiniteLogDerivationChartCover → SimultaneousValuationBound → Core
@@ -73,7 +73,7 @@ theorem uniform_frame_exists (hm : ExistsInvariantFormMetric) (l : FrameImplicat
   have hLift := l.liftCriterion specializeParams4 (l.minor2 specializeParams4) l.lift
   have sl := l.action3 specializeParams4
   have co := l.core hm l.elimination2 specializeParams4 gi l.latticeInput l.bounded_images_form_sublattice (l.positive specializeParams4 l.gramEstimates) (l.energyInvariance specializeParams4)
-    (l.coefficientMinorBound l.gramEstimates) (l.importedSetup l.elimination2 specializeParams4 l.gramEstimates (l.derivativeGrowth specializeParams4 l.flow))
+    (l.coefficientMinorBound l.gramEstimates) (l.chartEnergyBound l.elimination2 specializeParams4 l.gramEstimates (l.derivativeGrowth specializeParams4 l.flow))
     (l.eliminationInput l.elimination2 specializeParams4) x.preservingFields x.companionInput
   l.integral_log_tensor_expansion specializeParams4 l.latticeInput sl (l.base specializeParams4 l.latticeInput hLift sl) (l.radiusInput (l.desc l.latticeInput)) x.valuationResult
     (l.coefficientDerivativeMatrix l.elimination2 specializeParams4 gi l.latticeInput co) (l.partialDiagonalSum l.elimination2 specializeParams4 gi hLift sl x.first_component)

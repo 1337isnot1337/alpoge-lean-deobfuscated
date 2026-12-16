@@ -18,17 +18,17 @@ def GermDerivationEvaluation : Prop := GermBasicProperties → PerturbationStabi
   (ι κ β : Type) [Fintype ι] [Fintype κ] [Fintype β] [DecidableEq β] (f : ι → 𝒢.K)
   (v : κ → Derivation ℚ 𝒢.K 𝒢.K) (u : β → Derivation ℚ 𝒢.K 𝒢.K), 𝒢.Admissible4 a X L 2 →
   𝒢.NonexceptionalSUnitValuationBound a X L f → 𝒢.CompleteDerivationFrame X L v u → (∀ i l, v i (f l) = 0) →
-  LinearIndependent ℚ (𝒢.importedIteratedJumpAckermannBound u f).row →
+  LinearIndependent ℚ (𝒢.derivationEvalMatrix u f).row →
     ∃ (I : β → ι) (P : ι → MvPolynomial (Option β) ℤ), Function.Injective I ∧
-      (Matrix.of fun b c => 𝒢.importedIteratedJumpAckermannBound u f b (I c)).det ≠ 0 ∧ AlgebraicIndependent ℚ (f ∘ I) ∧
+      (Matrix.of fun b c => 𝒢.derivationEvalMatrix u f b (I c)).det ≠ 0 ∧ AlgebraicIndependent ℚ (f ∘ I) ∧
       ∀ l, Small2 X (size (L + endpointCutWeight a 2)) (P l) ∧
         aeval (fun o : Option β => o.elim ((𝒢.z.val ∘ f) l) ((𝒢.z.val ∘ f) ∘ I)) (P l) = 0 ∧
         aeval (fun o : Option β => o.elim ((𝒢.z.val ∘ f) l) ((𝒢.z.val ∘ f) ∘ I))
           (pderiv none (P l)) ≠ 0 ∧
         ∀ b, aeval (fun o : Option β => o.elim ((𝒢.z.val ∘ f) l) ((𝒢.z.val ∘ f) ∘ I))
-            (pderiv none (P l)) * 𝒢.importedIteratedJumpAckermannBound u f b l +
+            (pderiv none (P l)) * 𝒢.derivationEvalMatrix u f b l +
           ∑ c, aeval (fun o : Option β => o.elim ((𝒢.z.val ∘ f) l) ((𝒢.z.val ∘ f) ∘ I))
-            (pderiv (some c) (P l)) * 𝒢.importedIteratedJumpAckermannBound u f b (I c) = 0
+            (pderiv (some c) (P l)) * 𝒢.derivationEvalMatrix u f b (I c) = 0
 
 def FiniteTypeTangentTranslationBound : Prop := ∀ K k g κ m T : ℕ, One.IsHeightBoundData K k g κ m T →
   ∀ (σ ν : Type) [Fintype σ] [DecidableEq σ] [Fintype ν] [DecidableEq ν] (X : ℕ)

@@ -180,7 +180,7 @@ theorem mixed_power_transform_invariants (hG : ResolutionBlowupHypotheses.{u}) {
         have hExceptional2 : isEffectiveCartierIdeal (t.exceptionalIdeal2 n) := by
           rw [← hExceptionalEq]
           exact exceptionalIdeal_isLocallyPrincipal hbl
-        have hStandard2 := ResolutionProblem.Valid3.importedProjectiveLevelBound hTransformRule hT' t n (le_of_lt hn')
+        have hStandard2 := ResolutionProblem.Valid3.stageProblem_valid hTransformRule hT' t n (le_of_lt hn')
         have : AlgebraicGeometry.Smooth (MarkedBlowupSequence.stageStructureMap t n) :=
           MarkedBlowupSequence.smooth_stageStructureMap hTransformRule hT' t n (le_of_lt hn')
         have : AlgebraicGeometry.Smooth (MarkedBlowupSequence.stageStructureMap t (n + 1)) :=
@@ -337,8 +337,8 @@ theorem mixed_power_center_and_divisibility (hG : ResolutionBlowupHypotheses.{u}
   have hTransformRule : DivisorSupportAvoidsComponents.{u} := divisor_support_avoids_components
   have hStandard10 : (T.withIdealMult (N ^ T.mult ⊔ T.ideal ^ s) (T.mult * s)).Valid3 :=
     (mixed_power_standard_and_order_le hT hs hSplit23).1
-  have hStandard : ((T.withIdealMult (N ^ T.mult ⊔ T.ideal ^ s) (T.mult * s)).importedProjectiveLevelBound t i).Valid3 :=
-    ResolutionProblem.Valid3.importedProjectiveLevelBound hTransformRule hStandard10 t i (le_of_lt hi)
+  have hStandard : ((T.withIdealMult (N ^ T.mult ⊔ T.ideal ^ s) (T.mult * s)).stageProblem t i).Valid3 :=
+    ResolutionProblem.Valid3.stageProblem_valid hTransformRule hStandard10 t i (le_of_lt hi)
   have hchar : CharZero T.base := hT.charZero
   have hsmooth : AlgebraicGeometry.Smooth (t.stageStructureMap i) :=
     MarkedBlowupSequence.smooth_stageStructureMap hTransformRule hStandard10 t i (le_of_lt hi)

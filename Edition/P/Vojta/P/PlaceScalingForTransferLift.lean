@@ -161,8 +161,8 @@ theorem transfer_witness_lift_scaled (hP : stages2.ProductFormulaProperties) (hB
     {ι μ κ β : Type} [Fintype ι] [Fintype μ] [Fintype κ] [Fintype β] (ξ : ι → 𝒢.K) (f : μ → 𝒢.K)
     (v : κ → Derivation ℚ 𝒢.K 𝒢.K) (u : β → Derivation ℚ 𝒢.K 𝒢.K) (hξ : ∀ l, 𝒢.z.val (ξ l) ≠ 0)
     (hf : ∀ l, 𝒢.z.val (f l) ≠ 0) (h : 𝒢.canTransfer n M ξ f v u) (w : Option Nat.Primes) (y : β → ℚ)
-    (hy : WittCoeffFiltrationBound2 w 1 (𝒢.z.val ∘ f) (y ᵥ* 𝒢.importedIteratedJumpAckermannBound u f)) :
-    ∃ y' : κ → ℚ, WittCoeffFiltrationBound2 w 1 (𝒢.z.val ∘ ξ) (y' ᵥ* 𝒢.importedIteratedJumpAckermannBound v ξ + (placeScale n M w • y) ᵥ* 𝒢.importedIteratedJumpAckermannBound u ξ) := by
+    (hy : WittCoeffFiltrationBound2 w 1 (𝒢.z.val ∘ f) (y ᵥ* 𝒢.derivationEvalMatrix u f)) :
+    ∃ y' : κ → ℚ, WittCoeffFiltrationBound2 w 1 (𝒢.z.val ∘ ξ) (y' ᵥ* 𝒢.derivationEvalMatrix v ξ + (placeScale n M w • y) ᵥ* 𝒢.derivationEvalMatrix u ξ) := by
   classical
   have hcast : ∀ C : β → ℚ, (Rat.cast ∘ C : β → ℚ) = C := fun C => funext fun _ => Rat.cast_id _
   obtain ⟨-, hBf⟩ := hB μ (𝒢.z.val ∘ f) hf
@@ -192,7 +192,7 @@ theorem transfer_witness_lift_scaled (hP : stages2.ProductFormulaProperties) (hB
     set m := Nat.log q (M ^ 2)
     have hw := h (stages2.stageFactor (some q)) (((q : ℕ) : ℚ) • y)
     simp only [hcast, Rat.cast_id, hP.1] at hw
-    have ha : ∀ l, placeNorm (some q) (((((q : ℕ) : ℚ) • y) ᵥ* 𝒢.importedIteratedJumpAckermannBound u f) l / 𝒢.z.val (f l)) ≤ 1 := by
+    have ha : ∀ l, placeNorm (some q) (((((q : ℕ) : ℚ) • y) ᵥ* 𝒢.derivationEvalMatrix u f) l / 𝒢.z.val (f l)) ≤ 1 := by
       intro l
       have hl := ((hBf (some q) 1 _).1 hy l).2
       simp only [Option.elim] at hl

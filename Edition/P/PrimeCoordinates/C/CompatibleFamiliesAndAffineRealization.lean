@@ -52,7 +52,7 @@ section Mono
 variable {M : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M} (hM : M.mass2 = 1) {X Y P P' : EquivariantFiltrationPair a}
 include hM
 private theorem extremal_witness_congr_left (h : IsExtremalWitness X P) (e : Eqv X Y) : IsExtremalWitness Y P :=
-  ⟨h.compat.congr e ⟨rfl, rfl⟩, h.hPreservesExtremal2, by rw [← e.S hM, h.eq, importedHeightGapProof, importedHeightGapProof, e.coordinateSetoid]⟩
+  ⟨h.compat.congr e ⟨rfl, rfl⟩, h.hPreservesExtremal2, by rw [← e.S hM, h.eq, scaledInftyDist, scaledInftyDist, e.coordinateSetoid]⟩
 private theorem smul_witness_le_of_scale_eq {l l' c c' : ℝ≥0} (h : IsExtremalWitness (l • X) P) (h' : IsExtremalWitness (l' • X) P')
     (hc : Compatible3 P P') (e : c * (p * l) = c' * l') : Le (c • P) (c' • P') := by
   have up := (h.le hM).2.smul c

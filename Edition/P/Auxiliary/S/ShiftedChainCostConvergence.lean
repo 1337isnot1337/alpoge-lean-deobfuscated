@@ -22,7 +22,7 @@ variable {ρ : Type} [Fintype ρ] [DecidableEq ρ] {n : ℕ}
 
 def rankStructure (x : ρ → PartitionPath CoordSlot) (b : ρ → ℝ) (v : Matrix ρ (Fin n) ℤ) (ξ ϑ : ℝ) :
     PathScheme CoordSlot ρ (ρ ⊕ Fin n) :=
-  ⟨Matrix.fromCols 1 v, Sum.elim (fun j => (x j).rescaleTime ξ) fun _ => PartitionPath.zeroPath, importedMixedShimuraHeightsProof n b ξ ϑ⟩
+  ⟨Matrix.fromCols 1 v, Sum.elim (fun j => (x j).rescaleTime ξ) fun _ => PartitionPath.zeroPath, extendedShifts n b ξ ϑ⟩
 
 def expNNReal (t : ℝ) : ℝ≥0 := ⟨Real.exp t, (Real.exp_pos t).le⟩
 
@@ -104,7 +104,7 @@ theorem rel_inf_unit_low_le_localApproxError (hTheta13 : 0 ≤ ϑ) (t : ℝ) :
   calc _ = D.R.T.rel ((A₁ ⊔ A₂) ⊓ D.R.T.o.pow ρ) L := by
         congr 2
         refine (columnSpan_fromCols _ _ _).trans ?_
-        simp only [hA₁, hA₂, rankStructure, importedMixedShimuraHeightsProof, Sum.elim_inl, Sum.elim_inr, neg_neg, D.R.U_zero]
+        simp only [hA₁, hA₂, rankStructure, extendedShifts, Sum.elim_inl, Sum.elim_inr, neg_neg, D.R.U_zero]
     _ ≤ D.R.T.rel (A₁ ⊓ D.R.T.o.pow ρ) L + D.R.T.rel A₂ L :=
         (D.R.T.toMeasuredSystem.rel_mono_left (le_of_eq (by
           rw [sup_comm A₁ A₂, sup_inf_assoc_of_le A₁ hALePow, sup_comm])) _).trans
@@ -171,7 +171,7 @@ theorem exists_transportEntropy_bound (D : ∀ ℓ : Nat.Primes, Z.Local2 ℓ) (
   obtain ⟨sh, w, hSh, hw, hStar⟩ := Z.model.primeDefects.star s hs (P.map (.subtype _))
     (fun _ hℓ => (Finset.mem_map.1 hℓ).elim fun p hp => hp.2 ▸ p.2) (ε / 2) hε₂
   have hFromCols : ∀ β', integratedStepDimension (Matrix.fromCols 1 v) (scaledExtendedFiltrations n (fun j => Z.F (x j)) (expNNReal t))
-      (importedMixedShimuraHeightsProof n b (expNNReal t) ϑ) + ∑ i, sh i * (β' i - importedMixedShimuraHeightsProof n b (expNNReal t) ϑ i) ≤
+      (extendedShifts n b (expNNReal t) ϑ) + ∑ i, sh i * (β' i - extendedShifts n b (expNNReal t) ϑ i) ≤
         integratedStepDimension (Matrix.fromCols 1 v) (scaledExtendedFiltrations n (fun j => Z.F (x j)) (expNNReal t)) β' := fun β' => by
     have e := hSh β'
     dsimp only at e

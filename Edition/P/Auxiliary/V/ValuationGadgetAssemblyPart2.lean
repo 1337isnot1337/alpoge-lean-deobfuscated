@@ -213,7 +213,7 @@ private lemma reduction_of_gadgets {H G : Type} [Fintype H] [Fintype G] [AddComm
       omega) hc') hParamAux f hf
     exact exists_bounded_tagged_contractions emb hCdSpec hc0 hP rfl hγ hGammaAux hM' sideBound (by simpa [Fintype.card_prod] using hParamBound8) hParamSpec2
 
-theorem importedProjectiveLevelBound (h₁ : DiagonalApproximationHypothesis) (h₂ : PermutationApproximationHypothesis) : ∃ a e K n₀, 1 ≤ a ∧ 1 ≤ e ∧ 1 ≤ K ∧ recursiveStep a e K n₀ := by
+theorem exists_recursiveStep (h₁ : DiagonalApproximationHypothesis) (h₂ : PermutationApproximationHypothesis) : ∃ a e K n₀, 1 ≤ a ∧ 1 ≤ e ∧ 1 ≤ K ∧ recursiveStep a e K n₀ := by
   obtain ⟨K₀, hK₀⟩ := exists_shift_encoding h₂
   obtain ⟨ν, k₀, hNuSpec⟩ := exists_core_of_permutationContraction (iterate2 routing_exists) K₀
   obtain ⟨k, hk, d, g, β, ld, hd, hG, hβ, hLogD, hProd5, b, blockSize3, hKr, hr⟩ := hK₀ ν k₀

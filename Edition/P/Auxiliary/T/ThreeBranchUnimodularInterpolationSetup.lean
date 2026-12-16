@@ -34,7 +34,7 @@ variable {a b c : ℕ} {E : LocalModels.Data2 A.M 4} {R₀ R₁ : ℕ} {ν : Loc
 include h
 
 theorem threeBranchMatrices_first_row (v : Fin 3) : intMatrixCast ℚ (threeBranchMatrices v) 0 = E.g v.castSucc 0 := by
-  rw [show E.g v.castSucc 0 = _ from congrFun h.importedIteratedJumpAckermannBound v.castSucc]
+  rw [show E.g v.castSucc 0 = _ from congrFun h.g_zero_eq v.castSucc]
   fin_cases v <;> ext i <;> fin_cases i <;> simp [threeBranchMatrices]
 theorem pairwise_first_rows_independent : Pairwise fun v w : Fin 3 => intMatrixCast ℚ (threeBranchMatrices v) 0 0 * intMatrixCast ℚ (threeBranchMatrices w) 0 1 ≠
     intMatrixCast ℚ (threeBranchMatrices v) 0 1 * intMatrixCast ℚ (threeBranchMatrices w) 0 0 := by
@@ -55,7 +55,7 @@ theorem sections_eq_threeBranch_inf_jet {e : ℕ} (he : 2 * R₁ ≤ e) :
   have hR : E.R (Fin.last 3) = R₁ := by rw [h.range]; rfl
   rw [sections_eq_inf_last_branchSpace E h.residue_zero_iff_exists_nsmul.toData2 h.threeBranchMatrices_first_row (fun _ => rfl)
       (fun v => by fin_cases v <;> simp [residue_zero_iff_exists_nsmul, h.range]) e, cast_truncSymPow he, hR,
-    branchSpace_eq_comap_jet (Nat.cast_ne_zero.2 h.c_ne_zero) (E.det _) (congrFun h.importedIteratedJumpAckermannBound (Fin.last 3))
+    branchSpace_eq_comap_jet (Nat.cast_ne_zero.2 h.c_ne_zero) (E.det _) (congrFun h.g_zero_eq (Fin.last 3))
       (hR ▸ h.fourth_boundedBy) he]
   rfl
 theorem twice_last_radius_le_twice_total : 2 * R₁ ≤ 2 * E.degree2 := by

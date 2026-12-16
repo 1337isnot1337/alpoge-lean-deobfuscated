@@ -25,7 +25,7 @@ theorem log_weight_bound_of_abc : ExplicitEstimateStatements → WeightedL2Solva
   obtain ⟨q, hq, pos⟩ := h.2.1
   obtain ⟨a₀, ha₀⟩ := (z.exists_local_sheets_of_covering n 0 0 Z Fin.elim0).2.2.exists
   obtain ⟨-, -, t, sh, e, -⟩ := ha₀ q hq
-  have hy : q.1 ∈ ball q.1 (Z.importedHeightGapProof a₀ q.1) := mem_ball_self (WeightedL2Existence.disc_weight_pow_pos a₀ hq.2)
+  have hy : q.1 ∈ ball q.1 (Z.scaledEvalPower a₀ q.1) := mem_ball_self (WeightedL2Existence.disc_weight_pow_pos a₀ hq.2)
   have pos' : 0 < W (q.1, t q.1) := by
     rw [e]
     exact pos
@@ -35,7 +35,7 @@ theorem log_weight_bound_of_abc : ExplicitEstimateStatements → WeightedL2Solva
   obtain ⟨C, hC⟩ := ha _ t q.1 r sh fun ξ k => (hr k).1
   obtain ⟨g, hgMem, g1, g2⟩ := WeightedL2Existence.exists_smooth_bump_function2 q.1 hrPos
   have hRThirdPos : 0 < r / 3 := by linarith
-  refine ⟨a, WeightedL2Existence.exists_weighted_L2_holomorphic_section (IsAdmissible17 := Z.IsLocalSection) (DerivationTagIntegrality := Z.isHolomorphicOnBranches) (P := Z.periodPoints2) (γ := Z.importedHeightGapProof a)
+  refine ⟨a, WeightedL2Existence.exists_weighted_L2_holomorphic_section (IsAdmissible17 := Z.IsLocalSection) (DerivationTagIntegrality := Z.isHolomorphicOnBranches) (P := Z.periodPoints2) (γ := Z.scaledEvalPower a)
     (L := fun ξ => Real.log (1 + normSq2 (ξ - q.1))) (L₀ := fun ξ => Real.log (1 + normSq2 ξ))
     (D := fun ξ => normSq2 fun j => wirtingerDbar g ξ (restrictToVar j)) (g := g) (t := t) (w := fun ε q => m * Real.log (max (W q) ε))
     (c := m * Real.log (W (q.1, t q.1) / 2)) (b := Real.log (1 + (r / 3) ^ 2)) (r := r) (C := C)

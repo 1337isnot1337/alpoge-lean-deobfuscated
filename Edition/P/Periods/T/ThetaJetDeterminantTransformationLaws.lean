@@ -19,7 +19,7 @@ private theorem det_option_upper_triangular (X : Fin g → ℂ) (A : Matrix (Fin
   · simp
 
 theorem ThetaTransformation2.HasTriangularJetRelation.value2 (h : s.HasTriangularJetRelation c d P Q) (r : ThetaRowIndex g M) (e : Bool) :
-    thetaJetEntry M P r (.inl (.inl e)) = (if r.isRight then d else c) * s.importedIteratedJumpAckermannBound Q r (.inl (.inl e)) := by
+    thetaJetEntry M P r (.inl (.inl e)) = (if r.isRight then d else c) * s.transformedJetRow Q r (.inl (.inl e)) := by
   obtain ⟨_, ⟨X, A, Y, Z, rfl, -, -⟩, h⟩ := h
   rw [h r, Pi.smul_apply, smul_eq_mul]
   congr 1
@@ -27,10 +27,10 @@ theorem ThetaTransformation2.HasTriangularJetRelation.value2 (h : s.HasTriangula
 
 theorem ThetaTransformation2.HasTriangularJetRelation.thetaJetDeterminant_pow_four_eq (h : s.HasTriangularJetRelation c d P Q) (f : ThetaColumnIndex g → ThetaRowIndex g M) :
     thetaJetDeterminant M f P ^ 4 = c ^ (4 * (Finset.univ.filter fun i => ¬ (f i).isRight).card + 8 * (g + 2)) *
-      d ^ (4 * (Finset.univ.filter fun i => (f i).isRight).card) * (of fun i => s.importedIteratedJumpAckermannBound Q (f i)).det ^ 4 := by
+      d ^ (4 * (Finset.univ.filter fun i => (f i).isRight).card) * (of fun i => s.transformedJetRow Q (f i)).det ^ 4 := by
   obtain ⟨B, ⟨X, A, Y, Z, hB, hA, hZ⟩, h⟩ := h
   have e : (of fun i => thetaJetEntry M P (f i)) =
-      of fun i j => (if (f i).isRight then d else c) * ((of fun i => s.importedIteratedJumpAckermannBound Q (f i)) * B) i j := by
+      of fun i j => (if (f i).isRight then d else c) * ((of fun i => s.transformedJetRow Q (f i)) * B) i j := by
     ext i j
     rw [of_apply, h (f i)]
     rfl
@@ -43,14 +43,14 @@ theorem ThetaTransformation2.HasTriangularJetRelation.thetaJetDeterminant_pow_fo
 
 theorem ThetaTransformation2.HasTriangularJetRelation.stableLead (h : s.HasTriangularJetRelation c d P Q) (f : Option (Fin g) → LayeredIndex (Fin g) M) :
     thetaFibreDeterminant M f P ^ 4 = c ^ 8 * d ^ (4 * (g + 1)) *
-      (of fun i t : Option (Fin g) => s.importedIteratedJumpAckermannBound Q (.inr (f i)) (.inl (t.elim (.inl true) .inr))).det ^ 4 := by
+      (of fun i t : Option (Fin g) => s.transformedJetRow Q (.inr (f i)) (.inl (t.elim (.inl true) .inr))).det ^ 4 := by
   obtain ⟨_, ⟨X, A, Y, Z, rfl, hA, -⟩, h⟩ := h
   have e : (of fun i t : Option (Fin g) => thetaJetEntry M P (.inr (f i)) (.inl (t.elim (.inl true) .inr))) =
-      d • ((of fun i t : Option (Fin g) => s.importedIteratedJumpAckermannBound Q (.inr (f i)) (.inl (t.elim (.inl true) .inr))) *
+      d • ((of fun i t : Option (Fin g) => s.transformedJetRow Q (.inr (f i)) (.inl (t.elim (.inl true) .inr))) *
         of fun j k : Option (Fin g) => j.elim (k.elim 1 (X true)) fun j => k.elim 0 (A j)) := by
     ext i t
-    have zero : s.importedIteratedJumpAckermannBound Q (.inr (f i)) (.inl (.inl false)) = 0 := by
-      simp [ThetaTransformation2.importedIteratedJumpAckermannBound, thetaJetEntry]
+    have zero : s.transformedJetRow Q (.inr (f i)) (.inl (.inl false)) = 0 := by
+      simp [ThetaTransformation2.transformedJetRow, thetaJetEntry]
     rw [of_apply, h]
     cases t <;> simp [vecMul, dotProduct, Fintype.sum_sum_type, Matrix.mul_apply, Fintype.sum_option, zero]
   rw [thetaFibreDeterminant, e, det_smul, det_mul, det_option_upper_triangular, mul_pow, mul_pow, hA, Fintype.card_option, Fintype.card_fin]

@@ -83,7 +83,7 @@ theorem _root_.UniformBounds2.HeightConductorEstimates.cartier_compatible_reduct
     · obtain rfl := hFlat z.2
       obtain ⟨rfl, rfl⟩ := z
       exact .inr ⟨fun g x => splitting_map (aG x) (by ring) (by simp), fun g x => splitting_map (aH x) (by ring) (by simp)⟩
-    · exact .inl ⟨_, UniformBounds2.HeightConductorEstimates.importedHeightGapProof h1 u1 nm z, fun g x => splitting_map (aG x) (by ring) le_rfl⟩
+    · exact .inl ⟨_, UniformBounds2.HeightConductorEstimates.mul_pow_lt_of_exp_lt h1 u1 nm z, fun g x => splitting_map (aG x) (by ring) le_rfl⟩
   · unfold DerivationHeights.ModPReduction.Good at hMPrimeSpec
     filter_upwards [eventually_corresponds_all_pairs Ω R L hW, hom ι hW, cr, hAux, eventually_reduce_prodMap ι hW hKFG3, eventually_span_reduce_comm Ω hW hKFG2, hMPrimeSpec, (eventually_ge_atTop (1 + (m + 2) * (N + i))).filter_mono (inf_le_left : primesAtTop ≤ atTop)]
       with p o hm cr hAux hBaseEq10 hSpanEq36 hgMem8 ge _ C j J hC hp hIndexArith F lF F' hFPrime on sp _ T hT

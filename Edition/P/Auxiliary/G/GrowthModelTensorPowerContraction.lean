@@ -78,7 +78,7 @@ def contractionFiberMap (u : B → (Fin n → Z × ExtendedLabel) → Fin n → 
   | .inr (.inr (.inl _)) => id
   | .inr (.inr (.inr _)) => id
 
-def importedSplittingProperties : (B → Fin n → ExtendedLabel) × (B → Fin n → Z) ≃ (B → Fin n → Z × ExtendedLabel) where
+def swapPairEquiv : (B → Fin n → ExtendedLabel) × (B → Fin n → Z) ≃ (B → Fin n → Z × ExtendedLabel) where
   toFun p b i := (p.2 b i, p.1 b i)
   invFun z := (fun b i => (z b i).2, fun b i => (z b i).1)
   left_inv _ := rfl
@@ -105,7 +105,7 @@ theorem contract_growth_model_tensor_pow {P₀ : Type} (T : StructuralData B Z W
   simp only [contractFibers, StructuralData.weightedContraction, Decoration.weightedLabelSum, mul_sum, Finset.ite_sum_zero]
   rw [sum_comm]
   refine Eq.trans ?_ (Fintype.sum_prod_type' _)
-  refine Fintype.sum_equiv importedSplittingProperties.symm _ _ fun z => ?_
+  refine Fintype.sum_equiv swapPairEquiv.symm _ _ fun z => ?_
   have h1 : ∀ p, (Sum.map pl id p).isLeft → fillSegmentVertices (fun b i => (z b i).2) x p = x p := by
     rintro (p | j) hp
     exacts [rfl, by simp at hp]

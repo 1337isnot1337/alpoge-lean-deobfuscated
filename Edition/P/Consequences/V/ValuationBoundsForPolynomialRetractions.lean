@@ -80,7 +80,7 @@ def energy (X : S.G.RationalPoint2 S.E) : S.G.RationalPoint2 S.E :=
   open Classical in
   if h : ∃ Y : S.G.RationalPoint2 S.E, Y.Has2 fun l => eval (R.normalizedRep2 X) (R.f l) then h.choose else 0
 
-def importedHeightGapProof (X : S.G.RationalPoint2 S.E) : O.ValueGroup := R.size (R.energy X)
+def energySize (X : S.G.RationalPoint2 S.E) : O.ValueGroup := R.size (R.energy X)
 
 theorem approx {X : S.G.RationalPoint2 S.E} (hX : R.Small2 X) (l : Fin (S.r + 1)) :
     O.valuation (eval (R.normalizedRep2 X) (R.f l) - R.e l - ∑ i, R.integralRetractionCoeffs l i * (R.normalizedRep2 X i - R.e i)) ≤
@@ -191,10 +191,10 @@ theorem retract_zero : R.energy 0 = 0 := by
   rw [GaussianRayAgreement.normalizedRep_zero]
   simpa [R.evalEq] using R.zeroEval
 
-theorem retract_size_zero : R.importedHeightGapProof 0 = 0 := by
-  rw [importedHeightGapProof, retract_zero, GaussianRayAgreement.size_zero2]
+theorem retract_size_zero : R.energySize 0 = 0 := by
+  rw [energySize, retract_zero, GaussianRayAgreement.size_zero2]
 
-theorem importedHeightGap_le_size {X : S.G.RationalPoint2 S.E} (hX : R.Small2 X) (hG : X ∈ R.G₀) : R.importedHeightGapProof X ≤ R.size X :=
+theorem energySize_le_size {X : S.G.RationalPoint2 S.E} (hX : R.Small2 X) (hG : X ∈ R.G₀) : R.energySize X ≤ R.size X :=
   (R.retract_small_and_size_le hX hG).2
 
 theorem coordinates_arithmetic_action (τ : S.E ≃ₐ[S.k] S.E) {Y : S.G.RationalPoint2 S.E} {y} (hY : Y.Has2 y) (hy : y R.o = 1) :
@@ -220,7 +220,7 @@ theorem arithmetic_action_retract_eq (τ : S.E ≃ₐ[S.k] S.E) (hτ : ∀ l m, 
 theorem exists_fixedPoint_of_bounded_orbit (I : Set (S.E ≃ₐ[S.k] S.E))
     (hI : ∀ τ ∈ I, (∀ l m, τ ((R.f l).coeff m) = (R.f l).coeff m) ∧ ∀ l, τ (R.e l) = R.e l)
     {X : S.G.RationalPoint2 S.E} (hX : R.Small2 X) (hG : X ∈ R.G₀) (hs : ∀ τ ∈ I, S.act2 τ X - X ∈ R.S₀) :
-    ∃ a, (∀ τ ∈ I, τ a = a) ∧ O.valuation a = R.importedHeightGapProof X := by
+    ∃ a, (∀ τ ∈ I, τ a = a) ∧ O.valuation a = R.energySize X := by
   obtain ⟨l, hl⟩ := R.exists_coordinate_attaining_size (R.energy X)
   have hc := R.retract_normalized_coordinates hX hG
   refine ⟨R.normalizedRep2 (R.energy X) l - R.e l, fun τ hτ => ?_, hl.symm⟩
@@ -234,13 +234,13 @@ theorem retract_nsmul_eq_retract_retract {X : S.G.RationalPoint2 S.E} (hX : R.Sm
   rw [← neg_sub]
   exact R.S₀.neg_mem (R.retract_has_and_sub_nsmul_mem hX hG).2
 
-theorem retract_size_nsmul_le {X : S.G.RationalPoint2 S.E} (hX : R.Small2 X) (hG : X ∈ R.G₀) : R.importedHeightGapProof (R.n • X) ≤ R.importedHeightGapProof X := by
-  rw [importedHeightGapProof, importedHeightGapProof, R.retract_nsmul_eq_retract_retract hX hG]
+theorem retract_size_nsmul_le {X : S.G.RationalPoint2 S.E} (hX : R.Small2 X) (hG : X ∈ R.G₀) : R.energySize (R.n • X) ≤ R.energySize X := by
+  rw [energySize, energySize, R.retract_nsmul_eq_retract_retract hX hG]
   exact (R.retract_small_and_size_le (R.retract_small_and_size_le hX hG).1 (R.retract_mem hX hG)).2
 
 theorem retract_size_nsmul_eq_of_periodic {X : S.G.RationalPoint2 S.E} (hX : R.Small2 X) (hG : X ∈ R.G₀) {j : ℕ} (hj : j ≠ 0)
-    (hper : (R.n ^ j) • X = X) : R.importedHeightGapProof (R.n • X) = R.importedHeightGapProof X := by
-  have hk : ∀ k (Y : S.G.RationalPoint2 S.E), R.Small2 Y → Y ∈ R.G₀ → R.importedHeightGapProof ((R.n ^ k) • Y) ≤ R.importedHeightGapProof Y := by
+    (hper : (R.n ^ j) • X = X) : R.energySize (R.n • X) = R.energySize X := by
+  have hk : ∀ k (Y : S.G.RationalPoint2 S.E), R.Small2 Y → Y ∈ R.G₀ → R.energySize ((R.n ^ k) • Y) ≤ R.energySize Y := by
     intro k
     induction k with
     | zero => intro Y _ _; simp
@@ -261,15 +261,15 @@ theorem retract_nsmul_nsmul_eq {X : S.G.RationalPoint2 S.E} (hX : R.Small2 X) (h
   exact R.S₀.nsmul_mem (R.S₀.neg_mem (R.retract_has_and_sub_nsmul_mem hX hG).2) _
 
 theorem retract_size_double_nsmul_le {X : S.G.RationalPoint2 S.E} (hX : R.Small2 X) (hG : X ∈ R.G₀) (p : ℕ) :
-    R.importedHeightGapProof (R.n • p • X) ≤ max (O.valuation (p : S.E)) (R.importedHeightGapProof X) * R.importedHeightGapProof X := by
+    R.energySize (R.n • p • X) ≤ max (O.valuation (p : S.E)) (R.energySize X) * R.energySize X := by
   have hQ := (R.retract_small_and_size_le hX hG).1
-  rw [importedHeightGapProof, R.retract_nsmul_nsmul_eq hX hG p]
+  rw [energySize, R.retract_nsmul_nsmul_eq hX hG p]
   exact le_trans (R.retract_small_and_size_le (GaussianRayAgreement.Small2.shift_nsmul _ hQ p).1 (R.G₀.nsmul_mem (R.retract_mem hX hG) _)).2 (GaussianRayAgreement.Small2.size_nsmul_le _ hQ p)
 
 theorem le_retract_size_double_nsmul {X : S.G.RationalPoint2 S.E} (hX : R.Small2 X) (hG : X ∈ R.G₀) (p : ℕ)
-    (hn : R.importedHeightGapProof (R.n • X) = R.importedHeightGapProof X) (hp : R.importedHeightGapProof X < O.valuation (p : S.E)) :
-    O.valuation (p : S.E) * R.importedHeightGapProof X ≤ R.importedHeightGapProof (R.n • p • X) := by
-  set γ := R.importedHeightGapProof X with hGammaDef2
+    (hn : R.energySize (R.n • X) = R.energySize X) (hp : R.energySize X < O.valuation (p : S.E)) :
+    O.valuation (p : S.E) * R.energySize X ≤ R.energySize (R.n • p • X) := by
+  set γ := R.energySize X with hGammaDef2
   rcases eq_or_ne γ 0 with h0 | h0
   · rw [h0, mul_zero]; exact zero_le'
   set Q := R.energy X
@@ -280,7 +280,7 @@ theorem le_retract_size_double_nsmul {X : S.G.RationalPoint2 S.E} (hX : R.Small2
   have hGammaLe : γ ≤ 1 := hQ.size_lt_one2.le
   have hSizeLe : R.size (p • Q) ≤ γ := le_trans (GaussianRayAgreement.Small2.size_nsmul_le _ hQ p)
     (mul_le_of_le_one_left' (max_le (valuation_nat_cast_le_one3 O p) hGammaLe))
-  have hSizeEq : R.size (R.energy Q) = γ := by rw [← hn, importedHeightGapProof, R.retract_nsmul_eq_retract_retract hX hG]
+  have hSizeEq : R.size (R.energy Q) = γ := by rw [← hn, energySize, R.retract_nsmul_eq_retract_retract hX hG]
   obtain ⟨l, hl⟩ := R.exists_coordinate_attaining_size (R.energy Q)
   have h1 := (GaussianRayAgreement.Small2.shift_nsmul _ hQ p).2
   have h2 := le_trans (R.retract_quadratic_error_bound hpQ hpSmulMem l) (mul_le_mul' hSizeLe hSizeLe)
@@ -301,7 +301,7 @@ theorem le_retract_size_double_nsmul {X : S.G.RationalPoint2 S.E} (hX : R.Small2
     rw [map_mul, ← hl, hSizeEq]
   have hlt : γ * γ < O.valuation (p : S.E) * γ := mul_lt_mul_of_pos_right hp (zero_lt_iff.2 h0)
   have heq := Valuation.map_eq_of_sub_lt _ (lt_of_le_of_lt hCoordVal (hValMul ▸ hlt))
-  rw [importedHeightGapProof, R.retract_nsmul_nsmul_eq hX hG p, ← hValMul, ← heq]
+  rw [energySize, R.retract_nsmul_nsmul_eq hX hG p, ← hValMul, ← heq]
   exact Finset.le_sup' (fun l => O.valuation (R.normalizedRep2 (R.energy (p • Q)) l - R.e l)) (Finset.mem_univ l)
 
 end PolynomialRetraction
@@ -376,13 +376,13 @@ theorem PolynomialRetraction.finite_bddAbove {S : ProductCompatibility} {O : Val
       omega
     rw [h1, add_nsmul, one_nsmul, mul_comm, ← smul_smul, hLiftEq]
     simp only [smul_comm (p ^ a) (p ^ i) w, hpa, smul_zero, zero_add]
-  set V : ℕ → O.ValueGroup := fun i => R.importedHeightGapProof (X i) with hVDef
-  have hn : ∀ i, R.importedHeightGapProof (R.n • X i) = R.importedHeightGapProof (X i) := fun i => R.retract_size_nsmul_eq_of_periodic (hXs i) (hXMem i) hj (hper i)
+  set V : ℕ → O.ValueGroup := fun i => R.energySize (X i) with hVDef
+  have hn : ∀ i, R.energySize (R.n • X i) = R.energySize (X i) := fun i => R.retract_size_nsmul_eq_of_periodic (hXs i) (hXMem i) hj (hper i)
   have hVSucc : ∀ i, V (i + 1) ≤ max (O.valuation (p : S.E)) (V i) * V i := fun i => by
     have h := R.retract_size_double_nsmul_le (hXs i) (hXMem i) p
     rw [← hXSucc, hn (i + 1)] at h
     exact h
-  have hVLt : ∀ i, V i < 1 := fun i => lt_of_le_of_lt (R.importedHeightGap_le_size (hXs i) (hXMem i)) (hXs i).size_lt_one2
+  have hVLt : ∀ i, V i < 1 := fun i => lt_of_le_of_lt (R.energySize_le_size (hXs i) (hXMem i)) (hXs i).size_lt_one2
   have hDecrease2 : ∀ i, V i ≠ 0 → V (i + 1) < V i := fun i h0 =>
     lt_of_le_of_lt (hVSucc i) (by
       simpa using mul_lt_mul_of_pos_right (max_lt hValLt17 (hVLt i)) (zero_lt_iff.2 h0))

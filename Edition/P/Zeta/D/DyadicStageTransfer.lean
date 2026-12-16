@@ -252,7 +252,7 @@ theorem move_dyadic_transfer (hS : ZeroEstimates.BandApproximantExists) : ∃ c 
       stageTransferBound sc h η m k₀ k₁ e f A 2 k (c₄ + constFive + c₆ + 1) Θ lam ε ϖ t :=
     stage_transfer_bound_mono_exponent hC6LeSum hOneLeTheta hLamNonneg hε0 hHnFact hHNonneg
   have hErrorTermNonneg : 0 ≤ stageTransferBound sc h η m k₀ k₁ e f A 2 k (c₄ + constFive + c₆ + 1) Θ lam ε ϖ t :=
-    dyadic_stage_transfer_bound_nonneg (fun π j => (hH.importedPlaneHeightTheorem π j).1) hH.etaPos hHNonneg (by linarith) hLamNonneg hε0 hTPos4.le
+    dyadic_stage_transfer_bound_nonneg (fun π j => (hH.pairStepBounds π j).1) hH.etaPos hHNonneg (by linarith) hLamNonneg hε0 hTPos4.le
   have hProdNonneg : 0 ≤ 100 * S₁ ^ 6 * Real.log S := mul_nonneg (by positivity) hLogSNonneg
   have hDLeS : D ≤ S / 10 ^ 10 := by linarith
   have hRS : R ≤ S₁ / 2 := by linarith

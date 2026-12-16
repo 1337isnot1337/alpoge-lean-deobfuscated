@@ -55,14 +55,14 @@ theorem tendsto_truncation_error_zero (z₀ : S.X) (m : ℝ) : Tendsto (fun j : 
     (tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 2)))
   simpa [lowDigitSum, dist_comm z₀, Function.comp_def] using clip.add root
 
-theorem generic_shear_slope_lower_bound (hn : 0 < R.n) (hDataZ : R.JointBoxLaw Z z) (hNonzero : α ≠ γ) (importedHeightGapProof : DegreeBalance R (z α) (z γ))
+theorem generic_shear_slope_lower_bound (hn : 0 < R.n) (hDataZ : R.JointBoxLaw Z z) (hNonzero : α ≠ γ) (hDegreeBalance : DegreeBalance R (z α) (z γ))
     (hw : InterlacingTails (fun j => w (α, j)) fun j => w (γ, j)) {k : ℕ} (hk : 2 ≤ k) (a : ℝ≥0) : R.ForGenericSequence fun P =>
     norm2 (S.K Z w) ^ 2 - 6 * lowDigitSum S (S.K Z w) (mass2 R.n S.κ (fun j => w (α, j)) - mass2 R.n S.κ fun j => w (γ, j)) k a *
       norm2 (S.K Z w) ≤
     S.exists_geometric_base_change.busemannSlope (.fin P) (S.K (Function.update Z α (Z α + constantLift P • Z γ)) w) (S.exists_geometric_base_change.ν (.fin P) (S.K Z w)) := by
   have hN : Function.Injective fun v : Fin k => -((v : ℕ) + 1 : ℤ) := fun v v' e => Fin.ext (by simpa using e)
   have neg : ∀ v : Fin k, -((v : ℕ) + 1 : ℤ) < 0 := fun v => by omega
-  obtain ⟨F⟩ := S.exists_shearSupportWitness hDataZ hNonzero importedHeightGapProof.eventually_add_log_J_le w hN a
+  obtain ⟨F⟩ := S.exists_shearSupportWitness hDataZ hNonzero hDegreeBalance.eventually_add_log_J_le w hN a
   have exists_upper_lifting_ad : R.ExpBounded 1 := ⟨0, .of_forall fun i => by simp⟩
   have weightedColumnBlocks := HeightModel.StructuralData.of_joint_box_law hDataZ
   have e0 : (1 : IntegerSequence) • Z α + (0 : IntegerSequence) • Z γ = Z α := by rw [one_smul, zero_smul, add_zero]
@@ -76,27 +76,27 @@ theorem generic_shear_slope_lower_bound (hn : 0 < R.n) (hDataZ : R.JointBoxLaw Z
   have hOneSmulAdd : (1 : IntegerSequence) • Z α + constantLift P • Z γ = Z α + constantLift P • Z γ := by rw [one_smul]
   obtain ⟨x, y, rep, fib, -, -, hPairSpec⟩ := S.coprime_combination_bound hn F hDataZ hNonzero (by omega) hN hw (constantLift P) 1 hPSub.2.1 exists_upper_lifting_ad
     (.of_forall fun i => ⟨by simp, isCoprime_one_right, fun v => by have := neg v; simp only [Pi.one_apply, mul_one, constantLift]; omega⟩)
-    (by rw [hOneSmulAdd]; exact ⟨_, importedHeightGapProof.coordinate2 hDataZ hNonzero hAdmissible22⟩)
+    (by rw [hOneSmulAdd]; exact ⟨_, hDegreeBalance.coordinate2 hDataZ hNonzero hAdmissible22⟩)
   rw [hOneSmulAdd] at hPairSpec
   have hx : norm2 ((k : ℝ≥0)⁻¹ • x₀) ≤ norm2 (S.K Z w) := by
     rw [GramCone.normOf_smul, NNReal.coe_inv, NNReal.coe_natCast, inv_mul_le_iff₀ (by positivity)]
     exact hCombinationBound
-  refine S.exists_geometric_base_change.pairing_lower_bound_perturb hPSub (S.exists_geometric_base_change.norm_combination_eq weightedColumnBlocks (weightedColumnBlocks.update_add_smul hNonzero ⟨_, importedHeightGapProof.coordinate2 hDataZ hNonzero hAdmissible22⟩) w) hx hBasePairSpec
+  refine S.exists_geometric_base_change.pairing_lower_bound_perturb hPSub (S.exists_geometric_base_change.norm_combination_eq weightedColumnBlocks (weightedColumnBlocks.update_add_smul hNonzero ⟨_, hDegreeBalance.coordinate2 hDataZ hNonzero hAdmissible22⟩) w) hx hBasePairSpec
     hPairSpec (le_add_of_nonneg_right (Real.sqrt_nonneg _)) (S.norm_truncate_le a _) ?_
   have h := mul_le_mul_of_nonneg_left (hc x y rep (fib.mono fun i hi => hi.1)) (inv_nonneg.2 (Nat.cast_nonneg (α := ℝ) k))
   rw [S.exists_geometric_base_change.busemann_smul_shift _ _ _ _ hPSub, GramCone.normOf_smul, NNReal.coe_inv, NNReal.coe_natCast]
   refine le_of_eq_of_le ?_ h
   ring
 
-theorem generic_finite_shear_of_balance (hn : 0 < R.n) (hDataZ : R.JointBoxLaw Z z) (hNonzero : α ≠ γ) (importedHeightGapProof : DegreeBalance R (z α) (z γ)) :
+theorem generic_finite_shear_of_balance (hn : 0 < R.n) (hDataZ : R.JointBoxLaw Z z) (hNonzero : α ≠ γ) (hDegreeBalance : DegreeBalance R (z α) (z γ)) :
     R.ForGenericSequence fun P => S.exists_geometric_base_change.shearInvariant (.fin P) (constantLift P) Z α γ := by
   obtain ⟨T, hTs, hTCountable, hTDense⟩ := (TopologicalSpace.IsSeparable.of_separableSpace
     {a : σ × Fin R.n → ℝ≥0 | InterlacingTails (fun j => a (α, j)) fun j => a (γ, j)}).exists_countable_dense_subset
   have hCountableFamily := GrowthScale.ForGenericSequence.forall_mem_countable hTCountable fun a ha => GrowthScale.ForGenericSequence.all fun j : ℕ =>
-    generic_shear_slope_lower_bound (S := S) (w := a) hn hDataZ hNonzero importedHeightGapProof (hTs ha) (k := j + 2) (by omega) j
+    generic_shear_slope_lower_bound (S := S) (w := a) hn hDataZ hNonzero hDegreeBalance (hTs ha) (k := j + 2) (by omega) j
   refine ((hCountableFamily.conj2 GrowthScale.eventually_mem_prime_range).conj2 GrowthScale.generic_finite_withinBounds).mono fun P ⟨⟨hb, hAdmissible22⟩, hPSub⟩ => ?_
   have weightedColumnBlocks := HeightModel.StructuralData.of_joint_box_law hDataZ
-  have hs : ∃ y, R.BoxLaw (Z α + constantLift P • Z γ) y := ⟨_, importedHeightGapProof.coordinate2 hDataZ hNonzero hAdmissible22⟩
+  have hs : ∃ y, R.BoxLaw (Z α + constantLift P • Z γ) y := ⟨_, hDegreeBalance.coordinate2 hDataZ hNonzero hAdmissible22⟩
   refine S.exists_geometric_base_change.shearInvariant_of_dense hPSub weightedColumnBlocks hNonzero hs hTDense fun a ha => ?_
   have lim := tendsto_const_nhds (x := norm2 (S.K Z a) ^ 2).sub
     (((tendsto_truncation_error_zero (S := S) (S.K Z a)

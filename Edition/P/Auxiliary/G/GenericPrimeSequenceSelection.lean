@@ -69,17 +69,17 @@ private theorem generic_pair_property_of_countable (hn : 0 < R.n) {𝔖 : Set (�
         S.exists_geometric_base_change.shearInvariant (.fin P) (constantLift P) Z α γ :=
     fun m => forGeneric_forall_countable count m fun Z z hDataZ =>
       GrowthScale.ForGenericSequence.all fun α => GrowthScale.ForGenericSequence.all fun γ =>
-      GrowthScale.ForGenericSequence.imp_of_const fun hNonzero => GrowthScale.ForGenericSequence.imp_of_const fun importedHeightGapProof => Sieve2.generic_finite_shear_of_balance hn hDataZ hNonzero importedHeightGapProof
+      GrowthScale.ForGenericSequence.imp_of_const fun hNonzero => GrowthScale.ForGenericSequence.imp_of_const fun hDegreeBalance => Sieve2.generic_finite_shear_of_balance hn hDataZ hNonzero hDegreeBalance
   refine (((GrowthScale.ForGenericSequence.all hm).conj2 GrowthScale.generic_finite_withinBounds).conj2 GrowthScale.eventually_mem_prime_range).mono fun P hP => ?_
   obtain ⟨⟨hP, hPSub⟩, hRest⟩ := hP
-  intro w hw w' hw' importedHeightGapProof σ _ _ Z z α γ a hNonzero hDataZ hα hγ hz hI
+  intro w hw w' hw' hDegreeBalance σ _ _ Z z α γ a hNonzero hDataZ hα hγ hz hI
   have hz' : ∀ δ, z δ ∈ 𝔖 := fun δ => by
     by_cases h1 : δ = α
     · rwa [h1, hα]
     by_cases h2 : δ = γ
     · rwa [h2, hγ]
     exact hz δ h1 h2
-  have hRel : Sieve2.DegreeBalance R (z α) (z γ) := by rw [hα, hγ]; exact importedHeightGapProof
+  have hRel : Sieve2.DegreeBalance R (z α) (z γ) := by rw [hα, hγ]; exact hDegreeBalance
   let e := Fintype.equivFin σ
   have hPowLe30 : R.JointBoxLaw (Z ∘ e.symm) (z ∘ e.symm) := hDataZ.comp e.symm.toEmbedding
   obtain ⟨Z₀, hZMem8, hs⟩ := hP _ (z ∘ e.symm) (fun β => hz' _) hPowLe30.2.1

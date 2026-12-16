@@ -60,7 +60,7 @@ structure withinBounds (j : B → ℕ) (κ : ℝ) : Prop where
     |(coordinateFamily j κ).real (P.reflectedCoordSlice G) - P.r * volume.real G| ≤ 10 * Fintype.card B * P.ε * (P.r * volume.real G)
   tail : (coordinateFamily j κ).real {ω | ∃ β, P.R ≤ (ω β).2} ≤ P.ε ^ 2 * (P.r * P.Δ ^ Fintype.card B)
   hSNonneg : 0 ≤ P.s
-  importedHeightGapProof : ∀ β, P.s ≤ (P.A + P.Δ) / (j β + 1) - 5 * P.N - 15
+  s_le_level_bound : ∀ β, P.s ≤ (P.A + P.Δ) / (j β + 1) - 5 * P.N - 15
   small : Real.exp (-P.s ^ 2 / (4 * κ)) * (3 * P.N) ^ Fintype.card B ≤ P.ε ^ 2 * P.Δ ^ Fintype.card B
 end AuxiliaryEstimateParameters
 

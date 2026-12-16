@@ -15,7 +15,7 @@ structure BoundedParameterInputs : Prop where
   bounded : PolynomialBoundProperties
   parameters : ∀ a, boundedAlgebraicRelation a (baseGrowth a)^[81]
   finitePlaceDiscriminantBounds : AbcCriteria.Compatibility.FinitePlaceRamificationDiscriminantBounds
-  importedIteratedJumpAckermannBound : One.PadicCorrectionRowReduction
+  padicRowReduction : One.PadicCorrectionRowReduction
   minpoly : Main7.Compatibility.MinpolyCoefficientHeightBound
   placeLogSum : SmallHeight.PlaceLogJacobianBound
   quot : holdsAfterForwardStep QuotientHeightBound
@@ -65,7 +65,7 @@ theorem assemble_explicit_tangent_minor (t : QuantitativeInputs) (k : BoundedPar
       (s.exceptional_or_place_sum_bound k.bounded t.reg t.mult s.locally_realizable_of_surjective
         (s.nonexceptional_lift_exists k.growth_properties_hold3 k.bounded k.parameters t.extension t.above)
         (s.assemble_specialization_denominator t.reg t.extension t.mult s.logHeight_aeval_rat_le s.locally_realizable_of_surjective t.lift t.basis
-          (s.row_denominator_bound k.finitePlaceDiscriminantBounds k.importedIteratedJumpAckermannBound t.ball))
+          (s.row_denominator_bound k.finitePlaceDiscriminantBounds k.padicRowReduction t.ball))
         (s.triangular_elimination_exists t.reg t.linear t.dependent)
         s.complement
         (s.assemble_tangent_minor_place_sum k.finitePlaceDiscriminantBounds)))

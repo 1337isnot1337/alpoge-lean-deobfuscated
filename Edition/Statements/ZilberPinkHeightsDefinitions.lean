@@ -34,7 +34,7 @@ variable (L : ZilberPinkHeights.PureShimura.LieLattice n) (J₀ : Fin n → ℝ)
 theorem periodPoints2 : ZilberPinkHeights.PureShimura.periodPoints L = PureShimura2.periodPoints2 (toL L) := rfl
 theorem dom : ZilberPinkHeights.PureShimura.hermitianDomain L J₀ = PureShimura2.hermitianDomain2 (toL L) J₀ := rfl
 theorem complexDimension2 : ZilberPinkHeights.PureShimura.complexDimension L J₀ = PureShimura2.complexDimension2 (toL L) J₀ := rfl
-theorem importedLogarithmicSpecialBound : ZilberPinkHeights.PureShimura.Special L J₀ Γ = PureShimura2.IsSpecialSet (toL L) J₀ Γ := rfl
+theorem pure_special_eq : ZilberPinkHeights.PureShimura.Special L J₀ Γ = PureShimura2.IsSpecialSet (toL L) J₀ Γ := rfl
 theorem pure_is_form_eq : ZilberPinkHeights.PureShimura.IsForm L J₀ Γ = PureShimura2.IsForm2 (toL L) J₀ Γ :=
   funext fun _ => funext fun _ => propext
     ⟨fun h => ⟨h.holo, h.wt, h.inv, h.bdd⟩, fun h => ⟨h.holo, h.wt, h.inv, h.bdd⟩⟩
@@ -66,7 +66,7 @@ theorem dim : ZilberPinkHeights.PureShimura.krullDimension L J₀ Γ = PureShimu
 theorem defect : ZilberPinkHeights.PureShimura.defect L J₀ Γ = PureShimura2.sectionMassDefect (toL L) J₀ Γ := by
   funext W
   unfold ZilberPinkHeights.PureShimura.defect PureShimura2.sectionMassDefect
-  rewrite [importedLogarithmicSpecialBound L J₀ Γ, dim L J₀ Γ]
+  rewrite [pure_special_eq L J₀ Γ, dim L J₀ Γ]
   exact rfl
 
 theorem pure_optimal_eq : ZilberPinkHeights.PureShimura.Optimal L J₀ Γ = PureShimura2.Optimal2 (toL L) J₀ Γ := by
@@ -115,7 +115,7 @@ theorem modularModel (R : ℕ) (ζ : ℂ) : ZilberPinkHeights.PureShimuraBounds.
 theorem unmatched_card_bound_of_mixing : ZilberPinkHeights.PureShimuraBounds.FewOptimal L J₀ Γ θ = PureShimuraBounds2.FewOptimal2 (toL L) J₀ Γ θ := by
   funext K ω ω' V
   unfold ZilberPinkHeights.PureShimuraBounds.FewOptimal PureShimuraBounds2.FewOptimal2
-  rewrite [pure_optimal_eq L J₀ Γ, comp L J₀ Γ, ceMinBound L J₀ θ, importedLogarithmicSpecialBound L J₀ Γ, exists_complex_matrix_of_commute L J₀ Γ]
+  rewrite [pure_optimal_eq L J₀ Γ, comp L J₀ Γ, ceMinBound L J₀ θ, pure_special_eq L J₀ Γ, exists_complex_matrix_of_commute L J₀ Γ]
   exact rfl
 
 theorem pure_model_bound_eq : ZilberPinkHeights.PureShimuraBounds.ModelBound L J₀ θ Γ = PureShimuraBounds2.ModelBound2 (toL L) J₀ θ Γ := by

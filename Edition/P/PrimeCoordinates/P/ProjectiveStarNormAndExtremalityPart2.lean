@@ -36,12 +36,12 @@ def IsExtremal (X : EquivariantFiltrationPair a) : Prop :=
   norm2 (X.star 1 OnePoint.infty) = (p - 1) * norm2 (X.coordinateSetoid OnePoint.infty)
 def vectorStarAtInfinity (X : EquivariantFiltrationPair a) : M.F := projectiveStar (fun s => X.F (projectiveVector s)) OnePoint.infty
 def doubleLowerThreshold (X : EquivariantFiltrationPair a) : ℝ := norm2 X.vectorStarAtInfinity ^ 2
-def importedHeightGapProof (X L : EquivariantFiltrationPair a) : ℝ :=
+def scaledInftyDist (X L : EquivariantFiltrationPair a) : ℝ :=
   dist (((p : ℝ≥0) + 1) • X.coordinateSetoid OnePoint.infty) ((2 : ℝ≥0) • L.coordinateSetoid OnePoint.infty)
 structure IsExtremalWitness (X P : EquivariantFiltrationPair a) : Prop where
   compat : Compatible3 X P
   hPreservesExtremal2 : P.IsExtremal
-  eq : X.S = importedHeightGapProof X P
+  eq : X.S = scaledInftyDist X P
 end EquivariantFiltrationPair
 
 section Branching
@@ -232,9 +232,9 @@ theorem S_smul_p (X : EquivariantFiltrationPair a) : ((p : ℝ≥0) • X).S = p
       (smul_projective_coordinate _ X)]
 
 omit [IsAlgClosed K] hM in
-theorem scaled_coordinate_dist_sq (h : Compatible3 X L) : importedHeightGapProof X L ^ 2 =
+theorem scaled_coordinate_dist_sq (h : Compatible3 X L) : scaledInftyDist X L ^ 2 =
     ((p + 1) ^ 2 * norm2 (X.f 0) ^ 2 - 4 * (p + 1) * pairing4 X L + 4 * norm2 (L.f 0) ^ 2) / 2 := by
-  rw [importedHeightGapProof, dist_sq_eq_norm_sq_sub_inner, normOf_smul, normOf_smul, inner_smul_smul, mul_pow, mul_pow, norm_coordinate_sq_eq_half, norm_coordinate_sq_eq_half,
+  rw [scaledInftyDist, dist_sq_eq_norm_sq_sub_inner, normOf_smul, normOf_smul, inner_smul_smul, mul_pow, mul_pow, norm_coordinate_sq_eq_half, norm_coordinate_sq_eq_half,
     h.gram_coordinate_same]
   push_cast
   ring
@@ -245,10 +245,10 @@ theorem IsExtremal.S_rescaled_eq_zero (h : L.IsExtremal) : ((2 / ((p : ℝ≥0) 
   exact projectiveStarNorm_rescaled_eq_zero hM L.coordinateSetoid (fun _ _ hst => L.opposite_projective_midpoints hst) (fun s => L.norm_coordinate_eq s OnePoint.infty)
     (by rw [← S_eq_projectiveStarNorm]; exact h.ge)
 
-theorem S_le_scaled_coordinate_dist (X : EquivariantFiltrationPair a) (h : L.IsExtremal) : X.S ≤ importedHeightGapProof X L := by
+theorem S_le_scaled_coordinate_dist (X : EquivariantFiltrationPair a) (h : L.IsExtremal) : X.S ≤ scaledInftyDist X L := by
   have hc : ((p : ℝ≥0) + 1) * (2 / ((p : ℝ≥0) + 1)) = 2 := by field_simp
   refine (S_le_add_mul_dist hM X ((2 / ((p : ℝ≥0) + 1)) • L)).trans_eq ?_
-  rw [h.S_rescaled_eq_zero hM, zero_add, importedHeightGapProof, smul_projective_coordinate]
+  rw [h.S_rescaled_eq_zero hM, zero_add, scaledInftyDist, smul_projective_coordinate]
   conv_rhs => rw [← hc, ← _root_.smul_smul, MetricCone.dist_smul_smul]
   push_cast
   rfl
@@ -384,8 +384,8 @@ theorem IsExtremalWitness.of_affine_compatible {d : EquivariantDimensionMap a b}
   have hP' := h.hPreservesExtremal2.of_affine_compatible hM hP
   refine ⟨(hX.realizations_compatible hP h.compat).1, hP', le_antisymm (S_le_scaled_coordinate_dist (d.toDimensionPreservingMap.mass2.trans hM) X' hP')
       ?_⟩
-  have hg : importedHeightGapProof X' P' ≤ importedHeightGapProof X P := by
-    rw [importedHeightGapProof, importedHeightGapProof, hX.coordinateSetoid, hP.coordinateSetoid, EquivariantDimensionMap.toFiltration3, EquivariantDimensionMap.toFiltration3, ← FiniteRankModel.DimensionPreservingMap.transfer_smul, ←
+  have hg : scaledInftyDist X' P' ≤ scaledInftyDist X P := by
+    rw [scaledInftyDist, scaledInftyDist, hX.coordinateSetoid, hP.coordinateSetoid, EquivariantDimensionMap.toFiltration3, EquivariantDimensionMap.toFiltration3, ← FiniteRankModel.DimensionPreservingMap.transfer_smul, ←
         FiniteRankModel.DimensionPreservingMap.transfer_smul]
     exact (d.toDimensionPreservingMap.lipschitz_one_transfer.dist_le_mul _ _).trans_eq (by rw [NNReal.coe_one, one_mul])
   exact hg.trans (h.eq.symm.trans_le (S_le_of_affine_compatible hM hX))

@@ -66,7 +66,7 @@ def LocalDerivativeRepresentativeBound : Prop := ∀ (𝒢 : Germ ℚ) (j : ℕ)
   (f : ι → 𝒢.K) (v : κ → Derivation ℚ 𝒢.K 𝒢.K) (Ψ : ν → 𝒢.K) (E : Matrix κ κ ℚ) (w : Option Nat.Primes) (ε M : ℝ),
   (∀ k, f k ∈ 𝒢.z.A ∧ 𝒢.z.val (f k) ≠ 0 ∧ ∀ i, v i (f k) ∈ 𝒢.z.A) →
   (∀ ℓ : List κ, ℓ.length ≤ j → ∀ l, iteratedDeriv2 v ℓ (Ψ l) ∈ 𝒢.z.A) → (∀ i ≤ j, 𝒢.HasLocalSpanReconstruction f v Ψ i) → 0 ≤ ε →
-  (∀ i, WittCoeffFiltrationBound2 w ε (𝒢.z.val ∘ f) ((E * 𝒢.importedIteratedJumpAckermannBound v f) i)) → (∀ l, placeNorm w (𝒢.z.val (Ψ l)) ≤ M) →
+  (∀ i, WittCoeffFiltrationBound2 w ε (𝒢.z.val ∘ f) ((E * 𝒢.derivationEvalMatrix v f) i)) → (∀ l, placeNorm w (𝒢.z.val (Ψ l)) ≤ M) →
   ∀ ℓ : List κ, ℓ.length ≤ j → ∃ x : ν → ℚ,
     x - 𝒢.z.val ∘ iteratedDeriv2 (fun i => ∑ b, (E i b : 𝒢.K) • v b) ℓ ∘ Ψ ∈ 𝒢.specializedDerivativeSpan v Ψ ℓ.length ∧
       ∀ l, placeNorm w (x l) ≤ M * (w.elim (card ν * ε) fun _ => 1) ^ ℓ.length
@@ -82,7 +82,7 @@ def SpecializedDerivativeSpanHeightBound : Prop := ∀ (𝒢 : Germ ℚ) (j : �
   (f : ι → 𝒢.K) (v : κ → Derivation ℚ 𝒢.K 𝒢.K) (Ψ : ν → 𝒢.K) (ε : ℝ),
   (∀ k, f k ∈ 𝒢.z.A ∧ 𝒢.z.val (f k) ≠ 0 ∧ ∀ i, v i (f k) ∈ 𝒢.z.A) →
   (∀ ℓ : List κ, ℓ.length ≤ j → ∀ l, iteratedDeriv2 v ℓ (Ψ l) ∈ 𝒢.z.A) → (∀ i ≤ j, 𝒢.HasLocalSpanReconstruction f v Ψ i) → 0 < ε →
-  (∀ i k, ⁅v i, v k⁆ = 0) → 𝒢.z.val ∘ Ψ ≠ 0 → HasShortTangentBasis (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound v f) ε →
+  (∀ i k, ⁅v i, v k⁆ = 0) → 𝒢.z.val ∘ Ψ ≠ 0 → HasShortTangentBasis (𝒢.z.val ∘ f) (𝒢.derivationEvalMatrix v f) ε →
     let m := Module.finrank ℚ (𝒢.specializedDerivativeSpan v Ψ (j + 1))
     ∃ p : ℕ, (∀ j₀, (m - j₀ ^ card κ) * j₀ ≤ p) ∧
       HasBasisHeightBound (𝒢.specializedDerivativeSpan v Ψ (j + 1)) (m * logHeight (𝒢.z.val ∘ Ψ) + p * Real.log (card ν * ε) + card ν ^ 2)
@@ -96,7 +96,7 @@ def FirstIntegralRelationOfStableSpan : Prop := ∀ (𝒢 : Germ ℚ) (a X L j :
 def ExtensionOrFirstIntegralRelation : Prop := ∀ (𝒢 : Germ ℚ) (a a' k h j₀ X L r : ℕ) (J : ℝ) (ι ν : Type) [Fintype ι] [Fintype ν] (f : ι → 𝒢.K)
   (v : Fin r → Derivation ℚ 𝒢.K 𝒢.K) (Ψ : ν → 𝒢.K), 0 < k → k ≤ a → a + 16 * card ν ^ 6 * (h + 1) ≤ a' →
   2 * j₀ ^ r ≤ card ν → 2 * h * k < j₀ → 𝒢.StronglyAdmissible a' X L (L + endpointCutWeight a' 6) J → 𝒢.HeightBoundedValues a X L J f → 𝒢.GridBoundary X L v →
-  LinearIndependent ℚ (𝒢.importedIteratedJumpAckermannBound v f).row → (∀ i k, ⁅v i, v k⁆ = 0) → 𝒢.NonexceptionalSUnitValuationBound a' X L Ψ →
+  LinearIndependent ℚ (𝒢.derivationEvalMatrix v f).row → (∀ i k, ⁅v i, v k⁆ = 0) → 𝒢.NonexceptionalSUnitValuationBound a' X L Ψ →
   logHeight (𝒢.z.val ∘ Ψ) ≤ h * J → 𝒢.HasExtensionWitness a' X (L + endpointCutWeight a' 6) J f v (J / k) ∨
     ∃ y : ν → 𝒢.K, y ≠ 0 ∧ ∑ l, y l * Ψ l = 0 ∧ ∀ l, 𝒢.weightedSimplex X (L + endpointCutWeight a' 6) (y l) ∧
       logHeight₁ (𝒢.z.val (y l)) ≤ (card ν * h + 1 : ℕ) * J ∧ ∀ i, v i (y l) = 0

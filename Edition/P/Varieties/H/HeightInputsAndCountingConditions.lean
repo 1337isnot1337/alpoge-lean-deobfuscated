@@ -45,7 +45,7 @@ theorem special_case_component_input : D.SpecializationInputs where
   globalData := D.unique_valuation_of_derivation_bounds
   auxData4 := D.automorphism_trivial_of_inputs
   assembleGlobal := D.inertia_lifts_agree_of_inputs
-  importedLogarithmicGeneralBound := D.general_case_of_specialization_inputs
+  toProjectiveFiniteness := D.general_case_of_specialization_inputs
 
 theorem general_type_chart_input : G.ChartConstructionInputs where
   basePoint := G.local_ring_exists

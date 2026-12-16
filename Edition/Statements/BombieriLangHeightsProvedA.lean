@@ -99,7 +99,7 @@ theorem logarithmicHyperbolicWithIff (G : ℕ → ℕ) : BombieriLangHeights.Ari
       h g M r s e a' t E a B f h1 h2 h3 h4 F σ θ hθ ((hyperbolicModuloIff _ _).1 hm)⟩
 
 theorem iff : BombieriLangHeights.FromEquations ↔
-    ((type_of% @ArithmeticCore.ProjectiveHeights2.importedProjectiveLevelBound) ∧
+    ((type_of% @ArithmeticCore.ProjectiveHeights2.recursive_step_holds) ∧
       (type_of% @ArithmeticCore.ProjectiveHeights2.projectiveGeneralBound) ∧
       (type_of% @ArithmeticCore.ProjectiveHeights2.projectiveSpecialBound) ∧
       (type_of% @ArithmeticCore.ProjectiveHeights2.projectiveHyperbolicBound) ∧
@@ -110,6 +110,6 @@ theorem iff : BombieriLangHeights.FromEquations ↔
     (and_congr (logarithmicGeneralWithIff _) (and_congr (logarithmicSpecialWithIff _) (logarithmicHyperbolicWithIff _))))))
 
 theorem published_result : BombieriLangHeights.FromEquations :=
-  iff.2 ⟨ArithmeticCore.ProjectiveHeights2.importedProjectiveLevelBound, ArithmeticCore.ProjectiveHeights2.projectiveGeneralBound, ArithmeticCore.ProjectiveHeights2.projectiveSpecialBound, ArithmeticCore.ProjectiveHeights2.projectiveHyperbolicBound, ArithmeticCore.DoubleExpInput.importedLogarithmicGeneralBound, ArithmeticCore.DoubleExpInput.importedLogarithmicSpecialBound, ArithmeticCore.DoubleExpInput.importedLogarithmicHyperbolicBound⟩
+  iff.2 ⟨ArithmeticCore.ProjectiveHeights2.recursive_step_holds, ArithmeticCore.ProjectiveHeights2.projectiveGeneralBound, ArithmeticCore.ProjectiveHeights2.projectiveSpecialBound, ArithmeticCore.ProjectiveHeights2.projectiveHyperbolicBound, ArithmeticCore.DoubleExpInput.importedLogarithmicGeneralBound, ArithmeticCore.DoubleExpInput.importedLogarithmicSpecialBound, ArithmeticCore.DoubleExpInput.importedLogarithmicHyperbolicBound⟩
 
 end BombieriLangHeightFromEquationsProof

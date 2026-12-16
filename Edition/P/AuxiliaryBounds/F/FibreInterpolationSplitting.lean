@@ -177,7 +177,7 @@ theorem dist_fibreInterp_highPart_le (N : Finset (OnePoint (ZMod p))) (hk : 3 �
   have hPointAux := admissibleScale_weightTarget N (s : OnePoint (ZMod p)) h2
   set σ := weightTarget N (s : OnePoint (ZMod p)) f₂
   set a := hom (base_proof N) f₂ with hAEq7
-  set b : OnePoint (ZMod p) → ℝ → ℝ≥0 := fun t => hom (importedHeightGapProof N (s : OnePoint (ZMod p)) t) f₂ with hbDef
+  set b : OnePoint (ZMod p) → ℝ → ℝ≥0 := fun t => hom (fiberDensity N (s : OnePoint (ZMod p)) t) f₂ with hbDef
   set h₂ : ℝ → ℝ≥0 := (1 / 2 : ℝ≥0) • f₂ with hEDef2
   have hh₂ : isAdmissibleWeight p h₂ := h2.smul _
   set g₂ : ℝ → ℝ≥0 := (k : ℝ≥0) • h₂ with hgTwoDef
@@ -238,7 +238,7 @@ theorem dist_fibreInterp_highPart_le (N : Finset (OnePoint (ZMod p))) (hk : 3 �
     ring
   have hAdmissibleAZero : AdmissibleScale σ a (0 : OnePoint (ZMod p) → ℝ → ℝ≥0) :=
     ⟨hPointAux.base, fun _ => isAdmissibleWeight.const 0, fun t μ h => (h rfl).elim⟩
-  have hAdmissibleZeroB : AdmissibleScale σ (0 : ℝ → ℝ≥0) b := ⟨isAdmissibleWeight.const 0, hPointAux.importedHeightGapProof, hPointAux.supp⟩
+  have hAdmissibleZeroB : AdmissibleScale σ (0 : ℝ → ℝ≥0) b := ⟨isAdmissibleWeight.const 0, hPointAux.fiberAdmissible, hPointAux.supp⟩
   have hAdmissibleCZero : AdmissibleScale σ c (0 : OnePoint (ZMod p) → ℝ → ℝ≥0) :=
     ⟨hc, fun _ => isAdmissibleWeight.const 0, fun t μ h => (h rfl).elim⟩
   have hFieldSplit : field B a b = field B a 0 ⊞₂ field B 0 b := by
@@ -300,7 +300,7 @@ theorem dist_fibreInterp_highPart_le (N : Finset (OnePoint (ZMod p))) (hk : 3 �
         have ht : ∀ t, ((b t μ : ℝ≥0) : ℝ) * b t μ =
             if squareInterp N (f₂ μ / Real.toNNReal μ) (s : OnePoint (ZMod p)) = t then (μ * D μ) ^ 2 else 0 := by
           intro t
-          simp only [hbDef, hom, importedHeightGapProof, hDDef]
+          simp only [hbDef, hom, fiberDensity, hDDef]
           split_ifs <;> push_cast [Real.coe_toNNReal _ hμ0.le] <;> ring
         simp only [fieldEnergy, Pi.zero_apply, NNReal.coe_zero, mul_zero, zero_mul, add_zero, zero_add]
         simp only [ht, Finset.sum_ite_eq, Finset.mem_univ, if_true]

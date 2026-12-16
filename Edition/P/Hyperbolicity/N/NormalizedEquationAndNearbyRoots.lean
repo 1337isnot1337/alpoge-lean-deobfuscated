@@ -258,7 +258,7 @@ theorem base_comparison_of_root_estimates : BaseComparisonStep := by
     rw [selected_root_eq_of_half_separation hK1 hsep hq.1 ht (by linarith)]
     exact ⟨⟨ht, hq.1⟩, h1.le⟩
   · rintro ⟨ξ, t⟩ ⟨ht, hΔ⟩ s hs
-    simp only [PeriodRepresentation.importedHeightGapProof] at ht hΔ hs ⊢
+    simp only [PeriodRepresentation.scaledEvalPower] at ht hΔ hs ⊢
     set M := 1 + ‖ξ‖ with hMDef
     set δ := ‖MvPolynomial.eval ξ Z.additional_joint_input_proof‖ with hDeltaDef
     have hδ : 0 < δ := norm_pos_iff.2 hΔ

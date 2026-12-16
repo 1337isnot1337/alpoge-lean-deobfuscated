@@ -47,9 +47,9 @@ theorem eval2_homogeneous_mul {K L σ : Type} [CommRing K] [CommRing L] [Fintype
   ring
 
 theorem det_cons_single_row {R : Type} [CommRing R] {n : ℕ} (k : Fin (n + 1)) (c : R)
-    (importedIteratedJumpAckermannBound : Fin n → Fin (n + 1) → R) :
-    (Matrix.of (Fin.cons (Pi.single k c) importedIteratedJumpAckermannBound : Fin (n + 1) → Fin (n + 1) → R)).det =
-      (-1) ^ (k : ℕ) * c * (Matrix.of fun r l => importedIteratedJumpAckermannBound r (k.succAbove l)).det := by
+    (rows : Fin n → Fin (n + 1) → R) :
+    (Matrix.of (Fin.cons (Pi.single k c) rows : Fin (n + 1) → Fin (n + 1) → R)).det =
+      (-1) ^ (k : ℕ) * c * (Matrix.of fun r l => rows r (k.succAbove l)).det := by
   rw [Matrix.det_succ_row _ 0, Finset.sum_eq_single k]
   · simp [Matrix.submatrix]
   · intro l _ hl
@@ -62,11 +62,11 @@ theorem det_of_unit_column {R : Type} [CommRing R] {n : ℕ} (M : Matrix (Fin (n
   rw [Matrix.det_succ_column _ i, Fin.sum_univ_succ]
   simp [h0, hs]
 
-theorem cofactor_mul_kernel_coord_eq {R : Type} [CommRing R] {n : ℕ} (importedIteratedJumpAckermannBound : Fin n → Fin (n + 1) → R)
-    (v : Fin (n + 1) → R) (hWitness : ∀ r, ∑ l, importedIteratedJumpAckermannBound r l * v l = 0) (k k' : Fin (n + 1)) :
-    (Matrix.of (Fin.cons (Pi.single k' 1) importedIteratedJumpAckermannBound : Fin (n + 1) → Fin (n + 1) → R)).det * v k =
-      (Matrix.of (Fin.cons (Pi.single k 1) importedIteratedJumpAckermannBound : Fin (n + 1) → Fin (n + 1) → R)).det * v k' := by
-  set A := Matrix.of (Fin.cons (Pi.single k' 1) importedIteratedJumpAckermannBound : Fin (n + 1) → Fin (n + 1) → R) with hA
+theorem cofactor_mul_kernel_coord_eq {R : Type} [CommRing R] {n : ℕ} (rows : Fin n → Fin (n + 1) → R)
+    (v : Fin (n + 1) → R) (hWitness : ∀ r, ∑ l, rows r l * v l = 0) (k k' : Fin (n + 1)) :
+    (Matrix.of (Fin.cons (Pi.single k' 1) rows : Fin (n + 1) → Fin (n + 1) → R)).det * v k =
+      (Matrix.of (Fin.cons (Pi.single k 1) rows : Fin (n + 1) → Fin (n + 1) → R)).det * v k' := by
+  set A := Matrix.of (Fin.cons (Pi.single k' 1) rows : Fin (n + 1) → Fin (n + 1) → R) with hA
   have hAv : A.mulVec v = Pi.single 0 (v k') := by
     funext r
     refine Fin.cases ?_ (fun r => ?_) r
@@ -75,7 +75,7 @@ theorem cofactor_mul_kernel_coord_eq {R : Type} [CommRing R] {n : ℕ} (imported
   have h := congrArg (fun u => (A.adjugate.mulVec u) k) hAv
   simp only [Matrix.mulVec_mulVec, Matrix.adjugate_mul, Matrix.smul_mulVec, Matrix.one_mulVec] at h
   have hUpdateRowEq : A.updateRow 0 (Pi.single k 1) =
-      Matrix.of (Fin.cons (Pi.single k 1) importedIteratedJumpAckermannBound : Fin (n + 1) → Fin (n + 1) → R) := by
+      Matrix.of (Fin.cons (Pi.single k 1) rows : Fin (n + 1) → Fin (n + 1) → R) := by
     ext r l
     refine Fin.cases ?_ (fun r => ?_) r
     · simp

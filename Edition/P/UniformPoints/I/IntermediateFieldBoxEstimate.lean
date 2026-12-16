@@ -10,7 +10,7 @@ set_option autoImplicit false
 
 namespace UniformPoints2.IntermediateFieldBounds.C
 open IntermediateField UniformBounds2 UniformBounds2.GeneralTypeDescentAndProducts
-theorem exists_intermediate_field_box_bound (hRelativePowerGrowth : UniformPoints2.C.RelativeGrowthOfPowerBounds) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hTaylorExpansion : UniformBounds2.TaylorExpansionProperties) (polynomialGrowth_proof : UniformBounds2.PowerDimensionGrowth) (zeta_zeros_proof : UniformBounds2.ZetaTheory) (ord : UniformBounds2.VanishingOrderBounds) (importedHeightGapProof : UniformBounds2.HighOrderVanishingDescent) (vanishing_series_generate_ideal_proof : UniformBounds2.VanishingSeriesGenerateIdeal) (cn : UniformBounds2.FilteredOrderCountingBound) : UniformPoints2.C.IntermediateFieldBoxExtraction := by
+theorem exists_intermediate_field_box_bound (hRelativePowerGrowth : UniformPoints2.C.RelativeGrowthOfPowerBounds) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hTaylorExpansion : UniformBounds2.TaylorExpansionProperties) (polynomialGrowth_proof : UniformBounds2.PowerDimensionGrowth) (zeta_zeros_proof : UniformBounds2.ZetaTheory) (ord : UniformBounds2.VanishingOrderBounds) (hVanishingDescent : UniformBounds2.HighOrderVanishingDescent) (vanishing_series_generate_ideal_proof : UniformBounds2.VanishingSeriesGenerateIdeal) (cn : UniformBounds2.FilteredOrderCountingBound) : UniformPoints2.C.IntermediateFieldBoxExtraction := by
   intro k K _ _ _ _ f hAlgClosedIn n hnSpec n0 U fU hUSpec
   obtain ⟨n', t, ht, e⟩ := exists_transcendenceBasis_fin2 f
   obtain rfl : n' = n := Nat.cast_injective (e.symm.trans hnSpec)
@@ -22,7 +22,7 @@ theorem exists_intermediate_field_box_bound (hRelativePowerGrowth : UniformPoint
     exact Nat.not_lt_zero _ hb
   obtain ⟨j, hj, a, ha, cp, hs⟩ := (ord k K hAlgClosedIn _ t D τ _ ty fU).2.2 1 one_pos (2 ^ n') (by positivity) ((ord k K hAlgClosedIn _ t D τ U ty fU).1 1 ((one_pow _).trans_lt hb))
   have a0 : 0 < a := Nat.pos_of_mul_pos_left ((Nat.mul_pos one_pos hj).trans_le ha)
-  obtain ⟨F, hFSpec, hFBound, hF⟩ := importedHeightGapProof k K hAlgClosedIn _ t D τ _ ty (fU.pow j) a a0 hs
+  obtain ⟨F, hFSpec, hFBound, hF⟩ := hVanishingDescent k K hAlgClosedIn _ t D τ _ ty (fU.pow j) a a0 hs
   have hFgF : FinitelyGeneratedExtension k F := fg_top_iff.2 (essFiniteType_iff.2 (GT.IntermediateFieldTheory.fg_of_le_of_fg le_top f))
   obtain ⟨q, t', ht', e'⟩ := exists_transcendenceBasis_fin2 hFgF
   obtain ⟨q, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (n := q) (by

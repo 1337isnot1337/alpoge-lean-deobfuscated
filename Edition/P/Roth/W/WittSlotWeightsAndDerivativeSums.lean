@@ -188,10 +188,10 @@ theorem homogenized_mem_exactWeight (hS : CofactorFamilySlotDegrees) {m N : ℕ}
       simp) hP
 
 theorem homogenized_mem_weightAtMost (hS : CofactorFamilySlotDegrees) {m N : ℕ} (ω' : Fin (N + 1) → ℝ)
-    {P' : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin N => m + 1} {importedConstantZero : ℝ}
-    (hP : P' ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) (fun k => (m : ℝ) * ω' 0 + ω' k.succ) importedConstantZero) :
+    {P' : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin N => m + 1} {weightLimit : ℝ}
+    (hP : P' ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) (fun k => (m : ℝ) * ω' 0 + ω' k.succ) weightLimit) :
     ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => m + 1) (cofactorFamily p (PrimeCoordinates.PrimeFieldClosure p) m N) P' ∈
-      weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) ω' importedConstantZero :=
+      weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) ω' weightLimit :=
   ev_mem_weight_at_most_of_coeff ω' _ (cofactorFamily p (PrimeCoordinates.PrimeFieldClosure p) m N) (fun k j hj => mem_weightAtMost_iff.2 fun a ha => by
     obtain ⟨h0, hk, ho⟩ := hS p (PrimeCoordinates.PrimeFieldClosure p) m N k j hj a ha
     exact le_of_eq (indexWeight_eq_of_slotDegrees ω' k h0 hk ho)) hP

@@ -88,7 +88,7 @@ theorem top : UniformBoundStatement6 := fun red no N δ two K _ _ f => not_lt.1 
   exact no _ _ _ D k o
 
 open DerivationHeights.S in
-theorem importedStrengthenedLargeImageExplicitBound (h : Small2) : Uniform3 := fun N δ two K _ _ f => le_trans (Set.encard_le_encard fun x ⟨m, n, c, l, e⟩ => by
+theorem uniform_preperiodic_bound (h : Small2) : Uniform3 := fun N δ two K _ _ f => le_trans (Set.encard_le_encard fun x ⟨m, n, c, l, e⟩ => by
   have a := congrArg f.canonicalHeight8 e
   rw [canon_smul f _ (left_ne_zero_of_smul (e.symm.trans_ne (iterate_ne_zero f x.rep_nonzero n))), canon_iterate f two, canon_iterate f two] at a
   rw [Set.mem_setOf_eq, (mul_eq_mul_right_iff.1 a).resolve_left (pow_lt_pow_right₀ (by exact_mod_cast two) l).ne', mul_zero]

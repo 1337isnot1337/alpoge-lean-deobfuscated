@@ -282,7 +282,7 @@ theorem reduced_sheared_gram_lower (hS : BandApproximantExists) (c₁ : ℕ) :
     intro u
     rw [← ArithmeticModel.reduce_smul]
     exact (w.reduceFiltration_dist_le P _ _).trans (hD u)
-  have key := ZetaTheory.InterpolationGramBounds.interpolation_gram_lower_bound w e st sc.n hst hLevelSet.importedPlaneHeightTheorem hLevelSet.le_one hsupp hOneLeLo hlh hhi hSupportInterval P hSevenLeP hHiSuccLeP
+  have key := ZetaTheory.InterpolationGramBounds.interpolation_gram_lower_bound w e st sc.n hst hLevelSet.interlacedProfile hLevelSet.le_one hsupp hOneLeLo hlh hhi hSupportInterval P hSevenLeP hHiSuccLeP
     E hEProperty ν hinj σ' hSigmaLeLo
     (fun u => w.A.restrictValue P ((reweightedShearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν u) N).Y (pair2 B' Z)))
     (t := (sc.T ^ c₁)⁻¹) (δ₁ := δ)

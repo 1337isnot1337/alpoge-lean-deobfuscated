@@ -23,8 +23,8 @@ structure IsMonomialChart (y : Fin d → K) (S : Set K) (z : Fin n → K) (a : F
   span : ∀ w ∈ S, ∃ c : Fin n → K, (∀ i, c i ∈ S) ∧
     KaehlerDifferential.D k K w = ∑ i, c i • KaehlerDifferential.D k K (z i)
   coprime : ∀ i, ∀ w ∈ S, w * (∏ j ∈ Finset.univ.erase i, z j) / z i ∈ S → w / z i ∈ S
-  monomial : ∃ l, y l ≠ 0 ∧ (∀ j, y j / y l ∈ S) ∧ importedHeightGapProof (fun j => y j / y l) / ∏ i, z i ^ a i ∈ S ∧
-    (∏ i, z i ^ a i) / importedHeightGapProof (fun j => y j / y l) ∈ S
+  monomial : ∃ l, y l ≠ 0 ∧ (∀ j, y j / y l ∈ S) ∧ pairwiseDiffProduct (fun j => y j / y l) / ∏ i, z i ^ a i ∈ S ∧
+    (∏ i, z i ^ a i) / pairwiseDiffProduct (fun j => y j / y l) ∈ S
 
 def SmoothMonomialChart (y : Fin d → K) (A : Subalgebra k K) (z : Fin n → K) (a : Fin n → ℕ) : Prop :=
   Algebra.FormallySmooth k A ∧ IsMonomialChart k y A z a

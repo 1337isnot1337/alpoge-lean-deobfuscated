@@ -210,7 +210,7 @@ theorem exists_merge_witness (K : PrimePowerSetup w c₂ cF sc g cardBound σ p 
       betaLower := hScaleLower14
       betaUpper := hActUpper
       int := hint
-      importedHeightGapProof := hEval13
+      scaledGapBounds := hEval13
       eq := heq
       X := X x
       T₀ := fun o γ => X γ.1 o

@@ -64,7 +64,7 @@ theorem varPrecedes.trans {o : MonomialOrd σ} {i j k : σ} (h : varPrecedes o i
 theorem varPrecedes.total_layout_size_le (o : MonomialOrd σ) {i j : σ} (h : i ≠ j) : varPrecedes o i j ∨ varPrecedes o j i :=
   lt_or_gt_of_ne fun e => h (Finsupp.single_left_injective one_ne_zero (o.toSyn.injective e))
 
-theorem importedChain_of_diagonal [IsAlgClosed K] [Fintype σ] (o : MonomialOrd σ) (e : Basis σ K W) (S : σ → Finset K) (h : ∀ i, HasNonzero2 (S i)) :
+theorem isLeadingDivisorBasis_of_diagonal [IsAlgClosed K] [Fintype σ] (o : MonomialOrd σ) (e : Basis σ K W) (S : σ → Finset K) (h : ∀ i, HasNonzero2 (S i)) :
     IsLeadingDivisorBasis L Ω o (Finset.univ.biUnion fun i => (S i).image (· • e i)) e fun i => finsetDivisor K (S i) := fun i => by
   have k : ∀ z ∈ Submodule.span K (e '' {j | varPrecedes o j i}), e.coord i z = 0 := fun z hz => by
     have := (e.mem_span_image).mp hz

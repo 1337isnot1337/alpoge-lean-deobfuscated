@@ -15,7 +15,7 @@ open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 theorem coordinate_bound_assembly : stepValueLowerBoundReduction := by
   intro shift_compat hCoordBounds hShiftedRoot A n ι _ _ K dep τ a hK _ w x b hx hxBound hD
   have hCoordK := hCoordBounds K hK
-  have hRootK := hShiftedRoot K hK a.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep))
+  have hRootK := hShiftedRoot K hK a.F (K.indexedBlockRow (IsPlaneNorm dep))
   have SL := shift_compat K.S a.F
   obtain ⟨hLCondition, hL2, hLPos2, hLBound⟩ := hK.ceil_invLogPow_bounds
   set L : ℕ := ⌈K.invLogPow 4⌉₊

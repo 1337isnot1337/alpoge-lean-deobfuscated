@@ -429,7 +429,7 @@ private theorem stage_order_locus_maps_to_original (hG : ResolutionBlowupHypothe
     (j : ℕ) (hj : j ≤ σ.toBlowupSequence2.length) (z : ↥(σ.toBlowupSequence2.obj2 j))
     (hz : z ∈ orderLocus (σ.ideal j) T.mult) :
     (σ.toBlowupSequence2.structureMap2 j).base z ∈ orderLocus T.ideal T.mult := by
-  have hStandard : ∀ l ≤ σ.toBlowupSequence2.length, (T.importedProjectiveLevelBound σ l).Valid3 := by
+  have hStandard : ∀ l ≤ σ.toBlowupSequence2.length, (T.stageProblem σ l).Valid3 := by
     intro l hl
     exact hG.monomialData.stageStandard T hT σ l hl
   have hsub := MarkedBlowupSequence.order_locus_subset_preimage_stage

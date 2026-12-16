@@ -36,7 +36,7 @@ structure EmbeddedSequenceBaseChange (S : EmbeddedSequenceData k Y hDimY) (S' : 
   baseMap8 : Y' ⟶ Y
   pullbackSquare : IsPullback baseMap8 S'.emb S.emb baseMap2
   reindex : ℕ → ℕ
-  stageMap : ∀ j : ℕ, j ≤ S'.length3 → (S'.importedProjectiveLevelBound j ⟶ S.importedProjectiveLevelBound (reindex j))
+  stageMap : ∀ j : ℕ, j ≤ S'.length3 → (S'.stageScheme j ⟶ S.stageScheme (reindex j))
   reindexBound : ∀ j : ℕ, j < S'.length3 → reindex j < S.length3
   reindexSuccLe : ∀ j : ℕ, j < S'.length3 → reindex j < reindex (j + 1)
   reindexEnd : reindex S'.length3 = S.length3
@@ -53,7 +53,7 @@ structure EmbeddedSequenceBaseChange (S : EmbeddedSequenceData k Y hDimY) (S' : 
   center_eq : ∀ (j : ℕ) (hj : j < S'.length3),
     S'.centerAt2 j = (S.centerAt2 (reindex j)).comap (stageMap j (Nat.le_of_lt hj))
   centerCompat : ∀ i, i < S.length3 → (∀ j, j < S'.length3 → reindex j ≠ i) →
-    ∀ (P : Scheme.{u}) (q : P ⟶ S.importedProjectiveLevelBound i) (p : P ⟶ S'.ambient2),
+    ∀ (P : Scheme.{u}) (q : P ⟶ S.stageScheme i) (p : P ⟶ S'.ambient2),
       IsPullback q p (S.blowupSequence.structureMap2 i) baseMap2 → (S.centerAt2 i).comap q = ⊤
 
 namespace EmbeddedSequenceBaseChange
@@ -149,7 +149,7 @@ private theorem strict_ideal_comap_across_skipped_steps (F : EmbeddedSequenceBas
         exact h
       have htop : (S.centerAt2 i).comap (F.stageMap j hj ≫ S.blowupSequence.dropUnit hi) = ⊤ :=
         F.centerCompat i (by omega) (fun j' hj' => hReindexAvoid i le_rfl (by omega) j' hj')
-          (S'.importedProjectiveLevelBound j) (F.stageMap j hj ≫ S.blowupSequence.dropUnit hi)
+          (S'.stageScheme j) (F.stageMap j hj ≫ S.blowupSequence.dropUnit hi)
           (S'.blowupSequence.structureMap2 j) (F.reindexCompat j hj i hi hReindexAvoid)
       have hg : ((S.centerAt2 i).comap (S.stepMap3 i)).comap
           (F.stageMap j hj ≫ S.blowupSequence.dropUnit hi1) = ⊤ := by

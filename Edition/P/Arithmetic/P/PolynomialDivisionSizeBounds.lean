@@ -203,15 +203,15 @@ theorem univariate_division_value_size_le (hn : n ≤ G^[i] b) (hq : ν.doubleCo
     have hStep73 := ν.mod_by_monic_size_le hG hpX (hG.up hq (by omega))
     exact hG.up (ν.size_coeff_le_iterate hG hStep73 j) (by omega)
 
-theorem bivariate_division_value_size_le {E P : R[X][Y]} (hn : n ≤ G^[i] b) (hm : m ≤ G^[i] b) (hE : ν.importedPlaneHeightTheorem.size E ≤ G^[i] b)
-    (hq : ν.doubleCoverPoly.size q ≤ G^[i] b) (hP : ν.importedPlaneHeightTheorem.size P ≤ G^[i] b) :
+theorem bivariate_division_value_size_le {E P : R[X][Y]} (hn : n ≤ G^[i] b) (hm : m ≤ G^[i] b) (hE : ν.bivariatePolySize.size E ≤ G^[i] b)
+    (hq : ν.doubleCoverPoly.size q ≤ G^[i] b) (hP : ν.bivariatePolySize.size P ≤ G^[i] b) :
     ν.doubleCoverPoly.size (iteratedPolynomialTrace n m E q P) ≤ G^[i + 26] b := by
   unfold iteratedPolynomialTrace
   have h1 : ν.doubleCoverPoly.size (polynomialTrace n E P) ≤ G^[i + 13] b := ν.doubleCoverPoly.univariate_division_value_size_le hG hn hE hP
   have h2 := ν.bivariateSize_map_C_le hG h1
-  have h3 : ν.importedPlaneHeightTheorem.size (q.map C) ≤ G^[i + 1] b := ν.bivariateSize_map_C_le hG (hG.up hq (by omega))
-  have h4 : ν.importedPlaneHeightTheorem.size (C (X : R[X])) ≤ G^[i + 1] b := ν.doubleCoverPoly.polySize_C_le_iterate hG (ν.polySize_X_le_iterate hG (i := i) (b := b))
-  have h5 := ν.importedPlaneHeightTheorem.scheme_sub_le_sum_pair hG h3 h4
+  have h3 : ν.bivariatePolySize.size (q.map C) ≤ G^[i + 1] b := ν.bivariateSize_map_C_le hG (hG.up hq (by omega))
+  have h4 : ν.bivariatePolySize.size (C (X : R[X])) ≤ G^[i + 1] b := ν.doubleCoverPoly.polySize_C_le_iterate hG (ν.polySize_X_le_iterate hG (i := i) (b := b))
+  have h5 := ν.bivariatePolySize.scheme_sub_le_sum_pair hG h3 h4
   have hIterLe21 := ν.doubleCoverPoly.univariate_division_value_size_le hG (hG.up hm (by omega : i ≤ i + 13)) (hG.up h5 (by omega)) h2
   exact hG.up hIterLe21 (by omega)
 

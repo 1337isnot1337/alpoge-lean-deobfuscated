@@ -160,7 +160,7 @@ theorem scale_estimates_of_preconditions : shiftedTransvectionReduction := by
     ⟨isCoprime_one_right, one_ne_zero, fun v => by dsimp only; omega⟩
   refine ⟨fun s => F.eval2 (-(s : ℤ), 1), fun s hs => ?_, fun s u G L a₀ hs hu hL => ?_⟩
   · have hπ : (K.k : ℝ) * Real.exp (z γ - z α) ≤ K.π := by
-      have hZGammaAddSqLeZAlpha : z γ + t ^ 2 ≤ z α := hYConditions.importedHeightGapProof
+      have hZGammaAddSqLeZAlpha : z γ + t ^ 2 ≤ z α := hYConditions.widthGap
       exact mul_exp_le_inv_sqrt hJ1 (by linarith) hKkLeT hExpLe25 (by linarith)
     have hPairHeightLe : ht (-(s : ℤ), 1) ≤ J ^ (3 / 2 : ℝ) := height_neg_nat_le hNineLeJ s hs
     have hsum : ∑ x, (a x : ℝ) ≤ t ^ 3 :=

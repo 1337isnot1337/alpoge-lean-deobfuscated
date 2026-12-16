@@ -95,7 +95,7 @@ private theorem ThetaTransformation2.hasBoundedFourierExpansion_poly_weight (hM 
     (hp : ∀ v n, (∀ i, (v i).natAbs ≤ n) → (p v).natAbs ≤ (n + 2) ^ A)
     (hw : ∀ (v : Fin g → ℤ) (x : Fin g → ℂ), (∀ i, M * x i = v i) → c * thetaJetWeight r.isRight x t = p v) :
     HasBoundedFourierExpansion {ξ | CellAssignment (thetaPointOfCoords M ξ).1} (A + 2 * g) fun ξ =>
-      (if r.isRight then fourierMonomial (thetaCoordinateShiftExponent g M) ξ else 1) * (c * s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) r t) := by
+      (if r.isRight then fourierMonomial (thetaCoordinateShiftExponent g M) ξ else 1) * (c * s.transformedJetRow (thetaPointOfCoords M ξ) r t) := by
   have h1 : IsOfFinOrder (s.phase r) := isOfFinOrder_iff_pow_eq_one.2 ⟨_, by positivity, s.hPhasePow r⟩
   have h2 (b : LayeredIndex (Fin g) M) : IsOfFinOrder (thetaCharacteristicPhase b) :=
     isOfFinOrder_iff_pow_eq_one.2 ⟨_, by positivity, theta_phase_pow_eq_one2 b⟩
@@ -103,25 +103,25 @@ private theorem ThetaTransformation2.hasBoundedFourierExpansion_poly_weight (hM 
   | inl b =>
     refine (((hasBoundedFourierExpansion_weighted_series false (s.left b) t hp hw).root_of_unity_mul (h2 (s.left b))).root_of_unity_mul h1).congr
       fun ξ hξ => ?_
-    simp only [importedIteratedJumpAckermannBound, Sum.map_inl, left_jet_eq_weighted_theta_sum hξ, Pi.smul_apply, smul_eq_mul, Sum.isRight_inl, Bool.false_eq_true,
+    simp only [transformedJetRow, Sum.map_inl, left_jet_eq_weighted_theta_sum hξ, Pi.smul_apply, smul_eq_mul, Sum.isRight_inl, Bool.false_eq_true,
       ite_false]
     ring
   | inr b =>
     refine (((hasBoundedFourierExpansion_weighted_series true (s.right b) t hp hw).root_of_unity_mul (h2 (s.right b))).root_of_unity_mul h1).congr
       fun ξ hξ => ?_
-    simp only [importedIteratedJumpAckermannBound, Sum.map_inr, right_jet_eq_weighted_theta_sum hξ, Pi.smul_apply, smul_eq_mul, Sum.isRight_inr, ite_true]
+    simp only [transformedJetRow, Sum.map_inr, right_jet_eq_weighted_theta_sum hξ, Pi.smul_apply, smul_eq_mul, Sum.isRight_inr, ite_true]
     ring
 
 theorem ThetaTransformation2.hasBoundedFourierExpansion_inl_entry (hM : M ≠ 0) (s : ThetaTransformation2 g M) (r : ThetaRowIndex g M) (e : Bool) :
     HasBoundedFourierExpansion {ξ | CellAssignment (thetaPointOfCoords M ξ).1} (2 * g) fun ξ =>
-      (if r.isRight then fourierMonomial (thetaCoordinateShiftExponent g M) ξ else 1) * s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) r (.inl (.inl e)) := by
+      (if r.isRight then fourierMonomial (thetaCoordinateShiftExponent g M) ξ else 1) * s.transformedJetRow (thetaPointOfCoords M ξ) r (.inl (.inl e)) := by
   have key := s.hasBoundedFourierExpansion_poly_weight hM r (.inl (.inl e)) (c := 1) (A := 0) (p := fun _ => if e = r.isRight then 1 else 0)
     (fun _ _ _ => by split_ifs <;> simp) fun _ _ _ => by simp [thetaJetWeight]
   simpa only [one_mul, zero_add] using key
 
 private theorem ThetaTransformation2.hasBoundedFourierExpansion_sq_scaled (hM : M ≠ 0) (s : ThetaTransformation2 g M) (r : ThetaRowIndex g M)
     (t : ThetaColumnIndex g) : HasBoundedFourierExpansion {ξ | CellAssignment (thetaPointOfCoords M ξ).1} (M ^ 2 + M + 2 + 2 * g) fun ξ =>
-      (if r.isRight then fourierMonomial (thetaCoordinateShiftExponent g M) ξ else 1) * (M ^ 2 * s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) r t) := by
+      (if r.isRight then fourierMonomial (thetaCoordinateShiftExponent g M) ξ else 1) * (M ^ 2 * s.transformedJetRow (thetaPointOfCoords M ξ) r t) := by
   rcases t with (e | j) | q
   · refine (s.hasBoundedFourierExpansion_poly_weight hM r _ (A := M ^ 2) (p := fun _ => if e = r.isRight then M ^ 2 else 0)
       (fun _ n _ => ?_) fun _ _ _ => by simp [thetaJetWeight]).mono (by omega)
@@ -152,13 +152,13 @@ theorem ThetaTransformation2.hasBoundedFourierExpansion_det_pow_four (hM : M ≠
     HasBoundedFourierExpansion {ξ | CellAssignment (thetaPointOfCoords M ξ).1} (4 * (Fintype.card ι * (M ^ 2 + M + 2 + 2 * g +
       Fintype.card (Sym2 (Fin g) ⊕ Fin g)) + (Fintype.card ι).factorial + Fintype.card (Sym2 (Fin g) ⊕ Fin g))) fun ξ =>
       fourierMonomial (thetaCoordinateShiftExponent g M) ξ ^ (4 * (Finset.univ.filter fun i => (f i).isRight).card) *
-        ((M ^ (8 * Fintype.card ι) : ℕ) * (of fun i j => s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) (f i) (u j)).det ^ 4) := by
+        ((M ^ (8 * Fintype.card ι) : ℕ) * (of fun i j => s.transformedJetRow (thetaPointOfCoords M ξ) (f i) (u j)).det ^ 4) := by
   have hDet := HasBoundedFourierExpansion.det (F := fun ξ => of fun i j => (if (f i).isRight then fourierMonomial (thetaCoordinateShiftExponent g M) ξ
-    else 1) * (M ^ 2 * s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) (f i) (u j))) fun i j => s.hasBoundedFourierExpansion_sq_scaled hM (f i) (u j)
+    else 1) * (M ^ 2 * s.transformedJetRow (thetaPointOfCoords M ξ) (f i) (u j))) fun i j => s.hasBoundedFourierExpansion_sq_scaled hM (f i) (u j)
   refine (hDet.pow 4).congr fun ξ _ => ?_
-  have e : (of fun i j => (M : ℂ) ^ 2 * s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) (f i) (u j)) =
-      (M : ℂ) ^ 2 • of fun i j => s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) (f i) (u j) := rfl
-  refine (congrArg (· ^ 4) (det_mul_column _ (of fun i j => (M : ℂ) ^ 2 * s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) (f i) (u j)))).trans ?_
+  have e : (of fun i j => (M : ℂ) ^ 2 * s.transformedJetRow (thetaPointOfCoords M ξ) (f i) (u j)) =
+      (M : ℂ) ^ 2 • of fun i j => s.transformedJetRow (thetaPointOfCoords M ξ) (f i) (u j) := rfl
+  refine (congrArg (· ^ 4) (det_mul_column _ (of fun i j => (M : ℂ) ^ 2 * s.transformedJetRow (thetaPointOfCoords M ξ) (f i) (u j)))).trans ?_
   rw [e, det_smul, Finset.prod_ite, Finset.prod_const_one, Finset.prod_const]
   push_cast
   ring

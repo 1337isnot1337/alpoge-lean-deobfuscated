@@ -21,7 +21,7 @@ theorem exists_coords_with_norm_bound {M κ : Type} [AddCommGroup M] [Module ℂ
     ∃ I : Fin e → κ, ∀ τ, ∃ ξ ∈ S, Λ ξ ∘ I = τ ∧ ‖Λ ξ‖ ≤ e * ‖τ‖ := by
   let b := (Module.finBasisOfFinrankEq ℂ S h).equivFun.symm
   have k : ∀ v, LinearMap.toMatrix' (Λ ∘ₗ S.subtype ∘ₗ b.toLinearMap) *ᵥ v = Λ (b v) := fun v => LinearMap.toMatrix'_mulVec _ v
-  obtain ⟨I, hI⟩ := importedIteratedJumpAckermannBound (LinearMap.toMatrix' (Λ ∘ₗ S.subtype ∘ₗ b.toLinearMap)) fun v z =>
+  obtain ⟨I, hI⟩ := exists_row_restriction_with_norm_bound (LinearMap.toMatrix' (Λ ∘ₗ S.subtype ∘ₗ b.toLinearMap)) fun v z =>
     b.map_eq_zero_iff.1 (Subtype.ext (inj _ (b v).2 ((k v).symm.trans z)))
   refine ⟨I, fun τ => ?_⟩
   obtain ⟨v, a⟩ := hI τ

@@ -73,14 +73,14 @@ variable (S : EmbeddedSequenceData k Y hDimY)
 theorem strict_inclusion_closed_embedding (i : ℕ) :
     Topology.IsClosedEmbedding ⇑(S.strictInclusion i).base := by
   have hrange : Set.range ⇑(S.strictInclusion i).base
-      = ((S.strictIdeal i).support : Set ↥(S.importedProjectiveLevelBound i)) :=
+      = ((S.strictIdeal i).support : Set ↥(S.stageScheme i)) :=
     AlgebraicGeometry.Scheme.IdealSheafData.range_subschemeι ..
   refine ⟨(S.strictInclusion i).isEmbedding, ?_⟩
   rw [hrange]
   exact (S.strictIdeal i).support.2
 
 theorem strict_subscheme_noetherian_space
-    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound j)) (i : ℕ) (hi : i ≤ S.length3) :
+    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.stageScheme j)) (i : ℕ) (hi : i ≤ S.length3) :
     TopologicalSpace.NoetherianSpace ↥(S.strictSubscheme i) := by
   have := hN i hi
   exact S.noetherianSpace_strictSubscheme i inferInstance
@@ -88,38 +88,38 @@ theorem strict_subscheme_noetherian_space
 theorem generic_point_avoids_center (i : ℕ) (C : Set ↥(S.strictSubscheme i))
     (hC : C ∈ irreducibleComponents ↥(S.strictSubscheme i)) (hfr : C ∉ S.componentsInCenter i)
     (η : ↥(S.strictSubscheme i)) (hη : IsGenericPoint η C) :
-    (S.strictInclusion i).base η ∉ ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)) := by
+    (S.strictInclusion i).base η ∉ ((S.centerAt2 i).support : Set ↥(S.stageScheme i)) := by
   intro hmem
   have hGeneric : closure ({η} : Set ↥(S.strictSubscheme i)) = C := hη
   have hclosed : IsClosed
-      (⇑(S.strictInclusion i).base ⁻¹' ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i))) :=
+      (⇑(S.strictInclusion i).base ⁻¹' ((S.centerAt2 i).support : Set ↥(S.stageScheme i))) :=
     IsClosed.preimage (S.strictInclusion i).base.hom.continuous ((S.centerAt2 i).support).2
-  have hEtaMemPreimage : η ∈ ⇑(S.strictInclusion i).base ⁻¹' ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)) :=
+  have hEtaMemPreimage : η ∈ ⇑(S.strictInclusion i).base ⁻¹' ((S.centerAt2 i).support : Set ↥(S.stageScheme i)) :=
     hmem
-  have hsub : C ⊆ ⇑(S.strictInclusion i).base ⁻¹' ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)) := by
+  have hsub : C ⊆ ⇑(S.strictInclusion i).base ⁻¹' ((S.centerAt2 i).support : Set ↥(S.stageScheme i)) := by
     rw [← hGeneric]
     exact hclosed.closure_subset_iff.mpr (Set.singleton_subset_iff.mpr hEtaMemPreimage)
   exact hfr ((S.mem_componentsInCenter i C).mpr ⟨hC, Set.image_subset_iff.mpr hsub⟩)
 
 theorem strict_range_eq_closure_preimage [AlgebraicGeometry.IsReduced Y]
-    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound j)) (i : ℕ) (hi : i < S.length3) :
+    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.stageScheme j)) (i : ℕ) (hi : i < S.length3) :
     Set.range ⇑(S.strictInclusion (i + 1)).base =
       closure (⇑(S.stepMap3 i).base ⁻¹'
-        (((S.strictIdeal i).support : Set ↥(S.importedProjectiveLevelBound i)) \
-          ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)))) := by
-  have hNoetherianSucc : AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound (i + 1)) := hN (i + 1) hi
-  have hns : TopologicalSpace.NoetherianSpace ↥(S.importedProjectiveLevelBound (i + 1)) := inferInstance
+        (((S.strictIdeal i).support : Set ↥(S.stageScheme i)) \
+          ((S.centerAt2 i).support : Set ↥(S.stageScheme i)))) := by
+  have hNoetherianSucc : AlgebraicGeometry.IsNoetherian (S.stageScheme (i + 1)) := hN (i + 1) hi
+  have hns : TopologicalSpace.NoetherianSpace ↥(S.stageScheme (i + 1)) := inferInstance
   have hqc := S.quasiCompact_strictTransform_aux i hns
   have h1 : Set.range ⇑(S.strictInclusion (i + 1)).base
-      = ((S.strictIdeal (i + 1)).support : Set ↥(S.importedProjectiveLevelBound (i + 1))) :=
+      = ((S.strictIdeal (i + 1)).support : Set ↥(S.stageScheme (i + 1))) :=
     AlgebraicGeometry.Scheme.IdealSheafData.range_subschemeι ..
   rw [h1]
   exact strict_support_eq_closure_preimage (S.stepMap3 i) (S.centerAt2 i) (S.strictIdeal i)
 
-abbrev centerComplement (i : ℕ) : (S.importedProjectiveLevelBound i).Opens := (S.centerAt2 i).support.compl
+abbrev centerComplement (i : ℕ) : (S.stageScheme i).Opens := (S.centerAt2 i).support.compl
 
-@[simp] theorem mem_center_complement_iff (i : ℕ) (x : ↥(S.importedProjectiveLevelBound i)) :
-    x ∈ S.centerComplement i ↔ x ∉ ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)) := Iff.rfl
+@[simp] theorem mem_center_complement_iff (i : ℕ) (x : ↥(S.stageScheme i)) :
+    x ∈ S.centerComplement i ↔ x ∉ ((S.centerAt2 i).support : Set ↥(S.stageScheme i)) := Iff.rfl
 
 theorem is_iso_step_on_center_complement (i : ℕ) (hi : i < S.length3) :
     CategoryTheory.IsIso (S.stepMap3 i ∣_ S.centerComplement i) := by
@@ -134,13 +134,13 @@ def strictCenterComplement (i : ℕ) : (S.strictSubscheme i).Opens :=
 
 @[simp] theorem mem_strict_center_complement_iff (i : ℕ) (x : ↥(S.strictSubscheme i)) :
     x ∈ S.strictCenterComplement i ↔
-      (S.strictInclusion i).base x ∉ ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)) := Iff.rfl
+      (S.strictInclusion i).base x ∉ ((S.centerAt2 i).support : Set ↥(S.stageScheme i)) := Iff.rfl
 
 theorem lift_generalization_off_center [AlgebraicGeometry.IsReduced Y]
-    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound j)) (i : ℕ) (hi : i < S.length3)
+    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.stageScheme j)) (i : ℕ) (hi : i < S.length3)
     (x : ↥(S.strictSubscheme (i + 1)))
     (hx : (S.strictInclusion i).base ((S.strictStep i).base x) ∉
-      ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)))
+      ((S.centerAt2 i).support : Set ↥(S.stageScheme i)))
     (ξ : ↥(S.strictSubscheme i)) (hξ : ξ ⤳ (S.strictStep i).base x) :
     ∃ z : ↥(S.strictSubscheme (i + 1)), z ⤳ x ∧ (S.strictStep i).base z = ξ := by
   classical
@@ -160,22 +160,22 @@ theorem lift_generalization_off_center [AlgebraicGeometry.IsReduced Y]
       rw [S.strictStep_comm i]
     exact h2
   have hRange4 : Set.range ⇑(S.strictInclusion i).base
-      = ((S.strictIdeal i).support : Set ↥(S.importedProjectiveLevelBound i)) :=
+      = ((S.strictIdeal i).support : Set ↥(S.stageScheme i)) :=
     AlgebraicGeometry.Scheme.IdealSheafData.range_subschemeι ..
   have hRangeEqPre : Set.range ⇑(S.strictInclusion (i + 1)).base
       = closure (⇑(S.stepMap3 i).base ⁻¹'
-        (((S.strictIdeal i).support : Set ↥(S.importedProjectiveLevelBound i)) \
-          ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)))) :=
+        (((S.strictIdeal i).support : Set ↥(S.stageScheme i)) \
+          ((S.centerAt2 i).support : Set ↥(S.stageScheme i)))) :=
     S.strict_range_eq_closure_preimage hN i hi
   have hNextClosedEmbedding : Topology.IsClosedEmbedding ⇑(S.strictInclusion (i + 1)).base :=
     S.strict_inclusion_closed_embedding (i + 1)
   have hEmbeddingSpec : Topology.IsClosedEmbedding ⇑(S.strictInclusion i).base := S.strict_inclusion_closed_embedding i
   have hRangeEq : Set.range ⇑(Scheme.Opens.ι (S.centerComplement i)).base
-      = ((S.centerComplement i : (S.importedProjectiveLevelBound i).Opens) : Set ↥(S.importedProjectiveLevelBound i)) := by
+      = ((S.centerComplement i : (S.stageScheme i).Opens) : Set ↥(S.stageScheme i)) := by
     rw [Scheme.Opens.range_ι]
   have hRangeBound5 : Set.range ⇑(Scheme.Opens.ι (S.stepMap3 i ⁻¹ᵁ S.centerComplement i)).base
-      = ((S.stepMap3 i ⁻¹ᵁ S.centerComplement i : (S.importedProjectiveLevelBound (i + 1)).Opens) :
-          Set ↥(S.importedProjectiveLevelBound (i + 1))) := by
+      = ((S.stepMap3 i ⁻¹ᵁ S.centerComplement i : (S.stageScheme (i + 1)).Opens) :
+          Set ↥(S.stageScheme (i + 1))) := by
     rw [Scheme.Opens.range_ι]
   have hIotaInj : Function.Injective ⇑(Scheme.Opens.ι (S.centerComplement i)).base :=
     (Scheme.Opens.ι (S.centerComplement i)).isEmbedding.injective
@@ -212,9 +212,9 @@ theorem lift_generalization_off_center [AlgebraicGeometry.IsReduced Y]
       rw [CategoryTheory.IsIso.hom_inv_id]
       simp
     exact h2
-  have hK1 : ∀ c : ↥(S.importedProjectiveLevelBound i),
-      c ∉ ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)) →
-      ∃ c' : ↥(S.importedProjectiveLevelBound (i + 1)), (S.stepMap3 i).base c' = c := by
+  have hK1 : ∀ c : ↥(S.stageScheme i),
+      c ∉ ((S.centerAt2 i).support : Set ↥(S.stageScheme i)) →
+      ∃ c' : ↥(S.stageScheme (i + 1)), (S.stepMap3 i).base c' = c := by
     intro c hc
     have hcU : c ∈ Set.range ⇑(Scheme.Opens.ι (S.centerComplement i)).base := by
       rw [hRangeEq]
@@ -223,12 +223,12 @@ theorem lift_generalization_off_center [AlgebraicGeometry.IsReduced Y]
     refine ⟨(Scheme.Opens.ι (S.stepMap3 i ⁻¹ᵁ S.centerComplement i)).base
       ((CategoryTheory.inv (S.stepMap3 i ∣_ S.centerComplement i)).base y), ?_⟩
     rw [← hPreimagePoint, hInv5, hy]
-  have hK2 : ∀ c' e' : ↥(S.importedProjectiveLevelBound (i + 1)),
-      (S.stepMap3 i).base c' ∉ ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)) →
-      (S.stepMap3 i).base e' ∉ ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)) →
+  have hK2 : ∀ c' e' : ↥(S.stageScheme (i + 1)),
+      (S.stepMap3 i).base c' ∉ ((S.centerAt2 i).support : Set ↥(S.stageScheme i)) →
+      (S.stepMap3 i).base e' ∉ ((S.centerAt2 i).support : Set ↥(S.stageScheme i)) →
       (S.stepMap3 i).base e'
-          ∈ closure ({(S.stepMap3 i).base c'} : Set ↥(S.importedProjectiveLevelBound i)) →
-      e' ∈ closure ({c'} : Set ↥(S.importedProjectiveLevelBound (i + 1))) := by
+          ∈ closure ({(S.stepMap3 i).base c'} : Set ↥(S.stageScheme i)) →
+      e' ∈ closure ({c'} : Set ↥(S.stageScheme (i + 1))) := by
     intro c' e' hc' hcMemPreimage homogeneous_eq_span_variable_pow
     have hMemRange14 : c' ∈ Set.range ⇑(Scheme.Opens.ι (S.stepMap3 i ⁻¹ᵁ S.centerComplement i)).base := by
       rw [hRangeBound5]
@@ -241,7 +241,7 @@ theorem lift_generalization_off_center [AlgebraicGeometry.IsReduced Y]
     have hBaseEq12 : (Scheme.Opens.ι (S.centerComplement i)).base
           ((S.stepMap3 i ∣_ S.centerComplement i).base w₂)
         ∈ closure ({(Scheme.Opens.ι (S.centerComplement i)).base
-          ((S.stepMap3 i ∣_ S.centerComplement i).base w₁)} : Set ↥(S.importedProjectiveLevelBound i)) := by
+          ((S.stepMap3 i ∣_ S.centerComplement i).base w₁)} : Set ↥(S.stageScheme i)) := by
       rw [hPreimagePoint w₂, hPreimagePoint w₁, hw₁, hw₂]
       exact homogeneous_eq_span_variable_pow
     have hMemOpenClosure := IsOpenMap.mem_closure_singleton_of_injective hInclusionOpen hIotaInj hBaseEq12
@@ -255,20 +255,20 @@ theorem lift_generalization_off_center [AlgebraicGeometry.IsReduced Y]
   have hMemClosure : (S.strictStep i).base x ∈ closure ({ξ} : Set ↥(S.strictSubscheme i)) :=
     specializes_iff_mem_closure.mp hξ
   have h1 : (S.strictInclusion i).base ((S.strictStep i).base x)
-      ∈ closure ({(S.strictInclusion i).base ξ} : Set ↥(S.importedProjectiveLevelBound i)) :=
+      ∈ closure ({(S.strictInclusion i).base ξ} : Set ↥(S.stageScheme i)) :=
     specializes_iff_mem_closure.mp ((specializes_iff_mem_closure.mpr hMemClosure).map hContinuous6)
-  have hNotMemSupport4 : (S.strictInclusion i).base ξ ∉ ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)) := by
+  have hNotMemSupport4 : (S.strictInclusion i).base ξ ∉ ((S.centerAt2 i).support : Set ↥(S.stageScheme i)) := by
     obtain ⟨t, htc, hMemSingleton2⟩ := (mem_closure_iff.mp h1)
-      (((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i))ᶜ)
+      (((S.centerAt2 i).support : Set ↥(S.stageScheme i))ᶜ)
       ((S.centerAt2 i).support.2).isOpen_compl hx
     rw [Set.mem_singleton_iff] at hMemSingleton2
     rwa [hMemSingleton2] at htc
   obtain ⟨c', hc'⟩ := hK1 ((S.strictInclusion i).base ξ) hNotMemSupport4
   have hcPrime2 : c' ∈ ⇑(S.stepMap3 i).base ⁻¹'
-      (((S.strictIdeal i).support : Set ↥(S.importedProjectiveLevelBound i)) \
-        ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i))) := by
-    have h5 : (S.stepMap3 i).base c' ∈ (((S.strictIdeal i).support : Set ↥(S.importedProjectiveLevelBound i)) \
-        ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i))) := by
+      (((S.strictIdeal i).support : Set ↥(S.stageScheme i)) \
+        ((S.centerAt2 i).support : Set ↥(S.stageScheme i))) := by
+    have h5 : (S.stepMap3 i).base c' ∈ (((S.strictIdeal i).support : Set ↥(S.stageScheme i)) \
+        ((S.centerAt2 i).support : Set ↥(S.stageScheme i))) := by
       rw [hc']
       refine ⟨?_, hNotMemSupport4⟩
       rw [← hRange4]
@@ -283,7 +283,7 @@ theorem lift_generalization_off_center [AlgebraicGeometry.IsReduced Y]
     rw [hcomm z, hz, hc']
   refine ⟨z, ?_, hfz⟩
   have hspec : (S.stepMap3 i).base ((S.strictInclusion (i + 1)).base x)
-      ∈ closure ({(S.stepMap3 i).base c'} : Set ↥(S.importedProjectiveLevelBound i)) := by
+      ∈ closure ({(S.stepMap3 i).base c'} : Set ↥(S.stageScheme i)) := by
     rw [hc', ← hcomm x]
     exact h1
   have hImageNotMem2 := hK2 c' ((S.strictInclusion (i + 1)).base x) (by rw [hc']; exact hNotMemSupport4)
@@ -297,10 +297,10 @@ abbrev strictStepComplementPreimage (i : ℕ) : (S.strictSubscheme (i + 1)).Open
 theorem mem_strict_step_complement_preimage (i : ℕ) (x : ↥(S.strictSubscheme (i + 1))) :
     x ∈ S.strictStepComplementPreimage i ↔
       (S.strictInclusion i).base ((S.strictStep i).base x) ∉
-        ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)) := Iff.rfl
+        ((S.centerAt2 i).support : Set ↥(S.stageScheme i)) := Iff.rfl
 
 theorem strict_step_generic_point_image [AlgebraicGeometry.IsReduced Y]
-    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound j)) (i : ℕ) (hi : i < S.length3)
+    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.stageScheme j)) (i : ℕ) (hi : i < S.length3)
     (C : Set ↥(S.strictSubscheme (i + 1))) (hC : C ∈ irreducibleComponents ↥(S.strictSubscheme (i + 1)))
     (η : ↥(S.strictSubscheme (i + 1))) (hη : IsGenericPoint η C) :
     ∃ C' : Set ↥(S.strictSubscheme i), C' ∈ irreducibleComponents ↥(S.strictSubscheme i) ∧
@@ -325,22 +325,22 @@ theorem strict_step_generic_point_image [AlgebraicGeometry.IsReduced Y]
       rw [S.strictStep_comm i]
     exact h2
   have hRange4 : Set.range ⇑(S.strictInclusion i).base
-      = ((S.strictIdeal i).support : Set ↥(S.importedProjectiveLevelBound i)) :=
+      = ((S.strictIdeal i).support : Set ↥(S.stageScheme i)) :=
     AlgebraicGeometry.Scheme.IdealSheafData.range_subschemeι ..
   have hRangeEqPre : Set.range ⇑(S.strictInclusion (i + 1)).base
       = closure (⇑(S.stepMap3 i).base ⁻¹'
-        (((S.strictIdeal i).support : Set ↥(S.importedProjectiveLevelBound i)) \
-          ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)))) :=
+        (((S.strictIdeal i).support : Set ↥(S.stageScheme i)) \
+          ((S.centerAt2 i).support : Set ↥(S.stageScheme i)))) :=
     S.strict_range_eq_closure_preimage hN i hi
   have hNextClosedEmbedding : Topology.IsClosedEmbedding ⇑(S.strictInclusion (i + 1)).base :=
     S.strict_inclusion_closed_embedding (i + 1)
   have hEmbeddingSpec : Topology.IsClosedEmbedding ⇑(S.strictInclusion i).base := S.strict_inclusion_closed_embedding i
   have hRangeEq : Set.range ⇑(Scheme.Opens.ι (S.centerComplement i)).base
-      = ((S.centerComplement i : (S.importedProjectiveLevelBound i).Opens) : Set ↥(S.importedProjectiveLevelBound i)) := by
+      = ((S.centerComplement i : (S.stageScheme i).Opens) : Set ↥(S.stageScheme i)) := by
     rw [Scheme.Opens.range_ι]
   have hRangeBound5 : Set.range ⇑(Scheme.Opens.ι (S.stepMap3 i ⁻¹ᵁ S.centerComplement i)).base
-      = ((S.stepMap3 i ⁻¹ᵁ S.centerComplement i : (S.importedProjectiveLevelBound (i + 1)).Opens) :
-          Set ↥(S.importedProjectiveLevelBound (i + 1))) := by
+      = ((S.stepMap3 i ⁻¹ᵁ S.centerComplement i : (S.stageScheme (i + 1)).Opens) :
+          Set ↥(S.stageScheme (i + 1))) := by
     rw [Scheme.Opens.range_ι]
   have hIotaInj : Function.Injective ⇑(Scheme.Opens.ι (S.centerComplement i)).base :=
     (Scheme.Opens.ι (S.centerComplement i)).isEmbedding.injective
@@ -377,9 +377,9 @@ theorem strict_step_generic_point_image [AlgebraicGeometry.IsReduced Y]
       rw [CategoryTheory.IsIso.hom_inv_id]
       simp
     exact h2
-  have hK1 : ∀ c : ↥(S.importedProjectiveLevelBound i),
-      c ∉ ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)) →
-      ∃ c' : ↥(S.importedProjectiveLevelBound (i + 1)), (S.stepMap3 i).base c' = c := by
+  have hK1 : ∀ c : ↥(S.stageScheme i),
+      c ∉ ((S.centerAt2 i).support : Set ↥(S.stageScheme i)) →
+      ∃ c' : ↥(S.stageScheme (i + 1)), (S.stepMap3 i).base c' = c := by
     intro c hc
     have hcU : c ∈ Set.range ⇑(Scheme.Opens.ι (S.centerComplement i)).base := by
       rw [hRangeEq]
@@ -388,12 +388,12 @@ theorem strict_step_generic_point_image [AlgebraicGeometry.IsReduced Y]
     refine ⟨(Scheme.Opens.ι (S.stepMap3 i ⁻¹ᵁ S.centerComplement i)).base
       ((CategoryTheory.inv (S.stepMap3 i ∣_ S.centerComplement i)).base y), ?_⟩
     rw [← hPreimagePoint, hInv5, hy]
-  have hK2 : ∀ c' e' : ↥(S.importedProjectiveLevelBound (i + 1)),
-      (S.stepMap3 i).base c' ∉ ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)) →
-      (S.stepMap3 i).base e' ∉ ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)) →
+  have hK2 : ∀ c' e' : ↥(S.stageScheme (i + 1)),
+      (S.stepMap3 i).base c' ∉ ((S.centerAt2 i).support : Set ↥(S.stageScheme i)) →
+      (S.stepMap3 i).base e' ∉ ((S.centerAt2 i).support : Set ↥(S.stageScheme i)) →
       (S.stepMap3 i).base e'
-          ∈ closure ({(S.stepMap3 i).base c'} : Set ↥(S.importedProjectiveLevelBound i)) →
-      e' ∈ closure ({c'} : Set ↥(S.importedProjectiveLevelBound (i + 1))) := by
+          ∈ closure ({(S.stepMap3 i).base c'} : Set ↥(S.stageScheme i)) →
+      e' ∈ closure ({c'} : Set ↥(S.stageScheme (i + 1))) := by
     intro c' e' hc' hcMemPreimage homogeneous_eq_span_variable_pow
     have hMemRange14 : c' ∈ Set.range ⇑(Scheme.Opens.ι (S.stepMap3 i ⁻¹ᵁ S.centerComplement i)).base := by
       rw [hRangeBound5]
@@ -406,7 +406,7 @@ theorem strict_step_generic_point_image [AlgebraicGeometry.IsReduced Y]
     have hBaseEq12 : (Scheme.Opens.ι (S.centerComplement i)).base
           ((S.stepMap3 i ∣_ S.centerComplement i).base w)
         ∈ closure ({(Scheme.Opens.ι (S.centerComplement i)).base
-          ((S.stepMap3 i ∣_ S.centerComplement i).base x)} : Set ↥(S.importedProjectiveLevelBound i)) := by
+          ((S.stepMap3 i ∣_ S.centerComplement i).base x)} : Set ↥(S.stageScheme i)) := by
       rw [hPreimagePoint w, hPreimagePoint x, hx, hw]
       exact homogeneous_eq_span_variable_pow
     have hMemOpenClosure := IsOpenMap.mem_closure_singleton_of_injective hInclusionOpen hIotaInj hBaseEq12
@@ -418,8 +418,8 @@ theorem strict_step_generic_point_image [AlgebraicGeometry.IsReduced Y]
     rw [hx, hw] at hMemInclusionClosure
     exact hMemInclusionClosure
   have hPreimageDiff : (⇑(S.stepMap3 i).base ⁻¹'
-        (((S.strictIdeal i).support : Set ↥(S.importedProjectiveLevelBound i)) \
-          ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i))))
+        (((S.strictIdeal i).support : Set ↥(S.stageScheme i)) \
+          ((S.centerAt2 i).support : Set ↥(S.stageScheme i))))
       ⊆ ⇑(S.strictInclusion (i + 1)).base ''
         (↑(S.strictStepComplementPreimage i) : Set ↥(S.strictSubscheme (i + 1))) := by
     intro w hw
@@ -440,7 +440,7 @@ theorem strict_step_generic_point_image [AlgebraicGeometry.IsReduced Y]
     obtain ⟨y, hy, hyx⟩ := h3
     rwa [hNextClosedEmbedding.injective hyx] at hy
   have hNotMemSupport : (S.strictInclusion i).base ((S.strictStep i).base η)
-      ∉ ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)) := by
+      ∉ ((S.centerAt2 i).support : Set ↥(S.stageScheme i)) := by
     obtain ⟨y, hyNotMem2, hyV⟩ :=
       component_inter_dense_nonempty hOpenDense hC
     have hyc : y ∈ closure ({η} : Set ↥(S.strictSubscheme (i + 1))) := by
@@ -458,20 +458,20 @@ theorem strict_step_generic_point_image [AlgebraicGeometry.IsReduced Y]
         η ∈ closure ({z} : Set ↥(S.strictSubscheme (i + 1))) := by
     intro ξ hmem
     have h1 : (S.strictInclusion i).base ((S.strictStep i).base η)
-        ∈ closure ({(S.strictInclusion i).base ξ} : Set ↥(S.importedProjectiveLevelBound i)) :=
+        ∈ closure ({(S.strictInclusion i).base ξ} : Set ↥(S.stageScheme i)) :=
       specializes_iff_mem_closure.mp ((specializes_iff_mem_closure.mpr hmem).map hContinuous6)
-    have hNotMemSupport4 : (S.strictInclusion i).base ξ ∉ ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)) := by
+    have hNotMemSupport4 : (S.strictInclusion i).base ξ ∉ ((S.centerAt2 i).support : Set ↥(S.stageScheme i)) := by
       obtain ⟨t, htc, hMemSingleton2⟩ := (mem_closure_iff.mp h1)
-        (((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i))ᶜ)
+        (((S.centerAt2 i).support : Set ↥(S.stageScheme i))ᶜ)
         ((S.centerAt2 i).support.2).isOpen_compl hNotMemSupport
       rw [Set.mem_singleton_iff] at hMemSingleton2
       rwa [hMemSingleton2] at htc
     obtain ⟨c', hc'⟩ := hK1 ((S.strictInclusion i).base ξ) hNotMemSupport4
     have hcPrime2 : c' ∈ ⇑(S.stepMap3 i).base ⁻¹'
-        (((S.strictIdeal i).support : Set ↥(S.importedProjectiveLevelBound i)) \
-          ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i))) := by
-      have h5 : (S.stepMap3 i).base c' ∈ (((S.strictIdeal i).support : Set ↥(S.importedProjectiveLevelBound i)) \
-          ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i))) := by
+        (((S.strictIdeal i).support : Set ↥(S.stageScheme i)) \
+          ((S.centerAt2 i).support : Set ↥(S.stageScheme i))) := by
+      have h5 : (S.stepMap3 i).base c' ∈ (((S.strictIdeal i).support : Set ↥(S.stageScheme i)) \
+          ((S.centerAt2 i).support : Set ↥(S.stageScheme i))) := by
         rw [hc']
         refine ⟨?_, hNotMemSupport4⟩
         rw [← hRange4]
@@ -486,7 +486,7 @@ theorem strict_step_generic_point_image [AlgebraicGeometry.IsReduced Y]
       rw [hcomm z, hz, hc']
     refine ⟨z, hfz, ?_⟩
     have hspec : (S.stepMap3 i).base ((S.strictInclusion (i + 1)).base η)
-        ∈ closure ({(S.stepMap3 i).base c'} : Set ↥(S.importedProjectiveLevelBound i)) := by
+        ∈ closure ({(S.stepMap3 i).base c'} : Set ↥(S.stageScheme i)) := by
       rw [hc', ← hcomm η]
       exact h1
     have hImageNotMem2 := hK2 c' ((S.strictInclusion (i + 1)).base η) (by rw [hc']; exact hNotMemSupport4)
@@ -527,7 +527,7 @@ theorem strict_step_generic_point_image [AlgebraicGeometry.IsReduced Y]
     exact hNotMemSupport (h2 ⟨(S.strictStep i).base η, subset_closure rfl, rfl⟩)
   exact ⟨closure ({(S.strictStep i).base η} : Set ↥(S.strictSubscheme i)), hClosureEq2, rfl, hClosureEq⟩
 
-def ambientStepComposite (j : ℕ) : (n : ℕ) → (S.importedProjectiveLevelBound (j + n) ⟶ S.importedProjectiveLevelBound j)
+def ambientStepComposite (j : ℕ) : (n : ℕ) → (S.stageScheme (j + n) ⟶ S.stageScheme j)
   | 0 => 𝟙 _
   | (n + 1) => S.stepMap3 (j + n) ≫ ambientStepComposite j n
 
@@ -545,25 +545,25 @@ def strictStepComposite (j : ℕ) : (n : ℕ) → (S.strictSubscheme (j + n + 1)
 @[simp] theorem strict_step_composite_succ (j n : ℕ) :
     S.strictStepComposite j (n + 1) = S.strictStep (j + n + 1) ≫ S.strictStepComposite j n := rfl
 
-private def SurvivingGenericsAvoidCenter (i j : ℕ) (f : S.importedProjectiveLevelBound i ⟶ S.importedProjectiveLevelBound j) : Prop :=
+private def SurvivingGenericsAvoidCenter (i j : ℕ) (f : S.stageScheme i ⟶ S.stageScheme j) : Prop :=
   ∀ C ∈ irreducibleComponents ↥(S.strictSubscheme i), C ∉ S.componentsInCenter i →
     ∀ η : ↥(S.strictSubscheme i), IsGenericPoint η C →
-      f.base ((S.strictInclusion i).base η) ∉ ((S.centerAt2 j).support : Set ↥(S.importedProjectiveLevelBound j))
+      f.base ((S.strictInclusion i).base η) ∉ ((S.centerAt2 j).support : Set ↥(S.stageScheme j))
 
-private def AllGenericsAvoidCenter (i j : ℕ) (f : S.importedProjectiveLevelBound i ⟶ S.importedProjectiveLevelBound j) : Prop :=
+private def AllGenericsAvoidCenter (i j : ℕ) (f : S.stageScheme i ⟶ S.stageScheme j) : Prop :=
   ∀ C ∈ irreducibleComponents ↥(S.strictSubscheme i),
     ∀ η : ↥(S.strictSubscheme i), IsGenericPoint η C →
-      f.base ((S.strictInclusion i).base η) ∉ ((S.centerAt2 j).support : Set ↥(S.importedProjectiveLevelBound j))
+      f.base ((S.strictInclusion i).base η) ∉ ((S.centerAt2 j).support : Set ↥(S.stageScheme j))
 
 private theorem surviving_generics_avoid_of_all (i j : ℕ)
-    (f : S.importedProjectiveLevelBound i ⟶ S.importedProjectiveLevelBound j) (h : AllGenericsAvoidCenter S i j f) :
+    (f : S.stageScheme i ⟶ S.stageScheme j) (h : AllGenericsAvoidCenter S i j f) :
     SurvivingGenericsAvoidCenter S i j f := by
   intro C hC _ η hη
   exact h C hC η hη
 
 private theorem all_generics_avoid_after_step [AlgebraicGeometry.IsReduced Y]
-    (hN : ∀ l ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound l)) (i j : ℕ) (hi : i < S.length3)
-    (f : S.importedProjectiveLevelBound i ⟶ S.importedProjectiveLevelBound j) (hf : SurvivingGenericsAvoidCenter S i j f) :
+    (hN : ∀ l ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.stageScheme l)) (i j : ℕ) (hi : i < S.length3)
+    (f : S.stageScheme i ⟶ S.stageScheme j) (hf : SurvivingGenericsAvoidCenter S i j f) :
     AllGenericsAvoidCenter S (i + 1) j (S.stepMap3 i ≫ f) := by
   intro C hC η hη
   obtain ⟨C', hC', hgen, hfr⟩ := S.strict_step_generic_point_image hN i hi C hC η hη
@@ -578,12 +578,12 @@ private theorem all_generics_avoid_after_step [AlgebraicGeometry.IsReduced Y]
   exact hnot
 
 theorem generic_point_avoids_earlier_center [AlgebraicGeometry.IsReduced Y]
-    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound j)) (j n : ℕ)
+    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.stageScheme j)) (j n : ℕ)
     (hjn : j + n + 1 ≤ S.length3) (C : Set ↥(S.strictSubscheme (j + n + 1)))
     (hC : C ∈ irreducibleComponents ↥(S.strictSubscheme (j + n + 1)))
     (η : ↥(S.strictSubscheme (j + n + 1))) (hη : IsGenericPoint η C) :
     (S.ambientStepComposite j (n + 1)).base ((S.strictInclusion (j + n + 1)).base η) ∉
-      ((S.centerAt2 j).support : Set ↥(S.importedProjectiveLevelBound j)) := by
+      ((S.centerAt2 j).support : Set ↥(S.stageScheme j)) := by
   have key : ∀ m : ℕ, j + m + 1 ≤ S.length3 →
       AllGenericsAvoidCenter S (j + m + 1) j (S.ambientStepComposite j (m + 1)) := by
     intro m

@@ -239,14 +239,14 @@ theorem WindowBounds.integral_energy_residual_sq_le {η l : ℝ} (h : WindowBoun
 open ImportedGap
 
 private theorem sum_importedHeightGap_eq (N : Finset (OnePoint (ZMod p))) (s : OnePoint (ZMod p))
-    (ω : NNReal) (g : NNReal → ℝ) (hg : g 0 = 0) : ∑ t, g (importedHeightGapProof N s t ω) = g (uniformLimitDensity N ω) := by
+    (ω : NNReal) (g : NNReal → ℝ) (hg : g 0 = 0) : ∑ t, g (fiberDensity N s t ω) = g (uniformLimitDensity N ω) := by
   obtain ⟨h1, h2⟩ := ImportedGap.pointCoeff_eq_of_target N s (squareInterp N ω s) (ω := ω) fun _ => rfl
   rw [Finset.sum_eq_single (squareInterp N ω s) (fun u _ hu => by rw [h2 u hu, hg]) (by simp), h1]
 
 private theorem fieldEnergy_independent_of_base (N : Finset (OnePoint (ZMod p))) (s s' : OnePoint (ZMod p))
     (γ : ℝ → NNReal) (μ : ℝ) :
-    fieldEnergy (hom (base_proof N) γ μ) (fun t => hom (importedHeightGapProof N s t) γ μ) =
-      fieldEnergy (hom (base_proof N) γ μ) (fun t => hom (importedHeightGapProof N s' t) γ μ) := by
+    fieldEnergy (hom (base_proof N) γ μ) (fun t => hom (fiberDensity N s t) γ μ) =
+      fieldEnergy (hom (base_proof N) γ μ) (fun t => hom (fiberDensity N s' t) γ μ) := by
   simp only [fieldEnergy]
   congr 1
   have key := fun s₀ => sum_importedHeightGap_eq N s₀ (γ μ / μ.toNNReal)
@@ -341,16 +341,16 @@ private theorem WindowBounds.mul_density_le_of_outside_window {η l : ℝ} (h : 
 private theorem hom_sum_le_double_lower_threshold {η l : ℝ} (hP : WindowBounds p η l) {μ : ℝ}
     (hμ : μ ∈ Set.Ico 1 (p : ℝ)) :
     hom (base_proof (zeroTwoThreePoints p)) (fun _ => l.toNNReal) μ +
-        hom (importedHeightGapProof (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 2)) (fun _ => l.toNNReal) μ ≤ doubleLowerThreshold η l ∧
+        hom (fiberDensity (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 2)) (fun _ => l.toNNReal) μ ≤ doubleLowerThreshold η l ∧
       hom (base_proof (zeroTwoThreePoints p)) (fun _ => l.toNNReal) μ +
-          hom (importedHeightGapProof (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 6)) (fun _ => l.toNNReal)
+          hom (fiberDensity (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 6)) (fun _ => l.toNNReal)
               μ - doubleLowerThreshold η l =
         energy η l μ ∧
       ((hom (base_proof (zeroTwoThreePoints p)) (fun _ => l.toNNReal) μ +
-          hom (importedHeightGapProof (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 6)) (fun _ => l.toNNReal) μ :
+          hom (fiberDensity (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 6)) (fun _ => l.toNNReal) μ :
               NNReal) : ℝ) +
         ((hom (base_proof (zeroTwoThreePoints p)) (fun _ => l.toNNReal) μ +
-          hom (importedHeightGapProof (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 2)) (fun _ => l.toNNReal) μ :
+          hom (fiberDensity (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 2)) (fun _ => l.toNNReal) μ :
               NNReal) : ℝ) =
         3 * l := by
   have hLargeP := hP.hScaledBound8
@@ -367,21 +367,21 @@ private theorem hom_sum_le_double_lower_threshold {η l : ℝ} (hP : WindowBound
     rw [ImportedGap.coe_hom_of_nonneg hμ0.le, ImportedGap.coe_baseCoeff, ImportedGap.card_zeroTwoThree hLargeP]
     push_cast
     rfl
-  have hg : ∀ u, (hom (importedHeightGapProof (zeroTwoThreePoints p) (OnePoint.some 6) u) (fun _ => l.toNNReal) μ : ℝ) =
-      μ * importedHeightGapProof (zeroTwoThreePoints p) (OnePoint.some 6) u ω := fun _ => ImportedGap.coe_hom_of_nonneg hμ0.le
-  have hab : (importedHeightGapProof (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 6) ω : ℝ) +
-      importedHeightGapProof (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 2) ω = uniformLimitDensity (zeroTwoThreePoints p) ω := by
+  have hg : ∀ u, (hom (fiberDensity (zeroTwoThreePoints p) (OnePoint.some 6) u) (fun _ => l.toNNReal) μ : ℝ) =
+      μ * fiberDensity (zeroTwoThreePoints p) (OnePoint.some 6) u ω := fun _ => ImportedGap.coe_hom_of_nonneg hμ0.le
+  have hab : (fiberDensity (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 6) ω : ℝ) +
+      fiberDensity (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 2) ω = uniformLimitDensity (zeroTwoThreePoints p) ω := by
     exact_mod_cast (ImportedGap.triple_six_coeffs_supported_six_two hLargeP ω).1
   have hθ : ((doubleLowerThreshold η l : NNReal) : ℝ) = l * (2 - η / 2) :=
     Real.coe_toNNReal _ (by nlinarith)
   have hLEtaLeQuarter : l * η ≤ l / 4 := by nlinarith
   have hD0 := (uniformLimitDensity (zeroTwoThreePoints p) ω).2
-  have ha0 := (importedHeightGapProof (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 6) ω).2
-  have hSixTwoCoeffNonneg := (importedHeightGapProof (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 2) ω).2
+  have ha0 := (fiberDensity (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 6) ω).2
+  have hSixTwoCoeffNonneg := (fiberDensity (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 2) ω).2
   have hMuDensityNonneg : 0 ≤ μ * (uniformLimitDensity (zeroTwoThreePoints p) ω : ℝ) := mul_nonneg hμ0.le hD0
-  have hMuSixTwoLeDensity : μ * (importedHeightGapProof (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 2) ω : ℝ) ≤ μ * uniformLimitDensity (zeroTwoThreePoints p) ω :=
+  have hMuSixTwoLeDensity : μ * (fiberDensity (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 2) ω : ℝ) ≤ μ * uniformLimitDensity (zeroTwoThreePoints p) ω :=
     mul_le_mul_of_nonneg_left (by linarith) hμ0.le
-  have hMuSixSixLeDensity : μ * (importedHeightGapProof (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 6) ω : ℝ) ≤ μ * uniformLimitDensity (zeroTwoThreePoints p) ω :=
+  have hMuSixSixLeDensity : μ * (fiberDensity (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 6) ω : ℝ) ≤ μ * uniformLimitDensity (zeroTwoThreePoints p) ω :=
     mul_le_mul_of_nonneg_left (by linarith) hμ0.le
   rw [← NNReal.coe_le_coe, ← NNReal.coe_inj, NNReal.coe_sub_def, energy, Real.coe_toNNReal']
   simp only [NNReal.coe_add, hx, hg, hθ, upperWindow, lo]
@@ -417,8 +417,8 @@ private theorem hom_eq_of_weight_bounds {γ : ℝ → NNReal}
     {μ : ℝ} (N : Finset (OnePoint (ZMod p))) (s : OnePoint (ZMod p)) (hμ : 1 ≤ μ)
     (hCoeffLeC : γ μ = 0 ∨ 2 * μ ≤ N.card * (γ μ : ℝ) ∧ (γ μ : ℝ) ≤ μ) :
     hom (base_proof N) γ μ = {μ | γ μ ≠ 0}.indicator Real.toNNReal μ ∧
-      (∀ u, u ≠ s → hom (importedHeightGapProof N s u) γ μ = 0) ∧
-      hom (base_proof N) γ μ + hom (importedHeightGapProof N s s) γ μ = N.card * γ μ - μ.toNNReal := by
+      (∀ u, u ≠ s → hom (fiberDensity N s u) γ μ = 0) ∧
+      hom (base_proof N) γ μ + hom (fiberDensity N s s) γ μ = N.card * γ μ - μ.toNNReal := by
   by_cases h0 : γ μ = 0
   · have hb := ImportedGap.ZeroPreservingLipschitz.hom_eq_zero (ImportedGap.zeroPreservingLipschitz_baseProof N) h0
     refine ⟨by simp [hb, h0], fun u _ =>
@@ -525,7 +525,7 @@ theorem exists_projective_norm_integrand (N : Finset (OnePoint (ZMod p))) : ∃ 
       ∀ γ, isAdmissibleWeight p γ → ∀ s, norm2 (fibreInterp p N (fun v => B.F γ (pencilLine p d d' v)) s) ^ 2 = ∫ μ, Q μ
           (γ μ) ∂B.m := by
   refine ⟨fun μ τ => ImportedGap.fieldEnergy (ImportedGap.hom (ImportedGap.base_proof N) (fun _ => τ) μ)
-    (fun t => ImportedGap.hom (ImportedGap.importedHeightGapProof N OnePoint.infty t) (fun _ => τ) μ), fun
+    (fun t => ImportedGap.hom (ImportedGap.fiberDensity N OnePoint.infty t) (fun _ => τ) μ), fun
         μ => ?_, ?_, ?_⟩
   · simp [fieldEnergy, (zeroPreservingLipschitz_baseProof N).hom_eq_zero (γ := fun _ => 0) (μ := μ) rfl,
       fun t => (zeroPreservingLipschitz_importedGapProof N OnePoint.infty t).hom_eq_zero (γ := fun _ => 0) (μ := μ) rfl]

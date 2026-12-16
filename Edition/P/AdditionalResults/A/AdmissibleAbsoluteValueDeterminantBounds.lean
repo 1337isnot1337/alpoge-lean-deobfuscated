@@ -165,7 +165,7 @@ theorem det_valuation_le_of_small_rows (h : IsAdmissibleExtension v w) {θ : ℝ
         · rw [if_pos u, if_neg fun z => z.2 u, eval_add, eval_mul, eval_C, eval_X, eval_C]
           field_simp
         · rw [if_neg u, if_pos ⟨i.2, u⟩, eval_C, mul_comm]⟩).trans (finrank_range_le_card _)
-theorem importedHeightGapProof {J : Type} [Fintype J] (a b : J → ℝ) (a0 : ∀ j, 0 ≤ a j) {θ : ℝ} (h : 1 ≤ θ) :
+theorem exists_geometric_gap {J : Type} [Fintype J] (a b : J → ℝ) (a0 : ∀ j, 0 ≤ a j) {θ : ℝ} (h : 1 ≤ θ) :
     ∃ i ≤ Fintype.card J, ∀ j, b j ≤ θ ^ (2 * i) * a j ∨ θ ^ (2 * i + 2) * a j ≤ b j := by
   by_contra! n
   choose f f1 f2 using fun i : Fin (Fintype.card J + 1) => n i (Nat.le_of_lt_succ i.2)

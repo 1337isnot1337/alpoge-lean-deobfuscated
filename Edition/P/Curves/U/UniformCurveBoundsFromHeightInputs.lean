@@ -50,16 +50,16 @@ theorem points_height_bound_of_plane (p : PlaneGenusModelEquivalence) {a b : ℕ
     G.totalDegree ≤ δ → PlaneModel2.IrreducibleWithGenusAtLeastTwo (G.map i) → (∀ m, StatementData.ht (G.coeff m) ≤ H) → ∀ P : Fin 2 → K,
     MvPolynomial.eval P G = 0 → ∀ j, StatementData.ht (P j) ≤ a δ d * (1 + H + Real.log |(discr K : ℝ)|) + b δ d) :
     HigherGenusPlanePointHeight := fun d n => by
-  refine ⟨∑ e ∈ Finset.range (d + 1), e * (a n e + b n e), fun E _ _ i G C z P deg two importedPlaneHeightTheorem exists_torsion_mul_eval_ne_zero tr zero j => ?_⟩
+  refine ⟨∑ e ∈ Finset.range (d + 1), e * (a n e + b n e), fun E _ _ i G C z P deg two hPresentation hIrreducible tr zero j => ?_⟩
   have one : (1 : ℝ) ≤ finrank ℚ E := by exact_mod_cast finrank_pos
   have D : 0 ≤ Real.log |(discr E : ℝ)| := Real.log_nonneg (by exact_mod_cast Int.one_le_abs (discr_ne_zero E))
   have H : 0 ≤ coefficientHeightSum3 G := Finset.sum_nonneg fun _ _ => zero_le_logHeight₁ _
   have e : ![z 0, z 1] = z := by ext k; fin_cases k <;> rfl
-  have top := importedPlaneHeightTheorem.1
+  have top := hPresentation.1
   rw [← e, Matrix.range_cons_cons_empty] at top
   have le : G.totalDegree ≤ n := by
-    simpa only [MvPolynomial.totalDegree, MvPolynomial.support_map_of_injective _ i.injective] using importedPlaneHeightTheorem.2.2.2
-  have := h _ n E i G (coefficientHeightSum3 G) rfl le ((p _).2 ⟨exists_torsion_mul_eval_ne_zero, C, _, _, tr, top, e.symm ▸ importedPlaneHeightTheorem.2.2.1, two⟩)
+    simpa only [MvPolynomial.totalDegree, MvPolynomial.support_map_of_injective _ i.injective] using hPresentation.2.2.2
+  have := h _ n E i G (coefficientHeightSum3 G) rfl le ((p _).2 ⟨hIrreducible, C, _, _, tr, top, e.symm ▸ hPresentation.2.2.1, two⟩)
     (fun m => (div_le_self (zero_le_logHeight₁ _) one).trans (by
       by_cases hm : m ∈ G.support
       · exact Finset.single_le_sum (f := fun m => logHeight₁ (G.coeff m)) (fun _ _ => zero_le_logHeight₁ _) hm

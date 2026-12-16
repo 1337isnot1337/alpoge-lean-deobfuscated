@@ -52,8 +52,8 @@ theorem PlaneCoordinateData.PolynomialSizeBound.trace_poly_size_le_jump {κ : Ty
     ring
   have hFrameEq := Frame.tracePoly_aeval_mul hreg D
   rw [hmul, tracePoly_aevalAeval_change_generator hShiftLift2 hn hm hxy _ hη] at hFrameEq
-  have hSizePU : (scaledHeightSize F J).importedPlaneHeightTheorem.size (P * U) ≤ G^[i + 51] b :=
-    (scaledHeightSize F J).importedPlaneHeightTheorem.val_prod_le_add hG (hG.up hP (by omega)) hU
+  have hSizePU : (scaledHeightSize F J).bivariatePolySize.size (P * U) ≤ G^[i + 51] b :=
+    (scaledHeightSize F J).bivariatePolySize.val_prod_le_add hG (hG.up hP (by omega)) hU
   have hT : (scaledHeightSize F J).doubleCoverPoly.size (iteratedPolynomialTrace n m L.G L.π (P * U)) ≤ G^[i + 77] b :=
     (scaledHeightSize F J).bivariate_division_value_size_le hG (hG.up hNLeIter (by omega)) (hG.up hMLeIter (by omega))
       (hG.up hL.equation2 (by omega)) (hG.up hL.poly (by omega)) hSizePU

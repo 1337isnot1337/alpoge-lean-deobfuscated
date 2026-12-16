@@ -271,7 +271,7 @@ theorem single_pair_saturated_bound (hS : BandApproximantExists) (c₁ : ℕ) :
       (algebraMap (ZMod (P : ℕ)) (algClosureZMod P)).injective (by rw [map_intCast, map_zero]; exact h)
     rw [Int.cast_sub, sub_eq_zero] at h2
     exact h2
-  have hEstimate := SchemeGeometricInputs.evaluation_eq_projective_specialization w P h7 e (fun α => (J α).toBoundedStep) hC.importedPlaneHeightTheorem ν σ' s hENondeg
+  have hEstimate := SchemeGeometricInputs.evaluation_eq_projective_specialization w P h7 e (fun α => (J α).toBoundedStep) hC.interlacedProfile ν σ' s hENondeg
   have hd := hPrimeFormula E hTauESpec hNuCastInjective hsK _ hEstimate.1
   rw [hEstimate.2] at hd
   set X := norm2 (fibreInterp (P : ℕ) (AuxiliaryTheory.PrimeCoordinates.WeightedStepFiberCompatibility.threeBranchMatrices P ν) (SchemeGeometricInputs.hError w P h7 sc.n e st σ' E)
@@ -289,7 +289,7 @@ theorem single_pair_saturated_bound (hS : BandApproximantExists) (c₁ : ℕ) :
     have hcard : (AuxiliaryTheory.PrimeCoordinates.WeightedStepFiberCompatibility.threeBranchMatrices (P : ℕ) ν).card = k := AuxiliaryTheory.PrimeCoordinates.WeightedStepFiberCompatibility.card_prime_projective_line hinj
     have hwit := interp_norm_sq_le (w.sys        P h7) w.uniform_zilber_pink_of_reduction (a := st (e.up ())) (c := st (e.lo ()))
       (J _).toBoundedStep (J _).toBoundedStep hC.depth (hC.toBoundedStep _) (hC.toBoundedStep _)
-      (fun j μ _ => ⟨(hC.importedPlaneHeightTheorem () j  μ).1, (hC.importedPlaneHeightTheorem () j μ).2.1⟩) (J _).le_one
+      (fun j μ _ => ⟨(hC.interlacedProfile () j  μ).1, (hC.interlacedProfile () j μ).2.1⟩) (J _).le_one
       (lo := lo.toNNReal) (hi := hi.toNNReal)
       (NNReal.coe_le_coe.mp (by
         rw [NNReal.coe_one, hCoeLo]
@@ -299,7 +299,7 @@ theorem single_pair_saturated_bound (hS : BandApproximantExists) (c₁ : ℕ) :
       (SchemeGeometricInputs.nondegenerate_pair_of_ne4                 hENondeg (SchemeGeometricInputs.up_ne_lo2 e))
       (AuxiliaryTheory.PrimeCoordinates.WeightedStepFiberCompatibility.threeBranchMatrices (P : ℕ) ν) (by rw [hcard]; exact hk)
       (σ := σ') (NNReal.coe_le_coe.mp  (by rw [hCoeLo]; exact hSigmaLeLo))
-      (fun j μ => (hC.importedPlaneHeightTheorem () j μ).2.2.2)
+      (fun j μ => (hC.interlacedProfile () j μ).2.2.2)
       (NNReal.coe_le_coe.mp (by
         simp only [NNReal.coe_mul, NNReal.coe_ofNat, NNReal.coe_natCast, hCoeHi, hcard]
         exact hHiLe4))

@@ -192,9 +192,9 @@ theorem locallyRealizable_mono_k {a X L k k' : ℕ} (hk : k' ≤ k) (h : 𝒢.Ad
 theorem derivMatrix_smul_sum {κ μ ι : Type} [Fintype μ] (P : Matrix κ μ 𝒢.K)
     (v : μ → Derivation ℚ 𝒢.K 𝒢.K) (f : ι → 𝒢.K) (hP : ∀ a b, P a b ∈ 𝒢.z.A)
     (hWitness : ∀ b l, v b (f l) ∈ 𝒢.z.A) :
-    𝒢.importedIteratedJumpAckermannBound (fun a => ∑ b, P a b • v b) f = P.map 𝒢.z.val * 𝒢.importedIteratedJumpAckermannBound v f := by
+    𝒢.derivationEvalMatrix (fun a => ∑ b, P a b • v b) f = P.map 𝒢.z.val * 𝒢.derivationEvalMatrix v f := by
   ext a l
-  simp only [importedIteratedJumpAckermannBound, Matrix.of_apply, Matrix.mul_apply, Matrix.map_apply]
+  simp only [derivationEvalMatrix, Matrix.of_apply, Matrix.mul_apply, Matrix.map_apply]
   rw [show (∑ b, P a b • v b) (f l) = ∑ b, P a b * v b (f l) by simp,
     (sum_mem_and_val_sum5 𝒢.z _ _ fun b _ => 𝒢.z.A.mul_mem (hP a b) (hWitness b l)).2]
   exact Finset.sum_congr rfl fun b _ => mem_and_val_mul 𝒢.z (hP a b) (hWitness b l)

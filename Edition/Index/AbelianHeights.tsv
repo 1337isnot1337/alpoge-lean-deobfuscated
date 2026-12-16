@@ -207,7 +207,7 @@ project-01 project-03 project-zilber-pink	P.M29730	P.AbelianHeights.C.ComplexPol
 project-01 project-03	P.M60991	P.AbelianHeights.C.ComponentSpecialiseProof	-	w076109:left_weight_le_degree w329077:hElimHomog w451509:WittVectors2 w795580:hgMem w809924:specializeRight3
 project-01 project-03	P.M73065	P.AbelianHeights.C.CompositumAlgebraicIndependence	-	-
 project-01 project-03	P.M89971	P.AbelianHeights.C.CompositumAndPlaceLiftingStatements	-	-
-project-01 project-03	P.M05670	P.AbelianHeights.C.CompositumBaseChangeToFiniteFields	-	w019208:mem_range_of_is_algebraic3 w134526:compositum_of_tower w475692:IsScalarExtensionCompositum w515705:hRangeEq w523915:hSubfieldEq w525059:hFEq w687479:AlgebraicNumbers3 w998494:hImageSub
+project-01 project-03	P.M05670	P.AbelianHeights.C.CompositumBaseChangeToFiniteFields	-	v538031:compositumSubfield w019208:mem_range_of_is_algebraic3 w134526:compositum_of_tower w475692:IsScalarExtensionCompositum w515705:hRangeEq w523915:hSubfieldEq w525059:hFEq w687479:AlgebraicNumbers3 w998494:hImageSub
 project-01 project-03	P.M90467	P.AbelianHeights.C.CompositumDifferentialRankAndHeightTransfer	-	w208379:basisE w240005:hEqSymmSingle w537263:tensorProduct_productMap_injective w562150:hBase w610743:hNeigh w935674:hDegree28
 project-01 project-03	P.M74317	P.AbelianHeights.C.CompositumDiscreteValuationStatement	-	-
 project-01 project-03	P.M16253	P.AbelianHeights.C.CompositumEmbeddingExtension	-	w005232:hJ w134526:compositum_of_tower

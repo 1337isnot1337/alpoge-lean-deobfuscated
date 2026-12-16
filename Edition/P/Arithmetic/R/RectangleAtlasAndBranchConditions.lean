@@ -45,7 +45,7 @@ structure PlaneChartConditions : Prop where
   natDegree_eq : ∀ c, (G c).natDegree = σ.chartDegree2
   isDeg : ∀ c, TotalDegreeLE σ.chartDegree2 (G c)
   ne_zero : ∀ c, σ.chartTriple ξ υ G N c 0 ≠ 0
-  importedPlaneHeightTheorem : ∀ c, IsPlaneModel (σ.chartX3 ξ υ G N c) (σ.chartY3 ξ υ G N c) (G c)
+  isPlaneModel : ∀ c, IsPlaneModel (σ.chartX3 ξ υ G N c) (σ.chartY3 ξ υ G N c) (G c)
   is_separating_parameter2 : ∀ c, IsSeparatingElement k (σ.chartX3 ξ υ G N c)
   xEq : σ.chartX3 ξ υ G N σ.baseChart = ξ
   yEq : σ.chartY3 ξ υ G N σ.baseChart = υ

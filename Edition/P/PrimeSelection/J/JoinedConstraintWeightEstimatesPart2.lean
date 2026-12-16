@@ -115,7 +115,7 @@ theorem upperRelativeBound : upperLengthReduction := by
     rw [hb]
     exact_mod_cast S.sizes.blocks
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast S.sizes.order
-  have he := S.sizes.importedHeightGapProof
+  have he := S.sizes.eBounds
   have hσ1 : 1 ≤ σ := by nlinarith
   have hSigmaLeP : σ ≤ p := (le_self_pow₀ hσ1 (by norm_num : (3 : ℕ) ≠ 0)).trans S.prime
   have hNPos : 0 < P.N := by linarith

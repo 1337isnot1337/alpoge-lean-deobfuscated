@@ -33,7 +33,7 @@ theorem interpolation_data_of_dimension_bound {e Δ Q : ℕ} {B : ℝ} (hDim10 :
       simpa [Finset.sum_mul, Finset.mul_sum, smul_eval, mul_assoc, mul_left_comm] using congrFun hc ⟨y, m⟩) with q | q
   · simpa [smul_eval] using q y y.2
   · exact absurd (by simpa using q _ base_point_mem_domain) (not_and_of_not_left _ hi)
-theorem projective_height_bound_of_divisor_cover [Fintype κ] {e Δ Q m ρ δ : ℕ} {B β β' : ℝ} (scaleChain : Condition D.X 1 z e Δ Q B) (importedConstantZero : 0 ≤ B) (exists_injective_family_of_distinct_fibers : 0 ≤ β)
+theorem projective_height_bound_of_divisor_cover [Fintype κ] {e Δ Q m ρ δ : ℕ} {B β β' : ℝ} (scaleChain : Condition D.X 1 z e Δ Q B) (hBNonneg : 0 ≤ B) (exists_injective_family_of_distinct_fibers : 0 ≤ β)
     (hQ : n * (k + δ) + n * δ ≤ Q) {𝒟 : Fin m → MvPolynomial κ ℂ} (d1 : ∀ j, BoundedAlgebraicHomogeneous β δ (𝒟 j)) (d0 : ∀ y ∈ D.X, ∃ j, eval (z y) (𝒟 j) ≠ 0)
     (hρ : (m + 1) * (Δ * (n * (k + δ) + 1) ^ e) ≤ ρ) (b1 : n * β ≤ β') (b2 : ρ + ρ * (2 + (n * β + Q * B) + ρ) ≤ β')
     (hDivStep : ∀ f g φ, coefficientSpace D Γ 1 (p * k + p * δ) f → coefficientSpace D Γ 1 (p * δ) g → (∃ y ∈ D.X, g y ≠ 0) → D.IsHolomorphicAtIdentity φ →
@@ -43,7 +43,7 @@ theorem projective_height_bound_of_divisor_cover [Fintype κ] {e Δ Q m ρ δ : 
         eval (z y) Q ≠ 0 → f y / 𝒥 y ^ k * eval (z y) (𝒟 j) = eval (z y) R) → ∃ c, ∀ y ∈ D.X, f y = c ⬝ᵥ ψ y) ∧
       ∀ y ∈ D.X, ∀ b, HasBoundedRepresentative b (z y) → HasBoundedRepresentative (β' + n * (k + δ) * b) (Sum.elim (fun i => (𝒥 y * z y i ^ n) ^ k) (ψ y)) := by
   have e1 := fun j => (d1 j).pow n
-  obtain ⟨N, n1, R, r1, r2, hPowLe45⟩ := exists_common_evaluation_basis2 scaleChain importedConstantZero (by positivity) hQ e1 hρ
+  obtain ⟨N, n1, R, r1, r2, hPowLe45⟩ := exists_common_evaluation_basis2 scaleChain hBNonneg (by positivity) hQ e1 hρ
   have hExistsNonzeroEval : ∀ y ∈ D.X, ∃ j, 𝒥 y ^ δ * eval (z y) (𝒟 j ^ n) ≠ 0 := fun y m => (d0 y m).imp fun j a c =>
     a (h.nz m (by rwa [_root_.map_pow] at c))
   choose ψ p1 p2 using fun t => denominator_mul_inv_height_pow_le (fun j => (mem_coefficientSpace_iff2.1 (h.filteredWindow (e1 j).1)).1.1) (fun j => (mem_coefficientSpace_iff2.1 (h.filteredWindow (r1 t j).1)).1.1) hExistsNonzeroEval

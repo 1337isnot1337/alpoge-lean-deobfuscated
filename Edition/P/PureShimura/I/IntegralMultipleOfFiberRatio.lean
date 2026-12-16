@@ -72,7 +72,7 @@ theorem exists_model_valuation_bound (fr : EmbeddingValuationEquidistribution) (
       ∃ d, d ≠ 0 ∧ IsBoundedAlgebraic Y d ∧ Le Y (e * w + 1) (d * (ω o / ω o' * (∏ i, f i) ^ w)) fun l : Option _ => l.elim 1 (toPoint2 q Q (ω ∘ j) f) := by
   refine (fr e (n + e)).imp fun c fr κ _ ω j o o' q Q w B hn h f r Y hX => ?_
   obtain ⟨m, m', hAnalytic2⟩ := h.analyticOnNhd_of_differentiableOn
-  obtain ⟨hQTwoPos4, wQ, importedConstantZero⟩ := h.num
+  obtain ⟨hQTwoPos4, wQ, hBNonneg⟩ := h.num
   let ι : Fin e → κ ⊕ Fin e := fun i => inl (j i)
   let a : MvPolynomial (κ ⊕ Fin e) AlgebraicIntegers := X (inl o) * (∏ i, rename ι (q i)) ^ w
   let a' : MvPolynomial (κ ⊕ Fin e) AlgebraicIntegers := X (inl o') * (∏ i, X (inr i)) ^ w
@@ -156,12 +156,12 @@ theorem size2 (fr : EmbeddingValuationEquidistribution) (e n : ℕ) : ∀ᶠ c :
   have pl : Place2 fun y => y ^ e * (2 * ((e + 1) * (y + 2) * y) + 2) ^ c₁ + ((2 * ((e + 1) * (y + 2) * y) + 2) ^ c₁ + (e * y + 1) * y) := by
     repeat' with_reducible first | exact Place2.const _ | exact Place2.identity5 | apply Place2.add | apply Place2.mul | apply Place2.pow
   refine pl.mono fun c pl κ _ ω j o o' q Q w B hn h => ?_
-  obtain ⟨hQTwoPos4, wQ, importedConstantZero⟩ := h.num
+  obtain ⟨hQTwoPos4, wQ, hBNonneg⟩ := h.num
   replace l1 := l1 κ ω j o o' q Q w B hn h
   obtain ⟨Y, hY, hYNonneg, hOneLeY⟩ : ∃ Y : ℝ, Y = (((e + 1) * (Q + 2) * Q : ℕ) + ((e + 1) * (Q + 2) : ℕ) * (B + Q) + 2) ^ c₁ ∧ 0 ≤ Y ∧
       (Q ^ e : ℕ) * Y + (Y + (e * w + 1 : ℕ) * Q) ≤ (Q + B + 2) ^ c := by
     refine ⟨_, rfl, by positivity, le_trans ?_ ((le_abs_self _).trans (pl (Q + B) (by positivity)))⟩
-    have a : (Q : ℝ) ≤ Q + B := le_add_of_nonneg_right importedConstantZero
+    have a : (Q : ℝ) ≤ Q + B := le_add_of_nonneg_right hBNonneg
     have b : (w : ℝ) ≤ Q + B := (Nat.cast_le.2 wQ).trans a
     simp only [add_comm B, two_mul]
     push_cast

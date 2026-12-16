@@ -103,7 +103,7 @@ theorem isHomogeneous_coord_pow (i : m.κ) (k : ℕ) : T.extendedDegree k (m.z i
 theorem mem_invariants_of_le2 (h : A ≤ H) (a : f ∈ T.perm_apply_eq_of_fixes_torsion H) : f ∈ T.perm_apply_eq_of_fixes_torsion A := fun g k => a g (h k)
 theorem mem_invariants_bot2 : f ∈ T.perm_apply_eq_of_fixes_torsion ⊥ := fun g k => by rw [Subgroup.mem_bot.1 k, map_one]; rfl
 theorem mem_B_bot_iff_isIntegral : f ∈ m.B V ⊥ ↔ IsIntegral (m.A V ⊤) f := m.mem_integral_iff.trans (and_iff_right mem_invariants_bot2)
-theorem importedConstantZero (h : f ∈ m.B V A) : f ∈ m.B V ⊥ := mem_B_bot_iff_isIntegral.2 (m.mem_integral_iff.1 h).2
+theorem mem_B_bot (h : f ∈ m.B V A) : f ∈ m.B V ⊥ := mem_B_bot_iff_isIntegral.2 (m.mem_integral_iff.1 h).2
 theorem rho_mem_B_bot (a : γ ∈ m.Γ) (h : f ∈ m.B V A) : T.ρ γ f ∈ m.B V ⊥ := mem_B_bot_iff_isIntegral.2 (m.isIntegral_rho a (m.mem_integral_iff.1 h).2)
 theorem mem_of_integral3 (u : m.IsAdaptedValuation2 V w) (h : f ∈ m.B V A) : T.ι f ∈ w := u.int (m.mem_integral_iff.1 h).2
 theorem grw (u : m.IsAdaptedValuation2 V w) (i : f ∈ m.B V A) (h : w.valuation (T.ι f) < 1) (k : ℕ) : w.valuation (T.ι (co f k)) < 1 := by

@@ -88,7 +88,7 @@ theorem charpoly_size_le {α : Type*} [Fintype α] [DecidableEq α] {M : Matrix 
     exact ν.doubleCoverPoly.size_ite_le hG (ν.polySize_X_le_iterate hG) (ν.doubleCoverPoly.size_zero_le_iterate hG)
   exact hG.up (ν.doubleCoverPoly.size_det_le_iterate hG (hG.up hα (by omega)) hSizeLe31) (by omega)
 
-theorem derivativeResultant_size_le {E : R[X][Y]} (hn : n ≤ G^[i] b) (hE : ν.importedPlaneHeightTheorem.size E ≤ G^[i] b) :
+theorem derivativeResultant_size_le {E : R[X][Y]} (hn : n ≤ G^[i] b) (hE : ν.bivariatePolySize.size E ≤ G^[i] b) :
     ν.doubleCoverPoly.size (derivativeResultant2 n E) ≤ G^[i + 9] b := by
   have hd : ν.doubleCoverPoly.doubleCoverPoly.size (derivative E) ≤ G^[i + 4] b := ν.doubleCoverPoly.size_derivative_le_iterate hG hE
   have h := ν.doubleCoverPoly.resultant_size_le2 hG (hG.up hE (by omega)) hd (hG.up hn (by omega))

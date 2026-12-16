@@ -78,7 +78,7 @@ theorem BoundedEntries.from_cols2 {F₁ : ι → Matrix m n E} {F₂ : ι → Ma
     BoundedEntries (a + b) B fun i => fromCols (F₁ i) (F₂ i) := by
   rintro p (q | q)
   exacts [(h₁ p q).mono hB (by omega), (h₂ p q).mono hB (by omega)]
-theorem BoundedEntries.importedIteratedJumpAckermannBound {F₁ : ι → Matrix m n E} {F₂ : ι → Matrix k n E} (h₁ : BoundedEntries a B F₁) (h₂ : BoundedEntries b B F₂) :
+theorem BoundedEntries.stackRows {F₁ : ι → Matrix m n E} {F₂ : ι → Matrix k n E} (h₁ : BoundedEntries a B F₁) (h₂ : BoundedEntries b B F₂) :
     BoundedEntries (a + b) B fun i => fromRows (F₁ i) (F₂ i) := by
   rintro (p | p) q
   exacts [(h₁ p q).mono hB (by omega), (h₂ p q).mono hB (by omega)]
@@ -127,7 +127,7 @@ theorem polynomial_bound_statement_of_inputs (l1 : coefficientNorm2) (routing_lo
     have := sq_le_of_imag_bound l1 i.2.1 i.2.2.2.2 (Fin.append x 0) (Fin.castAdd r a)
     rwa [append_zero_quadratic_form, Fin.append_left] at this
   have hLowerBounded : BoundedEntries _ B fun i => traceOrthogonalCenter (T i) := p1.sub' _ _
-  have hUnitBounded : BoundedEntries _ B fun i => lowerUnit (T i) := BoundedEntries.importedIteratedJumpAckermannBound hB (hLowerBounded.map_re.sub2 hB (p2.map_re.mul hB (hStep16.mul hB hLowerBounded.map_im))) (hStep16.mul hB hLowerBounded.map_im).neg2
+  have hUnitBounded : BoundedEntries _ B fun i => lowerUnit (T i) := BoundedEntries.stackRows hB (hLowerBounded.map_re.sub2 hB (p2.map_re.mul hB (hStep16.mul hB hLowerBounded.map_im))) (hStep16.mul hB hLowerBounded.map_im).neg2
   have hBudgetBounded : BoundedEntries _ B fun i => local_rules (lowerUnit (T i)).toRows₂ := BoundedEntries.local_rules fun p q => hUnitBounded (.inr p) q
   have hSubspaceBounded : BoundedEntries _ B fun i => hSignSq (T i) := (p1.sub' _ _).add hB (((hBudgetBounded.translateWitt.mul hB hLowerBounded).add hB (hLowerBounded.translateWitt.mul hB hBudgetBounded)).smul hcBound3)
   obtain ⟨c, k₁, hc⟩ := (BoundedEntries.from_blocks hB (BoundedEntries.from_blocks hB p1 BoundedEntries.zero9 BoundedEntries.zero9 hSubspaceBounded) BoundedEntries.zero9 BoundedEntries.zero9
@@ -285,7 +285,7 @@ theorem reduced_bound_statement_of_inputs (l1 : coefficientNorm2) (routing_lower
   have hBoundedS : BoundedEntries _ B s := fun p q => (hUnitBounded p q).of_le2 fun i => (Rat.norm_cast_real _).ge
   have hBoundedMul := hBounded25.translateWitt.mul hB (BoundedEntries.symplectic_form (g := g) (E := ℚ))
   have hBoundedSub : BoundedEntries _ B fun i => group_compatibility_of_lifts (intToRat (γ₀ i).1) (b i) (s i) := BoundedEntries.sub' (BoundedEntries.from_blocks hB hEntryBound19 (BoundedEntries.from_cols2 hB BoundedEntries.zero9 hBounded25)
-    (BoundedEntries.importedIteratedJumpAckermannBound hB (hBoundedMul.mul hB hEntryBound19).neg2 BoundedEntries.zero9)
+    (BoundedEntries.stackRows hB (hBoundedMul.mul hB hEntryBound19).neg2 BoundedEntries.zero9)
     (BoundedEntries.from_blocks hB BoundedEntries.one2 (hBoundedS.sub2 hB ((hBoundedMul.mul hB hBounded25).smul hTwoLe7)) BoundedEntries.zero9 BoundedEntries.one2)) _ _
   have hBoundedCoord : BoundedEntries _ B fun i => i.1.2.1.1 := fun p q => ((hBoundedSub.congr e1) p q).of_le2 fun i => (Int.norm_cast_rat _).ge
   have hBoundedInv : BoundedEntries _ B fun i => i.1.2.1⁻¹.1 := (BoundedEntries.symplectic_form.neg2.mul hB hBoundedCoord.translateWitt).mul hB BoundedEntries.symplectic_form

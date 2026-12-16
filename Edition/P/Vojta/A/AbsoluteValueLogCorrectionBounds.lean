@@ -83,11 +83,11 @@ theorem log_correction_of_valuation_bounds : LogCorrectionFromValuationBounds :=
     hL1 ▸ hD L0 _ _ (by omega) (by omega) (hfR m) fun i => hSimplexMono (by omega) (huF.2 b i)
   have hVXiSimplex : ∀ i l, 𝒢.weightedSimplex X L1 (v i (ξ l)) := fun i l =>
     hL1 ▸ hD L0 _ _ (by omega) (by omega) (hXiSimplex l) fun k => hSimplexMono (by omega) (hBoundary.2 i k)
-  obtain ⟨If, hIf, hIfSpec⟩ := hEquivExt F (Fin N) β w (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound u f) (fun m => (hfA m).2)
+  obtain ⟨If, hIf, hIfSpec⟩ := hEquivExt F (Fin N) β w (𝒢.z.val ∘ f) (𝒢.derivationEvalMatrix u f) (fun m => (hfA m).2)
     hfind
   have hSimplexBound2 := linear_independent_rows_of_log_det_ne_zero 𝒢 hHoms (hAdmissible L1 2 (by omega) (by rw [← hc2]; omega))
     hCardLe v ξ I hVXiSimplex hJac
-  obtain ⟨xiIndices, hIXiInj, hIXiSpec⟩ := hEquivExt F ι (Fin r) w (𝒢.z.val ∘ ξ) (𝒢.importedIteratedJumpAckermannBound v ξ) (fun l => (hXiMem l).2)
+  obtain ⟨xiIndices, hIXiInj, hIXiSpec⟩ := hEquivExt F ι (Fin r) w (𝒢.z.val ∘ ξ) (𝒢.derivationEvalMatrix v ξ) (fun l => (hXiMem l).2)
     hSimplexBound2
   have hWronskU := wronskian_ne_zero_of_specialized_det 𝒢 u f If hfA (fun b m => (hUfSimplex b m).1) hIf
   have hWronskXi := wronskian_ne_zero_of_specialized_det 𝒢 v ξ xiIndices hXiMem (fun i l => (hVXiSimplex i l).1) hIXiInj
@@ -100,8 +100,8 @@ theorem log_correction_of_valuation_bounds : LogCorrectionFromValuationBounds :=
   obtain ⟨xiInvLift, hXiInvMap, -, hXiFixed, hXiInvSpec, -⟩ := hDualXi
   rw [← hc1, ← hc3] at rowInvLift hDualSpec
   rw [← hc3] at xiInvLift hXiFixed
-  set logDerivU := ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound u f) If with hMAux3
-  set logDerivXi := ratioMinorMatrix (𝒢.z.val ∘ ξ) (𝒢.importedIteratedJumpAckermannBound v ξ) xiIndices with hMove
+  set logDerivU := ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.derivationEvalMatrix u f) If with hMAux3
+  set logDerivXi := ratioMinorMatrix (𝒢.z.val ∘ ξ) (𝒢.derivationEvalMatrix v ξ) xiIndices with hMove
   have hMapRowInv : dualMatU.map 𝒢.z.val = logDerivU⁻¹ := hRowInvMap
   have hMapXiInv : dualMatXi.map 𝒢.z.val = logDerivXi⁻¹ := hXiInvMap
   set u' : β → Derivation ℚ 𝒢.K 𝒢.K := fun b => ∑ b', dualMatU b b' • u b' with hu'
@@ -140,24 +140,24 @@ theorem log_correction_of_valuation_bounds : LogCorrectionFromValuationBounds :=
   have huXiMem : ∀ b l, u b (ξ l) ∈ 𝒢.z.A := fun b l =>
     (hL1 ▸ hD L0 _ _ (by omega) (by omega) (hXiSimplex l) fun i => hSimplexMono (by omega) (huF.2 b i)).1
   have hvXiMem : ∀ i l, v i (ξ l) ∈ 𝒢.z.A := fun i l => (hVXiSimplex i l).1
-  have hrf : 𝒢.importedIteratedJumpAckermannBound u' f = logDerivU⁻¹ * 𝒢.importedIteratedJumpAckermannBound u f := by
+  have hrf : 𝒢.derivationEvalMatrix u' f = logDerivU⁻¹ * 𝒢.derivationEvalMatrix u f := by
     rw [← hMapRowInv]; exact 𝒢.derivMatrix_smul_sum dualMatU u f (fun b b' => (rowInvLift b b').1) huMem
-  have hUPrimeXiEq : 𝒢.importedIteratedJumpAckermannBound u' ξ = logDerivU⁻¹ * 𝒢.importedIteratedJumpAckermannBound u ξ := by
+  have hUPrimeXiEq : 𝒢.derivationEvalMatrix u' ξ = logDerivU⁻¹ * 𝒢.derivationEvalMatrix u ξ := by
     rw [← hMapRowInv]; exact 𝒢.derivMatrix_smul_sum dualMatU u ξ (fun b b' => (rowInvLift b b').1) huXiMem
-  have hrv : 𝒢.importedIteratedJumpAckermannBound dualDerivs ξ = logDerivXi⁻¹ * 𝒢.importedIteratedJumpAckermannBound v ξ := by
+  have hrv : 𝒢.derivationEvalMatrix dualDerivs ξ = logDerivXi⁻¹ * 𝒢.derivationEvalMatrix v ξ := by
     rw [← hMapXiInv]; exact 𝒢.derivMatrix_smul_sum dualMatXi v ξ (fun k i => (xiInvLift k i).1) hvXiMem
-  have hValQuotU : ∀ b m, 𝒢.z.val (u' b (f m) / f m) = (logDerivU⁻¹ * 𝒢.importedIteratedJumpAckermannBound u f) b m / (𝒢.z.val ∘ f) m :=
+  have hValQuotU : ∀ b m, 𝒢.z.val (u' b (f m) / f m) = (logDerivU⁻¹ * 𝒢.derivationEvalMatrix u f) b m / (𝒢.z.val ∘ f) m :=
     fun b m => by
       rw [(div_mem_and_val_div3 𝒢.z 𝒢.isLocal (hUPrimeFSimplex b m).1 (hfA m).1 (hfA m).2).2, ← hrf]; rfl
-  have hqv : ∀ b l, 𝒢.z.val (u' b (ξ l) / ξ l) = (logDerivU⁻¹ * 𝒢.importedIteratedJumpAckermannBound u ξ) b l / 𝒢.z.val (ξ l) :=
+  have hqv : ∀ b l, 𝒢.z.val (u' b (ξ l) / ξ l) = (logDerivU⁻¹ * 𝒢.derivationEvalMatrix u ξ) b l / 𝒢.z.val (ξ l) :=
     fun b l => by
       rw [(div_mem_and_val_div3 𝒢.z 𝒢.isLocal (hUPrimeXiSimplex b l).1 (hXiMem l).1 (hXiMem l).2).2, ← hUPrimeXiEq]; rfl
-  have hValW : ∀ k l, 𝒢.z.val (W k l) = (logDerivXi⁻¹ * 𝒢.importedIteratedJumpAckermannBound v ξ) k l / (𝒢.z.val ∘ ξ) l := fun k l => by
+  have hValW : ∀ k l, 𝒢.z.val (W k l) = (logDerivXi⁻¹ * 𝒢.derivationEvalMatrix v ξ) k l / (𝒢.z.val ∘ ξ) l := fun k l => by
     simp only [hCast2]
     rw [(div_mem_and_val_div3 𝒢.z 𝒢.isLocal (hWXiSimplex k l).1 (hXiMem l).1 (hXiMem l).2).2, ← hrv]; rfl
-  have hValH : ∀ b l, 𝒢.z.val (h b l) = (logDerivU⁻¹ * 𝒢.importedIteratedJumpAckermannBound u ξ) b l / 𝒢.z.val (ξ l) -
-      ∑ k, (logDerivU⁻¹ * 𝒢.importedIteratedJumpAckermannBound u ξ) b (xiIndices k) / 𝒢.z.val (ξ (xiIndices k)) *
-        ((logDerivXi⁻¹ * 𝒢.importedIteratedJumpAckermannBound v ξ) k l / 𝒢.z.val (ξ l)) := fun b l => by
+  have hValH : ∀ b l, 𝒢.z.val (h b l) = (logDerivU⁻¹ * 𝒢.derivationEvalMatrix u ξ) b l / 𝒢.z.val (ξ l) -
+      ∑ k, (logDerivU⁻¹ * 𝒢.derivationEvalMatrix u ξ) b (xiIndices k) / 𝒢.z.val (ξ (xiIndices k)) *
+        ((logDerivXi⁻¹ * 𝒢.derivationEvalMatrix v ξ) k l / 𝒢.z.val (ξ l)) := fun b l => by
     have hm : ∀ k, u' b (ξ (xiIndices k)) / ξ (xiIndices k) * W k l ∈ 𝒢.z.A := fun k =>
       𝒢.z.A.mul_mem (hQuotXi b (xiIndices k)).1 (hWSimplex k l).1
     simp only [hDef2]
@@ -167,10 +167,10 @@ theorem log_correction_of_valuation_bounds : LogCorrectionFromValuationBounds :=
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [mem_and_val_mul 𝒢.z (hQuotXi b (xiIndices k)).1 (hWSimplex k l).1, hqv, hValW]
     rfl
-  set C' : Fin r → F := -((fun k => ((Rat.cast ∘ C) ᵥ* 𝒢.importedIteratedJumpAckermannBound u ξ) (xiIndices k) / 𝒢.z.val (ξ (xiIndices k))) ᵥ*
+  set C' : Fin r → F := -((fun k => ((Rat.cast ∘ C) ᵥ* 𝒢.derivationEvalMatrix u ξ) (xiIndices k) / 𝒢.z.val (ξ (xiIndices k))) ᵥ*
     logDerivXi⁻¹) with hC'
   have hBSum : ∀ l, B C' l = ∑ b, A (If b) * 𝒢.z.val (h b l) := fun l => by
-    have e := logDeriv_elimination_identity (𝒢.z.val ∘ f) (𝒢.z.val ∘ ξ) (𝒢.importedIteratedJumpAckermannBound u f) (𝒢.importedIteratedJumpAckermannBound u ξ) (𝒢.importedIteratedJumpAckermannBound v ξ) If
+    have e := logDeriv_elimination_identity (𝒢.z.val ∘ f) (𝒢.z.val ∘ ξ) (𝒢.derivationEvalMatrix u f) (𝒢.derivationEvalMatrix u ξ) (𝒢.derivationEvalMatrix v ξ) If
       xiIndices hIf (Rat.cast ∘ C) l
     simp only [Function.comp_apply] at e
     simp only [B, A, hValH]

@@ -120,11 +120,11 @@ theorem val_scale (q : ℕ) (hq : 1 ≤ q) : (p.scale_transfer_props q hq).val =
     Nat.cast_mul, Real.log_mul hq' hR, val]
   ring
 
-abbrev importedIteratedJumpAckermannBound : (p.κ₁ ⊕ p.κ₂) ⊕ p'.κ₁ ⊕ p'.κ₂ ≃ (p.κ₁ ⊕ p'.κ₁) ⊕ p.κ₂ ⊕ p'.κ₂ := .sumSumSumComm _ _ _ _
+abbrev blockRowEquiv : (p.κ₁ ⊕ p.κ₂) ⊕ p'.κ₁ ⊕ p'.κ₂ ≃ (p.κ₁ ⊕ p'.κ₁) ⊕ p.κ₂ ⊕ p'.κ₂ := .sumSumSumComm _ _ _ _
 
-theorem injective_reindexed_block_mulVec : Function.Injective ((Matrix.fromBlocks p.g 0 0 p'.g).submatrix (p.importedIteratedJumpAckermannBound p').symm id).mulVec := by
+theorem injective_reindexed_block_mulVec : Function.Injective ((Matrix.fromBlocks p.g 0 0 p'.g).submatrix (p.blockRowEquiv p').symm id).mulVec := by
   intro x y h
-  have h₁ := injective_submatrix_mulVec (g := Matrix.fromBlocks p.g 0 0 p'.g) (fun x y h => ?_) (p.importedIteratedJumpAckermannBound p').symm h
+  have h₁ := injective_submatrix_mulVec (g := Matrix.fromBlocks p.g 0 0 p'.g) (fun x y h => ?_) (p.blockRowEquiv p').symm h
   · exact h₁
   rw [Matrix.fromBlocks_mulVec, Matrix.fromBlocks_mulVec] at h
   simp only [Matrix.zero_mulVec, Matrix.zero_mulVec, add_zero, zero_add] at h
@@ -138,13 +138,13 @@ theorem injective_reindexed_block_mulVec : Function.Injective ((Matrix.fromBlock
 def add (h : p'.R = p.R) : TransferCertificate A where
   S := blockSum2 p.S p'.S
   word := generated_direct_sum p.word p'.word
-  g := (Matrix.fromBlocks p.g 0 0 p'.g).submatrix (p.importedIteratedJumpAckermannBound p').symm id
+  g := (Matrix.fromBlocks p.g 0 0 p'.g).submatrix (p.blockRowEquiv p').symm id
   inj := p.injective_reindexed_block_mulVec p'
   R := p.R
   one_le := p.one_le
   bound k i := by
     simp only [Matrix.submatrix_apply, id]
-    generalize (p.importedIteratedJumpAckermannBound p').symm k = k'
+    generalize (p.blockRowEquiv p').symm k = k'
     rcases k' with k' | k' <;> rcases i with i | i
     · exact p.bound k' i
     · simp
@@ -152,8 +152,8 @@ def add (h : p'.R = p.R) : TransferCertificate A where
     · exact h ▸ p'.bound k' i
 
 theorem image_add_eq_reindexed_directSum (h : p'.R = p.R) :
-    commutant_bound_of_pow_sub (p.add p' h).g (p.add p' h).S = perm_matrix (p.importedIteratedJumpAckermannBound p') (blockSum2 (commutant_bound_of_pow_sub p.g p.S) (commutant_bound_of_pow_sub p'.g p'.S)) := by
-  show commutant_bound_of_pow_sub ((Matrix.fromBlocks p.g 0 0 p'.g).submatrix (p.importedIteratedJumpAckermannBound p').symm id) (blockSum2 p.S p'.S) = _
+    commutant_bound_of_pow_sub (p.add p' h).g (p.add p' h).S = perm_matrix (p.blockRowEquiv p') (blockSum2 (commutant_bound_of_pow_sub p.g p.S) (commutant_bound_of_pow_sub p'.g p'.S)) := by
+  show commutant_bound_of_pow_sub ((Matrix.fromBlocks p.g 0 0 p'.g).submatrix (p.blockRowEquiv p').symm id) (blockSum2 p.S p'.S) = _
   rw [int_image_reindex_rows, map_blockDiagonal_directSum]
 
 theorem targetClass_add (h : p'.R = p.R) : (p.add p' h).targetClass = p.targetClass + p'.targetClass := by
@@ -173,25 +173,25 @@ theorem targetClass_add (h : p'.R = p.R) : (p.add p' h).targetClass = p.targetCl
         exact add_add_add_comm _ _ _ _
 
 theorem fst_projection_block_diagonal : projLeft (p.κ₁ ⊕ p'.κ₁) (p.κ₂ ⊕ p'.κ₂) =
-    (Matrix.fromBlocks (projLeft p.κ₁ p.κ₂) 0 0 (projLeft p'.κ₁ p'.κ₂)).submatrix (Equiv.refl _).symm (p.importedIteratedJumpAckermannBound p').symm := by
+    (Matrix.fromBlocks (projLeft p.κ₁ p.κ₂) 0 0 (projLeft p'.κ₁ p'.κ₂)).submatrix (Equiv.refl _).symm (p.blockRowEquiv p').symm := by
   ext i j
   rcases i with i | i <;> rcases j with (j | j) | (j | j) <;>
     simp [projLeft, Equiv.sumSumSumComm, Matrix.fromBlocks] <;> split_ifs <;> simp_all
 
 theorem mem_and_val_add (h : p'.R = p.R) : (p.add p' h).val = p.val + p'.val := by
   have t₁ : A.tau2 (p.add p' h).g (p.add p' h).S = A.tau2 p.g p.S + A.tau2 p'.g p'.S := by
-    have e := tau_reindex (Equiv.refl _) (p.importedIteratedJumpAckermannBound p') (Matrix.fromBlocks p.g 0 0 p'.g) (blockSum2 p.S p'.S)
+    have e := tau_reindex (Equiv.refl _) (p.blockRowEquiv p') (Matrix.fromBlocks p.g 0 0 p'.g) (blockSum2 p.S p'.S)
     rw [perm_matrix_refl, tau_fromBlocks _ _ p.word p'.word] at e
     exact e
   have t₂ : A.tau2 (projLeft (p.add p' h).κ₁ (p.add p' h).κ₂) (commutant_bound_of_pow_sub (p.add p' h).g (p.add p' h).S) =
       A.tau2 (projLeft p.κ₁ p.κ₂) (commutant_bound_of_pow_sub p.g p.S) + A.tau2 (projLeft p'.κ₁ p'.κ₂) (commutant_bound_of_pow_sub p'.g p'.S) := by
-    have e := tau_reindex (p.importedIteratedJumpAckermannBound p') (Equiv.refl _)
+    have e := tau_reindex (p.blockRowEquiv p') (Equiv.refl _)
       (Matrix.fromBlocks (projLeft p.κ₁ p.κ₂) 0 0 (projLeft p'.κ₁ p'.κ₂)) (blockSum2 (commutant_bound_of_pow_sub p.g p.S) (commutant_bound_of_pow_sub p'.g p'.S))
     rw [tau_fromBlocks _ _ p.generated_image p'.generated_image, ← fst_projection_block_diagonal, ← image_add_eq_reindexed_directSum p p' h] at e
     exact e
   have l : FiniteRankModel.size2 (p.add p' h).S = FiniteRankModel.size2 p.S + FiniteRankModel.size2 p'.S := FiniteRankModel.dim_sum p.S p'.S
   have m : logRowSupport (p.add p' h).g = logRowSupport p.g + logRowSupport p'.g :=
-    (row_log_cost_reindex_rows _ (p.importedIteratedJumpAckermannBound p').symm).trans (row_log_cost_block_diagonal _ _)
+    (row_log_cost_reindex_rows _ (p.blockRowEquiv p').symm).trans (row_log_cost_block_diagonal _ _)
   have r : ((p.add p' h).R : ℝ) = p.R := rfl
   simp only [val, t₁, t₂, l, m, r, h]
   ring

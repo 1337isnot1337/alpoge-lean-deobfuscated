@@ -60,7 +60,7 @@ theorem effective_uniform_abc : EffectiveUniformAbc := by
 theorem weak_effective_uniform_abc : WeakEffectiveUniformAbc :=
   let ⟨A, hA, h⟩ := effective_uniform_abc
   ⟨_, fun d => A d 0, hA.comp .id (.const 0), fun d => h d 0⟩
-theorem importedStrengthenedLargeImageExplicitBound : Uniform3 := fun ε hε d => by
+theorem uniform_number_field_abc : Uniform3 := fun ε hε d => by
   obtain ⟨t, ht⟩ := exists_nat_one_div_lt hε
   exact ⟨_, fun F _ _ hF x h0 h1 => (explicit_number_field_abc d t F hF x h0 h1).trans
     (add_le_add (mul_le_mul_of_nonneg_right (by linarith) (logarithmic_radical_nonneg x)) le_rfl)⟩

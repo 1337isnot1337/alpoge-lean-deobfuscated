@@ -20,9 +20,9 @@ theorem up {k K L ι κ : Type} [Field k] [Field K] [Field L] [Algebra k K] [Alg
   have := h (l.compDer (D.compAlgebraMap K))
   simp only [div_eq_inv_mul, ← map_inv₀, ← Algebra.smul_def, map_sub, map_sum, map_smul, smul_eq_mul] at this ⊢
   exact sub_eq_zero.2 this
-theorem exists_derivation_over_algebraic (importedFacts : DerivationCriteria) {k Q K : Type} [Field k] [CharZero k] [Field Q] [Field K] [Algebra k Q] [Algebra k K] [Algebra Q K]
+theorem exists_derivation_over_algebraic (hDerivationCriteria : DerivationCriteria) {k Q K : Type} [Field k] [CharZero k] [Field Q] [Field K] [Algebra k Q] [Algebra k K] [Algebra Q K]
     [IsScalarTower k Q K] [Algebra.IsAlgebraic k Q] (D : Derivation k K K) : ∃ D' : Derivation Q K K, ∀ x, D' x = D x := by
-  have : ∀ c, D (algebraMap Q K c) = 0 := fun c => ((importedFacts k K).1 ∅ _).1
+  have : ∀ c, D (algebraMap Q K c) = 0 := fun c => ((hDerivationCriteria k K).1 ∅ _).1
     (((Algebra.IsAlgebraic.isAlgebraic (R := k) c).algebraMap (A := K)).tower_top _) D fun _ h => h.elim
   exact ⟨Derivation.mk' { toFun := D, map_add' := D.map_add, map_smul' := fun c x => by simp [Algebra.smul_def, this] } D.leibniz,
     fun _ => rfl⟩
@@ -47,7 +47,7 @@ theorem exists_frame_with_integral_scaling (o : ImportedAssumptions) (hIntegrali
     ∃ (M : ℕ) (f : K), f ≠ 0 ∧ ∀ O : ValuationSubring K, Over k O →
       ∃ ρ, Frame k O {z | (∃ T ∈ 𝒯, T ⊆ O) → O.valuation z = 1} τ ρ ∧ ∀ i, f * one2 τ i * ρ ^ M ∈ O := by
   classical
-  have importedFacts := o.latticeInput
+  have hDerivationCriteria := o.latticeInput
   have gen : ∀ (S : Set K) (S' : Set K'), adjoin k S = ⊤ → algebraMap K K' '' S ⊆ S' → adjoin Qbar S' = ⊤ := fun S S' h l =>
     top_le_iff.1 (top ▸ adjoin_le_iff.2 (by
       rintro _ ⟨x, rfl⟩
@@ -106,14 +106,14 @@ theorem exists_frame_with_integral_scaling (o : ImportedAssumptions) (hIntegrali
     rw [e.apply_symm_apply] at hC2
     simp only [B] at hC2
     generalize z ⟨T, t1⟩ ν = z, D ⟨T, t1⟩ ν = D at hTLeft hTRight
-    obtain ⟨δ, hδ⟩ := (importedFacts k K).2.1 p τ hIndep80
+    obtain ⟨δ, hδ⟩ := (hDerivationCriteria k K).2.1 p τ hIndep80
     obtain ⟨I, N, e1, e2⟩ := hMatrixReduction O' (of fun a i => algebraMap K _ (D i (τ a))) (of fun i b => algebraMap K _ (δ b (z i))) (by
       ext a b
-      have := congrArg (algebraMap K (AlgebraicClosure K)) (((importedFacts k K).2.2 K).2 _ z D hTLeft.tb hTLeft.dual (δ b) (τ a))
+      have := congrArg (algebraMap K (AlgebraicClosure K)) (((hDerivationCriteria k K).2.2 K).2 _ z D hTLeft.tb hTLeft.dual (δ b) (τ a))
       simpa [hδ, mul_apply, one_apply, apply_ite (algebraMap K (AlgebraicClosure K)), eq_comm] using this)
     have ex : ∀ b, ∃ D' : Derivation Qbar K' K', ∀ x, D' (algebraMap K K' x) = algebraMap K K' (D (I b) x) := fun b => by
-      obtain ⟨D₁, h⟩ := ((importedFacts k K').2.2 K).1 (D (I b))
-      obtain ⟨D₂, h'⟩ := exists_derivation_over_algebraic (Q := Qbar) importedFacts D₁
+      obtain ⟨D₁, h⟩ := ((hDerivationCriteria k K').2.2 K).1 (D (I b))
+      obtain ⟨D₂, h'⟩ := exists_derivation_over_algebraic (Q := Qbar) hDerivationCriteria D₁
       exact ⟨D₂, fun x => (h' _).trans (h x)⟩
     choose D' hD using ex
     have w := mem_of_isIntegral_of_algebraMap_mem (O'.comap (algebraMap K' _)) (fun ⟨a, h⟩ => by
@@ -135,7 +135,7 @@ theorem exists_frame_with_integral_scaling (o : ImportedAssumptions) (hIntegrali
       | mul x y s t u v => rw [Derivation.leibniz]; exact add_mem (mul_mem s v) (mul_mem t u)) i)
     refine has_log_derivative_frame_of_fintype z (fun b i => _ * algebraMap K _ (z i)) N (fun i => ⟨hTLeft.tb.1.ne_zero i, fun _ =>
       (valuation_eq_one_iff_mem_and_inv_mem4 _ (hTLeft.tb.1.ne_zero i)).2 ⟨hν (hTRight i).1, hν (hTRight i).2.1⟩⟩) (fun b i => mul_mem (e2 b i) (hν (hTRight i).1)) (fun D₁ b => ?_) ?_
-    · simp only [((importedFacts k _).2.2 K).2 _ z D hTLeft.tb hTLeft.dual D₁ (τ _), mul_assoc, mul_apply, of_apply, Finset.mul_sum, Finset.sum_mul,
+    · simp only [((hDerivationCriteria k _).2.2 K).2 _ z D hTLeft.tb hTLeft.dual D₁ (τ _), mul_assoc, mul_apply, of_apply, Finset.mul_sum, Finset.sum_mul,
         mul_div_cancel₀ _ ((map_ne_zero (algebraMap K (AlgebraicClosure K))).2 (hTLeft.tb.1.ne_zero _))]
       exact Finset.sum_comm
     · rw [← map_pow]
@@ -158,7 +158,7 @@ theorem exists_frame_with_integral_scaling (o : ImportedAssumptions) (hIntegrali
       · exact (c1 x.1 x.2).2
       · exact O'.zero_mem
     · simpa [← hTower] using up (N b) (fun a => algebraMap K K' (τ a)) (fun _ : Unit => 1) (fun _ => y b) (fun D => by
-        obtain ⟨D₂, h⟩ := exists_derivation_over_algebraic (Q := Qbar) importedFacts D
+        obtain ⟨D₂, h⟩ := exists_derivation_over_algebraic (Q := Qbar) hDerivationCriteria D
         simpa [h] using (v2 b).2 D₂) D
     · have := v1 i
       rw [← map_pow] at this ⊢

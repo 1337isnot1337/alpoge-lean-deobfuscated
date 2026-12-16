@@ -43,7 +43,7 @@ theorem SizeAtMost2.abelianProd {s : Finset Λ} {f : Λ → MvPolynomial κ Alge
   | empty => exact ⟨by simp, by simp⟩
   | cons a s n ih => simpa only [Finset.prod_cons, Finset.card_cons, Nat.cast_add, Nat.cast_one, add_one_mul, add_comm] using SizeAtMost2.mul (h a) ih
 instance : Algebra.IsIntegral ℤ AlgebraicIntegers := ⟨fun x => (isIntegral_algHom_iff AlgebraicIntegers.subtype.toIntAlgHom Subtype.val_injective).1 x.2⟩
-theorem hValNe (h : ∀ o, IntegralRootBound B Q (ω o) (ω ∘ j)) (importedConstantZero : 0 ≤ B) (m : v ∈ paddedTensor ω) {n : Fin e → ℕ} {G : ℕ} (l : ∀ i, n i ≤ G)
+theorem hValNe (h : ∀ o, IntegralRootBound B Q (ω o) (ω ∘ j)) (hBNonneg : 0 ≤ B) (m : v ∈ paddedTensor ω) {n : Fin e → ℕ} {G : ℕ} (l : ∀ i, n i ≤ G)
     (a : v ∘ j = fun i => (n i : ℂ)) (s : SizeAtMost2 B' Q' f) : IsBoundedAlgebraic (B' + Q' * (B + Q * G + 1)) (evalAlgebraic v f) := by
   have z : ∀ {τ : Type} [Fintype τ] (u : τ → AlgebraicIntegers), evalAlgebraic (fun i => (u i : ℂ)) = AlgebraicIntegers.subtype.comp (eval u) := fun u =>
     ringHom_ext (by simp) fun i => (eval₂Hom_X' _ _ i).trans (congrArg AlgebraicIntegers.subtype (eval_X i)).symm

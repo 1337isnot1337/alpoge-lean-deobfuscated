@@ -69,7 +69,7 @@ theorem bounded_product_expansion_exists : BoundedProductExpansionReduction := b
     rintro ⟨x | x, j⟩ h
     · exact absurd ⟨x, rfl⟩ h
     · rfl
-  have hZBound : K.WittRepresentable Z (K.importedIteratedJumpAckermannBound _) (prodA K dep τ) y₀ (K.invLogPow 60) 100 1 :=
+  have hZBound : K.WittRepresentable Z (K.indexedBlockRow _) (prodA K dep τ) y₀ (K.invLogPow 60) 100 1 :=
     hBaseStage K hDerivAux.num Sum.inl Z _ _ _ _ _ _ hZProfile.1 Sum.inl_injective (fun _ => rfl)
       (fun _ _ => rfl) ha0 hy₀
   obtain ⟨U, h, hUProp, hU⟩ := replicate K hDerivAux.num Z (budget K dep τ) I₀ (I₁ ∪ I₂) (prodA K dep τ) y₀ hZProfile hBase.card.1

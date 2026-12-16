@@ -36,7 +36,7 @@ theorem exists_congruence_elt_of_activity {N u u₀ x'} (p : 0 < N) (h : C.IsCon
   have := sameValueAt_mul2 (congr_one_mul_comm (i N p)) (congr_refl2 (A := u₀ N))
   rw [one_mul, mul_assoc] at this
   exact ⟨γ, g, e, sameValueAt_trans (sameValueAt_symm (sameValueAt_mul2 c (q N p))) this⟩
-theorem le_mul_pow_of_div_sub_le {ρ m E n w B d s Y : ℝ} {a b : ℕ} (hRhoPos10 : 0 < ρ) (hEPos8 : 0 < E) (n0 : 0 ≤ n) (w0 : 0 ≤ w) (importedConstantZero : 0 ≤ B) (d0 : 0 ≤ d)
+theorem le_mul_pow_of_div_sub_le {ρ m E n w B d s Y : ℝ} {a b : ℕ} (hRhoPos10 : 0 < ρ) (hEPos8 : 0 < E) (n0 : 0 ≤ n) (w0 : 0 ≤ w) (hBNonneg : 0 ≤ B) (d0 : 0 ≤ d)
     (s0 : 0 ≤ s) (hTwoLeY : 2 ≤ Y) (h1 : E ≤ Y) (h2 : d ≤ Y) (h3 : s ≤ Y ^ a)
     (h : ρ * m / E - E * (ρ * (n * w)) ≤ 2 * d * s * (ρ * (n * B) + ρ * (n * w) * Y ^ b)) :
     m ≤ n * (w + B) * Y ^ (a + b + 4) := by
@@ -49,7 +49,7 @@ theorem le_mul_pow_of_div_sub_le {ρ m E n w B d s Y : ℝ} {a b : ℕ} (hRhoPos
   calc m ≤ Y * (n * (Y * Y ^ (a + b) * (w + B) + 2 * Y * Y ^ a * (B * Y ^ b + w * Y ^ b))) := by
         refine k.trans ?_
         gcongr
-        exacts [h1.trans (le_mul_of_one_le_right (by positivity) a1), le_add_of_nonneg_right importedConstantZero, le_mul_of_one_le_right importedConstantZero a2]
+        exacts [h1.trans (le_mul_of_one_le_right (by positivity) a1), le_add_of_nonneg_right hBNonneg, le_mul_of_one_le_right hBNonneg a2]
     _ = n * (w + B) * (Y ^ (a + b + 2) * 3) := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_left ((mul_le_mul_of_nonneg_left (show 3 ≤ Y ^ 2 by nlinarith) (by positivity)).trans_eq
         (by ring)) (by positivity)

@@ -121,7 +121,7 @@ def WeightedHolomorphicApproximation : Prop := ∀ (n : ℕ) (Z : PeriodRepresen
   (r : ℝ), Z.IsLocalSection U t → closedBall y₀ r ⊆ U → ∃ C : NNReal, ∀ (w : ComplexVec n × ℂ → ℝ) (g : ComplexVec n → ℂ),
     Z.isViscosityPshOnBranches w → isTestFunctionOn (ball y₀ r) g → ∃ h, Z.isHolomorphicOnBranches h ∧
       Z.hasUniformWeightedMassBound a (fun p => w p + Real.log (1 + normSq2 p.1)) h ∧ ∀ V u, Z.IsLocalSection V u →
-        mass2 V (fun ξ => Z.importedHeightGapProof a ξ * ‖{ζ | u ζ = t ζ}.indicator g ξ - h (ξ, u ξ)‖ ^ 2)
+        mass2 V (fun ξ => Z.scaledEvalPower a ξ * ‖{ζ | u ζ = t ζ}.indicator g ξ - h (ξ, u ξ)‖ ^ 2)
             (fun ξ => w (ξ, u ξ) + Real.log (1 + normSq2 ξ)) ≤
           C * mass2 (ball y₀ r) (fun ξ => normSq2 fun j => wirtingerDbar g ξ (restrictToVar j))
             (fun ξ => w (ξ, t ξ) + Real.log (1 + normSq2 ξ))

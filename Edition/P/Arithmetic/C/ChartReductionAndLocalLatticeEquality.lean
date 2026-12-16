@@ -95,9 +95,9 @@ theorem chart_reduction_of_separating_plane_chart (c : s.σ.Γ) {e' : Fin (gridD
     rw [← hx1, map_div₀]; rfl
   have hyL : chartY (fun i => algebraMap X.K X.L (w i)) = algebraMap X.K X.L (C.chartY3 c) := by
     rw [← hy1, map_div₀]; rfl
-  have hPlaneHeight := hG₀.importedPlaneHeightTheorem
+  have hPlaneHeight := hG₀.isPlaneModel
   rw [hxL, hyL] at hPlaneHeight
-  have hCurveHeight := (show IsSeparatingPlaneChart _ _ _ from C.localCharts c).importedPlaneHeightTheorem
+  have hCurveHeight := (show IsSeparatingPlaneChart _ _ _ from C.localCharts c).isPlaneModel
   rw [show chartX (fun i => algebraMap X.K X.L (evalLinearTriple e (la c) i)) = algebraMap X.K X.L (C.chartX3 c) from
       (map_div₀ _ _ _).symm,
     show chartY (fun i => algebraMap X.K X.L (evalLinearTriple e (la c) i)) = algebraMap X.K X.L (C.chartY3 c) from

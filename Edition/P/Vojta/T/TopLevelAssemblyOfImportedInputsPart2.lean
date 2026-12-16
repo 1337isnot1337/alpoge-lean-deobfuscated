@@ -67,7 +67,7 @@ theorem analytic_inputs_assembly (jump_iterate_property : UniformSelection.Split
     (fixed : WittConstruction.ApproxFixedPointExists) (polynomial_root_lifting : WittConstruction.PolynomialRootLifting) (clear : WittConstruction.HomogeneousClearing) (hUnramified : AuxiliaryTower.frameConstructionStatement)
     (witt_auxiliary_poly_exists_of_prime : ∀ (p : ℕ) [Fact p.Prime], UniformSelection.Approximation3.ChartTreeReductionBound p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p)) (choice : AuxiliaryTower.AuxiliaryTowerChoice)
     (height : QuotientHeightBoundOfLift) (wide : relationToWittVanishing) (sectionFamily_exists : liftedProductChainWeightBound) (algebra : productChainToMultipointVanishing)
-    (importedLogarithmicSpecialBound : liftedSpecializationHeightBound) (transferCert : latticeToResiduesAndSmallRows) (vanishingToRelation : vanishingToModularRelation)
+    (hLiftedHeight : liftedSpecializationHeightBound) (transferCert : latticeToResiduesAndSmallRows) (vanishingToRelation : vanishingToModularRelation)
     (hMergeInput2 : quantitativeWittMembershipBound) (decomposition2 : WeightedCopiesToRelationOfBounds) (merge : residueToUnitAdjustment) (jacobianMatrix : DegreeOneQuotientStep)
     (input : specializationToDegreeOneMembership) (diagonalStep : DegreeOneTransferOfAuxiliaryBounds) (hHenselStep : henselRootWeightStep) (trace : powerSumMembershipStep)
     (weights : powerSumPolynomialStep) (base : powerSumAuxiliaryStep) (three_step_transfer : auxiliaryWittTransferStep) (lifts : PeriodTransferOfLevelDownwardClosure)
@@ -82,7 +82,7 @@ theorem analytic_inputs_assembly (jump_iterate_property : UniformSelection.Split
   have wi := h₀.holds_above_succ_of_lift 0 fun _ h => wide _ _ h hc
   have hBaseLift := h₀.holds_above_succ_of_lift 0 fun _ h => sectionFamily_exists _ _ h
   have al := h₀.holds_above_succ_of_lift 1 fun _ h => algebra jump_iterate_property _ _ h (hBaseLift.at h₀ 1)
-  have sp := h₀.holds_above_succ_of_lift 0 fun _ h => importedLogarithmicSpecialBound _ _ h
+  have sp := h₀.holds_above_succ_of_lift 0 fun _ h => hLiftedHeight _ _ h
   have sh := h₀.holds_above_succ_of_lift 0 fun _ h => (transferCert lattice _ _ h).2
   have st := h₁.holds_above_jump_of_iterated_lift fun _ h => vanishingToRelation hIndependent2 _ _ h ((wi.next h₀).at h₁ 0) ((al.next h₀).at h₁ 0)
     ((sh.next h₀).at h₁ 0) ((sp.next h₀).at h₁ 0)

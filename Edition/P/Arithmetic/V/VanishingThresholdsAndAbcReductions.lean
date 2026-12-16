@@ -104,8 +104,8 @@ theorem integer_vanishing_of_reductions {D P : ℕ → ℕ} (hD : uniformDimensi
     PositivelyHomogeneous) :
     uniformIntegerVanishing (importedDerivativeConstant D P) := h₃ _ (h₂ _ (h₁ D P hD hP))
 
-def vanishingToEffectiveUniformAbc : Prop := ∀ (importedBlockSize : ℕ → ℕ) (cF : ℕ → ℕ →
-    ℕ), Computable importedBlockSize → Computable₂ cF → numberFieldVanishingReduction importedBlockSize →
+def vanishingToEffectiveUniformAbc : Prop := ∀ (fieldSizeBound : ℕ → ℕ) (cF : ℕ → ℕ →
+    ℕ), Computable fieldSizeBound → Computable₂ cF → numberFieldVanishingReduction fieldSizeBound →
     IntegralTupleConstruction cF →
   nullMembershipStatement → HeightBoundReduction → ComputableAuxiliaryCertificates → computableIntegerVanishing →
       StatementData.EffectiveUniformAbc

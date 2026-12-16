@@ -200,7 +200,7 @@ theorem good_prime_data_and_card_bound {c' : ℕ} (hc' : 1 ≤ c') (hc : 2000 * 
         g.β / sc.T ^ 2 ≤ frame4.betaScale2 * ((frame4.a (none, frame4.τ) m μ : ℝ) - frame4.a (some (.inr frame4.j), frame4.τ) m μ) ∧
         frame4.betaScale2 * ((frame4.a (none, frame4.τ) m μ : ℝ) - frame4.a (some (.inr frame4.j), frame4.τ) m μ) ≤ μ := by
     intro m μ hNonzero
-    obtain ⟨h1, h2⟩ := frame4.importedHeightGapProof m μ hNonzero
+    obtain ⟨h1, h2⟩ := frame4.scaledGapBounds m μ hNonzero
     have hμ : μ < g.β * sc.T + 1 := by
       by_cases ha : frame4.a (none, frame4.τ) m μ = 0
       · have hb : frame4.a (some (.inr frame4.j), frame4.τ) m μ ≠ 0 := by

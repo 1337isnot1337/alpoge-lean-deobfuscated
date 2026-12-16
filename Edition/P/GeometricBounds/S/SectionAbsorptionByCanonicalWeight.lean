@@ -42,7 +42,7 @@ private lemma polydisc_subset_ball_two_mul {basePoint32 c : ComplexVec n} {ρ : 
     _ < ρ i + r := add_lt_add h1 h2
     _ ≤ 2 * r := by linarith [hρ i]
 
-private lemma injective_of_discriminant_ne_zero {y : ComplexVec d} (h : importedHeightGapProof y ≠ 0) : Function.Injective y := by
+private lemma injective_of_discriminant_ne_zero {y : ComplexVec d} (h : pairwiseDiffProduct y ≠ 0) : Function.Injective y := by
   intro i j hij
   by_contra hNonzero
   apply h

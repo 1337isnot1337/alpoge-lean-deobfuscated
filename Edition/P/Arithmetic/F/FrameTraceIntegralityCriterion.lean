@@ -26,7 +26,7 @@ private theorem IntegralPlaneModel.aeval_mem_of_degree_bound (h : η.IntegralPla
   h.mem_of_mem_local_integral_closure (aeval_mem_order_ring hQ)
 
 private theorem IntegralPlaneModel.plane_coeffs_valuation_le_one (h : η.IntegralPlaneModel l W y G) (j : ℕ) : HasIntegralCoeffs l (G.coeff j) := by
-  have hP := h.importedPlaneHeightTheorem
+  have hP := h.isPlaneModel
   have hlt : (G - X ^ G.natDegree).natDegree < η.degree3 := by
     rw [Frame.degree3, ← hP.natDegree_eq]
     by_cases h0 : G - X ^ G.natDegree = 0
@@ -47,7 +47,7 @@ private theorem IntegralPlaneModel.plane_coeffs_valuation_le_one (h : η.Integra
 
 theorem IntegralPlaneModel.mem_of_trace_coeffs_integral (h : η.IntegralPlaneModel l W y G) {u : K} (hu : η.IsIntegralOverParameter u)
     (ht : ∀ j, j < η.degree3 → HasIntegralCoeffs l (η.tracePoly (u * y ^ j))) : u ∈ η.localIntegralClosure l := by
-  have hP := h.importedPlaneHeightTheorem
+  have hP := h.isPlaneModel
   have hy : η.IsIntegralOverParameter y := integral_of_mem_order_ring h.y_mem_parameterClosure
   refine h.mem_local_integral_closure hu ?_
   obtain ⟨pb, hgen, hdim⟩ := hP.exists_power_basis

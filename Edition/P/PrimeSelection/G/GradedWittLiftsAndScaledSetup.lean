@@ -133,7 +133,7 @@ def gaussianMassConstant {ι : Type} [Fintype ι] (dep : ι → ℕ) (n : ℕ) (
 structure TranscendenceBasisAlgSize (b n : ℕ) (a e σ : ℝ) : Prop where
   blocks : 1 ≤ b
   order : 1 ≤ n
-  importedHeightGapProof : 0 < e ∧ e ≤ 1 / 4
+  eBounds : 0 < e ∧ e ≤ 1 / 4
   tail : 3 ≤ a ∧ 6 * (b : ℝ) ≤ Real.exp ((a - 1) ^ 2 / 4)
   hLogLarge : 320 * (b : ℝ) ^ 3 * n * a / e ^ 2 ≤ σ
 

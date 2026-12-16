@@ -6,9 +6,9 @@ are linearly independent.
 
 By the Gram identity, the squared norms of these products sum to
 (n + 1)! * normSq2 y * blockMinGram vectorFamily. Summing the individual bounds
-therefore bounds normSq2 y times the Gram determinant by a multiple of
-‖z‖² * normSq2 v. For the reverse bound, apply Cauchy–Schwarz to each weighted
-sum v i * z and add the resulting squared norm estimates over i.
+bounds normSq2 y times the Gram determinant by a multiple of ‖z‖² * normSq2 v.
+Since v 0 = 1, the zeroth pairing is z. Cauchy–Schwarz on each pairing gives
+the reverse bound. The last lemma extends row representations to their span.
 -/
 
 import P.Hyperbolicity.H.HyperbolicProofDependencyChain

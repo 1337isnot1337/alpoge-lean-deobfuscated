@@ -85,7 +85,7 @@ structure FrameImplications : Prop where
   energyInvariance : FormLaws → AnalyticArcThroughPoint → DerivativeOfSpecialization → EnergySubstitutionInvariance
   coefficientMinorBound : FormLaws → SmoothHypersurfaces2.GramDeterminantEstimates → AnalyticArcThroughPoint → DerivativeOfSpecialization → EnergyCoefficientMinorBound
   derivativeGrowth : SmoothHypersurfaces2.PolynomialRadiusDerivationFlow → DerivativeOfSpecialization → DiskBoundFromMetric → NormalizedDerivativeGrowthBound
-  importedSetup : FormLaws → SmoothHypersurfaces2.GramDeterminantEstimates → NormalizedDerivativeGrowthBound → ChartEnergyDeterminantBound
+  chartEnergyBound : FormLaws → SmoothHypersurfaces2.GramDeterminantEstimates → NormalizedDerivativeGrowthBound → ChartEnergyDeterminantBound
   core : FormLaws → EliminationExists → SmoothHypersurfaces2.DerivationCriteria → SmoothHypersurfaces2.ExistsDerivationStableFiniteModel → EnergyConditionOfTransversality → EnergySubstitutionInvariance → EnergyCoefficientMinorBound → ChartEnergyDeterminantBound → SmoothHypersurfaces2.FiniteLogDerivationChartCover →
     SimultaneousValuationBound → Core
   coefficientDerivativeMatrix : FormLaws → EliminationExists → SmoothHypersurfaces2.DerivationCriteria → Core → RelativeDerivativeDeterminantBounds
@@ -154,7 +154,7 @@ theorem uniform_frame_exists (f : SmoothHypersurfaces2.FrameImplications) (x : S
   have hLiftCriterion := m.liftCriterion k.linearSubst4 f.lift
   have sl := m.action3 k.linearSubst4
   have co := m.core k el f.latticeInput f.bounded_images_form_sublattice (m.positive f.gramEstimates liftStep) (m.energyInvariance k (m.radiusFlowReduction f.flow) liftStep)
-    (m.coefficientMinorBound k f.gramEstimates (m.radiusFlowReduction f.flow) liftStep) (m.importedSetup k f.gramEstimates (m.derivativeGrowth f.flow liftStep (m.diskBound2 diskBound3)))
+    (m.coefficientMinorBound k f.gramEstimates (m.radiusFlowReduction f.flow) liftStep) (m.chartEnergyBound k f.gramEstimates (m.derivativeGrowth f.flow liftStep (m.diskBound2 diskBound3)))
     x.preservingFields diskBound
   m.integral_log_tensor_expansion k f.latticeInput sl (m.base k f.latticeInput hLiftCriterion sl) (f.radiusInput (f.desc f.latticeInput)) x.valuationResult
     (m.coefficientDerivativeMatrix k el f.latticeInput co) (m.partialDiagonalSum k el (m.leftInput k) hLiftCriterion sl x.first_component)

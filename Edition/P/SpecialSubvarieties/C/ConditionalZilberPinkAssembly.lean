@@ -24,6 +24,6 @@ theorem cusp_of_orders_11223 : ThetaModularProducts := ThetaModularProducts.thet
 theorem thetaZerosAsModularZeros_proved : ThetaZerosAsModularZeros := ThetaZerosAsModularZeros.thetaZerosAsModularZeros_proved act2 (coeff_norm_holds ⟨⟩) (aux_index_holds ⟨⟩) (derived_analytic_input ⟨⟩) (lambda_bounds_hold ⟨⟩) (analytic_uniformization_conjugation ⟨⟩)
 theorem reduction_main : Quantitative2 := FrameReduction.quantitative_of_components (commonModelFieldGenerator.hControl5 (scheme_setting_applied ⟨⟩)) cusp_of_orders_11223 thetaZerosAsModularZeros_proved GaloisEquivThetaRatios.norm2
 theorem real_ceiling_bound : ArithmeticSubgroupGivesDatum := NormalizerConjugation.published_result (coeff_norm_holds ⟨⟩) act2 (ConjugateCongruenceIntegrality.published_result (coeff_norm_holds ⟨⟩) (isometry_congruent_identity_mod_four ⟨⟩))
-theorem importedMixedShimuraZilberPink : ZilberPink2 := ⟨reduction_main, real_ceiling_bound⟩
+theorem siegel_zilber_pink : ZilberPink2 := ⟨reduction_main, real_ceiling_bound⟩
 
 end Siegel4.AlgIndependence

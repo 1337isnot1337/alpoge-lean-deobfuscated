@@ -42,23 +42,23 @@ namespace EmbeddedSequenceData
 variable {k : Type u} [Field k] [CharZero k] {Y : Scheme.{u}} [AlgebraicGeometry.IsAffine Y]
   {hDimY : Y ⟶ Spec (CommRingCat.of k)} [AlgebraicGeometry.LocallyOfFiniteType hDimY]
 
-def AvoidsCenters (S : EmbeddedSequenceData k Y hDimY) : ∀ (i : ℕ), ↥(S.importedProjectiveLevelBound i) → Prop
+def AvoidsCenters (S : EmbeddedSequenceData k Y hDimY) : ∀ (i : ℕ), ↥(S.stageScheme i) → Prop
   | 0 => fun _ => True
   | (i + 1) => fun x =>
-      (S.stepMap3 i).base x ∉ ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)) ∧
+      (S.stepMap3 i).base x ∉ ((S.centerAt2 i).support : Set ↥(S.stageScheme i)) ∧
         AvoidsCenters S i ((S.stepMap3 i).base x)
 
-@[simp] theorem avoids_centers_zero (S : EmbeddedSequenceData k Y hDimY) (x : ↥(S.importedProjectiveLevelBound 0)) : S.AvoidsCenters 0 x := trivial
+@[simp] theorem avoids_centers_zero (S : EmbeddedSequenceData k Y hDimY) (x : ↥(S.stageScheme 0)) : S.AvoidsCenters 0 x := trivial
 
-@[simp] theorem avoids_centers_succ_iff (S : EmbeddedSequenceData k Y hDimY) (i : ℕ) (x : ↥(S.importedProjectiveLevelBound (i + 1))) :
+@[simp] theorem avoids_centers_succ_iff (S : EmbeddedSequenceData k Y hDimY) (i : ℕ) (x : ↥(S.stageScheme (i + 1))) :
     S.AvoidsCenters (i + 1) x ↔
-      ((S.stepMap3 i).base x ∉ ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)) ∧
+      ((S.stepMap3 i).base x ∉ ((S.centerAt2 i).support : Set ↥(S.stageScheme i)) ∧
         S.AvoidsCenters i ((S.stepMap3 i).base x)) :=
   Iff.rfl
 
 private theorem generic_avoids_centers_induction [AlgebraicGeometry.IsReduced Y]
     (S : EmbeddedSequenceData k Y hDimY)
-    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound j)) :
+    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.stageScheme j)) :
     ∀ (i : ℕ), i ≤ S.length3 → ∀ C : Set ↥(S.strictSubscheme i),
       C ∈ irreducibleComponents ↥(S.strictSubscheme i) →
       ∀ ξ : ↥(S.strictSubscheme i), IsGenericPoint ξ C →
@@ -85,16 +85,16 @@ private theorem generic_avoids_centers_induction [AlgebraicGeometry.IsReduced Y]
       exact ih (Nat.le_of_succ_le hi) C' hC' _ hClosureEq3
 
 theorem strict_generic_avoids_centers [AlgebraicGeometry.IsReduced Y] (S : EmbeddedSequenceData k Y hDimY)
-    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound j)) (i : ℕ) (hi : i ≤ S.length3)
+    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.stageScheme j)) (i : ℕ) (hi : i ≤ S.length3)
     (C : Set ↥(S.strictSubscheme i)) (hC : C ∈ irreducibleComponents ↥(S.strictSubscheme i))
     (ξ : ↥(S.strictSubscheme i)) (hξ : IsGenericPoint ξ C) :
     S.AvoidsCenters i ((S.strictInclusion i).base ξ) :=
   generic_avoids_centers_induction S hN i hi C hC ξ hξ
 
 theorem open_immersion_step_off_center (S : EmbeddedSequenceData k Y hDimY) (i : ℕ) (hi : i < S.length3)
-    (U : (S.importedProjectiveLevelBound (i + 1)).Opens)
-    (hU : (U : Set ↥(S.importedProjectiveLevelBound (i + 1))) ⊆
-      ⇑(S.stepMap3 i).base ⁻¹' ((S.centerComplement i : (S.importedProjectiveLevelBound i).Opens) : Set ↥(S.importedProjectiveLevelBound i))) :
+    (U : (S.stageScheme (i + 1)).Opens)
+    (hU : (U : Set ↥(S.stageScheme (i + 1))) ⊆
+      ⇑(S.stepMap3 i).base ⁻¹' ((S.centerComplement i : (S.stageScheme i).Opens) : Set ↥(S.stageScheme i))) :
     AlgebraicGeometry.IsOpenImmersion (U.ι ≫ S.stepMap3 i) := by
   have : CategoryTheory.IsIso (S.stepMap3 i ∣_ S.centerComplement i) :=
     S.is_iso_step_on_center_complement i hi
@@ -102,7 +102,7 @@ theorem open_immersion_step_off_center (S : EmbeddedSequenceData k Y hDimY) (i :
   have hle : U ≤ (TopologicalSpace.Opens.map (S.stepMap3 i).base).obj (S.centerComplement i) := by
     intro x hx
     exact hU hx
-  have key : (S.importedProjectiveLevelBound (i + 1)).homOfLE hle ≫
+  have key : (S.stageScheme (i + 1)).homOfLE hle ≫
       ((S.stepMap3 i ∣_ S.centerComplement i) ≫ (S.centerComplement i).ι) = U.ι ≫ S.stepMap3 i := by
     rw [AlgebraicGeometry.morphismRestrict_ι, ← CategoryTheory.Category.assoc,
       AlgebraicGeometry.Scheme.homOfLE_ι]
@@ -112,7 +112,7 @@ theorem open_immersion_step_off_center (S : EmbeddedSequenceData k Y hDimY) (i :
 theorem step_mem_image_of_generic_map (S : EmbeddedSequenceData k Y hDimY) (i : ℕ)
     (C : Set ↥(S.strictSubscheme (i + 1))) (η : ↥(S.strictSubscheme (i + 1))) (hη : IsGenericPoint η C)
     (C' : Set ↥(S.strictSubscheme i)) (hClosureEq3 : IsGenericPoint ((S.strictStep i).base η) C')
-    (x : ↥(S.importedProjectiveLevelBound (i + 1))) (hx : x ∈ ⇑(S.strictInclusion (i + 1)).base '' C) :
+    (x : ↥(S.stageScheme (i + 1))) (hx : x ∈ ⇑(S.strictInclusion (i + 1)).base '' C) :
     (S.stepMap3 i).base x ∈ ⇑(S.strictInclusion i).base '' C' := by
   obtain ⟨c, hc, rfl⟩ := hx
   have hcont : Continuous ⇑(S.strictStep i).base := (S.strictStep i).base.hom.continuous
@@ -155,8 +155,8 @@ private theorem mem_image_of_step_mem_off_center [AlgebraicGeometry.IsReduced Y]
     (S : EmbeddedSequenceData k Y hDimY) (i : ℕ) (hi : i < S.length3)
     (C : Set ↥(S.strictSubscheme (i + 1))) (η : ↥(S.strictSubscheme (i + 1))) (hη : IsGenericPoint η C)
     (C' : Set ↥(S.strictSubscheme i)) (hClosureEq3 : IsGenericPoint ((S.strictStep i).base η) C')
-    (x : ↥(S.importedProjectiveLevelBound (i + 1)))
-    (hx : (S.stepMap3 i).base x ∉ ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)))
+    (x : ↥(S.stageScheme (i + 1)))
+    (hx : (S.stepMap3 i).base x ∉ ((S.centerAt2 i).support : Set ↥(S.stageScheme i)))
     (hmem : (S.stepMap3 i).base x ∈ ⇑(S.strictInclusion i).base '' C') :
     x ∈ ⇑(S.strictInclusion (i + 1)).base '' C := by
   have hGenericIncl : IsGenericPoint ((S.strictInclusion (i + 1)).base η) (⇑(S.strictInclusion (i + 1)).base '' C) :=
@@ -164,9 +164,9 @@ private theorem mem_image_of_step_mem_off_center [AlgebraicGeometry.IsReduced Y]
   have hImageGenericPoint : IsGenericPoint ((S.strictInclusion i).base ((S.strictStep i).base η))
       (⇑(S.strictInclusion i).base '' C') :=
     SchemeGeometry.generic_point_image_closed_embedding (S.strict_inclusion_closed_embedding i) hClosureEq3
-  have hClosureIncl : closure ({(S.strictInclusion (i + 1)).base η} : Set ↥(S.importedProjectiveLevelBound (i + 1)))
+  have hClosureIncl : closure ({(S.strictInclusion (i + 1)).base η} : Set ↥(S.stageScheme (i + 1)))
       = ⇑(S.strictInclusion (i + 1)).base '' C := hGenericIncl
-  have hClosureInclStep : closure ({(S.strictInclusion i).base ((S.strictStep i).base η)} : Set ↥(S.importedProjectiveLevelBound i))
+  have hClosureInclStep : closure ({(S.strictInclusion i).base ((S.strictStep i).base η)} : Set ↥(S.stageScheme i))
       = ⇑(S.strictInclusion i).base '' C' := hImageGenericPoint
   have key : (S.strictInclusion i).base ((S.strictStep i).base η)
       = (S.stepMap3 i).base ((S.strictInclusion (i + 1)).base η) := by
@@ -175,19 +175,19 @@ private theorem mem_image_of_step_mem_off_center [AlgebraicGeometry.IsReduced Y]
       rw [S.strictStep_comm i]
     simpa using h
   have hxClosure : (S.stepMap3 i).base x ∈
-      closure ({(S.stepMap3 i).base ((S.strictInclusion (i + 1)).base η)} : Set ↥(S.importedProjectiveLevelBound i)) := by
+      closure ({(S.stepMap3 i).base ((S.strictInclusion (i + 1)).base η)} : Set ↥(S.stageScheme i)) := by
     rw [← key, hClosureInclStep]
     exact hmem
   have hy₀ : (S.stepMap3 i).base ((S.strictInclusion (i + 1)).base η) ∉
-      ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)) := by
+      ((S.centerAt2 i).support : Set ↥(S.stageScheme i)) := by
     intro hMem
     exact hx (closure_minimal (Set.singleton_subset_iff.mpr hMem)
       ((S.centerAt2 i).support).2 hxClosure)
-  obtain ⟨V, hVEq⟩ : ∃ V : (S.importedProjectiveLevelBound (i + 1)).Opens,
+  obtain ⟨V, hVEq⟩ : ∃ V : (S.stageScheme (i + 1)).Opens,
       V = (TopologicalSpace.Opens.map (S.stepMap3 i).base).obj (S.centerComplement i) := ⟨_, rfl⟩
-  have hVSubset : (V : Set ↥(S.importedProjectiveLevelBound (i + 1))) ⊆
+  have hVSubset : (V : Set ↥(S.stageScheme (i + 1))) ⊆
       ⇑(S.stepMap3 i).base ⁻¹'
-        ((S.centerComplement i : (S.importedProjectiveLevelBound i).Opens) : Set ↥(S.importedProjectiveLevelBound i)) := by
+        ((S.centerComplement i : (S.stageScheme i).Opens) : Set ↥(S.stageScheme i)) := by
     rw [hVEq]
     intro y hy
     exact hy
@@ -206,11 +206,11 @@ private theorem mem_image_of_step_mem_off_center [AlgebraicGeometry.IsReduced Y]
 
 theorem step_mem_image_iff_off_center [AlgebraicGeometry.IsReduced Y]
     (S : EmbeddedSequenceData k Y hDimY)
-    (hNoetherian9 : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound j)) (i : ℕ) (hi : i < S.length3)
+    (hNoetherian9 : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.stageScheme j)) (i : ℕ) (hi : i < S.length3)
     (C : Set ↥(S.strictSubscheme (i + 1))) (η : ↥(S.strictSubscheme (i + 1))) (hη : IsGenericPoint η C)
     (C' : Set ↥(S.strictSubscheme i)) (hClosureEq3 : IsGenericPoint ((S.strictStep i).base η) C')
-    (x : ↥(S.importedProjectiveLevelBound (i + 1)))
-    (hx : (S.stepMap3 i).base x ∉ ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i))) :
+    (x : ↥(S.stageScheme (i + 1)))
+    (hx : (S.stepMap3 i).base x ∉ ((S.centerAt2 i).support : Set ↥(S.stageScheme i))) :
     ((S.stepMap3 i).base x ∈ ⇑(S.strictInclusion i).base '' C') ↔ (x ∈ ⇑(S.strictInclusion (i + 1)).base '' C) := by
   constructor
   · intro hmem
@@ -310,7 +310,7 @@ variable {k : Type u} [Field k] [CharZero k] {Y : Scheme.{u}} [AlgebraicGeometry
 omit [AlgebraicGeometry.QuasiCompact hDimY] in
 theorem embedded_models_noetherian (D : EmbeddingDatum k Y hDimY) (A : PrincipalizationAlgorithm.{u}) :
     ∀ i ≤ (D.toEmbeddedData A).length3,
-      AlgebraicGeometry.IsNoetherian ((D.toEmbeddedData A).importedProjectiveLevelBound i) :=
+      AlgebraicGeometry.IsNoetherian ((D.toEmbeddedData A).stageScheme i) :=
   fun i hi => (D.toEmbeddedData A).isNoetherian_level i hi
 
 private theorem boundary_meets_center_induction (D : EmbeddingDatum k Y hDimY)
@@ -318,7 +318,7 @@ private theorem boundary_meets_center_induction (D : EmbeddingDatum k Y hDimY)
     ∀ (i : ℕ), i ≤ (D.toEmbeddedData A).length3 →
       ∀ E : ((embeddingPrincipalization k Y hDimY D A).obj2 i).IdealSheafData,
         E ∈ (embeddingPrincipalization k Y hDimY D A).boundary i →
-        ∀ x : ↥((D.toEmbeddedData A).importedProjectiveLevelBound i),
+        ∀ x : ↥((D.toEmbeddedData A).stageScheme i),
           x ∈ (E.support : Set ↥((embeddingPrincipalization k Y hDimY D A).obj2 i)) →
           ¬ (D.toEmbeddedData A).AvoidsCenters i x := by
   intro i
@@ -358,7 +358,7 @@ theorem boundary_point_not_avoiding_centers (D : EmbeddingDatum k Y hDimY) (A : 
     (i : ℕ) (hi : i ≤ (D.toEmbeddedData A).length3)
     (E : ((embeddingPrincipalization k Y hDimY D A).obj2 i).IdealSheafData)
     (hE : E ∈ (embeddingPrincipalization k Y hDimY D A).boundary i)
-    (x : ↥((D.toEmbeddedData A).importedProjectiveLevelBound i))
+    (x : ↥((D.toEmbeddedData A).stageScheme i))
     (hx : x ∈ (E.support : Set ↥((embeddingPrincipalization k Y hDimY D A).obj2 i))) :
     ¬ (D.toEmbeddedData A).AvoidsCenters i x :=
   boundary_meets_center_induction D A i hi E hE x hx
@@ -415,7 +415,7 @@ theorem initial_ideal_eq_vanishing_ideal [AlgebraicGeometry.IsReduced Y]
     (embeddingPrincipalization k Y hDimY D A).ideal 0 =
       Scheme.IdealSheafData.vanishingIdeal
         (⟨Set.range ⇑((D.toEmbeddedData A).strictInclusion 0).base, hClosed4⟩ :
-          TopologicalSpace.Closeds ↥((D.toEmbeddedData A).importedProjectiveLevelBound 0)) := by
+          TopologicalSpace.Closeds ↥((D.toEmbeddedData A).stageScheme 0)) := by
   have hB : (D.toEmbeddedData A).strictIdeal 0
       = AlgebraicGeometry.Scheme.Hom.ker
           (D.emb ≫ (embeddingPrincipalization k Y hDimY D A).isoZero.inv) :=
@@ -426,7 +426,7 @@ theorem initial_ideal_eq_vanishing_ideal [AlgebraicGeometry.IsReduced Y]
     rw [ControlledBlowupSequence.boundary5, SchemeGeometry.BlowupSequence2.stage_map_zero]
     exact comap_ker_iso_hom D.emb (embeddingPrincipalization k Y hDimY D A).isoZero
   have hsupp : (⟨Set.range ⇑((D.toEmbeddedData A).strictInclusion 0).base, hClosed4⟩ :
-      TopologicalSpace.Closeds ↥((D.toEmbeddedData A).importedProjectiveLevelBound 0))
+      TopologicalSpace.Closeds ↥((D.toEmbeddedData A).stageScheme 0))
       = ((D.toEmbeddedData A).strictIdeal 0).support :=
     TopologicalSpace.Closeds.ext
       (Scheme.IdealSheafData.range_subschemeι ((D.toEmbeddedData A).strictIdeal 0))
@@ -435,7 +435,7 @@ theorem initial_ideal_eq_vanishing_ideal [AlgebraicGeometry.IsReduced Y]
       (D.emb ≫ (embeddingPrincipalization k Y hDimY D A).isoZero.inv) hB
   have key : Scheme.IdealSheafData.vanishingIdeal
       (⟨Set.range ⇑((D.toEmbeddedData A).strictInclusion 0).base, hClosed4⟩ :
-        TopologicalSpace.Closeds ↥((D.toEmbeddedData A).importedProjectiveLevelBound 0))
+        TopologicalSpace.Closeds ↥((D.toEmbeddedData A).stageScheme 0))
       = (D.toEmbeddedData A).strictIdeal 0 := by
     rw [hsupp, Scheme.IdealSheafData.vanishingIdeal_support]
     exact hRadical8
@@ -448,7 +448,7 @@ def GenericComponentIdealOrderOne (D : EmbeddingDatum k Y hDimY) (A : Principali
     IdealsAgreeNear ((embeddingPrincipalization k Y hDimY D A).ideal i)
         (Scheme.IdealSheafData.vanishingIdeal
           (⟨⇑((D.toEmbeddedData A).strictInclusion i).base '' C, hC⟩ :
-            TopologicalSpace.Closeds ↥((D.toEmbeddedData A).importedProjectiveLevelBound i)))
+            TopologicalSpace.Closeds ↥((D.toEmbeddedData A).stageScheme i)))
         (((D.toEmbeddedData A).strictInclusion i).base ξ) ∧
       orderAt ((embeddingPrincipalization k Y hDimY D A).ideal i)
         (((D.toEmbeddedData A).strictInclusion i).base ξ) = 1
@@ -506,7 +506,7 @@ private theorem initial_ambient_stalk_not_field {k : Type u} [Field k] [CharZero
     {hDimY : Y ⟶ Spec (CommRingCat.of k)} [AlgebraicGeometry.LocallyOfFiniteType hDimY]
     [AlgebraicGeometry.QuasiCompact hDimY] (D : EmbeddingDatum k Y hDimY) (A : PrincipalizationAlgorithm.{u})
     (ξ : ↥((D.toEmbeddedData A).strictSubscheme 0)) :
-    ¬ IsField ↑(((D.toEmbeddedData A).importedProjectiveLevelBound 0).presheaf.stalk
+    ¬ IsField ↑(((D.toEmbeddedData A).stageScheme 0).presheaf.stalk
       (((D.toEmbeddedData A).strictInclusion 0).base ξ)) := by
   intro hField
   have hB : (D.toEmbeddedData A).strictIdeal 0
@@ -519,7 +519,7 @@ private theorem initial_ambient_stalk_not_field {k : Type u} [Field k] [CharZero
           (D.emb ≫ (embeddingPrincipalization k Y hDimY D A).isoZero.inv) :=
     comap_ker_iso_hom D.emb (embeddingPrincipalization k Y hDimY D A).isoZero
   have hXiSupport : ((D.toEmbeddedData A).strictInclusion 0).base ξ ∈
-      ((((D.toEmbeddedData A).strictIdeal 0).support) : Set ↥((D.toEmbeddedData A).importedProjectiveLevelBound 0)) := by
+      ((((D.toEmbeddedData A).strictIdeal 0).support) : Set ↥((D.toEmbeddedData A).stageScheme 0)) := by
     rw [← Scheme.IdealSheafData.range_subschemeι ((D.toEmbeddedData A).strictIdeal 0)]
     exact ⟨ξ, rfl⟩
   have hz : (embeddingPrincipalization k Y hDimY D A).isoZero.hom.base
@@ -555,7 +555,7 @@ private theorem generic_component_order_one_zero {k : Type u} [Field k] [CharZer
   have hClosedImm := (D.toEmbeddedData A).strict_inclusion_closed_embedding 0
   have hRangeClosed : IsClosed (Set.range ⇑((D.toEmbeddedData A).strictInclusion 0).base) := hClosedImm.isClosed_range
   have hClosedAux := initial_ideal_eq_vanishing_ideal D A hRangeClosed
-  set otherComps : Set ↥((D.toEmbeddedData A).importedProjectiveLevelBound 0) :=
+  set otherComps : Set ↥((D.toEmbeddedData A).stageScheme 0) :=
     ⋃ C'' ∈ (irreducibleComponents ↥((D.toEmbeddedData A).strictSubscheme 0) \ {C}),
       ⇑((D.toEmbeddedData A).strictInclusion 0).base '' C'' with hSetEq
   have hfin : (irreducibleComponents ↥((D.toEmbeddedData A).strictSubscheme 0) \ {C}).Finite :=
@@ -633,7 +633,7 @@ private theorem generic_component_order_one_succ {k : Type u} [Field k] [CharZer
       (isClosed_of_mem_irreducibleComponents C' hCPrimeMem)
   obtain ⟨hAgreeNear, hValEq⟩ := ih C' hCPrimeMem _ hClosureEq3 hImageClosed
   obtain ⟨V, hxV, hEqNear⟩ := (ideals_agree_near_iff _ _ _).mp hAgreeNear
-  obtain ⟨V', hV'⟩ : ∃ V' : ((D.toEmbeddedData A).importedProjectiveLevelBound i).Opens, V' = V := ⟨V, rfl⟩
+  obtain ⟨V', hV'⟩ : ∃ V' : ((D.toEmbeddedData A).stageScheme i).Opens, V' = V := ⟨V, rfl⟩
   have hEtaImage : ((D.toEmbeddedData A).strictInclusion i).base (((D.toEmbeddedData A).strictStep i).base η)
       = ((D.toEmbeddedData A).stepMap3 i).base (((D.toEmbeddedData A).strictInclusion (i + 1)).base η) := by
     have h : ((D.toEmbeddedData A).strictStep i ≫ (D.toEmbeddedData A).strictInclusion i).base η
@@ -648,21 +648,21 @@ private theorem generic_component_order_one_succ {k : Type u} [Field k] [CharZer
   have hComapEq : ((embeddingPrincipalization k Y hDimY D A).ideal i).comap V'.ι
       = (Scheme.IdealSheafData.vanishingIdeal
           (⟨⇑((D.toEmbeddedData A).strictInclusion i).base '' C', hImageClosed⟩ :
-            TopologicalSpace.Closeds ↥((D.toEmbeddedData A).importedProjectiveLevelBound i))).comap V'.ι := by
+            TopologicalSpace.Closeds ↥((D.toEmbeddedData A).stageScheme i))).comap V'.ι := by
     rw [hV']; exact hEqNear
-  obtain ⟨U, hUSpec⟩ : ∃ U : ((D.toEmbeddedData A).importedProjectiveLevelBound (i + 1)).Opens,
+  obtain ⟨U, hUSpec⟩ : ∃ U : ((D.toEmbeddedData A).stageScheme (i + 1)).Opens,
       U = (TopologicalSpace.Opens.map ((D.toEmbeddedData A).stepMap3 i).base).obj
         (V' ⊓ (D.toEmbeddedData A).centerComplement i) := ⟨_, rfl⟩
-  have hUSubset : (U : Set ↥((D.toEmbeddedData A).importedProjectiveLevelBound (i + 1))) ⊆
+  have hUSubset : (U : Set ↥((D.toEmbeddedData A).stageScheme (i + 1))) ⊆
       ⇑((D.toEmbeddedData A).stepMap3 i).base ⁻¹'
-        (((D.toEmbeddedData A).centerComplement i : ((D.toEmbeddedData A).importedProjectiveLevelBound i).Opens) :
-          Set ↥((D.toEmbeddedData A).importedProjectiveLevelBound i)) := by
+        (((D.toEmbeddedData A).centerComplement i : ((D.toEmbeddedData A).stageScheme i).Opens) :
+          Set ↥((D.toEmbeddedData A).stageScheme i)) := by
     rw [hUSpec]
     intro y hy
     exact hy.2
   have hNotMem : ∀ y : ↥U, ((D.toEmbeddedData A).stepMap3 i).base (U.ι.base y) ∉
       (((D.toEmbeddedData A).centerAt2 i).support :
-        Set ↥((D.toEmbeddedData A).importedProjectiveLevelBound i)) := by
+        Set ↥((D.toEmbeddedData A).stageScheme i)) := by
     intro y
     exact hUSubset y.2
   have hxU : ((D.toEmbeddedData A).strictInclusion (i + 1)).base η ∈ U := by
@@ -697,18 +697,18 @@ private theorem generic_component_order_one_succ {k : Type u} [Field k] [CharZer
         (U.ι ≫ (D.toEmbeddedData A).stepMap3 i)
       = (Scheme.IdealSheafData.vanishingIdeal
           (⟨⇑((D.toEmbeddedData A).strictInclusion i).base '' C', hImageClosed⟩ :
-            TopologicalSpace.Closeds ↥((D.toEmbeddedData A).importedProjectiveLevelBound i))).comap
+            TopologicalSpace.Closeds ↥((D.toEmbeddedData A).stageScheme i))).comap
           (U.ι ≫ (D.toEmbeddedData A).stepMap3 i) :=
     AlgebraicGeometry.Scheme.IdealSheafData.comap_eq_of_eq_on_open
       ((D.toEmbeddedData A).stepMap3 i) V' U hle _ _ hComapEq
   have hLHS : (Scheme.IdealSheafData.vanishingIdeal
         (⟨⇑((D.toEmbeddedData A).strictInclusion i).base '' C', hImageClosed⟩ :
-          TopologicalSpace.Closeds ↥((D.toEmbeddedData A).importedProjectiveLevelBound i))).comap
+          TopologicalSpace.Closeds ↥((D.toEmbeddedData A).stageScheme i))).comap
         (U.ι ≫ (D.toEmbeddedData A).stepMap3 i)
       = Scheme.IdealSheafData.vanishingIdeal
           (SchemeGeometry.closedPreimage U.ι
             (⟨⇑((D.toEmbeddedData A).strictInclusion (i + 1)).base '' C, hClosed29⟩ :
-              TopologicalSpace.Closeds ↥((D.toEmbeddedData A).importedProjectiveLevelBound (i + 1)))) := by
+              TopologicalSpace.Closeds ↥((D.toEmbeddedData A).stageScheme (i + 1)))) := by
     refine SchemeGeometry.vanishing_ideal_comap_of_preimage_eq
       (U.ι ≫ (D.toEmbeddedData A).stepMap3 i) _ _ ?_
     ext y
@@ -735,7 +735,7 @@ private theorem generic_component_order_one_succ {k : Type u} [Field k] [CharZer
   · exact hSuccComap.trans (hStepComap.trans (hLHS.trans
       (SchemeGeometry.vanishing_ideal_comap_open_immersion U.ι
         (⟨⇑((D.toEmbeddedData A).strictInclusion (i + 1)).base '' C, hClosed29⟩ :
-          TopologicalSpace.Closeds ↥((D.toEmbeddedData A).importedProjectiveLevelBound (i + 1)))).symm))
+          TopologicalSpace.Closeds ↥((D.toEmbeddedData A).stageScheme (i + 1)))).symm))
   · have e1 := SchemeGeometry.order_at_comap_open_immersion U.ι
       ((embeddingPrincipalization k Y hDimY D A).ideal (i + 1))
       (⟨((D.toEmbeddedData A).strictInclusion (i + 1)).base η, hxU⟩ : ↥U)
@@ -824,7 +824,7 @@ theorem generic_vanishing_ideal_and_order_one (A : PrincipalizationAlgorithm.{u}
       ∀ ξ : ↥((D.toEmbeddedData A).strictSubscheme i), IsGenericPoint ξ C →
       ∀ hC : IsClosed (⇑((D.toEmbeddedData A).strictInclusion i).base '' C),
         IdealsAgreeNear ((embeddingPrincipalization k Y hDimY D A).ideal i)
-            (closedSetVanishingIdeal ((D.toEmbeddedData A).importedProjectiveLevelBound i)
+            (closedSetVanishingIdeal ((D.toEmbeddedData A).stageScheme i)
               ⟨⇑((D.toEmbeddedData A).strictInclusion i).base '' C, hC⟩)
             (((D.toEmbeddedData A).strictInclusion i).base ξ) ∧
           orderAt ((embeddingPrincipalization k Y hDimY D A).ideal i)

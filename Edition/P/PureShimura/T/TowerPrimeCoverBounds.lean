@@ -320,7 +320,7 @@ theorem _root_.PureShimuraBounds2.EffectiveResidueSeparation.otherPrimeFamily_ho
     rw [← hcEq9] at l
     have l' := Nat.pow_le_pow_right (show 0 < (C.r 3 + 1) * P by omega) l
     exact (hcc y k η U N₀ v _ s pt hBounds2 hs hUniform12 hpr (BinaryPolynomial2.trans PP) (hk.trans PP) (g p b).1 q.ev
-      (fun ψ h u => (hΨ ψ h).1 (q.importedHeightGapProof ψ (hΨ ψ h).2 u)) fun p b => (g p b).2).mono (fun _ h => h.mono hDecay5 (by omega) (by omega)) l'
+      (fun ψ h u => (hΨ ψ h).1 (q.vanishingImpliesZero ψ (hΨ ψ h).2 u)) fun p b => (g p b).2).mono (fun _ h => h.mono hDecay5 (by omega) (by omega)) l'
       (add_le_add le_rfl (Nat.cast_le.2 l'))
   · have a : ((C.r 3 * ((C.r 3 + 1) * P) ^ c : ℕ) : ℝ) ≤ B := Nat.cast_le.2 (by omega)
     have P0 : (0 : ℝ) < P := Nat.cast_pos.2 (by omega)

@@ -25,7 +25,7 @@ theorem topPath : HasBoundedRationalExpression2 F J x y n 0 :=
 theorem one2 : HasBoundedRationalExpression2 F J x y n 1 :=
   ⟨1, 1, by simp, by simp, by simp, by simp⟩
 
-theorem eval {P : F[X][Y]} (hP : (scaledHeightSize F J).importedPlaneHeightTheorem.size P ≤ n) :
+theorem eval {P : F[X][Y]} (hP : (scaledHeightSize F J).bivariatePolySize.size P ≤ n) :
     HasBoundedRationalExpression2 F J x y n (aevalAeval x y P) :=
   ⟨P, 1, hP, by simp, by simp, by simp⟩
 
@@ -55,13 +55,13 @@ private theorem add_size_bound {m m' : ℕ} (h : HasBoundedRationalExpression2 F
   obtain ⟨P, Q, hP, hQ, hNonneg60, hw⟩ := h
   obtain ⟨P', Q', hP', hQ', hPQ4, hw'⟩ := h'
   refine ⟨P * Q' + P' * Q, Q * Q', ?_, ?_, ?_, ?_⟩
-  · have h0 : (scaledHeightSize F J).importedPlaneHeightTheorem.size (P * Q' + P' * Q) ≤
-        max ((scaledHeightSize F J).importedPlaneHeightTheorem.size (P * Q')) ((scaledHeightSize F J).importedPlaneHeightTheorem.size (P' * Q)) + 1 :=
+  · have h0 : (scaledHeightSize F J).bivariatePolySize.size (P * Q' + P' * Q) ≤
+        max ((scaledHeightSize F J).bivariatePolySize.size (P * Q')) ((scaledHeightSize F J).bivariatePolySize.size (P' * Q)) + 1 :=
       (scaledHeightSize F J).doubleCoverPoly.polySize_add_le_max _ _
-    have h1 := (scaledHeightSize F J).importedPlaneHeightTheorem.bounded_mul5 P Q'
-    have h2 := (scaledHeightSize F J).importedPlaneHeightTheorem.bounded_mul5 P' Q
+    have h1 := (scaledHeightSize F J).bivariatePolySize.bounded_mul5 P Q'
+    have h2 := (scaledHeightSize F J).bivariatePolySize.bounded_mul5 P' Q
     omega
-  · have := (scaledHeightSize F J).importedPlaneHeightTheorem.bounded_mul5 Q Q'
+  · have := (scaledHeightSize F J).bivariatePolySize.bounded_mul5 Q Q'
     omega
   · rw [map_mul]
     exact mul_ne_zero hNonneg60 hPQ4
@@ -73,8 +73,8 @@ private theorem mul9 {m m' : ℕ} (h : HasBoundedRationalExpression2 F J x y m w
   obtain ⟨P, Q, hP, hQ, hNonneg60, hw⟩ := h
   obtain ⟨P', Q', hP', hQ', hPQ4, hw'⟩ := h'
   refine ⟨P * P', Q * Q', ?_, ?_, ?_, ?_⟩
-  · exact ((scaledHeightSize F J).importedPlaneHeightTheorem.bounded_mul5 P P').trans (by omega)
-  · exact ((scaledHeightSize F J).importedPlaneHeightTheorem.bounded_mul5 Q Q').trans (by omega)
+  · exact ((scaledHeightSize F J).bivariatePolySize.bounded_mul5 P P').trans (by omega)
+  · exact ((scaledHeightSize F J).bivariatePolySize.bounded_mul5 Q Q').trans (by omega)
   · rw [map_mul]
     exact mul_ne_zero hNonneg60 hPQ4
   · rw [map_mul, map_mul, ← hw, ← hw']

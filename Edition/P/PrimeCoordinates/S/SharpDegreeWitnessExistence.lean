@@ -134,11 +134,11 @@ theorem star_eq_add_of_orthogonal_certificates (hL : L.IsExtremal) (h₁ : Le G 
     linear_combination -hTPrimeProp / 2 - iL
   have hf : pairing2 (ξ.eval2 (embed2 p s)) (witness.eval2 (embed2 p s)) = 0 := by
     rw [hξ.fib, hWitness.fib, gram_same_coordinate hc, h0, zero_div]
-  have hS : norm2 (saturated_of_lift_base G) ^ 2 ≤ importedHeightGapProof G L ^ 2 := by
+  have hS : norm2 (saturated_of_lift_base G) ^ 2 ≤ scaledInftyDist G L ^ 2 := by
     rw [norm_from_zero_lift_formula]; exact pow_le_pow_left₀ (normOf_nonneg _) (S_le_scaled_coordinate_dist hM G hL) 2
   have hg := scaled_coordinate_dist_sq hRealizCompat
   rw [← pairing_self, ← pairing_self] at hg
-  have hg' : importedHeightGapProof G L ^ 2 = pairing4 T T / 2 + pairing4 T' T' / 2 := by
+  have hg' : scaledInftyDist G L ^ 2 = pairing4 T T / 2 + pairing4 T' T' / 2 := by
     linear_combination hg + ((p + 1) * hGComparison - 2 * eL + eT - hTPrimeProp) / 2
   have hn := normOf_box_sq ξ witness
   rw [hξ.norm_sq_eq_weighted_step_sum, hWitness.norm_sq_eq_weighted_step_sum] at hn

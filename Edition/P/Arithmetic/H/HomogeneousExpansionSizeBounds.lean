@@ -38,7 +38,7 @@ private theorem monomial_triple_has_bounded_expansion (hG : Good G) (hc : c ≤ 
   exact hG.val_add_le (hG.val_add_le h1 h2) (hG.up h3 (by omega))
 
 theorem homogenized_poly_has_bounded_expansion (hG : Good G) (hc : c ≤ G^[i] b) {n : ℕ} (hn : n ≤ G^[i] b) {q : X.F[X][Y]}
-    (hq : (scaledHeightSize X.F J).importedPlaneHeightTheorem.size q ≤ G^[i] b) :
+    (hq : (scaledHeightSize X.F J).bivariatePolySize.size q ≤ G^[i] b) :
     HasBoundedHomogeneousExpansion X.F J e n (G^[i + 10] b) (homogeneousEval4 n q (evalLinearTriple e la 0) (evalLinearTriple e la 1) (evalLinearTriple e la 2)) := by
   unfold homogeneousEval4
   have hRangeBound : ∀ l ∈ Finset.range (n + 1), ∀ k ∈ Finset.range (n + 1 - l),
@@ -72,7 +72,7 @@ theorem IsFourCanonicalChart.size_le_of_bounded_expansion {q : X.F[X][Y]} (hq : 
     (hHomog28 : TotalDegreeLE (8 * g - 8) q)
     (h : HasBoundedHomogeneousExpansion X.F J e (8 * g - 8) (G^[i] b)
       (homogeneousEval4 (8 * g - 8) q (evalLinearTriple e la 0) (evalLinearTriple e la 1) (evalLinearTriple e la 2))) :
-    (scaledHeightSize X.F J).importedPlaneHeightTheorem.size q ≤ G^[i + 20] b := by
+    (scaledHeightSize X.F J).bivariatePolySize.size q ≤ G^[i + 20] b := by
   classical
   have hs0 : evalLinearTriple e la 0 ≠ 0 := hE.ne_zero_of_ne_zero.1
   have hnl : 8 * g - 8 ≤ G^[i + 3] b :=

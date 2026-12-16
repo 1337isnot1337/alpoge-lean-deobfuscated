@@ -20,11 +20,11 @@ private theorem is_adapted_refl_zero {𝒜 : Type} (Z : 𝒜 → IntegerObservab
 private theorem block_projection_preserves_row_eval {A : LocalExpansionData} {n : ℕ} (K : ValueContext A n) {σ : Type} [Fintype σ]
     [DecidableEq σ] [IndexIntegrality σ] (α : σ) :
     IsRowFormPullback (fun (v : σ × K.C → ℤ) (I : K.C) => v (α, I)) (fun _ : Unit => K.row (IndexIntegrality.int α))
-      (fun _ : Unit => K.importedIteratedJumpAckermannBound σ α) := by
+      (fun _ : Unit => K.indexedBlockRow σ α) := by
   refine ⟨⟨fun v v' => rfl, fun u => ⟨fun l => if l.1 = α then u l.2 else 0, ?_⟩⟩, fun _ v => ?_⟩
   · funext I
     simp
-  · simp only [tripleForm, ValueContext.importedIteratedJumpAckermannBound, Fintype.sum_prod_type, ite_mul, zero_mul]
+  · simp only [tripleForm, ValueContext.indexedBlockRow, Fintype.sum_prod_type, ite_mul, zero_mul]
     rw [Finset.sum_eq_single α (fun β _ hβ => by simp [hβ]) (by simp)]
     simp
 
@@ -35,7 +35,7 @@ private theorem exists_single_weight_approx_of_geodesic (hModelGeom : ModelPoint
     ∃ y, A.AdmissibleData (⌈(t : ℝ) * K.ρ₁⌉₊ + 1)
         ((t : ℝ) * (((i.2 : ℕ) + 1) * K.S.κ * z i.1 + K.invLogPow 90 * K.lam * K.J)) y ∧
       K.S.ForMostGoodPrimes (K.μ / (K.Q : ℝ) ^ 20) fun P =>
-        K.S.IsFrameApproximationAtPrime P Z (K.importedIteratedJumpAckermannBound σ) (Pi.single i t) y ((t : ℝ) * K.invLogPow 90 + 2) (100 * K.π) := by
+        K.S.IsFrameApproximationAtPrime P Z (K.indexedBlockRow σ) (Pi.single i t) y ((t : ℝ) * K.invLogPow 90 + 2) (100 * K.π) := by
   obtain ⟨α, j⟩ := i
   have hV : JointLawApproximation (fun I => Z (α, I)) (fun I => z α + freeCoordinateCost K.x I) 0 :=
     ArithmeticCore.E.CoordIndex.box_approx_restrict Z (K.flipFirstBlock z) 0 hZero20 ⟨Prod.mk α, Prod.mk_right_injective α⟩
@@ -43,8 +43,8 @@ private theorem exists_single_weight_approx_of_geodesic (hModelGeom : ModelPoint
   obtain ⟨y, hyMem, hySpec, hyBound, hdist⟩ := A.exists_scaled_step_approx hfin hPoint.bounded2 t
   refine ⟨y, ⟨hyMem, hySpec, hyBound.trans (mul_le_mul_of_nonneg_left hD t.2)⟩, B, hB,
     fun P hP hMem56 => ?_⟩
-  have hframe : IsFrameAtPrime P (K.importedIteratedJumpAckermannBound σ) := ((hShearLaws K).1 σ).frame P
-  have h1 : K.S.IsFrameApproximationAtPrime P Z (fun _ : Unit => K.importedIteratedJumpAckermannBound σ α) (Pi.single ((), j) 1) y₁ (K.invLogPow 90)
+  have hframe : IsFrameAtPrime P (K.indexedBlockRow σ) := ((hShearLaws K).1 σ).frame P
+  have h1 : K.S.IsFrameApproximationAtPrime P Z (fun _ : Unit => K.indexedBlockRow σ α) (Pi.single ((), j) 1) y₁ (K.invLogPow 90)
       (100 * K.π) := by
     have := (hFrameLaws K.S P _ _ _ _ _ _ hP (hrep P hP hMem56)).carry Z
       (fun (v : σ × K.C → ℤ) (I : K.C) => v (α, I)) _ 1 0 hV.1 (is_adapted_refl_zero _) (block_projection_preserves_row_eval K α)
@@ -53,7 +53,7 @@ private theorem exists_single_weight_approx_of_geodesic (hModelGeom : ModelPoint
   have h3 := (hFrameLaws K.S P _ _ _ _ _ _ hP h2).controlled_approx_of_same_point y ((t : ℝ) * K.invLogPow 90 + 2) (100 * K.π)
     (by linarith) le_rfl
   refine ⟨hframe, fun E hE => ?_⟩
-  have hsub := (hModelGeom K.S P (K.importedIteratedJumpAckermannBound σ) E hP hframe hE.1).sub (fun _ : Unit => α)
+  have hsub := (hModelGeom K.S P (K.indexedBlockRow σ) E hP hframe hE.1).sub (fun _ : Unit => α)
     (Pi.single (α, j) t) (t • Pi.single ((), j) 1) (fun _ _ _ => Subsingleton.elim _ _)
     (fun _ j' => by by_cases h : j' = j <;> simp [h])
     (fun x hx => by
@@ -214,14 +214,14 @@ theorem bounded_witt_representatives_reduction : BoundedWittRepresentativesReduc
     linarith [hN.low.2.1]
   have hNRBound : N * R ≤ K.S.depth5 :=
     (hNRLe.trans hRhoZeroLe).trans ((Nat.le_mul_of_pos_left _ (hN.one_le_Q_pow 200)).trans hN.low.1)
-  have hPolynomialFamilyBound : K.S.ForMostGoodPrimes (N * (K.μ / (K.Q : ℝ) ^ 20)) fun P => IsFrameAtPrime P (K.importedIteratedJumpAckermannBound σ) ∧
-      ∀ i, K.S.IsFrameApproximationAtPrime P Z (K.importedIteratedJumpAckermannBound σ) (Pi.single i (a i)) (y i) ((a i : ℝ) * K.invLogPow 90 + 2)
+  have hPolynomialFamilyBound : K.S.ForMostGoodPrimes (N * (K.μ / (K.Q : ℝ) ^ 20)) fun P => IsFrameAtPrime P (K.indexedBlockRow σ) ∧
+      ∀ i, K.S.IsFrameApproximationAtPrime P Z (K.indexedBlockRow σ) (Pi.single i (a i)) (y i) ((a i : ℝ) * K.invLogPow 90 + 2)
         (100 * K.π) := by
     have := (hInput K.S).all Finset.univ (K.μ / (K.Q : ℝ) ^ 20) _ fun i _ => hrep i
     rw [Finset.card_univ] at this
     exact (hInput K.S).mono this le_rfl fun P _ hP =>
       ⟨((hShearLaws K).1 σ).frame P, fun i => hP i (Finset.mem_univ i)⟩
-  obtain ⟨x, ⟨hxSupport, hxAux, hxD⟩, hxSum⟩ := hAux K.S Z (K.importedIteratedJumpAckermannBound σ) (fun i => Pi.single i (a i)) y R
+  obtain ⟨x, ⟨hxSupport, hxAux, hxD⟩, hxSum⟩ := hAux K.S Z (K.indexedBlockRow σ) (fun i => Pi.single i (a i)) y R
     (fun i => (a i : ℝ) * c i) (fun i => (a i : ℝ) * K.invLogPow 90 + 2) (100 * K.π) _ hApprox hNRBound hTotalCostBound hPolynomialFamilyBound
   have hsa : ∑ i, Pi.single i (a i) = a := Finset.univ_sum_single a
   simp only [hsa] at hxSum

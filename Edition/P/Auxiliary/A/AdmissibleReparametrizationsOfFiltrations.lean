@@ -160,7 +160,7 @@ theorem step_comparable {φ : ℝ → ℝ} (hφ : MonotoneWithLinearGrowth φ) (
     exact .inr (comp_step_le_step hφ V fun b hbg => hb b hbg.le)
 
 theorem box_step_comparable {x Z : Filtration2 L} {A α β : ℝ} (hx : SupportedIn x A) {c : L} (hβ : c ≤ Z.step β)
-    (hα : ∀ a > α, Z.step a ≤ c) (importedHeightGapProof : α + 2 * A ≤ β) (t : ℝ) :
+    (hα : ∀ a > α, Z.step a ≤ c) (hStepGap : α + 2 * A ≤ β) (t : ℝ) :
     c ≤ (x ⊞₂ Z).step t ∨ (x ⊞₂ Z).step t ≤ c := by
   by_cases ht : t ≤ β - A
   · have e := inf_step_le_box_step_add x Z (-A) (t + A)

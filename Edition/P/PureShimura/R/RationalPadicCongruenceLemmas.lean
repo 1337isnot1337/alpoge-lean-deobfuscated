@@ -38,9 +38,9 @@ theorem realMatrix_mem_framework_of_mem (hPowLe45 : 3 < r) (inner_frame_apply_eq
   refine inner_frame_apply_eq_matrix_sum α (r ^ j) (equivariant_of_uniformResidues a) (((Nat.coprime_primes hr.1 Nat.prime_three).2 hPowLe45.ne').pow_left j) ?_
   rw [div_eq_inv_mul, mul_smul, Nat.cast_pow, e, Nat.cast_ofNat, inv_smul_smul₀ three_ne_zero]
   exact A.isIntegral.map (domainActionMatrix ℚ).toIntAlgHom
-theorem bounded_denominator_of_norm_le (a : α ∈ UniformResiduesBelowDepth D r M) {B : ℕ} (importedConstantZero : B ≠ 0) (h : ‖proj_mul_centralizer_eq_mul_proj (l := r) α‖ ≤ B) : hasBoundedDenominator (B * r) α := by
+theorem bounded_denominator_of_norm_le (a : α ∈ UniformResiduesBelowDepth D r M) {B : ℕ} (hBNeZero : B ≠ 0) (h : ‖proj_mul_centralizer_eq_mul_proj (l := r) α‖ ≤ B) : hasBoundedDenominator (B * r) α := by
   obtain ⟨-, _, _, -, a1, -⟩ := (mem_congruence_iff2 hr.1.pos).1 a
-  refine ⟨r ^ (Nat.log r B + 1), pow_pos hr.1.pos _, Nat.mul_le_mul_right r (Nat.pow_log_le_self r importedConstantZero), fun p q =>
+  refine ⟨r ^ (Nat.log r B + 1), pow_pos hr.1.pos _, Nat.mul_le_mul_right r (Nat.pow_log_le_self r hBNeZero), fun p q =>
     (exists_int_of_norm_le_one (mul_mem (natCast_mem _ _) (a1 p q)) ?_).elim fun z => den_dvd_of_mul_eq_int2 (pow_pos hr.1.pos _)⟩
   rw [Rat.cast_mul, norm_mul, Rat.cast_natCast, Nat.cast_pow, norm_pow, Padic.norm_p, inv_pow, inv_mul_le_one₀ (pow_pos (Nat.cast_pos.2 hr.1.pos) _)]
   exact ((matrix_norm_le_iff (Nat.cast_nonneg B)).1 h p q).trans (by exact_mod_cast (Nat.lt_pow_succ_log_self hr.1.one_lt B).le)

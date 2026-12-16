@@ -280,11 +280,11 @@ theorem assemble_first_integral_relation : FirstIntegralRelationAssembly := by
         (fun p => Sum.inr (e ⟨⟨i, by omega⟩, p⟩)) (fun p => ?_) v Ψ i (hChart17 ⟨i, by omega⟩)
       simp only [f', Sum.elim_inr]
       rw [Equiv.symm_apply_apply]
-    have hRowIndep : LinearIndependent ℚ (𝒢.importedIteratedJumpAckermannBound v (Sum.elim f f')).row := by
+    have hRowIndep : LinearIndependent ℚ (𝒢.derivationEvalMatrix v (Sum.elim f f')).row := by
       apply LinearIndependent.of_comp (LinearMap.funLeft ℚ ℚ (Sum.inl : ι → ι ⊕ _))
       exact hli
     rcases hD (ι ⊕ Fin (card (Σ i : Fin (j + 1), Fin (N i)))) (Fin r) (𝒢.z.val ∘ Sum.elim f f')
-      (𝒢.importedIteratedJumpAckermannBound v (Sum.elim f f')) (Real.exp (J / k)) (fun x => hSumValNeZero x) hRowIndep (Real.exp_pos _)
+      (𝒢.derivationEvalMatrix v (Sum.elim f f')) (Real.exp (J / k)) (fun x => hSumValNeZero x) hRowIndep (Real.exp_pos _)
       with hLeft17 | hSB
     · exact (hno ⟨_, f', hCombined, hLeft17⟩).elim
     have hMemNonzero : ∀ x, Sum.elim f f' x ∈ 𝒢.z.A ∧ 𝒢.z.val (Sum.elim f f' x) ≠ 0 ∧

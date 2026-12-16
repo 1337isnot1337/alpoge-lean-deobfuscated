@@ -30,7 +30,7 @@ structure satisfiesStageHypotheses (sc : InfiniteDepthScaling) (h η : ℝ) (m :
   a_le_one : A ≤ 1
   stage_identity : ∀ α j, f α j ≤ m
   mLeN : m ≤ sc.n
-  importedPlaneHeightTheorem : ∀ π j, f (e.lo π) j ≤ f (e.up π) j ∧ f (e.up π) j ≤ f (e.lo π) j + 1
+  pairStepBounds : ∀ π j, f (e.lo π) j ≤ f (e.up π) j ∧ f (e.up π) j ≤ f (e.lo π) j + 1
   ok : ∀ α, (scaledIndicatorWeights A f α).withinBounds m k₀ k₁
   kZeroNonneg : 0 ≤ k₀
   ratio : Real.exp (k₁ * η) ≤ 1.9
@@ -46,7 +46,7 @@ structure satisfiesStageHypotheses (sc : InfiniteDepthScaling) (h η : ℝ) (m :
   logBalancedWordCount_eq_sum : lam = k * (t : ℝ)
   hScaleBound32 : 16 * h ≤ lam
   heightBound7 : (t : ℝ) ≤ h
-  importedHeightGapProof : ∀ π, Hn * J * q (e.lo π) ≤ q (e.up π)
+  pairRatioLowerBound : ∀ π, Hn * J * q (e.lo π) ≤ q (e.up π)
   lowerBound7 : 4 ≤ J
   min_le : J ≤ sc.T
   hVarpiNonneg : 0 ≤ ϖ

@@ -323,7 +323,7 @@ theorem shifted_approximant_fibre_gram_lower (hS : BandApproximantExists) (c₁ 
       partitionValue w.A.toEquivariantModel (restrictLower e B'))) ≤ η := by
     rw [MetricCone.smul_box]
     exact hLastDistLe
-  exact lifted_residue_fibre_gram_lower w sc e st (fun α => (J α).toBoundedStep) hLevelSet.le_one hLevelSet.importedPlaneHeightTheorem lo hi hsupp
+  exact lifted_residue_fibre_gram_lower w sc e st (fun α => (J α).toBoundedStep) hLevelSet.le_one hLevelSet.interlacedProfile lo hi hsupp
     (fun α j μ h => ((J α).supp j μ h).1) hhi hlh σ' hσ1 hSigmaLeLo P hPrimeGeSeven E hEProperty hk ν hinj s hPCondition
     (fun u => (reweightedShearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν u) N).Y (pair2 B' Z))
     (partitionValue w.A.toEquivariantModel (restrictLower e Z) ⊞₂ partitionValue w.A.toEquivariantModel (restrictLower e B'))

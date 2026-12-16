@@ -126,7 +126,7 @@ private theorem IsFourCanonicalChart.plane_model_separating_and_degree_bound (h 
     TotalDegreeLE (G.map (mapRingHom (algebraMap X.F X.closure2))).natDegree
       (G.map (mapRingHom (algebraMap X.F X.closure2))) := by
   have h' : IsSeparatingPlaneChart _ _ _ := h
-  have h1 := h'.importedPlaneHeightTheorem
+  have h1 := h'.isPlaneModel
   have h2 := h'.is_separating_parameter2
   rw [chartX_algebraMap, chartY_algebraMap] at h1
   rw [chartX_algebraMap] at h2

@@ -186,7 +186,7 @@ theorem PlaneChartConditions.exists_bounded_chart_numerator (h : σ.PlaneChartCo
   obtain ⟨-, hξ, -⟩ := h.base_chart_properties
   have hxc := h.is_separating_parameter2 c
   have hD : derivativeWrt k ξ (σ.chartX3 ξ υ G N c) ≠ 0 := (isSeparating_iff_derivative_ne_zero hξ).1 hxc
-  obtain ⟨u, -, hu, e⟩ := (h.importedPlaneHeightTheorem c).exists_bounded_section_numerator (h.natDegree_eq c) (h.isDeg c) hk hw
+  obtain ⟨u, -, hu, e⟩ := (h.isPlaneModel c).exists_bounded_section_numerator (h.natDegree_eq c) (h.isDeg c) hk hw
     (pluricanonical_change_parameter2 hξ hxc hs)
   refine ⟨u, hu, ?_⟩
   rw [chartSectionEval, ← e, div_mul_cancel₀ _ (pow_ne_zero _ hD)]
@@ -214,7 +214,7 @@ theorem IsPlaneAtlas.exists_derivative_power_congruence (h : σ.IsPlaneAtlas ξ 
     ∃ V : k[X][Y], TotalDegreeLE (σ.chartDegree2 + 8) V ∧ G c ∣ derivative (G c) ^ (4 * σ.chartDegree2 + 1) - u * V := by
   obtain ⟨-, hξ, -⟩ := h.to_chart_system.base_chart_properties
   have hc := h.chart2 c
-  have hp := hc.importedPlaneHeightTheorem
+  have hp := hc.isPlaneModel
   have hD : derivativeWrt k ξ (σ.chartX3 ξ υ G N c) ≠ 0 := (isSeparating_iff_derivative_ne_zero hξ).1 hc.is_separating_parameter2
   have hs0 := hc.ne_zero_of_ne_zero.1
   have hg := hp.derivative_ne_zero_iff_separating.2 hc.is_separating_parameter2

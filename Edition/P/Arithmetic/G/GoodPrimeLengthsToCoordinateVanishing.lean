@@ -24,7 +24,7 @@ variable [Size2] {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k
 
 theorem vanishing_of_good_prime_length (span : hTwoLeC) {J₀ Q : ℕ} (hι : Fintype.card ι ≤ k) (hκ : Fintype.card κ ≤ k)
     (hφ : Fintype.card φ ≤ k) (hn : 0 < n) (hnk : n ≤ k) (hL : ScaleBounds3 ι κ φ n s k) (he : 0 ≤ e)
-    (importedHeightGapProof : (2 * s + 8) * e ≤ errorThreshold2 k s) (attachUnit : (8 * (k : ℝ) ^ 4 + 2) ^ s * (32 * k ^ 4 + 1 + 1 / errorThreshold2 k s) ≤ Size2.sz k)
+    (hErrorBound : (2 * s + 8) * e ≤ errorThreshold2 k s) (attachUnit : (8 * (k : ℝ) ^ 4 + 2) ^ s * (32 * k ^ 4 + 1 + 1 / errorThreshold2 k s) ≤ Size2.sz k)
     (hF : ∀ x : RuleParameters ι φ s k, (ruleSystem ι κ φ n s k x).WellFormed → (∀ l, (ruleSystem ι κ φ n s k x).τ l ≤ 1) →
       rulesWeightAdmissible (ruleSystem ι κ φ n s k x) (vertexError e) e → goodPrimeLength (ruleSystem ι κ φ n s k x) (vertexError e) e J₀ Q) :
     coordinateVanishingCriterion ι κ φ n s k (max J₀ ((Q + 1) * Size2.sz k)) ((Q + 1) * Size2.sz k) := by
@@ -42,7 +42,7 @@ theorem vanishing_of_good_prime_length (span : hTwoLeC) {J₀ Q : ℕ} (hι : Fi
       rw [div_le_iff₀ hJPos]; linarith [((hGamma j hj).1 f).2.2.2]⟩, (hGamma j hj).2.2.1, (hGamma j hj).2.2.2⟩)
   have hM' : integerLogHeight M ≤ ((ruleSystem ι κ φ n s k x).k : ℝ) * J :=
     hLeJ.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hk.le) hJPos.le)
-  obtain ⟨q, hq, hqBound12, hTwoLeQ2, hqRel⟩ := hF x (hwf x) (tuple_weights_at_most_one ι κ φ n s k x hOneLeK) (tuple_vertex_weights_admissible hOneLeK he importedHeightGapProof x) J hJZeroLe M hM hM'
+  obtain ⟨q, hq, hqBound12, hTwoLeQ2, hqRel⟩ := hF x (hwf x) (tuple_weights_at_most_one ι κ φ n s k x hOneLeK) (tuple_vertex_weights_admissible hOneLeK he hErrorBound x) J hJZeroLe M hM hM'
   refine ⟨q, hq, hqBound12, hTwoLeQ2, ?_⟩
   intro y ex ρ hy2 hρ hRhoSpec
   obtain ⟨p, hp, N, hNotDvdProduct, hkp, hkLe, hNSpec, hPrimeSpec⟩ := hqRel _ _
@@ -54,7 +54,7 @@ theorem vanishing_of_good_prime_length (span : hTwoLeC) {J₀ Q : ℕ} (hι : Fi
   obtain ⟨hrep, hzRel⟩ := relations_pow_dvd_eval ι κ φ n s k pl w y ex ρ q p z hp.out hpq (fun i => (hρ i).2) hRhoSpec hz
   obtain ⟨len, additionLawsExistIff, rules⟩ := hPrimeSpec _ hrep
   exact stage_length_bound_of_grid_span2 span hι hκ hφ hn hnk hL (fun c => ⟨(hρ c).1.1, hzRel c⟩)
-    (fun j _ f => by rw [totalDegree_X]; exact hOneLeK) hkp hkLe hNSpec (fun _ _ => Int.ModEq.refl _) he importedHeightGapProof attachUnit additionLawsExistIff
+    (fun j _ f => by rw [totalDegree_X]; exact hOneLeK) hkp hkLe hNSpec (fun _ _ => Int.ModEq.refl _) he hErrorBound attachUnit additionLawsExistIff
     (dq := fun i f => integerLogHeight (w i f) / J) (fun _ _ => rfl) hG rules hA
 
 end ArithmeticCore.ConstantTuple2.CoordinateVanishing

@@ -42,8 +42,8 @@ theorem IsFourCanonicalChart.bounded_basis_div_chart_denominator (a : Fin (gridD
   have hDegNe : 8 * g - 8 ≠ 0 := by omega
   have hEightGLeIterate : 8 * g ≤ G^[i + 3] b := hG.val_prod_le_add (hG.le_iterate_add_two_of_le_thousand2 (by norm_num)) (hG.up hgb (by omega))
   have hn : 8 * g - 8 ≤ G^[i + 3] b := hG.scheme_sub_le_sum_pair hEightGLeIterate
-  have hSizeLe : (scaledHeightSize X.F J).importedPlaneHeightTheorem.size E ≤ G^[i + 30] b := IsFourCanonicalChart.lower_bound_projectiveStarNorm_hat_sq hG hg hgb hd hc he hE
-  have hD : (scaledHeightSize X.F J).importedPlaneHeightTheorem.size (derivative E) ≤ G^[i + 30 + 4] b :=
+  have hSizeLe : (scaledHeightSize X.F J).bivariatePolySize.size E ≤ G^[i + 30] b := IsFourCanonicalChart.lower_bound_projectiveStarNorm_hat_sq hG hg hgb hd hc he hE
+  have hD : (scaledHeightSize X.F J).bivariatePolySize.size (derivative E) ≤ G^[i + 30 + 4] b :=
     (scaledHeightSize X.F J).doubleCoverPoly.size_derivative_le_iterate hG hSizeLe
   have hBlockPrev : HasBoundedHomogeneousExpansion X.F J e (8 * g - 8 - 1) (G^[i + 34 + 10] b)
       (homogeneousEval4 (8 * g - 8 - 1) (derivative E) (evalLinearTriple e la 0) (evalLinearTriple e la 1) (evalLinearTriple e la 2)) :=
@@ -56,7 +56,7 @@ theorem IsFourCanonicalChart.bounded_basis_div_chart_denominator (a : Fin (gridD
     simp only [chartX, chartY] at hA
     rw [hASize.homogeneous_eval_eq_pow_mul_aeval_aeval hs0, hTotalDeg.derivative2.homogeneous_eval_eq_pow_mul_aeval_aeval hs0, ← hA, ← pow_sub_one_mul hDegNe]
     field_simp
-  have hAs : (scaledHeightSize X.F J).importedPlaneHeightTheorem.size A ≤ G^[i + 44 + 20] b :=
+  have hAs : (scaledHeightSize X.F J).bivariatePolySize.size A ≤ G^[i + 44 + 20] b :=
     IsFourCanonicalChart.size_le_of_bounded_expansion (i := i + 44) hG hg (hG.up hgb (by omega)) (hG.up hd (by omega))
       (hG.up hc (by omega)) he hE hAMem hASize hBlockStep
   exact ⟨A, derivative E, hG.up hAs (by omega), hG.up hD (by omega), hE.ne_zero_of_ne_zero.2.1, hA⟩

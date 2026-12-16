@@ -61,8 +61,8 @@ structure ReductionSteps2 : Prop where
   contra : ImportedAssumptions → NoBoundsOnInvariantSubfield
   base_companion_proof : ImportedAssumptions → ControlOrDestabilizingDichotomy → EnergyConditionOfTransversality → DestabilizingSubfoliation2 → LocalAlgebraicityStatement → Count2 → FlatFrameDescent → CoordinateTransferStatement → ControlImpliesUniformization → ModelExistenceStatement → NoBoundsOnInvariantSubfield → ControlFromVanishingBounds
   chartBound2 : ImportedAssumptions → DerivationIntegrality5 → CompatiblePlaceExtension → RamificationWeightExistence
-  importedSetup : ImportedAssumptions → DerivationIntegrality5 → CompatiblePlaceExtension → ChartEnergyDeterminantBound
-  importedBound : ImportedAssumptions → DerivationIntegrality5 → AlgebraicityFromLocalExpansions
+  chartEnergyBound : ImportedAssumptions → DerivationIntegrality5 → CompatiblePlaceExtension → ChartEnergyDeterminantBound
+  localAlgebraicity : ImportedAssumptions → DerivationIntegrality5 → AlgebraicityFromLocalExpansions
   assemble6 : ImportedAssumptions → ControlImpliesUniformization → ControlFromVanishingBounds → RamificationWeightExistence → ChartEnergyDeterminantBound → AlgebraicityFromLocalExpansions → UniformIntegralityBound
   toFrame : ImportedAssumptions → UniformIntegralityBound → RationalFrameIntegrality
 
@@ -88,8 +88,8 @@ theorem cases_of_input_bound (o : ImportedAssumptions) (q : ReductionSteps2) : C
   have hContra := q.contra o
   have hBaseCompanion := q.base_companion_proof o hGermCriterion hPositive2 hTowerInput2 compData countData hConstants restriction hFrameInput2 hDiagonal2 hContra
   have hExpansion19 := q.chartBound2 o fields2 hChart7
-  have hExpansionDegree := q.importedSetup o fields2 hChart7
-  have hExpansionAux3 := q.importedBound o fields2
+  have hExpansionDegree := q.chartEnergyBound o fields2 hChart7
+  have hExpansionAux3 := q.localAlgebraicity o fields2
   have hFrameData := q.assemble6 o hFrameInput2 hBaseCompanion hExpansion19 hExpansionDegree hExpansionAux3
   have hFrame15 := q.toFrame o hFrameData
   ⟨hBaseCompanion, hFrame15⟩

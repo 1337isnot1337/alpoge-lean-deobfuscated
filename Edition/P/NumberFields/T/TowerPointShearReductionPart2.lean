@@ -39,7 +39,7 @@ private theorem weight_rows_eq_of_slot_eq (hR : LayeredChainIndexLaws K dep τ) 
 theorem tower_point_shear_reduction : shearDisplacementBoundReduction := by
   intro initialInput firstConsequence hStageInput hStageReduction secondConsequence A n ι _ _ K dep τ hK hS R q m hg ω z g hz hoff
   have hR := initialInput K dep τ hK hS
-  have L := firstConsequence K hK R.Z (K.importedIteratedJumpAckermannBound (LayeredIndex K dep))
+  have L := firstConsequence K hK R.Z (K.indexedBlockRow (LayeredIndex K dep))
   have hStageSpec := (hStageInput K).1 (LayeredIndex K dep)
   have hloc := R.hCoordFamily.1
   have h2 : 1 + 1 ≤ K.Q ^ 60 :=
@@ -51,18 +51,18 @@ theorem tower_point_shear_reduction : shearDisplacementBoundReduction := by
   have hsep : SeparatedByPoints top bot := base_slots_separated_by_points hR
   have hTopBotBits : ∀ β, IndexIntegrality.int (top β) = false ∧ IndexIntegrality.int (bot β) = true :=
     fun β => ⟨hR.kind.2 (β, false), rfl⟩
-  have hBaseNetwork : K.WittRepresentable R.Z (K.importedIteratedJumpAckermannBound _) (prodA K dep τ + rightLayerWeights K dep τ ω) (R.y₀ ⊞₂ R.Θ ω)
+  have hBaseNetwork : K.WittRepresentable R.Z (K.indexedBlockRow _) (prodA K dep τ + rightLayerWeights K dep τ ω) (R.y₀ ⊞₂ R.Θ ω)
       (K.invLogPow 60 + K.invLogPow 60 + 1) 100 (1 + 1 + 1) :=
     L.box _ _ _ _ _ _ _ _ _ R.extension9 (R.consistency ω) h2
-  have hModifiedNetwork : K.WittRepresentable R.Z (addRowsWithCoefficients top bot (fun _ => (0 : A.CoordPolynomial)) (K.importedIteratedJumpAckermannBound _)) (prodA K dep τ + rightLayerWeights K dep τ ω)
+  have hModifiedNetwork : K.WittRepresentable R.Z (addRowsWithCoefficients top bot (fun _ => (0 : A.CoordPolynomial)) (K.indexedBlockRow _)) (prodA K dep τ + rightLayerWeights K dep τ ω)
       (R.y₀ ⊞₂ R.Θ ω) (K.invLogPow 60 + K.invLogPow 60 + 1) (99 + 1) (1 + 1 + 1) :=
     (L.shearMatrix top bot _ _ _ _ _ _ hsep fun _ => Or.inl rfl).2 hBaseNetwork
   have hSeparatedCoords := (hStageSpec.shearMatrix top bot (fun β => z (G.SignedDigitExpansion.slot β)) hsep).2.2 hTopBotBits fun _ => 0
   have hPiComparison : IsAdapted (renameFamily2 g R.Z) (map_mem2 (embeddedDigitShear K dep τ z) R.Z) (((1 : ℕ) : ℝ) * K.π) := by
     rwa [Nat.cast_one, one_mul]
-  have L₀ := firstConsequence K hK R.Z (addRowsWithCoefficients top bot (fun _ => (0 : A.CoordPolynomial)) (K.importedIteratedJumpAckermannBound (LayeredIndex K dep)))
+  have L₀ := firstConsequence K hK R.Z (addRowsWithCoefficients top bot (fun _ => (0 : A.CoordPolynomial)) (K.indexedBlockRow (LayeredIndex K dep)))
   have hCarry := L₀.carry R.Z (embeddedDigitShear K dep τ z) _ g _ _ _ 99 1 _ hloc hPiComparison hSeparatedCoords hModifiedNetwork
-  have hTranslatedNetwork : K.WittRepresentable R.Z (K.importedIteratedJumpAckermannBound _) (prodA K dep τ + rightLayerWeights K dep τ ω) (g • (R.y₀ ⊞₂ R.Θ ω))
+  have hTranslatedNetwork : K.WittRepresentable R.Z (K.indexedBlockRow _) (prodA K dep τ + rightLayerWeights K dep τ ω) (g • (R.y₀ ⊞₂ R.Θ ω))
       (K.invLogPow 60 + K.invLogPow 60 + 1) 99 (1 + 1 + 1) := by
     refine (L.shearMatrix top bot _ _ _ _ _ _ hsep fun β => ?_).1 hCarry
     by_cases h : ω (G.SignedDigitExpansion.slot β) = τ (G.SignedDigitExpansion.slot β)

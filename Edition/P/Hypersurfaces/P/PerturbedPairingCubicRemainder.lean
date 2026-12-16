@@ -149,7 +149,7 @@ theorem closed_and_exact_approx_of_projected_limit (hS : HarmonicTermRecurrenceA
     · have d1 : h₁.D (h₁.D' (h₁.D (h₁.G (U n)))) = A (h.term A n β) := by
         have := congrArg h₁.D (sp (U n))
         rwa [map_add, map_add, apply_apply_eq_zero_of_mul_eq_zero h₁.pairMap3, apply_apply_eq_zero_of_mul_eq_zero h₁.sq, zero_add, zero_add, hDSum] at this
-      have g := h₁.importedHeightGapProof (h₁.D' (h₁.D (h₁.G (U n))))
+      have g := h₁.remainderBound (h₁.D' (h₁.D (h₁.G (U n))))
       rw [apply_apply_eq_zero_of_mul_eq_zero h₁.hHD, apply_apply_eq_zero_of_mul_eq_zero h₁.sq', d1, sub_zero, norm_zero, add_zero] at g
       have a1 : ‖A (h.term A n β)‖ ≤ δ * (δ ^ n * ‖β‖) := (perturbation_norm_le_graphNorm N _).1.trans (mul_le_mul_of_nonneg_left (hs n).2.2.2 N.nonneg)
       have a2 := mul_le_mul_of_nonneg_left a1 h₁.nonneg10

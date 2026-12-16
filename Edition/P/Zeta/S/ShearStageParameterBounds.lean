@@ -118,7 +118,7 @@ theorem transformed_shear_stage_bounds (hS : ZeroEstimates.BandApproximantExists
     have hd : 0 ≤ Real.exp ((coord + 1) * η) - Real.exp (coord * η) :=
       sub_nonneg.2 (Real.exp_le_exp.2 (by nlinarith [hH.etaPos]))
     refine mul_le_mul_of_nonneg_right ?_ hd
-    have hEndpointOrder := (hH.importedPlaneHeightTheorem π coord).1
+    have hEndpointOrder := (hH.pairStepBounds π coord).1
     by_cases h1 : j < f (e.lo π) coord
     · have h2 : j < f (e.up π) coord := lt_of_lt_of_le h1 hEndpointOrder
       simp [WeightSystem.exists_weights_halve_of_truncate, h1, h2]

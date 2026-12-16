@@ -197,7 +197,7 @@ theorem k1_2 (hbMem : N.AdaptedValuationEstimates) (ch : HasLocalProductExpansio
   rw [Module.finrank_fin_fun, map_smul, map_smul, LinearMap.smul_apply, smul_eq_mul, smul_eq_mul, ← mul_assoc, ← pow_two, ← quadratic_form_of_real] at this
   exact this.trans (by exact_mod_cast n)
 
-theorem abs_sum_le_mul {n : ℕ} {φ : Fin n → ℝ} {B R : ℝ} (l : n ≤ R) (importedConstantZero : 0 ≤ B) (k : ∀ i, |φ i| ≤ B) : |∑ i, φ i| ≤ R * B :=
+theorem abs_sum_le_mul {n : ℕ} {φ : Fin n → ℝ} {B R : ℝ} (l : n ≤ R) (hBNonneg : 0 ≤ B) (k : ∀ i, |φ i| ≤ B) : |∑ i, φ i| ≤ R * B :=
   (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_card_nsmul _ _ B fun i _ => k i).trans (by simp; gcongr))
 theorem scaleChain {R : ℕ} (s : Small2 D.L R) (a : Vec2 D.n ℝ) : (∀ b : Vec2 D.n ℝ, ‖ad D.L ℝ a *ᵥ b‖ ≤ R ^ 3 * (‖a‖ * ‖b‖)) ∧
     ∀ b, |a ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ b| ≤ R ^ 6 * (‖a‖ * ‖b‖) := by

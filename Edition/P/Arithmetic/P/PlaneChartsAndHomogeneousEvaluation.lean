@@ -85,7 +85,7 @@ structure BasePointFreeGeneratingTriple (A : Divisor3 k L) (s : Fin 3 → L) : P
   heightBound22 : adjoin k {chartX s, chartY s} = ⊤
 
 structure IsSeparatingPlaneChart (A : Divisor3 k L) (s : Fin 3 → L) (G : k[X][Y]) : Prop extends BasePointFreeGeneratingTriple A s where
-  importedPlaneHeightTheorem : IsPlaneModel (chartX s) (chartY s) G
+  isPlaneModel : IsPlaneModel (chartX s) (chartY s) G
   isDeg : TotalDegreeLE G.natDegree G
   is_separating_parameter2 : IsSeparatingElement k (chartX s)
 

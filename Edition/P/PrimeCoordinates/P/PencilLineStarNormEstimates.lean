@@ -149,7 +149,7 @@ theorem shifted_jet_line_norm_le : projectiveStarNorm (fun s => vectorJet X j c 
   rw [sum_const_prime_projective_line] at hs
   refine (fiber_norm_le_sum_norm _).trans (hs.trans (le_of_eq ?_))
   linear_combination (norm2 (X.f 0)) * small_quotient_mul (p := p)
-theorem importedPlaneHeightTheorem : (p ^ 2 + p + 1) * (X.doubleLowerThreshold - p * norm2 (X.f 0) ^ 2) ≤
+theorem projectiveStarNormBound : (p ^ 2 + p + 1) * (X.doubleLowerThreshold - p * norm2 (X.f 0) ^ 2) ≤
     projectiveStarNorm (fun s => vectorJet X j c (projectiveVector s) ⊞₂ ((p : ℝ≥0) / (p + 1)) • X.h 0) ^ 2 +
       ((p + 1) * (2 * η * norm2 X.vectorStarAtInfinity) + p * (2 * η * norm2 (X.f 0) + η ^ 2) +
         2 * ((2 * p + 1) * η) * ((p + 1) * norm2 X.vectorStarAtInfinity + p * norm2 (X.f 0)) +

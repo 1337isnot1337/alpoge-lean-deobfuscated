@@ -113,38 +113,38 @@ theorem pair_weight_apply_right (hNonzero : α ≠ γ) (l l' : Λ) (j i : Fin n)
 theorem pair_weight_apply_other {δ : σ} (h : δ ≠ α) (h' : δ ≠ γ) (l l' : Λ) (j i : Fin n) : squareInterp α γ l j (δ, l', i) = 0 := by
   simp [squareInterp, gen, h, h']
 
-def importedHeightGapProof (α γ : σ) (w : σ × Λ × Fin n → ℝ≥0) (l : Λ) (m : ℕ) : ℝ :=
+def levelDifference (α γ : σ) (w : σ × Λ × Fin n → ℝ≥0) (l : Λ) (m : ℕ) : ℝ :=
   (level2 (fun j => w (α, l, j)) m : ℝ) - level2 (fun j => w (γ, l, j)) m
 
 omit [DecidableEq σ] in
 theorem tail_diff_add (w w' : σ × Λ × Fin n → ℝ≥0) (l : Λ) (m : ℕ) :
-    importedHeightGapProof α γ (w + w') l m = importedHeightGapProof α γ w l m + importedHeightGapProof α γ w' l m := by
-  unfold importedHeightGapProof; simp only [Pi.add_apply, filtration_add, NNReal.coe_add]; ring
+    levelDifference α γ (w + w') l m = levelDifference α γ w l m + levelDifference α γ w' l m := by
+  unfold levelDifference; simp only [Pi.add_apply, filtration_add, NNReal.coe_add]; ring
 
 omit [DecidableEq σ] in
 theorem tail_diff_smul (t : ℝ≥0) (w : σ × Λ × Fin n → ℝ≥0) (l : Λ) (m : ℕ) :
-    importedHeightGapProof α γ (t • w) l m = t * importedHeightGapProof α γ w l m := by
-  unfold importedHeightGapProof; simp only [Pi.smul_apply, smul_eq_mul, nonneg_scalar_mul, NNReal.coe_mul]; ring
+    levelDifference α γ (t • w) l m = t * levelDifference α γ w l m := by
+  unfold levelDifference; simp only [Pi.smul_apply, smul_eq_mul, nonneg_scalar_mul, NNReal.coe_mul]; ring
 
 omit [DecidableEq σ] in
 theorem tail_diff_finset_sum {ι : Type} (S : Finset ι) (w : ι → σ × Λ × Fin n → ℝ≥0) (l : Λ) (m : ℕ) :
-    importedHeightGapProof α γ (∑ i ∈ S, w i) l m = ∑ i ∈ S, importedHeightGapProof α γ (w i) l m := by
-  unfold importedHeightGapProof; simp only [Finset.sum_apply, tail_sum_finset_sum, NNReal.coe_sum, sum_sub_distrib]
+    levelDifference α γ (∑ i ∈ S, w i) l m = ∑ i ∈ S, levelDifference α γ (w i) l m := by
+  unfold levelDifference; simp only [Finset.sum_apply, tail_sum_finset_sum, NNReal.coe_sum, sum_sub_distrib]
 
 omit [DecidableEq σ] in
 theorem tail_diff_nonneg_iff {w : σ × Λ × Fin n → ℝ≥0} {l : Λ} {m : ℕ} :
-    0 ≤ importedHeightGapProof α γ w l m ↔ level2 (fun j => w (γ, l, j)) m ≤ level2 (fun j => w (α, l, j)) m := by
-  rw [importedHeightGapProof, sub_nonneg, NNReal.coe_le_coe]
+    0 ≤ levelDifference α γ w l m ↔ level2 (fun j => w (γ, l, j)) m ≤ level2 (fun j => w (α, l, j)) m := by
+  rw [levelDifference, sub_nonneg, NNReal.coe_le_coe]
 
 theorem tail_diff_pair_weight (hNonzero : α ≠ γ) (l l' : Λ) (j : Fin n) (m : ℕ) :
-    importedHeightGapProof α γ (squareInterp α γ l j) l' m = if l' = l ∧ m = j then 1 else 0 := by
+    levelDifference α γ (squareInterp α γ l j) l' m = if l' = l ∧ m = j then 1 else 0 := by
   by_cases hl : l' = l
-  · subst hl; simp only [importedHeightGapProof, pair_weight_apply_left hNonzero, pair_weight_apply_right hNonzero, ite_true, true_and]
+  · subst hl; simp only [levelDifference, pair_weight_apply_left hNonzero, pair_weight_apply_right hNonzero, ite_true, true_and]
     rw [tail_sum_unit_slot (m := j + 1) j.2, tail_sum_unit_slot j.2.le]; rcases lt_trichotomy m j with h | h | h
     · simp [h, show m < (j : ℕ) + 1 by omega, show m ≠ (j : ℕ) by omega]
     · simp [h]
     · simp [show ¬ m < (j : ℕ) + 1 by omega, show ¬ m < (j : ℕ) by omega, show m ≠ (j : ℕ) by omega]
-  · simp [importedHeightGapProof, pair_weight_apply_left hNonzero, pair_weight_apply_right hNonzero, hl, level2]
+  · simp [levelDifference, pair_weight_apply_left hNonzero, pair_weight_apply_right hNonzero, hl, level2]
 
 variable [Fintype σ] {η : ℝ}
 
@@ -182,7 +182,7 @@ theorem triple_form_gen_left (δ : σ) (l : Λ) {m : ℕ} (hm : m ≤ n) (u : σ
   refine sum_congr rfl fun i _ => ?_; simp only [gen, and_self, ite_true, Nat.succ_min_succ]; push_cast; ring
 
 theorem triple_form_pair_swap (l : Λ) (j : Fin n) (u : σ × Λ × Fin n → ℝ≥0) :
-    tripleForm η (squareInterp γ α l j) u = tripleForm η (squareInterp α γ l j) u - importedHeightGapProof α γ u l j * dyadicScale η := by
+    tripleForm η (squareInterp γ α l j) u = tripleForm η (squareInterp α γ l j) u - levelDifference α γ u l j * dyadicScale η := by
   have step : ∀ δ, tripleForm η (gen δ l (j + 1)) u = tripleForm η (gen δ l j) u + level2 (fun i => u (δ, l, i)) j * dyadicScale η := by
     intro δ; rw [triple_form_gen_left δ l (m := j + 1) j.2, triple_form_gen_left δ l j.2.le, level2, NNReal.coe_sum, sum_mul, ← sum_add_distrib]
     refine sum_congr rfl fun i _ => ?_; by_cases h : (j : ℕ) ≤ i
@@ -190,7 +190,7 @@ theorem triple_form_pair_swap (l : Λ) (j : Fin n) (u : σ × Λ × Fin n → �
       push_cast; ring
     · simp only [h, ↓reduceIte]; rw [min_eq_right (by omega), min_eq_right (by omega)]
       simp
-  rw [squareInterp, squareInterp, triple_form_add_left, triple_form_add_left, step, step, importedHeightGapProof]; ring
+  rw [squareInterp, squareInterp, triple_form_add_left, triple_form_add_left, step, step, levelDifference]; ring
 
 theorem triple_form_pair_self (hNonzero : α ≠ γ) (l : Λ) (j : Fin n) :
     tripleForm η (squareInterp α γ l j) (squareInterp α γ l j) = (2 * j + 1) * dyadicScale η := by

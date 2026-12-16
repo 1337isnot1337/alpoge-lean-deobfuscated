@@ -103,8 +103,8 @@ def NonarchValuationCharStatement : Prop := ∀ (K F : Type) [Field K] [CharZero
 
 def Germ.canTransfer {F : Type} [Field F] (𝒢 : Germ F) (n M : ℕ) {ι μ κ β : Type} [Fintype κ] [Fintype β] (ξ : ι → 𝒢.K)
     (f : μ → 𝒢.K) (v : κ → Derivation ℚ 𝒢.K 𝒢.K) (u : β → Derivation ℚ 𝒢.K 𝒢.K) : Prop :=
-  ∀ (w : AbsoluteValue F ℝ) (C : β → ℚ), let a := fun l => ((Rat.cast ∘ C) ᵥ* 𝒢.importedIteratedJumpAckermannBound u f) l / 𝒢.z.val (f l)
-    let b := fun (C' : κ → F) l => (C' ᵥ* 𝒢.importedIteratedJumpAckermannBound v ξ + (Rat.cast ∘ C) ᵥ* 𝒢.importedIteratedJumpAckermannBound u ξ) l / 𝒢.z.val (ξ l)
+  ∀ (w : AbsoluteValue F ℝ) (C : β → ℚ), let a := fun l => ((Rat.cast ∘ C) ᵥ* 𝒢.derivationEvalMatrix u f) l / 𝒢.z.val (f l)
+    let b := fun (C' : κ → F) l => (C' ᵥ* 𝒢.derivationEvalMatrix v ξ + (Rat.cast ∘ C) ᵥ* 𝒢.derivationEvalMatrix u ξ) l / 𝒢.z.val (ξ l)
     (∀ d : ℕ, (∀ j : ℕ, j ≠ 0 → 1 ≤ w j * j ^ d) → (∀ l, w (a l) ≤ 1) → ∃ C', ∀ l, w (b C' l) ≤ M ^ (d + 1)) ∧
     ∀ q : ℕ, q.Prime → n < q → IsNonarchimedean w → w q < 1 → ((∀ l, w (a l) ≤ 1) → ∃ C', ∀ l, w (b C' l) ≤ 1) ∧
       ∀ ρ : ℚ, w (q * ρ) ≤ 1 → (∀ l, ∃ e : ℤ, w (𝒢.z.val (f l)) = w q ^ e ∧ w (a l - ρ * e) ≤ 1) →
@@ -115,10 +115,10 @@ def GermLogDerivTransferStatement : Prop := ∀ (F : Type) [Field F] [CharZero F
   (u : β → Derivation ℚ 𝒢.K 𝒢.K), elimSizeBound r a ^ 2 ≤ a' → 𝒢.s ≤ a → 𝒢.Admissible4 a' X L 6 → 𝒢.NonexceptionalSUnitValuationBound a X L ξ →
   𝒢.CompleteDerivationFrame X L v u → card γ ≤ a → (∀ k, 𝒢.weightedSimplex X L (y k) ∧ ∃ c : ℚ, 𝒢.z.val (y k) = c) →
   (∀ k, ∃ c : ℚ, 𝒢.z.val (ξ (I k)) = c) → (∀ i k, v i (y k) = 0) → logJacobianDet v (ξ ∘ I) ≠ 0 →
-  LinearIndependent F (𝒢.importedIteratedJumpAckermannBound u y).row → BoundedAlgebraicRelation a y (ξ ∘ I) ξ →
+  LinearIndependent F (𝒢.derivationEvalMatrix u y).row → BoundedAlgebraicRelation a y (ξ ∘ I) ξ →
     ∃ (N : ℕ) (τ : Fin N → MvPolynomial γ ℤ), let f := fun l => MvPolynomial.aeval y (τ l)
       (∀ l, Bounded2 (elimSizeBound r a) (τ l)) ∧ 𝒢.NonexceptionalSUnitValuationBound (2 * elimSizeBound r a) X (L + endpointCutWeight a' 1) f ∧
-        LinearIndependent F (𝒢.importedIteratedJumpAckermannBound u f).row ∧ 𝒢.canTransfer a' (X ^ size (L + endpointCutWeight a' 6)) ξ f v u
+        LinearIndependent F (𝒢.derivationEvalMatrix u f).row ∧ 𝒢.canTransfer a' (X ^ size (L + endpointCutWeight a' 6)) ξ f v u
 
 def ResidueSumStatement : Prop := ControlledApproxClosureStatement → LinearFormClusterSumStatement
 def RootDiffApproxReduction : Prop := ControlledApproxClosureStatement → RootProductDifferentialCongruence → RootDifferenceApproxStatement

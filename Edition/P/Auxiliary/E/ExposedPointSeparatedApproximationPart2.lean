@@ -94,7 +94,7 @@ structure SeparatedApproximation (K : B → Set EuclideanPlane) (ε : ℝ) (P : 
   full : ∀ b, ¬(K b).Subsingleton → (P b).Nonempty ∧ halfSupportIntegral2 (K b) - ε ≤ halfSupportIntegral2 (P b)
   separated4 : ∀ b, ∀ p ∈ P b, ∀ q ∈ P b, p ≠ q → 2 * r ≤ dist p q
   out : ∀ b, ∀ p ∈ P b, (K b \ Metric.ball p r).Nonempty
-  importedHeightGapProof : ∀ b, ∀ p ∈ P b, 2 * γ₀ ≤ halfSupportIntegral2 (K b) - halfSupportIntegral2 (K b \ Metric.ball p r)
+  support_integral_gap : ∀ b, ∀ p ∈ P b, 2 * γ₀ ≤ halfSupportIntegral2 (K b) - halfSupportIntegral2 (K b \ Metric.ball p r)
   small : (∑ b, ((P b).card : ℝ)) * (Real.pi * r) ≤ ε
 
 private theorem eventually_mul_le_at_zero_right (c : ℝ) {d : ℝ} (hd : 0 < d) :

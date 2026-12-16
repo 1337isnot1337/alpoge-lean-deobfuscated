@@ -11,18 +11,18 @@ namespace ArithmeticCore.E.AdmissibleBounds
 open ArithmeticCore.HeightElimination
 
 theorem vanishing_reduction_of_computability (hP : NatPowPrimrec) (hC : ComputableNatArithmetic) (hK : requiredDegreeComputability) (hA : heightThresholdComputability) : ArithmeticCore.E.vanishingToEffectiveUniformAbc := by
-  intro importedBlockSize cF hCFSpec2 hcF hO hF hFAux hG hExistsHom hCApplied
+  intro fieldSizeBound cF hCFSpec2 hcF hO hF hFAux hG hExistsHom hCApplied
   obtain ⟨s, degreeFn, kf, hmf, hkf, hc⟩ := hExistsHom
   obtain ⟨F, hFc, hF'⟩ := hCApplied
   have hk : Computable₂ fun d t => requiredDegree d (exponentR d t) s (certificateScaleIndex s d t) (degreeFn (certificateScaleIndex s d t)) (kf (certificateScaleIndex s d t)) :=
     hK hP hC s degreeFn kf hmf hkf
-  have hS : Computable₂ fun d t => importedBlockSize (requiredDegree d (exponentR d t) s (certificateScaleIndex s d t) (degreeFn (certificateScaleIndex s d t)) (kf (certificateScaleIndex s d t))) :=
+  have hS : Computable₂ fun d t => fieldSizeBound (requiredDegree d (exponentR d t) s (certificateScaleIndex s d t) (degreeFn (certificateScaleIndex s d t)) (kf (certificateScaleIndex s d t))) :=
     hCFSpec2.comp₂ hk
-  have hCompositeComputable : Computable₂ fun d t => F (importedBlockSize (requiredDegree d (exponentR d t) s (certificateScaleIndex s d t) (degreeFn (certificateScaleIndex s d t)) (kf (certificateScaleIndex s d t)))) :=
+  have hCompositeComputable : Computable₂ fun d t => F (fieldSizeBound (requiredDegree d (exponentR d t) s (certificateScaleIndex s d t) (degreeFn (certificateScaleIndex s d t)) (kf (certificateScaleIndex s d t)))) :=
     hFc.comp₂ hS
   have hJ1 := (hC (ℕ × ℕ) _ _ hCompositeComputable (Computable.const 1)).1
-  have hQ : Computable₂ fun d t => (F (importedBlockSize (requiredDegree d (exponentR d t) s (certificateScaleIndex s d t) (degreeFn (certificateScaleIndex s d t)) (kf (certificateScaleIndex s d t)))) + 1) *
-      importedBlockSize (requiredDegree d (exponentR d t) s (certificateScaleIndex s d t) (degreeFn (certificateScaleIndex s d t)) (kf (certificateScaleIndex s d t))) := (hC (ℕ × ℕ) _ _ hJ1 hS).2.1
+  have hQ : Computable₂ fun d t => (F (fieldSizeBound (requiredDegree d (exponentR d t) s (certificateScaleIndex s d t) (degreeFn (certificateScaleIndex s d t)) (kf (certificateScaleIndex s d t)))) + 1) *
+      fieldSizeBound (requiredDegree d (exponentR d t) s (certificateScaleIndex s d t) (degreeFn (certificateScaleIndex s d t)) (kf (certificateScaleIndex s d t))) := (hC (ℕ × ℕ) _ _ hJ1 hS).2.1
   refine ⟨_, hA hP hC cF _ _ hcF hCompositeComputable hQ, fun d t => ?_⟩
   rcases Nat.eq_zero_or_pos d with rfl | hd
   · exact bound_of_zero _ _
@@ -30,8 +30,8 @@ theorem vanishing_reduction_of_computability (hP : NatPowPrimrec) (hC : Computab
   obtain ⟨k, hk⟩ : ∃ k, k = requiredDegree d (exponentR d t) s (certificateScaleIndex s d t) (degreeFn (certificateScaleIndex s d t)) (kf (certificateScaleIndex s d t)) := ⟨_, rfl⟩
   rw [← hk] at h1 h2 h3 h4
   have hs := hO.1 k
-  have hKLeBlockSize : k ≤ importedBlockSize k := le_trans (by nlinarith) hs
-  have hFSpec := hF' (AuxVar2 (exponentR d t) × Fin d) (Fin 7 × Fin d) Unit (degreeFn (certificateScaleIndex s d t) + 1) (d + 1) (importedBlockSize k)
+  have hKLeBlockSize : k ≤ fieldSizeBound k := le_trans (by nlinarith) hs
+  have hFSpec := hF' (AuxVar2 (exponentR d t) × Fin d) (Fin 7 × Fin d) Unit (degreeFn (certificateScaleIndex s d t) + 1) (d + 1) (fieldSizeBound k)
     (by rw [Fintype.card_prod, Fintype.card_fin]; nlinarith [Nat.mul_le_mul h1 (show d ≤ k by omega)])
     (by rw [Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]; nlinarith [Nat.mul_le_mul h2 (show d ≤ k by omega)])
     (by rw [Fintype.card_unit]; omega) (Nat.succ_pos _) (h4.trans hKLeBlockSize) (h3.trans hKLeBlockSize)

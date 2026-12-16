@@ -28,7 +28,7 @@ theorem assemble_transfer_per_degree (frame : GermDerivationEvaluation) (types :
   have hβ : card β ≤ a := le_trans (Fintype.card_le_of_injective I hI) hBetaSpec13.1.1
   obtain ⟨H, hHSpec, hHAux, hHBound⟩ := hProjective3 projective_input hInput11 types a X (L + endpointCutWeight a 2)
     (2 * (m + 1) * size (One.towerExponent (2 * a + 1) a (L + endpointCutWeight a 2) + endpointCutWeight a 1)) J ι β
-    (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound u f) I P ha h3 hBetaSpec13.1.1 hX hJNonneg (fun l => (hBetaSpec13.1.2 l).2)
+    (𝒢.z.val ∘ f) (𝒢.derivationEvalMatrix u f) I P ha h3 hBetaSpec13.1.1 hX hJNonneg (fun l => (hBetaSpec13.1.2 l).2)
     hBetaSpec13.2 hI hPSpec hP h4 hTrace4
   obtain ⟨p, hp0, hpDeg, hpPush⟩ := push hBase16 hEtale3 𝒢 a X L
     (One.towerExponent (2 * a + 1) a (L + endpointCutWeight a 2)) (endpointCutWeight a 9 * L) m J β (f ∘ I) H hs hβ hLimitEq

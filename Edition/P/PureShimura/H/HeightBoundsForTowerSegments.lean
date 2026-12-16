@@ -321,7 +321,7 @@ theorem segment_outputs_explicit (hInertia5 : PureShimuraBounds2.EffectiveResidu
     rw [Nat.cast_succ] at this
     linarith
 end
-theorem secondary_branch_noninert_case (wt : MixedShimura2.Special2.WeightedTensor) (hh : MixedShimura2.Special2.GlobalSections2) (importedHeightGapProof : PureShimuraBounds2.EffectiveResidueSeparation.boundedSpecializationExists) (mono : PureShimuraBounds2.EffectiveResidueSeparation.boundedAuxiliaryFamilyExists) (hInertia5 : PureShimuraBounds2.EffectiveResidueSeparation.boundedInertiaAndExtension) (free : PureShimuraBounds2.EffectiveResidueSeparation.explicitStabilizerConstants)
+theorem secondary_branch_noninert_case (wt : MixedShimura2.Special2.WeightedTensor) (hh : MixedShimura2.Special2.GlobalSections2) (hBoundedSpecialization : PureShimuraBounds2.EffectiveResidueSeparation.boundedSpecializationExists) (mono : PureShimuraBounds2.EffectiveResidueSeparation.boundedAuxiliaryFamilyExists) (hInertia5 : PureShimuraBounds2.EffectiveResidueSeparation.boundedInertiaAndExtension) (free : PureShimuraBounds2.EffectiveResidueSeparation.explicitStabilizerConstants)
     (loc : MixedShimura3.R.ValuationTowerBound) : ShimuraComponentBounds.R.BoundedBranch false := by
   intro D C ζ z m₀ R hR hSpec
   have iterate_le_ack_bound := PureShimuraBounds2.EffectiveResidueSeparation.iterate_le_ack_bound
@@ -361,7 +361,7 @@ theorem secondary_branch_noninert_case (wt : MixedShimura2.Special2.WeightedTens
       (∀ c, embed2 (C.θ 3) c₀ y c ∈ O) ∧ ∀ T ∈ C.𝒯 3, O.valuation (∏ c ∈ T, embed2 (C.θ 3) c₀ y c) < 1)
     (by positivity) (fun O _ ⟨c₀, a1, a2, a3⟩ => ⟨c₀, a2, a1, a3⟩) fun c₀ ⟨_, n0, _⟩ => ?_).mono (fun _ => id)
     (by rw [Fintype.card_fin]; omega) ?_
-  · obtain ⟨G, pt, X, hGSpec, hXSpec, nR, q⟩ := importedHeightGapProof _ (fun o : Option _ => o.elim ζ (embed2 (C.θ 3) c₀ y)) (20 * R₁ + 20) R₁ h₁
+  · obtain ⟨G, pt, X, hGSpec, hXSpec, nR, q⟩ := hBoundedSpecialization _ (fun o : Option _ => o.elim ζ (embed2 (C.θ 3) c₀ y)) (20 * R₁ + 20) R₁ h₁
       (by rw [Fintype.card_option, Fintype.card_fin]; omega)
     obtain ⟨p₀, x0, n₀, hj⟩ := PureShimuraBounds2.EffectiveResidueSeparation.exists_point_matching_specialization hR (hRLeAThree.trans hGSpec) q Function.injective_id hBounds2.1 n0 fun _ => rfl
     obtain ⟨Ψ, N, e, sub, hPos13, e0, hPsiAux, hNBound, c1, hΨ, tow⟩ := mono G.n G.K G.x ((Finset.univ.image fun o => G.M * G.ξ o).erase 0) X _
@@ -387,7 +387,7 @@ theorem secondary_branch_noninert_case (wt : MixedShimura2.Special2.WeightedTens
     rw [← hCEq9] at l
     have l' := Nat.pow_le_pow_right (show 0 < (C.r 3 + 1) * P by omega) l
     exact (hcc y k η _ _ pt hBounds2 hDecay5 (hs c₀) (BinaryPolynomial2.trans PP) n0 q.ev
-      (fun ψ h u => (hΨ ψ h).1 (q.importedHeightGapProof ψ (hΨ ψ h).2 u)) fun p b => b.2).mono (fun _ h => h.mono hDecay5 (by omega) (by omega)) l'
+      (fun ψ h u => (hΨ ψ h).1 (q.vanishingImpliesZero ψ (hΨ ψ h).2 u)) fun p b => b.2).mono (fun _ h => h.mono hDecay5 (by omega) (by omega)) l'
       (add_le_add le_rfl (Nat.cast_le.2 l'))
   · have a : ((C.r 3 * ((C.r 3 + 1) * P) ^ c : ℕ) : ℝ) ≤ B := Nat.cast_le.2 (by omega)
     have P0 : (0 : ℝ) < P := Nat.cast_pos.2 (by omega)

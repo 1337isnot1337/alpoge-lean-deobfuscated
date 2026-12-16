@@ -57,7 +57,7 @@ def L : ℝ := K.J / (K.Q : ℝ) ^ 13
 def sig : ℝ := √K.S.κ
 def row (b : Bool) (I : K.C) : A.CoordPolynomial := if b then (if I = ∅ then 1 else 0) else K.mon I
 def val (c : K.C → ℤ) : A.CoordPolynomial := ∑ I, (c I : A.CoordPolynomial) * K.mon I
-def importedIteratedJumpAckermannBound (σ : Type) [DecidableEq σ] [IndexIntegrality σ] (α : σ) (l : σ × K.C) : A.CoordPolynomial :=
+def indexedBlockRow (σ : Type) [DecidableEq σ] [IndexIntegrality σ] (α : σ) (l : σ × K.C) : A.CoordPolynomial :=
   if l.1 = α then K.row (IndexIntegrality.int α) l.2 else 0
 def shiftedHeight {σ : Type} (z : σ → ℝ) (l : σ × K.C) : ℝ := z l.1 + freeCoordinateCost K.x l.2
 def Size2 (b : Bool) (z : ℝ) : Prop := if b then z = K.hXAux else ∃ i : ℕ, i ≤ K.Q ^ 13 + 1 ∧ z =
@@ -165,7 +165,7 @@ def baseLayerShear (y : ι → K.C → ℤ) : (LayeredIndex K dep × K.C → ℤ
 def pairedCoordinateShear (z : ι → K.C → ℤ) : (IsPlaneNorm dep × K.C → ℤ) → IsPlaneNorm dep × K.C → ℤ :=
   addEmptyColumnMultiples (fun β : SignedDigitExpansion dep => ((β, false) : IsPlaneNorm dep)) (fun β => (β, true)) fun β => z (G.SignedDigitExpansion.slot β)
 def shearedCoordinateRows (z : ι → K.C → ℤ) : IsPlaneNorm dep → IsPlaneNorm dep × K.C → A.CoordPolynomial :=
-  G.survives dep (fun l => K.val (z l)) (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep))
+  G.survives dep (fun l => K.val (z l)) (K.indexedBlockRow (IsPlaneNorm dep))
 
 structure ReductionData4 where
   I : Finset CoordSlot
@@ -181,12 +181,12 @@ structure ReductionData4 where
   dependsRight : ∀ x c, DependsOn (Z (.inr x, c)) (I' : Set CoordSlot)
   hCoordFamily : JointLawApproximation Z (K.shiftedHeight (budget K dep)) 0
   hFrameFixed2 : JointLawApproximation (Z ∘ Prod.map (base_proof K dep τ) id) (K.shiftedHeight (budget K dep ∘ base_proof K dep τ)) 0
-  hInitial2 : K.WittRepresentable (Z ∘ Prod.map Sum.inl id) (K.importedIteratedJumpAckermannBound (ChainLayerIndex K dep)) (activeLayerWeight K dep τ) y₀ (K.invLogPow 60) 100 1
-  hBaseWitness : K.WittRepresentable Z (K.importedIteratedJumpAckermannBound _) (initialWeight2 K dep τ) y₀ (K.invLogPow 60) 100 1
-  hYp : K.UniformlyBounded yp ∧ K.WittRepresentable Z (K.importedIteratedJumpAckermannBound _) (action2 K dep τ) yp (K.invLogPow 60) 100 1
-  hNetwork2 : ∀ ω, K.WittRepresentable (Z ∘ Prod.map (base_proof K dep τ) id) (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) (exceptionRateNNReal K dep τ ω) (Θ ω)
+  hInitial2 : K.WittRepresentable (Z ∘ Prod.map Sum.inl id) (K.indexedBlockRow (ChainLayerIndex K dep)) (activeLayerWeight K dep τ) y₀ (K.invLogPow 60) 100 1
+  hBaseWitness : K.WittRepresentable Z (K.indexedBlockRow _) (initialWeight2 K dep τ) y₀ (K.invLogPow 60) 100 1
+  hYp : K.UniformlyBounded yp ∧ K.WittRepresentable Z (K.indexedBlockRow _) (action2 K dep τ) yp (K.invLogPow 60) 100 1
+  hNetwork2 : ∀ ω, K.WittRepresentable (Z ∘ Prod.map (base_proof K dep τ) id) (K.indexedBlockRow (IsPlaneNorm dep)) (exceptionRateNNReal K dep τ ω) (Θ ω)
       (K.invLogPow 60) 100 1
-  hNetworkFamily : ∀ ω, K.WittRepresentable Z (K.importedIteratedJumpAckermannBound _) (extendedEndpointWeight K dep τ ω) (Θ ω) (K.invLogPow 60) 100 1
+  hNetworkFamily : ∀ ω, K.WittRepresentable Z (K.indexedBlockRow _) (extendedEndpointWeight K dep τ ω) (Θ ω) (K.invLogPow 60) 100 1
   replicate2 : U 0 = y₀ ∧ (∀ l, U (l + 1) = U l ⊞₂ h l • U l) ∧ ∀ l ≤ K.j₀, K.HasScaledBounds (K.Q ^ 43) (U l) ∧
     norm2 (U l).centerByFirstMoment ≤ √2 ^ l * weightDist K.S (initialWeight2 K dep τ) 0 + 2 ^ l * (2 * K.invLogPow 60)
 variable {K dep τ}
@@ -226,13 +226,13 @@ def HasLocalFiltrationLowerBound : Prop := ∀ (y : A.M.F) (e : ℝ), K.TowerSan
   -A.localFiltrationValue q Λ y ≤ K.invLogPow 10 * K.J * norm2 y.centerByFirstMoment + (K.Q : ℝ) ^ 11 * K.lam * K.J * e + K.invLogPow 40 * K.J
 def WeightedValueLowerBound2 (finiteBlockFiltration : IsPlaneNorm dep → ℝ) : Prop := ∀ (N : ℕ) (s t : SignedDigitExpansion dep → ℝ≥0) (y : A.M.F), 0 < N →
     (∀ β, s β ≤ 1 ∧ t β ≤ 1) →
-  K.WittRepresentable F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) ((N : ℝ≥0) • G.wt dep s t) y (N * K.invLogPow 50) 10 (K.Q ^ 10) →
+  K.WittRepresentable F (K.indexedBlockRow (IsPlaneNorm dep)) ((N : ℝ≥0) • G.wt dep s t) y (N * K.invLogPow 50) 10 (K.Q ^ 10) →
   N * (K.affineHeight2 finiteBlockFiltration (G.wt dep s t) - K.invLogPow 9 * K.lam * K.J) ≤ Real.log (q : ℕ) * (A.bracket2 q).b y Λ
 def HasSmallShearRenaming : Prop := ∀ z, HasBoundedPrimePowerFactorization K q SubmodulesInCoordinateSpan z →
   ∃ h : finiteRenamingGroup, Real.log (q : ℕ) * dist (h • Λ) Λ ≤ K.invLogPow 10 * K.J ∧
       IsAdapted (renameFamily2 h F) (map_mem2 (pairedCoordinateShear K dep z) F) K.π
 def HasWeightedPointBounds (ω : ι → ℝ≥0) (p : A.X q) : Prop := ∀ x : A.M.F,
-  K.WittRepresentable F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) (G.wt dep 0 fun β => ω (G.SignedDigitExpansion.slot β)) x (K.invLogPow 50) 10 (K.Q ^ 10) →
+  K.WittRepresentable F (K.indexedBlockRow (IsPlaneNorm dep)) (G.wt dep 0 fun β => ω (G.SignedDigitExpansion.slot β)) x (K.invLogPow 50) 10 (K.Q ^ 10) →
   Real.log (q : ℕ) * dist p Λ ≤ K.J * (norm2 x.centerByFirstMoment + K.invLogPow 10) ∧ ∀ v : A.M.F,
     Real.log (q : ℕ) * (A.bracket2 q).b v Λ + K.J * pairing2 v.centerByFirstMoment x.centerByFirstMoment - K.invLogPow 10 * K.J * norm2 v.centerByFirstMoment ≤
         Real.log (q : ℕ) * (A.bracket2 q).b v p
@@ -281,7 +281,7 @@ structure WeightedFiltrationData where
   level2 : (SignedDigitExpansion dep → ℝ≥0) → (SignedDigitExpansion dep → ℝ≥0) → ℝ → ℤ
   fin : ∀ s t, A.isFiniteBasic (x s t)
   rep : ∀ s t, (∀ β, s β ≤ 1 ∧ t β ≤ 1) → K.UniformlyBounded (x s t) ∧
-      K.WittRepresentable a.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) (G.wt dep s t) (x s t) (K.invLogPow 60) 100 1 ∧
+      K.WittRepresentable a.F (K.indexedBlockRow (IsPlaneNorm dep)) (G.wt dep s t) (x s t) (K.invLogPow 60) 100 1 ∧
     A.D (x s t) ≤ K.affineHeight2 a.finiteBlockFiltration (G.wt dep s t) + K.invLogPow 60 * K.lam * K.J ∧ norm2 (x s t).centerByFirstMoment ≤
         K.Q * K.lam ∧
     A.localFiltrationValue a.q a.Λ (x s t) ≤ 2 * K.invLogPow 9 * K.lam * K.J

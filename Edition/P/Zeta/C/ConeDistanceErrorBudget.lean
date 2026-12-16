@@ -119,7 +119,7 @@ theorem exists_cone_distance_bound (hS : BandApproximantExists) : ∃ c₀ : ℕ
     exact hb
   have hJNonneg : (0 : ℝ) ≤ J := by linarith [hH.lowerBound7]
   have hJCondition : IsAdmissibleZeta.scaleGap e q 1 J := fun π => by
-    have h1 := hH.importedHeightGapProof π
+    have h1 := hH.pairRatioLowerBound π
     have h2 : (1 : ℝ) * J * q (e.lo π) ≤ Hn * J * q (e.lo π) :=
       mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hOneLeHn hJNonneg) (Nat.cast_nonneg _)
     linarith
@@ -249,7 +249,7 @@ theorem exists_cone_distance_bound (hS : BandApproximantExists) : ∃ c₀ : ℕ
         ε * Real.sqrt (Fintype.card σ) :=
       (TransferCertificate.ControlledApprox.reweight 1 _ (TransferCertificate.ControlledApprox.comap2 _ s.controlled_approx_of_same_point)) X₀ hXZero2
     have d2 := hCn c' (by omega) w sc g hBalance hG e (boundedStepFamily h η (scaledIndicatorWeights A f)) m 0 k₁.toNat 5 q Q (Hn + k') hCS witnesses
-      s.ζ s.good (v := ν v) (by have := hv1.1; omega) hv1.2 (by linarith) hH.lowerBound7 hH.importedHeightGapProof hH.hWidthSq hH.hVarpiNonneg X₀ hXZero2
+      s.ζ s.good (v := ν v) (by have := hv1.1; omega) hv1.2 (by linarith) hH.lowerBound7 hH.pairRatioLowerBound hH.hWidthSq hH.hVarpiNonneg X₀ hXZero2
     have d3 := le_trans (le_abs_self _) (Real.abs_le_sqrt hF)
     have hkPrimeNe : (k' : ℝ≥0) ≠ 0 := by exact_mod_cast (by omega : k' ≠ 0)
     have hC : t • (IsAdmissibleZeta.gradedComponent e (fun α => (witnesses α).toRationalApproximantFamily.toStructuralData) (ν v) q).Y X₀ =

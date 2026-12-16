@@ -43,7 +43,7 @@ theorem norm2 (m : x ∈ k) (h : IsBoundedAlgebraic B x) (x0 : x ≠ 0) : ∃ (N
   rw [show B + ((Module.finrank ℚ k : ℝ) - 1) * B = Module.finrank ℚ k * B by ring] at this
   simpa using this
 
-theorem minpoly_derivative_bounded (m : x ∈ k) (h : IsBoundedAlgebraic B x) (importedConstantZero : 0 ≤ B) : aeval x (derivative (minpoly ℤ x)) ≠ 0 ∧ aeval x (derivative (minpoly ℤ x)) ∈ k ∧
+theorem minpoly_derivative_bounded (m : x ∈ k) (h : IsBoundedAlgebraic B x) (hBNonneg : 0 ≤ B) : aeval x (derivative (minpoly ℤ x)) ≠ 0 ∧ aeval x (derivative (minpoly ℤ x)) ∈ k ∧
     IsBoundedAlgebraic (Module.finrank ℚ k * (B + 1)) (aeval x (derivative (minpoly ℤ x))) := by
   classical
   haveI : NumberField k := ⟨⟩
@@ -164,12 +164,12 @@ theorem auxiliary_bound_of_function_estimate {a : ℂ} (h : v.ν a ≤ 1) (f : v
   exact ⟨q, (d.trans (pow_le_pow_of_le_one d0 hz.le j.le_succ)).trans_lt hj⟩
 
 omit v in
-theorem one2 (m : x ∈ k) (h : IsBoundedAlgebraic B x) (importedConstantZero : 0 ≤ B) : ∃ N : ℕ, 0 < N ∧ Real.log N ≤ (Module.finrank ℚ k + B + 2) ^ 4 ∧
+theorem one2 (m : x ∈ k) (h : IsBoundedAlgebraic B x) (hBNonneg : 0 ≤ B) : ∃ N : ℕ, 0 < N ∧ Real.log N ≤ (Module.finrank ℚ k + B + 2) ^ 4 ∧
     ∀ p (v : RulePiece p), ¬ p ∣ N → v.σ x = x → (x ≠ 0 → v.ν x = 1) ∧ ∀ ε > 0, ∃ q : ℚ, v.ν (x - q) < ε := by
   by_cases x0 : x = 0
   · exact ⟨1, one_pos, by rw [Nat.cast_one, Real.log_one]; positivity, fun p v _ _ => ⟨fun z => absurd x0 z, fun ε e =>
       ⟨0, by simpa [x0] using e⟩⟩⟩
-  obtain ⟨d0, hdMem, hdSpec⟩ := minpoly_derivative_bounded m h importedConstantZero
+  obtain ⟨d0, hdMem, hdSpec⟩ := minpoly_derivative_bounded m h hBNonneg
   obtain ⟨N, y, hPos13, e, hy, b⟩ := norm2 (mul_mem m hdMem) (W.CramerKernelSpan.mul h hdSpec) (mul_ne_zero x0 d0)
   refine ⟨N.natAbs, Int.natAbs_pos.2 hPos13, ?_, fun p v d f => ?_⟩
   · rw [Nat.cast_natAbs, Int.cast_abs]

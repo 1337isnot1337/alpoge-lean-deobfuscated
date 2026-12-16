@@ -35,7 +35,7 @@ theorem core_slope_hypothesis : ExplicitAbc.LatticeRealizationOfStageHypotheses 
 
 theorem inequality_fixed_degree : InequalityFixedDegree2 := fun t F _ _ x h₀ h₁ => by
   have := ExplicitAbc.explicit_abc_of_slope core_slope_hypothesis t F x h₀ h₁
-  rwa [ExplicitAbc.importedProjectiveLevelBound, add_comm _ (logRootDiscriminant F)] at this
+  rwa [ExplicitAbc.fieldErrorTerm, add_comm _ (logRootDiscriminant F)] at this
 
 theorem double_tower_abc_bound : uniformHeightConductorFamily fun t => StatementData.expTower 2 (2 ^ 16 * (t + 2)) :=
   ExplicitAbc.tower_abc_bound_of_slope core_slope_hypothesis
@@ -53,6 +53,6 @@ theorem triple_tower_abc_inequality : TripleTowerAbcInequality := fun t F _ _ x 
     Nat.pow_le_pow_right two_pos (show _ ≤ 2 ^ (2 ^ 11 * (t + 2)) by have := lin (2 ^ 11); omega)
   have := (ExplicitAbc.explicit_abc_of_slope core_slope_hypothesis t F x h₀ h₁).trans (add_le_add le_rfl
     (((ExplicitAbc.imported_projective_level_bound_properties _ F).2.1 _ _ C).trans ((ExplicitAbc.imported_projective_level_bound_properties _ F).2.2.2.1 _ _ e)))
-  rwa [ExplicitAbc.importedProjectiveLevelBound, add_comm _ (logRootDiscriminant F)] at this
+  rwa [ExplicitAbc.fieldErrorTerm, add_comm _ (logRootDiscriminant F)] at this
 
 end ArithmeticCore.NumberFields.Bounded2

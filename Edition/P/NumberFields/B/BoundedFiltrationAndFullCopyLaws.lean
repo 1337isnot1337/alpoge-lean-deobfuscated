@@ -60,34 +60,34 @@ def ValueRepresentation : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (K : Va
   (Z : 𝒜 → IntegerObservable) (w : σ → 𝒜 → A.CoordPolynomial), RepresentationLaws K Z w
 structure FrameRowFormCompatibility {A : LocalExpansionData} {n : ℕ} (K : ValueContext A n) (σ : Type) [Fintype σ] [DecidableEq σ] [IndexIntegrality σ] :
     Prop where
-  frame : ∀ P, IsFrameAtPrime P (K.importedIteratedJumpAckermannBound σ)
+  frame : ∀ P, IsFrameAtPrime P (K.indexedBlockRow σ)
   comp : ∀ {τ : Type} [Fintype τ] [DecidableEq τ] [IndexIntegrality τ] (f : τ → σ), Function.Injective f →
     (∀ β, IndexIntegrality.int (f β) = IndexIntegrality.int β) →
-        IsRowFormPullback (fun v => v ∘ Prod.map f id) (K.importedIteratedJumpAckermannBound τ) (K.importedIteratedJumpAckermannBound σ ∘ f)
+        IsRowFormPullback (fun v => v ∘ Prod.map f id) (K.indexedBlockRow τ) (K.indexedBlockRow σ ∘ f)
   add : ∀ (α γ : σ) (u : ℤ), α ≠ γ → IndexIntegrality.int α = IndexIntegrality.int γ →
-    IsRowFormPullback (hSumEstimate4 (addCoordinateMultiple α γ u)) (K.importedIteratedJumpAckermannBound σ)
-        (addRowsWithCoefficients (fun _ : Unit => α) (fun _ => γ) (fun _ => (u : A.CoordPolynomial)) (K.importedIteratedJumpAckermannBound σ))
+    IsRowFormPullback (hSumEstimate4 (addCoordinateMultiple α γ u)) (K.indexedBlockRow σ)
+        (addRowsWithCoefficients (fun _ : Unit => α) (fun _ => γ) (fun _ => (u : A.CoordPolynomial)) (K.indexedBlockRow σ))
   shearMatrix : ∀ {B : Type} [Fintype B] (top bot : B → σ) (c : B → K.C → ℤ), SeparatedByPoints top bot →
     (∀ v, addEmptyColumnMultiples top bot (-c) (addEmptyColumnMultiples top bot c v) = v) ∧ IsRightInvertible (addEmptyColumnMultiples top bot c) ∧
     ((∀ β, IndexIntegrality.int (top β) = false ∧ IndexIntegrality.int (bot β) = true) → ∀ e : B → A.CoordPolynomial,
-      IsRowFormPullback (addEmptyColumnMultiples top bot c) (addRowsWithCoefficients top bot e (K.importedIteratedJumpAckermannBound σ))
-          (addRowsWithCoefficients top bot (fun β => e β + K.val (c β)) (K.importedIteratedJumpAckermannBound σ)))
+      IsRowFormPullback (addEmptyColumnMultiples top bot c) (addRowsWithCoefficients top bot e (K.indexedBlockRow σ))
+          (addRowsWithCoefficients top bot (fun β => e β + K.val (c β)) (K.indexedBlockRow σ)))
 def ShearFrameLaws : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (K : ValueContext A n),
     (∀ (σ : Type) [Fintype σ] [DecidableEq σ] [IndexIntegrality σ], FrameRowFormCompatibility K σ) ∧
   ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ) (z z' : ι → K.C → ℤ), shearedCoordinateRows K dep 0 =
-      K.importedIteratedJumpAckermannBound (IsPlaneNorm dep) ∧
+      K.indexedBlockRow (IsPlaneNorm dep) ∧
     pairedCoordinateShear K dep 0 = id ∧ (∀ v, pairedCoordinateShear K dep (-z) (pairedCoordinateShear K dep z v) = v) ∧
             IsRowFormPullback (pairedCoordinateShear K dep z) (shearedCoordinateRows K dep z') (shearedCoordinateRows K dep (z' + z)) ∧
     (∀ P, IsFrameAtPrime P (shearedCoordinateRows K dep z)) ∧ shearedCoordinateRows K dep z =
       addRowsWithCoefficients (fun β : SignedDigitExpansion dep => ((β, false) : IsPlaneNorm dep)) (fun β => (β, true))
-          (fun β => K.val (z (G.SignedDigitExpansion.slot β))) (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep))
+          (fun β => K.val (z (G.SignedDigitExpansion.slot β))) (K.indexedBlockRow (IsPlaneNorm dep))
 def PairedRepresentation : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (K : ValueContext A n), K.Admissible6 → ∀ {σ : Type} [Fintype σ]
     [DecidableEq σ] [IndexIntegrality σ] {τ : Type} [Fintype τ] [DecidableEq τ] [IndexIntegrality τ] (f : τ → σ)
   (Z : σ × K.C → IntegerObservable) (a : σ × Fin n → ℝ≥0) (b : τ × Fin n → ℝ≥0) (y : A.M.F) (e : ℝ) (i c : ℕ),
       (∀ α, Loc (Z α)) →
   Function.Injective f → (∀ β, IndexIntegrality.int (f β) = IndexIntegrality.int β) → (∀ β j, a (f β, j) = b (β, j)) →
-  (∀ x, x.1 ∉ Set.range f → a x = 0) → K.WittRepresentable (Z ∘ Prod.map f id) (K.importedIteratedJumpAckermannBound τ) b y e i c →
-      K.WittRepresentable Z (K.importedIteratedJumpAckermannBound σ) a y e i c
+  (∀ x, x.1 ∉ Set.range f → a x = 0) → K.WittRepresentable (Z ∘ Prod.map f id) (K.indexedBlockRow τ) b y e i c →
+      K.WittRepresentable Z (K.indexedBlockRow σ) a y e i c
 def pairedWeightShearInvariance : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (K : ValueContext A n), K.Admissible6 →
     ∀ {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ} (F : IsPlaneNorm dep × K.C → IntegerObservable)
   (z z' : ι → K.C → ℤ) (s t : SignedDigitExpansion dep → ℝ≥0) (ξ : ℝ≥0) (y : A.M.F) (e : ℝ) (i m : ℕ),
@@ -124,7 +124,7 @@ def hasBoundedWittRepresentatives : Prop := ∀ {A : LocalExpansionData} {n : �
     [DecidableEq σ] [IndexIntegrality σ] (Z : σ × K.C → IntegerObservable) (z : σ → ℝ) (a : σ × Fin n → ℝ≥0),
   JointLawApproximation Z (K.shiftedHeight z) 0 → (∀ α, K.Size2 (IndexIntegrality.int α) (z α)) → Fintype.card σ ≤ K.Q ^ 15 → ∑ x,
       (a x : ℝ) ≤ (K.Q : ℝ) ^ 28 →
-  ∃ y, K.UniformlyBounded y ∧ K.WittRepresentable Z (K.importedIteratedJumpAckermannBound σ) a y (K.invLogPow 60) 100 1 ∧ A.D y ≤ K.affineHeight2 z a + K.invLogPow 60 * K.lam * K.J
+  ∃ y, K.UniformlyBounded y ∧ K.WittRepresentable Z (K.indexedBlockRow σ) a y (K.invLogPow 60) 100 1 ∧ A.D y ≤ K.affineHeight2 z a + K.invLogPow 60 * K.lam * K.J
 def ArithmeticShearEstimate : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (K : ValueContext A n), K.Admissible6 →
     ∀ {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ] [DecidableEq σ] (Z : 𝒜 → IntegerObservable)
   (w w' : σ → 𝒜 → A.CoordPolynomial) (α γ : σ) (a : σ × Fin n → ℝ≥0) (y : A.M.F) (N : Fin K.k → ℤ)
@@ -145,7 +145,7 @@ def IntegralRepresentation : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (K :
   (a : σ × Fin n → ℝ≥0) (y : A.M.F), JointLawApproximation Z (K.shiftedHeight z) 0 → (∀ δ, K.hXAux ≤ z δ) → Fintype.card σ ≤
       K.Q ^ 15 → α ≠ γ →
   IndexIntegrality.int α = IndexIntegrality.int γ → z γ + 2 * K.hXAux ≤ z α → K.UniformlyBounded y →
-      K.WittRepresentable Z (K.importedIteratedJumpAckermannBound σ) a y (K.invLogPow 60) 100 1 →
+      K.WittRepresentable Z (K.indexedBlockRow σ) a y (K.invLogPow 60) 100 1 →
   InterlacingTails (fun j => a (α, j)) (fun j => a (γ, j)) → K.S.ForMostGoodPrimes K.μ fun P => ∀ m : ℕ,
     m * Real.log (P.1 : ℕ) + z γ + K.hXAux ≤ z α → m * Real.log (P.1 : ℕ) ≤ K.J →
     HasSmallDisplacement (X := A.X P.1) Z ((A.bracket2 P.1).centeredLift ((m : ℝ≥0) • y)) (hSumEstimate4 (addCoordinateMultiple α γ (((P.1 : ℕ) : ℤ) ^ m)))

@@ -52,7 +52,7 @@ theorem matrixBlock {B : Matrix a d ℚ} {C : Matrix c b ℚ} {Y : Matrix c d �
     SizeAtMost2 ν Ω (fromBlocks A B C Y) := by
   rintro (i | i) (j | j)
   exacts [h i j, h' i j, k i j, k' i j]
-theorem importedIteratedJumpAckermannBound {C : Matrix c b ℚ} (h : SizeAtMost2 ν Ω A) (k : SizeAtMost2 ν Ω C) : SizeAtMost2 ν Ω (fromRows A C) := by
+theorem sizeAtMost_fromRows {C : Matrix c b ℚ} (h : SizeAtMost2 ν Ω A) (k : SizeAtMost2 ν Ω C) : SizeAtMost2 ν Ω (fromRows A C) := by
   rintro (i | i)
   exacts [h i, k i]
 theorem neg_symplectic_matrix {g : ℕ} : SizeAtMost2 ν Ω (-J (Fin g) ℚ) := neg2 (matrixBlock topPath one2.neg2 one2 topPath)
@@ -206,7 +206,7 @@ theorem Condition.weight_polynomial_matrix_bound : SizeAtMost2 4 Ω (hMulBound6 
   rw [hMulBound6, ← one_add_one_eq_two]
   exact w.mono.mul ((SizeAtMost2.one2.add .one2).sub2 w)
 theorem integral_of_congruent_intertwiners : HasLinearLift 6 Ω fun M => ∀ β β' δ γ, IsTranslationBound e β δ γ → β * β' = 1 → Support2 M (β - 1) → Support2 2⁻¹ β' → Support2 M (δ - 1) → Support2 1 γ := by
-  obtain ⟨l, hl, sl⟩ := (SizeAtMost2.importedIteratedJumpAckermannBound (A := of fun (p : SymplecticIndex (g + r) × SymplecticIndex (g + r)) i => e.ρ (Pi.single i 1) p.1 p.2)
+  obtain ⟨l, hl, sl⟩ := (SizeAtMost2.sizeAtMost_fromRows (A := of fun (p : SymplecticIndex (g + r) × SymplecticIndex (g + r)) i => e.ρ (Pi.single i 1) p.1 p.2)
     (fun p i => ζ.ρ i 0 p.1 p.2) (ζ.α 0)).exists_bounded_inner_inverse
   generalize hA : fromRows _ e.α = A at hl
   have c : ∀ v, A *ᵥ v = Sum.elim (fun p => e.ρ v p.1 p.2) (e.α *ᵥ v) := fun v => by
@@ -255,7 +255,7 @@ theorem congruence_preserves_block_ranges : HasLinearLift 19 Ω fun M => ∀ μ 
       (∃ y, symplecticBlock e y = intToRat γ.1 * symplecticBlock e x * (intToRat γ.1)⁻¹ ∧ e.α *ᵥ y = castMap2 δ *ᵥ e.α *ᵥ x) ∧ intToRat γ.1 * translationBlock e x ∈ LinearMap.range (translationBlock e) := by
   obtain ⟨F, hF, sF⟩ := exists_bounded_column_splitting ζ a
   refine mono_of_pos (factorial_levels_and (preserve_range_of_deep_congruence (K := fromBlocks ((-J (Fin g) ℚ) ⊗ₖ (-J (Fin g) ℚ)) 0 0 (-killingMatrix2 B.D.L ℚ)) ?_
-    (.matrixBlock (SizeAtMost2.neg_symplectic_matrix.tensor2 .neg_symplectic_matrix) .topPath .topPath ζ.k.neg2) (ζ.leading_block_matrix_bound.importedIteratedJumpAckermannBound (ζ.α 2)))
+    (.matrixBlock (SizeAtMost2.neg_symplectic_matrix.tensor2 .neg_symplectic_matrix) .topPath .topPath ζ.k.neg2) (ζ.leading_block_matrix_bound.sizeAtMost_fromRows (ζ.α 2)))
     (factorial_levels_forall fun i => factorial_levels_forall fun j => commute_of_deep_congruence (ν := 10) .neg_symplectic_matrix ((ζ.valClosure i _).mul (sF j).mono))) ?_
   · rw [fromBlocks_transpose, ← kroneckerMap_transpose, transpose_neg, transpose_neg, killing_matrix_transpose, J_transpose]
     ext (i | i) (j | j) <;> simp

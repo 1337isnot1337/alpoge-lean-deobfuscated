@@ -40,15 +40,15 @@ namespace RectangleRepresentation
 
 omit [IsAlgClosed k] [hasGraphSizeBound k K] in
 theorem IsPlaneAtlas.to_chart_system (h : σ.IsPlaneAtlas ξ υ G N) : σ.PlaneChartConditions ξ υ G N := by
-  refine ⟨fun c => (h.chart2 c).importedPlaneHeightTheorem.monic, h.natDegree_eq, fun c => ?_, fun c => (h.chart2 c).ne_zero_of_ne_zero.1,
-    fun c => (h.chart2 c).importedPlaneHeightTheorem, fun c => (h.chart2 c).is_separating_parameter2, h.xEq, h.yEq⟩
+  refine ⟨fun c => (h.chart2 c).isPlaneModel.monic, h.natDegree_eq, fun c => ?_, fun c => (h.chart2 c).ne_zero_of_ne_zero.1,
+    fun c => (h.chart2 c).isPlaneModel, fun c => (h.chart2 c).is_separating_parameter2, h.xEq, h.yEq⟩
   have := (h.chart2 c).isDeg
   rwa [h.natDegree_eq c] at this
 
 omit [IsAlgClosed k] [hasGraphSizeBound k K] in
 theorem PlaneChartConditions.base_chart_properties (h : σ.PlaneChartConditions ξ υ G N) :
     IsPlaneModel ξ υ (G σ.baseChart) ∧ IsSeparatingElement k ξ ∧ aevalAeval ξ υ (derivative (G σ.baseChart)) ≠ 0 := by
-  have hp := h.importedPlaneHeightTheorem σ.baseChart
+  have hp := h.isPlaneModel σ.baseChart
   have hs := h.is_separating_parameter2 σ.baseChart
   rw [h.xEq, h.yEq] at hp
   rw [h.xEq] at hs
@@ -112,7 +112,7 @@ theorem PlaneChartConditions.numerator_relation_iff (h : σ.PlaneChartConditions
   obtain ⟨hp, -, hy0⟩ := h.base_chart_properties
   have hd := h.base_numerator_ne_zero c
   have hgy : aevalAeval (σ.chartX3 ξ υ G N c) (σ.chartY3 ξ υ G N c) (derivative (G c)) ≠ 0 :=
-    (h.importedPlaneHeightTheorem c).derivative_ne_zero_iff_separating.2 (h.is_separating_parameter2 c)
+    (h.isPlaneModel c).derivative_ne_zero_iff_separating.2 (h.is_separating_parameter2 c)
   rw [IsChartTransition, ← hp.aeval_aeval_eq_zero_iff_dvd, map_sub, sub_eq_zero]
   simp only [map_mul, map_pow, h.homogenized_derivative_eval c, h.transition_derivative_eval c,
     aeval_aeval_homogenized_substitution (h.chartX_mul_numerator c) (h.chartY_mul_numerator c) hu', baseSectionEval, chartSectionEval, normalizedEval]
@@ -133,7 +133,7 @@ theorem PlaneChartConditions.valuation_transition (h : σ.PlaneChartConditions �
   have hxc := h.is_separating_parameter2 c
   have hD : derivativeWrt k ξ (σ.chartX3 ξ υ G N c) ≠ 0 := (isSeparating_iff_derivative_ne_zero hξ).1 hxc
   have h0 : differentialOrder k (σ.chartX3 ξ υ G N c) P = 0 :=
-    IsRegularChartAt.differentialOrder_eq_zero hP (h.monic c) (h.importedPlaneHeightTheorem c).aeval_eq_zero (h.importedPlaneHeightTheorem c).heightBound22
+    IsRegularChartAt.differentialOrder_eq_zero hP (h.monic c) (h.isPlaneModel c).aeval_eq_zero (h.isPlaneModel c).heightBound22
   have hDEq := congrArg (fun D : Divisor3 k K => D P) (differentialDivisor_change hξ hxc)
   simp only [Finsupp.add_apply, principal_divisor_apply, differentialDivisor_apply hxc, h0] at hDEq
   have hValExp : P.1 (derivativeWrt k ξ (σ.chartX3 ξ υ G N c)) = WithZero.exp (differentialDivisor k ξ P) := by
@@ -155,7 +155,7 @@ theorem PlaneChartConditions.mem_pluricanonical_of_cover (h : σ.PlaneChartCondi
     intro c hc v
     rw [h.valuation_transition hc]
     obtain ⟨hx1, -⟩ := id hc
-    have hy1 := valuation_root_le_one_of_monic P (h.monic c) (h.importedPlaneHeightTheorem c).aeval_eq_zero hx1
+    have hy1 := valuation_root_le_one_of_monic P (h.monic c) (h.isPlaneModel c).aeval_eq_zero hx1
     exact mul_le_of_le_one_left' (valuation_aevalAeval_le_one P hx1 hy1 v)
   rcases hcov P with hc | hc
   · rw [← h.transition_base_eq]

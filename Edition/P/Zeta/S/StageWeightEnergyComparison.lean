@@ -253,7 +253,7 @@ theorem stage_energy_comparison_and_drop {σ Pl Rest : Type} [Fintype σ] [Decid
     intro π
     rw [indicator_weight_eq_sum_exp_differences _ (hH.stage_identity (e.up π)), indicator_weight_eq_sum_exp_differences _ (hH.stage_identity (e.lo π)), ← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun k _ => ?_
-    have hp := hH.importedPlaneHeightTheorem π k
+    have hp := hH.pairStepBounds π k
     split_ifs with hg
     · have h1 : f (e.up π) k = f (e.lo π) k + 1 := by omega
       rw [h1]; push_cast; ring

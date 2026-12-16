@@ -57,7 +57,7 @@ theorem exists_minimal_pole_element (P : CoordinateFamily k 2) (O : IndexSet k P
   (exists_prime_valuation_of_not_integral P (Finset.notMem_singleton.1 h)).imp fun _ e => e.1
 theorem exists_regular_with_pole_order (P : CoordinateFamily k 2) (O : IndexSet k P.Φ) (l : ℕ) (h : 1 - (l : ℤ) < ratIndicator k P.Φ) : ∃ a, weightedSimplex O a ∧ O.ord2 a = -l :=
   let ⟨_, hx⟩ := exists_minimal_pole_element P O
-  by_contra fun n => (importedHeightGapProof hx fun a _ r e => n ⟨a, r, e⟩).not_gt h
+  by_contra fun n => (ratIndicator_le_one_sub hx fun a _ r e => n ⟨a, r, e⟩).not_gt h
 def NoSimplePole (P : CoordinateFamily k 2) : Prop := ∀ (O : IndexSet k P.Φ) a, weightedSimplex O a → O.ord2 a ≠ -1
 theorem ratIndicator_eq_two_of_not {P : CoordinateFamily k 2} (h : ¬ NoSimplePole P) : ratIndicator k P.Φ = 2 := by
   by_contra n

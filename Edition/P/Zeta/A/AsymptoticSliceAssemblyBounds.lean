@@ -175,7 +175,7 @@ theorem exists_slice_assembly_bounds (w₀ : Setup2 L) (ϖ : 𝓞 L) {β₀ c₁
   intro c₀ hc₀
   have hC0Nonneg : 0 ≤ c₀ := by have := abs_nonneg aQ; linarith
   obtain ⟨x₁, hx₁⟩ := degree_add_sum_filtration_defect_le.symmetricTowerExcess w₀ ϖ hβ₀ hFrickeTransform C hTheta hδ hA hc₀
-  obtain ⟨x₃, hx₃⟩ := degree_add_sum_filtration_defect_le.importedMixedShimuraHeightsProof w₀ ϖ hβ₀ hFrickeTransform hc₁ C hδ hA hc₀
+  obtain ⟨x₃, hx₃⟩ := degree_add_sum_filtration_defect_le.exists_polynomial_branch_threshold w₀ ϖ hβ₀ hFrickeTransform hc₁ C hδ hA hc₀
   obtain ⟨x₄, hx4⟩ := degree_add_sum_filtration_defect_le.eventually_normalized_error_le_rpow_neg hA hc₀ (Fintype.card (L ≃ₐ[ℚ] L)) hd
   refine ⟨3 * c₀ + |aQ| + 2 * A + 25, max (max x₁ x₃) (max x₄ ((2 : ℝ) ^ 11)), ?_⟩
   intro x hx η hEtaBound hEtaAux n hn hnLower3 hnx N M f hN hM hOneLeNnM hJoin hMass

@@ -29,7 +29,7 @@ theorem bounded_automorphic_zilber_pink : BoundedAutomorphicZilberPink := Defina
 theorem domain_points_have_hermitian_lifts : DomainPointsHaveHermitianLifts := HermitianLiftConstruction.bilin_reduction (coeff_norm_holds ⟨⟩) (local_uniformization2 ⟨⟩) (energy_valuation_bounds2 ⟨⟩) (block_lie_products ⟨⟩) (gradient_stability_holds2 ⟨⟩)
 theorem jet_block_map_eq_top : HermitianPointsHaveDomainLifts := ComplexStructureRigidity.jet_block_map_eq_top (coeff_norm_holds ⟨⟩) (local_uniformization2 ⟨⟩)
 
-theorem importedMixedShimuraZilberPink : ZilberPink2 :=
+theorem hermitian_zilber_pink : ZilberPink2 :=
   FrameTransport.hermitian_zilber_pink_reduction (coeff_norm_holds ⟨⟩) analyticity_and_normal_sums bounded_automorphic_zilber_pink (B.right_independent_of_basis_change (coeff_norm_holds ⟨⟩) (local_uniformization2 ⟨⟩)) domain_points_have_hermitian_lifts jet_block_map_eq_top (AnalyticFrames.left_supplement_of_base domain_points_have_hermitian_lifts jet_block_map_eq_top) (FrameCompactness.nu2 (coeff_norm_holds ⟨⟩) domain_points_have_hermitian_lifts)
     (U.transfer_statement_of_inputs (coeff_norm_holds ⟨⟩) (prelim_auxiliary_hypothesis ⟨⟩) (local_uniformization2 ⟨⟩) (preliminary_consequence_input ⟨⟩) (reduced_metric_complex_bounds ⟨⟩) (prelim_reduction_input ⟨⟩) domain_points_have_hermitian_lifts)
     (ConjugationAction.lowerComparison_of_inputs (coeff_norm_holds ⟨⟩) (prelim_auxiliary_hypothesis ⟨⟩) (atypical_estimates ⟨⟩) domain_points_have_hermitian_lifts jet_block_map_eq_top)

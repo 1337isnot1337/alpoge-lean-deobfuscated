@@ -38,7 +38,7 @@ structure LadderCutoffAlgebra (c c' : ι → Module.End ℂ S) (π : ℕ → Mod
 structure LadderCutoffTopology (c c' : ι → Module.End ℂ S) (π : ℕ → Module.End ℂ S) : Prop where
   fin : ∀ k, FiniteDimensional ℂ (LinearMap.range (π k))
   lim : ∀ u, Tendsto (fun k => π k u) atTop (𝓝 u)
-  importedHeightGapProof : ∀ (k : ℕ) u, k * ‖u - π k u‖ ^ 2 ≤ ∑ i, ‖c i u‖ ^ 2
+  cutoffTail : ∀ (k : ℕ) u, k * ‖u - π k u‖ ^ 2 ≤ ∑ i, ‖c i u‖ ^ 2
   cyc : ∀ W : Submodule ℂ S, (∀ w, (∀ i, c i w = 0) → w ∈ W) → (∀ i, ∀ u ∈ W, c' i u ∈ W) → ∀ k u, π k u ∈ W
 
 def LadderCompactness2 (c : ι → Module.End ℂ S) : Prop := ∀ u : ℕ → S, (∃ B, ∀ k, ‖u k‖ ≤ B) →
@@ -116,7 +116,7 @@ structure HodgeData where
   hMulZero : H * G = 0
   comm : ∀ X, Commute X (D * D' + D' * D) → Commute X H ∧ Commute X G
   fin : FiniteDimensional ℂ (LinearMap.range H)
-  importedHeightGapProof : ∀ u, ‖u - H u‖ ≤ γ * (‖D u‖ + ‖D' u‖)
+  remainderBound : ∀ u, ‖u - H u‖ ≤ γ * (‖D u‖ + ‖D' u‖)
 
 def HodgeDataExistence : Prop := ∀ (S : Type) [NormedAddCommGroup S] [InnerProductSpace ℂ S] (D D' π : Module.End ℂ S) (C : ℝ),
   IsAdjointPair2 D D' → D * D = 0 → IsAdjointPair2 π π → π * π = π → FiniteDimensional ℂ (LinearMap.range π) →
@@ -181,7 +181,7 @@ def HodgeData.swap3 (h : HodgeData S) : HodgeData S where
   hMulZero := h.hMulZero
   comm := fun X hX => h.comm X (by rwa [add_comm] at hX)
   fin := h.fin
-  importedHeightGapProof := fun u => by rw [add_comm]; exact h.importedHeightGapProof u
+  remainderBound := fun u => by rw [add_comm]; exact h.remainderBound u
 
 theorem SmallDiffPerturbation.swap3 {h h₁ : HodgeData S} {P P' x x' A A' : Module.End ℂ S} {δ : ℝ} (N : SmallDiffPerturbation h h₁ P P' x x' A A' δ) :
     SmallDiffPerturbation h.swap3 h₁.swap3 P' P (-x') (-x) A' A δ where

@@ -61,10 +61,10 @@ def weightedBoundFromPairBound : Prop := ∀ (𝒟 : Set ℕ) (a b : ℕ), LogJa
 
 theorem weighted_bound_of_frame_reductions (uniform_bounds_of_system_bounds : weightedBoundFromStageBounds) (normal : BlockScaleReduction) (slot_optional_label_card_le : frameSelectionHeightBound)
     (frames : frameBoundFromPairBound) (bound : normalizedStageBoundFromFrames)
-    (covering : ∀ (S : System) (lead : S.B → S.σ), S.IsCompatibleLead lead → S.FiniteModelReduction lead) (importedMixedShimuraHeightsProof : FiniteSystemBound)
+    (covering : ∀ (S : System) (lead : S.B → S.σ), S.IsCompatibleLead lead → S.FiniteModelReduction lead) (hFiniteSystemBound : FiniteSystemBound)
     (euler : IsCenteredGaussian) : weightedBoundFromPairBound := fun 𝒟 a b h =>
   uniform_bounds_of_system_bounds 𝒟 a b fun S Λ ε hε => normal S Λ 𝒟 a b ε hε fun lead hl =>
-    bound covering slot_optional_label_card_le importedMixedShimuraHeightsProof euler 𝒟 a b (frames _ _ h) S Λ ε hε lead hl
+    bound covering slot_optional_label_card_le hFiniteSystemBound euler 𝒟 a b (frames _ _ h) S Λ ε hε lead hl
 
 def ExplicitInequalities2 : Prop := ∀ baseProp 𝒟 e B C, weightedMinorHeightBound baseProp 𝒟 e B C →
   tangentFormHeightBound baseProp 𝒟 (liftedBound e) (lift e B) (lift e C) ∧ planeCurveHeightBound2 baseProp 𝒟 (liftedBound e) (lift e B) (lift e C)

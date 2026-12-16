@@ -172,16 +172,16 @@ theorem exists_polynomial_bound_e2 : ∃ (B : ℝ) (b : ℕ), 0 ≤ B ∧ ∀ z,
   have C0 : 0 ≤ C := (norm_nonneg _).trans (finiteness_branch_of_auxiliary_results _ base_point_mem_domain).2.2.2.2
   have k : HasPolynomialCoordinates (grw (fun p : (Fin a.m → ℂ) × D.X => 1 + ‖p.1‖) fun p => by simp) Prod.fst := fun j =>
     ⟨1, 1, zero_le_one, fun p => by linarith [norm_le_pi_norm p.1 j]⟩
-  obtain ⟨B, b, importedConstantZero, hB⟩ := matrixPointMap_mem_subalgebra ((HasPolynomialCoordinates.e2 (D := D) (k.padded_tensor_map_iff fun j i => (a.N j i : ℂ))).mul
+  obtain ⟨B, b, hBNonneg, hB⟩ := matrixPointMap_mem_subalgebra ((HasPolynomialCoordinates.e2 (D := D) (k.padded_tensor_map_iff fun j i => (a.N j i : ℂ))).mul
     (HasPolynomialCoordinates.e2 (v := fun p => D.co D.y₀ p.2.1) fun j => ⟨C, 0, C0, fun p => by
       linarith [norm_le_pi_norm (D.co D.y₀ p.2.1) j, (finiteness_branch_of_auxiliary_results _ p.2.2).2.2.2.2]⟩)) D.y₀
-  exact ⟨B, b, importedConstantZero, fun z x hx => by rw [matrixPointMap_eq_det_lift]; exact hB (z, ⟨x, hx⟩)⟩
+  exact ⟨B, b, hBNonneg, fun z x hx => by rw [matrixPointMap_eq_det_lift]; exact hB (z, ⟨x, hx⟩)⟩
 theorem tagCoordMap {f : Vec2 D.n ℝ → ℂ} (hf : f ∈ D.polynomialGrowthFunctions) (k : ℕ) (R : ℝ) : ∃ (C : ℝ) (c : ℕ), 0 ≤ C ∧ ∀ x ∈ D.X, ‖x‖ ≤ R →
     ∀ z y, (∀ j, 0 ≤ (z j).im) → D.shift_invariant_of_le (a.coordVal z) x y → ‖f y / D.idx5 (D.e2 (a.coordVal z)) x ^ k‖ ≤ C * (1 + ‖z‖) ^ c := by
   obtain ⟨-, A, e, hA⟩ := hf
   obtain ⟨C, c, finiteness_branch_of_auxiliary_results, -⟩ := (cn D).2.2.2.2
   have C0 : 0 ≤ C := (norm_nonneg _).trans (finiteness_branch_of_auxiliary_results _ base_point_mem_domain).2.2.2.2
-  obtain ⟨B, b, importedConstantZero, hB⟩ := exists_polynomial_bound_e2 a cn
+  obtain ⟨B, b, hBNonneg, hB⟩ := exists_polynomial_bound_e2 a cn
   obtain ⟨T, hT⟩ : ∃ T, T = C * (1 + |R|) ^ c := ⟨_, rfl⟩
   have hTNonneg : 0 ≤ T := by rw [hT]; positivity
   refine ⟨|A| * (1 + T * C * B ^ 2) ^ e * T ^ k, b * 2 * e, by positivity, fun x hx hR z y hz t => ?_⟩

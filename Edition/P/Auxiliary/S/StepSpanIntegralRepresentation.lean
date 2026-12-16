@@ -93,7 +93,7 @@ variable (h : IsGaussianRank r) {ρ : RankRealization r} (W : UnitIntervalModel 
 include h
 
 theorem rel_coordinate_eq_lintegral_step (e : E) (b c : ℝ) :
-    ρ.M.rel (ρ.coordinateSubmodule e b ⟨0, c⟩) (ρ.K ⟨0, 0⟩) = ∫⁻ x, exponentialStep c b x ∂(importedProjectiveLevelBound h W e).extendedGroupLaw := by
+    ρ.M.rel (ρ.coordinateSubmodule e b ⟨0, c⟩) (ρ.K ⟨0, 0⟩) = ∫⁻ x, exponentialStep c b x ∂(coordinateFiltration h W e).extendedGroupLaw := by
   rw [lintegral_exp_step, h.rel_cut_base_scale, ← ofReal_coordinate_tail h ρ, ← measure_real_Ici_eq_tail h W,
     measureReal_def, ENNReal.ofReal_toReal (measure_ne_top _ _)]
 
@@ -107,7 +107,7 @@ theorem coordinate_inf_step_span (hφ : Monotone φ) (e : E) {B : Finset ℝ} {b
       ((coordinate_mono ρ e le_rfl hb).trans (coordinate_le_step_span ρ e φ hb')))
 
 theorem rel_step_span_eq_lintegral (hφ : Monotone φ) (e : E) (B : Finset ℝ) :
-    ρ.M.rel (stepSpan ρ e φ B) (ρ.K ⟨0, 0⟩) = ∫⁻ x, toBoundedStep φ B x ∂(importedProjectiveLevelBound h W e).extendedGroupLaw := by
+    ρ.M.rel (stepSpan ρ e φ B) (ρ.K ⟨0, 0⟩) = ∫⁻ x, toBoundedStep φ B x ∂(coordinateFiltration h W e).extendedGroupLaw := by
   induction B using Finset.induction_on_max with
   | empty => simp [stepSpan, toBoundedStep, ρ.M.rel_self]
   | insert a s hlt ih =>
@@ -126,7 +126,7 @@ theorem rel_step_span_eq_lintegral (hφ : Monotone φ) (e : E) (B : Finset ℝ) 
 theorem rel_eq_lintegral_of_step_approx (hφ : Monotone φ) (hφ' : Continuous φ) (e : E) {T : ρ.Sub Unit}
     (hK : ρ.K ⟨0, 0⟩ ≤ T) (below : ∀ b, ρ.coordinateSubmodule e b ⟨0, φ b⟩ ≤ T)
     (span : ∀ ε > (0 : ℝ≥0∞), ∃ B, ρ.M.rel T (stepSpan ρ e φ B) ≤ ε) :
-    ρ.M.rel T (ρ.K ⟨0, 0⟩) = ∫⁻ x, ENNReal.ofReal (Real.exp (φ x)) ∂(importedProjectiveLevelBound h W e).extendedGroupLaw := by
+    ρ.M.rel T (ρ.K ⟨0, 0⟩) = ∫⁻ x, ENNReal.ofReal (Real.exp (φ x)) ∂(coordinateFiltration h W e).extendedGroupLaw := by
   refine le_antisymm (ENNReal.le_of_forall_pos_le_add fun ε hε _ => ?_)
     ((lintegral_exp_le_iSup_rational_steps hφ' _).trans (iSup_le fun t => ?_))
   · obtain ⟨B, hB⟩ := span ε (ENNReal.coe_pos.2 hε)
@@ -137,7 +137,7 @@ theorem rel_eq_lintegral_of_step_approx (hφ : Monotone φ) (hφ' : Continuous �
     exact ρ.M.rel_mono_left (sup_le (Finset.sup_le fun b _ => below b) hK) _
 
 theorem lintegral_exp_filtration (e : E) :
-    ∫⁻ x, ENNReal.ofReal (Real.exp x) ∂(importedProjectiveLevelBound h W e).extendedGroupLaw =
+    ∫⁻ x, ENNReal.ofReal (Real.exp x) ∂(coordinateFiltration h W e).extendedGroupLaw =
       ENNReal.ofReal (Real.exp (‖e‖ ^ 2 / 2)) := by
   simpa [rel_vector_sup_base h] using (rel_eq_lintegral_of_step_approx h W (φ := fun x => 0 + x) (monotone_id.const_add 0)
     (by fun_prop) e le_sup_right (fun b => coordinate_le_vector_sup_base ρ e b 0) fun ε hε => by
@@ -159,7 +159,7 @@ theorem exists_coordinate_approx_const (e : E) (c : ℝ) {ε : ℝ≥0∞} (hε 
   exact ENNReal.ofReal_le_ofReal (by nlinarith [one_sub_tail_le_exp h ρ e b, Real.exp_pos c])
 
 theorem rel_sup_eq_lintegral_exp_max (ξ : E) (β β' : ℝ) : ρ.M.rel (ρ.U ⟨ξ, β⟩ ⊔ ρ.U ⟨0, β'⟩) (ρ.K ⟨0, 0⟩) =
-    ∫⁻ x, ENNReal.ofReal (Real.exp (max (x + β) β')) ∂(importedProjectiveLevelBound h W ξ).extendedGroupLaw := by
+    ∫⁻ x, ENNReal.ofReal (Real.exp (max (x + β) β')) ∂(coordinateFiltration h W ξ).extendedGroupLaw := by
   rw [← ρ.M.rel_sup_left]
   refine rel_eq_lintegral_of_step_approx h W (φ := fun x => max (x + β) β')
     (fun a b hab => max_le_max_right β' (add_le_add_left hab β)) (by fun_prop) ξ le_sup_right

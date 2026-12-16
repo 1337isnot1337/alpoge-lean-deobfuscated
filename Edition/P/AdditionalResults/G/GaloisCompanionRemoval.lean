@@ -16,7 +16,7 @@ open MvPolynomial Filter Topology PfaffianCounting
 
 namespace D
 
-theorem importedHeightGapProof {X : Type} [MetricSpace X] (P : Finset X) :
+theorem exists_pos_separation {X : Type} [MetricSpace X] (P : Finset X) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ p ∈ P, ∀ q ∈ P, p ≠ q → 2 * δ < dist p q := by
   have h : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ∀ p ∈ P, ∀ q ∈ P, p ≠ q → 2 * δ < dist p q := by
     refine (eventually_all_finset P).2 fun p _ => (eventually_all_finset P).2 fun q _ => ?_
@@ -54,7 +54,7 @@ theorem removeGaloisCompanion_of_bounds (al : PfaffianCounting.ThetaAlgebraicity
       have := congrFun h i
       simpa [Finset.piecewise_eq_of_notMem _ _ _ hi] using this
   rw [← Finset.card_image_of_injOn hinj]
-  obtain ⟨δ, δ0, hδ⟩ := D.importedHeightGapProof (P.image fun p => Λ.piecewise p' p)
+  obtain ⟨δ, δ0, hδ⟩ := D.exists_pos_separation (P.image fun p => Λ.piecewise p' p)
   obtain ⟨cc, pt, hPtSpec⟩ := hFlatRep ι G ∅ (P.image fun p => Λ.piecewise p' p) δ hGNonneg
     (fun x => by rw [hGEq]; exact add_nonneg (mul_self_nonneg _) (hSumSqNonneg x)) δ0 (by
       intro r hr

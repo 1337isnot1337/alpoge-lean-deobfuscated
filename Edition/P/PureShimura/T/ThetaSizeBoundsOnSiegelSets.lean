@@ -36,12 +36,12 @@ theorem exists_poly_growth (h : ∀ i, (fun y => θ y i) ∈ D.polynomialGrowthF
       (Finset.single_le_sum (f := fun i => |C i|) (fun _ _ => abs_nonneg _) (Finset.mem_univ i))).trans
         (le_add_of_nonneg_left zero_le_one)) (pow_le_pow_right₀ (EntrywiseAnalyticAt.P.one_le_one_add_norm3 y) (Finset.single_le_sum
           (fun _ _ => Nat.zero_le _) (Finset.mem_univ i))) (by positivity) (by positivity))⟩
-theorem exp_neg_le_of_poly_bound {s C B y : ℝ} {e : ℕ} (h : Real.exp (-(C * (1 + y))) ≤ B * (1 + y) ^ e * s) (s0 : 0 ≤ s) (importedConstantZero : 0 ≤ B)
+theorem exp_neg_le_of_poly_bound {s C B y : ℝ} {e : ℕ} (h : Real.exp (-(C * (1 + y))) ≤ B * (1 + y) ^ e * s) (s0 : 0 ≤ s) (hBNonneg : 0 ≤ B)
     (hyPos : 0 ≤ y) : Real.exp (-((C + e + B) * (1 + y))) ≤ s := by
-  refine fin (u := C * (1 + y) + e * y) ?_ s0 importedConstantZero hyPos (by nlinarith [(Nat.cast_nonneg e : (0 : ℝ) ≤ e)])
+  refine fin (u := C * (1 + y) + e * y) ?_ s0 hBNonneg hyPos (by nlinarith [(Nat.cast_nonneg e : (0 : ℝ) ≤ e)])
   rw [neg_add, Real.exp_add, Real.exp_neg (e * y), mul_inv_le_iff₀ (Real.exp_pos _), Real.exp_nat_mul, mul_right_comm]
   exact h.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity)
-    ((add_comm _ _).trans_le (Real.add_one_le_exp y)) e) importedConstantZero) s0)
+    ((add_comm _ _).trans_le (Real.add_one_le_exp y)) e) hBNonneg) s0)
 theorem normalize_permutation_endpoints {C : ℝ} (C0 : 0 < C) (n : ℕ) : ∃ P : ℝ, ∀ x : ℝ, 0 ≤ x → Real.exp (-(x / C)) * (1 + x) ^ n ≤ P := by
   refine ⟨Real.exp (1 / C) * n.factorial * C ^ n, fun x x0 => ?_⟩
   have := Real.pow_div_factorial_le_exp ((1 + x) / C) (by positivity) n

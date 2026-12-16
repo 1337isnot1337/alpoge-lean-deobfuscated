@@ -256,7 +256,7 @@ theorem basisFiltration_valid_and_dual (h0 : χ none = 1) (a0 : a none = 0) (val
         _ = _ := by ring)
     omega
 
-theorem height_tower_cover_holds (S : SizeAtMost2 κ θ bs a ψ h g) {B : ℝ} (importedConstantZero : 0 ≤ B) (hB : ∀ i, Real.exp (ψ (a i)) ^ 2 * χ i ≤ B)
+theorem height_tower_cover_holds (S : SizeAtMost2 κ θ bs a ψ h g) {B : ℝ} (hBNonneg : 0 ≤ B) (hB : ∀ i, Real.exp (ψ (a i)) ^ 2 * χ i ≤ B)
     (cd : (Fintype.card ι : ℝ) + 1 ≤ u) {e : G →ₗ[ℝ] G} (he : ∀ (c : ℝ) v, ⁅h, v⁆ = c • v → e v = Real.exp c • v) (i : ι) :
     cartanInnerProduct κ θ (e (bs i)) (e (bs i)) ≤ u ^ 6 * B := by
   have u0 : 0 < u := by linarith

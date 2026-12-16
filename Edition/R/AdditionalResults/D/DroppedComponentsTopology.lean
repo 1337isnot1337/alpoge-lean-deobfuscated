@@ -196,7 +196,7 @@ theorem alg_final_strict_ideal_top (A : PrincipalizationAlgorithm.{u}) (hA : Pri
     exact hno (irreducibleComponent x) (irreducibleComponent_mem_irreducibleComponents x)
   have hsupp : (((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).strictIdeal
       (AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).length3).support :
-      Set ↥((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).importedProjectiveLevelBound
+      Set ↥((AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).stageScheme
         (AffineSpaceEmbedding.ofEmbeddingHypotheses A hClosedEmbed hNormalCrossings2 hSmooth31 k Y hDimY).length3)) = ∅ := by
     rw [← AlgebraicGeometry.Scheme.IdealSheafData.range_subschemeι]
     exact Set.range_eq_empty _

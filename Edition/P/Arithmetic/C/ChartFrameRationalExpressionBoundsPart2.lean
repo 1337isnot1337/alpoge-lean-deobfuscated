@@ -67,7 +67,7 @@ private theorem line_multiplier_rational_bound (c : s.σ.Γ) (η : s.LineIndex) 
 
 private theorem trivialization_rational_bound (c : s.σ.Γ) (η : s.LineIndex) {k : ℕ} (hk : k ≤ G^[5] b) {t : X.K}
     (ht : X.BoundedSectionRepresentation J e (la s.σ.baseChart) k (G^[5] b) t) : C.HasBoundedChartExpression J c (G^[55] b) ((C.eventual_base_mem η).triv k t) := by
-  have hE : (scaledHeightSize X.F J).importedPlaneHeightTheorem.size (C.G s.σ.baseChart) ≤ G^[15] b := hG.of_le2 15 (h.equation2 _)
+  have hE : (scaledHeightSize X.F J).bivariatePolySize.size (C.G s.σ.baseChart) ≤ G^[15] b := hG.of_le2 15 (h.equation2 _)
   have hr := (C.localCharts s.σ.baseChart).plane_model.bounded_expr_derivative hG hE (derivativeWrt X.F X.x)
     ((line_coordinate_rational_bound hG h s.σ.baseChart η).mono (hG.up le_rfl (by omega)))
   have hk' : k ≤ G^[41] b := hG.up hk (by omega)

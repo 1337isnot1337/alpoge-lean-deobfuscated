@@ -96,7 +96,7 @@ theorem RingSize2.encard_coeffs_le_iterate {q : R[X]} (hq : ν.doubleCoverPoly.s
   exact (Set.encard_le_encard hsub).trans
     (hG.encard_insert_le_iterate 0 (hG.encard_range_le_iterate (hG.natCard_fin_le_iterate hd) _))
 
-theorem RingSize2.encard_bivariateCoeffSet_le_iterate {q : R[X][Y]} (hq : ν.importedPlaneHeightTheorem.size q ≤ G^[i] b) :
+theorem RingSize2.encard_bivariateCoeffSet_le_iterate {q : R[X][Y]} (hq : ν.bivariatePolySize.size q ≤ G^[i] b) :
     (bivariateCoeffSet q).encard ≤ (G^[i + 5] b : ℕ) := by
   have hd : q.natDegree + 2 ≤ G^[i + 3] b := by
     have h₁ := hG.add_one_le_iterate_succ (hG.add_one_le_iterate_succ (ν.doubleCoverPoly.natDegree_le2 hG hq))

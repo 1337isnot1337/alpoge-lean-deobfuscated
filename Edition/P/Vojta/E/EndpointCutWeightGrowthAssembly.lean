@@ -108,10 +108,10 @@ theorem growth_bound_assembly : GermRowTransformAssembly := by
       · exact hWeightAt.1.2 x i
       · exact x.elim
   have hQ : 𝒢.HasVolumeExcess f 𝒢.D (Empty.elim : Empty → Derivation ℚ 𝒢.K 𝒢.K) 0 := by
-    have hrows : 𝒢.importedIteratedJumpAckermannBound (Empty.elim : Empty → Derivation ℚ 𝒢.K 𝒢.K) f = emptyRowMatrix ι := Matrix.ext fun e _ => e.elim
+    have hrows : 𝒢.derivationEvalMatrix (Empty.elim : Empty → Derivation ℚ 𝒢.K 𝒢.K) f = emptyRowMatrix ι := Matrix.ext fun e _ => e.elim
     unfold Germ.HasVolumeExcess
     rw [hrows]
-    exact (hAnalytic.2 ι (Fin 𝒢.s) (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound 𝒢.D f) 0).1.mpr le_rfl
+    exact (hAnalytic.2 ι (Fin 𝒢.s) (𝒢.z.val ∘ f) (𝒢.derivationEvalMatrix 𝒢.D f) 0).1.mpr le_rfl
   have hX1 : (1 : ℝ) ≤ X := by exact_mod_cast (by omega : 1 ≤ X)
   have hW := hWeightSpecialization.1
   have hkPos : (0 : ℝ) < k := by exact_mod_cast hk
@@ -149,7 +149,7 @@ theorem growth_bound_assembly : GermRowTransformAssembly := by
     have h2 : 0 ≤ 2 * J / k := by rw [mul_div_assoc]; exact mul_nonneg (by norm_num) hJkNonneg
     linarith only [h1, h2, hΛ]
   have hLambdaBound8 : -J ≤ Λ := by linarith only [hLambdaNonneg, hJNonneg]
-  rcases hMain ι (Fin 𝒢.s) (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound 𝒢.D f) (Real.exp (-Λ)) (fun l => (rescaledSupportFiber.1.2 l).2) hIndependence
+  rcases hMain ι (Fin 𝒢.s) (𝒢.z.val ∘ f) (𝒢.derivationEvalMatrix 𝒢.D f) (Real.exp (-Λ)) (fun l => (rescaledSupportFiber.1.2 l).2) hIndependence
     (Real.exp_pos _) with hCase12 | hSB
   · exfalso
     obtain ⟨𝒢', X', L', n, r', b, f', v', u', hr', hProp, hRel, hStepConclusion2⟩ :=

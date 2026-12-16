@@ -74,7 +74,7 @@ private theorem scaled_theta_term_mem_fourier (e : Bool) (b : LayeredIndex (Fin 
 
 private theorem ThetaTransformation2.scaled_entry_mem_fourier (s : ThetaTransformation2 g M) (r : ThetaRowIndex g M) (t : ThetaColumnIndex g) {c : ℂ}
     (hw : ∀ x : Fin g → ℂ, (∀ i, M * x i ∈ O) → c * thetaJetWeight r.isRight x t ∈ O) :
-    (fun ξ => (if r.isRight then fourierMonomial (thetaCoordinateShiftExponent g M) ξ else 1) * (c * s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) r t)) ∈
+    (fun ξ => (if r.isRight then fourierMonomial (thetaCoordinateShiftExponent g M) ξ else 1) * (c * s.transformedJetRow (thetaPointOfCoords M ξ) r t)) ∈
       fourierFunctionsOver O {ξ | CellAssignment (thetaPointOfCoords M ξ).1} := by
   have h (b : LayeredIndex (Fin g) M) : s.phase r * thetaCharacteristicPhase b ∈ O := mul_mem (hO _ (s.hPhasePow r))
     (hO _ (by rw [show 4 * M ^ 2 = 2 * M ^ 2 * 2 by ring, pow_mul, theta_phase_pow_eq_one2, one_pow]))
@@ -82,19 +82,19 @@ private theorem ThetaTransformation2.scaled_entry_mem_fourier (s : ThetaTransfor
   | inl b =>
     refine mem_fourierFunctionsOver_of_eqOn (mul_mem (const_mem_fourierFunctionsOver (h (s.left b)))
       (scaled_theta_term_mem_fourier hO false (s.left b) t hw)) fun ξ hξ => ?_
-    simp only [importedIteratedJumpAckermannBound, Sum.map_inl, left_jet_eq_weighted_theta_sum hξ, Pi.smul_apply, smul_eq_mul, Sum.isRight_inl, Bool.false_eq_true,
+    simp only [transformedJetRow, Sum.map_inl, left_jet_eq_weighted_theta_sum hξ, Pi.smul_apply, smul_eq_mul, Sum.isRight_inl, Bool.false_eq_true,
       ite_false, Pi.mul_apply]
     ring
   | inr b =>
     refine mem_fourierFunctionsOver_of_eqOn (mul_mem (const_mem_fourierFunctionsOver (h (s.right b)))
       (scaled_theta_term_mem_fourier hO true (s.right b) t hw)) fun ξ hξ => ?_
-    simp only [importedIteratedJumpAckermannBound, Sum.map_inr, right_jet_eq_weighted_theta_sum hξ, Pi.smul_apply, smul_eq_mul, Sum.isRight_inr, ite_true,
+    simp only [transformedJetRow, Sum.map_inr, right_jet_eq_weighted_theta_sum hξ, Pi.smul_apply, smul_eq_mul, Sum.isRight_inr, ite_true,
       Pi.mul_apply]
     ring
 
 theorem ThetaTransformation2.scaled_entry_mem_fourierFunctions (s : ThetaTransformation2 g M) (r : ThetaRowIndex g M) (e : Bool) :
     (fun ξ => (if r.isRight then fourierMonomial (thetaCoordinateShiftExponent g M) ξ else 1) *
-      s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) r (.inl (.inl e))) ∈ fourierFunctionsOver O {ξ | CellAssignment (thetaPointOfCoords M ξ).1} := by
+      s.transformedJetRow (thetaPointOfCoords M ξ) r (.inl (.inl e))) ∈ fourierFunctionsOver O {ξ | CellAssignment (thetaPointOfCoords M ξ).1} := by
   have key := s.scaled_entry_mem_fourier hO r (.inl (.inl e)) (c := 1) fun _ _ => by
     simp only [thetaJetWeight, one_mul]
     split_ifs
@@ -103,7 +103,7 @@ theorem ThetaTransformation2.scaled_entry_mem_fourierFunctions (s : ThetaTransfo
 
 private theorem ThetaTransformation2.scaled_entry_mul_mem_fourierFunctions (s : ThetaTransformation2 g M) (r : ThetaRowIndex g M) (t : ThetaColumnIndex g) :
     (fun ξ => (if r.isRight then fourierMonomial (thetaCoordinateShiftExponent g M) ξ else 1) *
-      (M ^ 2 * s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) r t)) ∈ fourierFunctionsOver O {ξ | CellAssignment (thetaPointOfCoords M ξ).1} := by
+      (M ^ 2 * s.transformedJetRow (thetaPointOfCoords M ξ) r t)) ∈ fourierFunctionsOver O {ξ | CellAssignment (thetaPointOfCoords M ξ).1} := by
   refine s.scaled_entry_mem_fourier hO r t fun x h => ?_
   rcases t with (e | j) | q <;> simp only [thetaJetWeight]
   · refine mul_mem (pow_mem (natCast_mem O M) 2) ?_
@@ -119,18 +119,18 @@ private theorem ThetaTransformation2.scaled_entry_mul_mem_fourierFunctions (s : 
 theorem ThetaTransformation2.det_pow_mem_fourierFunctions (s : ThetaTransformation2 g M) {ι : Type} [Fintype ι] [DecidableEq ι]
     (f : ι → ThetaRowIndex g M) (u : ι → ThetaColumnIndex g) :
     (fun ξ => fourierMonomial (thetaCoordinateShiftExponent g M) ξ ^ (4 * (Finset.univ.filter fun i => (f i).isRight).card) *
-      ((M ^ (8 * Fintype.card ι) : ℕ) * (of fun i j => s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) (f i) (u j)).det ^ 4)) ∈
+      ((M ^ (8 * Fintype.card ι) : ℕ) * (of fun i j => s.transformedJetRow (thetaPointOfCoords M ξ) (f i) (u j)).det ^ 4)) ∈
         fourierFunctionsOver O {ξ | CellAssignment (thetaPointOfCoords M ξ).1} := by
   have hMatrixEq : (fun ξ => (of fun i j => (if (f i).isRight then fourierMonomial (thetaCoordinateShiftExponent g M) ξ else 1) *
-      (M ^ 2 * s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) (f i) (u j))).det) ∈ fourierFunctionsOver O {ξ | CellAssignment (thetaPointOfCoords M ξ).1} :=
+      (M ^ 2 * s.transformedJetRow (thetaPointOfCoords M ξ) (f i) (u j))).det) ∈ fourierFunctionsOver O {ξ | CellAssignment (thetaPointOfCoords M ξ).1} :=
     mem_fourierFunctionsOver_of_eqOn (sum_mem (t := Finset.univ) fun (p : Equiv.Perm ι) _ => mul_mem
       (const_mem_fourierFunctionsOver (intCast_mem O (Equiv.Perm.sign p)))
       (prod_mem (t := Finset.univ) fun i _ => s.scaled_entry_mul_mem_fourierFunctions hO (f (p i)) (u i))) fun ξ _ => by
         simp only [det_apply', Finset.sum_apply, Pi.mul_apply, Finset.prod_apply, of_apply]
   refine mem_fourierFunctionsOver_of_eqOn (pow_mem hMatrixEq 4) fun ξ _ => ?_
-  have e : (of fun i j => (M : ℂ) ^ 2 * s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) (f i) (u j)) =
-      (M : ℂ) ^ 2 • of fun i j => s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) (f i) (u j) := rfl
-  refine (congrArg (· ^ 4) (det_mul_column _ (of fun i j => (M : ℂ) ^ 2 * s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) (f i) (u j)))).trans ?_
+  have e : (of fun i j => (M : ℂ) ^ 2 * s.transformedJetRow (thetaPointOfCoords M ξ) (f i) (u j)) =
+      (M : ℂ) ^ 2 • of fun i j => s.transformedJetRow (thetaPointOfCoords M ξ) (f i) (u j) := rfl
+  refine (congrArg (· ^ 4) (det_mul_column _ (of fun i j => (M : ℂ) ^ 2 * s.transformedJetRow (thetaPointOfCoords M ξ) (f i) (u j)))).trans ?_
   rw [e, det_smul, Finset.prod_ite, Finset.prod_const_one, Finset.prod_const]
   push_cast
   ring

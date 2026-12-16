@@ -9,7 +9,7 @@ set_option autoImplicit false
 namespace ValuationHeights3.CurveValuation
 open NumberField Height BoundContext ArithmeticBackground Real
 open Module (finrank)
-theorem importedHeightGapProof {E : Type} [Field E] [NumberField E] (w : FinitePlace E) {x y : E} (n : x ≠ 0) (h : w x < w y) :
+theorem finite_place_log_gap {E : Type} [Field E] [NumberField E] (w : FinitePlace E) {x y : E} (n : x ≠ 0) (h : w x < w y) :
     log (ArithmeticBackground.norm2 w) + log (w x) ≤ log (w y) := by
   have a : 0 < w x := FinitePlace.pos_iff.2 n
   have b := a.trans h
@@ -54,7 +54,7 @@ theorem exists_dominant_place_bound : PlacewiseHeightComparison := by
     · linarith
     by_cases c1 : w N = 1
     swap
-    · have := mul_le_mul_of_nonneg_left (importedHeightGapProof w hNNeZero (y := 1) (((finitePlace_natCast_le_one6 w N).lt_of_ne c1).trans_eq (map_one w).symm)) hENonneg
+    · have := mul_le_mul_of_nonneg_left (finite_place_log_gap w hNNeZero (y := 1) (((finitePlace_natCast_le_one6 w N).lt_of_ne c1).trans_eq (map_one w).symm)) hENonneg
       rw [map_one, log_one] at this
       linarith
     by_cases c2 : ∀ l, w (b l) ≤ 1
@@ -62,12 +62,12 @@ theorem exists_dominant_place_bound : PlacewiseHeightComparison := by
       have q := ((h2 c1).resolve_left fun a => c.elim fun l n => n (a l)).trans_le u
       rw [x] at pb q ⊢
       rw [← mul_pow, ← map_mul] at q
-      have := mul_le_mul_of_nonneg_left (importedHeightGapProof w (FinitePlace.pos_iff.1 pa) (lt_of_pow_lt_pow_left₀ e (apply_nonneg w _) q)) hENonneg
+      have := mul_le_mul_of_nonneg_left (finite_place_log_gap w (FinitePlace.pos_iff.1 pa) (lt_of_pow_lt_pow_left₀ e (apply_nonneg w _) q)) hENonneg
       rw [map_mul, log_mul hcNe7.ne' ((pow_ne_zero_iff e0.ne').1 pb.ne')] at this
       rw [log_pow, c1, log_one]
       linarith
     · obtain ⟨l, n⟩ := not_forall.1 c2
-      have a := importedHeightGapProof w one_ne_zero (y := b l) ((map_one w).trans_lt (not_le.1 n))
+      have a := finite_place_log_gap w one_ne_zero (y := b l) ((map_one w).trans_lt (not_le.1 n))
       rw [map_one, log_one, add_zero] at a
       have := mul_le_mul_of_nonneg_left (a.trans ((log_le_log (one_pos.trans (not_le.1 n)) (le w ![1, b l] 1)).trans
         (Finset.single_le_sum (fun l _ => t0 w (map_one w) l) (Finset.mem_univ l)))) hENonneg

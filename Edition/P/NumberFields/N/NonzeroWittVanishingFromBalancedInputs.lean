@@ -36,8 +36,8 @@ include he
 open PositivelyHomogeneous.FactorExtension.MainReduction5 in
 theorem rescaled_projective_threshold_bounds :
   ∀ (F : Type) [Field F] [NumberField F] (B : ℕ → ℕ) (k : ℕ) (J : ℝ), 1 ≤ k →
-    importedProjectiveLevelBound e₀ (rescaledRuleBound B k) F ≤ J →
-    2 ≤ balanceConstant F ∧ 0 < J ∧ importedProjectiveLevelBound e₀ (B (extendedDegreeBound2 k)) F ≤ 2 * J ∧
+    fieldErrorTerm e₀ (rescaledRuleBound B k) F ≤ J →
+    2 ≤ balanceConstant F ∧ 0 < J ∧ fieldErrorTerm e₀ (B (extendedDegreeBound2 k)) F ≤ 2 * J ∧
     (B (extendedDegreeBound2 k) : ℝ) * Real.log (9 * balanceConstant F ^ 2) ≤ 2 * J ∧
     k * Real.log (9 * balanceConstant F ^ 2) ≤ J ∧ Real.log (9 * balanceConstant F) ≤ J / 4 := by
   intro F _ _ B k J hk hIndexJ

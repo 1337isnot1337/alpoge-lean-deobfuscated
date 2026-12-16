@@ -59,14 +59,14 @@ def blowupSequence : BlowupSequence2 S.ambient2 := S.principalization2.toBlowupS
 
 abbrev length3 : ℕ := S.blowupSequence.length
 
-abbrev importedProjectiveLevelBound (i : ℕ) : Scheme.{u} := S.blowupSequence.obj2 i
+abbrev stageScheme (i : ℕ) : Scheme.{u} := S.blowupSequence.obj2 i
 
-abbrev stepMap3 (i : ℕ) : S.importedProjectiveLevelBound (i + 1) ⟶ S.importedProjectiveLevelBound i := S.blowupSequence.stepMap2 i
+abbrev stepMap3 (i : ℕ) : S.stageScheme (i + 1) ⟶ S.stageScheme i := S.blowupSequence.stepMap2 i
 
-abbrev centerAt2 (i : ℕ) : (S.importedProjectiveLevelBound i).IdealSheafData := S.blowupSequence.center i
+abbrev centerAt2 (i : ℕ) : (S.stageScheme i).IdealSheafData := S.blowupSequence.center i
 
-def strictIdeal (i : ℕ) : (S.importedProjectiveLevelBound i).IdealSheafData :=
-  Nat.rec (motive := fun j => (S.importedProjectiveLevelBound j).IdealSheafData)
+def strictIdeal (i : ℕ) : (S.stageScheme i).IdealSheafData :=
+  Nat.rec (motive := fun j => (S.stageScheme j).IdealSheafData)
     (Scheme.Hom.ker (S.emb ≫ S.blowupSequence.isoZero.inv))
     (fun j ih => strictTransformIdeal (S.stepMap3 j) (S.centerAt2 j) ih) i
 
@@ -79,10 +79,10 @@ def strictIdeal (i : ℕ) : (S.importedProjectiveLevelBound i).IdealSheafData :=
 
 abbrev strictSubscheme (i : ℕ) : Scheme.{u} := (S.strictIdeal i).subscheme
 
-abbrev strictInclusion (i : ℕ) : S.strictSubscheme i ⟶ S.importedProjectiveLevelBound i := (S.strictIdeal i).subschemeι
+abbrev strictInclusion (i : ℕ) : S.strictSubscheme i ⟶ S.stageScheme i := (S.strictIdeal i).subschemeι
 
 theorem noetherianSpace_strictSubscheme2 (i : ℕ)
-    [TopologicalSpace.NoetherianSpace ↥(S.importedProjectiveLevelBound i)] :
+    [TopologicalSpace.NoetherianSpace ↥(S.stageScheme i)] :
     TopologicalSpace.NoetherianSpace ↥(S.strictSubscheme i) :=
   noetherian_space_subscheme (S.strictIdeal i)
 
@@ -104,12 +104,12 @@ theorem strictStep_comm (i : ℕ) :
 
 def componentsInCenter (i : ℕ) : Set (Set ↥(S.strictSubscheme i)) :=
   {C | C ∈ irreducibleComponents ↥(S.strictSubscheme i) ∧
-    (S.strictInclusion i).base '' C ⊆ ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i))}
+    (S.strictInclusion i).base '' C ⊆ ((S.centerAt2 i).support : Set ↥(S.stageScheme i))}
 
 theorem mem_componentsInCenter (i : ℕ) (C : Set ↥(S.strictSubscheme i)) :
     C ∈ S.componentsInCenter i ↔
       C ∈ irreducibleComponents ↥(S.strictSubscheme i) ∧
-        (S.strictInclusion i).base '' C ⊆ ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)) := Iff.rfl
+        (S.strictInclusion i).base '' C ⊆ ((S.centerAt2 i).support : Set ↥(S.stageScheme i)) := Iff.rfl
 
 def componentsInCenterUnion (i : ℕ) : Set ↥(S.strictSubscheme i) := ⋃₀ (S.componentsInCenter i)
 

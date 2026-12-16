@@ -32,12 +32,12 @@ theorem gram_comb_add_sum_le {ι : Type} (S : Finset ι) (b : σ × Λ × Fin n 
     rw [Finset.sum_cons, Finset.sum_cons, ← add_assoc b]
     linarith
 
-theorem card_mul_triple_le_gram_combine (hNonzero : α ≠ γ) {b : σ × Λ × Fin n → ℝ≥0} (hb : ∀ l m, importedHeightGapProof α γ b l m = 0)
+theorem card_mul_triple_le_gram_combine (hNonzero : α ≠ γ) {b : σ × Λ × Fin n → ℝ≥0} (hb : ∀ l m, levelDifference α γ b l m = 0)
     (w : σ × Λ × Fin n → ℝ≥0) (T : Finset (ZMod p)) (s : ZMod p) :
     T.card * tripleForm η b w ≤ MetricCone.pairing2 (pointCombine T (fun v => 𝒥.comb (joinedRays E α γ v) w) s) (𝒥.comb (joinedRays E α γ s) b) := by
   have hle : ∀ l m, level2 (fun j => b (α, l, j)) m ≤ level2 (fun j => b (γ, l, j)) m := fun l m => by
     have e := hb l m
-    rw [importedHeightGapProof, sub_eq_zero] at e
+    rw [levelDifference, sub_eq_zero] at e
     exact NNReal.coe_le_coe.1 e.le
   have key : ∀ t, MetricCone.pairing2 (𝒥.comb (joinedRays E α γ t) w) (𝒥.comb (joinedRays E α γ s) b) = tripleForm η b w :=
     fun t => by
@@ -47,7 +47,7 @@ theorem card_mul_triple_le_gram_combine (hNonzero : α ≠ γ) {b : σ × Λ × 
   simp only [key, Finset.sum_const, nsmul_eq_mul]
 
 theorem decomposed_pair_estimate (hNonzero : α ≠ γ) (hK : 𝒥.SatisfiesFiberIdentity) (hη : 0 < η) (hEtaLtQuarter : η < 1 / 4) {L : ℝ}
-    (hl : ∀ x ∈ Λ, 0 < x ∧ upperWindow η x ≤ L) {b w : σ × Λ × Fin n → ℝ≥0} (hb : ∀ l m, importedHeightGapProof α γ b l m = 0)
+    (hl : ∀ x ∈ Λ, 0 < x ∧ upperWindow η x ≤ L) {b w : σ × Λ × Fin n → ℝ≥0} (hb : ∀ l m, levelDifference α γ b l m = 0)
     {c : Fin n → ℝ≥0} (hc : ∀ j, c j ≤ 1)
     (hw : w = b + ∑ x : Λ × Fin n, c x.2 • (lo η x.1).toNNReal • squareInterp α γ x.1 x.2)
     {T : Finset (ZMod p)} (hT : 2 * T.card + 8 ≤ p) (s : ZMod p) :
@@ -69,7 +69,7 @@ theorem decomposed_pair_estimate (hNonzero : α ≠ γ) (hK : 𝒥.SatisfiesFibe
     have split : c x.2 • (lo η x.1).toNNReal • squareInterp α γ x.1 x.2 + R = w := by
       rw [hw', hR, ← Finset.add_sum_erase _ _ (Finset.mem_univ x), hP]
       abel
-    have hSumErase : ∀ l m, importedHeightGapProof α γ R l m = ∑ y ∈ Finset.univ.erase x,
+    have hSumErase : ∀ l m, levelDifference α γ R l m = ∑ y ∈ Finset.univ.erase x,
         (c y.2 : ℝ) * ((lo η y.1).toNNReal * if l = y.1 ∧ m = y.2 then 1 else 0) := fun l m => by
       simp only [hR, hP, tail_diff_add, tail_diff_finset_sum, tail_diff_smul, tail_diff_pair_weight hNonzero, hb, zero_add]
     have pb := pair_step_lower_bound 𝒥 hE hNonzero hK hη hEtaLtQuarter x.1 x.2 (hl x.1 x.1.2) (hc x.2) (R := R)

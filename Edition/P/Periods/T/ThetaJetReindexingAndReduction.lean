@@ -151,13 +151,13 @@ open Matrix Complex ArithmeticCore.AbelianHeights2
 variable {g M : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ} {P Q : ThetaEvaluationPoint g}
 
 theorem ThetaJetTransformation.exists_identity_change :
-    ∃ s : ThetaJetTransformation g M, s.IsBijectiveOnPeriods ∧ s.importedIteratedJumpAckermannBound = thetaJetEntry M := by
+    ∃ s : ThetaJetTransformation g M, s.IsBijectiveOnPeriods ∧ s.transformedJetRow = thetaJetEntry M := by
   let s : ThetaJetTransformation g M :=
     ⟨id, id, fun _ => 1, Function.surjective_id, Function.surjective_id, fun _ => one_pow _,
       fun _ h => h⟩
-  have h : s.importedIteratedJumpAckermannBound = thetaJetEntry M := by
+  have h : s.transformedJetRow = thetaJetEntry M := by
     funext P r
-    simp [ThetaJetTransformation.importedIteratedJumpAckermannBound, s]
+    simp [ThetaJetTransformation.transformedJetRow, s]
   have k (P) : s.AffineCompatible P P := ⟨1, 1, one_ne_zero, one_ne_zero, 1, HasBlockDeterminantShape.one2, fun r => by
     simp [h]⟩
   exact ⟨s, ⟨fun P hP => ⟨P, hP, k P⟩, fun P hP => ⟨P, hP, k P⟩⟩, h⟩
@@ -170,7 +170,7 @@ theorem ThetaJetTransformation.exists_composite_change (r s : ThetaJetTransforma
       one_mul], fun χ h => s.map_covers _ (r.map_covers χ h)⟩, ?_⟩
   rintro P Q R ⟨c, d, c0, d0, B, hB, h⟩ ⟨c', d', hcPrimePos, hdPrimePos, B', hB', h'⟩
   refine ⟨c' * c, d' * d, mul_ne_zero hcPrimePos c0, mul_ne_zero hdPrimePos d0, B' * B, hB'.mul hB, fun x => ?_⟩
-  rw [h, ThetaJetTransformation.importedIteratedJumpAckermannBound, h', ThetaJetTransformation.importedIteratedJumpAckermannBound, ThetaJetTransformation.importedIteratedJumpAckermannBound, Sum.map_map,
+  rw [h, ThetaJetTransformation.transformedJetRow, h', ThetaJetTransformation.transformedJetRow, ThetaJetTransformation.transformedJetRow, Sum.map_map,
     Sum.isRight_map]
   simp only [smul_vecMul, vecMul_vecMul, smul_smul]
   congr 1

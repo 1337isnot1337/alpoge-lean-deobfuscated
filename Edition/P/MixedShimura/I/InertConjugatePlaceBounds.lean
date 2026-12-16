@@ -83,7 +83,7 @@ lemma conjugate_place_bound_of_orbit_card (A : Siegel2.ValuationGaloisDescent.is
     rw [← Set.ncard_eq_toFinset_card _ hOrbitFinite2]
     refine add_le_add le_rfl ((mul_le_mul_of_nonneg_right (Nat.cast_le.2 hCardLe68) (by positivity)).trans_eq ?_)
     push_cast; ring
-lemma le_mul_pow_of_coupled_bounds {h L s σ δ n B C BoundedFrobeniusPrime logTerm5 heightThreshold W : ℝ} {c : ℕ} (h0 : 0 ≤ h) (hLNonneg21 : 0 ≤ L) (n0 : 0 ≤ n) (importedConstantZero : 0 < B) (hDeltaPos14 : 1 ≤ δ) (hLambdaNonneg4 : 0 ≤ heightThreshold)
+lemma le_mul_pow_of_coupled_bounds {h L s σ δ n B C BoundedFrobeniusPrime logTerm5 heightThreshold W : ℝ} {c : ℕ} (h0 : 0 ≤ h) (hLNonneg21 : 0 ≤ L) (n0 : 0 ≤ n) (hBPos : 0 < B) (hDeltaPos14 : 1 ≤ δ) (hLambdaNonneg4 : 0 ≤ heightThreshold)
     (hWNonneg16 : 0 ≤ W) (hSLeDelta2 : s ≤ δ) (hσ : σ ≤ (1 + 4 * |C|) / B) (hB : 2 * |BoundedFrobeniusPrime| * (n ^ 3 * (1 + 4 * |C|) + n) ≤ B)
     (e1 : L ≤ logTerm5 * δ ^ 2 + (s * heightThreshold + n ^ 3 * (h * σ + s * (W * δ ^ (2 * c)))))
     (e3 : h ≤ BoundedFrobeniusPrime * (L + n * (h / B + W * δ ^ (2 * c)) + δ)) :
@@ -106,8 +106,8 @@ lemma le_mul_pow_of_coupled_bounds {h L s σ δ n B C BoundedFrobeniusPrime logT
     have hDivRearrange : n ^ 3 * h * ((1 + 4 * |C|) / B) = n ^ 3 * (1 + 4 * |C|) * (h / B) := by ring
     linarith
   have a1 := e3.trans (mul_le_mul (le_abs_self BoundedFrobeniusPrime) hSumUpperBound (by positivity) (abs_nonneg _))
-  have a2 := mul_le_mul_of_nonneg_right hB (div_nonneg h0 importedConstantZero.le)
-  rw [mul_div_cancel₀ _ importedConstantZero.ne'] at a2
+  have a2 := mul_le_mul_of_nonneg_right hB (div_nonneg h0 hBPos.le)
+  rw [mul_div_cancel₀ _ hBPos.ne'] at a2
   have a3 := mul_le_mul_of_nonneg_left hDeltaLeZ n0
   linarith
 
@@ -268,11 +268,11 @@ theorem every_atom_of_auxiliary_inputs (G : GeometricAndArithmeticHypotheses) (l
       · obtain ⟨_, hRadius⟩ := radius2 _ (A2 i).2
         exact ((hRadius 𝔲 T T' k₃ _ _ hu p1 p2).1.resolve_right fun x => hPolar ⟨T', ⟨_, s1, powAct⟩, e', x⟩).mono
           (fun O x => ⟨x, trivial⟩) le
-  have importedConstantZero : 0 < B := by linarith
+  have hBPos : 0 < B := by linarith
   have e2 : LaurentPoly k (DiagonalTorsion M 𝔲 T) (n * (ht y / B + Y)) := ((wt k).2.2.2 k₁ _ _ n hFieldLe).2 hFieldExtension
     (((hRadius2 𝔲 T T k₁ y y hu hy hy).2.resolve_right (hConjugateExclusion (RingEquiv.refl ℂ) T (fun _ _ => rfl) ⟨hT, hT, 1, one_ne_zero,
       (one_smul _ _).symm⟩)).mono (fun O x => ⟨⟨RingEquiv.refl ℂ, fun a _ _ => by simp, rfl⟩, trivial, .inr x⟩)
-      (add_le_add (div_le_div_of_nonneg_left hYProperty importedConstantZero (by rw [pow_zero, mul_one]; nlinarith)) (ValuationGaloisDescent 0 (Nat.zero_le _))))
+      (add_le_add (div_le_div_of_nonneg_left hYProperty hBPos (by rw [pow_zero, mul_one]; nlinarith)) (ValuationGaloisDescent 0 (Nat.zero_le _))))
   have e3 := hb T (cardWitness.1 hp) k k₁ y _ hKLeK (hKLeK hValueMemK) mk hy nm (fun Φ a1 a2 a3 hMulLeftLe => by
     by_contra! x
     have := hLevelEight r 𝔲 D V Φ hV' a1 a3 hMulLeftLe (by rwa [a2])
@@ -280,7 +280,7 @@ theorem every_atom_of_auxiliary_inputs (G : GeometricAndArithmeticHypotheses) (l
   have hLogDiscrNonneg : 0 ≤ logRootDiscriminant2 k := div_nonneg (Real.log_nonneg (by exact_mod_cast Int.one_le_abs (discr_ne_zero k))) (Nat.cast_nonneg _)
   simp only [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, ← Finset.mul_sum] at e1
   rw [hY] at e1 e3
-  have hAuxBound := le_mul_pow_of_coupled_bounds hYProperty hLogDiscrNonneg (Nat.cast_nonneg n) importedConstantZero (Nat.one_le_cast.2 hDeltaPos14) (Real.log_natCast_nonneg N) (by positivity)
+  have hAuxBound := le_mul_pow_of_coupled_bounds hYProperty hLogDiscrNonneg (Nat.cast_nonneg n) hBPos (Nat.one_le_cast.2 hDeltaPos14) (Real.log_natCast_nonneg N) (by positivity)
     (Nat.cast_le.2 cS) sj hB e1 e3
   rw [← hH] at hAuxBound
   obtain ⟨N', s1, s2⟩ := lc T k₁ y hy

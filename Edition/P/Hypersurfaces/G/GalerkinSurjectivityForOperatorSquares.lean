@@ -133,7 +133,7 @@ theorem graph_bounded_ladder_pow (h : GraphBoundedFamily Q B) (cl : ∀ X ∈ B,
   exact norm_sub_le_of_le (norm_sub_le_of_le ((norm_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left (le_add_of_nonneg_right (norm_nonneg _)) (norm_nonneg _))) h1)
     ((norm_inner_le_norm _ _).trans (mul_le_mul h2 (le_add_of_nonneg_left (norm_nonneg _)) (norm_nonneg _) hRNonneg))
 
-theorem importedHeightGapProof {ι : Type} [Fintype ι] {c : ι → Module.End ℂ S} (h : GraphBoundedFamily Q B) (hMem8 : ∀ i, c i ∈ B) (g : ∀ (k : ℕ) u, k * ‖u - π k u‖ ^ 2 ≤ ∑ i, ‖c i u‖ ^ 2) :
+theorem exists_cutoff_norm_bound {ι : Type} [Fintype ι] {c : ι → Module.End ℂ S} (h : GraphBoundedFamily Q B) (hMem8 : ∀ i, c i ∈ B) (g : ∀ (k : ℕ) u, k * ‖u - π k u‖ ^ 2 ≤ ∑ i, ‖c i u‖ ^ 2) :
     ∃ m, ∀ u, ‖u‖ ≤ 2 * (‖Q u‖ + ‖π m u‖) := by
   choose C p hC using fun i => h _ (hMem8 i)
   obtain ⟨m, hm⟩ := exists_nat_gt (4 * ∑ i, C i ^ 2)
@@ -171,7 +171,7 @@ open SmoothHypersurfaces2.OperatorModel.hOneLe11 in
 theorem SmoothHypersurfaces2.OperatorModel.exists_coercive_surjective_cutoff : SmoothHypersurfaces2.OperatorModel.CutoffCoerciveSurjectivity := by
   intro ι S _ _ _ _ c c' π Q B A T M q mQ hMem8 cl b
   have h : GraphBoundedFamily Q B := fun X m => (b X m).elim fun C hC => ⟨|C|, abs_nonneg C, fun u => (hC u).trans (mul_le_mul_of_nonneg_right (le_abs_self C) (by positivity))⟩
-  obtain ⟨m, hm⟩ := importedHeightGapProof h hMem8 T.importedHeightGapProof
+  obtain ⟨m, hm⟩ := exists_cutoff_norm_bound h hMem8 T.cutoffTail
   have id := fun k => (A.idem k k le_rfl).1
   have e : ∀ u, ‖⟪(Q * Q + π m) u, u⟫_ℂ‖ = ‖Q u‖ ^ 2 + ‖π m u‖ ^ 2 := fun u => by
     rw [LinearMap.add_apply, Module.End.mul_apply, inner_add_left, q, prob (A.symm m) (id m), norm_add_inner_self_eq_add_norm_sq]

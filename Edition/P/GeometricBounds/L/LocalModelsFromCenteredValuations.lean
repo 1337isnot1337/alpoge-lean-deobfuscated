@@ -293,10 +293,10 @@ theorem local_model_of_jacobian_hypotheses : LocalModelFromJacobianHypotheses :=
       · rw [hPivot2]; exact hD
       · rw [hPivot2]; exact hU
   refine ⟨z, a, ![idx1, idx2, routing_lower_bound, idx4, idx5], ⟨fun i => ⟨(hz i).1, (hz i).2.1⟩, hSpan, fun i => (hz i).2.2, ?_⟩, ?_⟩
-  · have hValNegOne : importedHeightGapProof (fun j : Fin (0 + 2) => (![0, 1] : Fin (0 + 2) → K) j / ![0, 1] 1) = -1 := by
+  · have hValNegOne : pairwiseDiffProduct (fun j : Fin (0 + 2) => (![0, 1] : Fin (0 + 2) → K) j / ![0, 1] 1) = -1 := by
       have h0 : (Finset.univ : Finset (Fin (0 + 2))).erase 0 = {1} := by ext j; fin_cases j <;> simp
       have h1 : (Finset.univ : Finset (Fin (0 + 2))).erase 1 = {0} := by ext j; fin_cases j <;> simp
-      rw [importedHeightGapProof, Fin.prod_univ_two, h0, h1]
+      rw [pairwiseDiffProduct, Fin.prod_univ_two, h0, h1]
       simp
     refine ⟨1, by simp, fun j => ?_, ?_, ?_⟩
     · show _ ∈ S

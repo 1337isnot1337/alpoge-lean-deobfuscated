@@ -47,10 +47,10 @@ theorem size_inverseOffset_le (η : s.LineIndex) : ν.size (t.inverseOffset η) 
 variable (hs : s.PolynomialSizeBound (G^[i] b))
 include hs
 
-theorem size_equation_le (c : s.σ.Γ) : ν.importedPlaneHeightTheorem.size (t.equation2 c) ≤ G^[i + 10] b :=
+theorem size_equation_le (c : s.σ.Γ) : ν.bivariatePolySize.size (t.equation2 c) ≤ G^[i + 10] b :=
   hs.model.size_equation_le hG ht.core c
 
-theorem size_coordinateNumerator_le (c : s.σ.Γ) (a : s.σ.coefficientSpace) : ν.importedPlaneHeightTheorem.size (t.chartNumerator c a) ≤ G^[i + 10] b :=
+theorem size_coordinateNumerator_le (c : s.σ.Γ) (a : s.σ.coefficientSpace) : ν.bivariatePolySize.size (t.chartNumerator c a) ≤ G^[i + 10] b :=
   hs.model.size_coordinateNumerator_le hG ht.core c a
 
 theorem size_restrictToLine_le (η : s.LineIndex) : ν.doubleCoverPoly.size (t.linePolynomial2 η) ≤ G^[i + 5] b := by
@@ -63,12 +63,12 @@ theorem size_coordinateSubstitution_le (η : s.LineIndex) : ν.doubleCoverPoly.s
   refine ν.doubleCoverPoly.val_prod_le_add hG (hG.up (ν.polySize_C_le_iterate hG (ht.size_inverseOffset_le hG η)) (by omega)) ?_
   exact ν.doubleCoverPoly.scheme_sub_le_sum_pair hG (ht.size_restrictToLine_le hG hs η) (hG.up (ν.polySize_C_le_iterate hG (ht.size_line_offset_le_iterate hG η)) (by omega))
 
-theorem size_auxiliaryNumerator_le (η : s.LineIndex) : ν.importedPlaneHeightTheorem.size (t.auxiliaryNumerator2 η) ≤ G^[i + 16] b := by
+theorem size_auxiliaryNumerator_le (η : s.LineIndex) : ν.bivariatePolySize.size (t.auxiliaryNumerator2 η) ≤ G^[i + 16] b := by
   cases η with
   | inl c =>
     simp only [ChartBranchData.auxiliaryNumerator2]
     have hd := ν.doubleCoverPoly.size_derivative_le_iterate hG (ht.size_equation_le hG hs c)
-    exact hG.up (ν.importedPlaneHeightTheorem.twice_pow_le hG hd (hG.up (hs.model.plane_degree_le_iterate hG) (by omega))) (by omega)
+    exact hG.up (ν.bivariatePolySize.twice_pow_le hG hd (hG.up (hs.model.plane_degree_le_iterate hG) (by omega))) (by omega)
   | inr v =>
     simp only [ChartBranchData.auxiliaryNumerator2]
     have hSizeBound := ν.indexed_polynomial_size_le hG (hG.natCard_fin_le_iterate (hG.up hs.branch.values (show i ≤ i + 2 by omega)))
@@ -85,13 +85,13 @@ theorem eventual_base_mem {sc : ExtendedBasisIndex s.σ.g → R} (hScaled8 : ∀
   inverseOffset := hG.up (ht.size_inverseOffset_le hG η) (by omega)
   denom := hG.up (ht.denom η) (by omega)
   num c := by
-    have hC : ν.importedPlaneHeightTheorem.size (C (C (sc c))) ≤ G^[i + 17] b :=
+    have hC : ν.bivariatePolySize.size (C (C (sc c))) ≤ G^[i + 17] b :=
       hG.up (ν.doubleCoverPoly.polySize_C_le_iterate hG (ν.polySize_C_le_iterate hG (hScaled8 c))) (by omega)
-    refine hG.up (ν.importedPlaneHeightTheorem.val_prod_le_add hG hC ?_) (show i + 18 ≤ i + 20 by omega)
+    refine hG.up (ν.bivariatePolySize.val_prod_le_add hG hC ?_) (show i + 18 ≤ i + 20 by omega)
     rcases c with k | _ | _
     · have hw : k.1.1 ≤ G^[i + 10] b := hG.up (index_le_iterate2 hG hs.model.genus2 k.1) (by omega)
-      have hp := ν.importedPlaneHeightTheorem.twice_pow_le hG (hG.up (ht.numer3 η) (show i ≤ i + 10 by omega)) hw
-      exact hG.up (ν.importedPlaneHeightTheorem.val_prod_le_add hG (hG.up (ht.size_coordinateNumerator_le hG hs _ _) (by omega)) hp) (by omega)
+      have hp := ν.bivariatePolySize.twice_pow_le hG (hG.up (ht.numer3 η) (show i ≤ i + 10 by omega)) hw
+      exact hG.up (ν.bivariatePolySize.val_prod_le_add hG (hG.up (ht.size_coordinateNumerator_le hG hs _ _) (by omega)) hp) (by omega)
     · exact hG.up (ν.doubleCoverPoly.polySize_X_le_iterate hG (i := i)) (by omega)
     · exact hG.up (ht.size_auxiliaryNumerator_le hG hs η) (by omega)
   weight c := hG.up (hs.generatorWeight_le_iterate hG c) (by omega)

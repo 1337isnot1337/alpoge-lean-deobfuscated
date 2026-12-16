@@ -123,16 +123,16 @@ variable {F : Type} [Field F] [CharZero F]
 omit [CharZero F] in
 theorem derivMatrix_sumElim_eq_fromRows (𝒢 : Germ F) {κ κ' ι : Type} (d : κ → Derivation ℚ 𝒢.K 𝒢.K)
     (e : κ' → Derivation ℚ 𝒢.K 𝒢.K) (f : ι → 𝒢.K) :
-    𝒢.importedIteratedJumpAckermannBound (Sum.elim d e) f = Matrix.fromRows (𝒢.importedIteratedJumpAckermannBound d f) (𝒢.importedIteratedJumpAckermannBound e f) := by
+    𝒢.derivationEvalMatrix (Sum.elim d e) f = Matrix.fromRows (𝒢.derivationEvalMatrix d f) (𝒢.derivationEvalMatrix e f) := by
   ext (i | i) l <;> rfl
 
 omit [CharZero F] in
 theorem derivation_matrix_eq_val_mul_of_expansion (𝒢 : Germ F) {μ ν ι : Type} [Fintype ν] (b : μ → Derivation ℚ 𝒢.K 𝒢.K)
     (e : ν → Derivation ℚ 𝒢.K 𝒢.K) (N : Matrix μ ν 𝒢.K) (f : ι → 𝒢.K) (hb : ∀ y, b y = ∑ m, N y m • e m)
     (hN : ∀ y m, N y m ∈ 𝒢.z.A) (he : ∀ m l, e m (f l) ∈ 𝒢.z.A) :
-    𝒢.importedIteratedJumpAckermannBound b f = N.map 𝒢.z.val * 𝒢.importedIteratedJumpAckermannBound e f := by
+    𝒢.derivationEvalMatrix b f = N.map 𝒢.z.val * 𝒢.derivationEvalMatrix e f := by
   ext y l
-  simp only [Germ.importedIteratedJumpAckermannBound, Matrix.of_apply, Matrix.mul_apply, Matrix.map_apply, hb y, sum_smul_derivation_apply4]
+  simp only [Germ.derivationEvalMatrix, Matrix.of_apply, Matrix.mul_apply, Matrix.map_apply, hb y, sum_smul_derivation_apply4]
   rw [val_sum_of_mem _ _ _ fun m _ => 𝒢.z.A.mul_mem (hN y m) (he m l)]
   exact Finset.sum_congr rfl fun m _ => val_mul_of_mem _ (hN y m) (he m l)
 
@@ -170,7 +170,7 @@ theorem linear_independent_rows_of_mem_span (hGermBasic : GermBasicProperties) (
     [Fintype κ] [Fintype μ] [Fintype ι] {d : κ → Derivation ℚ 𝒢.K 𝒢.K} {e : μ → Derivation ℚ 𝒢.K 𝒢.K}
     {f : ι → 𝒢.K} (hR : 𝒢.Admissible4 a X L 4) (hμ : card μ ≤ a) (hd : 𝒢.GridBoundary X L d) (he : 𝒢.GridBoundary X L e)
     (hf : ∀ l, 𝒢.weightedSimplex X L (f l)) (hSpanEq27 : ∀ i, d i ∈ Submodule.span 𝒢.K (Set.range e))
-    (hind : LinearIndependent F (𝒢.importedIteratedJumpAckermannBound e f).row) : LinearIndependent F (𝒢.importedIteratedJumpAckermannBound d f).row := by
+    (hind : LinearIndependent F (𝒢.derivationEvalMatrix e f).row) : LinearIndependent F (𝒢.derivationEvalMatrix d f).row := by
   obtain ⟨hRData, hLocalTwo⟩ := locallyRealizable_split_of_four hR
   obtain ⟨N, hNSpec, hN⟩ := exists_weighted_simplex_coeffs_of_mem_span hChainRule2 hRData he hd.2 hSpanEq27
   have hEntriesMem5 : ∀ m l, e m (f l) ∈ 𝒢.z.A := fun m l =>
@@ -203,8 +203,8 @@ theorem lifted_rows_independent (hGermBasic : GermBasicProperties) (hChainRule2 
     (c : τ → 𝒢'.K) (hT : ∀ k ∉ Set.range ε.e, 𝒢'.T k ∈ Set.range c)
     (hc : ∀ i, c i ∈ Set.range F' ∨ c i + 1 ∈ Set.range F') (hR : 𝒢.Admissible4 a X₀ L₀ 2) (hR' : 𝒢'.Admissible4 a X L 4)
     (hτ : card τ ≤ a) (hf : ∀ l, 𝒢.weightedSimplex X₀ L₀ (f l)) (hB : 𝒢.CompleteDerivationFrame X₀ L₀ v u) (hB' : 𝒢'.CompleteDerivationFrame X L v' u')
-    (hcR : ∀ i, 𝒢'.weightedSimplex X L (c i)) (hind : LinearIndependent ℚ (𝒢.importedIteratedJumpAckermannBound (Sum.elim v u) f).row) :
-    LinearIndependent ℚ (𝒢'.importedIteratedJumpAckermannBound (Sum.elim v' u') F').row := by
+    (hcR : ∀ i, 𝒢'.weightedSimplex X L (c i)) (hind : LinearIndependent ℚ (𝒢.derivationEvalMatrix (Sum.elim v u) f).row) :
+    LinearIndependent ℚ (𝒢'.derivationEvalMatrix (Sum.elim v' u') F').row := by
   obtain ⟨hLocalTwo, hSize17⟩ := locallyRealizable_split_of_four hR'
   have hSizeAuxBase := hGermBasic ℚ 𝒢 a X₀ L₀
   have hSizeAuxNew := hGermBasic ℚ 𝒢' a X L
@@ -257,14 +257,14 @@ theorem lifted_rows_independent (hGermBasic : GermBasicProperties) (hChainRule2 
       ∑ i, α (.inl (.inr i)) * 𝒢'.z.val (v' (.inr i) (F' l'))) +
       ∑ b, α (.inr b) * 𝒢'.z.val (u' b (F' l')) = 0 := fun l' => by
     have := congrFun hα l'
-    simpa only [Finset.sum_apply, Pi.smul_apply, Matrix.row, Germ.importedIteratedJumpAckermannBound, Matrix.of_apply, smul_eq_mul,
+    simpa only [Finset.sum_apply, Pi.smul_apply, Matrix.row, Germ.derivationEvalMatrix, Matrix.of_apply, smul_eq_mul,
       Pi.zero_apply, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr] using this
   have hCombZero := Fintype.linearIndependent_iff.1 hind
     (Sum.elim (fun i => α (.inl (.inl i))) fun b => α (.inr b)) (by
       ext l
       have := hcol (j l)
       simp only [hvo, huo, hno, mul_zero, Finset.sum_const_zero, add_zero] at this
-      simpa only [Finset.sum_apply, Pi.smul_apply, Matrix.row, Germ.importedIteratedJumpAckermannBound, Matrix.of_apply, smul_eq_mul,
+      simpa only [Finset.sum_apply, Pi.smul_apply, Matrix.row, Germ.derivationEvalMatrix, Matrix.of_apply, smul_eq_mul,
         Pi.zero_apply, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr] using this)
   have h1 : ∀ i, α (.inl (.inl i)) = 0 := fun i => hCombZero (.inl i)
   have h3 : ∀ b, α (.inr b) = 0 := fun b => hCombZero (.inr b)
@@ -288,12 +288,12 @@ theorem lifted_rows_independent (hGermBasic : GermBasicProperties) (hChainRule2 
 theorem sloped_bound_of_combination {𝒢 : Germ ℚ} {ι ι' κ κ' ν μ : Type} [Fintype ι] [Fintype ι'] [Fintype κ] [Fintype κ']
     [Fintype ν] [Fintype μ] (F' : ι' → 𝒢.K) (j : ι → ι') (x : ι → ℚ) (V : Matrix κ ι ℚ) (θ : κ → ℚ) (ε : ℝ)
     (hS : IsBoundedTangentFunctional x V ε θ) (hx : ∀ l, x l = 𝒢.z.val (F' (j l))) (e : ν → Derivation ℚ 𝒢.K 𝒢.K)
-    (P : Matrix ν κ ℚ) (hP : (𝒢.importedIteratedJumpAckermannBound e F').submatrix id j = P * V) (hEntriesMem5 : ∀ m l, e m (F' l) ∈ 𝒢.z.A)
+    (P : Matrix ν κ ℚ) (hP : (𝒢.derivationEvalMatrix e F').submatrix id j = P * V) (hEntriesMem5 : ∀ m l, e m (F' l) ∈ 𝒢.z.A)
     (t g : κ' → 𝒢.K) (ϑ : ℚ)
     (hω : ∀ m, logDerivPairing t g (e m) ∈ 𝒢.z.A ∧ ϑ * 𝒢.z.val (logDerivPairing t g (e m)) = (P *ᵥ θ) m)
     (b : μ → Derivation ℚ 𝒢.K 𝒢.K) (N : Matrix μ ν 𝒢.K) (hN : ∀ y m, N y m ∈ 𝒢.z.A)
     (hb : ∀ y, b y = ∑ m, N y m • e m) :
-    IsBoundedTangentFunctional (𝒢.z.val ∘ F') (𝒢.importedIteratedJumpAckermannBound b F') ε (fun y => ϑ * 𝒢.z.val (logDerivPairing t g (b y))) := by
+    IsBoundedTangentFunctional (𝒢.z.val ∘ F') (𝒢.derivationEvalMatrix b F') ε (fun y => ϑ * 𝒢.z.val (logDerivPairing t g (b y))) := by
   intro w c' hc'
   have hψ : (fun y => ϑ * 𝒢.z.val (logDerivPairing t g (b y))) = N.map 𝒢.z.val *ᵥ (P *ᵥ θ) := by
     ext y
@@ -311,7 +311,7 @@ theorem sloped_bound_of_combination {𝒢 : Germ ℚ} {ι ι' κ κ' ν μ : Typ
   rw [hψ, Matrix.dotProduct_mulVec, Matrix.dotProduct_mulVec]
   apply hS
   have hxj : x = (𝒢.z.val ∘ F') ∘ j := funext hx
-  have hWitness : (c' ᵥ* N.map 𝒢.z.val ᵥ* P) ᵥ* V = (c' ᵥ* 𝒢.importedIteratedJumpAckermannBound b F') ∘ j := by
+  have hWitness : (c' ᵥ* N.map 𝒢.z.val ᵥ* P) ᵥ* V = (c' ᵥ* 𝒢.derivationEvalMatrix b F') ∘ j := by
     rw [Matrix.vecMul_vecMul, ← hP, derivation_matrix_eq_val_mul_of_expansion 𝒢 b e N F' hb hN hEntriesMem5, ← Matrix.vecMul_vecMul]
     rfl
   rw [hWitness, hxj]

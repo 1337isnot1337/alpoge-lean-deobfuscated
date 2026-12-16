@@ -101,8 +101,8 @@ theorem eq_zero_of_posDef_adjoint_trace {N : ℕ} {a a' x x' y y' : MatrixFamily
 theorem k1_2 : AdjointPairs := fun g u u' 𝔩 liePrime h hc hr => by
   refine ⟨eq_of_comp_equiv_symm_eq h hc hr, fun X D ⟨hX, dX⟩ ⟨hD, hDData⟩ => ⟨hX, fun A' => ?_⟩⟩
   obtain ⟨liftElt, hLiftMem, hLiftSpec⟩ := hDData A'
-  obtain ⟨importedConst, m0, hZeroBounded⟩ := dX (u' D * A' * u D)
-  obtain ⟨actionMinors, m1, c1⟩ := hc D hD importedConst m0
+  obtain ⟨traceWitness, m0, hZeroBounded⟩ := dX (u' D * A' * u D)
+  obtain ⟨actionMinors, m1, c1⟩ := hc D hD traceWitness m0
   have hDNeZero : (D : ℤ) ≠ 0 := Int.natCast_ne_zero.2 hD.ne'
   have hSmulMem : (X : ℤ) • liftElt ∈ localShiftPoint liePrime := Submodule.smul_mem _ _ hLiftMem
   have mZ := sub_mem hSmulMem (Submodule.smul_mem (localShiftPoint liePrime) (D : ℤ) (x := actionMinors) m1)

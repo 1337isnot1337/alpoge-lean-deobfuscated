@@ -90,7 +90,7 @@ private theorem error_sum_le_mul_inv_log_pow_three {A : LocalExpansionData} {n :
 theorem indicator_perturbation_of_inputs : gramUpperBoundReduction := by
   intro hPowAux hMk hRBound hScale hJointNondeg A n ι _ _ K dep τ a hK hS V ω p x hω hp hCountSlice hx hAtomCount
   have hM := hMk K hK
-  have hR := hRBound K hK a.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep))
+  have hR := hRBound K hK a.F (K.indexedBlockRow (IsPlaneNorm dep))
   have hPowForFamily := hPowAux K.S a.F
   obtain ⟨-, hrp, -, hnx, hRepAux⟩ := V.rep 0 (fun β => ω (G.SignedDigitExpansion.slot β)) fun β => ⟨by simp, hω _⟩
   have hfin := V.fin 0 (fun β => ω (G.SignedDigitExpansion.slot β))
@@ -104,7 +104,7 @@ theorem indicator_perturbation_of_inputs : gramUpperBoundReduction := by
   have hYActiveKeysBounded : K.S.ActiveKeysBounded y := hM.regular7 _ (hM.mid 1 y hYRep hOneLeQPowTen)
   have hind := hM.ind k T y scaleWitness hScaleSpec hCeilBound hYRep
   have hScaledActiveKeysBounded : K.S.ActiveKeysBounded ((k : ℝ≥0) • Filtration2.indicator2 T) := hM.regular7 _ hind.1
-  have hYEstimate : K.WittRepresentable a.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) (G.wt dep 0 fun β => ω (G.SignedDigitExpansion.slot β)) y (K.invLogPow 50) 10
+  have hYEstimate : K.WittRepresentable a.F (K.indexedBlockRow (IsPlaneNorm dep)) (G.wt dep 0 fun β => ω (G.SignedDigitExpansion.slot β)) y (K.invLogPow 50) 10
       (K.Q ^ 10) :=
     hR.mono _ y _ _ _ _ _ _ hrp (hK.errorBound_antitone (by norm_num : 50 ≤ 60)) (by norm_num) hOneLeQPowTen
   obtain ⟨hdist, hb⟩ := hCountSlice y hYEstimate

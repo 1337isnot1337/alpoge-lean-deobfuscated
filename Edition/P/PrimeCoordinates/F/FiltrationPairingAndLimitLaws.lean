@@ -135,7 +135,7 @@ theorem extremal_S_sq_eq (h : A.IsExtremal) : A.S ^ 2 = (p - 1) ^ 2 * pairing4 A
   rw [show A.S = _ from h, mul_pow, e]; ring
 theorem extremal_pairing_bound [IsAlgClosed K] (hM : M.mass2 = 1) {P R : EquivariantFiltrationPair a} (hP : P.IsExtremal)
     (hR : R.IsExtremal) (h : Compatible3 P R) : (p + 1) * pairing4 P R ≤ p * pairing4 P P + pairing4 R R := by
-  have le : P.S ^ 2 ≤ importedHeightGapProof P R ^ 2 := pow_le_pow_left₀ (normOf_nonneg _) (S_le_scaled_coordinate_dist hM P hR) 2
+  have le : P.S ^ 2 ≤ scaledInftyDist P R ^ 2 := pow_le_pow_left₀ (normOf_nonneg _) (S_le_scaled_coordinate_dist hM P hR) 2
   rw [extremal_S_sq_eq hP, scaled_coordinate_dist_sq h, ← pairing_self, ← pairing_self] at le
   linear_combination (1 / 2 : ℝ) * le
 end AuxiliaryTheory.PrimeCoordinates.FiltrationIntegration

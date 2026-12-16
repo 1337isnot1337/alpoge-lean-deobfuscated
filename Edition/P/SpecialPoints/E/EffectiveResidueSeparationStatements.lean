@@ -33,7 +33,7 @@ structure BoundedSpecialization2 {κ : Type} (s : κ → ℂ) (G : ControlAssign
   int : ∀ i, Condition G.x (G.M * G.ξ i) X
   right_base_of_compatible_forms : ∀ j, Condition G.ξ (G.x j) X
   ev : ∀ i, val pt (G.ξ i) = s i
-  importedHeightGapProof : ∀ a, Condition G.x a Z → val pt a = 0 → a = 0
+  vanishingImpliesZero : ∀ a, Condition G.x a Z → val pt a = 0 → a = 0
   rel : ∀ f : MvPolynomial κ ℤ, HasPermutationExpansion f X (2 ^ X) → aeval s f = 0 → aeval G.ξ f = 0
   alg : ∀ P : MvPolynomial κ ℂ, productCoeff X P → eval s P = 0 → eval (fun i => G.j (G.ξ i)) P = 0
 def boundedSpecializationExists : Prop := ∀ (κ : Type) [Fintype κ] (s : κ → ℂ) (k R : ℕ), ScaleAtLeast65536 R → Fintype.card κ ≤ R →

@@ -74,19 +74,19 @@ theorem span_le2 (inducedMap : GoodReductionBound2) (binaryEncode : totalVGram) 
   obtain ⟨i, u⟩ := F.one
   obtain ⟨j, hDeg⟩ := S.dg
   have P := prod_mem (t := R) fun r _ => f1 r
-  obtain ⟨h, h1, h2, h3, h4⟩ := dropUnit le_rfl (mul_mem (mul_mem (importedConstantZero S.mem) (hN i)) P) T.ι (fun _ => mem_of_integral3 W.1) (by simp [S.one, u, hCombined3])
+  obtain ⟨h, h1, h2, h3, h4⟩ := dropUnit le_rfl (mul_mem (mul_mem (mem_B_bot S.mem) (hN i)) P) T.ι (fun _ => mem_of_integral3 W.1) (by simp [S.one, u, hCombined3])
   obtain ⟨k, h3⟩ := h3 _ (degree_mul4 (degree_mul4 hDeg (degree_mul4 (extended_degree_pow hDeg N) ((isHomogeneous_map_iff b).2 (m.hOneLeZ2 i)))) (isHomogeneous_prod2 R fun r _ => f2 r))
-  refine ⟨k, ⟨h, mem_top_of_mem_bot G (importedConstantZero h1) (m.mem_integral_iff.1 h1).1⟩, h3, fun t => ((W.1 _).2.2 t).ne h2, fun y o v => ?_⟩
+  refine ⟨k, ⟨h, mem_top_of_mem_bot G (mem_B_bot h1) (m.mem_integral_iff.1 h1).1⟩, h3, fun t => ((W.1 _).2.2 t).ne h2, fun y o v => ?_⟩
   obtain ⟨γ, l, v⟩ : ∃ γ ∈ m.Γ, V.valuation (T.ev (γ • y) (e * (e ^ N * Φ (m.z i)) * ∏ r ∈ R, f r)) = 1 := by_contra fun n =>
     (show V.valuation _ < 1 from h4 (smallValuationSubmonoid (T.ev y : T.R →+* ℂ) V) fun γ l t r => show V.valuation (T.ev y _) < 1 by
       rw [map_mul, ev_rho]
-      exact small (valuation_lt_one_of_ne_one (termModel.ev_mem (o.smul (inv_mem l)).1 (mul_mem (mul_mem (importedConstantZero S.mem) (hN i)) P)) fun z => n ⟨_, inv_mem l, z⟩)
+      exact small (valuation_lt_one_of_ne_one (termModel.ev_mem (o.smul (inv_mem l)).1 (mul_mem (mul_mem (mem_B_bot S.mem) (hN i)) P)) fun z => n ⟨_, inv_mem l, z⟩)
         (termModel.ev_mem o.1 r)).ne v
   replace o := o.smul l
   have t := fun f (r : f ∈ m.B V ⊥) => termModel.ev_mem o.1 r
   rw [map_mul (T.ev _), map_mul (T.ev _)] at v
-  obtain ⟨v1, v3⟩ := valuation_eq_one_of_mul_eq_one5 (mul_mem (t _ (importedConstantZero S.mem)) (t _ (hN i))) (t _ P) v
-  obtain ⟨v1, v2⟩ := valuation_eq_one_of_mul_eq_one5 (t _ (importedConstantZero S.mem)) (t _ (hN i)) v1
+  obtain ⟨v1, v3⟩ := valuation_eq_one_of_mul_eq_one5 (mul_mem (t _ (mem_B_bot S.mem)) (t _ (hN i))) (t _ P) v
+  obtain ⟨v1, v2⟩ := valuation_eq_one_of_mul_eq_one5 (t _ (mem_B_bot S.mem)) (t _ (hN i)) v1
   refine ⟨γ, l, ?_, fun β k hK => ?_⟩
   · obtain ⟨I', τ', c⟩ := (hInjective28 T m V p G _).1 o
     replace v2 : V.valuation (T.ev (γ • y) (Φ (m.z i))) = 1 := by simpa [v1] using v2

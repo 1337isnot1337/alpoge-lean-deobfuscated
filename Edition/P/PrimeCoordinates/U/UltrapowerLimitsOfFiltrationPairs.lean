@@ -112,9 +112,9 @@ private theorem EquivariantFamilyData.exists_zero_error_fiber_lim_H (hε : Tends
         ((p + 1) * norm2 (X.f 0) ^ 2)).abs
       rw [show (X.transfer3 E.i).f 0 = E.i.toFiltration3 (X.f 0) from rfl, normFromZero_toFiltration]
       exact le_of_tendsto_of_tendsto' this hε fun n => (Φ n).tendsto_bound2
-    importedPlaneHeightTheorem := by
+    projectiveStarNormBound := by
       have key := le_of_tendsto_of_tendsto' tendsto_const_nhds
-        (((tendsto_projective_star_norm E.U one _ fun s => (hz s).1).pow 2).add hε) fun n => (Φ n).importedPlaneHeightTheorem
+        (((tendsto_projective_star_norm E.U one _ fun s => (hz s).1).pow 2).add hε) fun n => (Φ n).projectiveStarNormBound
       simp only [fun s => (hz s).2, toFiltration_smul2] at key
       rw [transfer_doubleLowerThreshold]
       simpa only [EquivariantFiltrationPair.f, EquivariantFiltrationPair.h, transfer_F, transfer_H, normFromZero_toFiltration] using key }, fun _ => rfl⟩

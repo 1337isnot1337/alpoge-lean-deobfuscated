@@ -97,7 +97,7 @@ theorem exists_chart_simple_zero_divisor (hA : A.degree = n) (hg : 2 * genus2 k 
   obtain ⟨la, G, hG, -⟩ := exists_separating_chart_on_finset (c := 2 * n) (n₀ := 1) (T := ∅) hA hg
     (hc.mono (by omega)) le_rfl (by omega) he (by simp)
   have hDegEq28 : G.natDegree = n := by have := hG.natDegree_eq3; omega
-  have hResultantNeZero := hG.importedPlaneHeightTheorem.derivative_resultant_ne_zero2 hG.is_separating_parameter2
+  have hResultantNeZero := hG.isPlaneModel.derivative_resultant_ne_zero2 hG.is_separating_parameter2
   have hDegLe96 : (derivativeResultant2 G.natDegree G).natDegree ≤ 2 * n ^ 2 := by
     rw [← hDegEq28]
     exact derivative_resultant_nat_degree_le (coeff_nat_degree_le_total_degree hG.isDeg)
@@ -145,8 +145,8 @@ theorem exists_chart_simple_zero_divisor (hA : A.degree = n) (hg : 2 * genus2 k 
             refine le_antisymm hResultant.1 (not_lt.1 fun hlt' => ha ?_)
             rw [← homogeneousEvaluation, ← hResultant.2]
             exact (P.ev_eq_zero_iff_lt_one hResultant.1).2 hlt'
-          have h1 := (hG.importedPlaneHeightTheorem.good_reduction_of_resultant_unit hx hResOne).ord_sub_ev_eq_one hG.importedPlaneHeightTheorem.monic
-            hG.importedPlaneHeightTheorem.aeval_eq_zero hG.importedPlaneHeightTheorem.heightBound22
+          have h1 := (hG.isPlaneModel.good_reduction_of_resultant_unit hx hResOne).ord_sub_ev_eq_one hG.isPlaneModel.monic
+            hG.isPlaneModel.aeval_eq_zero hG.isPlaneModel.heightBound22
           rw [homogeneousEvaluation, map_neg, sub_neg_eq_add] at h1
           exact h1.le
         · have h₁ : 0 ≤ P.ord2 (chartX s + algebraMap k L b) :=
@@ -186,7 +186,7 @@ theorem IsSeparatingPlaneChart.exists_chart_covering_resultant_locus {s : Fin 3 
   have hSqLeFourth3 : n ^ 2 ≤ n ^ 4 := Nat.pow_le_pow_right hn (by norm_num)
   have hnLeFourth : n ≤ n ^ 4 := by simpa using Nat.pow_le_pow_right hn (by norm_num : 1 ≤ 4)
   have hDegEq28 : G.natDegree = n := by have := h.natDegree_eq3; omega
-  have hResultantNeZero : derivativeResultant2 n G ≠ 0 := hDegEq28 ▸ h.importedPlaneHeightTheorem.derivative_resultant_ne_zero2 h.is_separating_parameter2
+  have hResultantNeZero : derivativeResultant2 n G ≠ 0 := hDegEq28 ▸ h.isPlaneModel.derivative_resultant_ne_zero2 h.is_separating_parameter2
   have hDegLe96 : (derivativeResultant2 n G).natDegree ≤ 2 * n ^ 2 :=
     derivative_resultant_nat_degree_le (hDegEq28 ▸ coeff_nat_degree_le_total_degree h.isDeg)
   obtain ⟨hs0, -⟩ := h.ne_zero_of_ne_zero
@@ -244,6 +244,6 @@ theorem exists_covering_separating_charts (hA : A.degree = n) (hg : 2 * genus2 k
   obtain ⟨la', G', hG', hGPrimeSpec⟩ := hG.exists_chart_covering_resultant_locus hA hg hc hSizeLe27 he
   have hDegEq28 : G.natDegree = n := by have := hG.natDegree_eq3; omega
   refine ⟨la, la', G, G', hG, hG', hGSpec, hGPrimeSpec, fun P => (hGPrimeSpec P).imp_left fun hP => ?_⟩
-  exact hG.importedPlaneHeightTheorem.good_reduction_of_resultant_unit hP.1 (by rw [hDegEq28]; exact hP.2)
+  exact hG.isPlaneModel.good_reduction_of_resultant_unit hP.1 (by rw [hDegEq28]; exact hP.2)
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

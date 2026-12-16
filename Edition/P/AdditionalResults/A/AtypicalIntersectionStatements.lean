@@ -33,7 +33,7 @@ def UniformZilberPinkBounds (g M : ℕ) (C : ℕ → ℕ → ℕ) (κ : ℕ) : P
 def Uniform3 : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∃ C κ, UniformZilberPinkBounds g M C κ
 def CombinedExplicitBoundsForm : Prop := ∀ g M, 0 < M → level2 g ∣ M → UniformZilberPinkBounds g M (SampleDomain g M) (ackermannBound2 M)
 
-def importedTwoVarietyStatement : Prop := ∀ g M, 0 < M → level2 g ∣ M → ∀ Γ : Subgroup (SubFamily g), (∀ γ : SubFamily g, CongruentMod M γ.1 1 → γ ∈ Γ) →
+def MinimalSpecialSetComplexityBound : Prop := ∀ g M, 0 < M → level2 g ∣ M → ∀ Γ : Subgroup (SubFamily g), (∀ γ : SubFamily g, CongruentMod M γ.1 1 → γ ∈ Γ) →
   ∀ d : ℕ, ∀ τ ∈ siegelProof g, BoundedAlgebraicDegree ⊥ M d τ →
     ∃ S, IsLeast {S | IsSpecialSet Γ S ∧ τ ∈ S} S ∧ ComplexityAtMost2 Γ ((ackermannBound2 M * d : ℝ) ^ ackermannBound2 M) S
 

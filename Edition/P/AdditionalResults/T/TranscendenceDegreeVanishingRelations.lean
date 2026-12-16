@@ -197,7 +197,7 @@ theorem highOrderVanishing_of_trdeg_bound (taylorVanishing : TaylorVanishingSymm
   have h2 := congrArg i' h1
   simp only [map_sum, map_mul, map_zero, ← hCommutes6] at h2
   exact h2
-theorem importedHeightGapProof (taylorVanishing : UniformBounds2.TaylorVanishingSymmetry) (fib : UniformBounds2.RelativeScaledBasisBound) : UniformBounds2.HighOrderVanishingDescent := by
+theorem high_order_vanishing_descent (taylorVanishing : UniformBounds2.TaylorVanishingSymmetry) (fib : UniformBounds2.RelativeScaledBasisBound) : UniformBounds2.HighOrderVanishingDescent := by
   intro k K _ _ _ _ hg n t D τ U T _ a ha ⟨s, ⟨m, u, c, hu, e⟩, s0, hsSpec⟩
   subst e
   have hTrdeg4 : Algebra.trdeg k K = n := T.tb.cardinalMk_eq_trdeg.symm.trans (mk_fin n)

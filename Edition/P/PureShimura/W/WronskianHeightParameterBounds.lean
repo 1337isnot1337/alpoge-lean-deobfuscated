@@ -139,7 +139,7 @@ theorem complementDigitSum.exists_dividing_polynomial_nonvanishing (bs : ThetaBa
     exact h5 (funext fun j => (hRowEq5 j).symm.trans (Finset.sum_eq_zero fun i _ => by rw [h4 i, mul_zero]))
 def combinedHeightBound2 (e : ℕ) (Y L B : ℝ) : ℝ := (Y + 1) * auxiliaryPowerBound e (Y * (e + 1) ^ e) Y (Y * ((e + 1) * (L + 2 * derivation_div_self_sub e Y * Y) + B)) +
   (L + 2 * derivation_div_self_sub e Y * Y) + Y * (e + 1) ^ e * Y
-theorem complementDigitSum.chart2 (bs : ThetaBaseExistence) (down2 : PrimeZeroLocusOpenDense) (pr : hPowDiv2.QuotientGrowthBound) (sd : DenseTransverseLinearMaps) (cast_val_of_dvd : PeriodRepresentationOfChartBounds) {lam : ℂ} {Q : ℕ} {B : ℝ} (importedConstantZero : 0 ≤ B)
+theorem complementDigitSum.chart2 (bs : ThetaBaseExistence) (down2 : PrimeZeroLocusOpenDense) (pr : hPowDiv2.QuotientGrowthBound) (sd : DenseTransverseLinearMaps) (cast_val_of_dvd : PeriodRepresentationOfChartBounds) {lam : ℂ} {Q : ℕ} {B : ℝ} (hBNonneg : 0 ≤ B)
     (hL : logBalancedWordCount D M w z β lam Q B) (hScaleLe25 : Δ * M ^ D.n ^ 2 * w ^ domainComplexDimension D ≤ Y) (y2 : w * (domainComplexDimension D + 1) + 1 ≤ Y) (hRankLe9 : r ≤ Y)
     (hNestedBoundLe : Δ * M ^ D.n ^ 2 * (w * (w * (domainComplexDimension D + 1) + 1) + 1) ^ domainComplexDimension D ≤ Y) (hQ : Y * (Y * (domainComplexDimension D + 1) ^ domainComplexDimension D * Y) ≤ Q)
     (Ξ : Finset (Vec2 D.n ℝ)) (hSubset37 : ↑Ξ ⊆ D.X) {B' : ℝ} (hB : combinedHeightBound2 (domainComplexDimension D) Y (Real.log (1 + Ξ.card)) B ≤ B') :
@@ -193,7 +193,7 @@ theorem complementDigitSum.chart2 (bs : ThetaBaseExistence) (down2 : PrimeZeroLo
   obtain ⟨d, d0, d1, d2, d3⟩ := bounded_family_equation_replacement (scaleChain _ _ hLambdaProp fun y hy l _ hEvalEq47 => by
     obtain ⟨ζ, hζ⟩ := IsAlgClosed.exists_pow_nat_eq (l ^ (w * (domainComplexDimension D + 1) + 1) * lam) w0
     have := CramerKernelSpan.pow (CramerKernelSpan.ratio_scalar_descends (B' := (domainComplexDimension D + 1 : ℕ) * B₁) Finset.univ (fun J : Fin (domainComplexDimension D + 1) → Fin r => ∏ j, (A j (J j) : ℤ))
-      (fun J => ζ * local_constancy_of_analytic_ring D β (fun x => z x ∘ J) y) (fun J _ => isBoundedAlgebraic_of_pow w0 importedConstantZero (by rw [mul_pow, hζ, mul_assoc]; exact hEvalEq47 J)) (by
+      (fun J => ζ * local_constancy_of_analytic_ring D β (fun x => z x ∘ J) y) (fun J _ => isBoundedAlgebraic_of_pow w0 hBNonneg (by rw [mul_pow, hζ, mul_assoc]; exact hEvalEq47 J)) (by
         simp only [Int.cast_prod, Finset.abs_prod]
         rw [← Fintype.piFinset_univ, ← Finset.prod_univ_sum (fun _ => Finset.univ) fun j i => |((A j i : ℤ) : ℝ)|, Real.exp_nat_mul]
         exact (Finset.prod_le_prod₀ (fun _ _ => by positivity) fun j _ => a2 j).trans (by simp))) w

@@ -47,7 +47,7 @@ def WeightedFormValuationBound : Prop := ∀ (k K : Type) [Field k] [Algebra k �
 
 def System.HasWeightedFormRepresentation (Q : System) : Prop := ∀ (K L : Type) [Field K] [CharZero K] [Field L] [Algebra K L] (c : ℕ)
   (x : Fin Q.N → K), Q.IsPoint2 x → gen x = ⊤ → Q.IsSplitAlong (algebraMap K L ∘ x) →
-  (Q.forms2 (algebraMap K L ∘ x)).encard ≤ c → ∃ P : RepresentsUpperLevels K, P.m ∣ Q.importedProjectiveLevelBound c ∧ P.HasAdmissibleWeights ℚ Q.E ∧
+  (Q.forms2 (algebraMap K L ∘ x)).encard ≤ c → ∃ P : RepresentsUpperLevels K, P.m ∣ Q.valuationExponent c ∧ P.HasAdmissibleWeights ℚ Q.E ∧
     insert 0 (Set.range (P.w 4)) = insert 0 (Set.range (Q.pow x)) ∧ ∀ O : ValuationSubring L, (∀ a : ℚ, (a : L) ∈ O) →
       (∀ a, Q.ImportedBelow (algebraMap K L ∘ x) O a → ∀ l', ∃ l,
         O.valuation (a ^ P.m * algebraMap K L (P.w 1 l')) ≤ O.valuation (algebraMap K L (P.w 0 l))) ∧

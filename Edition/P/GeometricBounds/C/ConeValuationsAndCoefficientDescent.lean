@@ -82,8 +82,8 @@ def ConeFormValuationBound : Prop := ∀ (Q : System) (n c j k : ℕ) (X : Diffe
   Q.IsRealizingPoint X c x → ∃ f ∈ gen (Q.cone2 R x), f ≠ 0 ∧ ∀ O : ValuationSubring R.Ω, (∀ a : ℚ, (a : R.Ω) ∈ O) →
     ∃ ξ : Fin (n + 1) → R.Ω, (∀ i, ξ i ∈ gen (Q.cone2 R x)) ∧ (Q.Good (Q.cone2 R x) O → ∀ i, O.valuation (ξ i) = 1) ∧
       ∀ a, Q.ImportedBelow (Q.cone2 R x) O a → ∀ B, 1 ≤ B → (∀ p, O.valuation (Q.pow (Q.cone2 R x) p) ≤ B) → ∀ p,
-        O.valuation (a ^ (j * Q.importedProjectiveLevelBound c) * (Q.pow (Q.cone2 R x) p ^ k * f)) ≤
-          B ^ (n + 3) * O.valuation (placeVolumeSum R.D ξ) ^ (j * Q.importedProjectiveLevelBound c + k * Q.E + 1)
+        O.valuation (a ^ (j * Q.valuationExponent c) * (Q.pow (Q.cone2 R x) p ^ k * f)) ≤
+          B ^ (n + 3) * O.valuation (placeVolumeSum R.D ξ) ^ (j * Q.valuationExponent c + k * Q.E + 1)
 
 def System.IsRescaledChartLift (Q : System) {n : ℕ} {X Y : DifferentialField n} (ι : Y.K →+* X.K) (x : Fin Q.N → X.K) (a : X.K)
     (z : Fin Q.r × (Fin Q.N → X.K)) (l : Fin Q.q) (x' z' : Fin Q.N → Y.K) : Prop := ι ∘ Y.τ = X.τ ∧ a ≠ 0 ∧
@@ -93,11 +93,11 @@ def NormalizedPointSectionBound : Prop := ∀ (Q : System) (n c j : ℕ) (X : Di
     X.K), Q.BoxEstimates → Q.Approximation3 → Q.IsRealizingPoint X c x →
   ∃ (i : ℕ) (F : X.K), i ≤ (n + 3) * Q.W ∧ F ≠ 0 ∧ (∀ a ≠ (0 : X.K), F ∈ gen (Q.scale_transfer_props a⁻¹ x)) ∧ ∀ p p',
     (∀ O, ∀ a ≠ (0 : X.K), IsDivisorial2 n O → Q.ImportedBelow x O a →
-        ∃ u, X.Le O ((j * Q.importedProjectiveLevelBound c + (n + 5) * Q.E + 1) * Q.W)
-      (Q.pow x p * Q.pow x p' * a ^ ((j * Q.importedProjectiveLevelBound c + i) * Q.W) * F) u) ∧
+        ∃ u, X.Le O ((j * Q.valuationExponent c + (n + 5) * Q.E + 1) * Q.W)
+      (Q.pow x p * Q.pow x p' * a ^ ((j * Q.valuationExponent c + i) * Q.W) * F) u) ∧
     ∀ (Y : DifferentialField n) (ι : Y.K →+* X.K) a z l x' z' b, Q.IsRescaledChartLift ι x a z l x' z' →
-      ι b = Q.pow x p * Q.pow x p' * a ^ ((j * Q.importedProjectiveLevelBound c + i) * Q.W) * F →
-        Y.HasUnitDivisorialBound (Fin.cons (aeval z' (Q.δ z.1 l))⁻¹ z') ((j * Q.importedProjectiveLevelBound c +
+      ι b = Q.pow x p * Q.pow x p' * a ^ ((j * Q.valuationExponent c + i) * Q.W) * F →
+        Y.HasUnitDivisorialBound (Fin.cons (aeval z' (Q.δ z.1 l))⁻¹ z') ((j * Q.valuationExponent c +
             (n + 5) * Q.E + 1) * Q.W) b
 
 def ConeExtensionFromDualDerivations : Prop := LogJacobianBounds.DualDerivationsExist2 →

@@ -317,7 +317,7 @@ theorem exists_stage_dist_bound (L : Type) [Field L] [NumberField L] [IsGalois �
         int := fun m μ => by
           simp only [BoundedSteps.liftAt_self]
           exact ZeroEstimates.ModulusPair.scaledTowerProfile_interlace g (S α) (hi α) (s α) p.1.P (hs0 α) hBetaTPos m μ
-        importedHeightGapProof := fun m μ hd => by
+        scaledGapBounds := fun m μ hd => by
           simp only [BoundedSteps.liftAt_self] at hd ⊢
           exact (hdiff m μ hd).2
         eq := fun τ' hτ' => by simp only [BoundedSteps.liftAt_of_ne hτ']

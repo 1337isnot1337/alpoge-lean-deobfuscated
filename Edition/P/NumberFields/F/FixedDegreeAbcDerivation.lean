@@ -30,6 +30,6 @@ theorem core_slope_of_bounded_components : ExplicitAbc.LatticeRealizationOfStage
 
 theorem inequality_fixed_degree2 : InequalityFixedDegree2 := fun t F _ _ x h₀ h₁ => by
   have := ExplicitAbc.explicit_abc_of_slope core_slope_of_bounded_components t F x h₀ h₁
-  rwa [ExplicitAbc.importedProjectiveLevelBound, add_comm _ (logRootDiscriminant F)] at this
+  rwa [ExplicitAbc.fieldErrorTerm, add_comm _ (logRootDiscriminant F)] at this
 
 end ArithmeticCore.NumberFields.Bounded2.FixedDegree3

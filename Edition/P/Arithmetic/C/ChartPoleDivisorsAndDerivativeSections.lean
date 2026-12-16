@@ -91,17 +91,17 @@ theorem BasePointFreeGeneratingTriple.exists_chart_model (h : BasePointFreeGener
   exact ⟨G, h, hG, hd, hsep⟩
 
 theorem IsSeparatingPlaneChart.natDegree_eq3 (h : IsSeparatingPlaneChart A s G) : (G.natDegree : ℤ) = A.degree := by
-  rw [h.importedPlaneHeightTheorem.natDegree_eq, h.finrank_eq_degree]
+  rw [h.isPlaneModel.natDegree_eq, h.finrank_eq_degree]
 
 omit [IsAlgClosed k] [hasGraphSizeBound k L] in
 theorem IsSeparatingPlaneChart.derivative_section_ne_zero (h : IsSeparatingPlaneChart A s G) : scaledPlaneDerivative s G ≠ 0 :=
-  mul_ne_zero (pow_ne_zero _ h.ne_zero_of_ne_zero.1) (h.importedPlaneHeightTheorem.derivative_ne_zero_iff_separating.2 h.is_separating_parameter2)
+  mul_ne_zero (pow_ne_zero _ h.ne_zero_of_ne_zero.1) (h.isPlaneModel.derivative_ne_zero_iff_separating.2 h.is_separating_parameter2)
 
 omit [IsAlgClosed k] [hasGraphSizeBound k L] in
 theorem IsSeparatingPlaneChart.derivative_section_eq_homogeneous (h : IsSeparatingPlaneChart A s G) :
     scaledPlaneDerivative s G = s 0 * homogeneousEval4 (G.natDegree - 1) (derivative G) (s 0) (s 1) (s 2) := by
   rw [h.isDeg.derivative2.homogeneous_eval_eq_pow_mul_aeval_aeval h.ne_zero_of_ne_zero.1, scaledPlaneDerivative, ← mul_assoc, ← pow_succ',
-    Nat.sub_add_cancel h.importedPlaneHeightTheorem.nat_degree_pos]
+    Nat.sub_add_cancel h.isPlaneModel.nat_degree_pos]
   rfl
 
 omit [IsAlgClosed k] [hasGraphSizeBound k L] in
@@ -127,7 +127,7 @@ omit [IsAlgClosed k] [hasGraphSizeBound k L] in
 theorem IsSeparatingPlaneChart.derivative_section_mem_riemann_roch (h : IsSeparatingPlaneChart A s G) :
     scaledPlaneDerivative s G ∈ riemannRochSpace ((G.natDegree : ℤ) • A) := by
   have e : A + ((G.natDegree - 1 : ℕ) : ℤ) • A = (G.natDegree : ℤ) • A := by
-    have := h.importedPlaneHeightTheorem.nat_degree_pos
+    have := h.isPlaneModel.nat_degree_pos
     rw [show ((G.natDegree : ℕ) : ℤ) = 1 + ((G.natDegree - 1 : ℕ) : ℤ) by omega, add_smul, one_smul]
   rw [h.derivative_section_eq_homogeneous, ← e]
   exact mul_mem_combinedStageValue (h.mem 0) (homogeneous_eval_mem_riemann_roch (h.mem 0) (h.mem 1) (h.mem 2) _ _)
@@ -136,9 +136,9 @@ theorem IsSeparatingPlaneChart.nonvanishing_iff_good_reduction (h : IsSeparating
     AttainsDivisorBound ((G.natDegree : ℤ) • A) (scaledPlaneDerivative s G) P ↔ IsRegularChartAt (chartX s) (chartY s) G P := by
   set n := G.natDegree
   set gy := aevalAeval (chartX s) (chartY s) (derivative G)
-  have hn := h.importedPlaneHeightTheorem.nat_degree_pos
+  have hn := h.isPlaneModel.nat_degree_pos
   have h0 := h.ne_zero_of_ne_zero.1
-  have hg : gy ≠ 0 := h.importedPlaneHeightTheorem.derivative_ne_zero_iff_separating.2 h.is_separating_parameter2
+  have hg : gy ≠ 0 := h.isPlaneModel.derivative_ne_zero_iff_separating.2 h.is_separating_parameter2
   have hMem : s 0 ^ (n - 1) * gy ∈ riemannRochSpace (((n - 1 : ℕ) : ℤ) • A) := by
     have := homogeneous_eval_mem_riemann_roch (h.mem 0) (h.mem 1) (h.mem 2) (n - 1) (derivative G)
     rwa [h.isDeg.derivative2.homogeneous_eval_eq_pow_mul_aeval_aeval h0] at this
@@ -174,11 +174,11 @@ theorem IsSeparatingPlaneChart.exists_homogeneous_derivative_repr (h : IsSeparat
       w * homogeneousEval4 (G.natDegree - 1) (derivative G) (s 0) (s 1) (s 2) =
         homogeneousEval4 (m + G.natDegree - 1) q (s 0) (s 1) (s 2) := by
   have h0 := h.ne_zero_of_ne_zero.1
-  obtain ⟨q, hq, hd, e⟩ := h.importedPlaneHeightTheorem.exists_reduced_derivative_numerator h.isDeg h.is_separating_parameter2
+  obtain ⟨q, hq, hd, e⟩ := h.isPlaneModel.exists_reduced_derivative_numerator h.isDeg h.is_separating_parameter2
     ((h.mem_iff_div_pow_mem_pole_space m w).1 hw)
   refine ⟨q, hq, hd, ?_⟩
   rw [h.isDeg.derivative2.homogeneous_eval_eq_pow_mul_aeval_aeval h0, hd.homogeneous_eval_eq_pow_mul_aeval_aeval h0, ← chartX, ← chartY, ← e,
-    Nat.add_sub_assoc h.importedPlaneHeightTheorem.nat_degree_pos, pow_add]
+    Nat.add_sub_assoc h.isPlaneModel.nat_degree_pos, pow_add]
   field_simp
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

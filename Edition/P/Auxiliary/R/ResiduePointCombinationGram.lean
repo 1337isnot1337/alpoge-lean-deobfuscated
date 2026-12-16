@@ -169,8 +169,8 @@ theorem pair_combine_estimate (hK : 𝒥.SatisfiesFiberIdentity) (l : Λ) (j : F
   rw [mul_smul, constrained_value_eq_comb_pair 𝒥 hE hNonzero] at h2
   exact h2
 
-theorem gram_pair_comb_shear_eq (l : Λ) (j : Fin n) {R : σ × Λ × Fin n → ℝ≥0} (hR : ∀ l m, 0 ≤ importedHeightGapProof α γ R l m)
-    (hSizePos2 : importedHeightGapProof α γ R l j = 0) {t v : ZMod p} (h : v ≠ t) :
+theorem gram_pair_comb_shear_eq (l : Λ) (j : Fin n) {R : σ × Λ × Fin n → ℝ≥0} (hR : ∀ l m, 0 ≤ levelDifference α γ R l m)
+    (hSizePos2 : levelDifference α γ R l j = 0) {t v : ZMod p} (h : v ≠ t) :
     MetricCone.pairing2 (𝒥.comb (joinedRays E α γ t) (squareInterp α γ l j)) (𝒥.comb (joinedRays E α γ v) R) = tripleForm η (squareInterp α γ l j) R := by
   have hP : ∀ (l' : Λ) (m : ℕ),
       level2 (fun i => squareInterp α γ l j (γ, l', i)) m ≤ level2 (fun i => squareInterp α γ l j (α, l', i)) m := by
@@ -184,8 +184,8 @@ theorem gram_pair_comb_shear_eq (l : Λ) (j : Fin n) {R : σ × Λ × Fin n → 
   rw [key, triple_form_pair_swap, hSizePos2, zero_mul, sub_zero]
 
 theorem pair_step_lower_bound (hK : 𝒥.SatisfiesFiberIdentity) (hη : 0 < η) (hEtaLtQuarter : η < 1 / 4) (l : Λ) (j : Fin n) {L : ℝ}
-    (hl : 0 < l.1 ∧ upperWindow η l ≤ L) {c : ℝ≥0} (hc : c ≤ 1) {R : σ × Λ × Fin n → ℝ≥0} (hR : ∀ l m, 0 ≤ importedHeightGapProof α γ R l m)
-    (hSizePos2 : importedHeightGapProof α γ R l j = 0) {T : Finset (ZMod p)} (hT : 2 * T.card + 8 ≤ p) (s : ZMod p) :
+    (hl : 0 < l.1 ∧ upperWindow η l ≤ L) {c : ℝ≥0} (hc : c ≤ 1) {R : σ × Λ × Fin n → ℝ≥0} (hR : ∀ l m, 0 ≤ levelDifference α γ R l m)
+    (hSizePos2 : levelDifference α γ R l j = 0) {T : Finset (ZMod p)} (hT : 2 * T.card + 8 ≤ p) (s : ZMod p) :
     let P := (lo η l).toNNReal • squareInterp α γ l j
     let h := pointCombine T (fun v => 𝒥.comb (joinedRays E α γ v) (c • P + R)) s
     T.card * tripleForm η (c • P) (c • P + R) - c * ((1 + η) * (lo η l ^ 2 * dyadicScale η)) -

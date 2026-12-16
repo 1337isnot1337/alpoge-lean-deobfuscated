@@ -217,7 +217,7 @@ variable {𝒢 : Germ ℚ} {a X L : ℕ} {ι κ : Type} [Fintype ι] [Fintype κ
   {v : κ → Derivation ℚ 𝒢.K 𝒢.K} {g : κ → 𝒢.K}
 
 private theorem card_le_of_log_deriv_det_ne_zero {I : κ → ι}
-    (hI : (ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound v f) I).det ≠ 0) :
+    (hI : (ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.derivationEvalMatrix v f) I).det ≠ 0) :
     card κ ≤ card ι := by
   refine Fintype.card_le_of_injective I fun i j hij => ?_
   by_contra hNonzero
@@ -225,9 +225,9 @@ private theorem card_le_of_log_deriv_det_ne_zero {I : κ → ι}
 
 private theorem exists_bounded_log_pairing_solution (hGerm8 : GermBasicProperties) (hDF : DualFrameNormalization) (hr : 𝒢.Admissible4 a X L 4)
     (hf : 𝒢.NonexceptionalSUnitValuationBound a X L f) (hWitness : 𝒢.GridBoundary X L v) (hg : ∀ i, 𝒢.weightedSimplex X L (g i)) (I : κ → ι)
-    (hI : (ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound v f) I).det ≠ 0) :
+    (hI : (ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.derivationEvalMatrix v f) I).det ≠ 0) :
     ∃ γ : κ → 𝒢.K, (∀ i, 𝒢.weightedSimplex X (L + endpointCutWeight a 3 + endpointCutWeight a 1) (γ i)) ∧
-      𝒢.z.val ∘ γ = (ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound v f) I)⁻¹ *ᵥ (𝒢.z.val ∘ g) ∧
+      𝒢.z.val ∘ γ = (ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.derivationEvalMatrix v f) I)⁻¹ *ᵥ (𝒢.z.val ∘ g) ∧
       ∀ i, logDerivPairing (f ∘ I) γ (v i) = g i := by
   have hX : 2 ≤ X := hr.2.2.1
   have hκ : card κ ≤ a := (card_le_of_log_deriv_det_ne_zero hI).trans hf.1
@@ -241,9 +241,9 @@ private theorem exists_bounded_log_pairing_solution (hGerm8 : GermBasicPropertie
   let M : Matrix κ κ 𝒢.K := Matrix.of fun b k => v b (f (I k)) / f (I k)
   have hEntryMem : ∀ b k, M b k ∈ 𝒢.z.A := fun b k => by
     simp only [M, Matrix.of_apply, div_eq_mul_inv]; exact 𝒢.z.A.mul_mem (hvf b _) (hInvMem _)
-  have hMapEq : M.map 𝒢.z.val = ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound v f) I := by
+  have hMapEq : M.map 𝒢.z.val = ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.derivationEvalMatrix v f) I := by
     ext b k
-    simp only [M, Matrix.map_apply, Matrix.of_apply, ratioMinorMatrix, Germ.importedIteratedJumpAckermannBound, Function.comp_apply,
+    simp only [M, Matrix.map_apply, Matrix.of_apply, ratioMinorMatrix, Germ.derivationEvalMatrix, Function.comp_apply,
       div_eq_mul_inv]
     rw [val_mul22 _ (hvf b _) (hInvMem _), val_inv11 _ (hmem _) (hInvMem _)]
   have hDetNe : logJacobianDet v (f ∘ I) ≠ 0 := by
@@ -279,7 +279,7 @@ private theorem exists_bounded_log_pairing_solution (hGerm8 : GermBasicPropertie
       simpa [Matrix.mulVec, dotProduct] using h
     · simpa using hκ.trans ((Nat.le_mul_self a).trans (mul_self_le_pow_size (hr.2.1.trans hL) hX))
   · funext i
-    have hInvMap : P.map 𝒢.z.val = (ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound v f) I)⁻¹ := hMProp
+    have hInvMap : P.map 𝒢.z.val = (ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.derivationEvalMatrix v f) I)⁻¹ := hMProp
     rw [← hInvMap]
     simp only [Function.comp_apply, Matrix.mulVec, dotProduct, Matrix.map_apply]
     rw [val_sum3 _ _ _ fun b => 𝒢.z.A.mul_mem (hPMem i b).1 (hg b).1]

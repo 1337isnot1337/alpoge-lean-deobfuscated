@@ -10,7 +10,7 @@ namespace ArithmeticCore.V.AtlasAssembly.GermBounds.MatrixTransfer
 open MvPolynomial NumberField Module Matrix ArithmeticCore.V.AtlasAssembly
 
 theorem assemble_germ_matrix_transfer (dim : CoordinateCountBound) (coord : CoordinateRowIndependence) (basis : SurjectiveLiftExpansion) (ext : DerivativeMatrixExtension)
-    (val : PolynomialEvalCompatibility) (importedMixedShimuraHeightsProof : PairHeightBudget) (ready : SpecializationReadiness) (lift : LiftedRealizationPackage) (level : SpecializedRowsTransfer)
+    (val : PolynomialEvalCompatibility) (hPairBudget : PairHeightBudget) (ready : SpecializationReadiness) (lift : LiftedRealizationPackage) (level : SpecializedRowsTransfer)
     (short : RecursiveStepGapBound) (unitEdge : TangentPlaceBoundExistence) (reindex : BijectiveRowSelectionTransfer) (mono : TangentPlaceBoundMono) (hReduction52 : BudgetLogInequalities) :
     SpecializationDenominatorAssembly := by
   intro hreg hGrpHomExt hMult hph hra hll hfb hpr F σ _ _ _ a β X L r J 𝒢 𝒢' ε c ξ hcard hEvent hT hc hsurj hUnitAux halg
@@ -24,10 +24,10 @@ theorem assemble_germ_matrix_transfer (dim : CoordinateCountBound) (coord : Coor
   obtain ⟨hReady2, hReady⟩ := ready hreg hMult 𝒢 a β X L J hs hEvent
   obtain ⟨N, τ, hτ, hU, hli, hlifts⟩ := lift hll hra hreg hGrpHomExt coord basis F σ a β X L r 𝒢 𝒢' ε c ξ hX hs hγ
     hReady2 hT (fun k => (hc k).1) hsurj hUnitAux halg
-  obtain ⟨hLevelAux, hIndependent, hSignBit, hrows⟩ := level hreg importedMixedShimuraHeightsProof ext val F σ a β X L N J 𝒢 𝒢' ε c τ hph hBound hs hγ hBudgetLe
+  obtain ⟨hLevelAux, hIndependent, hSignBit, hrows⟩ := level hreg hPairBudget ext val F σ a β X L N J 𝒢 𝒢' ε c τ hph hBound hs hγ hBudgetLe
     hReady hc hτ hU hli
   obtain ⟨e₀, he0Spec, hball⟩ := short hreg hfb 𝒢 a β X L N J _ ha hs hEvent hLevelAux hIndependent
-  obtain ⟨e, heSpec, he⟩ := reindex F 𝒢.s 𝒢'.s (σ ⊕ Fin r) ε.e (𝒢'.importedIteratedJumpAckermannBound 𝒢'.D ξ) e₀ ⟨ε.e.injective, hsurj⟩ he0Spec
+  obtain ⟨e, heSpec, he⟩ := reindex F 𝒢.s 𝒢'.s (σ ⊕ Fin r) ε.e (𝒢'.derivationEvalMatrix 𝒢'.D ξ) e₀ ⟨ε.e.injective, hsurj⟩ he0Spec
   refine ⟨e, heSpec, fun s I => ?_⟩
   obtain ⟨I₀, hI⟩ := he s I
   have hM : 2 ≤ X ^ size (L + endpointCutWeight (towerBudget a β) 1 + endpointCutWeight (towerBudget a β) 6) :=

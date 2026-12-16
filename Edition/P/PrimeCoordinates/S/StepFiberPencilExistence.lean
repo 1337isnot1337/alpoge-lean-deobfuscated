@@ -53,7 +53,7 @@ theorem exists_uniform_approx_step_fiber {ε : ℝ} (hε : 0 < ε) : ∃ j₀ co
     mean := by simp [vectorJet_basis_zero_firstMoment, hε.le]
     admissibleMultiplicityFamilies i hi := (hF.admissibleMultiplicityFamilies i hi).trans b₁
     tendsto_bound2 := hF.vectorJet_gram_sum_error_le.trans b₁
-    importedPlaneHeightTheorem := hF.importedPlaneHeightTheorem.trans (by linarith) }, rfl, fun Z hZ => ?_, fun Y hY => ?_,
+    projectiveStarNormBound := hF.projectiveStarNormBound.trans (by linarith) }, rfl, fun Z hZ => ?_, fun Y hY => ?_,
     fun N φ hφ n n' hn hk => ?_⟩
   · simpa using hF.scaled_adjoint_product_nonneg hZ
   · linarith [hF.coord3 hY, le_mul_of_one_le_right hε.le
@@ -107,7 +107,7 @@ theorem EquivariantFamilyData.exists_glb_finite_approx {ε : ℝ} (hε : 0 < ε)
     mean := by rw [firstMoment_toFiltration]; linarith [Φ.mean]
     admissibleMultiplicityFamilies i hi := (hc.admissibleMultiplicityFamilies Φ i hi).trans (by linarith)
     tendsto_bound2 := (hc.vectorJet_gram_sum_error_le Φ).trans (by linarith)
-    importedPlaneHeightTheorem := (hc.importedPlaneHeightTheorem Φ hM).trans (by linarith) }, fun _ => rfl,
+    projectiveStarNormBound := (hc.projectiveStarNormBound Φ hM).trans (by linarith) }, fun _ => rfl,
     fun δ hs N φ hφ n n' hn hk =>
       (hs N φ hφ n n' hn hk).trans (pushforward_hom_compatibility c φ (hφ Unit) hn hk _)⟩
 
