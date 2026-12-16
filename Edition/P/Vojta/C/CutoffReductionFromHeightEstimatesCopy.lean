@@ -1,6 +1,9 @@
 /- Reading edition
-Duplicate excerpt of specialization, expansion and prime mass lemmas assembled into the
-cutoff reduction statement.
+Duplicate excerpt of specialization, expansion and prime mass lemmas, assembled into the
+cutoff reduction statement proved at the end.
+Warning: `kernelSeriesExpansion_of_linear_combo` transforms coefficient representation
+bounds under a linear change, with no kernel or series involved.
+`gradedFamily_of_unit_derivatives` returns structural data for the derivative family.
 -/
 
 module
@@ -92,8 +95,8 @@ end SelectionBounds
 section Linear
 
 private theorem constrainedExpansion_of_linear_combo {F Φ σ τ : Type} [Field F] [Fintype Φ] [Fintype σ] {ℓ : σ → F} {m : Φ → σ → F}
-    {Q : Φ → F → Prop} (h : HasConstrainedLinearCombination ℓ m Q) (E : τ → σ → F) {pointPairs : τ → F} {m' : Φ → τ → F}
-    (hℓ : ∀ a, pointPairs a = ∑ b, E a b * ℓ b) (hm : ∀ φ a, m' φ a = ∑ b, E a b * m φ b) : HasConstrainedLinearCombination pointPairs m' Q := by
+    {Q : Φ → F → Prop} (h : HasConstrainedLinearCombination ℓ m Q) (E : τ → σ → F) {transformedValues : τ → F} {m' : Φ → τ → F}
+    (hℓ : ∀ a, transformedValues a = ∑ b, E a b * ℓ b) (hm : ∀ φ a, m' φ a = ∑ b, E a b * m φ b) : HasConstrainedLinearCombination transformedValues m' Q := by
   obtain ⟨γ, hγ, hQ⟩ := h
   refine ⟨γ, fun a => ?_, hQ⟩
   simp only [hℓ, hγ, hm, Finset.mul_sum]
@@ -101,9 +104,9 @@ private theorem constrainedExpansion_of_linear_combo {F Φ σ τ : Type} [Field 
   exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
 
 private theorem kernelSeriesExpansion_of_linear_combo {F Φ σ τ : Type} [Field F] [NumberField F] [Fintype Φ] [Fintype σ] {N : ℕ} {x : F}
-    {ℓ : σ → F} {f : Φ → F} {m : Φ → σ → F} (h : LocalCoefficientRepresentationBounds N x ℓ f m) (E : τ → σ → F) {pointPairs : τ → F}
-    {m' : Φ → τ → F} (hℓ : ∀ a, pointPairs a = ∑ b, E a b * ℓ b) (hm : ∀ φ a, m' φ a = ∑ b, E a b * m φ b) :
-    LocalCoefficientRepresentationBounds N x pointPairs f m' :=
+    {ℓ : σ → F} {f : Φ → F} {m : Φ → σ → F} (h : LocalCoefficientRepresentationBounds N x ℓ f m) (E : τ → σ → F) {transformedValues : τ → F}
+    {m' : Φ → τ → F} (hℓ : ∀ a, transformedValues a = ∑ b, E a b * ℓ b) (hm : ∀ φ a, m' φ a = ∑ b, E a b * m φ b) :
+    LocalCoefficientRepresentationBounds N x transformedValues f m' :=
   ⟨fun v => constrainedExpansion_of_linear_combo (h.1 v) E hℓ hm, fun w => constrainedExpansion_of_linear_combo (h.2 w) E hℓ hm⟩
 
 private theorem rationalRowEstimates_reindex {Φ σ τ : Type} {E : Finset Nat.Primes} {Λ : ℝ} {f : Φ → ℚ} {m : Φ → σ → ℚ}
@@ -317,10 +320,10 @@ theorem cutoff_reduction_holds : CutoffBoundOfGrowth := by
   have hAlgMem : ∀ {k : ℕ} (y : K₁), k ≤ 4 → AlgOfSize2 (G^[k] g) Y y → y ∈ z.A := fun y hk hy =>
     hz y (alg_of_size_mono2 (hL.le le_rfl (by omega)) hy)
   have hZSized : ContainsAlgebraicElementsOfSize (G g) Y z := fun y hy => hz y (alg_of_size_mono2 (hL.le (i := 1) le_rfl (by norm_num)) hy)
-  have hGradedDeriv : ∀ c, E₁.StructuralData (G g) fun i => 𝒯.D c (E₁.y i) := fun c =>
+  have hDerivStructural : ∀ c, E₁.StructuralData (G g) fun i => 𝒯.D c (E₁.y i) := fun c =>
     gradedFamily_of_unit_derivatives E₁ (𝒯.D c) (by have := hG.lowerTail g; omega) (by simp only [E₁, extendedIndependentField]; omega) (tower_derivation_on_generator_zero_or_one X hX 𝒯 hO c)
   have hDerivSize : ∀ c y, AlgOfSize2 (G g) Y y → AlgOfSize2 (G^[2] g) Y (𝒯.D c y) := fun c y hy =>
-    hDerivationAux E₁ (G g) (𝒯.D c) y (hGradedDeriv c) hy
+    hDerivationAux E₁ (G g) (𝒯.D c) y (hDerivStructural c) hy
   obtain ⟨n', B', _, t, u', A, hn', hli, hA, hfr⟩ := hC X g K₁ 𝒯 K₀ μ ι x n shiftDerivation B u hX hO hgen hcard hx hu hlj
   have hnLe : n' ≤ g := by omega
   obtain ⟨Φ, N, hNBound, hNG, hFewOpt, hPhi, hExp⟩ := hE X g K₁ 𝒯 hX hO
@@ -332,11 +335,11 @@ theorem cutoff_reduction_holds : CutoffBoundOfGrowth := by
     ⟨(deep 3 (by norm_num)).1, (deep 3 (by norm_num)).2.1, by
       rw [← Function.iterate_succ_apply' G 3 g]; exact hLocReal4.2.2.1, by
       rw [← Function.iterate_succ_apply' G 3 g]; exact hLocReal4.2.2.2⟩
-  have hGradedDerivX : ∀ c, E₀.StructuralData (G g) fun i => X.D c (E₀.y i) := fun c =>
+  have hDerivStructuralX : ∀ c, E₀.StructuralData (G g) fun i => X.D c (E₀.y i) := fun c =>
     gradedFamily_of_unit_derivatives E₀ (X.D c) (by have := hG.lowerTail g; omega) (by simp only [E₀, independentParameterFieldOfSize]; omega) (derivation_on_generator_zero_or_one X hX c)
   have hLogDerivSize : ∀ f ∈ Φ, ∀ c, AlgOfSize2 (G^[3] g) X.y (X.D c f / f) := fun f hf c => by
     have h1 : AlgOfSize2 (G g) E₀.y f := hFewOpt.2 f hf
-    have h2 := hDerivationAux E₀ (G g) (X.D c) f (hGradedDerivX c) h1
+    have h2 := hDerivationAux E₀ (G g) (X.D c) f (hDerivStructuralX c) h1
     have h3 := (hMAux E₀ (G g) f f h1 h1).2.2.2.1
     rw [div_eq_mul_inv]
     exact (hMAux E₀ (G (G g)) _ _ h2 h3).2.1
@@ -424,10 +427,10 @@ theorem cutoff_reduction_holds : CutoffBoundOfGrowth := by
             have := hGPrimeSpec.2 k
             nlinarith [ht_rat_cast_le_twice (F := F) (X.z.val (X.c k)), (Nat.cast_nonneg (α := ℝ) (G' g'))]
       _ = card X.γ * (2 * J) := by rw [Finset.sum_const, nsmul_eq_mul, Finset.card_univ]
-  obtain ⟨hForallLevel, hPrimeLevel, hThreeDvdLevel⟩ := cutoff_growth_iterate_bounds hG hnLe hNG hFewOpt.1 (show card X.γ ≤ g by omega)
+  obtain ⟨hLinearCutoffBound, hPrimeLevel, hGammaCutoffBound⟩ := cutoff_growth_iterate_bounds hG hnLe hNG hFewOpt.1 (show card X.γ ≤ g by omega)
   have hW : G^[99] g ≤ G' g' := (hG.iterate_growth_le_tower le_rfl hg').trans (hL.2 g')
   have hGPrimePos : 0 < G' g' := by have := hG.add_le_iterate 99 g; omega
-  have key := cutoff_estimate hForallLevel (hPrimeLevel.trans hW) (hThreeDvdLevel.trans hW) hGPrimeSpec.1 hGPrimePos (mass_primesUpTo_le N) hS'
+  have key := cutoff_estimate hLinearCutoffBound (hPrimeLevel.trans hW) (hGammaCutoffBound.trans hW) hGPrimeSpec.1 hGPrimePos (mass_primesUpTo_le N) hS'
   have hd : (0 : ℝ) ≤ finrank ℚ F := Nat.cast_nonneg _
   have hMulLe75 := mul_le_mul_of_nonneg_left key hd
   have hSumLe53 : (finrank ℚ F : ℝ) * (n' * (mass2 (primesUpTo2 N) + J / ((G^[4] g : ℕ) + 1)) + G (n' + N + Φ.card)) +
