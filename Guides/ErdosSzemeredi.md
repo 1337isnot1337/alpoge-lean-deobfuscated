@@ -309,6 +309,89 @@ $(1/u,u)$ using $t\le u$ and $2^{2^{200t^3}}\le u$
 ([weakening](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L162-L163)).
 This module proves the implication; inputs are specialised, not proved.
 
+### 2. Tower estimates: why the ninth tower absorbs everything
+
+`PrimeDefects` packages four facts: monotonicity in the input,
+$x\le T_j(x)$, the nested threshold inequality, and the many-term
+tower inequality
+([definition](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L95-L103)).
+All are proved in one module. Write $T_j$ for `expTower j`.
+
+**Four elementary lemmas.** Input monotonicity is induction on $j$;
+height monotonicity follows from $T_{i+j}(x)=T_i(T_j(x))$
+([monotonicity](../Edition/P/Consequences/E/ExponentialTowerGrowthEstimates.lean#L14-L34)).
+The workhorse is doubling $2T_j(x)\le T_j(x+1)$ ($j\ge1$): equality at
+$j=1$, and for $j\ge2$ both sides are powers of two, reducing to
+$T_{j-1}(x)+1\le T_{j-1}(x+1)$ (induction hypothesis, plus
+$1\le T_{j-1}(x)$)
+([doubling](../Edition/P/Consequences/E/ExponentialTowerGrowthEstimates.lean#L36-L46)).
+Likewise $(T_jx)^2\le T_j(x+1)$ for $j\ge2$, hence a product of two
+numbers $\le T_j(x)$ is $\le T_j(x+1)$: at height $\ge2$, one input
+level absorbs a multiplication or squaring
+([square and product](../Edition/P/Consequences/E/ExponentialTowerGrowthEstimates.lean#L48-L55)).
+
+**The nested bound.** With $a=3\cdot10^8(n+1)^2+d$, $u=T_3(a)$,
+$g=2000u^5$ and $E=T_5(10^8(g+1)^3)$, the goal is
+$2^{(u+2)^3}(10\cdot2^{(E+2)^g})^{10(n+1)}\le T_9(a+10)$, after which
+input monotonicity and $a+10\le10^9(n+1)^2+d$ finish
+([setup and reduction](../Edition/P/Consequences/E/ExponentialTowerGrowthEstimates.lean#L57-L68)).
+Everything is first pushed into height $3$. Since $T_3(1)=16\le u$,
+doubling gives $u+2\le T_3(a+1)$; squaring twice (each squaring costs
+one input level) gives $((u+2)^2)^2\le T_3(a+3)$, and
+$(u+2)^3\le((u+2)^2)^2$ since the base is $\ge1$
+([cube at height 3](../Edition/P/Consequences/E/ExponentialTowerGrowthEstimates.lean#L69-L80)).
+Also $g+1\le T_3(a+3)$: from $u\ge16$, $u^3\ge4096$, so
+$2000u^5+1\le u^3u^5=((u^2)^2)^2$, and the right side is reached from
+$u\le T_3(a)$ by three squarings
+([bound for $g$](../Edition/P/Consequences/E/ExponentialTowerGrowthEstimates.lean#L81-L87)).
+Finally $10^8\le g+1$ (as $g\ge2000\cdot16^5>10^8$), so
+$10^8(g+1)^3\le(g+1)^4=((g+1)^2)^2\le T_3(a+5)$ by two more squarings
+([bound for $10^8(g+1)^3$](../Edition/P/Consequences/E/ExponentialTowerGrowthEstimates.lean#L88-L97)).
+
+Height is then traded for input: $E=T_5(\cdot)\le T_5(T_3(a+5))=T_8(a+5)$
+by `tower_add`; doubling gives $E+2\le T_8(a+6)$; height monotonicity
+gives $g\le T_7(a+6)$. Now the key computation:
+$(E+2)^g\le T_8(a+6)^g=2^{T_7(a+6)\cdot g}\le2^{T_7(a+7)}=T_8(a+7)$,
+where the middle step is the product lemma at height $7$ — both
+factors are $\le T_7(a+6)$
+([lifting $E$ to height 8](../Edition/P/Consequences/E/ExponentialTowerGrowthEstimates.lean#L98-L115)).
+Hence $2^{(E+2)^g}\le T_9(a+7)$, then
+$10\cdot2^{(E+2)^g}\le T_9(a+8)$ (product lemma at height $9$, using
+$10\le a+7\le T_9(a+7)$), then raising to $10(n+1)$ costs one more
+level: the exponent $T_8(a+8)\cdot10(n+1)$ is a product of two
+numbers $\le T_8(a+8)$, since $10(n+1)\le a$. So
+$(10\cdot2^{(E+2)^g})^{10(n+1)}\le T_9(a+9)$. The other factor
+$2^{(u+2)^3}\le T_9(a+9)$ comes from $(u+2)^3\le T_3(a+3)$ by height
+monotonicity, and the product lemma at height $9$ combines them into
+$T_9(a+10)$
+([assembly at height 9](../Edition/P/Consequences/E/ExponentialTowerGrowthEstimates.lean#L116-L125)).
+
+**The many-term tower.** For $h\ge2$,
+$(2T_9(10^9(h^2(n+1)-1+1)^2+d))^h\le T_9(10^9h^4(n+1)^2+d+1)$.
+Cancelling $-1+1$ (valid since $h^2(n+1)>0$) writes the inner input as
+$c=10^9h^4(n+1)^2+d$. As $h+1\le c$ (crude: $h\le h^4\le h^4(n+1)^2$,
+and the factor $10^9$ absorbs the $+1$), also $h+1\le T_8(c)$.
+Unfolding $T_9=2^{T_8}$ and using `pow_succ'`/`pow_mul`, the left side
+is $2^{(T_8(c)+1)h}$; it suffices that
+$(T_8(c)+1)h\le(T_8(c))^2\le T_8(c+1)$, where the first inequality is
+$(T+1)h=Th+h\le T(h+1)\le T^2$ using $h+1\le T$, discharged by
+`nlinarith` from that product bound, and the second is the squaring
+lemma at height $8$
+([proof](../Edition/P/Consequences/E/ExponentialTowerGrowthEstimates.lean#L127-L143)).
+The four components are assembled as
+`⟨mono, le_tower, nested, pow_two_mul⟩`
+([`tower_growth_estimates`](../Edition/P/Consequences/E/ExponentialTowerGrowthEstimates.lean#L145-L146)).
+
+In `cases_of_input_bound`, negating the three-set disjunction gives
+both upper bounds; with $u=T_3(3\cdot10^8(n+1)^2+d)$, $g=2000u^5$,
+monotonicity gives $T_3(3\cdot10^8(n+1)^2)\le u$ and the nested
+inequality (with $N_0\le N$) gives the threshold, so obstruction and
+exclusion contradict each other
+([three-set half](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L108-L121));
+the many-term half telescopes at $n'=h^2(n+1)-1$ and applies the
+second tower inequality
+([many-term half](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L122-L125)).
+
 ## Reading the source
 
 References give inclusive lines in the Alpöge–Anonymous–Claude archive
