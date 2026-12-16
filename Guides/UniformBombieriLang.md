@@ -6308,6 +6308,914 @@ See the [reading rational model constructions](../Edition/P/UniformPoints/R/Rati
 [exceptional polynomial and number field](../Edition/P/UniformPoints/R/RationalModelsAndExceptionalLoci.lean#L97-L124),
 and [height-to-lattice assembly](../Edition/P/UniformPoints/L/LatticeModelAssembly.lean#L14-L31).
 
+### Descending a general-type certificate to a smaller coefficient field
+
+The descent theorem w825979 in [P.M32657 79–79](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32657.lean#L79-L79) ([reading](../Edition/P/AdditionalResults/V/ValuationsDerivationsAndGeneralType.lean#L85-L85)) is the following
+statement for a characteristic-zero base $k$.
+Let $j:K\to L$ be a $k$-embedding into an extension $L/F$.
+The hypotheses are finite generation of $K/k$ and
+$$
+F(j(K))=L,\qquad
+\operatorname{trdeg}_F L=\operatorname{trdeg}_k K.
+$$
+If $L/F$ is of general type, then $K/k$ is of general type.
+Both conditions on the embedding are part of v810589.
+The proof is not a descent by arbitrary specialization of coefficients.
+It descends a finite certificate while retaining the field-generation
+and transcendence-degree conditions.
+The original assembly is w536210 in [P.M71796 36–66](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71796.lean#L36-L66) ([reading](../Edition/P/AdditionalResults/G/GeneralTypeDescentAlongEmbeddings.lean#L42-L72)).
+Its direct helpers include a reduction to a finitely generated
+coefficient field, a finite algebraic descent, and a reduction
+from finite generation to the purely transcendental case.
+
+The certificate used here is w558391, defined in [P.M69038 12–21](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69038.lean#L12-L21) ([reading](../Edition/P/AdditionalResults/W/WronskianCertificatesAndFiberPowerCriteria.lean#L18-L27)).
+For a frame $D$ dual to $y=(y_i)_{i\in\kappa}$ and a tuple $x$,
+write $V=\operatorname{span}_F\{x_i\}$.
+For $J:\operatorname{Option}(\kappa)\to\operatorname{Fin}(M)$,
+put
+$$
+B_J=\det
+\begin{pmatrix}
+x_{J(\mathrm{none})}&\cdots\\
+D_a(x_{J(\mathrm{none})})&\cdots
+\end{pmatrix}_{a\in\kappa},
+\qquad B=\operatorname{span}_F\{B_J\}.
+$$
+The first row is the tuple of values; each subsequent row is a derivative.
+The columns are all indexed by $\operatorname{Option}(\kappa)$,
+including the distinguished index none.
+The certificate has five fields:
+the range of $x$ contains one and all $y_i$;
+$F(x)=L$;
+$\theta\ne0$;
+$e>0$;
+and the submodule inclusion
+$$
+F\theta\cdot V^{N+e(|\kappa|+1)+1}
+\subseteq B^e V^N.
+$$
+Here products and powers are those of submodules in the field.
+The final $+1$ in the exponent and the factor $|\kappa|+1$
+are retained from the source.
+The model input w811516 supplies such a certificate from general type,
+and w870198 recovers general type from it, together with a further
+section-bound conclusion.
+Their statements are [P.M69038 46–50](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69038.lean#L46-L50) ([reading](../Edition/P/AdditionalResults/W/WronskianCertificatesAndFiberPowerCriteria.lean#L52-L56)).
+This passage uses the model and the first conclusion of the converse;
+it does not replace either of the published certificate proofs.
+
+#### Moving generators and finite-dimensionality into an intermediate field
+
+The first lemmas of [P.M27706 10–24](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27706.lean#L10-L24) ([reading](../Edition/P/AdditionalResults/F/FinitelyGeneratedFieldDescent.lean#L16-L30)) allow a field to be considered
+as an extension in its own right.
+Let $W$ be an intermediate field of $L/F$ and
+$x:\iota\to W$ a tuple.
+If the image of the tuple generates a field containing $W$ in $L$,
+then its internal field of generators in $W$ is top.
+Indeed, lift the internal intermediate field $F(x)$ to $L$.
+The lift of the generated field is precisely the field generated
+by the images of $x$.
+Membership of any element of $W$ in that lift is equivalent
+to internal membership in $F(x)$.
+The assumed inclusion therefore proves internal generation.
+This is the lemma w413469, and it keeps track of which field is
+the ambient type of the adjoin.
+
+For a finite set $S\subseteq L$, take $W=F(S)$.
+Every $s\in S$ has a canonical representative in $W$,
+using its membership in the adjoin.
+The image of this indexed tuple is exactly $S$.
+By w413469 the tuple generates $W$ internally.
+Its index set is finite.
+Thus the finite-generation theorem for adjoining a finite range
+proves finite generation of $W/F$.
+This gives w225328, which is used when the field of coefficients
+is chosen from a finite set later.
+
+The next lemma v460242 assumes $L/F$ finitely generated
+and $s$ a transcendence basis of $L/F$.
+Put $U=F(s)$.
+By the transcendence-basis property $L/U$ is algebraic.
+The essential finite-type property of $L/F$ implies that of $L/U$
+by the intermediate-base theorem.
+An algebraic field extension of essential finite type is finite.
+Hence $L$ is finite-dimensional over $U$.
+No restriction on the degree of any individual generator is needed.
+
+The lemma v343061 takes a transcendence basis indexed by the
+elements of a finite set $t$.
+Reindex it by $\operatorname{Fin}(|t|)$ via the finite-set equivalence.
+Write $s$ for the resulting tuple in $L$ and $W=F(s)$.
+Lift the coordinates of $s$ to $W$ using their membership
+in the generated intermediate field.
+The lifted tuple has the original tuple as its image under inclusion.
+Its algebraic independence follows by reflecting independence
+through that inclusion.
+It generates $W$ by w413469, since the images generate $W$.
+Finally v460242 gives $[L:W]<\infty$.
+The output thus consists of a subfield $W$,
+a natural number $n$, an independent tuple indexed by $\operatorname{Fin}(n)$
+generating $W/F$, and finite-dimensionality of $L/W$.
+The point of keeping the tuple in $W$ is that the pure transcendence
+hypotheses later apply to this internal extension, not to all of $L/F$.
+
+Another internalization lemma pull is [P.M27706 25–31](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27706.lean#L25-L31) ([reading](../Edition/P/AdditionalResults/F/FinitelyGeneratedFieldDescent.lean#L31-L37)).
+Let $x$ and $\theta$ be elements of $W$ as in a certificate,
+and suppose a tuple $w$ in $W$ maps to a tuple $w'$ in $L$.
+If the following inclusion holds in $L$,
+$$
+F\theta\cdot
+ \operatorname{span}_F(\operatorname{range}(x))^n
+ \subseteq
+ \operatorname{span}_F(\operatorname{range}(w'))^e
+ \operatorname{span}_F(\operatorname{range}(x))^N,
+$$
+with the elements on the left and the repeated $x$ understood
+as their images, it also holds internally in $W$ with $w$.
+The proof replaces $w'$ by the composition of $w$ with inclusion,
+using pointwise equality of the tuple values.
+The inclusion of $W$ into $L$ is an injective linear map.
+Mapping spans gives spans of the images of their generators.
+Mapping products and powers of submodules gives the products
+and powers of their images, since the linear map is induced
+by the field homomorphism.
+Consequently the image of the desired internal inclusion
+is exactly the supplied inclusion in $L$.
+Injectivity reflects inclusion of submodules.
+This is why the lemma can be used for the determinant span
+without comparing dimensions of the spans.
+
+#### Finitely many coefficients suffice for a certificate
+
+The coefficient reduction in [P.M27706 44–65](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27706.lean#L44-L65) ([reading](../Edition/P/AdditionalResults/F/FinitelyGeneratedFieldDescent.lean#L50-L71)) is expressed
+using the atTop filter of finite subsets of $F$, ordered by inclusion.
+For $S\subseteq F$ finite let $F_S=k(S)$.
+A property holds eventually if it holds for every sufficiently
+large finite subset, that is, for every finite superset of some
+fixed finite set.
+In particular a finite conjunction of eventual properties
+holds eventually.
+The proofs use this filter to choose a single $S$ that works
+for all the data of a certificate.
+
+For any $c\in F$, the field $F_S$ contains $c$ eventually:
+every finite set containing the singleton $\{c\}$ suffices.
+This is w649606 in line 44.
+The lemma w473680 extends the assertion to field generation.
+If $a\in F(T)$ for a set $T\subseteq L$, then eventually
+$$
+a\in F_S(T).
+$$
+For a generator in $T$ there is no coefficient requirement.
+For an element of the image of $F$, use the singleton property
+to place its coefficient in $F_S$.
+For the sum or product of two previously obtained elements,
+take the conjunction of the two eventual properties and use
+closure of the generated field under the corresponding operation.
+For an inverse, one eventual property suffices.
+These are all cases of the field-adjoin induction used in the source.
+There is no requirement that $T$ itself be finite for this
+single-element assertion.
+
+Similarly, if $a\in\operatorname{span}_F(T)$,
+then eventually $a\in\operatorname{span}_{F_S}(T)$.
+The span induction has the generator and zero cases,
+which are true for all $S$.
+The addition case uses the conjunction of the two earlier properties.
+For a scalar multiple $ca$, take the eventual membership of $a$
+in the smaller span and the eventual membership of $c$ in $F_S$.
+Their conjunction permits scalar multiplication in that smaller span.
+This proves w481299.
+In particular the field-adjoin and span lemmas reduce the coefficients
+in different constructions; field inversion is not a span operation.
+
+The finite-inclusion lemma w376445 applies to
+$$
+F\theta\,\operatorname{span}_F(\operatorname{range}(x))^n
+\subseteq
+\operatorname{span}_F(\operatorname{range}(w))^e
+\operatorname{span}_F(\operatorname{range}(x))^N,
+$$
+with $x$ a finite tuple and $w$ an arbitrary tuple.
+It asserts that the same inclusion holds eventually over $F_S$.
+First prove by induction on $n$ that the set
+$(\operatorname{range}(x))^n$ of products of $n$ elements is finite.
+For $n=0$ this set is $\{1\}$.
+For $n+1$ it is the product of the previous finite set
+and the finite range of $x$.
+This argument includes the case of an empty tuple.
+Using the span-product and span-power equalities, rewrite the left
+submodule as the span of the set
+$$
+\{\theta\}(\operatorname{range}(x))^n.
+$$
+Rewrite the right submodule as the span of
+$(\operatorname{range}(w))^e(\operatorname{range}(x))^N$.
+The original inclusion says that every generator of the first set
+belongs to the second span over $F$.
+By w481299 each such generator belongs to the smaller span eventually.
+The set of left generators is finite by the preceding induction,
+so the eventual membership assertions hold simultaneously.
+Passing from generators to their span proves the full inclusion.
+Only finiteness of the left generating set is needed at this step.
+In particular the proof does not assume that the right span
+has some chosen finite basis, or descend every element of an
+infinite left span individually.
+
+#### Choosing the smaller field while retaining the transcendence degree
+
+The remaining field-generation helpers are in [P.M27706 69–88](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27706.lean#L69-L88) ([reading](../Edition/P/AdditionalResults/F/FinitelyGeneratedFieldDescent.lean#L75-L94)).
+Suppose $T\subseteq K$ generates $K/k$, and $W$ is an intermediate field
+of $L/F$ containing $j(T)$.
+The field $W$, restricted to scalars $k$, pulls back under $j$
+to a field containing $T$.
+As $k(T)=K$, its comap is top.
+Thus $W$ contains the whole image $j(K)$.
+This is the lemma gen in lines 69–70.
+
+If $F(j(K))=L$ and $K/k$ is finitely generated,
+choose a finite generating set $T$ of $K/k$.
+Apply gen to $W=F(j(T))$.
+It follows that $F(j(T))$ contains $F(j(K))=L$,
+so the finite image $j(T)$ generates $L/F$.
+This proves w953822.
+This direction of finite generation does not require
+the equality of transcendence degrees.
+
+The bound w933174 uses the same field-generation condition
+without assuming finite generation of $K$.
+Since the range of $j$ generates $L$ over $F$,
+choose a transcendence basis of $L/F$ contained in that range.
+For each basis element choose a preimage in $K$ under $j$.
+The image tuple of preimages is the chosen basis.
+Restrict its algebraic independence from $F$ to $k$ using the
+injection $k\to F$.
+Reflection of algebraic independence through $j$ proves independence
+of the preimage tuple over $k$.
+The cardinality of the chosen basis equals
+$\operatorname{trdeg}_F L$, and the cardinality of its independent
+preimage is at most $\operatorname{trdeg}_k K$.
+Therefore
+$$
+\operatorname{trdeg}_F L\le\operatorname{trdeg}_k K.
+$$
+The argument is a cardinal inequality and does not need
+to express these transcendence degrees as natural numbers.
+
+The lemma v121055 now takes a transcendence basis $z$ of $K/k$
+whose image is algebraically independent over $F$.
+For an arbitrary intermediate field $F_0$ of $F/k$,
+let $W=F_0(j(K))$ in $L$.
+The map $j$ corestricts to an embedding $j_0:K\to W$
+over $k$, and its composition with inclusion is $j$.
+Because $W$ was defined by the adjoin of the full image,
+w413469 gives $F_0(j_0(K))=W$ internally.
+By w933174, applied with $j_0$, one has
+$$
+\operatorname{trdeg}_{F_0} W\le\operatorname{trdeg}_k K.
+$$
+For the opposite comparison, the image of $j_0(z)$ in $L$
+is $j(z)$ and is algebraically independent over $F$.
+Restrict scalars from $F$ to $F_0$ and reflect independence
+through the inclusion $W\to L$.
+Then the tuple $j_0(z)$ is independent over $F_0$.
+Its cardinality is $\operatorname{trdeg}_k K$
+by the source basis property.
+This proves the reverse inequality and hence equality.
+The result provides an internal embedding, a generation equality
+and the exact transcendence-degree equality for any $F_0$
+chosen in this manner.
+It does not suppose that $F_0$ is relatively algebraically closed in $F$.
+
+#### A single primitive generator for a finite coefficient extension
+
+For use in the finite-extension reduction, [P.M27706 34–40](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27706.lean#L34-L40) ([reading](../Edition/P/AdditionalResults/F/FinitelyGeneratedFieldDescent.lean#L40-L46))
+gives two elementary facts about coefficient fields.
+If $[F:k]$ is finite and $L/F$ is finitely generated,
+then $L/k$ is finitely generated by composition of essential finite type.
+If $F/k$ is algebraic and a valuation ring $O$ of $L$
+contains the image of $k$, it also contains the image of $F$.
+For $c\in F$, its image satisfies a monic polynomial
+obtained from its integral relation over the field $k$.
+The coefficients lift to $O$ because $O$ contains $k$.
+Thus the image of $c$ is integral over $O$.
+Integral closedness of the valuation ring puts that image in $O$.
+The latter proof applies also to the inverse of any nonzero element of $F$.
+In particular the valuation has value one on nonzero elements
+of the coefficient field $F$.
+The source proves the membership statement w700363,
+which is used both for the primitive generator and for relative places.
+
+The primitive-generator lemma v418731 in [P.M27706 90–112](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27706.lean#L90-L112) ([reading](../Edition/P/AdditionalResults/F/FinitelyGeneratedFieldDescent.lean#L96-L118))
+assumes $[F:k]<\infty$, characteristic zero,
+and a tower with $K$ embedded in $L$ such that $F(K)=L$.
+Choose $\alpha$ primitive for $F/k$.
+This is possible by separability in characteristic zero.
+Set $\theta$ equal to the image of $\alpha$ in $L$.
+The generated field $K(\theta)$ contains the image of $K$.
+It also contains the image of $F$ because $\alpha$ generates $F/k$:
+apply gen to the scalar-tower homomorphism and the singleton
+$\{\alpha\}$.
+More explicitly, field-adjoin induction on $F(K)$
+checks the generators from $K$ and the coefficients from $F$;
+closure under addition, multiplication and inversion handles
+the remaining elements.
+Therefore $K(\theta)=L$.
+
+The element $\alpha$ is integral over $k$, so its image is
+algebraic over $K$.
+Since $\theta$ generates $L/K$, the entire extension is algebraic.
+Take
+$$
+\chi=(\operatorname{minpoly}_k\alpha)
+       \text{ with coefficients mapped to }K.
+$$
+The polynomial is monic and vanishes at $\theta$.
+Its coefficients are images of elements of $k$, so for every $O$
+containing $k$ they lie in $O$ after mapping to $L$.
+The derivative at $\theta$ is the image of
+$\operatorname{minpoly}_k(\alpha)'(\alpha)$,
+by compatibility of derivative with the coefficient map and evaluation.
+This element of $F$ is nonzero because the minimal polynomial
+is separable.
+Both the element and its inverse belong to $O$ by w700363.
+Multiplicativity of the valuation therefore gives value one.
+Consequently $\theta,\chi$ satisfy the unit-derivative condition
+at every such valuation ring, without testing an auxiliary tuple.
+They are chosen once for all of the valuation rings.
+The lemma also returns algebraicity of $L/K$, required by
+the algebraic descent input.
+Notice that $\chi$ need not be the minimal polynomial of $\theta$
+over $K$; its monicity and unit derivative are the required data.
+
+#### Reducing descent to a purely transcendental coefficient field
+
+The proof fin in [P.M71796 13–25](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71796.lean#L13-L25) ([reading](../Edition/P/AdditionalResults/G/GeneralTypeDescentAlongEmbeddings.lean#L19-L31)) assumes finite-dimensionality
+of $F/k$, finite generation of $K/k$, the equality $F(K)=L$,
+and the equality of relative transcendence degrees.
+Given general type of $L/F$, choose a finite transcendence basis $t$
+of $K/k$ from finite generation.
+The published frame-transfer input v042171, using both conditions
+on $F(K)$ and the transcendence degree, makes the image of $t$
+a transcendence basis of $L/F$.
+Choose a dual frame $D$ over $F$ for that image.
+By the forward direction of w710439,
+there is a nonzero element $a$ of degree $m>0$ satisfying
+$$
+v_O(a)\le H_O(t_L)^{-1}v_O(\Delta_D(u))^m
+$$
+with an integral witness $u$ at every relative discrete place of $L/F$,
+where $t_L$ is the image of $t$ in $L$.
+The tuple chosen for the height is this image,
+not a separate generating tuple of $L$.
+
+Use the primitive-generator lemma to obtain $L/K$ algebraic
+and the single $\theta,\chi$ with unit derivative at every ring over $k$.
+Apply the algebraic descent theorem w164138 with frame $D$
+restricted to $k$, whose basis is $t_L$.
+Since $L/K$ is algebraic, the image of $t$ is a basis also over $k$.
+Duality remains true under restriction, as the derivative values
+on its coordinates do not change.
+Finite generation of $L/k$ follows from that of $L/F$ by w844369.
+Thus the restricted frame satisfies its required frame predicate.
+For the tuple $x$ in the descent theorem take $t$ in $K$,
+and for its $m$ auxiliary chart tuples take the empty tuple
+at every index.
+For each chart the same generator and polynomial work:
+there are no coordinate-integrality tests in the empty tuple,
+and the primitive-generator lemma works over $k$.
+The height of an empty tuple equals one, so the product
+of the $m$ auxiliary height factors is one.
+Every relative discrete valuation ring over $k$ contains $F$
+by w700363.
+The weighted bound above therefore supplies exactly the
+remaining hypothesis of w164138.
+The conclusion is general type of $K/k$.
+The empty tuple and the constant product of heights are why
+the finite coefficient-field reduction can invoke the more general
+chart-dependent algebraic descent theorem without constructing charts.
+
+Next w103669 in [P.M71796 27–34](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71796.lean#L27-L34) ([reading](../Edition/P/AdditionalResults/G/GeneralTypeDescentAlongEmbeddings.lean#L33-L40)) assumes $F/k$ merely finitely generated.
+Choose a finite transcendence basis of $F/k$.
+The lemma v343061 supplies an intermediate field $F_1\subseteq F$
+generated by an independent finite tuple $s$ over $k$,
+with $F/F_1$ finite.
+Choose also a finite transcendence basis of $K/k$.
+The given embedding and equality of transcendence degrees
+make its image a basis of $L/F$.
+Apply v121055 to $F_1$ to obtain
+$W=F_1(j(K))$ and $j_0:K\to W$.
+The resulting internal generation and degree equalities are
+$$
+F_1(j_0(K))=W,\qquad
+\operatorname{trdeg}_{F_1}W=\operatorname{trdeg}_kK.
+$$
+Since the image of $j(K)$ lies in $W$, and $F(j(K))=L$,
+the field generated over $F$ by the image of $W$ in $L$ is $L$.
+Also
+$\operatorname{trdeg}_F L=\operatorname{trdeg}_{F_1}W$
+by the two degree equalities.
+The extension $W/F_1$ is finitely generated by w953822
+and the given finite generation of $K/k$.
+Apply fin to $F/F_1$ and the tower through $W$:
+it yields general type of $W/F_1$.
+Now apply the published pure transcendental descent w969590 to
+$j_0$, using the independence of $s$ and generation $k(s)=F_1$.
+Its conclusion is general type of $K/k$.
+The two descent steps use distinct hypotheses, finite algebraic
+extension in the first and pure transcendence in the second;
+they do not assume $F/k$ itself has either special form.
+
+#### Completing descent for an arbitrary coefficient field
+
+Return to w536210 in [P.M71796 36–66](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71796.lean#L36-L66) ([reading](../Edition/P/AdditionalResults/G/GeneralTypeDescentAlongEmbeddings.lean#L42-L72)).
+Take $k,F,L,K,j$ with the hypotheses stated at the start of the passage.
+Choose a finite basis $u$ of $K/k$ and transport it to a basis
+$j(u)$ of $L/F$ using v042171.
+Choose the dual derivations $D$ over $F$ for that basis.
+By the model theorem w811516, general type of $L/F$ supplies
+a certificate $(M,x,\theta,e,N)$ in this frame.
+
+Take a finite field-generating set $T$ of $K/k$.
+The field $F(j(K))$ is $L$, so the eventual field-adjoin lemma
+w473680 applies to every $x_i$ and to $\theta$.
+It puts those elements in $F_S(j(K))$ eventually.
+The certificate says $F(x)=L$, so for each $t\in T$ the same lemma,
+this time with generating set $\operatorname{range}(x)$,
+puts $j(t)$ in $F_S(x)$ eventually.
+The finite-inclusion lemma w376445 applies to the certificate,
+with the right determinant tuple computed using $D$ in $L$.
+Thus the certificate's submodule inclusion holds over $F_S$ eventually.
+Use a finite conjunction over the $M$ coordinates,
+the singleton $\theta$, the finite set $T$, and this inclusion.
+Choose one finite $S\subseteq F$ at which all those assertions hold.
+This is the conjunction-and-existence step of lines 45–46.
+In particular the determinant span is descended along with the
+generators, not recomputed after choosing a smaller field
+without any comparison to the original certificate.
+
+Write $F_0=k(S)$ and take $W=F_0(j(K))$ as in v121055,
+with embedding $j_0$ and inclusion $W\to L$.
+The finite generation of $F_0/k$ is w225328.
+The certificate coordinates and $\theta$ have representatives in $W$
+because of their eventual field-adjoin memberships.
+Lift them there by the subtype constructor.
+The field $W/F_0$ is finitely generated by w953822,
+and $j_0(u)$ is a transcendence basis over $F_0$ by v042171,
+using the generation and degree conclusions of v121055.
+Choose the dual derivation frame $D_0$ in $W$.
+The original frame on $L$, restricted to $F_0$,
+is dual to the images of the same basis.
+These images agree with $j(u)$ by the defining equality of $j_0$.
+
+The dual-frame restriction identity v163401 of P.M50603
+now gives for every $b\in W$,
+$$
+D_a(b\text{ in }L)=(D_{0,a}b)\text{ in }L.
+$$
+In this application the inclusion $W\to L$ need not be algebraic
+over $F_0$ as an extension of the whole target coefficient field;
+the identity uses algebraicity of $W$ over its own
+transcendence-basis field and the prescribed duality on the image basis.
+Consequently it identifies every derivative value of a certificate
+coordinate, and not merely the derivative values of $u$.
+For each $J$ the determinant made with $D_0$ maps to that made with $D$.
+To check this, commute the field inclusion with the determinant
+and compare entries of the matrices.
+For the row none both entries are the same coordinate value.
+For a row some $a$ the equality is the derivation identity.
+The source explicitly splits on these two kinds of rows
+in lines 61–66.
+Thus the original determinant tuple over $L$ is the image
+of the new determinant tuple over $W$.
+
+Check the five fields of the internal certificate in order.
+For the first, any element of $\{1\}\cup\operatorname{range}(j_0(u))$
+maps into $\{1\}\cup\operatorname{range}(j(u))$.
+The original certificate makes its image an $x_i$.
+Injectivity of the inclusion gives the required equality in $W$.
+This is the membership proof in lines 59–60.
+For field generation, the choice of $S$ puts the image of every
+$t\in T$ in $F_0(x)$ inside $L$.
+By gen that field contains the entire image $j(K)$.
+It therefore contains $W=F_0(j(K))$.
+The helper w413469 gives internal generation by the lifted $x$.
+For nonvanishing, if the lifted $\theta$ were zero,
+its image would be zero contrary to the original certificate.
+The positive integer $e$ is unchanged.
+For the final submodule inclusion apply pull to the eventual inclusion
+chosen over $F_0$, using the determinant-tuple compatibility
+proved above.
+It gives exactly the certificate with the same $N$ and $e$
+and the same exponents over $W$.
+
+The certificate converse w870198 supplies general type of $W/F_0$.
+Only its first conclusion is used here.
+All the hypotheses for w103669 are now present:
+$F_0/k$ is finitely generated,
+$K/k$ is finitely generated,
+the embedding $j_0$ has both generation and degree properties,
+and its target $W/F_0$ is of general type.
+That theorem gives general type of $K/k$.
+This proves w141199, the implication collecting the six inputs
+for w825979 in [P.M69038 50–50](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69038.lean#L50-L50) ([reading](../Edition/P/AdditionalResults/W/WronskianCertificatesAndFiberPowerCriteria.lean#L56-L56)).
+The original top-level package applies the certificate construction,
+certificate converse, frame theorem, witness criterion, algebraic
+descent and purely transcendental descent in exactly that order
+at [P.M30292 line 81](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M30292.lean#L81).
+This is an ordinary coefficient-field reduction;
+it has not asserted that all choices of coefficients preserve general type.
+
+### Reducing the tower theorem to the relatively algebraically closed case over a finite type base
+
+The companion statement w444992 in [P.M91941 17–17](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M91941.lean#L17-L17) ([reading](../Edition/P/AdditionalResults/G/GeneralTypeAndUniformPointBounds.lean#L23-L23)) asserts
+transitivity of general type in a characteristic-zero tower:
+if $\Omega/k$ and $R/\Omega$ are of general type, then so is $R/k$.
+The assembly v878926 in [P.M08753 8–18](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M08753.lean#L8-L18) ([reading](../Edition/P/AdditionalResults/C/CombinedPoleBoundAssembly.lean#L14-L24)) separates the algebraic
+reductions from the argument for a relatively algebraically closed
+coefficient field.
+It uses the descent just proved and its ascent companion,
+as well as the two published inputs for the finite-type base
+and the final transitivity criterion.
+The proof of this reduction is deliberately stated for an abstract
+property $P$ in P.M84149; it does not use the specific local
+valuation inequalities inside the reduction.
+
+#### Finite coefficient sets for polynomial algebra and algebraicity
+
+The descent helpers in [P.M84149 10–25](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M84149.lean#L10-L25) ([reading](../Edition/P/AdditionalResults/T/TowerTransitivityReduction.lean#L16-L31)) distinguish algebraicity
+from finite generation.
+If an intermediate field $B$ of $L/F$ equals top, then every element
+of $L$ is algebraic over $B$: it is the image of an element of $B$.
+If a set $S$ is finite, the extension $F(S)/F$ is finitely generated.
+These are w735673 and w726947, used repeatedly to check
+the generation and algebraicity hypotheses of ascent and descent.
+
+The basis-reflection lemma w533037 concerns a $k$-embedding
+$f:K\to L$ and a tuple $y$ in $K$.
+Assume $f(y)$ algebraically independent over $k$ and every $f(a)$,
+for $a\in K$, algebraic over the polynomial algebra $k[f(y)]$.
+Independence reflects through $f$.
+The map of the polynomial algebra $k[y]$ under $f$
+equals the polynomial algebra $k[f(y)]$ by the adjoin-image theorem.
+Corestrict $f$ to a ring homomorphism between those two algebras.
+It is surjective: an element of the image algebra has a preimage
+by the algebra-image equality.
+The ambient map on fields is injective.
+The reflection theorem for algebraicity along such maps transfers
+the polynomial relations of $f(a)$ to those of $a$ over $k[y]$.
+Thus every $a$ is algebraic over that algebra.
+The basis criterion combines this with independence of $y$.
+The resulting statement is that $y$ is a transcendence basis of $K/k$,
+without needing the image of $K$ to be all of $L$.
+
+For a set $S\subseteq L$ over a field $F$, the lemma v010477 in
+[P.M84149 56–68](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M84149.lean#L56-L68) ([reading](../Edition/P/AdditionalResults/T/TowerTransitivityReduction.lean#L62-L74)) gives finite coefficient support for a single
+element $c\in F[S]$.
+There exists a finite set $s\subseteq F$ such that any subring $T$ of $L$
+which contains the image of $s$ and contains $S$ also contains $c$.
+Use induction on membership in the algebra adjoin.
+For an element of $S$ choose the empty coefficient set.
+For a scalar $a$ choose the singleton $\{a\}$.
+For a sum of two elements, choose the union of their coefficient sets.
+It is finite and its containment in $T$ gives both earlier memberships;
+closure of $T$ under addition finishes the case.
+For a product use the same union construction and closure under multiplication.
+These are the algebra-adjoin cases; an inverse case is not required.
+In particular $T$ need not contain all of the field $F$,
+nor does it need to be closed under inversion.
+
+The algebraicity version w797561 in [P.M84149 70–85](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M84149.lean#L70-L85) ([reading](../Edition/P/AdditionalResults/T/TowerTransitivityReduction.lean#L76-L91))
+assumes $x$ algebraic over $F[S]$.
+Take a nonzero polynomial $p$ with coefficients in this algebra
+and with $x$ as a root.
+For each coefficient of $p$, the preceding lemma supplies
+a finite set of scalars from $F$.
+Take the union of those finite sets over the finite support of $p$.
+Only indices in the support contribute to this union.
+If the subring $T$ contains the selected scalars and $S$,
+every coefficient in the support maps to an element of $T$.
+A coefficient outside the support is zero and also lifts to $T$.
+Therefore the coefficient-lifting criterion for polynomials
+supplies a polynomial $q$ over $T$ whose image in $L[X]$
+equals the image of $p$.
+The polynomial $q$ is nonzero: if it were zero,
+the image of $p$ would be zero, contradicting injectivity
+of the inclusion of its coefficient algebra into $L$.
+Evaluation at $x$ agrees with evaluation of $p$ after the two
+coefficient maps, so $q(x)=0$.
+Thus $x$ is algebraic over $T$.
+This is an assertion about a polynomial relation, not a monic relation;
+the proof does not claim integrality over $T$.
+
+#### Simultaneously descending a finite family with the same transcendence degree
+
+The lemma v467982 in [P.M84149 87–106](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M84149.lean#L87-L106) ([reading](../Edition/P/AdditionalResults/T/TowerTransitivityReduction.lean#L93-L112)) assumes $L/F$ finitely generated
+and a finite set $A\subseteq L$ that must be included in the generators.
+It produces finite sets $s\subseteq F$, $g\subseteq L$
+such that $A\subseteq g$ and $F(g)=L$.
+Moreover for every field $k$ in a compatible tower $k\subseteq F\subseteq L$
+whose image in $F$ contains $s$, it ensures
+$$
+\operatorname{trdeg}_k k(g)=\operatorname{trdeg}_F L.
+$$
+The condition is on the finite coefficient set $s$,
+not on all coefficients of every element of $L$.
+
+Choose a finite field-generating set $G$ of $L/F$.
+Choose a transcendence basis indexed by a subset $t\subseteq G$,
+using algebraicity over the generated field and the subset-basis theorem.
+Every element of $L$ is algebraic over the polynomial algebra $F[t]$
+by the basis property.
+Apply w797561 with $S=t$ to each element of $G\cup A$.
+For every such element $x$ obtain a finite coefficient set $s_x$.
+Take $g=G\cup A$ and $s=\bigcup_{x\in g}s_x$.
+Both sets are finite.
+The set $g$ contains the prescribed $A$ and generates $L/F$
+because it contains $G$.
+
+Fix a compatible smaller field $k$ containing the selected coefficients.
+Consider the polynomial algebra $k[t]$ inside $L$.
+For each $x\in g$, it contains the image of $s_x$:
+an element of $s_x$ belongs to $s$, hence comes from $k$,
+and its image under the tower map belongs to $k[t]$.
+It also contains $t$.
+Thus w797561 puts each $x$ algebraic over $k[t]$.
+The generated field $k(g)$ is therefore contained in the relative
+algebraic closure of $k(t)$ in $L$.
+The tuple $t$ lies in $k(g)$ because $t\subseteq G\subseteq g$.
+Its image in $L$ is independent over $F$,
+so it is independent over $k$ by restriction of scalars.
+Reflecting independence through the inclusion of $k(g)$
+gives independence of the internal tuple.
+Every internal element of $k(g)$ is algebraic over $k[t]$ in $L$
+by the relative algebraic-closure inclusion and the equivalence
+of algebraicity over the polynomial algebra and its generated field.
+The basis-reflection lemma w533037 then makes the internal tuple
+a transcendence basis of $k(g)/k$.
+Since the very same index type is a basis of $L/F$,
+their transcendence degrees agree.
+This proves the required equality for each compatible smaller $k$.
+It neither requires $k$ to be relatively algebraically closed in $F$
+nor changes the finite generating set when $k$ is chosen.
+
+#### Abstract properties stable under extension and descent
+
+The auxiliary generation lemmas of [P.M84149 110–134](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M84149.lean#L110-L134) ([reading](../Edition/P/AdditionalResults/T/TowerTransitivityReduction.lean#L116-L140))
+are used to control the composita in the tower reduction.
+Finite generation composes along a tower by the essential finite-type
+composition theorem (w069797).
+If a field $B\subseteq L$ over $k$ contains the images of a generating
+set $\omega$ of $F/k$ and a generating set $\rho$ of $L/F$,
+then $B=L$.
+Indeed its comap to $F$ contains $\omega$, hence all of $F$.
+Equip $B$ with the resulting intermediate-field structure over $F$.
+Since it also contains $\rho$, it contains $F(\rho)=L$.
+This proves w072668.
+The two generation steps cannot in general be replaced by
+generation by the fibre tuple alone.
+
+The lemma w823946 takes an embedding $f:K\to L$ over $k$
+with $K/k$ finitely generated and corestricts it to $F(f(K))$.
+Its image generates this field internally over $F$.
+This follows by lifting the adjoin to the ambient field and
+using injectivity of the lift map on intermediate fields.
+Choose a finite generating set $G$ for $K/k$.
+The comap of $F(f(G))$ contains $G$, so contains $K$.
+Therefore $F(f(K))=F(f(G))$ by the two adjoin inclusions,
+and the latter is generated by a finite set.
+The conclusion includes finite generation of the internal field
+over $F$ and pointwise equality of the corestricted map with $f$
+after inclusion.
+This auxiliary result is used without a transcendence-degree equality.
+
+The structure w976848 in [P.M84149 140–147](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M84149.lean#L140-L147) ([reading](../Edition/P/AdditionalResults/T/TowerTransitivityReduction.lean#L146-L153)) collects three assumptions
+about a property $P(k,K)$ of field extensions:
+$P$ implies finite generation;
+it ascends along embeddings when the target is finitely generated
+and algebraic over the compositum;
+it descends when the source is finitely generated, the compositum
+is the entire target, and the relative transcendence degrees agree.
+The last two assumptions are quantified over characteristic-zero
+starting fields and compatible towers.
+The abstract transitivity statement w691908 in lines 149–150
+says that $P(k,\Omega)$ and $P(\Omega,R)$ imply $P(k,R)$.
+The next three reductions establish that statement from more
+restricted versions, independently of the definition of $P$.
+
+First w204339 in [P.M84149 154–170](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M84149.lean#L154-L170) ([reading](../Edition/P/AdditionalResults/T/TowerTransitivityReduction.lean#L160-L176)) assumes a proof of transitivity
+for every tower over a fixed $k$ in which the intermediate coefficient
+field is relatively algebraically closed in the top field.
+Given $P(k,\Omega)$ and $P(\Omega,R)$, take
+$C$ to be the relative algebraic closure of $\Omega$ in $R$.
+It is a finite extension of $\Omega$, by the finite algebraic-closure
+lemma w440264 (P.M84149 28–54), applied to finite generation of $R/\Omega$.
+This lemma is the same published input used in the Taylor-order
+dimension argument; its proof is not repeated here.
+The relative algebraic closure of $C$ in $R$ is $C$ itself.
+Thus any element of $R$ algebraic over $C$ lies in the image of $C$.
+
+The ascent property transports $P(k,\Omega)$ to $P(k,C)$:
+finite generation follows by composition with the finite extension
+$C/\Omega$ and algebraicity holds over the generated image of $\Omega$.
+More explicitly the embedding of $\Omega$ in $C$ is corestricted
+to the intermediate field generated by its image over $k$,
+and the polynomial relations for $C/\Omega$ transport along
+that coefficient map.
+The ascent property also transports $P(\Omega,R)$ to $P(C,R)$
+via the identity embedding of $R$.
+Finite generation over $C$ follows from finite generation over $\Omega$;
+the compositum of $C$ and the identity image of $R$ is all of $R$,
+so the algebraicity assumption is automatic.
+Apply the assumed transitivity for the relatively algebraically closed
+intermediate field $C$.
+It gives $P(k,R)$.
+In particular the reduction does not need a descent from $C$ back to $\Omega$
+at the final step, since the bottom field remains $k$.
+
+#### Reducing transitivity to finitely generated coefficient fields
+
+The theorem w789401 in [P.M84149 172–187](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M84149.lean#L172-L187) ([reading](../Edition/P/AdditionalResults/T/TowerTransitivityReduction.lean#L178-L193)) assumes transitivity over
+every finitely generated extension of a fixed field $Q$.
+It proves transitivity over a characteristic-zero field $k$
+equipped with an algebra structure over $Q$.
+Let $P(k,\Omega)$ and $P(\Omega,R)$ be given.
+Apply v467982 first to the finitely generated extension $R/\Omega$,
+with the prescribed extra set empty.
+Obtain finite coefficients $s'\subseteq\Omega$
+and finite generators $\rho\subseteq R$ such that $\Omega(\rho)=R$
+and the degree equality holds for every smaller base containing $s'$.
+Apply v467982 again to $\Omega/k$,
+now with the prescribed extra set $s'$.
+Obtain finite coefficients $s\subseteq k$ and generators
+$\omega\subseteq\Omega$ containing $s'$.
+Then $k(\omega)=\Omega$,
+and the second degree equality holds over any smaller field
+containing the image of $s$.
+
+Set $k_0=Q(s)$ inside $k$,
+$\Omega_0=k_0(\omega)$ inside $\Omega$,
+and $R_0=\Omega_0(\rho)$ inside $R$.
+The base $k_0/Q$ is finitely generated since $s$ is finite.
+The two smaller extensions $\Omega_0/k_0$ and $R_0/\Omega_0$
+are finitely generated for the same reason.
+The coefficients $s$ are contained in $k_0$ by its construction.
+The coefficients $s'$ are contained in $\Omega_0$ because $s'\subseteq\omega$.
+Thus the two degree equalities supplied by v467982 give
+$$
+\operatorname{trdeg}_{k_0}\Omega_0=\operatorname{trdeg}_k\Omega,
+\qquad
+\operatorname{trdeg}_{\Omega_0}R_0=\operatorname{trdeg}_\Omega R.
+$$
+Also $k(\Omega_0)=\Omega$ because $\omega$ generates over $k$,
+and $\Omega(R_0)=R$ because $\rho$ generates over $\Omega$.
+The descent property applies to each inclusion:
+from $P(k,\Omega)$ obtain $P(k_0,\Omega_0)$,
+and from $P(\Omega,R)$ obtain $P(\Omega_0,R_0)$.
+Invoke the assumed transitivity over $k_0$, which is of finite type over $Q$,
+to obtain $P(k_0,R_0)$.
+The goal is $P(k,R)$.
+The ascent property applies to the inclusion $R_0\to R$
+with new base $k$.
+The target extension $R/k$ is finitely generated by composition.
+The image of $R_0$ contains both the image of $\omega$
+and the elements of $\rho$ because $\Omega_0$ is its coefficient field.
+Consequently $k(R_0)=R$ by the two-stage generator lemma w072668.
+Algebraicity over this compositum follows from the equality.
+Ascent gives the goal.
+It is essential that the two finite coefficient reductions are
+performed in this order, since the smaller intermediate field
+must contain the selected coefficients of the upper extension.
+
+#### Transporting the tower property through algebraic extensions
+
+The next theorem w457537 in [P.M84149 189–217](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M84149.lean#L189-L217) ([reading](../Edition/P/AdditionalResults/T/TowerTransitivityReduction.lean#L195-L223))
+has a compatible system of fields $k,F,\Omega,R,E$.
+In addition to the tower $k\subseteq\Omega\subseteq R$,
+the fields $F$ and $R$ both map into $E$ with compatible scalar towers.
+The extension $F/k$ is algebraic and $E/R$ is algebraic.
+Assume transitivity over $F$ and suppose the two original properties
+$P(k,\Omega)$ and $P(\Omega,R)$ hold.
+The aim is transitivity for this original tower over $k$.
+
+Use w823946 on the map of $\Omega$ into $E$,
+with coefficient field $F$.
+It gives $\Omega'=F(\Omega)$ inside $E$,
+an embedding $i:\Omega\to\Omega'$ over $k$,
+the equality of the compositum over $F$ with $\Omega'$ internally,
+and finite generation of $\Omega'/F$.
+By ascent, $P(F,\Omega')$ holds.
+The pointwise compatibility of $i$ with the map to $E$
+supplies the scalar tower $\Omega\subseteq\Omega'\subseteq E$,
+using $i$ as its field map.
+Use w823946 a second time on the embedding of $R$ into $E$
+over $\Omega$, with new coefficient field $\Omega'$.
+The resulting field is $R'=\Omega'(R)$,
+with an $\Omega$-embedding $j:R\to R'$.
+Its finite generation over $\Omega'$ and the internal generation
+equality permit ascent of $P(\Omega,R)$ to $P(\Omega',R')$.
+Transitivity over $F$ now gives $P(F,R')$.
+
+To use descent back to $R/k$, first equip $R'$ with the
+$k$-algebra structure induced by $k\to F\to R'$.
+The map $j$, originally an $\Omega$-embedding,
+is a $k$-embedding for this structure:
+after mapping into $E$ its scalar compatibility is the
+compatibility of the original scalar towers.
+Thus injectivity of inclusion into $E$ proves the required
+equality already in $R'$.
+Call this $k$-embedding $j'$.
+
+Choose a transcendence basis $y$ of $R/k$.
+As $E/R$ is algebraic its image in $E$ is a transcendence basis
+over $k$.
+Since $F/k$ is algebraic, the algebraic-base invariance of
+transcendence bases makes that same image a basis over $F$.
+The tuple $j'(y)$ in $R'$ has this image under inclusion into $E$.
+By w533037 its basis property reflects to $R'/F$:
+independence and algebraicity over the image polynomial algebra
+are provided by the basis in $E$.
+It follows that
+$$
+\operatorname{trdeg}_F R'=\operatorname{trdeg}_k R.
+$$
+The image of $R$ under $j'$ generates $R'$ over $F$.
+To prove it, use the generation of $\Omega'$ by the image of $\Omega$
+over $F$, and the generation of $R'$ by the image of $R$ over $\Omega'$.
+The image of each $\Omega$ element in $R'$ is also the image
+of its image in $R$ under $j'$:
+both agree after mapping into $E$ by the scalar-tower identities.
+Hence the field generated by $j'(R)$ over $F$ contains the
+necessary coefficient generators as well as the fibre generators.
+The two-stage generation lemma w072668 proves the equality.
+The finite generation of $R/k$ follows by composition of
+the two original finite-generation properties.
+The abstract descent hypothesis with $j'$ and the two conditions
+just verified gives $P(k,R)$ from $P(F,R')$.
+The proof uses the algebraicity of both auxiliary extensions
+to transfer the basis, not an equality of total degrees
+asserted independently of those hypotheses.
+
+#### Choosing an algebraically closed auxiliary base and applying the reduction
+
+Finally w077243 in [P.M84149 219–227](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M84149.lean#L219-L227) ([reading](../Edition/P/AdditionalResults/T/TowerTransitivityReduction.lean#L225-L233)) assumes transitivity
+over every finitely generated extension of $\overline{\mathbb Q}$.
+For a characteristic-zero tower $k\subseteq\Omega\subseteq R$,
+choose $E=\overline R$ and let $F$ be the relative algebraic closure
+of $k$ in $E$.
+The field $F$ is algebraic over $k$ by its definition
+and algebraically closed because $E$ is algebraically closed.
+Characteristic zero passes from $k$ to $F$.
+The field $\overline{\mathbb Q}$ embeds in $F$ over $\mathbb Q$
+by the algebraically closed field lifting theorem.
+Use this embedding as the coefficient structure on $F$.
+The finite-generation reduction w789401 with $Q=\overline{\mathbb Q}$
+gives transitivity over $F$ from the assumed finite-type case.
+Since $E/R$ is algebraic as well, w457537 transports this
+transitivity to the original tower over $k$.
+No finite generation of the original coefficient field $k$
+over $\mathbb Q$ is required.
+The two auxiliary extensions are chosen for the reduction,
+rather than assuming that the original fields contain
+an algebraic closure of $\mathbb Q$.
+
+The original assembly v878926 in [P.M08753 8–18](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M08753.lean#L8-L18) ([reading](../Edition/P/AdditionalResults/C/CombinedPoleBoundAssembly.lean#L14-L24))
+instantiates $P$ with the general-type predicate w909576.
+Its finite-generation clause is the first projection of that predicate.
+The ascent and descent properties are exactly w456900 and w825979.
+Together they supply the structure w976848.
+Apply w077243 to reduce the goal to a base $F$ of finite type
+over $\overline{\mathbb Q}$.
+Such a field has characteristic zero by injectivity of its
+coefficient map.
+Apply w204339 over $F$ to reduce to towers
+$F\subseteq\Omega\subseteq R$ with $\Omega$ relatively algebraically
+closed in $R$.
+
+Unpack the general-type hypothesis of $\Omega/F$
+to get finite generation and a transcendence basis $t$ with
+finite index $\operatorname{Fin}(n)$.
+Unpack the general-type hypothesis of $R/\Omega$
+to get finite generation, a basis $y$ with index $\operatorname{Fin}(n')$
+and its dual frame $D$.
+The matrix-equals-identity clause of that definition
+becomes pointwise duality by evaluating its entries.
+Thus it supplies the precise frame predicate on $R/\Omega$.
+The finite-type base input in w322361 provides v959244 for $F$.
+Apply the remaining transitivity criterion w066221
+with that input, the two basis data, the dual frame,
+the relative algebraic-closedness property, and both original
+general-type hypotheses.
+This gives general type of $R/F$ and closes the relatively
+algebraically closed case.
+The abstract reductions then yield w444992 for every
+characteristic-zero base.
+The implication w322361 is stated in [P.M69038 81–81](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69038.lean#L81-L81) ([reading](../Edition/P/AdditionalResults/W/WronskianCertificatesAndFiberPowerCriteria.lean#L87-L87));
+the source applies it in the top-level theorem at
+[P.M30292 84 and 105](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M30292.lean#L84-L105).
+The published transitivity criterion is a separate mathematical input,
+not a consequence of the abstract ascent/descent reductions alone.
+
 ### Why the admissible specializations generate the same field
 
 The connected-family input is [P.M72054 8–46](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M72054.lean#L8-L46) (original `w764216`, reading [connected_family_arithmetic_of_inputs](../Edition/P/UniformPoints/C/ConnectedFamilyArithmeticAssembly.lean#L13-L51)). Its target is [P.M16746 38–41](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M16746.lean#L38-L41). Let $k$ be algebraically closed of characteristic zero, $L/k$ a finitely generated extension and $Z$ a nonempty irreducible closed algebraic set. Each tuple $w(q)$, indexed by $\operatorname{Option}(\sigma)$, consists of ratios of linear combinations of a fixed family $\beta_l\in L$ with coefficients taken from $q\in Z$. The distinguished coordinate of the tuple is indexed by `none`. This coordinate is distinct from the denominator common to all ratios.
