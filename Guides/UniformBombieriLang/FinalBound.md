@@ -737,6 +737,960 @@ See the [reading invariance rules](../../Edition/P/SpecialPoints/F/FieldDefinabi
 [exceptional coefficient lift](../../Edition/P/AdditionalResults/F/FiberIdealsAndSubspaceGenerators.lean#L21-L48),
 and [fibre and subspace assembly](../../Edition/P/AdditionalResults/F/FiberIdealsAndSubspaceGenerators.lean#L51-L90).
 
+## The open-specialization input to the qualitative covering argument
+
+The qualitative pipeline in [P.M57935 16–33](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M57935.lean#L16-L33) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/U/UniformBoundsDeductionPipeline.lean#L22-L39)) uses an open-specialization statement before the component decomposition.
+This is distinct from the bounded-degree/common-polynomial specialization in [the Gauss valuation chapter](GaussValuation.md).
+The source chooses one nonvanishing parameter polynomial and imposes two full kernel conditions on each specialization.
+
+In [P.M64740 9–17](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M64740.lean#L9-L17) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/G/GeneralTypeUnderSpecialization.lean#L15-L23)), w789048, the field $k$ is algebraically closed of characteristic zero.
+The fields form compatible towers $k\subseteq\Omega\subseteq R\subseteq L$.
+The finite tuples $c:\iota\to\Omega$ and $\eta:\mu\to R$ generate $\Omega/k$ and $R/\Omega$, respectively.
+A tuple $\xi:\nu\to L$ and map $e:\mu\to\nu$ satisfy $\eta_m=\xi_{e(m)}$ after embedding in $L$.
+Write $I(y)$ for the evaluation kernel over $k$ of a tuple $y$.
+The source chooses $s$ with $s(c)\ne0$ before any specialization $c':\iota\to k$, extension $L'/k$ or tuple $\xi':\nu\to L'$.
+For $s(c')\ne0$, the two further conditions are
+
+$$
+I(c,\xi)\subseteq I(c',\xi'),\qquad
+\forall x\in k^\nu,\quad I(c,\xi)\subseteq I(c',x)\Longrightarrow I(\xi')\subseteq I(x).
+$$
+
+If $k(\xi'\circ e)/k$ is of general type, the required conclusion is general type of $R/\Omega$.
+In [P.M64740 18–25](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M64740.lean#L18-L25) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/G/GeneralTypeUnderSpecialization.lean#L24-L31)), choose subsets $Y\subseteq\mu$ and $Z\subseteq\iota$ of the generating families which index transcendence bases of $R/\Omega$ and $\Omega/k$ by v072991.
+The helper pre in [P.M76575 315–367](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L315-L367) chooses the parameter polynomial.
+Its three conclusions concern the parameter kernel inclusion, the selected-tuple kernel equality in the equal-parameter case, and valuation-extension data.
+
+In the equal-parameter case [P.M64740 26–28](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M64740.lean#L26-L28) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/G/GeneralTypeUnderSpecialization.lean#L32-L34)), all $c_i$ equal the images of $c'_i$ in $\Omega$.
+The second conclusion of pre gives equality of the polynomial kernels of $\eta$ and $\xi'\circ e$.
+The helper lift (P.M76575 55–71) gives a $k$-embedding of $k(\xi'\circ e)$ into $R$ whose image contains every $\eta_m$.
+Its compositum with $\Omega$ contains the transcendence basis indexed by $Y$, and $R$ is algebraic over that compositum by v784864.
+Finite generation of $R/\Omega$ follows from $\eta$.
+These verify the remaining hypotheses of the general-type base-change input w456900 ([P.M32657 70](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32657.lean#L70)).
+
+In the unequal-parameter case [P.M64740 29–34](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M64740.lean#L29-L34) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/G/GeneralTypeUnderSpecialization.lean#L35-L40)), v903378 supplies a finitely generated $k$-subalgebra $A$ of $\Omega$ and a nonzero $a\in A$ with $a^{-1}\notin A$.
+A valuation containing $A$ in which $a$ has valuation strictly below one makes every parameter difference have valuation strictly below one.
+Apply w642110 ([P.M32657 103–104](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32657.lean#L103-L104)) to obtain such a valuation and an adapted basis $t$ indexed by $Z$, with distinguished index $i$.
+This uses the valuation-existence input of P.M03224/P.M43963 rather than assuming adaptedness of the original basis.
+The extension conclusion of pre gives a valuation ring $O$ in $R$ containing every $\eta_m$, preserving the strict valuation inequality on $\Omega$, and satisfying
+
+$$
+v_O(P(\eta))<1\quad\Longleftrightarrow\quad P(\xi'\circ e)=0
+$$
+
+for every $k$-polynomial in the $\mu$ variables.
+It also preserves the unit condition for nonzero polynomials in the combined basis avoiding the distinguished variable.
+The tower basis lemma v042171 and these valuation conditions establish adaptedness of $(t,\eta|_Y)$ at $\operatorname{inl}(i)$.
+The two finite generating families give finite generation of $R/k$ by w638629.
+
+At [P.M64740 35–45](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M64740.lean#L35-L45) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/G/GeneralTypeUnderSpecialization.lean#L41-L51)), w866873 ([P.M32657 44–47](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32657.lean#L44-L47)) supplies coefficient and basis integrality and the residual basis statement.
+The residue-map construction v163401 supplies a field $S/k$ and surjective local map $\varphi:O\to S$ agreeing with the coefficient maps.
+The equivalence above gives equality of the evaluation kernels of $\bar\eta_m=\varphi(\eta_m)$ and $\xi'\circ e$.
+Lift gives a $k$-embedding of $k(\xi'\circ e)$ into $S$ whose image contains every $\bar\eta_m$.
+Set $S_0=k(\bar t_j:j\in Z,\ j\ne i)$.
+The residual basis of $S/k$ consists of these nondistinguished residues and the residues indexed by $Y$.
+All its entries lie in the field generated over $S_0$ by the image of the embedding.
+Therefore $S$ is algebraic over that field by v784864, and is finitely generated over $S_0$ by w654096.
+Applying w456900 gives general type of $S/S_0$.
+The basis, local map, coefficient compatibility and nondistinguished residue data now verify w860388 ([P.M57935 8–12](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M57935.lean#L8-L12) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/U/UniformBoundsDeductionPipeline.lean#L14-L18))), which gives general type of $R/\Omega$.
+
+The kernel formulation w128749 at [P.M57935 16–19](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M57935.lean#L16-L19) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/U/UniformBoundsDeductionPipeline.lean#L22-L25)) follows by [P.M64740 47–58](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M64740.lean#L47-L58) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/G/GeneralTypeUnderSpecialization.lean#L53-L64)), w234396.
+Take $\Omega=k(c)$ and $R=\Omega(\xi\circ e)$ inside $L$, using the scalar towers from w731930.
+The canonical generator families in their generated fields satisfy the generation conditions by gen, and their images agree by construction.
+Membership in the evaluation ideal is equivalent to zero evaluation.
+This converts all the kernel hypotheses into those of w789048; the nonvanishing of $s$ is unaffected by the injective embedding of the coefficient field into $L$.
+At [P.M30292 129–131](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M30292.lean#L129-L131) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/U/UniformBoundsPrerequisiteAssembly.lean#L134-L136)), w792922 supplies w642110; w234396 is applied with w792922, w103569, w180897 and w994682 to obtain w037197.
+The next declaration supplies w691958, the component theorem discussed below.
+
+## The qualitative component bound used by the intermediate pipeline
+
+The qualitative decomposition input is `w691958 : w090075` at [P.M30292 131](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M30292.lean#L131) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/U/UniformBoundsPrerequisiteAssembly.lean#L136)).
+It is obtained from `w233816`, not from the explicit Ackermann component estimate below.
+The interface `w090075` ([P.M57935 15, 23–24](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M57935.lean#L15-L24) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/U/UniformBoundsDeductionPipeline.lean#L21-L30))) quantifies over an algebraically closed field of characteristic zero.
+For fixed dimension and equation-degree parameter it supplies one natural-number bound on both the number of irreducible pieces and their defining degree.
+The definition itself requires that each piece satisfy the original component predicate relative to the given set.
+The output is a set of pieces with bounded extended cardinality, not an ordered list or a disjoint stratification.
+
+### Finite specialization witnesses for leading exponents
+
+[P.M52424 8–12](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M52424.lean#L8-L12) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/F/FiniteDegreeWitnessesUnderSpecialization.lean#L13-L17)), `w445574`, compares two coefficient homomorphisms $\pi:O\to O'$ and $\varphi:O\to k$.
+Here $O,O'$ are commutative rings, $k$ is a field, and $m$ is a monomial order.
+The kernel condition is that $\pi(a)=0$ implies $\varphi(a)=0$ for every coefficient $a$.
+For a polynomial $p$, let $d=\deg_m(\pi_*p)$.
+The additional hypothesis is $\varphi(p_d)\ne0$.
+The coefficient-map identity makes the coefficient of $\varphi_*p$ at $d$ nonzero.
+In particular, $\varphi_*p\ne0$ and its leading exponent is at least $d$ in the monomial order.
+Every exponent in its support must also belong to the support of $\pi_*p$, by the kernel implication.
+Each of those exponents is at most $d$ in the monomial order.
+Antisymmetry in the ordered exponent representation and injectivity of the representation give
+
+$$
+\deg_m(\varphi_*p)=\deg_m(\pi_*p).
+$$
+
+The order in this equality is the monomial order; it is not a comparison of total degrees.
+
+The finite-family statement `w267064` at [P.M52424 14–54](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M52424.lean#L14-L54) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/F/FiniteDegreeWitnessesUnderSpecialization.lean#L19-L59)) adds the assumptions that $O$ is Noetherian and the variable index set $\sigma$ is finite.
+Fix an ideal $J\subseteq O[X_i:i\in\sigma]$ and a coefficient ideal $I\subseteq O$.
+The theorem seeks a finite set $G$ of polynomials such that every $\varphi:O\to k$ killing $I$ has the following property.
+For every $p\in J$ whose specialization is nonzero, there is a member $g\in G\cap J$ with nonzero specialization and
+
+$$
+\deg_m(\varphi_*g)\le\deg_m(\varphi_*p).
+$$
+
+This last inequality in the theorem's conclusion is the pointwise order on the finitely supported exponents.
+It gives the divisibility of monomials required by the later reduction procedure.
+The set $G$ is chosen before the specialization $\varphi$ and before the polynomial $p$.
+
+At lines 16–24 the proof uses well-founded induction on strict enlargement of $I$.
+Take $\pi:O\to O/I$ to be the quotient map and write $P(d)$ for the assertion that some polynomial of $J$ has nonzero image under $\pi_*$ with leading exponent $d$.
+The set of pointwise-minimal elements of $P$ is finite: it is an antichain in the well-quasi-ordered exponent set.
+For every such minimal exponent $d$, choose $g_d\in J$ witnessing $P(d)$.
+Its leading exponent after quotienting is precisely $d$.
+The coefficient $(g_d)_d$ does not belong to $I$, since its image is the nonzero coefficient at the leading exponent of $\pi_*g_d$.
+Thus the coefficient ideal
+
+$$
+I_d=I+((g_d)_d)
+$$
+
+strictly contains $I$.
+The induction hypothesis supplies a finite witness family $G_d$ for $I_d$.
+The proposed family is the union of the finite range of the chosen $g_d$ and all the families $G_d$.
+Finiteness follows because the minimal-exponent index set is finite.
+No choice depending on the later map $\varphi$ has been made in the construction of this union.
+
+At lines 25–28, if at least one of the distinguished leading coefficients is killed by $\varphi$, then $\varphi$ kills the corresponding $I_d$.
+Apply the induction hypothesis for $I_d$ to the given $p$.
+The returned witness belongs to $G_d$, hence also to $G$, and satisfies all the required conclusions.
+This case is not a reduction of the monomial degree of $p$; it is the outer induction on coefficient ideals.
+
+For the other case (lines 29–35), every distinguished coefficient has nonzero $\varphi$-image.
+Since $I\subseteq\ker\varphi$, any coefficient killed by $\pi$ is killed by $\varphi$.
+If $\varphi_*p\ne0$, then $\pi_*p\ne0$, since otherwise that same coefficient implication would make every coefficient of $\varphi_*p$ zero.
+It now suffices to find a minimal exponent $d$ of $P$ below $\deg_m(\varphi_*p)$ in the pointwise order.
+Indeed, `w445574` identifies the leading exponent of $\varphi_*g_d$ with $d$ and proves its nonvanishing.
+This produces the required witness from the original range of the $g_d$ rather than from one of the recursively supplied families.
+
+The remaining search for $d$ (lines 36–54) is an inner well-founded induction on the monomial-order degree of $\pi_*p$.
+Choose a minimal exponent $d$ of $P$ lying pointwise below that degree.
+If the leading coefficient of $\pi_*p$ survives $\varphi$, the two leading exponents agree by `w445574`.
+The chosen $d$ is then already below the desired exponent.
+Otherwise write $\deg_m(\pi_*p)=t+d$ using pointwise divisibility.
+Set $b=(g_d)_d$ and construct the polynomial
+
+$$
+p'=C(b)p-X^t p_{t+d}g_d.
+$$
+
+Both terms belong to $J$, so their difference does as well.
+The second term specializes to zero because $\varphi(p_{t+d})=0$ in this case.
+The first term specializes to $C(\varphi(b))\varphi_*p$, which is nonzero since both factors are nonzero over the field.
+Its leading exponent after specialization is unchanged: multiplication by the nonzero scalar $\varphi(b)$ adds the zero exponent.
+Consequently $\deg_m(\varphi_*p')=\deg_m(\varphi_*p)$.
+
+After quotienting by $I$, both terms in $p'$ have monomial-order degree at most the previous degree $t+d$.
+For the second term this uses $\deg_m(\pi_*g_d)=d$ and the degree bound for the shifted monomial.
+The coefficient at $t+d$ is zero by the definition of $p'$: the two contributions are $b p_{t+d}$ and $p_{t+d}b$.
+This cancellation is valid in the original coefficient ring, and hence after quotienting as well.
+Since $\varphi_*p'\ne0$, the earlier kernel argument also gives $\pi_*p'\ne0$.
+Its leading exponent cannot equal $t+d$, for the coefficient there vanishes.
+It is therefore strictly smaller in the monomial order.
+The inner induction applies to $p'$ and gives a minimal exponent below its specialized leading exponent.
+The equality of the two specialized leading exponents transfers that result back to $p$.
+This completes the inner induction, and thus the construction of $G$ in the outer induction.
+
+[P.M43784 7–9](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M43784.lean#L7-L9) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/U/UniformSpecializationDegreeWitnesses.lean#L12-L14)), `w245612`, is the finite-witness interface `w993087` in P.M34828 18–19.
+It applies `w267064` with $I=0$, so the condition on the coefficient map is automatic.
+It turns the finite set into a finset and transfers the membership of the witness to that finset.
+The proof does not assert that the same specialized family is a reduced Gröbner basis for every coefficient map.
+The weaker conclusion, existence of a leading-monomial divisor in the finite family, is what the elimination proof uses.
+
+### Universal coefficient families and uniform elimination
+
+[P.M43201 8–28](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M43201.lean#L8-L28) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/U/UniformEliminationDegreeBounds.lean#L13-L33)), `w493380`, starts with a field $k$, a finite variable set $\sigma$, and a degree bound $D$.
+The space of polynomials of total degree at most $D$ is finite-dimensional over $k$.
+Choose a finite generating family $b_l$, indexed by $\operatorname{Fin}(N)$, for this subspace.
+Use a coefficient polynomial ring with variables $C_{nl}$ indexed by two copies of $\operatorname{Fin}(N)$.
+In the polynomial ring over that coefficient ring, define the universal ideal $J$ to be generated by the $N$ polynomials
+
+$$
+Q_n=\sum_l C(C_{nl})\,\operatorname{map}(C)(b_l).
+$$
+
+Here the first $C$ is the constant-polynomial embedding for the outer polynomial ring, and the coefficient-ring variable $C_{nl}$ is the source's $X(n,l)$.
+The second embedding applies to the coefficients of $b_l$.
+This ring and its ideal depend only on the original degree space, not on a particular set of defining equations.
+
+Let $s$ be an arbitrary set of polynomials of degree at most $D$, possibly with an infinite indexing set.
+Its linear span $W$ is contained in the linear span of the family $b_l$.
+Choose a linear left inverse $\psi$ of the inclusion $W\hookrightarrow k[X_i:i\in\sigma]$.
+For each $n$, the polynomial $\psi(b_n)$ belongs to $W$ and therefore has an expansion in the $b_l$.
+Choose the coefficients $c_{nl}$ of such an expansion.
+Evaluating the universal coefficient variables at this array sends $Q_n$ exactly to $\psi(b_n)$.
+The equality uses the fact that evaluation composed with the coefficient embedding is the identity on $k$.
+The image of $J$ is hence the ideal generated by the range of $\psi(b_n)$.
+
+Every member of that range belongs to $W$, hence to the ideal generated by $s$.
+Conversely, every $p\in s$ can be expanded in the family $b_l$ because $p\in W$.
+Apply $\psi$ to this expansion.
+The left-inverse equation identifies $\psi(p)$ with $p$ itself.
+It follows that $p$ lies in the linear span of the $\psi(b_n)$ and therefore in their ideal span.
+The two ideal containments prove the required equality between the specialized universal ideal and $\operatorname{Ideal.span}(s)$.
+The passage from arbitrary $s$ to a finite parameter array is a linear-space construction, not an assumption that $s$ already has a bounded finite cardinality.
+
+The elimination lemma `elim` at [P.M43201 30–79](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M43201.lean#L30-L79) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/U/UniformEliminationDegreeBounds.lean#L35-L84)) takes `w993087` as an input.
+Equip $\sigma$ with a linear order, and let $e:\kappa\to\sigma$ be injective with upward-closed range.
+Thus $e(j)\le i$ implies $i\in\operatorname{range}(e)$.
+The aim is a uniform number $C$ such that, for every ideal generated by equations of degree at most $D$, vanishing at $x\in k^\kappa$ of all elimination equations of degree at most $C$ implies vanishing of all elimination equations.
+Apply `w493380` to obtain the universal coefficient ideal $J$.
+Choose the lexicographic monomial order $m$ on $\sigma$.
+The finite-witness interface gives a finite family $G$ for $J$ over the universal coefficient ring, which is Noetherian.
+Set $C=\sup_{g\in G}\deg(g)$, using total degree here.
+This is chosen before the specialization of the universal coefficients.
+For the given generating set $s$, choose the coefficient array supplied by `w493380`.
+
+At lines 39–45 the proof establishes the support property of the lexicographic order.
+If $a\le_m b$ and $b$ vanishes outside the range of $e$, then $a$ also vanishes outside that range.
+Equality follows by injectivity of the ordered exponent representation.
+In the strict case, the lexicographic comparison supplies an index $l$ at which the exponent of $a$ is strictly smaller than that of $b$, and equality at earlier indices.
+The exponent of $b$ at $l$ must be positive, so $l$ lies in the range of $e$.
+Every index outside this range precedes $l$, by upward closure.
+Thus at every such index the exponent of $a$ agrees with the zero exponent of $b$.
+
+Extend the coordinate tuple $x$ to all variables by $\operatorname{extend}(e,x,0)$.
+The evaluation identity for a renamed polynomial is
+
+$$
+\operatorname{eval}_{\operatorname{extend}(e,x,0)}(\operatorname{rename}_e A)=\operatorname{eval}_x A.
+$$
+
+This uses the injectivity of $e$, which ensures that the extension composed with $e$ is $x$.
+The first auxiliary vanishing result at lines 48–56 concerns a polynomial $p$ in the specialized ideal whose leading exponent is supported in the range of $e$ and whose total degree is at most $C$.
+Every exponent in its support is lexicographically at most the leading exponent.
+The preceding support property therefore implies that every variable appearing in $p$ lies in the range of $e$.
+Use the variable-renaming existence lemma to write $p=\operatorname{rename}_e A$.
+Injectivity of the renaming preserves the coefficient of each renamed exponent and preserves the sum of its exponents.
+Taking the supremum of these sums over the support gives $\deg A\le\deg p\le C$.
+The assumed bounded elimination-vanishing condition applies to $A$, and the evaluation identity transfers it to $p$.
+
+At lines 57–73 the degree restriction on $p$ is removed by well-founded induction on its lexicographic leading exponent.
+Maintain the two hypotheses that $p$ belongs to the specialized ideal and its leading exponent vanishes outside the elimination variables.
+If the leading exponent is zero, the total degree is zero and the first auxiliary result already applies.
+Otherwise lift $p$ to some $p'\in J$ using the equality of the mapped ideal with the specialized ideal and surjectivity of coefficient evaluation.
+The lifted polynomial has nonzero specialization, because its image has nonzero leading exponent.
+The finite witness $g\in G\cap J$ then has nonzero specialized image and a leading exponent pointwise below that of $p$.
+The leading exponent of the specialized $g$ vanishes outside the range of $e$ by the pointwise inequality.
+Coefficient specialization cannot increase total degree, so its degree is bounded by $\deg g\le C$.
+The first auxiliary result shows that the specialized $g$ vanishes at the extended tuple.
+
+Its leading coefficient is nonzero and hence invertible in the field $k$.
+Apply the monomial-order reduction lemma to subtract the appropriate scalar monomial multiple of this specialized $g$ from $p$.
+The reduced polynomial remains in the ideal and has strictly smaller leading exponent.
+The lexicographic support property transfers the elimination-variable condition to its new leading exponent.
+By induction it vanishes at the extended tuple.
+Evaluation of the reduction formula now gives vanishing of the original $p$, since the subtracted term also evaluates to zero.
+No termination assertion about arbitrary multivariate division is needed beyond well-foundedness of this specific monomial-order descent.
+
+Finally, a polynomial $\operatorname{rename}_e P$ is supported entirely in the variables in the image of $e$.
+This follows coefficient by coefficient from injectivity of the rename map; the zero polynomial is treated separately.
+Apply the induction result and the evaluation identity to obtain vanishing of $P$ at $x$.
+This proves `elim` with the fixed bound $C$ extracted from $G$.
+
+### Applying elimination to the closure of a projected locally closed set
+
+The interface `w675701` is stated at [P.M34828 11–21](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M34828.lean#L11-L21) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/U/UltrafilterSpecializationAndHeights.lean#L17-L27)).
+For a set $T$, `w430761 T` is its polynomial vanishing closure.
+The predicate `w488775 C T` asserts that vanishing of all degree-at-most-$C$ polynomials vanishing on $T$ already implies membership in that closure.
+Given a family of equations $q_a$ and a polynomial $w$, the set `w381933 q w` consists of their common zeros with $w\ne0$.
+The interface permits an arbitrary index type for the equation family and an arbitrary map $\pi:\kappa\to\iota$ for the projection.
+The two coordinate types are finite and the field is algebraically closed.
+
+The theorem `w375114` at [P.M43201 80–122](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M43201.lean#L80-L122) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/U/UniformEliminationDegreeBounds.lean#L85-L127)) supplies this interface from `w993087`.
+Choose linear orders on the two finite coordinate types used in the graph construction, putting the output variables above all input and inverse variables in the sum order.
+The inclusion of the output variables is injective and has upward-closed image.
+Apply `elim` with the enlarged degree bound $D+1$ to obtain $C$.
+
+Introduce an extra variable $t$ and output variables $Y_j$ alongside the original variables $X_i$.
+Consider the ideal generated by the renamed $q_a$, the equations $Y_j-X_{\pi(j)}$, and the single equation
+
+$$
+tw(X)-1=0.
+$$
+
+Each generator has total degree at most $D+1$: the original equations have bound $D$, the graph equations are linear, and multiplying $w$ by $t$ raises its degree by at most one.
+No injectivity condition on the map $\pi$ is required in this graph construction.
+The elimination inclusion is the inclusion of the new output-variable set, not $\pi$ itself.
+
+Let $P$ be any polynomial in the output variables vanishing on the projected locally closed set.
+At a common zero of the graph ideal, the original input coordinates satisfy all the $q_a$.
+The inverse equation ensures $w(X)\ne0$.
+The graph equations identify the output coordinates with the projection of the input tuple.
+Thus the renamed $P$ vanishes at every zero of the graph ideal.
+The algebraically closed-field Nullstellensatz places it in the radical of that ideal.
+Choose a natural number $n$ for which the $n$th power of the renamed $P$ belongs to the ideal.
+The rename homomorphism commutes with powers, so this is the renamed $P^n$.
+
+Suppose now that an output tuple $x$ annihilates all polynomials of total degree at most $C$ vanishing on the projected locally closed set.
+To use the conclusion of `elim`, verify its bounded elimination-vanishing hypothesis.
+Take a polynomial $A$ of degree at most $C$ whose renaming belongs to the graph ideal.
+For any original tuple $z$ satisfying the $q_a$ and $w(z)\ne0$, construct a graph tuple with original coordinates $z$, inverse coordinate $w(z)^{-1}$ and output coordinates $z\circ\pi$.
+Evaluation of every renamed $q_a$ is zero by the assumptions on $z$.
+Evaluation of the inverse equation is zero by the inverse multiplication identity for the nonzero element $w(z)$.
+Evaluation of each graph equation is zero by the chosen output coordinates.
+Thus the entire graph ideal lies in the kernel of evaluation at this graph tuple.
+In particular $A$ vanishes at $z\circ\pi$.
+As $z$ was arbitrary, the hypothesis on $x$ gives $A(x)=0$.
+This is exactly the bounded elimination condition required by `elim`.
+Applying it to $P^n$ yields $P(x)^n=0$.
+Since $k$ is a field, the power-zero implication gives $P(x)=0$.
+This is membership of $x$ in the polynomial vanishing closure of the projection, as required.
+The uniform bound $C$ does not depend on $q$, $w$ or $\pi$.
+
+### Polynomial relations over a coefficient ring
+
+The decomposition proof in [P.M53432 12–37](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M53432.lean#L12-L37) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/U/UniformIrreducibleDecomposition.lean#L18-L43)) begins with an arbitrary commutative $k$-algebra $F$ and a tuple $y:\sigma\to F$.
+The predicate `w123946` for $t\in F$ is the existence of a nonzero polynomial $P\in k[X_o:o\in\operatorname{Option}(\sigma)]$ such that
+
+$$
+P(t,y)=0.
+$$
+
+It is not an assertion that $t$ is algebraic over $k$ alone.
+The coordinates $y$ act as coefficients, without any hypothesis of algebraic independence.
+The distinction is necessary because later $F$ is a product ring of functions on the set being decomposed.
+
+The identity `opt` separates the variable indexed by `none` from the other variables.
+Use the polynomial equivalence between the multivariate polynomial ring on $\operatorname{Option}(\sigma)$ and the univariate polynomial ring over $k[X_j:j\in\sigma]$.
+Evaluating the resulting univariate polynomial at $t$, with the coefficient map given by evaluation at $y$, is the same as evaluating the original polynomial at $(t,y)$.
+The proof uses the multivariate polynomial induction principle.
+A constant has the same image under both evaluations.
+For a sum, both evaluations commute with addition, so the equality follows from the two induction hypotheses.
+For multiplication by a variable, the two evaluations commute with multiplication.
+The remaining variable evaluation is checked separately for `none` and `some j`.
+These are all the constructors in the induction used by `opt`.
+
+In `v957874` the coordinate $t_i$ has a polynomial relation for every $i$ in a finite indexing type.
+The coefficient map $\operatorname{aeval}_y$ is used to give $F$ an algebra structure over the polynomial ring in the $y$-variables.
+Via `opt`, each relation exhibits $t_i$ as algebraic over this coefficient ring.
+The image of $X_{a(i)}$ belongs to the algebraic-closure subalgebra over that ring because it is the image of an element of the base ring.
+This image is precisely $y_{a(i)}$.
+Closure under multiplication places $y_{a(i)}t_i$ in the same subalgebra.
+Closure under finite sums puts $\sum_i y_{a(i)}t_i$ in it as well.
+The resulting algebraicity witness is a nonzero univariate polynomial over the coefficient ring.
+Surjectivity of the polynomial equivalence gives a preimage $P$ in the original multivariate ring.
+Its nonvanishing follows from nonvanishing of the univariate witness.
+Using `opt` again transfers the zero-evaluation relation back to $P$.
+This is the relation for the indicated finite linear combination.
+
+In `w225675` the extra assumption is that $F$ is a domain.
+Let $t$ have such a relation and suppose $S(t,y)\ne0$.
+The polynomial $S$ is first converted by the same polynomial equivalence to a univariate polynomial in $t$.
+Its evaluation belongs to the subalgebra generated over the coefficient ring by $t$.
+This subalgebra is contained in the algebraic-closure subalgebra because $t$ belongs to the latter.
+Thus $S(t,y)$ is algebraic over the polynomial coefficient ring.
+It is also a non-zero-divisor in $F$, since $F$ is a domain and the evaluation is nonzero.
+The source applies the nonzero-divisibility consequence of algebraicity to obtain a nonzero coefficient-ring polynomial $c$ with
+
+$$
+S(t,y)\mid c(y).
+$$
+
+The nonvanishing conclusion concerns the formal polynomial $c$, not necessarily its image $c(y)$.
+The source does not strengthen this to an assertion that evaluation at $y$ is injective.
+
+### Eliminating a distinguished variable from a prime relation
+
+[P.M53432 40–53](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M53432.lean#L40-L53) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/U/UniformIrreducibleDecomposition.lean#L46-L59)), `v163401`, works with a prime polynomial $R$ and another polynomial $S$ not divisible by $R$.
+Both polynomials are in the variables indexed by $\operatorname{Option}(\sigma)$.
+The quotient of this polynomial ring by the principal ideal $(R)$ is a domain by primality.
+Let $\pi$ be the quotient algebra homomorphism.
+Use the images of the variables as the elements $t$ and $y_j$ in this quotient.
+The evaluation homomorphism at these elements is $\pi$: the equality holds on every variable and hence on the whole polynomial ring.
+The image of $R$ vanishes by the definition of the quotient.
+Since $R\ne0$, this supplies a relation of the form `w123946` for $t$ over $y$.
+The image of $S$ is nonzero; otherwise membership in the principal ideal would say that $R\mid S$.
+Apply `w225675` in this domain.
+It gives $c\ne0$ in the polynomial ring on $\sigma$ alone and a quotient-ring element $\bar b$ such that $c(y)=\pi(S)\bar b$.
+Choose a polynomial lift $b$ of $\bar b$ using surjectivity of $\pi$.
+Evaluation of $c$ at the tuple $y$ is the quotient of its variable renaming `some`.
+The divisibility equality is now
+
+$$
+\pi(\operatorname{rename}_{\mathrm{some}}c)=\pi(Sb).
+$$
+
+The difference belongs to the principal ideal $(R)$.
+Writing that difference as $aR$ yields the original conclusion
+
+$$
+\operatorname{rename}_{\mathrm{some}}c=aR+Sb,\qquad c\ne0.
+$$
+
+The key output is elimination of the distinguished variable from a nonzero formal polynomial in the ideal generated by $R$ and $S$.
+Neither a bound on the degree of $c$ nor a formula for the coefficients $a,b$ is asserted here.
+
+### Degree and derivative estimates
+
+The substitution bound `v957260` at [P.M53432 55–62](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M53432.lean#L55-L62) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/U/UniformIrreducibleDecomposition.lean#L61-L68)) assumes that every substituted polynomial $f_i$ has total degree at most $e$.
+Expand the evaluation of $P$ as the sum over its support of coefficient multiples of products of the $f_i$.
+The coefficient factors have degree zero.
+For a support exponent $d$, the degree of the product is bounded by the sum of the degrees of its factors.
+The degree bound for powers bounds the contribution of $f_i^{d_i}$ by $d_i e$.
+Sum over the finitely supported exponent $d$ to bound the product by $(\sum_i d_i)e$.
+Because $d$ belongs to the support of $P$, the exponent sum is at most $\deg P$.
+Every term of the expansion therefore has degree at most $e\deg P$.
+The degree bound for finite sums proves
+
+$$
+\deg(\operatorname{aeval}_f P)\le (\deg P)e.
+$$
+
+The companion `ev` at lines 64–65 identifies scalar evaluation after polynomial substitution with evaluation of the original polynomial at the tuple of scalar evaluations of the substituted polynomials.
+It is the composition identity for algebra homomorphisms and needs no degree restriction.
+
+At lines 67–70, `v585129` says that a nonzero nonunit polynomial over a field has positive total degree.
+If its degree were zero, it would be a constant polynomial.
+Its coefficient could not be zero because the polynomial is nonzero.
+That coefficient would be a unit in the field, so its image as a constant polynomial would be a unit as well, a contradiction.
+This positivity is used later to get strict degree decrease in the factorization case.
+
+The derivative bound `w107538` at lines 72–75 applies to every polynomial $a$ and coordinate $i$.
+If an exponent $m$ belongs to the support of $\partial_i a$, the derivative coefficient formula forces the coefficient of $a$ at $m+e_i$ to be nonzero.
+The total degree of $a$ is at least the exponent sum of $m+e_i$, which is one larger than the sum for $m$.
+Taking the bound over the support of $\partial_i a$ gives
+
+$$
+\deg(\partial_i a)\le\deg a-1.
+$$
+
+Here subtraction is natural-number subtraction, as in the source.
+The argument does not need to assert that the derivative of a nonconstant polynomial has exactly one lower degree.
+
+The characteristic-zero input `v456095` at lines 77–85 concerns a polynomial $R$ with $\partial_{\mathrm{none}}R=0$.
+To apply the variable-renaming existence theorem, prove that every variable of $R$ belongs to the image of `some`.
+Only the variable `none` needs to be excluded.
+If it occurs, there is a monomial in the support with positive exponent in that variable.
+Write its exponent as $m+e_{\mathrm{none}}$.
+The derivative coefficient formula at $m$ is the product of the nonzero coefficient of $R$ at that exponent and the positive integer $m_{\mathrm{none}}+1$ cast into $k$.
+The latter factor is nonzero in characteristic zero.
+The coefficient of the derivative would therefore be nonzero, contradicting the zero-derivative hypothesis.
+The remaining variables already have the form `some j`.
+Hence there exists a polynomial $c$ on $\sigma$ with $\operatorname{rename}_{\mathrm{some}}c=R$.
+This is the particular use of characteristic zero in the derivative-zero case.
+
+### The bounded-closure predicates and the graph construction
+
+[P.M53432 87–99](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M53432.lean#L87-L99) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/U/UniformIrreducibleDecomposition.lean#L93-L105)) defines two different predicates.
+Write $E_D(Z)$ for `w873598 D Z`.
+This says that a point at which all degree-at-most-$D$ polynomials vanishing on $Z$ vanish must belong to $Z$ itself.
+In particular, this is stronger than membership in its vanishing closure.
+Write $F_B(Z)$ for `w161820 B Z`.
+It asserts that there is a family of subsets of extended cardinality at most $B$ whose union is $Z$, and that each member is nonempty, satisfies the product-vanishing irreducibility predicate `w346320`, and satisfies $E_B$.
+The definition does not require the pieces to be pairwise disjoint.
+
+The monotonicity of $E_D$ in $D$ follows by restricting the equations considered at a larger degree bound to those at the smaller bound.
+For $F_B$, the same family of pieces can be kept when increasing $B$.
+The larger bound controls its extended cardinality as well as the degree parameter in $E_B$ for each piece.
+The empty-set case `w161820.v509967` uses the empty family of pieces.
+The nonempty-piece condition is then vacuous and the union is empty.
+For a union of sets with bounds $B,B'$, `w161820.v005054` takes the union of the two witness families.
+Its extended cardinality is at most $B+B'$ by the union inequality and the two original bounds.
+Its union is the union of the two original sets.
+For each member coming from the first family, increase the $E_B$ parameter to $B+B'$; for a member coming from the second, increase $E_{B'}$ to the same value.
+Irreducibility is unchanged by this increase of the parameter.
+This produces the combined predicate $F_{B+B'}$.
+
+The result `w373349` ([P.M53432 103–124](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M53432.lean#L103-L124) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/U/UniformIrreducibleDecomposition.lean#L109-L130))) applies the already constructed uniform projection theorem to polynomial images of a bounded-closure set.
+Let $Z\subseteq k^\iota$ satisfy $E_D(Z)$.
+Let $w$ be a polynomial in the coordinates of $x\in k^\iota$ and an additional tuple $s\in k^\sigma$, of degree at most $D$.
+Let $f_j$ be polynomials in those same coordinates, each with degree at most $D$.
+The image considered in the source is
+
+$$
+T=\{(f_j(x,s))_j:x\in Z,\ w(x,s)\ne0\}.
+$$
+
+Apply the projection theorem to the sum of the input, auxiliary and output variable sets, with degree parameter $D+1$.
+For the defining equations use all degree-at-most-$D$ equations of $Z$, renamed to the input coordinates.
+The index type of this equation family is the subtype of polynomials satisfying both the degree bound and the vanishing condition on $Z$.
+It need not be finite; this is permitted by `w675701`.
+Also include the graph equations $Y_j-f_j(X,S)=0$.
+The inequation is the renamed $w\ne0$.
+The bound $D+1$ accommodates the graph equations even when $D=0$.
+The coordinate map is the inclusion of the output variables.
+
+In one direction, a tuple $(x,s)$ witnessing membership in $T$ extends to a graph point by adjoining its $f_j$-values.
+All the defining equations of $Z$ vanish because $x\in Z$.
+The graph equations hold by the definition of the output coordinates, and the inequation holds by the witness.
+In the other direction, a graph point has an input tuple annihilating all the indexed equations of $Z$.
+The hypothesis $E_D(Z)$ places that tuple in $Z$.
+The graph equations force the output coordinates to equal the $f_j$-values.
+The inequation supplies the required nonzero evaluation of $w$.
+Thus the graph projection is exactly $T$, and the projection theorem gives `w488775 c T` with a bound independent of the particular $Z,w,f$.
+
+### The generic linear form and partial specialization
+
+The construction `gen` in [P.M53432 126–148](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M53432.lean#L126-L148) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/U/UniformIrreducibleDecomposition.lean#L132-L154)) fixes a finite subset $u\subseteq\iota$.
+There are two sets of auxiliary variables, indexed by the two copies of $\iota$.
+For a tuple $x$ and auxiliary coordinates $s_L,s_R$, the map `gen` has the following values:
+
+$$
+T=\sum_i s_{R,i}x_i.
+$$
+
+The distinguished variable `none` is sent to this generic linear form $T$.
+The left variable at $i$ is sent to $x_i$ if $i\in u$, and to the auxiliary variable $s_{L,i}$ otherwise.
+The right variable at $i$ is sent to $s_{R,i}$ for every $i$.
+The definition is over an arbitrary commutative ring.
+The lemma `w611470` says that applying a ring homomorphism to these values agrees with forming `gen` from the coordinatewise images of $x$ and $s$.
+The proof separates the distinguished variable, the left variables, and the right variables, using preservation of sums and products and of the conditional defining the left variables.
+
+If all the input and auxiliary values are polynomials of degree at most one, then every value of `gen` has degree at most two (`w792774`).
+For the distinguished variable this uses the bound on each product $s_{R,i}x_i$ and then the bound on a finite sum.
+For a left variable, either branch of the conditional is one of the degree-at-most-one inputs.
+For a right variable the value is simply the corresponding auxiliary polynomial.
+The resulting uniform degree bound is two, even though the individual nondistinguished coordinates have the smaller bound one.
+
+For $x\in k^\iota$, `w603763 u x` is the algebra homomorphism $\Phi_{u,x}$ obtained by substituting the constants $C(x_i)$ for $x_i$ and the formal auxiliary variables for $s$ in `gen`.
+The predicate `w153461 u Z` asserts that there exists a nonzero polynomial $c$ in the auxiliary variables alone, with
+
+$$
+\Phi_{u,x}(\operatorname{rename}_{\mathrm{some}}c)=0\quad\text{for every }x\in Z.
+$$
+
+The absence of the distinguished variable in $c$ is essential for the subsequent inductions.
+The equivalence `w722131` assumes that $k$ is infinite.
+A polynomial $\Phi_{u,x}(S)$ is zero if and only if its evaluation vanishes at every scalar auxiliary tuple $s$.
+The polynomial evaluation identity `ev` and the ring-homomorphism compatibility `w611470` identify these evaluations with $S(\operatorname{gen}(u,x,s))$.
+This gives the scalar form of the polynomial-zero condition used in the graph argument.
+
+At lines 150–155, `w841166` extends a relation $\Phi_{u,y}(S)=0$ from all $y\in Z$ to a point $x$ satisfying the bounded vanishing conditions of degree at most $2\deg S$ for $Z$.
+Fix a scalar auxiliary tuple $s$.
+Form the polynomial in the original coordinates obtained by putting the original variables into the $x$ positions and the constants $s$ into the auxiliary positions of `gen`.
+Its substituted coordinates have degree at most two by `w792774`.
+The substitution theorem `v957260` bounds the degree of the resulting polynomial by $2\deg S$.
+For every $y\in Z$ its value is zero, by `w722131` and the original relation.
+The hypothesis at $x$ makes its value zero there as well.
+Since this holds for every auxiliary tuple $s$, `w722131` implies the required formal polynomial equality $\Phi_{u,x}(S)=0$.
+This step allows the subsequent degree induction to impose an additional vanishing relation at the cost of enlarging the closure degree parameter.
+
+### Clearing a derivative denominator
+
+[P.M53432 157–185](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M53432.lean#L157-L185) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/U/UniformIrreducibleDecomposition.lean#L163-L191)) first proves a chain-rule identity `v113546`.
+Differentiating the partial substitution in the right auxiliary variable at $i$ gives
+
+$$
+\partial_{R_i}\Phi_{u,x}(P)=\Phi_{u,x}(\partial_{\mathrm{some}(R_i)}P)+C(x_i)\Phi_{u,x}(\partial_{\mathrm{none}}P).
+$$
+
+In the constant case both sides vanish.
+For a sum, both sides distribute across the sum and the induction hypotheses give equality.
+For multiplication by a variable, first establish the displayed identity for that variable.
+The distinguished variable maps to the linear form, whose derivative at $s_{R,i}$ is $C(x_i)$.
+A left variable maps to either a constant or a left variable, according to membership in $u$; its right derivative is zero in either case.
+A right variable has right derivative given by equality or inequality of its index with $i$.
+The Leibniz rule for both derivatives and the induction hypothesis on the other factor give the identity for their product.
+
+Write $D_R=\partial_{\mathrm{none}}R$.
+The lemma `clear` takes any polynomial $A$ in the original $x$-coordinates.
+It produces a natural number $n$ and a polynomial $S$ on the larger variable set, such that for every $x$ satisfying $\Phi_{u,x}(R)=0$,
+
+$$
+\Phi_{u,x}(S)=\Phi_{u,x}(D_R)^n C(A(x)).
+$$
+
+The two witnesses $n,S$ are chosen before $x$.
+For a constant $A=a$, take $n=0$ and $S=C(a)$.
+For a sum $A=A_1+A_2$, let the induction witnesses be $(n,S)$ and $(m,T)$.
+Choose exponent $n+m$ and polynomial $D_R^mS+D_R^nT$.
+After applying $\Phi_{u,x}$ both terms have the common factor $\Phi_{u,x}(D_R)^{n+m}$.
+Adding them gives precisely the evaluation of $A_1+A_2$ multiplied by that factor.
+
+For multiplication of $A$ by $X_i$, use the induction witnesses $(n,S)$ for $A$.
+The chain-rule identity for $R$, together with $\Phi_{u,x}(R)=0$, implies
+
+$$
+-\Phi_{u,x}(\partial_{\mathrm{some}(R_i)}R)=C(x_i)\Phi_{u,x}(D_R).
+$$
+
+Choose exponent $n+1$ and the polynomial $S(-\partial_{\mathrm{some}(R_i)}R)$.
+Applying the algebra homomorphism and using the displayed identity gives the required expression for $A X_i$.
+No division is used in this construction, so the statement of `clear` does not require $\Phi_{u,x}(D_R)$ to be nonzero.
+The nonvanishing hypothesis is used only in its application below.
+
+### Irreducibility in the absence of an auxiliary relation
+
+[P.M53432 187–197](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M53432.lean#L187-L197) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/U/UniformIrreducibleDecomposition.lean#L193-L203)), `w403806`, assumes that $R$ is prime, that $\Phi_{u,x}(R)=0$ and $\Phi_{u,x}(D_R)\ne0$ for every $x\in Z$, and that `w153461 u Z` fails.
+First, $Z$ must be nonempty: for an empty set the constant polynomial $1$ would be a nonzero auxiliary relation, by vacuous vanishing.
+To prove the product-vanishing condition of `w346320`, fix polynomials $A,B$ whose product vanishes everywhere on $Z$.
+Use `clear` to choose for every polynomial $A$ witnesses $n_A,S_A$ satisfying the derivative-clearing identity.
+The source first proves that if $R\mid S_A$, then $A$ vanishes everywhere on $Z$.
+Indeed, applying $\Phi_{u,x}$ to the divisibility equation gives $\Phi_{u,x}(S_A)=0$ because $\Phi_{u,x}(R)=0$.
+The clearing identity says that this is $\Phi_{u,x}(D_R)^{n_A} C(A(x))$.
+The first factor is nonzero in the auxiliary polynomial domain, by the hypothesis on $D_R$.
+The product-zero implication forces $C(A(x))=0$ and injectivity of the constant embedding gives $A(x)=0$.
+
+It therefore suffices to prove that $R$ divides $S_A S_B$.
+Suppose it does not.
+Apply `v163401` with $S=S_A S_B$.
+It gives a nonzero auxiliary polynomial $c$ and polynomials $a,b$ such that
+
+$$
+\operatorname{rename}_{\mathrm{some}}c=aR+(S_A S_B)b.
+$$
+
+After applying $\Phi_{u,x}$ for $x\in Z$, the first summand is zero.
+The derivative-clearing identities make the second a multiple of $C(A(x))C(B(x))$.
+The constant factors multiply to $C(A(x)B(x))=0$ by the product-vanishing hypothesis.
+Hence $\Phi_{u,x}(\operatorname{rename}_{\mathrm{some}}c)=0$ for every $x\in Z$.
+Together with $c\ne0$, this is exactly the excluded predicate `w153461 u Z`.
+The contradiction proves $R\mid S_A S_B$.
+Primality gives $R\mid S_A$ or $R\mid S_B$, and the divisibility implication already proved yields the required alternative: $A$ vanishes everywhere or $B$ vanishes everywhere on $Z$.
+This establishes `w346320 Z` without assuming that $Z$ is already a closed algebraic set.
+
+### Obtaining a relation for the generic linear form
+
+[P.M53432 199–215](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M53432.lean#L199-L215) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/U/UniformIrreducibleDecomposition.lean#L205-L221)), `rel`, assumes `w153461 (insert i u) Z` for every $i\notin u$.
+The desired conclusion is a nonzero polynomial $R$ in the larger variable set with $\Phi_{u,x}(R)=0$ for all $x\in Z$.
+In contrast to `w153461 u Z`, this relation may involve the distinguished variable.
+The proof works in the product algebra of auxiliary polynomials indexed by $x\in Z$.
+Evaluation of a multivariate polynomial in this function algebra, followed by evaluation of the resulting function at a point $x$, agrees with evaluation of the original polynomial at the pointwise values of its input functions.
+This is the auxiliary composition identity at lines 200–201.
+
+For the coefficient tuple in this product algebra, take the nondistinguished values of `gen` with partial specialization set $u$.
+For each $i$, consider the product-algebra element whose value at $x$ is $C(x_i)$.
+If $i\in u$, it agrees with the left coefficient coordinate at $i$.
+Thus the polynomial $X_{\mathrm{none}}-X_{\mathrm{some}(L_i)}$ is a relation for this element.
+The polynomial is nonzero because the two variables are distinct.
+
+If $i\notin u$, use the given nonzero auxiliary relation $c$ for $u\cup\{i\}$.
+Rename its left variable $L_i$ to `none` and all other variables to their corresponding `some` positions.
+This variable map is injective: exactly one variable is sent to `none`, and all other images retain their indices.
+Consequently the renamed polynomial is nonzero.
+Evaluating it at the new distinguished element $C(x_i)$ and the original coefficient tuple for $u$ reproduces the specialization of $c$ for $u\cup\{i\}$.
+For a left coordinate this equality follows by distinguishing whether its index equals $i$; the right coordinates are unchanged.
+The given relation for the enlarged subset therefore vanishes in the product algebra as well.
+
+Every $C(x_i)$ now satisfies a relation over the same coefficient tuple in the sense of `w123946`.
+Apply `v957874` with the coefficient choice selecting the right auxiliary coordinate at $i$.
+It supplies a nonzero polynomial relation for the sum of these right-coordinate multiples of $C(x_i)$.
+This sum is the distinguished generic linear form at $x$.
+The nondistinguished coordinates remain the original coefficient tuple for $u$.
+Evaluating the product-algebra relation at each $x\in Z$ and using the composition identity proves $\Phi_{u,x}(R)=0$.
+This is the precise use of the ring-valued relation lemma: it produces one polynomial valid simultaneously on all of $Z$.
+
+### Inner induction: bounding the degree of a relation
+
+[P.M53432 219–264](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M53432.lean#L219-L264) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/U/UniformIrreducibleDecomposition.lean#L225-L270)), `v668078`, fixes a predicate $p$ on sets that passes to subsets.
+Its additional hypothesis $H$ supplies, for every $\delta$, a uniform decomposition bound for all sets satisfying $E_\delta$, $p$, and `w153461 u Z`.
+The theorem extends this to sets admitting a nonzero relation $R$ of total degree strictly less than a natural number $c$, allowing $R$ to contain the distinguished variable.
+It retains both the $E_\delta$ and $p$ hypotheses.
+The bound is uniform in the particular $Z$ and $R$.
+
+The proof inducts on $c$.
+At $c=0$ the strict degree hypothesis is impossible; choose bound zero.
+For the successor step, rename the predecessor $c$ and fix $\delta$.
+Apply the inner induction hypothesis at parameter $\delta+2c$, obtaining a bound $B_1$ (`w971503`).
+Apply `w373349` with degree parameter $\delta+2c+1$, obtaining a projection-closure degree bound $e$.
+Apply $H$ at $e$ and at $\delta$, obtaining bounds $B_2$ (`w643057`) and $B_0$ (`w858269`), respectively.
+The chosen successor bound in the source is
+
+$$
+B=B_0+B_1+B_2+e+1+B_1.
+$$
+
+All these choices precede the particular $Z$ and $R$.
+They also precede the case distinction on whether $R$ is a unit, irreducible, or a product of nonunits.
+
+The preliminary claim `sub` at lines 230–232 treats any nonzero $S$ of total degree strictly less than the predecessor $c$.
+Put $Z_S=\{x\in Z:\Phi_{u,x}(S)=0\}$.
+To show $E_{\delta+2c}(Z_S)$, suppose a point annihilates every polynomial of that degree bound vanishing on $Z_S$.
+It belongs to $Z$ by $E_\delta(Z)$, since polynomials vanishing on $Z$ also vanish on $Z_S$.
+It satisfies $\Phi_{u,x}(S)=0$ by `w841166`, since $2\deg S\le\delta+2c$.
+Thus it belongs to $Z_S$.
+The hereditary property of $p$ transfers $p(Z)$ to $p(Z_S)$.
+On this subset the relation $S$ holds by definition.
+The induction hypothesis at $\delta+2c$ gives $F_{B_1}(Z_S)$.
+This is the bound used for both the derivative-zero subset and the factors in the product case.
+
+If $R$ is a unit (lines 233–234), its image under every $\Phi_{u,x}$ is a unit in the auxiliary polynomial ring and therefore nonzero.
+The assumed relation is impossible at every $x\in Z$.
+So $Z$ is empty and the empty-family result proves the desired decomposition bound.
+
+Otherwise split $R$ into the irreducible case and the factorization case given by `irreducible_or_factor`.
+In the irreducible case, if $D_R=0$, the characteristic-zero derivative lemma `v456095` writes $R$ as the renaming of a polynomial $q$ without the distinguished variable.
+Because $R\ne0$, also $q\ne0$.
+The relation for $R$ is thus `w153461 u Z` itself.
+Apply $H$ at $\delta$ to obtain $F_{B_0}(Z)$ and increase the bound to $B$.
+
+For the remaining irreducible case, $D_R\ne0$.
+The derivative-degree bound gives $\deg D_R\le\deg R-1$, and a nonzero nonunit $R$ has positive degree.
+Let $Z_+=\{x\in Z:\Phi_{u,x}(D_R)\ne0\}$, and denote its polynomial vanishing closure by $W$.
+The source proves $E_e(W)$ using the projection theorem `w373349` chosen earlier.
+Use the extra auxiliary coordinates in that theorem to express nonvanishing of $D_R(\operatorname{gen}(u,x,s))$ as a polynomial inequation.
+The degree of this polynomial is at most $2\deg D_R$, by the substitution estimate and the degree-two bound on `gen`.
+The output polynomials are just the original $x$-coordinates.
+By `w722131`, existence of a scalar auxiliary tuple with this nonzero value is equivalent to $\Phi_{u,x}(D_R)\ne0$.
+Thus the image set in `w373349` is precisely $Z_+$.
+The projection theorem bounds the degree needed to describe its closure, giving $E_e(W)$.
+Any polynomial vanishing on $Z$ vanishes on $Z_+$ and hence on $W$.
+By $E_\delta(Z)$ this implies $W\subseteq Z$.
+In particular the hereditary hypothesis gives $p(W)$.
+
+Now distinguish whether `w153461 u Z_+` holds.
+If so, the auxiliary relation extends to $W$: use `w841166` with the fact that all polynomials vanishing on $Z_+$ vanish on $W$, without a degree restriction.
+Then $H$ at $e$ applies to $W$ with its predicate $p$ and its bounded closure condition, giving $F_{B_2}(W)$.
+If no such relation holds on $Z_+$, apply `w403806` to the prime $R$ (irreducible polynomials are prime here).
+Its hypotheses are satisfied on $Z_+$ by the original relation and by definition of the subset.
+It follows that $Z_+$ is nonempty and has the product-vanishing irreducibility property.
+Its closure $W$ is nonempty because it contains $Z_+$.
+If a product vanishes on $W$, it vanishes on $Z_+$, hence one factor vanishes on $Z_+$.
+That factor then vanishes on $W$ by the definition of the closure.
+Therefore $W$ itself satisfies `w346320`.
+The singleton family containing $W$ gives $F_{B_0+B_1+B_2+e+1}(W)$, using $E_e(W)$ and the fact that its cardinality is one.
+In the first case the same bound follows by monotonicity from $F_{B_2}(W)$.
+
+The source combines this decomposition of $W$ with the decomposition of the complementary derivative-zero subset $Z_{D_R}$ from `sub`.
+For this application, the source uses the strict inequality on the degree of $D_R$ obtained from the degree bound on $R$ and the nonunit condition.
+Every $x\in Z$ lies either in $Z_+$, which is contained in $W$, or in $Z_{D_R}$.
+Conversely both $W$ and $Z_{D_R}$ are contained in $Z$.
+So their union is exactly $Z$.
+The union result for $F$ yields the chosen bound $B$.
+
+In the factorization case (lines 257–264), write $R=ab$ with both $a,b$ nonunits.
+Both factors are nonzero because $R\ne0$.
+They have positive degree by `v585129`.
+The total degree of their product equals the sum of the two total degrees over the field.
+Using $\deg R<c+1$, the source obtains $\deg a<c$ and $\deg b<c$.
+Apply `sub` to each factor to bound the two corresponding relation subsets by $B_1$.
+If $\Phi_{u,x}(R)=0$, multiplicativity of $\Phi_{u,x}$ and the domain property imply $\Phi_{u,x}(a)=0$ or $\Phi_{u,x}(b)=0$.
+Consequently the two subsets cover $Z$, and each is contained in $Z$ by construction.
+Their union admits a decomposition of bound $B_1+B_1$.
+Monotonicity increases this to $B$.
+This proves the successor step of the inner degree induction.
+
+### Outer induction: bounding the number of subsets without a relation
+
+The next theorem, `w542889` ([P.M53432 266–294](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M53432.lean#L266-L294) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/U/UniformIrreducibleDecomposition.lean#L272-L300))), inducts on the cardinality bound for the finite collection
+
+$$
+\mathcal B(Z)=\{u\subseteq\iota:\neg\,\texttt{w153461}(u,Z)\}.
+$$
+
+The subsets are finite subsets of the fixed finite variable type; the source uses `Set.ncard` on this collection.
+For a fixed natural number $n$, the theorem assumes $|\mathcal B(Z)|<n$ and $E_\delta(Z)$, and seeks a uniform $B$ with $F_B(Z)$.
+At $n=0$ the strict cardinality condition is impossible.
+For the successor step, fix $\delta$ and choose a projection-closure bound $e$ from `w373349` at parameter $\delta+2$.
+For each finite subset $u$, apply the inner degree theorem `v668078` with the hereditary predicate
+
+$$
+p_u(Z):\quad |\mathcal B(Z)\setminus\{u\}|<n.
+$$
+
+To verify heredity, suppose $W\subseteq Z$.
+A relation valid on $Z$ is valid on $W$ with the same nonzero polynomial.
+Taking the contrapositive, every subset lacking a relation on $W$ also lacks one on $Z$.
+Therefore $\mathcal B(W)\subseteq\mathcal B(Z)$, and removing $u$ preserves the inclusion and the cardinality bound.
+This proves the required hereditary condition for $p_u$.
+
+To supply the hypothesis $H$ of the inner theorem, suppose `w153461 u Z` holds in addition to $p_u(Z)$.
+Then $u\notin\mathcal B(Z)$.
+Removing $u$ does not change that collection; the inequality in $p_u(Z)$ gives $|\mathcal B(Z)|<n$.
+The outer induction hypothesis supplies the decomposition bound at the given closure degree parameter.
+Thus $H$ is available for every degree parameter, as required by `v668078`.
+With relation-degree threshold $e+1$ and closure parameter $\delta$, the inner theorem gives a bound $B_u$ for each $u$.
+The overall bound chosen by `w542889` is the finite sum $\sum_u B_u$ over all finite subsets of $\iota$.
+It dominates each individual $B_u$ because these are natural numbers.
+
+Now suppose $Z$ satisfies the successor cardinality condition $|\mathcal B(Z)|<n+1$.
+If `w153461 ∅ Z` holds, use its nonzero auxiliary polynomial $c$.
+When $u$ is empty, every left variable stays an auxiliary variable, as does every right variable.
+Thus evaluating the renamed $c$ under $\Phi_{\varnothing,x}$ gives exactly $c$ for every $x$.
+Its required vanishing contradicts $c\ne0$ whenever $x\in Z$.
+So $Z$ is empty, and the empty-family result applies.
+
+Otherwise the empty subset belongs to $\mathcal B(Z)$.
+Since this is a nonempty finite collection, choose $u\in\mathcal B(Z)$ with maximal finite-set cardinality.
+For every $i\notin u$, the enlarged set $u\cup\{i\}$ must admit a relation without the distinguished variable.
+Indeed, if it belonged to $\mathcal B(Z)$, its cardinality would be strictly larger than that of $u$, contrary to maximality.
+Apply `rel` to this family of enlarged-subset relations.
+It gives a nonzero polynomial $R$ with $\Phi_{u,x}(R)=0$ for every $x\in Z$.
+Since the field is infinite, choose a scalar tuple $z$ in the larger variable set with $R(z)\ne0$.
+The source gets this by polynomial function extensionality: vanishing at every tuple would force $R=0$.
+
+Consider the image $T$ of all $(x,s)$ with $x\in Z$ under the polynomial map `gen` for this chosen $u$.
+The inequation in the invocation of `w373349` is the constant polynomial $1$, so it imposes no restriction.
+Every coordinate polynomial of the map has degree at most two.
+Increasing $E_\delta(Z)$ to $E_{\delta+2}(Z)$ lets the projection theorem apply at the already chosen parameter $\delta+2$.
+It says that if all polynomials of degree at most $e$ vanishing on $T$ vanish at $z$, then $z$ belongs to the polynomial vanishing closure of $T$.
+But $R$ vanishes everywhere on $T$ by `w722131` and its original relation on $Z$.
+Since $R(z)\ne0$, the point $z$ cannot belong to that closure.
+
+Assume for contradiction that $F_{\sum_v B_v}(Z)$ fails.
+To show that all degree-at-most-$e$ polynomials vanishing on $T$ vanish at $z$, fix such a polynomial $A$.
+Suppose $A(z)\ne0$.
+Then $A\ne0$ and its degree is strictly less than $e+1$.
+Vanishing on $T$, together with `w722131`, says $\Phi_{u,x}(A)=0$ for every $x\in Z$.
+Because $u\in\mathcal B(Z)$, removing it strictly decreases the cardinality of the collection.
+Combining this strict decrease with $|\mathcal B(Z)|<n+1$ yields $p_u(Z)$.
+All hypotheses of the inner degree theorem at $u$ and threshold $e+1$ are satisfied.
+Hence it gives $F_{B_u}(Z)$.
+Increasing the bound to the finite sum contradicts the assumed failure of the decomposition.
+Therefore $A(z)=0$ for every such bounded-degree vanishing polynomial.
+The projection-closure conclusion would put $z$ in the closure of $T$, contradicting $R(z)\ne0$.
+This proves the successor step of the outer induction.
+The argument uses a bound for the degree of equations of an image closure, rather than a degree bound for the first relation $R$ chosen by `rel`.
+
+### Returning to the qualitative component interface
+
+At [P.M53432 296–297](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M53432.lean#L296-L297) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/U/UniformIrreducibleDecomposition.lean#L302-L303)), `comp`, take $n$ to be one more than the cardinality of the whole collection of finite subsets of $\iota$.
+The collection $\mathcal B(Z)$ is contained in this whole collection, so its cardinality is strictly less than $n$ for every $Z$.
+Applying `w542889` now gives a uniform $B$ for every $Z$ satisfying $E_\delta$.
+The extra cardinality hypothesis has disappeared, leaving only the fixed ambient finite coordinate type, the field assumptions, the uniform projection theorem and the original closure degree bound.
+
+The exact input predicate `v468098 δ X` is at [P.M24717 10–11](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M24717.lean#L10-L11) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/U/UniformGeneralTypePointBounds.lean#L16-L17)).
+It supplies a set of polynomials $T$ with total degree at most $\delta$ whose common zero set is $X$.
+This implies $E_\delta(X)$ because all polynomials in $T$ vanish on $X$ and are within the prescribed degree bound.
+The final theorem [P.M26247 10–18](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M26247.lean#L10-L18) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/B/BoundedDecompositionAssembly.lean#L15-L23)), `w233816`, applies `comp` with coordinate type $\operatorname{Fin}(N)$ and with `w375114 w245612` as the projection input.
+For a given $X$, it turns the witness $T$ of `v468098` into the condition $E_\delta(X)$ as above.
+The resulting family $\mathcal Z$ has extended cardinality at most $B$ and union $X$.
+Each member $W$ of the family is contained in $X$ by the union equality, and satisfies both `w346320 W` and $E_B(W)$.
+To obtain the original component predicate `w508020 X W`, the source uses the set of all polynomials vanishing on $W$ as a witness.
+For $x\in W$, membership in $X$ and vanishing of those polynomials follow directly.
+Conversely if $x$ lies in $X$ and annihilates every polynomial vanishing on $W$, it annihilates in particular those of degree at most $B$.
+Then $E_B(W)$ gives $x\in W$.
+This gives the closed-in-$X$ set equality used in the component predicate, with the product-vanishing irreducibility property already supplied by `comp`.
+
+For the degree-bound predicate of each $W$, take instead the set
+
+$$
+T_W=\{A:\deg A\le B,\ \forall y\in W,\ A(y)=0\}.
+$$
+
+Every member of $T_W$ has total degree at most $B$ by definition.
+Every point of $W$ annihilates $T_W$.
+Every point annihilating $T_W$ belongs to $W$ by $E_B(W)$.
+This is exactly the equality of zero sets and the bound required by `v468098 B W`.
+It is the same $B$ that bounds the extended cardinality of $\mathcal Z$.
+There is no assertion that the pieces are maximal irreducible components, nor that they are disjoint; the original output predicate and family equality are retained.
+This completes `w233816 : w090075`, which is then named `w691958` in the top-level assembly.
+The next passage uses this qualitative decomposition in the original covering induction; the explicit numerical Ackermann estimates remain separate.
+
+## From the qualitative component theorem to the point-count bound
+
+The predicates in [P.M24717 10–27](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M24717.lean#L10-L27) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/U/UniformGeneralTypePointBounds.lean#L16-L33)) use the cutout predicate v468098, denoted $C_\delta(X)$, and $X(K)$, the subset whose coordinates belong to $K$.
+The dominance predicate w685947, denoted $D_\delta(X)$, requires a field extension $L/k$ and a tuple $\xi$ with the exact kernel identity
+
+$$
+P(\xi)=0\quad\Longleftrightarrow\quad\forall x\in X,\ P(x)=0.
+$$
+
+It also supplies $\delta$ numerator polynomials $a_i$, one denominator $b$, all of total degree at most $\delta$, and the intermediate field $W=k(a_i(\xi)/b(\xi):i\in\operatorname{Fin}(\delta))$.
+The field $W$ is nonbottom and of general type over $k$.
+There is no separate nonvanishing hypothesis on the denominator.
+The wrapper w096640 fixes $k,N,\delta,d$ before choosing $B$.
+The subsequent data are an algebraically independent subset $t$ over $\mathbb Q$, an intermediate field $K$ of $k/\mathbb Q(t)$ of module rank at most $d$, and $X$ with $C_\delta(X)$.
+The separator statement v419420 takes $D_\delta(X)$ and gives a polynomial of degree at most $B$, nonzero somewhere on $X$ and vanishing on $X(K)$.
+The cover v748001 first quantifies over a function $\mu:\mathbb N\to\mathbb N$.
+It bounds the number of irreducible subsets covering $X(K)$ by $B$; each member satisfies $C_e$ and fails $D_{\mu(e)}$ for some $e\le B$.
+The count v028199 assumes that every tuple in every field extension annihilating the polynomials vanishing on $X$ generates a field of general type over $k$.
+Only this direction of kernel inclusion is assumed.
+It concludes $X(K).\operatorname{encard}\le B$.
+
+At [P.M22744 32–45](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M22744.lean#L32-L45) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/I/IrreducibleComponentCoverInduction.lean#L38-L51)), w339806 proves monotonicity of $D_\delta$.
+If $\delta\le\delta'$, keep the field, tuple, denominator and intermediate field and extend the numerator family by zero polynomials.
+Every old ratio still occurs; every new ratio is either old or zero, giving equality of the generated fields.
+All degree bounds increase to $\delta'$; the kernel, nonbottom and general-type conditions are retained.
+The cutout monotonicity and the earlier finite-union and prime-height lemmas (P.M22744 9–31) are the calls already traced in [the recursive cut chapter](RecursiveCut.md).
+
+The induction theorem [P.M22744 47–51](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M22744.lean#L47-L51) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/I/IrreducibleComponentCoverInduction.lean#L53-L57)), v777704, takes an arbitrary predicate $Q(K)$, a uniform component bound for $C_\delta$, and a uniform separator for $K$ satisfying $Q$ and sets satisfying $C_\delta,D_\delta$.
+For fixed $\mu$ it inducts on $n$ under the hypothesis that every irreducible subset $Z$ relative to $X$ satisfies
+
+$$
+N<\operatorname{ht}(I(Z))+n,
+$$
+
+where $I(Z)$ is its vanishing prime ideal.
+At [P.M22744 52–59](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M22744.lean#L52-L59) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/I/IrreducibleComponentCoverInduction.lean#L58-L65)), for $n=0$ the component family covers $X(K)$, but every member would violate the strict height inequality because its height is at most $N$.
+Thus the required memberwise assertions follow by contradiction.
+
+At [P.M22744 60–68](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M22744.lean#L60-L68) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/I/IrreducibleComponentCoverInduction.lean#L66-L74)), choose $B_1$ from the component theorem at $\delta$, $B_2$ from the separator at $\max(B_1,\mu(B_1))$, and $B_3$ from the induction hypothesis at $\max(B_1,B_2)$.
+The source chooses
+
+$$
+B=B_1(B_3+1)+(B_1+B_3).
+$$
+
+All choices precede the given $K,X$.
+For each of the at most $B_1$ components $Z$, with $C_{B_1}(Z)$, construct a local cover of at most $B_3+1$ members with individual degree at most $B_1+B_3$.
+At [P.M22744 69–82](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M22744.lean#L69-L82) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/I/IrreducibleComponentCoverInduction.lean#L75-L88)), if $D_{\mu(B_1)}(Z)$ holds, increase both parameters to $\max(B_1,\mu(B_1))$.
+The separator gives a polynomial $P$ of degree at most $B_2$ vanishing on $Z(K)$ but not everywhere on $Z$.
+Adjoin $P$ to the cutout equations of $Z$, obtaining $Z'=Z\cap\{P=0\}$ with degree parameter $\max(B_1,B_2)$.
+For every irreducible subset $Y$ relative to $Z'$, containment gives $I(Z)\subseteq I(Y)$.
+The inclusion is strict because $P$ belongs to the latter ideal and not the former.
+Both ideals are prime, so $\operatorname{ht}(I(Z))+1\le\operatorname{ht}(I(Y))$.
+Thus
+
+$$
+N<\operatorname{ht}(I(Z))+(n+1)\le\operatorname{ht}(I(Y))+n.
+$$
+
+This verifies the induction hypothesis at predecessor parameter $n$.
+The decreasing budget is about prime height, not polynomial degree.
+At [P.M22744 83–87](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M22744.lean#L83-L87) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/I/IrreducibleComponentCoverInduction.lean#L89-L93)), the induction gives at most $B_3$ subsets covering $Z'(K)$ and hence $Z(K)$.
+For each returned $Y$, use its absolute cutout equations as relative equations in $X$; the equality follows from $Y\subseteq Z'\subseteq Z\subseteq X$ and the cutout equality.
+The nonempty and product-vanishing conditions persist.
+The individual degree $e$ is at most $B_3\le B_1+B_3$, retaining the exact failed dominance $D_{\mu(e)}$.
+If $D_{\mu(B_1)}(Z)$ fails, [P.M22744 88–90](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M22744.lean#L88-L90) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/I/IrreducibleComponentCoverInduction.lean#L94-L96)) takes the singleton family $\{Z\}$ and $e=B_1$.
+No separator is needed in this branch.
+At [P.M22744 91–101](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M22744.lean#L91-L101) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/I/IrreducibleComponentCoverInduction.lean#L97-L107)), choose all local families and take their union.
+The finite-union lemma bounds its cardinality by $B_1(B_3+1)$.
+Every point of $X(K)$ belongs to an original component and then to one of its covering members.
+Each output member has the required irreducibility relative to $X$ and degree/failed-dominance pair.
+Both the total count and individual degree fit $B$.
+
+Finally [P.M22744 103–107](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M22744.lean#L103-L107) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/I/IrreducibleComponentCoverInduction.lean#L109-L113)), w345944, defines $Q(K)$ by existence of the algebraically independent subset and intermediate field of prescribed module rank with underlying set $K$.
+The uniform inputs are w090075 and v419420.
+Take $n=N+1$; the height condition holds by nonnegativity of height.
+This proves w681986.
+
+The generic-point construction [P.M95177 8–30](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M95177.lean#L8-L30) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/G/GenericPointsAndCosetCovers.lean#L14-L36)), gen, takes a nonempty set $Z$ with the product-vanishing irreducibility property.
+Form its vanishing ideal $I$.
+Evaluation gives ideal closure; nonemptiness gives properness; the product condition gives primality.
+Take the residue field of the prime ideal with its induced $k$-algebra structure, and let $\xi_i$ be the image of $X_i$.
+Evaluation at $\xi$ equals the algebra map into that field by equality on the variables.
+The kernel identity gives
+
+$$
+P(\xi)=0\quad\Longleftrightarrow\quad P\in I\quad\Longleftrightarrow\quad\forall x\in Z,\ P(x)=0.
+$$
+
+The lemma [P.M95177 32–36](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M95177.lean#L32-L36) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/G/GenericPointsAndCosetCovers.lean#L38-L42)), w361913, bounds a set covered by subsingletons by the cardinality of the covering family.
+Choose a containing member for each point; equality of choices implies equality of points.
+At [P.M95177 38–55](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M95177.lean#L38-L55) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/G/GenericPointsAndCosetCovers.lean#L44-L61)), w026669, apply the cover with the constant function $\mu(e)=N$.
+Every returned $Z$ lies in $X$ and fails $D_N(Z)$.
+The generic tuple of $Z$ annihilates all polynomials vanishing on $X$, so the count hypothesis implies general type of $k(\xi)/k$.
+If this generated field were nonbottom, the same tuple, the $N$ numerators $X_i$, denominator $1$ and the field $k(\xi)$ would witness $D_N(Z)$.
+For each existing index $i\in\operatorname{Fin}(N)$, degree one is at most $N$.
+The denominator has degree zero and the ratios give the entries $\xi_i$.
+The generic-point identity verifies the remaining kernel condition, contradicting failed dominance.
+Hence $k(\xi)=\bot$.
+At [P.M95177 56–64](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M95177.lean#L56-L64) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/G/GenericPointsAndCosetCovers.lean#L62-L70)), each $\xi_i$ equals the image of some $c\in k$.
+The polynomial $X_i-C(c)$ vanishes at $\xi$ and hence on $Z$.
+Any $x,y\in Z$ satisfy $x_i=c=y_i$ for every index, so $Z$ is subsingleton.
+The cardinality lemma applied to the cover proves $X(K).\operatorname{encard}\le B$, yielding w618805.
+
+The assembly [P.M57935 28–33](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M57935.lean#L28-L33) ([reading edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/83a4836ef6fadc0c8dd4e1fa3a42935ebe7fba58/Edition/P/AdditionalResults/U/UniformBoundsDeductionPipeline.lean#L34-L39)), w056387, first uses w748625 on its four inputs to obtain the basis-specialization statement.
+The separator $u$ is obtained by w612619 from general-type base change, the dense-family obstruction and the open-specialization statement derived from basis specialization.
+Then w681986 applied to the component theorem and $u$ gives the cover $c$.
+Applying w618805 to $c$ gives the count.
+The general-field result assembles these three statements; the three implications of w140887 transport them to the original algebraic-number field.
+The other fields of the conjunction retain the high-fibre-power and tower inputs, the specialization consequence w135438 and the final comparison input.
+None is deduced from the cover alone.
+The explicit estimates below are a separate quantitative argument, not the bounds chosen existentially here.
+
 ## Bounding irreducible components via universal equations
 
 The component bound used in the recursive cover is obtained in [P.M69354 13–92](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69354.lean#L13-L92). Work over an uncountable algebraically closed field $k$ of characteristic zero and assume $N\le\sigma$. Let $X\subseteq k^N$ be cut out by a family $T$ of polynomials of total degree at most $\sigma$. `exists_bounded_irreducible_cover` (original `w534536`) expresses $X$ as a finite union of nonempty irreducible closed subsets, with both the number of subsets and their defining degree bounded by $U(9,b(\sigma))$, where
