@@ -19122,6 +19122,443 @@ The conclusion includes the exact coordinate equality, field-generation property
 It applies also when $A$ or its complement is empty.
 These data will be used to choose the ground field of the reduction without losing the remaining transcendental coordinates.
 
+#### Combining the local inequalities with the extra blocks
+
+We now return to the valuation estimate w113447 of P.M27906.
+See [P.M27906 29–33](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27906.lean#L29-L33) and [the reading edition](../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L35-L39).
+Let $O$ be a valuation ring of $L$ over $F$, and let $D$ be the indicated finite family of $F$-derivations.
+For this step write $\mathcal A_O(m,\gamma)$ for the submodule of local bounds w588642 at degree $m$ and weight $\gamma$.
+Put $J=\Lambda\sqcup\operatorname{Fin}(cC+c)$.
+The maps $\alpha_l:B\to L$ are indexed by $J$.
+Let $\rho:P\to B$, $x:Q\to L$, and $w_0:T\to B$, with $Q,T$ finite.
+Write $w_l(a)=\alpha_l(w_0(a))$.
+The hypotheses on a denominator $f$ are
+$$
+f,\ fw_0(a)\in V^C,\qquad
+V=\operatorname{span}_F(\operatorname{range}\rho).
+$$
+The hypotheses on $G$ are local bounds at degree $m$ and weight $h^c$ for $G$, all $Gx_q$, and every $G\prod_l\alpha_l(\rho(\pi(l)))$.
+Here $\pi:J\to P$ ranges over independent choices of generator.
+The remaining condition is $h\le ht(w_l,O)$ for every $l\in J$.
+The claim is the local bound of degree $Cm+m$ for
+$$
+G^C\left(\prod_{l\in J}\alpha_l(f)\right)G
+$$
+with weight
+$$
+\left(ht(x,O)\prod_{l\in\Lambda}ht(w_{\operatorname{inl}(l)},O)\right)^{-1}.
+$$
+In particular the extra $cC+c$ blocks disappear from the weight in the conclusion.
+Their role is to absorb the powers of $h$ produced by multiplying the initial bounds.
+
+The height of a tuple $x$ at $O$ is the maximum of one and the supremum of its coordinate values.
+See [P.M32657 20–20](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32657.lean#L20) and [the reading edition](../Edition/P/AdditionalResults/V/ValuationsDerivationsAndGeneralType.lean#L26).
+The height-attainment lemma w549013 used by the source supplies a nonzero $u$ which is either one or one of the entries of $x$, and whose value is exactly $ht(x,O)$.
+Apply the same result to every tuple $w_l$, obtaining nonzero $v_l$ with value $ht(w_l,O)$.
+The case of an empty tuple is allowed because one is included in the maximum.
+For $G u$ the initial local bound follows from the bound on $G$ when $u=1$, and from the corresponding bound on $Gx_q$ otherwise.
+See [P.M27906 34–39](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27906.lean#L34-L39) and [the reading edition](../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L40-L45).
+Thus $Gu$ belongs to $\mathcal A_O(m,h^c)$.
+For each $l$ choose $f'_l$ with
+$$
+f'_l\in V^C,\qquad \alpha_l(f'_l)=\alpha_l(f)v_l.
+$$
+See [P.M27906 40–44](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27906.lean#L40-L44) and [the reading edition](../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L46-L50).
+If $v_l=1$, take $f'_l=f$.
+This uses the denominator membership $f\in V^C$.
+If $v_l=w_l(a)$ for an index $a\in T$, take $f'_l=fw_0(a)$.
+This uses the other denominator membership.
+The equality for its image follows by multiplicativity of $\alpha_l$ and the definition of $w_l$.
+Thus both branches give the same identity with the attained height element.
+There is no division by a coordinate in constructing $f'_l$.
+
+Apply w683382 with $U=\mathcal A_O(m,h^c)$.
+See [P.M27906 45–45](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27906.lean#L45) and [the reading edition](../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L51).
+The generator-product hypothesis of w683382 is exactly the local bound for every choice $\pi$ in the input to w113447.
+It gives membership of $G^C\prod_l\alpha_l(f'_l)$ in $U^C$.
+The published submodule power bound w601208 then gives its local degree and weight:
+$$
+G^C\prod_l\alpha_l(f'_l)
+\in\mathcal A_O(Cm,(h^c)^C).
+$$
+Here w404386 is the local-bound submodule used in that argument.
+Multiplying this membership with the bound on $Gu$ adds the degrees and multiplies the weights.
+The result has degree $Cm+m$ and weight $h^{cC+c}$.
+The element itself is
+$$
+G^C\left(\prod_l\alpha_l(f'_l)\right)(Gu).
+$$
+The source next multiplies by the inverse of $u\prod_l v_l$.
+This scalar is defined with nonzero denominator because all chosen height-attaining elements are nonzero.
+
+Let
+$$
+a=ht(x,O),\qquad
+p=\prod_{l\in\Lambda}ht(w_{\operatorname{inl}(l)},O),\qquad
+q=\prod_{l\in\operatorname{Fin}(cC+c)}ht(w_{\operatorname{inr}(l)},O).
+$$
+The value of the inverse scalar is $(apq)^{-1}$ by the attainment identities and the finite product decomposition over the sum index type.
+See [P.M27906 46–50](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27906.lean#L46-L50) and [the reading edition](../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L52-L56).
+Since $h\le ht(w_{\operatorname{inr}(l)},O)$ at each extra index, multiplying these inequalities gives $h^{cC+c}\le q$.
+All height values are at least one, so $q\ne0$.
+The helper v759039 of P.M32617 says that if $H\le q$ and $q\ne0$, then
+$$
+(a(pq))^{-1}H\le(ap)^{-1}.
+$$
+See [P.M32617 209–210](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32617.lean#L209-L210) and [the reading edition](../Edition/P/AdditionalResults/P/ProductEmbeddingReductionLemmas.lean#L215-L216).
+Multiply the given inequality by the common inverse and cancel the nonzero $q$.
+Apply this comparison with $H=h^{cC+c}$.
+It verifies exactly the weight inequality required by the scalar multiplication rule for the local-bound submodule.
+The resulting weight is $(ap)^{-1}$, with no contribution from the extra indices.
+
+To identify the element of this last local bound, substitute $\alpha_l(f'_l)=\alpha_l(f)v_l$ into the product.
+The field identity w661896 cancels the attained height elements:
+$$
+(u\prod_l v_l)^{-1}
+\left(X\prod_l(a_l v_l)\,(G u)\right)
+=X\left(\prod_l a_l\right)G.
+$$
+See [P.M32617 220–224](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32617.lean#L220-L224) and [the reading edition](../Edition/P/AdditionalResults/P/ProductEmbeddingReductionLemmas.lean#L226-L230).
+The proof distributes the product of the pairs $a_lv_l$, uses nonvanishing of $\prod_l v_l$ and of $u$, and cancels.
+It does not require $G$, $X$ or $a_l$ to be nonzero for this identity.
+With $X=G^C$ and $a_l=\alpha_l(f)$ it gives the desired element of w113447.
+See [P.M27906 51–51](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27906.lean#L51) and [the reading edition](../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L57).
+This finishes the local inequality with the main degree $Cm+m$.
+The size $cC+c$ of the extra index type is determined by the exponent $cC+c$ in the weight calculation; it is not an arbitrary number of auxiliary copies.
+
+#### Choosing the number of blocks before the valuation is given
+
+For the next theorem v044035 of P.M27906, let $F\subseteq\Omega\subseteq R$ be the given scalar tower, with $\operatorname{char}F=0$.
+Both $\Omega/F$ and $R/\Omega$ are finitely generated fields, and $\Omega$ is relatively algebraically closed in $R$.
+The tuple $\psi:\operatorname{Fin}(r)\to R$ satisfies the ratio-generating basis hypothesis.
+In particular $r>0$.
+The inputs also include $m>0$, a natural number $c$, a finite coefficient tuple $b$ in $\Omega$, and a number of small blocks $s\ge4$.
+Let $j$ be an independent compositum in a field $B$ on $\operatorname{Fin}(s)\times\operatorname{Fin}(r)$.
+The crucial extra hypothesis in this theorem is that $B$ is algebraic over the determinant-ratio field $\Phi(F,\psi,j)$.
+See [P.M27906 88–99](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27906.lean#L88-L99) and [the reading edition](../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L94-L105).
+The assertion is that there exist numbers $M>0$ and $M'$ such that the following works for every independent family on
+$$
+((\operatorname{Fin}(M)\sqcup\operatorname{Fin}(M'))\times\operatorname{Fin}(s))\times\operatorname{Fin}(r).
+$$
+For a dual derivation frame over $F$ of the ambient field $L$, and a nonzero $g\in\Omega$, assume that all the permutation products multiplied by $g$ have the global regularity bound of degree $m$ and weight $ht(b,O)^c$.
+Then $\Phi(F,\psi,\iota)$ is of general type over $F$ and $L$ is algebraic over this ratio field.
+The two numerical choices $M,M'$ precede the ambient field, its derivation frame and the element $g$.
+The assertion of algebraicity over the smaller field $\Phi(F,\psi,j)$ is a hypothesis here; a later argument establishes it by enlarging $F$.
+
+First, $B/\Omega$ is finitely generated by w896348, and so $B/F$ is finitely generated by the tower property.
+See [P.M27906 100–105](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27906.lean#L100-L105) and [the reading edition](../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L106-L111).
+It remains finitely generated over the intermediate field $K=\Phi(F,\psi,j)$.
+The assumed algebraicity over $K$ then makes $B/K$ finite-dimensional.
+The characteristic-zero hypothesis passes from $F$ to $K$.
+Apply w228561 to $B/K$ and the images of the coefficient tuple $b$ in $B$.
+Obtain a primitive element $\theta$, a monic polynomial $\chi$, and the finite set $T\subseteq K$ controlling both the images of $b$ and the derivative of the mapped polynomial.
+These are independent of the eventual choice of a large compositum $L$.
+
+The field $K$ is generated over $F$ by the permutation ratios
+$$
+\rho(\pi)=\frac{B(j\circ\pi)}{B(j)},
+$$
+where $B(j)$ here denotes the product of minors w059037, not the ambient field denoted by $B$.
+See [P.M27906 106–109](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27906.lean#L106-L109) and [the reading edition](../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L112-L115).
+The nonvanishing part of w224932 gives $B(j)\ne0$.
+In particular $\rho(1)=1$.
+The finite tuple consisting of the images of $T$ in the field $B$ lies in the field generated by $\rho$.
+Apply den to this tuple.
+It gives a common degree $C$ and $f\ne0$ in the $C$th power of the span of $\rho$, with every product of $f$ and an image of $T$ in the same power.
+The proof chooses
+$$
+M=Cm+m,\qquad M'=cC+c.
+$$
+Positivity of $M$ follows from $m>0$, without a positivity requirement on the exponent $C$.
+The two choices are now fixed.
+
+In the target independent compositum let $J=\operatorname{Fin}(M)\sqcup\operatorname{Fin}(M')$ be the outer slice index type.
+See [P.M27906 110–115](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27906.lean#L110-L115) and [the reading edition](../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L116-L121).
+For every $l\in J$, the compatible slice embedding theorem v357690 gives maps
+$$
+\alpha_l:B\longrightarrow L,\qquad
+\beta_l:\Phi(F,\psi,j)\longrightarrow\Phi(F,\psi,\iota).
+$$
+The first is an $F$-algebra map, agrees with the maps on $\Omega$, and intertwines the original embeddings in $j$ with the selected slice of $\iota$.
+The second is a ring map on the ratio field, and its image in $L$ agrees with the restriction of $\alpha_l$.
+These compatibility conditions allow w228561 to be applied with the same original data $\theta,\chi,T$.
+For each $l$ the image of every element of $B$ belongs to the field generated by $\alpha_l(\theta)$ over $\Phi(F,\psi,\iota)$.
+In particular this holds for every image of an element of $R$ in slice $l$, using compatibility with $j$.
+The slice-generation lemma gen of P.M27906 shows that any intermediate field over the large ratio field containing that whole slice is top.
+Its hypothesis of at least four small blocks is supplied by $s\ge4$.
+Consequently
+$$
+L=\Phi(F,\psi,\iota)(\alpha_l(\theta))
+$$
+for every $l$.
+The polynomial obtained by mapping $\chi$ along $\beta_l$ is monic and has $\alpha_l(\theta)$ as a root by w228561.
+
+The lemma w551484 supplies algebraicity of the full field over the ratio field.
+See [P.M27906 88–91](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27906.lean#L88-L91) and [the reading edition](../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L94-L97).
+In general, if $L=K'(\vartheta)$ and a monic polynomial over $K'$ vanishes at $\vartheta$, then $\vartheta$ is algebraic over $K'$ because the monic polynomial is nonzero.
+The field-generation property makes every element of $L$ algebraic over the field generated by $\vartheta$.
+Apply w249451 with the identity map, using algebraicity of the coefficient-field elements and of $\vartheta$, to conclude algebraicity over $K'$.
+In the present proof select the first main slice, which exists since $M>0$.
+This gives algebraicity of $L/\Phi(F,\psi,\iota)$.
+No bound on the degree of that extension is asserted by this use of w551484.
+
+#### Applying the general-type criterion in the large ratio field
+
+Put $K'=\Phi(F,\psi,\iota)$.
+See [P.M27906 116–124](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27906.lean#L116-L124) and [the reading edition](../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L122-L130).
+Corestrict the full family of permutation ratios to $K'$, writing $x(\pi)$ for the resulting element of the intermediate field.
+Each quotient belongs to $K'$ by the definition of the ratio field.
+The family $x$ generates $K'$ over $F$ by w018858.
+Thus $K'$ is algebraic over the intermediate field generated by that tuple, as required by the general-type criterion w164138.
+Define $G=gB(\iota)$ and
+$$
+H=G^C\left(\prod_{l\in J}\alpha_l(f)\right)G.
+$$
+The scalar $g$ is nonzero by hypothesis, and the product of minors $B(\iota)$ is nonzero by w224932.
+Their product $G$ is therefore nonzero.
+Each image $\alpha_l(f)$ is nonzero because $f\ne0$ and the map of fields is injective.
+It follows that $H\ne0$.
+This is the common nonzero section required by the criterion, not an element chosen separately for each valuation.
+
+The coefficient tuple for each main slice in the criterion is the family $\beta_l(a)$ indexed by $a\in T$.
+The transported primitive element is $\alpha_l(\theta)$.
+The corresponding polynomial is $\chi$ mapped along $\beta_l$.
+The generation condition for the primitive element has already been shown for every slice.
+For a valuation ring over $F$ containing all the images of $\beta_l(T)$, the conclusion of w228561 gives coefficient integrality and unit derivative value.
+Together with monicity and the root equation, these are exactly the four clauses of w862183.
+Hence the primitive-element hypothesis of w164138 holds for each main slice.
+There are $M$ such slices, matching the degree $M$ in the target global bound.
+
+It remains to check the global weighted bound on $H$.
+See [P.M32657 73–76](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32657.lean#L73-L76) and [the reading edition](../Edition/P/AdditionalResults/V/ValuationsDerivationsAndGeneralType.lean#L79-L82).
+The criterion uses the local bounds at every relative discrete valuation ring $O$ over $F$, with weight
+$$
+\left(ht(x,O)\prod_{l\in\operatorname{Fin}(M)}ht(\beta_{\operatorname{inl}(l)}(T),O)\right)^{-1},
+$$
+where the tuples are mapped into $L$.
+Fix one such $O$.
+Use the nonvanishing of $B(\iota)$ to rewrite the assumed bound for the permuted product as the bound for
+$$
+G\,\frac{B(\iota\circ\pi)}{B(\iota)}
+$$
+at degree $m$ and weight $ht(b,O)^c$.
+See [P.M27906 125–130](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27906.lean#L125-L130) and [the reading edition](../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L131-L136).
+At the identity permutation the input is the bound for $G$ itself.
+These are the bounds on $G$ and all $G x_q$ needed by w113447.
+For every choice of permutations in the individual slices, the block product identity w938532 identifies the product of the images of the small permutation ratios with a single full permutation ratio.
+Consequently the same input supplies the generator-product bound in w113447 for all independent choices in the slices.
+
+For the tuple $w_l$ in that lemma take the images in $L$ of $\beta_l(T)$.
+See [P.M27906 131–133](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27906.lean#L131-L133) and [the reading edition](../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L137-L139).
+The map compatibility identifies this tuple with the images of the original $T$ under $\alpha_l$.
+The denominator conditions for $f$ were chosen using the original tuple of $T$ in $B$.
+The last input to w113447 is
+$$
+ht(b,O)\le ht(w_l,O)
+$$
+for every slice $l$.
+Indeed $ht(w_l,O)\ge1$ and it bounds every coordinate of $w_l$.
+Apply the root-bound part of w228561 with this value as $\gamma$.
+It bounds the image under $\alpha_l$ of each original entry of $b$ by $ht(w_l,O)$.
+Compatibility of $\alpha_l$ on $\Omega$ identifies those images with the original tuple $b$ mapped into $L$.
+Since the maximum defining $ht(b,O)$ also includes one, the required height inequality follows.
+Thus every hypothesis of the local bound w113447 is verified.
+Its output has degree $Cm+m=M$, and the desired reciprocal product weight.
+This is valid at every relative DVR over $F$, giving the global predicate.
+Apply w164138 with the tuple $x$, the $M$ main tuples from $T$, the primitive-element data and $H$.
+It gives general type of $K'$ over $F$.
+Together with the earlier algebraicity this finishes v044035.
+The extra slices were used in the local estimate but are not counted in the degree or in the product of heights in the final criterion.
+
+#### Choosing a maximal universally independent subset of the ground coordinates
+
+The final theorem w926698 proves w793860, the reduction whose output is w873850.
+See [P.M69038 87–91](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69038.lean#L87-L91) and [the reading edition](../Edition/P/AdditionalResults/W/WronskianCertificatesAndFiberPowerCriteria.lean#L93-L97).
+Here the ground field is the source's $w687479$ (the algebraic numbers), which we denote by $k$ in this passage.
+There is a finite transcendence basis $t:\tau\to\Omega$ over $k$ and the specified dual frame for a finite transcendence basis $y:\kappa\to R$ over $\Omega$.
+The original assumptions include finite generation of $\Omega/k$, relative algebraic closedness of $\Omega$ in $R$, and general type of $R/\Omega$.
+The published input hB (w459012) supplies a positive $m$, a natural $c$, a finite coefficient tuple $b$ in $\Omega$, and a ratio-generating basis $\psi$ of length $r>0$.
+It also supplies the simultaneous weighted determinant-product bounds for each finite block index type, with a nonzero common factor in $\Omega$.
+See [P.M27906 135–139](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27906.lean#L135-L139) and [the reading edition](../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L141-L145).
+The argument is to choose a coefficient field $F$ inside $\Omega$ over which the ratio-field criterion can be applied, and then return to $k$.
+
+Define a property of subsets $A\subseteq\tau$ as follows: for every finite block type $\Lambda$, every ambient field and every independent family $\iota$ on $\Lambda\times\operatorname{Fin}(r)$, the images of $t_i$ for $i\in A$ are algebraically independent over $\Phi(k,\psi,\iota)$.
+See [P.M27906 140–142](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27906.lean#L140-L142) and [the reading edition](../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L146-L148).
+This property quantifies over every family and block type, not one chosen independent compositum.
+The empty set has the property by independence of the empty tuple.
+Because $\tau$ is finite, choose an inclusion-maximal subset $A$ with this property.
+Apply v036057 to the original transcendence basis $t$ and $A$.
+It gives $F=k(t_i:i\in A)$ inside $\Omega$, a finite tuple $s:\operatorname{Fin}(n)\to F$ corresponding to $A$, a field-generation equality for $s$, and a transcendence basis of $\Omega/F$ given by the complementary coordinates of $t$.
+The tuple $s$ is a transcendence basis of $F/k$.
+In particular this choice of $F$ is purely transcendental over $k$, as required at the later descent step.
+
+For every ambient field $L$ over $\Omega$ and every $i\in A$, the image of $t_i$ in $L$ lies in the range of the coefficient map $F\to L$.
+See [P.M27906 143–148](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27906.lean#L143-L148) and [the reading edition](../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L149-L154).
+To exhibit a preimage, use the entry of the tuple $s$ corresponding to $i$ by the inverse of the index equivalence from v036057.
+Its image in $\Omega$ equals $t_i$ by the coordinate compatibility.
+Composing with the map to $L$ proves the required range membership.
+Consequently that image is algebraic over every intermediate field over $F$ in $L$, since it already belongs to the base field.
+This is used for the selected coordinates when showing algebraicity over an enlarged ratio field.
+
+For each index $i\in\tau$ the source next proves that there is an integer $s_0(i)$ such that for all $s\ge s_0(i)$ and every independent family on $\operatorname{Fin}(s)\times\operatorname{Fin}(r)$, the image of $t_i$ is algebraic over $\Phi(F,\psi,\iota)$.
+See [P.M27906 149–153](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27906.lean#L149-L153) and [the reading edition](../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L155-L159).
+For $i\in A$ take $s_0(i)=0$, using the coefficient-field membership just proved.
+For $i\notin A$, suppose that no such threshold exists.
+By maximality of $A$ it suffices to prove the universal independence property for $A\cup\{i\}$, which would contradict $i\notin A$.
+Fix an arbitrary finite block type $\Lambda$ and an independent family $\iota$ in $L$ on $\Lambda\times\operatorname{Fin}(r)$.
+Suppose independence fails for the enlarged subset in this family.
+Independence already holds on $A$ by its defining property.
+The independence criterion for adjoining one coordinate therefore implies
+$$
+t_i\text{ is algebraic over }\Phi(k,\psi,\iota)(t_j:j\in A)
+$$
+inside $L$, with the coordinate maps into $L$ understood.
+This uses failure of independence for one specific family to derive a threshold valid for every larger family.
+
+Let $s\ge|\Lambda|$ and choose any independent family $\iota'$ in $L'$ on $\operatorname{Fin}(s)\times\operatorname{Fin}(r)$.
+See [P.M27906 154–160](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27906.lean#L154-L160) and [the reading edition](../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L160-L166).
+The cardinal inequality $|\Lambda|r\le sr$ supplies an injection of the smaller row index set into the larger one.
+The extension part of w896348 gives an $\Omega$-algebra embedding $\alpha:L\to L'$ mapping the selected copies to their indicated copies in the new family.
+The subfamily ratio result w224932 gives inclusion of the smaller selected ratio field into the full ratio field of $\iota'$.
+To apply this at ground field $F$, first enlarge the coefficient field of the original ratio field from $k$ to $F$ by w983049.
+Use the restriction of $\alpha$ to scalars $F$ and the map-on-ratio-field property w533356.
+It follows that the image under $\alpha$ of every member of $\Phi(k,\psi,\iota)$ belongs to $\Phi(F,\psi,\iota')$.
+See [P.M27906 161–166](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27906.lean#L161-L166) and [the reading edition](../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L167-L172).
+The image under $\alpha$ of each $t_j$ with $j\in A$ also belongs to that target ratio field: it is the same coefficient in the new ambient field, since $\alpha$ is an $\Omega$-algebra map, and it lies in the image of $F$.
+In particular both types of coefficient images are algebraic over the new ratio field.
+Apply w249451 to the algebraicity relation for $t_i$ from the smaller family.
+It shows that $\alpha(t_i)$ is algebraic over $\Phi(F,\psi,\iota')$.
+Compatibility on $\Omega$ identifies this image with $t_i$ mapped into $L'$.
+Since $s\ge|\Lambda|$ and the larger family were arbitrary, the number $|\Lambda|$ is a threshold of the required kind.
+This contradicts the supposed nonexistence of a threshold for $i$.
+Hence independence cannot fail in the fixed smaller family.
+As this family was arbitrary, the enlarged subset would have the universal independence property.
+Maximality rules that out.
+Therefore the required threshold exists for every $i$.
+
+#### Preparing an initial algebraic extension of the ratio field
+
+Choose the thresholds $s_0(i)$ for the finite coordinate set $\tau$.
+See [P.M27906 167–177](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27906.lean#L167-L177) and [the reading edition](../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L173-L183).
+The published eventual-algebraicity input hU (w781405) gives a threshold $s_1$ for algebraicity over the field generated by $\Omega$ and the determinant-ratio field.
+It applies with coefficient ground field $F$ and uses general type of $R/\Omega$.
+The choice in the source is
+$$
+N=4+s_1+\sup_{i\in\tau}s_0(i).
+$$
+This is at least four, at least $s_1$, and at least each of the finitely many coordinate thresholds.
+By existence in w896348, choose an independent compositum $B$ with family $j$ on $\operatorname{Fin}(N)\times\operatorname{Fin}(r)$.
+Let $K_0=\Phi(F,\psi,j)$.
+All images of $t_i$ in $B$ are algebraic over $K_0$ by the chosen coordinate thresholds.
+All images of the original ground coefficients $k$ already belong to $K_0$, since $k\subseteq F$.
+Because $t$ is a transcendence basis of $\Omega/k$, every element of $\Omega$ is algebraic over $k(t)$.
+The algebraicity-transfer lemma w249451 along the coefficient map $\Omega\to B$ shows that all images of $\Omega$ are algebraic over $K_0$.
+The threshold $s_1$ gives that $B$ is algebraic over the intermediate field generated by $K_0$ over $\Omega$.
+Every element of $K_0$ is of course algebraic over $K_0$.
+Apply w249451 again, now with the identity map of $B$ and these two groups of coefficients and generators.
+It proves $B$ algebraic over $K_0$ itself.
+The argument is needed because the input w781405 only asserted algebraicity after adjoining $\Omega$.
+This supplies the missing algebraicity hypothesis for v044035.
+
+Apply v044035 with $s=N$, with the just-proved algebraicity of $B/K_0$, and with $b,m,c,\psi$ from hB.
+See [P.M27906 178–181](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27906.lean#L178-L181) and [the reading edition](../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L184-L187).
+Its finite-generation hypothesis for $\Omega/F$ follows from finite generation over $k$ by enlargement of the coefficient field.
+It chooses $M>0$ and $M'$ and supplies the reduction for every independent compositum on the full index type
+$$
+I=((\operatorname{Fin}(M)\sqcup\operatorname{Fin}(M'))\times\operatorname{Fin}(N))\times\operatorname{Fin}(r).
+$$
+Use hB at the corresponding block type to obtain a nonzero $g\in\Omega$ and its uniform weighted product bounds.
+The integer demanded by w873850 is $|I|$.
+It is positive because the main index type has an element, $N\ge4$, and $r>0$.
+For an arbitrary independent compositum indexed by $\operatorname{Fin}(|I|)$, transport the family to $I$ by a finite equivalence.
+The reindexing lemma w407911 preserves its generation and degree conditions.
+The subsequent argument works with this reindexed family and therefore proves the universal assertion on the required finite index type.
+
+#### Restricting the dual frame to the complementary coordinates
+
+By w896348 the ambient field $L$ of the reindexed independent compositum is finitely generated over $\Omega$.
+See [P.M27906 182–184](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27906.lean#L182-L184) and [the reading edition](../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L188-L190).
+Consequently it is finitely generated over $k$ and over $F$.
+The image of the full basis $y$ in each copy, concatenated over the independent family, is a transcendence basis of $L/\Omega$ by the combined-basis result of w896348.
+The tuple consisting of the complementary $t_i$ with $i\notin A$, followed by these copied $y$ coordinates, is then a transcendence basis of $L/F$ by the tower-basis lemma w398686.
+The original dual-frame input hF (w846000) supplies a dual derivation frame $D'$ over $F$ for this tuple.
+The reduction v044035 is to be used with $D'$.
+Its hypothesis concerns the determinant-product bounds in this frame, whereas hB gave the bounds in a frame over $k$.
+
+Fix a permutation $\pi$ of $I$ and a relative DVR $O$ over $F$.
+See [P.M27906 185–192](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27906.lean#L185-L192) and [the reading edition](../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L191-L198).
+The permuted independent family $\iota\circ\pi$ still satisfies v499093 by w407911.
+The tuple of all $t_i$, followed by the copies of $y$ in this permuted order, is a transcendence basis of $L/k$.
+Use hF again to obtain a dual frame $D_1$ over $k$ for that tuple.
+There is an injection $\varepsilon$ from the index type of the $F$-basis into the index type of this $k$-basis.
+On the ground-coordinate indices it is the inclusion of the complement of $A$ into $\tau$.
+On the copy-coordinate indices it is $(q,a)\mapsto(\pi^{-1}(q),a)$.
+The latter choice is the inverse permutation, not the forward permutation, because the larger tuple is evaluated with the permuted family.
+Precomposing the larger tuple with this injection gives exactly the $F$-basis.
+On a ground coordinate this is immediate by inclusion.
+On a copied coordinate it uses $\pi(\pi^{-1}(q))=q$.
+
+For the frame restriction theorem one must also verify that every coordinate of the larger tuple not in the image of $\varepsilon$ belongs to the range of $F\to L$.
+See [P.M27906 193–197](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27906.lean#L193-L197) and [the reading edition](../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L199-L203).
+For a ground coordinate outside the image, its index must belong to $A$.
+Its membership in the coefficient field was proved in w563421.
+For a copy-coordinate index $(q,a)$, the smaller index $(\pi(q),a)$ maps to it under $\varepsilon$.
+Thus no such index can lie outside the image.
+These two checks verify the hypotheses of the derivative restriction input hR (w243048).
+The valuation ring $O$ over $F$ is also over $k$ because the coefficient field maps factor through $F$.
+Apply the assumed weighted bound from hB at the larger frame $D_1$.
+The frame restriction result transports it to the local bound at $D'$ and $O$ required by v044035.
+The permutation and the valuation ring were arbitrary.
+Thus the global bounds hold for the whole family of permutation products in the smaller frame.
+Apply the reduction obtained from v044035 to deduce that
+$$
+\Phi(F,\psi,\iota)\text{ is of general type over }F,\qquad
+L/\Phi(F,\psi,\iota)\text{ is algebraic}.
+$$
+These are the outputs g1 and g2 in the source.
+The argument did not require the copied coordinates of $y$ to belong to the coefficient field.
+
+#### Descent from the enlarged ground field to the original one
+
+Let $W=\Phi(k,\psi,\iota)$ and $E=\Phi(F,\psi,\iota)$ in the same ambient field $L$.
+See [P.M27906 198–201](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27906.lean#L198-L201) and [the reading edition](../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L204-L207).
+The maximal subset $A$ was chosen with the universal independence property over $W$.
+In particular the images of $t_i$ for $i\in A$ are independent over $W$ for the present independent family.
+The tuple $s:\operatorname{Fin}(n)\to F$ from the splitting lemma is precisely this subset reindexed.
+Use the index equivalence and the exact coordinate equality from that lemma to deduce that the image of $s$ in $L$ is independent over $W$.
+The finite tuple $s$ is a transcendence basis of $F/k$ and generates $F$ as a field.
+Apply v456095 of P.M32617 with the same set of permutation ratios defining $W$ and $E$.
+It gives a $k$-embedding $\varphi:W\to E$ such that $E=F(\varphi(W))$ and
+$$
+\operatorname{trdeg}_F E=\operatorname{trdeg}_k W.
+$$
+These are the base-change conditions v810589 in the original source.
+The ratio field $W/k$ is finitely generated because the set of permutations of the finite index type $I$ is finite.
+This follows from w349861.
+
+Now use hN (w969590), the general-type descent theorem for a purely transcendental coefficient extension.
+See [P.M27906 202–202](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27906.lean#L202) and [the reading edition](../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L208).
+Its coefficient tuple is $s$.
+It is algebraically independent over $k$, and its field of generation is all of $F$.
+The remaining inputs are the finite generation of $W/k$, the two base-change properties of $\varphi$ and general type of $E/F$ just obtained.
+Consequently $W$ is of general type over $k$.
+This is the first part of the field witness demanded by w873850.
+It is not a descent from an arbitrary enlargement of the coefficient field; the construction of $F$ and the preserved independence of $s$ are essential to applying hN.
+
+The last part is algebraicity of $L$ over the field generated by $W$ and $\Omega$, not necessarily over $W$ itself.
+See [P.M27906 203–206](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27906.lean#L203-L206) and [the reading edition](../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L209-L212).
+Put $K_1=\Omega(W)$ inside $L$.
+Every image of $F$ in $L$ belongs to $K_1$ because $F$ is an intermediate field of $\Omega/k$.
+Every full permutation ratio belongs to $W$ by definition, hence also belongs to $K_1$.
+Both kinds of elements are therefore algebraic over $K_1$.
+The field $E$ is generated over $F$ by the same ratios.
+The previously established algebraicity of $L/E$ can now be transported by w249451 using the identity map of $L$ and target coefficient field $K_1$.
+It gives algebraicity of every element of $L$ over $K_1$.
+Together with general type of $W/k$, this proves exactly the pair of properties in w873850.
+The positive integer $|I|$ was chosen before the arbitrary target family, so the proof gives the uniform statement required by w926698.
+The original reduction calls the eventual-algebraicity and simultaneous product-bound inputs rather than assuming their conclusions for unrelated families.
+No independent proof of those input theorems is substituted here.
+
 ### Compressing the degree of a residue witness by Frobenius extraction
 
 The input w496632 of [P.M61470 97–99](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61470.lean#L97-L99) is used after residue-power lifting in the lower-dimensional scaled-basis argument.
