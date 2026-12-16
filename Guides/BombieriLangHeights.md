@@ -302,6 +302,75 @@ Finally the public statement is identified with the imported one by `rfl`-defini
 `Pair` conversions, and conjoined with logarithmic forms being divisorial
 ([BombieriLangHeightsProvedC:13-42](../Edition/Statements/BombieriLangHeightsProvedC.lean#L13-L42)).
 
+### Project-04: eliminating the exceptional alternative in `Special`
+
+Both `Special` conclusions have the same skeleton. Given $M\le g$ and $y$ in a number field with $y_0=1$ (projective
+case), resp. also boundary data `Data2 g B e ![]` and some $B_j(y)\ne0$ (logarithmic case), one must either bound
+$h_F(y)$ or produce a site of positive dimension, of size $G'(g)$, specializing to $y$, to which every
+size-$g$ relation at $y$ lifts back to the generic tuple, and which fails the relevant general-type condition:
+`ImportedGeneralCase` in the projective case, `HasVolumeControlledRatios` in the logarithmic case
+([ProjectiveHeightReductionCriteria:30-32](../Edition/P/Arithmetic/P/ProjectiveHeightReductionCriteria.lean#L30-L32),
+[ValuationControlledHeightReductions:42-46](../Edition/P/Arithmetic/V/ValuationControlledHeightReductions.lean#L42-L46)).
+The failures are concrete: the first asks, for every basis of derivations, for forms with independent ratios in the
+span of products of Jacobian determinants over every valuation ring containing $\mathbb Q$
+([ArithmeticSearchStatementInterfaces:19-22](../Edition/P/Arithmetic/A/ArithmeticSearchStatementInterfaces.lean#L19-L22));
+the second asks for such forms with, at every valuation chart, a tuple whose determinant value bounds $f_i$ in
+valuation, the tuple entries being units when some boundary equation is a unit on that chart (an adapted chart)
+([ValuationControlledHeightReductions:18-26](../Edition/P/Arithmetic/V/ValuationControlledHeightReductions.lean#L18-L26)).
+The dichotomy argument is proved in both copies; apart from the growth hypotheses, the inputs are quantitative matrix
+descent, one component of the box estimates, and the specialization height bound `field`, itself proved just above
+from ordered levels and the level bound
+([SectionToSpecializationHeightTransfer:88-104](../Edition/P/Arithmetic/S/SectionToSpecializationHeightTransfer.lean#L88-L104),
+[ProjectiveHeightBoundsForSpecializations:53-71](../Edition/P/Arithmetic/P/ProjectiveHeightBoundsForSpecializations.lean#L53-L71),
+[SectionToSpecializationHeightTransfer:64-86](../Edition/P/Arithmetic/S/SectionToSpecializationHeightTransfer.lean#L64-L86),
+[ProjectiveHeightBoundsForSpecializations:31-51](../Edition/P/Arithmetic/P/ProjectiveHeightBoundsForSpecializations.lean#L31-L51)).
+
+**The auxiliary site.** Matrix descent is applied at size $g+2$ to $y$ alone: $M+2\le g+2$ and $y_0=1$ are the only
+hypotheses. It returns $s$, a site $X$, a comparison $G^{[9]}s\le G_1(g+2)$, the size statement `X.Size2 s`,
+specialization `Specialises2 X.x y`, and the key genericity property $\neg\mathtt{Exceptional2}\,(G^{[9]}s)\,(y\circ
+X.T)$ — no nonzero polynomial bounded by $G^{[9]}s$ vanishes on the selected coordinates of $y$
+([HeightTransferStatements:38-40](../Edition/P/Arithmetic/H/HeightTransferStatements.lean#L38-L40),
+[SectionToSpecializationHeightTransfer:91-91](../Edition/P/Arithmetic/S/SectionToSpecializationHeightTransfer.lean#L91-L91)).
+Growth bookkeeping turns this into $s\le G_1^{[2]}g$ and $G(s)\le G^{[9]}s$
+([SectionToSpecializationHeightTransfer:93-94](../Edition/P/Arithmetic/S/SectionToSpecializationHeightTransfer.lean#L93-L94),
+[ProjectiveHeightBoundsForSpecializations:59-61](../Edition/P/Arithmetic/P/ProjectiveHeightBoundsForSpecializations.lean#L59-L61)).
+
+**If the general condition holds, exceptionality disappears.** Split by cases on `gen : 0 < X.n → general condition on
+X`. In the positive case, apply `field` at size $s$ to $X$ and $y$. Projectively `field` is the bound with no boundary
+term
+([SectionToSpecializationHeightTransfer:60-62](../Edition/P/Arithmetic/S/SectionToSpecializationHeightTransfer.lean#L60-L62));
+logarithmically it also needs boundary data at size $s$, obtained by monotonicity of `Data2`, and a boundary equation
+nonzero at $X.x$, obtained from the one nonzero at $y$ by contraposing specialization
+([ProjectiveHeightBoundsForSpecializations:15-18](../Edition/P/Arithmetic/P/ProjectiveHeightBoundsForSpecializations.lean#L15-L18),
+[ProjectiveHeightBoundsForSpecializations:27-29](../Edition/P/Arithmetic/P/ProjectiveHeightBoundsForSpecializations.lean#L27-L29),
+[ProjectiveHeightBoundsForSpecializations:65-65](../Edition/P/Arithmetic/P/ProjectiveHeightBoundsForSpecializations.lean#L65-L65)).
+The exceptional alternative of `field` is `Exceptional2 (G s) (y ∘ X.T)`; enlarging by $G(s)\le G^{[9]}s$ it
+contradicts the genericity property, so it is resolved away and the height inequality survives, with coefficients
+enlarged to $G'$ — projectively the discriminant coefficient, logarithmically also the boundary-count coefficient,
+using nonnegativity of the count and of $1+L$
+([SectionToSpecializationHeightTransfer:95-99](../Edition/P/Arithmetic/S/SectionToSpecializationHeightTransfer.lean#L95-L99),
+[ProjectiveHeightBoundsForSpecializations:20-25](../Edition/P/Arithmetic/P/ProjectiveHeightBoundsForSpecializations.lean#L20-L25),
+[ProjectiveHeightBoundsForSpecializations:63-66](../Edition/P/Arithmetic/P/ProjectiveHeightBoundsForSpecializations.lean#L63-L66)).
+
+**If it fails, $X$ is the exceptional model.** Now `Classical.not_imp` gives $0<X.n$ and failure of the general
+condition. The size is transported $s\to G'(g)$ through the growth comparison above, and specialization is unchanged.
+The remaining clause is the reverse implication: every $\rho$ bounded by $g$ with $\rho(y)=0$ satisfies $\rho(X.x)=0$.
+Suppose not. The relevant box component is `SpecialisationVanishingBound`: for a generic tuple $w$ over the selected
+tuple (all coordinates of algebraic size $s$ over it), if $\rho$ is bounded by $s$ and nonzero at $w$, there is a nonzero
+$H$ bounded by $G(s)$ such that at every specialization $w'$ still killing
+$\rho$, $H$ kills $w'\circ T$
+([EffectiveAlgebraicSizePredicates:80-84](../Edition/P/Vojta/E/EffectiveAlgebraicSizePredicates.lean#L80-L84)). It is
+the ninth component of `BoxEstimates`, reached in the code by the long `.2.…2.1` projection
+([EffectiveAlgebraicSizePredicates:105-108](../Edition/P/Vojta/E/EffectiveAlgebraicSizePredicates.lean#L105-L108)).
+Apply it to $w=X.x$, $T=X.T$, $h=\rho$, with coordinate size from `X.Size2 s`, boundedness enlarged $g\le s$, and
+$\rho(X.x)\ne0$ the supposition. At $w'=y$ specialization and $\rho(y)=0$ give $H(y\circ X.T)=0$; enlarging $H$ from
+$G(s)$ to $G^{[9]}s$ produces exactly an exceptional relation for $y_T$, contradicting genericity. Hence no such
+$\rho$ exists, and the returned site has the stated reverse property
+([SectionToSpecializationHeightTransfer:100-104](../Edition/P/Arithmetic/S/SectionToSpecializationHeightTransfer.lean#L100-L104),
+[ProjectiveHeightBoundsForSpecializations:67-71](../Edition/P/Arithmetic/P/ProjectiveHeightBoundsForSpecializations.lean#L67-L71)).
+Note the direction of the argument: forward specialization $X.x\to y$ is `sp`; the converse for bounded $\rho$ is not
+formal, and is bought precisely by genericity plus the vanishing bound.
+
 ## Reading the originals
 
 Use parts 5, 6, 7, 9 and 10 of the [source archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) and the [inventory command](../CONTRIBUTING.md#trace-the-mathematics) to inspect the height comparison, the construction of a special model and the search.
