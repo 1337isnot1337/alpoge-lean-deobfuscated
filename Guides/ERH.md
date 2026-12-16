@@ -381,8 +381,19 @@ For $u\ge T$ the damped extension is $0$, and $|G(T)|\le |G(0)|+LT$ bounds the i
 That tail term tends to $0$ even after multiplication by $|G(0)|+LT$ ([`affine_mul_kernel_tail_tendsto_zero`](../Edition/P/ZeroEstimates/L/LaplaceBoundaryConvolutionBound.lean#L95-L137), `P.M65040:90-132`).
 For $T\ge1$, $T$ times the tail is at most the tail of the first-moment integral $\int_T^\infty |u|\,\lVert\text{kernel}\rVert\,du$, and dominated convergence sends that tail to $0$.
 The convolution term itself is identified with a boundary Fourier integral of the bump times $F$ on the imaginary axis, and its norm tends to $0$ as $T\to\infty$.
+
+The identification is [`conv_damped_eq_boundary_fourier`](../Edition/P/ZeroEstimates/B/BoundaryLaplaceFourierConvolutionLimit.lean#L116-L126) (`P.M56053`). At positive damping $\sigma$, the cited formula `damped_convolution_eq_laplace_integral` writes the convolution as the Fourier integral of the bump times $F(\sigma+2\pi i\xi)$. Both sides then pass to $\sigma\to0^+$. Uniqueness of limits gives the equality at $\sigma=0$.
+
+The convolution side uses dominated convergence ([`tendsto_conv_dampedIndicator_zero`](../Edition/P/ZeroEstimates/B/BoundaryLaplaceFourierConvolutionLimit.lean#L46-L67)). Its dominator is $(|G(0)|+L|T|+L|u|)\lVert\text{kernel}(u)\rVert$. That dominator is integrable from the kernel facts. Pointwise convergence is continuity of the damped extension in $\sigma$.
+
+The Fourier side also uses dominated convergence ([`tendsto_bump_fourier_laplace_zero`](../Edition/P/ZeroEstimates/B/BoundaryLaplaceFourierConvolutionLimit.lean#L69-L114)). The bump has compact support. So $F$ only needs a bound on the compact set of points $\sigma+2\pi i\xi$ with $0\le\sigma\le1$ and $\xi$ in the closure of the nonzero set of the bump (`tsupport`). Continuity of $F$ on the closed half-plane gives the bound.
+
+The dominator is a constant multiple of $\lVert\text{bump}\rVert$, integrable since the bump is Schwartz. Pointwise convergence is continuity of $F$ at $2\pi i\xi$ from inside the half-plane.
+
+The limit in $T$ is [`tendsto_bump_fourier_atTop_zero`](../Edition/P/ZeroEstimates/B/BoundaryLaplaceFourierConvolutionLimit.lean#L128-L140). It is the Riemann-Lebesgue lemma in the form `Real.tendsto_integral_exp_smul_cocompact`, applied to $\xi\mapsto\text{bump}(\xi)F(2\pi i\xi)$. Composing with $T\mapsto -T$ sends $T\to\infty$ into the cocompact filter, the filter of complements of compact sets. A short rewriting step matches the Fourier character with the factor $e^{2\pi iT\xi}$.
+
 So eventually the convolution and the tail term are each below $\varepsilon/2$, and the triangle inequality gives $|G(T)|\le LM+\varepsilon$.
-The kernel facts used here (integrability, integral $1$, first-moment integrability) and the boundary Fourier identification with its limit are cited by statement from the imported module.
+The kernel facts used here (integrability, integral $1$, first-moment integrability) and the damped convolution formula at positive damping are cited by statement from the imported modules.
 
 **2. Force an eventual sign.** Take $x=e^t$. For the chosen $x'$ set $t'=\log x'\ge t+\log2$. The integral identity in `P.M77103:58-62` and the estimate through prime cutoff $N$ leave an error $12\log(4)x'/N$. Holding $x'$ fixed and sending $N\to\infty$ cancels $4(t'-t)$ and gives $U_0(t')-U_0(t)\le C_*e^{-\delta t}$ (`P.M47327:11-17`, `P.M47327:100-135`). No upper bound on the jump is needed. The $k$th iterate is at least $t+k\log2$, so telescoping to the known limit gives
 $4c_0-U_0(t)\le C'e^{-\delta t}$ eventually, with $C'=\max(C_*,0)/(1-2^{-\delta})$ (`P.M01728:11-75`).
@@ -469,7 +480,7 @@ $$
 
 ## Scope of the translation
 
-`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The constructions behind those predicates, the twelve extension estimates and the prime supply remain upstream inputs here. The Lipschitz limit lemma and the kernel convolution bound behind it are traced above from the kernel integrability facts and the boundary Fourier identification, which remain cited inputs. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
+`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The constructions behind those predicates, the twelve extension estimates and the prime supply remain upstream inputs here. The Lipschitz limit lemma, the kernel convolution bound behind it, and the boundary Fourier identification with its limit are traced above. The kernel integrability facts and the damped convolution formula at positive damping remain cited inputs. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
 
 ## Source dictionary
 
