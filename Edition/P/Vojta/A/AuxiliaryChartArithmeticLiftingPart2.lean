@@ -69,7 +69,7 @@ theorem auxiliary_chart_lifting : auxiliaryChartLiftingStatement := by
   have hWEval : (𝒜.W.map (evaluationHom2 c t)).eval ϑ = 0 := by
     rw [eval_map]
     exact hW
-  have hDerivEvalNe : (derivative (𝒜.W.map (evaluationHom2 c t))).eval ϑ ≠ 0 := by
+  have hW' : (derivative (𝒜.W.map (evaluationHom2 c t))).eval ϑ ≠ 0 := by
     rw [derivative_map, eval_map]
     exact hEAux F c t ϑ hc hDNe hW
   have hN : 0 < 𝒜.W.natDegree := by
@@ -78,28 +78,28 @@ theorem auxiliary_chart_lifting : auxiliaryChartLiftingStatement := by
       rw [evalCoeffPoly, h1, eval₂_one] at hW
       exact absurd hW one_ne_zero
     · exact h
-  have hLossWeightEvalEqOne := aeval_loss_weight_at_neg_one_eq_one hN hE hτ F
-  have hAuxDenominatorNe : evaluationHom2 c t' ℬ.D ≠ 0 := by
+  have hτ1 := aeval_loss_weight_at_neg_one_eq_one hN hE hτ F
+  have hBD : evaluationHom2 c t' ℬ.D ≠ 0 := by
     have h := hℬ.ne_zero F c t'
     dsimp only at h
     rw [ht't] at h
-    refine h hDNe hWEval hDerivEvalNe (fun f => ?_) (by rw [hLossWeightEvalEqOne]; exact one_ne_zero)
+    refine h hDNe hWEval hW' (fun f => ?_) (by rw [hτ1]; exact one_ne_zero)
     rw [eval_map]
     exact hβ f
-  have hWitness := hℬ.values F c t' (isUnit_iff_ne_zero.2 hAuxDenominatorNe)
+  have hWitness := hℬ.values F c t' (isUnit_iff_ne_zero.2 hBD)
   dsimp only at hWitness
   rw [ht't] at hWitness
   simp only [show t' (.inr none) = ϑ from rfl] at hWitness
   obtain ⟨u, hu, -, hWitness⟩ := hWitness
   have hη : (𝒜.W.map (evaluationHom2 c t)).eval ϑ * u = 0 := by rw [hWEval, zero_mul]
-  have hChartDenominatorNe : evaluationHom2 c t 𝒜.D ≠ 0 := hDNe
+  have hAD : evaluationHom2 c t 𝒜.D ≠ 0 := hDNe
   have hRatioEq : ∀ f, evalCoeffPoly c t' 0 (ℬ.β f) / evaluationHom2 c t' ℬ.D = evalCoeffPoly c t ϑ (𝒜.β f) / evaluationHom2 c t 𝒜.D := by
     intro f
     obtain ⟨-, hUnique, -⟩ := hWitness f
-    have h := hUnique (evalCoeffPoly c t' 0 (ℬ.β f) / evaluationHom2 c t' ℬ.D) (mul_div_cancel₀ _ hAuxDenominatorNe)
-    rw [eq_div_iff hChartDenominatorNe, mul_comm, h, eval_map]
+    have h := hUnique (evalCoeffPoly c t' 0 (ℬ.β f) / evaluationHom2 c t' ℬ.D) (mul_div_cancel₀ _ hBD)
+    rw [eq_div_iff hAD, mul_comm, h, eval_map]
     rfl
-  have hValueCases : ∀ f (Z : Base 𝒜.W.natDegree M ζ → F), (∀ w, evaluationHom2 c t' ℬ.D * Z w = evalCoeffPoly c t' 0 (ℬ.z f w)) →
+  have key : ∀ f (Z : Base 𝒜.W.natDegree M ζ → F), (∀ w, evaluationHom2 c t' ℬ.D * Z w = evalCoeffPoly c t' 0 (ℬ.z f w)) →
       ∀ w, Z w = 0 ∨ Z w = 1 ∨ Z w = -1 ∨ ∃ i, Z w = evalCoeffPoly c t ϑ (𝒜.z f i) / evaluationHom2 c t 𝒜.D := by
     intro f Z hDataZ
     obtain ⟨hBetaUnit, -, hStrict⟩ := hWitness f
@@ -132,11 +132,11 @@ theorem auxiliary_chart_lifting : auxiliaryChartLiftingStatement := by
       by_cases hj : (j : ℕ) = 0
       · rw [hj, hasseDeriv_zero, LinearMap.id_apply, pow_zero, mul_one] at h
         refine Or.inr (Or.inr (Or.inr ⟨i, ?_⟩))
-        rw [eq_div_iff hChartDenominatorNe, mul_comm, h, eval_map]
+        rw [eq_div_iff hAD, mul_comm, h, eval_map]
         rfl
       · rw [zero_pow hj, mul_zero] at h
-        exact Or.inl ((mul_eq_zero.1 h).resolve_left hChartDenominatorNe)
-    · rw [show (fun j => Z (.inl j)) = _ from funext hinl, hLossWeightEvalEqOne, one_mul] at h4
+        exact Or.inl ((mul_eq_zero.1 h).resolve_left hAD)
+    · rw [show (fun j => Z (.inl j)) = _ from funext hinl, hτ1, one_mul] at h4
       exact Or.inr (Or.inl h4)
   have hDataZ : ∀ f w, evaluationHom2 c t' ℬ.D * (evalCoeffPoly c t' 0 (ℬ.z f w) / evaluationHom2 c t' ℬ.D) = evalCoeffPoly c t' 0 (ℬ.z f w) :=
     fun f w => by field_simp
@@ -145,18 +145,18 @@ theorem auxiliary_chart_lifting : auxiliaryChartLiftingStatement := by
     have hn : 0 ≤ StatementData.ht ϑ := div_nonneg (Height.zero_le_logHeight₁ ϑ) (Nat.cast_nonneg _)
     rw [h0]
     exact hn.trans hComparisonStep
-  refine hB F hd J c t' 0 a b hD hc hCoeffBound ?_ hZeroHeightBound hAuxDenominatorNe ?_ ?_ ?_ ?_ ?_
+  refine hB F hd J c t' 0 a b hD hc hCoeffBound ?_ hZeroHeightBound hBD ?_ ?_ ?_ ?_ ?_
   · rintro (l | _ | l)
     exacts [htJ _, hComparisonStep, htJ _]
   · rw [evalCoeffPoly, hℬ.trivial, eval₂_X]
   · intro f h0
     have h := hRatioEq f
     rw [h0, zero_div] at h
-    exact div_ne_zero (hβ f) hChartDenominatorNe h.symm
+    exact div_ne_zero (hβ f) hAD h.symm
   · intro w i
-    exact finite_place_le_one_of_cases w (hzf w) (hValueCases (b w) _ (hDataZ (b w)) i)
+    exact finite_place_le_one_of_cases w (hzf w) (key (b w) _ (hDataZ (b w)) i)
   · intro v i
-    exact infinite_place_le_one_of_cases v (hzi v) (hValueCases (a v) _ (hDataZ (a v)) i)
+    exact infinite_place_le_one_of_cases v (hzi v) (key (a v) _ (hDataZ (a v)) i)
   · rw [show (fun f => evalCoeffPoly c t' 0 (ℬ.β f) / evaluationHom2 c t' ℬ.D) = _ from funext hRatioEq]
     exact hδ
 
