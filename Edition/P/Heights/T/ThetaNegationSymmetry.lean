@@ -2,6 +2,9 @@
 Shows that negating a quarter-integer fraction gives another quarter-integer modulo
 integers and that theta values at negated arguments equal phase-twisted values at shifted
 characteristics. Derives a symmetric linear relation for negation.
+Plain archive names stay. Read neg2 as the negation formula for theta values.
+The name normalize_with_positions here builds the negation matrix. The same name
+in the dense addition module states a different result.
 -/
 
 import P.Heights.T.ThetaUniformizationAndHeightStatements
