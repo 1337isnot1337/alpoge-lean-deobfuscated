@@ -421,6 +421,17 @@ At every other $p$ each share is $0$, so the sum is $0\le1$ ([lines 30–33](../
 The exceptional primes, where the sum is not $1$, therefore divide the discriminant.
 They form a subset of the divisors of $|\mathrm{discr}\,L|$, a finite set since the discriminant is nonzero ([lines 34–40](../Edition/P/ZeroEstimates/F/FrobeniusSharesAndSplittingCounts.lean#L34-L40)).
 
+**The two counting facts behind the normalization.** Both are in [PrimeIdealsAndFrobeniusCounts](../Edition/P/ZeroEstimates/P/PrimeIdealsAndFrobeniusCounts.lean) (`P.M02247`). Write $g$ for the number of prime ideals of $\mathcal O_L$ above $p$.
+The set of these ideals is finite by Mathlib's `Algebra.QuasiFinite.finite_primesOver` ([`primesOver_finite2`](../Edition/P/ZeroEstimates/P/PrimeIdealsAndFrobeniusCounts.lean#L48-L49), `v700045`, `P.M02247 43–44`).
+[`card_primes_over_ne_zero`](../Edition/P/ZeroEstimates/P/PrimeIdealsAndFrobeniusCounts.lean#L104-L111) (`w138071`, `P.M02247 99–106`) needs only that $p$ is prime: $(p)$ is maximal in $\mathbb Z$ ([`span_nat_prime_is_maximal`](../Edition/P/ZeroEstimates/P/PrimeIdealsAndFrobeniusCounts.lean#L18-L20), `w376350`, `P.M02247 13–15`), so Mathlib supplies a prime of $\mathcal O_L$ above it, and a finite nonempty type has nonzero cardinality ([lines 106–111](../Edition/P/ZeroEstimates/P/PrimeIdealsAndFrobeniusCounts.lean#L106-L111)).
+[`card_primes_over_eq_sum_frob_counts`](../Edition/P/ZeroEstimates/P/PrimeIdealsAndFrobeniusCounts.lean#L87-L101) (`w454545`, `P.M02247 82–96`) states $g=\sum_{c\in G}\#\{\mathfrak P\mid p:\ c\text{ is an arithmetic Frobenius at }\mathfrak P\}$ for $p\nmid\operatorname{disc}L$.
+Every $\mathfrak P$ above $p$ has some Frobenius $f(\mathfrak P)$ ([`exists_arith_frob_at_prime_over`](../Edition/P/ZeroEstimates/P/PrimeIdealsAndFrobeniusCounts.lean#L51-L55), `w612083`, `P.M02247 46–50`), by Mathlib's `IsArithFrobAt.exists_of_isInvariant`, since the residue field $\mathcal O_L/\mathfrak P$ is finite ([`finite_quotient_of_prime_over`](../Edition/P/ZeroEstimates/P/PrimeIdealsAndFrobeniusCounts.lean#L37-L39), `w534850`, `P.M02247 32–34`).
+The proof chooses such an $f$ and splits the primes above $p$ into the fibres of $f$ with `Equiv.sigmaFiberEquiv` ([lines 93–96](../Edition/P/ZeroEstimates/P/PrimeIdealsAndFrobeniusCounts.lean#L93-L96)).
+The fibre over $c$ is the set counted by the $c$ term, because a prime above an unramified $p$ has only one Frobenius ([lines 97–101](../Edition/P/ZeroEstimates/P/PrimeIdealsAndFrobeniusCounts.lean#L97-L101)).
+That uniqueness is [`arith_frob_unique_of_not_dvd_discr`](../Edition/P/ZeroEstimates/P/PrimeIdealsAndFrobeniusCounts.lean#L57-L70) (`w449742`, `P.M02247 52–65`).
+Mathlib's `not_dvd_discr_iff_forall_liesOver` makes every prime above $p\nmid\operatorname{disc}L$ unramified, `AlgHom.IsArithFrobAt.eq_of_isUnramifiedAt` makes two Frobenius elements agree as maps of $\mathcal O_L$, and the faithful action of $G$ on $\mathcal O_L$ turns that into $\sigma=\tau$.
+So the discriminant hypothesis of `sum_frobeniusShare_eq_one` is used exactly here: without it a prime above $p$ could be counted under several $c$.
+
 Define $\theta_\gamma(\sigma)=\sum_k c_{\sigma k}\operatorname{ord}_{z_\gamma}(D_k)$.
 The bridge `v490586` in `P.M28572 16–19` identifies each $\operatorname{ord}_{z_\gamma}(F_i)$ with $\sum_{\sigma\in G}\theta_\gamma(\sigma)\chi_i(\sigma)$.
 Thus `P.M29129 134–147` computes
