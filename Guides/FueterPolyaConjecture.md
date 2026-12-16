@@ -549,7 +549,7 @@ and `L` supplies the exceptional polynomial for the cubic route.
 
 This translation verifies every cited line above directly from the recovered
 source, but the following inputs are used as black boxes at the cited call
-sites. Their own proofs were not inspected here, apart from the one component
+sites. Their own proofs were not inspected here, apart from the components
 traced next.
 
 One component is traced here. `w522608` (`05/P.M82312`, reading name
@@ -571,8 +571,46 @@ converted to the valuation bound by `O.valuation_le_one_iff`. The strict
 clause is vacuous. The first component of the conclusion converts back by
 the same equivalence to $Dz/z\in O$, which is `w306930` at $z$.
 
+The finiteness component is also traced here. `w039471` (`05/P.M85632`, reading name
+[`regular_forms_from_bombieri_lang`](../Edition/P/Arithmetic/R/RegularFormFinitenessViaBombieriLang.lean#L28-L88))
+has type `RegularFormsFromBombieriLang`
+([definition](../Edition/P/Arithmetic/R/RationalValueReductionStatements.lean#L16-L17)):
+for every bound function $G$, the imported Bombieri-Lang hypothesis for $G$
+implies the finiteness input `w902384`. The proof fixes the field, the record
+$P$, and $s$, $m$, $\varphi$ from that input. It packages the four elements
+$a = ![1, P.x, P.y, s]$ into a cone $V$ and identifies the function field of
+$V$ with $K$ by an equivalence $e$ sending the indeterminate values to
+$1, P.x, P.y, s$. Generation of $K$ by $P.x$, $P.y$, $s$ makes $e$ bijective
+and the indeterminate values generate $K$ over $\mathbb{Q}$. The two
+coordinates $t$ map under $e$ to $P.x$ and $P.y$, which form a transcendence
+basis. Next the proof chooses one large natural $g$ meeting three eventual
+conditions at once: $g$ is at least $V.M + m$, every indeterminate value is
+algebraic over $\mathbb{Q}(P.x, P.y)$ with the required size control, and
+every $\varphi_i$ satisfies the quotient size condition. The exceptional
+polynomial is the product, over all nonzero integer bivariate polynomials of
+bounded size at bound $G\,g$, of their conversions to rational bivariate
+polynomials. It is nonzero: a zero product would give one factor vanishing
+at $(P.x, P.y)$, the conversion lemma
+([`aeval_integer_to_binary_polynomial`](../Edition/P/Arithmetic/R/RegularFormFinitenessViaBombieriLang.lean#L18-L26))
+turns that into the integer polynomial itself vanishing there, and algebraic
+independence of $P.x$, $P.y$ then forces that polynomial to be zero. For a
+number field $F$, finiteness comes from a height bound. Northcott finiteness
+bounds the set of triples whose coordinates have logarithmic height at most
+$H_0 = G(g + [F:\mathbb{Q}])(1 + \log|\mathrm{discr}\,F|)[F:\mathbb{Q}]$.
+A triple $p$ satisfying the relations and avoiding the exceptional
+polynomial gives a point $x = (1, p)$ of $V$: the relations transfer through
+dehomogenization at the first coordinate. Applying the Bombieri-Lang
+hypothesis at $g$, the cone $V$, the coordinate choice picking out $P.x$ and
+$P.y$, and the pulled-back $\varphi_i$ gives two outcomes. In the first, some
+nonzero bounded integer polynomial vanishes at $(p_0, p_1)$. That polynomial
+is one factor of the exceptional product, so the product would vanish at
+$(p_0, p_1)$, against the assumption on $p$. In the second, a height
+inequality holds. Dividing by $[F:\mathbb{Q}]$ bounds the logarithmic height
+of each coordinate of $p$ by $H_0$. Every admissible triple therefore lies
+in the finite Northcott set, which is `w902384` for this $F$.
+
 - The remaining components inside the three supply proofs (`05/P.M48583:18–29`):
-  `w039471`, `w642079`, and the extracted components from
+  `w642079`, and the extracted components from
   `w439130.w340962`, `w439130.V.v651840`, and `w387988.w897473`.
 - The valuation conditions `w534333` and `P.w317210` at
   `05/P.M89084:37–40` and the exceptional-polynomial condition
