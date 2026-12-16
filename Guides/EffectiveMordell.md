@@ -206,6 +206,22 @@ name in namespace `EffectiveMordell3`, with different exponent bookkeeping, does
 discharged in one line in [`ShafarevichFinalCorollaries`](../Edition/P/Curves/S/ShafarevichFinalCorollaries.lean#L12-L16):
 `plane_genus_comparison := plane_genus_of_curve_comparison effective_height_results`.
 
+## From the plane equation to a one-variable function field
+
+[`function_field_of_plane_equation`](../Edition/P/Curves/P/PlaneGenusViaSmoothModels.lean#L22-L38)
+proves $\Omega$ is one-variable from the data clauses alone, by contradiction. If $y$ were not
+algebraic over $k⟮x⟯$, algebraic independence of $[x]$ (from transcendence of $x$) would promote
+via `option_iff_transcendental` to independence of $[x,y]$; then `algebraicIndependent_iff`
+applied to $G$ and $G(x,y)=0$ gives $G=0$, contradicting `ne : G ≠ 0` (supplied upstream from
+irreducibility). Finiteness is
+`adjoin.finiteDimensional` from integrality, and $k⟮x⟯⟮y⟯ = \top$ (by
+`adjoin_simple_adjoin_simple`, transported along `restrictScalars`) identifies $\Omega$ with
+$k⟮x⟯(y)$. The algebraically-closed-constants clause of
+[`IsFunctionField2`](../Edition/P/Curves/C/CurveFunctionFieldDictionary.lean#L18-L25) is proved
+inline: the minimal polynomial of an algebraic $a$ has degree one over the algebraically closed
+$k$, so `minpoly.mem_range_of_degree_eq_one` puts $a$ in the range of the algebra map
+([lines 43–45](../Edition/P/Curves/P/PlaneGenusViaSmoothModels.lean#L43-L45)).
+
 To inspect the genus comparison, locate [MIT source](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) part 4 using the [source inventory](../CONTRIBUTING.md#trace-the-mathematics).
 
 ```sh
