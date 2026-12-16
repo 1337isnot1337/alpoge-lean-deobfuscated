@@ -114,7 +114,7 @@ $$
 \log\bigl(N!\,(k!)^N\bigr)+Nk\,h_L\le Nr(1+r+h_L)\le4^r\,r\,(h_L+r).
 $$
 
-The three helpers in this step are proved as follows. The determinant bounds they call are used at their statements.
+The three helpers in this step are proved as follows. The determinant bounds they call, and the local suprema comparison behind the height bound, are traced after the factorial estimate.
 
 **The Cramer matrix.** `w895140` (`P.M25325 92–191`), reading [exists_cramer_matrix_of_wedge_line](../Edition/P/ExplicitBounds/S/SubspaceHeightFromCramerMinors.lean#L97-L196), collects every $J$ with $L_J\cdot\omega=0$ into a matrix $F$ whose rows are those $L_J$. The kernel of $F$ is the relation space by definition.
 
@@ -136,6 +136,24 @@ Two determinant bounds finish the estimate. At an archimedean place, the factori
 $\log\bigl(N!\,(k!\,e^{h_1 k})^N\bigr)\le4^r r(h_1+r)$ for $1\le k\le r$, $1\le N\le2^r$ and $h_1\ge0$. The bound $m!\le m^m$ gives $\log N!\le N\log N$ and $\log k!\le k\log k$. From $N\le2^r$ and $\log2<1$ comes $\log N\le r$. From $\log k\le k-1$ comes $\log k\le r$.
 
 Expanding the logarithm gives $\log N!+N(\log k!+kh_1)$. The inner bracket is at most $r^2+rh_1$. The total is therefore at most $Nr(1+r+h_1)$. Using $N\le2^r$ once and $1+r+h_1\le2^r(h_1+r)$ once more gives $4^r r(h_1+r)$. At $h_1=h_L$ the left side is $\log(N!(k!)^N)+Nkh_L$, so this is the closing estimate above with no step left over.
+
+**The factorial determinant bound.** The archimedean bound `det_le_factorial_weighted_bound` in `P.M46190`, reading [DeterminantBoundsForAbsoluteValues](../Edition/P/ExplicitBounds/D/DeterminantBoundsForAbsoluteValues.lean#L33-L62), expands the determinant over all permutations. The sign of a permutation has absolute value one, so each term contributes the product of its entry bounds.
+
+Each entry bound has the form $E\,\alpha_{\sigma(i)}\min(a_{\sigma(i)},b_i)$. The factors $E$ collect into $E^s$. The factors $\alpha_{\sigma(i)}$ reorder into $\prod_i\alpha_i$. The minimum factors are at most $\prod_i a_i$ and at most $\prod_j b_j$, so they are at most the smaller of the two products.
+
+Every one of the $s!$ terms therefore obeys the same bound. The triangle inequality adds them. That sum is where the factor $s!$ comes from. In the minor bound above, $E=1$ and the $a$ and $b$ weights are all $1$, which leaves $k!$ times the product of row suprema.
+
+**The ultrametric determinant bound.** The nonarchimedean bound `det_le_prod_row_bounds_ultrametric` in `P.M46190`, reading [DeterminantBoundsForAbsoluteValues](../Edition/P/ExplicitBounds/D/DeterminantBoundsForAbsoluteValues.lean#L64-L72), uses the same permutation expansion. The sign again drops out.
+
+Each term is at most $\prod_i\beta_{\sigma(i)}$, which reorders into $\prod_i\beta_i$. An ultrametric absolute value bounds a sum by its largest term, proved by induction on the index set in the same module. So the whole sum obeys the bound for one term. No factorial appears. In the minor bound, the row bounds $\beta_a$ are the suprema $\|(1,L_{J(a)})\|_w$, which gives the constant $1$.
+
+**From local suprema to height.** The comparison `w342778` (`P.M25325`, lines 40–75 in the guide's earlier citation), reading [height_bound_of_sup](../Edition/P/ExplicitBounds/S/SubspaceHeightFromCramerMinors.lean#L45-L80), turns local bounds into a height bound. Suppose the suprema of $x$ are at most $c$ times the suprema of a nonzero $X$ at archimedean places, and at most the suprema of $X$ at nonarchimedean places, with $c\ge1$.
+
+The zero case is separate, since heights are at least $1$. Otherwise the multiplicative height splits into an archimedean product and a nonarchimedean product. The archimedean factors each gain one $c$, and the total weight counts them, giving $c^{\mathrm{totalWeight}}$.
+
+The nonarchimedean product only decreases, using finite support of the suprema away from $1$. Multiplying the two parts gives the height of $x$ at most $c^{\mathrm{totalWeight}}$ times the height of $X$.
+
+Helpers below these three bounds, such as finite support of nonarchimedean suprema and the height splitting formulas, stay cited by statement.
 
 **A normal vector from signed minors.** Let $u_1,\dots,u_k$ be the chosen basis of $U$, with $k<r$. `w054260` (`P.M63654 96–184`) finds a $k$-set $I$ of coordinates with nonzero minor (lines 57–94) and picks $j\notin I$. Order $I\cup\{j\}$ as $e_0<\dots<e_k$ and set
 
