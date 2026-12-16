@@ -163,6 +163,97 @@ the auxiliary $R$ from step 3 is then rewritten by its logarithm and
 $W$ and the target inequality are unfolded, leaving a linear consequence
 (`P.M11458 224–234`).
 
+### The data package $\Delta$ and the closed exceptional union $Z_e$
+
+**What $\Delta$ records.** In the reading edition, and in `P.M92435 10–24`, a package is a structure with $q+1$ charts
+$U_0,\dots,U_q$, $s$ coordinates $t_{ij}$ on each chart, a subtuple $\tau$ of length $\dim V$, a scalar $\varphi$, one
+local equation per chart for each of $K,D,A$ (called $\kappa_i,h_i,a_i$), a positive integer $m$, and sections
+$\sigma_0,\dots,\sigma_{\dim V}$ of $mA$
+([`VojtaTowerData`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityFramework.lean#L16-L30)). The fields also
+assert that every chart is nonempty, that the atlas has size at most $g$, that $\varphi$ writes the canonical divisor
+as $\varphi\bigwedge d\tau_i$ and itself has a polynomial description of size at most $g$, that the three equations
+are chart equations of size at most $g$, and that the ratios $\sigma_{\ell+1}/\sigma_0$ are algebraically independent over $k$ with $m\le g$, each
+$\sigma_\ell$ of size at most $g$ over $\tau$. Thus a single integer $g$ bounds every degree and coefficient height used later.
+
+**One common $g$ exists.** The existence proof is `setup_exists` (`P.M11458 77–93`; [reading
+edition](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L83-L99)). It first obtains $m$ and $\sigma$
+from bigness of $A$, then an atlas for the three divisors $K,D,A$ indexed by `Fin 3`, and a coefficient $\varphi$ from
+canonicity. The dual-basis input assigns to every element $y$ of the function field a size $sz(y)$ and a nonzero
+integral polynomial relation expressing $y$ over $\tau$ at that size. Only finitely many elements occur in the `Sum.elim` range over the
+coordinates $t_{ij}$, the three families of chart equations $f_{e,i}$, and the sections $\sigma_\ell$; hence the set
+of their sizes is finite and has an upper bound $b$, while $\varphi$ is handled separately by its explicit $sz(\varphi)$ summand. The proof then chooses $g=q+s+m+sz(\varphi)+b$. For a
+coordinate, $sz(t_{ij})\le b\le g$; for $\varphi$ the term $sz(\varphi)$ is included explicitly; for an equation or a
+section the corresponding size is at most $b$ and $q+s+m+sz(\varphi)\ge0$. The helper `small` upgrades each individual
+relation from its own size to size $g$ by monotonicity in the size parameter. The atlas size inequality $q+s\le g$ and
+$m\le g$ are immediate from the definition of $g$. This part is conditional on the imported atlas, dual-basis,
+canonical-form and bigness inputs; inside `P.M11458` those inputs are hypotheses, and at the end they are supplied by
+the named reductions in lines 310–315 of the original file.
+
+**Bounded polynomials form a finite box.** By definition
+([`Bounded`](../Edition/Statements/VojtaConjecture.lean#L22-L26)), $H$ is bounded at level $e$ when $\deg H\le e$ and
+$\sum_{a\in\operatorname{supp}H}|H_a|\le2^e$. Monotonicity is immediate: if $e\le e'$ then $\deg H\le e\le e'$ and
+$2^e\le2^{e'}$ (`P.M11458 11–12`;
+[`bounded_mono2`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L17-L18)). Finiteness is the
+content of `P.M11458 14–38`
+([`bounded_polys_finite`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L20-L44)). Fix a monomial
+exponent $a$ in the support and a variable $i$. The exponent of $i$ is at most the $i$-th partial degree, hence at
+most the total degree, hence $<e+1$. Separately, if $a$ is in the support, $|H_a|$ is one nonnegative summand in the
+coefficient sum, so $|H_a|\le2^e$; if $a$ is not in the support the coefficient is $0$. Therefore every bounded
+polynomial is determined by finitely many integers: its coefficients indexed by exponent tuples in
+$\{0,\dots,e\}^{\sigma}$, each lying in the finite interval $[-2^e,2^e]$. The proof makes this an injection into a
+finite $\Pi$-box: if two bounded polynomials have the same coefficient function on that box, then at any exponent $a$,
+either $a$ lies in one support and the common value is read off from the box, or both coefficients are zero. A subset
+of a finite set is finite, so $\{H:\text{$H$ bounded at level $e$}\}$ is finite. In the application
+$\sigma=\mathrm{Fin}(\dim V)$ is finite, so no infinite-variable issue arises.
+
+**Definition and closedness of $Z_e$.** For a package $\Delta$,
+([`vojtaExceptionalSet`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityFramework.lean#L34-L36); `P.M92435 28–30`)
+$Z_e$ is the union of the supports of $K,D,A$, the points missing at least one chart, the points where $\sigma_0$ is
+not a unit, and the points where some nonzero $H$ bounded at level $e$ has $H(\tau)$ not a unit. Closedness is proved
+in `P.M11458 127–135`
+([`exceptionalSet_isClosed`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L133-L141)) by checking
+the pieces separately. Divisor supports are closed: off the support a local equation is a unit, and the unit locus of
+a fixed rational function is open, so the support is closed
+([`support_isClosed`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L71-L76)). The missing-chart
+locus is a finite union over $i$ of complements of the open charts. The locus where a fixed function is not a unit is
+the complement of an open set. Finally, the $H$-locus is a finite union, indexed by the finitely many nonzero bounded
+$H$, of complements of unit loci; the code uses finiteness exactly at this point, through `isClosed_biUnion`. A finite
+union of closed sets is closed.
+
+**Why $Z_e$ is proper.** The proof that $Z_e\ne X$ is `P.M11458 137–149`
+([`exceptionalSet_ne_univ`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L143-L155)). Suppose
+$Z_e=X$. Then the generic point lies in $Z_e$, and every piece of the union must be contradicted there. At the generic
+point every nonzero rational function is a unit, because it is regular and its inverse is regular at the generic point
+([`generic_point_isUnit`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L78-L79)). Hence the
+generic point is in no divisor support: membership in a support is exactly failure of the local equation to be a unit,
+while the relevant chart equations are nonzero by definition of a divisor. It lies in every nonempty chart, because a
+nonempty open contains the generic point; nonempty is part of $\Delta$. It also sees $\sigma_0$ as a unit, since
+bigness records $\sigma_0\ne0$. The remaining case is the genuinely arithmetic one. If some nonzero bounded $H$ had
+$H(\tau)$ not a unit at the generic point, then in fact $H(\tau)=0$ in the function field, for a nonunit at the
+generic point must be zero. Mapping coefficients $\mathbb Z\to\mathbb Q$ preserves this vanishing, and algebraic
+independence of $\tau$ over $\mathbb Q$ then forces the mapped polynomial over $\mathbb Q$ to be zero. Injectivity of
+$\mathbb Z\to\mathbb Q$ gives $H=0$, contrary to the choice of $H$. Thus no piece contains the generic point, so $Z_e$
+is a proper closed subset. Properness is therefore reduced to algebraic independence of the chosen $\tau$; it is not
+an extra analytic assumption.
+
+**Monotonicity in $e$.** If $e\le e'$ then $Z_e\subseteq Z_{e'}$ (`P.M11458 151–153`;
+[`mono`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L157-L159)). All pieces except the $H$-piece
+are independent of $e$. For that piece, boundedness at level $e$ implies boundedness at level $e'$ by `bounded_mono2`,
+so the same $H$ witnesses membership in $Z_{e'}$. Consequently avoiding $Z_{\max(G(g),B)}$ implies avoiding both
+$Z_{G(g)}$ and $Z_B$, which is used repeatedly below.
+
+**What avoiding $Z_e$ gives for a point.** The lemma `off_exceptional_props` (`P.M11458 155–163`; [reading
+edition](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L161-L169)) extracts, for
+$P_{\mathrm{pt}}\notin Z_e$, membership in every chart, disjointness from the three supports, $\sigma_0$ a unit at
+$P_{\mathrm{pt}}$, and absence of a bounded relation for the evaluated coordinates at every level $e'\le e$. The last
+clause is the bridge from scheme theory to the exceptional alternative in the height bounds: if $H$ were a nonzero
+polynomial bounded at level $e'$ with $H(P(\tau))=0$, then polynomial evaluation commutes with the point evaluation
+(regularity of the $\tau_i$ at a point of a chart is propagated by induction on $H$ in
+[`regular_aeval_value`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L49-L64)), so $H(\tau)$ would
+evaluate to $0$ at $P$. A unit cannot evaluate to $0$, so $H(\tau)$ cannot be a unit at $P_{\mathrm{pt}}$; enlarging
+$H$ from level $e'$ to level $e$ by monotonicity then puts $P_{\mathrm{pt}}$ in the $H$-piece of $Z_e$, contradiction.
+Hence outside $Z_e$ neither exceptional alternative at level $\le e$ can occur.
+
 Use parts 7 and 8 of the [source archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) and the [inventory command](../CONTRIBUTING.md#trace-the-mathematics).
 
 ```sh
