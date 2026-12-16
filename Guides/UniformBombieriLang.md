@@ -99,8 +99,10 @@ The final `bound` lemma of P.M68881 proves $C(g)\le\operatorname{ackIterate}(19,
 - [Logarithmic residues and descent](UniformBombieriLang/LogResidues.md). Where do the other valuation places and the ramification weights enter?
 - [Generators of bounded degree](UniformBombieriLang/BoundedGenerators.md). How do coefficient replacement, logarithmic derivatives and trace estimates control the degree?
 - [Determinant ratios and graded spans](UniformBombieriLang/DeterminantRatios.md). How does Frobenius extraction reduce the degree of a witness?
-- [Taylor vanishing and intermediate fields](UniformBombieriLang/IntermediateFields.md). Which derivations have to act by scalars, and why does that matter for the field extension?
-- [Order of vanishing and the box estimate](UniformBombieriLang/OrderOfVanishing.md). How do high-order series produce a large family over an intermediate field?
+- [Taylor vanishing and intermediate fields](UniformBombieriLang/IntermediateFields.md). How does a high order of vanishing produce an intermediate field?
+- [Scalar derivations and determinant ratios](UniformBombieriLang/ScalarDerivations.md). Which derivations have to act by scalars, and why does that matter for the field extension?
+- [Order of vanishing and the box estimate](UniformBombieriLang/OrderOfVanishing.md). What connects the order of the Taylor expansion with the size of a box?
+- [Weighted coefficients and high-order series](UniformBombieriLang/HighOrderSeries.md). How do high-order series produce a large family over an intermediate field?
 - [Section bounds and generic fibre powers](UniformBombieriLang/FibrePowers.md). How does the proof pass from local charts to relations among independent copies?
 - [Trace and relations between fibres](UniformBombieriLang/FibreRelations.md). Which coefficient bounds allow polynomial relations to pass from one fibre to another?
 - [The lattice obstruction and the recursive cut](UniformBombieriLang/RecursiveCut.md). How does a relation on a fibre power separate one point?

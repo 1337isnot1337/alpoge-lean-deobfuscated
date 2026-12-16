@@ -1316,6 +1316,6 @@ See the [reading factorization and relation proof](../../Edition/P/UniformPoints
 
 ---
 
-Previous · [Order of vanishing and the box estimate](OrderOfVanishing.md)
+Previous · [Weighted coefficients and high-order series](HighOrderSeries.md)
 
 Next · [Trace and relations between fibres](FibreRelations.md)
