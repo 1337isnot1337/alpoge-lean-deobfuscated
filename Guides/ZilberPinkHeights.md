@@ -364,6 +364,12 @@ For each equation $P$, the coefficient of $T^n$ in $P(Tx)$ is the degree-$n$ hom
 The input is definability of the cone at scale $N$. To apply the general [`LatticeIndexBound`](../Edition/P/SpecialPoints/Q/QuantitativeAlgebraAndDefinabilityStatements.lean#L73-L76) (`P.M24435 68–71`), the proof adds a unit parameter, so the fiber at $()$ is just the original cone. The complex dimension of the coordinate space is $r$ by the index equivalence $\mathrm{Fin}(r)\simeq\mathrm{Fin}(r)\times\mathrm{Unit}$ ([`complex_dimension_pi_eq_card`](../Edition/P/SpecialPoints/P/ProjectiveConeZeroLoci.lean#L57-L57), `P.M20114 51–51`). The proof uses $r\le N$ for the dimension bounds and lifts definability to scale $A(2,N)$ after pulling back along the second projection.
 It takes the coefficient-bounded branch of the general bound, not the degree-only branch: the unit parameter has no coordinates to bound. This gives the generator scale $A(9,A(2,N))=A(11,N)$. The general bound is used here by statement.
 
+**A minimal prime gives an irreducible locus.** In [`zero_locus_of_minimal_prime`](../Edition/P/SpecialPoints/P/ProjectiveConeZeroLoci.lean#L66-L88) (`P.M20114 60–82`), take a minimal prime $p$ over $I(Z)$ whose locus $V_X(p)$ is nonempty. Suppose $V_X(p)$ is covered by two closed loci, neither of which contains it. Represent those loci by polynomial families and pick an equation from each that is not in $p$, say $f$ and $g$. Such an equation exists because a family contained in $p$ would cut out a locus containing $V_X(p)$.
+
+Let $J$ be the intersection of the other minimal primes over $I(Z)$; there are finitely many by Noetherianity. The proof puts $(fg)\cap J$ inside $I(Z)$, hence inside $p$. Indeed, each $y\in Z$ has a prime ray ideal $I(\{y\})$ containing $I(Z)$, so it contains some minimal prime $q$ over $I(Z)$. If $q=p$, the point $y$ belongs to $V_X(p)$ and the cover forces $fg$ to vanish on its ray. If $q\ne p$, then $J\subseteq q$, so every member of $J$ vanishes on that ray. Either way, all members of $(fg)\cap J$ vanish there.
+
+Since $p$ is prime, $(fg)\subseteq p$ or $J\subseteq p$. The first would put $f$ or $g$ in $p$. In the second, primality applied to the finite intersection puts another minimal prime $q$ inside $p$, contradicting minimality. Thus one of the two closed loci already contains $V_X(p)$, which is the irreducibility condition used here.
+
 ## The public boundary: one closed analytic input, three specializations
 
 The public statement takes no analytic hypothesis. That hypothesis is discharged
