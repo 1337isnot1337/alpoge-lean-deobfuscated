@@ -128,13 +128,43 @@ all $q\in\mathcal Q$ between $x^A$ and $x^B$, all $c$ and every finite set $S$ o
 The order matters. The error constant may depend on $B$ but must work uniformly in $q,c,S$.
 A separate input `w924064` in `P.M18924:23` supplies `w812585` (`P.M29208 23–25`). It is [`isLogDenseModuli_splitPrimes`](../Edition/P/ZeroEstimates/S/SplitPrimesLogDensityAndDyadicBound.lean#L29-L105). For $0<A$ it produces $B$ so that $\sum_{x^A\le q\le x^B,\,q\in\mathcal Q}1/q\ge1$ for all large $x$.
 
-Write $\Phi(\varepsilon)=\sum_{q\in\mathcal Q}q^{-(1+\varepsilon)}$ and $n=[L:\mathbb Q]$. Two inputs are cited by statement.
+Write $\Phi(\varepsilon)=\sum_{q\in\mathcal Q}q^{-(1+\varepsilon)}$ and $n=[L:\mathbb Q]$. Two inputs are used, and both are traced after this argument.
 
 The [first](../Edition/P/ZeroEstimates/S/SplitPrimeDirichletAsymptotics.lean#L112-L114) gives $|n\Phi(\varepsilon)-\log(1/\varepsilon)|\le K$ for small $\varepsilon>0$. The [second](../Edition/P/ZeroEstimates/L/LogWeightedPrimeSeriesNearOne.lean#L58-L59) bounds $\sum_p(\log p)p^{-(1+\varepsilon)}\le C/\varepsilon$.
 
 Set $M=e^{3n+2\max(K,0)}$, $a=1/(MeCA)$ and $B=C/a+1$. At $\varepsilon=a/\log x$, the first input applied at $\varepsilon$ and $M\varepsilon$ gives $\Phi(\varepsilon)-\Phi(M\varepsilon)\ge3$, because $\log M-2K\ge 3n$.
 
 A [pointwise bound](../Edition/P/ZeroEstimates/S/SplitPrimeReciprocalWindow.lean#L27-L31) bounds that difference from above by the window sum over $x^A\le q\le x^B$ and two tails. Write $S(t)=\sum_p (\log p)p^{-(1+t)}$. The first tail is bounded by $M\varepsilon e S(1/(A\log x))\le M a e C A=1$. The second is bounded by $S(\varepsilon)/(B\log x)\le C/(aB)\le1$. The window sum is therefore at least $1$.
+
+**Where the two inputs come from.** Both are proved from the pole at $s=1$, of $\zeta_L$ for the first and of $\zeta$ for the second.
+
+1. **The prime-norm series.** [`split_prime_dirichlet_log_bound`](../Edition/P/ZeroEstimates/S/SplitPrimeDirichletAsymptotics.lean#L112-L188) (`w225785`, `P.M77887 106–182`) starts from
+   [`dedekindZeta_eq_exp_prime_sum`](../Edition/P/ZeroEstimates/D/DedekindZetaExponentialPrimeExpansion.lean#L21-L24) (`w191062`, `P.M48857 15–18`), used here by statement:
+   $\zeta_L(w)=\exp\bigl(\sum_pN_p\,p^{-w}+h(w)\bigr)$ for $\operatorname{Re}w>1$, where $N_p$ counts the prime ideals of norm $p$ and $h$ is differentiable on $\operatorname{Re}w>1/2$. At $w=1+\varepsilon$, taking norms and
+   logarithms gives $\log\|\zeta_L(1+\varepsilon)\|=S(\varepsilon)+\operatorname{Re}h(1+\varepsilon)$ with $S(\varepsilon)=\sum_pN_p\,p^{-(1+\varepsilon)}$
+   ([`P.M77887 143–147`](../Edition/P/ZeroEstimates/S/SplitPrimeDirichletAsymptotics.lean#L149-L153)).
+2. **Split and ramified primes.** For $p\nmid\operatorname{disc}L$, [`primesOfNormCount_galois`](../Edition/P/ZeroEstimates/F/FrobeniusSharesAndSplittingCounts.lean#L73-L74) (`w001740`, `P.M48539 67–68`, used by statement) gives $N_p=n$ when $p$ splits
+   completely and $N_p=0$ otherwise. A prime dividing the discriminant is never in $\mathcal Q$, since its Frobenius share is $0$
+   ([`P.M77887 21–23`](../Edition/P/ZeroEstimates/S/SplitPrimeDirichletAsymptotics.lean#L27-L29)). So $S(\varepsilon)=n\Phi(\varepsilon)+\sum_{p\mid\operatorname{disc}L}N_p\,p^{-(1+\varepsilon)}$
+   ([`P.M77887 66–78`](../Edition/P/ZeroEstimates/S/SplitPrimeDirichletAsymptotics.lean#L72-L84), [`96–104`](../Edition/P/ZeroEstimates/S/SplitPrimeDirichletAsymptotics.lean#L102-L110)), and the finite sum lies between $0$ and
+   $K'=\sum_{p\mid\operatorname{disc}L}N_p$ because $p^{-(1+\varepsilon)}\le1$ ([`P.M77887 84–94`](../Edition/P/ZeroEstimates/S/SplitPrimeDirichletAsymptotics.lean#L90-L100)).
+3. **The residue fixes $K$.** Mathlib's `tendsto_sub_one_mul_dedekindZeta_nhdsGT` says $(s-1)\zeta_L(s)$ tends to the residue $\rho\ne0$ as $s\to1^+$, so for small $\varepsilon$ the number
+   $\log\varepsilon+\log\|\zeta_L(1+\varepsilon)\|$ is within $1$ of $\log\|\rho\|$. Continuity of $h$ at $1$ gives $|\operatorname{Re}h(1+\varepsilon)|\le\|h(1)\|+1$
+   ([`P.M77887 130–134`](../Edition/P/ZeroEstimates/S/SplitPrimeDirichletAsymptotics.lean#L136-L140), [`151–158`](../Edition/P/ZeroEstimates/S/SplitPrimeDirichletAsymptotics.lean#L157-L164)). Since
+   $n\Phi(\varepsilon)-\log(1/\varepsilon)=\bigl(\log\varepsilon+\log\|\zeta_L(1+\varepsilon)\|\bigr)-\operatorname{Re}h(1+\varepsilon)-\sum_{p\mid\operatorname{disc}L}N_p\,p^{-(1+\varepsilon)}$, the triangle inequality gives
+   $K=(|\log\|\rho\||+1)+(\|h(1)\|+1)+K'$ ([`P.M77887 168–182`](../Edition/P/ZeroEstimates/S/SplitPrimeDirichletAsymptotics.lean#L174-L188)).
+4. **Prime powers are harmless.** [`prime_log_series_eq_neg_zeta_log_deriv_sub_analytic`](../Edition/P/ZeroEstimates/P/PrimeLogSeriesAndZetaDerivative.lean#L111-L123) (`w565709`, `P.M69285 106–118`) writes
+   $\sum_p(\log p)p^{-w}=-\zeta'(w)/\zeta(w)-h(w)$ for $\operatorname{Re}w>1$, using Mathlib's `LSeries_vonMangoldt_eq_deriv_riemannZeta_div`. Here $h$ is the $L$-series of `higherPrimePowerWeight`
+   $=\Lambda-\log p\cdot\mathbf 1_{\text{prime}}$, which is $\log p$ at $p^{k+2}$ and $0$ elsewhere ([`P.M69285 42–61`](../Edition/P/ZeroEstimates/P/PrimeLogSeriesAndZetaDerivative.lean#L47-L66)).
+   It is analytic on $\operatorname{Re}w>1/2$ because [`lseries_summable_higher_prime_powers`](../Edition/P/ZeroEstimates/P/PrimeLogSeriesAndZetaDerivative.lean#L68-L109) (`w919019`, `P.M69285 63–104`) bounds the term at
+   $p^{k+2}$ and real $y>1/2$ by $\bigl(\log p/p^{2y}\bigr)\cdot(2^{-y})^k$, a product of the prime series at $2y>1$ and a geometric series.
+5. **The pole of $-\zeta'/\zeta$.** [`neg_zeta_log_deriv_pole_at_one`](../Edition/P/ZeroEstimates/P/PrimeLogSeriesAndZetaDerivative.lean#L132-L169) (`w827226`, `P.M69285 127–164`) sets $Z(w)=(w-1)\zeta(w)$ with $Z(1)=1$. It is
+   continuous at $1$ by `riemannZeta_residue_one` and differentiable on a punctured neighbourhood, hence analytic at $1$, and $Z(1)\ne0$. Differentiating $(w-1)\zeta(w)$ gives
+   $-\zeta'/\zeta=1/(w-1)+R$ near $1$ with $R=-Z'/Z$ analytic at $1$.
+6. **The bound $C/\varepsilon$.** [`prime_sum_eventually_le_const_div`](../Edition/P/ZeroEstimates/L/LogWeightedPrimeSeriesNearOne.lean#L58-L103) (`w748093`, `P.M97400 53–98`) puts $K=\|R(1)-h(1)\|+1$. For small $\varepsilon\in(0,1)$, steps 4 and 5
+   give $\sum_p(\log p)p^{-(1+\varepsilon)}=1/\varepsilon+R(1+\varepsilon)-h(1+\varepsilon)$ in $\mathbb C$, and continuity of $R-h$ at $1$ bounds the last two terms by $K$
+   ([`P.M97400 84–86`](../Edition/P/ZeroEstimates/L/LogWeightedPrimeSeriesNearOne.lean#L89-L91)). So the sum is at most $1/\varepsilon+K\le(1+K)/\varepsilon$, which is the second input with $C=1+K$
+   ([`P.M97400 89–98`](../Edition/P/ZeroEstimates/L/LogWeightedPrimeSeriesNearOne.lean#L94-L103)).
 
 ### How the cutoff disappears
 
