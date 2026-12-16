@@ -431,6 +431,286 @@ Both $u/g$ and $v/g$ belong to $S$ since $g\ne0$. The identity also holds when $
 
 The conclusion keeps the original transcendence basis $z$ for the duality condition on the derivations. The new independent ratios may differ from those coordinates. This is exactly the tuple of regular elements used in P.M29257. The proof uses the ratio-generation theorem and the two earlier inputs rather than deriving the generation bound anew.
 
+### Why sections of a sufficiently large degree generate the field
+
+The bound on the degree of a basis witness must be followed by a separate generation argument.
+Here we trace that argument, w026154 in [P.M61470 121–121](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61470.lean#L121-L121), proved by w323042 in [P.M09405 84–103](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09405.lean#L84-L103).
+The proof of w323042 takes six inputs. These are lim, rel, w681056, w846000, w605964 and w015025 in P.M09405 line 84.
+Its central step proves spanning over a rational function subfield.
+The proof uses the finite reduction submodule input and the change of the derivation frame.
+Write $n$ for the cardinality of the derivation index set, $k$ for the base field and $K$ for the function field.
+In this step $k$ is a finitely generated extension of the algebraic-number field $\overline{\mathbb Q}$.
+The notation $H_z(O)$ denotes the source's multiplicative valuation height of the tuple $z$, including one.
+For a degree $j$, let $R_j$ denote the space w608293 of weighted sections for the fixed derivations $D$ and weight function $\mu$.
+The large-degree theorem assumes all weights positive and a witness at a positive degree $l$:
+$$
+y\text{ is a transcendence basis over }k,\qquad
+g\ne0,\qquad g,\ gy_i\in R_l.
+$$
+Its conclusion is generation by ratios of members of $R_m$ for every
+$m\ge(n+2)(l+1)^2$.
+In particular it requires neither that $K=k(y)$ nor that $y$ be the original duality basis of $D$.
+
+#### The product rules for the controlled section spaces
+
+Use $A_D(j,\gamma,x)$ as shorthand for the predicate w141995 with the fixed weight $\mu$ and value-group factor $\gamma(O)$.
+This means that at each relative discrete valuation ring and each uniformizer, the twisted element $x\pi^{j-\lceil j/\mu(O)\rceil}$ satisfies the local determinant bound of degree $j$ with factor $\gamma(O)$.
+The notation records the factor separately from the natural-number weight function.
+The scalar multiplication lemma w124429 in [P.M00395 10–11](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M00395.lean#L10-L11) permits multiplication by an element $a$ provided $v_O(a)\gamma(O)\le\gamma'(O)$ at every relevant valuation.
+The uniformizer twist is unaffected by this multiplication.
+The lemma w586492 (line 13) establishes $A_D(0,1,1)$ by the degree-zero local condition.
+This supplies the multiplicative unit at degree zero.
+
+Given a family $g a$ with factor one at degree $j$ for $a\in\{1,y_i\}$, the lemma low (lines 15–19) produces
+$$
+A_D(j,H_y^{-1},g).
+$$
+For each valuation choose an element $\beta$ of that finite family of coordinates together with one, with $v_O(\beta)=H_y(O)$ and $\beta\ne0$.
+Apply the local bound to $g\beta$.
+Multiplication by $\beta^{-1}$ changes the value-group factor from one to $H_y(O)^{-1}$.
+After cancellation, the controlled element is precisely the twisted version of $g$.
+The choice of $\beta$ is made locally and does not change the common element $g$.
+
+The product lemma w242624, [P.M00395 24–30](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M00395.lean#L24-L30), is the product clause of the control-assignment theorem.
+From $A_D(j,\gamma,x)$ and $A_D(j',\gamma',x')$ it gives
+$A_D(j+j',\gamma\gamma',xx')$.
+The power lemma w425095 applies this repeatedly:
+$$
+A_D(j,\gamma,x)\Longrightarrow A_D(jr,\gamma^r,x^r).
+$$
+At exponent zero this uses w586492, and at the successor step it uses the product rule with the previous power.
+Both the degree and the value-group factor have their exact stated changes.
+The section-properties input identifies membership of $R_j$ with $A_D(j,1,-)$.
+The product argument in [P.M88647 9–13](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M88647.lean#L9-L13) proves
+$$
+R_a R_b\subseteq R_{a+b}.
+$$
+Check products of individual members, then use the span characterization of the submodule product.
+Separately, $1\in R_0$ follows from the degree-zero section in [P.M00395 line 13](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M00395.lean#L13) and the membership argument in P.M09405 line 94.
+This supplies the graded multiplication used in the ratio argument below.
+It does not assert that a positive-degree section space is itself closed under multiplication.
+
+#### The finite reduction submodule spans over the coordinate field
+
+The spanning step [P.M09405 12–43](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09405.lean#L12-L43) starts with a derivation frame dual to a transcendence basis $z$ and a nonzero element $g$ satisfying
+$$
+A_D(j,H_z^{-(n+1)},g^{n+1}).
+$$
+The aim is that the $k(z)$-linear span of all factor-one controlled elements of degree $j+1$ is $K$.
+For the proof set $E=k(z)$ and $\omega=g^{n+1}$.
+Choose a finite transcendence basis $t$ of $k$ over $\overline{\mathbb Q}$, indexed by $\tau$.
+The combined tuple $Z$ indexed by $\tau\sqcup\sigma$ in $E$ is a transcendence basis over $\overline{\mathbb Q}$.
+Its left coordinates are the images of $t$ and its right coordinates map to $z$ in $K$.
+The finitely generated extension predicates for $E$ and $K$ over $\overline{\mathbb Q}$ follow by the tower property.
+The source obtains the required reduction-model instances for these two fields.
+It chooses dual derivations $D_0$ on $E$ and $D_1$ on $K$ for the combined basis.
+The restriction of the comparison of derivation frames along the right index embedding gives a local equivalence of bounds for $D$ over $k$ and $D_1$ over $\overline{\mathbb Q}$.
+For the left coordinates the comparison uses membership in the image of $k$; the right coordinates are exactly the selected $z$.
+Only the second, local-equivalence part of the comparison input rel is used here.
+
+Because $K/E$ is algebraic and finitely generated, choose a finite $E$-basis $(b_i)$ of $K$.
+The input w681056 for this algebraic tuple supplies $d\ne0$ and an exponent $L$ such that
+$$
+v_O(d)H_b(O)\le H_z(O)^L
+$$
+at every valuation subring containing the image of $k$.
+The scaled basis $(d b_i)$ still spans $K$ over $E$ because multiplication by $d$ is an invertible $E$-linear map.
+Set $s=L+1>0$.
+The finite submodule $G$ over $\overline{\mathbb Q}$ is the span of the family
+$$
+\omega^s\prod_{i\in\tau\sqcup\sigma}Z_i^{\alpha_i}\,u,
+\qquad 0\le\alpha_i\le s,\quad u\in\{1\}\cup\{d b_i\}.
+$$
+The displayed $Z_i$ are mapped into $K$ when forming this expression.
+The other finite submodule, denoted here by $J$, is the span of the singleton $\omega$.
+Finite generation of $G$ follows from the finite exponent box and finite basis index set.
+Finite generation of $J$ follows from its single generator.
+
+The reduction-model existence theorem supplies a valuation family and its reduction compatibility.
+Apply the input lim to $G,J$ with exponent parameters $s,1$ and frame $D_1$.
+It returns a finitely generated submodule $M$ over $\overline{\mathbb Q}$.
+Its reduction property is w767388 with index set $\{1\}$ and companion submodule $J$.
+Its local lifting conclusion is used later to bound each element of $M$ at degree $j+1$.
+First, the lemma w018907 shows that $\operatorname{span}_E M=K$.
+This is a statement about $E$-linear span, not about the field generated by $M$ alone.
+
+The proof of w018907 in [P.M38057 22–62](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M38057.lean#L22-L62) explains the role of the exponent box.
+In the general statement the scaled basis is a finite family $\eta_i$ spanning $K$ over $E$.
+The element $\omega$ is nonzero and belongs to the companion submodule.
+The initial submodule contains $\omega^s Z^\alpha$ and $\omega^s Z^\alpha\eta_i$ for all $\alpha_i\le s$.
+A prime $p\equiv1\bmod s$ can be selected from a frequently occurring set of primes on which the finitely many reduction requirements hold eventually.
+Those requirements include compatible reductions of both fields, the spanning family, the two derivation frames, and the finite submodules.
+They also include integrality of the specified elements and nonvanishing of the reduction of $\omega$.
+The positive integer $s$ is essential in the prime-congruence step.
+Since $p\ge2$, writing $p-1$ as a multiple of $s$ yields $p=s(q+1)+1$ for some natural number $q$.
+
+The two reduced derivation frames give Cartier operators on the two residue fields through the input w023119.
+In the spanning criterion w395834 ([P.M00686 26–28](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M00686.lean#L26-L28)), the reduced coordinate monomials with each exponent below $p$ span the smaller residue field over its $p$-th powers.
+On the larger residue field the additive operator satisfies $C(a^p b)=aC(b)$ and takes some element to $1$. These are the inputs used in P.M38057 lines 42–46.
+The image of the original spanning family still spans the larger residue field, by the chosen span-compatibility condition.
+Indeed, reducing the original equality of the span with top gives the full residue span, using surjectivity of the residue map.
+The monomial compatibility lemma w960845, [P.M38057 16–20](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M38057.lean#L16-L20), rewrites reductions of integral products as products of reductions.
+It does so using the residue homomorphism on elements with their valuation-ring membership proofs.
+Thus the reduction of $G$ contains
+$\overline\omega^s\overline Z^\alpha$ and
+$\overline\omega^s\overline Z^\alpha\overline\eta_i$.
+The product-span lemma w883369 uses $q+1$ factors of those box elements to reach the exponents bounded by $p-1=s(q+1)$.
+The additional companion factor is the reduction of $\omega$ from $J$.
+The reduction property of $M$ applies to the Cartier image of that product.
+The common nonzero factor in the Cartier spanning criterion is
+$$
+(\overline\omega^s)^{q+1}\overline\omega .
+$$
+Its nonvanishing follows from the chosen good reduction of $\omega$.
+The two residue-field embeddings agree on reduced coordinates; the final product identity in lines 59–61 rewrites the monomials with these embeddings.
+Hence the Cartier images required for the spanning criterion are in the residue span of $M$.
+The resulting full residue-span inclusion is transferred back using the span-comparison implication w105579.2.2 chosen at the same prime.
+This proves $\operatorname{span}_E M=K$.
+The proof uses the reduction-model and Cartier spanning inputs, rather than an arbitrary reduction of a characteristic-zero linear dependence.
+
+#### The two valuation branches for the lifted submodule
+
+It remains to verify that every $x\in M$ is a factor-one controlled element at degree $j+1$.
+This is [P.M09405 44–82](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09405.lean#L44-L82).
+Fix a relative discrete valuation ring $O$ of $K$ over $k$ and a uniformizer $\pi$.
+The same ring is relative over $\overline{\mathbb Q}$ by restriction of scalars.
+Write $H=H_z(O)\ge1$ and
+$$
+e=j+1-\lceil(j+1)/\mu(O)\rceil,\qquad
+\beta=(\pi^e)^{-1}.
+$$
+The uniformizer is nonzero, so $\beta\ne0$.
+The ceiling-division lemmas w419307 and w799273 give
+$j-\lceil j/\mu(O)\rceil\le e$,
+including the source's natural-number division convention.
+Since $0<v_O(\pi)<1$, the inverse of the old twist has valuation at most $v_O(\beta)$.
+Starting with the hypothesized control of $\omega$, transfer to the $D_1$ frame and multiply by the inverse of the old twist.
+The result is a local determinant bound for $\omega$ itself of degree $j$, with factor $v_O(\beta)H^{-(n+1)}$.
+Taking its $s$th power gives a bound for $\omega^s$ of degree $sj$ with factor $v_O(\beta)^s H^{-(n+1)s}$.
+
+Now estimate each generator of $G$.
+The $\tau$-coordinates of $Z$ come from $k$ and have valuation at most one.
+Each of the $n$ remaining coordinates has valuation at most $H$, with exponent at most $s$.
+The option factor $u=1$ has valuation one, bounded by $H^L$.
+For $u=d b_i$ the uniform algebraic-tuple estimate also gives valuation at most $H^L$.
+Consequently the factor remaining after multiplication is at most
+$$
+v_O(\beta)^s H^{-(n+1)s}H^{ns}H^L
+=v_O(\beta)^s H^{-1}.
+$$
+Here the equality of exponents uses $s=L+1$.
+Closure under the $\overline{\mathbb Q}$-submodule operations extends this estimate to all of $G$, as in lines 58–69.
+The local lifting part of lim requires one of two alternatives.
+If $H>1$, this factor is strictly below $v_O(\beta)^s$.
+Positivity of $v_O(\beta)$ justifies the strict inequality after multiplication.
+It is exactly the first alternative of the lifting theorem, with degree parameter $j$.
+
+If $H=1$, the strict estimate cannot be used.
+The bound for $G$ now gives the non-strict threshold $v_O(\beta)^s$.
+The second alternative also requires a bound for the companion submodule $J$ at degree $j+1$ with factor $v_O(\beta)$, because its exponent parameter is one.
+All coordinates of $z$ lie in $O$ when $H=1$.
+The determinant of $D_i(z_j)$ is one by duality.
+The tuple $z$ therefore witnesses the degree-one local bound for the element one, with factor one.
+Transfer it to the $D_1$ frame.
+Multiply the degree-$j$ bound for $\omega$ by this degree-one bound.
+With $H=1$, the inverse-height factor disappears and the resulting bound has degree $j+1$ and factor $v_O(\beta)$.
+Closure under the submodule operations extends it from $\omega$ to $J$.
+This supplies exactly the second alternative of lim.
+In either case, the local lifting conclusion gives the degree-$(j+1)$ determinant bound for $x$ with factor $v_O(\beta)$ in the $D_1$ frame.
+Multiplication by $\pi^e$ cancels that factor, since $\beta\pi^e=1$.
+Transfer back to the original derivation frame to obtain $A_D(j+1,1,x)$.
+Since $O,\pi$ were arbitrary, every member of $M$ satisfies the desired predicate.
+Combining this inclusion with the full $E$-span of $M$ proves the spanning theorem w285444.
+
+#### Change the dual basis to the witness basis
+
+The witness of large-degree generation need not use the basis $z$ dual to $D$.
+The source obtains a new frame $D'$ dual to $y$ in [P.M09405 84–98](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09405.lean#L84-L98).
+The last weighted-section-properties clause supplies a nonzero factor $c$ with the change-of-frame equivalence
+$$
+A_{D'}(a,\gamma,xc^a)\ \Longleftrightarrow\
+A_D(a,\gamma,x).
+$$
+The equivalence follows at every valuation and uniformizer from the corresponding local determinant comparison; the twist commutes with the factor $c^a$.
+The lemma low converts the original basis witness into $A_D(l,H_y^{-1},g)$.
+Apply the change-of-frame equivalence at degree $l$ to obtain the same control for $g c^l$ in the new frame.
+Its nonvanishing follows from $g,c\ne0$.
+Raise it to the power $n+1$ using w425095.
+The degree is now $l(n+1)$ and the factor is $H_y^{-(n+1)}$.
+The spanning theorem with frame $D'$ and coordinate field $k(y)$ applies.
+It yields a full $k(y)$-span of the controlled elements of degree
+$$
+a_0=(n+1)l+1.
+$$
+To recover the corresponding statement for $D$, multiply each generator by $c^{-a_0}$.
+The change-of-frame equivalence puts the resulting elements in $R_{a_0}$.
+The source implements this by an inclusion of submodules into the inverse image under the $k(y)$-linear multiplication map by $c^{-a_0}$.
+That map is invertible.
+For any $x\in K$, apply the full-span statement for $D'$ to $xc^{a_0}$ and then apply the inclusion.
+The image is $x$, since $c^{a_0}\ne0$.
+Thus
+$$
+\operatorname{span}_{k(y)}R_{a_0}=K.
+$$
+
+#### Passing from a full linear span to ratios at one fixed degree
+
+The remaining lemma w865349 in [P.M32187 33–52](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32187.lean#L33-L52) is purely algebraic.
+Let $(R_j)$ be submodules with $1\in R_0$ and $R_a R_b\subseteq R_{a+b}$.
+Suppose $l>0$, $g\ne0$, $g,y_i g\in R_l$ and the $k(y)$-span of $R_A$ is $K$, where $A=c_0l+1$ for a natural number $c_0$.
+The hypothesis on the desired degree $m$ is
+$$
+A+l+lA\le m.
+$$
+The degree decomposition lemma v578396 in [P.M32187 23–31](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32187.lean#L23-L31) uses the congruence $A\equiv1\bmod l$.
+Write $r=m-A-l$, so $r\ge lA$.
+Then $\lfloor r/l\rfloor\ge A$ and $b=r\bmod l<l$.
+In particular $c_0 b\le\lfloor r/l\rfloor$.
+Choose $a=\lfloor r/l\rfloor-c_0 b$.
+The division algorithm gives $r=al+bA$, hence
+$$
+m=A+l+al+bA.
+$$
+This proof supplies nonnegative exponents without assuming that $R_j$ increases with $j$.
+
+The product and unit properties imply that a power $x^i$ of an element in $R_j$ belongs to $R_{ij}$ by induction on $i$.
+Full spanning gives some $h\in R_A$ with $h\ne0$; otherwise the span would be bottom.
+Define $t=g^a h^b$.
+Then $t\ne0$ and $t\in R_{al+bA}$.
+The products $hgt$, $h(y_i g)t$, and $ugt$ for $u\in R_A$ all belong to $R_m$.
+The denominator $hgt$ is nonzero.
+Consequently the field of ratios of members of $R_m$ contains
+$$
+y_i=\frac{h(y_i g)t}{hgt},\qquad
+\frac{u}{h}=\frac{ugt}{hgt}.
+$$
+It contains the whole coordinate field $k(y)$.
+The span lemma w972899 in [P.M32187 15–21](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32187.lean#L15-L21) says that if a field contains the scalar field and all ratios $u/h$ of a spanning set, it contains $x/h$ for every $x$ in the span.
+The proof is induction on span membership: the zero and sum cases use division distributing over addition, and scalar multiplication uses membership of the scalar.
+Because the span is all of $K$, apply the lemma to $xh$ for any $x\in K$.
+Cancellation of $h$ gives $x$ in the ratio field.
+The ratio field is therefore top.
+
+Finally return to w323042 in P.M09405 94–103.
+Use the graded multiplication lemma and the degree-zero unit with $c_0=n+1$ and $A=(n+1)l+1$.
+The full-span hypothesis is the one just obtained by changing the derivation frame back.
+The original bound $m\ge(n+2)(l+1)^2$ implies the required degree inequality:
+$$
+A+l+lA=(n+1)l^2+(n+3)l+1
+\le(n+2)(l+1)^2 .
+$$
+The difference is $l^2+(n+1)l+n+1$, a nonnegative natural-number expression.
+This completes the proof of w026154 for the original section spaces.
+The conclusion is at the specified degree $m$, not merely at some larger multiple of the witness degree.
+It is the large-degree input used in the controlled-ratio generation proof.
+The numerical dimension bound on the witness degree is logically separate from this argument.
+
+See [weighted control](../Edition/P/UniformPoints/W/WeightedControlAndCommonDenominators.lean#L15-L35),
+[the section product lemma](../Edition/P/UniformPoints/W/WeightedSectionProductsAndGrowth.lean#L14-L18),
+[the residue spanning theorem](../Edition/P/AdditionalResults/I/IntegralReductionOfMonomials.lean#L21-L67),
+[the next-degree spanning and generation theorem](../Edition/P/UniformPoints/L/LargeDegreeWeightedSectionGeneration.lean#L17-L108),
+and [the fixed-degree ratio lemma](../Edition/P/AdditionalResults/R/RatioGenerationFromDominantElements.lean#L21-L58).
+
 ### From unit polynomial evaluations to adapted bases
 
 The valuation condition used in the height argument is obtained by [P.M68881 13–47](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M68881.lean#L13-L47) (original `w982965`, reading `adapted_of_unit_polynomial_evaluations`) and [67–73](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M68881.lean#L67-L73) (original `w331963`). Let $K/k$ be a field extension with a transcendence basis $z$ of size $n$, and let $O$ be a valuation subring of $K$ with multiplicative valuation $v$. Suppose $w$ is a tuple of length $r$ with $n\le r+1$, and that
