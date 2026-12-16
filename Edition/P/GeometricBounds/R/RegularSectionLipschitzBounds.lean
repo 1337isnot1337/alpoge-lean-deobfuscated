@@ -1,7 +1,13 @@
 /- Reading edition
-Establishes a nonvanishing ball where the normalized polynomial modulus ratio stays
-comparable, and derives a weighted local Lipschitz bound for finite families of regular
-functions along local sections of a finite cover.
+Write ρ for the normalized modulus of Δ at ξ. If ζ lies in the open ball of radius
+cρ about ξ, then ρ > 0, so Δ(ξ) ≠ 0. The extra power of 1 + normSq2 ξ in the
+denominator of ρ puts ζ inside the closed ball where hPolynomialLocalVariation
+gives ‖Δ(ζ) − Δ(ξ)‖ ≤ ‖Δ(ξ)‖ / 2. Thus ‖Δ(ζ)‖ ≥ ‖Δ(ξ)‖ / 2 > 0.
+
+The bound ‖ζ − ξ‖ ≤ 1 controls the normalization factor at ζ. The section through
+the center on this ball agrees with the given section on the smaller ball. The
+holomorphic distance estimate divides by cρ, raising the exponent in the weighted
+Lipschitz bound by one.
 -/
 
 import P.GeometricBounds.F.FiberSumsAndLocalSectionUniqueness
@@ -17,9 +23,9 @@ open Hyperbolic2 (ComplexVec normSq2)
 
 variable {n : ℕ}
 
-theorem exists_nonvanishing_ball_ratio_bound (importedHeightGapProof : PolynomialLocalVariationBound) (Δ : MvPolynomial (Fin n) ℂ) : ∃ c > (0 : ℝ), ∃ K > (0 : ℝ),
+theorem exists_nonvanishing_ball_ratio_bound (hPolynomialLocalVariation : PolynomialLocalVariationBound) (Δ : MvPolynomial (Fin n) ℂ) : ∃ c > (0 : ℝ), ∃ K > (0 : ℝ),
     ∀ ξ, ∀ ζ ∈ ball ξ (c * normalizedEvalNorm Δ ξ), MvPolynomial.eval ζ Δ ≠ 0 ∧ normalizedEvalNorm Δ ξ ≤ K * normalizedEvalNorm Δ ζ := by
-  obtain ⟨c, hc, h⟩ := importedHeightGapProof n Δ
+  obtain ⟨c, hc, h⟩ := hPolynomialLocalVariation n Δ
   refine ⟨c, hc, 2 * (2 * Fintype.card (Fin n) + 2) ^ (Δ.totalDegree + 1), by positivity, fun ξ ζ hζ => ?_⟩
   obtain ⟨h₁, h₂⟩ := h ξ
   have hξ := one_add_sum_norm_sq_pos ξ
@@ -46,11 +52,11 @@ theorem exists_nonvanishing_ball_ratio_bound (importedHeightGapProof : Polynomia
         (1 + normSq2 ξ) ^ (Δ.totalDegree + 1)) := by gcongr
     _ = _ := by ring
 
-theorem regular_section_weighted_lipschitz (sh : BranchedDomainBasicProperties) (importedHeightGapProof : PolynomialLocalVariationBound) {X : Type} [TopologicalSpace X] {U : BranchedDomain X n}
+theorem regular_section_weighted_lipschitz (sh : BranchedDomainBasicProperties) (hPolynomialLocalVariation : PolynomialLocalVariationBound) {X : Type} [TopologicalSpace X] {U : BranchedDomain X n}
     (hU : U.IsFiniteCover) {ι : Type*} [Finite ι] {F : ι → X → ℂ} (hF : ∀ i, U.IsRegularFunction (F i)) :
     ∃ a : ℕ, ∃ c > (0 : ℝ), ∃ C > (0 : ℝ), ∀ ξ r σ, U.IsLocalSection (ball ξ r) σ → r ≤ c * normalizedEvalNorm U.Δ ξ →
       ∀ i, ∀ ζ ∈ ball ξ r, normalizedEvalNorm U.Δ ξ ^ a * ‖F i (σ ζ) - F i (σ ξ)‖ ≤ C * ‖ζ - ξ‖ := by
-  obtain ⟨c, hc, K, hK, hKBound⟩ := exists_nonvanishing_ball_ratio_bound importedHeightGapProof U.Δ
+  obtain ⟨c, hc, K, hK, hKBound⟩ := exists_nonvanishing_ball_ratio_bound hPolynomialLocalVariation U.Δ
   obtain ⟨b, C, hC, hb⟩ := exists_uniform_regular_family_bound hF
   refine ⟨b + 1, c, hc, 2 * (K ^ b * C) / c, by positivity, fun ξ r σ hσ hr i ζ hζ => ?_⟩
   have hξ : ξ ∈ ball ξ r := mem_ball_self (pos_of_mem_ball hζ)
