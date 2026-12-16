@@ -6926,7 +6926,7 @@ Source: [P.M69922, lines 14–143](https://github.com/Deicyde/alpoge-dec14/blob/
 Reading edition: [ReducedProductSubmodules, lines 20–149](../Edition/P/AdditionalResults/R/ReducedProductSubmodules.lean#L20-L149).
 
 For the auxiliary frames in characteristic zero, the ground field here is
-\(\overline{\mathbb Q}\). Declaration w510753 uses its algebraic closedness to
+$\overline{\mathbb Q}$. Declaration w510753 uses its algebraic closedness to
 turn the relevant finitely generated extension into a regular extension:
 the minimal polynomial of an algebraic element has degree one.
 Declaration v099498 packages the frame using its duality, independence,
@@ -6936,97 +6936,97 @@ an arbitrary characteristic-zero derivation admits a Cartier operator.
 
 **Product submodules (v784864, w898319, w106505; original lines 20–35).**
 
-For a finite family of embeddings \(\iota_i:R\to L\) over \(\Omega\), write
-\[
+For a finite family of embeddings $\iota_i:R\to L$ over $\Omega$, write
+$$
  P(U)=\prod_i\iota_i(U).
-\]
+$$
 Here each image is a linear-map image of a submodule, and the outer product is
-a product of submodules in the common field \(L\).
+a product of submodules in the common field $L$.
 In particular, the product is not the Cartesian product of the underlying sets.
 The original definition uses precisely the finite product of these images.
 
 A commutative-semiring rearrangement, v784864, records the identity
-\[
+$$
  (M^{m+1}B^{q(m+2)})^j
  (M^{1+Am}KB^{q(m+2)A})
  =
  B^{q(m+2)(j+A)}
  (M^{(m+1)j+1+Am}K).
-\]
+$$
 It will be used with submodule multiplication.
 No inequality or divisibility hypothesis on the natural-number exponents is
 needed for this identity.
 
 Mapping products and powers through each embedding gives
-\[
+$$
  \iota_i(U^nK)=\iota_i(U)^n\iota_i(K).
-\]
+$$
 Taking the product over the finite index set and regrouping the factors proves
-\[
+$$
  P(U^nK)=P(U)^nP(K).
-\]
+$$
 This is w898319; the regrouping does not require the images of the
 different embeddings to have trivial intersections.
 
 For w106505, consider the set
-\[
+$$
  S_U=\{\prod_i\iota_i(u_i):\ \forall i,\ u_i\in U\}.
-\]
+$$
 Each individual image submodule is the span of the image of the underlying
-set of \(U\). Multiplying these spans expresses their product as the span
+set of $U$. Multiplying these spans expresses their product as the span
 of products of generators. A generator in this latter description has
-one element of \(\iota_i(U)\) for each \(i\).
-For every such element choose a preimage \(u_i\in U\).
-The resulting product lies in \(S_U\), since its factors agree
+one element of $\iota_i(U)$ for each $i$.
+For every such element choose a preimage $u_i\in U$.
+The resulting product lies in $S_U$, since its factors agree
 coordinate by coordinate with the original product.
-Conversely, every product defining \(S_U\) is a product of elements of the
+Conversely, every product defining $S_U$ is a product of elements of the
 image submodules.
 Thus the sets of generating products coincide and
-\[
+$$
  P(U)=\operatorname{span}_{\Omega} S_U.
-\]
+$$
 
 **Changing the scalar field (ex, w538789, v537254; original lines 38–59).**
 
-For a \(k\)-submodule \(A\subseteq L\), let
-\[
+For a $k$-submodule $A\subseteq L$, let
+$$
  E(A)=\operatorname{span}_{\Omega}(A:L).
-\]
+$$
 The map ex is a monoid homomorphism on submodules.
-The unit is the span of \(1\); spanning it again over \(\Omega\) gives the
-unit submodule over \(\Omega\).
-For multiplication, the product \(AB\) is the span over \(k\) of products
+The unit is the span of $1$; spanning it again over $\Omega$ gives the
+unit submodule over $\Omega$.
+For multiplication, the product $AB$ is the span over $k$ of products
 of one element from each submodule.
-The tower rule for spans permits replacing this inner \(k\)-span by its
-set of generators when taking the outer \(\Omega\)-span.
-The span of these products is \(E(A)E(B)\).
+The tower rule for spans permits replacing this inner $k$-span by its
+set of generators when taking the outer $\Omega$-span.
+The span of these products is $E(A)E(B)$.
 Consequently w538789 gives
-\[
+$$
  E(A^nK)=E(A)^nE(K).
-\]
+$$
 
-Let \(B\) be the \(k\)-span of \(1\) and the base coordinates \(t\).
-All its generators lie in the copy of \(\Omega\) in \(L\).
-It follows that \(E(B)\leq 1\) as submodules over \(\Omega\).
-In the hypotheses of v537254, write \(M\) and \(\mathcal K\) for the
-two submodules over \(k\) satisfying
-\[
+Let $B$ be the $k$-span of $1$ and the base coordinates $t$.
+All its generators lie in the copy of $\Omega$ in $L$.
+It follows that $E(B)\leq 1$ as submodules over $\Omega$.
+In the hypotheses of v537254, write $M$ and $\mathcal K$ for the
+two submodules over $k$ satisfying
+$$
  E(M)\leq P(V),\qquad E(\mathcal K)=P(K).
-\]
+$$
 If
-\[
+$$
  g\in B^e(M^n\mathcal K),
-\]
-then \(g\) belongs to the \(\Omega\)-span of this product.
+$$
+then $g$ belongs to the $\Omega$-span of this product.
 The homomorphism ex identifies that span with
-\[
+$$
  E(B)^e(E(M)^nE(\mathcal K)).
-\]
+$$
 Monotonicity of submodule multiplication and of natural-number powers
-therefore places \(g\) in \(P(V)^nP(K)\).
-Using w898319, the latter is \(P(V^nK)\).
-The factor \(B^e\) disappears only after changing scalars;
-it need not disappear from the original \(k\)-submodule.
+therefore places $g$ in $P(V)^nP(K)$.
+Using w898319, the latter is $P(V^nK)$.
+The factor $B^e$ disappears only after changing scalars;
+it need not disappear from the original $k$-submodule.
 
 **Compatibility of residue embeddings (w731930, w536965; original lines 62–68).**
 
@@ -7042,13 +7042,13 @@ The two original embeddings compose as the original scalar tower requires.
 Their residues consequently agree.
 This proves the required scalar-tower instance.
 
-Suppose the reduction of an embedding \(\iota\) is \(\bar\iota\)
+Suppose the reduction of an embedding $\iota$ is $\bar\iota$
 and the residue compatibility holds on the specified elements.
 For the reduction-span operation of the source,
-the image of a reduced span under \(\bar\iota\) is the span of the
+the image of a reduced span under $\bar\iota$ is the span of the
 images of its generating residues.
 By the compatibility identity, those generators are exactly the residues
-of the original images under \(\iota\).
+of the original images under $\iota$.
 The two spans agree by equality of the generating image sets.
 This is w536965; the proof uses the linear-map image of a span
 and composition of images rather than a claim that reduction is
@@ -7057,44 +7057,44 @@ a field homomorphism on the entire unreduced field.
 **The products of integral lifts (w859727; original lines 73–85).**
 
 Fix the prime and the correspondence instances required by the declaration.
-Use \(\rho_R\) and \(\rho_L\) for the residue operations in its hypotheses.
-Let \(F\) be a submodule of the reduced field of \(R\) with
-\[
+Use $\rho_R$ and $\rho_L$ for the residue operations in its hypotheses.
+Let $F$ be a submodule of the reduced field of $R$ with
+$$
  F\leq \operatorname{red}(V).
-\]
+$$
 Set
-\[
+$$
  S_F=\{u\in V:\ u\text{ is integral and }\rho_R(u)\in F\}.
-\]
-The corresponding reduced embeddings are denoted by \(\bar\iota_i\).
+$$
+The corresponding reduced embeddings are denoted by $\bar\iota_i$.
 The compatibility hypothesis asserts that integral elements map to
 integral elements and that their residues commute with these embeddings.
 
-For \(u_i\in S_F\), the product of the \(\iota_i(u_i)\) is integral.
+For $u_i\in S_F$, the product of the $\iota_i(u_i)$ is integral.
 Its residue is
-\[
+$$
  \rho_L\bigl(\prod_i\iota_i(u_i)\bigr)
    =\prod_i\bar\iota_i(\rho_R(u_i)).
-\]
-Each factor on the right belongs to \(\bar\iota_i(F)\).
+$$
+Each factor on the right belongs to $\bar\iota_i(F)$.
 The residue of the product is therefore a generator of the product
 submodule of these images.
 
 For the reverse inclusion, w106505 reduces the problem to a product of
-the \(\bar\iota_i(f_i)\) with \(f_i\in F\).
-Since \(F\leq\operatorname{red}(V)\), each \(f_i\) lies in
-\(\operatorname{red}(V)\).
-The lifting result w538126 supplies an element \(u_i\in V\)
-which is integral and whose residue is exactly \(f_i\).
-In particular \(u_i\in S_F\).
+the $\bar\iota_i(f_i)$ with $f_i\in F$.
+Since $F\leq\operatorname{red}(V)$, each $f_i$ lies in
+$\operatorname{red}(V)$.
+The lifting result w538126 supplies an element $u_i\in V$
+which is integral and whose residue is exactly $f_i$.
+In particular $u_i\in S_F$.
 The residue of their product maps to the required generating product.
 Taking spans proves the equality
-\[
+$$
  \operatorname{span}_{\bar\Omega}
  \{\rho_L(\prod_i\iota_i(u_i)):u_i\in S_F\}
  =
  \prod_i\bar\iota_i(F).
-\]
+$$
 The reverse inclusion uses the stated lifting lemma, not an assumption
 that arbitrary elements of a span of residues are individually residues.
 
@@ -7104,71 +7104,71 @@ that arbitrary elements of a span of residues are individually residues.
 All eventual statements here are on the source's prime filter.
 In w123296 the reduction axioms give the correspondence conditions
 for the pairs
-\[
+$$
  (\overline{\mathbb Q},\Omega),\
  (\overline{\mathbb Q},R),\
  (\overline{\mathbb Q},L),\
  (\Omega,R),\
  (\Omega,L).
-\]
+$$
 Intersecting these five eventual conditions gives the instances
 simultaneously.
 There is no assertion about every prime.
 
-In hom, fix one of the embeddings \(\iota_i:R\to L\).
-Equip \(L\) with the induced \(R\)-algebra structure.
+In hom, fix one of the embeddings $\iota_i:R\to L$.
+Equip $L$ with the induced $R$-algebra structure.
 Its restriction to the ground field agrees with the existing structure,
 by the commutation property of the embedding.
 The reduction axiom for this embedding supplies a compatible reduced
 homomorphism on an eventual set of primes.
 Since the index type is finite, the eventual conditions for all the
-\(\iota_i\) can be intersected.
+$\iota_i$ can be intersected.
 For each resulting prime the homomorphisms are algebra homomorphisms over
-the residue field of \(\Omega\):
-to verify this, lift a base residue to an integral element of \(\Omega\)
+the residue field of $\Omega$:
+to verify this, lift a base residue to an integral element of $\Omega$
 and use the compatibility of the corresponding structure maps and of
-\(\iota_i\).
+$\iota_i$.
 The resulting maps have both the integral-element and residue
 compatibility needed in w859727.
 
-For a fixed natural number \(j\), w115084 writes \(U^j\) as the
-product of \(j\) copies of a finitely generated submodule \(U\).
+For a fixed natural number $j$, w115084 writes $U^j$ as the
+product of $j$ copies of a finitely generated submodule $U$.
 The finite-product reduction axiom applies to this family.
-Using its cardinality \(j\) proves
-\[
+Using its cardinality $j$ proves
+$$
  \operatorname{red}(U^j)=\operatorname{red}(U)^j
-\]
+$$
 eventually.
-The exponent \(j\) is fixed before obtaining the eventual condition;
-this lemma alone does not make the assertion uniform in unbounded \(j\).
+The exponent $j$ is fixed before obtaining the eventual condition;
+this lemma alone does not make the assertion uniform in unbounded $j$.
 
-For w139160, choose a finite generating set \(s\) for a \(k\)-submodule \(U\).
-The finite-span axiom computes \(\operatorname{red}_k(U)\) by the span
-over the reduced ground field of the residues of \(s\).
-It also computes the reduction over \(\Omega\) of
-\(\operatorname{span}_{\Omega}U=\operatorname{span}_{\Omega}s\)
+For w139160, choose a finite generating set $s$ for a $k$-submodule $U$.
+The finite-span axiom computes $\operatorname{red}_k(U)$ by the span
+over the reduced ground field of the residues of $s$.
+It also computes the reduction over $\Omega$ of
+$\operatorname{span}_{\Omega}U=\operatorname{span}_{\Omega}s$
 using the same generating residues.
 The scalar-tower identity w731930 makes the nested spans agree.
 Hence eventually
-\[
+$$
  \operatorname{span}_{\bar\Omega}\operatorname{red}_k(U)
  =
  \operatorname{red}_{\Omega}(\operatorname{span}_{\Omega}U).
-\]
+$$
 The finite generation is used to apply the finite-span axiom on
 both sides.
 
-Finally, in w294552, every \(\iota_i(V)\) is finitely generated
-because \(V\) is finitely generated and the embedding is linear.
+Finally, in w294552, every $\iota_i(V)$ is finitely generated
+because $V$ is finitely generated and the embedding is linear.
 The finite-product axiom for this family expresses the reduction
 of their product as the product of their reductions.
 For each factor, w536965 exchanges reduction with its compatible
 embedding.
 This proves eventually, with the required correspondence instances,
-\[
+$$
  \operatorname{red}_{\Omega}(P(V))
    =\prod_i\bar\iota_i(\operatorname{red}_{\Omega}(V)).
-\]
+$$
 
 **A common reduced Cartier product statement
 (w133764; original lines 120–143).**
@@ -7181,25 +7181,25 @@ together with the valuation family and the characteristic-zero frames
 for the base, the single extension, and the extension containing all
 the embedded relative coordinates.
 
-The eventual frame-reduction conditions for \(\Omega,R,L\) are
+The eventual frame-reduction conditions for $\Omega,R,L$ are
 intersected with the required ground-field correspondence and the
 prime condition.
 The preliminary frame result v099498 supplies the characteristic-zero
 input in each application.
 For the resulting primes, the reduced frames give Cartier operators
-on the reduced fields of \(R\) and \(L\).
+on the reduced fields of $R$ and $L$.
 
 Fix compatible reduced embeddings and any Cartier operators on the
 two reduced coordinate systems satisfying the stated properties.
 The first coordinate identity in the proof expresses the reduction of
-the single-extension tuple \((t,y)\) as the tuple of the reduced base
+the single-extension tuple $(t,y)$ as the tuple of the reduced base
 and relative coordinates.
 For the base part this is the correspondence identity for the structure map;
 for the relative part it is the definition of the reduced tuple.
 
 The second coordinate identity expresses the reduction of
-\((t,\iota_i(y_j))\) as the tuple built from the reduced base coordinates
-and the values \(\bar\iota_i(\rho_R(y_j))\).
+$(t,\iota_i(y_j))$ as the tuple built from the reduced base coordinates
+and the values $\bar\iota_i(\rho_R(y_j))$.
 Its relative part uses the compatibility of the chosen reduced embeddings.
 Its base part again follows from the structure-map identity.
 These are the equalities e1 and e2 of the source.
@@ -7239,169 +7239,169 @@ This is an application of monotonicity in the bound.
 It does not permit increasing the derivative order.
 
 For the numerical inequality v952775, suppose
-\[
+$$
  c\leq c'+1,\qquad (q+1)(m+2)\leq c'.
-\]
+$$
 The first inequality gives
-\[
+$$
  c(m+1)+q(m+2)\leq (c'+1)(m+1)+q(m+2).
-\]
-Subtracting the expression on the right from \(c'(m+2)\)
+$$
+Subtracting the expression on the right from $c'(m+2)$
 in integer arithmetic gives
-\[
+$$
  c'-(m+1)-q(m+2)\geq 1.
-\]
+$$
 Therefore
-\[
+$$
  c(m+1)+q(m+2)<c'(m+2).
-\]
+$$
 The strictness, including the case of equality in both hypotheses,
 is needed in the valuation argument.
 
-In v233583, let \(B\) be the span over the ground field of
-\(1\) and the base coordinates \(t\).
+In v233583, let $B$ be the span over the ground field of
+$1$ and the base coordinates $t$.
 This submodule is finitely generated by the finite family of coordinates
-together with \(1\).
-For fixed \(m,q,N,i\), define the two submodules
-\[
+together with $1$.
+For fixed $m,q,N,i$, define the two submodules
+$$
  G=M^{m+1}B^{q(m+2)},\qquad
  H=M^{1+(N+i)m}\mathcal K B^{q(m+2)(N+i)}.
-\]
-The given finite generation of \(M,\mathcal K\), together with that of
-\(B\), permits applying the eventual product and power reduction lemmas
+$$
+The given finite generation of $M,\mathcal K$, together with that of
+$B$, permits applying the eventual product and power reduction lemmas
 of P.M69922 to the fixed factors in these expressions.
-Reduction also identifies \(B\) with the span of the reduced
-base coordinates and \(1\).
+Reduction also identifies $B$ with the span of the reduced
+base coordinates and $1$.
 
-At a prime in the resulting eventual set, take \(j,J\) satisfying
-\[
+At a prime in the resulting eventual set, take $j,J$ satisfying
+$$
  p=(m+2)j+1+(m+2)(N+i),
  \qquad
  J+N=(m+1)(j+N+i)+1.
-\]
+$$
 These give the exact natural-number exponent identities
-\[
+$$
  p-1=(m+2)(j+N+i),
  \qquad
  J-i=(m+1)j+1+(N+i)m.
-\]
-In the second identity the relation for \(J+N\) first gives
-\(J=(m+1)j+1+(N+i)m+i\), so the subtraction is legitimate.
+$$
+In the second identity the relation for $J+N$ first gives
+$J=(m+1)j+1+(N+i)m+i$, so the subtraction is legitimate.
 The commutative-semiring identity v784864 of P.M69922 now gives
-\[
+$$
  \overline G^{\,j}\overline H
  =
  \overline B^{\,q(p-1)}
  \bigl(\overline M^{\,J-i}\overline{\mathcal K}\bigr).
-\]
+$$
 Here a bar on a submodule denotes the reduction used by the original
 declaration.
-The exponent \(j\), which varies with the prime, occurs on the already
-reduced submodule \(\overline G\).
+The exponent $j$, which varies with the prime, occurs on the already
+reduced submodule $\overline G$.
 The proof does not commute a reduction operation with a varying
 unbounded power by invoking w115084.
 
 **The input to the one-step construction (v122109, original lines 36–49).**
 
-Write \(P(V)\) for the product of the embedded copies of \(V\), as in
+Write $P(V)$ for the product of the embedded copies of $V$, as in
 P.M69922.
 The hypotheses supply the characteristic-zero frames, including the
 uniqueness condition for the frame derivation on the product field,
 and the finitely generated submodules
-\[
+$$
  V,\quad K,\quad M,\quad \mathcal K.
-\]
+$$
 The scalar-extension condition on the last of these is
-\[
+$$
  \operatorname{span}_{\Omega}\mathcal K=P(K).
-\]
-The base coordinates \(t\) belong to the range of the larger tuple \(b\)
+$$
+The base coordinates $t$ belong to the range of the larger tuple $b$
 used in the height estimates.
-Every element of \(M\) belongs to \(P(V)\) and satisfies
-the height predicate at order \(m+2\) with the prescribed exponent \(c\).
-Elements of \(\mathcal K\) satisfy the height predicate at order
-\((m+2)(N+i)\) with the given exponent \(c'\).
+Every element of $M$ belongs to $P(V)$ and satisfies
+the height predicate at order $m+2$ with the prescribed exponent $c$.
+Elements of $\mathcal K$ satisfy the height predicate at order
+$(m+2)(N+i)$ with the given exponent $c'$.
 There is also the eventual Cartier containment on the reduced
 single-extension submodule
-\[
+$$
  V_p^{J-i}K_p.
-\]
+$$
 
-Set \(s=m+2\), \(q=|\tau|\), and
-\[
+Set $s=m+2$, $q=|\tau|$, and
+$$
  r=1+s(N+i).
-\]
-Use the same \(G,H\) as in v233583 with this value of \(q\).
+$$
+Use the same $G,H$ as in v233583 with this value of $q$.
 The powers and products used to define them are finitely generated.
 The source applies the reduction-growth statement w719631 with these
-inputs and with \(s,r\).
-It obtains a finitely generated submodule \(M'\).
-The output includes the reduction-growth property for \(M'\),
+inputs and with $s,r$.
+It obtains a finitely generated submodule $M'$.
+The output includes the reduction-growth property for $M'$,
 a containment principle against a finitely generated candidate
-\(\Omega\)-submodule satisfying the required growth condition,
+$\Omega$-submodule satisfying the required growth condition,
 and a valuation comparison principle.
 All three conclusions are used below; merely producing the
-submodule \(M'\) is not sufficient for v122109.
+submodule $M'$ is not sufficient for v122109.
 
 **Containment in the original product span (original lines 50–66).**
 
-Use \(P(V)\) as the candidate submodule in the containment principle.
+Use $P(V)$ as the candidate submodule in the containment principle.
 It is finitely generated because it is a finite product of
-linear-map images of the finitely generated submodule \(V\).
+linear-map images of the finitely generated submodule $V$.
 
 Intersect the eventual conditions for compatible reductions,
 the common Cartier product theorem, the exponent identity,
 and the reductions of the product submodules and scalar spans.
-Take an admissible prime for the growth condition, so \(p=sj+r\).
-Put \(j_0=j+N+i\).
+Take an admissible prime for the growth condition, so $p=sj+r$.
+Put $j_0=j+N+i$.
 Then
-\[
+$$
  p=sj_0+1.
-\]
-The corresponding value \(J\) is characterized by
-\[
+$$
+The corresponding value $J$ is characterized by
+$$
  J+N=(m+1)j_0+1,
-\]
+$$
 which is exactly the condition for the single-extension
 Cartier containment.
-By the arithmetic above, \(J-i=(m+1)j+1+(N+i)m\).
+By the arithmetic above, $J-i=(m+1)j+1+(N+i)m$.
 
-Take an element of the reduced input \(\overline G^j\overline H\).
+Take an element of the reduced input $\overline G^j\overline H$.
 The exponent identity places it in
-\[
+$$
  \overline B^{q(p-1)}
    (\overline M^{J-i}\overline{\mathcal K}).
-\]
-The original containment \(M\leq P(V)\), followed by the
+$$
+The original containment $M\leq P(V)$, followed by the
 compatibility of product reduction, gives
-\[
+$$
  \operatorname{span}_{\bar\Omega}\overline M
  \leq \prod_\ell\bar\iota_\ell(V_p).
-\]
-The scalar-extension condition on \(\mathcal K\), together with
+$$
+The scalar-extension condition on $\mathcal K$, together with
 w139160 and w294552, similarly identifies
-\[
+$$
  \operatorname{span}_{\bar\Omega}\overline{\mathcal K}
  =\prod_\ell\bar\iota_\ell(K_p).
-\]
+$$
 Thus v537254, applied over the reduced fields, places the input in
-\[
+$$
  \prod_\ell\bar\iota_\ell(V_p^{J-i}K_p).
-\]
+$$
 The first conclusion of the common Cartier product statement
 maps this product submodule into
-\(\prod_\ell\bar\iota_\ell(V_p)\), by the given containment for the
+$\prod_\ell\bar\iota_\ell(V_p)$, by the given containment for the
 single-extension Cartier operator.
 
 Product reduction identifies the latter submodule with the reduction
-of \(P(V)\).
+of $P(V)$.
 The lifting lemma supplies the required integral representative from
-\(P(V)\) for the reduced output.
+$P(V)$ for the reduced output.
 These verifications establish the candidate growth condition.
 The containment conclusion of w719631 therefore yields
-\[
+$$
  M'\leq P(V).
-\]
+$$
 
 **The improved height bound (original lines 67–92).**
 
@@ -7410,146 +7410,146 @@ by the target predicate and for the relevant valuation ring.
 The uniqueness assumption identifies that derivation with the
 product-field derivation used in the construction.
 
-For the chosen valuation, write \(h\) for the height parameter of \(b\).
-The source obtains \(h\geq1\) from w017923 and chooses
-a nonzero element \(\beta\) of value \(h\) using w549013.
-The element \(1\) has value at most \(h\), and each base
-coordinate has value at most \(h\), because \(t\) is contained
-in the range of \(b\).
-The span \(B\) therefore has the height bound of order zero with
-value bound \(h\).
+For the chosen valuation, write $h$ for the height parameter of $b$.
+The source obtains $h\geq1$ from w017923 and chooses
+a nonzero element $\beta$ of value $h$ using w549013.
+The element $1$ has value at most $h$, and each base
+coordinate has value at most $h$, because $t$ is contained
+in the range of $b$.
+The span $B$ therefore has the height bound of order zero with
+value bound $h$.
 
-By the height lemmas for powers and products, \(G\) has order
-\(s(m+1)\) and value bound
-\[
+By the height lemmas for powers and products, $G$ has order
+$s(m+1)$ and value bound
+$$
  h^{c(m+1)+qs}.
-\]
-For \(H\), the order is
-\[
+$$
+For $H$, the order is
+$$
  s(1+(N+i)m)+s(N+i)
  =s(1+(N+i)(m+1)).
-\]
-Equivalently this is \(r(m+1)+1\), where \(r=1+s(N+i)\).
+$$
+Equivalently this is $r(m+1)+1$, where $r=1+s(N+i)$.
 Its bound is the product of the bounds on its three factors,
 namely
-\[
+$$
  h^{c(1+(N+i)m)+c'+qs(N+i)}.
-\]
+$$
 The two different orders match those required by the valuation
-comparison conclusion of w719631 with the parameter \(m+1\).
+comparison conclusion of w719631 with the parameter $m+1$.
 
 Define the target exponent
-\[
+$$
  e=\max\{c-1,(q+1)s\}.
-\]
+$$
 The natural-number subtraction in this formula is the subtraction
 from the original statement.
-In particular \(c\leq e+1\), also when \(c=0\).
-Moreover \((q+1)s\leq e\).
+In particular $c\leq e+1$, also when $c=0$.
+Moreover $(q+1)s\leq e$.
 By v952775,
-\[
+$$
  c(m+1)+qs<es.
-\]
-Use \(\beta^e\), which is nonzero, in the valuation comparison.
+$$
+Use $\beta^e$, which is nonzero, in the valuation comparison.
 
-If \(h=1\), all the displayed powers of \(h\) equal \(1\).
-The non-strict bounds on both \(G\) and \(H\) give the second
+If $h=1$, all the displayed powers of $h$ equal $1$.
+The non-strict bounds on both $G$ and $H$ give the second
 alternative of the valuation comparison.
 In this case no strict inequality between their values is claimed.
 
-If \(1<h\), the strict exponent inequality gives
-\[
+If $1<h$, the strict exponent inequality gives
+$$
  h^{c(m+1)+qs}<h^{es}.
-\]
+$$
 This is the first alternative of the valuation comparison;
-in this branch the stronger condition on \(G\) suffices.
-In both branches its conclusion bounds the elements of \(M'\)
-at order \((m+1)+1=s\), with value bound
-\[
- |\beta^e|=h^e.
-\]
+in this branch the stronger condition on $G$ suffices.
+In both branches its conclusion bounds the elements of $M'$
+at order $(m+1)+1=s$, with value bound
+$$
+ v_O(\beta^e)=h^e.
+$$
 This establishes the claimed height exponent
-\(\max\{c-1,(|\tau|+1)(m+2)\}\).
+$\max\{c-1,(|\tau|+1)(m+2)\}$.
 
 **Propagation of the reduced span (original lines 93–110).**
 
 The remaining conclusion concerns a Cartier step with both the
 containment and the image hypotheses w446596.
 Intersect the eventual reduction conditions with the
-growth property of \(M'\), the common Cartier product statement,
-and the eventual lower bound on \(p\) by \(r\).
+growth property of $M'$, the common Cartier product statement,
+and the eventual lower bound on $p$ by $r$.
 
-For an admissible prime \(p=sj_0+1\), the latter inequality gives
-\(j_0\geq N+i\).
-Write \(j=j_0-(N+i)\).
-Then \(p=sj+r\), as required by the growth condition for \(M'\).
+For an admissible prime $p=sj_0+1$, the latter inequality gives
+$j_0\geq N+i$.
+Write $j=j_0-(N+i)$.
+Then $p=sj+r$, as required by the growth condition for $M'$.
 
-Let \(F,F'\) be the reduced submodules in the hypothesis of the
+Let $F,F'$ be the reduced submodules in the hypothesis of the
 propagation statement.
-The source's target span \(T\), generated by reduced products
-of integral lifts belonging to \(V\) and reducing into \(F'\),
+The source's target span $T$, generated by reduced products
+of integral lifts belonging to $V$ and reducing into $F'$,
 is identified by w859727:
-\[
+$$
  T=\prod_\ell\bar\iota_\ell(F').
-\]
-Write \(P_p(U)=\prod_\ell\bar\iota_\ell(U)\) for brevity.
+$$
+Write $P_p(U)=\prod_\ell\bar\iota_\ell(U)$ for brevity.
 
-The assumed generation property for \(M\) says that \(P_p(F)\)
+The assumed generation property for $M$ says that $P_p(F)$
 is generated over the reduced base field by its intersection
-with the residues of elements of \(M\).
+with the residues of elements of $M$.
 Define the submodule over the reduced ground field
-\[
+$$
  M_0=(P_p(F)\text{ with scalars restricted})
        \cap\overline M.
-\]
+$$
 The generation property gives
-\[
+$$
  \operatorname{span}_{\bar\Omega}M_0=P_p(F),
  \qquad M_0\leq\overline M.
-\]
+$$
 The equality is obtained using the two inclusions of the span:
-its generators lie in \(P_p(F)\), and the assumed generators
-of \(P_p(F)\) lie in \(M_0\).
+its generators lie in $P_p(F)$, and the assumed generators
+of $P_p(F)$ lie in $M_0$.
 
 Now take
-\[
+$$
  D=M_0^{J-i}\overline{\mathcal K}
-\]
+$$
 as the ground-field submodule in the second conclusion of
 the common Cartier product theorem.
 Its scalar extension is
-\[
+$$
  \operatorname{span}_{\bar\Omega}D
  =
  P_p(F)^{J-i}P_p(K_p)
  =
  P_p(F^{J-i}K_p).
-\]
+$$
 Here the first equality uses the scalar extension of
-\(\overline{\mathcal K}\), and the second uses w898319.
-The Cartier image condition on \(F^{J-i}K_p\) with target \(F'\)
+$\overline{\mathcal K}$, and the second uses w898319.
+The Cartier image condition on $F^{J-i}K_p$ with target $F'$
 therefore gives
-\[
+$$
  \operatorname{span}_{\bar\Omega}
  C_L\bigl(\overline B^{q(p-1)}D\bigr)
  =P_p(F')=T.
-\]
+$$
 
-For every generator \(C_L(x)\) on the left,
-the inclusion \(M_0\leq\overline M\) and the exponent identity
+For every generator $C_L(x)$ on the left,
+the inclusion $M_0\leq\overline M$ and the exponent identity
 give
-\[
+$$
  x\in\overline G^j\overline H.
-\]
-The growth property of \(M'\) identifies this output as
-a residue of an integral element from \(M'\).
-At the same time it belongs to \(T\), by the displayed equality.
+$$
+The growth property of $M'$ identifies this output as
+a residue of an element from $M'$.
+At the same time it belongs to $T$, by the displayed equality.
 All the generators on the left therefore belong to the
-intersection of \(T\) with the residues of \(M'\).
+intersection of $T$ with the residues of $M'$.
 Taking their span proves the required generation property for
-\(F'\).
+$F'$.
 This is a propagation of spanning, rather than a statement that
-\(M'\) maps surjectively onto the entire residue field.
+$M'$ maps surjectively onto the entire residue field.
 
 **Assembly of the finite family of steps (w002291, original lines 112–146).**
 
@@ -7572,55 +7572,196 @@ for the derivation.
 These are the hypotheses needed to apply v122109.
 
 The first part of w885326, proved at original lines 125–131,
-starts with a finitely generated \(M\) whose scalar extension
-equals \(P(E)\) for a submodule \(E\leq V\).
-Choose a finite generating set \(a\) of \(M\).
-The finite generation of \(V\) implies finite generation of
-\(E\), since these are vector spaces over a field.
+starts with a finitely generated $M$ whose scalar extension
+equals $P(E)$ for a submodule $E\leq V$.
+Choose a finite generating set $a$ of $M$.
+The finite generation of $V$ implies finite generation of
+$E$, since these are vector spaces over a field.
 After intersecting the relevant eventual conditions,
-the span of reduced products of lifts into \(E_p\) is
-\[
+the span of reduced products of lifts into $E_p$ is
+$$
  P_p(E_p)=\operatorname{red}_{\Omega}(P(E)).
-\]
-The reduction of \(P(E)=\operatorname{span}_{\Omega}M\)
-is the span of the residues of \(a\), by the finite-span
+$$
+The reduction of $P(E)=\operatorname{span}_{\Omega}M$
+is the span of the residues of $a$, by the finite-span
 reduction property.
 Each of these generating residues belongs both to the target
-submodule and to the residues of \(M\).
+submodule and to the residues of $M$.
 This proves the initial generation condition.
 
 For the second part, at original lines 132–146, the given
-order \(m\) is at least two.
-Write it as \(m_0+2\) for a natural number \(m_0\).
-For every \(i\) in the finite index type
-\(\operatorname{Fin}(\rho+1)\), choose the exponent from the
-given height-bound hypothesis for \(\mathcal K_i\).
-Apply v122109 with \(m_0\), \(i\), \(K_i\) and \(\mathcal K_i\).
-Denote the resulting submodule by \(M'_i\).
+order $m$ is at least two.
+Write it as $m_0+2$ for a natural number $m_0$.
+For every $i$ in the finite index type
+$\operatorname{Fin}(\rho+1)$, choose the exponent from the
+given height-bound hypothesis for $\mathcal K_i$.
+Apply v122109 with $m_0$, $i$, $K_i$ and $\mathcal K_i$.
+Denote the resulting submodule by $M'_i$.
 
-All these submodules satisfy the same height bound at order \(m\)
+All these submodules satisfy the same height bound at order $m$
 with exponent
-\[
+$$
  \max\{c-1,(|\tau|+1)m\}.
-\]
-They also lie in the same product submodule \(P(V)\).
-Define \(M'\) to be their supremum over the finite index type.
+$$
+They also lie in the same product submodule $P(V)$.
+Define $M'$ to be their supremum over the finite index type.
 Finite suprema of finitely generated submodules are finitely generated.
-The height-bound submodule and \(P(V)\) with restricted scalars
-are both submodules, and every \(M'_i\) lies in their intersection.
+The height-bound submodule and $P(V)$ with restricted scalars
+are both submodules, and every $M'_i$ lies in their intersection.
 Consequently their supremum has the required two containments.
 
 For the eventual propagation conclusion, intersect the
 eventual conditions obtained from v122109 for each of the
 finitely many indices.
-At a prime in the intersection, the step indexed by \(i\)
-gives generation by the residues of \(M'_i\).
-Since \(M'_i\leq M'\), enlarging the generating residue set
-to that of \(M'\) preserves generation.
-The same \(M'\) thus works for all the finitely many indices.
+At a prime in the intersection, the step indexed by $i$
+gives generation by the residues of $M'_i$.
+Since $M'_i\leq M'$, enlarging the generating residue set
+to that of $M'$ preserves generation.
+The same $M'$ thus works for all the finitely many indices.
 This is the finite simultaneous choice in w885326; the proof
 does not assert a simultaneous choice over an unbounded
 index family.
+
+#### The precise interfaces for the propagation argument
+
+The reduction-span generation condition in [P.M67406, lines 15–17](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M67406.lean#L15-L17)
+uses two different kinds of subsets.
+Declaration v379560 takes a submodule $V$ of $R$, a prime $p$ and
+a subset $F$ of the residue field of $R$.
+Its output is the subset
+$$
+ A(V,p,F)=\{g\in R:g\in V,\ g\in W(R,p),\ \rho_R(g)\in F\}.
+$$
+In particular $F$ is not a submodule of the original field.
+The second subset, denoted $M$ in w591806, is a subset of $L$.
+The assertion quantifies over the correspondence of the valuation
+subrings of the base $\Omega$ and the product field $L$.
+For every submodule $T$ over the residue field of $\Omega$, it assumes
+$$
+ T=\operatorname{span}_{\bar\Omega}
+ \{\rho_L(\prod_{i\in I}\iota_i(g_i)):\forall i,\ g_i\in A\}.
+$$
+It then requires
+$$
+ T\leq \operatorname{span}_{\bar\Omega}(T\cap\rho_L(M)).
+$$
+The use of the entire intersection in the conclusion is important.
+One is not required to lift each element of $T$ to an element of $M$.
+The assertion concerns the span of those elements of $T$ that are
+images of elements of $M$ under the specified residue operation.
+Nor is integrality of the members of $M$ added to w591806:
+the source writes the image of the set $M$ under w398963 directly.
+The integral-lift requirement on the factors belongs instead to v379560.
+
+The closure hypothesis w366016 in [P.M67406, lines 18–19](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M67406.lean#L18-L19)
+uses w820043 with the same numerical parameters $m,N$.
+For every allowed operator $C$ and index $J$ it requires
+$$
+ \forall i\leq\rho,\quad C(V_p^{J-i}K_{i,p})\subseteq V_p.
+$$
+This is only containment, not a claim that $C$ has the Cartier
+image property on that entire input.
+The submodule $V_p$ does not depend on $i$.
+It is precisely this common ambient submodule that permits taking
+the supremum of the individual outputs in the proof of w002291.
+
+For comparison, the stabilization assertion w397929 in
+[P.M67406, lines 27–30](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M67406.lean#L27-L30)
+has additional hypotheses on the initial submodule $E$ and the
+finite-dimensional ambient submodule $V$.
+It assumes $\dim_\Omega V<\rho$ and $E\leq V$,
+the analytic condition v887503 on the family $K$,
+the closure hypothesis w366016,
+and the initial image condition w449706.
+Its eventual conclusion supplies functions $F:\mathbb N\to
+\operatorname{Submodule}_{\bar\Omega}(\bar R)$ and
+$n:\mathbb N\to\mathbb N$ satisfying
+$$
+ F(0)=E_p,\qquad n(a)\leq\rho,\qquad
+ E_p\leq F(a)\leq V_p.
+$$
+The transition is the full predicate w446596 on the pair
+$$
+ (F(a)^{J-n(a)}K_{n(a),p},\,F(a+1)).
+$$
+The sequence also satisfies $F(a)=F(\rho)$ for every $a\geq\rho$.
+This conclusion is distinct from the propagation theorem:
+the stabilization assertion supplies the sequence of submodules
+and indices, whereas the propagation assertion concerns the
+generation property for a permitted step in such a sequence.
+In particular, the proof of w002291 does not require the
+dimension inequality or the initial certificate hypothesis of
+w397929. Those hypotheses belong to the separate input.
+
+The exact comparison principle used to construct the new
+ground-field submodule is w719631 in
+[P.M32608, lines 32–37](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32608.lean#L32-L37).
+The outer quantification w535948 fixes the valuation family,
+the regular extension $L$ over the algebraically closed ground field,
+the finite coordinate tuple $z$, and natural numbers $s,r$ with $s>0$.
+It also requires finite generation of the two submodules $G,H$.
+For every frame derivation $D$ satisfying w387038 on $z$,
+w719631 supplies a finitely generated submodule $M'$ satisfying
+the reduction-growth predicate with parameters
+$$
+ (W,z,s,G,\{r\},\,r'\mapsto H).
+$$
+The singleton is the set of admissible offsets.
+Thus in v122109 the offset is exactly $1+(m+2)(N+i)$,
+not an arbitrary offset chosen separately for each prime.
+The comparison against a candidate submodule $U$ quantifies over
+a regular extension $\Omega$ of the ground field, a scalar tower
+through $\Omega$, and a finitely generated $\Omega$-submodule
+$U$ of $L$.
+If $U$ satisfies the same reduction-growth predicate, the conclusion
+is the inclusion of underlying sets $M'\subseteq U$.
+No uniqueness of $M'$ is claimed.
+
+The valuation part of w719631 applies to any valuation subring $O$
+satisfying w927134, any natural $a$, and any nonzero $\beta\in L$.
+Write $v=v_O$ and let $Q_D(O,d,g,\lambda)$ denote w588642,
+keeping its derivative order $d$ and bound $\lambda$ separate.
+The two sufficient alternatives are
+$$
+ \exists\gamma<v(\beta)^s,\quad
+ \forall g\in G,\ Q_D(O,sa,g,\gamma)
+$$
+and
+$$
+ \left(\forall g\in G,\ Q_D(O,sa,g,v(\beta)^s)\right)
+ \ \land\
+ \left(\forall\eta\in H,\ Q_D(O,ra+1,\eta,v(\beta)^r)\right).
+$$
+Either alternative implies
+$$
+ \forall g\in M',\quad Q_D(O,a+1,g,v(\beta)).
+$$
+The strict bound in the first alternative must be a common
+bound for the entire submodule $G$.
+It is not enough to choose an unrelated value for each element.
+The second alternative involves both submodules and requires
+no strict bound.
+These quantifiers explain the two cases $h=1$ and $h>1$ in
+v122109, with the specific choice of $\beta^e$ made there.
+
+Finally, the assembly is visible in
+[P.M30292, lines 95–101](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M30292.lean#L95-L101).
+The declarations w858738 and w297791 establish w719631 and w743359
+respectively.
+The latter is exactly the product theorem w715666 from P.M99007.
+Declaration w610646 obtains w885326 by applying w002291
+to w018664, w006397, w297791 and w858738.
+The first two supply the frame and independent-compositum inputs;
+the last two supply product compatibility and reduction growth.
+The stabilization theorem is supplied separately as w045353,
+via the earlier assertion w719271.
+The concluding application w211327 passes both w045353 and
+w610646, along with the other previously established inputs,
+to w217577 to obtain w350496.
+The definition of that implication chain is w796709 in
+[P.M67406, line 40](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M67406.lean#L40).
+This identifies the role of the product argument without substituting
+it for the separate characteristic-zero stabilization argument.
 
 ### From unit polynomial evaluations to adapted bases
 
