@@ -30,7 +30,7 @@ private theorem finite_setOf_bounded_fin (m b : ℕ) :
     fun H f => H.coeff (Finsupp.equivFunOnFinite.symm fun i => (f i : ℕ))
   refine Set.Finite.of_finite_image (f := φ) ((Set.Finite.pi
     (t := fun _ : Fin m → Fin (b + 1) => Set.Icc (-(2 ^ b : ℤ)) (2 ^ b))
-    fun _ => Set.finite_Icc _ _).subset ?_) fun H hH H' hHMemPrime h => ?_
+    fun _ => Set.finite_Icc _ _).subset ?_) fun H hH H' hHSecondMem h => ?_
   · rintro _ ⟨H, hH, rfl⟩
     exact Set.mem_univ_pi.2 fun f => abs_le.1 (abs_coeff_le_two_pow hH _)
   · ext d
@@ -39,7 +39,7 @@ private theorem finite_setOf_bounded_fin (m b : ℕ) :
       simpa [φ] using this
     · obtain ⟨i, hi⟩ := not_forall.1 hb
       rw [notMem_support_iff.1 fun hd => hi (exponent_le_of_mem_support3 hH hd i),
-        notMem_support_iff.1 fun hd => hi (exponent_le_of_mem_support3 hHMemPrime hd i)]
+        notMem_support_iff.1 fun hd => hi (exponent_le_of_mem_support3 hHSecondMem hd i)]
 
 private theorem not_sum_X_dvd_rename {m : ℕ} {G : MvPolynomial (Fin m) ℤ} (hG : G ≠ 0) :
     ¬ (∑ i, X i : MvPolynomial (Fin (m + 1)) ℤ) ∣ rename Fin.castSucc G := by
