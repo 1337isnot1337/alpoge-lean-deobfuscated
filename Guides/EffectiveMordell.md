@@ -425,6 +425,54 @@ is $\deg B \ge 2g-2+2N > 2N$ — precisely the norm-denominator hypothesis $2N <
 by `DehomogenizedEquationBounds` to conclude `WeightedCurveData` (including its clause `R`), with
 the genus margin $2g-2>0$ giving strictness.
 
+Three inputs in this estimate deserve a closer look.
+
+The degree $2g-2$ comes from a residue functional.
+[`exists_differential_canonical`](../Edition/P/AdditionalResults/R/ResidueSumDifferential.lean#L59-L95)
+builds a linear functional on adeles as a finite sum of local residues.
+The sum is finite because a residue vanishes wherever the divisor bound
+does not exceed the differential divisor.
+The functional vanishes on constant adeles by the residue theorem.
+It vanishes on the space of adeles bounded by $D$ precisely when $D$ is below the differential
+divisor.
+One direction tests a single place with a uniformizer term whose residue
+is $1$.
+The other direction uses the same local vanishing.
+So the differential divisor carries a differential in the sense of
+[`IsDifferentialWithDivisor.is_canonical_divisor`](../Edition/P/AdditionalResults/R/RiemannRochViaAdeleDuality.lean#L250-L275),
+which identifies the annihilator of the sum of bounded and constant adeles and reads off the
+Riemann–Roch dimension formula for every divisor.
+[`IsCanonicalDivisor.indexWeight`](../Edition/P/AdditionalResults/R/RiemannRochViaAdeleDuality.lean#L277-L284)
+then evaluates that formula at the zero divisor and at the divisor itself.
+Write $W$ for the differential divisor. The first evaluation gives $\ell(W)=g$. Substitution into $\ell(W)+g=\deg W+2$ gives $\deg W=2g-2$.
+[`degree_and_dimension_differentialDivisor`](../Edition/P/AdditionalResults/C/CanonicalDifferentialDimensions.lean#L24-L27)
+is only this packaging.
+
+The root multiplicity bound is
+[`pow_dvd_of_valuation_le`](../Edition/P/AdditionalResults/F/FiberSeparatorsAndDerivativeBounds.lean#L22-L52).
+Write a nonzero polynomial $p$ as a power of $X-c$ times a factor not vanishing at $c$.
+At a place where $y-c$ has valuation $\exp(-1)$, the factor prime to $X-c$
+evaluates to a unit.
+Its value at $c$ is a nonzero constant, so it has valuation $1$.
+The correction term carries the factor $y-c$ and has valuation below $1$.
+The ultrametric inequality then fixes the valuation of the whole evaluation.
+It is $\exp(-r)$, where $r$ is the multiplicity of the root $c$.
+A bound $\exp(-e)$ on that valuation therefore forces $e \le r$.
+That inequality is the divisibility $(X-c)^e \mid p$.
+
+The exponent sum bound is
+[`sum_le_nat_degree_of_pow_sub_dvd`](../Edition/P/Arithmetic/S/ShiftedDerivativeNormDenominator.lean#L27-L34).
+Distinct linear factors are coprime, and powers of coprime factors stay
+coprime.
+So the product of all the powers $(X-b)^{k_b}$ divides the polynomial.
+That product is monic, with degree the sum of the exponents.
+A divisor of a nonzero polynomial has degree at most the degree of the
+polynomial.
+Hence the exponent sum is at most $\deg B$.
+
+The pole divisor degree, the pushforward degree, and the genus
+identification above remain cited by statement.
+
 ## The weighted height bound is a prime-selection contradiction
 
 [`WeightedParameterHeightBound`](../Edition/P/Arithmetic/E/ExplicitCurveHeightStatements.lean#L12-L17)
