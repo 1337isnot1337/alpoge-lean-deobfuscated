@@ -246,7 +246,7 @@ The following list records which inputs the proof uses. We trace two steps of th
 - The components assembled in `w282740` (`P.M30189:22–29`) include the elimination
   input, the structural components, the bundled package built from
   `w283248 w364862 w688988` and `w832248 w565755.w501920`, and the concluding
-  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties`, the local generators used by its `base17` field, the local principal generator helper used in that step, and the closing lemma that returns the $r$ generators.
+  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties`, the local generators used by its `base17` field, the local principal generator helper used in that step, the closing lemma that returns the $r$ generators, and the monomial coefficient identity used by its `monomial` field.
 - The definitions feeding `w561528`: the admissibility predicate `w639301`,
   the certificate type `w182208`, the atom collection `w395860`, and the
   comparison quantities `w756867`, `w919496`. Used at their types only.
@@ -330,6 +330,32 @@ For $P\in I$, write $P=\sum a_i g_i$. Then $c_jtP=\sum a_ie_i+wg_j$ with $w=\sum
 Modulo $J$, this identity puts the image of $I$ inside $M$ times that image. The step uses $c_jt\notin M$ to write $1$ as a multiple of $c_jt$ plus an element of $M$. In $R/J$ the first resulting term is a multiple of $g_j$ times the image of $w\in I$, and the second lies in $M$ times the image of $P$ (lines 112–128).
 The image is finitely generated because the ring is Noetherian (line 113).
 Nakayama's lemma in determinant form then gives a multiplier $t'$ congruent to $1$ modulo $M$ that kills the image. In particular $t'\notin M$. So $t'P\in J$ for every $P\in I$ (lines 129–136).
+
+#### The monomial coefficient identity
+
+The `monomial` field is filled at [line 421](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L421) by [`coeff_aeval_prod_of_not_related`](../Edition/P/NumberFields/T/TruncatedWeightLeadingMonomials.lean#L234-L256).
+Its type is [`representativeCoefficientsStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L239-L243).
+Fix two distinct coordinates $i_1,i_2$, truncated inverses $\Phi,G$, and representatives $\Gamma$ triangularly congruent to $G$.
+For exponent vectors $\mu,\nu$ with $\nu$ of degree below $m$, if $\nu$ does not beat $\mu$ in the pair order, the $\nu$ coefficient of $\Phi(\prod_i \Gamma_i^{\mu_i})$ is $1$ when $\nu=\mu$ and $0$ otherwise.
+The pair order compares first the degree outside $i_1$, then the $i_2$ exponent ([lines 168–169](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L168-L169)).
+
+The proof gives the substituted product a leading monomial.
+A weight $f$ scores an exponent by $(m+2)$ times its degree outside $i_1$, plus its $i_2$ exponent.
+The truncated weight ideal at level $t$ holds the polynomials whose terms below degree $m$ all score at least $t$ ([lines 15–27](../Edition/P/NumberFields/T/TruncatedWeightLeadingMonomials.lean#L15-L27)).
+A polynomial has leading monomial $\alpha$ when subtracting that monomial lands in the ideal one level above $f(\alpha)$ ([lines 80–82](../Edition/P/NumberFields/T/TruncatedWeightLeadingMonomials.lean#L80-L82)).
+Leading monomials multiply, and so do finite products of them ([lines 89–122](../Edition/P/NumberFields/T/TruncatedWeightLeadingMonomials.lean#L89-L122)).
+
+Each substituted representative $\Phi(\Gamma_i)$ has leading monomial $X_i$ ([lines 167–232](../Edition/P/NumberFields/T/TruncatedWeightLeadingMonomials.lean#L167-L232)).
+The inverse relation puts $\Phi(G_i)$ within degree $m$ of $X_i$.
+The triangular congruence then bounds $\Gamma_i-G_i$ by spans of the other $G_j$, with a stronger bound away from $i_1$.
+Those spans score high under $f$, because every $G_j$ with $j\ne i_1$ already scores at least $m+2$ after substitution.
+Raising to the powers $\mu_i$ and multiplying gives leading monomial $\mu$ for the whole product (lines 238–245).
+
+The last step is a weight comparison.
+When $\nu$ does not beat $\mu$ and $\nu$ has degree below $m$, the weight satisfies $f(\nu)\le f(\mu)$ ([lines 152–165](../Edition/P/NumberFields/T/TruncatedWeightLeadingMonomials.lean#L152-L165)).
+If the difference from the monomial $\mu$ had a nonzero $\nu$ coefficient, the ideal membership would force $f(\mu)+1\le f(\nu)$.
+That contradicts the comparison, so the difference has $\nu$ coefficient $0$ (lines 246–250).
+The coefficient of the product at $\nu$ is then the coefficient of the monomial $\mu$ there, which is the stated $1$ or $0$ (lines 251–256).
 
 <!-- passage-translation:end -->
 
