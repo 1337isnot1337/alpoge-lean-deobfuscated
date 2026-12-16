@@ -421,6 +421,80 @@ $q_0\le Lq_0$, L151–L153). Note the upper endpoint is discarded here (`_` at L
 eventuality already forces all terms with $q\ge K$ nonnegative, whereas the forward direction needs the
 upper endpoint to catch the bounded witness.
 
+### 3. Discharging the promise: order at most five, and simple lists
+
+The deciders above are conditional on `ClassesSatisfy P`. Two mechanisms remove that condition. The first is
+predicate strengthening: if $P'\Rightarrow P$ pointwise and $P$ has an effective dichotomy, the **same**
+$N,N'$ give a dichotomy for the stronger predicate $P'$
+([`dichotomy_of_imp`](../Edition/P/Roth/P/PositivityClassificationAssembly.lean#L13-L17)). The second is
+proving the promise outright for special inputs.
+
+**Degree zero implies stable or oscillating.** If `maximalDominantDegree = 0` then the class is stable or
+oscillating
+([`stable_or_oscillating_of_degree_zero`](../Edition/P/Roth/P/PositivityClassificationAssembly.lean#L19-L38)).
+Either some $E(m)<0$ (oscillating, L21–L22) or $E(m)\ge0$ for all $m$ after `push_neg` (L24). In the latter
+case every dominant polynomial has degree $\le$ the maximum $=0$, hence degree $0$ (L25–L28); taking the
+stability bound $X=0$ (L29), and since a degree-zero polynomial evaluates to its constant coefficient,
+`dominantPart` coincides with `dominantLead` for every $x,m$ (L30–L36), so stability follows from $E(m)\ge0$
+(L37–L38). No threshold is needed: with $d=0$ the dominant part is independent of $x$. Strengthening
+transfers the tame dichotomy first to `stable ∨ oscillating`, then (by this lemma) to `maximalDominantDegree
+= 0`, yielding all three decision packages from one dichotomy
+([assembly](../Edition/P/Roth/P/PositivityClassificationAssembly.lean#L48-L55)).
+
+**Order at most five.** Reuse the tame deciders $f,g$ themselves
+([L61–L63](../Edition/P/Roth/P/PositivityClassificationAssembly.lean#L61-L63)): what must be proved is that
+every nonempty class of a list with $k\le5$ is tame, via its third disjunct `dominantCount ≤ 5` ([tame
+definition](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L56-L58)). Canonicity bounds the
+**full** count: $\sum_i(\deg Q_i+1)\le k$ (L67, with the list converted to bounded recurrence data by the
+imported height lemma); the dominant count is a sub-sum over a filter, hence no larger (L68–L70:
+`Finset.sum_le_sum_of_subset`). `omega` closes $c\le\sum_i(\deg Q_i+1)\le k\le5$ (L71), the tame promise
+holds, and the tame specifications give both tests unconditionally (L72). The algorithm is unchanged; only
+its correctness hypothesis is discharged by counting.
+
+**Simple lists: every class polynomial is constant.** For a simple list the imported input is a root
+expansion in a splitting field: $u_m=\sum_j\gamma_j z_j^{\,m}$ with distinct nonzero roots $z_j$
+([specification](../Edition/P/Roth/S/SimpleRecurrencePositivitySpecs.lean#L21-L27), whose proof begins by
+adjoining the separable characteristic polynomial's root set
+([L150–L162](../Edition/P/Roth/R/RecurrenceRootAndDeterminantHeights.lean#L150-L162))). Two proved steps
+convert this into "every $Q_i$ has degree zero"
+([`simple_class_term_nat_degree_zero`](../Edition/P/Roth/S/SimpleRecurrenceNonnegativityDeciders.lean#L52-L70)):
+
+1. *Grouped constants stay constant.* For `polynomialAtBase` — the sum of $Q_j$ over indices with
+   $\beta_j=b$ ([definition](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L14-L16)) — if
+   every $Q_j=C(c_j)$ is constant, the grouped polynomial is the single constant $C(\sum_{\beta_j=b}c_j)$,
+   of degree zero
+   ([`nat_degree_grouped_constants`](../Edition/P/Roth/S/SimpleRecurrenceNonnegativityDeciders.lean#L19-L27)).
+   Distinct roots may merge after raising to $L$th powers, but a sum of constants is still constant.
+2. *Uniqueness identifies coefficients across representations.* For any two forms of the same subsequence,
+   $Q_i$ equals the grouped polynomial of the other form at base $\beta_i$
+   ([`polynomial_at_base_eq_class_term`](../Edition/P/Roth/S/SimpleRecurrenceNonnegativityDeciders.lean#L29-L50)):
+   over the union $S$ of both base sets (L34–L38), with $0\notin S$ (L39–L42), the grouped difference sums
+   to zero at every $m$ because both grouped sums reconstruct the same subsequence value ([grouped-sum
+   lemma](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L28-L37)); coefficient uniqueness
+   for vanishing exponential sums
+   ([statement](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L39-L52)) then forces the
+   difference to vanish at $\beta_i$ (L43–L48), and injectivity of $\beta$ identifies the grouped value with
+   $Q_i$ (L49–L50).
+
+Apply this to the simple expansion: applying $\sigma$ to $u_{Lm+r}=\sum_j\gamma_j z_j^{Lm+r}$ gives bases
+$\sigma(z_j)^L$ with constant coefficients $C(\sigma\gamma_j\cdot\sigma(z_j)^r)$ (L56–L67,
+`map_sum`/`map_pow` then `ring`), all nonzero (L68). By step 2, $Q_i$ equals the grouped constant at
+$\beta_i$, hence has degree zero by step 1 (L69–L70). Packaging: a simple list input
+([definition](../Edition/P/Roth/I/IntegerRecurrencePositivityDecision.lean#L22-L24)) drops separability to
+become a valid input (L76), gains linearity and height bounds from the list lemma (L77), and assembles
+`IsSimpleRecurrence2` (L78–L79; cf.
+[definition](../Edition/P/Roth/L/LinearRecurrenceZeroBoundConstants.lean#L23-L25)); then
+`maximalDominantDegree`, a supremum over dominant indices
+([definition](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L36-L37)), is $\le0$ since every
+degree is zero (L80–L84). Finally the degree-zero deciders — whose specifications are
+`DominantDegreeZeroDecisions`
+([definition](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L133-L135)), supplied by
+[`simpleDominantPositivityProof`](../Edition/P/Roth/R/RecurrencePositivityResults.lean#L33-L33) — are
+instantiated with this discharged promise for both the global
+([L86–L91](../Edition/P/Roth/S/SimpleRecurrenceNonnegativityDeciders.lean#L86-L91)) and ultimate
+([L93–L98](../Edition/P/Roth/S/SimpleRecurrenceNonnegativityDeciders.lean#L93-L98)) tests. No new search or
+threshold appears: discharging the promise is the entire content of the simple case.
+
 ```sh
 python3 scripts/inventory.py --copies project-03 P.M48845
 python3 scripts/inventory.py --read . project-03 P.M48845 | cat -n | sed -n '62,147p'
