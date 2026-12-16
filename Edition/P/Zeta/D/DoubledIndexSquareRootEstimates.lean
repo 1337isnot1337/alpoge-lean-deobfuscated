@@ -1,6 +1,7 @@
 /- Reading edition
 Computes cardinalities and square roots for a doubled index set times a layer range and
-bounds combined error sums by the square root of the undoubled index count.
+bounds combined error sums by the square root of the undoubled index count. It also
+records the power comparisons for a scale at least one hundred.
 -/
 
 module
@@ -22,7 +23,7 @@ theorem sqrt_card_sum_mul_eq (σ : Type) [Fintype σ] (N : ℕ) :
     Real.sqrt ((Fintype.card (σ ⊕ σ) * N : ℕ) : ℝ) = Real.sqrt 2 * Real.sqrt ((Fintype.card σ : ℝ) * N) := by
   rw [cast_card_sum_mul_eq, Real.sqrt_mul (by norm_num)]
 
-theorem sqrt_card_sum_le_scale {σ : Type} [Fintype σ] {N : ℕ} {Θ : ℝ} (hk : (Fintype.card σ : ℝ) ≤ Θ) (hΘ : 1 ≤ Θ) :
+theorem sqrt_card_sum_le_scale {σ : Type} [Fintype σ] {N : ℕ} {Θ : ℝ} (hCardLeTheta : (Fintype.card σ : ℝ) ≤ Θ) (hΘ : 1 ≤ Θ) :
     Real.sqrt ((Fintype.card (σ ⊕ σ) * N : ℕ) : ℝ) ≤ 3 / 2 * (Θ * Real.sqrt N) := by
   rw [sqrt_card_sum_mul_eq, Real.sqrt_mul (Nat.cast_nonneg _)]
   have hThetaLeSq : Θ ≤ Θ ^ 2 := by
@@ -36,7 +37,7 @@ theorem sqrt_card_sum_le_scale {σ : Type} [Fintype σ] {N : ℕ} {Θ : ℝ} (hk
     (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)) (by norm_num)
 
 theorem error_sum_le_sqrt_card {σ : Type} [Fintype σ] {N : ℕ} {T e X Y : ℝ} (hT : 0 < T)
-    (hQLower12 : (e + 2 / T + X) * Real.sqrt 2 + 2 / T ≤ Y) :
+    (hErrorCoeffLeY : (e + 2 / T + X) * Real.sqrt 2 + 2 / T ≤ Y) :
     (e + 2 / T + X) * Real.sqrt ((Fintype.card (σ ⊕ σ) * N : ℕ) : ℝ) +
         Real.sqrt (∑ _k : σ × Fin N, (2 / T) ^ 2) ≤ Y * Real.sqrt (Fintype.card (σ × Fin N)) := by
   have hsum : Real.sqrt (∑ _k : σ × Fin N, (2 / T) ^ 2) = 2 / T * Real.sqrt ((Fintype.card σ : ℝ) * N) := by
@@ -47,7 +48,7 @@ theorem error_sum_le_sqrt_card {σ : Type} [Fintype σ] {N : ℕ} {T e X Y : ℝ
   calc (e + 2 / T + X) * (Real.sqrt 2 * Real.sqrt ((Fintype.card σ : ℝ) * N)) +
         2 / T * Real.sqrt ((Fintype.card σ : ℝ) * N)
       = ((e + 2 / T + X) * Real.sqrt 2 + 2 / T) * Real.sqrt ((Fintype.card σ : ℝ) * N) := by ring
-    _ ≤ Y * Real.sqrt ((Fintype.card σ : ℝ) * N) := mul_le_mul_of_nonneg_right hQLower12 (Real.sqrt_nonneg _)
+    _ ≤ Y * Real.sqrt ((Fintype.card σ : ℝ) * N) := mul_le_mul_of_nonneg_right hErrorCoeffLeY (Real.sqrt_nonneg _)
 
 theorem stack_error_le_doubled_error {σ : Type} [Fintype σ] {N : ℕ} {T e : ℝ} (hT : 0 < T) (he : 0 ≤ e) :
     Real.sqrt N * (e * Real.sqrt (Fintype.card σ)) + Real.sqrt (∑ _k : (σ ⊕ σ) × Fin N, (2 / T) ^ 2) ≤
@@ -65,7 +66,7 @@ theorem stack_error_le_doubled_error {σ : Type} [Fintype σ] {N : ℕ} {T e : �
     (mul_nonneg (Real.sqrt_nonneg (Fintype.card σ : ℝ)) (Real.sqrt_nonneg (N : ℝ))) h1) he
   linarith
 
-theorem scale_power_chain_bounds {T Θ h : ℝ} (hT : 100 ≤ T) (hThetaLe13 : Θ ≤ T) (hPowLe38 : T ^ 8 ≤ h) :
+theorem scale_power_chain_bounds {T Θ h : ℝ} (hT : 100 ≤ T) (hThetaLeT : Θ ≤ T) (hPowEightLeH : T ^ 8 ≤ h) :
     T ^ 9 ≤ h * T ∧ 10 ^ 6 * T ^ 6 ≤ T ^ 9 ∧ Θ * T ^ 5 ≤ T ^ 6 ∧ Θ * T ^ 6 ≤ T ^ 7 := by
   have hTNonneg : 0 ≤ T := by linarith
   have hTCubeBound : (10 ^ 6 : ℝ) ≤ T ^ 3 := by
@@ -73,13 +74,13 @@ theorem scale_power_chain_bounds {T Θ h : ℝ} (hT : 100 ≤ T) (hThetaLe13 : �
     norm_num at this ⊢
     linarith
   refine ⟨?_, ?_, ?_, ?_⟩
-  · have := mul_le_mul_of_nonneg_right hPowLe38 hTNonneg
+  · have := mul_le_mul_of_nonneg_right hPowEightLeH hTNonneg
     linarith [show T ^ 9 = T ^ 8 * T by ring]
   · have := mul_le_mul_of_nonneg_left hTCubeBound (pow_nonneg hTNonneg 6)
     linarith [show T ^ 9 = T ^ 6 * T ^ 3 by ring]
-  · have := mul_le_mul_of_nonneg_right hThetaLe13 (pow_nonneg hTNonneg 5)
+  · have := mul_le_mul_of_nonneg_right hThetaLeT (pow_nonneg hTNonneg 5)
     linarith [show T ^ 6 = T * T ^ 5 by ring]
-  · have := mul_le_mul_of_nonneg_right hThetaLe13 (pow_nonneg hTNonneg 6)
+  · have := mul_le_mul_of_nonneg_right hThetaLeT (pow_nonneg hTNonneg 6)
     linarith [show T ^ 7 = T * T ^ 6 by ring]
 
 end ZetaTheory.DefectVanishesOn.StageAssembly.SqrtCardBounds
