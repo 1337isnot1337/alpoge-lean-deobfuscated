@@ -458,6 +458,109 @@ $$
 
 See `P.M22951 11`, `P.M35681 15–28` and `P.M90705 184–216`. Above that threshold SL suffices for GL when $p\nmid D$ (`P.M90705 218–232`). The numerical simplification at `P.M66409 9–27` and `P.M66409 36–58` bounds the threshold by $A^{256}L(D)^{120}$. The shift by eight comes from $T(u)^{256}=T(u+8)$. `P.M78024 4` and `Statements.SerreUniformityQuestionProvedWC 8–13` pass this to the public result.
 
+### Tracing the WC threshold, step by step
+
+The WC argument in `P.M90705` is a proved implication from three inputs: the
+height-or-radical alternative `SmallJHeightOrRadicalOfSmallImage`, a polynomial prime
+bound $p\le c(d+h(j))^\gamma$ when SL fails, and the field abc inequality at
+$\varepsilon=1/100$. The abc input is the definition `FieldInequalityAt`
+(`P.M71087 27–29`, [lines 32–34](../Edition/P/AdditionalResults/A/AbcAndEffectiveNumberFieldVariants.lean#L32-L34)):
+$h(x)\le(1+\varepsilon)R_F(x)+A(1+\log|\operatorname{disc}F|)$ for $x\ne0,1$.
+At $n=99$ this is `abc_variant_hundredth` (`P.M31148 30–33`,
+[lines 36–39](../Edition/P/Arithmetic/S/SerreUniformityFullImageBounds.lean#L36-L39)),
+with $A_d=T(2500\cdot2^d\cdot101)=T(252500\cdot2^d)$ from `abcConstant` and the
+instantiation $c=10^{700}$, $\gamma=120$ in `bound`
+(`P.M31148 26–35`, [lines 32–41](../Edition/P/Arithmetic/S/SerreUniformityFullImageBounds.lean#L32-L41)).
+
+**1. From the alternative to $h(j)\le(\log p)^{21}+100B$.**
+The key private lemma `large_exceptional_prime_real_bound` assumes the three inputs
+above, $720d<p$, $\neg\mathrm{SL}$, and $p$ above the huge threshold, and concludes a
+real bound on $p$
+([`P.M90705 85–91`](../Edition/P/Consequences/E/ExplicitExceptionalGaloisPrimeBounds.lean#L90-L96)).
+Writing $B=|A|(1+\log|\operatorname{disc}F|)$, it first proves
+$h(j)\le(\log p)^{21}+100B$. Two elementary private lemmas handle the normalisation
+by $1728$: $h(x)\le h(x/1728)+9$ for all $x$, and $h(x)\le9$ if $x/1728\in\{0,1\}$
+([`P.M90705 34–49`](../Edition/P/Consequences/E/ExplicitExceptionalGaloisPrimeBounds.lean#L39-L54)).
+Now split on the alternative. In the first case there is nothing to do. In the second
+case with $j/1728\in\{0,1\}$, $h(j)\le9$ is absorbed since
+$2^{17}(\log p)^4\le(\log p)^{21}$ and $16\le(\log p)^4$, both from $\log p\ge2$
+([`P.M90705 113–116`](../Edition/P/Consequences/E/ExplicitExceptionalGaloisPrimeBounds.lean#L118-L121)).
+In the second case otherwise, abc at $x=j/1728$ gives
+$h(j/1728)\le\frac{101}{100}R_F(j/1728)+A(1+\log|\operatorname{disc}F|)$; combining
+with $h(j)\le h(j/1728)+9$ and $R_F(j/1728)\le\frac{47}{48}h(j)+(\log p)^4$ puts
+$\frac{101}{100}\cdot\frac{47}{48}=\frac{4747}{4800}<1$ times $h(j)$ on the right,
+and `linarith` rearranges, using also $A(1+\log|\operatorname{disc}F|)\le B$, to the
+displayed bound ([`P.M90705 117–126`](../Edition/P/Consequences/E/ExplicitExceptionalGaloisPrimeBounds.lean#L122-L131)).
+
+**2. Splitting on the maximum inside $p\le c(d+h(j))^\gamma$.**
+The polynomial bound and step 1 give
+$d+h(j)\le2\max\bigl(d+100B,(\log p)^{21}\bigr)$, hence
+$p\le c\bigl(2\max(\cdot)\bigr)^\gamma$ by monotonicity. If the field term is the
+maximum, this is already the second term of the conclusion. If $(\log p)^{21}$ is
+the maximum, then $p\le c\,2^\gamma(\log p)^{21\gamma}$, and the private lemma
+`bound_of_log_power_inequality` converts this into
+$p\le\bigl(c\,2^\gamma(42\gamma)^{21\gamma}\bigr)^2$: from
+$\log x\le42\gamma\,x^{1/(42\gamma)}$ one gets
+$(\log x)^{21\gamma}\le(42\gamma)^{21\gamma}\sqrt x$, so $x\le K\sqrt x$ with
+$K=c\,2^\gamma(42\gamma)^{21\gamma}$, whence $\sqrt x\le K$ and $x\le K^2$
+([`P.M90705 51–82`](../Edition/P/Consequences/E/ExplicitExceptionalGaloisPrimeBounds.lean#L56-L87),
+the $\gamma=0$ case being disposed of first). The split is
+[`P.M90705 128–141`](../Edition/P/Consequences/E/ExplicitExceptionalGaloisPrimeBounds.lean#L133-L146).
+
+**3. The five-term preliminary threshold.**
+`exceptional_prime_le_explicit_bound` (`P.M90705 178–183`,
+[lines 183–188](../Edition/P/Consequences/E/ExplicitExceptionalGaloisPrimeBounds.lean#L183-L188))
+turns the real bound into $p\le$ `fullImageThreshold` when SL fails, assuming also
+$360\le c$ and $1\le\gamma$. If $p$ is below the huge threshold then
+$p<T\le$ threshold (the huge threshold is at most $T$, `P.M90705 187–189`,
+[lines 192–194](../Edition/P/Consequences/E/ExplicitExceptionalGaloisPrimeBounds.lean#L192-L194)),
+and if $720d\ge p$ then
+$720d\le c\bigl(2(d+100A_dL(D))\bigr)^\gamma\le$ threshold, using
+$720d=360\cdot2d$ and $x\le x^\gamma$
+([`P.M90705 165–166`](../Edition/P/Consequences/E/ExplicitExceptionalGaloisPrimeBounds.lean#L170-L171),
+[`P.M90705 190–196`](../Edition/P/Consequences/E/ExplicitExceptionalGaloisPrimeBounds.lean#L195-L201)).
+Otherwise step 2 applies; the only conversion is
+$1+\log D\le2+\lfloor\log_2D\rfloor=L(D)$, from $\log n\le\mathrm{Nat.log}\,2\,n+1$
+(`P.M90705 151`, [line 156](../Edition/P/Consequences/E/ExplicitExceptionalGaloisPrimeBounds.lean#L156-L156)),
+by monotonicity, and casting to $\mathbb N$ gives the five pieces
+$T+120d+1+(c2^\gamma(42\gamma)^{21\gamma})^2+c(2(d+100A_dL(D)))^\gamma$
+with $T=T(2170)$
+([`P.M90705 198–216`](../Edition/P/Consequences/E/ExplicitExceptionalGaloisPrimeBounds.lean#L203-L221)).
+Above this threshold SL is impossible to fail, and the public theorem then upgrades
+SL to GL when $p\nmid D$ through the assumed `SLContainmentImpliesFullImage`,
+deriving $20\le p$ from the threshold and contradicting $\neg\mathrm{SL}$ by step 3
+([`P.M90705 218–232`](../Edition/P/Consequences/E/ExplicitExceptionalGaloisPrimeBounds.lean#L223-L237)).
+As in WA, the alternative, polynomial bound and SL-to-GL implication are hypotheses
+of these theorems; the abc inequality is the separate input `abc_variant_hundredth`.
+
+**4. Collapsing five terms into $A^{256}L(D)^{120}$.**
+`polynomial_sum_le_power_product` (`P.M66409 9–11`,
+[lines 15–17](../Edition/P/Arithmetic/S/SimplifiedUniformityThreshold.lean#L15-L17))
+proves, for $T,K,c\le A$, $120d+1\le A$, $202\le A$, $1\le L$,
+$$
+T+120d+1+K+c\bigl(2(d+100AL)\bigr)^{120}\le A^{256}L^{120}.
+$$
+Indeed $2(d+100AL)\le A^2L$ from $202\le A$, so the last term is at most
+$A(A^2L)^{120}=A^{241}L^{120}$; each of $T$, $120d+1$, $K$ is also at most
+$A^{241}L^{120}$, the sum is at most four times that, and
+$4A^{241}L^{120}\le A^{15}\cdot A^{241}L^{120}=A^{256}L^{120}$
+([`P.M66409 13–27`](../Edition/P/Arithmetic/S/SimplifiedUniformityThreshold.lean#L19-L33)).
+`auxiliary_bound_le_double_exp_log` applies this with $A=T(E)$,
+$L=L(D)$, using `exceptionalPrimeThreshold = T(2170)` (`P.M66409 34`,
+[line 40](../Edition/P/Arithmetic/S/SimplifiedUniformityThreshold.lean#L40-L40)),
+$17\le E$, $2170\le E$ and $120d+1\le E$, the two huge side conditions
+$K,c\le T(17)$ remaining as hypotheses; the shift is
+$T(E+8)=T(E)^{256}$ since $2^{E+8}=2^E\cdot256$
+([`P.M66409 36–47`](../Edition/P/Arithmetic/S/SimplifiedUniformityThreshold.lean#L42-L53)).
+Finally `bound_le_simplified_bound` instantiates $E=252500\cdot2^d$: equality
+$2500\cdot2^d\cdot(99+2)=252500\cdot2^d$ identifies $A_d$,
+`decide +kernel` discharges
+$(10^{700}2^{120}(42\cdot120)^{2520})^2\le T(17)$ and $10^{700}\le T(17)$, and
+`omega` discharges $2170\le E$ and $120d+1\le E$, giving
+`bound d D ≤ T(252500·2^d + 8) · L(D)^120`, with monotonicity transferring the
+full-image bound to the simplified threshold
+([`P.M66409 49–58`](../Edition/P/Arithmetic/S/SimplifiedUniformityThreshold.lean#L55-L64)).
+
 ### Why WC can afford a larger coefficient
 
 <!-- passage-translation:start -->
