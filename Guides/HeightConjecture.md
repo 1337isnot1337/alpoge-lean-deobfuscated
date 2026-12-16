@@ -500,6 +500,30 @@ $$
 Since $A.\dim=g$, $\log V=g\log(2\,\mathrm{chartConst})+g(\varepsilon-1)T$ with $T=\log t$; the computation of this logarithm (`P.M11499 124–143`, [`#L129-L148`](../Edition/P/AbelianHeights/L/LogarithmicWedgesAndSlopeSharpness.lean#L129-L148)) and the choice of $k$ making $\delta T/2$ exceed the $k$-independent intercept (`P.M11499 62–69`, [`#L67-L74`](../Edition/P/AbelianHeights/L/LogarithmicWedgesAndSlopeSharpness.lean#L67-L74))
 are the steps already traced above.
 
+**The product-form model.** `curve_product_form_bounds` (`w590212`, [`P.M40874 455–542`](../Edition/P/AbelianHeights/W/WeierstrassProductFormIntegralBounds.lean#L460-L547)) proves `CurveProductFormBounds`. Write
+$\eta_{i}=2y_{i}+x_{i}$ and $P=\prod_{i}\eta_{i}$. On the curve, $\eta_{i}^{2}=x_{i}(4x_{i}+1)(x_{i}+4t)$ (`curve_completed_square`, [`P.M40874 13–16`](../Edition/P/AbelianHeights/W/WeierstrassProductFormIntegralBounds.lean#L18-L21)).
+
+1. **The coordinates and the coefficient.** Each $y_{i}$ is a root of the monic quadratic $Y^{2}+x_{i}Y-(x_{i}^{3}+4tx_{i}^{2}+tx_{i})$ over $K[x]$, so $F$ is algebraic over $K[x]$, and the
+   independent family $b$ of size $g$ makes $x$ a transcendence basis ([`P.M40874 111–147`](../Edition/P/AbelianHeights/W/WeierstrassProductFormIntegralBounds.lean#L116-L152)). Each $\eta_{i}\ne0$, since otherwise $x_{i}(4x_{i}+1)(x_{i}+4t)=0$ would make
+   $x_{i}$ algebraic over $K$ (`two_mul_y_add_x_ne_zero`, [`P.M40874 149–170`](../Edition/P/AbelianHeights/W/WeierstrassProductFormIntegralBounds.lean#L154-L175)).
+2. **The model** ([`P.M40874 462–532`](../Edition/P/AbelianHeights/W/WeierstrassProductFormIntegralBounds.lean#L467-L537)). The ring is $R=K[x,y][W]$ with $W=P^{-2}$, which is finitely generated and has fraction field $F$ because every element of $F$ is a
+   quotient of elements of $K[x,y]$. The coordinates are $x$, and the coefficient is $W\cdot P$, which equals $\prod_{i}\eta_{i}^{-1}$ in $F$.
+3. **The value at one embedding** (`value2`, [`P.M40874 338–349`](../Edition/P/AbelianHeights/W/WeierstrassProductFormIntegralBounds.lean#L343-L354)). For a ring map $\varphi:R\to\mathbb C$ with $\varphi(x)=z$, the relations
+   $\varphi(\eta_{i})^{2}=z_{i}(4z_{i}+1)(z_{i}+4t)$ and $\varphi(W)\prod_{i}\varphi(\eta_{i})^{2}=1$ give
+   $|\varphi(\mathrm{coeff})|^{2}=\prod_{i}|z_{i}(4z_{i}+1)(z_{i}+4t)|^{-1}$ (`norm_sq_eq_prod_inv_of_mul_eq_one`, [`P.M40874 172–180`](../Edition/P/AbelianHeights/W/WeierstrassProductFormIntegralBounds.lean#L177-L185)).
+4. **At most $2^{g}$ embeddings over each point** (`card`, [`P.M40874 351–375`](../Edition/P/AbelianHeights/W/WeierstrassProductFormIntegralBounds.lean#L356-L380)). A map over $s$ is fixed by its values on $x$, $y$ and $W$
+   (`adjoin_extra_generator_hom_ext`, [`P.M40874 182–225`](../Edition/P/AbelianHeights/W/WeierstrassProductFormIntegralBounds.lean#L187-L230)). With $\varphi(x)=z$ fixed, $\varphi(y_{i})=(\varphi(\eta_{i})-z_{i})/2$ and $\varphi(W)=\prod_{i}\varphi(\eta_{i})^{-2}$, and each
+   $\varphi(\eta_{i})$ is one of the two square roots of a fixed number (`card_le_pow_two_of_fixed_squares`, [`P.M40874 32–52`](../Edition/P/AbelianHeights/W/WeierstrassProductFormIntegralBounds.lean#L37-L57)).
+5. **The upper bound** (`model_integral_le_pow`, [`P.M40874 377–402`](../Edition/P/AbelianHeights/W/WeierstrassProductFormIntegralBounds.lean#L382-L407)). Steps 3 and 4 bound the sum over embeddings at $z$ by $2^{g}\prod_{i}h(z_{i})$ with
+   $h(w)=|w(4w+1)(w+4t)|^{-1}$, and the integral of a product over $\mathbb C^{g}$ is the $g$-th power of $\int h$ (`lintegral_fin_product_eq_pow`, [`P.M40874 18–30`](../Edition/P/AbelianHeights/W/WeierstrassProductFormIntegralBounds.lean#L23-L35))
+   by Tonelli. This gives $(2\cdot\mathrm{inverseNormIntegral}\ t)^{g}$.
+6. **An embedding over each good point** (`exists_complex_curve_evaluation`, [`P.M40874 233–321`](../Edition/P/AbelianHeights/W/WeierstrassProductFormIntegralBounds.lean#L238-L326)). If no $z_{i}(4z_{i}+1)(z_{i}+4t)$ is $0$, send $K[x]$, a polynomial ring
+   by step 1, to $\mathbb C$ by $s$ and $x\mapsto z$. Since $K[x,y]$ is integral over $K[x]$, lying over gives a prime $Q$ above the kernel, and `IsAlgClosed.lift` extends the map to
+   $K[x,y]/Q\to\mathbb C$. The image of $P^{2}$ is $\prod_{i}z_{i}(4z_{i}+1)(z_{i}+4t)\ne0$, so the map extends to $R$ by inverting $P^{2}$ (`extend_hom_to_adjoin_inverse`,
+   [`P.M40874 54–103`](../Edition/P/AbelianHeights/W/WeierstrassProductFormIntegralBounds.lean#L59-L108)).
+7. **Positivity** (`model_integral_pos`, [`P.M40874 418–449`](../Edition/P/AbelianHeights/W/WeierstrassProductFormIntegralBounds.lean#L423-L454)). On the polydisc where every $|z_{i}-1|<1/2$, each $z_{i}$, $4z_{i}+1$ and $z_{i}+4t$ has positive real part
+   (`curve_cubic_ne_zero_on_polydisc`, [`P.M40874 404–416`](../Edition/P/AbelianHeights/W/WeierstrassProductFormIntegralBounds.lean#L409-L421)). So step 6 gives an embedding over every such $z$, step 3 makes its term positive, and the polydisc has positive volume.
+
 ### Top-level assembly: five conjuncts, adapters, and the lower bound
 
 [`Statements.HeightConjecture 303–308`](../Edition/Statements/HeightConjecture.lean#L303-L308) pack the public statement as
