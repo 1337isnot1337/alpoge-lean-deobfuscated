@@ -163,6 +163,47 @@ the last two lines
 ([assembly](../Edition/P/Zeta/A/ArtinEulerProductIdentity.lean#L80-L82),
 `P.M81545 74–76`); the local exponentiation itself is proved above.
 
+### Proof trace: two inertia lemmas for a tower (`P.M67636`, `P.M42707`)
+
+The comparison of pair averages between a Galois extension $L/K$ and a larger Galois extension $M/K$ uses two lemmas about inertia groups.
+Both are applied where a pair is lifted from $L$ to $M$ ([the application](../Edition/P/Zeta/L/LiftingPowerCongruenceElements.lean#L55), `P.M37317 49`) and where the lifts of two pairs are compared ([the first use](../Edition/P/Zeta/E/EqualLiftFibreCardinalities.lean#L30), `P.M15587 25`; [the second use](../Edition/P/Zeta/E/EqualLiftFibreCardinalities.lean#L34), `P.M15587 29`).
+
+**A congruence forces $gQ=Q$.**
+`P.M67636` works with a commutative ring $S$, a finite group $G$ acting on $S$ by ring automorphisms, and a prime ideal $Q$ of $S$ ([the setting](../Edition/P/Zeta/F/FrobeniusCongruenceAndInertiaCoset.lean#L18), `P.M67636 12`).
+Suppose $g(y)-y^n\in Q$ for all $y\in S$.
+`smul_ideal_eq_of_frob_congr` (`w048723`) concludes that $gQ=Q$ ([statement](../Edition/P/Zeta/F/FrobeniusCongruenceAndInertiaCoset.lean#L22-L23), `P.M67636 16–17`).
+First $n\ne0$: for $n=0$ and $y=0$ the hypothesis gives $-1\in Q$, which a prime ideal excludes ([the exponent](../Edition/P/Zeta/F/FrobeniusCongruenceAndInertiaCoset.lean#L24-L28), `P.M67636 18–22`).
+For a finite group it is enough to show $gQ\subseteq Q$ ([the reduction](../Edition/P/Zeta/F/FrobeniusCongruenceAndInertiaCoset.lean#L29), `P.M67636 23`).
+Let $x\in gQ$, so $g^{-1}x\in Q$, and then $(g^{-1}x)^n\in Q$ because $n\ge1$ ([the power](../Edition/P/Zeta/F/FrobeniusCongruenceAndInertiaCoset.lean#L30-L32), `P.M67636 24–26`).
+The hypothesis at $y=g^{-1}x$ gives $x-(g^{-1}x)^n\in Q$, and adding the two gives $x\in Q$ ([the sum](../Edition/P/Zeta/F/FrobeniusCongruenceAndInertiaCoset.lean#L33-L34), `P.M67636 27–28`).
+
+**The solutions form a coset.**
+Let $g_0$ satisfy the congruence $g_0(y)-y^n\in Q$ for all $y$.
+`frob_congr_iff_inv_mul_mem_inertia` (`w216536`) states that $g$ satisfies the same congruence exactly when $g_0^{-1}g$ lies in the inertia group of $Q$ ([statement](../Edition/P/Zeta/F/FrobeniusCongruenceAndInertiaCoset.lean#L36-L38), `P.M67636 30–32`).
+By the first lemma, $g_0$ and $g_0^{-1}$ map $Q$ into itself ([the two stability facts](../Edition/P/Zeta/F/FrobeniusCongruenceAndInertiaCoset.lean#L39-L44), `P.M67636 33–38`).
+Membership in the inertia group means $g_0^{-1}g(y)-y\in Q$ for all $y$ ([the unfolding](../Edition/P/Zeta/F/FrobeniusCongruenceAndInertiaCoset.lean#L45), `P.M67636 39`).
+If $g$ satisfies the congruence, subtracting the congruence for $g_0$ gives $g(y)-g_0(y)\in Q$, and applying $g_0^{-1}$ gives $g_0^{-1}g(y)-y\in Q$ ([the forward direction](../Edition/P/Zeta/F/FrobeniusCongruenceAndInertiaCoset.lean#L46-L49), `P.M67636 40–43`).
+Conversely, applying $g_0$ to $g_0^{-1}g(y)-y\in Q$ gives $g(y)-g_0(y)\in Q$, and adding the congruence for $g_0$ gives the congruence for $g$ ([the converse](../Edition/P/Zeta/F/FrobeniusCongruenceAndInertiaCoset.lean#L50-L52), `P.M67636 44–46`).
+`P.M43301 52–71`, cited above, proves the right-coset form of this statement for a Frobenius lift in a number field.
+
+**The kernel of restriction.**
+Now let $K\subset L\subset M$ be number fields with $L/K$ and $M/K$ Galois, and let $N$ be the kernel of the restriction map $\operatorname{Gal}(M/K)\to\operatorname{Gal}(L/K)$ ([the restriction map](../Edition/P/Zeta/T/TowerRestrictionOfFrobeniusPairs.lean#L22-L24), `P.M45387 16–18`).
+`isInvariant_ker_restrictNormal` (`w928891`) states that every element of $\mathcal O_M$ fixed by $N$ comes from $\mathcal O_L$ ([statement](../Edition/P/Zeta/S/SurjectivityOfInertiaRestriction.lean#L20-L21), `P.M42707 14–15`).
+Let $b\in\mathcal O_M$ be fixed by $N$.
+Every $\sigma\in\operatorname{Gal}(M/L)$, viewed as an automorphism over $K$, restricts to the identity of $L$, so it lies in $N$ ([the membership](../Edition/P/Zeta/S/SurjectivityOfInertiaRestriction.lean#L26-L31), `P.M42707 20–25`).
+Hence $b$ is fixed by $\operatorname{Gal}(M/L)$ ([the fixed field](../Edition/P/Zeta/S/SurjectivityOfInertiaRestriction.lean#L24-L33), `P.M42707 18–27`).
+Since $M/L$ is Galois, the fixed field is $L$, so $b$ is the image of some $k\in L$ ([the Galois property](../Edition/P/Zeta/S/SurjectivityOfInertiaRestriction.lean#L22), `P.M42707 16`; [the element $k$](../Edition/P/Zeta/S/SurjectivityOfInertiaRestriction.lean#L34-L36), `P.M42707 28–30`).
+The element $k$ is integral over $\mathbb Z$ because $b$ is, so $k\in\mathcal O_L$ ([integrality](../Edition/P/Zeta/S/SurjectivityOfInertiaRestriction.lean#L37-L42), `P.M42707 31–36`).
+
+**Inertia restricts onto inertia.**
+Let $Q$ be a prime of $\mathcal O_M$ and $P=Q\cap\mathcal O_L$.
+`exists_inertia_lift_restrictNormal` (`w099669`) states that every element of the inertia group of $P$ in $\operatorname{Gal}(L/K)$ is the restriction of an element of the inertia group of $Q$ in $\operatorname{Gal}(M/K)$ ([statement](../Edition/P/Zeta/S/SurjectivityOfInertiaRestriction.lean#L44-L46), `P.M42707 38–40`).
+The restriction map is surjective ([surjectivity](../Edition/P/Zeta/S/SurjectivityOfInertiaRestriction.lean#L49-L50), `P.M42707 43–44`).
+It is compatible with the two actions: for $y\in\mathcal O_L$ the image of $g|_L(y)$ in $\mathcal O_M$ is $g(y)$ ([`algebraMap_restrictNormal_smul2`](../Edition/P/Zeta/T/TowerRestrictionOfFrobeniusPairs.lean#L26-L30), `P.M45387 20–24`).
+With these two facts and the previous lemma, the library lemma `Ideal.map_inertia_of_surjective` identifies the image of the inertia group of $Q$ with the inertia group of $P$ ([its application](../Edition/P/Zeta/S/SurjectivityOfInertiaRestriction.lean#L51-L53), `P.M42707 45–47`).
+The proof rewrites the hypothesis with that equality and reads off a preimage ([the preimage](../Edition/P/Zeta/S/SurjectivityOfInertiaRestriction.lean#L54-L56), `P.M42707 48–50`).
+The library lemma is imported and is not traced here.
+
 ### Regrouping the logarithmic weights
 
 A prime $w$ above a rational prime $v$ determines $v$ by contraction.
