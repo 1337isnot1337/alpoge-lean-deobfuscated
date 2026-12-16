@@ -466,7 +466,57 @@ For shifted indices the reflection is $y\mapsto-1-y$, which negates $2y+1$
 Evaluating the universal identity at $(b,c,d)$ through `aeval` gives the identity over any commutative ring,
 since evaluation commutes with the sequence construction
 ([`P.M98465 243–246`](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L249-L252)).
-The induction steps themselves stay cited by statement here.
+The ordinary step is
+[`addition_induction_step`](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L71-L129)
+(`P.M98465 65–123`). It assumes $0\le l\le k$ and $k+l\le n$, with both
+induction hypotheses available. The cases $l=0$, $l=1$ and $k=l$ close from
+$w(0)=0$, $w(1)=1$ and $w(-1)=-1$. The case $k=l+1$ is the odd recurrence at
+$l$. The case $k=l+2$ is the even recurrence at $l+1$.
+
+Otherwise $l\ge2$ and $k\ge l+3$. When $k+l$ is even, write $k=m+n'$ and
+$l=m-n'$. Four shifted instances enter, at $(m,n')$, $(m-1,n'-1)$,
+$(m,n'-1)$ and $(m-1,n')$, together with the even recurrences at $m$ and
+$n'$. Their combination proves the identity after cancelling $w(2)^2$.
+Cancellation uses $w(2)\ne0$ in a domain. When $k+l$ is odd, write
+$k=m+n'+1$ and $l=m-n'$. Four ordinary instances enter, at $(m+1,n'+1)$,
+$(m,n')$, $(m+1,n')$ and $(m,n'+1)$, with the odd recurrences at $m$ and
+$n'$. No cancellation is needed there.
+
+The shifted step is
+[`shifted_addition_induction_step`](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L131-L184)
+(`P.M98465 125–178`). It assumes $0\le y\le x$ and $x+y<n$. Only the ordinary
+hypothesis enters, so neither a domain nor $w(2)\ne0$ is assumed. The cases
+$y=0$, $y=1$ and $x=y$ close from the initial values. The case $x=y+1$ is
+the even recurrence at $y+1$.
+
+Otherwise $y\ge2$ and $x\ge y+2$. When $x+y$ is even, write $x=m+n'$ and
+$y=m-n'$. Ordinary instances at $(m+1,n'+1)$, $(m,n'-1)$, $(m,n'+1)$ and
+$(m+1,n'-1)$ combine with the odd recurrence at $m$ and the even recurrence
+at $n'$. When $x+y$ is odd, write $x=m+n'+1$ and $y=m-n'$. Ordinary
+instances at $(m+2,n'+1)$, $(m,n')$, $(m+2,n')$ and $(m,n'+1)$ combine
+with the even recurrence at $m+1$ and the odd recurrence at $n'$.
+
+The two steps are assembled in
+[`addition_of_elliptic_recurrences`](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L186-L237)
+(`P.M98465 180–231`). One induction on $n$ carries both bounds at once.
+At stage $n+1$, the ordinary identity for ordered nonnegative indices comes
+from the ordinary step. Swapping the indices and negating either index are
+equivalences
+([`P.M98465 37–48`](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L43-L54)),
+so absolute values reduce every sign pattern to that case.
+
+For the shifted identity at stage $n+1$, nonnegative indices come from the
+shifted step, with a swap when $x<y$
+([`P.M98465 50–54`](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L56-L60)).
+A negative index is reflected by $y\mapsto-1-y$, which preserves
+$|2y+1|$ and is an equivalence
+([`P.M98465 56–63`](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L62-L69)).
+Two negative indices use reflection on both, with a swap between them.
+Taking $n=|k|+|l|+1$ then gives the ordinary identity for every $k$ and $l$.
+
+The linear combination certificates inside the two steps stay at their
+displayed coefficients. The recurrence data for the normalized sequence
+itself is the input already traced above.
 
 A direct way to recover the formula from step 2 is
 [`normEDS_two_step_identity`](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L254-L260)
