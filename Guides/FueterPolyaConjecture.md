@@ -648,7 +648,85 @@ In the same way, `bombieri_lang_of_computable_bounds` obtains the atlas bounds f
 
 **Derivation hypothesis.** [`pairing_extension_input`](../Edition/P/Arithmetic/R/RationalPairingRadicalInputs.lean#L26-L28) has type `LogDerivativeIntegralityUnderAlgebraicity`, the input `w306930`. It applies `padic_bound_from_log_deriv_control`, traced above, to one control statement.
 
-That control statement is `algebraic_control_from_root_bounds` applied to three root estimates. They are the simple root bound, the separated root coefficient bound, and the nearest root critical point bound. Each estimate is cited by statement here.
+That control statement is `algebraic_control_from_root_bounds` applied to three root estimates. They are the simple root bound, the separated root coefficient bound, and the nearest root critical point bound. Each proof is traced below.
+
+**Simple root bound.** [`simple_root_log_derivative_bound`](../Edition/P/Vojta/S/SimpleRootLogDerivativeEstimate.lean#L61-L100) proves `valuationSubringPrinciple`
+([definition](../Edition/P/Vojta/V/ValuationExtensionAndJacobianBounds.lean#L28-L31)).
+Let $x$ be a root of $f$ with $x f'(x)\ne0$. Assume every weighted coefficient
+$a_jx^j$ has valuation at most $v(xf'(x))$, and every coefficient ratio
+$a_i/a_j$ has bounded logarithmic derivative. The conclusion is the same
+boundedness for $x$, including the strict clause when $v(x)=1$.
+
+The key identity is
+[`root_log_derivative_eq_neg_sum`](../Edition/P/Vojta/S/SimpleRootLogDerivativeEstimate.lean#L24-L59):
+$$Dx/x=-\sum_j \frac{D(a_j/a_k)}{a_j/a_k}\cdot\frac{a_jx^j}{xf'(x)}$$
+for any nonzero coefficient $a_k$. Differentiating $f(x)=0$ gives
+$f'(x)Dx+\sum_j Da_jx^j=0$
+([`derivation_eval_eq`](../Edition/P/Vojta/S/SimpleRootLogDerivativeEstimate.lean#L15-L22)).
+Writing each $Da_j$ through the ratio $a_j/a_k$ splits the sum in two. One
+part is a multiple of $\sum_j a_jx^j=f(x)$, so it vanishes. The other part
+is the displayed sum.
+
+For the bound, choose $k$ with $v(a_k)$ maximal. Each weight
+$a_jx^j/(xf'(x))$ then has valuation at most $1$ by hypothesis. Each ratio
+factor also has valuation at most $1$. The ultrametric sum bound gives the
+non-strict clause. For the strict clause, take $v(x)=1$. If
+$v(a_j/a_k)=1$, the strict hypothesis makes the ratio factor small. If not,
+maximality gives $v(a_j/a_k)<1$, and rewriting the weight as
+$(a_j/a_k)(a_kx^k/(xf'(x)))(x^j/x^k)$ shows the weight is small instead.
+Either way every term has valuation below $1$.
+
+**Separated root coefficient bound.** [`separated_root_coeff_bound`](../Edition/P/Vojta/S/SeparatedRootCoefficientEstimates.lean#L52-L56) proves `valuationRootStatement`
+([definition](../Edition/P/Vojta/V/ValuationExtensionAndJacobianBounds.lean#L33-L36)).
+If $v(x)\le v(x-y)$ for every $y$ in a multiset $R$, then every weighted
+coefficient of $(X-x)\prod_{y\in R}(X-y)$ has valuation at most
+$v(x\prod_{y\in R}(x-y))$.
+
+One linear factor is
+[`weighted_coeff_mul_linear_le`](../Edition/P/Vojta/S/SeparatedRootCoefficientEstimates.lean#L17-L34).
+If the weighted coefficients of $P$ are bounded by $c$, and $v(a),v(x)\le b$,
+then those of $(X-a)P$ are bounded by $bc$. The coefficient in degree
+$j+1$ is a difference of two terms. Each term is $x$ or $a$ times a weighted
+coefficient of $P$, so the ultrametric bound applies.
+
+Induction over $R$ is
+[`weighted_coeff_prod_linear_le`](../Edition/P/Vojta/S/SeparatedRootCoefficientEstimates.lean#L36-L50).
+Separation gives $v(y)\le v(x-y)$, since $y=x-(x-y)$ and $v(x)\le v(x-y)$.
+So each factor $X-y$ multiplies the bound by $v(x-y)$. The final factor
+$X-x$ multiplies it by $v(x)$. No characteristic or closedness hypothesis
+is used.
+
+**Nearest root critical point bound.** [`nearest_root_critical_point`](../Edition/P/Vojta/C/CriticalPointAtNearestRootDistance.lean#L120-L209) proves `ValuationSubringEstimate`
+([definition](../Edition/P/Vojta/V/ValuationExtensionAndJacobianBounds.lean#L38-L41)).
+In an algebraically closed field of characteristic zero, let $y_0\in R$ be a
+nearest root to $x$, meaning $v(x-y_0)\le v(x-y)$ for all $y\in R$ and
+$y_0\ne x$. Assume $O$ contains every rational. Then the derivative of
+$(X-x)\prod_{y\in R}(X-y)$ has a zero $a$ with $v(x-a)=v(x-y_0)$.
+
+Scale by $d=x-y_0$. Each ratio $e_y=d/(x-y)$ lies in $O$, and $e_{y_0}=1$.
+Form $G=X\prod_{y\in R}(1+e_yX)$ over $O$. Substituting $x+dX$ into the
+original polynomial gives a constant multiple of $G$
+([composition identity](../Edition/P/Vojta/C/CriticalPointAtNearestRootDistance.lean#L145-L163)).
+So a critical point of $G$ at valuation $1$ gives the required point
+$a=x+dt$.
+
+The residue polynomial of $G$ has degree at least two. The factor for $y_0$
+contributes $1+X$, since $e_{y_0}=1$, and the leading $X$ contributes the
+second degree
+([degree bound](../Edition/P/Vojta/C/CriticalPointAtNearestRootDistance.lean#L104-L116)).
+Rationals in $O$ make every nonzero natural a unit of $O$. So the top
+coefficient of $G'$ has valuation exactly $1$. Also $G'$ has constant
+coefficient $1$ and all coefficients of valuation at most $1$.
+
+A root $t$ of $G'$ with $v(t)=1$ comes from
+[`exists_root_valuation_eq_one`](../Edition/P/Vojta/C/CriticalPointAtNearestRootDistance.lean#L43-L102).
+If no root had valuation $1$, the coefficient bounds would force every root
+to have valuation above $1$. Factoring over the roots would then write the
+polynomial as a constant times $\prod(1-a^{-1}X)$ with each $v(a^{-1})<1$.
+By [`prod_linear_coeffs_small`](../Edition/P/Vojta/C/CriticalPointAtNearestRootDistance.lean#L18-L41),
+every higher coefficient would have valuation below $1$. That contradicts
+the unit coefficient of $G'$. The chain rule for the composition identity
+then gives the critical point $a=x+dt$, and $v(x-a)=v(d)=v(x-y_0)$.
 
 **Dichotomy hypothesis.** [`pairing_curve_input`](../Edition/P/Arithmetic/R/RationalPairingRadicalInputs.lean#L30-L34) has type `FunctionFieldIntegralDichotomy`. It applies `integral_dichotomy_from_basis_bounds`, traced above, to four inputs. The first is the derivation hypothesis just supplied, so the dichotomy proof receives it and discards it, as noted above.
 
