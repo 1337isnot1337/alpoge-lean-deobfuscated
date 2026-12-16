@@ -55,6 +55,26 @@ Odd powers are strictly increasing on integers. If $a=c$ or $b=e$, equality foll
 Also $x^n=3y^n$ with $n\ge2$ forces $y=0$. Otherwise $y\ne0$ yields $|y|^n\ne0$, and applying `padicValNat 3` to $|x|^n=3|y|^n$ gives
 $n\,v_3(|x|)=1+n\,v_3(|y|)$, impossible modulo $n$ since $1<n$ ([`eq_zero_of_pow_eq_three_mul_pow`](../Edition/P/Arithmetic/I/InjectivityFromRadicalBounds.lean#L21-L33), `w180286`, `P.M15143 16–28`).
 
+<!-- passage-translation:start -->
+Here is where the nonzero assumption enters the Lean proof. In project-03,
+[`w180286`](../Edition/P/Arithmetic/I/InjectivityFromRadicalBounds.lean#L21-L33)
+takes absolute values (`P.M15143 19–20`), proves $|y|^n\ne0$ (21) and supplies
+the primality of 3 (22). Applying `congrArg (padicValNat 3)` (23) gives an
+equality of valuations. The rewrite `padicValNat.mul` needs both $3\ne0$
+and $|y|^n\ne0$ (24–25). A second `congrArg` reduces modulo $n$ (26).
+Both multiples of $n$ vanish and $1\bmod n=1$, so `omega` closes the
+contradiction (27–28). The [applications to vanishing pairs](../Edition/P/Arithmetic/I/InjectivityFromRadicalBounds.lean#L234-L242)
+(`P.M15143 229–237`) use only $n\ge2$ for this step.
+
+Oddness matters again at the [last four rewrites](../Edition/P/Arithmetic/I/InjectivityFromRadicalBounds.lean#L301-L302)
+(`P.M15143 296–297`). Each uses
+[`odd_pow_eq_self_of_abs_le_one`](../Edition/P/Arithmetic/I/InjectivityFromRadicalBounds.lean#L13-L19)
+(`w697995`, `P.M15143 8–14`). The proof converts $|x|\le1$ to
+$-1\le x\le1$ (9), gets $n\ne0$ from oddness (10) and runs `interval_cases x`
+(11). The three branches are $(-1)^n=-1$, $0^n=0$ and $1^n=1$ (12–14).
+That is why the final equation in the four normalized coordinates becomes linear.
+<!-- passage-translation:end -->
+
 Assume a genuine collision remains ($a\ne c$ and $b\ne e$). In the zero sum $(a^n,3b^n,-c^n,-3e^n)$, a vanishing pair involving the first term would give one of the following.
 
 * $a^n+3b^n=0$. Since $n$ is odd, $a^n=3(-b)^n$ and $c^n=3(-e)^n$; the valuation lemma gives $b=0$ and $e=0$, hence $a=0=c$ (as $n\ne0$).
