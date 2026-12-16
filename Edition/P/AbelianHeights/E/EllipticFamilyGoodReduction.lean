@@ -7,7 +7,7 @@ explicit Weierstrass curve and combines results for all dimensions.
 import P.AbelianHeights.E.ExplicitFamilyHeightIngredients
 
 noncomputable section
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 open CategoryTheory AlgebraicGeometry CartesianMonoidalCategory NumberField IsDedekindDomain WeierstrassCurve
 open IntermediateField MonObj
 
@@ -153,4 +153,4 @@ theorem exists_family_member_of_parts (hAbelian : EllipticCurveAsAbelianVariety)
       exact congrArg₂ CartesianMonoidalCategory.lift ((Category.assoc _ _ _).trans (hE w hw σ hσ s n (.ofMul _) hn (z p)))
         ((Category.assoc _ _ _).trans (hA w hw σ hσ s n (.ofMul _) hn (z q)))
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

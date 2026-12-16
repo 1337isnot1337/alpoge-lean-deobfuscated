@@ -8,7 +8,7 @@ import Mathlib.AlgebraicGeometry.Group.Affine
 import Mathlib.RingTheory.HopfAlgebra.MonoidAlgebra
 
 noncomputable section
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 open CategoryTheory AlgebraicGeometry Limits MonObj CartesianMonoidalCategory NumberField IsDedekindDomain
 open Neron2 ArithmeticCore.AbelianHeights2.Dual Module
 
@@ -73,4 +73,4 @@ def CMFieldProperties2 : Prop := ∀ (k : Type) [Field k], (∀ r, IsSemiabelian
 def SemistableNeronModelsInEveryDimension : Prop := ∀ g, ∃ (K : IntermediateField ℚ (AlgebraicClosure ℚ)) (_ : NumberField K) (A : AbelianVariety2 K)
   (𝒩 : ImportedSmoothModel A (𝓞 K)), A.dim = g ∧ 𝒩.IsNeron2 ∧ HasSemiabelianReduction2 𝒩
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

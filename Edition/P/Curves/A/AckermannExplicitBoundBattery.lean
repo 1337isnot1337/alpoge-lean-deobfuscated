@@ -22,10 +22,10 @@ def HeightAckermannBounds2 : Prop := ∀ s : ℕ,
       HeightWith2 g s (1 + 1 / (s + 1)) (1 + 1 / (s + 1)) (ack 19 (s + 5) + 4 * s)) ∧ ∀ n, g + n ≤ s →
     PairHeightAt2 g n s (1 / (s + 1)) (ack 19 (s + 5)) ∧ PoleHeightAt2 g n s (1 / (s + 1)) (ack 19 (s + 5) + 4 * s)
 
-def ackermannPairBound : Prop := ∀ s g n : ℕ, 0 < g → g + n ≤ s →
+def CanonicalAckermannBounds2 : Prop := ∀ s g n : ℕ, 0 < g → g + n ≤ s →
   CanonicalHeightWith2 g n s (1 + 1 / (s + 1)) (1 + 1 / (s + 1)) (ack 19 (s + 5) + 4 * s)
 
-def ackermannCountBound : Prop := ∀ s n : ℕ,
+def DivisorAckermannBounds2 : Prop := ∀ s n : ℕ,
   (2 ≤ n → n ≤ s → DivisorFormsAt2 0 n s (1 / (s + 1)) (ack 16 (s + 5) + 4 * s)) ∧
     ∀ g, 0 < g → g + n ≤ s → DivisorFormsAt2 g n s (1 / (s + 1)) (ack 19 (s + 5) + 4 * s)
 
@@ -40,10 +40,10 @@ theorem explicit_bounds_of_inputs (line : AckermannUniformBounds) (point : Genus
 
 theorem importedHeightAckermannBounds : HeightAckermannBounds2 := explicit_bounds_of_inputs MilnorWood2.uniform_bound curve_height_ackermann_bound ackermann_reduction_bounds
 
-theorem importedCanonicalAckermannBounds : ackermannPairBound := fun s g n pos le =>
+theorem importedCanonicalAckermannBounds : CanonicalAckermannBounds2 := fun s g n pos le =>
   ((curve_height_properties.comparison6 _ _ _ 0 _).2 n).2 (((importedHeightAckermannBounds s).2 g pos).2 n le).2
 
-theorem importedDivisorAckermannBounds : ackermannCountBound := fun s n =>
+theorem importedDivisorAckermannBounds : DivisorAckermannBounds2 := fun s n =>
   ⟨fun two le => (genus_zero_line_reductions n two).1 s _ _ ((importedHeightAckermannBounds s).1 n le),
     fun g pos le => positive_genus_divisor_reduction g n s _ _ pos (((importedHeightAckermannBounds s).2 g pos).2 n le).1⟩
 

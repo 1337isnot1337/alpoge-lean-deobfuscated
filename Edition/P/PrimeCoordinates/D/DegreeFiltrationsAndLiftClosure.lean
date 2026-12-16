@@ -74,7 +74,7 @@ private theorem controlledApprox_of_tendsto {K : Type} [Field K] {M : FiniteRank
 end Limits
 
 namespace GrowthActionCompatibility
-open SignedCoordinate hiding degree_smul2
+open SignedCoordinate hiding transitionDigitSum_smul
 open DegreeFiltration
 variable [W.IsDense] (O : GrowthActionCompatibility D η l G) (h : WindowParams p η l) (hG : Good D η l j G)
 include h hG

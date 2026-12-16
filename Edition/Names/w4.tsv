@@ -1457,7 +1457,7 @@ w404997	scaled_top_bounds
 w404999	exists_inl_or_inr
 w405000	hpLarge2
 w405001	place_maximalIdeal_ne_bot
-w405005	IsPointedSmoothFormDisk
+w405005	IsMarkedDisc2
 w405008	scheme_level_closing_final
 w405013	activeChoiceLoad
 w405014	natCast_mem_maximal
@@ -15648,7 +15648,7 @@ w456042	hCommonDenom
 w456043	modulus_le_top
 w456052	natDegree_pointFactor_le
 w456054	RationalRowNormalization
-w456057	ackermannCountBound
+w456057	DivisorAckermannBounds2
 w456063	idealPrime
 w456064	hCardMulAddLe
 w456065	hSqLe5

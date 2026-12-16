@@ -7,7 +7,7 @@ import P.AbelianHeights.T.TorsionFinitenessReductions
 
 noncomputable section
 
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 
 open CategoryTheory AlgebraicGeometry Limits MonObj Function NumberField Neron2
 
@@ -91,4 +91,4 @@ theorem finite_torsion_of_group_decomposition : SemiabelianTorsionReduction := b
   exact TorsionFiniteness.finite_torsion_mul (fun x y => mul_comm x y) _ _
     (hAuxInput k G₀ G j (p ^ a) hG hj key Ω) (hPrime k G m hG hm Ω)
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

@@ -7,7 +7,7 @@ import P.AbelianHeights.F.FunctionFieldGaloisCharacters
 
 noncomputable section
 
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 
 open Function
 
@@ -59,4 +59,4 @@ theorem field_criterion_of_dual_number_maps : DualNumberFieldCriterion := by
   have : Algebra.IsSeparable E K := Algebra.FormallyUnramified.isSeparable (K := E) (L := K)
   infer_instance
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

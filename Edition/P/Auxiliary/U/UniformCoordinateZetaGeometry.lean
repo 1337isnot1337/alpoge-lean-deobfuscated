@@ -46,7 +46,7 @@ def zeta (ζ : PrimePowerCombination W n) (E : SampleDomain → ZMod (p ^ n)) : 
 
 omit [NeZero p] in
 theorem shiftedStep_generated_fixed (c : ℝ≥0) {Δ : Type} {Z : SampleDomain → Δ} (h : Loc Z) : IsGeneratedFixed W Z (scaledRvFiltration W c Z) :=
-  ⟨(approx_closure_step_properties _).smul_step_of_ne_zero c fun t => FiniteRankModel.generated_mem_closure (.gen ⟨_, t, partitionPath_isAdapted h, rfl⟩),
+  ⟨(approx_closure_step_properties _).smul_step_mem c fun t => FiniteRankModel.generated_mem_closure (.gen ⟨_, t, partitionPath_isAdapted h, rfl⟩),
     fun g hg => by rw [smul_rvFiltration W g c h, hg]⟩
 omit [NeZero p] in
 theorem zero_generated_fixed {Δ : Type} (Z : SampleDomain → Δ) : IsGeneratedFixed W Z 0 := ⟨(approx_closure_step_properties _).zero_step, fun g _ => action_zero g⟩

@@ -20,7 +20,7 @@ def MonicPoleInverseSupport : Prop := ∀ (E : Type) [Field E] (S : Subring E) (
   SupportedIn S u⁻¹
 
 def CommonDenominatorBound2 : Prop := ∀ (F E : Type) [Field F] [Field E] [Algebra F E] (g n m : ℕ) (A : Subalgebra F F⸨X⸩)
-  (χ : Fin n → A →ₐ[F] F) (v : AbsoluteValue E ℝ) (ι : A →ₐ[F] E⸨X⸩) (μ : E) (η : F⸨X⸩), IsPointedSmoothFormDisk g χ v ι μ →
+  (χ : Fin n → A →ₐ[F] F) (v : AbsoluteValue E ℝ) (ι : A →ₐ[F] E⸨X⸩) (μ : E) (η : F⸨X⸩), IsMarkedDisc2 g χ v ι μ →
   IsPolarForm2 m χ η → IsSmoothFormDisk g v ι μ ∧ ∃ (y : E⸨X⸩) (a : Fin n → E) (N : ℕ), IsMonicPole (2 * g) y ∧
     SupportedIn {b | v b ≤ 1} y ∧ (∀ i, v (a i) ≤ 1) ∧ ∀ Ψ : F⸨X⸩ →+* E⸨X⸩, (∀ b : A, Ψ b.1 = ι b) →
       (∏ i, (y - algebraMap E _ (a i))) ^ N * Ψ η ∈ Submodule.span (Algebra.adjoin E (Set.range ι))
@@ -28,12 +28,12 @@ def CommonDenominatorBound2 : Prop := ∀ (F E : Type) [Field F] [Field E] [Alge
 
 def FinitePlacePolarCoeffBound : Prop := ∀ (F E : Type) [Field F] [Field E] [NumberField E] [Algebra F E] (g n m : ℕ)
   (A : Subalgebra F F⸨X⸩) (χ : Fin n → A →ₐ[F] F) (v : AbsoluteValue F ℝ) (w : FinitePlace E) (ι : A →ₐ[F] E⸨X⸩) (μ : E)
-  (η : F⸨X⸩), 0 < g → 0 < m → IsGenusGapAlgebra g A → (∀ a, w (algebraMap F E a) ≤ 1 ↔ v a ≤ 1) → IsPointedSmoothFormDisk g χ w.1 ι μ →
+  (η : F⸨X⸩), 0 < g → 0 < m → IsGenusGapAlgebra g A → (∀ a, w (algebraMap F E a) ≤ 1 ↔ v a ≤ 1) → IsMarkedDisc2 g χ w.1 ι μ →
     IsPolarForm2 m χ η → IsIntegralForm2 m A η v → w (μ ^ m * algebraMap F E (η.coeff 0)) ≤ 1
 
 def InfinitePlacePolarCoeffBound : Prop := ∀ (F E : Type) [Field F] [Field E] [Algebra F E] (g n m : ℕ) (A : Subalgebra F F⸨X⸩)
   (χ : Fin n → A →ₐ[F] F) (σ : E →+* ℂ) (ι : A →ₐ[F] E⸨X⸩) (μ : E) (η : F⸨X⸩), 0 < g → 0 < m → IsGenusGapAlgebra g A →
-  IsPointedSmoothFormDisk g χ (InfinitePlace.mk σ).1 ι μ → IsPolarForm2 m χ η → HasUnitMass2 m A η (σ.comp (algebraMap F E)) →
+  IsMarkedDisc2 g χ (InfinitePlace.mk σ).1 ι μ → IsPolarForm2 m χ η → HasUnitMass2 m A η (σ.comp (algebraMap F E)) →
     ‖σ (μ ^ m * algebraMap F E (η.coeff 0))‖ ≤ 50 ^ m
 
 def MarkedHeightBaseChange : Prop := ∀ (F E : Type) [Field F] [NumberField F] [Field E] [NumberField E] [Algebra F E] (g n : ℕ)

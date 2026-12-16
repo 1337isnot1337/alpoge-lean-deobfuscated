@@ -89,7 +89,7 @@ def UniformPluriformConstantCoeffBound : Prop := ∀ k m M N : ℕ, 0 < k → �
 
 def TwistedFormCoefficientBound : Prop := ∀ g m M N : ℕ, 0 < g → ∃ c ≥ (1 : ℝ), ForAllNumberFieldFunctionFields fun F K _ _ _ _ => ∀ (E : Type) [Field E]
   [Algebra F E] (j : K →ₐ[F] F⸨X⸩) (n : ℕ) (χ : Fin n → regularOff2 j →ₐ[F] F) (σ : E →+* ℂ) (ι : regularOff2 j →ₐ[F] E⸨X⸩)
-  (μ : E) (s τ : K), (j τ).order = 1 → IsGenusGapAlgebra g (regularOff2 j) → IsPointedSmoothFormDisk g χ (InfinitePlace.mk σ).1 ι μ →
+  (μ : E) (s τ : K), (j τ).order = 1 → IsGenusGapAlgebra g (regularOff2 j) → IsMarkedDisc2 g χ (InfinitePlace.mk σ).1 ι μ →
   IsPolarForm2 m χ (j s * derivative F (j τ) ^ m) → HasBoundedRatioWitnesses (σ.comp (algebraMap F E)) m M N s τ →
     ‖σ (μ ^ m * algebraMap F E ((j s * derivative F (j τ) ^ m).coeff 0))‖ ≤ c
 

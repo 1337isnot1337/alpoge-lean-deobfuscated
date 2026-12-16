@@ -7,7 +7,7 @@ import P.AbelianHeights.T.TorsionFinitenessReductions
 
 noncomputable section
 
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 
 open CategoryTheory AlgebraicGeometry Limits MonObj Function NumberField Neron2
 
@@ -127,4 +127,4 @@ theorem torsion_finiteness_of_open_subgroup : TorsionFiniteFromOpenSubgroup := b
   apply (cancel_mono j.hom.hom).1
   rw [MonObj.pow_comp, hh, MonObj.one_comp, mul_pow, inv_pow, point, hQAux6, inv_one, _root_.mul_one]
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

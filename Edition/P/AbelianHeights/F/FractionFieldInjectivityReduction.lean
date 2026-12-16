@@ -7,7 +7,7 @@ import P.AbelianHeights.F.FunctionFieldGaloisCharacters
 
 noncomputable section
 
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 
 open Function
 
@@ -66,4 +66,4 @@ theorem injectivity_of_fraction_field_data : InjectiveOfAlgebraicOverRange := by
   rw [hn] at hle
   exact absurd hle (by norm_cast; omega)
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

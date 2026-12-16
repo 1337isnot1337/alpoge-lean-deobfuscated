@@ -8,7 +8,7 @@ import P.AbelianHeights.E.ExplicitFamilyHeightIngredients
 
 noncomputable section
 
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 
 open CategoryTheory AlgebraicGeometry CartesianMonoidalCategory NumberField IsDedekindDomain MeasureTheory Module
 open WeierstrassCurve KaehlerDifferential
@@ -282,4 +282,4 @@ theorem torsion_integrality_and_reduction : TorsionSeparationReduction2 := by
   rw [hΔ] at hlt
   exact lt_irrefl _ hlt
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

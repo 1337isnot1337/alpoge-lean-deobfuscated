@@ -7,7 +7,7 @@ import P.AbelianHeights.E.ExplicitFamilyHeightIngredients
 
 noncomputable section
 
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 
 open CategoryTheory AlgebraicGeometry CartesianMonoidalCategory NumberField IsDedekindDomain MeasureTheory Module
 open WeierstrassCurve KaehlerDifferential
@@ -546,4 +546,4 @@ theorem curve_product_form_bounds : CurveProductFormBounds := by
     · exact hX i
     · exact hY i
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

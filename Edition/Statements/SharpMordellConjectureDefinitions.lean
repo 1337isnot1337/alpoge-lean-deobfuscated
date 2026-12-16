@@ -56,7 +56,7 @@ theorem definitions_eq :
     @_root_.SharpMordellConjecture.Arithmetic.MilnorWood.primeSum = @_root_.ArithmeticCore.MilnorWood2.primeSum2 ∧
     @_root_.SharpMordellConjecture.Arithmetic.MilnorWood.IsPointedCurve = @_root_.ArithmeticCore.MilnorWood2.IsPointedCurve2 ∧
     @_root_.SharpMordellConjecture.Arithmetic.MilnorWood.GoodReduction = @_root_.ArithmeticCore.MilnorWood2.HasSmoothIntegralModel ∧
-    @_root_.SharpMordellConjecture.Arithmetic.MilnorWood.IsMarkedDisc = @_root_.ArithmeticCore.MilnorWood2.IsPointedSmoothFormDisk ∧
+    @_root_.SharpMordellConjecture.Arithmetic.MilnorWood.IsMarkedDisc = @_root_.ArithmeticCore.MilnorWood2.IsMarkedDisc2 ∧
     @_root_.SharpMordellConjecture.Arithmetic.MilnorWood.MarkedReduction = @_root_.ArithmeticCore.MilnorWood2.MarkedReduction2 ∧
     @_root_.SharpMordellConjecture.Arithmetic.MilnorWood.MarkedHeightLe = @_root_.ArithmeticCore.MilnorWood2.MarkedHeightLe2 ∧
     @_root_.SharpMordellConjecture.Arithmetic.MilnorWood.DivisorReduction = @_root_.ArithmeticCore.MilnorWood2.DivisorReduction2 :=
@@ -476,20 +476,20 @@ theorem forms (g n d : ℕ) (ε B : ℝ) :
 theorem psi_fibre_iff : _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.PsiFibre ↔ _root_.ArithmeticCore.SmoothCurveData.GenusZeroFourPointHeightExists :=
   ⟨fun ⟨h, H⟩ => ⟨_, is_psi_height_up 0 4 h H⟩, fun ⟨h, H⟩ => ⟨_, is_psi_height_down 0 4 h H⟩⟩
 
-theorem importedHeightAckermannBounds : _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.HeightAckermannBounds ↔ _root_.ArithmeticCore.SmoothCurveData.HeightAckermannBounds2 := by
+theorem height_ackermann_bounds_iff : _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.HeightAckermannBounds ↔ _root_.ArithmeticCore.SmoothCurveData.HeightAckermannBounds2 := by
   unfold _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.HeightAckermannBounds _root_.ArithmeticCore.SmoothCurveData.HeightAckermannBounds2
   exact forall_congr' fun s => and_congr (forall_congr' fun n => imp_congr_right fun _ => line _ _ _ _ _)
     (forall_congr' fun g => imp_congr_right fun _ => and_congr
       (imp_congr_right fun _ => and_congr (point _ _ _ _) (curve_height_with_iff _ _ _ _ _))
       (forall_congr' fun n => imp_congr_right fun _ => and_congr (pair _ _ _ _ _) (pole _ _ _ _ _)))
 
-theorem importedCanonicalAckermannBounds : _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.CanonicalAckermannBounds ↔ _root_.ArithmeticCore.SmoothCurveData.ackermannPairBound := by
-  unfold _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.CanonicalAckermannBounds _root_.ArithmeticCore.SmoothCurveData.ackermannPairBound
+theorem canonical_ackermann_bounds_iff : _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.CanonicalAckermannBounds ↔ _root_.ArithmeticCore.SmoothCurveData.CanonicalAckermannBounds2 := by
+  unfold _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.CanonicalAckermannBounds _root_.ArithmeticCore.SmoothCurveData.CanonicalAckermannBounds2
   exact forall_congr' fun s => forall_congr' fun g => forall_congr' fun n =>
     imp_congr_right fun _ => imp_congr_right fun _ => canonical _ _ _ _ _ _
 
-theorem importedDivisorAckermannBounds : _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.DivisorAckermannBounds ↔ _root_.ArithmeticCore.SmoothCurveData.ackermannCountBound := by
-  unfold _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.DivisorAckermannBounds _root_.ArithmeticCore.SmoothCurveData.ackermannCountBound
+theorem divisor_ackermann_bounds_iff : _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.DivisorAckermannBounds ↔ _root_.ArithmeticCore.SmoothCurveData.DivisorAckermannBounds2 := by
+  unfold _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.DivisorAckermannBounds _root_.ArithmeticCore.SmoothCurveData.DivisorAckermannBounds2
   exact forall_congr' fun s => forall_congr' fun n => and_congr
     (imp_congr_right fun _ => imp_congr_right fun _ => forms _ _ _ _ _)
     (forall_congr' fun g => imp_congr_right fun _ => imp_congr_right fun _ => forms _ _ _ _ _)
@@ -503,7 +503,7 @@ theorem sharp_mordell_all_with_iff (G : ℕ → ℕ) : _root_.SharpMordellConjec
 theorem sharp_mordell_with_iff (G : ℕ → ℕ) : _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.SharpMordellWith G ↔ _root_.ArithmeticCore.SmoothCurveData.ModuliHeightConductorBound G :=
   ⟨sharp_mordell_with_up G, sharp_mordell_with_down G⟩
 
-theorem importedDivisorForms : _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.DivisorForms ↔ _root_.ArithmeticCore.SmoothCurveData.DivisorForms2 := by
+theorem divisor_forms_iff : _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.DivisorForms ↔ _root_.ArithmeticCore.SmoothCurveData.DivisorForms2 := by
   unfold _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.DivisorForms _root_.ArithmeticCore.SmoothCurveData.DivisorForms2
   rw [eq_nested_bound]
   exact forall_congr' fun s => forall_congr' fun n => and_congr
@@ -534,9 +534,9 @@ theorem explicitConstantsForm_iff_imported : _root_.SharpMordellConjecture.Expli
 theorem ackermannBoundsIff : _root_.SharpMordellConjecture.AckermannBounds ↔
     ((_root_.ArithmeticCore.SmoothCurveData.ModuliHeightConductorBound fun s => ack 19 (s + 5)) ∧
       (_root_.ArithmeticCore.SmoothCurveData.DiscMordell2 fun s => ack 19 (s + 5)) ∧
-      _root_.ArithmeticCore.SmoothCurveData.HeightAckermannBounds2 ∧ _root_.ArithmeticCore.SmoothCurveData.ackermannPairBound ∧ _root_.ArithmeticCore.SmoothCurveData.ackermannCountBound) := by
+      _root_.ArithmeticCore.SmoothCurveData.HeightAckermannBounds2 ∧ _root_.ArithmeticCore.SmoothCurveData.CanonicalAckermannBounds2 ∧ _root_.ArithmeticCore.SmoothCurveData.DivisorAckermannBounds2) := by
   unfold _root_.SharpMordellConjecture.AckermannBounds
-  rw [sharp_mordell_with_iff, disc_mordell_bound_iff, importedHeightAckermannBounds, importedCanonicalAckermannBounds, importedDivisorAckermannBounds]
+  rw [sharp_mordell_with_iff, disc_mordell_bound_iff, height_ackermann_bounds_iff, canonical_ackermann_bounds_iff, divisor_ackermann_bounds_iff]
 
 theorem auxiliaryInequalities_iff_imported : _root_.SharpMordellConjecture.AuxiliaryInequalities ↔
     (_root_.ArithmeticCore.SmoothCurveData.WeilOfDiscs2 ∧ _root_.ArithmeticCore.SmoothCurveData.GenusZeroFourPointHeightExists ∧ _root_.ArithmeticCore.SmoothCurveData.HeightConductorInequality) :=
@@ -546,7 +546,7 @@ theorem families_iff_imported : _root_.SharpMordellConjecture.Families ↔
     ((∀ g n : ℕ, 2 < 2 * g + n → _root_.ArithmeticCore.SmoothCurveData.PointedHeight2 g n) ∧
       _root_.ArithmeticCore.SmoothCurveData.DivisorForms2 ∧ _root_.ArithmeticCore.SmoothCurveData.SplittingProperties2) :=
   and_congr (forall_congr' fun g => forall_congr' fun n => imp_congr_right fun _ => ⟨pointed_height_up g n, pointed_height_down g n⟩)
-    (and_congr importedDivisorForms ⟨splitting_properties_up, splitting_properties_to_statement⟩)
+    (and_congr divisor_forms_iff ⟨splitting_properties_up, splitting_properties_to_statement⟩)
 
 theorem rings_iff_imported : _root_.SharpMordellConjecture.Rings ↔
     (_root_.ArithmeticCore.MilnorWood2.PointHeightDiagonal2 ∧ _root_.ArithmeticCore.MilnorWood2.PairHeightDiagonal2) :=

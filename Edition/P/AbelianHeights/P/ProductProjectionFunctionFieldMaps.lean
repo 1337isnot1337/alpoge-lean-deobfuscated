@@ -8,7 +8,7 @@ import P.AbelianHeights.E.ExplicitFamilyHeightIngredients
 
 noncomputable section
 
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 
 open CategoryTheory AlgebraicGeometry CartesianMonoidalCategory NumberField IsDedekindDomain MeasureTheory Module
 open WeierstrassCurve KaehlerDifferential
@@ -144,4 +144,4 @@ theorem product_function_field_of_generic_maps : ProductGenerationImplication :=
   obtain ⟨y, rfl⟩ := hsurj x
   exact y.2
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

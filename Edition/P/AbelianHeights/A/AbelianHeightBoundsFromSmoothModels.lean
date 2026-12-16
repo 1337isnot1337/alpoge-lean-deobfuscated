@@ -7,7 +7,7 @@ import P.Arithmetic.S.SemistableValuationAndCountingInputsPart2
 import P.AbelianHeights.A.AbelianHeightAndReductionStatements
 
 noncomputable section
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 open NumberField Neron2 Module ArithmeticCore.AbelianHeights2.Dual Semistable2 ArithmeticCore.Effective ArithmeticCore.Effective.DualAssembly ArithmeticCore.Effective.SemistableCounting
 
 theorem model_height_iff_regular_form_height {L : IntermediateField ℚ (AlgebraicClosure ℚ)} [NumberField L] {A : AbelianVariety2 L} {g : ℕ}
@@ -93,4 +93,4 @@ theorem importedStableHeightBound : StableHeightWith2 fun g n d => ack 28 (g + n
   have hGLB : IsGLB (bounds2 m) _ := isGLB_csInf ⟨_, h⟩ ((dual_bound_holds K A m hm).imp fun _ h => h.2)
   ⟨hGLB, hGLB.1 h⟩
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

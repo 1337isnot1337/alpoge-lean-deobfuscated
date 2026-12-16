@@ -7,7 +7,7 @@ import P.AbelianHeights.P.ProperModelIntegrality
 import P.AbelianHeights.S.SmoothExtensionPropertyCharts
 
 noncomputable section
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 open CategoryTheory AlgebraicGeometry Limits NumberField Neron2
 
 namespace SmoothModelIntegrality
@@ -106,4 +106,4 @@ theorem smooth_model_group_law_consequence : ModelIntegralityReduction := by
     change IsProper (pullback.snd 𝒩.hom _); infer_instance
   exact (hData κ).2 ⟨(baseChange2 e G).X, inferInstance, hp, hi⟩
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

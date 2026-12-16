@@ -15,7 +15,7 @@ namespace ArithmeticCore.MilnorWood2
 
 variable {F E : Type} [Field F] [Field E] [Algebra F E] {n : ℕ} {A : Subalgebra F F⸨X⸩}
 
-def IsPointedSmoothFormDisk (g : ℕ) (χ : Fin n → A →ₐ[F] F) (v : AbsoluteValue E ℝ) (ι : A →ₐ[F] E⸨X⸩) (μ : E) : Prop := μ ≠ 0 ∧
+def IsMarkedDisc2 (g : ℕ) (χ : Fin n → A →ₐ[F] F) (v : AbsoluteValue E ℝ) (ι : A →ₐ[F] E⸨X⸩) (μ : E) : Prop := μ ≠ 0 ∧
   (∀ f : A, (ι f).order = f.1.order ∧ (ι f).leadingCoeff = μ ^ f.1.order * algebraMap F E f.1.leadingCoeff) ∧
   ∀ k ∈ Set.Icc (2 * g) (4 * g), ∃ (c : A →₀ E) (f : E⸨X⸩), f = (c.sum fun a e => e • ι a) ∧ f.order = -(k : ℤ) ∧
     f.leadingCoeff = 1 ∧ (∀ m, v (f.coeff m) ≤ 1) ∧ ∀ i, v (c.sum fun a e => e * algebraMap F E (χ i a)) ≤ 1
@@ -27,7 +27,7 @@ def MarkedReduction2 (g : ℕ) (χ : Fin n → A →ₐ[F] F) (w : AbsoluteValue
 
 def MarkedHeightLe2 (g : ℕ) (χ : Fin n → A →ₐ[F] F) (h : ℝ) : Prop := ∃ (E : Type) (_ : Field E) (_ : NumberField E)
   (_ : Algebra F E) (μ : InfinitePlace E → E) (ν : FinitePlace E → E),
-    (∀ v, ∃ ι : A →ₐ[F] E⸨X⸩, IsPointedSmoothFormDisk g χ v.1 ι (μ v)) ∧ (∀ v, ∃ ι : A →ₐ[F] E⸨X⸩, IsPointedSmoothFormDisk g χ v.1 ι (ν v)) ∧
+    (∀ v, ∃ ι : A →ₐ[F] E⸨X⸩, IsMarkedDisc2 g χ v.1 ι (μ v)) ∧ (∀ v, ∃ ι : A →ₐ[F] E⸨X⸩, IsMarkedDisc2 g χ v.1 ι (ν v)) ∧
     {v : FinitePlace E | v (ν v) ≠ 1}.Finite ∧
     -(∑ v : InfinitePlace E, v.mult * Real.log (v (μ v)) + ∑ᶠ v : FinitePlace E, Real.log (v (ν v))) ≤ finrank F E * h
 

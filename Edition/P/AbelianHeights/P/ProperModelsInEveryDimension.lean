@@ -10,7 +10,7 @@ import P.Periods.G.GeometricConnectednessOfGroups
 import P.AdditionalResults.S.SchemeSectionEvalAndCoords
 
 noncomputable section
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 open CategoryTheory AlgebraicGeometry Limits CartesianMonoidalCategory NumberField Neron2 ArithmeticCore.AbelianHeights2.Dual Semistable2 LocalStructure4
 
 theorem weierstrass_abelian_variety_data : EllipticCurveAsAbelianVariety := by
@@ -63,4 +63,4 @@ theorem models_of_group_law_and_reduction (law : UniqueCompatibleGroupLaw) (red 
   let ⟨l, h, _⟩ := law K _ A 𝒩 n
   ⟨K, inferInstance, A, 𝒩, d, n, (red K A 𝒩 l p h).2⟩
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

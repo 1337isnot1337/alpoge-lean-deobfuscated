@@ -8,7 +8,7 @@ import P.AbelianHeights.F.FunctionFieldGaloisCharacters
 
 noncomputable section
 
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 
 open Function
 
@@ -486,4 +486,4 @@ theorem frobenius_lifts_of_conjugacy : FrobeniusPlacesReduction := by
   · exact local_power_map_of_congruence (P i) (O i) (hO i) (hN i) (φ i : algClosureRatFunc k →+* algClosureRatFunc k) _
       (hPhi4 i) (hφ i)
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

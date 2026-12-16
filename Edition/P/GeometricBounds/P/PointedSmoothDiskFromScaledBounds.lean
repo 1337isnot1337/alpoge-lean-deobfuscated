@@ -79,7 +79,7 @@ theorem pointed_smooth_disk_of_scaled_bounds (field_arithmetic_inputs : StepBoun
     (D : PointedFiltration E g n) (Ψ : E⸨X⸩ ≃ₐ[E] E⸨X⸩) (μ : E) (v : AbsoluteValue E ℝ) (hD : D.IsStandard)
     (hiso : ((⟨C, p⟩ : PointedFiltration F g n).map (algebraMap F E)).EquivariantBasisChanges D 1 Ψ) (hμ : μ ≠ 0)
     (hb : ∀ j ∈ Set.Icc (2 * g) (4 * g), (∀ w : ℕ, v (μ ^ w * D.c j w) ≤ 1) ∧ ∀ i, v (μ ^ j * D.val i j) ≤ 1) :
-    ∃ ι : A →ₐ[F] E⸨X⸩, IsPointedSmoothFormDisk g χ v ι μ := by
+    ∃ ι : A →ₐ[F] E⸨X⸩, IsMarkedDisc2 g χ v ι μ := by
   have hS := field_arithmetic_inputs.cells.order_zero_constant_coeff
   have hΨ : (C.map (algebraMap F E)).EquivariantBasisChanges D.toSaturatedFiltration 1 Ψ := hiso.1
   set muUnit : Eˣ := Units.mk0 μ hμ with hMuLower4

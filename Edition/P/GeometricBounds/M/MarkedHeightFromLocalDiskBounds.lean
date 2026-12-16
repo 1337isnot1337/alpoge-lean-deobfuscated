@@ -76,12 +76,12 @@ private theorem pointed_disks_of_scaling_box_bounds (hS : FiltrationProperties) 
     (hdisc : ∀ (D : PointedFiltration E g n) (Ψ : E⸨X⸩ ≃ₐ[E] E⸨X⸩) (μ : E) (v : AbsoluteValue E ℝ), D.IsStandard →
       (M.map (algebraMap F E)).EquivariantBasisChanges D 1 Ψ → μ ≠ 0 → (∀ j ∈ Set.Icc (2 * g) (4 * g),
         (∀ w : ℕ, v (μ ^ w * D.c j w) ≤ 1) ∧ ∀ i, v (μ ^ j * D.val i j) ≤ 1) →
-          ∃ ι : A →ₐ[F] E⸨X⸩, IsPointedSmoothFormDisk g χ v ι μ)
+          ∃ ι : A →ₐ[F] E⸨X⸩, IsMarkedDisc2 g χ v ι μ)
     {D : PointedFiltration E g n} {Ψ : E⸨X⸩ ≃ₐ[E] E⸨X⸩} (hD : D.IsStandard) (hMatched5 : D.MatchedGenerated)
     (hMapProp2 : (M.map (algebraMap F E)).EquivariantBasisChanges D 1 Ψ) (v : AbsoluteValue E ℝ) {a : E} (ha : a ≠ 0)
     (hCoeffBound57 : ∀ p ∈ scalingBox g n, v (D.coordinate9 p) ≤ v a ^ p.lossWeight.toNat) :
-    ((∀ m : ℕ, v m = m) → ∃ ι : A →ₐ[F] E⸨X⸩, IsPointedSmoothFormDisk g χ v ι (a * 2 ^ 2 ^ (4 * g + 4) ^ 2)⁻¹) ∧
-      (IsNonarchimedean v → ∃ ι : A →ₐ[F] E⸨X⸩, IsPointedSmoothFormDisk g χ v ι ((small g : E) ^ 2 * a⁻¹)) := by
+    ((∀ m : ℕ, v m = m) → ∃ ι : A →ₐ[F] E⸨X⸩, IsMarkedDisc2 g χ v ι (a * 2 ^ 2 ^ (4 * g + 4) ^ 2)⁻¹) ∧
+      (IsNonarchimedean v → ∃ ι : A →ₐ[F] E⸨X⸩, IsMarkedDisc2 g χ v ι ((small g : E) ^ 2 * a⁻¹)) := by
   obtain ⟨-, -, -, -, hReduceD, -⟩ := hS.hReduce E g D.toSaturatedFiltration hD.1
   obtain ⟨D', Θ, hDScale, hDs, -, -, -, hThetaSpec, -⟩ := hReduceD (Units.mk0 a ha)⁻¹
   have hCoeffScale : ∀ (j w : ℕ), D.c j w = a ^ w * D'.c j w := by
@@ -191,12 +191,12 @@ theorem marked_height_from_system_heights : SystemToMarkedHeightReduction := by
   obtain ⟨E, _, _, _, a, b, ha, hb, hfin, hsum⟩ := hQ F hr (M.coordinate9 ∘ co) S hPoint S.finite_toSet hoff
   have hBasisRed := hE.cells.order_zero_constant_coeff.hReduce
   have hinf : ∀ v : InfinitePlace E,
-      ∃ ι : A →ₐ[F] E⸨X⸩, IsPointedSmoothFormDisk g χ v.1 ι (a v * 2 ^ 2 ^ (4 * g + 4) ^ 2)⁻¹ := by
+      ∃ ι : A →ₐ[F] E⸨X⸩, IsMarkedDisc2 g χ v.1 ι (a v * 2 ^ 2 ^ (4 * g + 4) ^ 2)⁻¹ := by
     intro v
     obtain ⟨ha0, D, Ψ, hD, hMatched5, hMapProp2, hCoeffBound57⟩ := exists_basis_change_with_box_bounds hBasisRed hML hg hdesc hMf v.1 (a v) (ha v)
     exact (pointed_disks_of_scaling_box_bounds hE.cells.order_zero_constant_coeff hg (hdisc E) hD hMatched5 hMapProp2 v.1 ha0 hCoeffBound57).1
       (infinitePlace_natCast3 v)
-  have hLocalEmb : ∀ v : FinitePlace E, ∃ ι : A →ₐ[F] E⸨X⸩, IsPointedSmoothFormDisk g χ v.1 ι ((small g : E) ^ 2 * (b v)⁻¹) := by
+  have hLocalEmb : ∀ v : FinitePlace E, ∃ ι : A →ₐ[F] E⸨X⸩, IsMarkedDisc2 g χ v.1 ι ((small g : E) ^ 2 * (b v)⁻¹) := by
     intro v
     obtain ⟨ha0, D, Ψ, hD, hMatched5, hMapProp2, hCoeffBound57⟩ := exists_basis_change_with_box_bounds hBasisRed hML hg hdesc hMf v.1 (b v) (hb v)
     exact (pointed_disks_of_scaling_box_bounds hE.cells.order_zero_constant_coeff hg (hdisc E) hD hMatched5 hMapProp2 v.1 ha0 hCoeffBound57).2

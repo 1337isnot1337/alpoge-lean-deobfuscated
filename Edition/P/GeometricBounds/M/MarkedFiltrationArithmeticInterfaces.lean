@@ -102,7 +102,7 @@ def MarkedModelFromAlgebraCharacters : Prop := ∀ (F : Type) [Field F] [NumberF
     (∀ w : FinitePlace F, MarkedReduction2 g χ w.1 → HasGoodModelAt2 M w) ∧
     ∀ (E : Type) [Field E] [Algebra F E] (D : PointedFiltration E g n) Ψ (μ : E) (v : AbsoluteValue E ℝ), D.IsStandard →
       (M.map (algebraMap F E)).EquivariantBasisChanges D 1 Ψ → μ ≠ 0 → (∀ j ∈ Set.Icc (2 * g) (4 * g),
-        (∀ w : ℕ, v (μ ^ w * D.c j w) ≤ 1) ∧ ∀ i, v (μ ^ j * D.val i j) ≤ 1) → ∃ ι : A →ₐ[F] E⸨X⸩, IsPointedSmoothFormDisk g χ v ι μ
+        (∀ w : ℕ, v (μ ^ w * D.c j w) ≤ 1) ∧ ∀ i, v (μ ^ j * D.val i j) ≤ 1) → ∃ ι : A →ₐ[F] E⸨X⸩, IsMarkedDisc2 g χ v ι μ
 
 structure StepBoundInputs : Prop where
   additionLawsExistIff : BoxEstimates

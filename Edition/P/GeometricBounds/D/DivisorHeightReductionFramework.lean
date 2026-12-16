@@ -68,7 +68,7 @@ def UnramifiedOfGaloisSeparation : Prop := ∀ (F L R : Type) [Field F] [NumberF
 def PointedDiskRestriction : Prop := ∀ (F L E : Type) [Field F] [Field L] [Field E] [Algebra F L] [Algebra L E] [Algebra F E]
   [IsScalarTower F L E] (g n : ℕ) (A : Subalgebra F F⸨X⸩) (A' : Subalgebra L L⸨X⸩) (j : A →+* A')
   (χ : Fin n → A →ₐ[F] E) (χ' : Fin n → A' →ₐ[L] L) (v : AbsoluteValue E ℝ) ι' μ, IsLaurentScalarExtension j →
-  (∀ i f, χ i f = algebraMap L E (χ' i (j f))) → IsPointedSmoothFormDisk g χ' v ι' μ → ∃ ι, IsTwistedSmoothFormDisk g χ v ι μ
+  (∀ i f, χ i f = algebraMap L E (χ' i (j f))) → IsMarkedDisc2 g χ' v ι' μ → ∃ ι, IsTwistedSmoothFormDisk g χ v ι μ
 
 def EvalHeightRestricts : Prop := ∀ (g n r : ℕ) (ε B : ℝ), 0 < g → 0 ≤ ε → ε ≤ 1 → 0 ≤ B →
   MarkedHeightAt2 g n (r * n.factorial) ε B → DivisorHeightAt2 g n r ε (B + 2 * r * n.factorial)

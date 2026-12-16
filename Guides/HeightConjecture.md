@@ -460,7 +460,7 @@ $$
 \mathrm{importedAllVarietiesOccurInFamilies}\rangle
 $$
 
-fed to `.2` of the iff. The first, third, and fourth live in `ArithmeticCore.AbelianHeights2.ArtinSchreier` (`P.M67914` and `P.M35971`); the second and fifth in `ArithmeticCore.Effective.DualAssembly`
+fed to `.2` of the iff. The first, third, and fourth live in `ArithmeticCore.AbelianHeights2.Semiabelian2` (`P.M67914` and `P.M35971`); the second and fifth in `ArithmeticCore.Effective.DualAssembly`
 (`P.M34430`).
 
 **The `P.M34430` instantiations.** In [`AckermannPointsAndHeightBoundsPart2`](../Edition/P/Arithmetic/A/AckermannPointsAndHeightBoundsPart2.lean#L21-L42): `ack_bound_explicit` (`w637567`, `P.M34430 16–19`)

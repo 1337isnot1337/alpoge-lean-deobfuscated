@@ -8,7 +8,7 @@ import P.AbelianHeights.F.FunctionFieldGaloisCharacters
 
 noncomputable section
 
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 
 open Function
 
@@ -446,4 +446,4 @@ theorem fixed_elements_finite_generation : ArtinSchreierDifferenceReduction := b
   obtain ⟨a, ha, a', ha', hFixA, hCompat87⟩ := (hMemGrowth _).1 hPowMem15
   exact ⟨i, a, ha, a', ha', hFixA, hCompat87⟩
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

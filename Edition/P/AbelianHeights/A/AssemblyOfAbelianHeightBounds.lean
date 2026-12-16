@@ -5,7 +5,7 @@ both the lower and upper abelian height statements.
 
 import P.AbelianHeights.T.TorsionFinitenessReductions
 
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 
 theorem height_bounds_of_ingredients (hDualCriterion : DualNumberFieldCriterion) (hFrobPlace : ValuationRingExtension) (inj : InjectiveOfAlgebraicOverRange) (con : GaloisActsTransitivelyOnLifts)
     (loc : ValuationAtMaximalIdeal) (hIntegralConst2 : IntegralAtZeroAndInftyConstant) (hArtinSchreierLift : ArtinSchreierLiftReduction) (hConclusion : ArtinSchreierDifferenceReduction) (hCharacterBound2 : CharacterBoundReduction)
@@ -17,4 +17,4 @@ theorem height_bounds_of_ingredients (hDualCriterion : DualNumberFieldCriterion)
   ⟨top bas p (fib p (hCharTorsion (hCharacterBound2 hIntegralConst2 (hArtinSchreierLift con loc) hConclusion) (hFrobenius8 con loc) (cur hTripleSupport) hCoordinates3 (lan hFrobPlace hLift68 (gen hDualCriterion inj)) (red hLift68))
     (tor bas) hTorsionArg) (law bas) hFinal50, hConclusionAux4 bas⟩
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

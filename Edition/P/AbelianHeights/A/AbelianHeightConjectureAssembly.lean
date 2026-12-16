@@ -47,7 +47,7 @@ import P.AbelianHeights.F.FiniteTorsionOfAlgebraicTori
 import P.AbelianHeights.D.DualNumberDerivationsAndDifferentials
 import P.AbelianHeights.S.SemiabelianToriAndAbelianVarieties
 
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 open ArithmeticCore.Effective.DualAssembly
 
 theorem semistable_model_and_unique_group_law : SemistableModelBound ∧ UniqueCompatibleGroupLaw :=
@@ -74,4 +74,4 @@ theorem smooth_model_integrality : SmoothModelIntegrality :=
 
 theorem models_exist_in_every_dimension : SemistableNeronModelsInEveryDimension := models_of_group_law_and_reduction unique_compatible_group_law smooth_model_integrality
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

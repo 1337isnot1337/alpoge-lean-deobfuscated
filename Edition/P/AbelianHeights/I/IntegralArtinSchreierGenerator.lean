@@ -8,7 +8,7 @@ import P.AbelianHeights.F.FunctionFieldGaloisCharacters
 
 noncomputable section
 
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 
 open Function
 
@@ -414,4 +414,4 @@ theorem integral_artin_schreier : ArtinSchreierLiftReduction := by
   intro hconj hloc k _ p _ _ s χ u hu hunr
   exact integral_artin_schreier.exists_artin_schreier_integral_solution hconj hloc hu hunr
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

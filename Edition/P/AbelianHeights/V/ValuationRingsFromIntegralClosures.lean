@@ -7,7 +7,7 @@ import P.AbelianHeights.F.FunctionFieldGaloisCharacters
 
 noncomputable section
 
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 
 open Function
 
@@ -319,4 +319,4 @@ theorem residue_lifts_and_valuation_rings : ValuationAtMaximalIdeal := by
   exact ⟨residue_lifts_and_valuation_rings.exists_algebraic_residue_lift u P,
     residue_lifts_and_valuation_rings.exists_valuation_of_local_relations u P hP (residue_lifts_and_valuation_rings.exists_poly_coeff_not_mem u hu P hP)⟩
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

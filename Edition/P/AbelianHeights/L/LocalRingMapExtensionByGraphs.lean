@@ -7,7 +7,7 @@ import P.AbelianHeights.F.FunctionFieldGaloisCharacters
 
 noncomputable section
 
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 
 open Function
 
@@ -183,4 +183,4 @@ theorem valuation_extension_of_ring_map : ValuationRingExtension := by
   have hbase : ∀ r, (j r, f r) ∈ G := fun r => hGMem10 ⟨r, rfl⟩
   exact ⟨O, g, fun a => (hGraphMem (hbase a)).1, fun a => (hGraphMem (hbase a)).2⟩
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

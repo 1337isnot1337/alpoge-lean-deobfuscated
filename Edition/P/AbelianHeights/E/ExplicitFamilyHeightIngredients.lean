@@ -9,7 +9,7 @@ import P.AbelianHeights.A.ArchimedeanTopFormHeightStatement
 import P.AbelianHeights.A.AbelianHeightAndReductionStatements
 
 noncomputable section
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 open CategoryTheory AlgebraicGeometry CartesianMonoidalCategory NumberField IsDedekindDomain MeasureTheory Module
 open WeierstrassCurve KaehlerDifferential
 open scoped ENNReal NNReal
@@ -60,4 +60,4 @@ def ProductGenerationImplication : Prop := GenericPointSurjective → ProductFun
 def SlopeSharpReduction : Prop := ∀ C, Dual.IdealHeightBound2 C → Dual.AllVarietiesOccurInFamilies2 → Dual.ArchimedeanTopFormBound →
   InverseIntegralBound → CurveProductFormBounds → InvariantDifferentialLogForm → HeightLowerBoundFromVolume → BadPrimesNormBound → ExistsGoodFamilyVariety → SlopeSharp2
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

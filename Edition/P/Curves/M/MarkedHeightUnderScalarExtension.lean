@@ -81,7 +81,7 @@ private theorem extend_local_height_data {g n n' : ℕ} {A : Subalgebra F F⸨X�
     (hχ : ∀ i, ∃ k, ∀ a : A, algebraMap E L (χ' i ⟨_, map_mem_extend E a.2⟩) = algebraMap E' L (χ k a))
     {v : AbsoluteValue E' ℝ} {w : AbsoluteValue L ℝ}
     (hvw : ∀ x, w (algebraMap E' L x) ≤ 1 ↔ v x ≤ 1) {ι : A →ₐ[F] E'⸨X⸩} {μ : E'} (hι : IsTwistedSmoothFormDisk g χ v ι μ) :
-    ∃ ι' : extend2 A E →ₐ[E] L⸨X⸩, IsPointedSmoothFormDisk g χ' w ι' (algebraMap E' L μ) := by
+    ∃ ι' : extend2 A E →ₐ[E] L⸨X⸩, IsMarkedDisc2 g χ' w ι' (algebraMap E' L μ) := by
   classical
   choose τ hχ using hχ
   let ρ := mapRingHom3 (algebraMap E' L)

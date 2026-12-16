@@ -7,7 +7,7 @@ import P.AbelianHeights.F.FunctionFieldGaloisCharacters
 
 noncomputable section
 
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 
 open Function
 
@@ -174,4 +174,4 @@ theorem uniform_character_bound_of_span : CharacterBoundReduction := by
   rw [hH, hcard, Nat.card_zmod]
   exact_mod_cast Nat.pow_le_pow_right (Fact.out : p.Prime).pos hfr
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

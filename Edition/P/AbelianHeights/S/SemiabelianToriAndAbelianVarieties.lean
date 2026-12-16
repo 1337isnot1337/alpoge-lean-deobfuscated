@@ -7,7 +7,7 @@ import P.AbelianHeights.T.TorsionFinitenessReductions
 
 noncomputable section
 
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 
 open CategoryTheory AlgebraicGeometry Limits MonObj Function NumberField Neron2
 
@@ -104,4 +104,4 @@ theorem semiabelian_basic_examples : CMFieldProperties2 := by
   intro k _
   exact ⟨semiabelian_basic_examples.split_torus_is_semiabelian k, semiabelian_basic_examples.abelian_variety_is_semiabelian k⟩
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

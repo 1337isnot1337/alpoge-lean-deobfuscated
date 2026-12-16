@@ -18,10 +18,10 @@ private theorem sum_log_place_norms_le {F : Type} [Field F] [NumberField F] {g n
     {χ : Fin n → A →ₐ[F] F} {h c : ℝ} (hh : MarkedHeightLe2 g χ h) (a : InfinitePlace F → F)
     (a' : FinitePlace F → F) (ha : ∀ v, a v ≠ 0) (ha' : ∀ v, a' v ≠ 0)
     (hinf : ∀ (E : Type) [Field E] [Algebra F E] (σ : E →+* ℂ) (ι : A →ₐ[F] E⸨X⸩) (μ : E),
-      IsPointedSmoothFormDisk g χ (InfinitePlace.mk σ).1 ι μ →
+      IsMarkedDisc2 g χ (InfinitePlace.mk σ).1 ι μ →
         ‖σ (μ ^ m * algebraMap F E (a (InfinitePlace.mk (σ.comp (algebraMap F E)))))‖ ≤ c)
     (hfin : ∀ (E : Type) [Field E] [NumberField E] [Algebra F E] (v : FinitePlace F) (w : FinitePlace E)
-      (ι : A →ₐ[F] E⸨X⸩) (μ : E), (∀ a, w (algebraMap F E a) ≤ 1 ↔ v a ≤ 1) → IsPointedSmoothFormDisk g χ w.1 ι μ →
+      (ι : A →ₐ[F] E⸨X⸩) (μ : E), (∀ a, w (algebraMap F E a) ≤ 1 ↔ v a ≤ 1) → IsMarkedDisc2 g χ w.1 ι μ →
         w (μ ^ m * algebraMap F E (a' v)) ≤ 1)
     (hFiniteSupport5 : {v : FinitePlace F | v (a' v) ≠ 1}.Finite) :
     ∑ v : InfinitePlace F, v.mult * Real.log (v (a v)) + ∑ᶠ v : FinitePlace F, Real.log (v (a' v)) ≤
@@ -35,7 +35,7 @@ private theorem sum_log_place_norms_le {F : Type} [Field F] [NumberField F] {g n
     obtain ⟨ι, hι⟩ := hμ w
     have hσ : InfinitePlace.mk (w.embedding.comp (algebraMap F E)) = w.comap (algebraMap F E) := by
       rw [← InfinitePlace.comap_mk, InfinitePlace.mk_embedding]
-    have hdisc : IsPointedSmoothFormDisk g χ (InfinitePlace.mk w.embedding).1 ι (μ w) := by rwa [InfinitePlace.mk_embedding]
+    have hdisc : IsMarkedDisc2 g χ (InfinitePlace.mk w.embedding).1 ι (μ w) := by rwa [InfinitePlace.mk_embedding]
     have hb := hinf E w.embedding ι (μ w) hdisc
     rw [hσ, map_mul, map_pow, norm_mul, norm_pow, InfinitePlace.norm_embedding_eq,
       InfinitePlace.norm_embedding_eq] at hb

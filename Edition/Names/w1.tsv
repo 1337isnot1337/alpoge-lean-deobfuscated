@@ -7875,7 +7875,7 @@ w128224	sum_equivFin_eq_finsetSum
 w128225	differentiableAt_cauchy_quotient2
 w128227	hPowDecay
 w128228	hSZeroBound4
-w128231	ackermannPairBound
+w128231	CanonicalAckermannBounds2
 w128232	splitPrimes_and3
 w128235	hAct3
 w128237	extendedLocalDefect_mul_of_surjective

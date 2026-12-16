@@ -7,7 +7,7 @@ proper models follow from listed ingredients.
 import P.AbelianHeights.T.TorsionFinitenessReductions
 
 noncomputable section
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 open CategoryTheory AlgebraicGeometry NumberField Neron2
 
 def ProperModelConnectedFibers : Prop := ∀ (K : IntermediateField ℚ (AlgebraicClosure ℚ)) (A : AbelianVariety2 K)
@@ -20,4 +20,4 @@ def SmoothModelIntegrality : Prop := ∀ (K : IntermediateField ℚ (AlgebraicCl
 
 def ModelIntegralityReduction : Prop := ValuationRingExtension → BaseChangePointsEquiv → CMFieldProperties2 → ProperModelConnectedFibers → SmoothModelIntegrality
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

@@ -7,7 +7,7 @@ import P.AbelianHeights.T.TorsionFinitenessReductions
 
 noncomputable section
 
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 
 open CategoryTheory AlgebraicGeometry Limits MonObj Function NumberField Neron2
 
@@ -273,4 +273,4 @@ theorem unique_group_law_of_base_change : UniqueGroupLawReduction := by
   exact ⟨UniqueCompatibleGroupLaw.extendedGroupLaw hN, UniqueCompatibleGroupLaw.extended_group_law_compatible hB hN,
     fun l hl => UniqueCompatibleGroupLaw.compatible_group_law_unique hN hB l _ hl (UniqueCompatibleGroupLaw.extended_group_law_compatible hB hN)⟩
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2
