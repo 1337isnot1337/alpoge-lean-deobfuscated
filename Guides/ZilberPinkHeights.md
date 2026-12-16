@@ -434,7 +434,47 @@ The critical line therefore supplies $\delta=1/2$ directly.
 
 The same field is one of the five inputs to
 `abelian_chebotarev_three_halves` above.
-The construction of `stage_hypotheses_hold` is used here by statement.
+
+**How the stage hypotheses are built.** `stage_hypotheses_hold`
+([`P.M85766`](../Edition/P/AuxiliaryBounds/S/StageHypothesesFromFieldCriterion.lean#L15))
+applies `stage_hypotheses_of_field_criterion` to
+`ZeroEstimates.main_statement_proof`. The second term
+([`P.M26845`](../Edition/P/AuxiliaryBounds/Q/QuantitativeFieldCriterionAssembly.lean#L26-L27))
+has type `dedekindZeroFreeRightOfHalf`
+([`P.M87040`](../Edition/P/ZeroEstimates/Z/ZeroFreeRegionsForDedekindZeta.lean#L21-L22)), which says that
+for every number field $K$, some continuation of $(s-1)\zeta_K(s)$ to
+$\operatorname{Re}s>1/2$ is nonzero there.
+Its proof, through the field criterion, is used by statement.
+
+`stage_hypotheses_of_field_criterion`
+([`P.M87109`](../Edition/P/SpecialSubvarieties/S/StageHypothesesFromFieldCriterion.lean#L13-L17))
+first turns that input into `internalERH`.
+It passes the established functional equation `base_analytic_result` and the
+zero-free input to `PairBounds2.internal_erh_of_field_criterion`
+([`P.M39250`](../Edition/P/SpecialSubvarieties/D/DedekindERHFromFieldCriterion.lean#L19-L51)).
+For a field $K$, that proof takes the witness $W$ from the zero-free input.
+The function built from the completed zeta function is differentiable
+everywhere and agrees with $W$ when $\operatorname{Re}s>1$.
+The identity theorem on the connected half-plane gives agreement throughout
+$\operatorname{Re}s>1/2$, so it is nonzero there.
+A zero $s$ with $\operatorname{Re}s>0$ cannot have
+$\operatorname{Re}s>1/2$.
+If $\operatorname{Re}s<1/2$, the symmetry of the completed witness moves
+the zero to $1-s$, which lies in the nonzero region.
+Only $\operatorname{Re}s=1/2$ remains.
+Here the helper lemmas for differentiability, agreement and symmetry are used by statement.
+
+The result then goes to `stage_hypotheses_of_internal_erh`
+([`P.M31378`](../Edition/P/SpecialSubvarieties/S/StageHypothesesFromDedekindERH.lean#L12-L16)),
+which derives the Dirichlet GRH field from `internalERH` and calls
+`stage_hypotheses_of_grh_erh`
+([`P.M97855`](../Edition/P/SpecialSubvarieties/S/StageHypothesesAssembly.lean#L15-L16)).
+That last step is a six-part tuple.
+It fills the six fields in order with the two derived inputs, then
+`base_analytic_result`, `character_result`,
+`completed_hecke_growth_bound_holds` and `exists_character_of_extension`.
+Those four established inputs, and the Dirichlet derivation, are used by
+statement.
 
 **Specialization.** [`P.M90928 8–12`](../Edition/P/SpecialSubvarieties/C/ClosedEncodingConsequences.lean#L13-L17)
 is five one-line theorems, each the corresponding conditional internal theorem
@@ -466,7 +506,7 @@ The third argument `c` passes through **unchanged** (`EffectiveMixedShimuraModel
 [`Statements.ZilberPinkHeightsProvedC 4–5`](../Edition/Statements/ZilberPinkHeightsProvedC.lean#L10-L11)
 is `of` at the three `P.M90928` terms, and the entry point merely renames `of` to `assembleZilberPinkHeights` and opens the three theorems ([`ZilberPinkHeightsC`](../EntryPoints/project-zilber-pink/ZilberPinkHeightsC.lean#L14-L22)).
 
-This passage follows how the supplied antecedent gives the bound and how the mixed conjunct is transported. It leaves the construction of the stage hypotheses and the `body`, `modularModel` and `mixed_*_eq` equivalence proofs for separate treatment.
+This passage follows how the supplied antecedent gives the bound and how the mixed conjunct is transported. It leaves the `body`, `modularModel` and `mixed_*_eq` equivalence proofs for separate treatment.
 
 ## Pure callers: the pair construction and the reduction inputs
 
