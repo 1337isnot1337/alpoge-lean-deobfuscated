@@ -6647,6 +6647,333 @@ See [the controlled coefficients](../Edition/P/UniformPoints/W/WeightedControlAn
 [the truncated span and growth proof](../Edition/P/UniformPoints/G/GradedPowerSpansAndDimensionGrowth.lean#L17-L131),
 and [the weighted-section assembly](../Edition/P/UniformPoints/W/WeightedSectionProductsAndGrowth.lean#L20-L29).
 
+### From large vanishing order to a box over an intermediate field
+
+The box input used by the dimension induction is the conclusion of P.M29800, not an assertion that an arbitrary submodule contains a box.
+Its proof uses the counting and descent assembly in P.M08380.
+We keep the two applications of that assembly separate: one concerns products of two submodules, and the other gives the rank estimate needed in the induction.
+Throughout this passage, powers of submodules are products of submodules, not sets of elementwise powers.
+The fields in each application have the algebra structures and scalar towers in the original declarations.
+In the descent, $k$ has characteristic zero, $K/k$ is finitely generated and $k$ is relatively algebraically closed in $K$.
+
+#### The Taylor and box predicates
+
+The definitions used below are in [P.M32806, lines 11–27](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32806.lean#L11-L27).
+Their reading counterparts are in [TaylorExpansionBoxesAndVanishingOrders](../Edition/P/AdditionalResults/T/TaylorExpansionBoxesAndVanishingOrders.lean#L17-L68).
+
+The Taylor frame in w169058 extends the dual derivation frame by the map from the coefficient field to its formal power series ring.
+Its constant coefficient on an element $c$ is $c$ itself.
+For a derivation $D_i$, its coefficient at $\alpha$ on $D_i c$ is the coefficient at $\alpha+e_i$ on $c$, multiplied by $\alpha_i+1$.
+The derivation and Taylor data are part of the witnesses in the definitions; they are not chosen independently of the field extension.
+The Taylor existence and tensor-zero input w785269 in [P.M32806 36–37](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32806.lean#L36-L37) also identifies the Taylor image of the $i$th frame element with its constant term plus $X_i$.
+For a finite sum with coefficients in the larger field, the vanishing of its Taylor series is compared to vanishing of the corresponding tensor sum.
+
+For a submodule $U$ over $k$ in $K$ and a Taylor frame over $F$, the filtered series set w380327 consists of finite sums
+$$
+\sum_{\ell} C(u_\ell)\,\operatorname{map}_{F\to K}(\tau(c_\ell)),
+\qquad u_\ell\in U,\quad c_\ell\in F.
+$$
+Here $C$ is the constant-series map and $\tau$ is the Taylor map.
+The index type and the tuples in a representation may depend on the series.
+The definition is not a claim that every power series whose coefficients lie in $U$ belongs to this set.
+
+The predicate Box in lines 18–19 asks for a finite Taylor frame, a positive integral weight on every variable, and a multi-index $\gamma$ with every coordinate equal to $N$.
+It also asks for a series in the filtered set whose coefficient at $\gamma$ is nonzero.
+For every other exponent in its nonzero support, the weighted degree is strictly greater than the weighted degree of $\gamma$.
+Thus the box witness is a uniquely least weighted term with the prescribed diagonal exponent.
+It does not assert that all monomials in a geometric box occur in one series.
+The choice of weights in this predicate is existential.
+
+The order bound w993584 has a different form.
+For every positive $j$, it bounds the order of each nonzero filtered series for $U^j$ by $Tj$.
+The zero series is excluded from this estimate.
+The set w047340 consists of the least nonzero exponents of such series in the degree-lexicographic order.
+It is this set of exponents, rather than the entire support of every series, that will be counted.
+The number v857391 is the dimension over $F$ of the $F$-span of the given submodule.
+
+The high-order algebraicity predicate w163397 is an implication about algebra maps.
+For every pair of the indicated $k$-algebra maps $x:K\to L$ and $f:F\to L$, assume the following vanishing conditions.
+For every positive $j$, every filtered sum from $U^j$ of order at least $aj$ has its corresponding sum of products under $x$ and $f$ equal to zero.
+Then each $f(c)$, for $c\in F$, is algebraic over the field range of $x$.
+The condition is quantified over all those finite sums and all positive powers.
+It is not a pointwise assertion about the algebraicity of individual Taylor coefficients.
+In the assembly below this predicate is obtained by descent, and then used to obtain an ideal-generation statement.
+
+Finally w194778 says that the field generated over $k$ by ratios of elements of $U$ is $K$.
+The applications below assume $U\ne0$ separately or deduce it in positive transcendence degree. If $K=k$, even the empty set of ratios generates $K$ over $k$.
+It is transported through the positive powers and products below.
+
+#### Elementary bounds and stability under products
+
+The integer estimate w914628 is proved in [P.M08380, lines 10–19](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M08380.lean#L10-L19).
+Its hypotheses on natural numbers are
+$$
+A^{q+1}\le cI,\qquad B+1\le MA,\qquad cM^q\le\kappa,\qquad 0<\kappa<A.
+$$
+The conclusion supplies $N$ with
+$$
+N(B+1)^q<I,\qquad A\le 2\kappa N.
+$$
+The witness in the proof is the natural quotient $N=(A-1)/\kappa$.
+The hypotheses give $N>0$ and the quotient inequalities
+$$
+N\kappa\le A-1<\kappa(N+1).
+$$
+Suppose that the required strict bound on $I$ fails.
+Then $I\le N(B+1)^q$.
+Multiplication by $c$ and the bound on $B+1$ give
+$$
+cI\le cN(MA)^q=N(cM^q)A^q.
+$$
+Using $cM^q\le\kappa$ bounds the last expression by $N\kappa A^q$.
+The quotient inequality and $A>0$ make this strictly smaller than $A^{q+1}$.
+This contradicts the first hypothesis.
+For the second desired bound, $A-1<\kappa(N+1)$ implies $A\le\kappa(N+1)$.
+Since $N>0$, one has $N+1\le2N$.
+Combining these gives $A\le2\kappa N$.
+Both the strict inequality and the factor two are needed in the subsequent box extraction.
+
+The finite transcendence basis lemma w385291 in [P.M08380, lines 22–25](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M08380.lean#L22-L25) supplies a basis indexed by a finite initial segment.
+Its size equals the transcendence degree of the finitely generated field.
+This lets the proof replace the number of Taylor variables by the corresponding natural number.
+The same lemma is used again after passing to the intermediate field.
+
+The ratio preservation argument w829455 in [lines 26–28](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M08380.lean#L26-L28) assumes $U\ne0$ and that ratios from $U'$ generate.
+Choose a nonzero $u\in U$.
+For each pair $a,b\in U'$, both $ua$ and $ub$ belong to $UU'$.
+The identity $ua/ub=a/b$ follows by cancelling the nonzero multiplier.
+It also holds for the totalized field division used in the original statement.
+Thus the field generated by ratios from $UU'$ contains the generating ratios from $U'$.
+The power version w752021 in lines 29–32 uses this result with $U^{j-1}$ and $U$ for $j>0$.
+The first factor is nonzero, as follows from the nonzero submodule and the rules for powers.
+Consequently the positive power retains the ratio-generation property.
+There is no corresponding assertion here about arbitrary submodules without the ratio hypothesis.
+
+The membership lemmas w516983, w751369, w370546 and w637111 occupy [P.M08380, lines 35–55](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M08380.lean#L35-L55).
+The first reindexes a finite representation of a filtered series by a finite initial segment.
+The constant-series case uses a singleton representation with Taylor coefficient $1$.
+For the multiplication case, choose the two finite representations from the two membership hypotheses.
+Expanding their product gives a sum indexed by pairs of indices.
+The constant coefficient factors are products $u_i u'_j$ of the two submodule elements.
+They therefore belong to the product submodule.
+The Taylor factors combine by multiplicativity of the Taylor map and of the coefficient map.
+The resulting representation establishes membership in the filtered set for the product.
+The power lemma proceeds by induction.
+The zeroth power is the constant series $1$, which is admitted by the unit submodule.
+The successor step uses the product membership just proved.
+In particular these arguments concern membership, not the order of the resulting product.
+
+The order estimate is used separately by w431664 in [lines 57–60](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M08380.lean#L57-L60).
+A member of the leading-exponent set has a witnessing nonzero series.
+For a degree-lexicographically least exponent of that series, its degree agrees with the order.
+Applying the assumed order bound gives $\deg\gamma\le Tj$ for every leading exponent of the filtered set for $U^j$.
+The exponents of bounded total degree in finitely many variables form a finite set.
+Hence the leading-exponent set under consideration is finite.
+This is the finiteness argument required when using the eventual counting inequality.
+
+The span comparison w095269 in lines 62–63 identifies
+$$
+\operatorname{span}_F(U^j)=\bigl(\operatorname{span}_F U\bigr)^j.
+$$
+It uses the span-of-powers and scalar-tower span identities.
+Taking dimensions consequently converts the growth-rate numbers in the Taylor predicates into dimensions of powers of an $F$-submodule.
+
+These auxiliary results correspond to [PowerSeriesBoxBoundAssembly, lines 16–69](../Edition/P/AdditionalResults/P/PowerSeriesBoxBoundAssembly.lean#L16-L69).
+
+#### The counting argument over a positive-dimensional coefficient field
+
+The auxiliary lemma low is in [P.M08380, lines 65–95](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M08380.lean#L65-L95).
+Write
+$$
+G(n_0)=n_0!\,(2\cdot3^{n_0})(2\cdot2^{n_0}\cdot3+1)^{n_0}.
+$$
+This is the constant w488808 in the source.
+The hypotheses include $n\le n_0$, $q+1\le n_0$, and $\operatorname{trdeg}_F K\le n_0$.
+There are $q+1$ Taylor variables over $F$.
+The submodule $U$ is finitely generated, nonzero, and satisfies ratio generation.
+The high-order algebraicity predicate holds for $a>0$, and the order bound holds with $T=2\cdot2^n a$.
+The desired output is a positive exponent $e$, a box of size $N$ for $U^e$ over $F$, and
+$$
+ae\le3n_0(2G(n_0))N.
+$$
+
+The ideal-generation input w823793 is stated in [P.M32806, lines 55–56](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32806.lean#L55-L56).
+Applied to the high-order algebraicity assumption, it gives a positive $j_1$, a finite family $S$ of series for $U^{j_1}$, and a natural number $N_1$.
+Every series in the family has order at least $aj_1$.
+The ideal generated by the family contains the pure powers $X_i^{N_1}$ for all Taylor variables.
+This supplies precisely the high-order and ideal hypotheses of the counting statement.
+The proof does not replace this input by an independent dimension estimate.
+
+Put $V=\operatorname{span}_F(U^{j_1})$.
+Finite generation passes from $U$ to its positive power and then to this span.
+The submodule $V$ is nonzero since $U$ is nonzero.
+The growth input w771207 in [P.M32806, lines 41–42](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32806.lean#L41-L42) gives frequently, for $j$ tending to infinity,
+$$
+\dim_F V^{3j}\le2\cdot3^{n_0}\dim_F V^j.
+$$
+Here the upper transcendence-degree hypothesis permits the exponent $n_0$ in the bound.
+The counting input w171515 in [lines 57–59](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32806.lean#L57-L59) gives an eventual inequality, conditional on finiteness of the indicated leading-exponent set.
+For this input, ratio generation and nonzeroness have passed to $U^{j_1}$.
+The high-order family and the pure powers in its ideal were provided by w823793.
+The proof intersects this eventual condition with the eventual inequality $j>G(n_0)$ and the frequent growth bound.
+Thus it obtains a single $j$ for which all three statements hold.
+In particular $j$ is positive.
+It is important that the growth bound is only needed frequently; it is not strengthened to a bound for every large $j$.
+
+For this $j$, set
+$$
+A=aj_1j,\qquad B=2\cdot2^n a\bigl(j_1(3j)\bigr).
+$$
+Let $I$ be the finite cardinality of the leading-exponent set for $(U^{j_1})^{3j}$.
+The upper order bound and w431664 bound the degree of each of these exponents by $B$.
+They also establish the finiteness condition for the counting input.
+Let $R=\dim_F V^j$.
+The nonzero finitely generated submodule $V^j$ has $R>0$.
+The span comparison above and the counting estimate yield
+$$
+R\binom{A+q}{q+1}\le I\dim_F V^{3j}.
+$$
+Using the frequent growth inequality bounds the right-hand side by $I(2\cdot3^{n_0})R$.
+Cancelling the positive $R$ gives
+$$
+\binom{A+q}{q+1}\le I(2\cdot3^{n_0}).
+$$
+The rising-factorial identity, together with the bound of its factors below by $A$, implies
+$$
+A^{q+1}\le(q+1)!\binom{A+q}{q+1}.
+$$
+As $q+1\le n_0$, the factorial is bounded by $n_0!$.
+It follows that $A^{q+1}\le cI$ for $c=n_0!(2\cdot3^{n_0})$.
+
+Now put $M=2\cdot2^{n_0}\cdot3+1$ and $\kappa=G(n_0)$.
+The definitions of $A,B$, the positivity of $A$, and $n\le n_0$ give $B+1\le MA$.
+The bound on the number of variables gives $cM^q\le\kappa$.
+The chosen $j$ satisfies $\kappa<j\le A$ because $a$ and $j_1$ are positive.
+Also $\kappa>0$ from its definition.
+These verify every hypothesis of w914628.
+That integer lemma gives $N$ with
+$$
+N(B+1)^q<I,\qquad A\le2G(n_0)N.
+$$
+
+The leading-exponent-to-box input w920300 in [P.M32806, lines 43–44](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32806.lean#L43-L44) now applies.
+There are $q+1$ variables, so its exponent for the counting bound is exactly $q$.
+The degree bound is $B$, and the strict cardinality inequality has just been obtained.
+The submodule to which the input is applied is $(U^{j_1})^{3j}$.
+Its power of exponent $q+1$ therefore has the required box over $F$.
+Take $e=j_1(3j)(q+1)$, which is positive.
+The power identities identify this submodule with $U^e$.
+The second bound from the integer lemma gives
+$$
+ae=3(q+1)A\le3n_0(2G(n_0))N.
+$$
+This proves the two conclusions of low with the same $N$.
+
+#### The product-submodule assembly
+
+The declaration w791373 in [P.M08380, lines 97–133](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M08380.lean#L97-L133) uses low after a field descent.
+Here $n=\operatorname{trdeg}_k K\le n_0$, and the submodules $U,B_0$ are finitely generated.
+The second submodule is nonzero and its ratios generate $K$.
+The natural numbers $b,i$ are positive and $b^n<\dim_k U$.
+Choose the finite transcendence basis of size $n$ and its self-field Taylor frame using the earlier frame inputs.
+The first part of w453838 in [P.M32806, lines 45–47](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32806.lean#L45-L47) gives a nonzero filtered series $s$ for $U$ of order at least $b$.
+Choose a nonzero $\beta\in B_0$.
+The series $s^i C(\beta)$ is nonzero, using the field power series ring and the nonzero factors.
+Its membership in the filtered set for $U^iB_0$ follows from the constant, power and product lemmas.
+The order rules for products and powers give order at least $bi$.
+Thus the hypothesis needed for the last part of w453838 holds for the product submodule.
+
+Apply that part with multiplier $2^n$.
+It produces $j>0$, a number $a$ satisfying $bij\le2^na$, an order witness at least $2^na$, and the upper order bound with constant $2\cdot2^na$ on powers of $(U^iB_0)^j$.
+In particular $a>0$ follows from $b,i,j>0$.
+The order witness is the input to w250492 in [P.M32806, lines 53–54](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32806.lean#L53-L54).
+That descent theorem supplies a non-bottom intermediate field $F$ relatively algebraically closed in $K$.
+It transports the high-order algebraicity predicate and the upper order bound to Taylor frames over $F$.
+These are the actual hypotheses used in low; no additional property of the descended field is presumed.
+
+The intermediate field is finitely generated over $k$ by the field-generation input w642101 in [P.M86264 44–50](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M86264.lean#L44-L50).
+Its finite transcendence basis cannot have size zero.
+Otherwise $F/k$ is algebraic, and relative algebraic closedness of $k$ in $K$ forces $F$ to be bottom, contrary to the descent output.
+Write its size as $q+1$.
+The transcendence-degree tower formula bounds $q+1$ and $\operatorname{trdeg}_F K$ by $n_0$.
+Choose the corresponding Taylor frame over $F$.
+The rank hypothesis implies $U\ne0$, so $U^i$ is nonzero.
+Ratio generation for $B_0$ therefore passes to $U^iB_0$ and to its positive $j$th power.
+Finite generation and nonzeroness also pass to that power.
+Hence low applies to $(U^iB_0)^j$ and yields $j'>0$, a box of size $N$, and $aj'\le3n_0(2G(n_0))N$.
+Putting $e=jj'$ gives the box for $(U^iB_0)^e$ over the same intermediate field.
+Multiplying the inequality $bij\le2^na$ by $j'$ gives
+$$
+bie\le2^{n_0}\bigl(3n_0(2G(n_0))\bigr)N.
+$$
+This is the uniform product-submodule bound with the constant supplied by w791373.
+The argument uses the given generating submodule $B_0$; it does not assume $U$ itself generates by ratios.
+
+The counting argument and this application correspond to [PowerSeriesBoxBoundAssembly, lines 71–139](../Edition/P/AdditionalResults/P/PowerSeriesBoxBoundAssembly.lean#L71-L139).
+
+#### The intermediate-field box estimate used in dimension induction
+
+The next application uses the separate numerical and rank lemmas in [P.M81389, lines 24–45](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M81389.lean#L24-L45).
+
+The rank lemma v224196 assumes that the finitely generated submodule $U$ generates by ratios and that $K/k$ is not algebraic.
+If $\dim_k U\le1$, all elements of $U$ are scalar multiples of a single element $v$.
+When $v=0$, all ratios are zero.
+When $v\ne0$, cancellation of $v$ places each ratio in the image of $k$.
+In both cases the ratios lie in the relative algebraic closure of $k$ in $K$.
+Since these ratios generate the whole field, the relative algebraic closure must then be the whole field.
+This contradicts the nonalgebraicity hypothesis.
+Therefore $1<\dim_k U$.
+
+The numerical lemma v952775 compares the constant in low to the exponential bound needed later.
+Using $n\le2^n$ gives $n!\le(2^n)^n$.
+The factor $2\cdot2^n\cdot3+1$ is bounded by $2^3\cdot2^n$.
+Bounding $3n$ by $2^2\cdot2^n$ and $3^n$ by $(2^2)^n$ gives
+$$
+2\cdot2^n\bigl(3n(2G(n))\bigr)\le2^{2n^2+7n+5}\le2^{2(n+2)^2}.
+$$
+The last comparison is an inequality between the exponents.
+The constant comparison is independent of the field and the box witness.
+These lemmas are read in [AlgebraicBaseChangeAndDimension, lines 29–50](../Edition/P/UniformPoints/A/AlgebraicBaseChangeAndDimension.lean#L29-L50).
+
+The actual intermediate-field extraction w177010 is in [P.M29800, lines 8–32](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M29800.lean#L8-L32).
+Its interface w310173 is stated in [P.M61470, lines 114–115](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61470.lean#L114-L115).
+Now $n=\operatorname{trdeg}_k K>0$, $U$ is finitely generated over $k$ and $U$ itself satisfies the ratio-generation condition.
+The field extension is not algebraic since its transcendence degree is positive.
+The rank lemma gives $\dim_k U>1$, so $U\ne0$.
+The starting order parameter can consequently be taken to be $b=1$.
+Indeed $1^n<\dim_k U$, and w453838 supplies the initial nonzero series of order at least one.
+Its last part with multiplier $2^n$ gives a positive $j$, a positive $a$, $j\le2^na$, a high-order witness, and the order bound for $U^j$.
+Set $T=2\cdot2^na$.
+The descent input gives the non-bottom relatively algebraically closed intermediate field $F$ and the transferred predicates.
+As in the preceding application, finite generation and the relative algebraic closedness assumption on $k$ ensure a positive number $q+1$ of Taylor variables over $F$.
+The tower formula bounds this number and $\operatorname{trdeg}_F K$ by $n$.
+The positive power $U^j$ retains finite generation, nonzeroness and ratio generation.
+Using low with $n_0=n$ gives a positive $j'$, a box of size $N$ for $U^{jj'}$ over $F$, and
+$$
+aj'\le3n(2G(n))N.
+$$
+Multiplication by $2\cdot2^n$ and the numerical lemma yield
+$$
+Tj'\le2^{2(n+2)^2}N.
+$$
+
+There is an additional rank conclusion in w177010 that is not supplied by low alone.
+The input w554657 in [P.M61470, lines 111–113](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61470.lean#L111-L113) converts the self-field order bound for $U^j$ into w915899.
+In the notation of that predicate, for every intermediate field $E$ with $\operatorname{trdeg}_k E=d$, and every positive $h$, the result is
+$$
+\dim_k (U^j)^h\le(Th+1)^d\dim_E\operatorname{span}_E((U^j)^h).
+$$
+The intermediate field $E$ in this universal rank estimate is not restricted to the field $F$ obtained in the descent.
+The proof applies the rank-transfer input to the self-field order bound supplied before descent.
+It does not derive the rank estimate from the existence of the final box.
+It retains the first exponent $j$ and the second exponent $j'$ as separate witnesses.
+The box is for $U^{jj'}$, whereas the universal rank estimate is for powers of $U^j$.
+Together with $Tj'\le2^{2(n+2)^2}N$, these are the simultaneous conclusions required by the later dimension induction.
+
+See [IntermediateFieldBoxEstimate, lines 13–37](../Edition/P/UniformPoints/I/IntermediateFieldBoxEstimate.lean#L13-L37) and [WeightedSectionBoundsByDimension, lines 116–120](../Edition/P/UniformPoints/W/WeightedSectionBoundsByDimension.lean#L116-L120).
+The Taylor existence, high-order descent, ideal generation, counting, leading-exponent-to-box and rank-transfer results above are used as the declared inputs to this assembly.
+Their proofs are not replaced by the estimates in this passage.
+
 ### Why the height-space estimate produces a bounded relation
 
 The relation lemma in the last part of the bounded-presentation argument, [P.M86469 23–50](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M86469.lean#L23-L50) (original `w793289`), is not just a count of monomials in the dependent tuple. Its length can be smaller than the transcendence degree of the ambient field, so the proof first supplements it by independent coordinates.
