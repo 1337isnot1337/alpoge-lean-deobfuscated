@@ -753,6 +753,37 @@ $P\in F_N$, homogeneity gives $d(a)=N$; the scaling identity then gives
 normalized weight $Np/p^n$. This lets the substitution proof work in the
 integral grading and return to `exactWeight` at the end.
 
+#### From homogeneous coordinates to exact weight
+
+The [input degree lemmas](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L50-L66)
+(`P.M93850 43–57`) put constants in $F_0$ and Witt coefficient
+$j$ of each $X_\ell$ in $F_{p^j}$. For $j<n$ the coefficient is a
+generator of degree $p^j$; for $j\ge n$ it is zero. The
+[filtered matrix action lemma](../Edition/Q/AdditionalResults/T/TeichmullerScalingAndFilteredWitt.lean#L228-L237)
+(`Q.M31110 219–228`) gives the same degree condition for each row
+of $B\mathbf X$: a lifted matrix entry has all coefficients in $F_0$,
+so Witt multiplication by it leaves the degree parameter $1$ unchanged,
+and the Witt sum of the row terms retains that parameter. Here
+parameter $1$ means that coefficient $j$ lies in $F_{1\cdot p^j}$.
+This is how
+[`matrix_action_coord_homogeneous`](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L128-L135)
+(`P.M93850 111–117`) shows that $\sigma_B(X_{\ell,j})$ is homogeneous
+of the same degree as $X_{\ell,j}$.
+
+For a monomial $cX^a$, the
+[monomial lemma](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L137-L148)
+(`P.M93850 119–130`) expands its image as $c$ times the product
+of the substituted generators raised to their exponents. Each power
+contributes $a_{\ell,j}p^j$ to the degree, and $c$ contributes zero,
+so the product is homogeneous of degree $d(a)$.
+[`matrix_action_preserves_weight`](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L150-L159)
+(`P.M93850 132–140`) writes $Q$ as a sum over its support. If $Q$
+has exact weight $\gamma$, the scaling identity puts the image of
+each supported monomial in the same `exactWeight` submodule at
+$\gamma$. Closure under sums gives the result for $\sigma_B(Q)$.
+This part uses no invertibility of $B$; invertibility is needed for
+injectivity, not for membership in the submodule.
+
 ## Where the explicit constant enters
 
 The working cutoff is defined in `P.M77217 14–17`. `P.M59793 39–49`
