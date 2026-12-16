@@ -431,7 +431,45 @@ The algebra is: `height2 P' ≤ (1 + hP + e₁)/2 + a * G (b + d) * (1 + L) + b`
 
 The mechanism in one sentence: the large-height estimate gives a genus-only bound for the *number* of places where the combined height exceeds the specific budget `Λ`; so `> G' g` places force `> G (n + 2a + G b)` places under the (possibly large, `F`-dependent) budget `Λ`; dividing that budget by `k + 1 = 2a + 1` in the small-model estimate produces a second model whose height, after eliminating the near-minimal `hP`, is controlled by the two error terms `G (a + d) (1 + L)` and `a · G (b + d) (1 + L)` — the exact places where `d` and `L` enter — and `(★)` packages them as `G' (g + d) (1 + L)`.
 
-Proved in `P.M69241`: the near-minimal selection (§3.2, complete proof), the private growth lemmas (`twelve_mul_cube_le_growth`, the two nested bounds, iterate monotonicity/addition/multiplication helpers, reading [lines 54–132](../Edition/P/Consequences/N/NearMinimalModelHeightAndGrowthBounds.lean#L54-L132)), and the main assembly (§§3.3–3.6) conditional on its five hypotheses. Not proved there: `HasGaussianFiltrationModel` existence (hypothesis `hInitialBound`), `hL`/`hK` (the `P.M25834` definitions of §3.1, supplied upstream by the place assemblies of §2.5), and `hF : UnrestrictedDenseHeightBound G`, used only as the dense-bound argument to both instantiations. In the full pipeline, `P.M84528` builds the `HasGaussianFiltrationModel` input (`hModelProp2`, [QuantitativeBoundsAssemblyPart2 line 253](../Edition/P/Consequences/Q/QuantitativeBoundsAssemblyPart2.lean#L253-L253)), while `hL`/`hK` and `hF` (from the intro'd unrestricted premise by monotonicity) are derived inside `assemble_curve_reductions` ([CurveBoundMonotonicityAndAssembly lines 299–308](../Edition/P/Consequences/C/CurveBoundMonotonicityAndAssembly.lean#L299-L308)) and passed together into the `ModelHeightBounds` antecedent (`P.M69241`).
+Proved in `P.M69241`: the near-minimal selection (§3.2, complete proof), the private growth lemmas (`twelve_mul_cube_le_growth`, the two nested bounds, iterate monotonicity/addition/multiplication helpers, reading [lines 54–132](../Edition/P/Consequences/N/NearMinimalModelHeightAndGrowthBounds.lean#L54-L132)), and the main assembly (§§3.3–3.6) conditional on its five hypotheses.
+
+Not proved there: `HasGaussianFiltrationModel` existence (hypothesis `hInitialBound`), `hL`/`hK` (the `P.M25834` definitions of §3.1), and `hF : UnrestrictedDenseHeightBound G`, used only as the dense-bound argument to both instantiations. The three supply chains in the full pipeline are as follows. Helper results behind the named inputs stay cited by statement.
+
+**Initial model.** In `P.M84528`, `hModelDegree : Constructions3 modelDegreeBound` is `hAlpha7 hRegularDualBasis hDifferentialBasis`, and `hModelProp2 : HasGaussianFiltrationModel modelDegreeBound` is `bounded_model_of_differential_model hRegularDualBasis hDifferentialBasis _ hModelDegree` ([lines 252–253](../Edition/P/Consequences/Q/QuantitativeBoundsAssemblyPart2.lean#L252-L253)).
+
+The two basis inputs come from the trace dual criterion: `integral_basis_to_regular_dual_basis` and `differential_basis_of_trace_duality` ([lines 148–149](../Edition/P/Consequences/Q/QuantitativeBoundsAssemblyPart2.lean#L148-L149)).
+
+`hAlpha7` itself is `bounded_model_of_differential_basis` ([line 187](../Edition/P/Consequences/Q/QuantitativeBoundsAssemblyPart2.lean#L187-L187)), of type `RegularDualBasisExistence → DifferentialBasisProperties → Constructions3 modelDegreeBound` ([CurvesProofDependencyStatements line 45](../Edition/P/Consequences/C/CurvesProofDependencyStatements.lean#L45-L45)).
+
+The last step is proved in full. `bounded_model_of_differential_model` ([DifferentialModelBoundedness lines 60–68](../Edition/P/Consequences/D/DifferentialModelBoundedness.lean#L60-L68)) first chooses a transcendental `t` and a nonzero `s` with `s` and `t * s` both regular differential coefficients.
+
+The choice ([lines 29–56](../Edition/P/Consequences/D/DifferentialModelBoundedness.lean#L29-L56)) takes two linearly independent basis elements, which exist because the basis has `genus2 k K ≥ 2` elements. Their quotient is transcendental, since an algebraic quotient would give a linear relation.
+
+A second basis at that quotient then writes the first element as `s` times the differential of the original parameter. Regularity of `s` and of `t * s` is read off the two basis elements. With that pair, the construction input `hHomog10` is applied to the basis reindexed by `Fin (genus2 k K)`.
+
+It returns a monic relation polynomial, and the model is that polynomial with coordinates `t` and the second coordinate it supplies. No height bound is produced. That matches §3.2: the starting model has bounded degree and some finite height.
+
+**Place estimates.** The two estimates are not built in `P.M84528` directly. They are antecedents of the assembly implication: `LargeHeightPlaceCountAssembly` and `SmallHeightPlaceAssembly`, immediately before `ModelHeightBounds` ([QuantitativeIntegralAndThueAssembly lines 34–36](../Edition/P/Consequences/Q/QuantitativeIntegralAndThueAssembly.lean#L34-L36)).
+
+In `P.M84528` they are discharged by `assemble_large_height_point_count` and `model_bounds_from_point_selection` ([lines 195 and 201](../Edition/P/Consequences/Q/QuantitativeBoundsAssemblyPart2.lean#L195-L201)), through the final `apply h <;> assumption` of §2.5.
+
+Inside `assemble_curve_reductions` they arrive as `hJumpIter2` and `hKW`. Each is an implication that still needs place, basis and growth inputs ([CurvesProofDependencyStatements lines 62–66](../Edition/P/Consequences/C/CurvesProofDependencyStatements.lean#L62-L66)).
+
+Both are instantiated at the same lifted growth function, `(jump2 (jump2 G))^[99 ^ 1]`, with the same lift proof `hJJLift01` and the same function arithmetic, sized basis and point selection inputs at `jump2 (jump2 G)`. The large-height estimate also takes the local auxiliary bounds.
+
+The small-model estimate also takes the independent copies input, the auxiliary ratio height bounds and the bounded model from ratios ([CurveBoundMonotonicityAndAssembly lines 299–300](../Edition/P/Consequences/C/CurveBoundMonotonicityAndAssembly.lean#L299-L300)).
+
+The results, `hJumpTwoIter` and `combinedParameterBound`, are then passed in that order into `hUS`, the `ModelHeightBounds` antecedent ([line 307](../Edition/P/Consequences/C/CurveBoundMonotonicityAndAssembly.lean#L307-L307)). So `hL` and `hK` in §3 are these two values, at the lifted growth function, not at `G` itself.
+
+**Dense bound.** The remaining argument of that application is `bounds_mono_of_pointwise_le hLeJJIter1 hInput` ([line 307](../Edition/P/Consequences/C/CurveBoundMonotonicityAndAssembly.lean#L307-L307)).
+
+Here `hInput` is the unrestricted dense height bound at `G`, introduced in the first branch of the final constructor ([lines 305–307](../Edition/P/Consequences/C/CurveBoundMonotonicityAndAssembly.lean#L305-L307)).
+
+And `hLeJJIter1` says `G b ≤ (jump2 (jump2 G))^[99 ^ 1] b` for every `b`, by two jump steps and one iterate step ([lines 301–302](../Edition/P/Consequences/C/CurveBoundMonotonicityAndAssembly.lean#L301-L302)).
+
+The monotonicity step is proved in the same module. `bounds_mono_of_pointwise_le` ([lines 173–175](../Edition/P/Consequences/C/CurveBoundMonotonicityAndAssembly.lean#L173-L175)) reduces to `bounds_mono_of_le_of_error_le` ([lines 163–171](../Edition/P/Consequences/C/CurveBoundMonotonicityAndAssembly.lean#L163-L171)). That lemma keeps the same dense set and the same point.
+
+It only weakens two numbers: the density threshold, through `HasDenseRange` composed with the pointwise bound, and the error term, which grows because the error is multiplied by `1 + L` with `L ≥ 0`. So `hF` in §3 is the original dense bound transported up to the lifted growth function. Nothing about the dense set changes.
 
 The [source inventory](../CONTRIBUTING.md#trace-the-mathematics) locates the growth calculation in [MIT source](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) part 4 and the model argument in part 9 for the projects used here.
 
