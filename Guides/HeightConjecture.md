@@ -581,6 +581,29 @@ It supplies $K,A,\mathcal N$ with $\dim A=g$ and $\mathcal N$ Néron with semiab
 from `unique_compatible_group_law` and `auxiliary_height_result` (`SmoothModelIntegrality`, `P.M67914 67–68`). Like `auxiliary_spec_holds`, it is proved in the assembly file and sits outside the five
 tuple entries in `HeightConjectureProved`.
 
+**The volume lower bound.** `height_bound_of_log_lattice` (`w002568`, [`P.M81184 52–90`](../Edition/P/AbelianHeights/N/NonpositiveFiniteHeightContribution.lean#L57-L95)) proves
+`HeightLowerBoundFromVolume` ([`P.M00430 27–30`](../Edition/P/AbelianHeights/E/ExplicitFamilyHeightIngredients.lean#L33-L36)): if $0<V$, every archimedean square norm satisfies
+$\mathrm{archSqNorm2}\ s\le V$, and the top form lies in the logarithmic lattice with constant $1$ at every valuation subring $O$ of $F$, then $[K:\mathbb Q]\cdot(-\log V/2)\le\mathrm{relFaltingsHeight2}\ m$.
+Recall $\mathrm{relFaltingsHeight2}\ m=-(\mathrm{finLogNormSum2}\ m+\sum_{s}\tfrac12\log\mathrm{archSqNorm2}\ s)$
+([`P.M24128 87–88`](../Edition/P/AbelianHeights/T/TopFormHeightOverThetaFields.lean#L93-L94)), so the proof bounds the two parts separately.
+
+1. **Each finite place contributes at most $0$.** $\mathrm{finLogNorm2}\ w$ is an infimum over extensions $L'/K$, fields $K'$ and places $w'$ above $w$ of a supremum over valuation subrings $O$ of
+   $\inf\mathrm{logNormSet2}\ w\ w'\ O$ ([`P.M24128 64–81`](../Edition/P/AbelianHeights/T/TopFormHeightOverThetaFields.lean#L70-L87)). `finite_place_term_nonpos_of_log`
+   ([`P.M81184 25–49`](../Edition/P/AbelianHeights/N/NonpositiveFiniteHeightContribution.lean#L30-L54)) takes the trivial choice $L'=K$, $K'=F$, $w'=w$. The injectivity side condition holds because the
+   product map is then `Algebra.TensorProduct.rid` (`productMap_injective`, [`P.M81184 15–23`](../Edition/P/AbelianHeights/N/NonpositiveFiniteHeightContribution.lean#L20-L28)), and the generation and
+   lying-over conditions hold by `simp`. For every $O$ the lattice hypothesis puts $c=1$ in $\mathrm{logNormSet2}$, with $\mathrm{normalizedLogAbs2}\ w\ w\ 1=0$ since $\mathrm{placeOrder2}\ w\ 1=0$, so each
+   inner infimum is at most $0$.
+2. **The finite sum is nonpositive** (`hfin`, [`P.M81184 54–61`](../Edition/P/AbelianHeights/N/NonpositiveFiniteHeightContribution.lean#L59-L66)). $\mathrm{finLogNormSum2}$ is the sum of positive parts
+   minus the sum of negative parts ([`P.M24128 83–85`](../Edition/P/AbelianHeights/T/TopFormHeightOverThetaFields.lean#L89-L91)). Step 1 makes every positive part $0$, so the first sum vanishes and what
+   remains is minus a nonnegative extended real.
+3. **The archimedean sum is at most $[K:\mathbb Q]\log V/2$** (`hLogBound` and `hLogSumLe8`, [`P.M81184 62–82`](../Edition/P/AbelianHeights/N/NonpositiveFiniteHeightContribution.lean#L67-L87)).
+   Monotonicity of `ENNReal.log` turns $\mathrm{archSqNorm2}\ s\le V$ into $\tfrac12\log\mathrm{archSqNorm2}\ s\le\log V/2$, and there are $[K:\mathbb Q]$ embeddings $K\to\mathbb C$
+   (`NumberField.Embeddings.card`).
+4. **Negation** ([`P.M81184 83–90`](../Edition/P/AbelianHeights/N/NonpositiveFiniteHeightContribution.lean#L88-L95)). `EReal.le_neg` moves the minus sign across, and adding steps 2 and 3 gives
+   $\mathrm{finLogNormSum2}+\sum_s\tfrac12\log\mathrm{archSqNorm2}\ s\le 0+[K:\mathbb Q]\log V/2$.
+
+No step uses the lattice hypothesis beyond the single element $c=1$, so the finite contribution is bounded by $0$ rather than computed.
+
 The [source inventory](../CONTRIBUTING.md#trace-the-mathematics) locates the slope calculation in [MIT source](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) part 4.
 
 ```sh
