@@ -30,10 +30,58 @@ pairs. Dropping the lower bound would allow $f(x,y)=x$, which fills every
 integer in the window.
 
 [`P.M03983 8`](../Edition/P/Arithmetic/S/ShafarevichPairingConsequences.lean#L14) (`fewValuesProof`, `w627533`) selects the second result from the wrapper [`P.M00790 113–114`](../Edition/P/Arithmetic/S/ShafarevichPairingReduction.lean#L119-L120) (`binary_values_and_pairings_from_estimates`, `w067306`), which instantiates the conditional four-part theorem [`P.M88718 400–421`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L406-L427) with the proved bundle `packingReductions` (`w652370`, [`P.M00790 59–111`](../Edition/P/Arithmetic/S/ShafarevichPairingReduction.lean#L65-L117)).
-Its two remaining inputs, supplied as proved theorems by [`P.M05948 8`](../Edition/P/Arithmetic/S/ShafarevichInputSpecialization.lean#L14) (`v511422`) and [`10`](../Edition/P/Arithmetic/S/ShafarevichInputSpecialization.lean#L16) (`w305037`), are a Jacobian
+Its two inputs, supplied as proved theorems by [`P.M05948 8`](../Edition/P/Arithmetic/S/ShafarevichInputSpecialization.lean#L14) (`v511422`) and [`10`](../Edition/P/Arithmetic/S/ShafarevichInputSpecialization.lean#L16) (`w305037`), are a Jacobian
 estimate outside a polynomial zero set and a bound for integral points on a curve
 that lie on no nonconstant polynomial parametrization of that curve
-([`P.M88718 32–37`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L38-L43)).
+([`P.M88718 32–37`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L38-L43)). The next two passages trace how each input is supplied.
+
+**Jacobian estimate.** The supplier at [line 14](../Edition/P/Arithmetic/S/ShafarevichInputSpecialization.lean#L14) applies [`jacobian_estimate_holds`](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L178-L330) to a tangent minor height bound.
+
+That bound is [`ack_twelve_base_height_bound`](../Edition/P/Arithmetic/C/ClosedFormAckermannDiophantineBoundsPart2.lean#L233), the first component of the bundle at $g\mapsto\mathrm{ack}\ 12\ (g+5)$ ([lines 218–223](../Edition/P/Arithmetic/C/ClosedFormAckermannDiophantineBoundsPart2.lean#L218-L223)).
+
+The interface being filled says that any tangent minor height bound gives the Jacobian determinant bound ([line 15](../Edition/P/Arithmetic/C/ConditionalHeightBoundInterfaces.lean#L15)).
+
+In the proof, a zero Jacobian determinant is settled with exceptional polynomial $1$ and constant $0$ ([lines 181–184](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L181-L184)).
+
+Otherwise denominators are cleared to integer polynomials $G_1,G_2$ ([lines 187–188](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L187-L188)), and the frame $(x+1,y+1,G_1,G_2)$ is fixed ([line 142](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L142)).
+
+A parameter $g\ge6$ is chosen so the graph closure equations are bounded at size $g$ and the total degree sum is at most $\varepsilon(g+1)$ ([lines 197–203](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L197-L203)).
+
+The exceptional polynomial is $g_1g_2$ times the Jacobian determinant times the product of all nonzero bounded integer polynomials at the height bound size, and the constant is an exponential of coefficient and discriminant terms ([lines 204–211](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L204-L211)).
+
+At a point off that zero set, the height bound offers two outcomes ([lines 220–224](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L220-L224)).
+
+A small relation vanishing at the lifted point would divide the exceptional product, which the point avoids ([lines 225–234](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L225-L234)).
+
+The other outcome bounds a sum over places.
+
+At the infinite place the tangent minor is the Jacobian determinant divided by $g_1g_2$ ([lines 245–258](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L245-L258)).
+
+At each finite place, each coordinate is replaced by its shift by one when needed, so both chosen coordinates are units and the finite contributions vanish ([lines 259–300](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L259-L300)).
+
+The coordinate heights sum to at most a coefficient term plus the degree sum times $\log$ of the budget ([lines 305–311](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L305-L311)).
+
+Dividing by $g+1$ turns the degree choice into the $\varepsilon\log$ budget term, and exponentiating gives the estimate ([lines 313–330](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L313-L330)).
+
+The tangent minor height bound itself stays cited by statement.
+
+**Integral points off polynomial curves.** The supplier at [line 16](../Edition/P/Arithmetic/S/ShafarevichInputSpecialization.lean#L16) applies [`uniform_count_of_curve_dimension`](../Edition/P/Arithmetic/P/PlaneCurveDimensionCounting.lean#L28-L85) to an integral point bound.
+
+That bound holds at the explicit final bound function ([line 56](../Edition/P/Arithmetic/F/FinalExplicitBounds.lean#L56) and [lines 129–131](../Edition/P/Arithmetic/F/FinalExplicitBounds.lean#L129-L131)).
+
+The interface being filled says that any such integral point bound gives the curve count ([line 17](../Edition/P/Arithmetic/C/ConditionalHeightBoundInterfaces.lean#L17)).
+
+In the proof, $n$ is the maximum of $2$, the degree of $H$, and the ceiling of $1/\varepsilon$, and the constant is the bound function at $n$ ([lines 30–31](../Edition/P/Arithmetic/P/PlaneCurveDimensionCounting.lean#L30-L31)).
+
+The point set is mapped injectively to coordinate vectors ([lines 32–38](../Edition/P/Arithmetic/P/PlaneCurveDimensionCounting.lean#L32-L38)).
+
+The quotient by the principal ideal $(H)$ has Krull dimension at most one, from dimension two for the bivariate ring and the principal quotient step ([lines 16–26](../Edition/P/Arithmetic/P/PlaneCurveDimensionCounting.lean#L16-L26)).
+
+Each point then meets the bound hypotheses: both coordinates are at most $Y$ from the budget bound, $H$ vanishes, and a parametrization by a pair of polynomials would give the excluded pair of coordinate polynomials ([lines 44–75](../Edition/P/Arithmetic/P/PlaneCurveDimensionCounting.lean#L44-L75)).
+
+The bound gives a count of at most the constant times $Y^{1/(n+1)}$, and $1/(n+1)\le\varepsilon$ weakens the exponent to $\varepsilon$ ([lines 76–85](../Edition/P/Arithmetic/P/PlaneCurveDimensionCounting.lean#L76-L85)).
+
+The integral point bound at the final bound function stays cited by statement.
 
 The classification in [`P.M88718 39–57`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L45-L63) and [`P.M88718 266–268`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L272-L274) leads to the
 case split in [`P.M45988 164–175`](../Edition/P/Arithmetic/I/IntegralSectionsAndLowerBoundedValues.lean#L169-L180). Follow the sparse case first.
