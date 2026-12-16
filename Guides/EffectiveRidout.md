@@ -411,6 +411,63 @@ If $|x|\le2Ly$, $\log|x|\le\log(2L)+\log y$ and $\log e>0$ suffice
 Else $|\alpha|\le L\le|x|/(2y)$ and $\big||x/y|-|\alpha|\big|\le e$ give $|x|/(2y)\le e$, so $\log e+\log P_S\ge-\log2-2\log y$
 ([lines 261–270](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L261-L270)).
 
+### From the working cutoff to the explicit constant
+
+[`truncatedBoundToRidout`](../Edition/P/Roth/T/TruncatedCountingAuxiliaryFramework.lean#L128)
+(`P.M77217 122`) says every split bound with constant $C$ yields Ridout
+with cutoff $\operatorname{ridoutHeightBound}C$. The explicit chain
+realizes it at $C=\operatorname{truncatedCountHeightBound}B$ as the
+fourth component of a five-tuple
+([`explicit_bounds_of_reductions`](../Edition/P/Roth/R/ReductionChainToMainBounds.lean#L161-L171),
+`w128601`, `P.M41319 155–165`):
+$\langle h,hs,h_{\rm cons}\,\_\,hs,hR\,\_\,(\text{mono }hK\,hs),hA\,\_\,h\rangle$,
+so `.2.2.2.1` is the $hR$ component.
+[`constant_chain_bounds`](../Edition/P/Roth/D/DiophantineConstantChainAssembly.lean#L28-L32)
+(`w925279`, `P.M86714 22–26`) is the same for any
+`uniformIntegerVanishing B`, with `truncated_bound_to_ridout` as $hR$.
+
+Dominating the working cutoff uses
+[`explicitRidoutConstant`](../Edition/P/Roth/E/ExplicitRidoutConstantBound.lean#L12)
+(`w121076`, `P.M59793 6`), $C=2^{((d+t+2)^b+2)^{16000}}$,
+$b=(2d+4)^{24(t+1)^2+2}$ (right-associated, §1). Monotonicity finishes:
+pointwise $C_0\le C_0'$ ($d\ge2$) transfers Ridout bounds
+([`ridout_with_mono`](../Edition/P/Roth/E/ExplicitRidoutConstantBound.lean#L21-L26),
+`w363436`, `P.M59793 15–20`), since $1+\log L+\sigma\ge0$
+([`log_coefficient_norm_nonneg`](../Edition/P/Roth/E/ExplicitRidoutConstantBound.lean#L14-L19),
+`w793198`, `P.M59793 8–13`).
+
+Numerically, $2^{2(n-1)}\le b$
+([`ridout_exponent_power_bound`](../Edition/P/Roth/E/ExplicitRidoutConstantBound.lean#L45-L55),
+`w460085`, `P.M59793 39–49`): with $r=\lfloor\log_2(d+2)\rfloor+1$,
+$2^r\le2(d+2)=2d+4$ (`Nat.pow_log_le_self`) and
+$2(n-1)=24(t+1)^2r+2$, so
+$2^{2(n-1)}=(2^r)^{24(t+1)^2}\cdot4\le(2d+4)^{24(t+1)^2}(2d+4)^2=b$.
+With `Poly y e a := a ≤ (y+2)^e`, `ExpPoly y e a := a ≤ 2^(y+2)^e`
+([lines 11–12](../Edition/P/Arithmetic/E/ExplicitExponentialConstantBounds.lean#L11-L12)),
+$\operatorname{rothBaseParameter}(n,d+2,s)+1\le(d+t+2)^{30}$
+([`ridout_base_succ_poly_bound`](../Edition/P/Roth/E/ExplicitRidoutConstantBound.lean#L28-L43),
+`w261784`, `P.M59793 22–37`) raised to $2^{2(n-1)}\le b$ inside
+$\operatorname{certificateDegreeBound}(2(n-1))\,N=(N+1)^{2^{2(n-1)}}$
+([definition](../Edition/P/Roth/B/BinaryFormGrowthBoundFramework.lean#L16),
+`w858573`, `P.M10391 11`) gives `Poly z 30 _`, $z=(d+t+2)^b$:
+enlarge exponent (`Nat.pow_le_pow_right`), commute powers
+(`pow_right_comm`) to $z^{30}\le(z+2)^{30}$
+([`certificate_degree_poly_bound`](../Edition/P/Roth/E/ExplicitRidoutConstantBound.lean#L57-L62),
+`w748045`, `P.M59793 51–56`).
+
+[`default_ridout_const_le_explicit`](../Edition/P/Roth/E/ExplicitRidoutConstantBound.lean#L64-L85)
+(`w757078`, `P.M59793 58–79`) uses $d+t+2\le z$, generalizes
+$(d+t+2)^b$ to $z$, unfolds `ridoutHeightBound`,
+`truncatedCountHeightBound`, `rothIndexBound`, `hTwoBound`, and closes
+the `ExpPoly z 16000 _` goal (bound $\le2^{(z+2)^{16000}}$) by
+`ExpPoly.mono` from the certificate bound and `Poly z 1 d/t/log₂(d+2)`.
+Then [`ridout_with_explicit_constant`](../Edition/P/Roth/E/ExplicitRidoutConstantBound.lean#L87-L88)
+(`w079463`, `P.M59793 81–82`) is `ridout_with_mono` applied to
+`(constant_chain_bounds uniform_integer_vanishing_default).2.2.2.1`,
+and identification with the public statement is five `rfl`s
+([`EffectiveRidoutProved`](../Edition/Statements/EffectiveRidoutProved.lean#L9-L22))
+against [`Statements.EffectiveRidout`](../Edition/Statements/EffectiveRidout.lean#L30-L36).
+
 References give inclusive lines in the Alpöge–Anonymous–Claude archive
 `project-03`. With the sources available, use the
 [inventory reader](../CONTRIBUTING.md#trace-the-mathematics).
