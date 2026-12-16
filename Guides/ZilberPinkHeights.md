@@ -462,7 +462,33 @@ $\operatorname{Re}s>1/2$.
 If $\operatorname{Re}s<1/2$, the symmetry of the completed witness moves
 the zero to $1-s$, which lies in the nonzero region.
 Only $\operatorname{Re}s=1/2$ remains.
-Here the helper lemmas for differentiability, agreement and symmetry are used by statement.
+The helper lemmas behind these steps are short.
+The witness $\xi_K$ is the function chosen from the functional-equation hypothesis
+([`dedekindZetaWitness`](../Edition/P/Analytic/H/HeckeMangoldtAndCompletedZeta.lean#L45-L46), `P.M58045 40–41`).
+By that choice it is entire, satisfies $\xi_K(1-s)=\xi_K(s)$, and equals
+$s(s-1)|d_K|^{s/2}\Gamma_{\mathbb R}(s)^{r_1}\Gamma_{\mathbb C}(s)^{r_2}\zeta_K(s)$ when $\operatorname{Re}s>1$
+([`P.M58045 45–54`](../Edition/P/Analytic/H/HeckeMangoldtAndCompletedZeta.lean#L50-L59)).
+The proof removes the archimedean factors:
+$Z(s)=\xi_K(s)|d_K|^{-s/2}\Gamma_{\mathbb R}(s)^{-r_1}\Gamma_{\mathbb C}(s)^{-r_2}$
+([`zetaFromCompleted`](../Edition/P/SpecialSubvarieties/D/DedekindZetaAuxiliaryFunctions.lean#L28-L30), `P.M08264 22–24`).
+$Z$ is entire because $1/\Gamma_{\mathbb R}$ and $1/\Gamma_{\mathbb C}$ are entire and $|d_K|\ne0$
+([`P.M14921 12–20`](../Edition/P/SpecialSubvarieties/Z/ZetaFromCompletedSlopeRegularity.lean#L18-L26)).
+Mathlib's $\Gamma$ takes the value $0$ at its poles, so both inverse factors vanish at $0$.
+Since $r_1+r_2>0$, $Z(0)=0$
+([`P.M14921 22–32`](../Edition/P/SpecialSubvarieties/Z/ZetaFromCompletedSlopeRegularity.lean#L28-L38)).
+The function used above is the slope of $Z$ at $0$
+([`zetaFromCompletedSlope`](../Edition/P/SpecialSubvarieties/D/DedekindZetaAuxiliaryFunctions.lean#L32-L33), `P.M08264 26–27`).
+It is entire, and it equals $Z(s)/s$ for $s\ne0$
+([`P.M14921 34–42`](../Edition/P/SpecialSubvarieties/Z/ZetaFromCompletedSlopeRegularity.lean#L40-L48)).
+For $\operatorname{Re}s>1$ the discriminant and Gamma factors cancel and $s$ divides out, leaving $(s-1)\zeta_K(s)$
+([`zetaFromCompletedSlope_eq_residue_zeta`](../Edition/P/SpecialSubvarieties/C/CompletedZetaRecoveryIdentities.lean#L33-L47), `P.M68137 28–42`).
+For $\operatorname{Re}s>0$ the removed factors are nonzero, so $Z(s)=0$ exactly when $\xi_K(s)=0$
+([`P.M68137 44–50`](../Edition/P/SpecialSubvarieties/C/CompletedZetaRecoveryIdentities.lean#L49-L55)).
+The agreement step is the identity theorem on the convex half-plane $\operatorname{Re}s>\sigma$.
+The two functions agree on the open set $\operatorname{Re}s>1$, which contains the point $\max(\sigma,1)+1$ of the half-plane
+([`eq_on_halfplane_of_eq_right_halfplane`](../Edition/P/SpecialSubvarieties/A/AnalyticContinuationUniqueness.lean#L33-L46), `P.M59122 28–41`).
+The symmetry used to move a zero from $s$ to $1-s$ is the second clause of the chosen witness
+([`completedZeta_one_sub`](../Edition/P/Analytic/H/HeckeMangoldtAndCompletedZeta.lean#L53-L54), `P.M58045 48–49`).
 
 The result then goes to `stage_hypotheses_of_internal_erh`
 ([`P.M31378`](../Edition/P/SpecialSubvarieties/S/StageHypothesesFromDedekindERH.lean#L12-L16)),
