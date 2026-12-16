@@ -770,7 +770,7 @@ theorem frame_difference_bound {K F : Type} [Field K] [IsAlgClosed K] [CharZero 
     rw [hE]
     exact Finset.le_sup (f := fun q : Fin 4 × Fin 4 => w (derivativeBracket D c q.1 q.2)) (Finset.mem_univ (i, j))
   have hS0 : S ≠ 0 := fun h0 =>
-    ((Valuation.ne_zero_iff w).mpr (hs.exists_nondegenerate_index 0 1 (by decide)))
+    ((Valuation.ne_zero_iff w).mpr (hs.bracket_ne_zero 0 1 (by decide)))
       (le_antisymm ((hpS 0 1).trans h0.le) zero_le)
   have hdiag : ∀ i, w (derivativeBracket D c i i) = 0 := fun i => by simp [derivativeBracket]
   have hMaxEq14 : w (derivativeBracket D c 0 1) < S := by
@@ -1811,7 +1811,7 @@ theorem valuation_eq_of_close_powers {F : Type} [Field F] (w : Valuation F Γ) {
 
 theorem derivation_approximation_bound {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} {w : Valuation F Γ} {b : Fin 4 → F} (hs : NondegenerateSolution D b)
-    (hn : normalizedOcticDifference w b ≠ pairMaxRatio w b ^ 8) (s : Bool) : normalizedOcticDifference w (homogeneous_vanish_of_generic s b) < firstPairMaxRatio w (homogeneous_vanish_of_generic s b) ^ 8 := by
+    (hn : normalizedOcticDifference w b ≠ pairMaxRatio w b ^ 8) (s : Bool) : normalizedOcticDifference w (swapPairsIf s b) < firstPairMaxRatio w (swapPairsIf s b) ^ 8 := by
   have hDiffEq16 : octicDifference b = b 2 ^ 8 - b 3 ^ 8 := by unfold octicDifference; linear_combination hs.eq
   have hMaxNe9 : maxCoordValuation w b ≠ 0 := by
     have : w (b 0) ≠ 0 := (Valuation.ne_zero_iff w).mpr (hs.ne 0)
@@ -2038,7 +2038,7 @@ theorem derivation_scale_error_bound {K F : Type} [Field K] [Field F] [Algebra K
       rw [← hq]
       exact Finset.le_sup (f := fun q : Fin 4 × Fin 4 => w (derivativeBracket D c q.1 q.2))
         (Finset.mem_univ (3, 1))
-    have hCombo31Ne : w (derivativeBracket D c 3 1) ≠ 0 := (Valuation.ne_zero_iff w).mpr (hs.exists_nondegenerate_index 3 1 (by decide))
+    have hCombo31Ne : w (derivativeBracket D c 3 1) ≠ 0 := (Valuation.ne_zero_iff w).mpr (hs.bracket_ne_zero 3 1 (by decide))
     have hDigitPos : 0 < w (derivativeBracket D c q.1 q.2) := lt_of_lt_of_le (zero_lt_iff.mpr hCombo31Ne) hDigitLe
     have hDigitNe : derivativeBracket D c q.1 q.2 ≠ 0 := (Valuation.ne_zero_iff w).mp hDigitPos.ne'
     have hFEq2 : normalizedBracketSup D w c = w (derivativeBracket D c q.1 q.2 / c 3 ^ 2) := by
@@ -2593,7 +2593,7 @@ theorem derivation_leading_term_bound {K F : Type} [Field K] [Field F] [Algebra 
   have hdPos9 : 0 < w ((c 2 / c 3) ^ 4 - 1) := lt_of_le_of_lt zero_le hRatioA
   have hDefectNe : normalizedOcticDifference w c ≠ 0 := ne_of_gt (lt_of_le_of_lt zero_le hlt)
   have hLamNe10 : lam D c ≠ 0 :=
-    div_ne_zero (hs.exists_nondegenerate_index 3 1 (by decide)) (mul_ne_zero (hNonzero 1) (hNonzero 3))
+    div_ne_zero (hs.bracket_ne_zero 3 1 (by decide)) (mul_ne_zero (hNonzero 1) (hNonzero 3))
   have hLamNe9 : 0 < normalizedBracketSup D w c := by
     rw [← hLamNe8]
     exact zero_lt_iff.mpr ((Valuation.ne_zero_iff w).mpr hLamNe10)
@@ -3262,7 +3262,7 @@ theorem derivation_identity_of_two_ne_zero {K F : Type} [Field K] [Field F] [Alg
   have hLamNe7 : 0 < w (lam D c) := by
     refine zero_lt_iff.mpr ((Valuation.ne_zero_iff w).mpr ?_)
     unfold lam
-    exact div_ne_zero (hs.exists_nondegenerate_index 3 1 (by decide)) (mul_ne_zero (hNonzero 1) (hNonzero 3))
+    exact div_ne_zero (hs.bracket_ne_zero 3 1 (by decide)) (mul_ne_zero (hNonzero 1) (hNonzero 3))
   have hValEqX3 : w (D (c 0) / c 0 - D (c 1) / c 1) * firstPairMaxRatio w c < normalizedBracketSup D w c := by
     have h := hpn
     unfold normalizedFirstMinor at h
@@ -3470,7 +3470,7 @@ theorem derivation_square_comparison {K F : Type} [Field K] [Field F] [Algebra K
     exact lt_of_le_of_lt (mul_le_of_le_one_right' hP) hA
   have hLamNe10 : lam D c ≠ 0 := by
     simp only [lam]
-    exact div_ne_zero (hs.exists_nondegenerate_index 3 1 (by decide)) (mul_ne_zero hc1Eq hC3Ne)
+    exact div_ne_zero (hs.bracket_ne_zero 3 1 (by decide)) (mul_ne_zero hc1Eq hC3Ne)
   have hwl : 0 < w (lam D c) := (Valuation.pos_iff w).mpr hLamNe10
   have hep : normalizedBracketSup D w c = w (lam D c) * firstPairMaxRatio w c := hla.symm
   have hX : X = (normalizedBracketSup D w c * firstPairMaxRatio w c) ^ 2 * w ((c 0 / c 1) ^ 4 - 1) := by
@@ -3700,7 +3700,7 @@ theorem derivation_normalized_error {K F : Type} [Field K] [Field F] [Algebra K 
     rw [← hla]
     refine mul_ne_zero ((Valuation.ne_zero_iff w).mpr ?_) he0
     unfold lam
-    exact div_ne_zero (hs.exists_nondegenerate_index 3 1 (by decide)) (mul_ne_zero h1 h3)
+    exact div_ne_zero (hs.bracket_ne_zero 3 1 (by decide)) (mul_ne_zero h1 h3)
   have hSqLe29 : w (scaledDeletedRowMinor D δ c 2) ^ 2 ≤ max (w 2 * (firstPairMaxRatio w c ^ 2 * normalizedBracketSup D w c ^ 2 *
       w ((c 0 / c 1) ^ 4 - 1)) * maxCoordValuation w c ^ 6) (firstPairMaxRatio w c * normalizedBracketSup D w c * maxCoordValuation w c ^ 4 * w (derivativeBracket D c 0 1)) := by
     have e : scaledDeletedRowMinor D δ c 2 ^ 2 = (scaledDeletedRowMinor D δ c 2 ^ 2 + c 3 * c 0 * derivativeBracket D c 3 1 * derivativeBracket D c 0 1) -
@@ -3776,7 +3776,7 @@ theorem derivation_upper_estimate {K F : Type} [Field K] [Field F] [Algebra K F]
   have hC31Ne : w (derivativeBracket D c 3 1) = normalizedBracketSup D w c * maxCoordValuation w c ^ 2 := by
     rw [← hl, map_mul, map_mul, hc1, hc3, ← hla]
     simp only [pow_two, mul_comm, mul_assoc, mul_left_comm]
-  have hCombo31Ne2 : derivativeBracket D c 3 1 ≠ 0 := hs.exists_nondegenerate_index 3 1 (by decide)
+  have hCombo31Ne2 : derivativeBracket D c 3 1 ≠ 0 := hs.bracket_ne_zero 3 1 (by decide)
   have hP0 : normalizedBracketSup D w c ≠ 0 := by
     intro h; rw [h, zero_mul] at hC31Ne; exact hCombo31Ne2 ((Valuation.zero_iff w).mp hC31Ne)
   have hNonzero75 : firstPairMaxRatio w c ≠ 0 := by
@@ -4009,7 +4009,7 @@ theorem frame_reduction_of_ratio_bounds (translationBound : DyadicOcticApproxima
     rw [div_pow, Ne, div_eq_one_iff_eq (pow_ne_zero _ (hNonzero 1))]
     exact hMatched13.off.1
   have hLamSwapNe : lam D (swapPairs3 c) ≠ 0 :=
-    div_ne_zero (hMatched13.exists_nondegenerate_index 1 3 (by decide)) (mul_ne_zero (hNonzero 3) (hNonzero 1))
+    div_ne_zero (hMatched13.bracket_ne_zero 1 3 (by decide)) (mul_ne_zero (hNonzero 3) (hNonzero 1))
   have hcc := normalized_frame_reduction.derivation_final_error_bound D S.projectedUnitValuation S.δ0 c hMatched13 hTwoNe2 hap
   have hValBound31 : chartBound5 D S.projectedUnitValuation S.δ0 c ≤ S.projectedUnitValuation 2 * X :=
     le_trans (Finset.le_sup (f := fun k => chartBound5 D S.projectedUnitValuation S.δ0 (kleinFourPermute k c)) (Finset.mem_univ 0)) hChartBound4
@@ -4022,7 +4022,7 @@ theorem frame_reduction_of_ratio_bounds (translationBound : DyadicOcticApproxima
     intro h
     apply hMatched13.off.1
     linear_combination hMatched13.eq + h
-  have hl : lam D c ≠ 0 := div_ne_zero (hMatched13.exists_nondegenerate_index 3 1 (by decide)) (mul_ne_zero (hNonzero 1) (hNonzero 3))
+  have hl : lam D c ≠ 0 := div_ne_zero (hMatched13.bracket_ne_zero 3 1 (by decide)) (mul_ne_zero (hNonzero 1) (hNonzero 3))
   have hu := normalized_frame_reduction.derivation_residual_comparison D S.projectedUnitValuation S.δ0 c hMatched13 hTwoValNe5 hem hR'
   have hf := normalized_frame_reduction.derivation_leading_term_bound D S.projectedUnitValuation S.δ0 c X hMatched13 hTwoValNe5 hem hu hpos hlt hB.2 hcc
   have hcMem : c ∈ ({c, swapPairs3 c} : Set (Fin 4 → F)) := Set.mem_insert _ _
@@ -4087,7 +4087,7 @@ theorem frame_reduction_of_scale_bounds (translationBound : DyadicOcticApproxima
     rw [div_pow, Ne, div_eq_one_iff_eq (pow_ne_zero _ (hNonzero 1))]
     exact hMatched13.off.1
   have hLamSwapNe : lam D (swapPairs3 c) ≠ 0 :=
-    div_ne_zero (hMatched13.exists_nondegenerate_index 1 3 (by decide)) (mul_ne_zero (hNonzero 3) (hNonzero 1))
+    div_ne_zero (hMatched13.bracket_ne_zero 1 3 (by decide)) (mul_ne_zero (hNonzero 3) (hNonzero 1))
   have hcc := normalized_frame_reduction.derivation_final_error_bound D S.projectedUnitValuation S.δ0 c hMatched13 hTwoNe2 hap
   have hValBound31 : chartBound5 D S.projectedUnitValuation S.δ0 c ≤ S.projectedUnitValuation 2 * X :=
     le_trans (Finset.le_sup (f := fun k => chartBound5 D S.projectedUnitValuation S.δ0 (kleinFourPermute k c)) (Finset.mem_univ 0)) hChartBound4
@@ -4216,7 +4216,7 @@ theorem derivation_value_bound {K F : Type} [Field K] [Field F] [Algebra K F] {D
   have hMaxEq14 := valuation_compare_of_close_powers w hUnitLt2
   rw [hMaxEq14, max_self] at hbe hMaxLeN hMaxPos2
   have hNonzero75 : 0 < E := by
-    have hNonzero : w (derivativeBracket D b 0 1) ≠ 0 := (Valuation.ne_zero_iff w).mpr (hs.exists_nondegenerate_index 0 1 (by decide))
+    have hNonzero : w (derivativeBracket D b 0 1) ≠ 0 := (Valuation.ne_zero_iff w).mpr (hs.bracket_ne_zero 0 1 (by decide))
     exact lt_of_lt_of_le (zero_lt_iff.mpr hNonzero)
       (Finset.le_sup (f := fun q : Fin 4 × Fin 4 => w (derivativeBracket D b q.1 q.2)) (Finset.mem_univ (0, 1)))
   have key : max (w (b 2)) (w (b 3)) = N ∧ w (derivativeBracket D b 0 1) * N < w (b 1) * E := by
@@ -4292,7 +4292,7 @@ theorem derivation_order_bound_char_zero {K F : Type} [Field K] [Field F] [CharZ
   have hSymm19 : ∀ i j, w (derivativeBracket D b i j) = w (derivativeBracket D b j i) := by
     intro i j; rw [show derivativeBracket D b i j = -derivativeBracket D b j i by unfold derivativeBracket; ring, Valuation.map_neg]
   have hNonzero75 : 0 < E := lt_of_lt_of_le (zero_lt_iff.mpr
-    ((Valuation.ne_zero_iff w).mpr (hs.exists_nondegenerate_index 0 1 (by decide)))) (hle 0 1)
+    ((Valuation.ne_zero_iff w).mpr (hs.bracket_ne_zero 0 1 (by decide)))) (hle 0 1)
   by_contra hNonzero
   have h31 : w (derivativeBracket D b 3 1) < E := lt_of_le_of_ne (hle 3 1) hNonzero
   have hPow7Le : M ^ 7 ≤ N ^ 7 := pow_le_pow_left₀ zero_le hMN 7
@@ -4512,8 +4512,8 @@ theorem swap_pairs_involutive6 {F : Type} (c : Fin 4 → F) : swapPairs3 (swapPa
   funext j; fin_cases j <;> rfl
 
 theorem orient_eq_of_swap_pairs {F : Type} (s s' : Bool) (x : Fin 4 → F) :
-    homogeneous_vanish_of_generic s' x = homogeneous_vanish_of_generic s x ∨ homogeneous_vanish_of_generic s' x = swapPairs3 (homogeneous_vanish_of_generic s x) := by
-  cases s <;> cases s' <;> simp [homogeneous_vanish_of_generic, swap_pairs_involutive6]
+    swapPairsIf s' x = swapPairsIf s x ∨ swapPairsIf s' x = swapPairs3 (swapPairsIf s x) := by
+  cases s <;> cases s' <;> simp [swapPairsIf, swap_pairs_involutive6]
 
 theorem quad_norm_swap_pairs {F : Type} [Field F] (w : Valuation F Γ) (c : Fin 4 → F) :
     maxCoordValuation w (swapPairs3 c) = maxCoordValuation w c := by
@@ -4776,7 +4776,7 @@ theorem frame_reduction_of_orientation (translationBound : DyadicOcticApproximat
   have hg0 : S.projectedUnitValuation (derivativeBracket D c q0.1 q0.2) ≠ 0 := by
     rw [← hSupEq]
     refine ne_of_gt (lt_of_lt_of_le (zero_lt_iff.mpr ((Valuation.ne_zero_iff S.projectedUnitValuation).mpr
-      (hMatched13.exists_nondegenerate_index 0 1 (by decide)))) ?_)
+      (hMatched13.bracket_ne_zero 0 1 (by decide)))) ?_)
     exact Finset.le_sup (f := fun q : Fin 4 × Fin 4 => S.projectedUnitValuation (derivativeBracket D c q.1 q.2))
       (Finset.mem_univ (0, 1))
   have hgne : derivativeBracket D c q0.1 q0.2 ≠ 0 := (Valuation.ne_zero_iff _).mp hg0
@@ -5086,7 +5086,7 @@ theorem swap_pairs_twice {F : Type} (b : Fin 4 → F) : swapPairs3 (swapPairs3 b
 
 theorem selected_quad_orientation {F : Type} [Field F] (a : Fin 4 → F) (ζ : F) (i : Fin 3) (s : Bool) :
     selectedColumn a ζ (i, !s) = swapPairs3 (selectedColumn a ζ (i, s)) := by
-  cases s <;> simp [selectedColumn, homogeneous_vanish_of_generic, swap_pairs_twice]
+  cases s <;> simp [selectedColumn, swapPairsIf, swap_pairs_twice]
 
 theorem quad_norm_swap_invariant {F : Type} [Field F] (w : Valuation F Γ) (b : Fin 4 → F) :
     maxCoordValuation w (swapPairs3 b) = maxCoordValuation w b := by
@@ -5333,7 +5333,7 @@ theorem derivation_defect_char_zero {K F : Type} [Field K] [Field F] [CharZero F
       (Finset.le_sup (f := fun q : Fin 4 × Fin 4 => w (derivativeBracket D c q.1 q.2)) (Finset.mem_univ (i, j)))
       le_rfl
   have hep : normalizedBracketSup D w c ≠ 0 := by
-    have hMaxEq14 : w (derivativeBracket D c 0 1) ≠ 0 := (Valuation.ne_zero_iff _).mpr (hs.exists_nondegenerate_index 0 1 (by decide))
+    have hMaxEq14 : w (derivativeBracket D c 0 1) ≠ 0 := (Valuation.ne_zero_iff _).mpr (hs.bracket_ne_zero 0 1 (by decide))
     exact ne_of_gt (lt_of_lt_of_le (zero_lt_iff.mpr (div_ne_zero hMaxEq14 (pow_ne_zero _ hRatioNe13))) (hP 0 1))
   have hpd : octicPairingBoundTerm D w c ≤ (w 2 * (firstPairMaxRatio w c * normalizedBracketSup D w c) ^ 2) ^ 2 :=
     le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hSqLt5
@@ -6118,11 +6118,11 @@ theorem translation_error_bound (translationBound : DyadicOcticApproximationBoun
     ring
   have hDbNe : D b ≠ 0 := by
     intro h
-    apply hs.exists_nondegenerate_index 3 1 (by decide)
+    apply hs.bracket_ne_zero 3 1 (by decide)
     rw [hC31Ne, h, mul_zero]
   have hDANe : D A ≠ 0 := by
     intro h
-    apply hs.exists_nondegenerate_index 1 0 (by decide)
+    apply hs.bracket_ne_zero 1 0 (by decide)
     rw [hComboSymm, h, mul_zero]
   have hLamEq9 : lam D c = D b / b := by
     unfold lam
@@ -6343,7 +6343,7 @@ theorem translation_near_unit_bound (translationBound : DyadicOcticApproximation
   have h1 := hs.ne 1
   have h2 := hs.ne 2
   have h3 := hs.ne 3
-  have hC31Ne : derivativeBracket D c 3 1 ≠ 0 := hs.exists_nondegenerate_index 3 1 (by decide)
+  have hC31Ne : derivativeBracket D c 3 1 ≠ 0 := hs.bracket_ne_zero 3 1 (by decide)
   have hl : lam D c ≠ 0 := div_ne_zero hC31Ne (mul_ne_zero h1 h3)
   have key : normalizedRatioDefect D (S.δ d) c =
       coordinateDerivationRatio D c * derivationRatioDefect D (S.δ d) c ^ 2 *
@@ -6642,7 +6642,7 @@ theorem translation_ratio_defect_bound (translationBound : DyadicOcticApproximat
     exact h
   have hFourNe : S.projectedUnitValuation (4 : F) ≠ 0 := (Valuation.ne_zero_iff _).mpr (by norm_num)
   have hRatioDef3 : coordinateDerivationRatio D c ≠ 0 := by
-    simp [coordinateDerivationRatio, lam, hs.ne, hs.exists_nondegenerate_index 3 1 (by decide)]
+    simp [coordinateDerivationRatio, lam, hs.ne, hs.bracket_ne_zero 3 1 (by decide)]
   have hValX2 : S.projectedUnitValuation (coordinateDerivationRatio D c) = X := by
     have h := hScaleEq33
     rw [derivation_defect_field_identity D c (hs.ne 1) (hs.ne 3), map_mul,
@@ -6982,7 +6982,7 @@ theorem translation_power_estimate (translationBound : DyadicOcticApproximationB
       simp only [map_div₀, map_mul, map_pow]
       rw [hC0Eq, hC1Val, hTwoLt10, hc3Pos2]
       field_simp
-    have hl : lam D c ≠ 0 := div_ne_zero (hs.exists_nondegenerate_index 3 1 (by decide)) (mul_ne_zero (hNonzero 1) (hNonzero 3))
+    have hl : lam D c ≠ 0 := div_ne_zero (hs.bracket_ne_zero 3 1 (by decide)) (mul_ne_zero (hNonzero 1) (hNonzero 3))
     have hComboIdent2 := derivation_defect_power_identity D (S.δ d) c hNonzero
     have hIdentity := derivation_defect_power_estimate D (S.δ d) c hNonzero hl
     have e1 : derivationScale D c / 2 * (c 1 ^ 6 * c 3 ^ 6 / (c 0 ^ 6 * c 2 ^ 6)) =
@@ -7362,19 +7362,19 @@ theorem algebra_valuation_scale_bound {K F : Type} [Field K] [Field F] [Algebra 
   · intro k
     fin_cases i <;> cases s <;> fin_cases k <;>
       first
-      | (refine ⟨0, 1, h1, ?_⟩; simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]; done)
-      | (refine ⟨1, 1, h1, ?_⟩; simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]; done)
-      | (refine ⟨2, 1, h1, ?_⟩; simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]; done)
-      | (refine ⟨3, 1, h1, ?_⟩; simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]; done)
-      | (refine ⟨1, z⁻¹, hi, ?_⟩; simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hZNe]; done)
-      | (refine ⟨3, z⁻¹, hi, ?_⟩; simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hZNe]; done)
+      | (refine ⟨0, 1, h1, ?_⟩; simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]; done)
+      | (refine ⟨1, 1, h1, ?_⟩; simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]; done)
+      | (refine ⟨2, 1, h1, ?_⟩; simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]; done)
+      | (refine ⟨3, 1, h1, ?_⟩; simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]; done)
+      | (refine ⟨1, z⁻¹, hi, ?_⟩; simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, hZNe]; done)
+      | (refine ⟨3, z⁻¹, hi, ?_⟩; simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, hZNe]; done)
   · intro k
     fin_cases i <;> cases s <;> fin_cases k <;>
       first
-      | (refine ⟨0, ?_⟩; simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hz]; done)
-      | (refine ⟨1, ?_⟩; simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hz]; done)
-      | (refine ⟨2, ?_⟩; simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hz]; done)
-      | (refine ⟨3, ?_⟩; simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hz]; done)
+      | (refine ⟨0, ?_⟩; simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, hz]; done)
+      | (refine ⟨1, ?_⟩; simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, hz]; done)
+      | (refine ⟨2, ?_⟩; simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, hz]; done)
+      | (refine ⟨3, ?_⟩; simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, hz]; done)
 
 theorem derivation_algebra_valuation_bound {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (c : Fin 4 → F) (hc : NondegenerateSolution D c) (h2 : (2 : F) ≠ 0) :
@@ -7669,9 +7669,9 @@ theorem derivation_coarse_norm_bound {K F : Type} [Field K] [Field F] [Algebra K
 
 theorem derivation_coarse_scale_bound {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (b : Fin 4 → F) (hb : b 0 ^ 8 + b 3 ^ 8 = b 1 ^ 8 + b 2 ^ 8)
-    (s : Bool) : scaledLambdaSquare D (homogeneous_vanish_of_generic s b) = scaledLambdaSquare D b := by
+    (s : Bool) : scaledLambdaSquare D (swapPairsIf s b) = scaledLambdaSquare D b := by
   cases s
-  · simp [homogeneous_vanish_of_generic]
+  · simp [swapPairsIf]
   · show scaledLambdaSquare D (swapPairs3 b) = scaledLambdaSquare D b
     unfold scaledLambdaSquare lam octicDifference derivativeBracket swapPairs3
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one,
@@ -8039,11 +8039,11 @@ theorem coarse_valuation_frame_reduction (translationBound : DyadicOcticApproxim
       hP.1 hP.2 hS0
     have hSymbolEqX : S.projectedUnitValuation (weightedSymbol D (S.δ d) (selectedColumn a (algebraMap K F z) (i, s))) = X := by
       cases s
-      · simpa [selectedColumn, homogeneous_vanish_of_generic] using hX
+      · simpa [selectedColumn, swapPairsIf] using hX
       · have hE := ArithmeticCore.OcticBounds.frame_reduction_non_full_dichotomy.coarse_valuation_frame_reduction.derivation_coarse_lower_bound D S.projectedUnitValuation (S.δ d) _ X
           hMatched11 hTwoLtOne3 (ArithmeticCore.OcticBounds.frame_reduction_non_full_dichotomy.coarse_valuation_frame_reduction.derivation_coarse_final_bound S d) hS0 hT
         have hb : swapPairs3 (selectedColumn a (algebraMap K F z) (i, true)) = reorderCoordinates (algebraMap K F z) i a := by
-          funext k; fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, swapPairs3]
+          funext k; fin_cases k <;> simp [selectedColumn, swapPairsIf, swapPairs3]
         rw [hb] at hE
         have := S.projectedUnitValuation.map_sub_eq_of_lt_left (x := weightedSymbol D (S.δ d) (reorderCoordinates (algebraMap K F z) i a))
           (y := weightedSymbol D (S.δ d) (reorderCoordinates (algebraMap K F z) i a) -
@@ -8205,17 +8205,17 @@ theorem selected_quad_apply {F : Type} [Field F] (ζ : F) (a : Fin 4 → F) (q :
   obtain ⟨i, s⟩ := q
   fin_cases i <;> cases s
   · exact ⟨![0, 1, 2, 3], ![0, 1, 2, 3], fun _ => 1, by intro k; fin_cases k <;> rfl,
-      fun _ => Or.inl rfl, by intro k; fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]⟩
+      fun _ => Or.inl rfl, by intro k; fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]⟩
   · exact ⟨![2, 3, 0, 1], ![2, 3, 0, 1], fun _ => 1, by intro k; fin_cases k <;> rfl,
-      fun _ => Or.inl rfl, by intro k; fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]⟩
+      fun _ => Or.inl rfl, by intro k; fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]⟩
   · exact ⟨![0, 2, 1, 3], ![0, 2, 1, 3], fun _ => 1, by intro k; fin_cases k <;> rfl,
-      fun _ => Or.inl rfl, by intro k; fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]⟩
+      fun _ => Or.inl rfl, by intro k; fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]⟩
   · exact ⟨![1, 3, 0, 2], ![2, 0, 3, 1], fun _ => 1, by intro k; fin_cases k <;> rfl,
-      fun _ => Or.inl rfl, by intro k; fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]⟩
+      fun _ => Or.inl rfl, by intro k; fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]⟩
   · exact ⟨![0, 3, 2, 1], ![0, 3, 2, 1], ![1, ζ, 1, ζ], by intro k; fin_cases k <;> rfl,
-      by intro k; fin_cases k <;> simp, by intro k; fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]⟩
+      by intro k; fin_cases k <;> simp, by intro k; fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]⟩
   · exact ⟨![2, 1, 0, 3], ![2, 1, 0, 3], ![1, ζ, 1, ζ], by intro k; fin_cases k <;> rfl,
-      by intro k; fin_cases k <;> simp, by intro k; fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]⟩
+      by intro k; fin_cases k <;> simp, by intro k; fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]⟩
 
 theorem derivation_selected_quad_eq {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (a : Fin 4 → F) {ζ : F} (hz : ζ ^ 8 = -1) (hD : D ζ = 0)
@@ -8247,7 +8247,7 @@ theorem derivation_selected_quad_scale {K F : Type} [Field K] [Field F] [Algebra
 
 theorem derivation_selected_quad_comparison {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (w : Valuation F Γ) (b : Fin 4 → F) (s : Bool) :
-    pairMaxRatio w (homogeneous_vanish_of_generic s b) = pairMaxRatio w b := by
+    pairMaxRatio w (swapPairsIf s b) = pairMaxRatio w b := by
   cases s
   · rfl
   · exact (derivation_selected_quad_scale D w b).2.2.1
@@ -8336,7 +8336,7 @@ theorem frame_reduction_of_selected_quad (translationBound : DyadicOcticApproxim
   have hMatched11 : NondegenerateSolution D c := (choice4 K F D S.projectedUnitValuation S.δ0 a ζ hTwoLt11 S.generatorPencil2 hz' hs (i, s)).1
   have hc0 : ∀ k, c k ≠ 0 := hMatched11.ne
   have hbe : octicDifference c ≠ 0 := sub_ne_zero.mpr hMatched11.off.1
-  have hComboEq : derivativeBracket D c 3 1 ≠ 0 := hMatched11.exists_nondegenerate_index 3 1 (by decide)
+  have hComboEq : derivativeBracket D c 3 1 ≠ 0 := hMatched11.bracket_ne_zero 3 1 (by decide)
   have hTwoNe2 : (2 : F) ≠ 0 := by
     rw [← map_ofNat (algebraMap K F) 2]; exact (map_ne_zero _).mpr two_ne_zero
   have hFourNe3 : (4 : F) ≠ 0 := by
@@ -8709,7 +8709,7 @@ theorem frame_reduction_of_coarsening (translationBound : DyadicOcticApproximati
   set b := reorderCoordinates (algebraMap K F z) i a with hbDef
   have hMatched12 : NondegenerateSolution D b := by
     have := (choice4 K F D S.projectedUnitValuation S.δ0 a (algebraMap K F z) S.small S.generatorPencil2 hz' hs (i, false)).1
-    simpa [selectedColumn, homogeneous_vanish_of_generic] using this
+    simpa [selectedColumn, swapPairsIf] using this
   have hnA : ∀ v : Valuation F Γ, maxCoordValuation v b = maxCoordValuation v a := fun v =>
     eighth_root_valuation_bound v _ hz' i a
   obtain ⟨i0, -, hSupEq10⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
@@ -8753,7 +8753,7 @@ theorem frame_reduction_of_coarsening (translationBound : DyadicOcticApproximati
     exact mul_le_of_le_one_left' hRatioLe2
   have hMaxNe9 : maxCoordValuation S.projectedUnitValuation a = S.projectedUnitValuation (a i0) := hSupEq10
   have hComboNe3 : derivativeBracket D a q.1 q.2 ≠ 0 := by
-    have h1 : S.projectedUnitValuation (derivativeBracket D a 0 1) ≠ 0 := (Valuation.ne_zero_iff _).mpr (hs.exists_nondegenerate_index 0 1 (by decide))
+    have h1 : S.projectedUnitValuation (derivativeBracket D a 0 1) ≠ 0 := (Valuation.ne_zero_iff _).mpr (hs.bracket_ne_zero 0 1 (by decide))
     have h2 : S.projectedUnitValuation (derivativeBracket D a 0 1) ≤ S.projectedUnitValuation (derivativeBracket D a q.1 q.2) := by
       rw [← hq]
       exact Finset.le_sup (f := fun q : Fin 4 × Fin 4 => S.projectedUnitValuation (derivativeBracket D a q.1 q.2))

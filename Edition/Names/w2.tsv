@@ -1316,7 +1316,7 @@ w204890	hRatioPowLeQ
 w204903	ex_intCast2
 w204905	hjNotMem
 w204907	admissible_span
-w204912	assembled_condition_holds
+w204912	low_genus_fermat_classification
 w204920	packEquiv_mulVec_blocks
 w204927	is_proper_comp_iso
 w204929	WeightedBounds
@@ -3784,7 +3784,7 @@ w213913	monicSlot
 w213914	hNondegRename
 w213915	uniformHeightConductorFamily
 w213920	hRatioDef2
-w213923	integral_basis_criterion
+w213923	low_genus_model_exists
 w213926	hDerivXCont
 w213930	AnalyticConeFamily
 w213934	hDisjoint
@@ -4615,7 +4615,7 @@ w216942	ad_sq_mulVec_bracket
 w216944	multi_index_weight_add
 w216948	isMeasuredSystem_of_surjective
 w216951	kernel_test_bound_of_admissible
-w216952	Specialization3
+w216952	CharZeroFourPolynomialDegreeBound
 w216953	exists_refined_coords_iff_isUnit
 w216955	hBaseTerm
 w216957	hTauSpec9

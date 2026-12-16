@@ -340,7 +340,7 @@ theorem full_block_across_edge (hC : Choice) (hE : EquivalentValuationsAgree) (K
     · left
       have hq := (hEdgeTransport.2 (i, false)).2.2
       have hs : selectedColumn a (algebraMap K F z) (i, false) = reorderCoordinates (algebraMap K F z) i a := by
-        simp [selectedColumn, homogeneous_vanish_of_generic]
+        simp [selectedColumn, swapPairsIf]
       rw [hs] at hq
       obtain ⟨g1, hg1, e1, hFirstWitnessSpec⟩ := hq _ (Or.inr (Or.inr (Or.inr rfl)))
       obtain ⟨g2, hg2, e2, hSecondWitnessSpec⟩ := hq _ (Or.inr (Or.inl rfl))
@@ -568,7 +568,7 @@ theorem derivative_factor_ne_zero_of_matched {K F : Type} [Field K] [Field F] [A
     (v : Valuation F Γ) (a : Fin 4 → F) (ha : ArithmeticCore.OcticBounds.NondegenerateSolution D a) : normalizedBracketSup D v a ≠ 0 := by
   unfold normalizedBracketSup
   refine div_ne_zero ?_ (pow_ne_zero _ (coordinate_max_ne_zero v a ha.ne))
-  exact (lt_of_lt_of_le (zero_lt_iff.mpr (v.ne_zero_iff.mpr (ha.exists_nondegenerate_index 0 1 (by decide))))
+  exact (lt_of_lt_of_le (zero_lt_iff.mpr (v.ne_zero_iff.mpr (ha.bracket_ne_zero 0 1 (by decide))))
     (Finset.le_sup (f := fun q : Fin 4 × Fin 4 => v (derivativeBracket D a q.1 q.2))
       (Finset.mem_univ (0, 1)))).ne'
 
@@ -852,7 +852,7 @@ theorem min_ratio_eq_min_swapped {K F : Type} [Field K] [Field F] [Algebra K F] 
 theorem block_orders_nonneg_of_boundary_or_step (hF : BoundaryValuationNonneg) (hN : BoxIntegrality) (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     (D : Derivation K F F)
     (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (B : Set F) (hz : z ^ 8 = -1) (ha : NondegenerateSolution D a) (hm : HasBalancedPairMaxima K a)
-    (hb : base_proof D a ⊆ B) (d : S.Dir)
+    (hb : octicBaseSet D a ⊆ B) (d : S.Dir)
     (hd : S.HasStableIntegralSubalgebra B d ∨ ∃ n : ℤ, 0 ≤ n ∧ S.hasCompatibleOrderValuation (pairing_radical_bound D (S.δ d) a (algebraMap K F z)) n d) (i : Fin 3) :
     0 ≤ secondaryOrder (pairMaxRatio (S.w d) (reorderCoordinates (algebraMap K F z) i a) * normalizedBracketSup D (S.w d) a) ∧
       0 ≤ secondaryOrder (pairNormalizedMinorBound D (S.w d) (reorderCoordinates (algebraMap K F z) i a)) := by
@@ -899,7 +899,7 @@ theorem block_orders_nonneg_of_boundary_or_step (hF : BoundaryValuationNonneg) (
     · have h := hN K F D S a z 1 hz ha hm d n hn hPositiveOrderCase
       have h0 := (h.2.2.2 (i, false)).1
       have h1 := (h.2.2.2 (i, true)).1
-      simp only [selectedColumn, homogeneous_vanish_of_generic] at h0 h1
+      simp only [selectedColumn, swapPairsIf] at h0 h1
       refine ⟨?_, h.2.2.1⟩
       rw [min_ratio_eq_min_swapped D]
       rcases order_min_eq_left_or_right (firstPairMaxRatio (S.w d) (reorderCoordinates (algebraMap K F z) i a))
@@ -1180,7 +1180,7 @@ theorem weighted_block_correction_bounds (K F : Type) [Field K] [IsAlgClosed K] 
         pairNormalizedMinorBound D (S.w d) (reorderCoordinates (algebraMap K F z) i a) ≤ pairNormalizedMinorBound D S.projectedUnitValuation (reorderCoordinates (algebraMap K F z) i a) := by
   have hBlockStrict := matched_basic_weighted_block D a z hz ha i
   have hb := hBlockStrict.ne
-  have hp := hBlockStrict.exists_nondegenerate_index 0 1 (by decide)
+  have hp := hBlockStrict.bracket_ne_zero 0 1 (by decide)
   have h0 := correction_coeff_nonzero_dim_congr D S.projectedUnitValuation S.projectedUnitValuation _ (fun _ => rfl) hb hp
   have hLocalOrders := correction_coeff_order_zero D S.projectedUnitValuation _ S.real2 hb hp
   refine ⟨hBlockStrict, h0.1, hLocalOrders, fun d hd => ?_⟩
@@ -1229,7 +1229,7 @@ theorem block_propagation_reduction : SegmentOrFlatReduction := by
       have : Nonempty C.V := ⟨x0⟩
       obtain ⟨x1, hx1⟩ := Finite.exists_max fun x => size2 (pairNormalizedMinorBound D (C.S x).projectedUnitValuation (reorderCoordinates (algebraMap K F z) i a))
       generalize hL : pairNormalizedMinorBound D (C.S x1).projectedUnitValuation (reorderCoordinates (algebraMap K F z) i a) = L at hx1
-      have hmax : ∀ x, pairNormalizedMinorBound D (C.S x).projectedUnitValuation (reorderCoordinates (algebraMap K F z) i a) = L → normalizedField (C.S x) (reorderCoordinates (algebraMap K F z) i a) L := by
+      have hmax : ∀ x, pairNormalizedMinorBound D (C.S x).projectedUnitValuation (reorderCoordinates (algebraMap K F z) i a) = L → HasCommonMinorBoundAndLamApprox (C.S x) (reorderCoordinates (algebraMap K F z) i a) L := by
         intro x hx
         obtain ⟨hBlockAdmissible, -, -, hle⟩ := block_propagation_reduction.weighted_block_correction_bounds K F D (C.S x) a z hz ha i
         have hst := hSp K F D (C.S x) (reorderCoordinates (algebraMap K F z) i a) z X hz hBlockAdmissible (hFlatAll x) (fun d => hle d (by

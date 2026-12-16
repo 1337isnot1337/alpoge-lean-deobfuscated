@@ -243,7 +243,7 @@ theorem secondary_bound_eq_ite {K F : Type} [Field K] [Field F] [Algebra K F] (D
   unfold secondaryBound; exact if_congr Iff.rfl rfl rfl
 
 theorem selection_coordinate_identity {F : Type} [Field F] (a : Fin 4 → F) (ζ : F) : selectedColumn a ζ (0, false) = a := by
-  simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]
+  simp [selectedColumn, swapPairsIf, reorderCoordinates]
 
 theorem swap_pairs_apply3 {F : Type} [Field F] (b : Fin 4 → F) (i : Fin 4) :
     swapPairs3 b i = b ((![2, 3, 0, 1] : Fin 4 → Fin 4) i) := by
@@ -296,7 +296,7 @@ theorem quadratic_bound_swap_pairs {K F : Type} [Field K] [Field F] [Algebra K F
 
 theorem generator_swap_pairs {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (b : Fin 4 → F) (s : Bool) :
-    normalizedBracketPairMax D w (homogeneous_vanish_of_generic s b) * normalizedBracketSup D w (homogeneous_vanish_of_generic s b) = normalizedBracketPairMax D w b * normalizedBracketSup D w b := by
+    normalizedBracketPairMax D w (swapPairsIf s b) * normalizedBracketSup D w (swapPairsIf s b) = normalizedBracketPairMax D w b * normalizedBracketSup D w b := by
   cases s
   · rfl
   · show normalizedBracketPairMax D w (swapPairs3 b) * normalizedBracketSup D w (swapPairs3 b) = _
@@ -323,9 +323,9 @@ theorem derivative_permuted_coordinate {K F : Type} [Field K] [Field F] [Algebra
     chartBoundSup D w δ (selectedColumn a ζ (i, s)) = chartBoundSup D w δ (selectedColumn a ζ (i, false)) := by
   cases s
   · rfl
-  · show Finset.univ.sup (fun k => chartBound5 D w δ (kleinFourPermute k (homogeneous_vanish_of_generic true (reorderCoordinates ζ i a)))) =
-      Finset.univ.sup (fun k => chartBound5 D w δ (kleinFourPermute k (homogeneous_vanish_of_generic false (reorderCoordinates ζ i a))))
-    simp only [homogeneous_vanish_of_generic, ite_true, Bool.false_eq_true, ite_false]
+  · show Finset.univ.sup (fun k => chartBound5 D w δ (kleinFourPermute k (swapPairsIf true (reorderCoordinates ζ i a)))) =
+      Finset.univ.sup (fun k => chartBound5 D w δ (kleinFourPermute k (swapPairsIf false (reorderCoordinates ζ i a))))
+    simp only [swapPairsIf, ite_true, Bool.false_eq_true, ite_false]
     apply le_antisymm
     · refine Finset.sup_le fun k _ => ?_
       rw [permuted_coordinate_apply]
@@ -348,7 +348,7 @@ theorem valuation_pair_le_norm {F : Type} [Field F] (w : Valuation F Γ) (a : Fi
   have hle : ∀ j, w (a j) ≤ maxCoordValuation w a := fun j =>
     Finset.le_sup (f := fun i => w (a i)) (Finset.mem_univ j)
   obtain ⟨k, s⟩ := q
-  fin_cases k <;> cases s <;> fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hζ, hle]
+  fin_cases k <;> cases s <;> fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, hζ, hle]
 
 theorem valuation_quadratic_le_norm_sq {F : Type} [Field F] (w : Valuation F Γ) (a : Fin 4 → F) (ζ : F)
     (hζ : w ζ = 1) (hNonzero : ∀ i, a i ≠ 0) (q : Fin 3 × Bool) (h : firstPairMaxRatio w (selectedColumn a ζ q) < 1) :
@@ -415,7 +415,7 @@ theorem derivative_pair_bound {K F : Type} [Field K] [Field F] [Algebra K F] {D 
   obtain ⟨k, s⟩ := q
   obtain ⟨k', s'⟩ := q'
   fin_cases k <;> cases s <;> fin_cases k' <;> cases s' <;>
-    simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hw] at h0 h1 hFirstNorm hEighthPowEq <;>
+    simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, hw] at h0 h1 hFirstNorm hEighthPowEq <;>
     try rfl
   all_goals first
     | (exfalso; refine derivative_coordinate_bound w a hs 0 ?_; intro j hj
@@ -2892,17 +2892,17 @@ theorem normalized_bracket_sup_selected_column2 {K F : Type} [Field K] [Field F]
   obtain ⟨i, s⟩ := q
   fin_cases i <;> cases s
   · exact normalized_bracket_sup_eq_of_unit_scaled_reindex D w a _ _ ![0, 1, 2, 3] (by decide) u1 d1
-      (by intro i; fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates])
+      (by intro i; fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates])
   · exact normalized_bracket_sup_eq_of_unit_scaled_reindex D w a _ _ ![2, 3, 0, 1] (by decide) u1 d1
-      (by intro i; fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3])
+      (by intro i; fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3])
   · exact normalized_bracket_sup_eq_of_unit_scaled_reindex D w a _ _ ![0, 2, 1, 3] (by decide) u1 d1
-      (by intro i; fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates])
+      (by intro i; fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates])
   · exact normalized_bracket_sup_eq_of_unit_scaled_reindex D w a _ _ ![1, 3, 0, 2] (by decide) u1 d1
-      (by intro i; fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3])
+      (by intro i; fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3])
   · exact normalized_bracket_sup_eq_of_unit_scaled_reindex D w a _ _ ![0, 3, 2, 1] (by decide) hUnitVal11 d2
-      (by intro i; fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates])
+      (by intro i; fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates])
   · exact normalized_bracket_sup_eq_of_unit_scaled_reindex D w a _ _ ![2, 1, 0, 3] (by decide) hUnitVal11 d2
-      (by intro i; fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3])
+      (by intro i; fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3])
 
 theorem scaled_bound_of_factor_le_one (t E m X e p : Γ) (ht : t ≤ 1) (h1 : t * E ^ 2 ≤ X)
     (h2 : t * (E * m) ≤ X) (he : e ≤ 1) (hp : e * p ≤ E) :
@@ -3114,10 +3114,10 @@ theorem derivative_bound_swap_pairs {K F : Type} [Field K] [Field F] [Algebra K 
 
 theorem dominance_bound_swap_pairs {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (w : Valuation F Γ) (b : Fin 4 → F) (s : Bool) :
-    normalizedBracketSup D w (homogeneous_vanish_of_generic s b) = normalizedBracketSup D w b := by
+    normalizedBracketSup D w (swapPairsIf s b) = normalizedBracketSup D w b := by
   cases s
-  · simp [homogeneous_vanish_of_generic]
-  · simpa [homogeneous_vanish_of_generic] using derivative_bound_swap_pairs D w b
+  · simp [swapPairsIf]
+  · simpa [swapPairsIf] using derivative_bound_swap_pairs D w b
 
 theorem admissible_swap_pairs {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (a : Fin 4 → F) (ζ : F) (i : Fin 3) (t t' : Bool) :
@@ -3126,7 +3126,7 @@ theorem admissible_swap_pairs {K F : Type} [Field K] [Field F] [Algebra K F] (D 
 
 theorem selection_swap_pairs_identity {F : Type} [Field F] (a : Fin 4 → F) (ζ : F) (i : Fin 3)
     (t t' : Bool) (h : t ≠ t') : selectedColumn a ζ (i, t') = swapPairs3 (selectedColumn a ζ (i, t)) := by
-  cases t <;> cases t' <;> simp_all [selectedColumn, homogeneous_vanish_of_generic, swap_pairs_involutive2]
+  cases t <;> cases t' <;> simp_all [selectedColumn, swapPairsIf, swap_pairs_involutive2]
 
 theorem valuation_selection_swap_pairs {F : Type} [Field F] (w : Valuation F Γ) (b : Fin 4 → F) :
     firstPairMaxRatio w b ≤ 1 := by
@@ -3271,7 +3271,7 @@ theorem c_var_order_eq_zero {K F : Type} [Field K] [Field F] [Algebra K F] [Char
   have hr : secondaryOrder ((S.projectedUnitValuation 2 * (firstPairMaxRatio S.projectedUnitValuation b * normalizedBracketSup D S.projectedUnitValuation b) ^ 2) ^ 2) = 0 :=
     valuation_order_pow_eq_zero (valuation_order_mul_eq_zero (hw _) (valuation_order_pow_eq_zero
       (valuation_order_mul_eq_zero hem hep) 2)) 2
-  have hp : derivativeBracket D b 0 1 ≠ 0 := hb.exists_nondegenerate_index 0 1 (by decide)
+  have hp : derivativeBracket D b 0 1 ≠ 0 := hb.bracket_ne_zero 0 1 (by decide)
   have nz : primaryBoundSquared D S.projectedUnitValuation S.δ0 b ≠ 0 := by
     have h1 : (normalizedBracketPairMax D S.projectedUnitValuation b * normalizedBracketSup D S.projectedUnitValuation b) ^ 2 ≠ 0 :=
       pow_ne_zero _ (mul_ne_zero (generator_order_eq_zero D _ b (hb.ne 0) hp)
@@ -3362,8 +3362,8 @@ theorem frame_reduction_of_dimension_bound (hSpecDimBound : SpecializationDimens
     rw [(packed_derivative_norm D (packed_valuation_of_extension S d) _).2, admissible_swap_pairs D S.projectedUnitValuation a ζ i0 s1 t0]
   have hBaseSelect := selection_bound_swap_pairs S.projectedUnitValuation _ (hMatched.ne 0)
   have hSwap2 := selection_bound_swap_pairs (S.w d) _ (hMatchedBlock.ne 0)
-  have hSelectNe2 := specialization_selection_swap_pairs D S.projectedUnitValuation _ (hMatched.ne 0) (hMatched.exists_nondegenerate_index 0 1 (by decide))
-  have hLocalSwap := specialization_selection_swap_pairs D (S.w d) _ (hMatchedBlock.ne 0) (hMatchedBlock.exists_nondegenerate_index 0 1 (by decide))
+  have hSelectNe2 := specialization_selection_swap_pairs D S.projectedUnitValuation _ (hMatched.ne 0) (hMatched.bracket_ne_zero 0 1 (by decide))
+  have hLocalSwap := specialization_selection_swap_pairs D (S.w d) _ (hMatchedBlock.ne 0) (hMatchedBlock.bracket_ne_zero 0 1 (by decide))
   have hTwoValNeZero2 : S.projectedUnitValuation 2 ≠ 0 := (Valuation.ne_zero_iff _).mpr two_ne_zero
   have s2 : SameZeroAndDim (S.w d 2) (S.projectedUnitValuation 2) := by rw [valuation_dim_eq_of_specialization S d]; exact SameZeroAndDim.refl2 _
   have hStages2 := (s2.mul (((dim_eq_of_order_comparison hSwap2 hBaseSelect lem).mul
@@ -3448,7 +3448,7 @@ theorem specialization_scale_dim {K F : Type} [Field K] [Field F] [Algebra K F] 
       (valuation_order_mul_eq_zero (hw _) (valuation_order_mul_eq_zero (hw _) (hw _))) (ap.mul g h)
   · exact packed_dim_comparison (hPacked _) ((hPacked _).mul (hPacked _)) (hw _)
       (valuation_order_mul_eq_zero (hw _) (hw _)) ap.prime
-  have hp : derivativeBracket D b 0 1 ≠ 0 := hs.exists_nondegenerate_index 0 1 (by decide)
+  have hp : derivativeBracket D b 0 1 ≠ 0 := hs.bracket_ne_zero 0 1 (by decide)
   have he : firstPairMaxRatio S.projectedUnitValuation b ≠ 0 := selection_bound_swap_pairs _ b (hs.ne 0)
   have hpz : normalizedBracketSup D S.projectedUnitValuation b ≠ 0 := specialization_selection_swap_pairs D _ b (hs.ne 0) hp
   have hnA : maxCoordValuation S.projectedUnitValuation b ≠ 0 := selection_norm_swap_pairs _ b (hs.ne 0)
@@ -3613,7 +3613,7 @@ theorem specialization_bound_of_choice (hC : Choice) {K F : Type} [Field K] [IsA
   have hMatched3 : NondegenerateSolution D (selectedColumn a ζ (i, t0)) := (hBaseChoice (i, t0)).1
   have hOrderZero2 : secondaryOrder (maxCoordValuation S.projectedUnitValuation (selectedColumn a ζ (i, t))) = 0 := valuation_order_sup_eq_zero _ fun j _ => S.real2 _
   have hBaseSelect := selection_bound_swap_pairs S.projectedUnitValuation _ (hMatched16.ne 0)
-  have hSelectNe2 := specialization_selection_swap_pairs D S.projectedUnitValuation _ (hMatched16.ne 0) (hMatched16.exists_nondegenerate_index 0 1 (by decide))
+  have hSelectNe2 := specialization_selection_swap_pairs D S.projectedUnitValuation _ (hMatched16.ne 0) (hMatched16.bracket_ne_zero 0 1 (by decide))
   have hBlockScale := selection_norm_swap_pairs S.projectedUnitValuation _ (hMatched16.ne 0)
   by_cases hl : firstPairMaxRatio S.projectedUnitValuation (selectedColumn a ζ (i, t)) < 1
   · right
@@ -3739,7 +3739,7 @@ theorem specialization_max_comparison {K F : Type} [Field K] [Field F] [Algebra 
   have hA : maxCoordValuation w b ≠ 0 := selection_norm_swap_pairs w b (hs.ne 0)
   have hMaxPos3 : 0 < maxCoordValuation w b := lt_of_le_of_ne zero_le (Ne.symm hA)
   have hem : firstPairMaxRatio w b ≠ 0 := selection_bound_swap_pairs w b (hs.ne 0)
-  have hep : normalizedBracketSup D w b ≠ 0 := specialization_selection_swap_pairs D w b (hs.ne 0) (hs.exists_nondegenerate_index 0 1 (by decide))
+  have hep : normalizedBracketSup D w b ≠ 0 := specialization_selection_swap_pairs D w b (hs.ne 0) (hs.bracket_ne_zero 0 1 (by decide))
   have hbe : octicDifference b ≠ 0 := sub_ne_zero.mpr hs.off.1
   have hnb : normalizedOcticDifference w b ≠ 0 :=
     div_ne_zero ((Valuation.ne_zero_iff w).mpr hbe) (pow_ne_zero 8 hA)
@@ -3984,7 +3984,7 @@ theorem real_magnitude_specialization_bound {K F : Type} [Field K] [Field F] [Al
     rw [show derivativeBracket D b j i = -derivativeBracket D b i j by unfold derivativeBracket; ring, Valuation.map_neg]
   have hdiag : ∀ i, derivativeBracket D b i i = 0 := fun i => by unfold derivativeBracket; ring
   have hSupNe : (Finset.univ.sup fun q : Fin 4 × Fin 4 => w (derivativeBracket D b q.1 q.2)) ≠ 0 :=
-    (lt_of_lt_of_le (zero_lt_iff.mpr (hw (hs.exists_nondegenerate_index 0 1 (by decide))))
+    (lt_of_lt_of_le (zero_lt_iff.mpr (hw (hs.bracket_ne_zero 0 1 (by decide))))
       (Finset.le_sup (f := fun q : Fin 4 × Fin 4 => w (derivativeBracket D b q.1 q.2))
         (Finset.mem_univ (0, 1)))).ne'
   have hAux4 := real_magnitude_pos hSupNe
@@ -4319,7 +4319,7 @@ theorem translation_normalized_bound (hR : DyadicOcticApproximationBounds) {K F 
     rwa [div_mul_cancel₀ _ hB3Ne] at u
 
   have hsup := real_magnitude_specialization_bound D w b h2 hOrderZero32 hs hb2 hbThreeNe hnn hm
-  have hPos31 : 0 < realMagnitude (w (derivativeBracket D b 3 1)) := hpos (hs.exists_nondegenerate_index 3 1 (by decide))
+  have hPos31 : 0 < realMagnitude (w (derivativeBracket D b 3 1)) := hpos (hs.bracket_ne_zero 3 1 (by decide))
   have hlt : normalizedOcticDifference w b < firstPairMaxRatio w b ^ 8 := by
     by_contra hc
     have h := real_magnitude_mono ((not_lt.mp hc).trans hnb)
@@ -4438,7 +4438,7 @@ theorem derivative_difference_estimate {K F : Type} [Field K] [Field F] [Algebra
   rw [hE]
   have hMNe13 : M ≠ 0 := by
     rw [← hE]
-    exact mul_ne_zero (specialization_selection_swap_pairs D w b (hs.ne 0) (hs.exists_nondegenerate_index 0 1 (by decide))) hn2
+    exact mul_ne_zero (specialization_selection_swap_pairs D w b (hs.ne 0) (hs.bracket_ne_zero 0 1 (by decide))) hn2
   have hle : ∀ i j, w (derivativeBracket D b i j) ≤ M := fun i j => by
     rw [hM]
     exact Finset.le_sup (f := fun q : Fin 4 × Fin 4 => w (derivativeBracket D b q.1 q.2)) (Finset.mem_univ (i, j))
@@ -4509,7 +4509,7 @@ theorem translation_difference_estimate (hR : DyadicOcticApproximationBounds) {K
   have hem : firstPairMaxRatio w b = 1 := by rw [firstPairMaxRatio, hu 0, hu 1, max_self, div_self hNormPos26]
   simp only [hem, one_pow, mul_one] at hSpecMax hSpecLe
   have hP := derivative_difference_estimate D w b hs hu h2 hSpecMax
-  have hENe4 : normalizedBracketSup D w b ≠ 0 := specialization_selection_swap_pairs D w b (hs.ne 0) (hs.exists_nondegenerate_index 0 1 (by decide))
+  have hENe4 : normalizedBracketSup D w b ≠ 0 := specialization_selection_swap_pairs D w b (hs.ne 0) (hs.bracket_ne_zero 0 1 (by decide))
   obtain ⟨n, hn⟩ : ∃ n, maxCoordValuation w b = n := ⟨_, rfl⟩
   obtain ⟨E, hE⟩ : ∃ E, normalizedBracketSup D w b = E := ⟨_, rfl⟩
   have hw : ∀ i, w (b i) = n := fun i => (hu i).trans hn
@@ -4848,7 +4848,7 @@ theorem generator_max_mul_bound {K F : Type} [Field K] [Field F] [Algebra K F] (
   have hep : normalizedBracketSup D w b = P / N ^ 2 := rfl
   have hMaxComboMul : normalizedBracketSup D w b * N ^ 2 = P := by rw [hep]; exact div_mul_cancel₀ _ (pow_ne_zero 2 hN)
   have hPos01 : 0 < w (derivativeBracket D b 0 1) :=
-    zero_lt_iff.mpr ((Valuation.ne_zero_iff w).mpr (hs.exists_nondegenerate_index 0 1 (by decide)))
+    zero_lt_iff.mpr ((Valuation.ne_zero_iff w).mpr (hs.bracket_ne_zero 0 1 (by decide)))
   have hP0 : 0 < P := lt_of_lt_of_le hPos01 (hLeSup 0 1)
   have hM : max (w (derivativeBracket D b 0 1)) (w (derivativeBracket D b 2 3)) ≤ w 2 * P := by
     have h := hnn
@@ -5048,7 +5048,7 @@ theorem specialization_normalized_max_bound {K F : Type} [Field K] [Field F] [Al
   have hle : ∀ i j, w (derivativeBracket D b i j) ≤ E := fun i j => hE ▸
     Finset.le_sup (f := fun q : Fin 4 × Fin 4 => w (derivativeBracket D b q.1 q.2)) (Finset.mem_univ (i, j))
   have hENe4 : E ≠ 0 := ne_of_gt (lt_of_lt_of_le
-    (zero_lt_iff.mpr ((Valuation.ne_zero_iff w).mpr (hs.exists_nondegenerate_index 0 1 (by decide)))) (hle 0 1))
+    (zero_lt_iff.mpr ((Valuation.ne_zero_iff w).mpr (hs.bracket_ne_zero 0 1 (by decide)))) (hle 0 1))
   have hlt : w 2 * E < E := mul_lt_of_lt_one_left (zero_lt_iff.mpr hENe4) h2
   have hTwoLt13 : max (w (derivativeBracket D b 0 1)) (w (derivativeBracket D b 2 3)) ≤ w 2 * E := by
     have h := hnn
@@ -5461,7 +5461,7 @@ theorem permuted_derivative_difference {K F : Type} [Field K] [Field F] [Algebra
 theorem permuted_generator_difference {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
     (w : Valuation F Γ) (δ : F → F) (b : Fin 4 → F) (hs : NondegenerateSolution D b) (hAdmissible89 : SmallPrimaryBound D w δ b) :
     w (octicDifference b) ≤ w 4 * maxCoordValuation w b ^ 8 := by
-  have hp : derivativeBracket D b 0 1 ≠ 0 := hs.exists_nondegenerate_index 0 1 (by decide)
+  have hp : derivativeBracket D b 0 1 ≠ 0 := hs.bracket_ne_zero 0 1 (by decide)
   have hNormNe12 : maxCoordValuation w b ≠ 0 := selection_norm_swap_pairs w b (hs.ne 0)
   have hMNe13 : firstPairMaxRatio w b ≠ 0 := selection_bound_swap_pairs w b (hs.ne 0)
   have hSelectNe : normalizedBracketSup D w b ≠ 0 := specialization_selection_swap_pairs D w b (hs.ne 0) hp
@@ -5751,7 +5751,7 @@ theorem translation_small_difference_bound (hR : DyadicOcticApproximationBounds)
   have hB0Eq : w (b 0) = E * N := by rw [← hm, ← hValEqual, max_self]
   have hB1Val : w (b 1) = E * N := by rw [← hValEqual, hB0Eq]
   have hSelectNe : P * N ^ 2 ≠ 0 := fun h0 =>
-    ((Valuation.ne_zero_iff w).mpr (hs.exists_nondegenerate_index 0 1 (by decide)))
+    ((Valuation.ne_zero_iff w).mpr (hs.bracket_ne_zero 0 1 (by decide)))
       (le_antisymm ((hComboLe8 0 1).trans h0.le) zero_le)
   have hLt2 : w 2 * E * P * N ^ 2 < P * N ^ 2 := by
     have := mul_lt_right_of_lt_one (mul_lt_one_of_lt_of_le h2 hE) hSelectNe
@@ -6315,7 +6315,7 @@ theorem translation_sup_comparison (hR : DyadicOcticApproximationBounds) {K F : 
     refine SameZeroAndDim.finset_sup4 _ fun k _ => ?_
     rw [hcf k]
     exact (packed_coordinate_norm (packed_valuation_of_extension S d) _).mul (packed_valuation_of_extension S d _)
-  have hp : derivativeBracket D b 0 1 ≠ 0 := hMatched16.exists_nondegenerate_index 0 1 (by decide)
+  have hp : derivativeBracket D b 0 1 ≠ 0 := hMatched16.bracket_ne_zero 0 1 (by decide)
   have hTwoValNeZero : S.projectedUnitValuation 2 ≠ 0 := (Valuation.ne_zero_iff _).mpr two_ne_zero
   have hBaseSelect := selection_bound_swap_pairs S.projectedUnitValuation b (hMatched16.ne 0)
   have hSelectNe2 := specialization_selection_swap_pairs D S.projectedUnitValuation b (hMatched16.ne 0) hp
@@ -6456,7 +6456,7 @@ theorem selection_eq_factor_mul_coordinate {F : Type} [Field F] (a : Fin 4 → F
     (j : Fin 4) : selectedColumn a ζ q j = selectionFactor ζ q j * a (selectionIndex3 q j) := by
   obtain ⟨i, s⟩ := q
   fin_cases i <;> cases s <;> fin_cases j <;>
-    simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, selectionFactor, selectionIndex3]
+    simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, selectionFactor, selectionIndex3]
 
 theorem selection_index_surjective : ∀ (q : Fin 3 × Bool) (i : Fin 4), ∃ j, selectionIndex3 q j = i := by
   decide
@@ -6559,7 +6559,7 @@ theorem selection_specialization_bound {K F : Type} [Field K] [Field F] [Algebra
   unfold normalizedBracketSup
   refine div_ne_zero ?_ (pow_ne_zero 2 (valuation_selection_difference w a (hs.ne 0)).ne')
   refine ne_of_gt (lt_of_lt_of_le (zero_lt_iff.mpr ((w.ne_zero_iff).mpr
-    (hs.exists_nondegenerate_index 0 1 (by decide)))) ?_)
+    (hs.bracket_ne_zero 0 1 (by decide)))) ?_)
   exact Finset.le_sup (f := fun q : Fin 4 × Fin 4 => w (derivativeBracket D a q.1 q.2)) (Finset.mem_univ (0, 1))
 
 theorem valuation_opposite_selection {F : Type} [Field F] (w : Valuation F Γ) (b : Fin 4 → F)
@@ -6587,7 +6587,7 @@ theorem valuation_opposite_selection {F : Type} [Field F] (w : Valuation F Γ) (
 theorem opposite_selection_identity {F : Type} [Field F] (a : Fin 4 → F) (ζ : F) (i : Fin 3)
     (s : Bool) : swapPairs3 (selectedColumn a ζ (i, !s)) = selectedColumn a ζ (i, s) := by
   funext j
-  cases s <;> fin_cases j <;> simp [selectedColumn, homogeneous_vanish_of_generic, swapPairs3]
+  cases s <;> fin_cases j <;> simp [selectedColumn, swapPairsIf, swapPairs3]
 
 theorem distinct_nonopposite_selection_cases : ∀ q c : Fin 3 × Bool, q ≠ c → q ≠ (c.1, !c.2) →
     ∃ j j' : Fin 4, (j = 0 ∨ j = 1) ∧ (j' = 0 ∨ j' = 1) ∧
@@ -7962,7 +7962,7 @@ theorem translation_selection_max_bound (hR : DyadicOcticApproximationBounds) {K
   have hζ : (algebraMap K F y) ^ 8 = -1 := by rw [← map_pow, hy, map_neg, map_one]
   have hD : D (algebraMap K F y) = 0 := D.map_algebraMap y
   have hch : reorderCoordinates (algebraMap K F y) 2 c = selectedColumn c (algebraMap K F y) (2, false) := by
-    simp [selectedColumn, homogeneous_vanish_of_generic]
+    simp [selectedColumn, swapPairsIf]
   have hN : maxCoordValuation w (reorderCoordinates (algebraMap K F y) 2 c) = maxCoordValuation w c := by
     rw [hch]; exact valuation_selection_norm w c hζ (2, false)
   refine ⟨hN, ?_⟩
@@ -8015,9 +8015,9 @@ theorem opposite_pair_derivative_bound {K F : Type} [Field K] [Field F] [Algebra
     (a : Fin 4 → F) {ζ : F} (hζ : ζ ^ 8 = -1) (hs : NondegenerateSolution D a) (s : Bool) :
     octicDifference (selectedColumn a ζ (2, s)) = a 0 ^ 8 + a 3 ^ 8 := by
   cases s
-  · simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, octicDifference]
+  · simp [selectedColumn, swapPairsIf, reorderCoordinates, octicDifference]
     linear_combination (-(a 3 ^ 8)) * hζ
-  · simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, octicDifference]
+  · simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, octicDifference]
     linear_combination (-(a 1 ^ 8)) * hζ - hs.eq
 
 theorem nonopposite_pair_derivative_bound {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
@@ -8389,7 +8389,7 @@ theorem selection_dimension_transfer (hR : DyadicOcticApproximationBounds) (hC :
     obtain ⟨-, e1, e2⟩ := (selection_sup_bound D (S.w d) (S.δ d) a).1 k
     rw [e1, e2]
   have hch : selectedColumn a (algebraMap K F z) (i, false) = reorderCoordinates (algebraMap K F z) i a := by
-    simp [selectedColumn, homogeneous_vanish_of_generic]
+    simp [selectedColumn, swapPairsIf]
   have key : max (chartBoundSup D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (i, false)))
       (S.w d 2 * max (normalizedBracketSup D (S.w d) a) (normalizedCubicMinorSup D (S.w d) (S.δ d) a) ^ 2) =
       max (chartBoundSup D (S.w d) (S.δ d) a)
@@ -8824,7 +8824,7 @@ theorem specialization_dimension_transfer {K F : Type} [Field K] [IsAlgClosed K]
     have h := Finset.le_sup (f := fun q : Fin 4 × Fin 4 => S.projectedUnitValuation (derivativeBracket D a q.1 q.2))
       (Finset.mem_univ ((0 : Fin 4), (1 : Fin 4)))
     rw [e] at h
-    exact (Valuation.ne_zero_iff _).mpr (hs.exists_nondegenerate_index 0 1 (by decide)) (le_antisymm h zero_le)
+    exact (Valuation.ne_zero_iff _).mpr (hs.bracket_ne_zero 0 1 (by decide)) (le_antisymm h zero_le)
   have hMulLe33 : S.projectedUnitValuation 8 ≤ 1 := by
     have h2 : S.projectedUnitValuation 2 < 1 := by simpa using S.small
     rw [show (8 : F) = 2 ^ 3 by norm_num, map_pow]
@@ -9780,20 +9780,20 @@ theorem uniform_dimension_of_selection_bounds (hR : DyadicOcticApproximationBoun
     rw [valuation_dim_eq_of_specialization S d, dim_mul22 hTwoValNe9 (pow_ne_zero 2 hENe4), dim_mul22 hTwoValNe9 hRatioNe22, pow_two, dim_mul22 hENe4 hENe4]
     linarith
   have hch : selectedColumn a (algebraMap K F z) (2, false) = reorderCoordinates (algebraMap K F z) 2 a := by
-    simp [selectedColumn, homogeneous_vanish_of_generic]
+    simp [selectedColumn, swapPairsIf]
   rw [hch]
   cases s
   · have hq' : firstPairMaxRatio (S.w d) (reorderCoordinates (algebraMap K F z) 2 a) < 1 := by rw [← hch]; exact hq
     exact compare_scaled_values_of_ne_zero hc hc' hl
       (specialization_four_max_comparison D (S.w d) (S.δ d) h2 hA _ hζ hDZeta hRootAux10 a hs           hq' hc)
   · have hsa : NondegenerateSolution D (swapPairs3 a) := by
-      have e : selectedColumn a (algebraMap K F z) (0, true) = swapPairs3 a := by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]
+      have e : selectedColumn a (algebraMap K F z) (0, true) = swapPairs3 a := by simp [selectedColumn, swapPairsIf, reorderCoordinates]
       rw [← e]
       exact (hC K F D (S.w d) (S.δ d) a (algebraMap K F z) h2 hA hζ hs (0, true)).1
     have hf : reorderCoordinates (algebraMap K F z) 2 (swapPairs3 a) = swapPairs3 (reorderCoordinates (algebraMap K F z) 2 a) := by
       funext i; fin_cases i <;> rfl
     have hct : selectedColumn a (algebraMap K F z) (2, true) = swapPairs3 (reorderCoordinates (algebraMap K F z) 2 a) := by
-      simp [selectedColumn, homogeneous_vanish_of_generic]
+      simp [selectedColumn, swapPairsIf]
     have hq' : firstPairMaxRatio (S.w d) (reorderCoordinates (algebraMap K F z) 2 (swapPairs3 a)) < 1 := by
       rw [hf, ← hct]; exact hq
     obtain ⟨hep, hjm, hDeltaSpec⟩ := derivative_swap_pairs_coordinate D (S.w d) (S.δ d) a

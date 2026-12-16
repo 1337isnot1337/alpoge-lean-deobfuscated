@@ -175,7 +175,7 @@ theorem combined_generator_bound [CharZero F] (w : Valuation F Γ) (δ : F → F
   have hNPowPos : ∀ n : ℕ, 0 < N ^ n := fun n => zero_lt_iff.2 (pow_ne_zero n hN)
   have hComboLeE : ∀ i j, w (derivativeBracket D b i j) ≤ E := fun i j => by
     rw [← hEDef]; exact Finset.le_sup (f := fun q : Fin 4 × Fin 4 => w (derivativeBracket D b q.1 q.2)) (Finset.mem_univ (i, j))
-  have hCombo01NeZero : w (derivativeBracket D b 0 1) ≠ 0 := (Valuation.ne_zero_iff w).2 (s.exists_nondegenerate_index 0 1 (by decide))
+  have hCombo01NeZero : w (derivativeBracket D b 0 1) ≠ 0 := (Valuation.ne_zero_iff w).2 (s.bracket_ne_zero 0 1 (by decide))
   have hE : E ≠ 0 := ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 hCombo01NeZero) (hComboLeE 0 1))
   have hX : X ≠ 0 := ne_of_gt (lt_of_le_of_lt zero_le' h3)
   have hB0LeM : w (b 0) ≤ M := by rw [← hMDef]; exact le_max_left _ _

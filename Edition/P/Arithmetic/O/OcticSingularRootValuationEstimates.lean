@@ -493,7 +493,7 @@ lemma selectCoordinateBlock_flip (a : Fin 4 → F) (ζ : F) (i : Fin 3) (s : Boo
     selectedColumn a ζ (i, !s) = swapPairs3 (selectedColumn a ζ (i, s)) := by
   cases s
   · rfl
-  · simp only [selectedColumn, homogeneous_vanish_of_generic, Bool.not_true, Bool.false_eq_true, ite_false, ite_true]
+  · simp only [selectedColumn, swapPairsIf, Bool.not_true, Bool.false_eq_true, ite_false, ite_true]
     rw [swap_pairs_swap_pairs4]
 
 lemma generator_swap_pairs_apply (δ : F → F) (b : Fin 4 → F) (k : Fin 4) :
@@ -539,18 +539,18 @@ lemma normalized_pair_minor_max_ne_zero (w : Valuation F Γ) (b : Fin 4 → F) (
   intro h
   have := le_max_left (w (derivativeBracket D b 0 1)) (w (derivativeBracket D b 2 3))
   rw [h, le_zero_iff, Valuation.zero_iff] at this
-  exact hs.exists_nondegenerate_index 0 1 (by decide) this
+  exact hs.bracket_ne_zero 0 1 (by decide) this
 
 lemma dominanceBound_ne_zero (w : Valuation F Γ) (b : Fin 4 → F) (hs : NondegenerateSolution D b) : normalizedFirstMinor D w b ≠ 0 := by
   unfold normalizedFirstMinor
   refine div_ne_zero ?_ (pow_ne_zero _ (coordinate_sup_ne_zero w b hs.ne))
-  rw [Ne, Valuation.zero_iff]; exact hs.exists_nondegenerate_index 0 1 (by decide)
+  rw [Ne, Valuation.zero_iff]; exact hs.bracket_ne_zero 0 1 (by decide)
 
 lemma normalizedMinorSup_ne_zero (w : Valuation F Γ) (b : Fin 4 → F) (hs : NondegenerateSolution D b) : normalizedBracketSup D w b ≠ 0 := by
   intro h
   have := minor_le_normalized_bound_mul_sq2 (D := D) w b (coordinate_sup_ne_zero w b hs.ne) 0 1
   rw [h, zero_mul, le_zero_iff, Valuation.zero_iff] at this
-  exact hs.exists_nondegenerate_index 0 1 (by decide) this
+  exact hs.bracket_ne_zero 0 1 (by decide) this
 
 lemma defectInvariant_ne_zero (w : Valuation F Γ) (δ : F → F) (b : Fin 4 → F) (hs : NondegenerateSolution D b) :
     primaryBoundSquared D w δ b ≠ 0 := by
@@ -754,7 +754,7 @@ lemma coordinate_sup_select_coordinate_block (w : Valuation F Γ) (a : Fin 4 →
   obtain ⟨i, s⟩ := q
   rw [coordinateSup_eq_max, coordinateSup_eq_max]
   fin_cases i <;> cases s <;>
-    simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, map_mul, h1, max_comm, max_left_comm]
+    simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, map_mul, h1, max_comm, max_left_comm]
 
 lemma rootTwist_coordinateSup_eq (w : Valuation F Γ) (a : Fin 4 → F) (ζ : F) (hζ : ζ ^ 8 = -1) (hn : maxCoordValuation w a ≠ 0)
     (q : Fin 3 × Bool) :
@@ -763,7 +763,7 @@ lemma rootTwist_coordinateSup_eq (w : Valuation F Γ) (a : Fin 4 → F) (ζ : F)
   unfold firstPairMaxRatio
   rw [coordinate_sup_select_coordinate_block w a ζ hζ, div_lt_one₀ (zero_lt_iff.mpr hn), max_lt_iff]
   obtain ⟨i, s⟩ := q
-  fin_cases i <;> cases s <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, map_mul, h1, P]
+  fin_cases i <;> cases s <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, map_mul, h1, P]
 
 lemma fin4_distinct_complement (i j k l m : Fin 4) (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) (hli : l ≠ i)
     (hlj : l ≠ j) (hlk : l ≠ k) (hm : m ≠ l) : m = i ∨ m = j ∨ m = k := by
@@ -838,13 +838,13 @@ variable {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
 lemma twist_derivative_minor_eq (w : Valuation F Γ) (a : Fin 4 → F) (ζ : F) (hζ : ζ ^ 8 = -1) (hD : D ζ = 0) :
     w (derivativeBracket D (selectedColumn a ζ (2, false)) 0 1) = w (derivativeBracket D a 0 3) := by
   have e : derivativeBracket D (selectedColumn a ζ (2, false)) 0 1 = ζ * derivativeBracket D a 0 3 := by
-    simp [derivativeBracket, selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, Derivation.leibniz, hD]; ring
+    simp [derivativeBracket, selectedColumn, swapPairsIf, reorderCoordinates, Derivation.leibniz, hD]; ring
   rw [e, map_mul, valuation_eighth_root_neg_one2 w ζ hζ, one_mul]
 
 lemma twist_derivative_generator_eq (w : Valuation F Γ) (a : Fin 4 → F) (ζ : F) (hζ : ζ ^ 8 = -1) (hD : D ζ = 0) :
     w (derivativeBracket D (selectedColumn a ζ (2, true)) 0 1) = w (derivativeBracket D a 2 1) := by
   have e : derivativeBracket D (selectedColumn a ζ (2, true)) 0 1 = ζ * derivativeBracket D a 2 1 := by
-    simp [derivativeBracket, selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, Derivation.leibniz, hD]; ring
+    simp [derivativeBracket, selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, Derivation.leibniz, hD]; ring
   rw [e, map_mul, valuation_eighth_root_neg_one2 w ζ hζ, one_mul]
 
 lemma twist_derivative_unit_eq (w : Valuation F Γ) (a : Fin 4 → F) (ζ : F) (hζ : ζ ^ 8 = -1) (hD : D ζ = 0)
@@ -852,7 +852,7 @@ lemma twist_derivative_unit_eq (w : Valuation F Γ) (a : Fin 4 → F) (ζ : F) (
   obtain ⟨i, s⟩ := q
   fin_cases i <;> cases s
   all_goals first
-    | (simp [derivativeBracket, selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, P]; done)
+    | (simp [derivativeBracket, selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, P]; done)
     | exact twist_derivative_minor_eq w a ζ hζ hD
     | exact twist_derivative_generator_eq w a ζ hζ hD
 
@@ -1079,7 +1079,7 @@ theorem derivation_generator_estimate {K F : Type} [Field K] [Field F] [Algebra 
     rw [← hq]
     exact Finset.le_sup (f := fun q : Fin 4 × Fin 4 => w (derivativeBracket D c q.1 q.2)) (Finset.mem_univ (i, j))
   set p := derivativeBracket D c q.1 q.2 with hpDef
-  have hEntryNe : w (derivativeBracket D c 0 1) ≠ 0 := hw0 (hs.exists_nondegenerate_index 0 1 (by decide))
+  have hEntryNe : w (derivativeBracket D c 0 1) ≠ 0 := hw0 (hs.bracket_ne_zero 0 1 (by decide))
   have hp0 : p ≠ 0 := by
     intro h
     have := hMaxEntry 0 1
@@ -1486,17 +1486,17 @@ lemma defect_twist_ratio_eq {K F : Type} [Field K] [Field F] [Algebra K F] {D : 
     obtain ⟨i, s⟩ := q
     fin_cases i <;> cases s
     · exact ⟨_, ![0, 1, 2, 3], by decide, hOnesVal, hOnesDeriv, by
-        funext k; fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]⟩
+        funext k; fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates]⟩
     · exact ⟨_, ![2, 3, 0, 1], by decide, hOnesVal, hOnesDeriv, by
-        funext k; fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]⟩
+        funext k; fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]⟩
     · exact ⟨_, ![0, 2, 1, 3], by decide, hOnesVal, hOnesDeriv, by
-        funext k; fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]⟩
+        funext k; fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates]⟩
     · exact ⟨_, ![1, 3, 0, 2], by decide, hOnesVal, hOnesDeriv, by
-        funext k; fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]⟩
+        funext k; fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]⟩
     · exact ⟨_, ![0, 3, 2, 1], by decide, hValVec, hDerivVec, by
-        funext k; fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]⟩
+        funext k; fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates]⟩
     · exact ⟨_, ![2, 1, 0, 3], by decide, hValVec, hDerivVec, by
-        funext k; fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]⟩
+        funext k; fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]⟩
   obtain ⟨u, π, hπ, hu, huConst, hc⟩ := key
   refine defect_twist_ratio_bound w a _ π hπ (coordinate_sup_select_coordinate_block w a ζ hζ q) fun i j => ?_
   rw [hc]
@@ -2185,17 +2185,17 @@ lemma exists_pair_projection {F : Type} [Field F] (a : Fin 4 → F) (ζ : F) (q 
   obtain ⟨i, s⟩ := q
   fin_cases i <;> cases s
   · exact ⟨![0, 1, 2, 3], by decide, ![1, 1, 1, 1], fun i => by fin_cases i <;> simp,
-      fun i => by fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]⟩
+      fun i => by fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates]⟩
   · exact ⟨![2, 3, 0, 1], by decide, ![1, 1, 1, 1], fun i => by fin_cases i <;> simp,
-      fun i => by fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]⟩
+      fun i => by fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]⟩
   · exact ⟨![0, 2, 1, 3], by decide, ![1, 1, 1, 1], fun i => by fin_cases i <;> simp,
-      fun i => by fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]⟩
+      fun i => by fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates]⟩
   · exact ⟨![1, 3, 0, 2], by decide, ![1, 1, 1, 1], fun i => by fin_cases i <;> simp,
-      fun i => by fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]⟩
+      fun i => by fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]⟩
   · exact ⟨![0, 3, 2, 1], by decide, ![1, ζ, 1, ζ], fun i => by fin_cases i <;> simp,
-      fun i => by fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]⟩
+      fun i => by fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates]⟩
   · exact ⟨![2, 1, 0, 3], by decide, ![1, ζ, 1, ζ], fun i => by fin_cases i <;> simp,
-      fun i => by fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]⟩
+      fun i => by fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]⟩
 
 lemma derivation_minor_estimate {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (a : Fin 4 → F) (ζ : F) (hζ : ζ ^ 8 = -1) (hD : D ζ = 0)
@@ -2450,17 +2450,17 @@ lemma twisted_generator_bound {K F : Type} [Field K] [Field F] [Algebra K F] {D 
   obtain ⟨i, s⟩ := q
   fin_cases i <;> cases s
   · exact ⟨_, ![0, 1, 2, 3], by decide, hu1, hConstDeriv, by
-      funext j; fin_cases j <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]⟩
+      funext j; fin_cases j <;> simp [selectedColumn, swapPairsIf, reorderCoordinates]⟩
   · exact ⟨_, ![2, 3, 0, 1], by decide, hu1, hConstDeriv, by
-      funext j; fin_cases j <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]⟩
+      funext j; fin_cases j <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]⟩
   · exact ⟨_, ![0, 2, 1, 3], by decide, hu1, hConstDeriv, by
-      funext j; fin_cases j <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]⟩
+      funext j; fin_cases j <;> simp [selectedColumn, swapPairsIf, reorderCoordinates]⟩
   · exact ⟨_, ![1, 3, 0, 2], by decide, hu1, hConstDeriv, by
-      funext j; fin_cases j <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]⟩
+      funext j; fin_cases j <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]⟩
   · exact ⟨_, ![0, 3, 2, 1], by decide, hu, hd, by
-      funext j; fin_cases j <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]⟩
+      funext j; fin_cases j <;> simp [selectedColumn, swapPairsIf, reorderCoordinates]⟩
   · exact ⟨_, ![2, 1, 0, 3], by decide, hu, hd, by
-      funext j; fin_cases j <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]⟩
+      funext j; fin_cases j <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]⟩
 
 lemma twisted_unit_bound {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
     (w : Valuation F Γ) (a : Fin 4 → F) (ζ : F) (hζ : ζ ^ 8 = -1) (hD : D ζ = 0)
@@ -2561,7 +2561,7 @@ lemma defect_ratio_bound {K F : Type} [Field K] [Field F] [Algebra K F] {D : Der
     (ζ : F) (hζ : ζ ^ 8 = -1) (hD : D ζ = 0) (hn : maxCoordValuation w a ≠ 0) :
     normalizedCubicMinorSup D w δ a ≤ max (normalizedCubicMinorSup D w δ (reorderCoordinates ζ 2 a)) (normalizedBracketSup D w a) := by
   have h1 := valuation_eighth_root_neg_one2 w ζ hζ
-  have hch : reorderCoordinates ζ 2 a = selectedColumn a ζ (2, false) := by simp [selectedColumn, homogeneous_vanish_of_generic]
+  have hch : reorderCoordinates ζ 2 a = selectedColumn a ζ (2, false) := by simp [selectedColumn, swapPairsIf]
   have hnc : maxCoordValuation w (reorderCoordinates ζ 2 a) = maxCoordValuation w a := by rw [hch]; exact coordinate_sup_select_coordinate_block w a ζ hζ _
   have hep : normalizedBracketSup D w (reorderCoordinates ζ 2 a) = normalizedBracketSup D w a := by rw [hch]; exact twisted_unit_bound w a ζ hζ hD _
   have hNormNe2 : maxCoordValuation w (reorderCoordinates ζ 2 a) ≠ 0 := by rw [hnc]; exact hn
@@ -2623,15 +2623,15 @@ lemma defect_ratio_lower {K F : Type} [Field K] [Field F] [Algebra K F] {D : Der
   obtain ⟨i, s⟩ := q
   have hs : normalizedCubicMinorSup D w δ (selectedColumn a ζ (i, s)) = normalizedCubicMinorSup D w δ (reorderCoordinates ζ i a) := by
     cases s
-    · simp [selectedColumn, homogeneous_vanish_of_generic]
-    · simp only [selectedColumn, homogeneous_vanish_of_generic, if_true]; exact generatorSup_swap_pairs w δ _
+    · simp [selectedColumn, swapPairsIf]
+    · simp only [selectedColumn, swapPairsIf, if_true]; exact generatorSup_swap_pairs w δ _
   rw [hs]
   fin_cases i
   · exact le_max_of_le_left (le_of_eq (by simp [reorderCoordinates]))
   · change normalizedCubicMinorSup D w δ a ≤ max (normalizedCubicMinorSup D w δ (reorderCoordinates ζ 1 a)) (normalizedBracketSup D w a)
     refine le_max_of_le_left (le_of_eq ?_)
     have hnc : maxCoordValuation w (reorderCoordinates ζ 1 a) = maxCoordValuation w a := by
-      have : reorderCoordinates ζ 1 a = selectedColumn a ζ (1, false) := by simp [selectedColumn, homogeneous_vanish_of_generic]
+      have : reorderCoordinates ζ 1 a = selectedColumn a ζ (1, false) := by simp [selectedColumn, swapPairsIf]
       rw [this]; exact coordinate_sup_select_coordinate_block w a ζ hζ _
     have hk : ∀ k, normalizedCubicMinor D w δ (reorderCoordinates ζ 1 a) k = normalizedCubicMinor D w δ a (![0, 2, 1, 3] k) := by
       intro k
@@ -3790,16 +3790,16 @@ lemma defect_realPart_congr {K F : Type} [Field K] [Field F] [Algebra K F] {D : 
       ∀ m, w (selectedColumn a ζ q (π' m)) = w (a m) := by
     obtain ⟨i, s⟩ := q
     fin_cases i <;> cases s
-    · exact ⟨id, Function.injective_id, fun m => by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]⟩
+    · exact ⟨id, Function.injective_id, fun m => by simp [selectedColumn, swapPairsIf, reorderCoordinates]⟩
     · exact ⟨![2, 3, 0, 1], by decide,
-        fun m => by fin_cases m <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]⟩
-    · exact ⟨![0, 2, 1, 3], by decide, fun m => by fin_cases m <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]⟩
+        fun m => by fin_cases m <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]⟩
+    · exact ⟨![0, 2, 1, 3], by decide, fun m => by fin_cases m <;> simp [selectedColumn, swapPairsIf, reorderCoordinates]⟩
     · exact ⟨![2, 0, 3, 1], by decide,
-        fun m => by fin_cases m <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]⟩
+        fun m => by fin_cases m <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]⟩
     · exact ⟨![0, 3, 2, 1], by decide,
-        fun m => by fin_cases m <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, map_mul, h1]⟩
+        fun m => by fin_cases m <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, map_mul, h1]⟩
     · exact ⟨![2, 1, 0, 3], by decide,
-        fun m => by fin_cases m <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, map_mul, h1]⟩
+        fun m => by fin_cases m <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, map_mul, h1]⟩
   obtain ⟨π', hinj, hπ⟩ := key
   have hMaxZeroOne2 : max (w (selectedColumn a ζ q 0)) (w (selectedColumn a ζ q 1)) = maxCoordValuation w (selectedColumn a ζ q) :=
     (div_eq_one_iff_eq hnz).mp hEqZeroOne2
@@ -3847,24 +3847,24 @@ lemma defect_twist_invariant {K F : Type} [Field K] [Field F] [Algebra K F] {D :
   obtain ⟨i, s⟩ := q
   fin_cases i <;> cases s
   · exact defect_swap_invariant w a _ 1 id id (fun _ => rfl)
-      (fun i => by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]) (fun _ => by simp) (fun _ => by simp)
+      (fun i => by simp [selectedColumn, swapPairsIf, reorderCoordinates]) (fun _ => by simp) (fun _ => by simp)
   · exact defect_swap_invariant w a _ 1 σ σ swapIndex_swapIndex
-      (fun i => by fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, σ]) (fun _ => by simp)
+      (fun i => by fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, σ]) (fun _ => by simp)
       (fun _ => by simp)
   · exact defect_swap_invariant w a _ 1 ![0, 2, 1, 3] ![0, 2, 1, 3]
       (fun i => by fin_cases i <;> rfl)
-      (fun i => by fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]) (fun _ => by simp) (fun _ => by simp)
+      (fun i => by fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates]) (fun _ => by simp) (fun _ => by simp)
   · exact defect_swap_invariant w a _ 1 ![1, 3, 0, 2] ![2, 0, 3, 1]
       (fun i => by fin_cases i <;> rfl)
-      (fun i => by fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]) (fun _ => by simp)
+      (fun i => by fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]) (fun _ => by simp)
       (fun _ => by simp)
   · exact defect_swap_invariant w a _ ![1, ζ, 1, ζ] ![0, 3, 2, 1] ![0, 3, 2, 1]
       (fun i => by fin_cases i <;> rfl)
-      (fun i => by fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates])
+      (fun i => by fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates])
       (fun i => by fin_cases i <;> simp [h1]) (fun i => by fin_cases i <;> simp [hD])
   · exact defect_swap_invariant w a _ ![1, ζ, 1, ζ] ![2, 1, 0, 3] ![2, 1, 0, 3]
       (fun i => by fin_cases i <;> rfl)
-      (fun i => by fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3])
+      (fun i => by fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3])
       (fun i => by fin_cases i <;> simp [h1]) (fun i => by fin_cases i <;> simp [hD])
 
 lemma approx_cube_bound {F : Type} [Field F] (w : Valuation F Γ) (δ : F → F) (hap : IsApproximateDerivation2 2 w δ)
@@ -4175,7 +4175,7 @@ theorem derivation_diff_estimate {K F : Type} [Field K] [Field F] [Algebra K F] 
     normalizedCubicMinorSup D w δ a ≤ max (normalizedCubicMinorSup D w δ (reorderCoordinates ζ 2 a)) (normalizedBracketSup D w a) := by
   have h1 := valuation_eighth_root_neg_one2 w ζ hζ
   have hnb : maxCoordValuation w (reorderCoordinates ζ 2 a) = maxCoordValuation w a := by
-    simpa [selectedColumn, homogeneous_vanish_of_generic] using coordinate_sup_select_coordinate_block w a ζ hζ (2, false)
+    simpa [selectedColumn, swapPairsIf] using coordinate_sup_select_coordinate_block w a ζ hζ (2, false)
   have hk : ∀ k, normalizedCubicMinor D w δ a ((![0, 3, 2, 1] : Fin 4 → Fin 4) k) ≤
       max (normalizedCubicMinorSup D w δ (reorderCoordinates ζ 2 a)) (normalizedBracketSup D w a) := by
     intro k
@@ -4369,8 +4369,8 @@ lemma threshold_case_aux (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Fi
   obtain ⟨i, s⟩ := q
   have hCvarEq2 : normalizedCubicMinorSup D w δ (selectedColumn a ζ (i, s)) = normalizedCubicMinorSup D w δ (reorderCoordinates ζ i a) := by
     cases s
-    · simp only [selectedColumn, homogeneous_vanish_of_generic, Bool.false_eq_true, ite_false]
-    · simp only [selectedColumn, homogeneous_vanish_of_generic, ite_true]
+    · simp only [selectedColumn, swapPairsIf, Bool.false_eq_true, ite_false]
+    · simp only [selectedColumn, swapPairsIf, ite_true]
       exact generatorSup_swap_pairs w δ _
   rw [hCvarEq2]
   fin_cases i
@@ -4738,11 +4738,11 @@ lemma defect_block_compare {K F : Type} [Field K] [Field F] [Algebra K F] {D : D
     obtain ⟨t, π, hπ, htConst, hwt, hb⟩ := derivation_block_valuation D w ζ hζ hD a q.1
     refine defect_block_bound w a _ t π hπ htConst hwt hb ?_
     have := coordinate_sup_select_coordinate_block w a ζ hζ (q.1, false)
-    simpa [selectedColumn, homogeneous_vanish_of_generic] using this
+    simpa [selectedColumn, swapPairsIf] using this
   obtain ⟨i, s⟩ := q
   cases s
-  · simpa [selectedColumn, homogeneous_vanish_of_generic] using hf
-  · simp only [selectedColumn, homogeneous_vanish_of_generic, ite_true]; rw [normalized_minor_sup_swap_pairs]; exact hf
+  · simpa [selectedColumn, swapPairsIf] using hf
+  · simp only [selectedColumn, swapPairsIf, ite_true]; rw [normalized_minor_sup_swap_pairs]; exact hf
 
 lemma shifted_block_identity {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
     (a e f : Fin 4 → F) (k : Fin 4) :
@@ -4823,10 +4823,10 @@ lemma normalized_cubic_minor_sup_le_max_selected_column {K F : Type} [Field K] [
   obtain ⟨i, s⟩ := q
   have hnA : maxCoordValuation w (reorderCoordinates ζ i a) = maxCoordValuation w a := by
     have := coordinate_sup_select_coordinate_block w a ζ hζ (i, false)
-    simpa [selectedColumn, homogeneous_vanish_of_generic] using this
+    simpa [selectedColumn, swapPairsIf] using this
   have hep : normalizedBracketSup D w (reorderCoordinates ζ i a) = normalizedBracketSup D w a := by
     have := defect_block_compare (D := D) w a ζ hζ hD (i, false)
-    simpa [selectedColumn, homogeneous_vanish_of_generic] using this
+    simpa [selectedColumn, swapPairsIf] using this
   have hN' : maxCoordValuation w (reorderCoordinates ζ i a) ≠ 0 := by rw [hnA]; exact hN
   have hf : normalizedCubicMinorSup D w δ a ≤ max (normalizedCubicMinorSup D w δ (reorderCoordinates ζ i a)) (normalizedBracketSup D w a) := by
     fin_cases i
@@ -4872,8 +4872,8 @@ lemma normalized_cubic_minor_sup_le_max_selected_column {K F : Type} [Field K] [
         | (apply valuation_eq_of_unit_mul w _ _ (-ζ ^ 2) (by simp [h1])
            simp [deletedRowDerivativeMinor, Matrix.det_fin_three, Fin.succAbove, reorderCoordinates, hD, Derivation.leibniz] <;> ring1)
   cases s
-  · simpa [selectedColumn, homogeneous_vanish_of_generic] using hf
-  · simp only [selectedColumn, homogeneous_vanish_of_generic, ite_true]; rw [generatorSup_swap_pairs]; exact hf
+  · simpa [selectedColumn, swapPairsIf] using hf
+  · simp only [selectedColumn, swapPairsIf, ite_true]; rw [generatorSup_swap_pairs]; exact hf
 
 lemma eq_of_realPart_eq {x y : Γ} (hx : Z x) (hy : Z y) (h : L x = L y) : x = y := by
   rcases lt_trichotomy x y with h1 | h1 | h1
@@ -4961,7 +4961,7 @@ theorem valuation_case_main (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] 
       · intro j; exact hu0 j
       · intro j
         have := hu0 (σ j)
-        simp only [hcDef15, selectedColumn, homogeneous_vanish_of_generic, ite_true, swap_pairs_apply, swapIndex_swapIndex] at this
+        simp only [hcDef15, selectedColumn, swapPairsIf, ite_true, swap_pairs_apply, swapIndex_swapIndex] at this
         exact this
     intro i
     have := hf (π i)
@@ -5564,7 +5564,7 @@ theorem derivation_column_estimate {K F : Type} [Field K] [Field F] [Algebra K F
   have h1 := valuation_eighth_root_neg_one2 w ζ hζ
   have hn : ∀ i, maxCoordValuation w (reorderCoordinates ζ i a) = maxCoordValuation w a := fun i => by
     have := coordinate_sup_select_coordinate_block w a ζ hζ (i, false)
-    simpa [selectedColumn, homogeneous_vanish_of_generic] using this
+    simpa [selectedColumn, swapPairsIf] using this
   have hf : ∀ i, normalizedBracketSup D w (reorderCoordinates ζ i a) = normalizedBracketSup D w a := by
     intro i
     fin_cases i
@@ -5577,7 +5577,7 @@ theorem derivation_column_estimate {K F : Type} [Field K] [Field F] [Algebra K F
   obtain ⟨i, s⟩ := q
   cases s
   · exact hf i
-  · simp only [selectedColumn, homogeneous_vanish_of_generic, ite_true]
+  · simp only [selectedColumn, swapPairsIf, ite_true]
     rw [normalized_minor_sup_swap_pairs]; exact hf i
 
 theorem valuation_unit_sum_bound {F : Type} [Field F] (w : Valuation F Γ) (x y s : F) (hs : w s = 1)
@@ -5589,7 +5589,7 @@ theorem derivation_column_bound {K F : Type} [Field K] [Field F] [Algebra K F] (
     normalizedCubicMinorSup D w δ a ≤ normalizedCubicMinorSup D w δ (reorderCoordinates ζ 1 a) := by
   have hn : maxCoordValuation w (reorderCoordinates ζ 1 a) = maxCoordValuation w a := by
     have := coordinate_sup_select_coordinate_block w a ζ hζ (1, false)
-    simpa [selectedColumn, homogeneous_vanish_of_generic] using this
+    simpa [selectedColumn, swapPairsIf] using this
   obtain ⟨c, hcd⟩ : ∃ c, c = reorderCoordinates ζ 1 a := ⟨_, rfl⟩
   rw [← hcd] at hn ⊢
   have c0 : c 0 = a 0 := by rw [hcd]; rfl
@@ -5639,10 +5639,10 @@ theorem derivation_column_compare {K F : Type} [Field K] [Field F] [Algebra K F]
   simp only [Nat.cast_ofNat] at am
   have hn : maxCoordValuation w (reorderCoordinates ζ 2 a) = maxCoordValuation w a := by
     have := coordinate_sup_select_coordinate_block w a ζ hζ (2, false)
-    simpa [selectedColumn, homogeneous_vanish_of_generic] using this
+    simpa [selectedColumn, swapPairsIf] using this
   have hep : normalizedBracketSup D w (reorderCoordinates ζ 2 a) = normalizedBracketSup D w a := by
     have := derivation_column_estimate D w a ζ hζ hD (2, false)
-    simpa [selectedColumn, homogeneous_vanish_of_generic] using this
+    simpa [selectedColumn, swapPairsIf] using this
   obtain ⟨c, hcd⟩ : ∃ c, c = reorderCoordinates ζ 2 a := ⟨_, rfl⟩
   rw [← hcd] at hn hep ⊢
   set N := maxCoordValuation w a with hNDef16
@@ -5755,8 +5755,8 @@ theorem derivation_twist_column {K F : Type} [Field K] [Field F] [Algebra K F] (
     · exact le_max_of_le_left (derivation_column_bound D w δ a ζ hζ)
     · exact derivation_column_compare D w δ a ζ hζ hD h2 hap hZetaDeriv
   cases s
-  · simpa [selectedColumn, homogeneous_vanish_of_generic] using hf
-  · simp only [selectedColumn, homogeneous_vanish_of_generic, ite_true]
+  · simpa [selectedColumn, swapPairsIf] using hf
+  · simp only [selectedColumn, swapPairsIf, ite_true]
     rw [generatorSup_swap_pairs]; exact hf
 
 theorem twisted_coordinate_valuation {F : Type} [Field F] (w : Valuation F Γ) (a : Fin 4 → F) (ζ : F)
@@ -5770,7 +5770,7 @@ theorem twisted_coordinate_valuation {F : Type} [Field F] (w : Valuation F Γ) (
   obtain ⟨i, s⟩ := q
   intro j
   fin_cases i <;> cases s <;> fin_cases j <;>
-    simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, map_mul, hw1] at h0 h1 h2 h3 ⊢ <;> assumption
+    simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, map_mul, hw1] at h0 h1 h2 h3 ⊢ <;> assumption
 
 theorem max_valuation_add_bound {F : Type} [Field F] (w : Valuation F Γ) (x y : F) (N : Γ)
     (hm : max (w x) (w y) = N) (hb : w (x ^ 8 - y ^ 8) < N ^ 8) : w x = N ∧ w y = N := by
@@ -5927,19 +5927,19 @@ lemma exists_pair_projections {F : Type} [Field F] (a : Fin 4 → F) (ζ : F) (q
   obtain ⟨k, s⟩ := q
   fin_cases k <;> cases s
   · refine ⟨![0, 1, 2, 3], ![0, 1, 2, 3], fun _ => 1, by decide, fun _ => Or.inl rfl, ?_⟩
-    intro i; fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]
+    intro i; fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates]
   · refine ⟨![2, 3, 0, 1], ![2, 3, 0, 1], fun _ => 1, by decide, fun _ => Or.inl rfl, ?_⟩
-    intro i; fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]
+    intro i; fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]
   · refine ⟨![0, 2, 1, 3], ![0, 2, 1, 3], fun _ => 1, by decide, fun _ => Or.inl rfl, ?_⟩
-    intro i; fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]
+    intro i; fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]
   · refine ⟨![1, 3, 0, 2], ![2, 0, 3, 1], fun _ => 1, by decide, fun _ => Or.inl rfl, ?_⟩
-    intro i; fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]
+    intro i; fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]
   · refine ⟨![0, 3, 2, 1], ![0, 3, 2, 1], ![1, ζ, 1, ζ], by decide, ?_, ?_⟩
     · intro i; fin_cases i <;> simp
-    · intro i; fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]
+    · intro i; fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]
   · refine ⟨![2, 1, 0, 3], ![2, 1, 0, 3], ![1, ζ, 1, ζ], by decide, ?_, ?_⟩
     · intro i; fin_cases i <;> simp
-    · intro i; fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]
+    · intro i; fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]
 
 lemma shifted_pair_formula {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
     (a b u : Fin 4 → F) (π : Fin 4 → Fin 4) (hb : ∀ i, b i = u i * a (π i))
@@ -6070,22 +6070,22 @@ lemma defect_pair_compare {K F : Type} [Field K] [Field F] [Algebra K F] {D : De
   obtain ⟨k, s⟩ := q0
   fin_cases k <;> cases s
   · convert hk 2 using 3
-    simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]
+    simp [selectedColumn, swapPairsIf, reorderCoordinates]
   · convert hk 0 using 2
     exact generator_swap_pairs_two δ a
   · convert hk 1 using 2
-    simp [scaledDeletedRowMinor, deletedRowDerivativeMinor, Matrix.det_fin_three, selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, Fin.succAbove]
+    simp [scaledDeletedRowMinor, deletedRowDerivativeMinor, Matrix.det_fin_three, selectedColumn, swapPairsIf, reorderCoordinates, Fin.succAbove]
   · convert hk 0 using 1
     rw [← Valuation.map_neg]
     congr 1
-    simp [scaledDeletedRowMinor, deletedRowDerivativeMinor, Matrix.det_fin_three, selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, Fin.succAbove]
+    simp [scaledDeletedRowMinor, deletedRowDerivativeMinor, Matrix.det_fin_three, selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, Fin.succAbove]
     ring
   · calc w (scaledDeletedRowMinor D δ (selectedColumn a ζ _) 2) = w (-(ζ ^ 2 * scaledDeletedRowMinor D δ a 2) + 4 * δ ζ * (ζ * (a 0 * derivativeBracket D a 1 3)) +
           (4 * (ζ * ((δ (ζ * a 1) - ζ * δ (a 1) - a 1 * δ ζ) * derivativeBracket D a 0 3)) -
             4 * (ζ * ((δ (ζ * a 3) - ζ * δ (a 3) - a 3 * δ ζ) * derivativeBracket D a 0 1)))) := by
           congr 1
           simp only [scaledDeletedRowMinor, cofactor_expansion_two]
-          simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, derivativeBracket, Derivation.leibniz, hD]
+          simp [selectedColumn, swapPairsIf, reorderCoordinates, derivativeBracket, Derivation.leibniz, hD]
           ring
       _ ≤ M := Valuation.map_add_le _ (Valuation.map_add_le _ (hneg 2) (hB 0 1 3))
           (Valuation.map_sub_le _ (hE 1 0 3) (hE 3 0 1))
@@ -6094,7 +6094,7 @@ lemma defect_pair_compare {K F : Type} [Field K] [Field F] [Algebra K F] {D : De
             4 * (ζ * ((δ (ζ * a 1) - ζ * δ (a 1) - a 1 * δ ζ) * derivativeBracket D a 2 3)))) := by
           congr 1
           simp only [scaledDeletedRowMinor, cofactor_expansion_two]
-          simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, derivativeBracket, deletedRowDerivativeMinor, Matrix.det_fin_three, Fin.succAbove,
+          simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, derivativeBracket, deletedRowDerivativeMinor, Matrix.det_fin_three, Fin.succAbove,
             Derivation.leibniz, hD]
           ring
       _ ≤ M := Valuation.map_add_le _ (Valuation.map_add_le _ (hneg 0) (hB 2 3 1))
@@ -6348,24 +6348,24 @@ lemma defect_final_lower {K F : Type} [Field K] [Field F] [Algebra K F] {D : Der
   obtain ⟨i, s⟩ := q
   fin_cases i <;> cases s
   · refine ⟨2, by decide, by decide, 1, 0, map_one w, h0, ?_⟩
-    simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]
+    simp [selectedColumn, swapPairsIf, reorderCoordinates]
   · refine ⟨0, by decide, by decide, 1, 0, map_one w, h0, ?_⟩
-    simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, generator_swap_pairs_two]
+    simp [selectedColumn, swapPairsIf, reorderCoordinates, generator_swap_pairs_two]
   · refine ⟨1, by decide, by decide, 1, 0, map_one w, h0, ?_⟩
-    simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, scaledDeletedRowMinor, deletedRowDerivativeMinor, Matrix.det_fin_three, Fin.succAbove] <;> ring
+    simp [selectedColumn, swapPairsIf, reorderCoordinates, scaledDeletedRowMinor, deletedRowDerivativeMinor, Matrix.det_fin_three, Fin.succAbove] <;> ring
   · refine ⟨0, by decide, by decide, -1, 0, hm1, h0, ?_⟩
-    simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, scaledDeletedRowMinor, deletedRowDerivativeMinor, Matrix.det_fin_three, Fin.succAbove] <;> ring
+    simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, scaledDeletedRowMinor, deletedRowDerivativeMinor, Matrix.det_fin_three, Fin.succAbove] <;> ring
   · refine ⟨2, by decide, by decide, -ζ ^ 2,
       ζ * (4 * (δ (ζ * a 1) - ζ * δ (a 1)) * derivativeBracket D a 0 3 -
         4 * (δ (ζ * a 3) - ζ * δ (a 3)) * derivativeBracket D a 0 1), hu,
       defect_final_bound w a hn ζ hζ _ _ 0 3 0 1 (ht 1) (ht 3), ?_⟩
-    simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, scaledDeletedRowMinor, deletedRowDerivativeMinor, Matrix.det_fin_three, Fin.succAbove, derivativeBracket,
+    simp [selectedColumn, swapPairsIf, reorderCoordinates, scaledDeletedRowMinor, deletedRowDerivativeMinor, Matrix.det_fin_three, Fin.succAbove, derivativeBracket,
       Derivation.leibniz, hD] <;> ring
   · refine ⟨0, by decide, by decide, -ζ ^ 2,
       ζ * (4 * (δ (ζ * a 3) - ζ * δ (a 3)) * derivativeBracket D a 2 1 -
         4 * (δ (ζ * a 1) - ζ * δ (a 1)) * derivativeBracket D a 2 3), hu,
       defect_final_bound w a hn ζ hζ _ _ 2 1 2 3 (ht 3) (ht 1), ?_⟩
-    simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, scaledDeletedRowMinor, deletedRowDerivativeMinor, Matrix.det_fin_three, Fin.succAbove, derivativeBracket,
+    simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, scaledDeletedRowMinor, deletedRowDerivativeMinor, Matrix.det_fin_three, Fin.succAbove, derivativeBracket,
       Derivation.leibniz, hD] <;> ring
 
 lemma algClosed_twist_bound {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F]

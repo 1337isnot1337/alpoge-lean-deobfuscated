@@ -318,7 +318,7 @@ theorem full_bounds_of_first_ratio_lt_one {K F : Type} [Field K] [Field F] [Alge
   cases s with
   | true =>
     exfalso
-    have hs : homogeneous_vanish_of_generic true a = swapPairs3 a := by simp [homogeneous_vanish_of_generic]
+    have hs : swapPairsIf true a = swapPairs3 a := by simp [swapPairsIf]
     have hnot : ¬ firstPairMaxRatio v (swapPairs3 a) < 1 := by rw [(pair_ratios_of_first_ratio_lt_one v a ha h).2]; exact lt_irrefl 1
     rw [hs] at hr
     simp only [IsAdmissibleBlock, hnot, ↓reduceIte] at hr
@@ -326,14 +326,14 @@ theorem full_bounds_of_first_ratio_lt_one {K F : Type} [Field K] [Field F] [Alge
     rw [hInvolutive] at hr
     exact absurd hr.1 (ne_of_lt h)
   | false =>
-    have hs : homogeneous_vanish_of_generic false a = a := by simp [homogeneous_vanish_of_generic]
+    have hs : swapPairsIf false a = a := by simp [swapPairsIf]
     rw [hs] at hr hz hSpec
     exact ⟨hr, hz, hSpec, hRest.resolve_left hnb⟩
 
 
 theorem flat_direction_and_base_bounds (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (X L : Γ) (d0 : S.Dir)
-    (hMatched7 : NondegenerateSolution D a) (hFlat3 : Flat S a X) (hst : normalizedField S a L) (hem : firstPairMaxRatio S.projectedUnitValuation a < 1)
+    (hMatched7 : NondegenerateSolution D a) (hFlat3 : Flat S a X) (hst : HasCommonMinorBoundAndLamApprox S a L) (hem : firstPairMaxRatio S.projectedUnitValuation a < 1)
     (hNormNeZero4 : ¬ LocalConfiguration S.projectedUnitValuation a) (hn : LocalConfiguration (S.w d0) a) :
     (∀ d, S.w d 2 < 1 ∧ firstPairMaxRatio (S.w d) a < 1 ∧ IsAdmissibleBlock D (S.w d) (S.δ d) a ∧
       primaryBoundSquared D (S.w d) (S.δ d) a = X ^ 2 ∧ secondaryBound D (S.w d) (S.δ d) a ≤ S.w d 2 * X ∧
@@ -576,7 +576,7 @@ theorem div_zero_dim_congr {x y x' y' : Γ} (hx : (x = 0 ↔ x' = 0) ∧ size2 x
 
 theorem flat_scale_eq_of_primary_bound (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (X L : Γ) (d0 : S.Dir)
-    (hMatched7 : NondegenerateSolution D a) (hFlat3 : Flat S a X) (hst : normalizedField S a L) (hem : firstPairMaxRatio S.projectedUnitValuation a < 1)
+    (hMatched7 : NondegenerateSolution D a) (hFlat3 : Flat S a X) (hst : HasCommonMinorBoundAndLamApprox S a L) (hem : firstPairMaxRatio S.projectedUnitValuation a < 1)
     (hNormNeZero4 : ¬ LocalConfiguration S.projectedUnitValuation a) (hn : LocalConfiguration (S.w d0) a)
     (hb : primaryBoundSquared D (S.w d0) (S.δ d0) a ≤ (S.w d0 2 * (firstPairMaxRatio (S.w d0) a * normalizedBracketSup D (S.w d0) a) ^ 2) ^ 2) :
     X = S.projectedUnitValuation 2 * firstPairMaxRatio S.projectedUnitValuation a ^ 4 * L ^ 2 := by
@@ -600,7 +600,7 @@ theorem flat_scale_eq_of_primary_bound (K F : Type) [Field K] [IsAlgClosed K] [C
   have hM : max (S.projectedUnitValuation (a 0)) (S.projectedUnitValuation (a 1)) ≠ 0 :=
     ne_of_gt (lt_of_lt_of_le (zero_lt_iff.mpr ha0) (le_max_left _ _))
   have hExcessNeZero : firstPairMaxRatio S.projectedUnitValuation a ≠ 0 := div_ne_zero hM hnA
-  have hComboNeZero : S.projectedUnitValuation (derivativeBracket D a 0 1) ≠ 0 := by simpa using hMatched7.exists_nondegenerate_index 0 1 (by decide)
+  have hComboNeZero : S.projectedUnitValuation (derivativeBracket D a 0 1) ≠ 0 := by simpa using hMatched7.bracket_ne_zero 0 1 (by decide)
   have hScaleNeZero3 : normalizedBracketSup D S.projectedUnitValuation a ≠ 0 := by
     refine div_ne_zero (ne_of_gt (lt_of_lt_of_le (zero_lt_iff.mpr hComboNeZero) ?_)) (pow_ne_zero _ hnA)
     exact Finset.le_sup (f := fun q : Fin 4 × Fin 4 => S.projectedUnitValuation (derivativeBracket D a q.1 q.2))
@@ -857,7 +857,7 @@ theorem pair_values_and_minor_bound (K F : Type) [Field K] [Field F] [Algebra K 
               ac_rfl
           _ < w (a 0) ^ 7 * (w (a 0) * T) := mul_lt_mul_of_pos_left hMulLt2 (pow_pos (hpos 0) 7)
           _ = w (a 0) ^ 8 * T := by rw [← mul_assoc, ← pow_succ]
-      have h31 : 0 < w (derivativeBracket D a 3 1) := (Valuation.pos_iff w).2 (hMatched7.exists_nondegenerate_index 3 1 (by decide))
+      have h31 : 0 < w (derivativeBracket D a 3 1) := (Valuation.pos_iff w).2 (hMatched7.bracket_ne_zero 3 1 (by decide))
       have hUnitMulLt : w (octicDifference a) * w (derivativeBracket D a 3 1) < w (a 0) ^ 8 * T :=
         mul_lt_mul hB hDigitLeT h31 zero_le
       have h : w (derivativeBracket D a 2 3) * (w (a 0) * N ^ 7) < T * (w (a 0) * N ^ 7) :=
@@ -1128,12 +1128,12 @@ theorem strict_bounds_of_large_primary (K F : Type) [Field K] [Field F] [Algebra
     intro h
     have h' := hQ
     rw [h, zero_mul] at h'
-    exact (Valuation.ne_zero_iff w).2 (hMatched7.exists_nondegenerate_index 3 1 (by decide)) h'
+    exact (Valuation.ne_zero_iff w).2 (hMatched7.bracket_ne_zero 3 1 (by decide)) h'
   have hpn0 : normalizedFirstMinor D w a ≠ 0 := by
     intro h
     have h' := hP
     rw [h, zero_mul] at h'
-    exact (Valuation.ne_zero_iff w).2 (hMatched7.exists_nondegenerate_index 0 1 (by decide)) h'
+    exact (Valuation.ne_zero_iff w).2 (hMatched7.bracket_ne_zero 0 1 (by decide)) h'
   have hBadPrimesUnfold := hBadPrimes2
   rw [IsAdmissibleBlock, if_pos hem] at hBadPrimesUnfold
   have hProdLtX2 : w 2 * (firstPairMaxRatio w a * normalizedBracketSup D w a) ^ 2 < X := by
@@ -1436,7 +1436,7 @@ theorem chart_product_eq_of_large_primary (K F : Type) [Field K] [Field F] [Char
   have hn3 := hNonzero 3
   have hNormNeZero4 := hNonzero 0
   have hLamNeZero4 : lam D a ≠ 0 :=
-    div_ne_zero (hMatched7.exists_nondegenerate_index 3 1 (by decide)) (mul_ne_zero (hNonzero 1) (hNonzero 3))
+    div_ne_zero (hMatched7.bracket_ne_zero 3 1 (by decide)) (mul_ne_zero (hNonzero 1) (hNonzero 3))
   have hle : ∀ i, w (a i) ≤ maxCoordValuation w a := fun i =>
     Finset.le_sup (f := fun i => w (a i)) (Finset.mem_univ i)
   have hNNeZero12 : 0 < maxCoordValuation w a := lt_of_lt_of_le (hWitness _ (hNonzero 0)) (hle 0)
@@ -1678,7 +1678,7 @@ theorem valuation_scaled_square_mono {F : Type} [Field F] (w : Valuation F Γ) (
 
 theorem q_le_of_large_primary (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (X L : Γ) (d0 : S.Dir)
-    (hMatched7 : NondegenerateSolution D a) (hFlat3 : Flat S a X) (hst : normalizedField S a L) (hem : firstPairMaxRatio S.projectedUnitValuation a < 1)
+    (hMatched7 : NondegenerateSolution D a) (hFlat3 : Flat S a X) (hst : HasCommonMinorBoundAndLamApprox S a L) (hem : firstPairMaxRatio S.projectedUnitValuation a < 1)
     (hNormNeZero4 : ¬ LocalConfiguration S.projectedUnitValuation a) (hn : LocalConfiguration (S.w d0) a) (hTranslation5 : DyadicOcticApproximationBounds) (h1 : X = S.projectedUnitValuation 2 * firstPairMaxRatio S.projectedUnitValuation a ^ 4 * L ^ 2) (d : S.Dir)
     (hd : ¬ primaryBoundSquared D (S.w d) (S.δ d) a ≤ (S.w d 2 * (firstPairMaxRatio (S.w d) a * normalizedBracketSup D (S.w d) a) ^ 2) ^ 2) :
     S.w d (Q D S.δ0 a) ≤ X := by
@@ -1687,7 +1687,7 @@ theorem q_le_of_large_primary (K F : Type) [Field K] [IsAlgClosed K] [CharZero K
   have hAOneNeZero : a 1 ≠ 0 := hMatched7.ne 1
   have hA2Ne : a 2 ≠ 0 := hMatched7.ne 2
   have hAThreeNeZero : a 3 ≠ 0 := hMatched7.ne 3
-  have hCombo31 : derivativeBracket D a 3 1 ≠ 0 := hMatched7.exists_nondegenerate_index 3 1 (by decide)
+  have hCombo31 : derivativeBracket D a 3 1 ≠ 0 := hMatched7.bracket_ne_zero 3 1 (by decide)
   have hLamNeZero4 : lam D a ≠ 0 := div_ne_zero hCombo31 (mul_ne_zero hAOneNeZero hAThreeNeZero)
   have hA : a 0 / a 1 ≠ 0 := div_ne_zero ha0 hAOneNeZero
   have hh : a 1 / a 3 ≠ 0 := div_ne_zero hAOneNeZero hAThreeNeZero
@@ -2205,7 +2205,7 @@ theorem quadratic_translation_error_lt {F : Type} [Field F] (w : Valuation F Γ)
 
 theorem q_le_of_small_primary (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (X L : Γ) (d0 : S.Dir)
-    (hMatched7 : NondegenerateSolution D a) (hFlat3 : Flat S a X) (hst : normalizedField S a L) (hem : firstPairMaxRatio S.projectedUnitValuation a < 1)
+    (hMatched7 : NondegenerateSolution D a) (hFlat3 : Flat S a X) (hst : HasCommonMinorBoundAndLamApprox S a L) (hem : firstPairMaxRatio S.projectedUnitValuation a < 1)
     (hNormNeZero4 : ¬ LocalConfiguration S.projectedUnitValuation a) (hn : LocalConfiguration (S.w d0) a) (hTranslation5 : DyadicOcticApproximationBounds) (h1 : X = S.projectedUnitValuation 2 * firstPairMaxRatio S.projectedUnitValuation a ^ 4 * L ^ 2) (d : S.Dir)
     (hd : primaryBoundSquared D (S.w d) (S.δ d) a ≤ (S.w d 2 * (firstPairMaxRatio (S.w d) a * normalizedBracketSup D (S.w d) a) ^ 2) ^ 2) :
     S.w d (Q D S.δ0 a) ≤ X := by
@@ -2222,7 +2222,7 @@ theorem q_le_of_small_primary (K F : Type) [Field K] [IsAlgClosed K] [CharZero K
   have hAOneNeZero := hNonzero 1
   have hAThreeNeZero := hNonzero 3
   have hTwoNe : (2 : F) ≠ 0 := two_ne_zero
-  have hLamNeZero4 : lam D a ≠ 0 := div_ne_zero (hMatched7.exists_nondegenerate_index 3 1 (by decide)) (mul_ne_zero hAOneNeZero hAThreeNeZero)
+  have hLamNeZero4 : lam D a ≠ 0 := div_ne_zero (hMatched7.bracket_ne_zero 3 1 (by decide)) (mul_ne_zero hAOneNeZero hAThreeNeZero)
   have hUnitNe : octicDifference a / a 3 ^ 8 ≠ 0 := div_ne_zero (sub_ne_zero.2 hMatched7.off.1) (pow_ne_zero _ hAThreeNeZero)
   have hpos : ∀ (v : Valuation F Γ) (x : F), x ≠ 0 → 0 < v x :=
     fun v x hx => zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 hx)
@@ -2486,7 +2486,7 @@ theorem lambda_term_eq_scaled_quadratic {K F : Type} [Field K] [Field F] [Algebr
 
 theorem exists_quadratic_approx_constants (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (X L : Γ) (d0 : S.Dir)
-    (hMatched7 : NondegenerateSolution D a) (hFlat3 : Flat S a X) (hst : normalizedField S a L) (hem : firstPairMaxRatio S.projectedUnitValuation a < 1)
+    (hMatched7 : NondegenerateSolution D a) (hFlat3 : Flat S a X) (hst : HasCommonMinorBoundAndLamApprox S a L) (hem : firstPairMaxRatio S.projectedUnitValuation a < 1)
     (hNormNeZero4 : ¬ LocalConfiguration S.projectedUnitValuation a) (hn : LocalConfiguration (S.w d0) a) (hTranslation5 : DyadicOcticApproximationBounds) (h1 : X = S.projectedUnitValuation 2 * firstPairMaxRatio S.projectedUnitValuation a ^ 4 * L ^ 2) :
     ∃ c c' : K, S.projectedUnitValuation (algebraMap K F c) = X ∧
       S.projectedUnitValuation (scaledLambdaSquare D a * ratioWeightedLambdaSquare D a - algebraMap K F c' * ratioWeightedLambdaSquare D a + algebraMap K F c ^ 2) < X ^ 2 := by
@@ -2527,7 +2527,7 @@ theorem exists_quadratic_approx_constants (K F : Type) [Field K] [IsAlgClosed K]
   have hDegEq34 : pairMaxRatio S.projectedUnitValuation a = firstPairMaxRatio S.projectedUnitValuation a := by
     unfold pairMaxRatio firstPairMaxRatio; rw [h2n, hLamNe, max_self, min_eq_left (max_le hFirstLeNorm hA1Le)]
   have hLamNe5 : lam D a ≠ 0 :=
-    div_ne_zero (hMatched7.exists_nondegenerate_index 3 1 (by decide)) (mul_ne_zero (ha 1) (ha 3))
+    div_ne_zero (hMatched7.bracket_ne_zero 3 1 (by decide)) (mul_ne_zero (ha 1) (ha 3))
   have hLamNeZero3 : S.projectedUnitValuation (lam D a) ≠ 0 := hw0 hLamNe5
   have hL : L = S.projectedUnitValuation (lam D a) := by
     have := hst.1; unfold pairNormalizedMinorBound at this
@@ -2883,7 +2883,7 @@ theorem exists_direction_both_gt_scale {K F : Type} [Field K] [Field F] [Algebra
 
 theorem contracted_direction_alternatives (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (X L : Γ) (d0 : S.Dir)
-    (hMatched7 : NondegenerateSolution D a) (hFlat3 : Flat S a X) (hst : normalizedField S a L) (hem : firstPairMaxRatio S.projectedUnitValuation a < 1)
+    (hMatched7 : NondegenerateSolution D a) (hFlat3 : Flat S a X) (hst : HasCommonMinorBoundAndLamApprox S a L) (hem : firstPairMaxRatio S.projectedUnitValuation a < 1)
     (hNormNeZero4 : ¬ LocalConfiguration S.projectedUnitValuation a) (hn : LocalConfiguration (S.w d0) a) (h1 : X = S.projectedUnitValuation 2 * firstPairMaxRatio S.projectedUnitValuation a ^ 4 * L ^ 2)
     (hc : ∃ c c' : K, S.projectedUnitValuation (algebraMap K F c) = X ∧
       S.projectedUnitValuation (scaledLambdaSquare D a * ratioWeightedLambdaSquare D a - algebraMap K F c' * ratioWeightedLambdaSquare D a + algebraMap K F c ^ 2) < X ^ 2) :

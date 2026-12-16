@@ -8,7 +8,7 @@ import P.Arithmetic.O.OcticFourTermFinitenessAssembly
 namespace ArithmeticCore.OcticBounds
 open ArithmeticCore.PadicCubicGrowth
 
-def SubmoduleIterationReduction : Prop := Choice → BoundaryValuationNonneg → BoxIntegrality → EquivalentValuationsAgree → CoreAttainsTopLevel → FlatApproximationBounds → FlatNormalizationSwapInvariant → ContractedFlatCase → SubmoduleIterationData
+def SubmoduleIterationReduction : Prop := Choice → BoundaryValuationNonneg → BoxIntegrality → EquivalentValuationsAgree → CoreAttainsTopLevel → FlatApproximationBounds → FlatNormalizationSwapInvariant → ContractedFlatCase → FlatMinorScaleBound
 
 theorem local_of_frame_and_iteration_reductions (r : DyadicOcticApproximationBounds) (c : TranslationGivesChoice) (t : TranslationGivesSelection) (h1 : Hypotheses2 UniformTopDimension) (h2 : Hypotheses2 TopDominanceRigidity) (h3 : BoundaryValuationNonneg)
     (h4 : BoxIntegrality) (h5 : EquivalentValuationsAgree) (hPowBound44 : Hypotheses2 SegmentOutputsTransfer) (h7 : Hypotheses2 FullTransfersToFlat) (hMulLe33 : Hypotheses2 NonFullDichotomy) (hAtlasLarge : Hypotheses2 CrossPairApproximationBound)

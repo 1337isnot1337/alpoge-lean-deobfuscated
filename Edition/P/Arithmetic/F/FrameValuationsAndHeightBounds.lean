@@ -419,8 +419,8 @@ theorem valuation_y_le_one_of_unit_coeff {F : Type} [Field F] [NumberField F] (v
   simp at hlt
 
 theorem exists_integer_combination_eq_one {F : Type} [Field F] (c : Fin 4 → Fin 3 → ℤ)
-    (hRatioSurj : ∀ v : Fin 4 → ℤ, ∑ i, v i = 0 → ∃ z x y, v = ratio_scalar_descends c z x y) (x y : F) :
-    ∃ w : Fin 3 → ℤ, ∑ k : Fin 3, (w k : F) * ratio_scalar_descends c 1 x y k.castSucc = 1 := by
+    (hRatioSurj : ∀ v : Fin 4 → ℤ, ∑ i, v i = 0 → ∃ z x y, v = fourLinearForms c z x y) (x y : F) :
+    ∃ w : Fin 3 → ℤ, ∑ k : Fin 3, (w k : F) * fourLinearForms c 1 x y k.castSucc = 1 := by
   choose Z X' Y' hDataZ using fun i : Fin 3 =>
     hRatioSurj (fun k => if k = i.castSucc then 1 else if k = 3 then -1 else 0)
       (by fin_cases i <;> simp [Fin.sum_univ_four])
@@ -428,7 +428,7 @@ theorem exists_integer_combination_eq_one {F : Type} [Field F] (c : Fin 4 → Fi
       Matrix.of (fun j i => ![Z i, X' i, Y' i] j) = 1 := by
     ext k i
     have h := congrFun (hDataZ i) k.castSucc
-    simp only [ratio_scalar_descends, Int.cast_id] at h
+    simp only [fourLinearForms, Int.cast_id] at h
     rw [Matrix.mul_apply, Fin.sum_univ_three]
     fin_cases k <;> fin_cases i <;> simp at h ⊢ <;> linarith
   have hMulComm := mul_eq_one_comm.mp hMatMul
@@ -446,7 +446,7 @@ theorem exists_integer_combination_eq_one {F : Type} [Field F] (c : Fin 4 → Fi
   have hCastZeroTwo : ((Z 0 * c 0 2 + Z 1 * c 1 2 + Z 2 * c 2 2 : ℤ) : F) = 0 := by rw [e2]; simp
   push_cast at hCastOne hCastZeroOne hCastZeroTwo
   refine ⟨Z, ?_⟩
-  simp only [Fin.sum_univ_three, ratio_scalar_descends]
+  simp only [Fin.sum_univ_three, fourLinearForms]
   have c1 : (Fin.castSucc (1 : Fin 3) : Fin 4) = 1 := rfl
   have c2 : (Fin.castSucc (2 : Fin 3) : Fin 4) = 2 := rfl
   rw [Fin.castSucc_zero, c1, c2]
@@ -456,8 +456,8 @@ theorem frame_exists_bounded_unit_control {F : Type} [Field F] [NumberField F] (
     (c : Fin 4 → Fin 3 → ℤ) (s : Fin 4 → F) (b x y : F) (hF : Frame n Ψ c s b x y) :
     1 ≤ n ∧ ∃ lam : ℤ, lam ≠ 0 ∧ |lam| ≤ 2 ^ n ∧
       ∀ v : HeightOneSpectrum (𝓞 F), v.valuation F x ≤ 1 → v.valuation F (lam : F) = 1 →
-        v.valuation F y ≤ 1 ∧ (∀ i, v.valuation F (ratio_scalar_descends c 1 x y i) ≤ 1) ∧
-          ∃ i, v.valuation F (ratio_scalar_descends c 1 x y i) = 1 := by
+        v.valuation F y ≤ 1 ∧ (∀ i, v.valuation F (fourLinearForms c 1 x y i) ≤ 1) ∧
+          ∃ i, v.valuation F (fourLinearForms c 1 x y i) = 1 := by
   obtain ⟨⟨⟨hDegSum6, hCoeffBound⟩, -⟩, hirr, ⟨hCubeBound22, hsep, -⟩, -, hRatioSurj, ⟨-, -, hRoot50⟩⟩ := hF
   have hDegPos : 1 ≤ Ψ.totalDegree := one_le_totalDegree_of_irreducible Ψ hirr
   have hLeadCoeffNe : Ψ.coeff (Finsupp.single 1 Ψ.totalDegree) ≠ 0 := by
@@ -472,9 +472,9 @@ theorem frame_exists_bounded_unit_control {F : Type} [Field F] [NumberField F] (
   · rw [Int.abs_eq_natAbs]; exact_mod_cast hLeadingCoeffNatAbs
   intro v hx hl
   have hy : v.valuation F y ≤ 1 := valuation_y_le_one_of_unit_coeff v Ψ x y hRoot50 hx hl
-  have hIntegral102 : ∀ i, v.valuation F (ratio_scalar_descends c 1 x y i) ≤ 1 := by
+  have hIntegral102 : ∀ i, v.valuation F (fourLinearForms c 1 x y i) ≤ 1 := by
     intro i
-    simp only [ratio_scalar_descends]
+    simp only [fourLinearForms]
     refine Valuation.map_add_le _ (Valuation.map_add_le _ ?_ ?_) ?_
     · rw [Valuation.map_mul]
       exact mul_le_one' (valuation_int_cast_le_one3 v _) (by simp)
@@ -484,11 +484,11 @@ theorem frame_exists_bounded_unit_control {F : Type} [Field F] [NumberField F] (
   obtain ⟨w, hw⟩ := exists_integer_combination_eq_one c hRatioSurj x y
   by_contra hno
   push Not at hno
-  have hlt : ∀ i, v.valuation F (ratio_scalar_descends c 1 x y i) < 1 := fun i => lt_of_le_of_ne (hIntegral102 i) (hno i)
-  have h1 : v.valuation F (∑ k : Fin 3, (w k : F) * ratio_scalar_descends c 1 x y k.castSucc) < 1 := by
+  have hlt : ∀ i, v.valuation F (fourLinearForms c 1 x y i) < 1 := fun i => lt_of_le_of_ne (hIntegral102 i) (hno i)
+  have h1 : v.valuation F (∑ k : Fin 3, (w k : F) * fourLinearForms c 1 x y k.castSucc) < 1 := by
     refine Valuation.map_sum_lt _ one_ne_zero fun k _ => ?_
     rw [Valuation.map_mul]
-    calc _ ≤ 1 * v.valuation F (ratio_scalar_descends c 1 x y k.castSucc) := by
+    calc _ ≤ 1 * v.valuation F (fourLinearForms c 1 x y k.castSucc) := by
           gcongr; exact valuation_int_cast_le_one3 v _
       _ < 1 := by rw [one_mul]; exact hlt _
   rw [hw, Valuation.map_one] at h1
@@ -536,8 +536,8 @@ theorem eval_lifted_integer_polynomial {K : Type} [Field K] (f : Polynomial ℤ)
   · simp
 
 theorem eval_linear_form {K : Type} [Field K] (c : Fin 4 → Fin 3 → ℤ) (x0 yCoord5 : K) (i : Fin 4) :
-    MvPolynomial.eval ![x0, yCoord5] (ratio_scalar_descends c 1 (X 0) (X 1) i) = ratio_scalar_descends c 1 x0 yCoord5 i := by
-  simp [ratio_scalar_descends]
+    MvPolynomial.eval ![x0, yCoord5] (fourLinearForms c 1 (X 0) (X 1) i) = fourLinearForms c 1 x0 yCoord5 i := by
+  simp [fourLinearForms]
 
 theorem eval_embedded_polynomial {K : Type} [Field K] (r : Polynomial K) (x0 yCoord5 : K) :
     MvPolynomial.eval ![x0, yCoord5] (Polynomial.aeval (X 0 : MvPolynomial (Fin 2) K) r) =
@@ -679,7 +679,7 @@ theorem exists_auxiliary_with_valuation_bound {F : Type} [Field F] [NumberField 
       rw [map_inv₀, inv_le_one₀ hpos] at hinv
       exact le_antisymm h1 hinv
     obtain ⟨hy, hIntegral102, hunit⟩ := hloc v hx hLamVal
-    have hl := valuation_dichotomy_of_ratio_gap v s (ratio_scalar_descends c 1 x y) b hFrame37.point.2.1 hFrame37.point.1.2.1 hIntegral102 hunit hw
+    have hl := valuation_dichotomy_of_ratio_gap v s (fourLinearForms c 1 x y) b hFrame37.point.2.1 hFrame37.point.1.2.1 hIntegral102 hunit hw
     have hB : ∀ P, (P = pp ∨ P = g ∨ P = h ∨ ∃ i a j, P = E i a j) →
         IntegralWithBoundedCoeffs n f Φ (fun q => ht q ≤ J) P →
         v.valuation F (eval ![x, y] P) ≤ v.valuation F (Polynomial.aeval x f ^ (2 * n ^ 2)) := by
@@ -688,7 +688,7 @@ theorem exists_auxiliary_with_valuation_bound {F : Type} [Field F] [NumberField 
         (hsub P hP q hq)) hΦ hx hy hfx
     refine valuation_alpha_le_of_relations (v.valuation F) n (Polynomial.aeval x f) (eval ![x, y] pp)
       (eval ![x, y] g) (eval ![x, y] h) (eval ![x, y] A) (fun i a j => eval ![x, y] (E i a j))
-      (ratio_scalar_descends c 1 x y) hfx hfv (hB pp (Or.inl rfl) hWp) (hB g (Or.inr (Or.inl rfl)) hGControl)
+      (fourLinearForms c 1 x y) hfx hfv (hB pp (Or.inl rfl) hWp) (hB g (Or.inr (Or.inl rfl)) hGControl)
       (hB h (Or.inr (Or.inr (Or.inl rfl))) hHControl)
       (fun i a j => hB _ (Or.inr (Or.inr (Or.inr ⟨i, a, j, rfl⟩))) (hWBound i a j)) hl ?_ ?_ ?_ ?_ ?_
     · have e := hDataZ _ hOneLeZ

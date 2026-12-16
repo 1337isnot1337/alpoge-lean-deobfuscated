@@ -350,11 +350,11 @@ theorem frame_degree_and_leadingCoeff (n : ℕ) (Ψ : MvPolynomial (Fin 2) ℤ) 
   rw [Polynomial.leadingCoeff, hNatDeg, hLeadCoeff]
 
 theorem lineIntersection_vanishes (Ψ : MvPolynomial (Fin 2) ℤ) (c : Fin 4 → Fin 3 → ℤ) (i : Fin 4)
-    (x y : ℂ) (hΨ : MvPolynomial.aeval ![x, y] Ψ = 0) (hl : ratio_scalar_descends c 1 x y i = 0) :
+    (x y : ℂ) (hΨ : MvPolynomial.aeval ![x, y] Ψ = 0) (hl : fourLinearForms c 1 x y i = 0) :
     Polynomial.aeval x (lineIntersectionPolynomial Ψ c i) = 0 := by
   have hl' : ((c i 0 : ℤ) : ℂ) + (c i 1 : ℂ) * x +
       (c i 2 : ℂ) * y = 0 := by
-    simpa [ratio_scalar_descends] using hl
+    simpa [fourLinearForms] using hl
   unfold lineIntersectionPolynomial
   split_ifs with h2
   · simp only [map_add, map_mul, Polynomial.aeval_X, eq_intCast, map_intCast]
@@ -513,8 +513,8 @@ theorem lineIntersectionPolynomial_ne_zero (n : ℕ) (Ψ : MvPolynomial (Fin 2) 
   by_cases hCoeffNe25 : c i 2 = 0
   · have hc1 : c i 1 ≠ 0 := by
       intro hc1
-      have h0 : ratio_scalar_descends c (0 : Polynomial ℚ) 1 Polynomial.X i = 0 := by
-        simp [ratio_scalar_descends, hc1, hCoeffNe25]
+      have h0 : fourLinearForms c (0 : Polynomial ℚ) 1 Polynomial.X i = 0 := by
+        simp [fourLinearForms, hc1, hCoeffNe25]
       rw [h0, isCoprime_zero_right] at hcop
       have := Polynomial.natDegree_eq_zero_of_isUnit hcop
       omega
@@ -526,8 +526,8 @@ theorem lineIntersectionPolynomial_ne_zero (n : ℕ) (Ψ : MvPolynomial (Fin 2) 
     simp at this
     exact hc1 this
   · have hCoeffNe12 : (c i 2 : ℚ) ≠ 0 := by exact_mod_cast hCoeffNe25
-    have hRootEval13 : (ratio_scalar_descends c (0 : Polynomial ℚ) 1 Polynomial.X i).eval (-(c i 1 : ℚ) / c i 2) = 0 := by
-      simp [ratio_scalar_descends]
+    have hRootEval13 : (fourLinearForms c (0 : Polynomial ℚ) 1 Polynomial.X i).eval (-(c i 1 : ℚ) / c i 2) = 0 := by
+      simp [fourLinearForms]
       field_simp
       ring
     have hTopEvalNe : (top Ψ).eval (-(c i 1 : ℚ) / c i 2) ≠ 0 := by
@@ -792,7 +792,7 @@ theorem exceptionalProjection_vanishes (n : ℕ) (Ψ : MvPolynomial (Fin 2) ℤ)
     {κ : Type} [Field κ] (s : Fin 4 → κ) (b x₀ y₀ : κ)
     (h : ArithmeticCore.DiophantineExamples.Field.Frame n Ψ c s b x₀ y₀) (x y : ℂ)
     (hΨ : MvPolynomial.aeval ![x, y] Ψ = 0)
-    (hc : MvPolynomial.aeval ![x, y] (pderiv 1 Ψ) = 0 ∨ ∃ i, ratio_scalar_descends c 1 x y i = 0) :
+    (hc : MvPolynomial.aeval ![x, y] (pderiv 1 Ψ) = 0 ∨ ∃ i, fourLinearForms c 1 x y i = 0) :
     Polynomial.aeval x (exceptionalProjectionPolynomial Ψ c) = 0 := by
   obtain ⟨hD1, -, hDegEq35, -, -⟩ := frame_degree_and_leadingCoeff n Ψ c s b x₀ y₀ h
   unfold exceptionalProjectionPolynomial
@@ -864,7 +864,7 @@ theorem frame_reduction : ExistsSmallCoverPolynomial := by
     have e : algebraMap ℤ ℂ = Int.castRingHom ℂ := RingHom.ext_int _ _
     have hEvalZero : MvPolynomial.aeval ![x, y] Ψ = 0 := by
       rw [MvPolynomial.aeval_def, e, ← MvPolynomial.eval_map]; exact hΨ
-    have hc' : MvPolynomial.aeval ![x, y] (pderiv 1 Ψ) = 0 ∨ ∃ i, ratio_scalar_descends c 1 x y i = 0 := by
+    have hc' : MvPolynomial.aeval ![x, y] (pderiv 1 Ψ) = 0 ∨ ∃ i, fourLinearForms c 1 x y i = 0 := by
       rcases hc with hc | hc
       · left
         rw [MvPolynomial.aeval_def, e, ← MvPolynomial.eval_map, ← MvPolynomial.pderiv_map]

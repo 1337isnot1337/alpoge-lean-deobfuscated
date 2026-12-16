@@ -63,7 +63,7 @@ def NormalizedOrderTransfer : Prop := OnSquarefreeCubicModels fun u => ∀ (M : 
   NormalizedOrdersIn u T
 
 def AbcToInfiniteFamilyModel : Prop := ZeroSumRadicalBoundOutsideHypersurface → UniformPointBoundByGenus → LowGenusModelExistence → InfiniteQuadruplesGiveSpecializationFamily
-def RadicalToRationalModelExclusion : Prop := BinaryFormRadicalLowerBound2 → Specialization3 → RationalModelConeExclusion
+def RadicalToRationalModelExclusion : Prop := BinaryFormRadicalLowerBound2 → CharZeroFourPolynomialDegreeBound → RationalModelConeExclusion
 def OrderTransferFromRadicalBound : Prop := BinaryFormRadicalLowerBound2 → NormalizedOrderTransfer
 def LargeReciprocalSumReduction : Prop := DyadicFlowAndComplexTransfer → NoAdmissibleOrderDivisibility → CubicExclusionLargeReciprocalSum
 def OddSevenFullReduction : Prop := DyadicFlowAndComplexTransfer → FinitePrincipalDivisorSupport → NoOcticSpecialPlace → CubicOddSevenFullExclusion

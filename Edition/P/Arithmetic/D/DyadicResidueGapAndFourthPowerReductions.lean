@@ -101,7 +101,7 @@ def ApproximationDichotomy : Prop := ForallNondegenerateSolutions fun {K _} _ _ 
     ∑ i, normalizedCoordOrder v u i ∣ 8 ∨ ∀ i, normalizedCoordOrder v u i = 0
 
 def EmptyIndexAndBoundsReduction : Prop := UniformGraphDichotomy → ExistsNonconstantReductionWithActivePair → FullIndexGapExclusion → PairIndexGapExclusion → EmptyIndexExclusionSomeNoPairing → EmptyIndexExclusionAllHavePairing → EmptyIndexAndAuxiliaryBounds
-def EstimatesImplyUniformParameters : Prop := degreeBounded → EmptyIndexAndAuxiliaryBounds → UniformParametersFromStrictGap
+def EstimatesImplyUniformParameters : Prop := LocalAndDirectionalHypotheses → EmptyIndexAndAuxiliaryBounds → UniformParametersFromStrictGap
 def FourthPowerDichotomyReduction : Prop := DerivativeFourthPowerStability → DirectionalFourthPowerOrderBounds → FourthPowerBoundOrConstantRatio
 def StabilityImpliesEdgeContradiction : Prop := TruncatedValuationStability → MaximizerPersistsWithoutSymmetry → SymmetricMaximizerExit → DirectionalFourthPowerOrderBounds → NoUniformEdgeOrOrderEightBound
 def JointBoundsReduction : Prop := UniformParametersFromStrictGap → FourthPowerBoundOrConstantRatio → NoUniformEdgeOrOrderEightBound → ApproximationDichotomy → OrderSumRestrictionOfUnitGap ∧ NoDyadicResidueGapSeven

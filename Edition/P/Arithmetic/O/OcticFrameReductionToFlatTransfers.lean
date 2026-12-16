@@ -159,13 +159,13 @@ theorem directional_coordinate_sup {K F : Type} [Field K] [Field F] [Algebra K F
 theorem selection_direction_comparison (hC : Choice) (hT : SelectionNondegeneracy) {K F : Type} [Field K] [IsAlgClosed K] [CharZero K]
     [Field F] [Algebra K F] {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K)
     (hz : z ^ 8 = -1) (ha : NondegenerateSolution D a) (i : Fin 3) (s : Bool)
-    (hs : IsAdmissibleBlock D S.projectedUnitValuation S.δ0 (homogeneous_vanish_of_generic s (reorderCoordinates (algebraMap K F z) i a))) (d : S.Dir) :
-    S.w d 2 < 1 ∧ ∃ s', IsAdmissibleBlock D (S.w d) (S.δ d) (homogeneous_vanish_of_generic s' (reorderCoordinates (algebraMap K F z) i a)) ∧
+    (hs : IsAdmissibleBlock D S.projectedUnitValuation S.δ0 (swapPairsIf s (reorderCoordinates (algebraMap K F z) i a))) (d : S.Dir) :
+    S.w d 2 < 1 ∧ ∃ s', IsAdmissibleBlock D (S.w d) (S.δ d) (swapPairsIf s' (reorderCoordinates (algebraMap K F z) i a)) ∧
       selectedPrimaryBoundSquared D (S.w d) (S.δ d) a (algebraMap K F z) =
-        primaryBoundSquared D (S.w d) (S.δ d) (homogeneous_vanish_of_generic s' (reorderCoordinates (algebraMap K F z) i a)) ∧
+        primaryBoundSquared D (S.w d) (S.δ d) (swapPairsIf s' (reorderCoordinates (algebraMap K F z) i a)) ∧
       selectedSecondaryBound D (S.w d) (S.δ d) a (algebraMap K F z) =
-        secondaryBound D (S.w d) (S.δ d) (homogeneous_vanish_of_generic s' (reorderCoordinates (algebraMap K F z) i a)) ∧
-      (firstPairMaxRatio S.projectedUnitValuation (homogeneous_vanish_of_generic s (reorderCoordinates (algebraMap K F z) i a)) < 1 → s' = s) := by
+        secondaryBound D (S.w d) (S.δ d) (swapPairsIf s' (reorderCoordinates (algebraMap K F z) i a)) ∧
+      (firstPairMaxRatio S.projectedUnitValuation (swapPairsIf s (reorderCoordinates (algebraMap K F z) i a)) < 1 → s' = s) := by
   have hζ : (algebraMap K F z) ^ 8 = -1 := by rw [← map_pow, hz, map_neg, map_one]
   have hw0 : S.projectedUnitValuation 2 < 1 := by simpa using S.small
   have hw : S.w d 2 < 1 := by
@@ -180,12 +180,12 @@ theorem selection_direction_comparison (hC : Choice) (hT : SelectionNondegenerac
     intro b
     funext j
     fin_cases j <;> rfl
-  have hTransformPermEq : homogeneous_vanish_of_generic s' (reorderCoordinates (algebraMap K F z) i a) =
-      swapPairs3 (homogeneous_vanish_of_generic s (reorderCoordinates (algebraMap K F z) i a)) := by
-    cases s <;> cases s' <;> simp [homogeneous_vanish_of_generic, hacc] at hNonzero ⊢
+  have hTransformPermEq : swapPairsIf s' (reorderCoordinates (algebraMap K F z) i a) =
+      swapPairs3 (swapPairsIf s (reorderCoordinates (algebraMap K F z) i a)) := by
+    cases s <;> cases s' <;> simp [swapPairsIf, hacc] at hNonzero ⊢
   have hProperty5 := (hC K F D S.projectedUnitValuation S.δ0 a (algebraMap K F z) hw0 S.generatorPencil2 hζ ha (i, s)).1
-  obtain ⟨hlt, heq⟩ := directional_coordinate_sup S d (homogeneous_vanish_of_generic s (reorderCoordinates (algebraMap K F z) i a)) hProperty5.ne hem
-  have hR : IsAdmissibleBlock D (S.w d) (S.δ d) (swapPairs3 (homogeneous_vanish_of_generic s (reorderCoordinates (algebraMap K F z) i a))) := by
+  obtain ⟨hlt, heq⟩ := directional_coordinate_sup S d (swapPairsIf s (reorderCoordinates (algebraMap K F z) i a)) hProperty5.ne hem
+  have hR : IsAdmissibleBlock D (S.w d) (S.δ d) (swapPairs3 (swapPairsIf s (reorderCoordinates (algebraMap K F z) i a))) := by
     rw [← hTransformPermEq]; exact hs'
   unfold IsAdmissibleBlock at hR
   split_ifs at hR with h
@@ -1202,7 +1202,7 @@ theorem translated_pair_selection_bound (hR : DyadicOcticApproximationBounds) (h
   have hz' : (algebraMap K F z) ^ 8 = -1 := by rw [← map_pow, hz, map_neg, map_one]
   have hProperty5 : NondegenerateSolution D b := by
     have h := (hC K F D S.projectedUnitValuation S.δ0 a (algebraMap K F z) S.small S.generatorPencil2 hz' ha (i, false)).1
-    rw [hb]; simpa [selectedColumn, homogeneous_vanish_of_generic] using h
+    rw [hb]; simpa [selectedColumn, swapPairsIf] using h
   have : CharZero F := charZero_of_injective_algebraMap (algebraMap K F).injective
   have htwo : (2 : F) ≠ 0 := two_ne_zero
   have hSolutionNe := hProperty5.ne
@@ -1286,9 +1286,9 @@ theorem translated_pair_selection_bound (hR : DyadicOcticApproximationBounds) (h
       rw [max_eq_left h.le, ← e] at hMaxPowLe; exact lt_irrefl _ (lt_of_lt_of_le hUnitBLtLastMaxPow hMaxPowLe)
   rw [hFirstValEq, max_self] at hnA hLastMaxLeFirstMax
   rw [h23, max_self] at hLastMaxLeFirstMax hUnitBLtLastMaxPow
-  have hCombo31 : derivativeBracket D b 3 1 ≠ 0 := hProperty5.exists_nondegenerate_index 3 1 (by decide)
-  have hDigitBound3 : derivativeBracket D b 2 3 ≠ 0 := hProperty5.exists_nondegenerate_index 2 3 (by decide)
-  have hCombo32Ne : derivativeBracket D b 3 2 ≠ 0 := hProperty5.exists_nondegenerate_index 3 2 (by decide)
+  have hCombo31 : derivativeBracket D b 3 1 ≠ 0 := hProperty5.bracket_ne_zero 3 1 (by decide)
+  have hDigitBound3 : derivativeBracket D b 2 3 ≠ 0 := hProperty5.bracket_ne_zero 2 3 (by decide)
+  have hCombo32Ne : derivativeBracket D b 3 2 ≠ 0 := hProperty5.bracket_ne_zero 3 2 (by decide)
   have hm : size2 (S.projectedUnitValuation (b 3)) ≤ size2 (S.projectedUnitValuation (b 1)) :=
     dim_le_of_nonzero_le (hNonzero (hSolutionNe 3)) (hNonzero (hSolutionNe 1)) hLastMaxLeFirstMax
   have hβ : size2 (S.projectedUnitValuation (octicDifference b)) < 8 * size2 (S.projectedUnitValuation (b 3)) := by
@@ -1310,14 +1310,14 @@ theorem translated_pair_selection_bound (hR : DyadicOcticApproximationBounds) (h
   obtain ⟨s, hs, hz2, -⟩ := hConfig3.1
   have hN : S.projectedUnitValuation (b 1) ≠ 0 := hNonzero (hSolutionNe 1)
   have hM : S.projectedUnitValuation (b 3) ≠ 0 := hNonzero (hSolutionNe 3)
-  have hSortedVals : maxCoordValuation S.projectedUnitValuation (homogeneous_vanish_of_generic s b) = S.projectedUnitValuation (b 1) ∧
-      firstPairMaxRatio S.projectedUnitValuation (homogeneous_vanish_of_generic s b) = S.projectedUnitValuation (b 3) / S.projectedUnitValuation (b 1) ∧
-      normalizedOcticDifference S.projectedUnitValuation (homogeneous_vanish_of_generic s b) = S.projectedUnitValuation (octicDifference b) / S.projectedUnitValuation (b 1) ^ 8 ∧
+  have hSortedVals : maxCoordValuation S.projectedUnitValuation (swapPairsIf s b) = S.projectedUnitValuation (b 1) ∧
+      firstPairMaxRatio S.projectedUnitValuation (swapPairsIf s b) = S.projectedUnitValuation (b 3) / S.projectedUnitValuation (b 1) ∧
+      normalizedOcticDifference S.projectedUnitValuation (swapPairsIf s b) = S.projectedUnitValuation (octicDifference b) / S.projectedUnitValuation (b 1) ^ 8 ∧
       S.projectedUnitValuation (derivativeBracket D b 3 1) ≤
-        Finset.univ.sup (fun q : Fin 4 × Fin 4 => S.projectedUnitValuation (derivativeBracket D (homogeneous_vanish_of_generic s b) q.1 q.2)) ∧
-      S.projectedUnitValuation (derivativeBracket D b 2 3) ≤ max (S.projectedUnitValuation (derivativeBracket D (homogeneous_vanish_of_generic s b) 0 1)) (S.projectedUnitValuation (derivativeBracket D (homogeneous_vanish_of_generic s b) 2 3)) := by
+        Finset.univ.sup (fun q : Fin 4 × Fin 4 => S.projectedUnitValuation (derivativeBracket D (swapPairsIf s b) q.1 q.2)) ∧
+      S.projectedUnitValuation (derivativeBracket D b 2 3) ≤ max (S.projectedUnitValuation (derivativeBracket D (swapPairsIf s b) 0 1)) (S.projectedUnitValuation (derivativeBracket D (swapPairsIf s b) 2 3)) := by
     cases s
-    · rw [show homogeneous_vanish_of_generic false b = b from rfl] at hs ⊢
+    · rw [show swapPairsIf false b = b from rfl] at hs ⊢
       have hMN : S.projectedUnitValuation (b 3) = S.projectedUnitValuation (b 1) := by
         unfold IsAdmissibleBlock at hs
         rw [if_neg hem] at hs
@@ -1332,7 +1332,7 @@ theorem translated_pair_selection_bound (hR : DyadicOcticApproximationBounds) (h
         (Finset.mem_univ (3, 1)), le_max_right _ _⟩
       · unfold firstPairMaxRatio; rw [hnA, hFirstValEq, max_self, hMN]
       · unfold normalizedOcticDifference; rw [hnA]
-    · rw [show homogeneous_vanish_of_generic true b = swapPairs3 b from rfl] at hs ⊢
+    · rw [show swapPairsIf true b = swapPairs3 b from rfl] at hs ⊢
       have hA : maxCoordValuation S.projectedUnitValuation (swapPairs3 b) = S.projectedUnitValuation (b 1) := by
         rw [coordinate_sup_eq_max_of_pairs]
         change max (max (S.projectedUnitValuation (b 2)) (S.projectedUnitValuation (b 3))) (max (S.projectedUnitValuation (b 0)) (S.projectedUnitValuation (b 1))) = _
@@ -1345,7 +1345,7 @@ theorem translated_pair_selection_bound (hR : DyadicOcticApproximationBounds) (h
         rw [h23, max_self]
       · unfold normalizedOcticDifference; rw [hA, octic_difference_swap_pairs b heq]
   obtain ⟨hFirstComponent, hMemB3, hValidAux4, hCombo31Le, hLastComponent⟩ := hSortedVals
-  set c := homogeneous_vanish_of_generic s b
+  set c := swapPairsIf s b
   set comboSup := Finset.univ.sup (fun q : Fin 4 × Fin 4 => S.projectedUnitValuation (derivativeBracket D c q.1 q.2))
   set comboMax := max (S.projectedUnitValuation (derivativeBracket D c 0 1)) (S.projectedUnitValuation (derivativeBracket D c 2 3))
   have hComboSupNe : comboSup ≠ 0 := ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 (hNonzero hCombo31)) hCombo31Le)
@@ -1506,11 +1506,11 @@ theorem swapped_chart_bound_comparison {K F : Type} [Field K] [Field F] [Algebra
     exact le_max_left _ _
 
 theorem oriented_coordinates_ne_zero {F : Type} [Field F] (c : Fin 4 → F) (hc : ∀ j, c j ≠ 0) (s : Bool) :
-    ∀ j, homogeneous_vanish_of_generic s c j ≠ 0 := by
+    ∀ j, swapPairsIf s c j ≠ 0 := by
   intro j
   cases s
-  · simpa [homogeneous_vanish_of_generic] using hc j
-  · fin_cases j <;> simp [homogeneous_vanish_of_generic, swapPairs3, hc]
+  · simpa [swapPairsIf] using hc j
+  · fin_cases j <;> simp [swapPairsIf, swapPairs3, hc]
 
 theorem oriented_selection_bound (hR : DyadicOcticApproximationBounds) (hC : Choice) (hT : SelectionNondegeneracy) {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F]
     [Algebra K F] {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (X : Γ)
@@ -1524,25 +1524,25 @@ theorem oriented_selection_bound (hR : DyadicOcticApproximationBounds) (hC : Cho
   have hProperty5 : NondegenerateSolution D b := by
     have := (hC K F D S.projectedUnitValuation S.δ0 a (algebraMap K F z) (by simpa using S.small) S.generatorPencil2 hz' ha
       (i, false)).1
-    simpa [selectedColumn, homogeneous_vanish_of_generic] using this
+    simpa [selectedColumn, swapPairsIf] using this
   have hDistBoundCopy := hConfig3
   obtain ⟨⟨s, hs, -, -⟩, hMaxEqualityCases⟩ := hConfig3
   have h0 : S.projectedUnitValuation (weightedSymbol D S.δ0 b) = X := hMaxEqualityCases.resolve_left (ne_of_lt hI)
-  have step : ∀ d, ∃ s', IsAdmissibleBlock D (S.w d) (S.δ d) (homogeneous_vanish_of_generic s' b) ∧
-      selectedPrimaryBoundSquared D (S.w d) (S.δ d) a (algebraMap K F z) = primaryBoundSquared D (S.w d) (S.δ d) (homogeneous_vanish_of_generic s' b) ∧
-      S.w d (weightedSymbol D (S.δ d) (homogeneous_vanish_of_generic s' b)) ^ 2 ≤ primaryBoundSquared D (S.w d) (S.δ d) (homogeneous_vanish_of_generic s' b) ∧
+  have step : ∀ d, ∃ s', IsAdmissibleBlock D (S.w d) (S.δ d) (swapPairsIf s' b) ∧
+      selectedPrimaryBoundSquared D (S.w d) (S.δ d) a (algebraMap K F z) = primaryBoundSquared D (S.w d) (S.δ d) (swapPairsIf s' b) ∧
+      S.w d (weightedSymbol D (S.δ d) (swapPairsIf s' b)) ^ 2 ≤ primaryBoundSquared D (S.w d) (S.δ d) (swapPairsIf s' b) ∧
       (s' = true → S.w d (weightedSymbol D (S.δ d) (swapPairs3 b) - weightedSymbol D (S.δ d) b) < X) := by
     intro d
     obtain ⟨-, s', hs', hxi, -, -⟩ := selection_direction_comparison hC hT S a z hz ha i s hs d
     refine ⟨s', hs', hxi, ?_, ?_⟩
     · have hDegEq37 := swapped_chart_bound_comparison D (S.w d) (S.δ d) _ (oriented_coordinates_ne_zero b hProperty5.ne s') hs'
       have hC' := directional_pair_dim_comparison S b hProperty5.ne hI d
-      have hns : normalizedOcticDifference (S.w d) (homogeneous_vanish_of_generic s' b) = normalizedOcticDifference (S.w d) b ∧
-          pairMaxRatio (S.w d) (homogeneous_vanish_of_generic s' b) = pairMaxRatio (S.w d) b := by
+      have hns : normalizedOcticDifference (S.w d) (swapPairsIf s' b) = normalizedOcticDifference (S.w d) b ∧
+          pairMaxRatio (S.w d) (swapPairsIf s' b) = pairMaxRatio (S.w d) b := by
         cases s'
-        · simp [homogeneous_vanish_of_generic]
-        · simpa [homogeneous_vanish_of_generic] using octic_ratio_swap_pairs (S.w d) b hProperty5.eq
-      have hlt : normalizedOcticDifference (S.w d) (homogeneous_vanish_of_generic s' b) < firstPairMaxRatio (S.w d) (homogeneous_vanish_of_generic s' b) ^ 8 := by
+        · simp [swapPairsIf]
+        · simpa [swapPairsIf] using octic_ratio_swap_pairs (S.w d) b hProperty5.eq
+      have hlt : normalizedOcticDifference (S.w d) (swapPairsIf s' b) < firstPairMaxRatio (S.w d) (swapPairsIf s' b) ^ 8 := by
         rw [← hDegEq37, hns.1, hns.2]; exact hC'
       unfold primaryBoundSquared
       rw [if_pos hlt]
@@ -1550,20 +1550,20 @@ theorem oriented_selection_bound (hR : DyadicOcticApproximationBounds) (hC : Cho
     · intro ht
       subst ht
       exact translated_pair_selection_bound hR hC hT S a z X hz ha htop i b rfl hDistBoundCopy hI d
-        (by simpa [homogeneous_vanish_of_generic] using hs')
+        (by simpa [swapPairsIf] using hs')
   have hle : ∀ d, S.w d (weightedSymbol D S.δ0 b) ≤ S.projectedUnitValuation (weightedSymbol D S.δ0 b) := by
     intro d
     rw [h0]
     obtain ⟨s', -, hxi, hsq, hF⟩ := step d
-    have hDirPrimaryBoundLeXSq : primaryBoundSquared D (S.w d) (S.δ d) (homogeneous_vanish_of_generic s' b) ≤ X ^ 2 := by
+    have hDirPrimaryBoundLeXSq : primaryBoundSquared D (S.w d) (S.δ d) (swapPairsIf s' b) ≤ X ^ 2 := by
       rw [← hxi]; exact htop.1.2.2.2 d
-    have hX : S.w d (weightedSymbol D (S.δ d) (homogeneous_vanish_of_generic s' b)) ≤ X :=
+    have hX : S.w d (weightedSymbol D (S.δ d) (swapPairsIf s' b)) ≤ X :=
       (pow_le_pow_iff_left₀ zero_le zero_le two_ne_zero).1 (hsq.trans hDirPrimaryBoundLeXSq)
     have hDirSymbolLeX : S.w d (weightedSymbol D (S.δ d) b) ≤ X := by
       cases s'
-      · simpa [homogeneous_vanish_of_generic] using hX
+      · simpa [swapPairsIf] using hX
       · have e := hF rfl
-        have hX' : S.w d (weightedSymbol D (S.δ d) (swapPairs3 b)) ≤ X := by simpa [homogeneous_vanish_of_generic] using hX
+        have hX' : S.w d (weightedSymbol D (S.δ d) (swapPairs3 b)) ≤ X := by simpa [swapPairsIf] using hX
         have : weightedSymbol D (S.δ d) b =
             weightedSymbol D (S.δ d) (swapPairs3 b) - (weightedSymbol D (S.δ d) (swapPairs3 b) - weightedSymbol D (S.δ d) b) := by ring
         rw [this]
@@ -1582,13 +1582,13 @@ theorem oriented_selection_bound (hR : DyadicOcticApproximationBounds) (hC : Cho
     exact hDirComp
   refine ⟨?_, hb'⟩
   obtain ⟨s', -, hxi, hsq, hF⟩ := step d
-  have hc' : S.w d (weightedSymbol D (S.δ d) (homogeneous_vanish_of_generic s' b)) = X := by
+  have hc' : S.w d (weightedSymbol D (S.δ d) (swapPairsIf s' b)) = X := by
     cases s'
-    · simpa [homogeneous_vanish_of_generic] using hb'
+    · simpa [swapPairsIf] using hb'
     · have e := hF rfl
       have : weightedSymbol D (S.δ d) (swapPairs3 b) =
           (weightedSymbol D (S.δ d) (swapPairs3 b) - weightedSymbol D (S.δ d) b) + weightedSymbol D (S.δ d) b := by ring
-      simp only [homogeneous_vanish_of_generic, if_true]
+      simp only [swapPairsIf, if_true]
       rw [this, Valuation.map_add_eq_of_lt_right _ (by rw [hb']; exact e)]
       exact hb'
   apply le_antisymm (htop.1.2.2.2 d)
@@ -2149,12 +2149,12 @@ theorem small_pair_selection_transfer (hR : DyadicOcticApproximationBounds) (hC 
     rw [hb]; exact h
   cases s
   · exact small_pair_chart_bound D S.projectedUnitValuation S.δ0 b X hMulLe33 hBasic3.ne hBasic3.eq
-      (hBasic3.exists_nondegenerate_index 0 1 (by decide)) hDimPowNeg hX hs hz2 hErrLe23 hDegLe124
+      (hBasic3.bracket_ne_zero 0 1 (by decide)) hDimPowNeg hX hs hz2 hErrLe23 hDegLe124
   · have hMatchedSwap : NondegenerateSolution D (swapPairs3 b) := by
       have h := (hC K F D S.projectedUnitValuation S.δ0 a (algebraMap K F z) hDimPowNeg S.generatorPencil2 hζ ha (i, true)).1
       rw [hb]; exact h
     have key := small_pair_chart_bound D S.projectedUnitValuation S.δ0 (swapPairs3 b) X hMulLe33 hMatchedSwap.ne hMatchedSwap.eq
-      (hMatchedSwap.exists_nondegenerate_index 0 1 (by decide)) hDimPowNeg hX hs hz2 hErrLe23
+      (hMatchedSwap.bracket_ne_zero 0 1 (by decide)) hDimPowNeg hX hs hz2 hErrLe23
       (by rw [min_pair_ratio_swap_pairs, swap_pairs_preserves_octic_ratio _ _ hBasic3.eq]; exact hDegLe124)
     rwa [paired_wronskian_swap_pairs, wronskian_sup_swap_pairs] at key
 
@@ -2490,14 +2490,14 @@ theorem swapped_selection_transfer (hR : DyadicOcticApproximationBounds) (hC : C
     (hz : z ^ 8 = -1) (ha : NondegenerateSolution D a) (htop : Top S a (algebraMap K F z) X) (i : Fin 3) (b : Fin 4 → F)
     (hb : b = reorderCoordinates (algebraMap K F z) i a) (hConfig3 : ValuationAdmissibility D S.projectedUnitValuation S.δ0 b X)
     (hDegLe124 : pairMaxRatio S.projectedUnitValuation b ^ 8 ≤ normalizedOcticDifference S.projectedUnitValuation b) (hG : normalizedBracketPairMax D S.projectedUnitValuation b * normalizedBracketSup D S.projectedUnitValuation b < X) (s : Bool)
-    (hs : IsAdmissibleBlock D S.projectedUnitValuation S.δ0 (homogeneous_vanish_of_generic s b)) (hz2 : primaryBoundSquared D S.projectedUnitValuation S.δ0 (homogeneous_vanish_of_generic s b) = X ^ 2) :
-    S.projectedUnitValuation (sumRatioWronskian D (homogeneous_vanish_of_generic s b)) = X := by
+    (hs : IsAdmissibleBlock D S.projectedUnitValuation S.δ0 (swapPairsIf s b)) (hz2 : primaryBoundSquared D S.projectedUnitValuation S.δ0 (swapPairsIf s b) = X ^ 2) :
+    S.projectedUnitValuation (sumRatioWronskian D (swapPairsIf s b)) = X := by
   have hTwoLt8 : S.projectedUnitValuation 2 < 1 := by simpa using S.small
   have hz' : (algebraMap K F z) ^ 8 = -1 := by rw [← map_pow, hz, map_neg, map_one]
   have hMatchedBranch := (hC K F D S.projectedUnitValuation S.δ0 a (algebraMap K F z) hTwoLt8 S.generatorPencil2 hz' ha (i, s)).1
   have hMatchedFalse := (hC K F D S.projectedUnitValuation S.δ0 a (algebraMap K F z) hTwoLt8 S.generatorPencil2 hz' ha (i, false)).1
   subst hb
-  refine chart_transfer_swap_pairs D S.projectedUnitValuation S.δ0 (homogeneous_vanish_of_generic s (reorderCoordinates (algebraMap K F z) i a)) X hMatchedBranch.ne
+  refine chart_transfer_swap_pairs D S.projectedUnitValuation S.δ0 (swapPairsIf s (reorderCoordinates (algebraMap K F z) i a)) X hMatchedBranch.ne
     hMatchedBranch.eq hTwoLt8 ?_ ?_ hs hz2
   · cases s
     · exact hDegLe124
@@ -2598,22 +2598,22 @@ theorem coordinate_sup_swap_of_octic_eq {F : Type} [Field F] (w : Valuation F Γ
 
 theorem octic_ratio_orientation {F : Type} [Field F] (w : Valuation F Γ) (c : Fin 4 → F)
     (heq : c 0 ^ 8 + c 3 ^ 8 = c 1 ^ 8 + c 2 ^ 8) (s : Bool) :
-    normalizedOcticDifference w (homogeneous_vanish_of_generic s c) = normalizedOcticDifference w c ∧ pairMaxRatio w (homogeneous_vanish_of_generic s c) = pairMaxRatio w c := by
+    normalizedOcticDifference w (swapPairsIf s c) = normalizedOcticDifference w c ∧ pairMaxRatio w (swapPairsIf s c) = pairMaxRatio w c := by
   cases s
-  · simp [homogeneous_vanish_of_generic]
-  · simp only [homogeneous_vanish_of_generic, ↓reduceIte]
+  · simp [swapPairsIf]
+  · simp only [swapPairsIf, ↓reduceIte]
     exact (coordinate_sup_swap_of_octic_eq w c heq).2
 
 theorem oriented_chart_comparison {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (δ : F → F) (b : Fin 4 → F) (hNonzero : ∀ j, b j ≠ 0)
     (heq : b 0 ^ 8 + b 3 ^ 8 = b 1 ^ 8 + b 2 ^ 8) (hDegLe124 : pairMaxRatio w b ^ 8 ≤ normalizedOcticDifference w b) (s : Bool)
-    (hs : IsAdmissibleBlock D w δ (homogeneous_vanish_of_generic s b)) : firstPairMaxRatio w (homogeneous_vanish_of_generic s b) < 1 := by
+    (hs : IsAdmissibleBlock D w δ (swapPairsIf s b)) : firstPairMaxRatio w (swapPairsIf s b) < 1 := by
   have hOrient := octic_ratio_orientation w b heq s
-  have hne' : ∀ j, homogeneous_vanish_of_generic s b j ≠ 0 := by
+  have hne' : ∀ j, swapPairsIf s b j ≠ 0 := by
     intro j; cases s
-    · simpa [homogeneous_vanish_of_generic] using hNonzero j
-    · fin_cases j <;> simp [homogeneous_vanish_of_generic, swapPairs3, hNonzero]
-  have hpos : 0 < maxCoordValuation w (homogeneous_vanish_of_generic s b) := by
+    · simpa [swapPairsIf] using hNonzero j
+    · fin_cases j <;> simp [swapPairsIf, swapPairs3, hNonzero]
+  have hpos : 0 < maxCoordValuation w (swapPairsIf s b) := by
     rw [coordinate_sup_eq_nested_sup]
     exact lt_of_lt_of_le (zero_lt_iff.mpr ((Valuation.ne_zero_iff w).mpr (hne' 0))) le_sup_left
   unfold IsAdmissibleBlock at hs
@@ -2621,16 +2621,16 @@ theorem oriented_chart_comparison {K F : Type} [Field K] [Field F] [Algebra K F]
   · exact h
   · exfalso
     obtain ⟨h1, h2, -, -⟩ := hs
-    have hA := (coordinate_sup_swap_of_octic_eq w (homogeneous_vanish_of_generic s b) (by
+    have hA := (coordinate_sup_swap_of_octic_eq w (swapPairsIf s b) (by
       cases s
-      · simpa [homogeneous_vanish_of_generic] using heq
-      · simp only [homogeneous_vanish_of_generic, ↓reduceIte, swapPairs3, Matrix.cons_val_zero, Matrix.cons_val_one,
+      · simpa [swapPairsIf] using heq
+      · simp only [swapPairsIf, ↓reduceIte, swapPairs3, Matrix.cons_val_zero, Matrix.cons_val_one,
           Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
         linear_combination -heq)).1
     rw [not_lt, firstPairMaxRatio, le_div_iff₀ hpos, one_mul] at h
     rw [firstPairMaxRatio, hA, div_eq_one_iff_eq hpos.ne'] at h1
     simp only [swapPairs3, Matrix.cons_val_zero, Matrix.cons_val_one] at h1
-    have hDegEq37 : 1 ≤ pairMaxRatio w (homogeneous_vanish_of_generic s b) := by
+    have hDegEq37 : 1 ≤ pairMaxRatio w (swapPairsIf s b) := by
       rw [pairMaxRatio, le_div_iff₀ hpos, one_mul]
       exact le_min h h1.ge
     rw [hOrient.1, hOrient.2] at *
@@ -2645,14 +2645,14 @@ theorem coordinate_choice_spec (hC : Choice) {K F : Type} [Field K] [IsAlgClosed
   have hs := S.small
   push_cast at hs
   have := (hC K F D S.projectedUnitValuation S.δ0 a (algebraMap K F z) hs S.generatorPencil2 hz' ha (i, false)).1
-  simpa [selectedColumn, homogeneous_vanish_of_generic] using this
+  simpa [selectedColumn, swapPairsIf] using this
 
 theorem nondegenerate_coordinate_selection (hC : Choice) (hT : SelectionNondegeneracy) {K F : Type} [Field K] [IsAlgClosed K]
     [CharZero K] [Field F] [Algebra K F] {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D)
     (a : Fin 4 → F) (z : K) (hz : z ^ 8 = -1) (ha : NondegenerateSolution D a) (i : Fin 3) (b : Fin 4 → F)
     (hb : b = reorderCoordinates (algebraMap K F z) i a) (hDegLe124 : pairMaxRatio S.projectedUnitValuation b ^ 8 ≤ normalizedOcticDifference S.projectedUnitValuation b) (s : Bool)
-    (hs : IsAdmissibleBlock D S.projectedUnitValuation S.δ0 (homogeneous_vanish_of_generic s b)) (d : S.Dir) :
-    firstPairMaxRatio S.projectedUnitValuation (homogeneous_vanish_of_generic s b) < 1 ∧ IsAdmissibleBlock D (S.w d) (S.δ d) (homogeneous_vanish_of_generic s b) := by
+    (hs : IsAdmissibleBlock D S.projectedUnitValuation S.δ0 (swapPairsIf s b)) (d : S.Dir) :
+    firstPairMaxRatio S.projectedUnitValuation (swapPairsIf s b) < 1 ∧ IsAdmissibleBlock D (S.w d) (S.δ d) (swapPairsIf s b) := by
   subst hb
   have hProperty5 := coordinate_choice_spec hC S a z hz ha i
   have hem := oriented_chart_comparison D S.projectedUnitValuation S.δ0 _ hProperty5.ne hProperty5.eq hDegLe124 s hs
@@ -2665,20 +2665,20 @@ theorem directional_selection_transfer (hC : Choice) (hT : SelectionNondegenerac
     (a : Fin 4 → F) (z : K) (X : Γ) (hz : z ^ 8 = -1) (ha : NondegenerateSolution D a)
     (htop : Top S a (algebraMap K F z) X) (i : Fin 3) (b : Fin 4 → F)
     (hb : b = reorderCoordinates (algebraMap K F z) i a) (hDegLe124 : pairMaxRatio S.projectedUnitValuation b ^ 8 ≤ normalizedOcticDifference S.projectedUnitValuation b) (s : Bool)
-    (hs : IsAdmissibleBlock D S.projectedUnitValuation S.δ0 (homogeneous_vanish_of_generic s b)) (d : S.Dir) (hOrderLt2 : normalizedOcticDifference (S.w d) b < pairMaxRatio (S.w d) b ^ 8) :
-    primaryBoundSquared D (S.w d) (S.δ d) (homogeneous_vanish_of_generic s b) ≤ X ^ 2 ∧ normalizedOcticDifference (S.w d) (homogeneous_vanish_of_generic s b) < firstPairMaxRatio (S.w d) (homogeneous_vanish_of_generic s b) ^ 8 ∧
-      S.w d (weightedSymbol D (S.δ d) (homogeneous_vanish_of_generic s b)) ≤ X := by
+    (hs : IsAdmissibleBlock D S.projectedUnitValuation S.δ0 (swapPairsIf s b)) (d : S.Dir) (hOrderLt2 : normalizedOcticDifference (S.w d) b < pairMaxRatio (S.w d) b ^ 8) :
+    primaryBoundSquared D (S.w d) (S.δ d) (swapPairsIf s b) ≤ X ^ 2 ∧ normalizedOcticDifference (S.w d) (swapPairsIf s b) < firstPairMaxRatio (S.w d) (swapPairsIf s b) ^ 8 ∧
+      S.w d (weightedSymbol D (S.δ d) (swapPairsIf s b)) ≤ X := by
   have hBadPrimes3 := (nondegenerate_coordinate_selection hC hT S a z hz ha i b hb hDegLe124 s hs d).2
   have hz' : (algebraMap K F z) ^ 8 = -1 := by rw [← map_pow, hz, map_neg, map_one]
   have hProperty5 := coordinate_choice_spec hC S a z hz ha i
   rw [← hb] at hProperty5
   have hch := (hC K F D (S.w d) (S.δ d) a (algebraMap K F z) ((char_zero_directional_valuation S d).1 ▸
     (char_zero_directional_valuation S d).2) (S.ap d) hz' ha (i, s)).2
-  have hSelectEq : selectedColumn a (algebraMap K F z) (i, s) = homogeneous_vanish_of_generic s b := by simp [selectedColumn, hb]
+  have hSelectEq : selectedColumn a (algebraMap K F z) (i, s) = swapPairsIf s b := by simp [selectedColumn, hb]
   rw [hSelectEq] at hch
-  have hz2 : primaryBoundSquared D (S.w d) (S.δ d) (homogeneous_vanish_of_generic s b) ≤ X ^ 2 := (hch hBadPrimes3).1 ▸ htop.1.2.2.2 d
+  have hz2 : primaryBoundSquared D (S.w d) (S.δ d) (swapPairsIf s b) ≤ X ^ 2 := (hch hBadPrimes3).1 ▸ htop.1.2.2.2 d
   have hOrient := octic_ratio_orientation (S.w d) b hProperty5.eq s
-  have hlt : normalizedOcticDifference (S.w d) (homogeneous_vanish_of_generic s b) < firstPairMaxRatio (S.w d) (homogeneous_vanish_of_generic s b) ^ 8 := by
+  have hlt : normalizedOcticDifference (S.w d) (swapPairsIf s b) < firstPairMaxRatio (S.w d) (swapPairsIf s b) ^ 8 := by
     rw [hOrient.1]
     refine lt_of_lt_of_le hOrderLt2 ?_
     rw [← hOrient.2]
@@ -2686,7 +2686,7 @@ theorem directional_selection_transfer (hC : Choice) (hT : SelectionNondegenerac
     rw [pairMaxRatio, firstPairMaxRatio]
     exact div_le_div_of_nonneg_right (min_le_left _ _) zero_le
   refine ⟨hz2, hlt, ?_⟩
-  have hMaxPowLe : S.w d (weightedSymbol D (S.δ d) (homogeneous_vanish_of_generic s b)) ^ 2 ≤ primaryBoundSquared D (S.w d) (S.δ d) (homogeneous_vanish_of_generic s b) := by
+  have hMaxPowLe : S.w d (weightedSymbol D (S.δ d) (swapPairsIf s b)) ^ 2 ≤ primaryBoundSquared D (S.w d) (S.δ d) (swapPairsIf s b) := by
     rw [primaryBoundSquared, ite_eq_left hlt]
     exact le_max_right _ _
   exact le_of_pow_le_pow_left₀ two_ne_zero zero_le (hMaxPowLe.trans hz2)
@@ -2820,10 +2820,10 @@ theorem small_ratio_symbol_bound {K F : Type} [Field K] [Field F] [Algebra K F] 
 
 theorem octic_balance_wronskian_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (c : Fin 4 → F) (heq : c 0 ^ 8 + c 3 ^ 8 = c 1 ^ 8 + c 2 ^ 8) (s : Bool) :
-    normalizedBracketPairMax D w (homogeneous_vanish_of_generic s c) = normalizedBracketPairMax D w c ∧ normalizedBracketSup D w (homogeneous_vanish_of_generic s c) = normalizedBracketSup D w c := by
+    normalizedBracketPairMax D w (swapPairsIf s c) = normalizedBracketPairMax D w c ∧ normalizedBracketSup D w (swapPairsIf s c) = normalizedBracketSup D w c := by
   cases s
-  · simp [homogeneous_vanish_of_generic]
-  simp only [homogeneous_vanish_of_generic, ↓reduceIte]
+  · simp [swapPairsIf]
+  simp only [swapPairsIf, ↓reduceIte]
   have hA := (coordinate_sup_swap_of_octic_eq w c heq).1
   have hτ : ∀ i, swapPairs3 c i = c (![2, 3, 0, 1] i) := by
     intro i; fin_cases i <;> rfl
@@ -2855,44 +2855,44 @@ theorem small_ratio_selection_transfer (hC : Choice) (hT : SelectionNondegenerac
     (a : Fin 4 → F) (z : K) (X : Γ) (hz : z ^ 8 = -1) (ha : NondegenerateSolution D a)
     (htop : Top S a (algebraMap K F z) X) (i : Fin 3) (b : Fin 4 → F)
     (hb : b = reorderCoordinates (algebraMap K F z) i a) (hDegLe124 : pairMaxRatio S.projectedUnitValuation b ^ 8 ≤ normalizedOcticDifference S.projectedUnitValuation b)
-    (hG : normalizedBracketPairMax D S.projectedUnitValuation b * normalizedBracketSup D S.projectedUnitValuation b < X) (s : Bool) (hs : IsAdmissibleBlock D S.projectedUnitValuation S.δ0 (homogeneous_vanish_of_generic s b))
-    (hz2 : primaryBoundSquared D S.projectedUnitValuation S.δ0 (homogeneous_vanish_of_generic s b) = X ^ 2) (d : S.Dir)
+    (hG : normalizedBracketPairMax D S.projectedUnitValuation b * normalizedBracketSup D S.projectedUnitValuation b < X) (s : Bool) (hs : IsAdmissibleBlock D S.projectedUnitValuation S.δ0 (swapPairsIf s b))
+    (hz2 : primaryBoundSquared D S.projectedUnitValuation S.δ0 (swapPairsIf s b) = X ^ 2) (d : S.Dir)
     (hOrderLt2 : normalizedOcticDifference (S.w d) b < pairMaxRatio (S.w d) b ^ 8) :
-    (∀ j, homogeneous_vanish_of_generic s b j ≠ 0) ∧ firstPairMaxRatio S.projectedUnitValuation (homogeneous_vanish_of_generic s b) < 1 ∧ normalizedOcticDifference S.projectedUnitValuation (homogeneous_vanish_of_generic s b) = firstPairMaxRatio S.projectedUnitValuation (homogeneous_vanish_of_generic s b) ^ 8 ∧
-      X = normalizedBracketSup D S.projectedUnitValuation (homogeneous_vanish_of_generic s b) ^ 2 * firstPairMaxRatio S.projectedUnitValuation (homogeneous_vanish_of_generic s b) ^ 2 ∧
-      IsAdmissibleBlock D (S.w d) (S.δ d) (homogeneous_vanish_of_generic s b) ∧ primaryBoundSquared D (S.w d) (S.δ d) (homogeneous_vanish_of_generic s b) ≤ X ^ 2 ∧
-      S.w d (weightedSymbol D (S.δ d) (homogeneous_vanish_of_generic s b)) ≤ X ∧
-      S.w d (homogeneous_vanish_of_generic s b 0) = S.w d (homogeneous_vanish_of_generic s b 1) ∧
-      S.w d (homogeneous_vanish_of_generic s b 0 / homogeneous_vanish_of_generic s b 1 - 1) < 1 := by
+    (∀ j, swapPairsIf s b j ≠ 0) ∧ firstPairMaxRatio S.projectedUnitValuation (swapPairsIf s b) < 1 ∧ normalizedOcticDifference S.projectedUnitValuation (swapPairsIf s b) = firstPairMaxRatio S.projectedUnitValuation (swapPairsIf s b) ^ 8 ∧
+      X = normalizedBracketSup D S.projectedUnitValuation (swapPairsIf s b) ^ 2 * firstPairMaxRatio S.projectedUnitValuation (swapPairsIf s b) ^ 2 ∧
+      IsAdmissibleBlock D (S.w d) (S.δ d) (swapPairsIf s b) ∧ primaryBoundSquared D (S.w d) (S.δ d) (swapPairsIf s b) ≤ X ^ 2 ∧
+      S.w d (weightedSymbol D (S.δ d) (swapPairsIf s b)) ≤ X ∧
+      S.w d (swapPairsIf s b 0) = S.w d (swapPairsIf s b 1) ∧
+      S.w d (swapPairsIf s b 0 / swapPairsIf s b 1 - 1) < 1 := by
   have hProperty5 := coordinate_choice_spec hC S a z hz ha i
   rw [← hb] at hProperty5
-  have hNonzero : ∀ j, homogeneous_vanish_of_generic s b j ≠ 0 := by
+  have hNonzero : ∀ j, swapPairsIf s b j ≠ 0 := by
     intro j; cases s
-    · simpa [homogeneous_vanish_of_generic] using hProperty5.ne j
-    · fin_cases j <;> simp [homogeneous_vanish_of_generic, swapPairs3, hProperty5.ne]
+    · simpa [swapPairsIf] using hProperty5.ne j
+    · fin_cases j <;> simp [swapPairsIf, swapPairs3, hProperty5.ne]
   obtain ⟨hem, hBadPrimes3⟩ := nondegenerate_coordinate_selection hC hT S a z hz ha i b hb hDegLe124 s hs d
   have hOrient := octic_ratio_orientation S.projectedUnitValuation b hProperty5.eq s
   have hne' := octic_balance_wronskian_bound D S.projectedUnitValuation b hProperty5.eq s
-  have hDegreeLeOrder : pairMaxRatio S.projectedUnitValuation (homogeneous_vanish_of_generic s b) ^ 8 ≤ normalizedOcticDifference S.projectedUnitValuation (homogeneous_vanish_of_generic s b) := by rwa [hOrient.1, hOrient.2]
-  have hnb := (small_first_pair_ratio_bound S.projectedUnitValuation (homogeneous_vanish_of_generic s b) (hNonzero 0) hem hDegreeLeOrder).1
+  have hDegreeLeOrder : pairMaxRatio S.projectedUnitValuation (swapPairsIf s b) ^ 8 ≤ normalizedOcticDifference S.projectedUnitValuation (swapPairsIf s b) := by rwa [hOrient.1, hOrient.2]
+  have hnb := (small_first_pair_ratio_bound S.projectedUnitValuation (swapPairsIf s b) (hNonzero 0) hem hDegreeLeOrder).1
   have hTwoLt8 := S.small
   push_cast at hTwoLt8
   have hFour8 : S.projectedUnitValuation 4 ≤ 1 := by
     rw [show (4 : F) = 2 * 2 by norm_num, S.projectedUnitValuation.map_mul]
     exact mul_le_one' hTwoLt8.le hTwoLt8.le
-  have hX := small_ratio_symbol_bound D S.projectedUnitValuation S.δ0 (homogeneous_vanish_of_generic s b) X hFour8 (hNonzero 0) hnb
+  have hX := small_ratio_symbol_bound D S.projectedUnitValuation S.δ0 (swapPairsIf s b) X hFour8 (hNonzero 0) hnb
     (by rwa [hne'.1, hne'.2]) hz2
   obtain ⟨hDirBound, hlt, hSymbolEq⟩ :=
     directional_selection_transfer hC hT S a z X hz ha htop i b hb hDegLe124 s hs d hOrderLt2
-  have hpos : 0 < maxCoordValuation (S.w d) (homogeneous_vanish_of_generic s b) := by
+  have hpos : 0 < maxCoordValuation (S.w d) (swapPairsIf s b) := by
     rw [coordinate_sup_eq_nested_sup]
     exact lt_of_lt_of_le (zero_lt_iff.mpr ((Valuation.ne_zero_iff _).mpr (hNonzero 0))) le_sup_left
-  have hlt' : S.w d (homogeneous_vanish_of_generic s b 0 ^ 8 - homogeneous_vanish_of_generic s b 1 ^ 8) <
-      max (S.w d (homogeneous_vanish_of_generic s b 0)) (S.w d (homogeneous_vanish_of_generic s b 1)) ^ 8 := by
+  have hlt' : S.w d (swapPairsIf s b 0 ^ 8 - swapPairsIf s b 1 ^ 8) <
+      max (S.w d (swapPairsIf s b 0)) (S.w d (swapPairsIf s b 1)) ^ 8 := by
     rw [normalizedOcticDifference, firstPairMaxRatio, div_pow, div_lt_div_iff_of_pos_right (pow_pos hpos 8)] at hlt
     exact hlt
   have hValTwoLtOne : S.w d 2 < 1 := (char_zero_directional_valuation S d).1 ▸ hTwoLt8
-  obtain ⟨hFirstValEq, hA⟩ := small_octic_difference_bound (S.w d) (homogeneous_vanish_of_generic s b) (hNonzero 1) hValTwoLtOne hlt'
+  obtain ⟨hFirstValEq, hA⟩ := small_octic_difference_bound (S.w d) (swapPairsIf s b) (hNonzero 1) hValTwoLtOne hlt'
   exact ⟨hNonzero, hem, hnb, hX, hBadPrimes3, hDirBound, hSymbolEq, hFirstValEq, hA⟩
 
 theorem path_succ_power_error_bound {F : Type} [Field F] (w : Valuation F Γ) (δ : F → F)
@@ -3835,30 +3835,30 @@ theorem translated_frame_selection_transfer (hR : DyadicOcticApproximationBounds
     (hz : z ^ 8 = -1) (ha : NondegenerateSolution D a) (htop : Top S a (algebraMap K F z) X) (i : Fin 3) (b : Fin 4 → F)
     (hb : b = reorderCoordinates (algebraMap K F z) i a) (hConfig3 : ValuationAdmissibility D S.projectedUnitValuation S.δ0 b X)
     (hDegLe124 : pairMaxRatio S.projectedUnitValuation b ^ 8 ≤ normalizedOcticDifference S.projectedUnitValuation b) (hG : normalizedBracketPairMax D S.projectedUnitValuation b * normalizedBracketSup D S.projectedUnitValuation b < X) (s : Bool)
-    (hs : IsAdmissibleBlock D S.projectedUnitValuation S.δ0 (homogeneous_vanish_of_generic s b)) (hz2 : primaryBoundSquared D S.projectedUnitValuation S.δ0 (homogeneous_vanish_of_generic s b) = X ^ 2) (d : S.Dir)
+    (hs : IsAdmissibleBlock D S.projectedUnitValuation S.δ0 (swapPairsIf s b)) (hz2 : primaryBoundSquared D S.projectedUnitValuation S.δ0 (swapPairsIf s b) = X ^ 2) (d : S.Dir)
     (hOrderLt2 : normalizedOcticDifference (S.w d) b < pairMaxRatio (S.w d) b ^ 8) :
-    S.w d (sumRatioWronskian D (homogeneous_vanish_of_generic s b)) ≤ X ∧ (S.w d (sumRatioWronskian D (homogeneous_vanish_of_generic s b)) = X →
-      S.w d (weightedSymbol D (S.δ d) b) = X ∧ S.w d (weightedSymbol D (S.δ d) (homogeneous_vanish_of_generic s b)) = X) := by
+    S.w d (sumRatioWronskian D (swapPairsIf s b)) ≤ X ∧ (S.w d (sumRatioWronskian D (swapPairsIf s b)) = X →
+      S.w d (weightedSymbol D (S.δ d) b) = X ∧ S.w d (weightedSymbol D (S.δ d) (swapPairsIf s b)) = X) := by
   obtain ⟨hNonzero, hem, hnb, hX, -, -, hSymbolEq, hFirstValEq, hA⟩ :=
     small_ratio_selection_transfer hC hT S a z X hz ha htop i b hb hDegLe124 hG s hs hz2 d hOrderLt2
   have hProperty5 := coordinate_choice_spec hC S a z hz ha i
   rw [← hb] at hProperty5
-  have hOcticRelation : homogeneous_vanish_of_generic s b 0 ^ 8 + homogeneous_vanish_of_generic s b 3 ^ 8 = homogeneous_vanish_of_generic s b 1 ^ 8 + homogeneous_vanish_of_generic s b 2 ^ 8 := by
+  have hOcticRelation : swapPairsIf s b 0 ^ 8 + swapPairsIf s b 3 ^ 8 = swapPairsIf s b 1 ^ 8 + swapPairsIf s b 2 ^ 8 := by
     cases s
-    · simpa [homogeneous_vanish_of_generic] using hProperty5.eq
-    · simp only [homogeneous_vanish_of_generic, ↓reduceIte, swapPairs3, Matrix.cons_val_zero, Matrix.cons_val_one,
+    · simpa [swapPairsIf] using hProperty5.eq
+    · simp only [swapPairsIf, ↓reduceIte, swapPairs3, Matrix.cons_val_zero, Matrix.cons_val_one,
         Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
       linear_combination -hProperty5.eq
-  have hProdLtX : normalizedBracketPairMax D S.projectedUnitValuation (homogeneous_vanish_of_generic s b) * normalizedBracketSup D S.projectedUnitValuation (homogeneous_vanish_of_generic s b) < X := by
+  have hProdLtX : normalizedBracketPairMax D S.projectedUnitValuation (swapPairsIf s b) * normalizedBracketSup D S.projectedUnitValuation (swapPairsIf s b) < X := by
     rw [(octic_balance_wronskian_bound D S.projectedUnitValuation b hProperty5.eq s).1, (octic_balance_wronskian_bound D S.projectedUnitValuation b hProperty5.eq s).2]
     exact hG
   have hXNe8 : X ≠ 0 := htop.1.1
   have hOrderX2 : secondaryOrder X = 0 := htop.1.2.1
-  have hbc : b = homogeneous_vanish_of_generic s b ∨ b = swapPairs3 (homogeneous_vanish_of_generic s b) := by
+  have hbc : b = swapPairsIf s b ∨ b = swapPairs3 (swapPairsIf s b) := by
     cases s
-    · left; simp [homogeneous_vanish_of_generic]
+    · left; simp [swapPairsIf]
     · right; funext j; fin_cases j <;> rfl
-  generalize homogeneous_vanish_of_generic s b = c at hNonzero hem hnb hX hSymbolEq hFirstValEq hA hOcticRelation hProdLtX hs hbc ⊢
+  generalize swapPairsIf s b = c at hNonzero hem hnb hX hSymbolEq hFirstValEq hA hOcticRelation hProdLtX hs hbc ⊢
   have hbe : octicDifference c ≠ 0 := by
     intro h0
     have hpos : 0 < maxCoordValuation S.projectedUnitValuation c := by
@@ -3956,7 +3956,7 @@ theorem octic_ratio_le_min_pair_pow {F : Type} [Field F] (w : Valuation F Γ) (c
 
 theorem oriented_octic_ratio_bound {F : Type} [Field F] (w : Valuation F Γ) (b : Fin 4 → F)
     (heq : b 0 ^ 8 + b 3 ^ 8 = b 1 ^ 8 + b 2 ^ 8) (s : Bool) :
-    normalizedOcticDifference w (homogeneous_vanish_of_generic s b) = normalizedOcticDifference w b ∧ pairMaxRatio w (homogeneous_vanish_of_generic s b) = pairMaxRatio w b := by
+    normalizedOcticDifference w (swapPairsIf s b) = normalizedOcticDifference w b ∧ pairMaxRatio w (swapPairsIf s b) = pairMaxRatio w b := by
   cases s
   · exact ⟨rfl, rfl⟩
   · have hbe : octicDifference (swapPairs3 b) = octicDifference b := by
@@ -3964,10 +3964,10 @@ theorem oriented_octic_ratio_bound {F : Type} [Field F] (w : Valuation F Γ) (b 
       simp
       linear_combination -heq
     refine ⟨?_, ?_⟩
-    · simp only [homogeneous_vanish_of_generic, ite_true]
+    · simp only [swapPairsIf, ite_true]
       unfold normalizedOcticDifference
       rw [hbe, coordinate_sup_pair_swap_invariant]
-    · simp only [homogeneous_vanish_of_generic, ite_true]
+    · simp only [swapPairsIf, ite_true]
       rw [min_pair_ratio_eq_min_orientations, min_pair_ratio_eq_min_orientations w b, min_comm]
       unfold firstPairMaxRatio
       rw [coordinate_sup_pair_swap_invariant, coordinate_sup_pair_swap_invariant]
@@ -4010,37 +4010,37 @@ theorem selected_frame_transfer (hR : DyadicOcticApproximationBounds) (hC : Choi
   have hBasic3 : NondegenerateSolution D b := by
     have := (hC K F D S.projectedUnitValuation S.δ0 a (algebraMap K F z) h2 S.generatorPencil2 hζ ha (i, false)).1
     rw [hb]; exact this
-  have hPredicate : NondegenerateSolution D (homogeneous_vanish_of_generic s b) := by
+  have hPredicate : NondegenerateSolution D (swapPairsIf s b) := by
     have := (hC K F D S.projectedUnitValuation S.δ0 a (algebraMap K F z) h2 S.generatorPencil2 hζ ha (i, s)).1
     rw [hb]; exact this
   have hSortedVals := fun w => oriented_octic_ratio_bound w b hBasic3.eq s
-  have hRatioNe7 : firstPairMaxRatio S.projectedUnitValuation (homogeneous_vanish_of_generic s b) < 1 :=
+  have hRatioNe7 : firstPairMaxRatio S.projectedUnitValuation (swapPairsIf s b) < 1 :=
     oriented_primary_bound_comparison D S.projectedUnitValuation S.δ0 _ hs (by rw [(hSortedVals _).1, (hSortedVals _).2]; exact hDegLe124)
   have hdir : ∀ d, S.w d 2 < 1 ∧
-      selectedPrimaryBoundSquared D (S.w d) (S.δ d) a (algebraMap K F z) = primaryBoundSquared D (S.w d) (S.δ d) (homogeneous_vanish_of_generic s b) ∧
-      S.w d (homogeneous_vanish_of_generic s b 3) = maxCoordValuation (S.w d) (homogeneous_vanish_of_generic s b) ∧ pairMaxRatio (S.w d) b = firstPairMaxRatio (S.w d) (homogeneous_vanish_of_generic s b) := by
+      selectedPrimaryBoundSquared D (S.w d) (S.δ d) a (algebraMap K F z) = primaryBoundSquared D (S.w d) (S.δ d) (swapPairsIf s b) ∧
+      S.w d (swapPairsIf s b 3) = maxCoordValuation (S.w d) (swapPairsIf s b) ∧ pairMaxRatio (S.w d) b = firstPairMaxRatio (S.w d) (swapPairsIf s b) := by
     intro d
-    have hsB : IsAdmissibleBlock D S.projectedUnitValuation S.δ0 (homogeneous_vanish_of_generic s (reorderCoordinates (algebraMap K F z) i a)) := by rw [← hb]; exact hs
+    have hsB : IsAdmissibleBlock D S.projectedUnitValuation S.δ0 (swapPairsIf s (reorderCoordinates (algebraMap K F z) i a)) := by rw [← hb]; exact hs
     obtain ⟨hw, s', -, hxi, -, hss⟩ := selection_direction_comparison hC hT S a z hz ha i s hsB d
     rw [← hb] at hxi hss
     rw [hss hRatioNe7] at hxi
-    obtain ⟨h3, -⟩ := directional_octic_balance S (homogeneous_vanish_of_generic s b) hPredicate.ne hPredicate.eq hRatioNe7 d
+    obtain ⟨h3, -⟩ := directional_octic_balance S (swapPairsIf s b) hPredicate.ne hPredicate.eq hRatioNe7 d
     refine ⟨hw, hxi, h3, ?_⟩
     rw [← (hSortedVals _).2]
     exact min_pair_ratio_eq_first_of_top_last _ _ h3
   have hbound : ∀ d, selectedPrimaryBoundSquared D (S.w d) (S.δ d) a (algebraMap K F z) ≤ X ^ 2 := htop.1.2.2.2
   have hNotLtEq : ∀ d, ¬ normalizedOcticDifference (S.w d) b < pairMaxRatio (S.w d) b ^ 8 → normalizedOcticDifference (S.w d) b = pairMaxRatio (S.w d) b ^ 8 ∧
-      S.w d (sumRatioWronskian D (homogeneous_vanish_of_generic s b)) ^ 2 ≤ selectedPrimaryBoundSquared D (S.w d) (S.δ d) a (algebraMap K F z) := by
+      S.w d (sumRatioWronskian D (swapPairsIf s b)) ^ 2 ≤ selectedPrimaryBoundSquared D (S.w d) (S.δ d) a (algebraMap K F z) := by
     intro d h
     have he : normalizedOcticDifference (S.w d) b = pairMaxRatio (S.w d) b ^ 8 :=
       le_antisymm (octic_ratio_le_min_pair_pow _ b hBasic3.eq) (not_lt.1 h)
     obtain ⟨hw, hxi, h3, hDegEq37⟩ := hdir d
     refine ⟨he, ?_⟩
     rw [hxi]
-    calc S.w d (sumRatioWronskian D (homogeneous_vanish_of_generic s b)) ^ 2 ≤ octicPairingBoundTerm D (S.w d) (homogeneous_vanish_of_generic s b) :=
+    calc S.w d (sumRatioWronskian D (swapPairsIf s b)) ^ 2 ≤ octicPairingBoundTerm D (S.w d) (swapPairsIf s b) :=
           nonzero_coordinate_wronskian_bound D (S.w d) _ hPredicate.ne hw h3 (by rw [(hSortedVals _).1, he, hDegEq37])
-      _ ≤ primaryBoundSquared D (S.w d) (S.δ d) (homogeneous_vanish_of_generic s b) := le_trans (le_max_right _ _) (le_max_left _ _)
-  have hA := square_step_all_direction_values S (sumRatioWronskian D (homogeneous_vanish_of_generic s b)) (fun d => by
+      _ ≤ primaryBoundSquared D (S.w d) (S.δ d) (swapPairsIf s b) := le_trans (le_max_right _ _) (le_max_left _ _)
+  have hA := square_step_all_direction_values S (sumRatioWronskian D (swapPairsIf s b)) (fun d => by
     rw [hI]
     by_cases h : normalizedOcticDifference (S.w d) b < pairMaxRatio (S.w d) b ^ 8
     · exact (translated_frame_selection_transfer hR hC hT S a z X hz ha htop i b hb hConfig3 hDegLe124 hG s hs hz2 d h).1
@@ -4054,7 +4054,7 @@ theorem selected_frame_transfer (hR : DyadicOcticApproximationBounds) (hC : Choi
     refine ⟨le_antisymm (hbound d) ?_, Or.inr he1⟩
     obtain ⟨-, hxi, -, hDegEq37⟩ := hdir d
     rw [hxi]
-    have hlt : normalizedOcticDifference (S.w d) (homogeneous_vanish_of_generic s b) < firstPairMaxRatio (S.w d) (homogeneous_vanish_of_generic s b) ^ 8 := by
+    have hlt : normalizedOcticDifference (S.w d) (swapPairsIf s b) < firstPairMaxRatio (S.w d) (swapPairsIf s b) ^ 8 := by
       rw [(hSortedVals _).1, ← hDegEq37]; exact h
     unfold primaryBoundSquared
     rw [if_pos hlt, hErrLe22]

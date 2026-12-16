@@ -110,7 +110,7 @@ theorem quadratic_cover_case (h : Curves2.HyperellipticGenusFormula) : Quadratic
   have hn : (X ^ 2 - C f : k[X][X]).natDegree = 2 := natDegree_X_pow_sub_C
   exact (h k K f t y hf hd ⟨h1, h2, by simp [h3], by omega, by rw [hn, h4]⟩).2
 
-theorem integral_basis_criterion : LowGenusModelExistence :=
+theorem low_genus_model_exists : LowGenusModelExistence :=
   have h := Curves2.integral_basis_corollaries_reduction Curves2.exists_two_chart_integral_basis Curves2.trace_dual_denominator_bounds (Curves2.differential_basis_of_trace_duality Curves2.trace_dual_denominator_bounds)
   bounded_family_reduction h.2 (quadratic_cover_case h.1)
 
@@ -124,28 +124,28 @@ end Curves2
 section DiophantineExamples
 open ArithmeticCore.DiophantineExamples
 
-theorem compare_of_coordinate_dependence : Loc :=
+theorem four_term_local_estimates : Loc :=
   have a : LocalSymbolBounds := ⟨quadratic_correction_of_square_basis, quadratic_symbol_bounds, triple_form_valuation_reduction quadratic_symbol_bounds, directional_triple_form_bound⟩
   have s := radius_properties_of_local_estimates a
   ⟨a, s, translation_selection a s, admissible_estimates_reduction a s, error_comparison_of_three_hypotheses a s (admissible_estimates_reduction a s), strict_pairing_gap_reduction_holds a s⟩
 
-theorem four_point_hypotheses_hold : degreeBounded :=
-  ⟨compare_of_coordinate_dependence, local_to_unbounded_keys_sub compare_of_coordinate_dependence, rectangle_bounds_of_local_estimates compare_of_coordinate_dependence, square_step_obstruction compare_of_coordinate_dependence, local_to_strict_pairing_gap_case compare_of_coordinate_dependence,
-    sub_from_pairing_cases_holds compare_of_coordinate_dependence.2.1 (local_to_unbounded_keys_sub compare_of_coordinate_dependence) (rectangle_bounds_of_local_estimates compare_of_coordinate_dependence) (square_step_obstruction compare_of_coordinate_dependence) (local_to_strict_pairing_gap_case compare_of_coordinate_dependence),
+theorem four_point_hypotheses_hold : LocalAndDirectionalHypotheses :=
+  ⟨four_term_local_estimates, local_to_unbounded_keys_sub four_term_local_estimates, rectangle_bounds_of_local_estimates four_term_local_estimates, square_step_obstruction four_term_local_estimates, local_to_strict_pairing_gap_case four_term_local_estimates,
+    sub_from_pairing_cases_holds four_term_local_estimates.2.1 (local_to_unbounded_keys_sub four_term_local_estimates) (rectangle_bounds_of_local_estimates four_term_local_estimates) (square_step_obstruction four_term_local_estimates) (local_to_strict_pairing_gap_case four_term_local_estimates),
     boundary_valuation_nonneg, box_integrality, nonneg_order_and_seven_dvd_of_eq, equivalent_valuations_agree⟩
 
-theorem stage_weight_bound : EmptyIndexAndAuxiliaryBounds :=
-  empty_index_and_bounds_reduction (block_propagation_reduction four_point_hypotheses_hold) (plane_curve_bound_of_image_bound four_point_hypotheses_hold (local_to_flat_index_classification compare_of_coordinate_dependence)) (full_index_gap_exclusion_reduction four_point_hypotheses_hold)
+theorem empty_index_and_auxiliary_bounds : EmptyIndexAndAuxiliaryBounds :=
+  empty_index_and_bounds_reduction (block_propagation_reduction four_point_hypotheses_hold) (plane_curve_bound_of_image_bound four_point_hypotheses_hold (local_to_flat_index_classification four_term_local_estimates)) (full_index_gap_exclusion_reduction four_point_hypotheses_hold)
     (pair_index_gap_exclusion_reduction four_point_hypotheses_hold) (some_no_pairing_exclusion_reduction four_point_hypotheses_hold odd_multiplicity_reciprocal_bound) (four_term_reduction_of_local_bounds four_point_hypotheses_hold odd_multiplicity_reciprocal_bound)
 
-theorem sectionMassDefect : Specialization3 :=
+theorem four_polynomial_degree_bound_char_zero : CharZeroFourPolynomialDegreeBound :=
   padic_to_char_zero_degree_reduction (padic_degree_bound_of_auxiliary_bounds (ValuationComplexes.combined_consequences_of_approx_logs ValuationComplexes.exists_padic_approximate_logarithm) ratfunc_square_basis_existence four_point_hypotheses_hold)
 end DiophantineExamples
 
 section OcticBounds
 open ArithmeticCore.OcticBounds
 
-theorem combined_stage_bounds : UniformGraphDichotomy ∧ SubmoduleIterationData :=
+theorem combined_stage_bounds : UniformGraphDichotomy ∧ FlatMinorScaleBound :=
   have r := dyadic_octic_approximation_bounds
   have c := translation_gives_choice r
   have t := translation_selection r c
@@ -156,9 +156,9 @@ theorem combined_stage_bounds : UniformGraphDichotomy ∧ SubmoduleIterationData
 end OcticBounds
 
 open ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm in
-theorem assembled_condition_holds : LowGenusFermatClassification :=
+theorem low_genus_fermat_classification : LowGenusFermatClassification :=
   have c := OcticBounds.translation_gives_choice OcticBounds.dyadic_octic_approximation_bounds
-  cone_classification integral_basis_criterion
+  cone_classification low_genus_model_exists
     (two_adic_structures_of_cubic_atlases ValuationComplexes.exists_padic_approximate_logarithm (imported_model_of_transfer_hypothesis exists_cubic_parameter_for_j) derivation_flow_from_smooth_cubic small_alpha_local_case large_alpha_local_case
       (complex_existence_reduction fourPointObstruction_holds RadiusTransitions DiophantineExamples.exists_bounded_quadratic_decomposition))
     OcticBounds.wronskian_criterion2 OcticBounds.rational_field_derivation_exists
@@ -168,11 +168,11 @@ theorem assembled_condition_holds : LowGenusFermatClassification :=
 
 open ArithmeticCore.PadicCubicGrowth ArithmeticCore.QuadrilateralBound in
 theorem function_field_main_theorem : LowGenusQuadrilateralConclusion :=
-  quadrilateral_reduction_of_curve_inputs integral_basis_criterion sectionMassDefect
+  quadrilateral_reduction_of_curve_inputs low_genus_model_exists four_polynomial_degree_bound_char_zero
     (transfer_of_model_and_atlas ValuationComplexes.exists_padic_approximate_logarithm (imported_model_of_transfer_hypothesis exists_cubic_parameter_for_j) derivation_flow_from_smooth_cubic small_alpha_local_case large_alpha_local_case
       (atlas_construction_implies_common RadiusTransitions DiophantineExamples.exists_bounded_quadratic_decomposition DiophantineExamples.quadratic_lift_estimates))
-    (quadrilateral_bound_of_two_inputs DiophantineExamples.quadrilateral_bound_of_index_bounds order_dichotomy_of_local_estimates four_point_hypotheses_hold stage_weight_bound (estimates_imply_uniform_parameters four_point_hypotheses_hold stage_weight_bound) quadrilateral_local_order_reduction
+    (quadrilateral_bound_of_two_inputs DiophantineExamples.quadrilateral_bound_of_index_bounds order_dichotomy_of_local_estimates four_point_hypotheses_hold empty_index_and_auxiliary_bounds (estimates_imply_uniform_parameters four_point_hypotheses_hold empty_index_and_auxiliary_bounds) quadrilateral_local_order_reduction
       (stability_implies_edge_contradiction truncated_valuation_stability maximizer_persists_without_symmetry exists_direction_attaining_base_max quadrilateral_local_order_reduction))
-    DiophantineExamples.ExplicitInequalities2.hyperelliptic_function_field_exists assembled_condition_holds
+    DiophantineExamples.ExplicitInequalities2.hyperelliptic_function_field_exists low_genus_fermat_classification
 
 end ArithmeticCore.FourPointHypotheses

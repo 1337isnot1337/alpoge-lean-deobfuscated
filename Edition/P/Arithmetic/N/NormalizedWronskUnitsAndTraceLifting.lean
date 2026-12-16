@@ -23,7 +23,7 @@ section
 variable {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F) (v : Valuation F Γ) (δ : F → F)
 
 theorem maxWronsk_eq_kernel_mul_max [CharZero F] {b : Fin 4 → F} (s : OcticBounds.NondegenerateSolution D b) (side : Bool)
-    (hR : OcticBounds.IsAdmissibleBlock D v δ (OcticBounds.homogeneous_vanish_of_generic side b)) {i j : Fin 4} (hi : i = 0 ∨ i = 1) (hj : j = 2 ∨ j = 3)
+    (hR : OcticBounds.IsAdmissibleBlock D v δ (OcticBounds.swapPairsIf side b)) {i j : Fin 4} (hi : i = 0 ∨ i = 1) (hj : j = 2 ∨ j = 3)
     (hmi : v (b i) = max (v (b 0)) (v (b 1))) (hSecondMax : v (b j) = max (v (b 2)) (v (b 3))) :
     maxMinorValuation D v b = OcticBounds.pairNormalizedMinorBound D v b * (max (v (b 0)) (v (b 1)) * max (v (b 2)) (v (b 3))) := by
   have hWitness : ∀ k, v (b k) ≠ 0 := fun k => (Valuation.ne_zero_iff v).2 (s.ne k)
@@ -36,7 +36,7 @@ theorem maxWronsk_eq_kernel_mul_max [CharZero F] {b : Fin 4 → F} (s : OcticBou
   rw [OcticBounds.pairNormalizedMinorBound, normalized_max_eq_max_div_coord_sq, pairMaxRatio, div_sq_div_div_eq _ _ _ hMinNeZero hMaxNeZero, hN, min_mul_max, div_mul_cancel₀ _ (mul_ne_zero hm1 hMaxNe13)]
 
 theorem normalizedWronsk_val_eq_one [CharZero F] {b : Fin 4 → F} (s : OcticBounds.NondegenerateSolution D b) (side : Bool)
-    (hR : OcticBounds.IsAdmissibleBlock D v δ (OcticBounds.homogeneous_vanish_of_generic side b)) {basePoint46 : K} {L : Γ} (hL : OcticBounds.pairNormalizedMinorBound D v b = L)
+    (hR : OcticBounds.IsAdmissibleBlock D v δ (OcticBounds.swapPairsIf side b)) {basePoint46 : K} {L : Γ} (hL : OcticBounds.pairNormalizedMinorBound D v b = L)
     (hk : v (algebraMap K F basePoint46) = L) {i j : Fin 4} (hi : i = 0 ∨ i = 1) (hj : j = 2 ∨ j = 3)
     (hmi : v (b i) = max (v (b 0)) (v (b 1))) (hSecondMax : v (b j) = max (v (b 2)) (v (b 3))) :
     v (normalizedDerivativeRatio D b basePoint46 i j) = 1 := by
@@ -46,7 +46,7 @@ theorem normalizedWronsk_val_eq_one [CharZero F] {b : Fin 4 → F} (s : OcticBou
   have hm1 : max (v (b 0)) (v (b 1)) ≠ 0 := ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 (hWitness 0)) (le_max_left _ _))
   have hMaxNe13 : max (v (b 2)) (v (b 3)) ≠ 0 := ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 (hWitness 2)) (le_max_left _ _))
   have hRatioNe15 : maxMinorValuation D v b ≠ 0 := ne_of_gt (lt_of_lt_of_le
-    (zero_lt_iff.2 ((Valuation.ne_zero_iff v).2 (s.exists_nondegenerate_index 0 1 (by decide)))) (minor_valuation_le_max D v b 0 1))
+    (zero_lt_iff.2 ((Valuation.ne_zero_iff v).2 (s.bracket_ne_zero 0 1 (by decide)))) (minor_valuation_le_max D v b 0 1))
   have hDetNeZero : OcticBounds.pairNormalizedMinorBound D v b ≠ 0 := by
     intro h0; rw [h0, zero_mul] at hE; exact hRatioNe15 hE
   rw [normalizedDerivativeRatio, map_div₀, map_mul, map_mul, valuation_derivative_minor_swap D v b j i, htop, hE, hmi, hSecondMax, hk, ← hL,
@@ -55,7 +55,7 @@ theorem normalizedWronsk_val_eq_one [CharZero F] {b : Fin 4 → F} (s : OcticBou
 
 
 theorem normalizedWronsk_diff_lt_one [CharZero F] {b : Fin 4 → F} (s : OcticBounds.NondegenerateSolution D b) (side : Bool)
-    (hR : OcticBounds.IsAdmissibleBlock D v δ (OcticBounds.homogeneous_vanish_of_generic side b)) {basePoint46 : K} {L : Γ} (hL : OcticBounds.pairNormalizedMinorBound D v b = L)
+    (hR : OcticBounds.IsAdmissibleBlock D v δ (OcticBounds.swapPairsIf side b)) {basePoint46 : K} {L : Γ} (hL : OcticBounds.pairNormalizedMinorBound D v b = L)
     (hk : v (algebraMap K F basePoint46) = L) {i j i' j' : Fin 4} (hi : i = 0 ∨ i = 1) (hj : j = 2 ∨ j = 3)
     (hi' : i' = 0 ∨ i' = 1) (hj' : j' = 2 ∨ j' = 3)
     (hmi : v (b i) = max (v (b 0)) (v (b 1))) (hSecondMax : v (b j) = max (v (b 2)) (v (b 3)))
@@ -68,7 +68,7 @@ theorem normalizedWronsk_diff_lt_one [CharZero F] {b : Fin 4 → F} (s : OcticBo
   have hm1 : max (v (b 0)) (v (b 1)) ≠ 0 := ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 (hWitness 0)) (le_max_left _ _))
   have hMaxNe13 : max (v (b 2)) (v (b 3)) ≠ 0 := ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 (hWitness 2)) (le_max_left _ _))
   have hRatioNe15 : maxMinorValuation D v b ≠ 0 := ne_of_gt (lt_of_lt_of_le
-    (zero_lt_iff.2 ((Valuation.ne_zero_iff v).2 (s.exists_nondegenerate_index 0 1 (by decide)))) (minor_valuation_le_max D v b 0 1))
+    (zero_lt_iff.2 ((Valuation.ne_zero_iff v).2 (s.bracket_ne_zero 0 1 (by decide)))) (minor_valuation_le_max D v b 0 1))
   have hLNe7 : L ≠ 0 := by intro h0; rw [h0, zero_mul] at hE; exact hRatioNe15 hE
   have hAlgNeZero : algebraMap K F basePoint46 ≠ 0 := by
     intro h0; rw [h0, map_zero] at hk; exact hLNe7 hk.symm
@@ -145,7 +145,7 @@ theorem traceLifting_holds : Statement2.CommonUnitResidueForFlatStep := by
   obtain ⟨hLNe7, hStAux, -⟩ := hSt
   have hOrdEqL : ∀ d, S.w d (algebraMap K F basePoint46) = L := fun d => by rw [dirValuation_const_eq_base, hk]
   obtain ⟨⟨s0, hs0Spec, -⟩, -⟩ := hF0
-  have hLocalSpec21 : ∀ d, ∃ sd, OcticBounds.IsAdmissibleBlock D (S.w d) (S.δ d) (OcticBounds.homogeneous_vanish_of_generic sd b) := fun d => by
+  have hLocalSpec21 : ∀ d, ∃ sd, OcticBounds.IsAdmissibleBlock D (S.w d) (S.δ d) (OcticBounds.swapPairsIf sd b) := fun d => by
     obtain ⟨⟨sd, hLocalSpec21, -⟩, -⟩ := hStable d
     exact ⟨sd, hLocalSpec21⟩
   have ex : ∀ w : Valuation F Γ, ∃ i j, (i = 0 ∨ i = 1) ∧ (j = 2 ∨ j = 3) ∧

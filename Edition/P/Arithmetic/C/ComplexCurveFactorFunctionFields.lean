@@ -537,7 +537,7 @@ theorem exists_chart_of_irreducible_factor {F : Type} [Field F] [NumberField F] 
     have h3 := (hF.inf.2.2 i).map (Polynomial.mapRingHom (algebraMap ℚ ℂ))
     rw [Polynomial.coe_mapRingHom] at h3
     have h4 := h3.of_isCoprime_of_dvd_left hdvd
-    convert h4 using 2 <;> simp [ratio_scalar_descends, topForm]
+    convert h4 using 2 <;> simp [fourLinearForms, topForm]
   · have hι : ∀ a b' c' : ℤ, ι Φ (linearForm7 ℂ a b' c') =
         (a : CurveFunctionField Φ) * 1 + b' * ι Φ (X 0) + c' * ι Φ (X 1) := by
       intro a b' c'
@@ -551,20 +551,20 @@ theorem exists_chart_of_irreducible_factor {F : Type} [Field F] [NumberField F] 
       by rw [aeval_coordinates_eq_image, (image_eq_zero_iff_dvd Φ Φ).2 dvd_rfl], ?_, fun i => ?_, fun i j hij => ?_⟩
     · have e : ∀ j, (∑ i, (c i j : CurveFunctionField Φ)) = 0 := fun j => by
         rw [← Int.cast_sum, hF.sum j, Int.cast_zero]
-      simp only [ratio_scalar_descends, Finset.sum_add_distrib, ← Finset.sum_mul, e, zero_mul, add_zero]
+      simp only [fourLinearForms, Finset.sum_add_distrib, ← Finset.sum_mul, e, zero_mul, add_zero]
     · refine hWitness _ _ _ fun h => hF.point.1.2.1 i ?_
       rw [hF.point.2.1 i]
-      simp only [ratio_scalar_descends, mul_one]
+      simp only [fourLinearForms, mul_one]
       rw [h, mul_zero]
     · have h4 := hWitness (c i 0 + c j 0) (c i 1 + c j 1) (c i 2 + c j 2) (fun h => by
         apply hF.point.1.2.2 i j hij
         rw [hF.point.2.1 i, hF.point.2.1 j]
-        simp only [ratio_scalar_descends]
+        simp only [fourLinearForms]
         push_cast at h
         linear_combination b * h)
       intro h5
       apply h4
-      simp only [ratio_scalar_descends] at h5
+      simp only [fourLinearForms] at h5
       push_cast
       linear_combination h5
 

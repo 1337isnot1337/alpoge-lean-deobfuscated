@@ -83,29 +83,29 @@ theorem exists_twist_perm_of_select (a : Fin 4 → F) (ζ : F) (q : Fin 3 × Boo
   rcases q with ⟨i, s⟩
   fin_cases i <;> cases s
   · exact ⟨![1, 1, 1, 1], ![0, 1, 2, 3], ![0, 1, 2, 3], by decide, fun i => by fin_cases i <;> simp,
-      by funext k; fin_cases k <;> simp [OcticBounds.selectedColumn, OcticBounds.homogeneous_vanish_of_generic, OcticBounds.reorderCoordinates, swapPairs3]⟩
+      by funext k; fin_cases k <;> simp [OcticBounds.selectedColumn, OcticBounds.swapPairsIf, OcticBounds.reorderCoordinates, swapPairs3]⟩
   · exact ⟨![1, 1, 1, 1], ![2, 3, 0, 1], ![2, 3, 0, 1], by decide, fun i => by fin_cases i <;> simp,
-      by funext k; fin_cases k <;> simp [OcticBounds.selectedColumn, OcticBounds.homogeneous_vanish_of_generic, OcticBounds.reorderCoordinates, swapPairs3]⟩
+      by funext k; fin_cases k <;> simp [OcticBounds.selectedColumn, OcticBounds.swapPairsIf, OcticBounds.reorderCoordinates, swapPairs3]⟩
   · exact ⟨![1, 1, 1, 1], ![0, 2, 1, 3], ![0, 2, 1, 3], by decide, fun i => by fin_cases i <;> simp,
-      by funext k; fin_cases k <;> simp [OcticBounds.selectedColumn, OcticBounds.homogeneous_vanish_of_generic, OcticBounds.reorderCoordinates, swapPairs3]⟩
+      by funext k; fin_cases k <;> simp [OcticBounds.selectedColumn, OcticBounds.swapPairsIf, OcticBounds.reorderCoordinates, swapPairs3]⟩
   · exact ⟨![1, 1, 1, 1], ![1, 3, 0, 2], ![2, 0, 3, 1], by decide, fun i => by fin_cases i <;> simp,
-      by funext k; fin_cases k <;> simp [OcticBounds.selectedColumn, OcticBounds.homogeneous_vanish_of_generic, OcticBounds.reorderCoordinates, swapPairs3]⟩
+      by funext k; fin_cases k <;> simp [OcticBounds.selectedColumn, OcticBounds.swapPairsIf, OcticBounds.reorderCoordinates, swapPairs3]⟩
   · exact ⟨![1, ζ, 1, ζ], ![0, 3, 2, 1], ![0, 3, 2, 1], by decide, fun i => by fin_cases i <;> simp,
-      by funext k; fin_cases k <;> simp [OcticBounds.selectedColumn, OcticBounds.homogeneous_vanish_of_generic, OcticBounds.reorderCoordinates, swapPairs3]⟩
+      by funext k; fin_cases k <;> simp [OcticBounds.selectedColumn, OcticBounds.swapPairsIf, OcticBounds.reorderCoordinates, swapPairs3]⟩
   · exact ⟨![1, ζ, 1, ζ], ![2, 1, 0, 3], ![2, 1, 0, 3], by decide, fun i => by fin_cases i <;> simp,
-      by funext k; fin_cases k <;> simp [OcticBounds.selectedColumn, OcticBounds.homogeneous_vanish_of_generic, OcticBounds.reorderCoordinates, swapPairs3]⟩
+      by funext k; fin_cases k <;> simp [OcticBounds.selectedColumn, OcticBounds.swapPairsIf, OcticBounds.reorderCoordinates, swapPairs3]⟩
 
 theorem maxValuation_ne_zero (w : Valuation F Γ) {c : Fin 4 → F} (hc : ∀ i, c i ≠ 0) : maxCoordValuation w c ≠ 0 :=
   ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 ((Valuation.ne_zero_iff w).2 (hc 0))) (coord_valuation_le_max w c 0))
 
 theorem ratio_ne_zero (w : Valuation F Γ) {c : Fin 4 → F} (s : OcticBounds.NondegenerateSolution D c) : normalizedBracketSup D w c ≠ 0 := by
   unfold normalizedBracketSup
-  refine div_ne_zero (ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 ((Valuation.ne_zero_iff w).2 (s.exists_nondegenerate_index 0 1 (by decide))))
+  refine div_ne_zero (ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 ((Valuation.ne_zero_iff w).2 (s.bracket_ne_zero 0 1 (by decide))))
     (Finset.le_sup (f := fun q : Fin 4 × Fin 4 => w (derivativeBracket D c q.1 q.2)) (Finset.mem_univ (0, 1))))) ?_
   exact pow_ne_zero 2 (maxValuation_ne_zero w s.ne)
 
 theorem dominance_ne_zero (w : Valuation F Γ) {c : Fin 4 → F} (s : OcticBounds.NondegenerateSolution D c) : OcticBounds.normalizedFirstMinor D w c ≠ 0 :=
-  div_ne_zero ((Valuation.ne_zero_iff w).2 (s.exists_nondegenerate_index 0 1 (by decide))) (pow_ne_zero 2 (maxValuation_ne_zero w s.ne))
+  div_ne_zero ((Valuation.ne_zero_iff w).2 (s.bracket_ne_zero 0 1 (by decide))) (pow_ne_zero 2 (maxValuation_ne_zero w s.ne))
 
 theorem exponential_decay_bound [CharZero F] (w : Valuation F Γ) (δ : F → F) {a : Fin 4 → F} {ζ : F} {X : Γ}
     (h2 : w 2 < 1) (hz : ζ ^ 8 = -1) (s : OcticBounds.NondegenerateSolution D a) (hO : OcticBounds.IsSelectionBound D w δ a ζ X) :

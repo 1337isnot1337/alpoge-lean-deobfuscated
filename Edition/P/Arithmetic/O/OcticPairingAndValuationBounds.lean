@@ -17,11 +17,11 @@ structure NondegenerateSolution (a : Fin 4 → F) : Prop where
   eq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8
   ne : ∀ i, a i ≠ 0
   off : a 0 ^ 8 ≠ a 1 ^ 8 ∧ a 0 ^ 8 ≠ a 2 ^ 8 ∧ a 0 ^ 8 + a 3 ^ 8 ≠ 0
-  exists_nondegenerate_index : ∀ i j, i ≠ j → derivativeBracket D a i j ≠ 0
+  bracket_ne_zero : ∀ i j, i ≠ j → derivativeBracket D a i j ≠ 0
 
 def reorderCoordinates (ζ : F) (i : Fin 3) (a : Fin 4 → F) : Fin 4 → F :=
   ![a, ![a 0, a 2, a 1, a 3], ![a 0, ζ * a 3, a 2, ζ * a 1]] i
-def homogeneous_vanish_of_generic (s : Bool) (a : Fin 4 → F) : Fin 4 → F := if s then swapPairs3 a else a
+def swapPairsIf (s : Bool) (a : Fin 4 → F) : Fin 4 → F := if s then swapPairs3 a else a
 def kleinFourPermute (k : Fin 4) (a : Fin 4 → F) : Fin 4 → F :=
   ![a, ![a 1, a 0, a 3, a 2], swapPairs3 a, ![a 3, a 2, a 1, a 0]] k
 def octicDifference (a : Fin 4 → F) : F := a 0 ^ 8 - a 1 ^ 8
@@ -52,12 +52,12 @@ def secondaryBound : Γ := if primaryBoundSquared D w δ a ≤ (w 2 * (firstPair
   else chartBoundSup D w δ a
 def pairNormalizedMinorBound : Γ := normalizedBracketSup D w a / pairMaxRatio w a
 def LocalConfiguration : Prop := normalizedOcticDifference w a < w 4 * pairMaxRatio w a ^ 8
-def AdmissiblePairBounds (X : Γ) : Prop := ∃ s, IsAdmissibleBlock D w δ (homogeneous_vanish_of_generic s a) ∧ primaryBoundSquared D w δ (homogeneous_vanish_of_generic s a) = X ^ 2 ∧
-  secondaryBound D w δ (homogeneous_vanish_of_generic s a) ≤ w 2 * X
+def AdmissiblePairBounds (X : Γ) : Prop := ∃ s, IsAdmissibleBlock D w δ (swapPairsIf s a) ∧ primaryBoundSquared D w δ (swapPairsIf s a) = X ^ 2 ∧
+  secondaryBound D w δ (swapPairsIf s a) ≤ w 2 * X
 def ValuationAdmissibility (X : Γ) : Prop := AdmissiblePairBounds D w δ a X ∧ (normalizedOcticDifference w a = pairMaxRatio w a ^ 8 ∨ w (weightedSymbol D δ a) = X)
 
 variable (ζ : F)
-def selectedColumn (q : Fin 3 × Bool) : Fin 4 → F := homogeneous_vanish_of_generic q.2 (reorderCoordinates ζ q.1 a)
+def selectedColumn (q : Fin 3 × Bool) : Fin 4 → F := swapPairsIf q.2 (reorderCoordinates ζ q.1 a)
 def selectedPrimaryBoundSquared : Γ := if h : ∃ q, IsAdmissibleBlock D w δ (selectedColumn a ζ q) then primaryBoundSquared D w δ (selectedColumn a ζ h.choose)
   else if h : ∃ q, firstPairMaxRatio w (selectedColumn a ζ q) < 1 then
     max (normalizedFirstMinor D w (selectedColumn a ζ h.choose) * normalizedBracketSup D w a) (normalizedCubicMinor D w δ (selectedColumn a ζ h.choose) 2 ^ 2) ^ 2
@@ -66,7 +66,7 @@ def selectedSecondaryBound : Γ := if h : ∃ q, IsAdmissibleBlock D w δ (selec
   else if h : ∃ q, firstPairMaxRatio w (selectedColumn a ζ q) < 1 then chartBoundSup D w δ (selectedColumn a ζ h.choose) else chartBoundSup D w δ a
 def IsSelectionBound (X : Γ) : Prop := (¬ ∃ q, IsAdmissibleBlock D w δ (selectedColumn a ζ q)) ∧ selectedPrimaryBoundSquared D w δ a ζ = X ^ 2 ∧ selectedSecondaryBound D w δ a ζ ≤ w 2 * X
 
-def base_proof : Set F := {g | ∃ i j, g = a i ∨ g = a i ^ 8 + a j ^ 8 ∨ g = a i ^ 8 - a j ^ 8 ∨ g = derivativeBracket D a i j}
+def octicBaseSet : Set F := {g | ∃ i j, g = a i ∨ g = a i ^ 8 + a j ^ 8 ∨ g = a i ^ 8 - a j ^ 8 ∨ g = derivativeBracket D a i j}
 def comparisonList : List F := 2 :: List.ofFn a ++ (List.finRange 4).flatMap (fun i => List.ofFn (derivativeBracket D a i)) ++
   (List.finRange 3).flatMap fun i => (List.finRange 4).flatMap fun k =>
     let b := kleinFourPermute k (reorderCoordinates ζ i a)

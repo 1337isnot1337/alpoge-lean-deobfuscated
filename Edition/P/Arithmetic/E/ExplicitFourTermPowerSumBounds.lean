@@ -64,7 +64,7 @@ theorem uniform_count_consequences_hold : HeightBoundStatement2 ackTwelveBound (
   have j := jump_iterate_properties (G := fun b => (b + 2) ^ (b + 2)) ⟨fun a b h =>
     (Nat.pow_le_pow_left (by omega) _).trans (Nat.pow_le_pow_right (by omega) (by omega)), fun _ => le_rfl⟩
   uniform_count_consequences_of_bounds _ _ _ _ _ (of_effective_form ack_twelve_bounds_bundle.2.2.1) (linear_discriminant_bound_of_corollary (linear_disc_poly_bound_of_abc explicit_height_conductor_bound)) j.1 j.2 height_invariant_under_embedding
-    ratio_place_height_bound bounded_frame_of_polynomial_relation frame_reduction split_frame_into_complex_charts (uniform_power_four_mass_gap2 sectionMassDefect integral_basis_criterion function_field_main_theorem) diophantine_conclusion_of_few_options
+    ratio_place_height_bound bounded_frame_of_polynomial_relation frame_reduction split_frame_into_complex_charts (approximation_dichotomy_of_curve_inputs four_polynomial_degree_bound_char_zero low_genus_model_exists function_field_main_theorem) diophantine_conclusion_of_few_options
     generic_relation_specialization frame_descends_to_number_field growth_parameters_map normalized_count_le_under_embedding frame_bound_of_auxiliary_relations frame_and_root_height_bounds
 
 theorem ackBound_three_eq : ackTwelveBound 3 = ack 12 8 := congrArg (ack 12) (rfl : 3 + 5 = 8)

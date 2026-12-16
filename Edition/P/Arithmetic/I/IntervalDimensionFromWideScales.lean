@@ -21,7 +21,7 @@ theorem intervalDimensionModel_of_wideScale : LocalApproximationFromComplex := b
     rw [norm_zero] at hκ
     nlinarith [norm_nonneg (2 * κ), sq_nonneg μ]
   have hD : D (a 1) ≠ 0 := by
-    have := hs.matched3.exists_nondegenerate_index 1 3 (by decide)
+    have := hs.matched3.bracket_ne_zero 1 3 (by decide)
     intro h; apply this
     rw [derivativeBracket, hs.one, Derivation.map_one_eq_zero, h]; ring
   have hA1Ne : a 1 ≠ 0 := hs.matched3.ne 1

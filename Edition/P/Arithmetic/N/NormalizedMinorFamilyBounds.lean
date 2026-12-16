@@ -62,7 +62,7 @@ theorem exists_neg_threshold_minor_families (C : Complex 2 K F D base pairing_ra
   have hNOne := n 1
   have hla : ι la ≠ 0 := (map_ne_zero _).2 hs.ne
   have hpi : ι π ≠ 0 := (map_ne_zero _).2 hπ
-  have hD : D (a 1) ≠ 0 := fun h => hs.matched3.exists_nondegenerate_index 1 3 (by decide) (by
+  have hD : D (a 1) ≠ 0 := fun h => hs.matched3.bracket_ne_zero 1 3 (by decide) (by
     rw [derivativeBracket, hs.one, h, Derivation.map_one_eq_zero]; ring)
   have hCoordLeMax : ∀ z i, (C.S z).projectedUnitValuation (a i) ≤ max 1 ((C.S z).projectedUnitValuation (a 1)) := fun z i => by
     have := adjusted_dim_nonpos C core hN 1 (n i) hD h1 ⟨hab i, hab 1⟩
@@ -73,7 +73,7 @@ theorem exists_neg_threshold_minor_families (C : Complex 2 K F D base pairing_ra
     by_cases hij : i = j
     · subst hij
       rw [show normalizedDigitCombo D a la i i = 0 by simp [normalizedDigitCombo, derivativeBracket]]; rw [Valuation.map_zero]; exact zero_le'
-    have p0 : normalizedDigitCombo D a la i j ≠ 0 := div_ne_zero (hs.matched3.exists_nondegenerate_index j i (Ne.symm hij)) hla
+    have p0 : normalizedDigitCombo D a la i j ≠ 0 := div_ne_zero (hs.matched3.bracket_ne_zero j i (Ne.symm hij)) hla
     have := adjusted_dim_nonpos C core hN 2 p0 hD h1 ⟨hpb i j, hab 1⟩
       (fun δ => ⟨(hT δ).2.2.2.2.1 i j, (hT δ).1, (hT δ).2.1⟩) (normalized_bracket_mem_degree_two hs i j)
       (fun x hx => dim_nonpos_of_le_one ((Valuation.ne_zero_iff _).2 p0) (by

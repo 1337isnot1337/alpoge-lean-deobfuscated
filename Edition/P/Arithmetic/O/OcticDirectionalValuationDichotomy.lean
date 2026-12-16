@@ -85,16 +85,16 @@ end
 section
 variable {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
 
-theorem orient_pairs_false (a : Fin 4 → F) : homogeneous_vanish_of_generic false a = a := rfl
-theorem orient_pairs_true (a : Fin 4 → F) : homogeneous_vanish_of_generic true a = swapPairs3 a := rfl
+theorem orient_pairs_false (a : Fin 4 → F) : swapPairsIf false a = a := rfl
+theorem orient_pairs_true (a : Fin 4 → F) : swapPairsIf true a = swapPairs3 a := rfl
 
-theorem coordinate_sup_orient_pairs (w : Valuation F Γ) (a : Fin 4 → F) (s : Bool) : maxCoordValuation w (homogeneous_vanish_of_generic s a) = maxCoordValuation w a := by
+theorem coordinate_sup_orient_pairs (w : Valuation F Γ) (a : Fin 4 → F) (s : Bool) : maxCoordValuation w (swapPairsIf s a) = maxCoordValuation w a := by
   cases s
   · rfl
   · exact coordinate_sup_swap_pairs w a
 
 theorem admissible_ratio_eq_min_pair_ratio (w : Valuation F Γ) (δ : F → F) (a : Fin 4 → F) (ha : ∀ i, a i ≠ 0) (s : Bool)
-    (hR : IsAdmissibleBlock D w δ (homogeneous_vanish_of_generic s a)) : firstPairMaxRatio w (homogeneous_vanish_of_generic s a) = pairMaxRatio w a := by
+    (hR : IsAdmissibleBlock D w δ (swapPairsIf s a)) : firstPairMaxRatio w (swapPairsIf s a) = pairMaxRatio w a := by
   have hN : 0 < maxCoordValuation w a := zero_lt_iff.mpr (coordinate_sup_ne_zero w a ha)
   have hM : maxCoordValuation w a = max (max (w (a 0)) (w (a 1))) (max (w (a 2)) (w (a 3))) := coordinate_sup_eq_max w a
   have hem : firstPairMaxRatio w a = max (w (a 0)) (w (a 1)) / maxCoordValuation w a := rfl
@@ -139,7 +139,7 @@ theorem unitB_eq_second_pair_difference (a : Fin 4 → F) (heq : a 0 ^ 8 + a 3 ^
   rw [octicDifference]; linear_combination heq
 
 theorem normalized_unitB_orient_pairs (w : Valuation F Γ) (a : Fin 4 → F) (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8)
-    (s : Bool) : normalizedOcticDifference w (homogeneous_vanish_of_generic s a) = normalizedOcticDifference w a := by
+    (s : Bool) : normalizedOcticDifference w (swapPairsIf s a) = normalizedOcticDifference w a := by
   cases s
   · rfl
   · rw [orient_pairs_true, normalizedOcticDifference, normalizedOcticDifference, coordinate_sup_swap_pairs, unitB_eq_second_pair_difference a heq]; rfl
@@ -188,7 +188,7 @@ theorem minor_sup_swap_pairs_le (w : Valuation F Γ) (a : Fin 4 → F) :
   exact Finset.le_sup (f := fun q : Fin 4 × Fin 4 => w (derivativeBracket D a q.1 q.2)) (Finset.mem_univ (_, _))
 
 theorem normalized_minor_sup_orient_pairs (w : Valuation F Γ) (a : Fin 4 → F) (s : Bool) :
-    normalizedBracketSup D w (homogeneous_vanish_of_generic s a) = normalizedBracketSup D w a := by
+    normalizedBracketSup D w (swapPairsIf s a) = normalizedBracketSup D w a := by
   cases s
   · rfl
   · rw [orient_pairs_true, normalizedBracketSup, normalizedBracketSup, coordinate_sup_swap_pairs]
@@ -198,7 +198,7 @@ theorem normalized_minor_sup_orient_pairs (w : Valuation F Γ) (a : Fin 4 → F)
     rwa [swap_pairs_swap_pairs3] at this
 
 theorem within_pair_minor_sup_orient_pairs (w : Valuation F Γ) (a : Fin 4 → F) (s : Bool) :
-    normalizedBracketPairMax D w (homogeneous_vanish_of_generic s a) = normalizedBracketPairMax D w a := by
+    normalizedBracketPairMax D w (swapPairsIf s a) = normalizedBracketPairMax D w a := by
   cases s
   · rfl
   · rw [orient_pairs_true, normalizedBracketPairMax, normalizedBracketPairMax, coordinate_sup_swap_pairs, max_comm]; rfl
@@ -226,7 +226,7 @@ theorem lambda_term_le_of_controlled (w : Valuation F Γ) (δ : F → F) (a : Fi
   have hN : 0 < maxCoordValuation w a := zero_lt_iff.mpr (coordinate_sup_ne_zero w a ha)
   obtain ⟨hZeroOneEq2, h23⟩ := pair_values_eq_of_controlled_approx w a ha hMatched17.eq hn
   have hem := admissible_ratio_eq_min_pair_ratio w δ a ha s hR
-  have hpos : octicPairingBoundTerm D w (homogeneous_vanish_of_generic s a) ≤ X ^ 2 := hz2 ▸ le_max_of_le_left (le_max_right _ _)
+  have hpos : octicPairingBoundTerm D w (swapPairsIf s a) ≤ X ^ 2 := hz2 ▸ le_max_of_le_left (le_max_right _ _)
   rw [octicPairingBoundTerm, hem, normalized_unitB_orient_pairs w a hMatched17.eq, normalized_minor_sup_orient_pairs] at hpos
   rw [max_eq_right hn.le] at hpos
   have hnA : maxCoordValuation w a = max (w (a 1)) (w (a 3)) := by rw [coordinate_sup_eq_max, hZeroOneEq2, h23, max_self, max_self]
@@ -498,7 +498,7 @@ theorem controlled_of_small_bound_unit_ratio (w : Valuation F Γ) (δ : F → F)
     (hz : AdmissiblePairBounds D w δ a X) (hDegreeEq26 : pairMaxRatio w a = 1) (hX : X < w 2 * normalizedBracketSup D w a ^ 2) : LocalConfiguration w a := by
   obtain ⟨s, hR, hz2, -⟩ := hz
   have hem := admissible_ratio_eq_min_pair_ratio w δ a hMatched17.ne s hR
-  have hpos : octicPairingBoundTerm D w (homogeneous_vanish_of_generic s a) ≤ X ^ 2 := hz2 ▸ le_max_of_le_left (le_max_right _ _)
+  have hpos : octicPairingBoundTerm D w (swapPairsIf s a) ≤ X ^ 2 := hz2 ▸ le_max_of_le_left (le_max_right _ _)
   rw [octicPairingBoundTerm, hem, hDegreeEq26, normalized_unitB_orient_pairs w a hMatched17.eq, normalized_minor_sup_orient_pairs, one_pow, one_pow, mul_one, one_mul] at hpos
   by_contra hn
   rw [LocalConfiguration, hDegreeEq26, one_pow, mul_one, not_lt] at hn

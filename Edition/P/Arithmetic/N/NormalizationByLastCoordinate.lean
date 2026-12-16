@@ -29,7 +29,7 @@ theorem matched_div_last {a : Fin 4 → F} (s : OcticBounds.NondegenerateSolutio
     · simp only [div_pow]; intro e; exact hOneLeI (by field_simp at e; linear_combination e)
     · simp only [div_pow]; intro e; exact hThreeLe (by field_simp at e; linear_combination e)
     · simp only [div_pow]; rw [← add_div]; exact div_ne_zero hOffRest (pow_ne_zero _ h3)
-  · rw [wronskPair_div_last a h3]; exact div_ne_zero (s.exists_nondegenerate_index i j hij) (pow_ne_zero _ h3)
+  · rw [wronskPair_div_last a h3]; exact div_ne_zero (s.bracket_ne_zero i j hij) (pow_ne_zero _ h3)
 
 theorem wronskPair_const_scale (a : Fin 4 → F) (z : K) (c : Fin 4 → K) (i j : Fin 4) :
     derivativeBracket D (fun k => algebraMap K F (c k) * a k) i j = algebraMap K F (c i * c j) * derivativeBracket D a i j := by

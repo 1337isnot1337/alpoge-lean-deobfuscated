@@ -27,7 +27,7 @@ def IsGlobalPrimaryBound : Prop := X ≠ 0 ∧ secondaryOrder X = 0 ∧ selected
 def Top : Prop := IsGlobalPrimaryBound S a ζ X ∧ selectedPrimaryBoundSquared D S.projectedUnitValuation S.δ0 a ζ = X ^ 2 ∧ selectedSecondaryBound D S.projectedUnitValuation S.δ0 a ζ ≤ S.projectedUnitValuation 2 * X ∧
   ∀ d, selectedSecondaryBound D (S.w d) (S.δ d) a ζ ≤ S.w d 2 * X
 def Flat : Prop := X ≠ 0 ∧ secondaryOrder X = 0 ∧ ValuationAdmissibility D S.projectedUnitValuation S.δ0 a X ∧ ∀ d, ValuationAdmissibility D (S.w d) (S.δ d) a X
-def normalizedField (L : Γ) : Prop := pairNormalizedMinorBound D S.projectedUnitValuation a = L ∧ (∀ d, pairNormalizedMinorBound D (S.w d) a = L) ∧
+def HasCommonMinorBoundAndLamApprox (L : Γ) : Prop := pairNormalizedMinorBound D S.projectedUnitValuation a = L ∧ (∀ d, pairNormalizedMinorBound D (S.w d) a = L) ∧
   (S.projectedUnitValuation (a 0) = S.projectedUnitValuation (a 1) → S.projectedUnitValuation (a 2) = S.projectedUnitValuation (a 3) →
     ∃ κ : K, S.projectedUnitValuation (lam D a - algebraMap K F κ) < S.projectedUnitValuation (algebraMap K F κ))
 def IsContractedDirection (d : S.Dir) : Prop := LocalConfiguration (S.w d) a ∧ secondaryOrder (firstPairMaxRatio (S.w d) a) < 0
@@ -60,8 +60,8 @@ def UniformTopDimension : Prop := ForAllDyadicData fun {_ _} _ _ _ {D} S a ζ X 
 def TopDominanceRigidity : Prop := ForAllDyadicData fun {_ _} _ _ _ {D} S a ζ X => IsGlobalPrimaryBound S a ζ X → S.projectedUnitValuation 2 * X < selectedSecondaryBound D S.projectedUnitValuation S.δ0 a ζ →
   (∀ d, selectedSecondaryBound D (S.w d) (S.δ d) a ζ ≤ selectedSecondaryBound D S.projectedUnitValuation S.δ0 a ζ) →
   ¬ HasNonconstantReduction S a ∧ ∀ d, selectedSecondaryBound D (S.w d) (S.δ d) a ζ = selectedSecondaryBound D S.projectedUnitValuation S.δ0 a ζ
-def BoundaryValuationNonneg : Prop := ForAllDyadicData fun {_ _} _ _ _ {D} S a ζ _ => ∀ d B, base_proof D a ⊆ B → S.HasStableIntegralSubalgebra B d →
-  0 ≤ secondaryOrder (selectedPrimaryBoundSquared D (S.w d) (S.δ d) a ζ) ∧ 0 ≤ secondaryOrder (selectedSecondaryBound D (S.w d) (S.δ d) a ζ) ∧ ∀ g ∈ base_proof D a, secondaryOrder (S.w d g) = 0
+def BoundaryValuationNonneg : Prop := ForAllDyadicData fun {_ _} _ _ _ {D} S a ζ _ => ∀ d B, octicBaseSet D a ⊆ B → S.HasStableIntegralSubalgebra B d →
+  0 ≤ secondaryOrder (selectedPrimaryBoundSquared D (S.w d) (S.δ d) a ζ) ∧ 0 ≤ secondaryOrder (selectedSecondaryBound D (S.w d) (S.δ d) a ζ) ∧ ∀ g ∈ octicBaseSet D a, secondaryOrder (S.w d g) = 0
 def BoxIntegrality : Prop := ForAllDyadicData fun {K _} _ _ _ {D} S a ζ _ => HasBalancedPairMaxima K a → ∀ d n, 0 ≤ n →
   S.hasCompatibleOrderValuation (pairing_radical_bound D (S.δ d) a ζ) n d → 0 ≤ secondaryOrder (selectedPrimaryBoundSquared D (S.w d) (S.δ d) a ζ) ∧ 0 ≤ secondaryOrder (selectedSecondaryBound D (S.w d) (S.δ d) a ζ) ∧
   0 ≤ secondaryOrder (normalizedBracketSup D (S.w d) a) ∧ ∀ q, secondaryOrder (firstPairMaxRatio (S.w d) (selectedColumn a ζ q)) = 0 ∧ 0 ≤ secondaryOrder (normalizedBracketPairMax D (S.w d) (selectedColumn a ζ q)) ∧
@@ -84,18 +84,18 @@ def NonFullDichotomy : Prop := ForAllDyadicData fun {_ _} _ _ _ {D} S a ζ X => 
   ((∀ d, selectedPrimaryBoundSquared D (S.w d) (S.δ d) a ζ = X ^ 2 → 0 ≤ secondaryOrder (pairMaxRatio (S.w d) (reorderCoordinates ζ i a) * normalizedBracketSup D (S.w d) a)) →
     ∀ d, selectedPrimaryBoundSquared D (S.w d) (S.δ d) a ζ = X ^ 2 ∧ secondaryOrder (pairMaxRatio (S.w d) (reorderCoordinates ζ i a) * normalizedBracketSup D (S.w d) a) = 0)
 def CrossPairApproximationBound : Prop := ForAllDyadicData fun {_ _} _ _ _ {D} S a _ X => Flat S a X →
-  (∀ d, pairNormalizedMinorBound D (S.w d) a ≤ pairNormalizedMinorBound D S.projectedUnitValuation a) → normalizedField S a (pairNormalizedMinorBound D S.projectedUnitValuation a)
-def FlatApproximationBounds : Prop := ForAllDyadicData fun {_ _} _ _ _ {D} S a _ X => ∀ L, Flat S a X → normalizedField S a L →
+  (∀ d, pairNormalizedMinorBound D (S.w d) a ≤ pairNormalizedMinorBound D S.projectedUnitValuation a) → HasCommonMinorBoundAndLamApprox S a (pairNormalizedMinorBound D S.projectedUnitValuation a)
+def FlatApproximationBounds : Prop := ForAllDyadicData fun {_ _} _ _ _ {D} S a _ X => ∀ L, Flat S a X → HasCommonMinorBoundAndLamApprox S a L →
   (LocalConfiguration S.projectedUnitValuation a → S.projectedUnitValuation (scaledLambdaSquare D a) < X ∨ ∀ d, S.w d (scaledLambdaSquare D a) = X) ∧
   (X < S.projectedUnitValuation 2 * L ^ 2 → pairMaxRatio S.projectedUnitValuation a = 1 → LocalConfiguration S.projectedUnitValuation a ∧ (HasNonconstantReduction S a → S.projectedUnitValuation (scaledLambdaSquare D a) < X ∧
     (∃ d, firstPairMaxRatio (S.w d) a < 1) ∧ ∃ d, firstPairMaxRatio (S.w d) (swapPairs3 a) < 1))
-def FlatNormalizationSwapInvariant : Prop := ForAllDyadicData fun S a _ X => ∀ L, Flat S a X → normalizedField S a L →
-  Flat S (swapPairs3 a) X ∧ normalizedField S (swapPairs3 a) L
-def ContractedFlatCase : Prop := ForAllDyadicData fun {_ _} _ _ _ {D} S a _ X => ∀ L d0, Flat S a X → normalizedField S a L → firstPairMaxRatio S.projectedUnitValuation a < 1 →
+def FlatNormalizationSwapInvariant : Prop := ForAllDyadicData fun S a _ X => ∀ L, Flat S a X → HasCommonMinorBoundAndLamApprox S a L →
+  Flat S (swapPairs3 a) X ∧ HasCommonMinorBoundAndLamApprox S (swapPairs3 a) L
+def ContractedFlatCase : Prop := ForAllDyadicData fun {_ _} _ _ _ {D} S a _ X => ∀ L d0, Flat S a X → HasCommonMinorBoundAndLamApprox S a L → firstPairMaxRatio S.projectedUnitValuation a < 1 →
   ¬ LocalConfiguration S.projectedUnitValuation a → LocalConfiguration (S.w d0) a → X = S.projectedUnitValuation 2 * firstPairMaxRatio S.projectedUnitValuation a ^ 4 * L ^ 2 ∧
   ((∃ d, IsContractedDirection S a d ∧ S.w d (scaledLambdaSquare D a) = X) ∨
     (∃ d d', d ≠ d' ∧ IsContractedDirection S a d ∧ IsContractedDirection S a d') ∧ ∀ d, secondaryOrder (normalizedOcticDifference (S.w d) a) = 0)
-def DirectionalValuationBounds : Prop := ForAllDyadicData fun {_ _} _ _ _ {D} S a _ X => ∀ L d1 d2, Flat S a X → normalizedField S a L →
+def DirectionalValuationBounds : Prop := ForAllDyadicData fun {_ _} _ _ _ {D} S a _ X => ∀ L d1 d2, Flat S a X → HasCommonMinorBoundAndLamApprox S a L →
   X < S.projectedUnitValuation 2 * L ^ 2 → pairMaxRatio S.projectedUnitValuation a = 1 → IsLogDerivativeCompatible S d1 → 0 < secondaryOrder (S.w d1 (a 1 / a 3)) →
   (∀ d, d ≠ d1 → d ≠ d2 → secondaryOrder (S.w d (a 1 / a 3)) = 0) → (∀ d, normalizedBracketPairMax D (S.w d) a ≤ normalizedBracketPairMax D S.projectedUnitValuation a) →
   normalizedOcticDifference S.projectedUnitValuation a ≤ S.projectedUnitValuation 16 ∧ (secondaryOrder (normalizedOcticDifference (S.w d1) a) ≤ 2 * secondaryOrder (S.w d1 (a 1 / a 3)) ∨
@@ -115,13 +115,13 @@ def ForallStepGraphs (P : ∀ {K F : Type} [Field K] [Field F] [Algebra K F] {D 
     (V → DirectionalValuationSystem 2 K F D) → (Fin 4 → F) → F → Prop) : Prop :=
   ∀ (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F] (D : Derivation K F F)
     (a : Fin 4 → F) (z : K) (B : Set F) (C : Complex 2 K F D B fun δ => pairing_radical_bound D δ a (algebraMap K F z)),
-    z ^ 8 = -1 → NondegenerateSolution D a → HasBalancedPairMaxima K a → base_proof D a ⊆ B → Core C → P C.S a (algebraMap K F z)
+    z ^ 8 = -1 → NondegenerateSolution D a → HasBalancedPairMaxima K a → octicBaseSet D a ⊆ B → Core C → P C.S a (algebraMap K F z)
 def CoreAttainsTopLevel : Prop := ForallStepGraphs fun {_ _} _ _ _ {D _} S a ζ => (∃ x, HasNonconstantReduction (S x) a) ∧ ∃ X, (∃ x, Top (S x) a ζ X) ∧
   ∀ x, selectedPrimaryBoundSquared D (S x).projectedUnitValuation (S x).δ0 a ζ = X ^ 2 → Top (S x) a ζ X
 def UniformGraphDichotomy : Prop := ForallStepGraphs fun {_ _} _ _ _ {D _} S a ζ => ∃ X, X ≠ 0 ∧
   ((∀ x d, IsSelectionBound D ((S x).w d) ((S x).δ d) a ζ X) ∨
-    ∃ i L, ∀ x, Flat (S x) (reorderCoordinates ζ i a) X ∧ normalizedField (S x) (reorderCoordinates ζ i a) L)
-def SubmoduleIterationData : Prop := ForallStepGraphs fun S a ζ => ∀ X i L, (∀ x, Flat (S x) (reorderCoordinates ζ i a) X ∧ normalizedField (S x) (reorderCoordinates ζ i a) L) →
+    ∃ i L, ∀ x, Flat (S x) (reorderCoordinates ζ i a) X ∧ HasCommonMinorBoundAndLamApprox (S x) (reorderCoordinates ζ i a) L)
+def FlatMinorScaleBound : Prop := ForallStepGraphs fun S a ζ => ∀ X i L, (∀ x, Flat (S x) (reorderCoordinates ζ i a) X ∧ HasCommonMinorBoundAndLamApprox (S x) (reorderCoordinates ζ i a) L) →
   ∀ x, (S x).projectedUnitValuation 2 * L ^ 2 ≤ X
 def OcticMinorNonvanishingAndPlaceRegularity : Prop := ∀ (K F : Type) [Field K] [CharZero K] [Field F] [Algebra K F] (D : Derivation K F F)
   (c : Fin 4 → K) (a : Fin 4 → F), RegularDerivationWithConstantKernel D → (∀ i, c i ≠ 0 ∧ a i ≠ 0) → ∑ i, algebraMap K F (c i) * a i ^ 8 = 0 →
@@ -136,8 +136,8 @@ def Hypotheses2 (P : Prop) : Prop := DyadicOcticApproximationBounds → Choice �
 def TopLevelReduction : Prop := SelectionNondegeneracy → UniformTopDimension → TopDominanceRigidity → BoundaryValuationNonneg → BoxIntegrality → EquivalentValuationsAgree → CoreAttainsTopLevel
 def SegmentOrFlatReduction : Prop := Choice → SelectionNondegeneracy → BoundaryValuationNonneg → BoxIntegrality → EquivalentValuationsAgree → CoreAttainsTopLevel → SegmentOutputsTransfer → FullTransfersToFlat →
   NonFullDichotomy → CrossPairApproximationBound → UniformGraphDichotomy
-def FlatLowerBoundReduction : Prop := Choice → BoundaryValuationNonneg → BoxIntegrality → EquivalentValuationsAgree → CoreAttainsTopLevel → FlatApproximationBounds → FlatNormalizationSwapInvariant → ContractedFlatCase → DirectionalValuationBounds → QuadrilateralBound → SubmoduleIterationData
-def SpecialPlaceExclusionReduction : Prop := OcticMinorNonvanishingAndPlaceRegularity → UniformGraphDichotomy → SubmoduleIterationData → SpecialPlaceSegmentExclusionAndFullBound → NoOcticSpecialPlace2
+def FlatLowerBoundReduction : Prop := Choice → BoundaryValuationNonneg → BoxIntegrality → EquivalentValuationsAgree → CoreAttainsTopLevel → FlatApproximationBounds → FlatNormalizationSwapInvariant → ContractedFlatCase → DirectionalValuationBounds → QuadrilateralBound → FlatMinorScaleBound
+def SpecialPlaceExclusionReduction : Prop := OcticMinorNonvanishingAndPlaceRegularity → UniformGraphDichotomy → FlatMinorScaleBound → SpecialPlaceSegmentExclusionAndFullBound → NoOcticSpecialPlace2
 def FinitenessReduction : Prop := DiagonalLowGenusModelReduction → PadicFlowAndCoreTransfer → FinitePrincipalDivisorSupport → OcticMinorNonvanishingAndPlaceRegularity → RationalFieldDerivationExists → NoOcticSpecialPlace2 → OddOcticFourTermFiniteness
 def TranslationGivesChoice : Prop := DyadicOcticApproximationBounds → Choice
 def TranslationGivesSelection : Prop := DyadicOcticApproximationBounds → Choice → SelectionNondegeneracy

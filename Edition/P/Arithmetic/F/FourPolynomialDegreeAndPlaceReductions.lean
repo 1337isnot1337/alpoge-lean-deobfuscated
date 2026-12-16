@@ -14,7 +14,7 @@ def FourPolynomialDegreeBound (k : Type) [Field k] : Prop := ∀ (u : Fin 4 → 
   (∃ i, (u i).natDegree = d) → (∀ i, (u i).natDegree = d ∨
     ((u i).natDegree < d ∧ (u i).natDegree + 7 ≤ d + r)) → m ≠ 0 →
   (∀ i π, Irreducible π → π ∣ u i → π ^ 7 ∣ u i * m) → 14 ≤ m.natDegree + r
-def Specialization3 : Prop := ∀ (k : Type) [Field k] [CharZero k], FourPolynomialDegreeBound k
+def CharZeroFourPolynomialDegreeBound : Prop := ∀ (k : Type) [Field k] [CharZero k], FourPolynomialDegreeBound k
 
 section
 variable {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F) (u : Fin 4 → F)
@@ -81,18 +81,18 @@ def AdmissibleValueEstimates : Prop := Val fun D u w δ q => (∀ k, ∃ (σ : P
 def AdmissibleValueDifferenceBound : Prop := ForallCorrectedSquareSteps fun {_ _} _ _ _ {D} u S q0 q => ∀ d (σ : Perm (Fin 4)) E E', σ 0 = 0 →
   IsAdmissibleAuxiliaryValue D S.projectedUnitValuation S.δ0 q0 u E → IsAdmissibleAuxiliaryValue D (S.w d) (S.δ d) (q d) (u ∘ σ) E' →
   nu2 S.projectedUnitValuation u (E - E') ≤ S.projectedUnitValuation 2 ^ 49 * pairingGrowth D S.projectedUnitValuation S.δ0 u
-def StrictPairingGapEstimates : Prop := Val fun D u w δ q => ActiveKeysBounded D w δ q u → pairValuationMax D w u < pairValuationSup D w u →
+def StrictPairingGapEstimates : Prop := Val fun D u w δ q => AuxiliaryValuesBelowRadius D w δ q u → pairValuationMax D w u < pairValuationSup D w u →
   pairValuationMax D w u < pairMaxRatio w u ^ 2 * pairValuationSup D w u ∧ (¬ LocalConfiguration D w u → pairMaxRatio w u < 1 ∧ pairingGrowth D w δ u = (pairMaxRatio w u * pairValuationSup D w u) ^ 14) ∧
   (LocalConfiguration D w u → pairingGrowth D w δ u = (pairMaxRatio w u * pairValuationSup D w u) ^ 6 * symbolOrMinorSize D w δ u ^ 8 ∧ symbolOrMinorSize D w δ u < pairMaxRatio w u * pairValuationSup D w u ∧
     (pairValuationSup D w u * pairValuationMax D w u) ^ 7 < pairingGrowth D w δ u ∧
     ((w (u 0 + u 1) / maxCoordValuation w u) ^ 7 * pairValuationSup D w u ^ 2 / pairMaxRatio w u ^ 5) ^ 7 < pairingGrowth D w δ u)
-def SubOfUnboundedActiveKeys : Prop := ForallCorrectedSquareSteps fun {_ _} _ _ _ {D} u S q0 _ => ¬ ActiveKeysBounded D S.projectedUnitValuation S.δ0 q0 u → Sub u S
-def SubFlatOfMaximalPairSum : Prop := ForallCorrectedSquareSteps fun {_ _} _ _ _ {D} u S q0 _ => ActiveKeysBounded D S.projectedUnitValuation S.δ0 q0 u → ¬ HasSubmaximalPairing D S.projectedUnitValuation u → ¬ AllPairSumsBelowMax S.projectedUnitValuation u →
+def SubOfUnboundedActiveKeys : Prop := ForallCorrectedSquareSteps fun {_ _} _ _ _ {D} u S q0 _ => ¬ AuxiliaryValuesBelowRadius D S.projectedUnitValuation S.δ0 q0 u → Sub u S
+def SubFlatOfMaximalPairSum : Prop := ForallCorrectedSquareSteps fun {_ _} _ _ _ {D} u S q0 _ => AuxiliaryValuesBelowRadius D S.projectedUnitValuation S.δ0 q0 u → ¬ HasSubmaximalPairing D S.projectedUnitValuation u → ¬ AllPairSumsBelowMax S.projectedUnitValuation u →
   Sub u S ∧ (Flat u S → (∀ d, ¬ HasSubmaximalPairing D (S.w d) u) ∧ (HasNonconstantReduction u S → ∀ d i j k l, i ≠ j → k ≠ l →
     S.w d (u i + u j) = S.w d (u k + u l)))
-def SubFlatOfSmallPairSums : Prop := ForallCorrectedSquareSteps fun {_ _} _ _ _ {D} u S q0 _ => ActiveKeysBounded D S.projectedUnitValuation S.δ0 q0 u → ¬ HasSubmaximalPairing D S.projectedUnitValuation u → AllPairSumsBelowMax S.projectedUnitValuation u →
+def SubFlatOfSmallPairSums : Prop := ForallCorrectedSquareSteps fun {_ _} _ _ _ {D} u S q0 _ => AuxiliaryValuesBelowRadius D S.projectedUnitValuation S.δ0 q0 u → ¬ HasSubmaximalPairing D S.projectedUnitValuation u → AllPairSumsBelowMax S.projectedUnitValuation u →
   Sub u S ∧ (Flat u S → ∀ d, ¬ HasSubmaximalPairing D (S.w d) u)
-def SubFlatOfStrictPairingGap : Prop := ForallCorrectedSquareSteps fun {K F} _ _ _ {D} u S q0 _ => ActiveKeysBounded D S.projectedUnitValuation S.δ0 q0 u → pairValuationMax D S.projectedUnitValuation u < pairValuationSup D S.projectedUnitValuation u →
+def SubFlatOfStrictPairingGap : Prop := ForallCorrectedSquareSteps fun {K F} _ _ _ {D} u S q0 _ => AuxiliaryValuesBelowRadius D S.projectedUnitValuation S.δ0 q0 u → pairValuationMax D S.projectedUnitValuation u < pairValuationSup D S.projectedUnitValuation u →
   Sub u S ∧ (Flat u S → S.projectedUnitValuation (u 0) = S.projectedUnitValuation (u 1) → S.projectedUnitValuation (u 0) < maxCoordValuation S.projectedUnitValuation u →
     (∀ c : K, ¬ S.projectedUnitValuation (u 0 / u 1 - algebraMap K F c) < 1) →
     ∀ d, secondaryOrder (S.w d (logDeriv2 D (u 1 / u 3) ^ 7 * ((u 0 + u 1) / u 3) ^ 2)) = 0)
@@ -145,7 +145,7 @@ def EmptyIndexExclusionAllHavePairing : Prop := ForallStepGraphs fun {_ _} _ _ _
 
 def LocalSymbolBounds : Prop := QuadraticCorrectionExistence ∧ QuadraticSymbolBounds ∧ WeightedSymbolSumBounds ∧ DirectionalTripleFormBound
 def Loc : Prop := LocalSymbolBounds ∧ RadiusProperties ∧ RadiusDimInvariant ∧ AdmissibleValueEstimates ∧ AdmissibleValueDifferenceBound ∧ StrictPairingGapEstimates
-def degreeBounded : Prop := Loc ∧ SubOfUnboundedActiveKeys ∧ SubFlatOfMaximalPairSum ∧ SubFlatOfSmallPairSums ∧ SubFlatOfStrictPairingGap ∧ SubForCorrectedSteps ∧ DirectionalOrderNonnegativity ∧ RadiusOrderLowerBound ∧ AuxiliaryOrderAndSevenDivisibility ∧ ComparisonSetRepresentations
+def LocalAndDirectionalHypotheses : Prop := Loc ∧ SubOfUnboundedActiveKeys ∧ SubFlatOfMaximalPairSum ∧ SubFlatOfSmallPairSums ∧ SubFlatOfStrictPairingGap ∧ SubForCorrectedSteps ∧ DirectionalOrderNonnegativity ∧ RadiusOrderLowerBound ∧ AuxiliaryOrderAndSevenDivisibility ∧ ComparisonSetRepresentations
 def WeightedBoundsFromQuadraticSymbol : Prop := QuadraticSymbolBounds → WeightedSymbolSumBounds
 def RadiusPropertiesReduction : Prop := LocalSymbolBounds → RadiusProperties
 def RadiusDimInvarianceReduction : Prop := LocalSymbolBounds → RadiusProperties → RadiusDimInvariant
@@ -153,8 +153,8 @@ def AdmissibleEstimatesReduction : Prop := LocalSymbolBounds → RadiusPropertie
 def DirectionalAgreementReduction : Prop := LocalSymbolBounds → RadiusProperties → AdmissibleValueEstimates → AdmissibleValueDifferenceBound
 def StrictPairingGapReduction : Prop := LocalSymbolBounds → RadiusProperties → StrictPairingGapEstimates
 def SubFromPairingCases : Prop := RadiusProperties → SubOfUnboundedActiveKeys → SubFlatOfMaximalPairSum → SubFlatOfSmallPairSums → SubFlatOfStrictPairingGap → SubForCorrectedSteps
-def PadicClosureReduction : Prop := RatFuncComplexExistence → RatFuncSquareBasisExistence → degreeBounded → FourPolynomialDegreeBound (PadicAlgCl 2)
-def PadicToCharZeroDegreeReduction : Prop := FourPolynomialDegreeBound (PadicAlgCl 2) → Specialization3
+def PadicClosureReduction : Prop := RatFuncComplexExistence → RatFuncSquareBasisExistence → LocalAndDirectionalHypotheses → FourPolynomialDegreeBound (PadicAlgCl 2)
+def PadicToCharZeroDegreeReduction : Prop := FourPolynomialDegreeBound (PadicAlgCl 2) → CharZeroFourPolynomialDegreeBound
 def FinalValuationReduction : Prop := UniformGraphDichotomy → ExistsNonconstantReductionWithActivePair → FullIndexGapExclusion → PairIndexGapExclusion → EmptyIndexExclusionSomeNoPairing → EmptyIndexExclusionAllHavePairing → ComparisonSetRepresentations → ExistsLargeAuxiliaryValue → NoAdmissibleOrderDivisibility ∧ NoOcticSpecialPlace
 def LocalToUnboundedKeysSub : Prop := Loc → SubOfUnboundedActiveKeys
 def LocalToMaximalPairSumCase : Prop := Loc → SubFlatOfMaximalPairSum
@@ -162,22 +162,22 @@ def LocalToSmallPairSumsCase : Prop := Loc → SubFlatOfSmallPairSums
 def LocalToStrictPairingGapCase : Prop := Loc → SubFlatOfStrictPairingGap
 def LocalToFlatIndexClassification : Prop := Loc → SymmetricFlatIndexClassification
 def LocalToSpecialPlaceLowerBound : Prop := Loc → ExistsLargeAuxiliaryValue
-def GraphDichotomyReduction : Prop := degreeBounded → UniformGraphDichotomy
-def ActivePairReduction : Prop := degreeBounded → SymmetricFlatIndexClassification → ExistsNonconstantReductionWithActivePair
-def FullIndexGapExclusionReduction : Prop := degreeBounded → FullIndexGapExclusion
-def PairIndexGapExclusionReduction : Prop := degreeBounded → PairIndexGapExclusion
-def SomeNoPairingExclusionReduction : Prop := degreeBounded → OddRamificationReciprocalBound → EmptyIndexExclusionSomeNoPairing
-def AllHavePairingExclusionReduction : Prop := degreeBounded → OddRamificationReciprocalBound → EmptyIndexExclusionAllHavePairing
+def GraphDichotomyReduction : Prop := LocalAndDirectionalHypotheses → UniformGraphDichotomy
+def ActivePairReduction : Prop := LocalAndDirectionalHypotheses → SymmetricFlatIndexClassification → ExistsNonconstantReductionWithActivePair
+def FullIndexGapExclusionReduction : Prop := LocalAndDirectionalHypotheses → FullIndexGapExclusion
+def PairIndexGapExclusionReduction : Prop := LocalAndDirectionalHypotheses → PairIndexGapExclusion
+def SomeNoPairingExclusionReduction : Prop := LocalAndDirectionalHypotheses → OddRamificationReciprocalBound → EmptyIndexExclusionSomeNoPairing
+def AllHavePairingExclusionReduction : Prop := LocalAndDirectionalHypotheses → OddRamificationReciprocalBound → EmptyIndexExclusionAllHavePairing
 
 theorem conclusions_of_reduction_steps (l : RatFuncComplexExistence) (a1 : RatFuncSquareBasisExistence) (a2 : QuadraticCorrectionExistence) (a3 : QuadraticSymbolBounds) (hMulLeftLe : WeightedBoundsFromQuadraticSymbol) (hHeightMul : DirectionalTripleFormBound) (valuation_second_log_deriv_diff_eq_one : RadiusPropertiesReduction)
     (hSwapFix : RadiusDimInvarianceReduction) (hSwap6 : AdmissibleEstimatesReduction) (hTripleErr : DirectionalAgreementReduction) (hFourthCond : StrictPairingGapReduction) (c1 : LocalToUnboundedKeysSub) (c2 : LocalToMaximalPairSumCase)
     (hFineThree : LocalToSmallPairSumsCase) (coeffThree : LocalToStrictPairingGapCase) (hDerivedBound5 : SubFromPairingCases) (d1 : DirectionalOrderNonnegativity) (d2 : RadiusOrderLowerBound) (d3 : AuxiliaryOrderAndSevenDivisibility)
     (hDegreeAux21 : ComparisonSetRepresentations) (e1 : PadicClosureReduction) (e2 : PadicToCharZeroDegreeReduction) (f1 : OddRamificationReciprocalBound) (f2 : LocalToFlatIndexClassification) (hBranch15 : LocalToSpecialPlaceLowerBound)
     (g1 : GraphDichotomyReduction) (g2 : ActivePairReduction) (reduce_last_normalized_ratio_eq_one : FullIndexGapExclusionReduction) (hWronskian4 : PairIndexGapExclusionReduction)
-    (hRationalDeriv : SomeNoPairingExclusionReduction) (hAllPairingReduction : AllHavePairingExclusionReduction) (hHeightResultsTransfer : FinalValuationReduction) : Specialization3 ∧ NoAdmissibleOrderDivisibility ∧ NoOcticSpecialPlace :=
+    (hRationalDeriv : SomeNoPairingExclusionReduction) (hAllPairingReduction : AllHavePairingExclusionReduction) (hHeightResultsTransfer : FinalValuationReduction) : CharZeroFourPolynomialDegreeBound ∧ NoAdmissibleOrderDivisibility ∧ NoOcticSpecialPlace :=
   have A : LocalSymbolBounds := ⟨a2, a3, hMulLeftLe a3, hHeightMul⟩
   have L : Loc := ⟨A, valuation_second_log_deriv_diff_eq_one A, hSwapFix A (valuation_second_log_deriv_diff_eq_one A), hSwap6 A (valuation_second_log_deriv_diff_eq_one A), hTripleErr A (valuation_second_log_deriv_diff_eq_one A) (hSwap6 A (valuation_second_log_deriv_diff_eq_one A)), hFourthCond A (valuation_second_log_deriv_diff_eq_one A)⟩
-  have G : degreeBounded := ⟨L, c1 L, c2 L, hFineThree L, coeffThree L, hDerivedBound5 (valuation_second_log_deriv_diff_eq_one A) (c1 L) (c2 L) (hFineThree L) (coeffThree L), d1, d2, d3, hDegreeAux21⟩
+  have G : LocalAndDirectionalHypotheses := ⟨L, c1 L, c2 L, hFineThree L, coeffThree L, hDerivedBound5 (valuation_second_log_deriv_diff_eq_one A) (c1 L) (c2 L) (hFineThree L) (coeffThree L), d1, d2, d3, hDegreeAux21⟩
   ⟨e2 (e1 l a1 G), hHeightResultsTransfer (g1 G) (g2 G (f2 L)) (reduce_last_normalized_ratio_eq_one G) (hWronskian4 G) (hRationalDeriv G f1) (hAllPairingReduction G f1) hDegreeAux21 (hBranch15 L)⟩
 
 end ArithmeticCore.DiophantineExamples

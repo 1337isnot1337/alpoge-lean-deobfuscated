@@ -93,17 +93,17 @@ theorem quartic_eval_zeta_expand {F : Type} [Field F] (a : Fin 4 → F) (ζ : F)
   rcases q with ⟨i, s⟩
   fin_cases i <;> cases s
   · exact ⟨![0, 1, 2, 3], ![0, 1, 2, 3], ![1, 1, 1, 1], fun i => by fin_cases i <;> rfl,
-      fun i => by fin_cases i <;> simp, fun i => by fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]⟩
+      fun i => by fin_cases i <;> simp, fun i => by fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates]⟩
   · exact ⟨![2, 3, 0, 1], ![2, 3, 0, 1], ![1, 1, 1, 1], fun i => by fin_cases i <;> rfl,
-      fun i => by fin_cases i <;> simp, fun i => by fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]⟩
+      fun i => by fin_cases i <;> simp, fun i => by fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]⟩
   · exact ⟨![0, 2, 1, 3], ![0, 2, 1, 3], ![1, 1, 1, 1], fun i => by fin_cases i <;> rfl,
-      fun i => by fin_cases i <;> simp, fun i => by fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]⟩
+      fun i => by fin_cases i <;> simp, fun i => by fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates]⟩
   · exact ⟨![1, 3, 0, 2], ![2, 0, 3, 1], ![1, 1, 1, 1], fun i => by fin_cases i <;> rfl,
-      fun i => by fin_cases i <;> simp, fun i => by fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]⟩
+      fun i => by fin_cases i <;> simp, fun i => by fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]⟩
   · exact ⟨![0, 3, 2, 1], ![0, 3, 2, 1], ![1, ζ, 1, ζ], fun i => by fin_cases i <;> rfl,
-      fun i => by fin_cases i <;> simp, fun i => by fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]⟩
+      fun i => by fin_cases i <;> simp, fun i => by fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates]⟩
   · exact ⟨![2, 1, 0, 3], ![2, 1, 0, 3], ![1, ζ, 1, ζ], fun i => by fin_cases i <;> rfl,
-      fun i => by fin_cases i <;> simp, fun i => by fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]⟩
+      fun i => by fin_cases i <;> simp, fun i => by fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]⟩
 
 theorem max_coord_valuation_selected_column {F : Type} [Field F] (w : Valuation F Γ) (a : Fin 4 → F) (ζ : F)
     (hζ : w ζ = 1) (q : Fin 3 × Bool) : maxCoordValuation w (selectedColumn a ζ q) = maxCoordValuation w a := by
@@ -832,7 +832,7 @@ theorem val_selected_column_eq_of_val_eq {F : Type} [Field F] (w : Valuation F �
   have hf : ∀ k, w (reorderCoordinates ζ i a k) = N := by
     intro k
     fin_cases i <;> fin_cases k <;> simp [reorderCoordinates, ha, hζ]
-  cases s <;> fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, swapPairs3, hf]
+  cases s <;> fin_cases k <;> simp [selectedColumn, swapPairsIf, swapPairs3, hf]
 
 theorem step_disc_bound (translationBound2 : DyadicOcticApproximationBounds) (choiceAxiom : Choice) (nondegeneracy4 : SelectionNondegeneracy) {K F : Type} [Field K] [IsAlgClosed K] [CharZero K]
     [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (X : Γ)
@@ -955,13 +955,13 @@ theorem val_bracket_div_sq_le_normalized_bracket_pair_max {K F : Type} [Field K]
     obtain ⟨i, s⟩ := q
     intro k
     fin_cases i <;> cases s <;> fin_cases k <;>
-      simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, map_mul, hz, ht]
+      simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, map_mul, hz, ht]
   unfold normalizedBracketPairMax
   rw [val_mul_const_eq v _ t hc, div_eq_mul_inv, div_eq_mul_inv]
   apply mul_le_mul_left
   obtain ⟨i, s⟩ := q
   fin_cases i <;> cases s <;>
-    simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, derivativeBracket, hD, Derivation.leibniz]
+    simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, derivativeBracket, hD, Derivation.leibniz]
   all_goals
     have e : a 2 * (algebraMap K F z * D (a 1)) - algebraMap K F z * a 1 * D (a 2) =
         -algebraMap K F z * (a 1 * D (a 2) - a 2 * D (a 1)) := by ring
@@ -1106,17 +1106,17 @@ theorem coeff_val_le_root {K F : Type} [Field K] [Field F] [Algebra K F] (D : De
   obtain ⟨i, s⟩ := q
   fin_cases i <;> cases s
   · exact coeff_val_lt_root D w a _ 1 ⟨![0, 1, 2, 3], ![0, 1, 2, 3], by decide, by decide⟩
-      hu1 hw1 (by intro k; fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3])
+      hu1 hw1 (by intro k; fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3])
   · exact coeff_val_lt_root D w a _ 1 ⟨![2, 3, 0, 1], ![2, 3, 0, 1], by decide, by decide⟩
-      hu1 hw1 (by intro k; fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3])
+      hu1 hw1 (by intro k; fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3])
   · exact coeff_val_lt_root D w a _ 1 ⟨![0, 2, 1, 3], ![0, 2, 1, 3], by decide, by decide⟩
-      hu1 hw1 (by intro k; fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3])
+      hu1 hw1 (by intro k; fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3])
   · exact coeff_val_lt_root D w a _ 1 ⟨![1, 3, 0, 2], ![2, 0, 3, 1], by decide, by decide⟩
-      hu1 hw1 (by intro k; fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3])
+      hu1 hw1 (by intro k; fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3])
   · exact coeff_val_lt_root D w a _ _ ⟨![0, 3, 2, 1], ![0, 3, 2, 1], by decide, by decide⟩
-      hDConst2 hwz (by intro k; fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3])
+      hDConst2 hwz (by intro k; fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3])
   · exact coeff_val_lt_root D w a _ _ ⟨![2, 1, 0, 3], ![2, 1, 0, 3], by decide, by decide⟩
-      hDConst2 hwz (by intro k; fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3])
+      hDConst2 hwz (by intro k; fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3])
 
 theorem step_root_bound (translationBound2 : DyadicOcticApproximationBounds) (choiceAxiom : Choice) (nondegeneracy4 : SelectionNondegeneracy) {K F : Type} [Field K] [IsAlgClosed K] [CharZero K]
     [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (X : Γ)
@@ -1223,7 +1223,7 @@ theorem deriv_eval_val_le {K F : Type} [Field K] [Field F] [Algebra K F]
   obtain ⟨hValNeZero18, g1, g2, reduce_last_normalized_ratio_eq_one⟩ := deriv_eval_val_lt D δ a
   rcases hi with rfl | rfl <;> cases s <;> rcases hk with rfl | rfl | rfl | rfl <;>
     simp only [h0, h1, h2, h3] <;>
-    simp only [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, Matrix.cons_val_zero, Matrix.cons_val_one,
+    simp only [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
       Bool.false_eq_true, ite_false, ite_true] <;>
     first
@@ -1665,7 +1665,7 @@ theorem step_newton_bound (translationBound2 : DyadicOcticApproximationBounds) (
     intro h0
     have h := hComboBound 0 1
     rw [h0, zero_mul] at h
-    exact hs.exists_nondegenerate_index 0 1 (by decide) (by simpa using le_antisymm h zero_le)
+    exact hs.bracket_ne_zero 0 1 (by decide) (by simpa using le_antisymm h zero_le)
   set E := normalizedBracketSup D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 3 with hSupEq11
   have hE : E ≠ 0 := mul_ne_zero hep (pow_ne_zero 3 hN)
   have hEPos14 : 0 < E := zero_lt_iff.mpr hE
@@ -1683,7 +1683,7 @@ theorem step_newton_bound (translationBound2 : DyadicOcticApproximationBounds) (
     exact h1
   have hCoordDiffLt : ∀ k, S.projectedUnitValuation (scaledDeletedRowMinor D S.δ0 a k - scaledDeletedRowMinor D S.δ0 a 0) < E := by
     intro k
-    simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates] using hM (0, false) (by decide) k
+    simpa [selectedColumn, swapPairsIf, reorderCoordinates] using hM (0, false) (by decide) k
   have hZNearOne : S.projectedUnitValuation (algebraMap K F z - 1) < 1 := val_two_sq_bound S.projectedUnitValuation h2 hz' hζ1
   have hFourDeltaNearOne : S.projectedUnitValuation (4 * S.δ0 (algebraMap K F z) - 1) < 1 :=
     height_coeff_val_bound translationBound2 (K := K) S.projectedUnitValuation S.δ0 h2 S.generatorPencil2 hTwoSmall2 _ hz' hζ1 hZNearOne
@@ -1809,11 +1809,11 @@ theorem step_newton_bound (translationBound2 : DyadicOcticApproximationBounds) (
   intro s k
   cases s
   · have hc : selectedColumn a (algebraMap K F z) (2, false) = reorderCoordinates (algebraMap K F z) 2 a := by
-      simp [selectedColumn, homogeneous_vanish_of_generic]
+      simp [selectedColumn, swapPairsIf]
     rw [hc]
     exact hDiffEq17 k
   · have hc : selectedColumn a (algebraMap K F z) (2, true) = swapPairs3 (reorderCoordinates (algebraMap K F z) 2 a) := by
-      simp [selectedColumn, homogeneous_vanish_of_generic]
+      simp [selectedColumn, swapPairsIf]
     rw [hc, scaled_deleted_row_minor_swap_pairs]
     exact hDiffEq17 (k + 2)
 
@@ -2231,9 +2231,9 @@ theorem step_singular_bound (translationBound2 : DyadicOcticApproximationBounds)
       exact Valuation.map_sub_lt _ hN hAC
     rw [map_pow] at h1
     exact lt_of_not_ge fun h => absurd h1 (not_lt.mpr (pow_le_pow_left' h 2))
-  have hc0 : selectedColumn a ζ (0, false) = a := by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]
-  have hc1 : selectedColumn a ζ (1, false) = ![a 0, a 2, a 1, a 3] := by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]
-  have hSelectEq2 : selectedColumn a ζ (2, false) = ![a 0, ζ * a 3, a 2, ζ * a 1] := by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]
+  have hc0 : selectedColumn a ζ (0, false) = a := by simp [selectedColumn, swapPairsIf, reorderCoordinates]
+  have hc1 : selectedColumn a ζ (1, false) = ![a 0, a 2, a 1, a 3] := by simp [selectedColumn, swapPairsIf, reorderCoordinates]
+  have hSelectEq2 : selectedColumn a ζ (2, false) = ![a 0, ζ * a 3, a 2, ζ * a 1] := by simp [selectedColumn, swapPairsIf, reorderCoordinates]
   refine ⟨le_antisymm (hle 1 3) (not_lt.mp fun hA => ?_),
     le_antisymm (hle 2 3) (not_lt.mp fun hC => ?_),
     le_antisymm (hle 1 2) (not_lt.mp fun hAC => ?_)⟩
@@ -2539,14 +2539,14 @@ theorem ext_poly_eval_zero {K F : Type} [Field K] [Field F] [Algebra K F]
     (ht : ∀ i, v (a i) = t) (q : Fin 3 × Bool) (k : Fin 4) :
     v (selectedColumn a (algebraMap K F z) q k) = t := by
   obtain ⟨i, s⟩ := q
-  fin_cases i <;> cases s <;> fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, map_mul, hz, ht]
+  fin_cases i <;> cases s <;> fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, map_mul, hz, ht]
 
 theorem quartic_eval_zeta_eq {F : Type} [Field F] (a : Fin 4 → F) (ζ : F)
     (q : Fin 3 × Bool) (hq : q.1 ≠ 2) (k : Fin 4) : ∃ j, selectedColumn a ζ q k = a j := by
   obtain ⟨i, s⟩ := q
   fin_cases i
-  · cases s <;> fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]
-  · cases s <;> fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]
+  · cases s <;> fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]
+  · cases s <;> fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]
   · exact absurd rfl hq
 
 theorem ext_root_val_unique {K F : Type} [Field K] [Field F] [Algebra K F]
@@ -2575,13 +2575,13 @@ theorem ext_root_val_unique {K F : Type} [Field K] [Field F] [Algebra K F]
   · left
     refine ⟨by rw [e]; simpa using hCoeffVal3, ?_⟩
     cases s
-    · left; simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, derivativeBracket]
-    · right; simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, derivativeBracket]; ring
+    · left; simp [selectedColumn, swapPairsIf, reorderCoordinates, derivativeBracket]
+    · right; simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, derivativeBracket]; ring
   · right
     refine ⟨by rw [e]; simpa using hCoeffVal3, ?_⟩
     cases s
-    · left; simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, derivativeBracket]
-    · right; simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, derivativeBracket]; ring
+    · left; simp [selectedColumn, swapPairsIf, reorderCoordinates, derivativeBracket]
+    · right; simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, derivativeBracket]; ring
   · exact absurd rfl hq
 
 theorem lambda_coeff_identity {F : Type} [Field F] (la m m0 a0 c1 c2 thirdCoeff : F) (ha0 : a0 ≠ 0)
@@ -3158,7 +3158,7 @@ theorem step_deriv_bound (translationBound2 : DyadicOcticApproximationBounds) (c
   have htop := dir_val_eq_max_coord_valuation_of_projected_sub_lt S a hO d
   have hSelectVal : ∀ i, S.w d (selectedColumn a (algebraMap K F z) (2, s) i) = maxCoordValuation (S.w d) a := by
     intro i
-    fin_cases i <;> cases s <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, map_mul, hζ1, htop]
+    fin_cases i <;> cases s <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, map_mul, hζ1, htop]
   have hnc : maxCoordValuation (S.w d) (selectedColumn a (algebraMap K F z) (2, s)) = maxCoordValuation (S.w d) a :=
     val_mul_const_eq _ _ _ hSelectVal
   have hDA := coeff_val_le_root D (S.w d) a z hζ1 (2, s)
@@ -3179,12 +3179,12 @@ theorem step_deriv_bound (translationBound2 : DyadicOcticApproximationBounds) (c
     have hNeThree := hs.ne 3
     cases s
     · have e : lam D (selectedColumn a (algebraMap K F z) (2, false)) = derivativeBracket D a 1 3 / (a 1 * a 3) := by
-        simp only [lam, selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, derivativeBracket]
+        simp only [lam, selectedColumn, swapPairsIf, reorderCoordinates, derivativeBracket]
         simp [Derivation.leibniz, hD]
         field_simp
       rw [e]
     · have e : lam D (selectedColumn a (algebraMap K F z) (2, true)) = -(derivativeBracket D a 1 3 / (a 1 * a 3)) := by
-        simp only [lam, selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, derivativeBracket]
+        simp only [lam, selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, derivativeBracket]
         simp [Derivation.leibniz, hD]
         field_simp
         ring
@@ -3270,10 +3270,10 @@ theorem step_sum_bound (translationBound2 : DyadicOcticApproximationBounds) (cho
   set g := derivativeBracket D a 1 3 / (a 1 * a 3) with hg
   have hSelectVal : ∀ i, S.projectedUnitValuation (c i) = maxCoordValuation S.projectedUnitValuation a := by
     intro i
-    cases s <;> fin_cases i <;> simp [hc, selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, map_mul, hu0, hEqualVal]
+    cases s <;> fin_cases i <;> simp [hc, selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, map_mul, hu0, hEqualVal]
   have hnz : maxCoordValuation S.projectedUnitValuation a ≠ 0 := by rw [← hEqualVal 0]; simpa using hs.ne 0
   have hg0 : g ≠ 0 :=
-    div_ne_zero (hs.exists_nondegenerate_index 1 3 (by decide)) (mul_ne_zero (hs.ne 1) (hs.ne 3))
+    div_ne_zero (hs.bracket_ne_zero 1 3 (by decide)) (mul_ne_zero (hs.ne 1) (hs.ne 3))
   have hGVal2 : normalizedBracketSup D S.projectedUnitValuation a ≠ 0 := by rw [← hF.1]; simpa using hg0
   have hComboBound : ∀ j k, S.projectedUnitValuation (derivativeBracket D c j k) ≤ normalizedBracketSup D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 2 := by
     intro j k
@@ -3925,7 +3925,7 @@ theorem ext_poly_eval_val {K F : Type} [Field K] [Field F] [Algebra K F]
   intro i j hij hi hj
   obtain ⟨h0, hd⟩ := h i j hij hi hj
   have hNonzero : derivativeBracket D a i j / (a i * a j) ≠ 0 :=
-    div_ne_zero (hs.exists_nondegenerate_index i j hij) (mul_ne_zero (hs.ne i) (hs.ne j))
+    div_ne_zero (hs.bracket_ne_zero i j hij) (mul_ne_zero (hs.ne i) (hs.ne j))
   obtain ⟨κ, hκ, hKappaPow⟩ := charP_poly_sep S _ hNonzero (fun d => by rw [h0]; exact hd d)
   exact ⟨κ, hκ.trans h0, h0 ▸ hKappaPow⟩
 
@@ -3977,22 +3977,22 @@ theorem step_zeta_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
     rw [hq q, max_coord_valuation_eq_max_max2 S.projectedUnitValuation a, max_coord_valuation_eq_max_max2 S.projectedUnitValuation (selectedColumn a ζ q)]
     rcases q with ⟨i, s⟩
     simp only [max_le_iff]
-    fin_cases i <;> cases s <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hu, le_max_iff]
+    fin_cases i <;> cases s <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, hu, le_max_iff]
   have hle : ∀ i j, max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) ≤ maxCoordValuation S.projectedUnitValuation a := fun i j =>
     max_le (Finset.le_sup (f := fun i => S.projectedUnitValuation (a i)) (Finset.mem_univ i))
       (Finset.le_sup (f := fun i => S.projectedUnitValuation (a i)) (Finset.mem_univ j))
   have hMaxLeFirstPair : maxCoordValuation S.projectedUnitValuation a ≤ max (S.projectedUnitValuation (a 0)) (S.projectedUnitValuation (a 1)) := by
-    simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hu] using key (0, false)
+    simpa [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, hu] using key (0, false)
   have hMaxLeLastPair : maxCoordValuation S.projectedUnitValuation a ≤ max (S.projectedUnitValuation (a 2)) (S.projectedUnitValuation (a 3)) := by
-    simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hu] using key (0, true)
+    simpa [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, hu] using key (0, true)
   have hMaxLeFirstThird : maxCoordValuation S.projectedUnitValuation a ≤ max (S.projectedUnitValuation (a 0)) (S.projectedUnitValuation (a 2)) := by
-    simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hu] using key (1, false)
+    simpa [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, hu] using key (1, false)
   have hNormMaxOneThree : maxCoordValuation S.projectedUnitValuation a ≤ max (S.projectedUnitValuation (a 1)) (S.projectedUnitValuation (a 3)) := by
-    simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hu] using key (1, true)
+    simpa [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, hu] using key (1, true)
   have hNormMaxZeroThree : maxCoordValuation S.projectedUnitValuation a ≤ max (S.projectedUnitValuation (a 0)) (S.projectedUnitValuation (a 3)) := by
-    simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hu] using key (2, false)
+    simpa [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, hu] using key (2, false)
   have hNormMaxTwoOne : maxCoordValuation S.projectedUnitValuation a ≤ max (S.projectedUnitValuation (a 2)) (S.projectedUnitValuation (a 1)) := by
-    simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hu] using key (2, true)
+    simpa [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, hu] using key (2, true)
   have hX : X = normalizedBracketSup D S.projectedUnitValuation a ^ 2 :=
     (pow_left_inj₀ zero_le zero_le two_ne_zero).mp (by rw [hB, ← pow_mul])
   have hxi : selectedPrimaryBoundSquared D S.projectedUnitValuation S.δ0 a ζ = max (normalizedBracketSup D S.projectedUnitValuation a) (normalizedCubicMinorSup D S.projectedUnitValuation S.δ0 a) ^ 4 := by
@@ -4339,7 +4339,7 @@ theorem step_sq_bound (translationBound2 : DyadicOcticApproximationBounds) (choi
     intro h0
     have h1 := hComboBound 0 1
     rw [h0, zero_mul, le_zero_iff, Valuation.zero_iff] at h1
-    exact hs.exists_nondegenerate_index 0 1 (by decide) h1
+    exact hs.bracket_ne_zero 0 1 (by decide) h1
   have hmi : ∀ j, S.projectedUnitValuation (scaledDeletedRowMinor D S.δ0 a j) ≤ normalizedBracketSup D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 3 := fun j => by
     have h1 : normalizedCubicMinor D S.projectedUnitValuation S.δ0 a j ≤ normalizedBracketSup D S.projectedUnitValuation a :=
       le_trans (Finset.le_sup (f := normalizedCubicMinor D S.projectedUnitValuation S.δ0 a) (Finset.mem_univ j)) hjm
@@ -4638,7 +4638,7 @@ theorem step_two_adic_bound (translationBound2 : DyadicOcticApproximationBounds)
     intro h0
     have hComboFirstLe := hle 0 1
     rw [h0, Valuation.map_zero] at hComboFirstLe
-    exact hs.exists_nondegenerate_index 0 1 (by decide) ((Valuation.zero_iff _).1 (le_antisymm hComboFirstLe zero_le))
+    exact hs.bracket_ne_zero 0 1 (by decide) ((Valuation.zero_iff _).1 (le_antisymm hComboFirstLe zero_le))
   have hwb : ∀ i, S.projectedUnitValuation (kleinFourPermute k a i) = maxCoordValuation S.projectedUnitValuation a := fun i => by
     obtain ⟨j, hj⟩ := hPermIdx k i
     rw [hj, hBound158]
@@ -4999,7 +4999,7 @@ theorem step_scaled_bound (translationBound2 : DyadicOcticApproximationBounds) (
     exact Finset.le_sup (f := fun q : Fin 4 × Fin 4 => S.projectedUnitValuation (derivativeBracket D a q.1 q.2))
       (Finset.mem_univ (i, j))
   have hEPos14 : 0 < E := by
-    have hComboFirstLe : S.projectedUnitValuation (derivativeBracket D a 0 1) ≠ 0 := by simpa using hs.exists_nondegenerate_index 0 1 (by decide)
+    have hComboFirstLe : S.projectedUnitValuation (derivativeBracket D a 0 1) ≠ 0 := by simpa using hs.bracket_ne_zero 0 1 (by decide)
     refine zero_lt_iff.mpr fun hE => hComboFirstLe (le_antisymm ?_ zero_le')
     simpa [hE] using hComboBound 0 1
   have hmi : ∀ k, S.projectedUnitValuation (scaledDeletedRowMinor D S.δ0 a k) ≤ E * N ^ 3 := by
@@ -5424,7 +5424,7 @@ theorem step_poly_root_bound (translationBound2 : DyadicOcticApproximationBounds
     intro h0
     have h := hComboBound 0 1
     rw [h0, zero_mul] at h
-    exact hs.exists_nondegenerate_index 0 1 (by decide) ((Valuation.zero_iff w).1 (le_antisymm h zero_le'))
+    exact hs.bracket_ne_zero 0 1 (by decide) ((Valuation.zero_iff w).1 (le_antisymm h zero_le'))
   have hT : E * N ^ 3 ≠ 0 := mul_ne_zero hE (pow_ne_zero 3 hN)
   have hPowRewrite : E * N ^ 3 = N * (E * N ^ 2) := by rw [mul_left_comm, ← pow_succ']
   have hFourLeOne : w (a 1 ^ 4 - a 2 ^ 4) ≤ N ^ 4 :=
@@ -5771,7 +5771,7 @@ theorem step_two_pow_bound (translationBound2 : DyadicOcticApproximationBounds) 
     intro h0
     have hComboFirstLe := hComboBound 0 1
     rw [h0, zero_mul] at hComboFirstLe
-    exact hs.exists_nondegenerate_index 0 1 (by decide) ((Valuation.zero_iff _).mp (le_antisymm hComboFirstLe zero_le'))
+    exact hs.bracket_ne_zero 0 1 (by decide) ((Valuation.zero_iff _).mp (le_antisymm hComboFirstLe zero_le'))
   have h4 : ∀ i, S.projectedUnitValuation (a i ^ 4) = N ^ 4 := fun i => by rw [map_pow, hBound158]
   have hMulLe33 : ∀ i, S.projectedUnitValuation (a i ^ 8) = N ^ 8 := fun i => by rw [map_pow, hBound158]
   have hm : ∀ i j, S.projectedUnitValuation (a i ^ 4 * a j ^ 4) = N ^ 8 := fun i j => by
@@ -6293,7 +6293,7 @@ theorem step_max_bound (translationBound2 : DyadicOcticApproximationBounds) (cho
     exact Finset.le_sup (f := fun q : Fin 4 × Fin 4 => S.projectedUnitValuation (derivativeBracket D a q.1 q.2))
       (Finset.mem_univ (i, j))
   have hDeltaQuotLt : 0 < normalizedBracketSup D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 2 :=
-    lt_of_lt_of_le (hpos _ (hs.exists_nondegenerate_index 0 1 (by decide))) (hComboBound 0 1)
+    lt_of_lt_of_le (hpos _ (hs.bracket_ne_zero 0 1 (by decide))) (hComboBound 0 1)
   have hep : 0 < normalizedBracketSup D S.projectedUnitValuation a := zero_lt_iff.mpr fun h => by
     rw [h, zero_mul] at hDeltaQuotLt
     exact lt_irrefl _ hDeltaQuotLt
@@ -6688,17 +6688,17 @@ theorem ext_prod_val_le {K F : Type} [Field K] [Field F] [Algebra K F] (a : Fin 
       ∀ i, selectedColumn a (algebraMap K F z) q i = algebraMap K F (c i) * a (σ i) := by
   obtain ⟨k, s⟩ := q
   fin_cases k <;> cases s
-  · exact ⟨1, fun _ => 1, fun _ => Or.inl rfl, fun i => by fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]⟩
+  · exact ⟨1, fun _ => 1, fun _ => Or.inl rfl, fun i => by fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates]⟩
   · exact ⟨⟨![2, 3, 0, 1], ![2, 3, 0, 1], by decide, by decide⟩, fun _ => 1, fun _ => Or.inl rfl,
-      fun i => by fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]⟩
+      fun i => by fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]⟩
   · exact ⟨Equiv.swap 1 2, fun _ => 1, fun _ => Or.inl rfl,
-      fun i => by fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, Equiv.swap_apply_of_ne_of_ne]⟩
+      fun i => by fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, Equiv.swap_apply_of_ne_of_ne]⟩
   · exact ⟨⟨![1, 3, 0, 2], ![2, 0, 3, 1], by decide, by decide⟩, fun _ => 1, fun _ => Or.inl rfl,
-      fun i => by fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]⟩
+      fun i => by fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]⟩
   · exact ⟨⟨![0, 3, 2, 1], ![0, 3, 2, 1], by decide, by decide⟩, ![1, z, 1, z],
-      fun i => by fin_cases i <;> simp, fun i => by fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]⟩
+      fun i => by fin_cases i <;> simp, fun i => by fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates]⟩
   · exact ⟨⟨![2, 1, 0, 3], ![2, 1, 0, 3], by decide, by decide⟩, ![1, z, 1, z],
-      fun i => by fin_cases i <;> simp, fun i => by fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]⟩
+      fun i => by fin_cases i <;> simp, fun i => by fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]⟩
 
 theorem ext_prod_val_lt {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (w : Valuation F Γ) (a : Fin 4 → F) (z : K) (hz : z ^ 8 = -1)
@@ -7060,7 +7060,7 @@ theorem step_mul_bound (translationBound2 : DyadicOcticApproximationBounds) (cho
   obtain ⟨k, hk⟩ := val_a_sub_b_le (S.w d) a
   have hFinCases2 : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 := by fin_cases k <;> simp
   cases s
-  · have hb : selectedColumn a (algebraMap K F z) (0, false) = a := by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]
+  · have hb : selectedColumn a (algebraMap K F z) (0, false) = a := by simp [selectedColumn, swapPairsIf, reorderCoordinates]
     rw [hb] at hem hpos hValEq78 hFactorEq22
     have hx : S.w d (a 0) < maxCoordValuation (S.w d) a := (le_max_left _ _).trans_lt hem
     have hy : S.w d (a 1) < maxCoordValuation (S.w d) a := (le_max_right _ _).trans_lt hem
@@ -7091,7 +7091,7 @@ theorem step_mul_bound (translationBound2 : DyadicOcticApproximationBounds) (cho
       (ne_of_gt (lt_of_lt_of_le (zero_lt_iff.mpr (hw0 0)) (le_max_left _ _)))
       (by rw [← hcd, h2]) (hs.ne c) (hs.ne 2) hL hR hR' hP0
       (by rw [← hcd]; exact ext_mul_val_ne S a hMaxNeZero3                  h1.1 c d) hpos
-  · have hb : selectedColumn a (algebraMap K F z) (0, true) = swapPairs3 a := by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]
+  · have hb : selectedColumn a (algebraMap K F z) (0, true) = swapPairs3 a := by simp [selectedColumn, swapPairsIf, reorderCoordinates]
     have hBaseLe14 : swapPairs3 a 0 = a 2 := rfl
     have hb1 : swapPairs3 a 1 = a 3 := rfl
     rw [hb] at hem hpos hValEq78 hFactorEq22
@@ -7327,20 +7327,20 @@ theorem step_quot_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
         (S.w d (selectedColumn a (algebraMap K F z) (1, s) 1)) = S.w d (a i) ∧
       S.w d (octicDifference (selectedColumn a (algebraMap K F z) (1, s))) = S.w d (a 0 ^ 4 - a 2 ^ 4) ^ 2 := by
     cases s
-    · have e0 : selectedColumn a (algebraMap K F z) (1, false) 0 = a 0 := by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]
-      have e1 : selectedColumn a (algebraMap K F z) (1, false) 1 = a 2 := by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]
+    · have e0 : selectedColumn a (algebraMap K F z) (1, false) 0 = a 0 := by simp [selectedColumn, swapPairsIf, reorderCoordinates]
+      have e1 : selectedColumn a (algebraMap K F z) (1, false) 1 = a 2 := by simp [selectedColumn, swapPairsIf, reorderCoordinates]
       have hNormEighth : octicDifference (selectedColumn a (algebraMap K F z) (1, false)) = a 0 ^ 8 - a 2 ^ 8 := by
-        simp [octicDifference, selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]
+        simp [octicDifference, selectedColumn, swapPairsIf, reorderCoordinates]
       rw [e0, e1] at hc' ⊢
       rw [hNormEighth, dir_val_octic_sub_eq_sq_quartic_sub S a hMaxNeZero3 h1.2.1 d]
       obtain ⟨i, j, h⟩ := ext_quot_val_le S a hPairMax d 0                      2 1 3 (by decide)
         (by decide) (by decide) (by decide) (by decide) (by decide)    (by decide)
         (by linear_combination hs.eq) hc'
       exact ⟨i, j, h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2, rfl⟩
-    · have e0 : selectedColumn a (algebraMap K F z) (1, true) 0 = a 1 := by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]
-      have e1 : selectedColumn a (algebraMap K F z) (1, true) 1 = a 3 := by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]
+    · have e0 : selectedColumn a (algebraMap K F z) (1, true) 0 = a 1 := by simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]
+      have e1 : selectedColumn a (algebraMap K F z) (1, true) 1 = a 3 := by simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]
       have hNormEighth : octicDifference (selectedColumn a (algebraMap K F z) (1, true)) = a 0 ^ 8 - a 2 ^ 8 := by
-        simp only [octicDifference, selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, if_true]
+        simp only [octicDifference, selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, if_true]
         simp
         linear_combination (-1 : F) * hs.eq
       rw [e0, e1] at hc' ⊢
@@ -7589,9 +7589,9 @@ theorem step_ne_zero (translationBound2 : DyadicOcticApproximationBounds) (choic
     (lt_of_lt_of_le (zero_lt_iff.mpr (by simpa using hs.ne 0))
       (Finset.le_sup (f := fun k => S.w d (a k)) (Finset.mem_univ 0))).ne'
   cases s
-  · have hBaseLe14 : selectedColumn a (algebraMap K F z) (2, false) 0 = a 0 := by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]
+  · have hBaseLe14 : selectedColumn a (algebraMap K F z) (2, false) 0 = a 0 := by simp [selectedColumn, swapPairsIf, reorderCoordinates]
     have hb1 : selectedColumn a (algebraMap K F z) (2, false) 1 = algebraMap     K F z * a 3 := by
-      simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]
+      simp [selectedColumn, swapPairsIf, reorderCoordinates]
     have hbe : a 0 ^ 8 - (algebraMap K F z * a 3) ^ 8 = a 1 ^ 8 +         a 2 ^ 8 := by
       rw [mul_pow, hz']; linear_combination hs.eq
     have hem : firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) (2, false)) =
@@ -7604,9 +7604,9 @@ theorem step_ne_zero (translationBound2 : DyadicOcticApproximationBounds) (choic
     rw [hem] at hc
     exact ext_quot_ne_zero S a hs.eq hs.ne X hPairMax h1.2.2                        e he d 0 3 1 2
       (Or.inl ⟨rfl, rfl, rfl, rfl⟩) ((div_lt_one₀ (zero_lt_iff.mpr        hNormEq42)).mp hc) hpos
-  · have hBaseLe14 : selectedColumn a (algebraMap K F z) (2, true) 0 = a 2 := by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]
+  · have hBaseLe14 : selectedColumn a (algebraMap K F z) (2, true) 0 = a 2 := by simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]
     have hb1 : selectedColumn a (algebraMap K F z) (2, true) 1 = algebraMap     K F z * a 1 := by
-      simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]
+      simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]
     have hbe : a 2 ^ 8 - (algebraMap K F z * a 1) ^ 8 = a 1 ^ 8          + a 2 ^ 8 := by
       rw [mul_pow, hz']; ring
     have hem : firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) (2, true)) =
@@ -7830,7 +7830,7 @@ theorem step_unit_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
       S.w d (a 1 ^ 4 - a 2 ^ 4) < maxCoordValuation (S.w d) a ^ 4)) :
     S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) ^ 2 * (a 0 ^ 4 - a 2 ^ 4) * (a 1 ^ 4 - a 2 ^ 4)) ≤ X ∧
       S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) * (a 0 ^ 4 - a 2 ^ 4) ^ 2 * (a 1 ^ 4 - a 2 ^ 4)) ≤ X := by
-  have hb : selectedColumn a (algebraMap K F z) (0, s) = homogeneous_vanish_of_generic s a := by simp [selectedColumn, reorderCoordinates]
+  have hb : selectedColumn a (algebraMap K F z) (0, s) = swapPairsIf s a := by simp [selectedColumn, reorderCoordinates]
   rw [hb] at hr hc hDataZ
   have h2 : (2 : F) ≠ 0 := by
     have h := (map_ne_zero (algebraMap K F)).mpr (two_ne_zero : (2 : K) ≠ 0)
@@ -7841,7 +7841,7 @@ theorem step_unit_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
     have : S.w d (a 0) ≤ maxCoordValuation (S.w d) a :=
       Finset.le_sup (f := fun k => S.w d (a k)) (Finset.mem_univ 0)
     exact ne_of_gt (lt_of_lt_of_le (zero_lt_iff.mpr (by simpa using hs.ne 0)) this)
-  have hPermExists : selectedColumn a (algebraMap K F z) (0, true) = swapPairs3 a := by simp [selectedColumn, reorderCoordinates, homogeneous_vanish_of_generic]
+  have hPermExists : selectedColumn a (algebraMap K F z) (0, true) = swapPairs3 a := by simp [selectedColumn, reorderCoordinates, swapPairsIf]
   obtain ⟨hProdLt4, hFactorMax⟩ := ext_prod_val_lt D (S.w d) a z hz (0, true)
   rw [hPermExists] at hProdLt4 hFactorMax
   have hInvolutive2 : swapPairs3 (swapPairs3 a) = a := by funext i; fin_cases i <;> rfl
@@ -7851,7 +7851,7 @@ theorem step_unit_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
   obtain ⟨hrBound, hnb, -, -⟩ := hr
   have hMaxEighthPos : 0 < maxCoordValuation (S.w d) a ^ 8 := zero_lt_iff.mpr (pow_ne_zero 8 hMaxNe)
   cases s
-  · simp only [homogeneous_vanish_of_generic, Bool.false_eq_true, if_false] at hrBound hnb hc hDataZ
+  · simp only [swapPairsIf, Bool.false_eq_true, if_false] at hrBound hnb hc hDataZ
     have hcFirst := val_c_ne_zero (S.w d) a hMaxNe hc
     have hcSecond := val_c_ne_zero (S.w d) (swapPairs3 a) (hProdLt4 ▸ hMaxNe)
       (by rw [hrBound]; exact lt_irrefl 1)
@@ -7862,7 +7862,7 @@ theorem step_unit_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
       exact (div_lt_one₀ hMaxEighthPos).mp hnb
     · unfold firstPairMaxRatio
       rw [hcFirst, div_self hMaxNe]
-  · simp only [homogeneous_vanish_of_generic, if_true] at hrBound hnb hc hDataZ
+  · simp only [swapPairsIf, if_true] at hrBound hnb hc hDataZ
     rw [hInvolutive2] at hrBound
     have hcFirst := val_c_ne_zero (S.w d) a hMaxNe (by rw [hrBound]; exact lt_irrefl 1)
     have hcSecond := val_c_ne_zero (S.w d) (swapPairs3 a) (hProdLt4 ▸ hMaxNe) hc
@@ -8085,7 +8085,7 @@ theorem step_lift_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
   generalize hb : selectedColumn a (algebraMap K F z) (1, s) = b at hr hc hDataZ hSecondaryBound hN hE
   have hbv : (b 0 = a 0 ∧ b 1 = a 2 ∧ b 2 = a 1 ∧ b 3 = a 3) ∨
       (b 0 = a 1 ∧ b 1 = a 3 ∧ b 2 = a 0 ∧ b 3 = a 2) := by
-    rw [← hb]; cases s <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]
+    rw [← hb]; cases s <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]
   have hDiffEq17 : b 0 ^ 8 - b 1 ^ 8 = a 0 ^ 8 - a 2 ^ 8 := by
     rcases hbv with ⟨h0, hSumLt8, -, -⟩ | ⟨h0, hSumLt8, -, -⟩ <;> rw [h0, hSumLt8]
     linear_combination (-1 : F) * hs.eq
@@ -8231,7 +8231,7 @@ theorem step_gamma_bound (translationBound2 : DyadicOcticApproximationBounds) (c
     · exact (ext_prod_val_lt D (S.w d) a z hz (2, true)).1
     · have e : swapPairs3 (selectedColumn a (algebraMap K F z) (2, true)) = selectedColumn a (algebraMap K F z) (2, false) := by
         funext i
-        fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]
+        fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]
       rw [e]
       exact (ext_prod_val_lt D (S.w d) a z hz (2, false)).1
   obtain ⟨N, hNDef17⟩ : ∃ N, maxCoordValuation (S.w d) a = N := ⟨_, rfl⟩
@@ -8254,25 +8254,25 @@ theorem step_gamma_bound (translationBound2 : DyadicOcticApproximationBounds) (c
   have hMaxPairs : max (S.w d (a 0)) (S.w d (a 3)) = N ∧ max (S.w d (a 1)) (S.w d (a 2)) = N ∧
       octicDifference (selectedColumn a (algebraMap K F z) (2, s)) = a 1 ^ 8 + a 2 ^ 8 := by
     cases s
-    · have e0 : selectedColumn a (algebraMap K F z) (2, false) 0 = a 0 := by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]
+    · have e0 : selectedColumn a (algebraMap K F z) (2, false) 0 = a 0 := by simp [selectedColumn, swapPairsIf, reorderCoordinates]
       have e1 : selectedColumn a (algebraMap K F z) (2, false) 1 = algebraMap K F z * a 3 := by
-        simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]
+        simp [selectedColumn, swapPairsIf, reorderCoordinates]
       have e2 : swapPairs3 (selectedColumn a (algebraMap K F z) (2, false)) 0 = a 2 := by
-        simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]
+        simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]
       have hValFactor : swapPairs3 (selectedColumn a (algebraMap K F z) (2, false)) 1 = algebraMap K F z * a 1 := by
-        simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]
+        simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]
       rw [e0, e1, map_mul, hu, one_mul] at hm1
       rw [e2, hValFactor, map_mul, hu, one_mul] at hScaledEq7
       refine ⟨hm1, by rw [max_comm]; exact hScaledEq7, ?_⟩
       rw [octicDifference, e0, e1]
       linear_combination heq - a 3 ^ 8 * hz'
-    · have e0 : selectedColumn a (algebraMap K F z) (2, true) 0 = a 2 := by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]
+    · have e0 : selectedColumn a (algebraMap K F z) (2, true) 0 = a 2 := by simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]
       have e1 : selectedColumn a (algebraMap K F z) (2, true) 1 = algebraMap K F z * a 1 := by
-        simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]
+        simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]
       have e2 : swapPairs3 (selectedColumn a (algebraMap K F z) (2, true)) 0 = a 0 := by
-        simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]
+        simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]
       have hValFactor : swapPairs3 (selectedColumn a (algebraMap K F z) (2, true)) 1 = algebraMap K F z * a 3 := by
-        simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]
+        simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]
       rw [e0, e1, map_mul, hu, one_mul] at hm1
       rw [e2, hValFactor, map_mul, hu, one_mul] at hScaledEq7
       refine ⟨hScaledEq7, by rw [max_comm]; exact hm1, ?_⟩
@@ -8486,7 +8486,7 @@ theorem ext_root_pow_eq {K F : Type} [Field K] [Field F] [Algebra K F]
       normalizedBracketPairMax D (S.w d) (selectedColumn a (algebraMap K F z) (0, s)) * maxCoordValuation (S.w d) a ^ 2 := by
     unfold normalizedBracketPairMax
     rw [hExtProdLt.1, div_mul_cancel₀ _ (pow_ne_zero _ hN)]
-    cases s <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, derivativeBracket]
+    cases s <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, derivativeBracket]
   have hA := le_of_mul_le_mul_right (hRoot01Lt ▸ hnn) hM
   have hB := le_of_mul_le_mul_right (hRoot02Lt ▸ hep (0, 2)) hM
   have hC := le_of_mul_le_mul_right (hRootPow7 ▸ hep (1, 2)) hM
@@ -8697,24 +8697,24 @@ theorem charZero_deriv_root_val {K F : Type} [Field K] [CharZero K] [Field F] [A
   have hOcticEq : b 0 ^ 8 + b 3 ^ 8 = b 1 ^ 8 + b 2 ^ 8 := by
     rw [hb]
     cases s
-    · simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates] using heq
-    · simp only [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, if_true]
+    · simpa [selectedColumn, swapPairsIf, reorderCoordinates] using heq
+    · simp only [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, if_true]
       simp
       linear_combination (-1 : F) * heq
   have hValEq78 : ∀ i, S.w d (b i) = maxCoordValuation (S.w d) a := by
     intro i
     rw [hb]
-    cases s <;> fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, htop]
+    cases s <;> fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, htop]
   have hBaseLe14 : ∀ i, b i ≠ 0 := by
     intro i
     rw [hb]
-    cases s <;> fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hNonzero]
+    cases s <;> fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, hNonzero]
   have hbe : octicDifference b ≠ 0 := by
     rw [hb]
     unfold octicDifference
     cases s
-    · simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, sub_eq_zero] using hs.off.1
-    · simp only [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, if_true]
+    · simpa [selectedColumn, swapPairsIf, reorderCoordinates, sub_eq_zero] using hs.off.1
+    · simp only [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, if_true]
       simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Fin.isValue]
       intro h
       apply hs.off.1
@@ -8733,10 +8733,10 @@ theorem charZero_deriv_root_val {K F : Type} [Field K] [CharZero K] [Field F] [A
       unfold lam
       rw [div_mul_cancel₀ _ (mul_ne_zero (hBaseLe14 1) (hBaseLe14 3)), hb]
       cases s
-      · simp only [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]
+      · simp only [selectedColumn, swapPairsIf, reorderCoordinates]
         simp only [Bool.false_eq_true, if_false, Matrix.cons_val_zero]
         rw [ext_deriv_root_val, Valuation.map_neg]
-      · simp only [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, if_true]
+      · simp only [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, if_true]
         simp [derivativeBracket]
     rw [hValEq78, hValEq78, ← sq, hRoot13Lt] at e1
     exact mul_right_cancel₀ (pow_ne_zero _ hN) e1
@@ -8766,7 +8766,7 @@ theorem charZero_deriv_root_val {K F : Type} [Field K] [CharZero K] [Field F] [A
     have hDigit01Le : S.w d (derivativeBracket D a 0 1) ≤ normalizedBracketPairMax D (S.w d) b * maxCoordValuation (S.w d) a ^ 2 := by
       unfold normalizedBracketPairMax
       rw [hExtProdLt.1, div_mul_cancel₀ _ (pow_ne_zero _ hN), hb]
-      cases s <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, derivativeBracket]
+      cases s <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, derivativeBracket]
     rw [hRoot01Lt] at hDigit01Le
     rw [hExtProdLt.2] at hnn
     have := lt_of_le_of_lt (le_of_mul_le_mul_right (le_trans hep hDigit01Le) hM) hnn
@@ -8974,15 +8974,15 @@ theorem height_eval_bound (translationBound2 : DyadicOcticApproximationBounds) {
   have hValEq78 : ∀ i, S.w d (b i) = maxCoordValuation (S.w d) a := by
     intro i
     rw [hb]
-    cases s <;> fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, htop]
+    cases s <;> fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, htop]
   have hbMax : ∀ i, S.projectedUnitValuation (b i) = maxCoordValuation S.projectedUnitValuation a := by
     intro i
     rw [hb]
-    cases s <;> fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hBound158]
+    cases s <;> fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, hBound158]
   have hBaseLe14 : ∀ i, b i ≠ 0 := by
     intro i
     rw [hb]
-    cases s <;> fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hNonzero]
+    cases s <;> fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, hNonzero]
   have hTwoSmall3 : S.projectedUnitValuation 2 < 1 := by
     have := S.small
     exact_mod_cast this
@@ -9020,10 +9020,10 @@ theorem height_eval_bound (translationBound2 : DyadicOcticApproximationBounds) {
     have e1 : S.w d (derivativeBracket D b 3 1) = S.w d (derivativeBracket D a 1 3) := by
       rw [hb]
       cases s
-      · simp only [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]
+      · simp only [selectedColumn, swapPairsIf, reorderCoordinates]
         simp only [Bool.false_eq_true, if_false, Matrix.cons_val_zero]
         rw [ext_deriv_root_val, Valuation.map_neg]
-      · simp only [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, if_true]
+      · simp only [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, if_true]
         simp [derivativeBracket]
     rw [hDQuot, map_div₀, map_pow, hValEq78, e1, hRoot13Lt, mul_div_assoc, div_self (pow_ne_zero _ hN),
       mul_one]
@@ -9292,46 +9292,46 @@ theorem step_height_root (translationBound2 : DyadicOcticApproximationBounds) (c
       rw [← h1.2.1, hValNeZero20, map_zero]
     cases s
     · have hk : kleinFourPermute 0 a = selectedColumn a (algebraMap K F z) (0, false) := by
-        funext i; fin_cases i <;> simp [kleinFourPermute, selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]
+        funext i; fin_cases i <;> simp [kleinFourPermute, selectedColumn, swapPairsIf, reorderCoordinates]
       have hm := ext_height_val_eq S (selectedColumn a (algebraMap K F z) (0, false)) e
         (a 1 ^ 8 - a 0 ^ 8 + a 0 ^ 4 * a 2 ^ 4) (maxCoordValuation S.projectedUnitValuation a) (normalizedBracketSup D S.projectedUnitValuation a) hMaxNeZero3 hFactorNeZero10
-        (fun i => by fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, hBound158])
-        (fun i => by fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, hNonzero])
-        (by simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates] using h1.1) (by simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates] using h1.2.1) hComboBound he.1
-        (by simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates] using (he.2 1 3 (by decide) (hBound158 1) (hBound158 3)).2)
+        (fun i => by fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, hBound158])
+        (fun i => by fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, hNonzero])
+        (by simpa [selectedColumn, swapPairsIf, reorderCoordinates] using h1.1) (by simpa [selectedColumn, swapPairsIf, reorderCoordinates] using h1.2.1) hComboBound he.1
+        (by simpa [selectedColumn, swapPairsIf, reorderCoordinates] using (he.2 1 3 (by decide) (hBound158 1) (hBound158 3)).2)
         (by rw [← hk]; exact ((hStepSq 0).2))
-        (by simp only [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]; simp; linear_combination hs.eq) hValLe42 d
-      have e0 : selectedColumn a (algebraMap K F z) (0, false) 0 = a 0 := by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]
-      have e1 : selectedColumn a (algebraMap K F z) (0, false) 1 = a 1 := by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]
-      have e2 : selectedColumn a (algebraMap K F z) (0, false) 2 = a 2 := by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]
-      have hValFactor : selectedColumn a (algebraMap K F z) (0, false) 3 = a 3 := by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]
+        (by simp only [selectedColumn, swapPairsIf, reorderCoordinates]; simp; linear_combination hs.eq) hValLe42 d
+      have e0 : selectedColumn a (algebraMap K F z) (0, false) 0 = a 0 := by simp [selectedColumn, swapPairsIf, reorderCoordinates]
+      have e1 : selectedColumn a (algebraMap K F z) (0, false) 1 = a 1 := by simp [selectedColumn, swapPairsIf, reorderCoordinates]
+      have e2 : selectedColumn a (algebraMap K F z) (0, false) 2 = a 2 := by simp [selectedColumn, swapPairsIf, reorderCoordinates]
+      have hValFactor : selectedColumn a (algebraMap K F z) (0, false) 3 = a 3 := by simp [selectedColumn, swapPairsIf, reorderCoordinates]
       rw [e0, e1, e2, hValFactor] at hm
       rw [map_mul, map_mul, map_mul, map_mul, map_pow, map_mul, map_mul, htop, htop, htop] at hm
       apply mul_right_cancel₀ hDiffValEqMax
       rw [hm]
       simp only [pow_succ, pow_zero, one_mul]; ac_rfl
     · have hk : kleinFourPermute 2 a = selectedColumn a (algebraMap K F z) (0, true) := by
-        funext i; fin_cases i <;> simp [kleinFourPermute, selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]
+        funext i; fin_cases i <;> simp [kleinFourPermute, selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]
       have hm := ext_height_val_eq S (selectedColumn a (algebraMap K F z) (0, true)) e
         (a 1 ^ 8 - a 0 ^ 8 + a 0 ^ 4 * a 2 ^ 4) (maxCoordValuation S.projectedUnitValuation a) (normalizedBracketSup D S.projectedUnitValuation a) hMaxNeZero3 hFactorNeZero10
-        (fun i => by fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hBound158])
-        (fun i => by fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hNonzero])
-        (by simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3] using
+        (fun i => by fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, hBound158])
+        (fun i => by fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, hNonzero])
+        (by simpa [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3] using
           projected_second_pair_quartic_sub_eq S a hs.eq hMaxNeZero3 h1.1 hBound158)
         (by
           have : S.projectedUnitValuation (a 2 ^ 4 - a 0 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 := by
             rw [← Valuation.map_neg, neg_sub]; exact h1.2.1
-          simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3] using this) hComboBound he.1
-        (by simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, derivativeBracket] using (he.2 3 1 (by decide) (hBound158 3) (hBound158 1)).2)
+          simpa [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3] using this) hComboBound he.1
+        (by simpa [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, derivativeBracket] using (he.2 3 1 (by decide) (hBound158 3) (hBound158 1)).2)
         (by rw [← hk]; exact ((hStepSq 2).2))
-        (by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]; linear_combination hs.eq) hValLe42 d
+        (by simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]; linear_combination hs.eq) hValLe42 d
       have hDiffValEq2 := dir_val_second_pair_quartic_sub_eq_first_pair S a hs.eq hMaxNeZero3 h1.1 hBound158 d
       have hSubSwap : S.w d (a 2 ^ 4 - a 0 ^ 4) = S.w d (a 0 ^ 4 - a 2 ^ 4) := by
         rw [← Valuation.map_neg, neg_sub]
-      have e0 : selectedColumn a (algebraMap K F z) (0, true) 0 = a 2 := by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]
-      have e1 : selectedColumn a (algebraMap K F z) (0, true) 1 = a 3 := by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]
-      have e2 : selectedColumn a (algebraMap K F z) (0, true) 2 = a 0 := by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]
-      have hValFactor : selectedColumn a (algebraMap K F z) (0, true) 3 = a 1 := by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]
+      have e0 : selectedColumn a (algebraMap K F z) (0, true) 0 = a 2 := by simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]
+      have e1 : selectedColumn a (algebraMap K F z) (0, true) 1 = a 3 := by simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]
+      have e2 : selectedColumn a (algebraMap K F z) (0, true) 2 = a 0 := by simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]
+      have hValFactor : selectedColumn a (algebraMap K F z) (0, true) 3 = a 1 := by simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]
       rw [e0, e1, e2, hValFactor] at hm
       rw [map_mul, map_mul, map_mul, map_mul, map_pow, map_mul, map_mul, htop, htop, htop, hDiffValEq2,
         hSubSwap] at hm
@@ -9340,7 +9340,7 @@ theorem step_height_root (translationBound2 : DyadicOcticApproximationBounds) (c
       simp only [pow_succ, pow_zero, one_mul]; ac_rfl
   · cases s
     · exact ext_height_val_le S a hs.eq hMaxNeZero3 h1.1 hBound158 d
-    · simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]
+    · simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]
 
 theorem val_eq_max_coord_valuation_of_three_quartic_sub_lt {F : Type} [Field F] (w : Valuation F Γ) (a : Fin 4 → F)
     (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8)
@@ -10036,7 +10036,7 @@ theorem height_mul_bound (translationBound2 : DyadicOcticApproximationBounds) {K
     intro h0
     have := aeval_le_pow_bound 0 1
     rw [h0, zero_mul] at this
-    exact hs.exists_nondegenerate_index 0 1 (by decide) ((Valuation.zero_iff _).mp (le_antisymm this zero_le))
+    exact hs.bracket_ne_zero 0 1 (by decide) ((Valuation.zero_iff _).mp (le_antisymm this zero_le))
   have he0 : e ≠ 0 := by
     intro h0; rw [h0, map_zero, zero_mul] at he; exact hep he.1.symm
   have hN2 : S.projectedUnitValuation (a 0) * S.projectedUnitValuation (a 0) = maxCoordValuation S.projectedUnitValuation a ^ 2 := by rw [hBound158 0, sq]
@@ -10309,17 +10309,17 @@ theorem normalized_bracket_pair_max_selected_column_two {K F : Type} [Field K] [
   cases s
   · have e1 : derivativeBracket D (selectedColumn a (algebraMap K F z) (2, false)) 0 1 =
         algebraMap K F z * derivativeBracket D a 0 3 := by
-      simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, derivativeBracket, Derivation.leibniz]; ring
+      simp [selectedColumn, swapPairsIf, reorderCoordinates, derivativeBracket, Derivation.leibniz]; ring
     have e2 : derivativeBracket D (selectedColumn a (algebraMap K F z) (2, false)) 2 3 =
         algebraMap K F z * derivativeBracket D a 2 1 := by
-      simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, derivativeBracket, Derivation.leibniz]; ring
+      simp [selectedColumn, swapPairsIf, reorderCoordinates, derivativeBracket, Derivation.leibniz]; ring
     rw [e1, e2, map_mul, map_mul, hu, one_mul, one_mul, h21]
   · have e1 : derivativeBracket D (selectedColumn a (algebraMap K F z) (2, true)) 0 1 =
         algebraMap K F z * derivativeBracket D a 2 1 := by
-      simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, derivativeBracket, Derivation.leibniz]; ring
+      simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, derivativeBracket, Derivation.leibniz]; ring
     have e2 : derivativeBracket D (selectedColumn a (algebraMap K F z) (2, true)) 2 3 =
         algebraMap K F z * derivativeBracket D a 0 3 := by
-      simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, derivativeBracket, Derivation.leibniz]; ring
+      simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, derivativeBracket, Derivation.leibniz]; ring
     rw [e1, e2, map_mul, map_mul, hu, one_mul, one_mul, h21, max_comm]
 
 theorem choice_min_bound (choiceAxiom : Choice) {K F : Type} [Field K] [IsAlgClosed K]
@@ -10582,7 +10582,7 @@ theorem weighted_symbol_selected_column_two_eq {K F : Type} [Field K] [Field F] 
   have h2 := hNonzero 2
   have h3 := hNonzero 3
   have hc : selectedColumn a ζ (2, false) = ![a 0, ζ * a 3, a 2, ζ * a 1] := by
-    funext i; fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]
+    funext i; fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates]
   have hg : (a 0 ^ 8 - (ζ * a 3) ^ 8) / (ζ * a 1) ^ 8 = (ζ * a 2 / a 1) ^ 8 - 1 := by
     field_simp
     rw [hζ]
@@ -11260,7 +11260,7 @@ theorem height_choice_root (translationBound2 : DyadicOcticApproximationBounds) 
     intro h0
     have h := hComboBound 0 1
     rw [h0, zero_mul] at h
-    exact hs.exists_nondegenerate_index 0 1 (by decide) ((Valuation.zero_iff _).mp (le_antisymm h zero_le))
+    exact hs.bracket_ne_zero 0 1 (by decide) ((Valuation.zero_iff _).mp (le_antisymm h zero_le))
   have hIndexBound19 : ∀ k, S.projectedUnitValuation (scaledDeletedRowMinor D S.δ0 a k) ≤ normalizedBracketSup D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 3 := fun k => by
     have h := le_trans (Finset.le_sup (f := normalizedCubicMinor D S.projectedUnitValuation S.δ0 a) (Finset.mem_univ k)) hjm
     unfold normalizedCubicMinor at h
@@ -11335,7 +11335,7 @@ theorem height_choice_root (translationBound2 : DyadicOcticApproximationBounds) 
   have hExt := height_unit_bound translationBound2 S d (swapPairs3 a) z hz e _ _ _ hOcticEq hneb hSwapSum03NeZero hValEqMax hMaxNeZero3
     he.1 hFactorNeZero11 hComboLe (he.2 3 1 (by decide) (hw0 3) (hw0 1)).2 hSwapExtEstimate hRb hQb hdb hDiffLt3 hSwapDiff12Lt
   have hch : selectedColumn a (algebraMap K F z) (2, true) = selectedColumn (swapPairs3 a) (algebraMap K F z) (2, false) := by
-    funext i; fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]
+    funext i; fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]
   have hV : S.w d (weightedSymbol D (S.δ d) (selectedColumn a (algebraMap K F z) (2, s))) =
       S.w d (e ^ 2 * (a 0 ^ 4 - a 2 ^ 4) ^ 3 * (a 1 ^ 4 - a 2 ^ 4)) := by
     cases s
@@ -11509,17 +11509,17 @@ theorem quartic_eval_zeta_sum {F : Type} [Field F] (a : Fin 4 → F) (ζ : F) (q
   obtain ⟨i, s⟩ := q
   fin_cases i <;> cases s
   · refine ⟨id, id, fun _ => 1, fun i => rfl, fun i => ?_, fun i => Or.inl rfl⟩
-    simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]
+    simp [selectedColumn, swapPairsIf, reorderCoordinates]
   · refine ⟨![2, 3, 0, 1], ![2, 3, 0, 1], fun _ => 1, ?_, ?_, fun i => Or.inl rfl⟩ <;>
-      intro i <;> fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]
+      intro i <;> fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]
   · refine ⟨![0, 2, 1, 3], ![0, 2, 1, 3], fun _ => 1, ?_, ?_, fun i => Or.inl rfl⟩ <;>
-      intro i <;> fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]
+      intro i <;> fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates]
   · refine ⟨![1, 3, 0, 2], ![2, 0, 3, 1], fun _ => 1, ?_, ?_, fun i => Or.inl rfl⟩ <;>
-      intro i <;> fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]
+      intro i <;> fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]
   · refine ⟨![0, 3, 2, 1], ![0, 3, 2, 1], ![1, ζ, 1, ζ], ?_, ?_, ?_⟩ <;>
-      intro i <;> fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]
+      intro i <;> fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates]
   · refine ⟨![2, 1, 0, 3], ![2, 1, 0, 3], ![1, ζ, 1, ζ], ?_, ?_, ?_⟩ <;>
-      intro i <;> fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]
+      intro i <;> fin_cases i <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]
 
 theorem gamma_EQ_bound (E Q N t bracketScale P : Γ) (hN : 0 < N) (ht : 0 < t)
     (hP : P = E * N ^ 8 * (N * (t * N))) (hPl : P ≤ bracketScale * N ^ 2) (hQ : Q ≤ (t * N) ^ 4 * N ^ 12) :
@@ -11971,33 +11971,33 @@ theorem step_e_bound (translationBound2 : DyadicOcticApproximationBounds) (choic
   have hComboFirstLt := val_a_sq_le (S.w d) a 0 1
     (le_max_left _ _)
     (le_max_right _ _)
-    (by simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hValMul8] using hc (0, false) 2)
-    (by simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hValMul8] using hc (0, false) 3)
+    (by simpa [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, hValMul8] using hc (0, false) 2)
+    (by simpa [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, hValMul8] using hc (0, false) 3)
   have comboLast := val_a_sq_le (S.w d) a 2 3
-    (by simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hValMul8] using hc (0, true) 2)
-    (by simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hValMul8] using hc (0, true) 3)
+    (by simpa [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, hValMul8] using hc (0, true) 2)
+    (by simpa [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, hValMul8] using hc (0, true) 3)
     (le_max_left _ _)
     (le_max_right _ _)
   have comboSecond := val_a_sq_le (S.w d) a 0 2
     (le_max_left _ _)
-    (by simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hValMul8] using hc (1, false) 2)
+    (by simpa [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, hValMul8] using hc (1, false) 2)
     (le_max_right _ _)
-    (by simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hValMul8] using hc (1, false) 3)
+    (by simpa [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, hValMul8] using hc (1, false) 3)
   have pairSecond := val_a_sq_le (S.w d) a 1 3
-    (by simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hValMul8] using hc (1, true) 2)
+    (by simpa [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, hValMul8] using hc (1, true) 2)
     (le_max_left _ _)
-    (by simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hValMul8] using hc (1, true) 3)
+    (by simpa [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, hValMul8] using hc (1, true) 3)
     (le_max_right _ _)
   have pairFirst := val_a_sq_le (S.w d) a 0 3
     (le_max_left _ _)
-    (by simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hValMul8] using hc (2, false) 3)
-    (by simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hValMul8] using hc (2, false) 2)
+    (by simpa [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, hValMul8] using hc (2, false) 3)
+    (by simpa [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, hValMul8] using hc (2, false) 2)
     (le_max_right _ _)
   have hc21 := val_a_sq_le (S.w d) a 2 1
-    (by simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hValMul8] using hc (2, true) 2)
+    (by simpa [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, hValMul8] using hc (2, true) 2)
     (le_max_right _ _)
     (le_max_left _ _)
-    (by simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hValMul8] using hc (2, true) 3)
+    (by simpa [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, hValMul8] using hc (2, true) 3)
   have hcd : ∀ i, S.w d (a i) = maxCoordValuation (S.w d) a → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a := by
     intro i hi
     by_contra h0
@@ -12536,37 +12536,37 @@ theorem step_coeff_lt_bound (translationBound2 : DyadicOcticApproximationBounds)
       exact pow_lt_pow_left₀ hj zero_le (by norm_num)
   rintro ⟨i, s⟩
   fin_cases i <;> cases s
-  · exact val_a_lt_of _ a _ 0 1 (by decide) (by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates])
-      (by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]) (by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]) hnA hno
-  · exact val_a_lt_of _ a _ 2 3 (by decide) (by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3])
-      (by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3])
+  · exact val_a_lt_of _ a _ 0 1 (by decide) (by simp [selectedColumn, swapPairsIf, reorderCoordinates])
+      (by simp [selectedColumn, swapPairsIf, reorderCoordinates]) (by simp [selectedColumn, swapPairsIf, reorderCoordinates]) hnA hno
+  · exact val_a_lt_of _ a _ 2 3 (by decide) (by simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3])
+      (by simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3])
       (max_coord_valuation_eq_of_same_values _ a _
-        (fun k => by fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, Fin.exists_fin_succ])
-        (fun l => by fin_cases l <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, Fin.exists_fin_succ]))
+        (fun k => by fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, Fin.exists_fin_succ])
+        (fun l => by fin_cases l <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, Fin.exists_fin_succ]))
       hnA hno
-  · exact val_a_lt_of _ a _ 0 2 (by decide) (by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates])
-      (by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates])
+  · exact val_a_lt_of _ a _ 0 2 (by decide) (by simp [selectedColumn, swapPairsIf, reorderCoordinates])
+      (by simp [selectedColumn, swapPairsIf, reorderCoordinates])
       (max_coord_valuation_eq_of_same_values _ a _
-        (fun k => by fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, Fin.exists_fin_succ])
-        (fun l => by fin_cases l <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, Fin.exists_fin_succ]))
+        (fun k => by fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, Fin.exists_fin_succ])
+        (fun l => by fin_cases l <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, Fin.exists_fin_succ]))
       hnA hno
-  · exact val_a_lt_of _ a _ 1 3 (by decide) (by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3])
-      (by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3])
+  · exact val_a_lt_of _ a _ 1 3 (by decide) (by simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3])
+      (by simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3])
       (max_coord_valuation_eq_of_same_values _ a _
-        (fun k => by fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, Fin.exists_fin_succ])
-        (fun l => by fin_cases l <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, Fin.exists_fin_succ]))
+        (fun k => by fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, Fin.exists_fin_succ])
+        (fun l => by fin_cases l <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, Fin.exists_fin_succ]))
       hnA hno
-  · exact val_a_lt_of _ a _ 0 3 (by decide) (by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates])
-      (by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, hζ])
+  · exact val_a_lt_of _ a _ 0 3 (by decide) (by simp [selectedColumn, swapPairsIf, reorderCoordinates])
+      (by simp [selectedColumn, swapPairsIf, reorderCoordinates, hζ])
       (max_coord_valuation_eq_of_same_values _ a _
-        (fun k => by fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, hζ, Fin.exists_fin_succ])
-        (fun l => by fin_cases l <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, hζ, Fin.exists_fin_succ]))
+        (fun k => by fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, hζ, Fin.exists_fin_succ])
+        (fun l => by fin_cases l <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, hζ, Fin.exists_fin_succ]))
       hnA hno
-  · exact val_a_lt_of _ a _ 2 1 (by decide) (by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3])
-      (by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hζ])
+  · exact val_a_lt_of _ a _ 2 1 (by decide) (by simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3])
+      (by simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, hζ])
       (max_coord_valuation_eq_of_same_values _ a _
-        (fun k => by fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hζ, Fin.exists_fin_succ])
-        (fun l => by fin_cases l <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hζ, Fin.exists_fin_succ]))
+        (fun k => by fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, hζ, Fin.exists_fin_succ])
+        (fun l => by fin_cases l <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, hζ, Fin.exists_fin_succ]))
       hnA hno
 
 theorem le_of_dim_lt_of_ne {γ γ' : Γ} (h : γ ≠ 0) (h' : γ' ≠ 0) (hl : size2 γ < size2 γ') :
@@ -12620,17 +12620,17 @@ theorem quartic_eval_zeta_ne {F : Type} [Field F] (a : Fin 4 → F) (ζ : F) (q 
   obtain ⟨i, s⟩ := q
   fin_cases i <;> cases s
   · exact ⟨![0, 1, 2, 3], by decide, fun _ => 1, fun _ => Or.inl rfl,
-      fun k => by fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]⟩
+      fun k => by fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates]⟩
   · exact ⟨![2, 3, 0, 1], by decide, fun _ => 1, fun _ => Or.inl rfl,
-      fun k => by fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]⟩
+      fun k => by fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]⟩
   · exact ⟨![0, 2, 1, 3], by decide, fun _ => 1, fun _ => Or.inl rfl,
-      fun k => by fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]⟩
+      fun k => by fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates]⟩
   · exact ⟨![1, 3, 0, 2], by decide, fun _ => 1, fun _ => Or.inl rfl,
-      fun k => by fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]⟩
+      fun k => by fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]⟩
   · exact ⟨![0, 3, 2, 1], by decide, ![1, ζ, 1, ζ], fun k => by fin_cases k <;> simp,
-      fun k => by fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]⟩
+      fun k => by fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates]⟩
   · exact ⟨![2, 1, 0, 3], by decide, ![1, ζ, 1, ζ], fun k => by fin_cases k <;> simp,
-      fun k => by fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]⟩
+      fun k => by fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]⟩
 
 theorem ext_eval_zeta_val {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (w : Valuation F Γ) (a : Fin 4 → F) (z : K) (hz : z ^ 8 = -1)
@@ -12754,7 +12754,7 @@ theorem step_pair_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
     have hSqSq2 := hG (0, true)
     have hPairOneThree2 := hG (1, true)
     have hPairTwoOne := hG (2, true)
-    simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hzUnit] at e1 e2 hValFactor hSqSq2 hPairOneThree2 hPairTwoOne
+    simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, hzUnit] at e1 e2 hValFactor hSqSq2 hPairOneThree2 hPairTwoOne
     exact fin4_exists_of_pairs (P := fun i => S.w d (a i) = maxCoordValuation (S.w d) a) e1 e2 hValFactor hSqSq2 hPairOneThree2 hPairTwoOne
   have hPairMaxCase : ∀ i j, i ≠ j → S.w d (a i) = maxCoordValuation (S.w d) a → S.w d (a j) = maxCoordValuation (S.w d) a →
       normalizedBracketSup D S.projectedUnitValuation a * maxCoordValuation (S.w d) a ^ 2 ≤ S.w d (derivativeBracket D a i j) := by
@@ -12941,8 +12941,8 @@ theorem step_final_bound (translationBound2 : DyadicOcticApproximationBounds) (c
     ∀ d, X ^ 2 ≤ normalizedBracketSup D (S.w d) a ^ 4 := by
   intro d
   have ha := hs.ne
-  have e0 : selectedColumn a (algebraMap K F z) (0, false) = a := by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]
-  have e1 : selectedColumn a (algebraMap K F z) (0, true) = swapPairs3 a := by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]
+  have e0 : selectedColumn a (algebraMap K F z) (0, false) = a := by simp [selectedColumn, swapPairsIf, reorderCoordinates]
+  have e1 : selectedColumn a (algebraMap K F z) (0, true) = swapPairs3 a := by simp [selectedColumn, swapPairsIf, reorderCoordinates]
   have hComboFirstLe := hF d (0, false)
   have h23 := hF d (0, true)
   rw [e0] at hComboFirstLe

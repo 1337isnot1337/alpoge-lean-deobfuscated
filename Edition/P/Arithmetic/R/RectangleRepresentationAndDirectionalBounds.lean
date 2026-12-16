@@ -489,7 +489,7 @@ theorem injective_of_four_distinct {l k x m : Fin 4} (h1 : l ≠ k) (h2 : l ≠ 
 theorem swapped_half_symbol_bound (hL : Loc) {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F]
     [Algebra K F] (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ)
     (δ q : F → F) (h2 : w 2 < 1) (hA : IsApproximateDerivation2 2 w δ) (hF : QuadraticCorrectionBounds w δ q) (hw : ∀ g, secondaryOrder (w g) = 0)
-    (hModel36 : ActiveKeysBounded D w δ q u) (hDataZ : ¬ HasSubmaximalPairing D w u) (hO : ¬ AllPairSumsBelowMax w u) :
+    (hModel36 : AuxiliaryValuesBelowRadius D w δ q u) (hDataZ : ¬ HasSubmaximalPairing D w u) (hO : ¬ AllPairSumsBelowMax w u) :
     ∀ k, normalizedRankWeight D w δ (u ∘ swap 0 k) ≤ pairValuationSup D w u := by
   obtain ⟨⟨-, -, hNonzero2, -⟩, -⟩ := hL
   have hNonzero := hu.ne
@@ -876,7 +876,7 @@ theorem paired_log_deriv_sum_lt (hL : Loc) {K F : Type} [Field K] [IsAlgClosed K
 theorem rectangle_of_all_coords_maximal (hL : Loc) {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F]
     [Algebra K F] (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ)
     (δ q : F → F) (h2 : w 2 < 1) (hA : IsApproximateDerivation2 2 w δ) (hF : QuadraticCorrectionBounds w δ q) (hw : ∀ g, secondaryOrder (w g) = 0)
-    (hModel36 : ActiveKeysBounded D w δ q u) (hDataZ : ¬ HasSubmaximalPairing D w u) (hO : ¬ AllPairSumsBelowMax w u)
+    (hModel36 : AuxiliaryValuesBelowRadius D w δ q u) (hDataZ : ¬ HasSubmaximalPairing D w u) (hO : ¬ AllPairSumsBelowMax w u)
     (hIndexJ : ∀ k, normalizedRankWeight D w δ (u ∘ swap 0 k) ≤ pairValuationSup D w u) (hOthersAtMax : ∀ k, w (u k) = maxCoordValuation w u) :
     ∃ η, ScaleCondition D w u η := by
   set N := maxCoordValuation w u with hNSpec
@@ -1598,7 +1598,7 @@ theorem total_radius_eq_pair_max_pow {K F : Type} [Field K] [Field F] [Algebra K
 
 theorem weighted_log_height_lt {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ) (δ q : F → F)
-    (hModel36 : ActiveKeysBounded D w δ q u) (hDataZ : ¬ HasSubmaximalPairing D w u) (hIndexJ : ∀ k, normalizedRankWeight D w δ (u ∘ swap 0 k) ≤ pairValuationSup D w u)
+    (hModel36 : AuxiliaryValuesBelowRadius D w δ q u) (hDataZ : ¬ HasSubmaximalPairing D w u) (hIndexJ : ∀ k, normalizedRankWeight D w δ (u ∘ swap 0 k) ≤ pairValuationSup D w u)
     (σ : Perm (Fin 4)) (hσ : w (u (σ 0)) = maxCoordValuation w u) :
     w ((∏ i, u i) ^ 2 * auxiliaryExpression D δ q (u ∘ σ) ^ 7) < pairValuationSup D w u ^ 2 * maxCoordValuation w u ^ 8 := by
   have hNonzero := hu.ne
@@ -1811,7 +1811,7 @@ theorem false_of_dominant_ratio_log_deriv {K F : Type} [Field K] [Field F] [Alge
 theorem pp_lt_of_one_small_coord (hL : Loc) {K F : Type} [Field K] [IsAlgClosed K] [CharZero K]
     [Field F] [Algebra K F] (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u)
     (w : Valuation F Γ) (δ q : F → F) (h2 : w 2 < 1) (hA : IsApproximateDerivation2 2 w δ) (hF : QuadraticCorrectionBounds w δ q)
-    (hModel36 : ActiveKeysBounded D w δ q u) (hDataZ : ¬ HasSubmaximalPairing D w u)
+    (hModel36 : AuxiliaryValuesBelowRadius D w δ q u) (hDataZ : ¬ HasSubmaximalPairing D w u)
     (hIndexJ : ∀ k, normalizedRankWeight D w δ (u ∘ swap 0 k) ≤ pairValuationSup D w u) (a : Fin 4)
     (hOthersAtMax : ∀ k, k ≠ a → w (u k) = maxCoordValuation w u) (ha : w (u a) < maxCoordValuation w u) (j : Fin 4)
     (hj : j ≠ a) : pp D w u a j < pairValuationSup D w u := by
@@ -1942,7 +1942,7 @@ theorem pp_lt_of_one_small_coord (hL : Loc) {K F : Type} [Field K] [IsAlgClosed 
 theorem rectangle_of_not_all_maximal (hL : Loc) {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F]
     [Algebra K F] (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ)
     (δ q : F → F) (h2 : w 2 < 1) (hA : IsApproximateDerivation2 2 w δ) (hF : QuadraticCorrectionBounds w δ q) (hw : ∀ g, secondaryOrder (w g) = 0)
-    (hModel36 : ActiveKeysBounded D w δ q u) (hDataZ : ¬ HasSubmaximalPairing D w u) (hO : ¬ AllPairSumsBelowMax w u)
+    (hModel36 : AuxiliaryValuesBelowRadius D w δ q u) (hDataZ : ¬ HasSubmaximalPairing D w u) (hO : ¬ AllPairSumsBelowMax w u)
     (hIndexJ : ∀ k, normalizedRankWeight D w δ (u ∘ swap 0 k) ≤ pairValuationSup D w u) (hNotAllMax : ¬ ∀ k, w (u k) = maxCoordValuation w u) :
     ∃ η, ScaleCondition D w u η := by
   have hle : ∀ k, w (u k) ≤ maxCoordValuation w u := fun k =>
@@ -2088,7 +2088,7 @@ theorem distinct_triples_of_swap_and_cycle {P : Fin 4 → Fin 4 → Fin 4 → Pr
 theorem small_of_rectangle_and_local_bounds (hL : Loc) {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F]
     [Algebra K F] (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (S : DirectionalValuationSystem 2 K F D)
     (q0 : F → F) (q : S.Dir → F → F) (hB : ∃ t, IsDerivativeControlParameter2 S t) (hF0 : QuadraticCorrectionBounds S.projectedUnitValuation S.δ0 q0)
-    (hF : ∀ d, QuadraticCorrectionBounds (S.w d) (S.δ d) (q d)) (hModel36 : ActiveKeysBounded D S.projectedUnitValuation S.δ0 q0 u)
+    (hF : ∀ d, QuadraticCorrectionBounds (S.w d) (S.δ d) (q d)) (hModel36 : AuxiliaryValuesBelowRadius D S.projectedUnitValuation S.δ0 q0 u)
     (hDataZ : ¬ HasSubmaximalPairing D S.projectedUnitValuation u) (η : F) (hS : ScaleCondition D S.projectedUnitValuation u η)
     (hIndexJ : ∀ k, normalizedRankWeight D S.projectedUnitValuation S.δ0 (u ∘ swap 0 k) ≤ pairValuationSup D S.projectedUnitValuation u) : SmallLogHeightCondition D S q u η := by
   intro hOthersAtMax σ d

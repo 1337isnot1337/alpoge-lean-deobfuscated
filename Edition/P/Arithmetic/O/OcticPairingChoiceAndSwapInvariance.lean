@@ -284,7 +284,7 @@ theorem sig_surjective (q : Fin 3 × Bool) : Function.Surjective (sig q) := by
 theorem select_coordinate_block_apply (a : Fin 4 → F) (ζ : F) (q : Fin 3 × Bool) (x : Fin 4) :
     selectedColumn a ζ q x = coordinateBlockScale ζ q.1 x * a (sig q x) := by
   obtain ⟨i, s⟩ := q
-  fin_cases i <;> cases s <;> fin_cases x <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, sig, coordinateBlockScale]
+  fin_cases i <;> cases s <;> fin_cases x <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, sig, coordinateBlockScale]
 
 theorem valuation_eighth_root_neg_one3 (w : Valuation F Γ) {ζ : F} (hz : ζ ^ 8 = -1) : w ζ = 1 := by
   have h : w ζ ^ 8 = 1 := by rw [← map_pow, hz, Valuation.map_neg, map_one]
@@ -322,12 +322,12 @@ theorem matched_basic_select_coordinate_block [CharZero F] (D : Derivation K F F
   obtain ⟨heq, hNonzero, ⟨hOneLeI, hThreeLePow, hISpec⟩, hOff⟩ := hs
   refine ⟨?_, fun x => ?_, ?_, fun x y hxy => ?_⟩
   · obtain ⟨i, s⟩ := q
-    fin_cases i <;> cases s <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, mul_pow, hz] <;>
+    fin_cases i <;> cases s <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, mul_pow, hz] <;>
       first | linear_combination heq | linear_combination -heq
   · rw [select_coordinate_block_apply]; exact mul_ne_zero (by unfold coordinateBlockScale; split_ifs <;> fin_cases x <;> simp [hζ]) (hNonzero _)
   · obtain ⟨i, s⟩ := q
     fin_cases i <;> cases s <;> refine ⟨?_, ?_, ?_⟩ <;> intro h <;>
-      simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, mul_pow, hz] at h <;>
+      simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, mul_pow, hz] at h <;>
       first
       | exact hOneLeI (by linear_combination h) | exact hOneLeI (by linear_combination -h)
       | exact hOneLeI (by linear_combination h + heq) | exact hOneLeI (by linear_combination h - heq)
@@ -707,12 +707,12 @@ theorem translation_gives_choice : TranslationGivesChoice := by
     simp only at h1
     subst h1
     have hb : NondegenerateSolution D (reorderCoordinates ζ i0 a) := by
-      simpa [selectedColumn, homogeneous_vanish_of_generic] using translation_gives_choice.matched_basic_select_coordinate_block D a hz hs (i0, false)
+      simpa [selectedColumn, swapPairsIf] using translation_gives_choice.matched_basic_select_coordinate_block D a hz hs (i0, false)
     cases s0 <;> cases s
     · exact ⟨rfl, rfl⟩
-    · simp only [selectedColumn, homogeneous_vanish_of_generic] at h0 hq ⊢
+    · simp only [selectedColumn, swapPairsIf] at h0 hq ⊢
       exact translation_gives_choice.bounds_eq_of_admissible_swap D w δ _ hb hw hap h0 hq
-    · simp only [selectedColumn, homogeneous_vanish_of_generic] at h0 hq ⊢
+    · simp only [selectedColumn, swapPairsIf] at h0 hq ⊢
       obtain ⟨e1, e2⟩ := translation_gives_choice.bounds_eq_of_admissible_swap D w δ _ hb hw hap hq h0
       exact ⟨e1.symm, e2.symm⟩
     · exact ⟨rfl, rfl⟩

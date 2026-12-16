@@ -113,13 +113,13 @@ theorem selected_entry_order_zero {K F : Type} [Field K] [Field F] [Algebra K F]
     (q : Fin 3 × Bool) (j : Fin 4) : secondaryOrder (w (selectedColumn a (algebraMap K F z) q j)) = 0 := by
   obtain ⟨i, s⟩ := q
   fin_cases i <;> cases s <;> fin_cases j <;>
-    simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, map_mul] <;>
+    simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, map_mul] <;>
     first | exact ha _ | exact order_mul_eq_zero _ _ hz (ha _)
 
 theorem exists_edge_of_pair_order_ne_zero (hF : BoundaryValuationNonneg) (hE : BoxIntegrality) {K F : Type} [Field K] [IsAlgClosed K] [CharZero K]
     [Field F] [Algebra K F] (D : Derivation K F F) (a : Fin 4 → F) (z : K) (B : Set F)
     (C : Complex 2 K F D B fun δ => pairing_radical_bound D δ a (algebraMap K F z)) (hz : z ^ 8 = -1) (ha : NondegenerateSolution D a)
-    (hm : HasBalancedPairMaxima K a) (hB : base_proof D a ⊆ B) (x : C.V) (q : Fin 3 × Bool) (d : (C.S x).Dir)
+    (hm : HasBalancedPairMaxima K a) (hB : octicBaseSet D a ⊆ B) (x : C.V) (q : Fin 3 × Bool) (d : (C.S x).Dir)
     (hd : secondaryOrder (firstPairMaxRatio ((C.S x).w d) (selectedColumn a (algebraMap K F z) q)) ≠ 0) :
     ∃ e', C.Edge ⟨x, d⟩ e' := by
   rcases C.kinds x d with h | h | ⟨n, hn, h⟩
@@ -288,22 +288,22 @@ theorem selected_symmetry_and_min_ratio_one {K F : Type} [Field K] [IsAlgClosed 
         ∀ k, selectedColumn a (algebraMap K F z) q k = algebraMap K F (u k) * a (π k) := by
     obtain ⟨i, s⟩ := q
     fin_cases i <;> cases s
-    · exact ⟨1, 1, fun k => by simp, fun k => by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]⟩
+    · exact ⟨1, 1, fun k => by simp, fun k => by simp [selectedColumn, swapPairsIf, reorderCoordinates]⟩
     · exact ⟨⟨![2, 3, 0, 1], ![2, 3, 0, 1], (by decide : ∀ x : Fin 4, _),
         (by decide : ∀ x : Fin 4, _)⟩, 1, fun k => by simp,
-        fun k => by fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]⟩
+        fun k => by fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]⟩
     · exact ⟨⟨![0, 2, 1, 3], ![0, 2, 1, 3], (by decide : ∀ x : Fin 4, _),
         (by decide : ∀ x : Fin 4, _)⟩, 1, fun k => by simp,
-        fun k => by fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]⟩
+        fun k => by fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates]⟩
     · exact ⟨⟨![1, 3, 0, 2], ![2, 0, 3, 1], (by decide : ∀ x : Fin 4, _),
         (by decide : ∀ x : Fin 4, _)⟩, 1, fun k => by simp,
-        fun k => by fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]⟩
+        fun k => by fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]⟩
     · exact ⟨⟨![0, 3, 2, 1], ![0, 3, 2, 1], (by decide : ∀ x : Fin 4, _),
         (by decide : ∀ x : Fin 4, _)⟩, ![1, z, 1, z], fun k => by fin_cases k <;> simp [hζ],
-        fun k => by fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]⟩
+        fun k => by fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates]⟩
     · exact ⟨⟨![2, 1, 0, 3], ![2, 1, 0, 3], (by decide : ∀ x : Fin 4, _),
         (by decide : ∀ x : Fin 4, _)⟩, ![1, z, 1, z], fun k => by fin_cases k <;> simp [hζ],
-        fun k => by fin_cases k <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]⟩
+        fun k => by fin_cases k <;> simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3]⟩
   refine ⟨label_symmetry_unit_perm S a _ π u hu hb hSymm18, ?_⟩
   have hWitness : ∀ k, S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q k) = S.projectedUnitValuation (a (π k)) := fun k => by
     rw [hb, map_mul, hu, one_mul]
@@ -344,7 +344,7 @@ theorem values_eq_of_eighth_pow_diff_lt {F : Type} [Field F] (w : Valuation F Γ
     exact lt_irrefl _ hlt
 
 theorem flat_pair_values_and_minor_bound {K F : Type} [Field K] [CharZero K] [Field F] [Algebra K F] {D : Derivation K F F}
-    (S : DirectionalValuationSystem 2 K F D) (b : Fin 4 → F) (X L : Γ) (hb : NondegenerateSolution D b) (hF : Flat S b X) (hS : normalizedField S b L)
+    (S : DirectionalValuationSystem 2 K F D) (b : Fin 4 → F) (X L : Γ) (hb : NondegenerateSolution D b) (hF : Flat S b X) (hS : HasCommonMinorBoundAndLamApprox S b L)
     (hem : firstPairMaxRatio S.projectedUnitValuation b < 1) (hN : ¬ LocalConfiguration S.projectedUnitValuation b) (hX : X = S.projectedUnitValuation 2 * firstPairMaxRatio S.projectedUnitValuation b ^ 4 * L ^ 2) :
     S.projectedUnitValuation (b 0) = S.projectedUnitValuation (b 1) ∧ S.projectedUnitValuation (b 2) = maxCoordValuation S.projectedUnitValuation b ∧ S.projectedUnitValuation (b 3) = maxCoordValuation S.projectedUnitValuation b ∧
       S.projectedUnitValuation (derivativeBracket D b 0 1) ≤ S.projectedUnitValuation 4 * firstPairMaxRatio S.projectedUnitValuation b ^ 2 * normalizedBracketSup D S.projectedUnitValuation b * maxCoordValuation S.projectedUnitValuation b ^ 2 := by
@@ -366,7 +366,7 @@ theorem flat_pair_values_and_minor_bound {K F : Type} [Field K] [CharZero K] [Fi
     unfold pairMaxRatio
     rw [hPairEqMax, min_eq_left hPairLtMax.le, hRatioDef]
   have he0 : firstPairMaxRatio S.projectedUnitValuation b ≠ 0 := div_ne_zero hPairMaxPos.ne' hMaxPos.ne'
-  have hComboNe : S.projectedUnitValuation (derivativeBracket D b 0 1) ≠ 0 := (Valuation.ne_zero_iff _).2 (hb.exists_nondegenerate_index 0 1 (by decide))
+  have hComboNe : S.projectedUnitValuation (derivativeBracket D b 0 1) ≠ 0 := (Valuation.ne_zero_iff _).2 (hb.bracket_ne_zero 0 1 (by decide))
   have hCostNe : normalizedBracketSup D S.projectedUnitValuation b ≠ 0 := by
     unfold normalizedBracketSup
     refine div_ne_zero (ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 hComboNe) ?_)) (pow_ne_zero _ hMaxPos.ne')
@@ -399,12 +399,12 @@ theorem flat_pair_values_and_minor_bound {K F : Type} [Field K] [CharZero K] [Fi
       rw [hNormalizedMaxEq]
       simp only [swapPairs3]
       simp [hPairEqMax, hMaxPos.ne']
-    unfold homogeneous_vanish_of_generic IsAdmissibleBlock at hSplitData
+    unfold swapPairsIf IsAdmissibleBlock at hSplitData
     simp only [ite_true, hNormalizedRatioOne, lt_irrefl, ite_false] at hSplitData
     rw [hac] at hSplitData
     exact absurd hSplitData.1 (ne_of_lt hem)
   | false =>
-    have hFlipFalse : homogeneous_vanish_of_generic false b = b := rfl
+    have hFlipFalse : swapPairsIf false b = b := rfl
     rw [hFlipFalse] at hSplitData hz2 hZBound
     have hbe : S.projectedUnitValuation (octicDifference b) ≤ max (S.projectedUnitValuation (b 0)) (S.projectedUnitValuation (b 1)) ^ 8 := by
       unfold octicDifference
@@ -508,7 +508,7 @@ theorem log_derivative_sub_eight_mul {K F : Type} [Field K] [CharZero K] [Field 
   ring
 
 theorem exists_common_log_derivative_approx {K F : Type} [Field K] [CharZero K] [Field F] [Algebra K F] {D : Derivation K F F}
-    (S : DirectionalValuationSystem 2 K F D) (b : Fin 4 → F) (L : Γ) (hb : NondegenerateSolution D b) (hS : normalizedField S b L) (hem : firstPairMaxRatio S.projectedUnitValuation b < 1)
+    (S : DirectionalValuationSystem 2 K F D) (b : Fin 4 → F) (L : Γ) (hb : NondegenerateSolution D b) (hS : HasCommonMinorBoundAndLamApprox S b L) (hem : firstPairMaxRatio S.projectedUnitValuation b < 1)
     (hN : ¬ LocalConfiguration S.projectedUnitValuation b) (hVal01_2 : S.projectedUnitValuation (b 0) = S.projectedUnitValuation (b 1)) (h2 : S.projectedUnitValuation (b 2) = maxCoordValuation S.projectedUnitValuation b)
     (h3 : S.projectedUnitValuation (b 3) = maxCoordValuation S.projectedUnitValuation b)
     (hp : S.projectedUnitValuation (derivativeBracket D b 0 1) ≤ S.projectedUnitValuation 4 * firstPairMaxRatio S.projectedUnitValuation b ^ 2 * normalizedBracketSup D S.projectedUnitValuation b * maxCoordValuation S.projectedUnitValuation b ^ 2) :
@@ -1080,19 +1080,19 @@ theorem order_pos_of_pair_ratio_drop {K F : Type} [Field K] [Field F] [Algebra K
 theorem opposite_blocks_positive_directions (hI : FlatApproximationBounds) {K F : Type} [Field K] [IsAlgClosed K] [CharZero K]
     [Field F] [Algebra K F] {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K)
     (hz : z ^ 8 = -1) (i : Fin 3) (X L : Γ)
-    (hMatched10 : ∀ s, NondegenerateSolution D (homogeneous_vanish_of_generic s (reorderCoordinates (algebraMap K F z) i a)))
-    (hFlatNorm : ∀ s, Flat S (homogeneous_vanish_of_generic s (reorderCoordinates (algebraMap K F z) i a)) X ∧
-      normalizedField S (homogeneous_vanish_of_generic s (reorderCoordinates (algebraMap K F z) i a)) L)
+    (hMatched10 : ∀ s, NondegenerateSolution D (swapPairsIf s (reorderCoordinates (algebraMap K F z) i a)))
+    (hFlatNorm : ∀ s, Flat S (swapPairsIf s (reorderCoordinates (algebraMap K F z) i a)) X ∧
+      HasCommonMinorBoundAndLamApprox S (swapPairsIf s (reorderCoordinates (algebraMap K F z) i a)) L)
     (hlt : X < S.projectedUnitValuation 2 * L ^ 2)
-    (hSymm18 : ∀ s, HasNonconstantReduction S (homogeneous_vanish_of_generic s (reorderCoordinates (algebraMap K F z) i a)) ∧
-      pairMaxRatio S.projectedUnitValuation (homogeneous_vanish_of_generic s (reorderCoordinates (algebraMap K F z) i a)) = 1) :
-    ∃ d1 d2 : S.Dir, d1 ≠ d2 ∧ 0 < secondaryOrder (firstPairMaxRatio (S.w d1) (homogeneous_vanish_of_generic false (reorderCoordinates (algebraMap K F z) i a))) ∧
-      0 < secondaryOrder (firstPairMaxRatio (S.w d2) (homogeneous_vanish_of_generic true (reorderCoordinates (algebraMap K F z) i a))) ∧
-      ∀ s, LocalConfiguration S.projectedUnitValuation (homogeneous_vanish_of_generic s (reorderCoordinates (algebraMap K F z) i a)) := by
+    (hSymm18 : ∀ s, HasNonconstantReduction S (swapPairsIf s (reorderCoordinates (algebraMap K F z) i a)) ∧
+      pairMaxRatio S.projectedUnitValuation (swapPairsIf s (reorderCoordinates (algebraMap K F z) i a)) = 1) :
+    ∃ d1 d2 : S.Dir, d1 ≠ d2 ∧ 0 < secondaryOrder (firstPairMaxRatio (S.w d1) (swapPairsIf false (reorderCoordinates (algebraMap K F z) i a))) ∧
+      0 < secondaryOrder (firstPairMaxRatio (S.w d2) (swapPairsIf true (reorderCoordinates (algebraMap K F z) i a))) ∧
+      ∀ s, LocalConfiguration S.projectedUnitValuation (swapPairsIf s (reorderCoordinates (algebraMap K F z) i a)) := by
   have hIn := fun s => (hI K F D S _ z X hz (hMatched10 s) L (hFlatNorm s).1 (hFlatNorm s).2).2 hlt (hSymm18 s).2
   obtain ⟨-, ⟨d1, h1⟩, ⟨d2, h2⟩⟩ := (hIn false).2 (hSymm18 false).1
-  have he : swapPairs3 (homogeneous_vanish_of_generic false (reorderCoordinates (algebraMap K F z) i a)) =
-      homogeneous_vanish_of_generic true (reorderCoordinates (algebraMap K F z) i a) := by simp [homogeneous_vanish_of_generic]
+  have he : swapPairs3 (swapPairsIf false (reorderCoordinates (algebraMap K F z) i a)) =
+      swapPairsIf true (reorderCoordinates (algebraMap K F z) i a) := by simp [swapPairsIf]
   rw [he] at h2
   refine ⟨d1, d2, ?_, order_pos_of_pair_ratio_drop S _ d1 (pair_ratio_one_of_min_ratio_one _ _ (hSymm18 false).2) h1,
     order_pos_of_pair_ratio_drop S _ d2 (pair_ratio_one_of_min_ratio_one _ _ (hSymm18 true).2) h2, fun s => (hIn s).1⟩
@@ -1149,21 +1149,21 @@ theorem exists_block_value_witness {K F : Type} [Field K] [CharZero K] [Field F]
       ∀ v : Valuation F Γ, v c = 1 ∧ v c1 = 1 ∧ v thirdScalar = 1 := by
     obtain ⟨i, s⟩ := q
     fin_cases i <;> cases s
-    · exact ⟨3, 1, 1, 3, 1, 1, 1, by decide, by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates], by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates],
-        by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates], fun v => by simp⟩
-    · exact ⟨1, 3, 3, 1, 1, 1, 1, by decide, by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, derivativeBracket],
-        by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3], by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3], fun v => by simp⟩
-    · exact ⟨3, 2, 2, 3, 1, 1, 1, by decide, by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, derivativeBracket],
-        by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates], by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates], fun v => by simp⟩
-    · exact ⟨2, 3, 3, 2, 1, 1, 1, by decide, by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, derivativeBracket],
-        by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3], by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3], fun v => by simp⟩
-    · refine ⟨1, 3, 3, 1, ζ ^ 2, ζ, ζ, by decide, ?_, by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates],
-        by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates], fun v => by simp [hWitness v]⟩
-      simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, derivativeBracket, Derivation.leibniz, hZetaConst2]
+    · exact ⟨3, 1, 1, 3, 1, 1, 1, by decide, by simp [selectedColumn, swapPairsIf, reorderCoordinates], by simp [selectedColumn, swapPairsIf, reorderCoordinates],
+        by simp [selectedColumn, swapPairsIf, reorderCoordinates], fun v => by simp⟩
+    · exact ⟨1, 3, 3, 1, 1, 1, 1, by decide, by simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, derivativeBracket],
+        by simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3], by simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3], fun v => by simp⟩
+    · exact ⟨3, 2, 2, 3, 1, 1, 1, by decide, by simp [selectedColumn, swapPairsIf, reorderCoordinates, derivativeBracket],
+        by simp [selectedColumn, swapPairsIf, reorderCoordinates], by simp [selectedColumn, swapPairsIf, reorderCoordinates], fun v => by simp⟩
+    · exact ⟨2, 3, 3, 2, 1, 1, 1, by decide, by simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, derivativeBracket],
+        by simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3], by simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3], fun v => by simp⟩
+    · refine ⟨1, 3, 3, 1, ζ ^ 2, ζ, ζ, by decide, ?_, by simp [selectedColumn, swapPairsIf, reorderCoordinates],
+        by simp [selectedColumn, swapPairsIf, reorderCoordinates], fun v => by simp [hWitness v]⟩
+      simp [selectedColumn, swapPairsIf, reorderCoordinates, derivativeBracket, Derivation.leibniz, hZetaConst2]
       ring
-    · refine ⟨3, 1, 1, 3, ζ ^ 2, ζ, ζ, by decide, ?_, by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3],
-        by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3], fun v => by simp [hWitness v]⟩
-      simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, derivativeBracket, Derivation.leibniz, hZetaConst2]
+    · refine ⟨3, 1, 1, 3, ζ ^ 2, ζ, ζ, by decide, ?_, by simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3],
+        by simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3], fun v => by simp [hWitness v]⟩
+      simp [selectedColumn, swapPairsIf, reorderCoordinates, swapPairs3, derivativeBracket, Derivation.leibniz, hZetaConst2]
       ring
   have hbe : octicDifference (selectedColumn a ζ q) ≠ 0 := sub_ne_zero.mpr hq.off.1
   have hmem : ∀ j, ![2, a p, a r, derivativeBracket D a m n, octicDifference (selectedColumn a ζ q)] j ∈ comparisonList D δ a ζ := by
@@ -1180,10 +1180,10 @@ theorem exists_block_value_witness {K F : Type} [Field K] [CharZero K] [Field F]
     · obtain ⟨i, s⟩ := q
       simp [comparisonList]
       refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨i, if s then 2 else 0, Or.inl ?_⟩)))))
-      cases s <;> simp [selectedColumn, homogeneous_vanish_of_generic, kleinFourPermute]
+      cases s <;> simp [selectedColumn, swapPairsIf, kleinFourPermute]
   have hNonzero : ∀ j, ![2, a p, a r, derivativeBracket D a m n, octicDifference (selectedColumn a ζ q)] j ≠ 0 := by
     intro j
-    fin_cases j <;> simp [ha.ne, ha.exists_nondegenerate_index m n hmn, hbe]
+    fin_cases j <;> simp [ha.ne, ha.bracket_ne_zero m n hmn, hbe]
   refine ⟨∏ j, ![2, a p, a r, derivativeBracket D a m n, octicDifference (selectedColumn a ζ q)] j ^ ![(-1 : ℤ), -6, -6, 2, 1] j,
     zpow_prod_mem_bounded_products _ _ hmem hNonzero _ 200 (by simp [Fin.sum_univ_five]), fun v => ?_⟩
   obtain ⟨hc0, hc1, hc3⟩ := hc v
@@ -1451,8 +1451,8 @@ theorem ratio_approx_of_no_label_symmetry {K F : Type} [Field K] [Field F] [Alge
 
 theorem block_order_zero_of_no_symmetry {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
     (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (hz : z ^ 8 = -1) (ha : NondegenerateSolution D a) (i : Fin 3)
-    (s : Bool) (hSymm18 : ¬ HasNonconstantReduction S a) (h1 : firstPairMaxRatio S.projectedUnitValuation (homogeneous_vanish_of_generic s (reorderCoordinates (algebraMap K F z) i a)) = 1)
-    (d : S.Dir) : secondaryOrder (firstPairMaxRatio (S.w d) (homogeneous_vanish_of_generic s (reorderCoordinates (algebraMap K F z) i a))) = 0 := by
+    (s : Bool) (hSymm18 : ¬ HasNonconstantReduction S a) (h1 : firstPairMaxRatio S.projectedUnitValuation (swapPairsIf s (reorderCoordinates (algebraMap K F z) i a)) = 1)
+    (d : S.Dir) : secondaryOrder (firstPairMaxRatio (S.w d) (swapPairsIf s (reorderCoordinates (algebraMap K F z) i a))) = 0 := by
   have hzUnit : S.projectedUnitValuation (algebraMap K F z) = 1 := by
     have hMulLe33 : S.projectedUnitValuation (algebraMap K F z) ^ 8 = 1 := by
       rw [← Valuation.map_pow, ← map_pow, hz, map_neg, map_one, Valuation.map_neg,
@@ -1461,22 +1461,22 @@ theorem block_order_zero_of_no_symmetry {K F : Type} [Field K] [Field F] [Algebr
     · exact absurd hMulLe33 (pow_lt_one₀ zero_le h (by norm_num)).ne
     · exact h
     · exact absurd hMulLe33 (one_lt_pow₀ h (by norm_num)).ne'
-  set b := homogeneous_vanish_of_generic s (reorderCoordinates (algebraMap K F z) i a) with hPermEq3
+  set b := swapPairsIf s (reorderCoordinates (algebraMap K F z) i a) with hPermEq3
   have key : ∃ (π : Fin 4 → Fin 4) (u : Fin 4 → K), Function.Surjective π ∧
       (∀ k, S.projectedUnitValuation (algebraMap K F (u k)) = 1) ∧ ∀ k, b k = algebraMap K F (u k) * a (π k) := by
     fin_cases i <;> cases s
     · exact ⟨![0, 1, 2, 3], ![1, 1, 1, 1], by decide, fun k => by fin_cases k <;> simp,
-        fun k => by fin_cases k <;> simp [hPermEq3, homogeneous_vanish_of_generic, reorderCoordinates]⟩
+        fun k => by fin_cases k <;> simp [hPermEq3, swapPairsIf, reorderCoordinates]⟩
     · exact ⟨![2, 3, 0, 1], ![1, 1, 1, 1], by decide, fun k => by fin_cases k <;> simp,
-        fun k => by fin_cases k <;> simp [hPermEq3, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]⟩
+        fun k => by fin_cases k <;> simp [hPermEq3, swapPairsIf, reorderCoordinates, swapPairs3]⟩
     · exact ⟨![0, 2, 1, 3], ![1, 1, 1, 1], by decide, fun k => by fin_cases k <;> simp,
-        fun k => by fin_cases k <;> simp [hPermEq3, homogeneous_vanish_of_generic, reorderCoordinates]⟩
+        fun k => by fin_cases k <;> simp [hPermEq3, swapPairsIf, reorderCoordinates]⟩
     · exact ⟨![1, 3, 0, 2], ![1, 1, 1, 1], by decide, fun k => by fin_cases k <;> simp,
-        fun k => by fin_cases k <;> simp [hPermEq3, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]⟩
+        fun k => by fin_cases k <;> simp [hPermEq3, swapPairsIf, reorderCoordinates, swapPairs3]⟩
     · exact ⟨![0, 3, 2, 1], ![1, z, 1, z], by decide, fun k => by fin_cases k <;> simp [hzUnit],
-        fun k => by fin_cases k <;> simp [hPermEq3, homogeneous_vanish_of_generic, reorderCoordinates]⟩
+        fun k => by fin_cases k <;> simp [hPermEq3, swapPairsIf, reorderCoordinates]⟩
     · exact ⟨![2, 1, 0, 3], ![1, z, 1, z], by decide, fun k => by fin_cases k <;> simp [hzUnit],
-        fun k => by fin_cases k <;> simp [hPermEq3, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]⟩
+        fun k => by fin_cases k <;> simp [hPermEq3, swapPairsIf, reorderCoordinates, swapPairs3]⟩
   obtain ⟨π, u, hπ, hu, hb⟩ := key
   have hbNe : ∀ k, b k ≠ 0 := by
     intro k h
@@ -1748,27 +1748,27 @@ theorem exists_weighted_block_approx_failure (hC : Choice) (hF : BoundaryValuati
     (hI : FlatApproximationBounds) (hS : FlatNormalizationSwapInvariant) (hR : ContractedFlatCase) {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F]
     [Algebra K F] (D : Derivation K F F) (a : Fin 4 → F) (z : K) (B : Set F)
     (C : Complex 2 K F D B fun δ => pairing_radical_bound D δ a (algebraMap K F z)) (hz : z ^ 8 = -1) (ha : NondegenerateSolution D a)
-    (hm : HasBalancedPairMaxima K a) (hB : base_proof D a ⊆ B) (H : Core C) (X L : Γ) (i : Fin 3)
-    (hFlatNorm : ∀ x s, Flat (C.S x) (homogeneous_vanish_of_generic s (reorderCoordinates (algebraMap K F z) i a)) X ∧
-      normalizedField (C.S x) (homogeneous_vanish_of_generic s (reorderCoordinates (algebraMap K F z) i a)) L)
+    (hm : HasBalancedPairMaxima K a) (hB : octicBaseSet D a ⊆ B) (H : Core C) (X L : Γ) (i : Fin 3)
+    (hFlatNorm : ∀ x s, Flat (C.S x) (swapPairsIf s (reorderCoordinates (algebraMap K F z) i a)) X ∧
+      HasCommonMinorBoundAndLamApprox (C.S x) (swapPairsIf s (reorderCoordinates (algebraMap K F z) i a)) L)
     (hlt : ∀ x, X < (C.S x).projectedUnitValuation 2 * L ^ 2)
-    (hEdgeExists : ∀ x s (d : (C.S x).Dir), IsContractedDirection (C.S x) (homogeneous_vanish_of_generic s (reorderCoordinates (algebraMap K F z) i a)) d →
+    (hEdgeExists : ∀ x s (d : (C.S x).Dir), IsContractedDirection (C.S x) (swapPairsIf s (reorderCoordinates (algebraMap K F z) i a)) d →
       ∃ e', C.Edge ⟨x, d⟩ e')
-    (hSymm18 : ∀ x s, HasNonconstantReduction (C.S x) a → HasNonconstantReduction (C.S x) (homogeneous_vanish_of_generic s (reorderCoordinates (algebraMap K F z) i a)) ∧
-      pairMaxRatio (C.S x).projectedUnitValuation (homogeneous_vanish_of_generic s (reorderCoordinates (algebraMap K F z) i a)) = 1) :
-    ∃ x s, ∃ d0 : (C.S x).Dir, firstPairMaxRatio (C.S x).projectedUnitValuation (homogeneous_vanish_of_generic s (reorderCoordinates (algebraMap K F z) i a)) < 1 ∧
-      ¬ LocalConfiguration (C.S x).projectedUnitValuation (homogeneous_vanish_of_generic s (reorderCoordinates (algebraMap K F z) i a)) ∧
-      LocalConfiguration ((C.S x).w d0) (homogeneous_vanish_of_generic s (reorderCoordinates (algebraMap K F z) i a)) ∧
-      ∀ d, IsContractedDirection (C.S x) (homogeneous_vanish_of_generic s (reorderCoordinates (algebraMap K F z) i a)) d → IsLogDerivativeCompatible (C.S x) d := by
+    (hSymm18 : ∀ x s, HasNonconstantReduction (C.S x) a → HasNonconstantReduction (C.S x) (swapPairsIf s (reorderCoordinates (algebraMap K F z) i a)) ∧
+      pairMaxRatio (C.S x).projectedUnitValuation (swapPairsIf s (reorderCoordinates (algebraMap K F z) i a)) = 1) :
+    ∃ x s, ∃ d0 : (C.S x).Dir, firstPairMaxRatio (C.S x).projectedUnitValuation (swapPairsIf s (reorderCoordinates (algebraMap K F z) i a)) < 1 ∧
+      ¬ LocalConfiguration (C.S x).projectedUnitValuation (swapPairsIf s (reorderCoordinates (algebraMap K F z) i a)) ∧
+      LocalConfiguration ((C.S x).w d0) (swapPairsIf s (reorderCoordinates (algebraMap K F z) i a)) ∧
+      ∀ d, IsContractedDirection (C.S x) (swapPairsIf s (reorderCoordinates (algebraMap K F z) i a)) d → IsLogDerivativeCompatible (C.S x) d := by
   have hZetaPow5 : (algebraMap K F z) ^ 8 = -1 := by rw [← map_pow, hz, map_neg, map_one]
-  have hMatched10 : ∀ s, NondegenerateSolution D (homogeneous_vanish_of_generic s (reorderCoordinates (algebraMap K F z) i a)) := fun s =>
+  have hMatched10 : ∀ s, NondegenerateSolution D (swapPairsIf s (reorderCoordinates (algebraMap K F z) i a)) := fun s =>
     ((hC K F D (C.S C.root).projectedUnitValuation (C.S C.root).δ0 a (algebraMap K F z)
       (by simpa using (C.S C.root).small) (C.S C.root).generatorPencil2 hZetaPow5 ha) (i, s)).1
   have hX : X ≠ 0 := (hFlatNorm C.root false).1.1
   have hOrderZero13 : secondaryOrder X = 0 := (hFlatNorm C.root false).1.2.1
   have hIn := fun x s => hI K F D (C.S x) _ z X hz (hMatched10 s) L (hFlatNorm x s).1 (hFlatNorm x s).2
   obtain ⟨hTest, -⟩ := hL K F D a z B C hz ha hm hB H
-  refine exists_approx_failure_by_descent C H a (fun s => homogeneous_vanish_of_generic s (reorderCoordinates (algebraMap K F z) i a)) X L hX
+  refine exists_approx_failure_by_descent C H a (fun s => swapPairsIf s (reorderCoordinates (algebraMap K F z) i a)) X L hX
     (fun x y => (base_two_eq_root a _ B C x).trans (base_two_eq_root a _ B C y).symm)
     (fun s x y d d' he => block_order_and_approx_edge_transport hM D a _ hZetaPow5 ha B C X hX hOrderZero13
       (D.map_algebraMap z) (i, s) (hMatched10 s) he)
@@ -1795,16 +1795,16 @@ open FlatBlockDescent in
 theorem flat_block_iteration_reduction : SubmoduleIterationReduction := by
   intro hC hF hE hM hL hI hS hR K F _ _ _ _ _ D a z B C hz ha hm hB H X i L hFlatNorm x
   have hZetaPow5 : (algebraMap K F z) ^ 8 = -1 := by rw [← map_pow, hz, map_neg, map_one]
-  have hMatched10 : ∀ s, NondegenerateSolution D (homogeneous_vanish_of_generic s (reorderCoordinates (algebraMap K F z) i a)) := fun s =>
+  have hMatched10 : ∀ s, NondegenerateSolution D (swapPairsIf s (reorderCoordinates (algebraMap K F z) i a)) := fun s =>
     ((hC K F D (C.S C.root).projectedUnitValuation (C.S C.root).δ0 a (algebraMap K F z)
       (by simpa using (C.S C.root).small) (C.S C.root).generatorPencil2 hZetaPow5 ha) (i, s)).1
-  have hFlat11 : ∀ y s, Flat (C.S y) (homogeneous_vanish_of_generic s (reorderCoordinates (algebraMap K F z) i a)) X ∧
-      normalizedField (C.S y) (homogeneous_vanish_of_generic s (reorderCoordinates (algebraMap K F z) i a)) L := by
+  have hFlat11 : ∀ y s, Flat (C.S y) (swapPairsIf s (reorderCoordinates (algebraMap K F z) i a)) X ∧
+      HasCommonMinorBoundAndLamApprox (C.S y) (swapPairsIf s (reorderCoordinates (algebraMap K F z) i a)) L := by
     intro y s
     cases s
-    · simpa [homogeneous_vanish_of_generic] using hFlatNorm y
-    · have h0 : NondegenerateSolution D (reorderCoordinates (algebraMap K F z) i a) := by simpa [homogeneous_vanish_of_generic] using hMatched10 false
-      simpa [homogeneous_vanish_of_generic] using hS K F D (C.S y) (reorderCoordinates (algebraMap K F z) i a) z X hz h0 L (hFlatNorm y).1 (hFlatNorm y).2
+    · simpa [swapPairsIf] using hFlatNorm y
+    · have h0 : NondegenerateSolution D (reorderCoordinates (algebraMap K F z) i a) := by simpa [swapPairsIf] using hMatched10 false
+      simpa [swapPairsIf] using hS K F D (C.S y) (reorderCoordinates (algebraMap K F z) i a) z X hz h0 L (hFlatNorm y).1 (hFlatNorm y).2
   by_contra hx
   have hlt : ∀ y, X < (C.S y).projectedUnitValuation 2 * L ^ 2 := by
     intro y

@@ -42,10 +42,10 @@ def frameEquation (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (f : Polynomial ℤ) (
       ∑ j : Fin n, P (.inr (.inl (w, j))) * P (.inl w) ^ (j : ℕ) * φ ^ (n - (j : ℕ)))
     (Sum.elim (fun t => ![U * A - R, π ^ n - F * g * φ ^ (n - 1), ∑ i, ∑ a, E i a 0 - φ - F * h] t)
       (fun x => ![if x.2.1 = 0 then 0 else
-          E x.1 x.2.1 0 * ratio_scalar_descends c 1 (X 0) (X 1) x.1 * φ - π * E x.1 x.2.1 1 - F * E x.1 x.2.1 2 * φ,
+          E x.1 x.2.1 0 * fourLinearForms c 1 (X 0) (X 1) x.1 * φ - π * E x.1 x.2.1 1 - F * E x.1 x.2.1 2 * φ,
         if x.2.1 = 0 then 0 else
           E x.1 x.2.1 0 * π ^ (x.2.1 : ℕ) -
-            (ratio_scalar_descends c 1 (X 0) (X 1) x.1 * E x.1 x.2.1 3 + F ^ 7 * E x.1 x.2.1 4) * φ ^ (x.2.1 : ℕ),
+            (fourLinearForms c 1 (X 0) (X 1) x.1 * E x.1 x.2.1 3 + F ^ 7 * E x.1 x.2.1 4) * φ ^ (x.2.1 : ℕ),
         (E x.1 x.2.1 0 * A - F ^ quadraticDegreeBound n * E x.1 x.2.1 6) * φ ^ (quadraticDegreeBound n / branchExponent x.2.1) -
           π ^ (quadraticDegreeBound n / branchExponent x.2.1) * E x.1 x.2.1 5] x.2.2)) e
 
@@ -140,7 +140,7 @@ theorem map_frame_equation (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (f : Polynomi
   rcases e with w | t | ⟨i, a, t⟩
   · simp [frameEquation, hF, map_sum]
   · fin_cases t <;> simp [frameEquation, hF, map_sum]
-  · fin_cases t <;> simp [frameEquation, hF, ratio_scalar_descends] <;> split_ifs <;> simp [hF]
+  · fin_cases t <;> simp [frameEquation, hF, fourLinearForms] <;> split_ifs <;> simp [hF]
 
 
 theorem aeval_X_zero_support_no_y {k : Type} [CommRing k] (p : Polynomial k) :
@@ -311,8 +311,8 @@ theorem total_degree_aeval_X_le {k : Type} [CommRing k] (f : Polynomial ℤ) :
   omega
 
 theorem total_degree_ratio_scalar_le_one {k : Type} [CommRing k] (c : Fin 4 → Fin 3 → ℤ) (i : Fin 4) :
-    (ratio_scalar_descends c 1 (X 0) (X 1) i : MvPolynomial (Fin 2) k).totalDegree ≤ 1 := by
-  unfold ratio_scalar_descends
+    (fourLinearForms c 1 (X 0) (X 1) i : MvPolynomial (Fin 2) k).totalDegree ≤ 1 := by
+  unfold fourLinearForms
   refine total_degree_add_le_of_le (total_degree_add_le_of_le ?_ ?_) ?_
   · rw [mul_one, total_degree_int_cast]; omega
   · exact (total_degree_mul_le_add (total_degree_int_cast (k := k) _).le (total_degree_X_le_one 0)).trans (by omega)
@@ -341,7 +341,7 @@ theorem total_degree_frame_equation_le (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (
       calc 2 * n ^ 2 * _ ≤ 2 * n ^ 2 * (6 * n ^ 2) := Nat.mul_le_mul_left _ (this.trans hf)
         _ = 12 * n ^ 4 := by ring
         _ ≤ d := h4)
-  have hl : ∀ i, (ratio_scalar_descends c 1 (X 0) (X 1) i : MvPolynomial (Fin 2) k).totalDegree ≤ d :=
+  have hl : ∀ i, (fourLinearForms c 1 (X 0) (X 1) i : MvPolynomial (Fin 2) k).totalDegree ≤ d :=
     fun i => (total_degree_ratio_scalar_le_one c i).trans hLeadCoeff11
   have hDimLe : quadraticDegreeBound n * d ≤ 3 * quadraticDegreeBound n * d := by nlinarith
   rcases e with w | t | ⟨i, a, t⟩
@@ -530,8 +530,8 @@ theorem frame_ingredient_norm_bounds (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (f 
     norm2 (Polynomial.aeval (X 0) f : MvPolynomial (Fin 2) (MvPolynomial σ ℤ)) ≤
             (6 * n ^ 2 + 1) * coeffHeightBound2 n ∧
       coeffDegree (Polynomial.aeval (X 0) f : MvPolynomial (Fin 2) (MvPolynomial σ ℤ)) = 0 ∧
-      (∀ i, norm2 (ratio_scalar_descends c 1 (X 0) (X 1) i : MvPolynomial (Fin 2) (MvPolynomial σ ℤ)) ≤ 3 * 2 ^ n ∧
-        coeffDegree (ratio_scalar_descends c 1 (X 0) (X 1) i : MvPolynomial (Fin 2) (MvPolynomial σ ℤ)) = 0) ∧
+      (∀ i, norm2 (fourLinearForms c 1 (X 0) (X 1) i : MvPolynomial (Fin 2) (MvPolynomial σ ℤ)) ≤ 3 * 2 ^ n ∧
+        coeffDegree (fourLinearForms c 1 (X 0) (X 1) i : MvPolynomial (Fin 2) (MvPolynomial σ ℤ)) = 0) ∧
       ∀ (P : MvPolynomial (Fin 2) (MvPolynomial σ ℤ)) (k : ℕ),
         norm2 (P ^ k) ≤ norm2 P ^ k ∧ coeffDegree (P ^ k) ≤ k * coeffDegree P := by
   have hPowBound8 : ∀ (P : MvPolynomial (Fin 2) (MvPolynomial σ ℤ)) (k : ℕ),
@@ -575,10 +575,10 @@ theorem frame_ingredient_norm_bounds (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (f 
     simp only [zsmul_eq_mul, X_pow_eq_monomial]
     exact (coeff_norm_sum_of_degree_zero _ _ (fun i _ => (hMonomialBound4 _ _).2)).2
   · intro i
-    have e : (ratio_scalar_descends c 1 (X 0) (X 1) i : MvPolynomial (Fin 2) (MvPolynomial σ ℤ)) =
+    have e : (fourLinearForms c 1 (X 0) (X 1) i : MvPolynomial (Fin 2) (MvPolynomial σ ℤ)) =
         ∑ j : Fin 3, ((c i j : ℤ) : MvPolynomial (Fin 2) (MvPolynomial σ ℤ)) *
           monomial (![0, Finsupp.single 0 1, Finsupp.single 1 1] j) 1 := by
-      simp [ratio_scalar_descends, Fin.sum_univ_three, X, ← C_apply]
+      simp [fourLinearForms, Fin.sum_univ_three, X, ← C_apply]
     rw [e]
     have hs := coeff_norm_sum_of_degree_zero (Finset.univ : Finset (Fin 3))
       (fun j => ((c i j : ℤ) : MvPolynomial (Fin 2) (MvPolynomial σ ℤ)) *
@@ -683,8 +683,8 @@ theorem frame_equation_norm_degree_bound (n : ℕ) (c : Fin 4 → Fin 3 → ℤ)
   have hTBound : ∀ s, norm2 (T s) ≤ yCell n M ^ 1 ∧ coeffDegree (T s) ≤ 1 :=
     fun s => ⟨by rw [pow_one]; exact (hT s).1.trans hMLe28, (hT s).2⟩
   have hFBound : norm2 F ≤ yCell n M ^ 1 ∧ coeffDegree F ≤ 0 := ⟨by rw [pow_one]; exact hF.trans hCoeffBound, hF0.le⟩
-  have bL : ∀ i, norm2 (ratio_scalar_descends c 1 (X 0) (X 1) i : MvPolynomial (Fin 2) (MvPolynomial σ ℤ)) ≤
-      yCell n M ^ 1 ∧ coeffDegree (ratio_scalar_descends c 1 (X 0) (X 1) i : MvPolynomial (Fin 2) (MvPolynomial σ ℤ)) ≤ 0 :=
+  have bL : ∀ i, norm2 (fourLinearForms c 1 (X 0) (X 1) i : MvPolynomial (Fin 2) (MvPolynomial σ ℤ)) ≤
+      yCell n M ^ 1 ∧ coeffDegree (fourLinearForms c 1 (X 0) (X 1) i : MvPolynomial (Fin 2) (MvPolynomial σ ℤ)) ≤ 0 :=
     fun i => ⟨by rw [pow_one]; exact (hDegBound i).1.trans hPowBound, (hDegBound i).2.le⟩
   have hPowerBound : ∀ k ≤ quadraticDegreeBound n, norm2 ((F ^ (2 * n ^ 2)) ^ k) ≤ yCell n M ^ (quadraticDegreeBound n * (2 * n ^ 2)) ∧
       coeffDegree ((F ^ (2 * n ^ 2)) ^ k) ≤ 0 := by

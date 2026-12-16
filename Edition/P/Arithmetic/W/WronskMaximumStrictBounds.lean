@@ -121,7 +121,7 @@ theorem maxWronsk_swapHalves (b : Fin 4 → F) : maxMinorValuation D v (swapPair
     rwa [wronskPair_swapHalves, e, e] at this
 
 theorem wronsk_max_attained_and_strict [CharZero F] {b : Fin 4 → F} (s : OcticBounds.NondegenerateSolution D b) (side : Bool)
-    (hR : OcticBounds.IsAdmissibleBlock D v δ (OcticBounds.homogeneous_vanish_of_generic side b)) :
+    (hR : OcticBounds.IsAdmissibleBlock D v δ (OcticBounds.swapPairsIf side b)) :
     (∀ i j, (i = 0 ∨ i = 1) → (j = 2 ∨ j = 3) → v (b i) = max (v (b 0)) (v (b 1)) →
       v (b j) = max (v (b 2)) (v (b 3)) → v (derivativeBracket D b i j) = maxMinorValuation D v b) ∧
     max (v (b 2)) (v (b 3)) * v (derivativeBracket D b 0 1) < max (v (b 0)) (v (b 1)) * maxMinorValuation D v b ∧
@@ -138,13 +138,13 @@ theorem wronsk_max_attained_and_strict [CharZero F] {b : Fin 4 → F} (s : Octic
   obtain ⟨i0, hi0Mem, hi0Spec⟩ := hExistsI
   obtain ⟨j0, hj0, hjSpec⟩ := hExistsJ
   cases side
-  · have hs : OcticBounds.homogeneous_vanish_of_generic false b = b := by simp [OcticBounds.homogeneous_vanish_of_generic]
+  · have hs : OcticBounds.swapPairsIf false b = b := by simp [OcticBounds.swapPairsIf]
     rw [hs] at hR
     obtain ⟨hStrictFirst, hWronskBound2⟩ := strict_wronsk_bounds_off_max D v δ hNonzero e hComboNe4 hR hi0Mem hj0 hi0Spec hjSpec
     refine ⟨fun i j hi hj hmi hSecondMax => wronsk_val_eq_max_of_maximal D v δ hNonzero e hComboNe4 hR hi hj hmi hSecondMax, ?_, ?_⟩
     · have := hStrictFirst j0; rwa [hjSpec, hi0Spec] at this
     · rwa [hi0Spec, hjSpec] at hWronskBound2
-  · have hs : OcticBounds.homogeneous_vanish_of_generic true b = swapPairs3 b := by simp [OcticBounds.homogeneous_vanish_of_generic]
+  · have hs : OcticBounds.swapPairsIf true b = swapPairs3 b := by simp [OcticBounds.swapPairsIf]
     rw [hs] at hR
     have hne' : ∀ i, swapPairs3 b i ≠ 0 := fun i => by fin_cases i <;> simp [swapPairs3, hNonzero]
     have e' : swapPairs3 b 0 ^ 8 + swapPairs3 b 3 ^ 8 = swapPairs3 b 1 ^ 8 + swapPairs3 b 2 ^ 8 := by

@@ -2,7 +2,7 @@
 
 **Work in progress.** We are making all 41 [Alpöge–Anonymous–Claude results](https://math.mit.edu/~drew/alpoge-anon-claude/) readable in Lean. The [proof library](Edition/) keeps the authors’ statements, hypotheses and proof steps. Each renamed file can be converted back to the published source, byte for byte.
 
-**Review branch.** This revision incorporates the [rational abc audit](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues/321) and replaces the remaining six-digit identifiers in the proof bodies. The counters below keep only checks whose inputs still match. The [last fully checked revision](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/tree/194be2ff4982236210fbf1640be87a608ff17e62) covers all 41 results.
+**Review branch.** This revision incorporates the [rational abc audit](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues/321) and replaces the remaining six-digit identifiers in the proof bodies. The counters below keep only checks whose inputs still match. The [last fully checked revision](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/tree/f909950e3421b016e7c865fc8b5573f3397a52a0) covers all 41 results.
 
 [Open the theorem](Edition/Statements/AbcInequalityRationalsProved.lean#L21-L22) · [Follow the argument](RATIONAL_ABC.md) · [Browse all results](Edition/STATUS.md#proofs) · [Contribute](CONTRIBUTING.md)
 
@@ -51,7 +51,7 @@ theorem AbcProof.published_result : AbcInequalityRationals.Statement :=
   ArithmeticCore.rational_abc
 ```
 
-**Rechecking rational abc.** The [last completed check](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/tree/194be2ff4982236210fbf1640be87a608ff17e62) covered all 2,511 modules and the published theorem. The revised names need a fresh [entry check](EntryPoints/project-11/AbcInequalityRationals.lean).
+**Rechecking rational abc.** The [last completed check](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/tree/f909950e3421b016e7c865fc8b5573f3397a52a0) covered all 2,511 modules and the published theorem. The revised names need a fresh [entry check](EntryPoints/project-11/AbcInequalityRationals.lean).
 
 Follow [`rational_abc`](Edition/P/Arithmetic/E/ExplicitAbcAndPrimeSelection.lean#L56) one step further. The proof takes the first half of [a pair of inequalities](Edition/P/Arithmetic/E/ExplicitAbcAndPrimeSelection.lean#L30). The first bounds $c$ in terms of the distinct primes dividing $abc$. The second bounds a logarithmic gap. [See why the same cutoff works for both](RATIONAL_ABC.md#1-one-cutoff-two-estimates).
 

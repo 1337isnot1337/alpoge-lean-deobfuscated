@@ -101,12 +101,12 @@ def AtlasConstructionImpliesCommon : Prop := LabeledRadiusGraphExistence → Exi
 def ModelAndAtlasImpliesTransfer : Prop := padicApproximateLogExists → NormalizedWeierstrassModelTransfer →
     DerivationFlowFromSmoothCubic → UnitDiscriminantAtlasWithChartData → LargeParameterAtlasWithChartData →
     CommonConditionFromAtlas → TwoAdicTransferWithCommonCondition
-def EstimatesImplyUniformParameters : Prop := degreeBounded → EmptyIndexAndAuxiliaryBounds → UniformParametersFromStrictGap
+def EstimatesImplyUniformParameters : Prop := LocalAndDirectionalHypotheses → EmptyIndexAndAuxiliaryBounds → UniformParametersFromStrictGap
 def StabilityImpliesEdgeContradiction : Prop := TruncatedValuationStability → MaximizerPersistsWithoutSymmetry →
     SymmetricMaximizerExit → DirectionalOrderEstimates → NoUniformEdgeOrOrderEightBound
-def BoundsImplyZeroOrEight : Prop := degreeBounded → EmptyIndexAndAuxiliaryBounds → UniformParametersFromStrictGap →
+def BoundsImplyZeroOrEight : Prop := LocalAndDirectionalHypotheses → EmptyIndexAndAuxiliaryBounds → UniformParametersFromStrictGap →
     DirectionalOrderEstimates → NoUniformEdgeOrOrderEightBound → VanishingOrdersZeroOrEight
-def ReductionImpliesQuadrilateral : Prop := LowGenusModelExistence → Specialization3 →
+def ReductionImpliesQuadrilateral : Prop := LowGenusModelExistence → CharZeroFourPolynomialDegreeBound →
     TwoAdicTransferWithCommonCondition → VanishingOrdersZeroOrEight → CurveFunctionFieldLift →
     GaussNorm.LowGenusFermatClassification → LowGenusQuadrilateralConclusion
 

@@ -142,7 +142,7 @@ theorem finite_place_swap_neg (hs : BaseHypotheses D a la) : BaseHypotheses D (n
     linear_combination hEq8 + h'
   · intro i j hij
     rw [show normalizedSwapHalves a = (fun k => a (swapHalves k) / a 1) from rfl, deriv_minor_div_common D _ a1]
-    exact div_ne_zero (hs.matched3.exists_nondegenerate_index _ _ (swap_halves_ne_of_ne i j hij)) (pow_ne_zero 2 a1)
+    exact div_ne_zero (hs.matched3.bracket_ne_zero _ _ (swap_halves_ne_of_ne i j hij)) (pow_ne_zero 2 a1)
   · intro u hu i j hij
     have hm : ∀ k, u (normalizedSwapHalves a k) = u (a (swapHalves k)) * (u (a 1))⁻¹ := fun k => by
       rw [show normalizedSwapHalves a k = a (swapHalves k) / a 1 from rfl, map_div₀, div_eq_mul_inv]
@@ -172,7 +172,7 @@ theorem finite_place_swap_neg (hs : BaseHypotheses D a la) : BaseHypotheses D (n
 theorem coordinate_one_transcendental (hs : BaseHypotheses D a la) : Transcendental K (a 1) := by
   intro h
   obtain ⟨c, hc⟩ := hs.is_curve_function_field_of_good_reduction.2 _ h
-  apply hs.matched3.exists_nondegenerate_index 1 3 (by decide)
+  apply hs.matched3.bracket_ne_zero 1 3 (by decide)
   simp [derivativeBracket, hs.one, ← hc]
 
 theorem locally_realizable_of_scale_parameters (hSp : TranscendentalCoordinateSpec) (hLocalApproximation : LocalApproximationFromComplex) (h2 : ‖(2 : K)‖ = 1 / 2) (hwi : ComplexExists D) (hs : BaseHypotheses D a la) :
@@ -253,7 +253,7 @@ end
 theorem pairing_criterion_of_finite_place [IsUltrametricDist K] [IsAlgClosed K] [CharZero K] {D : Derivation K F F} {a : Fin 4 → F} {la : K}
     (hSp : TranscendentalCoordinateSpec) (hLocalApproximation : LocalApproximationFromComplex) (hOne16 : One) (hExplicitAbc : IntegralCoordinatesAndHalfRepresentation) (hUniformApproximation : SupportPointExcludesSpecialization)
     (hVectorFiltration : LocalRadiusBounds) (hWeightedPerturbation : ControlledApproxUpgradeBelowHalf) (hPermutationExpansion : PairingCriterionOfControlledApprox) (h2 : ‖(2 : K)‖ = 1 / 2) (hwi : ComplexExists D)
-    (hs : BaseHypotheses D a la) (hg : ExistsBalancedUnit K a ∨ SignedSumProduct K a ∧ ExistsResidueValuation K a) : OctavicParametrization (pairing_radical_bound a) := by
+    (hs : BaseHypotheses D a la) (hg : ExistsBalancedUnit K a ∨ SignedSumProduct K a ∧ ExistsResidueValuation K a) : OctavicParametrization (signedEighthPowers a) := by
   have hR := locally_realizable_of_scale_parameters hSp hLocalApproximation h2 hwi hs
   have hRes := locally_realizable_of_scale_parameters hSp hLocalApproximation h2 hwi (finite_place_swap_neg hs)
   have hnd : ¬ SmallDeviations K a := by
@@ -284,7 +284,7 @@ theorem quadratic_rep_of_perm_eighth_scale {R : Type} [Field R] {u v : Fin 4 →
       _ = α * (A / μ) * (B / μ) := by rw [e2]; ring
 
 theorem pairing_criterion_of_normalized_columns {D : Derivation K F F} {ζ : K} (hζ : ζ ^ 8 = -1) {a : Fin 4 → F} (hs : OcticBounds.NondegenerateSolution D a) (i : Fin 3) :
-    OctavicParametrization (pairing_radical_bound fun j => OcticBounds.reorderCoordinates (ι ζ) i a j / OcticBounds.reorderCoordinates (ι ζ) i a 3) → OctavicParametrization (pairing_radical_bound a) := by
+    OctavicParametrization (signedEighthPowers fun j => OcticBounds.reorderCoordinates (ι ζ) i a j / OcticBounds.reorderCoordinates (ι ζ) i a 3) → OctavicParametrization (signedEighthPowers a) := by
   have hZeta8 : (ι ζ) ^ 8 = -1 := by rw [← map_pow, hζ, map_neg, map_one]
   have z0 : ι ζ ≠ 0 := by
     intro h
@@ -295,11 +295,11 @@ theorem pairing_criterion_of_normalized_columns {D : Derivation K F F} {ζ : K} 
   have a3 := hs.ne 3
   fin_cases i
   · refine quadratic_rep_of_perm_eighth_scale 1 (a 3)⁻¹ (inv_ne_zero a3) fun k => ?_
-    fin_cases k <;> simp [pairing_radical_bound, OcticBounds.reorderCoordinates, a3] <;> field_simp
+    fin_cases k <;> simp [signedEighthPowers, OcticBounds.reorderCoordinates, a3] <;> field_simp
   · refine quadratic_rep_of_perm_eighth_scale (Equiv.swap 1 2) (a 3)⁻¹ (inv_ne_zero a3) fun k => ?_
-    fin_cases k <;> simp [pairing_radical_bound, OcticBounds.reorderCoordinates, a3, Equiv.swap_apply_of_ne_of_ne] <;> field_simp
+    fin_cases k <;> simp [signedEighthPowers, OcticBounds.reorderCoordinates, a3, Equiv.swap_apply_of_ne_of_ne] <;> field_simp
   · refine quadratic_rep_of_perm_eighth_scale (Equiv.swap 1 3) (ι ζ / a 1) (div_ne_zero z0 a1) fun k => ?_
-    fin_cases k <;> simp [pairing_radical_bound, OcticBounds.reorderCoordinates, a1, z0, div_pow, mul_pow, hZeta8, Equiv.swap_apply_of_ne_of_ne] <;>
+    fin_cases k <;> simp [signedEighthPowers, OcticBounds.reorderCoordinates, a1, z0, div_pow, mul_pow, hZeta8, Equiv.swap_apply_of_ne_of_ne] <;>
       field_simp <;> ring
 end OcticCoordinateSwap
 

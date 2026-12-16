@@ -25,13 +25,13 @@ def EighthRootLowGenusCover : Prop := ∀ (K F : Type) [Field K] [IsAlgClosed K]
     (∀ i, a i ^ 8 = j (u i)) ∧ ∃ O ∈ points2 K L, ∀ g, j g ∈ O ↔ v g ≤ 1
 def CubicSupportExclusion : Prop := ∀ n Ψ c s a b d (L : Type) [Field L] [Algebra ℚ L] (x y t z : L) (p : Polynomial ℚ),
   Frame n Ψ c s a b d → ChartModel Ψ a b d L x y → Squarefree p → p.natDegree = 3 → QuadraticPolynomialModel p t z →
-  ¬ NormalizedOrdersIn (ratio_scalar_descends c 1 x y) fun _ => {e | e = 0 ∨ 7 ≤ e}
+  ¬ NormalizedOrdersIn (fourLinearForms c 1 x y) fun _ => {e | e = 0 ∨ 7 ≤ e}
 def UnrestrictedPlaceCount : Prop := ∀ n Ψ c f s a b d (L : Type) [Field L] [Algebra ℚ L] (x y : L), Frame n Ψ c s a b d →
   SingularRootsCondition n Ψ c f → ChartModel Ψ a b d L x y → PlaceCountInequality Ψ c f x y
 
 def CubicSupportExclusionReduction : Prop := padicApproximateLogExists → NormalizedWeierstrassModelTransfer → DerivationFlowFromSmoothCubic → UnitDiscriminantAtlasWithChartData → LargeParameterAtlasWithChartData → DyadicComplexFromVanishingAtlas → OddRadicalCubicSupportExclusion → OrderSumRestrictionOfUnitGap → EighthRootLowGenusCover →
   LowGenusModelExistence → GaussNorm.TwoAdicDerivationAndComplexExistence → OcticBounds.OcticMinorNonvanishingAndPlaceRegularity → OcticBounds.RationalFieldDerivationExists → GaussNorm.PairingCriterionOfMatchedBasic → RationalQuadrupleExclusion → CubicSupportExclusion
-def UnrestrictedPlaceCountReduction : Prop := Specialization3 → LowGenusModelExistence → CubicSupportExclusion → UnrestrictedPlaceCount
+def UnrestrictedPlaceCountReduction : Prop := CharZeroFourPolynomialDegreeBound → LowGenusModelExistence → CubicSupportExclusion → UnrestrictedPlaceCount
 def RadicalAndPowerBoundReduction : Prop := ∀ e K G ρ, HomogeneousRelationOrBound e K → BinaryFormRadicalBound ρ → BoundedNumberFieldZero G → FrameExistence3 → ExistsSmallCoverPolynomial → ChartModelExists →
   UnrestrictedPlaceCount → GrowthParametersOfFewOptimal → BoundedGrowthParameterDescent → FrameCountHeightInequality → FrameHeightBounds → UnrestrictedRadicalBound e K G ρ ∧ UnrestrictedCoefficientPowerBound e K G ρ
 

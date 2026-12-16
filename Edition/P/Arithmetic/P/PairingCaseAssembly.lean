@@ -79,13 +79,13 @@ end sub_from_pairing_cases_holds
 theorem sub_from_pairing_cases_holds : SubFromPairingCases := by
   intro hLocal hNSpec scaledHeightBound hO hReduction K F _ _ _ _ _ D u hSolution S q0 q hb hZmultiples hf
   have h0 : S.projectedUnitValuation 2 < 1 := by simpa only [Nat.cast_ofNat] using S.small
-  by_cases hControlledCase : ActiveKeysBounded D S.projectedUnitValuation S.δ0 q0 u
+  by_cases hControlledCase : AuxiliaryValuesBelowRadius D S.projectedUnitValuation S.δ0 q0 u
   · by_cases hz : HasSubmaximalPairing D S.projectedUnitValuation u
     · obtain ⟨i, hi⟩ := hz
       set σ : Perm (Fin 4) := swap 1 i.succ with hσ
       have killing_self_eq_zero := (hLocal K F D u hSolution S.projectedUnitValuation S.δ0 q0 h0 S.generatorPencil2 hZmultiples).2.1
       have hSolPerm := sub_from_pairing_cases_holds.matched_basic_comp_perm3 hSolution σ
-      have hLow : ActiveKeysBounded D S.projectedUnitValuation S.δ0 q0 (u ∘ σ) := by
+      have hLow : AuxiliaryValuesBelowRadius D S.projectedUnitValuation S.δ0 q0 (u ∘ σ) := by
         intro τ E hE
         rw [killing_self_eq_zero σ]
         exact hControlledCase (σ * τ) E hE

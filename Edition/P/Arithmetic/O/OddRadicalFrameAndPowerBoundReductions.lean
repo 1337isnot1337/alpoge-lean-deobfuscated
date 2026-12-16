@@ -51,17 +51,17 @@ def OddCoefficientPowerBound (e K G : ℕ → ℕ) (ρ : ℕ → ℕ → ℕ →
 def OddPowerBoundOfOddRadicalBound : Prop := ∀ e K G ρ, HeightBoundStatement2 e K G ρ → OddCoefficientPowerBound e K G ρ
 
 variable (n : ℕ) (Ψ : MvPolynomial (Fin 2) ℤ) (c : Fin 4 → Fin 3 → ℤ) (f : Polynomial ℤ)
-def ratio_scalar_descends {R : Type} [CommRing R] (z x y : R) (i : Fin 4) : R := c i 0 * z + c i 1 * x + c i 2 * y
+def fourLinearForms {R : Type} [CommRing R] (z x y : R) (i : Fin 4) : R := c i 0 * z + c i 1 * x + c i 2 * y
 def top : Polynomial ℚ := aeval ![1, Polynomial.X] (homogeneousComponent Ψ.totalDegree Ψ)
 structure Frame (s : Fin 4 → ℤ) (a b d : ℤ) : Prop where
   size : Bounded2 n Ψ ∧ ∀ i j, (c i j).natAbs ≤ 2 ^ n
   irred2 : Irreducible (map (Int.castRingHom ℚ) Ψ)
-  inf : (top Ψ).natDegree = Ψ.totalDegree ∧ (top Ψ).Separable ∧ ∀ i, IsCoprime (top Ψ) (ratio_scalar_descends c 0 1 Polynomial.X i)
+  inf : (top Ψ).natDegree = Ψ.totalDegree ∧ (top Ψ).Separable ∧ ∀ i, IsCoprime (top Ψ) (fourLinearForms c 0 1 Polynomial.X i)
   sum : ∀ j, ∑ i, c i j = 0
-  compat17 : ∀ v : Fin 4 → ℤ, ∑ i, v i = 0 → ∃ z x y, v = ratio_scalar_descends c z x y
-  point : NondegenerateZeroSum s ∧ Finset.univ.gcd s = 1 ∧ s = ratio_scalar_descends c b a d ∧ b ≠ 0 ∧ aeval ![(a / b : ℚ), d / b] Ψ = 0
+  compat17 : ∀ v : Fin 4 → ℤ, ∑ i, v i = 0 → ∃ z x y, v = fourLinearForms c z x y
+  point : NondegenerateZeroSum s ∧ Finset.univ.gcd s = 1 ∧ s = fourLinearForms c b a d ∧ b ≠ 0 ∧ aeval ![(a / b : ℚ), d / b] Ψ = 0
 def SingularRootsCondition : Prop := (f.map (Int.castRingHom ℚ)).Separable ∧ f.natDegree ≤ 6 * n ^ 2 ∧ (∀ i, |f.coeff i| ≤ coeffHeightBound2 n) ∧
-  ∀ x y : AlgebraicClosure ℚ, aeval ![x, y] Ψ = 0 → (aeval ![x, y] (pderiv 1 Ψ) = 0 ∨ ∃ i, ratio_scalar_descends c 1 x y i = 0) →
+  ∀ x y : AlgebraicClosure ℚ, aeval ![x, y] Ψ = 0 → (aeval ![x, y] (pderiv 1 Ψ) = 0 ∨ ∃ i, fourLinearForms c 1 x y i = 0) →
     Polynomial.aeval x f = 0
 def ChartModel (a b d : ℤ) (L : Type) [Field L] [Algebra ℚ L] (x y : L) : Prop := IsCurveFunctionField ℚ L ∧ Transcendental ℚ x ∧
   ℚ⟮x, y⟯ = ⊤ ∧ aeval ![x, y] Ψ = 0 ∧ ∃ O ∈ points2 ℚ L, ∃ E : Derivation ℚ L L, E x = 1 ∧ (∀ g ∈ O, E g ∈ O) ∧
@@ -69,7 +69,7 @@ def ChartModel (a b d : ℤ) (L : Type) [Field L] [Algebra ℚ L] (x y : L) : Pr
 def branchExponent (a : Fin 7) : ℕ := if a = 0 then 1 else (6 + (a : ℕ)) / a
 def PlaceCountInequality {L : Type} [Field L] [Algebra ℚ L] (x y : L) : Prop := ∃ (T : Finset (Valuation L Γ)) (dg : _ → ℕ)
   (cl : _ → Fin 4 × Fin 7), (∀ v, v ∈ T ↔ IsGeometricValuation ℚ v ∧ (∃ t, secondaryOrder (v t) = 1) ∧ v (Polynomial.aeval x f) < 1) ∧
-  (∀ v ∈ T, ((cl v).2 = 0 ∨ secondaryOrder (v (ratio_scalar_descends c 1 x y (cl v).1)) = (cl v).2) ∧ ∀ g : Fin (dg v + 1) → L, (∀ j, v (g j) ≤ 1) →
+  (∀ v ∈ T, ((cl v).2 = 0 ∨ secondaryOrder (v (fourLinearForms c 1 x y (cl v).1)) = (cl v).2) ∧ ∀ g : Fin (dg v + 1) → L, (∀ j, v (g j) ≤ 1) →
     ∃ q : Fin (dg v + 1) → ℚ, q ≠ 0 ∧ v (∑ j, q j • g j) < 1) ∧
   ∑ v ∈ T, dg v * (84 / branchExponent (cl v).2) + 168 * Ψ.totalDegree < 84 * Ψ.totalDegree * f.natDegree
 
@@ -86,8 +86,8 @@ def ExistsIntegralCertificate : Prop := ∃ (π g h A U : MvPolynomial (Fin 2) k
   (∀ P ∈ [π, g, h], IntegralWithBoundedCoeffs n Ψ f k Q P) ∧ (∀ i a j, IntegralWithBoundedCoeffs n Ψ f k Q (E i a j)) ∧ withinBounds n k Q A ∧ withinBounds n k Q U ∧
   A.totalDegree + 2 * quadraticDegreeBound n < quadraticDegreeBound n * f.natDegree ∧ r.Monic ∧ withinBounds n k Q (Polynomial.aeval (X 0) r) ∧
   Z (U * A - Polynomial.aeval (X 0) r) ∧ Z (π ^ n - F * g * φ ^ (n - 1)) ∧ Z (∑ i, ∑ a, E i a 0 - φ - F * h) ∧
-  ∀ i a, (a ≠ 0 → Z (E i a 0 * ratio_scalar_descends c 1 (X 0) (X 1) i * φ - π * E i a 1 - F * E i a 2 * φ) ∧
-      Z (E i a 0 * π ^ (a : ℕ) - (ratio_scalar_descends c 1 (X 0) (X 1) i * E i a 3 + F ^ 7 * E i a 4) * φ ^ (a : ℕ))) ∧
+  ∀ i a, (a ≠ 0 → Z (E i a 0 * fourLinearForms c 1 (X 0) (X 1) i * φ - π * E i a 1 - F * E i a 2 * φ) ∧
+      Z (E i a 0 * π ^ (a : ℕ) - (fourLinearForms c 1 (X 0) (X 1) i * E i a 3 + F ^ 7 * E i a 4) * φ ^ (a : ℕ))) ∧
     Z ((E i a 0 * A - F ^ quadraticDegreeBound n * E i a 6) * φ ^ (quadraticDegreeBound n / branchExponent a) - π ^ (quadraticDegreeBound n / branchExponent a) * E i a 5)
 end
 
@@ -99,7 +99,7 @@ def ChartModelExists : Prop := ∀ n Ψ c f s a b d, Frame n Ψ c s a b d → Si
   ∃ (L : Type) (_ : Field L) (_ : Algebra ℚ L) (x y : L), ChartModel Ψ a b d L x y
 def OddRadicalCubicSupportExclusion : Prop := ∀ n Ψ c s a b d (L : Type) [Field L] [Algebra ℚ L] (x y t z : L) (p : Polynomial ℚ),
   Frame n Ψ c s a b d → Odd (deriv_le_of_monomial_bound s) → ChartModel Ψ a b d L x y → Squarefree p → p.natDegree = 3 → QuadraticPolynomialModel p t z →
-  ¬ NormalizedOrdersIn (ratio_scalar_descends c 1 x y) fun _ => {e | e = 0 ∨ 7 ≤ e}
+  ¬ NormalizedOrdersIn (fourLinearForms c 1 x y) fun _ => {e | e = 0 ∨ 7 ≤ e}
 def ApproximationDichotomy : Prop := ∀ n Ψ c f s a b d (L : Type) [Field L] [Algebra ℚ L] (x y : L), Frame n Ψ c s a b d →
   Odd (deriv_le_of_monomial_bound s) → SingularRootsCondition n Ψ c f → ChartModel Ψ a b d L x y → PlaceCountInequality Ψ c f x y
 def GrowthParametersOfFewOptimal : Prop := ∀ n Ψ c f s a b d (L : Type) [Field L] [Algebra ℚ L] (x y : L), Frame n Ψ c s a b d →
@@ -117,7 +117,7 @@ def FrameHeightBounds : Prop := ∀ n Ψ c s a b d (g a' b' : ℤ), Frame n Ψ c
   ∀ i, (s i).natAbs ≤ 2 ^ (3 * n + 2) * max a'.natAbs b'.natAbs
 
 def OddCubicSupportExclusionReduction : Prop := DyadicFlowAndComplexTransfer → NoOcticSpecialPlace → NoDyadicResidueGapSeven → OddRadicalCubicSupportExclusion
-def ReductionImplication : Prop := Specialization3 → LowGenusModelExistence → OddRadicalCubicSupportExclusion → ApproximationDichotomy
+def ReductionImplication : Prop := CharZeroFourPolynomialDegreeBound → LowGenusModelExistence → OddRadicalCubicSupportExclusion → ApproximationDichotomy
 def UniformCountReduction : Prop := ∀ e K G ρ, HomogeneousRelationOrBound e K → BinaryFormRadicalBound ρ → BoundedNumberFieldZero G → FrameExistence3 → ExistsSmallCoverPolynomial → ChartModelExists →
   ApproximationDichotomy → GrowthParametersOfFewOptimal → BoundedGrowthParameterDescent → FrameCountHeightInequality → FrameHeightBounds → HeightBoundStatement2 e K G ρ
 

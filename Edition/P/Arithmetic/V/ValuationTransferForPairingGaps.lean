@@ -66,7 +66,7 @@ theorem two_small_all_dirs [CharZero K] (S : DirectionalValuationSystem 2 K F D)
 
 theorem active_keys_bounded_base_and_direction [IsAlgClosed K] [CharZero K] (hL : Loc) (hE : ComparisonSetRepresentations) {u : Fin 4 → F} (s : NondegenerateSolution D u) (S : DirectionalValuationSystem 2 K F D) {q0 q}
     (b : ∃ t, IsDerivativeControlParameter2 S t) (h0 : QuadraticCorrectionBounds S.projectedUnitValuation S.δ0 q0) (h : ∀ d, QuadraticCorrectionBounds (S.w d) (S.δ d) (q d)) (ty : FlatWithActiveSet u S q ∅)
-    (d : S.Dir) : ActiveKeysBounded D S.projectedUnitValuation S.δ0 q0 u ∧ ActiveKeysBounded D (S.w d) (S.δ d) (q d) u := by
+    (d : S.Dir) : AuxiliaryValuesBelowRadius D S.projectedUnitValuation S.δ0 q0 u ∧ AuxiliaryValuesBelowRadius D (S.w d) (S.δ d) (q d) u := by
   obtain ⟨-, hS, hC, hN, hA, -⟩ := hL
   obtain ⟨s0, s2⟩ := two_small_all_dirs S
   have hS0 := hS K F D u s _ _ _ s0 S.generatorPencil2 h0

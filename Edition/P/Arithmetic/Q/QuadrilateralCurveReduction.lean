@@ -377,7 +377,7 @@ theorem polynomial_constraints_of_place_bounds {L : Type} [Field L] [Algebra ℂ
     rw [← hd]
     omega
 
-theorem false_of_polynomial_gap_conditions (hD : Specialization3) (P : Fin 4 → ℂ[X]) (h0 : ∀ i, P i ≠ 0) (hs : ∑ i, P i = 0)
+theorem false_of_polynomial_gap_conditions (hD : CharZeroFourPolynomialDegreeBound) (P : Fin 4 → ℂ[X]) (h0 : ∀ i, P i ≠ 0) (hs : ∑ i, P i = 0)
     (hoff : ∀ i j, i ≠ j → P i + P j ≠ 0) (hcop : ∀ π : ℂ[X], Irreducible π → ∃ i, ¬ π ∣ P i)
     (hnc : ∃ i, 0 < (P i).natDegree)
     (hm : ∀ i (c : ℂ), (P i).rootMultiplicity c = 0 ∨ 7 ≤ (P i).rootMultiplicity c)
@@ -730,10 +730,10 @@ theorem eighth_power_relation_of_low_genus (hL : GaussNorm.LowGenusFermatClassif
   have h0 : J (u 0 / u 0) = 1 := by rw [div_self (hNonzero 0), map_one]
   have hSumZero : ∑ i, J (u i / u 0) = 0 := by
     rw [← map_sum, ← Finset.sum_div, hsum, zero_div, map_zero]
-  have hPairingTwist : GaussNorm.pairing_radical_bound ![a 0, algebraMap ℂ L' ζ * a 1, algebraMap ℂ L' ζ * a 2, a 3] =
+  have hPairingTwist : GaussNorm.signedEighthPowers ![a 0, algebraMap ℂ L' ζ * a 1, algebraMap ℂ L' ζ * a 2, a 3] =
       fun i => J (u i / u 0) := by
     funext i
-    fin_cases i <;> simp [GaussNorm.pairing_radical_bound, mul_pow, hZeta8, ha, -map_div₀]
+    fin_cases i <;> simp [GaussNorm.signedEighthPowers, mul_pow, hZeta8, ha, -map_div₀]
   have hNeNegOne : ∀ i, i ≠ 0 → J (u i / u 0) ≠ -1 := by
     intro i hi h
     apply hoff 0 i (Ne.symm hi)
@@ -761,17 +761,17 @@ theorem eighth_power_relation_of_low_genus (hL : GaussNorm.LowGenusFermatClassif
     obtain ⟨i, j, hij⟩ := hTranscendentalRatio
     have hWitness : ![a 0, algebraMap ℂ L' ζ * a 1, algebraMap ℂ L' ζ * a 2, a 3] =
         fun i => algebraMap ℂ L' (c i) * g := funext hc
-    have hw : ∀ i, J (u i / u 0) = algebraMap ℂ L' (GaussNorm.pairing_radical_bound c i) * g ^ 8 := by
+    have hw : ∀ i, J (u i / u 0) = algebraMap ℂ L' (GaussNorm.signedEighthPowers c i) * g ^ 8 := by
       intro i
       rw [← congrFun hPairingTwist i, hWitness]
-      fin_cases i <;> simp [GaussNorm.pairing_radical_bound, mul_pow]
-    have hc0 : algebraMap ℂ L' (GaussNorm.pairing_radical_bound c 0) * g ^ 8 = 1 := by rw [← hw 0, h0]
-    have hCoeffNe : algebraMap ℂ L' (GaussNorm.pairing_radical_bound c 0) ≠ 0 := left_ne_zero_of_mul_eq_one hc0
-    have hk : ∀ i, u i / u 0 = algebraMap ℂ L (GaussNorm.pairing_radical_bound c i / GaussNorm.pairing_radical_bound c 0) := by
+      fin_cases i <;> simp [GaussNorm.signedEighthPowers, mul_pow]
+    have hc0 : algebraMap ℂ L' (GaussNorm.signedEighthPowers c 0) * g ^ 8 = 1 := by rw [← hw 0, h0]
+    have hCoeffNe : algebraMap ℂ L' (GaussNorm.signedEighthPowers c 0) ≠ 0 := left_ne_zero_of_mul_eq_one hc0
+    have hk : ∀ i, u i / u 0 = algebraMap ℂ L (GaussNorm.signedEighthPowers c i / GaussNorm.signedEighthPowers c 0) := by
       intro i
       apply J.injective
       rw [hIndexJ, hw i, map_div₀, eq_div_iff hCoeffNe]
-      linear_combination (algebraMap ℂ L' (GaussNorm.pairing_radical_bound c i)) * hc0
+      linear_combination (algebraMap ℂ L' (GaussNorm.signedEighthPowers c i)) * hc0
     apply hij
     rw [← div_div_div_cancel_right₀ (hNonzero 0) (u i) (u j), hk i, hk j, ← map_div₀]
     exact isAlgebraic_algebraMap _

@@ -37,11 +37,11 @@ theorem kernelCycle_holds : Statement2.SupportPointFromFlatComplex := by
   have hOctic : OcticBounds.NondegenerateSolution D b := by
     have h := (hCBound K F D (C.S C.root).projectedUnitValuation (C.S C.root).δ0 a (algebraMap K F ζ) (by simpa using (C.S C.root).small)
       (C.S C.root).generatorPencil2 hZetaPow hS (i, false)).1
-    simpa [OcticBounds.selectedColumn, OcticBounds.homogeneous_vanish_of_generic] using h
+    simpa [OcticBounds.selectedColumn, OcticBounds.swapPairsIf] using h
   have hANe : ∀ j, a j ≠ 0 := hS.ne
   have hMapEpsNeZero : algebraMap K F ε ≠ 0 := (map_ne_zero _).2 ε0
   have hBRatio : b 1 / b 3 = a p * (a q)⁻¹ := by rw [e1, hBThreeEq, mul_div_mul_left _ _ hMapEpsNeZero, div_eq_mul_inv]
-  obtain ⟨u, hu, hu0⟩ := PlaceOrders.exists_place_zero_of_wronsk_ne_zero hD (hOctic.ne 3) (hOctic.exists_nondegenerate_index 0 3 (by decide))
+  obtain ⟨u, hu, hu0⟩ := PlaceOrders.exists_place_zero_of_wronsk_ne_zero hD (hOctic.ne 3) (hOctic.bracket_ne_zero 0 3 (by decide))
   have hValANe : ∀ (v : Valuation F Γ) j, v (a j) ≠ 0 := fun v j => (Valuation.ne_zero_iff v).2 (hANe j)
   have hUnitEps : u (algebraMap K F ε) = 1 := PlaceOrders.place_const_eq_one6 hu ε0
   have huZeroLtQ : u (a 0) < u (a q) := by

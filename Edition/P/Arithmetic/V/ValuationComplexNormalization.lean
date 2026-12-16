@@ -15,7 +15,7 @@ open Classical ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth
 
 def Statement2.CommonUnitResidueForFlatStep : Prop := ∀ (K F : Type) [NormedField K] [IsUltrametricDist K] [IsAlgClosed K] [CharZero K]
   [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (b : Fin 4 → F) (X L : Γ) (basePoint46 : K),
-  OcticBounds.NondegenerateSolution D b → isNormCompatible K S.projectedUnitValuation → Nonempty S.Dir → OcticBounds.Flat S b X → OcticBounds.normalizedField S b L →
+  OcticBounds.NondegenerateSolution D b → isNormCompatible K S.projectedUnitValuation → Nonempty S.Dir → OcticBounds.Flat S b X → OcticBounds.HasCommonMinorBoundAndLamApprox S b L →
   S.projectedUnitValuation (algebraMap K F basePoint46) = L → ∃ c : K, ‖c‖ = 1 ∧ HasMaximalPairResidue D b basePoint46 c S.projectedUnitValuation ∧ ∀ d, HasMaximalPairResidue D b basePoint46 c (S.w d)
 
 theorem finite_bounded_exponent_products {F : Type} [Field F] (N : ℕ) (L : List F) : (boundedLaurentProducts N L).Finite := by
@@ -26,7 +26,7 @@ theorem finite_bounded_exponent_products {F : Type} [Field F] (N : ℕ) (L : Lis
 
 section
 variable {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F} {B : Set F} {T T' : (F → F) → Set F}
-theorem finite_base_test_set (a : Fin 4 → F) : (OcticBounds.base_proof D a).Finite := by
+theorem finite_base_test_set (a : Fin 4 → F) : (OcticBounds.octicBaseSet D a).Finite := by
   refine (Set.finite_iUnion fun q : Fin 4 × Fin 4 => Set.toFinite
     ({a q.1, a q.1 ^ 8 + a q.2 ^ 8, a q.1 ^ 8 - a q.2 ^ 8, derivativeBracket D a q.1 q.2} : Set F)).subset ?_
   rintro g ⟨i, j, h⟩
@@ -81,7 +81,7 @@ theorem IsDominantScale.normalizedBracketSup_eq (h : IsDominantScale D b k w) (h
     (Finset.le_sup (f := fun q : Fin 4 × Fin 4 => w (derivativeBracket D b q.1 q.2)) (Finset.mem_univ (i, j))))
 theorem IsDominantScale.ne_zero5 (h : IsDominantScale D b k w) (s : OcticBounds.NondegenerateSolution D b) : k ≠ 0 := by
   rintro rfl
-  exact s.exists_nondegenerate_index 0 1 (by decide) (by simpa using h.1 0 1)
+  exact s.bracket_ne_zero 0 1 (by decide) (by simpa using h.1 0 1)
 theorem exists_scalar_attaining_minor_bound (S : DirectionalValuationSystem 2 K F D) (h0 : b 3 ≠ 0) : ∃ k, IsDominantScale D b k S.projectedUnitValuation := by
   obtain ⟨⟨i, j⟩, h⟩ := Finite.exists_max fun q : Fin 4 × Fin 4 => S.projectedUnitValuation (derivativeBracket D b q.1 q.2)
   obtain ⟨k, hk⟩ := S.scale (derivativeBracket D b i j / b 3 ^ 2)
@@ -122,7 +122,7 @@ theorem last_coord_max_and_scale_sq_eq (p1 : Statement2.NoSmallSelectedBlock) (p
     refine le_trans ?_ (Finset.le_sup (b := 1) (by simp))
     simp
   obtain ⟨e, hESpec⟩ := growthFunction_holds K F D S ((finite_base_test_set (D := D) a).toFinset.erase 0) (Finset.notMem_erase _ _) hd
-  have cmp : ∀ g ∈ OcticBounds.base_proof D a, S.w e g = S.projectedUnitValuation g := fun g hg => by
+  have cmp : ∀ g ∈ OcticBounds.octicBaseSet D a, S.w e g = S.projectedUnitValuation g := fun g hg => by
     rcases eq_or_ne g 0 with rfl | hNeZero97
     · simp
     · exact dirValuation_eq_base_of_order_zero S e (hESpec g (Finset.mem_erase.2 ⟨hNeZero97, (Set.Finite.mem_toFinset _).2 hg⟩))
@@ -165,7 +165,7 @@ theorem normalization_reduction_of_local_data (p1 : Statement2.NoSmallSelectedBl
     obtain ⟨C, ⟨c⟩, h1, -⟩ := hW {1, b i 1 / b i 3} (fun _ => {b i 1 / b i 3}) (Set.toFinite _) fun _ => Set.toFinite _
     obtain ⟨x, hx⟩ := CoverLemmas.exists_gauss_vertex C c (fun x => (h1 x).2) (Or.inl rfl) (Or.inr rfl) (fun _ => rfl) fun z => by
       rw [D.leibniz_div, smul_eq_mul, smul_eq_mul, smul_eq_mul] at z
-      exact (hMatchedB i).exists_nondegenerate_index 3 1 (by decide)
+      exact (hMatchedB i).bracket_ne_zero 3 1 (by decide)
         ((mul_eq_zero.1 z).resolve_left (pow_ne_zero 2 (inv_ne_zero ((hMatchedB i).ne 3))))
     obtain ⟨k, hk⟩ := exists_scalar_attaining_minor_bound (C.S x) ((hMatchedB i).ne 3)
     exact ⟨k, _, hx, hk⟩
@@ -177,7 +177,7 @@ theorem normalization_reduction_of_local_data (p1 : Statement2.NoSmallSelectedBl
       fun i j l => ⟨Set.mem_iUnion.2 ⟨(i, j, l), Or.inl rfl⟩, Set.mem_iUnion.2 ⟨(i, j, l), Or.inr (Or.inl rfl)⟩,
         Set.mem_iUnion.2 ⟨(i, j, l), Or.inr (Or.inr (Or.inl rfl))⟩,
         Set.mem_iUnion.2 ⟨(i, j, l), Or.inr (Or.inr (Or.inr rfl))⟩⟩⟩
-  obtain ⟨C, ⟨c⟩, h1, h3, h4⟩ := hW (OcticBounds.base_proof D a ∪ Set.range fun q : Fin 3 × Fin 4 => b q.1 q.2)
+  obtain ⟨C, ⟨c⟩, h1, h3, h4⟩ := hW (OcticBounds.octicBaseSet D a ∪ Set.range fun q : Fin 3 × Fin 4 => b q.1 q.2)
     (fun δ => OcticBounds.pairing_radical_bound D δ a (algebraMap K F ζ) ∪ E) ((finite_base_test_set a).union (Set.finite_range _))
     fun _ => (finite_bounded_exponent_products _ _).union hEFinite
   haveI := C.finite
@@ -231,7 +231,7 @@ theorem normalization_reduction_of_local_data (p1 : Statement2.NoSmallSelectedBl
       hF (hAuxW K F D a ζ _ (restrictComplexTests C sub) hζ hs ms Set.subset_union_left (restrictCoreTests c sub) X i L hF)
     have e : OcticBounds.reorderCoordinates (algebraMap K F ζ) i a = b i := by rw [hb]
     rw [e] at hF hCase
-    replace hF : ∀ x, OcticBounds.Flat (C.S x) (b i) X ∧ OcticBounds.normalizedField (C.S x) (b i) L := hF
+    replace hF : ∀ x, OcticBounds.Flat (C.S x) (b i) X ∧ OcticBounds.HasCommonMinorBoundAndLamApprox (C.S x) (b i) L := hF
     have s := hMatchedB i
     have hValNe := fun x => (C.S x).projectedUnitValuation.ne_zero_iff.2 (s.ne 3)
     have hEquivImp : ∀ x, (∃ w ∈ gaussValuations K (b i 1 / b i 3), (C.S x).projectedUnitValuation.IsEquiv w) →

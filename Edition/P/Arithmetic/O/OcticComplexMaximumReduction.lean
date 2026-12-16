@@ -180,7 +180,7 @@ theorem deriv_coord_ratio_ne_zero {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} {a : Fin 4 → F} (ha : OcticBounds.NondegenerateSolution D a) {i j : Fin 4} (hij : i ≠ j) :
     D (a i / a j) ≠ 0 := by
   intro h0
-  apply ha.exists_nondegenerate_index i j hij
+  apply ha.bracket_ne_zero i j hij
   have e : a i = a i / a j * a j := (div_mul_cancel₀ _ (ha.ne j)).symm
   have hD : D (a i) = a i / a j * D (a j) := by
     conv_lhs => rw [e]
@@ -218,7 +218,7 @@ theorem base_coord_max_across_edge {K F : Type} [Field K] [Field F] [Algebra K F
 
 theorem exists_vertex_with_label_symmetry {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
     (a : Fin 4 → F) (ζ : F) {B : Set F} (C : Complex 2 K F D B fun δ => pairing_radical_bound D δ a ζ)
-    (hC : Core C) (ha : NondegenerateSolution D a) (hB : base_proof D a ⊆ B) : ∃ x, HasNonconstantReduction (C.S x) a := by
+    (hC : Core C) (ha : NondegenerateSolution D a) (hB : octicBaseSet D a ⊆ B) : ∃ x, HasNonconstantReduction (C.S x) a := by
   by_contra hno
   simp only [not_exists] at hno
   obtain ⟨i, -, hi⟩ := Finset.exists_mem_eq_sup (Finset.univ : Finset (Fin 4))
@@ -398,7 +398,7 @@ theorem global_quantities_edge_laws (hM : EquivalentValuationsAgree) {K F : Type
 theorem global_orders_nonneg_at_boundary (hF : BoundaryValuationNonneg) (hE : BoxIntegrality) {K F : Type} [Field K] [IsAlgClosed K]
     [CharZero K] [Field F] [Algebra K F] {D : Derivation K F F} (a : Fin 4 → F) (z : K)
     {B : Set F} (C : Complex 2 K F D B fun δ => pairing_radical_bound D δ a (algebraMap K F z))
-    (hz : z ^ 8 = -1) (ha : NondegenerateSolution D a) (hm : HasBalancedPairMaxima K a) (hB : base_proof D a ⊆ B) (x : C.V)
+    (hz : z ^ 8 = -1) (ha : NondegenerateSolution D a) (hm : HasBalancedPairMaxima K a) (hB : octicBaseSet D a ⊆ B) (x : C.V)
     (d : (C.S x).Dir) (hd : ∀ e', ¬ C.Edge ⟨x, d⟩ e') :
     0 ≤ secondaryOrder (selectedPrimaryBoundSquared D ((C.S x).w d) ((C.S x).δ d) a (algebraMap K F z)) ∧
       0 ≤ secondaryOrder (selectedSecondaryBound D ((C.S x).w d) ((C.S x).δ d) a (algebraMap K F z)) := by

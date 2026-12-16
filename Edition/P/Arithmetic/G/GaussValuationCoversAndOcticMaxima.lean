@@ -123,7 +123,7 @@ theorem valuation_lt_of_pow_eight_lt {x : F} {M : Γ} (h : v (x ^ 8) < M ^ 8) : 
 
 theorem all_coords_max_and_octic_diff_lt {K : Type} [Field K] [Algebra K F] (D : Derivation K F F) (δ : F → F) {a : Fin 4 → F}
     (hNonzero : ∀ i, a i ≠ 0) (e : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) (h13 : v (a 1) = v (a 3)) (s : Bool)
-    (hR : OcticBounds.IsAdmissibleBlock D v δ (OcticBounds.homogeneous_vanish_of_generic s a)) :
+    (hR : OcticBounds.IsAdmissibleBlock D v δ (OcticBounds.swapPairsIf s a)) :
     (∀ i, v (a i) = maxCoordValuation v a) ∧ v (a 0 ^ 8 - a 1 ^ 8) < maxCoordValuation v a ^ 8 := by
   have hle := coord_valuation_le_max v a
   have hM : maxCoordValuation v a ≠ 0 := ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 ((Valuation.ne_zero_iff v).2 (hNonzero 0))) (hle 0))
@@ -157,7 +157,7 @@ theorem all_coords_max_and_octic_diff_lt {K : Type} [Field K] [Algebra K F] (D :
   have hpos : 0 < maxCoordValuation v a := zero_lt_iff.2 hM
   have hPow8Pos : 0 < maxCoordValuation v a ^ 8 := pow_pos hpos 8
   cases s
-  · have hs : OcticBounds.homogeneous_vanish_of_generic false a = a := by simp [OcticBounds.homogeneous_vanish_of_generic]
+  · have hs : OcticBounds.swapPairsIf false a = a := by simp [OcticBounds.swapPairsIf]
     rw [hs] at hR
     unfold OcticBounds.IsAdmissibleBlock at hR
     split_ifs at hR with hem
@@ -166,7 +166,7 @@ theorem all_coords_max_and_octic_diff_lt {K : Type} [Field K] [Algebra K F] (D :
       have := hR.2.1
       simp only [OcticBounds.normalizedOcticDifference, OcticBounds.octicDifference] at this
       exact (div_lt_one₀ hPow8Pos).1 this
-  · have hs : OcticBounds.homogeneous_vanish_of_generic true a = swapPairs3 a := by simp [OcticBounds.homogeneous_vanish_of_generic]
+  · have hs : OcticBounds.swapPairsIf true a = swapPairs3 a := by simp [OcticBounds.swapPairsIf]
     rw [hs] at hR
     unfold OcticBounds.IsAdmissibleBlock at hR
     have hA := coord_max_swap_pairs v a

@@ -19,7 +19,7 @@ def frameCoefficients (al x0 x1 : ℤ) : Fin 4 → Fin 3 → ℤ :=
   ![![1, -al, x0], ![0, 1, x1], ![0, 0, 1], ![-1, al - 1, -(x0 + x1 + 1)]]
 
 def framePolynomial (G : MvPolynomial (Fin 3) ℤ) (al x0 x1 : ℤ) : MvPolynomial (Fin 2) ℤ :=
-  aeval (fun j : Fin 3 => ratio_scalar_descends (frameCoefficients al x0 x1) 1 (X 0) (X 1) j.castSucc) G
+  aeval (fun j : Fin 3 => fourLinearForms (frameCoefficients al x0 x1) 1 (X 0) (X 1) j.castSucc) G
 
 def absCoeffSum2 {σ : Type} (P : MvPolynomial σ ℤ) : ℕ := ∑ a ∈ P.support, (P.coeff a).natAbs
 
@@ -60,8 +60,8 @@ theorem frame_coefficients_sum_zero_and_eval {K : Type} [Field K] (G : MvPolynom
     (he : G.IsHomogeneous e) (al x0 x1 : ℤ) (s : Fin 4 → K) (hs : NondegenerateZeroSum s)
     (hsG : aeval (Fin.init s) G = 0) (hb : s 0 - x0 * s 2 + al * (s 1 - x1 * s 2) ≠ 0) :
     (∀ j, ∑ i, frameCoefficients al x0 x1 i j = 0) ∧
-      (∀ v : Fin 4 → ℤ, ∑ i, v i = 0 → ∃ z x y, v = ratio_scalar_descends (frameCoefficients al x0 x1) z x y) ∧
-      (∀ i, s i = (s 0 - x0 * s 2 + al * (s 1 - x1 * s 2)) * ratio_scalar_descends (frameCoefficients al x0 x1) 1
+      (∀ v : Fin 4 → ℤ, ∑ i, v i = 0 → ∃ z x y, v = fourLinearForms (frameCoefficients al x0 x1) z x y) ∧
+      (∀ i, s i = (s 0 - x0 * s 2 + al * (s 1 - x1 * s 2)) * fourLinearForms (frameCoefficients al x0 x1) 1
         ((s 1 - x1 * s 2) / (s 0 - x0 * s 2 + al * (s 1 - x1 * s 2)))
         (s 2 / (s 0 - x0 * s 2 + al * (s 1 - x1 * s 2))) i) ∧
       aeval ![(s 1 - x1 * s 2) / (s 0 - x0 * s 2 + al * (s 1 - x1 * s 2)),
@@ -81,18 +81,18 @@ theorem frame_coefficients_sum_zero_and_eval {K : Type} [Field K] (G : MvPolynom
     have hv' : v 0 + v 1 + v 2 + v 3 = 0 := by simpa [Fin.sum_univ_four] using hWitness
     refine ⟨v 0 - x0 * v 2 + al * (v 1 - x1 * v 2), v 1 - x1 * v 2, v 2, ?_⟩
     funext i
-    fin_cases i <;> simp [ratio_scalar_descends, frameCoefficients]
+    fin_cases i <;> simp [fourLinearForms, frameCoefficients]
     linarith
   · intro i
-    fin_cases i <;> simp only [ratio_scalar_descends, frameCoefficients] <;> simp <;> field_simp <;>
+    fin_cases i <;> simp only [fourLinearForms, frameCoefficients] <;> simp <;> field_simp <;>
       simp only [h0, h1, h3] <;> ring
   · unfold framePolynomial
     rw [aeval_eq_bind₁, aeval_bind₁]
     have hEvalLinear : (fun j : Fin 3 => aeval ![A / B, s 2 / B]
-        (ratio_scalar_descends (frameCoefficients al x0 x1) 1 (X 0 : MvPolynomial (Fin 2) ℤ) (X 1) j.castSucc)) =
+        (fourLinearForms (frameCoefficients al x0 x1) 1 (X 0 : MvPolynomial (Fin 2) ℤ) (X 1) j.castSucc)) =
         fun j => B⁻¹ * Fin.init s j := by
       funext j
-      fin_cases j <;> simp [ratio_scalar_descends, frameCoefficients, Fin.init] <;> field_simp <;> simp only [h0, h1] <;> ring
+      fin_cases j <;> simp [fourLinearForms, frameCoefficients, Fin.init] <;> field_simp <;> simp only [h0, h1] <;> ring
     rw [hEvalLinear, aeval_homogeneous_scale G e he, hsG, mul_zero]
 
 theorem totalDegree_aeval_le_of_linear4 {σ τ : Type} (G : MvPolynomial σ ℤ) (g : σ → MvPolynomial τ ℤ)
@@ -252,8 +252,8 @@ theorem coeffAbsSum_X2 {σ : Type} (i : σ) : absCoeffSum2 (X i : MvPolynomial �
   rw [X, absCoeffSum_monomial]; rfl
 
 theorem affineForm_totalDegree_le_one (c : Fin 4 → Fin 3 → ℤ) (i : Fin 4) :
-    (ratio_scalar_descends c 1 (X 0 : MvPolynomial (Fin 2) ℤ) (X 1) i).totalDegree ≤ 1 := by
-  unfold ratio_scalar_descends
+    (fourLinearForms c 1 (X 0 : MvPolynomial (Fin 2) ℤ) (X 1) i).totalDegree ≤ 1 := by
+  unfold fourLinearForms
   refine (totalDegree_add _ _).trans (max_le ((totalDegree_add _ _).trans (max_le ?_ ?_)) ?_)
   · rw [mul_one, totalDegree_intCast]; omega
   · refine (totalDegree_mul _ _).trans ?_
@@ -262,9 +262,9 @@ theorem affineForm_totalDegree_le_one (c : Fin 4 → Fin 3 → ℤ) (i : Fin 4) 
     rw [totalDegree_intCast, totalDegree_X]
 
 theorem affineForm_coeffAbsSum_le (c : Fin 4 → Fin 3 → ℤ) (i : Fin 4) :
-    absCoeffSum2 (ratio_scalar_descends c 1 (X 0 : MvPolynomial (Fin 2) ℤ) (X 1) i) ≤
+    absCoeffSum2 (fourLinearForms c 1 (X 0 : MvPolynomial (Fin 2) ℤ) (X 1) i) ≤
       (c i 0).natAbs + (c i 1).natAbs + (c i 2).natAbs := by
-  unfold ratio_scalar_descends
+  unfold fourLinearForms
   refine (absCoeffSum_add_le _ _).trans (Nat.add_le_add ((absCoeffSum_add_le _ _).trans (Nat.add_le_add ?_ ?_)) ?_)
   · rw [mul_one, coeffAbsSum_intCast]
   · refine (coeffAbsSum_mul_le4 _ _).trans ?_
@@ -281,7 +281,7 @@ theorem abs_frameCoefficients_le (al x0 x1 : ℤ) (ha : 0 ≤ al) (h0 : 0 ≤ x0
     | (rw [abs_le]; constructor <;> linarith)
 
 theorem frameForm_coeffAbsSum_le (al x0 x1 : ℤ) (ha : 0 ≤ al) (h0 : 0 ≤ x0) (h1 : 0 ≤ x1) (i : Fin 3) :
-    ((absCoeffSum2 (ratio_scalar_descends (frameCoefficients al x0 x1) 1 (X 0 : MvPolynomial (Fin 2) ℤ) (X 1) (Fin.castSucc i)) : ℕ) : ℤ) ≤
+    ((absCoeffSum2 (fourLinearForms (frameCoefficients al x0 x1) 1 (X 0 : MvPolynomial (Fin 2) ℤ) (X 1) (Fin.castSucc i)) : ℕ) : ℤ) ≤
       al + x0 + x1 + 1 := by
   refine (Nat.cast_le.mpr (affineForm_coeffAbsSum_le _ _)).trans ?_
   push_cast
@@ -317,7 +317,7 @@ theorem size (m e : ℕ) (G : MvPolynomial (Fin 3) ℤ) (he : G.IsHomogeneous e)
   refine ⟨⟨hDegLe126.trans (hem.trans (by nlinarith)), ?_⟩, fun i j => (hCoeffBound3 i j).trans hM3⟩
   change absCoeffSum2 (framePolynomial G al x0 x1) ≤ _
   have hCoordBound : ∀ i : Fin 3,
-      absCoeffSum2 (ratio_scalar_descends (frameCoefficients al x0 x1) 1 (X 0 : MvPolynomial (Fin 2) ℤ) (X 1) (Fin.castSucc i)) ≤ M :=
+      absCoeffSum2 (fourLinearForms (frameCoefficients al x0 x1) 1 (X 0 : MvPolynomial (Fin 2) ℤ) (X 1) (Fin.castSucc i)) ≤ M :=
     fun i => by exact_mod_cast (frameForm_coeffAbsSum_le al x0 x1 ha0 h0 h1 i).trans hsum
   refine (coeffAbsSum_aeval_le G e M hDegree49 (by omega) _ hCoordBound).trans ?_
   calc absCoeffSum2 G * M ^ e ≤ 2 ^ (m * (m + 3)) * (2 ^ (2 * m + 3)) ^ m :=
@@ -903,7 +903,7 @@ theorem framePolynomial_map_rat (G : MvPolynomial (Fin 3) ℤ) (al x0 x1 : ℤ) 
   | mul_X p i hp =>
     simp only [map_mul, hp, aeval_X, map_X]
     congr 1
-    fin_cases i <;> (simp [ratio_scalar_descends, frameCoefficients]; try ring)
+    fin_cases i <;> (simp [fourLinearForms, frameCoefficients]; try ring)
 
 theorem coordinateChange_comp_inverse (al x0 x1 : ℤ) :
     (aeval (![X 0 - C (al : ℚ) * X 1 + C (x0 : ℚ) * X 2, X 1 + C (x1 : ℚ) * X 2, X 2] :
@@ -1038,18 +1038,18 @@ theorem support_degree_aeval_sub_aeval_lt {σ τ : Type} (G : MvPolynomial σ �
   exact h
 
 theorem linearPart_homogeneous (c : Fin 4 → Fin 3 → ℤ) (i : Fin 4) :
-    (ratio_scalar_descends c 0 (X 0 : MvPolynomial (Fin 2) ℤ) (X 1) i).IsHomogeneous 1 := by
-  unfold ratio_scalar_descends
+    (fourLinearForms c 0 (X 0 : MvPolynomial (Fin 2) ℤ) (X 1) i).IsHomogeneous 1 := by
+  unfold fourLinearForms
   rw [mul_zero, zero_add, ← eq_intCast (C : ℤ →+* MvPolynomial (Fin 2) ℤ) (c i 1),
     ← eq_intCast (C : ℤ →+* MvPolynomial (Fin 2) ℤ) (c i 2)]
   exact (isHomogeneous_C_mul_X _ _).add (isHomogeneous_C_mul_X _ _)
 
 theorem affineForm_sub_linearPart_degree_lt (c : Fin 4 → Fin 3 → ℤ) (i : Fin 4) :
-    ∀ d ∈ (ratio_scalar_descends c 1 (X 0 : MvPolynomial (Fin 2) ℤ) (X 1) i -
-      ratio_scalar_descends c 0 (X 0) (X 1) i).support, d.degree < 1 := by
-  have h : ratio_scalar_descends c 1 (X 0 : MvPolynomial (Fin 2) ℤ) (X 1) i - ratio_scalar_descends c 0 (X 0) (X 1) i =
+    ∀ d ∈ (fourLinearForms c 1 (X 0 : MvPolynomial (Fin 2) ℤ) (X 1) i -
+      fourLinearForms c 0 (X 0) (X 1) i).support, d.degree < 1 := by
+  have h : fourLinearForms c 1 (X 0 : MvPolynomial (Fin 2) ℤ) (X 1) i - fourLinearForms c 0 (X 0) (X 1) i =
       C (c i 0) := by
-    unfold ratio_scalar_descends
+    unfold fourLinearForms
     rw [eq_intCast (C : ℤ →+* MvPolynomial (Fin 2) ℤ)]
     ring
   rw [h]
@@ -1120,7 +1120,7 @@ theorem framePolynomial_degree_and_top (G : MvPolynomial (Fin 3) ℤ) (e : ℕ) 
     rintro rfl
     simp at hc
   obtain ⟨L, hLEq⟩ : ∃ L, L = aeval (fun j : Fin 3 =>
-      ratio_scalar_descends (frameCoefficients al x0 x1) 0 (X 0 : MvPolynomial (Fin 2) ℤ) (X 1) j.castSucc) G := ⟨_, rfl⟩
+      fourLinearForms (frameCoefficients al x0 x1) 0 (X 0 : MvPolynomial (Fin 2) ℤ) (X 1) j.castSucc) G := ⟨_, rfl⟩
   have hLHomog : L.IsHomogeneous e := by
     rw [hLEq]
     simpa using he.aeval _ (fun j => linearPart_homogeneous (frameCoefficients al x0 x1) j.castSucc)
@@ -1137,7 +1137,7 @@ theorem framePolynomial_degree_and_top (G : MvPolynomial (Fin 3) ℤ) (e : ℕ) 
       fun f p => by rw [aeval_eq_eval₂Hom, Algebra.algebraMap_self]; rfl
     rw [hk, hk, hLEq, aeval_aeval_int2]
     refine congrArg (fun f => aeval f G) (funext fun j => ?_)
-    fin_cases j <;> simp [ratio_scalar_descends, frameCoefficients]
+    fin_cases j <;> simp [fourLinearForms, frameCoefficients]
   have hLNeZero : L ≠ 0 := by
     rintro rfl
     rw [map_zero] at hEvalLEq
@@ -1155,7 +1155,7 @@ theorem framePolynomial_degree_and_top (G : MvPolynomial (Fin 3) ℤ) (e : ℕ) 
         1 + Polynomial.C (x1 : ℚ) * Polynomial.X, Polynomial.X] G := by
     rw [hLEq, aeval_aeval_int2]
     refine congrArg (fun f => aeval f G) (funext fun j => ?_)
-    fin_cases j <;> simp [ratio_scalar_descends, frameCoefficients] <;> ring
+    fin_cases j <;> simp [fourLinearForms, frameCoefficients] <;> ring
   refine ⟨hTotalDegree2, ?_, ?_⟩
   · unfold top
     rw [hTotalDegree2, hcomp, hT]
@@ -1584,7 +1584,7 @@ theorem top_coprime_of_line_eval_ne_zero (G : MvPolynomial (Fin 3) ℤ) (e : ℕ
     (x0 x1 : ℤ) (i : Fin 4) (p q : Fin 3 → ℚ)
     (hQ : aeval (fun j => Polynomial.C (p j) + Polynomial.C (q j) * Polynomial.X) G ≠ 0)
     (u w : ℤ → ℚ) (hw : ∀ al, w al ≠ 0)
-    (hLinearForm2 : ∀ al : ℤ, ratio_scalar_descends (frameCoefficients al x0 x1) 0 1 Polynomial.X i =
+    (hLinearForm2 : ∀ al : ℤ, fourLinearForms (frameCoefficients al x0 x1) 0 1 Polynomial.X i =
       Polynomial.C (u al) + Polynomial.C (w al) * Polynomial.X)
     (hEvalLinear : ∀ (al : ℤ) (j : Fin 3), Polynomial.eval (-u al / w al)
       (![Polynomial.C (x0 : ℚ) * Polynomial.X - Polynomial.C (al : ℚ),
@@ -1592,7 +1592,7 @@ theorem top_coprime_of_line_eval_ne_zero (G : MvPolynomial (Fin 3) ℤ) (e : ℕ
     ∃ Q : Polynomial ℚ, Q ≠ 0 ∧ Q.natDegree ≤ e ∧ ∀ al : ℤ, Q.eval (al : ℚ) ≠ 0 →
       IsCoprime (aeval ![Polynomial.C (x0 : ℚ) * Polynomial.X - Polynomial.C (al : ℚ),
         1 + Polynomial.C (x1 : ℚ) * Polynomial.X, Polynomial.X] G : Polynomial ℚ)
-        (ratio_scalar_descends (frameCoefficients al x0 x1) 0 1 Polynomial.X i) := by
+        (fourLinearForms (frameCoefficients al x0 x1) 0 1 Polynomial.X i) := by
   refine ⟨_, hQ, natDegree_aeval_linear_le G e he.totalDegree_le _ fun j => ?_, fun al hAlRange => ?_⟩
   · rw [add_comm]
     exact Polynomial.natDegree_linear_le
@@ -1611,14 +1611,14 @@ theorem coprime_third_form_witness {K : Type} [Field K] [CharZero K] (G : MvPoly
     ∃ Q : Polynomial ℚ, Q ≠ 0 ∧ Q.natDegree ≤ e ∧ ∀ al : ℤ, Q.eval (al : ℚ) ≠ 0 →
       IsCoprime (aeval ![Polynomial.C (x0 : ℚ) * Polynomial.X - Polynomial.C (al : ℚ),
         1 + Polynomial.C (x1 : ℚ) * Polynomial.X, Polynomial.X] G : Polynomial ℚ)
-        (ratio_scalar_descends (frameCoefficients al x0 x1) 0 1 Polynomial.X 2) := by
+        (fourLinearForms (frameCoefficients al x0 x1) 0 1 Polynomial.X 2) := by
   refine top_coprime_of_line_eval_ne_zero G e he x0 x1 2 ![0, 1, 0] ![-1, 0, 0] ?_ (fun _ => 0) (fun _ => 1)
     (fun _ => one_ne_zero) (fun al => ?_) (fun al j => ?_)
   · refine line_restriction_ne_zero G e hirr he v hWitness _ _ ![-X 2, X 1, X 0] ![X 2, X 1, -X 0] (fun j => ?_)
       (fun j => ?_) (by simpa using hLastNe3) (by simp)
     · fin_cases j <;> (refine MvPolynomial.funext fun y => ?_; simp <;> field_simp <;> ring)
     · fin_cases j <;> (refine MvPolynomial.funext fun y => ?_; simp <;> field_simp <;> ring)
-  · (refine Polynomial.funext fun t => ?_; simp [ratio_scalar_descends, frameCoefficients] <;> ring)
+  · (refine Polynomial.funext fun t => ?_; simp [fourLinearForms, frameCoefficients] <;> ring)
   · fin_cases j <;> (simp <;> field_simp <;> ring)
 
 theorem coprime_second_form_witness {K : Type} [Field K] [CharZero K] (G : MvPolynomial (Fin 3) ℤ) (e : ℕ)
@@ -1627,11 +1627,11 @@ theorem coprime_second_form_witness {K : Type} [Field K] [CharZero K] (G : MvPol
     ∃ Q : Polynomial ℚ, Q ≠ 0 ∧ Q.natDegree ≤ e ∧ ∀ al : ℤ, Q.eval (al : ℚ) ≠ 0 →
       IsCoprime (aeval ![Polynomial.C (x0 : ℚ) * Polynomial.X - Polynomial.C (al : ℚ),
         1 + Polynomial.C (x1 : ℚ) * Polynomial.X, Polynomial.X] G : Polynomial ℚ)
-        (ratio_scalar_descends (frameCoefficients al x0 x1) 0 1 Polynomial.X 1) := by
+        (fourLinearForms (frameCoefficients al x0 x1) 0 1 Polynomial.X 1) := by
   by_cases hx : x1 = 0
   · refine ⟨1, one_ne_zero, by simp, fun al _ => ?_⟩
-    have : ratio_scalar_descends (frameCoefficients al x0 x1) 0 1 Polynomial.X 1 = Polynomial.C (1 : ℚ) := by
-      subst hx; (refine Polynomial.funext fun t => ?_; simp [ratio_scalar_descends, frameCoefficients] <;> ring)
+    have : fourLinearForms (frameCoefficients al x0 x1) 0 1 Polynomial.X 1 = Polynomial.C (1 : ℚ) := by
+      subst hx; (refine Polynomial.funext fun t => ?_; simp [fourLinearForms, frameCoefficients] <;> ring)
     rw [this]
     exact isCoprime_nonzero_constant _ 1 one_ne_zero
   · have hx' : (x1 : ℚ) ≠ 0 := by exact_mod_cast hx
@@ -1643,7 +1643,7 @@ theorem coprime_second_form_witness {K : Type} [Field K] [CharZero K] (G : MvPol
         (by simpa using hv1) (by simp)
       · fin_cases j <;> (refine MvPolynomial.funext fun y => ?_; simp <;> field_simp <;> ring)
       · fin_cases j <;> (refine MvPolynomial.funext fun y => ?_; simp <;> field_simp <;> ring)
-    · (refine Polynomial.funext fun t => ?_; simp [ratio_scalar_descends, frameCoefficients] <;> ring)
+    · (refine Polynomial.funext fun t => ?_; simp [fourLinearForms, frameCoefficients] <;> ring)
     · fin_cases j <;> (simp <;> field_simp <;> ring)
 
 theorem coprime_first_form_witness {K : Type} [Field K] [CharZero K] (G : MvPolynomial (Fin 3) ℤ) (e : ℕ)
@@ -1652,11 +1652,11 @@ theorem coprime_first_form_witness {K : Type} [Field K] [CharZero K] (G : MvPoly
     ∃ Q : Polynomial ℚ, Q ≠ 0 ∧ Q.natDegree ≤ e ∧ ∀ al : ℤ, Q.eval (al : ℚ) ≠ 0 →
       IsCoprime (aeval ![Polynomial.C (x0 : ℚ) * Polynomial.X - Polynomial.C (al : ℚ),
         1 + Polynomial.C (x1 : ℚ) * Polynomial.X, Polynomial.X] G : Polynomial ℚ)
-        (ratio_scalar_descends (frameCoefficients al x0 x1) 0 1 Polynomial.X 0) := by
+        (fourLinearForms (frameCoefficients al x0 x1) 0 1 Polynomial.X 0) := by
   by_cases hx : x0 = 0
   · refine ⟨Polynomial.X, Polynomial.X_ne_zero, by simpa using he1, fun al hAlRange => ?_⟩
-    have : ratio_scalar_descends (frameCoefficients al x0 x1) 0 1 Polynomial.X 0 = Polynomial.C (-(al : ℚ)) := by
-      subst hx; (refine Polynomial.funext fun t => ?_; simp [ratio_scalar_descends, frameCoefficients] <;> ring)
+    have : fourLinearForms (frameCoefficients al x0 x1) 0 1 Polynomial.X 0 = Polynomial.C (-(al : ℚ)) := by
+      subst hx; (refine Polynomial.funext fun t => ?_; simp [fourLinearForms, frameCoefficients] <;> ring)
     rw [this]
     exact isCoprime_nonzero_constant _ _ (by simpa using hAlRange)
   · have hx' : (x0 : ℚ) ≠ 0 := by exact_mod_cast hx
@@ -1668,7 +1668,7 @@ theorem coprime_first_form_witness {K : Type} [Field K] [CharZero K] (G : MvPoly
         (by simpa using hFirstNe3) (by simp)
       · fin_cases j <;> (refine MvPolynomial.funext fun y => ?_; simp <;> field_simp <;> ring)
       · fin_cases j <;> (refine MvPolynomial.funext fun y => ?_; simp <;> field_simp <;> ring)
-    · (refine Polynomial.funext fun t => ?_; simp [ratio_scalar_descends, frameCoefficients] <;> ring)
+    · (refine Polynomial.funext fun t => ?_; simp [fourLinearForms, frameCoefficients] <;> ring)
     · fin_cases j <;> (simp <;> field_simp <;> ring)
 
 theorem coprime_fourth_form_witness {K : Type} [Field K] [CharZero K] (G : MvPolynomial (Fin 3) ℤ) (e : ℕ)
@@ -1678,7 +1678,7 @@ theorem coprime_fourth_form_witness {K : Type} [Field K] [CharZero K] (G : MvPol
     ∃ Q : Polynomial ℚ, Q ≠ 0 ∧ Q.natDegree ≤ e ∧ ∀ al : ℤ, Q.eval (al : ℚ) ≠ 0 →
       IsCoprime (aeval ![Polynomial.C (x0 : ℚ) * Polynomial.X - Polynomial.C (al : ℚ),
         1 + Polynomial.C (x1 : ℚ) * Polynomial.X, Polynomial.X] G : Polynomial ℚ)
-        (ratio_scalar_descends (frameCoefficients al x0 x1) 0 1 Polynomial.X 3) := by
+        (fourLinearForms (frameCoefficients al x0 x1) 0 1 Polynomial.X 3) := by
   have hm : ((x0 : ℚ) + x1 + 1) ≠ 0 := by
     have : (0 : ℚ) ≤ x0 := by exact_mod_cast h0
     have : (0 : ℚ) ≤ x1 := by exact_mod_cast h1
@@ -1697,7 +1697,7 @@ theorem coprime_fourth_form_witness {K : Type} [Field K] [CharZero K] (G : MvPol
       (fun j => ?_) (fun j => ?_) (by simpa using hSumNe9) (by simp)
     · fin_cases j <;> (refine MvPolynomial.funext fun y => ?_; simp <;> field_simp <;> ring)
     · fin_cases j <;> (refine MvPolynomial.funext fun y => ?_; simp <;> field_simp <;> ring)
-  · (refine Polynomial.funext fun t => ?_; simp [ratio_scalar_descends, frameCoefficients] <;> ring)
+  · (refine Polynomial.funext fun t => ?_; simp [fourLinearForms, frameCoefficients] <;> ring)
   · rw [neg_div_neg_eq]
     fin_cases j <;> (simp <;> field_simp <;> ring)
 
@@ -1747,7 +1747,7 @@ theorem exists_small_bad_parameter_set {K : Type} [Field K] [CharZero K] (G : Mv
       s 0 - x0 * s 2 + al * (s 1 - x1 * s 2) ≠ 0 ∧
       ∀ i, IsCoprime (aeval ![Polynomial.C (x0 : ℚ) * Polynomial.X - Polynomial.C (al : ℚ),
         1 + Polynomial.C (x1 : ℚ) * Polynomial.X, Polynomial.X] G : Polynomial ℚ)
-        (ratio_scalar_descends (frameCoefficients al x0 x1) 0 1 Polynomial.X i) := by
+        (fourLinearForms (frameCoefficients al x0 x1) 0 1 Polynomial.X i) := by
   have hWitness : aeval (Fin.init s) G = 0 := hsG
   have hsum : s 0 + s 1 + s 2 + s 3 = 0 := by simpa [Fin.sum_univ_four] using hs.1
   have hq : ∀ i, s i ≠ 0 := hs.2.1
@@ -1789,7 +1789,7 @@ theorem exists_good_frame_parameter {K : Type} [Field K] [CharZero K] (G : MvPol
     ∃ al : ℤ, 0 ≤ al ∧ al ≤ 3 * (e + 1) ^ 2 ∧ s 0 - x0 * s 2 + al * (s 1 - x1 * s 2) ≠ 0 ∧
       (top (framePolynomial G al x0 x1)).natDegree = (framePolynomial G al x0 x1).totalDegree ∧
       (top (framePolynomial G al x0 x1)).Separable ∧
-      ∀ i, IsCoprime (top (framePolynomial G al x0 x1)) (ratio_scalar_descends (frameCoefficients al x0 x1) 0 1 Polynomial.X i) := by
+      ∀ i, IsCoprime (top (framePolynomial G al x0 x1)) (fourLinearForms (frameCoefficients al x0 x1) 0 1 Polynomial.X i) := by
   obtain ⟨hGenericTop, hGoodSet, hTopDegree, hTopSpec, hspec⟩ := generic_top_properties G e hirr he he1 x0 x1 hc
   have hc' : ((eval ![x0, x1, 1] G : ℤ) : ℚ) ≠ 0 := by exact_mod_cast hc
   obtain ⟨SplitIndex, hBI, hBadSetSpec⟩ := exists_small_bad_specialization_set _ e _ hc' hGenericTop hGoodSet he1 hTopDegree hTopSpec

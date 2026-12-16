@@ -14,7 +14,7 @@ theorem pairing_radical_bound : PrimitiveSumRadicalBound := FourPointHypotheses.
 
 theorem four_nonzero_terms_height_bound : FourNonzeroTermsHeightBound := fun _ _ _ N h7 hArg c x p => FourPointHypotheses.exponent_mul_logHeight_le_ack N h7 hArg c x p
 
-theorem low : ActiveKeysBounded := fun k L _ _ _ _ _ h g => FourPointHypotheses.integral_basis_criterion k L h g (QuadrilateralBound.CurveReduction2.curve_function_field_has_parameter h)
+theorem low : ActiveKeysBounded := fun k L _ _ _ _ _ h g => FourPointHypotheses.low_genus_model_exists k L h g (QuadrilateralBound.CurveReduction2.curve_function_field_has_parameter h)
 
 theorem curve_regime_input : PadicCubicGrowth.QuadraticModelGenusFormula :=
   FourPointHypotheses.quadratic_cover_case (Curves2.integral_basis_corollaries_reduction Curves2.exists_two_chart_integral_basis Curves2.trace_dual_denominator_bounds (Curves2.differential_basis_of_trace_duality Curves2.trace_dual_denominator_bounds)).1

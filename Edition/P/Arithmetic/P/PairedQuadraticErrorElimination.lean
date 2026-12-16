@@ -22,12 +22,12 @@ theorem quartic_defects_eq_of_octic {B : Type} [CommRing B] (x t z firstRoot sec
 
 theorem representation_of_paired_quadratics {F : Type} [Field F] (a : Fin 4 → F) (h3 : a 3 = 1) (firstRoot secondRoot2 al : F) (h1 : firstRoot ^ 8 = -1)
     (h2 : secondRoot2 ^ 8 = -1) (ha : al ^ 4 = 2) (hFirstEq13 : a 0 ^ 2 + (firstRoot * a 1) ^ 2 - al * (a 2 * secondRoot2) = 0)
-    (hSecondEq9 : a 2 ^ 2 + secondRoot2 ^ 2 - al * (a 0 * (firstRoot * a 1)) = 0) : OctavicParametrization (pairing_radical_bound a) := by
+    (hSecondEq9 : a 2 ^ 2 + secondRoot2 ^ 2 - al * (a 0 * (firstRoot * a 1)) = 0) : OctavicParametrization (signedEighthPowers a) := by
   refine ⟨1, al, a 0, firstRoot * a 1, a 2, secondRoot2, ha, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · simp [pairing_radical_bound]
-  · simp [pairing_radical_bound, mul_pow, h1]
-  · simp [pairing_radical_bound]
-  · simp [pairing_radical_bound, h2, h3]
+  · simp [signedEighthPowers]
+  · simp [signedEighthPowers, mul_pow, h1]
+  · simp [signedEighthPowers]
+  · simp [signedEighthPowers, h2, h3]
   · linear_combination hFirstEq13
   · linear_combination hSecondEq9
 

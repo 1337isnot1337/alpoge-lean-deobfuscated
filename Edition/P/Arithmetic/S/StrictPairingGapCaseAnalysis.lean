@@ -485,7 +485,7 @@ theorem pairing_prod_le_nu_of_lt {K F : Type} [Field K] [Field F] [Algebra K F] 
 
 theorem false_of_controlled_lt_pairing_case (hA : LocalSymbolBounds) (hS : RadiusProperties) (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F]
     [Algebra K F] (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ) (δ q : F → F)
-    (h2 : w 2 < 1) (hδ : IsApproximateDerivation2 2 w δ) (hq : QuadraticCorrectionBounds w δ q) (hL : ActiveKeysBounded D w δ q u)
+    (h2 : w 2 < 1) (hδ : IsApproximateDerivation2 2 w δ) (hq : QuadraticCorrectionBounds w δ q) (hL : AuxiliaryValuesBelowRadius D w δ q u)
     (hnn : pairValuationMax D w u < pairValuationSup D w u)
     (hN : LocalConfiguration D w u) (h13 : w (u 1) < w (u 3)) (hR : pairingGrowth D w δ u = (pairValuationSup D w u * pairValuationMax D w u) ^ 7) :
     False := by
@@ -656,8 +656,8 @@ theorem matchedBasic_comp_perm8 {K F : Type} [Field K] [Field F] [Algebra K F] {
 
 theorem activeKeysBounded_comp_perm {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
     {w : Valuation F Γ} {δ q : F → F} {u : Fin 4 → F} (σ : Perm (Fin 4))
-    (hRadiusPerm : pairingGrowth D w δ (u ∘ σ) = pairingGrowth D w δ u) (hL : ActiveKeysBounded D w δ q u) :
-    ActiveKeysBounded D w δ q (u ∘ σ) := by
+    (hRadiusPerm : pairingGrowth D w δ (u ∘ σ) = pairingGrowth D w δ u) (hL : AuxiliaryValuesBelowRadius D w δ q u) :
+    AuxiliaryValuesBelowRadius D w δ q (u ∘ σ) := by
   intro τ E hE
   rw [hRadiusPerm]
   exact hL (σ * τ) E hE
@@ -665,7 +665,7 @@ theorem activeKeysBounded_comp_perm {K F : Type} [Field K] [Field F] [Algebra K 
 
 theorem false_of_controlled_gt_pairing_case (hA : LocalSymbolBounds) (hS : RadiusProperties) (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F]
     [Algebra K F] (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ) (δ q : F → F)
-    (h2 : w 2 < 1) (hδ : IsApproximateDerivation2 2 w δ) (hq : QuadraticCorrectionBounds w δ q) (hL : ActiveKeysBounded D w δ q u)
+    (h2 : w 2 < 1) (hδ : IsApproximateDerivation2 2 w δ) (hq : QuadraticCorrectionBounds w δ q) (hL : AuxiliaryValuesBelowRadius D w δ q u)
     (hnn : pairValuationMax D w u < pairValuationSup D w u)
     (hN : LocalConfiguration D w u) (h31 : w (u 3) < w (u 1)) (hR : pairingGrowth D w δ u = (pairValuationSup D w u * pairValuationMax D w u) ^ 7) :
     False := by
@@ -1039,7 +1039,7 @@ theorem maxPairing_comp_perm4 {K F : Type} [Field K] [Field F] [Algebra K F] (D 
 
 theorem false_of_controlled_eq_pairing_case (hA : LocalSymbolBounds) (hS : RadiusProperties) (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F]
     [Algebra K F] (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ) (δ q : F → F)
-    (h2 : w 2 < 1) (hδ : IsApproximateDerivation2 2 w δ) (hq : QuadraticCorrectionBounds w δ q) (hL : ActiveKeysBounded D w δ q u)
+    (h2 : w 2 < 1) (hδ : IsApproximateDerivation2 2 w δ) (hq : QuadraticCorrectionBounds w δ q) (hL : AuxiliaryValuesBelowRadius D w δ q u)
     (hnn : pairValuationMax D w u < pairValuationSup D w u)
     (hN : LocalConfiguration D w u) (h13 : w (u 1) = w (u 3)) (hR : pairingGrowth D w δ u = (pairValuationSup D w u * pairValuationMax D w u) ^ 7) :
     False := by
@@ -1423,7 +1423,7 @@ theorem no_double_cancellation {F : Type} [Field F] (w : Valuation F Γ) (u : Fi
 
 theorem false_of_uncontrolled_low_left (hA : LocalSymbolBounds) (hS : RadiusProperties) (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F]
     [Algebra K F] (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ) (δ q : F → F)
-    (h2 : w 2 < 1) (hδ : IsApproximateDerivation2 2 w δ) (hq : QuadraticCorrectionBounds w δ q) (hL : ActiveKeysBounded D w δ q u)
+    (h2 : w 2 < 1) (hδ : IsApproximateDerivation2 2 w δ) (hq : QuadraticCorrectionBounds w δ q) (hL : AuxiliaryValuesBelowRadius D w δ q u)
     (hnn : pairValuationMax D w u < pairValuationSup D w u)
     (hN : ¬ LocalConfiguration D w u) (hV : max (w (u 0)) (w (u 1)) < maxCoordValuation w u)
     (hbe : w (u 0 + u 1) = pairMaxRatio w u * maxCoordValuation w u) (hDegreeEq25 : pairMaxRatio w u < 1) (hR : pairingGrowth D w δ u = (pairValuationSup D w u * pairValuationMax D w u) ^ 7) :
@@ -1707,14 +1707,14 @@ theorem matchedBasic_comp_perm10 {K F : Type} [Field K] [Field F] [Algebra K F] 
 
 theorem activeKeysBounded_comp_perm2 {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (δ q : F → F) (u : Fin 4 → F) (τ : Perm (Fin 4))
-    (hR : pairingGrowth D w δ (u ∘ τ) = pairingGrowth D w δ u) (hL : ActiveKeysBounded D w δ q u) : ActiveKeysBounded D w δ q (u ∘ τ) := by
+    (hR : pairingGrowth D w δ (u ∘ τ) = pairingGrowth D w δ u) (hL : AuxiliaryValuesBelowRadius D w δ q u) : AuxiliaryValuesBelowRadius D w δ q (u ∘ τ) := by
   intro σ E hE
   rw [hR]
   exact hL (τ * σ) E hE
 
 theorem false_of_uncontrolled_low_right (hA : LocalSymbolBounds) (hS : RadiusProperties) (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F]
     [Algebra K F] (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ) (δ q : F → F)
-    (h2 : w 2 < 1) (hδ : IsApproximateDerivation2 2 w δ) (hq : QuadraticCorrectionBounds w δ q) (hL : ActiveKeysBounded D w δ q u)
+    (h2 : w 2 < 1) (hδ : IsApproximateDerivation2 2 w δ) (hq : QuadraticCorrectionBounds w δ q) (hL : AuxiliaryValuesBelowRadius D w δ q u)
     (hnn : pairValuationMax D w u < pairValuationSup D w u)
     (hN : ¬ LocalConfiguration D w u) (hV : max (w (u 2)) (w (u 3)) < maxCoordValuation w u)
     (hbe : w (u 0 + u 1) = pairMaxRatio w u * maxCoordValuation w u) (hDegreeEq25 : pairMaxRatio w u < 1) (hR : pairingGrowth D w δ u = (pairValuationSup D w u * pairValuationMax D w u) ^ 7) :
@@ -1983,7 +1983,7 @@ theorem scaling_identity (a c G X : Γ) (ha : a ≠ 0) (hc : c ≠ 0) :
   field_simp
 
 theorem false_of_ratio_radius_case {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
-    (δ q : F → F) (u : Fin 4 → F) (w : Valuation F Γ) (hL : ActiveKeysBounded D w δ q u)
+    (δ q : F → F) (u : Fin 4 → F) (w : Valuation F Γ) (hL : AuxiliaryValuesBelowRadius D w δ q u)
     (hR : pairingGrowth D w δ u = ((w (u 0 + u 1) / maxCoordValuation w u) ^ 7 * pairValuationSup D w u ^ 2 / pairMaxRatio w u ^ 5) ^ 7)
     (hnA : maxCoordValuation w u = w (u 3)) (hDegreeEq25 : pairMaxRatio w u = w (u 1) / w (u 3))
     (hEValBound : pairValuationSup D w u = w (u 1) / w (u 3) * w (logDeriv2 D (u 1 / u 3)) ^ 7)
@@ -2041,7 +2041,7 @@ theorem false_of_ratio_radius_case {K F : Type} [Field K] [Field F] [Algebra K F
 
 theorem false_of_controlled_lt_ratio_case (hA : LocalSymbolBounds) (hS : RadiusProperties) (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F]
     [Algebra K F] (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ) (δ q : F → F)
-    (h2 : w 2 < 1) (hδ : IsApproximateDerivation2 2 w δ) (hq : QuadraticCorrectionBounds w δ q) (hL : ActiveKeysBounded D w δ q u)
+    (h2 : w 2 < 1) (hδ : IsApproximateDerivation2 2 w δ) (hq : QuadraticCorrectionBounds w δ q) (hL : AuxiliaryValuesBelowRadius D w δ q u)
     (hnn : pairValuationMax D w u < pairValuationSup D w u)
     (hN : LocalConfiguration D w u) (h13 : w (u 1) < w (u 3)) (hRSpec13 : (pairValuationSup D w u * pairValuationMax D w u) ^ 7 < pairingGrowth D w δ u)
     (hR : pairingGrowth D w δ u = ((w (u 0 + u 1) / maxCoordValuation w u) ^ 7 * pairValuationSup D w u ^ 2 / pairMaxRatio w u ^ 5) ^ 7) :
@@ -2308,7 +2308,7 @@ theorem maxPairing_comp_perm6 {K F : Type} [Field K] [Field F] [Algebra K F] (D 
 
 theorem false_of_controlled_gt_ratio_case (hA : LocalSymbolBounds) (hS : RadiusProperties) (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F]
     [Algebra K F] (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ) (δ q : F → F)
-    (h2 : w 2 < 1) (hδ : IsApproximateDerivation2 2 w δ) (hq : QuadraticCorrectionBounds w δ q) (hL : ActiveKeysBounded D w δ q u)
+    (h2 : w 2 < 1) (hδ : IsApproximateDerivation2 2 w δ) (hq : QuadraticCorrectionBounds w δ q) (hL : AuxiliaryValuesBelowRadius D w δ q u)
     (hnn : pairValuationMax D w u < pairValuationSup D w u)
     (hN : LocalConfiguration D w u) (h31 : w (u 3) < w (u 1)) (hRSpec13 : (pairValuationSup D w u * pairValuationMax D w u) ^ 7 < pairingGrowth D w δ u)
     (hR : pairingGrowth D w δ u = ((w (u 0 + u 1) / maxCoordValuation w u) ^ 7 * pairValuationSup D w u ^ 2 / pairMaxRatio w u ^ 5) ^ 7) :
@@ -2339,7 +2339,7 @@ theorem false_of_controlled_gt_ratio_case (hA : LocalSymbolBounds) (hS : RadiusP
       simpa only [Function.comp_apply, hTermLt6] using hN.2.1
   have h13 : w ((u ∘ σ) 1) < w ((u ∘ σ) 3) := by
     simpa only [Function.comp_apply, e1, hTermLt6] using h31
-  have hSigmaSpec : ActiveKeysBounded D w δ q (u ∘ σ) := by
+  have hSigmaSpec : AuxiliaryValuesBelowRadius D w δ q (u ∘ σ) := by
     intro τ E hE
     rw [hRadiusPermEq]
     exact hL (σ * τ) E hE
@@ -2720,7 +2720,7 @@ theorem nu_term_identity {F : Type} [Field F] (w : Valuation F Γ) (P H x0 a J :
 
 theorem false_of_controlled_aux_case (hA : LocalSymbolBounds) (hS : RadiusProperties) (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F]
     [Algebra K F] (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ) (δ q : F → F)
-    (h2 : w 2 < 1) (hδ : IsApproximateDerivation2 2 w δ) (hq : QuadraticCorrectionBounds w δ q) (hL : ActiveKeysBounded D w δ q u)
+    (h2 : w 2 < 1) (hδ : IsApproximateDerivation2 2 w δ) (hq : QuadraticCorrectionBounds w δ q) (hL : AuxiliaryValuesBelowRadius D w δ q u)
     (hnn : pairValuationMax D w u < pairValuationSup D w u)
     (hN : LocalConfiguration D w u) (hRSpec13 : (pairValuationSup D w u * pairValuationMax D w u) ^ 7 < pairingGrowth D w δ u)
     (hProdLtBound : ((w (u 0 + u 1) / maxCoordValuation w u) ^ 7 * pairValuationSup D w u ^ 2 / pairMaxRatio w u ^ 5) ^ 7 < pairingGrowth D w δ u) (hIndexJ : pairMaxRatio w u * pairValuationSup D w u ≤ symbolOrMinorSize D w δ u)
@@ -3082,7 +3082,7 @@ theorem high_coords_eq_sup {K F : Type} [Field K] [Field F] [Algebra K F] {D : D
 
 theorem false_of_uncontrolled_aux_left (hA : LocalSymbolBounds) (hS : RadiusProperties) (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F]
     [Algebra K F] (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ) (δ q : F → F)
-    (h2 : w 2 < 1) (hδ : IsApproximateDerivation2 2 w δ) (hq : QuadraticCorrectionBounds w δ q) (hL : ActiveKeysBounded D w δ q u)
+    (h2 : w 2 < 1) (hδ : IsApproximateDerivation2 2 w δ) (hq : QuadraticCorrectionBounds w δ q) (hL : AuxiliaryValuesBelowRadius D w δ q u)
     (hnn : pairValuationMax D w u < pairValuationSup D w u)
     (hN : ¬ LocalConfiguration D w u) (hV : max (w (u 0)) (w (u 1)) < maxCoordValuation w u)
     (hbe : w (u 0 + u 1) = pairMaxRatio w u * maxCoordValuation w u) (hDegreeEq25 : pairMaxRatio w u < 1) (hRSpec13 : (pairValuationSup D w u * pairValuationMax D w u) ^ 7 < pairingGrowth D w δ u)
@@ -3258,7 +3258,7 @@ theorem logDeriv_mul4 {K F : Type} [Field K] [Field F] [Algebra K F] (D : Deriva
 
 theorem false_of_uncontrolled_aux_right (hA : LocalSymbolBounds) (hS : RadiusProperties) (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F]
     [Algebra K F] (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ) (δ q : F → F)
-    (h2 : w 2 < 1) (hδ : IsApproximateDerivation2 2 w δ) (hq : QuadraticCorrectionBounds w δ q) (hL : ActiveKeysBounded D w δ q u)
+    (h2 : w 2 < 1) (hδ : IsApproximateDerivation2 2 w δ) (hq : QuadraticCorrectionBounds w δ q) (hL : AuxiliaryValuesBelowRadius D w δ q u)
     (hnn : pairValuationMax D w u < pairValuationSup D w u)
     (hN : ¬ LocalConfiguration D w u) (hV : max (w (u 2)) (w (u 3)) < maxCoordValuation w u)
     (hbe : w (u 0 + u 1) = pairMaxRatio w u * maxCoordValuation w u) (hDegreeEq25 : pairMaxRatio w u < 1) (hRSpec13 : (pairValuationSup D w u * pairValuationMax D w u) ^ 7 < pairingGrowth D w δ u)

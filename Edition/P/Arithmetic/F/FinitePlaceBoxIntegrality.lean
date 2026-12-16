@@ -222,8 +222,8 @@ theorem transformed_tuple_properties {F : Type} [Field F] (a : Fin 4 → F) (ζ 
   refine ⟨⟨0, 0, by funext j; fin_cases j <;> simp [kleinFourPermute, reorderCoordinates]⟩, ?_, ?_, ?_, ?_⟩
   · rintro ⟨i, s⟩
     cases s
-    · exact ⟨i, 0, by simp [selectedColumn, homogeneous_vanish_of_generic, kleinFourPermute]⟩
-    · exact ⟨i, 2, by simp [selectedColumn, homogeneous_vanish_of_generic, kleinFourPermute]⟩
+    · exact ⟨i, 0, by simp [selectedColumn, swapPairsIf, kleinFourPermute]⟩
+    · exact ⟨i, 2, by simp [selectedColumn, swapPairsIf, kleinFourPermute]⟩
   · rintro b k ⟨i, k', rfl⟩
     obtain ⟨k'', h⟩ := reindex_comp2 k k' (reorderCoordinates ζ i a)
     exact ⟨i, k'', h⟩

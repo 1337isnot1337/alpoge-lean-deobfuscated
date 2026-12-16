@@ -18,7 +18,7 @@ namespace square_step_obstruction
 def MatchedCorrectionHypotheses {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F} (u : Fin 4 → F)
     (S : DirectionalValuationSystem 2 K F D) (q0 : F → F) (q : S.Dir → F → F) : Prop :=
   Loc ∧ NondegenerateSolution D u ∧ (∃ t, IsDerivativeControlParameter2 S t) ∧ QuadraticCorrectionBounds S.projectedUnitValuation S.δ0 q0 ∧ (∀ d, QuadraticCorrectionBounds (S.w d) (S.δ d) (q d)) ∧
-    ActiveKeysBounded D S.projectedUnitValuation S.δ0 q0 u ∧ ¬ HasSubmaximalPairing D S.projectedUnitValuation u ∧ AllPairSumsBelowMax S.projectedUnitValuation u
+    AuxiliaryValuesBelowRadius D S.projectedUnitValuation S.δ0 q0 u ∧ ¬ HasSubmaximalPairing D S.projectedUnitValuation u ∧ AllPairSumsBelowMax S.projectedUnitValuation u
 
 def approxDefect {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F) (w : Valuation F Γ)
     (δ : F → F) (u : Fin 4 → F) : Γ :=

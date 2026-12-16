@@ -28,7 +28,7 @@ def OrderEightOrDirectionalBounds : Prop := ForallNondegenerateSolutions fun {K 
     (∀ x d v, agreesWithPlaceOn (C.S x) (C.q x d) (T ((C.S x).δ d) (C.q x d)) d v → ∀ i, normalizedCoordOrder v u i = 0 ∨
         normalizedCoordOrder v u i = 8) ∨
       ∀ x, UniformFourthPowerBound u (C.S x) Θ ∧ ∀ d, (∃ e', C.Edge ⟨x, d⟩ e') ∨ OrderEightDirectionBound u (C.S x) Θ d
-def DirectionalBoundsFromTwoInputs : Prop := degreeBounded → EmptyIndexAndAuxiliaryBounds → DirectionalMaxAndDerivativeBounds
+def DirectionalBoundsFromTwoInputs : Prop := LocalAndDirectionalHypotheses → EmptyIndexAndAuxiliaryBounds → DirectionalMaxAndDerivativeBounds
 def OrderDichotomyFromLocalInput : Prop := DirectionalOrderEstimates → OrderEightOrDirectionalBounds
 
 end ArithmeticCore.QuadrilateralBound

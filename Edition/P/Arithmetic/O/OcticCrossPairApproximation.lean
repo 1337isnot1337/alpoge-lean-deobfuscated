@@ -124,7 +124,7 @@ theorem pair_normalized_minor_bound_eq_div (w : Valuation F Γ) (a : Fin 4 → F
   field_simp
 
 theorem minor_sup_pos (w : Valuation F Γ) {a : Fin 4 → F} (hs : NondegenerateSolution D a) : 0 < minorSup2 D w a :=
-  lt_of_lt_of_le ((Valuation.pos_iff w).mpr (hs.exists_nondegenerate_index 0 1 (by decide)))
+  lt_of_lt_of_le ((Valuation.pos_iff w).mpr (hs.bracket_ne_zero 0 1 (by decide)))
     (Finset.le_sup (f := fun q : Fin 4 × Fin 4 => w (derivativeBracket D a q.1 q.2)) (Finset.mem_univ (0, 1)))
 
 theorem minor_valuation_le_sup (w : Valuation F Γ) (a : Fin 4 → F) (i j : Fin 4) : w (derivativeBracket D a i j) ≤ minorSup2 D w a :=
@@ -335,7 +335,7 @@ theorem pair_minor_bounds_of_admissible_block [CharZero F] (w : Valuation F Γ) 
     exact ⟨mul_lt_mul_of_pos_left hLeftLt hN, mul_lt_mul_of_pos_left hRightLt hN, hLeftLt, hRightLt⟩
 
 theorem localValuationBound [CharZero F] (w : Valuation F Γ) (δ : F → F) {a : Fin 4 → F} (hs : NondegenerateSolution D a)
-    (s : Bool) (hR : IsAdmissibleBlock D w δ (homogeneous_vanish_of_generic s a)) :
+    (s : Bool) (hR : IsAdmissibleBlock D w δ (swapPairsIf s a)) :
     secondPairMax w a * w (derivativeBracket D a 0 1) < firstPairMax w a * minorSup2 D w a ∧ firstPairMax w a * w (derivativeBracket D a 2 3) < secondPairMax w a * minorSup2 D w a ∧
     w (derivativeBracket D a 0 1) < minorSup2 D w a ∧ w (derivativeBracket D a 2 3) < minorSup2 D w a := by
   cases s
@@ -480,7 +480,7 @@ theorem normalized_cross_minor_ne_zero {a : Fin 4 → F} (hs : NondegenerateSolu
     (hl : l = 2 ∨ l = 3) : logDerivDiff2 D a k l ≠ 0 := by
   have hKNeL : k ≠ l := by
     rcases hk with rfl | rfl <;> rcases hl with rfl | rfl <;> decide
-  exact div_ne_zero (hs.exists_nondegenerate_index k l hKNeL) (mul_ne_zero (hs.ne k) (hs.ne l))
+  exact div_ne_zero (hs.bracket_ne_zero k l hKNeL) (mul_ne_zero (hs.ne k) (hs.ne l))
 
 theorem first_pair_minor_lt_cross_minor (w : Valuation F Γ) {a : Fin 4 → F} (hs : NondegenerateSolution D a)
     (A1 : secondPairMax w a * w (derivativeBracket D a 0 1) < firstPairMax w a * minorSup2 D w a)

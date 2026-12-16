@@ -97,7 +97,7 @@ theorem obstruction_of_decay_poly_growth (p1 : Statement2.NoSmallSelectedBlock) 
     have hMapConstNe : algebraMap K F hTraceCong ≠ 0 := fun z => by
       have := Finset.le_sup (f := fun q : Fin 4 × Fin 4 => S.w e (derivativeBracket D a q.1 q.2)) (Finset.mem_univ (0, 1))
       rw [hLastLe3, z, map_zero, zero_mul] at this
-      exact hs.exists_nondegenerate_index 0 1 (by decide) ((S.w e).zero_iff.1 (le_antisymm this zero_le'))
+      exact hs.bracket_ne_zero 0 1 (by decide) ((S.w e).zero_iff.1 (le_antisymm this zero_le'))
     refine ⟨hMapConstNe, fun ⟨c1, hcOne⟩ => ?_⟩
     have hAllSmall : ∀ i, ‖exceptionRate i‖ < 1 := fun i => by
       fin_cases i

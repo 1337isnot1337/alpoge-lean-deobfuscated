@@ -106,7 +106,7 @@ theorem Lift.single_coordinate_condition (hq : O.Lift ϱ γ q) (g : LinearGroup 
 theorem Lift.inner_eq_integral_mul (hq : O.Lift ϱ γ q) (hq' : O.Lift secondWeight γ' q') {L} (hL : Uniform2 L) :
     pairing2 (q L) (q' L) = ϱ * secondWeight * (j * windowLogWidth η) + ∫ μ, (γ μ * γ' μ : ℝ) ∂logMeasure p := by
   have d := reduce_basis_image_ne_zero (1 : LinearGroup p j) 0
-  rw [hq.symmetric2.eqv.inner_eq_integral_mul hq'.symmetric2.eqv (nondegenerate_of_nonzero_reduction d) hL, ← O.inducedMap_gram h hG (hq.single_coordinate_condition h hG 1 0).mem_growthMatchingClosure (hq'.single_coordinate_condition h hG 1 0).mem_growthMatchingClosure,
+  rw [hq.symmetric2.eqv.pairing_eq_of_uniform hq'.symmetric2.eqv (nondegenerate_of_nonzero_reduction d) hL, ← O.inducedMap_gram h hG (hq.single_coordinate_condition h hG 1 0).mem_growthMatchingClosure (hq'.single_coordinate_condition h hG 1 0).mem_growthMatchingClosure,
     hq.map_eval_of_reduction_ne_zero h hG d, hq'.map_eval_of_reduction_ne_zero h hG d,
     (O.gram_and_box_one_generator h hG (O.transported_isOrtho h hG 1 hq.admissible_weight d) (O.transported_isOrtho h hG 1 hq'.admissible_weight d) _ _).1,
     O.Z.gram_F_F_same hq.admissible_weight hq'.admissible_weight d, O.measure_eq_logMeasure h hG]
@@ -179,7 +179,7 @@ theorem Lift.box (hq : O.Lift ϱ γ q) (hq' : O.Lift secondWeight γ' q') : O.Li
       ((congrArg₂ (· ⊞₂ ·) (hq.le E E' hE) (hq'.le E E' hE)).trans (split E hE).symm)
   · have mem := ((hq.single_coordinate_condition h hG 1 0).box h hG (hq'.single_coordinate_condition h hG 1 0)).mem_growthMatchingClosure
     have prod := (O.gram_and_box_one_generator h hG (O.transported_isOrtho h hG 1 weight3 d) (O.ortho_set_closed h hG 1).zero (ϱ + secondWeight) 1).1
-    rw [eqv.inner_eq_integral_mul (O.lift_up_zero h hG).symmetric2.eqv (nondegenerate_of_nonzero_reduction d) hL, ← O.inducedMap_gram h hG mem (up_matchesGrowth_single h hG 1 0).mem_growthMatchingClosure, inducedMap]
+    rw [eqv.pairing_eq_of_uniform (O.lift_up_zero h hG).symmetric2.eqv (nondegenerate_of_nonzero_reduction d) hL, ← O.inducedMap_gram h hG mem (up_matchesGrowth_single h hG 1 0).mem_growthMatchingClosure, inducedMap]
     simpa using prod
 theorem exists_lift_of_l2_tendsto {gammaSeq : ℕ → ℝ → ℝ≥0} {qs : ℕ → LevelFunction W (j + 1)} (hq : ∀ n, O.Lift ϱ (gammaSeq n) (qs n))
     (hγ : isAdmissibleWeight p γ) (e : Tendsto (fun n => ∫ μ, ((gammaSeq n μ : ℝ) - γ μ) ^ 2 ∂logMeasure p) atTop (𝓝 0)) :
@@ -226,7 +226,7 @@ theorem Lift.mass2 (hq : O.Lift ϱ γ q) {L} (hL : Uniform2 L) :
   rw [inner_comm (q _), inner_comm (q _)] at le
   rw [m₁, mG] at top
   rw [m₂, eq_neg_of_add_eq_zero_right hUpInnerAddZero] at neg
-  rw [partitionElement_equivariant.inner_eq_integral_mul hq.symmetric2.eqv (nondegenerate_of_nonzero_reduction d) hL]
+  rw [partitionElement_equivariant.pairing_eq_of_uniform hq.symmetric2.eqv (nondegenerate_of_nonzero_reduction d) hL]
   linarith
 end GrowthActionCompatibility
 

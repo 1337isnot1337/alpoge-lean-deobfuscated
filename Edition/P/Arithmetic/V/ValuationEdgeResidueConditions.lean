@@ -28,9 +28,9 @@ def Statement2.SupportPointFromFlatComplex : Prop := ∀ (K F : Type) [NormedFie
   [Field F] [Algebra K F] (D : Derivation K F F) (a : Fin 4 → F) (ζ : K) (B : Set F)
   (C : Complex 2 K F D B fun δ => OcticBounds.pairing_radical_bound D δ a (algebraMap K F ζ)) (X L : Γ) (i : Fin 3),
   ‖(2 : K)‖ = 1 / 2 → ζ ^ 8 = -1 → RegularDerivationWithConstantKernel D → IsCurveFunctionField K F → OcticBounds.NondegenerateSolution D a → OcticBounds.HasBalancedPairMaxima K a →
-  OcticBounds.base_proof D a ⊆ B → Core C → (∀ x, isNormCompatible K (C.S x).projectedUnitValuation) → OcticBounds.DyadicOcticApproximationBounds → OcticBounds.Choice → OcticBounds.SelectionNondegeneracy →
+  OcticBounds.octicBaseSet D a ⊆ B → Core C → (∀ x, isNormCompatible K (C.S x).projectedUnitValuation) → OcticBounds.DyadicOcticApproximationBounds → OcticBounds.Choice → OcticBounds.SelectionNondegeneracy →
   (∀ x, OcticBounds.Flat (C.S x) (OcticBounds.reorderCoordinates (algebraMap K F ζ) i a) X ∧
-    OcticBounds.normalizedField (C.S x) (OcticBounds.reorderCoordinates (algebraMap K F ζ) i a) L) → (∀ x, (C.S x).projectedUnitValuation 2 * L ^ 2 ≤ X) →
+    OcticBounds.HasCommonMinorBoundAndLamApprox (C.S x) (OcticBounds.reorderCoordinates (algebraMap K F ζ) i a) L) → (∀ x, (C.S x).projectedUnitValuation 2 * L ^ 2 ≤ X) →
   ExistsResidueValuation K fun j => OcticBounds.reorderCoordinates (algebraMap K F ζ) i a j / OcticBounds.reorderCoordinates (algebraMap K F ζ) i a 3
 
 def Statement2.VertexCompatibilityDescent : Prop := ∀ (K F : Type) [Field K] [Field F] [Algebra K F] (D : Derivation K F F) (B : Set F)

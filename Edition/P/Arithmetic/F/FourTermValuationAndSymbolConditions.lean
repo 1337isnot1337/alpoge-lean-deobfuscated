@@ -59,7 +59,7 @@ def IsAdmissibleAuxiliaryValue (E : F) : Prop := (LocalConfiguration D w u ∧ E
       w (u 3) = maxCoordValuation w u ∧
     E = u 0 * auxiliaryExpression D δ q (u ∘ Equiv.swap 0 2) / u 2 ^ 2 + logDeriv2 D (u 1 / u 3) * sumLogDerivRatios D u / u 2)))
 def nu2 (E : F) : Γ := w ((∏ i, u i) ^ 2 * E ^ 7 / u 0) ^ 7
-def ActiveKeysBounded : Prop := ∀ (σ : Equiv.Perm (Fin 4)) E, IsAdmissibleAuxiliaryValue D w δ q (u ∘ σ) E →
+def AuxiliaryValuesBelowRadius : Prop := ∀ (σ : Equiv.Perm (Fin 4)) E, IsAdmissibleAuxiliaryValue D w δ q (u ∘ σ) E →
     nu2 w (u ∘ σ) E < pairingGrowth D w δ u
 def AllPairSumsBelowMax : Prop := ∀ i j, w (u i + u j) < maxCoordValuation w u
 
