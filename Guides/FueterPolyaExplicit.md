@@ -55,6 +55,67 @@ Odd powers are strictly increasing on integers. If $a=c$ or $b=e$, equality foll
 Also $x^n=3y^n$ with $n\ge2$ forces $y=0$. Otherwise $y\ne0$ yields $|y|^n\ne0$, and applying `padicValNat 3` to $|x|^n=3|y|^n$ gives
 $n\,v_3(|x|)=1+n\,v_3(|y|)$, impossible modulo $n$ since $1<n$ ([`eq_zero_of_pow_eq_three_mul_pow`](../Edition/P/Arithmetic/I/InjectivityFromRadicalBounds.lean#L21-L33), `w180286`, `P.M15143 16–28`).
 
+See the line-anchored passage translation below for both lemmas read in full.
+
+### Line-anchored passage translation: the valuation lemma and the small-integer lemma
+
+<!-- passage-translation:start -->
+Two short lemmas at `P.M15143:8–28` (project-03) carry the elementary steps
+above. `w180286` (lines 16–28) is the valuation argument. `w697995` (lines
+8–14) says odd powers fix `−1, 0, 1`, used at the end of the primitive-tuple
+step. Every citation `P.Mxxxxx:a–b` refers to lines `a–b` of the original
+obfuscated module in project-03, recoverable byte-for-byte (SHA-256 checked
+against the source inventory) with
+`python3 scripts/edition.py --restore project-03 P.Mxxxxx`.
+No Lean build is claimed here. The verification is source-level. Renamed
+counterparts live in the reading edition and are cited as `Edition/...lean:a–b`.
+
+#### Identifier dictionary
+
+| Symbol | Source anchor | Exact Lean signature (excerpt) | Mathematical meaning |
+| --- | --- | --- | --- |
+| `w180286` | `P.M15143:16–28` | `theorem w180286 {n : ℕ} (hn : 2 ≤ n) {x y : ℤ} (h : x ^ n = 3 * y ^ n) : y = 0` | reading name `eq_zero_of_pow_eq_three_mul_pow` |
+| `w697995` | `P.M15143:8–14` | `theorem w697995 {n : ℕ} (hn : Odd n) {x : ℤ} (hx : |x| ≤ 1) : x ^ n = x` | reading name `odd_pow_eq_self_of_abs_le_one` |
+
+#### The valuation lemma (`P.M15143:16–28`)
+
+Proof by contradiction. Assume `y ≠ 0` (line 18, `by_contra hy`). Taking
+`natAbs` of both sides of `x^n = 3 y^n` gives the equation in naturals
+`x.natAbs^n = 3 * y.natAbs^n` (line 19, by `Int.natAbs_pow` and
+`Int.natAbs_mul`). The instance `Fact (Nat.Prime 3)` is supplied (line 21),
+`padicValNat 3` is applied to both sides (line 22), and the API rewrites
+`padicValNat.pow`, `padicValNat.mul` (needs `3 ≠ 0` and `y.natAbs^n ≠ 0`,
+line 20), and `padicValNat_self` (value at `3` is `1`) give
+`n * v₃(|x|) = 1 + n * v₃(|y|)` (lines 23–24). Reducing modulo `n` (line 25),
+both `n * _` terms vanish (`Nat.mul_mod_right`, `Nat.add_mul_mod_self_left`)
+and `1 % n = 1` since `1 < n` (`Nat.mod_eq_of_lt`, `show 1 < n by omega`),
+leaving `0 = 1` after simplification, closed by `omega` (lines 26–28). The
+guide's congruence statement is this reduction, verbatim.
+
+Note the hypothesis is only `2 ≤ n`. No parity is used. The guide applies
+the lemma to odd `n`, but the proof works for every `n ≥ 2`.
+
+#### The small-integer lemma (`P.M15143:8–14`)
+
+`|x| ≤ 1` gives `−1 ≤ x ∧ x ≤ 1` (`abs_le.1`, line 10). Oddness gives
+`n ≠ 0` (line 11, `hn.pos.ne'`). `interval_cases x` leaves three cases
+(`x = −1, 0, 1`), closed by `hn.neg_one_pow`, `zero_pow`, and `one_pow`
+respectively (lines 12–14). This is the step the guide cites at the end of
+the primitive-tuple argument: coordinates in `{−1, 0, 1}` are fixed by the
+odd power, so the weighted equation becomes linear.
+
+#### Un-inspected upstream dependencies (explicit disclosure)
+
+This translation verifies every cited line above directly from the recovered
+source, but the following inputs are used as black boxes at the cited call
+sites. Their own proofs were not inspected here:
+
+- The `padicValNat` API at `P.M15143:23–26`: `padicValNat.pow`,
+  `padicValNat.mul`, `padicValNat_self`. Mathlib lemmas, used at their
+  statements only.
+- `Odd.neg_one_pow`, `Int.natAbs_pow`, `Int.natAbs_mul`. Mathlib lemmas.
+<!-- passage-translation:end -->
+
 Assume a genuine collision remains ($a\ne c$ and $b\ne e$). In the zero sum $(a^n,3b^n,-c^n,-3e^n)$, a vanishing pair involving the first term would give one of the following.
 
 * $a^n+3b^n=0$. Since $n$ is odd, $a^n=3(-b)^n$ and $c^n=3(-e)^n$; the valuation lemma gives $b=0$ and $e=0$, hence $a=0=c$ (as $n\ne0$).
