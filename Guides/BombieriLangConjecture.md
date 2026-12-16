@@ -199,6 +199,87 @@ The original equations vanish on $Q$. After extending the embedding to $F$, the 
 
 `Statements.BombieriLangConjectureProvedB 33–46` converts the model records and combines these two distinct finiteness results.
 
+### Tracing finite ratios to finite points, the single boundary, and the contradiction
+
+The finite-image input is a hypothesis with a precise quantified form (`FiniteIntegralRatioImage`, FinitenessOverFinitelyGeneratedFields.lean#L22-L29): for a model $Y$, a weighted boundary system $\Delta$, a transcendence tuple $\tau$ of length $p$, coefficients $f_i$ with independent regular powers, and homogeneous representatives $q_i$ with $q_i(Y.x)=c\,f_i$ ($c\ne0$), there are a homogeneous $G_0$, nonzero at the generic point, and for every finitely generated $F/k$ and finite $T\subset F$ only finitely many ratio tuples $v$ for which some model point $y$ off $G_0$ and $\Delta$-integral over $T$ satisfies $v_i\,q_0(y)=q_{i.\mathrm{succ}}(y)$ for all $i$. Everything in `P.M70798` after line 87 is the elementary fibre argument that converts this finite image into finitely many normalised points; the finiteness of the image itself is imported.
+
+Inside that theorem, the pluriforms are first written against a fixed transcendence basis $s$ of $K/k$ (original lines 56--73). From independence of the ratios, $\omega_0=f_0\cdot(\bigwedge ds)^{\otimes m}$ for some $f_0\ne0$, and the other coefficients are $f_{i.\mathrm{succ}}=g_i f_0$ where the $g_i$ are algebraically independent over $k$. A common-denominator lemma gives polynomials $P_i$ and then, after homogenising to the common degree $e=\sup_i\deg P_i$, polynomials $q_i$ with $q_i$ homogeneous of degree $e$ and $q_i(Y.x)=Q(Y.x)f_i$ for a single nonzero scalar $Q(Y.x)$ (lines 74--80). The finite-image hypothesis is applied with $c=Q(Y.x)$ (line 81), producing $G_0$.
+
+The common denominator behind $q_i$ is elementary. Each $f_i$ lies in the field
+adjoined from the model coordinates, which is all of $K$ by the model hypothesis,
+so $f_i=P_i(Y.x)/Q_i(Y.x)$ with $Q_i(Y.x)\ne0$ (rational-function representation in
+the adjoin, PolynomialRelationsAndFiniteFibres.lean#L20-L33). Taking
+$Q=\prod_iQ_i$ and multiplying $P_i$ by the complementary factors gives one
+denominator for all $i$, still nonzero at $Y.x$ (lines 34--39 of that lemma).
+Homogenising each $P_i$ to the common degree $e=\sup_i\deg P_i$ and evaluating at
+the normalised generic point ($Y.x_0=1$) preserves the values $q_i(Y.x)=Q(Y.x)f_i$
+(lines 77--80; HomogenizationAndClearing.lean#L16-L28). Thus at a normalised
+point $r$ the homogenised representatives satisfy $q_i(r)=P_i(r)$, so ratios
+$q_{i.\mathrm{succ}}(r)/q_0(r)$ are the specialisations $P_{i.\mathrm{succ}}(r)/P_0(r)$
+of the generic pluriform ratios $g_i$.
+
+Now the fibre step (lines 90--155). At the generic point, $P_0(Y.x)\ne0$ (lines 82--84: it is $f_0Q(Y.x)$), and the generic ratios are exactly the independent tuple:
+$$
+\frac{P_{i.\mathrm{succ}}(Y.x)}{P_0(Y.x)}=g_i
+$$
+(lines 85--89, cancelling $f_0Q(Y.x)$). Because $\mathrm{trdeg}_kK=n=\mathrm{trdeg}_k k(g)$, the tuple $g$ is a transcendence basis and every coordinate $Y.x_j$ is algebraic over $k(g)$; the imported-but-proved relation lemma (PolynomialRelationsAndFiniteFibres.lean#L41-L49) therefore gives, for each $j$, a polynomial $R_j$ over $k[\text{ratios}]$ whose leading coefficient does not vanish at $g$ and with $R_j(g)(Y.x_j)=0$:
+$$
+\sum_l a_{j,l}(g)\,Y.x_j^{\,l}=0,\qquad a_{j,\deg R_j}(g)\ne0
+$$
+(line 90). Let $D$ bound the total degree of every coefficient $a_{j,l}$ (lines 91--101). Each coefficient, a polynomial in the ratios $g_i=P_{i.\mathrm{succ}}/P_0$, is cleared by a polynomial $H_{j,l}$ in the ambient coordinates satisfying, whenever $P_0(z)\ne0$,
+$$
+H_{j,l}(z)=P_0(z)^D\,a_{j,l}\!\left(\frac{P_{i.\mathrm{succ}}(z)}{P_0(z)}\right)_i
+$$
+(lines 102--103; the clearing lemma is proved at HomogenizationAndClearing.lean#L37-L51 by the same monomial-by-monomial homogenisation: a monomial of degree $\le D$ in the ratios is multiplied by $P_0^{D-\deg}$). Set
+$$
+\mathrm{Rel}_j=\sum_lH_{j,l}X_j^l,\qquad
+W=P_0\prod_jH_{j,\deg R_j}
+$$
+(lines 104--106). Termwise clearing gives, for $P_0(z)\ne0$,
+$$
+\mathrm{Rel}_j(z)=P_0(z)^D\,R_j\!\left(\frac{P_{i.\mathrm{succ}}(z)}{P_0(z)}\right)(z_j)
+\qquad\text{and}\qquad
+H_{j,\deg R_j}(z)=P_0(z)^D\,a_{j,\deg R_j}\!\left(\frac{P_{i.\mathrm{succ}}(z)}{P_0(z)}\right)
+$$
+(lines 107--120). At the generic point the ratios are $g$, so $\mathrm{Rel}_j(Y.x)=0$ for every $j$ (lines 121--123), while $W(Y.x)\ne0$: $P_0(Y.x)\ne0$ and every leading-coefficient factor is $P_0(Y.x)^D a_{j,\deg R_j}(g)\ne0$ (lines 124--128). Homogenising $W$ (lines 129--130; HomogenizationAndClearing.lean#L16-L28) and multiplying by $G_0$ gives the final exceptional equation $G$, homogeneous, nonzero at $Y.x$, with the crucial property that on normalised points ($r_0=1$) its nonvanishing forces $W(r)\ne0$, hence $P_0(r)\ne0$ and every specialised leading coefficient $H_{j,\deg R_j}(r)\ne0$.
+
+The fibre argument proper is lines 132--155. For a ratio tuple $v\in F^n$ let $\mathrm{Poly}_j(v)$ be $R_j$ with coefficients specialised at $v$ (lines 132--133). The theorem shows the normalised points $r$ off $G$ are covered by
+$$
+\bigcup_{v\ \mathrm{finite\ image}}\{r:\forall j,\ \mathrm{Poly}_j(v)\ne0\ \text{and}\ \mathrm{Poly}_j(v)(r_j)=0\},
+$$
+a finite union of finite sets (a nonzero univariate polynomial over a field has finitely many roots, coordinatewise), which is the `biUnion`/`finite_root_tuples` step at line 134. Take such an $r$ ($r_0=1$, a model point, $G(r)\ne0$, $\Delta$-integral). Put $v_i=P_{i.\mathrm{succ}}(r)/P_0(r)$; this is legitimate since $P_0(r)\ne0$, and $v$ lies in the finite image: the same $r$ witnesses it, $G_0(r)\ne0$ because $G(r)\ne0$ is a product, and $v_iq_0(r)=q_{i.\mathrm{succ}}(r)$ follows from $q_i(r)=P_i(r)$ at the normalised point $r$ together with cancellation of $P_0(r)\ne0$ (lines 142--145). The specialised leading coefficient is nonzero: if $\mathrm{Poly}_j(v)$ vanished, its leading coefficient $a_{j,\deg R_j}(v)$ would vanish, and the cleared identity would give $H_{j,\deg R_j}(r)=P_0(r)^D\cdot0=0$, contradicting $W(r)\ne0$ (lines 146--151). Finally $r_j$ is a root of $\mathrm{Poly}_j(v)$: $\mathrm{Rel}_j$ vanishes at $Y.x$, hence at every normalised model point $r$ (HomogenizationAndClearing.lean#L30-L35), and the cleared identity rewrites this as $P_0(r)^D\mathrm{Poly}_j(v)(r_j)=0$; since $P_0(r)\ne0$, $\mathrm{Poly}_j(v)(r_j)=0$ (lines 152--155). The three exclusions built into $W$ — $P_0$ and the specialised leading coefficients — are exactly what rule out degree drop and denominator vanishing; points where they fail are thrown into the zero locus of the enlarged exceptional equation.
+
+The boundary condition being encoded is `OffBoundary2`: for every chart index
+$b$ with $x_b\ne0$ and all ratios $x_i/x_b\in O$, some boundary polynomial satisfies
+$1\le O.\mathrm{valuation}(g_l(x)/x_b^d)$
+([LogPluriformsAndArithmeticFiniteness.lean#L18-L19](../Edition/P/Hyperbolicity/L/LogPluriformsAndArithmeticFiniteness.lean#L18-L19)).
+Log-regularity of a pluriform at $O$ means a local representation whose
+differential arguments $z_{a,e,i}$ are units whenever the generic point is off the
+boundary (lines 21--24 of the same file). The weighted-system formulation replaces
+the implication by a disjunction — either a boundary value has valuation $\ge1$,
+or all boundary values are dominated by a fixed element of valuation $<1$ — and
+the single-boundary lemma proves that log-regularity in the first sense yields
+the weighted local representation, using a maximal-valuation boundary polynomial
+in the second case.
+
+The single-boundary encoding in `P.M97134` (lines 12--64) turns the given family $g_l$ of common degree $d$ into a weighted system with one index: count $1$, size $s$, equations $\mathrm{fun}\,\_\Rightarrow g$, degrees $\mathrm{fun}\,\_\Rightarrow d$, level $1$, weights $\mathrm{fun}\,\_\Rightarrow0$, with the hypothesis that some $g_l(Y.x)\ne0$ (lines 12--14). Log-regularity transfers (lines 16--30): if the generic point is off the boundary at $O$, the given representation is already $\Delta$-regular; otherwise the negation supplies a chart index $b$ with $Y.x_b\ne0$, all ratios $Y.x_i/Y.x_b\in O$, and all boundary values of valuation $<1$; one chooses $l$ maximising the valuation of $g_l(Y.x)$ among the $s$ values (possible since some $g_{l_0}(Y.x)\ne0$), and uses $g_l(Y.x)/Y.x_b^d$ as the alternative representation witness, the maximality supplying the required comparisons (lines 23--30). Feeding this system to the finite-fibre theorem (lines 34--35) gives $G$ off which normalised points are finite. The final equation is $GX_0$, homogeneous of degree $e+1$ and nonzero at $Y.x$ because $Y.x_0=1$ (line 36). Normalisation is by the zeroth coordinate: $\varphi(x)_j=(\mathrm{rep}\,x_0)^{-1}\mathrm{rep}\,x_j$ (line 37). Nonvanishing of $GX_0$ at a representative gives both $\mathrm{rep}\,x_0\ne0$ and $G(\mathrm{rep}\,x)\ne0$ (lines 38--42). The normalised tuple is again a model point (a nonzero scalar multiple, lines 28--33 of `P.M70798`), is off $G$ since homogeneity gives $G(\varphi(x))=(\mathrm{rep}\,x_0)^{-e}G(\mathrm{rep}\,x)\ne0$ (lines 47--49), and satisfies the boundary-integrality condition because for the witnessing $l$ the condition on $g_l$ is homogeneous of degree $d$: numerator and denominator both acquire the factor $(\mathrm{rep}\,x_0)^{-d}$, which cancels (lines 50--57). Injectivity of $\varphi$ on the relevant set: if $\varphi(x)=\varphi(x')$ then $x$ and $x'$ differ by the scalar $\mathrm{rep}\,x_0(\mathrm{rep}\,x'_0)^{-1}$, checked coordinatewise using $\mathrm{rep}\,x_0\ne0$ (lines 58--64). Hence finiteness of the normalised set implies finiteness of the projective set off $GX_0$ and the boundary condition — the $X_0$-factor is precisely the price of discarding representatives with $\mathrm{rep}\,x_0=0$, which the normalisation cannot reach.
+
+For the hyperbolicity contradiction (`P.M33116` lines 29--68), the extraction input has the following decisive shape (ProjectiveHyperbolicityAndValuativeForms.lean#L33-L37): from an infinite projective set $P$ over $F$ it produces an irreducible positive-dimensional $V/F$ (transcendence degree $n>0$), an infinite $Q\subseteq P$, and for every homogeneous $g$ three facts — (i) $g$ vanishes on all of $Q$ iff its image lies in the ideal of $V$; (ii) if $g$ vanishes on infinitely many members of $Q$ then it vanishes on all of $Q$; (iii) $Q$ is infinite. Fact (ii) is where `P.M68833` lines 257--279 (reading edition: [InfiniteProjectiveSetsAndVarieties.lean#L263-L285](../Edition/P/Hyperbolicity/I/InfiniteProjectiveSetsAndVarieties.lean#L263-L285)) gets its content: $Q$ is chosen by `exists_infinite_subset_stable_closure` so that `vanish_all_of_vanish_infinite` applies to homogeneous polynomials vanishing on infinitely many members of $Q$; $V$ is the variety of the vanishing ideal of $Q$, with primality and homogeneity-stability recorded, and the same upgrade applied to a coordinate $X_b$ with $X_b\notin I(Q)$ first shows $\{x\in Q:\mathrm{rep}\,x_b=0\}$ is finite (otherwise $X_b$ would vanish on all of $Q$), and then $n>0$ because an algebraic function field would make $Q$ finite (lines 273--282 of the reading edition). The theorem statement packages (i) as the ideal-membership criterion and (ii) as the infinite-to-all upgrade; both are used essentially.
+
+The contradiction itself ([ProjectiveFinitenessAssemblies.lean#L35-L74](../Edition/P/Hyperbolicity/P/ProjectiveFinitenessAssemblies.lean#L35-L74)) assumes the solution set infinite and extracts $V,n,Q$ (line 42; the case $N=0$ is vacuous, lines 37--39). The ideal criterion (i) is recorded as `key` (lines 44--48). Extending the embedding $k\hookrightarrow\mathbb C$ to $\varphi:F\to_{\!k}\mathbb C$ (lines 49--51), every original equation $g\in G$ maps into the ideal of $V$: $Q$-points satisfy $g$, so by (i) (`key`) the mapped polynomial lies in $V$.ideal (lines 52--57). Hence complex points of $V$ satisfy the no-entire-curve hypothesis (lines 58--62), and the geometric input `hHG` (`ValuativeFormsOfConstantCurves`) supplies valuative forms on $V/F$ (line 63). Since $F/k$ is finite-dimensional and $k/\mathbb Q$ is finitely generated, $F/\mathbb Q$ is too (lines 64, and the lemma at lines 18--22), so the logarithmic finiteness input `hFinitenessAux` applied to $V/F$ gives a homogeneous $G'$ outside the ideal of $V$ whose nonvanishing locus on $V$ is finite over $F$ (lines 65--66). If $\{x\in Q:G'(\mathrm{rep}\,x)=0\}$ were finite, then $Q$ would be covered by that finite set together with the finite set of $V$-points off $G'$ — here (i) is used in reverse: a $Q$-point not vanishing on $G'$ satisfies every homogeneous polynomial in the ideal, so it is a $V$-point (lines 67--73). That contradicts infinitude of $Q$. Therefore $G'$ vanishes on infinitely many members of $Q$; by the upgrade (ii) it vanishes on all of $Q$; by (i) again $G'\in V$.ideal$, contradicting its choice outside the ideal (line 74). The imported inputs are exactly `hFinitenessAux` (the finite-open-points theorem for valuative forms, applied with $V$ in place of the original variety), `hHG` (the hyperbolicity-to-valuative-forms implication), and the extraction (i)--(iii); the clearing, fibre, normalisation, and final ideal-membership steps are proved in the traced lines.
+
+Quantifier order is worth recording. In `P.M70798` the exceptional equation
+$G$ is produced before the field extension $F$ and the finite set $T$ are given
+(statement at original lines 52--54), and the same $G$ works for all such $F,T$
+through the finite-image hypothesis. In `P.M97134` likewise $GX_0$ is fixed
+before $F,T$ (line 36), and only the normalisation map $\varphi$ depends on the
+chosen extension. In the contradiction, by contrast, $V$, $Q$ and then $G'$ are
+extracted after assuming infinitude over the fixed field $F$ (lines 36, 59 of
+`P.M33116`): $G'$ need not be independent of $F$, because the goal there is only
+to contradict infinitude for that one $F$. This matches the statements: a fixed
+exceptional hypersurface over $k$ in the logarithmic theorem, but a
+field-dependent irreducible subvariety in the hyperbolicity reduction.
+
 ### Approximating a complex point off a zero locus
 
 For a finite type domain $A$ over a subfield $k$ of $\mathbb C$, fix a complex point $z:A\to\mathbb C$ and $0\ne h\in A$. The [approximation theorem](../Edition/P/Hyperbolicity/C/ComplexPointApproximationOffZeroLoci.lean#L160-L174) asks for a point where $h$ does not vanish and whose values on a prescribed finite family are within $\varepsilon$ of those at $z$.
