@@ -46,6 +46,126 @@ $$
 
 The first inequality comes from the tuple injection and the Cartesian product of the finite coordinate images. The second uses $J\le k+1+\log M$. See `P.M15351 25–31` and `P.M15351 140–185`.
 
+### The constrained vectors and the one-coordinate count
+
+The two interfaces just used are definitions stating what must be supplied, not theorems proved in their own modules.
+In `P.M50007`, the fibre-sum predicate says that, for every value $a$ of $\pi$, the sum of the entries $z_b$ over $\pi
+b=a$ is $0$ ([fibre sums](../Edition/P/ExplicitBounds/M/MinimalVectorDefinitions.lean#L17-L18), `P.M50007 11–12`). The
+radical-integrality predicate says that, for every rational polynomial $R$, every prime $q\nmid m$ and every $k\ge0$,
+integrality of $(R(z_0))^{k+1}/q$ in $\mathbb Z$ implies integrality of $R(z_0)/q$ ([radical
+integrality](../Edition/P/ExplicitBounds/M/MinimalVectorDefinitions.lean#L20-L21), `P.M50007 14–15`).
+
+A constrained vector is a structure with six fields ([the six
+fields](../Edition/P/ExplicitBounds/M/MinimalVectorDefinitions.lean#L23-L30), `P.M50007 17–24`):
+
+* `integral`: $z_0$ is integral over $\mathbb Z$;
+* `conjugate`: for every complex $x$, $x$ is a root of $\operatorname{minpoly}_{\mathbb Q}(z_0)$ if and only if
+  $x=z_b$ for some $b$, so the entries are, as a set, exactly the conjugates;
+* `fibre`: the fibre sums of $z$ vanish;
+* `ne`: $z_0\ne0$;
+* `least`: for every $R\in\mathbb Q[X]$, if $R(z_0)$ is integral, if every fibre sum of $(R(z_b))_b$ is $0$, and if
+  the strict inequality $\|(R(z_b))_b\|<\|z\|$ holds, then $R(z_0)=0$;
+* `radical`: the radical-integrality predicate at $m$ for $z_0$.
+
+Thus a norm-reducing rational polynomial transformation cannot leave a nonzero integral first coordinate with zero
+fibre sums.
+
+Two further definitions in the same module are also only stated as inputs. The first transfers radical integrality
+through finite places: from the radical hypothesis at $\tau x$, $q$ prime with $q\nmid m$, and $w(q\cdot R(x))<1$ at
+every finite place $w$ with $w(q)<1$, it concludes $w(R(x))\le1$ (with $\le$, not $<$), at such places ([place
+transfer](../Edition/P/ExplicitBounds/M/MinimalVectorDefinitions.lean#L32-L35), `P.M50007 26–29`). The second is the
+discriminant-side interface: if every prime $p$ with $(p:\mathbb Z)\mid\operatorname{disc}K$ divides $m$, then radical
+integrality at $m$ holds for every $\sigma x$ ([discriminant-to-radical
+interface](../Edition/P/ExplicitBounds/M/MinimalVectorDefinitions.lean#L37-L38), `P.M50007 31–32`). It is this stated
+implication, assumed as a hypothesis in the later assembly, whose conclusion is quantified only over primes $q\nmid
+m$.
+
+The generator interface `P.M41202 11–17` is likewise a definition ([bounded
+generation](../Edition/P/ExplicitBounds/F/FieldGenerationCountingHypotheses.lean#L18-L24)). Assuming radical
+integrality for every $x$, it asks for $\alpha$ indexed by all maps $\pi$, with $\operatorname{adjoin}_{\mathbb
+Q}(\operatorname{range}\alpha)=\top$ inside $K$, and with each $\alpha_\pi$ either $0$ or the first coordinate $z_0$
+of a constrained vector $z$ satisfying the non-strict bound $\|z\|\le\exp(c(n)(1+\log|\operatorname{disc}K|))$ and the
+equality $z_0=\sigma(\alpha_\pi)$.
+
+The one-coordinate-count interface `P.M41202 19–24` is the definition ([bounded generator
+count](../Edition/P/ExplicitBounds/F/FieldGenerationCountingHypotheses.lean#L26-L31)). For fixed $n,c,g,\pi$ and $J$
+with $(J_0(n,c,g):\mathbb R)\le J$, given $0<m$, $(m:\mathbb R)\le\exp J$, and a finite set $T$ every element of which
+is $z_0$ for a constrained vector with $\|z\|\le\exp(cJ)$, it concludes $(T.\mathrm{card}:\mathbb R)\le\exp(J/(g+1))$.
+The proposed implication from the discriminant interface, bounded generation and this count to the cutoff count is
+itself only a definition in `P.M41202 31–32` ([stated
+implication](../Edition/P/ExplicitBounds/F/FieldGenerationCountingHypotheses.lean#L38-L39)), with recursive constant
+$2^{d^d}3^{J_0(d-1,c(d-1),d^d(g+1)-1)+1}$ ([recursive
+constant](../Edition/P/ExplicitBounds/F/FieldGenerationCountingHypotheses.lean#L35-L36), `P.M41202 28–29`). `P.M15351`
+proves that implication; see the next subsection.
+
+For the five-iteration proof, `P.M41854` proves the one-coordinate count from four further hypotheses. Its statement
+type is $(\text{coefficient bound})\to(\text{linear-form control})\to (\text{minimal-polynomial
+rigidity})\to(\text{rigid-point count})\to (\text{bounded generator count})$ at threshold
+$T_4\!\left(10^7(2^{(n+4)^4}(c+g+1))^6\right)$ ([parameterized reduction
+type](../Edition/P/ExplicitBounds/E/ExplicitTowerConstants.lean#L23-L27), `P.M81583 15–19`). The coefficient-bound
+hypothesis bounds the degree by $n+1$ and each coefficient by $\exp((n+1)(L+1))$ when $\|z\|\le\exp L$, $L\ge0$
+([coefficient bound](../Edition/P/Vojta/M/MinimalPolynomialCoefficientRigidity.lean#L31-L33), `P.M83433 25–27`). The
+linear-form hypothesis supplies, for $d\le g$, a family $\xi$ with $d+\mathrm{card}\,\Phi\le2^{(g+3)^4}$ satisfying
+`ControlsLinearForms` ([linear-form
+control](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L76-L78), `P.M62208 70–72`). The rigidity
+hypothesis concludes rigidity of the coefficient vector under $n<B$, the strict inequality $(B^2)!\,B^B<c$, control of
+the linear forms, the constrained-vector hypothesis and $\deg\operatorname{minpoly}(z_0)=d$ ([minimal-polynomial
+rigidity](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L90-L95), `P.M62208 84–89`). The
+rigid-point hypothesis concludes $(T.\mathrm{card}:\mathbb R)\le\exp(J/a)$ from
+$\mathrm{card}\,\sigma+\mathrm{card}\,\Phi\le a$, `Bounded2` at $2^a$, $c\le T_2(a)$, $0<M$, $(M:\mathbb R)\le\exp J$,
+$(T_4(10^7a^6):\mathbb N)\le J$, and rigidity plus height $\exp(aJ)$ for every point ([rigid-point
+count](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L52-L57), `P.M62208 46–51`). The proof
+introduces these four inputs in that order ([introduction of the
+inputs](../Edition/P/ExplicitBounds/P/ParameterizedMinimalElementCounting.lean#L57-L61), `P.M41854 52–56`).
+
+Three lemmas proved inside `P.M41854` prepare the arithmetic. First, $y\le T_h(y)$ for all $h,y$ ([tower above its
+argument](../Edition/P/ExplicitBounds/P/ParameterizedMinimalElementCounting.lean#L17-L20), `P.M41854 12–15`). Second,
+if $2^{x+3}\le a$ then $(T_2(x)^2)!\,T_2(x)^{T_2(x)}+1\le T_2(a)$ ([factorial
+bound](../Edition/P/ExplicitBounds/P/ParameterizedMinimalElementCounting.lean#L22-L39), `P.M41854 17–34`). Third, if
+$4(g+1)\le a$, $k\cdot2(g+1)\le a$ and $(a:\mathbb R)\le J$, then $(k:\mathbb R)\exp(2J/a)\le\exp(J/(g+1))$
+([absorption lemma](../Edition/P/ExplicitBounds/P/ParameterizedMinimalElementCounting.lean#L41-L53), `P.M41854 36–48`).
+
+The main proof unfolds the threshold, then introduces $a_0=2^{(n+4)^4}$, $a=a_0(c+g+1)$ and $B=T_2((n+4)^2)$ by
+generalization. The displayed consequences are $(n+4)^2+3\le(n+4)^4$ and $(n+1)(n+2)\cdot2\le(n+4)^4$ (proved there,
+not imported), $n<B$, $(n+1)(c+1)\le a$, $4(g+1)\le a$ and $(n+1)(n+2)\cdot2(g+1)\le a$ ([choice of $a$ and
+$B$](../Edition/P/ExplicitBounds/P/ParameterizedMinimalElementCounting.lean#L62-L80), `P.M41854 57–75`). It also
+derives $(T_2(a):\mathbb R)\le J$, $(a:\mathbb R)\le J$ and $1\le J$, hence $0\le J$ ([threshold
+consequences](../Edition/P/ExplicitBounds/P/ParameterizedMinimalElementCounting.lean#L83-L90), `P.M41854 78–85`), and
+$((m(B^2)!:\mathbb N):\mathbb R)\le\exp(2J)$ ([factorial modulus
+bound](../Edition/P/ExplicitBounds/P/ParameterizedMinimalElementCounting.lean#L91-L97), `P.M41854 86–92`).
+
+Now fix the finite set $T$ of first coordinates. Let $\mathcal P=T.\mathrm{image}(\operatorname{minpoly}_{\mathbb
+Q})$. For every $p\in\mathcal P$, the proof records: $p$ is monic; $\deg p\le n+1$; the numerator of each coefficient
+satisfies $\mathrm{num}(p_i)=p_i$ as rationals and $|\mathrm{num}(p_i)|\le\exp((n+1)(cJ+1))$; and some constrained $z$
+has $\operatorname{minpoly}_{\mathbb Q}(z_0)=p$ ([polynomials from first
+coordinates](../Edition/P/ExplicitBounds/P/ParameterizedMinimalElementCounting.lean#L98-L110), `P.M41854 93–105`).
+Monicity is `minpoly.monic` applied to integrality of $z_0$; the degree and coefficient bounds are exactly the first
+hypothesized input at $L=cJ$.
+
+Group $\mathcal P$ by degree. For each $d\le n+1$, a monic degree-$d$ polynomial is determined by its first $d$
+coefficients, because the result in `P.M68020 11–17` proves that two monic rational polynomials of the same natDegree
+agreeing below that degree are equal ([monic
+determination](../Edition/P/ExplicitBounds/M/MonicPolynomialAndRootCounting.lean#L16-L22)). Hence
+$p\mapsto(i\in\mathrm{Fin}\,d\mapsto\mathrm{num}(p_i))$ is injective on the degree-$d$ part. The proof then applies
+the rigid-point hypothesis at height $2J$, modulus $m(B^2)!$, variables $\mathrm{Fin}\,d$ and family $\xi$; the
+coefficient estimate needed there is $(n+1)(cJ+1)\le(n+1)((c+1)J)\le a(2J)$, and rigidity is the third hypothesized
+input converted at the coefficient vector, with $c=(B^2)!\,B^B+1$ forced by `Nat.lt_succ_self` ([per-degree
+bound](../Edition/P/ExplicitBounds/P/ParameterizedMinimalElementCounting.lean#L111-L142), `P.M41854 106–137`). The
+conclusion, for every $d\le n+1$, is $((\mathcal P_d.\mathrm{card}):\mathbb R)\le\exp(2J/a)$.
+
+It remains to charge roots and degree choices. Every $t\in T$ is a complex root of its minimal polynomial, so $T$ is
+contained in the union over $p\in\mathcal P$ of the distinct complex roots of $p$ ([root
+covering](../Edition/P/ExplicitBounds/P/ParameterizedMinimalElementCounting.lean#L143-L148), `P.M41854 138–143`). The
+result in `P.M68020 19–20` bounds those roots by $\deg p\le n+1$ (proved, not hypothesized) ([root
+count](../Edition/P/ExplicitBounds/M/MonicPolynomialAndRootCounting.lean#L24-L25)), giving $T.\mathrm{card}\le\mathcal
+P.\mathrm{card}\cdot(n+1)$ ([roots per
+polynomial](../Edition/P/ExplicitBounds/P/ParameterizedMinimalElementCounting.lean#L149-L153), `P.M41854 144–148`).
+Summing over the $n+2$ possible degrees $0,\dots,n+1$ gives $(\mathcal P.\mathrm{card}:\mathbb R)\le(n+2)\exp(2J/a)$
+([degree choices](../Edition/P/ExplicitBounds/P/ParameterizedMinimalElementCounting.lean#L154-L163), `P.M41854 149–158`). Therefore $(T.\mathrm{card}:\mathbb R)\le((n+1)(n+2):\mathbb R)\exp(2J/a) \le\exp(J/(g+1))$, the last step
+being the absorption lemma with $k=(n+1)(n+2)$ and the hypotheses $4(g+1)\le a$, $(n+1)(n+2)\cdot2(g+1)\le a$ and
+$(a:\mathbb R)\le J$ ([final absorption in
+`P.M41854`](../Edition/P/ExplicitBounds/P/ParameterizedMinimalElementCounting.lean#L164-L169), `P.M41854 159–164`).
+
 **Remove the extra cutoff.** Let $d=[K:\mathbb Q]$ and $\Delta_K=|\operatorname{disc}K|$. Assume $m\ge1$ and every prime $p\mid\Delta_K$ divides $m$. The required divisibility is $\Delta_K\mid m^{d^{2}}$ in absolute value, as stated in the [discriminant divisibility criterion](../Edition/P/ExplicitBounds/D/DiscriminantStatementDefinitions.lean#L30-L31). The exponent $d^{2}$ comes from two local-to-global steps.
 
 First comes a bound at each prime ideal above a ramified prime. If $\mathcal P$ lies over $p$ and $\mathcal P^{n}$ divides the different, then $\mathcal P^{n}$ already divides the principal ideal generated by $p^{d}$ in the ring of integers, by the [local exponent bound](../Edition/P/ExplicitBounds/D/DiscriminantDividesPower.lean#L145-L148). Thus no prime ideal above $p$ can occur in the different to a higher power than it occurs in $(p^{d})$. Since $p\mid m$ whenever $p\mid\Delta_K$, each of these prime powers also divides $(m^d)$. This gives $(m^d)\subseteq\mathfrak D_{K/\mathbb Q}$, or equivalently [the different divides $(m^d)$](../Edition/P/ExplicitBounds/D/DiscriminantDividesPower.lean#L226-L229), with the last local step using $p\mid m$ at each ramified $p$ in the [completion of that inclusion](../Edition/P/ExplicitBounds/D/DiscriminantDividesPower.lean#L247-L249).
