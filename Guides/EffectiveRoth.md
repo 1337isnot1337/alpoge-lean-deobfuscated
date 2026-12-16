@@ -181,6 +181,317 @@ sites. Their own proofs were not inspected here:
   here beyond the call site.
 <!-- passage-translation:end -->
 
+## Tracing the witness construction: from resultant to `w428036`
+
+The passage above unpacks the *statement* `w428036` and leaves its proof un-traced. This section follows that proof in project-11.
+The chain has four stages: a resultant produces an excluded integer `D`; squarefree reduction modulo `p ∤ D` lifts to separated
+Witt linear factors; separated factors give ideal bounds for their product; and a counted auxiliary polynomial, shifted by Witt
+derivatives, becomes the polynomial in the `null` space whose value at `(x, y, F(x, y))` is nonzero. Every citation below gives
+the original project-11 range `P.Mxxxxx:a–b` and a reading-edition link.
+
+### 1. Good reduction via Sylvester resultants (`P.M30137`, `P.M85093`)
+
+For `d ≥ 1` write the homogeneous binary form `F` as `P = finSuccEquiv ℤ 1 F`,
+a polynomial in `X` with coefficients in `ℤ[Y]`. Its coefficient of `X^k` is
+weighted homogeneous of degree `d − k` for the weight `1` on the remaining variable
+([`fin_succ_coeff_weighted_homogeneous`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L32-L41),
+`P.M30137:26–35`), and its coefficient of `X^d` is the constant `F(1, 0)`
+([`P.M30137:47–61`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L53-L67)
+and [`eval_one_zero_eq_top_coeff`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L69-L70), `P.M30137:63–64`).
+Differentiation drops the weighted degree by one
+([`derivative_coeff_weighted_homogeneous`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L113-L125),
+`P.M30137:107–119`).
+
+Sylvester entries inherit these weights
+([`sylvester_entry_weighted_homogeneous`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L127-L149),
+`P.M30137:121–143`), and a determinant of weighted-homogeneous entries is weighted homogeneous of the summed column weight minus
+the row indices
+([`det_weighted_homogeneous_of_entries`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L151-L172),
+`P.M30137:145–166`). Two other lemmas give nonvanishing. Over a domain of
+characteristic zero, a squarefree polynomial and its derivative have no common
+prime factor of positive degree (`squarefree_derivative_no_common_prime`,
+[`P.M30137:214–232`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L220-L238)). Over a unique
+factorization domain, if `f ≠ 0` has no positive-degree prime factor in common
+with `g`, then `resultant f g ≠ 0`
+([`resultant_ne_zero_of_no_common_prime`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L240-L297),
+`P.M30137:234–291`). The latter proof passes to the fraction ring (`P.M30137:241–249` in the same range) and clears denominators
+by integer normalization (`P.M30137:269–283`).
+
+Apply this to `P` and its derivative over `ℚ[Y]`. Squarefreeness over `ℚ` transfers through `finSuccEquiv`; the degree is exactly `d`
+because the top coefficient is `F(1, 0) ≠ 0`, and the derivative then has degree `d − 1`
+([`resultant_derivative_ne_zero_of_squarefree`](../Edition/P/ExplicitBounds/G/GoodReductionViaResultants.lean#L31-L44),
+`P.M85093:25–38`, and [`P.M85093:45–61`](../Edition/P/ExplicitBounds/G/GoodReductionViaResultants.lean#L51-L67)). Thus the
+resultant of `P` and its derivative with respect to `X` is nonzero in `ℤ[Y]`.
+
+Weighted homogeneity in `Y` forces that resultant to be a single monomial.
+Its value at `Y = 1` is its unique nonzero coefficient, indexed by `m₀`
+([`resultant_eval_one_eq_single_coeff`](../Edition/P/ExplicitBounds/G/GoodReductionViaResultants.lean#L131-L139),
+`P.M85093:125–133`). The excluded integer is
+
+$$
+D = F(1,0)\cdot(\text{resultant }P\,P')_{m_0}.
+$$
+
+Its size is controlled by the Sylvester determinant bound $|\operatorname{resultant} f\,g| \le (m+n)!\,B^{m+n}$ when all
+coefficients have absolute value at most `B` ([`abs_resultant_le`](../Edition/P/ExplicitBounds/G/GoodReductionViaResultants.lean#L158-L166),
+`P.M85093:152–160`), by a factorial estimate $\log(AC) \le (2d)^3(1+\log L)$
+for $N\le2d$, $1\le A\le L$ and $1\le C\le N!(dL)^N$
+([`log_mul_le_of_factorial_bound`](../Edition/P/ExplicitBounds/G/GoodReductionViaResultants.lean#L168-L201), `P.M85093:162–195`),
+and by assembling the coefficient bounds for `P` and `P'`: `integerLogHeight D ≤ (2d)^3 * (1 + log L(F))`
+([`log_height_discriminant_le`](../Edition/P/ExplicitBounds/G/GoodReductionViaResultants.lean#L203-L249), `P.M85093:197–243`). So
+`log |D|` is bounded above by a linear function of `1 + log L(F)`, with the explicit constant `(2d)^3`.
+
+Now let `p ∤ D`. Then `p ∤ F(1, 0)` and the resultant coefficient is also nonzero modulo `p`. The Bézout identity `A·Q + B·Q' =
+C(resultant Q Q')` (`P.M85093:88–90` in
+[`squarefree_map_of_resultant_ne_zero`](../Edition/P/ExplicitBounds/G/GoodReductionViaResultants.lean#L76-L96), `P.M85093:70–90`)
+applies to the reduction `Q` of `P`. If `H² ∣ Q`, then `H` divides both `Q` and `Q′`,
+so `H` divides the nonzero resultant, which is constant in `X`. Thus `H` has degree
+zero in `X` and divides the unit leading coefficient `ψ(F(1, 0))`. Hence `H` is a
+unit and `F mod p` is squarefree
+([`P.M85093:91–120`](../Edition/P/ExplicitBounds/G/GoodReductionViaResultants.lean#L97-L126)). Packaged:
+([`squarefree_mod_p_of_not_dvd`](../Edition/P/ExplicitBounds/G/GoodReductionViaResultants.lean#L251-L262), `P.M85093:245–256`) and
+finally ([`good_reduction_holds`](../Edition/P/ExplicitBounds/G/GoodReductionViaResultants.lean#L267-L287), `P.M85093:261–281`),
+proving `goodReductionStatement` ([`P.M75506:38–42`](../Edition/P/ExplicitBounds/R/RothMethodComponentStatements.lean#L46-L51)):
+for a homogeneous `F` of degree `d ≥ 1`, squarefree over `ℚ` with `F(1, 0) ≠ 0`,
+there is a nonzero `D` with `integerLogHeight D ≤ (2d)^3 * (1 + log L(F))` such that
+every prime `p ∤ D` satisfies `p ∤ F(1, 0)` and `F mod p` squarefree.
+
+### 2. Witt-adic Hensel lifting and linear factorization (`P.M95651`, `P.M29167`, `P.M42982`, `P.M36574`)
+
+Fix such a prime `p` and set $k=\overline{\mathbb F}_p$. This field is perfect
+and algebraically closed. In `W(k)`, divisibility by `p^n` is vanishing of the first `n` Witt coefficients
+([`p_pow_dvd_iff_coeff_zero3`](../Edition/P/ExplicitBounds/W/WittAdicCompletenessAndRootLifting.lean#L37-L54), `P.M95651:32–49`).
+Hence `W(k)` is complete for the `(p)`-adic topology: the precision clause builds a Witt vector coefficientwise from a coherent
+sequence `f(i+1)` ([`witt_is_adic_complete`](../Edition/P/ExplicitBounds/W/WittAdicCompletenessAndRootLifting.lean#L88-L98),
+`P.M95651:83–93`). A Henselian ring then lifts simple roots: if `f` has unit leading coefficient and `a ∈ k` is a root of `f mod
+p` with nonzero derivative, there is `ρ` with `f(ρ) = 0` and `ρ₀ = a`
+([`exists_witt_root_of_simple_root2`](../Edition/P/ExplicitBounds/W/WittAdicCompletenessAndRootLifting.lean#L100-L115),
+`P.M95651:95–110`; the scaled-monic Hensel application is at
+[`P.M95651:112–134`](../Edition/P/ExplicitBounds/W/WittAdicCompletenessAndRootLifting.lean#L117-L139) in the same theorem).
+
+Dehomogenize by `F(X, 1)` ([`dehomogenizeBinary`](../Edition/P/ExplicitBounds/B/BinaryFormDehomogenizationPart2.lean#L15-L16),
+`P.M29167:9–10`). Homogeneous forms recover from their dehomogenization by homogenizing, coefficients are the corresponding binary
+coefficients ([`dehomogenize_binary_coeff`](../Edition/P/ExplicitBounds/B/BinaryFormDehomogenizationPart2.lean#L38-L46),
+`P.M29167:32–40`), and squarefreeness is preserved, by homogenizing a squared factor of the dehomogenization
+([`squarefree_dehomogenize_binary`](../Edition/P/ExplicitBounds/B/BinaryFormDehomogenizationPart2.lean#L90-L115),
+`P.M29167:84–109`).
+
+The factorization theorem is
+([`exists_separated_witt_linear_factors`](../Edition/P/ExplicitBounds/S/SquarefreeBinaryWittFactorization.lean#L16-L22),
+`P.M42982:11–17`): the `W`-lift of `F` is a product of `d` linear forms `C(α_i)·X₀ + C(β_i)·X₁`, every `(α_i)₀ ≠ 0`, and for `i ≠
+j` the determinant `(α_i·β_j − α_j·β_i)₀ ≠ 0`. The proof reduces `F(X, 1)` modulo `p`: it is squarefree of degree `d` with nonzero
+top coefficient, hence separable with `d` distinct roots `r_i`, each with nonzero derivative
+([`P.M42982:33–46`](../Edition/P/ExplicitBounds/S/SquarefreeBinaryWittFactorization.lean#L39-L53) and
+[`P.M42982:48–68`](../Edition/P/ExplicitBounds/S/SquarefreeBinaryWittFactorization.lean#L55-L75)). It then lifts the polynomial to
+`W`, whose leading coefficient `F(1, 0)` is a unit, lifts each `r_i` by §2's Hensel lemma, and counts roots: the `d` distinct
+lifts exhaust the root multiset, giving `liftPoly = C(coeff_d) · ∏ (X − C(ρ_i))`
+([`P.M42982:69–92`](../Edition/P/ExplicitBounds/S/SquarefreeBinaryWittFactorization.lean#L76-L99) and
+[`P.M42982:93–111`](../Edition/P/ExplicitBounds/S/SquarefreeBinaryWittFactorization.lean#L100-L118)). Normalizing one factor's `α`
+to carry `coeff_d` and the rest to `1` keeps every `(α_i)₀ ≠ 0`
+([`P.M42982:112–125`](../Edition/P/ExplicitBounds/S/SquarefreeBinaryWittFactorization.lean#L119-L132)). Homogenizing the
+one-variable factorization gives the binary product; the determinant is `α_i·α_j·(ρ_i − ρ_j)`, whose zeroth coefficient is nonzero
+because the `r_i` are distinct
+([`P.M42982:126–148`](../Edition/P/ExplicitBounds/S/SquarefreeBinaryWittFactorization.lean#L133-L155)).
+
+At finite depth `n` this becomes the statement consumed later
+([`binary_witt_factorization_at_depth`](../Edition/P/ExplicitBounds/B/BinaryWittFactorizationAtFiniteDepth.lean#L14-L31),
+`P.M36574:9–25`): `(wittEvalForm p n F).coeff j` equals `(∏ i, linearWittForm p n (α_i) (β_i)).coeff j` for `j < n`, with
+`(α_i)₀ ≠ 0` (via `Or.inl`) and pairwise separated determinants. This is `wittFactorizationStatement`
+([`P.M75506:44–51`](../Edition/P/ExplicitBounds/R/RothMethodComponentStatements.lean#L53-L60)).
+
+### 3. Separated Witt factor ideal estimates (`P.M41817`, `P.M53972`, `P.M47548`)
+
+The next stage transfers one-factor ideal membership to the product. Give the `(slot, level)` coordinates of `wittMul` the weight
+`p^level` on one slot and `0` on the other
+([`slotWeight`](../Edition/P/ExplicitBounds/W/WittMultiplicationLeadingCoordinate.lean#L16), `P.M41817:11`). By induction on the
+ghost-sum recursion, the `j`-th Witt multiplication polynomial is weighted homogeneous of weight `p^j`
+([`is_weighted_homogeneous_witt_mul`](../Edition/P/ExplicitBounds/W/WittMultiplicationLeadingCoordinate.lean#L51-L86),
+`P.M41817:46–81`); in particular a monomial using the left coordinate at level `i` with exponent `e` forces `e·p^i ≤ p^j`
+([`left_exponent_mul_pow_le`](../Edition/P/ExplicitBounds/W/WittMultiplicationLeadingCoordinate.lean#L94-L101), `P.M41817:89–96`).
+Monomials using the left `j`-th coordinate use it exactly once and no other left coordinate
+([`eval_monomial_factor_left_coeff`](../Edition/P/ExplicitBounds/W/WittMultiplicationLeadingCoordinate.lean#L122-L147),
+`P.M41817:117–142`), while lower monomials vanish when the first `j` coefficients of the left factor vanish
+([`eval_lower_monomial_eq_zero`](../Edition/P/ExplicitBounds/W/WittMultiplicationLeadingCoordinate.lean#L169-L189),
+`P.M41817:164–184`). Testing against `V^j(1)` isolates the leading term:
+
+$$
+(l\cdot U)_j = l_j\cdot (U_0)^{p^j} + \text{(lower terms in }l_0,\dots,l_{j-1}),
+$$
+
+([`coeff_mul_eq_leading_add_sum`](../Edition/P/ExplicitBounds/W/WittMultiplicationLeadingCoordinate.lean#L217-L243),
+`P.M41817:212–238`).
+
+Define the weighted coefficient ideal of a Witt vector `f` at weight `w` as the span of its coefficient monomials of
+`wittMonomialDegree ≥ w` ([`weightedCoeffIdeal`](../Edition/P/ExplicitBounds/W/WeightedWittCoefficientIdeals.lean#L22-L23),
+`P.M53972:17–18`). A product of two elements in these ideals lies in the ideal at the sum of their weights
+([`mul_mem_weighted_coeff_ideal`](../Edition/P/ExplicitBounds/W/WeightedWittCoefficientIdeals.lean#L59-L74), `P.M53972:54–69`).
+For `n ≥ 1` and natural `t`, the approximation ideal at threshold `t` equals the
+weighted coefficient ideal at `t·p^(n−1)`. They are spanned by the
+same monomials, after rescaling `indexWeight` by `p^(n−1)`
+([`weight_ideal_eq_weighted_coeff_ideal`](../Edition/P/ExplicitBounds/W/WeightedWittCoefficientIdeals.lean#L110-L161),
+`P.M53972:105–156`). Induction on `j` using the leading-term formula shows `(U_0)^{(j+1)p^j}·l_j` lies in the product ideal
+([`coeff_zero_pow_mul_coeff_mem_product`](../Edition/P/ExplicitBounds/W/WeightedWittCoefficientIdeals.lean#L168-L217),
+`P.M53972:163–212`), and extending from coefficients to all monomials of `Q`, splitting each monomial index into a sub-index of
+weight in `[t·p^(n−1), t·p^(n−1) + p^(n−1))`, gives the transfer lemma:
+
+> if `Q ∈ weightedCoeffIdeal n l (t·p^(n−1))`, then
+> `(U_0)^(n·p^(n−1)·(t+1))·Q ∈ weightedCoeffIdeal n (l·U) (t·p^(n−1))`
+
+([`coeff_zero_pow_mul_mem_product_ideal`](../Edition/P/ExplicitBounds/W/WeightedWittCoefficientIdeals.lean#L247-L302),
+`P.M53972:242–297`).
+
+Separation enters through determinants. If all pairwise products `v_i·v_k` (`i ≠ k`) lie in an ideal of weight `N`, then any
+monomial `∏ v_i^(e_i)` with `2s ≤ Σe_i` and each `e_i + s ≤ Σe_i` lies in weight `s·N`
+([`mixed_prod_mem_weighted_coeff_ideal`](../Edition/P/ExplicitBounds/S/SeparatedWittFactorIdealEstimates.lean#L18-L21),
+`P.M47548:13–16`). Also, for separated linear forms `L_k = a_k·x + b_k·y`, the power `y^(|s|−1)` lies in the span of the
+omitted-factor products `∏_{k≠i} L_k`: when adjoining `c` to a nonempty set `s`, multiply
+`(a_i·b_c − a_c·b_i)·y = a_i·L_c − a_c·L_i` by `∏_{k∈s, k≠i} L_k` and divide
+by the nonzero determinant. The two terms now omit `i` and `c` respectively
+([`pow_mem_span_omitted_linear_products`](../Edition/P/ExplicitBounds/S/SeparatedWittFactorIdealEstimates.lean#L108-L113),
+`P.M47548:103–108`, key identity at
+[`P.M47548:129–151`](../Edition/P/ExplicitBounds/S/SeparatedWittFactorIdealEstimates.lean#L134-L156)).
+
+For `n,d ≥ 1`, fix `Q` of exact weight in every factor ideal at `t`.
+For the `d` separated factors `l_i` of §2, put `U_i = ∏_{k≠i} l_k`, and `u_i = (U_i)₀`. Transfer along `l_i·U_i = ∏ l_k` shows
+`(u_i)^(n·p^(n−1)·(t+1))·Q` is in the product ideal whenever `Q` is in the `i`-th factor ideal, and pairwise `(u_i·u_k)^(p^(n−1))`
+is in the product ideal at weight `p^(n−1)`, since `U_i·U_k` is the full product times factors
+([`P.M47548:166–201`](../Edition/P/ExplicitBounds/S/SeparatedWittFactorIdealEstimates.lean#L171-L207)). The zeroth coefficients
+`(l_i)₀` are the separated linear forms in the two level-`0` variables, their determinants are nonzero
+([`P.M47548:215–240`](../Edition/P/ExplicitBounds/S/SeparatedWittFactorIdealEstimates.lean#L224-L253)), so the omitted-product
+span gives `(Frob X₁)^(d−1) = Σ_i r_i^(p^(n−1))·u_i^(p^(n−1))` (same range). Raising to `(n+2)(t+1)` and expanding, each monomial
+`∏(u_i^(p^(n−1)))^(e_i)` with `Σe_i = (n+2)(t+1)` either has some `e_i ≥ n(t+1)`, in which case the transfer lemma applies to that
+factor, or all `e_i < n(t+1)`, in which case the mixed-product lemma applies with `s = t`. Hence `(Frob X₁)^((d−1)(n+2)(t+1))·Q`
+is in the product approximation ideal at `t`
+([`P.M47548:241–279`](../Edition/P/ExplicitBounds/S/SeparatedWittFactorIdealEstimates.lean#L254-L292)), which is
+`productVanishingStatement` ([`P.M75506:68–76`](../Edition/P/ExplicitBounds/R/RothMethodComponentStatements.lean#L78-L86)).
+
+### 4. Counting, derivative shift, assembly (`P.M49390`, `P.M06143`, `P.M48899`, `P.M09670`, `P.M22246`, `P.M22415`)
+
+**The auxiliary polynomial.** Index sets are `indicesOfExactWeight p n e = {a | indexWeight p 1 a = e}` and the low first-slot
+subset `exactWeightIndicesFirstSlotLt p n e ν`
+([`P.M49390:10–14`](../Edition/P/ExplicitBounds/W/WittIndexCountingAndEmbeddingCriteria.lean#L15-L20)). The embedding criterion
+asks for an algebra map `σ` that is injective, preserves exact weight, and carries the first-variable approximation ideal at `ν`
+into the ideal of a linear Witt form `α·X₀ + β·X₁`, for every `α, β` not both zero at level `0`
+([`InjectiveCoordinateChange`](../Edition/P/ExplicitBounds/W/WittIndexCountingAndEmbeddingCriteria.lean#L22-L34),
+`P.M49390:16–25`). It is supplied by a Witt matrix pullback: if `IsUnit B.det`, `matrixPullback B` is injective
+([`P.M06143:111–118`](../Edition/P/ExplicitBounds/W/WittLinearFormEmbeddingByMatrices.lean#L126-L133)); it preserves exact weight
+because Witt coordinates pull back to weighted homogeneous polynomials of the same weight
+([`P.M06143:143–151`](../Edition/P/ExplicitBounds/W/WittLinearFormEmbeddingByMatrices.lean#L158-L167)); and it carries the
+first-variable ideal to the linear-form ideal, since the zeroth row of `B` is that linear form
+([`P.M06143:167–181`](../Edition/P/ExplicitBounds/W/WittLinearFormEmbeddingByMatrices.lean#L186-L204)). Taking `B = !![α, β; 0,
+1]` (determinant `α`) or `!![α, β; 1, 0]` (determinant `−β`) according to which of `(α)₀, (β)₀` is nonzero proves the criterion
+([`exists_injective_coordinate_change`](../Edition/P/ExplicitBounds/W/WittLinearFormEmbeddingByMatrices.lean#L208-L221),
+`P.M06143:185–198`).
+
+For each `σ_i`, let `U_i` be the image of the span of the exact-weight
+monomials of first-slot weight `≥ ν`. Each `U_i` has the same finrank
+as that monomial space, and lies in the `i`-th linear approximation ideal
+([`P.M48899:117–129`](../Edition/P/ExplicitBounds/A/AuxiliaryPolynomialByDimensionCount.lean#L131-L144)). A finrank induction over
+subsets of factors shows the exact-weight space has finrank at most the intersection's finrank plus `|s|·(#low-slot indices)`; if
+`d·(#low) < (#exact)`, the intersection of the exact-weight space with all `U_i` is nonzero
+([`P.M48899:130–163`](../Edition/P/ExplicitBounds/A/AuxiliaryPolynomialByDimensionCount.lean#L145-L178)). Any nonzero `Q` there is
+a nonzero exact-weight-`e` polynomial in every linear-form ideal at `ν` — `existsAuxPolynomial`
+([`P.M75506:52–57`](../Edition/P/ExplicitBounds/R/RothMethodComponentStatements.lean#L61-L67)) — and
+([`aux_exists_of_count`](../Edition/P/ExplicitBounds/A/AuxiliaryPolynomialByDimensionCount.lean#L180-L187), `P.M48899:165–172`)
+reduces this to the counting inequality.
+
+The counting inequality is proved by tilting. Split off the base index `(1, 0)`; the remaining `2n−1` indices carry tilted weights
+`(1 + lam·1_{first slot})·coordWeight`
+([`tiltedWeight`](../Edition/P/ExplicitBounds/L/LatticePointCountingForAuxiliary.lean#L80-L86), `P.M09670:74–80`). Restricted to
+non-base indices, an exact-weight index has tilted weight `indexWeight₁(a) − a(base)·coordWeight(base) + lam·indexWeight_first(a)`
+([`weight_restrictNonbase`](../Edition/P/ExplicitBounds/L/LatticePointCountingForAuxiliary.lean#L95-L108), `P.M09670:89–102`), so
+low-first-slot indices inject into tilted-weight vectors bounded by `e + lam·ν`, counted by the volume bound
+([`ncard_lowSlot_le`](../Edition/P/ExplicitBounds/L/LatticePointCountingForAuxiliary.lean#L178-L207), `P.M09670:172–201`).
+Conversely, a non-base vector of untilted weight strictly below `e` can be completed
+by the required base exponent to give an exact-weight index
+([`indexWeight_completeIndex`](../Edition/P/ExplicitBounds/L/LatticePointCountingForAuxiliary.lean#L226-L255),
+`P.M09670:220–249`), and volume gives the lower bound `e^(2n−1) / ((2n−1)!·∏coordWeight) ≤ #(exact)`
+([`ncard_exactWeight_ge`](../Edition/P/ExplicitBounds/L/LatticePointCountingForAuxiliary.lean#L257-L268), `P.M09670:251–262`).
+For `n ≥ 1`, `e > 0` and `lam ≥ 0` the volume comparison uses exponent `2n−1`.
+Since `e + lam·ν + 2(2 + lam) ≥ e`, it suffices to assume `d·(e + lam·ν + 2(2 + lam))^(2n) < (1 +
+lam)^n · e^(2n)` ([`count_comparison_of_params`](../Edition/P/ExplicitBounds/L/LatticePointCountingForAuxiliary.lean#L270-L308),
+`P.M09670:264–302`), packaged as `auxExistenceCountingStatement` by
+([`aux_existence_counting_holds`](../Edition/P/ExplicitBounds/L/LatticePointCountingForAuxiliary.lean#L312-L314),
+`P.M09670:306–308`).
+
+**Derivative shift.** Witt derivatives lose index weight, no more: if `Q` is in the linear-form approximation ideal at `ν` and
+`indexWeight I ≤ c`, then `D I Q` is in the ideal at `ν − c`
+([`derivativeLossStatement`](../Edition/P/ExplicitBounds/R/RothMethodComponentStatements.lean#L88-L95), `P.M75506:78–83`). The
+proof pulls `Q` back by Witt addition, where every monomial of weighted degree `≥ ν` lands in the coefficientwise filtration at
+`ν` ([`additionPullback_eval_mem`](../Edition/P/ExplicitBounds/A/ApproximationIdealFiltrationAndDerivatives.lean#L299-L328),
+`P.M22246:260–287`), then reads off `D I Q` as a coefficient of the addition pullback
+(`diff_eq_coeff_addition_pullback`), so the threshold drops
+by at most `indexWeight I ≤ c`
+([`derivative_loss_holds`](../Edition/P/ExplicitBounds/A/ApproximationIdealFiltrationAndDerivatives.lean#L331-L354),
+`P.M22246:290–312`).
+
+**Nonvanishing of the certificate.** At positive depth the zeroth Witt coordinates are the images of
+the integers in the residue field
+([`eval_witt_variable_zero_at_integer`](../Edition/P/ExplicitBounds/I/IntegerWittProductNonvanishing.lean#L15-L26),
+`P.M22415:10–20`). Hence for `p ∤ x·y` the evaluation of `(Frob (X₀·X₁))^(2H)` at the graph point `(x, y, F(x, y))` is a power of
+`x·y ≠ 0` modulo `p`, in particular nonzero
+([`eval_product_frobenius_power_ne_zero`](../Edition/P/ExplicitBounds/I/IntegerWittProductNonvanishing.lean#L28-L40),
+`P.M22415:22–34`), i.e. `frobeniusEvalNonzeroStatement`.
+
+**Assembly into `w428036`.** Take a nonzero homogeneous `f` of degree `δ` with `Frob f`
+in the derivative ideal of `Q` at cutoff `c`. Use the monomial combination
+statement with `δ + K ≤ H` and `5H + e ≤ k`. The first reduction lemma says
+that under the given upper bounds on `τ 0` and `τ 1`, if for every
+multi-index `I` of weight `≤ c` the
+shifted product `Frob(X₁)^K · D I Q` reduces modulo relations to a `null … 1` polynomial, then `(Frob (X₀·X₁))^(2H)` itself lies
+in `null … 2` at the thresholds of `w307991`
+([`frobenius_monomial_power_reduction`](../Edition/P/ExplicitBounds/M/MonomialPowerReductionViaFrobenius.lean#L139-L163),
+`P.M46983:131–151`). Second, that shift hypothesis is discharged: take `D I Q` in each linear ideal at `t₀` by derivative loss
+(losing `indexWeight I`, using `t₀ + indexWeight I ≤ ν`), apply the product transfer of §3 with `K ≥ (d−1)(n+2)(t₀+1)` to reach
+the ideal of `wittEvalForm F`, and reduce modulo the graph relations with
+weight bound `K + e`. The exact weight before reduction is `K + e − indexWeight I`.
+At the first `null` step the two multipliers are `Frob(X₁)^K` and `1`
+([`derived_aux_reduction_step`](../Edition/P/ExplicitBounds/R/ReductionStepForDerivedAuxiliary.lean#L56-L81), `P.M27913:50–72`,
+derivative and product steps at [`P.M27913:77–90`](../Edition/P/ExplicitBounds/R/ReductionStepForDerivedAuxiliary.lean#L86-L101),
+graph-relation reduction at [`P.M27913:92–99`](../Edition/P/ExplicitBounds/R/ReductionStepForDerivedAuxiliary.lean#L104-L111),
+and the two cases at [`P.M27913:146–147`](../Edition/P/ExplicitBounds/R/ReductionStepForDerivedAuxiliary.lean#L163-L164)).
+The second step checks `Frob(X₀)^(3H)` and `Frob(X₁)^(3H)` using the two
+monomial combinations in
+[`P.M46983:272–294`](../Edition/P/ExplicitBounds/M/MonomialPowerReductionViaFrobenius.lean#L299-L323).
+
+The assembly theorem now reads as a procedure
+([`binary_auxiliary_of_component_bounds`](../Edition/P/ExplicitBounds/B/BinaryAuxiliaryConstructionAssembly.lean#L26-L49),
+`P.M10971:21–43`): get `D` from good reduction, enlarge `(2d)^3 ≤ k` by the parameter constraints to bound `integerLogHeight D`;
+for a prime `p > k` with `p ∤ x·y·D` get squarefree reduction and `p ∤ F(1, 0)`.
+The strict bound on `p` allows the homogeneous certificate theorem to be applied
+at weight `e`. Now factor into separated Witt linears; take the counted `Q`; take the
+homogeneous certificate `f` with `Frob f` in the derivative ideal of `Q` at
+cutoff `c = 4n−1`; output the witness `Frob(X₀·X₁)^(2h)`, which lies in the
+`null` space by the two reduction lemmas and evaluates nonzero by `p ∤ x·y`. The constraints feeding this are
+`parameterConstraints`: `1 ≤ n`, `t₀ + 4n ≤ ν + 1`, `(d−1)(n+2)(t₀+1) ≤ K`, certificate bound `+ K + 4n ≤ h`, `5h + e ≤ k`, and
+`(2d)^3 ≤ k` ([`P.M75506:122–125`](../Edition/P/ExplicitBounds/R/RothMethodComponentStatements.lean#L137-L140)), and the assembled
+statement is `assemblyStatement`: the eight component statements imply for `d ≥ 3` and `κ ≥ 0` that
+`parameterConstraints` and `existsAuxPolynomial n d e ν` imply
+`RothNonvanishingHypothesis` (`w428036`)
+([`P.M75506:140–145`](../Edition/P/ExplicitBounds/R/RothMethodComponentStatements.lean#L155-L160)).
+
+**Parameters, and the name check for `w690265`.** Assume `n ≥ 2`, `d ≥ 3`,
+`ThueSiegelAdmissibleChernoff n d κ` and `1/(t+1) ≤ d−κ`.
+The parameters are chosen with `e = 32·n·d²·(t+1)`, `K = (d−1)(n+2)(e+1)`, `h =
+polynomialHTwoBound`, `k = polynomialRothIndexBound`, and `lam = κ − 2`, yielding both `RothParameterConditions` (`w053542`) at `κ
++ 1/(t+1)` and `parameterConstraints`, plus the counting inequality
+([`binary_parameters_of_simple_kappa`](../Edition/P/ExplicitBounds/A/AdmissibleBinaryParameterConstruction.lean#L99-L110),
+`P.M33124:94–105`, final tuple at
+[`P.M33124:205–214`](../Edition/P/ExplicitBounds/A/AdmissibleBinaryParameterConstruction.lean#L211-L220)).
+`simple_roth_bound_of_components` then packages `⟨K, h, e, t₀, w053542, w428036⟩`
+([`P.M75506:158–167`](../Edition/P/ExplicitBounds/R/RothMethodComponentStatements.lean#L173-L183)), and `P.M57823` instantiates
+every component concretely — `good_reduction_holds`, `binary_witt_factorization_at_depth`,
+`separated_factors_product_ideal_bound`, `aux_existence_counting_holds`, `derivative_loss_holds`,
+`eval_product_frobenius_power_ne_zero`, and the remaining elimination, combination, and relation inputs — in
+([`simple_binary_parameters_exist`](../Edition/P/ExplicitBounds/E/ExplicitRothBoundConclusion.lean#L28-L32), `P.M57823:22–26`).
+
+One precision matters. `w690265` (`P.M10391:68–71`) is `RothParametersExist adm`, using the exponential index bound `w581183 n d
+t`. The concrete theorem just cited proves the polynomial-index analogue `RothParametersExistWith polynomialRothIndexBound
+ThueSiegelAdmissibleChernoff` (`w799813 w002529 w433496` in `P.M57823:22`): exactly the same `∃ K h e t₀, w053542 ∧ w428036` at
+increased `κ + 1/(t+1)`, with the polynomial index bound in place of `w581183`. So the traced chain proves the `w428036` component
+and the `w690265`-shaped parameter existence, in its polynomial-bound Chernoff form; it is not cited here as a proof of the
+literal exponential-index `w690265`.
+
 ## Accounting for the exponent
 
 For $d\ge3$ the key choices are

@@ -141,6 +141,312 @@ See the line-anchored passage translation at the end of this guide for the entry
 
 There is a concrete overlap with [Effective Roth](EffectiveRoth.md). `P.M21481 56–62` and `P.M00090 101–107` invoke the same uniform prime-selection theorem from `P.M51623 32–33`. The [uniform selection translation](../Integration/UniformSelection.lean#L44-L51) displays the two inputs. The two applications use different index sets and lead to different height inequalities.
 
+## Unpacking the elimination and Witt-witness assembly behind $w155753$
+
+The passage translation at the end of this guide reads the statement $w155753$ hypothesis by hypothesis.
+It does not follow the two assemblies that prove an instance of it.
+There are two different threshold functions and two different Witt assemblies, and conflating them loses the actual quantifiers.
+This section traces both, in dependency order: first the counting polynomial and the common-factor extraction, then the binary elimination certificate, then the two certificate frameworks, and finally the prime-selection step that turns null membership into the height bound.
+
+### The two instances of $w155753$
+
+The first instance is in [P.M12257 60–64](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M12257.lean#L60-L64), reading [orthogonalHeightConstant and transferredHeightConstant](../Edition/P/ExplicitBounds/C/ComputableSubspaceConstantsAssembly.lean#L66-L70):
+
+$$w401943=w761581\bigl(w135238\,(w893043\,w658245\,w693281.w713114)\;w854341\bigr),\qquad w772914=w298913\,w401943.$$
+
+In reading names, $w401943$ is `importedKappa30 (productBound (importedKappa31 selectionBound transferBound) importedKappa28)`, and $w772914$ is its image under the finite-place transfer (`normalHeightTransferConstant`).
+The second instance is in [P.M21481 37–38](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M21481.lean#L37-L38):
+
+$$w679185=w604560\Bigl(w761581\ \lambda N\,q\,d\,t\,u,\;\bigl(2^{w701091\,N q d t u}+1\bigr)\bigl(w854341\,N q d t u+1\bigr)\Bigr).$$
+
+Here $w604560$ is `adjustedHeightThreshold`. It applies the same
+`normalHeightTransferConstant` as the first route and adds
+`substitutionScale N q (2 * t + 1)` (`P.M65151:51–52`). The shared transfer
+evaluates its input at $2t+1$ and adds $2(t+1)$ (`P.M50334:73–74`).
+The two instances therefore differ in the inner function fed to $w761581$ (`importedKappa30`): a product bound built from the selection bound and the integral transfer bound in `P.M12257`, against the explicit product $(2^{w701091}+1)(w854341+1)$ in `P.M21481`.
+Neither assembly proves the other's instance.
+`P.M12257` proves $w155753\,w772914$ outright at [P.M12257 101](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M12257.lean#L101).
+`P.M21481` proves $w155753\,w679185$ conditionally on an auxiliary null-membership hypothesis at [P.M21481 40](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M21481.lean#L40), and then discharges that hypothesis from the counting and factorization inputs.
+The rest of this section traces the shared counting, extraction, elimination and closure inputs first, then the `P.M12257` route, and finally the `P.M21481` route, where the prime-selection argument appears in unpacked form inside the hole of $w083402$.
+
+### The counting polynomial: $w340040\to w849243\to w722405$
+
+All of the counting statements are defined in one place, [P.M42929 10–59](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M42929.lean#L10-L59), reading [WittWeightCountingAndFactorization](../Edition/P/ExplicitBounds/W/WittWeightCountingAndFactorization.lean#L15-L64).
+For an exponent block $\alpha:\mathrm{Fin}(m+1)\to\mathbb N$ the weight is
+
+$$w355209\ p\ \alpha=\sum_{j=0}^{m}p^{j}\alpha_j,\qquad w424600\ p\ m\ \theta\ c=\sum_{\alpha}\exp\!\Bigl(-\frac{c\,w355209\,p\,\alpha}{\theta p^{m}}\Bigr)\quad\text{in }\mathbb R_{\ge0}\cup\{\infty\}.$$
+
+The partition-sum estimate $w340040$ asks, for $2\le p$ and $0<\theta$, $0<c$, that the sum at $c=1$ be finite and nonzero and that
+
+$$w424600\ p\ m\ \theta\ c\le \frac{\exp(2c/\theta)}{c^{\,m+1}}\;w424600\ p\ m\ \theta\ 1.$$
+
+The counting conclusion $w849243$ is the statement actually consumed downstream.
+For parameters with $2\le p$, $1\le N$, $8(q+1)N\le2^{b}$, $16\le X$, $m+1=X^{2}(2b)$ and $8N\le\theta$ (the last inequality read in $\mathbb R$), it produces a single total weight $S$ with
+
+$$(S:\mathbb R)\le N(m+1)\Bigl(1+\frac2X\Bigr)\theta p^{m}$$
+
+and the strict slice inequality
+
+$$q\sum_{i}\#\{a:\textstyle\sum_k w355209\,p\,(a_k)=S,\;w355209\,p\,(a_i)<(m+1)(1-\tfrac1X)\theta p^{m}\}\;<\;\#\{a:\textstyle\sum_k w355209\,p\,(a_k)=S\}.$$
+
+Note the direction and the quantifiers: $S$ is existential, the right side counts all $N$-tuples of blocks of total weight $S$, the left side counts, for each coordinate $i$, those tuples whose $i$-th block is *undersized* by the factor $1-1/X$.
+The factor $q$ is the number of matrix substitutions that will later be imposed as linear conditions.
+
+The estimate $w340040$ is proved by $w518264$ in [P.M17711 44–101](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M17711.lean#L44-L101), reading [tuple_exp_sum_comparison](../Edition/P/ExplicitBounds/W/WittWeightExponentialSumComparison.lean#L49-L106).
+For $d>0$ and $y_j=p^{j}/(\theta p^{m})$ the exponential of a sum factors as a product over coordinates, the sum over $\alpha$ factors via `w560068` (`tsum_prod_eq_prod_tsum2`, lines 67–77) and evaluates by the geometric-series identity (`ENNReal.tsum_geometric`, line 75) into $\prod_j(1-e^{-dy_j})^{-1}$, and $\sum_j c\,y_j\le2c/\theta$ (lines 79–87, the geometric sum $\sum_{j\le m}p^{j}\le2p^{m}$) gives the factor $\exp(2c/\theta)$ after rescaling each factor by $e^{cy_j}/c$.
+At $d=1$ the product is positive, so its image under `ENNReal.ofReal` is
+nonzero. Finiteness follows from `ENNReal.ofReal_ne_top` (lines 78 and 88–90).
+
+The slice inequality $w849243$ is proved by $w148056$ in [P.M56745 334–464](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M56745.lean#L334-L464), reading [tuple_counting_of_exp_sum_bound](../Edition/P/ExplicitBounds/W/WeightedTupleCountingByExponentialTails.lean#L339-L469).
+The proof assumes the negation, so every $S\le V:=\lfloor U\rfloor$ with
+
+$$U=N(m+1)\Bigl(1+\frac2X\Bigr)\theta p^{m},\qquad L=(m+1)\Bigl(1-\frac1X\Bigr)\theta p^{m},$$
+
+fails the strict inequality, and splits the total partition sum
+$(w424600\,p\,m\,\theta\,1)^{N}$ into the part with total weight at most $V$ and the tail.
+The undersized part is bounded, coordinate by coordinate, by applying $w340040$ at $c=1+1/X$; the tail is bounded by applying it at $c=1-1/X$ after extracting the factor $e^{-U/(X\theta p^{m})}$.
+The hypothesis $m+1=X^{2}(2b)$ is used exactly to evaluate $((m+1)/X^{2})=2b$, which bounds the undersized factor (the product of the two explicit $K$ and $R$ terms in the proof) by $2/2^{b}$ (lines 424–426), and together with $8(q+1)N\le2^{b}$ and $3\le b$ (derived at lines 354–358) this makes the undersized contribution at most $1/4$ of the total and the tail contribution at most $1/4$ (lines 433–449).
+Their sum is $<1$ times $(w424600\,p\,m\,\theta\,1)^{N}$, which is nonzero and finite,
+contradicting the split (the closing computation at lines 450–464).
+So the strict inequality is not an averaging heuristic: the constants $8(q+1)N\le2^{b}$, $16\le X$ and $8N\le\theta$ are exactly what make the two error terms each at most a quarter.
+
+From a slice $S$, the polynomial $w722405$ is obtained by $w142011$ in [P.M44981 117–204](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M44981.lean#L117-L204), reading [aux_poly_of_tuple_counting](../Edition/P/ExplicitBounds/H/HomogeneousWittActionAndTupleCounting.lean#L123-L210).
+One fixes finite index sets for the weight-$S$ monomials and for the undersized monomials in each coordinate, and the strict slice inequality becomes $q\sum_i(\text{undersized}_i)<(\text{total})$ at line 143.
+The coefficient map $L$ sends a coefficient vector $c$ to the coefficients of the substituted polynomials $ev(\text{matrix}_f)(\Phi c)$ at undersized monomials, for all $f\in\mathrm{Fin}\,q$ and $i\in\mathrm{Fin}\,N$ (lines 151–156); its codomain has finrank $q\sum_i(\text{undersized}_i)$ and its domain finrank the total count, so the kernel is nonzero by rank (lines 157–166).
+A nonzero kernel vector $c$ gives $P_0=\Phi c\ne0$ whose support lies in the weight-$S$ set (lines 177–188), hence $P_0$ is weighted homogeneous of weight $S$, i.e. exact weight $\gamma=S/p^{m}$, and $(S:\mathbb R)\le N(m+1)(1+2/X)\theta p^{m}$ divided by $p^{m}$ is the stated bound $\gamma\le N(m+1)(1+2/X)\theta$ at line 189.
+That every substituted polynomial has no undersized monomial is the kernel condition evaluated at $(f,i)$ (lines 194–204): a monomial of $ev(\cdot)(P_0)$ outside the weight-at-least submodule would have $i$-th slot degree below $(m+1)(1-1/X)\theta$, would be one of the indices of $L$, and its coefficient would be $0$ because $c\in\ker L$; hence it is not in the support.
+The output is precisely $w722405$ (`ExactWeightPolynomialExistence`): for every prime $p$, every field $K$ of characteristic $p$, every family of $q$ matrices over Witt vectors, and parameters satisfying
+$1\le N$, $8(q+1)N\le 2^b$, $16\le X$, $m+1=2bX^2$ and $8N\le\theta$, there is a nonzero $P_0$ of exact weight $\gamma$ as displayed with all $q$ substitutions having the prescribed weight at least $(m+1)(1-1/X)\theta$ in each single coordinate.
+
+### The common-factor extraction: $w551268\to w185718$
+
+The second counting input is the factorization $w185718$ (`WittSubstitutionFactorization`), defined at [P.M42929 38–49](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M42929.lean#L38-L49).
+Over a field of characteristic $p$, take natural numbers $m\le r$ and $c$,
+a finite index type $\iota$, Witt variables indexed by $u:\mathrm{Fin}\,N\to\iota$, a coordinate family $W$ whose $l$-th coefficient has weight at most $p^{l+1}/p^{m+1}$ for $l<m+1$, and a polynomial $Q$ of weight at most $\gamma$ in which every monomial has $k$-th slot degree at least $p^{m}c$ in the weighted sense. The theorem produces $Q'$ of weight at most $(r+1)\gamma$ with
+
+$$ev\Bigl(k\mapsto (\text{Witt variable }u_k)^{r}\cdot W_k\Bigr)(Q)=\Bigl(\prod_k \mathrm{Fr}_p X(u_k)\Bigr)^{(r-m)c}\cdot Q'.$$
+
+The extracted factor is a pure power of the Frobenius lifts of the variables $X(u_k)$; everything else is absorbed into $Q'$, at the cost of the factor $r+1$ in the weight bound.
+The hypothesis that makes this possible is the truncated power identity $w551268$ at [P.M42929 51–55](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M42929.lean#L51-L55): for every prime $p$, every commutative $S$ of characteristic $p$, $m\le r$ and every Witt vector $u$,
+
+$$\forall j\le m,\qquad (u^{r}).\mathrm{coeff}\,j=\bigl([u_0]^{\,r-m}\cdot w988884\,p\,r\,m\,u\bigr).\mathrm{coeff}\,j,$$
+
+where $[u_0]$ is the Teichmüller representative (`WittVector.teichmuller p (u.coeff 0)`) and $w988884$ (`truncatedBinomialPower`) is $\sum_{i\le m}\binom ri [u_0]^{m-i}(u-[u_0])^{i}$.
+
+This identity is proved in two steps.
+The algebraic step is $w583903$ in [P.M23324 8–28](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M23324.lean#L8-L28): in any commutative ring, if $V^{m+1}=0$ and $m\le r$, then
+
+$$(T+V)^{r}=T^{\,r-m}\sum_{i=0}^{m}\binom ri T^{\,m-i}V^{i},$$
+
+because in the full binomial expansion every term with $V$-degree at least $m+1$ vanishes and every surviving term has $T$-degree at least $r-m$ (lines 15–28).
+The Witt step $w900008$ at [P.M23324 30–48](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M23324.lean#L30-L48) applies this with $T=[u_0]$ and $V=u-[u_0]$: $V$ has zeroth coefficient $0$, so $V^{m+1}$ vanishes after truncation to length $m+1$ (lines 32–37), the identity holds after truncation (lines 38–45), and equality of the $j$-th truncated coefficients for $j\le m$ is the conclusion (lines 46–48).
+Read in the reading edition this is [add_pow_of_nilpotent and witt_power_teichmuller_expansion](../Edition/P/ExplicitBounds/N/NilpotentBinomialWittPowerExpansion.lean#L13-L53).
+
+The polynomial step is $w899092$ in [P.M51462 224–282](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M51462.lean#L224-L282), reading [polynomial_split_of_witt_expansion](../Edition/P/ExplicitBounds/W/WittPowerFactorExtractionAndWeights.lean#L230-L288).
+Its witness $Q'$ is the sum over $a\in\mathrm{supp}\,Q$ of $Q_a\bigl(\prod_k ((\text{Witt variable }u_k).\mathrm{coeff}\,0)^{(r-m)(a_k-p^{m}c)}\bigr)\cdot ev(k\mapsto R_k W_k)(\text{monomial }a)$ (lines 234–237 in the original), where $a_k$ is the $k$-th weighted slot degree of $a$ and $R_k$ is
+`truncatedBinomialPower` at the Witt variable indexed by $u_k$.
+Two estimates make this work.
+First, the private lemma $w387387$ at [P.M51462 208–221](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M51462.lean#L208-L221) shows that $a\in\mathrm{supp}\,Q$ forces $p^{m}c\le a_k$ for every $k$, by reading the weight-at-least condition at the single coordinate $k$ and cancelling one factor of $p$; this is what makes every exponent $(r-m)(a_k-p^{m}c)$ a genuine natural number.
+Second, write $w(a)$ for the total index weight of $a$. The remaining
+zeroth-coordinate powers cost at most $(r-m)w(a)$. Substituting $R_kW_k$
+costs at most $(m+1)w(a)$, so the sum is at most $(r+1)w(a)\le(r+1)\gamma$
+(lines 228–233 and 238–266).
+
+For the identity (lines 267–282), let $x_k$ be the zeroth coordinate of
+the Witt variable at $u_k$. Teichmüller multiplication contributes
+$x_k^{(r-m)p^j}$ at level $j$, hence $x_k^{(r-m)a_k}$ on a monomial
+(lines 158–178). Since $a_k\ge p^m c$, we can extract
+$(x_k^{p^m})^{(r-m)c}$ in each slot. This gives the displayed factor
+because $x_k^{p^m}=\mathrm{Fr}_p X(u_k)$. The proof sums these identities
+over the support of $Q$. Substitution itself can expand a single monomial
+into many terms.
+
+### The binary elimination certificate: `P.M71628`
+
+The output of the counting polynomial still lives in $N$ Witt variables.
+Elimination replaces it by a nonzero homogeneous polynomial in two variables — the two signed minors that will become the coordinates of the Plücker vector — at the cost of a degree bound and of derivative conditions.
+The module [P.M71628 10–23](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M71628.lean#L10-L23) contains exactly this repackaging, reading [certificateDegreeBound and bounded_binary_minor_certificate](../Edition/P/ExplicitBounds/B/BinaryCertificatesFromWittMinors.lean#L15-L29).
+
+The first theorem $w858573$ (`certificateDegreeBound`, of type
+`FrobeniusHomogeneousInDerivIdeal`) is proved by applying the general binary elimination $w788935$ (`binary_witt_homogeneous_elimination`) at depth $m+1$, and transporting the prime bound along the identity, proved at lines 12–14,
+
+$$w909624\,(2(m+1-1))\,N=(N+2m+4)^{4m+2}$$
+
+by rewriting $4m+2=2(2m)+2$.
+Here $N$ bounds the exact weight of the input binary polynomial. The equality
+$e$ transports the prime hypothesis (line 16) and the degree bound (line 17).
+The final `convert`, `push_cast` and `ring` identify the derivative cutoff
+$4(m+1)-1$ with $4m+3$ (lines 18–20).
+
+The second theorem $w116947$ (`bounded_binary_minor_certificate`) assembles the signed-minor reduction $w891440$ (`SignedMinorReductionStatement`) from five inputs in order:
+
+$$w847371\;w858573\;w781575\;w918578\;w238976\;w875586.$$
+
+Reading those in order, they are the binary derivative certificate just proved, the generic specialization filtration, the signed-minor properties, the minimal-weight coefficient evaluation for a pair of derivatives, and the pair coefficient weight/nonvanishing statement.
+The statement $w891440$ itself, in reading form at [WittInverseAndMinorReductionDefs](../Edition/P/ExplicitBounds/W/WittInverseAndMinorReductionDefs.lean#L49-L62), says: over an infinite field $K$ of characteristic $p$, take $2\le N$ and a finite
+index type $\iota$. The indexing $y$ must be injective on all pairs
+$(b,j)\in\mathrm{Fin}(N-1)\times\mathrm{Fin}(N)$.
+Given a prime $p$ exceeding $homogeneousDegreeBound\ m\ degreeParam=(degreeParam+2m+4)^{4m+2}+(m+1)\cdot degreeParam$, a nonzero $P_0$ of exact weight at most $degreeParam$, and a submodule $commonSpan$ containing every derivative $D_I P_0$ of index weight at most $4m+3$ after every linear Witt combination in the variables $y$, and $j_1\ne j_2$, there exists a nonzero homogeneous binary form $h$ of degree $\delta\le homogeneousDegreeBound\ m\ degreeParam$ such that the Frobenius lift of $h$ evaluated at the two signed-minor polynomials lies in $commonSpan\cdot weightAtMost\ 1\ (finalWeightBound\ N\ m\ degreeParam)$.
+This is the point where the $N$ variables collapse to two minors; the $4m+3$ derivative weight cutoff and the $finalWeightBound=4N(m+1)(homogeneousDegreeBound+degreeParam+1)$ are the exact costs, and both are later absorbed into the $\kappa$ constants of the certificate framework.
+
+### The certificate framework: `P.M92893`
+
+The module [P.M92893 15–136](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M92893.lean#L15-L136) proves nothing; it defines the three main certificate statements ($w927473$, $w486887$, $w036075$), the auxiliary $w917626$, and three assembly/budget Props ($w243023$, $w516225$, $w779443$ — two implications and the budget) that the `P.M12257` route consumes, reading [WittRelationCertificateFramework](../Edition/P/ExplicitBounds/W/WittRelationCertificateFramework.lean#L21-L172).
+The definitions are, in source order: the Witt relation family $w825996$ obtained by evaluating the specialized relations at the Witt variables, the row combination $w678172$ $\sum_b a_b\cdot(\text{variable }y_{b,j})$, the energy-scaled evaluation $w657268$ $(\mathrm{Fr}_p X(\mathrm{energy},i))^{\kappa_{12}}\cdot ev(\text{row combination})(P)$, the inverse mapped matrix $w784456$ $((B_f).\mathrm{map}\,\sigma_i)^{-1}$, the lifted products $w136646$ and $w275401$, the evaluation weight bound
+
+$$
+w973357=(w391680\,(w851471+1)+w376178+w710829+w823957+4)^{4},
+\qquad w155098=w898457/2,
+$$
+
+at [P.M92893 52–55](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M92893.lean#L52-L55).
+
+The first substantive statement is $w927473$ (`WeightedEvaluationReduction`) at [P.M92893 57–74](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M92893.lean#L57-L74).
+For $2\le N$ and $1\le d$, a prime $p>w898457\,N q d t u$, maps $\sigma_i$ with $(\sigma_i\det B_f).\mathrm{coeff}\,0\ne0$ for all $i,f$, weights $-(2dN:\mathbb R)\le c_{\rho i}\le1$ and $0\le h'$, a fixed index $i$, any Witt row coefficients $a_b$, and
+an exact-weight polynomial $P$ of weight $\gamma\le w376178\,N q d t$ whose inverse-matrix evaluations lie in $weightAtLeast\ (\mathrm{indicator}\{j\})\ (w852908\cdot w391680)$ for every $f,j$, it produces $R'$ with both a plain weight bound $(evaluationWeightBound)$ and a variable weight bound $(multiIndexStageWeightBound\ \dots\ 0)/d$, and with
+
+$$
+energyScaledEvaluation(P)-R'
+\in relationSpace(w898457)\cdot weightAtMost\ 1\ (evaluationWeightBound).
+$$
+
+The second is $w486887$ (`ExactWeightEvaluationReduction`) at [P.M92893 76–95](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M92893.lean#L76-L95).
+It is the same shape with three changes (while dropping the $c$ and $h'$ hypotheses of $w927473$): it assumes the derivative-vanishing statement $w909731$ as its first arrow, it additionally assumes $\neg(p:\mathbb Z)\mid M$, and its hypothesis on $P$ is the truncated-twist condition, for every matrix index $f$ and every nonzero exponent vector $e$ bounded by $w818331\,N t$ in each coordinate, the twice-evaluated polynomial lies in the vanishing-order submodule of level $(w852908((\sum_j e_j)-1)-w786239)w391680+(w907265+1)(w818331+1)$.
+Its conclusion needs no correction term $R'$: the energy-scaled evaluation itself lies in $\bigl(\mathrm{span}\{\mathrm{Fr}_p X(\mathrm{squareInterp},i)^{w391680}\}\sqcup relationSpace\bigr)\cdot weightAtMost\ 1\ (evaluationWeightBound)$.
+The span term is the only extra generator allowed beyond the relation space.
+
+The conclusion of the framework is $w036075$ (`BinaryFormCertificateExistence`) at [P.M92893 97–111](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M92893.lean#L97-L111):
+for $2\le N$, $1\le d$, $p>w898457$, $w403562\le d$, $j_1\ne j_2$, $\neg p\mid M$ and $\neg p\mid M_0$, $(\sigma_i\det B_f).\mathrm{coeff}\,0\ne0$, and weights as above, there are binary forms $h_i\ne0$, homogeneous of degree $\delta_i\le w457337\,N q d t$, with
+
+$$
+liftedEnergyGProduct2\cdot liftedBinaryFormProduct(h)
+\in\bigl(specializedNullSpace(\dots,1)\sqcup relationSpace\bigr)
+\cdot weightAtMost\ 1\ w155098.
+$$
+
+The auxiliary statement $w917626$ (`LiftedRelationsMembership`) at [P.M92893 113–123](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M92893.lean#L113-L123) says that every specialized relation, after the iterated Frobenius lift and renaming to slot $i$, lies in the relation space, under the single hypothesis $1\le w898457\,N q d t u$.
+The three assembly Props then say exactly which inputs are sufficient: $w243023$ (`BinaryFormCertificateAssembly`) is the implication
+
+$$
+w951290\to w909731\to w484407\to w891440\to w917626\to w927473\to w486887\to w036075
+$$
+
+at [P.M92893 125–128](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M92893.lean#L125-L128); $w516225$ (`CertificateWeightBudget`) is the pair of numerical inequalities
+
+$$
+d\,(w391680+w457337)+4\bigl(w494067\,(d{+}1)+w970884\,(d{+}1)+w457337+2\bigr)\le w155098,
+\qquad 2\,w155098\le w898457,
+$$
+
+at lines 130–134; and $w779443$ (`FinalNullMembershipAssembly`) is $w036075\to w294331\to w516225\to w917626\to w950044$ at line 136.
+Here $w950044$ (`FinalNullMembership`) is the level-$(d+1)$ conclusion: there are exponents $ex_i$ with the lifted product $X(\mathrm{energy})^{\kappa_{12}}X(g)^{\kappa_{16}}X(\mathrm{fifthSingleton})^{ex}$ in the specialized null space at level $d+1$, for the same prime and weight hypotheses.
+So the framework contributes no existence proof of its own: it isolates the exact list of seven inputs, the exact budget, and the exact closure statement that the two assemblies must supply.
+
+### The iterated closure: `P.M88377`
+
+That closure statement is $w294331$ (`ProductNullSpaceClosure`), defined in [P.M88377 9–41](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M88377.lean#L9-L41) together with the product null space and the exponent sequence, reading [IteratedWittNullSpaceClosure](../Edition/P/ExplicitBounds/I/IteratedWittNullSpaceClosure.lean#L14-L48).
+The product null space $w945959$ at lines 9–14 is the null space for the factors $(\prod_i\mathrm{Fr}_p X(seqIndex\,j,i))^{g\,j}$, at levels indexed by a natural number.
+The exponent sequence $w478309$ at lines 16–19 is defined by
+
+$$
+w478309\,d\,\kappa\,G\,0=0,\qquad
+w478309\,d\,\kappa\,G\,1=d\kappa,\qquad
+w478309\,d\,\kappa\,G\,(j{+}2)=w478309\,d\,\kappa\,G\,(j{+}1)+\kappa+(d-1)G(j{+}2).
+$$
+
+The statement quantifies over a prime $p$, finite index types $\iota,\kappa$ with decidable equality on $\iota$, parameters $d,m,k,halfK,integerShift,kY$, a relation family, a sequence $seqIndex$, weights $\tau,\gamma$, exponent functions $g,G$, slots $a\ne cc$, $s_0,t_0$, an integer $M_0$ prime to $p$, a polynomial $Y$, a real $yWeight$, and nonzero binary forms $h_i$ homogeneous of degree $\delta_i\le integerShift$.
+Its hypotheses are: $1\le d$ and $\tau\ge0$; for $1\le j\le d$, $seqIndex\,j=cc$, $g\,j=G(j+1)$ and $yWeight+\max(\tau a,\tau cc)\cdot w478309\,d\,integerShift\,G\,(j+1)\le\gamma_j$; the budget $kY+4(w478309\,d\,integerShift\,G\,(d+1)+G(d+1)+integerShift+2)\le halfK$; $2\cdot halfK\le k$; every Frobenius lift of the bilinear relation $X(s_0,i)X(a,i)+X(t_0,i)X(cc,i)-M_0$ in the relation space; and $Y$ of plain weight at most $kY$ and of $\tau$-weight at most $yWeight$, with $Y\cdot\mathrm{Fr}_p(\prod_i h_i(X(a,i),X(cc,i)))$ in $\bigl(productNullSpace(1)\sqcup relationSpace\bigr)\cdot weightAtMost\ 1\ halfK$.
+The conclusion is that the binary factor can be replaced by a monomial in the distinguished slot: for some exponents $e_i$,
+
+$$
+Y\cdot\mathrm{Fr}_p\Bigl(\prod_i X(cc,i)^{e_i}\Bigr)
+\in productNullSpace(d+1).
+$$
+
+The statement permits a power of $X(cc,i)$ for each of the $d$ factors.
+The transition from level $1$ to $d+1$ uses a budget whose exponent sequence
+increases by $\kappa+(d-1)G(j+2)$ at step $j+2$. It places no equality
+constraint on the resulting exponents $e_i$.
+The budget in $w516225$ is the numerical input for this hypothesis: its second inequality is $2\cdot halfK\le k$ at $halfK=w155098$, $k=w898457$, and its first inequality has the budget shape $kY+4(\text{level cost at }d{+}1+G(d{+}1)+integerShift+2)\le halfK$ with $integerShift=w457337$ and with the $d(\dots)$ term in the energy-$g$ weight positions.
+As with `P.M92893`, `P.M88377` is definition only: both assemblies take the closure as the argument $w451207$ (`product_null_space_closure`), they do not prove it here.
+
+### The `P.M12257` route: from certificate to transferred bound
+
+The `P.M92893` framework is consumed in `P.M12257` in three steps.
+First, $w805172$ at [P.M12257 70–73](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M12257.lean#L70-L73) is $w036075$ (`BinaryFormCertificateExistence`), proved by $w350477$ (`auxiliary_conclusion_of_weight_bounds`, the $w243023$ assembly) applied to $w905132$ (`auxiliary_polynomial_exists`), $w083629$ (`power_substitution_derivative_bound`), $w891132$ (`matrix_derivative_slot_weight_bound`), $w116947$ (the signed-minor certificate of `P.M71628`), $w040499$ (`frobenius_lift_substitution_property`, i.e. $w917626$), $w798526$ ($w927473$) and $w819788$ ($w486887$), in exactly the order of the $w243023$ implication above.
+Second, $w537819$ at [P.M12257 91–92](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M12257.lean#L91-L92) is $w950044$ (`FinalNullMembership`), obtained from $w805172$ by the assembly $w088079$ (`assemble_final_null_membership`): it feeds in $w805172$, the closure $w451207$, the budget proof $w811882$ (`recursive_parameter_half_kappa22_bounds`, of type $w516225$) and the lifted-relations proof $w040499$ again, which is precisely the input list of $w779443$.
+Third, $w660335$ at [P.M12257 94–99](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M12257.lean#L94-L99) is $w065262\,w401943$ (`IntegralNormalHeightBound orthogonalHeightConstant`), proved by $w642624$ (`holds_productBound_of_vanishing`) from $w769608$ (`height_relation_bound`, the integral solution at $w854341$), from $w537819$ (`witt_relation_assembly` in reading names), and from the presentation, transfer, block-size prime-selection (`w530777`), five-times-square, discriminant, and subspace-height-step (`w284263`, `NormalHeightFromBoundedWeights`) inputs listed in the displayed application at [ComputableSubspaceConstantsAssembly](../Edition/P/ExplicitBounds/C/ComputableSubspaceConstantsAssembly.lean#L106-L111).
+Finally $w353223$ at line 101 is $w155753\,w772914$, from $w660335$ by the single transfer $w210885$ (`finite_place_bound_of_initial_bound`), reading [transferred_height_bound](../Edition/P/ExplicitBounds/C/ComputableSubspaceConstantsAssembly.lean#L113-L114).
+So the `P.M12257` instance is unconditional — its $w401943$ already contains the selection bound composed with the transfer bound — but the null-membership hypothesis has been internalized at the cost of the extra transfer wrapper $w298913$.
+
+### The `P.M21481` route: prime selection in the hole of $w083402$
+
+The `P.M21481` route makes the opposite trade: the Witt input is an explicit hypothesis. Its null-membership constructor is $w835963$ at [P.M21481 30–35](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M21481.lean#L30-L35), reading [null_membership_of_aux_and_witt_split](../Edition/P/ExplicitBounds/S/SubspaceTheoremExplicitBoundAssembly.lean#L36-L43).
+From $aux:w722405$ (`ExactWeightPolynomialExistence`, the counting output) and $hWitt:w185718$ (`WittSubstitutionFactorization`, the extraction output) it forms $w722422$ (`binary_form_reduction_assembly`) applied to $aux$, $hWitt$, $w891132$, $w116947$, $w855810$, $w948666$ and $w971573$, and then closes it with $w705753$ (`auxiliary_null_membership_of_bounds`) applied to $w451207$, $w811882$ and $w855810$ again.
+This is the parallel framework, not the `P.M92893` one: in reading names its assembly implication is `ExactWeightPolynomialExistence → WittSubstitutionFactorization → DerivativePreservesLowerWeight → SignedMinorReductionStatement → LiftedRelationMembership → WeightedEvaluationReduction2 → EvaluationDivisibilityReduction → BinaryFormProductReduction`, and its closure assembly is `BinaryFormProductReduction → ProductNullSpaceClosure → HalfWeightBudgetBounds → LiftedRelationMembership → AuxiliaryNullMembership` ([WittAuxiliaryReductionStatements](../Edition/P/ExplicitBounds/W/WittAuxiliaryReductionStatements.lean#L132-L144)).
+The parallel statements use presentation variables and equations and the complexity bound $w040448$ in place of multi-index variables and $w898457$.
+The shared inputs are nevertheless the same objects in the relevant positions: $w891132$ (derivative lower weight), $w116947$ (the `P.M71628` certificate) and $w451207$ (the `P.M88377` closure), plus the lifted-relations proof $w855810$ used twice, once in each assembly.
+The output type is $w095365$ (`AuxiliaryNullMembership`): for $N\ge2$, $d\ge1$, each prime above the complexity bound, and ring maps $\sigma$ with nonzero determinant constant terms, weights $c$ and $h'$ in the same ranges as before, and integers $M,M_0$ prime to $p$ with $j_1\ne j_2$ and $shiftCoeff2\le d$, there exist exponents $e_i$ such that the Frobenius lift of the product
+of energy, $g$ and `fifthSingleton` factors, with `fifthSingleton` exponents
+$e_i$, lies in the level-$(d+1)$ auxiliary null space.
+
+With $alg:w095365$ in hand, $w083402$ at [P.M21481 40–62](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M21481.lean#L40-L62) proves $w155753\,w679185$ by $w570099$ (`reduction_via_place_log_norms`) and $w510543$ (`reduction_via_row_and_exponent_cases`) around $w135334$ (`bounded_weight_height_of_prime_bounds`), whose arguments are a prime-selection hole, $w657409$ (`bound_of_prime_selection_five_mul_sq`), $w981804$ (`auxiliary_presentation_bounds`), $w506782$ (`log_discr_bounds`), the integral solution $w781435$, and $alg$.
+Reading $w135334$ at [BoundedWeightHeightAssembly](../Edition/P/ExplicitBounds/B/BoundedWeightHeightAssembly.lean#L16-L22), the hole must supply, for all $N,q,d,t,u$ with $2\le N$ and $1\le d$, a `NumberFieldPrimeSelectionBound` for the presentation variable and equation types at block parameters $(wittOrder+1,\ d+1,\ 5\cdot complexity^{2})$ and with both numerical limits equal to $B\,N q d t u=2^{w701091\,N q d t u}$; with $c_F=w854341$ from $w781435$, the conclusion of $w135334$ is then the bounded-weight orthogonal height bound at $(B+1)(c_F+1)=(2^{w701091}+1)(w854341+1)$, the inner function of $w679185$, and the two reductions ($w510543$ by rows and exponents, then $w570099$ by place log norms, i.e. through `adjustedHeightThreshold`) turn it into the $w155753$ shape.
+
+Lines 44–62 prove the uniform selection bound for this presentation. A
+specific prime appears only when the bound is applied to admissible input data
+(`P.M56484:104–119`).
+It destructures $w981804$ as $\langle hL,hR,hs,hm,-\rangle$ (available to the subsequent `omega` calls), takes $bound:=w200403$ (`growth_mul_transfer_bound_le_two_pow`), which bounds $\bigl(\mathrm{enlargeGrowth}(\dots,\mathrm{transferBound}(5\cdot complexity^{2}))+1\bigr)\cdot\mathrm{transferBound}(5\cdot complexity^{2})$ by $2^{w701091}$, and proves $\mathrm{card}(\text{equations})<\mathrm{card}(\text{variables})$ by `simp only [Fintype.card_sum, Fintype.card_fin]` followed by `omega` (lines 46–48).
+It then uses $complexity\le5\cdot complexity^{2}$ (lines 49–50, `Nat.le_self_pow` composed with `Nat.le_mul_of_pos_left`), generalizes $5\cdot complexity^{2}$ to a fresh $k$, and records $k\cdot k\le transferBound\,k$ from `IntegralCoordinateTransfer.code_size_satisfies_reduction.1`.
+The strict inequality shows that the **variable** count is positive.
+Thus $a=(\text{variable count})\cdot d>0$ by `Nat.mul_pos` (line 55).
+This supplies both $|\mathrm{Unit}|\le a$ and $0<a$ in line 58.
+The selection is then $prime\_selection\_bound\_mono\ (\text{code\_size}.2\ d\ \dots\ (\text{uniform\_selection}\ \dots\ Unit\ \dots\ pos\ pos\ \dots))$, where $w794403$ (`uniform_selection`) is the statement proved in `P.M51623` at [P.M51623 32–33](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M51623.lean#L32-L33) — the same uniform selection already noted above as shared with Effective Roth, here instantiated at `Unit` with the product cardinality computed by `Fintype.card_prod` and `Fintype.card_fin` — and the remaining `?_` goal is closed after the `refine` by the same cardinality rewriting and `Nat.mul_le_mul_right d card.le` (lines 61–62).
+Finally $prime\_selection\_bound\_mono$ (reading [PrimeSelectionBoundEnlargement](../Edition/P/ExplicitBounds/P/PrimeSelectionBoundEnlargement.lean#L14-L16)) enlarges both numerical limits to $2^{w701091}$: the $J$-limit by $\mathrm{enlarge}\le\mathrm{enlarge}+1\le(\mathrm{enlarge}+1)\cdot\mathrm{transferBound}\,k$ composed with $bound$, and the $Q$-limit by $bound$ itself, the last two arguments on line 60.
+Note that monotonicity here is only in the two numerical limits $J_0\le J_1$ and $Q\le Q_1$ of the selection bound, with $d$, the index types, and the block parameters $n,s,k$ fixed; nothing is selected at this stage beyond what `uniform_selection` already provides for the presentation.
+
+### From $w155753\,w679185$ to the single explicit bound
+
+It remains to compare the assembled function $w679185$ with the closed form $A$ of the guide statement.
+Two theorems in `P.M21481` do this.
+The first, $w586875$ at [P.M21481 67–82](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M21481.lean#L67-L82), bounds $w679185\,N q d t u$ in the tower notation $w098372\,0\,y\,14$ under $1\le N$, $20\le y$ and $w701091\,N q d\,(2t+1)\,u\le2^{y}$.
+The shift comes from `normalHeightTransferConstant`. Both `small_logSizeBound`
+($w003917$) and the product estimates $w104703$ use $2t+1$. In the notation
+of `TowerBelow` (`P.M26213:27`), $w098372\,0\,y\,c\,a$ means $a\le 2^{2^{y+c}}$.
+The second, $w069831$ at [P.M21481 84–151](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M21481.lean#L84-L151), assumes $2\le n$ and concludes the assembled threshold at parameters $(n,R,d,t)$ is at most $w311950\,n R d t$.
+In the following calculation $\ell(x)=\lfloor\log_2 x\rfloor$.
+With $W=(d+1)^{7}(t+1)^{6}(\ell((d+1)(t+1))+1)^{7}$ and $G=(16(n+R+1))^{3n+38}W$ and $y=109+(\ell(G)+1)$ (lines 87–90), it applies $w586875$ at $N=\binom nk$ for $k<n$, at $t'=2(n+R+1)(n^{2}(t+1)-1+1)-1$ and at $u$ bounded by $2R^{n}n^{2}(n+R+1)(t+1)$, using $1\le\binom nk\le2^{n}$ and the two cancellations $n^{2}(t+1)-1+1=n^{2}(t+1)$ and $1\le2(n+R+1)(n^{2}(t+1))$ (lines 99–102 and 106–110), and sums over $k$ by `Finset.sum_le_card_nsmul` (lines 112–115).
+For each of $n,R,t,d,R^{n},2^{n},4^{n},n!$, lines 117–127 give a bound
+$2^a$ with $a\le 2^y$. Hence $w723694$ (lines 64–65) gives level zero,
+or $2^{2^y}$. The Minkowski bound is placed at level $12$, a combined
+wedge bound at level $30$, and the assembled bound at level $40$
+(lines 130–146). This last level gives $2^{2^{y+40}}$.
+The closing computation at lines 148–151,
+
+$$
+2^{y+40}=(2^{5})^{30}\cdot2^{\ell(G)}\le(16(n+R+1))^{32}G
+=(16(n+R+1))^{3n+70}W,
+$$
+
+bounds the **exponent** of the outer power of two. Raising $2$ to both
+sides (line 147) gives the threshold $w311950\,n R d t=2^{(16(n+R+1))^{3n+70}W}$
+(`P.M55144:5–6`). This is $A$ above, with $n$ here denoting the number
+of variables $r$ and $t$ denoting the approximation parameter called $n$
+in the statement.
+
+The final assembly $w230480$ at [P.M21481 153–162](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M21481.lean#L153-L162), reading [subspace_statement_of_aux_and_split](../Edition/P/ExplicitBounds/S/SubspaceTheoremExplicitBoundAssembly.lean#L163-L176), takes $aux$ and $hWitt$ and concludes the split subspace statement directly: it applies $w083402\,(w835963\,aux\,hWitt)$ — the height bound just proved — together with the wedge height bound, the successive-minima family, the Minkowski and reduced-basis bounds, the exceptional-subspace (`w428890`), complementary-wedge (`w316363`), compound-matrix and determinant laws, the rigid wedge, denominator (`w182257`), subspace-height, annihilator, and scaling bounds, and replaces the assembled threshold by $w311950$ using $w069831$ through the nonnegativity of the height-and-frame factor (`w164605`, the `lt_of_le_of_lt` step at lines 160–162).
+Discharging $aux$ and $hWitt$ by the counting and extraction theorems traced above gives the split formulation at [P.M50883 12–14](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M50883.lean#L12-L14): $w399254=w230480\,(w142011\,(w148056\,w518264))\,(w899092\,w900008)$.
+In reading names this is the single line `explicit_split_subspace_bound` at [ExplicitSubspaceHeightConclusion](../Edition/P/ExplicitBounds/E/ExplicitSubspaceHeightConclusion.lean#L17-L19), and the conversion to the statement in the form printed at the start of this guide is the following theorem in the same file.
+
+Two cautions close the trace.
+First, `P.M88377` and `P.M92893` contain no proofs: the closure $w294331$ and the three certificate statements are Props, and every application above is an application of an imported proof term ($w451207$, $w798526$, $w819788$, $w948666$, $w971573$, and their counterparts in the parallel framework) whose own proof lives in other modules.
+Second, both routes use the finite-place transfer $w298913$.
+The `P.M12257` route supplies the null-membership proof internally.
+In `P.M21481`, $w083402$ takes null membership as an input, $w835963$
+supplies it, and the adjusted threshold includes an extra substitution term.
+Only the second route is used in the comparison with $A$ above.
+Directly shared inputs between the two assemblies include $w891132$, the binary certificate $w116947$, the closure $w451207$ (of $w294331$), $w657409$, and $w506782$ (alongside the parallel lifted-relations counterparts), whereas the counting polynomial $w722405$, extraction $w185718$, and uniform selection $w794403$ enter directly in `P.M21481` (while `P.M12257` consumes $w905132$ and the packaged block-size selection $w530777$).
+
 To inspect the gap argument in part 10 of the [MIT archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html), follow the [inventory instructions](../CONTRIBUTING.md#trace-the-mathematics) and run
 
 ```sh
