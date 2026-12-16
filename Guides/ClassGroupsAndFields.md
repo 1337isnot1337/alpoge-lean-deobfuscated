@@ -498,7 +498,29 @@ The exponent $27=6\cdot4+3$ therefore comes from the torsion row. [`all_counts_o
 
 ## One deeper dependency
 
-The common input `w865362` (`P.M43789 28–37`) concerns rational points with tangent directions and local determinant constraints. Its conclusion gives a nonzero integer polynomial of controlled size vanishing on selected coordinates (`P.M17856 14–38` and `P.M93817 40–41`). The construction in `P.M43789 18–26` uses the same uniform prime-selection result as [Effective Roth](EffectiveRoth.md). Tracing this input through the coefficient count is a separate mathematical task beyond the tuple argument.
+The common input `w865362` (`P.M43789 28–37`) concerns rational points with tangent directions and local determinant constraints. Its conclusion gives a nonzero integer polynomial of controlled size vanishing on selected coordinates (`P.M17856 14–38` and `P.M93817 40–41`). The construction in `P.M43789 18–26` uses the same uniform prime-selection result as [Effective Roth](EffectiveRoth.md).
+
+**The tangent height bound.** [`LevelBoundsAllLevels`](../Edition/P/ExplicitBounds/T/TangentDeterminantAndLevelBounds.lean#L42-L43) asks for the bound at every $K,k,L,m$ with $0<k\le2^L$. The size cap is $2^{2^L}$. Writing $e=$ `levelExponent3 K k L`, the relation weight cap is $\kappa=2^{2^e}$ and the threshold is $T=(m+2)^\kappa$.
+
+[`TangentHeightBoundAtLevel`](../Edition/P/ExplicitBounds/T/TangentDeterminantAndLevelBounds.lean#L30-L38) assumes $s,r>0$, $s+r\le K$ and $X\ge2$. The small equations vanish at a rational point with all coordinates nonzero. The dependent Jacobian determinant must be nonzero there, and $V$ must be a basis of the tangent kernel. The height parameter satisfies $T\log X\le J$, the coordinate heights sum to at most $KJ$, and the determinant valuation bound uses $J/k$. It returns a small height relation on the selected coordinates.
+
+[`tangentHeightBound_holds`](../Edition/P/ExplicitBounds/G/GenericSystemTowerArithmetic.lean#L406-L487) proves that bound from three inputs. The inputs are growth estimates, a rescaling step for height relations, and a tangent system relation at an iterated growth bound ([`finalHeightReduction`](../Edition/P/ExplicitBounds/P/PivotedMinorLocalModels.lean#L214-L216)).
+
+The proof replaces the equations by a generic linearized system. It bounds the size and height of that system by tower arithmetic. The tangent system relation then gives a relation with a scaled height parameter. The rescaling step removes the scale. A final tower comparison puts the weight under the stated cap. The generic system estimates stay cited by statement.
+
+**The level seven estimate.** [`projective_level_seven_estimate`](../Edition/P/ExplicitBounds/P/ProjectiveLevelAndSharpInequalityAssembly.lean#L24-L33) gives the Laurent frame relation above the level seven bound. It applies [`projective_level_bound_holds_above`](../Edition/P/ExplicitBounds/P/ProjectiveLevelBoundMainTheorem.lean#L21-L40) to assembled inputs.
+
+The inputs include growth estimates, forward step ingredients, prime selection to Witt vanishing, slope one bounds, chart transfer, elimination bounds, and auxiliary height transfer. The prime selection input is `PrimeBounds.uniform_selection`. The assembled tuple then feeds the level seven construction with the prime bound, vanishing reduction, homogenization, elimination, and height lifts.
+
+Those input proofs stay cited by statement.
+
+**The level eight estimate and the assembly.** [`projective_estimate_of_eight_le`](../Edition/P/ExplicitBounds/P/ProjectiveLevelAndSharpInequalityAssembly.lean#L35-L43) gives the tangent system relation at every level from eight on.
+
+Its inputs are model ingredients, filtration laws, polynomial bound properties, growth estimates, a weighted auxiliary polynomial, a tangent condition, a leading coefficient representation, a point model, and the level seven estimate. The point model itself uses relative height inputs, a regular system lift, and two specialization steps.
+
+[`projective_input`](../Edition/P/ExplicitBounds/P/ProjectiveLevelAndSharpInequalityAssembly.lean#L45-L47) then applies the tangent height bound to growth estimates, the integer relation step, and the level eight estimate. The tangent height bound enters through the ingredient record in [`tangent_ingredients`](../Edition/P/ExplicitBounds/T/TangentIngredientsAndSharpInequalities.lean#L21-L33).
+
+What remains at statement level is the helper work behind the three chains. The tuple argument above uses only the assembled conclusion.
 
 To inspect that argument in [MIT archive part 10](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html), use the [inventory instructions](../CONTRIBUTING.md#trace-the-mathematics).
 
