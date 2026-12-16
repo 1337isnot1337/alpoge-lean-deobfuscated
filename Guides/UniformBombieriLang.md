@@ -728,6 +728,496 @@ See [the reading filtration auxiliaries](../Edition/P/UniformPoints/F/Filtration
 [the witness-bound assembly](../Edition/P/UniformPoints/D/DoubleExponentialBasisDegreeBound.lean#L10-L14),
 and [the ordinary ratio-generation theorem](../Edition/P/UniformPoints/G/GeneralTypeRatioGeneration.lean#L14-L30).
 
+### Galois descent of regular sections and the automorphism bound
+
+The final automorphism estimate is a different application of the controlled-ratio theorem from ordinary ratio generation.
+Its source is w878625, implemented by v833724 in [P.M01727 16–77](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M01727.lean#L16-L77).
+We retain the hypotheses of w208750 in [P.M45545 12–19](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M45545.lean#L12-L19).
+Here $k$ is algebraically closed of characteristic zero, $N/k$ is a finitely generated general-type field extension, and $z:\operatorname{Fin}n\to N$ is a transcendence basis with dual derivations $D$.
+The matrix of these derivations on $z$ is the identity.
+The eventual dimension estimate on regular elements is
+$$
+\dim_k\operatorname{span}_k\{g:\mathrm{GT}.v703907(D,j,g)\}\le vj^n .
+$$
+It holds eventually in $j$, not necessarily at every degree.
+The conclusion is finiteness of $\operatorname{Aut}_k(N)$ and
+$$
+|\operatorname{Aut}_k(N)|\le 2^{n\,2^{n+13}}v .
+$$
+We first trace the descended section theorem w220016 and then the fixed-field and counting construction.
+The finiteness theorem for general-type embeddings and the controlled-ratio theorem are already proved inputs to the final assembly.
+
+#### Regular sections in a Galois subfield
+
+In [P.M33133 16–28](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M33133.lean#L16-L28), use a tower $k\subset K\subset N$ with $N/K$ Galois.
+For this auxiliary theorem $k$ need not be algebraically closed.
+There is a frame $D$ on $N$ dual to the image of a transcendence basis $z$ in $K$.
+Write $\iota:K\to N$ for the embedding and $R_D(m)$ for w392597, the ordinary regular section submodule.
+The descended section space w987681 in $K$ is
+$$
+S_D(m)=\operatorname{span}_k\{g\in K:\iota(g)\in R_D(m)\}.
+$$
+The height witness w915273 is an existential assertion involving a possibly different basis and its frame.
+It asks for a nonzero $g\in K$ satisfying all the local determinant bounds with the reciprocal height of that basis.
+It is not defined using the fixed original basis $z$.
+One purpose of the descent theorem is to compare this existential assertion with the regular section space of the fixed frame.
+
+Recall the local membership test for $R_D(m)$:
+at every relative DVR $O$ over $k$ there is a tuple $u$ integral at $O$ with
+$$
+v_O(g)\le v_O(J_D(u))^m,\qquad J_D(u)=\det(D_i u_j)_{i,j}.
+$$
+This is the source's w602523, with scalar factor one.
+The section space is a submodule, not a collection of tuples.
+The set of $g\in K$ for which $\iota(g)\in R_D(m)$ is the underlying set of the comap of that submodule under the $k$-linear embedding.
+Taking its span does not enlarge it.
+This proves w180072 in [P.M48679 11–12](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M48679.lean#L11-L12):
+$$
+g\in S_D(m)\quad\Longleftrightarrow\quad\iota(g)\in R_D(m).
+$$
+Both directions are used in the trace argument.
+
+Let $s:N\to N$ be a $K$-algebra automorphism.
+For a relative DVR $O$ of $N$ over $k$, take its comap under $s$.
+The map $s$ restricts to a ring isomorphism from that comap to $O$.
+The inverse sends $a\in O$ to $s^{-1}(a)$, which lies in the comap by construction.
+Thus the comap is again a DVR.
+For each $c\in k$, its image in $N$ is fixed by $s$ because $s$ is a $K$-algebra automorphism.
+It therefore belongs to the comap, since it belongs to $O$.
+These are the two parts of the relative DVR condition w927134.
+This establishes w726233, P.M48679 13–20.
+No equality of the two valuation value groups is needed.
+
+Next the source proves that the derivations commute with $s$.
+For each index $i$ define
+$$
+E_i(a)=s^{-1}(D_i(s(a))).
+$$
+Both automorphisms are linear over $k$ after restriction of scalars.
+The composite is therefore $k$-linear.
+The Leibniz rule for $D_i$ and multiplicativity of both automorphisms give
+$$
+E_i(ab)=aE_i(b)+bE_i(a).
+$$
+Hence $E_i$ is a $k$-derivation.
+For each original basis element $\iota(z_j)$, the inner application of $s$ fixes it.
+Its derivative under $D_i$ is $\delta_{ij}$.
+The inverse automorphism fixes zero and one, so $E_i(\iota(z_j))=\delta_{ij}$.
+Consequently $E$ is a frame dual to exactly the original transcendence basis.
+The uniqueness clause of the frame theorem implies $E=D$.
+Apply $s$ to this equality at $a$ to obtain
+$$
+D_i(s(a))=s(D_i(a)).
+$$
+This is w067924, [P.M48679 23–30](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M48679.lean#L23-L30).
+Applying the entrywise identity to the derivative matrix and using preservation of determinants by a ring homomorphism gives w187179:
+$$
+J_D(s\circ u)=s(J_D(u)).
+$$
+
+For $g\in R_D(m)$, evaluate its membership at the comap valuation ring.
+There is a tuple $u$ integral at that ring satisfying the local inequality.
+Use the valuation-divisibility equivalence to write $g=aJ_D(u)^m$, with $a$ in the comap.
+This formulation is valid even when the determinant vanishes; no division by it is made.
+Then $s(a)$ is integral at $O$, as are the coordinates of $s\circ u$.
+Applying $s$ gives
+$$
+s(g)=s(a)J_D(s\circ u)^m .
+$$
+The valuation of $s(a)$ is at most one.
+Thus the tuple $s\circ u$ witnesses the required local bound for $s(g)$ at $O$.
+Since $O$ was arbitrary, $s(g)\in R_D(m)$.
+This proves v308409, P.M48679 33–39.
+It uses commutation of the derivations, not an assumption that $s$ fixes each valuation ring.
+The argument precedes the Galois and finite-dimensional hypotheses in the module.
+
+#### Comparing two frames by a scalar in the subfield
+
+Now impose the Galois and finite-dimensional hypotheses of w333150 in [P.M48679 41–53](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M48679.lean#L41-L53).
+Let $z'$ be a second transcendence basis coming from $K$, with frame $D'$ on $N$.
+The finite index types of $z,z'$ have equal cardinality, since both are transcendence bases over $k$.
+Choose an equivalence $e$ from the first type to the second and reindex the second frame and coordinates.
+The determinant is unchanged by simultaneous permutation of both rows and columns.
+This gives the reindexing equivalence for the local section bound, using the equivalence or its inverse on the integral witness tuple.
+The frame comparison theorem applied to $D$ and $D'\circ e$ gives a nonzero determinant
+$$
+C=J_{D'\circ e}(\iota\circ z)
+$$
+and the identity $J_{D'\circ e}(u)=C J_D(u)$ for all $u$.
+The scalar initially lies in $N$, not necessarily in $K$.
+For every $K$-automorphism $s$ of $N$, apply the commutation and determinant identities just proved to the second frame.
+Each coordinate $\iota(z_i)$ is fixed by $s$.
+Consequently $s(C)=C$.
+The fixed-field characterization of a Galois extension implies $C=\iota(c)$ for an element $c\in K$.
+Injectivity of the embedding and $C\ne0$ give $c\ne0$.
+This is the descent of the frame-change scalar.
+
+At each relative DVR of $N$, substituting the determinant comparison gives
+$$
+v_O(\iota(c)^m\iota(g))\le v_O(CJ_D(u))^m
+\quad\Longleftrightarrow\quad
+v_O(\iota(g))\le v_O(J_D(u))^m .
+$$
+The cancelled factor is $v_O(C)^m$, positive even for $m=0$.
+Reindexing does not affect the available integral witnesses.
+Use the local membership test in both frames and then w180072.
+The result is the uniform equivalence
+$$
+g\in S_D(m)\quad\Longleftrightarrow\quad c^m g\in S_{D'}(m)
+$$
+for every $m,g$.
+The scalar $c$ is chosen once for the two frames, before either $m$ or $g$.
+Neither regularity of $c$ nor equality of the two submodules is asserted.
+
+For a finite tuple $x$ in $K$, the reciprocal-height condition on $\iota(g)$ is equivalent to
+$$
+g\in S_D(m),\qquad x_i g\in S_D(m)\quad\text{for every }i.
+$$
+This is w430843, P.M48679 55–56.
+It uses the corresponding reciprocal-height characterization on $N$.
+In the forward direction the local height is at least one and dominates each coordinate's value.
+The scalar-multiplication rule for the determinant bound therefore gives ordinary regularity of the element and of each product.
+For the reverse direction, at each valuation choose an element $\beta$ of the tuple augmented by $1$ attaining the height.
+The maximum is positive, so $\beta\ne0$.
+The assumed ordinary bound for $\beta g$, scaled by $\beta^{-1}$, gives the reciprocal-height bound.
+This explains why the maximum includes $1$ and why the same coordinate need not work at every valuation.
+
+The witness equivalence w410130 in [P.M48679 57–67](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M48679.lean#L57-L67) now reads
+$$
+w915273(k,K,N,m)\Longleftrightarrow
+\exists y,g,\quad
+\begin{cases}
+y\text{ is a transcendence basis of }K/k,\\
+g\ne0,\quad g\in S_D(m),\\
+y_i g\in S_D(m)\text{ for every }i.
+\end{cases}
+$$
+The basis $y$ on the right is indexed by the original finite index type.
+In the forward direction unpack the possibly differently indexed basis $z'$ and frame $D'$ supplied by w915273.
+The basis property of its image in $N$ implies its basis property in $K$.
+Use the reciprocal-height characterization to get the section memberships in $S_{D'}(m)$.
+Apply w333150 in the direction from $D'$ to $D$.
+The multiplier becomes $c^m g$, which is nonzero.
+Commutativity gives $y_i(c^m g)=c^m(y_i g)$.
+Reindex the basis to the original type using equality of transcendence-basis cardinalities.
+Conversely, given $y,g$ on the right, the image of $y$ is a transcendence basis of $N$ because $N/K$ is algebraic.
+Choose its dual frame $D'$.
+Apply the scalar equivalence from $D$ to $D'$ to the element and all its products.
+The reciprocal-height characterization gives the original existential witness.
+Thus the fixed-frame formulation can be used without silently identifying its coordinates with those of the height witness.
+
+#### Trace, powers, generation and the norm
+
+The assembly w703119, [P.M48679 70–100](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M48679.lean#L70-L100), supplies all clauses of w220016.
+Finite generation of $N$ over $k$ implies finite generation over $K$.
+As $N/K$ is algebraic, this implies finite-dimensionality over $K$.
+Thus the trace and norm formulas over the finite Galois group apply.
+First let $h\in R_D(m)$.
+Every conjugate $s(h)$ lies in $R_D(m)$ by v308409.
+The submodule is closed under finite sums.
+The image of $\operatorname{Tr}_{N/K}(h)$ in $N$ equals the sum of conjugates.
+By w180072 the trace belongs to $S_D(m)$.
+The image of $S_D(m)$ under the $k$-linear embedding is a submodule of $R_D(m)$.
+The finite-generation theorem for $R_D(m)$ makes that image finite-dimensional.
+Injectivity of the embedding gives finite generation of $S_D(m)$ itself.
+
+Next a height witness at degree $m$ gives one at degree $jm$ whenever $j>0$.
+Keep its frame and basis and replace its multiplier $g$ by $g^j$.
+At a relative valuation the bound on $g^j$ initially has height factor $H^{-j}$.
+The height satisfies $H\ge1$.
+Since $j>0$, $H^{-j}\le H^{-1}$.
+Monotonicity of the bound gives the required height factor for the new degree.
+The multiplier is nonzero because $g\ne0$.
+This does not assert a height witness at degree zero from this argument.
+
+The next assertion is the equivalence of w915273 with nonvanishing of $S_D(m)$ and algebraicity of $K$ over its ratio field.
+From a height witness, use w410130 to obtain $y,g$ in the fixed-frame formulation.
+The section $g$ is nonzero, so the submodule is not bottom.
+Every basis coordinate $y_i=(y_i g)/g$ lies in the ratio field.
+Algebraicity over the field generated by the basis implies algebraicity over the larger field.
+For the converse, choose a nonzero $g\in S_D(m)$ once.
+Put $T=\{a\in K:ag\in S_D(m)\}$.
+For each $u\in S_D(m)$, $u/g$ lies in $T$.
+For every ratio $u/v$ of members of $S_D(m)$ we have
+$$
+u/v=(u/g)/(v/g).
+$$
+This holds also when $v=0$ by the source's totalized division convention.
+The field generated by $T$ contains the ratio field.
+Algebraicity passes to this larger intermediate field.
+Choose a transcendence basis inside $T$ and index it by the same type as $z$.
+The original multiplier $g$ and that basis satisfy the right-hand side of w410130.
+This proves the converse without requiring generation of the whole field, rather than algebraicity, at degree $m$.
+
+Finally the general-type hypothesis on $N$ supplies, for any finite tuple $x$ in $N$, some $m>0$ and $h\ne0$ in $N$ satisfying the reciprocal-height bound.
+Take the norm of $h$ to obtain an element of $K$ retaining a reciprocal-height bound for that same tuple in $N$.
+Ordinary regularity of $h$ follows from its reciprocal-height bound.
+Each conjugate of $h$ is therefore ordinary regular at degree $m$.
+Separate the identity automorphism in the product of conjugates.
+For the identity factor keep the reciprocal-height bound, not merely its ordinary bound.
+For all other conjugates use the ordinary bound with scalar factor one.
+The finite-product rule yields the reciprocal-height bound for the norm at degree
+$$
+m+\sum_{s\ne1}m .
+$$
+This degree is positive.
+Its multiplier is $\operatorname{Norm}_{N/K}(h)\ne0$.
+The norm formula identifies the image of that multiplier with the product just estimated.
+This proves the last clause of w220016.
+No assumption that $x$ is itself in $K$ is used in this norm argument.
+The single factor carrying reciprocal height is the identity conjugate; the others contribute their degrees.
+
+#### Passing to the field fixed by all automorphisms
+
+Return to the final estimate in P.M01727.
+Use the finite-general-type-embeddings input mp with domain and target both $N$.
+The injective map from algebra automorphisms to algebra homomorphisms makes $\operatorname{Aut}_k(N)$ finite.
+Finiteness is established before the numerical bound is attempted.
+Write $G=\operatorname{Aut}_k(N)$ and $K=N^G$.
+The fixed-field theorem for a finite group of field automorphisms gives a finite Galois extension $N/K$ and
+$$
+d=[N:K]=|G| .
+$$
+In particular $d>0$ and every element of $N$ is algebraic over $K$.
+Use the basis-selection lemma w230606 of [P.M96194 8–12](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M96194.lean#L8-L12) with the underlying set of $K$.
+In general that lemma takes a set over whose generated field the ambient field is algebraic.
+It chooses a transcendence basis inside the set and reindexes it by the original $\operatorname{Fin}n$.
+Applied to $K$, it gives a basis $z'$ of $N/k$ entirely in $K$.
+Let $x$ denote the corresponding tuple in $K$ itself.
+Choose the dual frame $D'$ on $N$ for $z'$.
+The original frame $D$ for $z$ is recovered from the finite-generation, basis and dual-matrix hypotheses.
+Both frames are needed: $D'$ for the construction in the fixed field, and $D$ for the given dimension bound.
+
+Apply the published weighted Galois descent w224452 to $K,N,x,D'$.
+It supplies a dual frame $D_0$ on $K$ and positive weights $\mu$ on its valuation rings.
+Its equivalence compares weighted local conductor bounds on $K$ with height-twisted regular bounds on $N$ for all integer height exponents.
+Taking the singleton zero tuple and height exponent zero gives
+$$
+w141995(D_0,\mu,m,1,g)\quad\Longleftrightarrow\quad \iota(g)\in R_{D'}(m).
+$$
+This is the key used in P.M01727 31–34.
+It is a consequence of the full weighted equivalence, not an extra hypothesis.
+The source supplies that input in P.M22716 line 42.
+
+Use the last clause of w220016 with the tuple indexed by $\operatorname{Option}(\operatorname{Fin}n)$.
+Its none coordinate is $1$, and its other coordinates are $x_i$ mapped into $N$.
+This gives $l>0$ and $g_0\ne0$ in $K$ whose image has the reciprocal-height bound for the augmented tuple.
+For any coordinate $\nu_i$ of a finite tuple $\nu$ in $N$, w866949 of [P.M01727 12–15](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M01727.lean#L12-L15) says that multiplying a reciprocal-height-bounded element by $\nu_i$ gives an ordinary regular section.
+Indeed $v_O(\nu_i)\le H_\nu(O)$ and $H_\nu(O)>0$.
+Multiplication of the inequalities cancels the reciprocal height.
+Apply this to the none and some coordinates of the tuple of $x_i$.
+The images of $g_0$ and $g_0x_i$ belong to $R_{D'}(l)$.
+
+The weights $\mu$ need not have the finite-exception property required by w206550.
+Define modified weights by
+$$
+\mu'(O)=
+\begin{cases}
+1,&g_0,x_i\in O\text{ for every }i,\\
+\mu(O),&\text{otherwise}.
+\end{cases}
+$$
+The finite set is the singleton $\{g_0\}$ together with the range of $x$.
+The construction supplies precisely the two equalities used in the source's case distinctions.
+The modified weights have the finite-exception property with that finite set.
+We must verify that the chosen witness survives the modification and that controlled sections for the modified weights still give ordinary sections upstairs.
+
+Let $C_{\mu'}(j,g)$ denote v160468 of P.M45545 8–9.
+Its quantifiers range over relative DVRs and irreducible elements of those rings.
+In contrast, w141995 uses field elements satisfying the source's uniformizer predicate.
+The equivalence w405995 in [P.M23253 75–79](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M23253.lean#L75-L79) converts these descriptions.
+For each augmented coordinate $a=1$ or $a=x_i$, show $C_{\mu'}(l,g_0a)$.
+At a valuation where the entire finite set is integral, use $x$ itself as the witness tuple.
+The determinant of $D_0$ on $x$ is one.
+The element $g_0a$ is integral.
+Every nonnegative power of the irreducible element is integral too.
+This verifies the inequality for the new weight one.
+At a valuation not containing the finite set, the weight has not changed.
+Use the membership of $\iota(g_0a)$ in $R_{D'}(l)$ and the key equivalence to obtain the local bound for the old weight.
+The uniformizer equivalence converts its witness to the form of v160468.
+This proves the source's assertion s1.
+
+For the converse transport, suppose $C_{\mu'}(j,g)$ holds at any degree $j$.
+We claim $\iota(g)\in R_{D'}(j)$.
+By the key equivalence it suffices to prove the original weighted bound.
+At every relative DVR and uniformizer, apply $C_{\mu'}$ to the irreducible element of the valuation ring corresponding to that uniformizer.
+Take its integral witness tuple.
+If the finite set is integral, the new weight is one, so its uniformizer exponent is zero.
+The original weight gives an exponent $j-\lceil j/\mu(O)\rceil$ in the natural numbers.
+Multiplication by that nonnegative power of the uniformizer can only decrease the valuation.
+Thus the same tuple proves the old bound.
+If the finite set is not integral, the weights coincide and no comparison is needed.
+This proves s2, at every degree, not just $l$.
+
+#### Obtaining a basis of ratios at one fixed degree
+
+The field generated by the ratios of controlled elements at degree $l$ contains each $x_i=(g_0x_i)/g_0$, by s1.
+The nonzero multiplier is the same for all these ratios.
+The basis $x$ makes $K$ algebraic over this ratio field.
+Relative algebraic closedness of $k$ in $K$ follows from algebraic closedness of $k$.
+An algebraic element has irreducible minimal polynomial, which has degree one over an algebraically closed field, hence lies in the image of $k$.
+The frame on $x$ supplies the finite-generation and dual-matrix data.
+Apply w206550 to $\mu'$ using its finite-exception property and degree-$l$ witness.
+It gives the top ratio field at
+$$
+m=2^{2^{n+12}}.
+$$
+This is the explicit cutoff of the earlier theorem; no new recurrence is used here.
+Choose a transcendence basis $y$ of $K/k$ among the generating ratios, using w230606.
+Unpack membership in the generating set to write
+$$
+y_i=g_i/g_i',\qquad C_{\mu'}(m,g_i),\ C_{\mu'}(m,g_i').
+$$
+Each $g_i'$ is nonzero by algebraic independence of the ratio tuple, since a zero denominator would make the ratio zero.
+By s2 the images of both numerator and denominator are members of $R_{D'}(m)$.
+Their ratios remain algebraically independent after embedding $K$ in $N$.
+The ratios lie in the fixed field $K$, whereas the section memberships are in $N$.
+The degree $m$ is fixed solely in terms of $n$ before the dimension-growth estimate.
+
+#### Independent sections indexed by monomials and a field basis
+
+The counting helper w361913 of [P.M96194 19–45](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M96194.lean#L19-L45) is stated for an abstract submodule filtration $R(j)$ of $N$.
+It assumes $R(a)R(b)\le R(a+b)$.
+It uses a $K$-basis $\nu:\operatorname{Fin}d\to N$, algebraically independent ratios $y_i=g_i/g_i'$ in $K$, and $g_i,g_i'\in R(m)$.
+Suppose there is a nonzero $\theta$ with $\theta\nu_l\in R(w)$ for every $l$.
+Let $c\ne0$ and let $V$ be a finite-dimensional $k$-submodule containing every $cf$ for $f\in R(w+n(mj))$.
+Then the lemma gives
+$$
+(j+1)^n d\le\dim_k V .
+$$
+The parameter $j$ can be any natural number.
+The proof does not require $R(0)$ to generate $N$.
+
+For each exponent tuple $\alpha:\operatorname{Fin}n\to\operatorname{Fin}(j+1)$ form the monomial $y^\alpha$ in $K$.
+These monomials are linearly independent over $k$.
+The standard monomials in the multivariate polynomial ring are linearly independent.
+The index map to finitely supported exponent vectors is injective.
+Evaluation at an algebraically independent tuple is injective.
+The inclusion of $K$ in $N$ preserves this computation.
+Multiplying the monomials by the $K$-basis vectors $\nu_l$ gives a linearly independent family over $k$, indexed by pairs $(\alpha,l)$.
+Indeed a relation grouped by basis index has coefficients in $K$, so each coefficient vanishes by independence over $K$.
+Independence of the monomials over $k$ then forces all original coefficients to vanish.
+
+Multiply the entire family by the common factor
+$$
+c\theta\prod_i(g_i')^j .
+$$
+It is nonzero, by nonvanishing of $c,\theta$ and the denominators.
+Multiplication by a nonzero field element is an injective $k$-linear map.
+The resulting family remains linearly independent.
+Its entries are in $V$ by the following filtration calculation.
+For each $i$ choose $r_i\ge0$ with $j=\alpha_i+r_i$.
+Since the denominator is nonzero,
+$$
+(g_i')^j y_i^{\alpha_i}=(g_i')^{r_i}g_i^{\alpha_i}.
+$$
+The auxiliary lemma w374822, P.M96194 15–18, says that a member of $R(w)$ multiplied by the $e$-th power of a member of $R(m)$ belongs to $R(w+me)$.
+It follows by induction, with the successor step using the filtration multiplication inclusion.
+Apply it to the two factors on the right, starting with $\theta\nu_l$.
+The contribution of index $i$ to the total degree is exactly $m(\alpha_i+r_i)=mj$.
+Induction over the finite set of indices gives membership of
+$$
+\theta\nu_l\prod_i(g_i')^j y_i^{\alpha_i}
+$$
+in $R(w+n(mj))$.
+The empty index set gives the starting membership of $\theta\nu_l$.
+The extra factor $c$ puts the entry in $V$ by hypothesis.
+Thus the independent family is a family in the finite-dimensional space $V$.
+Its index type has cardinality $(j+1)^n d$.
+The cardinality bound for a linearly independent finite family proves w361913.
+
+#### Applying the count with the eventual dimension bound
+
+In the actual proof let $R=R_{D'}$.
+The regular-section properties w942037 supply multiplication of the filtration and finite-dimensionality.
+They supply a nonzero frame-change factor $c_0$ comparing $R_{D'}(a)$ and $R_D(a)$ by multiplication by $c_0^a$ at each degree $a$.
+Choose the $K$-basis $\nu$ of $N$ supplied by finite-dimensionality.
+Use the general-type height input with this finite tuple.
+It gives $w>0$ and $\theta\ne0$ in $N$ with the reciprocal-height bound at degree $w$.
+By w866949, $\theta\nu_l\in R_{D'}(w)$ for every $l$.
+These are the initial sections for the filtration count.
+The source does not assert that the basis vectors alone are regular.
+
+Choose a natural-number threshold $J$ after which the assumed dimension inequality holds at every degree.
+Since $d>0$, choose $l_0=0$ in $\operatorname{Fin}d$.
+The basis vector $\nu_{l_0}$ is nonzero.
+The source uses w374822 to multiply every $\theta\nu_l$ by $(\theta\nu_{l_0})^J$.
+The new common multiplier
+$$
+\theta'=\theta(\theta\nu_{l_0})^J
+$$
+is nonzero.
+Every $\theta'\nu_l$ is in $R_{D'}(w+wJ)$.
+The new starting degree is at least $J$ because $w>0$.
+This padding is needed to apply an eventual dimension inequality to the degree in the count.
+It is not a bound on the original general-type witness degree $w$.
+
+Use the counting lemma with monomial parameter $j=w+wJ$ and initial degree also $j$.
+The chosen numerator and denominator sections have degree $m$.
+The resulting degree is
+$$
+a=j+n(mj).
+$$
+Take $V=R_D(a)$, finite-dimensional by w942037.
+The comparison scalar $c=c_0^a$ is nonzero and transfers every member of $R_{D'}(a)$ into $V$.
+All the other hypotheses of w361913 have been verified above.
+Hence
+$$
+(j+1)^n d\le\dim_k R_D(a).
+$$
+The source identifies this latter submodule with the span of elements satisfying $\mathrm{GT}.v703907(D,a,-)$.
+The inclusion from the span into $R_D(a)$ uses the ordinary determinant-bound membership implication.
+The reverse inclusion uses the equivalent regularity statement at every relative DVR, with the local valuation-divisibility characterization.
+Thus the actual dimension bound, which concerns a span, is applicable to $R_D(a)$.
+Since $a\ge j\ge J$, it gives
+$$
+(j+1)^n d\le v\bigl(j+n(mj)\bigr)^n.
+$$
+Finite-dimensionality and the frame comparison have been used before applying the eventual dimension bound.
+
+The arithmetic lemma v952775 in [P.M96194 47–54](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M96194.lean#L47-L54) derives $v\ge0$ from the inequality and $d>0$.
+Positivity of the given real parameter is not assumed in the theorem statement.
+The left side is strictly positive, so the right side cannot have negative scalar factor.
+Since
+$$
+j+n(mj)\le(j+1)(nm+1),
+$$
+raising to the nonnegative integer power $n$ and multiplying by $v$ preserves the upper bound.
+The factor $(j+1)^n$ is strictly positive.
+Cancel it to get
+$$
+d\le(nm+1)^n v.
+$$
+The unknown starting degree has disappeared from the estimate.
+The padding to reach the eventual range did not affect the final constant.
+
+Finally w006725, [P.M23253 82–88](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M23253.lean#L82-L88), replaces the remaining factor by a double-exponential bound.
+Put $s=2^{n+12}$, so $m=2^s$ and $n\le s<2^s$.
+It follows that $n2^s+1\le 2^{2s}$.
+Taking the $n$-th power yields
+$$
+(nm+1)^n\le 2^{n\,2^{n+13}}.
+$$
+The positive degree $d$ again supplies the nonnegativity of $v$ needed for multiplication.
+This calculation also applies when $n=0$.
+Using $d=|\operatorname{Aut}_k(N)|$ gives the claimed bound.
+This is the conclusion of v833724.
+
+The final source assembly [P.M22716 76](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M22716.lean#L76) supplies w224452, w220016, the general-type height theorem w710439, the regular-section theorem w942037, and the frame theorem w846000.
+The descended-section theorem itself is supplied by line 43.
+The controlled-ratio theorem is the one proved in line 74, and the finite-embeddings input is supplied in line 79.
+The proof keeps the finiteness assertion separate from the numerical count, and the fixed-field basis separate from both derivative frames.
+It does not assume the group is finite just because the dimensions satisfy a growth estimate.
+
+See [the descended-section definitions](../Edition/P/UniformPoints/G/GaloisDescentOfSectionDegreeBounds.lean#L21-L33),
+[the automorphism and determinant identities](../Edition/P/UniformPoints/G/GaloisDescentOfSections.lean#L17-L45),
+[the scalar comparison and witness equivalence](../Edition/P/UniformPoints/G/GaloisDescentOfSections.lean#L47-L73),
+[the trace, norm and section properties](../Edition/P/UniformPoints/G/GaloisDescentOfSections.lean#L76-L106),
+[the independent-family count](../Edition/P/UniformPoints/F/FiltrationDimensionGrowth.lean#L14-L60),
+[the final numerical comparison](../Edition/P/UniformPoints/R/RationalFunctionPlaceExtension.lean#L88-L94),
+and [the automorphism-bound assembly](../Edition/P/UniformPoints/T/TaggedIndexDerivationMembership.lean#L18-L83).
+
+
 ### Choosing a common regular denominator
 
 The height argument needs a transcendence basis of regular ratios with one common denominator. The proof chooses this basis in [P.M68881 88–126](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M68881.lean#L88-L126) (original `w229921`, reading [exists_regular_independent_ratios](../Edition/P/UniformPoints/R/RegularRatiosAndEffectiveHeightTools.lean#L93-L131)). Its ratio-generation input is the predicate `w380666` of [P.M45545 12–17](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M45545.lean#L12-L17), [generalTypeRatiosGenerate](../Edition/P/UniformPoints/D/DeterminantControlledRatioFields.lean#L18-L23). It requires finite generation, characteristic zero, relative algebraic closedness of the base, a transcendence basis and dual derivations. It says that, for a general-type extension and $m\ge 2^{2^{n+12}}$, the field generated by all ratios of regular elements of order $m$ is the whole extension.
