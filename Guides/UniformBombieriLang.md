@@ -1436,6 +1436,380 @@ See [the filtered-window identity](../Edition/P/AdditionalResults/D/DerivationSp
 [the ratio and power clauses](../Edition/P/AdditionalResults/D/DerivationSpaceInvariance.lean#L103-L122),
 and [the box and general-type clauses](../Edition/P/AdditionalResults/D/DerivationSpaceInvariance.lean#L123-L143).
 
+#### Semilinear descent of a stable subspace
+
+The scalar-extension argument first isolates a linear-algebra fact which does not involve regular sections.
+In [P.M71183, 9–48, v467982](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71183.lean#L9-L48), let $j:K\to L$ be the given embedding over the base $k$, and let $U$ be an $F$-submodule of $L$.
+Assume that for every $c\in F$ outside the image of $k$ there are ring homomorphisms $s:F\to F$ and $\alpha:L\to L$ moving $c$ and satisfying
+$
+s(c)\ne c,\qquad
+\alpha(d\,j(a))=s(d)\,j(a),\qquad
+\alpha(U)\subseteq U.
+$
+Here the second identity is required for every $d\in F$ and $a\in K$.
+Put $W=\operatorname{span}_F j(\{a\in K:j(a)\in U\})$.
+The claim is that every element of $U$ in the $F$-span of $j(K)$ belongs to $W$.
+It does not yet assert that all of $U$ lies in this ambient span.
+
+Write an element of the ambient span as
+$
+u=\sum_{a\in S} x_a j(a)
+$
+for a finite subset $S$ of $K$.
+The source proves the assertion by strong induction on $S$.
+The empty sum is zero and belongs to $W$.
+If a coefficient of a nonempty sum vanishes, erase its index and apply induction to the strictly smaller set.
+Otherwise choose $i\in S$ and multiply by $x_i^{-1}$, so that the normalized coefficient at $i$ is one.
+Both the submodule hypothesis and the desired membership are unchanged by this normalization.
+If all the normalized coefficients belong to the image of $k$, choose preimages $b_a\in k$.
+Then the normalized sum is the image under $j$ of $\sum_{a\in S}b_a a$.
+Its membership in $U$ makes it a generator of $W$.
+If some normalized coefficient $x_\ell$ is not in the image of $k$, use the assumed pair $(s,\alpha)$ for that coefficient.
+The difference
+$
+v=\alpha(u)-u=\sum_{a\in S}(s(x_a)-x_a)j(a)
+$
+belongs to $U$.
+Its coefficient at $i$ vanishes because $s(1)=1$.
+Thus $v\in W$ by the induction hypothesis.
+The second element
+$
+w=u-\frac{x_\ell}{s(x_\ell)-x_\ell}v
+$
+also belongs to $U$, and its coefficient at $\ell$ vanishes.
+The denominator is nonzero by the choice of $s$.
+Apply induction once more to obtain $w\in W$.
+Recover $u$ from $w$ and the scalar multiple of $v$ and undo the initial normalization.
+The finite-support description of span membership then gives the assertion for the original element.
+The two erasures are separate applications of strong induction; no finite-dimensionality of $U$ is assumed here.
+
+See [mem_span_image_of_galois_stable](../Edition/P/AdditionalResults/L/LowerComparisonBaseChange.lean#L15-L54).
+
+The next three lemmas make precise the span comparisons needed later.
+In [P.M71183, 51–72, v179057, w821279, v037707](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71183.lean#L51-L72), the algebra generated over $F$ by the image of a multiplicative submonoid of $K$ lies in the linear span of that image.
+Indeed the image is itself a submonoid, so the usual description of algebra generation as the span of the multiplicative closure gives this inclusion.
+Next assume that every linearly independent family over $k$ remains linearly independent over $F$ after application of $j$.
+For disjoint $k$-submodules $N,N'\subseteq K$, choose a basis of each.
+The concatenated family is linearly independent over $k$, since a relation between the two parts would give a common element of the two disjoint submodules.
+Its image is linearly independent over $F$ by the assumption.
+Each $j(N)$ lies in the $F$-span of the image of its basis, since $j$ respects the action of the base field.
+Consequently the two $F$-spans are disjoint:
+$
+\operatorname{span}_F j(N)\ \cap\ \operatorname{span}_F j(N')=\{0\}.
+$
+For the reflection statement, suppose $j(a)\in\operatorname{span}_F j(N)$ but $a\notin N$.
+Then the one-dimensional span of $a$ over $k$ is disjoint from $N$.
+Applying the disjointness result forces $j(a)=0$.
+Injectivity of $j$ implies $a=0$, contradicting $a\notin N$.
+This proves reflection of span membership, not merely preservation of linear independence.
+
+See [the algebra-span inclusion and the two reflection lemmas](../Edition/P/AdditionalResults/L/LowerComparisonBaseChange.lean#L57-L78).
+
+#### Extending a valuation while keeping a coefficient algebra of units
+
+The valuation extension in [P.M71183, 73–112, w789748](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71183.lean#L73-L112) uses the same linear-independence assumption.
+Let $O_0$ be a valuation subring of $K$ containing $k$, let $v_0(\pi)<1$, and let $B$ be a $k$-subalgebra whose nonzero elements all have value one under $v_0$.
+Define
+$
+A_0=F[j(O_0)],\qquad B_0=F[j(B)]\subseteq A_0.
+$
+The inclusion follows since $B\subseteq O_0$.
+The source constructs a subring of $L$:
+$
+A=\{x\in L:\exists q\in B_0,\ q\ne0,\ qx\in A_0\}.
+$
+It contains $A_0$ by taking $q=1$.
+For two elements with witnesses $q,q'$, the product has witness $qq'$.
+For their sum the same witness works, since $q'(qx)+q(q'x)$ belongs to $A_0$.
+Negation preserves the witness; zero and one have witness one.
+Thus the construction is a localization inside the field $L$, with all nonzero elements of $B_0$ invertible in $A$.
+
+Define the $k$-submodule $M=\{a\in K:v_0(a)<1\}$.
+It is closed under addition by the valuation inequality.
+Multiplication by a base scalar preserves membership, since every base scalar is integral at $O_0$.
+Its intersection with $B$ is zero by the unit-value hypothesis.
+The disjointness-of-spans lemma therefore applies to $M$ and the underlying submodule of $B$.
+The principal ideal generated by $j(\pi)$ in $A$ must be proper.
+Otherwise there is an $x\in A$ with $j(\pi)x=1$.
+Choose $q\ne0$ in $B_0$ with $qx\in A_0$.
+Then
+$
+q=j(\pi)(qx).
+$
+The algebra-span inclusion puts $qx$ in the $F$-span of $j(O_0)$.
+Since $\pi a\in M$ for every $a\in O_0$, multiplication by $j(\pi)$ puts the displayed right-hand side in $\operatorname{span}_F j(M)$.
+On the other hand $q\in B_0\subseteq\operatorname{span}_F j(B)$.
+Disjointness makes $q=0$, a contradiction.
+Apply the valuation-ring existence theorem to the proper ideal of $A$.
+It yields a valuation subring $O$ of $L$ containing $A$ with $j(\pi)$ a nonunit.
+In valuation notation this means $v_O(j(\pi))<1$.
+For every nonzero $q\in B_0$, both $q$ and $q^{-1}$ are in $A$ and hence integral at $O$.
+Their values multiply to one, so $v_O(q)=1$.
+In particular $O$ contains $j(O_0)$ and the image of $F$.
+The result at this stage is a valuation subring; its discreteness will follow later from an adapted-basis condition rather than from the localization argument itself.
+
+See [exists_valuation_extension_unit_on_adjoin](../Edition/P/AdditionalResults/L/LowerComparisonBaseChange.lean#L79-L118).
+
+#### Automorphisms of an algebraically closed coefficient field
+
+In [P.M71183, 114–138, ext1, v905798](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71183.lean#L114-L138), the coefficient-field automorphisms required for semilinear descent are supplied in characteristic zero.
+First let $F$ be algebraically closed and choose a transcendence basis $t$ over a subfield $E$.
+An automorphism of the polynomial ring over $E$ is transported via evaluation at $t$ to an automorphism of the algebra generated by $t$.
+Algebraic independence gives the evaluation equivalence.
+Because $F$ is algebraic over the corresponding rational-function field and algebraically closed, the automorphism extends to $F$ by the algebraic-closure equivalence theorem.
+The extension agrees with the original polynomial automorphism under evaluation.
+
+Now take $c\in F$ outside the image of the characteristic-zero base $k$.
+If $c$ is algebraic over $k$, regard it as an element of the relative algebraic closure of $k$ in $F$.
+The fixed-field theorem for the infinite Galois extension gives an automorphism of that closure which moves $c$.
+Indeed, being fixed by every such automorphism would place $c$ in the base field.
+Choose a transcendence basis of $F$ over the relative algebraic closure.
+Use the coefficient-map automorphism of its polynomial ring and the preceding extension lemma.
+The resulting automorphism fixes $k$ and still moves $c$.
+
+If $c$ is transcendental over $k$, extend its singleton to a transcendence basis of $F/k$.
+The polynomial substitution sending each variable to its negative is its own inverse.
+Extend this automorphism by the first lemma.
+Its value at $c$ is $-c$.
+Equality with $c$ would imply $c=0$ in characteristic zero, contrary to transcendence.
+In either case there is a $k$-automorphism of $F$ which moves the given coefficient.
+This statement is used for individual coefficients; it does not require one automorphism moving all coefficients at once.
+
+See [the extension and moving-automorphism lemmas](../Edition/P/AdditionalResults/L/LowerComparisonBaseChange.lean#L120-L144).
+
+#### Ordinary sections under a compatible embedding
+
+For the scalar-extension interface [P.M71183, 162–182, w825489, w874362, up](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71183.lean#L162-L182), a compatible embedding takes a transcendence basis to a transcendence basis when the generation and transcendence-degree hypotheses hold.
+The two dual derivative frames must satisfy
+$
+D'_i(j(a))=j(D_i(a)).
+$
+The determinant comparison is entrywise:
+$
+J_{D'}(j\circ u)=j(J_D(u)).
+$
+This follows by applying the ring homomorphism to the determinant after identifying all its matrix entries.
+The transport lemma also allows a ring homomorphism $\phi$ with the stated compatibility of constants, rather than just the particular $j$ of the scalar-extension setup.
+
+Let $g\in R_D(m)$ and let $O$ be a discrete valuation subring over the target coefficient field.
+The restriction alternative w433116, already used in the weighted-section argument, gives two cases.
+If every $\phi(a)$ is in $O$, the image of the original transcendence basis is an integral tuple.
+Its Jacobian with respect to the target frame is one by duality and commutation.
+The image of $g$ is integral, so this tuple witnesses the ordinary condition.
+Otherwise the comap of $O$ along $\phi$ is a discrete valuation subring of the source field.
+It contains the original base since $\phi$ sends its constants into the target base.
+Choose an integral tuple witnessing ordinary membership at that comap.
+The valuation inequality is equivalent to a factorization
+$
+g=bJ_D(u)^m,\qquad b\in\phi^{-1}(O).
+$
+This formulation avoids division by a potentially zero determinant.
+Apply $\phi$ to the factorization and use the determinant identity.
+All entries of the image tuple and the coefficient $\phi(b)$ are integral at $O$.
+Hence $\phi(g)\in R_{D'}(m)$.
+The ordinary weight here is one throughout, not a conductor-dependent weight.
+
+The auxiliary finite-generation result [P.M71183, 184–188, v704198](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71183.lean#L184-L188) calls the bounded-span theorem with the empty auxiliary tuple and height exponent zero.
+The resulting nonzero denominator is raised to $m+1$ and then inverted.
+As in the earlier filtration result, a finite-dimensional containing span gives finite generation of $R_D(m)$.
+The empty tuple is the choice made in this invocation; it is not a new height estimate.
+
+See [ChartCompatibility2, jacobianDet_map3, up and cubicResidual_fg](../Edition/P/AdditionalResults/L/LowerComparisonBaseChange.lean#L168-L194).
+
+#### Lifting an adapted valuation and its étale chart
+
+In [P.M71183, 190–208, lift](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71183.lean#L190-L208), take a valuation subring $O_0$ over $k$ with adapted transcendence basis $u$ and distinguished coordinate $i$.
+Assume the uniformizer condition on $u_i$, and assume $j\circ u$ is a transcendence basis over $F$.
+Let $B$ be the image under evaluation at $u$ of the $k$-algebra of polynomials supported on the coordinates other than $i$.
+Every nonzero element of $B$ has value one by the adaptedness condition.
+The extension lemma w789748 with $\pi=u_i$ supplies $O$ containing $j(O_0)$, with $v_O(j(u_i))<1$ and with every nonzero element of $F[j(B)]$ of value one.
+Any polynomial over $F$ which does not involve coordinate $i$ evaluates in this last algebra.
+A nonzero polynomial in those coordinates has nonzero evaluation because $j\circ u$ is algebraically independent.
+The three components of the adaptedness predicate thus hold for $O$ and $j\circ u$.
+
+The source also proves reflection of integrality.
+Suppose $j(b)\in O$ but $b\notin O_0$.
+Then $b^{-1}$ belongs to the maximal ideal of $O_0$.
+The uniformizer condition gives $b^{-1}=u_i a$ with $a\in O_0$.
+Consequently
+$
+1=j(b)j(u_i)j(a)
+$
+has value strictly less than one at $O$, since the first and third factors are integral and the middle one has value less than one.
+This contradiction proves $b\in O_0$.
+It is this reflection statement which later descends a quotient from the target valuation to the source valuation.
+
+The chart transport [P.M71183, 209–224, v508129](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71183.lean#L209-L224) considers intermediate coefficient fields $E$ and $E'$ with $j(E)\subseteq E'$.
+Assume $K=E(\theta)$ and that the polynomial $\chi$ over $E$ is a chart polynomial for $\theta$ at $O_0$.
+The induced map $\iota:E\to E'$ commutes with the embeddings of the coefficient fields.
+Evaluation of a mapped polynomial at $j(\theta)$ equals the image of evaluation at $\theta$.
+Every value-one element at $O_0$ has value one after mapping to $O$, because both it and its inverse map into $O$.
+Express any $a\in K$ as a rational function of $\theta$ over $E$.
+Mapping the numerator and denominator gives $j(a)\in E'(j(\theta))$.
+The target field generation hypothesis then implies $L=E'(j(\theta))$.
+The polynomial $\operatorname{map}(\iota,\chi)$ is monic, vanishes at $j(\theta)$, and has integral coefficients.
+Its derivative is the mapped derivative, whose value at $j(\theta)$ is one by the preceding unit comparison.
+Thus the chart conditions are preserved.
+There is no assertion that the mapped polynomial is a minimal polynomial.
+
+The determinant bound [P.M71183, 225–237, w374330](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71183.lean#L225-L237) uses the chart to show integrality of the dual derivations.
+Restrict a derivative to the integer base as in w744206.
+Its values on the original base constants and the transcendence basis are integral: the constants give zero and the basis gives Kronecker delta values.
+The adapted localization lemma extends this integrality to the intersection of the valuation ring with the rational-function field of the adapted basis.
+Use the given chart and its unit derivative to extend preservation of integrality to the algebraic extension, by the étale-derivation input.
+For every integral tuple $y$, each entry of its Jacobian matrix is therefore integral.
+The determinant expansion is a signed sum of products of these entries.
+Every product is integral, so
+$
+v_O(J_D(y))\le1.
+$
+The conclusion is an upper bound; equality is neither required nor established for a general integral tuple.
+
+See [lift, etaleChart_map and valuation_jacobianDet_le_one](../Edition/P/AdditionalResults/L/LowerComparisonBaseChange.lean#L196-L243).
+
+#### Descent of an ordinary section along the embedding
+
+The proof [P.M71183, 239–270, v105279](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71183.lean#L239-L270) starts from $j(a)\in R_{D'}(m)$.
+The base-change theorem w357598 supplies relative algebraic closedness of $F$ in $L$ and preservation of linear independence from $k$ to $F$.
+Both conclusions use the hypotheses of the scalar-extension setup, in particular relative algebraic closedness of $k$ in $K$.
+For an arbitrary discrete valuation subring $O_0$ over $k$, apply the coordinate-bound dichotomy to the source frame.
+
+In the first case the dichotomy supplies integral tuples of arbitrarily large Jacobian value.
+If $m>0$, choose a value at least $\max(1,v_0(a))$ and realize it as a field-element value.
+The corresponding integral tuple has Jacobian value at least this large.
+Taking the positive $m$-th power can only increase a value which is at least one.
+This gives the required ordinary inequality.
+The case $m=0$ must be treated separately.
+At degree zero, the element one is an ordinary section.
+Multiplication by $j(a)$ preserves $R_{D'}(0)$ by the filtration product property.
+Since that submodule is finitely generated and contains one, the finite-module integrality argument shows that $j(a)$ is algebraic over $F$.
+Relative algebraic closedness puts $j(a)$ in the image of $F$.
+Apply span reflection with the span of one over $k$: it follows that $a$ belongs to the image of $k$.
+The original valuation contains the base field, so $a$ is integral.
+This gives the ordinary condition at exponent zero, without attempting to enlarge a zeroth power.
+
+In the adapted-basis case, let $u$ be the adapted tuple.
+Choose the target valuation $O$ by the lifting result.
+Its adaptedness implies discreteness and containment of the target base by the valuation input w102785.
+The ordinary section $j(a)$ gives an integral tuple $y$ at $O$ with
+$
+v_O(j(a))\le v_O(J_{D'}(y))^m.
+$
+Choose a frame $D_2$ dual to $j\circ u$.
+Use the monogenicity and local-separation theorem at $O_0$ to obtain $\theta$ and its chart polynomial over $k(u)$.
+Transport the chart to $O$ over $F(j(u))$ by the previous lemma.
+The determinant bound for this transported chart gives $v_O(J_{D_2}(y))\le1$.
+The frame determinant identity and compatibility of derivatives yield
+$
+J_{D'}(y)=J_{D'}(j\circ u)J_{D_2}(y)
+          =j(J_D(u))J_{D_2}(y).
+$
+The determinant $J_D(u)$ is nonzero because $u$ is a transcendence basis.
+Its $m$-th power is therefore nonzero also when $m=0$.
+Substitution into the ordinary inequality shows
+$
+j\left(\frac{a}{J_D(u)^m}\right)\in O.
+$
+Reflection of integrality in the lifting lemma puts $a/J_D(u)^m$ in $O_0$.
+The adapted tuple $u$ is itself integral at $O_0$.
+It thus witnesses $B_D(O_0,m,a,1)$.
+As $O_0$ was arbitrary, the conclusion is $a\in R_D(m)$.
+This is a pointwise descent result for elements in the image of $K$; it does not yet express all target sections as linear combinations of such elements.
+
+See [dropUnit](../Edition/P/AdditionalResults/L/LowerComparisonBaseChange.lean#L245-L276).
+
+#### Spanning the target space when the coefficient field is algebraically closed
+
+For [P.M71183, 271–316, v417229](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71183.lean#L271-L316), suppose $F$ is algebraically closed.
+Write $R'=R_{D'}(m)$ and $A=F[j(K)]$ for the algebra, not the field, generated by the source image.
+For every $k$-automorphism $s$ of $F$, the base-change extension theorem produces a ring automorphism $\alpha_s$ of $L$ which fixes $j(K)$ and acts as $s$ on the image of $F$.
+The source proves that each $\alpha_s$ commutes with the target derivations.
+On $j(K)$ this follows from compatibility with the source derivations.
+On $F$ it follows since the target derivations vanish on their base.
+Field generation extends the identity through addition, multiplication and inversion, using the Leibniz and inverse formulas.
+The ordinary transport lemma gives $\alpha_s(R')\subseteq R'$.
+The same argument applies to $s^{-1}$.
+The two composites of the extensions of $s$ and $s^{-1}$ fix both generating fields, hence are the identity on $L$.
+In addition $\alpha_s$ maps $A$ into $A$ by algebra generation.
+
+For any stable $F$-submodule $U$, the earlier semilinear descent result now applies to an element of $U\cap A$.
+The coefficient-moving automorphism exists by the characteristic-zero algebraically closed field argument.
+The extension satisfies the required semilinear rule because it fixes $j(K)$ and acts as $s$ on $F$.
+The algebra-span lemma, with the whole source field viewed as a multiplicative submonoid, gives $A\subseteq\operatorname{span}_F j(K)$.
+Thus
+$
+U\cap A\subseteq\operatorname{span}_F j(\{a:j(a)\in U\}).
+$
+The restriction to $A$ matters: field generation alone does not say that every element of $L$ is already a linear combination of images of $K$.
+
+To remove this restriction for $R'$, first prove a common-denominator statement for any finite subset of $L$.
+Because $L$ is generated as a field by $A$, each element is a quotient of two elements of $A$.
+Induct on the finite set.
+Start with the nonzero denominator one.
+For an additional quotient with zero denominator the quotient is zero, so the existing denominator suffices under the source convention.
+For a nonzero denominator multiply the existing common denominator by it.
+The new product is nonzero and clears both the new element and all the previous ones.
+Hence every finite subset has a common nonzero $r\in A$ carrying the entire subset into $A$.
+
+The submodule $R'$ is finitely generated by the bounded-span result.
+Apply the common-denominator statement to a finite generating set.
+Linearity then gives $rR'\subseteq A$.
+Define the $F$-submodule
+$
+Q=A/R'=\{x\in L:\forall w\in R',\ xw\in A\},
+$
+where the notation is the submodule quotient used in the source, not a quotient vector space.
+It contains the nonzero $r\in A$.
+It is stable under the automorphisms: for $x\in Q$ and $w\in R'$,
+$
+\alpha_s(x)w=\alpha_s\bigl(x\alpha_{s^{-1}}(w)\bigr).
+$
+The inner product lies in $A$ since $\alpha_{s^{-1}}(w)\in R'$, and the outer automorphism preserves $A$.
+Apply the stable-submodule conclusion to $r\in Q\cap A$.
+If every generator $j(a)$ of the resulting span were zero, $r$ would be zero.
+Thus there exists $a$ such that $j(a)\ne0$ and $j(a)\in Q$.
+For each $g\in R'$ we have $j(a)g\in A$.
+Since $j(a)^{-1}=j(a^{-1})\in A$, it follows that $g\in A$.
+We have proved $R'\subseteq A$, rather than assumed it.
+A second application of the stable-submodule conclusion, now with $U=R'$, gives
+$
+R'\subseteq\operatorname{span}_F j(\{a:j(a)\in R'\}).
+$
+Apply pointwise descent v105279 to every generator in the right-hand side.
+This is the desired span inclusion for an algebraically closed coefficient field.
+
+See [mem_span_image_of_stable](../Edition/P/AdditionalResults/L/LowerComparisonBaseChange.lean#L277-L322).
+
+#### Removing algebraic closedness of the coefficient field
+
+The final comparison [P.M71183, 318–337, v044035](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71183.lean#L318-L337) proves equality for the original coefficient field $F$.
+The inclusion of $\operatorname{span}_F j(R_D(m))$ into $R_{D'}(m)$ follows from ordinary transport and submodule closure.
+For the reverse inclusion, extend the coefficient field to an algebraic closure $\overline F$ and use the given base-change construction to obtain an embedding $j':L\to L'$.
+The new field is generated by $\overline F$ and $j'(L)$, with the corresponding transcendence-degree equality.
+The composite $j'\circ j$ also satisfies the generation and transcendence-degree requirements, by field generation and transitivity of the equalities.
+Transport a finite set of generators to establish finite generation over the enlarged coefficient field.
+Transport the transcendence basis by the chart-compatibility hypothesis and choose its dual frame $D''$.
+The derivative commutation relation follows again from chart compatibility.
+
+If $g\in R_{D'}(m)$, ordinary transport gives $j'(g)\in R_{D''}(m)$.
+The algebraically closed case for the composite embedding expresses $j'(g)$ in the $\overline F$-span of the images $j'j(a)$ of those source elements whose composite images are ordinary sections.
+By pointwise descent for this composite embedding, each such $a$ belongs to $R_D(m)$.
+Hence
+$
+j'(g)\in\operatorname{span}_{\overline F}j'\bigl(\operatorname{span}_F j(R_D(m))\bigr).
+$
+The original base-change theorem also gives relative algebraic closedness for $F\subseteq L$.
+Its linear-independence conclusion for the second extension therefore permits reflection of span membership along $j'$.
+Applying v037707 to the displayed inclusion yields $g\in\operatorname{span}_F j(R_D(m))$.
+Combining both inclusions proves
+$
+R_{D'}(m)=\operatorname{span}_F j(R_D(m)).
+$
+The algebraic closure has served only to establish the reverse inclusion.
+The final equality is over $F$, with the original embedding and the original degree.
+
+See [reduction_main](../Edition/P/AdditionalResults/L/LowerComparisonBaseChange.lean#L324-L343).
+
 ### Galois descent of regular sections and the automorphism bound
 
 The final automorphism estimate is a different application of the controlled-ratio theorem from ordinary ratio generation.
