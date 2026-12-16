@@ -324,7 +324,27 @@ C)=(\chi(1)-\chi(\tau))/2$ ([the half-sum lemma](../Edition/P/Zeta/I/InducedChar
 positivity-compatible $\chi$ (`hpos`) and $\tau^2=1$ gives $0\le\Re((\chi(1)-\chi(\tau))/2)$ and
 $0\le\Re((\chi(1)+\chi(\tau))/2-|G|^{-1}\sum_g\chi(g))$; that lemma is proved in its own `project-zeros` module
 ([`w961033`](../Edition/P/Zeta/P/PositiveTypeTestFunctions.lean#L84-L86), `P.M14354 78–80`). No eigenspace is constructed in
-`P.M29129`; the $\pm1$-eigenspace reading is the representation-theoretic gloss of these two half-trace quantities. Since
+`P.M29129`; the $\pm1$-eigenspace reading is the representation-theoretic gloss of these two half-trace quantities.
+
+The proof of `positivity_half_trace_bounds` (`w961033`) is short and uses only positivity. A class function
+is positivity-compatible when it pairs with every positive-type test
+function to a complex number with nonnegative real part. The lemma feeds
+it two test functions. The first is $\delta_1-\delta_\tau$. It is of
+positive type because its pairing with any $\varphi$ has real part half
+the sum $\sum_t|\varphi(\tau t)-\varphi(t)|^2$, after the shift
+$t\mapsto\tau t$ identifies the two squared-norm sums
+([the difference test function](../Edition/P/Zeta/P/PositiveTypeTestFunctions.lean#L47-L57),
+`P.M14354 41–51`). The second is
+$\delta_1+\delta_\tau-(2/|G|)$, with the constant term read as a constant
+function. It is of positive type by Cauchy-Schwarz applied to
+$t\mapsto\varphi(\tau t)+\varphi(t)$, whose sum is $2\sum_t\varphi(t)$.
+The resulting bound is exactly what the constant term subtracts
+([the sum test function](../Edition/P/Zeta/P/PositiveTypeTestFunctions.lean#L59-L82),
+`P.M14354 53–76`). Pairing $\chi$ with the two test functions gives
+$\chi(1)-\chi(\tau)$ and $\chi(1)+\chi(\tau)-(2/|G|)\sum_g\chi(g)$.
+Taking the real parts and halving gives the two stated inequalities
+([the two pairings](../Edition/P/Zeta/P/PositiveTypeTestFunctions.lean#L84-L103),
+`P.M14354 78–97`). The hypothesis $\tau^2=1$ is not used in this proof. Since
 $m=|G|^{-1}\sum_g\chi(g)$, the cast lemma `w113187` (`P.M29129 24–29`) turns them into the integer inequalities $B:=\sum
 n_ib_i\ge0$ and $A-m:=\sum n_ia_i-m\ge0$ ([the sign bounds](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L139-L145),
 `P.M29129 127–133`). Off the line, applying step 2 to each $F_i$ and collecting by indicators gives
@@ -812,7 +832,7 @@ This translation verifies every cited line above directly from the recovered sou
 
 - The spectral comparison `w983485.w199773`, called at `P.M90937:26`. The construction of `ψ` and `κ` from failed positivity, `w983485.w393973` (called at `P.M90937:25`), is now traced in [the proof trace above](#proof-trace-the-central-value-and-the-failed-positivity-package); its input `w055356` (`P.M87396:72–73`) is used there as a statement only.
 - The arithmetic estimate `w285283` and the weight inputs `w883580.w909312`, `w883580.w761053` (hypotheses at `P.M71019:22`, `P.M29129:89`), and the truncated prime sum `w417772` (used at `P.M32764:34`).
-- The assembly inputs `w201118`, `w112399`, `w685711`, `w131417`, `w566170`, `w961033`, `w074658`, `w254530` (called at `P.M29129:98`, `P.M29129:100`, `P.M29129:102`, `P.M29129:104`, `P.M29129:113`, `P.M29129:129`, `P.M29129:148`, `P.M29129:93`).
+- The assembly inputs `w201118`, `w112399`, `w685711`, `w131417`, `w566170`, `w074658`, `w254530` (called at `P.M29129:98`, `P.M29129:100`, `P.M29129:102`, `P.M29129:104`, `P.M29129:113`, `P.M29129:148`, `P.M29129:93`).
 - The ERH-guide inputs (completion and right half-plane nonvanishing) remain upstream hypotheses, as in the existing guide text.
 
 The final `linarith` at `P.M71019:149` was verified at the level of the named inequalities fed to it; the internal arithmetic of the quantifier package `w789340` beyond its statement (`P.M32764:21–37`) was not re-derived.
