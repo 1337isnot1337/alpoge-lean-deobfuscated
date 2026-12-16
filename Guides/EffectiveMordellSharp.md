@@ -342,7 +342,19 @@ So the bound $2N^3$ is a product of three counts: base points, roots over each b
 
 **Back at the call site.** In [`exists_direction_common_divisor_degree_lt`](../Edition/P/Arithmetic/P/PlaneCurveChartCommonDivisorDegree.lean#L22-L26) the criterion is applied with $\Phi=\operatorname{Norm}(\alpha F_U^{\mathrm{coef}}+\beta F_V^{\mathrm{coef}}+\lambda F_Z)$ ([line 34](../Edition/P/Arithmetic/P/PlaneCurveChartCommonDivisorDegree.lean#L34)). Two further statements connect a zero of $\Phi$ to a point of the chart. Base change commutes with the norm for monic $F$ ([`map_upper_companion`](../Edition/P/Arithmetic/R/ResultantBaseChange.lean#L15-L17)). Over an algebraically closed field, $\operatorname{Norm}(H)$ vanishes at $(x,z)$ exactly when some $y$ has $F(x,y,z)=0$ and $H(x,y,z)=0$ ([`eval_upper_companion_eq_zero_iff`](../Edition/P/Arithmetic/R/ResultantVanishesIffCommonRoot.lean#L73-L74)). Both are used as statements here. Together they turn a common zero of $\Delta$ and $\Phi$ into a point excluded by the choice of $j$ ([lines 35–39](../Edition/P/Arithmetic/P/PlaneCurveChartCommonDivisorDegree.lean#L35-L39)).
 
-Still imported after this subsection: `irreducible_lift_masked_pushforward`, `coord_dual_masked_pushforward`, `resultant_isHomogeneous`, `vector_field_deriv_coeff_homogeneous`, `vector_field_deriv_coeff_eq_zero_of_ge`, `map_upper_companion` and `eval_upper_companion_eq_zero_iff`.
+Three coefficient and homogeneity facts come from `P.M17239`. The coefficient formula behind two of them is [`coeff_vector_field_deriv`](../Edition/P/Arithmetic/V/VectorFieldDerivativeHeights.lean#L39-L42): the $Z^i$ coefficient of the directional derivative is $\alpha (F_i)_U+\beta (F_i)_V+\lambda (i+1)F_{i+1}$, where $F_i$ is the $Z^i$ coefficient of $F$.
+
+**Why the directional derivative has no terms of degree $N$ or higher.** [`vector_field_deriv_coeff_eq_zero_of_ge`](../Edition/P/Arithmetic/V/VectorFieldDerivativeHeights.lean#L68-L79) says the $Z^i$ coefficient is zero for $i\ge N$. The term $(i+1)F_{i+1}$ vanishes because $F$ has degree $N$. At $i=N$, $F_i$ is the leading coefficient $1$, so both partial derivatives vanish. Above $N$, $F_i$ itself is zero.
+
+**Why each directional derivative coefficient is homogeneous.** [`vector_field_deriv_coeff_homogeneous`](../Edition/P/Arithmetic/V/VectorFieldDerivativeHeights.lean#L84-L113) assumes $a\ge1$ and $\lambda$ homogeneous of degree $a-1$. It gives degree $aN-1-ai$ for the $Z^i$ coefficient. For $i<N$, $F_i$ has degree $a(N-i)$, so each partial derivative has degree $a(N-i)-1$. The last term has degree $(a-1)+a(N-i-1)$, the same number.
+
+For $i\ge N$ the coefficient is zero by the previous paragraph, and zero is homogeneous of every degree. At $a=1$ and $\lambda=j^2$, the degree is $N-1-i$.
+
+**Why the discriminant is homogeneous.** [`resultant_isHomogeneous`](../Edition/P/Arithmetic/V/VectorFieldDerivativeHeights.lean#L117-L120) says $\Delta$, the norm of $F_Z$ in the quotient by $F$, is homogeneous of degree $N(a(N-1))$. The proof feeds two facts about $F_Z$ into [`adjoin_root_norm_is_homogeneous`](../Edition/P/Arithmetic/W/WeightedHomogeneityOfAdjoinRootNorm.lean#L146-L148) with weight $w=a(N-1)$. The lemma multiplies the weight by the degree $N$ of the monic form.
+
+Its $Z^i$ coefficient is homogeneous of degree $a(N-1)-ai$ ([lines 52–62](../Edition/P/Arithmetic/V/VectorFieldDerivativeHeights.lean#L52-L62)). It vanishes for $i\ge N$ ([lines 64–66](../Edition/P/Arithmetic/V/VectorFieldDerivativeHeights.lean#L64-L66)). At $a=1$ the degree is $N(N-1)$, the degree used for the base point count above.
+
+This subsection still uses `irreducible_lift_masked_pushforward`, `coord_dual_masked_pushforward`, `map_upper_companion`, `eval_upper_companion_eq_zero_iff` and `adjoin_root_norm_is_homogeneous` by statement.
 
 ### B. Project 06, Siegel: from $\deg R>N$ to $\deg h+N<\deg D_0$
 
