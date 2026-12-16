@@ -496,6 +496,45 @@ auxiliary bound. This branch is where
 `assemble_auxiliary_estimate` uses `binomial_factor_parameter_selection`;
 the $n=2$ branch uses the depth-two construction instead.
 
+### From the strict tail bound to an auxiliary polynomial
+
+#### Unit cubes bound the lattice counts
+
+The [lattice comparison](../Edition/P/Roth/W/WeightedLatticeCountVersusVolume.lean#L114-L115)
+(`P.M38481 108–109`) works in any dimension $N$ with positive weights
+$w_j$. For a set of coordinates $X$, write $C(E)$ for the number of
+$m\in\mathbb N^N$ with $\sum_j w_jm_j\le E$, and $C_X(E,V)$ for the count
+with the additional restriction $\sum_{j\in X}w_jm_j<V$. Write $S(E)$ and
+$S_X(E,V)$ for the corresponding real regions in the nonnegative orthant.
+The two inequalities go in opposite directions.
+
+Attach to each lattice point $m$ the half-open box
+$\prod_j[m_j,m_j+1)$. Each box has volume one, and different boxes are
+disjoint: if a real point lies in both, its coordinatewise floors give
+both lattice points. Hence the volume of the union is the count
+([unit cubes](../Edition/P/Roth/W/WeightedLatticeCountVersusVolume.lean#L15-L41),
+`P.M38481 9–35`). The relevant sets of lattice points are finite
+because each coordinate satisfies $m_j\le E/w_j$
+([finiteness and the volume bound](../Edition/P/Roth/W/WeightedLatticeCountVersusVolume.lean#L43-L66),
+`P.M38481 37–60`).
+
+* [Lower bound on $C(E)$](../Edition/P/Roth/W/WeightedLatticeCountVersusVolume.lean#L68-L83)
+  (`P.M38481 62–77`): take the floor of each coordinate of any
+  $u\in S(E)$. Since the weights are positive, the weighted sum can only
+  go down. The resulting lattice point is counted by $C(E)$, so its
+  cube covers $u$ and $\operatorname{vol}S(E)\le C(E)$.
+* [Upper bound on $C_X(E,V)$](../Edition/P/Roth/W/WeightedLatticeCountVersusVolume.lean#L85-L112)
+  (`P.M38481 79–106`): every point of a cube based at a counted $m$
+  adds at most $\sum_jw_j$ to the full sum and at most $\sum_{j\in X}w_j$
+  to the restricted sum. Thus
+  $C_X(E,V)\le\operatorname{vol}S_X(E+\sum_jw_j,V+\sum_{j\in X}w_j)$.
+  The restricted inequality stays strict because it was strict at $m$.
+  The enlarged region is bounded coordinatewise, so its volume is finite.
+
+In the Witt count, the first comparison will bound the number of available
+monomials from below and the second will bound the number of conditions
+from above. Only the upper comparison pays for enlarging the cutoffs.
+
 ## Where the explicit constant enters
 
 The working cutoff is defined in `P.M77217 14–17`. `P.M59793 39–49`
