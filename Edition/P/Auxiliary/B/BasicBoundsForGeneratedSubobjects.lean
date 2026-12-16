@@ -41,7 +41,7 @@ theorem of_transfer (h : A.hasBasicBound S B) (hT : ∀ {μ : Type} [Fintype μ]
   obtain ⟨ν, _, U, a₀, hU, h⟩ := h
   exact ⟨ν, inferInstance, U, a₀, hU, fun S' a' => ((hT S' a').trans (h S' a')).mono (by simp)⟩
 
-theorem perm_matrix (h : A.hasBasicBound S B) (e : ι ≃ κ) : A.hasBasicBound (perm_matrix e S) B :=
+theorem reindex (h : A.hasBasicBound S B) (e : ι ≃ κ) : A.hasBasicBound (reindexSub e S) B :=
   h.of_transfer fun _ _ => canTransfer.left e.symm (reindexSub_symm_of_eq rfl) fun _ => rfl
 
 theorem flat {Q : A.M.Sub (ι ⊕ κ)} (h : A.hasBasicBound Q B) : A.hasBasicBound (flat Q) B := h.of_transfer fun _ _ => canTransfer.flat Q
@@ -61,7 +61,7 @@ theorem replicate2 (h : A.hasBasicBound S B) (n : ℕ) : A.hasBasicBound (replic
   | zero => simpa using empty (ArithmeticModel.replicate2 0 S)
   | succ n ih =>
     rw [← repeatedCopies_succ, Nat.cast_succ, add_mul, one_mul, add_comm _ B]
-    exact (h.blockSum2 ih).perm_matrix _
+    exact (h.blockSum2 ih).reindex _
 
 theorem injectiveImage (h : A.hasBasicBound S B) {g : Matrix κ ι ℤ} (hg : Function.Injective g.mulVec) : ∃ B', A.hasBasicBound (integerMatrixImage g S) B' := by
   obtain ⟨ν, _, U, a, hU, h⟩ := h
@@ -113,7 +113,7 @@ theorem exists_bound_of_generated {S : A.M.Sub ι} (h : A.Generated S) : ∃ B, 
   · rintro ι κ _ _ S S' - - ⟨B, h⟩ ⟨B', h'⟩
     exact ⟨_, h.blockSum2 h'⟩
   · rintro ι κ _ _ e S - ⟨B, h⟩
-    exact ⟨_, h.perm_matrix e⟩
+    exact ⟨_, h.reindex e⟩
   · rintro ι κ _ _ g S - hg ⟨B, h⟩
     exact h.injectiveImage hg
   · rintro ι κ _ _ S - ⟨B, h⟩

@@ -106,7 +106,7 @@ theorem ReindexEquivalent.has_bound {S : A.M.Sub ι} {S' : A.M.Sub κ} (h : Rein
     {α s : ℝ} (hs : A.HasConeLowerBound S α s) :
     A.HasConeLowerBound S' α s := by
   obtain ⟨e, rfl⟩ := h
-  exact hs.perm_matrix e
+  exact hs.reindex e
 
 theorem hasBound_replicate_of_map {g : Matrix κ ι ℤ} (hg : Function.Injective g.mulVec) {S : A.M.Sub ι} (hS : A.Generated S) {r : ℝ}
     (hr : ∀ k i, g k i ≠ 0 → Real.log |(g k i : ℝ)| ≤ r) (n : ℕ) {α s : ℝ}

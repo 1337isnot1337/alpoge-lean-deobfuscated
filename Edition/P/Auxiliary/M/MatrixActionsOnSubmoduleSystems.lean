@@ -159,7 +159,7 @@ theorem defect_zero_of_reindex (e : κ ≃ ι) {t : Matrix κ ι ℤ} (ht : t = 
   have hS : reindexSub e (integerMatrixImage t S) = S := by
     rw [reindexSub, hcast, ← integerMatrixImage, intMap_intMap, hinv, integerMatrixImage, castMatrix_one, map_one2]
   refine ⟨defect_eq_zero_of_left_inv hinv S, ?_⟩
-  have := h.perm_matrix e
+  have := h.reindex e
   rwa [hS] at this
 
 end SubmoduleMatrixLemmas

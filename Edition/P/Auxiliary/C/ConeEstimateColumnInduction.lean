@@ -174,7 +174,7 @@ theorem map_blockDiagonal_directSum [DecidableEq μ] (g : Matrix κ ι ℤ) (S :
     rcases j with k | m
     exacts [congrFun e k, rfl]
 
-theorem perm_matrix_sumAssoc_directSum (S : A.M.Sub ι) (T : A.M.Sub κ) (S' : A.M.Sub μ) :
+theorem reindexSub_sumAssoc_directSum (S : A.M.Sub ι) (T : A.M.Sub κ) (S' : A.M.Sub μ) :
     reindexSub (Equiv.sumAssoc ι κ μ).symm (blockSum2 S (blockSum2 T S')) = blockSum2 (blockSum2 S T) S' := by
   have hact : ∀ x : ι ⊕ (κ ⊕ μ) → A.M.W, matrixAction A.M.W (equivMatrix ℚ (Equiv.sumAssoc ι κ μ).symm) x =
       fun j => x (Equiv.sumAssoc ι κ μ j) := by
@@ -219,8 +219,8 @@ theorem of_injective_map {g : Matrix κ ι ℤ} (hg : Function.Injective g.mulVe
     (by rintro (k | m) i hi
         exacts [hab k i hi, absurd rfl hi]) hlg hImageSpec
   refine ⟨X', y', (add_le_add_right hDefectLe _).trans hX, hy, ?_⟩
-  have := hInductionResult.perm_matrix (Equiv.sumAssoc ι κ μ).symm
-  rw [perm_matrix_sumAssoc_directSum] at this
+  have := hInductionResult.reindex (Equiv.sumAssoc ι κ μ).symm
+  rw [reindexSub_sumAssoc_directSum] at this
   convert this using 1 <;> funext j <;> rcases j with (i | k) | m <;> rfl
 
 end SubmoduleMatrixLemmas

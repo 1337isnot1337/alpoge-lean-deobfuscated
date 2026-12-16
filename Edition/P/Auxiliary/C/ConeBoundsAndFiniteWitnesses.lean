@@ -72,7 +72,7 @@ variable {α s s' : ℝ}
 theorem HasConeLowerBound.mono {S : A.M.Sub ι} (h : A.HasConeLowerBound S α s) (hs : s' ≤ s) : A.HasConeLowerBound S α s' := by
   obtain ⟨n, U, a, X, y, hU, hc, hX⟩ := h
   exact ⟨n, U, a, X, y, hU, hc, hX.imp id fun h => hs.trans h⟩
-theorem HasConeLowerBound.perm_matrix {S : A.M.Sub ι} (h : A.HasConeLowerBound S α s) (e : ι ≃ κ) : A.HasConeLowerBound (reindexSub e S) α s := by
+theorem HasConeLowerBound.reindex {S : A.M.Sub ι} (h : A.HasConeLowerBound S α s) (e : ι ≃ κ) : A.HasConeLowerBound (reindexSub e S) α s := by
   obtain ⟨n, U, a, X, y, hU, hc, hs⟩ := h
   refine ⟨n, U, a, X, y, hU, hc.reindex3 (e.sumCongr (Equiv.refl _)) ?_ (by rintro (i | i) <;> rfl), hs⟩
   rw [reindexSub_sumCongr_directSum, reindexSub_refl]

@@ -180,6 +180,143 @@ See `07/P.M68029 19–100`.
 Thus the two possibilities are $s(s+1)/2+x$ and $s(s+1)/2+y$.
 For $s=2$ the first gives $3,4,5$ as $x$ runs from zero to two. The second reverses that order.
 
+### How second differences force the homogeneous part, then the collision forces the linear part
+
+The real-to-rational step is a theorem proved in `07/P.M35860`, not a hypothesis:
+from a $\mathbb Q$-linear $\varphi:\mathbb R\to\mathbb Q$ with $\varphi(1)=1$
+(`Module.Projective.exists_dual_eq_one`), the coefficientwise projection
+$\operatorname{proj}\varphi f$ takes the same natural values as $f$ on $\mathbb N^2$
+because $\varphi$ fixes naturals, and agreement on a product of infinite sets
+identifies $f$ with the image of its projection
+([The projection step](../Edition/P/Arithmetic/R/RealToRationalPolynomialProjection.lean#L41-L66),
+`07/P.M35860 35–60`).
+What that module then consumes — the degree bound, the rational shape, and the
+coefficient values — are the named inputs `hD`, `hF`, `hL` of its final theorem.
+
+Write a rational quadratic of total degree at most two as
+$f=Ax^2+Bxy+C'y^2+Dx+Ey+G$ with $A,B,C',D,E,G\in\mathbb Q$, realized by a bijection
+$e:\mathbb N\times\mathbb N\simeq\mathbb N$ with $f(x,y)=e(x,y)$ on naturals
+([The expansion and its values](../Edition/P/Arithmetic/Q/QuadraticCaseNormalization.lean#L17-L35),
+`07/P.M97034 12–30`, theorem `quadratic_case_reduction`).
+Second differences at lattice points read off integers immediately:
+$2A=e(2,0)-2e(1,0)+e(0,0)$,
+$B=e(1,1)-e(1,0)-e(0,1)+e(0,0)$, and
+$2C'=e(0,2)-2e(0,1)+e(0,0)$, proved by rewriting with the value formula and `ring`
+([Second differences](../Edition/P/Arithmetic/Q/QuadraticCaseNormalization.lean#L54-L71),
+`07/P.M97034 49–66`).
+Call these integers $a,b,c$, so the homogeneous quadratic part of $2f$ is
+$ax^2+2bxy+cy^2$.
+Fix a natural $K$ dominating $|2D|$, $|2E|$, $|2G|$ in $\mathbb Q$; in particular
+$-K\le 2D,2E,2G\le K$ (`07/P.M97034 67–74`, same link block).
+
+The inequalities $a\ge1$ and $c\ge1$ are proved in the module by trichotomy.
+If $a\le-1$, evaluating at $(K+1,0)$ gives $2e(K+1,0)\ge0$ while
+$2A(K+1)^2\le-(K+1)^2$, $2D(K+1)\le K(K+1)$, and $2G\le K$. The sum of these three upper bounds is $-1$, giving a contradiction by
+`nlinarith` (`07/P.M97034 75–93`); $c\le-1$ is symmetric at $(0,K+1)$
+(`07/P.M97034 94–112`).
+The boundary cases $a=0$ and $c=0$ are different: they exhibit a linear ray family
+through the isotropic directions $(1,0)$ and $(0,1)$ via
+`quadratic_reduction_of_isotropic`, contradicting the hypothesis
+`hNotQuadricRepresentation : ¬ HasLinearRayFamily f firstQuadrant` derived from the
+input `LineFamilyNotInjective` (`07/P.M97034 88–92` and `108–111`).
+So $a,c\ge1$ is proved modulo that imported line-family input, not from scratch.
+
+Let $\Delta=b^2-ac\in\mathbb Z$.
+If $\Delta$ is not a square in $\mathbb Z$, it is nonzero (otherwise $0$ would be a
+square witness), and completing the square writes
+$f=C\lambda\,(u^2-C\Delta\,v^2)+C\mu$ with $u=aX_0+bX_1+D$,
+$v=X_1-(aE-bD)/\Delta$, $\lambda=1/(2a)$, and
+$\mu=((aE-bD)^2/\Delta+2aG-D^2)/(2a)$; the identity is checked by `MvPolynomial.funext`,
+`field_simp`, and `ring` after substituting $A=a/2$, $C'=c/2$
+([The nonsquare completion](../Edition/P/Arithmetic/Q/QuadraticCaseNormalization.lean#L121-L137),
+`07/P.M97034 116–132`).
+That puts $f$ in the right disjunct of `IsCompositeOrQuadraticNorm`, contradicting
+`hNotQuadraticCondition`, which itself comes from the imported inputs
+`DegenerateFormsSparse` and `SparseMissesNatural`. The sparsity estimate for norm
+forms is therefore consumed here as a hypothesis; `07/P.M97034` only builds the
+representation. Note the sign: the form is $u^2-\Delta v^2$ with $\Delta$ nonsquare,
+and the scalar is exactly $1/(2a)>0$ since $a\ge1$.
+
+Now suppose $\Delta=s^2$ for some $s\in\mathbb Z$, so
+$(|s|:\mathbb Q)^2=b^2-ac$ (`07/P.M97034 133–136`, same file).
+If $b<0$ then $|s|<-b$ because $s^2=b^2-ac<b^2$ as $ac\ge1$; the rational
+$r=(-b-|s|)/a\ge0$ satisfies $ar=-b-|s|$ and kills the homogeneous part in direction
+$(r,1)$: $a(Ar^2+Br+C')=0$ by `linear_combination`, contradicting the same
+line-family input (`07/P.M97034 137–149`).
+If $b=0$ then $s^2=-ac<0$ (since $a,c\ge1$), impossible by `nlinarith`
+(`07/P.M97034 150–152`).
+Hence $b\ge1$, i.e. $b=1$ or $b\ge2$ by `omega`.
+
+The case $b\ge2$ is ruled out by pure counting in `07/P.M68396`, whose theorem
+`false_of_pairing_quadratic_lower_bound` is proved completely in that module:
+for $F:\mathbb N\to\mathbb N\to\mathbb Q$ equal to a bijection $e$ and any $K:\mathbb N$,
+the lower bound
+$(x+y)^2+2xy-K(x+y)-K\le 2F(x,y)$ for all $x,y$ is impossible
+([The counting theorem statement](../Edition/P/Arithmetic/I/IncompatibleQuadraticCountingBounds.lean#L21-L27),
+`07/P.M68396 16–22`).
+In `07/P.M97034` the bound is verified from $a,c\ge1$, $b\ge2$, and
+$|2D|,|2E|,|2G|\le K$: indeed
+$2F=ax^2+2bxy+cy^2+2Dx+2Ey+2G\ge x^2+4xy+y^2-Kx-Ky-K=(x+y)^2+2xy-K(x+y)-K$,
+closed by `nlinarith` with the five nonnegative products
+$x^2(a-1)$, $xy(b-2)$, $y^2(c-1)$, $x(2D+K)$, $y(2E+K)$ and $-K\le2G$
+(`07/P.M97034 163–173`).
+Inside `07/P.M68396`, set $L=20(K+1)$, $M=L+2K+3$, $N=32L^2$, $S=7L+M=8L+2K+3$.
+First, $F(x,y)\le N$ forces $x+y<S$ (contrapositive at $x+y\ge S$).
+Second, in the middle range $7L\le x+y\le4x$ and $x+y\le4y$ one gets the strict
+$N<F(x,y)$, using $3(x+y)^2\le16xy$ from $(4x-(x+y))(4y-(x+y))\ge0$
+([Middle range](../Edition/P/Arithmetic/I/IncompatibleQuadraticCountingBounds.lean#L41-L55),
+`07/P.M68396 36–50`).
+Counting preimages of $0,\ldots,N$ gives at least $N+1$ points with $F\le N$ inside
+$\operatorname{range}S\times\operatorname{range}S$ (`07/P.M68396 51–63`).
+On each diagonal $x+y=n<S$ the first coordinate is injective, so the full diagonal
+$n+1$ bounds the fiber for $n<7L$, while for $n\ge7L$ the middle-range exclusion
+leaves only $x<n/4+1$ or $x\ge n-n/4$, giving $4\cdot(\text{fiber})\le2n+8$
+(`07/P.M68396 64–98`).
+Summing, $4(N+1)\le2(7L)(7L+1)+M(2(7L+M)+8)$; substituting
+$N=32L^2$, $M=L+2K+3$, $L=20(K+1)$ contradicts this by `nlinarith`
+(`07/P.M68396 99–118`).
+Thus $b=1$, and then $s^2=1-ac\ge0$ with $a,c\ge1$ forces $ac\le1$, hence
+$a=c=1$; Lean returns $2f=(X_0+X_1)^2+C(2D)X_0+C(2E)X_1+C(2G)$ by `funext` and
+`linear_combination` (`07/P.M97034 153–162`).
+
+It remains to solve $2f=(x+y)^2+dx+ey+g$ over $\mathbb Q$ (`07/P.M68029`).
+Evaluating the coefficient identity at $(x,y)$ gives
+$2e(x,y)=(x+y)^2+dx+ey+g$ (`07/P.M68029 102–106`).
+The case $d=e$ is impossible: at $(1,0)$ and $(0,1)$ the right sides agree, so
+$e(1,0)=e(0,1)$ in $\mathbb Q$, hence in $\mathbb N$, contradicting injectivity of $e$
+(`07/P.M68029 123–131`).
+By trichotomy the other case is $e<d$ after possibly composing $e$ with
+`Equiv.prodComm` to swap coordinates (`07/P.M68029 116–122` and `132–133`).
+
+Assume $e<d$ (strict). Put $G=e(0,0)$, $c=e(0,1)-e(0,0)$,
+$H=e(1,0)-e(0,1)\in\mathbb Z$.
+Norm-num evaluation at $(0,0),(0,1),(1,0)$ gives $g=2G$, $e=2c-1$, $d=e+2H$;
+since $e<d$, $H>0$ in $\mathbb Q$, so $H\ge1$ in $\mathbb Z$
+([Rewriting with $G,c,H$](../Edition/P/Arithmetic/Q/QuadraticPairingBijectionCoefficients.lean#L80-L105),
+`07/P.M68029 75–91`).
+With $s=x+y$ the identity becomes, over $\mathbb Z$,
+$2e(x,y)=2G+s(s-1)+2sc+2Hx$, i.e.
+$f$ corresponds to $G+s(s-1)/2+c_0s+Hx$ with $c_0=c$ (`07/P.M68029 92–99`).
+The collision lemma `pairing_form_constants_eq` proves $H=1\wedge c=1\wedge G=0$
+from $1\le H$ alone (`07/P.M68029 19–22`):
+if not ($H=1$ and $1\le c$) then $c\le0$ or $2\le H$ by `omega`; take
+$t=|c|\in\mathbb N$ and $m=(H-1)t-c\ge0$ (nonnegative in both cases by `nlinarith`),
+so $m\in\mathbb N$ via `Int.toNat_of_nonneg`; then
+$e(t,m)=e(0,t+m+1)$ by `linear_combination h1-h2-2hm`, injectivity forces
+$m=t+m+1$ on second coordinates, impossible
+([The collision](../Edition/P/Arithmetic/Q/QuadraticPairingBijectionCoefficients.lean#L32-L54),
+`07/P.M68029 27–49`).
+Hence $H=1$ and $c\ge1$.
+Surjectivity at $G+1$ (note $G=e(0,0)\ge0$) forces $c\le1$: a preimage $(x,y)$ has
+$s=x+y$ with $s(s-1)\ge0$ (`07/P.M68029 13–17`), and if $c\ge2$ the value at any
+$s\ge1$ already exceeds $G+1$ after doubling, while $s=0$ gives $G$
+(`07/P.M68029 50–63`).
+So $c=1$ by antisymmetry, and surjectivity at $0$ forces $G=0$ since every term
+$2G$, $s(s-1)$, $2s$, $2x$ is nonnegative (`07/P.M68029 64–73`).
+Back-substituting $g=2G$, $e=2c-1$, $d=e+2H$ yields $g=0$, $d=3$, $e=1$
+(strict $e<d$), and symmetrically $d=1$, $e=3$ in the swapped case
+(`07/P.M68029 75–77` and `110–133`).
+
 ## Why a rational polynomial cannot be bijective
 
 `05/P.M90531 7–10` gives two separate rational results.
@@ -211,6 +348,70 @@ The values $(a-bcs^3)/(1-cs^3)$ are distinct and have preimages by the supposed 
 All but finitely many preimages lie on $H=0$, so one factor contains infinitely many.
 A factor of finite image cannot do this. For the remaining factors the choice of $s$ leaves only finitely many possible points (`05/P.M54773 131–195`).
 This completes the second contradiction.
+
+### Shear to monic, the derivation route, and the cube-twist route, module by module
+
+The three modules below are not three more copies of the input summary above. The two route theorems are implications whose hypotheses are named `Prop`s from `05/P.M89084` (while the shear theorem is proved directly from bijectivity); the work proved *inside* each
+module is the construction between those hypotheses, and the text below separates the two at every step.
+
+**Shear to monic (`05/P.M77587`, proved).** If $\deg f\le1$ then $f$ is affine-linear, $f(s,t)=f(0,0)+sa+tb$ with $a=f(1,0)-f(0,0)$, $b=f(0,1)-f(0,0)$; injectivity would force $(b,-a)=(0,0)$ and then
+$(1,0)=(0,0)$, absurd — this lemma is proved in the module ([Degree](../Edition/P/Arithmetic/M/MonicNormalizationByRationalShear.lean#L50-L63), `05/P.M77587 45–58`). For general bijective $f$, let
+$D=f.\mathrm{totalDegree}\ge2$ (else the lemma applies) and define the top-degree slope polynomial $W_f(X)=\sum_{m_0+m_1=D}C(f.\mathrm{coeff}\,m)X^{m_0}$; $W_f\ne0$ because a maximal monomial in the
+nonempty support contributes a nonzero coefficient (`05/P.M77587 100–101` and `119–138`). Choose $c\in\mathbb Q$ with $e:=W_f(c)\ne0$ (`05/P.M77587 162–165`). The sheared polynomial $\mathrm{shear}_c
+f$ is evaluation of $f$ at $(x+cy,y)$: $(\mathrm{shear}_c f)(x,y)=f(x+cy,y)$ (`05/P.M77587 68–79`). Its degree-$D$ coefficient is $C(W_f(c))=Ce$ (`05/P.M77587 108–117`), its natural degree is at most
+$D$, and neither $f$ nor $e$ vanishes, so after scaling by $C(Ce^{-1})$ the $D$-coefficient is exactly $1$ and `natDegree` is exactly $D$, hence the result is `Monic` of degree $D\ge2$ (`05/P.M77587
+166–172`). Bijectivity is composition: $e^{-1}\cdot f(x+cy,y)$, and $(x,y)\mapsto(x+cy,y)$ is bijective with inverse $(u,v)\mapsto(u-cv,v)$
+([The](../Edition/P/Arithmetic/M/MonicNormalizationByRationalShear.lean#L145-L154), `05/P.M77587 140–149`; assembly `05/P.M77587 173–179`). So `monic_bijection_reduction : Estimates5` (`05/P.M77587
+154–179`, [reading](../Edition/P/Arithmetic/M/MonicNormalizationByRationalShear.lean#L159-L184)) is proved from bijectivity alone; there is no extra analytic hypothesis to track.
+
+**Route 1, specializing a second point (`05/P.M54614`, lemma proved).** The key specialization lemma is proved in the module: if $(x',y')$ in the fraction field $E$ lies on the fiber $f(x',y')=\iota
+f$ but $(x',y')\ne(\iota(CX),\iota X)$, then $\neg\mathrm{Injective}(\mathrm{ev}\,f)$ ([The](../Edition/P/Arithmetic/B/BoundedFamiliesAndRationalCollisions.lean#L107-L184), `05/P.M54614 101–178`).
+Write $x'=\iota p/\iota r$, $y'=\iota q/\iota r$ with a common denominator $r\ne0$ (`05/P.M54614 90–99`; a nonzero polynomial has a rational nonroot, proved at `05/P.M54614 79–88`). If both
+$r(p-CX\cdot r)=0$ and $r(q-X\cdot r)=0$ then cancelling $\iota r\ne0$ gives $(x',y')=(\iota(CX),\iota X)$, contrary to hypothesis; so one is nonzero, and a rational $(a,b)$ avoids the roots of both
+$r$ and that difference (`05/P.M54614 105–131`). Localize at the powers of $r$: in $L=\mathrm{Localization}(\mathrm{powers}\,r)$ put $X'=p/r$, $Y'=q/r$; the lift $\psi:L\to E$ is injective (both maps
+are injective on the original ring), and evaluation $\sigma:L\to\mathbb Q$ at $(a,b)$ is legal because every power of $r$ maps to a unit ($r(a,b)\ne0$); then $\psi X'=x'$, $\psi Y'=y'$, $\sigma
+X'=p(a,b)/r(a,b)$, $\sigma Y'=q(a,b)/r(a,b)$, and the fiber equation transports to $L$ by injectivity of $\psi$ (`05/P.M54614 132–162`). Hence $f(\sigma X',\sigma Y')=f(a,b)$, i.e.
+$\mathrm{ev}\,f(\sigma X',\sigma Y')=\mathrm{ev}\,f(a,b)$, while $(\sigma X',\sigma Y')\ne(a,b)$ because the chosen difference does not vanish at $(a,b)$; that is exactly non-injectivity (`05/P.M54614
+163–178`). Nothing here is hypothesized beyond the distinct second point.
+
+**Route 1, producing the second point (theorem proved from six inputs).** `bounded_family_reduction2` proves `BoundedFamilyReduction`, which by definition (`05/P.M89084 155–158`,
+[reading](../Edition/P/Arithmetic/R/RationalPolynomialBijectionReductions.lean#L160-L163)) is the implication `GenericFiberDerivation → SeparatingWronskianCoefficientsExist →
+AlgebraicResidueAtInfinity → IntersectionRankAtInfinity → DerivationTaylorHomExists → SecondPointFromIntersectionRank → NoninjectivityOfBoundedFamily`. Those six arrows are inputs (`05/P.M54614
+183–184`); the module proves the arrow between them. Write $f.\mathrm{natDegree}=n+1$ (so $n+1$ is the degree in $y$). The derivation input supplies $D$ on $E$ with $D(\iota(CX))=1$ and $Dz=0\iff
+z\in\mathbb Q\langle\iota f\rangle$ — the constant field is exactly the function field $\mathbb Q(f)$ (`05/P.M54614 188–191`, after a proved module-change lemma at `05/P.M54614 51–55`). Reindex the
+bounded family to $\varphi':\mathrm{Fin}(n+1)$, linearly independent over $\mathbb Q\langle\iota f\rangle$ and containing $CX$ at some index $i_0$ (`05/P.M54614 185`, `192–194`). The
+separating-coefficients input gives $c_i\in E$ with $\sum_i c_iD^{[j]}(\iota\varphi'_i)=0$ for all $j<n$ and $\sum_i c_iD^{[n]}(\iota\varphi'_i)\ne0$, plus the specialization property used below
+(`05/P.M54614 195`; type at `05/P.M89084 128–131`). The Taylor input gives $\tau:E\to E[[T]]$ with $\mathrm{coeff}_j(\tau z)=D^{[j]}z/j!$; from $D(\iota(CX))=1$ and $D(\iota f)=0$ one gets
+$\tau(\iota(CX))=C(\iota(CX))+T$ and $\tau(\iota f)=C(\iota f)$, both proved in-module (`05/P.M54614 57–77`, `196–201`). Set $F=f_E-C(C(\iota f))$ and $\Phi=\sum_iC(Cc_i)\varphi'_{i,E}$ in $E[X][X]$;
+$F$ is monic of degree $n+1$ because $f$ is monic (`05/P.M54614 205–215`), and evaluating along $(C(\iota(CX))+T,\tau(\iota X))$ kills $F$ (`05/P.M54614 216–218`). The $j$-th Taylor coefficient of $\Phi$ along
+that branch is $(\sum_i c_iD^{[j]}(\iota\varphi'_i))/j!$, so the order is exactly $n$: vanishing for $j<n$ and nonvanishing at $j=n$ after dividing by $n!\ne0$ (`05/P.M54614 227–237`). Also $(\partial
+F)(\iota(CX),\iota X)\ne0$: otherwise $\partial f=0$ in the fraction field, contradicting $\deg f=n+1\ge1$ (`05/P.M54614 219–226`). The valuation-vs-rank input is not proved here; it is consumed as
+follows. For every valuation $O$ with $x_0\notin O$ and a zero of $F$ at $(x_0,\rho)$, the residue input supplies $\gamma_i$ algebraic over $\mathbb Q\langle\iota f\rangle$ with
+$O(\varphi'_i/x_0-\gamma_i)<1$; $\gamma\ne0$ because at $i_0$, $\varphi'_{i_0}=CX$ forces $\gamma_{i_0}$ to approximate $1$ (`05/P.M54614 248–258`). The separating input then gives $z=\sum
+c_i\gamma_i\ne0$ algebraic over $E$, so $z,z^{-1}\in O$ by the in-module lemma that algebraic elements lie in any valuation ring containing $E$ (`05/P.M54614 39–49`), whence $O(z)=1$ exactly, while
+the remainder has valuation $<1$; the ultrametric equality gives $O(\Phi(x_0,\rho)/x_0)=1$ (`05/P.M54614 259–278`, strict $<$ is essential). The rank input converts this to
+$\mathrm{finrank}_E(E[X][X]/(F,\Phi))=n+1$ (order $n$ versus dimension $n+1$ is the whole point) (`05/P.M54614 279–280`; types `05/P.M89084 140–153`). Finally the second-point input produces
+$(x',y')\ne(\iota(CX),\iota X)$ with $F(x',y')=0$, i.e. $f(x',y')=\iota f$, and the proved specialization lemma finishes (`05/P.M54614 281–285`).
+
+**Route 2, the cube twist (`05/P.M54773`, theorem proved from three inputs).** Here `nonbijectivity_reduction` proves `CubeTwistObstructionReduction`, defined at `05/P.M89084` as
+`InfiniteRootlessSpecializations → CurveImageTrichotomy → CubicSubstitutionRigidity → CubeTwistFinitenessToNonbijectivity`; the last unfolding assumes a bijection $f$, $a\ne b$, $H\ne0$, and the
+finiteness hypothesis that for every $c\ne0$ only finitely many rational $z$ off $H=0$ satisfy $cs^3(f(z)-b)=f(z)-a$ for some $s$ (`05/P.M54773 90–91`; type `05/P.M89084 220–229`,
+[reading](../Edition/P/Arithmetic/R/RationalPolynomialBijectionReductions.lean#L225-L234)). Two supporting lemmas are proved in-module: a nonzero $G$ has infinitely many rational nonzeros, and if the
+image of $\{G=0\}$ under injective $f$ is cofinite then $G$'s infinite nonzero locus maps injectively into the finite complement of that image, a contradiction (`05/P.M54773 45–62`). Factor $H$ into irreducibles $S$; let $T$ be the
+factors with *infinite* image under $f$. For $G\in T$ the trichotomy input eliminates the finite-image case (assumption) and the cofinite-image case (by the lemma just named), leaving a monic
+irreducible $R_G$ of degree $\ge2$ such that only finitely many points of $G=0$ have $R_G((f(z)-a)/(f(z)-b),\theta)\ne0$ for all $\theta$ (`05/P.M54773 93–105`). Choose the prime $c$ as follows. For
+fixed $G\in T$, at most one prime $p$ can satisfy $R_G{}_{c\mapsto pX^3}(q)=0$ for some $q$: if $p$ and $p'$ both did, the rigidity input gives $r\in\mathbb Q$ with $p=p'r^3$, and then $p=p'$ by the
+in-module padic-valuation lemma — applying $\mathrm{padicValRat}_p$ gives $1=3\,\mathrm{val}_p(r)$ if $p\ne p'$, impossible (`05/P.M54773 73–85`, used at `113–116`). The set of bad primes is therefore
+finite (subsingleton per $G$, finite union over $T$), while primes are infinite, so some prime $p$ avoids all roots after $X\mapsto pX^3$ (`05/P.M54773 106–120`). Put $c=p\in\mathbb Q$, $c\ne0$, and
+$R'=\prod_{G\in T}(R_G)_{cX^3}$, monic as a product of monics, with $R'(q)\ne0$ for every univariate $q$ (`05/P.M54773 121–130`). The rootless-specialization input (hypothesized, not proved here) says
+$A=\{s:\forall\theta,R'(s,\theta)\ne0\}\setminus\{s:cs^3=1\}$ is infinite: the first set is infinite by input and the second is a subsingleton by oddness of the cube map (`05/P.M54773 131–135`). For
+$s\in A$ set $t(s)=(a-bcs^3)/(1-cs^3)$, well-defined since $cs^3\ne1$, let $\Phi(s)$ be its unique preimage under the supposed bijection, so $f(\Phi(s))=t(s)$; $t$ and $\Phi$ are injective on $A$
+(from $t(s)=t(s')$, $(a-b)(cs^3-cs'^3)=0$ and $a\ne b$, then cube injectivity), and $cs^3(f(\Phi(s))-b)=f(\Phi(s))-a$ with ratio $(f(\Phi(s))-a)/(f(\Phi(s))-b)=cs^3$ (`05/P.M54773 136–164`). The
+finiteness hypothesis says only finitely many such $\Phi(s)$ lie off $H=0$ (their $f$-values are in the finite exceptional image), so some irreducible factor $G\in S$ contains $\Phi(s)$ for infinitely
+many $s\in A$ (`05/P.M54773 165–180`; factorization of a zero of $H$ is proved at `05/P.M54773 64–71`). If $G\in T$, those $s$ satisfy $R_G(cs^3,\theta)\ne0$ by construction of $A$, and the scaling
+identity `((R G).map (ResidueVector c)).evalEval s θ = (R G).evalEval (c*s^3) θ` contradicts the finiteness attached to $R_G$ (`05/P.M54773 182–190`, identity proved at `05/P.M54773 15–37`). If $G\notin T$ then $f(G=0)$ is finite by
+definition of $T$, but $t$ is injective on the infinite $s$-set and $f(\Phi(s))=t(s)$, impossible (`05/P.M54773 191–195`). That is the full route: the trichotomy, rigidity, rootless-specialization,
+and cube-twist-finiteness statements are the inputs; the prime choice, the infinite $s$-family, and the factor dichotomy are proved in `05/P.M54773`.
 
 ### Eliminating the first coordinate
 
@@ -373,6 +574,60 @@ Every odd $n>24+2A$ gives an injection. The preceding theorem then implies that 
 `05/P.M15143 67–71` and `05/P.M15143 184–203` show why large exponents force the primitive coordinates of a collision to have absolute value at most one.
 `05/P.M15143 295–331` and `05/P.M15143 340–360` finish the integer and rational reductions.
 The [explicit theorem](../EntryPoints/project-03/FueterPolyaExplicit.lean#L16-L24) gives the same kind of injection for odd $n$ at least six iterations of $x\mapsto2^x$ starting at $421$.
+
+### From the subspace constant to $|z|\le1$, then to rational injectivity
+
+Let $U$ be the subspace constant assembled in `05/P.M86231`: the theorem `explicit_kappa40_bound` gives the uniform zero-sum radical bound for $U=\kappa_{40}(\ldots)$ (`05/P.M86231 156–158`,
+[bound](../Edition/P/Roth/C/ComputableSubspaceTheoremAssembly.lean#L204-L209); this Edition module records both `project-03` and `project-05`, so it is the correct `project-05` reading for
+`05/P.M86231`). Put $S=U(2,1,0)+U(3,1,0)$: in `05/P.M48583`, `importedSumOfTwoBounds A = A 2 1 0 + A 3 1 0` by `rfl`, the scalar is that sum applied to $U$, and `PrimitiveSumRadicalBound` for the
+scalar follows from `primitive_radical_bound_of_uniform_zero_sum` in `05/P.M32975` ([assembly](../Edition/P/Arithmetic/R/RationalPairingRadicalInputs.lean#L36-L47), `05/P.M48583 31–42`). From here on
+$A$ in `05/P.M15143` is this scalar $S$, and the hypothesis is $24+2A<n$ with $n$ odd — strict inequality, used at exactly one arithmetic step below.
+
+`05/P.M32975` first specializes the uniform estimate. Given `UniformZeroSumRadicalBound A` (the $U$ input above), $2\le n$, $x:\mathrm{Fin}(n+1)\to\mathbb Z$ with $\sum x_i=0$, no nonempty proper
+subsum vanishing, and $\gcd x=1$, it proves $|x_i|\le\exp(A\,n\,1\,0)\cdot(\prod_{p\mid\prod x_j}p)^{\binom n2+1}$ over $\mathbb R$
+([entry](../Edition/P/Arithmetic/P/PrimitiveZeroSumRadicalEstimates.lean#L23-L39), `05/P.M32975 18–34`); the underlying radical estimate is applied as an input (`w658676` there), while the conversion
+of the radical to the displayed prime product is proved. Two elementary lemmas are proved in the same module: $1\le\prod_{p\mid m}p$ (each factor prime, product positive) at `05/P.M32975 12–16`, and
+$B\rho^k\le C\rho^4$ from $B\le C$, $0\le B$, $1\le\rho$, $k\le4$ at `05/P.M32975 36–38`. The combining theorem then covers both arities at once: tuples are indexed by $\mathrm{Fin}\,r$ with $r=3$ or
+$r=4$ as the *length*, applying the entry lemma at $n=r-1\in\{2,3\}$ (so $\mathrm{Fin}(n+1)=\mathrm{Fin}\,r$), $\exp(U(2,1,0))$ and $\exp(U(3,1,0))$ are both $\le\exp S$ because the other summand is a
+nonnegative natural cast to $\mathbb R$, and the radical exponents are $\binom22+1=2$ and $\binom32+1=4$, both $\le4$ against $\rho\ge1$
+([combining](../Edition/P/Arithmetic/P/PrimitiveZeroSumRadicalEstimates.lean#L45-L56), `05/P.M32975 40–51`). The common conclusion is the usable form $|x_i|\le\exp(S)\cdot\mathrm{rad}(\prod x_j)^4$
+for primitive zero-sum tuples of length $3$ or $4$ with no vanishing proper subsum. That is `PrimitiveSumRadicalBound S`.
+
+Now `05/P.M15143` turns that bound into smallness. Its central theorem assumes $hT$ is that bound for the scalar $A$, $24+2A<n$ (strict), $r=3$ or $r=4$, $s_i\mid3$, $s_i\ne0$, $z_i\ne0$, $\sum_i
+s_iz_i^n=0$, no nonempty proper subsum of the terms $s_iz_i^n$ vanishing, and no prime dividing every $z_i$; it concludes $|z_i|\le1$ for all $i$
+([statement](../Edition/P/Arithmetic/I/InjectivityFromRadicalBounds.lean#L72-L76), `05/P.M15143 67–71`). Primitivity first gives $\gcd_i(z_i^n)=1$: otherwise a prime divisor of the gcd divides every
+$z_i^n$, hence every $z_i$ (`05/P.M15143 74–89`). Let $g=\gcd_i(s_iz_i^n)$. Since each $s_i\mid3$ and $\gcd_i(z_i^n)=1$, $g\mid\gcd_i(3z_i^n)=3$; also $g\ne0$ (terms are nonzero) and $g\ge0$ by
+normalization, so $0<g\le3$ (`05/P.M15143 90–107`). Dividing by $g$ gives a primitive tuple $x_i=s_iz_i^n/g$ still summing to zero, still with no vanishing proper subsum, and with $\gcd x=1$
+(`05/P.M15143 108–128`).
+
+Suppose some $|z_i|>1$; at a maximal coordinate write $M=|z_{i_0}|$ as a real, so $M\ge2$ (`05/P.M15143 129–139`). The radical bound applied to $x$ at $i_0$ controls $|x_{i_0}|$. Its radical is at
+most $3M^4$, not just at most $\prod|z_j|$: a prime dividing $\prod x_j$ divides some $s_jz_j^n$, so it divides $s_j$ (hence $3$) or $z_j$, whence the prime factors of $\prod x_j$ are among those of
+$3\prod z_j$; that product of distinct primes divides $|3\prod z_j|\le3M^r\le3M^4$ since $M\ge1$ and $r\le4$ (`05/P.M15143 140–170`). Also $M^n\le3|x_{i_0}|$: from $s_{i_0}z_{i_0}^n=gx_{i_0}$ take
+absolute values, $|s_{i_0}|M^n=g|x_{i_0}|$, with $|s_{i_0}|\ge1$ and $g\le3$ (`05/P.M15143 171–183`). Combining, with $\exp A\le4^A$ (from $e^1\le4$), $M^n\le3\exp(A)(3M^4)^4=243\exp(A)M^{16}\le243\cdot4^AM^{16}$
+(`05/P.M15143 184–194`): the constants are $3\cdot3^4=243$ and $(M^4)^4=M^{16}$, exactly. In the other direction $n>24+2A$ in integers means $n\ge25+2A$, i.e. $n-16\ge9+2A$; with $M\ge2$,
+$2^{9+2A}=512\cdot4^A\le M^{n-16}$, and multiplying by $M^{16}$ gives $512\cdot4^AM^{16}\le M^n$ (`05/P.M15143 195–201`). Since $512>243$ and $4^AM^{16}>0$, this is a contradiction; hence every
+$|z_i|\le1$ (`05/P.M15143 202–203`). The strict hypothesis supplies the factor $512$ in Lean. The same comparison at $n=24+2A$ would give $256>243$. An exponent of $5$ on the radical would instead give the power $M^{20}$, so this comparison would no longer suffice at the stated threshold.
+
+For the collision $a^n+3b^n=c^n+3e^n$ the proper-subsum hypotheses are discharged arithmetically. For three nonzero terms summing to zero, no nonempty proper subsum vanishes (a singleton subsum is a
+term; a two-term subsum is minus the third) (`05/P.M15143 30–45`), and for four terms one additionally needs the three pair sums $y_0+y_1$, $y_0+y_2$, $y_0+y_3$ nonzero (`05/P.M15143 47–65`). The
+primitive collision theorem assumes in addition: $n$ odd, $24+2A<n$, and no prime dividing all of $a,b,c,e$; it concludes $a=c\wedge b=e$ (`05/P.M15143 211–214`). Oddness gives injectivity of
+$t\mapsto t^n$ at the start, settling $a=c$ or $b=e$ immediately (`05/P.M15143 215–224`). Two nondegeneracy facts exclude the remaining coincidences: $a^n+3b^n\ne0$ and $a^n\ne3e^n$, for otherwise the
+proved $3$-adic lemma — $x^n=3y^n$ with $2\le n$ forces $y=0$, by $\mathrm{padicValNat}_3$ modulo $n$ (`05/P.M15143 16–28`) — gives $b=e=0$ or $e=b=0$, forcing $a=c$ anyway (`05/P.M15143 226–239`).
+
+Case split on which of $a,b,c,e$ vanish. If exactly one vanishes, the collision is a three-term relation $s\cdot z^n$ sum zero — e.g. $a=0$ gives $3b^n-c^n-3e^n=0$ with $z=(b,c,e)$, $s=(3,-1,-3)$; the
+other three cases use $s=(1,-1,-3)$, $(1,3,-3)$, $(1,3,-1)$ respectively — and the three-term wrapper (`05/P.M15143 205–209`) gives $|b|,|c|,|e|\le1$ etc. (`05/P.M15143 241–282`). If none vanish it is
+the four-term relation $a^n+3b^n-c^n-3e^n=0$ with $s=(1,3,-1,-3)$; the pair-sum conditions are exactly the two nondegeneracy facts and $a^n\ne c^n$ (from $a\ne c$ and odd injectivity), so the
+four-term lemma applies (`05/P.M15143 283–294`). In all cases $|a|,|b|,|c|,|e|\le1$, and for odd $n$ each satisfies $t^n=t$ (`05/P.M15143 8–14`, by $t\in\{-1,0,1\}$); the equation is then $a+3b=c+3e$
+with all entries in $[-1,1]$, so $a-c=3(e-b)$ forces $a=c$ by `omega`, contradicting the case assumption (`05/P.M15143 295–300`).
+
+Removing primitivity is the integer theorem: extract $G=\gcd(a,b,c,e)$ (`Finset.extract_gcd`), trivial if all four are zero; otherwise $G\ne0$, write $a=Gw_0$ etc., cancel $G^n\ne0$ for a primitive
+collision, note no prime divides all $w_i$ (it would divide $\gcd w=1$), apply the primitive theorem, and multiply back by $G$ (`05/P.M15143 302–331`). Rational injectivity is then denominator
+clearing: fix $D=u.\mathrm{den}\cdot v.\mathrm{den}\cdot u'.\mathrm{den}\cdot v'.\mathrm{den}\ne0$ in $\mathbb Z$; each denominator divides $D$, so $uD$, $vD$, $u'D$, $v'D$ are integers a, b, c, e
+(proved lemma `05/P.M15143 333–338`); the rational collision multiplied by $D^n$ is the integer collision $a^n+3b^n=c^n+3e^n$ (`linear_combination (D:ℚ)^n*h`), the integer theorem gives $a=c$, $b=e$,
+and cancelling $D\ne0$ in $\mathbb Q$ gives $(u,v)=(u',v')$ (`05/P.M15143 340–360`, [reading](../Edition/P/Arithmetic/I/InjectivityFromRadicalBounds.lean#L345-L365)). So $x^n+3y^n$ is injective on
+$\mathbb Q^2$ for every odd $n>24+2S$. The separate argument above rules out a bijection by finding a missed rational.
+
+`05/P.M15143` uses `PrimitiveSumRadicalBound` and proves the $3$-adic lemma, both subsum lemmas, denominator clearing and the collision cases. The preceding step in `05/P.M32975` combines the three-term and four-term estimates (the tuples have length $n+1$ for $n=2,3$). It uses the uniform bound from `05/P.M86231` together with `radical_estimate_of_explicit_constant`, `dependent_int_input` and `primitive_pair_input`.
 
 The [recursive constant comparison](../EntryPoints/project-05/FueterPolyaConjectureB.lean#L178-L188) illustrates the work needed to transport these bounds into the public definitions.
 For the final collision on the quadrant, use the [inventory reader](../CONTRIBUTING.md#trace-the-mathematics) with the indicated archive present.

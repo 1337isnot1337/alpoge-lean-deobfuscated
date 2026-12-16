@@ -21,7 +21,7 @@ variable {A : ArithmeticModel} {ι κ μ ν : Type} [Fintype ι] [Fintype κ] [F
 theorem Elimination2.reindex3 {S : A.M.Sub ι} {T : A.M.Sub κ} {a : ι → ℝ} {b : κ → ℝ} {X y} (h : A.Elimination2 ι S a 0 X y)
     (e : ι ≃ κ) (hT : ArithmeticModel.reindexSub e S = T) (hb : ∀ i, b (e i) = a i) : A.Elimination2 κ T b 0 X y := by
   have hab : (fun k => a (e.symm k)) = b := funext fun k => by rw [← hb, e.apply_symm_apply]
-  have h' := h.perm_matrix e
+  have h' := h.reindex e
   rwa [hT, hab] at h'
 
 theorem mapDefect_le_blockSum (S : A.M.Sub (ι ⊕ κ)) (T : A.M.Sub μ) (T' : A.M.Sub ν) :

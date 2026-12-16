@@ -74,7 +74,7 @@ private theorem mul_permMatrix_eq_submatrix {R μ : Type} [CommRing R] (t : Matr
   rw [Matrix.mul_apply, Finset.sum_eq_single (e i) (fun k _ hk => by simp [equivMatrix, hk.symm]) (by simp)]
   simp [equivMatrix]
 
-private theorem dim_perm_matrix (e : ι ≃ κ) (S : A.M.Sub ι) : FiniteRankModel.relativeDimension (reindexSub e S) = FiniteRankModel.relativeDimension S := by
+private theorem dim_reindexSub (e : ι ≃ κ) (S : A.M.Sub ι) : FiniteRankModel.relativeDimension (reindexSub e S) = FiniteRankModel.relativeDimension S := by
   have le : ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (e : ι ≃ κ) (S : A.M.Sub ι),
       FiniteRankModel.relativeDimension (reindexSub e S) ≤ FiniteRankModel.relativeDimension S := fun e S => by
     rw [FiniteRankModel.dim_eq_map_add_ker (equivMatrix ℚ e) S]
@@ -89,7 +89,7 @@ private theorem dim_perm_matrix (e : ι ≃ κ) (S : A.M.Sub ι) : FiniteRankMod
     rw [reindexSub, reindexSub, SplitMatrixActions.map_map2, one, SplitMatrixActions.map_one2]
   simpa only [back] using le e.symm (reindexSub e S)
 
-theorem Elimination2.perm_matrix (h : A.Elimination2 ι S a c X y) (e : ι ≃ κ) :
+theorem Elimination2.reindex (h : A.Elimination2 ι S a c X y) (e : ι ≃ κ) :
     A.Elimination2 κ (reindexSub e S) (fun k => a (e.symm k)) (fun k => c (e.symm k)) X y := by
   induction h generalizing κ with
   | nil ι S a c =>
@@ -105,7 +105,7 @@ theorem Elimination2.perm_matrix (h : A.Elimination2 ι S a c X y) (e : ι ≃ �
       tsum_congr fun ℓ => congrArg _ (extendedLocalDefect_reindex ℓ e (Equiv.refl ι') (eliminationMatrix p v) S)
     have := Elimination2.step (p.trans e) v (ArithmeticModel.reindexSub e S) (fun k => a (e.symm k)) (fun k => c (e.symm k)) X y
       (by simpa using hWitness) (by simpa [hIntegerMatrixImageEq] using h)
-    simpa [hIntegerMatrixImageEq, hDefectEq, dim_perm_matrix] using this
+    simpa [hIntegerMatrixImageEq, hDefectEq, dim_reindexSub] using this
 
 theorem Elimination2.shift (h : A.Elimination2 ι S a c X y) (α : ℝ) :
     A.Elimination2 ι S (fun j => a j + α) c X (y + α * FiniteRankModel.relativeDimension S) := by

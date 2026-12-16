@@ -178,6 +178,82 @@ The key is eventual periodicity. A late missed value $m$ would force misses at
 $m+jD$ for every natural $j$ and some positive $D$. This produces linearly many
 misses, contradicting the two sublinear bounds ([`P.M25217 257–303`](../Edition/P/Arithmetic/P/PolynomialSectionPeriodicity.lean#L262-L308)).
 
+### Splitting a sector into unimodular pieces and descending to a rational polynomial
+
+The framework module contributes definitions, not the existence proof. An angular sector is $\{z\mid \exists r\,\theta,\ 0\le r\wedge s\le\theta\wedge\theta\le t\wedge
+z=(r\cos\theta,r\sin\theta)\}$ ([`P.M60960 8–9`](../Edition/P/Arithmetic/A/AngularSectorPackingFramework.lean#L13-L14)), and `sourceDegreeTwo` asks for $f$ of total degree $2$ from bijectivity on its
+integer points ([`P.M60960 11–13`](../Edition/P/Arithmetic/A/AngularSectorPackingFramework.lean#L16-L18)). A piece is integer data $a,b,c,d$, a real $\alpha$, the exact disjunction $ad-bc=1\lor ad-bc=-1$, and $0<\alpha$
+([`P.M60960 15–19`](../Edition/P/Arithmetic/A/AngularSectorPackingFramework.lean#L20-L24)). Its set is the rational preimage of a slope sector under
+$(z_1,z_2)\mapsto(az_1+bz_2,cz_1+dz_2)$ ([`P.M60960 21`](../Edition/P/Arithmetic/A/AngularSectorPackingFramework.lean#L26-L27)), where $\mathrm{slopeSector}\ \alpha=\{z\mid0\le z_2\wedge(z_2:\mathbb R)\le\alpha z_1\}$
+([`P.M50596 15`](../Edition/P/Arithmetic/S/SectorPackingReductionFramework.lean#L20)). A cover is a list $P\ne[]$ with $z\in S\iff\exists p\in P,\ z\in p.\mathrm{set}$
+for rational $z$ ([`P.M60960 23`](../Edition/P/Arithmetic/A/AngularSectorPackingFramework.lean#L29)). `PacksLatticeSet f S` is bijectivity of `val f` from integer points of $S$ onto natural casts in $\mathbb Q$
+([`P.M60960 25–26`](../Edition/P/Arithmetic/A/AngularSectorPackingFramework.lean#L31-L32)), and `SourceSectorDecomposition` is the cover assertion for every $s<t$
+([`P.M60960 28`](../Edition/P/Arithmetic/A/AngularSectorPackingFramework.lean#L34)). The reduction predicates package the later inputs as hypotheses:
+`SectorUnionPackingSparsity` from a cover, packing, and $3\le f.\mathrm{totalDegree}$, reduced from seven inputs including `DegenerateFormsSparse` and `SparseMissesNatural`
+([`P.M60960 30–33`](../Edition/P/Arithmetic/A/AngularSectorPackingFramework.lean#L36-L41)); eventual sections from a cover, packing, and power-saving count
+([`P.M60960 35–37`](../Edition/P/Arithmetic/A/AngularSectorPackingFramework.lean#L43-L46)); and `AngularSectorDegreeReduction` as
+$\mathrm{SourceSectorDecomposition}\to\mathrm{SectorUnionPackingDegree}\to\mathrm{sourceDegreeTwo}$ ([`P.M60960 43–45`](../Edition/P/Arithmetic/A/AngularSectorPackingFramework.lean#L53-L56)).
+
+The decomposition itself is proved in `P.M54497`:
+
+1. **Splitting and finite unions.** If $s\le m$ and $m\le t$ (both $\le$), then $\mathrm{sourceSector}\ s\ t=\mathrm{sourceSector}\ s\ m\cup\mathrm{sourceSector}\ m\ t$
+   ([`P.M54497 9–19`](../Edition/P/Arithmetic/R/RationalSectorDecomposition.lean#L14-L24)). Covers of $A$ and $B$ give a cover of $A\cup B$ by the appended list $P\mathbin{+\mkern-8mu+}Q$, nonempty already from $P\ne[]$
+   ([`P.M54497 21–33`](../Edition/P/Arithmetic/R/RationalSectorDecomposition.lean#L26-L38)).
+2. **Cross-product test.** For $0<b-a$ and $b-a<\pi$ (both strict), $(z_1,z_2)$ is in the sector iff
+ $0\le\cos a\,z_2-\sin a\,z_1$ and $0\le z_1\sin b-z_2\cos b$ ([`P.M54497 35–85`](../Edition/P/Arithmetic/R/RationalSectorDecomposition.lean#L40-L90)).
+ Forward, the two expressions are $r\sin(\theta-a)$ and $r\sin(b-\theta)$ with $r\ge0$.
+3. **A primitive ray between two directions.** If $|u_1|,|u_2|,|v_1|,|v_2|\le1$ and $0<u_1v_2-u_2v_1$ (strict), there are integers $w_1,w_2,x,y$ with $xw_1+yw_2=1$, $0<u_1w_2-u_2w_1$, and $0<w_1v_2-w_2v_1$ (both strict)
+   ([`P.M54497 116–157`](../Edition/P/Arithmetic/R/RationalSectorDecomposition.lean#L121-L162)). The proof takes $N>4/(u_1v_2-u_2v_1)$, floors $N(u+v)$ coordinatewise (error $\le1$ in
+ absolute value), gets both determinants $>0$ since the error is at most $2<N(u_1v_2-u_2v_1)$, then divides the floored pair by its positive gcd; Bézout is `Int.gcd_eq_gcd_ab`.
+4. **One piece from a primitive ray.** Given $xw_1+yw_2=1$, $\sigma=1\lor\sigma=-1$, and the strict witness $0<\sigma(w_1v_2-w_2v_1)$, some piece $p$ satisfies, for rational $z$, $z\in p.\mathrm{set}$ iff both
+ $0\le\sigma(w_1z_2-w_2z_1)$ and $0\le\sigma(z_1v_2-z_2v_1)$ ([`P.M54497 87–114`](../Edition/P/Arithmetic/R/RationalSectorDecomposition.lean#L92-L119)).
+ It chooses $m\in\mathbb N$ above $-((xv_1+yv_2)/(\sigma(w_1v_2-w_2v_1)))$, so the denominator $(x-m\sigma w_2)v_1+(y+m\sigma w_1)v_2$ is $>0$; the piece has
+ $(a,b,c,d)=(x-m\sigma w_2,\ y+m\sigma w_1,\ -\sigma w_2,\ \sigma w_1)$, determinant exactly $\sigma$ by `linear_combination σ * hb`, and
+ $\alpha$ the displayed positive ratio (`div_pos`) ([`P.M54497 92–103`](../Edition/P/Arithmetic/R/RationalSectorDecomposition.lean#L97-L108)).
+ Clearing that denominator (`le_div_iff₀ hA`) turns the slope-sector inequalities into the two cross inequalities (`linarith` both ways from the key identity)
+   ([`P.M54497 104–114`](../Edition/P/Arithmetic/R/RationalSectorDecomposition.lean#L109-L119)).
+5. **Width at most one, then arbitrary width.** Assume $0<t-s$ (strict) and $t-s\le1$ ($\le$). Then $t-s<\pi$ (from `pi_gt_three`), the boundary determinant is $\sin(t-s)>0$, and step 3
+ applied to $(\cos s,\sin s)$, $(\cos t,\sin t)$ feeds step 4 twice: once with $\sigma=1$ toward the upper edge and once with $\sigma=-1$ toward the lower edge, giving the two-element nonempty list $[p_1,p_2]$
+   ([`P.M54497 159–171`](../Edition/P/Arithmetic/R/RationalSectorDecomposition.lean#L164-L176)). Membership is checked by cases on $0\le w_1z_2-w_2z_1$ ($\le$), using the two ring identities relating the cross products
+   ([`P.M54497 177–198`](../Edition/P/Arithmetic/R/RationalSectorDecomposition.lean#L182-L203)). Induction on $n$ extends this to $t-s\le n+1$, splitting at $s+1$ in the successor case
+   ([`P.M54497 200–211`](../Edition/P/Arithmetic/R/RationalSectorDecomposition.lean#L205-L216)). Finally `cut2` proves `SourceSectorDecomposition`: from $s<t$ take $n\ge t-s$ (`exists_nat_ge`) and apply the induction
+   ([`P.M54497 216–219`](../Edition/P/Arithmetic/R/RationalSectorDecomposition.lean#L221-L224)).
+
+The descent to a rational polynomial is `sector_descent_of_inputs` in `P.M01165`, which proves the reduction implication above, so its two antecedents are hypotheses
+(`hSetConstruction`, `hPolynomialAux`) introduced at the start, not proved there ([`P.M01165 87–134`](../Edition/P/Arithmetic/S/SectorPolynomialDescent.lean#L92-L139)).
+
+1. **Coefficient projection.** `projectCoefficients φ f` replaces each coefficient by $\varphi(\mathrm{coeff})$, summed over the support
+   ([`P.M01165 10–11`](../Edition/P/Arithmetic/S/SectorPolynomialDescent.lean#L15-L16)), and for rational $x$, evaluation commutes:
+ $\mathrm{eval}_x(\mathrm{projectCoefficients}\ \varphi\ f) =\varphi(\mathrm{eval}_{\bar x} f)$
+   ([`P.M01165 13–22`](../Edition/P/Arithmetic/S/SectorPolynomialDescent.lean#L18-L27)). Casting a rational polynomial back up also commutes with evaluation
+   ([`P.M01165 24–28`](../Edition/P/Arithmetic/S/SectorPolynomialDescent.lean#L29-L33)).
+2. **A $\mathbb Q$-linear functional fixing $1$.** The proof sets $S$ to the rational points of the sector, obtains
+ $\langle\varphi,h\varphi\rangle$ from `Module.Projective.exists_dual_eq_one ℚ` at $(1:\mathbb R)\ne0$, so $h\varphi$ is used as $\varphi(1)=1$, and puts
+ $F=\mathrm{projectCoefficients}\ \varphi\ f$ ([`P.M01165 87–95`](../Edition/P/Arithmetic/S/SectorPolynomialDescent.lean#L92-L100)). For an integer point $z$ in the real sector, `hf.mapsTo` gives $n\in\mathbb N$ with
+ $f(z)=n$; rewriting with $\varphi(n)=n$ (via `map_nsmul` and $h\varphi$) yields $(\mathrm{val}\ F\ z:\mathbb R)=f(z)$ (`hIntPairCondition`)
+   ([`P.M01165 96–107`](../Edition/P/Arithmetic/S/SectorPolynomialDescent.lean#L101-L112)). Thus $F$ takes the same natural outputs as $f$ on the domain, before equality of polynomials is known.
+3. **A grid inside one piece forces $f=\bar F$.** `liftPolynomials p k` is the linear substitution built from the determinant
+ $ad-bc$ and the shear parameter $k$ ([`P.M01165 35–37`](../Edition/P/Arithmetic/S/SectorPolynomialDescent.lean#L40-L42)); evaluating it at natural $(x,y)$ returns the cast of `inverseShearedLatticePoint p k x y`
+   ([`P.M01165 39–43`](../Edition/P/Arithmetic/S/SectorPolynomialDescent.lean#L44-L48)), and the inverse evaluation returns $y$, using `cast_det_mul_det_eq_one` from
+ `P.M76082` ([`P.M01165 45–51`](../Edition/P/Arithmetic/S/SectorPolynomialDescent.lean#L50-L56)). Hence if a real $D$ vanishes at every such lift for all $x,y\in\mathbb N$, then
+ $D=0$: with $E=\mathrm{aeval}(\mathrm{liftPolynomials}\ p\ k)\ D$ and $d=E.\mathrm{totalDegree}$, `E` vanishes on the product grid $(\mathrm{range}\ (d+1))^{\mathrm{image}}$ in each
+ coordinate (cardinality $d+1>\mathrm{degreeOf}$), so $E=0$, and the inverse evaluation gives $D=0$ at an arbitrary real point
+   ([`P.M01165 53–82`](../Edition/P/Arithmetic/S/SectorPolynomialDescent.lean#L58-L87)). In the application the cover supplies a piece $p\in P$, and
+ $k\ge1/p.\alpha$ (`exists_nat_ge`) is converted by `div_le_iff₀ p.pos` to $1\le(k:\mathbb R)\,p.\alpha$ ($\le$) ([`P.M01165 103–106`](../Edition/P/Arithmetic/S/SectorPolynomialDescent.lean#L108-L111)).
+ The imported grid lemma then puts every lift of a natural pair inside that piece, hence in $S$; subtracting $\bar F$ and applying step 2 gives
+ $f=\mathrm{map}\ (\mathrm{algebraMap}\ \mathbb Q\ \mathbb R)\ F$ ([`P.M01165 108–118`](../Edition/P/Arithmetic/S/SectorPolynomialDescent.lean#L113-L123)).
+4. **Transport of packing and degree.** From `hIntPairCondition`, the maps-to, injectivity, and surjectivity parts of `hf` transfer to `PacksLatticeSet F S` (injectivity uses `hf.injOn` after rewriting both values by
+ step 2), and `(map (algebraMap ℚ ℝ) F).totalDegree = F.totalDegree` by support injectivity; applying the hypothesized `hPolynomialAux F S hS hFOnS` closes the goal
+   ([`P.M01165 114–134`](../Edition/P/Arithmetic/S/SectorPolynomialDescent.lean#L119-L139)).
+
+Compare the wedge analogue in `P.M20608`, where no unimodular pieces are needed. After the same functional $\varphi$ with $\varphi(1)=1$ and the private duplicate of
+coefficient projection ([`P.M20608 10–22`](../Edition/P/Arithmetic/R/RealSectorPackingByRationalProjection.lean#L15-L27)), `hEvalCast` gives equality on natural pairs with $(b:\mathbb R)\le\alpha a$ ([`P.M20608 58–68`](../Edition/P/Arithmetic/R/RealSectorPackingByRationalProjection.lean#L63-L73)).
+Equality of polynomials is forced on the shifted rectangle $\{N,\dots,N+d\}\times\{0,\dots,d\}$ for $D=f-\bar F$, $d=D.\mathrm{totalDegree}$,
+$N=\lceil d/\alpha\rceil_+$ ([`P.M20608 69–77`](../Edition/P/Arithmetic/R/RealSectorPackingByRationalProjection.lean#L74-L82)): $j\le d\le\alpha N\le\alpha(N+i)$ puts every grid point in the wedge
+([`P.M20608 97–107`](../Edition/P/Arithmetic/R/RealSectorPackingByRationalProjection.lean#L102-L112)).
+The integer-point characterization then transfers packing to the slope sector, and the two hypothesized rational inputs `hD`, `hA` are applied in order
+([`P.M20608 113–143`](../Edition/P/Arithmetic/R/RealSectorPackingByRationalProjection.lean#L118-L148)).
+
 ### Where the period and the contradiction come from
 
 Call $n$ covered when some section in the finite list gives an integral
@@ -224,6 +300,89 @@ two-dimensional grid has a point outside any such list
 ([`P.M83910 10–17`](../Edition/P/Arithmetic/P/PackingDegreeOnUnimodularSectorUnions.lean#L15-L22) and [`P.M83910 125–149`](../Edition/P/Arithmetic/P/PackingDegreeOnUnimodularSectorUnions.lean#L130-L154)). The same proof uses a lower
 degree bound from injectivity to conclude degree exactly two.
 
+### How sparsity transfers to pieces and a grid point forces degree two
+
+`packing_sparsity_on_sector_union` proves the seven-input implication `SectorUnionSparsityReduction` ([`P.M60960 30–33`](../Edition/P/Arithmetic/A/AngularSectorPackingFramework.lean#L36-L41)):
+its named inputs (`PowerSavingClosure`, `CoordinateChangeTransport`, `RationalSectorDichotomy`, `IrrationalSlopeDichotomy`, `LineFamilyNotInjective`, `DegenerateFormsSparse`, `SparseMissesNatural`)
+are hypotheses in `P.M76082`, discharged only at assembly in `P.M06320` below.
+
+1. **The unimodular substitution.** `linearSubstitutionImages a b c d` is the pair $(aX_0+bX_1,\ cX_0+dX_1)$, with evaluation simp lemmas for both components
+   ([`P.M76082 9–18`](../Edition/P/Arithmetic/U/UnimodularSectorSparsityTransfer.lean#L14-L23)). For a piece, $(ad-bc)^2=1$ by cases on $ad-bc=1\lor ad-bc=-1$, and the same holds
+after casting to any commutative ring (`cast_det_mul_det_eq_one`) ([`P.M76082 61–68`](../Edition/P/Arithmetic/U/UnimodularSectorSparsityTransfer.lean#L66-L73)). The inverse lattice map is
+$\Delta(dw_1-bw_2),\Delta(aw_2-cw_1)$ for $\Delta=ad-bc$ ([`P.M76082 70–71`](../Edition/P/Arithmetic/U/UnimodularSectorSparsityTransfer.lean#L75-L76)); the forward matrix sends it back to $w$, and it is injective, by
+`linear_combination wᵢ * det_mul_det_eq_one` ([`P.M76082 73–82`](../Edition/P/Arithmetic/U/UnimodularSectorSparsityTransfer.lean#L78-L87)). If the cast of $w$ is in `slopeSector p.α`, the inverse point is in `p.set`
+   ([`P.M76082 84–91`](../Edition/P/Arithmetic/U/UnimodularSectorSparsityTransfer.lean#L89-L96)). The forward/inverse linear pairs are inverse algebra maps: both composites are
+`AlgHom.id ℚ` by the general linear-composition lemma ([`P.M76082 27–36`](../Edition/P/Arithmetic/U/UnimodularSectorSparsityTransfer.lean#L32-L41),
+[`P.M76082 93–110`](../Edition/P/Arithmetic/U/UnimodularSectorSparsityTransfer.lean#L98-L115)), so `subst p` is the resulting `AlgEquiv`
+   ([`P.M76082 111–112`](../Edition/P/Arithmetic/U/UnimodularSectorSparsityTransfer.lean#L116-L117)). Its point map is the inverse lattice map on rational and integer casts
+   ([`P.M76082 114–123`](../Edition/P/Arithmetic/U/UnimodularSectorSparsityTransfer.lean#L119-L128)), it fixes $0$, it is surjective on lattice points (witness: the forward matrix applied
+to the target), and `p.set` is contained in the image of `slopeSector p.α` ([`P.M76082 131–149`](../Edition/P/Arithmetic/U/UnimodularSectorSparsityTransfer.lean#L136-L154)).
+Degree is preserved exactly: each direction is `aeval` by a pair of total degree $\le1$, so total degree can only decrease, and the inverse composite gives equality (`subst_total_degree`)
+   ([`P.M76082 47–59`](../Edition/P/Arithmetic/U/UnimodularSectorSparsityTransfer.lean#L52-L64), [`P.M76082 125–129`](../Edition/P/Arithmetic/U/UnimodularSectorSparsityTransfer.lean#L130-L134)).
+2. **Sparsity on one slope sector.** Monotonicity in the slope is direct: $0<q$ and $q\le\alpha$ ($\le$) give `slopeSector q ⊆ slopeSector α`
+   ([`P.M76082 151–155`](../Edition/P/Arithmetic/U/UnimodularSectorSparsityTransfer.lean#L156-L160)). `power_saving_on_rational_subsector` assumes injectivity and nonnegativity of `val g`
+on `slopeSector α`, $\neg$`IsCompositeOrQuadraticNorm g`, and $3\le g.\mathrm{totalDegree}$, plus a rational $0<q$ with $(q:\mathbb R)\le\alpha$ ($\le$); it destructures `hR g q hq hd` into four cases
+   ([`P.M76082 157–166`](../Edition/P/Arithmetic/U/UnimodularSectorSparsityTransfer.lean#L162-L171)): the power-saving disjunct is used directly; the linear-ray disjunct contradicts
+injectivity via `hC` restricted along the slope inclusion; the special-form disjunct is `absurd h hnt`; and the quadratic-normal-form disjunct is contradicted by the
+sublattice witness `⟨1, 0, one_pos, fun z hz _ _ => hnn z (hsub hz)⟩` (step $M=1>0$) against its `¬BoundedBelowOnSublattice` component.
+For arbitrary $\alpha>0$, `sparse_on_slope_sector` splits on `Irrational α` ([`P.M76082 168–207`](../Edition/P/Arithmetic/U/UnimodularSectorSparsityTransfer.lean#L173-L212)).
+In the irrational case it applies `hY` at $\alpha^{-1}$ (positive by `inv_pos.2 hα`, irrational by `hirr.inv`) and resolves the right disjunct with `hnt`, unpacking $\kappa>0$, $c>0$, and a power-saving component `hs` on
+`curveNeighborhood 1 α⁻¹ κ c` as used in the union step below ([`P.M76082 173–187`](../Edition/P/Arithmetic/U/UnimodularSectorSparsityTransfer.lean#L178-L192)).
+It chooses a rational $q$ with $(\alpha^{-1}+\kappa)^{-1}<(q:\mathbb R)<\alpha$ (both strict, `exists_rat_btwn`) and a rational $A>c$ (`exists_rat_gt`); from
+$(q:\mathbb R)>(\alpha^{-1}+\kappa)^{-1}$ and $\alpha^{-1}+\kappa>0$ it gets $1<(q:\mathbb R)(\alpha^{-1}+\kappa)$ (strict) by multiplying through and
+`inv_mul_cancel₀`. The closure hypothesis `hL` then unions three power-saving sets: `slopeSector q`, the curve neighborhood, and the strip $\{|z_2|\le A\}$ (the
+`((hL g).2.2 A).2` component), and restricts to `slopeSector α` by `.1`. The covering inclusion is case-checked for $z$ with $0\le z_2$ and $z_2\le\alpha z_1$:
+if $(z_2:\mathbb R)\le c$ ($\le$) use the strip with $|z_2|\le A$; else if $(z_2:\mathbb R)\le qz_1$ ($\le$) use the slope-$q$ sector; else $c<z_2$ and $qz_1<z_2$ (both strict), and the curve-neighborhood bound
+$|z_1-\alpha^{-1}z_2|\le\kappa z_2$ (after `Real.rpow_one`) follows from $\alpha^{-1}z_2\le z_1$ (from $z_2\le\alpha z_1$, $\alpha>0$) and $z_1-(\alpha^{-1}+\kappa)z_2<0$ (from $qz_1<z_2$ and $1<q(\alpha^{-1}+\kappa)$,
+by contradiction with `nlinarith`) ([`P.M76082 188–205`](../Edition/P/Arithmetic/U/UnimodularSectorSparsityTransfer.lean#L193-L210)). In the non-irrational case $\alpha$ is the cast of a rational $q$, and the rational
+subsector lemma applies with $(q:\mathbb R)\le\alpha$ as `le_rfl` (equality) ([`P.M76082 206–207`](../Edition/P/Arithmetic/U/UnimodularSectorSparsityTransfer.lean#L211-L212)).
+3. **Transfer to a piece.** `sparse_on_unimodular_piece` assumes the previous inputs plus `hTransport22`, $\neg$special form, injectivity/nonnegativity on a superset $S$,
+$3\le f.\mathrm{totalDegree}$, a piece $p$, and `p.set ⊆ S` ([`P.M76082 209–225`](../Edition/P/Arithmetic/U/UnimodularSectorSparsityTransfer.lean#L214-L230)).
+It destructures `hTransport22 (subst p) f (slopeSector p.α) (subst_point_zero p)` keeping only `hEval`, `hThin`, and `hSpan` (the other components are discarded with `-`).
+The value identity $\mathrm{val}\ (\mathrm{subst}\ p\ f)\ w =\mathrm{val}\ f\ (\mathrm{inverseLatticeMap}\ p\ w)$ comes from `hEval` and the point-map
+formula; injectivity and nonnegativity for the substituted polynomial on the slope sector are transported through `hp` and `inverse_lattice_map_mem_piece`, and
+$\neg$special form through `hThin`. The conclusion is assembled by restricting the span-transported slope-sector estimate along `piece_subset_subst_sector_image`, with degree $\ge3$ ($\ge$) rewritten by `subst_total_degree`.
+4. **Finite unions.** In `packing_sparsity_on_sector_union` ([`P.M76082 230–253`](../Edition/P/Arithmetic/U/UnimodularSectorSparsityTransfer.lean#L235-L258)),
+the packing hypotheses first give $\neg$`IsCompositeOrQuadraticNorm f`: otherwise `hF f (hT f ht)` misses some $n$ on the whole lattice $\mathbb{Z}^2$, while `hP.surjOn` supplies a point of $S$
+with value $n$. They also give $0\le\mathrm{val}\ f\ z$ on $S$ from `hP.mapsTo` (`Nat.cast_nonneg`) ([`P.M76082 233–240`](../Edition/P/Arithmetic/U/UnimodularSectorSparsityTransfer.lean#L238-L245)).
+An induction on a list $Q$ of pieces proves power saving on $\{z\mid\exists p\in Q,\ z\in p.\mathrm{set}\}$: the nil case restricts a strip estimate,
+and the cons case unions the piece estimate (step 3, at `List.mem_cons_self`) with the induction hypothesis (`List.mem_cons_of_mem`). The cover specification then restricts
+this to $S$ ([`P.M76082 241–253`](../Edition/P/Arithmetic/U/UnimodularSectorSparsityTransfer.lean#L246-L258)).
+
+The degree conclusion on a union is in `P.M83910`. First, the grid-avoidance lemma: assuming the imported `FiniteCurvesMissPoint` hypothesis `hSelect7`, a grid
+$T:\mathbb N\to\mathbb N\to\mathbb Z\times\mathbb Z$, and rational linear forms $r_1,r_2,r_3,r_4$ recovering the grid coordinates $x,y$ exactly, some grid point
+$T\,x\,y$ is hit by no section in a finite list $L$ at any rational parameter ([`P.M83910 10–17`](../Edition/P/Arithmetic/P/PackingDegreeOnUnimodularSectorUnions.lean#L15-L22)).
+The proof applies `hSelect7` to the finitely many composed pairs $(C r_1l_1+C r_2l_2,\ C r_3l_1+C r_4l_2)$; if $l$ hit $T\,x\,y$ at $r$, evaluating the
+compositions and using the recovery identities would hit $(x,y)$, a contradiction ([`P.M83910 18–22`](../Edition/P/Arithmetic/P/PackingDegreeOnUnimodularSectorUnions.lean#L23-L27)).
+The sheared grid used later is `inverseShearedLatticePoint p k x y` $= \mathrm{inverseLatticeMap}\ p\ ((x:\mathbb Z)+ky,\ (y:\mathbb Z))$: the sheared natural
+pair is in `slopeSector α` when $0<\alpha$ and $1\le(k:\mathbb R)\alpha$ ($\le$), hence the transformed point is in `p.set` ([`P.M83910 24–36`](../Edition/P/Arithmetic/P/PackingDegreeOnUnimodularSectorUnions.lean#L29-L41)),
+and its coordinates are recovered by $(a-kc,\ b-kd)$ in the first form and $(c,d)$ in the second (from `e1 - k * e2`) ([`P.M83910 38–49`](../Edition/P/Arithmetic/P/PackingDegreeOnUnimodularSectorUnions.lean#L43-L54)).
+
+5. **The lower bound $2\le\deg f$.** If $f.\mathrm{totalDegree}\le1$ ($\le$) then $\mathrm{val}\ f\ z=c_0+c_1z_1+c_2z_2$ for rationals $c_i$ (only monomials of
+$x$-degree $0$ or $1$ and $y$-degree $0$ or $1$ with sum $\le1$ survive) ([`P.M83910 51–63`](../Edition/P/Arithmetic/P/PackingDegreeOnUnimodularSectorUnions.lean#L56-L68)).
+Some nonzero integer $u$ is orthogonal to $(c_1,c_2)$: if $c_2=0$ take $(0,1)$, else $(c_{2,\mathrm{num}}c_{1,\mathrm{den}},\ -(c_{1,\mathrm{num}}c_{2,\mathrm{den}}))$, nonzero already in the first coordinate
+   ([`P.M83910 65–76`](../Edition/P/Arithmetic/P/PackingDegreeOnUnimodularSectorUnions.lean#L70-L81)). For any integer translation $m$ and $\alpha>0$ there is $W$ with both $W$ and $W+m$
+in `slopeSector α` (take $N\ge2|m_2|/\alpha+|m_1|$, $W=(N,|m_2|)$) ([`P.M83910 78–94`](../Edition/P/Arithmetic/P/PackingDegreeOnUnimodularSectorUnions.lean#L83-L99)).
+Pushing the forward image of $u$ through that translation and pulling back by `inverseLatticeMap p` gives two points of `p.set ⊆ S` differing by $u$, with equal
+$f$-values (their affine difference is $c_1u_1+c_2u_2=0$); injectivity on $S$ then forces $u=0$, contradiction. Hence $2\le f.\mathrm{totalDegree}$ (`two_le_degree_of_packing_on_piece`,
+assuming only packing on $S$ and one piece inside $S$) ([`P.M83910 96–120`](../Edition/P/Arithmetic/P/PackingDegreeOnUnimodularSectorUnions.lean#L101-L125)).
+6. **Degree $\ge3$ is impossible.** `sector_union_packing_degree` proves `SectorUnionDegreeReduction`, i.e. it assumes `FiniteCurvesMissPoint`, the sparsity
+conclusion of step 4, and eventual sections, then a cover and packing ([`P.M83910 125–149`](../Edition/P/Arithmetic/P/PackingDegreeOnUnimodularSectorUnions.lean#L130-L154)).
+It picks a piece $p$ from the nonempty cover, gets $2\le\deg f$ from step 5, and argues by contradiction: `¬ deg = 2` with $2\le\deg$ gives $3\le\deg$ by `omega`.
+Sparsity plus eventual sections give a finite list $L$ and threshold $n_0$; choosing $k$ with $1\le(k:\mathbb R)p.\alpha$ ($\le$) puts the whole sheared grid in $S$.
+Adjoining the constant sections $C((g\,m)_1),C((g\,m)_2)$ for $m<n_0$ (strict $<$, via `Finset.range n₀`), where $g\,m$ is a chosen $S$-point with value $m$ (`hP.surjOn`),
+the grid-avoidance lemma yields a grid point hit by no section in the enlarged `Finset` at any parameter ([`P.M83910 125–141`](../Edition/P/Arithmetic/P/PackingDegreeOnUnimodularSectorUnions.lean#L130-L146)).
+Its value $n$ (`hP.mapsTo`) leads to a contradiction in both cases: if $n<n_0$ (strict), injectivity identifies $g\,n$ with the grid point, so the adjoined constant
+section hits it at $r=0$; if $n_0\le n$ ($\le$), eventual sections hit it at $r=n$, and injectivity identifies the section's point with the grid point
+   ([`P.M83910 142–149`](../Edition/P/Arithmetic/P/PackingDegreeOnUnimodularSectorUnions.lean#L147-L154)). With step 5, the total degree is therefore exactly $2$.
+
+Finally `degreeTwoProof` in `P.M06320` assembles these conditional pieces: after introducing both `packingReductions` structures and building the bundled estimates from `BinaryValues2.packingReductions` (`h.*`; the sector reductions `n` enter in the closing term for the two dichotomy arguments)
+   ([`P.M06320 9–24`](../Edition/P/Arithmetic/S/SectorDegreeTwoAssembly.lean#L14-L29)), the closing term is `sector_descent_of_inputs cut2 (sector_union_packing_degree h.exists_nat_pair_avoiding_curves
+(packing_sparsity_on_sector_union …) (section_coverage_of_counting_bounds …))` ([`P.M06320 25–28`](../Edition/P/Arithmetic/S/SectorDegreeTwoAssembly.lean#L30-L33)).
+In order, the sparsity arguments are the power-saving closure, coordinate-change transport, the rational and irrational dichotomies, the first lattice obstruction
+(`o`, the `LineFamilyNotInjective` component), few values for special forms, and a missed natural; the eventual-sections argument is `section_coverage_of_counting_bounds` proving `SectorUnionSectionsFromCurveBound` from a curve-value square-root count. The
+assembly itself proves `sourceDegreeTwo` from these named inputs; the conditional lemmas above are where the hypotheses are consumed.
+
 ## Where rationality of the slope enters
 
 The wedge result follows a separate route ([`P.M10756 16–29`](../Edition/P/Arithmetic/P/PackingDeductionAssembly.lean#L21-L34),
@@ -248,6 +407,69 @@ c=\frac{\alpha}{2p(p+q\alpha)},\qquad
 $$
 
 The denominator cannot vanish since $2cp^2\ne0$ ([`P.M60291 248–295`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L253-L300)).
+
+### How the rank-one form is packaged, normalized, and split by the sign of $p+q\alpha$
+
+The framework span ([`P.M50596 43–91`](../Edition/P/Arithmetic/S/SectorPackingReductionFramework.lean#L48-L96)) mostly *defines* the reduction package; it does not prove the normal form.
+`PackingDegreeAtMostTwo` is the assertion that a slope-sector packing has $f.\mathrm{totalDegree}\le2$ ([`P.M50596 43`](../Edition/P/Arithmetic/S/SectorPackingReductionFramework.lean#L48)),
+and `QuadraticPackingNormalForm` says that under packing and that degree bound there exist $c,p,q,d,e,g\in\mathbb Q$ with $f=Cc\,(Cp\,X_0+Cq\,X_1)^2+Cd\,X_0+Ce\,X_1+Cg$
+   ([`P.M50596 47–48`](../Edition/P/Arithmetic/S/SectorPackingReductionFramework.lean#L52-L53)): the quadratic part is a constant times the square of the single linear form
+$px+qy$, plus an affine part. The companion inputs are the triangle estimate (`SectorTriangleLatticeEstimate`, requiring $0<\alpha$, $0<p$, and $0<p+q\alpha$, all strict)
+   ([`P.M50596 50–53`](../Edition/P/Arithmetic/S/SectorPackingReductionFramework.lean#L55-L58)) and the low-degree conclusion $f.\mathrm{totalDegree}=2\land\neg\mathrm{Irrational}\ \alpha$
+   ([`P.M50596 55–59`](../Edition/P/Arithmetic/S/SectorPackingReductionFramework.lean#L60-L64)). They are bundled as fields `conjugate`, `sector_triangle_lattice_estimate`, and
+`low_degree_packing_classification` of `PackingReductionLemmas` ([`P.M50596 61–71`](../Edition/P/Arithmetic/S/SectorPackingReductionFramework.lean#L66-L76)), and `PackingReductionLemmas.top` applies the low-degree field as
+`n.low_degree_packing_classification o n.conjugate n.sector_triangle_lattice_estimate`, where `o` is the first lattice-obstruction component
+   ([`P.M50596 73–91`](../Edition/P/Arithmetic/S/SectorPackingReductionFramework.lean#L78-L96)). So in `P.M50596` the normal form is a *field to be supplied*, not a proved theorem.
+
+That field is supplied in `P.M10756`: `packingReductions` fills `conjugate` with the imported theorem `quadratic_packing_normal_form`, `sector_triangle_lattice_estimate`
+with `sector_triangle_lattice_estimate`, and `low_degree_packing_classification` with `low_degree_packing_classification` ([`P.M10756 16–26`](../Edition/P/Arithmetic/P/PackingDeductionAssembly.lean#L21-L31),
+in particular [`P.M10756 23–25`](../Edition/P/Arithmetic/P/PackingDeductionAssembly.lean#L28-L30)). `packingProof` is then `packingReductions.top` applied to the binary-values bundle and the two inputs `J,K`
+   ([`P.M10756 28–29`](../Edition/P/Arithmetic/P/PackingDeductionAssembly.lean#L33-L34)). The normal-form theorem itself is proved outside the three modules traced here; `P.M60291` consumes it as the hypothesis `hconj`.
+
+Inside `low_degree_packing_classification` ([`P.M60291 216–247`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L221-L252)), the hypotheses are introduced in reduction order
+(`hcol` = `LineFamilyNotInjective`, `hconj`, `hTriangle`), then the packing structure on $f,\alpha$ and $hRelation : f.\mathrm{totalDegree}\le2$. From `PacksSlopeSector` (which is $0<\alpha$ plus bijectivity)
+   ([`P.M50596 17–18`](../Edition/P/Arithmetic/S/SectorPackingReductionFramework.lean#L22-L23)) the proof gets $h\alpha:0<\alpha$ and $hinj$, injectivity of `val f` on the sector. The key first-degree exclusion is
+$hx : \neg\, f.\mathrm{degreeOf}\ 0\le1$, proved by feeding `line_family_of_degree_first_le_one hα h` and `hinj` to `hcol` ([`P.M60291 220`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L225)).
+This private helper says degree in $X_0$ at most $1$ ($\le$) gives a linear ray family on the slope sector, witnessed by the identity automorphism at $c_0=0$ with ray thresholds $t_0>c/\alpha$
+   ([`P.M60291 22–36`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L27-L41)). In its ray part, for a rational threshold parameter $c>0$ (strict) it chooses a rational $t_0$ with $(c:\mathbb R)/\alpha<t_0$ (`exists_rat_gt`), and $t>t_0$ (strict) then gives $c\le\alpha t$ (`nlinarith` after `div_lt_iff₀ hα`), with $0\le c$ from `hc.le`. Degree exactly two is then a squeeze, not injectivity alone:
+`le_antisymm hRelation` (the $\le$ from the degree hypothesis) against $2\le f.\mathrm{totalDegree}$ from $hx$ and $\mathrm{degreeOf}\ 0\le\mathrm{totalDegree}$ (`degreeOf_le_totalDegree`, then `omega`
+in context) ([`P.M60291 221`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L226)).
+
+Now obtain $\langle c,p,q,d,e,g,hf\rangle$ from `hconj f α hStructure hRelation` ([`P.M60291 222`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L227)).
+The proof that $c\ne0\land p\ne0$ is by contradiction on each factor ([`P.M60291 223–234`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L228-L239)): if $c=0$, rewriting by `hf` and `simp` gives
+$f=C0\cdot X_1^2+Cd\,X_0+Ce\,X_1+Cg$; if $p=0$, the same rewrite gives $f=C(cq^2)\cdot X_1^2+Cd\,X_0+Ce\,X_1+Cg$ (by `ring` after the simp normal forms). Both shapes have $\mathrm{degreeOf}\ 0\le1$ by the private lemma
+`degree_first_le_one_of_square_second` (a square in $X_1$ only, plus affine terms; proved by peeling `degreeOf_add_le`/`max_le`: the $X_1^2$ summand has `degreeOf 0` equal to $0$ by `degreeOf_X_pow_of_ne` + `omega`, the $X_0$ summand is at most $1$ by `simp`, the $X_1$ summand by `degreeOf_X_of_ne` + `omega`, and the constant summand by `degreeOf_C` + `omega`)
+   ([`P.M60291 10–20`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L15-L25)), contradicting $hx$ in each case. Thus $cp\ne0$ in the sense $c\ne0$ and $p\ne0$ separately (both in $\mathbb Q$).
+
+Sign normalization replaces $(p,q)$ by $(-p,-q)$ when $p<0$: `hcp.2.lt_or_gt` (trichotomy for $p\ne0$ in $\mathbb Q$) gives $0<-p$ by `linarith`, and the form is unchanged because $px+qy$ is negated before squaring
+(`simp only [map_neg]; ring`); the positive case is kept verbatim. This yields a rational $p$ with $0<p$, cast to $(0:\mathbb R)<p$ by `exact_mod_cast`
+   ([`P.M60291 235–240`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L240-L245)).
+
+The proof then splits on `lt_trichotomy ((p : ℝ) + q * α) 0`, where $q$ is cast from $\mathbb Q$ ([`P.M60291 241–247`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L246-L252)):
+
+* **Negative case $p+q\alpha<0$ (strict).** The private lemma `line_family_of_sign_change` assumes $0<\alpha$, $0<p$ in $\mathbb Q$, and $(p:\mathbb R)+q\alpha<0$ (strict), and produces a linear ray family for the
+rank-one form on `slopeSector α` ([`P.M60291 38–73`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L43-L78)). Explicitly, with $h_1:Cp^{-1}\cdot Cp=1$ from $p\ne0$, `A` sends
+$(X_0,X_1)\mapsto(-qX_0+X_1,\ pX_0)$ and `B` is its inverse ($(X_0,X_1)\mapsto(p^{-1}X_1,\ X_0+(qp^{-1})X_1)$), both composites being the identity by `linear_combination` with $h_1$ (checked coordinatewise by `algHom_ext` and `fin_cases`, using $X_0h_1$, $Cq\,X_0h_1$, `ring`, and $X_1h_1$ in the four cases); $\sigma$ is `AlgEquiv.ofAlgHom A B …`
+   ([`P.M60291 42–58`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L47-L63)). Since $p\sigma(X_0)+q\sigma(X_1)=pX_1$, the `ring` computation gives
+$\sigma f=C(cp^2)X_1^2+C(ep-dq)X_0+Cd\,X_1+Cg$, whose $\mathrm{degreeOf}\ 0\le1$ is the same square-in-$X_1$ lemma ([`P.M60291 59–64`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L64-L69)).
+For the ray condition, at threshold $t_0=0$ every $t>0$ (strict) maps to $(-qt+c',\ pt)$ for the given $c'>0$ (strict): membership in the slope sector needs
+$0\le pt$ (`positivity`) and $pt\le\alpha(-qt+c')$, the latter by `nlinarith` from $t\cdot(-(p+q\alpha))>0$ (`mul_pos ht' (neg_pos.2 hq)`) and $\alpha c'>0$
+   ([`P.M60291 65–73`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L70-L78)). The classification branch then rewrites $f$ by `hf` and closes the goal by
+`(hcol _ _ (line_family_of_sign_change … hα hp hneg) hinj).elim` ([`P.M60291 242–243`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L247-L248)).
+So the source does not exhibit two colliding domain points in this branch: it exhibits $\sigma$ reducing the form to a square in $X_1$ with a ray family in the
+sector, which the imported `hcol` rules out against packing injectivity `hinj`.
+* **Zero case $p+q\alpha=0$ (equality).** First $(q:\mathbb R)\ne0$: otherwise the sum is $p>0$ (`zero_mul`, `add_zero`, then `linarith` against $hp'$), contradicting
+equality to $0$. The goal $\neg\mathrm{Irrational}\ \alpha$ is proved by introducing $h:\mathrm{Irrational}\ \alpha$ and applying it to the membership witness
+$\langle -p/q,\ \mathrm{push\_cast};\ \mathrm{field\_simp};\ \mathrm{linarith}\rangle$, i.e. the rational $-p/q$ casts to $\alpha$ (equality), using $(q:\mathbb R)\ne0$ for
+`field_simp` and $p+q\alpha=0$ for the final `linarith`. Hence $\alpha=-p/q$ with $p,q$ rational, so $\alpha$ is rational ([`P.M60291 244–247`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L249-L252)).
+
+The third reduction input `hTriangle` is not used in either branch above.
+It enters only in the positive branch, as $\langle M,hM\rangle$ from
+`hTriangle α p q hα hp' hpos`, alongside the affine remainder bound, for the
+counting comparison in the next subsection
+([`P.M60291 254–255`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L259-L260)).
+
+Only the positive case $0<p+q\alpha$ (strict) remains, and it is the counting argument traced in the next subsection; it is not reproved here.
 
 ### Why the two counts force the same constant
 
