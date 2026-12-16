@@ -635,6 +635,15 @@ Proof walk-through of `w184098` (`P.M71019:22`):
    Step 11 supplies the bound on $Z'$, and the conclusion is the $\kappa R^2/4$ cross term used in step 12.
 4. First choose `e2` using `D.w395792` at scale `w873201/(4(C0(1+|γ|))²)`. Next choose an integer `m > max 4 (1/e2)`, so `1/m ≤ e2`. Only now is the second scale `w873201/(4(C0 m)²)` fixed. Use it to choose `e1` (`P.M71019:32–43`).
 5. Instantiate the package at `m` and `min e1 (1/(4m))` to get `K0, A', C1, hK`; `w760272` supplies the prime-sum lower-bound data at `K0`, and `w783792` fixes the shift thresholds (`P.M71019:45–48`).
+   The prime-sum data comes from [`exists_explicit_formula_comparison`](../Edition/P/Zeta/S/ShiftedTwistCorrelationBounds.lean#L136-L139) (`w760272`, `P.M99978:130–133`).
+   Given the share system and the cutoff $K_0$, it produces one constant $C$ that works for every $T>0$, every $\delta\ge0$ and every nonnegative family $F$ with the bounded-variation and support condition.
+   The conclusion bounds the cutoff-zero prime sum of the half-twisted family by the cutoff-$K_0$ correlation plus $C$ times the squared-norm sum $\sum_\tau\int_0^T F_\tau^2$.
+   The proof takes $C=\sum_{p\le K_0\text{ prime}}\log p\cdot r_p/(1-r_p)$ with $r_p=e^{-\log p/2}=p^{-1/2}$ ([lines 141–149](../Edition/P/Zeta/S/ShiftedTwistCorrelationBounds.lean#L141-L149)).
+   For one prime power, the shifted correlation bound and the share bounds (shares nonnegative, share sum at most $1$) give a weighted sum at most $e^{-j\log p/2}$ times the squared-norm sum ([lines 166–196](../Edition/P/Zeta/S/ShiftedTwistCorrelationBounds.lean#L166-L196)).
+   The damping factor $e^{-\delta j\log p}$ is at most $1$, and summing over $j$ uses the geometric bound $\sum_{j=1}^N r_p^j\le r_p/(1-r_p)$ ([lines 128–131](../Edition/P/Zeta/S/ShiftedTwistCorrelationBounds.lean#L128-L131), [lines 197–227](../Edition/P/Zeta/S/ShiftedTwistCorrelationBounds.lean#L197-L227)).
+   Splitting the prime sum at $K_0$, the primes above $K_0$ match the correlation term by term once the damping factor is dropped ([lines 228–242](../Edition/P/Zeta/S/ShiftedTwistCorrelationBounds.lean#L228-L242)).
+   The primes at most $K_0$ are bounded prime by prime as above, and nonnegativity extends their sum to $C$ times the squared-norm sum ([lines 243–256](../Edition/P/Zeta/S/ShiftedTwistCorrelationBounds.lean#L243-L256)).
+   At the call site the inputs are the share-system hypothesis and $K_0$. The constant is `formulaConstant` and the bound is applied at $\delta'$ in step 9 ([`P.M71019:46`](../Edition/P/Zeta/C/CriticalLineOrderPositivity.lean#L52)).
 6. Run `hK` at `ε, δ` beyond `max w744651 T1` to obtain `T`, the admissible `F`, its decomposition, the squared-norm bound `∑ τ, ∫ F τ² ≤ C0·u0` and the instantiated prime-sum upper bound `w540136` (`P.M71019:49–50`).
 7. Set `u0 := 2εT` and `R := w089582 u0 T ≥ 0`; the test-function package applies because `T1 ≤ T` and `1 ≤ u0 ≤ T` (`P.M71019:55–61`).
 8. Choose `δ' := min (min δ0 (1/4)) (1/(T(|w620971|+1)))`, where `w620971` is the product of the two damped transforms divided by `|G|`; this forces `δ'·T·|w620971| ≤ 1` (`P.M71019:62–71`).
@@ -678,7 +687,7 @@ This translation verifies every cited line above directly from the recovered sou
 
 - The construction of `ψ` and `κ` from failed positivity: `w983485.w393973` and `w983485.w199773`, called at `P.M90937:25–26`.
 - The record-level approximation and error-transfer lemmas `D.w395792`, `D.w454395`, `D.w689551`, called at `P.M71019:33`, `P.M71019:107`, `P.M71019:119`.
-- The numerical and comparison constants `w760272` (called at `P.M71019:46`) and `w917169`, `v296260` (called at `P.M71019:67`).
+- The numerical and comparison constants `w917169`, `v296260` (called at `P.M71019:67`).
 - The arithmetic estimate `w285283` and the weight inputs `w883580.w909312`, `w883580.w761053` (hypotheses at `P.M71019:22`, `P.M29129:89`), and the truncated prime sum `w417772` (used at `P.M32764:34`).
 - The assembly inputs `w201118`, `w112399`, `w685711`, `w131417`, `w566170`, `w961033`, `w074658`, `w254530` (called at `P.M29129:98`, `P.M29129:100`, `P.M29129:102`, `P.M29129:104`, `P.M29129:113`, `P.M29129:129`, `P.M29129:148`, `P.M29129:93`).
 - The ERH-guide inputs (completion and right half-plane nonvanishing) remain upstream hypotheses, as in the existing guide text.
