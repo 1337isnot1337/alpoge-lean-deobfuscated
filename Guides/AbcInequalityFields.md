@@ -426,9 +426,25 @@ For every $g$ in $S$, the product $ag$ is near a trace dual within $\varepsilon$
 
 Write $R=e^{7D}$.
 The hypothesis first gives an approximant $y_g$ for each single $g$ in $S$ ([lines 288–303](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L288-L303)).
-The step `exists_bounded_approximation` is used at its statement here.
-The sum step `approx_sum_of_approx_parts` is also used at its statement.
-It extends the approximants to sums over finite subsets ([line 304](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L304)).
+The step [`exists_bounded_approximation`](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L115-L120) only renames the ideal.
+A [bounded denominator approximation](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L23-L26) gives an approximant $y$ and a nonzero ideal $I$.
+A multiplier $s$ lies in $I$ exactly when $sy$ has integral trace pairings.
+That membership rule defines the trace denominator ideal of $y$.
+Extensionality therefore gives $I$ equal to that ideal.
+A [good approximant](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L111-L113) then carries the same nonzero condition and the same bound.
+The bound is the log norm of the ideal plus the weighted place errors, at most $[F:\mathbb Q]D$.
+No estimate changes in this step.
+
+The sum step [`approx_sum_of_approx_parts`](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L252-L279) extends the approximants to sums over finite subsets ([line 304](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L304)).
+The proof runs by induction on the finite set.
+For the empty set, the assumed approximation for the empty sum gives a good approximant $z$ for $0$.
+Uniqueness for sums of good approximants, [`bounded_approximations_add`](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L163-L168), is used at its statement here.
+Applied with both parts and the total equal to that empty-sum approximant, uniqueness gives $z=z+z$, so $z=0$.
+For an inserted element $a$, the induction hypothesis makes the sum of the chosen approximants over the old set a good approximant for its sum.
+The assumed approximation for the inserted sum gives some good approximant $z$ for the new sum.
+Uniqueness identifies $z$ with $y_a$ plus the sum of the chosen approximants over the old set.
+So the sum of the chosen approximants is itself the good approximant for the sum.
+The scale hypothesis on $D$ and the bound $\varepsilon\le1$ pass into the uniqueness step.
 If $S$ is empty, the proof takes $a=1$ ([lines 305–307](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L305-L307)).
 
 For each infinite place $w$, let $Z_w$ be the supremum of $w(g-y_g)$ over $g$ in $S$ ([lines 309–328](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L309-L328)).
@@ -443,7 +459,19 @@ That infimum sits inside the denominator ideal of every $y_g$, for $g$ in $S$.
 So $ay_g$ has integral trace pairings.
 The choice of $a$ also gives $w(a)Z_w\le\varepsilon$ at every infinite place.
 Hence $w(ag-ay_g)\le\varepsilon$ at every infinite place, which is the required nearness ([lines 389–395](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L389-L395)).
-The step `exists_small_ideal_element2` is used at its statement here.
+The choice of $a$ is [`exists_small_ideal_element2`](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L35-L134).
+Its input is a nonzero ideal $J$, nonnegative place targets $Z_w$, and a budget.
+The budget bounds the log norm of $J$ plus the weighted terms $\mathrm{posLog}(e^{7D}Z_w/(4\varepsilon))$ by $2[F:\mathbb Q]D$.
+Set $p_w=\mathrm{posLog}(e^{4D}Z_w/\varepsilon)$ and $N_w=e^{4D-p_w-\log(3\mu)}$, where $\mu$ is the ideal approximation constant.
+The scale hypothesis gives $D\ge5$, hence $4e^{4D}\le e^{7D}$ and $p_w\le\mathrm{posLog}(e^{7D}Z_w/(4\varepsilon))$.
+The budget then bounds the norm of $J$ by the product of the $N_w$ raised to the place multiplicities.
+The $\log(3\mu)$ term is absorbed by the scale hypothesis, through the discriminant constant bounds used at their statement.
+The lattice step `small_ideal_element_of_approximation` is also used at its statement.
+Applied to $J$ as a fractional ideal with radii $N_w$, it returns an element $a$ of $J$ with $\mu N_w\le w(a)\le3\mu N_w$ at every infinite place.
+The upper bound equals $e^{4D-p_w}$ by the choice of $N_w$.
+The lower bound at any one place makes $a$ nonzero.
+Since $p_w\ge0$, the upper bound gives $w(a)\le e^{4D}$.
+It also gives $w(a)Z_w\le e^{4D-p_w}Z_w=(e^{4D}Z_w/\varepsilon)\varepsilon e^{-p_w}\le\varepsilon$, because $e^{p_w}$ is at least $e^{4D}Z_w/\varepsilon$.
 
 #### Local generators from a surjective evaluation map
 
