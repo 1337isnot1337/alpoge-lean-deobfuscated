@@ -674,8 +674,28 @@ sites. Their own proofs were not inspected here:
   3. The comparison closes at $\tau = \sigma = \Re s$ (`P.M24581:173–174`).
      `Summable.of_norm_bounded` takes the majorant scaled by $\sum_g \|\varphi g\|$
      and the term bound at `hs.le` and `le_rfl`.
-  We use `ZeroEstimates.summable_abs_norm_neg_rpow` here by its statement. It gives
-  summability of $\mathrm{absNorm}(I)^{-\sigma}$ over nonzero ideals for $\sigma > 1$.
+  The ideal-norm input is
+  [`summable_abs_norm_neg_rpow`](../Edition/P/ZeroEstimates/I/IdealCountsAndDedekindZetaSeries.lean#L74-L90)
+  (`w366413`, `P.M58920`). It regroups the nonzero ideals by their norm,
+  using `Equiv.sigmaFiberEquiv`. Each fiber is finite
+  ([`instFiniteNonzeroIdealsOfNorm`](../Edition/P/ZeroEstimates/I/IdealCountsAndDedekindZetaSeries.lean#L51-L56)),
+  so each fiber sum is a finite sum.
+
+  On the fiber over $n\ge1$ every term equals $n^{-\sigma}$. The fiber has
+  the same count as all ideals of norm $n$
+  ([`card_nonzero_ideals_eq`](../Edition/P/ZeroEstimates/I/IdealCountsAndDedekindZetaSeries.lean#L58-L65)).
+  The fiber sum is therefore that count times $n^{-\sigma}$. The fiber over
+  $0$ is empty, since a nonzero ideal has positive norm.
+
+  Those fiber sums are the norms of the terms of the ideal-count L-series.
+  That series is summable by
+  [`lseriesSummable_ideal_count`](../Edition/P/ZeroEstimates/I/IdealCountsAndDedekindZetaSeries.lean#L35-L41).
+  Its proof uses convergence of the averaged ideal count
+  ([`tendsto_ideal_count_average`](../Edition/P/ZeroEstimates/I/IdealCountsAndDedekindZetaSeries.lean#L20-L33)),
+  which rests on Mathlib's `Ideal.tendsto_norm_le_div_atTop₀`.
+  `LSeriesSummable_of_sum_norm_bigO_and_nonneg` then gives summability for
+  $\sigma>1$. Nonnegativity lets `summable_sigma_of_nonneg` reassemble the
+  fibers into summability over all nonzero ideals.
 - The contraction machinery inside `w924382` (`P.M62316:39–50`), read as
   [`absNorm_eq_pow_contraction`](../Edition/P/Zeta/I/InductionOfLocalFactorSeries.lean#L44-L55).
   It rests on two steps.
@@ -704,8 +724,9 @@ sites. Their own proofs were not inspected here:
 - The counting inside `w008144`: the average is over the Frobenius pairs
   `w856676` (`P.M82919:23–28`) in the extension `M/K`. How those pairs are
   counted is traced in the unpacking section below (`P.M21485`).
-- The induced class function algebra: `w376962` is used only at its definition
-  (`P.M41277:20–21`). All manipulation of it happens inside `w425004`.
+- The induced class function algebra: `w376962` is used at its definition
+  (`P.M41277:20–21`) in this passage. Its manipulation inside `w425004` is
+  traced in the conjugation-averaging paragraph of the unpacking section below.
 <!-- passage-translation:end -->
 
 ## Unpacking the local Frobenius-average identity (`w425004`, `P.M40476`)
