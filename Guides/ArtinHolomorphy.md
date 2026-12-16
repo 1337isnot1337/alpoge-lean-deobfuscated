@@ -1567,6 +1567,12 @@ Write $M=\int_a^{a+\Delta}H$. The [interior contribution](../Edition/P/Zeta/I/In
 
 For the [decay bound at nonzero frequency](../Edition/P/Zeta/B/BlockSumFourierDifferenceBounds.lean#L258-L283) (`P.M77031 252–277`), Lean adds the variation bounds of the block sum and the bin average, obtaining $68L/\Delta$. Together with the pointwise bound $18$ on the absolute difference, the bounded-variation Fourier estimate gives $208L/(\Delta|t|)$. This bound is independent of $\beta$: the narrower profiles improve the error's size, while the variation estimate supplies its decay.
 
+**Replacing the target by its bin averages.** The second error is the bin average minus the target, not the profile approximation from the preceding step. [`stepApprox_sub_target_bounds`](../Edition/P/Zeta/S/StepApproximationTargetError.lean#L23-L46) (`P.M85071 17–40`) packages its absolute bound $4$, its $L^1$ bound $8(1+|\gamma|)\Delta(1+L)$, and its variation bound $20(1+|\gamma|)(1+L)$.
+
+For the [$L^1$ estimate](../Edition/P/Zeta/S/StepApproximationL1ErrorBound.lean#L40-L106) (`P.M71877 35–101`), the pointwise error in a complete bin is at most $(2+|\gamma|)\Delta\,u_0/(u_0+r\Delta)$. Integrating and summing uses the bound $\Delta+L$ for the sum of $\Delta u_0/(u_0+r\Delta)$. After the last bin the average is zero; that tail has length at most $2\Delta$ and the target is at most $2$, so the tail costs at most $4\Delta$.
+
+The [variation estimate](../Edition/P/Zeta/S/StepApproximationVariationBound.lean#L140-L252) (`P.M78253 134–246`) also counts the jumps. At an interior bin boundary, Lean compares both adjacent averages with the target at that boundary and adds the two discrepancies. At the last boundary the average jumps to zero. It adds these jump bounds to the target's variation on each bin and on the tail. The construction then applies the [$L^1$ and variation Fourier estimates](../Edition/P/Zeta/T/TestFunctionPrimeCorrelationBound.lean#L210-L244) (`P.M32764 204–238`): substituting $\Delta=1/m$ gives the factor $1/m$ in the all-frequency bound, while the variation bound gives the $1/|t|$ decay without that factor.
+
 The additional estimate used in step 2 has a different role.
 [The proof of `w314569`](../Edition/P/Zeta/A/AuxiliaryStatementProof.lean#L23-L28)
 (`P.M42831:18–23`) applies `w665743.w953440` to `w501828` and three
