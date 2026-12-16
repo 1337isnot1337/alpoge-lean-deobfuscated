@@ -126,8 +126,15 @@ $$
 There exists $A\ge1$ such that for every real $B$ there exists $C$ so the inequality holds for all sufficiently large $x$,
 all $q\in\mathcal Q$ between $x^A$ and $x^B$, all $c$ and every finite set $S$ of primes.
 The order matters. The error constant may depend on $B$ but must work uniformly in $q,c,S$.
-A separate input `w924064` in `P.M18924 23–40` supplies `w812585` (`P.M29208 23–25`).
-For any positive $A$, some $B$ makes the sum of $1/q$ in that range bounded below by a fixed positive constant for large $x$.
+A separate input `w924064` in `P.M18924:23` supplies `w812585` (`P.M29208 23–25`). It is [`isLogDenseModuli_splitPrimes`](../Edition/P/ZeroEstimates/S/SplitPrimesLogDensityAndDyadicBound.lean#L29-L105). For $0<A$ it produces $B$ so that $\sum_{x^A\le q\le x^B,\,q\in\mathcal Q}1/q\ge1$ for all large $x$.
+
+Write $\Phi(\varepsilon)=\sum_{q\in\mathcal Q}q^{-(1+\varepsilon)}$ and $n=[L:\mathbb Q]$. Two inputs are cited by statement.
+
+The [first](../Edition/P/ZeroEstimates/S/SplitPrimeDirichletAsymptotics.lean#L112-L114) gives $|n\Phi(\varepsilon)-\log(1/\varepsilon)|\le K$ for small $\varepsilon>0$. The [second](../Edition/P/ZeroEstimates/L/LogWeightedPrimeSeriesNearOne.lean#L58-L59) bounds $\sum_p(\log p)p^{-(1+\varepsilon)}\le C/\varepsilon$.
+
+Set $M=e^{3n+2\max(K,0)}$, $a=1/(MeCA)$ and $B=C/a+1$. At $\varepsilon=a/\log x$, the first input applied at $\varepsilon$ and $M\varepsilon$ gives $\Phi(\varepsilon)-\Phi(M\varepsilon)\ge3$, since $\log M$ exceeds the two error terms by $3n$.
+
+A [pointwise bound](../Edition/P/ZeroEstimates/S/SplitPrimeReciprocalWindow.lean#L27-L31) splits that difference into the window sum over $x^A\le q\le x^B$ and two tails. Each tail is a multiple of the second input sum. The choices of $a$ and $B$ make each tail at most $1$. The window sum is therefore at least $1$.
 
 ### How the cutoff disappears
 
@@ -505,7 +512,7 @@ $$
 
 ## Scope of the translation
 
-`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The constructions behind those predicates, the twelve extension estimates and the prime supply remain upstream inputs here. The Lipschitz limit lemma, the kernel convolution bound behind it, the kernel integrability facts, the boundary Fourier identification with its limit, and the damped convolution formula at positive damping are traced above. In that formula the Laplace identity for $F$ is a hypothesis. The integral swap, the substitution, the inverse Fourier transform formula, and the exponential and Schwartz integrability facts are library results cited by name. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
+`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The constructions behind those predicates and the twelve extension estimates remain upstream inputs here. The prime supply, the Lipschitz limit lemma, the kernel convolution bound behind it, the kernel integrability facts, the boundary Fourier identification with its limit, and the damped convolution formula at positive damping are traced above. In that formula the Laplace identity for $F$ is a hypothesis. The integral swap, the substitution, the inverse Fourier transform formula, and the exponential and Schwartz integrability facts are library results cited by name. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
 
 ## Source dictionary
 
