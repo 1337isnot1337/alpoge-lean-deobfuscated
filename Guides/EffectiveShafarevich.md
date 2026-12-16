@@ -301,9 +301,76 @@ exceptional set $T$: each $U_{\mathfrak l}$ spans $V_4$, and off $T$ its local i
 denominator $N$ is cleared over the finitely many places of $T$ (lines 114–115); the scaled family $Nb'$ then generates the intersection
 $\Lambda=\bigcap_{\mathfrak l}\mathrm{localIntegralSpan}_{\mathfrak l}(U_{\mathfrak l})$ up to a factor $N^2$ (`hScaledRep`, lines 164–175), and at each
 $\mathfrak l$ a scalar outside $\mathfrak l$ with controlled valuations elsewhere clears sections into $\Lambda$ (`hloc`, lines 176–204) — this is where
-`exists_away_prime_valuation_bound` (lines 75–96) is used. The imported lattice-generator lemma `exists_small_height_lattice_generators` (applied at lines 105,
-213) outputs $(d+1)n$ global generators, hence the factor $d+1$ in `gridDimension`; `local_integral_span_eq_of_clearing` (lines 46–62) converts "generates
+`exists_away_prime_valuation_bound` (lines 75–96) is used. The lattice-generator lemma `exists_small_height_lattice_generators` (applied at lines 105,
+213, and traced below) outputs $(d+1)n$ global generators, hence the factor $d+1$ in `gridDimension`; `local_integral_span_eq_of_clearing` (lines 46–62) converts "generates
 $\Lambda$ after clearing" into equality of local spans.
+
+**Where the $(d+1)n$ generators come from.** `exists_small_height_lattice_generators` (`P.M81005 35–42`,
+[`SmallHeightLatticeGenerators.lean:40–47`](../Edition/P/Arithmetic/S/SmallHeightLatticeGenerators.lean#L40-L47)) is a statement about one
+$\mathcal O_F$-submodule $\Lambda$ of $K$, in which $K$ is used only as an $F$-vector space. Suppose $f_1,\dots,f_n\in\Lambda$ are linearly independent over
+$F$, and a positive integer $N$ satisfies $N\Lambda\subseteq\sum_a\mathcal O_Ff_a$. Then there are $(d+1)n$ vectors $\sum_aP_{ia}f_a$ with $P_{ia}\in F$ that
+generate $\Lambda$ over $\mathcal O_F$, span the same $F$-space as the $f_a$, and satisfy $\mathrm{ht}(P_{ia})\le C(1+\log N+\log|\mathrm{disc}\,F|)$. The
+constant $C$ depends only on $d=[F:\mathbb Q]$. The proof has three steps.
+
+*Step 1: $dn$ generators over $\mathbb Z$.* Let $\varphi:\mathcal O_F^n\to K$ send $c$ to $\sum_a(c_a/N)f_a$ (lines 57–60). The preimage $\varphi^{-1}(\Lambda)$
+is a subgroup of $\mathcal O_F^n$, and $\mathcal O_F^n$ is free of rank $dn$ over $\mathbb Z$ (lines 61–63). A subgroup of a free abelian group of rank at most
+$r$ has a basis with at most $r$ members. Padding that basis with zeros gives exactly $r$ generators (`exists_fin_spanning_family`, lines 18–38). So there are
+$u_1,\dots,u_{dn}\in\mathcal O_F^n$ that generate $\varphi^{-1}(\Lambda)$ over $\mathbb Z$, and each $\varphi(u_j)$ lies in $\Lambda$ (lines 64–66).
+
+*Step 2: subtract integers from the coefficients.* The vectors $\varphi(u_j)$ have coefficients $u_{ja}/N$, whose heights are not controlled. The input
+`exists_uniform_integer_approx_bound`, traced in the next passage, gives for every $x\in F$ an integer $B(x)\in\mathcal O_F$ with $|x-B(x)|_v\le E$ at every
+infinite place $v$, where $E=\exp(C_0(1+\log|\mathrm{disc}\,F|))$ (lines 48 and 56). The new family consists of the $n$ vectors $f_i$ and the $dn$ vectors
+
+$$
+g_j=\sum_a\bigl(u_{ja}/N-B(u_{ja}/N)\bigr)f_a=\varphi(u_j)-\sum_aB(u_{ja}/N)\,f_a
+$$
+
+(lines 67–76). It is indexed by $\mathrm{Fin}\,n\oplus\mathrm{Fin}\,dn$, which line 69 identifies with $\mathrm{Fin}\,(d+1)n$. This is the factor $d+1$: $dn$ is
+the $\mathbb Z$-rank of $\mathcal O_F^n$, and the $n$ extra vectors $f_i$ are needed to undo the subtraction.
+
+*Step 3: the three conclusions.* Heights ([`SmallHeightLatticeGenerators.lean:80–104`](../Edition/P/Arithmetic/S/SmallHeightLatticeGenerators.lean#L80-L104)).
+The coefficients of $f_i$ are $0$ and $1$. For $g_j$ put $x=u_{ja}/N$. Then $x-B(x)=\alpha/N$ with $\alpha=u_{ja}-N\,B(x)\in\mathcal O_F$, and
+$|\alpha|_v\le NE$ at every infinite place (lines 91–98). An algebraic integer whose absolute values at the infinite places are all at most $c$, with $c\ge1$,
+has $\mathrm{ht}\le\log c$ (`ht_integer_le_log`,
+[`NumberFieldHeightsAndLocalBounds.lean:98–102`](../Edition/P/Arithmetic/N/NumberFieldHeightsAndLocalBounds.lean#L98-L102)). So
+$\mathrm{ht}(\alpha)\le\log N+C_0(1+\log|\mathrm{disc}\,F|)$. Dividing by $N$ adds at most $\mathrm{ht}(N)\le\log N$ (`ht_div_le` and `ht_nat_cast_le_log4`,
+[`NormalizedNumberFieldHeightEstimates.lean:46–47`](../Edition/P/Arithmetic/N/NormalizedNumberFieldHeightEstimates.lean#L46-L47) and lines 66–70 of the same
+file, used at lines 99–103). The sum is at most $(C_0+2)(1+\log N+\log|\mathrm{disc}\,F|)$, so $C=C_0+2$ works (lines 49 and 104).
+
+Generation ([`SmallHeightLatticeGenerators.lean:105–129`](../Edition/P/Arithmetic/S/SmallHeightLatticeGenerators.lean#L105-L129)). Every member of the family
+lies in $\Lambda$, because $f_i\in\Lambda$, $\varphi(u_j)\in\Lambda$ and $\Lambda$ is an $\mathcal O_F$-module (lines 107–112). Conversely, let $s\in\Lambda$.
+By the hypothesis on $N$ there is $c\in\mathcal O_F^n$ with $s=\varphi(c)$ (lines 114–118). Then $c\in\varphi^{-1}(\Lambda)$, so $c$ is a
+$\mathbb Z$-combination of the $u_j$. Each $\varphi(u_j)=g_j+\sum_aB(u_{ja}/N)f_a$ lies in the $\mathcal O_F$-span of the family, since every $f_a$ belongs to
+the family. Hence so does $s$ (lines 119–129).
+
+The $F$-span (lines 130–137). Each member of the family is an $F$-combination of the $f_a$, and each $f_a$ is a member.
+
+At the call site the lemma is applied to $f_a=Nb'_a$, to $\Lambda=\bigcap_{\mathfrak l}\mathrm{localIntegralSpan}_{\mathfrak l}(U_{\mathfrak l})$, and with
+$N^2$ in the place of the lemma's $N$ ([`PatchingLocalIntegralSpans.lean:213–214`](../Edition/P/Arithmetic/P/PatchingLocalIntegralSpans.lean#L213-L214)). Only
+the two span statements are used there. The height bound is discarded by the `-` in the pattern at line 213. This agrees with the paragraph on the uncontrolled
+height below: no estimate is claimed for the patched family.
+
+**Approximating by an integer at every infinite place.** `exists_uniform_integer_approx_bound` (`P.M33062 87–88`,
+[`NumberFieldIntegerApproximation.lean:93–94`](../Edition/P/Arithmetic/N/NumberFieldIntegerApproximation.lean#L93-L94)) says: for each $d$ there is $C_0\ge1$
+such that in every number field $F$ of degree $d$, every $c\in F$ has some $b\in\mathcal O_F$ with $|c-b|_v\le\exp(C_0(1+\log|\mathrm{disc}\,F|))$ at all
+infinite places $v$. The proof finds a power basis made of small integers and rounds the coordinates.
+
+*A small primitive integer.* `exists_small_primitive_integer2` (lines 36–38) gives $\theta\in\mathcal O_F$ with $\mathbb Q(\theta)=F$ and
+$|\theta|_w\le\sqrt{|\mathrm{disc}\,F|}\,2^d+2$ at every infinite place $w$. Put $B=\sqrt{|\mathrm{disc}\,F|}\,2^d+1$ (lines 39–40). Mathlib has two forms of
+this consequence of Minkowski's convex body theorem, `exists_primitive_element_lt_of_isReal` and `exists_primitive_element_lt_of_isComplex`. The proof picks one
+according to whether a chosen infinite place is real or complex (lines 42–43). Each form needs Minkowski's bound for the unit ideal to be smaller than a factor
+times $B$, and the factor is at least $1$ (lines 45–46 and 51–52). `minkowskiBound_lt` (lines 19–34) supplies the inequality: Mathlib's formulas turn the bound
+into $2^{-r_2}\sqrt{|\mathrm{disc}\,F|}\,2^d$, with $r_2$ the number of complex places, and this is less than $B$. The real form returns $|\theta|_w<\max(B,1)$
+and the complex form $|\theta|_w<\sqrt{1+B^2}$. Both are at most $B+1$ (lines 47–49 and 53–55).
+
+*Rounding in the power basis.* `exists_integer_approx_of_primitive_bound` (lines 57–60) takes such a $\theta$ with $|\theta|_w\le M$ for all $w$ and some
+$M\ge1$. Since $\mathbb Q(\theta)=F$, the powers $1,\theta,\dots,\theta^{d-1}$ are a $\mathbb Q$-basis of $F$, and $c=\sum_ir_i\theta^i$ with $r_i\in\mathbb Q$
+(lines 62–68). Take $b=\sum_i\lfloor r_i\rfloor\theta^i$, which lies in $\mathcal O_F$ (line 65). Then $c-b=\sum_i\{r_i\}\theta^i$ with fractional parts
+$0\le\{r_i\}<1$ (lines 69–75), and the triangle inequality at each infinite place gives $|c-b|_w\le\sum_{i<d}M^i\le dM^d$ (lines 76–91).
+
+*The constant.* Write $D=|\mathrm{disc}\,F|\ge1$ and $M=\sqrt D\,2^d+2$. Then $M\le2^{d+2}D$ (lines 99–110), so $dM^d\le AD^d$ with $A=d\,2^{(d+2)d}$ (lines 95
+and 115–116). Finally $A\le e^{A+d+1}$ and $D^d\le D^{A+d+1}$, so $AD^d\le\exp((A+d+1)(1+\log D))$ (lines 113–121). Hence $C_0=A+d+1$ (line 97), and the
+constant of the lattice lemma is $C=C_0+2=d\,2^{(d+2)d}+d+3$.
 
 **The uncontrolled height.** Finally `exists_product_height_bound_of_finite` gives some $J$ with bounded product coordinates for the patched family: there are
 finitely many products of $8g-8$ members, each has a fixed expansion, and $J$ is a bound for the finitely many coefficient heights
@@ -313,7 +380,7 @@ needed. The output is assembled as span $=V_4$ (`he.trans hSpanBasis`), product 
 
 Summary of the division of labour in this chain: proved here are the $b'$ basis properties, $dx/dx=1$, the $\in T/\notin T$ dichotomy, the reindexing, and the
 patching hypotheses. Used as inputs are `exists_good_reduction_almost_all`, `exists_integral_section_basis`, `exists_separating_reduction`,
-`exists_small_height_lattice_generators`, and finiteness of product expansions. The lattice estimates and the halving descent use only the resulting
+`exists_small_height_lattice_generators` (traced above), and finiteness of product expansions. The lattice estimates and the halving descent use only the resulting
 `IsIntegralSpanningBasis J e` package.
 
 ### From a height-bounded family to the plane equation
