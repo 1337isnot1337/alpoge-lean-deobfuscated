@@ -141,7 +141,43 @@ Hence $\overline b\in B$ whenever $b\in B$, and the index of $\overline b$ is th
 **Assembly.** [L204–L205](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L204-L205) pass the output of the first half to the second, with $L$ equal to `skolemResiduePeriod k`.
 This $L$ is positive because it is a factorial ([definition](../Edition/P/Roth/R/RecurrenceZeroPeriodicityConstants.lean#L31)).
 
-Three inputs are used as statements in this subsection: `exists_numberField_expPoly_repr`, `exp_poly_initial_vanishing` and `root_of_unity_pow_skolemPeriod`.
+The three inputs used as statements above have the following proofs.
+
+*The number field expansion.* [`exists_numberField_expPoly_repr`](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L63-L72) starts from the characteristic polynomial of the recurrence.
+It is monic of degree $k$ ([L23-L29](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L23-L29)).
+The field $K$ is the subfield of $\mathbb C$ obtained by adjoining all roots of that polynomial ([L77-L81](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L77-L81)).
+Its degree is at most $k!$.
+The Galois group acts on the roots, so it embeds in the permutations of at most $k$ roots, and its order is the degree ([L82-L96](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L82-L96)).
+Conjugation sends roots to roots, because the polynomial has rational coefficients.
+So conjugation restricts to a map $\tau$ on $K$ ([L97-L111](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L97-L111)).
+The distinct roots are the bases $\alpha_i$, and each multiplicity $\mu_i$ is its count among the roots.
+The multiplicities sum to $k$, and no root is zero, because the constant coefficient does not vanish ([L112-L138](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L112-L138)).
+An interpolation result, cited by statement, then gives a denominator $D$ and polynomials $P_i$ of degree below $\mu_i$ that match $D u_m$ at the first $k$ values ([L139-L144](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L139-L144)).
+Both $D u_m$ and the exponential polynomial satisfy the same recurrence ([L145-L169](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L145-L169)).
+Agreement at the first $k$ values therefore gives agreement everywhere ([L170-L171](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L170-L171)).
+Last, $\tau$ permutes the roots and preserves each root count, which gives the index $j$ with $\alpha_j=\tau(\alpha_i)$ and $\mu_j=\mu_i$ ([L172-L190](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L172-L190)).
+The root integrality and house bound, the interpolation result, and the recurrence facts for exponential polynomials are cited by statement in this proof.
+
+*Initial vanishing.* [`exp_poly_initial_vanishing`](../Edition/P/Roth/E/ExponentialPolynomialInitialVanishing.lean#L170-L172) is proved by induction on the count bound $N$ ([L100-L109](../Edition/P/Roth/E/ExponentialPolynomialInitialVanishing.lean#L100-L109)).
+The step uses a weighted difference.
+For a chosen base $a$, each polynomial $P_i$ is replaced by $\alpha_i P_i(X+1)-aP_i(X)$ ([L16-L17](../Edition/P/Roth/E/ExponentialPolynomialInitialVanishing.lean#L16-L17)).
+The new exponential polynomial at $m$ is the old one at $m+1$ minus $a$ times the old one at $m$ ([L19-L28](../Edition/P/Roth/E/ExponentialPolynomialInitialVanishing.lean#L19-L28)).
+So vanishing below $N+1$ gives vanishing of the new sum below $N$.
+No degree rises under this replacement ([L30-L35](../Edition/P/Roth/E/ExponentialPolynomialInitialVanishing.lean#L30-L35)).
+For a base different from $a$, the leading coefficient is multiplied by the nonzero difference of the bases.
+So a zero replacement forces the original polynomial to be zero ([L44-L52](../Edition/P/Roth/E/ExponentialPolynomialInitialVanishing.lean#L44-L52)).
+For the base $a$ itself, a constant polynomial is killed, and a polynomial of positive degree drops in degree, because shifting by one preserves the leading coefficient ([L54-L81](../Edition/P/Roth/E/ExponentialPolynomialInitialVanishing.lean#L54-L81)).
+If the last polynomial is constant, induction kills every other polynomial, and the value at $m=0$ then kills the constant ([L124-L149](../Edition/P/Roth/E/ExponentialPolynomialInitialVanishing.lean#L124-L149)).
+If its degree is positive, the total count drops below $N+1$, so induction kills its replacement.
+That makes the polynomial unchanged by shifting by one.
+A polynomial in characteristic zero with that property is constant, which contradicts the positive degree ([L150-L168](../Edition/P/Roth/E/ExponentialPolynomialInitialVanishing.lean#L150-L168)).
+
+*The torsion period.* [`root_of_unity_pow_skolemPeriod`](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L56-L61) takes a bounded exponent for all roots of unity in $K$ from a cited result.
+That exponent is bounded by a quantity that grows with the degree of $K$ ([L48-L54](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L48-L54)).
+The degree is at most $k!$, so the exponent divides the factorial of the torsion bound evaluated at $k!$.
+That factorial is the period $L$ ([definition](../Edition/P/Roth/R/RecurrenceZeroPeriodicityConstants.lean#L31)).
+Raising a root of unity first to the bounded exponent and then to the remaining factor gives $\zeta^L=1$ ([L59-L61](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L59-L61)).
+The existence of the bounded torsion exponent is cited by statement.
 
 ## The sign estimate
 
