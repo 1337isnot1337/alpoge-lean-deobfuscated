@@ -241,6 +241,81 @@ To see where the final index comes from, define $\mathcal J(H)(t)=H^{[H^{[99]}(t
 
 To follow the assembly in [MIT source](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) part 4, use the [source inventory](../CONTRIBUTING.md#trace-the-mathematics).
 
+### The initial family, place by place
+
+`exists_integral_spanning_basis` (`P.M74425 49–57`,
+[`IntegralSpanningBasisExistence.lean:55–63`](../Edition/P/Arithmetic/I/IntegralSpanningBasisExistence.lean#L55-L63)) is the starting point of the descent.
+Given $F$ of degree $d$, fields $K,L$ in the pushout position over $\bar F$, genus $g\ge2$, and good reduction outside a finite $S$, it produces a
+transcendental $x\in K$, reduction data $r$ at every $\mathfrak l\notin S$, a number $J$, and a family $e$ of length
+$\mathrm{gridDimension}(g,d)=(d+1)\cdot7(g-1)$ ([`GoodReductionCurveDatum.lean:75–97`](../Edition/P/Arithmetic/G/GoodReductionCurveDatum.lean#L75-L97)) such that $e$ spans the descended
+$4$-canonical space in $K$, products of $8g-8$ members of $e$ have coefficients of height at most $J$
+([`LocalIntegralSpanAndBasisBounds.lean:34–36`](../Edition/P/Arithmetic/L/LocalIntegralSpanAndBasisBounds.lean#L34-L36)), and at each $\mathfrak l\notin S$ the
+locally integral span of $e$ equals the integral-section lattice at $4$. The last condition is `unitSublatticeEq`; the first two are the parent structure
+`IsHeightBoundedBasis`.
+
+The proof of this existence theorem is a patching argument. It does not shrink $J$; any $J$ supplied by finiteness will do, because the halving descent above
+replaces it later.
+
+**The fixed basis.** Choose $x$ transcendental (`P.M74425 59`). Since $\deg 4K=8g-8>2g-2$, Riemann–Roch gives $\dim_F V_4=7(g-1)$; the code obtains this by
+rewriting with `finrank_regularFunctions_eq`, the genus hypothesis, and `regularFunctions_finiteDimensional`
+([`IntegralSpanningBasisExistence.lean:65–72`](../Edition/P/Arithmetic/I/IntegralSpanningBasisExistence.lean#L65-L72)). Let $b$ be a basis of $V_4$ and $b'a$
+its image in $K$. Then $\mathrm{span}_F(b')=V_4$ (`span_range_basis_coe`, lines 32–37 of the same file), $b'$ is linearly independent (lines 73–75), and
+$\partial x/\partial x=1$ in $K$: injectivity of $K\to L$ reduces this to `differential_base_change`, `derivative_self`, and separatingness of a transcendental
+element (lines 76–78, `P.M74425 70–72`). The value $1$ looks trivial but is load-bearing below: it makes $b'_a/(dx)^4=b'_a$.
+
+**Almost everywhere, $b'$ already works.** The input `exists_good_reduction_almost_all`
+([`GoodReductionOfPlaneModels.lean:119–124`](../Edition/P/Arithmetic/G/GoodReductionOfPlaneModels.lean#L119-L124)) says that for a linearly independent family
+there is a finite set $T$ of places such that outside $T$ the family reduces independently at a good place with primitive coordinate $x$. This lemma is proved
+elsewhere in project 02; here it is used as an input. Applied to $b'$, it gives $T$ and, for $\mathfrak l\notin T$, reductions with `HasIndependentReductions`
+for the undivided $b'_a$ ([`IntegralSpanningBasisExistence.lean:79–80`](../Edition/P/Arithmetic/I/IntegralSpanningBasisExistence.lean#L79-L80)).
+
+**The local key.** For every $\mathfrak l\notin S$ the proof chooses reduction data $r_{\mathfrak l}$ and a family $u_{\mathfrak l}$ of length $7(g-1)$ spanning
+$V_4$, with $\mathrm{localIntegralSpan}_{\mathfrak l}(u_{\mathfrak l})$ equal to the level lattice, and with $u_{\mathfrak l}=b'$ off $T$
+([`IntegralSpanningBasisExistence.lean:81–83`](../Edition/P/Arithmetic/I/IntegralSpanningBasisExistence.lean#L81-L83)). Here
+$\mathrm{localIntegralSpan}_{\mathfrak l}(u)$ is the $\mathcal O_F$-module of sums $\sum c_au_a$ with $v_{\mathfrak l}(c_a)\le1$ for all $a$
+([`LocalIntegralSpanAndBasisBounds.lean:19–20`](../Edition/P/Arithmetic/L/LocalIntegralSpanAndBasisBounds.lean#L19-L20)). The case split is on $\mathfrak l\in
+T$.
+
+*Case $\mathfrak l\in T$.* Good reduction at $\mathfrak l$ is destructured from the hypothesis $h_S$; a separating reduction $z$ is chosen
+(`exists_separating_reduction`), and `exists_integral_section_basis`
+([`IntegralPluricanonicalSectionReduction.lean:101–106`](../Edition/P/Arithmetic/I/IntegralPluricanonicalSectionReduction.lean#L101-L106)) supplies a basis of
+$V_4$ whose divided reductions are independent and for which integrality of $\sum c_ae_a$ is equivalent to every $c_a$ landing in the valuation ring $W$.
+Reindexing by `finCongr hr` puts this basis on the index set $\mathrm{Fin}\,7(g-1)$; `Equiv.sum_comp` rewrites sums over the reindexing as sums against
+$c\circ\sigma$ ([`IntegralSpanningBasisExistence.lean:85–102`](../Edition/P/Arithmetic/I/IntegralSpanningBasisExistence.lean#L85-L102)).
+
+*Case $\mathfrak l\notin T$.* The data come from $h_T$ with primitive coordinate $x$ itself. Since $dx/dx=1$, $b'_a/(dx)^4=b'_a$, so independence of the
+reductions of $b'_a$ transfers verbatim to the divided family, and `integral_sum_iff_coeff_mem` characterizes integral sections by coefficients in $W$
+([`IntegralSpanningBasisExistence.lean:103–109`](../Edition/P/Arithmetic/I/IntegralSpanningBasisExistence.lean#L103-L109)).
+
+In both cases the conversion from the coefficient criterion to equality of $\mathcal O_F$-modules is the private lemma `localIntegralSpan_eq_unitSublattice`
+([`IntegralSpanningBasisExistence.lean:39–53`](../Edition/P/Arithmetic/I/IntegralSpanningBasisExistence.lean#L39-L53)). One direction uses that a coefficient
+integral at $\mathfrak l$ lies in $W$ (`liesOver`); the other writes an integral section in the basis $u$ and converts membership of each coefficient back. The
+companion fact that integral sections are stable under scalars of valuation $\le1$ is `smul_mem_unitSublattice` (lines 22–30 of the same file), proved by the
+same `liesOver` input.
+
+**Patching the local families.** Choose $r,u$ for all $\mathfrak l\notin S$ at once (`choose`, line 110), and set $U_{\mathfrak l}=b'$ for $\mathfrak l\in S$,
+$U_{\mathfrak l}=u_{\mathfrak l}$ otherwise (line 111). The patching lemma `exists_global_local_span_generators`
+([`PatchingLocalIntegralSpans.lean:98–103`](../Edition/P/Arithmetic/P/PatchingLocalIntegralSpans.lean#L98-L103)) is now applied with $b'$, $U$, and the
+exceptional set $T$: each $U_{\mathfrak l}$ spans $V_4$, and off $T$ its local integral span agrees with that of $b'$
+([`IntegralSpanningBasisExistence.lean:114–120`](../Edition/P/Arithmetic/I/IntegralSpanningBasisExistence.lean#L114-L120)). Inside the patching lemma, a common
+denominator $N$ is cleared over the finitely many places of $T$ (lines 114–115); the scaled family $Nb'$ then generates the intersection
+$\Lambda=\bigcap_{\mathfrak l}\mathrm{localIntegralSpan}_{\mathfrak l}(U_{\mathfrak l})$ up to a factor $N^2$ (`hScaledRep`, lines 164–175), and at each
+$\mathfrak l$ a scalar outside $\mathfrak l$ with controlled valuations elsewhere clears sections into $\Lambda$ (`hloc`, lines 176–204) — this is where
+`exists_away_prime_valuation_bound` (lines 75–96) is used. The imported lattice-generator lemma `exists_small_height_lattice_generators` (applied at lines 105,
+213) outputs $(d+1)n$ global generators, hence the factor $d+1$ in `gridDimension`; `local_integral_span_eq_of_clearing` (lines 46–62) converts "generates
+$\Lambda$ after clearing" into equality of local spans.
+
+**The uncontrolled height.** Finally `exists_product_height_bound_of_finite` gives some $J$ with bounded product coordinates for the patched family: there are
+finitely many products of $8g-8$ members, each has a fixed expansion, and $J$ is a bound for the finitely many coefficient heights
+([`IntegralSpanningBasisExistence.lean:121–123`](../Edition/P/Arithmetic/I/IntegralSpanningBasisExistence.lean#L121-L123)). No estimate on $J$ is claimed or
+needed. The output is assembled as span $=V_4$ (`he.trans hSpanBasis`), product bound `hJSpec`, and local equality by transitivity through $U$
+([`IntegralSpanningBasisExistence.lean:122–123`](../Edition/P/Arithmetic/I/IntegralSpanningBasisExistence.lean#L122-L123)).
+
+Summary of the division of labour in this chain: proved here are the $b'$ basis properties, $dx/dx=1$, the $\in T/\notin T$ dichotomy, the reindexing, and the
+patching hypotheses. Used as inputs are `exists_good_reduction_almost_all`, `exists_integral_section_basis`, `exists_separating_reduction`,
+`exists_small_height_lattice_generators`, and finiteness of product expansions. The lattice estimates and the halving descent use only the resulting
+`IsIntegralSpanningBasis J e` package.
+
 ```sh
 python3 scripts/inventory.py --copies project-02 P.M89177
 python3 scripts/inventory.py --read . project-02 P.M89177 | cat -n | sed -n '30,57p'
