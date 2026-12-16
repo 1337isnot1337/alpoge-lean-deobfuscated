@@ -545,3 +545,56 @@ $f$, giving $f=C(\sigma(G(0,1)))\prod_v(X-\theta_v)$, and homogenising back
 of $\Pi$ split at `P.M84219:238–239`; distinctness of the $(\theta_v)_0$ is
 what the certificate at `P.M84219:241–243` consumes.
 
+### The recursive descent behind the first conjunct
+The induction is `hMainInduct` inside [`height_bound_of_system_descent`](../Edition/P/Arithmetic/I/IteratedProjectiveLevelBounds.lean#L97-L117)
+(`w113920`, `P.M65039:92–112`), proving [`TowerHeightBound`](../Edition/P/Arithmetic/C/CharpolyTangentHeightDescent.lean#L406-L408) (`w631774`,
+`P.M04379:400–402`) from its named components `w155274`, `w634614`, `w336088`, `w111832`, and `w151413`. Fix a counterexample $x_0$ over $k$ of
+relative degree $d$, with $a$ the $d$ nonleading characteristic-polynomial coefficients
+[`lmulCharpolyCoeffs`](../Edition/P/Arithmetic/C/CharpolyTangentHeightDescent.lean#L170) (`w913974`, `P.M04379:164`). The induction state at
+`P.M65039:113–116` is $\forall s\,L\,\mathcal L\,c$, $\mathcal L.s=s$ ($s$ still-free coordinates among the $d$ coefficients), $d+n+2\le L$, $\mathcal
+L$ of size $2^{2^L}$, regular at $a$, $2^{2^{f^{[s]}L}}\le w497112$ where $f(L)=W(L)+d+3$ and $W(L)=w476793\,d\,n\,L$, and
+$(v075329\,d\,n\,s\,L)\cdot(v319926\,c+w067547\,(w497112\,d\,n)\,k)\le\mathrm{ht}(x_0)$, implies `False`. Here $v319926\,c=1+\sum\mathrm{ht}(c_i)$
+(`P.M04379:34`), [`descend_point_through_preimmersion`](../Edition/P/Arithmetic/C/CharpolyTangentHeightDescent.lean#L389-L395) is $v075329$
+(`P.M04379:383–389`), and [`factorialTowerBound`](../Edition/P/Arithmetic/T/TangentHeightAndRootInvariantStatements.lean#L66) is $W$, namely
+$\mathrm{towerExponent}(((d+3)!^6)^3,\,2(n+2),\,L+8(d+3))$ with $\mathrm{towerExponent}(K,k,L)=10^{12}(K+1)^3k(L+1)$
+([`towerExponent`](../Edition/P/Arithmetic/T/TangentHeightAndRootInvariantStatements.lean#L28), `P.M57360:23,31,61`). The counterexample assumption
+gives $\mathrm{ht}(x_0)/(n+2)\le w481695\,x_0$ (`P.M65039:104–112`).
+
+**Base case $s=0$.** The component `w336088` ([`zeroDimHeightBound`](../Edition/P/Arithmetic/C/CharpolyTangentHeightDescent.lean#L348-L350),
+`P.M04379:342–344`) says $\sum_l\mathrm{ht}(a_l)+d<G\,g\cdot v319926\,c$ when $\mathcal L.s=0$. At `P.M65039:119–130` it is applied with
+$G=v538031\,d\,3$, $g=2^{2^L}$, together with $\mathrm{ht}(x_0)\le\sum_l\mathrm{ht}(a_l)+d$, the first part of `w111832`
+([`charpolyCoeffHeightComparison`](../Edition/P/Arithmetic/C/CharpolyTangentHeightDescent.lean#L371-L375), `P.M04379:365–369`). Since
+$v075329\,d\,n\,0\,L=v538031\,d\,3\,(2^{2^L})$ (`P.M04379:384`), the state inequality at $s=0$ is contradicted by `linarith`.
+
+**Inductive step.** Let $W=W(L)$ and $Q_T=2(2^{2^W}+1)^d\cdot v075329\,d\,n\,s\,(W+d+3)$. The component `w151413`
+([`HeightComparison`](../Edition/P/Arithmetic/C/CharpolyTangentHeightDescent.lean#L382-L388), `P.M04379:376–381`) is applied at $Q_T$
+(`P.M65039:146–152`): its size hypothesis is supplied by monotonicity from $2^{2^W}\le w497112$ (`P.M65039:137–149`), and it returns a bounded
+relation $w739731\,(2^{2^W})\,(\mathrm{ht}(x_0)/(Q_T+1))\,(a\circ\mathcal L.e)$. Then `w634614`
+([`RegularStateReduction`](../Edition/P/Arithmetic/C/CharpolyTangentHeightDescent.lean#L339-L346), `P.M04379:333–338`) produces $\mathcal L',c'$
+regular at $a$, of size $(2^{2^W}+2)^{d+3}$, with $\mathcal L'.s+1=\mathcal L.s$ — one fewer free coordinate — and $v319926\,c'\le
+v319926\,c+(2^{2^W}+1)^d\cdot\mathrm{ht}(x_0)/(Q_T+1)$ (`P.M65039:155–156`). The size is lowered to $2^{2^{W+d+3}}$ by `w087642` (`P.M65039:20–30`,
+used at `P.M65039:167`), and the height budget is transported by `w980788` (`P.M65039:67–71`, at `P.M65039:157–165`) and `w786316` (`P.M65039:73–90`,
+at `P.M65039:166–167`), so the induction hypothesis applies at $(s,W+d+3)$.
+
+Inside `w151413`, the extra polynomial constraint is the $\xi$-dichotomy in
+[`height_estimate_of_lifting_data`](../Edition/P/Arithmetic/J/JacobianLiftingAndHeightEstimates.lean#L412-L480) (`w653428 : w678471`,
+`P.M46469:406–474`; `w678471` is `P.M04379:397–399`). If a free coordinate of $a$ vanishes, that case is closed directly (`P.M46469:416–419`).
+Otherwise one takes a tangent matrix $v$ from `w116457` (`P.M46469:421`) and the family $\xi$ from `v625783` (`P.M46469:422`) and splits by `w094405` (`P.M04379:346–351`): either
+the bounded relation already holds (`P.M46469:430–432`), or the tangent-lift relation `w419946 ξ a v` holds (`P.M46469:433`). In the second case the
+extension `w679797` builds a system whose new coordinates include the values $a\xi_i$ and in which every coordinate is $aP$ for a bounded integer
+polynomial $P$ (`P.M04379:358–363`, applied at `P.M46469:434–435`); the height-gap bound at $\mathrm{ht}(x_0)/(2(n+2))$ (`P.M46469:441–453`) and the
+coefficient bound from `w111832` (`P.M46469:454–458`) then feed `w885023`, yielding the bounded relation for $a\circ\mathcal L.e$
+(`P.M46469:468–474`). The proofs of `w336088` and `w634614` themselves are components assembled elsewhere (`P.M63413:134–145`); here only their
+statements and call sites are used.
+
+**Closing the constants.** Three proved estimates in `P.M65039` finish. First, $W(L)+d+3\le((d+3)!)^{76}(n+2)L$ for $d+2\le L$ (`w038460`,
+`P.M65039:190–212`), hence the $d$-fold iterate satisfies $X:=f^{[d]}(d+n+2)\le\bigl(((d+3)!)^{76}(n+2)\bigr)^d(d+n+2)$ (`w692167`,
+`P.M65039:225–232`; [`level_iterate_le_factorial_power_mul`](../Edition/P/Arithmetic/I/IteratedProjectiveLevelBounds.lean#L230-L237)). Second, given
+the growth input `w575420`, $v075329\,d\,n\,s\,L\le 2^{2^{2^{f^{[s]}L+s+13}}}$ (`w713612`, `P.M65039:263–306`;
+[`recursive_level_triple_exp_bound`](../Edition/P/Arithmetic/I/IteratedProjectiveLevelBounds.lean#L268-L311)), whose base case is
+$v538031\,d\,3\,(2^{2^L})\le2^{2^{2^{L+13}}}$ (`w201310`, `P.M65039:234–261`). Third, with $Z=((d+3)!)^{80(d+1)}(n+2)^{d+1}$ one has $X+d+13<Z$
+(`P.M65039:311–323`), so $2\cdot v075329\,d\,n\,d\,(d+n+2)\le2\cdot2^{2^{2^{X+d+13}}} =2^{2^{2^{X+d+13}}+1}\le2^{2^{2^Z}}=T_3(Z)$ and
+$w497112=2^{2^X}\le2^{2^Z}=T_2(Z)$ (`P.M65039:326–334`;
+[`explicit_projective_level_bound`](../Edition/P/Arithmetic/I/IteratedProjectiveLevelBounds.lean#L313-L341), proving `w224391` at `P.M04379:403–405`).
+The start $s=d$, $L=d+n+2$, $\mathcal L=v008273\,d$ (`P.M65039:40–46`) has parameter height $1$ (`P.M65039:59–62`), and $w236386=2\cdot
+v075329\,d\,n\,d\,(d+n+2)$ (`P.M04379:388`, `P.M65039:168–180`) is exactly the first-conjunct constant.
