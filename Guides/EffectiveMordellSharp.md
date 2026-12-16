@@ -300,7 +300,35 @@ Step 3 of A.2 rests on four lemmas proved in other files of project 03: the thre
 4. $F$ has positive degree, since a monic polynomial of degree zero is $1$, and a unit is not irreducible ([lines 39–43](../Edition/P/Arithmetic/R/ResultantWithDerivativeNonzero.lean#L39-L43)). So there are $p,q$ with $Fp+F_Zq=\operatorname{Res}(F,F_Z)$ ([lines 44–45](../Edition/P/Arithmetic/R/ResultantWithDerivativeNonzero.lean#L44-L45)). Modulo $F$ this reads $\overline{F_Z}\cdot\bar q=\operatorname{Res}(F,F_Z)$ in $k[U,V][Z]/(F)$ ([lines 46–49](../Edition/P/Arithmetic/R/ResultantWithDerivativeNonzero.lean#L46-L49)).
 5. The quotient is free over $k[U,V]$, with the power basis ([line 50](../Edition/P/Arithmetic/R/ResultantWithDerivativeNonzero.lean#L50)), and the norm of a scalar $r$ is $r^m$, where $m$ is the rank. Taking norms gives $\Delta\cdot\operatorname{Norm}(\bar q)=\operatorname{Res}(F,F_Z)^m\ne0$. So $\Delta\ne0$ ([lines 51–56](../Edition/P/Arithmetic/R/ResultantWithDerivativeNonzero.lean#L51-L56)).
 
-At the call site the irreducibility hypothesis comes from `irreducible_lift_masked_pushforward` ([line 29 of the chart argument](../Edition/P/Arithmetic/P/PlaneCurveChartCommonDivisorDegree.lean#L29)), which is not traced here.
+At the call site the irreducibility hypothesis comes from [`irreducible_lift_masked_pushforward`](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L215-L216) ([line 29 of the chart argument](../Edition/P/Arithmetic/P/PlaneCurveChartCommonDivisorDegree.lean#L29)). Its proof has three parts.
+
+**Why smoothness makes a homogeneous polynomial irreducible.** [`irreducible_of_gradient_ne_zero`](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L143-L145) works over an algebraically closed field. It assumes $G$ homogeneous and some partial derivative nonzero at every nonzero point.
+
+1. A constant polynomial has all derivatives zero. So $G$ is not constant and not a unit ([lines 146–155](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L146-L155)).
+2. Suppose $G=ab$ with neither factor a unit. Both factors are nonzero. Each has positive total degree ([lines 130–136](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L130-L136) and [lines 159–164](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L159-L164)).
+3. The top homogeneous component of a product is the product of the top components ([lines 101–103](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L101-L103)). Since $G$ is homogeneous, $G$ equals that product ([lines 165–169](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L165-L169)).
+4. The next paragraph gives a nonzero point where both top components vanish. At that point every partial derivative of the product vanishes by the product rule ([lines 173–179](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L173-L179)).
+
+That contradicts smoothness. So one factor is a unit, and $G$ is irreducible.
+
+**Why the two top components have a common nonzero zero.** [`exists_nonzero_common_zero2`](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L54-L57) is a dimension count. It takes two polynomials in at least three variables. Both vanish at the origin. The field is an algebraically closed extension.
+
+1. Suppose their only common zero is the origin. The ideal they generate then has radical equal to the maximal ideal of the origin ([lines 59–80](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L59-L80)).
+2. So that maximal ideal is the only minimal prime over the generated ideal ([lines 81–83](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L81-L83)).
+3. A height bound for minimal primes bounds its height by the number of generators. That number is two ([lines 84–90](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L84-L90)).
+4. Killing the first three variables one at a time gives a strict chain of prime ideals inside it ([lines 16–18](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L16-L18) and [lines 28–36](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L28-L36)).
+5. So the height is at least three ([lines 38–52](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L38-L52) and [lines 91–99](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L91-L99)).
+
+The two bounds clash. A positive-degree homogeneous component vanishes at the origin ([lines 138–141](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L138-L141)). So the count applies to both top components ([lines 170–172](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L170-L172)).
+
+**Why irreducibility passes to the normalized chart.** The chart substitution is a ring isomorphism. Its inverse sends the coefficient variables to $X_0-uX_1$ and $X_2-vX_1$. It sends the root variable to $X_1$ ([lines 198–213](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L198-L213)).
+
+1. Base change commutes with the chart substitution. The proof is by induction on the polynomial ([lines 187–196](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L187-L196)).
+2. So the lifted normalized chart polynomial is a constant times the image of the base-changed $G$ ([lines 217–223](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L217-L223)).
+3. The constant is the inverse of $G(u,1,v)$. It is nonzero by the choice of chart point, hence a unit ([lines 224–226](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L224-L226)).
+4. Units and ring isomorphisms preserve irreducibility. Homogeneity and smoothness pass to the algebraic closure with $G$ ([lines 227–228](../Edition/P/Arithmetic/P/PlaneCurveChartIrreducibility.lean#L227-L228)).
+
+The previous parts then finish the proof.
 
 **Why the three derivatives have no common zero on the chart.** [`ProjectiveSmoothnessCondition`](../Edition/P/Arithmetic/N/NumberFieldCurveHeightStatements.lean#L41-L43) says that $G$ is homogeneous of degree $N$ and that at every nonzero $P\in\bar k^3$ some partial derivative $\partial_iG(P)$ is nonzero. [`masked_pushforward_gradient_ne_zero`](../Edition/P/Arithmetic/C/ChartDerivativeChainRule.lean#L106-L109) carries this to the chart: at every nonzero $(x,y,z)\in\bar k^3$, one of $F_U^{\mathrm{coef}}$, $F_V^{\mathrm{coef}}$, $F_Z$ is nonzero.
 
@@ -385,7 +413,7 @@ It says $\operatorname{Norm}(H)$ vanishes at $(x,z)$ exactly when some $y$ has $
    A Bezout identity then exhibits an inverse for the class ([lines 66–71](../Edition/P/Arithmetic/R/ResultantVanishesIffCommonRoot.lean#L66-L71)).
 4. Chaining the three steps gives the stated equivalence ([lines 75–80](../Edition/P/Arithmetic/R/ResultantVanishesIffCommonRoot.lean#L75-L80)).
 
-This subsection still uses `irreducible_lift_masked_pushforward` and `adjoin_root_norm_is_homogeneous` by statement.
+This subsection still uses `adjoin_root_norm_is_homogeneous` by statement.
 
 ### B. Project 06, Siegel: from $\deg R>N$ to $\deg h+N<\deg D_0$
 
