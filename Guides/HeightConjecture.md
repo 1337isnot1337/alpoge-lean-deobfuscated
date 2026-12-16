@@ -433,6 +433,87 @@ $$
 Since $A.\dim=g$, $\log V=g\log(2\,\mathrm{chartConst})+g(\varepsilon-1)T$ with $T=\log t$; the computation of this logarithm (`P.M11499 124–143`, [`#L129-L148`](../Edition/P/AbelianHeights/L/LogarithmicWedgesAndSlopeSharpness.lean#L129-L148)) and the choice of $k$ making $\delta T/2$ exceed the $k$-independent intercept (`P.M11499 62–69`, [`#L67-L74`](../Edition/P/AbelianHeights/L/LogarithmicWedgesAndSlopeSharpness.lean#L67-L74))
 are the steps already traced above.
 
+### Top-level assembly: five conjuncts, adapters, and the lower bound
+
+[`Statements.HeightConjecture 303–308`](../Edition/Statements/HeightConjecture.lean#L303-L308) pack the public statement as
+
+$$
+\mathrm{StableHeightWith}\ \mathrm{ack}_{28}\ \land\
+\mathrm{StableNeronHeightWith}\ \mathrm{ack}_{28}\ \land\
+\mathrm{DegreeIsStable}\ \land\ \mathrm{SlopeSharp}\ \land\
+\mathrm{AllVarietiesOccurInFamilies},
+$$
+
+with $\mathrm{ack}_{28}=\lambda g\,n\,d,\ \mathrm{ack}\ 28\ (g+n+d+5)$. [`HeightConjectureEquiv.iff`](../Edition/Statements/HeightConjectureDefinitions.lean#L139-L144) transports this, conjunct by conjunct
+via `and_congr`, to the imported `2`-versions: `StableHeightWith2` (`height`), `NeronIdealHeightBound` (`stable_neron_height_with_iff`), `DegreeIsStable2` (`degree`), `SlopeSharp2` (`slope`), and
+`AllVarietiesOccurInFamilies2` (`all_varieties_in_families_iff`) at the same $\mathrm{ack}_{28}$. Each adapter is a pair of constructor directions converting between statement-side and proof-side abelian
+varieties, top-form models, and smooth models (`toA`, `toF`, `toN` versus `toStatement…`); for the fifth conjunct both directions only repackage $\langle hS,m,\mathrm{hm},H\rangle$
+([`HeightConjectureDefinitions 130–137`](../Edition/Statements/HeightConjectureDefinitions.lean#L130-L137)).
+
+The published tuple is [`HeightConjectureProof.published_result`](../Edition/Statements/HeightConjectureProved.lean#L12-L15):
+
+$$
+\langle\mathrm{importedStableHeightBound},\
+\mathrm{importedStableNeronHeightBound},\
+\mathrm{importedDegreeStability},\
+\mathrm{importedSlopeSharpness},\
+\mathrm{importedAllVarietiesOccurInFamilies}\rangle
+$$
+
+fed to `.2` of the iff. The first, third, and fourth live in `ArithmeticCore.AbelianHeights2.ArtinSchreier` (`P.M67914` and `P.M35971`); the second and fifth in `ArithmeticCore.Effective.DualAssembly`
+(`P.M34430`).
+
+**The `P.M34430` instantiations.** In [`AckermannPointsAndHeightBoundsPart2`](../Edition/P/Arithmetic/A/AckermannPointsAndHeightBoundsPart2.lean#L21-L42): `ack_bound_explicit` (`w637567`, `P.M34430 16–19`)
+is the common upper bound; `importedStableNeronHeightBound` (`w570642`, `P.M34430 24–25`) and `height_bound_ack` (`w139460`, `P.M34430 27–28`) are the two projections of `neron_faltings_bounds_of_ideal
+equivariant_lift_exists dual_spec_holds _ ack_bound_explicit`; `importedAllVarietiesOccurInFamilies` (`P.M34430 30`) is traced above; and `dual_bound_holds` (`w021630`, `P.M34430 32–34`) is
+`archimedean_top_form_bound` fed, in `FaltingsBoundReduction` order ([`P.M95310 16–17`](../Edition/P/AbelianHeights/T/TopFormFinitenessReductions.lean#L21-L22)), by `dual_points_input`,
+`dual_points_consequence`, `dual_foundation_triple`, `dual_final_assembly`, `small`, the packaged `top_form_height_finiteness dual_foundation dual_foundation_step dual_points_input dual_auxiliary_reduction
+dual_reduction_witness`, and `dual_spec_holds`, after which the three underscores $R,C,C'$ are fixed by `projective_level_ack_bound` ($R=\mathrm{importedProjectiveLevelBound}$,
+$C=\mathrm{finalHeightConstant2}\ R\ (\lambda t,\mathrm{ack}\ 23\ (t+5))$) and by `height_bound_ack` ($C'=\mathrm{ack}_{28}$). The remaining theorem `auxiliary_spec_holds` (`w499611`, `P.M34430 36–37`)
+proves `ProperModelsAllDimensions` from seven named inputs; it is not one of the five tuple entries above.
+
+**Inside `ArchimedeanTopFormBound`.** The statement (`w892818`, [`P.M83446 10–13`](../Edition/P/AbelianHeights/A/ArchimedeanTopFormHeightStatement.lean#L16-L19)) is: for every regular $m$ there is
+$h\in\mathbb R$ with
+
+$$
+m.\mathrm{relFaltingsHeight2}
+=\bigl((\mathrm{finrank}\ \mathbb Q\ K)\cdot h:\mathbb R\bigr)\ \text{in EReal},
+\qquad
+\forall H,\ \mathrm{Eventually2}\ \cdots\ \mathrm{DegreeBelow2}\ m\
+(\mathrm{smoothMultipliers2}\ \cdots)\ H\to h\le H.
+$$
+
+Its proof `archimedean_top_form_bound` (`w581250`, [`P.M86639 73–104`](../Edition/P/AbelianHeights/A/ArchimedeanTopFormBounds.lean#L79-L110)) first chooses $S$ from `Small2` and applies
+`FaltingsHeightBound2 C'` (`hLog`) at $n=0$, which by [`P.M60722 29–30`](../Edition/P/AbelianHeights/C/ConductorDiscriminantHeightBounds.lean#L35-L36) is
+$m.\mathrm{relFaltingsHeight2}\le((\mathrm{finrank}\ \mathbb Q\ K\cdot H_{0}:\mathbb R):\mathrm{EReal})$ for the finite cutoff $H_{0}$ at $n=0$, so $m.\mathrm{relFaltingsHeight2}\ne\top$. It then covers the transported form by an
+everywhere-regular form over $\overline{\mathbb Q}$: in dimension $0$ by `exists_embedding_of_dim_zero` using surjectivity of $\mathrm{algebraMap}\ K\ A.\mathrm{functionField2}$; in positive dimension by
+the level-$2$ optimal form as above, transported regularity (`embedded_regular_of_regular`), the proportionality scalar $c_{1}$ from optimality, and the first component of `EverywhereRegularClosure`
+([`P.M86639 77–91`](../Edition/P/AbelianHeights/A/ArchimedeanTopFormBounds.lean#L83-L97)). `TopFormHeightFiniteness` (`hEval`) then gives $m.\mathrm{relFaltingsHeight2}\ne\bot$. Set
+$h=m.\mathrm{relFaltingsHeight2}.\mathrm{toReal}/\mathrm{finrank}\ \mathbb Q\ K$; `EReal.coe_toReal` with the two finiteness facts proves the displayed equality. For the bound, `faltingsHeightLeFormBound` (`w817392`, [`P.M40813 125–127`](../Edition/P/AbelianHeights/H/HeightProofStatementsAndReductions.lean#L131-L133), the `hBAux` argument)
+at $H$ (with `integral_mem_range_algebraMap` supplying its algebraic-elements hypothesis) gives $m.\mathrm{relFaltingsHeight2}\le((\mathrm{finrank}\ \mathbb Q\ K)\cdot H)$; rewriting by `coe_toReal` and
+dividing by $\mathrm{finrank}\ \mathbb Q\ K>0$ (`div_le_iff₀`, `linarith`) gives $h\le H$ ([`P.M86639 92–104`](../Edition/P/AbelianHeights/A/ArchimedeanTopFormBounds.lean#L98-L110)).
+
+This $h$ is exactly the lower bound needed for the first conjunct: [`importedStableHeightBound`](../Edition/P/AbelianHeights/A/AbelianHeightBoundsFromSmoothModels.lean#L91-L94) (`w235024`, `P.M35971
+86–89`) forms `isGLB_csInf ⟨_, h⟩ ((dual_bound_holds K A m hm).imp fun _ h => h.2)`, where (in the quoted term) the first `h` is the `ack_bound_explicit` witness
+$H_{n}\in\mathrm{bounds2}\ m$ and `.imp` discards the EReal equality, keeping only $\forall H\in\mathrm{bounds2}\ m,\ h\le H$ for the lower-bound $h$. Then `hGLB.1 h` is $\mathrm{stableHeight2}\ m\le H_{n}$.
+
+**The `P.M67914` stability and slope inputs.** [`additionLawsExistIff`](../Edition/P/AbelianHeights/A/AbelianHeightConjectureAssembly.lean#L53-L58) (`w727006`, `P.M67914 48–53`) is `SemistableModelBound ∧
+UniqueCompatibleGroupLaw`, proved by `height_bounds_of_ingredients` from the named local, torsion-finiteness, Frobenius, and base-change ingredients listed there. `semistable_model_bound` (`w093678`,
+`P.M67914 55`) is `.1`; `unique_compatible_group_law` (`w235589`, `P.M67914 57`) is `.2`; `importedDegreeStability` (`w780226`, `P.M67914 59`) is `lower_consequence_of_height_lower semistable_model_bound`
+(the closed-ray argument traced above).
+
+`importedSlopeSharpness` (`w244196`, `P.M67914 61–65`) is `slope_sharpness_of_log_bounds _ ack_bound_explicit importedAllVarietiesOccurInFamilies dual_bound_holds three_factor_integral_bound
+curve_product_form_bounds curve_log_differential_representation height_bound_of_log_lattice number_field_principal_ideal_result (exists_family_member_of_parts …)`. Against `SlopeSharpReduction` (`w028003`,
+[`P.M00430 54–55`](../Edition/P/AbelianHeights/E/ExplicitFamilyHeightIngredients.lean#L60-L61)) the arguments line up as: $C=\mathrm{ack}_{28}$ (the underscore, fixed by `ack_bound_explicit`),
+`IdealHeightBound2 C`, `AllVarietiesOccurInFamilies2`, `ArchimedeanTopFormBound`, `InverseIntegralBound` (`three_factor_integral_bound`, `w089943`), `CurveProductFormBounds` (`curve_product_form_bounds`,
+`w590212`), `InvariantDifferentialLogForm` (`curve_log_differential_representation`, `w269442`), `HeightLowerBoundFromVolume` (`height_bound_of_log_lattice`, `w002568`), `BadPrimesNormBound`
+(`number_field_principal_ideal_result`, `w105467`), and `ExistsGoodFamilyVariety` by `exists_family_member_of_parts` with `weierstrass_abelian_variety_data`, `abelian_unit_and_product_data`,
+`torsion_integrality_and_reduction division_polynomial_mul_formula`, `closed_point_stalk_locality`, and `product_function_field_of_generic_maps closed_point_stalk_locality` in the order of [`P.M95388
+111–112`](../Edition/P/AbelianHeights/E/EllipticFamilyGoodReduction.lean#L117-L118). Finally `models_exist_in_every_dimension` (`w647942`, `P.M67914 70`) proves `PointedCurveExistence` ($\forall g\,\exists
+K\,A\,\mathcal N$, with $\mathcal N$ Néron and semiabelian reduction, $\dim A=g$; `w710469` definition at [`P.M02850 68–69`](../Edition/P/AbelianHeights/A/AbelianHeightAndReductionStatements.lean#L73-L74))
+from `unique_compatible_group_law` and `auxiliary_height_result` (`SmoothModelIntegrality`, `P.M67914 67–68`). Like `auxiliary_spec_holds`, it is an asserted existence theorem in the assembly file, not a
+tuple entry in `HeightConjectureProved`.
+
 The [source inventory](../CONTRIBUTING.md#trace-the-mathematics) locates the slope calculation in [MIT source](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) part 4.
 
 ```sh
