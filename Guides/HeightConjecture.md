@@ -476,6 +476,32 @@ $c_{i}\bullet D(x_{i})=a_{i}\bullet u_{i}^{-1}\bullet D(u_{i})$, and witness `In
 $\prod c_{i}$ and $\prod a_{i}$ over the wedge. Applied with $c_{i}=(2y_{i}+x_{i})^{-1}$ this proves, after `simp only [formIn2, Algebra.algebraMap_self_apply, hmDeg, hmBound]`, that $m.\mathrm{formIn2}$
 lies in the log lattice at every $\mathcal O$ ([`P.M11499 95–100`](../Edition/P/AbelianHeights/L/LogarithmicWedgesAndSlopeSharpness.lean#L100-L105)).
 
+**The logarithmic differential.** `curve_log_differential_representation` (`w269442`, [`P.M37730
+179–210`](../Edition/P/AbelianHeights/W/WeierstrassLogDifferentialRepresentation.lean#L185-L216)) proves `InvariantDifferentialLogForm`. Write $\eta=2y+x$ and $\xi=3x^{2}+8tx+t-y$. If $\eta=0$
+take $a=0$, $u=1$. Otherwise put $\omega=\eta^{-1}\bullet D\ x$.
+
+1. **Four exact multiples of $\omega$** ([`P.M37730 187–205`](../Edition/P/AbelianHeights/W/WeierstrassLogDifferentialRepresentation.lean#L193-L211)). Applying $D$ to the curve equation gives
+   $\eta\bullet D\ y=\xi\bullet D\ x$ (`curve_differential_relation`, [`P.M37730 160–167`](../Edition/P/AbelianHeights/W/WeierstrassLogDifferentialRepresentation.lean#L166-L173)). Hence
+   $D\ x=\eta\,\omega$, $D\ y=\xi\,\omega$, $D\ \eta=(2\xi+\eta)\,\omega$ and $D\ \xi=((6x+8t)\eta-\xi)\,\omega$.
+2. **A good pair gives the form** (`exists_log_differential_of_ratio`, [`P.M37730 169–175`](../Edition/P/AbelianHeights/W/WeierstrassLogDifferentialRepresentation.lean#L175-L181)). Call $(u,c)$
+   good when $u\ne0$, $c\ne0$ and $u/c\in\mathcal O$ ([`P.M37730 15`](../Edition/P/AbelianHeights/W/WeierstrassLogDifferentialRepresentation.lean#L21)). If $D\ u=c\,\omega$ for a good pair, then
+   $\omega=(u/c)\bullet u^{-1}\bullet D\ u$.
+3. **One of the four pairs is good** (`curve_valuation_ratio_cases`, [`P.M37730 35–158`](../Edition/P/AbelianHeights/W/WeierstrassLogDifferentialRepresentation.lean#L41-L164)). The pairs are
+   $(x,\eta)$, $(y,\xi)$, $(\eta,2\xi+\eta)$ and $(\xi,(6x+8t)\eta-\xi)$. Suppose none is good. By `fail` ([`P.M37730 17–26`](../Edition/P/AbelianHeights/W/WeierstrassLogDifferentialRepresentation.lean#L23-L32)),
+   a bad pair with $u\ne0$ has $c=u\,p$ for some $p$ in the maximal ideal $\mathfrak m$ of $\mathcal O$. First $x\ne0$, since $x=0$ forces $y=0$ and so $\eta=0$; then $\eta=x\,p_{1}$. Each case below writes $1$ as an
+   element of $\mathfrak m$.
+   - **$x\in\mathcal O$** ([`P.M37730 52–124`](../Edition/P/AbelianHeights/W/WeierstrassLogDifferentialRepresentation.lean#L58-L130)). Then $y\in\mathcal O$, because $y^{-1}\in\mathfrak m$ would
+     put $1$ in $\mathfrak m$ through the curve equation. Also $y\ne0$, since otherwise $\eta=x$ and $p_{1}=1$, and $\xi\ne0$, since otherwise the third pair is good. The other failures give
+     $\xi=y\,p_{2}$, $2\xi+\eta=\eta\,p_{3}$ and $(6x+8t)\eta-\xi=\xi\,p_{4}$. So three elements lie in $\mathfrak m$: $12x+16t+1=p_{3}-p_{4}+p_{3}p_{4}$, then
+     $6x^{2}+16tx+x+2t=2\,y\,p_{2}+x\,p_{1}$, and $x(4x+1)(x+4t)=\eta^{2}=(x\,p_{1})^{2}$. Since $\mathfrak m$ is prime, one of $x$, $4x+1$, $x+4t$ lies in $\mathfrak m$, and in each case an explicit
+     polynomial identity (checked by `ring`) writes $1$ as a combination of these elements.
+   - **$x\notin\mathcal O$** ([`P.M37730 125–158`](../Edition/P/AbelianHeights/W/WeierstrassLogDifferentialRepresentation.lean#L131-L164)). Then $x^{-1}\in\mathfrak m$. Here $y\ne0$, since $y=0$
+     would make $1=x^{-1}(-4t-t\,x^{-1})$. With $\xi=y\,q$, the identities `h1`–`h4` eliminate $y$ and give
+     $1=x^{-1}(\cdots)+p_{1}(3p_{1}-2-2q)+2q\in\mathfrak m$.
+
+The main proof applies step 2 to whichever pair step 3 returns, using the matching multiple from step 1 ([`P.M37730
+206–210`](../Edition/P/AbelianHeights/W/WeierstrassLogDifferentialRepresentation.lean#L212-L216)).
+
 **From volume to stable height.** In the slope assembly, `hPow` supplies $A,x,y$ with $A.\dim=g$; the fifth assertion supplies a regular $m_{0}$ on $A$; only $m_{0}.\mathrm{isTranscendenceBasis}.1$ is
 passed as algebraic independence of the coordinates of $m_{0}$. `CurveProductFormBounds` then returns $m$ as above ([`P.M11499
 77–83`](../Edition/P/AbelianHeights/L/LogarithmicWedgesAndSlopeSharpness.lean#L82-L88)). Put $U_{t}=\mathrm{chartConst}\cdot t^{\varepsilon-1}$ (where $\mathrm{chartConst}$ is the positive constant from `InverseIntegralBound`, `w535453`,
