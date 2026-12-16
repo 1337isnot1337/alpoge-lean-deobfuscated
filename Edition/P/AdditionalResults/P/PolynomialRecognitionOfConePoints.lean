@@ -108,7 +108,7 @@ theorem Cone.exists_defining_polynomials (h : Cone U f) {v : ι → ℂ} (hWitne
       smul_mem' := fun _ _ a z hz => by rw [smul_eq_mul, map_mul, a z hz, mul_zero] }
   have hI : ∀ P, P ∈ I ↔ ∀ z ∈ coneImage U f, eval z P = 0 := fun _ => Iff.rfl
   have : I.IsPrime := ⟨(Ideal.ne_top_iff_one _).2 fun c => by
-    simpa using c _ ⟨_, hU.choose_spec, 1, rfl⟩, vanishes_on_cone_mul_iff_factor h⟩
+    simpa using c _ ⟨_, hU.choose_spec, 1, rfl⟩, vanishes_on_cone_or_of_mul h⟩
   clear_value I
   have hEvalI : ∀ P ∈ I, eval v P = 0 := fun P hP =>
     h0 P fun u hu c => (hI P).1 hP _ ⟨u, hu, c, rfl⟩

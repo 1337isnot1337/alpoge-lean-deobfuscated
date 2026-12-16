@@ -431,7 +431,7 @@ namespace centered_path_approximation_exists
 
 abbrev PadicRatFunc (p : ℕ) [Fact p.Prime] := RatFunc (PadicAlgCl p)
 
-theorem gaussValuation_le_of_valuation {p : ℕ} [Fact p.Prime] (b : PadicClosure p) (s : ℝ) (k : ℤ) (w : Valuation (PadicRatFunc p) Γ)
+theorem valuation_prime_eq_mk_log_norm {p : ℕ} [Fact p.Prime] (b : PadicClosure p) (s : ℝ) (k : ℤ) (w : Valuation (PadicRatFunc p) Γ)
     (hw : ∀ P, w (algebraMap (PadicClosure p)[X] (PadicRatFunc p) P) = centeredWeightedPolynomialValue b true s k P) :
     w (p : PadicRatFunc p) = mk (Real.log ‖(p : PadicClosure p)‖) 0 := by
   have hp : (p : PadicClosure p) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
@@ -481,11 +481,11 @@ theorem approxLog_sum_bound {p : ℕ} [Fact p.Prime] (l : PadicClosure p → Pad
   refine Valuation.map_sub_le _ ?_ ?_
   · refine valuation_div_le_mul_of_div_eq _ _ _ (algebraMap (PadicClosure p)[X] (PadicRatFunc p) X * algebraMap (PadicClosure p)[X] (PadicRatFunc p) H)
       _ _ ?_ (by field_simp)
-    rw [gaussValuation_le_of_valuation b s k w hw, map_mul]
+    rw [valuation_prime_eq_mk_log_norm b s k w hw, map_mul]
     exact hm X H
   · refine valuation_div_le_mul_of_div_eq _ _ _ (algebraMap (PadicClosure p)[X] (PadicRatFunc p) X *
       (algebraMap (PadicClosure p)[X] (PadicRatFunc p) Y * algebraMap (PadicClosure p)[X] (PadicRatFunc p) H)) _ _ ?_ (by field_simp)
-    rw [gaussValuation_le_of_valuation b s k w hw, map_mul, map_mul]
+    rw [valuation_prime_eq_mk_log_norm b s k w hw, map_mul, map_mul]
     calc _ ≤ w (algebraMap (PadicClosure p)[X] (PadicRatFunc p) X) * (mk (Real.log ‖(p : PadicClosure p)‖) 0 *
           (w (algebraMap (PadicClosure p)[X] (PadicRatFunc p) Y) *
             w (algebraMap (PadicClosure p)[X] (PadicRatFunc p) H))) := mul_le_mul_right (hm Y H) _
@@ -559,7 +559,7 @@ theorem gaussValuation_logTwist_le {p : ℕ} [Fact p.Prime] (l : PadicClosure p 
         w (x * (algebraMap (PadicClosure p)[X] (PadicRatFunc p) X * algebraMap (PadicClosure p)[X] (PadicRatFunc p) H)) := by
   have hm := approxLog_pow_bound l hl b s k X H
   simp only [← hw, map_sub, map_mul] at hm
-  rw [gaussValuation_le_of_valuation b s k w hw, map_mul, map_mul]
+  rw [valuation_prime_eq_mk_log_norm b s k w hw, map_mul, map_mul]
   calc _ ≤ w x * (mk (Real.log ‖(p : PadicClosure p)‖) 0 *
         (w (algebraMap (PadicClosure p)[X] (PadicRatFunc p) X) *
           w (algebraMap (PadicClosure p)[X] (PadicRatFunc p) H))) := mul_le_mul_right hm _
@@ -576,7 +576,7 @@ theorem gaussValuation_logTwist_mul {p : ℕ} [Fact p.Prime] (l : PadicClosure p
         (w (algebraMap (PadicClosure p)[X] (PadicRatFunc p) H)) := by
   have ha := approxLog_add_bound l hl b s k X H
   simp only [← hw, map_sub] at ha
-  rwa [gaussValuation_le_of_valuation b s k w hw]
+  rwa [valuation_prime_eq_mk_log_norm b s k w hw]
 
 theorem gaussValuation_logTwist_add {p : ℕ} [Fact p.Prime] (l : PadicClosure p → PadicClosure p) (hl : isApproxPadicLog p l) (b : PadicClosure p)
     (s : ℝ) (k : ℤ) (w : Valuation (PadicRatFunc p) Γ)
@@ -708,7 +708,7 @@ theorem gaussValuation_logTwist_ratio {p : ℕ} [Fact p.Prime] (l : PadicClosure
         (logTwistCombination l b (C (p : PadicClosure p)) 1 - p) := by ring
   rw [e]
   refine Valuation.map_add_le _ (by rw [Valuation.map_neg]; exact hR) ?_
-  rw [hQ, hw, gaussValuation_le_of_valuation b s k w hw]
+  rw [hQ, hw, valuation_prime_eq_mk_log_norm b s k w hw]
   have h1 : ‖l 1‖ ≤ ‖(p : PadicClosure p)‖ := by
     have := hl.1 1 1 one_ne_zero one_ne_zero
     rwa [mul_one, sub_sub, ← two_mul, show l 1 - 2 * l 1 = -l 1 by ring, norm_neg] at this
@@ -1547,7 +1547,7 @@ theorem valuation_shift_le {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
     exact (mul_le_of_le_one_right' (valuation_aeval_integral_le v x hc hx _)).trans_lt (hxq i)
   exact Valuation.map_add_lt _ (Valuation.map_add_lt _ (t 0) (t 1)) (t 2)
 
-theorem valuation_relation_lt {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
+theorem valuation_aeval_eq_one_of_unit_constant_coeff {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
     [Algebra (PadicAlgCl p) F] (v : Valuation F Γ) (x : Fin 3 → F) (q : Fin 3 → PadicAlgCl p)
     (hc : ∀ a : PadicAlgCl p, a ≠ 0 → v (algebraMap (PadicAlgCl p) F a) = 1)
     (hx : ∀ i, v (x i) ≤ 1) (hxq : ∀ i, v (x i - algebraMap (PadicAlgCl p) F (q i)) < 1)
@@ -1651,7 +1651,7 @@ theorem valuation_relation_eq {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Alg
   have hxValLe : ∀ i, H.u α (x i) ≤ 1 := fun i => by
     rw [← sub_add_cancel (x i) (algebraMap (PadicAlgCl p) F (q i))]
     exact (Valuation.map_add _ _ _).trans (max_le (hxq i).le (hcle _))
-  have hRelLt := valuation_relation_lt (H.u α) x q hcst hxValLe hxq hCoordNormLt B hB hB0
+  have hRelLt := valuation_aeval_eq_one_of_unit_constant_coeff (H.u α) x q hcst hxValLe hxq hCoordNormLt B hB hB0
   have hEvalNeZero43 : MvPolynomial.aeval x B ≠ 0 := fun h => by
     rw [h, Valuation.map_zero] at hRelLt; exact zero_ne_one hRelLt
   rw [Valuation.map_div, hRelLt, div_one] at hu
@@ -1687,7 +1687,7 @@ theorem valuation_relation_eq {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Alg
   have hNormConstCoeff : ‖(MvPolynomial.C 1 - T 2).coeff 0‖ = 1 := by
     rw [MvPolynomial.coeff_sub, MvPolynomial.coeff_C, if_pos rfl]
     exact norm_one_sub_of_norm_lt_one hT2CoeffLt
-  have hRelLtAux := valuation_relation_lt (H.u α) x q hcst hxValLe hxq hCoordNormLt _ hOneSubCoeffLe hNormConstCoeff
+  have hRelLtAux := valuation_aeval_eq_one_of_unit_constant_coeff (H.u α) x q hcst hxValLe hxq hCoordNormLt _ hOneSubCoeffLe hNormConstCoeff
   have hUne : MvPolynomial.aeval x (MvPolynomial.C 1 - T 2) ≠ 0 := fun h => by
     rw [h, Valuation.map_zero] at hRelLtAux; exact zero_ne_one hRelLtAux
   refine ⟨e, he0, (MvPolynomial.C 1 - T 2) *
@@ -1783,7 +1783,7 @@ theorem integerRing_noetherian {p : ℕ} [Fact p.Prime]
   refine ⟨-((minpoly ℚ_[p] x).coeff 0).valuation * k, ?_⟩
   rw [hk, pow_mul, hNormPowDeg, Padic.norm_eq_zpow_neg_valuation hc, ← zpow_natCast, ← zpow_mul]
 
-theorem mem_integerRing_iff {p : ℕ} [Fact p.Prime] (L : IntermediateField ℚ_[p] (PadicAlgCl p))
+theorem exists_mem_integer_ring_eq_mul_of_norm_le {p : ℕ} [Fact p.Prime] (L : IntermediateField ℚ_[p] (PadicAlgCl p))
     {x y : PadicAlgCl p} (hx : x ∈ integerRingOf L) (hy : y ∈ integerRingOf L)
     (h0 : y ≠ 0) (hxy : ‖x‖ ≤ ‖y‖) : ∃ w ∈ integerRingOf L, x = y * w := by
   refine ⟨x * y⁻¹, ⟨L.mul_mem hx.1 (L.inv_mem hy.1), ?_⟩, by field_simp⟩
@@ -1825,7 +1825,7 @@ theorem integerRing_norm_lt_one_ideal {p : ℕ} [Fact p.Prime]
           ‖(y : PadicAlgCl p)‖ ^ (finrank ℚ_[p] L).factorial := by
         rw [hm, hyk]; exact zpow_le_zpow_right₀ hp1.le (by omega)
       exact (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) hN).mp h2
-    obtain ⟨w, hw, hxw⟩ := mem_integerRing_iff L x.2 y.2
+    obtain ⟨w, hw, hxw⟩ := exists_mem_integer_ring_eq_mul_of_norm_le L x.2 y.2
       (fun h => hy0 (Subtype.ext h)) hxy
     rw [Submodule.mem_span_singleton]
     exact ⟨⟨w, hw⟩, Subtype.ext (by simp [hxw, mul_comm])⟩
@@ -1840,7 +1840,7 @@ theorem exists_noetherian_subring_containing {p : ℕ} [Fact p.Prime] (S : Finse
   have := integerRing_norm_lt_one_ideal (IntermediateField.adjoin ℚ_[p] (S : Set (PadicAlgCl p)))
   refine ⟨integerRingOf (IntermediateField.adjoin ℚ_[p] (S : Set (PadicAlgCl p))),
     inferInstance, fun s hs h1 => ⟨IntermediateField.subset_adjoin _ _ hs, h1⟩,
-    fun x hx => hx.2, fun x hx y hy h0 hxy => mem_integerRing_iff _ hx hy h0 hxy⟩
+    fun x hx => hx.2, fun x hx y hy h0 hxy => exists_mem_integer_ring_eq_mul_of_norm_le _ hx hy h0 hxy⟩
 
 theorem valuation_finset_sum_le_max {A Γ₀ : Type*} [CommRing A] [LinearOrderedCommGroupWithZero Γ₀]
     (v : Valuation A Γ₀) {ι : Type*} (s : Finset ι) (a b : ι → A) (ha : ∀ i, v (a i) ≤ 1)
@@ -2766,7 +2766,7 @@ theorem relation_lead_coeff_unit {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
     have := Real.log_neg hpos h
     rcases h' with h' | ⟨h', -⟩ <;> linarith
 
-theorem relation_shift_eq {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
+theorem valuation_base_point_lt_one_of_admissible_radius {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
     [Algebra (PadicAlgCl p) F] {D : Derivation (PadicAlgCl p) F F} {z : F} {c : PadicAlgCl p}
     (H : Hypotheses2 D z c) {ρ : PadicAlgCl p} (hρ : AdmissibleRadius c 0 ρ) : H.v 0 ρ z < 1 := by
   have hRhoNe12 : ρ ≠ 0 := hρ.2.1
@@ -2831,7 +2831,7 @@ theorem relation_contradiction {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
   have hxi : ∀ i, H.v 0 ρ (x i) < 1 := by
     intro i
     fin_cases i
-    · exact relation_shift_eq H hρ
+    · exact valuation_base_point_lt_one_of_admissible_radius H hρ
     · simp [hx]
     · exact hF.small 0 ρ hρ
   have hx0 : (![z, algebraMap (PadicAlgCl p) F 0 / z, η] : Fin 3 → F) = x := by simp [hx]
@@ -3145,7 +3145,7 @@ theorem weightedNorm_mul_le {p : ℕ} [Fact p.Prime]
   rw [MvPolynomial.coeff_add]
   exact (norm_add_le_max2 _ _).trans (max_le (hA m) (hB m))
 
-theorem weightedNorm_sub_le {p : ℕ} [Fact p.Prime]
+theorem norm_coeff_zero_mul_eq_one {p : ℕ} [Fact p.Prime]
     (A B : MvPolynomial (Fin 3) (PadicAlgCl p))
     (hA : ‖A.coeff 0‖ = 1) (hB : ‖B.coeff 0‖ = 1) : ‖(A * B).coeff 0‖ = 1 := by
   rw [← MvPolynomial.constantCoeff_eq] at hA hB ⊢
@@ -3169,10 +3169,10 @@ theorem valuation_weighted_term_le {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
   · rw [h2, div_zero, mul_zero, add_zero]
     exact ⟨valuation_weighted_eval_le, A1, denom1, hA1, hB1, hc1, rfl⟩
   refine ⟨⟨A1 * A2, denom1 * denom2, weightedNorm_add_le _ _ hA1 hA2,
-    weightedNorm_add_le _ _ hB1 hB2Spec, weightedNorm_sub_le _ _ hc1 hc2, ?_⟩,
+    weightedNorm_add_le _ _ hB1 hB2Spec, norm_coeff_zero_mul_eq_one _ _ hc1 hc2, ?_⟩,
     ⟨A1 * denom2 + A2 * denom1, denom1 * denom2, weightedNorm_mul_le _ _
       (weightedNorm_add_le _ _ hA1 hB2Spec) (weightedNorm_add_le _ _ hA2 hB1),
-    weightedNorm_add_le _ _ hB1 hB2Spec, weightedNorm_sub_le _ _ hc1 hc2, ?_⟩⟩
+    weightedNorm_add_le _ _ hB1 hB2Spec, norm_coeff_zero_mul_eq_one _ _ hc1 hc2, ?_⟩⟩
   · rw [map_mul, map_mul, div_mul_div_comm]
   · rw [div_add_div _ _ h1 h2]
     simp only [map_add, map_mul]
@@ -3189,7 +3189,7 @@ theorem valuation_weighted_sum_le {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
   · exact Or.inl h
   · exact Or.inr ⟨h, le_rfl⟩
 
-theorem valuation_weighted_lead_eq {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
+theorem valuation_algebra_map_lt_one_of_norm_lt_one {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
     [Algebra (PadicAlgCl p) F] {D : Derivation (PadicAlgCl p) F F} {z : F} {c : PadicAlgCl p}
     (H : Hypotheses2 D z c) (a ρ : PadicAlgCl p) {t : PadicAlgCl p} (ht : ‖t‖ < 1) :
     H.v a ρ (algebraMap (PadicAlgCl p) F t) < 1 := by
@@ -3200,7 +3200,7 @@ theorem valuation_weighted_lead_eq {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
   have hl := Real.log_neg (norm_pos_iff.mpr h0) ht
   rintro (h | ⟨h, -⟩) <;> linarith
 
-theorem valuation_weighted_strict_lt {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
+theorem valuation_algebra_map_eq_one_of_norm_eq_one {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
     [Algebra (PadicAlgCl p) F] {D : Derivation (PadicAlgCl p) F F} {z : F} {c : PadicAlgCl p}
     (H : Hypotheses2 D z c) (a ρ : PadicAlgCl p) {t : PadicAlgCl p} (ht : ‖t‖ = 1) :
     H.v a ρ (algebraMap (PadicAlgCl p) F t) = 1 := by
@@ -3256,7 +3256,7 @@ theorem valuation_weighted_contra {p : ℕ} [Fact p.Prime] {F : Type} [Field F] 
         = H.v 0 ρ (z / algebraMap (PadicAlgCl p) F ρ * algebraMap (PadicAlgCl p) F ρ) := by
           rw [div_mul_cancel₀ _ hRhoNeZero10]
       _ = _ := by rw [map_mul, hq, one_mul]
-  have hzValLt : H.v 0 ρ z < 1 := hValZEq ▸ valuation_weighted_lead_eq H 0 ρ hρ.2.2.1
+  have hzValLt : H.v 0 ρ z < 1 := hValZEq ▸ valuation_algebra_map_lt_one_of_norm_lt_one H 0 ρ hρ.2.2.1
   have hNormRatioLt : ‖c / ρ‖ < 1 := by
     rw [norm_div, div_lt_one (norm_pos_iff.mpr hRhoNe12)]
     have := hρ.2.2.2
@@ -3266,7 +3266,7 @@ theorem valuation_weighted_contra {p : ℕ} [Fact p.Prime] {F : Type} [Field F] 
         algebraMap (PadicAlgCl p) F (c / ρ) / (z / algebraMap (PadicAlgCl p) F ρ) := by
       rw [map_div₀, div_div_div_cancel_right₀ hRhoNeZero10]
     rw [e, map_div₀, hq, div_one]
-    exact valuation_weighted_lead_eq H 0 ρ hNormRatioLt
+    exact valuation_algebra_map_lt_one_of_norm_lt_one H 0 ρ hNormRatioLt
   have hη := hF.small 0 ρ hρ
   have hMaxValLe : max (H.v 0 ρ z) (H.v 0 ρ (algebraMap (PadicAlgCl p) F c / z)) ≤ 1 :=
     max_le hzValLt.le hvc.le
@@ -3310,7 +3310,7 @@ theorem valuation_weighted_contra {p : ℕ} [Fact p.Prime] {F : Type} [Field F] 
         MvPolynomial.aeval ![z, algebraMap (PadicAlgCl p) F c / z, η]
           (A - MvPolynomial.C (A.coeff 0)) + algebraMap (PadicAlgCl p) F (A.coeff 0) := by
       rw [map_sub, MvPolynomial.aeval_C, sub_add_cancel]
-    have hValEq := valuation_weighted_strict_lt H 0 ρ h1
+    have hValEq := valuation_algebra_map_eq_one_of_norm_eq_one H 0 ρ h1
     rw [hsplit, (H.v 0 ρ).map_add_eq_of_lt_right (hlt.trans_eq hValEq.symm), hValEq]
   · intro N hN
     exact key A hA _ fun m hm =>
@@ -3948,7 +3948,7 @@ theorem mem_degreeIdeal_iff {p : ℕ} [Fact p.Prime] (N : ℕ)
     P ∈ degreeIdeal2 N ↔ ∀ m ∈ P.support, N < m 0 + m 1 :=
   Iff.rfl
 
-theorem exists_stable_of_ideal_chain {p : ℕ} [Fact p.Prime]
+theorem sub_mem_degree_ideal_of_stable_coeff {p : ℕ} [Fact p.Prime]
     (e : ℕ → MvPolynomial (Fin 3) (PadicAlgCl p))
     (he : ∀ N m, m 0 + m 1 ≤ N → (e (N + 1)).coeff m = (e N).coeff m) (N : ℕ) :
     ∀ N', N ≤ N' → e N' - e N ∈ degreeIdeal2 N := by
@@ -3985,7 +3985,7 @@ theorem mvPoly_approx_limit {p : ℕ} [Fact p.Prime] (A : MvPolynomial (Fin 3) (
     fin_cases i
     · simp
     · simp
-    · simpa using exists_stable_of_ideal_chain e he N N' hN
+    · simpa using sub_mem_degree_ideal_of_stable_coeff e he N N' hN
   have h2 := congrArg (fun φ => φ A) key
   simp only [AlgHom.comp_apply, Ideal.Quotient.mkₐ_eq_mk] at h2
   have hmem := Ideal.Quotient.eq.1 h2
@@ -5310,7 +5310,7 @@ theorem aeval_algebraMap_comm {p : ℕ} [Fact p.Prime] {R : Type} [CommRing R]
   rw [ψ.map_pow]
   exact pow_le_one' (hf i) _
 
-theorem aeval_shift_eq {p : ℕ} [Fact p.Prime] {R : Type} [CommRing R]
+theorem valuation_aeval_monomial_lt_one {p : ℕ} [Fact p.Prime] {R : Type} [CommRing R]
     [Algebra (PadicAlgCl p) R] (ψ : Valuation R Γ) (f : Fin 3 → R) (hf : ∀ i, ψ (f i) < 1)
     (m : Fin 3 →₀ ℕ) (hm : m ≠ 0) (k : PadicAlgCl p) (hk : ψ (algebraMap _ R k) ≤ 1) :
     ψ (MvPolynomial.aeval f (MvPolynomial.monomial m k)) < 1 := by
@@ -5327,7 +5327,7 @@ theorem aeval_shift_eq {p : ℕ} [Fact p.Prime] {R : Type} [CommRing R]
       ≤ 1 * (ψ (f i ^ m i) * 1) := mul_le_mul' hk (mul_le_mul' le_rfl h2)
     _ < 1 := by rwa [one_mul, mul_one]
 
-theorem aeval_sub_eq {p : ℕ} [Fact p.Prime] {R : Type} [CommRing R]
+theorem valuation_aeval_le_one_of_coeff_norm_le_one {p : ℕ} [Fact p.Prime] {R : Type} [CommRing R]
     [Algebra (PadicAlgCl p) R] (ψ : Valuation R Γ) (f : Fin 3 → R) (hf : ∀ i, ψ (f i) ≤ 1)
     (hc : ∀ k : PadicAlgCl p, ‖k‖ ≤ 1 → ψ (algebraMap _ R k) ≤ 1)
     (A : MvPolynomial (Fin 3) (PadicAlgCl p)) (hA : ∀ m, ‖A.coeff m‖ ≤ 1) :
@@ -5352,7 +5352,7 @@ theorem aeval_derivative_eq {p : ℕ} [Fact p.Prime] {R : Type} [CommRing R]
       MvPolynomial.monomial m (A.coeff m))) < 1 := by
     rw [map_sum]
     exact ψ.map_sum_lt one_ne_zero fun m hm =>
-      aeval_shift_eq ψ f hf m (Finset.ne_of_mem_erase hm) _ (hc _ (hA m))
+      valuation_aeval_monomial_lt_one ψ f hf m (Finset.ne_of_mem_erase hm) _ (hc _ (hA m))
   have e0 : MvPolynomial.aeval f (MvPolynomial.monomial 0 (A.coeff 0)) =
       algebraMap _ R (A.coeff 0) := by
     simp [MvPolynomial.aeval_monomial]
@@ -5452,7 +5452,7 @@ theorem extension_derivation_log {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [
     show derivOperatorBound φ one_ne_zero (specializeReciprocalCoordinates c A) ≤ 1
     have hφ : ∀ e : PadicRatFunc p, derivOperatorBound φ one_ne_zero (Polynomial.C e) = H.v a ρ (j e) := fun e =>
       (boundedDeriv_pow φ e).trans (Valuation.comap_apply _ _ _)
-    refine aeval_sub_eq _ _ (fun i => ?_) (fun k hk => ?_) A hA1
+    refine valuation_aeval_le_one_of_coeff_norm_le_one _ _ (fun i => ?_) (fun k hk => ?_) A hA1
     · fin_cases i
       · exact (hφ RatFunc.X).trans_le (by rw [hjX]; exact hValZLeOne.le)
       · exact (hφ (algebraMap (PadicAlgCl p) (PadicRatFunc p) c / RatFunc.X)).trans_le
@@ -5636,7 +5636,7 @@ theorem frame_ratio_bound {p : ℕ} {F S : Type} [Field F] [CommRing S] {w : Val
   rw [e]
   exact Valuation.map_add_le _ (Valuation.map_sub_le _ h3 h1) h2
 
-theorem valuation_div_le_iff {F : Type} [Field F] {w : Valuation F Γ} {x y : F} {K : Γ} (hy : y ≠ 0)
+theorem valuation_div_le_of_le_mul {F : Type} [Field F] {w : Valuation F Γ} {x y : F} {K : Γ} (hy : y ≠ 0)
     (h : w x ≤ K * w y) : w (x / y) ≤ K := by
   rw [map_div₀, div_le_iff₀ (zero_lt_iff.2 ((Valuation.ne_zero_iff w).2 hy))]
   exact h
@@ -5677,21 +5677,21 @@ theorem frame_quotient_bound {p : ℕ} {F S : Type} [Field F] [CommRing S] {w : 
   simp only [quotientVariation, map_add, map_mul]
   rw [hMainIdentity]
   refine Valuation.map_sub_le w (Valuation.map_add_le w (Valuation.map_add_le w ?_ ?_) ?_) ?_
-  · refine valuation_div_le_iff hNormMax2 ?_
+  · refine valuation_div_le_of_le_mul hNormMax2 ?_
     refine le_trans (hQ.add _ _) (hfin _ (max_le ?_ ?_))
     · rw [hQ.div5]; exact h1
     · rw [hQ.div5]; exact h2
-  · refine valuation_div_le_iff hNormMax2 ?_
+  · refine valuation_div_le_of_le_mul hNormMax2 ?_
     have e : Δ (E * G') - ev E * Δ G' - Δ E * ev G' =
         Δ (E * G') - ev E * Δ G' - ev G' * Δ E := by ring
     rw [e]
     exact le_trans (hQ.mul _ _) (hfin _ h1)
-  · refine valuation_div_le_iff hNormMax2 ?_
+  · refine valuation_div_le_of_le_mul hNormMax2 ?_
     have e : Δ (G * E') - ev G * Δ E' - Δ G * ev E' =
         Δ (G * E') - ev G * Δ E' - ev E' * Δ G := by ring
     rw [e]
     exact le_trans (hQ.mul _ _) (hfin _ h2)
-  · refine valuation_div_le_iff (mul_ne_zero hNormMax2 hNormMax2) ?_
+  · refine valuation_div_le_of_le_mul (mul_ne_zero hNormMax2 hNormMax2) ?_
     have e : Δ (E' * G') - ev E' * Δ G' - Δ E' * ev G' =
         Δ (E' * G') - ev E' * Δ G' - ev G' * Δ E' := by ring
     rw [map_mul, e]
@@ -5712,7 +5712,7 @@ theorem frame_quotient_bound {p : ℕ} {F S : Type} [Field F] [CommRing S] {w : 
       _ = (w (p : F) * M) * w (ev E' * ev G' * (ev E' * ev G')) := by
           rw [map_mul, map_mul]; ac_rfl
 
-theorem valuation_div_eq_iff {F : Type} [Field F] (w : Valuation F Γ) (x y : F) (g : Γ)
+theorem valuation_div_le_of_le_mul2 {F : Type} [Field F] (w : Valuation F Γ) (x y : F) (g : Γ)
     (hy : y ≠ 0) (h : w x ≤ g * w y) : w (x / y) ≤ g := by
   have hy' : w y ≠ 0 := (Valuation.ne_zero_iff w).2 hy
   rw [Valuation.map_div, div_eq_mul_inv]
@@ -5747,7 +5747,7 @@ theorem frame_quotient_deriv_le {p : ℕ} {F S : Type} [Field F] [CommRing S] {w
   have hd : w (ev G') ≠ 0 := (Valuation.ne_zero_iff w).2 hG'
   have hNormMax2 : ev E' * ev G' ≠ 0 := mul_ne_zero hDenomNe24 hG'
   refine (Valuation.map_sub w _ _).trans (max_le ?_ ?_)
-  · apply valuation_div_eq_iff w _ _ _ hNormMax2
+  · apply valuation_div_le_of_le_mul2 w _ _ _ hNormMax2
     have h1 := hQ.mul E G
     rw [hNEEq, hNGEq] at h1
     refine h1.trans (le_of_eq ?_)
@@ -5762,7 +5762,7 @@ theorem frame_quotient_deriv_le {p : ℕ} {F S : Type} [Field F] [CommRing S] {w
     rw [mul_assoc, key]
   · have h2 := hQ.mul E' G'
     rw [hNEPrimeEq, hNGPrimeEq, ← Valuation.map_mul] at h2
-    have h3 := valuation_div_eq_iff w _ _ _ hNormMax2 h2
+    have h3 := valuation_div_le_of_le_mul2 w _ _ _ hNormMax2 h2
     rw [Valuation.map_mul, Valuation.map_mul, mul_comm (w (p : F))]
     exact mul_le_mul_right h3 _
 

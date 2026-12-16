@@ -116,7 +116,7 @@ theorem exists_minimal_projected_relation {σ : Type} [Fintype σ] (h : Cone U g
       smul_mem' := fun _ _ a z hz => by rw [smul_eq_mul, map_mul, a z hz, mul_zero] }
   have hI : ∀ P, P ∈ I ↔ ∀ u ∈ U, ∀ c : ℂ, eval (c • ext F g u) P = 0 := fun _ =>
     ⟨fun k u hu c => k _ ⟨u, hu, c, rfl⟩, fun k _ ⟨u, hu, c, e⟩ => e ▸ k u hu c⟩
-  have : I.IsPrime := ⟨(Ideal.ne_top_iff_one _).2 fun c => by simpa using (hI _).1 c _ hu 1, vanishes_on_cone_mul_iff_factor h'⟩
+  have : I.IsPrime := ⟨(Ideal.ne_top_iff_one _).2 fun c => by simpa using (hI _).1 c _ hu 1, vanishes_on_cone_or_of_mul h'⟩
   clear_value I
   obtain ⟨R, _, _, _, π, z0⟩ : ∃ (R : Type) (_ : CommRing R) (_ : IsDomain R) (_ : Algebra ℂ R)
       (π : MvPolynomial (Option ι) ℂ →ₐ[ℂ] R), ∀ P, π P = 0 ↔ P ∈ I :=

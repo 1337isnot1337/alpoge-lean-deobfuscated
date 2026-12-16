@@ -1279,7 +1279,7 @@ theorem valuation_y_le_one {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebr
       exact pow_le_one' (hx j).le _
   exact le_trans (mul_le_of_le_one_left' (hWitness _ (hA d))) h2
 
-theorem valuation_chart_le_one {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
+theorem valuation_aeval_eq_one_of_unit_constant_coeff2 {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
     [Algebra (PadicAlgCl p) F] (v : Valuation F Γ)
     (hWitness : ∀ t : PadicAlgCl p, ‖t‖ ≤ 1 → v (algebraMap (PadicAlgCl p) F t) ≤ 1)
     (hv1 : ∀ t : PadicAlgCl p, ‖t‖ = 1 → v (algebraMap (PadicAlgCl p) F t) = 1)
@@ -1343,7 +1343,7 @@ theorem derivation_chart_regular {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [
     · simp
     · simpa using hH.small 0 ρ (admissible_zero_center h0 h1)
   have hValA := valuation_y_le_one _ hWitness _ hx A hA
-  have hValB := valuation_chart_le_one _ hWitness hv1 _ hx B hB hB0
+  have hValB := valuation_aeval_eq_one_of_unit_constant_coeff2 _ hWitness hv1 _ hx B hB hB0
   rw [map_div₀, hValB, div_one]
   by_cases hAdmissible87 : H.v 0 ρ (MvPolynomial.aeval ![z, algebraMap (PadicAlgCl p) F 0 / z, η] A) = 0
   · rw [hAdmissible87]
@@ -1531,7 +1531,7 @@ def isGaussValuationAt {K F : Type} [Field K] [Field F] [Algebra K F] (W : Valua
 theorem mul_lt_mul_right_of_ne_zero {a b c : Γ} (h : a < b) (hc : c ≠ 0) : a * c < b * c :=
   mul_lt_mul_of_pos_right h (zero_lt_iff.2 hc)
 
-theorem gauss_aeval_eq_sup {K F : Type} [Field K] [Field F] [Algebra K F] {W : Valuation F Γ}
+theorem gauss_coeff_le_aeval {K F : Type} [Field K] [Field F] [Algebra K F] {W : Valuation F Γ}
     {s : F} (hG : isGaussValuationAt (K := K) W s) (P : K[X]) (n : ℕ) :
     W (algebraMap K F (P.coeff n)) ≤ W (aeval s P) := by
   by_cases h : P.coeff n = 0
@@ -1539,7 +1539,7 @@ theorem gauss_aeval_eq_sup {K F : Type} [Field K] [Field F] [Algebra K F] {W : V
   · rw [hG P]
     exact Finset.le_sup (f := fun n => W (algebraMap K F (P.coeff n))) (mem_support_iff.2 h)
 
-theorem gauss_le_one_iff {K F : Type} [Field K] [Field F] [Algebra K F] {W : Valuation F Γ}
+theorem gauss_sub_algebra_map_eq_max_one {K F : Type} [Field K] [Field F] [Algebra K F] {W : Valuation F Γ}
     {s : F} (hG : isGaussValuationAt (K := K) W s) (r : K) :
     W (s - algebraMap K F r) = max 1 (W (algebraMap K F r)) := by
   have hs : W s = 1 := by
@@ -1550,10 +1550,10 @@ theorem gauss_le_one_iff {K F : Type} [Field K] [Field F] [Algebra K F] {W : Val
   apply le_antisymm
   · exact (W.map_sub _ _).trans (by rw [hs])
   · apply max_le
-    · have := gauss_aeval_eq_sup hG (X - C r) 1
+    · have := gauss_coeff_le_aeval hG (X - C r) 1
       rw [he] at this
       simpa using this
-    · have := gauss_aeval_eq_sup hG (X - C r) 0
+    · have := gauss_coeff_le_aeval hG (X - C r) 0
       rw [he] at this
       simpa using this
 
@@ -1574,14 +1574,14 @@ theorem gauss_transfer {K F : Type} [Field K] [IsAlgClosed K] [Field F] [Algebra
   congr 2
   apply Multiset.map_congr rfl
   intro r _
-  rw [ht, gauss_le_one_iff hG]
+  rw [ht, gauss_sub_algebra_map_eq_max_one hG]
 
 theorem gauss_value_ne_zero {K F : Type} [Field K] [Field F] [Algebra K F] {W : Valuation F Γ}
     {z : F} (hG : isGaussValuationAt (K := K) W z) (b : K) (hb : W (algebraMap K F b) ≤ 1)
     (r : K) : W (z + algebraMap K F b - algebraMap K F r) = max 1 (W (algebraMap K F r)) := by
   have he : z + algebraMap K F b - algebraMap K F r = z - algebraMap K F (r - b) := by
     rw [map_sub]; ring
-  rw [he, gauss_le_one_iff hG, map_sub]
+  rw [he, gauss_sub_algebra_map_eq_max_one hG, map_sub]
   by_cases h : W (algebraMap K F r) ≤ 1
   · rw [max_eq_left h, max_eq_left (W.map_sub_le h hb)]
   · rw [not_le] at h
@@ -1591,7 +1591,7 @@ theorem gauss_curve_y_bound {K F : Type} [Field K] [Field F] [Algebra K F] {W : 
     {x y : F} {α : K} (hG : isGaussValuationAt (K := K) W y)
     (heq : y ^ 2 + algebraMap K F α * x * y + y = x ^ 3) (hα : W (algebraMap K F α) ≤ 1) (r : K) :
     W (x - algebraMap K F r) = max 1 (W (algebraMap K F r)) := by
-  have hy : W y = 1 := by simpa using gauss_le_one_iff hG 0
+  have hy : W y = 1 := by simpa using gauss_sub_algebra_map_eq_max_one hG 0
   have hx : W x ≤ 1 := by
     by_contra h
     rw [not_le] at h
@@ -1618,7 +1618,7 @@ theorem gauss_curve_y_bound {K F : Type} [Field K] [Field F] [Algebra K F] {W : 
         (x ^ 2 + x * algebraMap K F r + algebraMap K F r ^ 2 - algebraMap K F α * y) := by
       simp only [map_sub, map_add, map_mul, map_pow, aeval_X, aeval_C, map_one]
       linear_combination heq
-    have hGaussEval := gauss_aeval_eq_sup hG (X ^ 2 + C (α * r + 1) * X - C (r ^ 3)) 2
+    have hGaussEval := gauss_coeff_le_aeval hG (X ^ 2 + C (α * r + 1) * X - C (r ^ 3)) 2
     rw [key] at hGaussEval
     have hc : (X ^ 2 + C (α * r + 1) * X - C (r ^ 3) : K[X]).coeff 2 = 1 := by
       rw [coeff_sub, coeff_add, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C]
@@ -1651,7 +1651,7 @@ theorem gauss_curve_ratio_bound {K F : Type} [Field K] [Field F] [Algebra K F] {
       ring
     rw [heq, sub_self, zero_div, sub_eq_zero] at this
     exact this
-  have hz : W (x / y) = 1 := by simpa using gauss_le_one_iff hG 0
+  have hz : W (x / y) = 1 := by simpa using gauss_sub_algebra_map_eq_max_one hG 0
   have hInvOne : W y⁻¹ = 1 := by
     apply le_antisymm hη
     by_contra h
@@ -1686,7 +1686,7 @@ theorem gauss_curve_ratio_bound {K F : Type} [Field K] [Field F] [Algebra K F] {
             algebraMap K F r * algebraMap K F α * (x / y)) := by
         simp only [map_add, map_mul, map_pow, map_neg, aeval_X, aeval_C, map_one, he]
         linear_combination (-(algebraMap K F r) ^ 2) * hrel
-      have hGaussEval := gauss_aeval_eq_sup hG
+      have hGaussEval := gauss_coeff_le_aeval hG
         (-C (r ^ 2) * X ^ 3 + C (1 + r * α) * X ^ 2 + C r * X) 3
       rw [key] at hGaussEval
       have hc : (-C (r ^ 2) * X ^ 3 + C (1 + r * α) * X ^ 2 + C r * X : K[X]).coeff 3 = -r ^ 2 := by
@@ -1817,7 +1817,7 @@ theorem cubic_poly_valuation {K F : Type} [Field K] [Field F] [Algebra K F] {W :
     {x y : F} {α : K} (hG : isGaussValuationAt (K := K) W x)
     (heq : y ^ 2 + algebraMap K F α * x * y + y = x ^ 3) (hα : W (algebraMap K F α) ≤ 1)
     (a b : K[X]) : W (aeval x a + aeval x b * y) = max (W (aeval x a)) (W (aeval x b)) := by
-  have hx : W x = 1 := by simpa using gauss_le_one_iff hG 0
+  have hx : W x = 1 := by simpa using gauss_sub_algebra_map_eq_max_one hG 0
   have hαx : W (algebraMap K F α * x + 1) ≤ 1 :=
     W.map_add_le (by rw [map_mul, hx, mul_one]; exact hα) (by rw [map_one])
   have hy : W y = 1 := by
@@ -1862,7 +1862,7 @@ theorem cubic_poly_valuation {K F : Type} [Field K] [Field F] [Algebra K F] {W :
         _ < W (aeval x a) * W (aeval x a) := mul_lt_mul_right_of_ne_zero hlt hm
     obtain ⟨k, hk⟩ := sup_coeff_curve_bound (W.comap (algebraMap K F)) α hα a b (W (aeval x a)) hm
       (by rw [hG a]; rfl) (by rw [h, hG b]; rfl)
-    have := gauss_aeval_eq_sup hG (a * a - (C α * X + 1) * (a * b) - X ^ 3 * (b * b)) k
+    have := gauss_coeff_le_aeval hG (a * a - (C α * X + 1) * (a * b) - X ^ 3 * (b * b)) k
     rw [← Valuation.comap_apply, hk] at this
     exact absurd hValLt2 (not_lt.2 this)
   · rw [W.map_add_eq_of_lt_left (by rw [hMulEq2]; exact h), max_eq_left h.le]
@@ -1924,7 +1924,7 @@ theorem cubic_generator_valuation {K F : Type} [Field K] [Field F] [Algebra K F]
       linear_combination (aeval x rootA * aeval x rootB) * heq
     · rw [map_mul]
 
-theorem valuation_eq_of_const_values (p : ℕ) [Fact p.Prime] {F : Type} [Field F]
+theorem map_valuation_algebra_map_le_one_of_norm_le_one (p : ℕ) [Fact p.Prime] {F : Type} [Field F]
     [Algebra (PadicAlgCl p) F] (w : Valuation F Γ)
     (h : ∀ t : PadicAlgCl p, size2 (w (algebraMap (PadicAlgCl p) F t)) = Real.log ‖t‖)
     (t : PadicAlgCl p) (ht : ‖t‖ ≤ 1) : mapValuation w (algebraMap (PadicAlgCl p) F t) ≤ 1 := by
@@ -1971,7 +1971,7 @@ theorem derivation_place_assembly (p : ℕ) [Fact p.Prime] (F : Type) [Field F] 
   have hcst : ∀ i t, size2 (w i (algebraMap (PadicAlgCl p) F t)) = Real.log ‖t‖ :=
     fun i t => ((hReg i).1 t).1
   have hAlphaLe : ∀ i, mapValuation (w i) (algebraMap (PadicAlgCl p) F α) ≤ 1 :=
-    fun i => valuation_eq_of_const_values p (w i) (hcst i) α h1
+    fun i => map_valuation_algebra_map_le_one_of_norm_le_one p (w i) (hcst i) α h1
   have hy0 : y ≠ 0 := (derivation_y_formula p F D α x y hD).1
   have hIntX : ∀ i : CoordinateFamily α, isGaussValuationAt (K := PadicAlgCl p) (mapValuation (w i)) x := by
     rintro (_ | q)
@@ -1989,7 +1989,7 @@ theorem derivation_place_assembly (p : ℕ) [Fact p.Prime] (F : Type) [Field F] 
         rw [e] at hG
         refine gauss_transfer hG (fun r => ?_)
         have := gauss_value_ne_zero hG (rep q).1
-          (valuation_eq_of_const_values p (w (some q)) (hcst _) _ q.out.2.2.1) r
+          (map_valuation_algebra_map_le_one_of_norm_le_one p (w (some q)) (hcst _) _ q.out.2.2.1) r
         rwa [sub_add_cancel] at this
       · have e : localParameter x y (some q : CoordinateFamily α) = y - algebraMap (PadicAlgCl p) F (rep q).2 := by
           simp [localParameter, hq]
@@ -1997,7 +1997,7 @@ theorem derivation_place_assembly (p : ℕ) [Fact p.Prime] (F : Type) [Field F] 
         have hIntY : isGaussValuationAt (K := PadicAlgCl p) (mapValuation (w (some q))) y := by
           refine gauss_transfer hG (fun r => ?_)
           have := gauss_value_ne_zero hG (rep q).2
-            (valuation_eq_of_const_values p (w (some q)) (hcst _) _ q.out.2.2.2) r
+            (map_valuation_algebra_map_le_one_of_norm_le_one p (w (some q)) (hcst _) _ q.out.2.2.2) r
           rwa [sub_add_cancel] at this
         exact gauss_transfer hIntY (gauss_curve_y_bound hIntY hD.eq (hAlphaLe _))
   obtain ⟨a, b, c, hc, rfl⟩ :=
@@ -2649,7 +2649,7 @@ theorem lt_one_iff_order_pos {γ : Γ} (h0 : γ ≠ 0) (hl : size2 γ = 0) : γ 
     · intro h
       exact Or.inr ⟨rfl, by omega⟩
 
-theorem places_eq_of_le_one {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
+theorem valuation_lt_one_of_same_unit_ball {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
     [Algebra (PadicAlgCl p) F] {u u' : Valuation F Γ} (hu : IsGeometricValuation (PadicAlgCl p) u)
     (hu' : IsGeometricValuation (PadicAlgCl p) u') (h : ∀ f, u f ≤ 1 ↔ u' f ≤ 1) {f : F} (hf : u f < 1) :
     u' f < 1 := by
@@ -2779,21 +2779,21 @@ theorem place_regularity_assembly (p : ℕ) [Fact p.Prime] (F : Type) [Field F]
     · exfalso
       obtain ⟨t, ht, h2⟩ := (hH none).value a ha
       obtain ⟨placeVal, hPlace15, -, hBranchSpec2, -, h1⟩ := place_derivation_const q' (H (some q')) (hH (some q')) b hb
-      have hPlacesEq2 := places_eq_of_le_one hpj hpi (fun f => (h f).symm) h1
+      have hPlacesEq2 := valuation_lt_one_of_same_unit_ball hpj hpi (fun f => (h f).symm) h1
       exact place_center_exists hpi hy (hb1 q' hPlace15 hBranchSpec2) ht hPlacesEq2 h2
     · exfalso
       obtain ⟨t, ht, h2⟩ := (hH none).value b hb
       obtain ⟨placeVal, hPlace15, -, hBranchSpec2, -, h1⟩ := place_derivation_const q (H (some q)) (hH (some q)) a ha
-      have hPlacesEq2 := places_eq_of_le_one hpi hpj h h1
+      have hPlacesEq2 := valuation_lt_one_of_same_unit_ball hpi hpj h h1
       exact place_center_exists hpj hy (hb1 q hPlace15 hBranchSpec2) ht hPlacesEq2 h2
     · congr 1
       obtain ⟨placeVal, hPlace15, hx, hy1, h1, h2⟩ := place_derivation_const q (H (some q)) (hH (some q)) a ha
       obtain ⟨resData, hFirstCoord, hx', hResProp, hPlacesEq2, h2'⟩ :=
         place_derivation_const q' (H (some q')) (hH (some q')) b hb
       have e1 := place_center_unique hpi h1
-        (places_eq_of_le_one hpj hpi (fun f => (h f).symm) hPlacesEq2)
+        (valuation_lt_one_of_same_unit_ball hpj hpi (fun f => (h f).symm) hPlacesEq2)
       have e2 := place_center_unique hpi h2
-        (places_eq_of_le_one hpj hpi (fun f => (h f).symm) h2')
+        (valuation_lt_one_of_same_unit_ball hpj hpi (fun f => (h f).symm) h2')
       subst e1 e2
       apply Quotient.out_equiv_out.1
       exact ⟨norm_sub_lt_one_trans (by rw [norm_sub_rev]; exact hx) hx',
@@ -2802,7 +2802,7 @@ theorem place_regularity_assembly (p : ℕ) [Fact p.Prime] (F : Type) [Field F]
   refine ⟨rfl, ?_⟩
   have h1 := place_derivation_regular (H i) a ha
   have h2 := place_derivation_regular (H i) b hb
-  exact place_center_unique hpi h1 (places_eq_of_le_one hpj hpi (fun f => (h f).symm) h2)
+  exact place_center_unique hpi h1 (valuation_lt_one_of_same_unit_ball hpj hpi (fun f => (h f).symm) h2)
 
 theorem place_constancy_assembly (p : ℕ) [Fact p.Prime] (F : Type) [Field F]
     [Algebra (PadicAlgCl p) F] (D : Derivation (PadicAlgCl p) F F)
@@ -3364,7 +3364,7 @@ theorem ratfunc_place_center {K F : Type} [Field K] [IsAlgClosed K] [CharZero K]
     rw [map_div₀, hunit b hb, div_one]
     exact hR a
 
-theorem ratfunc_valuation_eq {K F : Type} [Field K] [Field F] [Algebra K F] [Algebra K[X] F]
+theorem valuation_polynomial_le_one_of_X_le_one {K F : Type} [Field K] [Field F] [Algebra K F] [Algebra K[X] F]
     [Algebra (RatFunc K) F] [IsScalarTower K[X] (RatFunc K) F] [IsScalarTower K (RatFunc K) F]
     (u : Valuation F Γ) (hu : IsGeometricValuation K u) (hX : u (algebraMap K[X] F X) ≤ 1) (q : K[X]) :
     u (algebraMap K[X] F q) ≤ 1 := by
@@ -3379,7 +3379,7 @@ theorem ratfunc_valuation_eq {K F : Type} [Field K] [Field F] [Algebra K F] [Alg
   | monomial n a h =>
     rw [pow_succ, ← mul_assoc, map_mul, map_mul]; exact mul_le_one' h hX
 
-theorem valuation_eq_of_poly_values {K F : Type} [Field K] [Field F] [Algebra K[X] F]
+theorem valuation_le_one_of_isIntegral_polynomial {K F : Type} [Field K] [Field F] [Algebra K[X] F]
     (u : Valuation F Γ) (hPolyValLeOne : ∀ q : K[X], u (algebraMap K[X] F q) ≤ 1) (f : F)
     (hf : IsIntegral K[X] f) : u f ≤ 1 := by
   by_contra hf1
@@ -3412,9 +3412,9 @@ theorem ratfunc_place_extend {K F : Type} [Field K] [IsAlgClosed K] [CharZero K]
     (hX : u (algebraMap K[X] F X) ≤ 1) :
     (∀ r : FunctionField.ringOfIntegers K F, u r ≤ 1) ∧
       ∃ P : IsDedekindDomain.HeightOneSpectrum (FunctionField.ringOfIntegers K F), ∀ r : FunctionField.ringOfIntegers K F, u r < 1 ↔ r ∈ P.asIdeal := by
-  have hPolyValLeOne := ratfunc_valuation_eq u hu hX
+  have hPolyValLeOne := valuation_polynomial_le_one_of_X_le_one u hu hX
   have hR : ∀ r : FunctionField.ringOfIntegers K F, u r ≤ 1 :=
-    fun r => valuation_eq_of_poly_values u hPolyValLeOne r r.2
+    fun r => valuation_le_one_of_isIntegral_polynomial u hPolyValLeOne r r.2
   refine ⟨hR, ?_⟩
   obtain ⟨g, hg0, hg⟩ : ∃ g : F, g ≠ 0 ∧ u g < 1 := by
     obtain ⟨f, hf⟩ := hNonzero

@@ -1895,7 +1895,7 @@ theorem liesOver_iff_comap {k K L : Type} [Field k] [Field K] [Field L] [Algebra
     w.ordGe_iff_le_ord ha', ho]
   constructor <;> constructor <;> intro hh <;> nlinarith
 
-theorem liesOver_ramification_eq {k K L : Type} [Field k] [Field K] [Field L] [Algebra k K] [Algebra k L] [Algebra K L]
+theorem liesOver_val_le_one_of_isIntegral {k K L : Type} [Field k] [Field K] [Field L] [Algebra k K] [Algebra k L] [Algebra K L]
     [IsScalarTower k K L] (v : IndexSet k K) (w : IndexSet k L) (e : ℕ) (h : liesOverWithRamification (IsScalarTower.toAlgHom k K L) w v e)
     [Algebra (placeRing v) L] [IsScalarTower (placeRing v) K L] (x : L) (hx : IsIntegral (placeRing v) x) : w.val x ≤ 1 := by
   let φ : placeRing v →+* placeRing w := ((algebraMap K L).comp (algebraMap (placeRing v) K)).codRestrict (placeRing w).toSubring
@@ -1932,7 +1932,7 @@ theorem sum_e_f_eq_degree_places [Algebra K L] [IsScalarTower k K L] [FiniteDime
     (fun a => (Valuation.mem_valuationSubring_iff _ _).1 a.2) (fun a => (Valuation.mem_maximalIdeal_iff _ _).symm)
   have hle : ∀ w ∈ s, ∀ b : B, w.val (algebraMap B L b) ≤ 1 := fun w hw b => by
     obtain ⟨e, he⟩ := (hs w).1 hw
-    exact liesOver_ramification_eq v w e he _ b.2
+    exact liesOver_val_le_one_of_isIntegral v w e he _ b.2
   let ρ : ∀ w ∈ s, B →+* placeRing w := fun w hw => (algebraMap B L).codRestrict (placeRing w).toSubring
     (fun b => (Valuation.mem_valuationSubring_iff _ _).2 (hle w hw b))
   have hmem : ∀ w (hw : w ∈ s) (b : B), b ∈ Ideal.comap (ρ w hw) (IsLocalRing.maximalIdeal (placeRing w)) ↔
@@ -2901,7 +2901,7 @@ theorem trdeg_of_algebraicIndependent {Ω ι : Type} [Field Ω] [Algebra k Ω] (
 theorem trdeg_mono {Ω : Type} [Field Ω] [Algebra k Ω] {E₁ E₂ : IntermediateField k Ω}
     (h : E₁ ≤ E₂) : Algebra.trdeg k E₁ ≤ Algebra.trdeg k E₂ :=
   trdeg_le_of_injective (IntermediateField.inclusion h) (IntermediateField.inclusion h).injective
-theorem trdeg_lt_of_aeval_zero {Ω : Type} [Field Ω] [Algebra k Ω] {m : ℕ} (x : Fin m → Ω)
+theorem trdeg_adjoin_range_add_one_eq_of_aeval_zero_iff_dvd {Ω : Type} [Field Ω] [Algebra k Ω] {m : ℕ} (x : Fin m → Ω)
     (p : MvPolynomial (Fin m) k) (hp : Irreducible p) (hx : ∀ a, aeval x a = 0 ↔ p ∣ a) :
     translateWitt k (Set.range x) + 1 = m := by
   classical
@@ -2993,7 +2993,7 @@ theorem place_of_irreducible_spec {m : ℕ} (p : MvPolynomial (Fin m) k) (hp : I
     (v : IndexSet k (FractionRing (MvPolynomial (Fin m) k)))
     (hWitness : ∀ a : MvPolynomial (Fin m) k, v.val (algebraMap _ _ a) ≤ 1 ∧ (v.val (algebraMap _ _ a) < 1 ↔ p ∣ a)) :
     translateWitt k (Set.range fun i => reduce2 v (algebraMap (MvPolynomial (Fin m) k) _ (X i))) + 1 = m := by
-  apply trdeg_lt_of_aeval_zero _ p hp
+  apply trdeg_adjoin_range_add_one_eq_of_aeval_zero_iff_dvd _ p hp
   intro a
   rw [place_center_of_poly_nonneg v (fun a => (hWitness a).1) a, ← (hWitness a).2]
   have hm : algebraMap (MvPolynomial (Fin m) k) (FractionRing (MvPolynomial (Fin m) k)) a ∈ placeRing v :=
@@ -3729,7 +3729,7 @@ theorem residue_aeval_comm2 (v : IndexSet k K) {σ : Type} (s : σ → K) (hs : 
     rfl
 
 open IntermediateField.algebraAdjoinAdjoin in
-theorem trdeg_adjoin_range_le {R : Type} [Field R] [Algebra k R] (f : ι → R) :
+theorem trdeg_adjoin_range_eq_trdeg_quotient_ker {R : Type} [Field R] [Algebra k R] (f : ι → R) :
     Algebra.trdeg k (adjoin k (Set.range f)) =
       Algebra.trdeg k (MvPolynomial ι k ⧸ RingHom.ker (aeval f : MvPolynomial ι k →ₐ[k] R)) := by
   have h1 := trdeg_add_eq (A := adjoin k (Set.range f)) k (Algebra.adjoin k (Set.range f))
@@ -3802,7 +3802,7 @@ theorem trdeg_adjoin_eq_trdeg : Algebra.trdeg k (adjoin k (Set.range t)) = Algeb
 
 theorem trdeg_lt_aleph0_2 (t : ι → K) [FiniteDimensional (adjoin k (Set.range t)) K] :
     Algebra.trdeg k K < Cardinal.aleph0 := by
-  rw [← trdeg_adjoin_eq_trdeg t, trdeg_adjoin_range_le]
+  rw [← trdeg_adjoin_eq_trdeg t, trdeg_adjoin_range_eq_trdeg_quotient_ker]
   exact trdeg_lt_aleph0_of_finiteType
 
 theorem ker_le_center_ideal (D : Ideal (MvPolynomial ι k))
@@ -3813,7 +3813,7 @@ theorem ker_le_center_ideal (D : Ideal (MvPolynomial ι k))
   push Not at hNonzero
   have hDEqKer : D = RingHom.ker (aeval t : MvPolynomial ι k →ₐ[k] K) :=
     le_antisymm (fun P hP => RingHom.mem_ker.mpr (hNonzero P hP)) hKerLe7
-  rw [hDEqKer, ← trdeg_adjoin_range_le, trdeg_adjoin_eq_trdeg t] at hD
+  rw [hDEqKer, ← trdeg_adjoin_range_eq_trdeg_quotient_ker, trdeg_adjoin_eq_trdeg t] at hD
   obtain ⟨n, hn⟩ := Cardinal.lt_aleph0.mp (trdeg_lt_aleph0_2 (k := k) t)
   rw [hn] at hD
   norm_cast at hD
@@ -3911,7 +3911,7 @@ theorem center_trdeg_lt (O : ValuationSubring K) (D : Ideal (MvPolynomial ι k))
     have : t i ∈ placeRing v := hWitness ▸ ht i
     exact (Valuation.mem_valuationSubring_iff _ _).1 this
   · have hc : IsValuationCenter (placeRing v) t D := hWitness ▸ ⟨hO, ht, hRightNeZero3⟩
-    rw [translateWitt, trdeg_adjoin_range_le, ker_residue_eq_of_center t v D hc, hD]
+    rw [translateWitt, trdeg_adjoin_range_eq_trdeg_quotient_ker, ker_residue_eq_of_center t v D hc, hD]
 theorem root_val_le_one_of_monic (u : IndexSet k K) (p : Polynomial K) (hp : p.Monic)
     (hc : ∀ i, u.val (p.coeff i) ≤ 1) {x : K} (hx : p.eval x = 0) : u.val x ≤ 1 := by
   by_contra h
@@ -4600,7 +4600,7 @@ theorem galois_transitive_on_extensions (KernelContext LocalRealization : Type) 
   rw [e2, Valuation.map_neg, map_mul, hvm, one_mul] at this
   exact lt_irrefl _ this
 
-theorem exists_pow_mul_lt (Γ₀ : Type) [LinearOrderedCommGroupWithZero Γ₀] (a t : Γ₀) (ha : a ≠ 0)
+theorem mul_lt_self_of_lt_one (Γ₀ : Type) [LinearOrderedCommGroupWithZero Γ₀] (a t : Γ₀) (ha : a ≠ 0)
     (ht : t < 1) : a * t < a := by
   by_contra hc
   push Not at hc
@@ -4671,7 +4671,7 @@ theorem extension_valuation_aux (KernelContext LocalRealization : Type) [Field K
       exact valuationSubring_val_aux LocalRealization O' c hc j
   have hyv : O'.valuation (π ^ j) = O'.valuation y := by rw [map_zpow₀, hj]
   rw [hyv]
-  exact exists_pow_mul_lt _ _ _ (by simpa using hy) hlt
+  exact mul_lt_self_of_lt_one _ _ _ (by simpa using hy) hlt
 
 theorem nthRootsFinset_card_le (R : Type) [CommRing R] [IsDomain R] (d : ℕ) :
     (Polynomial.nthRootsFinset d (1 : R)).card ≤ d := by
@@ -5356,7 +5356,7 @@ theorem place_restrict_residue [Algebra k Ω] (O : ValuationSubring Ω) (E : Int
     ← place_restrict_valuation_eq O E v hWitness a⁻¹]
   norm_cast
 
-theorem place_restrict_mem_iff [Algebra k Ω] (O : ValuationSubring Ω) (E : IntermediateField k Ω)
+theorem exists_uniformizer_in_subfield_of_comap_eq_placeRing [Algebra k Ω] (O : ValuationSubring Ω) (E : IntermediateField k Ω)
     (v : IndexSet k E) (hWitness : O.comap (algebraMap E Ω) = placeRing v) : ∃ π : Ω, π ∈ E ∧ π ≠ 0 ∧ O.valuation π < 1 ∧
     (∀ a ∈ E, a ∈ O → O.valuation a < 1 → a / π ∈ O) ∧ (∀ a ∈ E, ∃ j : ℕ, π ^ j * a ∈ O) := by
   have hmem := place_restrict_valuation_eq O E v hWitness
@@ -5696,7 +5696,7 @@ theorem place_extend_spec [Algebra k Ω] (O : ValuationSubring Ω) (E : Intermed
     (hm : χ.Monic) (hc : ∀ i, χ.coeff i ∈ E ∧ χ.coeff i ∈ O) {θ : Ω} (h0 : χ.eval θ = 0)
     (h1 : O.valuation (χ.derivative.eval θ) = 1) : valuesCoveredBy O (E ⊔ k⟮θ⟯ : IntermediateField k Ω) E := by
   intro a ha
-  obtain ⟨π, hPiMem4, hCoeffNe16, hUnifOne, log_house_one_div_le, hDenom11⟩ := place_restrict_mem_iff O E v hWitness
+  obtain ⟨π, hPiMem4, hCoeffNe16, hUnifOne, log_house_one_div_le, hDenom11⟩ := exists_uniformizer_in_subfield_of_comap_eq_placeRing O E v hWitness
   have hθ : θ ∈ O := root_mem_of_monic_integral_coeffs O χ hm (fun i => (hc i).2) θ h0
   have hint : IsIntegral E θ := by
     have hl : χ ∈ Polynomial.lifts (algebraMap E Ω) :=

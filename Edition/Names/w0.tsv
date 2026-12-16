@@ -333,10 +333,10 @@ w001140	pairing_defect_scaled_point_lower
 w001141	point_eq_of_stalk_retractions
 w001146	hUpperEq
 w001147	PlaneCurveGenus
-w001151	cone_vanishing_mul_iff_factor
+w001151	cone_vanishing_or_of_mul
 w001156	ShiftedCriterionOfStarCoordinates
 w001157	fieldExtension_compatible_aux
-w001160	base_place_order_div
+w001160	base_place_order_inv_eq_neg
 w001166	next_of_partner_mem
 w001174	hSecondFamilyYEq
 w001177	one_le_of_towerSize_sq_le
@@ -906,7 +906,7 @@ w003161	integral_closure_statement_holds
 w003172	OrthonormalColumnBasis
 w003174	monomialPart_isLocallyPrincipal
 w003176	levelStepCount_le_ack
-w003179	ext_val_mul_lt
+w003179	derivation_octic_difference_div_eq
 w003180	full_modular_form_transform
 w003181	inverseFrobeniusTwist
 w003185	endoRange_smul_of_ne_zero
@@ -2194,7 +2194,7 @@ w007897	HasRegularIndependentForms
 w007899	homogeneous_aeval_of_degree_one
 w007903	atypical_framework_holds
 w007904	square_step_value_comparison
-w007907	place_order_inv
+w007907	place_lt_one_iff_zero_lt_order
 w007908	prod_ico_eq_prod_nonzero_zmod
 w007910	clifford_word_bound_assembly
 w007911	TowerBounds4
@@ -4427,7 +4427,7 @@ w015892	all_maximal_propagation
 w015903	hUniformizationBound
 w015907	hUCubeEEq
 w015909	half_assembleLine
-w015917	valuation_lt_iff_order_gt
+w015917	exists_le_one_and_one_lt_of_ne
 w015925	slot_smallness_reduction
 w015931	four_jump_bound_of_tangent_frames
 w015933	graded_lift_le_iff
@@ -4509,7 +4509,7 @@ w016196	ZeroOrNegDim
 w016198	localPairing_le_projRed
 w016200	hcTwoLe2
 w016201	le_growth_iterate
-w016206	ext_coeff_lt_bound
+w016206	dir_val_algebra_map_eq_projected
 w016207	LiftedChartOfBasisAndDuals
 w016222	hAntitone
 w016227	twistedTopology
@@ -5041,7 +5041,7 @@ w018216	TwoEmbeddingInterpolation
 w018219	ext_quot_val_le
 w018220	line_height_bound_equivalence
 w018228	indicatorStep_decreasing
-w018243	gauss_aeval_eq_sup
+w018243	gauss_coeff_le_aeval
 w018245	intValuation_eq_of_span_factor
 w018246	PairedBoxPartitionBounds
 w018247	hPhiNonneg
@@ -6639,7 +6639,7 @@ w024017	val_sub_ne_zero_or_of_coprime
 w024018	exists_natCast_not_mem_le_card
 w024019	saturated_gram_le_sum_pairs
 w024020	eval_jacobian_det_at_identity
-w024025	sup_le_of_perm_comparison
+w024025	sup_univ_eq_of_equiv2
 w024027	hCombinedReduction
 w024031	maxCoordIndex2
 w024033	exponent_sum_eq_head_add_tail
@@ -8317,7 +8317,7 @@ w030100	hPos6
 w030102	subst_sub_aeval_trunc_eq
 w030104	ad_ratCast_mulVec
 w030109	exists_perm_roots_eq_of_preconnected
-w030117	function_order_pow
+w030117	function_place_eq_one_iff_order_eq_zero
 w030127	ad_mulVec_eq_commutator
 w030128	riemannTransformedArg
 w030134	cubefullGapTwoFromWeightedInequality
@@ -8671,7 +8671,7 @@ w031442	eigenvalue_int_of_sl2
 w031447	det_comp_clm
 w031451	rationalEisensteinSeries
 w031455	HankelCoeffIntegrality
-w031458	exists_local_constant_approximation
+w031458	place_order_derivation_of_order_pos
 w031466	boundedPrimeReductionStatement
 w031468	SubmultiplicativeStep
 w031474	HeightConjectureEquiv
@@ -9174,7 +9174,7 @@ w033274	basis_pairing_eq_scaled_trace_coeff
 w033275	dim_map_formProduct
 w033278	split_range_apply_image
 w033279	computable_curve_model_height_bound
-w033287	places_eq_of_le_one
+w033287	valuation_lt_one_of_same_unit_ball
 w033291	exists_flatten_blocks
 w033296	residual_cert_on_opens
 w033297	lattice_subgroup_eq_map
@@ -9823,7 +9823,7 @@ w035631	linear_error_terms_le
 w035633	reindexBound
 w035634	isDecreasingProfile_gridProfile
 w035643	exists_flow
-w035647	normalized_le_of_max_bound
+w035647	normalized_max_eq_of_le_max
 w035651	hSizeLeft
 w035652	hPow4
 w035656	entropy_eq_quotient_entropy
@@ -12393,7 +12393,7 @@ w044556	tail_diff_nonneg_iff
 w044557	exterior_top_form_det_eq
 w044560	eval_homogenized_polynomial
 w044564	PoleParameterClosureProperties
-w044565	indep_bot_iff_alg
+w044565	trdeg_adjoin_bot_eq3
 w044568	nodeWeightedContraction
 w044571	ProfilePerturbation
 w044572	lattice_index_bound2
@@ -13599,7 +13599,7 @@ w049009	exists_integral_successor_data
 w049010	hXSpec11
 w049015	nat_abs_le_encode
 w049016	finrank_V_eq_of_principal_shift
-w049026	admissible_specialization_iff
+w049026	secondary_bound_eq_ite
 w049030	serreUniformityOverRat
 w049032	respects_relations_over_localization
 w049040	actOnCharacteristic
@@ -14611,7 +14611,7 @@ w052579	hbEightVal
 w052580	SchemeSetting2
 w052583	mem_supportSet_iff_character_ne_one
 w052584	hqOneScaleLeQZero
-w052585	newton_step_val_le
+w052585	scaled_deleted_row_minor_reorder_three
 w052587	rescaled_cutoff_energy_lt2
 w052588	one_le_prime_pow2
 w052589	comap_square_iso
@@ -14740,7 +14740,7 @@ w053008	AuxiliaryComplexityBounds
 w053011	noetherianSpace_strictSubscheme2
 w053012	image_integral_pole_conditions
 w053014	valuation_cyclotomic_nonneg2
-w053015	val_unit_eq_one
+w053015	val_sub_lt_of_val_sq_sub_sq_lt
 w053017	SquarefreeCountFromRadical
 w053018	renamed_interpolated_product_zero
 w053023	FieldExtensions
@@ -18530,7 +18530,7 @@ w066482	ResidueLifting2
 w066484	sum_map_le_add_length_mul
 w066486	exists_cartier_product_expansion
 w066488	hXZeroNe
-w066489	val_a_final_eq
+w066489	max_coord_valuation_le_swap_pairs
 w066494	binomial_factor_parameter_selection
 w066495	hBetaNe2
 w066497	hNestedTPowPos
@@ -19235,7 +19235,7 @@ w068975	chartBound4
 w068982	analyticAt_fderiv_apply
 w068985	finrank_le_of_maps_into
 w068995	count_shifted_multiples_le
-w069002	generatorSup_perturb_eq
+w069002	normalized_cubic_minor_perturb_le
 w069004	frame_dyadic_scale_bound
 w069006	DiscriminantBezoutCoprime
 w069008	no_complex_multiplication_of_j_eq
@@ -20428,7 +20428,7 @@ w073107	chordalDist_le_one
 w073115	permuted_solution_bound
 w073116	normSq_geom_sum_mul
 w073118	hKZeroPos
-w073122	exists_integral_primitive_element2
+w073122	aeval_derivative_minpoly_mul_mem_adjoin
 w073126	contDiff_coordinate_numerator
 w073129	exists_aux_family
 w073130	aeval_mem_and_value
@@ -20706,7 +20706,7 @@ w074046	deltaBound_of_automorphisms
 w074048	holomorphic_comp_neg
 w074049	comap_pow
 w074051	curve_relation_of_congr_and_periods
-w074054	ext_e_val_lt
+w074054	dir_val_algebra_map_eq_one_of_projected_eq_one
 w074059	GenericToPrimeChartHeightImprovement
 w074061	hValLeOne8
 w074066	DepthProfileBounds2
@@ -20751,7 +20751,7 @@ w074189	relation_of_zero_coordinate
 w074191	dim_flatten_eq_mul
 w074193	coordinate_bound_of_pairing_gap
 w074194	hXLeXSecond
-w074195	degree_le_of_on
+w074195	trdeg_adjoin_range_map_eq_of_on
 w074196	torus_conjugate_mem
 w074202	integrable_fst_mul_snd
 w074207	implies_special_linear_containment
@@ -21683,7 +21683,7 @@ w077432	nondegenerate_pair_subtype
 w077450	hSourceIndex
 w077457	place_eq_one_of_pow_eq_one
 w077477	eq_of_card_eq_in_finite_cyclic
-w077480	ext_pow_val_eq
+w077480	dir_val_two_lt_one
 w077491	imported_base_bound_below_tower
 w077493	deriv_formula_inv
 w077494	hUpsilonBound
@@ -23170,7 +23170,7 @@ w082909	scaled_norm_rpow_two_div_eq
 w082910	AlgebraicRelations
 w082912	hGramExpand
 w082921	formsOn_fg
-w082924	biUnion_finset_eq
+w082924	ncard_biUnion_finset_le
 w082925	conjCoeffNorm_smul_le
 w082926	aeval_frameValuePoly
 w082931	relation_and_evaluation_bounds
@@ -23445,7 +23445,7 @@ w083833	interval_defect_block_eq_zero
 w083843	affine_coeff_eq_of_hyperplane_subst
 w083849	hCardPart
 w083852	same_law_pair_of_indep
-w083853	root_approx_val_lt
+w083853	scaled_deleted_row_minor_swap_pairs
 w083854	hRhoPos2
 w083857	le_mul_of_reciprocal_bound
 w083861	hMQT
@@ -23882,7 +23882,7 @@ w085346	injective_cast_zero_two_three
 w085349	extendCoords_algebraMap_apply
 w085355	firstCoordinateDifference
 w085356	archimedeanFormNorm_eq_model
-w085360	dim_lt_iff_of_order_eq
+w085360	le_of_order_eq_of_size_le
 w085362	upper_unit_smul_opposite_flag
 w085363	weightTarget_C
 w085367	qParam_affine_eq
@@ -23986,7 +23986,7 @@ w085750	AllSectorsAssembly
 w085756	frobenius_count_bound_of_stages
 w085758	norm_theta_le_exp_decay
 w085762	indexOfRange
-w085764	val_a_add_le
+w085764	val_eq_max_coord_valuation_of_three_quartic_sub_lt
 w085773	point_y_seventh_sub_eq_errors
 w085778	partialTheta_neg
 w085783	finiteShellPoint
@@ -24144,7 +24144,7 @@ w086289	hAtPoint2
 w086290	haxAux
 w086291	binEntropy_add_mul_le_of_le
 w086295	intCast_add
-w086297	val_c_mul_lt
+w086297	max_coord_valuation_eq_of_val_eq2
 w086306	num_nat_abs_eq_abs_mul_den
 w086310	integer_relation_bounded
 w086312	model_cost_le_pow_two_hundred
@@ -24283,7 +24283,7 @@ w086876	isTerm_subst_index
 w086877	chart_exceptional_or_height_bound
 w086880	MinimalAbcCurveBounds
 w086881	hensel_root_of_unit_linear_coeff
-w086882	valuation_eq_of_small_difference
+w086882	val_le_max_of_mul_eq_add
 w086884	haSixDvd
 w086886	FieldConfigImpliesSplit
 w086888	polynomial_bound_properties_hold2

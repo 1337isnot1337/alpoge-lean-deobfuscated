@@ -5540,7 +5540,7 @@ w720066	hValMNeZero
 w720074	thetaFrameTransformationLaw
 w720078	y_den_sq_eq_x_den_cube
 w720082	hNegHComm
-w720094	quartic_dim_le_of_bound
+w720094	projected_eq_max_coord_valuation_of_dir_val_eq2
 w720096	hasDerivAt_det_restricted_flow
 w720098	AbcModularityImpliesRadicalBounds
 w720100	extend_coordinate_matching_equiv
@@ -7201,7 +7201,7 @@ w726162	exists_lifted_point_frame
 w726164	t_apply
 w726165	hTrans2
 w726173	hVDBound
-w726176	val_lt_N_of_coeff
+w726176	val_quartic_sub_eq_of_le_val_octic_sub
 w726179	normalizedConstraintWeight
 w726184	ScaleBounds2
 w726189	dual_ackermann_core
@@ -8928,7 +8928,7 @@ w732548	core_derived_bound
 w732549	initial_modulus_factorization
 w732552	exists_additive_int_labeling
 w732554	hChartFinite
-w732558	valuation_le_iff_order_ge
+w732558	order_le_transfer_of_le_one_imp
 w732564	oddPrimePowerDivisibilityCases
 w732569	hNatCast2
 w732570	adjoin_insert_one
@@ -10545,7 +10545,7 @@ w738351	log_modulus_product_nonneg
 w738352	ForAdmissibleConeData
 w738355	mem_degreeSubmodule_of_laurentHomogeneous
 w738357	lattice_bound_holds
-w738359	valuation_div_le_iff2
+w738359	valuation_eq_of_div_mem_of_div_mem
 w738360	uniformOn_real_singleton
 w738364	hHSpec3
 w738366	mem_shifted_half_plane_of_fundamental
@@ -11734,7 +11734,7 @@ w742583	PowerSumVanishingSplitsClasses
 w742584	exists_local_section
 w742588	restrict_eq_zero_of_aeval_eq_zero
 w742592	hEvaluation
-w742593	base_place_order_add_bound
+w742593	base_place_le_one_iff_order_nonneg
 w742595	augmentedHomogenization
 w742597	hDNeZero
 w742600	complexMat_mul_ad
@@ -13984,7 +13984,7 @@ w750711	trace_mul_adjugate_upperTriangular
 w750713	genericOrder3
 w750715	hRankLeFactorial
 w750718	comap_iso_hom_inv2
-w750719	ext_min_val_lt
+w750719	normalized_bracket_pair_max_selected_column_two
 w750724	StableNodeApproximation
 w750730	monomial_add_one
 w750732	reassocIndex
@@ -14320,7 +14320,7 @@ w751857	mulAdele_mem_sup
 w751869	mutual_value_coverage_off_finite_set
 w751880	frame_normalized_bound2
 w751881	hBeSqNe
-w751883	ext_quot_val_lt
+w751883	dir_val_octic_sub_eq_sq_quartic_sub
 w751887	ratio_bound_from_volume_growth
 w751891	support5
 w751892	primrec_equivTuple
@@ -14830,7 +14830,7 @@ w753741	nat_add_lift_and_low_digits_error_le
 w753744	support_exponent_le2
 w753754	shear_variable_homogeneous
 w753760	hEveryAtom
-w753764	valuation_polynomial_eval_le
+w753764	valuation_eval_eq_pow_nat_degree_of_one_lt
 w753770	unique_auto_from_uniformizer
 w753772	hProdBound3
 w753774	hLogNormLe4
@@ -14912,7 +14912,7 @@ w754096	boxBounds
 w754098	algebraic_theta_of_dense_ratios
 w754102	hGammaMono
 w754105	lt_one_iff_dim_order
-w754114	valuation_eq_of_sum_or_diff
+w754114	val_le_max_of_add_or_sub_eq
 w754116	sum_log_div_prime_le
 w754120	hChiCont
 w754122	hSpanEq12
@@ -16005,7 +16005,7 @@ w758212	number_field_expansion_reduction
 w758217	hAffineEq
 w758218	row_empty_eq_one
 w758219	pushforward_support_nonempty
-w758222	val_a_pow_lt
+w758222	val_eq_max_coord_valuation_of_two_quartic_sub_lt
 w758223	castMatrix_int
 w758230	htPrimeNe
 w758231	logNorm_mul
@@ -16641,7 +16641,7 @@ w760376	aeval_formal_det
 w760378	monodromy_eq_upper_of_gt_im
 w760379	hLeLeft
 w760382	prefix_partition_sum_succ
-w760384	valuation_add_le_max
+w760384	max_mul_val_eq_of_mul_val_sub_le
 w760385	finite_dimensional_of_trans_basis
 w760387	hStepCompSmooth
 w760388	computable_nat_add4
@@ -16801,7 +16801,7 @@ w760895	FarPlacesFew
 w760896	hAdjoinStable
 w760904	hLocC
 w760907	hPolarTwoOne
-w760915	uniformizer_value_lt_one
+w760915	place_le_uniformizer_of_lt_one
 w760917	hRestrict3
 w760918	hSuppSub
 w760919	realization_of_finite_restrictions
@@ -18984,7 +18984,7 @@ w768692	HyperellipticNodalChartCriterion
 w768701	detPlaceFactor
 w768705	point_count_statement
 w768707	det_one_updateRow
-w768710	factor_equations_iff
+w768710	map_eval_factor_equations
 w768716	exists_model_disc_scaled_by_twelfth
 w768717	SubspaceExponentStatement
 w768728	weight_pos_le
@@ -19850,7 +19850,7 @@ w771888	functionDegree_sum_le
 w771891	PairPlaceSumOfTangentSum
 w771892	nonempty_algHom_complex
 w771896	LogDerivPairingLinearChange
-w771906	charP_pow_val_le
+w771906	dir_val_eq_of_projected_sub_lt
 w771909	OrderDiscriminantBound
 w771914	SmallTangentRelationExists
 w771915	hClosure17
@@ -20190,7 +20190,7 @@ w773070	tower_parameter_inequalities
 w773072	map_doubling_hom_eq_double_line
 w773080	range_proj_le_upperTail
 w773081	dist_le_of_val_sub_le
-w773082	charP_sq_val_lt
+w773082	projected_eq_of_le_of_dir_val_le
 w773085	neg_pair_mem
 w773086	scaled_vectors_mem_set
 w773087	blowupLift_isPullback
@@ -20578,7 +20578,7 @@ w774468	ChainApproximation
 w774471	hDerivComb
 w774472	hDisjoint6
 w774476	descended_derivation_unique
-w774478	val_two_eq_one
+w774478	val_sub_one_lt_one_of_pow_eight_sub_one_lt
 w774480	local_term_pow
 w774482	neZero_extendedModuli
 w774483	relative_scaled_basis_bound2
@@ -22509,7 +22509,7 @@ w781322	hCotMul
 w781334	ThirdStageLocalLifting
 w781341	exists_algebraic_of_integral
 w781345	ValuationBoundFromBoundedSection
-w781347	algebraic_le_adjoin
+w781347	trdeg_eq_mk_of_algebraic_over_adjoin
 w781348	weighted_ideal_lcm_product_equality
 w781350	PeriodBounds2
 w781360	hasBound_replicate_succ
@@ -23692,7 +23692,7 @@ w785509	val_pow_sub_le
 w785510	LocalTraceScalingData
 w785511	stalkIdeal_bot
 w785518	active_key_bound_reduction
-w785526	exists_stable_of_ideal_chain
+w785526	sub_mem_degree_ideal_of_stable_coeff
 w785531	chart_penalty_eq_zero
 w785533	isType_prod
 w785537	unipotent_isometry_fixes_projector
@@ -23750,7 +23750,7 @@ w785712	hEqAux
 w785714	scalar_extension_top
 w785716	exists_finite_type_of_affine
 w785717	eventually_norm_embedding_le_one
-w785718	order_nonneg_of_valuation_le_one3
+w785718	valuation_order_map_npow4
 w785725	hExpNegBound
 w785727	GaloisThetaActionStatement
 w785728	dim_order_coe2
@@ -24509,7 +24509,7 @@ w788490	split_inf_eq_inf
 w788495	one_lt_valuation_of_order_neg2
 w788502	slash_invariant_congruence
 w788510	singleUpperShear
-w788511	function_order_div
+w788511	function_place_le_iff_order_ge
 w788513	hCoordinateSpec
 w788516	conjugated_block_intertwine
 w788518	powerGrading_gradedMonoid
@@ -24542,7 +24542,7 @@ w788579	AssembleLocalAuxiliaryBounds
 w788585	hDiffMem2
 w788589	hLeThetaSq
 w788592	hAOneLeOne
-w788593	valuation_relation_lt
+w788593	valuation_aeval_eq_one_of_unit_constant_coeff
 w788596	siegel_reindex2
 w788598	coeff_transport
 w788602	hKCompare
@@ -27278,7 +27278,7 @@ w798216	hOrderZero7
 w798218	shift_neg_shift
 w798219	adjugate_derivation_div_eq_ratio
 w798220	hN2Aux
-w798222	base_place_order_nonneg
+w798222	base_place_const_le_one
 w798242	hGEllLeGPrime
 w798248	layered_point_reduces_to_zero
 w798249	complex_shift_mem_domain
@@ -27406,7 +27406,7 @@ w798670	marked_basis_change_properties
 w798675	ones_unit_matrix_eq_one
 w798677	hJXVal
 w798681	crossPairing_le_window_integral
-w798685	val_a_lt_max
+w798685	max_coord_valuation_klein_four_permute
 w798687	selective_stack_encard_le
 w798688	exponential_tail_eq_integral_Ioi
 w798689	exists_germ_limit_of_bounded_degree

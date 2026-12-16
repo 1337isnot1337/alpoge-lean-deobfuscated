@@ -1760,7 +1760,7 @@ theorem intersectionIndex_eq_of_scaled (h : List.Forall₂ (fun a b => ∃ g : �
       exact hs.trdeg
   rw [intersectionIndex_eq_finrank hl' ht' hL' hs']
 variable [CharZero κ] [Algebra.EssFiniteType κ Φ]
-theorem finrank_eq_of_ringEquiv {R R' A A' : Type} [Field R] [Field R'] [Field A] [Field A']
+theorem trdeg_le_of_ringEquiv {R R' A A' : Type} [Field R] [Field R'] [Field A] [Field A']
     [Algebra R A] [Algebra R' A'] (f : R ≃+* R') (e : A ≃+* A')
     (h : (algebraMap R' A').comp f.toRingHom = e.toRingHom.comp (algebraMap R A)) :
     Algebra.trdeg R A ≤ Algebra.trdeg R' A' := by
@@ -1774,7 +1774,7 @@ theorem trdeg_eq_of_ringEquiv {R R' A A' : Type} [Field R] [Field R'] [Field A] 
     [Algebra R A] [Algebra R' A'] (f : R ≃+* R') (e : A ≃+* A')
     (h : (algebraMap R' A').comp f.toRingHom = e.toRingHom.comp (algebraMap R A)) :
     Algebra.trdeg R A = Algebra.trdeg R' A' := by
-  refine le_antisymm (finrank_eq_of_ringEquiv f e h) (finrank_eq_of_ringEquiv f.symm e.symm ?_)
+  refine le_antisymm (trdeg_le_of_ringEquiv f e h) (trdeg_le_of_ringEquiv f.symm e.symm ?_)
   ext r
   apply e.injective
   have := congrArg (fun φ => φ (f.symm r)) h

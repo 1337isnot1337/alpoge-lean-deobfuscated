@@ -205,7 +205,7 @@ theorem padic_algebra_norm_bound {p : ℕ} [Fact p.Prime] {L : Type} [NormedFiel
       · simpa [hc] using hle 0
       · simpa [hc] using hle 1
 
-theorem norm_add_eq_of_lt {L : Type} [NormedField L] (hu : ∀ x y : L, ‖x + y‖ ≤ max ‖x‖ ‖y‖)
+theorem norm_sum_le_of_forall_norm_le {L : Type} [NormedField L] (hu : ∀ x y : L, ‖x + y‖ ≤ max ‖x‖ ‖y‖)
     {ι : Type} (s : Finset ι) (f : ι → L) {r : ℝ} (hr : 0 ≤ r) (hf : ∀ i ∈ s, ‖f i‖ ≤ r) :
     ‖∑ i ∈ s, f i‖ ≤ r := by
   induction s using Finset.induction_on with
@@ -258,7 +258,7 @@ theorem exists_root_in_complete_extension {p : ℕ} [Fact p.Prime] {L : Type} [N
   have hmaps : ∀ ξ : L, ‖ξ‖ ≤ μ → ‖f ξ‖ ≤ μ := by
     intro ξ hξ
     rw [hf]
-    refine norm_add_eq_of_lt hu _ _ hμ0 fun d _ => ?_
+    refine norm_sum_le_of_forall_norm_le hu _ _ hμ0 fun d _ => ?_
     rw [norm_mul, hL, norm_mul, norm_mul, norm_pow, norm_pow, norm_pow]
     by_cases hd : d = 0
     · subst hd
@@ -277,7 +277,7 @@ theorem exists_root_in_complete_extension {p : ℕ} [Fact p.Prime] {L : Type} [N
   have hlip : ∀ ξ ζ : L, ‖ξ‖ ≤ μ → ‖ζ‖ ≤ μ → ‖f ξ - f ζ‖ ≤ lam * ‖ξ - ζ‖ := by
     intro ξ ζ hξ hζ
     rw [hf, hf, ← Finset.sum_sub_distrib]
-    refine norm_add_eq_of_lt hu _ _ (mul_nonneg hLamNonneg (norm_nonneg _)) fun d _ => ?_
+    refine norm_sum_le_of_forall_norm_le hu _ _ (mul_nonneg hLamNonneg (norm_nonneg _)) fun d _ => ?_
     rw [← mul_sub, norm_mul, hL, ← mul_sub, norm_mul, norm_mul, norm_pow, norm_pow]
     cases hk : d 2 with
     | zero =>
@@ -1647,7 +1647,7 @@ theorem lt_of_dim_lt3 {x y : Γ} (hx : x ≠ 0) (hy : y ≠ 0) (h : size2 x < si
   rw [WithZero.coe_lt_coe, ← Multiplicative.toAdd_lt, Prod.Lex.lt_iff]
   exact Or.inl h
 
-theorem dim_lt_iff_of_order_eq {x y : Γ} (hx : x ≠ 0) (hy : y ≠ 0) (ho : secondaryOrder x = secondaryOrder y)
+theorem le_of_order_eq_of_size_le {x y : Γ} (hx : x ≠ 0) (hy : y ≠ 0) (ho : secondaryOrder x = secondaryOrder y)
     (h : size2 x ≤ size2 y) : x ≤ y := by
   obtain ⟨a, rfl⟩ := WithZero.ne_zero_iff_exists.mp hx
   obtain ⟨b, rfl⟩ := WithZero.ne_zero_iff_exists.mp hy
@@ -1694,7 +1694,7 @@ theorem padic_parameter_dim_neg {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [A
   have ht : t ≠ 0 := by
     rintro rfl
     exact hs (norm_le_zero_iff.mp (by simpa using h))
-  apply dim_lt_iff_of_order_eq ((Valuation.ne_zero_iff w).mpr ((_root_.map_ne_zero _).mpr hs))
+  apply le_of_order_eq_of_size_le ((Valuation.ne_zero_iff w).mpr ((_root_.map_ne_zero _).mpr hs))
     ((Valuation.ne_zero_iff w).mpr ((_root_.map_ne_zero _).mpr ht)) (by rw [h0, h0])
   rw [h1, h1]
   exact Real.log_le_log (norm_pos_iff.mpr hs) h
@@ -4632,7 +4632,7 @@ theorem padic_parameter_zpow_order {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
     exact (map_ne_zero_iff _ (algebraMap (PadicAlgCl p) F).injective).mpr hk
   exact eq_one_of_dim_and_order_zero h0 (hu.1 _) (hu.2 k)
 
-theorem valuation_add_eq_right_of_lt {F : Type} [Field F] (w : Valuation F Γ) {x y : F}
+theorem valuation_div_lt_one_of_lt {F : Type} [Field F] (w : Valuation F Γ) {x y : F}
     (h : w x < w y) : w (x / y) < 1 := by
   have hy : w y ≠ 0 := ne_of_gt (lt_of_le_of_lt zero_le h)
   rw [map_div₀]
@@ -4711,11 +4711,11 @@ theorem padic_quotient_value_bound {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
   · intro ρ hρ hρr
     rw [key]
     exact valuation_quotient_of_small_num _
-      (valuation_add_eq_right_of_lt _ (hP2 ρ hρ (lt_of_lt_of_le hρr (min_le_left _ _))))
-      (valuation_add_eq_right_of_lt _ (hS2 ρ hρ (lt_of_lt_of_le hρr (min_le_right _ _))))
+      (valuation_div_lt_one_of_lt _ (hP2 ρ hρ (lt_of_lt_of_le hρr (min_le_left _ _))))
+      (valuation_div_lt_one_of_lt _ (hS2 ρ hρ (lt_of_lt_of_le hρr (min_le_right _ _))))
   · rw [key]
-    exact valuation_quotient_of_small_num _ (valuation_add_eq_right_of_lt _ (by rw [hp1]; exact hPBound))
-      (valuation_add_eq_right_of_lt _ (by rw [hs1]; exact hSBound))
+    exact valuation_quotient_of_small_num _ (valuation_div_lt_one_of_lt _ (by rw [hp1]; exact hPBound))
+      (valuation_div_lt_one_of_lt _ (by rw [hs1]; exact hSBound))
 
 theorem padic_quotient_difference_bound {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
     [Algebra (PadicAlgCl p) F] (z w : F) (Φ : MvPolynomial (Fin 3) (PadicAlgCl p)) :
@@ -5908,7 +5908,7 @@ theorem le_of_order_zero_of_dim_le {γ γ' : Γ} (h0 : γ ≠ 0) (hGammaPrimeNe 
     · exact Or.inl h
     · exact Or.inr ⟨h, by simp [hOrderZero21, hOrderZero22]⟩
 
-theorem lt_of_order_zero_of_dim_lt {γ γ' : Γ} (h0 : γ ≠ 0) (hGammaPrimeNe : γ' ≠ 0) (hOrderZero21 : secondaryOrder γ = 0)
+theorem eq_of_order_zero_of_size_eq {γ γ' : Γ} (h0 : γ ≠ 0) (hGammaPrimeNe : γ' ≠ 0) (hOrderZero21 : secondaryOrder γ = 0)
     (hOrderZero22 : secondaryOrder γ' = 0) (hl : size2 γ = size2 γ') : γ = γ' :=
   le_antisymm ((le_of_order_zero_of_dim_le h0 hGammaPrimeNe hOrderZero21 hOrderZero22).2 hl.le)
     ((le_of_order_zero_of_dim_le hGammaPrimeNe h0 hOrderZero22 hOrderZero21).2 hl.ge)
@@ -6277,7 +6277,7 @@ theorem padic_polynomial_value_le_of_dim {p : ℕ} [Fact p.Prime] {F : Type} [Fi
     refine hle.trans ?_
     have hws := hWitness 0 s hs
     have hvEpsEq : v 0 s (algebraMap _ F ε) = v a ρ (algebraMap _ F ε) :=
-      lt_of_order_zero_of_dim_lt ((Valuation.ne_zero_iff _).mpr ((_root_.map_ne_zero _).mpr hε))
+      eq_of_order_zero_of_size_eq ((Valuation.ne_zero_iff _).mpr ((_root_.map_ne_zero _).mpr hε))
         ((Valuation.ne_zero_iff _).mpr ((_root_.map_ne_zero _).mpr hε)) (hws.1 _) (hw.1 _)
         (by rw [hws.2.1, hw.2.1])
     rw [← hvEpsEq]
@@ -7080,7 +7080,7 @@ theorem padic_approximation_strict_bound {p : ℕ} [Fact p.Prime] {F : Type} [Fi
   rw [e, div_eq_mul_inv, ← inv_pow, Valuation.map_mul, Valuation.map_pow]
   exact mul_le_mul' hP (pow_le_pow_left' hDataZ m)
 
-theorem valuation_eq_of_sub_lt {F : Type} [Field F] (w : Valuation F Γ) {a b : F}
+theorem valuation_mul_sub_one_lt_one {F : Type} [Field F] (w : Valuation F Γ) {a b : F}
     (ha : w (a - 1) < 1) (hb : w (b - 1) < 1) : w (a * b - 1) < 1 := by
   have e : a * b - 1 = (a - 1) * (b - 1) + (a - 1) + (b - 1) := by ring
   rw [e]
@@ -7216,7 +7216,7 @@ theorem padic_value_eq_of_small_difference {p : ℕ} [Fact p.Prime] {F : Type} [
         g / (aeval z L / z ^ m) * (aeval z L / z ^ m / (algebraMap _ F κ * z ^ k)) := by
       rw [div_mul_div_comm, mul_comm g, mul_div_mul_left _ _ hQuotNe2]
     rw [e]
-    exact valuation_eq_of_sub_lt _ hA (hk s hs hs1 hsLe4)
+    exact valuation_mul_sub_one_lt_one _ hA (hk s hs hs1 hsLe4)
   refine ⟨hExistsScale3, ?_⟩
   obtain ⟨kappa, hKappaNe, firstOrder2, hExpOne⟩ := hExistsScale3
   intro κ k s0 hs0 hQuad hTwoRelation hkNe7 s hs hs1 hsLe4
@@ -7318,7 +7318,7 @@ theorem padic_value_eq_of_small_difference {p : ℕ} [Fact p.Prime] {F : Type} [
     rw [← map_one (algebraMap (PadicAlgCl p) F), ← map_sub]
     exact padic_variation_comparison hw.1 hw.2.1 hn
   rw [hq]
-  exact valuation_eq_of_sub_lt _ (hExpOne s hs hs1 hsLe4) hqs
+  exact valuation_mul_sub_one_lt_one _ (hExpOne s hs hs1 hsLe4) hqs
 
 end exists_rectangle_place
 
