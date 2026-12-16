@@ -196,6 +196,38 @@ The preceding sections name the main reductions. This section audits the interme
 * Monotonicity in the size parameter is proved once and used silently everywhere: `data_and_laws_of_size_mono2`, `exceptional_mono` and `quot_of_size_mono` ([`P.M77211 25–45`](../Edition/P/Consequences/A/AssemblyOfBoundedCosetLists.lean#L31-L51)) transport `DataAndLawsOfSize`, `Exceptional2` and `QuotOfSize2` from $g$ to any $g'\ge g$ by $\deg\le g\le g'$ and $\sum|\cdot|\le 2^g\le 2^{g'}$, reusing the same integer polynomials. This is what licenses the successive upgrades $g\le m$, $m\le Gm$, $G^{\circ2}m$, $G^{\circ5}m$ in the assembly below without re-verifying size hypotheses.
 * Quantifier contrast worth keeping: `CosetsUniform` requires `[Fintype ι']` and the combined budget $\#\rho+\#\sigma+r+M+\omega.g\le g$ ([lines 273–283](../Edition/Statements/EffectiveFaltingsCosets.lean#L273-L283)), while `CosetListWith` puts no `Fintype` requirement on $\iota'$ and no combined budget; instead $\sigma_i$ enters through `Sized g θ (σ i)` for each $i$ separately ([lines 248–260](../Edition/Statements/EffectiveFaltingsCosets.lean#L248-L260)).
 
+### The extended-equations adapter, audited
+
+[`setupOfLogForms`](../Edition/P/Consequences/L/LogFormSetupAndExtendedEquations.lean#L18-L30) (`P.M60515 13–25`) is a structure with fields `k := F`, `r`, `ι`, `ρ`, `homogeneous := hρ`, `ω`, `G`, `spanning := hs`, `closed := hc`, `E`; it introduces no new data. The whole adapter then checks, for the combined family `Sum.elim ρ σ`, a `CompatibleChartEquations` condition with the *same* coefficients `ω.c`. Its matrix is the identity: the proof refines with `fun (a i : Fin S.ω.g) => if a = i then (1 : S.E) else 0`, and the two computations are
+
+$$
+\sum_{b} \delta_{ab}\,(\text{$b$-th form value}) = \text{$a$-th form value},
+\qquad
+\text{chart sum}=\sum_l \mathrm{coeff}_l\,D(x_l)\ \text{via value\_eq\_sum\_chart\_derivatives},
+$$
+
+the first by `Fintype.sum_eq_single a`, the second by restricting the derivation to `S.k` and applying the imported chart-derivative identity ([`extended_equations_condition`](../Edition/P/Consequences/L/LogFormSetupAndExtendedEquations.lean#L32-L46), `P.M60515 27–41`). No coefficient is created or rescaled in this step; that is why the final height formula can use the original `ω.c a b l` verbatim.
+
+In [`extended_equations_result`](../Edition/P/Consequences/L/LogFormSetupAndExtendedEquations.lean#L51-L71) (`P.M60515 46–66`) the combined hypotheses are discharged as follows.
+
+* Homogeneity: `rintro (i | i)` with `exacts [hρ i, hσ i]`.
+* Cardinality: `Fintype.card (ι ⊕ ι') + r + ω.g ≤ g` follows from $\#\iota+\#\iota'+r+\omega.M+\omega.g\le g$ by `Fintype.card_sum` and `omega`, dropping $\omega.M\ge0$; the internal predicate [`CosetOrHeightBound2`](../Edition/P/Consequences/E/ExplicitLogCotangentHeightStatements.lean#L72-L79) (`P.M29544 66–73`) indeed asks for `Fintype.card ι' + S.r + p ≤ g` with the combined family in the `ι'` slot.
+* Degrees: `(Sum.elim ρ σ i).totalDegree ≤ g` by cases, and `(ω.c a b l).totalDegree ≤ g` because homogeneity gives `totalDegree ≤ ω.M` via `IsHomogeneous.totalDegree_le` and `ω.M ≤ g` is part of the budget.
+* Vanishing: `P.On2 (Sum.elim ρ σ)` by cases, left summand from `P.2.1`, right summand from the hypothesis that $P$ lies on $\sigma$.
+
+Applying the assumed bound `hG` at `p = ω.g` and the combined family returns either an infinite subgroup preserving the combined locus — restricted to the right summand by `hVanish68 b hb (Sum.inr i)` — or a height estimate whose coefficient sum splits by `Fintype.sum_sum_type` and `Sum.elim_inl`/`Sum.elim_inr`:
+
+$$
+\sum_{i:\iota\oplus\iota'} C((\mathrm{Sum.elim}\ \rho\ \sigma)_i)
+=\sum_{i:\iota}C(\rho_i)+\sum_{i:\iota'}C(\sigma_i),
+\qquad
+\text{discriminant factor } = \mathrm{growthValue}\ A\ g\ d = A(g+d),
+$$
+
+after `add_assoc` normalization; this last equality is definitional, since `growthValue G g d := G (g+d)` in the imported height-bound file. Note the textual point already flagged above: the conclusion of `CosetOrHeightBound2` sums only $\mathrm{boundaryCount}$, the $\sigma$-coefficients and the $c$-coefficients ([`P.M29544 66–73`](../Edition/P/Consequences/E/ExplicitLogCotangentHeightStatements.lean#L72-L79)); there is no law-coefficient term in that predicate at all, which is why the group laws contribute no separate cost here.
+
+The assumed bound itself is assembled in term mode, not by the coset-list hierarchy: `faltings_bound_fourth_iterate` ([`P.M74759 16–19`](../Edition/P/Arithmetic/I/IteratedJumpFaltingsBounds.lean#L22-L29)) is `specialization_result_of_inputs` applied to a differential-relations package, lifts at indices $(2,3)$ and $(3,4)$, `jump_iterate_property 2`, a bounded-algebraicity result at $(2,3)$ whose generic-lift input is at $(2,3)$ again, and a polynomial-witness result at $(1,2)$. [`importedExplicitUniformCosetsBound`](../Edition/P/Arithmetic/I/IteratedJumpFaltingsBounds.lean#L31-L33) (`P.M74759 21–22`) is then literally `extended_equations_result _ faltings_bound_fourth_iterate`.
+
 ## Where the numerical bounds enter
 
 `Statements.EffectiveFaltingsCosets` ([line 65](../Edition/Statements/EffectiveFaltingsCosets.lean#L65), [320–369](../Edition/Statements/EffectiveFaltingsCosets.lean#L320-L369), [373–384](../Edition/Statements/EffectiveFaltingsCosets.lean#L373-L384)) specifies $J(G)(b)=G^{\circ(G^{\circ99}(b))}(b)$ and $V=J^{\circ7}(B_0)$. With $s$ denoting `blockSize` and $c$ denoting `constantZero`,
