@@ -337,6 +337,102 @@ dual_points_input dual_reduction_extension dual_final_assembly small _ _ project
 `UniformizationEighthPowerNormBounds`, and `Small2`. The two underscores are $R=\mathrm{importedProjectiveLevelBound}$ and $C=\mathrm{finalHeightConstant2}\ \mathrm{importedProjectiveLevelBound}\ (\lambda
 t,\ \mathrm{ack}\ 23\ (t+5))$, fixed by `projective_level_ack_bound` (`w997868`, [`P.M71979 235–238`](../Edition/P/Arithmetic/D/DualBoundAssemblyChainPart2.lean#L240-L243)).
 
+### Elliptic family: good reduction, differential, and product norm
+
+The family data are two definitions in `P.M00430`. A relation pair `IsGeneratingRelationPair K t x y` (`w507382`, [`P.M00430
+13–14`](../Edition/P/AbelianHeights/E/ExplicitFamilyHeightIngredients.lean#L19-L20)) is a tuple $x,y:\mathrm{Fin}\,g\to F$ with $y_{i}^{2}+x_{i}y_{i} =x_{i}^{3}+4tx_{i}^{2}+tx_{i}$ for all $i$ and
+$\mathrm{adjoin}\ K\ (\mathrm{range}\,x\cup\mathrm{range}\,y)=\top$. `ExistsGoodFamilyVariety` (`w709416`, [`P.M00430 48–50`](../Edition/P/AbelianHeights/E/ExplicitFamilyHeightIngredients.lean#L54-L56))
+asks, for $0<t$ and every $g$, for $A/K$ of dimension $g$ with such a pair in $A.\mathrm{functionField2}$ and good reduction at every $w$ with $((t(16t-1):\mathbb N):\mathcal O_{K})\notin
+w.\mathrm{asIdeal}$.
+
+**The curve in dimension one.** [`exists_of_pos`](../Edition/P/AbelianHeights/E/EllipticFamilyGoodReduction.lean#L54-L112) (`w482450`, `P.M95388 48–106`) takes three black-box inputs: `EllipticCurveAsAbelianVariety` (`w220530`, [`P.M95388
+8–16`](../Edition/P/AbelianHeights/E/EllipticFamilyGoodReduction.lean#L14-L22)), realizing every elliptic Weierstrass curve over $K$ geometrically with coordinates unique up to $F^{\times}$-scaling and
+compatible with ring maps; `TorsionIntegralSeparation` (`w190663`), saying that at a valuation with $v(\Delta)=v(n)=1$, an $n$-torsion affine point has $v(x),v(y)\le1$ and is separated from any other
+$n$-torsion point by $v(x'-x),v(y'-y)<1$; and `GenericPointSurjective` (`w425809`), saying that a field map into a function field dominated by the generic point is surjective — the latter two defined in [`P.M00430
+36–46`](../Edition/P/AbelianHeights/E/ExplicitFamilyHeightIngredients.lean#L42-L52).
+
+Write $W=\langle1,4t,0,t,0\rangle$ over $\mathbb Z$, i.e. $a_{1}=1$, $a_{2}=4t$, $a_{3}=0$, $a_{4}=t$, $a_{6}=0$. From $0<t$, `Nat.cast_sub (by omega)`, `simp only [W, Δ, b₂, b₄, b₆, b₈]`, and `push_cast` give
+$W.\Delta=((t(16t-1):\mathbb N):\mathbb Z)^{2}$ by `ring` ([`P.M95388 50–55`](../Edition/P/AbelianHeights/E/EllipticFamilyGoodReduction.lean#L56-L61)). Base change to $K$ is elliptic because `map_Δ`
+transports this square and $t(16t-1)\ne0$ in $\mathbb Z$, hence in $K$ ([`P.M95388 56–58`](../Edition/P/AbelianHeights/E/EllipticFamilyGoodReduction.lean#L62-L64)). The elliptic-curve input then gives $B/K$ of dimension $1$.
+
+**Generating coordinates.** At the generic stalk, the coordinate criterion gives $z:\mathrm{Fin}\,3\to B.\mathrm{functionField2}$ homogeneous for $B$, with one unit coordinate and all other homogeneous
+representatives unit multiples of $z$ ([`P.M95388 61–81`](../Edition/P/AbelianHeights/E/EllipticFamilyGoodReduction.lean#L67-L87)). The auxiliary claim `top` says: if an intermediate field $E$ contains a
+scaled copy of $z$, then $E=\top$; the polynomial clause lifts points to $E$ and `GenericPointSurjective` then makes $E\to B.\mathrm{functionField2}$ surjective. This is applied to $E=\mathrm{adjoin}$ of
+the affine coordinates below.
+
+* If $z_{2}=0$, the homogeneous equation forces $z_{0}=0$ (`simpa [h] using eq`), so the unit coordinate must be $z_{1}$. The affine point is $(0,0)$, which lies on the curve by `simp [isOnFamilyCurve]`,
+  and `top` is witnessed by $![0,1,0]=u^{-1}\bullet z$ for the unit $u$ at $z_{1}$.
+* If $z_{2}\ne0$, take $x=z_{0}/z_{2}$ and $y=z_{1}/z_{2}$. The displayed vector $![\langle z_{0}/z_{2},\_\rangle,\langle z_{1}/z_{2},\_\rangle,1]$ is
+  $(z_{2}^{-1}:B.\mathrm{functionField2}^{\times})\bullet z$ after `fin_cases`, and the curve equation is `field_simp` followed by `linear_combination eq`.
+
+**Inertia fixes prime-to-$w$ torsion.** Good reduction at $w$ is `HasGoodReductionAt2` (`w428201`, [`P.M21423 102–104`](../Edition/P/AbelianHeights/A/AbelianVarietyPeriodsAndTorsion.lean#L108-L110)): for
+$\gamma$ fixing $K$ pointwise and satisfying `IsInertiaAt2 w γ` ($\exists p,e$, with $z\in w\leftrightarrow\|e z\|<1$ and $\|e z\|\le1\Rightarrow\|e(\gamma z-z)\|<1$, [`P.M21423
+96–100`](../Edition/P/AbelianHeights/A/AbelianVarietyPeriodsAndTorsion.lean#L102-L106)), every $P$ with $(n:\mathcal O_{K})\notin w$ and $n\bullet P=0$ satisfies $\gamma\bullet P=P$.
+
+Fix such $w,\gamma,\sigma,n,P$. Let $v$ be the valuation obtained by pulling the $\mathrm{PadicAlgCl}\ p$ valuation back along $e$. For every $m$ with $(m:\mathcal O_{K})\notin w$, `one` gives $v(m)=1$: $\le1$ from
+`IsUltrametricDist.norm_natCast_le_one`, and $\ge1$ from the defining property `above` of $e$. Transport $P$ to an affine point $R$ of $W$ through $\vartheta=\theta\circ\text{(affine equivalence)}$. If
+$R=\bot$ there is nothing to prove. Otherwise write $R=\mathrm{some}\ x\ y\ h$, let $(x',y')$ be the affine coordinates of the $\sigma$-conjugate point (`toAffine_map_point`, `w574316`, [`P.M95388
+25–33`](../Edition/P/AbelianHeights/E/EllipticFamilyGoodReduction.lean#L31-L39)), and apply torsion separation with $v(\Delta)=1$ (from `one _ hw` and $\Delta=(t(16t-1))^{2}$) and $v(n)=1$ (`one n hn`). It
+returns $v(x)\le1$, $v(y)\le1$, and: any $n$-torsion conjugate point within $v<1$ in both coordinates equals $(x,y)$. Inertia gives exactly those two strict inequalities for $(x',y')=(\sigma x,\sigma y)$
+(`inertia_of_ringOfIntegers_congr x hx`, similarly $y$), and $n$-torsion is transported by `map_nsmul`. Injectivity of $\vartheta$ concludes $\sigma\bullet P=P$ ([`P.M95388
+82–106`](../Edition/P/AbelianHeights/E/EllipticFamilyGoodReduction.lean#L88-L112)).
+
+**Induction to all $g$.** [`exists_family_member_of_parts`](../Edition/P/AbelianHeights/E/EllipticFamilyGoodReduction.lean#L117-L154) (`w934978`, `P.M95388 111–148`) adds `ProductsOfAbelianVarieties`
+(`v595967`, [`P.M95388 18–21`](../Edition/P/AbelianHeights/E/EllipticFamilyGoodReduction.lean#L24-L27)) and `ProductFunctionFieldGeneration` (`w904649`). For $g=0$ it takes the dimension-zero factor with
+`IsIso A.toOver.hom`; the empty coordinates generate by `GenericPointSurjective` applied along the inverse of that isomorphism, and inertia is automatic after `cancel_mono A.toOver.hom` ([`P.M95388
+119–124`](../Edition/P/AbelianHeights/E/EllipticFamilyGoodReduction.lean#L125-L130)).
+
+For $g+1$, let $E$ be the dimension-one member and $A$ the member for $g$ from the induction hypothesis. The product input gives $C$ with projections $p:C\to E$, $q:C\to A$, $C.\dim=E.\dim+A.\dim=1+g$,
+`IsIso (lift p q)`, and `IsMonHom p`, `IsMonHom q`. `ProductFunctionFieldGeneration` ([`P.M00430 44–46`](../Edition/P/AbelianHeights/E/ExplicitFamilyHeightIngredients.lean#L50-L52)) gives $K$-algebra maps
+$i:E.\mathrm{functionField2}\to C.\mathrm{functionField2}$ and $j:A.\mathrm{functionField2}\to C.\mathrm{functionField2}$ whose ranges jointly adjoin to $\top$. The new coordinates are $\mathrm{Fin.cons}\
+(i(a_{0}))\ (j\circ x)$ and $\mathrm{Fin.cons}\ (i(b_{0}))\ (j\circ y)$; each coordinate still satisfies `isOnFamilyCurve` by `congrArg i`/`congrArg j`, and generation follows because `adjoin K (range
+(Fin.cons …) ∪ range (Fin.cons …))` contains both $i$- and $j$-images, via the local `key` lemma (`adjoin_map`, `adjoin.mono`). Inertia for $C$: from $P^{n}=1$ one gets $(P\gg p)^{n}=1$ and $(P\gg
+q)^{n}=1$ by `pow_comp`; applying the factor statements and `congrArg₂ lift` gives equality after `lift p q`, and `cancel_mono (lift p q)` removes it ([`P.M95388
+125–148`](../Edition/P/AbelianHeights/E/EllipticFamilyGoodReduction.lean#L131-L154)).
+
+**Differential and product form.** On one factor, differentiating $y^{2}+xy=x^{3}+4tx^{2}+tx$ gives $(2y+x)\,dy=(3x^{2}+8tx+t-y)\,dx$ along the curve, in the form used by the supply statement
+`InvariantDifferentialLogForm` (`w768071`, [`P.M00430 24–25`](../Edition/P/AbelianHeights/E/ExplicitFamilyHeightIngredients.lean#L30-L31)): for every valuation subring $\mathcal O$ and curve point $(x,y)$
+there are $a\in\mathcal O$ and a unit $u$ with $(2y+x)^{-1}\bullet D\ x=a\bullet u^{-1}\bullet D\ u$. `CurveProductFormBounds` (`w722944`, [`P.M00430
+20–22`](../Edition/P/AbelianHeights/E/ExplicitFamilyHeightIngredients.lean#L26-L28)) is the corresponding product statement over a characteristic-zero $K$: given a generating pair $x,y:\mathrm{Fin}\,g\to F$ and an algebraically
+independent $b$, it returns a model $m$ over $K$ in $F$ with $(m.\mathrm{coord}_{i}:F)=x_{i}$, $(m.\mathrm{coeff}:F)=\prod_{i}(2y_{i}+x_{i})^{-1}$, and for every embedding $s$
+
+$$
+0<m.\mathrm{archSqNorm2}\ s\le\bigl(2\cdot\mathrm{inverseNormIntegral}\ t\bigr)^{g},
+\qquad
+\mathrm{inverseNormIntegral}\ t=\int\nolimits^{-}z:\mathbb C,\
+\bigl\|z(4z+1)(z+4t)\bigr\|_{+}^{-1}.
+$$
+
+([`P.M00430 16–18`](../Edition/P/AbelianHeights/E/ExplicitFamilyHeightIngredients.lean#L22-L24) for the integral). The wedge step is
+[`wedge_mem_log_lattice_of_dlog`](../Edition/P/AbelianHeights/L/LogarithmicWedgesAndSlopeSharpness.lean#L29-L41) (`w194989`, `P.M11499 24–36`): choose $a_{i}\in\mathcal O$ and units $u_{i}$ with
+$c_{i}\bullet D(x_{i})=a_{i}\bullet u_{i}^{-1}\bullet D(u_{i})$, and witness `InLogLattice2 O 1` by the single index $1$, scalar $\prod a_{i}$, and units $u_{i}$; `AlternatingMap.map_smul_univ` distributes
+$\prod c_{i}$ and $\prod a_{i}$ over the wedge. Applied with $c_{i}=(2y_{i}+x_{i})^{-1}$ this proves, after `simp only [formIn2, Algebra.algebraMap_self_apply, hmDeg, hmBound]`, that $m.\mathrm{formIn2}$
+lies in the log lattice at every $\mathcal O$ ([`P.M11499 95–100`](../Edition/P/AbelianHeights/L/LogarithmicWedgesAndSlopeSharpness.lean#L100-L105)).
+
+**From volume to stable height.** In the slope assembly, `hPow` supplies $A,x,y$ with $A.\dim=g$; the fifth assertion supplies a regular $m_{0}$ on $A$; only $m_{0}.\mathrm{isTranscendenceBasis}.1$ is
+passed as algebraic independence of the coordinates of $m_{0}$. `CurveProductFormBounds` then returns $m$ as above ([`P.M11499
+77–83`](../Edition/P/AbelianHeights/L/LogarithmicWedgesAndSlopeSharpness.lean#L82-L88)). Put $U_{t}=\mathrm{chartConst}\cdot t^{\varepsilon-1}$ (the constant from `InverseIntegralBound`, `w535453`,
+[`P.M00430 18`](../Edition/P/AbelianHeights/E/ExplicitFamilyHeightIngredients.lean#L24)) and $V=(2U_{t})^{A.\dim}\in\mathbb R_{>0}$. Then $(2\cdot\mathrm{ofReal}\ U_{t})^{A.\dim}=\mathrm{ofReal}\ V$ by
+`ENNReal.ofReal_pow`/`ofReal_mul`, and `gcongr` with the integral bound $(\mathrm{inverseNormIntegral}\ t)\le\mathrm{ofReal}\ U_{t}$ gives $m.\mathrm{archSqNorm2}\ s\le\mathrm{ofReal}\ V$ for all $s$;
+positivity from the product bound and finiteness from `ofReal_lt_top` give $m.\mathrm{Regular2}$ ([`P.M11499 84–94`](../Edition/P/AbelianHeights/L/LogarithmicWedgesAndSlopeSharpness.lean#L89-L99)).
+
+Now `HeightLowerBoundFromVolume` (`w567476`, [`P.M00430 27–30`](../Edition/P/AbelianHeights/E/ExplicitFamilyHeightIngredients.lean#L33-L36)) applied to $K$, $A.\mathrm{functionField2}$, $m$, $V$ yields
+
+$$
+\bigl((\mathrm{finrank}\ \mathbb Q\ K)\cdot(-\log V/2):\mathbb R\bigr)
+\le m.\mathrm{relFaltingsHeight2}\quad\text{in }\mathrm{EReal}.
+$$
+
+`ArchimedeanTopFormBound` (below) applied to the regular $m$ rewrites the right side as $(\mathrm{finrank}\ \mathbb Q\ K)\cdot h$ for some $h\in\mathbb R$ with $h\le H$ for every eventual $H$. Cancelling
+$\mathrm{finrank}\ \mathbb Q\ K>0$ gives $-\log V/2\le h$. The eventual bound at $n=0$ shows $(\mathrm{bounds2}\ m)$ is nonempty, so `le_csInf` gives $h\le\mathrm{stableHeight2}\ m$. Hence
+
+$$
+-\tfrac12\log V\le\mathrm{stableHeight2}\ m.
+$$
+
+Since $A.\dim=g$, $\log V=g\log(2\,\mathrm{chartConst})+g(\varepsilon-1)T$ with $T=\log t$; the computation of this logarithm (`P.M11499 124–143`, [`#L129-L148`](../Edition/P/AbelianHeights/L/LogarithmicWedgesAndSlopeSharpness.lean#L129-L148)) and the choice of $k$ making $\delta T/2$ exceed the $k$-independent intercept (`P.M11499 62–69`, [`#L67-L74`](../Edition/P/AbelianHeights/L/LogarithmicWedgesAndSlopeSharpness.lean#L67-L74))
+are the steps already traced above.
+
 The [source inventory](../CONTRIBUTING.md#trace-the-mathematics) locates the slope calculation in [MIT source](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) part 4.
 
 ```sh
