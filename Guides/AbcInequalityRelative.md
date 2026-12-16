@@ -2,7 +2,7 @@
 
 Why does one statement have proofs in two projects? The two wrappers supply **different conjuncts**. One controls the cost of passing from a base field to an extension. The other gives two estimates over arbitrary number fields, with a tradeoff between the coefficients of the radical and the discriminant.
 
-This guide follows the original Alpöge–Anonymous–Claude sources. Line references in prose point into the original archive modules, recoverable byte-for-byte with `python3 scripts/edition.py --restore <project> <module>`. Inline links point into the reading edition under `Edition/` (and the two wrappers under `EntryPoints/`); `Statements.AbcInequalityRelative` has no opening header (zero offset), while every other linked `Edition/` module carries a 4- or 5-line `/- Reading edition ... -/` comment plus a blank line (shifting lines by 5 or 6), and several linked modules also carry wrapped continuation lines (for `project-13`, `P.M47699` [1]; for `project-02`, `P.M72587` [22], `P.M34108` [13 breaks across 12 archive lines], `P.M85510` [6], `P.M47063` [5], `P.M21881` [2], `P.M28987` [2], `P.M55066` [2], `P.M26741` [1], `P.M51186` [1], and `P.M59490` [1]). In the repository, `project-02` and `project-13` are separate namespaces, and seven linked module names denote different modules in the two projects (`P.M26075`, `P.M26213`, `P.M47063`, `P.M55066`, `P.M66040`, `P.M70210`, and `P.M84298`, whereas `Statements.AbcInequalityRelative` and `P.M13756` are identical in both); each Part A or Part B link below resolves within its own project. This is a source walkthrough without a fresh Lean build or an independent check of the imported estimates.
+This guide follows the original Alpöge–Anonymous–Claude sources. Line references in prose point into the original archive modules, recoverable byte-for-byte with `python3 scripts/edition.py --restore <project> <module>`. Inline links point into the reading edition under `Edition/` (and the two wrappers under `EntryPoints/`); `Statements.AbcInequalityRelative` has no opening header (zero offset), while every other linked `Edition/` module carries a 4- or 5-line `/- Reading edition ... -/` comment plus a blank line (shifting lines by 5 or 6), and several linked modules also carry wrapped continuation lines (for `project-13`, `P.M47699` [1]; for `project-02`, `P.M72587` [22], `P.M34108` [13 breaks across 12 archive lines], `P.M85510` [6], `P.M47063` [5], `P.M21881` [2], `P.M28987` [2], `P.M55066` [2], `P.M26741` [1], `P.M33428` [1], `P.M51186` [1], and `P.M59490` [1]). In the repository, `project-02` and `project-13` are separate namespaces, and ten linked module names denote different modules in the two projects (`P.M09223`, `P.M26075`, `P.M26213`, `P.M47063`, `P.M55066`, `P.M66040`, `P.M70210`, `P.M71358`, `P.M84298`, and `P.M95527`, whereas `Statements.AbcInequalityRelative` and `P.M13756` are identical in both); each Part A or Part B link below resolves within its own project. This is a source walkthrough without a fresh Lean build or an independent check of the imported estimates.
 
 ## Read the statement before combining the results
 
@@ -360,3 +360,266 @@ Because $D,K\in\mathbb N$, their nonnegativity $0\le D$ and $0\le K$ is proved b
 #### Explicit growth transfer (`P.M83202`)
 
 [`P.M83202 11–12`](../Edition/P/Arithmetic/E/ExplicitSlopeOneGrowthTransfer.lean#L16-L17) defines `slopeOneAdditiveConstant t` (`w299161`) as the value of $K+D$ produced by [`P.M41414 22–38`](../Edition/P/Arithmetic/S/SlopeOneAbcInputAssembly.lean#L27-L43) from `projectiveBound` $m\ (7\cdot\texttt{count2}(t+1))$. Given `DiscriminantCoefficientBound` ($D\le B_t$, `w874900`, [`P.M21367 81`](../Edition/P/Arithmetic/S/SlopeOnePeriodConstructionStatements.lean#L86)) and $l=1488(t+2)$ (matching `certificateLevel (t + 1)` since `rootAuxiliaryOffset 3 = 61`, [lines 16–17](../Edition/P/Arithmetic/E/ExplicitSlopeOneGrowthTransfer.lean#L21-L22)), `slope_one_parameter_bounds` (`w015160`, [`P.M83202 14–62`](../Edition/P/Arithmetic/E/ExplicitSlopeOneGrowthTransfer.lean#L19-L67), statement at [`14–15`](../Edition/P/Arithmetic/E/ExplicitSlopeOneGrowthTransfer.lean#L19-L20)) proves $\texttt{projectiveExponent}(m)\le 2^{3l+83}$ and `ImportedBelow 0 (36l + 754) 10 (slopeOneAdditiveConstant t)`. `explicit_slope_one_of_growth_bounds` (`w125906`, [`64–75`](../Edition/P/Arithmetic/E/ExplicitSlopeOneGrowthTransfer.lean#L69-L80)) uses $0\le D_F$, $1\le L_F$, $3l+83\le 2^{13}(t+2)$, and $36l+764\le 2^{16}(t+2)$ to enlarge $D$ and $\texttt{projectiveExponent}(m)$ to $B_t$ and `slopeOneAdditiveConstant t` to $C_t$, obtaining `sourceSlopeOneExplicit` ([`P.M90145 7–8`](../Edition/P/Arithmetic/E/ExplicitAbcGrowthStatements.lean#L12-L13)). `all_degrees_of_explicit_slope_one` (`w301214`, [`77–83`](../Edition/P/Arithmetic/E/ExplicitSlopeOneGrowthTransfer.lean#L82-L88)) is a separate consequence weakening the discriminant coefficient from $B_t$ to $C_t$ (via $B_t\le C_t$ and $0\le D_F$); the public relative wrapper retains $B_t$.
+
+## Three further proof chains
+
+The three subsections below unpack chains that the guide above either
+summarizes or cites only at their call sites. Each one follows its main module,
+cites definitions and inputs where they are stated, and marks which inputs are
+proved there and which are hypotheses of the statement being proved.
+
+### Project-13: the recursive factor, its induction step, and the double-exponential enlargement (`P.M12149`, `P.M83655`)
+
+The constants of the descent are defined in `P.M83655`
+([reading edition](../Edition/P/Arithmetic/R/RelativeHeightInequalityAndDescent.lean#L241-L255);
+original lines 235–249). Write $\iota(d)=8(d+3)+1460(d+11)$ for
+`descentLevelIncrement`, $g(d,L)$ for `descentProjectiveBound`, and
+$\theta(d,n,L)$ for `recursiveHeightThreshold`. Then
+
+$$
+\begin{aligned}
+g(d,L)&=\texttt{importedProjectiveLevelBound}\ d\ 3\ (2^{2^{L+8(d+3)}}),\\
+D_{0,L}&=\texttt{importedProjectiveLevelBound}\ d\ 3\ (2^{2^L}),\\
+D_{s+1,L}&=2^{2^{\theta(d,n,L)}}\,(g(d,L)+1)^{d+1}\,D_{s,L+\iota(d)},\\
+E_{0,L}&=0,\qquad E_{s+1,L}=\max\big(2^{\theta(d,n,L)},\,E_{s,L+\iota(d)}\big).
+\end{aligned}
+$$
+
+So one descent step multiplies the coefficient by a double power of two and by
+$(g+1)^{d+1}$, and takes a maximum on the scale exponent. The induction
+statement `TangentSystemDescentContradiction`
+([lines 275–280 in the original](../Edition/P/Arithmetic/R/RelativeHeightInequalityAndDescent.lean#L281-L286))
+rules out $D_{s,L}(H(c)+Y_{E_{s,L}}(k))\le h$ for a regular system of the prescribed size, with $[F:k]=d$, $x_0\ne 0,1$,
+$d+n+2\le L$ and $h/(n+2)\le h-R-D_F$. The proposition `ExtensionReductionStatement`
+([original lines 264–273](../Edition/P/Arithmetic/R/RelativeHeightInequalityAndDescent.lean#L270-L279))
+is the one-step input that produces the next system.
+
+`one_le_towerBound` ([`P.M12149` original lines 22–30](../Edition/P/Arithmetic/I/IteratedTowerHeightAssembly.lean#L28-L36))
+shows $1\le D_{s,L}$ for all $s,L$, assuming the named hypothesis
+`ProjectiveBoundDominatesInput` ($b\le\texttt{importedProjectiveLevelBound}\ d\ 3\ b$,
+[`P.M83655` original line 258](../Edition/P/Arithmetic/R/RelativeHeightInequalityAndDescent.lean#L264)).
+At $s=0$ this is $1\le2^{2^L}\le D_{0,L}$ by that hypothesis; at $s+1$ it is the
+product of three factors each $\ge1$. The hypothesis is a parameter of the
+theorem, not proved in this module.
+
+In `tower_bound_of_hypotheses` the zero case
+([original lines 37–47](../Edition/P/Arithmetic/I/IteratedTowerHeightAssembly.lean#L43-L53))
+combines three named inputs. The zero-dimensional bound `hDataZ` at
+$g=2^{2^L}$ gives
+$\sum_i h_k(a_i)+d<D_{0,L}\cdot H(c)$
+([`P.M04379` original lines 342–344](../Edition/P/Arithmetic/C/CharpolyTangentHeightDescent.lean#L348-L350)),
+where $a$ is the characteristic-polynomial coefficient tuple. The comparison
+`hC` gives $h\le\sum_i h_k(a_i)+d$
+([original lines 365–369](../Edition/P/Arithmetic/C/CharpolyTangentHeightDescent.lean#L371-L375)),
+with a **non-strict** inequality, against the strict one above. Hence
+$h<D_{0,L}H(c)$. Since $1\le Y_{0}(k)$ (`hS`) and $0\le H(c)$
+([original lines 14–20](../Edition/P/Arithmetic/I/IteratedTowerHeightAssembly.lean#L20-L26)),
+$H(c)\le H(c)+Y_0(k)$, so
+$D_{0,L}H(c)\le D_{0,L}(H(c)+Y_{E_{0,L}}(k))\le h$ by the assumed $s=0$
+inequality introduced for contradiction (`hIndexJ`) — a contradiction, closed
+by `linarith`. Note $E_{0,L}=0$ by
+definition, so no maximum is involved at this stage.
+
+The successor case
+([original lines 48–89](../Edition/P/Arithmetic/I/IteratedTowerHeightAssembly.lean#L54-L95))
+is where the factorization is spent. Put
+$A=2^{2^{\theta(d,n,L)}}$, $B=(g(d,L)+1)^{d+1}$, $F_s=D_{s,L+\iota(d)}$ and
+$X=H(c)+Y_{E_{s+1,L}}(k)$. Rewriting $D_{s+1,L}$ in the hypothesis gives
+$A\cdot B\cdot F_s\cdot X\le h$ in $\mathbb R$. Two monotonicity facts for
+$Y_\bullet(k)$ (`hS`) give $Y_{2^{\theta}}(k)\le Y_{E_{s+1,L}}(k)$ and
+$Y_{E_{s,L+\iota(d)}}(k)\le Y_{E_{s+1,L}}(k)$, both from the definition of
+$E_{s+1,L}$ as a maximum (`le_max_left`/`le_max_right`). Since $B\ge1$ and
+$F_s\ge1$ (`one_le_towerBound`), `nlinarith` gives $1\le B F_s$, and therefore
+
+$$
+A\big(H(c)+Y_{2^{\theta}}(k)\big)\le A X\le A X(BF_s)=ABF_sX\le h.
+$$
+
+The full comparison from the first term to $h$ is `step` in the proof. It supplies the
+last hypothesis of `ExtensionReductionStatement`. Applying that hypothesis
+`hO` yields a system with $s$ free coordinates, size $2^{2^{L+\iota(d)}}$, the
+same point $a$, and $H(c')\le B\cdot H(c)$ as a real inequality. The size bound
+$(g+2)^{d+3}$ from step 2 above (where $d=r$) comes from `w634614` in `P.M04379:333–338`. The construction of `hO` uses it
+in [`height_iteration_component`](../Edition/P/Arithmetic/P/PolynomialSizeAndWittSpanEstimates.lean#L472-L481). `P.M12149` receives the enlarged size $2^{2^{L+\iota(d)}}$ as
+the conclusion of `hO` and does not prove it.
+
+It remains to feed the induction hypothesis at $s$, $L+\iota(d)$. The proof
+shows $H(c')+Y_{E_{s,L+\iota(d)}}(k)\le B X$: indeed
+$H(c')\le B H(c)$ and $Y_{E_{s,L+\iota(d)}}(k)\le Y_{E_{s+1,L}}(k)\le
+B\,Y_{E_{s+1,L}}(k)$ since $B\ge1$, so
+$BX=BH(c)+BY_{E_{s+1,L}}(k)$ dominates the sum. Multiplying by $F_s\ge0$ and
+using $1\le A$ gives
+$F_s\big(H(c')+Y_{E_{s,L+\iota(d)}}(k)\big)\le F_s(BX)=BF_sX\le ABF_sX\le h$,
+which is the `ih` hypothesis; the level condition
+$d+n+2\le L+\iota(d)$ is discharged by `omega` from $d+n+2\le L$.
+
+`height_bound_of_tower`
+([original lines 91–106](../Edition/P/Arithmetic/I/IteratedTowerHeightAssembly.lean#L97-L112))
+turns the induction into the recursive relative inequality. By contradiction
+from a failure at $D=D_{r,r+n+2}$, $E=E_{r,r+n+2}$: the named input
+`radical_discriminant_estimate` (the `ExcessOfHeightInequalityFailure`
+statement, [`P.M83655` original lines 282–285](../Edition/P/Arithmetic/R/RelativeHeightInequalityAndDescent.lean#L288-L291))
+applied with the nonnegativity $0\le 2D\,Y_E(k)$ gives both
+$h/(n+2)\le\texttt{symmetricTowerExcess}$ and the strict $2D\,Y_E(k)<h$.
+The trivial system (`TrivialSystemExists`, with $\mathcal L.s=r$,
+$\mathcal L.\texttt{Size2}\ 0$, $H(c)=1$ and regularity everywhere) is enlarged
+to size $2^{2^{r+n+2}}$ by size monotonicity. The remaining goal
+$D(1+Y_E(k))\le h$ follows from $2DY_E(k)<h$, $1\le Y_E(k)$ and $0\le D$ by
+`nlinarith` after `push_cast`; note the factor $2D$ is already in the recursive
+statement, so no further enlargement happens here.
+
+The enlargement to displayed constants is `towerBound_le_double_exp`
+([original lines 113–128](../Edition/P/Arithmetic/I/IteratedTowerHeightAssembly.lean#L119-L134))
+under `hr : 0 < r` (supplying `1 ≤ r` for the factorial bound).
+It takes `RecursiveHeightFactorBound` as a hypothesis
+([`P.M83655` original lines 290–291](../Edition/P/Arithmetic/R/RelativeHeightInequalityAndDescent.lean#L296-L297))
+and the proved theorem `descent_exponent_factorial_bound`
+($\theta(d,n,d+n+2+(d+1)\iota(d))+d+3\le U(d,n)$;
+[`P.M79487` lines 391ff.](../Edition/P/Arithmetic/R/RectangleCodesAndGrowthBounds.lean#L391-L399);
+original lines 385ff.). With
+$A_\theta=\theta(r,n,r+n+2+(r+1)\iota(r))$ the first conjunct is the chain
+
+$$
+2D_{r,r+n+2}\le 2\cdot2^{2^{A_\theta+r+2}}
+=2^{\,2^{A_\theta+r+2}+1}\le 2^{\,2^{A_\theta+r+3}}\le 2^{\,2^{U(r,n)}},
+$$
+
+where the first step is `gcongr` with the hypothesis, the equality is `ring`
+($2\cdot2^N=2^{N+1}$ with $N=2^{A_\theta+r+2}$). For the third step `Nat.pow_lt_pow_right` gives
+$2^{A_\theta+r+2}<2^{A_\theta+r+3}$, i.e. $2^{A_\theta+r+2}+1\le2^{A_\theta+r+3}$ in $\mathbb N$. Then `Nat.pow_le_pow_right` compares the outer powers. The
+last is the factorial bound. For the second conjunct the proved theorem
+`iterated_bound_holds` (the `RecursiveScaleExponentBound` statement,
+[`P.M83655` original lines 293–294](../Edition/P/Arithmetic/R/RelativeHeightInequalityAndDescent.lean#L299-L300);
+proved by induction on $s$ in `P.M26124`,
+[`lines 472ff.`](../Edition/P/Arithmetic/S/ShiftedWittWeightsAndRowInterpolation.lean#L472-L482))
+gives $E_{r,r+n+2}\le2^{\theta(r,n,r+n+2+r\iota(r))}\le2^{A_\theta}$ by
+monotonicity of $\theta$ in $L$ (a `gcongr` after unfolding, original lines
+108–111), and $A_\theta\le U(r,n)$ by `omega` from the factorial bound.
+
+Finally `tower_height_bound4`
+([original lines 133–154](../Edition/P/Arithmetic/I/IteratedTowerHeightAssembly.lean#L139-L160))
+wires the hypotheses: the degree-zero case is `Module.finrank_pos`
+contradicting $r=0$; `hFProp` and `sizes` are `iterate_growth_bound` and
+`iteration_size_upper_bound` applied to `GrowthIterationProperties`
+(the former at [`P.M44300` lines 381ff.](../Edition/P/Arithmetic/L/LocalHeightBoundsAndIteration.lean#L381-L388));
+the one-step input is `height_iteration_component (hS) (hN) (hD) (hFProp)
+(sizes) (size monotonicity)`; and the two displayed bounds come from
+`towerBound_le_double_exp` with `RecursiveHeightFactorBound` supplied by
+`descent_level_double_exp_bound`
+([`P.M79487` line 321](../Edition/P/Arithmetic/R/RectangleCodesAndGrowthBounds.lean#L321-L332);
+original lines 315ff., an induction on $s$ using the triple-product estimate
+at reading-edition lines 308–319). The last step rewrites
+$Y_{2^{U(r,n)}}(k)=D_k+L_k^{2^{U(r,n)}}$ by unfolding
+`logDegreeDiscScale`/`logRootDiscriminant`, then `gcongr` enlarges both
+$2D_{r,r+n+2}$ and $E_{r,r+n+2}$ simultaneously. The inputs
+`hS, hN, hD, hDataZ, hC, hF` themselves are hypotheses of
+`TowerHeightBound` and are discharged upstream; nothing in `P.M12149` proves
+them.
+
+### Project-02: inside `projective_growth_imported_below` (`P.M26741`)
+
+The slope-two growth section above invokes this lemma at one point. Its proof
+([original lines 16–51](../Edition/P/Arithmetic/P/ProjectiveGrowthBoundTransfer.lean#L21-L57))
+shows that if $20\le x$, $0<n$, $n\le2^x$, $b\le2^{2x+6}$ and
+$\texttt{ImportedBelow}\ 0\ (2x+100)\ 16\ k$, then
+$\texttt{ImportedBelow}\ 0\ (36x+430)\ 0\ (\texttt{projectiveBound}\ n\ b\ k)$,
+where `ImportedBelow h y c a` means $a\le2^{2^{\texttt{expTower}\ h\ (y+c)}}$
+([`P.M26213` line 26](../Edition/P/Arithmetic/E/ExplicitTowerBoundsForAbcConstants.lean#L31);
+original lines 8–10 of [`P.M26075`](../Edition/P/AdditionalResults/E/ExplicitAbcTowerBounds.lean#L13-L15)
+define `expTower 0 y = y`, so at $h=0$ it is $a\le2^{2^{y+c}}$). All five
+displayed hypotheses are parameters of the lemma;
+what is proved is the implication, using `ImportedBelow` arithmetic
+(`.add/.mul/.pow/.mono`, proved in `P.M26213`) and three named inputs
+(`imported_below_pow_of_le_two_pow`, `below_absorb_offset`,
+`comparison_constant_below`) discussed below.
+
+Unfolding first ([`P.M33428` line 7](../Edition/P/Arithmetic/P/ProjectiveBoundFromSlopeGrowth.lean#L12);
+[`P.M55066` lines 7–11](../Edition/P/NumberFields/P/ProjectiveLevelExponentRecovery.lean#L12-L17)):
+$\texttt{projectiveBound}\ n\ b\ k=
+(\texttt{comparisonCoefficient}\ n\ (5b^2)\ R+1)\cdot R$ with
+$R=\texttt{amplificationFactor}\ b\ b\ n\ k$, and
+$\texttt{comparisonCoefficient}\ n\ a\ k=
+\big(200\,(2k\cdot\texttt{importedComparisonConstant}\ (a^2)\ a\ (20k^4))^3\big)^{\texttt{projectiveExponent}\ n}$.
+The amplification factor is
+$(2k+2)^{(4s+14)((2s+3)an)+10(s+2)}$
+([`P.M09223` line 7](../Edition/P/PolynomialCriteria/E/ExplicitPrimeSelectionRadicalCutoffs.lean#L13)),
+so at $a=s=b$ its exponent is exactly the left side of the estimate `e` below.
+The proof therefore bounds, in order: the comparison constant's first argument,
+the amplification exponent, the amplification factor itself, and finally
+$(200m^3)^{\texttt{projectiveExponent}\ n}$ for the resulting $m$.
+
+1. **The squared argument (`a₂`, original lines 21–24).**
+$(5b^2)^2=25b^4\le2^6\cdot(2^{2x+6})^4=2^{8x+30}$, by `ring`, then
+`Nat.pow_le_pow_left a₁ 4`, then `ring` again. This is used three times: in
+`h2`’s `omega`, as `a^2≤2^i` for `comparison_constant_below` at `a=5b^2`,
+`i=8x+30`, and as `(5b^2)^2≤2^(8x+30)` fed to
+`imported_below_pow_of_le_two_pow` applied to `h2`.
+2. **The amplification exponent (`e`, original lines 25–33).**
+$(4b+14)((2b+3)bn)+10(b+2)\le2^{7x+25}$. The middle product is at most
+$18\cdot2^{2x+6}\cdot\big(5\cdot2^{2x+6}\cdot2^{2x+6}\cdot2^x\big)
+=90\cdot2^{7x+18}$: the factors $4b+14\le18\cdot2^{2x+6}$ and
+$2b+3\le5\cdot2^{2x+6}$ are `omega` from $b\le2^{2x+6}$ (using
+$1\le2^{2x+6}$). For the remaining factors use `a₁` for $b$ and `hn` for $n\le2^x$. The
+remaining $10(b+2)$ is absorbed because the target is rewritten as
+$128\cdot2^{7x+18}$ and `omega` closes $90\cdot2^{7x+18}+10(b+2)\le
+128\cdot2^{7x+18}$ from $b\le2^{2x+6}\le2^{7x+18}$.
+3. **The amplification factor (`T`, original lines 34–36).** The constant
+`c := tower_bound_of_le_two_pow_twenty` at $y=2x+100$ (any $a\le2^{20}$ is
+`ImportedBelow 0 y 0 a` when $20\le y$;
+[`P.M26213` lines 35–36](../Edition/P/Arithmetic/E/ExplicitTowerBoundsForAbcConstants.lean#L40-L41))
+gives `ImportedBelow 0 (2x+100) 20 (2k+2)` via
+`(((c 2).mul hk).add (c 2)).mono (c' := 20)`: `.mul` adds offsets by
+$\max+2$, `.add` likewise, `.mono` raises the offset to $20$.
+`imported_below_pow_of_le_two_pow`
+([`ImportedBelow` power rule](../Edition/P/Arithmetic/S/ScaledLogSizeAndTowerGrowth.lean#L14-L19):
+`ImportedBelow 0 y c a → b ≤ 2^j → ImportedBelow 0 (y+j) c (a^b)`) with `e`
+as $b\le2^j$ at $j=7x+25$ gives $R=(2k+2)^{\text{exponent}}$ below
+$0\ (9x+125)\ 20$, and `below_absorb_offset` (offset folded into the level;
+[`CoordinateApproximationTowerCutoff` lines 13–14](../Edition/P/Arithmetic/C/CoordinateApproximationTowerCutoff.lean#L13-L14))
+absorbs it to `ImportedBelow 0 (9x+145) 0 R`, since
+$(9x+125)+20=9x+145$. The proof then generalizes $R$.
+4. **The comparison constant (`D`, original lines 38–46).** First
+`ImportedBelow 0 (x+4) 0 (2*(5b^2)^2)`: by `a₂` and `pow_succ` this is
+$\le2^{8x+31}$, and $8x+31\le2^{x+4}$ by `pow_add` and `x<2^x` (`omega`).
+`imported_below_pow_of_le_two_pow` applied to that and `a₂` bounds
+$(2a^2)^{a^2}$ at level $9x+34$, absorbed to $y=9x+151$. The other input is
+$K=20R^4$ at level $9x+145$ with offset $6$, shifted by `.absorb_shift` to
+level $9x+151$, offset $0$. These are exactly the hypotheses of
+`comparison_constant_below`
+([lines 19–20](../Edition/P/Arithmetic/C/CoordinateApproximationTowerCutoff.lean#L19-L20)), together with the numerical conditions
+$20\le y$, $a^2\le2^i$ and $i\le y$.
+Its conclusion at $y=9x+151$, $i=8x+30$ is
+`ImportedBelow 0 (33x+341) 0 (importedComparisonConstant ((5b^2)^2) (5b^2) (20*R^4))`,
+since $(9x+151)+3(8x+30)+100=33x+341$. This comparison-constant theorem is a
+proved upstream input, invoked here, not reproved.
+5. **Assembly (original lines 47–51).** With $m=2R\cdot
+\texttt{importedComparisonConstant}\ldots$ from step 4 (`m`, by `.mul` and
+`.mono (c' := 2)`), $Q$ bounds $200m^3$ (multiplying by the `c₁ 200` constant),
+and `M` bounds $(200m^3)^{\texttt{projectiveExponent}\ n}$: the exponent bound
+is the same-file lemma `cubic_bound_le_two_pow_of_le_two_pow`
+([original lines 10–14](../Edition/P/Arithmetic/P/ProjectiveGrowthBoundTransfer.lean#L15-L19)):
+$\texttt{projectiveExponent}\ n\le2^{14}\cdot2^x\cdot(2^{21}\cdot2^x)^2
+=2^{3x+56}$ by `ring`, using `growthExponent_le_linear` for the inner factor.
+`imported_below_pow_of_le_two_pow Q` at that exponent, absorbed to level
+$36x+420$, bounds the lattice factor. Adding the constant $1$ (`u`), multiplying
+by the absorbed $R$, raising the offset to $10$ (`.mono`) and absorbing once
+more ($(36x+420)+10=36x+430$) gives
+`ImportedBelow 0 (36x+430) 0 (((200*m^3)^(projectiveExponent n) + 1) * R)`,
+which is the unfolded goal. The final absorb is numerically tight
+(`(36x+420)+10=36x+430`), discharged as `≤` by `omega`; the preceding mono
+is `4≤10` by `decide`. The offset $10$ is chosen so that the absorbed level
+is exactly $36x+430$.
+
+### Project-02: inside `slope_one_parameter_bounds` (`P.M83202`)
+
+This is the slope-one analogue of the previous subsection, and it reuses its lemma at exactly one point. The statement ([original lines 14–15](../Edition/P/Arithmetic/E/ExplicitSlopeOneGrowthTransfer.lean#L19-L20)) is $\texttt{projectiveExponent}(\texttt{order}(t+1))\le2^{3l+83}\ \land\ \texttt{ImportedBelow}\ 0\ (36l+754)\ 10\ (\texttt{slopeOneAdditiveConstant}\ t)$ under $l=1488(t+2)$ and the hypothesis `coeff : DiscriminantCoefficientBound`, i.e. $\texttt{discriminantCoefficient}\ t\le2^{2^{13}(t+2)}$ for all $t$ ([`P.M21367` original line 81](../Edition/P/Arithmetic/S/SlopeOnePeriodConstructionStatements.lean#L86)). `coeff` is **not** proved in this module; it is an input, discharged in the assembly chain above. The discriminant summand is disposed of first: `tower_bound_of_le_two_pow` applied to `coeff t` weakened by $2^{13}(t+2)\le36l+754$ (`omega` from $l=1488(t+2)$) gives `ImportedBelow 0 (36l+754) 0 (discriminantCoefficient t)`, the term named `D` in the proof, saved for the final `.add`.
+
+The goal is then unfolded ([original line 22](../Edition/P/Arithmetic/E/ExplicitSlopeOneGrowthTransfer.lean#L27)): `slopeOneAdditiveConstant` is $\texttt{constantFromBound}(\texttt{projectiveBound}\ (\texttt{order}(t+1))\ (7\cdot\texttt{count2}(t+1)))\ (\texttt{certificateWeightBound}(t+1)) +\texttt{discriminantCoefficient}\ t$ ([original lines 11–12](../Edition/P/Arithmetic/E/ExplicitSlopeOneGrowthTransfer.lean#L16-L17)), with $\texttt{constantFromBound}\ B\ k=(100\cdot\texttt{degreeScale2}\ k\cdot (B(\texttt{degreeScale2}\ k)+1))^2$ and $\texttt{degreeScale2}\ k=1000k^4$ ([`P.M85510` lines 60–61](../Edition/P/Arithmetic/W/WittPeriodVanishingSetup.lean#L71-L72)). Unfolding `count2`, `certificateWeightBound`, `order`, `certificateLevel` and `clippedFloor`, and rewriting `rootAuxiliaryOffset 3 = 61` (by `rfl`) and `auxiliaryLength 61 3 (t+1) = l` (by `rw [auxiliaryLength]` then `ring`: $6(t+2)\cdot4\cdot62=1488(t+2)$; definitions at [`P.M70210` lines 11–12](../Edition/P/Arithmetic/S/SquarefreeFormHeightAssemblyInputs.lean#L17-L18)), the goal becomes a bound on $(100\cdot\texttt{degreeScale2}\ k_{t+1}\cdot (\texttt{projectiveBound}\ (\texttt{certificateDepth}\ 3\ l+1)\ (7\max(10r^2,\texttt{certificateDepth}\ 3\ l+1))\ (\texttt{degreeScale2}\ k_{t+1})+1))^2+\texttt{discriminantCoefficient}\ t$, where $r=\texttt{exponentR2}\ 3\ (t+1)$ is generalized (`generalize ... at hr₂`) with the retained fact $2r\le l$, hence $r\le l$, and $k_{t+1}=20r^2\cdot\texttt{depthScaledWeightBound}\ 61\ l\ (\texttt{certificateDepth}\ 3\ l)+\texttt{certificateSizeBound}\ 3\ l$.
+
+The certificate depth is bounded first. By definition $\texttt{certificateDepth}\ q\ l=4^{\lfloor(l+\texttt{firstPowerExponent}\ q+1)/2\rfloor}-1$ ([`P.M84298` line 35](../Edition/P/Arithmetic/W/WittAuxiliaryGrowthParameters.lean#L41)) with $\texttt{firstPowerExponent}\ 3=7$. The proof shows $4^{\lfloor(l+8)/2\rfloor}\le2^{l+8}$ by rewriting $4$ as $2^2$, using `← pow_mul`, and `Nat.pow_le_pow_right` with $2\lfloor(l+8)/2\rfloor\le l+8$; unfolding `certificateDepth`/`firstPowerExponent` and `pow_succ` then gives $2\cdot\texttt{certificateDepth}\ 3\ l\le2^{l+9}$ by `omega` (call it `m0`). From `m0`: `M : ImportedBelow 0 l 11 (certificateDepth 3 l + 1)` is `(tower_bound_of_le_two_pow (c := 9) (by omega)).add (n₀ 1)` — the first summand is the depth bounded (by that same `omega`) by $2^{l+9}$, and `.add` raises the offset to $\max(9,0)+2=11$; and $S:\ 4\cdot\texttt{certificateDepth}\ 3\ l+2\le2^{l+11}$ by `pow_add`/`omega`. `T := (n₀ 8).mul (M.pow 2)` is the tower bound for the value $8(\texttt{certificateDepth}\ 3\ l+1)^2$.
+
+`κ` bounds $\texttt{certificateSizeBound}\ 3\ l= \big(2\big(8(\text{depth}+1)^2(l+(\texttt{matrixAuxiliaryOffset}\ 3+2))\big)+1 \big)^{4\cdot\text{depth}+2}$ ([`P.M84298` lines 37–38](../Edition/P/Arithmetic/W/WittAuxiliaryGrowthParameters.lean#L43-L44); $\texttt{matrixAuxiliaryOffset}\ 3=58$, so the offset constant is $60\le2^{20}$ by `decide`). The base is assembled from `T`, `L` (the bound $\texttt{ImportedBelow}\ 0\ l\ 0\ l$) and constants, raised to offset $30$ by `.mono`; `imported_below_pow_of_le_two_pow` with exponent bound `S` at $j=l+11$ then gives the size bound at level $l+(l+11)$, absorbed by `below_absorb_offset` to `ImportedBelow 0 (2l+60) 0 (certificateSizeBound 3 l)` since $l+(l+11)+30=2l+41\le2l+60$. `C` bounds $\texttt{depthScaledWeightBound}\ 61\ l\ \text{depth} =(\text{depth}+1)\cdot\texttt{auxiliaryDegreeAllowance}\ 61\ l\ \text{depth}$ ([`P.M66040` lines 69, 72](../Edition/P/Arithmetic/S/SquarefreeFormWittConstraints.lean#L75-L78)), whose allowance is $2\cdot\texttt{baseMultiplicity}(\text{depth})\cdot(l+61)$ with $\texttt{baseMultiplicity}\ m=8(m+1)^2$ ([`P.M95527` line 47](../Edition/P/Arithmetic/H/HeightConductorEliminationFramework.lean#L53)): the factors in `C` are exactly $(\text{depth}+1)$, $2$, $8(\text{depth}+1)^2$ (the value of `T`), and $(l+61)$, raised to offset $22$ at level $l$.
+
+`Z` is the bound for $\texttt{degreeScale2}\ k_{t+1}=1000\,k_{t+1}^4$ at level $2l+60$, offset $20$: the inner $20r^2\cdot\text{(depthScaledWeightBound)}$ is built at level $l$ from `R` ($r\le l$, via `ImportedBelow.of_le2`) and `C`, lifted to level $2l+60$, offset $0$ by the local helper `up` (any offset $c\le60$ at level $l$ absorbs, since $l+c\le2l+60$), added to `κ`, raised to the fourth power (`.pow 4`), and multiplied by $1000$ (`n₁ 1000`), then `.mono` to offset $20$ by `decide`. Two numeric inputs remain for the projective-bound lemma: `depth : certificateDepth 3 l + 1 ≤ 2^(l+9)` (from `m0` by `pow_add`/`omega`), and `shape : 7 * max (10 * r^2) (certificateDepth 3 l + 1) ≤ 2^(2*(l+9)+6)`, whose proof uses $r^2\le(2^r)^2=2^{2r}\le2^l$ by `Nat.pow_le_pow_left` and `← pow_mul`, bounds $7\le2^3$ by `norm_num`, takes `max_le` of $10r^2$ (by `pow_add`/`omega` from $r^2\le2^l$) and `depth`, and finishes by `← pow_add` and `Nat.pow_le_pow_right`.
+
+The application is now `projective_growth_imported_below (x := l + 9)` with $0<\text{depth}+1$ by `Nat.succ_pos`, `hn := depth`, $a_1 :=$ `shape`, and $k$ supplied by `Z` absorbed to level $2(l+9)+100=2l+118$ and mono'd to offset $16$ — precisely the $\texttt{ImportedBelow}\ 0\ (2x+100)\ 16\ k$ hypothesis of the previous subsection at $x=l+9$. Its conclusion $\texttt{ImportedBelow}\ 0\ (36(l+9)+430)\ 0\ (\texttt{projectiveBound}\ldots)$ is absorbed to level $36l+754$ by the equality $36(l+9)+430=36l+754$; this is `B`. The first conjunct needs no such lemma: `cubic_bound_le_two_pow_of_le_two_pow (Nat.succ_pos _) depth` gives $\texttt{projectiveExponent}(\text{depth}+1)\le2^{3(l+9)+56}$, and $3(l+9)+56=3l+83$ by `omega`. The second conjunct is $((((n_2\ 100)\cdot Z)\cdot(B+1))^2+D)$ mono'd to offset $10$ at level $36l+754$: the factors are $100$, $\texttt{degreeScale2}\ k_{t+1}$ (below by `Z` absorbed from $2l+60$), $\texttt{projectiveBound}\ldots+1$ (below by $B$ plus the constant $1$), squared by `.pow 2` — exactly the unfolded `constantFromBound` — plus the saved discriminant term `D`. From here the guide's `explicit_slope_one_of_growth_bounds` paragraph applies unchanged: $36l+754+10\le2^{16}(t+2)$ and $3l+83\le2^{13}(t+2)$ at $l=1488(t+2)$ are the two `omega` goals that enlarge the offsets to $C_t$ and $B_t$.

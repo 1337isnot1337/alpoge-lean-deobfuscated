@@ -317,3 +317,284 @@ The reduction theorem supplies the universal vanishing assertion. The
 auxiliary certificate supplies its particular argument. Neither alone
 would give the contradiction.
 <!-- passage-translation:end -->
+
+## Three proof chains, unpacked
+
+The passage translation above stops where the binary-form proof starts. What follows traces, in
+`project-13`, the three places where the guide previously appealed to a named input without opening
+it: the passage from approximate evaluation to exact Witt vanishing, the witness system and the Witt
+factorisation, and the recursive descent behind the first conjunct. Archive line numbers are those
+of the restored `project-13` modules; links go to the reading edition, whose lines differ.
+
+### From `w561528` to exact vanishing: `w923919` is proved, not rounded
+
+The gap is real but it is closed in `project-13`, in four steps. The approximate statement is
+[`PrimeApproximationForRuleSystem`](../Edition/P/NumberFields/S/ScaledLatticeRealizationAndFrobeniusData.lean#L48-L63),
+`w561528` at `P.M74154:36–47`. Given nonzero `M` with `w370835 M ≤ m·J`, it first chooses a prime `q ≤ 2J^10`. For each admissible `y,e` it then gives a lattice model `L` at accuracy
+`1/(1200·m^6)` and, for every `q`-twisted `y'`, the bound `|val(x.eval L) − val(x.eval (stage, y'))|
+≤ w756867 x · (1/(1200·m^6))` for `x ∈ w395860 T s`. The exact statement consumed at
+`P.M84219:74–76` is
+[`nonzeroWittVanishing`](../Edition/P/NumberFields/W/WittVanishingAndRuleInequalities.lean#L42-L51),
+i.e. `w509073 = w923919 (· ≠ 0)` at `P.M47063:35–44`. For inputs satisfying its height, relation and weight constraints, it gives a prime `p` and a map `σ` with
+`IsUnit (σ M)`, `k < p`, and `w546075` vanishing for `σ ∘ z`, without a denominator or an error term.
+
+**Step 1: the slope gives an approximate rule statement.**
+[`lengthBoundHolds`](../Edition/P/NumberFields/E/ExplicitAbcParametersAndBoundPredicates.lean#L53-L56)
+(`w731778`, `P.M55066:47–50`) has conclusion `w196341`, the
+[`ruleApproximationStatement`](../Edition/P/NumberFields/W/WittVanishingAndRuleInequalities.lean#L95-L102)
+at `P.M47063:87–94`, whose accuracy is `1/T.k` and whose twist is by `(WittVector.frobenius)^[T.n −
+T.dep l]`. Assuming `n ≤ a`, the slope hypothesis yields the packaged rule bound via
+[`length_bound_holds_of_le`](../Edition/P/NumberFields/L/LengthBoundFromSuperadditivity.lean#L17-L84)
+(`w316807`, `P.M71893:12–13`). There one chooses the scaling instance `s` and the parameter
+$m_T = 2\,T.k\cdot w472919(a^2,a,20\,T.k^4)$ (`P.M71893:17–20`), applies the slope `w175935`
+(`P.M23577:7–10`, itself
+[`core_slope_hypothesis`](../Edition/P/NumberFields/B/BoundedAbcInequalities.lean#L27-L34),
+`w282740` at `P.M30189:22–29`) at that $m_T$ to obtain `q, L, p, τ` and the `1/(1200·m_T^6)`
+estimate (`P.M71893:30–34`), converts the Frobenius twist by `w183539` (`P.M71893:38–40`), and feeds
+the estimate to
+[`approximate_rules_of_valuation_control`](../Edition/P/NumberFields/A/ApproximateRulesFromValuationControlPart3.lean#L26-L66)
+(`w132419`, `P.M03919:21–29`), whose conclusion is the same approximate rule inequality at accuracy
+`1/m_T`. Inside that lemma the error is not rounded: it enters a weighted-ratio estimate with the
+two explicit terms `14·m·(35·m^3)·(1/(1200·m^6))/s.N` and `2·(35·m^3)·(1/(1200·m^6))`, and only then
+is absorbed (`P.M03919:58–61`). A second weighted-ratio step, using the scaling bound `hs` obtained
+from `w700763` at `P.M71893:17` and applied at `P.M71893:47`, passes from `1/m_T` to `1/T.k`
+(`P.M71893:67–79`). The scaling bound `w680903` and the weighted-ratio lemmas `w733290`, `w915868`,
+`w739605` are used at their types here; their proofs are not opened in this subsection.
+
+**Step 2: approximate rules give denominator vanishing.**
+[`uniform_bound_of_length_bound`](../Edition/P/Arithmetic/N/NumberFieldVanishingBoundTransfers.lean#L56-L110)
+(`w505443`, `P.M91207:51–53`) assumes `0 < n ≤ a` and `hM : w731778 …` at input size `5a²`. At size `a` it gives the package
+[`projectiveBoundHolds`](../Edition/P/NumberFields/E/ExplicitAbcParametersAndBoundPredicates.lean#L47-L52)
+(`w213642`, `P.M55066:41–46`) for
+[`denominatorWittVanishing`](../Edition/P/NumberFields/W/WittVanishingAndRuleInequalities.lean#L55-L67)
+(`w072665`, `P.M47063:48–60`). It chooses a prime `q ≤ 2J^10` before the admissible `y,e,ρ`, then a prime `p ≠ q` and `σ` with `k < p` and `IsUnit (σ M)`. For every `z` with `q^e·z = σ∘y`,
+the conclusion `w546075 p n s k z (map σ ρ) pl g τ γ` is exact. The proof instantiates `hM` to get
+`q` and then `p, σ, N` with the Frobenius-twisted approximate inequalities (`P.M91207:87–96`),
+rewrites an arbitrary such `z` into stage form by
+[`scaled_lift_compatibility_holds`](../Edition/P/NumberFields/W/WeightFiltrationTransferLemmas.lean#L413-L433)
+(`w828961`, `P.M37811:407–427`, whose second component says the mapped relations still vanish), and
+closes with `vanishing_of_membership_and_lengths` (`P.M91207:97–105`). That lemma's statement,
+[`VanishingFromStageBounds`](../Edition/P/Arithmetic/W/WittPointNullMembershipIngredients.lean#L95-L106)
+(`w747823`, `P.M76373:89–100`), takes approximate rule inequalities at accuracy `1/(sz k)` together
+with null-membership and stage-length bounds as hypotheses and concludes `vanishesOnWittNullSpace`
+with no error term. Its proof (`w812492`, `P.M17534:53–117`) is by contradiction: a nonzero stage
+evaluation (`P.M17534:57–58`) is propagated to the last stage, compared by monotonicity and a
+finrank ratio bound, and closed by `linarith` (`P.M17534:110–117`). So exactness comes from that
+dimension contradiction, not from rounding `1/(1200·m^6)`: the error is weakened to `1/T.k` — for
+`Auxiliary4` this is exactly `1/(sz k)`, the accuracy hypothesised in `w747823`.
+
+**Step 3: denominator vanishing gives balanced vanishing.**
+[`balanced_vanishing_of_remainder`](../Edition/P/Arithmetic/N/NumberFieldVanishingBoundTransfers.lean#L235-L314)
+(`w401520`, `P.M91207:230–232`) uses `1 ≤ e₀` (lines 123–124), `0 < n ≤ a`, the denominator package at size `6a²`, and a bounded-integral-remainder
+input `hR : w407550`. It chooses, for each `j < s`, an approximant `c j` to a power of `q` divided
+by `z (u j)` from `hR` (`P.M91207:263–272`), checks admissibility of the scaled tuple
+(`P.M91207:273–280`), applies the denominator form, and converts back using
+`hz'` at the `inl` coordinates, i.e. a power of `q` times `z'` is `σ (z l)`
+(`P.M91207:281–309`), extracting `IsUnit (σ M)` from the unit of `σ (M · ∏ z (u j))`.
+The conclusion is `w265919` (`P.M47063:46`), i.e. `w923919` with `ok u := ∀ φ, house u ≤ 3‖φ u‖`.
+
+**Step 4: balanced vanishing gives nonzero vanishing.**
+[`nonzero_vanishing_of_balanced`](../Edition/P/Arithmetic/N/NumberFieldVanishingBoundTransfers.lean#L427-L478)
+(`w486392`, `P.M91207:422–424`) uses `1 ≤ e₀` (lines 346–347), `0 < n ≤ a`, the balanced package at size `3a`, and a place-bounds input. For each `j` it
+factors `m_j · z (u j) = U_j · V_j` with `m_j ≠ 0` and `U_j` balanced. The logarithmic houses of `U_j,V_j` exceed that of `z (u j)` by at most
+`log (9·w281795 F)`, and that of `m_j` is at most `log (9·(w281795 F)^2)` (`P.M91207:431–436`). The factorisation lemma `w715643` is used at that
+call site. It then applies the balanced form to the extended data at scale `2J`
+(`P.M91207:458–461`), extracts `IsUnit (σ M)` from `IsUnit (σ (M · ∏ m_j))` (`P.M91207:462–463`),
+converts the vanishing back (`P.M91207:464–469`, via the named lemma `w496967`), and gets each
+`σ (m_j)` a unit to supply the unit argument to `w496967` (`P.M91207:470–473`); the `ok`-condition
+`z (u j) ≠ 0` of `w509073` is the `hu` input hypothesis (`P.M91207:428,436`).
+
+**Wiring.** In the abc proof these steps are assembled in term mode at `P.M11723:120–134`: `w979751`
+feeds `w316807 slope …` into `w505443`, then `w401520`, then `w486392`, and `w114651` passes the
+result as `hB` to `w024765` (see
+[`projective_estimate_of_slope`](../Edition/P/NumberFields/E/ExplicitAbcTowerBounds.lean#L125-L139)).
+`P.M84219` then specialises `hB` at `P.M84219:172–176` and consumes it at `P.M84219:236–237`.
+Downstream, `w205976` (`P.M11723:288–293`) only enlarges constants in the resulting bound. The
+principal remaining named inputs used at their types in this exposition are `w282740`'s inputs,
+`w733290`, `w915868`, `w739605`, `w680903`, `w715643`, `w496967`, `w837817` (`P.M91207:297–299`),
+and the hypotheses of `w747823`. With those inputs and the stated changes of parameters, the cited modules give the following sequence of reductions
+`w561528 → w196341 → w072665 → w265919 → w509073`. The first step uses the uniform slope hypothesis `w175935`, not a single instance of `w561528`.
+
+### The witness system, the bounded Bézout identity, and the Witt factorisation
+
+Only `w072961` (used at `P.M84219:133`) is a hypothesis of `w024765` among these three; the
+bounded shear Bézout identity `w618993` (applied at `P.M84219:137–138`) and the Witt factorisation
+`w948340` (applied at `P.M84219:240`) are proved theorems invoked inside its proof. Their statements live
+in `P.M09725` and `P.M47644`; their proofs are in `P.M36672`, `P.M70271`,
+`P.M10020`, `P.M35917`, and `P.M08771`.
+
+**The five relations.** Coordinates are indexed by
+[`witnessIndex`](../Edition/P/NumberFields/G/GraphWittFamilyHeightSetup.lean#L16)
+`= Fin 10 ⊕ Fin (r^2+1)` (`w966525`, `P.M09725:10`), hence $r^2+11$ in total.
+Write $z_i=z(\mathrm{inl}\,i)$, $u_j=z(\mathrm{inr}\,j)$, and $G'$ for the
+sheared form. The system
+[`auxiliaryPolynomialSystem`](../Edition/P/NumberFields/G/GraphWittFamilyHeightSetup.lean#L18-L24)
+(`w597723`, `P.M09725:12–18`) is, verbatim in content,
+
+1. $s_0^r\,G'(z_0,z_1)=z_2^{\,r}z_3$;
+2. $n_0\,G'(z_0,z_1)=\bigl(\prod_j u_j^{\mathrm{ex}\,r\,j}\bigr)z_6$;
+3. $z_4z_2+z_5z_7=s_0$;
+4. $z_7=z_0^{K}\prod_j u_j^{\mathrm{ex}\,r\,j-1}$;
+5. $z_8z_0+z_9z_1=M$.
+
+Here $\mathrm{ex}(r,0)=r$ and $\mathrm{ex}(r,j)=j$ for $j>0$ (`P.M48689:14`, opened at `P.M09725:8`).
+The record
+[`FactorizationDataConditions`](../Edition/P/NumberFields/G/GraphWittFamilyHeightSetup.lean#L30-L41)
+(`w817248`, `P.M09725:24–35`) asserts through its field `rel` that $\mathrm{eval}\,z\;(w597723\ldots i)=0$
+for all five $i$. Its other fields are `lead`, $G'(0,1)\ne0$, `ne`,
+$s_0,n_0,M,z_0,z_7\ne0$; `w373745`, $r\,\mathrm{lh}(s_0)\le o$,
+$\mathrm{lh}(n_0),\mathrm{lh}(M)\le o$, and every coefficient of $G'$ has
+logarithmic house at most $o$; `range`, $0\le A\le qh+o$; `point`,
+$\mathrm{lh}(z_0),\mathrm{lh}(z_1)\le h+o$ and $h-o\le\lambda(z_0)$; `unit`,
+$r\,\mathrm{lh}(z_2)\le qh-A+o$ and $\mathrm{lh}(z_3)\le A+o$;
+`w464261`, $K(h-o)+(1-2/r)A-N-o\le\lambda(z_7)$; and `all`,
+$\mathrm{lh}(z_l)\le(K+q+1)(h+o)$ for every coordinate $l$.
+
+**Existence of the system.** The statement
+[`WitnessSystemExistence`](../Edition/P/NumberFields/G/GraphWittFamilyHeightSetup.lean#L46-L54)
+(`w072961`, `P.M09725:40–48`) assumes $2\le r$, $G$ homogeneous of degree $q$,
+$0\le H$ with coefficient houses at most $e^H$, $b\ne0$,
+$\mathrm{eval}\,[a,b]\,G\ne0$, and
+$w202772\,q\,r\,F\,H\le\mathrm{ht}(a/b)$, and returns
+$j,A,z,s_0,n_0,M$ satisfying `w817248` for the shear
+$G'(X,Y)=G(X-jY,Y)$ (`w051846`, `P.M09725:20–22`). Its proof is assembled in
+two layers. First,
+[`graph_data_of_integral_components`](../Edition/P/NumberFields/A/ArithmeticEstimatesForIntegralGraphData.lean#L143-L147)
+(`w728226`, `P.M42504:137–141`) derives `w072961` from three named inputs:
+a threshold comparison `w299028`, integral data `w944542`, and graph bounds
+`w564528`. Second,
+[`graph_data_of_place_and_remainder`](../Edition/P/NumberFields/B/BalancedCoordinatesAndGraphEstimates.lean#L437-L449)
+(`w170381`, `P.M36672:432–444`) supplies those inputs from a place-bounds
+hypothesis and a bounded-remainder hypothesis, using in particular a balanced
+sheared pair, power scaling and bounded power decomposition, a product
+relation, and a bounded linear combination; those component lemmas are used
+at their types in that term. The shear itself is not arbitrary:
+[`BoundedShearedPairExists`](../Edition/P/NumberFields/A/ArithmeticEstimatesForIntegralGraphData.lean#L72-L89)
+(`w613604`, `P.M42504:66–83`) already gives $j\le d+q$,
+$(x-jy)b=ya$, $y\ne0$, $G'(0,1)\ne0$, $G'(x,y)\ne0$, place lower bounds for
+$x$, and logarithmic-house bounds for $x$, $y$, $G'(x,y)$, and every
+coefficient of $G'$.
+
+That $j$ is chosen by counting. In
+[`exists_bounded_good_shear`](../Edition/P/Arithmetic/A/ArchimedeanShearSelectionAndBounds.lean#L153-L187)
+(`w214889`, `P.M24989:148–182`) put $n=d+q$. The `zeros` are the
+$j<n+1$ with $G(-j,1)=0$; there are at most $q$ of them
+(`P.M24989:155–161`). For each infinite place $w$, the `small` indices with
+$2(n+1)w(x+jy)<\max(w x,w y)$ number at most one, so over all places at most
+$d$ (`P.M24989:152–160`). Since $q+d<n+1$, some $j$ in the range $n+1$ is in
+neither set (`P.M24989:162–168`); for that $j$, $G'(0,1)=G(-j,1)\ne0$ and the
+place estimate of `w142738` gives the required lower bound
+(`P.M24989:169–182`).
+
+**The bounded Bézout identity.** The statement is
+[`BoundedShearBezout`](../Edition/P/NumberFields/W/WittGraphRadicalBoundParameters.lean#L35-L43)
+(`w272142`, `P.M47644:29–37`): for $1\le q$, $G$ homogeneous and squarefree
+over $F$, $G'(0,1)\ne0$, $0\le B$, and $\mathrm{lh}$ of every coefficient of
+$G'$ at most $B$, there are $\beta\ne0$ and $u,w\in\mathcal O_F[T]$ with
+$u\,g+w g'=\beta$ for $g(T)=G'(1,T)$ and $\mathrm{lh}(\beta)\le 8q^2(B+1)$.
+At `P.M84219:137–138` it is applied with $B=o$. The proof
+[`exists_bounded_shear_bezout`](../Edition/P/NumberFields/W/WittGraphAndBinaryFormLifting.lean#L115-L123)
+(`w618993`, `P.M70271:109–117`) rewrites the shear as a shear matrix, transports
+homogeneity and squarefreeness along it, and delegates to
+[`binary_bezout_from_univariate_bounds`](../Edition/P/Arithmetic/B/BinaryShearsAndBoundedBezoutIdentities.lean#L354-L368)
+(`w367093`, `P.M10020:348–362`) with three named inputs. The degree/separability
+input,
+[`dehomogenize_degree_and_separable`](../Edition/P/Arithmetic/B/BinaryShearsAndBoundedBezoutIdentities.lean#L291-L331)
+(`w875930`, `P.M10020:285–325`), shows the dehomogenised polynomial has
+degree $q$ (here the leading coefficient is $G'(0,1)\ne0$) and is separable, since otherwise a
+squared factor would homogenise to a squared factor of the sheared form $G'$. The height input,
+[`separable_bezout_height_bound`](../Edition/P/Arithmetic/B/BinaryFormEvaluationAndPrimeLoss.lean#L60-L122)
+(`w278890`, `P.M35917:55–117`), takes the resultant Bézout identity for $f$
+and $f'$ (`P.M35917:62–73`), bounds every coefficient house of $f$ and $f'$
+by $x=q e^{B'}$ (`P.M35917:83–101`), bounds the Sylvester determinant by
+$(q+(q-1))!\,x^{q+(q-1)}$ (`P.M35917:102–111`), and closes with
+`factorial_mul_pow_le_exp`
+([`factorial_mul_pow_le_exp`](../Edition/P/Arithmetic/B/BinaryFormEvaluationAndPrimeLoss.lean#L32-L58),
+`w481262`, `P.M35917:27–53`), namely
+$(q+(q-1))!\,(q e^{B'})^{q+(q-1)}\le e^{8q^2(B'+1)}$. This is where the
+constant $8q^2(B+1)$ comes from; the third input `w232617` supplies both
+`DehomogenizationIdentities` components used in `w367093` (map compatibility and the coefficient identity).
+
+**The Witt factorisation.** The statement is
+[`WittFactorizationOfBezout`](../Edition/P/NumberFields/W/WittGraphRadicalBoundParameters.lean#L45-L52)
+(`w541874`, `P.M47644:39–46`). Let $p$ be prime and $G$ homogeneous of degree $q\ge1$. Given the Bézout identity over $\mathcal O_F$
+and units $\sigma(G(0,1))$, $\sigma(\beta)$, there are
+$\theta:\mathrm{Fin}\,q\to W(\overline{\mathbb F}_p)$, injective on zeroth
+coefficients, with $\mathrm{map}\,\sigma\,G=
+\sigma(G(0,1))\prod_v(Y-\theta_vX)$ in the form
+[`splitBinaryForm`](../Edition/P/NumberFields/W/WittNullSpaceAuxiliaryConditions.lean#L25-L26)
+(`w328949`, `P.M08980:20–21`). The proof
+[`exists_witt_factorization`](../Edition/P/NumberFields/W/WittGraphAndBinaryFormLifting.lean#L146-L157)
+(`w948340`, `P.M70271:140–151`) maps the Bézout identity across $\sigma$
+(`P.M70271:143–148`) and applies the core splitting
+[`witt_form_splitting`](../Edition/P/Arithmetic/S/StageEstimatesAndWittFormSplitting.lean#L384-L445)
+(`w080047`, `P.M08771:379–440`) to $\mathrm{map}\,\sigma\,G$. There the
+dehomogenised $f$ has degree $q$ and leading coefficient $\sigma(G(0,1))$;
+reducing coefficients by $\mathrm{constantCoeff}$ preserves degree, sends
+$\beta$ to a nonzero constant, and turns the Bézout identity into
+separability of the reduced polynomial (`P.M08771:382–401`). Hence it has
+$q$ distinct residue roots (`P.M08771:402–411`), the derivative is nonzero at
+each (`P.M08771:415–419`), and each simple residue root lifts by Hensel's
+lemma for the $(p)$-adic Witt ring to a root $\theta_v$ with
+$(\theta_v)_0$ that root
+([`exists_witt_root_of_simple_residue_root`](../Edition/P/Arithmetic/S/StageEstimatesAndWittFormSplitting.lean#L340-L376),
+`w223989`, `P.M08771:335–371`). The $q$ lifted roots exhaust the roots of
+$f$, giving $f=C(\sigma(G(0,1)))\prod_v(X-\theta_v)$, and homogenising back
+(`P.M08771:438–440`) gives the stated binary factorisation. At
+`P.M84219:240` the two unit hypotheses are exactly the fifth and sixth factors
+of $\Pi$ split at `P.M84219:238–239`; distinctness of the $(\theta_v)_0$ is
+what the certificate at `P.M84219:241–243` consumes.
+
+### The recursive descent behind the first conjunct
+The induction is `hMainInduct` inside [`height_bound_of_system_descent`](../Edition/P/Arithmetic/I/IteratedProjectiveLevelBounds.lean#L97-L117)
+(`w113920`, `P.M65039:92–112`), proving [`TowerHeightBound`](../Edition/P/Arithmetic/C/CharpolyTangentHeightDescent.lean#L406-L408) (`w631774`,
+`P.M04379:400–402`) from its named components `w155274`, `w634614`, `w336088`, `w111832`, and `w151413`. Fix a counterexample $x_0$ over $k$ of
+relative degree $d$, with $a$ the $d$ nonleading characteristic-polynomial coefficients
+[`lmulCharpolyCoeffs`](../Edition/P/Arithmetic/C/CharpolyTangentHeightDescent.lean#L170) (`w913974`, `P.M04379:164`). The induction state at
+`P.M65039:113–116` is $\forall s\,L\,\mathcal L\,c$, $\mathcal L.s=s$ ($s$ still-free coordinates among the $d$ coefficients), $d+n+2\le L$, $\mathcal
+L$ of size $2^{2^L}$, regular at $a$, $2^{2^{f^{[s]}L}}\le w497112$ where $f(L)=W(L)+d+3$ and $W(L)=w476793\,d\,n\,L$, and
+$(v075329\,d\,n\,s\,L)\cdot(v319926\,c+w067547\,(w497112\,d\,n)\,k)\le\mathrm{ht}(x_0)$, implies `False`. Here $v319926\,c=1+\sum\mathrm{ht}(c_i)$
+(`P.M04379:34`), [`descend_point_through_preimmersion`](../Edition/P/Arithmetic/C/CharpolyTangentHeightDescent.lean#L389-L395) is $v075329$
+(`P.M04379:383–389`), and [`factorialTowerBound`](../Edition/P/Arithmetic/T/TangentHeightAndRootInvariantStatements.lean#L66) is $W$, namely
+$\mathrm{towerExponent}(((d+3)!^6)^3,\,2(n+2),\,L+8(d+3))$ with $\mathrm{towerExponent}(K,k,L)=10^{12}(K+1)^3k(L+1)$
+([`towerExponent`](../Edition/P/Arithmetic/T/TangentHeightAndRootInvariantStatements.lean#L28), `P.M57360:23,31,61`). The counterexample assumption
+gives $\mathrm{ht}(x_0)/(n+2)\le w481695\,x_0$ (`P.M65039:104–112`).
+
+**Base case $s=0$.** The component `w336088` ([`zeroDimHeightBound`](../Edition/P/Arithmetic/C/CharpolyTangentHeightDescent.lean#L348-L350),
+`P.M04379:342–344`) says $\sum_l\mathrm{ht}(a_l)+d<G\,g\cdot v319926\,c$ when $\mathcal L.s=0$. At `P.M65039:119–130` it is applied with
+$G=v538031\,d\,3$, $g=2^{2^L}$, together with $\mathrm{ht}(x_0)\le\sum_l\mathrm{ht}(a_l)+d$, the first part of `w111832`
+([`charpolyCoeffHeightComparison`](../Edition/P/Arithmetic/C/CharpolyTangentHeightDescent.lean#L371-L375), `P.M04379:365–369`). Since
+$v075329\,d\,n\,0\,L=v538031\,d\,3\,(2^{2^L})$ (`P.M04379:384`), the state inequality at $s=0$ is contradicted by `linarith`.
+
+**Inductive step.** Let $W=W(L)$ and $Q_T=2(2^{2^W}+1)^d\cdot v075329\,d\,n\,s\,(W+d+3)$. The component `w151413`
+([`HeightComparison`](../Edition/P/Arithmetic/C/CharpolyTangentHeightDescent.lean#L382-L387), `P.M04379:376–381`) is applied at $Q_T$
+(`P.M65039:146–152`). Monotonicity in the scale exponent and $2^{2^W}\le w497112$ give the required height inequality (`P.M65039:137–149`). The result is a bounded
+relation $w739731\,(2^{2^W})\,(\mathrm{ht}(x_0)/(Q_T+1))\,(a\circ\mathcal L.e)$. Then `w634614`
+([`RegularStateReduction`](../Edition/P/Arithmetic/C/CharpolyTangentHeightDescent.lean#L339-L344), `P.M04379:333–338`) produces $\mathcal L',c'$
+regular at $a$, of size $(2^{2^W}+2)^{d+3}$, with $\mathcal L'.s+1=\mathcal L.s$ — one fewer free coordinate — and $v319926\,c'\le
+v319926\,c+(2^{2^W}+1)^d\cdot\mathrm{ht}(x_0)/(Q_T+1)$ (`P.M65039:155–156`). The size bound is enlarged to $2^{2^{W+d+3}}$ by `w087642` (`P.M65039:20–30`,
+used at `P.M65039:167`), and the height budget is transported by `w980788` (`P.M65039:67–71`, at `P.M65039:157–165`) and `w786316` (`P.M65039:73–90`,
+at `P.M65039:166–167`), so the induction hypothesis applies at $(s,W+d+3)$.
+
+Inside `w151413`, the extra polynomial constraint is the $\xi$-dichotomy in
+[`height_estimate_of_lifting_data`](../Edition/P/Arithmetic/J/JacobianLiftingAndHeightEstimates.lean#L412-L480) (`w653428 : w678471`,
+`P.M46469:406–474`; `w678471` is `P.M04379:397–399`). If a free coordinate of $a$ vanishes, that case is closed directly (`P.M46469:416–419`).
+Otherwise one takes a tangent matrix $v$ from `w116457` (`P.M46469:421`) and the family $\xi$ from `v625783` (`P.M46469:422`) and splits by `w094405` (`P.M04379:346–351`): either
+the bounded relation already holds (`P.M46469:430–432`), or the tangent-lift relation `w419946 ξ a v` holds (`P.M46469:433`). In the second case the
+extension `w679797` represents each nonzero value $\xi_i(a)$ among its coordinates, and each coordinate is $P(a)$ for a bounded integer
+polynomial $P$ (`P.M04379:358–363`, applied at `P.M46469:434–435`); the height-gap bound at $\mathrm{ht}(x_0)/(2(n+2))$ (`P.M46469:441–453`) and the
+coefficient bound from `w111832` (`P.M46469:454–458`) then feed `w885023`, yielding the bounded relation for $a\circ\mathcal L.e$
+(`P.M46469:468–474`). The proofs of `w336088` and `w634614` themselves are components assembled elsewhere (`P.M63413:134–145`); here only their
+statements and call sites are used.
+
+**Closing the constants.** Three proved estimates in `P.M65039` finish. First, $W(L)+d+3\le((d+3)!)^{76}(n+2)L$ for $d+2\le L$ (`w038460`,
+`P.M65039:190–212`), hence the $d$-fold iterate satisfies $X:=f^{[d]}(d+n+2)\le\bigl(((d+3)!)^{76}(n+2)\bigr)^d(d+n+2)$ (`w692167`,
+`P.M65039:225–232`; [`level_iterate_le_factorial_power_mul`](../Edition/P/Arithmetic/I/IteratedProjectiveLevelBounds.lean#L230-L237)). Second, given
+the growth input `w575420` and $d+2\le L$, $v075329\,d\,n\,s\,L\le 2^{2^{2^{f^{[s]}L+s+13}}}$ (`w713612`, `P.M65039:263–306`;
+[`recursive_level_triple_exp_bound`](../Edition/P/Arithmetic/I/IteratedProjectiveLevelBounds.lean#L268-L311)), whose base case is
+$v538031\,d\,3\,(2^{2^L})\le2^{2^{2^{L+13}}}$ (`w201310`, `P.M65039:234–261`). Third, with $Z=((d+3)!)^{80(d+1)}(n+2)^{d+1}$ one has $X+d+13<Z$
+(`P.M65039:311–323`), so $2\cdot v075329\,d\,n\,d\,(d+n+2)\le2\cdot2^{2^{2^{X+d+13}}} =2^{2^{2^{X+d+13}}+1}\le2^{2^{2^Z}}=T_3(Z)$ and
+$w497112=2^{2^X}\le2^{2^Z}=T_2(Z)$ (`P.M65039:326–334`;
+[`explicit_projective_level_bound`](../Edition/P/Arithmetic/I/IteratedProjectiveLevelBounds.lean#L313-L339), proving `w224391` at `P.M04379:403–405`).
+The start $s=d$, $L=d+n+2$, $\mathcal L=v008273\,d$ (`P.M65039:40–46`) has parameter height $1$ (`P.M65039:59–62`), and $w236386=2\cdot
+v075329\,d\,n\,d\,(d+n+2)$ (`P.M04379:388`, `P.M65039:168–180`) is the recursive coefficient before enlargement to the displayed first-conjunct constant.
