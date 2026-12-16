@@ -204,6 +204,111 @@ $g=2000u^5$, $E=T_5(10^8(g+1)^3)$ and $R_0=2^{(E+2)^g}$.
 `P.M23267 288–296` and `P.M23267 338–366` specialize the exclusion argument.
 `P.M64160 92–97` records the tower comparisons that make $N_0$ sufficient.
 
+## Three proof chains, line by line
+
+Distinguish what each chain proves from what it imports: the five inputs to
+`EntropyToObstructionReduction` are hypotheses intro'd at
+[`ThreeSetEstimateAssembly`](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L52-L54)
+and specialized here with explicit arguments, while
+`exists_stable_state_of_small_growth` is an imported proved theorem applied at
+[line 155](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L155-L156);
+the five unconditional input lemmas are assembled in
+[`effective_height_results`](../Edition/P/Consequences/E/ExplicitSumProductCorollaries.lean#L27-L31).
+
+### 1. From two failed bounds to a stuck state and `LocalConcentration`
+
+The theorem is `three_set_estimate_of_inputs`
+([statement and inputs](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L52-L54)):
+it proves `EntropyToObstructionReduction`, i.e. the implication from the
+five inputs
+[`ExplicitCopyEntropyBound`, `HasBoundedFibers`,
+`QuotientEntropyGivenProductBound`, `ValuationScaleOfCopySeparation`,
+`ExplicitValuationClosenessBound`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L60-L67)
+to `ObstructionOfSmallSumProduct`. That target says: if
+$T_3(3\cdot10^8(n+1)^2)\le u$, $[K:\mathbb Q]\le u$, all sizes are at
+most $N$, the threshold
+$2^{(u+2)^3}(10R_0)^{10(n+1)}\le N$ holds, and **both**
+$|A+B|\le|A||B|N^{-1/(n+1)}$ and $|AC|\le|A||C|N^{-1/(n+1)}$
+(with $0\notin A$, $0\notin C$), then `LocalConcentration` $K\ (1/u)\ u\ R_0$
+holds. Note the zero exclusions are hypotheses on $A$ and $C$ only; $B$
+is unrestricted, and the size hypothesis is the common bound $N$, not a
+lower bound on the individual sets.
+
+**Parameters, then domination by $u$.** Set $s=70(n+1)$,
+$t=2^{16000s^2}$, $m=(n+1)^2$, $X=3\cdot10^8(n+1)^2$
+([definitions](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L55-L62)).
+From $T_3(X)\le u$ get $2^{2^X}\le u$ and $2^X\le u$ via
+`Nat.lt_two_pow_self`, then $2\cdot10^{12}m\le u$ (as
+$2\cdot10^{12}\le2^{41}$), $2^{50s}(120(n+1))\le u$, and $t\le u$
+(since $16000s^2=78\,400\,000m\le X$)
+([domination](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L63-L69)).
+Hardest is $2^{2^{200t^3}}\le u$: first $200t^3\le2^X$ (exponent
+$8+48000s^2\le X$, using $200\le2^8$ and $s^2=4900m$), then powers of
+two twice and $T_3(X)\le u$; also $s\le t$, $2^{50s}\le t$
+([double exponential](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L70-L78)).
+
+**Real side conditions.** With $\eta=1/(n+1)$: $\eta/70\le1$,
+$1\le(\eta/70)s$ (equality), $1\le\eta s$ (indeed $=70$),
+$1\le(\eta/70)t$ (as $(\eta/70)t=t/s$), $1\le2^{-50s}t$
+([checks](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L79-L102)).
+These feed the closeness input at $t$. Instantiating copy entropy at
+$(\eta/70,2^{-50s})$ and
+[`HasBoundedFibers`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L38-L39)
+at $(s,\eta/70)$ gives `CopySeparationOrVanishing` $(\eta/70)\ (1/t)\ t$.
+
+**Logarithmic bounds from $N$.** Each factor of
+$2^{(u+2)^3}(10R_0)^{10(n+1)}\le N$ is at most $N$, so
+$(u+2)^3\log2\le\log N$ and $10(n+1)\log(10R_0)\le\log N$
+([logs](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L104-L112)).
+With $\log2>1/2$ this gives $(u+2)^3/2\le\log N$ and $u/2\le\log N$
+([halving](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L113-L120));
+dividing $10(n+1)\log(10R_0)\le\log N$ by $10(n+1)$ gives
+$\log(10R_0)\le\eta\log N/10$
+([`hR`](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L140-L141)).
+
+**The entropy threshold.** The quotient-entropy input requires
+$10^8s^2([K:\mathbb Q]+1)\log(2[K:\mathbb Q]+2)\le\log N$
+([its statement](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L41-L46)).
+With $[K:\mathbb Q]\le u$ and $\log x\le x-1$, the log factor is at most
+$2u+1$. Now split the product as
+$10^8s^2=4.9\cdot10^{11}(n+1)^2$ times $(u+1)(2u+1)$; bound
+$(u+1)(2u+1)\le2(u+2)^2$ by `nlinarith`, and
+$4.9\cdot10^{11}(n+1)^2\le(u+2)/4$ from $2\cdot10^{12}m\le u$.
+The product is at most $(u+2)^3/2\le\log N$
+([threshold computation](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L121-L138)).
+Similarly $60/(2^{-50s}\eta)=2^{50s}(120(n+1))/2\le u/2\le\log N$
+([remaining threshold](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L142-L146)).
+With the product-count bound now available, the dyadic input produces
+`hstart`: the conditional entropy of the $C$-coordinate modulo the
+archimedean dyadic setoid is at most $\eta\log N/70$
+([application](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L139-L141)).
+
+**Finite prime set.** Each $\{q:\mathrm{ord}_q(x)\ne0\}$ is finite:
+either sign puts $q$ in the finite support of $x$ or $x^{-1}$, via
+`one_lt_of_log_pos`
+([finite support](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L21-L40)).
+Inserting one prime ideal $p$ (the ring of integers is not a field)
+into the union of these supports over $A\cup C$ gives nonempty finite
+$P$ with $\mathrm{ord}_q(x)=0$ off $P$
+([construction](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L147-L154)).
+Only $A\cup C$ is included; $B$, which may contain $0$, need not vanish.
+
+**Stuck, concentration, weakening.** Feeding everything to the
+imported `exists_stable_state_of_small_growth` gives $\sigma$ stuck at
+$(\eta/70,2^{-50s},R_0)$ with $\sigma.\mathrm{mu}$ below the archimedean
+dyadic setoid
+([obtaining $\sigma$](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L155-L156)).
+Per bad prime, valuation scale gives spread $(\Delta,m')$ and closeness
+gives near-pair mass $\ge2^{-2^{200t^3}}$
+([per-prime](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L157-L161)).
+`local_concentration_of_stuck` yields `LocalConcentration`
+$K\ 2^{-2^{200t^3}}\ t\ R_0$; the proved
+[`valuation_condition_mono`](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L42-L47)
+(same data, transitivity in the last two components) weakens it to
+$(1/u,u)$ using $t\le u$ and $2^{2^{200t^3}}\le u$
+([weakening](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L162-L163)).
+This module proves the implication; inputs are specialised, not proved.
+
 ## Reading the source
 
 References give inclusive lines in the Alpöge–Anonymous–Claude archive
