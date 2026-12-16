@@ -97,15 +97,15 @@ def PairConjectureConsequence : Prop := PairHeightConjecture → GeneralizedAbcC
 def ConductorConsequence : Prop := UnboundedSpecializationConductor → HypersurfaceNonDensity
 def CombinedConsequences : Prop := (PairHeightConjecture → Uniform3) ∧ (SharpDiscriminantPairHeightBound → UniformNumberFieldAbc)
 
-theorem pair_height_conjecture_of_ingredients (hBase47 : PrimeSelectionBoundExists) (dual : DualDerivationsExist) (contraction : JacobianContractionBound) (gate : TransferPerDegreeGate)
-    (sectionFamily_exists : TowerHeightBound) (toChartAtlas : HeightToPairBoundStep) : PairHeightConjecture := fun P m k N f hf d ε hε =>
-  let ⟨U, hU⟩ := toChartAtlas _ (sectionFamily_exists dual contraction _ (gate hBase47 d)) P m k N f hf ε hε
+theorem pair_height_conjecture_of_ingredients (hPrimeSelection : PrimeSelectionBoundExists) (dual : DualDerivationsExist) (contraction : JacobianContractionBound) (gate : TransferPerDegreeGate)
+    (towerBound : TowerHeightBound) (heightToPair : HeightToPairBoundStep) : PairHeightConjecture := fun P m k N f hf d ε hε =>
+  let ⟨U, hU⟩ := heightToPair _ (towerBound dual contraction _ (gate hPrimeSelection d)) P m k N f hf ε hε
   let ⟨C, hC⟩ := hU d rfl
   ⟨U, C, hC⟩
 
-theorem uniform_result_of_ingredients (hBase47 : PrimeSelectionBoundExists) (dual : DualDerivationsExist) (contraction : JacobianContractionBound) (gate : TransferAllDegreesGate)
-    (sectionFamily_exists : TowerHeightBound) (toChartAtlas : HeightToPairBoundStep) : UniformModelPairHeightConjecture := fun P m k N f hf ε hε =>
-  let ⟨U, hU⟩ := toChartAtlas _ (sectionFamily_exists dual contraction _ (gate hBase47)) P m k N f hf ε hε
+theorem uniform_result_of_ingredients (hPrimeSelection : PrimeSelectionBoundExists) (dual : DualDerivationsExist) (contraction : JacobianContractionBound) (gate : TransferAllDegreesGate)
+    (towerBound : TowerHeightBound) (heightToPair : HeightToPairBoundStep) : UniformModelPairHeightConjecture := fun P m k N f hf ε hε =>
+  let ⟨U, hU⟩ := heightToPair _ (towerBound dual contraction _ (gate hPrimeSelection)) P m k N f hf ε hε
   ⟨U, fun d => hU d trivial⟩
 
 end ArithmeticCore.V
