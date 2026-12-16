@@ -181,6 +181,73 @@ sites. Their own proofs were not inspected here:
   here beyond the call site.
 <!-- passage-translation:end -->
 
+## Tracing the witness construction: from resultant to `w428036`
+
+The passage above unpacks the *statement* `w428036` and leaves its proof un-traced. This section follows that proof in project-11.
+The chain has four stages: a resultant produces an excluded integer `D`; squarefree reduction modulo `p ∤ D` lifts to separated
+Witt linear factors; separated factors give ideal bounds for their product; and a counted auxiliary polynomial, shifted by Witt
+derivatives, becomes the polynomial in the `null` space whose value at `(x, y, F(x, y))` is nonzero. Every citation below gives
+the original project-11 range `P.Mxxxxx:a–b` and a reading-edition link.
+
+### 1. Good reduction via Sylvester resultants (`P.M30137`, `P.M85093`)
+
+Write a homogeneous binary form `F` of degree `d` as a polynomial in one variable by `finSuccEquiv`. Its coefficient of `X^k` is
+weighted homogeneous of degree `d − k` for the weight `1` on the remaining variable
+([`fin_succ_coeff_weighted_homogeneous`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L32-L41),
+`P.M30137:26–35`), and its top coefficient is the constant `F(1, 0)`
+([`eval_one_zero_eq_top_coeff`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L69-L70), `P.M30137:63–64`).
+Differentiation drops the weighted degree by one
+([`derivative_coeff_weighted_homogeneous`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L113-L125),
+`P.M30137:107–119`).
+
+Sylvester entries inherit these weights
+([`sylvester_entry_weighted_homogeneous`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L127-L149),
+`P.M30137:121–143`), and a determinant of weighted-homogeneous entries is weighted homogeneous of the summed column weight minus
+the row indices
+([`det_weighted_homogeneous_of_entries`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L151-L172),
+`P.M30137:145–166`). Two consequences follow. If a prime polynomial of positive degree divides both a squarefree `f` and its
+derivative, then `False` (`squarefree_derivative_no_common_prime`,
+[`P.M30137:214–232`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L220-L238)); and if `f` has no
+positive-degree prime factor in common with `g`, then `resultant f g ≠ 0`
+([`resultant_ne_zero_of_no_common_prime`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L240-L297),
+`P.M30137:234–291`). The latter proof passes to the fraction ring (`P.M30137:241–249` in the same range) and clears denominators
+by integer normalization (`P.M30137:269–283`).
+
+Apply this to `F` itself and its derivative. Squarefreeness over `ℚ` transfers through `finSuccEquiv`; the degree is exactly `d`
+because the top coefficient is `F(1, 0) ≠ 0`, and the derivative then has degree `d − 1`
+([`resultant_derivative_ne_zero_of_squarefree`](../Edition/P/ExplicitBounds/G/GoodReductionViaResultants.lean#L31-L44),
+`P.M85093:25–38`, and [`P.M85093:45–61`](../Edition/P/ExplicitBounds/G/GoodReductionViaResultants.lean#L51-L67)). Hence the
+integer resultant of the dehomogenized form and its derivative is nonzero.
+
+Weighted homogeneity makes that resultant a *single* coefficient. The determinant is weighted homogeneous, so evaluating at `1`
+picks out one coefficient `m₀`, uniquely
+([`resultant_eval_one_eq_single_coeff`](../Edition/P/ExplicitBounds/G/GoodReductionViaResultants.lean#L131-L139),
+`P.M85093:125–133`). The excluded integer is
+
+$$
+D = F(1,0)\cdot(\text{resultant }P\,P')_{m_0}.
+$$
+
+Its size is controlled by the Sylvester determinant bound $|\operatorname{resultant} f\,g| \le (m+n)!\,B^{m+n}$ when all
+coefficients are at most `B` ([`abs_resultant_le`](../Edition/P/ExplicitBounds/G/GoodReductionViaResultants.lean#L158-L166),
+`P.M85093:152–160`), by a factorial estimate $\log(A\cdot\mathrm{bound}) \le (2d)^3(1+\log L)$ for `N ≤ 2d` and `A ≤ L`
+([`log_mul_le_of_factorial_bound`](../Edition/P/ExplicitBounds/G/GoodReductionViaResultants.lean#L168-L201), `P.M85093:162–195`),
+and by assembling the coefficient bounds for `P` and `P'`: `integerLogHeight D ≤ (2d)^3 * (1 + log L(F))`
+([`log_height_discriminant_le`](../Edition/P/ExplicitBounds/G/GoodReductionViaResultants.lean#L203-L249), `P.M85093:197–243`). So
+`log |D|` is linear in `1 + log L(F)`, with the explicit constant `(2d)^3`.
+
+Now let `p ∤ D`. Then `p ∤ F(1, 0)` and the resultant coefficient is also nonzero modulo `p`. The Bézout identity `A·Q + B·Q' =
+C(resultant Q Q')` (`P.M85093:88–90` in
+[`squarefree_map_of_resultant_ne_zero`](../Edition/P/ExplicitBounds/G/GoodReductionViaResultants.lean#L76-L96), `P.M85093:70–90`)
+forces any squared divisor of the reduction `Q` to divide that constant resultant; its degree is therefore `0`, and its constant
+coefficient divides the leading coefficient `ψ(F(1, 0))`, a unit, so the divisor is a unit: `F mod p` is squarefree
+([`P.M85093:91–120`](../Edition/P/ExplicitBounds/G/GoodReductionViaResultants.lean#L97-L126)). Packaged:
+([`squarefree_mod_p_of_not_dvd`](../Edition/P/ExplicitBounds/G/GoodReductionViaResultants.lean#L251-L262), `P.M85093:245–256`) and
+finally ([`good_reduction_holds`](../Edition/P/ExplicitBounds/G/GoodReductionViaResultants.lean#L267-L287), `P.M85093:261–281`),
+proving `goodReductionStatement` ([`P.M75506:38–42`](../Edition/P/ExplicitBounds/R/RothMethodComponentStatements.lean#L46-L51)):
+for `1 ≤ d`, squarefree `F` with `F(1, 0) ≠ 0`, there is nonzero `D` with `integerLogHeight D ≤ (2d)^3 * (1 + log L(F))` such that
+every prime `p ∤ D` satisfies `p ∤ F(1, 0)` and `F mod p` squarefree.
+
 ## Accounting for the exponent
 
 For $d\ge3$ the key choices are
