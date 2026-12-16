@@ -266,6 +266,95 @@ $q(c)=0$ (torsion invariance at $0$, $q(0)=0$) and $Bq(a-b)=0$
 ([smallness](../Edition/P/Heights/C/CountingSubgroupPointsModN.lean#L92-L96)). No finite
 generation of $\Gamma$ is needed: finite $s$ generates a finitely generated subgroup (a `Module.Finite ℤ`-module).
 
+### 2. Lattice minima, polarization, and the Gram determinant
+
+Two proved layers. The lattice layer
+([LatticeMinimaAndDeterminantBounds](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L1-L3))
+proves successive minima for
+[IndependentLatticeVectorBound](../Edition/P/Heights/C/CanonicalHeightModelsAndEffectiveBounds.lean#L150-L152).
+The quadratic layer
+([QuadraticPolarizationAndSmallGenerators](../Edition/P/Heights/Q/QuadraticPolarizationAndSmallGenerators.lean#L84-L97))
+derives
+[GramDeterminantAndGenerationBounds](../Edition/P/Heights/C/CanonicalHeightModelsAndEffectiveBounds.lean#L153-L155)
+from it; the determinant is
+[heightPairingDet](../Edition/P/Heights/C/CanonicalHeightModelsAndEffectiveBounds.lean#L94-L94).
+
+*Determinant versus a lower bound.*
+[first](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L15-L36): if $A$
+is invertible and $\varepsilon\le\|An\|^{2}$ for all nonzero $n\in\mathbb Z^{r}$, then
+$\varepsilon^{r}\le r^{r}\det(A)^{2}$. With $\varepsilon=rt^{2}$,
+$t=\sqrt{\varepsilon/r}$, this is $t^{r}\le|\det A|$. If false, the volume computation
+(`Real.volume_pi_ball`, `Measure.addHaar_preimage_linearMap`) gives the strict
+Haar-measure inequality for the Mathlib lattice-point theorem, yielding a nonzero
+integer vector with $|(An)_i|<t$ for all $i$ — quadratic value $<rt^{2}=\varepsilon$,
+contradiction.
+
+*Successive minima.* Sublevel sets $\{n:\|An\|^{2}\le c\}$ are finite
+([finite_int_vectors](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L38-L44)):
+$n_i=\sum_j(A^{-1})_{ij}(An)_j$ and $|(An)_j|\le1+c$ since a square is at most the sum
+of squares. Hence a matrix $n$ with $\det n\ne0$ minimizing $\sum_jq(n_j)$,
+$q(m)=\|Am\|^{2}$, exists; sorting rows preserves this (`Tuple.sort`, `det_permute`),
+and each $q(n_j)>0$ else a row gives $\det n=0$
+([minimizer](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L46-L55)).
+
+Gram–Schmidt on $An_j$ gives orthogonal $U$ ($U^{T}U=1$) with $(UAn_i)_j=0$ for $i<j$
+([Gram–Schmidt](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L56-L61)).
+Key replacement: if $(UAm)_j\ne0$ then $q(n_j)\le q(m)$ — write $m$ in the row basis, a
+nonzero term has index $i\ge j$ by triangularity, replacing row $i$ by $m$ keeps
+determinant nonzero (`det_updateRow_sum`), minimality gives $q(n_i)\le q(m)$, sortedness
+$q(n_j)\le q(n_i)$ ([key
+step](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L62-L74)). Rescaling
+by $\mathrm{diag}(q(n_j)^{-1/2})UA$ and applying `first` at $\varepsilon=1$ (a nonzero
+coordinate forces $q(n_j)\le q(m)$; $U$ preserves norms) gives $\prod_jq(n_j)\le
+r^{r}\det(A)^{2}$ since $\det U^{2}=1$
+([rescaling](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L75-L89)).
+
+*From $A$ to a symmetric form.* Positive semidefinite $M$ factors as $M=A^{T}A$, $\det
+M=(\det A)^{2}$, $x^{T}Mx=\|Ax\|^{2}$ ([gram
+factor](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L92-L95), Mathlib
+`CStarAlgebra.nonneg_iff_eq_star_mul_self`). For `min`
+([min](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L97-L119)): extend
+$0\le n^{T}Mn$ from $\mathbb Z^{r}$ (via $\mathbb Q^{r}$) to $\mathbb R^{r}$ by density of $\mathbb Q^{r}$
+and clearing denominators, so $M$ is positive semidefinite; apply `first` to a
+Gram factor of $M+\delta I$ ($\delta>0$) and let $\delta\to0^{+}$, giving
+$\varepsilon^{r}\le r^{r}\det M$ (hence $\det M\ne0$); then a Gram factor of $M$ and the
+successive-minima result give $\prod_jn_j^{T}Mn_j\le r^{r}\det M$. Only Mathlib is
+imported here.
+
+*Polarization.* Parallelogram alone gives biadditive $\beta(a,b)=(q(a+b)-q(a)-q(b))/2$
+with $\beta(a,a)=q(a)$
+([exists_biadditive_polarization](../Edition/P/Heights/Q/QuadraticPolarizationAndSmallGenerators.lean#L13-L38)):
+the identity $q(x+y+z)=q(x+y)+q(x+z)+q(y+z)-q(x)-q(y)-q(z)$ follows from four
+parallelogram instances (`linarith`), yielding additivity in each variable;
+$\beta(a,a)=q(a)$ is $b=a$ with $q(0)=0$. Hence the Gram form of $\sum_in_iP_i$ is
+$q(\sum_in_iP_i)$
+([gram_eval](../Edition/P/Heights/Q/QuadraticPolarizationAndSmallGenerators.lean#L40-L46)),
+and a nonzero combination of a $\mathbb Z$-independent family is non-torsion (a killer
+$k$ forces $kn_i=0$ for all $i$) ([not
+torsion](../Edition/P/Heights/Q/QuadraticPolarizationAndSmallGenerators.lean#L48-L53)).
+
+*Determinant to a generating sublevel set.*
+[fin](../Edition/P/Heights/Q/QuadraticPolarizationAndSmallGenerators.lean#L55-L80)
+assumes $1\le Bq(\sum_in_iP_i)$ for $n\ne0$ and $\det n\ne0$ with
+$\prod_jq(\sum_in_{ji}P_i)\le r^{r}d$. Each row is nonzero, every subproduct of the
+$Bq(\mathrm{row}_j)\ge1$ is $\ge1$, so $1\le(Br)^{r}d$. Put $t=(Br)^{r}d/B$, $N=|\det
+n|$. Adjugate: $\det n\bullet P_i=\sum_j\mathrm{adj}(n)_{ij}\bullet(\sum_ln_{jl}\bullet
+P_l)$, so suffices $q(\mathrm{row}_j)\le t$: indeed $Bq(\mathrm{row}_j)\le
+Bq(\mathrm{row}_j)\prod_{l\ne
+j}Bq(\mathrm{row}_l)=\prod_lBq(\mathrm{row}_l)\le(Br)^{r}d$ (`Finset.mul_prod_erase`,
+erased subproduct $\ge1$). Closure under $\mathbb Z$-multiples and sign change $\det
+n\to|\det n|$ finish.
+
+`reg2`
+([reg2](../Edition/P/Heights/Q/QuadraticPolarizationAndSmallGenerators.lean#L84-L97))
+applies the lattice bound to the Gram matrix at $\varepsilon=1/B$: symmetric since
+$P_i+P_j=P_j+P_i$; $\varepsilon\le n^{T}Mn$ is, by `gram_eval`, exactly $1\le
+Bq(\sum_in_iP_i)$, from gap plus non-torsion. Assembly closes it: `P.min` is
+`LatticeMinima.min`
+([LieSubspaceMinimumAndIntersection](../Edition/P/AdditionalResults/L/LieSubspaceMinimumAndIntersection.lean#L10-L10))
+and `reg2` of it is the Gram bound
+([GroundRelationConditionAssembly](../Edition/P/Heights/G/GroundRelationConditionAssembly.lean#L228-L229)).
+
 ## Reading the source
 
 The [two equivalences](../EntryPoints/project-01/LangSilvermanConjecture.lean#L147-L162)
