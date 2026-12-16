@@ -248,7 +248,7 @@ sites. Their own proofs were not inspected here:
 - The components assembled in `w282740` (`P.M30189:22–29`): the elimination
   input, the structural components, the bundled package built from
   `w283248 w364862 w688988` and `w832248 w565755.w501920`, and the concluding
-  component `w682013.v992012.w652370`. Only the assembly is read here.
+  component `w682013.v992012.w652370`. Only the assembly is read here, apart from `bound_of_encoding_properties`, traced below.
 - The definitions feeding `w561528`: the admissibility predicate `w639301`,
   the certificate type `w182208`, the atom collection `w395860`, and the
   comparison quantities `w756867`, `w919496`. Used at their types only.
@@ -257,6 +257,32 @@ sites. Their own proofs were not inspected here:
   outside this passage.
 - The relation between `w561528` and the reduction form at
   `P.M47063:26–44` (`w923919`, lines 35–42) consumed in the binary-form proof.
+
+### One structural component traced: `bound_of_encoding_properties`
+
+The assembly consumes [`bound_of_encoding_properties`](../Edition/P/NumberFields/B/BoundedAbcInequalities.lean#L27-L34) as one of its structural inputs.
+Its proof is a single application ([`LocalIdealGeneratorsAndMonomialOrder.lean:429`](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L429)):
+
+```lean
+theorem bound_of_encoding_properties : weightedPresentationStatement :=
+  weighted_presentation_of_inputs encoding_and_denominator_properties
+```
+
+The argument `encoding_and_denominator_properties` fills the structure [`WeightedPresentationInputs`](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L13-L44) field by field ([lines 394–427](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L394-L427)).
+Some fields name a single theorem. Others apply an assembly theorem to several inputs.
+The encoding fields come first: bounded squarefree trace duals, an approximation count assembled from a house bound, a trace integral cover and an ideal box count, denominator clearing, residue encoding, a squarefree remainder, and integer kernel approximation (lines 395–401).
+The presentation fields follow: parameter choice, weighted polynomial estimates, shift extension, value lift, kernel relations, and a conclusion assembled from trace duals, a linear Taylor relation and polynomial weight bound laws (lines 402–408).
+The local fields supply conductor scaling, maximal generators, local generators from a surjective evaluation map, Taylor vanishing, a symbol elimination step, germs, jets, integral relations, shear data and its inverse, and a bounded implicit approximation (lines 409–419).
+The closing fields supply small representatives, a monomial coefficient identity, a dyadic jet shift, the monomial order, shift flags, and the presentation and data reductions (lines 420–427).
+The `order` field is `bounded_exponent_order`, proved in the same module at [line 388](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L388) from `bounded_exponent_order_properties`.
+
+The reduction [`weighted_presentation_of_inputs`](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L46-L55) then wires the package together.
+It first forms `conclusion7` from `shrink2` and `value`.
+It applies `jacobianMatrix` to `code`, `codeBound2`, `denominator`, `finite`, `infinite` and `kernel`, then `presentation` to that result with the code and extend fields.
+It applies `flag` to the conductor field, a jet term built from `shrink2`, the symbol calculation and the germs estimate, and the normal, inverse, shift and order fields. Inside the symbol calculation, `base17` consumes `maximal`, and `power` consumes that result. The shift term combines the small, parameter and monomial fields.
+Finally `data` takes the presentation result, the value field, `conclusion7`, `integral3`, the flag result and the replicated shift flag field, and returns `weightedPresentationStatement`.
+This reduction assembles the field theorems. The argument above uses their statements.
+
 <!-- passage-translation:end -->
 
 Part 4 of the same archive series offers a useful comparison with `project-02 P.M83202 77–83`. Its slope-one estimate implies the third bound simply by enlarging the coefficient of $D$ from $B_t$ to $C_t$. The public Fields wrapper uses the direct `project-13` proof described above.
