@@ -664,7 +664,15 @@ Its error is $\bigl(w+(a-m)(b_i-b^*_i)-x\bigr)+(a-m)b^*_i$, and the first part l
 Pythagoras and $(a-m)^2\le\frac14$ add at most $\frac14\|b^*_i\|^2$ to the earlier bound ([lines 245–253](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L245-L253)).
 Once $k$ reaches the number of basis vectors, the set of vectors stops growing and nothing changes ([lines 254–260](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L254-L260)).
 
-The reduced basis, the Gram–Schmidt bound from the dual minimum, and the basis facts for submodules over a principal ideal domain stay cited by statement here.
+The Gram–Schmidt bound is [`gram_schmidt_le_of_dual_minimum`](../Edition/P/NumberFields/S/ShortDualVectorsAndReducedBases.lean#L340-L377).
+Fix $i$, let $m=n-i$ count the Gram–Schmidt vectors from $b'^*_i$ on, and let $P=\prod_{k\ge i}\|b'^*_k\|$ ([lines 341–356](../Edition/P/NumberFields/S/ShortDualVectorsAndReducedBases.lean#L341-L356)).
+Because $b'$ is reduced, [`gram_schmidt_pow_le_interval_prod`](../Edition/P/NumberFields/S/ShortDualVectorsAndReducedBases.lean#L101-L105) on the indices from $i$ to the last one gives $\|b'^*_i\|^m\le\sqrt m^{\,m}P$ ([lines 351–352](../Edition/P/NumberFields/S/ShortDualVectorsAndReducedBases.lean#L351-L352)).
+[`exists_short_dual_vector_tail`](../Edition/P/NumberFields/S/ShortDualVectorsAndReducedBases.lean#L230-L233) gives a nonzero $y$ in the real span, with integer pairings against the integer span, and $\|y\|^mP\le\sqrt m^{\,m}$ ([line 353](../Edition/P/NumberFields/S/ShortDualVectorsAndReducedBases.lean#L353)).
+Multiplying the two bounds gives $(\|y\|\,\|b'^*_i\|)^m\le m^m$, so $\|y\|\,\|b'^*_i\|\le m$ ([lines 360–367](../Edition/P/NumberFields/S/ShortDualVectorsAndReducedBases.lean#L360-L367)).
+The hypothesis applies to $y$ and gives $\|y\|\ge\varepsilon$ ([lines 368–372](../Edition/P/NumberFields/S/ShortDualVectorsAndReducedBases.lean#L368-L372)).
+So $\|b'^*_i\|\le m/\varepsilon\le n/\varepsilon$ ([lines 373–377](../Edition/P/NumberFields/S/ShortDualVectorsAndReducedBases.lean#L373-L377)).
+
+The reduced basis, the two Gram–Schmidt facts just used, and the basis facts for submodules over a principal ideal domain stay cited by statement here.
 
 The row span fact says this.
 If a real vector $z$ pairs to zero with every real vector in the kernel of $M$, then $z$ is a real combination of the rows of $M$.
