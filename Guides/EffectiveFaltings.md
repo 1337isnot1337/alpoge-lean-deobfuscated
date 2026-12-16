@@ -448,6 +448,58 @@ Micro-steps in the append, in code order ([lines 140–161](../Edition/P/Additio
 
 The laws need no modification: the output law family is exactly `G.law` ([line 147](../Edition/P/AdditionalResults/A/AbelianPresentationHeightReduction.lean#L140-L147)). Completeness is `G.complete` transported along $f$; soundness rewrites $f(P\cdot Q^{-1})$ as $f(P)-f(Q)$ (`ofMul_mul`, `ofMul_inv`, `map_add`, `map_neg`, `← sub_eq_add_neg`) and applies `G.sound` ([lines 162–167](../Edition/P/AdditionalResults/A/AbelianPresentationHeightReduction.lean#L162-L167)). Notably the two hypotheses `range P.left ⊆ X`, `range Q.left ⊆ X` required by [`IsLawOn2`](../Edition/P/AdditionalResults/A/AbelianDifferenceLawPresentations.lean#L13-L18) are discarded (`_`) in this proof: the projective laws are correct for *all* represented pairs, and only the equation family depends on $X$.
 
-**Assembly and the missing bounds.** [`importedAdditionLawsExistProof`](../Edition/P/Arithmetic/I/IteratedJumpFaltingsBounds.lean#L49-L51) (`P.M74759 34–35`) is one term: `height_estimate_of_cut_and_presentation` applied to `projective_group_model_exists`, `closed_sets_have_homogeneous_cuts`, and the modular package `projModel_group_law_holds … global_subtraction_law_holds`. Those three are supplied proved inputs; the assembly itself adds nothing. Consistently, neither `ClosedSetHomogeneousCuts` nor [`importedAdditionLawsExist`](../Edition/P/AdditionalResults/A/AbelianDifferenceLawPresentations.lean#L32-L37) contains any bound on the number of equations, their degrees, or the laws: the finite generators come from Noetherianity, the homogenization from `Classical.choose`, and the reindexing from `equivFin` and `Fin.append`, none of which tracks size. The bounds $m+n+r\le g$, $\deg\le g$ appear only as *hypotheses* of `importedOffCosetsWith` ([lines 26–27](../Edition/P/AdditionalResults/A/AbelianDifferenceLawPresentations.lean#L26-L27)), i.e. they must be verified from an explicit presentation before the height inequality can be applied.
+**Assembly and the missing bounds.** [`importedAdditionLawsExistProof`](../Edition/P/Arithmetic/I/IteratedJumpFaltingsBounds.lean#L49-L51) (`P.M74759 34–35`) is one term: `height_estimate_of_cut_and_presentation` applied to `projective_group_model_exists`, `closed_sets_have_homogeneous_cuts`, and the modular package `projModel_group_law_holds … global_subtraction_law_holds`. The three inputs are traced in the three passages below. The assembly itself adds nothing.
+
+**The projective model input.** [`projective_group_model_exists`](../Edition/P/AdditionalResults/A/AbelianProjectiveGroupFunctor.lean#L131-L143) proves [`ProjectiveGroupModel`](../Edition/P/AdditionalResults/A/AbelianProjectiveTransferStatements.lean#L13-L17).
+
+For charts `c` it first takes equations `ρ` from [`exists_dual_of_linearIndependent`](../Edition/P/AdditionalResults/H/HomogeneousEquationsFromAffineCharts.lean#L55-L83).
+
+That lemma chooses finite generators of each chart kernel `ker (chartEvalHom3 k)` ([lines 60-64](../Edition/P/AdditionalResults/H/HomogeneousEquationsFromAffineCharts.lean#L60-L64)). It homogenizes each generator and multiplies by a power of its chart coordinate.
+
+The power makes the result vanish on every chart ([lines 65-72](../Edition/P/AdditionalResults/H/HomogeneousEquationsFromAffineCharts.lean#L65-L72)). Vanishing of all `ρ i` at a normalized point then forces every kernel element to vanish there, by span induction ([lines 73-83](../Edition/P/AdditionalResults/H/HomogeneousEquationsFromAffineCharts.lean#L73-L83)).
+
+The functor is [`projectiveGroupFunctorOfCharts`](../Edition/P/AdditionalResults/A/AbelianProjectiveGroupFunctor.lean#L55-L129). Its coordinate family over `R` is the additive form of the rational points over `R` ([line 58](../Edition/P/AdditionalResults/A/AbelianProjectiveGroupFunctor.lean#L58)).
+
+A point is in chart `j` with coordinates `x` when it lands in the chart domain and each `x i` is the ratio value ([line 67](../Edition/P/AdditionalResults/A/AbelianProjectiveGroupFunctor.lean#L67)). `degreeBound30` is `True`, so that field carries no bound ([line 68](../Edition/P/AdditionalResults/A/AbelianProjectiveGroupFunctor.lean#L68)).
+
+The other fields are direct chart facts. `pointLift` reads `ρ`-vanishing from the witness property ([lines 70-75](../Edition/P/AdditionalResults/A/AbelianProjectiveGroupFunctor.lean#L70-L75)).
+
+`exists_point_of_chart_solution` lifts evaluation at `x` through the surjective chart map and applies `exists_point_of_bounded` ([lines 76-94](../Edition/P/AdditionalResults/A/AbelianProjectiveGroupFunctor.lean#L76-L94)).
+
+Extensionality, chart change, scaling, and base change are ratio identities from the chart record ([lines 95-117](../Edition/P/AdditionalResults/A/AbelianProjectiveGroupFunctor.lean#L95-L117)).
+
+`cover` uses the chart cover at the unique spectrum point of a field, and `isOpen` uses an ideal cutting out the chart condition after base change ([lines 118-129](../Edition/P/AdditionalResults/A/AbelianProjectiveGroupFunctor.lean#L118-L129)).
+
+The model equivalence is the identity, `AddEquiv.refl`. The closing check converts between normalized coordinates `(y j)⁻¹ • y` and ratio values by cancelling `y j` ([lines 134-143](../Edition/P/AdditionalResults/A/AbelianProjectiveGroupFunctor.lean#L134-L143)). No count or degree bound for `ρ` is produced. The count is the number of chosen kernel generators across all charts.
+
+**The cuts input.** [`closed_sets_have_homogeneous_cuts`](../Edition/P/AdditionalResults/F/FiniteHomogeneousCutsForClosedSets.lean#L66-L109) proves [`ClosedSetHomogeneousCuts`](../Edition/P/AdditionalResults/A/AbelianProjectiveTransferStatements.lean#L19-L22). Its proof is traced above: finite chart equations, homogenization, then multiplication by the chart coordinate.
+
+What the assembly consumes is the resulting family `σ` and its characterization of points of `X`.
+
+The equation count is `S.card`, where `S` indexes pairs of a chart and a chosen local equation ([lines 74-77](../Edition/P/AdditionalResults/F/FiniteHomogeneousCutsForClosedSets.lean#L74-L77)). The local equations come from `Classical.choose` on each chart, and each homogenization is also chosen ([lines 69-73](../Edition/P/AdditionalResults/F/FiniteHomogeneousCutsForClosedSets.lean#L69-L73)).
+
+So this input carries no bound on the number or degree of its equations.
+
+**The cotangent package input.** [`projModel_group_law_holds`](../Edition/P/Consequences/P/ProjectiveModelGroupAssembly.lean#L15-L60) proves [`CotangentRealizationReduction`](../Edition/P/Consequences/P/ProjectiveGroupFunctorCotangentCriteria.lean#L87).
+
+Form existence, form closedness, and a subtraction law give an ordinary cotangent realization ([lines 81-85](../Edition/P/Consequences/P/ProjectiveGroupFunctorCotangentCriteria.lean#L81-L85)).
+
+At the assembly call site its three arguments are `chart_cotangent_relations_holds`, `bracket_relation_holds`, and `global_subtraction_law_holds` ([lines 49-51](../Edition/P/Arithmetic/I/IteratedJumpFaltingsBounds.lean#L49-L51)). Those three stay at their statements here.
+
+Inside, `cover` applied to `0` gives a chart `o` and identity coordinates `e` ([line 17](../Edition/P/Consequences/P/ProjectiveModelGroupAssembly.lean#L17)).
+
+The first argument gives additivity at the identity, a degree `M`, form coefficients `c`, homogeneity, the relation `∑ l, c a b l * X l = 0`, and the infinitesimal difference description ([line 18](../Edition/P/Consequences/P/ProjectiveModelGroupAssembly.lean#L18)). The third argument gives the subtraction law family ([line 19](../Edition/P/Consequences/P/ProjectiveModelGroupAssembly.lean#L19)).
+
+The log form package `ω` uses those coefficients, empty boundaries, and `g = r + 1` ([lines 20-29](../Edition/P/Consequences/P/ProjectiveModelGroupAssembly.lean#L20-L29)). Its unit field is vacuous because every boundary is empty. Its linear relation is the coefficient relation evaluated at `x`. Its glue field rewrites both sides as normalized sums and applies a supplied power lower bound.
+
+Points move between the functor and `ω` by a supplied equivalence `E` ([lines 31-36](../Edition/P/Consequences/P/ProjectiveModelGroupAssembly.lean#L31-L36)). The group structure on `ω` points is transported along `E`, so subtraction there matches subtraction of functor points ([lines 40-42](../Edition/P/Consequences/P/ProjectiveModelGroupAssembly.lean#L40-L42)).
+
+Completeness and soundness of the law then transfer through `E` ([lines 43-48](../Edition/P/Consequences/P/ProjectiveModelGroupAssembly.lean#L43-L48)). Invariance of differential values is a supplied lemma applied at the three chart positions ([lines 49-52](../Edition/P/Consequences/P/ProjectiveModelGroupAssembly.lean#L49-L52)).
+
+The final package has three parts ([lines 53-59](../Edition/P/Consequences/P/ProjectiveModelGroupAssembly.lean#L53-L59)). Spanning is a supplied derivative-vanishing lemma at a point built from chart coordinates. Closedness is the second argument applied directly. The point equivalence is `E`, with additivity checked by cancelling inverse images.
+
+What remains supplied after these three passages is precise: the three argument theorems of the package, the chart record axioms, and helper lemmas used at their statements, such as the point equivalence and the derivative lemmas. The assembly term itself still adds nothing.
+
+Consistently, neither `ClosedSetHomogeneousCuts` nor [`importedAdditionLawsExist`](../Edition/P/AdditionalResults/A/AbelianDifferenceLawPresentations.lean#L32-L37) contains any bound on the number of equations, their degrees, or the laws: the finite generators come from Noetherianity, the homogenization from `Classical.choose`, and the reindexing from `equivFin` and `Fin.append`, none of which tracks size. The bounds $m+n+r\le g$, $\deg\le g$ appear only as *hypotheses* of `importedOffCosetsWith` ([lines 26–27](../Edition/P/AdditionalResults/A/AbelianDifferenceLawPresentations.lean#L26-L27)), i.e. they must be verified from an explicit presentation before the height inequality can be applied.
 
 For the stronger demand that the exceptional subgroup and its translate themselves admit bounded-degree equations, see [Effective Faltings cosets](EffectiveFaltingsCosets.md).
