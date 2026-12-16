@@ -307,6 +307,137 @@ $|\mathrm{disc}\,F|\le D<2^{\mathrm{Nat.log}\,2\,D+1}$, then logarithms and
 $\log2\le1$) put the ratio under $B$. The first route then specializes at
 $G=\mathrm{ack}(17,\cdot+5)$ (`102–103`) with no reindexing shift.
 
+### Base change $k\to\mathbb Q$ and projective height (`P.M53116 33–95, 128–243`)
+
+Two opposite transports are composed. Forms go forward $k\to\mathbb Q$;
+divisorial rings go backward $\mathbb Q\to k$. They meet in the regularity clause
+of `IsGeneralType2`: $n+1$ pluriforms, the first nonzero, the rest algebraic
+multiples by independent scalars, each regular at every divisorial valuation ring
+([definitions](../Edition/P/Vojta/P/ProjectiveModelsAndGeneralType.lean#L95-L119)).
+
+**Differentials.** `exists_differential_equiv_rat` (`P.M53116 33–43`,
+[edition](../Edition/P/Arithmetic/P/ProjectiveHeightAndVanishingBounds.lean#L39-L49))
+gives a $K$-linear equivalence $e:\Omega[K/k]\simeq\Omega[K/\mathbb Q]$ with
+$e(d_kz)=d_{\mathbb Q}z$. Separability of the number field $k/\mathbb Q$ makes
+$\mathbb Q\to k$ formally unramified (`35`); the base-change map is injective
+because exactness (`exact_mapBaseChange_map`) writes a kernel element as
+`mapBaseChange c` for `c ∈ K ⊗[k] Ω[k/ℚ]`, which is a subsingleton since `Ω[k/ℚ]` is, so `c = 0` (`36–40`), and it is surjective by the
+Mathlib `map_surjective` (`41`). These are imported Kähler-differential facts;
+only the packaging is proved here.
+
+**Pluriforms.** `exists_injective_pluriform_map_rat` (`45–58`,
+[edition](../Edition/P/Arithmetic/P/ProjectiveHeightAndVanishingBounds.lean#L51-L64))
+applies $\bigwedge^n e$ inside the $m$-fold tensor power:
+$\Phi=\mathrm{PiTensorProduct.map}(\bigwedge^n e)$. It is injective with explicit
+left inverse built from $e^{-1}$ (`50–54`: `map_comp`,
+`exteriorPower.map_comp`, `map_id`), and on generators
+$\Phi(\bigwedge_k z)=\bigwedge_{\mathbb Q}z$ (`55–58`).
+
+**Divisorial rings pull back.** `isDivisorial_of_rat` (`60–84`,
+[edition](../Edition/P/Arithmetic/P/ProjectiveHeightAndVanishingBounds.lean#L66-L90)):
+if $O$ is divisorial over $\mathbb Q$ (contains $\mathbb Q$, $O\ne\top$, with
+parameters $z_1,\dots,z_{n-1}\in O$ such that every nonzero
+$\mathbb Q$-polynomial in them has valuation $1$), then it is divisorial over $k$.
+Let $S$ be the $\mathbb Q$-subalgebra of $k$ mapping into $O$ (`63–66`). Every
+$a\in k$ maps into $O$: either $\mathrm{algebraMap}\,a\in O$, or its inverse is in
+$O$ by the valuation-ring
+dichotomy, and then $a^{-1}\in S$, whence $a\in S$ because $a^{-1}$ is algebraic
+over $\mathbb Q$ and $S$ is closed under inverse of algebraic elements
+(`67–73`). Polynomials over $k$ in $z$ stay in $O$ by induction (`74–78`). For the
+unit clause, `MvPolynomial.exists_dvd_map_of_isAlgebraic` gives a nonzero
+$\mathbb Q$-polynomial $Q$ and $R$ with $\mathrm{map}_{\mathbb Q\to k}Q = P\cdot R$
+($P\mid\mathrm{map}\,Q$, `80`); the $\mathbb Q$-clause gives $\|P(z)\|\cdot\|R(z)\|=1$,
+and antisymmetry between $\|P(z)\|\le1$ (from $P(z)\in O$) and $1\le\|P(z)\|$ (from
+$\|R(z)\|\le1$ and `mul_le_of_le_one_right'`) forces $\|P(z)\|=1$ (`81–84`).
+
+**General type descends.** `isGeneralType_rat_of_numberField` (`86–95`,
+[edition](../Edition/P/Arithmetic/P/ProjectiveHeightAndVanishingBounds.lean#L92-L101))
+unpacks the $k$-package
+$\langle s,m,\omega,\langle h_0,g,(\mathrm{indep}),h_\omega\rangle,h_{\mathrm{reg}}\rangle$
+(`88`) and rebuilds it over $\mathbb Q$: the same $s$ is a transcendence basis over
+$\mathbb Q$ by `Algebra.IsAlgebraic.isTranscendenceBasis_iff ℚ k` (`90`); the forms
+$\Phi(\omega_i)$ keep $\Phi(\omega_0)\ne0$ by injectivity, keep
+$\Phi(\omega_{i+1})=g_i\Phi(\omega_0)$ by `map_smul`, and keep the $g_i$
+independent, now over $\mathbb Q$ by `restrictScalars` along the injective
+$\mathrm{algebraMap}\,\mathbb Q\,k$ (`91–92`); regularity at a $\mathbb Q$-divisorial
+$O$ is regularity at the same $O$ viewed over $k$ via the pullback above, pushed
+forward by $\Phi$ on generators (`93–95`: `simp only [hs, map_sum, map_smul, hΦ]`).
+
+**Specialization at a point.** Two helpers prepare the reindexing. Denominator
+clearing (`exists_chart_denominator_clearing`, `97–119`,
+[edition](../Edition/P/Arithmetic/P/ProjectiveHeightAndVanishingBounds.lean#L103-L125))
+turns any integer polynomial $f$ in the $M+2$ chart variables
+($\mathrm{none}\mapsto\theta$, $\mathrm{some}\,i\mapsto x_i/x_b$) into
+$Q$ over $k$ with $\mathrm{aeval}\,x\,Q=x_b^e f(\theta,x_i/x_b)$ on $x_b\ne0$, by
+induction: constants cost $e=0$, products by $X_i$ cost $e+1$, products by
+$\theta$ cost nothing (`101–119`). Then `chartGenerators_specialise_at_point`
+(`128–143`, [edition](../Edition/P/Arithmetic/P/ProjectiveHeightAndVanishingBounds.lean#L134-L149))
+says the point tuple $(\mathrm{algebraMap}\,k\,F\,\theta,x_i/x_b)$ satisfies every $\mathbb Z$-relation of the generic
+tuple: clear denominators to $Q$, transport the relation along the function-field
+inclusion (`specialises_ringHom`, `124–126`), get $Q\in I$ from the membership test
+at the generic point (using $x_b^{\mathrm{gen}}\ne0$, `w867504` at `138–140`),
+and cancel $x_b^e\ne0$ at the point (`141–143`). Also
+`adjoin_indeterminate_values_eq_top` (`145–168`,
+[edition](../Edition/P/Arithmetic/P/ProjectiveHeightAndVanishingBounds.lean#L151-L174))
+shows the generic tuple generates the function field over $\mathbb Q$: it contains
+$\theta$, hence all of $k$ (`150–153`), and every ratio
+$\mathrm{coord}(i)/\mathrm{coord}(j)=(\mathrm{coord}(i)/\mathrm{coord}(b))/(\mathrm{coord}(j)/\mathrm{coord}(b))$
+with $X_j\notin I$ is a quotient of chart ratios (`156–164`, conclusion `156–168`).
+
+**Reindexing wrapper.** `height_bound_of_reindexed_generators` (`170–192`,
+[edition](../Edition/P/Arithmetic/P/ProjectiveHeightAndVanishingBounds.lean#L176-L198))
+is where the imported logarithmic theorem is invoked. Given $c:\mathrm{Fin}(M+1)\simeq\iota$,
+$w(c0)=1$, generation, independence, `AlgOfSize2 g` bounds, general type over
+$\mathbb Q$, and a specializing point $y$, it reindexes by $c$, recovers a
+transcendence basis from trdeg cardinality (`180–182`), and applies the hypothesis
+$h:\mathrm{importedLogarithmicGeneralWith}\,G$ to the packaged site with its dual
+derivation datum $D$ (`190–192`; that datum is an imported black box). Output:
+either the exceptional relation at $G(g)$, or the unnormalized bound
+
+$$
+\log\mathrm{Height}(y\circ c)\le G(g+\mathrm{finrank}_{\mathbb Q}F)\big(1+\log|\mathrm{disc}\,F|\big).
+$$
+
+**The $+1$ shift.** `projective_height_of_logarithmic` (`196–216`,
+[edition](../Edition/P/Arithmetic/P/ProjectiveHeightAndVanishingBounds.lean#L202-L222))
+proves the generic shift $G\mapsto G(\cdot+1)$. If $x_b=0$ the first disjunct holds
+(`199–200`). Otherwise take
+$c=\mathrm{swap}\,\mathrm{none}\,(\mathrm{some}\,b)\circ\mathrm{finSuccEquiv}:
+\mathrm{Fin}(M+2)\simeq\mathrm{Option}(\mathrm{Fin}(M+1))$ (`201`), so $c0=\mathrm{some}\,b$
+and the normalized coordinate sits first:
+
+$$
+w(c0)=\mathrm{coord}(b)/\mathrm{coord}(b)=1
+$$
+
+by `div_self` and generic nonvanishing (`203–205`). The reindexed tuple is the
+chart ratios plus the extra $\theta$ coordinate. Both size hypotheses shift by
+one — `AlgOfSize2 (g+1)` by monotonicity (`206–208`) and $M+1\le g+1$ by
+`Nat.succ_le_succ` (`209`) — so the wrapper is applied at $g+1$, with general type
+over $\mathbb Q$ from the base change and specialization from above (`209–211`).
+Dropping the extra coordinate (`212–216`): scaling $x$ by $x_b^{-1}$ does not
+change $\log\mathrm{Height}$ (`logHeight_smul_eq_logHeight`), the scaled tuple is
+$(x_i/x_b)_i$ (`div_eq_inv_mul`), and composing with
+$c^{-1}\circ\mathrm{some}$ only decreases height (`logHeight_comp_le`); finally
+`Nat.succ_add` identifies $(g+1)+\mathrm{finrank}$ with $(g+\mathrm{finrank})+1$,
+matching the shifted $G$. The exceptional alternative passes through unchanged,
+still about the ratios $x_{T(l)}/x_b$.
+
+**Second assembly.** `projective_vanishing_of_height` (`218–238`,
+[edition](../Edition/P/Arithmetic/P/ProjectiveHeightAndVanishingBounds.lean#L224-L244))
+repeats the first assembly with $B=G(g+d)(\mathrm{Nat.log}\,2\,D+2)$ — no factor
+$d$, because the height alternative is already unnormalized
+$\log\mathrm{Height}\,x$, and $\log\mathrm{Height}_1(x_{T(0)}/x_b)\le\log\mathrm{Height}\,x$
+(`236–238`) feeds the engine directly. Nonvanishing is identical (`226–229`).
+Instantiation at the logarithmic input
+$\mathrm{ImportedGeneralCase}=\mathrm{importedLogarithmicGeneralWith}(\mathrm{ack}(19,\cdot+5))$
+([edition](../Edition/P/Arithmetic/L/LogarithmicHeightBoundStatements.lean#L40-L42))
+gives `importedGeneralHeightTheorem` and
+`importedProjectiveHypersurfaceTheorem` at $\mathrm{ack}(19,g+6)$ (`240–243`,
+[edition](../Edition/P/Arithmetic/P/ProjectiveHeightAndVanishingBounds.lean#L246-L249)):
+the $+6$ is exactly the logarithmic $+5$ plus this one reindexing step. The first
+route keeps $\mathrm{ack}(17,g+5)$ because it never adjoins $\theta$.
+
 Use parts 5 and 6 of the [source archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) with the [inventory command](../CONTRIBUTING.md#trace-the-mathematics) to see the product and the two height budgets.
 
 ```sh
