@@ -229,6 +229,16 @@ for **every** complex $z$. The factors are nonzero on $\Re s>1$, so none vanishe
 ## Away from the critical line
 
 For a complex conjugation $\tau\in G$ set $a_i=(\chi_i(1)+\chi_i(\tau))/2$ and $b_i=(\chi_i(1)-\chi_i(\tau))/2$.
+
+The element $\tau$ comes from `w772709`, called at `P.M29129:97`.
+The result is proved as [`exists_conj_involution`](../Edition/P/Zeta/C/ComplexConjugationInvolution.lean#L18-L25) in `P.M36078`.
+The statement gives a complex embedding $\varphi$ of $M$ and an element $\tau\in\operatorname{Gal}(M/\mathbb Q)$.
+Through $\varphi$, the element $\tau$ acts as complex conjugation, and $\tau^2=1$.
+The proof starts with any complex embedding $\varphi$ of $M$.
+It compares $\varphi$ with its conjugate embedding using `ComplexEmbedding.exists_comp_symm_eq_of_comp_eq`.
+The two embeddings agree on $\mathbb Q$, so the comparison supplies a Galois element carrying one to the other.
+Its inverse is the required $\tau$.
+Applying the conjugation property twice returns each element of $M$ to itself, which gives $\tau^2=1$ by extensionality.
 `P.M98843 56–62` constructs entire $\Xi_i$ satisfying
 $\Xi_i(s)=s^{e_i}\Gamma_{\mathbb R}(s)^{a_i}\Gamma_{\mathbb R}(s+1)^{b_i}F_i(s)$ for $\Re s>0$.
 
@@ -657,7 +667,7 @@ This translation verifies every cited line above directly from the recovered sou
 - The record-level approximation and error-transfer lemmas `D.w395792`, `D.w454395`, `D.w689551`, called at `P.M71019:33`, `P.M71019:107`, `P.M71019:119`.
 - The numerical and comparison constants `w668633`, `w760272` (called at `P.M71019:27`, `P.M71019:46`) and `w917169`, `v296260` (called at `P.M71019:67`).
 - The arithmetic estimate `w285283` and the weight inputs `w883580.w909312`, `w883580.w761053` (hypotheses at `P.M71019:22`, `P.M29129:89`), and the truncated prime sum `w417772` (used at `P.M32764:34`).
-- The assembly inputs `w772709`, `w201118`, `w112399`, `w685711`, `w131417`, `w566170`, `w961033`, `w074658`, `w254530` (called at `P.M29129:97`, `P.M29129:98`, `P.M29129:100`, `P.M29129:102`, `P.M29129:104`, `P.M29129:113`, `P.M29129:129`, `P.M29129:148`, `P.M29129:93`).
+- The assembly inputs `w201118`, `w112399`, `w685711`, `w131417`, `w566170`, `w961033`, `w074658`, `w254530` (called at `P.M29129:98`, `P.M29129:100`, `P.M29129:102`, `P.M29129:104`, `P.M29129:113`, `P.M29129:129`, `P.M29129:148`, `P.M29129:93`).
 - The ERH-guide inputs (completion and right half-plane nonvanishing) remain upstream hypotheses, as in the existing guide text.
 
 The final `linarith` at `P.M71019:149` was verified at the level of the named inequalities fed to it; the internal arithmetic of the quantifier package `w789340` beyond its statement (`P.M32764:21–37`) was not re-derived.
