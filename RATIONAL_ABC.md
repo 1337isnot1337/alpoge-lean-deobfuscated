@@ -119,6 +119,16 @@ The [nested calls](Edition/P/Arithmetic/E/ExplicitAbcAndPrimeSelection.lean#L37-
 4. [Take the certificate for this prime](Edition/P/Abc/S/SecondStageWeightProductReduction.lean#L37-L47). It gives a nonzero homogeneous binary form of degree $\delta\le\kappa$. Its Frobenius lift belongs to the product of the certificate space and a space of weight at most $\delta$. The [first stage](Edition/P/PolynomialCriteria/P/PrimeSelectionRelationsAndCriteria.lean#L91-L93) puts the embedded certificate space into the first-stage space.
 5. [Decompose with $Y$ and with $X+Y$](Edition/P/Abc/S/SecondStageWeightProductReduction.lean#L109-L118). These two decompositions put the Frobenius lift of $(Y(X+Y))^{2\kappa+1}$ in the [second-stage space](Edition/P/PolynomialCriteria/P/PrimeSelectionRelationsAndCriteria.lean#L95-L98). Both the [first](Edition/P/Abc/F/FirstStageCertificateWeightBounds.lean#L38) and [second](Edition/P/Abc/S/SecondStageWeightProductReduction.lean#L37) stages use the same [weight transfer](Edition/P/Abc/T/TwoVariableWittEmbeddingTransfer.lean#L48).
 
+Step 4 supplies a binary certificate $h_p$ (`h` in [Lean](Edition/P/Abc/S/SecondStageWeightProductReduction.lean#L44)). Step 5 uses the [weight bound on its lift](Edition/P/Abc/S/SecondStageWeightProductReduction.lean#L81-L89) and the [identity](Edition/P/Abc/S/SecondStageWeightProductReduction.lean#L67)
+
+$$
+(Y(X+Y))^{2\kappa+1}=h_p q_1+\ell^{3\kappa+2}q_2.
+$$
+
+Each choice of $\ell$ gives its own $q_1,q_2$. The left side stays the same.
+
+The contradiction evaluates the [Frobenius lift $T$](Edition/P/Abc/S/SecondStageWeightProductReduction.lean#L46-L47) of that left side. In Lean, `hK` puts $T$ in the second-stage space by step 5. Applying the vanishing result `hF` from step 3 to this membership [gives `h0`](Edition/P/Abc/R/RadicalContradictionViaWittEvaluation.lean#L76-L77), which says that $T$ vanishes at the Witt point.
+
 It remains to [evaluate this lift](Edition/P/Abc/R/RadicalContradictionViaWittEvaluation.lean#L15-L26).
 The two coordinates become $a^{p^m}$ and $b^{p^m}$. In characteristic $p$ we obtain
 
