@@ -983,8 +983,33 @@ The eight components and their theorems, in order:
 7. **`involutionCharacterSplit`:** for $c$ with $c^2=1$ there are natural numbers $a,b$ with $\chi(1)=a+b$, $\chi(c)=a-b$ and $a$ at least the invariant dimension ([definition](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L66-L69), `P.M41277 60–63`; [`involution_character_decomp`](../Edition/P/Zeta/I/InvolutionCharacterSplitting.lean#L21), `P.M75350 16`).
 8. **`inducedRepresentationExists`:** a representation of a subgroup has an induced representation with the induced character and the same invariant dimension ([definition](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L71-L77), `P.M41277 65–71`; [`inducedRepresentationExists_holds`](../Edition/P/Zeta/I/InducedRepresentationConstruction.lean#L184-L188), `P.M30687 178–182`).
 
-The subsection below traces the eighth proof.
-The next subsection follows the eighth component. The other seven are listed here for reference.
+### Proof trace: summing the induced powers (`P.M65693`)
+
+The fourth component, `sum_induced_powers_eq_induced_ker` (`w006355`), sets $n=\operatorname{ord}(\psi)$. This is positive because $h^{|H|}=1$ for each $h\in H$, hence $\psi^{|H|}=1$. Each value $\psi(h)$ is an $n$-th root of unity. Its geometric sum over $0\le j<n$ is $n$ on $\ker\psi$ and zero elsewhere ([the order and geometric sum](../Edition/P/Zeta/I/InducedPowerSumKernel.lean#L22-L37), `P.M65693 17–32`).
+
+The proof counts $\sum_{h\in H}\sum_{j<n}\psi(h)^j$ twice. The geometric sum gives $n|\ker\psi|$ ([counting by group elements](../Edition/P/Zeta/I/InducedPowerSumKernel.lean#L51-L58), `P.M65693 46–53`). In the opposite order, only $j=0$ contributes: every power with $0<j<n$ is a nontrivial character, whose sum over $H$ is zero by `sum_hom_units_eq_zero`. Thus the double sum is $|H|$, giving $n|\ker\psi|=|H|$ ([counting by character powers](../Edition/P/Zeta/I/InducedPowerSumKernel.lean#L38-L69), `P.M65693 33–64`).
+
+Write $K$ for the image of $\ker\psi$ under the inclusion $H\hookrightarrow G$. It has the same cardinality as the kernel ([the kernel in the ambient group](../Edition/P/Zeta/I/InducedPowerSumKernel.lean#L70-L76), `P.M65693 65–71`). Now fix $g$ and exchange the sum over powers with the sum over conjugating elements $x$. For each $x$, the powers contribute $n$ if $x^{-1}gx\in K$ and zero otherwise, including when the conjugate is outside $H$. The induction formula divides by $|H|$, so the factor becomes $n/|H|=1/|K|$. This is exactly the normalization for $\operatorname{Ind}_K^G 1$ ([the pointwise sum and normalization](../Edition/P/Zeta/I/InducedPowerSumKernel.lean#L77-L94), `P.M65693 72–89`).
+
+The off-critical-line proof uses this identity as its `inducedPowerSum` hypothesis to group the completed factors associated with the powers of $\psi$ ([grouping the completed factors](../Edition/P/Zeta/C/CompletedInducedZerosOnLine.lean#L53-L55), `P.M73415 41–43`).
+
+### Proof trace: averaging an induced linear character (`P.M05021`)
+
+The fifth component, `averageInducedCharacter_eq_ite` (`w400534`), starts with the [induction formula](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L26-L30) (`P.M41277 20–24`): for each $g$ it sums $\psi(x^{-1}gx)$ over $x\in G$ for which $x^{-1}gx\in H$, and divides by $|H|$.
+To average over $g$, fix $x$ and reindex $g$ by the bijection $g\mapsto x^{-1}gx$. Terms outside $H$ are zero, so the inner sum is $\sum_{h\in H}\psi(h)$, independent of $x$ ([reindexing](../Edition/P/Zeta/A/AverageInducedLinearCharacter.lean#L23-L34), `P.M05021 18–29`).
+
+If $\psi=1$ that subgroup sum is $|H|$. Otherwise the composition with $\mathbb C^\times\to\mathbb C$ is still nontrivial, since the inclusion of units is injective; the library lemma `sum_hom_units_eq_zero` makes the sum vanish ([subgroup sum](../Edition/P/Zeta/A/AverageInducedLinearCharacter.lean#L35-L45), `P.M05021 30–40`).
+After exchanging the sums, the $|G|$ equal inner sums cancel the $1/|G|$ from the average. The remaining $1/|H|$ makes the trivial case $1$ and leaves the nontrivial case $0$ ([normalization](../Edition/P/Zeta/A/AverageInducedLinearCharacter.lean#L46-L53), `P.M05021 41–48`).
+
+In the number-field assembly, [`average_induced_combination`](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L43-L54) (`P.M29129 31–42`) averages the integer combination for $\chi$ term by term. It keeps exactly the coefficients $n_i$ with $\psi_i=1$. The assembly identifies this sum with $m$ using its hypothesis `hm` ([identifying the trivial coefficients](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L136-L138), `P.M29129 124–126`).
+
+### Proof trace: a character average counts invariants (`P.M03761`)
+
+The sixth component, `averageCharacter_eq_invariantsDim` (`w641140`), takes the trace of the averaging operator $P=|G|^{-1}\sum_{g\in G}\rho(g)$ on a finite-dimensional complex representation $V$. Lean first makes $|G|$ invertible in $\mathbb C$ because the finite group is nonempty. The imported `Representation.isProj_averageMap` identifies $P$ as a projection onto $V^G$: left multiplication permutes the summands, so $P$ lands in the invariants, and every invariant vector is fixed by $P$. The projection trace lemma therefore replaces $\dim V^G$ by $\operatorname{tr}(P)$ ([the averaging projector](../Edition/P/Zeta/A/AverageCharacterInvariants.lean#L19-L23), `P.M03761 14–18`).
+
+Unfolding `Representation.averageMap` and `GroupAlgebra.average` exposes the scalar and the finite sum. Linearity of trace gives $\operatorname{tr}(P)=|G|^{-1}\sum_g \operatorname{tr}(\rho(g))$, which is the claimed character average by the definition of `Representation.character` ([expanding the trace](../Edition/P/Zeta/A/AverageCharacterInvariants.lean#L24-L25), `P.M03761 19–20`).
+
+This supplies `hm` in the main proof: apply the identity to the induced representation $\rho'$ of $\operatorname{Gal}(M/\mathbb Q)$, rewrite its character using `hRestrict`, and use `hdim` to identify its invariant dimension with the invariant dimension $m$ of the original $\rho$ ([identifying the invariant dimension](../Edition/P/Zeta/A/ArtinConjecturesFromInputs.lean#L48-L51), `P.M20676 42–45`). Together with the preceding trace, this explains why the signed sum of the trivial-character coefficients is the exponent $m$.
 
 ### Proof trace: the induced representation (`P.M30687`)
 
