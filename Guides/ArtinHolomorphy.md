@@ -600,6 +600,16 @@ Proof walk-through of `w184098` (`P.M71019:22`):
 1. Assume positivity fails and extract `ψ, κ, C, T1` from `D.w423961` (`P.M71019:24–25`).
 2. The quantifier package `w789340` supplies `C0` and, for each integer `m ≥ 4` and tolerance `0 < β ≤ 1/(4m)`, a prime cutoff `K0`, constants `A', C1`, and — for every `0 < ε < 1/8` and `δ > 0` — a time `T` beyond any threshold with an admissible nonnegative `F` decomposing as `target + w047994 + w260135`, whose Fourier transforms obey the two decay bounds and whose truncated prime sum `w417772` is bounded by the product term plus an explicit error (`P.M71019:26`, `P.M32764:21–37`).
 3. Fix the numerical constants: `w668633` gives the pole/error coefficient `w145145` (`P.M71019:27`); `w893701` converts `κ`, the coefficient norm `D.w502354` and `C` into the slack constant `w873201` (`P.M71019:28–30`).
+   The slack constant comes from [`exists_constant_cross_term_small`](../Edition/P/Zeta/P/ParameterChoiceInequalities.lean#L26-L70) (`w893701`, `P.M45707:20–64`).
+   Given $\kappa>0$, a coefficient norm $A\ge0$ and the constant $C$ from the test-function package, it produces a tolerance $\tau>0$ (the witness `w873201`) with this property.
+   For every real scale $B$, assume $Z\le\operatorname{ofReal}(CB^2)$ and $Z'\le 2\operatorname{ofReal}(\tau B^2/4)+2\operatorname{ofReal}(\tau B^2/4)$ in the extended nonnegative reals. Here `ENNReal.ofReal` sends negative inputs to zero. Applying `toReal` to both energies gives $A(2\sqrt{ZZ'}+Z')\le\kappa B^2/4$ (`P.M45707:20–23`), where $Z,Z'$ in this inequality denote the real values.
+   The proof sets $K=\max(C,0)$ and $s=\min(1,\kappa/(4(A+1)(2\sqrt K+1)))$, then takes the tolerance to be $s^2$ (`P.M45707:24–33`).
+   The choice of $s$ gives $s\le1$ and $4s(A+1)(2\sqrt K+1)\le\kappa$ (`P.M45707:28–32`).
+   The two energy bounds become $Z\le K B^2$ and $Z'\le s^2B^2$ as real numbers (`P.M45707:35–45`), so $\sqrt{ZZ'}\le\sqrt K\,sB^2$ (`P.M45707:47–55`).
+   Since $s\le1$, the coefficient satisfies $A(2\sqrt K\,s+s^2)\le(A+1)s(2\sqrt K+1)\le\kappa/4$ (`P.M45707:56–60`).
+   Multiplying by $B^2$ gives the stated bound (`P.M45707:61–64`).
+   At the call site $A$ is `D.w502354` and $B$ is the scale $R$ from step 7.
+   Step 11 supplies the bound on $Z'$, and the conclusion is the $\kappa R^2/4$ cross term used in step 12.
 4. First choose `e2` using `D.w395792` at scale `w873201/(4(C0(1+|γ|))²)`. Next choose an integer `m > max 4 (1/e2)`, so `1/m ≤ e2`. Only now is the second scale `w873201/(4(C0 m)²)` fixed. Use it to choose `e1` (`P.M71019:32–43`).
 5. Instantiate the package at `m` and `min e1 (1/(4m))` to get `K0, A', C1, hK`; `w760272` supplies the prime-sum lower-bound data at `K0`, and `w783792` fixes the shift thresholds (`P.M71019:45–48`).
 6. Run `hK` at `ε, δ` beyond `max w744651 T1` to obtain `T`, the admissible `F`, its decomposition, the squared-norm bound `∑ τ, ∫ F τ² ≤ C0·u0` and the instantiated prime-sum upper bound `w540136` (`P.M71019:49–50`).
@@ -635,7 +645,7 @@ This translation verifies every cited line above directly from the recovered sou
 
 - The construction of `ψ` and `κ` from failed positivity: `w983485.w393973` and `w983485.w199773`, called at `P.M90937:25–26`.
 - The record-level approximation and error-transfer lemmas `D.w395792`, `D.w454395`, `D.w689551`, called at `P.M71019:33`, `P.M71019:107`, `P.M71019:119`.
-- The numerical and comparison constants `w668633`, `w893701`, `w760272` (called at `P.M71019:27`, `P.M71019:30`, `P.M71019:46`) and `w723341`, `w917169`, `v296260` (called at `P.M71019:82`, `P.M71019:67`).
+- The numerical and comparison constants `w668633`, `w760272` (called at `P.M71019:27`, `P.M71019:46`) and `w723341`, `w917169`, `v296260` (called at `P.M71019:82`, `P.M71019:67`).
 - The arithmetic estimate `w285283` and the weight inputs `w883580.w909312`, `w883580.w761053` (hypotheses at `P.M71019:22`, `P.M29129:89`), and the truncated prime sum `w417772` (used at `P.M32764:34`).
 - The assembly inputs `w772709`, `w201118`, `w112399`, `w685711`, `w131417`, `w566170`, `w961033`, `w074658`, `w254530` (called at `P.M29129:97`, `P.M29129:98`, `P.M29129:100`, `P.M29129:102`, `P.M29129:104`, `P.M29129:113`, `P.M29129:129`, `P.M29129:148`, `P.M29129:93`).
 - The ERH-guide inputs (completion and right half-plane nonvanishing) remain upstream hypotheses, as in the existing guide text.
