@@ -352,7 +352,39 @@ The [convolution estimate](../Edition/P/ZeroEstimates/G/GridBoundedConvolutionIn
 Three rewrites express those integrals through the adjusted degrees and Gram pairings.
 The defect identity ([`reduce_add_defect_identity`](../Edition/P/ZeroEstimates/C/CenteredGramScoreIdentities.lean#L107-L113)) splits each defect term into the same three pairings, so the pairing sums cancel between the two sides.
 Since $R\log(2R/\delta)\ge0$, the error at $96$ is at most the error at any $\lambda\ge96$, and arithmetic closes the goal.
-The indicator estimate, convolution estimate and integral identities are cited by statement only.
+
+The three inputs are proved as follows.
+
+The rational indicator is [`ratIndicator`](../Edition/P/ZeroEstimates/W/WeightedLocalScoreFunctional.lean#L20-L22).
+For a submodule $S$ it is the normalized degree score of $S$, plus $\sum_{p\in\mathrm{supp}\,\nu}w_p\,\mathrm{height}_p(S)$, plus $\sum_{p\in s}w_p\langle\mathbf 1_{\mathrm{red}_pS},u_p\rangle$.
+Here $w_p$ is the log prime weight, $\mathrm{height}_p$ is the height at the local point of $\nu$, and $u_p$ is the test function at $p$.
+
+For generated submodules $S,S'$, the [indicator estimate](../Edition/P/ZeroEstimates/S/ScoreSubmodularityDefect.lean#L80-L116) bounds the sum at $S$ and $S'$ by the sum at their join and meet plus $4$.
+The weights are nonnegative, and the places of $\nu$ are disjoint from $s$ ([lines 86-92](../Edition/P/ZeroEstimates/S/ScoreSubmodularityDefect.lean#L86-L92)).
+Over both sets of places, the degree score satisfies $\mathrm{score}(S)+\mathrm{score}(S')+\sum_pw_p\,\mathrm{def}_p-4\le\mathrm{score}(S\vee S')+\mathrm{score}(S\wedge S')$, where $\mathrm{def}_p$ is the local join defect ([lines 93-95](../Edition/P/ZeroEstimates/S/ScoreSubmodularityDefect.lean#L93-L95)).
+At each place of $\nu$ the height $f$ satisfies $f(S)+f(S')-\mathrm{def}_p\le f(S\vee S')+f(S\wedge S')$ ([lines 28-37](../Edition/P/ZeroEstimates/S/ScoreSubmodularityDefect.lean#L28-L37), [lines 96-104](../Edition/P/ZeroEstimates/S/ScoreSubmodularityDefect.lean#L96-L104)).
+At each place of $s$ the pairing with $u_p$ satisfies the same inequality ([lines 105-113](../Edition/P/ZeroEstimates/S/ScoreSubmodularityDefect.lean#L105-L113)).
+That step uses the window of length one containing all steps of $u_p$, the dimension identity for $S\vee S'$ and $S\wedge S'$, and a bound of the reduction defect by $\mathrm{def}_p$ ([lines 39-76](../Edition/P/ZeroEstimates/S/ScoreSubmodularityDefect.lean#L39-L76)).
+Adding the three estimates cancels the defect terms and leaves the constant $4$ ([lines 114-116](../Edition/P/ZeroEstimates/S/ScoreSubmodularityDefect.lean#L114-L116)).
+
+The integral identity is [`integral_step_eq_neg_add_sum_gram`](../Edition/P/ZeroEstimates/S/ScoreIntegralFormula.lean#L27-L57).
+Integrating the indicator along the steps of a finite basic $y$ gives $-\mathrm{adjustedD}\ \nu\ y+\sum_{p\in s}w_p\langle\mathrm{res}_p\,y,u_p\rangle$.
+The degree score is integrable for a finite basic filtration. The heights are integrable because the steps have finite range and the heights vanish at $\bot$ and $\top$ ([lines 31-36](../Edition/P/ZeroEstimates/S/ScoreIntegralFormula.lean#L31-L36), [lines 46-51](../Edition/P/ZeroEstimates/S/ScoreIntegralFormula.lean#L46-L51)).
+Since $u_p$ has mean zero, each pairing is integrable and integrates to the pairing of the reduced filtration with $u_p$ ([lines 37-42](../Edition/P/ZeroEstimates/S/ScoreIntegralFormula.lean#L37-L42)).
+The heights integrate to the Busemann terms of $y$ at the places of $\nu$ ([lines 43-45](../Edition/P/ZeroEstimates/S/ScoreIntegralFormula.lean#L43-L45)).
+The degree score integrates to the integrated score, and the adjusted degree collects it with the Busemann terms ([lines 52-57](../Edition/P/ZeroEstimates/S/ScoreIntegralFormula.lean#L52-L57)).
+
+The convolution estimate is [`integral_conv_ge_add_sub_log_error`](../Edition/P/ZeroEstimates/G/GridBoundedConvolutionIntegralBound.lean#L73-L100).
+Fix $e\ge0$. The estimate holds for any lattice function $\chi$ vanishing at $\bot$ and $\top$, and any family closed under joins and meets on which $\chi(a)+\chi(b)-e\le\chi(a\vee b)+\chi(a\wedge b)$.
+Let $y,z$ be grid bounded at scales $0<\delta\le R$ with all their steps in that family. The step integral of $y$ is $\delta$ times the sum of $\chi$ at the grid points $i\delta$ with $|i|\le R/\delta$.
+The step is constant on each grid interval and is $\top$ or $\bot$ outside that range ([lines 18-38](../Edition/P/ZeroEstimates/G/GridBoundedConvolutionIntegralBound.lean#L18-L38)).
+The step integral of $y\boxplus_2z$ is $\delta$ times the same kind of sum over a discrete convolution of the two sampled step sequences, out to $2R/\delta$ ([lines 40-71](../Edition/P/ZeroEstimates/G/GridBoundedConvolutionIntegralBound.lean#L40-L71)).
+A dyadic cover gives $q$ with $2^q(q+1)\le24(R/\delta)\log(2R/\delta)$ ([lines 81-82](../Edition/P/ZeroEstimates/G/GridBoundedConvolutionIntegralBound.lean#L81-L82)).
+A cited bound on sums over the discrete convolution loses at most $e\,2^q(q+1)$ against the two separate sums ([lines 85-89](../Edition/P/ZeroEstimates/G/GridBoundedConvolutionIntegralBound.lean#L85-L89)).
+Multiplying by $\delta$ gives the error $24eR\log(2R/\delta)$ ([lines 90-100](../Edition/P/ZeroEstimates/G/GridBoundedConvolutionIntegralBound.lean#L90-L100)).
+The box estimate uses $e=4$, which gives $96$.
+
+The degree, height and pairing estimates at single places, the discrete convolution bound, the dyadic cover and the Busemann integral formula are cited by statement only.
 
 Another of the twelve is the house comparison, the `house` field ([`houseCoordComparable`](../Edition/P/ZeroEstimates/B/BoxEstimateHypotheses.lean#L41-L43), `P.M90161:35-37`). For every Galois automorphism $\tau$ and every $a\in\mathcal O_L$, each coordinate of $a$ in the $\tau$-twisted integral basis has absolute value at most $\lambda$ times the house of $a$, the maximum of $|\sigma(a)|$ over complex embeddings $\sigma$ of $L$.
 
