@@ -610,6 +610,19 @@ Proof walk-through of `w184098` (`P.M71019:22`):
 1. Assume positivity fails and extract `ψ, κ, C, T1` from `D.w423961` (`P.M71019:24–25`).
 2. The quantifier package `w789340` supplies `C0` and, for each integer `m ≥ 4` and tolerance `0 < β ≤ 1/(4m)`, a prime cutoff `K0`, constants `A', C1`, and — for every `0 < ε < 1/8` and `δ > 0` — a time `T` beyond any threshold with an admissible nonnegative `F` decomposing as `target + w047994 + w260135`, whose Fourier transforms obey the two decay bounds and whose truncated prime sum `w417772` is bounded by the product term plus an explicit error (`P.M71019:26`, `P.M32764:21–37`).
 3. Fix the numerical constants: `w668633` gives the pole/error coefficient `w145145` (`P.M71019:27`); `w893701` converts `κ`, the coefficient norm `D.w502354` and `C` into the slack constant `w873201` (`P.M71019:28–30`).
+   The pole coefficient comes from [`real_kernel_integral_lower_bound`](../Edition/P/Zeta/K/KernelIntegralLowerBound.lean#L21-L27) (`w668633`, `P.M35945:16–21`).
+   It states that one constant works for every $T>0$, every $0<\delta\le1/4$ and every family $F$ with the bounded-variation and support condition.
+   The proof takes the constant to be $8\pi$ (line 26).
+   At the call site this constant is `groupConstant`, and its bound is `hGroupBound` ([`P.M71019:27`](../Edition/P/Zeta/C/CriticalLineOrderPositivity.lean#L33), originally `w145145` and `w906346`).
+   Bounded variation and support make each $F_\tau$ bounded, with $F_\tau$ and $F_\tau^2$ integrable ([lines 28–34](../Edition/P/Zeta/K/KernelIntegralLowerBound.lean#L28-L34)).
+   The sum of the truncated transforms is then the Fourier integral of the summed family $\sum_\tau F_\tau$ ([lines 41–59](../Edition/P/Zeta/K/KernelIntegralLowerBound.lean#L41-L59)).
+   The kernel $\operatorname{Re}(1/(-1/2+\delta+it))$ is nonpositive and at least $-4$, so the negative of the integrand is at most $(4/|G|)$ times the squared norm of that transform ([lines 77–93](../Edition/P/Zeta/K/KernelIntegralLowerBound.lean#L77-L93)).
+   The [Plancherel estimate](../Edition/P/Zeta/K/KernelIntegralLowerBound.lean#L40) bounds the integral of the squared transform by $2\pi\int(\sum_\tau F_\tau)^2$.
+   Cauchy–Schwarz over the group bounds $\int(\sum_\tau F_\tau)^2$ by $|G|$ times the squared-norm sum $\sum_\tau\int_0^T F_\tau^2$ ([lines 62–72](../Edition/P/Zeta/K/KernelIntegralLowerBound.lean#L62-L72)).
+   Multiplying the three factors, $(4/|G|)\cdot2\pi\cdot|G|=8\pi$, gives the stated lower bound ([lines 94–121](../Edition/P/Zeta/K/KernelIntegralLowerBound.lean#L94-L121)).
+   The proof splits on whether the integrand is integrable.
+   In the integrable case it negates the integral ([lines 122–123](../Edition/P/Zeta/K/KernelIntegralLowerBound.lean#L122-L123)).
+   In the other case the integral is zero by `integral_undef`, and $8\pi$ times the squared-norm sum is nonnegative ([lines 124–126](../Edition/P/Zeta/K/KernelIntegralLowerBound.lean#L124-L126)).
    The slack constant comes from [`exists_constant_cross_term_small`](../Edition/P/Zeta/P/ParameterChoiceInequalities.lean#L26-L70) (`w893701`, `P.M45707:20–64`).
    Given $\kappa>0$, a coefficient norm $A\ge0$ and the constant $C$ from the test-function package, it produces a tolerance $\tau>0$ (the witness `w873201`) with this property.
    For every real scale $B$, assume $Z\le\operatorname{ofReal}(CB^2)$ and $Z'\le 2\operatorname{ofReal}(\tau B^2/4)+2\operatorname{ofReal}(\tau B^2/4)$ in the extended nonnegative reals. Here `ENNReal.ofReal` sends negative inputs to zero. Applying `toReal` to both energies gives $A(2\sqrt{ZZ'}+Z')\le\kappa B^2/4$ (`P.M45707:20–23`), where $Z,Z'$ in this inequality denote the real values.
@@ -665,7 +678,7 @@ This translation verifies every cited line above directly from the recovered sou
 
 - The construction of `ψ` and `κ` from failed positivity: `w983485.w393973` and `w983485.w199773`, called at `P.M90937:25–26`.
 - The record-level approximation and error-transfer lemmas `D.w395792`, `D.w454395`, `D.w689551`, called at `P.M71019:33`, `P.M71019:107`, `P.M71019:119`.
-- The numerical and comparison constants `w668633`, `w760272` (called at `P.M71019:27`, `P.M71019:46`) and `w917169`, `v296260` (called at `P.M71019:67`).
+- The numerical and comparison constants `w760272` (called at `P.M71019:46`) and `w917169`, `v296260` (called at `P.M71019:67`).
 - The arithmetic estimate `w285283` and the weight inputs `w883580.w909312`, `w883580.w761053` (hypotheses at `P.M71019:22`, `P.M29129:89`), and the truncated prime sum `w417772` (used at `P.M32764:34`).
 - The assembly inputs `w201118`, `w112399`, `w685711`, `w131417`, `w566170`, `w961033`, `w074658`, `w254530` (called at `P.M29129:98`, `P.M29129:100`, `P.M29129:102`, `P.M29129:104`, `P.M29129:113`, `P.M29129:129`, `P.M29129:148`, `P.M29129:93`).
 - The ERH-guide inputs (completion and right half-plane nonvanishing) remain upstream hypotheses, as in the existing guide text.
