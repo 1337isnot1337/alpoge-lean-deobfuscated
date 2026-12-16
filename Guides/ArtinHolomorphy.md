@@ -593,6 +593,10 @@ Proof walk-through of `w184098` (`P.M71019:22`):
 8. Choose `δ' := min (min δ0 (1/4)) (1/(T(|w620971|+1)))`, where `w620971` is the product of the two damped transforms divided by `|G|`; this forces `δ'·T·|w620971| ≤ 1` (`P.M71019:62–71`).
 9. Apply the explicit identity `D.w809984` at `δ'` (`P.M71019:79`), and collect the lower bounds: the prime-sum lower bound `w222260`, the pole-integral comparison `w906346`, and the product comparison `w723341` (`P.M71019:80–82`).
 10. Since `exp(-δ'T)·w620971 ≤` the product term and `exp(-x)r ≥ r−1` when `x|r| ≤ 1` (`w509761`), the product term is at least `w620971 − 1` (`P.M71019:84–89`).
+    The estimate is [`sub_one_le_exp_neg_mul`](../Edition/P/Zeta/P/ParameterChoiceInequalities.lean#L15-L24) (`P.M45707:9–18`): for $x\ge0$ and $x|r|\le1$, it states $r-1\le e^{-x}r$.
+    If $r\ge0$, `Real.add_one_le_exp` gives $1-x\le e^{-x}$. Multiplying by $r$ and using $xr\le1$ closes the case (`P.M45707:11–15`).
+    If $r<0$, then $e^{-x}\le1$. Multiplying by the negative $r$ gives $r\le e^{-x}r$, which is stronger than the stated bound (`P.M45707:16–18`).
+    At the call site $x=\delta'T$ and $r$ is `w620971`. Step 8 supplies $x|r|\le1$ (`P.M71019:89`).
 11. The two approximation pieces have error lintegrals each at most `w873201/4·R²`, by the tolerance choices of step 4 and the Fourier decay bounds of step 2; together `D.w172219 T δ' (w047994 + w260135) ≤ w873201·R²` (`P.M71019:94–105`).
 12. Transfer the test-function upper bound across the decomposition `F = target + (w047994 + w260135)` using `D.w689551`: `D.w874905 T δ' F ≤ −κR² + C(R+u0) + κ/4·R²` (`P.M71019:114–121`).
 13. The squared-norm bound of step 6 controls both the prime-sum error coefficient and the pole coefficient: `(w686899 + w145145/(2π))·∑∫F² ≤ (|w686899| + |w145145|/(2π))·C0·u0` (`P.M71019:128–135`).
@@ -617,7 +621,7 @@ This translation verifies every cited line above directly from the recovered sou
 
 - The construction of `ψ` and `κ` from failed positivity: `w983485.w393973` and `w983485.w199773`, called at `P.M90937:25–26`.
 - The record-level approximation and error-transfer lemmas `D.w395792`, `D.w454395`, `D.w689551`, called at `P.M71019:33`, `P.M71019:107`, `P.M71019:119`.
-- The numerical and comparison constants `w668633`, `w893701`, `w760272` (called at `P.M71019:27`, `P.M71019:30`, `P.M71019:46`) and `w509761`, `w723341`, `w917169`, `v296260` (called at `P.M71019:89`, `P.M71019:82`, `P.M71019:67`).
+- The numerical and comparison constants `w668633`, `w893701`, `w760272` (called at `P.M71019:27`, `P.M71019:30`, `P.M71019:46`) and `w723341`, `w917169`, `v296260` (called at `P.M71019:82`, `P.M71019:67`).
 - The arithmetic estimate `w285283` and the weight inputs `w883580.w909312`, `w883580.w761053` (hypotheses at `P.M71019:22`, `P.M29129:89`), and the truncated prime sum `w417772` (used at `P.M32764:34`).
 - The assembly inputs `w772709`, `w201118`, `w112399`, `w685711`, `w131417`, `w566170`, `w961033`, `w074658`, `w254530` (called at `P.M29129:97`, `P.M29129:98`, `P.M29129:100`, `P.M29129:102`, `P.M29129:104`, `P.M29129:113`, `P.M29129:129`, `P.M29129:148`, `P.M29129:93`).
 - The prime-power series `w150584` is read at `P.M98670:16–20`, but its summability theory upstream of the record field `w930249` (`P.M98670:33–34`) was not inspected.
