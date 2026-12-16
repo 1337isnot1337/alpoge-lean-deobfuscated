@@ -409,6 +409,52 @@ It then applies `chebotarev_bound_of_abelian`, which turns an abelian bound with
 The side condition $3/2\le C$ is closed by `le_refl (3/2)`, so $C$ is exactly $3/2$, and `norm_num` rewrites $3/2+1/2$ to the stated $2$.
 The remaining field of $H$, `baseInput9` (the Dirichlet GRH hypothesis), does not enter this proof.
 
+**Counting the fibers over $K$.** For the reduction at large $x$, the abelian bound is applied to $L/E$ with $E=L^{\langle\sigma\rangle}$ and with the same automorphism viewed over $E$ ([`P.M50899 63–75`](../Edition/P/SpecialSubvarieties/C/ChebotarevReductionToAbelianCase.lean#L68-L80)).
+Write $n=\operatorname{ord}(\sigma)$ and $z=|Z_G(\sigma)|$ for $G=\operatorname{Gal}(L/K)$, where $Z_G(\sigma)$ is the centralizer.
+The fixed-field correspondence identifies $\operatorname{Gal}(L/E)$ with the powers of $\sigma$, so it is commutative of order $n$ ([`P.M11268 31–51`](../Edition/P/SpecialSubvarieties/C/CyclicFixedFieldsAndClassDensities.lean#L36-L56)).
+The two class densities are $1/n$ over $E$ (a singleton class) and $1/z$ over $K$ (the orbit under conjugation has stabilizer $Z_G(\sigma)$)
+([`P.M11268 57–94`](../Edition/P/SpecialSubvarieties/C/CyclicFixedFieldsAndClassDensities.lean#L62-L99)).
+
+Let $c$ be the count over $K$, and let $U$ count the unramified primes $Q$ of $L$ with Frobenius $\sigma$ and **contracted** norm $\mathrm N(Q\cap\mathcal O_K)\le x$, not $\mathrm N Q\le x$
+([`boundedFrobeniusPrimesAbove`](../Edition/P/SpecialSubvarieties/C/CountingPrimesAboveFrobeniusClasses.lean#L22-L24), `P.M84776 17–19`).
+Over a prime counted by $c$, Galois transitivity gives all primes above it as conjugates of one witness $Q$. Frobenius conjugates along with the prime and is unique at unramified primes, so the primes with the *same* Frobenius $\sigma$ are exactly the centralizer orbit of $Q$.
+The stabilizer there is $\langle\sigma\rangle$, so the size of the fiber times $n$ is $z$
+([`card_frobenius_primes_mul_orderOf`](../Edition/P/SpecialSubvarieties/F/FrobeniusFiberCentralizerCount.lean#L22-L79), `P.M42177 17–74`).
+Finally, [`card_primes_above_mul_order`](../Edition/P/SpecialSubvarieties/C/CountingPrimesAboveFrobeniusClasses.lean#L50-L82) (`P.M84776 45–77`) sums this identity over the finite fibers of contraction to $K$, giving $Un=zc$.
+
+**Comparing the counts over $E$.** Let $A$ be the abelian count over $E$ at $x$.
+Contraction $Q\mapsto Q\cap\mathcal O_E$ sends the primes counted by $U$ into those counted by $A$. The residue degrees of $Q$ over $E$ and over $K$ are both $n$, so the degree of the contracted prime over $K$ is $1$ and the contracted absolute norms agree. Together with trivial inertia over $E$, this preserves the Frobenius and the cutoff
+([`P.M89709 54–77`](../Edition/P/SpecialSubvarieties/F/FrobeniusPrimeContractionToFixedField.lean#L59-L82), [`mapsTo_frobenius_contraction`](../Edition/P/SpecialSubvarieties/F/FrobeniusPrimeContractionToFixedField.lean#L90-L110), `P.M89709 85–105`).
+This map is injective: two primes over the same prime of $E$ are conjugate over $E$, but all of $\operatorname{Gal}(L/E)=\langle\sigma\rangle$ fixes $Q$ in this fiber
+([`injOn_frobenius_contraction`](../Edition/P/SpecialSubvarieties/F/FrobeniusPrimeContractionToFixedField.lean#L112-L125), `P.M89709 107–120`).
+Hence $U\le A$.
+
+Conversely, a prime counted by $A$ lifts to one counted by $U$ if its absolute norm is a rational prime and it does not divide the different of $E/\mathbb Q$.
+In [`exists_frobenius_lift_of_prime_norm`](../Edition/P/SpecialSubvarieties/L/LiftingPrimeNormFrobeniusPrimes.lean#L24-L60) (`P.M01047 19–55`), the second condition gives ramification index $1$ over $\mathbb Q$ for the prime of $E$. Its witness in $L$ is already unramified over $E$, so multiplicativity of ramification indices gives trivial inertia over $K$. The prime norm forces equality with the norm of its contraction to $K$, so the Frobenius condition uses the same residue-field size over $E$ and $K$.
+Writing $B_1$ for the number of primes of $E$ of nonprime norm at most $x$ and $B_2$ for the number dividing the different, the proof takes the union of those two exceptional sets with the contraction image. Subadditivity of finite cardinalities gives $A\le U+B_1+B_2$ ([`P.M50899 85–109`](../Edition/P/SpecialSubvarieties/C/ChebotarevReductionToAbelianCase.lean#L90-L114)).
+
+**Paying for the exceptions when $x\ge1000$.** Write $d_F=[F:\mathbb Q]$, $\ell_F=\log|\operatorname{disc} F|$ and $T=\sqrt{x}(\ell_L+d_L\log x)$.
+[`nonprime_norm_count_le`](../Edition/P/SpecialSubvarieties/E/ExceptionalPrimeIdealCountBounds.lean#L19-L102) (`P.M45155 14–97`) gives $B_1\le d_E\sqrt{x}$: a nonprime norm $p^f\le x$ has $f\ge2$, so one counts at most $d_E$ primes above each $p\le\sqrt{x}$.
+[`different_count_mul_log_two_le`](../Edition/P/SpecialSubvarieties/E/ExceptionalPrimeIdealCountBounds.lean#L104-L144) (`P.M45155 99–139`) gives $B_2\log2\le\ell_E$: the distinct prime divisors have norms at least $2$ and their ideal product divides the different, whose norm is the absolute discriminant.
+Since $d_L=nd_E$ and $n\ell_E\le\ell_L$ by the degree and discriminant formulas in the tower, the two costs after multiplying by $n$ are at most $d_L\sqrt{x}$ and $\ell_L/\log2$ ([`P.M50899 110–120`](../Edition/P/SpecialSubvarieties/C/ChebotarevReductionToAbelianCase.lean#L115-L125)).
+The proof uses $\log x\ge6.2$, $\sqrt{x}\ge31$ and $\log2>0.69$ to bound these by the two terms of $T/2$, namely $\tfrac12\sqrt{x}d_L\log x$ and $\tfrac12\sqrt{x}\ell_L$
+([`P.M50899 122–129`](../Edition/P/SpecialSubvarieties/C/ChebotarevReductionToAbelianCase.lean#L127-L134), [`exceptional_terms_le_half_error`](../Edition/P/SpecialSubvarieties/C/ChebotarevReductionToAbelianCase.lean#L54-L65), `P.M50899 49–60`).
+
+The abelian input gives $|A-\operatorname{Li}(x)/n|\le CT/n$ since the upper field is still $L$ ([`P.M50899 132–136`](../Edition/P/SpecialSubvarieties/C/ChebotarevReductionToAbelianCase.lean#L137-L141)).
+In [`transfer_scaled_count_error`](../Edition/P/SpecialSubvarieties/C/ChebotarevReductionToAbelianCase.lean#L36-L52) (`P.M50899 31–47`), $Un=zc$ makes the error over $K$ equal to $(n/z)|U-\operatorname{Li}(x)/n|$.
+The triangle inequality adds $|U-A|\le B_1+B_2$ to the abelian error before rescaling; $n(B_1+B_2)\le T/2$ then gives $(C+1/2)T/z$.
+
+**The direct estimate for small $x$.** [`chebotarev_bound_of_abelian`](../Edition/P/SpecialSubvarieties/C/ChebotarevReductionToAbelianCase.lean#L204-L209) (`P.M50899 199–204`) takes the large-range branch at $x=1000$; below that it uses [`chebotarev_bound_small`](../Edition/P/SpecialSubvarieties/C/ChebotarevReductionToAbelianCase.lean#L156-L202) (`P.M50899 151–197`) without the abelian counting theorem.
+[`frobenius_count_le_prime_power_count`](../Edition/P/SpecialSubvarieties/F/FrobeniusPrimePowerCountingBound.lean#L84-L90) (`P.M44572 79–85`) sums the count at each integer norm up to $\lfloor x\rfloor$: for a prime power the count is at most $\delta d_L$, and for other integers it is zero ([`P.M44572 19–77`](../Edition/P/SpecialSubvarieties/F/FrobeniusPrimePowerCountingBound.lean#L24-L82)).
+
+Two bounds hold on the wider interval $2\le x\le3000$ with the same right-hand side $M=\tfrac32\sqrt{x}\log x$.
+For the number of prime powers, the proof splits the interval and checks an upper count with a finite filter at each upper endpoint for $\lfloor x\rfloor$, using lower bounds for $\sqrt{x}$ and $\log x$ from the lower endpoint
+([`P.M65353 62–89`](../Edition/P/SpecialSubvarieties/S/SmallRangePrimePowerAndIntegralBounds.lean#L67-L94), [`prime_power_count_le_of_le_3000`](../Edition/P/SpecialSubvarieties/S/SmallRangePrimePowerAndIntegralBounds.lean#L96-L135), `P.M65353 91–130`).
+For $\operatorname{Li}(x)=\int_2^x dt/\log t$, the proof bounds the integrand by $1/\log2$ up to $3$, then compares it with the derivative of $\tfrac32\sqrt{t}\log t$ on $[3,x]$ if $x>3$
+([`logarithmicIntegral_le_of_le_3000`](../Edition/P/SpecialSubvarieties/S/SmallRangePrimePowerAndIntegralBounds.lean#L193-L273), `P.M65353 188–268`).
+
+Thus both $c$ and $\delta\operatorname{Li}(x)$ lie in $[0,\delta d_L M]$ (using $d_L\ge1$ for the integral). Their absolute difference is at most that common upper bound, not twice it. Since $C+1/2\ge3/2$ and $\ell_L\ge0$, this is at most the required $(C+1/2)\delta T$ ([`P.M50899 165–197`](../Edition/P/SpecialSubvarieties/C/ChebotarevReductionToAbelianCase.lean#L170-L202)).
+
 **Where the zeros lie.** The field `internalBound` supplies the zero-location hypothesis.
 Its type is `internalERH`
 ([`P.M33870`](../Edition/P/Analytic/H/HeckeCharactersAndAnalyticHypotheses.lean#L17-L20)),
