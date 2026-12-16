@@ -519,7 +519,17 @@ The extension filtration identifies the two truncated discretizations. Finitenes
 
 The degree discretization estimate traced above then gives finiteness and $D\le2000(\mathrm{norm2}(A.F\,x)+\delta)$. Rewriting the score and the norm, and using $\lambda\ge2000$ with $\mathrm{norm2}(A.F\,x)+\delta\ge0$, gives the bound.
 
-The assembly takes this threshold as one of the twelve bounds ([line 29](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L29)) and fills `scaledPartitionFamily` from it ([line 58](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L58)). The extension filtration facts are cited by statement only.
+The assembly takes this threshold as one of the twelve bounds ([line 29](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L29)) and fills `scaledPartitionFamily` from it ([line 58](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L58)).
+
+**The extension filtration facts.** All of them are proved in the same module (`P.M52681 14–66`). The extension map sends a subspace $U$ on the rational side to a subspace on the extended side.
+
+- **Dimension.** The cell map writes the extended subspace as a product of $|D|$ copies of $U$, one for each basis slot. Cancelling the positive factor $|D|$ shows that extension keeps the dimension ([`dim_ext`](../Edition/P/ZeroEstimates/L/LocalExpansionTransferLemmas.lean#L24-L29)).
+- **Top and intersections.** Extension sends the whole space to the whole space and an intersection to the intersection of the extensions, because the cell map is injective and the product of intersections is the intersection of products ([lines 31-39](../Edition/P/ZeroEstimates/L/LocalExpansionTransferLemmas.lean#L31-L39)).
+- **The transported filtration.** These three facts let `extFiltration` map a rational filtration step by step ([lines 41-42](../Edition/P/ZeroEstimates/L/LocalExpansionTransferLemmas.lean#L41-L42)). For an adapted partition path, the extended filtration is exactly this transport of the rational one, by the model's step identity ([lines 44-45](../Edition/P/ZeroEstimates/L/LocalExpansionTransferLemmas.lean#L44-L45)).
+- **Discretization and truncation.** Both act step by step, so they commute with the transport ([lines 47-52](../Edition/P/ZeroEstimates/L/LocalExpansionTransferLemmas.lean#L47-L52)).
+- **Finiteness.** The steps of the transport are the images of the rational steps, so finitely many steps stay finitely many, and each step stays generated ([lines 54-61](../Edition/P/ZeroEstimates/L/LocalExpansionTransferLemmas.lean#L54-L61)).
+- **Score.** At each level the extended score of the transported step equals the rational degree of the original step. Integrating over levels gives $\mathrm{score}=D$ ([lines 63-66](../Edition/P/ZeroEstimates/L/LocalExpansionTransferLemmas.lean#L63-L66)).
+- **Norm.** Extension preserves intersections, so the transport is an isometry. It also sends $0$ to $0$, so $\mathrm{norm2}$ is unchanged ([lines 68-72](../Edition/P/ZeroEstimates/L/LocalExpansionTransferLemmas.lean#L68-L72)).
 
 Another of the twelve is the tower span bound, the `towerSpan` field ([`towerSpanBound`](../Edition/P/ZeroEstimates/B/BoxEstimateHypotheses.lean#L82-L86), `P.M90161`). Take expansion data with $k\ge1$ sections adapted at $(0,1)$, positive step counts $s_v$, and a step sandwich $W$ ([`StepSandwich`](../Edition/P/ZeroEstimates/B/BoxEstimateHypotheses.lean#L75-L80)). Write $\mathrm{sg}=\sum_v s_v$.
 
