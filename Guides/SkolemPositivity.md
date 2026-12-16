@@ -342,6 +342,90 @@ Every class witness in $[K,K']$ lands between $LK$ and $L(K'+1)-1$.
 The ultimate test covers these witnesses, and the global test also includes the whole prefix before $LK$.
 `P.M48845 115–147` proves that passing the ultimate test gives nonnegativity from $LK$ and that any eventual lower bound rules out the arbitrarily late negative witnesses.
 
+### How the cutoff for stable classes is proved
+
+The cutoff for stable classes is supplied by [`stable_threshold_effective`](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L134-L139) (`w117112`, `P.M74638 129–134`).
+Its work is done by [`stable_threshold_with_bounds`](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L21-L132) (`w450960`, `P.M74638 16–127`), which this subsection follows.
+Labels such as L94–L96 link to lines of the reading-edition file `EffectiveStableThreshold.lean`.
+The matching lines of `P.M74638` are five lower.
+
+**What is proved.** [`NonnegCaseThreshold`](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L82-L85) for a function $N_{\mathrm{st}}(k,H)$ says that every stable class form has $u_{Lm+r}\ge0$ for all $m\ge N_{\mathrm{st}}(k,H)$.
+The theorem takes a bound $B$ with [`AlgebraicDataBoundWith`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L25-L33) and a sign threshold $N$ with [`StrictDominantSignAgreement`](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L74-L78).
+It also takes the two statements [`ExpPolyVanishingUnique`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L15-L17) and [`ClassFormCanonical`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L37-L41).
+It proves the property for [`effectiveCutoffBound`](../Edition/P/Roth/E/EffectiveCutoffComputability.lean#L21-L22), which is
+
+$$
+N_{\mathrm{st}}(k,H)=\max\bigl(N(k,H),\ U(k,B(k,H))+1\bigr).
+$$
+
+Here $U(k,b)$ is [`uniformCutoffBound`](../Edition/P/Roth/E/EffectiveCutoffComputability.lean#L15-L19), a maximum of elimination bounds that is described below.
+In the rest of this subsection $B$ stands for the value $B(k,H)$.
+
+**The empty form.** If $s=0$, the class form is an empty sum, so $u_{Lm+r}=0$ ([L26–L31](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L26-L31)).
+From here on $s>0$.
+
+**An algebraic form with the same terms.** The bound gives a number field $K$ of degree at most $k!$, an embedding $\sigma:K\to\mathbb C$ and a ring map $\tau:K\to K$ with $\sigma(\tau(x))=\overline{\sigma(x)}$ ([L32](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L32)).
+For the class $r$ it gives bases $\alpha'_j\in K$, polynomials $P'_j\in K[X]$ and a nonzero $\Delta\in K$ such that the bases $\sigma(\alpha'_j)$ and the polynomials $\sigma(\Delta)^{-1}\sigma(P'_j)$ are a class form of the same class ([L33](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L33)).
+Each of $\Delta$, the $\alpha'_j$ and the coefficients of the $P'_j$ is an algebraic integer whose image under every embedding of $K$ has absolute value at most $B$.
+Both forms represent $u_{Lm+r}$, so by [`expPoly_terms_match_of_eq`](../Edition/P/Roth/O/OscillatingNegativityWindows.lean#L22-L26) every term of the given form is a term of the algebraic one ([L35–L37](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L35-L37)).
+This gives a map $f$ with $\sigma(\alpha'_{f(i)})=\beta_i$ and $\sigma(\Delta)^{-1}\sigma(P'_{f(i)})=Q_i$ ([L38](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L38)).
+Set $\alpha_i=\alpha'_{f(i)}$ and $P_i=\Delta^{-1}P'_{f(i)}$.
+Then $\sigma(\alpha_i)=\beta_i$ and $\sigma(P_i)=Q_i$ ([L55–L62](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L55-L62)), and $\alpha_i\ne0$ because $\beta_i\ne0$ ([L63–L65](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L63-L65)).
+
+**Heights.** An algebraic integer of $K$ whose image under every embedding has absolute value at most $B$ has height at most $\log(B+1)\le B$ ([L39–L49](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L39-L49)).
+The height of a product is at most the sum of the two heights, and an inverse has the same height ([L50–L53](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L50-L53)).
+So each $\alpha_i$ has height at most $B\le2B$ ([L66–L68](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L66-L68)).
+Each coefficient of $P_i$ has height at most $2B$, one $B$ for $\Delta^{-1}$ and one for the coefficient of $P'_{f(i)}$ ([L69–L78](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L69-L78)).
+
+**Counts and degrees.** The canonical statement gives $\sum_i(\deg Q_i+1)\le k$ ([L34](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L34)).
+So $s\le k$ ([L79–L83](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L79-L83)) and $\deg Q_i\le k$ for each $i$ ([L84–L88](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L84-L88)).
+Because $\sigma$ is injective, $\deg P_i=\deg Q_i$, so every $\deg P_i$ is at most $k$ ([L89–L93](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L89-L93)).
+
+**The torus form.** [`exists_torus_form_of_expPoly`](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L304-L325) (stated at `P.M34456 298–319`) is applied to $K,\sigma,\tau$, the bases $\alpha_i$, the polynomials $P_i$ and the height bound $2B$ ([L94–L96](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L94-L96)).
+It gives a period $p>0$ and exponent vectors $e_1,\dots,e_{2s}\in\mathbb Z^s$.
+For each $r'$ and each $\varepsilon$ it gives polynomials $c_1,\dots,c_{2s}\in K[X]$, which depend on $(r',\varepsilon)$.
+The unit torus is the set of $z\in\mathbb C^s$ with $|z_j|=1$ for every $j$.
+For a real $x$ and a point $z$ of the unit torus write
+
+$$
+\Lambda_{r',\varepsilon}(x,z)=\sum_{i=1}^{2s}\sigma(c_i)(x)\prod_{j=1}^{s}z_j^{e_{ij}}.
+$$
+
+Let $d=[K:\mathbb Q]$ and $t_d=\mathrm{torsionBound2}(d)$, and set ([L97–L99](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L97-L99))
+
+$$
+D_0=\mathrm{factorialPowBound}\bigl(s,\ \mathrm{boxSizeBound}(s,d,4B\,t_d)\bigr),\qquad h_c=4B+4B\,t_d+2.
+$$
+
+Besides $p>0$, the proof uses six of the properties that the theorem lists.
+
+* Each entry $e_{ij}$ has absolute value at most $D_0$.
+* For $r'<p$ and $\varepsilon<2$, each coefficient of each $c_i$ has height at most $h_c$.
+* Each $c_i$ has degree at most $\max_i\deg P_i$, which is at most $k$.
+* $\Lambda_{r',\varepsilon}(x,z)$ has imaginary part $0$ for every real $x$ and every $z$ on the unit torus.
+* If $\Re\Lambda_{r',\varepsilon}(x,z)\ge0$ for every $z$ on the unit torus, then $D(x,2(pq+r')+\varepsilon)\ge0$ for every $q$.
+* If the class is stable, then for all large real $x$, $\Re\Lambda_{r',\varepsilon}(x,z)\ge0$ for every $z$ on the unit torus.
+
+**No sign change beyond the elimination bound.** Set $X_0=\mathrm{eliminationRootBound}(d,s,2s,D_0,k,h_c)$, with [`eliminationRootBound`](../Edition/P/Roth/T/TorusEliminationNonvanishing.lean#L24-L25) ([L100](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L100)).
+[`torusElimination_eval_ne_zero`](../Edition/P/Roth/T/TorusEliminationNonvanishing.lean#L27-L32) (stated at `P.M42140 21–26`) is about [`torusEliminationPolynomial`](../Edition/P/Roth/T/TorusMinimumEliminationPolynomial.lean#L170-L172), a polynomial in one variable over $K$ built from $D_0$, the $c_i$ and the $e_i$.
+From the first three properties it gives that the image of this polynomial under $\sigma$ is nonzero at every real $x>X_0$.
+[`torus_nonneg_of_eliminant_ne_zero`](../Edition/P/Roth/T/TorusMinimumEliminationPolynomial.lean#L198-L207) (stated at `P.M15772 193–202`) takes the first and fourth properties, that fact and the conclusion of the sixth.
+It gives $\Re\Lambda_{r',\varepsilon}(x,z)\ge0$ for every $r'<p$, every $\varepsilon<2$, every real $x>X_0$ and every $z$ on the unit torus ([L101–L106](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L101-L106)).
+The assumption that the class is stable is used only here, to get the conclusion of the sixth property ([L106](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L106)).
+
+**The cutoff exceeds the elimination bound.** $U(k,b)$ is the maximum over $n\le k$ and $d'\le k!$ of the same expression as $X_0$, with $n$ in place of $s$, $d'$ in place of $d$ and $b$ in place of $B$.
+Since $s\le k$ and $d\le k!$, this gives $X_0\le U(k,B)$ ([L108–L117](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L108-L117)).
+So $m\ge U(k,B)+1$ gives $X_0<m$ ([L118–L119](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L118-L119)).
+
+**From the torus to the sequence.** Write $m=2(pq+r')+\varepsilon$ with $\varepsilon=m\bmod2$, $r'=\lfloor m/2\rfloor\bmod p$ and $q=\lfloor\lfloor m/2\rfloor/p\rfloor$ ([L121–L122](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L121-L122)).
+Then $r'<p$ and $\varepsilon<2$, so the previous two steps and the fifth property with $x=m$ give $D(m,m)\ge0$ ([L123–L125](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L123-L125)).
+Since $m\ge N(k,H)$ and $s>0$, the sign threshold gives $u_{Lm+r}\,D(m,m)>0$ ([L126–L127](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L126-L127)).
+A negative $u_{Lm+r}$ would make this product at most $0$, so $u_{Lm+r}\ge0$ ([L128–L132](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L128-L132)).
+
+**The final theorem.** `stable_threshold_effective` proves [`StableThresholdEffective`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L62), which says that a computable function with this property exists.
+It gets `ClassFormCanonical` from [`transfer_class_form_bounds`](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L81), a computable $B$ from [`algebraic_data_bound_effective`](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L285-L286) and a computable $N$ from [`sign_threshold_effective`](../Edition/P/Roth/E/EffectiveSignThreshold.lean#L115-L116) ([L135–L137](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L135-L137)).
+The cutoff is then computable by [`computable_effective_cutoff_bound`](../Edition/P/Roth/E/EffectiveCutoffComputability.lean#L205-L208) ([L138–L139](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L138-L139)).
+
 ## Removing the class promise
 
 For $k\le5$, the dominant count is at most the full count, hence at most five. `P.M44675 55–66` applies the tame procedures directly.
