@@ -1810,6 +1810,300 @@ The final equality is over $F$, with the original embedding and the original deg
 
 See [reduction_main](../Edition/P/AdditionalResults/L/LowerComparisonBaseChange.lean#L324-L343).
 
+#### The rational-extension compatibility inputs
+
+The ordinary base-change assembly uses two compatibility lemmas proved in the rational-extension development.
+They are [P.M95360, 64–79, v387518 and v042171](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M95360.lean#L64-L79).
+The derivative comparison starts with a transcendence basis $z$ of $K/k$ and dual frames $D,D'$ on $z$ and its image under $j$.
+Restrict the target derivations to the base $k$.
+The two maps $D'_i\circ j$ and $j\circ D_i$ then satisfy the same derivation rule relative to $j$.
+They agree on the base constants and on every coordinate of $z$ by duality.
+The extension-uniqueness lemma v113546 in characteristic zero identifies their values on the algebraic extension of the rational-function field.
+Thus for every $x\in K$,
+$
+D'_i(j(x))=j(D_i(x)).
+$
+The conclusion concerns the dual frames, not arbitrary derivations.
+
+For the basis comparison assume $L=F(j(K))$ and $\operatorname{trdeg}_F L=\operatorname{trdeg}_k K$.
+The embedding maps $k(z)$ into $F(j(z))$.
+Every element of $j(K)$ is algebraic over the latter field, by transport of algebraicity from $K/k(z)$.
+The relative algebraic closure of $F(j(z))$ in $L$ is a subfield containing $F$ and $j(K)$.
+Field generation therefore implies that $L$ is algebraic over $F(j(z))$.
+Since the finite index set of $z$ has cardinality equal to the transcendence degree of $L/F$, the finite-tuple transcendence-basis criterion shows that $j\circ z$ is a transcendence basis.
+This establishes the basis part of chart compatibility with precisely the field-generation and transcendence-degree hypotheses used above.
+
+In [P.M27438, 6–10, w790521](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27438.lean#L6-L10), the source constructs the compatibility hypothesis w825489 from these two results and applies v044035.
+The remaining inputs are the frame theorem, adapted discrete valuation theorem, coordinate-bound dichotomy, étale derivation theorem, monogenicity theorem, base-change theorem and bounded-span theorem.
+The result is the ordinary scalar-extension statement w992987.
+No height or conductor comparison is substituted for the ordinary equality.
+See [composeLeft and vertexProduct](../Edition/P/AdditionalResults/P/PureTranscendentalGeneralTypeDescent.lean#L69-L84)
+and [lower_comparison_of_hypotheses](../Edition/P/AdditionalResults/L/LowerComparisonAssembly.lean#L12-L16).
+
+#### Prime-denominator valuation rings
+
+The same rational-extension development supplies a separate descent of general type.
+Its first input [P.M95360, 8–18, w630540](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M95360.lean#L8-L18) recognizes a discrete valuation ring by a uniformizer.
+Suppose a nonzero nonunit $\pi$ in a valuation ring has the property that every nonzero element has value $v(\pi)^n$ for some natural number $n$.
+Equality of values makes the element associated to $\pi^n$.
+In particular every nonzero nonunit is divisible by $\pi$, since exponent zero would make it a unit.
+If $\pi=bc$ with both factors nonunits, both are nonzero and divisible by $\pi$.
+It follows that $\pi^2$ divides $\pi$.
+Cancellation of the nonzero $\pi$ would make $\pi$ a divisor of one, a contradiction.
+Thus $\pi$ is irreducible.
+The criterion expressing every nonzero element as a unit times a power of this irreducible gives the discrete valuation ring instance.
+
+For [P.M95360, 22–48, v040221 and v162668](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M95360.lean#L22-L48), let $B$ be a unique factorization domain embedded by $f$ into a field $L$, with every element of $L$ expressible as a quotient of two images.
+The fraction-field criterion gives a reduced fraction $f(a)/f(b)$ with $b\ne0$ and relatively prime $a,b$.
+For a prime element $\pi\in B$, the prime-valuation construction w609828 gives a valuation subring $O$ containing $f(B)$.
+It makes $v(f(\pi))<1$ and $v(f(c))=1$ whenever $\pi$ does not divide $c$.
+If $f(a)/f(b)\in O$ and $\pi$ divides the nonzero denominator $b$, write $b=\pi b_1$.
+If $\pi$ did not divide $a$, then
+$
+1=v(f(a))=v(f(a)/f(b))\,v(f(\pi))\,v(f(b_1))<1.
+$
+Consequently $\pi$ divides $a$ as well.
+A reduced fraction for an element of $O$ cannot have a denominator divisible by $\pi$.
+For a nonzero reduced fraction, extract the full prime power $\pi^n$ from its numerator using unique factorization.
+The remaining numerator and the denominator have value one.
+The fraction thus has value $v(f(\pi))^n$.
+Apply w630540 with uniformizer $f(\pi)$ to obtain discreteness of $O$.
+
+The same description proves derivation preservation.
+Assume a derivation $\delta$ takes the image of every element of $B$ into $O$.
+For an element of $O$, choose its reduced fraction with denominator not divisible by $\pi$.
+The image of that denominator is a unit of $O$.
+By the quotient formula, the derivative of the fraction is integral, since the numerator, denominator and their derivatives are integral.
+This proves preservation of the entire valuation ring under the stated hypothesis on the embedded domain.
+
+See [the uniformizer and reduced-fraction lemmas](../Edition/P/AdditionalResults/P/PureTranscendentalGeneralTypeDescent.lean#L13-L53).
+
+#### Polynomial evaluation after a purely transcendental extension
+
+In [P.M95360, 50–62, v072991, ev, w164983](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M95360.lean#L50-L62), finite generation of a field extension is used to choose a finite transcendence basis from a finite generating set.
+Fix a family $s$ in $F$ and consider the homomorphism
+$
+\operatorname{ev}:K[X_s]\longrightarrow L
+$
+which maps coefficients by $j$ and evaluates the variables at the images of the coordinates of $s$.
+For a polynomial over $k$ mapped to $K[X_s]$, evaluation agrees with first evaluating in $F$ and then mapping to $L$.
+The source establishes the agreement by polynomial induction on constants, addition and multiplication by a variable.
+This identity is used below even before injectivity of evaluation has been proved.
+
+The fraction representation [P.M95360, 84–99, w220534 and w348245](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M95360.lean#L84-L99) assumes $F=k(s)$.
+Let $A$ be a commutative ring with maps $\kappa:k\to A$ and $\varphi:A\to K$ whose composite is the base embedding.
+Every element of $F$ is a fraction of evaluations of polynomials over $k$.
+Map those polynomials to $A[X_s]$ and then to $K[X_s]$.
+The evaluation identity just established gives the original element of $F$ inside $L$.
+If the polynomial chosen for the denominator is zero, its quotient is zero under the source convention.
+Replace it by the representation $0/1$ to make the polynomial denominator nonzero.
+At this point the assertion is about a nonzero polynomial denominator; injectivity of evaluation is established separately.
+
+Suppose additionally that all elements of $K$ are fractions of images under $\varphi$.
+The field closure of the range of the polynomial evaluation map from $A[X_s]$ contains the image of $F$ by the preceding representation.
+It contains $j(K)$ by the fraction representation for $K$, using constant polynomials.
+The field-generation hypothesis on $L$ makes this field closure all of $L$.
+The range of the evaluation map is already a subring, so elements of its field closure are fractions of elements of the range.
+Unpacking these two elements gives the desired expression of every element of $L$ as a quotient of evaluations of polynomials over $A$.
+
+Now impose the unique-factorization and injectivity hypotheses of [P.M95360, 101–111, v537254](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M95360.lean#L101-L111).
+Let $\pi$ be a prime of $A[X_s]$ which divides no image of a nonzero polynomial from $k[X_s]$.
+The map from $A[X_s]$ to $L$ is injective by injectivity of the coefficient map and of evaluation on $K[X_s]$.
+Use v162668 and the fraction representation to construct the corresponding discrete valuation subring $O$ of $L$.
+It contains the images of $A$ by considering constant polynomials with denominator one.
+It contains $F$ because each coefficient-field fraction has a denominator from $k[X_s]$ not divisible by $\pi$.
+If a derivation over $F$ is integral on the image of $A$, it is integral on the entire polynomial image.
+Indeed its value on a constant is integral by hypothesis, its value on a variable is zero because the variable evaluates into $F$, and addition and multiplication by a variable preserve the conclusion.
+The derivation-preservation result of v162668 then gives preservation of $O$.
+
+For [P.M95360, 113–124, inj](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M95360.lean#L113-L124), assume that $s$ is algebraically independent over $k$, generates $F$ as a field, and that
+$
+\operatorname{trdeg}_F L=\operatorname{trdeg}_k K<\aleph_0.
+$
+Give $L$ the $K$-algebra structure coming from $j$.
+The fraction representation with the identity coefficient map shows that $L$ is algebraic over the field generated by the images of $s$ over $K$.
+The two transcendence-degree tower identities are
+$
+\operatorname{trdeg}_k L
+=\operatorname{trdeg}_k K+\operatorname{trdeg}_K L
+=\operatorname{trdeg}_k F+\operatorname{trdeg}_F L.
+$
+The common finite summand can be cancelled.
+Since $s$ is a transcendence basis of $F/k$, the resulting cardinal equality gives the appropriate transcendence degree for the image tuple over $K$.
+The finite-basis criterion therefore proves its algebraic independence over $K$.
+The evaluation homomorphism on $K[X_s]$ is injective.
+This explains why finite transcendence degree and the equality of transcendence degrees are needed in this argument.
+
+See [the evaluation and fraction representation](../Edition/P/AdditionalResults/P/PureTranscendentalGeneralTypeDescent.lean#L55-L67)
+and [the prime valuation and injectivity construction](../Edition/P/AdditionalResults/P/PureTranscendentalGeneralTypeDescent.lean#L89-L129).
+
+#### Clearing a denominator by a polynomial over the base
+
+The denominator-clearing lemma [P.M95360, 126–144, clear](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M95360.lean#L126-L144) concerns a nonzero $g\in L$.
+Its hypothesis is integrality at every discrete valuation ring containing $F$ and $j(K)$ for which the given derivation-preservation condition holds.
+Use injective polynomial evaluation and the fraction representation to write
+$
+g=\frac{\operatorname{ev}(a)}{\operatorname{ev}(b)},
+\qquad b\ne0,\qquad \gcd(a,b)=1
+$
+in the sense of relative primality in the unique factorization domain $K[X_s]$.
+The source proves by unique-factorization induction that every divisor $d$ of $b$ divides the image of a nonzero polynomial over $k$.
+The zero case is excluded by $b\ne0$.
+A unit divisor divides the image of the constant polynomial one.
+For the induction step write the divisor as a prime times a smaller factor.
+The smaller factor divides $b$, so the induction hypothesis gives a suitable nonzero base polynomial for it.
+Suppose the prime factor divides no image of a nonzero base polynomial.
+The preceding prime-valuation lemma then constructs a discrete valuation ring over $F$ which contains $j(K)$ and satisfies the derivation condition.
+The assumption on $g$ makes its reduced fraction integral there.
+Since the prime divides $b$, it must divide $a$ by the prime-denominator argument.
+This contradicts relative primality.
+Thus the prime divides a mapped nonzero base polynomial as well.
+Multiplying the two base polynomials establishes the induction step, including repeated prime factors.
+Their product remains nonzero since the polynomial ring over $k$ is a domain.
+
+Take $d=b$ in this result.
+There is a nonzero polynomial $c$ over $k$ whose image equals $bq$ for some polynomial $q$ over $K$.
+Set $P=qa$.
+The polynomial $q$ is nonzero because the image of $c$ is nonzero.
+The numerator $a$ is nonzero because $g\ne0$.
+Hence $P\ne0$.
+Evaluating the factorization and using the base evaluation identity yields
+$
+\operatorname{ev}(P)=c(s)g.
+$
+The scalar $c(s)$ lies in $F$.
+The argument does not clear the denominator by an arbitrary scalar of $L$: it produces a polynomial numerator over the source field and a scalar in the coefficient field.
+
+See [clear](../Edition/P/AdditionalResults/P/PureTranscendentalGeneralTypeDescent.lean#L131-L149).
+
+#### Coefficientwise descent at an extended discrete valuation
+
+For [P.M95360, 146–172, w290733](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M95360.lean#L146-L172), fix a discrete valuation ring $O_0$ of $K$ over $k$ and a uniformizer $\pi$.
+Use $A=O_0$ in the prime-valuation construction.
+Its fraction field is $K$ and its embedding in $K$ is injective.
+The constant polynomial with coefficient $\pi$ is prime in $O_0[X_s]$.
+It cannot divide the image of a nonzero polynomial over $k$: choose one nonzero coefficient of that polynomial.
+The coefficient is a unit of $O_0$ because the base field is contained in $O_0$.
+Divisibility by the constant polynomial would force $\pi$ to divide this unit.
+The previous lemma thus constructs a discrete valuation ring $U$ of $L$ over $F$ containing $j(O_0)$.
+It also proves preservation of $U$ by a derivation over $F$ whenever the derivation is integral on $j(O_0)$.
+
+The additional assertion is that if $\operatorname{ev}(P)$ is integral at $U$, every coefficient of $P$ is integral at $O_0$.
+Suppose a coefficient is not integral.
+Choose an index $\beta$ in the finite support with maximal value at $O_0$.
+Then $v_0(P_\beta)>1$ and $P_\beta\ne0$.
+Set $b=P_\beta^{-1}$, a nonzero nonunit in $O_0$.
+Every coefficient of $bP$ belongs to $O_0$ by the maximal choice of $\beta$.
+Thus $bP$ is the image of a polynomial $Q$ over $O_0$ and $Q_\beta=1$.
+We can express $\operatorname{ev}(P)$ as the evaluation of $Q$ divided by the evaluation of the constant polynomial $b$.
+The uniformizer divides $b$ because $b$ is a nonunit.
+Integrality at $U$ and the prime-denominator property imply that the constant prime polynomial with coefficient $\pi$ divides $Q$.
+In particular $\pi$ divides $Q_\beta=1$.
+This is impossible.
+Hence all coefficients of $P$ belong to $O_0$.
+The source needs this direction of coefficientwise comparison; it does not identify the value groups of the two valuation rings.
+
+See [exists_dvr_extension_preserving_derivations](../Edition/P/AdditionalResults/P/PureTranscendentalGeneralTypeDescent.lean#L151-L177).
+
+#### Descent of general type through the rational extension
+
+The final rational-extension result is [P.M95360, 175–225, w420115](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M95360.lean#L175-L225).
+Here the extension $F/k$ is purely transcendental, $L$ is generated by $F$ and $j(K)$, and the transcendence degrees of $L/F$ and $K/k$ agree.
+The source field is finitely generated over the characteristic-zero base.
+Choose a finite transcendence basis $z$ using v072991.
+The injectivity lemma applies to evaluation in the transcendental coefficient-field variables.
+For each transcendence basis $u$ of $K/k$, use the basis comparison to obtain its image basis over $F$.
+The frame theorem supplies dual derivations on both bases, and the derivative comparison makes them compatible with $j$.
+In particular fix the resulting frames $D,D'$ on $z,j\circ z$.
+
+Assume general type of $L/F$.
+The general-type height theorem w641148 gives a positive degree $m$ and a nonzero $g\in L$ satisfying the target height condition.
+Write $H_{jz}(U)=\max(1,\max_i v_U(j(z_i)))$.
+For each discrete valuation ring $U$ over $F$, the condition gives an integral tuple $w$ with
+$
+H_{jz}(U)v_U(g)\le v_U(J_{D'}(w))^m.
+$
+To apply the denominator-clearing lemma, first consider a valuation $U$ containing all of $j(K)$ and satisfying its derivation-preservation hypothesis.
+For every source element $x$,
+$
+D'_i(j(x))=j(D_i(x))\in U.
+$
+The preservation hypothesis therefore gives $D'_i(U)\subseteq U$.
+The determinant of the integral tuple $w$ is integral by the permutation expansion.
+Since $H_{jz}(U)\ge1$, the height inequality implies $g\in U$.
+This verifies the integrality hypothesis of clear for every valuation in its quantified class.
+
+Use clear to obtain a scalar $a\in F$ and a nonzero polynomial $P$ over $K$ satisfying $\operatorname{ev}(P)=ag$.
+Choose a coefficient $p=P_\alpha\ne0$ of this polynomial.
+The source will prove the original height condition for $p$ with the same positive degree $m$.
+Fix an arbitrary discrete valuation subring $O_0$ of $K$ over $k$.
+The coordinate-bound dichotomy gives the two cases used in the earlier ordinary descent, now with the height factor retained.
+
+In the unbounded-Jacobian case choose a field-element value equal to
+$
+\max(1,H_z(O_0)v_0(p)).
+$
+The dichotomy gives an integral tuple $u$ whose Jacobian value is at least this quantity.
+Because $m>0$, raising the Jacobian value to the $m$-th power preserves the lower bound.
+Thus $H_z(O_0)v_0(p)\le v_0(J_D(u))^m$.
+
+In the adapted-basis case let $u$ be the adapted tuple at $O_0$.
+Use w290733 to extend $O_0$ to a discrete valuation ring $U$ over $F$, with coefficientwise reflection of integrality and the derivation-preservation property.
+Choose dual frames $E,E'$ on $u,j\circ u$ with the compatibility identity.
+The adapted-basis derivation theorem w107538, applied after restriction to integer scalars, shows that $E_i$ preserves $O_0$.
+The input integrality on the base and the basis is supplied by the zero derivative of constants and the delta identities.
+Therefore
+$
+E'_i(j(x))=j(E_i(x))\in U\qquad(x\in O_0).
+$
+The preservation property of the extended valuation makes every $E'_i$ preserve $U$.
+For the integral tuple $w$ given by the target height condition, this implies $v_U(J_{E'}(w))\le1$.
+The frame identity gives
+$
+J_{D'}(w)=J_{D'}(j\circ u)J_{E'}(w)
+          =j(J_D(u))J_{E'}(w).
+$
+Consequently
+$
+H_{jz}(U)v_U(g)\le v_U(j(J_D(u)))^m.
+$
+The determinant $J_D(u)$ is nonzero because $u$ is a transcendence basis.
+
+Now let $x\in K$ satisfy $v_U(j(x))\le H_{jz}(U)$.
+Consider the polynomial
+$
+Q=\frac{x}{J_D(u)^m}P
+$
+over $K$ in the transcendental coefficient-field variables.
+Its evaluation is $j(x/J_D(u)^m)\,ag$.
+Since $a$ lies in the base field $F$ of the extended valuation, its image is integral.
+The last displayed height inequality implies that the evaluation of $Q$ has value at most one at $U$.
+By coefficientwise descent, every coefficient of $Q$ is in $O_0$.
+In particular the coefficient at $\alpha$ satisfies
+$
+\frac{xp}{J_D(u)^m}\in O_0.
+$
+Equivalently $v_0(x)v_0(p)\le v_0(J_D(u))^m$.
+This argument applies to $x=1$ and separately to every original basis coordinate $x=z_i$, since each of their image values is at most $H_{jz}(U)$.
+Taking their maximum gives
+$
+H_z(O_0)v_0(p)\le v_0(J_D(u))^m.
+$
+The adapted tuple is integral at $O_0$ by the adapted discrete valuation theorem.
+Hence it witnesses the required height condition at this arbitrary valuation as well.
+
+In both cases the fixed nonzero coefficient $p$ supplies the height condition at degree $m>0$.
+Only the integral tuple witnessing the valuation inequality varies with $O_0$.
+The reverse implication of the general-type height theorem w641148 proves general type of $K/k$.
+Thus the rational-extension descent is obtained without assuming relative algebraic closedness beyond the hypotheses actually used in this separate argument.
+The general-type descent and ordinary scalar-extension equality have different conclusions; the shared compatibility lemmas are the reason they meet in this part of the assembly.
+
+See [general_type_pure_transcendental_descent](../Edition/P/AdditionalResults/P/PureTranscendentalGeneralTypeDescent.lean#L180-L230).
+The latter theorem is invoked in [P.M30292, 80, w924059](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M30292.lean#L80).
+The ordinary filtration and scalar-extension results, by contrast, occur together in [P.M40064, 45–46](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M40064.lean#L45-L46).
+Their roles in the subsequent argument are finite generation and multiplication of ordinary sections, independence of the derivative frame up to a nonzero scalar, and identification of the ordinary section space after scalar extension.
+The weighted conductor statement used elsewhere is still a separate input.
+
 ### Galois descent of regular sections and the automorphism bound
 
 The final automorphism estimate is a different application of the controlled-ratio theorem from ordinary ratio generation.
