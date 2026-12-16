@@ -199,7 +199,7 @@ regular-fraction input. The bigness input is `big_by_reduction`, fed by
 `trace_is_bounded_polynomial`, together with that atlas, the dual-basis data, and
 `valuative_center_exists`. The dual-basis input itself is `absolute_value_and_basis_data.dual`. The rank
 and canonical-form inputs are `rank_differentials_eq_dim` and `det_pairing_exists`. In that order, the first five
-arguments of [`effective_statement_of_bounds`](Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L263-L270) fill the atlas, bigness, dual-basis, rank and form hypotheses of [`setup_exists`](Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L83-L84)
+arguments of [`effective_statement_of_bounds`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L263-L270) fill the atlas, bigness, dual-basis, rank and form hypotheses of [`setup_exists`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L83-L84)
 (`P.M11458 77–78`).
 
 **Bounded polynomials form a finite box.** By definition
