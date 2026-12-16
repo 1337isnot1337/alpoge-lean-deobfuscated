@@ -179,6 +179,269 @@ Finally `P.M87023 9–33` proves $Y\le(15\delta d)^{10}$ and reserves powers for
 
 The final step in `Statements.EffectiveMordellDefinitions 25–45` translates the smooth curve structures and applies the geometric-to-divisor implication to the hypothesis of `JointStatement`. The bound stays unchanged.
 
+## Unpacking the final assembly: nine free identifications, then two theorems
+
+The bridge to the public statement preserves the definitions. [`definitions_eq`](../Edition/Statements/EffectiveMordellDefinitions.lean#L18-L28)
+is a nine-fold conjunction proved by nine `rfl`s: `absoluteLogHeight = ht`,
+`AlgebraicNumbers = AlgNumbers`, `Place = FunctionFieldPlace`, `Genus = Genus2`,
+`HasLargeHeight = IrreducibleWithGenusAtLeastTwo`, `Plane = GenusTwoOrMoreCoordinateBound`, and
+`formsOn = formsOn2`, `constants = constants2`, `localRing = localRing2`. No height, place, or
+genus changes meaning in transit. Only the structure carrying a smooth curve is renamed, by
+[`toProofSmoothCurve`/`toStatementSmoothCurve`](../Edition/Statements/EffectiveMordellDefinitions.lean#L30-L39),
+which rebuild `SmoothCurve` from the same `X`, `hom`, `smooth`, `proper`, `integral` fields with
+`genus2 = genus` (`inverse`); [`model`](../Edition/Statements/EffectiveMordellDefinitions.lean#L42-L47)
+then republishes the same `x, y` and the same four clauses under the renamed structure.
+
+The two substantive inputs meet in [`target_matches`](../Edition/Statements/EffectiveMordellProved.lean#L20-L30):
+`Statement` (= `Plane ∧ PlaneGenus`, [`Statements/EffectiveMordell`](../Edition/Statements/EffectiveMordell.lean#L106-L107))
+is identified by `and_congr` with the conjunction of the *types* of
+`EffectiveMordell2.plane_curve_coordinate_height_bound` and `SmoothCurveData.plane_genus_comparison`.
+The fully qualified names select these theorems unambiguously. The expression
+`type_of%` extracts each theorem's statement.
+`published_result` supplies those two theorems, and `row` derives `JointStatement` in one step:
+`((h.2 _).2 hG)` sends the geometric hypothesis backwards through `PlaneGenus` to
+`HasLargeHeight`, and `h.1` applies the plane bound
+([`row`](../Edition/Statements/EffectiveMordellDefinitions.lean#L49-L50)). The genus half is
+discharged in one line in [`ShafarevichFinalCorollaries`](../Edition/P/Curves/S/ShafarevichFinalCorollaries.lean#L12-L16):
+`plane_genus_comparison := plane_genus_of_curve_comparison effective_height_results`.
+
+## From the plane equation to a one-variable function field
+
+[`function_field_of_plane_equation`](../Edition/P/Curves/P/PlaneGenusViaSmoothModels.lean#L22-L38)
+proves $\Omega$ is one-variable from the data clauses alone, by contradiction. If $y$ were not
+algebraic over $k⟮x⟯$, algebraic independence of $[x]$ (from transcendence of $x$) would promote
+via `option_iff_transcendental` to independence of $[x,y]$; then `algebraicIndependent_iff`
+applied to $G$ and $G(x,y)=0$ gives $G=0$, contradicting `ne : G ≠ 0` (supplied upstream from
+irreducibility). Finiteness is
+`adjoin.finiteDimensional` from integrality, and $k⟮x⟯⟮y⟯ = \top$ (by
+`adjoin_simple_adjoin_simple`, transported along `restrictScalars`) identifies $\Omega$ with
+$k⟮x⟯(y)$. The algebraically-closed-constants clause of
+[`IsFunctionField2`](../Edition/P/Curves/C/CurveFunctionFieldDictionary.lean#L18-L25) is proved
+inline: the minimal polynomial of an algebraic $a$ has degree one over the algebraically closed
+$k$, so `minpoly.mem_range_of_degree_eq_one` puts $a$ in the range of the algebra map
+([lines 43–45](../Edition/P/Curves/P/PlaneGenusViaSmoothModels.lean#L43-L45)).
+
+## The two-chart model: what is constructed, and what is bundled as an input
+
+[`Auxiliary3`](../Edition/P/Curves/I/IntegralClosureModelsAndCurveGeometry.lean#L15-L26) is the
+glued scheme made explicit: $X$ over $\operatorname{Spec}R$, open immersions $a,b$ from the spectra
+of the integral closures of $R[\varphi]$ and $R[\varphi^{-1}]$ covering $X$ (`cover`), compatible
+with the structure maps, with the spectrum of the join identified as their pullback over $X$ (`meet`).
+[`IntegralClosureOverlap`](../Edition/P/Curves/I/IntegralClosureModelsAndCurveGeometry.lean#L73-L76)
+says that for $\varphi\ne0$ the join is detected by clearing denominators — $f$ is in the join iff $\varphi^n f$ is in
+the $\varphi$-chart for some $n$ — and the two maps from the spectrum of the join to the charts are open immersions.
+
+The division of labour matters. [`ExistsPresentation`](../Edition/P/Curves/I/IntegralClosureModelsAndCurveGeometry.lean#L78-L84)
+(nonemptiness of `Auxiliary3` for $\varphi\ne0$), separatedness, and
+`ModelPropernessAndSmoothness` (proper under finiteness of the closures, smooth under smoothness
+of the chart rings) are propositions defined here. In the assembly, separatedness is
+an input. The presentation and model properties follow by applying
+[`PresentationImplication` and `ModelPropertiesOfAuxiliaryBounds`](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L73-L74)
+to the overlap and separatedness data.
+The output [`SmoothCurveOfIntegralClosureModel`](../Edition/P/Curves/I/IntegralClosureModelsAndCurveGeometry.lean#L92-L94)
+requires a perfect base $F$, `IsFunctionField2 F K`, a transcendental $\varphi$ and a
+glued model over $F$. It produces a smooth proper geometrically
+integral $C$ with $C.X \cong G.X$ over the base, $C.{\rm field}\simeq K$, and an affine pair cover.
+[`ReductionOfHeightAndModelInputs`](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L81-L86)
+chains `ExistsPresentation → SmoothCurveOfIntegralClosureModel → CurveFromFunctionField`, and the
+bundled fields [`ExplicitBoundsAndTwoVarietyInputs`](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L177-L194)
+export what is used later: `curveFieldComparison` (function field, regular differentials =
+valuation-ring definition, Riemann–Roch genus formula, points $\simeq$ rational valuation rings),
+`reduction_input`, `transport` (`AlgEquivInvariance`), and `standard`
+(`IntegralClosureChartProperties`). The assembly's final tuple is built field by field from these
+([lines 281–287](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L281-L287)). So
+`T.reduction_input` in the comparison proof is a packaged hypothesis proved upstream, not a step
+performed there.
+
+The chart package [`IntegralClosureChartProperties`](../Edition/P/Curves/F/FunctionFieldValuationsAndGenusCriteria.lean#L72-L76)
+applies to a perfect base field and transcendental $\varphi$. The two closures form a
+covering affine pair. A valuation ring $W$ over $k$ contains the whole $\varphi$-chart
+ring iff $\varphi\in W$. The join is the denominator-clearing union.
+Membership in `polePowerSpace` $k\,\varphi\, m$ requires, for every such $W$, exactly the bound
+$W.{\rm valuation}\,f \le \max(1, W.{\rm valuation}\,\varphi)^m$; and the quotient of the
+$\varphi$-chart by multiplication by $\varphi$ has dimension $[K:k(\varphi)]$. The fourth clause
+is the bridge in the genus comparison; the fifth gives the pole divisor its degree.
+
+## The genus comparison: a quantifier, a uniqueness lemma, and one large $m$
+
+[`HasRiemannRochGenus`](../Edition/P/GeometricBounds/F/FunctionFieldDifferentialBounds.lean#L19-L24)
+requires some $\varphi\notin k$ and, for every such $\varphi$, transcendence over $k$,
+finiteness of $K/k(\varphi)$ and the eventual equality
+$\dim_k V_m(\varphi) + g = m\,[K:k(\varphi)] + 1$, where
+[`polePowerSpace`](../Edition/P/GeometricBounds/F/FunctionFieldDifferentialBounds.lean#L19-L20)
+is the span of the $f$ integral over $k[\varphi]$ with $f/\varphi^m$ integral over
+$k[\varphi^{-1}]$. The divisor-side genus is the chosen witness of
+[`Genus2`](../Edition/P/AdditionalResults/F/FunctionFieldPlacesDivisorsAndMorphisms.lean#L57-L66),
+packaged as `genus2` (or $0$ if none exists). Uniqueness needs no Riemann–Roch:
+[`Genus2.eq`](../Edition/P/AdditionalResults/F/FunctionFieldGenusAndDivisorSpaces.lean#L163-L169)
+tests both thresholds at the single divisor $P\cdot\max(N,N')$ for one place $P$ and subtracts.
+
+[`genus_eq_of_has_genus`](../Edition/P/Curves/S/ShafarevichReductionToGeometricData.lean#L20-L52)
+identifies the genera using only one $\varphi$ and one large $m$, despite the universal
+quantifier: (1) take $\varphi$ from the existential clause, intersect the eventual formula with
+$m \ge N$ (`eventually_ge_atTop`), and extract one $m$
+([lines 23–28](../Edition/P/Curves/S/ShafarevichReductionToGeometricData.lean#L23-L28));
+(2) writing $D=(\operatorname{div}\varphi)^-$ for the pole divisor,
+`degree_pole_divisor_eq_finrank` gives $\deg(mD) = mr$,
+above the divisor threshold since $r > 0$; (3) the key equivalence
+([lines 29–39](../Edition/P/Curves/S/ShafarevichReductionToGeometricData.lean#L29-L39)) rewrites
+$P.{\rm valuation}\,f \le \max(1, P.{\rm valuation}\,\varphi)^m$ as
+$P.1\,f \le \exp\big((mD)(P)\big)$. The exponent is $m\max(0,-\operatorname{ord}_P\varphi)$.
+At a regular place the bound is $\exp(0)=1$. At a pole it is $(P.1\,\varphi)^m$.
+The chart clause and `mem_riemann_roch_iff_valuation_le` therefore give
+$V_m=\mathcal L(mD)$ ([lines 40–48](../Edition/P/Curves/S/ShafarevichReductionToGeometricData.lean#L40-L48)),
+the trivial valuation $W=\top$ being discharged separately; (4) both formulas have right side
+$mr+1$ at this divisor, so `omega` concludes ([lines 49–52](../Edition/P/Curves/S/ShafarevichReductionToGeometricData.lean#L49-L52)).
+Finally [`plane_model_genus_iff`](../Edition/P/Curves/P/PlaneGenusViaSmoothModels.lean#L16-L20)
+is the `span_eq` rewrite: the valuation-bound set is already the submodule `combinedStageValue`,
+so the public span and internal submodule have equal finrank for every $D$. And
+[`function_field_of_has_genus`](../Edition/P/Curves/S/ShafarevichReductionToGeometricData.lean#L17-L18)
+turns a Riemann–Roch hypothesis into the transcendental-plus-finite chart input the comparison feeds on.
+
+## The arithmetic data before any height is estimated
+
+The height half works with [`SaturatedFiltration`](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L14-L31):
+transcendental $t$ with $L/k⟮t⟯$ finite, a derivation $d$ with $dt=1$, covering degree
+$N=[L:k⟮t⟯]$, places `Over` $b$ of index $e$ ($v(t-b)=\exp(-e)$). `SimplePolesOfT` says every pole
+of $t$ is simple ($\operatorname{ord}_v t = -1$). `IsGoodGenerator s` requires: $s$ integral over
+$k[t]$; $k⟮t,s⟯=L$; and at ramified places ($e\ge2$), $v(ds)=\exp(e-1)$ — a pole of order exactly
+$e-1$, no cancellation. The iterated twisted derivative folds the operators
+$u \mapsto (e{+}1)\rho\,du + (M{-}i)\,d\rho\,u$. At a place over a simple root of
+$R$ with ramification index at most $N$, the filter with $\rho=R(t)$ sends
+$v(w)\le\exp(M)$ to a value at most $1$ and preserves $v(w)$ when $v(w)\le 1$.
+
+[`ImportedModel`](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L44-L56)
+carries the descent data: monic $g$ of degree $\le\delta$ with
+$(g.{\rm coeff}\,i).\deg \le \delta(\deg g - i)$, $g \mid Bg' - C(\Delta)$
+and $\Delta\ne0$. Over $K$, $R$ is separable and $\Delta\mid R^n$ for some $n$.
+For $g,B,\Delta,R$, `Sized2` bounds both degrees by $2\delta^3$ and
+$\log\max(1,\operatorname{house}(c))$ by $\Lambda$ for every coefficient $c$.
+[`ForGenericSequence`](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L58-L60)
+ties it to the covering: $g(t,y)=0$, $k⟮t,y⟯=L$, $\deg g = N$.
+
+[`BoundedPlaneModelExists`](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L94-L99)
+takes a plane equation of degree at most $\delta$ with coefficient heights at most $H$,
+irreducible of genus at least two after base change to the algebraic numbers. It gives
+one such model with $\Lambda=(\delta d+2)^{14}(H+1)$ and a generic presentation with
+simple poles of $t$ and genus at least two. For each $K$-point $P$ and each $j$, either
+$h(P_j) \le (\delta+2)^6(H+1)$, or there is a point $(t_0,y_0)$ on $g$ over $K$ with
+$h(P_j) \le (\delta+2)^6\big(H+1+h(t_0)\big)$. The rest of the proof replaces $g$ by a weighted
+equation whose parameter is height-bounded. [`BoundedAdaptedGeneratorExists`](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L101-L112)
+gives a numerator $A$ with `Sized2` bounds $m=14\delta^8$ and $L=(\delta+2)^{12}(\Lambda+1)$, making
+$s = {\rm ev}\,A/{\rm ev}\,\Delta^{2\delta^5+1}$ a good generator via the twisted-derivative
+filter (`BoundedFilterNumerator`). [`BoundedIntegralGeneratorEquation`](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L114-L122)
+then gives the weighted relation of $s$: weight $2\delta m$ ($m=14\delta^8$, hence eventually
+$28\delta^9$), coefficient-height sum $\le (m+\delta+2)^{14}(L+\Lambda+1)$, and the alternative
+$h(t_0) \le \Lambda+1$ or a $K$-point of the weighted equation over $t_0$; the first alternative is
+absorbed since $\Lambda$ is polynomial in $H$.
+
+## The weighted equation and the norm condition it must satisfy
+
+[`WeightedMonicForm`](../Edition/P/Arithmetic/N/NumberFieldCurveHeightStatements.lean#L19-L23)
+requires $G$ monic of degree $N$ with $i$-th coefficient homogeneous of degree $a(N-i)$.
+[`WeightedCurveData`](../Edition/P/Arithmetic/N/NumberFieldCurveHeightStatements.lean#L32-L39)
+adds $1\le a$, $2\le N$, $\lambda$ homogeneous of degree $a-1$, geometric irreducibility, and the
+crucial `R`: any common divisor $h$ of ${\rm norm}(G')$ and
+${\rm norm}(\alpha G_{X_0} + \beta G_{X_1} + \lambda G')$ satisfies
+$h.{\rm totalDegree} + 2N < aN(N-1)$. Thus the gap in degrees must exceed $2N$.
+[`DehomogenizedEquationBounds`](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L87-L92)
+produces exactly this with $(\alpha,\beta,\lambda) = (0,-1,lX_0^{a-1})$ from the norm-denominator
+bound $\deg B > 2N$. [`HomogeneousPlaneModelReduction`](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L124-L131)
+takes six inputs to give the last conclusion in `BoundedPlaneModelExists → RamifiedPlaceUniformizerRepresentation →
+BoundedAdaptedGeneratorExists → BoundedIntegralGeneratorEquation →
+ShiftedDerivativeNormDenominatorBound → DehomogenizedEquationBounds →
+BoundedHomogeneousPlaneModelExists`, with weight $28\delta^9$, $N\le\delta$, total
+$\Sigma_{G'}+h(\alpha)+h(\beta)+\Sigma_\lambda\le(\delta d+2)^{200}(H+1)$. It is assembled in that order in
+[`bounded_polynomial_data_reduction`](../Edition/P/Arithmetic/E/EffectiveMordellAssemblyPart2.lean#L14-L19),
+`adapted_generator_reduction` receiving the finite-place bounds, local derivative estimate,
+`pole_clearing_from_local_derivative`, ramified-place representation, and iterated-derivative bound.
+
+## Finishing the norm-denominator estimate: from orders to a degree inequality
+
+The divisor is $R = {\rm div}(dt) + 2(t)_\infty$
+([`set R`](../Edition/P/Arithmetic/S/ShiftedDerivativeNormDenominator.lean#L66-L76)), of degree
+$2g-2+2N$ ([lines 91–96](../Edition/P/Arithmetic/S/ShiftedDerivativeNormDenominator.lean#L91-L96)):
+$2g-2$ from `degree_and_dimension_differentialDivisor`, $2N$ from
+`degree_pole_divisor_eq_finrank`, with $g$ identified with `genus2` by `Genus2.eq`. Locally,
+$R\,Q = 0$ at poles of $t$ (simplicity) and $R\,Q = e-1$ over finite $b$ with
+$e=\operatorname{ord}_Q(t-b)>0$ ([`hOrderPosAux`](../Edition/P/Arithmetic/S/ShiftedDerivativeNormDenominator.lean#L77-L90));
+so $R$ is supported over the finite branch values $S$, with margin $2g-2\ge2$ over $2N$.
+
+Push $R$ to $k⟮t⟯$: the pushforward is the fiber sum
+([`push_apply_eq_sum_fiber`](../Edition/P/Arithmetic/S/ShiftedDerivativeNormDenominator.lean#L18-L25)),
+nonnegative, supported on $\{P'_b : b\in S\}$ — a support point has a preimage with $R\,Q\ne0$,
+hence $\operatorname{ord}_Q t \ge 0$ and $b = Q.{\rm ev}\,t \in S$
+([lines 240–253](../Edition/P/Arithmetic/S/ShiftedDerivativeNormDenominator.lean#L240-L253)).
+Choose an integer $0\le l\le |S|N$ avoiding the negatives of the residues of $d(s)$
+over $S$. Set $x=l+d(s)$. The order of the norm is the fiber sum, with
+$\operatorname{ord}_Q x = -(e-1)$ at
+ramified places, $\le 0$ at unramified places over $S$; hence
+$\operatorname{ord}_{P'_b}({\rm norm}\,x) \le -({\rm push}\,R)(P'_b)$
+([`hOrderLeNegPush`](../Edition/P/Arithmetic/S/ShiftedDerivativeNormDenominator.lean#L193-L203)).
+For $B\ne0$ with ${\rm norm}(x)B(t)=A(t)$, `pow_dvd_of_valuation_le` at $P'_b$ (where $y-b$ has order $1$,
+lines 171–180 there) gives $(X-Cb)^{({\rm push}\,R)(P'_b)} \mid B$ for $b\in S$
+([lines 222–234](../Edition/P/Arithmetic/S/ShiftedDerivativeNormDenominator.lean#L222-L234)).
+Distinct $b$ give coprime factors; [`sum_le_nat_degree_of_pow_sub_dvd`](../Edition/P/Arithmetic/S/ShiftedDerivativeNormDenominator.lean#L27-L34)
+bounds their exponent sum by $\deg B$, and since $b\mapsto P'_b$ is injective on $S$ and the
+pushforward is supported on its image, the sum equals $\deg({\rm push}\,R)=\deg R$
+(`degree_push`). The closing `omega` ([lines 254–261](../Edition/P/Arithmetic/S/ShiftedDerivativeNormDenominator.lean#L254-L261))
+is $\deg B \ge 2g-2+2N > 2N$ — precisely the norm-denominator hypothesis $2N < \deg B$ required
+by `DehomogenizedEquationBounds` to conclude `WeightedCurveData` (including its clause `R`), with
+the genus margin $2g-2>0$ giving strictness.
+
+## The weighted height bound is a prime-selection contradiction
+
+[`WeightedParameterHeightBound`](../Edition/P/Arithmetic/E/ExplicitCurveHeightStatements.lean#L12-L17)
+bounds $h(t)$ at a point $(s,t)$ on `WeightedCurveData a N G α β λ` by
+$A\big(1 + \Sigma_G + h(\alpha) + h(\beta) + \Sigma_\lambda + \log|{\rm disc}\,F|\big) + B$,
+where the $\Sigma$'s are the coefficient-height sums
+([`NumberFieldCurveHeightStatements`](../Edition/P/Arithmetic/N/NumberFieldCurveHeightStatements.lean#L51-L53)).
+The proved linear-in-$d$ version is
+[`WeightedHeightLinearDegreeExponents`](../Edition/P/Arithmetic/E/ExplicitCurveHeightStatementsPart3.lean#L14-L15),
+$A=(15aNd)^{16\cdot10^7 d}$, $B=(15aNd)^{31\cdot10^{14} d}$ — not the $10^{13}d^3$/$10^{38}d^3$
+statement in `ExplicitCurveHeightBound` ([lines 19–20](../Edition/P/Arithmetic/E/ExplicitCurveHeightStatementsPart3.lean#L19-L20)) — proved by
+[`weighted_parameter_height_bound`](../Edition/P/Arithmetic/E/ExplicitCurveHeightProofsPart2.lean#L89-L111).
+
+The proof assumes $h(t)$ exceeds the threshold and derives a contradiction from prime
+selection. The auxiliary construction yields integer data $z,M$ ($M\ne0$, $J_0\le J$,
+$h(M)\le kJ$); [`NumberFieldPrimeSelectionBound`](../Edition/P/Arithmetic/E/ExposureRuleSystemsAndValuations.lean#L136-L151)
+returns a prime $p\nmid M$, $k<p$, $d$ Witt embeddings $\sigma_i$ with product the norm, and
+vanishing of every null-space polynomial at the Witt point of $z$. The call to `explicit_coordinate_vanishing` uses
+variables `ExtendedIndex2 (Fin 5 × Fin d) Unit 1` (cardinality $5d+5$), relations
+`RelationIndex (Fin 2 × Fin d) Unit 1` ($2d+2$), distinguished
+coordinate `Unit`. The proof of [`prime_selection_bound_holds`](../Edition/P/Arithmetic/E/ExplicitCurveHeightProofsPart2.lean#L22-L42)
+passes first to `Fin 5 × Fin d` and `Fin 2 × Fin d`, then to `Fin 5` and `Fin 2`
+by `number_field_vanishing_reduction`. The growth and selection indices and
+the complexity block size determine $J_0$ and $Q$.
+In [`base_supplement_of_selection`](../Edition/P/Arithmetic/E/ExplicitCurveHeightProofsPart2.lean#L44-L68)
+the local witnesses at the $\sigma_i$ are turned by `single_witt_witness` into a nonvanishing
+product pairing (`embedding_product_nonvanishing_holds`), while `hpBound` — the prime-selection
+vanishing — says the same product is zero: `exact hPairingNe (hpBound hEmbed hEmbedBound)`.
+[`imported_below_indices`](../Edition/P/Arithmetic/E/ExplicitCurveHeightProofsPart2.lean#L70-L87)
+then converts index bounds into the exponent bounds above (with $X=15aNd\ge30d$,
+`ImportedBelow X 36 complexityBlockSize` from `block_size_and_card_bounds`); no further geometry enters.
+
+## The final exponent arithmetic, and the two cases
+
+[`transfer`](../Edition/P/Arithmetic/E/ExplicitCurveHeightProofsPart2.lean#L113-L121) isolates the
+bookkeeping. Assume $X\ge2$ and $H,L,Y\ge0$. From $Y\le X^e$, $B\le X^f$, $S\le X^k(1+H)$, $T\le Y(1+S+L)+B$, $h\le X^k(1+H+T)$,
+$e+2k+2\le e'$, $f+k\le f'$, conclude $h \le X^{e'}(1+H+L) + X^{f'}$ (applied with $T-B$ and
+$h-X^kB$ to peel off the additive term). In
+[`ImportedPlaneCurveHeightTheoremPart2`](../Edition/P/Arithmetic/I/ImportedPlaneCurveHeightTheoremPart2.lean#L15-L56),
+with $X=15\delta d$, $a=28\delta^9$, $N\le\delta$: `hsize` gives
+$15\cdot28\delta^9\cdot N\cdot d \le 420\delta^{10}d \le X^{10}$; `he`/`hf` are
+$10(16\cdot10^7d)+402 \le 2\cdot10^9d$ and $10(31\cdot10^{14}d)+200 \le 4\cdot10^{16}d$ (sanity:
+$1.6\cdot10^9\le2\cdot10^9$, $3.1\cdot10^{16}\le4\cdot10^{16}$; the $402=2\cdot200+2$ is the
+$C_0$-power absorbed in the two transfers). The `rcases` cases are the disjunction of
+`BoundedHomogeneousPlaneModelExists`: directly,
+$h(P_j)\le(\delta d+2)^{200}(H+1)$ is dominated via `hc` and `le_add_of_nonneg_right`; otherwise
+`hT` and the $(\delta+2)^6$ factor feed `transfer` via `hY`/`hB` with underlying weighted
+exponents $e_0=16\cdot10^7d$, $f_0=31\cdot10^{14}d$ (hence transfer exponents $10e_0$, $10f_0$),
+$k=200$. The inputs $2\le\delta$ (from $2\le N\le\delta$) and $1\le d$ give $X\ge2$ and
+$\delta\le\delta d$, legitimating every `pow_le_pow` step. The output is
+[`GenusTwoOrMoreCoordinateBound`](../Edition/P/Arithmetic/E/ExplicitCurveHeightStatementsPart3.lean#L29-L34),
+i.e. `Plane` after the identifications of the first section.
+
 To inspect the genus comparison, locate [MIT source](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) part 4 using the [source inventory](../CONTRIBUTING.md#trace-the-mathematics).
 
 ```sh
