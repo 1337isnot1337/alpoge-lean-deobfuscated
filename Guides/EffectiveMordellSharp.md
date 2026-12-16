@@ -283,6 +283,73 @@ So the two numerical hypotheses are the same inequality read twice: $\deg h=0$ r
 | $\deg h$ | $0$, then $N\ge4$ | $0$, then $a(N-1)\ge3$ |
 | Cost $c$ | $100(N+1)^6$ | $m+2$ |
 
+### B. Project 06, Siegel: from $\deg R>N$ to $\deg h+N<\deg D_0$
+
+Rename to avoid a clash: in this chain $S_\Omega\subset\overline{\mathbb Q}$ is a finite set of **branch values** in the function field, while the arithmetic $S$ is a set of prime ideals. Let $t$ be the chosen parameter, $s$ a generator over $\overline{\mathbb Q}\langle t\rangle$, $N=[\overline{\mathbb Q}\langle t\rangle:\overline{\mathbb Q}(t)]$ the covering degree, $g$ the genus, and $n$ the number of poles of $t$. The statement being proved is [`ShiftedDerivativeNormDenominatorBound`](../Edition/P/Arithmetic/P/PlaneCurveModelsAndGenusZeroReductions.lean#L29-L33): assuming $2g+n>2$, $s$ a good generator, and every ramified place of index $e\ge2$ lying over $S_\Omega$, some integer $\ell\le|S_\Omega|N$ satisfies $N<\deg B$ whenever $\operatorname{Norm}(\ell+ds)\cdot B(t)=A(t)$ with $B\ne0$.
+
+#### B.1 The divisor $R$ and its coefficients
+
+The proof is [`shifted_norm_denominator_bound`](../Edition/P/Arithmetic/S/ShiftedNormDenominatorDegree.lean#L36-L69). The pole support of $t$ has cardinality $n$ (lines 54–59), and $n\le N$ because each pole contributes at least $1$ to the pole divisor, whose degree is the covering degree (lines 60–69). $I$ is the indicator divisor of the poles, of degree $n$ (lines 70–76). Then $R=\operatorname{div}(dt)+D_\infty+I$ (line 92) has:
+
+- coefficient $0$ at every pole of $t$: if $\operatorname{ord}_Q t=-e$, then
+$\operatorname{ord}_Q(dt)=-e-1$ cancels $e+1$ from $D_\infty+I$ ([lines 93–99](../Edition/P/Arithmetic/S/ShiftedNormDenominatorDegree.lean#L93-L99));
+- coefficient $e_Q-1$ at a finite place $Q$ over $b$, where
+$e_Q=\operatorname{ord}_Q(t-b)\ge1$: here $d(t-b)=dt$, so $\operatorname{ord}_Q(dt)=e_Q-1$, and $D_\infty,I$ contribute $0$ ([lines 100–118](../Edition/P/Arithmetic/S/ShiftedNormDenominatorDegree.lean#L100-L118)).
+
+In particular $R$ is supported over finite places and detects ramification. Its degree is
+
+$$
+\deg R=(2g-2)+N+n,
+$$
+
+the three summands being the canonical degree, the pole-divisor degree, and $\deg I$ ([lines 114–116](../Edition/P/Arithmetic/S/ShiftedNormDenominatorDegree.lean#L114-L116)). Hence $\deg R>N\iff 2g+n>2$: the hypothesis is used exactly once, here.
+
+#### B.2 Choosing $\ell$ so no cancellation occurs in the norm
+
+For $b\in S_\Omega$, the fiber $T(b)=\{Q:\operatorname{ord}_Q(t-b)>0\}$ has at most $N$ places, since $t-b$ has the same pole divisor degree $N$ as $t$ ([lines 129–154](../Edition/P/Arithmetic/S/ShiftedNormDenominatorDegree.lean#L129-L154)). Exclude the at most $|S_\Omega|N$ residues $-Q.\mathrm{ev}(ds)$ over the fiber $T(b)$ ([lines 155–159](../Edition/P/Arithmetic/S/ShiftedNormDenominatorDegree.lean#L155-L159)) and pick a natural $\ell\le|S_\Omega|N$ outside them (lines 160–165): a range of $|S_\Omega|N+1$ integers cannot fit in the excluded set. Set $x=\ell+ds$ (line 166). At a place $Q$ over $b\in S_\Omega$ with ramification index $e\ge2$, the good generator hypothesis gives $Q.1(ds)=\exp(e-1)>1$ in valuation terms ([lines 119–128](../Edition/P/Arithmetic/S/ShiftedNormDenominatorDegree.lean#L119-L128)); if moreover $Q(x)<1$ then the residue computation $Q.\mathrm{ev}(ds)=-\ell$ puts $\ell=-Q.\mathrm{ev}(ds)$ in the excluded set, contradiction ([lines 167–175](../Edition/P/Arithmetic/S/ShiftedNormDenominatorDegree.lean#L167-L175)). Therefore $Q(x)=Q(ds)$, i.e. $\operatorname{ord}_Q x=-(e-1)$ ([lines 176–187](../Edition/P/Arithmetic/S/ShiftedNormDenominatorDegree.lean#L176-L187)). At unramified places of the same fiber one only needs $Q(x)\ge1$ (lines 220–224).
+
+#### B.3 Pushforward forces $\deg B\ge\deg R$
+
+Restrict places along $t:\Omega\to\overline{\mathbb Q}\langle t\rangle$ and write $P'_b$ for the unique place of $\overline{\mathbb Q}\langle t\rangle$ with $\operatorname{ord}(y-b)=1$, $y$ the generator (lines 188–203; existence is imported). Pushforward of divisors is fiberwise summation, proved in the file ([lines 18–25](../Edition/P/Arithmetic/S/ShiftedNormDenominatorDegree.lean#L18-L25)):
+
+$$
+(m_*R)(P'_b)=\sum_{Q\mapsto P'_b}R(Q)=\sum_{Q\mid P'_b}(e_Q-1)\ \ge\ 0,
+$$
+
+using the fiber identification $Q\mapsto P'_b\iff\operatorname{ord}_Q(t-b)>0$ (lines 204–213) and B.1. The norm of $x$ down to $\overline{\mathbb Q}\langle t\rangle$ then satisfies $\operatorname{ord}_{P'_b}\operatorname{Norm}(x)\le-(m_*R)(P'_b)$: at each $Q$ in the fiber, $\operatorname{ord}_Q x\le -R(Q)$ by B.2 (equality for $e_Q\ge2$, and $\operatorname{ord}_Q x\le 0=-R(Q)$ when $e_Q=1$) ([lines 214–224](../Edition/P/Arithmetic/S/ShiftedNormDenominatorDegree.lean#L214-L224)). Now the hypothesis $\operatorname{Norm}(x)\,B(t)=A(t)$ (transported to $\overline{\mathbb Q}\langle t\rangle$ at lines 236–242) and $\operatorname{ord}_{P'_b}A(t)\ge0$ give, via the product rule for orders,
+
+$$
+(X-Cb)^{(m_*R)(P'_b)}\mid B\qquad(b\in S_\Omega)
+$$
+
+([lines 243–255](../Edition/P/Arithmetic/S/ShiftedNormDenominatorDegree.lean#L243-L255)). Moreover $m_*R$ is supported only on $\{P'_b:b\in S_\Omega\}$: a place with $R(Q)>0$ has $e_Q\ge2$, so its value $b$ lies in $S_\Omega$ by hypothesis ([lines 261–274](../Edition/P/Arithmetic/S/ShiftedNormDenominatorDegree.lean#L261-L274), the middle step being B.1's vanishing at poles). Distinct linear factors are coprime, so $\sum_b(m_*R)(P'_b)\le\deg B$ — the file's helper [`sum_root_powers_le_nat_degree`](../Edition/P/Arithmetic/S/ShiftedNormDenominatorDegree.lean#L27-L34). The left side is $\deg(m_*R)=\deg R$ (pushforward preserves degree; support computation at lines 275–277), so
+
+$$
+\deg B\ \ge\ \deg R\ =\ 2g-2+N+n\ >\ N,
+$$
+
+closing the proof at lines 278–282. Note where $N<\deg B$ (not just $\ge$) comes from: $\deg R>N$ from B.1.
+
+#### B.4 Conversion to the polynomial condition
+
+The arithmetic input needed downstream is [`MonicRelationDegreeConditions.R`](../Edition/P/Arithmetic/W/WittAuxiliaryPolynomialHeightReduction.lean#L32-L38): for $h$ dividing both $\operatorname{Norm}_2(G,G_Z)$ and $\operatorname{Norm}_2(G,\ell G_Z-G_T^{\mathrm{coef}})$,
+
+$$
+\deg h+N<\deg\operatorname{Norm}_2(G,G_Z),
+$$
+
+where $G_T^{\mathrm{coef}}$ differentiates coefficients in $T$ only. [`degree_bound_and_absolute_irreducibility`](../Edition/P/Arithmetic/N/NormDenominatorToPolynomialData.lean#L64-L71) derives this from B.3. The bridge is the chain rule for the derivation $d$: $d(P(t,s))=P_T^{\mathrm{coef}}(t,s)+P_Z(t,s)\,ds$, proved in the file ([lines 22–39](../Edition/P/Arithmetic/N/NormDenominatorToPolynomialData.lean#L22-L39)). Since $G(t,s)=0$, differentiating gives
+
+$$
+(\ell G_Z-G_T^{\mathrm{coef}})(t,s)=G_Z(t,s)\cdot(\ell+ds)
+$$
+
+([lines 99–103](../Edition/P/Arithmetic/N/NormDenominatorToPolynomialData.lean#L99-L103)), and $G_Z(t,s)\ne0$ by separability of $s$ (lines 104–106). Write $\operatorname{Norm}(G_Z)=hk$ and $\operatorname{Norm}(\ell G_Z-G_T^{\mathrm{coef}})=hm$. Evaluating norms at $t$ (the file's $hres$, lines 97–98) turns the second equality into $\operatorname{Norm}(\ell+ds)\cdot k(t)=m(t)$ after cancelling the nonzero factor $\operatorname{Norm}(G_Z(t,s))$ (lines 114–121). B.3 applied to $A=m$, $B=k$ gives $N<\deg k$; and $\deg\operatorname{Norm}(G_Z)=\deg h+\deg k$ (line 123), so $\deg h+N<\deg\operatorname{Norm}(G_Z)$ by `omega` (line 124). Absolute irreducibility comes along for free: $G$ maps to the minimal polynomial of $s$ over $\overline{\mathbb Q}\langle t\rangle$ (lines 80–86), which is irreducible (lines 125–136).
+
+#### B.5 Assembly: where the arithmetic $S$ actually enters
+
+In [`siegel_of_witt_and_model_estimates`](../Edition/P/Arithmetic/E/ExplicitExponentReductionForSiegel.lean#L111-L127), the pole count is preserved under the shear $t=x-\kappa y$: regularity of $x,y$ at a place implies regularity of $t$, and conversely the monic equation bounds the scaled $y$ where $t$ has a pole (imported `place_root_le_one_of_monic`). The branch set is concrete: every ramified value lies among the roots of $\Delta$ (lines 133–138, via the imported uniformizer representation), and $\deg\Delta\le2\delta^3$, so $|S_\Omega|\le2\delta^3$ (lines 139–141). B.3 is applied at line 142; with $N\le\delta$ (line 143) it yields $\ell\le2\delta^4$ (line 145). The dehomogenized equation with $a=14\delta^8$ and this $\ell$ is produced by the imported bounded integral generator equation, and B.4 is applied at lines 150–152. The arithmetic coordinate $t_0=P_0-\kappa P_1$ is $S$-integral (lines 156–159): valuations outside $S$ are $\le1$ since both coordinates are and $\kappa$ is a natural number. Finally $t_0$, its equation, and its integrality feed the **statement** `SIntegralPointHeightBound`, whose proof is imported (lines 166–168); in that statement the only trace of $S$ in the right-hand side is the term $\mathrm{normalizedLogNormSum5}\ S$ ($S$ itself also appears in the integrality hypothesis $\forall v\notin S$) ([`IntegralPointReductionStatements` lines 65–71](../Edition/P/Arithmetic/I/IntegralPointReductionStatements.lean#L65-L71)), which enters the height estimates through the imported construction hypothesis `fieldConstant2 F + normalizedLogNormSum5 S ≤ Y` ([lines 31–37](../Edition/P/Arithmetic/I/IntegralPointReductionStatements.lean#L31-L37)).
+
 To follow the divisor argument, locate [MIT source](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) part 7 using the [source inventory](../CONTRIBUTING.md#trace-the-mathematics).
 
 ```sh
