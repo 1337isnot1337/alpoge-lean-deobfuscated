@@ -190,6 +190,18 @@ $m\le g$ are immediate from the definition of $g$. This part is conditional on t
 canonical-form and bigness inputs; inside `P.M11458` those inputs are hypotheses, and at the end they are supplied by
 the named reductions in lines 310–315 of the original file.
 
+The suppliers are assembled in `importedVojtaExplicitProof` (`P.M11458 310–315`;
+[reading edition](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L316-L321)).
+The atlas input is `atlas_existence_reduction2` applied to `exists_integral_primitive_element`,
+`affine_coordinates_exist`, `regular_fraction_on_affine`, and `local_diff_basis_of_fractions` at that same
+regular-fraction input. The bigness input is `big_by_reduction`, fed by
+`rank_bound_of_denominator_and_aux` at `exists_common_valuation_denominator` and
+`trace_is_bounded_polynomial`, together with that atlas, the dual-basis data, and
+`valuative_center_exists`. The dual-basis input itself is `absolute_value_and_basis_data.dual`. The rank
+and canonical-form inputs are `rank_differentials_eq_dim` and `det_pairing_exists`. In that order, the first five
+arguments of [`effective_statement_of_bounds`](Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L263-L270) fill the atlas, bigness, dual-basis, rank and form hypotheses of [`setup_exists`](Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L83-L84)
+(`P.M11458 77–78`).
+
 **Bounded polynomials form a finite box.** By definition
 ([`Bounded`](../Edition/Statements/VojtaConjecture.lean#L22-L26)), $H$ is bounded at level $e$ when $\deg H\le e$ and
 $\sum_{a\in\operatorname{supp}H}|H_a|\le2^e$. Monotonicity is immediate: if $e\le e'$ then $\deg H\le e\le e'$ and
