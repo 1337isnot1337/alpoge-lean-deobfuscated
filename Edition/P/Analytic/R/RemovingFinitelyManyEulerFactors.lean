@@ -1,7 +1,49 @@
 /- Reading edition
-Expands each local Euler factor of a Hecke L-series as a logarithmic Dirichlet series,
-then shows the L-series times an entire nonvanishing factor equals the exponential of its
-log series restricted to integers coprime to a finite prime set.
+P.M03360 · How does multiplying a Hecke L-series by finitely many Euler factors filter its log series?
+
+project-zeros · `Deduction2.ZetaDivisibility` (`v648205.w538264`, source line 8).
+Uses `HeckeCharacter.twistedMangoldt` (`v471415`, `P.M58045`), `twistedMangoldt_summable`
+(`w315403`) and `lSeries_eq_exp_log_series` (`w619656`, `P.M64436`), and
+`ChebyshevBounds.absNorm_eq_prime_pow2` (`v481545.w732175`, `P.M85065`).
+
+Main theorem: `exists_entire_factor_removing_primes` (`w454555`, source lines 159–219).
+For any `c : HeckeCharacter K` and finite set `T : Finset ℕ` of primes (`hT : ∀ ℓ ∈ T, ℓ.Prime`),
+produces an entire function `A : ℂ → ℂ` (depending only on `c` and `T`, independent of `s`) with
+`A s ≠ 0` for all `0 < s.re` and, for all `1 < s.re`,
+  A s * c.lSeries s =
+    exp (LSeries (fun n ↦ if ∀ ℓ ∈ T, ¬ ℓ ∣ n then c.twistedMangoldt n / (Real.log n : ℂ) else 0) s).
+Here `hT` rules out `0 ∈ T` and identifies `ℓ = p` whenever `ℓ ∣ p ^ f`. The coefficients at
+`n = 0` and `n = 1` vanish (`Finset.Icc 1 0 = ∅`, `Ideal.absNorm v.asIdeal ≥ 2`, and `Real.log 0 =
+Real.log 1 = 0`, using `x / 0 = 0` in `ℂ`). On `s.re ≤ 0`, `A` may vanish (e.g. at `s = 0` when
+`c.toFun v.asIdeal = 1`); primes with `c.toFun v.asIdeal = 0` contribute trivial factor `1`.
+
+1. Local log series at one prime `v` (16–104; write `c(v) := c.toFun v.asIdeal` and
+   `N(v) := Ideal.absNorm v.asIdeal`).
+   Defines `localLogCoeff c v n` (`w167803`, 16–18) summing `c(v)^k * log N(v)` over `k ∈ [1, n]`
+   with `N(v)^k = n`, divided by `log n`. Shows `2 ≤ N(v)` (`two_le_abs_norm4`, `w411799`, 20–23),
+   hence `‖c(v) * N(v)^(-s)‖ ≤ N(v)^(-s.re) < 1` (`norm_local_euler_term_lt_one`, `w983972`,
+   25–34, via `c.norm_le_one`) and `1 - c(v) * N(v)^(-s) ≠ 0` (`one_sub_local_term_ne_zero`,
+   `w880480`, 36–41) for `0 < s.re`. At `n = N(v)^k`, `LSeries.term (localLogCoeff c v) s n`
+   equals `(c(v) * N(v)^(-s))^k / k` (`lseries_term_localLogCoeff_prime_pow`, `w907606`, 43–78;
+   for `k = 0` both sides are `0`), and vanishes off `range (N(v)^·)`. `Complex.hasSum_taylorSeries_neg_log`
+   yields `LSeriesSummable` and `LSeries (localLogCoeff c v) s = -log (1 - c(v) * N(v)^(-s))`
+   (`localLogCoeff_lseries_eq_neg_log`, `w867526`, 80–104).
+2. Excluded-coefficient identity (`excluded_coeff_eq_sum_local`, `w303401`, 106–139).
+   If `P` is the finset of all primes `v` of `𝓞 K` with `∃ ℓ ∈ T, ℓ ∣ N(v)`, then for every `n`,
+   the removed coefficient equals `∑ v ∈ P, localLogCoeff c v n` (both vanish if `n` avoids `T`,
+   and if `ℓ ∣ n = N(v)^k = p^(f * k)` then `ℓ = p ∣ N(v)`, so `v ∈ P`).
+3. Global summability (`lseriesSummable_mangoldt_div_log`, `w222989`, 141–157).
+   For `1 < s.re` and `n ≥ 2`, use `‖c.twistedMangoldt n / log n‖ ≤ ‖c.twistedMangoldt n‖ / log 2`
+   to compare series terms. Both initial terms vanish.
+4. Euler-factor assembly (159–219).
+   `P` is finite by `Ideal.finite_factors` on `Ideal.span {(ℓ : 𝓞 K)}` for `ℓ ∈ T` (165–183). Sets
+   `A s := ∏ v ∈ P, (1 - c(v) * N(v)^(-s))` (184), entire and nonzero on `0 < s.re` (186–193). For
+   `1 < s.re`, subtracts `∑ v ∈ P, localLogCoeff c v` from the full log series via `LSeries_add`
+   and `LSeries_sum`, exponentiates, and cancels each local factor (194–219).
+
+Small-case check: for `T = ∅`, `P = ∅` and `A s = 1` identically. For `K = ℚ`, trivial `c`, and
+`T = {2}`, `A s = 1 - 2 ^ (-s)` (nonzero at `s = 2`, vanishing at `s = 0`), and `localLogCoeff` is
+`1 / k` at `n = 2 ^ k` (`k ≥ 1`) and `0` elsewhere.
 -/
 
 import Mathlib
@@ -116,31 +158,31 @@ private theorem excluded_coeff_eq_sum_local (c : HeckeCharacter K) (T : Finset �
       ∑ v ∈ P, localLogCoeff c v n := by
   split_ifs with H
   · symm
-    refine Finset.sum_eq_zero fun v hWitness ↦ ?_
-    obtain ⟨ℓ, hEllDvd, hEvalAux5⟩ := (hP v).1 hWitness
+    refine Finset.sum_eq_zero fun v hvMemP ↦ ?_
+    obtain ⟨ℓ, hEllMemT, hEllDvdNorm⟩ := (hP v).1 hvMemP
     rw [localLogCoeff, Finset.sum_eq_zero, zero_div]
     intro k hk
     rw [ite_eq_right_iff]
     intro hk'
     have hkLower := (Finset.mem_Icc.1 hk).1
-    exact absurd (hk' ▸ dvd_pow hEvalAux5 (by omega)) (H ℓ hEllDvd)
+    exact absurd (hk' ▸ dvd_pow hEllDvdNorm (by omega)) (H ℓ hEllMemT)
   · push Not at H
-    obtain ⟨ℓ, hEllDvd, hEllSpec2⟩ := H
+    obtain ⟨ℓ, hEllMemT, hEllDvdN⟩ := H
     rw [HeckeCharacter.twistedMangoldt, finsum_eq_sum_of_support_subset _ (s := P) ?_, Finset.sum_div]
     · rfl
-    intro v hWitness
-    rw [Function.mem_support] at hWitness
-    obtain ⟨k, hk, hTermNeZero⟩ := Finset.exists_ne_zero_of_sum_ne_zero hWitness
+    intro v hvInSupport
+    rw [Function.mem_support] at hvInSupport
+    obtain ⟨k, hk, hTermNeZero⟩ := Finset.exists_ne_zero_of_sum_ne_zero hvInSupport
     have hNormPowEqN : Ideal.absNorm v.asIdeal ^ k = n := by
       by_contra h
       exact hTermNeZero (by simp [h])
     rw [Finset.mem_coe, hP]
     obtain ⟨p, f, hp, hf, hpf⟩ := ChebyshevBounds.absNorm_eq_prime_pow2 v
-    have h1 : ℓ ∣ (p ^ f) ^ k := by rw [← hpf, hNormPowEqN]; exact hEllSpec2
+    have h1 : ℓ ∣ (p ^ f) ^ k := by rw [← hpf, hNormPowEqN]; exact hEllDvdN
     have hEllEq : ℓ = p :=
-      (Nat.prime_dvd_prime_iff_eq (hT ℓ hEllDvd) hp).1
-        ((hT ℓ hEllDvd).dvd_of_dvd_pow ((hT ℓ hEllDvd).dvd_of_dvd_pow h1))
-    refine ⟨ℓ, hEllDvd, ?_⟩
+      (Nat.prime_dvd_prime_iff_eq (hT ℓ hEllMemT) hp).1
+        ((hT ℓ hEllMemT).dvd_of_dvd_pow ((hT ℓ hEllMemT).dvd_of_dvd_pow h1))
+    refine ⟨ℓ, hEllMemT, ?_⟩
     rw [hpf, hEllEq]
     exact dvd_pow_self p hf.ne'
 
@@ -172,14 +214,14 @@ theorem exists_entire_factor_removing_primes (c : HeckeCharacter K) (T : Finset 
     refine Set.Finite.subset (T.finite_toSet.biUnion
       (t := fun ℓ ↦ {v : HeightOneSpectrum (𝓞 K) | v.asIdeal ∣ Ideal.span {(ℓ : 𝓞 K)}})
       fun ℓ hℓ ↦ Ideal.finite_factors (by simp [(hT ℓ hℓ).ne_zero])) ?_
-    rintro v ⟨ℓ, hEllDvd, hEvalAux5⟩
+    rintro v ⟨ℓ, hEllMemT, hEllDvdNorm⟩
     simp only [Set.mem_iUnion]
-    refine ⟨ℓ, hEllDvd, ?_⟩
+    refine ⟨ℓ, hEllMemT, ?_⟩
     show v.asIdeal ∣ Ideal.span {(ℓ : 𝓞 K)}
     rw [Ideal.dvd_iff_le, Ideal.span_singleton_le_iff_mem]
     obtain ⟨p, f, hp, hf, hpf⟩ := ChebyshevBounds.absNorm_eq_prime_pow2 v
-    have hEllEq : ℓ = p := (Nat.prime_dvd_prime_iff_eq (hT ℓ hEllDvd) hp).1
-      ((hT ℓ hEllDvd).dvd_of_dvd_pow (hpf ▸ hEvalAux5))
+    have hEllEq : ℓ = p := (Nat.prime_dvd_prime_iff_eq (hT ℓ hEllMemT) hp).1
+      ((hT ℓ hEllMemT).dvd_of_dvd_pow (hpf ▸ hEllDvdNorm))
     have hmem := Ideal.absNorm_mem v.asIdeal
     rw [hpf, Nat.cast_pow] at hmem
     rw [hEllEq]
@@ -200,7 +242,7 @@ theorem exists_entire_factor_removing_primes (c : HeckeCharacter K) (T : Finset 
   · intro s hs
     have hs0 : 0 < s.re := by linarith
     rw [c.lSeries_eq_exp_log_series hs]
-    have hSeriesEstimate := lseriesSummable_mangoldt_div_log c s hs
+    have hFullSeriesSummable := lseriesSummable_mangoldt_div_log c s hs
     have hLSeriesSummable : ∀ v ∈ P, LSeriesSummable (localLogCoeff c v) s :=
       fun v _ ↦ (localLogCoeff_lseries_eq_neg_log c v s hs0).1
     have hrS : LSeriesSummable (∑ v ∈ P, localLogCoeff c v) s := LSeriesSummable.sum hLSeriesSummable
@@ -212,7 +254,7 @@ theorem exists_entire_factor_removing_primes (c : HeckeCharacter K) (T : Finset 
       split_ifs <;> simp
     have hFilteredSeriesSummable : LSeriesSummable
         (fun n ↦ if ∀ ℓ ∈ T, ¬ ℓ ∣ n then c.twistedMangoldt n / (Real.log n : ℂ) else 0) s := by
-      have := hSeriesEstimate.sub hrS
+      have := hFullSeriesSummable.sub hrS
       rw [hfg, add_sub_cancel_right] at this
       exact this
     rw [hfg, LSeries_add hFilteredSeriesSummable hrS, LSeries_sum hLSeriesSummable, Complex.exp_add, Complex.exp_sum]

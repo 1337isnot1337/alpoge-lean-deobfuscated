@@ -1,7 +1,41 @@
 /- Reading edition
-Shows that if a Hecke character inverts a realized Galois character away from a nonzero
-ideal, then its base change to the abelian extension is principal, using Frobenius powers
-landing in inertia.
+P.M43478 · Why is the base change of a character inverting a realized Galois character principal?
+
+project-zeros · `Deduction2.ZetaDivisibility` (`v648205.w538264`, source line 9).
+Uses `isPrincipal_iff_of_eq_away_from` (`w008666`, `P.M92337`), `realizingHeckeCharacter`
+(`w043416`, `P.M71685`), `HeckeCharacter.trivialValue` (`v122109`, `P.M58045`), and
+`HeckeCharacter.one_isPrincipal` (`w741520`, `P.M64010`).
+
+Main theorem: `lift_isPrincipal_of_inverse_twist` (`w181578`, source lines 48–81).
+Assumes a Galois extension `K'/K` of number fields (45–46), `hr : galoisCharacterRealization`
+(`w590000`) and `hhk : heckeAnalyticContinuation` (`w632576`), `hab : ∀ a b : Gal(K'/K),
+a * b = b * a`, a character `c` on `K` and its base change `c'` on `K'` with `c'.toFun I =
+c.toFun (Ideal.relNorm (𝓞 K) I)`, a character `χ : Gal(K'/K) →* ℂˣ`, a nonzero ideal
+`a : Ideal (𝓞 K)` (`ha : a ≠ ⊥`), and `c.toFun p * (realizingHeckeCharacter hr χ).toFun p = 1`
+for every maximal ideal `p` with `¬ a ≤ p`. Proves `c'.isPrincipal2` (`v137734`).
+Unused hypothesis: `hab` is accepted in the signature (line 49) but never referenced in the proof
+body, since `IsArithFrobAt.exists_of_isInvariant`, `hr`, and `frob_pow_inertiaDeg_mem_inertia` do
+not require `Gal(K'/K)` to be abelian.
+
+1. Power and Frobenius helpers (15–43; write `c(I) := c.toFun I` and `c'(Q) := c'.toFun Q`).
+   `toFun_pow3` (`w943153`, 15–19) gives `c(I^n) = c(I)^n`. `frob_pow_inertiaDeg_mem_inertia`
+   (`w122188`, 21–43) takes an arithmetic Frobenius `σ` at a maximal ideal `Q` of `𝓞 K'`, proves
+   by induction on `k` that `(σ^k) • x ≡ x^(q^k) (mod Q)` where `q = Nat.card (𝓞 K ⧸ Q.under 𝓞 K)`
+   (26–34), substitutes `q^(Q.inertiaDeg (𝓞 K)) = Nat.card (𝓞 K' ⧸ Q)` (35–37), and applies
+   `FiniteField.pow_card` to conclude `σ ^ Q.inertiaDeg (𝓞 K) ∈ Q.inertia Gal(K'/K)` (38–43).
+2. Evaluating `c'` away from `a' := a.map (algebraMap (𝓞 K) (𝓞 K'))` (56–80).
+   Injectivity of `algebraMap : 𝓞 K →+* 𝓞 K'` and `ha` give `a' ≠ ⊥` (56–59). For any maximal
+   ideal `Q` with `¬ a' ≤ Q`, we have `¬ a ≤ p := Q.under (𝓞 K)` (63). Pick an arithmetic
+   Frobenius `σ` at `Q` (64). Substituting `hr`'s formula into `c(p) * (realizing χ)(p) = 1`
+   rules out the `0` branch (80), so `χ` is trivial on `Q.inertia Gal(K'/K)` and `c(p) * χ σ = 1`
+   (70–71). Raising to `f := Q.inertiaDeg (𝓞 K)` kills `(χ σ)^f = χ (σ^f) = 1` by step 1, giving
+   `c(p)^f = 1` (72–77), hence `c'(Q) = c(relNorm Q) = c(p^f) = c(p)^f = 1` (78–79).
+3. Principality transfer (81).
+   Applies `isPrincipal_iff_of_eq_away_from` (`P.M92337`) with `a'` and `one_isPrincipal`.
+
+Small-case check: for a quadratic extension `K'/K` and a quadratic character `χ` (`χ² = 1`) with
+`c(p) = χ(σ_p)⁻¹` outside `a`, an inert prime `Q` (`f = 2`) has `c'(Q) = c(p)² = (±1)² = 1`, while
+a split prime `Q` (`f = 1`) has `χ(σ_Q) = 1` and `c'(Q) = c(p) = 1`.
 -/
 
 import Mathlib
@@ -63,7 +97,7 @@ theorem lift_isPrincipal_of_inverse_twist (hr : galoisCharacterRealization) (hhk
   have ha' : a' ≠ ⊥ := by
     rw [haPrimeDef, Ne, Ideal.map_eq_bot_iff_of_injective (FaithfulSMul.algebraMap_injective _ _)]
     exact ha
-  have hMaximalIdealAux : ∀ Q : Ideal (𝓞 K'), Q.IsMaximal → ¬ a' ≤ Q →
+  have hcPrimeEqOneAway : ∀ Q : Ideal (𝓞 K'), Q.IsMaximal → ¬ a' ≤ Q →
       c'.toFun Q = (HeckeCharacter.trivialValue K').toFun Q := by
     intro Q hQ hnot
     have hNotLeUnder : ¬ a ≤ Q.under (𝓞 K) := fun hle => hnot (Ideal.map_le_iff_le_comap.mpr hle)
@@ -73,8 +107,8 @@ theorem lift_isPrincipal_of_inverse_twist (hr : galoisCharacterRealization) (hhk
     have hrc : (Chebotarev.realizingHeckeCharacter hr χ).toFun (Q.under (𝓞 K)) =
         (hr K K' χ).choose.toFun (Q.under (𝓞 K)) := rfl
     rw [hrc, hrec] at hmul
-    split_ifs at hmul with hCase3
-    · have hχ := hCase3 _ (frob_pow_inertiaDeg_mem_inertia Q σ hσ)
+    split_ifs at hmul with hChiTrivInertia
+    · have hχ := hChiTrivInertia _ (frob_pow_inertiaDeg_mem_inertia Q σ hσ)
       have h2 : ((χ σ : ℂˣ) : ℂ) ^ Q.inertiaDeg (𝓞 K) = 1 := by
         rw [← Units.val_pow_eq_pow_val, ← map_pow, hχ, Units.val_one]
       have h3 : c.toFun (Q.under (𝓞 K)) ^ Q.inertiaDeg (𝓞 K) *
@@ -84,7 +118,7 @@ theorem lift_isPrincipal_of_inverse_twist (hr : galoisCharacterRealization) (hhk
       rw [hc', Ideal.relNorm_eq_pow_of_isMaximal Q (Q.under (𝓞 K)), toFun_pow3, h3]
       rfl
     · simp at hmul
-  exact (isPrincipal_iff_of_eq_away_from hhk a' ha' hMaximalIdealAux).mpr HeckeCharacter.one_isPrincipal
+  exact (isPrincipal_iff_of_eq_away_from hhk a' ha' hcPrimeEqOneAway).mpr HeckeCharacter.one_isPrincipal
 
 end
 
