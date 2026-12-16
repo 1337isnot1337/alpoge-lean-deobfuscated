@@ -44,11 +44,11 @@ theorem assemble_galois_scaling (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCom
   obtain ⟨M₂, p₂, -, f₂, -⟩ := exists_level_wronskian_automorphic c lv wo sl w b
   have p₃ : 0 < M₁ * M₂ * M := by positivity
   have d₃ : 3 ∣ M₁ * M₂ * M := (d₁.mul_right _).mul_right _
-  have f₀ : ∀ i, D.hFLe3 (M₁ * M₂ * M) k (exceptionRateNNReal C i) := fun i => homogeneousCoeffs_of_level_dvd lv d₃ (automorphic_of_tuple_coord w i)
+  have f₀ : ∀ i, D.IsAutomorphicForm (M₁ * M₂ * M) k (exceptionRateNNReal C i) := fun i => homogeneousCoeffs_of_level_dvd lv d₃ (automorphic_of_tuple_coord w i)
   replace f₁ := fun i => homogeneousCoeffs_of_level_dvd lv ((dvd_mul_right M₁ M₂).mul_right M) (f₁ i)
   replace f₂ := fun i => homogeneousCoeffs_of_level_dvd lv ((dvd_mul_left M₂ M₁).mul_right M) (f₂ i)
   have J : ∀ x x', C.IsConjugateAtLevel σ u M x x' → ∀ w (ι : Type) (F F' : ι → Vec2 D.n ℝ → ℂ),
-      (∀ i, D.hFLe3 (M₁ * M₂ * M) w (F i) ∧ D.hFLe3 (M₁ * M₂ * M) w (F' i)) →
+      (∀ i, D.IsAutomorphicForm (M₁ * M₂ * M) w (F i) ∧ D.IsAutomorphicForm (M₁ * M₂ * M) w (F' i)) →
       (∀ x x', C.IsConjugateAtLevel σ u M x x' → ∃ s : ℂ, s ≠ 0 ∧ ∀ i, F' i x' = s * σ (F i x)) → ∀ I J : Fin (c.N + 1) → ι,
         σ (PureShimura2.LinearGroup.local_constancy_of_analytic_ring c (F ∘ I) x) * PureShimura2.LinearGroup.local_constancy_of_analytic_ring c (F' ∘ J) x' = σ (PureShimura2.LinearGroup.local_constancy_of_analytic_ring c (F ∘ J) x) * PureShimura2.LinearGroup.local_constancy_of_analytic_ring c (F' ∘ I) x' := fun x x' ⟨v, m, g⟩ w ι F F' f q =>
     disjoint_center D C c σ x x' v _ w ι F F' p₃ d₃ m f fun y y' r =>

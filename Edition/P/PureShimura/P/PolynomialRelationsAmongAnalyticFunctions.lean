@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LinearGroup.FunctionalRelations
 open Matrix Complex MvPolynomial Filter Topology
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 section
 variable {A ι n : Type} [Fintype n] [DecidableEq n] {X : Set A}
@@ -64,7 +64,7 @@ theorem exists_mul_det_cross_sub_eq_zero {𝓜 : Subalgebra ℂ (A → ℂ)}
     (aevalTower_aeval_scaled : (A → ℂ) → A → n → ℂ) (ch : ∀ (F : Option n → A → ℂ) P, (∀ o, F o ∈ 𝓜) → VanishesOnRays X F P → ∀ x ∈ X, ∀ s,
       ∑ o, eval (fun o => s * F o x) (pderiv o P) • aevalTower_aeval_scaled (F o) x = 0)
     (σ : ℂ ≃+* ℂ) (R : A → A → Prop) (r1 : ∀ x ∈ X, ∃ x' ∈ X, R x x') (r2 : ∀ x' ∈ X, ∃ x ∈ X, R x x')
-    {F F' : ι → A → ℂ} (m : ∀ i, F i ∈ 𝓜 ∧ F' i ∈ 𝓜) (p : ∀ x x', R x x' → Orthogonal2 (fun i => σ (F i x)) fun i => F' i x')
+    {F F' : ι → A → ℂ} (m : ∀ i, F i ∈ 𝓜 ∧ F' i ∈ 𝓜) (p : ∀ x x', R x x' → NonzeroScalarProportional (fun i => σ (F i x)) fun i => F' i x')
     (rel : ∀ e : Option n → ι, ∃ P ≠ 0, VanishesOnRays X (F ∘ e) P) (W : (n → A → ℂ) → A → ℂ)
     (hW : ∀ f x, W f x = (of fun i => aevalTower_aeval_scaled (f i) x).det) (I J : n → ι) (hMemM4 : W (F ∘ J) ∈ 𝓜) {y : A} (hy : y ∈ X)
     (h0 : W (F ∘ J) y ≠ 0) : ∃ b ∈ 𝓜, (∃ x' ∈ X, b x' ≠ 0) ∧ ∀ x ∈ X, ∀ x' ∈ X, R x x' →
@@ -154,7 +154,7 @@ theorem chain_of_normal (c : ThetaCoordinateChange D) {ι : Type} [Fintype ι] {
   exact (Finset.sum_congr rfl fun o _ => mul_left_comm _ _ _).trans this
 
 theorem rel (sl : EntrywiseAnalyticAt.automorphicFormsClosure) (h : F.IndependentFormCountBound) {M w m : ℕ} (m0 : 0 < M) (base_ad_cube_mul_vec : 3 ∣ M) (hm : D.hFinMod ⊤ D.y₀ = m)
-    {G : Option (Fin (m + 1)) → Vec2 D.n ℝ → ℂ} (g : ∀ o, D.hFLe3 M w (G o)) : ∃ P ≠ 0, VanishesOnRays D.X G P := by
+    {G : Option (Fin (m + 1)) → Vec2 D.n ℝ → ℂ} (g : ∀ o, D.IsAutomorphicForm M w (G o)) : ∃ P ≠ 0, VanishesOnRays D.X G P := by
   obtain ⟨C, hC⟩ := h D M ⊤ D.y₀ m0 base_ad_cube_mul_vec EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.left_combined_of_linear_input
   obtain ⟨𝓜, hSub19⟩ := (sl D).1
   rw [hm] at hC
@@ -206,7 +206,7 @@ theorem disjoint_center (ch : N.BoundedFrobeniusPrime) (overflow_le_bucket_capac
   have r2 : ∀ x' ∈ D.X, ∃ x ∈ D.X, C.IsConjugateAtLevel σ u M x x' := fun x' hx' =>
     let ⟨x, v, a, b⟩ := (correspondenceOfDatum C).tot M _ _ _ _ M0 hNilpComm h' x' hx'
     ⟨x, (C.wf _ _ _ _ a).2.1, (e M M0 x x').2 ⟨v, a, b⟩⟩
-  have hLocalF : ∀ I, D.hFLe3 M ((c.N + 1) * w + 1) (local_constancy_of_analytic_ring c (F ∘ I)) := fun I => wo D c M w _ fun i => (hCoordForm _).1
+  have hLocalF : ∀ I, D.IsAutomorphicForm M ((c.N + 1) * w + 1) (local_constancy_of_analytic_ring c (F ∘ I)) := fun I => wo D c M w _ fun i => (hCoordForm _).1
   have hLocalFMem : ∀ I, local_constancy_of_analytic_ring c (F' ∘ I) ∈ 𝓜 := fun I => (hSub19 _).2 (wo D c M w _ fun i => (hCoordForm _).2).1
   obtain ⟨b, hMem97, ⟨x₀, hx₀, hx0⟩, hb⟩ := exists_mul_det_cross_sub_eq_zero ir (aevalTower_aeval_scaled c) (fun G P g v x hx s => chain_of_normal c (fun o => (hLast _).1 ((hSub19 _).1 (g o)).1) v hx s)
     σ (C.IsConjugateAtLevel σ u M) (fun x hx => let ⟨x', v, a, b⟩ := (hA x hx).1; ⟨x', (C.wf _ _ _ _ a).2.1, v, a, b⟩) r2

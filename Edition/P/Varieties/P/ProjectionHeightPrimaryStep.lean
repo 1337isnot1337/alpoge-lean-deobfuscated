@@ -48,7 +48,7 @@ theorem projection_height_bound_of_foundations : CoreFoundations → projectionH
   have hELe : E ≤ (s + 2) * E := Nat.le_mul_of_pos_left _ (by omega)
   refine ⟨L, R, inferInstance, numFieldL, inferInstance, inferInstance, inferInstance, j ∘ x₀, t, χ', ?_, ⟨fun H m u => ?_, hUp.2⟩, t₁,
     fun z => evalHom (by rw [z, map_zero]), t₂, hChiSpec.trans ((GrowthBounds6.le_pow_self4 r2 k).trans (Nat.pow_le_pow_right (by omega) (by omega))),
-    fun α => (C.PrimitiveElement2.discriminant_estimates_le_bound (A := 0) (s := s + finrank ℚ K) (by omega) b hτ (hq (s + 1) (k + 1) p K τ _ (by omega) (hChiRest α))).trans
+    fun α => (C.PrimitiveElement2.le_mul_of_le_mul_add_sum (A := 0) (s := s + finrank ℚ K) (by omega) b hτ (hq (s + 1) (k + 1) p K τ _ (by omega) (hChiRest α))).trans
       (mul_le_mul_of_nonneg_right ?_ (zero_le_one.trans b))⟩
   · exact (finrank_mul_finrank ℚ K L).ge.trans ((GrowthBounds6.segmentProfile (GrowthBounds6.le_two_mul_pow_one _) (dg.trans (GrowthBounds6.le_pow_self4 r2 E))).trans
       (Nat.pow_le_pow_right (by omega) (by omega)))

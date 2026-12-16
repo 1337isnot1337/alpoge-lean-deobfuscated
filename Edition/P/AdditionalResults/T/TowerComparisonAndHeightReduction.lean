@@ -19,7 +19,7 @@ theorem coeff_weight_le (g : ℕ) : T 170 (T (50 * T 8 g) (T 8 g)) ≤ W g := (T
   have b := Nat.mul_le_mul_right (T 8 g) (show 65536 ≤ T 8 g from large_T 8 g)
   have c : 65536 ≤ T 8 g := large_T 8 g
   exact le_trans (by omega) (a.trans_eq (slotDegree_succ 8 _).symm)) 1))
-theorem left_supplement_of_base (al : AlgebraicDependenceBound4) (valuation5 : NullstellensatzBound) (lo : LocalLogApproximationAndSeparation) {L κ Λ I : Type} [Field L] [IsAlgClosed L] [CharZero L] [Fintype κ] [Fintype I] {n g : ℕ}
+theorem exists_jacobian_ratio_unit_valuation (al : AlgebraicDependenceBound4) (valuation5 : NullstellensatzBound) (lo : LocalLogApproximationAndSeparation) {L κ Λ I : Type} [Field L] [IsAlgClosed L] [CharZero L] [Fintype κ] [Fintype I] {n g : ℕ}
     {D} {w : κ → L} {S : Fin (n + 1) → κ} (lam : Λ → ℚ) (a : I → L) (c : DualTranscendenceBasis ℚ D (w ∘ S)) (h : B.StructuralData g (w ∘ S) w) (k : card I ≤ g + g)
     (t : ∀ i, HasBoundedAlgebraicRelation4 ℚ (T 8 g) (w ∘ S) (a i)) : ∃ (U Λ' : Type) (_ : Fintype U) (_ : Fintype Λ') (mu : Λ' → ℚ)
       (u : Option U → Fin (n + 1) → MvPolynomial (Fin (n + 1) ⊕ Λ ⊕ Λ') ℤ) (j : Option U → L),

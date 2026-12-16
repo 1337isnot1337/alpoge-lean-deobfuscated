@@ -98,7 +98,7 @@ theorem pull (left_supplement_of_base : AnalyticFrameCoordinates) [CharZero k] {
     (hDvrDichotomy : ∀ O : ValuationSubring K, IsDiscreteValuationRing O → (∀ a, algebraMap W K a ∈ O) ∨ IsDiscreteValuationRing (O.comap (algebraMap W K)))
     {N n : ℕ} (ξ : Fin N → K) (htPos2 : adjoin k (range ξ) = ⊤) {z : Fin n → W} {D : Fin n → Derivation k W W} (tb : IsTranscendenceBasis k z)
     (hDerivDelta3 : (Matrix.of fun i j => D i (z j)) = 1) : n ≤ N ∧ ∃ (σ : Type) (_ : Fintype σ) (_ : DecidableEq σ) (y : σ → K) (E : σ → Derivation k K K) (φ : K),
-      hFLe3 y E ∧ range y ⊆ range ξ ∧ φ ≠ 0 ∧ ∀ m g, Regular2 D m g → TaggedIndex E m (fun O => ht ξ O ^ (2 * N * m)) (φ ^ m * algebraMap W K g) := by
+      TranscendenceBasisWithDualDerivations y E ∧ range y ⊆ range ξ ∧ φ ≠ 0 ∧ ∀ m g, Regular2 D m g → TaggedIndex E m (fun O => ht ξ O ^ (2 * N * m)) (φ ^ m * algebraMap W K g) := by
   classical
   have du : ∀ a b, D a (z b) = if a = b then 1 else 0 := fun a b => congrFun (congrFun hDerivDelta3 a) b
   have fg : FinitelyGeneratedExtension k K := by

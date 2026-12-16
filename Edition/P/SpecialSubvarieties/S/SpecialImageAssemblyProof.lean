@@ -17,7 +17,7 @@ noncomputable section
 namespace ShimuraComponentBounds.H.RationalSlTwoWeights
 open Matrix PureShimura2 PureShimuraBounds2.K PureShimuraBounds2.K.P
 open PureShimuraBounds2 (ContainsSpecialLinear2 A MonotoneWithAckermannLowerBound hxPolar coeffBound2 isBoundedDatum ExplicitInequalities2 scaledThetaPairs complexEquality FiniteCoords)
-open Siegel2 (Orthogonal2 bound_of_combined_polynomial_families)
+open Siegel2 (NonzeroScalarProportional bound_of_combined_polynomial_families)
 open Siegel2.F (coordForm dim)
 
 theorem one2 {P κ ι : Type} [Fintype κ] [Countable ι] {X W : Set P} {θ : P → κ → ℂ} {𝒯} (p2 : Siegel2.F.BinaryPolynomial2) (hLower8 : Siegel2.F.ProductExpansionNormBounds)
@@ -92,7 +92,7 @@ theorem special_image_bound_assembly (a : OptimalSubvarietyInputs) (xs : LieAndA
   have hAlgTop := n1.1 _ _ (lm.alg (l.1, ⊤) x (hImplies ⟨ad.1, ad.2.1, fun _ _ _ _ => trivial, PureShimura2.L.mem_realSpan_top⟩)).1.1
     ((((coordinate_comparison_holds g M lv r 𝔲 𝒟 hThreeDvdM B _ _ _ hBaseD).2.1 ⊤).1 _).1 (closedPullback_of_inputs g M lv r 𝔲 𝒟 hThreeDvdM B _ _ _ hBaseD _ hEThree)).1
   have hAlg := lm.alg l x (hImplies ad)
-  have cn : ∀ T ∈ MixedShimura2.siegelBlockMatrices g r, ∀ t : ℂ, t ≠ 0 → Orthogonal2 (bound_of_combined_polynomial_families M (MixedShimura2.tau2 T)) ((t • MixedShimura2.co M T) ∘ fun c => (none, c)) := fun T h t t0 =>
+  have cn : ∀ T ∈ MixedShimura2.siegelBlockMatrices g r, ∀ t : ℂ, t ≠ 0 → NonzeroScalarProportional (bound_of_combined_polynomial_families M (MixedShimura2.tau2 T)) ((t • MixedShimura2.co M T) ∘ fun c => (none, c)) := fun T h t t0 =>
     ⟨t, t0, funext fun c => congrArg (t * ·) (((a.b.hB1 g r).1 T h).2.2.2 M (none, c)).2⟩
   let s := scaleOfGrowthBound regularOfDiff hSizeData.1.1
   have u0 : R ≤ F R := s.up (i := 0) (j := 1)

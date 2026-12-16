@@ -149,7 +149,7 @@ theorem exists_supported_translate_relation {v : Place2 K} (e : down2 L w = down
   rw [h v rfl, Finset.sum_eq_zero_iff_of_nonneg fun _ _ => by positivity] at this
   exact one_ne_zero ((if_pos rfl).symm.trans (this 1 (Finset.mem_univ _)))
 variable (K) in
-theorem compare_of_coordinate_dependence (f : R.Finite) : ∃ (W : AddSubgroup (AdditiveUnits K)) (k : ℕ), V (down2 L ⁻¹' R) k ≤ W ∧ (∀ g : Gal(K/L), ∀ x ∈ W, galoisAct2 g x ∈ W) ∧
+theorem exists_galois_descent_addSubgroup (f : R.Finite) : ∃ (W : AddSubgroup (AdditiveUnits K)) (k : ℕ), V (down2 L ⁻¹' R) k ≤ W ∧ (∀ g : Gal(K/L), ∀ x ∈ W, galoisAct2 g x ∈ W) ∧
     (∀ x, (∀ g : Gal(K/L), galoisAct2 g x - x ∈ W) → ∃ c : AdditiveUnits L, up K c - x ∈ W) ∧ W ≤ U (down2 L ⁻¹' R) := by
   obtain rfl | ⟨v₀, m₀⟩ := R.eq_empty_or_nonempty
   · exact ⟨⊤, 0, le_top, fun _ _ _ => trivial, fun _ _ => ⟨0, trivial⟩, fun _ _ _ => False.elim⟩

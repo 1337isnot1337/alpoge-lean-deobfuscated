@@ -19,6 +19,6 @@ namespace ZilberPink3.J
 open Siegel2 BundledAxiomProjections
 
 theorem combined_hypotheses_of_inputs (e : BoundedThetaChartEquations) (t : BoundedLieOrbitEquations) (s : BoundedLieDecomposition) (n : MixedShimura2.Special2.SegmentOutputsStatement) : CombinedHypotheses :=
-  ⟨K.first_joint_of_inputs, e, left_independent_input_proof, bounded_family_statement_holds left_independent_input_proof, hb e, radius2 n e, level_from_height_bound, s, pair2 t, admissible_of_index, exists_galois_lift, size⟩
+  ⟨K.first_joint_of_inputs, e, countingToAnalyticCurve_holds, bounded_family_statement_holds countingToAnalyticCurve_holds, hb e, radius2 n e, level_from_height_bound, s, pair2 t, admissible_of_index, exists_galois_lift, size⟩
 
 end ZilberPink3.J

@@ -56,7 +56,7 @@ lemma DeductionBoxBound.basis2 (hN : N ≤ 2 ^ k) : DeductionBoxBound Frame2 T h
     let := Val.empty2
     refine of_size_le (prod_uniform fun q => reindex_vars (deduction_cost_bound (hIndexJ.trans hN)) fun p => (q, p)) ?_
     gcongr
-  exact Box.of_dist_le2 (@hasFamilySizeWithAdvice.compare_of_coordinate_dependence Val.empty2 _ _ _ _ _ hp) fun x => IsSign.abelianProd fun g => IsSign.abelianProd fun q => IsSign.indicator2 _
+  exact Box.of_dist_le2 (@hasFamilySizeWithAdvice.prod_of_hasSizeBound Val.empty2 _ _ _ _ _ hp) fun x => IsSign.abelianProd fun g => IsSign.abelianProd fun q => IsSign.indicator2 _
 
 lemma DeductionBoxBound.to_flagged_boxes (H : DeductionBoxBound Frame2 T h i p W N b) (hN : N ≤ 2 ^ k) (hb : τ + v + 2 * k + 3 ≤ b) :
     FlaggedBoxBound Frame2 T h i (p + ⟨0, W * N * b, W * N * b + W * N * b, 0, 0⟩) W N τ v := by

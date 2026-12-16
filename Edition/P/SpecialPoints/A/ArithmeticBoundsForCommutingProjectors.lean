@@ -16,7 +16,7 @@ noncomputable section
 namespace PureShimuraBounds2.hBetaLe5.ThetaNormalization2
 open PureShimura2 PureShimuraBounds2.K Matrix Filter Topology
 variable {D : Datum2} {R : ℕ}
-theorem left_independent_input_proof : {p : SquareMatrix D.n ℂ | p * p = p ∧ ∀ x, ad D.L ℂ x * p = p * ad D.L ℂ x}.Countable := by
+theorem countable_ad_commuting_idempotents : {p : SquareMatrix D.n ℂ | p * p = p ∧ ∀ x, ad D.L ℂ x * p = p * ad D.L ℂ x}.Countable := by
   have : SecondCountableTopology (SquareMatrix D.n ℂ) := inferInstanceAs (SecondCountableTopology (Fin D.n → Fin D.n → ℂ))
   have := (discreteTopology_subtype_iff (S := {p : SquareMatrix D.n ℂ | p * p = p ∧ ∀ x, ad D.L ℂ x * p = p * ad D.L ℂ x})).2 fun p ⟨a, b⟩ => by
     have k : Continuous fun x : SquareMatrix D.n ℂ => (1 - (x - p) * (x - p)).det :=
@@ -33,7 +33,7 @@ theorem commuting_idempotent_entry_bound (h : isBoundedDatum D R) {p : SquareMat
   have : BoxRow (hFrame7 h.1) D.L 0 := ⟨h.2.1⟩
   have d : coeffBound2 (A 1 R) fun q : Unit × SquareMatrix D.n ℂ => q.2 * q.2 = q.2 ∧ ∀ x, ad D.L ℂ x * q.2 = q.2 * ad D.L ℂ x := predicate_bound_ack_six h.1
   have c : lexKey ℂ (SquareMatrix D.n ℂ) ≤ A 1 R := le_ack_six_of_scale_bound h.1 _
-  have r : firstRadius ℂ (A 2 (A 1 R)) () p := ((everyAtom.complex_fiber_witnesses Unit _ _ ((hcLe3 h.1).exists_model_with_given_periods 1) (Nat.zero_le _) c _ d () () p ⟨a, b⟩).2 left_independent_input_proof).1
+  have r : firstRadius ℂ (A 2 (A 1 R)) () p := ((everyAtom.complex_fiber_witnesses Unit _ _ ((hcLe3 h.1).exists_model_with_given_periods 1) (Nat.zero_le _) c _ d () () p ⟨a, b⟩).2 countable_ad_commuting_idempotents).1
   rw [ack_iterate_comp] at r
   have t : hasBoundedCoords ℂ (A 1 (A 3 R)) p := everyAtom.coordinate_height_transfer.1 Unit _ _ ((hcLe3 h.1).exists_model_with_given_periods 3) (Nat.zero_le _) (c.trans (ack_iterate_mono_index2 (by omega) R)) _ _ (·.elim) r
   rw [ack_iterate_comp] at t

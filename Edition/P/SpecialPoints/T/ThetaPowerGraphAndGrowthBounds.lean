@@ -14,7 +14,7 @@ noncomputable section
 namespace PureShimuraBounds2.U.isDefinedAtLevel
 open PureShimura2 PureShimura2.HasLocalProductExpansion Matrix MvPolynomial PureShimuraBounds2.K Set
 open GrowthBounds (IsCutOutByHomogeneousEquations CoordDual)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (coordForm GaloisRelated)
 variable {D E : Datum2} {j R R' : ℕ} {e : Fin j × Fin D.n ≃ Fin E.n}
 
@@ -58,7 +58,7 @@ theorem theta_power_graph_bound (adjugateTracePairing : complexEquivalenceExtens
     (one_smul _ _).symm⟩, congrFun (congrArg Prod.snd o :)⟩, fun ⟨t, t0, u, g, o⟩ => ?_⟩
   choose y m s s' s0 t' q using g
   have x := fun i => (h.2.1 _).1 ((flatten_blocks_of_vector (y i)).symm ▸ m i)
-  choose a a0 r using fun i => show Orthogonal2 ((S.C D).θ 3 fun a => y ⟨0, hJCastNonneg⟩ (e (i, a))) ((S.C D).θ 3 fun a => y i (e (i, a))) from
+  choose a a0 r using fun i => show NonzeroScalarProportional ((S.C D).θ 3 fun a => y ⟨0, hJCastNonneg⟩ (e (i, a))) ((S.C D).θ 3 fun a => y i (e (i, a))) from
     let ⟨γ, g, k⟩ := (B'.sep _ (m ⟨0, hJCastNonneg⟩) _ (m i)).1 ⟨(s i)⁻¹ * s ⟨0, hJCastNonneg⟩, mul_ne_zero (inv_ne_zero (s0 i)) (s0 _), by
       rw [mul_smul, eq_inv_smul_iff₀ (s0 i)]
       exact (congrArg Prod.fst (q i) :).symm.trans (congrArg Prod.fst (q ⟨0, hJCastNonneg⟩) :)⟩

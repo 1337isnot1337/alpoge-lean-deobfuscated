@@ -10,10 +10,10 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.Closure3.Transport3
 open MvPolynomial Filter Topology
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 variable {B κ μ : Type} {x y z : κ → ℂ} {k : ℕ} {a : μ → MvPolynomial κ ℂ}
-theorem hOrderAux : Orthogonal2 x y → Orthogonal2 y x := fun ⟨s, h, e⟩ => ⟨s⁻¹, inv_ne_zero h, by rw [e, inv_smul_smul₀ h]⟩
-theorem point2 : Orthogonal2 x y → Orthogonal2 y z → Orthogonal2 x z := fun ⟨s, h, e⟩ ⟨t, h', e'⟩ => ⟨t * s, mul_ne_zero h' h, by rw [e', e, smul_smul]⟩
+theorem hOrderAux : NonzeroScalarProportional x y → NonzeroScalarProportional y x := fun ⟨s, h, e⟩ => ⟨s⁻¹, inv_ne_zero h, by rw [e, inv_smul_smul₀ h]⟩
+theorem point2 : NonzeroScalarProportional x y → NonzeroScalarProportional y z → NonzeroScalarProportional x z := fun ⟨s, h, e⟩ ⟨t, h', e'⟩ => ⟨t * s, mul_ne_zero h' h, by rw [e', e, smul_smul]⟩
 theorem eval_smul_of_homogeneous11 {P : MvPolynomial κ ℂ} (h : P.IsHomogeneous k) (s : ℂ) (x : κ → ℂ) : eval (s • x) P = s ^ k * eval x P := by
   rw [eval_eq, eval_eq, Finset.mul_sum]
   refine Finset.sum_congr rfl fun d m => ?_
@@ -29,7 +29,7 @@ section
 variable (h : ∀ m, (a m).IsHomogeneous k)
 include h
 theorem eval_family_smul (s : ℂ) (x : κ → ℂ) : evalFamily4 a (s • x) = s ^ k • evalFamily4 a x := funext fun m => eval_smul_of_homogeneous11 (h m) s x
-theorem eval_family_preserves_proportionality : Orthogonal2 x y → Orthogonal2 (evalFamily4 a x) (evalFamily4 a y) := fun ⟨s, n, e⟩ => ⟨_, pow_ne_zero k n, e ▸ eval_family_smul h s x⟩
+theorem eval_family_preserves_proportionality : NonzeroScalarProportional x y → NonzeroScalarProportional (evalFamily4 a x) (evalFamily4 a y) := fun ⟨s, n, e⟩ => ⟨_, pow_ne_zero k n, e ▸ eval_family_smul h s x⟩
 theorem image_cone_eq_cone_comp (hK6 : 0 < k) (X : Set B) (θ : B → κ → ℂ) : evalFamily4 a '' natSmulCancels X θ = natSmulCancels X fun v => evalFamily4 a (θ v) := Set.ext fun q => ⟨by
   rintro ⟨x, ⟨y, m, r⟩, rfl⟩
   exact ⟨y, m, eval_family_preserves_proportionality h r⟩, fun ⟨y, m, s, n, e⟩ => by
@@ -37,8 +37,8 @@ theorem image_cone_eq_cone_comp (hK6 : 0 < k) (X : Set B) (θ : B → κ → ℂ
   exact ⟨_, ⟨y, m, t, ne_zero_pow hK6.ne' n, rfl⟩, (eval_family_smul h t _).trans e.symm⟩⟩
 end
 theorem inv' {X : Set B} {θ : B → κ → ℂ} {p : B → μ → ℂ} (h : IsAdmissible14 X θ p) {v} (m : v ∈ X) : ∃ (t : κ) (e : ℕ) (P : κ → MvPolynomial μ ℂ),
-    (∀ i, (P i).IsHomogeneous e) ∧ (∀ q, Orthogonal2 (p v) q → eval q (P t) ≠ 0) ∧ ∀ y ∈ X, ∀ q, Orthogonal2 (p y) q →
-      (∀ i, θ y i * eval q (P t) = θ y t * eval q (P i)) ∧ (eval q (P t) ≠ 0 → Orthogonal2 (θ y) (evalFamily4 P q)) := by
+    (∀ i, (P i).IsHomogeneous e) ∧ (∀ q, NonzeroScalarProportional (p v) q → eval q (P t) ≠ 0) ∧ ∀ y ∈ X, ∀ q, NonzeroScalarProportional (p y) q →
+      (∀ i, θ y i * eval q (P t) = θ y t * eval q (P i)) ∧ (eval q (P t) ≠ 0 → NonzeroScalarProportional (θ y) (evalFamily4 P q)) := by
   obtain ⟨-, t, e, P, a, b, c⟩ := h v m
   refine ⟨t, e, P, a, ?_, ?_⟩
   · rintro _ ⟨s, n, rfl⟩

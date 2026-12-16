@@ -108,13 +108,13 @@ theorem controlled_modular_pair_bound (𝔰 : Sc) (a : OptimalSubvarietyInputs) 
 end
 
 open PureShimura2 MixedShimura3.L MixedDatum MvPolynomial
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open MixedShimura2 (FixesLowVectors toFiltration_smul2)
 open MixedShimura2.N (monomial_map_apply)
 open GrowthBounds (CoordDual IsCutOutByHomogeneousEquations)
 theorem homogeneous_product_pullback {α κ α' κ' : Type} {u : α' → MvPolynomial α ℂ} {w : κ' → MvPolynomial κ ℂ} {n k : ℕ} (hu : ∀ i, (u i).IsHomogeneous n)
     (hw : ∀ j, (w j).IsHomogeneous 1) {P : MvPolynomial (α' × κ') ℂ} (hP : P.IsHomogeneous k) : ∃ f : α × κ → MvPolynomial (α × κ) ℂ,
-      (∀ c, (f c).IsHomogeneous ((n + 1) * k)) ∧ ∀ x y x' y', x ≠ 0 → y ≠ 0 → Orthogonal2 (fun i => eval x (u i)) x' → Orthogonal2 (fun j => eval y (w j)) y' →
+      (∀ c, (f c).IsHomogeneous ((n + 1) * k)) ∧ ∀ x y x' y', x ≠ 0 → y ≠ 0 → NonzeroScalarProportional (fun i => eval x (u i)) x' → NonzeroScalarProportional (fun j => eval y (w j)) y' →
         ((∀ c, eval (fun i => x i.1 * y i.2) (f c) = 0) ↔ eval (fun i => x' i.1 * y' i.2) P = 0) := by
   refine ⟨fun c => aeval (fun i => rename (·, c.2) (u i.1) * rename (Prod.mk c.1) (w i.2)) P,
     fun c => hP.aeval _ fun i => (hu _).rename_isHomogeneous.mul (hw _).rename_isHomogeneous, ?_⟩
@@ -139,7 +139,7 @@ theorem homogeneous_product_pullback {α κ α' κ' : Type} {u : α' → MvPolyn
 variable {g r M : ℕ} {B : MixedDatum g} {𝔲 : MixedShimura2.Sub r}
 theorem homogeneous_modular_coordinates (Y : MixedShimura2.B.ThetaTransformationHypotheses) (hM : 0 < M) (h2 : 2 ∣ M) (D : MixedShimura2.AsympMonotone g r M 𝔲) {n : ℕ} (d : ∀ i, (D.α i).degree = n) {γ : Siegel2.SubFamily (g + r)}
     (h : FixesLowVectors γ) : ∃ u : Fin D.n → MvPolynomial (MixedShimura2.PreservesUpper g r M) ℂ, (∀ i, (u i).IsHomogeneous n) ∧
-      ∀ T ∈ MixedShimura2.siegelBlockMatrices g r, Orthogonal2 (fun i => eval (MixedShimura2.co M T) (u i)) (D.θ (Siegel2.act2 γ.1 T)) := by
+      ∀ T ∈ MixedShimura2.siegelBlockMatrices g r, NonzeroScalarProportional (fun i => eval (MixedShimura2.co M T) (u i)) (D.θ (Siegel2.act2 γ.1 T)) := by
   obtain ⟨π, m, H⟩ := Y.exists_coord_permutation_of_fixesLow hM h2 h
   refine ⟨fun i => aeval (fun k => C (Siegel2.ex (m (k.1, π.symm k.2) / (4 * M))) * X (k.1, π.symm k.2)) (monomial (D.α i) (1 : ℂ)),
     fun i => by simpa only [one_mul] using (isHomogeneous_monomial (1 : ℂ) (d i)).aeval _ fun k => isHomogeneous_C_mul_X _ _, fun T hT => ?_⟩
@@ -155,7 +155,7 @@ theorem homogeneous_modular_coordinates (Y : MixedShimura2.B.ThetaTransformation
   exact (toFiltration_smul2 (isHomogeneous_monomial (1 : ℂ) (d i)) _ _).trans (congrArg (s ^ n * ·) (eval₂Hom_bind₁ _ _ _ _).symm)
 theorem linear_arithmetic_coordinates (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hAnalytic32 : EntrywiseAnalyticAt.automorphicFormsClosure) {D : Datum2} {k m : ℕ} {θ : Vec2 D.n ℝ → Fin m → ℂ} (bs : scaleFactor5.ExpansionTermIndex M k θ) {δ : IntGL D.n}
     (h : PureShimura2.IsAut2 D.L D.y₀ δ) : ∃ w : Fin m → MvPolynomial (Fin m) ℂ, (∀ j, (w j).IsHomogeneous 1) ∧
-      ∀ y ∈ D.X, Orthogonal2 (fun j => eval (θ y) (w j)) (θ (act2 δ y)) := by
+      ∀ y ∈ D.X, NonzeroScalarProportional (fun j => eval (θ y) (w j)) (θ (act2 δ y)) := by
   choose w hWidthBound periodVector3 using fun j => bs.2.2.2.2 1 (EntrywiseAnalyticAt.certificateBoxes D δ k (θ · j)) (by rw [mul_one]; exact ((hAnalytic32 D).2.2 δ k _ h).2.1 M (bs.2.2.1 j))
   refine ⟨w, hWidthBound, fun y m => ⟨_, pow_ne_zero k (EntrywiseAnalyticAt.P.finite_coord_valuations_below_one cn h m).1, funext fun j => ?_⟩⟩
   rw [Pi.smul_apply, smul_eq_mul, ← periodVector3 j y m, EntrywiseAnalyticAt.certificateBoxes, mul_div_cancel₀ _ (pow_ne_zero k (EntrywiseAnalyticAt.P.finite_coord_valuations_below_one cn h m).1)]

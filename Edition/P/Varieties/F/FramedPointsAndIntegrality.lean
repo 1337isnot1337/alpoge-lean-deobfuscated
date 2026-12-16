@@ -18,7 +18,7 @@ structure GenericFramedPoint {N n : ℕ} {E R J : Type} [Field E] [Field R] [Alg
   exists_generic_point4 : IsGenericPoint4 G x
   one : x l = 1
   top : IntermediateField.adjoin E (Set.range x) = ⊤
-  frame : UniformBounds2.hFLe3 (x ∘ S) D
+  frame : UniformBounds2.TranscendenceBasisWithDualDerivations (x ∘ S) D
 
 def Irred2 : Prop := ∀ (s N n d a b : ℕ) (K : Type) [Field K] [CharZero K] (F : MultiForm s N K), IsNiceForm n d a b F →
   importedIsModel n d a b (defectIdeal d F)
@@ -56,7 +56,7 @@ def Integral : Prop := ∀ (N n d a b e q m : ℕ) (k A L J T I : Type) [Field k
   (∀ i, On2 (gen G) φ (x i) ∧ x i l = 1) → (∀ c, φ c ∈ Algebra.adjoin k (Set.range y)) →
   (∀ i, (∀ u, D (.inl u) (y i) ∈ Algebra.adjoin k (Set.range y)) ∧ ∀ u, D (.inr u) (y i) = 0) →
   IntermediateField.adjoin k (Set.range y ∪ Set.range fun u : I × Fin N => x u.1 u.2) = ⊤ →
-  UniformBounds2.hFLe3 (Sum.elim t fun u => x u.1 (S u.2)) D → UniformBounds2.TaggedIndex D m (fun _ => 1) g →
+  UniformBounds2.TranscendenceBasisWithDualDerivations (Sum.elim t fun u => x u.1 (S u.2)) D → UniformBounds2.TaggedIndex D m (fun _ => 1) g →
     ∀ (O : ValuationSubring L) (l' : I → Fin N), Over k O → (∀ i, y i ∈ O) →
       (∀ i, x i (l' i) ≠ 0 ∧ ∀ j, x i j / x i (l' i) ∈ O) →
         g ^ a * (∏ i, eval₂ φ (x i) (diagonalChartPolynomial γ l S) / x i (l' i) ^ b) ^ m ∈ O
@@ -97,7 +97,7 @@ def AlgebraicHeightDomination : Prop := ∀ (k K ι κ : Type) [Field k] [Field 
 
 def AlgebraicTaggedBound : Prop := UniformBounds2.ForAllTranscendenceBases AlgNumbers fun E R _ _ _ _ _ _ _ _ _ _ _ _ t y _ => IsAlgebraicDescentField E R → ∀ (q κ : ℕ) (w : Fin q → E),
   ∃ (r M : ℕ) (L : Type) (_ : Field L) (_ : Algebra E L) (_ : Algebra AlgNumbers L) (_ : IsScalarTower AlgNumbers E L)
-    (ι : Fin r → R →ₐ[E] L) (s : L), 0 < M ∧ UniformBounds2.IsIndependentCompositum ι ∧ s ≠ 0 ∧ ∀ D, UniformBounds2.hFLe3 (k := AlgNumbers) (UniformBounds2.Z t y ι) D →
+    (ι : Fin r → R →ₐ[E] L) (s : L), 0 < M ∧ UniformBounds2.IsIndependentCompositum ι ∧ s ≠ 0 ∧ ∀ D, UniformBounds2.TranscendenceBasisWithDualDerivations (k := AlgNumbers) (UniformBounds2.Z t y ι) D →
       ∀ i, UniformBounds2.TaggedIndex D M (fun _ => 1) (s * (algebraMap E L (one2 w i) ^ κ) ^ M)
 
 def HasBoundedImplicitDerivative : Prop := UniformBounds2.ForAllDerivationBases fun k L σ _ _ _ _ _ _ D => ∀ (M : ℕ) (s : L), 0 < M → ∃ (L' : Type) (_ : Field L')

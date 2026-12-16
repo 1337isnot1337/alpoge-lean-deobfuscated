@@ -67,7 +67,7 @@ theorem exists_complex_matrix_of_commute {P : Matrix n ι ℂ} {j b : Matrix ι 
   rw [hz, hb, add, mulVec_add, hComplexStruct, splitting_map, splitting_map, splitting_map, splitting_map, mulVec_add, mulVec_smul]
   simp only [mulVec_mulVec, Matrix.mul_assoc]
 
-theorem discriminant_estimates_le_bound (m n d : ℕ) (hm : 3 ≤ m) (hd : 0 < d) :
+theorem ack_mul_pow_ack_le_pow_ack_succ (m n d : ℕ) (hm : 3 ≤ m) (hd : 0 < d) :
     (ack (m + 1) (n + 9) * d) ^ ack (m + 1) (n + 9) ≤ (2 * d) ^ ack (m + 2) (n + 1) := by
   have h1 : n + 9 + 1 ≤ ack (m + 2) n := by
     have h := ack_add_one_sq_lt_ack_add_three 2 n

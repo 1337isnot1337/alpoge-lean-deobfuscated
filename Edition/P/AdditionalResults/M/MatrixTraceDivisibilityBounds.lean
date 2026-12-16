@@ -183,7 +183,7 @@ def traceDivisibilityExponent (N : ℕ) : ℕ := 2 ^ matrixDegreeBound N + N + (
 theorem exists_common_divisor_of_trace_dvd {W : Submodule ℚ (Matrix n n ℚ)} {U δ q} (h : LieCongruenceData W U δ q) (q0 : q ≠ 0) {x} (hx : intCastMatrix2 x ∈ W)
     (ht : ∀ w, intCastMatrix2 w ∈ W → q ∣ (w * x).trace) : ∃ r, r ∣ q ∧ (∀ i j, r ∣ x i j) ∧
       (IsUnit r → q ∣ ((traceDivisibilityExponent (Fintype.card n)).factorial * δ) ^ traceDivisibilityExponent (Fintype.card n)) := by
-  obtain ⟨e, e1, e2, hESpec⟩ := eventual_base_mem W
+  obtain ⟨e, e1, e2, hESpec⟩ := exists_int_spanning_family W
   have monoElt : ∀ a b, intCastMatrix2 a ∈ W → intCastMatrix2 b ∈ W → intCastMatrix2 (a * b - b * a) ∈ W := fun a b ha hb => by
     rw [map_sub, map_mul, map_mul]; exact h.lie _ ha _ hb
   choose b hDefinable6 hEntryBound21 using fun u hu p => h.left_combined_of_linear_input u hu _ (e1 p)

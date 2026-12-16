@@ -29,7 +29,7 @@ def levelPowerOperator (ζ : ℂ) : Prop := IsAlgebraic ℚ ζ ∧
   ∀ σ x x' x'' u u'' α β, σ ζ = ζ → D.EquivariantBasisChanges D α → D.EquivariantBasisChanges D β → C.GaloisCompatibleData σ x x' u → C.GaloisCompatibleData σ (H.modularAction D α x) x'' u'' → IsRationallyIntertwined u u'' α β →
     ∀ i j, σ (C.θ 3 (H.modularAction D α x) i / (D.idx5 (α.map Rat.cast) x ^ k * C.θ 3 x j)) =
       C.θ 3 (H.modularAction D β x') i / (D.idx5 (β.map Rat.cast) x' ^ k * C.θ 3 x' j)
-theorem galois_transport_theta_quotient (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (fn : GaloisTransportOfHomomorphisms) (w : ∀ i, D.hFLe3 3 k fun y => C.θ 3 y i) {ζ : ℂ} (z : levelPowerOperator C k ζ) (τ : ℂ ≃+* ℂ) (d β) (t : τ ζ = ζ)
+theorem galois_transport_theta_quotient (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (fn : GaloisTransportOfHomomorphisms) (w : ∀ i, D.IsAutomorphicForm 3 k fun y => C.θ 3 y i) {ζ : ℂ} (z : levelPowerOperator C k ζ) (τ : ℂ ≃+* ℂ) (d β) (t : τ ζ = ζ)
     (t' : τ (C.ζ 3) = C.ζ 3) (h : IsBoundedIsogeny D D d β) : ∃ α, IsBoundedIsogeny D D d α ∧ ∀ y ∈ D.X, ∃ x ∈ D.X, ∀ i j,
       τ (Q.exists_lattice_matrix_factorization k β (C.θ 3 · i) y / C.θ 3 y j) = Q.exists_lattice_matrix_factorization k α (C.θ 3 · i) x / C.θ 3 x j := by
   obtain ⟨B, b⟩ := (absoluteHeight_iff.1 h).2.2.2.2.1
@@ -58,7 +58,7 @@ theorem heights_bounded_of_inputs (aut : Siegel2.F.domainAutomorphismProperties)
     (exceptionRateNNReal : ∃ e w w' : ℕ, 0 < e ∧ 0 < w ∧ 0 < w' ∧ e + w + w' ≤ c ∧ ∀ N : ℕ, 0 < N → ∃ d, d ≠ 0 ∧
       IsBoundedAlgebraic ((_root_.Real.log N + 2) ^ c) d ∧ ∀ α, AdmissibleExtension D D α N ((killingMatrix2 D.L ℤ).det.natAbs + 3) → (∀ i k, (α i k).den ∣ N) → ∃ j, D.IsHolomorphicAtIdentity j ∧
         ExplicitAbc D.X ((_root_.Real.log N + 2) ^ c) d w w' (fun y i => j y * C.θ 3 (W.reindexRat α y) i ^ e) (C.θ 3))
-    (hZetaBounded : flagWeightsSatisfy R (C.ζ 3)) (nm' : ∀ k, (∀ i, D.hFLe3 3 k fun y => C.θ 3 y i) → ∃ ζ, flagWeightsSatisfy R ζ ∧ levelPowerOperator C k ζ)
+    (hZetaBounded : flagWeightsSatisfy R (C.ζ 3)) (nm' : ∀ k, (∀ i, D.IsAutomorphicForm 3 k fun y => C.θ 3 y i) → ∃ ζ, flagWeightsSatisfy R ζ ∧ levelPowerOperator C k ζ)
     (p : ℕ) [Fact p.Prime] (v : RulePiece p) (j : ℕ) (l : 2 < p) : HeightBounded C v j ((j * p + 2) ^ (2 * (R * R) + 2 + c)) := by
   obtain ⟨e₀, w, w', e0, baseIndicator, hWidthBound, -, t⟩ := exceptionRateNNReal
   obtain ⟨k, wt⟩ := (C.base 3 three_pos dvd_rfl).1.full

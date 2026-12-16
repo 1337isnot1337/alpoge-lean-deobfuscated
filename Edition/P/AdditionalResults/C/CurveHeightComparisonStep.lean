@@ -15,7 +15,7 @@ open Polynomial NumberField Finset Module Height
 open Polynomial.Bivariate (swap)
 open scoped Classical
 
-private theorem exists_small_cover_of_rational_fiber {L : Type} [Field L] {P : Orthogonal2} {U : ℝ} [NumberField L] (A : HeightApproximation L P U) (c : L) :
+private theorem exists_small_cover_of_rational_fiber {L : Type} [Field L] {P : InterpolationParams} {U : ℝ} [NumberField L] (A : HeightApproximation L P U) (c : L) :
     ∃ T : Finset L, T.card ≤ P.E ∧ ∀ x, A.B₁.eval x ≠ 0 → A.B₀.eval x / A.B₁.eval x = c → x ∈ T := by
   refine ⟨(A.B₀ - C c * A.B₁).roots.toFinset, (Multiset.toFinset_card_le _).trans ((card_roots' _).trans
     ((natDegree_sub_le _ _).trans (max_le A.natDegree_B0_le ((natDegree_C_mul_le _ _).trans A.natDegree_B1_le)))), fun x hx h => ?_⟩
@@ -178,7 +178,7 @@ theorem exists_generic_height_ratio : BoxPolynomialBasics → CurveFiberRootFact
       have a : S.P.m ≤ S.P.m ^ 4 := Nat.le_self_pow four_ne_zero _
       have b : 44 * S.P.m ^ 4 ≤ S.P.quarticScaleBound := Nat.le_mul_of_pos_right _ (by positivity)
       exact_mod_cast (by omega : 2 * S.P.m + 1 ≤ S.P.quarticScaleBound)
-    have hEDef : (S.P.quarticScaleBound : ℝ) = 44 * S.P.m ^ 4 * S.P.M ^ 2 := by unfold Orthogonal2.quarticScaleBound; push_cast; ring
+    have hEDef : (S.P.quarticScaleBound : ℝ) = 44 * S.P.m ^ 4 * S.P.M ^ 2 := by unfold InterpolationParams.quarticScaleBound; push_cast; ring
     have M2 : (2 : ℝ) ≤ S.P.M := by exact_mod_cast hM
     rw [← hEDef] at l₁ l₂
     refine ⟨height_comparison_of_approx_bounds (by linarith) am hOneLeDeg M2 hU hG q₁ q₂ l₁, ?_⟩

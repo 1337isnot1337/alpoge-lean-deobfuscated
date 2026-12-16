@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace UniformPoints2.C
 open IntermediateField Set GT Module Submodule Filter
-open UniformBounds2 (ForAllFieldExtensions ForAllFinGenExtensions ForAllDerivationBases ForAllBaseChangeEmbeddings ForAllSelfFramedSubmodules ForAllCutOutTuples PrimeDefects hFLe3 FinitelyGeneratedExtension HasLogJacobianValuationBound AdaptedHeightBound UniformLevelControl RelativeDerivation IsValuationAdaptedBasis Uniform2 Box OrderBoundOnPowers satisfiesChartEquations RatiosGenerate FinitenessOverClosure GridBoundary ht growthRate toFamily2 upper_companion)
+open UniformBounds2 (ForAllFieldExtensions ForAllFinGenExtensions ForAllDerivationBases ForAllBaseChangeEmbeddings ForAllSelfFramedSubmodules ForAllCutOutTuples PrimeDefects TranscendenceBasisWithDualDerivations FinitelyGeneratedExtension HasLogJacobianValuationBound AdaptedHeightBound UniformLevelControl RelativeDerivation IsValuationAdaptedBasis Uniform2 Box OrderBoundOnPowers satisfiesChartEquations RatiosGenerate FinitenessOverClosure GridBoundary ht growthRate toFamily2 upper_companion)
 open UniformPoints2.P (ConductorBoundAfterTwist DerivativeStableCoordinates)
 open BoundContext (Over)
 open DerivationHeights.Frame2.J (map_log_jacobian_det)
@@ -42,21 +42,21 @@ def GenericMultiplicityOne : Prop := ∃ T : Finset K, ∀ O, RelativeDerivation
 def UniqueAdaptedPlace (A : Finset K) (u : σ → K) (i : σ) (O : ValuationSubring K) : Prop := IsValuationAdaptedBasis k O u i ∧ Uniform2 O (u i) ∧ DerivativeStableCoordinates k A u ∧ (∀ a ∈ A, a ∈ O) ∧ ∀ O', (∀ a ∈ A, a ∈ O') → IsValuationAdaptedBasis k O' u i → O' = O
 end cmFieldPropertiesProof
 def forAllGenerators (p : ∀ (k K M σ : Type) [Field k] [Field K] [Field M] [Algebra k K] [Algebra K M] [Algebra k M] [Fintype σ] [DecidableEq σ], (σ → Derivation k K K) → M →
-    (Option σ → Derivation k M M) → Prop) : Prop := PrimeDefects fun k K M _ _ _ _ _ _ => ∀ (σ : Type) [Fintype σ] [DecidableEq σ] (z : σ → K) D (y : M) E, hFLe3 (k := k) z D →
-  adjoin K {y} = ⊤ → hFLe3 (k := k) (Option.elim · y (algebraMap K M ∘ z)) E → p k K M σ D y E
+    (Option σ → Derivation k M M) → Prop) : Prop := PrimeDefects fun k K M _ _ _ _ _ _ => ∀ (σ : Type) [Fintype σ] [DecidableEq σ] (z : σ → K) D (y : M) E, TranscendenceBasisWithDualDerivations (k := k) z D →
+  adjoin K {y} = ⊤ → TranscendenceBasisWithDualDerivations (k := k) (Option.elim · y (algebraMap K M ∘ z)) E → p k K M σ D y E
 def ForAllResidueCoordinates (k : Type) [Field k] (p : ∀ (L S σ τ : Type) [Field L] [Field S] [Algebra k L] [Algebra k S] [Fintype σ] [DecidableEq σ] [Fintype τ] [DecidableEq τ] (O : ValuationSubring L), (O →+* S) →
     (σ → L) → σ → (σ → Derivation k L L) → (τ → Derivation k S S) → Prop) : Prop := ∀ (L S σ τ : Type) [Field L] [Field S] [Algebra k L] [Algebra k S] [Fintype σ] [DecidableEq σ] [Fintype τ]
   [DecidableEq τ] (O : ValuationSubring L) (φ : O →+* S) u i E (ε : {j // j ≠ i} ≃ τ) (w : τ → S) Δ, Function.Surjective φ → IsLocalHom φ →
-    (∀ c : k, ∃ h, φ ⟨algebraMap k L c, h⟩ = algebraMap k S c) → hFLe3 (k := k) u E → IsValuationAdaptedBasis k O u i → Uniform2 O (u i) → (∀ j, ∃ h, φ ⟨u j.1, h⟩ = w (ε j)) → hFLe3 (k := k) w Δ → p L S σ τ O φ u i E Δ
+    (∀ c : k, ∃ h, φ ⟨algebraMap k L c, h⟩ = algebraMap k S c) → TranscendenceBasisWithDualDerivations (k := k) u E → IsValuationAdaptedBasis k O u i → Uniform2 O (u i) → (∀ j, ∃ h, φ ⟨u j.1, h⟩ = w (ε j)) → TranscendenceBasisWithDualDerivations (k := k) w Δ → p L S σ τ O φ u i E Δ
 def UniformBasisDegreeBound (v : Prop) (n B : ℕ) : Prop := ForAllDerivationBases fun k K σ _ _ _ _ _ _ D => ∀ [Algebra Qbar k] μ l, FinitelyGeneratedExtension Qbar k → (v → FinitenessOverClosure k K) → card σ = n → (∀ O, 0 < μ O) → GenericMultiplicityOne k μ → Lw D μ l → ∃ m ≤ B, Lw D μ m
 
 def WeightedSectionProperties : Prop := ForAllDerivationBases fun k K _ _ _ _ _ _ _ D => (∀ μ m, (∀ g, g ∈ weightedSections D μ m ↔ AdaptedHeightBound D μ m (fun _ => 1) g) ∧ (GenericMultiplicityOne k μ → (weightedSections D μ m).FG) ∧ ((∀ O, 0 < μ O) → ∀ g ∈ weightedSections D μ m, UniformLevelControl D m g) ∧
     (0 < m → weightedSections D μ m ≠ ⊥ → Algebra.IsAlgebraic (adjoin k {a | ∃ g ∈ weightedSections D μ m, ∃ g' ∈ weightedSections D μ m, a = g / g'}) K → Lw D μ m)) ∧
   (∀ (ι : Type) [Finite ι] (b : ι → K), ∀ w > 0, GenericMultiplicityOne k (hMeasB D w b) ∧ ((∀ i, UniformLevelControl D w (b i)) → ∀ i, b i ∈ weightedSections D (hMeasB D w b) w)) ∧
-  ∀ (F τ : Type) [Field F] [Algebra k F] [Algebra F K] [IsScalarTower k F K] [Fintype τ] [DecidableEq τ] (y : τ → K) D', hFLe3 (k := F) y D' →
+  ∀ (F τ : Type) [Field F] [Algebra k F] [Algebra F K] [IsScalarTower k F K] [Fintype τ] [DecidableEq τ] (y : τ → K) D', TranscendenceBasisWithDualDerivations (k := F) y D' →
     ∃ c ≠ (0 : K), ∀ O, RelativeDerivation F O → ∀ m g γ, HasLogJacobianValuationBound D' O m (g * c ^ m) γ ↔ HasLogJacobianValuationBound D O m g γ
 def RemoveCompanionHypothesis : Prop := ∀ n B, UniformBasisDegreeBound True n B → UniformBasisDegreeBound False n B
-def WeightedSectionTransfer : Prop := ForAllBaseChangeEmbeddings fun k F _ K _ _ _ _ _ _ _ _ j => FinitenessOverClosure k K → GridBoundary F j → ∀ (σ : Type) [Fintype σ] [DecidableEq σ] (z : σ → K) D D', hFLe3 (k := k) z D → hFLe3 (k := F) (j ∘ z) D' →
+def WeightedSectionTransfer : Prop := ForAllBaseChangeEmbeddings fun k F _ K _ _ _ _ _ _ _ _ j => FinitenessOverClosure k K → GridBoundary F j → ∀ (σ : Type) [Fintype σ] [DecidableEq σ] (z : σ → K) D D', TranscendenceBasisWithDualDerivations (k := k) z D → TranscendenceBasisWithDualDerivations (k := F) (j ∘ z) D' →
   (∀ μ m, GenericMultiplicityOne k μ → weightedSections D' (pull μ j.toRingHom) m = span F (j '' weightedSections D μ m)) ∧ ∀ (ι : Type) [Finite ι] (b : ι → K) μ', ∀ w > 0, (∀ O, 0 < μ' O) → (∀ i, j (b i) ∈ weightedSections D' μ' w) →
     (∀ i, UniformLevelControl D w (b i)) ∧ ∀ m, ∀ g ∈ weightedSections D (hMeasB D w b) m, j g ∈ weightedSections D' μ' m
 def GradedSpanValuationDescription : Prop := forAllGenerators fun _ _ M _ _ _ _ _ _ _ _ _ D y E => ∀ μ, ∃ (𝒱 : Set (ValuationSubring M)) (I : ValuationSubring M), (∀ O ∈ insert I 𝒱, DominatesLocalSections E (y ^ 2)⁻¹ O) ∧ Uniform2 I y⁻¹ ∧

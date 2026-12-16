@@ -68,7 +68,7 @@ theorem exists_integral_relation (G : TaggedIndex m V p) {y : T.R} (h : T.extend
   obtain ⟨_, _, _, -, g⟩ := G.2
   obtain ⟨P, a, b, c⟩ := m.exists_polynomial_simple_root y
   choose d t t1 t2 using fun i => g.exists_smul_eq2 (coeff_torusCoaction_mem_invariants (c i).1 (P.natDegree - i))
-  obtain ⟨j, hjCond, hFirstCond⟩ := scale_transfer_props V (fun i : Fin (P.natDegree + 1) => (d i).1) ⟨.last _, fun z => by
+  obtain ⟨j, hjCond, hFirstCond⟩ := exists_div_mem_valuationSubring V (fun i : Fin (P.natDegree + 1) => (d i).1) ⟨.last _, fun z => by
     simpa [show d P.natDegree = 0 from Subtype.ext z, a.coeff_natDegree] using t2 P.natDegree⟩
   have e : ∀ i, algebraMap AlgNumbers T.R (d i / d j) * (t i).1 = algebraMap AlgNumbers T.R (d j)⁻¹ * (T.indicatorWeight (P.coeff i)).coeff (P.natDegree - i) :=
     fun i => by rw [t2, Algebra.smul_def, div_eq_inv_mul, map_mul, mul_assoc]

@@ -37,15 +37,15 @@ theorem action_mul4 (α β : SquareMatrix D.n ℚ) (x : Vec2 D.n ℝ) : modularA
 theorem ratMatrixCast_mul (α β : SquareMatrix D.n ℚ) : criterion_of_coordinate_denominators (α * β) = criterion_of_coordinate_denominators α * criterion_of_coordinate_denominators β := Matrix.map_mul (f := Rat.castHom ℂ)
 theorem slash_of_integral_eq (γ : IntGL D.n) : exists_lattice_matrix_factorization (castMap2 γ) k f = EntrywiseAnalyticAt.certificateBoxes D γ k f := funext fun x =>
   congrArg₂ (fun a b => f a / D.idx5 b x ^ k) (congrFun (PrimeFiltrationFamily.realMatrix_evalPolynomial_eq_cast γ) x) (Matrix.ext fun _ _ => Rat.cast_intCast _)
-theorem automorphic_of_tuple_coord {M : ℕ} {κ : Type} {θ : Vec2 D.n ℝ → κ → ℂ} (w : HasLocalProductExpansion.LaurentPoly D M θ k) (i : κ) : D.hFLe3 M k fun x => θ x i :=
+theorem automorphic_of_tuple_coord {M : ℕ} {κ : Type} {θ : Vec2 D.n ℝ → κ → ℂ} (w : HasLocalProductExpansion.LaurentPoly D M θ k) (i : κ) : D.IsAutomorphicForm M k fun x => θ x i :=
   mul_one k ▸ (w.2 1 _).2 ⟨.X i, MvPolynomial.isHomogeneous_X ℂ i, fun _ _ => (MvPolynomial.eval_X _).symm⟩
-theorem automorphic_pow {M : ℕ} (h : D.hFLe3 M k f) (n : ℕ) : D.hFLe3 M (n * k) fun x => f x ^ n :=
+theorem automorphic_pow {M : ℕ} (h : D.IsAutomorphicForm M k f) (n : ℕ) : D.IsAutomorphicForm M (n * k) fun x => f x ^ n :=
   ⟨(relMatrix D).pow_mem h.1 n, fun γ i y hy => by simp only [h.2 γ i y hy]; ring⟩
 theorem hRowEq {ι β : Type} [DecidableEq ι] (P : β → Prop) {F : ι → β} {f : β} (h : ∀ i, P (F i)) (h' : P f) (j i : ι) :
     P (Function.update F j f i) := (Function.forall_update_iff _ fun _ f => P f).2 ⟨h', fun _ _ => h _⟩ i
 theorem mul_eq_add_pred_mul {k j : ℕ} (h : 0 < k) : k * j = j + (k - 1) * j := by
   rw [← one_add_mul, Nat.add_sub_cancel' (show 1 ≤ k from h)]
-theorem automorphic_wronskian (wo : FunctionalTranscendence.BoundedWronskianPowerExpansion) {M : ℕ} (h : ∀ i, D.hFLe3 M k (F i)) : D.hFLe3 M ((c.N + 1) * k + 1) (local_constancy_of_analytic_ring c F) := wo D c M k F h
+theorem automorphic_wronskian (wo : FunctionalTranscendence.BoundedWronskianPowerExpansion) {M : ℕ} (h : ∀ i, D.IsAutomorphicForm M k (F i)) : D.IsAutomorphicForm M ((c.N + 1) * k + 1) (local_constancy_of_analytic_ring c F) := wo D c M k F h
 
 section
 include cn
@@ -57,7 +57,7 @@ theorem map_mul_sq (h : D.EquivariantBasisChanges D β) (hx : x ∈ D.X) : exist
   have := (spliceComm cn (hZero5 h) hx).2 (criterion_of_coordinate_denominators α)
   rw [realMatrix_map_ofReal2] at this
   rw [exists_lattice_matrix_factorization, exists_lattice_matrix_factorization, exists_lattice_matrix_factorization, action_mul4, ratMatrixCast_mul, this, mul_pow, div_div]; rfl
-theorem slash_eq_of_invariant {M : ℕ} {γ : IntGL D.n} (h : D.hFLe3 M k f) (i : γ ∈ D.level2 M) (hx : x ∈ D.X) : EntrywiseAnalyticAt.certificateBoxes D γ k f x = f x := by
+theorem slash_eq_of_invariant {M : ℕ} {γ : IntGL D.n} (h : D.IsAutomorphicForm M k f) (i : γ ∈ D.level2 M) (hx : x ∈ D.X) : EntrywiseAnalyticAt.certificateBoxes D γ k f x = f x := by
   rw [EntrywiseAnalyticAt.certificateBoxes, h.2 γ i x hx]
   exact mul_div_cancel_left₀ _ (pow_ne_zero _ (finite_coord_valuations_below_one cn (FunctionalTranscendence.HasBoundedAnnihilatingPolynomial.isAut_of_mem_congruence i) hx).1)
 end
@@ -159,12 +159,12 @@ theorem wronskian_slash_eq (h : D.EquivariantBasisChanges D α) (hy : y ∈ D.X)
 
 omit hc ce cn in
 theorem exists_level_wronskian_automorphic (lv : PureShimura2.F.CanonicalHeights2) (wo : FunctionalTranscendence.BoundedWronskianPowerExpansion) (sl : SL) {C : D.ThetaFamilyData} (w : HasLocalProductExpansion.LaurentPoly D 3 (C.θ 3) k) (h : D.EquivariantBasisChanges D α) : ∃ M, 0 < M ∧ 3 ∣ M ∧
-    (∀ i, D.hFLe3 M k (exists_lattice_matrix_factorization α k (exceptionRateNNReal C i))) ∧ ∀ a, D.hFLe3 M (k * ((c.N + 1) * k + 1)) (wronskianProductTerm C c k α a) := by
+    (∀ i, D.IsAutomorphicForm M k (exists_lattice_matrix_factorization α k (exceptionRateNNReal C i))) ∧ ∀ a, D.IsAutomorphicForm M (k * ((c.N + 1) * k + 1)) (wronskianProductTerm C c k α a) := by
   obtain ⟨M, p, s⟩ := (sl D α h).1 3 three_pos
-  have a1 : ∀ i, D.hFLe3 (3 * M) k (exceptionRateNNReal C i) := fun i => homogeneousCoeffs_of_level_dvd lv (dvd_mul_right _ _) (automorphic_of_tuple_coord w i)
-  have a2 : ∀ i, D.hFLe3 (3 * M) k (exists_lattice_matrix_factorization α k (exceptionRateNNReal C i)) := fun i => homogeneousCoeffs_of_level_dvd lv (dvd_mul_left _ _) (s k (exceptionRateNNReal C i) (automorphic_of_tuple_coord w i))
+  have a1 : ∀ i, D.IsAutomorphicForm (3 * M) k (exceptionRateNNReal C i) := fun i => homogeneousCoeffs_of_level_dvd lv (dvd_mul_right _ _) (automorphic_of_tuple_coord w i)
+  have a2 : ∀ i, D.IsAutomorphicForm (3 * M) k (exists_lattice_matrix_factorization α k (exceptionRateNNReal C i)) := fun i => homogeneousCoeffs_of_level_dvd lv (dvd_mul_left _ _) (s k (exceptionRateNNReal C i) (automorphic_of_tuple_coord w i))
   refine ⟨3 * M, by positivity, dvd_mul_right _ _, a2, fun a => ?_⟩
-  have a3 : ∀ i, D.hFLe3 (3 * M) k ((exceptionRateNNReal C ∘ a.1) i) := fun i => a1 (a.1 i)
+  have a3 : ∀ i, D.IsAutomorphicForm (3 * M) k ((exceptionRateNNReal C ∘ a.1) i) := fun i => a1 (a.1 i)
   have := homogeneous_mul (automorphic_wronskian c wo (hRowEq _ a3 (a2 a.2.2) a.2.1)) (automorphic_pow (automorphic_wronskian c wo a3) (k - 1))
   rw [mul_eq_add_pred_mul w.1]
   unfold wronskianProductTerm

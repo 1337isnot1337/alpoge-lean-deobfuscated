@@ -28,7 +28,7 @@ theorem exists_root_of_pow_eq {a : ℂ} {n : ℕ} (hn : 0 < n) (h : a ^ n = 1) :
   exact ⟨ζ, isOfFinOrder_iff_pow_eq_one.2 ⟨n, hn, e.injective (by rw [map_pow, h, map_one])⟩, rfl⟩
 
 omit [IsAlgClosed Q] [CharZero Q] in
-theorem admissible_of_choice {κ : Type} {y z : κ → Q} {t c : ℂ} (t0 : t ≠ 0) (h : ∀ b, t * e (y b) = c * e (z b)) : y = 0 ∨ ∃ u : Q, u ≠ 0 ∧ y = u • z := by
+theorem eq_zero_or_exists_eq_smul {κ : Type} {y z : κ → Q} {t c : ℂ} (t0 : t ≠ 0) (h : ∀ b, t * e (y b) = c * e (z b)) : y = 0 ∨ ∃ u : Q, u ≠ 0 ∧ y = u • z := by
   by_cases hyZero3 : y = 0
   · exact .inl hyZero3
   obtain ⟨b, hb⟩ := Function.ne_iff.1 hyZero3

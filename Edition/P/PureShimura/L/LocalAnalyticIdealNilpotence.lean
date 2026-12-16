@@ -82,7 +82,7 @@ theorem exists_pow_mem_ideal_of_nilpotent {F : Fin N → analyticAtSubalgebra (0
 end
 
 variable {D : Datum2} {M w : ℕ} {y : Vec2 D.n ℝ} (c : ThetaCoordinateChange D)
-theorem s_ne_zero2 (hDistLe6 : ThetaBaseExistence) {κ : Type} {s : Vec2 D.n ℝ → κ → ℂ} (p : 0 < M) (d : 3 ∣ M) (h : ∀ k f, D.hFLe3 M (w * k) f → Int D.X Set.univ k f s)
+theorem s_ne_zero2 (hDistLe6 : ThetaBaseExistence) {κ : Type} {s : Vec2 D.n ℝ → κ → ℂ} (p : 0 < M) (d : 3 ∣ M) (h : ∀ k f, D.IsAutomorphicForm M (w * k) f → Int D.X Set.univ k f s)
     (hy : y ∈ D.X) : s y ≠ 0 := fun z => by
   obtain ⟨r, θ, 𝒯, b⟩ := hDistLe6 D M p d
   obtain ⟨k, wt⟩ : ∃ k, HasLocalProductExpansion.LaurentPoly D M θ k := b.full
@@ -96,7 +96,7 @@ theorem s_ne_zero2 (hDistLe6 : ThetaBaseExistence) {κ : Type} {s : Vec2 D.n ℝ
   rw [Polynomial.eval_zero, Polynomial.eval_map]
   exact this
 theorem coord_pow_mem_cross_ideal (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility) (normExponent : FunctionalTranscendence.DefiningMatrixHeightBound) (hDistLe6 : ThetaBaseExistence) (wz : LinearGroup.WronskianNonvanishing) (he : hadamardDivisionGrowth) {m : ℕ} {s : Vec2 D.n ℝ → Fin m → ℂ}
-    (p : 0 < M) (d : 3 ∣ M) (w0 : 0 < w) (o : ∀ i, D.IsHolomorphicAtIdentity (s · i)) (h : ∀ k f, D.hFLe3 M (w * k) f → Int D.X Set.univ k f s) (hy : y ∈ D.X)
+    (p : 0 < M) (d : 3 ∣ M) (w0 : 0 < w) (o : ∀ i, D.IsHolomorphicAtIdentity (s · i)) (h : ∀ k f, D.IsAutomorphicForm M (w * k) f → Int D.X Set.univ k f s) (hy : y ∈ D.X)
     {i₀ : Fin m} (n : s y i₀ ≠ 0) : ∃ μ, ∀ j, ∃ b : Fin m → (Fin c.N → ℂ) → ℂ, (∀ i, AnalyticAt ℂ (b i) 0) ∧
       ∀ᶠ z in 𝓝 0, z j ^ μ = ∑ i, b i z * ignoreExtra y c (fun x => s y i₀ * s x i - s y i * s x i₀) z := by
   obtain ⟨r, θ, 𝒯, b⟩ := hDistLe6 D M p d
@@ -153,7 +153,7 @@ theorem jets (ch : N.BoundedFrobeniusPrime) (idealUnit : N.domainAutomorphismPro
   obtain ⟨μ, hμ⟩ := coord_pow_mem_cross_ideal c hc ce normExponent hDistLe6 wz he p d w0 (fun i => (fs i).1.1) h hy n0
   obtain ⟨hBoundA4, hBoundB3, one_le_Co, hBoundD7⟩ := shifted_domain_open_convex_bounded c hy
   obtain ⟨G, g1, g2, hGBound⟩ := dg _ _ ((4 * n + 1) * w) _ μ _ hBoundA4 hBoundB3 one_le_Co hBoundD7 (by positivity) (fun i => by
-    have f : D.hFLe3 M w fun x => s y i₀ * s x i - s y i * s x i₀ := ⟨(relMatrix D).sub_mem ((relMatrix D).smul_mem (fs i).1 _)
+    have f : D.IsAutomorphicForm M w fun x => s y i₀ * s x i - s y i * s x i₀ := ⟨(relMatrix D).sub_mem ((relMatrix D).smul_mem (fs i).1 _)
       ((relMatrix D).smul_mem (fs i₀).1 _), fun γ a x b => by simp only [(fs _).2 γ a x b]; ring⟩
     obtain ⟨C, q⟩ := tagCoordMap ch idealUnit cn guardedPhi intCast_mulVec_eq hyPolar p d f
     exact growth_relation_of_poly_bound c hc ce hy f.1.1 (C := |C|) fun x m => (q x m).trans (mul_le_mul (le_abs_self C)
@@ -178,7 +178,7 @@ theorem jets (ch : N.BoundedFrobeniusPrime) (idealUnit : N.domainAutomorphismPro
       have : expTwoPiIDeriv D ≤ n := (Nat.div_le_self _ _).trans ((rank_le_height _).trans hn)
       rw [mul_assoc c₁]
       exact Nat.mul_le_mul_left _ (by nlinarith [Nat.mul_le_mul_right ((4 * n + 1) * w) this])) hk)
-  have z0 : ∀ x ∈ D.X, Siegel2.Orthogonal2 (s x) (s y) → ∀ γ ∈ D.level2 M, act2 γ x ≠ y → shiftedCoordEval y c G (act2 γ x) = 0 := fun x m ⟨t, _, e⟩ γ i q => by
+  have z0 : ∀ x ∈ D.X, Siegel2.NonzeroScalarProportional (s x) (s y) → ∀ γ ∈ D.level2 M, act2 γ x ≠ y → shiftedCoordEval y c G (act2 γ x) = 0 := fun x m ⟨t, _, e⟩ γ i q => by
     have m' := arithmeticAction_mem_of_terms (FunctionalTranscendence.HasBoundedAnnihilatingPolynomial.isAut_of_mem_congruence i) m
     refine hGBound _ (mem_shifted_domain_and_eval c (f := 0) m').1 (fun z => q ?_) fun j => ?_
     · rw [← (c.bij.2 _ m').2.1, sub_eq_zero.1 z, (c.bij.2 y hy).2.1]

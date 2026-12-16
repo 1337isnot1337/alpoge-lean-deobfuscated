@@ -64,7 +64,7 @@ theorem of_mem_span (h : HasLogJacobianValuationBound D O m g γ) (o : Over Ω O
   (mem_span_singleton.1 p).elim fun c e => e ▸ (Algebra.smul_def c g).symm ▸ semiconj h (o c)
 theorem segre_closed_of_polynomial_maps {D' : κ → Derivation Ω L L} {J : L} (c : ∀ v, map_log_jacobian_det D' v = J * map_log_jacobian_det D v) : HasLogJacobianValuationBound D' O m g γ ↔ HasLogJacobianValuationBound D O m g (γ * O.valuation J ^ m) :=
   exists_congr fun v => and_congr_right fun _ => by rw [c, map_mul, mul_pow, mul_assoc]
-variable [CharZero Ω] (conductor_bounds_of_weight_zero_quotient : localJacobianBoundProperties) {y : κ → L} (f : hFLe3 y D) (d : RelativeDerivation Ω O)
+variable [CharZero Ω] (conductor_bounds_of_weight_zero_quotient : localJacobianBoundProperties) {y : κ → L} (f : TranscendenceBasisWithDualDerivations y D) (d : RelativeDerivation Ω O)
 include conductor_bounds_of_weight_zero_quotient f d
 theorem jacobian_bound_augmented_det {x : Option κ → L} (h : ∀ o, HasLogJacobianValuationBound D O m (x o) γ) : HasLogJacobianValuationBound D O ((Fintype.card κ + 1) * m + 1) (wronskian9 (D ·) x) (γ ^ (Fintype.card κ + 1)) := by
   obtain ⟨o, hMax⟩ := Finite.exists_max fun o => O.valuation (x o)
@@ -122,14 +122,14 @@ theorem commutant_bound_of_pow_sub (c : ∀ c : k, LevelFunction φ (algebraMap 
     (congrArg φ (Subtype.ext ((mul_smul_comm a π g.1).trans (Algebra.smul_def _ _)))).trans (((c a).mul ⟨h g g.2, rfl⟩).2.trans (Algebra.smul_def _ _).symm)⟩
   exact ⟨LinearMap.range ψ, Module.Finite.iff_fg.1 inferInstance, fun b => ⟨fun ⟨g, e⟩ => ⟨g, g.2, _, e⟩, fun ⟨g, m, _, e⟩ => ⟨⟨g, m⟩, e⟩⟩⟩
 variable (k φ) in
-def ResidueMultiplierCriterion (i : σ) : Prop := ∀ (u : σ → L) E (w : {j // j ≠ i} → S) Δ, hFLe3 (k := k) u E → IsValuationAdaptedBasis k O u i → Uniform2 O (u i) → (∀ j, LevelFunction φ (u j.1) (w j)) → hFLe3 (k := k) w Δ →
+def ResidueMultiplierCriterion (i : σ) : Prop := ∀ (u : σ → L) E (w : {j // j ≠ i} → S) Δ, TranscendenceBasisWithDualDerivations (k := k) u E → IsValuationAdaptedBasis k O u i → Uniform2 O (u i) → (∀ j, LevelFunction φ (u j.1) (w j)) → TranscendenceBasisWithDualDerivations (k := k) w Δ →
   ∀ g η A h r, LevelFunction φ g (A * ∏ j, h j) → LevelFunction φ (u i * η) (A ^ (r + 1) * (∏ j, h j) ^ r * map_log_jacobian_det Δ h) → ∃ m, LevelFunction φ (u i * m) (A * map_log_jacobian_det Δ h) ∧
     ∀ U, RelativeDerivation k U → ∀ a, ∀ β ≠ (0 : L), HasLogJacobianValuationBound E U a g (U.valuation β) → HasLogJacobianValuationBound E U ((r + 1) * a + 1) η (U.valuation β ^ (r + 1)) → HasLogJacobianValuationBound E U (a + 1) m (U.valuation β)
 
 theorem forward_step_tagged_image [CharZero k] [Algebra k Ω] [IsScalarTower k Ω L] (left_supplement_of_base : AnalyticFrameCoordinates) (dvr_of_transcendence_center : adaptedBasisProperties) (conductor_bounds_of_weight_zero_quotient : localJacobianBoundProperties) (rel : BoundedSeminormKernelGenerators) (log : JacobianOrPowerRatioBasis) {t : τ → Ω} {y : κ → L} {i : τ}
     {s : {j // j ≠ i} → S} {y' : κ → S} {Δ : κ → Derivation (adjoin k (range s)) S S} (residue_multiplier_criterion : ResidueMultiplierCriterion k φ (.inl i : τ ⊕ κ)) (fg : FinitelyGeneratedExtension k L)
     (coordWeight : IsValuationAdaptedBasis k O (Sum.elim (algebraMap Ω L ∘ t) y) (.inl i)) (hSurj21 : Function.Surjective φ) (lo : IsLocalHom φ) (cs : ∀ c : k, LevelFunction φ (algebraMap k L c) (algebraMap k S c))
-    (hs : ∀ j, LevelFunction φ (algebraMap Ω L (t j.1)) (s j)) (hy : ∀ j, LevelFunction φ (y j) (y' j)) (f : hFLe3 y D) (f' : hFLe3 y' Δ) {γ : ∀ U : ValuationSubring L, U.ValueGroup}
+    (hs : ∀ j, LevelFunction φ (algebraMap Ω L (t j.1)) (s j)) (hy : ∀ j, LevelFunction φ (y j) (y' j)) (f : TranscendenceBasisWithDualDerivations y D) (f' : TranscendenceBasisWithDualDerivations y' Δ) {γ : ∀ U : ValuationSubring L, U.ValueGroup}
     (hGammaNe : ∀ U, γ U ≠ 0) {ι : Type} {x : ι → S} {ρ : S} {w c : ℕ} (h : ∀ b ∈ toFamily2 k x ^ (c + Fintype.card κ + 1), ρ * b ∈ φ '' {g | TaggedIndex D w γ g.1}) :
     ∀ b ∈ HasUniformBound k (Δ ·) x * toFamily2 k x ^ c, ρ * b ∈ φ '' {g | TaggedIndex D (w + 1) γ g.1} := by
   have := charZero_of_injective_algebraMap (algebraMap k Ω).injective

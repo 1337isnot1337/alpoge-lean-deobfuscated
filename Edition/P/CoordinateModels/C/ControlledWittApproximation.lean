@@ -42,15 +42,15 @@ theorem ControlledApprox.pow (hm : Monotone Φ.F) (h : ControlledApprox Φ m a b
 
 end controlled_approx_of_same_point
 
-def admissible_of_choice (v : Fin 3) : Fin 3 → Fin 7 := ![![1, 0, 1] v, 4, 5]
+def choiceSlotIndex (v : Fin 3) : Fin 3 → Fin 7 := ![![1, 0, 1] v, 4, 5]
 
 def selectedCoordinates : Fin 2 → Fin 7 := ![0, 1]
 
-theorem choice_ne_six (v k : Fin 3) : admissible_of_choice v k ≠ 6 := by revert v k; decide
+theorem choice_ne_six (v k : Fin 3) : choiceSlotIndex v k ≠ 6 := by revert v k; decide
 
 theorem rootSlot_ne_six (k : Fin 2) : selectedCoordinates k ≠ 6 := by revert k; decide
 
-theorem choice_mem_active (v k : Fin 3) : admissible_of_choice v k ∈ one2 := by revert v k; decide
+theorem choice_mem_active (v k : Fin 3) : choiceSlotIndex v k ∈ one2 := by revert v k; decide
 
 theorem rootSlot_mem_active (k : Fin 2) : selectedCoordinates k ∈ one2 := by revert k; decide
 
@@ -58,7 +58,7 @@ theorem sevenSlotDepth_of_ne_six {n : ℕ} {l : Fin 7} (h : l ≠ 6) : sevenSlot
 
 theorem seven_slot_depth_le (m : ℕ) (l : Fin 7) : sevenSlotDepth (m + 1) l ≤ m + 1 := by unfold sevenSlotDepth; split_ifs <;> omega
 
-theorem constantDepth_eq_choice (n : ℕ) (v k : Fin 3) : constantDepth 3 n k = sevenSlotDepth n (admissible_of_choice v k) :=
+theorem constantDepth_eq_choice (n : ℕ) (v k : Fin 3) : constantDepth 3 n k = sevenSlotDepth n (choiceSlotIndex v k) :=
   (sevenSlotDepth_of_ne_six (choice_ne_six v k)).symm
 
 theorem constantDepth_eq_rootSlot (n : ℕ) (k : Fin 2) : constantDepth 2 n k = sevenSlotDepth n (selectedCoordinates k) := (sevenSlotDepth_of_ne_six (rootSlot_ne_six k)).symm
@@ -66,9 +66,9 @@ theorem constantDepth_eq_rootSlot (n : ℕ) (k : Fin 2) : constantDepth 2 n k = 
 section ring
 variable {A B : Type} [CommRing A] [CommRing B] (v : Fin 3) (e : ℕ)
 
-def pulledSignature (w : Fin 7 → A) (k : Fin 2) : A := sig v e (fun i => w (admissible_of_choice v i)) (selectedCoordinates k)
+def pulledSignature (w : Fin 7 → A) (k : Fin 2) : A := sig v e (fun i => w (choiceSlotIndex v i)) (selectedCoordinates k)
 
-private theorem sig_admissible_eq (z : Fin 3 → A) (i : Fin 3) : sig v e z (admissible_of_choice v i) = z i := by
+private theorem sig_admissible_eq (z : Fin 3 → A) (i : Fin 3) : sig v e z (choiceSlotIndex v i) = z i := by
   fin_cases v <;> fin_cases i <;> rfl
 
 theorem map_sig (f : A →+* B) (z : Fin 3 → A) (k : Fin 2) :
@@ -110,7 +110,7 @@ def etaOfScale : CoordinateFamily p (Fin 2) (CoordPolynomial K (sevenSlotDepth (
   fun k => wittVariables p (sevenSlotDepth (m + 1)) K (selectedCoordinates k) - pulledSignature v e (wittVariables p (sevenSlotDepth (m + 1)) K) k
 
 variable (K m) in
-def coordLevel : CoordPolynomial K (constantDepth 3 (m + 1)) →ₐ[K] CoordPolynomial K (sevenSlotDepth (m + 1)) := rename (mapCoordIndex (admissible_of_choice v) (constantDepth_eq_choice (m + 1) v))
+def coordLevel : CoordPolynomial K (constantDepth 3 (m + 1)) →ₐ[K] CoordPolynomial K (sevenSlotDepth (m + 1)) := rename (mapCoordIndex (choiceSlotIndex v) (constantDepth_eq_choice (m + 1) v))
 
 theorem embed_ev_localJet (Q : CoordPolynomial K (constantDepth 2 (m + 1))) :
     coordLevel K m v (ev K _ (localJetTuple p K m v e) Q) = ev K _ (pulledSignature v e (wittVariables p (sevenSlotDepth (m + 1)) K)) Q := by

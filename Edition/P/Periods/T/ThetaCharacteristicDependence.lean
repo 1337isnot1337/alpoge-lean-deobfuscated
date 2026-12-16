@@ -57,7 +57,7 @@ end ThetaDependence
 theorem independent_chars_exist : independentCharsStatement := by
   intro _ G M L _ z hz M₀ hM
   refine ⟨?_, ThetaDependence.dependent z hz M₀ hM⟩
-  exact PolyIntegerPoints.exists_algebraically_independent_selection (p := trivialAbelianVariety 4 z.Ω) (eventual_base_mem 4 z.Ω) (PolyIntegerPoints.theta_simultaneous_nonvanishing z.siegelProof (by decide) id)
+  exact PolyIntegerPoints.exists_algebraically_independent_selection (p := trivialAbelianVariety 4 z.Ω) (jetMatrix 4 z.Ω) (PolyIntegerPoints.theta_simultaneous_nonvanishing z.siegelProof (by decide) id)
     (fun n Q => relation_gradient_kernel G 4 n z.Ω Q z.siegelProof)
     fun a => Function.ne_iff.1 (even_level_theta_tangent_nonzero four_ne_zero (by decide) z.Ω z.siegelProof a)
 

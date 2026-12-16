@@ -61,7 +61,7 @@ def ThreePointData (O : GrowthLiftData D η l G) (g : LinearGroup p j) (γ : ℝ
 
 def preservesFirstTwoSpan (g : LinearGroup p j) : Prop := DigitPartitions.SubFamily g {0, 1} = DigitPartitions.SubFamily 1 {0, 1}
 
-variable {O : GrowthLiftData D η l G} (h : PrimeCoordinates.Orthogonal2 p η l) (hG : Good D η l j G) {c : ℝ≥0}
+variable {O : GrowthLiftData D η l G} (h : PrimeCoordinates.WindowBounds p η l) (hG : Good D η l j G) {c : ℝ≥0}
   {γ : ℝ → ℝ≥0} {q : DigitFamily W (j + 1)} {g : LinearGroup p j}
 include h hG
 

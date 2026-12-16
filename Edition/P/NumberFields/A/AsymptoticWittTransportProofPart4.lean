@@ -18,7 +18,7 @@ variable {B : Type} [Fintype B] [DecidableEq B] {p : ℕ} [Fact p.Prime] {j : B 
 omit [Fintype B] [DecidableEq B] in
 private theorem measurable_fst_coord (β : B) : Measurable fun ω : logT B => (ω β).1 := (measurable_pi_apply β).fst
 
-private theorem translate_witt_cell_le_of_inter_subset (X : GeometricPoint2 p Ω j κ) (P : Orthogonal2) {E F : Set (logT B)} (hE : MeasurableSet E)
+private theorem translate_witt_cell_le_of_inter_subset (X : GeometricPoint2 p Ω j κ) (P : AuxiliaryEstimateParameters) {E F : Set (logT B)} (hE : MeasurableSet E)
     (hF : MeasurableSet F) (h : E ∩ P.boundedStrip ⊆ F) : X.translateWitt P (X.C.cell E) ≤ X.translateWitt P (X.C.cell F) := by
   have hM : MeasurableSet (P.admissibleRegion : Set (logT B)) := P.measurableSet_lower_region
   have hK := hM.diff P.measurableSet_truncated_strip
@@ -29,21 +29,21 @@ private theorem translate_witt_cell_le_of_inter_subset (X : GeometricPoint2 p Ω
   exacts [Or.inl ⟨h ⟨hω.1, hR⟩, hω.2⟩, Or.inr ⟨hω.2, hR⟩]
 
 variable (p) in
-private def dependencePatternSet (P : Orthogonal2) (D : ℕ) (H : Set (B → ℕ)) : Set (logT B) :=
+private def dependencePatternSet (P : AuxiliaryEstimateParameters) (D : ℕ) (H : Set (B → ℕ)) : Set (logT B) :=
   {ω | ∃ h ∈ H, ∀ β, GeometricPoint2.dependsOn (p := p) P D ω β = h β}
 
 omit [DecidableEq B] [Fact p.Prime] in
-private theorem measurableSet_fiber (P : Orthogonal2) (D : ℕ) (H : Set (B → ℕ)) : MeasurableSet (dependencePatternSet p P D H) := by
+private theorem measurableSet_fiber (P : AuxiliaryEstimateParameters) (D : ℕ) (H : Set (B → ℕ)) : MeasurableSet (dependencePatternSet p P D H) := by
   have m : Measurable (GeometricPoint2.dependsOn (p := p) P D : logT B → B → ℤ) :=
     Measurable.of_eval fun β => ((measurable_fst_coord β).mul_const _).floor.const_sub _
   exact m (MeasurableSet.of_discrete (s := {k | ∃ h ∈ H, ∀ β, k β = (h β : ℤ)}))
 
 variable (p B) in
-private def digitBox (P : Orthogonal2) (D : ℕ) : Finset (B → ℕ) := Fintype.piFinset fun _ =>
+private def digitBox (P : AuxiliaryEstimateParameters) (D : ℕ) : Finset (B → ℕ) := Fintype.piFinset fun _ =>
   Finset.range ((⌊(P.A + P.Δ) * (p : ℝ) ^ D⌋ - ⌊(P.A - P.R) * (p : ℝ) ^ D⌋).toNat + 1)
 
 omit [Fact p.Prime] in
-private theorem mem_fiber_digitBox (P : Orthogonal2) (D : ℕ) {ω : logT B} (hω : ω ∈ P.boundedStrip) :
+private theorem mem_fiber_digitBox (P : AuxiliaryEstimateParameters) (D : ℕ) {ω : logT B} (hω : ω ∈ P.boundedStrip) :
     ω ∈ dependencePatternSet p P D (digitBox B p P D) := by
   have hq : (0 : ℝ) ≤ (p : ℝ) ^ D := by positivity
   have hFloorBounds : ∀ β, ⌊(P.A - P.R) * (p : ℝ) ^ D⌋ ≤ ⌊(ω β).1 * (p : ℝ) ^ D⌋ ∧
@@ -63,11 +63,11 @@ private theorem mem_fiber_digitBox (P : Orthogonal2) (D : ℕ) {ω : logT B} (h�
     omega
 
 omit [Fintype B] [DecidableEq B] [Fact p.Prime] in
-private theorem dependsOn_eq_imp (P : Orthogonal2) (D : ℕ) {ω : logT B} {β : B} {h : ℕ} (e : GeometricPoint2.dependsOn (p := p) P D ω β = h) :
+private theorem dependsOn_eq_imp (P : AuxiliaryEstimateParameters) (D : ℕ) {ω : logT B} {β : B} {h : ℕ} (e : GeometricPoint2.dependsOn (p := p) P D ω β = h) :
     |P.y ω β * (p : ℝ) ^ D - h| < 1 := by
   have e' : ((⌊(P.A + P.Δ) * (p : ℝ) ^ D⌋ : ℝ) - ⌊(ω β).1 * (p : ℝ) ^ D⌋) = h := by
     simpa only [GeometricPoint2.dependsOn, Int.cast_sub, Int.cast_natCast] using congrArg ((↑) : ℤ → ℝ) e
-  rw [← e', Orthogonal2.y, sub_mul, abs_lt]
+  rw [← e', AuxiliaryEstimateParameters.y, sub_mul, abs_lt]
   constructor <;> linarith [Int.floor_le ((P.A + P.Δ) * (p : ℝ) ^ D), Int.lt_floor_add_one ((P.A + P.Δ) * (p : ℝ) ^ D),
     Int.floor_le ((ω β).1 * (p : ℝ) ^ D), Int.lt_floor_add_one ((ω β).1 * (p : ℝ) ^ D)]
 
@@ -83,7 +83,7 @@ private theorem nat_le_relativeDimensionGain_mul (D : ℕ) {d : B → ℕ} {β :
   exact_mod_cast l
 
 omit [Fintype B] [DecidableEq B] in
-private theorem depends_on_of_le_pow (P : Orthogonal2) {D s : ℕ} (hs : s ≤ p ^ D) {ω : logT B} {β : B} {h : ℕ} {d : B → ℕ}
+private theorem depends_on_of_le_pow (P : AuxiliaryEstimateParameters) {D s : ℕ} (hs : s ≤ p ^ D) {ω : logT B} {β : B} {h : ℕ} {d : B → ℕ}
     (e : GeometricPoint2.dependsOn (p := p) P D ω β = h) (l : h * p ^ j β ≤ d β ∧ d β ≤ h * p ^ j β + s) :
     |P.y ω β - AuxiliaryEstimate.relativeDimensionGain p j D d β| ≤ 2 := by
   have hp : (1 : ℝ) ≤ p := Nat.one_le_cast.2 (Fact.out : p.Prime).pos
@@ -116,7 +116,7 @@ private theorem lift_bot2 : g.lift ⊥ = ⊥ :=
   CompleteValuedLattice.eq_bot_of_val_nonpos (L := g.N.Sub Unit) ((g.upperBound5 ⊥).trans_eq (by rw [dim_bot, mul_zero]))
 end Lift
 
-private theorem dim_translateWitt_le_one (X : GeometricPoint2 p Ω j κ) (P : Orthogonal2) (S : Ω.Sub Unit) : size2 (X.translateWitt P S) ≤ 1 := by
+private theorem dim_translateWitt_le_one (X : GeometricPoint2 p Ω j κ) (P : AuxiliaryEstimateParameters) (S : Ω.Sub Unit) : size2 (X.translateWitt P S) ≤ 1 := by
   have top : size2 (⊤ : Ω.Sub Unit) = 1 := by
     rw [← X.C.cellUniv, ← val_eq_dim, X.C.valCell _ .univ, X.law, probReal_univ]
   have h₁ : size2 (S ⊓ X.M P) ≤ size2 (⊤ : Ω.Sub Unit) := dim_strictMono.monotone le_top
@@ -128,7 +128,7 @@ private theorem sum_first_coords (T : Finset B) (ω : logT B) : ratio_scalar_des
   simp [AuxiliaryEstimate.ratio_scalar_descends, AuxiliaryEstimate.ratIndicator, apply_ite ((↑) : ℝ≥0 → ℝ), ite_mul]
 
 section Window
-variable {X : GeometricPoint2 p Ω j κ} {P : Orthogonal2} {D c s : ℕ} {η : ℝ} {w : IntervalDimensionModel (X.SquareMatrix P) j (c + 1)} (g : GradedRepresentationLift w s η)
+variable {X : GeometricPoint2 p Ω j κ} {P : AuxiliaryEstimateParameters} {D c s : ℕ} {η : ℝ} {w : IntervalDimensionModel (X.SquareMatrix P) j (c + 1)} (g : GradedRepresentationLift w s η)
   (hw : ∀ H : Set (B → ℕ),
     w.G.sub2 H = X.translateWitt P (X.C.cell {ω | ∃ h ∈ H, ∀ β, GeometricPoint2.dependsOn (p := p) P D ω β = h β}))
 
@@ -169,7 +169,7 @@ private theorem relativeDimensionGain_le_of_ne_zero (hs : s ≤ p ^ D) (d : B �
     refine Set.eq_empty_of_forall_notMem fun ω ⟨hω, hOtherMem⟩ => ?_
     have h₁ := (abs_le.1 (hOtherMem β)).1
     have h₂ := (hω.1 β).1
-    simp only [Orthogonal2.y, lowerUnit] at h₁ h₂
+    simp only [AuxiliaryEstimateParameters.y, lowerUnit] at h₁ h₂
     linarith [(hω.2 β).2]
   have := le_lift_strip_cell g hw hs d
   rw [empty, X.C.cell_empty, GeometricPoint2.translateWitt, interval_map_bot, lift_bot2 g, le_bot_iff, AuxiliaryEstimate.respectsWeights.sub2, AuxiliaryEstimate.respectsWeights.setProj_singleton,
@@ -201,7 +201,7 @@ private theorem pointPower_le_lift_cell (u : ApproximateWittAction X D c) (hc : 
       have h₁ := (abs_lt.1 (dependsOn_eq_imp P D (e β))).2
       have h₂ := nat_le_relativeDimensionGain_mul (j := j) D (hh β)
       have h₃ : P.y ω β ≤ AuxiliaryEstimate.relativeDimensionGain p j D d β + 1 := le_of_mul_le_mul_right (by push_cast at h₂; nlinarith) hq
-      simp only [Orthogonal2.y] at h₃
+      simp only [AuxiliaryEstimateParameters.y] at h₃
       linarith
     have sum := Finset.sum_le_sum fun β (_ : β ∈ T) => hz β
     have card : (1 : ℝ) ≤ T.card := Nat.one_le_cast.2 hT.card_pos

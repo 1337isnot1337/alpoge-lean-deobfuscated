@@ -113,7 +113,7 @@ theorem vanishing_characterization (o : DirectionsIncluded) [IsAlgClosed Ω] {N 
     (and_congr_right' (forall_congr' fun j => by rw [← eval_map]; rfl))
   exact ⟨fun m p q => (((o.sat N K _).2.2.2.1 Ω _ p).1.2 ((e p).2 q)).2 H m, fun h => o.radical N c K J G s H Ω _ fun p q => h p ((e p).1 q)⟩
 omit ha in
-theorem discriminant_estimates_le_bound {q s r p A : ℕ} {B x : ℝ} {h : Fin p → ℝ} (l : p + r ≤ s) (b : 1 ≤ B) (u : ∀ a, h a ≤ B) (v : x ≤ q * (r + ∑ a, h a)) : x ≤ (A + q * s : ℕ) * B := by
+theorem le_mul_of_le_mul_add_sum {q s r p A : ℕ} {B x : ℝ} {h : Fin p → ℝ} (l : p + r ≤ s) (b : 1 ≤ B) (u : ∀ a, h a ≤ B) (v : x ≤ q * (r + ∑ a, h a)) : x ≤ (A + q * s : ℕ) * B := by
   have w : ∑ a, h a ≤ p * B := by simpa using Finset.sum_le_card_nsmul Finset.univ h B fun a _ => u a
   have l' : (p + r : ℝ) ≤ s := by exact_mod_cast l
   have : (r + ∑ a, h a : ℝ) ≤ s * B := by nlinarith [r.cast_nonneg (α := ℝ)]

@@ -83,7 +83,7 @@ theorem rel (ch : N.BoundedFrobeniusPrime) (cn : EntrywiseAnalyticAt.ProjectiveT
   have key : ∀ F ∈ T, ∃ f : MvPolynomial (κ ⊕ κ) ℂ, ∀ p ∈ D.X, ∀ q ∈ D.X, ∀ a b : ℂ, a ≠ 0 → b ≠ 0 →
       (eval (Sum.elim (a • θ p) (b • θ q)) f = 0 ↔ F (hJT p q) = 0) := fun F hF => by
     obtain ⟨j, P, hP, -, rfl⟩ := hT hF
-    have hPowHomog : (prodDatum D D).hFLe3 M (k * (l * j)) fun u => eval (Θ u) (P ^ k) := by
+    have hPowHomog : (prodDatum D D).IsAutomorphicForm M (k * (l * j)) fun u => eval (Θ u) (P ^ k) := by
       rw [show k * (l * j) = l * (j * k) by ring]
       exact (hEFull _ _).2 ⟨_, hP.pow k, fun _ _ => rfl⟩
     obtain ⟨N, Q, R, ho, e⟩ := exists_finite_expansion D.X D.X θ θ (fun p q => eval (Θ (hJT p q)) (P ^ k)) (l * j) (l * j)

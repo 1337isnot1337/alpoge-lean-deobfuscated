@@ -196,7 +196,7 @@ theorem high_weight_le_maps_into (h : S.GeneralPosition2 t C₀) (ω : ι → �
   have h1 := (relative_gain_bounds_of_mem h hd β).1
   have h2 := (abs_le.1 (hy β)).1
   have h3 := (hWitness β).1
-  simp only [Orthogonal2.y, lowerUnit] at h2 h3
+  simp only [AuxiliaryEstimateParameters.y, lowerUnit] at h2 h3
   simp only [Pi.zero_apply, NNReal.coe_zero, zero_mul, zero_add]
   exact mul_le_mul_of_nonneg_left (by linarith [S.eight_le_delta]) (NNReal.coe_nonneg _)
 

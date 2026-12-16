@@ -63,7 +63,7 @@ theorem exists_homogeneous_equations_translate (X : MixedShimura2.B.ThetaTransfo
   exact ⟨β, β', i, f', u', fun k => ⟨_, n1 k, b1 k⟩, fun T hT => (and_congr (forall_congr' fun k => b2 k T hT)
     (forall_congr' fun k => (first_index_card_le_two_pow_T k T hT).not)).trans (a3 _ (X.arithmeticAction_mem_of_terms h hT))⟩
 variable {D c₀ j s Z}
-theorem mem_fiber_of_proportional_coords {T T' : CoordinateFamily (g + r)} (h : T ∈ parameterFiber D c₀ j s Z) (h' : T' ∈ siegelBlockMatrices g r) (p : Orthogonal2 (co M T) (co M T')) :
+theorem mem_fiber_of_proportional_coords {T T' : CoordinateFamily (g + r)} (h : T ∈ parameterFiber D c₀ j s Z) (h' : T' ∈ siegelBlockMatrices g r) (p : NonzeroScalarProportional (co M T) (co M T')) :
     T' ∈ parameterFiber D c₀ j s Z := by
   obtain ⟨β, β', i, f, u, a1, a2, a3⟩ := exists_homogeneous_description D c₀ j s Z d1 d2
   obtain ⟨b1, b2⟩ := (a3 T h.1.1.1).2 h
@@ -94,7 +94,7 @@ variable (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (b : factor
 include G l b prod_pow_bounds hg ms hΓ
 theorem norm2 {S : Set (CoordinateFamily (g + r))} (h : D.KernelTestBounds S N) {q : CoordinateFamily (g + r)} (hq : q ∈ S) : ∃ δ ∈ Γ, ∃ H ∈ box (g + r) ((N + 2) ^ e), ∃ y,
     FixesLowVectors δ ∧ JordanSl2Decomposition y ∧ y ∈ hermitianDomain2 H ∧ DefiningMatrices Empty ((4 * ((g + r) * (g + r)) + 1) * 2) (chartData2 fun x => (H x : ℂ)) ∧
-      Orthogonal2 (co M q) (co M (act2 δ⁻¹.1 y)) ∧ S = relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (act2 δ⁻¹.1 '' hermitianDomain2 H) := by
+      NonzeroScalarProportional (co M q) (co M (act2 δ⁻¹.1 y)) ∧ S = relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (act2 δ⁻¹.1 '' hermitianDomain2 H) := by
   have blockSumEmbedding := b.hMLeB2 g r M c 𝒯 hg
   obtain ⟨𝔥, T, a₀, z, rfl⟩ := h
   obtain ⟨ε, e1, x, hx, rfl⟩ := hq
@@ -134,7 +134,7 @@ theorem special_count_bound {δ K w : ℕ} (left_independent_input_proof : Point
     {S : Set (CoordinateFamily (g + r))} (cl : F.Closed2 (siegelBlockMatrices g r) D.coordForm S) (h : D.KernelTestBounds S N) (c₀ : Fin D.n) (j : Fin w → Fin D.n)
     (s : Fin w → ℂ) (hc : (F.embed2 D.θ c₀ '' {τ ∈ S | D.θ τ c₀ ≠ 0 ∧ F.embed2 D.θ c₀ τ ∘ j = s}).Countable)
     (Q : Finset (CoordinateFamily (g + r))) (h1 : ∀ p ∈ Q, p ∈ S ∧ D.θ p c₀ ≠ 0 ∧ F.embed2 D.θ c₀ p ∘ j = s)
-    (h2 : ∀ p ∈ Q, ∀ q ∈ Q, Orthogonal2 (D.θ p) (D.θ q) → p = q) :
+    (h2 : ∀ p ∈ Q, ∀ q ∈ Q, NonzeroScalarProportional (D.θ p) (D.θ q) → p = q) :
     Q.card ≤ K * (Fintype.card (UpperIndex r → LayeredIndex g M) * (Γ.card * (box (g + r) ((N + 2) ^ e)).card)) := by
   classical
   have blockSumEmbedding := b.hMLeB2 g r M c 𝒯 hg
@@ -143,7 +143,7 @@ theorem special_count_bound {δ K w : ℕ} (left_independent_input_proof : Point
   obtain ⟨n, hn⟩ := MixedShimura2.C.exists_common_monomial_degree D
   have key : ∀ p : Q, ∃ o, ∃ γ ∈ Γ, ∃ H ∈ box (g + r) ((N + 2) ^ e), ∃ y, FixesLowVectors γ ∧ JordanSl2Decomposition y ∧ y ∈ hermitianDomain2 H ∧
       DefiningMatrices Empty ((4 * ((g + r) * (g + r)) + 1) * 2) (chartData2 fun x => (H x : ℂ)) ∧ S = relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (act2 γ⁻¹.1 '' hermitianDomain2 H) ∧
-      act2 γ⁻¹.1 y ∈ parameterFiber D c₀ j s (Z o) ∧ Orthogonal2 (D.θ p) (D.θ (act2 γ⁻¹.1 y)) := fun ⟨p, hp⟩ => by
+      act2 γ⁻¹.1 y ∈ parameterFiber D c₀ j s (Z o) ∧ NonzeroScalarProportional (D.θ p) (D.θ (act2 γ⁻¹.1 y)) := fun ⟨p, hp⟩ => by
     obtain ⟨a1, a2, a3⟩ := h1 p hp
     have m := subset_of_closed6 cl a1
     choose o ho using (blockSumEmbedding.off p m).2
@@ -151,7 +151,7 @@ theorem special_count_bound {δ K w : ℕ} (left_independent_input_proof : Point
     obtain ⟨-, -, -, neg_one_zpow_mul_self3⟩ := ((l.hMatrixInput g r).2.2 p m).2.2.2.2.2 𝔲 D.symm
     obtain ⟨q, cartanForm_map_one, complement_mul_add⟩ : ∃ q ∈ scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) p, q ∈ (Z o).Z :=
       ⟨_, neg_one_zpow_mul_self3.ge ⟨_, (hIndexSpec.self_of_nhdsWithin m).1, rfl⟩, (hIndexSpec.self_of_nhdsWithin m).2⟩
-    have hThetaSep : Orthogonal2 (D.θ p) (D.θ q) := (D.sep p m q cartanForm_map_one.1).2 (mem_orbit_hull _ cartanForm_map_one)
+    have hThetaSep : NonzeroScalarProportional (D.θ p) (D.θ q) := (D.sep p m q cartanForm_map_one.1).2 (mem_orbit_hull _ cartanForm_map_one)
     obtain ⟨γ, hγ, H, hH, y, i, hOneLeY, y2, hCubeAux, hDeltaFourthPow, hAuxiliary⟩ := norm2 G l b prod_pow_bounds hg ms hΓ D h (mem_closed_of_proportional cl a1 cartanForm_map_one.1 hThetaSep)
     refine ⟨o, γ, hγ, H, hH, y, i, hOneLeY, y2, hCubeAux, hAuxiliary, mem_fiber_of_proportional_coords d1 (d2 o) ⟨⟨first_index_card_le_two_pow_T cartanForm_map_one, complement_mul_add⟩, ?_⟩ (arithmeticAction_mem_of_terms G l (fixes_low_inv l i) hOneLeY.1) hDeltaFourthPow,
       MixedShimura2.C.projectively_equivalent_trans hThetaSep (MixedShimura2.C.proportional_homogeneous_monomials hn hDeltaFourthPow)⟩

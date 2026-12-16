@@ -220,7 +220,7 @@ theorem local_expansion_frame_lemma (_o : Hypotheses) : PureShimura2.HasLocalPro
 theorem local_expansion_frame (o : Hypotheses) : PureShimura2.HasLocalProductExpansion.LocalWeakSpecialCharts :=
   local_expansion_frame_lemma o (lie_structure_input o) (lie_complement_input o) (frame_from_lie_and_n o) (local_expansion_basis o) (local_expansion_subring o)
 theorem coordinate_dependence_lemma (_o : Hypotheses) : PureShimura2.HasLocalProductExpansion.ImpliesLocalLogApproximation :=
-  PureShimura2.HasLocalProductExpansion.compare_of_coordinate_dependence
+  PureShimura2.HasLocalProductExpansion.implies_local_log_approximation
 theorem coordinate_dependence_compare (o : Hypotheses) : PureShimura2.HasLocalProductExpansion.LocalLogApproximationAndSeparation :=
   coordinate_dependence_lemma o (local_expansion_subring o)
 theorem degree_family_lemma (_o : Hypotheses) : PureShimura2.EntrywiseAnalyticAt.finitenessFromInputs :=

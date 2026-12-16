@@ -13,10 +13,10 @@ namespace MixedShimura2.GaloisFinitenessProof
 
 variable {κ : Type}
 
-private theorem proportional_refl2 (x : κ → ℂ) : Siegel2.Orthogonal2 x x := ⟨1, one_ne_zero, (one_smul ℂ x).symm⟩
+private theorem proportional_refl2 (x : κ → ℂ) : Siegel2.NonzeroScalarProportional x x := ⟨1, one_ne_zero, (one_smul ℂ x).symm⟩
 
-private theorem proportional_of_chain {a b y z : κ → ℂ} (hy : Siegel2.Orthogonal2 a y) (hz : Siegel2.Orthogonal2 b z)
-    (hyz : Siegel2.Orthogonal2 y z) : Siegel2.Orthogonal2 a b := by
+private theorem proportional_of_chain {a b y z : κ → ℂ} (hy : Siegel2.NonzeroScalarProportional a y) (hz : Siegel2.NonzeroScalarProportional b z)
+    (hyz : Siegel2.NonzeroScalarProportional y z) : Siegel2.NonzeroScalarProportional a b := by
   obtain ⟨s, hs, rfl⟩ := hy
   obtain ⟨t, ht, rfl⟩ := hz
   obtain ⟨u, hu, h⟩ := hyz
@@ -27,7 +27,7 @@ private theorem proportional_of_chain {a b y z : κ → ℂ} (hy : Siegel2.Ortho
     _ = t⁻¹ * u * s * a c := by rw [hc]; ring
 
 private theorem of_proportional2 {E : Subfield ℂ} {d : ℕ} {x y : κ → ℂ} (h : Siegel2.F.BoundedAlgebraicDegree E d x)
-    (hp : Siegel2.Orthogonal2 x y) : Siegel2.F.BoundedAlgebraicDegree E d y := by
+    (hp : Siegel2.NonzeroScalarProportional x y) : Siegel2.F.BoundedAlgebraicDegree E d y := by
   obtain ⟨L, hL, hr, hx⟩ := h
   obtain ⟨s, hs, rfl⟩ := hp
   refine ⟨L, hL, hr, fun c₀ c => ?_⟩
@@ -107,7 +107,7 @@ theorem galois_bounded_finiteness : Siegel2.F.GaloisTransitivity → Siegel2.F.h
     exact ⟨hmem.1 hpV, fun h => hnj (hImageSpec h)⟩
   have hExistsSizeBound : ∀ i, ∃ N ≤ c * d ^ k, sizePredicate (sp (q i)) N := fun i =>
     ⟨c * d ^ k, le_rfl, hcx (σ i) (hSigmaMem i) (q i) (hq i) d (of_proportional2 (hSigmaSpec i) (hq i).2.2)⟩
-  have hinj : ∀ i j, Siegel2.Orthogonal2 (θ (q i)) (θ (q j)) → i = j := fun i j h =>
+  have hinj : ∀ i j, Siegel2.NonzeroScalarProportional (θ (q i)) (θ (q j)) → i = j := fun i j h =>
     hOrbitSpec i j (proportional_of_chain (hq i).2.2 (hq j).2.2 h)
   have hQInjective : Function.Injective q := fun i j h => hinj i j (by rw [h]; exact proportional_refl2 _)
   have hcard : (Finset.univ.image q).card = d := by
@@ -123,7 +123,7 @@ theorem galois_bounded_finiteness : Siegel2.F.GaloisTransitivity → Siegel2.F.h
       obtain ⟨N, hN, hSizePredicate⟩ := hExistsSizeBound i
       exact ⟨(hqV i).1, hCoordinateSpec i, N, hN.trans (Nat.le_succ _), hSizePredicate⟩
     have hImagePairSpec : ∀ p' ∈ Finset.univ.image q, ∀ p'' ∈ Finset.univ.image q,
-        Siegel2.Orthogonal2 (θ p') (θ p'') → p' = p'' := by
+        Siegel2.NonzeroScalarProportional (θ p') (θ p'') → p' = p'' := by
       intro p' hp' p'' hp'' hPairCondition
       obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hp'
       obtain ⟨j, -, rfl⟩ := Finset.mem_image.mp hp''

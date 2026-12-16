@@ -27,7 +27,7 @@ theorem eq_of_map_eq4 {g h : MatrixGroup e} (u : netParams e g = netParams e h) 
 theorem torus_commutes_diagonal {t} (h : t ∈ T e.H ⊤) (d) : t * netParams e (diagonal d : MatrixGroup e) = netParams e (diagonal d) * t := by
   obtain ⟨_, rfl⟩ := FiniteGrowthAlgebra.exists_diagonal_of_mem_T h
   rw [show netParams e (diagonal d) = _ from diagonal_map (map_zero (complexEmbedding3 e)), commute_diagonal]
-theorem complexify_map_mul {R : Type} [CommRing R] {x : R →+* e.W} {g : SquareMatrix e.s.N R} {E E' : hFLe3 e} (h : E' = (g.map (e.ι.comp x)).map e.w.V.subtype * E) :
+theorem complexify_map_mul {R : Type} [CommRing R] {x : R →+* e.W} {g : SquareMatrix e.s.N R} {E E' : EnvironmentMatrix e} (h : E' = (g.map (e.ι.comp x)).map e.w.V.subtype * E) :
     E' = netParams e (g.map x) * E := h.trans (congrArg (· * E) (Matrix.ext fun _ _ => rfl))
 theorem FactorialHypotheses.inner_frame_apply_eq_matrix_sum (κ : FactorialHypotheses e) (hAlgebra2 : FiniteGrowthAlgebra.JordanSl2Decomposition) (coordStepRel_spec : UnipotentGeneratedTorusAction) (hkLe3 : Wiring2) {F t S α L} {a : LevelStructure2 e L} {ξ y E} {ε : MatrixGroup e} (f : EtaleIdentityChart e F) (ht : t ∈ T e.H ⊤)
     (al : normProduct.IsAdmissibleIsogeny D e.r 3 S α) (ha : a ∈ e.𝒜 L) (o : a.On2 ξ y E) (b : isAutomorphismMatrix e.H.L ε) (u : netParams e ε * E * criterion_of_coordinate_denominators α = t * netParams e F) : isFiberwiseGroupValued e.H ε := by
@@ -46,8 +46,8 @@ theorem FactorialHypotheses.inner_frame_apply_eq_matrix_sum (κ : FactorialHypot
 
 def FieldInequalityAt {X : Prop} {S : EnvironmentProperty} (_ : X = consistentBlockSum S) (e : Environment D 𝒞 p) : Prop := S e
 variable {M k : ℕ} {a : LevelStructure2 e (3 * M)} {φ : a.R →+* a.R} {U J : LocalChart4 e} {S : ShiftedBaseIndex D.n} {F : Matrix (Fin e.s.N) (Fin D.n) e.W} {t₀ : SquareMatrix e.s.N ℂ}
-  {y : Vec2 D.n ℝ} {E : hFLe3 e} {P : MatrixGroup e}
-def truncatedSpace (I : inductionData a J φ k) (S : ShiftedBaseIndex D.n) (E₀ : hFLe3 e) : Set (J.S →+* e.W) := {z | z ∈ J.coefficientSpace ∧ ∃ α E ε, normProduct.IsAdmissibleIsogeny D e.r 3 S α ∧
+  {y : Vec2 D.n ℝ} {E : EnvironmentMatrix e} {P : MatrixGroup e}
+def truncatedSpace (I : inductionData a J φ k) (S : ShiftedBaseIndex D.n) (E₀ : EnvironmentMatrix e) : Set (J.S →+* e.W) := {z | z ∈ J.coefficientSpace ∧ ∃ α E ε, normProduct.IsAdmissibleIsogeny D e.r 3 S α ∧
   a.On2 ((e.ι.comp z).comp I.x) (translateWitt α D.y₀) E ∧ netParams e ε * E * criterion_of_coordinate_denominators α = E₀ ∧ tailComplementSum p k (I.e.map z) ε}
 namespace FactorialHypotheses
 variable (κ : FactorialHypotheses e)

@@ -12,7 +12,7 @@ set_option linter.unusedVariables false
 noncomputable section
 namespace MixedShimura3.LocalUniformization
 open Matrix Complex PureShimura2 Filter Topology MixedDatum MixedShimura3.L
-open Siegel2 (CoordinateFamily Orthogonal2)
+open Siegel2 (CoordinateFamily NonzeroScalarProportional)
 open Siegel2.F (coordForm)
 open Siegel2.AnalyticUniformization (upperHalf)
 open MixedShimura2 (co local_rules hSignSq siegelBlockMatrices)
@@ -36,11 +36,11 @@ theorem _root_.MixedCoordinateModels.chart_assembly {level8 : ℕ} (lb : MixedCo
   have st := (((hOrderAux n D μ₀ h₀ Γ gp.1).1 W).1 cl).2
   obtain ⟨T, s, w⟩ := cl
   have wd : W ⊆ hermitianDomain2 D μ₀ := fun μ m => (w.le m).1
-  have p1 : ∀ x ∈ B.X r, ∀ z ∈ B.X r, z ∈ relfinrank_bounds_of_orbit_card M {x} → Orthogonal2 (stateAt 𝒟.θ θ x) (stateAt 𝒟.θ θ z) := fun x m z m' i => (normExponent x m z m').2
+  have p1 : ∀ x ∈ B.X r, ∀ z ∈ B.X r, z ∈ relfinrank_bounds_of_orbit_card M {x} → NonzeroScalarProportional (stateAt 𝒟.θ θ x) (stateAt 𝒟.θ θ z) := fun x m z m' i => (normExponent x m z m').2
     (orbit_hull_mono (W' := scheme_bound_of_auxiliary_inputs _ x) (Set.singleton_subset_iff.2 ⟨MixedShimura2.mem_own_lie_domain _ m.1, paired_point_mem_domain m, by simp⟩) i)
-  have p2 : ∀ μ ∈ W, ∀ μ' ∈ hermitianDomain2 D μ₀, Orthogonal2 (stateAt 𝒟.θ θ (e.σ μ)) (stateAt 𝒟.θ θ (e.σ μ')) → μ' ∈ W := fun μ m μ' m' i =>
+  have p2 : ∀ μ ∈ W, ∀ μ' ∈ hermitianDomain2 D μ₀, NonzeroScalarProportional (stateAt 𝒟.θ θ (e.σ μ)) (stateAt 𝒟.θ θ (e.σ μ')) → μ' ∈ W := fun μ m μ' m' i =>
     st.le ⟨μ, m, (gp.2.2 μ (wd m) μ' m').2.1 ((normExponent _ (X μ (wd m)) _ (X μ' m')).1 i)⟩
-  let V := {z ∈ B.X r | ∃ μ ∈ W, Orthogonal2 (stateAt 𝒟.θ θ (e.σ μ)) (stateAt 𝒟.θ θ z)}
+  let V := {z ∈ B.X r | ∃ μ ∈ W, NonzeroScalarProportional (stateAt 𝒟.θ θ (e.σ μ)) (stateAt 𝒟.θ θ z)}
   have hCover : ∀ z ∈ V, ∃ μ ∈ W, z ∈ relfinrank_bounds_of_orbit_card M {e.σ μ} := fun z ⟨m, μ, i, j⟩ => by
     obtain ⟨γ, u, δ, v, _, ⟨μ', m', rfl⟩, k⟩ := z₁.ge ⟨m, fun f k => (MixedShimura2.eq_zero_iff_of_proportional (s₁ k) j).2 ((z₁.le (mem_orbit_hull ⟨μ, wd i, rfl⟩)).2 f k)⟩
     exact ⟨μ', p2 μ i μ' m' (proportional_trans j (proportional_symm (p1 _ (X μ' m') z m ⟨γ, u, δ, v, _, rfl, k⟩))), γ, u, δ, v, _, rfl, k⟩

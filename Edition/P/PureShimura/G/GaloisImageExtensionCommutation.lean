@@ -54,7 +54,7 @@ end
 
 set_option maxHeartbeats 1000000 in
 theorem final_statement_of_inputs4 (rowSchedule : scaleFactor5.RationalProjection2.spanCondition) (gatherAt : Siegel2.AdaptedPolynomialBasis) (routing_lower_bound : Siegel2.GramDeterminantBounds) (sp : BoundedSymplecticDiagonalization) (hGaloisTransport2 : GaloisTransportOfHomomorphisms) (t1 : StabilizerFixesCentralizerModLevel) (eq_zero_of_posDef_conj : CorrespondenceCommutesWithCentralizer) (zilber_pink_of_orthogonal_to_both : ValuationMatrixBounds) (m0 : FrobeniusNorm)
-    (haStep : E.ArithmeticElementsLiftToSiegel) (ul : CongruenceElementsCommuteWithEndos) (center2 : isotropicDecay) (left_independent_input_proof : SmallPointGapAndCounting) (size2 : LogarithmExistence) (compatibleVectors : ExistsTrivializingField) (exists_fourth_roots : hEAux7.fixedPointOrbitBound) {S : Scheme2} (hSFrame : hPowDiv2.ModelProjectiveEmbeddingBounds S) (hm : FieldOfDefinitionTransfer S) :
+    (haStep : E.ArithmeticElementsLiftToSiegel) (ul : CongruenceElementsCommuteWithEndos) (center2 : isotropicDecay) (left_independent_input_proof : PadicPackingAndCentralizerCovering) (size2 : LogarithmExistence) (compatibleVectors : ExistsTrivializingField) (exists_fourth_roots : hEAux7.fixedPointOrbitBound) {S : Scheme2} (hSFrame : hPowDiv2.ModelProjectiveEmbeddingBounds S) (hm : FieldOfDefinitionTransfer S) :
     LargeLevelParameterChoice S := by
   intro D₀ U₀ y k l _ p v E x w 𝔱 W st D ι ε t W' 𝔥 𝔰 h Z M hMData _ hBound2 complexMatrix hFinal
   classical
@@ -119,7 +119,7 @@ theorem final_statement_of_inputs4 (rowSchedule : scaleFactor5.RationalProjectio
   obtain ⟨⟨w₀, em, -⟩, -⟩ := hZSpec D ι (Y + 3) 3 scaleChain le_rfl (mono21 quarterMin (by omega) (by omega)) three_pos dvd_rfl (by omega)
   obtain ⟨C, hCSpec⟩ := count_bound_by_cover exists_fourth_roots ul em (d * l ^ s₀) c' hPolyBound.1.1 b' hFixesH (mem_filtration_iff2.1 hT.2 _ c')
   obtain ⟨J, hJDef⟩ : ∃ J, J = c₁ * (6 * c + 2) + 1 := ⟨_, rfl⟩
-  obtain ⟨m, m0', hn⟩ := discriminant_estimates_le_bound (Fact.out : l.Prime).one_lt (c₄ * c₄ * C + 1) (15 + J * l + ⌈X₀⌉₊ + (Y + 1)) (c + 1)
+  obtain ⟨m, m0', hn⟩ := exists_pos_mul_pow_lt_pow (Fact.out : l.Prime).one_lt (c₄ * c₄ * C + 1) (15 + J * l + ⌈X₀⌉₊ + (Y + 1)) (c + 1)
   obtain ⟨α₀, a0, A, A1, A2, hASpec⟩ := sg ((6 * c + 1) * m) _ (pow_pos (hrZeroCond (l := l)) m) norm_prime_pow_le_one
   obtain ⟨⟨s₁, s1, s1'⟩, s₂, s2, s2'⟩ := cn m
   have hJmBound : c₁ * ((6 * c + 1) * m + 1) ≤ J * m ∧ m ≤ J * m := by

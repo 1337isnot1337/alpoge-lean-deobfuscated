@@ -18,7 +18,7 @@ open Metric Polynomial
 
 section
 variable {Z V : Type} [NormedAddCommGroup Z] [NormedSpace ℝ Z] [NormedAddCommGroup V] [NormedSpace ℝ V]
-theorem compare_of_coordinate_dependence [CompleteSpace Z] [CompleteSpace V] {f : Z × V → V} {f' : Z × V →L[ℝ] V} {x₀ : V} (hf : HasStrictFDerivAt f f' (0, x₀))
+theorem eventually_exists_param_bound_of_hasStrictFDerivAt [CompleteSpace Z] [CompleteSpace V] {f : Z × V → V} {f' : Z × V →L[ℝ] V} {x₀ : V} (hf : HasStrictFDerivAt f f' (0, x₀))
     (hAtZero3 : f (0, x₀) = x₀) (P : V →L[ℝ] V) (hSurj15 : ∀ t, ∃ z k, f' (z, 0) + P k = t) {X : Set V}
     (inj : ∀ᶠ p : V × V in 𝓝 (x₀, x₀), p.1 ∈ X → p.2 ∈ X → ∀ k, p.1 + P k = p.2 → p.1 = p.2)
     {g : Z → Prop} (hg : ∀ᶠ z in 𝓝 0, g z) (mem : ∀ z, g z → ∀ x ∈ X, f (z, x) ∈ X) :
@@ -121,7 +121,7 @@ theorem eventually_exists_local_product_preimage {X K : Set (Fin n → ℝ)} (hC
       ∃ z, ∀ z', ‖z' - z‖ ≤ t → g z' ∧ t * ‖y - W M (z', x) (Fin.last m)‖ ≤ ‖z' - z‖ := by
   refine hCompact6.eventually_forall_of_forall_eventually fun x hx => ?_
   obtain ⟨e, f', d, v⟩ := matrix_product_strict_deriv_at_zero hM M0 x (Fin.last m)
-  refine compare_of_coordinate_dependence d e (1 + a x ^ 2).mulVecLin.toContinuousLinearMap (fun t => ?_) ?_ hg fun z h y hy => ?_
+  refine eventually_exists_param_bound_of_hasStrictFDerivAt d e (1 + a x ^ 2).mulVecLin.toContinuousLinearMap (fun t => ?_) ?_ hg fun z h y hy => ?_
   · obtain ⟨z, q⟩ := (Submodule.span_le (p := (f'.comp (.inl ℝ _ _)).range)).2
       (Set.range_subset_iff.2 fun l => ⟨Pi.single l 1, (v l).trans (ite_eq_left l.2)⟩) (sp x (-(a x *ᵥ t)))
     refine ⟨z, t, (congrArg (· + (1 + a x ^ 2) *ᵥ t) q).trans ?_⟩

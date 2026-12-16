@@ -61,7 +61,7 @@ structure WeaklySpecialChart (𝔩 : Lie (g + r)) (T : CoordinateFamily (g + r))
   op : IsOpen D ∧ Convex ℝ D ∧ 0 ∈ D ∧ Φ 0 = T ∧ Φ '' D = scheme_bound_of_auxiliary_inputs 𝔩 T
   hAnalytic2 : ∀ i j, AnalyticOnNhd ℂ (fun w => Φ w i j) D
   ind : LinearIndependent ℂ Ξ
-  rat : ∀ w ∈ D, ∃ k : CoordinateFamily (g + r), k.det ≠ 0 ∧ periodGraphInclusion (Φ w) * k = left_supplement_of_base T * fromRows 1 (∑ i, w i • Ξ i)
+  rat : ∀ w ∈ D, ∃ k : CoordinateFamily (g + r), k.det ≠ 0 ∧ periodGraphInclusion (Φ w) * k = periodBasisMatrix T * fromRows 1 (∑ i, w i • Ξ i)
   tan : ∀ w ∈ D, Function.Injective (fderiv ℂ (fun w i j => Φ w i j) w) ∧
     ∀ Δ : CoordinateFamily (g + r), Δ ∈ eval_smul_of_homogeneous 𝔩 (Φ w) ↔ ∃ y, Δ = Matrix.of (fderiv ℂ (fun w i j => Φ w i j) w y)
   sub : ∀ 𝔨, TorsionMatrixCompatibility 𝔨 T → ∃ U : Submodule ℂ (Fin (hFinMod 𝔩 T) → ℂ), Module.finrank ℂ U = hFinMod (𝔩 ⊓ 𝔨) T ∧
@@ -106,7 +106,7 @@ def MixedCoordinateStatement : Prop := ∀ g r, (∀ T ∈ siegelBlockMatrices g
   ContinuousOn lowerUnit (siegelBlockMatrices g r) ∧ ContinuousOn hSignSq (siegelBlockMatrices g r) ∧
   (Continuous fun p : CoordinateFamily g × IsPowerProductForm g r ℝ × CoordinateFamily r => point2 p.1 p.2.1 p.2.2) ∧
   ∀ c, (∀ τ ∈ siegelProof g, ∃ γ : SubFamily g, IsReduced3 c (act2 γ.1 τ)) → ∀ T ∈ siegelBlockMatrices g r, ∃ γ, FixesLowVectors γ ∧ IsReducedMixedPoint c (act2 γ.1 T)
-def ComplexStructureEquivariance : Prop := ∀ g r, ∀ T ∈ siegelBlockMatrices g r, (left_supplement_of_base T).det ≠ 0 ∧ (∀ A, IsAdaptedComplexStructure T A ↔ A = inducedMap T) ∧
+def ComplexStructureEquivariance : Prop := ∀ g r, ∀ T ∈ siegelBlockMatrices g r, (periodBasisMatrix T).det ≠ 0 ∧ (∀ A, IsAdaptedComplexStructure T A ↔ A = inducedMap T) ∧
   inducedMap T = toSubmodule2 I (local_rules (hcLe2 (tau2 T))) (I • local_rules (lowerUnit T) - local_rules (hcLe2 (tau2 T) * lowerUnit T))
     ((2 * I) • hSignSq T - (2 : ℂ)⁻¹ • local_rules (scaledBoxBudget (lowerUnit T) (hcLe2 (tau2 T) * lowerUnit T))) ∧
   ∀ α, IsLowFixingSymplectic α → rationalSymplecticAction α T ∈ siegelBlockMatrices g r ∧ inducedMap (rationalSymplecticAction α T) = toC α * inducedMap T * (toC α)⁻¹ ∧

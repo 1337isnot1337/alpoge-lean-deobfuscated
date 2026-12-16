@@ -15,7 +15,7 @@ open Siegel2.FrobeniusProjectiveFiltration hiding encodedChartWitness
 open GrowthBounds (E)
 open PureShimuraBounds2.EffectiveResidueSeparation (Condition tower_bound_of_le poly_bound_sum_monomials rename_bound)
 
-theorem discriminant_estimates_le_bound {B N M n : ℕ} (hB : GrowthBounds.ContainsSpecialLinear2 B) (h1 : N ≤ B) (h2 : M ≤ B) (h3 : n ≤ B) : ∃ W slotLabels hPowerLower2, GrowthBounds.ContainsSpecialLinear2 W ∧ B + 9 ≤ W ∧
+theorem exists_E_bounds_le_E_nine {B N M n : ℕ} (hB : GrowthBounds.ContainsSpecialLinear2 B) (h1 : N ≤ B) (h2 : M ≤ B) (h3 : n ≤ B) : ∃ W slotLabels hPowerLower2, GrowthBounds.ContainsSpecialLinear2 W ∧ B + 9 ≤ W ∧
     E 1 B + N * M + 1 ≤ W ∧ n ^ n ≤ W ∧ W ≤ slotLabels ∧ E 1 W = slotLabels ∧ slotLabels ≤ E 9 B ∧ E 5 (E 1 B) = hPowerLower2 ∧ hPowerLower2 ≤ E 9 B := by
   have l := GrowthBounds.le_E 1 B
   have a1 := h1.trans l

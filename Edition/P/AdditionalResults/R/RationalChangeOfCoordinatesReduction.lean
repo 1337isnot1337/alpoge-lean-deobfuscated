@@ -16,10 +16,10 @@ attribute [local irreducible] slotDegree
 variable {M κ δ k G : ℕ} {D : depth4 M κ δ}
 def firstRadius (x : ProjCoords M) : Prop := ∀ j, ∃ q : ℚ, x j = q
 
-theorem ratio_scalar_descends (ok : D.withinBounds k G) (hMax2 : D.SubmodulesInCoordinateSpan) {a b : Fin (M + 1) → hFLe3 M Qbar} (ha : ∀ j, (a j).IsHomogeneous 1) (hb : ∀ j, (b j).IsHomogeneous 1)
+theorem ratio_scalar_descends (ok : D.withinBounds k G) (hMax2 : D.SubmodulesInCoordinateSpan) {a b : Fin (M + 1) → FinSuccPolynomial M Qbar} (ha : ∀ j, (a j).IsHomogeneous 1) (hb : ∀ j, (b j).IsHomogeneous 1)
     (selectedCoordinates : ∀ j, bind₁ b (a j) = X j) (hDistLe6 : ∀ j, bind₁ a (b j) = X j) (hZero5 : ∀ x, firstRadius x → firstRadius (weightedCopies a x)) (channelSide : ∀ x, firstRadius x → firstRadius (weightedCopies b x)) :
     ∃ D' : depth4 M κ δ, D'.withinBounds k G ∧ D'.SubmodulesInCoordinateSpan ∧ ∀ y ∈ D'.P 1, weightedCopies a y ∈ D.P 1 := by
-  obtain ⟨F, hF⟩ : ∃ F : Fin (M + 1) → hFLe3 M Qbar, ∀ j, F j = bind₁ a (bind₁ D.F (b j)) := ⟨_, fun _ => rfl⟩
+  obtain ⟨F, hF⟩ : ∃ F : Fin (M + 1) → FinSuccPolynomial M Qbar, ∀ j, F j = bind₁ a (bind₁ D.F (b j)) := ⟨_, fun _ => rfl⟩
   obtain ⟨I, hI⟩ : ∃ I, I = D.I.comap (bind₁ b) := ⟨_, rfl⟩
   have hMemIff : ∀ P, P ∈ I ↔ bind₁ b P ∈ D.I := fun P => by rw [hI, Ideal.mem_comap]
   have hEvalComm : ∀ (L : Type) [Field L] [Algebra Qbar L] (y : Fin (M + 1) → L), weightedCopies a (map_mem2 F y) = map_mem2 D.F (weightedCopies a y) := fun L _ _ y => by
@@ -77,7 +77,7 @@ theorem segre_closed_of_polynomial_maps (det : ImportedArithmeticInput) : bounde
   have := D.two
   have li : ∀ c : Fin (M + 1) → Qbar, ∑ l, C (c l) * X l ∈ D.I → c = 0 := fun c h => funext fun i => by
     simpa [Pi.single_apply] using congrArg (eval (Pi.single i 1)) (hMax2.1 _ h (.sum _ _ _ fun l _ => isHomogeneous_C_mul_X _ _))
-  obtain ⟨y, hyMem, y2⟩ := CompatibleReduction.eventual_base_mem (isHomogeneous_X Qbar) li ok.dense (g := 0) (H := 1) ⟨(Ideal.ne_top_iff_one _).1 D.prime.1, 0, le_rfl,
+  obtain ⟨y, hyMem, y2⟩ := CompatibleReduction.exists_eval_det_ne_zero (isHomogeneous_X Qbar) li ok.dense (g := 0) (H := 1) ⟨(Ideal.ne_top_iff_one _).1 D.prime.1, 0, le_rfl,
     isHomogeneous_one _ _⟩ (by omega)
   simp only [eval_X] at y2
   obtain ⟨B, hB⟩ : ∃ B, B = (of y)ᵀ.adjugate := ⟨_, rfl⟩

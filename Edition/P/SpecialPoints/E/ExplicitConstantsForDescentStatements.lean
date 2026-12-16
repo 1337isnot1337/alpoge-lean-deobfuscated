@@ -71,7 +71,7 @@ theorem series_coeff_constant_witness (d J : ℕ) : rowSchedule (fun h : Algebra
       obtain ⟨F, hIsometryCongr, hFBound, hFSpec⟩ := exists_poly_eval_coeff_eq_zero (B := (X ^ ((2 * d + 2 * M + 6) * (f ν).toFinset.card + 1)).exp) m ν _ (fun _ => (f ν).mem_toFinset) b g
         (fun l => u (k := 1) (Nat.le_add_left 1 _) (by rw [pow_one]; exact i l)) (fun μ k => have k := (f ν).mem_toFinset.1 k
           u (Nat.le_add_right_of_le (Nat.mul_le_mul_left _ (lt μ ν k))) (ih μ k ((dg k).trans l))) j
-      refine u ?_ ((PowerSeriesSolutionHeights.lead _ F _ hIsometryCongr hFBound hFSpec).mono (discriminant_estimates_le_bound a e (support_card_and_exponent_bounds le_rfl)))
+      refine u ?_ ((PowerSeriesSolutionHeights.lead _ F _ hIsometryCongr hFBound hFSpec).mono (mul_exp_pow_le_exp_pow a e (support_card_and_exponent_bounds le_rfl)))
       have := c ν l
       rw [Fintype.card_option, Fintype.card_fin, mul_add_one]
       omega

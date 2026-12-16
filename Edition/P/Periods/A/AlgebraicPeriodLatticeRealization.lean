@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs number field realizations from suitable complex function families and proves
-existence in every dimension with a prescribed matrix description of the period lattice.
+Constructs an abelian variety over a number field in each dimension and exhibits a
+period lattice for it. The construction chooses the period matrix Ω and the integer N.
 -/
 
 import P.Periods.A.AlgebraicThetaPointsInGenusOne

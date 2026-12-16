@@ -23,7 +23,7 @@ theorem det_cons_linear_map_cast {e e' : ℕ} (h : e' = e) (x : Fin (e + 1) → 
   ext j a
   refine Fin.cases ?_ (fun a => ?_) a <;> simp [mul_apply, Fin.sum_univ_succ, mul_comm]
 
-theorem discriminant_estimates_le_bound {Δ N ν L c : ℕ} {B : ℝ} (b : 0 ≤ B) (hPos13 : 0 < N) (hNuPos7 : 0 < ν) (hLPos15 : 0 < L) (h : L ≤ N ^ 4 * Δ ^ 3) :
+theorem two_mul_add_log_pow_le_pow {Δ N ν L c : ℕ} {B : ℝ} (b : 0 ≤ B) (hPos13 : 0 < N) (hNuPos7 : 0 < ν) (hLPos15 : 0 < L) (h : L ≤ N ^ 4 * Δ ^ 3) :
     2 * (Δ + B + Real.log (L * ν) + 2) ^ c ≤ (Δ + B + Real.log (N * ν) + 2) ^ (3 * c + 1) := by
   have l : ∀ {n : ℕ}, 0 < n → 0 ≤ Real.log n := fun _ => Real.log_natCast_nonneg _
   have hDeltaPos : 0 < Δ := Nat.pos_of_ne_zero fun z => by simp [z] at h; omega

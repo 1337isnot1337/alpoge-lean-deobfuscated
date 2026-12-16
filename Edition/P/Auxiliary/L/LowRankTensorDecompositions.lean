@@ -203,7 +203,7 @@ lemma sub2 {propEquiv : Λ' → Bool} (h : CutOutInWeight2 sd b T) (g : (Λ' →
 lemma reindex2 {propEquiv : Λ' → Bool} (h : CutOutInWeight2 sd b T) (r : Λ → Λ') (e : ∀ i, propEquiv (r i) = sd i) :
     CutOutInWeight2 propEquiv b fun x => T fun i => x (r i) :=
   h.sub2 (fun x i => x (r i)) fun i _ _ hxy => hxy _ (e i)
-lemma compare_of_coordinate_dependence (p : Bool) (h : ∀ x y, (∀ j, sd j = p → x j = y j) → T x = T y) : CutOutInWeight2 sd 0 T := by
+lemma cutOutInWeight_zero_of_depends_on_side (p : Bool) (h : ∀ x y, (∀ j, sd j = p → x j = y j) → T x = T y) : CutOutInWeight2 sd 0 T := by
   unfold CutOutInWeight2; rw [Real.rpow_zero]
   cases p
   · exact (HasRankAtMost.left fun x => T x).congr fun x y => h _ _ fun j hj => by simp [hj]
@@ -213,7 +213,7 @@ lemma mul (h : CutOutInWeight2 sd b T) (h' : CutOutInWeight2 sd b' T') : CutOutI
 lemma abelianProd [Fintype J] {b : J → ℝ} {T : J → (Λ → F) → LaurentPoly} (h : ∀ j, CutOutInWeight2 sd (b j) (T j)) :
     CutOutInWeight2 sd (∑ j, b j) fun x => ∏ j, T j x := by
   refine Finset.induction_on (univ : Finset J) ?_ fun a s ha ih => ?_
-  · simpa using compare_of_coordinate_dependence (sd := sd) (T := fun _ => 1) true fun _ _ _ => rfl
+  · simpa using cutOutInWeight_zero_of_depends_on_side (sd := sd) (T := fun _ => 1) true fun _ _ _ => rfl
   · simpa [sum_insert ha, prod_insert ha] using (h a).mul ih
 lemma sum2 [Fintype Λ'] {T : (Λ ⊕ Λ' → F) → LaurentPoly} (p : Λ' → Bool) (h : CutOutInWeight2 (Sum.elim sd p) b T) :
     CutOutInWeight2 sd b fun x => ∑ u, T (Sum.elim x u) := by
@@ -230,7 +230,7 @@ lemma sum2 [Fintype Λ'] {T : (Λ ⊕ Λ' → F) → LaurentPoly} (p : Λ' → B
   · cases hk : p k <;> simp [e, hk]
 lemma coord_eq_indicator (i j : Λ) : CutOutInWeight2 sd (if sd i = sd j then 0 else 1) fun x => indicator2 (x i = x j) := by
   split_ifs with hs
-  · exact compare_of_coordinate_dependence (sd i) fun x y hxy => by rw [hxy i rfl, hxy j hs.symm]
+  · exact cutOutInWeight_zero_of_depends_on_side (sd i) fun x y hxy => by rw [hxy i rfl, hxy j hs.symm]
   have w : HasRankAtMost (2 ^ (1 : ℝ)) fun a b : F => (indicator2 (a = b) : LaurentPoly) := (HasRankAtMost.triv _).mono (by simp)
   cases hi : sd i <;> cases hj : sd j <;> simp [hi, hj] at hs
   · exact (w.comp (· i) (· j)).congr fun x y => by simp only [hi, hj, cond_true, cond_false]

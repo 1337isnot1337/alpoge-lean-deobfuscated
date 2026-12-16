@@ -18,7 +18,7 @@ noncomputable section
 namespace PureShimura2.hPowDiv2.U
 open Matrix Filter Topology W.Closure4 hLtMulDivSucc.A
 open MvPolynomial (eval X aeval)
-open Siegel2 (CoordinateFamily MatrixFamily siegelProof periodGraphInclusion conjugateTauMatrix gram_bounds bound_of_combined_polynomial_families Orthogonal2 LayeredIndex)
+open Siegel2 (CoordinateFamily MatrixFamily siegelProof periodGraphInclusion conjugateTauMatrix gram_bounds bound_of_combined_polynomial_families NonzeroScalarProportional LayeredIndex)
 open W (realSquareMatrix IsTrivialOn isIrreducibleDatum Int expTwoPiIDeriv AdmissibleExtension)
 open EntrywiseAnalyticAt (blockMinGram domainActionMatrix)
 open hLtMulDivSucc (point2 SampleDomain)
@@ -47,7 +47,7 @@ theorem final_assembly_of_inputs2 (hDistLe6 : PureShimuraBounds2.WeightedTensor.
       (Int.natCast_dvd_natCast.2 (Dvd.intro_left 3 rfl)).trans (e.1 i j)))
     (fun i j => (Int.natCast_dvd_natCast.2 (Dvd.intro _ rfl)).trans (e.1 i j)) fun y m => e.2 y m.1
   have sz := fun x y => exists_element_of_equal_values h exceptionRate L' n0 minActivity (x := x) (y := y) L.1 (mul_comm d 3).dvd sp
-  have hAdjoint := fun k f (a : D.hFLe3 3 (p * k) f) => (hTransferInput3 p b 𝒥 s h exceptionRate).2 _ 1 k f ⟨le_rfl, by simp⟩ (mem_coefficientSpace_iff2.2 a)
+  have hAdjoint := fun k f (a : D.IsAutomorphicForm 3 (p * k) f) => (hTransferInput3 p b 𝒥 s h exceptionRate).2 _ 1 k f ⟨le_rfl, by simp⟩ (mem_coefficientSpace_iff2.2 a)
   have hAdjointAt := fun y => hJT h exceptionRate (y := y)
   have fn := fun k f γ y (v : SingleStepContraction D p b τ 𝒥 (M * (3 * d)) γ) => v.contraction_scaling h exceptionRate (k := k) (f := f) (y := y) L.1
   have hCompactBound : ∀ T ∈ 𝒯, ∀ ε > 0, ∃ K ⊆ D.X, IsCompact K ∧ ∀ y ∈ D.X, ε * ‖bound_of_combined_polynomial_families (M * (3 * d)) (τ y)‖ ^ 4 ^ g ≤

@@ -23,13 +23,13 @@ def forall_mem_countable (J : Fin n → ℝ) : Set (Fin n → ℝ) := {b ∈ pp 
 def constrainedValue (J b : Fin n → ℝ) : Fin n → ℝ := ((1 - ad L ℝ b)⁻¹ * (1 + ad L ℝ b)) *ᵥ J
 def residue_partition_sum_mem (J b : Fin n → ℝ) : Fin n → ℂ := permutationTags b + I • permutationTags (monoElt L ℝ J b)
 def truncatedExp (x : Fin n → ℂ) : Matrix (Fin n) (Fin n) ℂ := 1 + ad L ℂ x + (2 : ℂ)⁻¹ • ad L ℂ x ^ 2
-structure hFLe3 (J b : Fin n → ℝ) {s : ℕ} (t : Fin s → ℝ) (c : Fin s → Fin n → ℝ) : Prop where
+structure OrthogonalTripotentDecomposition (J b : Fin n → ℝ) {s : ℕ} (t : Fin s → ℝ) (c : Fin s → Fin n → ℝ) : Prop where
   sum : b = ∑ a, t a • c a
   pos : ∀ a, 0 < t a ∧ c a ≠ 0 ∧ c a ∈ pp L J ∧ ad L ℝ (c a) ^ 3 *ᵥ J = ad L ℝ (c a) *ᵥ J
   kernel_iff_of_simple_factors : ∀ a a', a ≠ a' → monoElt L ℝ (c a) (c a') = 0 ∧ monoElt L ℝ (c a) (monoElt L ℝ (c a') J) = 0
   binaryValuation : ∀ ε : Fin s → ℤˣ, let A := ad L ℝ (∑ a, ε a • c a); A * (A ^ 2 - 1) * ((4 : ℝ) • A ^ 2 - 1) = 0
 def AnalyticFrameCoordinates : Prop := ∀ n (L : LieLattice2 n), ∀ J ∈ periodPoints2 L, ∀ b ∈ pp L J, ∃ (s : ℕ) (t : Fin s → ℝ) (c : Fin s → Fin n → ℝ),
-  hFLe3 L J b t c ∧ (b ∈ forall_mem_countable L J ↔ ∀ a, t a < 1) ∧ ∀ U, Sub L U → (∀ x ∈ U, monoElt L ℝ J x ∈ U) → b ∈ U → ∀ a, c a ∈ U
+  OrthogonalTripotentDecomposition L J b t c ∧ (b ∈ forall_mem_countable L J ↔ ∀ a, t a < 1) ∧ ∀ U, Sub L U → (∀ x ∈ U, monoElt L ℝ J x ∈ U) → b ∈ U → ∀ a, c a ∈ U
 def Comparison2 : Prop := ∀ n (L : LieLattice2 n), ∀ J ∈ periodPoints2 L, Set.BijOn (constrainedValue L J) (forall_mem_countable L J) (hermitianDomain2 L J) ∧ Convex ℝ (forall_mem_countable L J) ∧
   Bornology.IsBounded (forall_mem_countable L J) ∧ IsClosed (hermitianDomain2 L J) ∧ Module.finrank ℝ (pp L J) = 2 * complexDimension2 L J ∧
   (∀ J' ∈ hermitianDomain2 L J, ∃ Y ∈ pp L J, isAutomorphismMatrix L (NormedSpace.exp (ad L ℝ Y)) ∧ J' = NormedSpace.exp (ad L ℝ Y) *ᵥ J) ∧
@@ -37,7 +37,7 @@ def Comparison2 : Prop := ∀ n (L : LieLattice2 n), ∀ J ∈ periodPoints2 L, 
     ∀ U, Sub L U → (∀ x ∈ U, monoElt L ℝ J x ∈ U) → (constrainedValue L J b - J ∈ U ↔ b ∈ U)
 def PeriodDomainCompatibility : Prop := ∀ D : Datum2, ∀ y ∈ D.X, hermitianDomain2 D.L y = D.X ∧ pp D.L y = D.pp y ∧ ∀ b ∈ forall_mem_countable D.L y,
   D.co y (constrainedValue D.L y b) = residue_partition_sum_mem D.L y b ∧ D.shift_invariant_of_le (residue_partition_sum_mem D.L y b) y (constrainedValue D.L y b)
-def GaloisEquivThetaRatios : Prop := ∀ n (L : LieLattice2 n), ∀ J ∈ periodPoints2 L, ∀ b ∈ forall_mem_countable L J, ∀ s (t : Fin s → ℝ) c, hFLe3 L J b t c → ∀ B, IsAdaptedFrame2 L J J B →
+def GaloisEquivThetaRatios : Prop := ∀ n (L : LieLattice2 n), ∀ J ∈ periodPoints2 L, ∀ b ∈ forall_mem_countable L J, ∀ s (t : Fin s → ℝ) c, OrthogonalTripotentDecomposition L J b t c → ∀ B, IsAdaptedFrame2 L J J B →
   ((truncatedExp L (residue_partition_sum_mem L J b) * of B)ᴴ * killingMatrix2 L ℂ * (truncatedExp L (residue_partition_sum_mem L J b) * of B)).det =
     (∏ a, (1 - t a ^ 2) ^ (c a ⬝ᵥ killingMatrix2 L ℝ *ᵥ c a) : ℝ) * ((of B)ᴴ * killingMatrix2 L ℂ * of B).det
 def ProductEquationBound : Prop := ∀ n (L : LieLattice2 n) (K : Type) [Field K] [CharZero K], (periodPoints2 L).Nonempty → ∀ U : Submodule K (Fin n → K),

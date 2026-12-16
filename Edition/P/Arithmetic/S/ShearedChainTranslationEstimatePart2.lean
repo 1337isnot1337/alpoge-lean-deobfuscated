@@ -74,7 +74,7 @@ theorem chain_name_ne_of_index_ne {n : ℕ} {q : ℕ → ℕ} [∀ i, NeZero (q 
 
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense]
 
-theorem smul_transfer {n : ℕ} {l : ℝ≥0} {η : ℝ} {D : WeightedSupportSystem W} (L : OrderedLevels D η l) (h : PrimeCoordinates.Orthogonal2 p η l)
+theorem smul_transfer {n : ℕ} {l : ℝ≥0} {η : ℝ} {D : WeightedSupportSystem W} (L : OrderedLevels D η l) (h : PrimeCoordinates.WindowParameterBounds p η l)
     {F : SampleDomain → Fin n → ZMod (p ^ n)} (hF : Uniform2 F) (g : RenamingGroup) : g • scaledLevelSum L n F = scaledLevelSum L n (rename2 g F) := by
   rw [scaledLevelSum, scaledLevelSum, smul_finset_box_sum]
   refine congrArg _ (funext fun a => ?_)
@@ -82,7 +82,7 @@ theorem smul_transfer {n : ℕ} {l : ℝ≥0} {η : ℝ} {D : WeightedSupportSys
   rfl
 
 theorem scaled_level_dist_le_half {n : ℕ} {l θ R : ℝ≥0} {t J η : ℝ} {D : WeightedSupportSystem W} (L : OrderedLevels D η l)
-    (h : PrimeCoordinates.Orthogonal2 p η l) (hN : CutParameters p n l θ R t J) {j : ℕ} (hj : j ≤ n) {A C : SampleDomain → ZMod (p ^ n)}
+    (h : PrimeCoordinates.WindowParameterBounds p η l) (hN : CutParameters p n l θ R t J) {j : ℕ} (hj : j ≤ n) {A C : SampleDomain → ZMod (p ^ n)}
     (hA : Uniform2 A) (hC : Uniform2 C) (hτ : prob (fun ω => A ω ≠ C ω) ≤ 2 * J⁻¹ ^ 3) :
     dist (lowerScaleNN η l • (L.G j).up n A) (lowerScaleNN η l • (L.G j).up n C) ≤ 1 / 2 := by
   have r := (L.good j).up_properties h hj

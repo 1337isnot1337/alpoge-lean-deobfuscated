@@ -16,7 +16,7 @@ noncomputable section
 namespace PureShimuraBounds2.U.isDefinedAtLevel
 open MvPolynomial PureShimuraBounds2.K Set
 open GrowthBounds (IsCutOutByHomogeneousEquations CoordDual)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (coordForm GaloisRelated)
 open PureShimura2.HasLocalProductExpansion (eval_smul_of_isHomogeneous11)
 variable {B κ κ' : Type} [Fintype κ] [Fintype κ'] {X V : Set B} {θ : B → κ → ℂ} {θ' : B → κ' → ℂ} {R : ℕ}

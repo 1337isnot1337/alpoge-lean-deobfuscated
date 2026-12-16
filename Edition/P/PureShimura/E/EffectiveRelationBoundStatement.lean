@@ -44,7 +44,7 @@ theorem bounded_relation_effective : PureShimura2.FurtherProperties.kernelGenera
   have hCastLePow : ∀ x : ℕ, x ≤ (δ + 1) * (k + 2) → (x : ℝ) ≤ (Δ + k + Fintype.card κ + B + 2) ^ (E + 3) := fun x hx =>
     le_trans (by exact_mod_cast hx.trans d2) (pow_le_pow_left₀ (a := (Δ + k + 2 : ℝ)) (by positivity) (by linarith) _)
   generalize (Δ + k + Fintype.card κ + B + 2 : ℝ) ^ (E + 3) = W at hBaseLePow hCastLePow ⊢
-  obtain ⟨r1, r2⟩ := discriminant_estimates_le_bound W ((n * k + n + 1) ^ (e + 2) : ℕ) (n * k + n : ℕ) n k B (Fintype.card κ * (2 * (δ + 1))) e (by linarith)
+  obtain ⟨r1, r2⟩ := poly_bounds_le_pow W ((n * k + n + 1) ^ (e + 2) : ℕ) (n * k + n : ℕ) n k B (Fintype.card κ * (2 * (δ + 1))) e (by linarith)
     (by positivity) hB (by positivity) (by positivity) (by exact_mod_cast n0) hKNonneg
     (by rw [Nat.cast_pow]; exact pow_le_pow_left₀ (by positivity) (hCastLePow _ d3) _) (hCastLePow _ (by omega)) (hCastLePow _ (by omega))
     (by linarith) (by linarith) (by

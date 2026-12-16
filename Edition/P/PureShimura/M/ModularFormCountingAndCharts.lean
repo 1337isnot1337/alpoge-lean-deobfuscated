@@ -9,11 +9,11 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2
 open Matrix Complex MvPolynomial
-open Siegel2 (Orthogonal2 EventuallyOnPositiveMultiples HasTranscendenceDegreeAtMost partitionEntropy ex)
+open Siegel2 (NonzeroScalarProportional EventuallyOnPositiveMultiples HasTranscendenceDegreeAtMost partitionEntropy ex)
 namespace F
 
 def IndependentFormCountBound : Prop := ∀ (D : Datum2) (M : ℕ) U y, 0 < M → 3 ∣ M → D.TorsionMatrixCompatibility U y → ∃ C : ℕ, ∀ (w : ℕ) (ι : Type) [Fintype ι]
-  (f : ι → Vec2 D.n ℝ → ℂ), (∀ i, D.hFLe3 M w (f i)) → (LinearIndependent ℂ fun i (x : D.scheme_bound_of_auxiliary_inputs U y) => f i x) →
+  (f : ι → Vec2 D.n ℝ → ℂ), (∀ i, D.IsAutomorphicForm M w (f i)) → (LinearIndependent ℂ fun i (x : D.scheme_bound_of_auxiliary_inputs U y) => f i x) →
     Fintype.card ι ≤ C * (w + 1) ^ D.hFinMod U y
 def PeriodCoordinateTopology : Prop := ∀ (D : Datum2) U y, D.TorsionMatrixCompatibility U y → ∃ (Φ : (Fin (D.hFinMod U y) → ℂ) → Vec2 D.n ℝ) (r : ℝ), 0 < r ∧ Φ 0 = y ∧
   (∀ w ∈ Metric.ball 0 r, Φ w ∈ D.scheme_bound_of_auxiliary_inputs U y) ∧ DifferentiableOn ℂ (fun w => D.co D.y₀ (Φ w)) (Metric.ball 0 r) ∧

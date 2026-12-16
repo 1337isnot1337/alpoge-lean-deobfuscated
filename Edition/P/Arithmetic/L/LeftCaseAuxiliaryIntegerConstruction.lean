@@ -37,7 +37,7 @@ theorem sum_mass_le_twice_triple_height (hB : BoundedIntegralRepresentation x θ
         nlinarith
 
 theorem exists_stack (hP : IntegralCongruenceApproximation) (hB : BoundedIntegralRepresentation x θ a b)
-    (hS : ∀ v ∈ S, a * b * (a + b) ∈ v.asIdeal ∧ primeMultiplicity2 v (![a, b, a + b] f.eventual_base_mem) = primeMultiplicity2 v (![b, a, a] f.eventual_base_mem) + m v ∧
+    (hS : ∀ v ∈ S, a * b * (a + b) ∈ v.asIdeal ∧ primeMultiplicity2 v (![a, b, a + b] f.tripleIndex) = primeMultiplicity2 v (![b, a, a] f.tripleIndex) + m v ∧
       AdmissibleScale f (m v) (differentOrder v) (y v)) :
     ∃ π : 𝓞 F, π ≠ 0 ∧ logHouse π ≤ 7 * θ ∧ (∀ v ∈ S, primeMultiplicity2 v π = y v) ∧
       ∀ v ∉ S, ∀ j, v.asIdeal ^ j ∣ differentTimesRadical F → π ∈ v.asIdeal ^ j := by
@@ -79,7 +79,7 @@ theorem exists_stack (hP : IntegralCongruenceApproximation) (hB : BoundedIntegra
       calc ∑ v ∈ S, ((y v + 1 : ℕ) : ℝ) * mass2 v ≤ ∑ v ∈ S, 2 * ((primeMultiplicity2 v (a * b * (a + b)) : ℝ) * mass2 v) := by
             refine Finset.sum_le_sum fun v hWitness => ?_
             obtain ⟨hmem, hm, -, -, hTail, -⟩ := hS v hWitness
-            obtain ⟨-, -, -, -, hJetBound2⟩ := pair_ne_zero_and_log_house_and_order_bounds hB f.eventual_base_mem
+            obtain ⟨-, -, -, -, hJetBound2⟩ := pair_ne_zero_and_log_house_and_order_bounds hB f.tripleIndex
             have h3 := three_mul_le_valuation_triple_product hB v
             have h4 : 1 ≤ primeMultiplicity2 v (a * b * (a + b)) := (mem_ideal_pow_iff_le_order v h0 1).1 (by rwa [pow_one])
             have h5 := hJetBound2 v
@@ -117,30 +117,30 @@ theorem exists_stack (hP : IntegralCongruenceApproximation) (hB : BoundedIntegra
     rw [this.2, ho]
 
 theorem exists_shift_weighted_dist_le (hP : IntegralCongruenceApproximation) (hB : BoundedIntegralRepresentation x θ a b)
-    (hS : ∀ v ∈ S, a * b * (a + b) ∈ v.asIdeal ∧ primeMultiplicity2 v (![a, b, a + b] f.eventual_base_mem) = primeMultiplicity2 v (![b, a, a] f.eventual_base_mem) + m v ∧
+    (hS : ∀ v ∈ S, a * b * (a + b) ∈ v.asIdeal ∧ primeMultiplicity2 v (![a, b, a + b] f.tripleIndex) = primeMultiplicity2 v (![b, a, a] f.tripleIndex) + m v ∧
       AdmissibleScale f (m v) (differentOrder v) (y v)) (hs : f.shift = true) :
-    ∃ A : 𝓞 F, ![a, b, a + b] f.eventual_base_mem - A * ![b, a, a] f.eventual_base_mem ≠ 0 ∧
-      logHouse (![a, b, a + b] f.eventual_base_mem - A * ![b, a, a] f.eventual_base_mem) ≤ 8 * θ ∧ logHouse A ≤ 7 * θ ∧
+    ∃ A : 𝓞 F, ![a, b, a + b] f.tripleIndex - A * ![b, a, a] f.tripleIndex ≠ 0 ∧
+      logHouse (![a, b, a + b] f.tripleIndex - A * ![b, a, a] f.tripleIndex) ≤ 8 * θ ∧ logHouse A ≤ 7 * θ ∧
       (∀ v ∉ S, ∀ j, v.asIdeal ^ j ∣ differentTimesRadical F → A ∈ v.asIdeal ^ j) ∧
       ∀ v ∈ S, (∃ (z : 𝓞 F) (N : ℕ), (N : 𝓞 F) ∈ v.asIdeal ^ differentOrder v ∧ 0 < N ∧
           A - z ^ N ∈ v.asIdeal ^ (differentOrder v + 1)) ∧
-        primeMultiplicity2 v (![b, a, a] f.eventual_base_mem) + 1 ≤ primeMultiplicity2 v (![a, b, a + b] f.eventual_base_mem - A * ![b, a, a] f.eventual_base_mem) ∧
-        primeMultiplicity2 v (![a, b, a + b] f.eventual_base_mem - A * ![b, a, a] f.eventual_base_mem) ≤ primeMultiplicity2 v (![b, a, a] f.eventual_base_mem) + differentOrder v + 1 := by
+        primeMultiplicity2 v (![b, a, a] f.tripleIndex) + 1 ≤ primeMultiplicity2 v (![a, b, a + b] f.tripleIndex - A * ![b, a, a] f.tripleIndex) ∧
+        primeMultiplicity2 v (![a, b, a + b] f.tripleIndex - A * ![b, a, a] f.tripleIndex) ≤ primeMultiplicity2 v (![b, a, a] f.tripleIndex) + differentOrder v + 1 := by
   have hθ := theta_nonneg_of_level_downward_closed hB
   obtain ⟨-, h0⟩ := hB.eq
-  obtain ⟨hBaseBound14, hPairBound18, hThetaBound15, hTailBound5, -⟩ := pair_ne_zero_and_log_house_and_order_bounds hB f.eventual_base_mem
+  obtain ⟨hBaseBound14, hPairBound18, hThetaBound15, hTailBound5, -⟩ := pair_ne_zero_and_log_house_and_order_bounds hB f.tripleIndex
   rcases S.eq_empty_or_nonempty with hS0 | ⟨v0, hv0Mem2⟩
   · subst hS0
     refine ⟨0, by rwa [zero_mul, sub_zero], by rw [zero_mul, sub_zero]; linarith, by rw [log_house_zero]; linarith,
       fun v _ j _ => Submodule.zero_mem _, fun v hWitness => by simp at hWitness⟩
-  have hloc : ∀ v ∈ S, primeMultiplicity2 v (![a, b, a + b] f.eventual_base_mem) = primeMultiplicity2 v (![b, a, a] f.eventual_base_mem) := fun v hWitness => by
+  have hloc : ∀ v ∈ S, primeMultiplicity2 v (![a, b, a + b] f.tripleIndex) = primeMultiplicity2 v (![b, a, a] f.tripleIndex) := fun v hWitness => by
     obtain ⟨-, hm, -, -, -, hShiftLift2⟩ := hS v hWitness
     simp only [hs, if_true] at hShiftLift2
     rw [hm, hShiftLift2.1, add_zero]
   have hex : ∀ v ∈ S, ∃ c : 𝓞 F, (∃ (z : 𝓞 F) (N : ℕ), (N : 𝓞 F) ∈ v.asIdeal ^ differentOrder v ∧ 0 < N ∧
-      c - z ^ N ∈ v.asIdeal ^ (differentOrder v + 1)) ∧ ![a, b, a + b] f.eventual_base_mem - c * ![b, a, a] f.eventual_base_mem ≠ 0 ∧
-      primeMultiplicity2 v (![b, a, a] f.eventual_base_mem) + 1 ≤ primeMultiplicity2 v (![a, b, a + b] f.eventual_base_mem - c * ![b, a, a] f.eventual_base_mem) ∧
-      primeMultiplicity2 v (![a, b, a + b] f.eventual_base_mem - c * ![b, a, a] f.eventual_base_mem) ≤ primeMultiplicity2 v (![b, a, a] f.eventual_base_mem) + differentOrder v + 1 :=
+      c - z ^ N ∈ v.asIdeal ^ (differentOrder v + 1)) ∧ ![a, b, a + b] f.tripleIndex - c * ![b, a, a] f.tripleIndex ≠ 0 ∧
+      primeMultiplicity2 v (![b, a, a] f.tripleIndex) + 1 ≤ primeMultiplicity2 v (![a, b, a + b] f.tripleIndex - c * ![b, a, a] f.tripleIndex) ∧
+      primeMultiplicity2 v (![a, b, a + b] f.tripleIndex - c * ![b, a, a] f.tripleIndex) ≤ primeMultiplicity2 v (![b, a, a] f.tripleIndex) + differentOrder v + 1 :=
     fun v hWitness => exists_power_correction_raising_valuation v (differentOrder v) hBaseBound14 hPairBound18 (hloc v hWitness)
   choose! c hLocalApprox hcNeZero hc1 hcBound3 using hex
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
@@ -161,15 +161,15 @@ theorem exists_shift_weighted_dist_le (hP : IntegralCongruenceApproximation) (hB
   have hν : (finrank ℚ F : ℝ) * (W / finrank ℚ F) = W := by field_simp
   obtain ⟨A, -, hAPlace, hMatrixBound4, hASpec⟩ := hP F S c (fun v => differentOrder v + 2) (differentTimesRadical F) 1
     (W / finrank ℚ F) hI (by rw [hν, ← hW]; simp [map_one])
-  have hValLe29 : ∀ v ∈ S, ![a, b, a + b] f.eventual_base_mem - A * ![b, a, a] f.eventual_base_mem ≠ 0 ∧
-      primeMultiplicity2 v (![a, b, a + b] f.eventual_base_mem - A * ![b, a, a] f.eventual_base_mem) =
-        primeMultiplicity2 v (![a, b, a + b] f.eventual_base_mem - c v * ![b, a, a] f.eventual_base_mem) := fun v hWitness => by
+  have hValLe29 : ∀ v ∈ S, ![a, b, a + b] f.tripleIndex - A * ![b, a, a] f.tripleIndex ≠ 0 ∧
+      primeMultiplicity2 v (![a, b, a + b] f.tripleIndex - A * ![b, a, a] f.tripleIndex) =
+        primeMultiplicity2 v (![a, b, a + b] f.tripleIndex - c v * ![b, a, a] f.tripleIndex) := fun v hWitness => by
     refine ne_zero_and_order_eq_of_sub_mem_ideal_pow v (hcNeZero v hWitness) ?_
-    have h1 : -((A - c v) * ![b, a, a] f.eventual_base_mem) ∈ v.asIdeal ^ (differentOrder v + 2 + primeMultiplicity2 v (![b, a, a] f.eventual_base_mem)) := by
+    have h1 : -((A - c v) * ![b, a, a] f.tripleIndex) ∈ v.asIdeal ^ (differentOrder v + 2 + primeMultiplicity2 v (![b, a, a] f.tripleIndex)) := by
       rw [Ideal.neg_mem_iff, pow_add]
       exact Ideal.mul_mem_mul (hAPlace v hWitness) ((mem_ideal_pow_iff_le_order v hPairBound18 _).2 le_rfl)
-    rw [show ![a, b, a + b] f.eventual_base_mem - A * ![b, a, a] f.eventual_base_mem - (![a, b, a + b] f.eventual_base_mem - c v * ![b, a, a] f.eventual_base_mem) =
-      -((A - c v) * ![b, a, a] f.eventual_base_mem) by ring]
+    rw [show ![a, b, a + b] f.tripleIndex - A * ![b, a, a] f.tripleIndex - (![a, b, a + b] f.tripleIndex - c v * ![b, a, a] f.tripleIndex) =
+      -((A - c v) * ![b, a, a] f.tripleIndex) by ring]
     exact Ideal.pow_le_pow_right (by have := hcBound3 v hWitness; omega) h1
   have hcR := (ArithmeticCore.NumberFields.CoordDual.Data2.number_field_constant_bounds F).2.1
   have hWDivNonneg : 0 ≤ W / finrank ℚ F := div_nonneg hWNonneg28 hd.le
@@ -211,11 +211,11 @@ theorem exists_shift_weighted_dist_le (hP : IntegralCongruenceApproximation) (hB
   have hLogTwo3 : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
   have hLogThreeNonneg : 0 ≤ Real.log 3 := Real.log_nonneg (by norm_num)
   refine ⟨A, (hValLe29 v0 hv0Mem2).1, ?_, by linarith, hMatrixBound4, fun v hWitness => ⟨?_, ?_, ?_⟩⟩
-  · have h7 := log_house_sub_le (![a, b, a + b] f.eventual_base_mem) (A * ![b, a, a] f.eventual_base_mem)
-    have hMulLe33 := (ArithmeticCore.NumberFields.CoordDual.log_house_product_and_norm_bounds F A (![b, a, a] f.eventual_base_mem)).1
-    have hMaxLe := max_le_iff.2 (⟨by linarith, by linarith⟩ : logHouse (![a, b, a + b] f.eventual_base_mem) ≤ 7 * θ +
+  · have h7 := log_house_sub_le (![a, b, a + b] f.tripleIndex) (A * ![b, a, a] f.tripleIndex)
+    have hMulLe33 := (ArithmeticCore.NumberFields.CoordDual.log_house_product_and_norm_bounds F A (![b, a, a] f.tripleIndex)).1
+    have hMaxLe := max_le_iff.2 (⟨by linarith, by linarith⟩ : logHouse (![a, b, a + b] f.tripleIndex) ≤ 7 * θ +
       (Real.log 3 + Real.log 2 + 2 * Real.log (finrank ℚ F) + 3 * logRootDiscriminant F) ∧
-      logHouse (A * ![b, a, a] f.eventual_base_mem) ≤ 7 * θ +
+      logHouse (A * ![b, a, a] f.tripleIndex) ≤ 7 * θ +
       (Real.log 3 + Real.log 2 + 2 * Real.log (finrank ℚ F) + 3 * logRootDiscriminant F))
     linarith
   · obtain ⟨z, N, hN, hAbsNormPos6, hz⟩ := hLocalApprox v hWitness
@@ -231,20 +231,20 @@ theorem exists_shift_weighted_dist_le (hP : IntegralCongruenceApproximation) (hB
 theorem exists_bounded_denominator_and_factor (hP : IntegralCongruenceApproximation) (hB : BoundedIntegralRepresentation x θ a b) (hS1 : ∀ v ∈ S, a * b * (a + b) ∈ v.asIdeal)
     {π L : 𝓞 F} (hπ : π ≠ 0) (hLNe6 : L ≠ 0)
     (hBoundedPi : logHouse π ≤ 7 * θ) (hLogHouseL : logHouse L ≤ 8 * θ)
-    (hValLe29 : ∀ v ∈ S, primeMultiplicity2 v (![b, a, a] f.eventual_base_mem) + f.k * primeMultiplicity2 v π ≤ primeMultiplicity2 v L) :
-    ∃ n E : 𝓞 F, n ≠ 0 ∧ E ≠ 0 ∧ n * L = π ^ f.k * (E * ![b, a, a] f.eventual_base_mem) ∧
+    (hValLe29 : ∀ v ∈ S, primeMultiplicity2 v (![b, a, a] f.tripleIndex) + f.k * primeMultiplicity2 v π ≤ primeMultiplicity2 v L) :
+    ∃ n E : 𝓞 F, n ≠ 0 ∧ E ≠ 0 ∧ n * L = π ^ f.k * (E * ![b, a, a] f.tripleIndex) ∧
       logHouse n ≤ ((21 * f.k + 20 : ℕ) : ℝ) * θ ∧ logHouse E ≤ ((14 * f.k + 20 : ℕ) : ℝ) * θ ∧
       (∀ v ∈ S, primeMultiplicity2 v n = differentOrder v + 1) ∧
       ∀ v ∉ S, ∀ j, v.asIdeal ^ j ∣ differentTimesRadical F → n ∈ v.asIdeal ^ j ∧ E ∈ v.asIdeal ^ j := by
   have hθ := theta_nonneg_of_level_downward_closed hB
   obtain ⟨-, h0⟩ := hB.eq
-  obtain ⟨-, hPairBound18, -, hTailBound5, -⟩ := pair_ne_zero_and_log_house_and_order_bounds hB f.eventual_base_mem
+  obtain ⟨-, hPairBound18, -, hTailBound5, -⟩ := pair_ne_zero_and_log_house_and_order_bounds hB f.tripleIndex
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hFieldConstantLe := (ArithmeticCore.NumberFields.CoordDual.Data2.number_field_constant_bounds F).1
-  obtain ⟨Q, hQDef⟩ : ∃ Q, π ^ f.k * ![b, a, a] f.eventual_base_mem = Q := ⟨_, rfl⟩
+  obtain ⟨Q, hQDef⟩ : ∃ Q, π ^ f.k * ![b, a, a] f.tripleIndex = Q := ⟨_, rfl⟩
   have hQNe : Q ≠ 0 := hQDef ▸ mul_ne_zero (pow_ne_zero _ hπ) hPairBound18
   have hLogHouseQ : logHouse Q ≤ (7 * f.k + 1) * θ := by
-    have h1 := (ArithmeticCore.NumberFields.CoordDual.log_house_product_and_norm_bounds F (π ^ f.k) (![b, a, a] f.eventual_base_mem)).1
+    have h1 := (ArithmeticCore.NumberFields.CoordDual.log_house_product_and_norm_bounds F (π ^ f.k) (![b, a, a] f.tripleIndex)).1
     have h2 := log_house_pow_le3 π f.k
     have h3 : (f.k : ℝ) * logHouse π ≤ f.k * (7 * θ) := mul_le_mul_of_nonneg_left hBoundedPi (by positivity)
     rw [← hQDef]
@@ -269,7 +269,7 @@ theorem exists_bounded_denominator_and_factor (hP : IntegralCongruenceApproximat
     have ho : primeMultiplicity2 v (ϖ v ^ (differentOrder v + 1)) = differentOrder v + 1 := by rw [order_pow6 v (hUnifNe v), hϖ v, mul_one]
     have := ne_zero_and_order_eq_of_sub_mem_ideal_pow v hc (by rw [ho]; exact hnS v hWitness)
     rw [this.2, ho]
-  have hOrderQ : ∀ v, primeMultiplicity2 v Q = f.k * primeMultiplicity2 v π + primeMultiplicity2 v (![b, a, a] f.eventual_base_mem) := fun v => by
+  have hOrderQ : ∀ v, primeMultiplicity2 v Q = f.k * primeMultiplicity2 v π + primeMultiplicity2 v (![b, a, a] f.tripleIndex) := fun v => by
     rw [← hQDef, order_mul12 v (pow_ne_zero _ hπ) hPairBound18, order_pow6 v hπ]
   have hnMemPow : ∀ v ∉ S, ∀ j, v.asIdeal ^ j ∣ differentTimesRadical F → n ∈ v.asIdeal ^ (primeMultiplicity2 v Q + j) := fun v hWitness j hj =>
     hnPlace v hWitness _ (by rw [pow_add]; exact mul_dvd_mul (pow_multiplicity_dvd _ _) hj)
@@ -361,28 +361,28 @@ theorem exists_bounded_denominator_and_factor (hP : IntegralCongruenceApproximat
 theorem exists_left_auxiliary_integers (hR : ConstantTaylorJetClosure) (hT : ZeroDifferentialGivesConstantTwoJet) (hL : LocalPowerCriterionForZeroDifferential) (hP : IntegralCongruenceApproximation) {x : F} {θ : ℝ}
     {a b : 𝓞 F} {r : ℕ} {f : RelationIndex3 r} {S : Finset (HeightOneSpectrum (𝓞 F))} {m y : HeightOneSpectrum (𝓞 F) → ℕ}
     (hB : BoundedIntegralRepresentation x θ a b) (hf : f.isLeft)
-    (hS : ∀ v ∈ S, a * b * (a + b) ∈ v.asIdeal ∧ primeMultiplicity2 v (![a, b, a + b] f.eventual_base_mem) = primeMultiplicity2 v (![b, a, a] f.eventual_base_mem) + m v ∧
+    (hS : ∀ v ∈ S, a * b * (a + b) ∈ v.asIdeal ∧ primeMultiplicity2 v (![a, b, a + b] f.tripleIndex) = primeMultiplicity2 v (![b, a, a] f.tripleIndex) + m v ∧
       AdmissibleScale f (m v) (differentOrder v) (y v)) :
     ∃ π A n E L : 𝓞 F, π ≠ 0 ∧ n ≠ 0 ∧ E ≠ 0 ∧ L ≠ 0 ∧
-      L = (if f.shift then ![a, b, a + b] f.eventual_base_mem - A * ![b, a, a] f.eventual_base_mem else ![a, b, a + b] f.eventual_base_mem) ∧
-      (f.shift = false → A = 0) ∧ n * L = π ^ f.k * (E * ![b, a, a] f.eventual_base_mem) ∧
+      L = (if f.shift then ![a, b, a + b] f.tripleIndex - A * ![b, a, a] f.tripleIndex else ![a, b, a + b] f.tripleIndex) ∧
+      (f.shift = false → A = 0) ∧ n * L = π ^ f.k * (E * ![b, a, a] f.tripleIndex) ∧
       logHouse π ≤ 7 * θ ∧ logHouse E ≤ ((14 * f.k + 20 : ℕ) : ℝ) * θ ∧ logHouse n ≤ ((21 * f.k + 20 : ℕ) : ℝ) * θ ∧ logHouse A ≤ 7 * θ ∧
       logHouse L ≤ ((if f.shift then 8 else 1 : ℕ) : ℝ) * θ ∧
       HasConstantTaylorJet 2 (π ^ f.e) ∧ HasConstantTaylorJet 2 E ∧ HasConstantTaylorJet 2 n ∧ HasConstantTaylorJet 2 A ∧
       ∀ v ∈ S, primeMultiplicity2 v π = y v ∧ primeMultiplicity2 v n = differentOrder v + 1 ∧
-        (f.shift = true → primeMultiplicity2 v (![b, a, a] f.eventual_base_mem) + 1 ≤ primeMultiplicity2 v L ∧
-          primeMultiplicity2 v L ≤ primeMultiplicity2 v (![b, a, a] f.eventual_base_mem) + differentOrder v + 1) := by
+        (f.shift = true → primeMultiplicity2 v (![b, a, a] f.tripleIndex) + 1 ≤ primeMultiplicity2 v L ∧
+          primeMultiplicity2 v L ≤ primeMultiplicity2 v (![b, a, a] f.tripleIndex) + differentOrder v + 1) := by
   have hθ := theta_nonneg_of_level_downward_closed hB
-  obtain ⟨hBaseBound14, hPairBound18, hThetaBound15, hTailBound5, -⟩ := pair_ne_zero_and_log_house_and_order_bounds hB f.eventual_base_mem
+  obtain ⟨hBaseBound14, hPairBound18, hThetaBound15, hTailBound5, -⟩ := pair_ne_zero_and_log_house_and_order_bounds hB f.tripleIndex
   obtain ⟨π, hπ, hBoundedPi, hPiBound2, hPiLocal⟩ := exists_stack hP hB hS
   obtain ⟨A, hShiftFalse, hNonvanishing, hLogHouseL, hScale, hChart, hvProp⟩ : ∃ A : 𝓞 F, (f.shift = false → A = 0) ∧
-      (if f.shift then ![a, b, a + b] f.eventual_base_mem - A * ![b, a, a] f.eventual_base_mem else ![a, b, a + b] f.eventual_base_mem) ≠ 0 ∧
-      logHouse (if f.shift then ![a, b, a + b] f.eventual_base_mem - A * ![b, a, a] f.eventual_base_mem else ![a, b, a + b] f.eventual_base_mem) ≤
+      (if f.shift then ![a, b, a + b] f.tripleIndex - A * ![b, a, a] f.tripleIndex else ![a, b, a + b] f.tripleIndex) ≠ 0 ∧
+      logHouse (if f.shift then ![a, b, a + b] f.tripleIndex - A * ![b, a, a] f.tripleIndex else ![a, b, a + b] f.tripleIndex) ≤
         ((if f.shift then 8 else 1 : ℕ) : ℝ) * θ ∧ logHouse A ≤ 7 * θ ∧ HasConstantTaylorJet 2 A ∧
-      ∀ v ∈ S, f.shift = true → primeMultiplicity2 v (![b, a, a] f.eventual_base_mem) + 1 ≤
-          primeMultiplicity2 v (if f.shift then ![a, b, a + b] f.eventual_base_mem - A * ![b, a, a] f.eventual_base_mem else ![a, b, a + b] f.eventual_base_mem) ∧
-        primeMultiplicity2 v (if f.shift then ![a, b, a + b] f.eventual_base_mem - A * ![b, a, a] f.eventual_base_mem else ![a, b, a + b] f.eventual_base_mem) ≤
-          primeMultiplicity2 v (![b, a, a] f.eventual_base_mem) + differentOrder v + 1 := by
+      ∀ v ∈ S, f.shift = true → primeMultiplicity2 v (![b, a, a] f.tripleIndex) + 1 ≤
+          primeMultiplicity2 v (if f.shift then ![a, b, a + b] f.tripleIndex - A * ![b, a, a] f.tripleIndex else ![a, b, a + b] f.tripleIndex) ∧
+        primeMultiplicity2 v (if f.shift then ![a, b, a + b] f.tripleIndex - A * ![b, a, a] f.tripleIndex else ![a, b, a + b] f.tripleIndex) ≤
+          primeMultiplicity2 v (![b, a, a] f.tripleIndex) + differentOrder v + 1 := by
     cases hs : f.shift
     · refine ⟨0, fun _ => rfl, by simpa using hBaseBound14, by simpa using hThetaBound15, by rw [log_house_zero]; linarith,
         by simpa using (hR (𝓞 F) 2).1 0, fun _ _ h => absurd h (by simp)⟩
@@ -396,8 +396,8 @@ theorem exists_left_auxiliary_integers (hR : ConstantTaylorJetClosure) (hT : Zer
         exact ⟨z, N, Ideal.pow_le_pow_right (by omega) hN, hAbsNormPos6, Ideal.pow_le_pow_right he hz⟩
       · obtain ⟨N, hN, hAbsNormPos6⟩ := exists_pos_nat_mem_pow v (e - 1)
         exact ⟨0, N, hN, hAbsNormPos6, by rw [zero_pow hAbsNormPos6.ne', sub_zero]; exact h4 v hWitness e hd⟩
-  have hOrderSum : ∀ v ∈ S, primeMultiplicity2 v (![b, a, a] f.eventual_base_mem) + f.k * primeMultiplicity2 v π ≤
-      primeMultiplicity2 v (if f.shift then ![a, b, a + b] f.eventual_base_mem - A * ![b, a, a] f.eventual_base_mem else ![a, b, a + b] f.eventual_base_mem) := by
+  have hOrderSum : ∀ v ∈ S, primeMultiplicity2 v (![b, a, a] f.tripleIndex) + f.k * primeMultiplicity2 v π ≤
+      primeMultiplicity2 v (if f.shift then ![a, b, a + b] f.tripleIndex - A * ![b, a, a] f.tripleIndex else ![a, b, a + b] f.tripleIndex) := by
     intro v hWitness
     obtain ⟨-, hm, -, -, -, hShiftLift2⟩ := hS v hWitness
     rw [hPiBound2 v hWitness]

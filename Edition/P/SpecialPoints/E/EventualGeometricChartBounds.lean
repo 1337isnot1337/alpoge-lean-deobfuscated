@@ -21,7 +21,7 @@ theorem ev {n : ℕ} (C : ℝ) (e : ℕ) : ∀ᶠ b : ℕ in atTop, ∀ y : Vec2
   rw [mul_pow]
   exact mul_le_mul (k.trans (le_self_pow₀ (Nat.one_le_cast.2 (by omega)) e.succ_ne_zero))
     (pow_le_pow_right₀ (le_add_of_nonneg_right (norm_nonneg y)) e.le_succ) (by positivity) (by positivity)
-theorem discriminant_estimates_le_bound {T j y w : ℝ} (ten_pow_eight_le_T : 0 ≤ T) (hJCastNonneg : 0 ≤ j) (hyPos : 0 ≤ y) (w0 : 0 ≤ w) (h : w ≤ T * (j + y + w))
+theorem le_one_of_le_mul_add_self {T j y w : ℝ} (ten_pow_eight_le_T : 0 ≤ T) (hJCastNonneg : 0 ≤ j) (hyPos : 0 ≤ y) (w0 : 0 ≤ w) (h : w ≤ T * (j + y + w))
     (l : 2 * T * ((1 + j) * (1 + y)) ≤ 1) : w ≤ 1 := by
   have a := mul_nonneg ten_pow_eight_le_T hJCastNonneg
   have b := mul_nonneg ten_pow_eight_le_T hyPos
@@ -71,7 +71,7 @@ theorem exists_lipschitz_constrainedValue : ∃ C : ℝ, 0 < C ∧ ∀ b ∈ Lie
     simp only [sub_mulVec, mulVec_add, mulVec_sub]
     linear_combination e' - e
   rw [q, div_mul_eq_mul_div, div_le_iff₀ (by positivity), ← le_div_iff₀' d0] at k
-  refine discriminant_estimates_le_bound (T := C * A * ‖b' - b‖ * (1 + ‖y‖) / δ) (by positivity) (norm_nonneg J) n0 (norm_nonneg _) (k.trans ?_)
+  refine le_one_of_le_mul_add_self (T := C * A * ‖b' - b‖ * (1 + ‖y‖) / δ) (by positivity) (norm_nonneg J) n0 (norm_nonneg _) (k.trans ?_)
     (le_of_eq_of_le (by ring) l)
   refine (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ((hA _ _).trans
     (mul_le_mul_of_nonneg_left norm_add₃_le (by positivity))) C0.le) (by positivity)) d0.le).trans_eq (by ring)

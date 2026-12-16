@@ -58,7 +58,7 @@ theorem analyticOnNhd_of_differentiableOn (bs : ThetaBaseExistence) (down2 : Pri
   replace v0 : d₂ * lam * local_constancy_of_analytic_ring D β (linearCoordinates z A) x ^ w ≠ 0 := (mul_assoc d₂ lam _).trans_ne (div_ne_zero_iff.1 v0).1
   rw [norm_mul, norm_pow] at b
   refine ⟨f, r1, ?_⟩
-  have := discriminant_estimates_le_bound (norm_nonneg _) (norm_pos_iff.2 s0) (norm_pos_iff.2 ((pow_ne_zero_iff E.pos.2.2.2.1.ne').1 (right_ne_zero_of_mul v0)))
+  have := scaled_pow_mul_le_of_le_mul (norm_nonneg _) (norm_pos_iff.2 s0) (norm_pos_iff.2 ((pow_ne_zero_iff E.pos.2.2.2.1.ne').1 (right_ne_zero_of_mul v0)))
     (norm_nonneg _) (norm_nonneg d₁) (norm_pos_iff.2 (left_ne_zero_of_mul v0)) (abs_nonneg C)
     (hRAux.trans (mul_le_mul_of_nonneg_right (le_abs_self C) (norm_nonneg _))) b
   simpa only [chartCoordinates5, logDeriv2, Option.elim_none, Option.elim_some, norm_mul, norm_div, norm_pow, mul_assoc] using this

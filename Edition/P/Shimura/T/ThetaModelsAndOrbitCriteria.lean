@@ -14,7 +14,7 @@ noncomputable section
 namespace MixedShimura3.M
 open MvPolynomial PureShimura2 MixedShimura3.T MixedShimura3.L MixedDatum
 open Finsupp (degree mapDomain)
-open Siegel2 (Orthogonal2 CoordinateFamily)
+open Siegel2 (NonzeroScalarProportional CoordinateFamily)
 open Siegel2.F (Closed2 formsOver coordForm)
 open MixedShimura2 (Over over_iff_exists_map over_X over_C eval_bind kerFixedField co)
 open MixedShimura2.C (over_rename2 over_monomial_one normExponent eval_monomial_eq_mul weightCharacter co_ne_zero)
@@ -75,14 +75,14 @@ theorem closed_theta_of_closed_coordinates {A ι : Type} {X W : Set A} {K : Subf
     rw [monomial_tensor, monomial_tensor, MixedShimura2.C.monomial_translate_eq_exp_mul a.l a.b.hB1 m (MixedShimura2.C.isSymm_of_mem_span2 D.symm S.toAdd.2), mul_assoc, mul_assoc (Siegel2.ex _), mul_comm (_ * _)]; rfl
 
 theorem ratio_scalar_descends (x : LieAndAnalyticInputs) {D : Datum2} {κ : Type} [Fintype κ] {θ : Vec2 D.n ℝ → κ → ℂ} {𝒯} (b : D.Base M θ 𝒯) {δ : IntGL D.n} (d : δ ∈ D.level2 1) :
-    ∃ G : κ → MvPolynomial κ ℂ, (∀ j, (G j).IsHomogeneous 1) ∧ ∀ y ∈ D.X, Orthogonal2 (θ y) fun j => eval (θ (act2 δ y)) (G j) := by
+    ∃ G : κ → MvPolynomial κ ℂ, (∀ j, (G j).IsHomogeneous 1) ∧ ∀ y ∈ D.X, NonzeroScalarProportional (θ y) fun j => eval (θ (act2 δ y)) (G j) := by
   obtain ⟨k, -, hFull⟩ := b.full
   choose G g1 g2 using fun j => (hFull 1 _).1 (((EntrywiseAnalyticAt.P.automorphic_forms_closure_holds x.cone x.chartBound_scale x.lv D).2.2 _ _ _ (HasLocalProductExpansion.isAut_unipotent_real x.lv (inv_mem d))).2.1 M
     ((hFull 1 fun y => θ y j).2 ⟨.X j, isHomogeneous_X ℂ j, fun _ _ => (eval_X j).symm⟩))
   exact ⟨G, g1, fun y u => ⟨_, inv_ne_zero (pow_ne_zero (k * 1) (((HasLocalProductExpansion.discriminant_estimates_le_bound x.lv x.cone x.height_condition_of_subgroup_vanishing D).2 _ le_rfl).automorphyFactor_ne_zero ⟨_, inv_mem d⟩
     (HasLocalProductExpansion.arithmeticAction_mem_of_terms x.lv d u))), funext fun j => by rw [← g2 j _ (HasLocalProductExpansion.arithmeticAction_mem_of_terms x.lv d u), EntrywiseAnalyticAt.certificateBoxes, HasLocalProductExpansion.arithmetic_action_inv_apply2]; exact div_eq_inv_mul _ _⟩⟩
 theorem mono (a : OptimalSubvarietyInputs) {𝒯} (b : MixedShimura2.ThetaFamilyStructure g r M 𝒯) (D : MixedShimura2.AsympMonotone g r M 𝔲) {γ : Siegel2.SubFamily (g + r)} (h : MixedShimura2.FixesLowVectors γ) :
-    ∃ (c : Fin D.n → ℂ) (ι : Fin D.n → Fin D.n), ∀ T ∈ MixedShimura2.siegelBlockMatrices g r, Orthogonal2 (D.θ T) fun i => c i * D.θ (Siegel2.act2 γ.1 T) (ι i) := by
+    ∃ (c : Fin D.n → ℂ) (ι : Fin D.n → Fin D.n), ∀ T ∈ MixedShimura2.siegelBlockMatrices g r, NonzeroScalarProportional (D.θ T) fun i => c i * D.θ (Siegel2.act2 γ.1 T) (ι i) := by
   obtain ⟨N, hN⟩ := MixedShimura2.C.exists_common_monomial_degree D
   obtain ⟨e, e0, m⟩ := b.mono
   obtain ⟨π, ζ, h1, h2, h3⟩ := m γ h

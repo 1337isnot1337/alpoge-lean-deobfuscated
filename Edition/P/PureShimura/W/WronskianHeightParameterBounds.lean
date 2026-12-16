@@ -14,8 +14,8 @@ open Matrix MvPolynomial W W.Closure4 A Filter Topology
 variable {D : Datum2} {M w r Δ Y : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} {y : Vec2 D.n ℝ} {β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ}
   {cd : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D) → ℂ} {σ : Type} {wt : σ → ℕ} {u : Vec2 D.n ℝ → σ → ℂ} {ι : Fin r → σ}
 theorem right_independent_of_basis_change (E : CoordinateRankEmbedding D M w z Δ) (k : ℕ) : ∃ ρ ≤ Δ * M ^ D.n ^ 2 * (k + 1) ^ expTwoPiIDeriv D, ∃ x : Vec2 D.n ℝ → Fin ρ → ℂ,
-    (∀ i, D.hFLe3 M k (x · i)) ∧ ∀ f, D.hFLe3 M k f → ∃ a : Fin ρ → ℂ, ∀ y ∈ D.X, f y = ∑ i, a i * x y i := by
-  obtain ⟨ρ, h, I, ⟨J, hJSpec⟩, h1⟩ := exists_max_rank_minor_basis (fun (y : D.X) (f : {f // D.hFLe3 M k f}) => f.1 y) _
+    (∀ i, D.IsAutomorphicForm M k (x · i)) ∧ ∀ f, D.IsAutomorphicForm M k f → ∃ a : Fin ρ → ℂ, ∀ y ∈ D.X, f y = ∑ i, a i * x y i := by
+  obtain ⟨ρ, h, I, ⟨J, hJSpec⟩, h1⟩ := exists_max_rank_minor_basis (fun (y : D.X) (f : {f // D.IsAutomorphicForm M k f}) => f.1 y) _
     fun n J => E.dim M k n _ E.pos.2.1 fun i => (J i).2
   exact ⟨ρ, h, fun y i => (J i).1 y, fun i => (J i).2, fun f hf => (h1 J hJSpec ⟨f, hf⟩).imp fun a ha y hy => ha ⟨y, hy⟩⟩
 variable (c : complementDigitSum D β cd) (E : CoordinateRankEmbedding D M w z Δ)
@@ -46,7 +46,7 @@ theorem complementDigitSum.curve_point_gives_solution [Fintype σ] (bs : ThetaBa
     have hRowEq5 : ∀ j, l * linearCoordinates z A x j = (Fin.cons 1 0 : Fin (expTwoPiIDeriv D + 1) → ℂ) j := fun j => by
       simpa only [S.one, S.eq, pow_one, Finset.mul_sum, mul_left_comm l, Option.elim_some] using v3 j
     have hFactorsNeZero := mul_ne_zero_iff.1 ((hRowEq5 0).trans_ne one_ne_zero)
-    refine mul_ne_zero (pow_ne_zero _ hFactorsNeZero.1) ?_ ((estimates6.scale_transfer_props (RingHom.id ℂ) (hG A).1 l (u x)).symm.trans v2)
+    refine mul_ne_zero (pow_ne_zero _ hFactorsNeZero.1) ?_ ((estimates6.eval2_pow_mul_of_isWeightedHomogeneous (RingHom.id ℂ) (hG A).1 l (u x)).symm.trans v2)
     exact ((hG A).2 x hx).trans_ne (mul_ne_zero relativeMass (pow_ne_zero _ (hASpec x hx (fun j =>
       (mul_eq_zero.1 (hRowEq5 j.succ)).resolve_left hFactorsNeZero.1) hFactorsNeZero.2)))
   obtain ⟨q, hQLe19, complement_mul_add, hqSpec⟩ := exists_finite_valuation_conditions hd g _ hg (w * (expTwoPiIDeriv D + 1) + 2) (fun x hx o => by
@@ -174,10 +174,10 @@ theorem complementDigitSum.chart2 (bs : ThetaBaseExistence) (down2 : PrimeZeroLo
     rw [← hBoundDef]
     exact le_trans (by linarith) (le_mul_of_one_le_left (by positivity) hOneLeY)
   set s := linearCoordinates z fun j i => (A j i : ℂ) with hs
-  have fs : ∀ j, D.hFLe3 M w (s · j) := combination_homogeneous E _
-  have hHomogeneous : D.hFLe3 M (w * (expTwoPiIDeriv D + 1) + 1) (local_constancy_of_analytic_ring D β s) := wronskian_combination_homogeneous pr E c.bs _
+  have fs : ∀ j, D.IsAutomorphicForm M w (s · j) := combination_homogeneous E _
+  have hHomogeneous : D.IsAutomorphicForm M (w * (expTwoPiIDeriv D + 1) + 1) (local_constancy_of_analytic_ring D β s) := wronskian_combination_homogeneous pr E c.bs _
   have hLambdaProp := homogeneous_const_mul lam (homogeneous_pow3 hHomogeneous w)
-  have scaleChain : ∀ k a, D.hFLe3 M (w * k) a → (∀ y ∈ S, ∀ l, (∀ i, IsBoundedAlgebraic B (l * z y i)) → (∀ J, IsBoundedAlgebraic B (l ^ (w * (expTwoPiIDeriv D + 1) + 1) *
+  have scaleChain : ∀ k a, D.IsAutomorphicForm M (w * k) a → (∀ y ∈ S, ∀ l, (∀ i, IsBoundedAlgebraic B (l * z y i)) → (∀ J, IsBoundedAlgebraic B (l ^ (w * (expTwoPiIDeriv D + 1) + 1) *
       (lam * local_constancy_of_analytic_ring D β (fun x => z x ∘ J) y ^ w))) → IsBoundedAlgebraic B₂ (l ^ k * a y)) → Condition D.X (optionWeights k) (fun y o => o.elim (a y) (s y)) (expTwoPiIDeriv D) Y
         (Y * (expTwoPiIDeriv D + 1) ^ expTwoPiIDeriv D * Y) B₂ := fun k a ha h => by
     refine c.scaleChain E E.pos.2.1 w0 (fun o => ?_) s1 ((Nat.mul_le_mul_right _ hwLeY).trans hQ) (fun y hy => ?_) hScaleLe25
@@ -240,7 +240,7 @@ theorem complementDigitSum.chart2 (bs : ThetaBaseExistence) (down2 : PrimeZeroLo
     refine c.embedInterval cast_val_of_dvd E fs (by omega) hLambdaProp (c.wronskian_power_small_at_cusp E _ lam) (fun y _ h => by simp [h, w0.ne']) H (fun y hy l => ?_)
       (C := Real.exp B' / ‖∏ i, t i‖) (by positivity) fun y hy => (pi_norm_le_iff_of_nonneg (by positivity)).2 fun i => ?_
     · refine Eq.trans (congrArg (fun x => eval x H) (funext fun o => ?_))
-        ((estimates6.scale_transfer_props (RingHom.id ℂ) h1.hom l _).trans (mul_eq_zero_of_right _ (h4 y hy)))
+        ((estimates6.eval2_pow_mul_of_isWeightedHomogeneous (RingHom.id ℂ) h1.hom l _).trans (mul_eq_zero_of_right _ (h4 y hy)))
       cases o <;> simp
     · obtain ⟨P, -, -, p1, p2⟩ := hScaledCoordBound i
       rw [div_mul_eq_mul_div, le_div_iff₀' (norm_pos_iff.2 hProdNeZero), ← norm_mul, ← pow_one ‖s y‖]

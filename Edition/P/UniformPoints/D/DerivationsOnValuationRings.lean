@@ -98,8 +98,8 @@ theorem update_transcendence_coordinate {u : σ → K} (du : ∀ a b, D a (u b) 
     · simp [h, du, Matrix.one_apply]
   rw [map_log_jacobian_det, this, ← Matrix.cramer_apply, Matrix.cramer_one]
   rfl
-theorem logJacobian_ne_zero_and_exists_derivation [CharZero k] (left_supplement_of_base : AnalyticFrameCoordinates) (shiftDerivation : DerivationIntegralityExtends) {z u : σ → K} {i : σ} (f : hFLe3 z D) (d : IsValuationAdaptedBasis k O u i) (p : Uniform2 O (u i)) :
-    map_log_jacobian_det D u ≠ 0 ∧ ∃ D', hFLe3 (k := k) u D' ∧ (∀ h, map_log_jacobian_det D h = map_log_jacobian_det D u * map_log_jacobian_det D' h) ∧ ∀ a, ∀ y ∈ O, D' a y ∈ O := by
+theorem logJacobian_ne_zero_and_exists_derivation [CharZero k] (left_supplement_of_base : AnalyticFrameCoordinates) (shiftDerivation : DerivationIntegralityExtends) {z u : σ → K} {i : σ} (f : TranscendenceBasisWithDualDerivations z D) (d : IsValuationAdaptedBasis k O u i) (p : Uniform2 O (u i)) :
+    map_log_jacobian_det D u ≠ 0 ∧ ∃ D', TranscendenceBasisWithDualDerivations (k := k) u D' ∧ (∀ h, map_log_jacobian_det D h = map_log_jacobian_det D u * map_log_jacobian_det D' h) ∧ ∀ a, ∀ y ∈ O, D' a y ∈ O := by
   obtain ⟨⟨D', f', -⟩, h⟩ := left_supplement_of_base k K f.fg σ u d.1
   refine ⟨(h z D f).1, D', f', (h z D f).2 D' f', fun a y m => shiftDerivation k K f.fg σ O u i ((D' a).restrictScalars ℤ) d p ?_ y trivial m⟩
   rintro _ (⟨c, rfl⟩ | ⟨b, rfl⟩) -
@@ -107,7 +107,7 @@ theorem logJacobian_ne_zero_and_exists_derivation [CharZero k] (left_supplement_
   · refine (show D' a (u b) = _ from f'.dual a b).symm ▸ ?_
     split_ifs
     exacts [O.one_mem, O.zero_mem]
-theorem jacobian_update_formula [CharZero k] (left_supplement_of_base : AnalyticFrameCoordinates) (dichotomy3 : jacobianBoundOrAdaptedBasis) (shiftDerivation : DerivationIntegralityExtends) (coordBounds : localJacobianBoundProperties) {ι : Type} [Fintype ι] {z y u : σ → K} (f : hFLe3 z D) {x : ι → K} {b : ι} (hbNeZero7 : x b ≠ 0) {i : σ}
+theorem jacobian_update_formula [CharZero k] (left_supplement_of_base : AnalyticFrameCoordinates) (dichotomy3 : jacobianBoundOrAdaptedBasis) (shiftDerivation : DerivationIntegralityExtends) (coordBounds : localJacobianBoundProperties) {ι : Type} [Fintype ι] {z y u : σ → K} (f : TranscendenceBasisWithDualDerivations z D) {x : ι → K} {b : ι} (hbNeZero7 : x b ≠ 0) {i : σ}
     (hy : ∀ j, y j ∈ range fun l => x l / x b) (hu : ∀ j ≠ i, u j ∈ range fun l => x l / x b) (hJacNeZero2 : map_log_jacobian_det D y ≠ 0) {m c : ℕ} {g : K} (hTagged3 : TaggedIndex D m (fun O => ht x O ^ c) g) :
     TaggedIndex D (m + 2) (fun O => ht x O ^ (c + 4 * Fintype.card σ)) (g * (x b ^ (2 * Fintype.card σ) * map_log_jacobian_det D y) ^ 2) ∧ TaggedIndex D (m + 2) (fun O => ht x O ^ (c + 4 * Fintype.card σ))
       (x b ^ (c + 4 * Fintype.card σ) * map_log_jacobian_det D y ^ (m + 1) * map_log_jacobian_det D (Function.update u i (g / (x b ^ c * map_log_jacobian_det D y ^ m)))) := by

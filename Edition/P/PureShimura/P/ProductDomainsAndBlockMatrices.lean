@@ -12,7 +12,7 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace PureShimura2.LinearGroup.SubmoduleModel
 open Matrix Module MvPolynomial PureShimura2.L PureShimura2.Datum2
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (coordForm commutant_bound_of_pow_sub)
 variable {D D' E : Datum2} {e : Fin D.n ⊕ Fin D'.n ≃ Fin E.n}
 
@@ -142,7 +142,7 @@ theorem exists_conj_preimage2 (m0 : FrobeniusNorm) {T : GaloisCorrespondence2 D}
   let ⟨_, _, a, b⟩ := (m0 D T σ x y u m).1
   (T.tot M _ _ _ _ p d a z' s).imp fun z => (b M p z z').2
 theorem exists_twist_by_automorphism {κ : Type} [Fintype κ] (σ : ℂ ≃+* ℂ) (B : Matrix κ κ ℂ) {k : ℕ} {P : MvPolynomial κ ℂ} (h : P.IsHomogeneous k) :
-    ∃ Q : MvPolynomial κ ℂ, Q.IsHomogeneous k ∧ ∀ a b : κ → ℂ, Orthogonal2 (fun i => σ (a i)) (B *ᵥ b) → (eval a P = 0 ↔ eval b Q = 0) := by
+    ∃ Q : MvPolynomial κ ℂ, Q.IsHomogeneous k ∧ ∀ a b : κ → ℂ, NonzeroScalarProportional (fun i => σ (a i)) (B *ᵥ b) → (eval a P = 0 ↔ eval b Q = 0) := by
   have q := h.eval₂ (C.comp σ.toRingHom) (fun i => ∑ j, C (B i j) * MvPolynomial.X j) (fun _ => isHomogeneous_C _ _)
     fun i => IsHomogeneous.sum _ _ 1 fun j _ => isHomogeneous_C_mul_X _ _
   rw [one_mul] at q
@@ -153,7 +153,7 @@ theorem exists_twist_by_automorphism {κ : Type} [Fintype κ] (σ : ℂ ≃+* �
   rw [eval_eval₂, e1, e2, Siegel2.hMulBound6.evalTwo_smul_of_isHomogeneous h, mul_eq_zero, or_iff_right (pow_ne_zero _ s0), ← eval₂_comp]
   exact σ.map_eq_zero_iff.symm
 theorem closed_image_under_matching {A κ : Type} [Fintype κ] {X W : Set A} {θ : A → κ → ℂ} {R : A → A → Prop} {σ : ℂ ≃+* ℂ} (B : Matrix κ κ ℂ)
-    (h : ∀ x x', R x x' → x ∈ X ∧ x' ∈ X ∧ Orthogonal2 (fun i => σ (θ x i)) (B *ᵥ θ x')) (o : ∀ x' ∈ X, ∃ x, R x x')
+    (h : ∀ x x', R x x' → x ∈ X ∧ x' ∈ X ∧ NonzeroScalarProportional (fun i => σ (θ x i)) (B *ᵥ θ x')) (o : ∀ x' ∈ X, ∃ x, R x x')
     (w : Siegel2.F.Closed2 X (coordForm θ) W) : Siegel2.F.Closed2 X (coordForm θ) (commutant_bound_of_pow_sub R W) := by
   obtain ⟨S, a, rfl⟩ := w
   refine ⟨{g ∈ coordForm θ | ∃ f ∈ S, ∀ x x', R x x' → (f x = 0 ↔ g x' = 0)}, fun _ => And.left, Set.ext fun x' =>
@@ -165,8 +165,8 @@ theorem closed_image_under_matching {A κ : Type} [Fintype κ] {X W : Set A} {θ
   exact (e _ _ (h _ _ r).2.2).2 (b.2 (fun z => eval (θ z) Q) ⟨⟨k, Q, q, fun _ => trivial, rfl⟩, _, c,
     fun _ _ r => e _ _ (h _ _ r).2.2⟩)
 theorem tensor_proportional {κ κ' : Type} [Fintype κ] [Fintype κ'] {σ : ℂ ≃+* ℂ} {A : Matrix κ κ ℂ} {B : Matrix κ' κ' ℂ} {a a' : κ → ℂ}
-    {b b' : κ' → ℂ} (h : Orthogonal2 (fun i => σ (a i)) (A *ᵥ a')) (h' : Orthogonal2 (fun i => σ (b i)) (B *ᵥ b')) :
-    Orthogonal2 (fun p : κ × κ' => σ (a p.1 * b p.2)) ((of fun p q => A p.1 q.1 * B p.2 q.2) *ᵥ fun q : κ × κ' => a' q.1 * b' q.2) := by
+    {b b' : κ' → ℂ} (h : NonzeroScalarProportional (fun i => σ (a i)) (A *ᵥ a')) (h' : NonzeroScalarProportional (fun i => σ (b i)) (B *ᵥ b')) :
+    NonzeroScalarProportional (fun p : κ × κ' => σ (a p.1 * b p.2)) ((of fun p q => A p.1 q.1 * B p.2 q.2) *ᵥ fun q : κ × κ' => a' q.1 * b' q.2) := by
   obtain ⟨s, s0, e⟩ := h
   obtain ⟨t, t0, e'⟩ := h'
   refine ⟨s * t, mul_ne_zero s0 t0, funext fun p => .trans (b := (A *ᵥ a') p.1 * (B *ᵥ b') p.2) ?_ ?_⟩

@@ -76,10 +76,10 @@ lemma exists_scalar_minor_proportional {ι : Type} [Fintype ι] (f : Option (Fin
   ext j i
   exact sub_eq_zero.1 (a j (I i))
 
-lemma theta_minor_eq_det (N : ℕ) (Ω : Matrix (Fin g) (Fin g) ℂ) (a) : tangent2 N Ω a = assemble_differential_row_bounds fun o b => PeriodLatticeRealization.eventual_base_mem N Ω a b o := by
+lemma theta_minor_eq_det (N : ℕ) (Ω : Matrix (Fin g) (Fin g) ℂ) (a) : tangent2 N Ω a = assemble_differential_row_bounds fun o b => PeriodLatticeRealization.jetMatrix N Ω a b o := by
   ext I
   rw [tangent2, assemble_differential_row_bounds, ← Matrix.det_transpose]
-  generalize PeriodLatticeRealization.eventual_base_mem N Ω a = A
+  generalize PeriodLatticeRealization.jetMatrix N Ω a = A
   rfl
 lemma minorDet_map {k ι : Type} [Field k] (i : k →+* ℂ) (W : Option (Fin g) → ι → k) : (assemble_differential_row_bounds fun o b => i (W o b)) = i ∘ assemble_differential_row_bounds W :=
   _root_.funext fun I => (i.map_det (Matrix.of fun j l => W j (I l))).symm
@@ -164,17 +164,17 @@ theorem height_bound_linear_in_degree (hg : Siegel2.uniformHeightOrSubspace.boun
     rw [e, toFiltration_smul2 (hom b), hQMap, hEvalSum] at this
     simpa [hK6, t0] using this
   · have ker : ∀ o, ∀ b ∉ Set.range f, ∑ b', z.i (exists_polynomial_simple_root (fun m => pderiv b' (mono f d b m)) (fun m => ρ b m / t) x) *
-        PeriodLatticeRealization.eventual_base_mem N z.Ω (torsion_of_smooth_case M l) b' o = 0 := fun o b hb => by
+        PeriodLatticeRealization.jetMatrix N z.Ω (torsion_of_smooth_case M l) b' o = 0 := fun o b hb => by
       have := relation_gradient_kernel g N d z.Ω _ z.siegelProof (hom b) (hQ b hb).1 (torsion_of_smooth_case M l) o
       simp only [pd, mul_assoc, ← Finset.mul_sum] at this
       exact (mul_eq_zero.1 ((mul_eq_zero.1 this).resolve_left (pow_ne_zero _ hK6))).resolve_left it
     obtain ⟨u, hu⟩ := exists_scalar_minor_proportional f (fun b b' => z.i (exists_polynomial_simple_root (fun m => pderiv b' (mono f d b m)) (fun m => ρ b m / t) x))
       (fun b hb => (map_ne_zero z.i).2 (s0 b hb)) (fun b b' h1 h2 => by
-      simp [exists_polynomial_simple_root, pderiv_mono_eq_zero f d b b' h1 h2]) (fun o b => z.i (W o b)) (fun o b => PeriodLatticeRealization.eventual_base_mem N z.Ω (torsion_of_smooth_case M l) b o)
+      simp [exists_polynomial_simple_root, pderiv_mono_eq_zero f d b b' h1 h2]) (fun o b => z.i (W o b)) (fun o b => PeriodLatticeRealization.jetMatrix N z.Ω (torsion_of_smooth_case M l) b o)
       (by simp only [hWMem, x1, map_one]) (fun l o => by simp only [hWBound]; split_ifs <;> simp) (by
       rintro (_ | l') b hb
       · have := ker none b hb
-        simp only [show ∀ b', PeriodLatticeRealization.eventual_base_mem N z.Ω (torsion_of_smooth_case M l) b' none = κ * z.i (x b') from congrFun e, mul_left_comm _ κ,
+        simp only [show ∀ b', PeriodLatticeRealization.jetMatrix N z.Ω (torsion_of_smooth_case M l) b' none = κ * z.i (x b') from congrFun e, mul_left_comm _ κ,
           ← Finset.mul_sum] at this
         simp only [hWMem]
         exact (mul_eq_zero.1 this).resolve_left hK6

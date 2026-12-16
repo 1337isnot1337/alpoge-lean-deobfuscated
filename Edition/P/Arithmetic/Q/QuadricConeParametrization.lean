@@ -1,7 +1,7 @@
 /- Reading edition
-Parametrizes points of a quadric intersection by a conic map, decomposes pulled back forms
-into even and odd parts, and shows homogeneous forms vanishing at a nonconstant point
-vanish on its cone.
+Works over an algebraically closed field of characteristic zero with δ² = −2 and
+β⁸ = γ⁸ = 4. For a point on both quadrics with a transcendental coordinate ratio,
+the homogeneous vanishing locus is the entire intersection of the quadrics.
 -/
 
 import P.Arithmetic.E.ExceptionalQuadrupleFiniteness

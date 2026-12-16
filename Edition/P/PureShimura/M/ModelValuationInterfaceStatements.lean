@@ -30,7 +30,7 @@ variable (D : Datum2) (β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ)
 def SampleDomain : Set (Fin (expTwoPiIDeriv D) → ℂ) := {v | ∑ i, v i • β i ∈ D.co D.y₀ '' D.X}
 def point2 (v : Fin (expTwoPiIDeriv D) → ℂ) : Vec2 D.n ℝ := Function.invFunOn (D.co D.y₀) D.X (∑ i, v i • β i)
 def IsGoodSection (M w : ℕ) (s : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D + 1) → ℂ) (𝔇 : MvPolynomial (Fin (expTwoPiIDeriv D + 1)) ℂ) (h : Vec2 D.n ℝ → ℂ) : Prop := ExpansionTermIndex D β ∧
-  (∃ m, D.hFLe3 M m h ∧ m + (w * (expTwoPiIDeriv D + 1) + 1) = w * 𝔇.totalDegree) ∧ ∀ y ∈ D.X, eval (s y) 𝔇 = h y * local_constancy_of_analytic_ring D β s y
+  (∃ m, D.IsAutomorphicForm M m h ∧ m + (w * (expTwoPiIDeriv D + 1) + 1) = w * 𝔇.totalDegree) ∧ ∀ y ∈ D.X, eval (s y) 𝔇 = h y * local_constancy_of_analytic_ring D β s y
 end
 def ModelChartReductionBridge : Prop := ∀ D : Datum2, (∃ β, ExpansionTermIndex D β) ∧ Set.InjOn (D.co D.y₀) D.X ∧ ∀ β, ExpansionTermIndex D β → IsOpen (SampleDomain D β) ∧ Convex ℝ (SampleDomain D β) ∧
   Bornology.IsBounded (SampleDomain D β) ∧ ContinuousOn (point2 D β) (SampleDomain D β) ∧
@@ -41,8 +41,8 @@ def ChartBallJacobianDetBound : Prop := ∀ (D : Datum2) β, ExpansionTermIndex 
 def existsUnitJacobianMinor : Prop := ∀ (D D' : Datum2) α (N : ℕ) β β', D'.EquivariantBasisChanges D α → (∀ i k, (α i k).den ∣ N) → 0 < N → ExpansionTermIndex D β → ExpansionTermIndex D' β' →
   Set.SurjOn (reindexRat α) D'.X D.X ∧ ∃ (h : expTwoPiIDeriv D' = expTwoPiIDeriv D) (J : Vec2 D'.n ℝ → Matrix (Fin (expTwoPiIDeriv D')) (Fin (expTwoPiIDeriv D')) ℂ),
     (∀ y ∈ D'.X, (J y).det ≠ 0) ∧ D'.IsHolomorphicAtIdentity (fun y => (J y).det) ∧ (∀ f, D.IsHolomorphicAtIdentity f → D'.IsHolomorphicAtIdentity (fun x => f (reindexRat α x)) ∧ ∀ y ∈ D'.X, ∀ i,
-      posDef_succ_smul_sub_of_form_le D' (β' i) (fun x => f (reindexRat α x)) y = ∑ k, J y i k * posDef_succ_smul_sub_of_form_le D (β (k.cast h)) f (reindexRat α y)) ∧ ∀ M k f, D.hFLe3 M k f →
-        D'.hFLe3 (M * N ^ 2 * (killingMatrix2 D'.L ℤ).det.natAbs) k fun y => (J y).det ^ k * f (reindexRat α y)
+      posDef_succ_smul_sub_of_form_le D' (β' i) (fun x => f (reindexRat α x)) y = ∑ k, J y i k * posDef_succ_smul_sub_of_form_le D (β (k.cast h)) f (reindexRat α y)) ∧ ∀ M k f, D.IsAutomorphicForm M k f →
+        D'.IsAutomorphicForm (M * N ^ 2 * (killingMatrix2 D'.L ℤ).det.natAbs) k fun y => (J y).det ^ k * f (reindexRat α y)
 def heightBound24 : Prop := forAllCoordinateEmbeddings fun c D _ M w z Δ => ∀ β lam (B : ℝ), 0 ≤ B → logBalancedWordCount D M w z β lam ((Δ + 2) ^ c) B →
   ∀ Ξ : Finset _, ↑Ξ ⊆ D.X → ∃ s 𝔇, GaussianRayAgreement D z Ξ ((Δ + B + Real.log (1 + Ξ.card) + 2) ^ c) s 𝔇 ∧ (∃ h, IsGoodSection D β M w s 𝔇 h) ∧
     ∃ d, d ≠ 0 ∧ IsBoundedAlgebraic ((Δ + B + Real.log (1 + Ξ.card) + 2) ^ c) d ∧ IntegralBoundedRelation D.X ((Δ + B + Real.log (1 + Ξ.card) + 2) ^ c)

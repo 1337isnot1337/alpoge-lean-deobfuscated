@@ -10,7 +10,7 @@ set_option autoImplicit false
 open CanonicalHeights2.P.ProjectiveGraphClosure MvPolynomial in
 theorem CanonicalHeights2.P.projective_equivariance_of_torsion : CanonicalHeights2.ClosureAndGaloisTransferFromTorsion := by
   intro G I I' _ _ _ y z s ρ ne inj reg slotDegree
-  have p1 : ∀ {J : Type} (c : CanonicalHeights2.Q) (x : J → CanonicalHeights2.Q), c ≠ 0 → CanonicalHeights2.Orthogonal2 (c • x) x := fun c x c0 => ⟨c, c0, rfl⟩
+  have p1 : ∀ {J : Type} (c : CanonicalHeights2.Q) (x : J → CanonicalHeights2.Q), c ≠ 0 → CanonicalHeights2.NonzeroScalarProportional (c • x) x := fun c x c0 => ⟨c, c0, rfl⟩
   have g : ScaledGraphFiberProportional y z := fun b c η c0 hEtaNonzero m => by
     obtain ⟨a, ⟨d, d0, e⟩, c', -, e'⟩ := (reg _ (smul_ne_zero c0 (ne b).1) η hEtaNonzero).1 fun P o => m P (by
       rintro _ ⟨a, d, d', d0, hdTwoNe, rfl⟩

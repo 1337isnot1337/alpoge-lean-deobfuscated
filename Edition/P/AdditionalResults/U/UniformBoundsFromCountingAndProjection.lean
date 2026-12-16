@@ -15,7 +15,7 @@ open Siegel2 Matrix Complex MvPolynomial Polynomial5
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
 
-theorem eventual_base_mem (f : IsTrivialOn) : frameExistence2 := by
+theorem frameExistence2_of_isTrivialOn (f : IsTrivialOn) : frameExistence2 := by
   intro g M 𝒯 𝔉 c b C hl hG hA hb hM hm hc hParam hFiltrationMono hS hX hC Γ hΓ V hV
   classical
   have hMinConjHeight := f.bounded8 g M 𝒯 hl

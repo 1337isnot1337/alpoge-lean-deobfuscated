@@ -13,7 +13,7 @@ set_option linter.unusedSectionVars false
 noncomputable section
 namespace PureShimuraBounds2.U.PeriodDomainPowers
 open PureShimura2 PureShimura2.LinearGroup.isChartPlace Matrix MvPolynomial Function
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (coordForm)
 variable {D E E' : Datum2} {j : ℕ} {κ : Type}
 section
@@ -26,7 +26,7 @@ theorem prod_mul_pow_eq_prod_updates (c' : Fin j → κ) : (∏ l, u l (c' l)) *
   refine Finset.prod_congr rfl fun i _ => ?_
   rw [hRowEq, ← Finset.prod_erase_mul _ _ (Finset.mem_univ i)]; ring
 variable {u}
-theorem admissible_of_choice {v : Fin j → κ → ℂ} (h : ∀ i, Orthogonal2 (u i) (v i)) : Orthogonal2 (fun c : Fin j → κ => ∏ i, u i (c i)) fun c => ∏ i, v i (c i) := by
+theorem proportional_prod {v : Fin j → κ → ℂ} (h : ∀ i, NonzeroScalarProportional (u i) (v i)) : NonzeroScalarProportional (fun c : Fin j → κ => ∏ i, u i (c i)) fun c => ∏ i, v i (c i) := by
   choose s n h using h
   exact ⟨∏ i, s i, Finset.prod_ne_zero_iff.2 fun i _ => n i, funext fun c => by simp [h, Finset.prod_mul_distrib]⟩
 end
@@ -134,9 +134,9 @@ theorem scale2 (D : Datum2) (j : ℕ) : ∃ (E : Datum2) (e : Fin j × Fin D.n �
 
 variable (ch : N.BoundedFrobeniusPrime) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (lv : F.CanonicalHeights2) [Fintype κ] {θ : Vec2 D.n ℝ → κ → ℂ} {k M : ℕ} (base_ad_cube_mul_vec : 3 ∣ M)
 include ch cn lv base_ad_cube_mul_vec
-theorem inv2 (hHomogRep : ∀ m f, D.hFLe3 M (k * m) f → ∃ P : MvPolynomial κ ℂ, P.IsHomogeneous m ∧ ∀ y ∈ D.X, f y = eval (θ y) P) (j : ℕ) :
+theorem inv2 (hHomogRep : ∀ m f, D.IsAutomorphicForm M (k * m) f → ∃ P : MvPolynomial κ ℂ, P.IsHomogeneous m ∧ ∀ y ∈ D.X, f y = eval (θ y) P) (j : ℕ) :
     ∀ (E : Datum2) (e : Fin j × Fin D.n ≃ Fin E.n), PowerOfTwoConstraints e → (∀ i, ∀ g ∈ D.polynomialGrowthFunctions, (fun z : Vec2 E.n ℝ => g fun a => z (e (i, a))) ∈ E.polynomialGrowthFunctions) ∧
-      (∀ m f, E.hFLe3 M (k * m) f → ∃ P : MvPolynomial _ ℂ, P.IsHomogeneous m ∧ ∀ z ∈ E.X, f z = eval (signMatrix e θ z) P) ∧
+      (∀ m f, E.IsAutomorphicForm M (k * m) f → ∃ P : MvPolynomial _ ℂ, P.IsHomogeneous m ∧ ∀ z ∈ E.X, f z = eval (signMatrix e θ z) P) ∧
       ∀ p q, shiftedVertexProduct e q ∈ relfinrank_bounds_of_orbit_card (E.level2 M) {shiftedVertexProduct e p} ↔ ∀ i, q i ∈ relfinrank_bounds_of_orbit_card (D.level2 M) {p i} := by
   induction j with
   | zero =>
@@ -197,7 +197,7 @@ theorem approx_closure_iff_closed (base : ThetaBaseExistence) (hPrimeCase : Char
       obtain ⟨p, rfl⟩ := exists_flatten_blocks e z
       obtain ⟨q, w⟩ := exists_flatten_blocks e (act2 γ (shiftedVertexProduct e p))
       rw [w] at o' ⊢
-      obtain ⟨s, -, hs⟩ := admissible_of_choice fun i => (B.sep _ ((h.2.1 p).1 o i) _ ((h.2.1 q).1 o' i)).2
+      obtain ⟨s, -, hs⟩ := proportional_prod fun i => (B.sep _ ((h.2.1 p).1 o i) _ ((h.2.1 q).1 o' i)).2
         (let ⟨δ, d, _, x, y⟩ := (c p q).1 ⟨γ, g, _, rfl, w.symm⟩ i; ⟨δ, d, x ▸ y⟩)
       have := t _ hF
       simp only [tensor_coordinates_flatten] at this ⊢
@@ -218,6 +218,6 @@ theorem combine_domain_arithmetic_inputs (base : ThetaBaseExistence) (hPrimeCase
     choose q u m c using fun i => a _ ((h.2.1 p).1 o i)
     refine ⟨shiftedVertexProduct e q, o, (h.2.1 q).2 fun i => (b _ _ _ (m i) (c i)).2.1, ?_⟩
     simp only [tensor_coordinates_flatten, map_prod]
-    exact admissible_of_choice (u := fun i l => σ (C.θ M (p i) l)) fun i => (b _ _ _ (m i) (c i)).2.2
+    exact proportional_prod (u := fun i l => σ (C.θ M (p i) l)) fun i => (b _ _ _ (m i) (c i)).2.2
 
 end PureShimuraBounds2.U.PeriodDomainPowers

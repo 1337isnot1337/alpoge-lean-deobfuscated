@@ -38,7 +38,7 @@ theorem harm.ratio_scalar_descends (g : (ι → Q) ≃ₗ[Q] ι → Q) {u : (ι 
   simp only [q]
   exact harm.dot_product _ h
 
-theorem harm.exists_coefficients_dot_product_monomials (h : harm e f) : ∃ p : hFLe3 e ι, ∀ z, f z = p ⬝ᵥ CanonicalHeights2.degree_le_of_bounded_shear e z :=
+theorem harm.exists_coefficients_dot_product_monomials (h : harm e f) : ∃ p : HomogeneousFormCoeffs e ι, ∀ z, f z = p ⬝ᵥ CanonicalHeights2.degree_le_of_bounded_shear e z :=
   let ⟨_, a, b⟩ := h; (CanonicalHeights2.P.ProjectiveGraphClosure.exists_coefficients_dot_product_monomials a).imp fun _ q z => (b z).symm.trans (q z)
 
 omit [Fintype ι] in
@@ -110,9 +110,9 @@ theorem const {x : T → ι → Q} (ne : ∀ a, x a ≠ 0) (exists_torsion_mul_e
 theorem exists_bounded_quartic_duplication_model (hTower9 : TowerGrowthBounds) (hk : ProjectiveHeightLaws) (lin : GaloisAnnihilatorHeightBound) (finite_span_of_slot_degree_bounds : EffectiveHomogeneousNullstellensatz)
     (matrix_height_le_card_mul_row_bound2 : ∀ (κ μ : Type) [Fintype κ] [Fintype μ] (G : Matrix κ μ Q) (B : ℝ), (∀ i, ht (one2 (G i)) ≤ B) → ht (one2 fun p : κ × μ => G p.1 p.2) ≤ card κ * B)
     {D : Type} [AddCommGroup T] [AddCommGroup D] {k : GroundField} {R β : ℕ} {x : T → ι → Q} {ξ : D → ι → Q} {τ : D →+ T} (m : ProjectiveHeightData k R β x ξ τ) (g : (ι → Q) ≃ₗ[Q] ι → Q) (k₁ : GroundField)
-    (Y : Set T) (H : ℝ) (hY : ∀ b (p : hFLe3 (2 * R) ι), (∀ a ∈ Y, p ⬝ᵥ degree_le_of_bounded_shear (2 * R) (x a) = 0) → p ⬝ᵥ degree_le_of_bounded_shear (2 * R) (x b) = 0)
+    (Y : Set T) (H : ℝ) (hY : ∀ b (p : HomogeneousFormCoeffs (2 * R) ι), (∀ a ∈ Y, p ⬝ᵥ degree_le_of_bounded_shear (2 * R) (x a) = 0) → p ⬝ᵥ degree_le_of_bounded_shear (2 * R) (x b) = 0)
     (h : ∀ a ∈ Y, ∀ n ∈ ({1, 2} : Set ℕ), Corresponds k₁ (g (x (n • a))) ∧ ht (g (x (n • a))) ≤ H) : HasBoundedDuplicationModel β ξ (slotDegree 2 R * (H + 1)) ∧
-      ∃ F : Matrix ι (Fin 4 → ι) Q, (∀ i, Support2 k₁ (F i)) ∧ ∀ a, Orthogonal2 (F *ᵥ degree_le_of_bounded_shear 4 (g (x a))) (g (x (2 • a))) := by
+      ∃ F : Matrix ι (Fin 4 → ι) Q, (∀ i, Support2 k₁ (F i)) ∧ ∀ a, NonzeroScalarProportional (F *ᵥ degree_le_of_bounded_shear 4 (g (x a))) (g (x (2 • a))) := by
   classical
   obtain ⟨L, ex⟩ := m.tor.exact
   obtain ⟨ne, ad⟩ := m.ext L ex
@@ -133,7 +133,7 @@ theorem exists_bounded_quartic_duplication_model (hTower9 : TowerGrowthBounds) (
     obtain ⟨c, c0, u⟩ := m.par 0
     rw [u, map_zero]
     exact mul_ne_zero c0 ho
-  obtain ⟨F₀, f1, f2⟩ : ∃ F₀ : Matrix ι (Fin 4 → ι) Q, (∀ a, F₀ *ᵥ degree_le_of_bounded_shear 4 (g (ξ a)) = ξ 0 o • g (ξ (2 • a))) ∧ ∀ a, Orthogonal2 (F₀ *ᵥ degree_le_of_bounded_shear 4 (g (x a))) (g (x (2 • a))) := by
+  obtain ⟨F₀, f1, f2⟩ : ∃ F₀ : Matrix ι (Fin 4 → ι) Q, (∀ a, F₀ *ᵥ degree_le_of_bounded_shear 4 (g (ξ a)) = ξ 0 o • g (ξ (2 • a))) ∧ ∀ a, NonzeroScalarProportional (F₀ *ᵥ degree_le_of_bounded_shear 4 (g (x a))) (g (x (2 • a))) := by
     have q := harm.degree_le_of_bounded_shear (e := 2) (harm.ratio_scalar_descends g.symm harm.co)
     choose F₀ q using fun i => (harm.ratio_scalar_descends g (u := fun z j => extendedGroupLaw L (g.symm z) (g.symm z) (j, o)) (fun j => harm.dot_product (L (j, o)) fun w => (q w.1).mul (q w.2)) i).exists_coefficients_dot_product_monomials
     have r : ∀ z, (of F₀) *ᵥ degree_le_of_bounded_shear 4 (g z) = g fun j => extendedGroupLaw L z z (j, o) := fun z => funext fun i => (q i (g z)).symm.trans (by rw [g.symm_apply_apply])
@@ -183,7 +183,7 @@ theorem exists_bounded_quartic_duplication_model (hTower9 : TowerGrowthBounds) (
   have hGammaVanish := fun a i i' => (wd (Γ j) a i i').1 ((g2 _).2 (Submodule.subset_span ⟨j, rfl⟩) (a, i, i'))
   have hHeightLe : ht (one2 fun p : ι × (Fin 4 → ι) => (of fun i w => Γ j (i, w)) p.1 p.2) ≤ _ := h1
   generalize (of fun i w => Γ j (i, w)) = F at hj hRowSpec hGammaVanish hHeightLe
-  have hm : ∀ e (p : hFLe3 e ι), harm e fun z => p ⬝ᵥ degree_le_of_bounded_shear e (g z) := fun e p => harm.dot_product p (harm.degree_le_of_bounded_shear (harm.ratio_scalar_descends g harm.co))
+  have hm : ∀ e (p : HomogeneousFormCoeffs e ι), harm e fun z => p ⬝ᵥ degree_le_of_bounded_shear e (g z) := fun e p => harm.dot_product p (harm.degree_le_of_bounded_shear (harm.ratio_scalar_descends g harm.co))
   have hDetVanish := fun i i' => den 8 (by omega) _ (((hm 4 (F i)).mul (hm 4 (F₀ i'))).sub2 ((hm 4 (F i')).mul (hm 4 (F₀ i)))) fun a ha => hGammaVanish ⟨a, ha⟩ i i'
   choose A a1 a2 using fun i => hm 4 (F i)
   choose B hInj36 hFEq15 using fun i => hm 4 (F₀ i)

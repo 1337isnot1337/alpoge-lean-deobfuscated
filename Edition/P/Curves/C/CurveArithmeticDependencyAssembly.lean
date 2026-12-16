@@ -10,7 +10,7 @@ open MilnorWood2
 
 structure FieldArithmeticInputs : Prop where
   closure : Field.IntegralClosureProperties
-  slope : Field.PoleBoundedDimension.WittWeightAtLeast
+  slope : Field.PoleBoundedDimension.PolePowerDimensionEstimate
   regular : Field.LocalAlgebraProperties
   surjective_to_field : Field.IntegralClosureReductionSurjective
 
@@ -29,7 +29,7 @@ def SmoothChartsOfLocalData : Prop := SeparatingDifferentialBasis → DedekindOv
 def TensorDomainOfFieldProperties : Prop := SeparatingDifferentialBasis → MainInputs
 def BaseChangeOfTensorDomain : Prop := SeparatingDifferentialBasis → MainInputs → FunctionFieldBaseChangeProperties
 def GenusInvarianceOfBaseChange : Prop := FieldArithmeticInputs → IntegralClosureChartProperties → GenusAndRegularFormsDimension → AffineDedekindModelSmoothness → FunctionFieldBaseChangeProperties → GenusPreservedByBaseChange
-def LocalDimensionOfIntegralDichotomy : Prop := IntegralClosureChartProperties → DedekindOverringProperties → ApproximationConditions → FieldProperties → RiemannRochGenusRealization → ExistsSinglePoleFunction
+def SinglePoleFunctionStep : Prop := IntegralClosureChartProperties → DedekindOverringProperties → ApproximationConditions → FieldProperties → RiemannRochGenusRealization → ExistsSinglePoleFunction
 def PoleSpaceBoundsOfKernelData : Prop := FieldProperties → RiemannRochUpperBound
 def GlobalBoundsOfPoleSpaceBounds : Prop := FieldArithmeticInputs → SeparatingDifferentialBasis → IntegralClosureChartProperties → FieldProperties → ExistsSinglePoleFunction → RiemannRochUpperBound → WeightedPoleSpaceRealization
 def PoleDegreeBoundsOfStandardCharts : Prop := FieldArithmeticInputs → SeparatingDifferentialBasis → IntegralClosureChartProperties → PoleSpaceDegreeBounds
@@ -64,7 +64,7 @@ def StepCancellationOfGenusBound : Prop := SeparatingDifferentialBasis → Genus
 def ResidueFiltrationsOfCancellation : Prop := GenusAndRegularFormsDimension → RelativeHeightBoundsExist → ModelValuationProperties → ReductionPreservesGenus → FinitePlaceValuationMembership → GoodReductionCriterion2
 def SmoothClosuresOfChartSmoothness : Prop := FieldArithmeticInputs → IntegralClosureChartProperties → GenusAndRegularFormsDimension → AffineDedekindModelSmoothness → SmoothClosuresOfGoodReduction
 def EtaleAtlasImplication : Prop := orthogonalCore → RegularFunctionsAndAffineCenters → LocalAffinePresentation → ExistsEtaleAtlas
-def SchemeInputConsequence : Prop := GenericFiberOpenAndFunctionField → SmoothModelRelativeDimensionOne
+def ModelDimensionOneStep : Prop := GenericFiberOpenAndFunctionField → SmoothModelRelativeDimensionOne
 def CurveValuationsOfAffineCharts : Prop := DedekindOverringProperties → EtaleImageProperties → ChartRingProperties → orthogonalCore → RegularFunctionsAndAffineCenters → LocalAffinePresentation → CurveValuationProperties
 def PointsImplication : Prop := CurveValuationProperties → PointsEquivPlaces
 def LocalCurveDataOfValuations : Prop := DedekindOverringProperties → FieldProperties → RegularFunctionsAndAffineCenters → CurveValuationProperties → SubalgebrasOfAffinePairCover
@@ -78,7 +78,7 @@ def ModelAssemblyOfSmoothCharts : Prop := FieldArithmeticInputs → SeparatingDi
 def LaurentFramesOfBirational : Prop := Birational2 → FiniteModelRepresentatives
 def CurveFieldPropertiesOfSections : Prop := GenusAndRegularFormsDimension → CurveValuationProperties → AlgebraicFunctionsAreConstant → PointsEquivPlaces → CurveFunctionFieldComparison
 def CurveModelsOfIndependentSections : Prop := FieldProperties → RationalPlacesAndLaurentEmbeddings → RegularFunctionsAndAffineCenters → CurveValuationProperties → PointsEquivPlaces → LocalExpansionsExist
-def ReductionOfHeightAndModelInputs : Prop := ExistsPresentation → SmoothCurveOfIntegralClosureModel → CurveFromFunctionField
+def CurveFromFunctionFieldStep : Prop := ExistsPresentation → SmoothCurveOfIntegralClosureModel → CurveFromFunctionField
 def GenusComparisonOfModelInputs : Prop := GenusAndRegularFormsDimension → SubalgebrasOfAffinePairCover → Birational2 → ExistsPresentation → SmoothCurveOfIntegralClosureModel → CurveFunctionFieldComparison → GenusComparison
 def GenusInputsOfGeometricData : Prop := GoodReductionCriterion2 → SmoothClosuresOfGoodReduction → ExistsEtaleAtlas → GenericFiberOpenAndFunctionField → SmoothModelRelativeDimensionOne → Birational2 → ExistsPresentation →
   ModelPropernessAndSmoothness → GluedModelGenericFiber → SmoothCurveOfIntegralClosureModel → CurveFunctionFieldComparison → GoodReductionCharacterization
@@ -103,7 +103,7 @@ structure CurveConstructionSteps : Prop where
   tensorBaseChange : BaseChangeOfTensorDomain
   genusInvariance : GenusInvarianceOfBaseChange
   commonExtension : CommonExtension
-  localDimension : LocalDimensionOfIntegralDichotomy
+  singlePoleFunction : SinglePoleFunctionStep
   poleSpaceBounds : PoleSpaceBoundsOfKernelData
   globalPoleBounds : GlobalBoundsOfPoleSpaceBounds
   poleDegreeBounds : PoleDegreeBoundsOfStandardCharts
@@ -152,7 +152,7 @@ structure CurveConstructionSteps : Prop where
   localPresentation : LocalAffinePresentation
   etaleAtlas : EtaleAtlasImplication
   genericFiberOpen : GenericFiberOpenAndFunctionField
-  schemeInputs : SchemeInputConsequence
+  schemeInputs : ModelDimensionOneStep
   affineChartValuations : CurveValuationsOfAffineCharts
   algebraicFunctionsConstant : AlgebraicFunctionsAreConstant
   pointsFromLocalRings : PointsImplication
@@ -169,7 +169,7 @@ structure CurveConstructionSteps : Prop where
   birationalLaurentFrames : LaurentFramesOfBirational
   curveFunctionFields : CurveFieldPropertiesOfSections
   curvesFromSections : CurveModelsOfIndependentSections
-  heightAndModelReduction : ReductionOfHeightAndModelInputs
+  curveConstruction : CurveFromFunctionFieldStep
   genusComparison : GenusComparisonOfModelInputs
   genusInputs : GenusInputsOfGeometricData
   curveInputs : FinalCurveInputsOfGenusAndReduction
@@ -211,7 +211,7 @@ theorem CurveConstructionSteps.top (s : CurveConstructionSteps) (e : FieldArithm
   have hSecondCompanion2 := s.tensorBaseChange hExtension12 hCompanion4
   have hHeightBound33 := s.genusInvariance e hGeneratorData2 hArithmeticData2 hHeightAux18 hSecondCompanion2
   have hFieldAux14 := s.commonExtension
-  have hDiscriminant2 := s.localDimension hGeneratorData2 hNormalize4 homogeneousComponent_eval_eq_zero2 generatorSpec hGeneratorAux2
+  have hDiscriminant2 := s.singlePoleFunction hGeneratorData2 hNormalize4 homogeneousComponent_eval_eq_zero2 generatorSpec hGeneratorAux2
   have hNormAux7 := s.poleSpaceBounds generatorSpec
   have hNormBound27 := s.globalPoleBounds e hExtension12 hGeneratorData2 generatorSpec hDiscriminant2 hNormAux7
   have hDegreeAux13 := s.poleDegreeBounds e hExtension12 hGeneratorData2
@@ -278,7 +278,7 @@ theorem CurveConstructionSteps.top (s : CurveConstructionSteps) (e : FieldArithm
   have hEquivAux4 := s.birationalLaurentFrames hEquivInput
   have words' := s.curveFunctionFields hArithmeticData2 hKernelInput hScalarAux2 kernelStep
   have hSectionAux3 := s.curvesFromSections generatorSpec hDegreeBound18 sections' hKernelInput kernelStep
-  have hModelInput6 := s.heightAndModelReduction hGlobalMatrixApproximationBound hGroupInput
+  have hModelInput6 := s.curveConstruction hGlobalMatrixApproximationBound hGroupInput
   have hComparisonInput5 := s.genusComparison hArithmeticData2 hKernelAux2 hEquivInput hGlobalMatrixApproximationBound hGroupInput words'
   have hLocalModel6 := s.genusInputs hSubspaceInput hArithmeticAux2 hAtlasExistenceReduction hChartInput2 hChartReduction hEquivInput hGlobalMatrixApproximationBound
     hGlobalInput4 hLocalBound19 hGroupInput words'

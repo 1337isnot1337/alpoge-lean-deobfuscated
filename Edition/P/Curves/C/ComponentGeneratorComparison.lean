@@ -1,7 +1,7 @@
 /- Reading edition
-Compares two generators of a component germ using pair conditions, form heights,
-discriminant and derivation inputs, deriving a conclusion whose exact meaning depends on
-predicates defined elsewhere.
+Reduces regular Kähler differentials to a component of the
+special fiber. Injectivity on the reduced space bounds the
+genus of the generic fiber by the genus of the component.
 -/
 
 import P.Curves.C.CurveArithmeticDependencyAssembly
@@ -12,7 +12,7 @@ namespace ArithmeticCore.SmoothCurveData
 
 open MilnorWood2
 
-theorem component_generator_comparison : GenusBoundOfDifferentialReduction := by
+theorem genus_bound_of_differential_reduction : GenusBoundOfDifferentialReduction := by
   intro hPairs formHeight hDiscrAux hExistence hDerivationAux hReduced M Γ g g' hg hg'
   obtain ⟨c, hc, hcSpec, z, hz, -⟩ := Γ.generic2
   have hsep : IsSeparatingTranscendental M.F c.2 := (hDiscrAux M c hc).2.1

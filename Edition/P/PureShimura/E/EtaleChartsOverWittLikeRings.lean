@@ -98,7 +98,7 @@ theorem lift_completeOrthogonalIdempotents {n : ℕ} (c : IsAdicComplete (I p S)
   exact ⟨_, (CompleteOrthogonalIdempotents.single fun _ => ℤ).map (g : (Fin n → ℤ) →+* S), fun i =>
     (DFunLike.congr_fun a _).trans (by simp [f, Pi.single_apply])⟩
 
-theorem compare_of_coordinate_dependence (reg : IsRegular (p : S)) (h : S) : ∃ (V : Type) (_ : CommRing V) (π : S →+* V), isChartPlace p V ∧ IsEtaleModP p π ∧ IsUnit (π h) ∧
+theorem exists_etaleModP_adic_localization_away (reg : IsRegular (p : S)) (h : S) : ∃ (V : Type) (_ : CommRing V) (π : S →+* V), isChartPlace p V ∧ IsEtaleModP p π ∧ IsUnit (π h) ∧
     (∀ b, ∃ a k, (p : V) ∣ π h ^ k * b - π a) ∧ (∀ a, (p : V) ∣ π a → ∃ k, (p : S) ∣ h ^ k * a) ∧
     ∀ (T : Type) [CommRing T] (u : S →+* T), IsAdicComplete (I p T) T → IsUnit (u h) → ∃! w : V →+* T, w.comp π = u := by
   let L := Localization.Away h

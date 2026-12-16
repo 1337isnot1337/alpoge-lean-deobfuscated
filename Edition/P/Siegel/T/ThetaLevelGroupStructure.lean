@@ -47,13 +47,13 @@ private theorem norm_eq_of_perm {ι : Type} [Fintype ι] (π : ι ≃ ι) (a b :
     ((pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun i => by
       rw [← h]; exact norm_le_pi_norm a _)
 
-private theorem proportional_refl {κ : Type} (x : κ → ℂ) : Orthogonal2 x x := ⟨1, one_ne_zero, (one_smul _ _).symm⟩
+private theorem proportional_refl {κ : Type} (x : κ → ℂ) : NonzeroScalarProportional x x := ⟨1, one_ne_zero, (one_smul _ _).symm⟩
 
-private theorem proportional_symm7 {κ : Type} {x y : κ → ℂ} (h : Orthogonal2 x y) : Orthogonal2 y x := by
+private theorem proportional_symm7 {κ : Type} {x y : κ → ℂ} (h : NonzeroScalarProportional x y) : NonzeroScalarProportional y x := by
   obtain ⟨s, hs, rfl⟩ := h
   exact ⟨s⁻¹, inv_ne_zero hs, by rw [smul_smul, inv_mul_cancel₀ hs, one_smul]⟩
 
-private theorem proportional_trans6 {κ : Type} {x y z : κ → ℂ} (h : Orthogonal2 x y) (h' : Orthogonal2 y z) : Orthogonal2 x z := by
+private theorem proportional_trans6 {κ : Type} {x y z : κ → ℂ} (h : NonzeroScalarProportional x y) (h' : NonzeroScalarProportional y z) : NonzeroScalarProportional x z := by
   obtain ⟨s, hs, rfl⟩ := h
   obtain ⟨t, ht, rfl⟩ := h'
   exact ⟨t * s, mul_ne_zero ht hs, by rw [smul_smul]⟩
@@ -88,7 +88,7 @@ private theorem action_inv_left (hL : GramDeterminantBounds) (γ : SubFamily g) 
   rw [← arithmeticAction_mul6 hL _ _ hτ, inv_mul_cancel, arithmeticAction_one4 hL]
 
 private theorem mem_equalizer_iff (hL : GramDeterminantBounds) {M : ℕ} (γ : SubFamily g) :
-    γ ∈ diagonal_equalizer_stable g M ↔ ∀ τ ∈ siegelProof g, Orthogonal2 (bound_of_combined_polynomial_families M τ) (bound_of_combined_polynomial_families M (act2 γ.1 τ)) := by
+    γ ∈ diagonal_equalizer_stable g M ↔ ∀ τ ∈ siegelProof g, NonzeroScalarProportional (bound_of_combined_polynomial_families M τ) (bound_of_combined_polynomial_families M (act2 γ.1 τ)) := by
   refine ⟨fun h => ?_, fun h => Subgroup.subset_closure h⟩
   induction h using Subgroup.closure_induction with
   | mem x hx => exact hx
@@ -125,8 +125,8 @@ private theorem theta_transformation_formula (hM : 0 < M) (hB : Base g M c 𝒯)
   exact (pow_left_inj₀ (by positivity) (norm_nonneg _) hn).1 h2
 
 private theorem proportional_action (hM : 0 < M) (hB : Base g M c 𝒯) (hL : GramDeterminantBounds) (γ : SubFamily g) {τ₁ τ₂ : CoordinateFamily g}
-    (h₁ : τ₁ ∈ siegelProof g) (h₂ : τ₂ ∈ siegelProof g) (h : Orthogonal2 (bound_of_combined_polynomial_families M τ₁) (bound_of_combined_polynomial_families M τ₂)) :
-    Orthogonal2 (bound_of_combined_polynomial_families M (act2 γ.1 τ₁)) (bound_of_combined_polynomial_families M (act2 γ.1 τ₂)) := by
+    (h₁ : τ₁ ∈ siegelProof g) (h₂ : τ₂ ∈ siegelProof g) (h : NonzeroScalarProportional (bound_of_combined_polynomial_families M τ₁) (bound_of_combined_polynomial_families M τ₂)) :
+    NonzeroScalarProportional (bound_of_combined_polynomial_families M (act2 γ.1 τ₁)) (bound_of_combined_polynomial_families M (act2 γ.1 τ₂)) := by
   obtain ⟨π, ζ, -, hm⟩ := theta_transformation_formula hM hB hL γ
   obtain ⟨s₁, hs₁, -, e₁⟩ := hm τ₁ h₁
   obtain ⟨s₂, hs₂, -, e₂⟩ := hm τ₂ h₂

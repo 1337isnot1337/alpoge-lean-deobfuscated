@@ -63,8 +63,8 @@ theorem maximal_minors_mul_common_factor (h : ∀ l, IsHolomorphicAtIdentity Ω 
   ring
 
 private theorem hasDerivAt_theta_second_coordinate (h : CellAssignment Ω) (a : V (Fin g)) (i : Fin g) (b : LayeredIndex (Fin g) N) :
-    HasDerivAt (fun s : ℝ => trivialAbelianVariety N Ω (a + (0, Pi.single i s)) b) (2 * Real.pi * Complex.I * eventual_base_mem N Ω a b (some i) +
-      -(Real.pi * Complex.I * a.1 i) * eventual_base_mem N Ω a b none) 0 := by
+    HasDerivAt (fun s : ℝ => trivialAbelianVariety N Ω (a + (0, Pi.single i s)) b) (2 * Real.pi * Complex.I * jetMatrix N Ω a b (some i) +
+      -(Real.pi * Complex.I * a.1 i) * jetMatrix N Ω a b none) 0 := by
   have d := (QuasiPeriodic.hasDerivAt_ex (((hasDerivAt_id (0 : ℂ)).const_mul (-(a.1 i : ℂ))).const_add (sym (point2 b) a : ℂ))).fun_mul
     (hasDerivAt_theta_shift h (a + point2 b) i)
   rw [← Complex.ofReal_zero] at d
@@ -73,13 +73,13 @@ private theorem hasDerivAt_theta_second_coordinate (h : CellAssignment Ω) (a : 
     have e : hcLe2 (Pi.single i s) = Pi.single i (s : ℂ) := funext fun u => by
       simp only [hcLe2, Pi.single_apply]
       split_ifs <;> simp
-    simp only [trivialAbelianVariety, eventual_base_mem, of_apply, jets, Option.elim, one_mul, ← tsum_mul_left, ← ex_add2]
+    simp only [trivialAbelianVariety, jetMatrix, of_apply, jets, Option.elim, one_mul, ← tsum_mul_left, ← ex_add2]
     refine tsum_congr fun l => congrArg ex ?_
     simp only [sym, Prod.fst_add, Prod.snd_add, add_zero, complexify_add, e, dotProduct_add, dotProduct_single,
       Pi.add_apply, id]
     push_cast
     ring
-  · simp only [eventual_base_mem, of_apply, id, Complex.ofReal_zero, mul_zero, add_zero]
+  · simp only [jetMatrix, of_apply, id, Complex.ofReal_zero, mul_zero, add_zero]
     rw [jets, jets]
     simp only [Option.elim, one_mul]
     ring
@@ -88,7 +88,7 @@ theorem exists_scale_theta_tangent_minors (h : CellAssignment Ω) (N₀ : N ≠ 
     rowMinor (firstJetMatrix (fun b x => trivialAbelianVariety N Ω ((N : ℝ) • x) b) a) = c • tangent2 N Ω ((N : ℝ) • a) := by
   refine ⟨1 * (N * (2 * Real.pi * Complex.I)) ^ g,
     mul_ne_zero one_ne_zero (pow_ne_zero _ (mul_ne_zero (Nat.cast_ne_zero.2 N₀) Complex.two_pi_I_ne_zero)),
-    maximal_minors_column_shear_scale (T := eventual_base_mem N Ω ((N : ℝ) • a)) (γ := fun i => N * -(Real.pi * Complex.I * ((N : ℝ) • a).1 i))
+    maximal_minors_column_shear_scale (T := jetMatrix N Ω ((N : ℝ) • a)) (γ := fun i => N * -(Real.pi * Complex.I * ((N : ℝ) • a).1 i))
       (fun b => (one_mul _).symm) fun b i => ?_⟩
   have d := HasDerivAt.scomp (0 : ℝ) (h := fun s : ℝ => (N : ℝ) * s)
     (by simpa only [mul_zero] using hasDerivAt_theta_second_coordinate h ((N : ℝ) • a) i b) ((hasDerivAt_id (0 : ℝ)).const_mul (N : ℝ))
@@ -113,7 +113,7 @@ theorem even_level_theta_tangent_nonzero (N₀ : N ≠ 0) (hN : Even N) : Tangen
   obtain ⟨e, he⟩ := exists_level_two_index_lift (g := g) N₀ hN
   refine level_two_tangent_criterion g Ω h a (funext fun I => Eq.trans (congrArg det ?_) (congrFun zero (e ∘ I)))
   ext r j
-  simp only [eventual_base_mem, submatrix_apply, of_apply, Function.comp_apply, he]
+  simp only [jetMatrix, submatrix_apply, of_apply, Function.comp_apply, he]
 
 theorem eq_add_shift_of_proportional_theta (h : CellAssignment Ω) (N₀ : N ≠ 0) (hN : Even N) {a a' : V (Fin g)} {c : ℂ}
     (e : trivialAbelianVariety N Ω a = c • trivialAbelianVariety N Ω a') : ∃ l, a = a' + localShiftPoint l := by

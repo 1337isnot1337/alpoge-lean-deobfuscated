@@ -24,7 +24,7 @@ theorem exponent_arith_bound {p : (σ →₀ ℕ) → Prop} (h0 : p 0) (hs : ∀
     | zero => simpa using ih
     | succ b ib => rw [single_add, ← add_assoc]; exact hs _ _ ib
 
-theorem chain_of_normal (h : hFLe3 t D) (b : F →ₐ[k] L) (δ : Derivation k L L) (f : F) : δ (b f) = ∑ l, δ (b (t l)) * b (D l f) := by
+theorem chain_of_normal (h : TranscendenceBasisWithDualDerivations t D) (b : F →ₐ[k] L) (δ : Derivation k L L) (f : F) : δ (b f) = ∑ l, δ (b (t l)) * b (D l f) := by
   let _ := b.toAlgebra
   have : IsScalarTower k F L := .of_algebraMap_eq fun x => (b.commutes x).symm
   have := h.sector_and_auxiliary_inputs
@@ -35,7 +35,7 @@ theorem chain_of_normal (h : hFLe3 t D) (b : F →ₐ[k] L) (δ : Derivation k L
   rintro _ ⟨j, rfl⟩
   simp [e, h.dual, apply_ite b]
 
-theorem exists_derivation_extension9 (h : hFLe3 t D) (a : F →ₐ[k] L) (j : σ) : ∃ δ : Derivation k L L, ∀ f, δ (a f) = a (D j f) := by
+theorem exists_derivation_extension9 (h : TranscendenceBasisWithDualDerivations t D) (a : F →ₐ[k] L) (j : σ) : ∃ δ : Derivation k L L, ∀ f, δ (a f) = a (D j f) := by
   classical
   let _ := a.toAlgebra
   have : IsScalarTower k F L := .of_algebraMap_eq fun x => (a.commutes x).symm
@@ -44,7 +44,7 @@ theorem exists_derivation_extension9 (h : hFLe3 t D) (a : F →ₐ[k] L) (j : σ
   have e' : ∀ l, E (.inl j) (a (t l)) = if j = l then 1 else 0 := fun l => (e (.inl j) (.inl l)).trans (by simp)
   exact ⟨E (.inl j), fun f => by simp [chain_of_normal h a _ f, e']⟩
 
-theorem isAlgebraic_of_derivations_zero2 (h : hFLe3 t D) {f : F} (z : ∀ j, D j f = 0) : IsAlgebraic k f := by
+theorem isAlgebraic_of_derivations_zero2 (h : TranscendenceBasisWithDualDerivations t D) {f : F} (z : ∀ j, D j f = 0) : IsAlgebraic k f := by
   classical
   by_contra n
   obtain ⟨s, m, hs⟩ := exists_isTranscendenceBasis_superset (R := k) (s := {f}) ((algebraicIndependent_singleton_iff (⟨f, rfl⟩ : ({f} : Set F))).2 n)
@@ -52,7 +52,7 @@ theorem isAlgebraic_of_derivations_zero2 (h : hFLe3 t D) {f : F} (z : ∀ j, D j
   have := (e ⟨f, m rfl⟩ ⟨f, m rfl⟩).symm.trans (chain_of_normal h (.id k F) (E ⟨f, m rfl⟩) f)
   simp [z] at this
 
-theorem derivations_comm (h : hFLe3 t D) (i j : σ) (f : F) : D i (D j f) = D j (D i f) := by
+theorem derivations_comm (h : TranscendenceBasisWithDualDerivations t D) (i j : σ) (f : F) : D i (D j f) = D j (D i f) := by
   have : ⁅D i, D j⁆ = 0 := AdaptedBasisValuations.derivation_ext_of_transcendenceBasis h.tb fun b => by simp [Derivation.commutator_apply, h.dual, apply_ite (D _)]
   rw [← sub_eq_zero, ← Derivation.commutator_apply, this]
   rfl
@@ -136,7 +136,7 @@ theorem coeff_leibniz_shift {s s' r r' : MvPowerSeries σ F} {i : σ} (h : ∀ �
   rw [coeff_mul_X_shift h, coeff_mul_X_shift h', ← this]
   ring
 
-theorem ext (h : hFLe3 t D) : ∃ τ, IsTaylorExpansion t D τ := by
+theorem ext (h : TranscendenceBasisWithDualDerivations t D) : ∃ τ, IsTaylorExpansion t D τ := by
   have := charZero_of_algebra k F
   obtain ⟨P, p0, hPSpec⟩ := mono (fun i => ((D i).toLinearMap : Module.End k F)) fun i j => LinearMap.ext (derivations_comm h i j)
   let T : F →ₗ[k] MvPowerSeries σ F := LinearMap.pi fun α => ((∏ j, (α j).factorial : ℕ) : F)⁻¹ • P α

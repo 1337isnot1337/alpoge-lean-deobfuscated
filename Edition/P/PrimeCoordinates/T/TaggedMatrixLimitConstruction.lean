@@ -39,7 +39,7 @@ theorem gram_le_gram_graph_map (O : GrowthActionCompatibility D η l G) (u u' : 
   O.T.inducedMap.inner_add_inner_nonpos u u'
 theorem norm_graph_map (O : GrowthActionCompatibility D η l G) (u : W.M.F) : norm2 (O.inducedMap u) = norm2 u :=
   O.T.inducedMap.normOf_transfer u
-variable [W.IsDense] (O : GrowthActionCompatibility D η l G) (h : Orthogonal2 p η l) (hG : Good D η l j G)
+variable [W.IsDense] (O : GrowthActionCompatibility D η l G) (h : WindowBounds p η l) (hG : Good D η l j G)
 include h hG
 theorem symmetric_up : EquivariantPolarFamily (G.up (j + 1)) :=
   (hG.up_properties h j.le_succ).1

@@ -23,7 +23,7 @@ theorem assembly_of_inputs (hAuxData5 : ComplexDegreeClosureRules) (netParams : 
   have al := PfaffianCounting.A.function_span_algebra
   obtain ⟨F, f1, f2⟩ := exists_finset_same_zero_locus 𝒢
   obtain ⟨c, hC, hCAux⟩ := exists_quartic_equations_for_closure (g := g)
-  obtain ⟨X, x1, hScaledCLe, hCubicBound, hDeltaLe, hNPos⟩ := discriminant_estimates_le_bound al δ e (slotDegree_eq_head_add _ _ ▸ hb)
+  obtain ⟨X, x1, hScaledCLe, hCubicBound, hDeltaLe, hNPos⟩ := exists_slotDegree_shift_bound al δ e (slotDegree_eq_head_add _ _ ▸ hb)
   have hSymFixed : ∀ t, sym (projective_chart_result_of_embedding (τ t)) = τ t := fun t => sym_unsym_of_transpose_eq (widthFactor t).1.1
   have hs : ∀ t, projective_chart_result_of_embedding (τ t) ∈ heightSubmodule g := fun t => show sym _ ∈ siegelProof g from (hSymFixed t).symm ▸ (widthFactor t).1
   have cd : Fintype.card (TensorIndex2 g) = 16 * g ^ 4 := by simp; ring

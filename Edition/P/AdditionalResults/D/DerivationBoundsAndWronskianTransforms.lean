@@ -1140,7 +1140,7 @@ theorem jacobian_mul_derivation_eq_sum {D D' : Fin τ → Derivation k K K} {s :
   simp only [Pi.smul_apply, smul_eq_mul] at this
   rw [← this]; rfl
 
-theorem HasLinearDerivativeOrderBound.eventual_base_mem {v : IndexSet k K} {D D' : Fin τ → Derivation k K K} {s : Fin τ → K} {r : ℝ} {g : K}
+theorem HasLinearDerivativeOrderBound.jacobian_and_scaled_shiftDerivation_bounds {v : IndexSet k K} {D D' : Fin τ → Derivation k K K} {s : Fin τ → K} {r : ℝ} {g : K}
     (hD : ∀ a x, D a x = ∑ b, D a (s b) * D' b x) (hs : ∀ b, HasLinearDerivativeOrderBound v D r 0 (s b)) (hg : HasLinearDerivativeOrderBound v D r 0 g) (l : List (Fin τ)) :
     HasLinearDerivativeOrderBound v D r (τ * r) (base_scale_input D s) ∧ HasLinearDerivativeOrderBound v D r (2 * τ * r * l.length) (base_scale_input D s ^ (2 * l.length) * BoundContext.shiftDerivation D' l g) := by
   set M : Matrix (Fin τ) (Fin τ) K := Matrix.of fun a b => D a (s b) with hMDef

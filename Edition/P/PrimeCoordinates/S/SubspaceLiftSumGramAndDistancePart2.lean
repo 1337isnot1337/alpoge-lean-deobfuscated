@@ -68,7 +68,7 @@ theorem indep_basis_of_not_mem (d : ℕ) : Indep (evenLinearForm (basisVector d 
 theorem reduceCoeffs_basis_ne_zero (d : ℕ) : reduceCoeffs (basisVector d : LevelVector p j) ≠ 0 := by
   rw [MixedLift.reduce_coeffs_basis]; exact Finsupp.single_ne_zero.2 one_ne_zero
 
-variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : Orthogonal2 p η l) {G : LevelFunction W j} (hG : Good D η l j G)
+variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : WindowParameterBounds p η l) {G : LevelFunction W j} (hG : Good D η l j G)
   {baseSubmodule otherSubmodule : Submodule (ZMod p) (CoordSpace p)} {d₀ d : ℕ}
 
 include h hG

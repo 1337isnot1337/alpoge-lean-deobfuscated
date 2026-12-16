@@ -82,13 +82,13 @@ theorem hFlatRep [boundedStrip Ω] [Finite σ] {w : σ → R} (t : adjoin Ω (ra
       have := fg_top_iff.1 (t ▸ IntermediateField.fg_adjoin_of_finite (F := Ω) (finite_range w))
       exact fg_top_iff.2 (.comp ℚ Ω R) }
 variable [boundedStrip Ω] (Φ : S.StructuralData ℚ Ω)
-structure BoundedRepresentation (ℓ : Fin (Φ.κ + 1) → hFLe3 Φ.M Ω) (x : Fin (Φ.M + 1) → R) : Prop where
+structure BoundedRepresentation (ℓ : Fin (Φ.κ + 1) → FinSuccPolynomial Φ.M Ω) (x : Fin (Φ.M + 1) → R) : Prop where
   unipotentCriterion_holds : HomogeneousPresentation Φ.I ℓ
   rat : ∀ a, ∃ c : Fin (Φ.M + 1) → ℚ, ℓ a = ∑ i, C (c i : Ω) * X i
   spanCondition2 : IsNormalizedPoint Φ.I ℓ x
   ind : AlgebraicIndependent Ω (auxCoord2 ℓ x)
   top : adjoin Ω (range x) = ⊤
-  ker : ∀ (P : hFLe3 Φ.M Ω) d, P.IsHomogeneous d → aeval x P = 0 → P ∈ Φ.I
+  ker : ∀ (P : FinSuccPolynomial Φ.M Ω) d, P.IsHomogeneous d → aeval x P = 0 → P ∈ Φ.I
 theorem exists_bounded_representation : ∃ (R : Type) (_ : Field R) (_ : Algebra Ω R) (ℓ : _) (x : _ → R), BoundedRepresentation Φ ℓ x := by
   have : Φ.I.IsPrime := by
     have := Φ.interp Ω
@@ -97,7 +97,7 @@ theorem exists_bounded_representation : ∃ (R : Type) (_ : Field R) (_ : Algebr
   have : CharZero K := charZero_of_injective_algebraMap (algebraMap Ω K).injective
   rw [Φ.dim] at d
   obtain ⟨c, -, i⟩ := exists_linear_normalization (k := ℚ) (K := Ω) ξ (Φ.κ + 1) (by rw [translateWitt, t, topEquiv.trdeg_eq, d]) 1 one_ne_zero
-  obtain ⟨ℓ, hℓ⟩ : ∃ ℓ : Fin (Φ.κ + 1) → hFLe3 Φ.M Ω, ∀ a, ℓ a = ∑ i, C (c (a, i) : Ω) * X i := ⟨_, fun _ => rfl⟩
+  obtain ⟨ℓ, hℓ⟩ : ∃ ℓ : Fin (Φ.κ + 1) → FinSuccPolynomial Φ.M Ω, ∀ a, ℓ a = ∑ i, C (c (a, i) : Ω) * X i := ⟨_, fun _ => rfl⟩
   rw [show (fun a => ∑ i, c (a, i) • ξ i) = fun a => aeval ξ (ℓ a) from _root_.funext fun a => by simp [hℓ, Rat.smul_def]] at i
   have h : HomogeneousPresentation Φ.I ℓ := ⟨Φ.hom, Φ.interp, fun a => hℓ a ▸ IsHomogeneous.sum _ _ _ fun i _ => isHomogeneous_C_mul_X _ _, fun j =>
     (exists_monic_relation2 (i j)).imp fun p q => ⟨q.1, (k _).1 ((Polynomial.hom_eval₂ p _ (aeval (R := Ω) ξ).toRingHom _).trans (by
@@ -125,7 +125,7 @@ theorem exists_bounded_representation : ∃ (R : Type) (_ : Field R) (_ : Algebr
   subst hx
   exact ⟨E, _, _, ℓ, x, h, fun a => ⟨_, hℓ a⟩, (normalized_comp_injective_iff E.val.injective).1 n, .of_comp E.val (by rwa [← coord_function_comp]), s,
     fun P d p q => (k P).1 (by rw [aeval_smul_of_isHomogeneous25 p, aeval_mem_of_total_degree_le, q, map_zero, mul_zero])⟩
-variable {Φ} {ℓ : Fin (Φ.κ + 1) → hFLe3 Φ.M Ω} {x : Fin (Φ.M + 1) → R}
+variable {Φ} {ℓ : Fin (Φ.κ + 1) → FinSuccPolynomial Φ.M Ω} {x : Fin (Φ.M + 1) → R}
 theorem zeroSet_map (z : InZeroSet Φ.I x) : InZeroSet Φ.I (map_mem2 Φ.F x) := fun P p => (aeval_bind₁ x Φ.F P).symm.trans (z _ (Φ.maps P p))
 theorem map_coord_mem_span_pow (x : Fin (Φ.M + 1) → R) (j) : map_mem2 Φ.F x j ∈ span Ω (range x) ^ Φ.δ := mem_span_pow_iff.2 ⟨_, Φ.mapFilt j, rfl⟩
 variable (g : BoundedRepresentation Φ ℓ x)

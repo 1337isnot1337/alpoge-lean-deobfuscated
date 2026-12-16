@@ -285,7 +285,7 @@ theorem gram_reduction (a2 : Siegel2.F.GaloisTransitivity) (l1 : Siegel2.coeffic
     (PureShimuraBounds2.UniformConstantBounds.killingMatrix_inv_via_adjugate (u _ (le_add_left le_rfl))) fun a e => u a (le_add_right (le_add_right (le_add_right e)))
   obtain ⟨π₀, p⟩ := hf (hNonneg34 l1 hrZeroCond h nm) (hNonneg34 l1 hrZeroCond h nm)
   obtain ⟨π, q⟩ := hf (local_rules l1 hrZeroCond h nm c₁) (local_rules l1 hrZeroCond h nm c₂)
-  obtain ⟨b, b', d, bi⟩ := eventual_base_mem (Γ := localIntegers l) h.un.im.1 h.un.im.2.2 (h.int l _ (.inl rfl))
+  obtain ⟨b, b', d, bi⟩ := exists_traceDualBasisPair_mem (Γ := localIntegers l) h.un.im.1 h.un.im.2.2 (h.int l _ (.inl rfl))
     (u 2 (le_add_right (le_add_left le_rfl))) rfl (r1 y U ρ τ i h.un).hNondeg36 p
   obtain ⟨w, hWidthBound, hGeodesic, hTernary, hScaleLe⟩ := exists_central_inverse_in_subring d bi fun a e => u a (le_add_right (le_add_right (le_add_left e)))
   obtain ⟨cartanForm_map_one, complement_mul_add, hTProp⟩ := q T
@@ -338,7 +338,7 @@ theorem bounded_constant_of_component_bounds (l1 : Siegel2.coefficientNorm2) (lo
     (@bp y U ρ τ i m _ h l ⟨Nat.prime_of_mem_primeFactors l.2⟩ (Nat.dvd_of_mem_primeFactors l.2)).1
   obtain ⟨q, cartanForm_map_one, complement_mul_add⟩ := Nat.exists_infinite_primes (a.factorial * m * N + 1)
   have := Fact.mk complement_mul_add
-  obtain ⟨T, t1, t2⟩ := left_independent_input_proof (fun _ => True) (fun x v => (F x, fun l => F' l x) = v) (fun x t => ∃ γ : Siegel2.SubFamily G, Siegel2.act2 γ.1 x.τ = t)
+  obtain ⟨T, t1, t2⟩ := exists_finset_card_le_mul_of_approximableFamily (fun _ => True) (fun x v => (F x, fun l => F' l x) = v) (fun x t => ∃ γ : Siegel2.SubFamily G, Siegel2.act2 γ.1 x.τ = t)
     (P := fun _ => True) ⟨.univ, le_rfl, fun v _ => Finset.mem_univ v⟩ (fun x _ => ⟨_, trivial, rfl⟩) fun c₁ _ _ p =>
       (height_bound_of_offdiag _ (mul_pos c.factorial_pos (mul_pos two_pos cr.1)) _ c₁.re.2.1).imp fun T t => ⟨t.1, fun c₂ s => by
         obtain ⟨s, s'⟩ := Prod.ext_iff.1 (p.trans s.2.symm)

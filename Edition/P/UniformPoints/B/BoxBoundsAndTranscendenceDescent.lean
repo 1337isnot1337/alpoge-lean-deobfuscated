@@ -56,7 +56,7 @@ open IntermediateField GT BoundContext DerivationHeights.Frame2.J Submodule Set 
 open Fintype (card)
 open Coordinates4 (Qbar)
 theorem exists_lower_trdeg_of_box_bound (sum_option_split : UniformBounds2.BoxStabilityProperties) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) {n c : ℕ} (hc : IntermediateFieldBoxBound n c) : ∀ (k F K σ : Type) [Field k] [CharZero k] [Field F] [Field K] [Algebra k F] [Algebra F K] [Algebra k K]
-    [IsScalarTower k F K] [Fintype σ] [DecidableEq σ] (z : σ → K) (D : σ → Derivation k K K), hFLe3 z D → GeneralType2 k K → FinitenessOverClosure F K → ∀ d μ : ℕ, d ≤ n →
+    [IsScalarTower k F K] [Fintype σ] [DecidableEq σ] (z : σ → K) (D : σ → Derivation k K K), TranscendenceBasisWithDualDerivations z D → GeneralType2 k K → FinitenessOverClosure F K → ∀ d μ : ℕ, d ≤ n →
     Algebra.trdeg F K = d → HasBoxAtLevel F D μ → HasLargeGrowth F D d μ →
       ∃ E : IntermediateField F K, FinitenessOverClosure E K ∧ (∃ d' < d, Algebra.trdeg E K = (d' : ℕ)) ∧ HasBoxAtLevel E D (μ + (μ + 1) * c) := by
   rintro k F K σ _ _ _ _ _ _ _ _ _ _ z D f gt g d μ down2 e ⟨w, baseIndicator, N, hNormBounds, hNVal, B⟩ ⟨m, b, base_specialization, hMinWeight, L⟩
@@ -86,7 +86,7 @@ theorem exists_lower_trdeg_of_box_bound (sum_option_split : UniformBounds2.BoxSt
     exact box_mono r ((R _).2.1 _)
 theorem exists_bounded_level_of_trdeg_lt (sub : UniformBounds2.GeneralTypeStableUnderBaseChange) (sum_option_split : UniformBounds2.BoxStabilityProperties) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) (tow : UniformBounds2.box_gives_logT_and_growth) {n m c a : ℕ} (hc : IntermediateFieldBoxBound n c) (ha : a = 1 + 2 * c) (m0 : 0 < m) (h : ∀ d < n, H d m) (s : ℕ) :
     ∀ (k F K σ : Type) [Field k] [CharZero k] [Field F] [Field K] [Algebra k F] [Algebra F K] [Algebra k K]
-    [IsScalarTower k F K] [Algebra Qbar k] [Fintype σ] [DecidableEq σ] (z : σ → K) (D : σ → Derivation k K K), FinitelyGeneratedExtension Qbar k → hFLe3 z D → FinitenessOverClosure k K → GeneralType2 k K →
+    [IsScalarTower k F K] [Algebra Qbar k] [Fintype σ] [DecidableEq σ] (z : σ → K) (D : σ → Derivation k K K), FinitelyGeneratedExtension Qbar k → TranscendenceBasisWithDualDerivations z D → FinitenessOverClosure k K → GeneralType2 k K →
     FinitenessOverClosure F K → ∀ d < s, d ≤ n → Algebra.trdeg F K = (d : ℕ) → ∀ μ > 0, HasBoxAtLevel F D μ → HasLargeGrowth F D d μ →
       ∃ l > 0, l ≤ (2 * a + 2 + ((2 * a + 2) * m * n + 1 + a)) ^ s * μ ∧ HasNonzeroTaggedElement k K l := by
   induction s with

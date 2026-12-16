@@ -18,7 +18,7 @@ theorem component_count_of_linear_descent (iso : UniformPoints2.S.BezoutIsolated
   · obtain ⟨Ω, _, _, _, t, ht⟩ : ∃ (Ω : Type) (_ : Field Ω) (_ : Algebra k Ω) (_ : IsAlgClosed Ω) (t : ι → Ω), AlgebraicIndependent k t := ⟨_, _, _, inferInstance, _, algebraic_independent_X_in_algebraic_closure⟩
     have : CharZero Ω := charZero_of_injective_algebraMap (algebraMap k Ω).injective
     choose T' a b using fun I : Set ι => exists_bounded_equations_fixing_coordinates T I t h
-    refine (encard_le_encard fun p m => ?_).trans ((left_independent_input_proof Finset.univ _ _ fun I : Set ι =>
+    refine (encard_le_encard fun p m => ?_).trans ((encard_biUnion_le_card_mul Finset.univ _ _ fun I : Set ι =>
       (encard_image_le (fun x : ι → Ω => RingHom.ker (aeval x : MvPolynomial ι k →ₐ[k] Ω)) _).trans (iso Ω ι (δ + 1) (T' I) (a I))).trans_eq ?_)
     · obtain ⟨I, x, e, q⟩ := exists_isolated_point_of_minimal_prime ht m
       refine mem_iUnion₂.2 ⟨I, Finset.mem_univ I, x, ?_, e.symm⟩

@@ -24,7 +24,7 @@ theorem right_comap_alg_equiv (s : N ≃ₐ[K] N) {O : ValuationSubring N} (o : 
   show s (algebraMap k N c) ∈ O
   rw [show s (algebraMap k N c) = algebraMap k N c from (s.restrictScalars k).commutes c]
   exact o.2 c
-variable (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (f : hFLe3 (k := k) (algebraMap K N ∘ z) D)
+variable (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (f : TranscendenceBasisWithDualDerivations (k := k) (algebraMap K N ∘ z) D)
 include left_supplement_of_base f
 theorem derivation_apply_alg_equiv (s : N ≃ₐ[K] N) (i : σ) (a : N) : D i (s a) = s (D i a) := by
   let E : σ → Derivation k N N := fun i => .mk' ((s.symm.restrictScalars k).toLinearMap ∘ₗ (D i).toLinearMap ∘ₗ (s.restrictScalars k).toLinearMap) fun a b => by
@@ -44,7 +44,7 @@ theorem alg_equiv_mem_in_width (s : N ≃ₐ[K] N) {g : N} (h : g ∈ inWidth D 
   rw [jacobian_det_comp_automorphism left_supplement_of_base f, map_mul, map_mul, map_pow, map_pow]
   exact mul_le_mul' ((O.valuation_le_one_iff _).2 a.2) le_rfl
 variable [IsGalois K N] [FiniteDimensional K N]
-theorem exists_scale_descended_sections_iff (f' : hFLe3 (k := k) (algebraMap K N ∘ z') D') : ∃ c ≠ (0 : K), ∀ m g, g ∈ descendedSections K D m ↔ c ^ m * g ∈ descendedSections K D' m := by
+theorem exists_scale_descended_sections_iff (f' : TranscendenceBasisWithDualDerivations (k := k) (algebraMap K N ∘ z') D') : ∃ c ≠ (0 : K), ∀ m g, g ∈ descendedSections K D m ↔ c ^ m * g ∈ descendedSections K D' m := by
   obtain ⟨e⟩ := transcendenceBasis_equiv f.tb f'.tb
   obtain ⟨c0, hc⟩ := (left_supplement_of_base k N f.fg σ _ f.tb).2 _ _ (homogeneousCoefficients_comp_equiv2 f' e)
   obtain ⟨c, q⟩ := (IsGalois.mem_range_algebraMap_iff_fixed (F := K) (map_log_jacobian_det (D' ∘ e) (algebraMap K N ∘ z))).2 fun s =>

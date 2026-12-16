@@ -25,7 +25,7 @@ def bigN {κ : Type} (θ : Vec2 D.n ℝ → κ → ℂ) (V : ShiftedBaseIndex D.
     (∀ z ∈ ball (0 : Fin m → ℂ) W⁻¹, ‖Ψ z‖ ≤ 3) ∧ (∀ τ, ∃ c, fderiv ℂ Ψ 0 c = τ ∧ ‖c‖ ≤ W * ‖τ‖) ∧
     ∀ (ν : Fin m → ℕ) (Q : ℕ), 0 < Q → (fun l => (ν l : ℂ) / Q) ∈ ball (0 : Fin m → ℂ) W⁻¹ → ∃ (α : SquareMatrix D.n ℚ) (N : ℕ),
       (N : ℝ) ≤ ((Q ^ Y * W) ^ 2) ^ D.n ∧ IsIntegralHom2 D N α ∧ realMatrix α *ᵥ y - y ∈ project2 V ∧
-        Siegel2.Orthogonal2 (θ (realMatrix α *ᵥ y) ∘ I) (Fin.cons 1 (Ψ fun l => (ν l : ℂ) / Q))
+        Siegel2.NonzeroScalarProportional (θ (realMatrix α *ᵥ y) ∘ I) (Fin.cons 1 (Ψ fun l => (ν l : ℂ) / Q))
 
 theorem IsIntegralHom2.hZero5 {N : ℕ} {α : SquareMatrix D.n ℚ} (h : IsIntegralHom2 D N α) : hasFamilySizeWithAdvice D (realMatrix α) := by
   have := h.det.isUnit.map (Rat.castHom ℝ)

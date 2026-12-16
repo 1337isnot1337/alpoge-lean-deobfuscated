@@ -113,7 +113,7 @@ theorem main_of_subvariety_core (ch : N.BoundedFrobeniusPrime) (energyBounds : F
     have h7 : D.X ⊆ D.scheme_bound_of_auxiliary_inputs U y := by
       have := Set.image_mono (f := act2 γ⁻¹) (show D.X ⊆ _ from fun x m => hGammaWitness ⟨m, mem_realSpan_top⟩)
       rwa [(HasBoundedAnnihilatingPolynomial.isAut_of_mem_congruence (inv_mem hγ)).2, ← arithmeticAction_mul_apply, inv_mul_cancel, arithmeticAction_one_apply] at this
-    obtain ⟨F, hF, e⟩ := discriminant_estimates_le_bound ch hSub13 P
+    obtain ⟨F, hF, e⟩ := exists_mem_eval_eq_zero_iff ch hSub13 P
     obtain ⟨z₁, hFirstZMem, e1⟩ := exists_exp_ad_eq energyBounds t.1 (h7 hx)
     obtain ⟨z₂, hSecondZMem, e2⟩ := exists_exp_ad_eq energyBounds t.1 (h7 hy')
     have := k F hF _ (k F hF x (fun γ m => (e _ (HasBoundedAnnihilatingPolynomial.arithmeticAction_mem_of_terms (HasBoundedAnnihilatingPolynomial.isAut_of_mem_congruence (le m)) hx)).1 (z γ (le m))) y hy _ (neg_mem hFirstZMem))
@@ -122,7 +122,7 @@ theorem main_of_subvariety_core (ch : N.BoundedFrobeniusPrime) (energyBounds : F
     exact (e _ hy').2 this
   obtain ⟨B, h, U, b1, b2, hIndexCardBound, hConstructionCost, hSizeBound, hFirstBound, Γ, -, 𝓡, st, hSub13, k⟩ := hInput30 D M _ θ 𝒯 M0 hCommutators hB _ hW
   refine ⟨B, h, U, b1, b2, hIndexCardBound, hConstructionCost, hSizeBound, fun y hy => ⟨(hFirstBound y hy).1, (hFirstBound y hy).2.1, (hFirstBound y hy).2.2, fun P z x hx => ?_⟩⟩
-  obtain ⟨F, hF, e⟩ := discriminant_estimates_le_bound ch hSub13 P
+  obtain ⟨F, hF, e⟩ := exists_mem_eval_eq_zero_iff ch hSub13 P
   obtain ⟨w, i, e1⟩ := exists_exp_ad_eq energyBounds (hFirstBound y hy).1.1 hx
   have := k F hF y (fun γ m => (e _ ((hFirstBound y hy).2.1 (st γ m y hy)).1).1 (z _ (st γ m y hy))) y hy w i 1 (one_mem _)
   rw [a1, ← e1] at this

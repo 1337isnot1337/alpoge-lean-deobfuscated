@@ -20,7 +20,7 @@ theorem independence_transfer (left_supplement_of_base : UniformBounds2.Analytic
   have hFinGenE := fg_of_finite_transcendence_basis (K := K) T.fg hz
   obtain ⟨D', f, -⟩ := (left_supplement_of_base k E hFinGenE (Fin q) _ hz).1
   obtain ⟨τ', T'⟩ := (binomialMatrix.1 k E hFinGenE (Fin q) _ D' f).1
-  refine left_independent_input_proof τ' T'.const (fg.pow i) (fun m u c => (binomialMatrix.2 k E K T.fg hg q _ D' τ' U T' fg m u c).1) ?_
+  refine finrank_le_of_powerSeries_order_le τ' T'.const (fg.pow i) (fun m u c => (binomialMatrix.2 k E K T.fg hg q _ D' τ' U T' fg m u c).1) ?_
   rintro _ ⟨m, u, c, hu, rfl⟩ s0
   have hOrderEq : (filteredWindow τ' u c).order = (filteredWindow τ u fun i => algebraMap E K (c i)).order := ENat.eq_of_forall_natCast_le_iff fun N => (TranscendenceDescentArguments.order_ge_iff_lowOrderVanishing taylorVanishing T T' u c).trans (TranscendenceDescentArguments.order_ge_iff_lowOrderVanishing taylorVanishing T T u _).symm
   exact hOrderEq ▸ cp i p _ ⟨m, u, _, hu, rfl⟩ fun h => s0 (order_eq_top_iff.1 (hOrderEq.trans (order_eq_top_iff.2 h)))

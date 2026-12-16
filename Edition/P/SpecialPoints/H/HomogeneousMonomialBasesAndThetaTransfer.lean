@@ -54,7 +54,7 @@ theorem seq2 (monoElt : hLtMulDivSucc.ModelChartReductionBridge) (S : Scheme2) :
   obtain ⟨-, -, -, hwPos, lw⟩ := em.pos
   obtain ⟨r', μ, m1, hMonomialIndependent, hMonomialSpan⟩ := exists_homogeneous_monomial_basis D.X ((S.C D).θ 3) w
   have hMonomialHomogeneous : ∀ i, (monomial (μ i) (1 : ℂ)).IsHomogeneous w := fun i => isHomogeneous_monomial _ (m1 i)
-  have hMonomialEval : ∀ i, D.hFLe3 3 (k * w) fun y => eval ((S.C D).θ 3 y) (monomial (μ i) 1) := fun i => (wt.2 _ _).2 ⟨_, hMonomialHomogeneous i, fun _ _ => rfl⟩
+  have hMonomialEval : ∀ i, D.IsAutomorphicForm 3 (k * w) fun y => eval ((S.C D).θ 3 y) (monomial (μ i) 1) := fun i => (wt.2 _ _).2 ⟨_, hMonomialHomogeneous i, fun _ _ => rfl⟩
   have hRPrimeLeMul : (R' : ℝ) ≤ (w * R' : ℕ) := Nat.cast_le.2 (Nat.le_mul_of_pos_left _ hwPos)
   obtain ⟨d, ρ, d0, hz, t⟩ := hExponentBound D _ 3 w (z D 3) Δ le_rfl (by omega) (coordinateRankEmbedding_mono em (by omega)) k w _ _ r' ((S.C D).θ 3) (z D 3)
     (fun y i => eval ((S.C D).θ 3 y) (monomial (μ i) 1)) Ξ (w * R' : ℕ) (Nat.cast_nonneg _) wt.1 hwPos (by omega) s1 (heightSubmodule.P.automorphic_of_tuple_coord wt) em.coordForm hMonomialIndependent

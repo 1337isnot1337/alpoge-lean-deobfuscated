@@ -27,7 +27,7 @@ def IsGrowthSuccessor (D : WeightedSupportData W) (η l : ℝ) {j : ℕ} (G : Di
     dist (meet2 W l.toNNReal (fun E => ρ • q E) L) (l.toNNReal • G' L) ^ 2 ≤ l ^ 2 / ρ
 
 variable [W.IsDense]
-theorem exists_growth_successor (h : Orthogonal2 p η l) {j : ℕ} {G : DigitFamily W j} (hG : Good D η l j G) :
+theorem exists_growth_successor (h : WindowBounds p η l) {j : ℕ} {G : DigitFamily W j} (hG : Good D η l j G) :
     ∃ G' q, Good D η l (j + 1) G' ∧ IsGrowthSuccessor D η l G G' q := by
   obtain ⟨O⟩ := nonempty_growth_lift_data h hG
   have hx : O.Lift l.toNNReal (Set.univ.indicator fun _ => l.toNNReal)
@@ -43,7 +43,7 @@ structure OrderedLevels (D : WeightedSupportData W) (η l : ℝ) where
   good : ∀ j, Good D η l j (G j)
   step : ∀ j, IsGrowthSuccessor D η l (G j) (G (j + 1)) (q j)
 
-theorem exists_lp_isometry_of_opposite_pairs (h : Orthogonal2 p η l) : Nonempty (OrderedLevels D η l) := by
+theorem exists_lp_isometry_of_opposite_pairs (h : WindowBounds p η l) : Nonempty (OrderedLevels D η l) := by
   choose hxPolar q hg hs using fun j G (hG : Good D η l j G) => exists_growth_successor h hG
   let T : ∀ j, {G : DigitFamily W j // Good D η l j G} := fun j =>
     Nat.rec ⟨_, is_growth_function_zero h⟩ (fun j G => ⟨_, hg j _ G.2⟩) j

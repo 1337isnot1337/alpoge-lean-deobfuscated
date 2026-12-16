@@ -52,7 +52,7 @@ theorem analytic_exp_comp_definable {N ℓ K : ℕ} {T : ℕ → ℝ} (hT : Modu
     isModelledFunction T S (fun m x => φ (expMap (zeta7 m + (L x.1 + ratMatrixLinearMap κ' x.2)))) := by
   classical
   let e := Fintype.equivFin {j // P j}
-  let π : Orthogonal2 ℓ :=
+  let π : PointFamilyParameters ℓ :=
     { r := K
       p := Fintype.card {j // P j}
       lam := fun m j => if P j then 0 else hIdem4 (zeta7 m j) - qs j
@@ -113,7 +113,7 @@ theorem analytic_exp_comp_definable {N ℓ K : ℕ} {T : ℕ → ℝ} (hT : Modu
     rw [expTwoPiI_add, expTwoPiI_add]
     by_cases h : P j
     · rw [dif_pos h]
-      simp only [Orthogonal2.nu2, π, Equiv.symm_apply_apply, rational_linear_map_apply]
+      simp only [PointFamilyParameters.nu2, π, Equiv.symm_apply_apply, rational_linear_map_apply]
       ring
     · rw [dif_neg h]
       simp [π, h, rational_linear_map_apply, (h1 j h).1, expTwoPiI_zero]

@@ -179,7 +179,7 @@ theorem conjugate_torus_data {A A' : SquareMatrix D.n ℤ} {δ : SquareMatrix D.
 theorem mem_spectrum_iff_exists_eigenvector {n : ℕ} {A : SquareMatrix n ℂ} {z} : z ∈ spectrum ℂ A ↔ ∃ b ≠ 0, z • b = A *ᵥ b := by
   simp only [spectrum.mem_iff, isUnit_iff_isUnit_det, isUnit_iff_ne_zero, not_not, ← exists_mulVec_eq_zero_iff, sub_mulVec,
     Algebra.algebraMap_eq_smul_one, smul_mulVec, one_mulVec, sub_eq_zero]
-theorem exists_torsion_mul_eval_ne_zero (wf : WellFormed) {e K} (s : hEAux7.Condition D.L e) (c : eligible D.L e (intervalProjection2 e 𝔱)) (f : GaloisCompatibility D.L e (intervalProjection2 e 𝔱) K) {g : SquareMatrix D.n ℚ} (h : harm D.L g)
+theorem isAnalyticallyIrreducible_map_mulVecLin (wf : WellFormed) {e K} (s : hEAux7.Condition D.L e) (c : eligible D.L e (intervalProjection2 e 𝔱)) (f : GaloisCompatibility D.L e (intervalProjection2 e 𝔱) K) {g : SquareMatrix D.n ℚ} (h : harm D.L g)
     (o : IsUnit (hMem8 g)) (k : Commute (hMem8 g) e) : IsAnalyticallyIrreducible D K e (𝔱.map g.mulVecLin) := fun ν m₀ e1 hE2 sp a u₀ => by
   have on := (span_le_of_real_mem (W := 𝔱.map g.mulVecLin) (S := (degreeBlock 𝔱).map (hMem8 g).mulVecLin)).2 fun _ ⟨a, u, e⟩ => e ▸ ⟨_, mem_degreeBlock2 u, complexMatrix_mulVec_ratToComplex g a⟩
   have j := mulVec_injective_iff_isUnit.2 o
@@ -287,7 +287,7 @@ theorem outputMatrix {S : Scheme2} (lv : F.CanonicalHeights2) (minLie : F.Minima
   rw [← PrimeFiltrationFamily.realMatrix_evalPolynomial_eq_cast] at st
   refine ⟨_, _, _, mp, ⟨t1, ⟨hom_mul (hom_mul (hw _ hg) hIgnore.reg.1) (hw _ (inv_mem hg)), ⟨N, by omega, t2⟩, mp ▸ hMapEq ▸ hIgnore.sep⟩,
     hgSpec _ ⟨t1.1.1, g1.1.2.1, realSpan_le_realSpan_iff.2 hMapLe t1.1.2.2⟩, hMapLe⟩, ⟨d, by omega, secondFactor.1, j, fun π hπ e2 a hA i => ?_⟩,
-    exists_torsion_mul_eval_ne_zero wf hFac hReach coordinateTransforms (hw _ hg).1 hUnit cg, forwardStep_mono st.2 (by omega) (dvd_mul_right _ _), forwardStep_mono st.1 (by omega) (dvd_mul_right _ _)⟩
+    isAnalyticallyIrreducible_map_mulVecLin wf hFac hReach coordinateTransforms (hw _ hg).1 hUnit cg, forwardStep_mono st.2 (by omega) (dvd_mul_right _ _), forwardStep_mono st.1 (by omega) (dvd_mul_right _ _)⟩
   obtain ⟨π₀, h0, sc⟩ := semiconj_adjoin (W := hMem8 (queryKey g.1)) (𝒜 := Algebra.adjoin ℂ {hMem8 δ}) (fun _ h => ⟨_, Algebra.self_mem_adjoin_singleton _ _, by
     rw [h, SemiconjBy, mm, mm, mul_assoc, mul_eq_one_comm.1 hMulInv, mul_one]⟩) π hπ
   have e0 : π₀ * π₀ = π₀ := hUnit.mul_left_cancel (by rw [(sc.mul_right sc).eq, e2, sc.eq])

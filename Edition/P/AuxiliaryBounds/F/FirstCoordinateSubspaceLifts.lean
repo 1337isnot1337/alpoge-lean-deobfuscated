@@ -73,7 +73,7 @@ theorem indep_evenLinearForm_basisVector (d : ℕ) : Indep (evenForm (basisVecto
 theorem reduceCoeffs_basis_ne_zero (d : ℕ) : reduceCoeffs (basisVector d : PrimePowerCoordSpace p j) ≠ 0 := by
   rw [MixedLift.reduce_coeffs_basis]; exact Finsupp.single_ne_zero.2 one_ne_zero
 
-variable [W.IsDense] {D : WeightedSupportData W} {η l : ℝ} (h : Orthogonal2 p η l) {G : DigitFamily W j} (hG : Good D η l j G)
+variable [W.IsDense] {D : WeightedSupportData W} {η l : ℝ} (h : WindowBounds p η l) {G : DigitFamily W j} (hG : Good D η l j G)
   {baseSubmodule otherSubmodule : Submodule (ZMod p) (CoordSpace p)} {d₀ d : ℕ}
 
 include h hG

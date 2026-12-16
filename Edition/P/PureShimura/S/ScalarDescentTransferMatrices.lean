@@ -197,7 +197,7 @@ theorem pair2 {σ : F →+* ℝ} (n : σ j < 0) {z} (hz : ∀ i, P.map (τ i) * 
   have d := V.det p
   refine ⟨fun i k => ⟨V.v.huSpec3 (sub_pair_mem (mul_le_pow_add5 (V.r i) (V.r k)) (mul_le_pow_add5 (V.r k) (V.r i))) (V.r' fun l => D.L.c i l k) ?_,
     sk _ _ (V.r i) (repCombination_transpose_skew p _), V.v.stabilizer_proj_eq_of_cond_indep V.a (V.r i) ((repCombination_commute_center p _).symm.smul_left s)⟩, ⟨?_, d, sk _ _ V.a (by
-      rw [transpose_smul, smul_mul_assoc, cast_transpose_mul_eq_neg_of_skew p.cm.2.2.1, mul_smul_comm, smul_neg]), exists_torsion_mul_eval_ne_zero (V.scaleParameter p n).1 (V.scaleParameter p n).2, ?_, hzAdjoin, ω (s ^ 2 * j),
+      rw [transpose_smul, smul_mul_assoc, cast_transpose_mul_eq_neg_of_skew p.cm.2.2.1, mul_smul_comm, smul_neg]), irreducible_minpoly_of_isUnit_adjoin (V.scaleParameter p n).1 (V.scaleParameter p n).2, ?_, hzAdjoin, ω (s ^ 2 * j),
       (g.lieCenter _).2 ⟨_, rfl⟩, fun i => V.v.huSpec3 (V.r' _) (mul_le_pow_add5 V.A_comp_add (V.r i)) ?_, fun w m => ?_⟩, fun i => ⟨(nonsing_inv_mul_eq_one i).1, (nonsing_inv_mul_eq_one i).2.1, (nonsing_inv_mul_eq_one i).2.2.1,
       hIdem i, adjoin_eq_ev (he i) (he i) ((castMatrix_mul6 _ᵀ _).symm.trans ((congrArg _ (p.inv i).2.2.2.2.1).trans (castMatrix_mul6 _ _))),
       V.v.stabilizer_proj_eq_of_cond_indep V.a (he i) ((Commute.map (hInvProp i) (paired_bounds_of_height_and_growth F)).smul_left s), fun x => ?_⟩, fun i y hy f => ?_,

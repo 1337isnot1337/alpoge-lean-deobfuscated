@@ -90,7 +90,7 @@ theorem exists_flat_local_model (q : Ideal B) [hq : q.IsPrime] [(q.under O).IsMa
     ((congrArg μ ((Module.Flat.isSMulRegular_of_nonZeroDivisors (mem_nonZeroDivisors_of_ne_zero
       (mt Ideal.Quotient.eq_zero_iff_mem.1 m))).right_eq_zero_of_smul z)).trans (map_zero μ))))
 
-def HasProjectiveCoordinatesAt (q : Ideal B) (y : Fin 3 → B) : Prop := ∃ z, Orthogonal2 y z ∧ ∃ i, z i ∉ q
+def HasProjectiveCoordinatesAt (q : Ideal B) (y : Fin 3 → B) : Prop := ∃ z, CrossProductsEqual y z ∧ ∃ i, z i ∉ q
 
 theorem has_projective_coordinates_at_of_generic {a : O} (hΔ : IsUnit (model5 a).Δ) {y : Fin 3 → B} (y₀ : y ≠ 0) (eq : ((model5 a).map (algebraMap O B)).Equation y)
     (gen : ∀ p : Ideal B, p.IsPrime → p.under O = ⊥ → HasProjectiveCoordinatesAt p y) (q : Ideal B) [hq : q.IsPrime] : HasProjectiveCoordinatesAt q y := by
@@ -140,7 +140,7 @@ theorem has_projective_coordinates_at_of_generic {a : O} (hΔ : IsUnit (model5 a
   obtain ⟨z, par, l, hNotMem89⟩ : HasProjectiveCoordinatesAt η y := by
     obtain ⟨l, hylNe⟩ := Function.ne_iff.1 y₀
     obtain ⟨N, hN⟩ := FiniteMultiplicity.of_not_isUnit ((hMaxIdealIff _).2 π₁) ((map_ne_zero_iff i i₀).2 hylNe)
-    suffices ∀ N z, Orthogonal2 y z → ¬ i (algebraMap O B π) ^ N ∣ i (z l) → HasProjectiveCoordinatesAt η y from this _ y (fun _ _ => mul_comm _ _) hN
+    suffices ∀ N z, CrossProductsEqual y z → ¬ i (algebraMap O B π) ^ N ∣ i (z l) → HasProjectiveCoordinatesAt η y from this _ y (fun _ _ => mul_comm _ _) hN
     intro N
     induction N with
     | zero => simp
@@ -160,7 +160,7 @@ theorem has_projective_coordinates_at_of_generic {a : O} (hΔ : IsUnit (model5 a
   replace hΔ : IsUnit (model5 (i (algebraMap O B a))).Δ := by
     rw [← cm, WeierstrassCurve.map_Δ, WeierstrassCurve.map_Δ]; exact (hΔ.map _).map i
   have pt : ∀ g : B →+* T, Function.Injective g → g (algebraMap O B a) = i (algebraMap O B a) →
-      ∃ P : CoordinateFamily (i (algebraMap O B a)) φ, ∀ z, Orthogonal2 y z → z ≠ 0 → P.point = ⟦φ ∘ g ∘ z⟧ := fun g g₀ e => by
+      ∃ P : CoordinateFamily (i (algebraMap O B a)) φ, ∀ z, CrossProductsEqual y z → z ≠ 0 → P.point = ⟦φ ∘ g ∘ z⟧ := fun g g₀ e => by
     have n : ∀ z : Fin 3 → B, z ≠ 0 → φ ∘ g ∘ z ≠ 0 := fun z h k =>
       h (funext fun t => g₀ (hφ (by simpa using congrFun k t)))
     exact (exists_point_of_equation_of_is_unit_delta hΔ (e ▸ cm g ▸ eq.map g) (n y y₀)).imp fun P h z p z₀ => h.trans ((point_class_eq_iff_orthogonal (n y y₀) (n z z₀)).2

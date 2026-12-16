@@ -16,7 +16,7 @@ namespace ArithmeticCore.BogomolovMiyaokaYauTheory.ActiveKeysBounded
 
 open Module ValuedFunctionFields
 
-namespace WittWeightAtLeast
+namespace DivisorSlopeBounds
 
 variable {k F : Type} [Field k] [Field F] [Algebra k F]
 
@@ -213,11 +213,11 @@ theorem wronskian_span_base_point_free (hg : 2 ≤ genus2 k F) :
   simp only [add_zero, Finsupp.smul_apply, smul_eq_mul] at a1 ⊢
   omega
 
-end WittWeightAtLeast
+end DivisorSlopeBounds
 
 theorem wronskian_criterion_of_curve_laws (cl : FunctionFieldInputs) : WronskianCondition := by
   intro k K _ _ _ _ X hg
-  have h := (WittWeightAtLeast.wronskian_span_base_point_free cl X hg).mul cl X (B := (17 : ℤ) • X.K + 0) (by
+  have h := (DivisorSlopeBounds.wronskian_span_base_point_free cl X hg).mul cl X (B := (17 : ℤ) • X.K + 0) (by
     simp only [add_zero, Divisor2.degree_zsmul, cl.degreeAdd k K X]
     omega)
   have e : (32 : ℤ) • X.K + 0 = (15 : ℤ) • X.K + 0 + ((17 : ℤ) • X.K + 0) := by module

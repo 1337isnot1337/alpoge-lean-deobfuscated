@@ -14,7 +14,7 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace MixedShimura3.ThetaConjugacy
 open PureShimura2 PureShimura2.LinearGroup PureShimura2.LinearGroup.SubmoduleModel PureShimura2.L PureShimura2.Datum2 Matrix Module
-open Siegel2 (Orthogonal2 CoordinateFamily)
+open Siegel2 (NonzeroScalarProportional CoordinateFamily)
 open Siegel2.F (GaloisRelated)
 variable {D D' E : Datum2} {σ : ℂ ≃+* ℂ} {T : GaloisCorrespondence2 D} {T' : GaloisCorrespondence2 D'} {P : GaloisCorrespondence2 E}
 
@@ -152,7 +152,7 @@ theorem exists_conjugacy_trivial_mod_three (G : MixedShimura2.GeometricAndArithm
       rwa [sub_mul, one_mul] at this
     all_goals simp [one_apply]
   obtain ⟨κ, hKappa, V⟩ := m.val
-  have p : Orthogonal2 (Siegel2.bound_of_combined_polynomial_families M t) fun i => σ (Siegel2.bound_of_combined_polynomial_families M τ i) := ⟨κ, hKappa, funext fun i => by
+  have p : NonzeroScalarProportional (Siegel2.bound_of_combined_polynomial_families M t) fun i => σ (Siegel2.bound_of_combined_polynomial_families M τ i) := ⟨κ, hKappa, funext fun i => by
     have := V M _ h2 dvd_rfl fun a => (i a : ℕ)
     rw [theta_eq_of_congr_two_mul_level_sq G.f.hDegreeBound13 t M0 (w := fun a => (i a : ℕ)) fun a => by
       have := Finset.dvd_sum (s := Finset.univ) fun b _ => (c a b).mul_right (i b : ℕ)

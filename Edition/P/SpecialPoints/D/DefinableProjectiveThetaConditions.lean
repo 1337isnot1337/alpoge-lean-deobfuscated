@@ -15,7 +15,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.hBetaLe5.ThetaPairInvariance
 open PureShimura2 Matrix MvPolynomial PureShimuraBounds2.K
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open hDivMulLe.GradedRelations (mem_coefficientSpace_iff2 grading_rep)
 attribute [local irreducible] A
 variable {F : ℕ → ℕ} {R a j : ℕ} {σ τ : Type}

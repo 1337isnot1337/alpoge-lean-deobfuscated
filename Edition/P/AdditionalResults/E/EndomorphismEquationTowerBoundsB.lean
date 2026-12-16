@@ -42,11 +42,11 @@ theorem exists_fin_range_cover_of_encard_le (bounded_integral_coefficient_space 
   have hOkLe := ok.le
   obtain ⟨L, _, _, x, φ, hx, top, hφ⟩ := exists_generic_point_endomorphism D.prime (F := D.F) fun P =>
     ⟨Compatibility.hermitianDomain2 D.prime D.hom D.mapFilt (by omega) D.maps D.nd, D.maps P⟩
-  obtain ⟨τ, t0, hτ⟩ : ∃ τ : (hFLe3 M Qbar ⧸ D.I) →ₗ[Qbar] L, LinearMap.ker τ = ⊥ ∧ ∀ P, τ (Ideal.Quotient.mk D.I P) = aeval x P :=
+  obtain ⟨τ, t0, hτ⟩ : ∃ τ : (FinSuccPolynomial M Qbar ⧸ D.I) →ₗ[Qbar] L, LinearMap.ker τ = ⊥ ∧ ∀ P, τ (Ideal.Quotient.mk D.I P) = aeval x P :=
     ⟨(Ideal.Quotient.liftₐ D.I (aeval x) fun P => (hx P).2).toLinearMap, LinearMap.ker_eq_bot'.2 fun a z => by
       obtain ⟨P, rfl⟩ := Ideal.Quotient.mk_surjective a
       exact Ideal.Quotient.eq_zero_iff_mem.2 ((hx P).1 z), fun _ => rfl⟩
-  obtain ⟨Ψ, hΨ⟩ : ∃ Ψ : ∀ a, Fin (A.r a) → hFLe3 M Qbar, ∀ a i, Ψ a i = linearCombination6 (B a i) (A.P a) := ⟨_, fun _ _ => rfl⟩
+  obtain ⟨Ψ, hΨ⟩ : ∃ Ψ : ∀ a, Fin (A.r a) → FinSuccPolynomial M Qbar, ∀ a i, Ψ a i = linearCombination6 (B a i) (A.P a) := ⟨_, fun _ _ => rfl⟩
   have hom : ∀ a i, (Ψ a i).IsHomogeneous (A.e + 1 + a) := fun a i => hΨ a i ▸ homogeneous_linear_combination _ (A.hom a)
   have c : ∀ a, LinearIndependent Qbar (aeval x ∘ Ψ a) ∧
       span Qbar (Set.range (aeval x ∘ Ψ a)) = span Qbar (Set.range fun i => aeval x (A.P a i)) := fun a => by
@@ -95,7 +95,7 @@ theorem exists_fin_range_cover_of_encard_le (bounded_integral_coefficient_space 
     simpa only [Function.comp_apply, aeval_linear_combination2, aeval_X] using (hu i).1
   have U' : ∀ z : ProjCoords M, aeval z ∘ (fun i => linearCombination6 (g i) X) = g *ᵥ z := fun z => _root_.funext fun i => eval_linearCombination_X _ _
   have key : ∀ z : ProjCoords M, D.I ≤ defectIdeal Qbar z → δ * algebraicTupleLogHeight (g *ᵥ z) + 2 * HeightEliminationData.ω ≤ (T 40 j : ℕ) * ε + algebraicTupleLogHeight (g *ᵥ map_mem2 D.F z) := fun z hz => by
-    have tr : ∀ P P' : hFLe3 M Qbar, aeval x P = aeval x P' → aeval z P = aeval z P' := fun P P' h =>
+    have tr : ∀ P P' : FinSuccPolynomial M Qbar, aeval x P = aeval x P' → aeval z P = aeval z P' := fun P P' h =>
       sub_eq_zero.1 ((map_sub _ _ _).symm.trans (hz ((hx _).1 ((map_sub _ _ _).trans (sub_eq_zero.2 h)))))
     have hMulVecEq : g *ᵥ map_mem2 D.F z = s • singleScale y (g *ᵥ z) := _root_.funext fun i => by
       have := tr (bind₁ D.F (linearCombination6 (g i) X)) (C s * singleScale (C ∘ y) (fun i => linearCombination6 (g i) X) i) (by

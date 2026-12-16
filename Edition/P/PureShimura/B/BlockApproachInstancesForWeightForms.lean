@@ -28,7 +28,7 @@ open P (base_point_mem_domain)
 open H (dist_sq_le_of_segment blockMinGram_pos isAut_of_mem_congruence)
 variable {D : Datum2} {γ : IntGL D.n}
 theorem exists_bounded_weight_form (inner_frame_apply_eq_matrix_sum : hDivMulLe.BoundedThetaSetupExists) (nu : NumericalDomainBounds) (hKernel7 : IntegralKernelBasisBounds) (hDescent6 : CellEigenstructureBounds) (scaleChain : poincareSeriesConvergence) (n : ℕ) : PureShimuraBounds2.WeightedTensor.ExponentVector (PureShimuraBounds2.WeightedTensor.Condition n) (PureShimuraBounds2.WeightedTensor.affineLineGrading 11) PureShimuraBounds2.WeightedTensor.Condition fun (c : ℕ) => PureShimuraBounds2.WeightedTensor.ExponentVector (PureShimuraBounds2.WeightedTensor.Condition n) (PureShimuraBounds2.WeightedTensor.affineLineGrading 11) PureShimuraBounds2.WeightedTensor.Condition fun (k : ℕ) => 0 < k ∧ ∀ D : Datum2, D.n ≤ n → isIrreducibleDatum D →
-    ∃ Φ : ℕ → Vec2 D.n ℝ → ℝ, ∀ T M y x h, CellAssignment D T 1 y x h → 3 ∣ M → T ^ c ≤ M → ∃ E, D.hFLe3 M k E ∧
+    ∃ Φ : ℕ → Vec2 D.n ℝ → ℝ, ∀ T M y x h, CellAssignment D T 1 y x h → 3 ∣ M → T ^ c ≤ M → ∃ E, D.IsAutomorphicForm M k E ∧
       1 ≤ 2 * (norm2 D k E y * √(hPowDiv2.rho2 D y x ^ k)) ∧ ∀ u ∈ D.X, ‖E u‖ ≤ Φ T u := by
   obtain ⟨c₁, -, hDescent6⟩ := hDescent6 n
   obtain ⟨ν, hν⟩ : ∃ ν, ν = (n + 1) ^ n := ⟨_, rfl⟩
@@ -51,7 +51,7 @@ theorem exists_bounded_weight_form (inner_frame_apply_eq_matrix_sum : hDivMulLe.
   have t := K.2.1
   obtain ⟨s, τ, κ, Y, hScaleSpec, hCoordSpec, t1, t2⟩ := H.uniform_genus_bound_of_auxiliaries hx S.pt.2.2.1
   obtain ⟨b, hB, hBSpec⟩ := (hDescent6 D l T 1 y x h s τ κ one_pos S hScaleSpec).2.2.1
-  obtain ⟨p1, p2⟩ := admissible_of_choice one_pos S hScaleSpec
+  obtain ⟨p1, p2⟩ := mem_traceOrthogonalCenter_and_ad_mem one_pos S hScaleSpec
   obtain ⟨g, N, hNBound, g1, g2, hRest11⟩ := change_support_weight_bound cayley_param_bijection lie_domain_chart_structure H.idealUnit dist_sq_le_of_segment D b x _ hB
   have N2 := hNBound.trans l
   have hFunCardLeNu : Fintype.card (Fin N → Fin D.n) ≤ ν := by
@@ -83,7 +83,7 @@ theorem exists_bounded_weight_form (inner_frame_apply_eq_matrix_sum : hDivMulLe.
     q.elim fun _ q => pt u mu F 1 _ _ γ ia (form_basis_eq_one q.1 q.2.1) (tensor_power_entry_bound (hCZeroBound u mu).1.2.1 N2 (entriesBounded_frame_mul (hCZeroBound u mu).1 q.2.1)) (by positivity)
       (by rw [← tensorPow_mul2, ← mul_assoc, q.1, one_mul])
   have T1 : (1 : ℝ) ≤ T := by linarith
-  obtain ⟨ι, γ, i₁, hGammaAux, invGamma, hTrace, hGammaBounds⟩ := tensorEval dist_sq_le_of_segment scaleChain M (k := 2 * m) (left_independent_input_proof _ hProdCardLeNuSq (fun _ _ => hInjective _ _ 1) (r := 2 * (1 * n * 2 + c₀))
+  obtain ⟨ι, γ, i₁, hGammaAux, invGamma, hTrace, hGammaBounds⟩ := tensorEval dist_sq_le_of_segment scaleChain M (k := 2 * m) (degreeBoundCondition_of_intMatrix_entriesBounded _ hProdCardLeNuSq (fun _ _ => hInjective _ _ 1) (r := 2 * (1 * n * 2 + c₀))
     (one_le_mul_of_one_le_of_one_le (one_le_pow₀ (n := a) T1) (one_le_pow₀ (n := 1 * n * 2 + c₀) C1)) fun u mu => ⟨_, by
       have hNu := (nu D l u mu _ base_point_mem_domain).2.2.1
       rw [hPowDiv2.rho2, A.point_map_basepoint_one dist_sq_le_of_segment mu, block_min_gram_base_point dist_sq_le_of_segment, norm_one, one_pow, div_one, mul_one] at hNu

@@ -843,7 +843,7 @@ theorem bounded_field_extension2 (o : Hypotheses) : Siegel2.uniformHeightOrSubsp
 theorem global_sections (o : Hypotheses) : MixedShimura2.Special2.GlobalSections2 :=
   MixedShimura2.Special2.projective_height_properties (bounded_field_extension2 o)
 theorem special_level_mod_vector (o : Hypotheses) : MixedShimura2.Special2.ResidueBox.PolynomialRelationsAndFlowInvariance :=
-  MixedShimura2.Special2.ResidueBox.admissible_of_choice (mumford_tate_algebra o)
+  MixedShimura2.Special2.ResidueBox.polynomial_relations_and_flow_invariance (mumford_tate_algebra o)
 theorem special_level_mod_input (_o : Hypotheses) : MixedShimura2.Special2.ResidueBox.ExistsSeparatingRelations :=
   MixedShimura2.Special2.ResidueBox.ratIndicator
 theorem special_level_reduction (o : Hypotheses) : MixedShimura2.Special2.DerivationInputsReduction :=
@@ -995,7 +995,7 @@ theorem scaled_adjoint_product_nonneg2 (_o : Hypotheses) : Siegel2.uniformHeight
 theorem uniform_height_base_condition (_o : Hypotheses) : Siegel2.uniformHeightOrSubspace.ShortWordNonvanishing :=
   Siegel2.uniformHeightOrSubspace.nonvanishing_short_word
 theorem exists_torsion_mul_eval_ne_zero3 (_o : Hypotheses) : Siegel2.uniformHeightOrSubspace.CommonNonvanishingElement :=
-  Siegel2.uniformHeightOrSubspace.exists_torsion_mul_eval_ne_zero
+  Siegel2.uniformHeightOrSubspace.common_nonvanishing_element
 theorem uniform_height_subspace_bound (o : Hypotheses) : Siegel2.uniformHeightOrSubspace.GlobalPositivityFromOnePoint :=
   scaled_adjoint_product_nonneg2 o (uniform_height_base_condition o) (exists_torsion_mul_eval_ne_zero3 o)
 theorem block_min_gram (_o : Hypotheses) : Siegel2.uniformHeightOrSubspace.LatticeSpanDenominatorBound :=

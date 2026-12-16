@@ -41,7 +41,7 @@ theorem derivation_map_eq_of_basis {τ : Type} (f : W →ₐ[k] L) {u : τ → W
   have : IsScalarTower k W L := .of_algebraMap_eq fun c => (f.commutes c).symm
   have := UniformBounds2.AdaptedBasisValuations.sector_and_auxiliary_inputs b
   exact sub_eq_zero.1 (derivation_eq_zero_of_separable2 (δ.compAlgebraMap W - (Algebra.linearMap W L).compDer d) (range u) (forall_mem_range.2 fun i => sub_eq_zero.2 (h i)) a)
-theorem act2 {σ : Type} [Fintype σ] [DecidableEq σ] {z : σ → W} {D : σ → Derivation k W W} (hHomog17 : hFLe3 z D) (m : ℕ) (s : W ≃ₐ[k] W) :
+theorem act2 {σ : Type} [Fintype σ] [DecidableEq σ] {z : σ → W} {D : σ → Derivation k W W} (hHomog17 : TranscendenceBasisWithDualDerivations z D) (m : ℕ) (s : W ≃ₐ[k] W) :
     ∃ c ≠ 0, ∀ g, TaggedIndex D m (fun _ => 1) g → TaggedIndex D m (fun _ => 1) (c * s g) := by
   have := hHomog17.sector_and_auxiliary_inputs
   refine ⟨map_log_jacobian_det D (s ∘ z) ^ m, pow_ne_zero _ (UniformBounds2.AdaptedBasisValuations.jacobian_ne_zero2 (s.isTranscendenceBasis hHomog17.tb) hHomog17.dual), fun g h O o => ?_⟩
@@ -165,7 +165,7 @@ theorem fin (sub : UniformBounds2.GeneralTypeStableUnderBaseChange) (hTensor5 : 
   by_contra inf
   rw [not_finite_iff_infinite] at inf
   obtain ⟨fg, n, z, D, -, -, hZBasis2, du, -⟩ := id gt
-  have hHomog17 : hFLe3 z D := ⟨fg, hZBasis2, fun a b => (congrFun₂ du a b).trans Matrix.one_apply⟩
+  have hHomog17 : TranscendenceBasisWithDualDerivations z D := ⟨fg, hZBasis2, fun a b => (congrFun₂ du a b).trans Matrix.one_apply⟩
   obtain ⟨m, -, nb, g1⟩ := (hFiniteGen2 k W fg _ z D hHomog17 0).2.2.2.2.2 gt
   have := Module.Finite.iff_fg.2 (hFiniteGen2 k W fg _ z D hHomog17 m).1
   have := Submodule.nontrivial_iff_ne_bot.2 nb

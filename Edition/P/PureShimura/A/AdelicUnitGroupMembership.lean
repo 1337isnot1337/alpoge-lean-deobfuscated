@@ -111,7 +111,7 @@ theorem automorphism_acts_on_chart (hkLe3 : Wiring2) {C : D.ThetaFamilyData} (e 
   obtain ⟨S, s1, -⟩ := exists_rightInverse_intertwining (L.killing_det_ne_zero D.mem) (e.hH.2.1 ▸ e.hH.1.killingMatrix2) f1 f2
   exact (intertwine_unipotent_of_section s1 f2 h).imp fun _ v => ⟨g2 v.1, v.2⟩
 theorem exists_frobenius_conjugate_point {C : D.ThetaFamilyData} (e : Environment D C p) {y} (h : y ∈ D.X) : ∃ y' u, C.GaloisCompatibleData e.v.σ y y' u ∧
-    Siegel2.Orthogonal2 (fun i => e.v.σ (C.θ 3 y i)) (C.θ 3 y') :=
+    Siegel2.NonzeroScalarProportional (fun i => e.v.σ (C.θ 3 y i)) (C.θ 3 y') :=
   let ⟨a, b⟩ := C.ex 3 _ three_pos dvd_rfl (e.exists_iterated_contraction.fix _ (.inl (hTransfer5 e.toLoc))).1
   let ⟨y', u, m, c⟩ := a y h
   ⟨y', u, m, (b _ _ _ m c).2.2⟩

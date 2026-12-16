@@ -107,7 +107,7 @@ theorem successor_statement_of_inputs {level8 : ℕ} (b1 : hBOne) (good : growth
   obtain ⟨π₁, π₂, hπ, hPiSpec⟩ := (b1 g r).2 g r M
   let 𝒜 : Set (MvPolynomial (PreservesUpper g r M × PreservesUpper g r M) ℂ) := {P | (Over F.AlgNumbers P ∧ ∃ n, P.IsHomogeneous n) ∧
     ∀ x y, IsAdmissibleExtension 𝔮 x → IsAdmissibleExtension hAmbient y → y ∈ scheme_bound_of_auxiliary_inputs 𝔟 x → eval (fun k => co M x k.1 * co M y k.2) P = 0}
-  have pp : ∀ P ∈ 𝒜, ∀ {x x' y y' : PreservesUpper g r M → ℂ}, Orthogonal2 x x' → Orthogonal2 y y' → eval (fun k => x k.1 * y k.2) P = 0 →
+  have pp : ∀ P ∈ 𝒜, ∀ {x x' y y' : PreservesUpper g r M → ℂ}, NonzeroScalarProportional x x' → NonzeroScalarProportional y y' → eval (fun k => x k.1 * y k.2) P = 0 →
       eval (fun k => x' k.1 * y' k.2) P = 0 := by
     rintro P ⟨⟨-, n, hP⟩, -⟩ x _ y _ ⟨s, -, rfl⟩ ⟨t, -, rfl⟩ e
     rw [← mul_eq_zero_of_right ((s * t) ^ n) e, ← toFiltration_smul2 hP]
@@ -331,7 +331,7 @@ theorem level_statement_of_inputs {level8 : ℕ} (G : GeometricAndArithmeticHypo
               change normExponent _ _ = 0
               rw [h₀, monomial_lift_eq_prod]
               exact Finset.prod_eq_zero (Finset.mem_univ o) (by rw [z, zero_pow K.succ_ne_zero]))
-            obtain ⟨T', hT', s, e⟩ := scale_transfer_props (M := M) l b1 hT fun o => mul_ne_zero (ex_ne_zero (τ o))
+            obtain ⟨T', hT', s, e⟩ := exists_mul_co_eq_smul (M := M) l b1 hT fun o => mul_ne_zero (ex_ne_zero (τ o))
               (hWeightedMonomialNeZero this (Function.update (fun _ => K + 1) o K))
             rw [← mul_eq_zero_of_right (s ^ m) (h T' hT'), ← toFiltration_smul2 hP, ← e]
             congr 2
@@ -401,7 +401,7 @@ theorem lift_invariance_of_inputs {level8 : ℕ} (G : GeometricAndArithmeticHypo
     fun M _ ⟨⟨c, 𝒯, hg⟩, ha⟩ r 𝔲 D V hV p hp => by
   have hs := (ha r 𝔲 D).1
   have cl := fun p hp => (hs.sub _ (hs.least p hp).1.1).1.1
-  have s1 : ∀ p ∈ siegelBlockMatrices g r, ∀ p' ∈ siegelBlockMatrices g r, Orthogonal2 (D.θ p) (D.θ p') → D.toFamily2 p' ⊆ D.toFamily2 p := fun p hp p' hp' e =>
+  have s1 : ∀ p ∈ siegelBlockMatrices g r, ∀ p' ∈ siegelBlockMatrices g r, NonzeroScalarProportional (D.θ p) (D.θ p') → D.toFamily2 p' ⊆ D.toFamily2 p := fun p hp p' hp' e =>
     (hs.least p' hp').2 ⟨(hs.least p hp).1.1, mem_closed_of_proportional (cl p hp) (hs.least p hp).1.2 hp' e⟩
   obtain ⟨_, nm⟩ := (b.hMLeB2 g r M c 𝒯 hg).fin
   have sp : ∀ γ, FixesLowVectors γ → ∀ p ∈ siegelBlockMatrices g r, D.toFamily2 (act2 γ.1 p) = act2 γ.1 '' D.toFamily2 p := fun γ hγ p hp => by

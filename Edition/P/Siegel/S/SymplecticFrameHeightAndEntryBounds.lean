@@ -48,7 +48,7 @@ theorem exists_transported_frame_same_trace (h3 : hCoordBounds) (hComp10 : Galoi
     rw [← mul_one (_ + _), ← one_mul (_ + _), ← hSum8]
     nth_rw 1 [hSum8, ← hTransposeSum]
     rw [← mul_assoc, mul_assoc a'ᵀ, mul_assoc a'ᵀ, this, mul_zero, zero_mul]
-  · obtain ⟨c, A', hc, e1⟩ := scale_transfer_props A
+  · obtain ⟨c, A', hc, e1⟩ := exists_int_multiple A
     refine ((rationalCentralizer τ₁').smul_mem_iff hc).1 (e1 ▸ (hK6 (SymplecticIndex g)).2 (rationalCentralizer τ₁') A' fun N hN => ?_)
     obtain ⟨e, he, H⟩ := controlled_approx_of_same_point h3 hK6 ⊤ t
     have hp := Nat.mul_pos he hN

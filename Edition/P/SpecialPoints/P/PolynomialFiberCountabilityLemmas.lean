@@ -30,7 +30,7 @@ theorem constantLift {E F : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [No
   have := c (fun s => β (w₀ + (t + s) • (w - w₀))) (fun s a => ((u s a).1.comp s (f := (t + ·)) (by fun_prop)).differentiableWithinAt) fun s a => (u s a).2
   rwa [deriv_comp_const_add (fun t : ℂ => g (β (w₀ + t • (w - w₀)))), add_zero] at this
 
-theorem left_independent_input_proof {X Y ι : Type} [TopologicalSpace X] [SecondCountableTopology X] {B : Set X} {g : X → Y} {τ : X → ι} (c : (Set.range τ).Countable)
+theorem countable_image_of_locally_const_on_fibers {X Y ι : Type} [TopologicalSpace X] [SecondCountableTopology X] {B : Set X} {g : X → Y} {τ : X → ι} (c : (Set.range τ).Countable)
     (l : ∀ b ∈ B, ∀ᶠ y in 𝓝 b, τ y = τ b → g y = g b) : (g '' B).Countable := by
   refine (c.biUnion (t := fun i _ => g '' {b ∈ B | τ b = i}) fun i _ => ?_).mono ?_
   · obtain ⟨t, -, p, q⟩ := TopologicalSpace.countable_cover_nhdsWithin (f := fun b => {y | g y = g b}) (s := {b ∈ B | τ b = i})

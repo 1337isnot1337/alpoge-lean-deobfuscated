@@ -47,7 +47,7 @@ theorem is_decreasing_profile_smul2 {a : ℕ → ℝ → ℝ≥0} (ha : IsDecrea
     exact mul_le_mul_of_nonneg_left (hd i μ) zero_le
   · rw [Pi.smul_apply, hz i hi, _root_.smul_zero]
 
-theorem layered_prefix_succ_eq_level {η l : ℝ} (h : PrimeCoordinates.Orthogonal2 p η l) (hSubset36 : joinShiftedUnit η l ⊆ admissibleInterval p) (L : OrderedLevels D η l)
+theorem layered_prefix_succ_eq_level {η l : ℝ} (h : PrimeCoordinates.WindowBounds p η l) (hSubset36 : joinShiftedUnit η l ⊆ admissibleInterval p) (L : OrderedLevels D η l)
     (hm : m < n) {w : SampleDomain → ZMod (p ^ n)} (hw : Uniform2 w) :
     layeredDigitSum S n (prefixProfile (m + 1) ((lo η l).toNNReal • windowWeight η l)) w =
       (lo η l).toNNReal • L.G (m + 1) (reduce2 p (m + 1) ∘ w) := by
@@ -57,7 +57,7 @@ theorem layered_prefix_succ_eq_level {η l : ℝ} (h : PrimeCoordinates.Orthogon
   show S.Z (windowWeight η l) (m + 1) (reduce2 p (m + 1) ∘ w) = _
   rw [S.link η l h hSubset36 L (m + 1) _ (FiniteBound.nondegenerate_reduce_of_le hm hw)]
 
-theorem layered_prefix_eq_lifted_level {η l : ℝ} (h : PrimeCoordinates.Orthogonal2 p η l) (hSubset36 : joinShiftedUnit η l ⊆ admissibleInterval p) (L : OrderedLevels D η l)
+theorem layered_prefix_eq_lifted_level {η l : ℝ} (h : PrimeCoordinates.WindowBounds p η l) (hSubset36 : joinShiftedUnit η l ⊆ admissibleInterval p) (L : OrderedLevels D η l)
     (hm : m < n) {w : SampleDomain → ZMod (p ^ n)} (hw : Uniform2 w) :
     layeredDigitSum S n (prefixProfile m ((lo η l).toNNReal • windowWeight η l)) w =
       (lo η l).toNNReal • (L.G m).up (m + 1) (reduce2 p (m + 1) ∘ w) := by
@@ -70,7 +70,7 @@ theorem layered_prefix_eq_lifted_level {η l : ℝ} (h : PrimeCoordinates.Orthog
   funext ω
   exact (reduce_reduce (Nat.le_succ m) hm _).symm
 
-theorem layered_adjacent_prefixes_eq_level_sum {η l : ℝ} (h : PrimeCoordinates.Orthogonal2 p η l) (hSubset36 : joinShiftedUnit η l ⊆ admissibleInterval p) (L : OrderedLevels D η l)
+theorem layered_adjacent_prefixes_eq_level_sum {η l : ℝ} (h : PrimeCoordinates.WindowBounds p η l) (hSubset36 : joinShiftedUnit η l ⊆ admissibleInterval p) (L : OrderedLevels D η l)
     (hm : m < n) {w : SampleDomain → ZMod (p ^ n)} (hw : Uniform2 w) (ε ε' : ℝ≥0) :
     layeredDigitSum S n (ε • prefixProfile m ((lo η l).toNNReal • windowWeight η l) + ε' • prefixProfile (m + 1) ((lo η l).toNNReal • windowWeight η l)) w =
       (lo η l).toNNReal • (ε • (L.G m).up (m + 1) (reduce2 p (m + 1) ∘ w) ⊞₂ ε' • L.G (m + 1) (reduce2 p (m + 1) ∘ w)) := by
@@ -81,7 +81,7 @@ theorem layered_adjacent_prefixes_eq_level_sum {η l : ℝ} (h : PrimeCoordinate
     layered_prefix_eq_lifted_level S h hSubset36 L hm hw, layered_prefix_succ_eq_level S h hSubset36 L hm hw, smul_box, smul_smul, smul_smul,
     smul_smul, smul_smul, mul_comm ε, mul_comm ε']
 
-theorem dist_fibre_interp_adjacent_cone_le {η l : ℝ} (h : PrimeCoordinates.Orthogonal2 p η l) (hSubset36 : joinShiftedUnit η l ⊆ admissibleInterval p) (hm : m < n) (hk : 3 ≤ N.card)
+theorem dist_fibre_interp_adjacent_cone_le {η l : ℝ} (h : PrimeCoordinates.WindowBounds p η l) (hSubset36 : joinShiftedUnit η l ⊆ admissibleInterval p) (hm : m < n) (hk : 3 ≤ N.card)
     (hE : Uniform2 (pair2 E₁ E₂)) (s : OnePoint (ZMod p)) :
     dist (fibreInterp p N (adjacentCone S n m ((lo η l).toNNReal • windowWeight η l) E₁ E₂) s)
         ((N.card : ℝ≥0) • interpolatedCone S n m (N.card : ℝ≥0)⁻¹ ((lo η l).toNNReal • windowWeight η l) E₁ E₂ s) ≤

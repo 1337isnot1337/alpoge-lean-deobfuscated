@@ -74,7 +74,7 @@ private theorem selected_eq_of_tensor_pow_ne_zero (hb : ∀ x, T x ≠ 0 → ∀
   exact filter_congr fun i _ => by rw [hb _ (prod_ne_zero_iff.1 hx i (mem_univ i)) v]
 
 private theorem frequency_weight_shift_eq (φ : WeightedValuationBounds V) (wt : ∀ v, X v → ℝ) {τ : ∀ v, X v → ℕ}
-    {x : ∀ v, Fin n → X v} (h : ∀ v, left_independent_input_proof (fun a => a) (x v) = τ v) :
+    {x : ∀ v, Fin n → X v} (h : ∀ v, labelCount (fun a => a) (x v) = τ v) :
     frequencyWeight (fun v a => wt v a + if v = o ∧ b v a then φ.g S * Real.log (Fintype.card M) else 0) τ =
       frequencyWeight wt τ + #(truePositions (b o) (x o)) * (φ.g S * Real.log (Fintype.card M)) := by
   rw [frequency_weight_eq_sum _ h, frequency_weight_eq_sum _ h]
@@ -89,10 +89,10 @@ private theorem val_ne_zero_of_ne [Nonempty M] (φ : WeightedValuationBounds V) 
   rw [φ.unit S h, Fintype.card_fun, Fintype.card_fin, Nat.cast_pow, Real.log_pow]; ring
 
 private theorem tagged_count_eq_of_type_eq {A B : Type} [Fintype A] [Fintype B] (f : A → B) (c : B → Bool)
-    {a a' : Fin n → A} (h : left_independent_input_proof (fun x => x) a = left_independent_input_proof (fun x => x) a') :
+    {a a' : Fin n → A} (h : labelCount (fun x => x) a = labelCount (fun x => x) a') :
     #(truePositions c fun i => f (a i)) = #(truePositions c fun i => f (a' i)) := by
   have := congrFun (count_eq_of_identity_count_eq (fun x => c (f x)) h) true
-  unfold left_independent_input_proof at this; unfold truePositions; convert this
+  unfold labelCount at this; unfold truePositions; convert this
 
 theorem tagged_tensor_ne_zero (h0 : T ≠ 0) : taggedTensor b o S m₀ T ≠ 0 := by
   obtain ⟨x, hx⟩ := Function.ne_iff.1 h0
@@ -109,15 +109,15 @@ theorem tagged_value_eq_shifted (φ : WeightedValuationBounds V) (h0 : T ≠ 0) 
     (φ.weighted_value_le h0 fun n τ hτ => ?_)
   · obtain ⟨z, hz⟩ := Function.ne_iff.1 hσ
     have hzt := counts_eq_of_slice_ne_zero hz
-    have hx : ∀ v, left_independent_input_proof (fun a => a) (fun i => (z v i).1) = left_independent_input_proof Prod.fst (z v) := fun _ => rfl
+    have hx : ∀ v, labelCount (fun a => a) (fun i => (z v i).1) = labelCount Prod.fst (z v) := fun _ => rfl
     rw [slice_eq_pow_of_counts_eq _ _ hzt, tensor_pow_tagged_eq] at hz
-    have hK : coordinateSubmodule (fun _ a => a) T n (fun v => left_independent_input_proof Prod.fst (z v)) ≠ 0 :=
+    have hK : coordinateSubmodule (fun _ a => a) T n (fun v => labelCount Prod.fst (z v)) ≠ 0 :=
       Function.ne_iff.2 ⟨_, by rw [slice_eq_pow_of_counts_eq _ _ hx]; exact left_ne_zero_of_mul hz⟩
     obtain ⟨enc, dec, hDecode⟩ := exists_finset_encoder_decoder m₀ n #(truePositions (b o) fun i => (z o i).1)
     have := φ.mono (int_restricts_of_masked_pullback (R := coordinateSubmodule (fun _ a => a) (taggedTensor b o S m₀ T) n σ)
-      (T := tensor2 (coordinateSubmodule (fun _ a => a) T n fun v => left_independent_input_proof Prod.fst (z v)) (diagonalIndicator (A := Fin _ → M) S))
+      (T := tensor2 (coordinateSubmodule (fun _ a => a) T n fun v => labelCount Prod.fst (z v)) (diagonalIndicator (A := Fin _ → M) S))
       (fun v a => (fun i => (a i).1, enc (truePositions (b v) fun i => (a i).1) fun i => (a i).2))
-      (fun v a => left_independent_input_proof (fun a => a) a = σ v ∧ ∀ i ∉ truePositions (b v) (fun i => (a i).1), (a i).2 = m₀)
+      (fun v a => labelCount (fun a => a) a = σ v ∧ ∀ i ∉ truePositions (b v) (fun i => (a i).1), (a i).2 = m₀)
       (fun y hy => ?hR) (fun y hy => ?hSizePos2)) hσ
     case hR =>
       simp only [tensor2]
@@ -133,7 +133,7 @@ theorem tagged_value_eq_shifted (φ : WeightedValuationBounds V) (h0 : T ≠ 0) 
       · rw [hm u, hm v]; exact (hc.1 _ _).2 (h.1 u hu v hWitness)
       · have := h u hu v hWitness; rw [hm u, hm v] at this; exact (hc.1 _ _).1 this
     case hSizePos2 =>
-      by_cases ht : ∀ v, left_independent_input_proof (fun a => a) (y v) = σ v
+      by_cases ht : ∀ v, labelCount (fun a => a) (y v) = σ v
       · rw [slice_eq_pow_of_counts_eq _ _ ht, tensor_pow_tagged_eq]
         by_cases hNotRight : scale2 n T (fun v i => (y v i).1) = 0
         · rw [hNotRight, zero_mul]
@@ -149,7 +149,7 @@ theorem tagged_value_eq_shifted (φ : WeightedValuationBounds V) (h0 : T ≠ 0) 
     obtain ⟨enc, dec, hDecode⟩ := exists_finset_encoder_decoder m₀ n #(truePositions (b o) (z o))
     refine Eq.trans_le ?eq (φ.masked_pullback_le_weighted_value
       (R := tensor2 (coordinateSubmodule (fun _ a => a) T n τ) (diagonalIndicator (A := Fin #(truePositions (b o) (z o)) → M) S))
-      (fun v a i => (a.1 i, dec (truePositions (b v) a.1) a.2 i)) (fun v a => left_independent_input_proof (fun a => a) a.1 = τ v)
+      (fun v a i => (a.1 i, dec (truePositions (b v) a.1) a.2 i)) (fun v a => labelCount (fun a => a) a.1 = τ v)
       (fun x hx => ?hR) (fun x hx => ?hSizePos2) (fun x hx => (frequency_weight_eq_sum wt hx).le)
       (tensor_ne_zero hτ (diagonal_ne_zero S)))
     case eq => rw [frequency_weight_shift_eq φ wt hzt, val_ne_zero_of_ne φ hτ]; ring

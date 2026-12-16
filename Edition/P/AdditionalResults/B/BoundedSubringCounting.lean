@@ -219,7 +219,7 @@ theorem pow_bound_le_counting_bound (R X n : ℕ) (hR : GrowthBounds.ContainsSpe
 
 end TorsionPoints2.P.SubringCounting
 
-theorem TorsionPoints2.P.left_independent_input_proof : TorsionPoints2.SmallPointGapAndCounting := by
+theorem TorsionPoints2.P.saturated_subring_and_lie_data_count_bound : TorsionPoints2.SaturatedSubringAndLieDataCountBound := by
   intro ι _ _ R X hR hι
   have hb := TorsionPoints2.P.SubringCounting.pow_bound_le_counting_bound R X (Fintype.card ι) hR hι
   have hm : (2 * X + 1) ^ (Fintype.card ι * Fintype.card ι * (Fintype.card ι * Fintype.card ι)) ≤

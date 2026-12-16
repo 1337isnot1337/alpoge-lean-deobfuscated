@@ -38,7 +38,7 @@ def sectionValues (P : A.points2 e) (j : Fin m) : Fin m → R := fun i => sectio
 theorem one2 {P : A.points2 e} {j : Fin m} (h : IsDefinedOn P (c.U j)) : sectionValues c P j j = 1 := by
   unfold sectionValues
   rw [c.self, section_value_eq_ev_of_mem _ h, map_one]
-theorem admissible_of_choice {P : A.points2 e} {i j : Fin m} (h : IsDefinedOn P (c.U i)) (h' : IsDefinedOn P (c.U j)) : ∃ a : R, a ≠ 0 ∧ sectionValues c P j = a • sectionValues c P i :=
+theorem exists_sectionValues_eq_smul {P : A.points2 e} {i j : Fin m} (h : IsDefinedOn P (c.U i)) (h' : IsDefinedOn P (c.U j)) : ∃ a : R, a ≠ 0 ∧ sectionValues c P j = a • sectionValues c P i :=
   ⟨sectionValues c P j i, left_ne_zero_of_mul_eq_one ((c.mul R e P i j j h h').symm.trans (one2 c h')), funext fun k => c.mul R e P i j k h h'⟩
 theorem mem_chart_of_coordinate_ne_zero {P : A.points2 e} {i j : Fin m} (h : IsDefinedOn P (c.U j)) (n : sectionValues c P j i ≠ 0) : IsDefinedOn P (c.U i) :=
   mono (toMul P).left ((c.inf i j).ge.trans inf_le_right) ((section_value_ne_zero_iff_basic_open (toMul P).left h (c.s j i)).1 n)
@@ -52,7 +52,7 @@ theorem chart_coordinates_galois_smul (s : absoluteGaloisGroup K) {P : Geometric
   funext fun i => section_value_spec_map P.exists_morphism_of_point_map (s.1 : Q →+* Q) h (c.s j i)
 theorem inj {P P' : A.points2 e} {i j : Fin m} (h : IsDefinedOn P (c.U i)) (h' : IsDefinedOn P' (c.U j)) {a : R} (q : sectionValues c P i = a • sectionValues c P' j) : P = P' := by
   have u := mem_chart_of_coordinate_ne_zero c h' (right_ne_zero_of_mul_eq_one ((congrFun q i).symm.trans (one2 c h)))
-  obtain ⟨b, -, r⟩ := admissible_of_choice c u h'
+  obtain ⟨b, -, r⟩ := exists_sectionValues_eq_smul c u h'
   rw [r, smul_smul] at q
   have t := congrFun q i
   rw [Pi.smul_apply, one2 c h, one2 c u, smul_eq_mul, mul_one] at t
@@ -79,11 +79,11 @@ theorem CanonicalHeights2.P.projective_chart_result_of_embedding (he : Canonical
   refine ⟨fun P z => one_ne_zero ((RepresentsEmbeddingCoordinates.one2 c (hNonzero40 P)).symm.trans (congrFun ((hEq63 P).symm.trans z) _)), fun P P' ⟨a, _, q⟩ => ?_, fun s P => ?_, fun P => ?_,
     fun S hS P n p h => ?_⟩
   · exact inj c (hNonzero40 P) (hNonzero40 P') ((hEq63 P).symm.trans (q.trans (congrArg (a • ·) (hEq63 P'))))
-  · obtain ⟨a, a0, q⟩ := admissible_of_choice c ((mem_galois_smul_iff s P _).2 (hNonzero40 P)) (hNonzero40 (s • P))
+  · obtain ⟨a, a0, q⟩ := exists_sectionValues_eq_smul c ((mem_galois_smul_iff s P _).2 (hNonzero40 P)) (hNonzero40 (s • P))
     exact ⟨a, a0, (hEq63 _).trans (q.trans (congrArg (a • ·) ((chart_coordinates_galois_smul c s (hNonzero40 P)).trans (congrArg (s.1 ∘ ·) (hEq63 P).symm))))⟩
   · have h := (mem_up_iff2 P _).1 (hNonzero40 (up A P))
     have e1 : y (up A P) = algebraMap K Q ∘ sectionValues c P (j (up A P)) := (hEq63 _).trans (coordinates_up_eq_algebra_map_comp c h)
-    have e2 := sup2 (sectionValues c P) (j (up A P)) fun i => (em (IsDefinedOn P (c.U i))).elim (fun u => .inr (admissible_of_choice c h u))
+    have e2 := sup2 (sectionValues c P) (j (up A P)) fun i => (em (IsDefinedOn P (c.U i))).elim (fun u => .inr (exists_sectionValues_eq_smul c h u))
       fun u => .inl (funext fun k => section_value_eq_zero_of_not_mem (Additive.toMul P).left u (c.s i k))
     rw [e1, he, ← e2]
     unfold ImportedEmbedding.logHeight3 sectionValues
@@ -93,7 +93,7 @@ theorem CanonicalHeights2.P.projective_chart_result_of_embedding (he : Canonical
     obtain ⟨O, l, hO⟩ := tripleForm c (j P) fun w => φ (p w)
     obtain ⟨a, haMem, haRel⟩ := hS O (nonempty_of_top_le_preimage P.exists_morphism_of_point_map ((hO Q (algebraMap K Q) P (hNonzero40 P)).1 z))
     have hMono : IsDefinedOn a (c.U (j P)) := mono (Additive.toMul a).left l haRel
-    obtain ⟨t, t0, q⟩ := admissible_of_choice c ((mem_up_iff2 a _).2 hMono) (hNonzero40 (up A a))
+    obtain ⟨t, t0, q⟩ := exists_sectionValues_eq_smul c ((mem_up_iff2 a _).2 hMono) (hNonzero40 (up A a))
     have e1 : y (up A a) = t • (algebraMap K Q ∘ sectionValues c a (j P)) := (hEq63 _).trans (q.trans (congrArg (t • ·) (coordinates_up_eq_algebra_map_comp c hMono)))
     have := h _ ⟨a, haMem, rfl⟩
     rw [e1] at this

@@ -67,7 +67,7 @@ theorem approximation_density_holds (w : boundedFiberWitnesses) (base15 : integr
   obtain ⟨i, hi⟩ := hKappaBound α ha hGraphRelation
   obtain ⟨x, ε₀, -, e2, -, hEstimate, -⟩ := r M c a m β _ E ⟨d, cd, hb⟩ u
   obtain rfl : ε₀ = ε := Matrix.map_injective (e.w.V.subtype_injective.comp (iota_injective2 e.toLoc)) (left_cancel_of_onChart u (show netParams e ε₀ * E = netParams e ε * E by
-    simpa only [Matrix.mul_assoc, ratMatrix_mul_inv_of_isogeny hb, Matrix.mul_one] using congrArg (fun x : hFLe3 e => x * criterion_of_coordinate_denominators β⁻¹) (hEstimate.trans hUSpec.symm)))
+    simpa only [Matrix.mul_assoc, ratMatrix_mul_inv_of_isogeny hb, Matrix.mul_one] using congrArg (fun x : EnvironmentMatrix e => x * criterion_of_coordinate_denominators β⁻¹) (hEstimate.trans hUSpec.symm)))
   obtain ⟨x', ε', rfl, f2, -, hEstimatePrime, -⟩ := r M c a' (f1 m') β' hAPrime E' ⟨d', hDPrime, hb'⟩ (translate_translate_basepoint_eq hTauSpec hCancelBeta ▸ u')
   have b := bounded_mul4 (diagEntryForm (base15.1 _ m₀.1)) (map_ringHom2 (diagEntryForm I.fr.1.1) z)
   obtain ⟨g, g2, hConjRelation⟩ := conj (exists_rat_point_near w _).2.1 (diagScale_bounded (abs_weight_dot_le_one2 e.toTaggedSlotIndex) hν) (bounded_mul4 (diagEntryForm e2) (nonsing_inv b)).1 fun i j => by

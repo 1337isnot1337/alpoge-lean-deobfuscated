@@ -34,9 +34,9 @@ theorem CanonicalHeights2.P.embed2 (projective_chart_result_of_embedding : Canon
     obtain ⟨a', e⟩ := s.un.exists_model_with_given_periods.jet_block_map_eq_top _ (AddMonoidHom.isOfFinAddOrder (DistribMulAction.toAddEquiv _ (is_galois_of_algebraic_alg_closed s.le γ)).toAddMonoidHom o)
     obtain ⟨a, rfl⟩ := s.un.exists_model_with_given_periods.jet_block_map_eq_top a o
     have e' : is_galois_of_algebraic_alg_closed s.le γ • s.π a = s.π a' := e.symm
-    show Orthogonal2 (x (F ψ (is_galois_of_algebraic_alg_closed s.le γ • s.π a))) (γ.toRingEquiv ∘ x (F ψ (s.π a)))
+    show NonzeroScalarProportional (x (F ψ (is_galois_of_algebraic_alg_closed s.le γ • s.π a))) (γ.toRingEquiv ∘ x (F ψ (s.π a)))
     rw [e', hAdNeg, hAdNeg]
     exact chain_of_normal γ.toRingEquiv (d _) (preserves_pairing_of_additivity K A m c s ψ h γ a a' e') (d _)) (up A P)
-  change Orthogonal2 (x (F ψ (is_galois_of_algebraic_alg_closed s.le γ • up A P))) _ at this
+  change NonzeroScalarProportional (x (F ψ (is_galois_of_algebraic_alg_closed s.le γ • up A P))) _ at this
   rw [smul_up_eq_self] at this
   exact this

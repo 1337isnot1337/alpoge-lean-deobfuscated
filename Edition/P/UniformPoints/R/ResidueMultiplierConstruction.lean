@@ -97,14 +97,14 @@ theorem height_conductor_bound_mul_pow {E : σ → Derivation k L L} {U : Valuat
 def AdmissibleSubspaceSequence (φ : O →+* S) (π : L) (E : σ → Derivation k L L) (μ : ValuationSubring L → ℕ) (m : ℕ) (b : S) : Prop := ∃ g, AdaptedHeightBound E μ m (fun _ => 1) g ∧ LevelFunction φ (π ^ m * g) b
 def ResidueMultiplierCriterion : Prop := ∀ (L S σ ι τ : Type) [Field L] [Field S] [Algebra Qbar L] [Algebra Qbar S] [Fintype σ] [DecidableEq σ] [Fintype ι] [Fintype τ] (O : ValuationSubring L) (φ : O →+* S)
   (i : σ) (u : σ → L) E (w : {j // j ≠ i} → S) (t : ι → S) (z : τ → S) (s : ℕ) (G : Submodule Qbar L) (η : L) (q y : S), Function.Surjective φ → IsLocalHom φ →
-  (∀ c : Qbar, LevelFunction φ (algebraMap Qbar L c) (algebraMap Qbar S c)) → hFLe3 (k := Qbar) u E → IsValuationAdaptedBasis Qbar O u i → Uniform2 O (u i) → (∀ j, LevelFunction φ (u j.1) (w j)) →
+  (∀ c : Qbar, LevelFunction φ (algebraMap Qbar L c) (algebraMap Qbar S c)) → TranscendenceBasisWithDualDerivations (k := Qbar) u E → IsValuationAdaptedBasis Qbar O u i → Uniform2 O (u i) → (∀ j, LevelFunction φ (u j.1) (w j)) →
   IsTranscendenceBasis Qbar (Sum.elim t z) → 0 < s → G.FG → (∀ g ∈ G, g ∈ O) → q ≠ 0 → y ≠ 0 → LevelFunction φ (u i * η) y →
   (∀ x ∈ span Qbar (insert 1 (range t)) ^ (card ι * (2 * s)) * span Qbar (insert 1 (range z)) ^ ((card τ + 2) * s), ∃ g ∈ G, LevelFunction φ g (q * x)) →
     ∃ h ≠ 0, ∀ p ∈ insert 1 (range z), ∃ m, LevelFunction φ (u i * m) (h * p) ∧ ∀ U, RelativeDerivation Qbar U → ∀ a, ∀ β ≠ (0 : L), (∀ g ∈ G, HasLogJacobianValuationBound E U (s * a) g (U.valuation β ^ s)) →
       HasLogJacobianValuationBound E U ((s + 1) * a + 1) η (U.valuation β ^ (s + 1)) → HasLogJacobianValuationBound E U (a + 1) m (U.valuation β)
 
 theorem exists_controlled_residue_multiplier (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (rel : UniformBounds2.BoundedSeminormKernelGenerators) (control_assignment_properties_proof : UniformBounds2.ControlAssignmentProperties) (residue_multiplier_criterion : ResidueMultiplierCriterion) [Algebra Qbar k] [Fintype τ] [DecidableEq τ] {u : σ → L} {i : σ} {E : σ → Derivation k L L} (ε : {j // j ≠ i} ≃ τ) {v : τ → S}
-    (hSurj21 : Function.Surjective φ) (lo : IsLocalHom φ) (cs : ∀ c : k, LevelFunction φ (algebraMap k L c) (algebraMap k S c)) (f : hFLe3 u E) (un : Uniform2 O (u i)) (hWitness : ∀ j, LevelFunction φ (u j.1) (v (ε j)))
+    (hSurj21 : Function.Surjective φ) (lo : IsLocalHom φ) (cs : ∀ c : k, LevelFunction φ (algebraMap k L c) (algebraMap k S c)) (f : TranscendenceBasisWithDualDerivations u E) (un : Uniform2 O (u i)) (hWitness : ∀ j, LevelFunction φ (u j.1) (v (ε j)))
     (bv : IsTranscendenceBasis k v) {μ : ValuationSubring L → ℕ} {z : τ → S} {g c : S} {a w m : ℕ} (m0 : 0 < m) (hFg4 : FinitelyGeneratedExtension Qbar k) (hMuZero4 : μ O = 0) (μ1 : ∀ U ≠ O, 0 < μ U)
     (hTransBasis16 : IsTranscendenceBasis k z) (hgNe18 : g ≠ 0) (c0 : c ≠ 0) (hw : ∀ j ≤ 1, ∃ c' ≠ 0, AdmissibleSubspaceSequence φ (u i) E μ (w + j) c')
     (hc : ∀ J, ∀ p ∈ span k (insert 1 (range z)) ^ J, AdmissibleSubspaceSequence φ (u i) E μ (a + m * J) (c * (g ^ J * p))) :

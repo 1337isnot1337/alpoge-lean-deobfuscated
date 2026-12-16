@@ -14,16 +14,16 @@ attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlg
 variable {g r : ℕ}
 variable {M k : ℕ} {μ : ReducedFourVertexData r ℚ} {f : CoordinateFamily (g + r) → ℂ} {c : ℝ} {𝒯 : Finset (Finset (LayeredIndex g M))}
 
-theorem proportional_symm4 {κ : Type} {x y : κ → ℂ} (h : Orthogonal2 x y) : Orthogonal2 y x :=
+theorem proportional_symm4 {κ : Type} {x y : κ → ℂ} (h : NonzeroScalarProportional x y) : NonzeroScalarProportional y x :=
   let ⟨s, a, b⟩ := h; ⟨s⁻¹, inv_ne_zero a, by rw [b, inv_smul_smul₀ a]⟩
-theorem proportional_trans4 {κ : Type} {x y z : κ → ℂ} (h : Orthogonal2 x y) (h' : Orthogonal2 y z) : Orthogonal2 x z :=
+theorem proportional_trans4 {κ : Type} {x y z : κ → ℂ} (h : NonzeroScalarProportional x y) (h' : NonzeroScalarProportional y z) : NonzeroScalarProportional x z :=
   let ⟨s, a, b⟩ := h; let ⟨t, c, d⟩ := h'; ⟨t * s, mul_ne_zero c a, by rw [d, b, mul_smul]⟩
 theorem FiniteCoords.arithmetic_action_inv_cancel (H : FiniteCoords) {γ : SubFamily (g + r)} {T : CoordinateFamily (g + r)} (a : FixesLowVectors γ) (t : T ∈ siegelBlockMatrices g r) :
     act2 γ.1 (act2 γ⁻¹.1 T) = T ∧ act2 γ⁻¹.1 (act2 γ.1 T) = T :=
   ⟨by rw [← H.action_mul_apply3 (FixesLowVectors.inv2 a) a t, mul_inv_cancel, hMulBound6.arithmeticAction_one_apply H.routing_lower_bound],
     by rw [← H.action_mul_apply3 a (FixesLowVectors.inv2 a) t, inv_mul_cancel, hMulBound6.arithmeticAction_one_apply H.routing_lower_bound]⟩
 def projectiveStabilizer (H : FiniteCoords) {κ : Type} (θ : CoordinateFamily (g + r) → κ → ℂ) : Subgroup (SubFamily (g + r)) where
-  carrier := {γ | FixesLowVectors γ ∧ ∀ T ∈ siegelBlockMatrices g r, Orthogonal2 (θ T) (θ (act2 γ.1 T))}
+  carrier := {γ | FixesLowVectors γ ∧ ∀ T ∈ siegelBlockMatrices g r, NonzeroScalarProportional (θ T) (θ (act2 γ.1 T))}
   one_mem' := ⟨FixesLowVectors.one2, fun T _ => by rw [hMulBound6.arithmeticAction_one_apply H.routing_lower_bound]; exact proportional_refl _⟩
   mul_mem' := fun a b => ⟨FixesLowVectors.mul a.1 b.1, fun T t => by
     rw [H.action_mul_apply3 b.1 a.1 t]; exact proportional_trans4 (b.2 T t) (a.2 _ (H.arithmetic_action_mem b.1 t))⟩

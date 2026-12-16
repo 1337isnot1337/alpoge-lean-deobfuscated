@@ -26,7 +26,7 @@ lemma zero_constraint_realizable (en : P → Bool → V) (T : S → Prop) (v : S
     HasLocalFactorNetwork (card S) en (fun _ => 0)
       fun x : V → Λ → 𝓦.W => indicator2 (∀ s, T s → x (v s) (l s) = 0) :=
   ((HasLocalFactorNetwork.abelianProd (N := fun _ => 1) (n := fun _ _ => 0) (en := en) fun s =>
-    HasLocalFactorNetwork.compare_of_coordinate_dependence (v s) (representable_indicator_imp_eq_zero (𝓦 := 𝓦) (T s) (l s))).mono (by simp) fun _ => by simp).congr
+    HasLocalFactorNetwork.of_vertex (v s) (representable_indicator_imp_eq_zero (𝓦 := 𝓦) (T s) (l s))).mono (by simp) fun _ => by simp).congr
     fun x => (prod_boolIndicator fun s => T s → x (v s) (l s) = 0).symm
 
 lemma stepwise_shift_realizable [AddCommGroup H] (g : G → H) {pos : ℕ → E → H} {mv : ℕ → E → Option G}

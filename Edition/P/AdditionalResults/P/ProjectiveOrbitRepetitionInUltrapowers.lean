@@ -59,7 +59,7 @@ theorem SubmoduleModel.lift (h : SubmoduleModel K g y) (hδ : δ ≠ 0) {g' : V'
   rw [← smul_smul, show _ • _ = _ • _ from h2, inv_pow, smul_inv_smul₀ (pow_ne_zero _ (e0 b))]
 end
 
-theorem eval_smul2 {M δ : ℕ} {k : Type} [Field k] {F : Fin (M + 1) → hFLe3 M k} (hF : ∀ j, (F j).IsHomogeneous δ) (c : k)
+theorem eval_smul2 {M δ : ℕ} {k : Type} [Field k] {F : Fin (M + 1) → FinSuccPolynomial M k} (hF : ∀ j, (F j).IsHomogeneous δ) (c : k)
     (y : Fin (M + 1) → k) : map_mem2 F (c • y) = c ^ δ • map_mem2 F y := funext fun j => aeval_mul_of_is_homogeneous17 (hF j) c y
 
 variable {σ : InfiniteDepthScaling} {ι ι' : Type}

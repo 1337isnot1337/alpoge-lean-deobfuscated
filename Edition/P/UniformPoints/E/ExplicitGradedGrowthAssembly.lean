@@ -20,7 +20,7 @@ theorem composite_growth_le_e_hundred_sq {s a c : ℕ} (ha : a ≤ E (100 ^ 1) s
   have c' : Control 7 300 s c := (Control.map_mem2 hc (.add (s0 _) m)).mono
   have d : Control 7 300 s ((s * (2 * s + 1)) ^ s * (a * (2 * s + 1))) := (Control.mul (b.mono (j' := 101)) m).mono
   exact Control.mono (j := 302) (.add b.mono (.add c' d))
-theorem copyIndex (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (hJacobianBound2 : UniformBounds2.localJacobianBoundProperties) (bounded_common_section_denominator : UniformPoints2.W.sectionsInBoundedSpan) (left_independent_input_proof : UniformPoints2.W.SmallPointGapAndCounting) : UniformPoints2.W.boundedSectionSpan := by
+theorem copyIndex (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (hJacobianBound2 : UniformBounds2.localJacobianBoundProperties) (bounded_common_section_denominator : UniformPoints2.W.sectionsInBoundedSpan) (left_independent_input_proof : UniformPoints2.W.UniformQuotientDenominatorBound) : UniformPoints2.W.boundedSectionSpan := by
   obtain ⟨a, hACompute, ha⟩ := left_independent_input_proof
   obtain ⟨c', cc, hc⟩ := bounded_common_section_denominator
   refine ⟨_, fun s => composite_growth_le_e_hundred_sq (hACompute s) (cc _), fun s => ?_⟩

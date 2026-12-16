@@ -148,7 +148,7 @@ theorem direction_eq_zero_of_deriv_proportional (hIndexJ : ∀ τ : CoordinateFa
   simp [symmetricMatrixOfCoords]
 
 omit [NeZero M] in
-theorem theta_related_of_mem_level {γ : SubFamily g} (h : γ ∈ diagonal_equalizer_stable g M) : ∀ τ ∈ siegelProof g, Orthogonal2 (bound_of_combined_polynomial_families M τ) (bound_of_combined_polynomial_families M (act2 γ.1 τ)) := by
+theorem theta_related_of_mem_level {γ : SubFamily g} (h : γ ∈ diagonal_equalizer_stable g M) : ∀ τ ∈ siegelProof g, NonzeroScalarProportional (bound_of_combined_polynomial_families M τ) (bound_of_combined_polynomial_families M (act2 γ.1 τ)) := by
   have hS := symplectic_action_well_defined2 g
   have hM := siegel_action_properties2 g
   induction h using Subgroup.closure_induction with

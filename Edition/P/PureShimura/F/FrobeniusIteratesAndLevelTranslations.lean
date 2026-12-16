@@ -23,7 +23,7 @@ theorem iterated_product_intertwine {n : ℕ} {R R' A : Type} [CommRing R] [Comm
     have u' : ∀ g : SquareMatrix n R', (g.map φ').map x' = (g.map x').map σ := fun g => Matrix.ext fun i j => RingHom.congr_fun h' _
     rw [iterate_shifted_ack_le, iterate_shifted_ack_le, Matrix.map_mul, Matrix.map_mul, u, u', mul_assoc, c, ← mul_assoc, ← Matrix.map_mul, ih, Matrix.map_mul, mul_assoc, pow_succ']
     rfl
-variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {L N d k : ℕ} {α β : SquareMatrix D.n ℚ} {y y' : Vec2 D.n ℝ} {E E' : hFLe3 e}
+variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {L N d k : ℕ} {α β : SquareMatrix D.n ℚ} {y y' : Vec2 D.n ℝ} {E E' : EnvironmentMatrix e}
   {κ κ' : SquareMatrix D.n (HasBoundedProjectiveCoords p)}
 theorem height_pow_of_coprime_integral (h : IsBoundedIsogeny D D (d * p ^ k) α) (c : d.Coprime p) (u : ∀ q, densityProperty q 1 (auxWidth p α)) (u' : ∀ q, densityProperty q 1 (auxWidth p α⁻¹)) : IsBoundedIsogeny D D (p ^ k) α := by
   have t : ∀ α : SquareMatrix D.n ℚ, (∃ A, Transfer4.queryKey A = ((d * p ^ k : ℕ) : ℚ) • α) → (∀ q, densityProperty q 1 (auxWidth p α)) → ∃ A, Transfer4.queryKey A = ((p ^ k : ℕ) : ℚ) • α :=

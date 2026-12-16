@@ -11,7 +11,7 @@ noncomputable section
 namespace PureShimura2.hasTranslationInvariantSize
 open Matrix Finset Datum2 PureShimura2.L Complex
 open normProduct (Frame GaussianRayAgreement Over IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
-open LatticeModel (Environment IsLiftedFrobeniusMatrix hFLe3)
+open LatticeModel (Environment IsLiftedFrobeniusMatrix EnvironmentMatrix)
 
 variable {D : Datum2} {C : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] (e : Environment D C p) {R : Type} [CommRing R] {M M' M'' d : ℕ} {y : Vec2 D.n ℝ}
 abbrev hcLe2 (x : R →+* e.w.V) : R →+* ℂ := e.w.V.subtype.comp x
@@ -25,7 +25,7 @@ structure IsCompatibleIntertwiner (a : GaussianRayAgreement e.w C e.s M) (b : Ga
   fr : ∀ ξ G G', e.ι.comp ξ = x → IsLiftedFrobeniusMatrix e a e.frobeniusOnValuationRing ξ G → IsLiftedFrobeniusMatrix e b e.frobeniusOnValuationRing (ξ.comp η) G' →
     G'.map (hcLe2 e e.ι) * k = k.map (sigmaHom e) * G.map (hcLe2 e e.ι)
 variable {e} {a : GaussianRayAgreement e.w C e.s M} {b : GaussianRayAgreement e.w C e.s M'} {c : GaussianRayAgreement e.w C e.s M''} {x : a.R →+* e.w.V} {η : b.R →+* a.R}
-  {k k' : SquareMatrix e.s.N ℂ} {E E' : hFLe3 e} {α : SquareMatrix D.n ℚ}
+  {k k' : SquareMatrix e.s.N ℂ} {E E' : EnvironmentMatrix e} {α : SquareMatrix D.n ℚ}
 theorem IsIntegralFiltrationUnit.mul (h : IsIntegralFiltrationUnit e k) (h' : IsIntegralFiltrationUnit e k') : IsIntegralFiltrationUnit e (k * k') :=
   let ⟨u, i, l⟩ := h.2.2; let ⟨u', i', l'⟩ := h'.2.2
   ⟨h.1.mul h'.1, h.2.1.mul h'.2.1, u' * u, i'.mul i, by rw [mul_assoc, ← mul_assoc u, l, one_mul, l']⟩

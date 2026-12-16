@@ -69,7 +69,7 @@ theorem UniformizerTwistedBound.smul (a : UniformizerTwistedBound O D ν m g γ)
   exact (a π u).smul l
 omit [CharZero k] in
 theorem UniformizerTwistedBound.mul_left_of_mem {γ : O.ValueGroup} (a : UniformizerTwistedBound O D ν m g γ) (l : h ∈ O) (e : g' = h * g) : UniformizerTwistedBound O D ν m g' γ := a.smul (mul_le_of_le_one_left' ((O.valuation_le_one_iff h).2 l)) e
-variable (f : hFLe3 z D)
+variable (f : TranscendenceBasisWithDualDerivations z D)
 include f
 theorem twisted_bound_iff_of_zero_weight (hJacobianBound : localJacobianBoundProperties) (d : RelativeDerivation k O) {u : σ → K} {i : σ} (v : IsValuationAdaptedBasis k O u i) (w : Uniform2 O (u i)) (e : μ O = 0) :
     UniformizerTwistedBound O D (m - m ⌈/⌉ μ O) m g 1 ↔ O.valuation (g * u i ^ m) ≤ O.valuation (map_log_jacobian_det D u ^ m) := by

@@ -261,7 +261,7 @@ private theorem exists_opposite_paired_window_lift (hU : Uniform2 (pair2 E₁ E�
     · simp [a, h]
   simp [← NNReal.coe_mul, hz]
 
-private theorem norm_from_zero_paired_window_lift_sq (growthLabelVertex : Orthogonal2 p η l) (hU : Uniform2 (pair2 E₁ E₂)) :
+private theorem norm_from_zero_paired_window_lift_sq (growthLabelVertex : WindowBounds p η l) (hU : Uniform2 (pair2 E₁ E₂)) :
     norm2 (pairWindowDigitSum D η l j E₁ E₂) ^ 2 = 2 * (j * logWindowWidth η) := by
   obtain ⟨h₁, h₂, h₁₂⟩ := nondegenerate_pair_iff.1 hU
   have hp3 : 3 ≤ p := le_trans (by norm_num) growthLabelVertex.hSevenLeP4
@@ -274,7 +274,7 @@ private theorem norm_from_zero_paired_window_lift_sq (growthLabelVertex : Orthog
       j * logWindowWidth η := by
     intro E hE
     rw [← inner_self, (weighted_digit_sum_add_smul_gram hAdmissible39 hAdmissible39 1 hE).2.2, Finset.sum_const, Finset.card_range,
-      nsmul_eq_mul, WeightedSupportData.measure_eq_log_measure D hp3, ← (Orthogonal2.integral_window_indicator growthLabelVertex).1]
+      nsmul_eq_mul, WeightedSupportData.measure_eq_log_measure D hp3, ← (WindowBounds.integral_window_indicator growthLabelVertex).1]
     congr 1
     refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun μ => ?_)
     rcases window_indicator_eq_zero_or_one η l μ with h | h <;> simp [h]
@@ -365,7 +365,7 @@ variable {j : ℕ} {E₁ E₂ : SampleDomain → ZMod (p ^ (j + 1))} (hE : Unifo
 include hE
 
 open EqvLemmas in
-theorem fibre_interp_controlled_approx_and_polar (h : Orthogonal2 p η l) {ϱ : ℝ≥0} {γ} (hγ : isAdmissibleWeight p γ) {q y : DigitFamily W (j + 1)} (hq : Eqv q)
+theorem fibre_interp_controlled_approx_and_polar (h : WindowBounds p η l) {ϱ : ℝ≥0} {γ} (hγ : isAdmissibleWeight p γ) {q y : DigitFamily W (j + 1)} (hq : Eqv q)
     (hy : Eqv y) (hNondegBound : ∀ L, Uniform2 L → ControlledApprox (prefixPartitionSum W (j + 1) L) (q L) (degree4 D η l j ϱ γ L))
     (ny : ∀ L, Uniform2 L → ControlledApprox (prefixPartitionSum W (j + 1) L) (y L) (degree4 D η l j ϱ 0 L))
         (C : Finset (OnePoint (ZMod p))) (s) :

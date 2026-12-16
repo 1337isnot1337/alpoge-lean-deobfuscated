@@ -248,7 +248,7 @@ theorem mem_closure_of_eventually_matches_growth {G : DigitFamily W j} {g : Line
     x ∈ eventualGramLiftClosure G g :=
   subset_closure ⟨_, h⟩
 
-variable [W.IsDense] {D : WeightedSupportData W} {η l : ℝ} (h : Orthogonal2 p η l) {G : DigitFamily W j} (hG : Good D η l j G)
+variable [W.IsDense] {D : WeightedSupportData W} {η l : ℝ} (h : WindowBounds p η l) {G : DigitFamily W j} (hG : Good D η l j G)
   {g g' : LinearGroup p j} {s s' : Finset ℕ} {ϱ : ℝ≥0} {x y : W.M.F}
 
 include h hG

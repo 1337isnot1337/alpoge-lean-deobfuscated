@@ -20,10 +20,10 @@ theorem map_formEval [CommRing A] [CommRing B] (φ : A →+* B) (c : (Fin (M + 1
     φ (hFixedPair c x) = hFixedPair (fun μ => φ (c μ)) fun l => φ (x l) := by
   simp only [hFixedPair, map_sum, map_mul, apply_ite φ, map_prod, map_pow, map_zero]
 theorem aeval_supplement_eq_formEval [Field A] [CommRing B] [Algebra A B] (c : (Fin (M + 1) → Fin (e + 1)) → A) (x : Fin (M + 1) → B) :
-    aeval x (C.left_supplement_of_base c) = hFixedPair (fun μ => algebraMap A B (c μ)) x := by
-  simp only [C.left_supplement_of_base, hFixedPair, SupplementaryConditions.combinedGeneratorSystem, map_sum, map_smul, Algebra.smul_def, apply_ite (aeval x), map_prod, map_pow, map_zero, aeval_X,
+    aeval x (C.polynomialFromCoefficients c) = hFixedPair (fun μ => algebraMap A B (c μ)) x := by
+  simp only [C.polynomialFromCoefficients, hFixedPair, SupplementaryConditions.combinedGeneratorSystem, map_sum, map_smul, Algebra.smul_def, apply_ite (aeval x), map_prod, map_pow, map_zero, aeval_X,
     map_mul, AlgHom.commutes]
-theorem supplement_isHomogeneous [Field A] (c : (Fin (M + 1) → Fin (e + 1)) → A) : (C.left_supplement_of_base c).IsHomogeneous e :=
+theorem supplement_isHomogeneous [Field A] (c : (Fin (M + 1) → Fin (e + 1)) → A) : (C.polynomialFromCoefficients c).IsHomogeneous e :=
   (homogeneousSubmodule _ A e).sum_mem fun μ _ => (homogeneousSubmodule _ A e).smul_mem _ (SupplementaryConditions.monomial_isHomogeneous μ)
 theorem valuation_formEval_le2 [Field A] (O : ValuationSubring A) {c : (Fin (M + 1) → Fin (e + 1)) → A} (h : ∀ μ, c μ ∈ O) (x : Fin (M + 1) → A) :
     O.valuation (hFixedPair c x) ≤ maxValuation2 O x ^ e := O.valuation.map_sum_le fun μ _ => by

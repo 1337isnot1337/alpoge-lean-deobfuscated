@@ -53,7 +53,7 @@ theorem consequence_of_common_and_shared (s : Condition T P P' H) (e : P * P' = 
     rw [negProj]; push_cast; ((try simp only [mul_add, add_mul, mul_sub, sub_mul, smul_mul_assoc, mul_smul_comm, mul_assoc, mul_one, one_mul, mul_neg, neg_mul, mul_zero, zero_mul, pow_succ, pow_zero]); module)
   · convert a d (by simpa using d1.trans k) using 1
     rw [posProj]; push_cast; ((try simp only [mul_add, add_mul, mul_sub, sub_mul, smul_mul_assoc, mul_smul_comm, mul_assoc, mul_one, one_mul, mul_neg, neg_mul, mul_zero, zero_mul, pow_succ, pow_zero]); module)
-theorem left_supplement_of_base {F : Matrix ι d ℂ} {L : Matrix d ι ℂ} (h : (L * F).det ≠ 0) (p : negProj H = F * ((L * F)⁻¹ * L)) (s : Condition T P P' H) (e : P * P' = 1) :
+theorem exists_basis_change_traced_height {F : Matrix ι d ℂ} {L : Matrix d ι ℂ} (h : (L * F).det ≠ 0) (p : negProj H = F * ((L * F)⁻¹ * L)) (s : Condition T P P' H) (e : P * P' = 1) :
     ∃ U : Matrix d d ℂ, U.det ≠ 0 ∧ IsSeparatelyHolomorphic genericFiberMap.toSubring (F * U) ∧ ∀ T' : ℝ, T ≤ T' → 2 ≤ T' → Fintype.card ι ≤ T' →
       matrixTracedHeight T' 4 (intToComplex P' * (F * U)) := by
   obtain ⟨d, d0, k⟩ := consequence_of_common_and_shared s e
@@ -181,8 +181,8 @@ theorem reduction_chain (k : ModelDimensionFormula) (gatherAt : Siegel2.AdaptedP
   obtain ⟨m, V, R, z, sc⟩ := sc D l r τ B n1 s1 k1_2 h
   have g2 := fun y hy => quotient_mul_inclusion3 (conjugateTauMatrix (τ y)) (τ y) ▸ det_sub_conj_ne_zero (signMatrix h hy)
   obtain ⟨P', δ', k', s1', s2'⟩ := (sc Z _ le_rfl).2 x hx hZSpec
-  obtain ⟨U', hUPrimeDetNeZero, hUPrimeSupplement, hUPrimeSpec⟩ := left_supplement_of_base (gram_det_ne_zero_and_projection_eq hB hx.1).1 ((upperProj_eq D x).symm.trans (gram_det_ne_zero_and_projection_eq hB hx.1).2) s1' P'.mul_inv
-  obtain ⟨W', hWPrimeDetNeZero, hWPrimeSupplement, hWPrimeSpec⟩ := left_supplement_of_base (g2 x hx) (complex_structure_eq_period_projection (signMatrix h hx)) s2' (Siegel2.hErrorNonneg2.T.inv_mul2 δ')
+  obtain ⟨U', hUPrimeDetNeZero, hUPrimeSupplement, hUPrimeSpec⟩ := exists_basis_change_traced_height (gram_det_ne_zero_and_projection_eq hB hx.1).1 ((upperProj_eq D x).symm.trans (gram_det_ne_zero_and_projection_eq hB hx.1).2) s1' P'.mul_inv
+  obtain ⟨W', hWPrimeDetNeZero, hWPrimeSupplement, hWPrimeSpec⟩ := exists_basis_change_traced_height (g2 x hx) (complex_structure_eq_period_projection (signMatrix h hx)) s2' (Siegel2.hErrorNonneg2.T.inv_mul2 δ')
   have c0 : ∀ y ∈ IsTrivialOn D (realSquareMatrix l), ∀ {u w : ℂ}, u ≠ 0 → w ≠ 0 → 𝒥 y * w ^ b / u ^ p ≠ 0 := fun y hy u w u0 w0 => by
     simp [(P.2 y hy).1, u0, w0]
   refine ⟨(𝒥 x * W'.det ^ b / U'.det ^ p)⁻¹, inv_ne_zero (c0 x hx hUPrimeDetNeZero hWPrimeDetNeZero), fun T₀ y f s T₁ l1 => ?_⟩
@@ -197,8 +197,8 @@ theorem reduction_chain (k : ModelDimensionFormula) (gatherAt : Siegel2.AdaptedP
     ((Nat.pow_le_pow_left (by omega) c).trans l1)))
   obtain ⟨⟨t, t2, hEstimate13⟩, sc⟩ := sc T₀ T₁ (by exact_mod_cast (Nat.pow_le_pow_right (by omega) e2).trans l1)
   obtain ⟨P₁, δ, k₁, s1, s2⟩ := sc y hy s
-  obtain ⟨U, u0, u1, hUSpec⟩ := left_supplement_of_base (gram_det_ne_zero_and_projection_eq hB hy.1).1 ((upperProj_eq D y).symm.trans (gram_det_ne_zero_and_projection_eq hB hy.1).2) s1 P₁.mul_inv
-  obtain ⟨W, w0, hWidthBound, hRest⟩ := left_supplement_of_base (g2 y hy) (complex_structure_eq_period_projection (signMatrix h hy)) s2 (Siegel2.hErrorNonneg2.T.inv_mul2 δ)
+  obtain ⟨U, u0, u1, hUSpec⟩ := exists_basis_change_traced_height (gram_det_ne_zero_and_projection_eq hB hy.1).1 ((upperProj_eq D y).symm.trans (gram_det_ne_zero_and_projection_eq hB hy.1).2) s1 P₁.mul_inv
+  obtain ⟨W, w0, hWidthBound, hRest⟩ := exists_basis_change_traced_height (g2 y hy) (complex_structure_eq_period_projection (signMatrix h hy)) s2 (Siegel2.hErrorNonneg2.T.inv_mul2 δ)
   have d1 := hCastKLeT (Fintype.card (Fin D.n)) (by simp; omega)
   have d2 := hCastKLeT (Fintype.card (SymplecticIndex g)) (by simp; omega)
   have d3 := hCastKLeT (complexDimension2 D.L D.y₀) ((Nat.div_le_self _ _).trans ((rank_le_width _).trans (by omega)))

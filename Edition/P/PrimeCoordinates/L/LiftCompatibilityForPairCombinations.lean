@@ -27,7 +27,7 @@ theorem LinearCombinations.linearCombination_fin_two {R : Type} [CommRing R] (a 
   simp [ratio_scalar_descends, Fin.sum_univ_two]
 namespace GrowthActionCompatibility
 open NatPrimes LinearCombinations
-variable [W.IsDense] {O : GrowthActionCompatibility D η l G} (h : Orthogonal2 p η l) (hG : Good D η l j G)
+variable [W.IsDense] {O : GrowthActionCompatibility D η l G} (h : WindowBounds p η l) (hG : Good D η l j G)
   {ϱ secondWeight : ℝ≥0} {γ γ' : ℝ → ℝ≥0} {q q' : LevelFunction W (j + 1)}
 include h hG
 private theorem Lift.box_add_survives_and_graph_eq (hq : O.Lift ϱ γ q) (hq' : O.Lift secondWeight γ' q') (g : LinearGroup p j) :

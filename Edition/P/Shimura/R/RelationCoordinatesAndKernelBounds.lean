@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3.RelationInput
 open PureShimura2 MixedDatum
-open Siegel2 (Orthogonal2 CoordinateFamily)
+open Siegel2 (NonzeroScalarProportional CoordinateFamily)
 open Siegel2.F (GaloisRelated formsOver coordForm)
 open MixedShimura2.Special2 (ComplexSubfield mem_roots_map_of_eval_eq_zero ht logRootDiscriminant2 isInertConjugate LaurentPoly specializationData4 smallAdmissibleCorrespondence hasSmallSubSpecial DiagonalTorsion HasBoundedDuplicationModel seq2 ratios_eq_of_proportional proportional_of_coordinate_ratios_eq ratios_eq_of_galois_translate ht_nonneg ht_eq mem_sup_adjoin_range numberField_sup_adjoin_range)
 open Module (finrank)
@@ -66,7 +66,7 @@ theorem CoordinateFieldData.mem_hom_iff_intertwines (m : x ∈ B.X r) {k : Compl
   refine ⟨h1, Sum.rec h (Sum.rec h2 (Sum.rec (fun i => mem_field_of_fixed_by_aut a.G k fun σ s => (congrFun (dropUnit C F.M0 F.hCubeMul (s _ (le F.hDetNe22))
     (s _ (le F.hZetaMem11)) m.2 m.2 (funext fun j => (s _ (h2 j)).symm)) i).symm) fun i => mem_field_of_fixed_by_aut a.G k fun σ s =>
       (congrFun (F.hCompat7 (fun t u => s t (le u)) ⟨m, m, ?_⟩) i).symm))⟩
-  have p : ∀ {κ : Type} {v : κ → ℂ}, v ≠ 0 → (∀ i, mem_roots_map_of_eval_eq_zero v i ∈ k) → Orthogonal2 (fun i => σ (v i)) v := fun n u =>
+  have p : ∀ {κ : Type} {v : κ → ℂ}, v ≠ 0 → (∀ i, mem_roots_map_of_eval_eq_zero v i ∈ k) → NonzeroScalarProportional (fun i => σ (v i)) v := fun n u =>
     proportional_of_coordinate_ratios_eq (fun z => n (funext fun i => by simpa using congrFun z i)) (funext fun i => (s _ (u i)).symm.trans (map_div₀ σ _ _))
   exact proportional_galois_product σ (p n1 h1) (p neg_one_zpow_mul_self3 h2)
 omit a
@@ -162,8 +162,8 @@ theorem relation_bound_of_scheme_inputs (a : OptimalSubvarietyInputs) (b : LieAn
   obtain ⟨T, AuxiliaryBounds, nm, hn⟩ := hn p.1 pm.1
   obtain ⟨x, rfl, ex⟩ : ∃ x : B.P r, x.1 = T ∧ x.2 = p.2 := ⟨(T, p.2), rfl, rfl⟩
   have hXMem : x ∈ B.X r := ⟨AuxiliaryBounds.1, ex ▸ pm.2⟩
-  have hRefl : ∀ {κ : Type} (v : κ → ℂ), Orthogonal2 v v := fun v => ⟨1, one_ne_zero, (one_smul _ _).symm⟩
-  have hStateRel : Orthogonal2 (stateAt 𝒟.θ ((S.C B.D).θ M) p) (stateAt 𝒟.θ ((S.C B.D).θ M) x) :=
+  have hRefl : ∀ {κ : Type} (v : κ → ℂ), NonzeroScalarProportional v v := fun v => ⟨1, one_ne_zero, (one_smul _ _).symm⟩
+  have hStateRel : NonzeroScalarProportional (stateAt 𝒟.θ ((S.C B.D).θ M) p) (stateAt 𝒟.θ ((S.C B.D).θ M) x) :=
     proportional_product2 ((𝒟.sep _ pm.1 _ AuxiliaryBounds.1).2 (MixedShimura2.mem_orbit_hull _ AuxiliaryBounds)) (ex ▸ hRefl _)
   obtain ⟨periodWitness, hPeriodSpec⟩ := (((hDyadicTheta2 (RingEquiv.refl ℂ) rfl).2 p x ⟨pm, hXMem, hStateRel⟩).2 E fun _ _ => rfl).2 V hV
   obtain ⟨d1, k, _, hk, hDeltaLe23⟩ := MixedShimura2.Special2.finrank_adjoin_ratios_le A E K hEInK dl (ratios_eq_of_proportional hStateRel)
@@ -270,7 +270,7 @@ theorem relation_bound_of_scheme_inputs (a : OptimalSubvarietyInputs) (b : LieAn
     simp only [ht, Fintype.sum_sum_type, add_div, Sum.elim_inl, Sum.elim_inr]] at hBoundK
   simp only [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, ← Finset.mul_sum, ← mul_add (𝒮.card : ℝ)] at e1
   have hOneLeFinrank : (1 : ℝ) ≤ finrank ℚ k := Nat.one_le_cast.2 hFinrankPos
-  have hHeightEst := discriminant_estimates_le_bound (Z := (finrank ℚ k : ℝ) ^ (2 * c + 2)) (W := W) hYBound z0 (ht_nonneg ω) hDiscrNonneg (Nat.cast_nonneg n) hOneLeFinrank hLogNNonneg lL α0 hYNonneg
+  have hHeightEst := le_mul_of_coupled_linear_bounds (Z := (finrank ℚ k : ℝ) ^ (2 * c + 2)) (W := W) hYBound z0 (ht_nonneg ω) hDiscrNonneg (Nat.cast_nonneg n) hOneLeFinrank hLogNNonneg lL α0 hYNonneg
     (Nat.cast_le.2 cS) (pow_le_pow_right₀ hOneLeFinrank le_add_self) (by
       rw [hY, mul_left_comm, ← pow_succ']
       exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hOneLeFinrank (by omega)) hWNonneg) hP (sj.trans_eq (by rw [hβ])) e1 (hβ ▸ e2) hZEq (hβ ▸ hBoundK)

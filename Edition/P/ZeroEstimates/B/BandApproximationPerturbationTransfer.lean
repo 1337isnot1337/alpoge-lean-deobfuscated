@@ -42,7 +42,7 @@ def raise_order_of_vanishing {c c₁ : ℕ} {transfer16 : ProfilePerturbationDat
 
 end PerturbationTransfer
 
-theorem shearMatrix (hH : BandApproximantExists L) : ProfilePerturbationBound L := by
+theorem profile_perturbation_bound_of_band_approximant (hH : BandApproximantExists L) : ProfilePerturbationBound L := by
   classical
   obtain ⟨c₁, hc₁⟩ := exists_integerShiftWitness hH
   refine ⟨max c₁ 1000, ?_⟩

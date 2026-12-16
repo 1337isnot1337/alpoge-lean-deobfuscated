@@ -151,7 +151,7 @@ variable {N : ℕ}
 
 theorem basisVec_apply (j : ℕ) (i : Fin N) : basisVec2 N j i = if (i : ℕ) = j then 1 else 0 := rfl
 
-theorem shearMatrix (A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ)) (s : ℕ) (hs : s < N) (w : Fin N → ℂ)
+theorem exists_linear_equiv_symm_basis_eq (A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ)) (s : ℕ) (hs : s < N) (w : Fin N → ℂ)
     (hw0 : A w ⟨s, hs⟩ ≠ 0) (hw1 : ∀ i : Fin N, (i : ℕ) < s → A w i = 0) :
     ∃ A' : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ), A'.symm (basisVec2 N s) = w ∧
       (∀ j : ℕ, j < s → A'.symm (basisVec2 N j) = A.symm (basisVec2 N j)) ∧
@@ -224,7 +224,7 @@ noncomputable section
 open Filter Topology ModularFiniteness.F
 
 theorem finish (hEventual5 : eventuallyNearOrigin) (hFiniteCover : pigeonholeLargeSubfamily) {N ℓ s : ℕ} {T : ℕ → ℝ} (hT : Tendsto T PointCountHypotheses atTop)
-    {S : SetSequence N ℓ} {π : Orthogonal2 ℓ} {A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ)} {P : Fin s → π.W N → ℂ}
+    {S : SetSequence N ℓ} {π : PointFamilyParameters ℓ} {A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ)} {P : Fin s → π.W N → ℂ}
     {Φ : π.W N → ℂ} (hB : ContainsSpecialLinear2 T S) (hBase2 : Base T S) (hProj11 : IsAdmissibleEquationSystem T S s π A P)
     (hΦ : AnalyticAt ℂ Φ 0) (hD : CoordinateConstraint A s Φ) (hz : On2 S (fun m x => Φ (π.arg m x) = 0))
     (hs : s < N) (w : Fin N → ℂ) (hw0 : A w ⟨s, hs⟩ ≠ 0)
@@ -271,7 +271,7 @@ theorem finish (hEventual5 : eventuallyNearOrigin) (hFiniteCover : pigeonholeLar
     · have e : Nat.find hex - 1 + 1 = Nat.find hex := by omega
       simp only [e]; exact Nat.find_spec hex
   obtain ⟨i, S', hsub, hSubsetBound2, hCoverPiece⟩ := hFiniteCover (X N ℓ) T hT S (Fin d) F hB hcov
-  obtain ⟨A', hAPrime4, hAPrimeAux2, hAPrimeSpec2⟩ := shearMatrix A s hs w hw0 hw1
+  obtain ⟨A', hAPrime4, hAPrimeAux2, hAPrimeSpec2⟩ := exists_linear_equiv_symm_basis_eq A s hs w hw0 hw1
   have hIterateOnSubset : On2 S' (fun m x => (dirDeriv v0)^[(i : ℕ)] Φ (π.arg m x) = 0 ∧
       (dirDeriv v0)^[(i : ℕ) + 1] Φ (π.arg m x) ≠ 0) :=
     Filter.Eventually.of_forall fun m x hx => (Finset.mem_filter.mp (hCoverPiece m hx)).2
@@ -361,7 +361,7 @@ theorem mono_smul {ι : Type} [Fintype ι] (u : ℂ) (v : ι → ℂ) (α : ι �
   rw [mono_eq_prod_pow, mono_eq_prod_pow, indexWeight_eq_sum3, ← Finset.prod_pow_eq_pow_sum, ← Finset.prod_mul_distrib]
   simp [mul_pow]
 
-theorem mono_nu_eq {ℓ : ℕ} (π : Orthogonal2 ℓ) (m : ℕ) (E : Fin ℓ → ℂ) (β : Fin π.p →₀ ℕ) :
+theorem mono_nu_eq {ℓ : ℕ} (π : PointFamilyParameters ℓ) (m : ℕ) (E : Fin ℓ → ℂ) (β : Fin π.p →₀ ℕ) :
     mono (π.nu2 m E) β = mono (π.c m) β * hIdem4 (∑ i, ((ackermannBound2 π.κ β i : ℚ) : ℂ) * E i) := by
   have h1 : π.nu2 m E = fun j => π.c m j * hIdem4 (∑ i, ((π.κ j i : ℚ) : ℂ) * E i) := rfl
   rw [h1, mono_mul]
@@ -396,7 +396,7 @@ theorem eventually_nonempty_of_large {α : Type} {T : ℕ → ℝ} (hT : Tendsto
   exact Finset.card_pos.mp this
 
 theorem false_of_nonzero_at_origin (hEventual5 : eventuallyNearOrigin) {N ℓ : ℕ} {T : ℕ → ℝ} (hT : Tendsto T PointCountHypotheses atTop) {S : SetSequence N ℓ}
-    {π : Orthogonal2 ℓ} (hB : ContainsSpecialLinear2 T S) (hBase2 : Base T S) (hA : IsAdmissibleExtension T π S) {Φ : π.W N → ℂ}
+    {π : PointFamilyParameters ℓ} (hB : ContainsSpecialLinear2 T S) (hBase2 : Base T S) (hA : IsAdmissibleExtension T π S) {Φ : π.W N → ℂ}
     (hΦ : ContinuousAt Φ 0) (h0 : Φ 0 ≠ 0) (hz : On2 S (fun m x => Φ (π.arg m x) = 0)) : False := by
   have hEventually29 : ∀ᶠ y in 𝓝 (0 : π.W N), Φ y ≠ 0 := hΦ.eventually_ne h0
   have hEventual4 := hEventual5 N ℓ T hT S π _ hBase2 hA hEventually29
@@ -413,7 +413,7 @@ theorem tendsto_append_zero {a b : ℕ} (f : ℕ → Fin a → ℂ) (g : ℕ →
   · simp only [Fin.append_left, Pi.zero_apply]; exact tendsto_pi_nhds.mp hf i
   · simp only [Fin.append_right, Pi.zero_apply]; exact tendsto_pi_nhds.mp hg i
 
-def extendLam {ℓ : ℕ} (π : Orthogonal2 ℓ) (k : ℕ) (μ : ℕ → Fin k → ℂ) (hμ : Tendsto μ PointCountHypotheses (𝓝 0)) : Orthogonal2 ℓ where
+def extendLam {ℓ : ℕ} (π : PointFamilyParameters ℓ) (k : ℕ) (μ : ℕ → Fin k → ℂ) (hμ : Tendsto μ PointCountHypotheses (𝓝 0)) : PointFamilyParameters ℓ where
   r := π.r + k
   p := π.p
   lam := fun m => Fin.append (π.lam m) (μ m)
@@ -422,14 +422,14 @@ def extendLam {ℓ : ℕ} (π : Orthogonal2 ℓ) (k : ℕ) (μ : ℕ → Fin k �
   neZero3 := π.neZero3
   tendsto2 := tendsto_append_zero _ _ π.tendsto2 hμ
 
-theorem extendLam_nu {ℓ : ℕ} (π : Orthogonal2 ℓ) (k : ℕ) (μ : ℕ → Fin k → ℂ) (hμ : Tendsto μ PointCountHypotheses (𝓝 0)) :
+theorem extendLam_nu {ℓ : ℕ} (π : PointFamilyParameters ℓ) (k : ℕ) (μ : ℕ → Fin k → ℂ) (hμ : Tendsto μ PointCountHypotheses (𝓝 0)) :
     (extendLam π k μ hμ).nu2 = π.nu2 := rfl
 
-theorem admissible_extendLam {N ℓ : ℕ} {T : ℕ → ℝ} {S : SetSequence N ℓ} {π : Orthogonal2 ℓ} (k : ℕ) (μ : ℕ → Fin k → ℂ)
+theorem admissible_extendLam {N ℓ : ℕ} {T : ℕ → ℝ} {S : SetSequence N ℓ} {π : PointFamilyParameters ℓ} (k : ℕ) (μ : ℕ → Fin k → ℂ)
     (hμ : Tendsto μ PointCountHypotheses (𝓝 0)) (h : IsAdmissibleExtension T π S) : IsAdmissibleExtension T (extendLam π k μ hμ) S := h
 
-def extendPhases {ℓ : ℕ} (π : Orthogonal2 ℓ) (k : ℕ) (c' : ℕ → Fin k → ℂ) (κ' : Fin k → Fin ℓ → ℚ)
-    (hc : ∀ m i, c' m i ≠ 0) : Orthogonal2 ℓ where
+def extendPhases {ℓ : ℕ} (π : PointFamilyParameters ℓ) (k : ℕ) (c' : ℕ → Fin k → ℂ) (κ' : Fin k → Fin ℓ → ℚ)
+    (hc : ∀ m i, c' m i ≠ 0) : PointFamilyParameters ℓ where
   r := π.r
   p := π.p + k
   lam := π.lam
@@ -442,16 +442,16 @@ def extendPhases {ℓ : ℕ} (π : Orthogonal2 ℓ) (k : ℕ) (c' : ℕ → Fin 
     · simp only [Fin.append_right]; exact hc m i
   tendsto2 := π.tendsto2
 
-theorem extendPhases_nu {ℓ : ℕ} (π : Orthogonal2 ℓ) (k : ℕ) (c' : ℕ → Fin k → ℂ) (κ' : Fin k → Fin ℓ → ℚ)
+theorem extendPhases_nu {ℓ : ℕ} (π : PointFamilyParameters ℓ) (k : ℕ) (c' : ℕ → Fin k → ℂ) (κ' : Fin k → Fin ℓ → ℚ)
     (hc : ∀ m i, c' m i ≠ 0) (m : ℕ) (E : Fin ℓ → ℂ) :
     (extendPhases π k c' κ' hc).nu2 m E =
       Fin.append (π.nu2 m E) (fun i => c' m i * hIdem4 (∑ l, ((κ' i l : ℚ) : ℂ) * E l)) := by
   funext j
   refine Fin.addCases (fun i => ?_) (fun i => ?_) j
-  · simp [Orthogonal2.nu2, extendPhases, Fin.append_left]
-  · simp [Orthogonal2.nu2, extendPhases, Fin.append_right]
+  · simp [PointFamilyParameters.nu2, extendPhases, Fin.append_left]
+  · simp [PointFamilyParameters.nu2, extendPhases, Fin.append_right]
 
-theorem admissible_extendPhases {N ℓ : ℕ} {T : ℕ → ℝ} {S : SetSequence N ℓ} {π : Orthogonal2 ℓ} (k : ℕ) (c' : ℕ → Fin k → ℂ)
+theorem admissible_extendPhases {N ℓ : ℕ} {T : ℕ → ℝ} {S : SetSequence N ℓ} {π : PointFamilyParameters ℓ} (k : ℕ) (c' : ℕ → Fin k → ℂ)
     (κ' : Fin k → Fin ℓ → ℚ) (hc : ∀ m i, c' m i ≠ 0) (h : IsAdmissibleExtension T π S)
     (hn : ∀ C : ℝ, On2 S (fun m x => ∀ i,
       ‖c' m i * hIdem4 (∑ l, ((κ' i l : ℚ) : ℂ) * x.2 l)‖ ≤ T m ^ (-C))) :
@@ -589,7 +589,7 @@ theorem dominatesAlong_zero_of_ne {p : ℕ} {u : ℕ → Fin p → ℝ} {T : ℕ
   have h3 : u m supportIndex ≤ (b supportIndex : ℝ) * u m supportIndex := by nlinarith [hm supportIndex]
   linarith [hm supportIndex]
 
-theorem nu_ne_zero {ℓ : ℕ} (ρ : Orthogonal2 ℓ) (m : ℕ) (E : Fin ℓ → ℂ) (j : Fin ρ.p) : ρ.nu2 m E j ≠ 0 :=
+theorem nu_ne_zero {ℓ : ℕ} (ρ : PointFamilyParameters ℓ) (m : ℕ) (E : Fin ℓ → ℂ) (j : Fin ρ.p) : ρ.nu2 m E j ≠ 0 :=
   mul_ne_zero (ρ.neZero3 m j) (expTwoPiI_ne_zero _)
 
 end
@@ -602,27 +602,27 @@ noncomputable section
 
 open Filter Topology ModularFiniteness.F
 
-theorem norm_rescale_nu {ℓ : ℕ} (π : Orthogonal2 ℓ) (b : ℕ → Fin π.p → ℂ) (hb : ∀ m j, b m j ≠ 0)
+theorem norm_rescale_nu {ℓ : ℕ} (π : PointFamilyParameters ℓ) (b : ℕ → Fin π.p → ℂ) (hb : ∀ m j, b m j ≠ 0)
     (hTendstoZero4 : Tendsto (fun m => Fin.append (π.lam m) (b m)) PointCountHypotheses (𝓝 0)) (m : ℕ) (E : Fin ℓ → ℂ)
     (j : Fin π.p) : ‖(π.rescaleCoeffs b hb hTendstoZero4).nu2 m E j‖ = ‖π.nu2 m E j‖ / ‖b m j‖ := by
-  simp only [Orthogonal2.nu2, Orthogonal2.rescaleCoeffs, norm_mul, norm_div]; ring
+  simp only [PointFamilyParameters.nu2, PointFamilyParameters.rescaleCoeffs, norm_mul, norm_div]; ring
 
-theorem rescale_lam_mul_nu {ℓ : ℕ} (π : Orthogonal2 ℓ) (b : ℕ → Fin π.p → ℂ) (hb : ∀ m j, b m j ≠ 0)
+theorem rescale_lam_mul_nu {ℓ : ℕ} (π : PointFamilyParameters ℓ) (b : ℕ → Fin π.p → ℂ) (hb : ∀ m j, b m j ≠ 0)
     (hTendstoZero4 : Tendsto (fun m => Fin.append (π.lam m) (b m)) PointCountHypotheses (𝓝 0)) (m : ℕ) (E : Fin ℓ → ℂ)
     (j : Fin π.p) :
     (π.rescaleCoeffs b hb hTendstoZero4).lam m (Fin.natAdd π.r j) * (π.rescaleCoeffs b hb hTendstoZero4).nu2 m E j = π.nu2 m E j := by
-  simp only [Orthogonal2.nu2, Orthogonal2.rescaleCoeffs, Fin.append_right]
+  simp only [PointFamilyParameters.nu2, PointFamilyParameters.rescaleCoeffs, Fin.append_right]
   field_simp [hb m j]
 
-theorem rescale_lam_castAdd {ℓ : ℕ} (π : Orthogonal2 ℓ) (b : ℕ → Fin π.p → ℂ) (hb : ∀ m j, b m j ≠ 0)
+theorem rescale_lam_castAdd {ℓ : ℕ} (π : PointFamilyParameters ℓ) (b : ℕ → Fin π.p → ℂ) (hb : ∀ m j, b m j ≠ 0)
     (hTendstoZero4 : Tendsto (fun m => Fin.append (π.lam m) (b m)) PointCountHypotheses (𝓝 0)) (m : ℕ) (i : Fin π.r) :
     (π.rescaleCoeffs b hb hTendstoZero4).lam m (Fin.castAdd π.p i) = π.lam m i := by
-  simp only [Orthogonal2.rescaleCoeffs, Fin.append_left]
+  simp only [PointFamilyParameters.rescaleCoeffs, Fin.append_left]
 
 theorem exists_seq_log_independent (binaryField : BinaryField) (hLambdaSelection : rescaleCoeffsAdmissible) {N ℓ s : ℕ} {T : ℕ → ℝ}
-    (hT : Tendsto T PointCountHypotheses atTop) {S : SetSequence N ℓ} {π : Orthogonal2 ℓ} {A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ)}
+    (hT : Tendsto T PointCountHypotheses atTop) {S : SetSequence N ℓ} {π : PointFamilyParameters ℓ} {A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ)}
     {Φ : π.W N → ℂ} (hB : ContainsSpecialLinear2 T S) (hA : IsAdmissibleExtension T π S) (hΦ : AnalyticAt ℂ Φ 0) (hD : CoordinateConstraint A s Φ) :
-    ∃ (ρ : Orthogonal2 ℓ) (evalFun : ρ.W N → ℂ) (x0 : ℕ → X N ℓ), AnalyticallyDetermines ρ π ∧ IsAdmissibleExtension T ρ S ∧
+    ∃ (ρ : PointFamilyParameters ℓ) (evalFun : ρ.W N → ℂ) (x0 : ℕ → X N ℓ), AnalyticallyDetermines ρ π ∧ IsAdmissibleExtension T ρ S ∧
       AnalyticAt ℂ evalFun 0 ∧ CoordinateConstraint A s evalFun ∧ (∀ m y, evalFun (ρ.arg m y) = Φ (π.arg m y)) ∧
       (∀ᶠ m in PointCountHypotheses, x0 m ∈ S m) ∧
       ∀ γ : Fin ρ.p → ℤ, γ ≠ 0 →
@@ -690,7 +690,7 @@ theorem exists_seq_log_independent (binaryField : BinaryField) (hLambdaSelection
     filter_upwards [this] with w hw
     exact hw
   · intro m y
-    simp only [Orthogonal2.arg]
+    simp only [PointFamilyParameters.arg]
     congr 1
     refine Prod.ext (funext fun i => rescale_lam_castAdd π b hb hTendstoZero4 m i) (Prod.ext (funext fun j => ?_) rfl)
     exact rescale_lam_mul_nu π b hb hTendstoZero4 m y.2 j
@@ -711,7 +711,7 @@ noncomputable section
 open Filter Topology ModularFiniteness.F
 
 theorem exists_local_monomial_unit_expansion (hEventual5 : eventuallyNearOrigin) (hInductionStep2 : monomialRelationReduction) {N ℓ s : ℕ} {T : ℕ → ℝ} (hT : Tendsto T PointCountHypotheses atTop)
-    {S : SetSequence N ℓ} {ρ : Orthogonal2 ℓ} {A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ)} {evalFun : ρ.W N → ℂ}
+    {S : SetSequence N ℓ} {ρ : PointFamilyParameters ℓ} {A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ)} {evalFun : ρ.W N → ℂ}
     (hBase2 : Base T S) (hA : IsAdmissibleExtension T ρ S) (hΦ : AnalyticAt ℂ evalFun 0) (hD : CoordinateConstraint A s evalFun)
     (x0 : ℕ → X N ℓ) (hx0 : ∀ᶠ m in PointCountHypotheses, x0 m ∈ S m)
     (hγ : ∀ γ : Fin ρ.p → ℤ, γ ≠ 0 →
@@ -856,7 +856,7 @@ theorem sum_sub_rat_mul {ℓ : ℕ} (vecA vecB : Fin ℓ → ℚ) (E : Fin ℓ �
   refine Finset.sum_congr rfl fun l _ => ?_
   simp only [Pi.sub_apply, Rat.cast_sub]; ring
 
-theorem ratio_mono_nu_eq {ℓ : ℕ} (ρ : Orthogonal2 ℓ) (m : ℕ) (E : Fin ℓ → ℂ) (β exponentB : Fin ρ.p →₀ ℕ) (a a0 : ℂ)
+theorem ratio_mono_nu_eq {ℓ : ℕ} (ρ : PointFamilyParameters ℓ) (m : ℕ) (E : Fin ℓ → ℂ) (β exponentB : Fin ρ.p →₀ ℕ) (a a0 : ℂ)
     (ha0 : a0 ≠ 0) :
     (a / a0) * (mono (ρ.c m) β / mono (ρ.c m) exponentB) *
         hIdem4 (∑ l, (((ackermannBound2 ρ.κ β - ackermannBound2 ρ.κ exponentB) l : ℚ) : ℂ) * E l) =
@@ -866,7 +866,7 @@ theorem ratio_mono_nu_eq {ℓ : ℕ} (ρ : Orthogonal2 ℓ) (m : ℕ) (E : Fin �
   have h2 := expTwoPiI_ne_zero (∑ i, ((ackermannBound2 ρ.κ exponentB i : ℚ) : ℂ) * E i)
   field_simp
 
-theorem comparable_of_distinct_weights {N ℓ : ℕ} {T : ℕ → ℝ} {S : SetSequence N ℓ} (ρ : Orthogonal2 ℓ) (α α0 : ℕ → ℂ)
+theorem comparable_of_distinct_weights {N ℓ : ℕ} {T : ℕ → ℝ} {S : SetSequence N ℓ} (ρ : PointFamilyParameters ℓ) (α α0 : ℕ → ℂ)
     (β exponentB : Fin ρ.p →₀ ℕ) (hk : ackermannBound2 ρ.κ β ≠ ackermannBound2 ρ.κ exponentB) (hα : ∀ᶠ m in PointCountHypotheses, α m ≠ 0)
     (hα0 : ∀ᶠ m in PointCountHypotheses, α0 m ≠ 0)
     (h1 : On2 S (fun m x => ‖α m‖ * ‖mono (ρ.nu2 m x.2) β‖ ≤ ‖α0 m‖ * ‖mono (ρ.nu2 m x.2) exponentB‖))
@@ -924,7 +924,7 @@ noncomputable section
 open Filter Topology ModularFiniteness.F
 
 theorem tower_step_of_line_expansion (hEventual5 : eventuallyNearOrigin) (hFiniteCover : pigeonholeLargeSubfamily) {N ℓ s : ℕ} {T : ℕ → ℝ} (hT : Tendsto T PointCountHypotheses atTop)
-    {S : SetSequence N ℓ} {π : Orthogonal2 ℓ} {A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ)} {P : Fin s → π.W N → ℂ}
+    {S : SetSequence N ℓ} {π : PointFamilyParameters ℓ} {A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ)} {P : Fin s → π.W N → ℂ}
     {Φ : π.W N → ℂ} (hB : ContainsSpecialLinear2 T S) (hBase2 : Base T S) (hProj11 : IsAdmissibleEquationSystem T S s π A P)
     (hΦ : AnalyticAt ℂ Φ 0) (hD : CoordinateConstraint A s Φ) (hz : On2 S (fun m x => Φ (π.arg m x) = 0))
     {Y : Type} (hFirstFamily : Finset ((Fin (N - s) →₀ ℕ) × Y)) (st : (Fin (N - s) →₀ ℕ) × Y → ℂ)
@@ -1064,10 +1064,10 @@ noncomputable section
 open Filter Topology ModularFiniteness.F
 
 theorem exists_refinement_with_extra_equation (hEventual5 : eventuallyNearOrigin) (hFiniteCover : pigeonholeLargeSubfamily) (hTowerExtension : towerTransfer) {N ℓ s : ℕ} {T : ℕ → ℝ}
-    (hT : Tendsto T PointCountHypotheses atTop) {S : SetSequence N ℓ} {π : Orthogonal2 ℓ} {A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ)}
+    (hT : Tendsto T PointCountHypotheses atTop) {S : SetSequence N ℓ} {π : PointFamilyParameters ℓ} {A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ)}
     {P : Fin s → π.W N → ℂ} {Φ : π.W N → ℂ} (hB : ContainsSpecialLinear2 T S) (hBase2 : Base T S)
     (hProj11 : IsAdmissibleEquationSystem T S s π A P) (hz : On2 S (fun m x => Φ (π.arg m x) = 0))
-    {ρ : Orthogonal2 ℓ} (hCoeffMem2 : AnalyticallyDetermines ρ π) (hA : IsAdmissibleExtension T ρ S) {r' : ℕ} {lp : ℕ → Fin r' → ℂ}
+    {ρ : PointFamilyParameters ℓ} (hCoeffMem2 : AnalyticallyDetermines ρ π) (hA : IsAdmissibleExtension T ρ S) {r' : ℕ} {lp : ℕ → Fin r' → ℂ}
     (hTendsto21 : Tendsto lp PointCountHypotheses (𝓝 0)) {Af : Finset ((Fin (N - s) →₀ ℕ) × (Fin ρ.p →₀ ℕ))}
     {a : (Fin (N - s) →₀ ℕ) × (Fin ρ.p →₀ ℕ) → (Fin ρ.r → ℂ) × (Fin r' → ℂ) → ℂ}
     {U : (Fin (N - s) →₀ ℕ) × (Fin ρ.p →₀ ℕ) →

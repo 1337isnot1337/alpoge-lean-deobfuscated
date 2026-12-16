@@ -153,7 +153,7 @@ theorem exists_det_ne_zero_of_model (hBasicLaws : FormLaws) (fl : GoodModelLaws)
   have h2 := hY _ (by rw [← mm.2.1, h1, map_zero])
   exact (map_eq_zero (algebraMap k E)).1 (congrFun (congrFun h2 q.1) q.2)
 
-theorem discriminant_estimates_le_bound {σ : ℕ} (h : s + N + d ≤ σ) (hd : 0 < d) : N + N * ((s + 1) * d) + N.factorial * ((s + 1) * d) ^ N ≤ σ + σ * (σ * σ) + σ.factorial * (σ * σ) ^ σ := by
+theorem sum_factorial_pow_le_of_sum_le {σ : ℕ} (h : s + N + d ≤ σ) (hd : 0 < d) : N + N * ((s + 1) * d) + N.factorial * ((s + 1) * d) ^ N ≤ σ + σ * (σ * σ) + σ.factorial * (σ * σ) ^ σ := by
   have a : (s + 1) * d ≤ σ * σ := Nat.mul_le_mul (by omega) (by omega)
   have b : N ≤ σ := by omega
   exact add_le_add (add_le_add b (Nat.mul_le_mul b a)) (Nat.mul_le_mul (Nat.factorial_le b)

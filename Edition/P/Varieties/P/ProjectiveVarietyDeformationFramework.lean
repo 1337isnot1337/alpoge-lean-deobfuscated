@@ -36,7 +36,7 @@ def dirDerivAt (G : J → ComplexPolynomial N) (x w : E N) (j : J) : ℂ := ∑ 
 section
 variable {M : Type} [TopologicalSpace M]
 
-def Orthogonal2 (G : J → ComplexPolynomial N) (ε : M → SquareMatrix N) (c : ComplexChart n M) (p : E n → E N) (x : M) : Prop := x ∈ c.source ∧
+def IsRegularProjectiveLiftAt (G : J → ComplexPolynomial N) (ε : M → SquareMatrix N) (c : ComplexChart n M) (p : E n → E N) (x : M) : Prop := x ∈ c.source ∧
   ∀ᶠ y in 𝓝 (c x), IsConeImmersionAt p y ∧ p y ∈ vanishingLocus2 G ∧ projectorMatrix (p y) = ε (c.symm y) ∧
     ∀ w, dirDerivAt G (p y) w = 0 ↔ ∃ (a : ℂ) (u : E n), w = a • p y + fderiv ℂ p y u
 
@@ -47,19 +47,19 @@ def isProjectiveEmbedding (G : J → ComplexPolynomial N) (ε : M → SquareMatr
 
 variable [ChartedSpace (E n) M]
 
-def Loc (G ξ : J → ComplexPolynomial N) (ε : M → SquareMatrix N) (c : ComplexChart n M) (p Y : E n → E N) (x : M) : Prop := IsHolomorphicChart c ∧ Orthogonal2 G ε c p x ∧
+def Loc (G ξ : J → ComplexPolynomial N) (ε : M → SquareMatrix N) (c : ComplexChart n M) (p Y : E n → E N) (x : M) : Prop := IsHolomorphicChart c ∧ IsRegularProjectiveLiftAt G ε c p x ∧
   AnalyticAt ℂ Y (c x) ∧ ∀ᶠ y in 𝓝 (c x), ∀ j, dirDerivAt G (p y) (Y y) j + eval (p y) (ξ j) = 0
 
 def IsDeformationClass (d : ℕ) (G ξ : J → ComplexPolynomial N) (ε : M → SquareMatrix N) (μ : M → E n →L[ℝ] E n) : Prop := (∀ j, (ξ j).IsHomogeneous d) ∧
-  (∀ (c : ComplexChart n M) p x, IsHolomorphicChart c → Orthogonal2 G ε c p x → ∃ Y, Loc G ξ ε c p Y x) ∧
+  (∀ (c : ComplexChart n M) p x, IsHolomorphicChart c → IsRegularProjectiveLiftAt G ε c p x → ∃ Y, Loc G ξ ε c p Y x) ∧
     ∀ (c : ComplexChart n M) p Y x, Loc G ξ ε c p Y x → IsLocalRepresentative μ c (-tangentProjection2 p Y) x
 end
 
 structure IsProjectiveEmbedding (d : ℕ) (G : J → ComplexPolynomial N) (Z : KahlerManifold n) (ε : Z.M → SquareMatrix N) : Prop where
   form : ∀ j, (G j).IsHomogeneous d
   lines : isProjectiveEmbedding G ε
-  holomorphic : ∀ c : ComplexChart n Z.M, IsHolomorphicChart c ↔ ∀ x ∈ c.source, ∃ p, Orthogonal2 G ε c p x
-  metric : ∀ (c : ComplexChart n Z.M) p x, IsHolomorphicChart c → Orthogonal2 G ε c p x → chartMetric Z.g c =ᶠ[𝓝 (c x)] pullbackMetricMatrix p
+  holomorphic : ∀ c : ComplexChart n Z.M, IsHolomorphicChart c ↔ ∀ x ∈ c.source, ∃ p, IsRegularProjectiveLiftAt G ε c p x
+  metric : ∀ (c : ComplexChart n Z.M) p x, IsHolomorphicChart c → IsRegularProjectiveLiftAt G ε c p x → chartMetric Z.g c =ᶠ[𝓝 (c x)] pullbackMetricMatrix p
 
 structure IsAnalyticConeParam (G : E k → J → ComplexPolynomial N) (Ω : Set (E N)) (D : Set (E n)) (O : Set (E k)) (l : E N) (L : E N →L[ℂ] E n)
     (P : E n × E k → E N) : Prop where
@@ -85,8 +85,8 @@ def pullbackMetricFacts : Prop := ∀ (n N : ℕ) (p Y : E n → E N) (y : E n),
       (Y' (τ y) = s y • Y y + a • p y → tangentProjection2 p' Y' (τ y) = fderiv ℝ τ y (tangentProjection2 p Y y))
 
 def liftChartCompatibility : Prop := ∀ (n N d : ℕ) (J M : Type) [TopologicalSpace M] (G : J → ComplexPolynomial N) (ε : M → SquareMatrix N) (c c' : ComplexChart n M)
-  (p p' : E n → E N) (x : M), (Orthogonal2 G ε c p x → isProjectiveLiftAt ε c p x ∧ ∀ᶠ y in 𝓝 (c x), Orthogonal2 G ε c p (c.symm y)) ∧
-    (isProjectiveLiftAt ε c p x → isProjectiveLiftAt ε c' p' x → ((∀ j, (G j).IsHomogeneous d) → Orthogonal2 G ε c' p' x → Orthogonal2 G ε c p x) ∧
+  (p p' : E n → E N) (x : M), (IsRegularProjectiveLiftAt G ε c p x → isProjectiveLiftAt ε c p x ∧ ∀ᶠ y in 𝓝 (c x), IsRegularProjectiveLiftAt G ε c p (c.symm y)) ∧
+    (isProjectiveLiftAt ε c p x → isProjectiveLiftAt ε c' p' x → ((∀ j, (G j).IsHomogeneous d) → IsRegularProjectiveLiftAt G ε c' p' x → IsRegularProjectiveLiftAt G ε c p x) ∧
       AnalyticAt ℂ (c' ∘ c.symm) (c x) ∧ ∃ s : E n → ℂ, AnalyticAt ℂ s (c x) ∧
         ∀ᶠ y in 𝓝 (c x), s y ≠ 0 ∧ p' (c' (c.symm y)) = s y • p y)
 
@@ -100,7 +100,7 @@ def localGraphParamExists : Prop := ∀ (n N k d a b : ℕ) (J : Type) [Fintype 
 def graphGivesCharts : Prop := ∀ (n N k d : ℕ) (J : Type) (G : E k → J → ComplexPolynomial N) Ω (D : Set (E n)) O l L P, IsAnalyticConeParam G Ω D O l L P →
   D.Nonempty → ∃ A : Set (SquareMatrix N), IsOpen A ∧ ∃ f : SquareMatrix N → E n, ContinuousOn f A ∧ ∀ t ∈ O, (∀ j, (G t j).IsHomogeneous d) →
     ∀ (M : Type) [TopologicalSpace M] (ε : M → SquareMatrix N), isProjectiveEmbedding (G t) ε → ∃ c : ComplexChart n M, c.target = D ∧ c.source = ε ⁻¹' A ∧
-      ∀ x ∈ c.source, c x = f (ε x) ∧ ε x = projectorMatrix (P (c x, t)) ∧ Orthogonal2 (G t) ε c (fun y => P (y, t)) x
+      ∀ x ∈ c.source, c x = f (ε x) ∧ ε x = projectorMatrix (P (c x, t)) ∧ IsRegularProjectiveLiftAt (G t) ε c (fun y => P (y, t)) x
 
 def varietyModelExists : Prop := ∀ (n N k d a b : ℕ) (J : Type) [Fintype J] (U : Set (E k)) (G : E k → J → ComplexPolynomial N),
   ProjectiveVarieties2.HolomorphicSmoothFamily n d a b U G → ∀ s ∈ U, ∃ (Z : KahlerManifold n) (ε : Z.M → SquareMatrix N), IsProjectiveEmbedding d (G s) Z ε
@@ -117,7 +117,7 @@ def deformationClassProperties : Prop := (∀ (n N d : ℕ) (J : Type) (G ξ : J
     IsDeformationClass (n := n) d G 0 ε 0 ∧ ∀ μ, IsDeformationClass (n := n) d G ξ ε μ → IsLocallyDbarExact μ ∧ (∀ μ', IsDeformationClass d G ξ ε μ' → IsGloballyDbarExact (μ - μ')) ∧
       ∀ (a : ℂ) compositeMap μ', IsDeformationClass d G compositeMap ε μ' → IsDeformationClass d G (a • ξ + compositeMap) ε (a • μ + μ')) ∧
   forAllEmbeddedFamilies fun n N k d _ _ _ _ U G Z ε => ∀ t ∈ U, ∀ v, (∃ μ, IsDeformationClass (n := n) d (G t) (isVector_sum_elim d G t v) (ε t) μ) ∧
-    ∀ (c : ComplexChart n (Z t).M) (P : E n × E k → E N) x, IsHolomorphicChart c → Orthogonal2 (G t) (ε t) c (fun y => P (y, t)) x →
+    ∀ (c : ComplexChart n (Z t).M) (P : E n × E k → E N) x, IsHolomorphicChart c → IsRegularProjectiveLiftAt (G t) (ε t) c (fun y => P (y, t)) x →
       AnalyticAt ℂ P (c x, t) → (∀ᶠ q in 𝓝 (c x, t), P q ∈ vanishingLocus2 (G q.2)) →
         Loc (G t) (isVector_sum_elim d G t v) (ε t) c (fun y => P (y, t)) (fun y => fderiv ℂ P (y, t) (0, v)) x
 
@@ -148,7 +148,7 @@ structure FamilyTrivialization (G : E k → J → ComplexPolynomial N) (O : Set 
   holo : ∀ q ∈ D, DifferentiableAt ℂ (fun t => φ (q.1, t)) q.2
   det : ∀ q ∈ D, 0 < (fderiv ℝ (fun y => φ (y, q.2)) q.1).det
   eq : ∀ (t : O) y, (y, t.1) ∈ D → c t (Φ t (c₀.symm y)) = φ (y, t) ∧
-    Orthogonal2 (G t) (ε t) (c t) (fun y' => P (y', t)) (Φ t (c₀.symm y)) ∧ Orthogonal2 (G s) (ε s) c₀ (fun y' => P (y', s)) (c₀.symm y) ∧
+    IsRegularProjectiveLiftAt (G t) (ε t) (c t) (fun y' => P (y', t)) (Φ t (c₀.symm y)) ∧ IsRegularProjectiveLiftAt (G s) (ε s) c₀ (fun y' => P (y', s)) (c₀.symm y) ∧
     AnalyticAt ℂ P (φ (y, t), t) ∧ (∀ᶠ q in 𝓝 (φ (y, t), t.1), P q ∈ vanishingLocus2 (G q.2)) ∧ pairing2 (P (y, s)) (P (φ (y, t), t)) ≠ 0
 
 def localTrivializationExists2 : Prop := forAllEmbeddedFamilies fun _ _ k _ _ _ _ _ U G Z ε => ∀ s ∈ U, ∃ O : Set (E k), IsOpen O ∧ s ∈ O ∧ O ⊆ U ∧
@@ -156,7 +156,7 @@ def localTrivializationExists2 : Prop := forAllEmbeddedFamilies fun _ _ k _ _ _ 
 
 def EmbeddingRigidity : Prop := ∀ (n N d : ℕ) (J : Type) (G₀ G : J → ComplexPolynomial N) (Z₀ Z : KahlerManifold n) (ε₀ : Z₀.M → SquareMatrix N) (ε : Z.M → SquareMatrix N)
   (Φ : Z₀.M ≃ₜ Z.M) (g : SquareMatrix N), IsProjectiveEmbedding d G₀ Z₀ ε₀ → IsProjectiveEmbedding d G Z ε → (∀ x, ∃ (c₀ : ComplexChart n Z₀.M) (c : ComplexChart n Z.M), ∃ p₀ p,
-    IsHolomorphicChart c₀ ∧ IsHolomorphicChart c ∧ Orthogonal2 G₀ ε₀ c₀ p₀ x ∧ Orthogonal2 G ε c p (Φ x) ∧ pairing2 (g *ᵥ p₀ (c₀ x)) (p (c (Φ x))) ≠ 0 ∧
+    IsHolomorphicChart c₀ ∧ IsHolomorphicChart c ∧ IsRegularProjectiveLiftAt G₀ ε₀ c₀ p₀ x ∧ IsRegularProjectiveLiftAt G ε c p (Φ x) ∧ pairing2 (g *ᵥ p₀ (c₀ x)) (p (c (Φ x))) ≠ 0 ∧
       ∀ᶠ y in 𝓝 (c₀ x), ContDiffAt ℝ ∞ (c ∘ Φ ∘ c₀.symm) y) → PreservesKahlerClass Φ
 
 def deformationClassMatchesFamily : Prop := forAllEmbeddedFamilies fun n _ k d _ _ _ _ U G Z ε => ∀ s ∈ U, ∃ O : Set (E k), s ∈ O ∧ O ⊆ U ∧
@@ -165,7 +165,7 @@ def deformationClassMatchesFamily : Prop := forAllEmbeddedFamilies fun n _ k d _
 def linearChangeGivesIsometry : Prop := ∀ (n N d : ℕ) (J : Type) (G₀ G : J → ComplexPolynomial N) (Z₀ Z : KahlerManifold n) (ε₀ : Z₀.M → SquareMatrix N) (ε : Z.M → SquareMatrix N)
   (g : SquareMatrix N), IsProjectiveEmbedding d G₀ Z₀ ε₀ → IsProjectiveEmbedding d G Z ε → g.det ≠ 0 → (∀ x, x ∈ vanishingLocus2 G₀ ↔ g *ᵥ x ∈ vanishingLocus2 G) →
     ∃ Φ : Z₀.M ≃ₜ Z.M, PullbackChartsHolomorphic Φ ∧ PreservesKahlerClass Φ ∧ ∀ (c : ComplexChart n Z.M), (IsHolomorphicChart c ↔ IsHolomorphicChart (pullbackChart Φ c)) ∧
-      ∀ p x, Orthogonal2 G₀ ε₀ (pullbackChart Φ c) p x ↔ Orthogonal2 G ε c (fun y => g *ᵥ p y) (Φ x)
+      ∀ p x, IsRegularProjectiveLiftAt G₀ ε₀ (pullbackChart Φ c) p x ↔ IsRegularProjectiveLiftAt G ε c (fun y => g *ᵥ p y) (Φ x)
 
 def linearChangeTransportsDeformation : Prop := forAllEmbeddedFamilies fun n N k d a b J _ U G Z ε => ∀ (G' : E k → J → ComplexPolynomial N) (g : E k → SquareMatrix N) (t v : E k) (Z' : KahlerManifold n)
   (ε' : Z'.M → SquareMatrix N) μ μ', ProjectiveVarieties2.HolomorphicSmoothFamily n d a b U G' → (∀ i j, AnalyticOnNhd ℂ (fun y => g y i j) U) →

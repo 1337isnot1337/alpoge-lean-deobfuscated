@@ -22,7 +22,7 @@ open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denomin
 open FiniteGrowthAlgebra (G T)
 open FiniteGrowthAlgebra.ChevalleyLocal (G_map)
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {A : Type} [CommRing A] {L L' L'' M : ℕ} {a : LevelStructure2 e L} {b : LevelStructure2 e L'}
-  {c : LevelStructure2 e L''} {α β θ : SquareMatrix D.n ℚ} {y : Vec2 D.n ℝ} {E E' : hFLe3 e} {ξ : a.R →+* e.w.V}
+  {c : LevelStructure2 e L''} {α β θ : SquareMatrix D.n ℚ} {y : Vec2 D.n ℝ} {E E' : EnvironmentMatrix e} {ξ : a.R →+* e.w.V}
 theorem levelled_statement_of_saturation_aut (k : LevelledUniform (degree18 := (PureShimuraBounds2.Y.affineLineGrading 4)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) KeyAssumptions) (aut : FiniteGrowthAlgebra.automorphismDecompStatement) : LevelledUniform (degree18 := (PureShimuraBounds2.Y.affineLineGrading 5)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) FactorialHypotheses := PureShimura2.LatticeModel.X.LevelledUniform.up ( (k.conj2 (lift_from_index_family (degreeBound24 := PureShimuraBounds2.Y.affineLineGrading 3) (kernelBounds := .top) (Q := fun H c _ => isDefinedAtLevel H c) fun _ _ _ σ =>
   (exists_level_two_constant aut σ).imp_of_const fun _ h => ⟨h.1, fun _ => h.2⟩)).mono fun _ ⟨κ, c, l, u⟩ => ⟨κ, c, factorial_isUnit_of_lt_prime fact_prime l (GaloisTorusUnits.base_scale_input κ.hasFrobenius), u⟩)
 namespace FactorialHypotheses

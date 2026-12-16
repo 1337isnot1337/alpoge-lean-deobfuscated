@@ -70,21 +70,21 @@ theorem exists_intLattice_of_inLattice {τ : Matrix (Fin m) (Fin m) ℂ} {z : Fi
   congr 1
   refine Prod.ext (funext fun i => ?_) (funext fun i => ?_) <;> simp
 
-def shearMatrix {E : Type} [AddCommGroup E] (a : Matrix (Fin 4) (Fin 4) ℤ) (x : Fin 8 → E) :
+def shearSplit {E : Type} [AddCommGroup E] (a : Matrix (Fin 4) (Fin 4) ℤ) (x : Fin 8 → E) :
     Bool × Fin 4 → E := fun p =>
   cond p.1 (x (p.2.castAdd 4)) (x (p.2.natAdd 4) - ∑ j, a p.2 j • x (j.castAdd 4))
 
 theorem map_shear_matrix {E F : Type} [AddCommGroup E] [AddCommGroup F] (f : E →+ F)
     (a : Matrix (Fin 4) (Fin 4) ℤ) (x : Fin 8 → E) (p : Bool × Fin 4) :
-    f (shearMatrix a x p) = shearMatrix a (fun k => f (x k)) p := by
-  obtain ⟨_ | _, i⟩ := p <;> simp [shearMatrix, map_sub, map_sum, map_zsmul]
+    f (shearSplit a x p) = shearSplit a (fun k => f (x k)) p := by
+  obtain ⟨_ | _, i⟩ := p <;> simp [shearSplit, map_sub, map_sum, map_zsmul]
 
 theorem shearMatrix_addCases_inv {E : Type} [AddCommGroup E] (a : Matrix (Fin 4) (Fin 4) ℤ)
-    (y : Bool × Fin 4 → E) : shearMatrix a (Fin.addCases (m := 4) (n := 4) (fun i => y (true, i))
+    (y : Bool × Fin 4 → E) : shearSplit a (Fin.addCases (m := 4) (n := 4) (fun i => y (true, i))
       fun i => y (false, i) + ∑ j, a i j • y (true, j)) = y := by
   refine funext fun p => ?_
   obtain ⟨_ | _, i⟩ := p <;>
-    simp only [shearMatrix, cond_true, cond_false, Fin.addCases_left, Fin.addCases_right, add_sub_cancel_right]
+    simp only [shearSplit, cond_true, cond_false, Fin.addCases_left, Fin.addCases_right, add_sub_cancel_right]
 
 end ShearedProductLattice
 
@@ -95,17 +95,17 @@ theorem additiveCorrection : ShearedProductLattice := by
   let Ψ : (Fin (8 * g) → ℂ) →ₗ[ℂ] Bool × Fin 4 → Fin g → ℂ :=
     LinearMap.pi fun p => cond p.1 (N (p.2.castAdd 4)).mulVecLin
       ((N (p.2.natAdd 4)).mulVecLin - ∑ j, (a p.2 j : ℂ) • (N (j.castAdd 4)).mulVecLin)
-  have hPsiShear : ∀ w, Ψ w = shearMatrix a fun k => N k *ᵥ w := fun w => by
+  have hPsiShear : ∀ w, Ψ w = shearSplit a fun k => N k *ᵥ w := fun w => by
     refine funext fun p => ?_
-    obtain ⟨_ | _, i⟩ := p <;> simp [Ψ, shearMatrix, LinearMap.sum_apply, Int.cast_smul_eq_zsmul]
-  have hΨ : ∀ b, Ψ (castPoint W b) = fun p => castPoint Ω (shearMatrix a (fun k => φ k b) p) := fun b => by
+    obtain ⟨_ | _, i⟩ := p <;> simp [Ψ, shearSplit, LinearMap.sum_apply, Int.cast_smul_eq_zsmul]
+  have hΨ : ∀ b, Ψ (castPoint W b) = fun p => castPoint Ω (shearSplit a (fun k => φ k b) p) := fun b => by
     refine funext fun p => ?_
     rw [hPsiShear, map_shear_matrix]
-    exact congrArg (fun x => shearMatrix a x p) (funext fun k => (hN k b).symm)
-  have hHitsAll : ∀ y : Bool × Fin 4 → RatCharSpace (Fin g), ∃ b, shearMatrix a (fun k => φ k b) = y := fun y => by
+    exact congrArg (fun x => shearSplit a x p) (funext fun k => (hN k b).symm)
+  have hHitsAll : ∀ y : Bool × Fin 4 → RatCharSpace (Fin g), ∃ b, shearSplit a (fun k => φ k b) = y := fun y => by
     obtain ⟨b, hb⟩ := hJetBlockTop (Fin.addCases (m := 4) (n := 4) (fun i => y (true, i))
       fun i => y (false, i) + ∑ j, a i j • y (true, j))
-    exact ⟨b, (congrArg (shearMatrix a) (funext hb)).trans (shearMatrix_addCases_inv a y)⟩
+    exact ⟨b, (congrArg (shearSplit a) (funext hb)).trans (shearMatrix_addCases_inv a y)⟩
   obtain ⟨P, hP⟩ := Transcendence.K.CellAssignment.exists_differential_equiv_rat hLambda
   have dense : DenseRange fun y : Bool × Fin 4 → RatCharSpace (Fin g) => fun p => castPoint Ω (y p) := by
     have hd : DenseRange (castPoint Ω) := by
@@ -176,7 +176,7 @@ theorem additiveCorrection : ShearedProductLattice := by
     refine inLattice_of_mem_intLattice ((sh b).2 fun j => ?_)
     have h₁ := congrFun hb (true, j)
     have h₂ := congrFun hb (false, j)
-    simp only [shearMatrix, cond_true, cond_false] at h₁ h₂
+    simp only [shearSplit, cond_true, cond_false] at h₁ h₂
     rw [h₁, h₂]
     exact ⟨du _ (hq j), hr j⟩
 

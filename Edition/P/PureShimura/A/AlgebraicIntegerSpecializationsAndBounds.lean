@@ -165,7 +165,7 @@ theorem growth_and_integrality [Fintype Λ] (hi : AlgebraicIndependent AlgNumber
       IsNondegenerate2 (paddedTensor ω) (fun v => ignoreExtra M fun i => evalAlgebraic v (b i)) ∧ Int (paddedTensor ω) Set.univ k (evalAlgebraic · a) fun v => ignoreExtra M fun i => evalAlgebraic v (b i) := by
   have : IsDomain (CoordinateRing5 (paddedTensor ω) w0 parameterCoord) := cone_ring_isDomain (by
     rw [show parameterCoord = fun v (o : Option κ) => eval v (o.elim 1 X) by funext v o; cases o <;> simp]
-    exact exists_torsion_mul_eval_ne_zero ω w0 _) ⟨_, self_mem ω⟩
+    exact isAnalyticallyIrreducible_eval ω w0 _) ⟨_, self_mem ω⟩
   have : Algebra.FiniteType ℂ (CoordinateRing5 (paddedTensor ω) w0 parameterCoord) := .of_surjective _ cone_hom_surjective
   obtain ⟨M, m1, rho_inv_mul_rho⟩ := proj (τ := Fin (e + 1)) (fun i => Φ ω (homogenizeWithVar 1 (b i))) ((e + 1) * (Δ * (e + 1) ^ e * 1)) (fun M i => by
     obtain ⟨F, f1, f2, -, hFSpec⟩ := count2 dg 1 (fun o => o.elim (X i) (ignoreExtra M X)) fun o => by
@@ -222,7 +222,7 @@ theorem exists_bounded_algebraic_multiplier_of_growthDominated (e : ℕ) : ∃ c
   have hDegreeBound : ∀ o, (q o).totalDegree ≤ Y * optionWeights k o := fun o => by
     cases o
     exacts [totalDegree_map_algInt_le (haStep.1.trans (Nat.le_mul_of_pos_right Y hBnd)), totalDegree_int_combo_le M (fun i => totalDegree_map_algInt_le ((hbStep i).1.trans (mul_one Y).ge)) _]
-  have hWeightedEval := exists_torsion_mul_eval_ne_zero ω (optionWeights k) q
+  have hWeightedEval := isAnalyticallyIrreducible_eval ω (optionWeights k) q
   have hEvalRelation := degree4 _ ω hr hDegreeBound
   rw [hq] at hWeightedEval hEvalRelation
   obtain ⟨d, d0, d1, hDRelation⟩ := rel _ _ (paddedTensor ω) (evalAlgebraic · a) (fun v => ignoreExtra M fun i => evalAlgebraic v (b i)) k (specializationGrowthFactor e (Fintype.card κ) Y)

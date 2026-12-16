@@ -17,7 +17,7 @@ variable {G G' : ℕ} {κ d e : Type} [Fintype κ] [Fintype d] [Fintype e]
 
 theorem exists_equations_for_affine_chart (dq : galoisClosedDescent) {A : Type} {Y : Set A} {θ : A → κ → ℂ} {ζ : ℂ} {O : (κ → ℂ) → Prop}
     (im : ∀ x, O x → (∀ k (P : MvPolynomial κ ℂ), P.IsHomogeneous k → (∀ τ ∈ Y, eval (θ τ) P = 0) →
-      eval x P = 0) → ∃ τ ∈ Y, Orthogonal2 (θ τ) x)
+      eval x P = 0) → ∃ τ ∈ Y, NonzeroScalarProportional (θ τ) x)
     (hPartnerExists : ∀ σ : ℂ ≃+* ℂ, σ ζ = ζ → ∀ p ∈ Y, ∃ p', F.GaloisRelated Y θ σ p p') (c₀ : κ) :
     ∃ 𝓔 : Finset (MvPolynomial (Option κ) ℤ), (∀ τ ∈ Y, θ τ c₀ ≠ 0 → ∀ f ∈ 𝓔,
       aeval (fun o : Option κ => o.elim ζ (Siegel2.F.embed2 θ c₀ τ)) f = 0) ∧ ∀ x : κ → ℂ,
@@ -71,11 +71,11 @@ structure ProjectiveUniformization2 (Γ : Subgroup (SubFamily G)) (Y : Set (Poin
   op : IsOpen Y
   hAnalytic2 : AnalyticOnNhd ℂ θ Y
   ne : ∀ v ∈ Y, θ v ≠ 0
-  mv : ∀ γ ∈ Γ, ∀ v ∈ Y, (den γ.1 (sym v)).det ≠ 0 ∧ act5 γ v ∈ Y ∧ Orthogonal2 (θ v) (θ (act5 γ v))
-  sep : ∀ v ∈ Y, ∀ v' ∈ Y, Orthogonal2 (θ v) (θ v') → ∃ γ ∈ Γ, v' = act5 γ v
+  mv : ∀ γ ∈ Γ, ∀ v ∈ Y, (den γ.1 (sym v)).det ≠ 0 ∧ act5 γ v ∈ Y ∧ NonzeroScalarProportional (θ v) (θ (act5 γ v))
+  sep : ∀ v ∈ Y, ∀ v' ∈ Y, NonzeroScalarProportional (θ v) (θ v') → ∃ γ ∈ Γ, v' = act5 γ v
   theta_tangent_eq_zero_of_proportional : ∀ v ∈ Y, ∀ (w) (s : ℂ), fderiv ℂ θ v w = s • θ v → w = 0
-  pr : ∀ v ∈ Y, ∀ y₀, Orthogonal2 (θ v) y₀ → ∃ K ⊆ Y, IsCompact K ∧
-    ∀ᶠ y in 𝓝 y₀, ∀ v' ∈ Y, Orthogonal2 (θ v') y → ∃ γ ∈ Γ, ∃ v'' ∈ K, v' = act5 γ v''
+  pr : ∀ v ∈ Y, ∀ y₀, NonzeroScalarProportional (θ v) y₀ → ∃ K ⊆ Y, IsCompact K ∧
+    ∀ᶠ y in 𝓝 y₀, ∀ v' ∈ Y, NonzeroScalarProportional (θ v') y → ∃ γ ∈ Γ, ∃ v'' ∈ K, v' = act5 γ v''
 
 def IsChartPreimage (Y : Set (Point3 G)) (θ : Point3 G → κ → ℂ) (c₀ : κ) (v : Point3 G) (y : κ → ℂ) : Prop :=
   v ∈ Y ∧ θ v c₀ ≠ 0 ∧ Siegel2.F.embed2 θ c₀ v = y

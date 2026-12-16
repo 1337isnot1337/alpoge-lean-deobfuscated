@@ -43,7 +43,7 @@ structure CoordinateRankEmbedding (c : ImportedEmbedding A m) (e : Q →+* ℂ) 
 def CoordIndex (P : ∀ {K : Ground2} [NumberField K] {A : AbelianVariety2 K} {m : ℕ}, ImportedEmbedding A m → Prop) : Prop :=
   ∀ (K : Ground2) [NumberField K] (A : AbelianVariety2 K) (m : ℕ) (c : ImportedEmbedding A m), P c
 def EmbeddingCoordinateProperties : Prop := CoordIndex fun {K _ A _} c => (∃ y, RepresentsEmbeddingCoordinates c y) ∧ Function.Injective (up A) ∧ ∀ y, RepresentsEmbeddingCoordinates c y → (∀ P, y P ≠ 0) ∧
-  (∀ P P', Orthogonal2 (y P) (y P') → P = P') ∧ (∀ (s : absoluteGaloisGroup K) P, Orthogonal2 (y (s • P)) (s.1 ∘ y P)) ∧ (∀ P, ht (y (up A P)) = c.logHeight3 P) ∧
+  (∀ P P', NonzeroScalarProportional (y P) (y P') → P = P') ∧ (∀ (s : absoluteGaloisGroup K) P, NonzeroScalarProportional (y (s • P)) (s.1 ∘ y P)) ∧ (∀ P, ht (y (up A P)) = c.logHeight3 P) ∧
   ∀ S : Set (RationalPoints A), (∀ O : A.toOver.left.Opens, Nonempty O → ∃ P ∈ S, IsDefinedOn P O) → ∀ P, P ∈ valClosure y (up A '' S)
 def CoordinateRankEmbeddingExists : Prop := CoordIndex fun c => ∀ e, ∃ y Ω j Λ u, CoordinateRankEmbedding c e y Ω j Λ u
 structure EmbeddingPeriodData (c : ImportedEmbedding A m) where
@@ -71,7 +71,7 @@ def EightBlockHomDecomposition : Prop := ForAllPeriodSetups fun {_ _ A _ _} s =>
   ∀ (f : endAlgebra A) i, IsMonHom f → ∃ (a : RationalPeriodMap A.dim A.dim) (y : RationalPeriodMap (8 * A.dim) (8 * A.dim)), IsPeriodLinear s.X.Ω s.X.Ω a ∧ (∀ b, push f (s.π b) = s.π (a b)) ∧ IsPeriodLinear s.W s.W y ∧
     (∀ b ∈ intLattice _, y b ∈ intLattice _) ∧ y ∘ₗ ψ 4 = s.l • (ψ i ∘ₗ a)
 def GaloisCompatibleHomCoordinates : Prop := ForAllPeriodSetups fun s => ∀ ψ ∈ s.Hom, ∀ (γ : Q ≃ₐ[s.k] Q) a a', is_galois_of_algebraic_alg_closed s.le γ • s.π a = s.π a' →
-  Orthogonal2 (levelThetaCoord 4 s.ε s.θ (ψ a')) (γ ∘ levelThetaCoord 4 s.ε s.θ (ψ a))
+  NonzeroScalarProportional (levelThetaCoord 4 s.ε s.θ (ψ a')) (γ ∘ levelThetaCoord 4 s.ε s.θ (ψ a))
 def ForAllPeriodCoordinateModels (P : ∀ {K : Ground2} [NumberField K] {A : AbelianVariety2 K} {m : ℕ} {c : ImportedEmbedding A m} (_ : EmbeddingPeriodData c) {T : Type}
     [AddCommGroup T], (T → LayeredIndex (Fin (8 * A.dim)) 4 → Q) → (RatCharSpace (Fin (8 * A.dim)) →+ T) → (T →+ PeriodQuotient (8 * A.dim)) → Prop) : Prop :=
   ForAllPeriodSetups fun s => ∀ (T : Type) [AddCommGroup T] x τ ρ, PointsOverEmbedding (T := T) s.e s.W x τ ρ → P s x τ ρ

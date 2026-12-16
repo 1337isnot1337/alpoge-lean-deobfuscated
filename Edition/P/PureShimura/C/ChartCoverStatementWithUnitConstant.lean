@@ -17,7 +17,7 @@ open Matrix LatticeModel LatticeModel.K LatticeModel.A Datum2 MvPolynomial
 open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators PreservesIntegralityOnKernel BoxTagIndex SchemeClass)
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {L M N d k : ℕ} {a a' : LevelStructure2 e L}
   {P B K : Type} [CommRing P] [CommRing B] {𝓗 : Set (SquareMatrix D.n ℚ)} {ι : a.R →+* B} {ι' : a'.R →+* B} {ω : B} {ζ : e.w.V} {c : SquareMatrix e.s.N B}
-  {α : SquareMatrix D.n ℚ} {y : Vec2 D.n ℝ} {E E' : hFLe3 e} {κ : SquareMatrix D.n (HasBoundedProjectiveCoords p)}
+  {α : SquareMatrix D.n ℚ} {y : Vec2 D.n ℝ} {E E' : EnvironmentMatrix e} {κ : SquareMatrix D.n (HasBoundedProjectiveCoords p)}
 section
 variable {j : e.W →+* P} {u : a.R → P} {u' : a'.R → P} {G Γ : SquareMatrix e.s.N P} (T : BoxTagIndex a a' 𝓗 B ι ι' ω ζ k c)
 include T

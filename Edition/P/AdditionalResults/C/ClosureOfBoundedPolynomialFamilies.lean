@@ -33,7 +33,7 @@ theorem bracket2 : PolyFamilyClosureProperties where
       exacts [bounded_mono184 (Nat.le_succ _) (d t), bounded_mono184 (Nat.le_add_left _ _) (bounded_X8 _)]
     · simp only [e, f]
       exact bind_specialize_aeval c Q R
-  left_supplement_of_base := fun {γ N e} j => by
+  place_polynomialFromCoefficients := fun {γ N e} j => by
     refine ⟨∑ μ, X (.inr (j μ)) * if ∑ i, (μ i : ℕ) = e then ∏ i, X (.inl i) ^ (μ i : ℕ) else 0,
       bounded_mono184 ?_ (bounded_sum_and_prod2 (g := 1 + (N + 1) * e) fun μ => bounded_mul50 (bounded_X8 _) ?_).1, fun Ω _ c => ?_⟩
     · have a : 1 + (N + 1) * e ≤ (e + 1) ^ (N + 1) := by

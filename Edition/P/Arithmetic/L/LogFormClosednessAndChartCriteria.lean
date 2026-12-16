@@ -120,8 +120,8 @@ def Bounded2 : Prop := ∀ (K : Type) [Field K] [Algebra ℂ K] (p t : ℕ) (c :
     ∃ X : ImportedModel ℂ K, IsSmoothModel X ∧ HasLocalIntegralWedgeEvaluations X c y
 
 def PointEvaluationViaLocalRing : Prop := ∀ (L K : Type) [Field L] [Field K] [Algebra L K] (X : ImportedModel L K) (y : Fin (X.M + 1) → L) b,
-  IsProjectivePoint X y → y b ≠ 0 → ∃ (q : PrimeSpectrum (X.chart2 b)) (ev : compare_of_coordinate_dependence q →ₐ[L] L), q.asIdeal.IsMaximal ∧
-    ∀ r v, HasValueAt2 X r y v ↔ ∃ h : r ∈ compare_of_coordinate_dependence q, ev ⟨r, h⟩ = v
+  IsProjectivePoint X y → y b ≠ 0 → ∃ (q : PrimeSpectrum (X.chart2 b)) (ev : localRingSubalgebra q →ₐ[L] L), q.asIdeal.IsMaximal ∧
+    ∀ r v, HasValueAt2 X r y v ↔ ∃ h : r ∈ localRingSubalgebra q, ev ⟨r, h⟩ = v
 
 def InfiniteDepthScaling : Prop := ∀ (L K : Type) [Field L] [Field K] [Algebra L K] (X : ImportedModel L K) (y : Fin (X.M + 1) → L) (c : L),
   c ≠ 0 → (IsProjectivePoint X y → IsProjectivePoint X (c • y)) ∧ ∀ r v, HasValueAt2 X r y v → HasValueAt2 X r (c • y) v

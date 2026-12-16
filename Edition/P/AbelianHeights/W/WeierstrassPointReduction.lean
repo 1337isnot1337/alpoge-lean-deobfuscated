@@ -13,10 +13,10 @@ open WeierstrassCurve WeierstrassCurve.Projective
 variable {R F k : Type} [CommRing R] [Field F] [Field k] {a : R} {φ : R →+* F} {ρ : R →+* k}
 def model5 (a : R) : Projective R := ⟨a, 0, 1, 0, 0⟩
 abbrev CoordinateFamily (a : R) (φ : R →+* F) : Type := ((model5 a).map φ).Point
-def Orthogonal2 (y z : Fin 3 → R) : Prop := ∀ i j, y i * z j = y j * z i
+def CrossProductsEqual (y z : Fin 3 → R) : Prop := ∀ i j, y i * z j = y j * z i
 variable {P Q : CoordinateFamily a φ} {P' Q' : CoordinateFamily a ρ} {r : Ideal R} {y z : Fin 3 → R}
 
-theorem point_class_eq_iff_orthogonal {u v : Fin 3 → F} (hu : u ≠ 0) (hWitness : v ≠ 0) : (⟦u⟧ : PointClass F) = ⟦v⟧ ↔ Orthogonal2 u v := by
+theorem point_class_eq_iff_orthogonal {u v : Fin 3 → F} (hu : u ≠ 0) (hWitness : v ≠ 0) : (⟦u⟧ : PointClass F) = ⟦v⟧ ↔ CrossProductsEqual u v := by
   refine ⟨fun h i j => ?_, fun h => ?_⟩
   · obtain ⟨c, rfl⟩ := Quotient.exact h
     simp only [Pi.smul_apply, Units.smul_def, smul_eq_mul]
@@ -59,7 +59,7 @@ theorem ShareProjectiveRepresentative.neg2 : ShareProjectiveRepresentative P P' 
   exact ⟨rfl, rfl⟩⟩
 variable (hφ : Function.Injective φ)
 include hφ
-theorem orthogonal_of_same_point (h : P.point = ⟦φ ∘ y⟧) (h' : P.point = ⟦φ ∘ z⟧) : Orthogonal2 y z := fun i j => hφ (by
+theorem orthogonal_of_same_point (h : P.point = ⟦φ ∘ y⟧) (h' : P.point = ⟦φ ∘ z⟧) : CrossProductsEqual y z := fun i j => hφ (by
   simpa only [map_mul, Function.comp] using (point_class_eq_iff_orthogonal (ne_zero_and_equation_of_point h).1 (ne_zero_and_equation_of_point h').1).1 (h.symm.trans h') i j)
 theorem ShareProjectiveRepresentative.add_of_ne : ShareProjectiveRepresentative P P' → ShareProjectiveRepresentative Q Q' → P' ≠ Q' → ShareProjectiveRepresentative (P + Q) (P' + Q') := by
   rintro ⟨y, h, h'⟩ ⟨z, e, e'⟩ ne

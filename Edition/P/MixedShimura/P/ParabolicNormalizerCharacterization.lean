@@ -42,11 +42,11 @@ theorem approx {ι : Type} [Fintype ι] [DecidableEq ι] (X : ℕ → Matrix ι 
       simp [mul_left_comm]), ← hc, Matrix.smul_mul, Matrix.mul_smul, trace_smul, trace_smul, trace_mul_comm] at this
   simpa [a0.ne', d0.ne', m0.ne'] using this
 
-abbrev admissible_of_choice (g r : ℕ) : Lie (g + r) := LieSubalgebra.lieSpan ℚ _ {A | IsParabolicInfinitesimal A}
+abbrev parabolicSpan (g r : ℕ) : Lie (g + r) := LieSubalgebra.lieSpan ℚ _ {A | IsParabolicInfinitesimal A}
 
-theorem mem_parabolicSpan_iff (hPullCompat : MumfordTateAlgebraStatement) (A : MatrixFamily (g + r) ℚ) : A ∈ admissible_of_choice g r ↔ IsParabolicInfinitesimal A := by
+theorem mem_parabolicSpan_iff (hPullCompat : MumfordTateAlgebraStatement) (A : MatrixFamily (g + r) ℚ) : A ∈ parabolicSpan g r ↔ IsParabolicInfinitesimal A := by
   obtain ⟨𝔭, h, -⟩ := (hPullCompat g r).2.1
-  rw [admissible_of_choice, show {A : MatrixFamily (g + r) ℚ | IsParabolicInfinitesimal A} = 𝔭 from Set.ext fun A => (h A).symm, LieSubalgebra.lieSpan_eq, h]
+  rw [parabolicSpan, show {A : MatrixFamily (g + r) ℚ | IsParabolicInfinitesimal A} = 𝔭 from Set.ext fun A => (h A).symm, LieSubalgebra.lieSpan_eq, h]
 
 theorem property_conj {α A : MatrixFamily (g + r) ℚ} (h : IsLowFixingSymplectic α) (hA : IsParabolicInfinitesimal A) : IsParabolicInfinitesimal (α * A * α⁻¹) := by
   have u := SymplecticGroup.symplectic_det h.1
@@ -62,7 +62,7 @@ theorem property_conj {α A : MatrixFamily (g + r) ℚ} (h : IsLowFixingSymplect
       conv_lhs => rw [← h.2 j, mulVec_mulVec, nonsing_inv_mul _ u, one_mulVec], hc, mulVec_smul, h.2]
 
 theorem duplication_normalizer_inf (hPullCompat : MumfordTateAlgebraStatement) (hRedInput : ConjugationTransportStatement) {α : MatrixFamily (g + r) ℚ} (h : IsLowFixingSymplectic α) {𝔪 lieSub2 : Lie (g + r)} (c : HasBoundedDuplicationModel α 𝔪 lieSub2) :
-    HasBoundedDuplicationModel α (𝔪.normalizer ⊓ admissible_of_choice g r) (lieSub2.normalizer ⊓ admissible_of_choice g r) := fun A => by
+    HasBoundedDuplicationModel α (𝔪.normalizer ⊓ parabolicSpan g r) (lieSub2.normalizer ⊓ parabolicSpan g r) := fun A => by
   have u := SymplecticGroup.symplectic_det h.1
   have e : ∀ B, α * A * α⁻¹ * (α * B * α⁻¹) - α * B * α⁻¹ * (α * A * α⁻¹) = α * (A * B - B * A) * α⁻¹ := fun B => by
     simp only [mul_assoc, nonsing_inv_mul_cancel_left _ _ u, mul_sub, sub_mul]

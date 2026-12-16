@@ -114,7 +114,7 @@ theorem growthRate (h : x ∈ G D ℚ k) : e.ρ ((k : ℚ) • x) = toSubmodule2
   obtain ⟨t, ht⟩ := (rho_block_decomposition e a x).1
   rw [← show ad D.L ℚ D.w *ᵥ x = _ from h, rho_bracket_blocks e a (t := -1) (by rw [p1, p2, hPairSpec, rho_weight_vector e a]) ht, p1, p2, hPairSpec]
   simp [scaledBoxBudget]
-theorem hStepAux5 (h : x ∈ G D ℚ 0) : translationBlock e x = 0 ∧ hOrderAux e x = 0 := by
+theorem higher_blocks_eq_zero_of_mem_grade_zero (h : x ∈ G D ℚ 0) : translationBlock e x = 0 ∧ hOrderAux e x = 0 := by
   obtain ⟨-, p, q⟩ := blocks_eq_of_rho_eq e a (growthRate e a h)
   exact ⟨by simpa using p.symm, by simpa using q.symm⟩
 theorem complex_rho_grade_one_blocks (h : x ∈ G D ℚ 1) : e.ρ x = toSubmodule2 0 0 (translationBlock e x) 0 := by
@@ -128,7 +128,7 @@ theorem complex_rho_grade_two_blocks (h : x ∈ G D ℚ 2) : e.ρ x = toSubmodul
   rw [show translationBlock e x = 0 by linear_combination (norm := module) p] at this
   simpa [smul_lie_block a, smul_smul] using congrArg ((2 : ℚ)⁻¹ • ·) this
 theorem blocks_of_graded_projections (x : Vec2 n ℚ) : symplecticBlock e (jNumeratorPoly2 D ℚ *ᵥ x) = symplecticBlock e x ∧ translationBlock e (hMulBound6 D ℚ *ᵥ x) = translationBlock e x ∧ hOrderAux e (BinaryPolynomial2 D ℚ *ᵥ x) = hOrderAux e x := by
-  have h0 := hStepAux5 e a (proj_zero_mul_vec_mem_grade_zero x)
+  have h0 := higher_blocks_eq_zero_of_mem_grade_zero e a (proj_zero_mul_vec_mem_grade_zero x)
   have h1 := blocks_eq_of_rho_eq e a (complex_rho_grade_one_blocks e a (proj_one_mul_vec_mem_grade_one x))
   have h2 := blocks_eq_of_rho_eq e a (complex_rho_grade_two_blocks e a (rho_inv_mul_rho x))
   refine ⟨?_, ?_, ?_⟩ <;> conv_rhs => rw [← exists_scaled_trace_projection (D := D) x, map_add, map_add]
@@ -138,7 +138,7 @@ theorem mk (t : ℚ) (x y z : Vec2 n ℚ) : ∃ u, e.ρ u = toSubmodule2 t (symp
   obtain ⟨c, h⟩ := (rho_block_decomposition e a (jNumeratorPoly2 D ℚ *ᵥ x)).1
   refine ⟨jNumeratorPoly2 D ℚ *ᵥ x + (c - t) • D.w + (1 : ℚ) • hMulBound6 D ℚ *ᵥ y + (1 : ℚ) • BinaryPolynomial2 D ℚ *ᵥ z, ?_, ?_⟩
   · simp only [map_add, map_smul]
-    rw [h, rho_weight_vector e a, complex_rho_grade_one_blocks e a (proj_one_mul_vec_mem_grade_one y), complex_rho_grade_two_blocks e a (rho_inv_mul_rho z), (hStepAux5 e a (proj_zero_mul_vec_mem_grade_zero x)).1, (hStepAux5 e a (proj_zero_mul_vec_mem_grade_zero x)).2, (blocks_of_graded_projections e a x).1, (blocks_of_graded_projections e a y).2.1, (blocks_of_graded_projections e a z).2.2]
+    rw [h, rho_weight_vector e a, complex_rho_grade_one_blocks e a (proj_one_mul_vec_mem_grade_one y), complex_rho_grade_two_blocks e a (rho_inv_mul_rho z), (higher_blocks_eq_zero_of_mem_grade_zero e a (proj_zero_mul_vec_mem_grade_zero x)).1, (higher_blocks_eq_zero_of_mem_grade_zero e a (proj_zero_mul_vec_mem_grade_zero x)).2, (blocks_of_graded_projections e a x).1, (blocks_of_graded_projections e a y).2.1, (blocks_of_graded_projections e a z).2.2]
     simp only [((a.l.hML2 g r).1 ℚ _ _ _ _ _ _ _ _ _).1]
     simp
   · simp only [mulVec_add, mulVec_smul, alpha_grade_zero_projection, annihilates_weight_vector, alpha_eq_zero_of_positive_grade e (k := 0) (proj_one_mul_vec_mem_grade_one y), alpha_eq_zero_of_positive_grade e (k := 1) (rho_inv_mul_rho z), smul_zero, add_zero]

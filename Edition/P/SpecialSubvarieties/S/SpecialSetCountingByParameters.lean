@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.extendedDegree
 open PureShimura2 MixedShimura3 MixedShimura3.MixedDatum MixedShimura3.T MixedShimura3.J MvPolynomial Filter Topology Metric Matrix
-open Siegel2 (Orthogonal2 IsHolomorphicAtIdentity)
+open Siegel2 (NonzeroScalarProportional IsHolomorphicAtIdentity)
 open Siegel2.F (embed2)
 open MixedShimura2 (FixesLowVectors co modular_uniform_below_budget UpperIndex)
 open MixedShimura2.N (projectively_equivalent_symm monomial_map_apply mem_closed_of_proportional subset_of_closed6)
@@ -72,7 +72,7 @@ def parameterFiber (D : MixedShimura2.AsympMonotone g r M 𝔲) (θ : Vec2 B.D.n
 
 variable (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyticInputs) {c₁ : ℝ} {𝒯} (hg : MixedShimura2.Good g M c₁ 𝒯) {blockFamily2} (hb : B.D.Base M θ blockFamily2)
 include a hb
-theorem left_independent_input_proof (x₀ : LieAndAnalyticInputs) (exists_singleton_norm_lower_bound : AnalyticCountableUnionCriterion) {K : ℕ} (cn : ArithmeticComputability (stateAt (co (r := r) M) θ) b K) {W : B.P r → Prop} (h : paddedTensor (B.X r) (stateAt (co M) θ) b W) (l : B.L r)
+theorem card_admissible_finset_le_of_countable (x₀ : LieAndAnalyticInputs) (exists_singleton_norm_lower_bound : AnalyticCountableUnionCriterion) {K : ℕ} (cn : ArithmeticComputability (stateAt (co (r := r) M) θ) b K) {W : B.P r → Prop} (h : paddedTensor (B.X r) (stateAt (co M) θ) b W) (l : B.L r)
     (height_bound_of_offdiag : {z ∈ complexDimension2 l | W z}.Countable) (T : Finset (B.P r)) (hT : ∀ p ∈ T, IsAdmissiblePoint2 b p ∧ IsAdmissibleExtension l p ∧ W p) : T.card ≤ K := by
   obtain ⟨P, ι, _, U, h1, h2, h3⟩ := h
   refine not_lt.1 fun k => ?_
@@ -89,7 +89,7 @@ theorem left_independent_input_proof (x₀ : LieAndAnalyticInputs) (exists_singl
     ⟨t, t1, rfl⟩ ⟨0, z0, rfl⟩))
 include hg
 theorem orthogonal_modularAction {γ δ} (u : γ ∈ MixedShimura2.degree_closure_realization g r M) (v : δ ∈ B.D.level2 M) {z : B.P r} (m : z ∈ B.X r) (m' : modularAction γ δ z ∈ B.X r) :
-    Orthogonal2 (stateAt (co M) θ z) (stateAt (co M) θ (modularAction γ δ z)) :=
+    NonzeroScalarProportional (stateAt (co M) θ z) (stateAt (co M) θ (modularAction γ δ z)) :=
   tensor_proportional2 ((((a.b.hMLeB2 g r M _ _ hg).mem _).1 u).2 _ m.1) ((hb.sep _ m.2 _ m'.2).2 ⟨δ, v, rfl⟩)
 section
 variable {D : MixedShimura2.AsympMonotone g r M 𝔲} {w : ℕ} (c₀ : Fin D.n × κ) (j : Fin w → Fin D.n × κ) (s : Fin w → ℂ) {Z : MixedShimura2.coefficientSpace g r M 𝔲}
@@ -143,7 +143,7 @@ variable (trace_mul_neg : frameTransportUnderBasisChange) (l1 : SpecialSubvariet
     t.1⁻¹ * γ ∈ MixedShimura2.degree_closure_realization g r M ∧ t.2⁻¹ * δ ∈ B.D.level2 M) {𝒩 : Finset (Set (B.P r))} (hCover49 : ∀ l y, IsAdmissiblePoint2 b y → IsAdmissibleExtension l y → SizeAtMost2 l N → complexDimension2 l ∈ 𝒩)
 include x₀ trace_mul_neg l1 red hG hCover49
 theorem norm2 {S : Set (B.P r)} (h : KernelTestBounds M S N) {q : B.P r} (hq : q ∈ S) : ∃ t ∈ G, ∃ l y, FixesLowVectors t.1 ∧ t.2 ∈ B.D.level2 3 ∧ complexDimension2 l ∈ 𝒩 ∧ IsAdmissiblePoint2 b y ∧
-    IsAdmissibleExtension l y ∧ Orthogonal2 (stateAt (co M) θ q) (stateAt (co M) θ (modularAction t.1⁻¹ t.2⁻¹ y)) ∧ S = MixedDatum.relfinrank_bounds_of_orbit_card M (modularAction t.1⁻¹ t.2⁻¹ '' complexDimension2 l) := by
+    IsAdmissibleExtension l y ∧ NonzeroScalarProportional (stateAt (co M) θ q) (stateAt (co M) θ (modularAction t.1⁻¹ t.2⁻¹ y)) ∧ S = MixedDatum.relfinrank_bounds_of_orbit_card M (modularAction t.1⁻¹ t.2⁻¹ '' complexDimension2 l) := by
   have L := (l1 g r B).2
   have wd : ∀ l x, IsAdmissibleExtension l x → scheme_bound_of_auxiliary_inputs l x = complexDimension2 l := fun l x h => Set.ext ((L l x).1 h).2
   have mm : ∀ {γ δ}, γ ∈ MixedShimura2.degree_closure_realization g r M → δ ∈ B.D.level2 M → ∀ p ∈ B.X r, modularAction γ δ p ∈ B.X r := fun u v p h =>
@@ -182,7 +182,7 @@ theorem special_count_bound (exists_singleton_norm_lower_bound : AnalyticCountab
     {S : Set (B.P r)} (cl : Siegel2.F.Closed2 (B.X r) (Siegel2.F.coordForm (stateAt D.θ θ)) S) (h : KernelTestBounds M S N) (c₀ : Fin D.n × κ) (j : Fin w → Fin D.n × κ)
     (s : Fin w → ℂ) (hc : (embed2 (stateAt D.θ θ) c₀ '' {τ ∈ S | stateAt D.θ θ τ c₀ ≠ 0 ∧ embed2 (stateAt D.θ θ) c₀ τ ∘ j = s}).Countable)
     (Q : Finset (B.P r)) (h1 : ∀ p ∈ Q, p ∈ S ∧ stateAt D.θ θ p c₀ ≠ 0 ∧ embed2 (stateAt D.θ θ) c₀ p ∘ j = s)
-    (h2 : ∀ p ∈ Q, ∀ q ∈ Q, Orthogonal2 (stateAt D.θ θ p) (stateAt D.θ θ q) → p = q) :
+    (h2 : ∀ p ∈ Q, ∀ q ∈ Q, NonzeroScalarProportional (stateAt D.θ θ p) (stateAt D.θ θ q) → p = q) :
     Q.card ≤ K * (Fintype.card (UpperIndex r → Siegel2.LayeredIndex g M) * (G.card * 𝒩.card)) := by
   classical
   have hDetProd2 := a.b.hMLeB2 g r M _ _ hg
@@ -191,7 +191,7 @@ theorem special_count_bound (exists_singleton_norm_lower_bound : AnalyticCountab
   obtain ⟨n, hn⟩ := MixedShimura2.C.exists_common_monomial_degree D
   have key : ∀ p : Q, ∃ o, ∃ t ∈ G, ∃ l y, FixesLowVectors t.1 ∧ t.2 ∈ B.D.level2 3 ∧ complexDimension2 l ∈ 𝒩 ∧ IsAdmissiblePoint2 b y ∧ IsAdmissibleExtension l y ∧
       S = MixedDatum.relfinrank_bounds_of_orbit_card M (modularAction t.1⁻¹ t.2⁻¹ '' complexDimension2 l) ∧ parameterFiber D θ c₀ j s (Z o) (modularAction t.1⁻¹ t.2⁻¹ y) ∧
-        Orthogonal2 (stateAt D.θ θ p) (stateAt D.θ θ (modularAction t.1⁻¹ t.2⁻¹ y)) := fun ⟨p, hp⟩ => by
+        NonzeroScalarProportional (stateAt D.θ θ p) (stateAt D.θ θ (modularAction t.1⁻¹ t.2⁻¹ y)) := fun ⟨p, hp⟩ => by
     obtain ⟨a1, a2, a3⟩ := h1 p hp
     have m := subset_of_closed6 cl a1
     choose o ho using (hDetProd2.off p.1 m.1).2
@@ -199,7 +199,7 @@ theorem special_count_bound (exists_singleton_norm_lower_bound : AnalyticCountab
     obtain ⟨-, -, -, hMatrixConclusion⟩ := ((a.l.hMatrixInput g r).2.2 p.1 m.1).2.2.2.2.2 𝔲 D.symm
     obtain ⟨q, hqMemFiber, hqMemZ⟩ : ∃ q ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) p.1, q ∈ (Z o).Z :=
       ⟨_, hMatrixConclusion.ge ⟨_, (hNormPowBound2.self_of_nhdsWithin m.1).1, rfl⟩, (hNormPowBound2.self_of_nhdsWithin m.1).2⟩
-    have hPairRelation : Orthogonal2 (stateAt D.θ θ p) (stateAt D.θ θ (q, p.2)) :=
+    have hPairRelation : NonzeroScalarProportional (stateAt D.θ θ p) (stateAt D.θ θ (q, p.2)) :=
       tensor_proportional2 ((D.sep _ m.1 q hqMemFiber.1).2 (MixedShimura2.mem_orbit_hull _ hqMemFiber)) ⟨1, one_ne_zero, (one_smul _ _).symm⟩
     obtain ⟨t, ht, l, y, i, d, theta_mem_projective_cone, y2, hYRelation, hModelInput, hModelAux⟩ := norm2 a x₀ hg hb trace_mul_neg l1 red hG hCover49 h (mem_closed_of_proportional cl a1 (b := (q, p.2)) ⟨hqMemFiber.1, m.2⟩ hPairRelation)
     have m' : modularAction t.1⁻¹ t.2⁻¹ y ∈ B.X r := subset_of_closed6 cl (hModelAux.ge (mem_orbit_hull ⟨y, hYRelation, rfl⟩))
@@ -223,7 +223,7 @@ theorem special_count_bound (exists_singleton_norm_lower_bound : AnalyticCountab
   replace height_bound_of_offdiag : {z ∈ complexDimension2 (l p₁) | parameterFiber D θ c₀ j s (Z (o p₁)) (modularAction (t p₁).1⁻¹ (t p₁).2⁻¹ z)}.Countable := by
     refine height_bound_of_offdiag.mono fun z u => ?_
     exact ⟨_, ⟨(hMulLe19 p₁).ge (mem_orbit_hull ⟨z, u.1, rfl⟩), u.2⟩, action_inv_cancel4 a i _ (admissible_locus_subset u.1)⟩
-  have := left_independent_input_proof a hb x₀ exists_singleton_norm_lower_bound cn ((parameter_fiber_definable a hg hb c₀ j s d1 (d2 (o p₁))).pull (modularAction_linearizable a x₀ hg.grading_rep.1 (dvd_trans ⟨2, rfl⟩ hg.grading_rep.2.1) hb i
+  have := card_admissible_finset_le_of_countable a hb x₀ exists_singleton_norm_lower_bound cn ((parameter_fiber_definable a hg hb c₀ j s d1 (d2 (o p₁))).pull (modularAction_linearizable a x₀ hg.grading_rep.1 (dvd_trans ⟨2, rfl⟩ hg.grading_rep.2.1) hb i
     (inv_mem (hLower8 p₁)))) (l p₁) height_bound_of_offdiag (U.image y)
     (Finset.forall_mem_image.2 fun p hp => ⟨hMulLe18 p, (hU p hp).2.2.le (hWitness34 p), by rw [← (hU p hp).1, ← (hU p hp).2.1]; exact hMatch3 p⟩)
   rw [Finset.card_image_of_injOn fun p hp p' hp' e => Subtype.ext (h2 _ p.2 _ p'.2 (projectively_equivalent_trans (hEquiv6 p) (by

@@ -40,7 +40,7 @@ theorem Comparison3 (c2 : scaleFactor5.LocalChartsExist) : DensePeriodSubspaceIs
   obtain ⟨Ω, hOmegaSpec, hOmegaEq⟩ := f.shiftDerivation
   obtain ⟨Γ, g1, g2⟩ := f.hgZero2
   have hBLarge : 65536 ≤ b := hb
-  have nb : (b + 2) * b ≤ b' := (quadratic_bounds_le_two_pow_triple (by omega) le_rfl le_rfl).2.2.trans ((Nat.pow_le_pow_right two_pos (by omega)).trans ((discriminant_estimates_le_bound hb).trans l))
+  have nb : (b + 2) * b ≤ b' := (quadratic_bounds_le_two_pow_triple (by omega) le_rfl le_rfl).2.2.trans ((Nat.pow_le_pow_right two_pos (by omega)).trans ((two_pow_mul_le_A_one hb).trans l))
   have e : ∀ y ∈ O', ∀ P, eval (ψ' y) (aeval Q P) = eval (ψ y) P := fun y hy P => by
     rw [ev, ← funext (h y hy).2.2.1]
   have g : ∀ y ∈ O', scale2 b (‖y‖ + ‖ψ y‖) ≤ scale2 b' (‖y‖ + ‖ψ' y‖) := fun y hy => by

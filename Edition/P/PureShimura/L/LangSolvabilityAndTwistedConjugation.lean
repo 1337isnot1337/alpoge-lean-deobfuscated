@@ -78,7 +78,7 @@ theorem langSurjectivity_of_complete {c} (u : IsUnit (c.factorial : E.W.toSubrin
   refine ⟨_, map_mem_G2 (mem_ring E γ).d.two k1_2, ν, (map_mul _ _ _).symm.trans ((congrArg E.O.subtype.mapMatrix k2).trans ?_)⟩
   rw [map_mul, mapMatrix_tensorPow, hZetaMap]
   exact congrArg _ (Matrix.ext fun _ _ => t1 _)
-theorem eventual_base_mem (ta : LangSurjectivity H E) (le : Λ' ≤ Λ) (h : ϱ ∈ G H Λ ⊤) (e : ϱ * rhoInv = 1) (a : rhoInv * ϱ.map E.τ ∈ G H Λ' E.O.toSubring) :
+theorem exists_decomp_of_langSurjectivity (ta : LangSurjectivity H E) (le : Λ' ≤ Λ) (h : ϱ ∈ G H Λ ⊤) (e : ϱ * rhoInv = 1) (a : rhoInv * ϱ.map E.τ ∈ G H Λ' E.O.toSubring) :
     ∃ g ∈ G H Λ (⊤ : Subring K), ∃ ν, (∀ i, |H.wt i ⬝ᵥ ν| ≤ ε) ∧ ∃ k ∈ G H Λ' E.O.toSubring, ϱ = g.map E.ι * (H.scale2 ν E.v * k) := by
   have c : ∀ N, ((List.range N).map fun j => (rhoInv * ϱ.map E.τ).map (E.τ ^ j : F ≃+* F)).prod = rhoInv * ϱ.map (E.τ ^ N : F ≃+* F) :=
     fun N => by
@@ -143,7 +143,7 @@ theorem exists_fixed_lift (ta : LangSurjectivity H E) (la : LangSolvable H E) (h
   obtain ⟨χ, x1, hChiSpec⟩ := ratIndicator (H := H) E.basics2.2.2.2.2.2 o
   have lv : ∀ {M : SquareMatrix n F} {w η}, M ∈ N H Λ E.O.toSubring → WittMultiIndex H w M → (∀ v, w v ⬝ᵥ η = v ⬝ᵥ η) → M ∈ G H (hPrimeCase Λ η) E.O.toSubring :=
     fun a b c => mem_levi_of_block_diagonal hGammaInput.x hGammaInput.d a.1 fun i j f => b i j fun z => f (by rw [z, c])
-  obtain ⟨g, hgMem, ν, hν, k, k1_2, r⟩ := eventual_base_mem E γ ta (Λ' := hPrimeCase Λ χ) inf_le_left h e (lv a' hw x1)
+  obtain ⟨g, hgMem, ν, hν, k, k1_2, r⟩ := exists_decomp_of_langSurjectivity E γ ta (Λ' := hPrimeCase Λ χ) inf_le_left h e (lv a' hw x1)
   obtain ⟨g1, g2, hDecomp⟩ := inv_mem_and_mul_inv_eq_one hTagged2 hgMem
   obtain ⟨θ, hθ⟩ : ∃ θ, θ = H.scale2 ν E.v * k := ⟨_, rfl⟩
   have hThetaMem : θ ∈ G H (hPrimeCase Λ χ) ⊤ := hθ ▸ mul_mem (SecondAuxIndex.T_le_G (torusElt_mem_torus2 _ _)) (mem_G_of_le le_top k1_2)

@@ -39,7 +39,7 @@ theorem lo_ge_one_and_hi_le_of_subset (hη : 0 < η) (hl : 0 < l) (h : joinShift
   (Set.Ioo_subset_Ioo_iff (lo_lt_hi2 hη hl)).1 h
 
 theorem orthogonal_of_window_bounds2 (hp : 7 ≤ p) (hη : 0 < η) (hEtaLtQuarter : η < 1 / 4) (_hl : 0 < l)
-    (h : 1 ≤ lo η l ∧ upperWindow η l ≤ p) : Orthogonal2 p η l where
+    (h : 1 ≤ lo η l ∧ upperWindow η l ≤ p) : WindowBounds p η l where
   hScaledBound8 := hp
   hEtaPos := hη
   hComponent9 := hEtaLtQuarter

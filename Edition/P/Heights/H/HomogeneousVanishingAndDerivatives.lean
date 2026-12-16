@@ -94,7 +94,7 @@ theorem ratio_scalar_descends {κ : Type} (L : (ι → ℂ) →ₗ[ℂ] κ → �
   rw [← LinearMap.toMatrix'_mulVec]
   simp only [map_sum, map_mul, eval_C, eval_X]
   rfl
-theorem left_independent_input_proof (g : ℕ) : ¬ Fintype.card (Option (Fin g) → Fin (((g + 1) * 4 ^ 2) ^ g + 1)) ≤ ((g + 1) * ((g + 1) * 4 ^ 2) ^ g * 4 ^ 2) ^ Fintype.card (Fin g) := by
+theorem not_card_fun_option_le_pow (g : ℕ) : ¬ Fintype.card (Option (Fin g) → Fin (((g + 1) * 4 ^ 2) ^ g + 1)) ≤ ((g + 1) * ((g + 1) * 4 ^ 2) ^ g * 4 ^ 2) ^ Fintype.card (Fin g) := by
   rw [Fintype.card_fun, Fintype.card_option, Fintype.card_fin, Fintype.card_fin, mul_right_comm, mul_pow _ (_ ^ g), ← pow_succ']
   exact (Nat.pow_lt_pow_left (Nat.lt_succ_self _) g.succ_ne_zero).not_ge
 theorem evalRight {K T : Type} [Field K] (e : K →+* ℂ) (ρ : ι → ℂ) (u : T → ι → K) (w : ι → K) (H : ∀ p : ι → K, (∀ t, p ⬝ᵥ u t = 0) → p ⬝ᵥ w = 0)

@@ -19,12 +19,12 @@ variable {D : Datum2} {K : LocalAlgebraicChart D} (H : PointCountHypotheses) (lv
 
 theorem principal_anti_of_dvd (v : M ∣ N) : D.level2 N ≤ D.level2 M :=
   Subgroup.closure_mono fun _ h => ⟨h.1, fun i j => (Int.natCast_dvd_natCast.2 v).trans (h.2 i j)⟩
-theorem homogeneous_mono_level (v : M ∣ N) (m : D.hFLe3 M w f) : D.hFLe3 N w f := ⟨m.1, fun γ h => m.2 γ (principal_anti_of_dvd v h)⟩
+theorem homogeneous_mono_level (v : M ∣ N) (m : D.IsAutomorphicForm M w f) : D.IsAutomorphicForm N w f := ⟨m.1, fun γ h => m.2 γ (principal_anti_of_dvd v h)⟩
 theorem map_mul7 (β γ : IntGL D.n) : castMap2 (β * γ) = castMap2 β * castMap2 γ := L.cast_integral_matrix_mul β γ
 def eligible (K : LocalAlgebraicChart D) (k : ℕ) (θ : Vec2 D.n ℝ → Fin r → ℂ) (c : HasBoundedDuplicationModel D) (N : ℕ) (d : HasBoundedDuplicationModel D) : Prop := d.σ = c.σ ∧ K.IsComponentwiseRelated d k θ θ ∧
-  ∀ w f f', k ∣ w → TaggedMatrixRank D w f → D.hFLe3 N w f' → K.J c w f f' → K.J d w f f'
+  ∀ w f f', k ∣ w → TaggedMatrixRank D w f → D.IsAutomorphicForm N w f' → K.J c w f f' → K.J d w f f'
 def DegreeCompatible (K : LocalAlgebraicChart D) (k : ℕ) (c : HasBoundedDuplicationModel D) (N : ℕ) (g a : SquareMatrix D.n ℚ) : Prop := padicGL D a ∧
-  ∀ w f f', k ∣ w → TaggedMatrixRank D w f → D.hFLe3 N w f' → K.J c w f f' → K.J c w (certificateBoxes D (realMatrix g) w f) (certificateBoxes D (realMatrix a) w f')
+  ∀ w f f', k ∣ w → TaggedMatrixRank D w f → D.IsAutomorphicForm N w f' → K.J c w f f' → K.J c w (certificateBoxes D (realMatrix g) w f) (certificateBoxes D (realMatrix a) w f')
 theorem DegreeCompatible.le (v : M ∣ N) (h : DegreeCompatible K k c N g a) : DegreeCompatible K k c M g a := ⟨h.1, fun w f f' p q m => h.2 w f f' p q (homogeneous_mono_level v m)⟩
 
 theorem inj (hEmbedding6 : IsCompactFactorProjection D e) (q : padicGL D a) (q' : padicGL D a') (h : e.map ofReal * criterion_of_coordinate_denominators D a = e.map ofReal * criterion_of_coordinate_denominators D a') : a = a' := by
@@ -58,7 +58,7 @@ theorem slash_slash_eq_mul (q : padicGL D a') (hx : x ∈ D.X) : certificateBoxe
   rw [scaleFactor5.K.slash_slash_eq_slash_mul H.cn _ (hZero5 H q) hx, L.ratMatrixToReal_mul]
 theorem mul_mem7 (q : padicGL D a) (q' : padicGL D a') : padicGL D (a * a') := ((H.el D).2.1 a q).2.2.1 a' q'
 include finiteIndex in
-theorem tagged_of_homogeneous (hPos13 : 0 < N) (m : D.hFLe3 N w f) : TaggedMatrixRank D w f := by
+theorem tagged_of_homogeneous (hPos13 : 0 < N) (m : D.IsAutomorphicForm N w f) : TaggedMatrixRank D w f := by
   obtain ⟨Δ, a1, a2, a3⟩ := scaleFactor5.K.exists_finite_coset_reps (Γ := D.level2 N) (Λ := D.level2 3) fun z => ((finiteIndex D).1 _ hPos13).2.index_ne_zero
     (Subgroup.relIndex_eq_zero_of_le_right ((finiteIndex D).1 3 three_pos).1 z)
   refine ⟨m.1, (a1.image fun γ (y : D.X) => EntrywiseAnalyticAt.certificateBoxes D γ w f y).subset ?_⟩
@@ -80,7 +80,7 @@ theorem mem_level_of_compatible {r : ℕ} {ξ η : Vec2 D.n ℝ → Fin r → �
 variable (B : ExpansionTermIndex 3 k θ) (hEmbedding6 : IsCompactFactorProjection D e)
 include B
 include finiteIndex K in
-theorem exists_level_homogeneous_action (q : padicGL D a) (hPos13 : 0 < N) : ∃ d, 0 < d ∧ ∀ w f, k ∣ w → D.hFLe3 N w f → D.hFLe3 (N * d) w (certificateBoxes D (realMatrix a) w f) := by
+theorem exists_level_homogeneous_action (q : padicGL D a) (hPos13 : 0 < N) : ∃ d, 0 < d ∧ ∀ w f, k ∣ w → D.IsAutomorphicForm N w f → D.IsAutomorphicForm (N * d) w (certificateBoxes D (realMatrix a) w f) := by
   obtain ⟨d, d0, h⟩ := scaleFactor5.K.conj H.cn lv q.1
   refine ⟨d, d0, fun w f v m => ⟨(taggedRank_action (K := K) H B v (tagged_of_homogeneous H finiteIndex hPos13 m) q).1, fun γ n y hy => (modular_eq_iff_slash_fixed H n hy).2 ?_⟩⟩
   obtain ⟨β, b, z⟩ := h N γ n
@@ -106,9 +106,9 @@ theorem exists_congruence_relating (c : HasBoundedDuplicationModel D) (q : padic
 include bs finiteIndex
 variable (hRowCurrent : K.IsComponentwiseRelated c k θ θ) (t : ParameterFiberPair c.σ (K.IsComponentwiseRelated · k θ θ)) (hPos13 : 0 < N) (v : 3 ∣ N)
 include hRowCurrent t hPos13 v
-theorem sector_and_auxiliary_inputs (q : padicGL D a) (q' : padicGL D a') (h : ∀ w f f', k ∣ w → TaggedMatrixRank D w f → D.hFLe3 N w f' → K.J c w f f' →
+theorem sector_and_auxiliary_inputs (q : padicGL D a) (q' : padicGL D a') (h : ∀ w f f', k ∣ w → TaggedMatrixRank D w f → D.IsAutomorphicForm N w f' → K.J c w f f' →
     ∃ F, K.J d w F (certificateBoxes D (realMatrix a) w f') ∧ K.J d w F (certificateBoxes D (realMatrix a') w f')) : ∃ β ∈ D.level2 N, a = castMap2 β * a' := by
-  have p : ∀ w f', k ∣ w → D.hFLe3 N w f' → certificateBoxes D (realMatrix a) w f' =ᶠ[𝓝[D.X] d.y'] certificateBoxes D (realMatrix a') w f' := fun w f' u m => by
+  have p : ∀ w f', k ∣ w → D.IsAutomorphicForm N w f' → certificateBoxes D (realMatrix a) w f' =ᶠ[𝓝[D.X] d.y'] certificateBoxes D (realMatrix a') w f' := fun w f' u m => by
     obtain ⟨f, z, -⟩ := exists_conjugate_family_matching H B hRowCurrent t (ι := Unit) (fun _ => u) fun _ => tagged_of_homogeneous H finiteIndex hPos13 m
     obtain ⟨F, j, j'⟩ := h w _ f' u (z ()).1 m (z ()).2
     exact ((properties_and_iff H j).2.2.2 _).1 j'

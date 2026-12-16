@@ -128,7 +128,7 @@ theorem scaledPowersIntegral.pow {N : ℕ} {η : SquareMatrix n (HasBoundedProje
   let ⟨a, d, b, c⟩ := h
   ⟨pow_pos a m, d, b, fun k => by rw [Nat.cast_pow, ← smul_pow, ← pow_mul]; exact c _⟩
 variable [Fact p.Prime] {e : Environment D C p}
-theorem IntegralChangeOfBasis.eventual_base_mem {P : CoordinateFamily e} {y a E} (h : IntegralChangeOfBasis P ⟨y, a, E⟩) (E' : hFLe3 e) : IntegralChangeOfBasis P ⟨y, a, E'⟩ := by
+theorem IntegralChangeOfBasis.eventual_base_mem {P : CoordinateFamily e} {y a E} (h : IntegralChangeOfBasis P ⟨y, a, E⟩) (E' : EnvironmentMatrix e) : IntegralChangeOfBasis P ⟨y, a, E'⟩ := by
   obtain ⟨P', Q', a1, ⟨d, c, α, hk, e1, e2, -⟩, a2⟩ := h
   obtain ⟨-, -, β, -, e3, -⟩ := id hk
   exact ⟨P', ⟨Q'.y, Q'.a, E' * normProduct.criterion_of_coordinate_denominators β⟩, a1, ⟨d, c, α, hk, e1, e2, by rw [Matrix.mul_assoc, ← rat_cast_int_matrix_mulVec, e3, rat_cast_single_one, Matrix.mul_one]⟩, a2⟩

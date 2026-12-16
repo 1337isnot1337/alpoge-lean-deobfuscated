@@ -18,13 +18,13 @@ open Coordinates4 (Qbar)
 variable {k F K L σ : Type} [Field k] [Field F] [Field K] [Field L] [Algebra k K] [Fintype σ] [DecidableEq σ]
 
 variable (k K) in
-def HasResidualProperty (w : ℕ) : Prop := ∃ (σ : Type) (_ : Fintype σ) (_ : DecidableEq σ) (z : σ → K) (D : _), hFLe3 (k := k) z D ∧ RatiosGenerate k (inWidth D w : Set K)
+def HasResidualProperty (w : ℕ) : Prop := ∃ (σ : Type) (_ : Fintype σ) (_ : DecidableEq σ) (z : σ → K) (D : _), TranscendenceBasisWithDualDerivations (k := k) z D ∧ RatiosGenerate k (inWidth D w : Set K)
 
 theorem mem_cubicResidual_iff_tagged2 {D : σ → Derivation k K K} {m : ℕ} {g : K} : g ∈ inWidth D m ↔ TaggedIndex D m (fun _ => 1) g := by simp only [inWidth, mem_weightedDerivationSpace_iff]
 
 variable [CharZero k]
 
-theorem cubicResidual_property_of_level (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) {w : ℕ} (h : HasResidualProperty k K w) {z : σ → K} {D : σ → Derivation k K K} (hCoeffs4 : hFLe3 z D) : RatiosGenerate k (inWidth D w : Set K) := by
+theorem cubicResidual_property_of_level (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) {w : ℕ} (h : HasResidualProperty k K w) {z : σ → K} {D : σ → Derivation k K K} (hCoeffs4 : TranscendenceBasisWithDualDerivations z D) : RatiosGenerate k (inWidth D w : Set K) := by
   obtain ⟨σ', _, _, z', D', hExtendedInput, a⟩ := h
   obtain ⟨c, c0, hc⟩ := (derivation_space_properties_proof k K hCoeffs4.fg σ' z' D' hExtendedInput w).2.2.1 σ z D hCoeffs4
   exact adjoin_ratios_eq_top_of_scaled (pow_ne_zero w c0) (fun g p => (hc w g).1 p) a
@@ -75,7 +75,7 @@ theorem hAuxBound6 : UniformBounds2.GeneralPositionBoundAssembly := by
   intro left_supplement_of_base sub down2 toTensor2 _ lower_comparison_of_hypotheses derivation_space_properties_proof _ form_homogeneous_quotient hm0 n
   obtain ⟨m, m0, hm⟩ := hm0 n
   refine ⟨(n + 1) * m + 1 + m + m * ((n + 1) * m + 1), fun w hw k K _ _ _ _ z D interp gt tb du => ?_⟩
-  have hCoeffs4 : hFLe3 z D := ⟨gt.1, tb, fun a b => (congrFun (congrFun du a) b).trans Matrix.one_apply⟩
+  have hCoeffs4 : TranscendenceBasisWithDualDerivations z D := ⟨gt.1, tb, fun a b => (congrFun (congrFun du a) b).trans Matrix.one_apply⟩
   obtain ⟨F, _, _, ⟨_⟩⟩ : ∃ (F : Type) (_ : Field F) (_ : Algebra k F), Nonempty (Algebra Qbar F) := by
     have : Algebra.IsAlgebraic ℚ Qbar := AlgebraicClosure.isAlgebraic ℚ
     exact ⟨AlgebraicClosure k, inferInstance, inferInstance,

@@ -21,14 +21,14 @@ include h
 theorem interpolation_data_of_dimension_bound {e Δ Q : ℕ} {B : ℝ} (hDim10 : ∀ j N (f : Fin N → Vec2 D.n ℝ → ℂ), (∀ i, coefficientSpace D Γ 1 (p * j) (f i)) →
       LinearIndependent ℂ (fun i (y : D.X) => f i y) → N ≤ Δ * (j + 1) ^ e) {S : Set _} (s1 : ∀ y ∈ S, y ∈ D.X ∧ HasBoundedRepresentative B (z y))
     (s2 : ∀ j ≤ Q, ∀ f, coefficientSpace D Γ 1 (p * j) f → (∀ y ∈ S, f y = 0) → ∀ y ∈ D.X, f y = 0) : Condition D.X 1 z e Δ Q B := by
-  refine ⟨h.exists_torsion_mul_eval_ne_zero, fun j N P a b => ?_, S, fun y m => (s1 y m).1, fun y m => by simpa using (s1 y m).2.2, fun j l P a b y m =>
+  refine ⟨h.isAnalyticallyIrreducible, fun j N P a b => ?_, S, fun y m => (s1 y m).1, fun y m => by simpa using (s1 y m).2.2, fun j l P a b y m =>
     h.nz m (s2 j l _ (h.scale2 a) (fun y m => by rw [b y m, zero_pow h.n0.ne', mul_zero]) y m)⟩
   obtain ⟨i, hi⟩ := Function.ne_iff.1 (h.z0 _ base_point_mem_domain)
   have x := isHomogeneous_X_pow (R := ℂ) i (n * j - j)
   refine hDim10 j N _ (fun t => h.filteredWindow (P := P t * X i ^ (n * j - j)) ?_) (Fintype.linearIndependent_iff.2 fun c hc => ?_)
   · simpa only [Nat.add_sub_cancel' (Nat.le_mul_of_pos_left j h.n0)] using IsHomogeneous.mul (a t) x
   refine Fintype.linearIndependent_iff.1 b c (funext fun y => ?_)
-  rcases h.exists_torsion_mul_eval_ne_zero _ _ (∑ t, c t • P t) _ ((homogeneousSubmodule κ ℂ j).sum_mem fun t _ => Submodule.smul_mem _ _ (a t)) x
+  rcases h.isAnalyticallyIrreducible _ _ (∑ t, c t • P t) _ ((homogeneousSubmodule κ ℂ j).sum_mem fun t _ => Submodule.smul_mem _ _ (a t)) x
     fun y m => mul_left_cancel₀ (pow_ne_zero j (h.hJCastNonneg y m)) (by
       simpa [Finset.sum_mul, Finset.mul_sum, smul_eval, mul_assoc, mul_left_comm] using congrFun hc ⟨y, m⟩) with q | q
   · simpa [smul_eval] using q y y.2

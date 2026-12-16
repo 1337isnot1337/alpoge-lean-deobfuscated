@@ -41,7 +41,7 @@ theorem curve_point_gives_solution {n c N j : ℕ} {L : LieLattice2 n} {h : Vec2
   have u' := fun (k : ℤ) (w : k ∣ ((2 * c).factorial : ℕ)) => u k (w.trans (Int.natCast_dvd_natCast.2 ((Dvd.intro _ rfl).mul_left _)))
   exact ⟨hIntegralAtV, H.mem_hom_iff_intertwines (fun k w => by rw [Valuation.mem_integer_iff, map_inv₀, u' k w, inv_one]) hIntegralAtV, u'⟩
 end
-theorem discriminant_estimates_le_bound (m e n W c : ℕ) : ∃ K : ℕ, ∀ a b d l t q : ℝ, 0 ≤ a → 0 ≤ b → 0 ≤ t → 0 ≤ d + l → d ≤ m → t ≤ (n + 1 : ℕ) * a + n + W →
+theorem exists_pow_bound_of_linear_bounds (m e n W c : ℕ) : ∃ K : ℕ, ∀ a b d l t q : ℝ, 0 ≤ a → 0 ≤ b → 0 ≤ t → 0 ≤ d + l → d ≤ m → t ≤ (n + 1 : ℕ) * a + n + W →
     l ≤ (m ^ e : ℕ) * t → q ≤ (d + l + (b + t) + 2) ^ c → q ≤ (a + b + 2) ^ K :=
   ⟨_, fun a b d l t q a0 hBPos t0 d0 hd ht hl hq =>
     have z : 2 ≤ a + b + 2 := by linarith
@@ -59,7 +59,7 @@ theorem exists_small_prime_bound (wr : TorusFixesAndRegularElement) (idealUnit :
   obtain ⟨cH, ch⟩ := ch
   have hFactorialMulDetPos : 0 < (2 * c).factorial * (killingMatrix2 D.L ℤ).det.natAbs := mul_pos (Nat.factorial_pos _) (Int.natAbs_pos.2 fun z =>
     killing_det_ne_zero (R := ℚ) D.mem ((Int.cast_det (killingMatrix2 D.L ℤ)).symm.trans (by rw [z, Int.cast_zero])))
-  refine ⟨c, (discriminant_estimates_le_bound (Fintype.card (I c → I c)) e D.n ((2 * c).factorial * (killingMatrix2 D.L ℤ).det.natAbs) cH).imp
+  refine ⟨c, (exists_pow_bound_of_linear_bounds (Fintype.card (I c → I c)) e D.n ((2 * c).factorial * (killingMatrix2 D.L ℤ).det.natAbs) cH).imp
     fun K hK 𝔱 x δ N j mt i f hFCond g hGCond => ?_⟩
   obtain ⟨π, R, ν, pj, hRNonneg, hPowerComparison, t⟩ := proj idealUnit mt i f hFCond g
   obtain ⟨h, E, H, e0⟩ := hc 𝔱 x π mt pj

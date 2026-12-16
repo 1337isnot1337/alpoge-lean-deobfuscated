@@ -12,7 +12,7 @@ open Matrix NumberField MvPolynomial
 open Fintype (card)
 open Module (finrank)
 
-theorem compare_of_coordinate_dependence {F I H κ : Type} [Field F] (v : AbsoluteValue F ℝ) [Fintype I] [DecidableEq I] [Nonempty I] [Fintype H] [Fintype κ] {c : ℝ}
+theorem exists_abv_prod_det_le {F I H κ : Type} [Field F] (v : AbsoluteValue F ℝ) [Fintype I] [DecidableEq I] [Nonempty I] [Fintype H] [Fintype κ] {c : ℝ}
     (hs : ∀ (f : Equiv.Perm I → F) t, (∀ s, v (f s) ≤ t) → v (∑ s, f s) ≤ c * t) (b : κ → I → F) (e : H × I ≃ κ) :
     ∃ J : κ → I, v (∏ h, (of fun i => b (e (h, i))).det) ≤ c ^ card H * v (∏ k, b k (J k)) := by
   choose J hIndexJ using fun k => Finite.exists_max fun i => v (b k i)

@@ -124,6 +124,6 @@ theorem UniformCurveSpecialization.all {Ω R : Type} [Field Ω] [Field R] [Algeb
       Finset.sum_le_sum_of_subset ((Finset.subset_biUnion_of_mem T (Finset.mem_univ i)).trans Finset.subset_union_right),
       H i k E p (hp.mono ((Finset.subset_biUnion_of_mem G (Finset.mem_univ i)).trans Finset.subset_union_right))⟩⟩⟩
 end
-theorem IsDualTranscendenceFrame.homogeneous_coefficients {Ω R : Type} [Field Ω] [Field R] [Algebra Ω R] {n : ℕ} {z : Fin n → R} {D : Fin n → Derivation Ω R R} (h : IsDualTranscendenceFrame z D) : UniformBounds2.hFLe3 z D :=
+theorem IsDualTranscendenceFrame.homogeneous_coefficients {Ω R : Type} [Field Ω] [Field R] [Algebra Ω R] {n : ℕ} {z : Fin n → R} {D : Fin n → Derivation Ω R R} (h : IsDualTranscendenceFrame z D) : UniformBounds2.TranscendenceBasisWithDualDerivations z D :=
   ⟨h.1, h.2.1, fun a b => (congrFun (congrFun h.2.2 a) b).trans Matrix.one_apply⟩
 end PartialHomomorphisms

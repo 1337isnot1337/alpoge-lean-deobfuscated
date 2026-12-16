@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.F.LevelReduction
 open PureShimura2 PureShimura2.L PureShimura2.Datum2 Matrix Module IntermediateField
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open LinearGroup.CoordinateAgreement (ratio_eq_of_proportional2)
 
 theorem integralChangeOfBasis_smul {D : Datum2} {P s : IntGL D.n} {c : ℝ} {y} (a : IsAut2 D.L D.y₀ s) (h : D.IntegralChangeOfBasis P c y) : D.IntegralChangeOfBasis (s * P) c (act2 s y) := by

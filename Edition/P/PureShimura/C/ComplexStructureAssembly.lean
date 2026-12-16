@@ -76,7 +76,7 @@ theorem bounded_equiv_of_indep_specialization : ClassificationStatement := fun _
       rw [← one_mul (A (i + 1) * B), ← hIndexAux, mul_assoc (A i), ← mul_assoc, w, mul_assoc, ce, mul_assoc (A i)]
     · rw [mulVec_mulVec, ← map_mul, ← mul_assoc, w, map_mul, map_mul, ← mulVec_mulVec, ← mulVec_mulVec, hVConclusion, mulVec_zero]
     · rw [map_sub, sub_mulVec, hWitness i c cs ci _ a1, mv _ _ (hx i ▸ (lift_mul_doubledPeriodMatrix p l' y).symm), v3, mulVec_smul, sub_self]
-  have C := fun i => left_independent_input_proof (s := s) fun c cs => (hs' c cs).2.2.lt_or_gt.elim (fun ci => by
+  have C := fun i => rank_mul_add_card_le_and_ker_of_eigenvectors (s := s) fun c cs => (hs' c cs).2.2.lt_or_gt.elim (fun ci => by
     obtain ⟨w, hWSpec, hWidthBound, hWAux, hWWeights, hScaleLe⟩ := W i _ (hs' c cs).2.1 (by simpa using ci)
     exact ⟨star w, star_ne_zero.2 hWSpec, by rw [complexify_mulVec_star, hWidthBound]; simp, by rw [complexify_mulVec_star, hWAux], by rw [complexify_mulVec_star, hWWeights, star_zero],
       by rw [complexify_mulVec_star, hScaleLe, star_zero]⟩) (W i c cs)

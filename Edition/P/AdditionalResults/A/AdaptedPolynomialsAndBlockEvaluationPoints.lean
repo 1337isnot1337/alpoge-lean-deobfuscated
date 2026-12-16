@@ -34,8 +34,8 @@ theorem hWitness {n : ℕ} {u v : Fin n → Qbar} (p : ∀ i, u i ≠ 0) (q : �
     have := p i
     have := q 0
     exact congrArg algebraicTupleLogHeight (_root_.funext (Fin.forall_fin_two.2 ⟨mul_one _, by simp; field_simp⟩))
-variable {M κ δ k g g' e r : ℕ} {D : depth4 M κ δ} {H H' : hFLe3 M Qbar} {Y : Set (ProjCoords M)}
-theorem left_independent_input_proof {m : Fin r → hFLe3 M Qbar} (h : ∀ l, (m l).IsHomogeneous e) (i : ∀ a : Fin r → Qbar, ∑ l, C (a l) * m l ∈ D.I → a = 0) :
+variable {M κ δ k g g' e r : ℕ} {D : depth4 M κ δ} {H H' : FinSuccPolynomial M Qbar} {Y : Set (ProjCoords M)}
+theorem le_pow_of_isHomogeneous_independent_mod_ideal {m : Fin r → FinSuccPolynomial M Qbar} (h : ∀ l, (m l).IsHomogeneous e) (i : ∀ a : Fin r → Qbar, ∑ l, C (a l) * m l ∈ D.I → a = 0) :
     r ≤ (e + 1) ^ (M + 1) := by
   simpa using (Fintype.linearIndependent_iff.2 fun a z => congrFun (i a (by
     rw [MvPolynomial.ext (∑ l, C (a l) * m l) 0 fun α => ?_]
@@ -48,7 +48,7 @@ theorem isAdapted_mono (h : D.IsAdapted g H) (l : g ≤ g') : D.IsAdapted g' H :
 theorem isAdapted_mul (h : D.IsAdapted g H) (h' : D.IsAdapted g' H') : D.IsAdapted (g + g') (H * H') :=
   let ⟨_, a, b⟩ := h.2; let ⟨_, c, d⟩ := h'.2
   ⟨fun m => (D.prime.mem_or_mem m).elim h.1 h'.1, _, add_le_add a c, b.mul d⟩
-theorem isAdapted_prod {ι : Type} [Fintype ι] {H : ι → hFLe3 M Qbar} (h : ∀ i, D.IsAdapted g (H i)) : D.IsAdapted (card ι * g) (∏ i, H i) := by
+theorem isAdapted_prod {ι : Type} [Fintype ι] {H : ι → FinSuccPolynomial M Qbar} (h : ∀ i, D.IsAdapted g (H i)) : D.IsAdapted (card ι * g) (∏ i, H i) := by
   choose e a b using fun i => (h i).2
   have := D.prime
   exact ⟨fun m => let ⟨i, _, m⟩ := Ideal.IsPrime.prod_mem_iff.1 m; (h i).1 m, _, Finset.sum_le_card_nsmul _ _ _ fun i _ => a i,
@@ -57,7 +57,7 @@ theorem isAdapted_bind (h : D.IsAdapted g H) : D.IsAdapted (δ * g) (bind₁ D.F
   let ⟨_, a, b⟩ := h.2
   ⟨fun m => h.1 (Compatibility.hermitianDomain2 D.prime D.hom D.mapFilt (by have := D.two; omega) D.maps D.nd m), _, Nat.mul_le_mul_left _ a, b.aeval _ D.mapFilt⟩
 theorem evalAt (x : ProjCoords M) : eval x (bind₁ D.F H) = eval (map_mem2 D.F x) H := aeval_bind₁ (R := Qbar) x D.F H
-theorem eventual_base_mem {p : Fin r → hFLe3 M Qbar} (h : ∀ l, (p l).IsHomogeneous e) (i : ∀ a : Fin r → Qbar, ∑ l, C (a l) * p l ∈ D.I → a = 0)
+theorem exists_eval_det_ne_zero {p : Fin r → FinSuccPolynomial M Qbar} (h : ∀ l, (p l).IsHomogeneous e) (i : ∀ a : Fin r → Qbar, ∑ l, C (a l) * p l ∈ D.I → a = 0)
     (d : D.Lower2 k Y) (o : D.IsAdapted g H) (l : e + g ≤ k) :
     ∃ y : Fin r → ProjCoords M, (∀ i, y i ∈ Y ∧ eval (y i) H ≠ 0) ∧ (of fun i l => eval (y i) (p l)).det ≠ 0 := by
   obtain ⟨f, m, -, n⟩ := Submodule.exists_fun_fin_finrank_span_eq Qbar ((fun x l => eval x (p l)) '' {x ∈ Y | eval x H ≠ 0})
@@ -81,12 +81,12 @@ def coordWeight (b : TensorIndex A N → ProjCoords M) (a : Fin 2) (t : Option (
 theorem coord_weight_eq_pow_mul (b : TensorIndex A N → ProjCoords M) (a i t) : (of fun l => ψ A a (b (if l = i then .inr t else .inl ⟨a, l⟩))).det = coordWeight b a t i := by
   rw [coordWeight, ← cramer_eq_adjugate_mulVec, cramer_transpose_apply]
   exact congrArg det (Matrix.ext fun k l => by by_cases e : k = i <;> simp [survives, updateRow_apply, e])
-structure boxTensor (m : Fin N → hFLe3 M Qbar) (b : TensorIndex A N → ProjCoords M) : Prop where
+structure boxTensor (m : Fin N → FinSuccPolynomial M Qbar) (b : TensorIndex A N → ProjCoords M) : Prop where
   fr : ∀ a, (survives b a)ᵀ.adjugate.det ≠ 0
   coordWeight : ∀ a t i, coordWeight b a t i ≠ 0
   im : ∀ s, b (.inr (some (true, s))) = map_mem2 D.F (b (.inr (some (false, s)))) ∧ D.I ≤ defectIdeal Qbar (b (.inr (some (false, s))))
   down2 : (of fun s l => eval (b (.inr (some (false, s)))) (m l)).det ≠ 0
-theorem matrixBlock {G G' j : ℕ} {m : Fin N → hFLe3 M Qbar} (h : ∀ l, (m l).IsHomogeneous e) (i : ∀ a : Fin N → Qbar, ∑ l, C (a l) * m l ∈ D.I → a = 0)
+theorem matrixBlock {G G' j : ℕ} {m : Fin N → FinSuccPolynomial M Qbar} (h : ∀ l, (m l).IsHomogeneous e) (i : ∀ a : Fin N → Qbar, ∑ l, C (a l) * m l ∈ D.I → a = 0)
     (ok : D.withinBounds k G) (le : A.e + A.r 0 + A.r 1 ≤ j) (o : D.IsAdapted g H) (l : e + (g + j * (j + 2) + δ * (g + j * (j + 2))) ≤ G)
     (l' : δ * G' ≤ G) :
     ∃ b : TensorIndex A N → ProjCoords M, boxTensor m b ∧ ∀ t, eval (b t) H ≠ 0 ∧ ∃ c : Qbar, c • b t ∈ D.P G' := by
@@ -96,7 +96,7 @@ theorem matrixBlock {G G' j : ℕ} {m : Fin N → hFLe3 M Qbar} (h : ∀ l, (m l
       simp only [C_mul', ← Ideal.Quotient.mkₐ_eq_mk Qbar, map_sum, map_smul]) (Ideal.Quotient.eq_zero_iff_mem.2 q)))
   have := A.ne
   have := Nat.le_mul_of_pos_left (j + 2) (show 0 < j by omega)
-  choose y one_le_y y2 using fun a => eventual_base_mem (A.hom a) (iA a) ok.dense o (by omega)
+  choose y one_le_y y2 using fun a => exists_eval_det_ne_zero (A.hom a) (iA a) ok.dense o (by omega)
   have f : ∀ a, (of fun i => ψ A a (y a i))ᵀ.adjugate.det ≠ 0 := fun a => by
     rw [det_adjugate, det_transpose]; exact pow_ne_zero _ (y2 a)
   have hSupported := isAdapted_mono (isAdapted_mul o (isAdapted_prod (g := j + 2) (H := fun t : Σ a, Fin (A.r a) =>
@@ -104,7 +104,7 @@ theorem matrixBlock {G G' j : ℕ} {m : Fin N → hFLe3 M Qbar} (h : ∀ l, (m l
       (congrFun (iA _ _ q))), _, by omega, .sum _ _ _ fun l _ => (A.hom t.1 l).C_mul _⟩)) (g' := g + j * (j + 2))
     (Nat.add_le_add_left (Nat.mul_le_mul_right _ (by simp; omega)) _)
   obtain ⟨x, x1, scaled_C_zero_add_beta_le_C_zero_aux⟩ := ok.dense _ (isAdapted_mono hSupported (by omega))
-  obtain ⟨z, hZMem, hZSpec⟩ := eventual_base_mem h i ok.dense (isAdapted_mul hSupported (isAdapted_bind hSupported)) l
+  obtain ⟨z, hZMem, hZSpec⟩ := exists_eval_det_ne_zero h i ok.dense (isAdapted_mul hSupported (isAdapted_bind hSupported)) l
   let w : Option (Bool × Fin N) → ProjCoords M := fun t => t.elim x fun t => cond t.1 (map_mem2 D.F (z t.2)) (z t.2)
   have hEvalNeZero : ∀ t, eval (w t) _ ≠ 0 ∧ ∃ c : Qbar, c • w t ∈ D.P G' := Option.forall.2 ⟨⟨scaled_C_zero_add_beta_le_C_zero_aux, 1, (one_smul Qbar x).symm ▸ hBound x1⟩, Prod.forall.2
     (Bool.forall_bool.2 ⟨fun s => ⟨left_ne_zero_of_mul ((map_mul _ _ _).symm.trans_ne (hZMem s).2), 1, (one_smul Qbar (z s)).symm ▸ hBound (hZMem s).1⟩,
@@ -131,7 +131,7 @@ theorem chain_of_normal {j n G' : ℕ} {Θ : ℝ} (K : TensorHeightCertificate D
     convert K.smul _ _ (Fin.snoc 1 c⁻¹) (Fin.lastCases (by simpa using c0) (by simp)) (v _ _ m ((SmallAdjointValuesOnOrbit.aeval_smul_of_isHomogeneous25 d c _).trans_ne
       (mul_ne_zero (pow_ne_zero _ c0) (Finset.prod_ne_zero_iff.1 z _ (Finset.mem_univ _))))) using 2 with i
     induction i using Fin.lastCases <;> simp [c0, Fin.init]
-theorem sum_height_cross_le (det : ImportedArithmeticInput) {j n G' : ℕ} {Θ : ℝ} (K : TensorHeightCertificate D j n G' Θ) (t0 : 0 ≤ Θ) {m : Fin N → hFLe3 M Qbar} {b : Fin n → TensorIndex K.A N → ProjCoords M}
+theorem sum_height_cross_le (det : ImportedArithmeticInput) {j n G' : ℕ} {Θ : ℝ} (K : TensorHeightCertificate D j n G' Θ) (t0 : 0 ≤ Θ) {m : Fin N → FinSuccPolynomial M Qbar} {b : Fin n → TensorIndex K.A N → ProjCoords M}
     (q : ∀ l, boxTensor m (b l)) (p : ∀ s : Fin n → _, K.TaggedIndex n fun l => b l (s l)) (a t i i') :
     ∑ l, algebraicTupleLogHeight ![coordWeight (b l) a t i * coordWeight (b l) a none i', coordWeight (b l) a none i * coordWeight (b l) a t i'] ≤ 2 * j * (Θ + n * j) := by
   let ν : Fin 2 × Fin (K.A.r a) → TensorIndex K.A N := fun u => if u = (0, i) then .inr t else if u = (1, i') then .inr none else .inl ⟨a, u.2⟩
@@ -151,7 +151,7 @@ theorem realPeriodCoords (det : ImportedArithmeticInput) : IsKeyConsistent := fu
   obtain ⟨N, m, m1, hBasis, hGenerates⟩ := SmallAdjointValuesOnOrbit.x_transcendence_basis_of_generators D.I (T 10 j)
   have := ok.le
   have le := K.le
-  have hN : N ≤ T 13 j := (left_independent_input_proof m1 hBasis).trans (boostedConfig 3 10 (((Le.pairSub le_rfl).add Le.discriminant_estimates_le_bound).pow ((Le.pairSub (le_tower3 10)).add Le.discriminant_estimates_le_bound)))
+  have hN : N ≤ T 13 j := (le_pow_of_isHomogeneous_independent_mod_ideal m1 hBasis).trans (boostedConfig 3 10 (((Le.pairSub le_rfl).add Le.discriminant_estimates_le_bound).pow ((Le.pairSub (le_tower3 10)).add Le.discriminant_estimates_le_bound)))
   obtain ⟨b, q, p⟩ := chain_of_normal K (B := TensorIndex K.A N) (fun H o => matrixBlock m1 hBasis ok le o (le_trans (by
     have c : Le 7 (T 13 (j + n + G')) (card (TensorIndex K.A N) ^ n * G' + j * (j + 2)) := ((((Le.pairSub (le_tower3 13 (a := j))).add ((Le.mul Le.discriminant_estimates_le_bound
       (Le.pairSub (le_T_of_le_T hN))).add Le.discriminant_estimates_le_bound)).of_le2 (b := j + (2 * N + 1)) (by simp; omega)).pow (.pairSub (le_tower3 13))).mul (.pairSub (le_tower3 13))

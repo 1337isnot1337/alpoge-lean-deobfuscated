@@ -1,7 +1,7 @@
 /- Reading edition
-Defines the ternary plane octic from the quartic symmetric form and proves it irreducible
-over algebraically closed characteristic-zero fields, using a curve parametrisation,
-separable slices and degree bounds on factors.
+Substituting three quadratic expressions into a quartic gives an octic in four
+coordinates. From the parametrization and the function field lift, proves
+irreducibility of the plane octic and distinguishes its three permuted zero loci.
 -/
 
 import P.Arithmetic.E.ExceptionalQuadrupleFiniteness

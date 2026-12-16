@@ -104,7 +104,7 @@ end
 
 theorem analyticAt_pow_id (e : ℕ) : AnalyticAt ℂ (fun t : ℂ => t ^ e) 0 := analyticAt_id.pow e
 
-theorem scale_transfer_props (a : ℕ → EntrywiseAnalyticAt ℂ) (w : ℕ → ℕ) (s : Finset ℕ) (hw : ∀ j ∈ s, 0 < w j)
+theorem exists_weighted_pow_factorization (a : ℕ → EntrywiseAnalyticAt ℂ) (w : ℕ → ℕ) (s : Finset ℕ) (hw : ∀ j ∈ s, 0 < w j)
     (h : ∃ j ∈ s, ¬ ∀ᶠ t in 𝓝 0, evaluate4 t (a j) = 0) : ∃ (e r : ℕ) (b : ℕ → EntrywiseAnalyticAt ℂ), e ≠ 0 ∧
       (∀ᶠ t in 𝓝 0, ∀ j ∈ s, evaluate4 (t ^ e) (a j) = t ^ (r * w j) * evaluate4 t (b j)) ∧ (∃ j ∈ s, evaluate4 0 (b j) ≠ 0) ∧
       ∀ j, a j = 0 → b j = 0 := by
@@ -168,7 +168,7 @@ theorem exists_fractional_power_root (wd : hKDLeW) (m : ℕ) : ∀ (W : (Entrywi
     exact (mul_eq_zero.1 (e.1.2.symm.trans e.2)).resolve_left e.1.1
   by_cases h0 : ∀ᶠ t in 𝓝 0, evaluate4 t (taylorLift.coeff 0) = 0
   · exact ⟨1, fun _ => 0, one_ne_zero, analyticAt_const, by simpa [eval₂_at_zero] using h0⟩
-  obtain ⟨e, r, b, e0, hWeightSpec, ⟨k, k1_2, k2⟩, hRootBound⟩ := scale_transfer_props taylorLift.coeff (fun j => m + 1 - j) (Finset.range (m + 1))
+  obtain ⟨e, r, b, e0, hWeightSpec, ⟨k, k1_2, k2⟩, hRootBound⟩ := exists_weighted_pow_factorization taylorLift.coeff (fun j => m + 1 - j) (Finset.range (m + 1))
     (fun j hj => Nat.sub_pos_of_lt (Finset.mem_range.1 hj)) ⟨0, by simp, h0⟩
   obtain ⟨topPoly, hTopPolyEq⟩ : ∃ U : (EntrywiseAnalyticAt ℂ)[X], U = X ^ (m + 1) + ∑ j : Fin (m + 1), C (b j) * X ^ (j : ℕ) := ⟨_, rfl⟩
   have hMonicDegree : (topPoly.map (evaluate4 0)).IsMonicOfDegree (m + 1) := by

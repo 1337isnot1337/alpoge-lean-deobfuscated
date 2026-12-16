@@ -17,7 +17,7 @@ variable {D : Datum2} {C : D.ThetaFamilyData} {s : GradedPairingData} {K : TriBi
   (A : W.FieldOfDefinition H N) (P : W.GoodPrimeData N v)
 include A P
 
-theorem compare_of_coordinate_dependence (etale_coordinate_ring_properties : EtaleCoordinateProperties) (torsion_bound_of_projection_inputs : UniversalLiftExists) (valuation_point_comparison_holds : chartDataProperties) (residue_agreement_statement_of_inputs : chartAlgebraExistence) (exists_congruence_elt_of_activity : chartMorphismUniqueness) (h : Has2 a δ ι) (r : a.R) (n : ¬ (p : a.R) ∣ r) :
+theorem exists_chartAlgebra_extension_of_not_dvd (etale_coordinate_ring_properties : EtaleCoordinateProperties) (torsion_bound_of_projection_inputs : UniversalLiftExists) (valuation_point_comparison_holds : chartDataProperties) (residue_agreement_statement_of_inputs : chartAlgebraExistence) (exists_congruence_elt_of_activity : chartMorphismUniqueness) (h : Has2 a δ ι) (r : a.R) (n : ¬ (p : a.R) ∣ r) :
     ∃ a' ∈ W.chartAlgebraFamily v M, ∃ η, paddedTensor a a' r η := by
   obtain ⟨r₀, e⟩ := h.cp.2.2.1 r
   have inducedMap := groundRelation_localizationAway etale_coordinate_ring_properties δ.inducedMap (a := r₀) fun u => n (by simpa using e.add (coordWeight ι u))
@@ -123,7 +123,7 @@ theorem finiteness_statement_holds (conn : matrixSubring2.FrameChartExistence) (
   intro D C s K W l H N A p hp v P 𝒢 ok
   refine ⟨?_, fun g m x y E t => ?_, fun e i y e0 c k => ?_, ?_⟩
   · rintro M a ⟨R, _, δ, ι, h⟩
-    exact compare_of_coordinate_dependence A P etale_coordinate_ring_properties torsion_bound_of_projection_inputs valuation_point_comparison_holds residue_agreement_statement_of_inputs exists_congruence_elt_of_activity h
+    exact exists_chartAlgebra_extension_of_not_dvd A P etale_coordinate_ring_properties torsion_bound_of_projection_inputs valuation_point_comparison_holds residue_agreement_statement_of_inputs exists_congruence_elt_of_activity h
   · obtain ⟨j, φ, g₀, h⟩ := ok.2.1 g m
     obtain ⟨a, u, ψ, x', e, k, o, c⟩ := exists_chart_of_etale_lift A P torsion_bound_of_projection_inputs assemble_translate_framework new residue_agreement_statement_of_inputs h.intervalProjection2.1 h.intervalProjection2.2 (x := x) ((h.on _ _ _).1 t).1
     have intervalProjection2 : ∀ b, ψ (g.t b) = a.t b := fun b => by rw [(c b).1, (h.t b).1]

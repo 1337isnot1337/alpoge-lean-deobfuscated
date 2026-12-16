@@ -28,7 +28,7 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
 
 def StandardWindowConventions : Prop :=
   (∀ p : ℕ, AuxiliaryTheory.CoordinateModels.admissibleInterval p = Set.Ioo 1 (p : ℝ)) ∧
-    ∀ (p : ℕ) (η l : ℝ), AuxiliaryTheory.PrimeCoordinates.Orthogonal2 p η l ↔
+    ∀ (p : ℕ) (η l : ℝ), AuxiliaryTheory.PrimeCoordinates.WindowBounds p η l ↔
       7 ≤ p ∧ 0 < η ∧ η < 1 / 4 ∧ 1 ≤ AuxiliaryTheory.PrimeCoordinates.lo η l ∧ AuxiliaryTheory.PrimeCoordinates.hi2 η l ≤ p
 
 def PlaceBoundByCenteredReduction (A : ArithmeticModel) : Prop :=

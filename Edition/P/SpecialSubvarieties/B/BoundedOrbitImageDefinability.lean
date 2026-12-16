@@ -18,7 +18,7 @@ noncomputable section
 namespace ShimuraComponentBounds.H.BoundedRepresentativesProof
 open MvPolynomial PureShimuraBounds2.K PureShimuraBounds2.K.P PureShimuraBounds2.AlgebraicHeight
 open PureShimuraBounds2 (ContainsSpecialLinear2 A coeffBound2 flagWeightsSatisfy productCoeff FiniteCoords lexKey complexEquality)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.FrobeniusProjectiveFiltration (HasPermutationExpansion)
 open Fintype (card)
 attribute [local irreducible] GrowthBounds.E
@@ -123,7 +123,7 @@ theorem localPairing (blockSumEmbedding : MixedShimura2.isBoundedMeasurable2) (h
       fun k u => mul_ne_zero (inv_ne_zero (mul_ne_zero s0 c0)) (mul_ne_zero s0 u)⟩
   obtain ⟨T'', v1, v2, v3⟩ := hSystemBound (t • z') u1 (transfer_of_support_imp hTBound o)
   have t0 := left_ne_zero_of_mul (hTBound _ c0)
-  have pa : Orthogonal2 (MixedShimura2.co M T'') z' := ⟨t⁻¹ * (MixedShimura2.co M T'' (none, c))⁻¹, mul_ne_zero (inv_ne_zero t0) (inv_ne_zero v2), funext fun k => by
+  have pa : NonzeroScalarProportional (MixedShimura2.co M T'') z' := ⟨t⁻¹ * (MixedShimura2.co M T'' (none, c))⁻¹, mul_ne_zero (inv_ne_zero t0) (inv_ne_zero v2), funext fun k => by
     have : _ / _ = t * z' k := congrFun v3 k
     rw [Pi.smul_apply, smul_eq_mul, mul_assoc, ← div_eq_inv_mul (MixedShimura2.co M T'' k), this, inv_mul_cancel_left₀ t0]⟩
   exact ⟨T'', ⟨v1, fun f m => (pr f m).2.elim fun _ h => (ZilberPink3.P.weighted_zero_iff_proportional ρ h pa).1 (hTCondition f m)⟩, pa⟩

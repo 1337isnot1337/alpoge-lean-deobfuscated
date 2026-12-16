@@ -101,7 +101,7 @@ theorem gram_reduction {n c₀ : ℕ} (hc₀ : heightOrSubspaceConst n c₀) : l
     obtain ⟨M, hM⟩ := hy γ
     refine ⟨u.comp (M.comp u'), fun δ => ?_⟩
     simp only [AddMonoidHom.comp_apply, hu, hM, map_add, map_nsmul]
-  obtain ⟨w, hw, hs⟩ := Siegel2.uniformHeightOrSubspace.scaled_adjoint_product_nonneg Siegel2.uniformHeightOrSubspace.nonvanishing_short_word Siegel2.uniformHeightOrSubspace.exists_torsion_mul_eval_ne_zero G p _ A K hA hy'
+  obtain ⟨w, hw, hs⟩ := Siegel2.uniformHeightOrSubspace.scaled_adjoint_product_nonneg Siegel2.uniformHeightOrSubspace.nonvanishing_short_word Siegel2.uniformHeightOrSubspace.common_nonvanishing_element G p _ A K hA hy'
   set ℓ := ((K + 1) ^ Fintype.card p + 1) ^ Fintype.card p with hℓ
   have hB1 : (1 : ℝ) ≤ B := by linarith
   have hB' : 2 ≤ B ^ (ℓ + 1) := hB.trans (le_self_pow₀ hB1 (Nat.succ_ne_zero _))

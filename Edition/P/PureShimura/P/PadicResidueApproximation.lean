@@ -81,7 +81,7 @@ theorem exists_residue_approx_element {D : Datum2} {r : ℕ} [hr : Fact r.Prime]
   obtain ⟨Q, k, e, hPredsDefinable, hScalarsFormula, hEvalAdNeg, hFourTensor⟩ := rep _ Measure.haar (congruenceSubgroupReal D 3) (arithmeticSubgroupReal D r) (fun j => congruenceSubgroupReal D (3 * r ^ j)) F κ (congruence_le_of_dvd dvd_rfl) rfl
     (fun i j l g m => m.imp fun γ => And.imp_left fun a => roundedWeight_le_scaled (mul_dvd_mul_left 3 (pow_dvd_pow r l)) a) (relIndex_ne_zero_and_conj_absorb (by omega) hu) fd
     (hFSpec.trans_lt fin.lt_top) hKappaCont hKappaCompact hKappaUnit
-  have := left_independent_input_proof (congruenceSubgroupReal D 3)
+  have := countable_discrete_subgroup (congruenceSubgroupReal D 3)
   have hHaarPos : 0 < Measure.haar.real F := ENNReal.toReal_pos (fd.measure_ne_zero (NeZero.ne _)) (hFSpec.trans_lt fin.lt_top).ne
   have s1 : 1 ≤ 2 * K * V * ⟪k 1, e⟫ := le_of_mul_le_mul_right (by
     have a := ENNReal.toReal_mono fin hFSpec

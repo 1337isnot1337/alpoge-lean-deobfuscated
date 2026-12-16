@@ -48,7 +48,7 @@ def optionIdx (J : truncated (D := D) (D' := D) 1 1) (n : c.N = complexDimension
     exact ⟨s, (congrArg (fun z => K.pt (1, z)) (toDomainPoint_of_mem ((K.g.symm g).2.1.2 y h))).trans (e.trans (by rw [toDomainPoint_of_mem h])),
       k.trans (congrArg (· ^ _) (det_jacobian_eq_factor c Y _ _))⟩⟩
   coordForm M i f p := by
-    have q : ∀ {f} (m : f ∈ D.polynomialGrowthFunctions), (chartData2 c Y integralInput2).hFLe3 (isInversePair_id.logT M) (T.k * i) (mk m) ↔ D.hFLe3 M (T.k * i) f := fun m =>
+    have q : ∀ {f} (m : f ∈ D.polynomialGrowthFunctions), (chartData2 c Y integralInput2).HasAutomorphyWeight (isInversePair_id.logT M) (T.k * i) (mk m) ↔ D.IsAutomorphicForm M (T.k * i) f := fun m =>
       invariant_iff_modular_weight c Y integralInput2 isInversePair_id J m fun y => by rw [rational_action_one, Pi.one_apply, inv_one, one_pow, mul_one]; rfl
     refine ⟨fun k => (K.coordForm _ ⟨M, p, le_rfl⟩ i _ ((q k.1).2 k)).imp fun l => .imp fun a => .imp fun b e => ⟨fun z => ⟨(e.1 z).1,
       (forall_level_iff K (P := fun g => T.ρ g (b z) = b z)).1 (e.1 z).2⟩, fun y h => by rw [toDomainPoint_of_mem h]; exact e.2 ⟨y, h⟩⟩, fun ⟨l, a, b, u, e⟩ => ?_⟩

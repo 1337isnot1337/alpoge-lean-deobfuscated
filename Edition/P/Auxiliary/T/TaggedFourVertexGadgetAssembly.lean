@@ -209,7 +209,7 @@ lemma cut_weight_slot_support_zero (h : Bool) (m : Bool × Fin (x + 2) → F) :
     CutOutInWeight2 (taggedCutSide x w h) 0 fun Y => ∏ b, indicator2 (SupportedOnSlots m fun q => Y (.inl (b, .inr q))) := by
   refine (CutOutInWeight2.abelianProd (b := fun _ => 0) fun b => ?_).mono (by simp)
   refine CutOutInWeight2.congr ((CutOutInWeight2.abelianProd (b := fun _ => 0) fun q : TaggedSlotIndex x w =>
-    CutOutInWeight2.compare_of_coordinate_dependence (T := fun Y => indicator2 (m (q.1, q.2.1) = 0 → Y (.inl (b, .inr q)) = 0))
+    CutOutInWeight2.cutOutInWeight_zero_of_depends_on_side (T := fun Y => indicator2 (m (q.1, q.2.1) = 0 → Y (.inl (b, .inr q)) = 0))
       (taggedCutSide x w h (.inl (b, .inr q))) fun Y Y' e => by simp only [e _ rfl]).mono (by simp)) fun Y => ?_
   rw [prod_boolIndicator]; rfl
 
@@ -251,7 +251,7 @@ lemma cut_weight_interleaved_inputs (h : Bool) (G : (Fin 4 → BlockCoordinate x
     G (interleaveTaggedInputs (fun b q => Y (.inl (b, .inl q))) fun q => Y (.inr q)) := by
   refine (CutOutInWeight2.congr (cut_weight_substitute_one_side (T := fun u Y => G (interleaveTaggedInputs (fun b q => Y (.inl (b, .inl q)))
       fun q => if q.1 = h then u q.2 else Y (.inr q))) (fun q : BlockCoordinate x w => .inr (h, q)) true (by simp [taggedCutSide])
-      fun u => CutOutInWeight2.compare_of_coordinate_dependence false fun Y Y' e => ?_) fun Y => ?_).mono (by simp [BlockCoordinate])
+      fun u => CutOutInWeight2.cutOutInWeight_zero_of_depends_on_side false fun Y Y' e => ?_) fun Y => ?_).mono (by simp [BlockCoordinate])
   · have e1 : (fun b q => Y (.inl (b, .inl q))) = fun b q => Y' (.inl (b, .inl q)) :=
       funext₂ fun b q => e _ rfl
     have e2 : (fun q : Bool × BlockCoordinate x w => if q.1 = h then u q.2 else Y (.inr q)) =

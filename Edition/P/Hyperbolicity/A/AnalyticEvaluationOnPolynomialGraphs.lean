@@ -64,7 +64,7 @@ private lemma analytic_at_weighted_minor_form2 {n M k P : ℕ} {x : ComplexVec n
     analyticAt_const.mul ((hy i).mul (Finset.analyticAt_fun_sum _ fun σ _ =>
       analyticAt_const.mul (Finset.analyticAt_fun_prod _ fun j _ => hB _ _)))
 
-theorem analytic_graph_evaluation_step : ConclusionOfPointwiseAndPotentialBounds := by
+theorem analytic_graph_evaluation_step : PeriodWeightExistenceStep := by
   intro hThetaType hInitial2 _ hPairing hValuationLe hLocalEstimates hDiscr hDiscrAux M n C Z u δ hn hδ hD hSetAux
   obtain ⟨K, hK⟩ := hValuationLe (M + 1) n C
   let C' : MetricCone3 (M + 1) n := ⟨C, K, hK⟩

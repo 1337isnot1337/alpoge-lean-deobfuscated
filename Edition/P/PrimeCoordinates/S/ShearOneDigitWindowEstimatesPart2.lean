@@ -172,7 +172,7 @@ private theorem dist_sq_lower_bound (c ϱ t : ℝ≥0) {x : W.M.F} (hx : Invaria
     ← dist_self_box (t • prefixPartitionSum W _ E) x, ← dist_self_box (t • prefixPartitionSum W _ E) (c • windowDigitSum ..),
     dist_comm (t • _), dist_comm (t • _), ← sq_abs]
   exact pow_le_pow_left₀ (abs_nonneg _) (abs_dist_sub_le _ _ _) 2
-variable (h : Orthogonal2 p η l) {G : LevelFunction W (n + 1)} (hG : Good D η l (n + 1) G) {c ϱ : ℝ≥0} (hGammaLe10 : c ≤ ϱ)
+variable (h : WindowParameterBounds p η l) {G : LevelFunction W (n + 1)} (hG : Good D η l (n + 1) G) {c ϱ : ℝ≥0} (hGammaLe10 : c ≤ ϱ)
 include h hG hGammaLe10
 private theorem controlled_shear_combination : ControlledApprox (familyPrefixPartitionSum W _ ![E, E']) (c • partitionValue W (fun ω => E ω + E' ω) ⊞₂ ϱ • G E')
     (c • complementDigitSum D η l _ (shearOne E E') ⊞₂ (c • windowDigitSum D η l _ E ⊞₂ ϱ • windowDigitSum D η l _ E')) := by

@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimura2.FrobeniusNorm.W
 namespace WeightedMaximum
 open MvPolynomial Set Function PureShimura2.DerivationTools PureShimura2.MatrixGroup Matrix
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 variable {a : gramBoundConstant} {k j w e N : ℕ} {f g f' g' : a.H} {S : WeightedMaximum a k} {x x' z z' : S.F} {κ : Type} [Fintype κ] {θ : κ → a.H} {v : κ → S.F}
   {π : S.F →+* S.F} {Γ : Subgroup a.G} {σ : ℂ ≃+* ℂ} {Λ : ℕ → Subgroup a.G} {ℛ : ℕ → a.Y → a.Y → Prop}
 
@@ -132,11 +132,11 @@ theorem compatible_add_mul (h : UniformPowerComparison σ ℛ x x') (h' : Unifor
       refine ⟨c * d, mul_ne_zero c0 d0, ?_, ?_⟩ <;> simp only [map_mul, map_add, c1, c2, d1, d2] <;> ring
     | simp only [map_mul, map_add, ← r, ← s, ← r', ← s']
       ring
-theorem exists_supported_translate_relation (n : 0 < N) (u : a.hFLe3 (Λ N) w f) (u' : a.hFLe3 (Λ N) w g) : ∃ l w' f' g', Λ N ∈ a.Op ∧ a.hFLe3 (Λ N) w' f' ∧
-    a.hFLe3 (Λ N) w' g' ∧ shift_invariant_of_le σ (ℛ N) (f * g ^ l) (g * g ^ l) f' g' := by
+theorem exists_supported_translate_relation (n : 0 < N) (u : a.HasAutomorphyWeight (Λ N) w f) (u' : a.HasAutomorphyWeight (Λ N) w g) : ∃ l w' f' g', Λ N ∈ a.Op ∧ a.HasAutomorphyWeight (Λ N) w' f' ∧
+    a.HasAutomorphyWeight (Λ N) w' g' ∧ shift_invariant_of_le σ (ℛ N) (f * g ^ l) (g * g ^ l) f' g' := by
   obtain ⟨l, r, θ, B, b, -, p⟩ := m.lin N n
   obtain ⟨l, rfl⟩ := Nat.exists_eq_add_one.2 b.op.2
-  have q : ∀ f, a.hFLe3 (Λ N) w f → ∃ f', a.hFLe3 (Λ N) ((l + 1) * w) f' ∧ ∀ y y' (c : ℂ), (B *ᵥ fun i => a.ev y' (θ i)) =
+  have q : ∀ f, a.HasAutomorphyWeight (Λ N) w f → ∃ f', a.HasAutomorphyWeight (Λ N) ((l + 1) * w) f' ∧ ∀ y y' (c : ℂ), (B *ᵥ fun i => a.ev y' (θ i)) =
       c • (fun i => σ (a.ev y (θ i))) → a.ev y' f' = c ^ w * σ (a.ev y (f * g ^ l)) := fun f u => by
     obtain ⟨P, p1, p2⟩ := (b.full w (f * g ^ l)).1 (by convert homogeneousCoefficients_mul u (homogeneousCoefficients_pow u' l) using 1; ring)
     refine ⟨_, automorphic_aeval_homogeneous (θ := fun i => ∑ t, B i t • θ t) (fun i γ h => by
@@ -224,7 +224,7 @@ theorem bigraded_power_criterion : ExistsFieldConstruction := fun a k c => by
   refine ⟨m.hFinMod, .refl _, fun _ => Iff.rfl, fun y i => (WeightedMaximum.ev_monomial3 (m.re i) rfl (1, y)).trans ((congrArg _ (one_pow 1)).trans
     ((mul_one _).trans (map_prod _ _ _))), fun A _ => A.card_le_univ.trans (Nat.le_succ _), hχ, E, fun σ Λ ℛ s r l p => ?_⟩
   have key : ∀ (σ : ℂ ≃+* ℂ) ℛ, (∀ c ∈ E, σ c.1 = c.1) → a.CombinedMaskIndex σ Λ ℛ → (∀ y y', ℛ 1 y y' →
-      Siegel2.Orthogonal2 (fun i => σ (a.ev y (θ i))) fun i => a.ev y' (θ i)) → ∃ π : S.F →+* S.F, (∀ x, WeightedMaximum.UniformPowerComparison σ ℛ x (π x)) ∧
+      Siegel2.NonzeroScalarProportional (fun i => σ (a.ev y (θ i))) fun i => a.ev y' (θ i)) → ∃ π : S.F →+* S.F, (∀ x, WeightedMaximum.UniformPowerComparison σ ℛ x (π x)) ∧
         ∀ I : Fin (e + 1) → κ, π (∏ l, v (I l)) * S.base_scale_input π ^ k = ∏ l, v (I l) := fun σ ℛ s r p =>
     (WeightedMaximum.exists_compatible_ringHom r).imp fun π q => ⟨q, fun I => Eq.trans (by
       rw [congrArg (S.base_scale_input π ^ ·) hk]; simp [Finset.prod_mul_distrib, pow_mul]) (Finset.prod_congr rfl fun t _ => fx π

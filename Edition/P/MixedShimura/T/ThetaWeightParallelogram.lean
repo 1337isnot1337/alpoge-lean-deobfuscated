@@ -17,7 +17,7 @@ variable {ι κ κ' : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [Fintype 
 def wt {Γ : Type} [LinearOrderedCommGroupWithZero Γ] (ν : ℂ →*₀ Γ) (E : Matrix ι ι ℤ) (θ : (ι → ℝ) → ℂ) (a : ℂ)
     (N : ℕ) (P : ι → ℝ) : Γ := supCoordinateValuation ν (a⁻¹ • valClosure E θ N P)
 
-theorem compare_of_coordinate_dependence (tr : HasPairedFlagTransfer) (hyPolar : thetaCoordAt) : ∃ e : ℕ, ∀ {E : Matrix ι ι ℤ} {J θ g H c₀}, thetaChar E J θ → riemannQuarticRelation g E θ → arithmeticSubgroup θ → 0 < H →
+theorem wt_parallelogram_and_scaling (tr : HasPairedFlagTransfer) (hyPolar : thetaCoordAt) : ∃ e : ℕ, ∀ {E : Matrix ι ι ℤ} {J θ g H c₀}, thetaChar E J θ → riemannQuarticRelation g E θ → arithmeticSubgroup θ → 0 < H →
     valClosure E θ (4 * H) 0 c₀ ≠ 0 → ∀ (P Q : ι → ℝ) (n : ℕ), 0 < n → ∀ (Γ : Type) [LinearOrderedCommGroupWithZero Γ]
       (ν : ℂ →*₀ Γ) t, RulePiece ν t → ∀ C w, C = t ^ 2 ^ Fintype.card ι * supCoordinateValuation ν ![1, 1 / 2] ^ g * supCoordinateValuation ν (mem_roots_map_of_eval_eq_zero (valClosure E θ (4 * H) 0)) →
       w = wt ν E θ (valClosure E θ (4 * H) 0 c₀) →
@@ -105,7 +105,7 @@ theorem hasBoundedAnnihilating_of_prod (h0 : GlobalSections2) {x : κ → ℂ} {
 
 theorem theta_parallelogram_bounds : ParallelogramFromHypotheses := by
   rintro h0 h1 tr hyPolar nz ι _ _ _ ⟨H, rfl⟩ M0
-  obtain ⟨e, lc⟩ := compare_of_coordinate_dependence (ι := ι) tr hyPolar
+  obtain ⟨e, lc⟩ := wt_parallelogram_and_scaling (ι := ι) tr hyPolar
   refine ⟨e * (Fintype.card ι + Fintype.card (ι → Fin (4 * H)) + (2 ^ Fintype.card ι : ℕ)),
     fun E J θ g T q hg a0 => ?_⟩
   replace nz := nz ι E J θ g T q

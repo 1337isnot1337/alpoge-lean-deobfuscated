@@ -52,13 +52,13 @@ theorem determined_of_mem_subFamily {g : LinearGroup p j} {a b : ℕ} {x : Level
 abbrev liftDigit (j : ℕ) (s : ZMod p) : ZMod (p ^ (j + 1)) := (s.val : ℕ)
 def pencilMatrix (p j : ℕ) [Fact p.Prime] : Matrix (Fin 2) (Fin 2) (ZMod (p ^ (j + 1))) :=
   !![1, liftDigit j (6 : ZMod p); 1, liftDigit j (2 : ZMod p)]
-theorem isUnit_six_sub_two (h : Orthogonal2 p η l) : IsUnit (liftDigit j (6 : ZMod p) - liftDigit j (2 : ZMod p)) := by
+theorem isUnit_six_sub_two (h : WindowBounds p η l) : IsUnit (liftDigit j (6 : ZMod p) - liftDigit j (2 : ZMod p)) := by
   rw [isUnit_iff_digit_zero_ne_zero]
   intro z
   have e := digit_zero_add (p := p) (liftDigit j (6 : ZMod p) - liftDigit j (2 : ZMod p)) (liftDigit j (2 : ZMod p))
   rw [sub_add_cancel, z, zero_add, digit_zero_cast_val, digit_zero_cast_val] at e
   exact four_ne_zero2 h (by linear_combination e)
-theorem isUnit_pencilMatrix (h : Orthogonal2 p η l) : IsUnit (pencilMatrix p j) := by
+theorem isUnit_pencilMatrix (h : WindowBounds p η l) : IsUnit (pencilMatrix p j) := by
   rw [Matrix.isUnit_iff_isUnit_det, pencilMatrix, Matrix.det_fin_two_of]
   convert (isUnit_six_sub_two (j := j) h).neg using 1
   ring
@@ -67,7 +67,7 @@ structure Base (g : LinearGroup p j) : Prop where
   two : survives g 0 + liftDigit j (2 : ZMod p) • survives g 1 = basisVector 1
   sp : SubFamily g {0, 1} = SubFamily 1 {0, 1}
 
-theorem exists_base (h : Orthogonal2 p η l) : ∃ g : LinearGroup p j, Base g := by
+theorem exists_base (h : WindowBounds p η l) : ∃ g : LinearGroup p j, Base g := by
   obtain ⟨u, hu⟩ := isUnit_six_sub_two (j := j) h
   set hPowerLower2 := liftDigit j (6 : ZMod p)
   set c2 := liftDigit j (2 : ZMod p)
@@ -196,7 +196,7 @@ structure SaturatedFiltration (O : GrowthActionCompatibility D η l G) (c : ℝ�
 theorem nondegenerate_input_and_two : Uniform2 (pair2 (digitCoordPair p j 0 1) (inputCoord p j 2)) := by
   exact ((generalPosition_pair (p := p) (j := j) zero_ne_one).pair2 (generalPosition_inputCoord 2)
     (by simp [pairIndexSet, evenPairIndex_inj])).exists_uniform_multiplier_of_lifts
-variable [W.IsDense] (O : GrowthActionCompatibility D η l G) (h : Orthogonal2 p η l) (hG : Good D η l j G)
+variable [W.IsDense] (O : GrowthActionCompatibility D η l G) (h : WindowBounds p η l) (hG : Good D η l j G)
 include h hG
 theorem generator_pair_eq_graph (g : LinearGroup p j) {a b : ℕ} (hab : a ≠ b) :
     O.G' (survives g a) ⊞₂ O.G' (survives g b) = O.inducedMap (ExpansionWitness G g {a, b}) := by

@@ -241,7 +241,7 @@ private lemma smooth_invariant_sub {N : ℕ} {f h : ComplexVec N → ℝ} (hf : 
     isScaleInvariantSmooth (f - h) :=
   ⟨hf.1.sub hh.1, fun c y hc => by simp only [Pi.sub_apply, hf.2 c y hc, hh.2 c y hc]⟩
 
-theorem softplus_smoothing_step : ConsequenceOfInitialIdempotenceAndForms := by
+theorem softplus_smoothing_step : AdmissibleWeightMinorantStep := by
   intro hAnalytic hInitial hIdem hAddStep hFormHeight hLocalEstimates N n C δ φ ψ η hn hη hφ hψ hEvalNeZero
   obtain ⟨hPhiMem, hPhiPos⟩ := hφ
   have hConeData := hIdem N n C.toCone

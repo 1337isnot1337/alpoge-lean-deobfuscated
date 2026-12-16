@@ -157,7 +157,7 @@ def flattenedBetaProduct : MvPolynomial (γ ⊕ (σ ⊕ Option ν)) ℤ := ∏ f
 def reductionDenominator : MvPolynomial (γ ⊕ (σ ⊕ Option ν)) ℤ :=
   genericFiberProjection γ σ ν 𝒜.D * flattenedDerivative 𝒜 ^ to_exp_poly 𝒜 M * flattenedBetaProduct 𝒜 * clearedSubstitution2 𝒜 τ
 
-def discriminant_estimates_le_bound (f : φ) : Base 𝒜.W.natDegree M ζ → MvPolynomial (γ ⊕ (σ ⊕ Option ν)) ℤ
+def reductionNumerator (f : φ) : Base 𝒜.W.natDegree M ζ → MvPolynomial (γ ⊕ (σ ⊕ Option ν)) ℤ
   | .inl j => genericFiberProjection γ σ ν 𝒜.D * flattenedDerivative 𝒜 ^ (to_exp_poly 𝒜 M - (𝒜.W.natDegree - j)) * flattenedBetaProduct 𝒜 *
                 clearedSubstitution2 𝒜 τ *
       signedHasseNumerator 𝒜 j
@@ -172,7 +172,7 @@ def discriminant_estimates_le_bound (f : φ) : Base 𝒜.W.natDegree M ζ → Mv
 def base_proof : PeriodRepresentation γ (σ ⊕ Option ν) (Base 𝒜.W.natDegree M ζ) φ where
   D := reductionDenominator 𝒜 M τ
   W := X
-  z f w := C (discriminant_estimates_le_bound 𝒜 M τ f w)
+  z f w := C (reductionNumerator 𝒜 M τ f w)
   β f := C (flattenedDerivative 𝒜 ^ to_exp_poly 𝒜 M * flattenedBetaProduct 𝒜 * clearedSubstitution2 𝒜 τ * flattenPolynomial (𝒜.β f))
   monic := monic_X
 
@@ -210,14 +210,14 @@ theorem cleared_representation_spec : IsTrivialReduction 𝒜 M τ (base_proof �
       simp only [reductionDenominator, map_mul, map_pow] at h
       rw [hχ, hMapEvalEq]
       exact cancel_common_unit_factors hD' h
-    have h : ∀ w, evalParamsVars c x (reductionDenominator 𝒜 M τ) * Z w = evalParamsVars c x (discriminant_estimates_le_bound 𝒜 M τ f w) := fun w => by
-      have h' : evalParamsVars c x (reductionDenominator 𝒜 M τ) * Z w = evalCoeffPoly c x 0 (C (discriminant_estimates_le_bound 𝒜 M τ f w)) := hZ w
+    have h : ∀ w, evalParamsVars c x (reductionDenominator 𝒜 M τ) * Z w = evalParamsVars c x (reductionNumerator 𝒜 M τ f w) := fun w => by
+      have h' : evalParamsVars c x (reductionDenominator 𝒜 M τ) * Z w = evalCoeffPoly c x 0 (C (reductionNumerator 𝒜 M τ f w)) := hZ w
       rwa [eval_coeff_poly_zero_const] at h'
     have hY : ∀ j : Fin 𝒜.W.natDegree,
         Z (.inl j) = evalParamsVars c x (signedHasseNumerator 𝒜 j) * u ^ (𝒜.W.natDegree - j) := by
       intro j
       have hj := h (.inl j)
-      simp only [discriminant_estimates_le_bound, reductionDenominator, map_mul, map_pow] at hj
+      simp only [reductionNumerator, reductionDenominator, map_mul, map_pow] at hj
       exact cancel_to_inverse_power (by unfold to_exp_poly; omega) hD' hu hj
     refine ⟨fun j => ?_, fun i j => ?_, fun j => ?_, ?_⟩
     · have hjLt8 := j.isLt
@@ -226,7 +226,7 @@ theorem cleared_representation_spec : IsTrivialReduction 𝒜 M τ (base_proof �
       exact factor_positive_power_product (by omega)
     · have hjLt7 := j.isLt
       have hj := h (.inr (.inl (some i, j)))
-      simp only [discriminant_estimates_le_bound, reductionDenominator, map_mul, map_pow, map_neg] at hj
+      simp only [reductionNumerator, reductionDenominator, map_mul, map_pow, map_neg] at hj
       simp only [hasseDeriv_map, hMapEvalEq, hχ]
       rw [← neg_mul, mul_pow, ← mul_assoc]
       exact cancel_to_scaled_inverse_power (by unfold to_exp_poly; omega) hD' hu hj
@@ -238,7 +238,7 @@ theorem cleared_representation_spec : IsTrivialReduction 𝒜 M τ (base_proof �
         rw [flattenedBetaProduct, ← Finset.prod_erase_mul Finset.univ (fun g => flattenPolynomial (𝒜.β g))
             (Finset.mem_univ f), map_mul]
       have hj := h (.inr (.inl (none, j)))
-      simp only [discriminant_estimates_le_bound, reductionDenominator, map_mul, map_pow, map_neg] at hj
+      simp only [reductionNumerator, reductionDenominator, map_mul, map_pow, map_neg] at hj
       rw [hsplit] at hj
       have hDeriv := hD'
       rw [hsplit] at hDeriv
@@ -246,7 +246,7 @@ theorem cleared_representation_spec : IsTrivialReduction 𝒜 M τ (base_proof �
       rw [← neg_mul, mul_pow, ← mul_assoc]
       exact cancel_to_factor_inverse_power (by unfold to_exp_poly; omega) hDeriv hu hj
     · have hj := h (.inr (.inr ()))
-      simp only [discriminant_estimates_le_bound, reductionDenominator, map_mul, map_pow] at hj
+      simp only [reductionNumerator, reductionDenominator, map_mul, map_pow] at hj
       have hτ : MvPolynomial.aeval (fun j => Z (.inl j)) τ =
           evalParamsVars c x (clearedSubstitution2 𝒜 τ) * (u ^ 𝒜.W.natDegree) ^ (scaledSubstitutionPolynomial 𝒜 τ).natDegree := by
         rw [eval_clearedSubstitution 𝒜 τ c x hu]

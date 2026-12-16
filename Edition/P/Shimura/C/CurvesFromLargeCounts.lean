@@ -11,7 +11,7 @@ noncomputable section
 namespace MixedShimura3.J
 open PureShimura2 MixedShimura3.L MixedDatum Siegel2.F Matrix Metric MvPolynomial
 open PureShimura2.LinearGroup.isChartPlace (concat_left_part concat_right_part concat_mem_domain_iff co_base_concat concat_apply_equiv)
-open Siegel2 (Orthogonal2 IsHolomorphicAtIdentity HasTranscendenceDegreeAtMost)
+open Siegel2 (NonzeroScalarProportional IsHolomorphicAtIdentity HasTranscendenceDegreeAtMost)
 open MixedShimura2 (reindexedBlockDiagonal modular_uniform_below_budget FixesLowVectors blockIndexEquiv EventuallyOnPositiveMultiples.mono EventuallyOnPositiveMultiples.conj2 toFiltration_smul2)
 open MixedShimura2.N (subset_of_closed6 mem_closed_of_proportional projectively_equivalent_symm)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
@@ -58,7 +58,7 @@ theorem pairEmbed_injective {s p s' p' : B.P r} (h : conj_mul_eq2 e s p = conj_m
   ⟨Prod.ext u u', Prod.ext v v'⟩
 include q
 theorem frameEquations {α : Type} [Fintype α] {η : Siegel2.CoordinateFamily (g + r) → α → ℂ} (n1 : ∀ T ∈ MixedShimura2.siegelBlockMatrices g r, η T ≠ 0) (s1 : ∀ T ∈ MixedShimura2.siegelBlockMatrices g r,
-    ∀ T' ∈ MixedShimura2.siegelBlockMatrices g r, Orthogonal2 (η T) (η T') → ∃ γ ∈ MixedShimura2.degree_closure_realization g r M, T' = Siegel2.act2 γ.1 T) (hb : B.D.Base M θ blockFamily2) {f : Finset (MvPolynomial (α × κ) ℂ)} (hf : ∀ P ∈ f, ∃ e, P.IsHomogeneous e) :
+    ∀ T' ∈ MixedShimura2.siegelBlockMatrices g r, NonzeroScalarProportional (η T) (η T') → ∃ γ ∈ MixedShimura2.degree_closure_realization g r M, T' = Siegel2.act2 γ.1 T) (hb : B.D.Base M θ blockFamily2) {f : Finset (MvPolynomial (α × κ) ℂ)} (hf : ∀ P ∈ f, ∃ e, P.IsHomogeneous e) :
     ∃ (β : Type) (_ : Fintype β) (δ : ℕ), ∀ s ∈ B.X r, ∃ f₂ : β → MvPolynomial _ ℂ, (∀ k, ∃ e ≤ δ, (f₂ k).IsHomogeneous e) ∧
       (∀ p, (∀ P ∈ f, eval (stateAt η θ p) P = 0) → ∀ k, eval (stateAt (productTheta η) (LinearGroup.stateAt e θ θ) (conj_mul_eq2 e s p)) (f₂ k) = 0) ∧
       ∀ z ∈ B₂.X (r + r), (∀ k, eval (stateAt (productTheta η) (LinearGroup.stateAt e θ θ) z) (f₂ k) = 0) → ∃ s' ∈ B.X r, ∃ p ∈ B.X r, z = conj_mul_eq2 e s' p ∧

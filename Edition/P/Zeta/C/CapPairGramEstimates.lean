@@ -174,7 +174,7 @@ theorem gram_iterated_coord_bound (Q : CapDataPair w sc g c σ₀ bound12 indexT
   have h4 : dist (Q.frobeniusIteratedFiltration.eval2 ((0 : algClosureZMod p.1.P) : OnePoint (algClosureZMod p.1.P))) (S.reduce2 (Q.xs Q.D.c₀)) ≤ Q.D.hThirdOpposite := by
     rw [iteratedCoord_genericFiber, up_zero, ← hPointZero]
     exact Q.D.dist_generic_fiber_reduce_le_approx_error (Q.D.ul Q.D.c₀) (Q.D.off Q.D.c₀) hh Q.D.c₀ rfl V₀ hV0Mem hpr _ hx
-  have hContract := ZeroEstimates.Field.LowerBound.auxiliary_structure_of_components (p.1.P : ℕ) ((0 : algClosureZMod p.1.P) : OnePoint (algClosureZMod p.1.P)) θ ε hThetaPos hThetaLtOne hε0
+  have hContract := ZeroEstimates.Field.LowerBound.le_local_pairing_add_smul_sub (p.1.P : ℕ) ((0 : algClosureZMod p.1.P) : OnePoint (algClosureZMod p.1.P)) θ ε hThetaPos hThetaLtOne hε0
     h1 h2 h3 h4
   have hLowerBound : (ε : ℝ) * norm2 (S.reduce2 (Q.xs Q.D.c₀)) ^ 2 - totalOffset Q ≤
       ProjectiveFiltration.localPairing ((0 : algClosureZMod p.1.P) : OnePoint (algClosureZMod p.1.P)) (s • S.stepFiber Q.D.transfer16.X ⊞₂ ε • S.reduce2 (Q.xs Q.D.c₀)) Q.frobeniusIteratedFiltration -

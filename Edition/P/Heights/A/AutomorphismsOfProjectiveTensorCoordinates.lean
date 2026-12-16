@@ -9,14 +9,14 @@ set_option autoImplicit false
 namespace CanonicalHeights2.P.WittVectors3
 open Matrix
 variable {ι κ : Type} (δ : Q →+* Q) {x x' y y' z : ι → Q}
-theorem proportional_symm5 (h : Orthogonal2 x y) : Orthogonal2 y x := by
+theorem proportional_symm5 (h : NonzeroScalarProportional x y) : NonzeroScalarProportional y x := by
   obtain ⟨c, a, e⟩ := h
   exact ⟨c⁻¹, inv_ne_zero a, by rw [e, inv_smul_smul₀ a]⟩
-theorem translateWitt (h : Orthogonal2 x y) (h' : Orthogonal2 y z) : Orthogonal2 x z := by
+theorem translateWitt (h : NonzeroScalarProportional x y) (h' : NonzeroScalarProportional y z) : NonzeroScalarProportional x z := by
   obtain ⟨c, a, e⟩ := h
   obtain ⟨c', a', e'⟩ := h'
   exact ⟨c * c', mul_ne_zero a a', by rw [e, e', smul_smul]⟩
-theorem proportional_map (h : Orthogonal2 x y) : Orthogonal2 (δ ∘ x) (δ ∘ y) := by
+theorem proportional_map (h : NonzeroScalarProportional x y) : NonzeroScalarProportional (δ ∘ x) (δ ∘ y) := by
   obtain ⟨c, a, rfl⟩ := h
   exact ⟨δ c, (_root_.map_ne_zero δ).2 a, funext fun i => δ.map_mul c (y i)⟩
 theorem mulVec_map_of_fixed [Fintype κ] (M : Matrix ι κ Q) (h : ∀ i j, δ (M i j) = M i j) (v : κ → Q) : M *ᵥ (δ ∘ v) = δ ∘ (M *ᵥ v) := funext fun i => by
@@ -25,13 +25,13 @@ theorem mulVec_map_of_fixed [Fintype κ] (M : Matrix ι κ Q) (h : ∀ i j, δ (
   exact Finset.sum_congr rfl fun j _ => by rw [δ.map_mul, h]
 theorem monomial_vector_map (e : ℕ) (x : ι → Q) : degree_le_of_bounded_shear e (δ ∘ x) = δ ∘ degree_le_of_bounded_shear e x := funext fun w => (_root_.map_prod δ (fun s => x (w s)) Finset.univ).symm
 theorem tensor_map_ringHom (x : ι → Q) (y : κ → Q) : toTensor2 (δ ∘ x) (δ ∘ y) = δ ∘ toTensor2 x y := funext fun p => (δ.map_mul (x p.1) (y p.2)).symm
-theorem proportional_biquadratic_eval [Fintype ι] (L : BiquadraticMatrix ι) (h : Orthogonal2 x x') (h' : Orthogonal2 y y') : Orthogonal2 (extendedGroupLaw L x y) (extendedGroupLaw L x' y') := by
+theorem proportional_biquadratic_eval [Fintype ι] (L : BiquadraticMatrix ι) (h : NonzeroScalarProportional x x') (h' : NonzeroScalarProportional y y') : NonzeroScalarProportional (extendedGroupLaw L x y) (extendedGroupLaw L x' y') := by
   obtain ⟨c, a, rfl⟩ := h
   obtain ⟨c', a', rfl⟩ := h'
   refine ⟨c * c * (c' * c'), mul_ne_zero (mul_ne_zero a a) (mul_ne_zero a' a'), Eq.trans (congrArg (L *ᵥ ·) (funext fun p => ?_)) (mulVec_smul L _ _)⟩
   simp only [toTensor2, degree_le_of_bounded_shear, Fin.prod_univ_two, Pi.smul_apply, smul_eq_mul]
   ring
-theorem proportional_left_of_tensor (h : Orthogonal2 (toTensor2 x y) (toTensor2 x' y')) (x0 : x ≠ 0) (hyNe2 : y ≠ 0) : Orthogonal2 x x' := by
+theorem proportional_left_of_tensor (h : NonzeroScalarProportional (toTensor2 x y) (toTensor2 x' y')) (x0 : x ≠ 0) (hyNe2 : y ≠ 0) : NonzeroScalarProportional x x' := by
   obtain ⟨c, -, e⟩ := h
   obtain ⟨j, hj⟩ := Function.ne_iff.1 hyNe2
   have q : x = (c * y' j / y j) • x' := funext fun i => by
@@ -50,7 +50,7 @@ theorem CanonicalHeights2.P.is_galois_of_algebraic_alg_closed (hExistence7 : Can
     obtain ⟨c, hcMem, hx⟩ := q.exact
     exact ⟨c • L₀, fun i j => k.mul_mem hcMem (q.hSupported6 i j), m.ext _ hx⟩
   have nz : ∀ (δ : Q →+* Q) a, δ ∘ x a ≠ 0 := fun δ a z => hLx.ne a (funext fun i => (_root_.map_eq_zero δ).1 (congrFun z i))
-  have ex : ∀ δ : Q →+* Q, (∀ z ∈ k, δ z = z) → ∀ a, ∃ b, Orthogonal2 (δ ∘ x a) (x b) := fun δ h a => (q.cut _ (nz δ a)).1 (by
+  have ex : ∀ δ : Q →+* Q, (∀ z ∈ k, δ z = z) → ∀ a, ∃ b, NonzeroScalarProportional (δ ∘ x a) (x b) := fun δ h a => (q.cut _ (nz δ a)).1 (by
     rw [monomial_vector_map, mulVec_map_of_fixed δ G fun i j => h _ (q.supported2 i j), (q.cut _ (hLx.ne a)).2 ⟨a, 1, one_ne_zero, (one_smul _ _).symm⟩]
     exact funext fun _ => δ.map_zero)
   choose ρ hρ using ex γ.toRingHom hγ

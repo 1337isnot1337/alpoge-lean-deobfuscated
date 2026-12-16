@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace UniformPoints2.P
 open MvPolynomial IntermediateField Set Module
-open UniformBounds2 (ForAllFieldExtensions ForAllFinGenExtensions ForAllDerivationBases hFLe3 HasLogJacobianValuationBound AdaptedHeightBound RelativeDerivation IsValuationAdaptedBasis Uniform2 ht)
+open UniformBounds2 (ForAllFieldExtensions ForAllFinGenExtensions ForAllDerivationBases TranscendenceBasisWithDualDerivations HasLogJacobianValuationBound AdaptedHeightBound RelativeDerivation IsValuationAdaptedBasis Uniform2 ht)
 open UniformPoints2.W (Db IntegralOverPlaces HasAdaptedValuationBasis)
 open SmoothHypersurfaces2.Vojta (HasComputableWitness)
 open BoundContext (defectIdeal Over)
@@ -21,7 +21,7 @@ open Complexes.FirstOrder3
 section cmFieldPropertiesProof
 variable (k : Type) {K ι κ σ : Type} [Field k] [Field K] [Algebra k K] [Fintype ι] [Fintype κ] [Fintype σ] [DecidableEq σ]
 def order2 (O : ValuationSubring K) (a : K) : ℕ := sSup {e | ∀ π, Uniform2 O π → O.valuation a ≤ O.valuation π ^ e}
-def DerivativeStableCoordinates (A : Finset K) (h : σ → K) : Prop := (∀ i, h i ∈ A) ∧ ∃ D, hFLe3 (k := k) h D ∧ ∀ i a, IntegralOverPlaces k A a → IntegralOverPlaces k A (D i a)
+def DerivativeStableCoordinates (A : Finset K) (h : σ → K) : Prop := (∀ i, h i ∈ A) ∧ ∃ D, TranscendenceBasisWithDualDerivations (k := k) h D ∧ ∀ i a, IntegralOverPlaces k A a → IntegralOverPlaces k A (D i a)
 def Sc (z : ι → K) (p : K) (A : Finset K) (h : σ → K) (η : K) : Prop := DerivativeStableCoordinates k A h ∧ η ∈ range z ∧ ∀ O : ValuationSubring K, Over k O → (∀ a ∈ A, a ∈ O) →
   O.valuation η = ht z O ∧ ((∀ i, O.valuation (h i) = 1) → O.valuation η = 1 ∧ O.valuation p = 1)
 variable (σ) in
@@ -40,7 +40,7 @@ def AdmissibleSubspaceSequence (s : ℕ) (z : κ → K) (x : ι → K) : Prop :=
   ∀ m c g, (∀ O b (J : σ → ι), AdaptedChart k μ s x O b J → ConductorBoundAfterTwist D μ O m g (ht z O ^ c)) → g ∈ filteredWindow D μ z m c
 end cmFieldPropertiesProof
 
-def LocalActivityOrderCriterion : Prop := ForAllDerivationBases fun k K σ _ _ _ _ _ _ D => ∀ μ O (h : σ → K) D' m g (e : K), RelativeDerivation k O → hFLe3 (k := k) h D' → (∀ i, h i ∈ O) → e ≠ 0 → let G := g * ((∏ i, h i) / map_log_jacobian_det D h) ^ m / e
+def LocalActivityOrderCriterion : Prop := ForAllDerivationBases fun k K σ _ _ _ _ _ _ D => ∀ μ O (h : σ → K) D' m g (e : K), RelativeDerivation k O → TranscendenceBasisWithDualDerivations (k := k) h D' → (∀ i, h i ∈ O) → e ≠ 0 → let G := g * ((∏ i, h i) / map_log_jacobian_det D h) ^ m / e
   (¬ HasOrderRatioCoordinates k O h → G ∈ O → ConductorBoundAfterTwist D μ O m g (O.valuation e)) ∧ (HasOrderRatioCoordinates k O h → (∀ i c, O.valuation (h i * D' i c) ≤ O.valuation c) ∧
     (ConductorBoundAfterTwist D μ O m g (O.valuation e) ↔ G ∈ O ∧ (G ≠ 0 → m ⌈/⌉ μ O ≤ order2 O G)))
 def WeightedOrderComparison : Prop := ForAllFinGenExtensions fun k K σ _ _ _ _ _ => ∀ A (h : σ → K) O O' (r r' : ℕ), DerivativeStableCoordinates k A h → (∀ a ∈ A, a ∈ O ∧ a ∈ O') → HasOrderRatioCoordinates k O h → HasOrderRatioCoordinates k O' h →
@@ -88,7 +88,7 @@ def upperThreshold (b : ℕ) {n : ℕ} (P p : MvPolynomial (Fin (n + 1)) ℂ) : 
   (∀ o, (A o).totalDegree ≤ b) ∧ (∀ c l, (R c l).totalDegree ≤ b ∧ ∀ i, (V c l i).totalDegree ≤ b) ∧ (∀ w c, (Q w c).totalDegree ≤ b) ∧ (∃ z, eval z P = 0 ∧ eval z (A none) ≠ 0) ∧
     ∀ z ξ, eval z P = 0 → eval z (A none) ≠ 0 → (∀ i, eval z (A none) * ξ i = eval z (A (some i))) → ImplicitSystemData r a h η R V Q z (eval z p) ξ
 def FiniteDerivativeChartCover : Prop := ForAllDerivationBases fun k K σ _ _ _ _ _ _ _ => ∀ N (z : Fin N → K) (p : MvPolynomial (Fin N) k), adjoin k (range z) = ⊤ → (∀ i, z i ≠ 0) → aeval z p ≠ 0 → ∃ 𝒜 : Finset (Finset K),
-  (∀ O, Over k O → ∃ A ∈ 𝒜, ∀ a ∈ A, a ∈ O) ∧ ∀ A ∈ 𝒜, ∃ (h : σ → K) (D : _) (e : ℕ), ∃ η ∈ insert 1 (range z), hFLe3 (k := k) h D ∧
+  (∀ O, Over k O → ∃ A ∈ 𝒜, ∀ a ∈ A, a ∈ O) ∧ ∀ A ∈ 𝒜, ∃ (h : σ → K) (D : _) (e : ℕ), ∃ η ∈ insert 1 (range z), TranscendenceBasisWithDualDerivations (k := k) h D ∧
     ∀ a ∈ range h ∪ image2 (fun i a => D i a) univ A ∪ (· / η) '' insert 1 (range z) ∪ {(∏ i, h i) ^ e * η, (∏ i, h i) ^ e / aeval z p}, a ∈ Algebra.adjoin k (A : Set K)
 def ForIrreducibleNonvanishingPair (q : ∀ {n : ℕ}, MvPolynomial (Fin (n + 1)) ℂ → MvPolynomial (Fin (n + 1)) ℂ → Prop) {n : ℕ} (P p : MvPolynomial (Fin (n + 1)) ℂ) : Prop :=
   Irreducible P → (∃ z, eval z P = 0 ∧ eval z p ≠ 0 ∧ ∀ i, z i ≠ 0) → q P p
@@ -97,6 +97,6 @@ def boundedModelUltraproduct : Prop := ∀ (Γ : EncodedContext) b n (P p : ∀ 
 def uniformBoundedModel : Prop := HasComputableWitness fun s c => ∀ n ≤ s, ∀ P p : MvPolynomial (Fin (n + 1)) ℂ, P.totalDegree ≤ s → p.totalDegree ≤ s → ∃ b ≤ c, ForIrreducibleNonvanishingPair (upperThreshold b) P p
 def modelGivesBlockCoordinates : Prop := ∀ (K : Type) [Field K] [Algebra ℂ K] n b (z : Fin (n + 1) → K) P p, IsTranscendenceBasis ℂ (z ∘ Fin.succ) → adjoin ℂ (range z) = ⊤ → defectIdeal ℂ z = Ideal.span {P} → upperThreshold b P p →
   ∃ M ≤ b, ∃ ξ : Fin M → K, (∀ i, ξ i ≠ 0) ∧ Db ℂ z b ξ ∧ haMem ℂ (Fin n) (Option.elim · 1 z) (aeval z p) (range ξ)
-def complexLevelBound : Prop := HasComputableWitness fun s B => ∀ (K : Type) [Field K] [Algebra ℂ K], ∀ n ≤ s, ∀ (z : Fin (n + 1) → K) D μ (p : MvPolynomial (Fin (n + 1)) ℂ) l, 0 < n → hFLe3 (k := ℂ) (z ∘ Fin.succ) D → z 0 ≠ 0 →
+def complexLevelBound : Prop := HasComputableWitness fun s B => ∀ (K : Type) [Field K] [Algebra ℂ K], ∀ n ≤ s, ∀ (z : Fin (n + 1) → K) D μ (p : MvPolynomial (Fin (n + 1)) ℂ) l, 0 < n → TranscendenceBasisWithDualDerivations (k := ℂ) (z ∘ Fin.succ) D → z 0 ≠ 0 →
   adjoin ℂ (range z) = ⊤ → (∃ P ≠ (0 : MvPolynomial _ ℂ), P.totalDegree ≤ s ∧ aeval z P = 0) → p.totalDegree ≤ s → aeval z p ≠ 0 → AdmissibleData2 s l D μ z (aeval z p) → l ≤ B
 end UniformPoints2.P

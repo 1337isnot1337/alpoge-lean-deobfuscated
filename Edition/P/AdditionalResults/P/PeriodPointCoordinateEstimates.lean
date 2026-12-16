@@ -83,7 +83,7 @@ theorem periodPoint_analytic (p : archimedeanSum g) : ContDiff ℝ ω fun t => s
   contDiff_of_re_im (by simp only [periodPoint_re]; exact contDiff_of_mem_pow_span (chartFunctions_chain_and_analytic g).2 (pow_span_arctan_le_chart (scaled_arctan_mem_W_pow_one (.inl p))))
     (by simp only [periodPoint_im]; exact contDiff_of_mem_pow_span (chartFunctions_chain_and_analytic g).2 (sub2 (List.subset_append_right _ (hCoordBounds g)) (mem_pow_three p.1.1 p.1.2)))
 
-theorem compare_of_coordinate_dependence {ψ : Point3 g → Point3 g} {δ : archimedeanSum g → Point3 g → Point3 g} (hs : ∀ p, AdmissibleSubspaceSequence (fun _ => 1 / (levelBoundConstant g : ℝ) ^ 4) fun v => ψ v p)
+theorem exists_analytic_solution_and_fderiv_bound {ψ : Point3 g → Point3 g} {δ : archimedeanSum g → Point3 g → Point3 g} (hs : ∀ p, AdmissibleSubspaceSequence (fun _ => 1 / (levelBoundConstant g : ℝ) ^ 4) fun v => ψ v p)
     (hd : ∀ k, ∀ v ∈ LevelFunction g, δ k v + fderiv ℂ ψ v (δ k v) = Pi.single k 1) :
     ∃ T : (KernelTestBounds g → ℝ) → Point3 g, ContDiff ℝ ω T ∧ (∀ t, T t ∈ LevelFunction g ∧ T t + ψ (T t) = signMatrix t) ∧
       (∀ p, isSiegelReduced p → ∃ t, sym (T t) = p) ∧

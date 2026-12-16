@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LinearGroup.ResidueSubspaceFamily
 open Matrix Complex HermitianTransfer.B PureShimura2.HasLocalProductExpansion Filter Topology Metric
-open Siegel2 (MatrixFamily CoordinateFamily SymplecticIndex LayeredIndex SubFamily IsInfinitesimallySymplectic siegelProof hcLe2 den bound_of_combined_polynomial_families exceptionRateNNReal diagonal_equalizer_stable Orthogonal2)
+open Siegel2 (MatrixFamily CoordinateFamily SymplecticIndex LayeredIndex SubFamily IsInfinitesimallySymplectic siegelProof hcLe2 den bound_of_combined_polynomial_families exceptionRateNNReal diagonal_equalizer_stable NonzeroScalarProportional)
 open Siegel2.hMulBound6 (gatherAt matrix_congr_iff_exists_smul matrix_congr_of_dvd symplectic_val_mul_inv)
 theorem exists_theta_product (a2 : Siegel2.SecondAuxIndex) (st : Siegel2.ModularAndThetaFormPowerComparison) (lc : Siegel2.LocalLogApproximationAndSeparation) (hSum8 : Siegel2.AnalyticUniformization.hLambdaBounds) (hMem8 : Siegel2.AnalyticUniformization.ThetaModerateGrowth) (coordForm : HermitianTransfer.AnalyticFrameCoordinates) (fr : LocalStructureStatement) (lv : F.CanonicalHeights2) {g N D ρ π 𝒯}
     (s : IsSiegelModel D ρ π) (base_ad_cube_mul_vec : 3 ∣ N) (hFrame27 : Siegel2.GradingRep g N 𝒯) : ∃ (Λ : _) (k r : ℕ) (H : _ → ℂ) (t : _ → CoordinateFamily g), (∀ τ ∈ siegelProof g, t (π τ) = τ) ∧
@@ -68,7 +68,7 @@ theorem exists_theta_product (a2 : Siegel2.SecondAuxIndex) (st : Siegel2.Modular
         simp only [Pi.smul_apply, smul_eq_mul, intCast_mulVec_eq, ht τ m, ht τ' m'] at this
         rw [this, mul_left_comm]
     have hStepAux5 := mul_ne_zero z0 (mul_ne_zero (pow_ne_zero (p * e) (h2 τ m).1) (pow_ne_zero r c1))
-    obtain ⟨β, u, rfl⟩ := B.sep τ m τ' m' (admissible_of_choice hStepAux5 (right_ne_zero_of_mul ((a' c).trans_ne (mul_ne_zero c1 hStepAux5))) a')
+    obtain ⟨β, u, rfl⟩ := B.sep τ m τ' m' (proportional_of_mul_eq_mul hStepAux5 (right_ne_zero_of_mul ((a' c).trans_ne (mul_ne_zero c1 hStepAux5))) a')
     exact ⟨_, le ⟨β, u, rfl⟩, _, rfl, h.act2 hBase (f2 β) m⟩
   · have o := H0 _ (a.2.1 0 (mem_ball_self one_pos))
     obtain ⟨c, c1, -⟩ := hMax2 (n0 _ o.2)

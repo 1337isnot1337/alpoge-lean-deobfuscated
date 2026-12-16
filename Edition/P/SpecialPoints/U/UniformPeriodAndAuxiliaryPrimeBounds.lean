@@ -29,8 +29,8 @@ def NumericalBounds := forAllBoundedDimensions F fun n => rowSchedule fun h : hP
 def uniformAuxiliaryChartBounds := forAllBoundedDimensions F fun n => rowSchedule fun h : hPowDiv2.uniformAuxiliaryChartBounds => h n
 def uniformPointStabilizerBound := ForAllPeriodSetups F fun D => rowSchedule fun h : GeometricPointStabilizers.uniformPointStabilizerBound => h D
 
-def GaloisEquivThetaRatios : Prop := ∀ (D : Datum2) R k, isBoundedDatum D R → (∀ i, D.hFLe3 3 k fun y => (S.C D).θ 3 y i) →
-  ∃ ζ, flagWeightsSatisfy (F R) ζ ∧ rowSchedule (fun h : H.GaloisEquivThetaRatios ∧ ∀ i, D.hFLe3 3 k fun y => (S.C D).θ 3 y i => h.1 D (S.C D) k h.2) ζ
+def GaloisEquivThetaRatios : Prop := ∀ (D : Datum2) R k, isBoundedDatum D R → (∀ i, D.IsAutomorphicForm 3 k fun y => (S.C D).θ 3 y i) →
+  ∃ ζ, flagWeightsSatisfy (F R) ζ ∧ rowSchedule (fun h : H.GaloisEquivThetaRatios ∧ ∀ i, D.IsAutomorphicForm 3 k fun y => (S.C D).θ 3 y i => h.1 D (S.C D) k h.2) ζ
 def uniformDoubleCosetCondition : Prop := ∀ D n R, LatticeExpressionJoinBound.hasBoundedRepresentationData R D → n ≤ R → EffectiveBounds3.boundedThetaComparisonSystem S D n (F R)
 def uniformDoubleCosetSupplement : Prop := ∀ D n R, LatticeExpressionJoinBound.hasBoundedRepresentationData R D → n ≤ R → EffectiveBounds3.boundedAlternateThetaSystem S D n (F R)
 def DefiningMatrixHeightBound : Prop := M.DefiningMatrixHeightBound F S fun b 𝒢 => ∀ g ∈ 𝒢, C.RankPresentation b g

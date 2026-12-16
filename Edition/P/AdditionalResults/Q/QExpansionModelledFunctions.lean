@@ -73,7 +73,7 @@ theorem neg_two_pi_mul_le_mul_neg (y a l b K C : ℝ) (hK : 0 ≤ K) (hl : l ≤
     mul_le_mul_of_nonneg_left (by nlinarith) (by linarith)
   nlinarith
 
-def singleCharacterTower {ℓ : ℕ} (zeta7 : ℕ → ℂ) (κ' : Fin ℓ → ℚ) : Orthogonal2 ℓ where
+def singleCharacterTower {ℓ : ℕ} (zeta7 : ℕ → ℂ) (κ' : Fin ℓ → ℚ) : PointFamilyParameters ℓ where
   r := 0
   p := 1
   lam := fun _ _ => 0
@@ -82,7 +82,7 @@ def singleCharacterTower {ℓ : ℕ} (zeta7 : ℕ → ℂ) (κ' : Fin ℓ → �
   neZero3 := fun _ _ => Complex.exp_ne_zero _
   tendsto2 := tendsto_const_nhds
 
-def shiftedParamTower {ℓ : ℕ} (q0 : ℕ → ℂ) (qs : ℂ) (h : Tendsto q0 PointCountHypotheses (𝓝 qs)) : Orthogonal2 ℓ where
+def shiftedParamTower {ℓ : ℕ} (q0 : ℕ → ℂ) (qs : ℂ) (h : Tendsto q0 PointCountHypotheses (𝓝 qs)) : PointFamilyParameters ℓ where
   r := 1
   p := 0
   lam := fun m _ => q0 m - qs
@@ -110,7 +110,7 @@ theorem isModelled_analytic_of_large_im {N ℓ : ℕ} (T : ℕ → ℝ) (hT : ba
     have hTPos : 0 < T m := by linarith
     rw [pi_norm_le_iff_of_nonneg (Real.rpow_nonneg hTPos.le _)]
     intro j
-    simp only [Orthogonal2.nu2, singleCharacterTower]
+    simp only [PointFamilyParameters.nu2, singleCharacterTower]
     rw [← expTwoPiI_add, norm_expTwoPiI2, Real.rpow_def_of_pos hTPos, Real.exp_le_exp, Complex.add_im]
     have ht : ‖x.1‖ ≤ 1 :=
       (hBoundEv x hx).trans (Real.rpow_le_one_of_one_le_of_nonpos hOneLeTm (by linarith))
@@ -131,7 +131,7 @@ theorem isModelled_analytic_of_large_im {N ℓ : ℕ} (T : ℕ → ℝ) (hT : ba
       exact AnalyticAt.comp_of_eq (hφ 0 (Metric.mem_ball_self one_pos))
         ((analyticAt_characterValues 0 0).mul (analyticAt_expTwoPiI_linear_tail L 0)) h0
     · refine Filter.Eventually.of_forall fun m x _ => Filter.Eventually.of_forall fun y => ?_
-      simp only [Orthogonal2.arg, Orthogonal2.nu2, singleCharacterTower, one_mul]
+      simp only [PointFamilyParameters.arg, PointFamilyParameters.nu2, singleCharacterTower, one_mul]
       rw [expTwoPiI_add, expTwoPiI_add]
       ring_nf
 
@@ -169,7 +169,7 @@ theorem isModelled_analytic_of_small_q {N ℓ : ℕ} (T : ℕ → ℝ) (hT : bas
       exact AnalyticAt.comp_of_eq (hφ qs hqsMem)
         ((analyticAt_const.add (analyticAt_lam_coord 0 0)).mul (analyticAt_expTwoPiI_linear_tail L 0)) h0
     · refine Filter.Eventually.of_forall fun m x _ => Filter.Eventually.of_forall fun y => ?_
-      simp only [Orthogonal2.arg, shiftedParamTower, one_mul, Pi.zero_apply, Rat.cast_zero, zero_mul,
+      simp only [PointFamilyParameters.arg, shiftedParamTower, one_mul, Pi.zero_apply, Rat.cast_zero, zero_mul,
         Finset.sum_const_zero, add_zero, add_sub_cancel]
       rw [expTwoPiI_add]
 

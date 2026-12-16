@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3.T
 open Matrix PureShimura2 PureShimura2.LinearGroup PureShimura2.LinearGroup.isChartPlace MixedDatum
-open Siegel2 (CoordinateFamily Orthogonal2)
+open Siegel2 (CoordinateFamily NonzeroScalarProportional)
 open Siegel2.F (Closed2 coordForm AlgNumbers)
 open MixedShimura2 (reindexedBlockDiagonal siegelBlockMatrices co modular_uniform_below_budget)
 open MixedShimura2.C (projectively_equivalent_symm)
@@ -22,7 +22,7 @@ variable {g r M : ℕ}
 section
 variable {κ κ₂ : Type} {π₁ π₂ : κ₂ → κ} {a a' b b' : κ → ℂ} {u : κ} (unitaryLieAlgebra : ∀ k, ∃ i, π₁ i = k ∧ π₂ i = u) (hu : b u ≠ 0)
 include unitaryLieAlgebra hu
-theorem proportional_left_of_product (h : Orthogonal2 (fun i => a (π₁ i) * b (π₂ i)) fun i => a' (π₁ i) * b' (π₂ i)) (n : a ≠ 0) : Orthogonal2 a a' := by
+theorem proportional_left_of_product (h : NonzeroScalarProportional (fun i => a (π₁ i) * b (π₂ i)) fun i => a' (π₁ i) * b' (π₂ i)) (n : a ≠ 0) : NonzeroScalarProportional a a' := by
   obtain ⟨s, -, e⟩ := projectively_equivalent_symm h
   have e : a = (s * b' u / b u) • a' := funext fun k => by
     obtain ⟨i, rfl, rfl⟩ := unitaryLieAlgebra k
@@ -51,7 +51,7 @@ theorem hom_isSaturated {T} (t : T ∈ MixedShimura2.scheme_bound_of_auxiliary_i
   ext i j
   simp [MixedShimura2.tau2, MixedShimura2.idempotent_combination_mul]
 include a x b m h in
-theorem mem_X_and_proportional_stateAt : z ∈ B.X r ∧ Orthogonal2 (stateAt 𝒟.θ θ p) (stateAt 𝒟.θ θ z) := by
+theorem mem_X_and_proportional_stateAt : z ∈ B.X r ∧ NonzeroScalarProportional (stateAt 𝒟.θ θ p) (stateAt 𝒟.θ θ z) := by
   obtain ⟨γ, u, δ, v, _, rfl, rfl⟩ := h
   have d := PrimeFiltrationFamily.arithmetic_action_mem_domain (((x.lv _ M).1 δ).1 v).1 m.2
   exact ⟨⟨MixedShimura2.arithmeticAction_mem_of_terms a.G a.l (MixedShimura2.fixes_low_of_mem_level_group a.l u) m.1, d⟩, tensor_proportional2 (𝒟.proportional_arithmetic_action a.G a.l u m.1) ((b.sep _ m.2 _ d).2 ⟨δ, v, rfl⟩)⟩

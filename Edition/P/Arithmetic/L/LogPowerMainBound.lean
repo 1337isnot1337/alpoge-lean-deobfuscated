@@ -1,6 +1,6 @@
 /- Reading edition
-States the main bound with exponent given by the tower bound and an error term multiplying
-the tower bound by a power of 1 + log d.
+Combines the local estimates to bound the truncated height. Writing B for the
+place bound at g and j, the error term is B times the sum of d(1 + log d)^B and L.
 -/
 
 import P.Arithmetic.U.UniformVarietyHeightEstimates

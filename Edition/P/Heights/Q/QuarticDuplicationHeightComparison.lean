@@ -34,7 +34,7 @@ theorem tensor_ne_zero2 {x : ι → Q} {y : κ → Q} (hx : x ≠ 0) (hy : y ≠
   have h1 : x i * y j = 0 := congrFun h0 (i, j)
   exact mul_ne_zero hi hj h1
 
-theorem ne_zero_of_proportional {x y : ι → Q} (h : Orthogonal2 x y) (hy : y ≠ 0) : x ≠ 0 := by
+theorem ne_zero_of_proportional {x y : ι → Q} (h : NonzeroScalarProportional x y) (hy : y ≠ 0) : x ≠ 0 := by
   obtain ⟨c, hc, rfl⟩ := h
   exact smul_ne_zero hc hy
 
@@ -61,7 +61,7 @@ theorem quartic_mulVec_eq_diagonal_addition [Fintype ι] (L : BiquadraticMatrix 
 
 theorem has_canonical_height_and_height_le (slot_degree_growth_bounds : TowerGrowthBounds) (hk : ProjectiveHeightLaws) (size2 : LocalToGlobalHeightBound) (bound_of_combined_polynomial_families : LocalHomogeneousMapBounds) (quadratic_limit_of_bounded_defect : ApproximateParallelogramLimit) {T : Type} [Fintype ι] [AddCommGroup T]
     {R β : ℕ} (x : T → ι → Q) (L : BiquadraticMatrix ι) (G : Matrix (Fin β → ι) (Fin β → ι) Q)
-    (hR : Fintype.card ι + β + 5 ≤ R) (hGenericPoints : ProjectiveAdditionLaw x L) (cut : ∀ y ≠ 0, G *ᵥ degree_le_of_bounded_shear β y = 0 ↔ ∃ a, Orthogonal2 y (x a)) :
+    (hR : Fintype.card ι + β + 5 ≤ R) (hGenericPoints : ProjectiveAdditionLaw x L) (cut : ∀ y ≠ 0, G *ᵥ degree_le_of_bounded_shear β y = 0 ↔ ∃ a, NonzeroScalarProportional y (x a)) :
     HasCanonicalHeight (ht ∘ x) ∧ ∀ a, ht (x a) ≤ canonicalHeight3 (ht ∘ x) a + slotDegree 3 R * (ht (co L G) + 1) := by
   have hLawNeZero : ∀ a b, extendedGroupLaw L (x a) (x b) ≠ 0 := fun a b => ne_zero_of_proportional (hGenericPoints.add a b) (tensor_ne_zero2 (hGenericPoints.ne _) (hGenericPoints.ne _))
   have hHeightAdd : ∀ a b, ht (extendedGroupLaw L (x a) (x b)) = ht (x (a + b)) + ht (x (a - b)) := fun a b =>

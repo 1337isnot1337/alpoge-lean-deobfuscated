@@ -127,7 +127,7 @@ theorem fixed_polar_compat_partitionElement {Γ : Type} [Fintype Γ] {E : Sample
   simpa using (polar_box_smul_opposites (SignedDigitExpansion.of_equiv2 B) ⟨(SignedDigitExpansion.outputNode B).1, (SignedDigitExpansion.on_top B).1.finitely_supported⟩
     ⟨(SignedDigitExpansion.outputNode B).2, (SignedDigitExpansion.on_top B).2.finitely_supported⟩ hx.1 (SignedDigitExpansion.cancelsOnSteps_of_on (hx.2.on (le_of_eq hB.symm))) 1).1
 
-variable {D : WeightedSupportSystem W} {η l : ℝ} (h : Orthogonal2 p η l) {G : LevelFunction W j} (hG : Good D η l j G)
+variable {D : WeightedSupportSystem W} {η l : ℝ} (h : WindowBounds p η l) {G : LevelFunction W j} (hG : Good D η l j G)
   {c c' : Prop} [Decidable c] [Decidable c'] {L : SampleDomain → ZMod (p ^ (j + 1))}
 
 include h hG
@@ -180,7 +180,7 @@ end MixedLift
 
 open MixedLift
 
-variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : Orthogonal2 p η l) {G : LevelFunction W j} (hG : Good D η l j G)
+variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : WindowBounds p η l) {G : LevelFunction W j} (hG : Good D η l j G)
   {baseSubmodule otherSubmodule : Submodule (ZMod p) (CoordSpace p)} {d : ℕ}
 
 include h hG

@@ -63,13 +63,13 @@ theorem even_form_determined_by_pair_of_mem {g : LinearGroup p j} {a b : ℕ} {x
 abbrev residueLift3 (j : ℕ) (s : ZMod p) : ZMod (p ^ (j + 1)) := (s.val : ℕ)
 def baseMatrix2 (p j : ℕ) [Fact p.Prime] : Matrix (Fin 2) (Fin 2) (ZMod (p ^ (j + 1))) :=
   !![1, residueLift3 j (6 : ZMod p); 1, residueLift3 j (2 : ZMod p)]
-theorem is_unit_lift_six_sub_lift_two (h : Orthogonal2 p η l) : IsUnit (residueLift3 j (6 : ZMod p) - residueLift3 j (2 : ZMod p)) := by
+theorem is_unit_lift_six_sub_lift_two (h : WindowBounds p η l) : IsUnit (residueLift3 j (6 : ZMod p) - residueLift3 j (2 : ZMod p)) := by
   rw [isUnit_iff_digit_zero_ne_zero]
   intro z
   have e := digit_zero_add (p := p) (residueLift3 j (6 : ZMod p) - residueLift3 j (2 : ZMod p)) (residueLift3 j (2 : ZMod p))
   rw [sub_add_cancel, z, zero_add, slot_compression_zero_val_cast, slot_compression_zero_val_cast] at e
   exact four_ne_zero2 h (by linear_combination e)
-theorem is_unit_base_matrix (h : Orthogonal2 p η l) : IsUnit (baseMatrix2 p j) := by
+theorem is_unit_base_matrix (h : WindowBounds p η l) : IsUnit (baseMatrix2 p j) := by
   rw [Matrix.isUnit_iff_isUnit_det, baseMatrix2, Matrix.det_fin_two_of]
   convert (is_unit_lift_six_sub_lift_two (j := j) h).neg using 1
   ring
@@ -78,7 +78,7 @@ structure Base (g : LinearGroup p j) : Prop where
   two : basisImage g 0 + residueLift3 j (2 : ZMod p) • basisImage g 1 = basisVector 1
   sp : SubFamily g {0, 1} = SubFamily 1 {0, 1}
 
-theorem exists_base (h : Orthogonal2 p η l) : ∃ g : LinearGroup p j, Base g := by
+theorem exists_base (h : WindowBounds p η l) : ∃ g : LinearGroup p j, Base g := by
   obtain ⟨u, hu⟩ := is_unit_lift_six_sub_lift_two (j := j) h
   set sixCoeff := residueLift3 j (6 : ZMod p)
   set c2 := residueLift3 j (2 : ZMod p)
@@ -207,7 +207,7 @@ structure SaturatedFiltration (O : GrowthLiftData D η l G) (c : ℝ≥0) (a a' 
 theorem nondegenerate_pair_input_var_coord_two : Uniform2 (pair2 (evenBasisPair p j 0 1) (evenBasisForm p j 2)) := by
   exact ((generalPosition_pair_evenBasisForm (p := p) (j := j) zero_ne_one).pair2 (generalPosition_evenBasisForm 2)
     (by simp [pairDigitIndices, evenDigitIndex_inj])).exists_uniform_multiplier_of_lifts
-variable [W.IsDense] (O : GrowthLiftData D η l G) (h : Orthogonal2 p η l) (hG : Good D η l j G)
+variable [W.IsDense] (O : GrowthLiftData D η l G) (h : WindowBounds p η l) (hG : Good D η l j G)
 include h hG
 theorem box_sum_eq_graph_subgroup_pair (g : LinearGroup p j) {a b : ℕ} (hab : a ≠ b) :
     O.G' (basisImage g a) ⊞₂ O.G' (basisImage g b) = O.inducedMap (basisLiftSum G g {a, b}) := by

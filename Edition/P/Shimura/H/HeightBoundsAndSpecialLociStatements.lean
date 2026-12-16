@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3
 open Matrix Complex PureShimura2 Filter
-open Siegel2 (CoordinateFamily EventuallyOnPositiveMultiples Orthogonal2 HasTranscendenceDegreeAtMost partitionEntropy)
+open Siegel2 (CoordinateFamily EventuallyOnPositiveMultiples NonzeroScalarProportional HasTranscendenceDegreeAtMost partitionEntropy)
 open MixedShimura2.Special2 (ComplexSubfield mem_roots_map_of_eval_eq_zero ht logRootDiscriminant2 LaurentPoly isInertConjugate hasSmallSubSpecial)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
@@ -74,7 +74,7 @@ def ForAllProductCoordinates (Q : ∀ (g r _M : ℕ) (_ : MixedShimura2.Sub r) (
 def ForAllSchemeCoordinates (S : Scheme2) (Q : ∀ (g r _M : ℕ) (_ : MixedShimura2.Sub r) (B : MixedDatum g) (κ : Type) [Fintype κ], (B.P r → κ → ℂ) → Prop) : Prop :=
   MixedShimura2.consistentBlockSum fun g r M 𝔲 𝒟 => 3 ∣ M → ∀ B : MixedDatum g, Q g r M 𝔲 B _ (stateAt 𝒟.θ ((S.C B.D).θ M))
 def ProductModelAndOrbitCriterion : Prop := ForAllProductCoordinates fun _ r M 𝔲 B _ _ θ => (∃ 𝒯, Siegel2.F.ImportedModel (B.X r) θ 𝒯) ∧
-  ∀ x ∈ B.X r, ∀ z ∈ B.X r, Orthogonal2 (θ x) (θ z) ↔ z ∈ relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget _ 𝔲, ⊥) x)
+  ∀ x ∈ B.X r, ∀ z ∈ B.X r, NonzeroScalarProportional (θ x) (θ z) ↔ z ∈ relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget _ 𝔲, ⊥) x)
 def SliceSubvarietyAndDimension : Prop := ForAllProductCoordinates fun g r M 𝔲 B _ _ θ => ∀ l x, TorsionMatrixCompatibility l x → MixedShimura2.modular_uniform_below_budget g 𝔲 ≤ l.1 →
   Siegel2.F.Subvariety2 (B.X r) (Siegel2.F.coordForm θ) (relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l x)) ∧
     Siegel2.F.dim (B.X r) (Siegel2.F.coordForm θ) (relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l x)) + Module.finrank ℚ 𝔲 = hFinMod l x
@@ -89,7 +89,7 @@ def OptimalFiniteness2 : Prop := ForAllProductCoordinates fun g r M 𝔲 B _ _ �
 def CountingImpliesPositiveDimensionalLift : Prop := ForAllProductCoordinates fun _ r M 𝔲 B _ _ θ => ∀ V (ε : ℝ), Siegel2.F.Closed2 (B.X r) (Siegel2.F.coordForm θ) V → 0 < ε → ∃ C : ℝ,
   ∀ s ∈ B.X r, ∀ (k : ℕ) (N : ℝ) (F : Finset (B.P r)), 1 ≤ N →
     (∀ p ∈ F, p ∈ V ∧ Siegel2.F.dim (B.X r) (Siegel2.F.coordForm θ) (toFamily2 M 𝔲 p) = k ∧ MixedShimura2.Special2.smallAdmissibleCorrespondence 𝔲 N s.1 p.1 ∧ levelPowerOperator B.E N (B.flipFirstBlock p) (B.flipFirstBlock s)) →
-    (∀ p ∈ F, ∀ q ∈ F, Orthogonal2 (θ p) (θ q) → p = q) → C * N ^ ε < F.card → ∃ p ∈ F, Siegel2.F.IsOptimalAt (B.X r) θ (toFamily2 M 𝔲) V p
+    (∀ p ∈ F, ∀ q ∈ F, NonzeroScalarProportional (θ p) (θ q) → p = q) → C * N ^ ε < F.card → ∃ p ∈ F, Siegel2.F.IsOptimalAt (B.X r) θ (toFamily2 M 𝔲) V p
 def ProductFamilyBoundCriterion : Prop := ForAllProductCoordinates fun _ r M 𝔲 B _ _ θ => Siegel2.F.largeCountForcesFamily (B.X r) θ (toFamily2 M 𝔲) (KernelTestBounds M)
 def SchemeSpecializationData (S : Scheme2) : Prop := ForAllSchemeCoordinates S fun _ r M 𝔲 B _ _ θ => ∃ ζ, IsAlgebraic ℚ ζ ∧ Siegel2.F.Spec (B.X r) θ (SpecialSet2 M 𝔲) (toFamily2 M 𝔲) (KernelTestBounds M) ζ
 def PolynomialBoundOrSmallConjugate (S : Scheme2) : Prop := ForAllSchemeCoordinates S fun _ r M 𝔲 B _ _ θ => ∀ (K : Subfield ℂ) V, FiniteDimensional ℚ K →

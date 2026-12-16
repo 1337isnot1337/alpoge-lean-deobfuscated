@@ -1,6 +1,6 @@
 /- Reading edition
-Defines bounded algebraic parameters and polynomial cone equations, then formulates
-Ackermann bounds for congruence subgroups, models, translated loci and components.
+Defines bounded algebraic parameters and equations for polynomial cones, then formulates Ackermann
+bounds for congruence subgroups, Shimura models, translated loci and optimal subvarieties.
 -/
 
 import P.SpecialSubvarieties.S.ShimuraComponentBoundDefinitions

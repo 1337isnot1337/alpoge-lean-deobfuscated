@@ -135,7 +135,7 @@ theorem lowerTriangular_of_frame_relation (s : TaggedSlotIndex) {E E'} {Γ : Squ
       (fun a u t => (row f a u).2 (Fin.ext (by show _ = 0; omega))) a
     have h2 := expand_linked_factors _ a b fun u => (row f' a u).1 fun z => by rw [z] at t; omega
     rwa [mul_sub, mul_one, hIntertwining Γ (-J) (-J') (by rw [mul_neg, neg_mul, i]), Matrix.sub_apply, h2, sub_zero] at h1
-variable [Fact p.Prime] {e : Environment D 𝒞 p} {a : GaussianRayAgreement e.w 𝒞 e.s L} {b : GaussianRayAgreement e.w 𝒞 e.s L'} {x x' : a.R →+* e.w.V} {E E' : hFLe3 e}
+variable [Fact p.Prime] {e : Environment D 𝒞 p} {a : GaussianRayAgreement e.w 𝒞 e.s L} {b : GaussianRayAgreement e.w 𝒞 e.s L'} {x x' : a.R →+* e.w.V} {E E' : EnvironmentMatrix e}
   {η : b.R →+* a.R} {g : GL (Fin e.s.N) a.R} {P Q T : CoordinateFamily e}
 theorem pos_of_coprime (h : M.Coprime p) : 0 < M := Nat.pos_of_ne_zero fun z => (fact_prime (p := p)).ne_one (by simpa [z] using h)
 theorem height_of_coprime {j : ℕ} (h : IsBoundedIsogeny D D (d * p ^ j) α) (c : d.Coprime p) (u : ∀ q, densityProperty q 1 (auxWidth p α)) (u' : ∀ q, densityProperty q 1 (auxWidth p α⁻¹)) :
@@ -160,7 +160,7 @@ theorem hgIntegrable (h : a.On2 x y E) : inSomeLocalChart e.w 𝒞 y := (a.fr _ 
 theorem family_mem (h : a.On2 x y E) : y ∈ D.X := (hgIntegrable h).elim fun _ c => c.1
 theorem mul_right_cancel3 (h : a.On2 x y E) {A B : SquareMatrix e.s.N ℂ} (k : A * E = B * E) : A = B := by
   obtain ⟨S, t⟩ := exists_rightInverse (a.fr _ _ _ h).2.1
-  simpa only [Matrix.mul_assoc, t, Matrix.mul_one] using congrArg (fun M : hFLe3 e => M * S) k
+  simpa only [Matrix.mul_assoc, t, Matrix.mul_one] using congrArg (fun M : EnvironmentMatrix e => M * S) k
 theorem chart_iff_exists_congruence (h : a.On2 x y E) : a.On2 x y' E' ↔ ∃ γ ∈ D.level2 L, y' = translateWitt (castMap2 γ) y ∧ E' * criterion_of_coordinate_denominators (castMap2 γ) = E := by
   simp only [mulVec_castInt_eq, complexCast_castInt]; exact (a.fr _ _ _ h).2.2 y' E'
 theorem on_translate (u : γ ∈ D.level2 L) (h : a.On2 x (translateWitt (castMap2 γ) y) E) : a.On2 x y (E * criterion_of_coordinate_denominators (castMap2 γ)) := (chart_iff_exists_congruence h).2 ⟨γ⁻¹, inv_mem u, by

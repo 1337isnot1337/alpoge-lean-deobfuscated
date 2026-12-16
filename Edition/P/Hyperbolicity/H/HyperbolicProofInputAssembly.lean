@@ -134,7 +134,7 @@ theorem log_proof_steps : LogProofSteps where
   weightMinorant := softplus_smoothing_step
   leftCompanionStep := left_comparison_condition
   leftExtensionStep := right_comparison_condition
-  constantEntireCurveLocalBound := amplified_growth
+  constantEntireCurveLocalBound := local_derivative_bound_of_constant_entire_curves
   secondaryConsequence2 := extension_input
   twoCoordinateStep := analytic_graph_evaluation_step
   monomialInput := exists_model_at_tower_top

@@ -17,7 +17,7 @@ set_option synthInstance.maxHeartbeats 400000
 noncomputable section
 namespace ShimuraComponentBounds.H.IntegralSpansAndAdjointDegrees
 open Matrix PureShimura2 PureShimura2.L PureShimura2.LinearGroup.EffectiveHeightBounds4 PureShimuraBounds2 PureShimuraBounds2.K
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 variable {D H : Datum2} {U : ShiftedBaseIndex D.n} {R R' : ℕ}
 
 theorem isBoundedDatum_mono9 (h : isBoundedDatum D R) (l : R ≤ R') : isBoundedDatum D R' :=
@@ -49,14 +49,14 @@ theorem affine_image_change_basis {φ : Matrix (Fin D.n) (Fin H.n) ℚ} {z : Vec
 variable {F : ℕ → ℕ} {S : Scheme2} (g : MonotoneWithAckermannLowerBound F)
 include g
 theorem commutant_bound_of_pow_sub (nm : ExplicitInequalities2 F S) {α z} (sh : isBoundedDatum H R) (sd : isBoundedDatum D R) (a : ReducedFourVertexData R α) (b : hasBoundedCoords ℝ R z) (m : PureShimuraBounds2.SymplecticGrowth H D α z) :
-    coeffBound2 (F^[9] R) fun p => ∃ x ∈ (fun x => realMatrix α *ᵥ x + z) '' H.X, Orthogonal2 ((S.C D).θ 3 x) p := by
+    coeffBound2 (F^[9] R) fun p => ∃ x ∈ (fun x => realMatrix α *ᵥ x + z) '' H.X, NonzeroScalarProportional ((S.C D).θ 3 x) p := by
   have l : logT 3 R := ⟨by decide, dvd_rfl, le_trans (by decide) sd.1⟩
   have : levelPowerOperator (scaleOfGrowthBound g sd.1) ((S.C H).r 3) 1 := ⟨(nm.nm H 3 R sh l).r⟩
   have : levelPowerOperator (scaleOfGrowthBound g sd.1) ((S.C D).r 3) 1 := ⟨(nm.nm D 3 R sd l).r⟩
   have : levelPowerOperator (scaleOfGrowthBound g sd.1) (F R) 1 := ⟨le_rfl⟩
   have := equivalenceExtension.scaleOfGrowthBound everyAtom.complex_equivalence_extension g sd.1
   have d := nm.inducedMap H D α z 3 3 R sh sd l l a b m
-  have e (p) : (∃ x ∈ (fun x => realMatrix α *ᵥ x + z) '' H.X, Orthogonal2 ((S.C D).θ 3 x) p) ↔
+  have e (p) : (∃ x ∈ (fun x => realMatrix α *ᵥ x + z) '' H.X, NonzeroScalarProportional ((S.C D).θ 3 x) p) ↔
       ∃ q, scaledThetaPairs H.X ((S.C H).θ 3) (fun y => (S.C D).θ 3 (realMatrix α *ᵥ y + z)) (q, p) :=
     ⟨by rintro ⟨_, ⟨x, m, rfl⟩, t, n, rfl⟩; exact ⟨_, x, m, 1, t, one_ne_zero, n, rfl⟩,
       fun ⟨_, x, m, _, t, _, n, e⟩ => ⟨_, ⟨x, m, rfl⟩, t, n, congrArg Prod.snd e⟩⟩
@@ -77,7 +77,7 @@ theorem point2 (logDetDefect : ValuationMatrixBounds.BoundedGenericLift2 F) (sd 
   exact ⟨y', ⟨m, a.2.1, ((project2 U).smul_mem_iff (projection_zero_of_neg_eigenvector p).ne').1 (e ▸ weight_polynomial_matrix_bound p y')⟩, fun i => AlgebraicHeight.alg_bound_mono (b i)
     ((aLeM g (n := 1) (by decide) _).trans ((scaleOfGrowthBound g sd.1).succ_of_scale_by_q 9).ge)⟩
 theorem coeffBound_orthogonal_theta_of_admissible (hbStep : SubdatumRealization) (nm : ExplicitInequalities2 F S) (sub : LatticeExpressionJoinBound.BoundedSubdatumBasis F) (logDetDefect : ValuationMatrixBounds.BoundedGenericLift2 F) (sd : isBoundedDatum D R) {y n v} (a : D.IsAdmissibleExtension U y) (p : D.IsCellProjection U n v)
-    (hn : n ≤ R) (hWitness : ∀ i j, |v i j| ≤ R) : coeffBound2 (F^[29] R) fun z => ∃ x ∈ D.scheme_bound_of_auxiliary_inputs U y, Orthogonal2 ((S.C D).θ 3 x) z := by
+    (hn : n ≤ R) (hWitness : ∀ i j, |v i j| ≤ R) : coeffBound2 (F^[29] R) fun z => ∃ x ∈ D.scheme_bound_of_auxiliary_inputs U y, NonzeroScalarProportional ((S.C D).θ 3 x) z := by
   obtain ⟨y', a', b⟩ := point2 g logDetDefect sd a p hn hWitness
   rw [show D.scheme_bound_of_auxiliary_inputs U y = D.scheme_bound_of_auxiliary_inputs U y' from Set.ext fun x => and_congr_right fun _ =>
     ((project2 U).sub_mem_iff_left a.2.2).trans ((project2 U).sub_mem_iff_left a'.2.2).symm]
@@ -114,7 +114,7 @@ theorem special_orbit_image_bound (lv : PureShimura2.F.CanonicalHeights2) (overf
     congrFun (PrimeFiltrationFamily.realMatrix_evalPolynomial_eq_cast γ) y⟩⟩ p (hn.trans (u (Nat.zero_le 4))) fun i j =>
       ((re D _ (isBoundedDatum_mono9 sd (u (Nat.zero_le 1)))).2.1 _ _ n v q o p i j).trans (by exact_mod_cast le_affineLineGrading_of_le (scaleOfGrowthBound g sd.1) (F (F R) * n ^ 2) 4)
   rw [← Function.iterate_add_apply, ← w] at k
-  suffices i : ∀ z, (∃ x ∈ act2 γ '' D.scheme_bound_of_auxiliary_inputs U y, Orthogonal2 ((S.C D).θ 3 x) z) ↔ ∃ x ∈ PureShimura2.relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs U y), Orthogonal2 ((S.C D).θ 3 x) z from
+  suffices i : ∀ z, (∃ x ∈ act2 γ '' D.scheme_bound_of_auxiliary_inputs U y, NonzeroScalarProportional ((S.C D).θ 3 x) z) ↔ ∃ x ∈ PureShimura2.relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs U y), NonzeroScalarProportional ((S.C D).θ 3 x) z from
     fun _ _ _ _ e h => (i _).1 (k _ _ _ _ e ((i _).2 h))
   refine fun z => ⟨?_, ?_⟩
   · rintro ⟨_, ⟨x, m, rfl⟩, r⟩

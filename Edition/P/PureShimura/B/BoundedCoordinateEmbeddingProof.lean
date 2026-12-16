@@ -37,13 +37,13 @@ theorem bounded_coordinate_embedding_holds (ch : N.BoundedFrobeniusPrime) (hc : 
   obtain ⟨s, s1, -, -, s2⟩ := exists_integral_generating_sections lv fs p d hWCondition f₁ b₁
   replace H₂ := H₂ D X hn stateLabels hDataConditions.2.2.2.2.1 M w s p d hWCondition s1 (fun k f => s2 M k f p) (w * (j + 1)) (by
     rw [← hj, mul_comm]; exact Nat.mul_le_mul_left _ (c₂.le_succ.trans (Nat.le_mul_of_pos_left _ p₀)))
-  replace H₃ := fun M' k n f p (a : ∀ i, D.hFLe3 M' k (f i)) => H₃ D ι X _ _ k n f stateLabels hn hDataConditions (grading_rep lv p) fun i => mem_coeff_space_inf_level (a i)
+  replace H₃ := fun M' k n f p (a : ∀ i, D.IsAutomorphicForm M' k (f i)) => H₃ D ι X _ _ k n f stateLabels hn hDataConditions (grading_rep lv p) fun i => mem_coeff_space_inf_level (a i)
   replace he := he (X + M + 2) (by omega)
   have hShiftPowLe : (X + 2) ^ c₃ ≤ (X + M + 2) ^ c₃ := Nat.pow_le_pow_left (by omega) _
   refine ⟨w * (j + 1), hj ▸ ⟨w * c₂.succ, by ring⟩, fun r z li ⟨f₂, sp⟩ => ?_⟩
   have hWMulSuccPos : 0 < w * (j + 1) := by positivity
   have pr := fun β J b => pr D M _ r z β J p d f₂ b
-  have hNormLeConstMulPow : ∀ k f, D.hFLe3 M (w * (j + 1) * k) f → ∃ C' : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C' * ‖z y‖ ^ k := fun k f a => by
+  have hNormLeConstMulPow : ∀ k f, D.IsAutomorphicForm M (w * (j + 1) * k) f → ∃ C' : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C' * ‖z y‖ ^ k := fun k f a => by
     obtain ⟨C, hC⟩ := b₁ _ f (mul_assoc w _ k ▸ a)
     choose b hb using fun i => sp _ (mul_comm (j + 1) w ▸ automorphic_pow (f₁ i) (j + 1))
     refine ⟨|C| * (r * ‖b‖) ^ k, fun y m => (hC y m).trans ?_⟩
@@ -66,7 +66,7 @@ theorem bounded_coordinate_embedding_holds (ch : N.BoundedFrobeniusPrime) (hc : 
     exact Nat.mul_le_mul hShiftPowLe (Nat.mul_le_mul ((Nat.pow_le_pow_left (by omega) _).trans (Nat.pow_le_pow_right (by omega)
       (Nat.pow_le_pow_left hn 2))) ((Nat.pow_le_pow_left (Nat.succ_le_succ (Nat.mul_le_mul_right _ hWidthBound)) _).trans
         (Nat.pow_le_pow_right (Nat.succ_pos _) ((Nat.div_le_self _ _).trans ((rank_le_height _).trans hn)))))
-  · have t : ∀ f, D.hFLe3 M (w * (j + 1)) f → f y' = u * f y := fun f a => by
+  · have t : ∀ f, D.IsAutomorphicForm M (w * (j + 1)) f → f y' = u * f y := fun f a => by
       obtain ⟨b, hb⟩ := sp f a
       rw [hb y m, hb y' m', hu, dotProduct_smul, smul_eq_mul]
     have n := s_ne_zero2 hDistLe6 p d (fun k f => s2 M k f p) m

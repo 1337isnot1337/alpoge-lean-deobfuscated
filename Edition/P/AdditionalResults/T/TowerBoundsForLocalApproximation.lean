@@ -36,15 +36,15 @@ theorem closure_bound_T_eight (alg : AlgebraicDependenceBound4) (k L : Type) [Fi
       MvPolynomial.totalDegree_zero.trans_le g.zero_le]
   rw [Polynomial.eval₂_sub, Polynomial.eval₂_X, Polynomial.eval₂_C]
   exact sub_self _
-theorem discriminant_estimates_le_bound {n g B z : ℕ} (b : B ≤ T (31 * n) g) (h : n ≤ g) (o : 0 < n) (l : z ≤ B) : z * B ^ n ≤ T (50 * g) g ∧ B ≤ T (50 * g) g :=
+theorem mul_pow_and_base_le_T {n g B z : ℕ} (b : B ≤ T (31 * n) g) (h : n ≤ g) (o : 0 < n) (l : z ≤ B) : z * B ^ n ≤ T (50 * g) g ∧ B ≤ T (50 * g) g :=
   ⟨boostedConfig 3 (31 * n) (.mul (.pairSub (l.trans b)) (.pow (.pairSub b) (.pairSub (h.trans (self_le_T _ g))))) (by omega), b.trans (T_mono (by omega) le_rfl)⟩
 attribute [local irreducible] T rowSchedule
-theorem compare_of_coordinate_dependence (alg : AlgebraicDependenceBound4) (jacobian_frame_cover : JacobianFrameCover) : ValuationHeights3.LocalLogApproximationAndSeparation := fun k L _ _ _ _ _ n D y c g A f => by
+theorem local_log_approx_and_separation_of_frame_cover (alg : AlgebraicDependenceBound4) (jacobian_frame_cover : JacobianFrameCover) : ValuationHeights3.LocalLogApproximationAndSeparation := fun k L _ _ _ _ _ n D y c g A f => by
   classical
   have hCardLe : n + 1 + A.card ≤ g := by simpa using f.2.1
   obtain ⟨Z, hTraceBounds, hTopGram, hRatio⟩ := gauss_norm_mul (closure_bound_T_eight alg k L) (n + 1) y g A c.tb.1 hCardLe fun a m => f.2.2 ⟨a, m⟩
   choose U u1 hTransBound twoCoordinateWittTriple using fun z : Z => jacobian_frame_cover k L n D y c _ z.1 (hTopGram z.1 z.2)
-  obtain ⟨hScaled, hTag⟩ := discriminant_estimates_le_bound (rowCount_le (n + 1) g) (by omega) n.succ_pos ((Fintype.card_coe Z).trans_le hTraceBounds)
+  obtain ⟨hScaled, hTag⟩ := mul_pow_and_base_le_T (rowCount_le (n + 1) g) (by omega) n.succ_pos ((Fintype.card_coe Z).trans_le hTraceBounds)
   refine ⟨Finset.univ.biUnion U, (Finset.card_biUnion_le_card_mul _ _ _ fun z _ => u1 z).trans hScaled, fun u m => ?_,
     fun O o ⟨a, a1, a2, a3⟩ => ?_⟩
   · obtain ⟨z, -, m⟩ := Finset.mem_biUnion.1 m

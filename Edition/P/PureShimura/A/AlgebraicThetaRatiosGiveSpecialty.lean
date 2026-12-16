@@ -117,7 +117,7 @@ theorem exists_level_growth {D : Datum2} (C : D.ThetaFamilyData) {k : TriBits} {
     | insert a s ha ih => rw [Finset.prod_insert ha, Finset.prod_insert ha, map_mul, ih]
   rw [hValProd, Finset.prod_congr rfl hnm, Finset.prod_const]
 
-theorem ratio_eq_of_proportional4 {κ : Type} {a b : κ → ℂ} (h : Siegel2.Orthogonal2 a b) (i j : κ) : b i / b j = a i / a j := by
+theorem ratio_eq_of_proportional4 {κ : Type} {a b : κ → ℂ} (h : Siegel2.NonzeroScalarProportional a b) (i j : κ) : b i / b j = a i / a j := by
   obtain ⟨s, hs, rfl⟩ := h
   simp only [Pi.smul_apply, smul_eq_mul]
   exact mul_div_mul_left _ _ hs

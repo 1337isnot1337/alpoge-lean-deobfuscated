@@ -64,8 +64,8 @@ theorem comp_mem_polynomialGrowth {g : SquareMatrix D.n ℝ} (h : ∀ y ∈ D.X,
   exact mul_le_mul (le_abs_self C) (pow_le_pow_left₀ (by positivity) (by nlinarith [norm_nonneg y]) k) (by positivity)
     (abs_nonneg C)
 theorem exists_automorphy_factor (tensor2 : hPowDiv2.ModelDimensionFormula) (tr : hPowDiv2.HasPairedFlagTransfer) (D : Datum2) (α : SquareMatrix D.n ℚ) (N : ℕ) (h : D.EquivariantBasisChanges D α) (a : hasBoundedDenominator N α) (b : hasBoundedDenominator N α⁻¹) :
-    ∃ (q : ℕ) (j : _ → ℂ), 0 < q ∧ q ≤ N ^ 2 ∧ (∀ y ∈ D.X, j y ≠ 0) ∧ ∀ M k f, D.hFLe3 M k f →
-      (D.hFLe3 (M * q) k fun y => j y ^ k * f (reindexRat α y)) ∧ ∃ g, D.hFLe3 (M * q) k g ∧ ∀ y ∈ D.X, f y = j y ^ k * g (reindexRat α y) := by
+    ∃ (q : ℕ) (j : _ → ℂ), 0 < q ∧ q ≤ N ^ 2 ∧ (∀ y ∈ D.X, j y ≠ 0) ∧ ∀ M k f, D.IsAutomorphicForm M k f →
+      (D.IsAutomorphicForm (M * q) k fun y => j y ^ k * f (reindexRat α y)) ∧ ∃ g, D.IsAutomorphicForm (M * q) k g ∧ ∀ y ∈ D.X, f y = j y ^ k * g (reindexRat α y) := by
   obtain ⟨d, d0, d1, a⟩ := a
   obtain ⟨d', hdNewSpec, hdNewBound, b⟩ := b
   obtain ⟨α', i, i'⟩ := exists_inverse_of_rank_eq h.1 h.2.1
@@ -145,7 +145,7 @@ theorem norm_root_le4 {n : ℕ} {a : ℕ → ℂ} {c : ℕ → ℝ} {z : ℂ} {t
       _ = _ := by ring
   linarith [le_of_mul_le_mul_left this (pow_pos z0 n)]
 theorem height_domination_extension (bs : ThetaBaseExistence) (hHomog14 : hDivMulLe.LinearProjectiveEmbedding) (D : Datum2) (k : ℕ) (κ : Type) [Fintype κ] (u : Vec2 D.n ℝ → κ → ℂ) (hkPos9 : 0 < k)
-    (h : ∀ j f, D.hFLe3 3 (k * j) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖u y‖ ^ j) : (∀ y ∈ D.X, u y ≠ 0) ∧
+    (h : ∀ j f, D.IsAutomorphicForm 3 (k * j) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖u y‖ ^ j) : (∀ y ∈ D.X, u y ≠ 0) ∧
     ∀ Γ Y j f, GradingRep D Γ Y → coefficientSpace D Γ 1 (k * j) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖u y‖ ^ j := by
   obtain ⟨r, θ, 𝒯, b⟩ := bs D 3 three_pos dvd_rfl
   obtain ⟨w, hwSpec, hSpanIff⟩ := b.full

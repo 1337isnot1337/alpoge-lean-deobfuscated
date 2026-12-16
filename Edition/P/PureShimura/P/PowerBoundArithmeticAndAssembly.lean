@@ -65,7 +65,7 @@ theorem height_framework_assembly (routing_lower_bound : Siegel2.GramDeterminant
     obtain ⟨δ, d1, d2⟩ := u γ a.2
     obtain ⟨_, _, -, -, sg⟩ := hKCond.lieCenter
     have st := (mu M M0 ((Dvd.intro _ rfl).trans d)).2 δ fun i j => Dvd.dvd.trans ⟨3, by push_cast; ring⟩ (d1 i j)
-    obtain ⟨σ, -, e⟩ := admissible_of_choice routing_lower_bound st _ (sg y (mem_fixedSet_one_iff.2 m)).1
+    obtain ⟨σ, -, e⟩ := proportional_act_of_mem_stable routing_lower_bound st _ (sg y (mem_fixedSet_one_iff.2 m)).1
     have := hKAux.eqv γ (L.1 a.1) δ (fun i j => Dvd.dvd.trans ⟨2 * M ^ 2, by push_cast; ring⟩ (d1 i j)) (by simp)
       (fun y m => d2 y m.1) y (mem_fixedSet_one_iff.2 m)
     rw [totalVariationDistance, totalVariationDistance, d2 y m, e, Pi.smul_apply, smul_eq_mul, mul_pow, hCOneCond δ σ _ (sg y (mem_fixedSet_one_iff.2 m)).1 st e, ← mul_assoc, this, mul_one,

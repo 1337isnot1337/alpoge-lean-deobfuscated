@@ -118,7 +118,7 @@ theorem termModel.sym : ∃ S : Submodule ℂ (CoordinateFamily g), (∀ s, s �
   obtain ⟨s1, -, s2, -⟩ := a2 _ ((Siegel2.block_lie_products_holds g _).2.1 _ (scaleFilter Siegel2.local_uniformization (base_point_corresponds c Siegel2.complex_structure_properties))).1
   exact ⟨_, fun s => (s1 s).trans ⟨And.left, fun u => ⟨u, y _ (a1 s u).1⟩⟩,
     s2.trans (right_independent_of_basis_change Siegel2.complex_structure_properties Siegel2.local_uniformization g _ 0 _ _ c D.mem).2.2.1.symm⟩
-theorem termModel.left_supplement_of_base : ∃ (F : CoordinateFamily g → Frame2 D.L D.y₀) (p q : ℕ), 0 < p ∧ 0 < q ∧ (∀ i j, ∃ (φ : MatrixFamily g ℂ →ₗ[ℂ] ℂ) (s : CoordinateFamily g), ∀ τ,
+theorem termModel.exists_equivariant_adapted_frame : ∃ (F : CoordinateFamily g → Frame2 D.L D.y₀) (p q : ℕ), 0 < p ∧ 0 < q ∧ (∀ i j, ∃ (φ : MatrixFamily g ℂ →ₗ[ℂ] ℂ) (s : CoordinateFamily g), ∀ τ,
     F τ i j = φ (periodLinearMap τ s)) ∧ ∀ τ ∈ siegelProof g, IsAdaptedFrame2 D.L D.y₀ (π τ) (F τ) ∧ ∀ (β : SubFamily g) (γ : IntGL D.n), AuxiliaryBounds b β.1 γ.1 →
       ∃ u : Matrix _ _ ℂ, domainActionMatrix D γ * of (F τ) = of (F (Siegel2.act2 β.1 τ)) * u ∧ u.det ^ p = (den β.1 τ).det ^ q := by
   obtain ⟨S, s, hFinrank⟩ := h.sym
@@ -209,7 +209,7 @@ theorem termModel.wt (fr : LocalStructureStatement) (coordForm : HermitianTransf
     ∀ i, deriv (fun s => D.co D.y₀ (y s) i) 0 = 0) ∧ ∃ H ∈ HasLocalProductExpansion.hFinMod D, ∃ p q : ℕ, 0 < p ∧ 0 < q ∧ ∀ τ ∈ siegelProof g, H (π τ) ≠ 0 ∧
       ∀ (β : SubFamily g) (γ : IntGL D.n), AuxiliaryBounds b β.1 γ.1 →
         H (π (Siegel2.act2 β.1 τ)) ^ p * (den β.1 τ).det ^ q = D.idx5 (domainActionMatrix D γ) (π τ) ^ p * H (π τ) ^ p := by
-  obtain ⟨F, p, q, p0, q0, f1, f2⟩ := h.left_supplement_of_base
+  obtain ⟨F, p, q, p0, q0, f1, f2⟩ := h.exists_equivariant_adapted_frame
   obtain ⟨B, T, d, _, -, hAnalytic2, ⟨E, e⟩, k⟩ := fr D
   choose φ s f1 using f1
   have k' := fun τ m => (k _ (h.bij.1 m)).2.2.2.2.2 _ (f2 τ m).1

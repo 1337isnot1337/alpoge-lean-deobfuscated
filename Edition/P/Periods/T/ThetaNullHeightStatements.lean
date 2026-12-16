@@ -20,13 +20,13 @@ noncomputable def jets (Ω : Matrix ν ν ℂ) (a : V ν) (j : Option ν) : ℂ 
   ∑' l : ν → ℤ, j.elim 1 (fun i => (l i : ℂ) + a.1 i) *
     ex ((fun i => (l i : ℂ) + a.1 i) ⬝ᵥ Ω *ᵥ (fun i => (l i : ℂ) + a.1 i) + (fun i => 2 * (l i : ℂ) + a.1 i) ⬝ᵥ hcLe2 a.2)
 
-noncomputable def eventual_base_mem (N : ℕ) (Ω : Matrix ν ν ℂ) (a : V ν) : Matrix (LayeredIndex ν N) (Option ν) ℂ :=
+noncomputable def jetMatrix (N : ℕ) (Ω : Matrix ν ν ℂ) (a : V ν) : Matrix (LayeredIndex ν N) (Option ν) ℂ :=
   of fun b j => ex (sym (point2 b) a) * jets Ω (a + point2 b) j
 
-noncomputable def trivialAbelianVariety (N : ℕ) (Ω : Matrix ν ν ℂ) (a : V ν) (b : LayeredIndex ν N) : ℂ := eventual_base_mem N Ω a b none
+noncomputable def trivialAbelianVariety (N : ℕ) (Ω : Matrix ν ν ℂ) (a : V ν) (b : LayeredIndex ν N) : ℂ := jetMatrix N Ω a b none
 
 noncomputable def tangent2 (N : ℕ) (Ω : Matrix ν ν ℂ) (a : V ν) (I : Option ν → LayeredIndex ν N) : ℂ :=
-  ((eventual_base_mem N Ω a).submatrix I id).det
+  ((jetMatrix N Ω a).submatrix I id).det
 
 noncomputable def torsion_of_smooth_case (M : ℕ) (l : (ν → ℤ) × (ν → ℤ)) : V ν := (M : ℝ)⁻¹ • localShiftPoint l
 
@@ -59,7 +59,7 @@ def ComputableTangentComparison : Prop := ∃ (N : ℕ → ℕ) (c : ℕ → ℕ
 
 def RelationGradientKernel : Prop := ∀ (g N k : ℕ) (Ω : Matrix (Fin g) (Fin g) ℂ) (Q : MvPolynomial (LayeredIndex (Fin g) N) ℂ), CellAssignment Ω →
   Q.IsHomogeneous k → (∀ a, eval (trivialAbelianVariety N Ω a) Q = 0) →
-    ∀ a j, ∑ b, eval (trivialAbelianVariety N Ω a) (pderiv b Q) * eventual_base_mem N Ω a b j = 0
+    ∀ a j, ∑ b, eval (trivialAbelianVariety N Ω a) (pderiv b Q) * jetMatrix N Ω a b j = 0
 
 def TorsionValueHeightBound : Prop := ∀ (g N M : ℕ) (L : Type) [Field L] [NumberField L] (z : AlgebraicThetaPoint g M L), M ≠ 0 → N ∣ M →
   ∀ l, ∃ x, LatticeDescription z.i x (trivialAbelianVariety N z.Ω (torsion_of_smooth_case M l)) ∧ logHeight x ≤ logHeight z.y

@@ -30,7 +30,7 @@ theorem maxMinor_square_eq_det (A : Matrix ι ι L) : norm2 v A = v A.det := by
   exact v.nonneg _
 end
 theorem chain_of_normal (left_supplement_of_base : AnalyticFrameCoordinates) {k E : Type} [Field k] [CharZero k] [Field E] [Algebra k E] {r : ℕ} (hLowerPos : 0 < r) {Ω : IntermediateField k E} {y : Fin r → E}
-    {D : Fin r → Derivation Ω E E} (f : hFLe3 y D) (η : Derivation k E E) (h : ∀ a ∈ Ω, η a = 0) (a : E) : η a = ∑ j, η (y j) * D j a := by
+    {D : Fin r → Derivation Ω E E} (f : TranscendenceBasisWithDualDerivations y D) (η : Derivation k E E) (h : ∀ a ∈ Ω, η a = 0) (a : E) : η a = ∑ j, η (y j) * D j a := by
   have : CharZero Ω := charZero_of_injective_algebraMap (algebraMap k Ω).injective
   let δ : Derivation Ω E E := .mk' ⟨η.toLinearMap.toAddHom, fun c x => by
     change η (c.1 * x) = c.1 * η x
@@ -38,7 +38,7 @@ theorem chain_of_normal (left_supplement_of_base : AnalyticFrameCoordinates) {k 
   have e (x) : (δ - ∑ j, η (y j) • D j) x = η x - ∑ j, η (y j) * D j x := by
     rw [Derivation.sub_apply, ← Derivation.coeFnAddMonoidHom_apply (∑ j, η (y j) • D j), map_sum, Finset.sum_apply]
     rfl
-  have := (left_supplement_of_base Ω E f.fg (Fin r) y f.tb).1.unique (⟨f.fg, f.tb, fun i j => by rw [Derivation.add_apply, e]; simp [f.dual]⟩ : hFLe3 y fun i => D i + (δ - ∑ j, η (y j) • D j)) f
+  have := (left_supplement_of_base Ω E f.fg (Fin r) y f.tb).1.unique (⟨f.fg, f.tb, fun i j => by rw [Derivation.add_apply, e]; simp [f.dual]⟩ : TranscendenceBasisWithDualDerivations y fun i => D i + (δ - ∑ j, η (y j) • D j)) f
   rw [← sub_eq_zero, ← e, add_eq_left.1 (congrFun this ⟨0, hLowerPos⟩), Derivation.zero_apply]
 end InvariantSubfieldBounds
 open InvariantSubfieldBounds

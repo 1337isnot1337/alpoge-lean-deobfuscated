@@ -45,13 +45,13 @@ variable {D : Datum2} {C : D.ThetaFamilyData} {p : ℕ}
 def budget (C : D.ThetaFamilyData) (v : RulePiece p) (κ : ℕ) (f : Vec2 D.n ℝ → ℂ) (y : Vec2 D.n ℝ) : ℝ := v.ν (f y) / digitIndex C v y ^ κ
 def diagonalEqualizer (D : Datum2) {p : ℕ} (j M : ℕ) (k : SquareMatrix D.n (HasBoundedProjectiveCoords p)) : Set (SquareMatrix D.n ℚ) := {α | normProduct.IsBoundedIsogeny D D (p ^ j) α ∧ congruentModAwayFromP M (auxWidth p α) k}
 def ThetaCoordinateCompatibility : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) p (v : RulePiece p) k M, HasLocalProductExpansion.LaurentPoly D 3 (C.θ 3) k → 0 < M → 3 ∣ M →
-  (∀ κ f, (CoordDual C v M κ f → D.hFLe3 M (k * κ) f) ∧ (D.hFLe3 M (k * κ) f → ∃ a : ℂ, a ≠ 0 ∧ CoordDual C v M κ (a • f))) ∧
+  (∀ κ f, (CoordDual C v M κ f → D.IsAutomorphicForm M (k * κ) f) ∧ (D.IsAutomorphicForm M (k * κ) f → ∃ a : ℂ, a ≠ 0 ∧ CoordDual C v M κ (a • f))) ∧
   (∀ y ∈ D.X, ∃ (κ : ℕ) (g : Vec2 D.n ℝ → ℂ), g y ≠ 0 ∧ ∀ a, CoordDual C v M κ fun x => g x * C.θ M x a) ∧
   (∀ S, LinearGroup.approxClosure D M S → ∀ y ∈ D.X, y ∉ S → ∃ κ f, CoordDual C v M κ f ∧ f y ≠ 0 ∧ ∀ x ∈ S, f x = 0) ∧
   ∀ (w : normProduct.Place2 p) κ f i, (∀ x, x ∈ w.V ↔ v.ν x ≤ 1) → CoordDual C v M κ f → normProduct.Control w C M i fun x => f x / C.θ 3 x i ^ κ
-def ModularFunctionAlgebraicity : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) k M κ f i, Top.IsVariableOrZero D → HasLocalProductExpansion.LaurentPoly D 3 (C.θ 3) k → 0 < M → 3 ∣ M → D.hFLe3 M (k * κ) f →
+def ModularFunctionAlgebraicity : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) k M κ f i, Top.IsVariableOrZero D → HasLocalProductExpansion.LaurentPoly D 3 (C.θ 3) k → 0 < M → 3 ∣ M → D.IsAutomorphicForm M (k * κ) f →
   ∀ y ∈ D.X, C.θ 3 y i ≠ 0 → ∃ (n : ℕ) (g : Bool → Vec2 D.n ℝ → ℂ), (∀ x ∈ D.X, f x * C.θ 3 x i ^ n = g true x - g false x) ∧
-    ∀ b, D.hFLe3 M (k * (κ + n)) (g b) ∧ ∃ P : Polynomial (MvPolynomial (Fin (C.r 3)) ℂ),
+    ∀ b, D.IsAutomorphicForm M (k * (κ + n)) (g b) ∧ ∃ P : Polynomial (MvPolynomial (Fin (C.r 3)) ℂ),
       (∀ x ∈ D.X, C.θ 3 x i ≠ 0 → P.eval₂ (MvPolynomial.eval (Siegel2.F.embed2 (C.θ 3) i x)) (g b x / C.θ 3 x i ^ (κ + n)) = 0) ∧
       P.derivative.eval₂ (MvPolynomial.eval (Siegel2.F.embed2 (C.θ 3) i y)) (g b y / C.θ 3 y i ^ (κ + n)) ≠ 0
 def HeckeCosetFiniteness : Prop := ∀ (D : Datum2) (d M : ℕ), 0 < M → (∃ T : Finset (SquareMatrix D.n ℚ), ∀ α, normProduct.IsBoundedIsogeny D D d α → ∃ β ∈ T, ∃ γ ∈ D.level2 M,
@@ -87,7 +87,7 @@ def PadicEvaluationProperties : Prop := ∀ p (e : Loc p) (m : ℕ), (∀ τ : F
       (∀ i, e.v.ν (evalShift (.X i) - ev (.X i)).1 ≤ (p : ℝ)⁻¹ ^ B) → e.v.ν (evalShift G).1 ≤ p ^ (-A)) → e.v.ν (altEval G).1 ≤ ρ ^ (A / B)
 
 variable [Fact p.Prime] {e : Environment D C p}
-def HasLocalFactorNetwork (M : ℕ) (k : SquareMatrix D.n (HasBoundedProjectiveCoords p)) (P : CoordinateFamily e) (y : Vec2 D.n ℝ) (E : hFLe3 e) : Prop :=
+def HasLocalFactorNetwork (M : ℕ) (k : SquareMatrix D.n (HasBoundedProjectiveCoords p)) (P : CoordinateFamily e) (y : Vec2 D.n ℝ) (E : EnvironmentMatrix e) : Prop :=
   k ∈ levelCongruenceSet D p 3 ∧ ∃ a ∈ levelCongruenceSet D p M, LatticeModel.Eq P ⟨y, a * k, E⟩
 def HasCompatibleGaloisLift (P : CoordinateFamily e) (h : SquareMatrix e.s.N ℂ) : Prop := IsUnit h ∧ ∃ c x, ∃ k : SquareMatrix e.s.N e.w.V, Lie.isAutomorphismMatrix e.H.L k ∧ isWeightTriangular e.H e.μ k ∧
   FieldInequalityAt P c x (h * k.map e.w.V.subtype)

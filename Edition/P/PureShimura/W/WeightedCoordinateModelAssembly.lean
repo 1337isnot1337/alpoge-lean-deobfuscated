@@ -16,7 +16,7 @@ variable {a : gramBoundConstant} {k j : ℕ} {h : a.H} {γ : a.G} {S : WeightedM
 
 theorem galoisAction_fix_of_monomial (u : S.isWeightedLift (k * j) x h) (f : a.j γ ^ (k * j) * a.π γ h = h) (e : P.1 = monomial j x) : S.liftedEquations2 γ P = P :=
   Subtype.ext ((S.action_monomial γ e).trans (by rw [((u.certificateBoxes γ).eq u).1 f, e]))
-theorem coefficient_modular_of_invariant {A : Subgroup a.G} (f : ∀ γ ∈ A, S.liftedEquations2 γ P = P) (i : ℕ) : a.hFLe3 A (k * i) ((S.r P).coeff i) := fun γ m =>
+theorem coefficient_modular_of_invariant {A : Subgroup a.G} (f : ∀ γ ∈ A, S.liftedEquations2 γ P = P) (i : ℕ) : a.HasAutomorphyWeight A (k * i) ((S.r P).coeff i) := fun γ m =>
   (((weighted_coeff P i).certificateBoxes γ).eq (weighted_coeff P i)).2 (by
     rw [pow_mul, ← coeff_twistMap]; exact congrArg (fun Q : S.R => Q.1.coeff i) (f γ m))
 theorem ratio_fixed_of_scaled_fix {u : S.F} (h : ∀ i, π (V i) * u = V i) (i l : κ) : π (V i / V l) = V i / V l := by
@@ -49,7 +49,7 @@ theorem blockVector_mem_localRing {y : a.Y} {t : Fin a.n → S.M} (h : ∀ b, t 
 variable (S) in
 def CoordPolynomial (y : a.Y) : Subalgebra AlgNumbers S.F :=
   { (S.localizedWeightedSubring y).comap S.ψ with algebraMap_mem' := fun c => ⟨0, 1, 1, _, by simp [isWeightedLift], by simp, by simpa [isWeightedLift] using (S.weighted_algebraMap c).symm⟩ }
-theorem compare_of_coordinate_dependence {N : Type} [CommRing N] [Algebra AlgNumbers N] (y : S.X) (τ : S.R →ₐ[AlgNumbers] N) (u : ∀ g, ev y g ≠ 0 → IsUnit (τ g)) :
+theorem coordPolynomial_frac_and_exists_algHom {N : Type} [CommRing N] [Algebra AlgNumbers N] (y : S.X) (τ : S.R →ₐ[AlgNumbers] N) (u : ∀ g, ev y g ≠ 0 → IsUnit (τ g)) :
     (∀ c : S.CoordPolynomial y.2, ∃ f g : S.R, ev y g ≠ 0 ∧ C c.1 * g.1 = f.1) ∧
       ∃ θ : S.CoordPolynomial y.2 →ₐ[AlgNumbers] N, ∀ c (f g : S.R), C c.1 * g.1 = f.1 → θ c * τ g = τ f := by
   have q : ∀ c : S.CoordPolynomial y.2, ∃ f g : S.R, ev y g ≠ 0 ∧ C c.1 * g.1 = f.1 := fun ⟨c, j, b, g, f, v, n, p⟩ =>
@@ -80,7 +80,7 @@ theorem binomialMatrix (r : ∀ i, S.isWeightedLift (k * 1) (V i) (Z i)) (y : S.
     C_mul_monomial.trans (congrArg _ (div_mul_cancel₀ _ v0))
   have e2 : ∀ {j x h} (u : S.isWeightedLift (k * j) x h), C (x / V (I 0) ^ j) * ((r (I 0)).degree_le_of_bounded_shear ^ j).1 = u.degree_le_of_bounded_shear.1 := fun u => by
     simp [isWeightedLift.degree_le_of_bounded_shear, monomial_pow, C_mul_monomial, v0]
-  obtain ⟨q, ε, hε⟩ := compare_of_coordinate_dependence y (ev y) fun _ => Ne.isUnit
+  obtain ⟨q, ε, hε⟩ := coordPolynomial_frac_and_exists_algHom y (ev y) fun _ => Ne.isUnit
   obtain ⟨θ, ⟨t0, t1, t2⟩, un⟩ := co.exists_unique_taylor_ringHom (S.CoordPolynomial y.2) h1 (fun b c u => by
     have := co.det (δ := fun p y => S.δ p (S.ψ y)) (fun p => ⟨by simp [(S.shiftDerivation p).1.1], by simp [(S.shiftDerivation p).1.2]⟩) S.ψ.injective
       (update (fun b => V (I b.succ) / V (I 0)) b c)
@@ -99,7 +99,7 @@ theorem binomialMatrix (r : ∀ i, S.isWeightedLift (k * 1) (V i) (Z i)) (y : S.
   have key : ∀ τ : S.R →ₐ[AlgNumbers] MvPowerSeries (Fin a.n) ℂ, (∀ f, MvPowerSeries.constantCoeff (τ f) = ev y f) ∧
       τ (r (I 0)).degree_le_of_bounded_shear = .C (ev y (r (I 0)).degree_le_of_bounded_shear) ∧ (∀ b, τ (r (I b.succ)).degree_le_of_bounded_shear = .C (ev y (r (I b.succ)).degree_le_of_bounded_shear) + .X b) →
       ∀ {j x h} (u : S.isWeightedLift (k * j) x h), τ u.degree_le_of_bounded_shear = θ ⟨_, m u⟩ * .C (ev y (r (I 0)).degree_le_of_bounded_shear) ^ j := fun τ ⟨p1, p2, hTauSpec⟩ _ _ _ u => by
-    obtain ⟨-, θ', t⟩ := compare_of_coordinate_dependence y τ fun g n => MvPowerSeries.isUnit_iff_constantCoeff.2 ((p1 g).trans_ne n).isUnit
+    obtain ⟨-, θ', t⟩ := coordPolynomial_frac_and_exists_algHom y τ fun g n => MvPowerSeries.isUnit_iff_constantCoeff.2 ((p1 g).trans_ne n).isUnit
     rw [← t ⟨_, m u⟩ _ _ (e2 u), map_pow, p2, ← un θ'.toRingHom ⟨fun c => (θ'.commutes c).trans
       (show algebraMap ℂ _ c.1 = _ from MvPowerSeries.algebraMap_apply), fun c => (q c).elim fun f ⟨g, n, e⟩ => mul_right_cancel₀ n (by
       rw [hε c f g e, ← p1, ← p1, ← map_mul, ← t c f g e]; rfl), fun b => (s0.isUnit.map MvPowerSeries.C).mul_right_cancel (by
@@ -141,10 +141,10 @@ variable (Γ Z V e χ) in
 structure hSqLeCube : Prop where
   re : ∀ i, S.isWeightedLift (k * 1) (V i) (Z i)
   op : Γ ∈ a.Op ∧ ∀ A ∈ a.Op, A.relIndex Γ ≠ 0
-  coordForm : ∀ i, a.hFLe3 Γ (k * 1) (Z i)
-  full : ∀ j f, a.hFLe3 Γ (k * j) f → ∃ P : MvPolynomial κ ℂ, P.IsHomogeneous j ∧ f = MvPolynomial.aeval Z P
+  coordForm : ∀ i, a.HasAutomorphyWeight Γ (k * 1) (Z i)
+  full : ∀ j f, a.HasAutomorphyWeight Γ (k * j) f → ∃ P : MvPolynomial κ ℂ, P.IsHomogeneous j ∧ f = MvPolynomial.aeval Z P
   free : ∀ g ∈ Γ, ∀ y : a.Y, g • y = y → g = 1
-  hOrderAux : ∀ A ≤ Γ, ∀ y y' : a.Y, (∀ g ∈ A, y' ≠ g • y) → ∃ i f, a.hFLe3 A i f ∧ a.ev y' f ≠ 0 ∧ a.ev y f = 0
+  hOrderAux : ∀ A ≤ Γ, ∀ y y' : a.Y, (∀ g ∈ A, y' ≠ g • y) → ∃ i f, a.HasAutomorphyWeight A i f ∧ a.ev y' f ≠ 0 ∧ a.ev y f = 0
   wz : ∀ y, ∃ I, a.ev y (Z (I 0)) ≠ 0 ∧ a.ev y (a.local_constancy_of_analytic_ring (Z ∘ I)) ≠ 0
   mapSub : 0 < e ∧ ∀ c ∈ χ, c.degree = e
   p1 : ∀ y, ∃ c ∈ χ, ∀ i ∈ c.support, a.ev y (Z i) ≠ 0

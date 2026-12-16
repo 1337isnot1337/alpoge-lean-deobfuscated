@@ -61,7 +61,7 @@ def PolynomialHeightBound3 (S : Scheme2) : Prop := ∀ D, Top.IsVariableOrZero D
 def ArithmeticForwardStepsExist : Prop := forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 19)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun {D C p _} e c => ∀ c₀ c₁ Y U t Λ P b γ ϱ N f h₁ Q Z Δ a, 0 < c₀ → 0 < c₁ → TransitionSystem e c₀ Y →
   GeneralPosition2 D U t P.y → genericFiberImageIsWeightSpace U t Λ P →
   ExpansionTermIndex P b γ → (∃ k ∈ FiniteGrowthAlgebra.G e.H Λ e.W.toSubring, b = k * e.H.scale2 e.μ e.ϖ) → FrobeniusStepData Y c₁ Λ P b γ ϱ N f h₁ Q Z Δ → HeightBounded C e.v (2 * N) a →
-  ∃ x ∈ D.scheme_bound_of_auxiliary_inputs U P.y, ∃ (w : ℕ → IntGL D.n) (w' : SquareMatrix D.n (HasBoundedProjectiveCoords p)) (E : hFLe3 e), w' ∈ levelCongruenceSet D p 3 ∧ HasTaggedMatrixLimit (fun M => (w M).1) w' ∧
+  ∃ x ∈ D.scheme_bound_of_auxiliary_inputs U P.y, ∃ (w : ℕ → IntGL D.n) (w' : SquareMatrix D.n (HasBoundedProjectiveCoords p)) (E : EnvironmentMatrix e), w' ∈ levelCongruenceSet D p 3 ∧ HasTaggedMatrixLimit (fun M => (w M).1) w' ∧
     SingleStepContraction (p ^ (2 * N)) ⟨x, w'⁻¹, E⟩ Z ∧ ∀ M, logT p M → (w M ∈ D.level2 3 ∧ (w M).1 *ᵥ t = t ∧ ∀ a ∈ U, queryKey (w M).1 *ᵥ a ∈ U) ∧
       ∀ E', (c₀ * c₁ * (a + 1) * p ^ (N + 1)) ^ c ≤ E' →
         Transfer4.ForwardStep C e.v E' M P.y (act2 (w M) x) ∧ Transfer4.ForwardStep C e.v E' M (act2 (w M) x) P.y

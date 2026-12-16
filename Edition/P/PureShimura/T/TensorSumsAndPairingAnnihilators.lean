@@ -226,7 +226,7 @@ theorem annihilator_stable (a : ∀ u ∈ LaurentPoly D.L k 1, ad D.L ℝ z *ᵥ
       add_zero]
 
 open N.A (weightFiltration6 weightSubmodule_antitone ev mem_realSpan_adjoin) in
-theorem admissible_of_choice {T C s : ℕ} {τ : Fin s → ℝ} {κ : Fin s → Vec2 D.n ℝ} (C0 : 0 < C) (g : CellAssignment D T C y x h) (coordForm : Lie.hFLe3 D.L x h τ κ) :
+theorem mem_traceOrthogonalCenter_and_ad_mem {T C s : ℕ} {τ : Fin s → ℝ} {κ : Fin s → Vec2 D.n ℝ} (C0 : 0 < C) (g : CellAssignment D T C y x h) (coordForm : Lie.OrthogonalTripotentDecomposition D.L x h τ κ) :
     h ∈ traceOrthogonalCenter D.L (∑ j, κ j) ∧ ∀ μ, 0 ≤ μ → ∀ z ∈ LaurentPoly D.L h μ, ∀ u ∈ LaurentPoly D.L (∑ j, κ j) 1, ad D.L ℝ z *ᵥ u ∈ LaurentPoly D.L (∑ j, κ j) 1 := by
   obtain ⟨P, a, ψ, Z, B, rfl⟩ := exists_reduction_data2 g
   have M := (all_domains D).cartanDecompositionPoint x B.1
@@ -242,7 +242,7 @@ theorem admissible_of_choice {T C s : ℕ} {τ : Fin s → ℝ} {κ : Fin s → 
   rw [Finset.sum_add_distrib, ← map_sum] at hBaseBound
   generalize ∑ i, e i = E, N.A.Frame2.scheme_bound_of_auxiliary_inputs e (twistTerm D x ∘ e) Finset.univ = w at R st e1 hBaseBound
   have hScaleKappa : ∀ j, twistTerm D x (κ j) = -κ j := fun j => mem_lie_pp_iff.1 (coordForm.pos j).2.2.1
-  have fr := fun τ => N.A.left_supplement_of_base M (τ := τ) hScaleKappa (fun j => by
+  have fr := fun τ => N.A.exists_ad_eigenvector_decomp M (τ := τ) hScaleKappa (fun j => by
     have := (coordForm.pos j).2.2.2
     rwa [pow_three, ← mulVec_mulVec, ← mulVec_mulVec] at this) coordForm.kernel_iff_of_simple_factors
   obtain ⟨ε, f1, f2⟩ := fr τ

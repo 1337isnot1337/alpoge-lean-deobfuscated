@@ -14,7 +14,7 @@ open Matrix
 open PureShimura2.L (hgZero2 cast_integral_matrix_inv_products cast_integral_matrix_mul)
 theorem exists_finite_cusp_cover (red : AdaptedPolynomialBasis) (periodLinearMap : F.FiniteTranslatesMeetingReducedSet) (cn : ProjectiveThetaImageInvariance) (homogeneous4 : automorphicFormsClosure) (bp : finiteCover) (D : Datum2) (M : ℕ) (U : ShiftedBaseIndex D.n) (y : Vec2 D.n ℝ) (M0 : 0 < M)
     (h : D.TorsionMatrixCompatibility U y) : ∃ 𝒞 : Set D.NilpotentConeData, 𝒞.Finite ∧ (∀ x ∈ D.scheme_bound_of_auxiliary_inputs U y, ∃ γ ∈ D.level2 M, act2 γ '' D.scheme_bound_of_auxiliary_inputs U y = D.scheme_bound_of_auxiliary_inputs U y ∧
-      ∃ a ∈ 𝒞, act2 γ x ∈ a.set) ∧ ∀ a ∈ 𝒞, a.K ⊆ D.scheme_bound_of_auxiliary_inputs U y ∧ (∀ j, matrixCentralizer (a.N j) ∈ U) ∧ ∃ k f, 0 < k ∧ D.hFLe3 M k f ∧ ActiveKeysBounded a k f := by
+      ∃ a ∈ 𝒞, act2 γ x ∈ a.set) ∧ ∀ a ∈ 𝒞, a.K ⊆ D.scheme_bound_of_auxiliary_inputs U y ∧ (∀ j, matrixCentralizer (a.N j) ∈ U) ∧ ∃ k f, 0 < k ∧ D.IsAutomorphicForm M k f ∧ ActiveKeysBounded a k f := by
   have hLData := L.domain_automorphism_properties3
   have lv := L.canonical_heights_holds3
   have hReduce := L.lie_domain_transport_by_isomorphism2

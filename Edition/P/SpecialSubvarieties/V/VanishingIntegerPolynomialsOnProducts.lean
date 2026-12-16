@@ -52,7 +52,7 @@ theorem hParams (G : MixedShimura2.GeometricAndArithmeticHypotheses) (fx : IsTri
     let ⟨T, t1, t2⟩ := complement_mul_add c
     t2 ((g _ (Or.inl ⟨(i, c), rfl⟩) (fun l _ => ⟨hClosed l, fun u => u ▸ z⟩) (a := fun _ => T) (fun _ _ => t1) i trivial).2 rfl)
   have n0 := fun i => (theta_structure_properties c₀ _ (nz i c₀)).1
-  obtain ⟨H, h0, h1, h2, h3⟩ := admissible_of_choice hRelation3 G.f.hAdmissibleChoice p1 hRBound19 f1 (fun c => y c none) I hw c1 c2 finiteness_branch_of_auxiliary_results slotLabels (y := fun i => F.embed2 θ c₀ (p i))
+  obtain ⟨H, h0, h1, h2, h3⟩ := exists_ne_zero_homogeneous_poly_aeval_eq_zero hRelation3 G.f.hAdmissibleChoice p1 hRBound19 f1 (fun c => y c none) I hw c1 c2 finiteness_branch_of_auxiliary_results slotLabels (y := fun i => F.embed2 θ c₀ (p i))
     (fun i c => ⟨hCombined3 c _ (m i trivial) (n0 i), (theta_structure_properties c _ (nz i c)).2⟩) cc (∏ i, θ (p i) c₀)
   have ev : ∀ q : Fin j → P, eval (scale2 θ q) (rename cc (map (Int.castRingHom ℂ) H)) = aeval (scale2 θ q ∘ cc) H := fun q =>
     (eval_rename _ _ _).trans (eval_map_int_cast_eq_aeval2 _ _)

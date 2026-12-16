@@ -50,7 +50,7 @@ theorem jetCoeff_smul (hy : y ∈ D.X) (h : isChartAnalyticAt D f y) (a : ℂ) (
 theorem chartAnalytic_smul (h : isChartAnalyticAt D f y) (a : ℂ) : isChartAnalyticAt D (a • f) y :=
   let ⟨_, p, q⟩ := h
   ⟨_, (analyticAt_const (v := a)).mul p, q.mono fun _ e => congrArg (a * ·) e⟩
-theorem scale_transfer_props (hy : y ∈ D.X) (h : isChartAnalyticAt D f y) (s : ℂ) (w) : aevalTower_aeval_scaled K.V w (K.hat k f) (s, K.cd y) = s ^ k * rankIndex K w k f y := by
+theorem aevalTower_aeval_scaled_hat_eq_pow_mul_rankIndex (hy : y ∈ D.X) (h : isChartAnalyticAt D f y) (s : ℂ) (w) : aevalTower_aeval_scaled K.V w (K.hat k f) (s, K.cd y) = s ^ k * rankIndex K w k f y := by
   let Φ := (s • ContinuousLinearMap.fst ℂ ℂ (Fin K.N → ℂ)).prod (ContinuousLinearMap.snd ℂ ℂ (Fin K.N → ℂ))
   have := (pull (τ := id) (p := (1, K.cd y)) (p' := (s, K.cd y)) (vectorField_analyticAt K) (Φ.analyticAt _) (Prod.ext (mul_one s) rfl) (fun x => .of_forall fun q =>
     (DFunLike.congr_fun Φ.fderiv _).trans (Prod.ext (mul_assoc _ _ _).symm rfl)) (analyticAt_hat K (k := k) hy h s)).2.2 w
@@ -60,8 +60,8 @@ theorem scale_transfer_props (hy : y ∈ D.X) (h : isChartAnalyticAt D f y) (s :
 theorem jetCorrespondence_iff : K.J c k f f' ↔ isChartAnalyticAt D f c.y ∧ isChartAnalyticAt D f' c.y' ∧
     ∀ w, c.σ (rankIndex K w k f c.y) = c.s ^ k * rankIndex K (w.map c.τ) k f' c.y' :=
   ⟨fun h => have b := chartAnalytic_of_hat_analytic K c.ok.2.1 c.ok.2.2.2.1 h.2.1
-    ⟨chartAnalytic_of_hat_analytic K c.ok.1 one_ne_zero h.1, b, fun w => (h.2.2 w).trans (scale_transfer_props K c.ok.2.1 b _ _)⟩,
-  fun ⟨a, b, h⟩ => ⟨analyticAt_hat K c.ok.1 a _, analyticAt_hat K c.ok.2.1 b _, fun w => (h w).trans (scale_transfer_props K c.ok.2.1 b _ _).symm⟩⟩
+    ⟨chartAnalytic_of_hat_analytic K c.ok.1 one_ne_zero h.1, b, fun w => (h.2.2 w).trans (aevalTower_aeval_scaled_hat_eq_pow_mul_rankIndex K c.ok.2.1 b _ _)⟩,
+  fun ⟨a, b, h⟩ => ⟨analyticAt_hat K c.ok.1 a _, analyticAt_hat K c.ok.2.1 b _, fun w => (h w).trans (aevalTower_aeval_scaled_hat_eq_pow_mul_rankIndex K c.ok.2.1 b _ _).symm⟩⟩
 theorem hat_eventuallyEq (hy : y ∈ D.X) (e : f =ᶠ[𝓝[D.X] y] g) (s : ℂ) : K.hat k f =ᶠ[𝓝 (s, K.cd y)] K.hat k g :=
   (((tendsto_pt_nhdsWithin2 K hy).comp (continuousAt_snd (p := (s, K.cd y))).tendsto).eventually e).mono fun q a => congrArg (q.1 ^ k * ·) a
 theorem ring : ∃ S : Subring _, (∀ F F', (F, F') ∈ S ↔ K.G c F F') ∧ ∀ a, ((fun _ => a), fun _ => c.σ a) ∈ S :=
@@ -125,7 +125,7 @@ theorem parameterFiber (hy : y ∈ D.X) : D.bracket2 y * (E D y * K.B.map star) 
   · rw [Matrix.mul_assoc, ← Matrix.mul_assoc (K.B.map star), ← p, EntrywiseAnalyticAt.P.projection_mul_identity ch idealUnit hy,
       mul_nonsing_inv_cancel_left _ _ (chart_single_step_contraction ch idealUnit hy).u]
   · rw [← a, Matrix.mul_assoc, ← Matrix.mul_assoc (D.bracket2 _), (chart2 ch idealUnit hy).2.2, b, q]
-theorem eventual_base_mem : c.h * (E D c.y * K.B.map star).map c.σ =
+theorem scaled_matrix_map_factorization : c.h * (E D c.y * K.B.map star).map c.σ =
     E D c.y' * K.B.map star * (K.A.map star * c.h * (E D c.y * K.B.map star).map c.σ) := by
   rw [← (parameterFiber K idealUnit ch c.ok.1).1, map_mul5 _ (D.bracket2 _), Matrix.mul_assoc _ c.h, ← Matrix.mul_assoc c.h, ← (contraction_of_conjugate c idealUnit ch).a,
     Matrix.mul_assoc (D.bracket2 _), ← Matrix.mul_assoc (K.A.map star), ← Matrix.mul_assoc (_ * K.B.map star),
@@ -150,7 +150,7 @@ theorem exists_inverse_correspondence : ∃ d : HasBoundedDuplicationModel D, d.
   · show c.σ (c.σ.symm c.s⁻¹ * (K.A.map star * c.h⁻¹.map c.σ.symm * (E D c.y' * K.B.map star).map c.σ.symm).det) *
       (c.s * (K.A.map star * c.h * (E D c.y * K.B.map star).map c.σ).det) = 1
     rw [map_mul, c.σ.apply_symm_apply, mul_mul_mul_comm, inv_mul_cancel₀ s, one_mul, c.σ.map_det, ← det_mul,
-      RingEquiv.mapMatrix_apply, map_mul5, map_mul5, map_symm_map3, map_symm_map3, Matrix.mul_assoc, ← eventual_base_mem K c idealUnit ch, Matrix.mul_assoc,
+      RingEquiv.mapMatrix_apply, map_mul5, map_mul5, map_symm_map3, map_symm_map3, Matrix.mul_assoc, ← scaled_matrix_map_factorization K c idealUnit ch, Matrix.mul_assoc,
       ← Matrix.mul_assoc c.h⁻¹, nonsing_inv_mul _ a.1, Matrix.one_mul, ← map_mul5, (parameterFiber K idealUnit ch hy).2.2, map_one_ringEquiv, det_one]
   rw [jetCorrespondence_iff, jetCorrespondence_iff]
   refine ⟨fun ⟨p, q, h⟩ => ⟨q, p, fun w => c.σ.injective ?_⟩, fun ⟨q, p, h⟩ => ⟨p, q, fun w => ?_⟩⟩
@@ -172,7 +172,7 @@ theorem exists_composed_correspondence (d : HasBoundedDuplicationModel D) (e : d
       d.σ (c.s * (K.A.map star * c.h * (E D c.y * K.B.map star).map c.σ).det) *
         (d.s * (K.A.map star * d.h * (E D d.y * K.B.map star).map d.σ).det)
     rw [map_mul, mul_mul_mul_comm, d.σ.map_det, mul_comm (det _), ← det_mul, RingEquiv.mapMatrix_apply,
-      Matrix.mul_assoc (_ * d.h), ← map_mul5, e, ← eventual_base_mem K c idealUnit ch, map_mul5 _ c.h]
+      Matrix.mul_assoc (_ * d.h), ← map_mul5, e, ← scaled_matrix_map_factorization K c idealUnit ch, map_mul5 _ c.h]
     simp only [Matrix.mul_assoc]
   · rw [jetCorrespondence_iff, jetCorrespondence_iff, jetCorrespondence_iff]
     refine fun ⟨p, _, h⟩ ⟨_, q, h'⟩ => ⟨p, q, fun w => ?_⟩
@@ -216,7 +216,7 @@ theorem trivial_galois_correspondence (hbMem : N.AdaptedValuationEstimates) (e :
         simp only [effective_etale_lifting_of_growth, Pi.add_apply, Pi.smul_apply, smul_eq_mul, add_div, mul_div_assoc])
     _ (Subring.subset_closure ⟨f', h, rfl⟩)).2.2 w
   refine (congrArg₂ (· ^ k * ·) (congrArg (s * ·) ((congrArg det (Matrix.mul_assoc _ _ _).symm).trans (matrixPointMap_eq_det K G y).symm))
-    (this.trans (scale_transfer_props K hy' h _ _))).trans ?_
+    (this.trans (aevalTower_aeval_scaled_hat_eq_pow_mul_rankIndex K hy' h _ _))).trans ?_
   rw [← mul_assoc, ← mul_pow, mul_inv_cancel_right₀ n]
   rfl
 

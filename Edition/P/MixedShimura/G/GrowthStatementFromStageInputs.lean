@@ -19,7 +19,7 @@ theorem growth_statement_of_inputs2 (G : GeometricAndArithmeticHypotheses) (l : 
     fun M _ ⟨⟨c, 𝒯, hg⟩, ha⟩ r 𝔲 D V hV p hp => by
   have hs := (ha r 𝔲 D).1
   have cl := fun p hp => (hs.sub _ (hs.least p hp).1.1).1.1
-  have s1 : ∀ p ∈ siegelBlockMatrices g r, ∀ p' ∈ siegelBlockMatrices g r, Orthogonal2 (D.θ p) (D.θ p') → D.toFamily2 p' ⊆ D.toFamily2 p := fun p hp p' hp' e =>
+  have s1 : ∀ p ∈ siegelBlockMatrices g r, ∀ p' ∈ siegelBlockMatrices g r, NonzeroScalarProportional (D.θ p) (D.θ p') → D.toFamily2 p' ⊆ D.toFamily2 p := fun p hp p' hp' e =>
     (hs.least p' hp').2 ⟨(hs.least p hp).1.1, mem_closed_of_proportional (cl p hp) (hs.least p hp).1.2 hp' e⟩
   obtain ⟨_, nm⟩ := (b.hMLeB2 g r M c 𝒯 hg).fin
   have sp : ∀ γ, FixesLowVectors γ → ∀ p ∈ siegelBlockMatrices g r, D.toFamily2 (act2 γ.1 p) = act2 γ.1 '' D.toFamily2 p := fun γ hγ p hp => by

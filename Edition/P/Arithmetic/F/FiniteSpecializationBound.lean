@@ -112,7 +112,7 @@ theorem mem_prime_of_poly_valuation_lt_one {n : ℕ} {Y : ImportedModel L K} {b 
     rw [← e]
     exact mt Polynomial.trailingCoeff_eq_zero.1 hQNe
   set ψ := (aeval z : MvPolynomial (Fin n) L →ₐ[L] K).toRingHom
-  have hloc : ∀ F, Polynomial.eval₂ ψ (a : K) F ∈ compare_of_coordinate_dependence (centerPrime O h) :=
+  have hloc : ∀ F, Polynomial.eval₂ ψ (a : K) F ∈ localRingSubalgebra (centerPrime O h) :=
     eval₂_mem _ z hz (mem_local_ring_of_mem_chart _ a.2)
   have hR1 : valRing7.valuation (Polynomial.eval₂ ψ (a : K) Q') < 1 := by
     rw [aeval_cons_eq_eval2_2, ← hQDef, hQ', Polynomial.eval₂_mul, Polynomial.eval₂_X_pow, map_mul,

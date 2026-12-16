@@ -12,7 +12,7 @@ namespace PureShimura2.LatticeModel.B
 open Matrix Datum2 K
 open Transfer4 (logT queryKey)
 open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 variable {D : Datum2} {p N : ℕ} {a b t t' κ γ : SquareMatrix D.n (HasBoundedProjectiveCoords p)} [Fact p.Prime] {C : D.ThetaFamilyData}
 
 structure HeckeAxioms (e : Environment D C p) : Prop where
@@ -57,7 +57,7 @@ theorem exists_level3_rel_of_chartClose (u : P.a ∈ levelCongruenceSet D p 3) (
   rw [← mul_assoc, ← mul_assoc, gen_mul_inv k.h3 w.1, one_mul]
 
 theorem exists_twisted_point (o : P.withinBounds) (u : P.a ∈ levelCongruenceSet D p 3) (g : γ ∈ LinearGroup D p) (z : partitionValue P γ) (j : ℕ) : ∃ Q : CoordinateFamily e, Q.a ∈ levelCongruenceSet D p 3 ∧
-    IntegralChangeOfBasis Q (P.height_properties_of_number_field_eq (γ ^ j)) ∧ Orthogonal2 (fun i => (e.v.σ ^ j) (C.θ 3 P.y i)) (C.θ 3 Q.y) := by
+    IntegralChangeOfBasis Q (P.height_properties_of_number_field_eq (γ ^ j)) ∧ NonzeroScalarProportional (fun i => (e.v.σ ^ j) (C.θ 3 P.y i)) (C.θ 3 Q.y) := by
   induction j with
   | zero => exact ⟨P, u, by rw [pow_zero, act_one8]; exact k.refl o, 1, one_ne_zero, (one_smul _ _).symm⟩
   | succ j ih =>

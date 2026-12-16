@@ -23,7 +23,7 @@ theorem bounded_coords_of_isolated_point {σ : Type} [Fintype σ] {R : ℕ} {S :
   have := (IsBoundedDefinable.of_dist_le2 (s := hFrame7 b) h).realPeriodCoords.comp
   have d : PointedDifferentialAlgebra (A 1 R) fun p : Unit × (σ → ℂ) => S p.2 ∧ ∃ ε : ℝ, 0 < ε ∧ ∀ y, S y → (∀ i, ‖y i - p.2 i‖ ≤ ε) → y = p.2 := predicate_bound_ack_six b
   have c : lexKey ℝ (σ → ℂ) ≤ A 1 R := le_ack_six_of_scale_bound b _
-  have r : firstRadius ℝ (A 2 (A 1 R)) () x := ((everyAtom.real_fiber_witnesses Unit _ _ ((hcLe3 b).exists_model_with_given_periods 1) (Nat.zero_le _) c _ d () () x ⟨s, eventually_not_iff_isolated_in_closed_box.1 i⟩).2 (by simpa only [eventually_not_iff_isolated_in_closed_box] using left_independent_input_proof S)).1
+  have r : firstRadius ℝ (A 2 (A 1 R)) () x := ((everyAtom.real_fiber_witnesses Unit _ _ ((hcLe3 b).exists_model_with_given_periods 1) (Nat.zero_le _) c _ d () () x ⟨s, eventually_not_iff_isolated_in_closed_box.1 i⟩).2 (by simpa only [eventually_not_iff_isolated_in_closed_box] using countable_isolated_points S)).1
   rw [iterate_comp_eq_add] at r
   have t : hasBoundedCoords ℝ (A 1 (A 3 R)) x := everyAtom.coordinate_height_transfer.2.1 Unit _ _ ((hcLe3 b).exists_model_with_given_periods 3) (Nat.zero_le _) (c.trans ((hcLe3 b).up (i := 1) (j := 3))) _ _ (·.elim) r
   rw [iterate_comp_eq_add] at t

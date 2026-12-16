@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LinearGroup.ResidueSubspaceFamily
 open Matrix Complex HermitianTransfer.B PureShimura2.HasLocalProductExpansion Filter Topology Metric
-open Siegel2 (MatrixFamily CoordinateFamily SymplecticIndex LayeredIndex SubFamily IsInfinitesimallySymplectic siegelProof hcLe2 intToRat toR toC periodGraphInclusion den IsHolomorphicOnSiegel bound_of_combined_polynomial_families exceptionRateNNReal diagonal_equalizer_stable Orthogonal2)
+open Siegel2 (MatrixFamily CoordinateFamily SymplecticIndex LayeredIndex SubFamily IsInfinitesimallySymplectic siegelProof hcLe2 intToRat toR toC periodGraphInclusion den IsHolomorphicOnSiegel bound_of_combined_polynomial_families exceptionRateNNReal diagonal_equalizer_stable NonzeroScalarProportional)
 open Siegel2.hMulBound6 (gatherAt matrix_congr_iff_exists_smul matrix_congr_of_dvd symplectic_val_mul_inv)
 open PureShimura2.EntrywiseAnalyticAt (domainActionMatrix)
 variable {g : ℕ}
@@ -181,7 +181,7 @@ theorem siegel_height_statement_assembly (a2 : Siegel2.SecondAuxIndex) (lc : Sie
         simp only [Pi.smul_apply, smul_eq_mul, intCast_mulVec_eq, ht τ m, ht τ' m'] at this
         rw [this, mul_left_comm]
     have hProdNe := mul_ne_zero z0 (mul_ne_zero (pow_ne_zero (p * e) (h2 τ m).1) (pow_ne_zero r c1))
-    obtain ⟨β, u, rfl⟩ := B.sep τ m τ' m' (admissible_of_choice hProdNe (right_ne_zero_of_mul ((a' c).trans_ne (mul_ne_zero c1 hProdNe))) a')
+    obtain ⟨β, u, rfl⟩ := B.sep τ m τ' m' (proportional_of_mul_eq_mul hProdNe (right_ne_zero_of_mul ((a' c).trans_ne (mul_ne_zero c1 hProdNe))) a')
     exact ⟨_, le ⟨β, u, rfl⟩, _, rfl, h.act2 hBase (f2 β) m⟩
   · have o := H0 _ (a.2.1 0 (mem_ball_self one_pos))
     obtain ⟨c, c1, -⟩ := hMax2 (n0 _ o.2)

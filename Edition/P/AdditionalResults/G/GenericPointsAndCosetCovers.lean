@@ -35,7 +35,7 @@ theorem gen {k ι : Type} [Field k] (Z : Set (ι → k)) (hNonzero : Z.Nonempty)
   rw [e]
   exact Ideal.algebraMap_residueField_eq_zero
 
-theorem left_independent_input_proof {α : Type} (𝒵 : Set (Set α)) (S : Set α) (h : S ⊆ ⋃₀ 𝒵) (hs : ∀ Z ∈ 𝒵, Z.Subsingleton) :
+theorem encard_le_encard_of_subset_sUnion_subsingleton {α : Type} (𝒵 : Set (Set α)) (S : Set α) (h : S ⊆ ⋃₀ 𝒵) (hs : ∀ Z ∈ 𝒵, Z.Subsingleton) :
     S.encard ≤ 𝒵.encard := by
   choose! f hf hx using fun x (hx : x ∈ S) => mem_sUnion.1 (h hx)
   refine Set.encard_le_encard_of_injOn (f := f) (fun x h => hf x h) fun x h y h' e => ?_
@@ -46,7 +46,7 @@ theorem coset_cover_bound_holds : UniformBounds2.CountOfPeriodRepresentation := 
   obtain ⟨B, hB⟩ := hUniformBound (fun _ => N) k N δ d
   refine ⟨B, fun t ht K hK X hX hg => ?_⟩
   obtain ⟨𝒵, hc, hu, hz⟩ := hB t ht K hK X hX
-  refine (left_independent_input_proof 𝒵 _ hu fun Z hZMem => ?_).trans hc
+  refine (encard_le_encard_of_subset_sUnion_subsingleton 𝒵 _ hu fun Z hZMem => ?_).trans hc
   obtain ⟨⟨⟨T, hT⟩, hNonzero, hp⟩, e, -, -, hd⟩ := hz Z hZMem
   have hZSubX : Z ⊆ X := fun x hx => (hT ▸ hx : x ∈ {x ∈ X | ∀ A ∈ T, eval x A = 0}).1
   obtain ⟨L, _, _, ξ, hξ⟩ := gen Z hNonzero hp

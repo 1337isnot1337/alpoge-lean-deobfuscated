@@ -21,7 +21,7 @@ theorem self_mem (ω : κ → ℂ) : ω ∈ paddedTensor ω := by
 theorem vanishing_of_mul_on_locus [Fintype κ] {ω : κ → ℂ} {P P' : MvPolynomial κ ℂ} (h : ∀ v ∈ paddedTensor ω, eval v P * eval v P' = 0) :
     (∀ v ∈ paddedTensor ω, eval v P = 0) ∨ ∀ v ∈ paddedTensor ω, eval v P' = 0 := by
   exact ((vanishingIdeal_isPrime3 ω).mem_or_mem (mem_iff_vanishes_on_zeroLocus.2 fun v hWitness => (map_mul _ _ _).trans (h v hWitness))).imp mem_iff_vanishes_on_zeroLocus.1 mem_iff_vanishes_on_zeroLocus.1
-theorem exists_torsion_mul_eval_ne_zero [Fintype κ] (ω : κ → ℂ) (wt : σ → ℕ) (p : σ → MvPolynomial κ ℂ) : IsAnalyticallyIrreducible (paddedTensor ω) wt fun v o => eval v (p o) := by
+theorem isAnalyticallyIrreducible_eval [Fintype κ] (ω : κ → ℂ) (wt : σ → ℕ) (p : σ → MvPolynomial κ ℂ) : IsAnalyticallyIrreducible (paddedTensor ω) wt fun v o => eval v (p o) := by
   intro j j' P P' _ _ h
   simp only [← eval_aeval13, map_mul] at h ⊢
   exact vanishing_of_mul_on_locus h

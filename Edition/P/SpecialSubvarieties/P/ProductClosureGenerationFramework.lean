@@ -32,7 +32,7 @@ theorem homogeneousFunctions.countable2 [Finite κ] (θ : A → κ → ℂ) (K :
     exact ⟨⟨_, a m⟩, rfl⟩
   exact ⟨Q, rfl⟩
 
-theorem scale_transfer_props {P : MvPolynomial κ ℂ} {k : ℕ} (h : P.IsHomogeneous k) (s : ℂ) (x : κ → ℂ) :
+theorem eval_const_mul_of_isHomogeneous {P : MvPolynomial κ ℂ} {k : ℕ} (h : P.IsHomogeneous k) (s : ℂ) (x : κ → ℂ) :
     eval (fun i => s * x i) P = s ^ k * eval x P := by
   simp only [eval_eq, Finset.mul_sum, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum]
   exact Finset.sum_congr rfl fun d hd => by rw [← h.degree_eq_sum_deg_support hd, mul_left_comm]
@@ -134,7 +134,7 @@ theorem PointCountHypotheses.dim (n : ℕ) : ∀ W : Fin j → Set A, (∀ i, Su
     choose u hu using fun b => H.jet_block_map_eq_top (update c i b)
     have h3 : ∀ ρ : Fin j → A, (∀ l, ρ l ∈ W l) → eval (θ' (β ρ)) (rename u P) =
         (∏ l ∈ Finset.univ.erase i, θ (ρ l) (c l)) ^ k * eval (θ (ρ i)) P := fun ρ hρ => by
-      rw [eval_rename, ← scale_transfer_props a]
+      rw [eval_rename, ← eval_const_mul_of_isHomogeneous a]
       refine congrArg (eval · P) (_root_.funext fun b => ?_)
       rw [comp, (H.matrixBlock _ fun l => H.le (hW l) (hρ l)).2, hu, ← Finset.prod_erase_mul _ _ (Finset.mem_univ i),
         update_self, Finset.prod_congr rfl fun l hl => by rw [update_of_ne (Finset.ne_of_mem_erase hl)]]

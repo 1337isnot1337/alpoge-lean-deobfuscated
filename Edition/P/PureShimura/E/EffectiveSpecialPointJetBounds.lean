@@ -213,7 +213,7 @@ theorem effective_special_point_jet_bounds (ex : ExistsLocalDifferentialModel) (
   rintro ⟨⟨f, α, a, weight_one, one_le_two_pow2, hQSpec33⟩, w', n', rfl⟩
   refine ⟨(⟨α, weight_one, one_le_two_pow2⟩, a), w', n', congrArg _ ?_⟩
   obtain ⟨M', -, d', f₂, -⟩ := exists_level_wronskian_automorphic c lv wo sl w weight_one.1
-  have f₀ : ∀ i, D.hFLe3 M' k ((exceptionRateNNReal C ∘ a.1) i) := fun i => homogeneousCoeffs_of_level_dvd lv d' (automorphic_of_tuple_coord w (a.1 i))
+  have f₀ : ∀ i, D.IsAutomorphicForm M' k ((exceptionRateNNReal C ∘ a.1) i) := fun i => homogeneousCoeffs_of_level_dvd lv d' (automorphic_of_tuple_coord w (a.1 i))
   have tt : Subtype.val ∘ t = exceptionRateNNReal C := funext ht
   let w₁ : relMatrix D := ⟨_, (automorphic_wronskian c wo (hRowEq _ f₀ (f₂ a.2.2) a.2.1)).1⟩
   let w₂ : relMatrix D := ⟨_, (automorphic_wronskian c wo f₀).1⟩

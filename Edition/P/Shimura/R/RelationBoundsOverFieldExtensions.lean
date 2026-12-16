@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3.RelationInput
 open PureShimura2 MixedDatum
-open Siegel2 (Orthogonal2 CoordinateFamily)
+open Siegel2 (NonzeroScalarProportional CoordinateFamily)
 open MixedShimura2.Special2 (ComplexSubfield mem_roots_map_of_eval_eq_zero ht proportional_of_coordinate_ratios_eq ratios_eq_of_galois_translate beta2)
 open PureShimuraBounds2 (flagWeightsSatisfy A ContainsSpecialLinear2 hxPolar)
 open MixedShimura2 (IsPowerBounded)
@@ -70,7 +70,7 @@ theorem assemble_relation_input_bundle (a : OptimalSubvarietyInputs) (b : LieAnd
   obtain ⟨K, _, hAdjointPairs, hExtension, hSpec⟩ := exists_bounded_splitting_extension fl badSet k
   obtain ⟨h1, h2⟩ := roots_of_product_factors n1 neg_one_zpow_mul_self3 (P := (· ∈ k)) fun j => Set.mem_of_eq_of_mem (hy j).symm (y j).2
   obtain ⟨N₁, c1, c2⟩ := hFS.hcLe2 _ _ 3 R h.2.2.2.1 (hFS.hNormHeight2 _) hLogT _ _ (flip_mem_domain pm) (degree_bound_of_ratios_mem_number_field K fun j => mem_field_of_fixed_by_aut a.G K fun σ s => by
-    have q : ∀ {κ : Type} {v : κ → ℂ}, v ≠ 0 → (∀ i, mem_roots_map_of_eval_eq_zero v i ∈ k) → Orthogonal2 (fun i => σ (v i)) v := fun n u =>
+    have q : ∀ {κ : Type} {v : κ → ℂ}, v ≠ 0 → (∀ i, mem_roots_map_of_eval_eq_zero v i ∈ k) → NonzeroScalarProportional (fun i => σ (v i)) v := fun n u =>
       proportional_of_coordinate_ratios_eq (fun z => n (funext fun i => by simpa using congrFun z i)) (funext fun i => (s _ (hAdjointPairs (u i))).symm.trans (map_div₀ σ _ _))
     obtain ⟨u, hu⟩ := mk g M lv i f R h σ (fun z u => s z (hExtension z u)) p p ⟨pm, pm, proportional_galois_product σ (q n1 h1) (q neg_one_zpow_mul_self3 h2)⟩
     exact (congrFun (ratios_eq_of_galois_translate (((S.C i.B.E).ex 3 σ three_pos dvd_rfl (s _ (hExtension _ (hFS.nm.nm _ 3 R h.2.2.2.1 hLogT).ζ))).2 _ _ _ hu

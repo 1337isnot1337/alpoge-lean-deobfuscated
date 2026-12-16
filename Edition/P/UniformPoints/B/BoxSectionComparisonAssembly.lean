@@ -34,7 +34,7 @@ theorem box_section_comparison_of_inputs (degree_bound_of_iso_input : UniformPoi
     refine ⟨⟨nN, gt.1⟩, d * φ ^ m, mul_ne_zero d0 (pow_ne_zero _ genericFiberComparison), fun g hg => ?_⟩
     rw [← hm] at hg
     obtain ⟨P, p, q⟩ := UniformBounds2.BoundedFieldRepresentations.point_bound_of_tuples_and_lattice ξ _ _ (hd _ (h _ g hg))
-    exact ⟨P, p.trans (discriminant_estimates_le_bound rfl hm rfl rfl rfl), q.trans (mul_assoc _ _ _).symm⟩
+    exact ⟨P, p.trans (le_add_two_pow_two_pow rfl hm rfl rfl rfl), q.trans (mul_assoc _ _ _).symm⟩
   obtain ⟨⟨nN, fg⟩, -⟩ := key j₀
   obtain ⟨g, hRegular, a, w, hWidthBound, hDistBound, ternaryWeights⟩ := embed2 fg tb (va n k W z D fg UniformBounds2.BoundedFieldRepresentations.interp tb tbSpec gt (2 ^ 2 ^ (N + 12))
     (Nat.pow_le_pow_right two_pos (Nat.pow_le_pow_right two_pos (Nat.add_le_add_right nN 12)))) fun _ O _ _ => ⟨1, fun _ => 1, by rw [Matrix.det_isEmpty, one_pow, mul_one]; rfl⟩

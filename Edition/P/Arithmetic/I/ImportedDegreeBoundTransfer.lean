@@ -1,6 +1,6 @@
 /- Reading edition
-Combines the auxiliary uniformity inputs to transfer any uniform degree bound to the
-corresponding imported degree bound.
+Combines a bound B for stable cyclic subgroups with the auxiliary uniformity
+results to deduce Serre uniformity with the degree bound importedDegreeBound B.
 -/
 
 import P.Arithmetic.S.SerreUniformityConstants

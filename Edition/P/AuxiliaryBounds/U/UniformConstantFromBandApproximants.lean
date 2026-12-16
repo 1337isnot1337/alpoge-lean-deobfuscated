@@ -33,7 +33,7 @@ open scoped NNReal
 namespace ZeroEstimates
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone LocalModels ScaleArithmetic
 
-theorem shearMatrix (h : BandApproximantExists) : ProfilePerturbationBound := by
+theorem profile_perturbation_bound_of_band_approximant (h : BandApproximantExists) : ProfilePerturbationBound := by
   obtain ⟨c', hCCondition, hL⟩ := exists_height_approx_of_band_approximant h
   refine ⟨2000 * (c' + 100), ?_⟩
   intro w sc g hHarmonicBalance q₀ hq₀ σ₀ σ₁ _ _ _ _ j hcard a hst hti hle betaBound lo hi hBetaLower hBetaUpper hBetaLeLo hlh hHiLe hDivBound hint hGapLe

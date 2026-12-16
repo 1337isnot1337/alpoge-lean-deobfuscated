@@ -98,12 +98,12 @@ include hwLe h
 theorem complex_structure_eigenvalue_identities : MixedShimura2.inducedMap T * MixedShimura2.inducedMap T = -1 ∧ MixedShimura2.inducedMap T * periodGraphInclusion T = I • periodGraphInclusion T ∧ periodGraphQuotient T * MixedShimura2.inducedMap T = -I • periodGraphQuotient T := by
   have u := (hwLe g r T h).1.isUnit
   refine ⟨?_, (((hwLe g r T h).2.1 _).2 rfl).1, ?_⟩
-  · rw [MixedShimura2.inducedMap, mul_assoc, mul_assoc (MixedShimura2.left_supplement_of_base T), mul_assoc (MixedShimura2.left_supplement_of_base T), nonsing_inv_mul_cancel_left _ _ u, ← mul_assoc _ _ (MixedShimura2.left_supplement_of_base T)⁻¹,
+  · rw [MixedShimura2.inducedMap, mul_assoc, mul_assoc (MixedShimura2.periodBasisMatrix T), mul_assoc (MixedShimura2.periodBasisMatrix T), nonsing_inv_mul_cancel_left _ _ u, ← mul_assoc _ _ (MixedShimura2.periodBasisMatrix T)⁻¹,
       show fromBlocks (I • 1) 0 0 (-I • 1) * fromBlocks (I • 1) 0 0 (-I • 1) = (-1 : MatrixFamily (g + r) ℂ) by
         simp [fromBlocks_multiply, smul_smul, ← fromBlocks_one, fromBlocks_neg], neg_one_mul, mul_neg, mul_nonsing_inv _ u]
-  · rw [MixedShimura2.inducedMap, ← Matrix.mul_assoc, ← Matrix.mul_assoc, show periodGraphQuotient T * MixedShimura2.left_supplement_of_base T * (fromBlocks (I • 1) 0 0 (-I • 1) : MatrixFamily (g + r) ℂ) =
-      -I • (periodGraphQuotient T * MixedShimura2.left_supplement_of_base T) by
-      rw [MixedShimura2.left_supplement_of_base, mul_fromCols, show periodGraphQuotient T * periodGraphInclusion T = 0 by simp [periodGraphQuotient, periodGraphInclusion, fromCols_mul_fromRows], fromCols_mul_fromBlocks]
+  · rw [MixedShimura2.inducedMap, ← Matrix.mul_assoc, ← Matrix.mul_assoc, show periodGraphQuotient T * MixedShimura2.periodBasisMatrix T * (fromBlocks (I • 1) 0 0 (-I • 1) : MatrixFamily (g + r) ℂ) =
+      -I • (periodGraphQuotient T * MixedShimura2.periodBasisMatrix T) by
+      rw [MixedShimura2.periodBasisMatrix, mul_fromCols, show periodGraphQuotient T * periodGraphInclusion T = 0 by simp [periodGraphQuotient, periodGraphInclusion, fromCols_mul_fromRows], fromCols_mul_fromBlocks]
       ext i (j | j) <;> simp, Matrix.smul_mul, Matrix.mul_assoc, mul_nonsing_inv _ u, Matrix.mul_one]
 include M
 theorem graph_re_im_decomposition : (MixedShimura2.inducedMap T).map re = toSubmodule2 0 (hcLe2 (tau2 T)) (-(hcLe2 (tau2 T) * lowerUnit T))

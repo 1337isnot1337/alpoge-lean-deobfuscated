@@ -403,7 +403,7 @@ theorem local_product_expansion_aux (_o : Hypotheses) : PureShimura2.HasLocalPro
 theorem local_expansion_closure_lemma2 (o : Hypotheses) : PureShimura2.HasLocalProductExpansion.LocalWeakSpecialCharts :=
   local_product_expansion_aux o (lie_comparison o) (lie_domain_fact o) (polynomial_perturbation_bounds o) (bounded_coordinate_descent2 o) (local_expansion_chart_bound o)
 theorem localExpansion_hecke_reduction (_o : Hypotheses) : PureShimura2.HasLocalProductExpansion.ImpliesLocalLogApproximation :=
-  PureShimura2.HasLocalProductExpansion.compare_of_coordinate_dependence
+  PureShimura2.HasLocalProductExpansion.implies_local_log_approximation
 theorem localExpansion_holds (o : Hypotheses) : PureShimura2.HasLocalProductExpansion.LocalLogApproximationAndSeparation :=
   localExpansion_hecke_reduction o (local_expansion_chart_bound o)
 theorem entrywiseAnalytic_core (_o : Hypotheses) : PureShimura2.EntrywiseAnalyticAt.finitenessFromInputs :=
@@ -1313,7 +1313,7 @@ theorem subspace_diagonal_consequence (o : Hypotheses) : Siegel2.uniformHeightOr
 theorem subspace_basis_setup_input (_o : Hypotheses) : Siegel2.uniformHeightOrSubspace.ShortWordNonvanishing :=
   Siegel2.uniformHeightOrSubspace.nonvanishing_short_word
 theorem subspace_basis_norm_input (_o : Hypotheses) : Siegel2.uniformHeightOrSubspace.CommonNonvanishingElement :=
-  Siegel2.uniformHeightOrSubspace.exists_torsion_mul_eval_ne_zero
+  Siegel2.uniformHeightOrSubspace.common_nonvanishing_element
 theorem subspace_basis_scale_input (_o : Hypotheses) : Siegel2.uniformHeightOrSubspace.PositivityFromSlTwoFamily :=
   Siegel2.uniformHeightOrSubspace.scaled_adjoint_product_nonneg
 theorem uniformHeight_core (_o : Hypotheses) : Siegel2.uniformHeightOrSubspace.LatticeSpanDenominatorBound :=

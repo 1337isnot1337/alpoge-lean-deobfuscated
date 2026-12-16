@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace UniformPoints2.ValuationBoundAssembly.C
 open IntermediateField Set
-open UniformBounds2 (hFLe3 HasLogJacobianValuationBound AdaptedHeightBound RelativeDerivation Uniform2 ht one_le_height7 valuation_le_inv_height height_pos)
+open UniformBounds2 (TranscendenceBasisWithDualDerivations HasLogJacobianValuationBound AdaptedHeightBound RelativeDerivation Uniform2 ht one_le_height7 valuation_le_inv_height height_pos)
 open UniformPoints2.C (weightedSections GenericMultiplicityOne residueImage2 hMeasB)
 open DerivationHeights.Frame2.J (map_log_jacobian_det)
 open Fintype (card)

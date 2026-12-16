@@ -30,7 +30,7 @@ def evalEquation (j : Fin Δ.count) (l : Fin Δ.size) : K := aeval Y.x (Δ.eqn j
 
 def differenceQuotient (u : Fin P.n → P.K) (y : K) (i : Fin (p + 1)) : K := (f i / ι (P.logJacobian2 u) ^ m) ^ Δ.level / y ^ m
 
-def eventual_base_mem : LocalCondition Δ P → Option (Fin P.n → P.K)
+def tupleOption : LocalCondition Δ P → Option (Fin P.n → P.K)
   | .unit u => some u
   | .small u _ => some u
   | .eqn u _ _ _ _ => some u
@@ -67,12 +67,12 @@ open Classical in
 def standardSmallElements (c : LocalCondition Δ P) : Finset K := if IsStandard Δ P c then smallElements Δ P c else {1}
 
 theorem log_jacobian_ne_zero_of_standard {c : LocalCondition Δ P} {u : Fin P.n → P.K} (hc : IsStandard Δ P c)
-    (hu : eventual_base_mem Δ P c = some u) : P.logJacobian2 u ≠ 0 := by
-  cases c <;> simp only [eventual_base_mem, Option.some.injEq, reduceCtorEq] at hu <;> subst hu <;>
+    (hu : tupleOption Δ P c = some u) : P.logJacobian2 u ≠ 0 := by
+  cases c <;> simp only [tupleOption, Option.some.injEq, reduceCtorEq] at hu <;> subst hu <;>
     simp only [IsStandard] at hc <;> first | exact hc | exact hc.1
 
-theorem eq_integer_of_base_none {c : LocalCondition Δ P} (hc : eventual_base_mem Δ P c = none) : ∃ n, c = .integer n := by
-  cases c <;> simp only [eventual_base_mem, reduceCtorEq] at hc
+theorem eq_integer_of_base_none {c : LocalCondition Δ P} (hc : tupleOption Δ P c = none) : ∃ n, c = .integer n := by
+  cases c <;> simp only [tupleOption, reduceCtorEq] at hc
   exact ⟨_, rfl⟩
 
 private theorem mem_of_pow_mem2 {O : ValuationSubring K} {a : K} {e : ℕ} (he : 0 < e) (h : a ^ e ∈ O) : a ∈ O := by
@@ -87,31 +87,31 @@ private theorem mem_of_pow_div_pow_mem {O : ValuationSubring K} {a y : K} {e m :
   exact mul_mem h (pow_mem hy m)
 
 theorem div_log_jacobian_pow_mem {O : ValuationSubring K} {c : LocalCondition Δ P} {u : Fin P.n → P.K} (hc : IsStandard Δ P c)
-    (hu : eventual_base_mem Δ P c = some u) (hA : ∀ a ∈ standardIntegralElements Δ P ι m f c, a ∈ O)
+    (hu : tupleOption Δ P c = some u) (hA : ∀ a ∈ standardIntegralElements Δ P ι m f c, a ∈ O)
     (hB : ∀ b ∈ standardSmallElements Δ P c, O.valuation b < 1) (i : Fin (p + 1)) : f i / ι (P.logJacobian2 u) ^ m ∈ O := by
   have hA' : ∀ a ∈ integralElements Δ P ι m f c, a ∈ O := by simpa only [standardIntegralElements, hc, ↓reduceIte] using hA
   have hB' : ∀ b ∈ smallElements Δ P c, O.valuation b < 1 := by simpa only [standardSmallElements, hc, ↓reduceIte] using hB
   cases c with
   | unit u' =>
-    simp only [eventual_base_mem, Option.some.injEq] at hu
+    simp only [tupleOption, Option.some.injEq] at hu
     subst hu
     have hq := hA' (differenceQuotient Δ P ι m f u' 1 i) (by simp [integralElements])
     exact mem_of_pow_div_pow_mem Δ.levelPos (one_mem O) one_ne_zero hq
   | small u' x =>
-    simp only [eventual_base_mem, Option.some.injEq] at hu
+    simp only [tupleOption, Option.some.injEq] at hu
     subst hu
     have hx0 : x ≠ 0 := hc.2
     have hx : x ∈ O := (O.valuation_le_one_iff x).mp (hB' x (by simp [smallElements])).le
     have hq := hA' (differenceQuotient Δ P ι m f u' (x ^ Δ.level) i) (by simp [integralElements])
     exact mem_of_pow_div_pow_mem Δ.levelPos (pow_mem hx _) (pow_ne_zero _ hx0) hq
   | eqn u' x j b l =>
-    simp only [eventual_base_mem, Option.some.injEq] at hu
+    simp only [tupleOption, Option.some.injEq] at hu
     subst hu
     have hx0 : x ≠ 0 := hc.2.1
     have hx : x ∈ O := (O.valuation_le_one_iff x).mp (hB' x (by simp [smallElements])).le
     have hq := hA' (differenceQuotient Δ P ι m f u' (x ^ Δ.weight j) i) (by simp [integralElements])
     exact mem_of_pow_div_pow_mem Δ.levelPos (pow_mem hx _) (pow_ne_zero _ hx0) hq
-  | integer n => simp [eventual_base_mem] at hu
+  | integer n => simp [tupleOption] at hu
 
 theorem height_bound_of_level_downward_closed [NumberField k] (hLocalIntegrality : LocalLogJacobianIntegrality) {τ : Fin p → K} (hIndepPowers : Δ.HasIndependentRegularPowers m τ f)
     {h : P.n = p} {τ₀ : Fin P.n → P.K} {f₀ : Fin (p + 1) → P.K} (hbase : IsExplicitPairDescent (k := k) τ f P ι h τ₀ f₀)

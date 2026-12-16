@@ -37,7 +37,7 @@ def mappedLift (d₀ : ℕ) (baseSubmodule : Submodule (ZMod p) (CoordSpace p)) 
 
 def mappedCorrection (D : WeightedSupportData W) (η l : ℝ) (d₀ : ℕ) : T.N.F := T.inducedMap.toFiltration3 (oppositeLiftSum D η l (1 : LinearGroup p j) d₀)
 
-variable [W.IsDense] {D : WeightedSupportData W} {η l : ℝ} (h : Orthogonal2 p η l) (hG : Good D η l j G)
+variable [W.IsDense] {D : WeightedSupportData W} {η l : ℝ} (h : WindowBounds p η l) (hG : Good D η l j G)
   {baseSubmodule otherSubmodule : Submodule (ZMod p) (CoordSpace p)} {d₀ : ℕ}
 
 include h hG

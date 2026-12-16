@@ -113,10 +113,10 @@ def CountingBoundOnLiftImage : Prop := ∀ (D : Datum2) (κ : Type) [Fintype κ]
 def uniformFromCore : Prop := ForAllThetaBases fun D M _ _ θ => ∀ s (ζ : V s) F b, AdmissibleGrowthFunction ζ F → ActionDatum D b → HasBoundedFrameCover D M θ ζ b →
   ∀ P, CellAssignment b P → PureShimuraBounds2.F.countingYieldsCurve D θ (D.IntegralChangeOfBasis P (1 / b)) (local_constancy_of_analytic_ring D.n (integerLogHeight (hxPolar F) b))
 def AnalyticFrameCoordinates : Prop := ∀ (D : Datum2) (K : scaleFactor5.LocalAlgebraicChart D) M b k r (θ : Vec2 D.n ℝ → V r) (J : Fin (K.N + 1) → Fin r), ContainsSpecialLinear2 b → Small2 D.L b → hgLe2 D K b →
-  0 < k → k ≤ b → r ≤ b → (∀ i, D.hFLe3 M k (θ · i)) →
-  (∀ j f, D.hFLe3 M (k * j) f → ∃ P : MvPolynomial (Fin r) ℂ, P.IsHomogeneous j ∧ ∀ y ∈ D.X, f y = eval (θ y) P) →
+  0 < k → k ≤ b → r ≤ b → (∀ i, D.IsAutomorphicForm M k (θ · i)) →
+  (∀ j f, D.IsAutomorphicForm M (k * j) f → ∃ P : MvPolynomial (Fin r) ℂ, P.IsHomogeneous j ∧ ∀ y ∈ D.X, f y = eval (θ y) P) →
   (∀ y ∈ D.X, ‖θ y‖ ≤ scale2 b ‖y‖ ∧ 1 ≤ scale2 b ‖y‖ * ‖θ y‖) → let W := LinearGroup.local_constancy_of_analytic_ring K.toThetaCoordinateChange fun i x => θ x (J i)
-  D.hFLe3 M (k * (K.N + 1) + 1) W ∧ ∃ (q : ℕ) (G : _ → scaleFactor7 D.n q), ∃ G' S₀ S₁, Frame2 D M (A 1 b) {y ∈ D.X | θ y (J 0) ≠ 0 ∧ W y ≠ 0}
+  D.IsAutomorphicForm M (k * (K.N + 1) + 1) W ∧ ∃ (q : ℕ) (G : _ → scaleFactor7 D.n q), ∃ G' S₀ S₁, Frame2 D M (A 1 b) {y ∈ D.X | θ y (J 0) ≠ 0 ∧ W y ≠ 0}
     (fun y => (Fin.cons (θ y (J 0) ^ (k * (K.N + 1) + 1) / W y ^ k) fun i => θ y i / θ y (J 0) : V (r + 1))) G G' S₀ S₁
 def DensePeriodSubspaceIsTop : Prop := ∀ (D : Datum2) M M' b r r' q O O' (ψ : _ → V r) (ψ' : _ → V r') (G : _ → scaleFactor7 D.n q) G' S₀ S₁
   (Q : Fin r → MvPolynomial (Fin r') ℂ), ContainsSpecialLinear2 b → M ∣ M' → O' ⊆ O → Frame2 D M b O ψ G G' S₀ S₁ → (∀ l, (Q l).totalDegree ≤ b) →

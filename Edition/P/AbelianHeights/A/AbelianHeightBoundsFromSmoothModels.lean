@@ -41,7 +41,7 @@ theorem model_height_iff_regular_form_height {L : IntermediateField ℚ (Algebra
   rw [e]
   exact regular_top_form_local_global L _ _ O _ rank hO fun O' hOMem le => hc O' hOMem fun r => le (hR r)
 
-theorem lower_consequence_of_height_lower (q : SemistableModelBound) : DegreeIsStable2 := by
+theorem degree_stability_of_semistable_model_bound (q : SemistableModelBound) : DegreeIsStable2 := by
   intro K L _ _ A m b A' _ hm hC 𝒢 𝒩 hG hN
   let _ : Algebra K L := b.toAlgebra
   have : IsScalarTower ℚ K L := IsScalarTower.of_algebraMap_eq' (RingHom.ext_rat _ _)

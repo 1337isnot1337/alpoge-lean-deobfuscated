@@ -8,7 +8,7 @@ import P.UniformPoints.D.DimensionGrowthAndPolynomialRelations
 
 set_option autoImplicit false
 namespace UniformPoints2.GradedDimensionBounds
-theorem left_independent_input_proof (hComputablePair : SmoothHypersurfaces2.Vojta.ArithmeticComputability2) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) : UniformPoints2.SmallPointGapAndCounting := by
+theorem computable_quotient_denominator_bound (hComputablePair : SmoothHypersurfaces2.Vojta.ArithmeticComputability2) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) : UniformPoints2.ComputableQuotientDenominatorBound := by
   refine ⟨fun s => s * (s * (s + 1)) ^ s, ((hComputablePair id _).2 Computable.id ((hComputablePair _ id).2 ((hComputablePair id _).2 Computable.id Computable.succ).2.1 Computable.id).2.2.1).2.1, fun s => ?_⟩
   intro k K _ _ _ _ fg σ _ _ z D coordForm hs ι _ x l u b J hTransfer y _ j hInvJNonneg t mt t' mt'
   have p := UniformBounds2.ResidueFieldSpecialization.taggedIndex_inv_iff.1 hTransfer.2.2.1

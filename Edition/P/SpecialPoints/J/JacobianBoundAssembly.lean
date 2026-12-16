@@ -16,7 +16,7 @@ open PureShimura2 PureShimura2.Z Matrix Filter Topology Metric
 open EntrywiseAnalyticAt (hasFamilySizeWithAdvice)
 open Siegel2.F (embed2)
 
-theorem discriminant_estimates_le_bound {a u : ℕ} {E μ b : ℝ} (a1 : 1 ≤ a) (hENonneg6 : 0 ≤ E) (hMuNonneg4 : 0 ≤ μ) (h : E ≤ a * Real.exp (-(μ / a))) (l : (u * (a * a) : ℕ) ≤ b) :
+theorem div_mul_one_add_le_one_of_le_exp_neg {a u : ℕ} {E μ b : ℝ} (a1 : 1 ≤ a) (hENonneg6 : 0 ≤ E) (hMuNonneg4 : 0 ≤ μ) (h : E ≤ a * Real.exp (-(μ / a))) (l : (u * (a * a) : ℕ) ≤ b) :
     E / b * (u * (1 + μ)) ≤ 1 := by
   have a2 : (1 : ℝ) ≤ a := Nat.one_le_cast.2 a1
   have k : 1 + μ ≤ a * Real.exp (μ / a) := le_trans (by rw [mul_add, mul_div_cancel₀ _ (by positivity)]; linarith)
@@ -56,7 +56,7 @@ theorem jacobian_bound_assembly (hFinMod : FunctionalTranscendence.DefiningMatri
     exact (norm_div _ _).trans_le (div_le_one_of_le₀ (hMaxNorm i (Finset.mem_univ _)) (norm_nonneg _))
   obtain ⟨I, hI⟩ := jac c hc x m t i₀ hZero5 one ((par x m.1 i₀).2 (norm_pos_iff.1 ((norm_pos_iff.2 ne).trans_le hPiNormLeMax)))
   have hENonneg6 : 0 ≤ productNorm C (t *ᵥ x) := Lower.normalizedSize_nonneg
-  have w := discriminant_estimates_le_bound a1 hENonneg6 (norm_nonneg _) e (Nat.cast_le.2 l)
+  have w := div_mul_one_add_le_one_of_le_exp_neg a1 hENonneg6 (norm_nonneg _) e (Nat.cast_le.2 l)
   have l' := (Nat.le_mul_of_pos_right _ (Nat.mul_pos a1 a1)).trans l
   have hRatioNonneg : 0 ≤ productNorm C (t *ᵥ x) / b := by positivity
   have hLeTrans := (le_mul_of_one_le_right hRatioNonneg (one_le_mul_one_add_norm (a1.trans (Nat.le_add_right _ _)))).trans w

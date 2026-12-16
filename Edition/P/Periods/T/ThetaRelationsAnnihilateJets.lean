@@ -80,7 +80,7 @@ theorem hasDerivAt_theta_shift (h : CellAssignment Ω) (a : V ν) (i : ν) :
   ring
 
 theorem exists_hasDerivAt_trivialAbelianVariety (h : CellAssignment Ω) (N : ℕ) (a : V ν) (j : Option ν) : ∃ (κ : ℂ) (c : ℝ → ℂ) (γ : ℝ → V ν), κ ≠ 0 ∧
-    c 0 = 1 ∧ γ 0 = a ∧ ∀ b, HasDerivAt (fun s => c s * trivialAbelianVariety N Ω (γ s) b) (κ * eventual_base_mem N Ω a b j) 0 := by
+    c 0 = 1 ∧ γ 0 = a ∧ ∀ b, HasDerivAt (fun s => c s * trivialAbelianVariety N Ω (γ s) b) (κ * jetMatrix N Ω a b j) 0 := by
   obtain _ | i := j
   · exact ⟨1, fun s => 1 + s, fun _ => a, one_ne_zero, by simp, rfl, fun b =>
       ((Complex.ofRealCLM.hasDerivAt (x := 0)).const_add 1).mul_const _⟩
@@ -93,13 +93,13 @@ theorem exists_hasDerivAt_trivialAbelianVariety (h : CellAssignment Ω) (N : ℕ
     have e : hcLe2 (Pi.single i s) = Pi.single i (s : ℂ) := funext fun u => by
       simp only [hcLe2, Pi.single_apply]
       split_ifs <;> simp
-    simp only [trivialAbelianVariety, eventual_base_mem, of_apply, jets, Option.elim, one_mul, ← tsum_mul_left, ← ex_add]
+    simp only [trivialAbelianVariety, jetMatrix, of_apply, jets, Option.elim, one_mul, ← tsum_mul_left, ← ex_add]
     refine tsum_congr fun l => congrArg ex ?_
     simp only [sym, Prod.fst_add, Prod.snd_add, add_zero, complexify_add, e, dotProduct_add, dotProduct_single,
       Pi.add_apply]
     push_cast
     ring
-  · simp only [eventual_base_mem, of_apply]
+  · simp only [jetMatrix, of_apply]
     ring
 
 theorem relation_gradient_kernel : RelationGradientKernel := by

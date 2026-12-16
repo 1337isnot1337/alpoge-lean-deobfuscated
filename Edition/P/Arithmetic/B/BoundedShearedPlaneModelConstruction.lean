@@ -174,7 +174,7 @@ theorem exists_bounded_sheared_model (δ : ℕ) (K : Type) [Field K] [NumberFiel
   have hδ1 : 1 ≤ δ := hN1.trans hTotalDegLe
   obtain ⟨κ, hKappaLe, ha0⟩ := exists_small_shear_nonzero G₀ hGZeroNeZero
   set a₀ : 𝓞 K := (topDegreeSpecialization G₀ N).eval (κ : 𝓞 K) with ha₀
-  set g := shearMatrix G₀ N a₀ κ with hg
+  set g := shearedPoly G₀ N a₀ κ with hg
   obtain ⟨hGMonic, hGNatDegree⟩ := sheared_monic_and_natDegree G₀ N a₀ (κ : 𝓞 K) hN1 le_rfl
   have hGPlaceSum : DegreeBound3 g N := sheared_coeff_degree_bound G₀ N a₀ (κ : 𝓞 K) le_rfl
   have hA : f a₀ ≠ 0 := (map_ne_zero_iff f hf).mpr ha0

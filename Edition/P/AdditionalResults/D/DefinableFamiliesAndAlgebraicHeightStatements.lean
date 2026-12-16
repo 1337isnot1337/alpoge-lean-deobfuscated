@@ -18,33 +18,33 @@ open Fintype (card)
 noncomputable section
 
 abbrev FieldPredicate2 (γ : Type) : Type 1 := ∀ (Ω : Type) [Field Ω], (γ → Ω) → Prop
-abbrev hFLe3 (γ τ : Type) : Type 1 := ∀ (Ω : Type) [Field Ω], (γ → Ω) → MvPolynomial τ Ω
+abbrev PolynomialFamilyOverFields (γ τ : Type) : Type 1 := ∀ (Ω : Type) [Field Ω], (γ → Ω) → MvPolynomial τ Ω
 def Definable3 {γ : Type} (g : ℕ) (P : FieldPredicate2 γ) : Prop := ∃ (ι κ : Type) (_ : Fintype ι) (_ : Fintype κ)
   (Y : κ → MvPolynomial (γ ⊕ ι) ℤ), card ι ≤ g ∧ (∀ i, Bounded2 g (Y i)) ∧ ∀ (Ω : Type) [Field Ω] (c : γ → Ω), P Ω c ↔ HasCommonZeroAt Y c
-def Place2 {γ τ : Type} (g : ℕ) (p : hFLe3 γ τ) : Prop := ∃ R : MvPolynomial (τ ⊕ γ) ℤ, Bounded2 g R ∧
+def Place2 {γ τ : Type} (g : ℕ) (p : PolynomialFamilyOverFields γ τ) : Prop := ∃ R : MvPolynomial (τ ⊕ γ) ℤ, Bounded2 g R ∧
   ∀ (Ω : Type) [Field Ω] (c : γ → Ω), p Ω c = aeval (Sum.elim X fun j => C (c j)) R
-def left_supplement_of_base {Ω : Type} [Field Ω] {N e : ℕ} (c : (Fin (N + 1) → Fin (e + 1)) → Ω) : MvPolynomial (Fin (N + 1)) Ω :=
+def polynomialFromCoefficients {Ω : Type} [Field Ω] {N e : ℕ} (c : (Fin (N + 1) → Fin (e + 1)) → Ω) : MvPolynomial (Fin (N + 1)) Ω :=
   ∑ μ, c μ • SupplementaryConditions.combinedGeneratorSystem Ω N e μ
 
 structure PolyFamilyClosureProperties : Prop where
-  mono : ∀ {γ τ g g'} {p : hFLe3 γ τ}, g ≤ g' → Place2 g p → Place2 g' p
+  mono : ∀ {γ τ g g'} {p : PolynomialFamilyOverFields γ τ}, g ≤ g' → Place2 g p → Place2 g' p
   var : ∀ {γ τ} (t : τ), Place2 (γ := γ) 1 fun _ _ _ => X t
   par : ∀ {γ τ} (j : γ), Place2 (τ := τ) 1 fun _ _ c => C (c j)
   one : ∀ {γ τ}, Place2 (γ := γ) (τ := τ) 0 fun _ _ _ => 1
-  sub : ∀ {γ τ g} {p q : hFLe3 γ τ}, Place2 g p → Place2 g q → Place2 (g + 1) fun Ω _ c => p Ω c - q Ω c
-  mul : ∀ {γ τ g g'} {p q : hFLe3 γ τ}, Place2 g p → Place2 g' q → Place2 (g + g') fun Ω _ c => p Ω c * q Ω c
-  pow : ∀ {γ τ g} {p : hFLe3 γ τ} (k : ℕ), Place2 g p → Place2 (k * g) fun Ω _ c => p Ω c ^ k
-  sum : ∀ {γ τ ι : Type} [Fintype ι] {g} {p : ι → hFLe3 γ τ}, (∀ i, Place2 g (p i)) → Place2 (g + card ι) fun Ω _ c => ∑ i, p i Ω c
-  det : ∀ {γ τ ι : Type} [Fintype ι] [DecidableEq ι] {g} {p : ι → ι → hFLe3 γ τ}, (∀ i j, Place2 g (p i j)) →
+  sub : ∀ {γ τ g} {p q : PolynomialFamilyOverFields γ τ}, Place2 g p → Place2 g q → Place2 (g + 1) fun Ω _ c => p Ω c - q Ω c
+  mul : ∀ {γ τ g g'} {p q : PolynomialFamilyOverFields γ τ}, Place2 g p → Place2 g' q → Place2 (g + g') fun Ω _ c => p Ω c * q Ω c
+  pow : ∀ {γ τ g} {p : PolynomialFamilyOverFields γ τ} (k : ℕ), Place2 g p → Place2 (k * g) fun Ω _ c => p Ω c ^ k
+  sum : ∀ {γ τ ι : Type} [Fintype ι] {g} {p : ι → PolynomialFamilyOverFields γ τ}, (∀ i, Place2 g (p i)) → Place2 (g + card ι) fun Ω _ c => ∑ i, p i Ω c
+  det : ∀ {γ τ ι : Type} [Fintype ι] [DecidableEq ι] {g} {p : ι → ι → PolynomialFamilyOverFields γ τ}, (∀ i j, Place2 g (p i j)) →
     Place2 (card ι * (g + card ι)) fun Ω _ c => (Matrix.of fun i j => p i j Ω c).det
-  bind : ∀ {γ τ τ' g g'} {p : hFLe3 γ τ} {q : τ → hFLe3 γ τ'}, Place2 g p → (∀ t, Place2 g' (q t)) →
+  bind : ∀ {γ τ τ' g g'} {p : PolynomialFamilyOverFields γ τ} {q : τ → PolynomialFamilyOverFields γ τ'}, Place2 g p → (∀ t, Place2 g' (q t)) →
     Place2 (g * (g' + 2)) fun Ω _ c => bind₁ (fun t => q t Ω c) (p Ω c)
-  left_supplement_of_base : ∀ {γ N e} (j : (Fin (N + 1) → Fin (e + 1)) → γ), Place2 ((e + 2) ^ (N + 2)) fun _ _ c => left_supplement_of_base (c ∘ j)
+  place_polynomialFromCoefficients : ∀ {γ N e} (j : (Fin (N + 1) → Fin (e + 1)) → γ), Place2 ((e + 2) ^ (N + 2)) fun _ _ c => polynomialFromCoefficients (c ∘ j)
 structure DefinabilityClosure2 : Prop where
   mono : ∀ {γ g g'} {P : FieldPredicate2 γ}, g ≤ g' → Definable3 g P → Definable3 g' P
   iff : ∀ {γ g} {P Q : FieldPredicate2 γ}, (∀ (Ω : Type) [Field Ω] c, P Ω c ↔ Q Ω c) → Definable3 g P → Definable3 g Q
-  zero : ∀ {γ τ g} {p : hFLe3 γ τ}, Place2 g p → Definable3 g fun Ω _ c => p Ω c = 0
-  ne : ∀ {γ τ : Type} [Fintype τ] {g} {p : hFLe3 γ τ}, Place2 g p → Definable3 (g + card τ + 2) fun Ω _ c => ∃ x, eval x (p Ω c) ≠ 0
+  zero : ∀ {γ τ g} {p : PolynomialFamilyOverFields γ τ}, Place2 g p → Definable3 g fun Ω _ c => p Ω c = 0
+  ne : ∀ {γ τ : Type} [Fintype τ] {g} {p : PolynomialFamilyOverFields γ τ}, Place2 g p → Definable3 (g + card τ + 2) fun Ω _ c => ∃ x, eval x (p Ω c) ≠ 0
   and : ∀ {γ g g'} {P Q : FieldPredicate2 γ}, Definable3 g P → Definable3 g' Q → Definable3 (g + g') fun Ω _ c => P Ω c ∧ Q Ω c
   all : ∀ {γ ι : Type} [Fintype ι] {g} {P : ι → FieldPredicate2 γ}, (∀ i, Definable3 g (P i)) → Definable3 (card ι * g) fun Ω _ c => ∀ i, P i Ω c
   ex : ∀ {γ ι : Type} [Fintype ι] {g} {P : FieldPredicate2 (γ ⊕ ι)}, Definable3 g P → Definable3 (g + card ι) fun Ω _ c => ∃ y, P Ω (Sum.elim c y)

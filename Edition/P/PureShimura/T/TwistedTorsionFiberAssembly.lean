@@ -37,7 +37,7 @@ theorem FactorialHypotheses.uniform_bound_of_power_cosets (κ : FactorialHypothe
   exact mul_mem (mul_mem (FiniteGrowthAlgebra.T_le_G ht) (inv_mem7 κ.complex_good_structure m₀)) (inv_mem7 κ.complex_good_structure m₁)
 def SpecInstance {degreeBound24 : ℕ} {kernelBounds : PureShimuraBounds2.Y.KernelTestBounds} {X : Prop} {S : EnvironmentProperty} (_ : X = LevelledUniform (degree18 := degreeBound24) (Sₜ := kernelBounds) S) (e : Environment D 𝒞 p) : Prop := S e
 variable {M k : ℕ} {a : LevelStructure2 e (3 * M)} {φ : a.R →+* a.R} {U J : LocalChart4 e} {S : ShiftedBaseIndex D.n} {F : Matrix (Fin e.s.N) (Fin D.n) e.W} {t₀ : SquareMatrix e.s.N ℂ}
-  {y : Vec2 D.n ℝ} {E : hFLe3 e} {P : MatrixGroup e}
+  {y : Vec2 D.n ℝ} {E : EnvironmentMatrix e} {P : MatrixGroup e}
 namespace FactorialHypotheses
 variable (κ : FactorialHypotheses e)
 include κ

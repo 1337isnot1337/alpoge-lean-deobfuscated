@@ -22,7 +22,7 @@ open TorusUnlikelyIntersections (total_degree_aeval_le_sq)
 variable {A κ L : Type} [Fintype κ] {Y : Set A} {θ : A → κ → ℂ} {𝒯 : Finset (Finset κ)} [Field L] [Algebra ℂ L] {n : ℕ}
 
 omit [Fintype κ] in
-theorem scale_transfer_props {Q : MvPolynomial κ ℂ} {k : ℕ} (hQ : Q.IsHomogeneous k) {y : κ → L} {u : L} (hu : u ≠ 0) :
+theorem aeval_div_eq_zero_iff {Q : MvPolynomial κ ℂ} {k : ℕ} (hQ : Q.IsHomogeneous k) {y : κ → L} {u : L} (hu : u ≠ 0) :
     aeval (fun c => y c / u) Q = 0 ↔ aeval y Q = 0 := by
   simp only [div_eq_inv_mul]
   rw [GrowthBounds.X.aeval_smul_homogeneous4 hQ, mul_eq_zero_iff_left (pow_ne_zero _ (inv_ne_zero hu))]
@@ -31,7 +31,7 @@ omit [Fintype κ] in
 theorem mem_vanishing_ideal {Q : MvPolynomial κ ℂ} {k : ℕ} (hQ : Q.IsHomogeneous k) (c₀ : κ) {W : Set A}
     (h : ∀ τ ∈ W, eval (θ τ) Q = 0) : Q ∈ F.hSegment θ c₀ W := by
   rintro _ ⟨τ, hτ, rfl⟩
-  exact (scale_transfer_props hQ hτ.2).2 (h τ hτ.1)
+  exact (aeval_div_eq_zero_iff hQ hτ.2).2 (h τ hτ.1)
 
 omit [Fintype κ] in
 theorem subset_of_ideal_le {V W : Set A} (hV : F.Closed2 Y (F.coordForm θ) V) (hW : F.Closed2 Y (F.coordForm θ) W) (h : ∀ (Q : MvPolynomial κ ℂ) k,
@@ -54,7 +54,7 @@ theorem homogenize_isHomogeneous9 (c₀ : κ) (f : MvPolynomial κ ℂ) : (smoot
 omit [Fintype κ] in
 theorem aeval_homogenize_eq_zero_iff {c₀ : κ} (f : MvPolynomial κ ℂ) {y : κ → L} (h : y c₀ ≠ 0) :
     aeval y (smooth_hypersurfaces_result c₀ f) = 0 ↔ aeval (fun c => y c / y c₀) f = 0 := by
-  rw [← scale_transfer_props (homogenize_isHomogeneous9 c₀ f) h, smooth_hypersurfaces_result, map_sum]
+  rw [← aeval_div_eq_zero_iff (homogenize_isHomogeneous9 c₀ f) h, smooth_hypersurfaces_result, map_sum]
   simp only [map_mul, map_pow, aeval_X, div_self h, one_pow, one_mul]
   rw [← map_sum, sum_homogeneousComponent]
 
@@ -77,15 +77,15 @@ theorem chart2 (fx : IsTrivialOn) (hM : F.ImportedModel Y θ 𝒯) {y : κ → L
       ∀ (Q : MvPolynomial κ ℂ) k, Q.IsHomogeneous k → (aeval y Q = 0 ↔ ∀ τ ∈ V, eval (θ τ) Q = 0) := by
   obtain ⟨P, hP, p0⟩ : ∃ P : Ideal (MvPolynomial κ ℂ), (∀ G, G ∈ P ↔ aeval (fun c => y c / y c₀) G = 0) ∧ P.IsPrime :=
     ⟨RingHom.ker (aeval fun c => y c / y c₀), fun _ => Iff.rfl, RingHom.ker_isPrime _⟩
-  have p1 : ∏ i ∈ T, X i ∉ P := fun h => h1 ((scale_transfer_props (prod_X_isHomogeneous T) h0).1 ((hP _).1 h))
+  have p1 : ∏ i ∈ T, X i ∉ P := fun h => h1 ((aeval_div_eq_zero_iff (prod_X_isHomogeneous T) h0).1 ((hP _).1 h))
   obtain ⟨v1, v2⟩ := (((fx.hAnticommutators A κ Y θ 𝒯 hM).2 c₀).2 P fun G g => (p0.mem_or_mem (p0.isRadical
     ((vanishingIdeal_zeroLocus_eq_radical (K := ℂ) P).le fun x hx => by
       rw [map_mul]
       refine mul_eq_zero.2 (or_iff_not_imp_left.2 fun u => ?_)
       obtain ⟨τ, a, b, rfl⟩ := h2 x (fun f hf => hx f ((hP f).2 ((aeval_homogenize_eq_zero_iff f h0).1 (h3 f hf)))) (by simpa using u)
       exact g _ ⟨τ, ⟨a, b⟩, rfl⟩))).resolve_left p1).2 p0 ⟨T, hT, p1⟩
-  refine ⟨_, v1, ?_, fun Q k hQ => ⟨fun h τ hτ => hτ.2 Q ((hP Q).2 ((scale_transfer_props hQ h0).2 h)) k hQ,
-    fun h => (scale_transfer_props hQ h0).1 ((hP Q).1 (v2.le (mem_vanishing_ideal hQ c₀ h)))⟩⟩
+  refine ⟨_, v1, ?_, fun Q k hQ => ⟨fun h τ hτ => hτ.2 Q ((hP Q).2 ((aeval_div_eq_zero_iff hQ h0).2 h)) k hQ,
+    fun h => (aeval_div_eq_zero_iff hQ h0).1 ((hP Q).1 (v2.le (mem_vanishing_ideal hQ c₀ h)))⟩⟩
   rw [(fx.hFieldInput A κ Y θ 𝒯 hM).2 _ c₀ v1 (by_contra fun u => p0.ne_top ((Ideal.eq_top_iff_one _).2 (v2.le (by
     rintro _ ⟨τ, hτ, rfl⟩
     exact absurd ⟨τ, hτ⟩ u)))), v2]

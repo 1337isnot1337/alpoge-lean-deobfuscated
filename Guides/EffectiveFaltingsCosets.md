@@ -240,7 +240,7 @@ The growth vocabulary is three lines: $\mathrm{Good}\ G$ is monotone with $(b+2)
 | `BoundedUniversalPoint A4` | `derive_generic_point_size_bound closed_subgroup_structure` at step $(1,4)$, generic lift at $(1,4)$ |
 | `BoundedDifferentialBasis A4` | `bounded_data_of_derivation_field (derivation_field_of_no_exact_forms …)` at $(1,4)$, property $1$ |
 | `BoundedSubgroupDecomposition A4` | `lift_growth_stabilizer_bound …` at $(2,4)$, property $2$, bounded specialisation at $(1,2)$ |
-| `BoundedIntegralApproximation A4` | `jump_iterate_retraction 4 (by norm_num)` |
+| `BoundedIntegralApproximation A4` | `bounded_integral_approximation_of_jump_iterate 4 (by norm_num)` |
 | `ValuativeChartBound A4` | `valuative_chart_bound_holds` at $(1,4)$, property $1$ |
 | `SpecialisedCoordinateHeightBound A4` | `exceptional_size_transfer_holds` at $(1,4)$, property $1$ |
 

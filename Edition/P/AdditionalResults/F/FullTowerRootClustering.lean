@@ -133,7 +133,7 @@ theorem eventually_rpow_neg_lt2 {T : ℕ → ℝ} (hT : Tendsto T PointCountHypo
     ∀ᶠ m in PointCountHypotheses, T m ^ (-a) < ε :=
   ((tendsto_rpow_neg_atTop ha).comp hT).eventually (gt_mem_nhds hε)
 
-theorem triangular_system_of_generated {N ℓ s : ℕ} {T : ℕ → ℝ} {S : SetSequence N ℓ} {π : Orthogonal2 ℓ}
+theorem triangular_system_of_generated {N ℓ s : ℕ} {T : ℕ → ℝ} {S : SetSequence N ℓ} {π : PointFamilyParameters ℓ}
     {A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ)} {P : Fin s → π.W N → ℂ}
     (h : IsAdmissibleEquationSystem T S s π A P) : isTriangularSystem A P :=
   ⟨h.1, fun j => ⟨(h.2.2 j).1, (h.2.2 j).2.1, (h.2.2 j).2.2.1⟩⟩
@@ -147,7 +147,7 @@ theorem analyticAt_lastCoord {r p N : ℕ} (j : Fin N) :
   ((ContinuousLinearMap.proj j).comp ((ContinuousLinearMap.snd ℂ (Fin p → ℂ) (Fin N → ℂ)).comp
     (ContinuousLinearMap.snd ℂ (Fin r → ℂ) ((Fin p → ℂ) × (Fin N → ℂ))))).analyticAt 0
 
-theorem exists_integral_equation_coords (hF : integralDependence) {N ℓ : ℕ} {T : ℕ → ℝ} {S : SetSequence N ℓ} {π : Orthogonal2 ℓ}
+theorem exists_integral_equation_coords (hF : integralDependence) {N ℓ : ℕ} {T : ℕ → ℝ} {S : SetSequence N ℓ} {π : PointFamilyParameters ℓ}
     {A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ)} {P : Fin N → π.W N → ℂ}
     (h : IsAdmissibleEquationSystem T S N π A P) :
     ∃ (d : Fin N → ℕ) (c : ∀ j, Fin (d j) → π.W N → ℂ), (∀ j i, AnalyticAt ℂ (c j i) 0) ∧
@@ -166,18 +166,18 @@ theorem exists_integral_equation_coords (hF : integralDependence) {N ℓ : ℕ} 
   rw [Finset.sum_congr rfl (fun i _ => by rw [e i])] at this
   exact this
 
-theorem generated_vanishes_on_set {N ℓ s : ℕ} {T : ℕ → ℝ} {S : SetSequence N ℓ} {π : Orthogonal2 ℓ}
+theorem generated_vanishes_on_set {N ℓ s : ℕ} {T : ℕ → ℝ} {S : SetSequence N ℓ} {π : PointFamilyParameters ℓ}
     {A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ)} {P : Fin s → π.W N → ℂ}
     (h : IsAdmissibleEquationSystem T S s π A P) : On2 S (fun m x => ∀ j, P j (π.arg m x) = 0) :=
   (Filter.eventually_all.2 fun j => (h.2.2 j).2.2.2).mono fun _ hm x hx j => (hm j x hx).1
 
-theorem eventually_arg_norm_lt {N ℓ : ℕ} {T : ℕ → ℝ} (hT : Tendsto T PointCountHypotheses atTop) {S : SetSequence N ℓ} {π : Orthogonal2 ℓ}
+theorem eventually_arg_norm_lt {N ℓ : ℕ} {T : ℕ → ℝ} (hT : Tendsto T PointCountHypotheses atTop) {S : SetSequence N ℓ} {π : PointFamilyParameters ℓ}
     (hB : Base T S) (hA : IsAdmissibleExtension T π S) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ m in PointCountHypotheses, ∀ x ∈ S m, ‖π.arg m x‖ < ε := by
   obtain ⟨η, hη, hb⟩ := hB
   filter_upwards [Metric.tendsto_nhds.mp π.tendsto2 ε hε, hb, hA 1, eventually_rpow_neg_lt2 hT hη hε,
     eventually_rpow_neg_lt2 hT one_pos hε] with m h1 h2 h3 h4 h5 x hx
-  rw [Orthogonal2.arg, Prod.norm_def, Prod.norm_def]
+  rw [PointFamilyParameters.arg, Prod.norm_def, Prod.norm_def]
   rw [dist_zero_right] at h1
   exact max_lt h1 (max_lt ((h3 x hx).trans_lt h5) ((h2 x hx).trans_lt h4))
 
@@ -214,7 +214,7 @@ theorem false_of_full_tower_ell_zero (hF : integralDependence) : noFullTowerWith
       have hx2 : x.2 = 0 := Subsingleton.elim _ _
       have := hball (y := π.arg m x) (by rw [dist_zero_right]; exact h1 x hx) (h2 x hx) j
       simp only [R, mem_polyRootFinset_iff]
-      simpa [Orthogonal2.arg, hx2] using this
+      simpa [PointFamilyParameters.arg, hx2] using this
     have hinj : Set.InjOn Prod.fst (S m : Set (X N 0)) :=
       fun x _ y _ h => Prod.ext h (Subsingleton.elim _ _)
     have h3 : (S m).card ≤ ∏ j, d j := by
@@ -397,7 +397,7 @@ theorem concentration_of_full_tower (hF : integralDependence) : fullTowerLocaliz
     have ha : dist (π.arg m x) 0 < ε0 := by
       rw [dist_zero_right]; exact hxa.trans_le (min_le_left _ _)
     have hRoot21 := (hball ha).1 hP j
-    simp only [Orthogonal2.arg] at hRoot21
+    simp only [PointFamilyParameters.arg] at hRoot21
     have hlt : ‖π.arg m x‖ < ε0 := hxa.trans_le (min_le_left _ _)
     have hn1 : ‖((π.lam m, π.nu2 m x.2, 0) : π.W N)‖ < ε0 :=
       lt_of_le_of_lt ((norm_triple_zero_third_le _ _ _).trans_eq hnorm.symm) hlt

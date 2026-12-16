@@ -1,7 +1,7 @@
 /- Reading edition
-Establishes entropy identities for finite distributions and products, constructs integer
-medians within equivalence classes, and derives conditional entropy alternatives for
-binary observations.
+Constructs integer medians in equivalence classes and uses conditional entropy to
+control binary observations. Applying the result to valuation orders in a stuck
+sum-product state translates separation of two copies into a valuation scale.
 -/
 
 module

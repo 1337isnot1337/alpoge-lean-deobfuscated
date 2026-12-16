@@ -126,7 +126,7 @@ theorem GaloisThetaSystem3.lift (S : GaloisThetaSystem3 Ω σ Θ thetaTwo2 u κ)
     obtain ⟨a, as, ha⟩ := exists_quadratic_form_of_parallelogram (f := f) (fun n => (hQUnique (hr n) (hf n) (hf n)).1)
       (hQUnique (hr 0) (hf 0) (by simpa [Q, form_zero_left, ex_zero] using S.v.pm (Ω := Ω) (N := 2 * (4 * N)) (by omega))).2
       fun x y => by
-        obtain ⟨c, d, p1, p2, e⟩ := S.admissible_of_choice h4 (hWitness.mul_vec_eq_of_cm_fixed_torsion (hr x)) (hWitness.mul_vec_eq_of_cm_fixed_torsion (hr y)) ((hWSymm _).mul_vec_eq_of_cm_fixed_torsion (hr x)) ((hWSymm _).mul_vec_eq_of_cm_fixed_torsion (hr y))
+        obtain ⟨c, d, p1, p2, e⟩ := S.exists_galoisTransport_add_sub h4 (hWitness.mul_vec_eq_of_cm_fixed_torsion (hr x)) (hWitness.mul_vec_eq_of_cm_fixed_torsion (hr y)) ((hWSymm _).mul_vec_eq_of_cm_fixed_torsion (hr x)) ((hWSymm _).mul_vec_eq_of_cm_fixed_torsion (hr y))
           (hf x) (hf y)
         have hfAdd := hf (x + y)
         have hfSub := hf (x - y)

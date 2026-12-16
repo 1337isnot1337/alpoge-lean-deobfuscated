@@ -116,14 +116,14 @@ theorem gram_image_translated_image {l : ℝ} {j : ℕ} (hj : j ≤ n) {γ : ℕ
   · intro i _ hi
     simp [prefixWindowWeight, Finset.mem_range.not.1 hi]
 omit hE in
-theorem window_indicator_moments {l : ℝ} (h : Orthogonal2 p η l) : ∫ μ, (windowIndicator η l μ : ℝ) ∂D.m = dyadicScale η := by
+theorem window_indicator_moments {l : ℝ} (h : WindowBounds p η l) : ∫ μ, (windowIndicator η l μ : ℝ) ∂D.m = dyadicScale η := by
   rw [D.measure_eq_canonical (le_trans (by norm_num) h.hScaledBound8)]
   exact h.window_indicator_moments.1
-theorem gram_lowWindow_top {l : ℝ} (h : Orthogonal2 p η l) {j : ℕ} (hj : j ≤ n) :
+theorem gram_lowWindow_top {l : ℝ} (h : WindowBounds p η l) {j : ℕ} (hj : j ≤ n) :
     pairing2 (weighted_digit_sum_mem D n (prefixWindowWeight η l j) E) (partitionValue W E) = j * dyadicScale η := by
   rw [← weighted_digit_sum_one (D := D) hE, gram_image_translated_image (D := D) hE hj fun _ => is_admissible_weight_one]
   simp [window_indicator_moments h]
-theorem gram_lowWindow_nested {l : ℝ} (h : Orthogonal2 p η l) {j j' : ℕ} (hj : j ≤ j') (hj' : j' ≤ n) :
+theorem gram_lowWindow_nested {l : ℝ} (h : WindowBounds p η l) {j j' : ℕ} (hj : j ≤ j') (hj' : j' ≤ n) :
     pairing2 (weighted_digit_sum_mem D n (prefixWindowWeight η l j) E) (weighted_digit_sum_mem D n (prefixWindowWeight η l j') E) = j * dyadicScale η := by
   rw [gram_image_translated_image (D := D) hE (hj.trans hj') fun i => is_admissible_weight_prefix_window l j' i,
     Finset.sum_eq_card_nsmul (b := dyadicScale η) fun i hi => ?_]

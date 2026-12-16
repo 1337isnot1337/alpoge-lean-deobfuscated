@@ -36,11 +36,11 @@ theorem bound_cancel_nonintegral_factor (p : Uniform2 O π) {a : K} (n : a ∉ O
 theorem bound_coordinate_mul_of_inv_height {ι : Type} [Fintype ι] {x : ι → K} (a : HasLogJacobianValuationBound E O m g (ht x O)⁻¹) (j : ι) : HasLogJacobianValuationBound E O m (x j * g) 1 :=
   a.smul (by rw [← div_eq_mul_inv]; exact div_le_one_of_le₀ (valuation_le_inv_height x O j) zero_le')
 theorem bound_one_of_inv_height {ι : Type} [Fintype ι] {x : ι → K} (a : HasLogJacobianValuationBound E O m g (ht x O)⁻¹) : HasLogJacobianValuationBound E O m g 1 := a.mono (inv_le_one_of_one_le₀ (one_le_height7 x O))
-theorem jacobian_eq_one_of_dual3 (f : hFLe3 u E) : map_log_jacobian_det E u = 1 := by
+theorem jacobian_eq_one_of_dual3 (f : TranscendenceBasisWithDualDerivations u E) : map_log_jacobian_det E u = 1 := by
   rw [map_log_jacobian_det, show (Matrix.of fun a b => E a (u b)) = 1 from Matrix.ext fun a b => (f.dual a b).trans Matrix.one_apply.symm, Matrix.det_one]
-theorem bound_of_integral_coordinates (f : hFLe3 u E) (hu : ∀ j, u j ∈ O) (a : g ∈ O) : HasLogJacobianValuationBound E O m g 1 := ⟨u, hu, by simpa [jacobian_eq_one_of_dual3 f] using a⟩
+theorem bound_of_integral_coordinates (f : TranscendenceBasisWithDualDerivations u E) (hu : ∀ j, u j ∈ O) (a : g ∈ O) : HasLogJacobianValuationBound E O m g 1 := ⟨u, hu, by simpa [jacobian_eq_one_of_dual3 f] using a⟩
 omit [Fintype σ] [Fintype τ] in
-theorem dual_basis_reindex (f : hFLe3 u E) (e : τ ≃ σ) : hFLe3 (u ∘ e) (E ∘ e) := ⟨f.fg, (isTranscendenceBasis_equiv e).2 f.tb, fun a b => by simp [f.dual]⟩
+theorem dual_basis_reindex (f : TranscendenceBasisWithDualDerivations u E) (e : τ ≃ σ) : TranscendenceBasisWithDualDerivations (u ∘ e) (E ∘ e) := ⟨f.fg, (isTranscendenceBasis_equiv e).2 f.tb, fun a b => by simp [f.dual]⟩
 
 theorem exists_uniformizer_pow_mul_unit (d : IsDiscreteValuationRing O) (p : Uniform2 O π) {x : K} (hx : x ∈ O) (x0 : x ≠ 0) : ∃ (a : ℕ) (ε : K), O.valuation ε = 1 ∧ x = π ^ a * ε := by
   obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible O
@@ -84,7 +84,7 @@ theorem valuation_det_mul_prod_le_of_row_expansion [Fintype ρ] [DecidableEq ρ]
   exact mul_le_of_le_one_right' (by simpa [mul_comm] using this)
 
 variable [CharZero k]
-theorem exists_primitive_element_and_height_bound (level2 : uniformGeneralTypeBound) {n : ℕ} {z : Fin n → K} {D : Fin n → Derivation k K K} (f : hFLe3 z D) (T : Finset K) : ∃ (s : ℕ) (θ : K), n ≤ s ∧
+theorem exists_primitive_element_and_height_bound (level2 : uniformGeneralTypeBound) {n : ℕ} {z : Fin n → K} {D : Fin n → Derivation k K K} (f : TranscendenceBasisWithDualDerivations z D) (T : Finset K) : ∃ (s : ℕ) (θ : K), n ≤ s ∧
     adjoin k (insert θ (range z)) = ⊤ ∧ Module.finrank (adjoin k (range z)) K ≤ s ∧ T.card ≤ s ∧ ∀ t, t = θ ∨ t ∈ T →
       ∃ φ ≠ (0 : K), ∀ O, Over k O → O.valuation φ * ht ![t] O ≤ ht z O ^ s := by
   have := f.fin
@@ -98,7 +98,7 @@ theorem exists_primitive_element_and_height_bound (level2 : uniformGeneralTypeBo
     rw [Matrix.cons_val_fin_one]
     exact ht.elim (⟨none, ·.symm⟩) (⟨some ⟨t, ·⟩, rfl⟩)
 
-theorem adapted_basis_of_derivation_bounds (f : hFLe3 u E) (o : Over k O) (hu : ∀ j, u j ∈ O) (l : O.valuation (u i) < 1) (b : ∀ j ≠ i, ∀ c, O.valuation (E j c) ≤ O.valuation c) :
+theorem adapted_basis_of_derivation_bounds (f : TranscendenceBasisWithDualDerivations u E) (o : Over k O) (hu : ∀ j, u j ∈ O) (l : O.valuation (u i) < 1) (b : ∀ j ≠ i, ∀ c, O.valuation (E j c) ≤ O.valuation c) :
     IsValuationAdaptedBasis k O u i := by
   refine ⟨f.tb, l, fun P n s => JacobianValuationBounds.W.induction_on_nonzero_pderiv (p := fun P => O.valuation (aeval u P) = 1) {j | j ≠ i} (fun c n => ?_) (fun P j q e => ?_) P n
     fun j q e => s (e ▸ q)⟩
@@ -112,7 +112,7 @@ theorem adapted_basis_of_derivation_bounds (f : hFLe3 u E) (o : Over k O) (hu : 
 
 variable (left_supplement_of_base : AnalyticFrameCoordinates) (dvr_of_transcendence_center : adaptedBasisProperties)
 include left_supplement_of_base dvr_of_transcendence_center
-theorem size2 (coordBounds : localJacobianBoundProperties) (f : hFLe3 u E) (f' : hFLe3 h D') {t : σ → K} (d : IsValuationAdaptedBasis k O t i) (b : ∀ a c, O.valuation (h a * D' a c) ≤ O.valuation c)
+theorem size2 (coordBounds : localJacobianBoundProperties) (f : TranscendenceBasisWithDualDerivations u E) (f' : TranscendenceBasisWithDualDerivations h D') {t : σ → K} (d : IsValuationAdaptedBasis k O t i) (b : ∀ a c, O.valuation (h a * D' a c) ≤ O.valuation c)
     (a : ∀ π, Uniform2 O π → HasLogJacobianValuationBound E O m (g * π ^ m) 1) : g * ((∏ j, h j) / map_log_jacobian_det E h) ^ m ∈ O := by
   obtain ⟨o, -, ⟨π, p⟩, up, -⟩ := dvr_of_transcendence_center k K f.fg σ O t i d
   have d' := up π p
@@ -125,7 +125,7 @@ theorem size2 (coordBounds : localJacobianBoundProperties) (f : hFLe3 u E) (f' :
 
 variable (dichotomy3 : jacobianBoundOrAdaptedBasis) (shiftDerivation : DerivationIntegralityExtends)
 include dichotomy3 shiftDerivation
-theorem height_conductor_bound_inv_or_coordinate (f : hFLe3 u E) (o : RelativeDerivation k O) (hu : ∀ j, u j ∈ O) : HasLogJacobianValuationBound E O 1 (u i)⁻¹ 1 ∨ IsValuationAdaptedBasis k O u i := by
+theorem height_conductor_bound_inv_or_coordinate (f : TranscendenceBasisWithDualDerivations u E) (o : RelativeDerivation k O) (hu : ∀ j, u j ∈ O) : HasLogJacobianValuationBound E O 1 (u i)⁻¹ 1 ∨ IsValuationAdaptedBasis k O u i := by
   rcases ((O.valuation_le_one_iff _).2 (hu i)).eq_or_lt with e | l
   · exact Or.inl (bound_of_integral_coordinates f hu ((O.valuation_le_one_iff _).1 (by rw [map_inv₀, e, inv_one])))
   rcases dichotomy3 k K f.fg σ u E f O o with a | ⟨t, i', d, p⟩
@@ -168,7 +168,7 @@ theorem height_conductor_bound_inv_or_coordinate (f : hFLe3 u E) (o : RelativeDe
   split_ifs
   exacts [O.one_mem, O.zero_mem]
 
-theorem bound_log_derivative_det_mul_uniformizer [Fintype ρ] [DecidableEq ρ] (f : hFLe3 u E) (o : RelativeDerivation k O) (p : Uniform2 O π) (M : Matrix (ρ ⊕ σ) (ρ ⊕ σ) K) {z : ρ ⊕ σ → K} (z0 : ∀ b, z b ≠ 0)
+theorem bound_log_derivative_det_mul_uniformizer [Fintype ρ] [DecidableEq ρ] (f : TranscendenceBasisWithDualDerivations u E) (o : RelativeDerivation k O) (p : Uniform2 O π) (M : Matrix (ρ ⊕ σ) (ρ ⊕ σ) K) {z : ρ ⊕ σ → K} (z0 : ∀ b, z b ≠ 0)
     (a : ∀ r b, M (.inl r) b ∈ O) (e : ∀ j b, M (.inr j) b = E j (z b) / z b) : HasLogJacobianValuationBound E O 1 (M.det * π) 1 := by
   rcases dichotomy3 k K f.fg σ u E f O o with a | ⟨t, i, d, q⟩
   · exact a _
@@ -188,8 +188,8 @@ theorem bound_log_derivative_det_mul_uniformizer [Fintype ρ] [DecidableEq ρ] (
   exact mul_le_mul' le_rfl (q.2.2 π p.2.1)
 
 theorem exists_residue_jacobian_conductor_bound (log : JacobianOrPowerRatioBasis) (φ : O →+* S) (lo : IsLocalHom φ) (ε : {j // j ≠ i} ≃ τ) {w : τ → S} {Δ : τ → Derivation k S S}
-    (cs : ∀ c : k, ∃ h, φ ⟨algebraMap k K c, h⟩ = algebraMap k S c) (f : hFLe3 u E) (d : IsValuationAdaptedBasis k O u i) (p : Uniform2 O (u i))
-    (hPhiEq24 : ∀ j, ∃ h, φ ⟨u j.1, h⟩ = w (ε j)) (f' : hFLe3 w Δ) (hh : ∀ b, h b ∈ O) (h0 : ∀ b, h b ≠ 0) :
+    (cs : ∀ c : k, ∃ h, φ ⟨algebraMap k K c, h⟩ = algebraMap k S c) (f : TranscendenceBasisWithDualDerivations u E) (d : IsValuationAdaptedBasis k O u i) (p : Uniform2 O (u i))
+    (hPhiEq24 : ∀ j, ∃ h, φ ⟨u j.1, h⟩ = w (ε j)) (f' : TranscendenceBasisWithDualDerivations w Δ) (hh : ∀ b, h b ∈ O) (h0 : ∀ b, h b ≠ 0) :
     ∃ r : O, (r : K) = u i * (map_log_jacobian_det E h / ∏ b, h b) ∧ ∀ P π, RelativeDerivation k P → Uniform2 P π → HasLogJacobianValuationBound Δ P 1 (φ r * π) 1 := by
   choose a e e1 e2 using fun b => exists_uniformizer_pow_mul_unit (dvr_of_transcendence_center k K f.fg σ O u i d).1.1 p (hh b) (h0 b)
   have e0 : ∀ b, e b ≠ 0 := fun b z => by simpa [z] using e1 b

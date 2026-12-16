@@ -1303,7 +1303,7 @@ theorem valuation_aeval_eq_one_of_unit_constant_coeff2 {p : ℕ} [Fact p.Prime] 
 theorem derivation_chart_regular {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAlgCl p) F]
     {D : Derivation (PadicAlgCl p) F F} {l : PadicAlgCl p → PadicAlgCl p} {z η : F}
     {H : AdmissibleTransformation l D z (0 : PadicAlgCl p)} (hH : H.toHypotheses2.IsAdapted3 η) {w : Valuation F Γ}
-    (hw : H.Germ true w) (g : F) (hg : g ∈ compare_of_coordinate_dependence z (0 : PadicAlgCl p) η) : mapValuation w g ≤ 1 := by
+    (hw : H.Germ true w) (g : F) (hg : g ∈ localIntegralFractions z (0 : PadicAlgCl p) η) : mapValuation w g ≤ 1 := by
   obtain ⟨A, B, hA, hB, hB0, rfl⟩ := hg
   by_cases hg0 : MvPolynomial.aeval ![z, algebraMap (PadicAlgCl p) F 0 / z, η] A /
       MvPolynomial.aeval ![z, algebraMap (PadicAlgCl p) F 0 / z, η] B = 0
@@ -1360,7 +1360,7 @@ theorem chart_regularity_assembly (p : ℕ) [Fact p.Prime] (F : Type) [Field F] 
         secondaryOrder (w (algebraMap (PadicAlgCl p) F t)) = 0) ∧
       (∀ P : (PadicAlgCl p)[X], mapValuation w (aeval z P) =
         P.support.sup fun n => mapValuation w (algebraMap (PadicAlgCl p) F (P.coeff n))) ∧
-      ∀ g ∈ compare_of_coordinate_dependence z (0 : PadicAlgCl p) η, mapValuation w g ≤ 1 := by
+      ∀ g ∈ localIntegralFractions z (0 : PadicAlgCl p) η, mapValuation w g ≤ 1 := by
   exact ⟨fun t => admissible_order_formula hw t, fun P => admissible_limit_order hw hE.free P,
     fun g hg => derivation_chart_regular hH hw g hg⟩
 

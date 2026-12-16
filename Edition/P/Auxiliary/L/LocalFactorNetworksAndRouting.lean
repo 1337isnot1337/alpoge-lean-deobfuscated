@@ -87,7 +87,7 @@ lemma HasLocalFactorNetwork.mul (h : HasLocalFactorNetwork N en n g) (h' : HasLo
     (g := fun b => cond b g g') fun b => ?_).mono (by simp)
     fun p => by simp).congr fun x => by simp
   cases b; exacts [h', h]
-lemma HasLocalFactorNetwork.compare_of_coordinate_dependence (v : V) {f : (Λ → 𝓦.W) → LaurentPoly} (h : 𝓦.FieldInequalityAt _ f) : HasLocalFactorNetwork 1 en n fun x => f (x v) := by
+lemma HasLocalFactorNetwork.of_vertex (v : V) {f : (Λ → 𝓦.W) → LaurentPoly} (h : 𝓦.FieldInequalityAt _ f) : HasLocalFactorNetwork 1 en n fun x => f (x v) := by
   exact ⟨Empty, Unit, inferInstance, inferInstance, nofun, fun _ => v, fun _ a => f (a ∘ .inl),
     by simp, fun p => by simp [countSatisfying], fun _ => LocalFunctionFamily.comp h _, fun _ _ _ _ _ => rfl, fun x => by simp⟩
 lemma HasLocalFactorNetwork.sum_vertex_variables [Fintype Λ'] {g : (V → Λ ⊕ Λ' → 𝓦.W) → LaurentPoly} (h : HasLocalFactorNetwork N en n g) (hm : Λ' → V) :

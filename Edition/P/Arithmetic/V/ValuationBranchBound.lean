@@ -1,7 +1,7 @@
 /- Reading edition
-Proves additivity and power rules for a logarithmic valuation on a value group with zero,
-its antitonicity on units, and uses them to establish a branch valuation bound for octic
-solutions.
+Proves that the secondary order reverses inequalities between nonzero
+values with primary component zero. Together with the product and
+power rules, this yields the valuation bound at a branch of the octic.
 -/
 
 import P.Arithmetic.E.ExceptionalQuadrupleFiniteness

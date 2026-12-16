@@ -13,14 +13,14 @@ noncomputable section
 namespace ArithmeticCore.UniformSelection.PolyNorms.QuantitativeMatrixDescent
 open MvPolynomial
 
-def shearMatrix {s : ℕ} (e : Fin s → ℕ) (P : IntegerPolynomialRing (s + 1)) : Polynomial (IntegerPolynomialRing s) :=
+def shearPoly {s : ℕ} (e : Fin s → ℕ) (P : IntegerPolynomialRing (s + 1)) : Polynomial (IntegerPolynomialRing s) :=
   finSuccEquiv ℤ s (aeval (Fin.cases (X 0) fun i => X i.succ + C (e i : ℤ) * X 0 : Fin (s + 1) → IntegerPolynomialRing (s + 1)) P)
 
 def shearPolynomial2 {s : ℕ} (e : Fin s → ℕ) : IntegerPolynomialRing (s + 1) →+* Polynomial (IntegerPolynomialRing s) :=
   (finSuccEquiv ℤ s).toRingEquiv.toRingHom.comp
     (aeval (Fin.cases (X 0) fun i => X i.succ + C (e i : ℤ) * X 0 : Fin (s + 1) → IntegerPolynomialRing (s + 1))).toRingHom
 
-theorem shear_hom_apply {s : ℕ} (e : Fin s → ℕ) (P : IntegerPolynomialRing (s + 1)) : shearPolynomial2 e P = shearMatrix e P := rfl
+theorem shear_hom_apply {s : ℕ} (e : Fin s → ℕ) (P : IntegerPolynomialRing (s + 1)) : shearPolynomial2 e P = shearPoly e P := rfl
 
 theorem fin_succ_equiv_int_constant {s : ℕ} (c : ℤ) : finSuccEquiv ℤ s (C c) = Polynomial.C (C c) := by
   have h := (finSuccEquiv ℤ s).commutes c
@@ -28,36 +28,36 @@ theorem fin_succ_equiv_int_constant {s : ℕ} (c : ℤ) : finSuccEquiv ℤ s (C 
   exact h.trans (congrArg (fun f : ℤ →+* Polynomial (IntegerPolynomialRing s) => f c)
     (RingHom.ext_int _ (Polynomial.C.comp (C : ℤ →+* IntegerPolynomialRing s))))
 
-theorem shear_C {s : ℕ} (e : Fin s → ℕ) (c : ℤ) : shearMatrix e (C c) = Polynomial.C (C c) := by
-  rw [shearMatrix, aeval_C, MvPolynomial.algebraMap_eq, fin_succ_equiv_int_constant]
+theorem shear_C {s : ℕ} (e : Fin s → ℕ) (c : ℤ) : shearPoly e (C c) = Polynomial.C (C c) := by
+  rw [shearPoly, aeval_C, MvPolynomial.algebraMap_eq, fin_succ_equiv_int_constant]
 
-theorem shear_X_zero {s : ℕ} (e : Fin s → ℕ) : shearMatrix e (X 0) = Polynomial.X := by
-  rw [shearMatrix, aeval_X]
+theorem shear_X_zero {s : ℕ} (e : Fin s → ℕ) : shearPoly e (X 0) = Polynomial.X := by
+  rw [shearPoly, aeval_X]
   simp only [Fin.cases_zero, finSuccEquiv_X_zero]
 
 theorem shear_X_succ {s : ℕ} (e : Fin s → ℕ) (i : Fin s) :
-    shearMatrix e (X i.succ) = Polynomial.C (X i) + Polynomial.C (C (e i : ℤ)) * Polynomial.X := by
-  rw [shearMatrix, aeval_X]
+    shearPoly e (X i.succ) = Polynomial.C (X i) + Polynomial.C (C (e i : ℤ)) * Polynomial.X := by
+  rw [shearPoly, aeval_X]
   simp only [Fin.cases_succ]
   rw [map_add, map_mul, finSuccEquiv_X_succ, finSuccEquiv_X_zero, fin_succ_equiv_int_constant]
 
-theorem nat_degree_shear_X_le_one {s : ℕ} (e : Fin s → ℕ) (j : Fin (s + 1)) : (shearMatrix e (X j)).natDegree ≤ 1 := by
+theorem nat_degree_shear_X_le_one {s : ℕ} (e : Fin s → ℕ) (j : Fin (s + 1)) : (shearPoly e (X j)).natDegree ≤ 1 := by
   refine Fin.cases ?_ (fun i => ?_) j
   · rw [shear_X_zero]
     exact Polynomial.natDegree_X_le
   · rw [shear_X_succ, add_comm]
     exact Polynomial.natDegree_linear_le
 
-theorem coeff_one_shear_X_zero {s : ℕ} (e : Fin s → ℕ) : (shearMatrix e (X 0)).coeff 1 = 1 := by
+theorem coeff_one_shear_X_zero {s : ℕ} (e : Fin s → ℕ) : (shearPoly e (X 0)).coeff 1 = 1 := by
   rw [shear_X_zero, Polynomial.coeff_X_one]
 
 theorem coeff_one_shear_X_succ {s : ℕ} (e : Fin s → ℕ) (i : Fin s) :
-    (shearMatrix e (X i.succ)).coeff 1 = C (e i : ℤ) := by
+    (shearPoly e (X i.succ)).coeff 1 = C (e i : ℤ) := by
   rw [shear_X_succ, Polynomial.coeff_add, Polynomial.coeff_C, Polynomial.coeff_C_mul_X]
   simp
 
 theorem shear_eq_sum_support2 {s : ℕ} (e : Fin s → ℕ) (H : IntegerPolynomialRing (s + 1)) :
-    shearMatrix e H = ∑ a ∈ H.support, Polynomial.C (C (H.coeff a)) * ∏ j, shearMatrix e (X j) ^ a j := by
+    shearPoly e H = ∑ a ∈ H.support, Polynomial.C (C (H.coeff a)) * ∏ j, shearPoly e (X j) ^ a j := by
   rw [← shear_hom_apply]
   conv_lhs => rw [H.as_sum]
   rw [map_sum]
@@ -82,7 +82,7 @@ theorem prod_linear_powers_degree_and_coeff {R ι : Type} [CommRing R] (S : Fins
     simpa using Polynomial.coeff_pow_of_natDegree_le (m := a j) (hg j)
 
 theorem prod_shear_linear_coeff_pow {s : ℕ} (e : Fin s → ℕ) (a : Fin (s + 1) →₀ ℕ) :
-    ∏ j, (shearMatrix e (X j)).coeff 1 ^ a j = C (∏ i, (e i : ℤ) ^ a i.succ) := by
+    ∏ j, (shearPoly e (X j)).coeff 1 ^ a j = C (∏ i, (e i : ℤ) ^ a i.succ) := by
   rw [Fin.prod_univ_succ, coeff_one_shear_X_zero, one_pow, one_mul, map_prod]
   exact Finset.prod_congr rfl fun i _ => by rw [coeff_one_shear_X_succ, map_pow]
 
@@ -100,12 +100,12 @@ theorem eval_tail_monomial {s : ℕ} (e : Fin s → ℕ) (a : Fin (s + 1) →₀
   simp only [Finsupp.tail_apply]
 
 theorem shear_degree_and_top_coeff {s : ℕ} (e : Fin s → ℕ) (H : IntegerPolynomialRing (s + 1)) :
-    (shearMatrix e H).natDegree ≤ H.totalDegree ∧
-      (shearMatrix e H).coeff H.totalDegree = C (eval (fun i => (e i : ℤ)) (dehomogenizedTopPart H)) := by
+    (shearPoly e H).natDegree ≤ H.totalDegree ∧
+      (shearPoly e H).coeff H.totalDegree = C (eval (fun i => (e i : ℤ)) (dehomogenizedTopPart H)) := by
   classical
-  have key : ∀ a : Fin (s + 1) →₀ ℕ, (∏ j, shearMatrix e (X j) ^ a j).natDegree ≤ ∑ j, a j ∧
-      (∏ j, shearMatrix e (X j) ^ a j).coeff (∑ j, a j) = C (∏ i, (e i : ℤ) ^ a i.succ) := fun a => by
-    obtain ⟨h1, h2⟩ := prod_linear_powers_degree_and_coeff Finset.univ (fun j => shearMatrix e (X j)) a
+  have key : ∀ a : Fin (s + 1) →₀ ℕ, (∏ j, shearPoly e (X j) ^ a j).natDegree ≤ ∑ j, a j ∧
+      (∏ j, shearPoly e (X j) ^ a j).coeff (∑ j, a j) = C (∏ i, (e i : ℤ) ^ a i.succ) := fun a => by
+    obtain ⟨h1, h2⟩ := prod_linear_powers_degree_and_coeff Finset.univ (fun j => shearPoly e (X j)) a
       (nat_degree_shear_X_le_one e)
     exact ⟨h1, h2.trans (prod_shear_linear_coeff_pow e a)⟩
   have hsum : ∀ a : Fin (s + 1) →₀ ℕ, (a.sum fun _ k => k) = ∑ j, a j := fun a =>
@@ -121,7 +121,7 @@ theorem shear_degree_and_top_coeff {s : ℕ} (e : Fin s → ℕ) (H : IntegerPol
   rw [Polynomial.coeff_C_mul]
   split_ifs with h
   · rw [← h, hsum a, (key a).2, eval_tail_monomial, map_mul]
-  · have hlt : (∏ j, shearMatrix e (X j) ^ a j).natDegree < H.totalDegree :=
+  · have hlt : (∏ j, shearPoly e (X j) ^ a j).natDegree < H.totalDegree :=
       (key a).1.trans_lt (lt_of_le_of_ne (hle a ha) (by rwa [hsum a] at h))
     rw [Polynomial.coeff_eq_zero_of_natDegree_lt hlt, mul_zero]
 
@@ -161,7 +161,7 @@ theorem top_part_ne_zero {s : ℕ} (H : IntegerPolynomialRing (s + 1)) (hH : H �
   simp
 
 theorem exists_bounded_shear_constant_lead {s : ℕ} (H : IntegerPolynomialRing (s + 1)) (hH : H ≠ 0) :
-    ∃ (e : Fin s → ℕ) (h₀ : ℤ), (∀ i, e i ≤ H.totalDegree) ∧ h₀ ≠ 0 ∧ (shearMatrix e H).leadingCoeff = C h₀ := by
+    ∃ (e : Fin s → ℕ) (h₀ : ℤ), (∀ i, e i ≤ H.totalDegree) ∧ h₀ ≠ 0 ∧ (shearPoly e H).leadingCoeff = C h₀ := by
   classical
   have hE := top_part_ne_zero H hH
   have hIndexWeightEq : ∀ i, (dehomogenizedTopPart H).degreeOf i ≤ H.totalDegree := fun i =>
@@ -182,15 +182,15 @@ theorem exists_bounded_shear_constant_lead {s : ℕ} (H : IntegerPolynomialRing 
   refine ⟨k, eval (fun i => (k i : ℤ)) (dehomogenizedTopPart H),
     fun i => Nat.lt_succ_iff.1 (Finset.mem_range.1 (hk i)), hNonzero, ?_⟩
   obtain ⟨h1, h2⟩ := shear_degree_and_top_coeff k H
-  have hc : (shearMatrix k H).coeff H.totalDegree ≠ 0 := by
+  have hc : (shearPoly k H).coeff H.totalDegree ≠ 0 := by
     rw [h2]
     intro h
     exact hNonzero (MvPolynomial.C_injective (Fin s) ℤ (by rw [h, map_zero]))
-  have hnd : (shearMatrix k H).natDegree = H.totalDegree := le_antisymm h1 (Polynomial.le_natDegree_of_ne_zero hc)
+  have hnd : (shearPoly k H).natDegree = H.totalDegree := le_antisymm h1 (Polynomial.le_natDegree_of_ne_zero hc)
   rw [Polynomial.leadingCoeff, hnd, h2]
 
 theorem eval_shear_sub_mul {s : ℕ} (e : Fin s → ℕ) (P : IntegerPolynomialRing (s + 1)) (t : Fin (s + 1) → ℚ) :
-    (shearMatrix e P).eval₂ (aeval fun i => t i.succ - e i * t 0).toRingHom (t 0) = aeval t P := by
+    (shearPoly e P).eval₂ (aeval fun i => t i.succ - e i * t 0).toRingHom (t 0) = aeval t P := by
   have h : (Polynomial.eval₂RingHom (aeval fun i => t i.succ - e i * t 0).toRingHom (t 0)).comp (shearPolynomial2 e) =
       (aeval t).toRingHom := by
     refine MvPolynomial.ringHom_ext (fun c => ?_) fun j => ?_
@@ -263,10 +263,10 @@ theorem small_shear_subst {X b s : ℕ} (e : Fin s → ℕ) (hX : 2 ≤ X) (he :
 
 theorem small_shear_and_degree_le (hSC : SmallPolynomialProperties) {X b s : ℕ} (e : Fin s → ℕ) (P : IntegerPolynomialRing (s + 1)) (hX : 2 ≤ X)
     (he : ∀ i, e i ≤ b) (hP : Small2 X b P) :
-    SmallUnivariate X (b + b * (b + 1)) (shearMatrix e P) ∧ (shearMatrix e P).natDegree ≤ b := by
+    SmallUnivariate X (b + b * (b + 1)) (shearPoly e P) ∧ (shearPoly e P).natDegree ≤ b := by
   have hsub := (hSC (Fin (s + 1)) X b (b + 1) P P hX).2.2.2.2.2 (Fin (s + 1)) _ hP (small_shear_subst e hX he)
-  have hIndexWeightEq : (shearMatrix e P).natDegree ≤ b := by
-    rw [shearMatrix, natDegree_finSuccEquiv]
+  have hIndexWeightEq : (shearPoly e P).natDegree ≤ b := by
+    rw [shearPoly, natDegree_finSuccEquiv]
     exact (degreeOf_le_totalDegree _ 0).trans
       ((total_degree_aeval_linear_le _ (total_degree_shear_subst_le_one e) P).trans hP.1)
   exact ⟨⟨hIndexWeightEq.trans (Nat.le_add_right _ _), fun k => small_fin_succ_equiv_coeff hsub k⟩, hIndexWeightEq⟩

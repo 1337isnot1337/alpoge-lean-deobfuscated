@@ -66,7 +66,7 @@ def optionSumNeNoneEquiv (β σ : Type) : {j : Option β ⊕ σ // j ≠ .inl no
 
 def ResidueJacobianLifting : Prop := ∀ (L S σ σ' : Type) [Field L] [Field S] [Algebra Qbar L] [Algebra Qbar S] [Fintype σ] [DecidableEq σ] [Fintype σ'] [DecidableEq σ']
   (O : ValuationSubring L) (φ : O →+* S) (i : σ) (ε : {j // j ≠ i} ≃ σ') (u : σ → L) E (w : σ' → S) Δ, Function.Surjective φ → IsLocalHom φ →
-  (∀ c : Qbar, LevelFunction φ (algebraMap Qbar L c) (algebraMap Qbar S c)) → hFLe3 (k := Qbar) u E → IsValuationAdaptedBasis Qbar O u i → Uniform2 O (u i) → (∀ j, LevelFunction φ (u j.1) (w (ε j))) → hFLe3 (k := Qbar) w Δ →
+  (∀ c : Qbar, LevelFunction φ (algebraMap Qbar L c) (algebraMap Qbar S c)) → TranscendenceBasisWithDualDerivations (k := Qbar) u E → IsValuationAdaptedBasis Qbar O u i → Uniform2 O (u i) → (∀ j, LevelFunction φ (u j.1) (w (ε j))) → TranscendenceBasisWithDualDerivations (k := Qbar) w Δ →
   ∀ (v : σ' → S) (P : MvPolynomial σ' Qbar) A n r g η, map_log_jacobian_det Δ v ≠ 0 → 0 < n → r % n = 1 % n → ∀ γ ∈ P.support, LevelFunction φ g ((A * ∏ i, v i) ^ n) →
     LevelFunction φ (u i * η) ((A * ∏ i, v i) ^ r * MvPolynomial.aeval v P / (∏ i, v i ^ (γ i + 1)) * map_log_jacobian_det Δ v) → ∃ m, LevelFunction φ (u i * m) (A * map_log_jacobian_det Δ v) ∧
     ∀ U, RelativeDerivation Qbar U → ∀ a, ∀ β ≠ (0 : L), HasLogJacobianValuationBound E U (n * a) g (U.valuation β ^ n) → HasLogJacobianValuationBound E U (r * a + 1) η (U.valuation β ^ r) → HasLogJacobianValuationBound E U (a + 1) m (U.valuation β)

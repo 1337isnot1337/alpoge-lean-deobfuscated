@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2
 open Matrix Complex MvPolynomial
-open Siegel2 (Orthogonal2 EventuallyOnPositiveMultiples HasTranscendenceDegreeAtMost partitionEntropy ex)
+open Siegel2 (NonzeroScalarProportional EventuallyOnPositiveMultiples HasTranscendenceDegreeAtMost partitionEntropy ex)
 namespace AdjointCharts
 open PureShimura2.negStep Filter Topology
 variable {D : Datum2} {x y : Vec2 D.n ℝ} {ξ v : Vec2 D.n ℂ} {a : ℂ}

@@ -85,7 +85,7 @@ theorem gen (K : Subfield ℂ) [Countable K] :
 
 theorem exists_proportional_of_vanishing (K : Subfield ℂ) [Countable K] (r1 : ∀ x ∈ scheme_bound_of_auxiliary_inputs 𝔥 T, growthRate K (co M x) ≤ hFinMod 𝔥 T) (x : PreservesUpper g r M → ℂ) (o : IsAdapted 𝒯 x)
     (hx : ∀ n (P : MvPolynomial (PreservesUpper g r M) ℂ), P.IsHomogeneous n → (∀ y ∈ scheme_bound_of_auxiliary_inputs 𝔥 T, eval (co M y) P = 0) → eval x P = 0) :
-    ∃ y ∈ scheme_bound_of_auxiliary_inputs 𝔥 T, Orthogonal2 (co M y) x := by
+    ∃ y ∈ scheme_bound_of_auxiliary_inputs 𝔥 T, NonzeroScalarProportional (co M y) x := by
   classical
   obtain ⟨⟨U, hU, xU⟩, hO⟩ := o
   obtain ⟨x₀, m₀, -, sub⟩ := gen G l k b1 b a K

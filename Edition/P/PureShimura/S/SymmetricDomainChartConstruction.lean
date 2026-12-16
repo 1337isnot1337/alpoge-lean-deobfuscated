@@ -40,7 +40,7 @@ theorem form_nonneg (x : D.X) (v : Vec2 D.n ℝ) : 0 ≤ hPolar D x v := by
   by_cases h : v = 0
   · simp [h, hPolar]
   · exact (form_pos_of_ne_zero x h).le
-theorem admissible_of_choice (y a b : Vec2 D.n ℝ) : hPolar D y (a + b) + hPolar D y (a - b) = 2 * hPolar D y a + 2 * hPolar D y b := by
+theorem hPolar_parallelogram_law (y a b : Vec2 D.n ℝ) : hPolar D y (a + b) + hPolar D y (a - b) = 2 * hPolar D y a + 2 * hPolar D y b := by
   simp only [hPolar, mulVec_add, mulVec_sub, add_dotProduct, sub_dotProduct, dotProduct_add, dotProduct_sub]
   ring
 theorem valid_of_unit {g : SquareMatrix D.n ℝ} (h : hasFamilySizeWithAdvice D g) : isLieEmbeddingWithBasepoint D D g :=
@@ -135,7 +135,7 @@ theorem toFamily2 (tr : HasPairedFlagTransfer) (hkLe3 : ModelDimensionFormula) (
   · exact congrArg _ ((congrArg _ (mulVec_sub _ _ _).symm).trans ((tr D D _ (valid_of_unit (hZero5 g))).2.1 _ _))
   · have a : √(derivation_div_self_sub D x z) ^ 2 = hPolar D x (z - x) := Real.sq_sqrt (form_nonneg x _)
     have b : √(derivation_div_self_sub D z w) ^ 2 = hPolar D z (w - z) := Real.sq_sqrt (form_nonneg z _)
-    have p := admissible_of_choice x.1 (w - z) (z - x)
+    have p := hPolar_parallelogram_law x.1 (w - z) (z - x)
     rw [sub_add_sub_cancel] at p
     have u := cmp x z (hSymm x z ▸ l) (w - z)
     have v : (1 : ℝ) ≤ 2 ^ c := one_le_pow₀ one_le_two
@@ -165,7 +165,7 @@ theorem toFamily2 (tr : HasPairedFlagTransfer) (hkLe3 : ModelDimensionFormula) (
         have := (tr D D _ (valid_of_unit (h.1 i).1)).2.1 D.y₀ v
         rwa [(h.1 i).2.2.1] at this
       have e1 : t 0 *ᵥ v + t 1 *ᵥ v = (-2 : ℝ) • v := by linear_combination (norm := module) e
-      have p := admissible_of_choice D.y₀ (t 0 *ᵥ v) (t 1 *ᵥ v)
+      have p := hPolar_parallelogram_law D.y₀ (t 0 *ᵥ v) (t 1 *ᵥ v)
       have e2 : hPolar D D.y₀ ((-2 : ℝ) • v) = 4 * hPolar D D.y₀ v := by
         simp only [hPolar, mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul]; ring
       rw [e1, e2, n, n] at p

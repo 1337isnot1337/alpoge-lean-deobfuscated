@@ -147,8 +147,8 @@ theorem reduction_of_ext : RepresentativeFromExt := by
 theorem eq_of_complex_structure_eq (hPullData : ComplexStructureEquivariance) {T T' : CoordinateFamily (g + r)} (h : T ∈ siegelBlockMatrices g r) (h' : T' ∈ siegelBlockMatrices g r) (e : inducedMap T = inducedMap T') : T = T' := by
   have om : ∀ T T' : CoordinateFamily (g + r), periodGraphQuotient T * periodGraphInclusion T' = T' - T := fun T T' => by
     rw [periodGraphQuotient, periodGraphInclusion, fromCols_mul_fromRows, Matrix.one_mul, Matrix.mul_one, sub_eq_add_neg]
-  have e1 : periodGraphQuotient T * left_supplement_of_base T * (fromBlocks (I • 1) 0 0 (-I • 1) : MatrixFamily (g + r) ℂ) = -I • (periodGraphQuotient T * left_supplement_of_base T) := by
-    rw [left_supplement_of_base, mul_fromCols, om, sub_self, fromCols_mul_fromBlocks]
+  have e1 : periodGraphQuotient T * periodBasisMatrix T * (fromBlocks (I • 1) 0 0 (-I • 1) : MatrixFamily (g + r) ℂ) = -I • (periodGraphQuotient T * periodBasisMatrix T) := by
+    rw [periodBasisMatrix, mul_fromCols, om, sub_self, fromCols_mul_fromBlocks]
     ext i (j | j) <;> simp
   have e2 : periodGraphQuotient T * inducedMap T = -I • periodGraphQuotient T := by
     rw [inducedMap, ← Matrix.mul_assoc, ← Matrix.mul_assoc, e1, Matrix.smul_mul, mul_nonsing_inv_cancel_right _ _ (hPullData g r _ h).1.isUnit]

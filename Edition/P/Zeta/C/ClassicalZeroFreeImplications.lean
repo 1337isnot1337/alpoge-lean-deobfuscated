@@ -14,7 +14,7 @@ theorem internal_erh_of_zero_free (hERHInput : ZeroEstimates.dedekindZeroFreeRig
   internal_erh_of_inputs Deduction2.Compatibility.base_analytic_result hERHInput
 
 theorem extended_riemann_of_zero_free (hERHInput : ZeroEstimates.dedekindZeroFreeRightOfHalf) : artinRiemannFactoredStatement :=
-  extended_riemann_of_inputs bundled_inputs_hold Deduction2.Compatibility.character_result Deduction2.Compatibility.base_analytic_result Deduction2.Compatibility.exists_character_of_extension hERHInput
+  artin_factorization_of_inputs bundled_inputs_hold Deduction2.Compatibility.character_result Deduction2.Compatibility.base_analytic_result Deduction2.Compatibility.exists_character_of_extension hERHInput
 
 theorem artin_meromorphy_of_zero_free_and_correlation_bounds (hERHInput : ZeroEstimates.dedekindZeroFreeRightOfHalf)
     (hQ : ∀ (L : Type) [Field L] [NumberField L] [IsGalois ℚ L],

@@ -455,7 +455,7 @@ theorem auxiliary_bounds_of_finiteness (hF : triangularDivision) : GramDetermina
       Finset.sum_eq_zero fun j _ => by rw [hKey20 x hx j, mul_zero]
     rw [hSumZero, add_zero] at hs
     rw [← hs]
-    simp only [constrainedValue, Orthogonal2.arg]
+    simp only [constrainedValue, PointFamilyParameters.arg]
     push_cast
     ring
   obtain ⟨unitCoeffs, hParamPointEq⟩ : ∃ unitCoeffs : (Fin (N - s) → Fin n') → ℂ,
@@ -487,7 +487,7 @@ theorem auxiliary_bounds_of_finiteness (hF : triangularDivision) : GramDetermina
       refine Finset.sum_congr rfl fun α _ => ?_
       rw [hch, hParamPointEq]
       beta_reduce
-      split_ifs <;> simp [reducedCoords, Orthogonal2.arg]
+      split_ifs <;> simp [reducedCoords, PointFamilyParameters.arg]
     rw [hsum, hPhiValueEq]
     beta_reduce
     refine hT'.trans ?_

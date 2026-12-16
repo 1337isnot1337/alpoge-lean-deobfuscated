@@ -32,7 +32,7 @@ namespace ArithmeticCore.PlaneOctic2
 theorem core_birational_derived : PlaneOcticParametrization ∧ SubfieldDescentOffFiniteLocus ∧ OcticIrreducibleAndPermutesDistinct :=
   ⟨core_property_holds, birational_witness, plane_octic_irreducible core_property_holds hyperelliptic_function_field_exists⟩
 
-theorem pivot_condition_holds : FullTupleHeightBound := pivot_of_dichotomy pairing_radical_bound trivial_from_quadric
+theorem pivot_condition_holds : FullTupleHeightBound := pivot_of_dichotomy pairing_radical_bound permuted_octic_of_eighth_power_witness
 
 theorem tuple_infinite_iff_affine_cubic_infinite : FullTupleInfinitudeEquivalence := curve_correspondence pivot_condition_holds (algebraic_closure_transfer core_property_holds birational_witness)
 
@@ -41,7 +41,7 @@ theorem eighth_power_projective_finiteness : EighthPowerSumFiniteness := dyadic_
 theorem offLinesProof : sourceOffLines := off_lines_bound_of_four_nonzero_terms four_nonzero_terms_height_bound
 
 theorem assembled_and_closing_hold : LowGenusFermatClassification ∧ CountingAndHeightBounds :=
-  ⟨cone_classification (genus_le_one_case low curve_regime_input hyperelliptic_function_field_exists (branch_valuation_bound FourPointHypotheses.function_field_main_theorem trivial_from_quadric))
+  ⟨cone_classification (genus_le_one_case low curve_regime_input hyperelliptic_function_field_exists (branch_valuation_bound FourPointHypotheses.function_field_main_theorem permuted_octic_of_eighth_power_witness))
     (transcendental_case_input core_property_holds birational_witness (twisted_differential_regular transcendental_parameter_input)) (fermat_factor_relation core_property_holds)
     quadric_normalization line_case_transcendental quadric_cone_closed (special_family_parametrised curve_regime_input hyperelliptic_function_field_exists), closing_condition_holds⟩
 

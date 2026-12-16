@@ -13,14 +13,14 @@ open Matrix Complex Filter Topology ProjectionAlgebra KillingDualReconstruction
 open PureShimura2.EntrywiseAnalyticAt.P (relMatrix finite_coord_valuations_below_one arithmeticAction_mul_apply arithmeticAction_one_apply arithmeticAction_mem_of_terms integral_automorph_props)
 open FunctionalTranscendence.HasBoundedAnnihilatingPolynomial (isAut_of_mem_congruence)
 open EntrywiseAnalyticAt (domainActionMatrix)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open ModularDescentOfCorrespondences (jetCorrespondence_congr jetCorrespondence_smul proportional_theta_at_correspondence slash_eq_of_congruence)
 namespace ChartAssembly.Assembly8
 variable {D : Datum2} {K : LocalAlgebraicChart D} {Y : PureShimuraBounds2.hBetaLe5.depth4 D} {N w : ℕ} {x y : Vec2 D.n ℝ} {c d : HasBoundedDuplicationModel D} {f g : ComplexFunction2 D} {ζ : ℂ} {e : SquareMatrix D.n ℝ}
   {u v : ℕ → SquareMatrix D.n ℤ} (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hcLe2 : torsionLevelFromThreeBounds) (hBlockEnd : ConjugationDataLaws) (it : ChartAnalyticityLaws) (haStep : EntrywiseAnalyticAt.automorphicFormsClosure) (c2 : F.hTwoLeC) (un : PolyGrowthCongruentIsUnipotent) (finiteIndex : HasLocalProductExpansion.ComponentBoundsTransfer)
 theorem first_index_card_le_two_pow_T (Y : PureShimuraBounds2.hBetaLe5.depth4 D) : ExpansionTermIndex 3 (Y.w 3) (Y.η 3) := (Y.bs 3 three_pos dvd_rfl).2
-theorem proportional_symm9 {κ : Type} {a b : κ → ℂ} : Orthogonal2 a b → Orthogonal2 b a := fun ⟨s, h, e⟩ => ⟨s⁻¹, inv_ne_zero h, by rw [e, inv_smul_smul₀ h]⟩
-theorem proportional_trans8 {κ : Type} {a b c : κ → ℂ} : Orthogonal2 a b → Orthogonal2 b c → Orthogonal2 a c := fun ⟨s, h, e⟩ ⟨t, h', e'⟩ =>
+theorem proportional_symm9 {κ : Type} {a b : κ → ℂ} : NonzeroScalarProportional a b → NonzeroScalarProportional b a := fun ⟨s, h, e⟩ => ⟨s⁻¹, inv_ne_zero h, by rw [e, inv_smul_smul₀ h]⟩
+theorem proportional_trans8 {κ : Type} {a b c : κ → ℂ} : NonzeroScalarProportional a b → NonzeroScalarProportional b c → NonzeroScalarProportional a c := fun ⟨s, h, e⟩ ⟨t, h', e'⟩ =>
   ⟨t * s, mul_ne_zero h' h, by rw [e', e, mul_smul]⟩
 include hBlockEnd
 include it in
@@ -39,7 +39,7 @@ theorem move (ignoreExtra : ContinuationAlongContractible) (hDistLe6 : TraceBall
   refine ⟨d, by rw [d1, a1, b1]; rfl, d2.trans a2, fun l => (d3 _ _ _).1 (a3 l), fun l => jetCorrespondence_congr hBlockEnd ((d3 _ _ _).1 (hMulLeftLe l))
     ((it D _).2.2 _ _ ModularDescentOfCorrespondences.nhdsWithin_self isPreconnected_connectedComponentIn (fun y m => ⟨(g2 y m).elim fun _ k => k.1.2.1 ▸ Transport4.holomorphic hBlockEnd (k.2 l),
       (it D _).1.1 (h l).2.1.1 y m⟩) _ b.ok.2.1 ((Transport4.huSpec3 hBlockEnd (g1 l)).1 ((i _ _ _).1 (h l).2.2.2))) fun _ _ => rfl⟩
-theorem exists_principal_of_proportional (a : K.IsComponentwiseRelated c (Y.w 3) (Y.η 3) (Y.η 3)) (hx : x ∈ D.X) (b : Orthogonal2 (Y.η 3 x) (c.σ ∘ Y.η 3 c.y)) : ∃ δ ∈ D.level2 3, c.y' = act2 δ x :=
+theorem exists_principal_of_proportional (a : K.IsComponentwiseRelated c (Y.w 3) (Y.η 3) (Y.η 3)) (hx : x ∈ D.X) (b : NonzeroScalarProportional (Y.η 3 x) (c.σ ∘ Y.η 3 c.y)) : ∃ δ ∈ D.level2 3, c.y' = act2 δ x :=
   (first_index_card_le_two_pow_T Y).1.elim fun _ k => (k.1.sep _ hx _ c.ok.2.1).1 (proportional_trans8 b (proportional_symm9 (proportional_theta_at_correspondence hBlockEnd a)))
 include cn c2
 include un in
@@ -63,7 +63,7 @@ theorem exists_mask_index_congr_one (el : SpecialPointStructure2) (shiftedCoordE
     (∀ i j, c.σ (e i j) = e i j) → ParameterFiberPair c.σ (K.IsComponentwiseRelated · (Y.w 3) (Y.η 3) (Y.η 3)) → PureShimuraBounds2.hBetaLe5.TaggedIndex K Y (N₀ * M) c → ∃ u, CombinedMaskIndex K Y ζ c u ∧ sameValueAt M (u M) 1 := by
   intro M c M0 hNilComm z s T G
   obtain ⟨ν, t, hν⟩ := hk D K _ _ _ (first_index_card_le_two_pow_T Y) e c he s G.1 T
-  have nu : ∀ N, 0 < N → 3 ∣ N → ∀ f f', TaggedMatrixRank D (Y.w N) f → D.hFLe3 N (Y.w N) f' → K.J c (Y.w N) f f' → ∀ γ ∈ D.level2 3, ∀ β,
+  have nu : ∀ N, 0 < N → 3 ∣ N → ∀ f f', TaggedMatrixRank D (Y.w N) f → D.IsAutomorphicForm N (Y.w N) f' → K.J c (Y.w N) f f' → ∀ γ ∈ D.level2 3, ∀ β,
       ν N (castMap2 γ) = castMap2 β → K.J c (Y.w N) (EntrywiseAnalyticAt.certificateBoxes D γ (Y.w N) f) (EntrywiseAnalyticAt.certificateBoxes D β (Y.w N) f') := fun N a b f f' => by
     obtain ⟨j, k⟩ := (Y.bs N a b).1
     rw [k]
@@ -90,7 +90,7 @@ theorem exists_mask_index_congr_one (el : SpecialPointStructure2) (shiftedCoordE
   have cg : ∀ γ ∈ D.level2 3, ∀ β, ν N (castMap2 γ) = castMap2 β → queryKey (ZMod N) (u N) * queryKey (ZMod N) γ.1 = queryKey (ZMod N) β.1 * queryKey (ZMod N) (u N) := fun γ m β i => by
     rw [← map_mul, ← map_mul]; exact sameValueAt_iff_reduce_eq.1 ((hUSpec N a).2.2 γ m β b i)
   have hAtZero3 := (Y.bs N a b).2.2.2.1
-  have : ∀ i, ∃ F, D.hFLe3 N (Y.w N) F ∧ K.J c (Y.w N) F (Y.η N · i) := fun i => by
+  have : ∀ i, ∃ F, D.IsAutomorphicForm N (Y.w N) F ∧ K.J c (Y.w N) F (Y.η N · i) := fun i => by
     obtain ⟨j, k⟩ := (Y.bs N a b).1
     have := (shiftedCoordEval D K _ _ _ (first_index_card_le_two_pow_T Y) e c he s G.1 T).1 j (Y.η N · i)
     rw [← k] at this
@@ -123,7 +123,7 @@ theorem exists_transfer_with_singleton_tags (overflow_le_bucket_capacity : F.Spe
   have tt : ∀ {σ N}, ParameterFiberPair σ (PureShimuraBounds2.hBetaLe5.TaggedIndex K Y N) → ParameterFiberPair σ (K.IsComponentwiseRelated · (Y.w 3) (Y.η 3) (Y.η 3)) := fun T y m =>
     ⟨(T y m).1.imp fun _ k => ⟨k.1, k.2.1, k.2.2.1⟩, (T y m).2.imp fun _ k => ⟨k.1, k.2.1, k.2.2.1⟩⟩
   have hExistsMask : ∀ M (σ : ℂ ≃+* ℂ), 0 < M → 3 ∣ M → σ (ζ M) = ζ M → ∀ y ∈ D.X, ∃ c u, c.σ = σ ∧ c.y = y ∧ CombinedMaskIndex K Y (ζ 3) c u ∧ sameValueAt M (u M) 1 ∧
-      Orthogonal2 (σ ∘ Y.η M y) (Y.η M c.y') := fun M σ a b s y m => by
+      NonzeroScalarProportional (σ ∘ Y.η M y) (Y.η M c.y') := fun M σ a b s y m => by
     have T := ((hZetaProps M a b).2 σ s).2.2
     obtain ⟨c, rfl, rfl, G⟩ := (T y m).1
     obtain ⟨u, u1, hLeMul3⟩ := X M c a b ((hZetaProps M a b).2 _ s).1 ((hZetaProps M a b).2 _ s).2.1 (tt T) G
@@ -156,7 +156,7 @@ theorem exists_transfer_with_singleton_tags (overflow_le_bucket_capacity : F.Spe
       exact sameValueAt_iff_reduce_eq.2 ((sameValueAt_iff_reduce_eq.1 (p.co N _ a' (dvd_mul_left _ _))).trans (dropUnit (dvd_mul_left _ _) (sameValueAt_iff_reduce_eq.1
         (hMaskCompare _ a' b p q A β (fun l => k (r l)) fun i => ⟨(t i).1, (t i).2, fun l => k ((t i).2.2 l)⟩))))
   have hMaskSame : ∀ {c d u v} M, 0 < M → 3 ∣ M → d.σ = c.σ → d.y = c.y → CombinedMaskIndex K Y (ζ 3) c u → CombinedMaskIndex K Y (ζ 3) d v → sameValueAt M (v M) (u M) →
-      Orthogonal2 (Y.η M c.y') (Y.η M d.y') := fun {c d u v} M a b s t p q k => by
+      NonzeroScalarProportional (Y.η M c.y') (Y.η M d.y') := fun {c d u v} M a b s t p q k => by
     obtain ⟨i, u', one_le_I_two, alpha_add_three_le_two_pow_I_two, one_le_second_constant, scaled_second_constant_le_aux, second_cubic_bound_le_block_size⟩ := p.inv2 cn hBlockEnd it haStep
     obtain ⟨j, hFirstCond, hSum8, hStep53, hFixed53⟩ := scaled_second_constant_le_aux.mul hBlockEnd q (t.trans one_le_second_constant.symm)
     obtain ⟨δ, d1, d2, d3⟩ := hMaskRefl (by rw [hFirstCond, one_le_I_two, s]; exact c.σ.symm_trans_self) hFixed53

@@ -116,7 +116,7 @@ theorem tor (ta : FixesCombinedOffsets) (D : Datum2) : ∃ c, ∀ {C : D.ThetaFa
   let ⟨N, p, q⟩ := k.reg.2
   let ⟨z, f, d, u⟩ := h _ _ _ N k.tor.1 (Submodule.ext fun b => mem_centralizer_iff2.trans (k.tor.2.1 b).symm) k.reg.1 q k.tor.2.2
   ⟨s.2.1.trans (sup_le_sup_left inf_le_left _), _, z, f, d, Nat.pow_le_pow_left (by omega) _, u⟩
-theorem compare_of_coordinate_dependence (hIgnore : LocalAlignmentMatrices) (st : BoundedDiagonalTorsion) (hNormSmul : PrimeToPTorsionGeneration) (R : CompatibleLAdicSystem C k y) {σ : hgLe2 k} (G : FrameworkConditions D y V t N) (realSquareMatrix : IsConjugateAtLevel D (toFamily2 D V)) (F : IsEquivariantEmbedding D V e)
+theorem exists_ladic_alignment_matrix (hIgnore : LocalAlignmentMatrices) (st : BoundedDiagonalTorsion) (hNormSmul : PrimeToPTorsionGeneration) (R : CompatibleLAdicSystem C k y) {σ : hgLe2 k} (G : FrameworkConditions D y V t N) (realSquareMatrix : IsConjugateAtLevel D (toFamily2 D V)) (F : IsEquivariantEmbedding D V e)
     (s : v.σ = σ) (h : HasPrimeLocalData C y V t v E x w 𝔱 δ₀) (ne : l ≠ p) (κ : ℚ_[l] →+* ℂ) : ∃ W, HasBoundedProjectiveCoords p w W ∧ TaggedIndex D.L κ e W ∧
       W ∈ diagonal_equalizer_stable (hsCompat l (toFamily2 D V)) ∧ (∀ a ∈ 𝔱, R.ϱ l σ *ᵥ W *ᵥ indexMap2 a = W *ᵥ indexMap2 a) ∧ ∀ M, logT p M → TaggedIndex D.L κ e (proj_mul_centralizer_eq_mul_proj (queryKey (w M).1)) ∧
         (l ^ 2 ∣ M → ‖W - proj_mul_centralizer_eq_mul_proj (queryKey (w M).1)‖ ≤ ‖(l : ℚ_[l])‖ ^ 2) := by

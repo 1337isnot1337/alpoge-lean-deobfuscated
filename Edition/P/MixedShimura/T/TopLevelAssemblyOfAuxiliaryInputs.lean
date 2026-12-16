@@ -21,7 +21,7 @@ open Matrix Complex Filter Topology Metric Siegel2 Siegel2.uniformHeightOrSubspa
 open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf)
 open MvPolynomial (eval)
 
-theorem orbit_divisibility_bound_holds : PrimeAvoidingLevelStatement := gram_bound_of_one_point_positivity (scaled_adjoint_product_nonneg nonvanishing_short_word exists_torsion_mul_eval_ne_zero) integer_lattice_cramer_bounds_holds
+theorem orbit_divisibility_bound_holds : PrimeAvoidingLevelStatement := gram_bound_of_one_point_positivity (scaled_adjoint_product_nonneg nonvanishing_short_word common_nonvanishing_element) integer_lattice_cramer_bounds_holds
 
 theorem main_statement_of_auxiliary_inputs (F : G.Frame2) (exists_singleton_norm_lower_bound : hCoordBounds) (locUnif : LocalUniformization) (overflow_le_bucket_capacity : SpecialLieStructure) (hBlock5 : BlockLieProducts) (u1 : AnalyticUniformization.hNeg) (hFirstCond : AnalyticUniformization.hOneLeJ) (hSum8 : AnalyticUniformization.hLambdaBounds)
     (hAnalyticInput9 : AnalyticUniformization.ActionCocycleIdentities) (hStep53 : AnalyticUniformization.hJCube) (hUniform12 : AnalyticUniformization.AdjointRepresentationExists) (hUniformization : AnalyticUniformization.PolynomialComplementConnected) (hRecursiveBound : AnalyticUniformization.recursive_bound_spec) (coveringMap_holds : AnalyticUniformization.CoverIsCoveringMap) (analyticContinuation_holds : AnalyticUniformization.AnalyticLiftingUpperHalfPlane) (hPowEq19 : AnalyticUniformization.LatticeSpanProperty)

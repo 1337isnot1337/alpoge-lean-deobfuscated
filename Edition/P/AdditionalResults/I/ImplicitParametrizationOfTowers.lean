@@ -18,9 +18,9 @@ noncomputable section
 open Filter Topology
 open scoped ContDiff
 
-theorem analyticAt_arg {N ℓ : ℕ} (π : Orthogonal2 ℓ) (m : ℕ) (y : X N ℓ) :
+theorem analyticAt_arg {N ℓ : ℕ} (π : PointFamilyParameters ℓ) (m : ℕ) (y : X N ℓ) :
     AnalyticAt ℂ (fun y' : X N ℓ => π.arg m y') y := by
-  unfold Orthogonal2.arg Orthogonal2.nu2 hIdem4
+  unfold PointFamilyParameters.arg PointFamilyParameters.nu2 hIdem4
   have hCoordAnalytic : ∀ i : Fin ℓ, AnalyticAt ℂ (fun y' : X N ℓ => y'.2 i) y := fun i =>
     ((ContinuousLinearMap.proj i).comp
       (ContinuousLinearMap.snd ℂ (Fin N → ℂ) (Fin ℓ → ℂ))).analyticAt y
@@ -28,15 +28,15 @@ theorem analyticAt_arg {N ℓ : ℕ} (π : Orthogonal2 ℓ) (m : ℕ) (y : X N �
   refine analyticAt_const.mul (AnalyticAt.cexp' (analyticAt_const.mul ?_))
   exact Finset.analyticAt_fun_sum _ fun i _ => analyticAt_const.mul (hCoordAnalytic i)
 
-theorem differentiableAt_arg {N ℓ : ℕ} (π : Orthogonal2 ℓ) (m : ℕ) (y : X N ℓ) :
+theorem differentiableAt_arg {N ℓ : ℕ} (π : PointFamilyParameters ℓ) (m : ℕ) (y : X N ℓ) :
     DifferentiableAt ℂ (fun y' : X N ℓ => π.arg m y') y :=
   (analyticAt_arg π m y).differentiableAt
 
-def twistedDirectionalDeriv {N ℓ : ℕ} (π : Orthogonal2 ℓ) (Q : π.W N → ℂ) (v : X N ℓ) (w : π.W N) : ℂ :=
+def twistedDirectionalDeriv {N ℓ : ℕ} (π : PointFamilyParameters ℓ) (Q : π.W N → ℂ) (v : X N ℓ) (w : π.W N) : ℂ :=
   fderiv ℂ Q w ((0 : Fin π.r → ℂ),
     (fun j => w.2.1 j * (2 * (Real.pi : ℂ) * Complex.I * ∑ l, ((π.κ j l : ℚ) : ℂ) * v.2 l)), v.1)
 
-theorem hasDerivAt_arg_line {N ℓ : ℕ} (π : Orthogonal2 ℓ) (m : ℕ) (y v : X N ℓ) :
+theorem hasDerivAt_arg_line {N ℓ : ℕ} (π : PointFamilyParameters ℓ) (m : ℕ) (y v : X N ℓ) :
     HasDerivAt (fun u : ℂ => π.arg m (y + u • v))
       (((0 : Fin π.r → ℂ), (fun j => π.nu2 m y.2 j *
         (2 * (Real.pi : ℂ) * Complex.I * ∑ l, ((π.κ j l : ℚ) : ℂ) * v.2 l)), v.1) : π.W N) 0 := by
@@ -48,7 +48,7 @@ theorem hasDerivAt_arg_line {N ℓ : ℕ} (π : Orthogonal2 ℓ) (m : ℕ) (y v 
         π.c m j * Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (∑ l, ((π.κ j l : ℚ) : ℂ) * y.2 l)
           + u * (2 * (Real.pi : ℂ) * Complex.I * ∑ l, ((π.κ j l : ℚ) : ℂ) * v.2 l)) := by
       intro u
-      simp only [Orthogonal2.nu2, hIdem4, Prod.snd_add, Prod.smul_snd, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+      simp only [PointFamilyParameters.nu2, hIdem4, Prod.snd_add, Prod.smul_snd, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
       congr 2
       simp only [mul_add, Finset.sum_add_distrib, Finset.mul_sum]
       congr 1
@@ -58,11 +58,11 @@ theorem hasDerivAt_arg_line {N ℓ : ℕ} (π : Orthogonal2 ℓ) (m : ℕ) (y v 
       (2 * (Real.pi : ℂ) * Complex.I * (∑ l, ((π.κ j l : ℚ) : ℂ) * y.2 l))).cexp).const_mul
       (π.c m j)
     refine (h.congr_deriv ?_).congr_of_eventuallyEq (Eventually.of_forall hExpForm)
-    simp [Orthogonal2.nu2, hIdem4]
+    simp [PointFamilyParameters.nu2, hIdem4]
     ring
   · simpa using ((hasDerivAt_id (0 : ℂ)).smul_const v.1).const_add y.1
 
-theorem fderiv_comp_arg {N ℓ : ℕ} (π : Orthogonal2 ℓ) (m : ℕ) (Q : π.W N → ℂ) (y v : X N ℓ)
+theorem fderiv_comp_arg {N ℓ : ℕ} (π : PointFamilyParameters ℓ) (m : ℕ) (Q : π.W N → ℂ) (y v : X N ℓ)
     (hQ : DifferentiableAt ℂ Q (π.arg m y)) :
     fderiv ℂ (fun y' => Q (π.arg m y')) y v = twistedDirectionalDeriv π Q v (π.arg m y) := by
   have hd : DifferentiableAt ℂ (fun y' => Q (π.arg m y')) y :=
@@ -73,14 +73,14 @@ theorem fderiv_comp_arg {N ℓ : ℕ} (π : Orthogonal2 ℓ) (m : ℕ) (Q : π.W
   have h2 := hQ.hasFDerivAt.comp_hasDerivAt_of_eq 0 (hasDerivAt_arg_line π m y v) (by simp)
   exact h1.unique h2
 
-theorem chainDeriv_fst_only {N ℓ : ℕ} (π : Orthogonal2 ℓ) (Q : π.W N → ℂ) (v1 : Fin N → ℂ) (w : π.W N) :
+theorem chainDeriv_fst_only {N ℓ : ℕ} (π : PointFamilyParameters ℓ) (Q : π.W N → ℂ) (v1 : Fin N → ℂ) (w : π.W N) :
     twistedDirectionalDeriv π Q (v1, 0) w = fderiv ℂ Q w (0, 0, v1) := by
   unfold twistedDirectionalDeriv
   congr 1
   simp only [Pi.zero_apply, mul_zero, Finset.sum_const_zero]
   rfl
 
-theorem analyticAt_chainDeriv {N ℓ : ℕ} (π : Orthogonal2 ℓ) (Q : π.W N → ℂ) (v : X N ℓ) (hQ : AnalyticAt ℂ Q 0) :
+theorem analyticAt_chainDeriv {N ℓ : ℕ} (π : PointFamilyParameters ℓ) (Q : π.W N → ℂ) (v : X N ℓ) (hQ : AnalyticAt ℂ Q 0) :
     AnalyticAt ℂ (twistedDirectionalDeriv π Q v) 0 := by
   have h1 : AnalyticAt ℂ (fderiv ℂ Q) 0 := hQ.fderiv
   have h2 : AnalyticAt ℂ (fun w : π.W N => ((0 : Fin π.r → ℂ),
@@ -99,7 +99,7 @@ theorem analyticAt_chainDeriv {N ℓ : ℕ} (π : Orthogonal2 ℓ) (Q : π.W N �
       (fun j => w.2.1 j * (2 * (Real.pi : ℂ) * Complex.I * ∑ l, ((π.κ j l : ℚ) : ℂ) * v.2 l)),
         v.1))) h3 (h1.prod h2)
 
-theorem eventually_arg_mem_nhds {N ℓ : ℕ} (T : ℕ → ℝ) (hT : Tendsto T PointCountHypotheses atTop) (S : SetSequence N ℓ) (π : Orthogonal2 ℓ)
+theorem eventually_arg_mem_nhds {N ℓ : ℕ} (T : ℕ → ℝ) (hT : Tendsto T PointCountHypotheses atTop) (S : SetSequence N ℓ) (π : PointFamilyParameters ℓ)
     (hB : Base T S) (hA : IsAdmissibleExtension T π S) {U : Set (π.W N)} (hU : U ∈ 𝓝 (0 : π.W N)) :
     On2 S (fun m x => π.arg m x ∈ U) := by
   obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.1 hU
@@ -114,7 +114,7 @@ theorem eventually_arg_mem_nhds {N ℓ : ℕ} (T : ℕ → ℝ) (hT : Tendsto T 
   have h5 : T m ^ (-(1 : ℝ)) < ε := hTInvLt
   apply hball
   rw [mem_ball_zero_iff]
-  simp only [Orthogonal2.arg, Prod.norm_def]
+  simp only [PointFamilyParameters.arg, Prod.norm_def]
   exact max_lt h3 (max_lt ((hSmall31 x hx).trans_lt h5) ((hm1 x hx).trans_lt h4))
 
 theorem fderiv_earlier_direction_eq_zero {r p N : ℕ} (A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ)) (j k : ℕ) (hkj : k < j)
@@ -143,7 +143,7 @@ theorem fderiv_earlier_direction_eq_zero {r p N : ℕ} (A : (Fin N → ℂ) ≃�
     (hasDerivAt_const (0 : ℂ) (Q w)).congr_of_eventuallyEq hConstNear
   exact h1.unique h2
 
-theorem jacobianMinor_eq_prod_diag {N ℓ s : ℕ} (π : Orthogonal2 ℓ) (A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ))
+theorem jacobianMinor_eq_prod_diag {N ℓ s : ℕ} (π : PointFamilyParameters ℓ) (A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ))
     (P : Fin s → π.W N → ℂ) (m : ℕ) (x : X N ℓ)
     (hd : ∀ j, DifferentiableAt ℂ (P j) (π.arg m x))
     (hPeriodic12 : ∀ j : Fin s, ∀ᶠ w' in 𝓝 (π.arg m x),
@@ -265,7 +265,7 @@ theorem bordered_det_eq_mul_det {V : Type} [AddCommGroup V] [Module ℂ V] {s : 
     simp [M₀, hw]
   rw [hM, Matrix.det_mul, hB, mul_one, hDetFactor]
 
-theorem exists_implicit_parametrization {N ℓ s : ℕ} (π : Orthogonal2 ℓ) (A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ))
+theorem exists_implicit_parametrization {N ℓ s : ℕ} (π : PointFamilyParameters ℓ) (A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ))
     (P : Fin s → π.W N → ℂ) (hs : s ≤ N) (m : ℕ) (x : X N ℓ)
     (hP : ∀ j, AnalyticAt ℂ (P j) (π.arg m x)) (hDataZ : ∀ j, P j (π.arg m x) = 0)
     (hIndexJ : jacobianDet π A P m x ≠ 0) :
@@ -431,8 +431,8 @@ namespace ThetaDeterminant
 
 noncomputable section
 
-def appendLambdas {ℓ : ℕ} (π : Orthogonal2 ℓ) (n : ℕ) (μ : ℕ → Fin n → ℂ) (hμ : Tendsto μ PointCountHypotheses (𝓝 0)) :
-    Orthogonal2 ℓ where
+def appendLambdas {ℓ : ℕ} (π : PointFamilyParameters ℓ) (n : ℕ) (μ : ℕ → Fin n → ℂ) (hμ : Tendsto μ PointCountHypotheses (𝓝 0)) :
+    PointFamilyParameters ℓ where
   r := π.r + n
   p := π.p
   lam m := Fin.append (π.lam m) (μ m)
@@ -449,7 +449,7 @@ def borderColumn {N ℓ s : ℕ} (A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ
     X N ℓ :=
   b.elim (freeDirection2 A s i) fun k => eliminatedDirection A k
 
-def borderedDetModel {N ℓ s : ℕ} (π : Orthogonal2 ℓ) (A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ)) (P : Fin s → π.W N → ℂ)
+def borderedDetModel {N ℓ s : ℕ} (π : PointFamilyParameters ℓ) (A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ)) (P : Fin s → π.W N → ℂ)
     (i : SplitIndex N s ℓ) (limitPoint : Option (Fin s) → ℂ)
     (w : (Fin (π.r + (s + 1)) → ℂ) × (Fin π.p → ℂ) × (Fin N → ℂ)) : ℂ :=
   (Matrix.of fun a b : Option (Fin s) =>
@@ -465,7 +465,7 @@ theorem analyticAt_det {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] {n 
   simp only [Units.smul_def, zsmul_eq_mul]
   exact analyticAt_const.mul (Finset.analyticAt_fun_prod _ fun a _ => hM _ _)
 
-theorem analyticAt_borderedDetModel {N ℓ s : ℕ} (π : Orthogonal2 ℓ) (A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ))
+theorem analyticAt_borderedDetModel {N ℓ s : ℕ} (π : PointFamilyParameters ℓ) (A : (Fin N → ℂ) ≃ₗ[ℂ] (Fin N → ℂ))
     (P : Fin s → π.W N → ℂ) (i : SplitIndex N s ℓ) (limitPoint : Option (Fin s) → ℂ)
     (hP : ∀ j, AnalyticAt ℂ (P j) 0) : AnalyticAt ℂ (borderedDetModel π A P i limitPoint) 0 := by
   classical
@@ -554,7 +554,7 @@ theorem bordered_jacobian_modelled : borderedJacobianModelled := by
     ext a b
     cases a with
     | none => simp [augmentedMatrix2, μ]
-    | some j => simp [augmentedMatrix2, Orthogonal2.arg]
+    | some j => simp [augmentedMatrix2, PointFamilyParameters.arg]
   have hD : borderedJacobian π A P (h m) m i y = (augmentedMatrix2.updateRow none (γ m • augmentedMatrix2 none)).det := by
     unfold borderedJacobian
     congr 1

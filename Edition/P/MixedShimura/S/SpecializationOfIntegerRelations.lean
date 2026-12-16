@@ -63,7 +63,7 @@ section
 variable {A κ : Type} [Fintype κ] {Y : Set A} {θ : A → κ → ℂ}
 theorem exists_int_equations_of_cut_out {V : Set A} {δ R : ℕ} (h : IsCutOutByHomogeneousEquations Y θ Set.univ δ V) (h1 : δ + 1 ≤ R) (h2 : (δ + 1) ^ Fintype.card κ ≤ R) :
     ∃ μ ≤ R * R, ∃ (n : ℕ) (e : Fin n → κ) (a : Fin μ → ℂ) (𝒢 : Set (MvPolynomial (Fin μ ⊕ Fin n) ℤ)),
-      (∀ F ∈ 𝒢, HasPermutationExpansion F R (2 ^ R)) ∧ ∀ T ∈ Y, ∀ x, Orthogonal2 (θ T) x →
+      (∀ F ∈ 𝒢, HasPermutationExpansion F R (2 ^ R)) ∧ ∀ T ∈ Y, ∀ x, NonzeroScalarProportional (θ T) x →
         (T ∈ V ↔ ∀ F ∈ 𝒢, aeval (Sum.elim a fun i => x (e i)) F = 0) := by
   classical
   obtain ⟨𝒢, g1, rfl⟩ := h

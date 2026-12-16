@@ -12,7 +12,7 @@ noncomputable section
 namespace PureShimura2.EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2
 open Matrix Complex Filter Topology Metric
 open MvPolynomial (eval)
-open Siegel2 (Orthogonal2 ex)
+open Siegel2 (NonzeroScalarProportional ex)
 variable {κ : Type} {N M k k' : ℕ} {D : Datum2} {f f' : Vec2 D.n ℝ → ℂ}
 
 def IsJetNondegenerate (F : κ → (Fin N → ℂ) → ℂ) (p : Fin N → ℂ) : Prop :=
@@ -63,15 +63,15 @@ theorem arithmeticAction_one_apply (y : Vec2 N ℝ) : act2 1 y = y :=
 theorem arithmeticAction_mem_of_terms (lv : F.CanonicalHeights2) {γ y} (h : γ ∈ D.level2 M) (hy : y ∈ D.X) : act2 γ y ∈ D.X :=
   (((lv D M).1 γ).1 h).1.2.subset ⟨y, hy, rfl⟩
 
-theorem homogeneous_congr (lv : F.CanonicalHeights2) (h : D.hFLe3 M k f) (e : ∀ y ∈ D.X, f' y = f y) : D.hFLe3 M k f' :=
+theorem homogeneous_congr (lv : F.CanonicalHeights2) (h : D.IsAutomorphicForm M k f) (e : ∀ y ∈ D.X, f' y = f y) : D.IsAutomorphicForm M k f' :=
   ⟨⟨h.1.1.imp fun _ a => ⟨a.1, fun y m => (e y m).trans (a.2 y m)⟩, h.1.2.imp fun _ a => a.imp fun _ a y m =>
     e y m ▸ a y m⟩, fun γ a y m => by rw [e y m, e _ (arithmeticAction_mem_of_terms lv a m), h.2 γ a y m]⟩
 
-theorem homogeneous_mul (s : automorphicFormsClosure) (h : D.hFLe3 M k f) (h' : D.hFLe3 M k' f') : D.hFLe3 M (k + k') (f * f') :=
+theorem homogeneous_mul (s : automorphicFormsClosure) (h : D.IsAutomorphicForm M k f) (h' : D.IsAutomorphicForm M k' f') : D.IsAutomorphicForm M (k + k') (f * f') :=
   ⟨(s D).1.elim fun _ a => (a _).1 (mul_mem ((a _).2 h.1) ((a _).2 h'.1)), fun γ a y m => by
     rw [Pi.mul_apply, Pi.mul_apply, h.2 γ a y m, h'.2 γ a y m, pow_add, mul_mul_mul_comm]⟩
 
-theorem homogeneous_pow3 (s : automorphicFormsClosure) (h : D.hFLe3 M k f) (n : ℕ) : D.hFLe3 M (n * k) (f ^ n) :=
+theorem homogeneous_pow3 (s : automorphicFormsClosure) (h : D.IsAutomorphicForm M k f) (n : ℕ) : D.IsAutomorphicForm M (n * k) (f ^ n) :=
   ⟨(s D).1.elim fun _ a => (a _).1 (_root_.pow_mem ((a _).2 h.1) n), fun γ a y m => by
     rw [Pi.pow_apply, Pi.pow_apply, h.2 γ a y m, mul_pow, pow_mul']⟩
 
@@ -87,7 +87,7 @@ theorem sub2 (M0 : 0 < M) {m : ℕ} {η : ℝ} (h : 0 < η) :
     closedBall (0 : Fin m → ℂ) 1 ⊆ Metric.ball 0 (Real.exp (Real.pi * η / M)) :=
   closedBall_subset_ball (Real.one_lt_exp_iff.2 (by positivity))
 
-theorem bounded_family_mul_homogeneous (guardedPhi : SideFactorFamily) (M0 : 0 < M) (h : D.hFLe3 M k f) (h' : BoundedEquationFamily D k' f') : BoundedEquationFamily D (k + k') (f * f') := fun a x m j y t => by
+theorem bounded_family_mul_homogeneous (guardedPhi : SideFactorFamily) (M0 : 0 < M) (h : D.IsAutomorphicForm M k f) (h' : BoundedEquationFamily D k' f') : BoundedEquationFamily D (k + k') (f * f') := fun a x m j y t => by
   obtain ⟨η, hBaseCase7, O, -, o, -, H⟩ := guardedPhi D M a {x} M0 isCompact_singleton (Set.singleton_subset_iff.2 m)
   obtain ⟨Θ, a1, a2, -⟩ := H k f h
   replace o := o ⟨x, rfl, rfl⟩
@@ -138,7 +138,7 @@ theorem periodModel_top_basepoint_eq (ch : PureShimura2.N.BoundedFrobeniusPrime)
     exact ⟨degreeBlock_top.ge trivial, _, h⟩
 
 theorem towerCombinationSystem (normExponent : FunctionalTranscendence.DefiningMatrixHeightBound) (s : automorphicFormsClosure) (hOrderAux : PeakingApproximationHypothesis) (c : FunctionalTranscendence.ThetaCoordinateChange D) (M0 : 0 < M) (hCubeMul : 3 ∣ M) {x} (m : x ∈ D.X) :
-    ∀ᶠ k in atTop, ∃ E : Fin (c.N + 1) → Vec2 D.n ℝ → ℂ, (∀ i, D.hFLe3 M k (E i) ∧ Control D k (E i)) ∧
+    ∀ᶠ k in atTop, ∃ E : Fin (c.N + 1) → Vec2 D.n ℝ → ℂ, (∀ i, D.IsAutomorphicForm M k (E i) ∧ Control D k (E i)) ∧
       IsJetNondegenerate (fun i v => E i (c.pt v)) (c.cd x) := by
   obtain ⟨𝓗, h1, -, h2, h3⟩ := normExponent D c
   obtain ⟨g, O, o, -, H⟩ := hOrderAux D M M0 hCubeMul x m
@@ -168,7 +168,7 @@ theorem convolveMatrix {P : ℕ → Prop} (h : ∀ᶠ k in atTop, P k) (hK6 : 0 
 theorem uniform_flag_bound_of_step (ch : PureShimura2.N.BoundedFrobeniusPrime) (overflow_le_bucket_capacity : F.SpecialLieStructure) (normExponent : FunctionalTranscendence.DefiningMatrixHeightBound) (wo : FunctionalTranscendence.BoundedWronskianPowerExpansion) (s : automorphicFormsClosure) (hOrderAux : PeakingApproximationHypothesis) (guardedPhi : SideFactorFamily) (rowSchedule : boundedFormsVanishAtCusps) (a0 : GradedAlgebraRealization)
     (c : FunctionalTranscendence.ThetaCoordinateChange D) (M0 : 0 < M) (hCubeMul : 3 ∣ M) : ∃ (k : ℕ) (A : HasBoundedFrameCover D.X c.N), 0 < k ∧
       (∀ x : D.X, ∀ᶠ v in 𝓝 0, (A.φ x v).1 = c.pt (c.cd x + v)) ∧
-      ∀ j φ, (φ ∈ A.R j ↔ ∃ f, D.hFLe3 M (k * j) f ∧ φ = fun x => f x.1) ∧ (φ ∈ A.J j → ∃ f,
+      ∀ j φ, (φ ∈ A.R j ↔ ∃ f, D.IsAutomorphicForm M (k * j) f ∧ φ = fun x => f x.1) ∧ (φ ∈ A.J j → ∃ f,
         (∀ γ, IsAut2 D.L D.y₀ γ → BoundedEquationFamily D (k * j) (certificateBoxes D γ (k * j) f)) ∧ φ = fun x => f x.1) := by
   classical
   have := a0 D M ⊤ _ M0 hCubeMul left_combined_of_linear_input
@@ -179,9 +179,9 @@ theorem uniform_flag_bound_of_step (ch : PureShimura2.N.BoundedFrobeniusPrime) (
   obtain ⟨φ, ev⟩ : ∃ φ : D.X → (Fin c.N → ℂ) → D.X, ∀ x, ∀ᶠ v in 𝓝 0, (φ x v).1 = c.pt (c.cd x + v) :=
     ⟨fun x v => if h : c.cd x + v ∈ c.Ω then ⟨_, (c.bij.1 _ h).1⟩ else x, fun x => (((continuous_const_add _).tendsto' 0 _
       (add_zero _)).eventually (c.op.1.mem_nhds (c.bij.2 x x.2).1)).mono fun v h => congrArg Subtype.val (dif_pos h)⟩
-  have hAnalytic2 : ∀ {w f} (x : D.X), D.hFLe3 M w f → AnalyticAt ℂ (fun v => f (c.pt v)) (c.cd x) := fun x h =>
+  have hAnalytic2 : ∀ {w f} (x : D.X), D.IsAutomorphicForm M w f → AnalyticAt ℂ (fun v => f (c.pt v)) (c.cd x) := fun x h =>
     ((normExponent D c).choose_spec.2.2.2 _).1 h.1.1 _ (c.bij.2 x x.2).1
-  have im : ∀ {w} {f : Fin (c.N + 1) → Vec2 D.n ℝ → ℂ} (x : D.X), (∀ i, D.hFLe3 M w (f i)) →
+  have im : ∀ {w} {f : Fin (c.N + 1) → Vec2 D.n ℝ → ℂ} (x : D.X), (∀ i, D.IsAutomorphicForm M w (f i)) →
       (isNondegenerate (φ x) (fun i y => f i y.1) ↔ IsJetNondegenerate (fun i v => f i (c.pt v)) (c.cd x)) := fun x h =>
     nondegenerate_iff_of_eventuallyEq (fun i => (hAnalytic2 x (h i)).differentiableAt) fun i => (ev x).mono fun _ => congrArg _
   refine ⟨k, ⟨A, φ, ⟨⟨_, left_combined_of_linear_input.1⟩⟩, fun i j => ⟨fun u h => (H j u).1.2 (((H j u).2.1 h).imp fun _ a => ⟨a.1, a.2.2⟩),
@@ -214,7 +214,7 @@ theorem uniform_flag_bound_of_step (ch : PureShimura2.N.BoundedFrobeniusPrime) (
     simp only [local_constancy_of_analytic_ring, (c.bij.2 x x.2).2.1]
 
 def ThetaBaseWithDivisibleWeight : Prop := ∀ (D : Datum2) (M m : ℕ), 0 < M → 3 ∣ M → 0 < m → ∃ (r : ℕ) (θ : Vec2 D.n ℝ → Fin r → ℂ), ∃ 𝒯,
-  ((∀ T ∈ 𝒯, T.card = 1) ∧ (LinearIndependent ℂ fun i (y : D.X) => θ y i) ∧ ∃ w, m ∣ w ∧ 0 < w ∧ ∀ j f, D.hFLe3 M (w * j) f ↔
+  ((∀ T ∈ 𝒯, T.card = 1) ∧ (LinearIndependent ℂ fun i (y : D.X) => θ y i) ∧ ∃ w, m ∣ w ∧ 0 < w ∧ ∀ j f, D.IsAutomorphicForm M (w * j) f ↔
     ∃ P : MvPolynomial (Fin r) ℂ, P.IsHomogeneous j ∧ ∀ y ∈ D.X, f y = eval (θ y) P) ∧ D.Base M θ 𝒯
 
 theorem theta_base_of_structural_inputs (ch : PureShimura2.N.BoundedFrobeniusPrime) (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (normExponent : FunctionalTranscendence.DefiningMatrixHeightBound) (wo : FunctionalTranscendence.BoundedWronskianPowerExpansion) (s : automorphicFormsClosure) (hOrderAux : PeakingApproximationHypothesis)
@@ -227,7 +227,7 @@ theorem theta_base_of_structural_inputs (ch : PureShimura2.N.BoundedFrobeniusPri
   obtain rfl : θ = fun x i => u i x.1 := funext₂ fun x i => congrFun (hLeMul3 i) x
   rw [mul_one] at u1
   have hProdPos := mul_pos hK6 e0
-  have hHomogIff : ∀ j f, D.hFLe3 M (k * e * j) f ↔ ∃ P : MvPolynomial (Fin r) ℂ, P.IsHomogeneous j ∧
+  have hHomogIff : ∀ j f, D.IsAutomorphicForm M (k * e * j) f ↔ ∃ P : MvPolynomial (Fin r) ℂ, P.IsHomogeneous j ∧
       ∀ y ∈ D.X, f y = eval (fun i => u i y) P := fun j f => by
     rw [mul_assoc]
     exact ⟨fun h => ((g1 j _).1 ((H _ _).1.2 ⟨f, h, rfl⟩)).imp fun _ a => ⟨a.1, fun y m => a.2 ⟨y, m⟩⟩, fun ⟨P, a, b⟩ =>
@@ -266,7 +266,7 @@ theorem theta_base_of_structural_inputs (ch : PureShimura2.N.BoundedFrobeniusPri
       ⟨b.1, ?_⟩⟩⟩
   · obtain ⟨𝓜, o⟩ := (s D).1
     have key : ∀ y ∈ D.X, ∀ y' ∈ D.X, (∀ γ ∈ D.level2 M, act2 γ y' ≠ y) → ∃ E : ℕ → Vec2 D.n ℝ → ℂ,
-        (∀ᶠ k in atTop, D.hFLe3 M k (E k)) ∧ Tendsto (fun k => ‖E k y‖ * blockMinGram D y ^ k) atTop (𝓝 1) ∧
+        (∀ᶠ k in atTop, D.IsAutomorphicForm M k (E k)) ∧ Tendsto (fun k => ‖E k y‖ * blockMinGram D y ^ k) atTop (𝓝 1) ∧
           Tendsto (fun k => ‖E k y'‖ ^ 2 * (blockMinGram D y' * blockMinGram D y) ^ k) atTop (𝓝 0) := fun y m y' m' n => by
       obtain ⟨g, O, a, b, T⟩ := hOrderAux D M M0 hCubeMul y m
       obtain ⟨E, e1, e2, e3⟩ := T 1 ((o 1).1 (one_mem _))

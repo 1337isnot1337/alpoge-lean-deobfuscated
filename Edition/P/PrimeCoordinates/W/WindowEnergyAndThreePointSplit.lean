@@ -40,14 +40,14 @@ def energy (η l : ℝ) (μ : ℝ) : ℝ≥0 := (min (upperWindow η l - μ) (2 
 
 def windowIndicator (η l : ℝ) : ℝ → ℝ≥0 := (joinShiftedUnit η l).indicator 1
 
-structure Orthogonal2 (p : ℕ) (η l : ℝ) : Prop where
+structure WindowBounds (p : ℕ) (η l : ℝ) : Prop where
   hScaledBound8 : 7 ≤ p
   hEtaPos : 0 < η
   hComponent9 : η < 1 / 4
   loBound : 1 ≤ lo η l
   hip : upperWindow η l ≤ p
 
-theorem Orthogonal2.one_le_scale {p : ℕ} {η l : ℝ} (h : Orthogonal2 p η l) : 1 ≤ l := by
+theorem WindowBounds.one_le_scale {p : ℕ} {η l : ℝ} (h : WindowBounds p η l) : 1 ≤ l := by
   have h1 := h.loBound
   have := h.hEtaPos
   have := h.hComponent9
@@ -56,8 +56,8 @@ theorem Orthogonal2.one_le_scale {p : ℕ} {η l : ℝ} (h : Orthogonal2 p η l)
   push_neg at hl
   nlinarith [mul_pos (show (0 : ℝ) < 1 - η / 4 by linarith) (show (0 : ℝ) < 1 - l by linarith)]
 
-theorem Orthogonal2.of_two_le {p : ℕ} {η l : ℝ} (hScaledBound8 : 7 ≤ p) (hEtaPos : 0 < η) (hComponent9 : η < 1 / 4) (hLogRatioLe6 : 2 ≤ l)
-    (lp : 2 * l ≤ p) : Orthogonal2 p η l where
+theorem WindowBounds.of_two_le {p : ℕ} {η l : ℝ} (hScaledBound8 : 7 ≤ p) (hEtaPos : 0 < η) (hComponent9 : η < 1 / 4) (hLogRatioLe6 : 2 ≤ l)
+    (lp : 2 * l ≤ p) : WindowBounds p η l where
   hScaledBound8 := hScaledBound8
   hEtaPos := hEtaPos
   hComponent9 := hComponent9
@@ -66,11 +66,11 @@ theorem Orthogonal2.of_two_le {p : ℕ} {η l : ℝ} (hScaledBound8 : 7 ≤ p) (
 
 variable {p : ℕ} [Fact p.Prime]
 
-theorem Orthogonal2.window_subset_Ico {η l : ℝ} (h : Orthogonal2 p η l) : joinShiftedUnit η l ⊆ Set.Ico 1 (p : ℝ) := by
+theorem WindowBounds.window_subset_Ico {η l : ℝ} (h : WindowBounds p η l) : joinShiftedUnit η l ⊆ Set.Ico 1 (p : ℝ) := by
   intro μ hμ
   exact ⟨h.loBound.trans hμ.1.le, hμ.2.trans_le h.hip⟩
 
-private theorem Orthogonal2.lo_pos_and_le_hi {η l : ℝ} (h : Orthogonal2 p η l) : 0 < lo η l ∧ lo η l ≤ upperWindow η l := by
+private theorem WindowBounds.lo_pos_and_le_hi {η l : ℝ} (h : WindowBounds p η l) : 0 < lo η l ∧ lo η l ≤ upperWindow η l := by
   have := h.hEtaPos; have := h.hComponent9; have := h.one_le_scale; simp only [lo, upperWindow]; constructor <;> nlinarith
 
 theorem window_indicator_admissible (η l : ℝ) : isAdmissibleWeight p (windowIndicator η l) := by
@@ -88,7 +88,7 @@ private theorem windowIndicator_coe_real {η l : ℝ} (μ : ℝ) :
     ((windowIndicator η l μ : NNReal) : ℝ) = (joinShiftedUnit η l).indicator (fun _ => (1 : ℝ)) μ := by
   by_cases hμ : μ ∈ joinShiftedUnit η l <;> simp [windowIndicator, hμ]
 
-private theorem integral_window_logMeasure {η l : ℝ} (h : Orthogonal2 p η l) (f : ℝ → ℝ) :
+private theorem integral_window_logMeasure {η l : ℝ} (h : WindowBounds p η l) (f : ℝ → ℝ) :
     ∫ μ, (joinShiftedUnit η l).indicator f μ ∂logMeasure p = ∫ μ in lo η l..upperWindow η l, μ⁻¹ * f μ := by
   obtain ⟨hlo, hle⟩ := h.lo_pos_and_le_hi
   rw [joinShiftedUnit, integral_indicator measurableSet_Ioo, logMeasure,
@@ -101,7 +101,7 @@ private theorem integral_window_logMeasure {η l : ℝ} (h : Orthogonal2 p η l)
   have : 0 ≤ μ⁻¹ := inv_nonneg.mpr (hlo.trans hμ.1).le
   simp [ENNReal.toReal_ofReal this, smul_eq_mul]
 
-theorem Orthogonal2.window_indicator_moments {η l : ℝ} (h : Orthogonal2 p η l) : ∫ μ, (windowIndicator η l μ : ℝ) ∂logMeasure p = dyadicScale η ∧
+theorem WindowBounds.window_indicator_moments {η l : ℝ} (h : WindowBounds p η l) : ∫ μ, (windowIndicator η l μ : ℝ) ∂logMeasure p = dyadicScale η ∧
     ∫ μ, μ * (windowIndicator η l μ : ℝ) ∂logMeasure p = upperWindow η l - lo η l ∧
     ∫ μ, μ ^ 2 * (windowIndicator η l μ : ℝ) ∂logMeasure p = (upperWindow η l ^ 2 - lo η l ^ 2) / 2 := by
   obtain ⟨hlo, hle⟩ := h.lo_pos_and_le_hi
@@ -126,7 +126,7 @@ theorem Orthogonal2.window_indicator_moments {η l : ℝ} (h : Orthogonal2 p η 
         simp only; field_simp [hpos μ hμ]]
     simp [integral_id]
 
-theorem Orthogonal2.energy_bound_and_pos_iff {η l : ℝ} (h : Orthogonal2 p η l) (μ : ℝ) :
+theorem WindowBounds.energy_bound_and_pos_iff {η l : ℝ} (h : WindowBounds p η l) (μ : ℝ) :
     (energy η l μ : ℝ) ≤ η * l / 2 ∧ (0 < energy η l μ ↔ μ ∈ joinShiftedUnit η l) := by
   have := h.hEtaPos; have := h.one_le_scale
   refine ⟨?_, ?_⟩
@@ -139,7 +139,7 @@ theorem Orthogonal2.energy_bound_and_pos_iff {η l : ℝ} (h : Orthogonal2 p η 
   · simp only [energy, Real.toNNReal_pos, lt_min_iff, joinShiftedUnit, Set.mem_Ioo]
     constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> linarith
 
-theorem Orthogonal2.variance_le_two {η l : ℝ} (h : Orthogonal2 p η l) : η / 2 ≤ dyadicScale η ∧ dyadicScale η ≤ η ∧ Real.exp
+theorem WindowBounds.variance_le_two {η l : ℝ} (h : WindowBounds p η l) : η / 2 ≤ dyadicScale η ∧ dyadicScale η ≤ η ∧ Real.exp
     (dyadicScale η) ≤ 1 + η := by
   have := h.hEtaPos; have := h.hComponent9
   have hd : 0 < 1 - η / 4 := by linarith
@@ -165,7 +165,7 @@ private theorem integral_exp_decay_le {a b c : ℝ} (hc : 0 < c) :
   simp only [neg_sub, sub_self, neg_zero, Real.exp_zero, smul_eq_mul, one_div]
   constructor <;> nlinarith
 
-theorem Orthogonal2.integral_energy_residual_sq_le {η l : ℝ} (h : Orthogonal2 p η l) {ρ : ℝ} (hρ : 1 ≤ ρ) :
+theorem WindowBounds.integral_energy_residual_sq_le {η l : ℝ} (h : WindowBounds p η l) {ρ : ℝ} (hρ : 1 ≤ ρ) :
     ∫ μ in joinShiftedUnit η l, (max (l - ρ * energy η l μ) 0) ^ 2 ∂logMeasure p ≤ l ^ 2 / ρ := by
   have := h.hEtaPos; have := h.hComponent9; have := h.one_le_scale
   obtain ⟨hlo, hle⟩ := h.lo_pos_and_le_hi
@@ -254,7 +254,7 @@ private theorem fieldEnergy_independent_of_base (N : Finset (OnePoint (ZMod p)))
       ((μ.toNNReal * x : NNReal) : ℝ) * (μ.toNNReal * x : NNReal)) (by simp)
   exact (key s).trans (key s').symm
 
-private theorem Orthogonal2.mul_density_le_of_outside_window {η l : ℝ} (h : Orthogonal2 p η l) {μ : ℝ} (hμ : μ ∈ Set.Ico (1 : ℝ) p) {ω : ℝ≥0}
+private theorem WindowBounds.mul_density_le_of_outside_window {η l : ℝ} (h : WindowBounds p η l) {μ : ℝ} (hμ : μ ∈ Set.Ico (1 : ℝ) p) {ω : ℝ≥0}
     (hω : μ * ω = l) (joinShiftedUnit : ¬ (2 < 3 * (ω : ℝ) ∧ 3 * (ω : ℝ) < 4)) :
     μ * uniformLimitDensity (zeroTwoThreePoints p) ω ≤ 4 * lo η l - 3 * l := by
   have hScaledBound8 := h.hScaledBound8
@@ -338,7 +338,7 @@ private theorem Orthogonal2.mul_density_le_of_outside_window {η l : ℝ} (h : O
       have := mul_le_mul_of_nonneg_left h5 (by linarith : (0 : ℝ) ≤ p)
       nlinarith
 
-private theorem hom_sum_le_double_lower_threshold {η l : ℝ} (hP : Orthogonal2 p η l) {μ : ℝ}
+private theorem hom_sum_le_double_lower_threshold {η l : ℝ} (hP : WindowBounds p η l) {μ : ℝ}
     (hμ : μ ∈ Set.Ico 1 (p : ℝ)) :
     hom (base_proof (zeroTwoThreePoints p)) (fun _ => l.toNNReal) μ +
         hom (importedHeightGapProof (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 2)) (fun _ => l.toNNReal) μ ≤ doubleLowerThreshold η l ∧
@@ -404,7 +404,7 @@ private theorem hom_sum_le_double_lower_threshold {η l : ℝ} (hP : Orthogonal2
       rw [min_eq_right (by linarith)]
       linear_combination (3 / 2) * hw + (1 / 2) * hE
   · have h5 : μ * (uniformLimitDensity (zeroTwoThreePoints p) ω : ℝ) ≤ 4 * (l * (1 - η / 4)) - 3 * l := by
-      simpa only [lo] using Orthogonal2.mul_density_le_of_outside_window hP hμ hw hAdmissible22
+      simpa only [lo] using WindowBounds.mul_density_le_of_outside_window hP hμ hw hAdmissible22
     refine ⟨by linarith, ?_⟩
     rw [max_eq_right (by linarith), max_eq_right]
     rcases not_and_or.mp hAdmissible22 with h | h
@@ -538,7 +538,7 @@ theorem exists_projective_norm_integrand (N : Finset (OnePoint (ZMod p))) : ∃ 
       ImportedGap.AdmissibleScale.norm_field_sq_eq_integral B' (ImportedGap.admissibleScale_weightTarget N s hγ), hm]
     exact integral_congr_ae (ae_of_all _ fun μ => fieldEnergy_independent_of_base N s OnePoint.infty γ μ)
 
-theorem exists_three_point_weight_split {η l : ℝ} (h : Orthogonal2 p η l) : ∃ leftWeight2 rightWeight3 : ℝ → ℝ≥0, isAdmissibleWeight p leftWeight2
+theorem exists_three_point_weight_split {η l : ℝ} (h : WindowBounds p η l) : ∃ leftWeight2 rightWeight3 : ℝ → ℝ≥0, isAdmissibleWeight p leftWeight2
     ∧ isAdmissibleWeight p rightWeight3 ∧
     (∀ μ ∈ Set.Ico (1 : ℝ) p, rightWeight3 μ ≤ doubleLowerThreshold η l ∧ leftWeight2 μ - doubleLowerThreshold η l = energy η l μ ∧
         (leftWeight2 μ + rightWeight3 μ : ℝ) = 3 * l) ∧

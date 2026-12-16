@@ -258,7 +258,7 @@ theorem approx_prime_shift_of_chain {p : ℕ} [Fact p.Prime] [NeZero p] {W : Res
       _ ≤ 2 * (2 * (n * e)) := mul_le_mul_of_nonneg_right ha (by positivity)
       _ = 4 * n * e := by ring
 
-theorem lower_scale_pos_and_ratio_le_two {p : ℕ} {η : ℝ} {l : ℝ≥0} (h : PrimeCoordinates.Orthogonal2 p η l) :
+theorem lower_scale_pos_and_ratio_le_two {p : ℕ} {η : ℝ} {l : ℝ≥0} (h : PrimeCoordinates.WindowParameterBounds p η l) :
     0 < lowerScaleNN η l ∧ ((l / lowerScaleNN η l : ℝ≥0) : ℝ) ≤ 2 := by
   have routing_lower_bound : (2 : ℝ) ≤ l := h.routing_lower_bound
   have hHalfLeLo : (l : ℝ) / 2 ≤ lo η l := by
@@ -272,7 +272,7 @@ theorem lower_scale_pos_and_ratio_le_two {p : ℕ} {η : ℝ} {l : ℝ≥0} (h :
 
 theorem lower_of_chain_transfer {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense] {n : ℕ} {l : ℝ≥0} {η δ : ℝ}
     {D : WeightedSupportSystem W} (L : OrderedLevels D η l) {q : ℕ → ℕ} [∀ i, NeZero (q i)] (c : ImportedChain n q) {I : Finset CoordSlot}
-    {u : W.M.F} (growthLabelVertex : PrimeCoordinates.Orthogonal2 p η l) (hI : ∀ i < n, c.name i ∈ I) (hu : Invariant2 (restrictTo I) u)
+    {u : W.M.F} (growthLabelVertex : PrimeCoordinates.WindowParameterBounds p η l) (hI : ∀ i < n, c.name i ∈ I) (hu : Invariant2 (restrictTo I) u)
     (hA : RationalPairAbove L c I δ u) (hIndependentSumSplit : IndependentSumSplit) (i : Fin n) (x : _ → ZMod (q i))
     (hx : x ∘ restrictTo (insert (c.name n) I) = c.X i) :
     Lower (restrictTo (insert (c.name n) I)) x ((l / lowerScaleNN η l) • u) (fun E => l • L.G (n - i) E) (2 * δ) := by

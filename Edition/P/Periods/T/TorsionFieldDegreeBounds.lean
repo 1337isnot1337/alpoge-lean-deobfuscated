@@ -124,7 +124,7 @@ theorem ArithmeticThetaSystem.exists_galois_field_sections (X : ArithmeticThetaS
     fun a ha => ?_⟩⟩⟩
   · have e : withTensor (hpq2 b) = point2 b := by ext <;> simp [withTensor, hpq2, point2]
     rw [σ₁, map_one]
-    simp [x, translate_theta_eq_root_mul, translateWitt, trivialAbelianVariety, eventual_base_mem,    jets_none_eq_theta X.siegelProof.1, e]
+    simp [x, translate_theta_eq_root_mul, translateWitt, trivialAbelianVariety, jetMatrix,    jets_none_eq_theta X.siegelProof.1, e]
   have scale : ∀ τ ∈ H, ∃ c : ℂ, ∀ b, τ ((x b).1 (withTensor a)) = c * (x b).1 (withTensor a) := fun τ hτ => by
     obtain ⟨e, -, he⟩ := exists_eigenvalue_of_fixing_torsion N₀ hN (fix τ hτ)
     obtain ⟨c, -, hc⟩ := exists_scalar_conjugation (N ^ 2) (ha ⟨τ, trivial⟩)

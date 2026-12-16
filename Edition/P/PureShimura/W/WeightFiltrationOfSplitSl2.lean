@@ -67,7 +67,7 @@ theorem IsSplitGadget.expMap (P : IsCartanDecompositionPoint κ θ y p) (T : IsS
   simp only [map_sub, map_add, LinearMap.sub_apply, P.cartanForm_symm y E] at b c
   linarith
 
-theorem left_supplement_of_base (P : IsCartanDecompositionPoint κ θ y p) {ι : Type} [Fintype ι] {τ : ι → ℝ} {k : ι → G} (hK6 : ∀ j, θ (k j) = -k j)
+theorem exists_ad_eigenvector_decomp (P : IsCartanDecompositionPoint κ θ y p) {ι : Type} [Fintype ι] {τ : ι → ℝ} {k : ι → G} (hK6 : ∀ j, θ (k j) = -k j)
     (k1_2 : ∀ j, ⁅k j, ⁅k j, ⁅k j, y⁆⁆⁆ = ⁅k j, y⁆) (k2 : ∀ i j, i ≠ j → ⁅k i, k j⁆ = 0 ∧ ⁅k i, ⁅k j, y⁆⁆ = 0) : ∃ e : ι → G,
       (∀ j, ⁅∑ i, τ i • k i, e j⁆ = τ j • e j ∧ e j - θ (e j) = ⁅k j, y⁆) ∧
         ⁅∑ i, τ i • k i, y - (∑ j, e j + θ (∑ j, e j))⁆ = 0 := by

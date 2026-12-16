@@ -30,7 +30,7 @@ include g
 theorem val (id : LatticeIndexBound) : DiscreteValueAndLogHeightBounds (hxPolar F) := fun T m R h ξ x f d gen fx n r => by
   let s := scaleOfGrowthBound g h.1
   have : levelPowerOperator s (Fintype.card m.κ) 1 := ⟨h.2.1.trans (s.up (i := 0))⟩
-  have lc := compare_of_coordinate_dependence (s := s) (τ := Unit) (c := fun _ => T.ev ξ f / T.ev ξ d) g id (le_affineLineGrading_of_le s _ _) (le_affineLineGrading_of_le s _ _) (predicate_bound_mono h.2.2.2.2.2 (s.up (i := 0))) ⟨ξ, rfl⟩ (spec gen)
+  have lc := map_mem_ideal_span_of_aeval_eq_zero (s := s) (τ := Unit) (c := fun _ => T.ev ξ f / T.ev ξ d) g id (le_affineLineGrading_of_le s _ _) (le_affineLineGrading_of_le s _ _) (predicate_bound_mono h.2.2.2.2.2 (s.up (i := 0))) ⟨ξ, rfl⟩ (spec gen)
     fun _ => (r ()).imp fun _ q => ⟨permutation_expansion_mono q.1 (s.up (i := 0)), q.2⟩
   have n' : T.ev ξ d ≠ 0 := fun z => n (by rw [(map_eq_zero_iff _ gen).1 z, map_zero])
   have := fun Q : {Q // productCoeff (s.affineLineGrading 12) Q ∧ eval (Sum.elim (hCrossIntegral m ξ) fun _ : Unit => T.ev ξ f / T.ev ξ d) Q = 0} => (Place2.of_dist_le2 (s := s) (bounded_polynomial_eval3 Q.2.1)).comp
@@ -110,7 +110,7 @@ theorem shiftDerivation (id : LatticeIndexBound) (mem_roots_map_of_eval_eq_zero 
   have hEvalMap : ∀ P : MvPolynomial _ AlgNumbers, eval (Sum.elim (hCrossIntegral m ξ) fun l => e (c (.inr l))) (map (algebraMap AlgNumbers ℂ) P) = E (aeval c P) := fun P =>
     (eval_map _ _ _).trans ((congrArg (aeval · P) (funext (Sum.rec (fun i => (he _).symm) fun _ => rfl))).trans
       (comp_aeval_apply _ E P).symm)
-  have lc := compare_of_coordinate_dependence (s := s) g id (le_affineLineGrading_of_le s _ _) (le_affineLineGrading_of_le s _ _) (predicate_bound_mono h.2.2.2.2.2 (s.up (i := 0))) ⟨ξ, rfl⟩ (spec gen) (r' 1)
+  have lc := map_mem_ideal_span_of_aeval_eq_zero (s := s) g id (le_affineLineGrading_of_le s _ _) (le_affineLineGrading_of_le s _ _) (predicate_bound_mono h.2.2.2.2.2 (s.up (i := 0))) ⟨ξ, rfl⟩ (spec gen) (r' 1)
   generalize hN : (of fun a b => T.d a (t b)) = N at d0
   have ex : ∀ a, ∃ D, IsDerivationAlong2 (RingHom.id _) D ∧ ∀ y, D (T.φ y) = T.φ (N⁻¹ a ⬝ᵥ fun l => T.d l y) := fun a => by
     obtain ⟨ψ, p⟩ := IsDerivationAlong2.hom (i := T.φ) (δ := fun y => T.φ (N⁻¹ a ⬝ᵥ fun l => T.d l y))

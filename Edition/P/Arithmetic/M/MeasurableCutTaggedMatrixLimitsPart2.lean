@@ -26,7 +26,7 @@ theorem energy_eq_indicator (η l : ℝ) : energy η l = K.S.indicator (PrimeCoo
 theorem energy_admissible (η l : ℝ) : isAdmissibleWeight p (energy η l) := (PrimeCoordinates.energy_admissible η l).indicator3 K.measurableSet_carrier
 section NumericalBounds2
 variable {leftWeight2 rightWeight3 : ℝ → ℝ≥0}
-theorem transitionWeights_sub_branch_cut (hb : BranchWeights p η' l' leftWeight2 rightWeight3) (h' : PrimeCoordinates.Orthogonal2 p η' l') (i : ℕ) {μ : ℝ}
+theorem transitionWeights_sub_branch_cut (hb : BranchWeights p η' l' leftWeight2 rightWeight3) (h' : PrimeCoordinates.WindowParameterBounds p η' l') (i : ℕ) {μ : ℝ}
     (hμ : μ ∈ Set.Ico (1 : ℝ) p) :
     transitionWeights η l j (residue_zero_iff_exists_nsmul p l') (K.S.indicator leftWeight2) i μ - doubleLowerThreshold η' l' = transitionWeights η l j (upperThreshold η' l') (energy η' l') i μ ∧
       transitionWeights η l j (residue_zero_iff_exists_nsmul p l') (K.S.indicator rightWeight3) i μ - doubleLowerThreshold η' l' = transitionWeights η l j (upperThreshold η' l') 0 i μ := by
@@ -42,7 +42,7 @@ theorem transitionWeights_sub_branch_cut (hb : BranchWeights p η' l' leftWeight
     · simp [transitionWeights, windowIndicator, ite_apply, hw, plus, minus]
     · simp [transitionWeights, windowIndicator, ite_apply, hw, gt.ne', gt.not_gt]
   · by_cases i₀ : i = 0 <;> simp [transitionWeights, windowIndicator, ite_apply, hw, i₀, plus, minus]
-theorem indicator_energy_mul (hb : BranchWeights p η' l' leftWeight2 rightWeight3) (h' : PrimeCoordinates.Orthogonal2 p η' l') {μ : ℝ} (hμ : μ ∈ Set.Ico (1 : ℝ) p) :
+theorem indicator_energy_mul (hb : BranchWeights p η' l' leftWeight2 rightWeight3) (h' : PrimeCoordinates.WindowParameterBounds p η' l') {μ : ℝ} (hμ : μ ∈ Set.Ico (1 : ℝ) p) :
     (K.S.indicator leftWeight2 μ * energy η' l' μ : ℝ) = energy η' l' μ * energy η' l' μ + doubleLowerThreshold η' l' * energy η' l' μ := by
   by_cases hS : μ ∈ K.S
   · simpa [energy, hS] using hb.indicator_energy_mul h' (Set.subset_univ _) hμ
@@ -54,7 +54,7 @@ def limitPair (O : GrowthActionCompatibility D η l G) (η' l' : ℝ) (a b : Lev
 def targetDegree (D : WeightedSupportSystem W) (η l : ℝ) (j : ℕ) (η' l' : ℝ) : W.M.F :=
   degree4 D η l j (upperThreshold η' l') (energy η' l') (inputCoord p j 0) ⊞₂ degree4 D η l j (upperThreshold η' l') 0 (inputCoord p j 1)
 
-variable [W.IsDense] (O : GrowthActionCompatibility D η l G) (h : PrimeCoordinates.Orthogonal2 p η l) (hG : Good D η l j G)
+variable [W.IsDense] (O : GrowthActionCompatibility D η l G) (h : PrimeCoordinates.WindowParameterBounds p η l) (hG : Good D η l j G)
 include h hG
 theorem norm_limitPair_sq : norm2 (limitPair O η' l' (basisVector 0) (basisVector 1)) ^ 2 =
     upperThreshold η' l' ^ 2 * (2 * (j * dyadicScale η)) + ∫ μ, (energy η' l' μ * energy η' l' μ : ℝ) ∂logMeasure p := by
@@ -72,7 +72,7 @@ theorem norm_targetDegree_sq : norm2 (targetDegree D η l j η' l') ^ 2 =
   simp
   ring
 
-variable {O} (h' : PrimeCoordinates.Orthogonal2 p η' l') {leftWeight2 rightWeight3 : ℝ → ℝ≥0} {u : W.M.F}
+variable {O} (h' : PrimeCoordinates.WindowParameterBounds p η' l') {leftWeight2 rightWeight3 : ℝ → ℝ≥0} {u : W.M.F}
 include h'
 theorem matches_growth_rescaled (hu : EventuallyMatchesGrowth G 1 (indicatorWeight3 {0, 1} (residue_zero_iff_exists_nsmul p l')) u) (i : ℕ) :
     EventuallyMatchesGrowth G 1 (indicatorWeight3 {0, 1} (upperThreshold η' l')) (shiftedPairModel j (doubleLowerThreshold η' l') u i) := by

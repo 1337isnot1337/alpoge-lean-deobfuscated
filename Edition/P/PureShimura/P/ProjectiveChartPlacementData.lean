@@ -101,7 +101,7 @@ theorem hgZero2 (ch : N.BoundedFrobeniusPrime) (aut : N.domainAutomorphismProper
   obtain ⟨T, hT, t1⟩ := hB.model.ratIndicator _ hy₁
   obtain ⟨f, inj⟩ := chart2 hB (fun k => hFamilyAnalytic _ (hThetaMem k)) hv1 t0
   obtain ⟨k₀, hWeightPos, full⟩ := hB.full
-  have f1 : ∀ {w φ}, D.hFLe3 M w φ → ∀ γ, ∀ v ∈ c.Ω, φ (c.pt (a γ v)) = D.idx5 (domainActionMatrix D γ.1) (c.pt v) ^ w * φ (c.pt v) :=
+  have f1 : ∀ {w φ}, D.IsAutomorphicForm M w φ → ∀ γ, ∀ v ∈ c.Ω, φ (c.pt (a γ v)) = D.idx5 (domainActionMatrix D γ.1) (c.pt v) ^ w * φ (c.pt v) :=
     fun h γ v hWitness => by rw [(pa γ v hWitness).2.1]; exact h.2 _ γ.2 _ (hPointMem v hWitness)
   have f2 : ∀ w, ∀ F ∈ 𝓗, (∀ γ, ∀ v ∈ c.Ω, F (a γ v) = (D.idx5 (domainActionMatrix D γ.1) (c.pt v) ^ k₀) ^ w * F v) →
       ∃ Q : MvPolynomial κ ℂ, Q.IsHomogeneous w ∧ ∀ v ∈ c.Ω, F v = eval (θ (c.pt v)) Q := fun w F x x' => by
@@ -110,7 +110,7 @@ theorem hgZero2 (ch : N.BoundedFrobeniusPrime) (aut : N.domainAutomorphismProper
       simp only [hActionDef, (c.bij.2 y hy).2.1, ← pow_mul] at this
       exact this⟩
     exact ⟨Q, hDerivClosed, fun v hWitness => (congrArg F (c.bij.1 v hWitness).2).symm.trans (hInvariant16 _ (hPointMem v hWitness))⟩
-  have hThetaWeight : ∀ k, D.hFLe3 M k₀ fun y => θ y k := fun k => mul_one k₀ ▸ (full 1 _).2
+  have hThetaWeight : ∀ k, D.IsAutomorphicForm M k₀ fun y => θ y k := fun k => mul_one k₀ ▸ (full 1 _).2
     ⟨.X k, MvPolynomial.isHomogeneous_X ℂ k, fun y _ => (MvPolynomial.eval_X k).symm⟩
   have hThetaTransform : ∀ k γ, ∀ v ∈ c.Ω, θ (c.pt (a γ v)) k = D.idx5 (domainActionMatrix D γ.1) (c.pt v) ^ k₀ * θ (c.pt v) k := fun k => f1 (hThetaWeight k)
   have hFactorPowNeZero : ∀ γ : D.level2 M, ∀ v ∈ c.Ω, D.idx5 (domainActionMatrix D γ.1) (c.pt v) ^ k₀ ≠ 0 := fun γ v hWitness z =>

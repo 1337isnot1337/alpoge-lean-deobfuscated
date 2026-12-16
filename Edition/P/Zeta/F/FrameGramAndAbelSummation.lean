@@ -172,7 +172,7 @@ theorem sum_range_ite_sub_succ (f : ℕ → ℝ) (i : ℕ) : ∀ n, i ≤ n →
       rw [Finset.sum_eq_zero fun j hj => if_neg (by simp only [Finset.mem_range] at hj; omega)]
       ring
 
-theorem left_independent_input_proof {n j k : ℕ} (hj : j < n) (hk : k < n) :
+theorem min_add_one_eq_sum_ite {n j k : ℕ} (hj : j < n) (hk : k < n) :
     ((min j k : ℕ) : ℝ) + 1 = ∑ i ∈ Finset.range n, if i ≤ j then (if i ≤ k then (1 : ℝ) else 0) else 0 := by
   have e : ∀ i, (if i ≤ j then (if i ≤ k then (1 : ℝ) else 0) else 0) = if i ≤ min j k then 1 else 0 := by
     intro i
@@ -194,7 +194,7 @@ theorem abel (n : ℕ) (f g : ℕ → ℝ) (hFLe6 : f n = 0) (hgn : g n = 0) :
       (f j - f (j + 1)) * (((min j k : ℕ) : ℝ) + 1) * (g k - g (k + 1)) =
         ∑ i ∈ Finset.range n, (if i ≤ j then f j - f (j + 1) else 0) * (if i ≤ k then g k - g (k + 1) else 0) := by
     intro j hj k hk
-    rw [left_independent_input_proof (Finset.mem_range.1 hj) (Finset.mem_range.1 hk), Finset.mul_sum, Finset.sum_mul]
+    rw [min_add_one_eq_sum_ite (Finset.mem_range.1 hj) (Finset.mem_range.1 hk), Finset.mul_sum, Finset.sum_mul]
     refine Finset.sum_congr rfl fun i _ => ?_
     split_ifs <;> ring
   calc _ = ∑ j ∈ Finset.range n, ∑ k ∈ Finset.range n, ∑ i ∈ Finset.range n,

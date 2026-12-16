@@ -60,7 +60,7 @@ theorem uniformTwistBound_of_unit_derivative (hK : CopyFamilyHypotheses) (Φ : N
   · obtain rfl := Finset.mem_singleton.1 hz
     refine ⟨?_, mul_ne_zero (mul_ne_zero hδ hε0) hκ, (hd E _ t ρ hgen hδ).2.trans d.le_succ⟩
     refine (hKappa.2 _ _ _ _ ?_ (hres.2.2 a) hResDelta).trans (smul_smul _ _ _)
-    rw [WittWeightAtLeast, mul_assoc, div_mul_cancel₀ _ hc]
+    rw [HasDifferentialCoefficient, mul_assoc, div_mul_cancel₀ _ hc]
     exact P.slope a
   · obtain ⟨w, hw1, hwSpec⟩ := hb.2 _ rfl
     have h1 : w * (ρ (P.δ a) * ε) ^ m = η' * ρ a ^ m := by

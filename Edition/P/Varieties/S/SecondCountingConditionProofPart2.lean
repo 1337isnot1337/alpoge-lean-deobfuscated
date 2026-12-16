@@ -54,7 +54,7 @@ theorem regular_of_forall_conductor_bound {m : ℕ} {g : R} (h : ∀ O : Valuati
   exact ⟨c, fun i => ⟨u i, a i⟩, e.symm⟩
 
 theorem exists_generating_model2 (localRingExists : LocalRingExists) {x y : Fin N → R} (l₀ : Fin N) (x0 : x ≠ 0) (hyNeZero7 : ∀ l, y l ≠ 0)
-    (hr : ∀ i j, x i / x j = y i / y j) {g : R} (hgNeZero5 : g ≠ 0) {a b : ℕ} (a0 : 0 < a) {z : Fin n → R} (f : UniformBounds2.hFLe3 z D)
+    (hr : ∀ i j, x i / x j = y i / y j) {g : R} (hgNeZero5 : g ≠ 0) {a b : ℕ} (a0 : 0 < a) {z : Fin n → R} (f : UniformBounds2.TranscendenceBasisWithDualDerivations z D)
     (hVariantPow : ∀ i j, GT.Regular2 D a (y i ^ b * y j / g))
     (cc : ∀ O : ValuationSubring R, Over K O → ∀ l, (∀ j, y j / y l ∈ O) → ∀ S : Fin n → Fin N,
       O.valuation (Matrix.of fun i j => D i (y (S j) / y l)).det ^ a ≤ O.valuation (y l ^ b * y l / g)) :

@@ -94,7 +94,7 @@ theorem effective_trace_orthogonal_bounds : EffectiveTraceOrthogonalBounds := fu
         have := (k1_2 _).2 h _ (hCombMemU y)
         rwa [show Fintype.linearCombination ℤ (fun k => (b k)ᵀ) y = (Fintype.linearCombination ℤ b y)ᵀ by
           simp only [Fintype.linearCombination_apply, transpose_sum, transpose_smul]] at this))
-    obtain ⟨s, z, s0, e⟩ := scale_transfer_props x
+    obtain ⟨s, z, s0, e⟩ := exists_int_multiple_matrix x
     obtain ⟨Φ, hΦ⟩ : ∃ Φ : Matrix ι ι ℤ →ₗ[ℤ] Matrix ι ι ℤ, ∀ w, Φ w =
         D • w - Fintype.linearCombination ℤ (fun k => (b k)ᵀ) (F (squareInterp b w)) :=
       ⟨D • LinearMap.id - Fintype.linearCombination ℤ (fun k => (b k)ᵀ) ∘ₗ F ∘ₗ squareInterp b, fun _ => rfl⟩

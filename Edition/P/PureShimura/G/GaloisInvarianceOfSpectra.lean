@@ -230,7 +230,7 @@ theorem exists_fixed_root {f : ℚ[X]} (m : f.Monic) {x : ℚ_[q]} (h : aeval x 
     div_lt_one₀ (pow_pos (by simpa [pos_iff_ne_zero] using q0) t)] at this
   exact this.not_ge (ht r (Multiset.mem_toFinset.2 a))
 
-theorem compare_of_coordinate_dependence (P : Place2 q) {S : Set ℂ} (f : S.Finite) (h : ∀ a ∈ S, IsIntegral ℚ a) : ∃ τ φ : ℂ ≃+* ℂ,
+theorem exists_fixing_aut_eq_conj_on_finite (P : Place2 q) {S : Set ℂ} (f : S.Finite) (h : ∀ a ∈ S, IsIntegral ℚ a) : ∃ τ φ : ℂ ≃+* ℂ,
     (∀ x, φ (P.j x) = P.j x) ∧ ∀ a ∈ S, φ a = τ.symm (σ (τ a)) := by
   obtain ⟨θ, -, i, e⟩ := paired_common_condition_proof f h
   let F := P.j.fieldRange
@@ -262,7 +262,7 @@ theorem is_galois_of_algebraic_alg_closed (P : Place2 q) {T : Set ℂ} {b : ℕ}
     (ha : aeval a p = 0) : σ a = a := by
   choose T' t1 t2 using fun i => exists_finset_of_mem_adjoin (F := ℚ) (S := Set.range P.j ∪ T)
     (Subfield.closure_mono Set.subset_union_right (ht i))
-  obtain ⟨τ, φ, f1, f2⟩ := compare_of_coordinate_dependence v s P (S := p.rootSet ℂ ∪ (⋃ i, T' i) ∩ T) ((p.rootSet_finite ℂ).union
+  obtain ⟨τ, φ, f1, f2⟩ := exists_fixing_aut_eq_conj_on_finite v s P (S := p.rootSet ℂ ∪ (⋃ i, T' i) ∩ T) ((p.rootSet_finite ℂ).union
     ((Set.finite_iUnion fun i => (T' i).finite_toSet).inter_of_left T)) fun a m => IsAlgebraic.isIntegral
       (m.elim (fun m => ⟨p, p0, aeval_eq_zero_of_mem_rootSet m⟩) fun m => (hs a m.2).1)
   have k : aeval (τ.symm a) p = 0 := (aeval_algHom_apply τ.symm.toRingHom.toRatAlgHom a p).trans (by rw [ha, map_zero])

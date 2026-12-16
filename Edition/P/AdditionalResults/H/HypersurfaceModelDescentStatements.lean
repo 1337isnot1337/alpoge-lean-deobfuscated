@@ -9,19 +9,19 @@ set_option autoImplicit false
 
 namespace ValuationHeights3.M
 open MvPolynomial IntermediateField BoundContext ArithmeticBackground DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta
-open SupplementaryConsequences.C (left_supplement_of_base Definable3 FieldPredicate2)
+open SupplementaryConsequences.C (polynomialFromCoefficients Definable3 FieldPredicate2)
 open Fintype (card)
 noncomputable section
 abbrev ExponentVector (N d : ℕ) := Fin (N + 1) → Fin (d + 1)
 section
 variable {M κ δ : ℕ} {K : Type} [Field K]
-def dehomogenize11 : hFLe3 (κ + 1) K →ₐ[K] hFLe3 κ K := bind₁ (Fin.cons 1 X)
-def blockProjectionMatrix (e : Fin (κ + 1) ↪ Fin (M + 1)) (n : Fin (M + 1) → K) : hFLe3 (κ + 1) K →ₐ[K] hFLe3 M K :=
+def dehomogenize11 : FinSuccPolynomial (κ + 1) K →ₐ[K] FinSuccPolynomial κ K := bind₁ (Fin.cons 1 X)
+def blockProjectionMatrix (e : Fin (κ + 1) ↪ Fin (M + 1)) (n : Fin (M + 1) → K) : FinSuccPolynomial (κ + 1) K →ₐ[K] FinSuccPolynomial M K :=
   bind₁ (Fin.cons (X (e 0)) (Fin.cons (∑ i, C (n i) * X i) fun j => X (e j.succ)))
-structure Orthogonal2 (I : Ideal (hFLe3 M K)) (e : Fin (κ + 1) ↪ Fin (M + 1)) (n : Fin (M + 1) → K) (H : hFLe3 (κ + 1) K)
-    (A : Fin (M + 1) → hFLe3 (κ + 1) K) : Prop where
-  ind : ∀ P : hFLe3 κ K, rename e P ∈ I → P = 0
-  exists_torsion_mul_eval_ne_zero : Irreducible (dehomogenize11 H)
+structure IsHypersurfaceProjection (I : Ideal (FinSuccPolynomial M K)) (e : Fin (κ + 1) ↪ Fin (M + 1)) (n : Fin (M + 1) → K) (H : FinSuccPolynomial (κ + 1) K)
+    (A : Fin (M + 1) → FinSuccPolynomial (κ + 1) K) : Prop where
+  ind : ∀ P : FinSuccPolynomial κ K, rename e P ∈ I → P = 0
+  dehomogenization_irreducible : Irreducible (dehomogenize11 H)
   key : ∀ R m, R.IsHomogeneous m → (blockProjectionMatrix e n R ∈ I ↔ dehomogenize11 H ∣ dehomogenize11 R)
   eq : ∀ i, blockProjectionMatrix e n (A i) * X (e 0) - blockProjectionMatrix e n (A (e 0)) * X i ∈ I
   off : blockProjectionMatrix e n (A (e 0)) ∉ I
@@ -40,15 +40,15 @@ structure TaggedSlotIndex (M κ δ : ℕ) where
 namespace TaggedSlotIndex
 variable {M κ δ : ℕ} (σ : TaggedSlotIndex M κ δ) {K : Type} [Field K] (b : Fin σ.s → K)
 def Le (g : ℕ) : Prop := M + δ + σ.s + σ.d + σ.t ≤ g
-abbrev H : hFLe3 (κ + 1) K := left_supplement_of_base (b ∘ σ.h)
-abbrev A (i : Fin (M + 1)) : hFLe3 (κ + 1) K := left_supplement_of_base (b ∘ σ.a i)
-abbrev F (i : Fin (M + 1)) : hFLe3 M K := left_supplement_of_base (b ∘ σ.f i)
-abbrev π : hFLe3 (κ + 1) K →ₐ[K] hFLe3 M K := blockProjectionMatrix σ.e (b ∘ σ.n)
-abbrev squareSlot (i : Fin (M + 1)) : hFLe3 M K := X i ^ (σ.t + δ) - ∑ l, left_supplement_of_base (b ∘ σ.c i l) * σ.F b l
-def IsMember2 (P : hFLe3 M K) : Prop := dehomogenize11 (σ.H b) ∣ bind₁ (fun i => dehomogenize11 (σ.A b i)) P
+abbrev H : FinSuccPolynomial (κ + 1) K := polynomialFromCoefficients (b ∘ σ.h)
+abbrev A (i : Fin (M + 1)) : FinSuccPolynomial (κ + 1) K := polynomialFromCoefficients (b ∘ σ.a i)
+abbrev F (i : Fin (M + 1)) : FinSuccPolynomial M K := polynomialFromCoefficients (b ∘ σ.f i)
+abbrev π : FinSuccPolynomial (κ + 1) K →ₐ[K] FinSuccPolynomial M K := blockProjectionMatrix σ.e (b ∘ σ.n)
+abbrev squareSlot (i : Fin (M + 1)) : FinSuccPolynomial M K := X i ^ (σ.t + δ) - ∑ l, polynomialFromCoefficients (b ∘ σ.c i l) * σ.F b l
+def IsMember2 (P : FinSuccPolynomial M K) : Prop := dehomogenize11 (σ.H b) ∣ bind₁ (fun i => dehomogenize11 (σ.A b i)) P
 structure NondegenerateSetup : Prop where
   one : b (σ.h σ.μ) = 1
-  exists_torsion_mul_eval_ne_zero : Irreducible (dehomogenize11 (σ.H b))
+  dehomogenization_irreducible : Irreducible (dehomogenize11 (σ.H b))
   del : ¬ σ.IsMember2 b (X (σ.e 0))
   boundedPolyCount_bound : ∀ j : Fin κ, dehomogenize11 (σ.H b) ∣ dehomogenize11 (σ.A b (σ.e j.succ)) - dehomogenize11 (σ.A b (σ.e 0)) * X j.succ
   on : σ.IsMember2 b (bind₁ (σ.F b) (σ.π b (σ.H b)))
@@ -56,26 +56,26 @@ structure NondegenerateSetup : Prop where
   off : ¬ σ.IsMember2 b (bind₁ (σ.F b) (X (σ.e 0) * σ.π b (σ.A b (σ.e 0))))
   bounded_integral_coefficient_space : ∀ i, σ.IsMember2 b (σ.squareSlot b i)
 def Ab : Prop := ∀ (L : Type) [Field L] [IsAlgClosed L] [Algebra K L], σ.NondegenerateSetup (algebraMap K L ∘ b)
-def IsDefiningIdeal (I : Ideal (hFLe3 M K)) : Prop := Hom I ∧ ∀ P m, P.IsHomogeneous m → (P ∈ I ↔ σ.IsMember2 b P)
+def IsDefiningIdeal (I : Ideal (FinSuccPolynomial M K)) : Prop := Hom I ∧ ∀ P m, P.IsHomogeneous m → (P ∈ I ↔ σ.IsMember2 b P)
 def FieldInequalityAt (z : Fin (M + 1) → K) : Prop := ∃ w, eval w (dehomogenize11 (σ.H b)) = 0 ∧ eval w (dehomogenize11 (σ.A b (σ.e 0))) ≠ 0 ∧
   ∀ i, eval w (dehomogenize11 (σ.A b i)) = eval w (dehomogenize11 (σ.A b (σ.e 0))) * z i
 end TaggedSlotIndex
 
-def AnalyticFrameCoordinates : Prop := ∀ (K : Type) [Field K] N d, (∀ u : ExponentVector N d → K, (left_supplement_of_base u).IsHomogeneous d ∧ (∀ (L : Type) [Field L] (φ : K →+* L),
-  MvPolynomial.map φ (left_supplement_of_base u) = left_supplement_of_base (φ ∘ u))) ∧ (∀ P : hFLe3 N K, P.IsHomogeneous d → ∃ u : ExponentVector N d → K, left_supplement_of_base u = P) ∧
-  (∀ P : hFLe3 N K, P.totalDegree ≤ d → ∃ u : ExponentVector (N + 1) d → K, dehomogenize11 (left_supplement_of_base u) = P) ∧ ∀ u : ExponentVector (N + 1) d → K, (dehomogenize11 (left_supplement_of_base u)).totalDegree ≤ d ∧
-    (∀ μ : ExponentVector (N + 1) d, ∑ i, (μ i : ℕ) = d → (dehomogenize11 (left_supplement_of_base u)).coeff (Finsupp.equivFunOnFinite.symm fun i => μ i.succ) = u μ) ∧
-    ∀ α ∈ (dehomogenize11 (left_supplement_of_base u)).support, ∃ μ : ExponentVector (N + 1) d, ∑ i, (μ i : ℕ) = d ∧ ∀ i, α i = μ i.succ
-def MinimalRelationDividesAll : Prop := ∀ (K L : Type) [Field K] [Field L] [Algebra K L] κ (χ : hFLe3 κ K) (w : Fin (κ + 1) → L), Irreducible χ →
+def AnalyticFrameCoordinates : Prop := ∀ (K : Type) [Field K] N d, (∀ u : ExponentVector N d → K, (polynomialFromCoefficients u).IsHomogeneous d ∧ (∀ (L : Type) [Field L] (φ : K →+* L),
+  MvPolynomial.map φ (polynomialFromCoefficients u) = polynomialFromCoefficients (φ ∘ u))) ∧ (∀ P : FinSuccPolynomial N K, P.IsHomogeneous d → ∃ u : ExponentVector N d → K, polynomialFromCoefficients u = P) ∧
+  (∀ P : FinSuccPolynomial N K, P.totalDegree ≤ d → ∃ u : ExponentVector (N + 1) d → K, dehomogenize11 (polynomialFromCoefficients u) = P) ∧ ∀ u : ExponentVector (N + 1) d → K, (dehomogenize11 (polynomialFromCoefficients u)).totalDegree ≤ d ∧
+    (∀ μ : ExponentVector (N + 1) d, ∑ i, (μ i : ℕ) = d → (dehomogenize11 (polynomialFromCoefficients u)).coeff (Finsupp.equivFunOnFinite.symm fun i => μ i.succ) = u μ) ∧
+    ∀ α ∈ (dehomogenize11 (polynomialFromCoefficients u)).support, ∃ μ : ExponentVector (N + 1) d, ∑ i, (μ i : ℕ) = d ∧ ∀ i, α i = μ i.succ
+def MinimalRelationDividesAll : Prop := ∀ (K L : Type) [Field K] [Field L] [Algebra K L] κ (χ : FinSuccPolynomial κ K) (w : Fin (κ + 1) → L), Irreducible χ →
   (AlgebraicIndependent K fun j : Fin κ => w j.succ) → aeval w χ = 0 → ∀ P, aeval w P = 0 → χ ∣ P
-def DivisibilityDescendsInjective : Prop := ∀ (R K : Type) [CommRing R] [CommRing K] (φ : R →+* K) κ (χ P : hFLe3 κ R) α, Function.Injective φ → χ.coeff α = 1 →
+def DivisibilityDescendsInjective : Prop := ∀ (R K : Type) [CommRing R] [CommRing K] (φ : R →+* K) κ (χ P : FinSuccPolynomial κ R) α, Function.Injective φ → χ.coeff α = 1 →
   MvPolynomial.map φ χ ∣ MvPolynomial.map φ P → χ ∣ P
 
 def GenericPointNormalization : Prop := ForAllPeriodSetups fun {M κ _} D k _ => ∃ (L : Type) (_ : Field L) (_ : Algebra Qbar L) (x : Fin (M + 1) → L) (e : Fin (κ + 1) ↪ Fin (M + 1)),
-  (∀ P m, P.IsHomogeneous m → (aeval x P = 0 ↔ P ∈ D.I)) ∧ (∀ P : hFLe3 κ Qbar, rename e P ∈ D.I → P = 0) ∧ x (e 0) = 1 ∧
+  (∀ P m, P.IsHomogeneous m → (aeval x P = 0 ↔ P ∈ D.I)) ∧ (∀ P : FinSuccPolynomial κ Qbar, rename e P ∈ D.I → P = 0) ∧ x (e 0) = 1 ∧
     ModPReduction Qbar (T 9 k) (fun j : Fin κ => x (e j.succ)) x
-def OrthogonalFormExists : Prop := ForAllPeriodSetups fun {M κ _} D k _ => ∃ d ≤ T 20 k, ∃ (e : _) (n : Fin (M + 1) → ℕ) (u : ExponentVector (κ + 1) d → Qbar)
-  (a : Fin (M + 1) → ExponentVector (κ + 1) d → Qbar) (μ : ExponentVector (κ + 1) d), (∀ i, n i ≤ d) ∧ Orthogonal2 D.I e (fun i => n i) (left_supplement_of_base u) (fun i => left_supplement_of_base (a i)) ∧
+def ExistsBoundedHypersurfacePresentation : Prop := ForAllPeriodSetups fun {M κ _} D k _ => ∃ d ≤ T 20 k, ∃ (e : _) (n : Fin (M + 1) → ℕ) (u : ExponentVector (κ + 1) d → Qbar)
+  (a : Fin (M + 1) → ExponentVector (κ + 1) d → Qbar) (μ : ExponentVector (κ + 1) d), (∀ i, n i ≤ d) ∧ IsHypersurfaceProjection D.I e (fun i => n i) (polynomialFromCoefficients u) (fun i => polynomialFromCoefficients (a i)) ∧
     ∑ i, (μ i : ℕ) = d ∧ (μ 1 : ℕ) ≠ 0 ∧ u μ ≠ 0
 def Lower (U : ℝ) {ι : Type} (q : ι → ℚ) : Prop := ∀ i, SupplementaryConditions.logHouse ![1, q i] ≤ U
 def LogHeightEvaluationBounds : Prop := (∀ (γ : Type) [Fintype γ] g (R : MvPolynomial γ ℤ) (c : γ → ℚ) (U : ℝ), card γ ≤ g → Bounded2 g R → 1 ≤ U → Lower U c →
@@ -87,7 +87,7 @@ def RationalPeriodicPointsBounded : Prop := ForAllPeriodSetups fun {M _ _} D k G
   Lower U p ∧ Lower U q ∧ c ≠ 0 ∧ (x = fun i => (p i : Qbar)) ∧ c • map_mem2 D.F x = fun i => (q i : Qbar)}
 structure shareChannel {M κ δ : ℕ} (D : depth4 M κ δ) (σ : TaggedSlotIndex M κ δ) (b : Fin σ.s → Qbar) : Prop where
   one : b (σ.h σ.μ) = 1
-  par : Orthogonal2 D.I σ.e (b ∘ σ.n) (σ.H b) (σ.A b)
+  par : IsHypersurfaceProjection D.I σ.e (b ∘ σ.n) (σ.H b) (σ.A b)
   sp : ∃ a : Qbar, a ≠ 0 ∧ ∀ i, σ.F b i - C a * D.F i ∈ D.I ∧ σ.squareSlot b i ∈ D.I
 def BoundedSharedSetupExists : Prop := ForAllPeriodSetups fun {M κ δ} D k G => T 40 k ≤ G → ∀ U : ℝ, 1 ≤ U → D.ActiveKeysBounded 1 U → ∃ (σ : TaggedSlotIndex M κ δ) (b : Fin σ.s → ℚ),
   σ.Le (T 30 k) ∧ Lower ((T 40 k : ℕ) * U) b ∧ shareChannel D σ fun i => b i
@@ -107,9 +107,9 @@ def HypothesesTransferSpecialisation : Prop := ∀ M κ δ (σ : TaggedSlotIndex
 
 def ForAllGaloisExtensions (P : ∀ {M κ δ : ℕ} (σ : TaggedSlotIndex M κ δ) (Ω : Type) [Field Ω] [CharZero Ω], (Fin σ.s → Ω) → Prop) : Prop :=
   ∀ M κ δ (σ : TaggedSlotIndex M κ δ) (Ω : Type) [Field Ω] [CharZero Ω] β, σ.Ab β → P σ Ω β
-def InvariantPrimeIdealExists : Prop := ForAllGaloisExtensions fun {M κ _} σ Ω _ _ β => ∃ I : Ideal (hFLe3 M Ω), σ.IsDefiningIdeal β I ∧
+def InvariantPrimeIdealExists : Prop := ForAllGaloisExtensions fun {M κ _} σ Ω _ _ β => ∃ I : Ideal (FinSuccPolynomial M Ω), σ.IsDefiningIdeal β I ∧
   (∀ (L : Type) [Field L] [Algebra Ω L], (I.map (MvPolynomial.map (algebraMap Ω L))).IsPrime) ∧
-  Algebra.trdeg Ω (hFLe3 M Ω ⧸ I) = (κ + 1 : ℕ) ∧ (∀ P ∈ I, bind₁ (σ.F β) P ∈ I) ∧ ∀ i, σ.squareSlot β i ∈ I
+  Algebra.trdeg Ω (FinSuccPolynomial M Ω ⧸ I) = (κ + 1 : ℕ) ∧ (∀ P ∈ I, bind₁ (σ.F β) P ∈ I) ∧ ∀ i, σ.squareSlot β i ∈ I
 def SpecialisationOverAlgClosed : Prop := ForAllGaloisExtensions fun {M κ _} σ Ω _ _ β => ∀ I, σ.IsDefiningIdeal β I → ∀ q (S : Fin q → Fin σ.s) j m, σ.Le j → B.StructuralData j (β ∘ S) β →
   ∃ (L : Type) (_ : Field L) (_ : IsAlgClosed L) (_ : CharZero L) (_ : Algebra Ω L) (x : Fin m → Fin (M + 1) → L), AlgIndependent I κ x ∧
     (∀ i, x i (σ.e 0) = 1) ∧ IsTranscendenceBasis Ω (fun p : Fin m × Fin κ => x p.1 (σ.e p.2.succ)) ∧

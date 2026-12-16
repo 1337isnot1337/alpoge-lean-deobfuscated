@@ -219,7 +219,7 @@ theorem slice (fx : IsTrivialOn) (ext : FrobeniusProjectiveFiltration.ResiduePow
   have hProdNe9 : ∏ i ∈ T, F.embed2 θ c₀ q i ≠ 0 := Finset.prod_ne_zero_iff.2 fun i hi => div_ne_zero (Finset.prod_ne_zero_iff.1 hχ i hi) hc
   choose P' cartanForm_map_one complement_mul_add theta_structure_properties using fun c => lift K (a2 c) (k2 c)
   obtain ⟨isGood, b1, b2⟩ := exists_specialization_outside_finite_set ext hj he (fun c => ⟨_, k1_2 (Fin.cons c (Fin.cons c₀ j)), _, cartanForm_map_one _, fun h => p2 _ (complement_mul_add _ h), by
-    have := scale_transfer_props (cartanForm_map_one (Fin.cons c (Fin.cons c₀ j))) (θ q c₀)⁻¹ (θ q ∘ Fin.cons c (Fin.cons c₀ j))
+    have := aeval_smul_of_isHomogeneous (cartanForm_map_one (Fin.cons c (Fin.cons c₀ j))) (θ q c₀)⁻¹ (θ q ∘ Fin.cons c (Fin.cons c₀ j))
     rw [theta_structure_properties _ (θ q ∘ _), transpose_mul_killingForm_comm _ q hq, mul_zero] at this
     rw [← this]; congr 2; funext i
     refine Fin.cases ?_ (fun i => Fin.cases ?_ (fun i => ?_) i) i

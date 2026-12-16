@@ -46,7 +46,7 @@ theorem inj {f : ∀ a, Fin (p a) → Fin (k a)} (hp : bigN Γ p) (hf : Datum2 �
 theorem admissible_comp {f : ∀ a, Fin (p a) → Fin (k a)} {ξ : ∀ a, Fin (k a) → ℂ} (hf : Datum2 Γ f) (hξ : Vec2 Γ ξ) : Vec2 Γ fun a => ξ a ∘ f a :=
   isVector_of_coords K fun _ _ s _ hi => (definable_comp_apply2 K s hξ (isIndex_fin_apply K (hSizeBound17 K s hf :) hi) :)
 
-theorem left_supplement_of_base {τ : ∀ a, Fin (p a) → ℂ} {π : ∀ a, (Fin (m a) → Fin (p a)) → ℂ} {t : ∀ a, Fin (q a) → Fin (p a) → ℂ} (hm : bigN Γ m)
+theorem definable_option_mul_multilinear_contract {τ : ∀ a, Fin (p a) → ℂ} {π : ∀ a, (Fin (m a) → Fin (p a)) → ℂ} {t : ∀ a, Fin (q a) → Fin (p a) → ℂ} (hm : bigN Γ m)
     (hp : bigN Γ p) (hτ : Vec2 Γ τ) (hπ : Vec2 Γ π) (ht : Vec2 Γ fun a (r : Fin (q a) × Fin (p a)) => t a r.1 r.2) :
     Vec2 Γ fun a (u : Option (Fin (p a)) × (Fin (m a) → Fin (q a))) => u.1.elim 1 (τ a) * multilinearContract (π a) (t a ∘ u.2) :=
   isVector_of_coords K fun _ σ s u hu => segmentProfile K (definable_comp_apply2 K s (isVector_option_elim_one K (sort_fin2 K hp) hτ) (isIndex_prod_components K hu).1 :)

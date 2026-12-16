@@ -231,7 +231,7 @@ theorem mem_growth_closure_of_matches {G : LevelFunction W j} {g : LinearGroup p
     x ∈ growthMatchingClosure G g :=
   subset_closure ⟨_, h⟩
 
-variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : Orthogonal2 p η l) {G : LevelFunction W j} (hG : Good D η l j G)
+variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : WindowParameterBounds p η l) {G : LevelFunction W j} (hG : Good D η l j G)
   {g g' : LinearGroup p j} {s s' : Finset ℕ} {ϱ : ℝ≥0} {x y : W.M.F}
 
 include h hG

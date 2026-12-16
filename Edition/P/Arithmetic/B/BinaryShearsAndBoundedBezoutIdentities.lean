@@ -16,22 +16,22 @@ namespace ShearIdentities
 
 variable {R : Type} [CommRing R]
 
-lemma shear_X_zero (j : R) : shearMatrix j (X 0) = X 0 - C j * X 1 := by
-  simp [shearMatrix]
+lemma shear_X_zero (j : R) : shearPoly j (X 0) = X 0 - C j * X 1 := by
+  simp [shearPoly]
 
-lemma shear_X_one2 (j : R) : shearMatrix j (X 1) = X 1 := by
-  simp [shearMatrix]
+lemma shear_X_one2 (j : R) : shearPoly j (X 1) = X 1 := by
+  simp [shearPoly]
 
-lemma shear_C (j a : R) : shearMatrix j (C a) = C a := by
-  simp [shearMatrix, algebraMap_eq]
+lemma shear_C (j a : R) : shearPoly j (C a) = C a := by
+  simp [shearPoly, algebraMap_eq]
 
-lemma shear_add (j : R) (p q : MvPolynomial (Fin 2) R) : shearMatrix j (p + q) =
-    shearMatrix j p + shearMatrix j q := by
-  simp [shearMatrix]
+lemma shear_add (j : R) (p q : MvPolynomial (Fin 2) R) : shearPoly j (p + q) =
+    shearPoly j p + shearPoly j q := by
+  simp [shearPoly]
 
-lemma shear_mul (j : R) (p q : MvPolynomial (Fin 2) R) : shearMatrix j (p * q) =
-    shearMatrix j p * shearMatrix j q := by
-  simp [shearMatrix]
+lemma shear_mul (j : R) (p q : MvPolynomial (Fin 2) R) : shearPoly j (p * q) =
+    shearPoly j p * shearPoly j q := by
+  simp [shearPoly]
 
 lemma eval_aeval_eq_eval_comp5 (v : Fin 2 → R) (g : Fin 2 → MvPolynomial (Fin 2) R) (φ : MvPolynomial (Fin 2) R) :
     eval v (aeval g φ) = eval (fun i => eval v (g i)) φ := by
@@ -41,31 +41,31 @@ lemma eval_aeval_eq_eval_comp5 (v : Fin 2 → R) (g : Fin 2 → MvPolynomial (Fi
   | mul_X p n hp => rw [map_mul, map_mul, map_mul, hp, aeval_X, eval_X]
 
 lemma eval_shear_add_mul (j : R) (G : MvPolynomial (Fin 2) R) (x y : R) :
-    evalBinaryForm (shearMatrix j G) (x + j * y) y = evalBinaryForm G x y := by
-  unfold evalBinaryForm shearMatrix
+    evalBinaryForm (shearPoly j G) (x + j * y) y = evalBinaryForm G x y := by
+  unfold evalBinaryForm shearPoly
   rw [eval_aeval_eq_eval_comp5]
   congr 2
   funext i
   fin_cases i <;> simp
 
 lemma eval_shear_zero_one (j : R) (G : MvPolynomial (Fin 2) R) :
-    evalBinaryForm (shearMatrix j G) 0 1 = evalBinaryForm G (-j) 1 := by
+    evalBinaryForm (shearPoly j G) 0 1 = evalBinaryForm G (-j) 1 := by
   have h := eval_shear_add_mul j G (-j) 1
   simpa using h
 
 lemma shear_is_homogeneous (j : R) (G : MvPolynomial (Fin 2) R) (q : ℕ) (hG : G.IsHomogeneous q) :
-    (shearMatrix j G).IsHomogeneous q := by
+    (shearPoly j G).IsHomogeneous q := by
   have h := hG.aeval (![X 0 - C j * X 1, X 1] : Fin 2 → MvPolynomial (Fin 2) R) (n := 1)
       (fun i => by
     fin_cases i
     · simpa using (isHomogeneous_X R 0).sub ((isHomogeneous_C_mul_X j 1))
     · simpa using isHomogeneous_X R 1)
   rw [one_mul] at h
-  unfold shearMatrix
+  unfold shearPoly
   exact h
 
 lemma map_shear {S : Type} [CommRing S] (f : R →+* S) (j : R) (G : MvPolynomial (Fin 2) R) :
-    map f (shearMatrix j G) = shearMatrix (f j) (map f G) := by
+    map f (shearPoly j G) = shearPoly (f j) (map f G) := by
   induction G using MvPolynomial.induction_on with
   | C a => simp [shear_C]
   | add p q hp hq => simp [shear_add, hp, hq]
@@ -73,18 +73,18 @@ lemma map_shear {S : Type} [CommRing S] (f : R →+* S) (j : R) (G : MvPolynomia
     rw [shear_mul, map_mul, hp, map_mul, shear_mul, map_X]
     fin_cases n <;> simp [shear_X_zero, shear_X_one2]
 
-lemma shear_neg_shear_X_zero (j : R) : shearMatrix (-j) (shearMatrix j (X 0)) = X 0 := by
+lemma shear_neg_shear_X_zero (j : R) : shearPoly (-j) (shearPoly j (X 0)) = X 0 := by
   rw [shear_X_zero]
-  simp [shearMatrix, algebraMap_eq]
+  simp [shearPoly, algebraMap_eq]
 
-lemma shear_neg_shear (j : R) (G : MvPolynomial (Fin 2) R) : shearMatrix (-j) (shearMatrix j G) = G := by
+lemma shear_neg_shear (j : R) (G : MvPolynomial (Fin 2) R) : shearPoly (-j) (shearPoly j G) = G := by
   induction G using MvPolynomial.induction_on with
   | C a => simp [shear_C]
   | add p q hp hq => simp [shear_add, hp, hq]
   | mul_X p n hp =>
     rw [shear_mul, shear_mul, hp]
     fin_cases n
-    · show p * shearMatrix (-j) (shearMatrix j (X 0)) = p * X 0
+    · show p * shearPoly (-j) (shearPoly j (X 0)) = p * X 0
       rw [shear_neg_shear_X_zero]
     · simp [shear_X_one2]
 
@@ -156,18 +156,18 @@ open MvPolynomial
 namespace SquarefreeShearFromIdentities
 
 theorem shear_mul {R : Type} [CommRing R] (j : R) (a b : MvPolynomial (Fin 2) R) :
-    shearMatrix j (a * b) = shearMatrix j a * shearMatrix j b := by
-  unfold shearMatrix
+    shearPoly j (a * b) = shearPoly j a * shearPoly j b := by
+  unfold shearPoly
   exact map_mul _ a b
 
 theorem shear_dvd_of_dvd {R : Type} [CommRing R] (j : R) {a b : MvPolynomial (Fin 2) R} (h : a ∣ b) :
-    shearMatrix j a ∣ shearMatrix j b := by
-  unfold shearMatrix
+    shearPoly j a ∣ shearPoly j b := by
+  unfold shearPoly
   exact map_dvd _ h
 
 theorem is_unit_shear {R : Type} [CommRing R] (j : R) {a : MvPolynomial (Fin 2) R} (h : IsUnit a) :
-    IsUnit (shearMatrix j a) := by
-  unfold shearMatrix
+    IsUnit (shearPoly j a) := by
+  unfold shearPoly
   exact h.map _
 
 end SquarefreeShearFromIdentities
@@ -175,10 +175,10 @@ end SquarefreeShearFromIdentities
 open SquarefreeShearFromIdentities in
 theorem squarefree_shear_of_identities : SquarefreeShearFromIdentities := by
   intro hA K _ j G hG x hx
-  have hinv : shearMatrix j (shearMatrix (-j) x) = x := by
+  have hinv : shearPoly j (shearPoly (-j) x) = x := by
     simpa using (hA K (-j) x).2.2.2.2
-  have hShearInv : shearMatrix (-j) (shearMatrix j G) = G := (hA K j G).2.2.2.2
-  have hd : shearMatrix (-j) x * shearMatrix (-j) x ∣ G := by
+  have hShearInv : shearPoly (-j) (shearPoly j G) = G := (hA K j G).2.2.2.2
+  have hd : shearPoly (-j) x * shearPoly (-j) x ∣ G := by
     rw [← shear_mul, ← hShearInv]
     exact shear_dvd_of_dvd (-j) hx
   rw [← hinv]

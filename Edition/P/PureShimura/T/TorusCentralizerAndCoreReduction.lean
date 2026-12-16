@@ -39,7 +39,7 @@ def SmallTorsionElementExists : Prop := UniformDedekindZetaZeroFreeRegion → fo
   0 < N₀ → IsIntegral ℤ ((N₀ : ℚ) • δ₀) → Lower2 (N₀ ^ j) δ₀ → ∃ η j' q, ∃ N' : ℕ, weightAt P γ η j' ∧ FixesCombinedOffsets a 𝔱 η ∧ hasDenominatorBound N' η ∧
     (N' : ℝ) ≤ (N * p + Real.log N₀) ^ c ∧ fixedVectorsCommuteAt D q η ∧
     ((η - 1).map (· q)).rank ≤ (minpoly ℚ_[q.1.1] (η.map (· q))).natDegree - 1
-def ApproximatingTranslateExists : Prop := forAllLargePrimeData fun {D _ p _} e c => ∀ Λ ϱ, ∀ j ∈ FiniteGrowthAlgebra.G e.H ⊤ e.W.toSubring, ∀ (E : hFLe3 e) (δ : SquareMatrix D.n ℚ) x (N : ℕ),
+def ApproximatingTranslateExists : Prop := forAllLargePrimeData fun {D _ p _} e c => ∀ Λ ϱ, ∀ j ∈ FiniteGrowthAlgebra.G e.H ⊤ e.W.toSubring, ∀ (E : EnvironmentMatrix e) (δ : SquareMatrix D.n ℚ) x (N : ℕ),
   e.DiagonalTorsion Λ ϱ → e.isFixedTorusConjugate ϱ j → (∀ i, e.H.wt i ≠ 0 → (ϱ⁻¹ * e.C j * ϱ) i i ≠ 1) → E.rank = e.s.N → e.C j * E = E * normProduct.criterion_of_coordinate_denominators δ →
   x ∈ D.X → normProduct.IsBoundedIsogeny D D N δ → normProduct.translateWitt δ x = x → ∃ rhoPrime, ∃ B : ℕ, e.DiagonalTorsion Λ rhoPrime ∧ (∀ g, e.isFixedTorusConjugate ϱ g → e.isFixedTorusConjugate rhoPrime g) ∧
     p ^ B ≤ (N * p) ^ c ∧ ∀ i i', e.v.ν (rhoPrime i i') ≤ p ^ B

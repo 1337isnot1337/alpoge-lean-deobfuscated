@@ -15,16 +15,16 @@ noncomputable section
 namespace MixedShimura3.T
 open Matrix PureShimura2 PureShimura2.LinearGroup PureShimura2.LinearGroup.isChartPlace MixedDatum ShimuraComponentBounds ShimuraComponentBounds.Morphism3
 open PureShimuraBounds2 (ContainsSpecialLinear2 A coeffBound2 scaledThetaPairs)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open MixedShimura2 (reindexedBlockDiagonal co degree_le_of_bounded_shear)
 open MixedShimura2.C (projectively_equivalent_symm projectively_equivalent_trans)
 variable {g r M : ℕ}
 
-theorem proportional_shear_product {𝔲 : MixedShimura2.Sub r} (𝒟 : MixedShimura2.AsympMonotone g r M 𝔲) {c c'} (h : Orthogonal2 c c') : Orthogonal2 (degree_le_of_bounded_shear 𝒟.α c) fun i => ∏ k, c' k ^ 𝒟.α i k := by
+theorem proportional_shear_product {𝔲 : MixedShimura2.Sub r} (𝒟 : MixedShimura2.AsympMonotone g r M 𝔲) {c c'} (h : NonzeroScalarProportional c c') : NonzeroScalarProportional (degree_le_of_bounded_shear 𝒟.α c) fun i => ∏ k, c' k ^ 𝒟.α i k := by
   obtain ⟨N, n⟩ : ∃ N, ∀ i, (𝒟.α i).degree = N :=
     (isEmpty_or_nonempty _).elim (fun _ => ⟨0, isEmptyElim⟩) fun ⟨j⟩ => ⟨_, fun i => (𝒟.hom i j).1⟩
   exact (funext fun i => Finsupp.prod_fintype _ _ fun _ => pow_zero _ : degree_le_of_bounded_shear 𝒟.α c' = _) ▸ MixedShimura2.C.proportional_homogeneous_monomials n h
-theorem exists_scalar_of_proportional_product {κ ι : Type} {a a' : κ → ℂ} {b : ι → ℂ} {w} (h : Orthogonal2 a a') (p : Orthogonal2 (htPos2 a b) w) :
+theorem exists_scalar_of_proportional_product {κ ι : Type} {a a' : κ → ℂ} {b : ι → ℂ} {w} (h : NonzeroScalarProportional a a') (p : NonzeroScalarProportional (htPos2 a b) w) :
     ∃ s : ℂ, s ≠ 0 ∧ ∀ i, w i = a' i.1 * (s • b) i.2 :=
   let ⟨s, u, v⟩ := projectively_equivalent_trans (tensor_proportional2 (projectively_equivalent_symm h) ⟨1, one_ne_zero, (one_smul _ _).symm⟩) p
   ⟨s, u, fun i => (congrFun v i).trans (mul_left_comm _ _ _)⟩
@@ -41,13 +41,13 @@ theorem admissible_extension_of_bases (x : LieAndAnalyticInputs) (normalize_perm
     (slotDegree : ∀ (z : B.P r) (z' : B'.P r), IsAdmissibleExtension (B := B₂) (𝔥, U) (reindexedBlockDiagonal z.1 z'.1, prob e z.2 z'.2) ↔ ExplicitAbc B B' e₂ 𝔥 G z z')
     (w : ∀ z, z ∈ W ↔ IsAdmissibleExtension (B := B₂) (𝔥, U) z) (hAdmissibleForm : ∀ X, MixedShimura2.IsAdmissibleExtension 𝔥 X → ∃ T T', X = reindexedBlockDiagonal T T')
     (v : (Fin 𝒟.n × Fin n → ℂ) × (Fin otherMono.n × Fin n' → ℂ)) :
-    (∃ z z', ExplicitAbc B B' e₂ 𝔥 G z z' ∧ Orthogonal2 (stateAt 𝒟.θ θ z) v.1 ∧ Orthogonal2 (stateAt otherMono.θ θ' z') v.2) ↔ ∃ (c c' : _ → ℂ) (η : _ → ℂ) (t : _ → ℂ) (t' : _ → ℂ),
-      (∃ p ∈ relfinrank_bounds_of_orbit_card M W, Orthogonal2 (stateAt (co M) Θ p) fun i => c (π₁ i.1) * c' (π₂ i.1) * η i.2) ∧
+    (∃ z z', ExplicitAbc B B' e₂ 𝔥 G z z' ∧ NonzeroScalarProportional (stateAt 𝒟.θ θ z) v.1 ∧ NonzeroScalarProportional (stateAt otherMono.θ θ' z') v.2) ↔ ∃ (c c' : _ → ℂ) (η : _ → ℂ) (t : _ → ℂ) (t' : _ → ℂ),
+      (∃ p ∈ relfinrank_bounds_of_orbit_card M W, NonzeroScalarProportional (stateAt (co M) Θ p) fun i => c (π₁ i.1) * c' (π₂ i.1) * η i.2) ∧
       scaledThetaPairs B₂.D.X Θ (fun y => θ fun i => y (e (.inl i))) (η, t) ∧ scaledThetaPairs B₂.D.X Θ (fun y => θ' fun i => y (e (.inr i))) (η, t') ∧
       (∀ i, v.1 i = (∏ k, c k ^ 𝒟.α i.1 k) * t i.2) ∧ ∀ i, v.2 i = (∏ k, c' k ^ otherMono.α i.1 k) * t' i.2 := by
   have mm : ∀ (z : B.P r) (z' : B'.P r), ExplicitAbc B B' e₂ 𝔥 G z z' → (z.1 ∈ MixedShimura2.siegelBlockMatrices g r ∧ z'.1 ∈ MixedShimura2.siegelBlockMatrices g r) ∧ hJT e z.2 z'.2 ∈ B₂.D.X :=
     fun z z' t => ⟨(MixedShimura2.LT.BlockSum.siegelBlockSum_mem_mixed_iff _ _).1 t.1.1, ((B₂.levelPowerOperator_prod.2.1 _ _).1 ((slotDegree _ _).2 t).2.1).2⟩
-  have hSelfRel : ∀ {κ : Type} (c : κ → ℂ), Orthogonal2 c c := fun c => ⟨1, one_ne_zero, (one_smul _ _).symm⟩
+  have hSelfRel : ∀ {κ : Type} (c : κ → ℂ), NonzeroScalarProportional c c := fun c => ⟨1, one_ne_zero, (one_smul _ _).symm⟩
   refine ⟨?_, ?_⟩
   · rintro ⟨z, z', t, q, q'⟩
     obtain ⟨⟨m, m'⟩, m₂⟩ := mm z z' t
@@ -79,8 +79,8 @@ theorem admissible_extension_of_bases (x : LieAndAnalyticInputs) (normalize_perm
   have hFirstTerm := bracket2 (fun k => unitaryLieAlgebra k (none, i') (.inr rfl)) hi' p1 (MixedShimura2.C.co_ne_zero blockSumEmbedding m)
   have hSecondTerm := bracket2 (b' := c) (a' := c') (fun k => (unitaryLieAlgebra (none, i) k (.inl rfl)).imp fun _ => And.symm) hi (by simpa only [mul_comm] using p1)
     (MixedShimura2.C.co_ne_zero blockSumEmbedding m')
-  have hThetaRel : ∀ v ∈ B₂.D.X, ∀ s : ℂ, s ≠ 0 → η = s • Θ v → Orthogonal2 (θ u) (θ fun i => v (e (.inl i))) ∧
-      Orthogonal2 (θ' u') (θ' fun i => v (e (.inr i))) := fun v n s s0 h => by
+  have hThetaRel : ∀ v ∈ B₂.D.X, ∀ s : ℂ, s ≠ 0 → η = s • Θ v → NonzeroScalarProportional (θ u) (θ fun i => v (e (.inl i))) ∧
+      NonzeroScalarProportional (θ' u') (θ' fun i => v (e (.inr i))) := fun v n s s0 h => by
     obtain ⟨γ, d, rfl⟩ := (b₂.sep _ m₂ _ n).1 (projectively_equivalent_trans p2 (projectively_equivalent_symm ⟨s, s0, h⟩))
     obtain ⟨ε, d1, ε', d2, rfl⟩ := (mem_congruence_product_iff normalize_permutation_endpoints x.lv base_ad_cube_mul_vec _).1 d
     have := (concat_mem_domain_iff normalize_permutation_endpoints _ _).1 m₂

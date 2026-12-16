@@ -87,7 +87,7 @@ theorem degeneration_estimate_of_inputs (s2 : Siegel2.WeightedMaximum) (idealUni
   obtain ⟨bs, χ, C, hBsSpec, h0, hCSpec⟩ := reduce2 s2 P c0
   obtain ⟨x₀, E, w, r, V, s, O, B, m0, z0, T, hTSpec, hReductionCondition, v0, vr, hVSpec, hs, hRelation3, fin⟩ := M.exists_reduction_data bs 𝒰 c0 h0 (S := project2 U) (realSpan_isSub hCoverCondition.2.1)
     (ad_mulVec_mem_of_generators hCoverCondition.2.2) (h.mono fun y k => ⟨k.1.1, k.1.2, hCSpec y k.2⟩) R hBsSpec
-  obtain ⟨p1, p2, hLeftSpec, hRightSpec⟩ := T.admissible_of_choice (M.cartanDecompositionPoint x₀ m0) rfl hTSpec
+  obtain ⟨p1, p2, hLeftSpec, hRightSpec⟩ := T.half_ad_spec (M.cartanDecompositionPoint x₀ m0) rfl hTSpec
   have cp : IsCompact (D.scheme_bound_of_auxiliary_inputs U y₁ ∩ Metric.closedBall x₀ 1) ∧ D.scheme_bound_of_auxiliary_inputs U y₁ ∩ Metric.closedBall x₀ 1 ⊆ D.X :=
     ⟨(isCompact_closedBall x₀ 1).inter_left (M.cl.inter ((project2 U).closed_of_finiteDimensional.preimage
       (continuous_sub_right y₁))), fun _ k => k.1.1⟩

@@ -27,16 +27,16 @@ theorem window_indicator_eq_one_of_mem {μ : ℝ} (hμ : μ ∈ joinShiftedUnit 
 theorem window_indicator_eq_zero_of_not_mem {μ : ℝ} (hμ : μ ∉ joinShiftedUnit η l) : windowWeight η l μ = 0 := by simp [windowWeight, hμ]
 
 omit [Fact p.Prime] in
-theorem lo_pos (h : Orthogonal2 p η l) : 0 < lo η l := mul_pos (by linarith [h.one_le_l]) (by linarith [h.hComponent9])
+theorem lo_pos (h : WindowBounds p η l) : 0 < lo η l := mul_pos (by linarith [h.one_le_l]) (by linarith [h.hComponent9])
 
 omit [Fact p.Prime] in
-theorem hi_eq_lo_mul_exp_dyadic_scale (h : Orthogonal2 p η l) : hi2 η l = lo η l * Real.exp (logWindowWidth η) := by
+theorem hi_eq_lo_mul_exp_dyadic_scale (h : WindowBounds p η l) : hi2 η l = lo η l * Real.exp (logWindowWidth η) := by
   have h1 : 0 < 1 - η / 4 := by linarith [h.hComponent9]
   rw [logWindowWidth, Real.exp_log (div_pos (by linarith [h.hEtaPos]) h1), lo, hi2, mul_assoc,
     mul_div_cancel₀ _ h1.ne']
 
 section Dist
-variable (B : TransportedFamily p M) (hm : B.m = logMeasure p) (h : Orthogonal2 p η l) {d : CoordSpace p} (hd : d ≠ 0)
+variable (B : TransportedFamily p M) (hm : B.m = logMeasure p) (h : WindowBounds p η l) {d : CoordSpace p} (hd : d ≠ 0)
   {a a' : ℝ → ℝ≥0} (ha : isAdmissibleWeight p a) (ha' : isAdmissibleWeight p a')
 private theorem ae_mem_ico_one_prime : ∀ᵐ μ ∂B.m, μ ∈ Set.Ico (1 : ℝ) p := B.measure_compl_support_eq_zero
 

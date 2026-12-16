@@ -108,7 +108,7 @@ theorem exists_root_of_pow_eq {P : Polynomial ℂ} (m : P.Monic) {a b : ℂ} (h 
 include Y
 theorem hermitianDomain2 : IsDomain (restrictedFunctionAlgebra D) :=
   have : Nontrivial (restrictedFunctionAlgebra D) := (ev ⟨_, base_point_mem_domain⟩).toRingHom.domain_nontrivial
-  have : NoZeroDivisors (restrictedFunctionAlgebra D) := ⟨fun {F G} e => (heightSubmodule.P.exists_torsion_mul_eval_ne_zero Y.overflow_le_bucket_capacity _ (mem_span_image2 F) _ (mem_span_image2 G) fun x m => by
+  have : NoZeroDivisors (restrictedFunctionAlgebra D) := ⟨fun {F G} e => (heightSubmodule.P.eq_zero_or_eq_zero_of_mul_eq_zero_on_X Y.overflow_le_bucket_capacity _ (mem_span_image2 F) _ (mem_span_image2 G) fun x m => by
     rw [extend_apply_of_mem _ m, extend_apply_of_mem _ m]; exact congrFun (congrArg Subtype.val e) _).imp (fun z => Subtype.ext (funext fun y =>
       (extend_apply_of_mem _ y.2).symm.trans (z _ y.2))) fun z => Subtype.ext (funext fun y => (extend_apply_of_mem _ y.2).symm.trans (z _ y.2))⟩
   NoZeroDivisors.to_isDomain _

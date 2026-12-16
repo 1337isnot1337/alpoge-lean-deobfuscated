@@ -51,12 +51,12 @@ theorem step_decomposition [NeZero (p ^ n)] {κ T : Type} [Fintype κ] [Decidabl
     (k : κ) (B : Finset κ) (hkNotMem4 : k ∉ B) :
     ZeroEstimates.Cone.coneSum2 S n (fun α => intStep a (insert α.1 (insert k B)) α.2) X =
       ZeroEstimates.Cone.coneSum2 S n (fun α => intStep a (insert α.1 B) α.2) X ⊞₂
-        ZeroEstimates.Cone.coneSum2 S n (fun α => intStep a (if α.1 = k then ∅ else {k}) α.2) (eventual_base_mem k X) := by
+        ZeroEstimates.Cone.coneSum2 S n (fun α => intStep a (if α.1 = k then ∅ else {k}) α.2) (subtractOffBase k X) := by
   have hs : ∀ (C : κ × T → Finset κ) α, IsDecreasingProfile n (intStep a (C α) α.2) := fun C α => is_decreasing_profile_int_step a ha _ _
   have hMono := subtractBase_preserves_cone S k hX (A := fun α => intStep a {k} α.2) (fun α => is_decreasing_profile_int_step a ha _ _) fun _ _ _ _ _ => le_rfl
-  have hU : Uniform2 (eventual_base_mem k X) := hMono.1
+  have hU : Uniform2 (subtractOffBase k X) := hMono.1
   set U := ZeroEstimates.Cone.coneSum2 S n (fun α => intStep a (insert α.1 B) α.2) X with hPairwiseDisjoint2
-  set flagWeightsSatisfy := ZeroEstimates.Cone.coneSum2 S n (fun α => intStep a (if α.1 = k then ∅ else {k}) α.2) (eventual_base_mem k X) with hGramComm
+  set flagWeightsSatisfy := ZeroEstimates.Cone.coneSum2 S n (fun α => intStep a (if α.1 = k then ∅ else {k}) α.2) (subtractOffBase k X) with hGramComm
   set singleStepCone := ZeroEstimates.Cone.coneSum2 S n (fun α => intStep a (if α.1 = k then ∅ else {k}) α.2) X with hGramExpand
   set x := ZeroEstimates.Cone.coneSum2 S n (fun α => intStep a (insert α.1 (insert k B)) α.2) X with hxd
   have hx : x = U ⊞₂ singleStepCone := by
@@ -97,7 +97,7 @@ theorem step_decomposition [NeZero (p ^ n)] {κ T : Type} [Fintype κ] [Decidabl
       (A := fun α => intStep a (if α.1 = k then Finset.univ else Finset.univ.erase k) α.2) (fun α => is_decreasing_profile_int_step a ha _ _)
       fun i τ m μ _ => intStep_mono2 a (by rw [if_pos rfl]; exact Finset.subset_univ _) τ m μ).2
     have h0 : pairing2 flagWeightsSatisfy (ZeroEstimates.Cone.coneSum2 S n
-        (fun α => intStep a (if α.1 = k then Finset.univ else Finset.univ.erase k) α.2) (eventual_base_mem k X)) = 0 := by
+        (fun α => intStep a (if α.1 = k then Finset.univ else Finset.univ.erase k) α.2) (subtractOffBase k X)) = 0 := by
       rw [hGramComm, gram_cone_intStep S a ha hUniformExists hE hU]
       refine Finset.sum_eq_zero fun α _ => ?_
       by_cases h : α.1 = k
@@ -121,7 +121,7 @@ theorem step_decomposition [NeZero (p ^ n)] {κ T : Type} [Fintype κ] [Decidabl
       simp only [Pi.add_apply]
       rw [← intStep_union a (Finset.disjoint_singleton_left.2 (Finset.notMem_erase k _)), ← Finset.insert_eq,
         Finset.insert_erase (Finset.mem_insert_of_mem (Finset.mem_insert_self k B))]
-    have h1 : pairing2 flagWeightsSatisfy (ZeroEstimates.Cone.coneSum2 S n (fun α => intStep a {k} α.2) (eventual_base_mem k X)) = pairing2 flagWeightsSatisfy flagWeightsSatisfy := by
+    have h1 : pairing2 flagWeightsSatisfy (ZeroEstimates.Cone.coneSum2 S n (fun α => intStep a {k} α.2) (subtractOffBase k X)) = pairing2 flagWeightsSatisfy flagWeightsSatisfy := by
       rw [hGramComm, gram_cone_intStep S a ha hUniformExists hE hU, gram_cone_intStep S a ha hUniformExists hE hU]
       refine Finset.sum_congr rfl fun α _ => ?_
       by_cases h : α.1 = k <;> simp [h]
@@ -159,21 +159,21 @@ theorem gram_translated_digit_sum_nonpos [NeZero (p ^ n)] {κ T : Type} [Fintype
   set X : SampleDomain → κ × T → ZMod (p ^ n) := fun o i => E' ((), i.2) o + g i (Z o) with hdStep
   have hEPrimeCoordNondeg : ∀ τ : T, Uniform2 (E' ((), τ)) := fun τ => ((nondegenerate_family_iff (E := E')).1 hRenamed).1 ((), τ)
   have hPartitionFixed : Invariant2 Z (partitionValue W Z) := partitionElement_fixedByStabilizer hDataZ.1
-  have hdiff : ∀ k (α : κ × T), α.1 ≠ k → ∀ ω, eventual_base_mem k X ω α = g α (Z ω) - g (k, α.2) (Z ω) := by
+  have hdiff : ∀ k (α : κ × T), α.1 ≠ k → ∀ ω, subtractOffBase k X ω α = g α (Z ω) - g (k, α.2) (Z ω) := by
     intro k α h ω
-    simp only [eventual_base_mem, if_neg h, hdStep]
+    simp only [subtractOffBase, if_neg h, hdStep]
     ring
-  have hDiffDetermined : ∀ k (α : κ × T), α.1 ≠ k → determinedBy (fun ω => eventual_base_mem k X ω α) Z := by
+  have hDiffDetermined : ∀ k (α : κ × T), α.1 ≠ k → determinedBy (fun ω => subtractOffBase k X ω α) Z := by
     intro k α h ω ω' e
     simp only [hdiff k α h, e]
-  have hNondeg12 : ∀ k, Uniform2 (eventual_base_mem k X) := fun k =>
+  have hNondeg12 : ∀ k, Uniform2 (subtractOffBase k X) := fun k =>
     (subtractBase_preserves_cone S k hIndexJ (A := fun α => intStep a {k} α.2) (fun α => is_decreasing_profile_int_step a ha _ _)
       fun _ _ _ _ _ => le_rfl).1
-  have hEmptyStepZero : ∀ k (α : κ × T), layeredDigitSum S n (intStep a ∅ α.2) (fun ω => eventual_base_mem k X ω α) = 0 := by
+  have hEmptyStepZero : ∀ k (α : κ × T), layeredDigitSum S n (intStep a ∅ α.2) (fun ω => subtractOffBase k X ω α) = 0 := by
     intro k α
     rw [show intStep a (∅ : Finset κ) α.2 = 0 by simp [intStep], ZeroEstimates.Cone.layered_digit_sum_zero S (nondegenerate_coord_family (hNondeg12 k) α)]
   have hind : ∀ B : Finset κ, pairing2 (partitionValue W Z) (ZeroEstimates.Cone.coneSum2 S n (fun α => intStep a (insert α.1 ∅) α.2) X) +
-      ∑ k ∈ B, pairing2 (partitionValue W Z) (ZeroEstimates.Cone.coneSum2 S n (fun α => intStep a (if α.1 = k then ∅ else {k}) α.2) (eventual_base_mem k X)) ≤
+      ∑ k ∈ B, pairing2 (partitionValue W Z) (ZeroEstimates.Cone.coneSum2 S n (fun α => intStep a (if α.1 = k then ∅ else {k}) α.2) (subtractOffBase k X)) ≤
         pairing2 (partitionValue W Z) (ZeroEstimates.Cone.coneSum2 S n (fun α => intStep a (insert α.1 B) α.2) X) := by
     intro B
     induction B using Finset.induction_on with
@@ -181,13 +181,13 @@ theorem gram_translated_digit_sum_nonpos [NeZero (p ^ n)] {κ T : Type} [Fintype
     | insert k B hk ih =>
       rw [Finset.sum_insert hk, step_decomposition S a ha hUniformExists hEPrimeCoordNondeg hIndexJ k B hk]
       have h1 := MetricCone.inner_box_left_of_compatible (partitionValue W Z) (ZeroEstimates.Cone.coneSum2 S n (fun α => intStep a (insert α.1 B) α.2) X)
-        (ZeroEstimates.Cone.coneSum2 S n (fun α => intStep a (if α.1 = k then ∅ else {k}) α.2) (eventual_base_mem k X))
+        (ZeroEstimates.Cone.coneSum2 S n (fun α => intStep a (if α.1 = k then ∅ else {k}) α.2) (subtractOffBase k X))
       linarith
   have hOffDiagSumLe : ∀ k, ∑ α : κ × T, (if α.1 = k then 0 else ZeroEstimates.Cone.mass2 p n (a (k, α.2))) ≤
-      pairing2 (partitionValue W Z) (ZeroEstimates.Cone.coneSum2 S n (fun α => intStep a (if α.1 = k then ∅ else {k}) α.2) (eventual_base_mem k X)) := by
+      pairing2 (partitionValue W Z) (ZeroEstimates.Cone.coneSum2 S n (fun α => intStep a (if α.1 = k then ∅ else {k}) α.2) (subtractOffBase k X)) := by
     intro k
     have hb := AuxiliaryTheory.PrimeCoordinates.sum_inner_le_inner_finset_box_sum (partitionValue W Z) (Finset.univ : Finset (κ × T))
-      fun α => layeredDigitSum S n (intStep a (if α.1 = k then ∅ else {k}) α.2) fun ω => eventual_base_mem k X ω α
+      fun α => layeredDigitSum S n (intStep a (if α.1 = k then ∅ else {k}) α.2) fun ω => subtractOffBase k X ω α
     refine le_trans (le_of_eq ?_) hb
     refine Finset.sum_congr rfl fun α _ => ?_
     by_cases h : α.1 = k
@@ -212,7 +212,7 @@ theorem gram_translated_digit_sum_nonpos [NeZero (p ^ n)] {κ T : Type} [Fintype
     have hShiftedNondegIndep : Uniform2 shiftedE ∧ Indep shiftedE Z :=
       Indep.shearMatrix hRenamed hi fun d => Equiv.addRight fun q : Unit × T => g (k₀, q.2) d
     have hfx : ∀ α ∈ (Finset.univ : Finset (κ × T)).toList,
-        Invariant2 shiftedE (layeredDigitSum S n (intStep a (if α.1 = k₀ then Finset.univ else ∅) α.2) fun ω => eventual_base_mem k₀ X ω α) := by
+        Invariant2 shiftedE (layeredDigitSum S n (intStep a (if α.1 = k₀ then Finset.univ else ∅) α.2) fun ω => subtractOffBase k₀ X ω α) := by
       rintro ⟨i, τ⟩ -
       by_cases h : i = k₀
       · subst h
@@ -221,14 +221,14 @@ theorem gram_translated_digit_sum_nonpos [NeZero (p ^ n)] {κ T : Type} [Fintype
         intro ω ω' e
         have e' := congrFun e ((), τ)
         simp only [hEqDef2] at e'
-        simp only [eventual_base_mem, if_pos rfl, hdStep]
+        simp only [subtractOffBase, if_pos rfl, hdStep]
         exact e'
       · rw [if_neg h]
         have hz := hEmptyStepZero k₀ (i, τ)
         rw [hz]
         exact fun g _ => action_zero g
     have hfy : ∀ α ∈ (Finset.univ : Finset (κ × T)).toList,
-        Invariant2 Z (layeredDigitSum S n (intStep a (if α.1 = k₀ then ∅ else Finset.univ) α.2) fun ω => eventual_base_mem k₀ X ω α) := by
+        Invariant2 Z (layeredDigitSum S n (intStep a (if α.1 = k₀ then ∅ else Finset.univ) α.2) fun ω => subtractOffBase k₀ X ω α) := by
       intro α _
       by_cases h : α.1 = k₀
       · rw [if_pos h, hEmptyStepZero]
@@ -256,7 +256,7 @@ theorem gram_translated_digit_sum_nonpos [NeZero (p ^ n)] {κ T : Type} [Fintype
     simp only [hm]
     exact eq_sub_of_add_eq (sum_eq_card_mul_sum k₀ M)
   have hsum : (Fintype.card κ : ℝ) * ∑ τ, M τ - ∑ τ, M τ ≤
-      ∑ k, pairing2 (partitionValue W Z) (ZeroEstimates.Cone.coneSum2 S n (fun α => intStep a (if α.1 = k then ∅ else {k}) α.2) (eventual_base_mem k X)) := by
+      ∑ k, pairing2 (partitionValue W Z) (ZeroEstimates.Cone.coneSum2 S n (fun α => intStep a (if α.1 = k then ∅ else {k}) α.2) (subtractOffBase k X)) := by
     have hk : ∀ k, ∑ α : κ × T, (if α.1 = k then 0 else ZeroEstimates.Cone.mass2 p n (a (k, α.2))) =
         (Fintype.card κ : ℝ) * ∑ τ, ZeroEstimates.Cone.mass2 p n (a (k, τ)) - ∑ τ, ZeroEstimates.Cone.mass2 p n (a (k, τ)) :=
       fun k => eq_sub_of_add_eq (sum_eq_card_mul_sum k fun τ => ZeroEstimates.Cone.mass2 p n (a (k, τ)))

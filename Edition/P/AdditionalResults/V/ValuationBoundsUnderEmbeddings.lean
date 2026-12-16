@@ -13,7 +13,7 @@ namespace ValuationHeights3.IntegralityBounds
 end ValuationHeights3.IntegralityBounds
 namespace DynamicalHeightDescent.IntegralityBounds
 open ValuationHeights3 ValuationHeights3.IntegralityBounds
-export ValuationHeights3.IntegralityBounds (ringHom_aeval4 map_aeval_sum_elim aeval_rename_sum_map ev eval_compose_eq ev_X_inl ev_X_inr ev_rename_inl coordWeight det_map_div_eq2 equalityExponent exists_adapted_valuation_subring height_bound_of_offdiag cleared_form_eq_zero_iff Corresponds place_le_of_integral_equality rel_inf_right_le iSup_place_eq_pow_of_valuation exists_infinite_place_bound exists_place_dominant_term encoding_of_combined_input bounded_relation_mono4 bounded_rep_mono gramBound_of_ratio bounded_cleared_form exists_place_bounds_for_ratios coeff_weight_le left_supplement_of_base)
+export ValuationHeights3.IntegralityBounds (ringHom_aeval4 map_aeval_sum_elim aeval_rename_sum_map ev eval_compose_eq ev_X_inl ev_X_inr ev_rename_inl coordWeight det_map_div_eq2 equalityExponent exists_adapted_valuation_subring height_bound_of_offdiag cleared_form_eq_zero_iff Corresponds place_le_of_integral_equality rel_inf_right_le iSup_place_eq_pow_of_valuation exists_infinite_place_bound exists_place_dominant_term encoding_of_combined_input bounded_relation_mono4 bounded_rep_mono gramBound_of_ratio bounded_cleared_form exists_place_bounds_for_ratios coeff_weight_le exists_jacobian_ratio_unit_valuation)
 open MvPolynomial BoundContext ArithmeticBackground Matrix DerivationHeights SupplementaryConsequences SupplementaryConsequences.C.Construction16 ArithmeticCore.V.Vojta NumberField Sum
 open Fintype (card)
 noncomputable section
@@ -105,7 +105,7 @@ theorem ht (al : AlgebraicDependenceBound4) (valuation5 : NullstellensatzBound) 
   simp only [eval_compose_eq] at f q0 hQAux
   have g1 : 1 ≤ g := by omega
   have n1 : n + 1 ≤ g := (Fintype.card_fin _).ge.trans (le_of_add_le_left h.2.1)
-  obtain ⟨U, Λ', _, _, mu, u, j, c1, c2, finiteness_branch_of_auxiliary_results, hSlotLabels, hSlotEq⟩ := left_supplement_of_base al valuation5 lo (I := Σ a, Fin (r a) ⊕ Fin (l a)) lam (fun i => i.2.elim
+  obtain ⟨U, Λ', _, _, mu, u, j, c1, c2, finiteness_branch_of_auxiliary_results, hSlotLabels, hSlotEq⟩ := exists_jacobian_ratio_unit_valuation al valuation5 lo (I := Σ a, Fin (r a) ⊕ Fin (l a)) lam (fun i => i.2.elim
     (fun t => ev w (fun l => (lam l : L)) (p i.1 t) / ev w (fun l => (lam l : L)) q) fun k => aeval w (s i.1 k)) c h
     (by simp only [Fintype.card_sigma, Fintype.card_sum, Fintype.card_fin]; omega) (by
       rintro ⟨a, i | i⟩

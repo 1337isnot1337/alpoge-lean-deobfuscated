@@ -91,7 +91,7 @@ theorem all (o : SegmentOutputs) {S : Scheme2} (_ : hLtMulDivSucc.ModelProjectiv
     _, _, _, _, _, _, _, _, _, _⟩ := o
   obtain ⟨⟨_, _, _, _, -⟩, ⟨-, _, -⟩, ⟨_, _, -, _, -⟩, ⟨_, -, -, _⟩, -, _, -, _, -, -, _, -⟩ := id x
   have := HodgeDecomposition.dim_le_succ_of_minimal_prime_over_span; have := HodgeDecomposition.indexWeight; have := HodgeDecomposition.kerFixedField; have := ZeroEstimates2.hTelescoping; have := bigN.main3; have := HasBoundedProjectiveCoords.exists_bounded_coeffs_det_ne_zero; have := HasBoundedProjectiveCoords.low; have := HasBoundedProjectiveCoords.hse
-  have := HasBoundedProjectiveCoords.zariski_closure_is_submonoid; have := HasBoundedProjectiveCoords.bounded_of_trace_bounded; have := HasBoundedProjectiveCoords.spectrumCard; have := HasBoundedProjectiveCoords.spectrumCard_bound_of_tangent_limit; have := padic_logVector_properties; have := UltrametricCartanConjugacy.bounded_subgroup_conjugate_bounded; have := PadicFixedPointExponentials.left_independent_input_proof
+  have := HasBoundedProjectiveCoords.zariski_closure_is_submonoid; have := HasBoundedProjectiveCoords.bounded_of_trace_bounded; have := HasBoundedProjectiveCoords.spectrumCard; have := HasBoundedProjectiveCoords.spectrumCard_bound_of_tangent_limit; have := padic_logVector_properties; have := UltrametricCartanConjugacy.bounded_subgroup_conjugate_bounded; have := PadicFixedPointExponentials.padic_packing_and_centralizer_covering
   have := LT.A.K.reduction_data_exists; have := E.SmallIntegralKernel.small_integral_kernel_rank_bound; have := Auxiliary56.X.isogeny_conjugation_holds; have := Auxiliary56.vanishing_axioms_hold; have := AlgebraicIdempotentExists.Q.weightLevelSet; have := AlgebraicIdempotentExists.Q.bound_of_equivariant_integral
   have := E7.sublattice_volume_contraction; have := E7.congruence_elements_commute_with_endos; have := E7.exists_totally_real_galois_field_containing; have := E7.ideals_have_finite_order_twist; have := E7.ideals_have_regular_spanning_set
   have := E7.finite_order_isometry_is_real; have := E7.idempotent_endo_is_integral; have := uniform_lattice_separation_modulus; have := root_span_criterion; have := EffectiveLieBound.hBOne.root_system_of_toral; have := hEAux7.HasBoundedProjectiveCoords.evalRight
@@ -137,7 +137,7 @@ theorem all (o : SegmentOutputs) {S : Scheme2} (_ : hLtMulDivSucc.ModelProjectiv
   have : E7.ReductionPlaceStatement := by apply E7.prime_matching_from_hypotheses <;> with_reducible assumption
   have : hEAux7.fixedPointOrbitBound := by apply hEAux7.Ab.boundExists <;> with_reducible assumption
   have : LargeLevelParameterChoice S := by apply E7.final_statement_of_inputs4 <;> with_reducible assumption
-  have : LocalLogApproximationAndSeparation S := by apply E7.compare_of_coordinate_dependence <;> with_reducible assumption
+  have : LocalLogApproximationAndSeparation S := by apply E7.local_log_approximation_and_separation <;> with_reducible assumption
   have : LocalSetupExists S := by apply E7.main_of_components4 <;> with_reducible assumption
   have : LieSpanFullOrReducible S := by apply E7.affine_system_statement <;> with_reducible assumption
   have : LAdicLieSpanContains S := by apply E7.main_aux <;> with_reducible assumption

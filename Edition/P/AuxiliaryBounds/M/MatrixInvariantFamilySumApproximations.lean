@@ -142,7 +142,7 @@ theorem controlled_approx_iff_subfamily {n : ℕ} {E : σ → SampleDomain → Z
   show asymptoticDist _ x y = 0 ↔ asymptoticDist _ x y = 0
   rw [asymptotic_dist_eq_subfamily hE i hx hy]
 
-theorem fibre_interp_shifted_step_approx_and_polar (h : Orthogonal2 p η l) {j : ℕ} {ϱ : ℝ≥0} {γ} (hγ : isAdmissibleWeight p γ)
+theorem fibre_interp_shifted_step_approx_and_polar (h : WindowBounds p η l) {j : ℕ} {ϱ : ℝ≥0} {γ} (hγ : isAdmissibleWeight p γ)
     {q y : DigitFamily W (j + 1)} (hq : Eqv q)
     (hy : Eqv y) (hNondegBound : ∀ L, Uniform2 L → ControlledApprox (prefixPartitionSum W (j + 1) L) (q L) (degree4 D η l j ϱ γ L))
     (ny : ∀ L, Uniform2 L → ControlledApprox (prefixPartitionSum W (j + 1) L) (y L) (degree4 D η l j ϱ 0 L))
@@ -166,7 +166,7 @@ private theorem eq_of_norm_le_and_norm_sq_le_gram {x y : W.M.F} (h : norm2 x ≤
 private theorem eqv_smul2 {j : ℕ} {G : DigitFamily W j} (hG : Eqv G) (t : ℝ≥0) : Eqv fun L => t • G L :=
   fun g L hL => by rw [smul_comm, hG g L hL]
 
-theorem Good.meet_smul_eq_smul (h : Orthogonal2 p η l) {j : ℕ} {G : DigitFamily W j} (hG : Good D η l j G)
+theorem Good.meet_smul_eq_smul (h : WindowBounds p η l) {j : ℕ} {G : DigitFamily W j} (hG : Good D η l j G)
     {c ϱ : ℝ≥0} (hGammaLe10 : c ≤ ϱ)
     {E : SampleDomain → ZMod (p ^ j)} (hE : Uniform2 E) : meet2 W c (fun E => ϱ • G E) E = c • G E := by
   obtain ⟨E', hEPrimeNondeg, hI⟩ := exists_nondegenerate_indep (ZMod (p ^ j)) hE.1
@@ -232,7 +232,7 @@ theorem Good.meet_smul_eq_smul (h : Orthogonal2 p η l) {j : ℕ} {G : DigitFami
     linarith
   exact eq_of_norm_le_and_norm_sq_le_gram h1 ((hNormSqLeGram.trans_eq (inner_comm _ _)).trans (hpr.2.2.1 _ hu))
 
-theorem Good.stabilizer_proj_shift_eq_smul_prepend_digit (h : Orthogonal2 p η l) {j : ℕ} {G : DigitFamily W j} (hG : Good D η l j G)
+theorem Good.stabilizer_proj_shift_eq_smul_prepend_digit (h : WindowBounds p η l) {j : ℕ} {G : DigitFamily W j} (hG : Good D η l j G)
     {c ϱ : ℝ≥0} (hGammaLe10 : c ≤ ϱ)
     {E : SampleDomain → ZMod (p ^ (j + 1))} {E' : SampleDomain → ZMod (p ^ j)} (hE : Uniform2 (pair2 E E')) :
     stabilizerProj E (c • partitionValue W (fun ω => E ω + up p j (E' ω)) ⊞₂ ϱ • G E') = c • prependDigit G E := by

@@ -208,7 +208,7 @@ theorem effective_stabilizer_scheme_bound (cn : EntrywiseAnalyticAt.ProjectiveTh
     exact ⟨ε * β₁⁻¹, mul_mem t1 (inv_mem p), by rw [q, t2, (ws.subset n).2, arithmeticAction_mul_apply, arithmetic_action_inv_apply2]⟩
   · haveI : Countable (SquareMatrix D₁.n ℤ) := inferInstanceAs (Countable (Fin D₁.n → Fin D₁.n → ℤ))
     haveI : Countable (IntGL D₁.n) := Units.val_injective.countable
-    obtain ⟨_, ⟨γ, ⟨g, -⟩, rfl⟩, sub⟩ := left_independent_input_proof hLower8 p2 b.model hWMem ((Set.to_countable {γ : Fin s → IntGL D₁.n | (∀ j, γ j ∈ D₁.level2 3) ∧
+    obtain ⟨_, ⟨γ, ⟨g, -⟩, rfl⟩, sub⟩ := exists_mem_superset_of_countable_closed_cover hLower8 p2 b.model hWMem ((Set.to_countable {γ : Fin s → IntGL D₁.n | (∀ j, γ j ∈ D₁.level2 3) ∧
         ∃ y ∈ D.X, ∀ j, modularAction D₁ (castMap2 (γ j) * τ j) (reindexRat ι y) = reindexRat ι y}).image fun γ => relfinrank_bounds_of_orbit_card (D.level2 M)
           {y ∈ D.X | ∀ j, modularAction D₁ (castMap2 (γ j) * τ j) (reindexRat ι y) = reindexRat ι y}) (by
       rintro _ ⟨γ, ⟨g, y, n, e⟩, rfl⟩

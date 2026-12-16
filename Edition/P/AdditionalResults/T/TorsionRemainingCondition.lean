@@ -20,5 +20,5 @@ theorem TorsionPoints2.P.remaining_condition : TorsionPoints2.EmbeddingAndPeriod
   · rintro e g Φ Λ ⟨F, hj, -, -⟩ ⟨u, U, t, rfl, h1, h2, h3, h4⟩
     have d := F.dim_eq
     subst d
-    obtain ⟨P, b, -⟩ := TorsionPoints2.P.PairingCompatibility.eventual_base_mem F (U := U) (t := t) (u := u) ⟨h1, h2, h3, h4⟩
+    obtain ⟨P, b, -⟩ := TorsionPoints2.P.PairingCompatibility.exists_compatible_lattice_period_matrix F (U := U) (t := t) (u := u) ⟨h1, h2, h3, h4⟩
     exact ⟨P, by rw [hj]; exact b⟩

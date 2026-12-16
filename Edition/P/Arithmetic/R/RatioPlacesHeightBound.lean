@@ -59,14 +59,14 @@ def hasShallowRatioAt (s : Fin 4 → F) (v : HeightOneSpectrum (𝓞 F)) : Prop 
   ∃ i j, (∀ k, v.valuation F (s k) ≤ v.valuation F (s j)) ∧ v.valuation F (s i / s j) < 1 ∧
     WithZero.exp (-7 : ℤ) < v.valuation F (s i / s j)
 
-def compare_of_coordinate_dependence (s : Fin 4 → F) (w : FinitePlace F) (i : Fin 4) : ℝ := Real.log (⨆ k, w (s k / s i))
+def logSupRatio (s : Fin 4 → F) (w : FinitePlace F) (i : Fin 4) : ℝ := Real.log (⨆ k, w (s k / s i))
 
 lemma one_le_sup_ratio (s : Fin 4 → F) (hs : ∀ i, s i ≠ 0) (w : FinitePlace F) (i : Fin 4) :
     1 ≤ ⨆ k, w (s k / s i) :=
   le_ciSup_of_le (Set.finite_range _).bddAbove i (by rw [div_self (hs i), map_one])
 
 lemma coordinate_dependence_nonneg (s : Fin 4 → F) (hs : ∀ i, s i ≠ 0) (w : FinitePlace F) (i : Fin 4) :
-    0 ≤ compare_of_coordinate_dependence s w i :=
+    0 ≤ logSupRatio s w i :=
   Real.log_nonneg (one_le_sup_ratio s hs w i)
 
 lemma sum_log_sup_le_height (y : Fin 4 → F) (i₀ : Fin 4) (h1 : y i₀ = 1)
@@ -90,7 +90,7 @@ lemma sum_log_sup_le_height (y : Fin 4 → F) (i₀ : Fin 4) (h1 : y i₀ = 1)
 
 lemma sum_coordinate_dependence_le_height (s : Fin 4 → F) (hs : ∀ i, s i ≠ 0) (i : Fin 4) (S : Finset (FinitePlace F))
     (hS : ∀ w, (∃ i, w (s i) ≠ 1) → w ∈ S) :
-    ∑ w ∈ S, compare_of_coordinate_dependence s w i ≤ logHeight s := by
+    ∑ w ∈ S, logSupRatio s w i ≤ logHeight s := by
   have h := sum_log_sup_le_height (fun k => s k / s i) i (div_self (hs i)) S (by
     intro w hw
     have hk : ∀ k, w (s k) = 1 := fun k => by
@@ -100,12 +100,12 @@ lemma sum_coordinate_dependence_le_height (s : Fin 4 → F) (hs : ∀ i, s i ≠
   have heq : logHeight (fun k => s k / s i) = logHeight s := by
     rw [show (fun k => s k / s i) = (s i)⁻¹ • s by funext k; simp [div_eq_inv_mul],
       logHeight_smul_eq_logHeight _ (inv_ne_zero (hs i))]
-  unfold compare_of_coordinate_dependence
+  unfold logSupRatio
   linarith
 
 lemma seven_log_norm_le_sum_compare (s : Fin 4 → F) (hs : ∀ i, s i ≠ 0) (w : FinitePlace F) (i : Fin 4)
     (hi : w (s i) ≠ w (s 0)) (hW : ¬ hasShallowRatioAt s w.maximalIdeal) :
-    7 * Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) ≤ ∑ i, compare_of_coordinate_dependence s w i := by
+    7 * Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) ≤ ∑ i, logSupRatio s w i := by
   obtain ⟨j, hj⟩ := Finite.exists_max (fun k => w (s k))
   obtain ⟨a, ha⟩ : ∃ a, w (s a) < w (s j) := by
     by_contra! H
@@ -128,8 +128,8 @@ lemma seven_log_norm_le_sum_compare (s : Fin 4 → F) (hs : ∀ i, s i ≠ 0) (w
     linarith [mul_comm (w (s a / s j)) ((Ideal.absNorm w.maximalIdeal.asIdeal : ℝ) ^ 7)]
   have h2 : w (s j / s a) ≤ ⨆ k, w (s k / s a) :=
     le_ciSup (Set.finite_range (fun k => w (s k / s a))).bddAbove j
-  have h3 : 7 * Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) ≤ compare_of_coordinate_dependence s w a := by
-    unfold compare_of_coordinate_dependence
+  have h3 : 7 * Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) ≤ logSupRatio s w a := by
+    unfold logSupRatio
     calc 7 * Real.log (Ideal.absNorm w.maximalIdeal.asIdeal)
         = Real.log ((Ideal.absNorm w.maximalIdeal.asIdeal : ℝ) ^ 7) := by
           rw [Real.log_pow]; norm_num
@@ -184,16 +184,16 @@ lemma sum_log_norm_le_smallOrderCount_add_height (s : Fin 4 → F) (hs : ∀ i, 
   have hDeepSum : 7 * ∑ w ∈ (S.filter P).filter (fun w => ¬ hasShallowRatioAt s w.maximalIdeal),
       Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) ≤ 4 * logHeight s := by
     rw [Finset.mul_sum]
-    calc _ ≤ ∑ w ∈ (S.filter P).filter (fun w => ¬ hasShallowRatioAt s w.maximalIdeal), ∑ i, compare_of_coordinate_dependence s w i :=
+    calc _ ≤ ∑ w ∈ (S.filter P).filter (fun w => ¬ hasShallowRatioAt s w.maximalIdeal), ∑ i, logSupRatio s w i :=
           Finset.sum_le_sum fun w hw => by
             simp only [Finset.mem_filter] at hw
             obtain ⟨i, hi⟩ := hP w hw.1.2
             exact seven_log_norm_le_sum_compare s hs w i hi hw.2
-      _ ≤ ∑ w ∈ S, ∑ i, compare_of_coordinate_dependence s w i :=
+      _ ≤ ∑ w ∈ S, ∑ i, logSupRatio s w i :=
           Finset.sum_le_sum_of_subset_of_nonneg
             ((Finset.filter_subset _ _).trans (Finset.filter_subset _ _))
             fun w _ _ => Finset.sum_nonneg fun i _ => coordinate_dependence_nonneg s hs w i
-      _ = ∑ i, ∑ w ∈ S, compare_of_coordinate_dependence s w i := Finset.sum_comm
+      _ = ∑ i, ∑ w ∈ S, logSupRatio s w i := Finset.sum_comm
       _ ≤ ∑ _i : Fin 4, logHeight s := Finset.sum_le_sum fun i _ => sum_coordinate_dependence_le_height s hs i S hS
       _ = 4 * logHeight s := by simp
   linarith

@@ -83,8 +83,8 @@ theorem exists_uniform_bigraded_power_containment {q m lam W : ℕ} {X L : Fin q
   rw [show (lam * W + W) * m * 1 * J = (lam + 1) * m * W * J by ring, mul_one] at this
   exact this
 variable [Fintype β] [DecidableEq β] [DecidableEq σ] [Fintype κ] [DecidableEq κ] [Algebra k S] [CharZero k] [Algebra k F] [Algebra k K] [IsScalarTower k F K] [IsScalarTower k K S]
-  {s : β → F} {y : κ → K} {D : κ → Derivation F K K} {Δ : β ⊕ σ ⊕ κ → Derivation k S S} (tb : IsTranscendenceBasis k s) (f : hFLe3 y D)
-  (g : hFLe3 (Sum.elim (algebraMap F S ∘ s) (Sum.elim ξ (algebraMap K S ∘ y))) Δ) {Θ : K}
+  {s : β → F} {y : κ → K} {D : κ → Derivation F K K} {Δ : β ⊕ σ ⊕ κ → Derivation k S S} (tb : IsTranscendenceBasis k s) (f : TranscendenceBasisWithDualDerivations y D)
+  (g : TranscendenceBasisWithDualDerivations (Sum.elim (algebraMap F S ∘ s) (Sum.elim ξ (algebraMap K S ∘ y))) Δ) {Θ : K}
   (ext : ∀ (v : β ⊕ σ ⊕ κ → S) (P : MvPolynomial (β ⊕ σ ⊕ κ) k) g n r c c' d, map_log_jacobian_det Δ v ≠ 0 → 0 < n → r % n = 1 % n → ∀ γ ∈ P.support, g ^ n ∈ Ψ (n * c) (n * d) →
     g ^ r * MvPolynomial.aeval v P / (∏ i, v i ^ γ i) * (map_log_jacobian_det Δ v / ∏ i, v i) / algebraMap K S Θ ∈ Ψ c' (r * d) → g * (map_log_jacobian_det Δ v / ∏ i, v i) / algebraMap K S Θ ∈ Ψ (c + 1) d)
 include tb f g ext

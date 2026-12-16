@@ -94,7 +94,7 @@ theorem chartCoords_add_corner_invariant {𝔲 : Sub r} (hs : ∀ S ∈ 𝔲, S.
   · simp only [hNormSmul, Sum.elim_inr, a1, mul_zpow, Finset.prod_mul_distrib, ex, ← exp_int_mul, ← exp_sum,
       mul_left_comm (e χ _ : ℂ), ← Finset.mul_sum, a0.2, mul_zero, exp_zero, mul_one]
 
-theorem admissible_of_choice (hPullCompat : MumfordTateAlgebraStatement) : PolynomialRelationsAndFlowInvariance := by
+theorem polynomial_relations_and_flow_invariance (hPullCompat : MumfordTateAlgebraStatement) : PolynomialRelationsAndFlowInvariance := by
   classical
   rintro g r M 𝔲 D E _ c₀ ⟨𝒯, hFamilyProperty, rfl⟩
   rcases isEmpty_or_nonempty (Fin D.n) with h0 | ⟨⟨i₀⟩⟩

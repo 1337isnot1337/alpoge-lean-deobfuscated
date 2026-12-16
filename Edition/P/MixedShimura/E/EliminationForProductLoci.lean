@@ -54,7 +54,7 @@ theorem elim {δ R₀ : ℕ} {V : Set (CoordinateFamily (g + r))} {W : Set (Coor
   have hp' : ∀ i, p i ∈ siegelBlockMatrices g r ∧ co M' (p i) (ι c₀) ≠ 0 := fun i => ⟨sV (hp i).1, hι _ _ ▸ (hp i).2⟩
   have hRLe : R₀ ≤ R := le_trans (by nlinarith) finiteness_branch_of_auxiliary_results
   have pr : ∀ {q : Fin j → CoordinateFamily (g + r)}, (∀ i, q i ∈ siegelBlockMatrices g r ∧ co M' (q i) (ι c₀) ≠ 0) →
-      Orthogonal2 (co M' (shiftedVertexProduct j q)) fun k => ∏ i, F.embed2 (co M') (ι c₀) (q i) (π i k) := fun {q} h =>
+      NonzeroScalarProportional (co M' (shiftedVertexProduct j q)) fun k => ∏ i, F.embed2 (co M') (ι c₀) (q i) (π i k) := fun {q} h =>
     have := Finset.prod_ne_zero_iff.2 fun i (_ : i ∈ Finset.univ) => (h i).2
     ⟨_, inv_ne_zero this, by rw [coord_product_eq_smul_prod2 hπ h, smul_smul, inv_mul_cancel₀ this, one_smul]⟩
   rcases exists_lift_preserving_relations hRelation3 hStepAux5 hRBound19 hM blockSumEmbedding eq c0 (β := Empty) cd (by simpa using c2) K (ι c₀) (Sum.elim a a')

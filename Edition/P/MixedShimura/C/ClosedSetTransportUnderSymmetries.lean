@@ -234,7 +234,7 @@ theorem pure_case_transfer_of_inputs (hAtZero3 : AuxiliaryResults15) (m1 : LieBl
       (fun x => ((hasThetaTransport_coord H b1 G blockSumEmbedding x).blockDilation H _).scheme_bound_of_auxiliary_inputs (traceNonneg_scaled_profile _ _)) hP) (2 * e)
     rw [mul_one, mul_assoc] at w
     obtain ⟨j, F, a, b, d⟩ := exists_modular_form_zero_iff_orbit H G.grading_rep hΓ.1 hFiniteCosetReps respectsWeights_traceNonneg (d := 0) w fun γ m T t => by
-      obtain ⟨s, -, hs⟩ : Orthogonal2 (co M (blockDilation (N : ℚ)⁻¹ T)) (co M (blockDilation (N : ℚ)⁻¹ (act2 γ.1 T))) := m.2 T t
+      obtain ⟨s, -, hs⟩ : NonzeroScalarProportional (co M (blockDilation (N : ℚ)⁻¹ T)) (co M (blockDilation (N : ℚ)⁻¹ (act2 γ.1 T))) := m.2 T t
       have := hMulBound6.evalTwo_smul_of_isHomogeneous hP (RingHom.id ℂ) s (co M (blockDilation (N : ℚ)⁻¹ T))
       change eval _ P ^ _ = _ * eval _ P ^ _
       rw [pow_mul _ e, ← hThetaWeight γ m.1 m.2 T t s hs, hs, ← pow_mul, mul_comm _ k, pow_mul s, ← mul_pow]

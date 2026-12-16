@@ -12,7 +12,7 @@ open CanonicalHeights2.P.ThetaCoordinateProperties
 
 theorem move {g : ℕ} {I J G T : Type} [Fintype I] [Fintype J] [AddCommGroup G] [AddCommGroup T] {e : Q →+* ℂ} {Λ : AddSubgroup (Fin g → ℂ)}
     {u : AddSubgroup ((Fin g → ℂ) × G)} {H : Matrix (Fin g) (Fin g) ℂ} {ϑ : (Fin g → ℂ) → I → ℂ} {y : G → I → Q} (f : FaithfulThetaEmbedding e Λ u H ϑ y)
-    (θ : G ≃+ T) (σ : I ≃ J) (x : T → J → Q) (p : ∀ P, Orthogonal2 (y P) (x (θ P) ∘ σ)) :
+    (θ : G ≃+ T) (σ : I ≃ J) (x : T → J → Q) (p : ∀ P, NonzeroScalarProportional (y P) (x (θ P) ∘ σ)) :
     ∃ u', FaithfulThetaEmbedding e Λ u' H (fun z => ϑ z ∘ σ.symm) x := by
   obtain ⟨u', m⟩ : ∃ u' : AddSubgroup ((Fin g → ℂ) × T), ∀ z a, (z, a) ∈ u' ↔ (z, θ.symm a) ∈ u :=
     ⟨u.comap ((AddMonoidHom.id _).prodMap θ.symm.toAddMonoidHom), fun _ _ => Iff.rfl⟩

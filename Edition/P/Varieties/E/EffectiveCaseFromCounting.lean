@@ -12,7 +12,7 @@ noncomputable section
 open MvPolynomial NumberField IsDedekindDomain Module SmoothHypersurfaces2 SmoothHypersurfaces2.Vojta
 
 namespace ProjectiveVarieties2.E.EffectiveCaseBounds
-theorem discriminant_estimates_le_bound (N d r c σ : ℕ) (h : 1 ≤ r) (o : N + d ≤ σ) : 16 * r ^ 2 * ((d + 1) ^ N) ^ 2 * (2 * r) ^ c ≤ (2 * r) ^ (c + (2 * σ * σ + 4)) := by
+theorem mul_pow_le_two_mul_pow (N d r c σ : ℕ) (h : 1 ≤ r) (o : N + d ≤ σ) : 16 * r ^ 2 * ((d + 1) ^ N) ^ 2 * (2 * r) ^ c ≤ (2 * r) ^ (c + (2 * σ * σ + 4)) := by
   have a : 16 * r ^ 2 ≤ (2 * r) ^ 4 := by
     rw [mul_pow]
     exact Nat.mul_le_mul_left 16 (Nat.pow_le_pow_right h (by omega))
@@ -40,7 +40,7 @@ theorem exists_computable_supported_bound (cn : BoundedHeightIdealCount) {ok : �
     linarith
   have r2 : (1 : ℝ) ≤ 2 * finrank ℚ K := by exact_mod_cast (show 1 ≤ 2 * finrank ℚ K by omega)
   have n1 : (16 * finrank ℚ K ^ 2 * ((d + 1) ^ N) ^ 2 * (2 * finrank ℚ K) ^ c (σ N d (finrank ℚ K)) : ℝ) ≤ κ N d (finrank ℚ K) := by
-    exact_mod_cast (discriminant_estimates_le_bound N d _ _ _ r1 (by omega)).trans hLower
+    exact_mod_cast (mul_pow_le_two_mul_pow N d _ _ _ r1 (by omega)).trans hLower
   have hKappaLower : ((2 * finrank ℚ K) ^ c (σ N d (finrank ℚ K)) : ℝ) ≤ κ N d (finrank ℚ K) := by
     exact_mod_cast (Nat.pow_le_pow_right (by omega) (Nat.le_add_right _ _)).trans hLower
   obtain ⟨T, t1, t2⟩ := cn N d K ((2 * finrank ℚ K) ^ c (σ N d (finrank ℚ K)) * SmoothHypersurfaces2.EffectiveCase2.logConductorSize S) (one_le_mul_of_one_le_of_one_le (one_le_pow₀ r2) c1)

@@ -13,7 +13,7 @@ open IntermediateField Set UniformBounds2 DerivationHeights.Frame2.J UniformPoin
 open BoundContext (Over)
 
 theorem cast_val_of_dvd (uniform_flag_bound_of_step : UniformPoints2.W.UniformApproximationBound) (level2 : UniformBounds2.uniformGeneralTypeBound) {k K σ : Type} [Field k] [CharZero k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] {u : σ → K}
-    {E : σ → Derivation k K K} (f : hFLe3 u E) {T : Finset K} (hZeroNotMem3 : 0 ∉ T) {O : ValuationSubring K} (o : Over k O) :
+    {E : σ → Derivation k K K} (f : TranscendenceBasisWithDualDerivations u E) {T : Finset K} (hZeroNotMem3 : 0 ∉ T) {O : ValuationSubring K} (o : Over k O) :
     ∃ (A : Finset K) (β : K) (h : σ → K), (∀ b ∈ A, b ∈ O) ∧ hGrowthLe2 k (T : Set K) A β h := by
   obtain ⟨c, -, hc⟩ := uniform_flag_bound_of_step
   have f' := dual_basis_reindex f (Fintype.equivFin σ).symm

@@ -234,7 +234,7 @@ theorem effective_monic_relation_of_inputs (relation : WittBounds.GenericRelatio
       (D : ℕ), (q.map (WittBounds.MonicRelationTools.specializeParams2 c').toRingHom).natDegree ≤ D →
         evalAtRoot (algebraMap F K ∘ c') (x ∘ e)
             (evalParamsAndVars (algebraMap F K ∘ c') (x ∘ e) (W₂.coeff (d + 1)) * theta)
-          (WittBounds.MonicRelationTools.scale_transfer_props (W₂.coeff (d + 1)) D q) =
+          (WittBounds.MonicRelationTools.scaledTruncation (W₂.coeff (d + 1)) D q) =
         evalParamsAndVars (algebraMap F K ∘ c') (x ∘ e) (W₂.coeff (d + 1)) ^ D * evalAtRoot
             (algebraMap F K ∘ c')
             (x ∘ e) theta q := by
@@ -250,17 +250,17 @@ theorem effective_monic_relation_of_inputs (relation : WittBounds.GenericRelatio
   have hWTwoEval : evalAtRoot (algebraMap F K ∘ c') (x ∘ e) theta W₂ = 0 := by
     rw [hEvalMap, hWTwoMap, WittBounds.MonicRelationTools.eval_option_equiv_left_eq_aeval]
     exact hVTwoHeight
-  have hScaledDegreeLt : (WittBounds.MonicRelationTools.scale_transfer_props (W₂.coeff (d + 1)) d W₂).degree < ↑(d + 1) :=
+  have hScaledDegreeLt : (WittBounds.MonicRelationTools.scaledTruncation (W₂.coeff (d + 1)) d W₂).degree < ↑(d + 1) :=
     Polynomial.degree_le_natDegree.trans_lt
         (by exact_mod_cast Nat.lt_succ_of_le
               (WittBounds.MonicRelationTools.nat_degree_weight_scaling_le _ d W₂))
-  have hMonicFormSpec : (Polynomial.X ^ (d + 1) + WittBounds.MonicRelationTools.scale_transfer_props (W₂.coeff (d + 1)) d
+  have hMonicFormSpec : (Polynomial.X ^ (d + 1) + WittBounds.MonicRelationTools.scaledTruncation (W₂.coeff (d + 1)) d
       W₂).degree = ↑(d + 1) := by
     rw [Polynomial.degree_add_eq_left_of_degree_lt (by rwa [Polynomial.degree_X_pow]),
         Polynomial.degree_X_pow]
   have hScaledThetaEval : evalAtRoot (algebraMap F K ∘ c') (x ∘ e)
       (evalParamsAndVars (algebraMap F K ∘ c') (x ∘ e) (W₂.coeff (d + 1)) * theta)
-      (Polynomial.X ^ (d + 1) + WittBounds.MonicRelationTools.scale_transfer_props (W₂.coeff (d + 1)) d W₂) = 0 := by
+      (Polynomial.X ^ (d + 1) + WittBounds.MonicRelationTools.scaledTruncation (W₂.coeff (d + 1)) d W₂) = 0 := by
     have h1 := hsum W₂ theta (d + 1) (by rw [hWTwoMap, hQ₂])
     rw [hWTwoEval, Finset.sum_range_succ] at h1
     rw [evalAtRoot, Polynomial.eval₂_add, Polynomial.eval₂_X_pow,
@@ -327,11 +327,11 @@ theorem effective_monic_relation_of_inputs (relation : WittBounds.GenericRelatio
       (by omega) (hWTwoBound.2 (d + 1))
   refine ⟨γ ⊕ (V.support ⊕ V₂.support), inferInstance, c', Sum.inl,
     rename (Sum.map id e) (W₂.coeff (d + 1)) * ∑ l, C (μ l : ℤ) * X (Sum.inr l),
-    Polynomial.X ^ (d + 1) + WittBounds.MonicRelationTools.scale_transfer_props (W₂.coeff (d + 1)) d W₂,
-    WittBounds.MonicRelationTools.scale_transfer_props (W₂.coeff (d + 1)) (2 * (V.totalDegree + 1 + V.support.card) +
+    Polynomial.X ^ (d + 1) + WittBounds.MonicRelationTools.scaledTruncation (W₂.coeff (d + 1)) d W₂,
+    WittBounds.MonicRelationTools.scaledTruncation (W₂.coeff (d + 1)) (2 * (V.totalDegree + 1 + V.support.card) +
       2 * (V.totalDegree + 1 + V.support.card) * G^[2] g +
       (V₂.totalDegree + 1 + V₂.support.card)) auxValue,
-    fun l => WittBounds.MonicRelationTools.scale_transfer_props (W₂.coeff (d + 1))
+    fun l => WittBounds.MonicRelationTools.scaledTruncation (W₂.coeff (d + 1))
         (2 * (V.totalDegree + 1 + V.support.card) +
       2 * (V.totalDegree + 1 + V.support.card) * G^[2] g +
       (V₂.totalDegree + 1 + V₂.support.card)) (polyLift l),

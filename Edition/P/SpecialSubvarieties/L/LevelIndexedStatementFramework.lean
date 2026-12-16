@@ -162,7 +162,7 @@ open MvPolynomial
 open ZilberPink3 (holdsAtLevel holdsForAllData)
 
 def liftInvariance (level8 : ℕ) : Prop := holdsForAllData level8 fun g r _ _ D => ∀ V, F.Closed2 (siegelBlockMatrices g r) D.coordForm V → ∀ p ∈ siegelBlockMatrices g r,
-  (∀ p' ∈ siegelBlockMatrices g r, Orthogonal2 (D.θ p) (D.θ p') → D.toFamily2 p' = D.toFamily2 p ∧ (D.IsOptimalAt V p' → D.IsOptimalAt V p)) ∧
+  (∀ p' ∈ siegelBlockMatrices g r, NonzeroScalarProportional (D.θ p) (D.θ p') → D.toFamily2 p' = D.toFamily2 p ∧ (D.IsOptimalAt V p' → D.IsOptimalAt V p)) ∧
   ∀ γ, FixesLowVectors γ → F.Closed2 (siegelBlockMatrices g r) D.coordForm (act2 γ.1 '' V) ∧ D.toFamily2 (act2 γ.1 p) = act2 γ.1 '' D.toFamily2 p ∧
     (D.IsOptimalAt (act2 γ.1 '' V) (act2 γ.1 p) → D.IsOptimalAt V p)
 

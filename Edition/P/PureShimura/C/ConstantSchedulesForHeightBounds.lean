@@ -37,7 +37,7 @@ theorem rowSchedule_core_of_family (e c : ℕ) (rel : PureShimuraBounds2.Schedul
   have hDegreeBound : ∀ o, (q o).totalDegree ≤ Y * optionWeights k o := fun o => by
     cases o
     exacts [totalDegree_map_algInt_le (haStep.1.trans (Nat.le_mul_of_pos_right Y hLCondition)), totalDegree_int_combo_le M (fun i => totalDegree_map_algInt_le ((hbStep i).1.trans (mul_one Y).ge)) _]
-  have hWeightedEval := exists_torsion_mul_eval_ne_zero ω (optionWeights k) q
+  have hWeightedEval := isAnalyticallyIrreducible_eval ω (optionWeights k) q
   have hEvalRelation := degree4 _ ω hr hDegreeBound
   rw [hq] at hWeightedEval hEvalRelation
   obtain ⟨d, d0, d1, hDRelation⟩ := rel _ _ (paddedTensor ω) (evalAlgebraic · a) (fun v => ignoreExtra M fun i => evalAlgebraic v (b i)) k (specializationGrowthFactor e (Fintype.card κ) Y)

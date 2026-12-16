@@ -15,7 +15,7 @@ namespace ShimuraComponentBounds.HeightInputs3
 open MixedShimura3 MvPolynomial
 open PureShimuraBounds2 (ContainsSpecialLinear2 A flagWeightsSatisfy productCoeff coeffBound2 FiniteCoords)
 open PureShimuraBounds2.AlgebraicHeight (alg_bound_mono bounded_zero3 support_card_and_exponent_bounds)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.FrobeniusProjectiveFiltration (HasPermutationExpansion)
 open GrowthBounds (Le le_E_one_of_Le)
 variable {σ τ : Type} {R d : ℕ}
@@ -71,8 +71,8 @@ theorem embed2 (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeig
     rw [hk, Rat.cast_def]
     push_cast
     field_simp
-theorem commutant_bound_of_pow_sub (S : SpecialPointSystem) {p : S.A} (m : p ∈ S.X) {u x : S.κ → ℂ} (a : Orthogonal2 (S.θ p) u) (n : ∀ i, u i ≠ 0 → x i ≠ 0)
-    (h : ∀ P : MvPolynomial S.κ ℂ, (∀ q ∈ S.X, ∀ y, Orthogonal2 (S.θ q) y → eval y P = 0) → eval x P = 0) : ∃ T ∈ S.X, Orthogonal2 (S.θ T) x := by
+theorem commutant_bound_of_pow_sub (S : SpecialPointSystem) {p : S.A} (m : p ∈ S.X) {u x : S.κ → ℂ} (a : NonzeroScalarProportional (S.θ p) u) (n : ∀ i, u i ≠ 0 → x i ≠ 0)
+    (h : ∀ P : MvPolynomial S.κ ℂ, (∀ q ∈ S.X, ∀ y, NonzeroScalarProportional (S.θ q) y → eval y P = 0) → eval x P = 0) : ∃ T ∈ S.X, NonzeroScalarProportional (S.θ T) x := by
   obtain ⟨s, s0, rfl⟩ := a
   obtain ⟨i, hi⟩ := Function.ne_iff.1 (S.model.ne p m)
   obtain ⟨T, t1, t2⟩ := S.model.ratIndicator p m
@@ -118,7 +118,7 @@ theorem main_height_assembly (algebraic_height_properties : PureShimuraBounds2.K
   have id := ((hBaseInput Unit _ (A 1 b) _ () (hBoundedAll 1) (Nat.zero_le _) c2 (complexInvariant_sum_split hCoeffRel (le_ackIter 1 b) (le_trans (by norm_num) (hBoundedAll 1)))).2 _
     (Or.inl rfl)).2 (·.elim)
   rw [A_comp_eq_add] at id
-  have key : ∀ f : MvPolynomial (S.κ ⊕ S'.κ) ℂ, (∀ q q' y y', hUniformPow.R q q' → Orthogonal2 (S.θ q) y → Orthogonal2 (S'.θ q') y' →
+  have key : ∀ f : MvPolynomial (S.κ ⊕ S'.κ) ℂ, (∀ q q' y y', hUniformPow.R q q' → NonzeroScalarProportional (S.θ q) y → NonzeroScalarProportional (S'.θ q') y' →
       eval (Sum.elim y y') f = 0) → eval (Sum.elim x x') f = 0 := fun f h => by
     refine (id.le.trans (Ideal.span_le.2 ?_) : _ ≤ RingHom.ker (eval (Sum.elim x x'))) fun w ⟨q, q', r, a, a'⟩ =>
       (congrArg (eval · f) (Sum.elim_comp_inl_inr w).symm).trans (h q q' _ _ r a a')

@@ -21,7 +21,7 @@ open PureShimuraBounds2.HeightSizeComparisons.NormalizedModelCoordinates (Expans
 
 def HasBoundedAnalyticChart (D : Datum2) {κ : Type} (θ : Vec2 D.n ℝ → κ → ℂ) (R : ℕ) (𝔉 : Vec2 D.n ℝ → Prop) : Prop := ∃ a ≤ R, ∃ (w : V a → Vec2 D.n ℝ) (u : V a → κ → ℂ),
   (∀ y, 𝔉 y → y ∈ w '' BoundedWittIndex a) ∧ (∀ z ∈ BoundedWittIndex a, w z ∈ D.X ∧ (∀ i, AnalyticAt ℂ (fun z => D.co D.y₀ (w z) i) z) ∧
-    (∀ i, AnalyticAt ℂ (u · i) z) ∧ Siegel2.Orthogonal2 (u z) (θ (w z)) ∧ ∀ᶠ x in 𝓝[≠] z, w x ≠ w z) ∧
+    (∀ i, AnalyticAt ℂ (u · i) z) ∧ Siegel2.NonzeroScalarProportional (u z) (θ (w z)) ∧ ∀ᶠ x in 𝓝[≠] z, w x ≠ w z) ∧
   ∀ (J : Type) [Fintype J] [DecidableEq J] (L : List (PfaffianCounting.hasGraphSizeBound J)) z c b, R ≤ b → ExpansionTermIndex L z b → TowerZeroBound L c b → ∃ L', (∀ u ∈ L, u ∈ L') ∧
     PfaffianCounting.HasBoundedPartials (A 6 b) L' ∧ TowerZeroBound L' (c + 7) (A 6 b) ∧ (∀ i, ComplexDegreeBound L' (A 6 b) fun t => u (z t) i) ∧ ∀ i, ComplexDegreeBound L' (A 6 b) fun t => D.co D.y₀ (w (z t)) i
 structure approxClosure {α : Type} (C : (α → Prop) → ℕ → Prop) : Prop where

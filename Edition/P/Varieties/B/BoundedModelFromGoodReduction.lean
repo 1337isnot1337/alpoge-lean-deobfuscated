@@ -109,7 +109,7 @@ theorem good_reduction_bounded_model_proof : DirectionsIncluded → logTensorOfP
     obtain ⟨b', h2⟩ := h2 r
     obtain ⟨T, hT⟩ : ∃ T : ℕ, T = Fintype.card (multiDegreeSupport s N d) * (3 * r * J b') := ⟨_, rfl⟩
     obtain ⟨u', a', huPrimeNe, h1⟩ := hStep K _ q p m x ψ τ π top ind hTop (fun O o => by simpa only [tt O o] using fr O o) u₀ w r (T * b') hw
-    obtain ⟨c, hcPos, h3⟩ := discriminant_estimates_le_bound a' one_pos b'
+    obtain ⟨c, hcPos, h3⟩ := exists_exp_log_poly_bound a' one_pos b'
     refine ⟨u * u' * u₀, c, by rw [map_mul, map_mul]; exact mul_ne_zero (mul_ne_zero u1 huPrimeNe) u0, fun F _ _ y h ne hr M M0 _ go => ⟨b', hcPos, fun H H1 sz => ?_⟩⟩
     rw [map_mul, map_mul] at ne
     obtain ⟨H', H2, l1, hHBound⟩ := h3 M |(discr F : ℝ)| M0 (one_le F)

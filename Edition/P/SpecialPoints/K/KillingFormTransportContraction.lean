@@ -43,7 +43,7 @@ theorem scaled_adjoint_product_nonneg (h : y ∈ D.X) (e : D.complexAdjoint y *�
   exact ⟨a, a ▸ (le_def.1 ((L.pos_coeff (mem_periodPoints_of_mem_domain h).2).posSemidef.dotProduct_mulVec_nonneg v)).1⟩
 variable (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility)
 include hc ce
-theorem eventual_base_mem (h₁ : y₁ ∈ D.X) (h : y ∈ D.X) (e : D.complexAdjoint y₁ *ᵥ v = I • v) :
+theorem complexAdjoint_e2_co_mulVec_eq_I_smul (h₁ : y₁ ∈ D.X) (h : y ∈ D.X) (e : D.complexAdjoint y₁ *ᵥ v = I • v) :
     D.complexAdjoint y *ᵥ D.e2 (D.co y₁ y) *ᵥ v = I • D.e2 (D.co y₁ y) *ᵥ v := by
   obtain ⟨r1, r⟩ := rel hc ce h₁ h
   have s := shift r1
@@ -64,7 +64,7 @@ theorem projected_transport_energy_le (h : y ∈ D.X) (h₁ : y₁ ∈ D.X) (e :
   have hStarNegI : star (-I) = I := by simp
   have hStarI : star I = -I := by simp
   rw [hStarNegI] at b1
-  have hGenResult := eventual_base_mem hc ce h₁ h b1
+  have hGenResult := complexAdjoint_e2_co_mulVec_eq_I_smul hc ce h₁ h b1
   have n : bounded_generated_field_properties D (D.e2 (D.co y₁ y) *ᵥ star (D.pm y₁ *ᵥ D.e2 (-D.co y₁ y) *ᵥ e)) (D.pm y *ᵥ e) =
       bounded_generated_field_properties D (star (D.pm y₁ *ᵥ D.e2 (-D.co y₁ y) *ᵥ e)) (D.pm y₁ *ᵥ D.e2 (-D.co y₁ y) *ᵥ e) := by
     rw [killingForm_projector_adjoint y, positive_proj_eq_self_of_eigen_I hGenResult, killingForm_projector_adjoint y₁, positive_proj_eq_self_of_eigen_I b1]

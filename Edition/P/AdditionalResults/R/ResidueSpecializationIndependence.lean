@@ -188,7 +188,7 @@ theorem cubicResidual_smul_derivations (D : σ → Derivation k K K) {c : σ →
   simp only [mem_cubicResidual_iff_tagged, TaggedIndex, HasLogJacobianValuationBound]
   exact forall₂_congr fun O d => by simp only [e O d]
 theorem rel (lower_comparison_of_hypotheses : CubicResidualBaseChange) [CharZero k] [Algebra k Ω] [Algebra Ω L] [Algebra k L] [IsScalarTower k Ω L] {j : K →ₐ[k] L} (ge : FinitenessOverClosure k K) (fr : GridBoundary Ω j) {z : σ → K}
-    {D : σ → Derivation k K K} (f : hFLe3 z D) {Y : σ → L} {D' : σ → Derivation Ω L L} (f' : hFLe3 Y D') (h : ∀ i, ∃ c ≠ (0 : Ω), ∃ c' : Ω, Y i = c • j (z i) + algebraMap Ω L c') (m : ℕ) :
+    {D : σ → Derivation k K K} (f : TranscendenceBasisWithDualDerivations z D) {Y : σ → L} {D' : σ → Derivation Ω L L} (f' : TranscendenceBasisWithDualDerivations Y D') (h : ∀ i, ∃ c ≠ (0 : Ω), ∃ c' : Ω, Y i = c • j (z i) + algebraMap Ω L c') (m : ℕ) :
     inWidth D' m = span Ω (j '' inWidth D m) := by
   choose c c0 c' e using h
   rw [← cubicResidual_smul_derivations D' c0]

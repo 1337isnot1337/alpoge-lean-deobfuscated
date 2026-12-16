@@ -214,7 +214,7 @@ theorem exists_nonvanishing_pullback_multiplier (cn : ProjectiveThetaImageInvari
     (hFactLe3 : ∀ j, a j * n.factorial ≤ T) {Γ : Subgroup (IntGL D.n)} (t : ∀ β ∈ Γ, IsAut2 D.L D.y₀ β ∧ ∀ j, ∃ δ ∈ (E j).level2 3,
       queryKey δ * π j = π j * queryKey β ∧ ∃ γ ∈ D'.level2 M, castMap2 γ * (α * ι j) = α * ι j * castMap2 δ ∧ ∀ t, ad D'.L ℚ t * (α * ι j) = 0 → castMap2 γ *ᵥ t = t)
     {Ξ : Set (Vec2 D.n ℝ)} (s : Ξ ⊆ D.X) (coordForm : ∀ j, ∃ g ∈ CorrespondenceActsOnThetaBases (E j) ((E j).level2 3) W, ∀ y ∈ Ξ, g (realMatrix (π j) *ᵥ y) ≠ 0) :
-    ∃ G, D.IsHolomorphicAtIdentity G ∧ (∀ y ∈ Ξ, G y ≠ 0) ∧ ∀ w f, D'.hFLe3 M (b * n.factorial * W * w) f →
+    ∃ G, D.IsHolomorphicAtIdentity G ∧ (∀ y ∈ Ξ, G y ≠ 0) ∧ ∀ w f, D'.IsAutomorphicForm M (b * n.factorial * W * w) f →
       coefficientSpace D Γ 1 (T * W * w) fun y => G y ^ w * f (realMatrix α *ᵥ y + z) := by
   choose g g1 g2 using coordForm
   obtain ⟨u, u1, huSpec⟩ := exists_periodic_unit_factor cn (h.mem _ base_point_mem_domain)

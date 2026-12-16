@@ -31,7 +31,7 @@ theorem normFromZero_congruence_eq (cn : ProjectiveThetaImageInvariance) (h : γ
   rw [norm2, norm2, e, ← (finite_coord_valuations_below_one cn (isAut_unipotent_real h) m).2.2, mul_pow, pow_right_comm, Real.sqrt_mul' _ (sq_nonneg _), Real.sqrt_sq (by positivity),
     norm_mul, norm_pow]
   ring
-theorem exists_torsion_mul_eval_ne_zero (overflow_le_bucket_capacity : F.SpecialLieStructure) (D : Datum2) : D.IsAnalyticallyIrreducible D.X := (Set.sep_eq_self_iff_mem_true.2 fun _ _ => mem_realSpan_top : D.scheme_bound_of_auxiliary_inputs ⊤ D.y₀ = D.X) ▸
+theorem isAnalyticallyIrreducible_X (overflow_le_bucket_capacity : F.SpecialLieStructure) (D : Datum2) : D.IsAnalyticallyIrreducible D.X := (Set.sep_eq_self_iff_mem_true.2 fun _ _ => mem_realSpan_top : D.scheme_bound_of_auxiliary_inputs ⊤ D.y₀ = D.X) ▸
   (overflow_le_bucket_capacity D ⊤ _ ⟨base_point_mem_domain, fun _ _ _ _ => trivial, fun _ _ => mem_realSpan_top⟩).2.2.2.2.2.2.2.1
 theorem hZero5 (a : D.EquivariantBasisChanges D l) : hasFamilySizeWithAdvice D (realSquareMatrix l) :=
   ⟨⟨(isUnit_iff_isUnit_det _).1 (IsUnit.of_mul_eq_one _ (cast_isAutomorphism a).e), (cast_isAutomorphism a).h⟩, a.2.2.2⟩
@@ -240,7 +240,7 @@ theorem nonvanishingNeighborhood_holds (cn : ProjectiveThetaImageInvariance) (ov
   obtain ⟨C, hC⟩ := Real.exists_isLUB ((Set.nonempty_of_mem (mem_fixedSet_one_iff.2 m)).image (norm2 D (k₀ + k) (u * v)))
     ⟨C, Set.forall_mem_image.2 hC⟩
   obtain ⟨-, -, -, -, _, _, G, -⟩ := cn D
-  have C0 : 0 < C := lt_of_not_ge fun n => (exists_torsion_mul_eval_ne_zero overflow_le_bucket_capacity D u v u1.1.1 v1.1.1 fun x q => norm_le_zero_iff.1 (nonpos_of_mul_nonpos_left
+  have C0 : 0 < C := lt_of_not_ge fun n => (isAnalyticallyIrreducible_X overflow_le_bucket_capacity D u v u1.1.1 v1.1.1 fun x q => norm_le_zero_iff.1 (nonpos_of_mul_nonpos_left
     ((hC.1 ⟨x, mem_fixedSet_one_iff.2 q, rfl⟩).trans n) (Real.sqrt_pos.2 (pow_pos (G x q).1 _)))).elim
       (fun z => ne_zero_of_norm_bound (hUBound14 _ (Finset.mem_singleton_self _)) (z _ t.1)) fun z => v2 (z y m)
   obtain ⟨g1, z, hZSpec, hZAux⟩ := normalized_lub_bounds hC C0

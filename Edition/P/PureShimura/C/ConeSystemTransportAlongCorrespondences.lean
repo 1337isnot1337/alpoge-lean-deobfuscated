@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.scaleFactor5.S
 open Matrix Complex Filter Topology MvPolynomial
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open EntrywiseAnalyticAt.P (E relMatrix chart_single_step_contraction chart2 integral_automorph_props arithmeticAction_mem_of_terms base_point_mem_domain)
 variable {D : Datum2} (K : LocalAlgebraicChart D) {x y : Vec2 D.n ℝ} {f : ComplexFunction2 D} {k m r : ℕ} {S : Set (Vec2 D.n ℝ)} {s : ℂ}
 
@@ -89,7 +89,7 @@ theorem exists_bounded_algebraic_lift (ch : N.BoundedFrobeniusPrime) (idealUnit 
     ((congrArg det (hat_matrix_at_chart K hX G')).trans_ne ((det_smul _ _).trans_ne (mul_ne_zero (pow_ne_zero _ (pow_ne_zero _ s0)) d)))
     (mul_ne_zero (hSum8 D K c).1 (inv_ne_zero s0)) c.ok.2.2.1.1 (projection_eq_conj_mul_and_inv K).2
     (by simp only [logDeriv2, fiber_at_chart K hy, (parameterFiber K hy ch idealUnit).2.2, det_one, inv_one, one_mul])
-    ((congrArg _ (fiber_at_chart K hX)).trans (parameterFiber K hX ch idealUnit).2.2) (eg.symm ▸ left_supplement_of_base K hy ch idealUnit (hG.2 y hy).1) fun _ => rfl
+    ((congrArg _ (fiber_at_chart K hX)).trans (parameterFiber K hX ch idealUnit).2.2) (eg.symm ▸ mul_map_star_B_eq_of_proj_eq_zero K hy ch idealUnit (hG.2 y hy).1) fun _ => rfl
   have hDist := hDistBound
   rw [eg, hat_matrix_at_chart K hX] at hDist
   have d1 : (G y).det ≠ 0 := fun z => mul_ne_zero (pow_ne_zero _ (pow_ne_zero _ s0)) d (by

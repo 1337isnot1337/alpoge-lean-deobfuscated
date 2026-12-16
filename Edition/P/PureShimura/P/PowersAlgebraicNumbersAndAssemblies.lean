@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LinearGroup.CoordinateAgreement
 open Matrix Module PureShimura2.L PureShimura2.Datum2
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 
 variable {D : Datum2} {y : Vec2 D.n ℝ}
 

@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3.LocalUniformization
 open Matrix Complex PureShimura2 Filter Topology MixedDatum MixedShimura3.L
-open Siegel2 (CoordinateFamily Orthogonal2)
+open Siegel2 (CoordinateFamily NonzeroScalarProportional)
 open Siegel2.AnalyticUniformization (sym projective_chart_result_of_embedding symLinear sym_unsym_of_transpose_eq unsym_sym)
 variable {g r M : ℕ} {B : MixedDatum g} {x z : B.P r} {l : B.L r} {γ : Siegel2.SubFamily (g + r)} {δ : IntGL B.D.n}
 

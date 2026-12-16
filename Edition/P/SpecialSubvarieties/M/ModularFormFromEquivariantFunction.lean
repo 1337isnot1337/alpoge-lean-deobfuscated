@@ -15,7 +15,7 @@ variable {n : ℕ} {D : ActionCompatibilityData n} {μ₀ : Vec2 n ℂ} {χ χ' 
 
 variable (a : OptimalSubvarietyInputs) (idealUnit : domainAutomorphismProperties) (h₀ : μ₀ ∈ periodPoints2 D) {g r : ℕ} {B : MixedDatum g} {𝔲 : MixedShimura2.Sub r} (e : CoordinateRankEmbedding D μ₀ r B 𝔲)
 include a idealUnit h₀
-theorem left_supplement_of_base {q s M Λ} (hProd5 : BoundedCoefficients e q s) (lw : Lw e M Λ Γ) (m : ℕ) (h : CharacterEquivariant D μ₀ χ φ)
+theorem exists_form_of_character_equivariant {q s M Λ} (hProd5 : BoundedCoefficients e q s) (lw : Lw e M Λ Γ) (m : ℕ) (h : CharacterEquivariant D μ₀ χ φ)
     (law : ∀ β ∈ MixedShimura2.degree_closure_realization g r M, ∀ δ ∈ Λ, MixedShimura2.FixesLowVectors β ∧ PureShimura2.IsAut2 B.D.L B.D.y₀ δ ∧ ∀ μ, ∀ μ' ∈ hermitianDomain2 D μ₀, e.σ μ = modularAction β δ (e.σ μ') →
       φ μ = ((Siegel2.den β.1 (e.σ μ').1).det * B.D.idx5 (domainActionMatrix B.D δ) (e.σ μ').2 ^ q) ^ m * φ μ')
     (rowSchedule : ∀ A : ℝ, ∃ C : ℝ, ∀ μ ∈ hermitianDomain2 D μ₀, (∀ i j, |(hSignSq (e.σ μ).1 i j).im| ≤ A) →

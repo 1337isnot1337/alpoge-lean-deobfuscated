@@ -69,7 +69,7 @@ theorem shift_eq_of_fourier_sums_vanish {l : ℕ} {ζ : Q} (hlPos9 : 0 < l) (h :
 
 variable [Fintype ι] [Fintype κ]
 
-theorem exists_supported_coeffs_of_mem_V {e : ℕ} {f : (ι → Q) → Q} (hf : f ∈ V k ι e) : ∃ p : hFLe3 e ι, Support2 k p ∧ ∀ z, p ⬝ᵥ degree_le_of_bounded_shear e z = f z := by
+theorem exists_supported_coeffs_of_mem_V {e : ℕ} {f : (ι → Q) → Q} (hf : f ∈ V k ι e) : ∃ p : HomogeneousFormCoeffs e ι, Support2 k p ∧ ∀ z, p ⬝ᵥ degree_le_of_bounded_shear e z = f z := by
   obtain ⟨c, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun k).1 hf
   exact ⟨fun w => c w, fun w => (c w).2, fun z => by rw [Finset.sum_apply]; rfl⟩
 
@@ -180,7 +180,7 @@ theorem rational_add_and_sub {a b : T} (ha : Corresponds k (x a)) (hb : Correspo
     d⁻¹ * (c ^ 2 * c' ^ 2), mul_ne_zero (inv_ne_zero d0) (mul_ne_zero (pow_ne_zero _ c0) (pow_ne_zero _ hCNe)), ?_⟩
   rw [mul_smul, ← extendedGroupLaw_smul, ← e, ← e', h, inv_smul_smul₀ d0]
 
-theorem exists_supported_translate_relation {b : T} (hb : Corresponds k (x b)) (m : ℕ) : ∃ y, Support2 k y ∧ ∀ a, Orthogonal2 (extendedGroupLaw L (x a) y) (toTensor2 (x (a + m • b)) (x (a - m • b))) := by
+theorem exists_supported_translate_relation {b : T} (hb : Corresponds k (x b)) (m : ℕ) : ∃ y, Support2 k y ∧ ∀ a, NonzeroScalarProportional (extendedGroupLaw L (x a) y) (toTensor2 (x (a + m • b)) (x (a - m • b))) := by
   have h : Corresponds k (x (m • b)) := by
     induction m with
     | zero => simpa using (rational_add_and_sub hFamily31 hL hb hb).2
@@ -194,7 +194,7 @@ theorem exists_supported_translate_relation {b : T} (hb : Corresponds k (x b)) (
 
 theorem exists_matrix_for_torsion_fourier_sum {b : T} (hb : Corresponds k (x b)) {l : ℕ} (hlPos9 : 0 < l) (lb : l • b = 0) (c : ℕ) (i : ι) {η : Q} (hη : η ∈ k) :
     ∃ P : Matrix (Fin 2) (Fin (2 * l) → ι) Q, (∀ j, Support2 k (P j)) ∧ ∀ a, (∀ m : ℕ, lam ι c ⬝ᵥ x (a + m • b) ≠ 0) →
-      Orthogonal2 (P *ᵥ degree_le_of_bounded_shear _ (x a)) ![1, ∑ m ∈ Finset.range l, η ^ m * (x (a + m • b) i / lam ι c ⬝ᵥ x (a + m • b))] := by
+      NonzeroScalarProportional (P *ᵥ degree_le_of_bounded_shear _ (x a)) ![1, ∑ m ∈ Finset.range l, η ^ m * (x (a + m • b) i / lam ι c ⬝ᵥ x (a + m • b))] := by
   classical
   choose y hy e using exists_supported_translate_relation hFamily31 hL hb
   have hl : Support2 k (lam ι c) := fun _ => pow_mem (natCast_mem k c) _
@@ -230,7 +230,7 @@ theorem exists_matrix_for_torsion_fourier_sum {b : T} (hb : Corresponds k (x b))
       field_simp
 
 omit hL in
-theorem exists_nontrivial_fourier_coeff_height_le (hk : ProjectiveHeightLaws) {l : ℕ} {b : T} {zeta8 : Q} (inj : ∀ a a', Orthogonal2 (x a) (x a') → a = a') (hl : l.Prime) (hbNe6 : b ≠ 0) (lb : l • b = 0)
+theorem exists_nontrivial_fourier_coeff_height_le (hk : ProjectiveHeightLaws) {l : ℕ} {b : T} {zeta8 : Q} (inj : ∀ a a', NonzeroScalarProportional (x a) (x a') → a = a') (hl : l.Prime) (hbNe6 : b ≠ 0) (lb : l • b = 0)
     (hζ : IsPrimitiveRoot zeta8 l) (a : T) : ∃ (c : Fin (l * card ι + 1)) (i : ι) (r : Fin l), 0 < r.1 ∧ (∀ m : ℕ, lam ι c ⬝ᵥ x (a + m • b) ≠ 0) ∧
       ∑ m ∈ Finset.range l, (zeta8 ^ r.1)⁻¹ ^ m * (x (a + m • b) i / lam ι c ⬝ᵥ x (a + m • b)) ≠ 0 ∧ ∀ U : ℝ, (∀ m : ℕ, ht (x (a + m • b)) ≤ U) →
         ht ![1, ∑ m ∈ Finset.range l, (zeta8 ^ r.1)⁻¹ ^ m * (x (a + m • b) i / lam ι c ⬝ᵥ x (a + m • b))] ≤ l * (U + (l * card ι + 1) ^ 2) := by

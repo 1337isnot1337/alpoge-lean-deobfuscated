@@ -69,7 +69,7 @@ theorem eq_zero_of_trace_orthogonal {𝔩 : Siegel2.Lie g} {τ : Siegel2.Coordin
   have := congrArg (fun M => M i j) h1
   simpa [Siegel2.toR] using this
 
-theorem scale_transfer_props {ι : Type} [Fintype ι] (a : Matrix ι ι ℚ) :
+theorem exists_pos_nat_smul_eq_map_int {ι : Type} [Fintype ι] (a : Matrix ι ι ℚ) :
     ∃ d : ℕ, 0 < d ∧ ∃ A : Matrix ι ι ℤ, (d : ℚ) • a = A.map (Int.cast : ℤ → ℚ) := by
   classical
   have hd : ∀ i j, (a i j).den ∣ ∏ p : ι × ι, (a p.1 p.2).den := fun i j =>
@@ -88,7 +88,7 @@ theorem exists_scaled_trace_projection {τ : Siegel2.CoordinateFamily g} (hN : S
   have P := Siegel2.projection_structure_bounds g _ τ hN
   obtain ⟨N, hN'⟩ := P.2.2.1
   obtain ⟨v, hHeightSum, hv⟩ := (P.2.2.2.1 N).1 hN'
-  obtain ⟨d, hd, A, hA⟩ := scale_transfer_props a
+  obtain ⟨d, hd, A, hA⟩ := exists_pos_nat_smul_eq_map_int a
   have hA' : (d : ℚ) • a = Siegel2.intToRat A := hA
   obtain ⟨h1, h2⟩ := hv A
   refine ⟨N * d, Nat.mul_pos hHeightSum hd, _, h1, fun y hy => ?_⟩

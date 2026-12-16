@@ -21,7 +21,7 @@ theorem fg_of_finite_transcendence_basis (h : FinitelyGeneratedExtension k K) {z
     mem_algebraicClosure_iff.2 (Algebra.IsAlgebraic.isAlgebraic x).algebraMap).toLinearMap fun a b e => (algebraMap F K).injective (congrArg Subtype.val e)
   have : Algebra.EssFiniteType k A := IntermediateField.essFiniteType_iff.2 (IntermediateField.fg_adjoin_of_finite (finite_range z))
   exact IntermediateField.fg_top_iff.2 (.comp k A F)
-theorem left_independent_input_proof (τ : F →ₐ[k] MvPowerSeries (Fin q) F) (c0 : ∀ f, constantCoeff (τ f) = f) {V : Submodule k K} (fg : V.FG) {M : ℕ}
+theorem finrank_le_of_powerSeries_order_le (τ : F →ₐ[k] MvPowerSeries (Fin q) F) (c0 : ∀ f, constantCoeff (τ f) = f) {V : Submodule k K} (fg : V.FG) {M : ℕ}
     (z : ∀ n (u : Fin n → K) (c : Fin n → F), filteredWindow τ u c = 0 → ∑ i, u i ⊗ₜ[k] c i = 0) (h : ∀ s ∈ filteredSeriesSet τ (V : Set K), s ≠ 0 → s.order ≤ M) :
     finrank k V ≤ (M + 1) ^ q * growthRate F (V : Set K) := by
   classical

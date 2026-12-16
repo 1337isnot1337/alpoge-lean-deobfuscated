@@ -198,10 +198,10 @@ theorem small : ∃ c : ℕ, ∀ (X : ℝ) (W : Vec2 s.s.N (FormalCoordinateData
     (∀ i j, HasBoundedDenominator2 (X ^ c) (M₁ W i j)) ∧ ∀ i j, HasBoundedDenominator2 (X ^ c) (M₂ W i j) := by
   let ι := {z : ℝ × Vec2 s.s.N (FormalCoordinateData d ℂ) // 2 ≤ z.1 ∧ ∀ i (ν : _ →₀ ℕ), ν.degree ≤ 3 → HasBoundedDenominator2 z.1 ((z.2 i).coeff ν)}
   have hX : ∀ i : ι, 2 ≤ i.1.1 := fun i => i.2.1
-  have a : Vfin (lowDegreeCoeffSubring (Fin d) (hFLe3 hX) (3 + 1)) fun i => i.1.2 := fun a ν e =>
+  have a : Vfin (lowDegreeCoeffSubring (Fin d) (polyGrowthSubring hX) (3 + 1)) fun i => i.1.2 := fun a ν e =>
     ⟨1, fun i => by rw [pow_one]; exact i.2.2 a ν (Nat.le_of_lt_succ e)⟩
   have b := Vfin.ad (H := s.H) (v := fun i : ι => -i.1.2) fun x => neg_mem (jet_subring_antitone (Nat.le_succ 3) (a x))
-  have e : entrywiseIn (lowDegreeCoeffSubring (Fin d) (hFLe3 hX) 3) fun i => ex s.H (-i.1.2) := fun x y => by
+  have e : entrywiseIn (lowDegreeCoeffSubring (Fin d) (polyGrowthSubring hX) 3) fun i => ex s.H (-i.1.2) := fun x y => by
     simp only [ex, sq]
     exact add_mem (add_mem (entries_in_subring_one x y) (b x y)) (mul_mem (inv_mem_jet_subring_of_mul_eq_one hX (b := fun _ => Ring.inverse 2) (ofNat_mem _ 2)
       (funext fun _ => (mul_comm _ _).trans ((tagged_index_complex s).map C).eq_zero_of_zsmul_eq_zero)) (b.mul b x y))

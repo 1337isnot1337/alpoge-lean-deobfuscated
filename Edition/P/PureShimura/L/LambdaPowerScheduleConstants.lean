@@ -23,7 +23,7 @@ end PureShimura2.hLtMulDivSucc.RationalPeriodMap
 namespace PureShimura2.hLtMulDivSucc.RationalPeriodMap
 open Matrix PureShimura2.W.CramerKernelSpan
 open W (IsBoundedAlgebraic)
-theorem exists_bound_discriminant_estimates {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ContainsSpecialLinear2 level10) {n c₁ : ℕ} (h0 : n ≤ level10) (h1 : c₁ ≤ level10) : ∃ c ≤ PureShimuraBounds2.A 32 level10, PureShimuraBounds2.Schedule.rowSchedule (fun _ : True => discriminant_estimates_le_bound n c₁) c := by
+theorem exists_bound_discriminant_estimates {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ContainsSpecialLinear2 level10) {n c₁ : ℕ} (h0 : n ≤ level10) (h1 : c₁ ≤ level10) : ∃ c ≤ PureShimuraBounds2.A 32 level10, PureShimuraBounds2.Schedule.rowSchedule (fun _ : True => exists_pow_bound_with_upper_bound n c₁) c := by
   obtain ⟨a, s₁, ha⟩ := PureShimuraBounds2.Schedule.hRBound7 hContainsSL (linear_power_bound_encoded hContainsSL h0)
   obtain ⟨b, s₂, hb⟩ := PureShimuraBounds2.Schedule.hRBound7 hContainsSL (composite_bound_encoded hContainsSL h0 h1)
   beta_reduce at ha hb
@@ -80,10 +80,10 @@ theorem lam_power_const_of_integrality {level10 : ℕ} (hContainsSL : PureShimur
   have hWZLe : w * Z ≤ Z * (Z * Z + 1) := Nat.mul_le_mul hWLeZ ((Nat.le_mul_self Z).trans (Nat.le_succ _))
   choose! t t0 ht using fun y m => (hS y m).1.2
   obtain ⟨I, hI⟩ := E.theta_tangent_eq_zero_of_proportional β hβ _ (EntrywiseAnalyticAt.P.base_point_mem_domain (D := D))
-  obtain ⟨d, d1, G, g1, ⟨x, hx, g2⟩, hGSpec⟩ := admissible_of_choice ch E hFormulaSet (fun y m => ⟨t0 y m, fun i => W.CramerKernelSpan.mono (ht y m i) hAuxB⟩) hΔ hBound (by omega) hZLeV en hI
+  obtain ⟨d, d1, G, g1, ⟨x, hx, g2⟩, hGSpec⟩ := exists_proportional_bounded_weighted_sections ch E hFormulaSet (fun y m => ⟨t0 y m, fun i => W.CramerKernelSpan.mono (ht y m i) hAuxB⟩) hΔ hBound (by omega) hZLeV en hI
     rZ eZ fun J => (hPr J).1.1
   have hNestedMulLe := Nat.mul_le_mul hWLeZ (Nat.mul_le_mul hWLeZ d1)
-  have hSpanSingle : ∀ i, D.hFLe3 M _ (u · i) := fun i => (sp _).2 ⟨Pi.single i 1, fun y _ => (single_one_dotProduct i _).symm⟩
+  have hSpanSingle : ∀ i, D.IsAutomorphicForm M _ (u · i) := fun i => (sp _).2 ⟨Pi.single i 1, fun y _ => (single_one_dotProduct i _).symm⟩
   have hDim := E.dim M _ _ _ M0 hSpanSingle hLinearIndep
   have hBLeAux := importedConstantZero.trans hAuxB
   have hCastLeV : ∀ {a : ℕ}, a ≤ Z → (a : ℝ) ≤ V := fun h => (Nat.cast_le.2 h).trans hZLeV
@@ -98,7 +98,7 @@ theorem lam_power_const_of_integrality {level10 : ℕ} (hContainsSL : PureShimur
   have p1 : 0 ≤ V * (V * (V * b1 (n + 2) V + V)) := by unfold b1; positivity
   have p2 : B ≤ (V * V + 1) * V := hAuxB.trans (le_mul_of_one_le_left hBLeAux (le_add_of_nonneg_left (by positivity)))
   have L : ∀ (κ : Type) [Fintype κ] (h g : Vec2 D.n ℝ → κ → ℂ) (k' : ℕ), (Fintype.card κ : ℝ) ≤ V ^ (n + 1) →
-      w * (w * (expTwoPiIDeriv D + 1) + 1) + w * k' ≤ Q → (∀ j, BoundedWeightedSection M w k' S t (g · j) (cubicTagBound n V) ∧ D.hFLe3 M (w * (w * (expTwoPiIDeriv D + 1) + 1)) (h · j)) →
+      w * (w * (expTwoPiIDeriv D + 1) + 1) + w * k' ≤ Q → (∀ j, BoundedWeightedSection M w k' S t (g · j) (cubicTagBound n V) ∧ D.IsAutomorphicForm M (w * (w * (expTwoPiIDeriv D + 1) + 1)) (h · j)) →
       (∀ y ∈ D.X, ∃ i, h y i ≠ 0 ∧ ∀ l, g y l * h y i = g y i * h y l) → (∃ y ∈ D.X, ∃ i, g y i ≠ 0) → ∃ lam : ℂ, lam ≠ 0 ∧
         ∀ y ∈ S, ∀ s : ℂ, (∀ i, IsBoundedAlgebraic B (s * u y i)) → ∀ j, IsBoundedAlgebraic ((Δ + B + 2) ^ c) (s * (lam * h y j)) := fun κ _ h g k' a1 a2 a3 hIterAckFour ⟨y, hy, i, hYI⟩ => by
     have e := (Fintype.equivFin κ).symm
@@ -118,7 +118,7 @@ theorem lam_power_const_of_integrality {level10 : ℕ} (hContainsSL : PureShimur
       ((le_add_of_nonneg_right (by positivity)).trans hV))
   have hExistsNonzero : ∀ y ∈ D.X, ∃ i, z y i ≠ 0 := fun y hy => Function.ne_iff.1 fun o => let ⟨J, hIndexJ⟩ := E.theta_tangent_eq_zero_of_proportional β hβ y hy
     hIndexJ (det_eq_zero_of_column_eq_zero 0 fun j => congrFun o (J j))
-  have hPowSpan : ∀ i, D.hFLe3 M (w * (w * (expTwoPiIDeriv D + 1) + 1)) fun y => z y i ^ (w * (expTwoPiIDeriv D + 1) + 1) := fun i => by
+  have hPowSpan : ∀ i, D.IsAutomorphicForm M (w * (w * (expTwoPiIDeriv D + 1) + 1)) fun y => z y i ^ (w * (expTwoPiIDeriv D + 1) + 1) := fun i => by
     rw [mul_comm w]; exact homogeneous_pow3 (E.coordForm i) _
   obtain ⟨l₁, n₁, h₁⟩ := L (Fin r) (fun y i => z y i ^ (w * (expTwoPiIDeriv D + 1) + 1)) (fun y i => z y i ^ (w * (expTwoPiIDeriv D + 1) + 1)) (w * (expTwoPiIDeriv D + 1) + 1)
     (by rw [Fintype.card_fin]; exact (hCastLeV rZ).trans (le_self_pow₀ hOneLeV n.succ_ne_zero)) (by omega) (fun i => ⟨⟨hPowSpan i, fun y m => by
@@ -151,10 +151,10 @@ theorem explicit_integrality_const (hFinrank13 : ModelChartReductionBridge) (n�
     obtain ⟨β, hβ⟩ := (hFinrank13 D).1
     simpa using hβ.1.fintype_card_le_finrank
   have hr' : r' ≤ Δ * M ^ D.n ^ 2 * (k + 1) ^ expTwoPiIDeriv D := hE.dim M k r' (fun i y => u y i) hM hu hli
-  have hGHomogeneous : ∀ j, D.hFLe3 M k' (g · j) := fun j => (hg j).1
+  have hGHomogeneous : ∀ j, D.IsAutomorphicForm M k' (g · j) := fun j => (hg j).1
   choose coeffVector4 hCoeffSpec14 using fun j => (hg j).2
   let H : Vec2 D.n ℝ → Fin n → ℂ := fun y j => coeffVector4 j ⬝ᵥ u y
-  have hHHomogeneous : ∀ j, D.hFLe3 M k (H · j) := fun j => weighted_form_dotProduct hu (coeffVector4 j)
+  have hHHomogeneous : ∀ j, D.IsAutomorphicForm M k (H · j) := fun j => weighted_form_dotProduct hu (coeffVector4 j)
   have hHEqOnX : ∀ y ∈ D.X, h y = H y := fun y hy => funext fun j => hCoeffSpec14 j y hy
   have hHNeZeroOnX : ∀ y ∈ D.X, H y ≠ 0 := fun y hy => hHEqOnX y hy ▸ (hPointwise y hy).1
   have hgs : ∀ y ∈ D.X, ∃ t : ℂ, ∀ i, g y i = t * H y i := fun y hy => by
@@ -237,10 +237,10 @@ theorem explicit_integrality_const (hFinrank13 : ModelChartReductionBridge) (n�
       rcases mul_eq_zero.1 h3 with h4 | h4
       · exact absurd h4 (mul_ne_zero (hFactorNeZero2 ⟨y, hy⟩ hg0) (hValueNonneg3 ⟨y, hy⟩))
       · exact h4
-  have hVHomogeneous : ∀ j, D.hFLe3 M k (V v · j) := fun j => weighted_form_dotProduct hu (fun l => v (j, l))
+  have hVHomogeneous : ∀ j, D.IsAutomorphicForm M k (V v · j) := fun j => weighted_form_dotProduct hu (fun l => v (j, l))
   have hMinorsZeroOnX : ∀ y ∈ D.X, ∀ i j, g y i * V v y j - g y j * V v y i = 0 := by
     intro y hy i j
-    have hF : D.hFLe3 M (k' + k) (fun y => g y i * V v y j - g y j * V v y i) :=
+    have hF : D.IsAutomorphicForm M (k' + k) (fun y => g y i * V v y j - g y j * V v y i) :=
       weighted_form_sub (weighted_form_mul (hGHomogeneous i) (hVHomogeneous j)) (weighted_form_mul (hGHomogeneous j) (hVHomogeneous i))
     exact hS.2 (k' + k) (by omega) _ hF (fun y hy => hMinorsZeroOnS y hy i j) y hy
   obtain ⟨y₁, hy₁, hg₁⟩ := hgne

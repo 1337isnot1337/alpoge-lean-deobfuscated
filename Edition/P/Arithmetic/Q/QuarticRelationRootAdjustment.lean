@@ -1,7 +1,7 @@
 /- Reading edition
-Adjusts squared quartic relations to unsquared ones by changing coordinates up to eighth
-roots of unity, and extracts fourth roots with prescribed product, to derive a factor
-relation.
+Changes the signs of B and C to remove the squares from two quadratic
+relations while preserving all eighth powers. Choosing fourth roots
+with a prescribed product of their squares gives the factor relation.
 -/
 
 import P.Arithmetic.E.ExceptionalQuadrupleFiniteness

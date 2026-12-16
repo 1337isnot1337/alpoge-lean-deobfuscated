@@ -18,7 +18,7 @@ open PureShimura2.EntrywiseAnalyticAt.P (relMatrix)
 open Siegel2.F (AlgNumbers)
 variable {D : Datum2} {κ : Type} {M k w : ℕ} {f : Vec2 D.n ℝ → ℂ}
 
-theorem const_mul_automorphic (h : D.hFLe3 M k f) (c : ℂ) : D.hFLe3 M k fun x => c * f x :=
+theorem const_mul_automorphic (h : D.IsAutomorphicForm M k f) (c : ℂ) : D.IsAutomorphicForm M k fun x => c * f x :=
   ⟨(relMatrix D).smul_mem h.1 c, fun γ g x q => (congrArg (c * ·) (h.2 γ g x q)).trans (mul_left_comm _ _ _)⟩
 def degree_le_of_bounded_shear (k : ℕ) (z : κ → ℂ) (I : κ × κ) : ℂ := z I.1 * z I.2 ^ k
 theorem shear_smul_conj (b : ℂ) (σ : ℂ ≃+* ℂ) (z : κ → ℂ) (I : κ × κ) : degree_le_of_bounded_shear k (b • σ ∘ z) I = b ^ (k + 1) * σ (degree_le_of_bounded_shear k z I) := by
@@ -27,7 +27,7 @@ theorem eval_smul_aut_of_isHomogeneous [Fintype κ] (σ : ℂ ≃+* ℂ) {P : Mv
     (a : ℂ) (u : κ → ℂ) : eval (a • fun i => σ (u i)) P = a ^ k * σ (eval u P) := by
   rw [isHomogeneous_eval_smul h, LinearGroup.FunctionalRelations.ringEquiv_eval, show map (σ : ℂ →+* ℂ) P = P from MvPolynomial.ext _ _ fun μ => (coeff_map _ _ _).trans (c μ)]
 theorem exists_aut_conjugate_point_scaling (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (overflow_le_bucket_capacity : F.SpecialLieStructure) (C : D.ThetaFamilyData) (wt : HasLocalProductExpansion.LaurentPoly D 3 (C.θ 3) (k + 1)) {z : Vec2 D.n ℝ → κ → ℂ}
-    (coordForm : ∀ i, D.hFLe3 3 w (z · i)) (nz : ∀ x ∈ D.X, ∃ i, z x i ≠ 0) (modular_form_division_statement : ∀ k f g φ, D.hFLe3 3 k f → D.hFLe3 3 k g → D.IsHolomorphicAtIdentity φ →
+    (coordForm : ∀ i, D.IsAutomorphicForm 3 w (z · i)) (nz : ∀ x ∈ D.X, ∃ i, z x i ≠ 0) (modular_form_division_statement : ∀ k f g φ, D.IsAutomorphicForm 3 k f → D.IsAutomorphicForm 3 k g → D.IsHolomorphicAtIdentity φ →
       (∀ y ∈ D.X, f y = φ y * g y) → (∀ y ∈ D.X, g y = 0) ∨ ∀ y ∈ D.X, φ y = φ D.y₀) {e : ℕ}
     {P : κ → MvPolynomial (Fin (C.r 3)) ℂ} (hP : ∀ i, (P i).IsHomogeneous e ∧ ∀ μ, IsAlgebraic ℚ ((P i).coeff μ))
     (P0 : ∃ y ∈ D.X, ∃ i, eval (C.θ 3 y) (P i) ≠ 0) (par : ∀ y ∈ D.X, ∃ s : ℂ, (fun i => eval (C.θ 3 y) (P i)) = s • z y)
@@ -37,9 +37,9 @@ theorem exists_aut_conjugate_point_scaling (height_bound_of_offdiag : Functional
   obtain ⟨c, -⟩ := height_bound_of_offdiag D
   have hSigmaProp := hσ _ (rootOfUnity_mem_algebraic C three_pos dvd_rfl)
   have ex := C.ex 3 σ three_pos dvd_rfl hSigmaProp
-  have hAllIProp : ∀ I, D.hFLe3 3 ((k + 1) * w) fun x => degree_le_of_bounded_shear k (z x) I := fun I => by
+  have hAllIProp : ∀ I, D.IsAutomorphicForm 3 ((k + 1) * w) fun x => degree_le_of_bounded_shear k (z x) I := fun I => by
     rw [add_one_mul, add_comm, mul_comm]; exact homogeneous_mul (coordForm _) (homogeneous_pow3 (coordForm _) k)
-  obtain ⟨G, hGAllI, g1⟩ : ∃ G : κ × κ → Vec2 D.n ℝ → ℂ, (∀ I, D.hFLe3 3 ((k + 1) * w) (G I)) ∧ ∀ x ∈ D.X, ∀ x' (a : ℂ),
+  obtain ⟨G, hGAllI, g1⟩ : ∃ G : κ × κ → Vec2 D.n ℝ → ℂ, (∀ I, D.IsAutomorphicForm 3 ((k + 1) * w) (G I)) ∧ ∀ x ∈ D.X, ∀ x' (a : ℂ),
       C.θ 3 x' = a • σ ∘ C.θ 3 x → ∀ I, G I x' = a ^ w * σ (degree_le_of_bounded_shear k (z x) I) := by
     choose Q cartanForm_map_one complement_mul_add using fun I => (wt.2 _ _).1 (hAllIProp I)
     choose Q' hQMem17 fourCoordinateTensor using fun I => right_base_of_compatible_forms 1 σ (cartanForm_map_one I)
@@ -47,7 +47,7 @@ theorem exists_aut_conjugate_point_scaling (height_bound_of_offdiag : Functional
       (fourCoordinateTensor I (C.θ 3 x) (C.θ 3 x') a ((one_mulVec _).trans b)).trans (by rw [complement_mul_add I x q])⟩
   have cr : ∀ I J, ∀ x ∈ D.X, G I x * degree_le_of_bounded_shear k (z x) J - G J x * degree_le_of_bounded_shear k (z x) I = 0 := fun I J => by
     obtain ⟨y, hy, i, n⟩ := P0
-    refine (heightSubmodule.P.exists_torsion_mul_eval_ne_zero overflow_le_bucket_capacity (fun x => eval (C.θ 3 x) (P i)) ((wt.2 _ _).2 ⟨_, (hP i).1, fun _ _ => rfl⟩).1
+    refine (heightSubmodule.P.eq_zero_or_eq_zero_of_mul_eq_zero_on_X overflow_le_bucket_capacity (fun x => eval (C.θ 3 x) (P i)) ((wt.2 _ _).2 ⟨_, (hP i).1, fun _ _ => rfl⟩).1
       (fun x => G I x * degree_le_of_bounded_shear k (z x) J - G J x * degree_le_of_bounded_shear k (z x) I) ((relMatrix D).sub_mem (homogeneous_mul (hGAllI I) (hAllIProp J)).1 (homogeneous_mul (hGAllI J) (hAllIProp I)).1)
       fun x' q => mul_eq_zero.2 (or_iff_not_imp_left.2 fun n => ?_)).resolve_left fun h => n (h y hy)
     obtain ⟨x, u, m, b⟩ := heightSubmodule.P.eq_of_comp_equiv_symm_eq C three_pos dvd_rfl hSigmaProp x' q
@@ -110,7 +110,7 @@ theorem seq2 (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinate
     (em.int 3 (k + 1) _ three_pos (const_mul_automorphic (heightSubmodule.P.automorphic_pow (heightSubmodule.P.automorphic_of_tuple_coord wt i) w) (ρ ^ (k + 1))⁻¹)).imp fun _ q => ⟨q.1, q.2.1, fun x m => by
       have := (W.liftData7.hScale9 (RingHom.id ℂ) (fun n => (q.2.1 n).1) ρ _ _).trans (mul_eq_zero_of_right _ (q.2.2 x m))
       rwa [mul_inv_cancel_left₀ (pow_ne_zero _ hPowNeZero)] at this⟩
-  change ∀ i, D.hFLe3 3 w fun x => (ρ • z x) i at coordForm
+  change ∀ i, D.IsAutomorphicForm 3 w fun x => (ρ • z x) i at coordForm
   change ∀ x ∈ D.X, ∃ i, (ρ • z x) i ≠ 0 at nz
   obtain ⟨d, B, d0, h⟩ := exists_uniform_params (p := Sum.elim (fun i d B => IntegralBoundedRelation D.X B w (fun x => d * (ρ • z x) i ^ (k + 1)) (C.θ 3))
     fun i d B => IntegralBoundedRelation D.X B (k + 1) (fun x => d * C.θ 3 x i ^ w) fun x => ρ • z x)

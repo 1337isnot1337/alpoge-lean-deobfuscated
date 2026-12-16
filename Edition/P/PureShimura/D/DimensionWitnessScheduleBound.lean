@@ -43,11 +43,11 @@ theorem dimension_witness_const_of_bound (monoElt : ModelChartReductionBridge) {
   have hTNonneg : 0 ≤ T := hBNonneg.trans hBLeSum
   have hCastPowLeTPow : (((Δ + 2) ^ g : ℕ) : ℝ) ≤ T ^ g := by push_cast; gcongr
   have hKProductSuccLe : k * k' + 1 ≤ (Δ + 2) ^ 2 := by have := Nat.mul_le_mul (show k ≤ Δ by omega) (show k' ≤ Δ by omega); nlinarith
-  have hColumnsHomogeneous : ∀ l, D.hFLe3 M (k * k') (u · l) := fun l => (sp _).2 ⟨Pi.single l 1, by simp⟩
+  have hColumnsHomogeneous : ∀ l, D.IsAutomorphicForm M (k * k') (u · l) := fun l => (sp _).2 ⟨Pi.single l 1, by simp⟩
   have hRankLeTPow : (r' : ℝ) ≤ T ^ g := (Nat.cast_le.2 ((E.dim M _ r' (fun l y => u y l) M0 hColumnsHomogeneous hLinearIndep).trans (hDimProductBound _ hKProductSuccLe))).trans hCastPowLeTPow
   have p1 : 0 ≤ (2 * T ^ 2 + 2 * T) ^ c₁ := by positivity
   have p2 : 0 ≤ T ^ g := by positivity
-  have line : ∀ k₁ k₂ m (a : _ → Fin m → ℂ), k₂ * k₁ = k * k' → k₂ + m ≤ Δ → (∀ i, D.hFLe3 M k₁ (a · i)) → (∀ y ∈ D.X, a y ≠ 0) →
+  have line : ∀ k₁ k₂ m (a : _ → Fin m → ℂ), k₂ * k₁ = k * k' → k₂ + m ≤ Δ → (∀ i, D.IsAutomorphicForm M k₁ (a · i)) → (∀ y ∈ D.X, a y ≠ 0) →
       (∀ y ∈ S, HasBoundedRepresentative B (a y)) → ∃ (l : ℂ) (α : Fin m → Fin r' → ℂ), l ≠ 0 ∧ (∀ j i, IsBoundedAlgebraic ((2 * T ^ 2 + 2 * T) ^ c₁) (α j i)) ∧
         ∀ y ∈ D.X, ∀ j, l * a y j ^ k₂ = α j ⬝ᵥ u y := fun k₁ k₂ m a e l fa a0 hp => by
     have n : ∀ y ∈ D.X, (fun j => a y j ^ k₂) ≠ 0 := fun y v z => a0 y v (funext fun j => (pow_eq_zero_iff'.1 (congrFun z j)).1)
@@ -68,10 +68,10 @@ theorem dimension_witness_const_of_bound (monoElt : ModelChartReductionBridge) {
   have eα : ∀ y ∈ D.X, ∀ j, l * (ρ • a y) j ^ k' = α j ⬝ᵥ u y := fun y v j => by
     rw [← eα y v, Pi.smul_apply, smul_eq_mul, mul_pow, hRhoPowEq]; field_simp
   have ia := fun i => integral_smul_base (it i).1 (ρ := ρ) fun z => div_ne_zero hOtherLNeZero hLNeZero (by rw [← hRhoPowEq, z, zero_pow hkPrimePos.ne'])
-  have fa : ∀ i, D.hFLe3 M k fun y => (ρ • a y) i := fun i => homogeneous_const_mul ρ (fa i)
+  have fa : ∀ i, D.IsAutomorphicForm M k fun y => (ρ • a y) i := fun i => homogeneous_const_mul ρ (fa i)
   generalize (2 * T ^ 2 + 2 * T) ^ c₁ = V at p1 h1 hα hγ
-  have hHomogeneousEstimate : ∀ k k' m (f : _ → ℂ) (b : _ → Fin m → ℂ) α (γ : Fin m → Fin r' → ℂ), 0 < k → 0 < k' → k + k' + m ≤ Δ → D.hFLe3 M (k' * k) f →
-      (∀ j, D.hFLe3 M k' (b · j)) → (∀ i, W.Int D.X Set.univ k (u · i) b) → (∃ I : Fin (W.expTwoPiIDeriv D + 1) → _, IsNondegenerate2 D.X fun y => b y ∘ I) →
+  have hHomogeneousEstimate : ∀ k k' m (f : _ → ℂ) (b : _ → Fin m → ℂ) α (γ : Fin m → Fin r' → ℂ), 0 < k → 0 < k' → k + k' + m ≤ Δ → D.IsAutomorphicForm M (k' * k) f →
+      (∀ j, D.IsAutomorphicForm M k' (b · j)) → (∀ i, W.Int D.X Set.univ k (u · i) b) → (∃ I : Fin (W.expTwoPiIDeriv D + 1) → _, IsNondegenerate2 D.X fun y => b y ∘ I) →
       (∀ i, IsBoundedAlgebraic V (α i)) → (∀ j i, IsBoundedAlgebraic V (γ j i)) → (∀ y ∈ D.X, l * f y = α ⬝ᵥ u y) → (∀ y ∈ D.X, ∀ j, l * b y j ^ k = γ j ⬝ᵥ u y) →
       ∃ d, d ≠ 0 ∧ IsBoundedAlgebraic ((4 * (V + T + T ^ g) + T) ^ c₃) d ∧ IntegralBoundedRelation D.X ((4 * (V + T + T ^ g) + T) ^ c₃) k (fun y => d * f y) b :=
     fun k k' m f b α γ hK6 hkPrimePos hSumLeDelta hFHomogeneous fb it ib hα hγ eα eγ => by
@@ -92,14 +92,14 @@ theorem dimension_witness_const_of_bound (monoElt : ModelChartReductionBridge) {
     exact ⟨d, hDCond, W.CramerKernelSpan.mono h le, boundedIntegral_mono h' le⟩
   choose d n1 h2 h3 using fun i => hHomogeneousEstimate k k' m' _ b _ γ hK6 hkPrimePos (by omega) (homogeneous_pow3 (fa i) k') fb (fun i => (it i).2) ⟨I, ib⟩ (hα i) hγ
     (fun y v => eα y v i) eγ
-  have hSumHomogeneous : ∀ o, D.hFLe3 M (k * Sum.elim (1 : Fin m → ℕ) (fun _ => k') o) fun y => Sum.elim (ρ • a y) (fun j => (b y ∘ I) j ^ k) o := by
+  have hSumHomogeneous : ∀ o, D.IsAutomorphicForm M (k * Sum.elim (1 : Fin m → ℕ) (fun _ => k') o) fun y => Sum.elim (ρ • a y) (fun j => (b y ∘ I) j ^ k) o := by
     rintro (o | o); exacts [(mul_one k).symm ▸ fa o, homogeneous_pow3 (fb _) k]
   choose d' neg_one_zpow_mul_self3 h4 h5 using fun j => hHomogeneousEstimate k' k m _ (fun y => ρ • a y) _ α hkPrimePos hK6 (by omega) (homogeneous_pow3 (fb j) k) fa ia (indicator2 hK6 hkPrimePos ⟨_, hBaseMemX⟩
     (fun j j' P P' p p' e => ch.eq_zero_of_eventually_zero_convex (homogeneous_eval_weighted hSumHomogeneous p).1.1 (homogeneous_eval_weighted hSumHomogeneous p').1.1 fun y v => (map_mul _ _ _).symm.trans (e y v)) ib
       fun j => integral_of_scaled_linear_combination ia hLNeZero fun y v => eγ y v (I j)) (hγ j) hα (fun y v => eγ y v j) eα
   have hBoundPowNonneg : 0 ≤ (4 * (V + T + T ^ g) + T) ^ c₃ := by positivity
   have hSumLeDelta : (m + m' : ℝ) ≤ Δ := by exact_mod_cast (by omega : m + m' ≤ Δ)
-  have sc := fun κ [Fintype κ] k a f => @scale_transfer_props _ κ D.X k a f _ _ _ (Sum.elim d d') _ T hBoundPowNonneg (by simp; linarith) (by rintro (o | o); exacts [h2 o, h4 o])
+  have sc := fun κ [Fintype κ] k a f => @isBoundedAlgebraic_prod_and_integralBoundedRelation _ κ D.X k a f _ _ _ (Sum.elim d d') _ T hBoundPowNonneg (by simp; linarith) (by rintro (o | o); exacts [h2 o, h4 o])
   rw [add_mul, one_mul] at h1
   exact ⟨_, ρ, Finset.prod_ne_zero_iff.2 (by rintro (o | o) -; exacts [n1 o, neg_one_zpow_mul_self3 o]), W.CramerKernelSpan.mono (sc _ 0 b 0).1 (by linarith),
     fun i => boundedIntegral_mono ((sc _ _ _ _).2 (.inl i) (h3 i)) h1, fun j => boundedIntegral_mono ((sc _ _ _ _).2 (.inr j) (h5 j)) h1⟩

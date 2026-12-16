@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.FiniteCoords.stepFiber
 open MvPolynomial Set
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (ImportedModel coordForm hSegment embed2 gradingPoly transcendenceRank2 indepModIdeal)
 
 theorem eval2 : RelativeBasisReduction := by

@@ -74,9 +74,9 @@ theorem uniform_chart_scale_bounds : UniformChartScaleStep := by
       (ρ (P.δ (P.u l)) * ε * κ) • KaehlerDifferential.D E φ.C.field τ := by
     intro l
     obtain ⟨h1, e1⟩ := hPsiLiftsRho (P.δ (P.u l))
-    have hIotaU : Φ.WittWeightAtLeast (Φ.c (pointImage φ.q)) (P.ι (P.u l))
+    have hIotaU : Φ.HasDifferentialCoefficient (Φ.c (pointImage φ.q)) (P.ι (P.u l))
         (P.ι (P.δ (P.u l)) * (P.e / Φ.c (pointImage φ.q))) := by
-      unfold NodalFamily2.WittWeightAtLeast
+      unfold NodalFamily2.HasDifferentialCoefficient
       rw [P.slope (P.u l)]
       congr 1
       field_simp

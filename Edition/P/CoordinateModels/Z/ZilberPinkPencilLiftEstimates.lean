@@ -15,7 +15,7 @@ noncomputable section
 namespace AuxiliaryTheory.CoordinateModels.WindowEstimates
 open MetricCone CompleteCATZeroSpace PrimeCoordinates ProjectiveGram
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {j : ℕ} {D : WeightedSupportSystem W} {η l : ℝ} {G : LevelFunction W j}
-  [W.IsDense] {O : GrowthActionCompatibility D η l G} (h : PrimeCoordinates.Orthogonal2 p η l) (hG : Good D η l j G) {c : ℝ≥0}
+  [W.IsDense] {O : GrowthActionCompatibility D η l G} (h : PrimeCoordinates.WindowParameterBounds p η l) (hG : Good D η l j G) {c : ℝ≥0}
   {γ : ℝ → ℝ≥0} {q : LevelFunction W (j + 1)}
 
 abbrev firstStandardForm (p j : ℕ) : SampleDomain → ZMod (p ^ (j + 1)) := evenLinearForm (survives (1 : LinearGroup p j) 0)

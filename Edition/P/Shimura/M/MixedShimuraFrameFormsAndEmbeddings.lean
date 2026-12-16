@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3
 open Matrix Complex PureShimura2 Filter Topology MixedDatum
-open Siegel2 (CoordinateFamily Orthogonal2)
+open Siegel2 (CoordinateFamily NonzeroScalarProportional)
 open Siegel2.F (coordForm)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 section

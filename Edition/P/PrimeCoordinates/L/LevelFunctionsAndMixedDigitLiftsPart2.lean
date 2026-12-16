@@ -100,7 +100,7 @@ theorem linear_combination_update_row {R σ : Type} [CommRing R] [Fintype σ] [D
     (fun α => ratio_scalar_descends (M.updateRow a r α) E) = Function.update (fun α => ratio_scalar_descends (M α) E) a (ratio_scalar_descends r E) := by
   funext α; by_cases hα : α = a <;> simp [hα]
 
-variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : Orthogonal2 p η l) {G : LevelFunction W j} (hG : Good D η l j G)
+variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : WindowParameterBounds p η l) {G : LevelFunction W j} (hG : Good D η l j G)
   {c c' : Prop} [Decidable c] [Decidable c'] {L L' : SampleDomain → ZMod (p ^ (j + 1))}
 
 include h hG
@@ -243,7 +243,7 @@ end MixedLift
 
 open MixedLift
 
-variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : Orthogonal2 p η l) {G : LevelFunction W j} (hG : Good D η l j G)
+variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : WindowParameterBounds p η l) {G : LevelFunction W j} (hG : Good D η l j G)
   {baseSubmodule otherSubmodule : Submodule (ZMod p) (CoordSpace p)} {d : ℕ}
 
 include h hG

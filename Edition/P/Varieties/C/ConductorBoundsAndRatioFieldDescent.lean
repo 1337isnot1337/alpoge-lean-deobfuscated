@@ -20,7 +20,7 @@ theorem prod_absNorm_mul_discr_le_exp {K : Type} [Field K] [NumberField K] (S : 
   rw [Real.exp_add, Real.exp_add, Real.exp_log (Nat.cast_pos.2 p), Real.exp_log (one_pos.trans_le d), mul_assoc]
   exact le_mul_of_one_le_left (by positivity) (Real.one_le_exp zero_le_one)
 
-theorem discriminant_estimates_le_bound {A P c e L U : ℕ} {Δ κ : ℝ} (d : 0 ≤ Δ) (k : 1 ≤ κ) (h : P * Δ ≤ Real.exp κ) (a : A ≤ c) (l : (L : ℝ) ≤ (2 * (A * P : ℕ) * Δ) ^ e) (u : U ≤ L * c ^ c) :
+theorem cast_le_exp_of_mul_le_exp {A P c e L U : ℕ} {Δ κ : ℝ} (d : 0 ≤ Δ) (k : 1 ≤ κ) (h : P * Δ ≤ Real.exp κ) (a : A ≤ c) (l : (L : ℝ) ≤ (2 * (A * P : ℕ) * Δ) ^ e) (u : U ≤ L * c ^ c) :
     (U : ℝ) ≤ Real.exp ((e * (2 * c + 1) + c * c : ℕ) * κ) := by
   have x : ∀ m : ℕ, (m : ℝ) ≤ Real.exp κ ^ m := fun m => by
     rw [← Real.exp_nat_mul]

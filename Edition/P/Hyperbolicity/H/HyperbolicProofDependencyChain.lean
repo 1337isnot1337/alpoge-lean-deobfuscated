@@ -66,15 +66,15 @@ structure Inputs : Prop where
 
 structure LogProofSteps : Prop where
   initialIdempotence : FrameExistenceStep
-  idempotenceCondition : MetricMatrixExistsOfBaseAndIdempotence
-  weightNormalization : FormInputOfBaseAndIdempotence2
-  initialBase : ConsequenceOfInitialAndForms
+  idempotenceCondition : MetricMatrixExistsStep
+  weightNormalization : FormRepresentationInputStep
+  initialBase : DiscRescalingEstimatesStep
   idempotentStep : DiscValueFrameStep
   disc_limit_locus : LimitClosureStep
   pointwiseIndependent : SmallPenaltyMaximizerExistenceStep
-  regular : RegularOfInitialAndIndependent
+  regular : RegularityStep
   rescale : HeightEstimates3
-  certificate2 : CertificateOfIdempotenceAndForms
+  certificate2 : CertificateStep
   discFrameWeightBounds : CorrectionBoundStep
   flow : PolynomialFlowStep
   families : ConeChartConsequencesStep
@@ -82,12 +82,12 @@ structure LogProofSteps : Prop where
   baseSecondaryStep : NearMaximizerWeightLowerBoundStep
   potentialLowerBound : PotentialLowerBoundOfRegular
   leftBaseStep : AdmissibleWeightStabilityStep
-  weightMinorant : ConsequenceOfInitialIdempotenceAndForms
-  leftCompanionStep : BoundOfBaseIdempotenceAndForms
-  leftExtensionStep : ConsequenceOfTensorExtensionAndBound
-  constantEntireCurveLocalBound : ConsequenceOfInitialAndIdempotence
+  weightMinorant : AdmissibleWeightMinorantStep
+  leftCompanionStep : StrictMinorantStep
+  leftExtensionStep : ChartEnvelopeViscosityStep
+  constantEntireCurveLocalBound : LocalBoundFromConstantEntireCurvesStep
   secondaryConsequence2 : PolynomialGrowthLowerLengthStep
-  twoCoordinateStep : ConclusionOfPointwiseAndPotentialBounds
+  twoCoordinateStep : PeriodWeightExistenceStep
   monomialInput : RightExtensionInput
   smoothModelMonomial : ExtensionCompanionStep
   linearEvalInput : CommonTwistedChartGenerators

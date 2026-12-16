@@ -324,7 +324,7 @@ private lemma comparison_at_local_max (hL : leviFormCalculus) (hG : GramExistenc
   have := envelope_le_admissible hD hφ
   linarith
 
-theorem right_comparison_condition : ConsequenceOfTensorExtensionAndBound := by
+theorem right_comparison_condition : ChartEnvelopeViscosityStep := by
   intro hL hG hC hE hF hS hApproxExists2 N n C δ U χ c g w hn hU hχ hc hg hw
   have hfr : ∀ t ∈ U, C.IsFrame2 (χ t) (chartFrame2 χ t) ∧ C.IsPolyBasis (χ t) (c t) ∧
       (∀ j, evalFieldCombination C.field (χ t) (c t j) = fderiv ℂ χ t (restrictToVar j)) ∧ g t ≠ 0 :=

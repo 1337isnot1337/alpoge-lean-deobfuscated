@@ -12,7 +12,7 @@ noncomputable section
 namespace MixedShimura3.ThetaConjugacy
 open MvPolynomial Filter MixedShimura2
 open Matrix hiding vec
-open Siegel2 (Orthogonal2 CoordinateFamily ex)
+open Siegel2 (NonzeroScalarProportional CoordinateFamily ex)
 open Siegel2.F (AlgNumbers)
 
 section

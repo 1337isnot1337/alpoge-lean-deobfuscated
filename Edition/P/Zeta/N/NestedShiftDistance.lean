@@ -36,7 +36,7 @@ def nestedShiftDistance : Prop :=
           dist (((coordinateSetoid (some (threePoints v)) Q₂ (StructuralData.stack fun x => (J₂ x).toRationalApproximantFamily.toStructuralData)).Y A) ⊞₂ ((coordinateSetoid (some (threePoints v)) Q (StructuralData.stack fun x => (J x).toRationalApproximantFamily.toStructuralData)).Y (fun o => liftAdd (B' o) (Z o)))) (((coordinateSetoid (some (threePoints v)) Q₂ (StructuralData.stack fun x => (J₂ x).toRationalApproximantFamily.toStructuralData)).Y A) ⊞₂ ((coordinateSetoid (some (threePoints v)) Q₂ (StructuralData.stack fun x => (J₂ x).toRationalApproximantFamily.toStructuralData)).Y (fun o => liftAdd (A o) (liftAdd (B' o) (Z o))))) ≤ C * PrimePowerApproximation.lowDigitSum sc 5 * Real.sqrt (Fintype.card (GridParameters Φ β r) : ℝ)
 
 set_option maxHeartbeats 800000 in
-theorem shearMatrix : nestedShiftDistance := by
+theorem nested_shift_distance_bound : nestedShiftDistance := by
   obtain ⟨totalWidth, hK⟩ := ZetaTheory.SieveParams.averagedWeightProfile.exists_layer_lift_bound
   obtain ⟨cP, CP, hP⟩ := ShiftedBoxDistance.shifted_box_distance_bound
   refine ⟨max totalWidth cP, 4 + |CP|, ?_⟩

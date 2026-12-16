@@ -114,11 +114,11 @@ theorem tangent2 [CharZero k] (O : ValuationSubring E) (hO : RelativeDerivation 
 
 variable [CharZero k] {z : Fin n → E} {D : Fin n → Derivation k E E}
 
-theorem jacobian_det_chain_rule2 (F : hFLe3 z D) (D' : Fin n → Derivation k E E) (u : Fin n → E) : map_log_jacobian_det D' u = map_log_jacobian_det D' z * map_log_jacobian_det D u := by
+theorem jacobian_det_chain_rule2 (F : TranscendenceBasisWithDualDerivations z D) (D' : Fin n → Derivation k E E) (u : Fin n → E) : map_log_jacobian_det D' u = map_log_jacobian_det D' z * map_log_jacobian_det D u := by
   have := F.sector_and_auxiliary_inputs
   exact jacobian_comp_eq_mul F.dual (AlgHom.id k E) D' u
 
-theorem mul_jacobian_pow_mem (F : hFLe3 z D) (D' : Fin n → Derivation k E E) (O : ValuationSubring E) (h : ∀ b, ∀ a ∈ O, D' b a ∈ O) {M : ℕ} {g : E}
+theorem mul_jacobian_pow_mem (F : TranscendenceBasisWithDualDerivations z D) (D' : Fin n → Derivation k E E) (O : ValuationSubring E) (h : ∀ b, ∀ a ∈ O, D' b a ∈ O) {M : ℕ} {g : E}
     (hg : HasLogJacobianValuationBound D O M g 1) : g * map_log_jacobian_det D' z ^ M ∈ O := by
   obtain ⟨u, hu, h1⟩ := hg
   have h2 := valuation_jacobian_det_le_one D' O u fun a b => h a _ (hu b)
@@ -129,7 +129,7 @@ theorem mul_jacobian_pow_mem (F : hFLe3 z D) (D' : Fin n → Derivation k E E) (
   rw [← mul_pow, mul_comm]
   exact pow_le_one' h2 M
 
-theorem mul_jacobian_pow_mem_of_valuation_le (F : hFLe3 z D) (D' : Fin n → Derivation k E E) (O : ValuationSubring E) (u : Fin n → E) (π : E) (hPiNe11 : π ≠ 0)
+theorem mul_jacobian_pow_mem_of_valuation_le (F : TranscendenceBasisWithDualDerivations z D) (D' : Fin n → Derivation k E E) (O : ValuationSubring E) (u : Fin n → E) (π : E) (hPiNe11 : π ≠ 0)
     (hPiLeOne : O.valuation π ≤ 1) (h : O.valuation (map_log_jacobian_det D' u) ≤ O.valuation π) {M s : ℕ} (hs : s ≤ M) {g : E}
     (hg : O.valuation (g * π ^ s) ≤ O.valuation (map_log_jacobian_det D u) ^ M) : g * map_log_jacobian_det D' z ^ M ∈ O := by
   have p0 : 0 < O.valuation π ^ M := pow_pos (O.valuation.pos_iff.2 hPiNe11) M
@@ -142,7 +142,7 @@ theorem mul_jacobian_pow_mem_of_valuation_le (F : hFLe3 z D) (D' : Fin n → Der
         mul_le_mul' le_rfl ((mul_le_mul' le_rfl (pow_le_pow_right_of_le_one' hPiLeOne hs)).trans hg)
     _ ≤ O.valuation π ^ M := by rw [← mul_pow]; exact pow_le_pow_left' h M
 
-theorem filteredWindow (valuation_div_eq_one_iff : jacobianBoundOrAdaptedBasis) (F : hFLe3 z D) {A : Subalgebra k E} {𝓛 : Set (ValuationSubring E)} (c : MonomialCertificate A 𝓛) (D' : Fin n → Derivation k E E)
+theorem filteredWindow (valuation_div_eq_one_iff : jacobianBoundOrAdaptedBasis) (F : TranscendenceBasisWithDualDerivations z D) {A : Subalgebra k E} {𝓛 : Set (ValuationSubring E)} (c : MonomialCertificate A 𝓛) (D' : Fin n → Derivation k E E)
     (hD : ∀ b, ∀ a ∈ A, D' b a ∈ A) (hJacNe3 : map_log_jacobian_det D' z ≠ 0) (q : E)
     (hq : ∀ O ∈ 𝓛, ∀ (u : Fin n → E) i, IsValuationAdaptedBasis k O u i → Uniform2 O (u i) → q ∈ O) (O : ValuationSubring E) (hO : ∀ a ∈ A, a ∈ O) : q ∈ O := by
   refine c.mem_of_mem_all q (fun O' h' => ?_) O hO
@@ -156,7 +156,7 @@ theorem bounded_succ_of_bounded_one {O : ValuationSubring E} (h : ∀ a, HasLogJ
   simpa using ((h 1).pow M).mul (h g)
 
 theorem exists_finite_form_specialization (o : ImportedAssumptions) (ex : ∀ A : Subalgebra k E, A.FG → IsFractionRing A E → ∃ 𝓛, MonomialCertificate A 𝓛) {q : ℕ} (y : Fin q → E)
-    (μ : ValuationSubring E → ℕ) (F : hFLe3 z D) (hMu6 : IsAdmissibleRamification k y μ) : ∃ 𝒜, IsAdmissibleValuationSet D μ 𝒜 := by
+    (μ : ValuationSubring E → ℕ) (F : TranscendenceBasisWithDualDerivations z D) (hMu6 : IsAdmissibleRamification k y μ) : ∃ 𝒜, IsAdmissibleValuationSet D μ 𝒜 := by
   obtain ⟨q₁, P, A, z₁, D₁, hA, hFirstFamily⟩ := o.chartChoice k E (range y) (finite_range y) hMu6.1
   obtain ⟨q₂, B, e, D₂, z₂, hB, hSecondFamily⟩ := o.baseData3 k E n z (range y) F.fg F.tb (finite_range y)
   obtain rfl : P = n := by

@@ -101,7 +101,7 @@ theorem generic_fiber_closure : embeddingDist_pseudometric_facts → GenericFibe
     have : 0 < S.P.s₁ := by omega
     positivity)) S.P.hE
   have hG : (1 : ℝ) ≤ 12 * S.P.m * S.P.quarticScaleBound := by
-    have : 1 ≤ 12 * S.P.m * S.P.quarticScaleBound := Nat.succ_le_of_lt (by unfold Orthogonal2.quarticScaleBound; positivity)
+    have : 1 ≤ 12 * S.P.m * S.P.quarticScaleBound := Nat.succ_le_of_lt (by unfold InterpolationParams.quarticScaleBound; positivity)
     exact_mod_cast this
   let I : L → ℕ → L → Prop := fun x i v => (∃ n, n + 2 * i = 2 * S.P.m + 2 ∧ SplitsToDepth hDiscrPos n v) ∧
     S.P.E * S.A.hh v ≤ (i + 1) * (12 * S.P.m * S.P.quarticScaleBound) * S.U ∧ S.P.s₀ * S.A.hh v ≤ S.U ∧
@@ -151,7 +151,7 @@ theorem generic_fiber_closure : embeddingDist_pseudometric_facts → GenericFibe
       obtain ⟨j, hj, h⟩ := hI x hx _ le_rfl b hb
       exact ⟨(hI0 x hx).2.2.1, hWeightBound _ j hj h.2.2.2.1⟩
     · calc _ ≤ 3 * S.P.m * S.P.quarticErrorBound * S.P.m := Nat.mul_le_mul_right _ hB
-        _ = _ := by unfold Orthogonal2.fail; ring
+        _ = _ := by unfold InterpolationParams.fail; ring
   · intro x hx hF
     have hoff : ∀ v ∈ forwardClosure nextPoints seeds (S.s x) S.P.m, v ∉ seeds := fun v hWitness hb =>
       hF (mem_biUnion.2 ⟨v, hb, mem_filter.2 ⟨hx, hWitness⟩⟩)

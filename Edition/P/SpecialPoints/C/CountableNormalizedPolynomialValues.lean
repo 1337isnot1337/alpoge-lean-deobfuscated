@@ -55,7 +55,7 @@ theorem eval2 {ξ y w : κ → ℂ} {χ : Finset (κ →₀ ℕ)} {e : μ → κ
     (hRangeIff2 : ∀ w, Y w ↔ (∃ c ∈ χ, ∀ i ∈ c.support, w i ≠ 0) ∧ ∀ P : MvPolynomial κ Q, aeval ξ P = 0 → aeval w P = 0)
     (a : Y y) (ay : ∀ i, y i ∈ Q) (h : ∀ i, ∃ t : ℂ, ¬ev (y, t) (P i l) = 0) (c : Y w) (i : ι) :
     {t | ∃ v, UniformResiduesBelowDepth Y P e y l v ∧ t = E e (v i) w}.Countable := by
-  obtain ⟨k, hKSpec, hKAddTwo, hLowerBound⟩ := left_independent_input_proof w
+  obtain ⟨k, hKSpec, hKAddTwo, hLowerBound⟩ := exists_intermediateField_countable_valuation_inter w
   choose P₀ hP using fun i => lift (p i l)
   choose t ht using h
   have D : ∀ x i, eval x (aeval (Sum.elim (X ·.1) fun _ => C (t i)) (map (algebraMap Q ℂ) (P₀ i))) = aeval (point2 x (t i)) (P₀ i) := fun x i =>

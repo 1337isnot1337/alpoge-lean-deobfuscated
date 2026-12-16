@@ -23,7 +23,7 @@ open MetricCone CompleteCATZeroSpace PrimeCoordinates PrimeCoordinates.DigitPart
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {j : ℕ} {η l η' l' : ℝ} {D : WeightedSupportData W} {G : DigitFamily W j}
 variable {lowerWeight2 upperWeight : ℝ → ℝ≥0} {S : Set ℝ}
 
-theorem branch_transition_weights_sub_double_lower (hb : ThresholdWeightSplit p η' l' lowerWeight2 upperWeight) (h' : PrimeCoordinates.Orthogonal2 p η' l')
+theorem branch_transition_weights_sub_double_lower (hb : ThresholdWeightSplit p η' l' lowerWeight2 upperWeight) (h' : PrimeCoordinates.WindowBounds p η' l')
     (hA : joinShiftedUnit η' l' ⊆ S) (i : ℕ) {μ : ℝ} (hμ : μ ∈ Set.Ico (1 : ℝ) p) :
     degreeWeight η l j (residue_zero_iff_exists_nsmul p l') (S.indicator lowerWeight2) i μ - doubleLowerThreshold η' l' =
         degreeWeight η l j (upperThreshold η' l') (energy η' l') i μ ∧
@@ -43,7 +43,7 @@ theorem branch_transition_weights_sub_double_lower (hb : ThresholdWeightSplit p 
     by_cases i0 : i = 0 <;> simp_all [degreeWeight, windowWeight, ite_apply, lt.not_gt]
 variable [W.IsDense]
 variable (D) in
-theorem scaled_pair_box_eq_branch_degrees (hb : ThresholdWeightSplit p η' l' lowerWeight2 upperWeight) (h : PrimeCoordinates.Orthogonal2 p η l)
+theorem scaled_pair_box_eq_branch_degrees (hb : ThresholdWeightSplit p η' l' lowerWeight2 upperWeight) (h : PrimeCoordinates.WindowBounds p η l)
     (hS : MeasurableSet S) (c : ℝ≥0) {X Y : SampleDomain → ZMod (p ^ (j + 1))} (hE : Uniform2 (pair2 X Y)) :
     c • pairWindowDigitSum D η l j X Y ⊞₂
         splitWindowFibreInterp D η l j (S.indicator fun _ => l'.toNNReal) (zeroTwoThreePoints p) X Y (6 : ZMod p) =
@@ -95,7 +95,7 @@ theorem scaled_pair_box_eq_branch_degrees (hb : ThresholdWeightSplit p η' l' lo
     hb.digitCone D (hS.inter hw) (nondegenerate_slot_pair hE j.lt_succ_self), slotCompression_digitLinearCombination _ _ _ _ j.succ_pos,
     slotCompression_digitLinearCombination _ _ _ _ j.succ_pos, slotCompression_digitLinearCombination _ _ _ _ j.lt_succ_self, slotCompression_digitLinearCombination _ _ _ _ j.lt_succ_self]
   rfl
-variable {O : GrowthLiftData D η l G} (h : PrimeCoordinates.Orthogonal2 p η l) (hG : Good D η l j G)
+variable {O : GrowthLiftData D η l G} (h : PrimeCoordinates.WindowBounds p η l) (hG : Good D η l j G)
 include h hG
 theorem saturated_of_lift_base (hb : ThresholdWeightSplit p η' l' lowerWeight2 upperWeight) (hS : MeasurableSet S) {x : DigitFamily W (j + 1)}
     (hx : O.Lift l'.toNNReal (S.indicator fun _ => l'.toNNReal) x) {g : LinearGroup p j} (hg : Base g) :

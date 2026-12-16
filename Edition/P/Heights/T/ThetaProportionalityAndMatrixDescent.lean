@@ -68,7 +68,7 @@ theorem exists_matrix_descent_preserving_smul {k : Type} [Field k] (e : k →+* 
 variable {e : Q →+* ℂ} {u : AddSubgroup ((Fin g → ℂ) × G)} {H : Matrix (Fin g) (Fin g) ℂ} {ϑ : (Fin g → ℂ) → ι → ℂ} {x : G → ι → Q}
 
 theorem theta_translation_of_negation_symmetry (b : Base Λ u) (hTheta30 : AuxIndex2 Λ H ϑ) (n : ∀ z, ϑ z ≠ 0) (v : ∀ z a, (z, a) ∈ u → ∃ c : ℂ, ϑ z = c • (e ∘ x a)) (J : Matrix ι ι Q)
-    (hOrthogonal13 : ∀ a, Orthogonal2 (x (-a)) (J *ᵥ x a)) (hTwoTorsion2 : ∀ a, 2 • a = 0 → J *ᵥ x a = x a) :
+    (hOrthogonal13 : ∀ a, NonzeroScalarProportional (x (-a)) (J *ᵥ x a)) (hTwoTorsion2 : ∀ a, 2 • a = 0 → J *ᵥ x a = x a) :
     ∀ l ∈ Λ, ∀ z, ϑ (z + l) = Complex.exp (Real.pi * (hermitianForm H z l + hermitianForm H l l / 2)) • ϑ z := by
   obtain ⟨c, h⟩ := exists_const_smul_of_torsion_lifts b.localShiftPoint.2 (differentiable_const_mulVec (J.map e) hTheta30.diff) (B := fun z => ϑ (-z)) (hTheta30.diff.comp differentiable_id.neg) (fun z => n _) (fun z m m0 o => by
     obtain ⟨a, p⟩ := b.tor z m m0 o
@@ -102,7 +102,7 @@ theorem theta_translation_of_negation_symmetry (b : Base Λ u) (hTheta30 : AuxIn
 
 theorem ratio_scalar_descends (b : Base Λ u) (hTheta30 : AuxIndex2 Λ H ϑ) (n : ∀ z, ϑ z ≠ 0) (v : ∀ z a, (z, a) ∈ u → ∃ c : ℂ, ϑ z = c • (e ∘ x a)) {B : (Fin g → ℂ) → ι → ℂ} {y : G → ι → Q}
     (hBDiff : Differentiable ℂ B) (n' : ∀ z, B z ≠ 0) (v' : ∀ z a, (z, a) ∈ u → ∃ c : ℂ, B z = c • (e ∘ y a)) (M : Matrix ι ι ℂ) (h : ∀ z, B z = M *ᵥ ϑ z) :
-    ∃ N : Matrix ι ι Q, ∀ a, Orthogonal2 (y a) (N *ᵥ x a) := by
+    ∃ N : Matrix ι ι Q, ∀ a, NonzeroScalarProportional (y a) (N *ᵥ x a) := by
   have k : ∀ a, ∃ κ : ℂ, κ ≠ 0 ∧ M *ᵥ (e ∘ x a) = κ • (e ∘ y a) := fun a => by
     obtain ⟨z, p⟩ := b.jet_block_map_eq_top a
     obtain ⟨c1, e1⟩ := v z a p

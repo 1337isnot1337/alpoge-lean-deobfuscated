@@ -342,18 +342,18 @@ theorem eq_one_of_fixes_point_level_three {D : Datum2} {y : Vec2 D.n ℝ} (hy : 
     exact Set.infinite_of_injective_forall_mem inj hmem (finite_int_isometries_of_posDef _ hQ)
   exact eq_one_of_finite_order_congr_three γ (isAut_and_congr_of_mem hγ).2 hfin
 
-theorem proportional_trans9 {κ : Type} {a b c : κ → ℂ} (h1 : Siegel2.Orthogonal2 a b) (h2 : Siegel2.Orthogonal2 b c) : Siegel2.Orthogonal2 a c := by
+theorem proportional_trans9 {κ : Type} {a b c : κ → ℂ} (h1 : Siegel2.NonzeroScalarProportional a b) (h2 : Siegel2.NonzeroScalarProportional b c) : Siegel2.NonzeroScalarProportional a c := by
   obtain ⟨s, hs, rfl⟩ := h1
   obtain ⟨t, ht, rfl⟩ := h2
   exact ⟨t * s, mul_ne_zero ht hs, by rw [smul_smul]⟩
 
-theorem ratio_eq_of_proportional3 {κ : Type} {a b : κ → ℂ} (h : Siegel2.Orthogonal2 a b) (i j : κ) : b i / b j = a i / a j := by
+theorem ratio_eq_of_proportional3 {κ : Type} {a b : κ → ℂ} (h : Siegel2.NonzeroScalarProportional a b) (i j : κ) : b i / b j = a i / a j := by
   obtain ⟨s, hs, rfl⟩ := h
   simp only [Pi.smul_apply, smul_eq_mul]
   exact mul_div_mul_left _ _ hs
 
 theorem proportional_of_ratios_fixed {κ : Type} (x : κ → ℂ) (σ : IsIntegralAutomorph) (h : ∀ i j, σ (x i / x j) = x i / x j) :
-    Siegel2.Orthogonal2 x (fun i => σ (x i)) := by
+    Siegel2.NonzeroScalarProportional x (fun i => σ (x i)) := by
   by_cases hx : ∃ j, x j ≠ 0
   · obtain ⟨j, hj⟩ := hx
     have hSigmaXNeZero : σ (x j) ≠ 0 := (map_ne_zero σ).2 hj
@@ -389,13 +389,13 @@ theorem galois_congruences_agree {D : Datum2} (C : D.ThetaFamilyData) {σ : IsIn
 theorem exists_level_three_galois_twist {D : Datum2} (C : D.ThetaFamilyData) {k : TriBits} {y : Vec2 D.n ℝ} (hBounds2 : C.Support2 k y) {M : ℕ} (hM : 0 < M) (h3 : 3 ∣ M)
     {σ : IsIntegralAutomorph} (hk : Invariant2 k σ) (hζ : σ (C.ζ M) = C.ζ M) :
     ∃ γ ∈ D.level2 3, ∃ u, C.GaloisCompatibleData σ y (act2 γ y) u ∧ sameValueAt M (u M) 1 ∧
-      Siegel2.Orthogonal2 (fun i => σ (C.θ M y i)) (C.θ M (act2 γ y)) := by
+      Siegel2.NonzeroScalarProportional (fun i => σ (C.θ M y i)) (C.θ M (act2 γ y)) := by
   obtain ⟨hy, -, hYCondition, hr⟩ := hBounds2
   obtain ⟨y', u, hm, hc⟩ := (C.ex M σ hM h3 hζ).1 y hy
   have hconj := (C.ex M σ hM h3 hζ).2 y y' u hm hc
   have hc3 : sameValueAt 3 (u 3) 1 := (C.wf σ y y' u hm).2.2.1
   have hCoordRelation3 := (C.ex 3 σ (by norm_num) dvd_rfl (hk _ hYCondition)).2 y y' u hm hc3
-  have hp3 : Siegel2.Orthogonal2 (C.θ 3 y) (C.θ 3 y') :=
+  have hp3 : Siegel2.NonzeroScalarProportional (C.θ 3 y) (C.θ 3 y') :=
     proportional_trans9 (proportional_of_ratios_fixed (C.θ 3 y) σ fun i j => hk _ (hr i j)) hCoordRelation3.2.2
   obtain ⟨γ, hγ, rfl⟩ := ((C.base 3 (by norm_num) dvd_rfl).1.sep y hy y' hconj.2.1).1 hp3
   exact ⟨γ, hγ, u, hm, hc, hconj.2.2⟩
@@ -455,7 +455,7 @@ theorem exists_field_trivializing_congruence {D : Datum2} (C : D.ThetaFamilyData
       hE _ (IntermediateField.subset_adjoin ℚ S (Set.mem_insert_of_mem _ ⟨(i, j), rfl⟩))
     obtain ⟨y', u', hm, hc⟩ := (C.ex _ σ hM' h3 hζ).1 y hy
     have hconj := (C.ex _ σ hM' h3 hζ).2 y y' u' hm hc
-    have hp : Siegel2.Orthogonal2 (C.θ (3 * M) y) (C.θ (3 * M) y') := proportional_trans9 (proportional_of_ratios_fixed _ σ hr) hconj.2.2
+    have hp : Siegel2.NonzeroScalarProportional (C.θ (3 * M) y) (C.θ (3 * M) y') := proportional_trans9 (proportional_of_ratios_fixed _ σ hr) hconj.2.2
     obtain ⟨γ, hγ, rfl⟩ := ((C.base _ hM' h3).1.sep y hy y' hconj.2.1).1 hp
     have hl := isAut_and_congr_of_mem hγ
     have hGammaMem : γ ∈ D.level2 3 := mem_principalCongruence_of_isAut hl.1 (congr_of_dvd2 h3 hl.2)

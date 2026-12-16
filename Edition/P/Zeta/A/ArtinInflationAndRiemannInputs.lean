@@ -1,6 +1,6 @@
 /- Reading edition
-Proves an inflation compatibility for logarithmic Artin L-series when Re s exceeds 1 and
-derives extended and internal Riemann-type statements from supplied hypotheses.
+For Re s > 1, proves that inflating a character and inducing to the rationals preserves its logarithmic Artin series. Derives
+an Artin factorization with zero restrictions and the internal extended Riemann hypothesis from the stated analytic inputs.
 -/
 
 module
@@ -37,7 +37,7 @@ theorem logL_inflation_compat {K L M : Type} [Field K] [NumberField K] [Field L]
   funext vj
   rw [LocalFactors.averageFrobeniusValue_tower_lift (representationTrace ρ) vj.1 (vj.2 + 1) (by omega)]
 
-theorem extended_riemann_of_inputs (hG : characterTheoryInputs) (hH : heckeAnalyticContinuation) (hDataZ : dedekindZetaFunctionalEquation)
+theorem artin_factorization_of_inputs (hG : characterTheoryInputs) (hH : heckeAnalyticContinuation) (hDataZ : dedekindZetaFunctionalEquation)
     (hR : galoisCharacterRealization) (hERHInput : ZeroEstimates.dedekindZeroFreeRightOfHalf) : artinRiemannFactoredStatement := by
   obtain ⟨hB, -, -, hGCond, hMI, hGExtra, hInv, hI⟩ := hG
   intro K L _ _ _ _ _ _ V _ _ _ ρ P hP

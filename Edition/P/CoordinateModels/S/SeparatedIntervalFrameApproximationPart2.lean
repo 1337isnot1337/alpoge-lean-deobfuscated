@@ -39,7 +39,7 @@ def HasFrameApproximation (𝒥 : CombinationSystem W n η Λ) : Prop :=
       dist (ζ E a) (GrowthScaleModels.schemeTensor 𝒥 E a) ^ 2 ≤
         n * (∑ q, (a q : ℝ)) ^ 2 * ((η * lam) ^ 2 * (Λ.card * dyadicScale η))
 
-theorem exists_lifted_interval_model [W.IsDense] {D : WeightedSupportSystem W} {l : ℝ} (h : PrimeCoordinates.Orthogonal2 p η l)
+theorem exists_lifted_interval_model [W.IsDense] {D : WeightedSupportSystem W} {l : ℝ} (h : PrimeCoordinates.WindowBounds p η l)
     (L : OrderedLevels D η l) (n : ℕ) :
     ∃ T : IntervalDimensionModel D n η l, ∀ j, T.G j = (L.G j).up n :=
   WeightedStepFiberCompatibility.nonempty_interval_dimension_model h L n
@@ -50,7 +50,7 @@ private theorem interval_union_is_open : IsOpen (shiftedUnitUnion η Λ) :=
   isOpen_biUnion fun _ _ => isOpen_Ioo
 
 omit [Fact p.Prime] [NeZero p] in
-private theorem interval_sq_gap_pos {l : ℝ} (h : PrimeCoordinates.Orthogonal2 p η l) :
+private theorem interval_sq_gap_pos {l : ℝ} (h : PrimeCoordinates.WindowBounds p η l) :
     0 < (upperWindow η l ^ 2 - lo η l ^ 2) / 2 := by
   have hLPos : (0 : ℝ) < l := by linarith [h.one_le_scale]
   rw [upperWindow, lo]; nlinarith [mul_pos (mul_pos hLPos hLPos) h.hEtaPos, sq_nonneg (l * η)]
@@ -108,8 +108,8 @@ theorem exists_combination_with_frame_approx (W : ResidueClosureModel p) (n : �
   obtain ⟨c⟩ := exists_dense_core (exists_ne_zero_and_ne_one p) W
   obtain ⟨D⟩ := exists_pow_two_decay_bound (W := c.W')
   obtain ⟨S⟩ := scheme_nonempty D hp
-  have par : ∀ l ∈ Λ, PrimeCoordinates.Orthogonal2 p η l := fun l hl' =>
-    PrimeCoordinates.Orthogonal2.of_two_le hp h0 h4 (hl l hl').1 (hl l hl').2
+  have par : ∀ l ∈ Λ, PrimeCoordinates.WindowBounds p η l := fun l hl' =>
+    PrimeCoordinates.WindowBounds.of_two_le hp h0 h4 (hl l hl').1 (hl l hl').2
   let L : ∀ l : Λ, OrderedLevels D η l := fun l => (exists_lp_isometry_of_opposite_pairs (par l l.2)).some
   choose T hT using fun l : Λ => exists_lifted_interval_model (par l l.2) (L l) n
   obtain ⟨𝒥, hFamilySpec, unit⟩ := exists_system_recovering_tower par hd T hp ⟨h0, h4⟩

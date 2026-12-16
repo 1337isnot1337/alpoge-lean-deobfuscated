@@ -36,7 +36,7 @@ theorem counting_family_reduction (G : GeometricAndArithmeticHypotheses) (l : au
   refine ⟨(∑ x, C x) * (1 + N₀ : ℕ) ^ ε, fun s hs' n N S hNPos h1 h2 h3 => ?_⟩
   obtain ⟨γ₁, r1, r2⟩ := (l.hSymmetricInput g₁ r₁).2.2.2.2.2.2 _ (fun τ h => (hg₁.red.2 τ h).imp fun _ => integralChange_mono_const c0 (min_le_right _ _)) s hs'
   rw [mul_assoc, ← Real.mul_rpow (Nat.cast_nonneg _) (Nat.cast_nonneg _), ← Nat.cast_mul] at h3
-  obtain ⟨x, S', t1, t2, hSubsetSpec⟩ := exists_subset_card_gt_of_cover C (fun x p => ∃ q ∈ siegelBlockMatrices g r, Orthogonal2 (D.θ p) (D.θ q) ∧ act2 x.1.1.1.1 q ∈ (Z x.1.1 x.1.2).CoordPolynomial ∧
+  obtain ⟨x, S', t1, t2, hSubsetSpec⟩ := exists_subset_card_gt_of_cover C (fun x p => ∃ q ∈ siegelBlockMatrices g r, NonzeroScalarProportional (D.θ p) (D.θ q) ∧ act2 x.1.1.1.1 q ∈ (Z x.1.1 x.1.2).CoordPolynomial ∧
       IsReducedMixedPoint (min c c₁) (act2 x.1.1.1.1 q) ∧ act2 x.1.1.1.1 q ∈ act2 x.1.1.1.1 '' V ∩ (Z x.1.1 x.1.2).Z ∧
       D.complexDimension2 (D.toFamily2 (act2 x.1.1.1.1 q)) = n ∧ ∃ 𝔥, IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal (act2 γ₁.1 s) (act2 x.1.1.1.1 q)) ∧ SizeAtMost2 𝔥 ((1 + N₀) * N) ∧
         exists_lift_embedding (degreeBlock 𝔥) (reindexedBlockDiagonal (act2 γ₁.1 s) (act2 x.1.1.1.1 q)) = x.2.1 ∧ prod_mul_pow_eq_prod_updates (degreeBlock 𝔥) (reindexedBlockDiagonal (act2 γ₁.1 s) (act2 x.1.1.1.1 q)) = x.2.2 ∧

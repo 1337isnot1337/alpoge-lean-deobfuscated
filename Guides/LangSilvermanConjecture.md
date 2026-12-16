@@ -290,7 +290,7 @@ integer vector with $|(An)_i|<t$ for all $i$ — quadratic value $<rt^{2}=\varep
 contradiction.
 
 *Successive minima.* Sublevel sets $\{n:\|An\|^{2}\le c\}$ are finite
-([finite_int_vectors](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L38-L44)):
+([finite_int_vectors_of_mulVec_norm_sq_le](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L38-L44)):
 $n_i=\sum_j(A^{-1})_{ij}(An)_j$ and $|(An)_j|\le1+c$ since a square is at most the sum
 of squares. Hence a matrix $n$ with $\det n\ne0$ minimizing $\sum_jq(n_j)$,
 $q(m)=\|Am\|^{2}$, exists; sorting rows preserves this (`Tuple.sort`, `det_permute`),
@@ -328,7 +328,7 @@ the identity $q(x+y+z)=q(x+y)+q(x+z)+q(y+z)-q(x)-q(y)-q(z)$ follows from four
 parallelogram instances (`linarith`), yielding additivity in each variable;
 $\beta(a,a)=q(a)$ is $b=a$ with $q(0)=0$. Hence the Gram form of $\sum_in_iP_i$ is
 $q(\sum_in_iP_i)$
-([gram_eval](../Edition/P/Heights/Q/QuadraticPolarizationAndSmallGenerators.lean#L40-L46)),
+([QuadraticForm2.gram_eval_eq_quadratic_sum](../Edition/P/Heights/Q/QuadraticPolarizationAndSmallGenerators.lean#L40-L46)),
 and a nonzero combination of a $\mathbb Z$-independent family is non-torsion (a killer
 $k$ forces $kn_i=0$ for all $i$) ([not
 torsion](../Edition/P/Heights/Q/QuadraticPolarizationAndSmallGenerators.lean#L48-L53)).
@@ -348,7 +348,7 @@ n\to|\det n|$ finish.
 `reg2`
 ([reg2](../Edition/P/Heights/Q/QuadraticPolarizationAndSmallGenerators.lean#L84-L97))
 applies the lattice bound to the Gram matrix at $\varepsilon=1/B$: symmetric since
-$P_i+P_j=P_j+P_i$; $\varepsilon\le n^{T}Mn$ is, by `gram_eval`, exactly $1\le
+$P_i+P_j=P_j+P_i$; $\varepsilon\le n^{T}Mn$ is, by `QuadraticForm2.gram_eval_eq_quadratic_sum`, exactly $1\le
 Bq(\sum_in_iP_i)$, from gap plus non-torsion. Assembly closes it: `P.min` is
 `LatticeMinima.min`
 ([LieSubspaceMinimumAndIntersection](../Edition/P/AdditionalResults/L/LieSubspaceMinimumAndIntersection.lean#L10-L10))

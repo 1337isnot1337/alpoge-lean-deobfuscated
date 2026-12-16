@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.Closure3.Transport3
 open PureShimura2 MvPolynomial Filter Topology
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 theorem finiteness6 (normExponent : FunctionalTranscendence.DefiningMatrixHeightBound) (ignoreExtra : PureShimura2.Z.BoundedResidueBasisDegree) (lv : PureShimura2.F.CanonicalHeights2) : thetaChartInverseConditions := fun D M κ _ θ 𝒯 M0 hMBound b c => by
   have q := c.bij.1
   refine ⟨fun v m => (q v m).2 ▸ hBetaLe5.PolynomialChartFunctions.hAnalytic2 normExponent c b (q v m).1, fun v m q₀ r => ?_, fun v m v' m' r => ?_⟩

@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3
 open PureShimura2 PureShimura2.L MixedShimura3.L MixedDatum Siegel2.F Module Matrix Metric Filter Topology
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open MixedShimura2 (EventuallyOnPositiveMultiples.mono EventuallyOnPositiveMultiples.conj2)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r M : ℕ} {B : MixedDatum g} {𝔲 : MixedShimura2.Sub r}

@@ -29,7 +29,7 @@ theorem characteristic_quadratic_expand (h : Ω.IsSymm) (a : V ν) (L : ν → �
 
 omit [DecidableEq ν] in
 theorem theta_const_eq_translate (h : CellAssignment Ω) (a : V ν) (b : LayeredIndex ν N) : trivialAbelianVariety N Ω a b = translateWitt 1 (point2 b) (thetaChar Ω) a := by
-  simp only [trivialAbelianVariety, eventual_base_mem, of_apply, translateWitt, jets, thetaChar, doubleLowerThreshold, Option.elim, one_mul, Complex.ofReal_one, ← tsum_mul_left,
+  simp only [trivialAbelianVariety, jetMatrix, of_apply, translateWitt, jets, thetaChar, doubleLowerThreshold, Option.elim, one_mul, Complex.ofReal_one, ← tsum_mul_left,
     ← ex_add2]
   exact tsum_congr fun l => by rw [characteristic_quadratic_expand h.1 (a + point2 b) fun i => l i]
 

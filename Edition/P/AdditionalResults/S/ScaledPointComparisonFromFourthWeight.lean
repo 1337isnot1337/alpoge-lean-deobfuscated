@@ -43,7 +43,7 @@ theorem CanonicalHeights2.P.exists_scaled_point_comparison : CanonicalHeights2.T
       simp only [b]
       exact IsWeightedAutomorphic.eval (w := 1) (isSection_theta_const sg ev) a
     exact exists_relation_of_dependent_evals (fun a => L (trivialAbelianVariety 4 W a)) h1 h2 fun i =>
-      left_independent_input_proof g (IsWeightedAutomorphic.card_le_of_linearIndependent2 sg ev four_ne_zero (by positivity) (fun u => IsWeightedAutomorphic.eval (w := 1) s (h1 u)) i)
+      not_card_fun_option_le_pow g (IsWeightedAutomorphic.card_le_of_linearIndependent2 sg ev four_ne_zero (by positivity) (fun u => IsWeightedAutomorphic.eval (w := 1) s (h1 u)) i)
   have n0 : e ∘ y ≠ 0 := fun z => hTranscNe (_root_.funext fun i => (map_eq_zero e).1 (congrFun z i))
   obtain ⟨z, a, ha⟩ := hTSpec.closure_subset2 n0 fun R d hR hdProp => by_contra fun n => by
     obtain ⟨Q, hQData, hQBound, hQSpec⟩ := exists_homogeneous_degree_witness (p := trivialAbelianVariety 4 W) 0 (embeddingPrime fun H => cp Bool H) free dep (y := e ∘ y) hR (fun a => by

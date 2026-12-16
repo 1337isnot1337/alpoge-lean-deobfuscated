@@ -237,7 +237,7 @@ theorem zero_set_closed_of_homogeneous (b1 : hBOne) (hSpecial3 : ClosedZeroLocus
 
 theorem wt (H : FiniteCoords) (st : ModularAndThetaFormPowerComparison) (l : GradingRep g M 𝒯) {θ : CoordinateFamily (g + r) → PreservesUpper g r M → ℂ}
     (h0 : ∀ T ∈ siegelBlockMatrices g r, ∀ x, θ T (none, x) = bound_of_combined_polynomial_families M (tau2 T) x) : ∃ e, 0 < e ∧ ∀ γ, FixesLowVectors γ →
-      (∀ T ∈ siegelBlockMatrices g r, Orthogonal2 (θ T) (θ (act2 γ.1 T))) → ∀ T ∈ siegelBlockMatrices g r, ∀ s, θ (act2 γ.1 T) = s • θ T →
+      (∀ T ∈ siegelBlockMatrices g r, NonzeroScalarProportional (θ T) (θ (act2 γ.1 T))) → ∀ T ∈ siegelBlockMatrices g r, ∀ s, θ (act2 γ.1 T) = s • θ T →
         s ^ (2 * e) = (den γ.1 T).det ^ e := by
   obtain ⟨e, e0, -, h⟩ := st g M 𝒯 l
   refine ⟨e, e0, fun γ a p T t s hs => ?_⟩

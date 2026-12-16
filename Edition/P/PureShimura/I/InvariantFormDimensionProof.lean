@@ -53,7 +53,7 @@ theorem invariant_dimension_bound_holds (lv : F.CanonicalHeights2) (overflow_le_
   have hEvalLinearCombination : ∀ (u : Fin j → ℂ) x t, ev x t (∑ i, u i • b i) = t ^ (w * k) * ∑ i, u i * (f i x * f ⟨0, hJCastNonneg⟩ x ^ (w - 1)) := fun u x t => by
     simp only [map_sum, map_smul, hb, smul_eq_mul, Finset.mul_sum, mul_left_comm (u _)]
   refine (hRankLe3 h0 (x := b) (k := k) (Fintype.linearIndependent_iff.2 fun u q => Fintype.linearIndependent_iff.1 li u (funext fun x =>
-    (Finset.sum_apply _ _ _).trans ((exists_torsion_mul_eval_ne_zero overflow_le_bucket_capacity _ (mem_coefficientSpace_iff2.1 (sum_mem_coefficientSpace a u)).1 _ (mem_coefficientSpace_iff2.1 (pow_mem_coefficientSpace (a ⟨0, hJCastNonneg⟩) (w - 1))).1 fun y m => by
+    (Finset.sum_apply _ _ _).trans ((eq_zero_or_eq_zero_of_mul_eq_zero_on_X overflow_le_bucket_capacity _ (mem_coefficientSpace_iff2.1 (sum_mem_coefficientSpace a u)).1 _ (mem_coefficientSpace_iff2.1 (pow_mem_coefficientSpace (a ⟨0, hJCastNonneg⟩) (w - 1))).1 fun y m => by
       simpa [q, Finset.sum_mul, mul_assoc] using (hEvalLinearCombination u ⟨y, m⟩ 1).symm).resolve_right (fun z => li.ne_zero ⟨0, hJCastNonneg⟩
         (funext fun y => pow_eq_zero_iff'.1 (z _ y.2) |>.1)) _ x.2))) fun u => ⟨?_, dg _ (sum_mem_coefficientSpace a' u) (hEvalLinearCombination u)⟩).trans
     (Nat.mul_le_mul_right _ ((mul_comm _ _).trans_le (Nat.mul_le_mul_right _ (le_trans (Nat.mul_le_mul_left _

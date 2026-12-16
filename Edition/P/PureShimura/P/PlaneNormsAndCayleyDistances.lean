@@ -100,7 +100,7 @@ theorem IsPlaneNorm.residue_partition_sum_mem (m : IsPlaneNorm L y N) (h : y ∈
     dotProduct_smul, e, s b (_ *ᵥ b), ← m.sq, j, smul_eq_mul, star_def, conj_I]
   push_cast
   linear_combination -(N b : ℂ) ^ 2 * I_mul_I
-theorem IsPlaneNorm.survives (m : IsPlaneNorm L y N) (h : y ∈ periodPoints2 L) (k : b ∈ shiftedVertexProduct L y) {s : ℕ} {t : Fin s → ℝ} {c} (f : Lie.hFLe3 L y b t c)
+theorem IsPlaneNorm.survives (m : IsPlaneNorm L y N) (h : y ∈ periodPoints2 L) (k : b ∈ shiftedVertexProduct L y) {s : ℕ} {t : Fin s → ℝ} {c} (f : Lie.OrthogonalTripotentDecomposition L y b t c)
     (l : ∀ a, 1 - t a ^ 2 ≠ 0) : (∀ a, 2 ≤ N (c a) ^ 2) ∧ ∑ a, N (c a) ^ 2 ≤ n ∧ N (twistedBlock L y b - y) ^ 2 =
       ∑ a, 4 * (t a ^ 2 / (1 - t a ^ 2)) * (1 + 2 * (t a ^ 2 / (1 - t a ^ 2))) * N (c a) ^ 2 ∧
       (twistedBlock L y b - y) ⬝ᵥ extendModuli L y *ᵥ y = ∑ a, 2 * (t a ^ 2 / (1 - t a ^ 2)) * N (c a) ^ 2 := by
@@ -159,7 +159,7 @@ end
 
 variable {D : Datum2} {x y : Vec2 D.n ℝ}
 open EntrywiseAnalyticAt.P in
-theorem blockMinGram_twistedBlock_eq_prod {b : Vec2 D.n ℝ} (h : b ∈ Lie.forall_mem_countable D.L D.y₀) {s : ℕ} {t : Fin s → ℝ} {c} (f : Lie.hFLe3 D.L D.y₀ b t c)
+theorem blockMinGram_twistedBlock_eq_prod {b : Vec2 D.n ℝ} (h : b ∈ Lie.forall_mem_countable D.L D.y₀) {s : ℕ} {t : Fin s → ℝ} {c} (f : Lie.OrthogonalTripotentDecomposition D.L D.y₀ b t c)
     (q : ∀ i, 0 < 1 - t i ^ 2) : EntrywiseAnalyticAt.blockMinGram D (twistedBlock D.L D.y₀ b) = ∏ a, (1 - t a ^ 2) ^ (c a ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ c a) := by
   obtain ⟨B, hB⟩ := eventual_base_mem (D := D)
   have e := galois_equiv_theta_ratios _ D.L _ D.mem b h s t c f B hB

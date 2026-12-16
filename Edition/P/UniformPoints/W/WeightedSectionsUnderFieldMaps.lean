@@ -34,7 +34,7 @@ end
 variable [CharZero k] [CharZero F] [Fintype σ] [DecidableEq σ] {z : σ → K} {D : σ → Derivation k K K} {D' : σ → Derivation F L L} {m : ℕ}
   (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (coordinate_bound_of_frame : UniformBounds2.jacobianBoundOrAdaptedBasis) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties)
 include left_supplement_of_base coordinate_bound_of_frame dvr_of_transcendence_center in
-theorem map_mem_weightedSections (hLocalJacobian : UniformBounds2.localJacobianBoundProperties) (weighted_section_properties : WeightedSectionProperties) {z' : σ → L} (f : hFLe3 z D) (f' : hFLe3 z' D') (φ : K →+* L)
+theorem map_mem_weightedSections (hLocalJacobian : UniformBounds2.localJacobianBoundProperties) (weighted_section_properties : WeightedSectionProperties) {z' : σ → L} (f : TranscendenceBasisWithDualDerivations z D) (f' : TranscendenceBasisWithDualDerivations z' D') (φ : K →+* L)
     (hc : ∀ c, ∃ c', φ (algebraMap k K c) = algebraMap F L c') (cm : ∀ a x, D' a (φ x) = φ (D a x)) {g : K} (h : g ∈ weightedSections D μ m) :
     φ g ∈ weightedSections D' (pull μ φ) m := subset_span fun O hRightO2 π un => by
   by_cases t : ∀ a, φ a ∈ O
@@ -44,7 +44,7 @@ theorem map_mem_weightedSections (hLocalJacobian : UniformBounds2.localJacobianB
       ((((weighted_section_properties k K f.fg σ z D f).1 μ m).1 g).1 h _ (comap_over_of_not_contained φ hc hRightO2 t))
 
 variable [Algebra k F] [Algebra k L] [IsScalarTower k F L] {j : K →ₐ[k] L} (congr3 : LowerComparisonBaseChange.ChartCompatibility2) (toTensor2 : UniformBounds2.BaseChangeProperties2) (ge : FinitenessOverClosure k K)
-  (fr : GridBoundary F j) (f : hFLe3 z D) (f' : hFLe3 (j ∘ z) D')
+  (fr : GridBoundary F j) (f : TranscendenceBasisWithDualDerivations z D) (f' : TranscendenceBasisWithDualDerivations (j ∘ z) D')
 include congr3 toTensor2 ge fr f f'
 omit [CharZero F] in
 theorem mem_span_image_of_stable [IsAlgClosed F] {V : Submodule F L} (hFinitelyGenerated : V.FG) (hV : ∀ α : L →+* L, (∀ a, α (j a) = j a) →

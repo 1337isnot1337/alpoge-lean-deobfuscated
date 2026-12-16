@@ -134,7 +134,7 @@ theorem coord_diagSlot_eq_mul (b1 : hBOne) {τ : CoordinateFamily g} (hτ : τ �
   simp [segmentProfile, mul_vec_eq_of_cm_fixed_torsion, hIdem4, (Fin.succ_ne_zero j).symm, Pi.single_apply, pow_ite]
 
 theorem theta_rel_iff_exists_group_slot (hGridInvariance : MumfordTateAlgebraStatement) (D : AsympMonotone g (n + 1) M (hENondegenerate2 n)) (h : T ∈ siegelBlockMatrices g (n + 1)) {T'} (h' : T' ∈ siegelBlockMatrices g (n + 1)) :
-    Orthogonal2 (D.θ T) (D.θ T') ↔ ∃ δ ∈ degree_closure_realization g (n + 1) M, ∃ t, T' = act2 δ.1 (T + firstDiagonalShift g n t) := by
+    NonzeroScalarProportional (D.θ T) (D.θ T') ↔ ∃ δ ∈ degree_closure_realization g (n + 1) M, ∃ t, T' = act2 δ.1 (T + firstDiagonalShift g n t) := by
   refine (D.sep T h T' h').trans (exists_congr fun δ => and_congr_right fun _ => ?_)
   rw [(((hGridInvariance g _).2.2 T h).2.2.2.2.2 _ cornerLine_isSymm).2.2.2]
   exact ⟨fun ⟨_, ⟨_, a, b⟩, e⟩ => (mem_complex_cornerLine_iff.1 a).imp fun t f => by rw [e, b, ← f, firstDiagonalShift],

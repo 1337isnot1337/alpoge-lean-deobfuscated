@@ -22,7 +22,7 @@ def IsStepConstant (D : WeightedSupportSystem W) (η l : ℝ) {j : ℕ} (G : Lev
     dist (meet2 W l.toNNReal (fun E => ρ • q E) L) (l.toNNReal • G' L) ^ 2 ≤ l ^ 2 / ρ
 
 variable [W.IsDense]
-theorem exists_liftStep (h : Orthogonal2 p η l) {j : ℕ} {G : LevelFunction W j} (hG : Good D η l j G) :
+theorem exists_liftStep (h : WindowBounds p η l) {j : ℕ} {G : LevelFunction W j} (hG : Good D η l j G) :
     ∃ G' q, Good D η l (j + 1) G' ∧ IsStepConstant D η l G G' q := by
   obtain ⟨O⟩ := nonempty_growth_action_compatibility h hG
   have hx : O.Lift l.toNNReal (Set.univ.indicator fun _ => l.toNNReal)
@@ -38,7 +38,7 @@ structure OrderedLevels (D : WeightedSupportSystem W) (η l : ℝ) where
   good : ∀ j, Good D η l j (G j)
   step : ∀ j, IsStepConstant D η l (G j) (G (j + 1)) (q j)
 
-theorem exists_lp_isometry_of_opposite_pairs (h : Orthogonal2 p η l) : Nonempty (OrderedLevels D η l) := by
+theorem exists_lp_isometry_of_opposite_pairs (h : WindowBounds p η l) : Nonempty (OrderedLevels D η l) := by
   choose hxPolar q hg hs using fun j G (hG : Good D η l j G) => exists_liftStep h hG
   let T : ∀ j, {G : LevelFunction W j // Good D η l j G} := fun j =>
     Nat.rec ⟨_, zero_family_at_zero h⟩ (fun j G => ⟨_, hg j _ G.2⟩) j

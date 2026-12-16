@@ -24,7 +24,7 @@ theorem eventually_exists_zero_estimate_data (uniform_genus_bound_of_auxiliaries
   obtain ⟨k, st⟩ := exists_big_bound c
   obtain ⟨c₁, c₂, hConstantsSpec⟩ := exists_basis_certificates (D := D) uniform_point_stabilizer_bound
   obtain ⟨w, -, hw⟩ := b.full
-  have hThetaCoord : ∀ i, D.hFLe3 3 (w * 1) fun y => θ y i := fun i =>
+  have hThetaCoord : ∀ i, D.IsAutomorphicForm 3 (w * 1) fun y => θ y i := fun i =>
     (hw 1 _).2 ⟨MvPolynomial.X i, MvPolynomial.isHomogeneous_X ℂ i, fun y _ => (MvPolynomial.eval_X i).symm⟩
   obtain ⟨-, -, -, -, holomorphic⟩ := hFinMod D c
   obtain ⟨m1, hPreimageMem, -⟩ := c.bij.2 _ (EntrywiseAnalyticAt.P.base_point_mem_domain (D := D))

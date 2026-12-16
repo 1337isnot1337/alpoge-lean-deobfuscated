@@ -53,10 +53,10 @@ theorem exists_mem_valuation_eq_height : ∃ β ∈ insert 1 (range b), β ≠ 0
   exact ⟨β, m, O.valuation.pos_iff.1 (e ▸ height_pos b O), e⟩
 end
 variable [Fintype σ] [DecidableEq σ] {z : σ → K} {D : σ → Derivation k K K} {O : ValuationSubring K} {m m' : ℕ} {g g' : K} {γ γ' : O.ValueGroup}
-theorem hFLe3.fin (h : hFLe3 z D) : FiniteDimensional (adjoin k (range z)) K :=
+theorem TranscendenceBasisWithDualDerivations.fin (h : TranscendenceBasisWithDualDerivations z D) : FiniteDimensional (adjoin k (range z)) K :=
   have := h.tb.isAlgebraic_field
   (FinitelyGeneratedExtension.top _ h.fg).fin
-theorem hFLe3.sector_and_auxiliary_inputs [CharZero k] (h : hFLe3 z D) : Algebra.IsSeparable (adjoin k (range z)) K :=
+theorem TranscendenceBasisWithDualDerivations.sector_and_auxiliary_inputs [CharZero k] (h : TranscendenceBasisWithDualDerivations z D) : Algebra.IsSeparable (adjoin k (range z)) K :=
   have := h.tb.isAlgebraic_field
   have := charZero_of_algebra k (adjoin k (range z))
   inferInstance
@@ -107,14 +107,14 @@ section
 variable {R L κ I : Type} [Field R] [Field L] [Algebra Ω R] [Algebra Ω L] [Algebra k L] [Fintype κ] [DecidableEq κ] [Fintype τ] [DecidableEq τ] [Fintype I] [DecidableEq I]
   {t : τ → Ω} {y : κ → R} {j : I → R →ₐ[Ω] L} {c c' l l' : ℕ} {b : Fin l → Ω} {b' : Fin l' → Ω} {f : L}
 variable (k t y j m c b) in
-def growthSpace : Submodule k L := ⨅ (D) (_ : hFLe3 (k := k) (Z t y j) D), weightedDerivationSpace D m fun O => ht (algebraMap Ω L ∘ b) O ^ c
+def growthSpace : Submodule k L := ⨅ (D) (_ : TranscendenceBasisWithDualDerivations (k := k) (Z t y j) D), weightedDerivationSpace D m fun O => ht (algebraMap Ω L ∘ b) O ^ c
 theorem mem_growthSpace_iff : f ∈ growthSpace k m t y j c b ↔ Good k t y j m c b f := by
   simp only [growthSpace, Submodule.mem_iInf, mem_weightedDerivationSpace_iff]; rfl
 theorem Good.mono (h : Good k t y j m c b f) (p : c ≤ c') (q : range b ⊆ range b') : Good k t y j m c' b' f := fun D a O o =>
   (h D a O o).mono ((pow_le_pow_left' (ht_mono_of_range_subset (by rw [range_comp, range_comp]; exact image_mono q)) _).trans (pow_le_pow_right₀ (one_le_height7 _ _) p))
 end
-theorem hFLe3.base_proof [CharZero k] [Algebra k Ω] [Algebra Ω K] [IsScalarTower k Ω K] [Fintype τ] [DecidableEq τ] {t : τ → Ω} {D₀ : τ → Derivation k Ω Ω} {y : σ → K}
-    {D' : τ ⊕ σ → Derivation k K K} (a : hFLe3 t D₀) (b : hFLe3 (Sum.elim (algebraMap Ω K ∘ t) y) D') (c : Ω) :
+theorem TranscendenceBasisWithDualDerivations.base_proof [CharZero k] [Algebra k Ω] [Algebra Ω K] [IsScalarTower k Ω K] [Fintype τ] [DecidableEq τ] {t : τ → Ω} {D₀ : τ → Derivation k Ω Ω} {y : σ → K}
+    {D' : τ ⊕ σ → Derivation k K K} (a : TranscendenceBasisWithDualDerivations t D₀) (b : TranscendenceBasisWithDualDerivations (Sum.elim (algebraMap Ω K ∘ t) y) D') (c : Ω) :
     (∀ i, D' (.inl i) (algebraMap Ω K c) = algebraMap Ω K (D₀ i c)) ∧ ∀ i, D' (.inr i) (algebraMap Ω K c) = 0 := by
   have := a.sector_and_auxiliary_inputs
   have h := fun i => chain_of_normal a.dual (IsScalarTower.toAlgHom k Ω K) (D' i) c

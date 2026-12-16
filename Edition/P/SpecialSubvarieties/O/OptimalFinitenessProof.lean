@@ -14,7 +14,7 @@ namespace ShimuraComponentBounds.Q.OptimalFinitenessProof
 open PureShimura2 MixedShimura3 MixedShimura3.MixedDatum MvPolynomial PureShimuraBounds2.K Set EntrywiseAnalyticAt
 open PureShimuraBounds2 (ContainsSpecialLinear2 A MonotoneWithAckermannLowerBound hxPolar coeffBound2 scaledThetaPairs)
 open GrowthBounds (Le E)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (coordForm)
 open PureShimuraBounds2.K.P (predicate_bound_mono)
 

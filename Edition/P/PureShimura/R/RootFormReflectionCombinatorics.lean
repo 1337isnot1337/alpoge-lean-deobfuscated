@@ -19,12 +19,12 @@ def Q : (ι → ℤ) →ₗ[ℤ] (ι → ℤ) →ₗ[ℤ] ℤ := LinearMap.mk₂
 def IsBoundedVector (x : ι → ℤ) : Prop := ∀ k, -1 ≤ ω k ⬝ᵥ x ∧ ω k ⬝ᵥ x ≤ 1
 def indicator2 (p : Prop) : ℤ := open Classical in if p then 1 else 0
 theorem boolIndicator_nonneg (p : Prop) : 0 ≤ indicator2 p := by unfold indicator2; split_ifs <;> omega
-def left_independent_input_proof (p : κ → Prop) : ℤ := ∑ k, indicator2 (p k)
+def indicatorSum (p : κ → Prop) : ℤ := ∑ k, indicator2 (p k)
 def IsReflectionPair (T : AddSubgroup (ι → ℤ)) (v y : ι → ℤ) : Prop := y ∈ T ∧ v ⬝ᵥ y = 2 ∧ ∀ x ∈ T, 2 * Q ω y x = Q ω y y * v ⬝ᵥ x
 structure ExponentVector (g d : ℤ) : Prop where
   coordStepRel_spec : ∀ k, ω k ≠ 0 → ∃ c, IsReflectionPair ω ⊤ (ω k) c ∧ Q ω c c = 2 * g
   neg : ∀ k, ∃ k', ω k' = -ω k
-  min : ∀ x, x ≠ 0 → IsBoundedVector ω x → left_independent_input_proof (fun k => ω k ⬝ᵥ x = 1) = d
+  min : ∀ x, x ≠ 0 → IsBoundedVector ω x → indicatorSum (fun k => ω k ⬝ᵥ x = 1) = d
   num : g = 24 ∧ d = 16 ∧ Fintype.card κ = 78 ∨ g = 36 ∧ d = 27 ∧ Fintype.card κ = 133
 structure ShiftedBaseIndex (T : AddSubgroup (ι → ℤ)) (Ψ : (ι → ℤ) → (ι → ℤ) → Prop) : Prop where
   du : ∀ v y, Ψ v y → IsReflectionPair ω T v y ∧ Ψ (-v) (-y) ∧ ∃ k, ∀ x ∈ T, ω k ⬝ᵥ x = v ⬝ᵥ x
@@ -81,7 +81,7 @@ omit s [DecidableEq ι] in
 theorem ExponentVector.norm2 (n : IsBoundedVector ω x) (z : x ≠ 0) : Q ω x x = 2 * d := by
   rw [two_mul]
   nth_rw 1 [← E.min x z n, ← E.min (-x) (neg_ne_zero.2 z) fun k => by have := n k; rw [dotProduct_neg]; omega]
-  rw [left_independent_input_proof, left_independent_input_proof, ← sum_add_distrib]
+  rw [indicatorSum, indicatorSum, ← sum_add_distrib]
   refine sum_congr rfl fun k _ => ?_
   obtain ⟨a, b⟩ := n k
   rw [dotProduct_neg]
@@ -184,7 +184,7 @@ theorem ExponentVector.exists_finset_sum (e : ∃ v y, Ψ v y ∧ Q ω y y = n) 
   simp; ring
 end
 omit s E [Fintype ι] [DecidableEq ι] in
-theorem one_le_count_of_holds {p : κ → Prop} {k : κ} (h : p k) : 1 ≤ left_independent_input_proof p :=
+theorem one_le_count_of_holds {p : κ → Prop} {k : κ} (h : p k) : 1 ≤ indicatorSum p :=
   (if_pos h).ge.trans (single_le_sum (f := fun k => indicator2 (p k)) (fun _ _ => boolIndicator_nonneg _) (mem_univ k))
 omit s E
 def CoordinateFamily (J : Finset (ι → ℤ)) (y u : ι → ℤ) : Prop := ∀ y' ∈ J, u ⬝ᵥ y' = if y = y' then 2 else 1
@@ -194,8 +194,8 @@ structure SegmentOutputs (μ : ι → ℤ) (J : Finset (ι → ℤ)) : Prop wher
   psi : ∀ y ∈ J, ∃ v, Ψ v y ∧ CoordinateFamily J y v
   height_bound_of_growth_and_placement : ∀ u, (∀ y ∈ J, u ⬝ᵥ y = 0) → ∀ x ∈ T, u ⬝ᵥ x = 0
   bounded_equiv_of_indep_specialization : ∀ k, ω k ⬝ᵥ μ = 1 → (∃ y ∈ J, CoordinateFamily J y (ω k)) ∨ ∃ c ∈ T, ω k ⬝ᵥ c = 2 ∧ Q ω c c = 2 * g ∧ (2 : ℤ) • c ∈ Submodule.span ℤ J
-  num : ∃ y ∈ J, ∑ y ∈ J, left_independent_input_proof (fun k => CoordinateFamily J y (ω k)) + max (left_independent_input_proof (fun k => CoordinateFamily J y (ω k)) - 2) 3 <
-    left_independent_input_proof fun k => ∀ y ∈ J, ω k ⬝ᵥ y = 0
+  num : ∃ y ∈ J, ∑ y ∈ J, indicatorSum (fun k => CoordinateFamily J y (ω k)) + max (indicatorSum (fun k => CoordinateFamily J y (ω k)) - 2) 3 <
+    indicatorSum fun k => ∀ y ∈ J, ω k ⬝ᵥ y = 0
 include s E
 theorem ExponentVector.exists_segment (h : ShiftedBaseIndex ω T Ψ) (m : x ∈ T ∧ IsBoundedVector ω x ∧ x ≠ 0) (a : Ψ v y) (e : Q ω y y ≠ 2 * g) : ∃ μ J, SegmentOutputs ω T Ψ g μ J := by
   have al : ∀ v y, Ψ v y → ∃ μ, (μ ∈ T ∧ IsBoundedVector ω μ ∧ μ ≠ 0) ∧ v ⬝ᵥ μ = 1 := fun v y a => by
@@ -251,7 +251,7 @@ theorem ExponentVector.exists_segment (h : ShiftedBaseIndex ω T Ψ) (m : x ∈ 
       ∀ y ∈ J, -1 ≤ ω k ⬝ᵥ μ - ω k ⬝ᵥ y ∧ ω k ⬝ᵥ μ - ω k ⬝ᵥ y ≤ 1 := fun k =>
     ⟨by rw [← dotProduct_sum, ← hFirstCond, dotProduct_smul, smul_eq_mul], m.2.1 k, fun y a => dotProduct_sub (ω k) μ y ▸ (v1 y a).1.2.1 k⟩
   have c0 := E.min μ m.2.2 m.2.1
-  have c1 : ∀ y ∈ J, left_independent_input_proof (fun k => ω k ⬝ᵥ μ - ω k ⬝ᵥ y = 1) = d := fun y k => by
+  have c1 : ∀ y ∈ J, indicatorSum (fun k => ω k ⬝ᵥ μ - ω k ⬝ᵥ y = 1) = d := fun y k => by
     simpa using E.min _ (v1 y k).1.2.2 (v1 y k).1.2.1
   suffices _ ∧ _ from ⟨μ, J, m, hExistsV, fun u u1 => hSum u u1 fun v y a b c q => by
     obtain ⟨μ', m', m1⟩ := al v y a
@@ -278,7 +278,7 @@ theorem ExponentVector.exists_segment (h : ShiftedBaseIndex ω T Ψ) (m : x ∈ 
   have p0 := card_pos.2 ⟨y, (j y).2 ⟨v, a, hy, m1⟩⟩
   obtain l | l | l : #J = 1 ∨ #J = 2 ∨ 3 ≤ #J := by omega
   · obtain ⟨y, rfl⟩ := card_eq_one.1 l
-    simp only [CoordinateFamily, mem_singleton, forall_eq, exists_eq_left, sum_singleton, if_true, l, left_independent_input_proof] at hDotSum c0 c1 ⊢
+    simp only [CoordinateFamily, mem_singleton, forall_eq, exists_eq_left, sum_singleton, if_true, l, indicatorSum] at hDotSum c0 c1 ⊢
     have := sum_le_sum (s := univ) fun k _ => show 1 + 2 * indicator2 (ω k ⬝ᵥ y = 2) ≤
       indicator2 (ω k ⬝ᵥ y = 0) + 3 * indicator2 (ω k ⬝ᵥ μ = 1) + indicator2 (ω k ⬝ᵥ μ - ω k ⬝ᵥ y = 1) by
         have := hDotSum k; unfold indicator2; split_ifs <;> omega
@@ -287,7 +287,7 @@ theorem ExponentVector.exists_segment (h : ShiftedBaseIndex ω T Ψ) (m : x ∈ 
     exact ⟨fun k a => .inl (by have := hDotSum k; omega), by omega⟩
   · obtain ⟨y, z, q, rfl⟩ := card_eq_two.1 l
     simp only [CoordinateFamily, mem_insert, mem_singleton, forall_eq_or_imp, forall_eq, exists_eq_or_imp, exists_eq_left, sum_pair q, if_true,
-      if_neg q, if_neg q.symm, l, left_independent_input_proof] at hDotSum c0 c1 ⊢
+      if_neg q, if_neg q.symm, l, indicatorSum] at hDotSum c0 c1 ⊢
     have := sum_le_sum (s := univ) fun k _ => show 1 ≤ indicator2 (ω k ⬝ᵥ y = 0 ∧ ω k ⬝ᵥ z = 0) + indicator2 (ω k ⬝ᵥ μ = 1) +
       indicator2 (ω k ⬝ᵥ μ - ω k ⬝ᵥ y = 1) + indicator2 (ω k ⬝ᵥ μ - ω k ⬝ᵥ z = 1) by have := hDotSum k; unfold indicator2; split_ifs <;> omega
     have := sum_le_sum (s := univ) fun k _ => show indicator2 (ω k ⬝ᵥ y = 2 ∧ ω k ⬝ᵥ z = 1) + indicator2 (ω k ⬝ᵥ y = 1 ∧ ω k ⬝ᵥ z = 2) ≤
@@ -310,7 +310,7 @@ theorem ExponentVector.exists_segment (h : ShiftedBaseIndex ω T Ψ) (m : x ∈ 
     · omega
     obtain rfl : n = 144 := by omega
     omega
-  have r1 : ∀ y ∈ J, 1 ≤ left_independent_input_proof (fun k => 2 * ω k ⬝ᵥ μ - ω k ⬝ᵥ y = 2) ∧ 1 ≤ left_independent_input_proof (fun k => 2 * ω k ⬝ᵥ μ - ω k ⬝ᵥ y = -2) := fun y a => by
+  have r1 : ∀ y ∈ J, 1 ≤ indicatorSum (fun k => 2 * ω k ⬝ᵥ μ - ω k ⬝ᵥ y = 2) ∧ 1 ≤ indicatorSum (fun k => 2 * ω k ⬝ᵥ μ - ω k ⬝ᵥ y = -2) := fun y a => by
     obtain ⟨k, ⟨-, r, -⟩, -⟩ := hThreeLe y a
     obtain ⟨k', q⟩ := E.neg k
     rw [dotProduct_add, dotProduct_sub] at r
@@ -323,7 +323,7 @@ theorem ExponentVector.exists_segment (h : ShiftedBaseIndex ω T Ψ) (m : x ∈ 
   obtain ⟨y, z, w, hYNeZ, hYNeW, hZNeW, rfl⟩ := card_eq_three.1 l'.1
   simp only [CoordinateFamily, mem_insert, mem_singleton, forall_eq_or_imp, forall_eq, exists_eq_or_imp, exists_eq_left, sum_pair hZNeW, if_true,
     sum_insert (show y ∉ ({z, w} : Finset _) by simp [hYNeZ, hYNeW]), if_neg hYNeZ, if_neg hYNeW, if_neg hZNeW, if_neg hYNeZ.symm, if_neg hYNeW.symm,
-    if_neg hZNeW.symm, l'.1, left_independent_input_proof] at hDotSum c0 c1 r1 r2 ⊢
+    if_neg hZNeW.symm, l'.1, indicatorSum] at hDotSum c0 c1 r1 r2 ⊢
   have t : ∀ A a b c : ℤ, ((3 : ℕ) + 1) * A = a + (b + c) ∧ (-1 ≤ A ∧ A ≤ 1) ∧ (-1 ≤ A - a ∧ A - a ≤ 1) ∧ (-1 ≤ A - b ∧ A - b ≤ 1) ∧
       -1 ≤ A - c ∧ A - c ≤ 1 → indicator2 (a = 2 ∧ b = 1 ∧ c = 1) + indicator2 (a = 1 ∧ b = 2 ∧ c = 1) + indicator2 (a = 1 ∧ b = 1 ∧ c = 2) +
       indicator2 (2 * A - a = 2) + indicator2 (2 * A - b = 2) + indicator2 (2 * A - c = 2) ≤ indicator2 (A = 1) ∧ 1 + indicator2 (2 * A - a = 2) +

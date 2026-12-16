@@ -157,7 +157,7 @@ theorem property_update_of_valuation_lt_one {i : κ} {t : R} (tb : IsTranscenden
     exact eval₂Hom_congr' rfl (fun j m _ => Function.update_of_ne (fun e : j = i => v (e ▸ m)) _ _) rfl
   exact ⟨(algebraicIndependent_of_ne_zero p' q' (by rwa [Function.update_self])).isTranscendenceBasis_of_trdeg_le_of_finite tb.cardinalMk_eq_trdeg.ge, p', q'⟩
 
-variable [CharZero Ω] (left_supplement_of_base : AnalyticFrameCoordinates) (coordWeight : adaptedBasisProperties) (f : hFLe3 y D)
+variable [CharZero Ω] (left_supplement_of_base : AnalyticFrameCoordinates) (coordWeight : adaptedBasisProperties) (f : TranscendenceBasisWithDualDerivations y D)
 include left_supplement_of_base coordWeight f
 
 theorem jacobian_valuation_bound_of_prime (eta : derivationPreservationEtaleAdjoin) {θ : R} (top : adjoin (adjoin Ω (range y)) {θ} = ⊤) (d π : MvPolynomial κ Ω) (p : Prime π) (q : pairConsistencyIndicator y π O)

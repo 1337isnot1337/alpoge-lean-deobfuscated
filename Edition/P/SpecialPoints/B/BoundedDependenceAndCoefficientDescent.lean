@@ -34,7 +34,7 @@ theorem polynomial_dependence_map_iff {ψ : B →ₐ[AlgNumbers] C} (i : Injecti
 end
 variable (b : ContainsSpecialLinear2 R) (s : Fintype.card σ ≤ R)
 include b s
-theorem compare_of_coordinate_dependence (defectIdeal : LatticeIndexBound) (t : Fintype.card τ ≤ R) {S : (σ → ℂ) → Prop} (h : coeffBound2 R S) {a} (m : S a)
+theorem mem_ideal_span_of_aeval_eq_zero (defectIdeal : LatticeIndexBound) (t : Fintype.card τ ≤ R) {S : (σ → ℂ) → Prop} (h : coeffBound2 R S) {a} (m : S a)
     (l : ∀ w, S w → ∀ P : MvPolynomial σ AlgNumbers, aeval a P = 0 → aeval w P = 0) {c : τ → ℂ} (u : ∀ x, HasLocalFactorNetwork R a (c x)) (P : MvPolynomial (σ ⊕ τ) AlgNumbers)
     (z : aeval (Sum.elim a c) P = 0) : P ∈ Ideal.span {Q | productCoeff (A 21 R) Q ∧ aeval (Sum.elim a c) Q = 0} := by
   have : levelPowerOperator (hcLe3 b) _ 0 := ⟨s⟩

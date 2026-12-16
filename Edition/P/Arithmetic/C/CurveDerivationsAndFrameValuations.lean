@@ -52,7 +52,7 @@ theorem exists_integral_frame_values (hO : O.toSubring = localRing2 z) {n : ℕ}
   exact ⟨α, h1, h2, i, (h3 i).2 hi⟩
 
 def AdmissibleParams (d : Derivation K φ.C.field φ.C.field) (l : φ.C.field) : Prop := l ≠ 0 ∧
-  (∀ f e f' e', Φ.WittWeightAtLeast (Φ.c (pointImage φ.q)) f e → HasValueAt φ.q f f' → HasValueAt φ.q e e' → d f' = e' * l) ∧ ∀ z : φ.C.X, ∃ κ ≠ 0,
+  (∀ f e f' e', Φ.HasDifferentialCoefficient (Φ.c (pointImage φ.q)) f e → HasValueAt φ.q f f' → HasValueAt φ.q e e' → d f' = e' * l) ∧ ∀ z : φ.C.X, ∃ κ ≠ 0,
     HasValueAt φ.q (Φ.c (φ.i z) / Φ.c (pointImage φ.q)) κ ∧ (∀ f ∈ localRing2 z, ∃ e ∈ localRing2 z, d f = e * (κ * l)) ∧
       ∃ f ∈ localRing2 z, ∃ e, IsUnitAt2 z e ∧ d f = e * (κ * l)
 
@@ -130,7 +130,7 @@ theorem size (hO : O.toSubring = localRing2 z) {l f₀ κ a γ : φ.C.field} (h�
     linear_combination (e₂ j).symm
 
 theorem equation2 (Φ : WeilFamily2) (y : Φ.X) : ∃ g : Φ.K, IsUnitAt2 y (g / Φ.f y) ∧
-    (IsUnitAt2 y g ∨ ∃ e e', Φ.WittWeightAtLeast (Φ.c y) g (e * e') ∧ IsUnitAt2 y e ∧ IsUnitAt2 y e') := by
+    (IsUnitAt2 y g ∨ ∃ e e', Φ.HasDifferentialCoefficient (Φ.c y) g (e * e') ∧ IsUnitAt2 y e ∧ IsUnitAt2 y e') := by
   have E := pointed_family_equation_compatibility copy_family_assembly
   obtain ⟨ν, U, P, a, hU, h⟩ := local_unit_cover_holds copy_family_assembly E (unramified_local_equations copy_family_assembly (derivation_nonvanishing copy_family_assembly) E)
     Φ.toPointedFamily2
@@ -138,7 +138,7 @@ theorem equation2 (Φ : WeilFamily2) (y : Φ.X) : ∃ g : Φ.K, IsUnitAt2 y (g /
   obtain ⟨-, le, h1, h2⟩ := h j
   refine ⟨_, h1 y hj, h2.imp (fun h => h y hj) fun h => ⟨_, _, ?_, h y hj, (P j).unit y (le hj)⟩⟩
   have := (P j).slope (a j)
-  rw [NodalFamily2.WittWeightAtLeast] at this ⊢
+  rw [NodalFamily2.HasDifferentialCoefficient] at this ⊢
   rw [this, mul_assoc, div_mul_cancel₀ _ (copy_family_assembly.almostSuperadditive Φ.toNodalFamily2 y).1]
 
 end CurveDerivationScales
@@ -182,7 +182,7 @@ theorem curve_comparison_of_derivation_scale (_h : HypWithInvariantPair) : Curve
     · obtain ⟨ε₁, v₁, -, x₁⟩ := exists_value_mem_of_mem_localRing φ hO u₁.2.1
       obtain ⟨ε₂, v₂, -, x₂⟩ := exists_value_mem_of_mem_localRing φ hO uTwo2.2.1
       rw [hl.2.1 g _ _ _ ?_ hMulMem (mul (mul v₁ v₂) hκ), mul_assoc, map_mul, map_mul, x₁.2 u₁, x₂.2 uTwo2, one_mul, one_mul]
-      rw [NodalFamily2.WittWeightAtLeast] at s ⊢
+      rw [NodalFamily2.HasDifferentialCoefficient] at s ⊢
       rw [s, mul_assoc (e₁ * e₂), div_mul_cancel₀ _ (copy_family_assembly.almostSuperadditive Φ.toNodalFamily2 _).1]
   · rw [hValMulEq, ((O.valuation_le_one_iff _).2 hAProp).lt_iff_ne, Ne, hASpec, (E _).2, not_not]
 

@@ -53,9 +53,9 @@ theorem canonical_twisted_form_exists_of_core : CoreAnalyticInputs → canonical
   intro o n N d a e J G Z ε γ a0 pj h
   have pt := o.commutatorTerm2
   choose P hP using fun x : Z.M => (pj.holomorphic _).1 (Z.holomorphic x) x (mem_chart_source _ x)
-  have k := fun (c : ComplexChart n Z.M) p x (q : Orthogonal2 G ε c p x) => exists_monomial_ratio h q.2.self_of_nhds.2.1 fun w => (q.2.self_of_nhds.2.2.2 w).1
+  have k := fun (c : ComplexChart n Z.M) p x (q : IsRegularProjectiveLiftAt G ε c p x) => exists_monomial_ratio h q.2.self_of_nhds.2.1 fun w => (q.2.self_of_nhds.2.2.2 w).1
   choose Ω hLocal53 hOmegaSpec5 using fun x => (k _ _ x (hP x)).1
-  have key : ∀ (c : ComplexChart n Z.M) p y, y ∈ c.target → Orthogonal2 G ε c p (c.symm y) → MonomialRatioRelation e γ p y (valid4 a Ω c y) := fun c p y m r => by
+  have key : ∀ (c : ComplexChart n Z.M) p y, y ∈ c.target → IsRegularProjectiveLiftAt G ε c p (c.symm y) → MonomialRatioRelation e γ p y (valid4 a Ω c y) := fun c p y m r => by
     obtain ⟨-, t, s, hRel, w⟩ := (pt n N d J Z.M G ε c _ p (P (c.symm y)) _).2 ((pt n N d J Z.M G ε c c p p _).1 r).1
       ((pt n N d J Z.M G ε _ c _ p _).1 (hP (c.symm y))).1
     have b := r.2.self_of_nhds.1.1

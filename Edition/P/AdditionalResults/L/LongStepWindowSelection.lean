@@ -30,7 +30,7 @@ theorem joinShiftedUnit : LimitMapExists := fun δ h2 h => by
       ∀ i ≤ Nat.log δ n, (d n).C.m (j + i) ≤ δ * (d n).C.m j := fun n => by
     rcases eq_or_ne n 0 with rfl | n0
     · exact ⟨0, fun e => (e rfl).elim⟩
-    have p : ∀ j, 0 < (d n).C.m j := fun j => (Orthogonal2.prob ((d n).C.C j)).scaled_adjoint_product_nonneg
+    have p : ∀ j, 0 < (d n).C.m j := fun j => (ParametrizedPlaneCurve.prob ((d n).C.C j)).scaled_adjoint_product_nonneg
     have a : Nat.log δ n + Nat.log δ (d n).D * n ≤ (d n).J := (Nat.pow_le_pow_iff_right h2).1 (le_trans (by
       rw [pow_add, pow_mul]
       exact Nat.mul_le_mul (Nat.pow_log_le_self δ n0)

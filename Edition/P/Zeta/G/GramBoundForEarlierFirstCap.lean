@@ -220,7 +220,7 @@ theorem gram_upper_of_first_cap_before_second : ∃ K : ℝ, 1 ≤ K ∧ ∀ (w 
         Q.E.hThirdOpposite + √(2 * Q.E.inftyOrderBound Q.eps3 / Q.E.cur.k) / Q.E.transfer16.betaScale2 := by
       rw [hYIterateEq, ZeroEstimates.Field.Quantitative2.LowerBound.PrimeFrobeniusIteration.eval2, ZeroEstimates.Field.Quantitative2.LowerBound.PrimeFrobeniusIteration.up_infty]
       exact SphereCapData.dist_generic_fiber_infty_le2 (D := Q.E) hOr Q.u' Q.offset12
-    have hInftyEstimate := ZeroEstimates.Field.LowerBound.auxiliary_structure_of_components _ OnePoint.infty θ ε hThetaPos hThetaLtOne hε0 hg1 hg2 hg3 hDistInftyLe
+    have hInftyEstimate := ZeroEstimates.Field.LowerBound.le_local_pairing_add_smul_sub _ OnePoint.infty θ ε hThetaPos hThetaLtOne hε0 hg1 hg2 hg3 hDistInftyLe
     have hOpposite2 := S.isOpposite_reduce Q.hQuantDY Q.hQuantYB Q.hOppDY
     have hScaledOpposite : Filtration2.IsOpposite (t • Q.D.stepFiber Q.D.Y) (t • S.reduce2 Q.hSymm) := hOpposite2.smul t
     have hk : Filtration2.CancelsOnSteps (t • Q.D.stepFiber Q.D.Y) (t • S.reduce2 Q.hSymm) (S.reduce2 Q.u') :=

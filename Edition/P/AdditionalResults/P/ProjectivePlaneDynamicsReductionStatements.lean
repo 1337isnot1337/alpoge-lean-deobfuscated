@@ -97,7 +97,7 @@ structure squareSite (f : ProjectiveSelfMap 2) (n J : ℕ) extends PullbackChain
 def squareSite.IsAdaptedHeightBound {f n J} (c : squareSite f n J) (k : ℕ) (A : Fin 2 → AlgebraicForms 2) (j : ℕ) : Prop :=
   SupplementaryConditions.IsAdapted k (c.X j) fun t => algebraicTupleLogHeight (fun i => eval (point2 (c.ι j) t) (A i)) ≤ k * c.D * c.θ
 
-def ExtendedDegreeCondition : Prop := ∀ (K : Type) [Field K] [NumberField K] (δ n D m l e : ℕ) (f : SupplementaryConditions.ProjectiveEndomorphism K δ) (σ : K →+* Qbar) (C : SupplementaryConditions.Orthogonal2 σ m)
+def ExtendedDegreeCondition : Prop := ∀ (K : Type) [Field K] [NumberField K] (δ n D m l e : ℕ) (f : SupplementaryConditions.ProjectiveEndomorphism K δ) (σ : K →+* Qbar) (C : SupplementaryConditions.ParametrizedPlaneCurve σ m)
   (X : Set (SupplementaryConditions.CoordSpace K 1)) (F : ProjectiveSelfMap 2) A ψ, 2 ≤ δ → F.d = δ → (∀ i, F.F i = map σ (f.F i)) → m ≤ D →
   SupplementaryConditions.GeneralPosition2 (n * (finrank ℚ K * D) ^ 1100) X → (∀ t ∈ X, f.FrameReduction fun i => eval t (C.ι i)) → 0 < l → T 40 (δ + l + e) ≤ n →
   CommutesWithPullback (F.pow l) e A ψ → extendedDegree 0 (fun i => map σ (C.ι i)) A

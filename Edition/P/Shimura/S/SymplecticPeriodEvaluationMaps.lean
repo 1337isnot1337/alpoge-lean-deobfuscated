@@ -126,7 +126,7 @@ theorem exists_linear_coordinates_symm_matrices (e : N = n - (ad L ℂ μ + 1).r
   obtain rfl : (b.equivFun.symm w).1 = S := congrArg Subtype.val e
   exact congrArg (fun z => (b.equivFun.symm z).1) (LinearMap.congr_fun q w)
 omit h
-theorem left_supplement_of_base {l : CoordinateFamily G →ₗ[ℂ] Vec2 N ℂ} {l' : Vec2 N ℂ →ₗ[ℂ] CoordinateFamily G} (q : ∀ w, l (l' w) = w ∧ (l' w).IsSymm)
+theorem exists_eigenframe_and_inverse {l : CoordinateFamily G →ₗ[ℂ] Vec2 N ℂ} {l' : Vec2 N ℂ →ₗ[ℂ] CoordinateFamily G} (q : ∀ w, l (l' w) = w ∧ (l' w).IsSymm)
     (q' : ∀ S : CoordinateFamily G, S.IsSymm → l' (l S) = S) :
     ∃ (B : CoordinateFamily G → Fin n → Fin N → ℂ) (t : (Fin n → Fin N → ℂ) → Fin G → Fin G → ℂ),
       Differentiable ℂ (fun T : Fin G → Fin G → ℂ => B (of T)) ∧ (∀ F, (of (t F)).IsSymm) ∧ ∀ T μ, IsSymmetricGraphEigenpair φ T μ →
@@ -395,11 +395,11 @@ theorem RepresentationData.exists_trace_character_inverse (χ : Vec2 n ℚ) : �
   rw [Finset.sum_eq_zero fun i _ => Finset.sum_eq_zero fun j _ => by push_cast; rw [smul_eq_mul]; ring, mul_zero, Complex.exp_zero]
 omit P
 
-theorem left_supplement_of_base (hPullData : ComplexStructureEquivariance) (pt : DomainPointsHaveHermitianLifts) (hyPolar : SymmetricCoordinateDeterminant) : AnalyticFrameCoordinates := fun n g r 𝔲 D ρ T₀ μ₀ P h₀ => by
+theorem analytic_frame_coordinates (hPullData : ComplexStructureEquivariance) (pt : DomainPointsHaveHermitianLifts) (hyPolar : SymmetricCoordinateDeterminant) : AnalyticFrameCoordinates := fun n g r 𝔲 D ρ T₀ μ₀ P h₀ => by
   have R := P.symplectic_lie_embedding fiberPoint m1
   obtain ⟨l, l', q, q'⟩ := R.exists_linear_coordinates_symm_matrices (h₀.is_symmetric_graph_eigenpair hPullData) (N := complexDimension2 D μ₀) rfl
   obtain ⟨e, dt⟩ := hyPolar _ _ l l' q q'
-  obtain ⟨B, t, a, b, c⟩ := R.left_supplement_of_base q q'
+  obtain ⟨B, t, a, b, c⟩ := R.exists_eigenframe_and_inverse q q'
   refine ⟨e, B, t, a, b, fun T μ h => ?_⟩
   obtain ⟨c1, c2, hComparison⟩ := c T μ (h.is_symmetric_graph_eigenpair hPullData)
   refine ⟨⟨((pt n g r 𝔲 D ρ T₀ μ₀ P h₀).2 μ).2 ⟨T, h⟩, c1⟩, fun F f => c2 F f.2.1 f.2.2, fun p a T' A h' => ?_⟩

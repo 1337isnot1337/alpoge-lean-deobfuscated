@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.FunctionalTranscendence
 open Matrix Complex Filter Topology Metric Siegel2.AnalyticUniformization MixedShimura2.AnalyticUniformization
-open Siegel2 (Orthogonal2 HasTranscendenceDegreeAtMost)
+open Siegel2 (NonzeroScalarProportional HasTranscendenceDegreeAtMost)
 variable {D : Datum2} {M : ℕ}
 
 theorem exists_chart_containing3 {A κ : Type} {X : Set A} {θ : A → κ → ℂ} {𝒯} (h : Siegel2.F.ImportedModel X θ 𝒯) {y : A} (hy : y ∈ X) {c₀ : κ}

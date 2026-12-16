@@ -31,7 +31,7 @@ theorem uniformSpreadGain_holds (nd : TorusRealizesGoodSet.IsGenericPair) (hNorm
   intro D₀ y₀ s P₀ n R h l ay sq s₀ m c i w D ι Y t s₁ l' quarterMin e c' u α a e' v Z k f
   have b := h.1
   have : levelPowerOperator (hcLe3 b) D.n 0 := ⟨l'.trans l⟩
-  obtain ⟨P₁, i₁, r₁⟩ := Approx4.exists_torsion_mul_eval_ne_zero (F := A 9) ⟨(ack_mono_right 6).iterate 9, fun _ => le_rfl⟩ D₀ y₀ (realSquareMatrix s) P₀ R b ⟨h.2.1.1, fun i j k => by
+  obtain ⟨P₁, i₁, r₁⟩ := Approx4.avoids_kernels_of_ackermann_lower_bound (F := A 9) ⟨(ack_mono_right 6).iterate 9, fun _ => le_rfl⟩ D₀ y₀ (realSquareMatrix s) P₀ R b ⟨h.2.1.1, fun i j k => by
     simpa [ad, Pi.single_apply] using h.2.1.2 i j k⟩ ay (fun j => K.P.height_bound_map (Rat.castHom ℝ) (sq j.1 j.2.1)) m i w
   rw [show hxPolar (A 9) R = A 891 R from (congrFun (Function.iterate_mul (ack 6) 9 99) R).symm] at r₁
   obtain ⟨P₂, i₂, r₂⟩ := PolynomialFiberBounds.bounded_witness_transfer D₀ D ι Y Y _ y₀ s t P₁ s₀ s₁ quarterMin m e c c' i₁ r₁

@@ -69,7 +69,7 @@ theorem eval2 (cn : ProjectiveThetaImageInvariance) (D : Datum2) : ∃ Z : ℕ, 
   exact ⟨right_eq_mul.1 e, rfl⟩
 set_option maxHeartbeats 800000 in
 theorem supportFiltration (cn : ProjectiveThetaImageInvariance) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (overflow_le_bucket_capacity : F.SpecialLieStructure) (cls : SchemeClassFromZeroBound) {p j : ℕ} (E : ℕ) (pp : p.Prime) (c : Nat.Coprime 3 p) {G}
-    (g : D.hFLe3 3 j G) (n : ∃ y ∈ D.X, G y ≠ 0) : ∃ m ≤ E ^ (2 * D.n ^ 2), ∃ f, D.hFLe3 3 (j * m) f ∧ (∃ y ∈ D.X, f y ≠ 0) ∧
+    (g : D.IsAutomorphicForm 3 j G) (n : ∃ y ∈ D.X, G y ≠ 0) : ∃ m ≤ E ^ (2 * D.n ^ 2), ∃ f, D.IsAutomorphicForm 3 (j * m) f ∧ (∃ y ∈ D.X, f y ≠ 0) ∧
       ∀ a ∈ approxClosure D p E 3, ∀ y ∈ D.X, G (reindexRat a y) = 0 → f y = 0 := by
   classical
   obtain ⟨ch, -⟩ := height_bound_of_offdiag D

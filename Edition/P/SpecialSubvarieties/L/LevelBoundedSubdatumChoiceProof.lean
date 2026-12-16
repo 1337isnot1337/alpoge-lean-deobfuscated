@@ -45,7 +45,7 @@ theorem span_bounded_of_conjugate {G : ℕ} (γ : Siegel2.SubFamily G) {𝔩 lie
   | add X Y _ _ hx hy => rw [Matrix.mul_add, Matrix.add_mul]; exact add_mem hx hy
   | smul t X _ hx => rw [Matrix.mul_smul, Matrix.smul_mul]; exact Submodule.smul_mem _ t hx
 
-theorem discriminant_estimates_le_bound {n : ℕ} (hContainsSL2 : ContainsSpecialLinear2 R) (hg : g ≤ R) (hn : n ≤ R) : n.factorial * ((g + g) * (g + g) * (R * R)) ^ n ≤ A 9 R :=
+theorem factorial_mul_pow_le_A_9 {n : ℕ} (hContainsSL2 : ContainsSpecialLinear2 R) (hg : g ≤ R) (hn : n ≤ R) : n.factorial * ((g + g) * (g + g) * (R * R)) ^ n ≤ A 9 R :=
   have a := PureShimuraBounds2.Setup6.ad (j := 0) hContainsSL2 hg hg
   PureShimuraBounds2.Setup6.up (PureShimuraBounds2.Setup6.segmentProfile (j := 4) hContainsSL2 (PureShimuraBounds2.Setup6.toPoint2 hContainsSL2 (PureShimuraBounds2.Setup6.standardProductBasis hn)) (PureShimuraBounds2.Setup6.scale2 hContainsSL2 (PureShimuraBounds2.Setup6.segmentProfile hContainsSL2 (PureShimuraBounds2.Setup6.segmentProfile hContainsSL2 a a)
     (PureShimuraBounds2.Setup6.segmentProfile hContainsSL2 (PureShimuraBounds2.Setup6.standardProductBasis le_rfl) (PureShimuraBounds2.Setup6.standardProductBasis le_rfl))) (PureShimuraBounds2.Setup6.standardProductBasis hn)))
@@ -72,7 +72,7 @@ theorem bounded_span_of_parabolic_lie (a : OptimalSubvarietyInputs) (s : IsBound
         (q t (p, p')).symm.trans (congrFun z _)).trans (map_zero _).symm)) (fun p j => T.abs_coeff_le_of_size_bound s ρ j p.1 p.2)
         (fun p => by rw [q, e]; exact hOneLeZ2 _ _) j).trans (Int.ofNat_le.2 ?_)
       simp only [Fintype.card_prod, Fintype.card_sum, Fintype.card_fin]
-      exact discriminant_estimates_le_bound s.1.1 l s.2.1.2.1.1
+      exact factorial_mul_pow_le_A_9 s.1.1 l s.2.1.2.1.1
     | zero => exact zero_mem _
     | add X Y _ _ hx hy => exact add_mem hx hy
     | smul t X _ hx => exact Submodule.smul_mem _ t hx

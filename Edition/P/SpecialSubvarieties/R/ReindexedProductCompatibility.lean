@@ -91,7 +91,7 @@ theorem matrixBlock (a : OptimalSubvarietyInputs) (y : LieAndAnalyticInputs) (d 
   refine ⟨fun x z h => funext fun i => Prod.ext (congrFun (shiftedVertexProduct_injective j (congrArg Prod.fst h)) i)
       (congrFun (reindexProduct_injective (e := e) (a₁ := fun i => (x i).2) (a₂ := fun i => (z i).2) (congrArg Prod.snd h)) i),
     X, ?_, fun l x i o => ?_, fun l x₀ x o w => ?_⟩
-  · obtain ⟨𝔨, h⟩ := compare_of_coordinate_dependence (g := g) (r := r) (j := j) a
+  · obtain ⟨𝔨, h⟩ := exists_admissible_extension_criterion (g := g) (r := r) (j := j) a
     refine ⟨(𝔨, ⊤), fun z => ⟨fun o => ?_, ?_⟩⟩
     · obtain ⟨m, T, u⟩ := (h _).1 o.1
       exact ⟨mem_domain_of_paired_point m o.2.1, fun i => (T i, fun k => z.2 (e (i, k))), Prod.ext u (reindexProduct_of_components _)⟩

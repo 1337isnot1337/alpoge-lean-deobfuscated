@@ -91,7 +91,7 @@ theorem ext [CharZero E] {L : Type} [Field L] (j : L →+* E) {H : Set L} {H' : 
   obtain ⟨g, hg, rfl⟩ := h hc
   simp [h', δ.kill g hg]
 
-theorem eventual_base_mem [CharZero E] {κ ι : Type} [Field κ] [Algebra κ E] [DecidableEq ι] (x : ι → E)
+theorem exists_dual_derivations_of_algebraicIndependent [CharZero E] {κ ι : Type} [Field κ] [Algebra κ E] [DecidableEq ι] (x : ι → E)
     (hx : AlgebraicIndependent κ x) : ∃ δ : ι → RelativeDerivation (boundedStrip κ E), ∀ i k, (δ i).f (x k) = if i = k then 1 else 0 := by
   have : ∀ i, ∃ δ : RelativeDerivation (boundedStrip κ E), ∀ k, δ.f (x k) = if i = k then 1 else 0 := fun i => by
     obtain ⟨δ, h⟩ := exists_derivation_extension_of_injective (MvPolynomial.aeval x : MvPolynomial ι κ →ₐ[κ] E).toRingHom hx
@@ -109,7 +109,7 @@ theorem eventual_base_mem [CharZero E] {κ ι : Type} [Field κ] [Algebra κ E] 
 theorem isAlgebraic_of_derivations_vanish2 [CharZero E] {κ : Type} [Field κ] [Algebra κ E] (x : E) (h : ∀ δ : RelativeDerivation (boundedStrip κ E), δ.f x = 0) :
     IsAlgebraic κ x := by
   by_contra hx
-  obtain ⟨δ, hδ⟩ := eventual_base_mem (κ := κ) (fun _ : Unit => x) ((algebraicIndependent_singleton_iff ()).2 hx)
+  obtain ⟨δ, hδ⟩ := exists_dual_derivations_of_algebraicIndependent (κ := κ) (fun _ : Unit => x) ((algebraicIndependent_singleton_iff ()).2 hx)
   simpa [h] using hδ () ()
 
 theorem map_eq_zero_of_algebraic_over_adjoin [CharZero E] {κ : Type} [Field κ] [Algebra κ E] {H : Set E} (δ : RelativeDerivation H) (s : Set E)

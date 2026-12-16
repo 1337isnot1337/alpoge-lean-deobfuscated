@@ -130,7 +130,7 @@ theorem projective_chart_bounds_hold (kernel : RelationGradientKernel) (hLattice
     ProjectiveChartBounds projectionBoundConstant := by
   intro g N M L _ _ z hN hI M₀ hM
   have hd : relationDegree2 g N ≤ projectionBoundConstant g N := Nat.le_add_left _ _
-  obtain ⟨f, free⟩ := exists_algebraically_independent_selection (p := trivialAbelianVariety N z.Ω) (eventual_base_mem N z.Ω) (theta_simultaneous_nonvanishing z.siegelProof hN id)
+  obtain ⟨f, free⟩ := exists_algebraically_independent_selection (p := trivialAbelianVariety N z.Ω) (jetMatrix N z.Ω) (theta_simultaneous_nonvanishing z.siegelProof hN id)
     (fun n Q => kernel g N n z.Ω Q z.siegelProof) fun a => Function.ne_iff.1 (hI _ z.siegelProof a)
   choose ρ rho4 hDeriv24 hSwapFixThree hTermLe9 using fun b : LayeredIndex (Fin g) N => exists_small_height_relation2 hLattice10 dense z hN M₀
     ((mul_dvd_mul_left N (Nat.factorial_dvd_factorial hd)).trans hM) (fun o => o.elim b f) free

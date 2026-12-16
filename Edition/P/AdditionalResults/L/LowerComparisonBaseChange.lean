@@ -166,13 +166,13 @@ theorem map_mem_or_isDVR_comap (φ : K →+* L) (O : ValuationSubring L) [IsDisc
 
 open IntermediateField DerivationHeights.Frame2.J
 def ChartCompatibility2 : Prop := ForAllBaseChangeEmbeddings fun k F L K _ _ _ _ _ _ _ _ j => ∀ (σ : Type) [Fintype σ] [DecidableEq σ] (z : σ → K), IsTranscendenceBasis k z → (GridBoundary F j → IsTranscendenceBasis F (j ∘ z)) ∧
-  ∀ (D : σ → Derivation k K K) (D' : σ → Derivation F L L), hFLe3 z D → hFLe3 (j ∘ z) D' → ∀ a x, D' a (j x) = j (D a x)
+  ∀ (D : σ → Derivation k K K) (D' : σ → Derivation F L L), TranscendenceBasisWithDualDerivations z D → TranscendenceBasisWithDualDerivations (j ∘ z) D' → ∀ a x, D' a (j x) = j (D a x)
 variable {σ : Type} [Fintype σ] [DecidableEq σ] {z : σ → K} {D : σ → Derivation k K K} {D' : σ → Derivation F L L} {m : ℕ}
 section
 omit [Algebra k F] [Algebra k L] [IsScalarTower k F L]
 theorem jacobianDet_map3 (φ : K →+* L) (cm : ∀ a x, D' a (φ x) = φ (D a x)) (u : σ → K) : map_log_jacobian_det D' (φ ∘ u) = φ (map_log_jacobian_det D u) :=
   (congrArg _ (Matrix.ext fun _ _ => cm _ _)).trans (RingHom.map_det _ _).symm
-theorem up (φ : K →+* L) (hc : ∀ c, ∃ c', φ (algebraMap k K c) = algebraMap F L c') (f : hFLe3 z D) (cm : ∀ a x, D' a (φ x) = φ (D a x)) {g : K} (h : g ∈ inWidth D m) :
+theorem up (φ : K →+* L) (hc : ∀ c, ∃ c', φ (algebraMap k K c) = algebraMap F L c') (f : TranscendenceBasisWithDualDerivations z D) (cm : ∀ a x, D' a (φ x) = φ (D a x)) {g : K} (h : g ∈ inWidth D m) :
     φ g ∈ inWidth D' m := mem_weightedDerivationSpace_iff.2 fun O hRightO2 => by
   have := hRightO2.1
   rcases map_mem_or_isDVR_comap φ O with t | t
@@ -187,7 +187,7 @@ theorem up (φ : K →+* L) (hc : ∀ c, ∃ c', φ (algebraMap k K c) = algebra
     exact mul_le_mul_left ((O.valuation_le_one_iff _).2 a.2) _
 end
 variable [CharZero k]
-theorem cubicResidual_fg (fin : UniformBounds2.TaggedSpanBound) (f : hFLe3 z D) : (inWidth D m).FG := by
+theorem cubicResidual_fg (fin : UniformBounds2.TaggedSpanBound) (f : TranscendenceBasisWithDualDerivations z D) : (inWidth D m).FG := by
   obtain ⟨δ, d, c, n, μ, h⟩ := fin k K f.fg σ z D f Empty Empty.elim
   refine ((((fg_span ((finite_range z).insert 1)).pow (c * (m + 0 + 1))).mul (span_range_fg μ)).map (LinearMap.mulLeft k (δ ^ (m + 0 + 1))⁻¹)).of_le fun g q =>
     ⟨_, h m 0 g (by simpa only [pow_zero] using mem_weightedDerivationSpace_iff.1 q), inv_mul_cancel_left₀ (pow_ne_zero _ d) g⟩
@@ -228,7 +228,7 @@ theorem etaleChart_map {valSubring3 : ValuationSubring K} {O : ValuationSubring 
     by rw [Polynomial.derivative_map, ev, hValOne _ hChart20.2.2.2]⟩
   rw [Polynomial.coeff_map, show algebraMap E' L (ι (χ.coeff n)) = j (algebraMap E K (χ.coeff n)) from RingHom.congr_fun hι _]
   exact hMapMem15 _ (hChart20.2.2.1 n)
-theorem valuation_jacobianDet_le_one (eta : UniformBounds2.derivationPreservationEtaleAdjoin) {O : ValuationSubring K} {i : σ} (hRegularAt2 : IsValuationAdaptedBasis k O z i) (f : hFLe3 z D) {θ : K} {χ : Polynomial (adjoin k (range z))} (all : ∀ x, x ∈ adjoin (adjoin k (range z)) {θ})
+theorem valuation_jacobianDet_le_one (eta : UniformBounds2.derivationPreservationEtaleAdjoin) {O : ValuationSubring K} {i : σ} (hRegularAt2 : IsValuationAdaptedBasis k O z i) (f : TranscendenceBasisWithDualDerivations z D) {θ : K} {χ : Polynomial (adjoin k (range z))} (all : ∀ x, x ∈ adjoin (adjoin k (range z)) {θ})
     (hChart20 : IsEtaleGenerator O θ χ) {y : σ → K} (hyMem35 : ∀ b, y b ∈ O) : O.valuation (map_log_jacobian_det D y) ≤ 1 := by
   have hCentralizer := charZero_of_algebra k (adjoin k (range z))
   refine jacobian_val_le_of_perm_bound y fun τ => Finset.prod_le_one' fun b _ => (O.valuation_le_one_iff _).2 ?_
@@ -240,7 +240,7 @@ theorem valuation_jacobianDet_le_one (eta : UniformBounds2.derivationPreservatio
   refine eta (adjoin k (range z)) K O θ χ δ hChart20 ?_ _ (all _) (hyMem35 b)
   rintro _ ⟨c, rfl⟩ p
   exact AdaptedBasisValuations.derivation_mem_of_mem hRegularAt2.2.1 hRegularAt2.2.2 (f.tb.1.ne_zero i) δ (fun c => q _ (.inl ⟨c, rfl⟩)) (fun l => q _ (.inr ⟨l, rfl⟩)) _ c.2 p
-variable (congr3 : ChartCompatibility2) (fin : UniformBounds2.TaggedSpanBound) (toTensor2 : UniformBounds2.BaseChangeProperties2) (ge : FinitenessOverClosure k K) (fr : GridBoundary F j) (f : hFLe3 z D) (f' : hFLe3 (j ∘ z) D')
+variable (congr3 : ChartCompatibility2) (fin : UniformBounds2.TaggedSpanBound) (toTensor2 : UniformBounds2.BaseChangeProperties2) (ge : FinitenessOverClosure k K) (fr : GridBoundary F j) (f : TranscendenceBasisWithDualDerivations z D) (f' : TranscendenceBasisWithDualDerivations (j ∘ z) D')
 include congr3 fin toTensor2 ge fr f f'
 theorem dropUnit (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (coordinate_bound_of_frame : UniformBounds2.jacobianBoundOrAdaptedBasis) (eta : UniformBounds2.derivationPreservationEtaleAdjoin) (derivInput : UniformBounds2.LocalSeparationAndMonogenicity) {a : K} (h : j a ∈ inWidth D' m) : a ∈ inWidth D m := mem_weightedDerivationSpace_iff.2 fun valSubring3 hRightO2 => by
   have cF := charZero_of_algebra k F

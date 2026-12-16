@@ -48,7 +48,7 @@ theorem lift_transfers_bound : ValuationTransferReduction := by
   have hG := hLift.1
   have hle : ∀ i, i ≤ 99 → G^[i] g ≤ G' g := fun i hi =>
     (ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds.iterate_mono_in_count hG hi g).trans (hLift.2 g)
-  set c : ℚ := scale_transfer_props g w with hcDef
+  set c : ℚ := factorialScale g w with hcDef
   have hc0 : c ≠ 0 := by
     rcases scale_eq_factorial_or_inv g w with h | h <;> rw [hcDef, h] <;> positivity
   obtain ⟨polyQBasis, hSizeBound⟩ := graded_family_factorial_scale hG hEstimates.1 E g a ha c (scale_eq_factorial_or_inv g w)

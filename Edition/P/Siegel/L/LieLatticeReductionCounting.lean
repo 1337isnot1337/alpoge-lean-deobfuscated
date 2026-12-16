@@ -42,7 +42,7 @@ theorem finrank_int_lattice_eq (𝔩 : Lie g) : Module.finrank ℤ (localShiftPo
     (LinearMap.ker_eq_bot.2 fun a b h => Subtype.ext (intToRat_injective h)))
   have h2 : Submodule.span ℚ (Set.range (f ∘ b)) = 𝔩.toSubmodule := le_antisymm
     (Submodule.span_le.2 (Set.range_subset_iff.2 fun i => (b i).2)) fun A hA => by
-      obtain ⟨m, B, hm, e⟩ := scale_transfer_props A
+      obtain ⟨m, B, hm, e⟩ := exists_int_multiple A
       have hB : intToRat B ∈ 𝔩.toSubmodule := e ▸ Submodule.smul_mem _ _ hA
       rw [← Submodule.smul_mem_iff _ hm, ← e]
       change f ⟨B, hB⟩ ∈ _

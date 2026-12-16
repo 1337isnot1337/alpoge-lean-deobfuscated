@@ -114,7 +114,7 @@ lemma abelianProd (Q : Type) [Fintype Q] (H : Reduces s a f g) :
 lemma lift_translation (T : ℕ) (H : Reduces s a f g) :
     ExactReduction s 0 a (fun x : BinaryVector T → ι → F => ∏ c, f (x c)) fun y => ∏ c, g (y c) := by
   obtain ⟨A, _, L, r, hA, hL, hs, hr, e⟩ := H
-  refine ⟨A, _, fun x => ∏ c, L (x c), r, hA, hasFamilySizeWithAdvice.compare_of_coordinate_dependence hL, fun _ => IsSign.abelianProd fun _ => hs _, hr,
+  refine ⟨A, _, fun x => ∏ c, L (x c), r, hA, hasFamilySizeWithAdvice.prod_of_hasSizeBound hL, fun _ => IsSign.abelianProd fun _ => hs _, hr,
     fun x => ?_⟩
   simp only [e, ← sum_prod_pi, prod_mul_distrib]
 

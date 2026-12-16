@@ -47,7 +47,7 @@ theorem split_orbit_inclusion (F : Frame2) (locUnif : LocalUniformization) : Poi
     simpa using neg_mem (mem_normalizer_iff3.1 ((F.compatible_iff_partner_le_normalizer h hBlock.2.1).1 hBlock hwSpec) A hA)
   let K := (MixedShimura2.partner T).toSubmodule.comap (F.frameLinearMap g r)
   have hExistsLift : ∀ b ∈ B, ∃ S, (0, b, S) ∈ K := fun b hb => by
-    let D : Lie (g + r) := lieOfPredicate (fun A => A ∈ admissible_of_choice g r ∧ ∃ m ∈ MixedShimura2.partner T, A - m ∈ modular_uniform_below_budget g (symmetricSpan r))
+    let D : Lie (g + r) := lieOfPredicate (fun A => A ∈ symplecticLowScalarLie g r ∧ ∃ m ∈ MixedShimura2.partner T, A - m ∈ modular_uniform_below_budget g (symmetricSpan r))
       ⟨zero_mem _, 0, zero_mem _, by simp⟩
       (fun _ _ ⟨a, m, b, c⟩ ⟨a', m', b', c'⟩ => ⟨add_mem a a', _, add_mem b b', add_sub_add_comm _ _ m m' ▸ add_mem c c'⟩)
       (fun t _ ⟨a, m, b, c⟩ => ⟨LieSubalgebra.smul_mem _ t a, _, LieSubalgebra.smul_mem _ t b,

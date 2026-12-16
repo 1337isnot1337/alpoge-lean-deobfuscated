@@ -54,7 +54,7 @@ theorem size2 {b D : ℝ} {c : ℕ} (p : 0 < b) (d : 1 ≤ D) (h : b ≤ (c + 1)
   have := Real.log_le_log p h
   rw [Real.log_mul (by positivity) (by positivity), Real.log_pow] at this
   linarith
-theorem discriminant_estimates_le_bound {c₁ c₂ b b' P : ℕ} (c : ℕ) {D : ℝ} (d : 1 ≤ D) (p : 0 < b) (p' :
+theorem exists_mul_pow_and_log_bound {c₁ c₂ b b' P : ℕ} (c : ℕ) {D : ℝ} (d : 1 ≤ D) (p : 0 < b) (p' :
     0 < b') (q : 0 < P) (h : b ≤ c₁ * D ^ c₁) (h' : b' ≤ c₂ * D ^ c₂) :
     ∃ H : ℝ, 1 ≤ H ∧ c * ((b * b' * P : ℕ) * D) ^ c ≤ H ∧ Real.log H ≤ c * (1 + c₁ + c₂) * (1 + Real.log P + Real.log D) := by
   have o : 1 ≤ (b * b' * P : ℕ) * D := one_le_mul_of_one_le_of_one_le (Nat.one_le_cast.2 (Nat.mul_pos (Nat.mul_pos p p') q)) d

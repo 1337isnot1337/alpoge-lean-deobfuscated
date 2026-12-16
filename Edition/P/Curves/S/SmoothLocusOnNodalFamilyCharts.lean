@@ -104,7 +104,7 @@ lemma is_smooth_at_iff_exists_basic_open (hl : LocalRingProperties) (Φ : NodalF
         (Φ.X.presheaf.germ χ.U _ χ.mem (χ.δ b) * χ.e) • Φ.θ := χ.slope b
     have hs' : D (Base Φ.π) Φ.K (Φ.X.presheaf.germ χ.U _ χ.mem s) =
         (Φ.X.presheaf.germ χ.U _ χ.mem (χ.δ s) * χ.e) • Φ.θ := χ.slope s
-    unfold WittWeightAtLeast at hEq
+    unfold HasDifferentialCoefficient at hEq
     rw [← div_eq_mul_inv, Derivation.leibniz_div] at hEq
     rw [hb, hs', smul_smul, smul_smul, ← sub_smul, smul_smul] at hEq
     have heq := smul_left_injective Φ.K Φ.ne hEq
@@ -128,7 +128,7 @@ lemma is_smooth_at_iff_exists_basic_open (hl : LocalRingProperties) (Φ : NodalF
       mul_unit2 ((hGerm _).2.2 ha) hce⟩
     have h : D (Base Φ.π) Φ.K (Φ.X.presheaf.germ χ.U _ χ.mem a) =
         (Φ.X.presheaf.germ χ.U _ χ.mem (χ.δ a) * χ.e) • Φ.θ := χ.slope a
-    unfold WittWeightAtLeast
+    unfold HasDifferentialCoefficient
     rw [h]
     congr 1
     field_simp

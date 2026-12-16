@@ -102,7 +102,7 @@ structure WindowTower (D : WeightedSupportData W) (n : ℕ) (η l : ℝ) where
     dist (fibreInterp p C Φ s) ((C.card : ℝ≥0) • Φ s) ≤ 7 * l * √(logWindowWidth η)
 
 open FiniteBound in
-private theorem OrderedLevels.up_le_up [W.IsDense] {D : WeightedSupportData W} {η l : ℝ} (h : Orthogonal2 p η l) (T : OrderedLevels D η l) {n j j' : ℕ}
+private theorem OrderedLevels.up_le_up [W.IsDense] {D : WeightedSupportData W} {η l : ℝ} (h : WindowBounds p η l) (T : OrderedLevels D η l) {n j j' : ℕ}
     (hj : j ≤ j') (hn : j' ≤ n) : Le ((T.G j).up n) ((T.G j').up n) := by
   induction j', hj using Nat.le_induction with
   | base => exact FiniteBound.up_le_up hn (T.good j).flat
@@ -123,7 +123,7 @@ private theorem mix_rows_up_up (x y : DigitFamily W j) (α : ℝ≥0) : mixRows 
 
 private theorem mul_up2 (c : ℝ≥0) (x : DigitFamily W j) : DigitFamily.mul c (x.up n) = (DigitFamily.mul c x).up n := rfl
 
-variable [W.IsDense] {D : WeightedSupportData W} {η l : ℝ} {G : DigitFamily W j} {O : GrowthLiftData D η l G} (h : Orthogonal2 p η l) (hG : Good D η l j G)
+variable [W.IsDense] {D : WeightedSupportData W} {η l : ℝ} {G : DigitFamily W j} {O : GrowthLiftData D η l G} (h : WindowBounds p η l) (hG : Good D η l j G)
   (hj : j + 1 ≤ n) {G' q x : DigitFamily W (j + 1)} {E₁ E₂ : SampleDomain → ZMod (p ^ n)}
 
 include h hG hj

@@ -19,5 +19,5 @@ theorem height_bound_of_local_equivalence : ImportedFoundations → AdaptedUnifo
   have hGenProp : BirationalCase2.IsHomogeneousGenericPoint (hom_isSaturated (gen (quarterMin (algebraMap K L) G))) x := ⟨hfSpec.1.2, hfSpec.2⟩
   rw [((o.gen N K _ G).2.2.2 L _).1, (o.field N K L _).2.1, s, (o.move N K I g).2.2.2.2.2.1] at hGenProp
   exact ⟨L, R, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, _, u, χ, f.trans (Nat.le_add_right _ _), ValuationExtension7.isFunctionField_mulVec o.move hGenProp, top, n0, z, dg.trans (Nat.le_add_right _ _),
-    fun α => (HeightBudgetEstimates.logHeight_le_of_size o.sizeHeightComparison (sz α)).trans (HeightBudgetEstimates.discriminant_estimates_le_bound S t0 Module.finrank_pos f l)⟩
+    fun α => (HeightBudgetEstimates.logHeight_le_of_size o.sizeHeightComparison (sz α)).trans (HeightBudgetEstimates.mul_log_prod_discr_le_mul_logConductorSize S t0 Module.finrank_pos f l)⟩
 end ProjectiveVarieties2.B

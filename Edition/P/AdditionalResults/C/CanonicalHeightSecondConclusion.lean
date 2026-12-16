@@ -60,7 +60,7 @@ theorem CanonicalHeights2.P.snd (period_matrices_of_integral_pairing : Canonical
   have v2 : ∀ b b', ValuesConjugate (levelFourTheta s.W) σ b b' ↔ IsConjugateProportional σ (thetaLevel 4 s.W (remaining_condition s.W b)) (thetaLevel 4 s.W (remaining_condition s.W b')) := fun b b' => by
     rw [lv]
     exact v1 b b'
-  have v3 : ∀ b b', Orthogonal2 (levelThetaCoord 4 s.ε s.θ b') (γ ∘ levelThetaCoord 4 s.ε s.θ b) → IsConjugateProportional σ (thetaLevel 4 s.W (remaining_condition s.W (withTensor b))) (thetaLevel 4 s.W (remaining_condition s.W (withTensor b'))) := fun b b' o => by
+  have v3 : ∀ b b', NonzeroScalarProportional (levelThetaCoord 4 s.ε s.θ b') (γ ∘ levelThetaCoord 4 s.ε s.θ b) → IsConjugateProportional σ (thetaLevel 4 s.W (remaining_condition s.W (withTensor b))) (thetaLevel 4 s.W (remaining_condition s.W (withTensor b'))) := fun b b' o => by
     have e : ∀ b, Transcendence.K.mul_vec_eq_of_cm_fixed_torsion 4 s.W (withTensor b) = s.κ • (s.e ∘ levelThetaCoord 4 s.ε s.θ b) := fun b => funext (diagonalEqualizer.RowIndex.level_four_coord_eq_embedded_value s.hFinMod b)
     have hKappaNeZero : s.κ ≠ 0 := left_ne_zero_of_smul ((e b).symm.trans_ne ((level_four_addition_law hPeriodSg).ne _))
     rw [← v1, e, e, conjProportional_smul_iff hKappaNeZero hKappaNeZero]

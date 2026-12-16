@@ -13,10 +13,10 @@ namespace MixedShimura2.Special2
 open Matrix Complex Siegel2 NumberField
 variable {g r : ℕ}
 
-lemma ratios_eq_of_proportional {κ : Type} {x y : κ → ℂ} (h : Orthogonal2 x y) : mem_roots_map_of_eval_eq_zero y = mem_roots_map_of_eval_eq_zero x := by
+lemma ratios_eq_of_proportional {κ : Type} {x y : κ → ℂ} (h : NonzeroScalarProportional x y) : mem_roots_map_of_eval_eq_zero y = mem_roots_map_of_eval_eq_zero x := by
   obtain ⟨s, s0, rfl⟩ := h
   ext k; simp [mem_roots_map_of_eval_eq_zero, mul_div_mul_left _ _ s0]
-lemma proportional_of_coordinate_ratios_eq {κ : Type} {x y : κ → ℂ} (hx : x ≠ 0) (h : mem_roots_map_of_eval_eq_zero y = mem_roots_map_of_eval_eq_zero x) : Orthogonal2 x y := by
+lemma proportional_of_coordinate_ratios_eq {κ : Type} {x y : κ → ℂ} (hx : x ≠ 0) (h : mem_roots_map_of_eval_eq_zero y = mem_roots_map_of_eval_eq_zero x) : NonzeroScalarProportional x y := by
   obtain ⟨j, hj⟩ := Function.ne_iff.1 hx
   have hj : x j ≠ 0 := hj
   have yj : y j ≠ 0 := fun c => by simpa [mem_roots_map_of_eval_eq_zero, c, hj] using congrFun h (j, j)

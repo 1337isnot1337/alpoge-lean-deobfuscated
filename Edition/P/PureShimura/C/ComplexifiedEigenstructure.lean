@@ -100,7 +100,7 @@ theorem eigenvector_eq_zero (k : IsPositiveDefiniteAt ρ ψ z y) {c : ℝ} (c0 :
 theorem diagonal_equalizer_stable (hy : y ∈ D.X) (u : g ∈ FrameworkConditions D) (v : g *ᵥ y = y) : ∃ B, Lift ρ ψ a g B ∧ hcLe2 B ∈ Submonoid.closure (exp '' centralizerSet ρ z y) := by
   refine induction_of_connected (P := fun g => ∃ B, Lift ρ ψ a g B ∧ hcLe2 B ∈ Submonoid.closure (exp '' centralizerSet ρ z y)) ((fourPermutations D).2.2.2.2 y hy).2.1
     (Set.sep_subset _ _) ⟨one_mem_component, one_mulVec _⟩ (((rhoLinear ρ).continuous_of_finiteDimensional.tendsto' 0 0 (map_zero _)).eventually
-    (compare_of_coordinate_dependence (doubledPeriodMatrix ρ z y))) (fun g a x o b => ?_) ⟨1, one7, by rw [map_one]; exact one_mem _⟩ g ⟨u, v⟩
+    (eventually_commute_of_commute_exp (doubledPeriodMatrix ρ z y))) (fun g a x o b => ?_) ⟨1, one7, by rw [map_one]; exact one_mem _⟩ g ⟨u, v⟩
   have c : Commute (doubledPeriodMatrix ρ z y) (rhoCombination ρ x) := o (by
     have := lift_mul_doubledPeriodMatrix p (lift_exp_ad p x) y
     rw [show exp (ad D.L ℝ x) *ᵥ y = y by simpa only [← mulVec_mulVec, a.2] using b.2] at this; exact this.symm)

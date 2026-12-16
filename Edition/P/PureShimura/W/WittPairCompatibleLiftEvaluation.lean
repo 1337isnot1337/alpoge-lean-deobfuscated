@@ -16,7 +16,7 @@ open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denomin
 
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {L M N d k : ℕ} {a a' : LevelStructure2 e L}
   {P B K : Type} [CommRing P] [CommRing B] {𝓗 : Set (SquareMatrix D.n ℚ)} {ι : a.R →+* B} {ι' : a'.R →+* B} {ω : B} {ζ : e.w.V} {c : SquareMatrix e.s.N B}
-  {α : SquareMatrix D.n ℚ} {y : Vec2 D.n ℝ} {E E' : hFLe3 e} {κ : SquareMatrix D.n (HasBoundedProjectiveCoords p)}
+  {α : SquareMatrix D.n ℚ} {y : Vec2 D.n ℝ} {E E' : EnvironmentMatrix e} {κ : SquareMatrix D.n (HasBoundedProjectiveCoords p)}
 theorem projection_zero_of_neg_eigenvector {K : Type} [Field K] [CharZero K] (k : ℕ) : (p : K) ^ k ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.2 fact_prime.ne_zero)
 theorem three_mul_pos_of_coprime (h : M.Coprime p) : 0 < 3 * M := Nat.mul_pos three_pos (Nat.pos_of_ne_zero fun z => (fact_prime (p := p)).ne_one (by simpa [z] using h))
 theorem det_unit_and_eq_inv_mul_vec {ξ} {Γ : SquareMatrix e.s.N ℂ} (o : a'.On2 ξ y E') (h : IsBoundedIsogeny D D d α) (u : (p : ℂ) ^ k • (E' * criterion_of_coordinate_denominators α) = Γ * E) : IsUnit Γ.det := by

@@ -84,7 +84,7 @@ variable {D : Datum2} (C : D.ThetaFamilyData) (c : ThetaCoordinateChange D) (k R
 def BoundedScaledWronskianPowers (z : ℂ) : Prop := z ≠ 0 ∧ ∀ I : Fin (c.N + 1) → _, ∃ Q : MvPolynomial _ ℂ, Q.IsHomogeneous ((c.N + 1) * k + 1) ∧
   (∀ ν, flagWeightsSatisfy R (Q.coeff ν)) ∧ ∀ x ∈ D.X, z * LinearGroup.local_constancy_of_analytic_ring c (exceptionRateNNReal C ∘ I) x ^ k = eval (C.θ 3 x) Q
 def BoundedThetaProductExpansions (y : Vec2 D.n ℝ) (α : SquareMatrix D.n ℚ) : Prop := ∃ M k', 0 < M ∧ 3 ∣ M ∧ HasLocalProductExpansion.LaurentPoly D M (C.θ M) k' ∧ k' + C.r M ≤ R ∧
-  (∀ i, D.hFLe3 M k (exists_lattice_matrix_factorization α k (exceptionRateNNReal C i))) ∧ coeffBound2 R (offsetBound D (C.θ M)) ∧ HasBoundedProjectiveCoords R (C.θ M y) ∧ HasBoundedProjectiveCoords R (C.θ 3 y) ∧ ∀ i,
+  (∀ i, D.IsAutomorphicForm M k (exists_lattice_matrix_factorization α k (exceptionRateNNReal C i))) ∧ coeffBound2 R (offsetBound D (C.θ M)) ∧ HasBoundedProjectiveCoords R (C.θ M y) ∧ HasBoundedProjectiveCoords R (C.θ 3 y) ∧ ∀ i,
     HasScaledHomogeneousExpansion D (flagWeightsSatisfy R) k (C.θ M) (fun x j => exceptionRateNNReal C i x ^ (k' - 1) * exceptionRateNNReal C j x) ∧
     HasScaledHomogeneousExpansion D (flagWeightsSatisfy R) k (C.θ M) fun x j => exceptionRateNNReal C i x ^ (k' - 1) * exists_lattice_matrix_factorization α k (exceptionRateNNReal C j) x
 structure BoundedThetaWronskianData (ζ z : ℂ) (y : Vec2 D.n ℝ) (α : SquareMatrix D.n ℚ) : Prop where
@@ -109,6 +109,6 @@ def isAdmissibleRange {D : Datum2} (C : D.ThetaFamilyData) (R : ℕ) : Prop := i
 def BlockStatementFamily : Prop := ∀ F, MonotoneWithAckermannLowerBound F → ∀ (D : Datum2) (C : D.ThetaFamilyData) R, isAdmissibleRange F C R → PureShimuraBounds2.H.HasSmallPrimeLevelStructure (hxPolar F R) C
 def correspondence_integrality_and_places : Prop := ∀ F, MonotoneWithAckermannLowerBound F → ∀ S, ExplicitInequalities2 F S → ValuationMatrixBounds.IsSpecialPoint F → ThetaChartSetup.TorsionEmbeddingInputs F → ThetaChartSetup.DiscreteValueAndLogHeightBounds F S → ThetaChartSetup.WronskianPowerRepresentation F S → hBetaLe5.BoundedFormExpansion (hxPolar F) →
   ∀ D R, isBoundedDatum D R → isAdmissibleRange (hxPolar^[3] F) (S.C D) (hxPolar^[3] F R)
-def GaloisEquivThetaRatios : Prop := ∀ F (D : Datum2) (C : D.ThetaFamilyData) R k, isAdmissibleRange F C R → (∀ i, D.hFLe3 3 k fun y => C.θ 3 y i) →
-  ∃ ζ, flagWeightsSatisfy (A 1 R) ζ ∧ rowSchedule (fun h : PureShimura2.H.GaloisEquivThetaRatios ∧ ∀ i, D.hFLe3 3 k fun y => C.θ 3 y i => h.1 D C k h.2) ζ
+def GaloisEquivThetaRatios : Prop := ∀ F (D : Datum2) (C : D.ThetaFamilyData) R k, isAdmissibleRange F C R → (∀ i, D.IsAutomorphicForm 3 k fun y => C.θ 3 y i) →
+  ∃ ζ, flagWeightsSatisfy (A 1 R) ζ ∧ rowSchedule (fun h : PureShimura2.H.GaloisEquivThetaRatios ∧ ∀ i, D.IsAutomorphicForm 3 k fun y => C.θ 3 y i => h.1 D C k h.2) ζ
 end PureShimuraBounds2.heightSubmodule

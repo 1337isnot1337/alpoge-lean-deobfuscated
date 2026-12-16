@@ -34,7 +34,7 @@ theorem neg2 {h : ℕ} {W : Matrix (Fin h) (Fin h) ℂ} (s : CellAssignment W) (
   refine k.symm.trans ?_
   simp only [mul_vec_eq_of_cm_fixed_torsion, translateWitt, Pi.smul_apply, smul_eq_mul]
   ring
-theorem forAllThetaCoordinateModels_exists_negation_matrix : ForAllThetaCoordinateModels fun x _ _ => ∃ J : Matrix _ _ Q, (∀ a, Orthogonal2 (x (-a)) (J *ᵥ x a)) ∧ ∀ a, 2 • a = 0 → J *ᵥ x a = x a := by
+theorem forAllThetaCoordinateModels_exists_negation_matrix : ForAllThetaCoordinateModels fun x _ _ => ∃ J : Matrix _ _ Q, (∀ a, NonzeroScalarProportional (x (-a)) (J *ᵥ x a)) ∧ ∀ a, 2 • a = 0 → J *ᵥ x a = x a := by
   intro h e W c ε θ hPeriodModel T _ x τ ρ P
   choose σ t ht using ThetaNegationSymmetry.neg2 hPeriodModel.sg
   let J : Matrix (LayeredIndex (Fin h) 4) (LayeredIndex (Fin h) 4) Q := of fun b j => if j = σ b then ε (t b) else 0

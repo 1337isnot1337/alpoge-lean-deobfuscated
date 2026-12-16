@@ -24,7 +24,7 @@ def ExistsScaledInitSubmodule : Prop := ForAllEmbeddedDomainCoordinates Qbar fun
     ∀ q, ∀ d ≠ (0 : R), ∀ K : Submodule Ω R, θ ^ (m * (c * a + 1) * q) * d ∈ K → CartierCompatible W t y (m * (c * a + 1)) (m * c * q) (span Ω {θ ^ a} * toFamily2 Ω s * toFamily2 Ω x ^ a) K
 def FrobeniusPowerStability : Prop := ForAllEmbeddedDomainCoordinates Qbar fun Ω R _ _ _ _ _ _ _ _ _ _ _ _ t y D μ => ∀ W, IntegralChangeOfBasis W → ∀ m > 1, ∀ N ρ (V : Submodule Ω R) (K : ℕ → Submodule Ω R), V.FG → (∀ g, g ∈ V ↔ AdaptedHeightBound D μ.one2 m (fun _ => 1) g) →
   (∀ i ≤ ρ, (K i).FG ∧ ∀ g ∈ K i, AdaptedHeightBound D μ.one2 (m * (N + i)) (fun _ => 1) g) → FrobeniusFiltrationStable W t y m N ρ V K
-def FrobeniusFiltrationChain : Prop := ForAllEmbeddedDomainCoordinates Qbar fun Ω R _ _ _ _ _ _ _ _ _ _ _ _ t y _ _ => ∀ W, IntegralChangeOfBasis W → ∀ m > 1, ∀ N ρ (E V : Submodule Ω R) K D', hFLe3 (k := Qbar) (Sum.elim (algebraMap Ω R ∘ t) y) D' →
+def FrobeniusFiltrationChain : Prop := ForAllEmbeddedDomainCoordinates Qbar fun Ω R _ _ _ _ _ _ _ _ _ _ _ _ t y _ _ => ∀ W, IntegralChangeOfBasis W → ∀ m > 1, ∀ N ρ (E V : Submodule Ω R) K D', TranscendenceBasisWithDualDerivations (k := Qbar) (Sum.elim (algebraMap Ω R ∘ t) y) D' →
   V.FG → Module.finrank Ω V < ρ → E ≤ V → ImportedChain (D' <| .inl ·) V K ρ → FrobeniusFiltrationStable W t y m N ρ V K → CartierCompatible W t y m N E (K 0) →
   consistentBlockSum W t y m N fun p _ C J => ∃ (F : ℕ → Submodule (upperThreshold (W Ω p)) (upperThreshold (W R p))) (n : ℕ → ℕ), F 0 = residueImageSpan _ _ E ∧ ∀ a, n a ≤ ρ ∧ residueImageSpan _ _ E ≤ F a ∧ F a ≤ residueImageSpan _ _ V ∧
     IsRightInvertible p (residueImage2 _ ∘ y) C (F a ^ (J - n a) * residueImageSpan _ _ (K (n a))) (F (a + 1)) ∧ (ρ ≤ a → F a = F ρ)

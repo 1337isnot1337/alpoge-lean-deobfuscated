@@ -65,7 +65,7 @@ theorem is_algebraic_adjoin_mono {s' : Set K} (l : s ⊆ s') (a : Algebra.IsAlge
 theorem singleton_transcendence_basis {w : K} (t : Transcendental k w) (top : adjoin k {w} = ⊤) : IsTranscendenceBasis k fun _ : Fin 1 => w :=
   (algebraicIndependent_unique_type_iff.2 t).isTranscendenceBasis_iff_isAlgebraic.2 (isAlgebraic_adjoin_iff_top.1
     (is_algebraic_adjoin_mono (singleton_subset_iff.2 ⟨0, rfl⟩) ⟨fun x => isAlgebraic_algebraMap (⟨x, top.ge mem_top⟩ : adjoin k {w})⟩))
-theorem homogeneous_coefficients_reindex2 {σ τ : Type} [DecidableEq σ] [DecidableEq τ] {z : σ → K} {D : σ → Derivation k K K} (f : hFLe3 z D) (ε : τ ≃ σ) : hFLe3 (z ∘ ε) (D ∘ ε) :=
+theorem homogeneous_coefficients_reindex2 {σ τ : Type} [DecidableEq σ] [DecidableEq τ] {z : σ → K} {D : σ → Derivation k K K} (f : TranscendenceBasisWithDualDerivations z D) (ε : τ ≃ σ) : TranscendenceBasisWithDualDerivations (z ∘ ε) (D ∘ ε) :=
   ⟨f.fg, f.tb.comp_equiv ε, fun _ _ => (f.dual _ _).trans (if_congr ε.apply_eq_iff_eq rfl rfl)⟩
 theorem eq_top_of_base_and_generator_mem [Algebra k F] [Algebra F K] [IsScalarTower k F K] {w : K} (top : adjoin F {w} = ⊤) (E : IntermediateField k K) (h : ∀ c, algebraMap F K c ∈ E) (m : w ∈ E) : E = ⊤ :=
   top_unique fun x _ => (adjoin_simple_le_iff (K := E.toSubfield.toIntermediateField h)).2 m (top.ge (mem_top (x := x)))

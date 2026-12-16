@@ -21,7 +21,7 @@ def Ab (p : ℕ) (v : AlgebraicAbsoluteValue) : Prop := p.Prime ∧ IsNonarchime
 def thetaChar (k : GroundField) (s : Q ≃+* Q) (Ω : ℝ) : Prop := ∃ P : Finset ℕ, Ω ≤ ∑ p ∈ P, Real.log p ∧ ∀ p ∈ P, ∃ (v : AlgebraicAbsoluteValue) (s' : Q ≃+* Q), Ab p v ∧
   (∀ z, v z ≤ 1 → v (s' z - z) < 1) ∧ ∀ z ∈ k, s' z = s z
 variable [Fintype ι] [Fintype κ]
-def degreeClosure (e : ℕ) (y : Z → ι → Q) (S : Set Z) : Set Z := {b | ∀ p : hFLe3 e ι, (∀ a ∈ S, p ⬝ᵥ degree_le_of_bounded_shear e (y a) = 0) → p ⬝ᵥ degree_le_of_bounded_shear e (y b) = 0}
+def degreeClosure (e : ℕ) (y : Z → ι → Q) (S : Set Z) : Set Z := {b | ∀ p : HomogeneousFormCoeffs e ι, (∀ a ∈ S, p ⬝ᵥ degree_le_of_bounded_shear e (y a) = 0) → p ⬝ᵥ degree_le_of_bounded_shear e (y b) = 0}
 variable [AddCommGroup T]
 omit [Fintype ι] in
 def row (y : T → ι → Q) (n a b : ℕ) (z : T) := toTensor2 (degree_le_of_bounded_shear a (y (n • z))) (degree_le_of_bounded_shear b (y z))
@@ -31,7 +31,7 @@ def HasRowSpanning (y : T → ι → Q) (C : ℕ) : Prop := ∀ ν a b, C * 4 ^ 
 def degree4 (S : Set T) (b : T) : Set (T × T) := (fun a => (a, a + b)) '' S
 def TrivialTwistedTorsionFiber (x : T → ι → Q) (s : Q ≃+* Q) (Γ : Set T) : Prop := ∀ b, (0, b) ∈ valClosure (hGram x s) (degree4 Γ 0) → IsOfFinAddOrder b → b = 0
 omit [AddCommGroup T] in
-def ProjectivelyLinearOnSubgroup (x : T → ι → Q) (s : Q ≃+* Q) (Γ : Set T) : Prop := ∃ M : Matrix ι ι Q, ∀ a ∈ Γ, Orthogonal2 (s ∘ x a) (M *ᵥ x a)
+def ProjectivelyLinearOnSubgroup (x : T → ι → Q) (s : Q ≃+* Q) (Γ : Set T) : Prop := ∃ M : Matrix ι ι Q, ∀ a ∈ Γ, NonzeroScalarProportional (s ∘ x a) (M *ᵥ x a)
 def ClosedSubgroupAndTorsionBounds (x : T → ι → Q) (R : ℕ) : Prop := (∀ K : AddSubgroup T, valClosure x K ⊆ K → (∀ b ∈ K, 2 • b = 0 → b = 0) → (K : Set T).Finite) ∧
   ∀ l : ℕ, 0 < l → {b : T | l • b = 0}.encard ≤ (l ^ R : ℕ)
 def IsHeightControlled (k : GroundField) (x : T → ι → Q) (S : Set T) (t U : ℝ) : Prop :=
@@ -65,20 +65,20 @@ def DiscreteValueAndLogHeightBounds : Prop := ∀ (k : GroundField) (D : ℕ), F
     ∀ z ∈ k, z ≠ 0 → ∀ (P : Finset ℕ) (v : ℕ → AlgebraicAbsoluteValue), (∀ p ∈ P, Ab p (v p)) → ∑ p ∈ P, |Real.log (v p z)| ≤ 2 * D * ht ![1, z]
 def FixedSubfieldDiscriminantBound : Prop := ∀ (k : GroundField) (Ω : ℝ), FiniteDimensional ℚ k → 0 ≤ Ω → ∃ (k₁ : GroundField) (_ : NumberField k₁), k₁ ≤ k ∧
   (∀ z ∈ k, (∀ s, thetaChar k s Ω → s z = z) → z ∈ k₁) ∧ Real.log |(NumberField.discr k₁ : ℝ)| ≤ 2 * finrank ℚ k ^ 3 * Ω
-def FiniteDegreeClosureCardBound : Prop := ∀ (ι Z : Type) [Fintype ι] (x : Z → ι → Q) (β e : ℕ) (K : Set Z), (∀ a, x a ≠ 0) → (∀ a b, Orthogonal2 (x a) (x b) → a = b) →
+def FiniteDegreeClosureCardBound : Prop := ∀ (ι Z : Type) [Fintype ι] (x : Z → ι → Q) (β e : ℕ) (K : Set Z), (∀ a, x a ≠ 0) → (∀ a b, NonzeroScalarProportional (x a) (x b) → a = b) →
   CutOutByHomogeneousRelations β x → degreeClosure e x K ⊆ K → K.Finite → K.encard ≤ ((e + β + 2) ^ (2 ^ card ι) : ℕ)
 def TwistedTensorAdditionAndSpans : Prop := ∀ (ι T : Type) [Fintype ι] [AddCommGroup T] (x : T → ι → Q) L s, ProjectiveAdditionLaw x L →
   (∃ L', ProjectiveAdditionLaw (hGram x s) L') ∧ ∀ C, HasRowSpanning x C → HasRowSpanning (hGram x s) C
 def SubgroupClosureProperty : Prop := ∀ (ι T : Type) [Fintype ι] [AddCommGroup T] (y : T → ι → Q) L (Γ : AddSubgroup T) e, ProjectiveAdditionLaw y L →
   ∃ H : AddSubgroup T, Γ ≤ H ∧ degreeClosure (4 * e) y H ⊆ H ∧ ∀ g ∈ H, ∀ n ≤ e, degreeClosure n y ((· + g) '' Γ) = degreeClosure n y Γ
 def PrimeTorsionTranslationCoordinates : Prop := ∀ (ι T : Type) [Fintype ι] [AddCommGroup T] (x : T → ι → Q) L (k : GroundField) (l : ℕ) (b : T) (zeta9 : Q), ProjectiveAdditionLaw x L →
-  (∀ a a', Orthogonal2 (x a) (x a') → a = a') → l.Prime → b ≠ 0 → l • b = 0 → IsPrimitiveRoot zeta9 l → zeta9 ∈ k → (∀ i, Support2 k (L i)) → Corresponds k (x b) →
+  (∀ a a', NonzeroScalarProportional (x a) (x a') → a = a') → l.Prime → b ≠ 0 → l • b = 0 → IsPrimitiveRoot zeta9 l → zeta9 ∈ k → (∀ i, Support2 k (L i)) → Corresponds k (x b) →
     ∃ (n : ℕ) (P : Fin n → Matrix (Fin 2) (Fin (2 * l) → ι) Q), n ≤ (l * card ι + 1) ^ 3 ∧ (∀ j i, Support2 k (P j i)) ∧ ∀ a, ∃ (j : Fin n) (c ζ : Q),
-      c ≠ 0 ∧ IsPrimitiveRoot ζ l ∧ Orthogonal2 (P j *ᵥ degree_le_of_bounded_shear _ (x a)) ![1, c] ∧ Orthogonal2 (P j *ᵥ degree_le_of_bounded_shear _ (x (a + b))) ![1, ζ * c] ∧
+      c ≠ 0 ∧ IsPrimitiveRoot ζ l ∧ NonzeroScalarProportional (P j *ᵥ degree_le_of_bounded_shear _ (x a)) ![1, c] ∧ NonzeroScalarProportional (P j *ᵥ degree_le_of_bounded_shear _ (x (a + b))) ![1, ζ * c] ∧
       ∀ U : ℝ, (∀ m : ℕ, ht (x (a + m • b)) ≤ U) → ht ![1, c] ≤ l * (U + (l * card ι + 1) ^ 2)
 
 def DoublingEvaluationSpanFormula : Prop := ForAllProjectiveHeightData fun _ R _ x _ => HasRowSpanning x (slotDegree 2 R)
-def GaloisActionOnDomainPoints : Prop := ForAllProjectiveHeightData fun {_ T _} _ _ _ k _ _ x _ => ∀ γ : Q ≃+* Q, (∀ z ∈ k, γ z = z) → ∃ ρ : T ≃+ T, ∀ a, Orthogonal2 (x (ρ a)) (γ ∘ x a)
+def GaloisActionOnDomainPoints : Prop := ForAllProjectiveHeightData fun {_ T _} _ _ _ k _ _ x _ => ∀ γ : Q ≃+* Q, (∀ z ∈ k, γ z = z) → ∃ ρ : T ≃+ T, ∀ a, NonzeroScalarProportional (x (ρ a)) (γ ∘ x a)
 def PrimeTorsionVanishingByClosure : Prop := ForAllProjectiveHeightData fun k R _ x _ => ∀ (k' : GroundField) s (l Z : ℕ) b (ζ : Q) S t U, k ≤ k' → FiniteDimensional ℚ k' → finrank ℚ k' + l ≤ Z →
   IsHeightControlled k' x S t U → Z ^ slotDegree 4 R * (t + 1) ≤ U → thetaChar k' s (U / Z) → l.Prime → l • b = 0 → IsPrimitiveRoot ζ l → ζ ∈ k' → Corresponds k' (x b) →
   (∀ n ≤ Z ^ slotDegree 3 R, degreeClosure n (hGram x s) (degree4 (AddSubgroup.closure S) b) = degreeClosure n (hGram x s) (degree4 (AddSubgroup.closure S) 0)) → b = 0
@@ -89,11 +89,11 @@ def BoundedCoordinateDescent : Prop := ForAllProjectiveHeightData fun {ι _ _} _
     (∀ z ∈ k, (∀ s, ProjectivelyLinearOnSubgroup x s (AddSubgroup.closure S) → s z = z) → z ∈ k₁) → ∀ a ∈ AddSubgroup.closure S, Corresponds k₁ (g (x a))
 def QuarticDoublingAndModelBound : Prop := ForAllProjectiveHeightData fun {ι _ _} _ _ _ _ R β x ξ => ∀ (g : (ι → Q) ≃ₗ[Q] ι → Q) (k₁ : GroundField) Y (H : ℝ), (∀ b, b ∈ degreeClosure (2 * R) x Y) →
   (∀ a ∈ Y, ∀ m ∈ ({1, 2} : Set ℕ), Corresponds k₁ (g (x (m • a))) ∧ ht (g (x (m • a))) ≤ H) → HasBoundedDuplicationModel β ξ (slotDegree 2 R * (H + 1)) ∧
-    ∃ F : Matrix ι (Fin 4 → ι) Q, (∀ i, Support2 k₁ (F i)) ∧ ∀ a, Orthogonal2 (F *ᵥ degree_le_of_bounded_shear 4 (g (x a))) (g (x (2 • a)))
+    ∃ F : Matrix ι (Fin 4 → ι) Q, (∀ i, Support2 k₁ (F i)) ∧ ∀ a, NonzeroScalarProportional (F *ᵥ degree_le_of_bounded_shear 4 (g (x a))) (g (x (2 • a)))
 def GeneratingHeightLowerBound : Prop := ForAllProjectiveHeightData fun k R _ x _ => ∀ (Z : ℕ) S t U, IsHeightControlled k x S t U → finrank ℚ k + U ≤ Z → (∀ b, b ∈ valClosure x (AddSubgroup.closure S)) →
   1 ≤ Z ^ slotDegree 4 R * t
 def CoordinateHeightImprovement : Prop := ForAllProjectiveHeightData fun {ι _ _} _ _ _ _ R _ x _ => ∀ (g : (ι → Q) ≃ₗ[Q] ι → Q) (k₁ : GroundField) [NumberField k₁] (F : Matrix ι (Fin 4 → ι) Q)
-  (κ : ℕ) (ω : ℝ), R ≤ κ → (∀ i, Support2 k₁ (F i)) → (∀ a, Orthogonal2 (F *ᵥ degree_le_of_bounded_shear 4 (g (x a))) (g (x (2 • a)))) →
+  (κ : ℕ) (ω : ℝ), R ≤ κ → (∀ i, Support2 k₁ (F i)) → (∀ a, NonzeroScalarProportional (F *ᵥ degree_le_of_bounded_shear 4 (g (x a))) (g (x (2 • a)))) →
   finrank ℚ k₁ + Real.log |(NumberField.discr k₁ : ℝ)| ≤ ω →
   (∀ b, b ∈ degreeClosure (ack 7 κ) x {a | Corresponds k₁ (g (x a)) ∧ (ack 7 κ : ℕ) * canonicalHeight3 (ht ∘ x) a ≤ ω}) →
   (∀ a, canonicalHeight3 (ht ∘ x) a ≤ ω → ht (g (x a)) ≤ κ * ((ack 7 κ : ℕ) * ω)) → ∃ g' : (ι → Q) ≃ₗ[Q] ι → Q,

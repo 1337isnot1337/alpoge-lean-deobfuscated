@@ -78,7 +78,7 @@ variable {σ : ChartIndexData} {J J' : Type}
 def pairPartialDeriv (p : E (σ.r * σ.n) → E σ.N') (y : E (σ.r * σ.n)) (a : Fin σ.r × Fin σ.n) : E σ.N' := partialDeriv3 p y (finProdFinEquiv a)
 
 def isTopFormRepresentation (G' : J' → ComplexPolynomial σ.N') (P : PatchPolynomials σ ℂ) {Z : KahlerManifold (σ.r * σ.n)} (ε : Z.M → SquareMatrix σ.N') (Ω : Z.M → ℂ) : Prop :=
-  IsLocallyHolomorphic (n := σ.r * σ.n) Ω ∧ ∀ (c : ComplexChart (σ.r * σ.n) Z.M) p x β, IsHolomorphicChart c → Orthogonal2 G' ε c p x → eval (p (c x)) (P.h β) ≠ 0 →
+  IsLocallyHolomorphic (n := σ.r * σ.n) Ω ∧ ∀ (c : ComplexChart (σ.r * σ.n) Z.M) p x β, IsHolomorphicChart c → IsRegularProjectiveLiftAt G' ε c p x → eval (p (c x)) (P.h β) ≠ 0 →
     chartDensity Ω c (c x) = P.liftValue (RingHom.id ℂ) β (p (c x)) (pairPartialDeriv p (c x))
 def isPushedLineField (G' : J' → ComplexPolynomial σ.N') (P : PatchPolynomials σ ℂ) {M : Type} (ε : M → SquareMatrix σ.N') (g : SquareMatrix σ.N) (e : Fin σ.r → M → SquareMatrix σ.N) :
     Prop := ∀ x ∈ vanishingLocus2 G', ∀ β z i, eval x (P.h β) ≠ 0 → ε z = projectorMatrix x → e i z = projectorMatrix (g *ᵥ P.point2 (RingHom.id ℂ) β x i)
@@ -133,7 +133,7 @@ def DeterminantFormLaws2 : Prop := forallAdmissibleSetup fun σ _ _ _ G' P _ ε 
         partialDeriv3 (fun z => P.point2 (RingHom.id ℂ) β (p z) b.1) y (finProdFinEquiv a) (σ.S β b.1 b.2)).det
 def lineFieldExistence : Prop := forallAdmissibleSetup fun σ _ _ _ G' P Z ε => ∀ g : SquareMatrix σ.N, g.det ≠ 0 → (∃ e, isPushedLineField G' P ε g e) ∧
   ∀ e, isPushedLineField G' P ε g e → (∀ i x, ∃ c q, IsLocalAnalyticLift (e i) c q x) ∧
-    ∀ (c : ComplexChart (σ.r * σ.n) Z.M) p x β i, IsHolomorphicChart c → Orthogonal2 G' ε c p x → eval (p (c x)) (P.h β) ≠ 0 →
+    ∀ (c : ComplexChart (σ.r * σ.n) Z.M) p x β i, IsHolomorphicChart c → IsRegularProjectiveLiftAt G' ε c p x → eval (p (c x)) (P.h β) ≠ 0 →
       IsLocalAnalyticLift (e i) c (fun y => g *ᵥ P.point2 (RingHom.id ℂ) β (p y) i) x
 
 def dataExistence : Prop := ∀ (σ : ChartIndexData) (J J' : Type), ∃ D : ThetaFamilyData2 σ J', D.withinBounds J
@@ -190,7 +190,7 @@ def forallPushedFamily (q : ∀ (σ : ChartIndexData) (Z : KahlerManifold (σ.r 
       IsProjectiveEmbedding σ.d' (G' y) Z ε → IsProjectiveEmbedding σ.d (G₁ y) X ε₁ → isPushedLineField (G' y) (P y) ε (g y)⁻¹ (fun i z => ε₁ (ψ i z)) →
       (∀ i, Continuous (ψ i)) → IsDeformationClass σ.d' (G' y) (isVector_sum_elim σ.d' G' y v) ε μ → IsDeformationClass σ.d (G₁ y) (isVector_sum_elim σ.d G₁ y v) ε₁ ν →
       q σ Z X ψ μ ν fun w => ∀ z i x η β (c' : ComplexChart σ.n X.M) p₁ (s : ℂ), ε z = projectorMatrix x →
-        isOrthogonalDeformationLift (G' y) (isVector_sum_elim σ.d' G' y v) x η → eval x ((P y).h β) ≠ 0 → IsHolomorphicChart c' → Orthogonal2 (G₁ y) ε₁ c' p₁ (ψ i z) →
+        isOrthogonalDeformationLift (G' y) (isVector_sum_elim σ.d' G' y v) x η → eval x ((P y).h β) ≠ 0 → IsHolomorphicChart c' → IsRegularProjectiveLiftAt (G₁ y) ε₁ c' p₁ (ψ i z) →
         push P g β i (x, y) = s • p₁ (c' (ψ i z)) → fromChartDeriv c' (c' (ψ i z)) (w i z) =
           tangentProjection2 p₁ (fun _ => s⁻¹ • fderiv ℂ (push P g β i) (x, y) (η, v)) (c' (ψ i z))
 

@@ -19,7 +19,7 @@ open Ideal (mem_span_singleton)
 open Lie (isAutomorphismMatrix)
 open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {k : ℕ} {J J' : LocalLiftData e k} {z : J.U.S →+* e.W}
-  {z' : J'.U.S →+* e.W} {α β : SquareMatrix D.n ℚ} {E E₀ : hFLe3 e} {g g' s ε : MatrixGroup e} {𝔥 : SaturationHypotheses}
+  {z' : J'.U.S →+* e.W} {α β : SquareMatrix D.n ℚ} {E E₀ : EnvironmentMatrix e} {g g' s ε : MatrixGroup e} {𝔥 : SaturationHypotheses}
 namespace LargePrimeInputs
 open PureShimura2.hCoordBounds.ChartSaturation.BoundedHypotheses
 variable (κ : LargePrimeInputs e 𝔥)
@@ -43,7 +43,7 @@ theorem mem_roots_map_of_eval_eq_zero (b : SubmoduleModel D p β) (on : J.On2 z 
 theorem eq_zero_of_zsmul_eq_zero (b : SubmoduleModel D p β) (on : J.On2 z (translateWitt β D.y₀) E) (u : netParams e ε * E * criterion_of_coordinate_denominators β = E₀) : ExplicitAbc J z ε := by
   obtain ⟨ε', v, t⟩ := κ.mem_roots_map_of_eval_eq_zero r b on
   obtain ⟨d, -, b⟩ := b
-  have := congrArg (fun x : hFLe3 e => x * criterion_of_coordinate_denominators β⁻¹) (v.trans u.symm)
+  have := congrArg (fun x : EnvironmentMatrix e => x * criterion_of_coordinate_denominators β⁻¹) (v.trans u.symm)
   simp only [Matrix.mul_assoc, ratMatrix_mul_inv_of_isogeny b, Matrix.mul_one] at this
   exact eq_of_map_eq3 (left_cancel_of_onChart on this) ▸ t
 theorem transfer_mul_right (o : z ∈ matchingSectionSet J.I E₀ g) (o' : z' ∈ matchingSectionSet J'.I E₀ g') : SameWeightHeightLe J.U (matchingSectionSet J.I E₀ (g * s)) z → SameWeightHeightLe J'.U (matchingSectionSet J'.I E₀ (g' * s)) z' := by

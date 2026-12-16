@@ -36,7 +36,7 @@ theorem card {K L L' : Type} [Field K] [NumberField K] [Field L] [NumberField L]
   rw [Fintype.card_prod, Fintype.card_prod, Fintype.card_fin, ← Nat.card_eq_fintype_card]
   exact Nat.mul_le_mul ((card_algHom_le_finrank K L L').trans h1) (Nat.mul_le_mul hN hN)
 
-theorem discriminant_estimates_le_bound {X u Δ : ℝ} {ρ b M D m : ℕ} (x : 2 ≤ X) (hDeltaNonneg11 : 0 ≤ Δ) (hu : u ≤ X) (hρ : (ρ : ℝ) ≤ X)
+theorem prod_le_pow_add_two_mul {X u Δ : ℝ} {ρ b M D m : ℕ} (x : 2 ≤ X) (hDeltaNonneg11 : 0 ≤ Δ) (hu : u ≤ X) (hρ : (ρ : ℝ) ≤ X)
     (hb : (b : ℝ) ≤ ((1 : ℕ) + X) ^ m) (hD : (D : ℝ) ≤ X) (hM : M * Δ ≤ X) :
     u * ρ ^ 4 * b * (M * D : ℕ) * Δ * X ≤ X ^ (8 + 2 * m) := by
   have x0 : 0 ≤ X := by linarith

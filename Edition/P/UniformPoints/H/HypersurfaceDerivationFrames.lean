@@ -241,7 +241,7 @@ theorem vertexProduct {w : Fin (n + 2) → K} (top : IntermediateField.adjoin k 
   | mul x y _ _ p q => exact p.mul q
 omit l in
 theorem hermitianDomain2 (left_supplement_of_base : AnalyticFrameCoordinates) (l : n + 3 < δ) {ξ : Fin (n + 3) → K} (z : aeval ξ F = 0) (g : aeval ξ (pderiv 0 F) ≠ 0) (ind : AlgebraicIndependent k (ξ ∘ Fin.succ)) (W : IntermediateField k K)
-    (hW : W = IntermediateField.adjoin k (range fun j => ξ j / ξ 1)) : W ≠ ⊥ ∧ ∃ (u : Fin (n + 1) → W) (D : Fin (n + 1) → Derivation k W W) (f : W), hFLe3 u D ∧ f ≠ 0 ∧
+    (hW : W = IntermediateField.adjoin k (range fun j => ξ j / ξ 1)) : W ≠ ⊥ ∧ ∃ (u : Fin (n + 1) → W) (D : Fin (n + 1) → Derivation k W W) (f : W), TranscendenceBasisWithDualDerivations u D ∧ f ≠ 0 ∧
       GT.Regular2 D 1 f ∧ ∀ i, GT.Regular2 D 1 (f * u i) := by
   have x1 : ξ 1 ≠ 0 := ind.ne_zero 0
   let w : Fin (n + 3) → W := fun j => ⟨ξ j / ξ 1, hW ▸ IntermediateField.subset_adjoin _ _ ⟨j, rfl⟩⟩

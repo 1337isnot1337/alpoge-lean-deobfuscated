@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.Top.FieldGrowthTransfer
 open MvPolynomial Module Matrix PureShimura2.L PureShimura2.LinearGroup PureShimura2.LinearGroup.CoordinateAgreement
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (AlgNumbers)
 
 theorem eval_smul_homogeneous5 {κ : Type} {P : MvPolynomial κ ℂ} {k : ℕ} (a : P.IsHomogeneous k) (s : ℂ) (x : κ → ℂ) :
@@ -69,7 +69,7 @@ theorem chart2 (fib : RelativeScaledBasisBound) [Fintype κ] [Fintype κ'] (m : 
         rw [aeval_bind₁, ev]
         exact congrArg (aeval · Q) (funext fun i => by simp [outerProduct])
       exact (e p q).symm.trans (h _ fun p q y => (e p q).trans (y.2.2 k _ hBounded hQSpec))
-  have im : ∀ p q, Y p q → (∃ x ∈ X₁, Orthogonal2 (θ x) p) ∧ ∃ x' ∈ X₂, Orthogonal2 (θ' x') (q ∘ some) := fun p q ⟨hY1, y2, hYRest⟩ => by
+  have im : ∀ p q, Y p q → (∃ x ∈ X₁, NonzeroScalarProportional (θ x) p) ∧ ∃ x' ∈ X₂, NonzeroScalarProportional (θ' x') (q ∘ some) := fun p q ⟨hY1, y2, hYRest⟩ => by
     obtain ⟨a, a3⟩ := mul_ne_zero_iff.1 (right_ne_zero_of_mul_eq_one y2)
     obtain ⟨a1, a2⟩ := mul_ne_zero_iff.1 a
     refine ⟨m.image p (fun e => a1 (congrFun e c₀)) ⟨T, T.2, a2⟩ fun k P a b => ?_,

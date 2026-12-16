@@ -13,15 +13,15 @@ namespace ShimuraComponentBounds
 open Matrix PureShimura2 MixedShimura3 MixedShimura3.MixedDatum
 open PureShimuraBounds2 (ContainsSpecialLinear2 A MonotoneWithAckermannLowerBound StrongGrowth hermitianDataHeightAtMost)
 open GrowthBounds (IsCutOutByHomogeneousEquations)
-open Siegel2 (Orthogonal2 CoordinateFamily)
+open Siegel2 (NonzeroScalarProportional CoordinateFamily)
 open Siegel2.F (coordForm)
 
 section
 variable {n : ℕ} (D : ActionCompatibilityData n) (μ₀ : Vec2 n ℂ) (Γ : Subgroup (IntGL n)) {P κ : Type} (X : Set P) (Θ : P → κ → ℂ) (SpecialSet2 : Set P → Prop) (σ : Vec2 n ℂ → P)
-def hom_isSaturated (W : Set (Vec2 n ℂ)) : Set P := {p ∈ X | ∃ μ ∈ W, Orthogonal2 (Θ (σ μ)) (Θ p)}
+def hom_isSaturated (W : Set (Vec2 n ℂ)) : Set P := {p ∈ X | ∃ μ ∈ W, NonzeroScalarProportional (Θ (σ μ)) (Θ p)}
 structure SymplecticGrowth : Prop where
   mem : Set.MapsTo σ (hermitianDomain2 D μ₀) X
-  sep : ∀ μ ∈ hermitianDomain2 D μ₀, ∀ μ' ∈ hermitianDomain2 D μ₀, Orthogonal2 (Θ (σ μ)) (Θ (σ μ')) ↔ ∃ γ ∈ Γ, μ' = γ.1.map Int.cast *ᵥ μ
+  sep : ∀ μ ∈ hermitianDomain2 D μ₀, ∀ μ' ∈ hermitianDomain2 D μ₀, NonzeroScalarProportional (Θ (σ μ)) (Θ (σ μ')) ↔ ∃ γ ∈ Γ, μ' = γ.1.map Int.cast *ᵥ μ
   auxInput4 : (∀ S, MixedShimura3.IsSpecialSet D.trivialValue2 μ₀ Γ S → SpecialSet2 (hom_isSaturated X Θ σ S)) ∧
     ∀ Z ⊆ hom_isSaturated X Θ σ (hermitianDomain2 D μ₀), SpecialSet2 Z → ∃ S, MixedShimura3.IsSpecialSet D.trivialValue2 μ₀ Γ S ∧ Z = hom_isSaturated X Θ σ S
 def Lower2 (c : ℕ → ℕ) : Prop := ∀ δ V, CutOutInWeight2 D.trivialValue2 μ₀ Γ δ V → IsCutOutByHomogeneousEquations X Θ Set.univ (c δ) (hom_isSaturated X Θ σ V)

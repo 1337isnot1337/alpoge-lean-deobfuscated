@@ -317,7 +317,7 @@ proof ([published_result](../Edition/Statements/TorsionConjectureProved.lean#L51
 
 It remains to see where `twoVarietyResultProof` comes from.
 `two_variety_result_of_hypotheses` proves it from a `CombinedHypotheses`
-record `o` (twenty named fields, including `num`, `fifth_supplement_of_cm_action`
+record `o` (twenty named fields, including `num`, `torsionCountReduction`
 and `fixed_torsion_bound_of_cm_properties`
 ([record](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L17-L37))).
 Inside the proof, the scale $R$ is chosen from `o.num.2.2 g`
@@ -331,7 +331,7 @@ from the level-bound component of `o.num`
 The pair-bounds conclusion `P` is raised from `scale2 61 R d` to
 `bound g d` by `.mono` ([line 128](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L128-L128)),
 and the fifth component of the final tuple is
-`o.fifth_supplement_of_cm_action … hr hc w P.tor`, i.e. the
+`o.torsionCountReduction … hr hc w P.tor`, i.e. the
 $X^{\mathrm{card}}\le Y$ counting reduction of the next section applied to
 the `tor` field at level `scale2 61 R d`
 ([line 131](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L131-L131)).
@@ -340,9 +340,9 @@ pair, the lift, the projector, the spanning statement, `T`, and finally
 `fixed_torsion_bound_of_cm_properties … T`
 ([lines 132–135](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L132-L135)).
 The record `o` itself is assembled by named one-line proofs
-(`fifth_supplement` from `P.fifth_supplement_of_cm_action`,
+(`torsion_count_reduction` from `P.torsion_count_reduction_of_cm_action`,
 `cmFieldPropertiesProof` from `P.cm_field_properties`,
-`common_statement_consequence` from
+`fixed_torsion_bound` from
 `P.fixed_torsion_bound_of_cm_properties cmFieldPropertiesProof`, and
 finally `combined_hypotheses` and
 `twoVarietyResultProof := two_variety_result_of_hypotheses combined_hypotheses`)
@@ -417,7 +417,7 @@ $\rho_n(r(c\,s))p=\rho_n(r(s))p$
 This is the hypothesis of the matrix assertion, with the comap record
 $\Phi.L.\mathrm{comap2}\ r$.
 
-The factorial step is inside `fifth_supplement_of_cm_action`. It first
+The factorial step is inside `torsion_count_reduction_of_cm_action`. It first
 fixes $m=X!$ and obtains the common multiplier $N$ at level $m$ from the
 matrix assertion ([lines 74–75](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L74-L75)).
 It also proves a `key` lemma: every CM-fixed $P$ with $P^n=1$ is

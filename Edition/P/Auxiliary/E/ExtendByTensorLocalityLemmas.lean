@@ -140,19 +140,19 @@ theorem pair_add_reaches_product (s s' : ℝ) (t u : Compatibility A) :
   simp only [WeightedTensor.mul, WeightedTensor.up, WeightedTensor.shift, WeightedTensor.withGeometry]; congr 1; ring
 
 theorem exists_bounded_tensor_same_eval (τ : Compatibility A) (hR : 0 ≤ R) (hτ : ∀ l, ‖τ.d l‖ ≤ R) :
-    ∃ Y : WeightedTensor, Y.T ≠ 0 ∧ Y.eval3 F = τ.auxiliary_structure_of_components F ∧
+    ∃ Y : WeightedTensor, Y.T ≠ 0 ∧ Y.eval3 F = τ.basisPairingEval F ∧
     (∀ v, ‖Y.y v‖ ≤ R) ∧ τ.Reaches (extendByTensor (basis2 A) Y) := by
   have h0 : (!₂[0, 0] : EuclideanPlane) = 0 := by ext i; fin_cases i <;> simp
   by_cases hT : (contract2 0 τ (basis2 A) fun β α => ratIndicator (β = α)).T = 0
   · have hTauTZero : ∀ ω x, τ.T ω x = 0 := fun ω x => by
       simpa [pairing_identity_tensor] using congrFun hT (fun | Sum.inl l => x l | Sum.inr () => ω)
-    refine ⟨(WeightedTensor.scaleParameter Unit τ.d).up (τ.auxiliary_structure_of_components F), ?_, ?_, hτ,
+    refine ⟨(WeightedTensor.scaleParameter Unit τ.d).up (τ.basisPairingEval F), ?_, ?_, hτ,
       Loc.commutant_bound_of_pow_sub ?_ fun l => .inr ⟨.inr l, rfl⟩⟩
     · intro h; have := congrFun h fun _ => (); simp [WeightedTensor.scaleParameter, WeightedTensor.up] at this
       exact one_ne_zero this
     · rw [WeightedTensor.value_up, WeightedTensor.value_diagonal]; simp
     · exact ⟨_, const_mem_local_kernel_monoid 0, fun ω x => by simp [hTauTZero], fun _ _ _ _ h => absurd rfl h⟩
-  · refine ⟨_, hT, by simp [Compatibility.auxiliary_structure_of_components, pair_eq_shifted_diagonal, WeightedTensor.value_up], ?_, ?_⟩
+  · refine ⟨_, hT, by simp [Compatibility.basisPairingEval, pair_eq_shifted_diagonal, WeightedTensor.value_up], ?_, ?_⟩
     · rintro (l | ⟨⟩)
       · simpa [contract2, h0] using hτ l
       · show ‖(0 : EuclideanPlane)‖ ≤ R; simpa using hR

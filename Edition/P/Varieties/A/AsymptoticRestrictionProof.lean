@@ -41,7 +41,7 @@ theorem asymp_restriction_holds : CoreFoundations → HasFrameWitness := by
   · obtain ⟨ι, κ, p, -, q⟩ := hBasisProp R (algebraMap k R) x pt
     exact ⟨ι, fun r => q (by rw [← aeval_def, map_mul, hDetEval, r, zero_mul, mul_zero])⟩
   · obtain ⟨S, ι₀, κ, c, u, v⟩ := ch O l hAlgMem6 hlPos8 hLamBound9
-    have hUniformBound : UniformBounds2.hFLe3 (Sum.elim Empty.elim fun u : Unit × Fin n => y u.2) (D ∘ emptySumUnitProdFinEquiv n) := by
+    have hUniformBound : UniformBounds2.TranscendenceBasisWithDualDerivations (Sum.elim Empty.elim fun u : Unit × Fin n => y u.2) (D ∘ emptySumUnitProdFinEquiv n) := by
       have := homogeneousCoefficients_comp_equiv (emptySumUnitProdFinEquiv n) fr
       rwa [show y ∘ emptySumUnitProdFinEquiv n = Sum.elim Empty.elim fun u : Unit × Fin n => y u.2 from _root_.funext (by rintro (⟨⟨⟩⟩ | _); rfl)] at this
     have q := o.baseExport N n d 0 m k k R J Empty Unit (algebraMap k R) G Empty.elim _ Fin.elim0 (fun _ => x) (D ∘ emptySumUnitProdFinEquiv n) g hG (fun _ => pt)

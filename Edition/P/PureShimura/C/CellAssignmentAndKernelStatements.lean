@@ -50,7 +50,7 @@ def CellStabilizerFixesShift : Prop := uniformInDimension (degree19 := (PureShim
 theorem CellStabilizerFixesShift.to_combined_input : CellStabilizerFixesShift  → cellRespectsInvolutions  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance CellStabilizerFixesShift.coe : Coe (CellStabilizerFixesShift ) (cellRespectsInvolutions ) := ⟨CellStabilizerFixesShift.to_combined_input⟩
-def CellEigenstructureBounds : Prop := uniformInDimension (degree19 := (PureShimuraBounds2.WeightedTensor.affineLineGrading 8)) (Sₜ := PureShimuraBounds2.WeightedTensor.KernelTestBounds.top) fun c D => ∀ T C y y₁ h s τ κ, 0 < C → CellAssignment D T C y y₁ h → Lie.hFLe3 D.L y₁ h (s := s) τ κ →
+def CellEigenstructureBounds : Prop := uniformInDimension (degree19 := (PureShimuraBounds2.WeightedTensor.affineLineGrading 8)) (Sₜ := PureShimuraBounds2.WeightedTensor.KernelTestBounds.top) fun c D => ∀ T C y y₁ h s τ κ, 0 < C → CellAssignment D T C y y₁ h → Lie.OrthogonalTripotentDecomposition D.L y₁ h (s := s) τ κ →
   (∀ j, C * Real.log T ≤ τ j) ∧ (∀ μ : ℝ, ∃ S : Set (Vec2 D.n ℤ), (∀ v ∈ S, hPolar D y₁ (frameZeroSet v) ≤ T ^ c) ∧
     ⨆ ν ≥ μ, Module.End.eigenspace (ad D.L ℝ (∑ j, κ j)).mulVecLin ν = Submodule.span ℝ (frameZeroSet '' S)) ∧
   (∃ b : D.NilpotentConeData, EntrywiseAnalyticAt.CuspDirectionData b y₁ (∑ j, κ j) ∧ ∀ j, hPolar D y₁ (frameZeroSet (b.N j)) ≤ T ^ c) ∧ ∀ t, 0 < s → hasFamilySizeWithAdvice D (realSquareMatrix t) → t * t = 1 → hasBoundedDenominator T t →
@@ -73,13 +73,13 @@ theorem EffectiveTailFlow.to_combined_input : EffectiveTailFlow  → effectiveRe
 instance EffectiveTailFlow.coe : Coe (EffectiveTailFlow ) (effectiveRealTailBounds ) := ⟨EffectiveTailFlow.to_combined_input⟩
 def TailDecayReduction : Prop := HasPairedFlagTransfer → CellAssignmentCover → CellStabilizerFixesShift → CellEigenstructureBounds → periodicDecayBound → EffectiveTailFlow → ModularFormTailDecay
 def PoincareSeriesProperties : Prop := uniformInDimension (degree19 := (PureShimuraBounds2.WeightedTensor.affineLineGrading 8)) (Sₜ := PureShimuraBounds2.WeightedTensor.KernelTestBounds.top) fun c D => ∀ M a k h (C : ℝ), 0 < M → 3 ∣ M → D.IsHolomorphicAtIdentity h → (∀ y ∈ D.X, ‖h y‖ ≤ C * (1 + ‖y‖) ^ a) →
-  c * (a + 1) ≤ k → D.hFLe3 M k (HasLocalProductExpansion.tensorEval D (D.level2 M) k h) ∧ Control D k (HasLocalProductExpansion.tensorEval D (D.level2 M) k h) ∧ ∀ y ∈ D.X, ∀ v, D.pm D.y₀ *ᵥ v = v →
+  c * (a + 1) ≤ k → D.IsAutomorphicForm M k (HasLocalProductExpansion.tensorEval D (D.level2 M) k h) ∧ Control D k (HasLocalProductExpansion.tensorEval D (D.level2 M) k h) ∧ ∀ y ∈ D.X, ∀ v, D.pm D.y₀ *ᵥ v = v →
     HasSum (fun γ : D.level2 M => posDef_succ_smul_sub_of_form_le D v (EntrywiseAnalyticAt.certificateBoxes D γ.1 k h) y) (posDef_succ_smul_sub_of_form_le D v (HasLocalProductExpansion.tensorEval D (D.level2 M) k h) y)
 theorem PoincareSeriesProperties.to_combined_input : PoincareSeriesProperties  → poincareSeriesConverges  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance PoincareSeriesProperties.coe : Coe (PoincareSeriesProperties ) (poincareSeriesConverges ) := ⟨PoincareSeriesProperties.to_combined_input⟩
 def ModularFormDimSqBound : Prop := ∀ D₀, isIrreducibleDatum D₀ → ∀ n, PureShimuraBounds2.WeightedTensor.ExponentVector ((PureShimuraBounds2.WeightedTensor.Condition D₀).conj2 (PureShimuraBounds2.WeightedTensor.Condition n)) (PureShimuraBounds2.WeightedTensor.affineLineGrading 40) PureShimuraBounds2.WeightedTensor.Condition fun (c : ℕ) => ∀ D ι X k j (f : Fin j → Vec2 D.n ℝ → ℂ), isIrreducibleDatum D → D.n ≤ n → AdmissibleExtension D₀ D ι X X →
-  (∀ i, D.hFLe3 3 k (f i)) → LinearIndependent ℂ (fun i (y : D.X) => f i y) → j ^ 2 ≤ (X + 2) ^ c * (k + 1) ^ (2 * expTwoPiIDeriv D + 1)
+  (∀ i, D.IsAutomorphicForm 3 k (f i)) → LinearIndependent ℂ (fun i (y : D.X) => f i y) → j ^ 2 ≤ (X + 2) ^ c * (k + 1) ^ (2 * expTwoPiIDeriv D + 1)
 theorem ModularFormDimSqBound.to_combined_input : ModularFormDimSqBound  → formDimensionSquareBound  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance ModularFormDimSqBound.coe : Coe (ModularFormDimSqBound ) (formDimensionSquareBound ) := ⟨ModularFormDimSqBound.to_combined_input⟩

@@ -11,7 +11,7 @@ set_option linter.deprecated false
 noncomputable section
 namespace PureShimura2.LinearGroup.ThetaProductConstruction
 open Matrix Complex Set MvPolynomial PureShimura2.HasLocalProductExpansion
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (commutant_bound_of_pow_sub)
 open Siegel4.FiniteIndexZilberPink (closed_iff2)
 variable {D E : Datum2} {κ : Type} [Fintype κ] {M j : ℕ} {θ : Vec2 D.n ℝ → κ → ℂ}
@@ -49,7 +49,7 @@ theorem coordStepRel_spec (lv : F.CanonicalHeights2) (m0 : FrobeniusNorm) {P : G
       (hFBound y y' c.1).1 (hCombined3 y (key y y' c.2 (subset_arithmetic_saturation _ _ v)))⟩
   · obtain ⟨x, -, b⟩ := hRSpec _ (arithmeticAction_mem_of_terms lv g (sub u))
     exact ⟨x, key _ _ b ⟨γ, g, x', u, rfl⟩, b⟩
-theorem eval_eq_zero_iff_conj {Q : MvPolynomial κ ℂ} (q : Q.IsHomogeneous j) (σ : ℂ ≃+* ℂ) {x y : κ → ℂ} (h : Orthogonal2 (fun i => σ (x i)) y) :
+theorem eval_eq_zero_iff_conj {Q : MvPolynomial κ ℂ} (q : Q.IsHomogeneous j) (σ : ℂ ≃+* ℂ) {x y : κ → ℂ} (h : NonzeroScalarProportional (fun i => σ (x i)) y) :
     eval x Q = 0 ↔ eval y (MvPolynomial.map (σ : ℂ →+* ℂ) Q) = 0 := by
   obtain ⟨s, s0, rfl⟩ := h
   have := map_eval (σ : ℂ →+* ℂ) x Q
@@ -72,7 +72,7 @@ theorem hOrderAux (lv : F.CanonicalHeights2) (lo : HasLocalProductExpansion.Loca
   obtain ⟨A, -, a⟩ := C.lin M σ x₀ y₀ u m1 base_ad_cube_mul_vec c
   obtain ⟨A', a'⟩ := a' σ x₁ y₁ u' c'
   obtain ⟨p1, p2⟩ := blockProjectionMatrix lp p
-  refine ⟨fun x x' => Orthogonal2 (fun i => σ (stateAt e (fun x (I : Fin k' → _) => ∏ l, C.θ M x (I l))
+  refine ⟨fun x x' => NonzeroScalarProportional (fun i => σ (stateAt e (fun x (I : Fin k' → _) => ∏ l, C.θ M x (I l))
     (fun x (I : Fin k → _) => ∏ l, θ' x (I l)) x i)) (stateAt e (fun x (I : Fin k' → _) => ∏ l, (A *ᵥ C.θ M x) (I l))
     (fun x (I : Fin k → _) => ∏ l, (A' *ᵥ θ' x) (I l)) x'), fun z hz => ?_, fun W cl x hx n => ?_⟩
   · obtain ⟨y, y', rfl⟩ := exists_paired_decomposition e z

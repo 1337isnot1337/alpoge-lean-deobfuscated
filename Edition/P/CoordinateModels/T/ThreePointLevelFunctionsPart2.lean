@@ -27,7 +27,7 @@ omit [W.IsDense] in
 private theorem smul_threePointFamily (σ : RenamingGroup) (a b c : W.M.F) (v : OnePoint (PrimeFieldClosure p)) :
     σ • threePointFun a b c v = threePointFun (σ • a) (σ • b) (σ • c) v := by
   unfold threePointFun; split_ifs <;> rfl
-theorem shifted_triples_of_nondegenerate_pair (h : PrimeCoordinates.Orthogonal2 p η l) (L : OrderedLevels D η l) (j : ℕ)
+theorem shifted_triples_of_nondegenerate_pair (h : PrimeCoordinates.WindowParameterBounds p η l) (L : OrderedLevels D η l) (j : ℕ)
     {X Y : SampleDomain → ZMod (p ^ (j + 1))}
     (hE : Uniform2 (pair2 X Y)) :
     let x := LevelFunction.mul (lo η l).toNNReal (L.G (j + 1))

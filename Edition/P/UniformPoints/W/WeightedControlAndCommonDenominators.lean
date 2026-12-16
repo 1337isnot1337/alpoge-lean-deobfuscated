@@ -23,7 +23,7 @@ theorem low {y : ι → K} (h : ∀ a ∈ insert 1 (range y), AdaptedHeightBound
   have := (h β a O o π u).smul (g' := β⁻¹) (γ' := (ht y O)⁻¹) (by rw [mul_one, map_inv₀, c])
   rwa [mul_right_comm, mul_comm β⁻¹, mul_inv_cancel_right₀ b] at this
 
-variable [CharZero k] (control_assignment_properties_proof : ControlAssignmentProperties) (f : hFLe3 z D)
+variable [CharZero k] (control_assignment_properties_proof : ControlAssignmentProperties) (f : TranscendenceBasisWithDualDerivations z D)
 include control_assignment_properties_proof f
 
 theorem control_mul {m' : ℕ} {g' : K} (h : AdaptedHeightBound D μ m w g) (h' : AdaptedHeightBound D μ m' w' g') : AdaptedHeightBound D μ (m + m') (fun O => w O * w' O) (g * g') :=

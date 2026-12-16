@@ -714,7 +714,7 @@ theorem WellFormed.exists_reflection_mem_goodSet (hs : Condition L e) (hc : elig
     rw [h2]
     exact LinearEquiv.apply_symm_apply _ _
 
-theorem WellFormed.exists_torsion_mul_eval_ne_zero (hs : Condition L e) (hc : eligible L e 𝔰) : ∀ ν ∈ 𝔰, ν ≠ 0 →
+theorem WellFormed.le_span_mulVec_image (hs : Condition L e) (hc : eligible L e 𝔰) : ∀ ν ∈ 𝔰, ν ≠ 0 →
     𝔰 ≤ Submodule.span ℂ ((· *ᵥ ν) '' goodSet4 L e 𝔰) := by
   haveI := fixedSubalgebra.isSimple hs
   haveI := cartanSubalgebra.isCartan hs hc
@@ -776,6 +776,6 @@ end SectionP
 
 theorem wellFormed_holds : WellFormed := by
   intro n
-  exact ⟨n ^ n, fun L e 𝔰 _ hs hc => ⟨WellFormed.fin hs hc, WellFormed.exists_torsion_mul_eval_ne_zero hs hc, WellFormed.span_bounded_elements_eq_top hs hc⟩⟩
+  exact ⟨n ^ n, fun L e 𝔰 _ hs hc => ⟨WellFormed.fin hs hc, WellFormed.le_span_mulVec_image hs hc, WellFormed.span_bounded_elements_eq_top hs hc⟩⟩
 
 end PureShimura2.EffectiveLieBound

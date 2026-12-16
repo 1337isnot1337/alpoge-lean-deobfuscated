@@ -115,6 +115,6 @@ theorem perturbation_bound_of_aux_hypothesis (L : Type) [Field L] [NumberField L
     u u' hu hu' huBound5 huPrimeBound2 V₀ V₀' hVLeft hVPrime3 hq hq' x x' hx hx'
 
 theorem derived_from_shear (L : Type) [Field L] [NumberField L] [IsGalois ℚ L] (hH : BandApproximantExists L) : PerturbationDistanceBound L :=
-  perturbation_bound_of_aux_hypothesis L (shearMatrix hH)
+  perturbation_bound_of_aux_hypothesis L (profile_perturbation_bound_of_band_approximant hH)
 
 end ZeroEstimates.Field.Quantitative2

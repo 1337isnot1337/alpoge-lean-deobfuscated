@@ -13,7 +13,7 @@ noncomputable section
 namespace MixedShimura3.T
 open MvPolynomial PureShimura2 PureShimura2.LinearGroup PureShimura2.LinearGroup.isChartPlace
 open Finsupp (degree mapDomain)
-open Siegel2 (CoordinateFamily Orthogonal2)
+open Siegel2 (CoordinateFamily NonzeroScalarProportional)
 open Siegel2.F (Closed2 coordForm)
 open MixedShimura2.C (normExponent monomial_mul_pointwise monomial_mapDomain eval_monomial_eq_mul weightCharacter)
 variable {A A' κ κ' ι : Type} {X W : Set A}
@@ -23,7 +23,7 @@ theorem tensor_ne_zero4 {a : κ → ℂ} {b : ι → ℂ} (u : a ≠ 0) (v : b �
   let ⟨i, u⟩ := Function.ne_iff.1 u
   let ⟨j, v⟩ := Function.ne_iff.1 v
   Function.ne_iff.2 ⟨(i, j), mul_ne_zero u v⟩
-theorem tensor_proportional2 {a a' : κ → ℂ} {b b' : ι → ℂ} : Orthogonal2 a a' → Orthogonal2 b b' → Orthogonal2 (htPos2 a b) (htPos2 a' b') := by
+theorem tensor_proportional2 {a a' : κ → ℂ} {b b' : ι → ℂ} : NonzeroScalarProportional a a' → NonzeroScalarProportional b b' → NonzeroScalarProportional (htPos2 a b) (htPos2 a' b') := by
   rintro ⟨s, u, rfl⟩ ⟨t, v, rfl⟩
   exact ⟨s * t, mul_ne_zero u v, funext fun _ => mul_mul_mul_comm _ _ _ _⟩
 theorem tensor_ratio_mem {K : Subfield ℂ} {a : κ → ℂ} {b : ι → ℂ} (u : ∀ i j, a i / a j ∈ K) (v : ∀ i j, b i / b j ∈ K) (i j) :
@@ -127,7 +127,7 @@ theorem closed_of_product_base (x : LieAndAnalyticInputs) {D D' E : Datum2} {e :
     fun q => θ' (y' q) i' ^ (l * j * k') * θ (y q) i ^ (l * j * k), mul_ne_zero (pow_ne_zero _ v') (pow_ne_zero _ v),
     fun d w => ⟨degree_eq_of_mem_support2 (hP.pow _) w, ?_⟩, fun q w => by rw [← eval_eq_sum_coeff_mul_monomial, map_pow, z q w, zero_pow (mul_pos hKBound hKappaAux).ne'],
     by rw [← eval_eq_sum_coeff_mul_monomial, map_pow]; exact pow_ne_zero _ z0⟩
-  have f1 : E.hFLe3 M (l * (j * (k * k'))) fun u => normExponent (Θ u) (mapDomain Prod.fst d) := (hLSmul _ _).2 ⟨_, isHomogeneous_monomial 1
+  have f1 : E.IsAutomorphicForm M (l * (j * (k * k'))) fun u => normExponent (Θ u) (mapDomain Prod.fst d) := (hLSmul _ _).2 ⟨_, isHomogeneous_monomial 1
     ((degree_map_domain _ d).trans (degree_eq_of_mem_support2 (hP.pow _) w)), fun _ _ => by rw [eval_monomial_eq_mul, one_mul]⟩
   have f2 := f1
   rw [show l * (j * (k * k')) = k * (l * j * k') by ring] at f1

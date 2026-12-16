@@ -71,7 +71,7 @@ theorem combined_explicit_bounds_of_counts : CoreFoundations → BoundedRelation
           rw [map_inv₀, map_natCast, map_inv₀] at r
           exact le_antisymm ((O.valuation_le_one_iff _).2 (natCast_mem O _)) ((inv_le_one₀ (O.valuation.pos_iff.2 (Nat.cast_ne_zero.2 m0.ne'))).1 r)) i c
         fun i j => ⟨a _ (w.ge (subset_adjoin _ _ ⟨i, j, rfl⟩)), b _ (w'.ge (subset_adjoin _ _ ⟨i, j, rfl⟩))⟩)
-  refine ⟨U, discriminant_estimates_le_bound (abs_nonneg _) hAdjoint hkAddTwo a2 l1 u1, fun I g ⟨R', _, _, x, x', h, h'⟩ => ?_⟩
+  refine ⟨U, cast_le_exp_of_mul_le_exp (abs_nonneg _) hAdjoint hkAddTwo a2 l1 u1, fun I g ⟨R', _, _, x, x', h, h'⟩ => ?_⟩
   obtain ⟨e⟩ := RatioFieldDescent.nonempty_algEquiv_of_isFunctionField2 h' hz
   obtain ⟨I', m, -, y, q, w⟩ := hUSpec I _ ⟨g, _, isFunctionField_map_algEquiv e h, rfl⟩
   obtain ⟨s, s1⟩ := hMapIdeal (isFunctionField_map_algEquiv e h) rfl

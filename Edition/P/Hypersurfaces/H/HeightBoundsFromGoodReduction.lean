@@ -11,7 +11,7 @@ set_option autoImplicit false
 namespace SmoothHypersurfaces2.Vojta
 open MvPolynomial NumberField IsDedekindDomain
 
-theorem hUPowFifteen.discriminant_estimates_le_bound (hHeightScale3 : HeightScaleEstimates) (c : ℕ) {c₁ r b b' P : ℕ} {D : ℝ} (r1 : 1 ≤ r) (D1 : 1 ≤ D) (hbPos7 : 0 < b) (hbPrimePos : 0 < b') (P0 : 0 < P)
+theorem hUPowFifteen.exists_rowSchedule_mul_log_bound (hHeightScale3 : HeightScaleEstimates) (c : ℕ) {c₁ r b b' P : ℕ} {D : ℝ} (r1 : 1 ≤ r) (D1 : 1 ≤ D) (hbPos7 : 0 < b) (hbPrimePos : 0 < b') (P0 : 0 < P)
     (h : (b : ℝ) ≤ rowSchedule c₁ r D) (h' : (b' : ℝ) ≤ rowSchedule c₁ r D) : ∃ H : ℝ, 1 ≤ H ∧ rowSchedule c r ((b * b' * P : ℕ) * D) ≤ H ∧
       r * Real.log H ≤ (2 * r) ^ (c + c + (c₁ + c₁) + 4) * (1 + Real.log P + Real.log D) := by
   have hOneLeP : (1 : ℝ) ≤ P := Nat.one_le_cast.2 P0
@@ -87,7 +87,7 @@ theorem szpiro_of_form_size_bound : ArithmeticComputability2 → HeightScaleEsti
     refine LocalEquivalenceHeightBounds.move sixteenSymplecticForm _ (LocalEquivalenceHeightBounds.valuation_eq_one_of_mem_of_inv_mem _ (Units.ne_zero _) (mm _ w.1) (LocalEquivalenceHeightBounds.mem_of_unit_valuation_mul_mem _ hBranchU1 (mm _ w.2))) (fun i j => ⟨mm _ (hb v i j).1, ?_⟩) (hGSpec24 v fun m => hInterleaveRight S v m hBranchU)
     rw [mul_inv_rev, inv_inv]
     exact LocalEquivalenceHeightBounds.mem_of_unit_valuation_mul_mem _ u1 (mm _ (hb v i j).2)
-  obtain ⟨H, H1, H2, hHSpec⟩ := hUPowFifteen.discriminant_estimates_le_bound hDegreeInput3 (cm (n + d)) Module.finrank_pos D1 hbPos7 hbPrimePos P0 hHeightScale3 bl'
+  obtain ⟨H, H1, H2, hHSpec⟩ := hUPowFifteen.exists_rowSchedule_mul_log_bound hDegreeInput3 (cm (n + d)) Module.finrank_pos D1 hbPos7 hbPrimePos P0 hHeightScale3 bl'
   refine ⟨α, γ * h, fun β => ?_⟩
   have y := (sh K _).2.1 H H1 ⟨(hh β).1, fun ι => ((hh β).2 ι).trans H2⟩
   rw [LocalEquivalenceHeightBounds.subst_const_mul, (sixteenSymplecticForm n K F).2.1] at y

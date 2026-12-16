@@ -114,7 +114,7 @@ theorem theta_tangent_eq_zero_of_proportional (B : D.Base M θ 𝒯) (hy : y ∈
   exact ((((hasDerivAt_id (0 : ℂ)).mul_const _).const_add _).congr_of_eventuallyEq (Eventually.mono
     (Metric.ball_mem_nhds 0 one_pos) (c i))).deriv.trans (one_mul _) |>.symm.trans (this i)
 
-theorem admissible_of_choice {u w : κ → ℂ} (hu : u ≠ 0) (hw : w ≠ 0) (h : ∀ i j, u i * w j = u j * w i) : Siegel2.Orthogonal2 u w := by
+theorem proportional_of_cross_mul_eq {u w : κ → ℂ} (hu : u ≠ 0) (hw : w ≠ 0) (h : ∀ i j, u i * w j = u j * w i) : Siegel2.NonzeroScalarProportional u w := by
   obtain ⟨j, n⟩ := Function.ne_iff.1 hu
   have n : u j ≠ 0 := n
   have e : w = (w j / u j) • u := funext fun i => by
@@ -147,7 +147,7 @@ theorem exists_finite_valuation_conditions (cl : IsClosed D.X) (B : D.Base M θ 
     ((height_bound_of_offdiag i x hx).tendsto.comp (tendsto_nhdsWithin_iff.2 ⟨t0, hEventuallyMem⟩)).mul (((continuous_apply _).tendsto _).comp hTendsto)
   obtain ⟨c, -, hc⟩ := exceptionRateNNReal y hy
   have hyX := (h.op.2 y hy).1
-  obtain ⟨γ, g1, g2⟩ := (B.sep x hx y hyX).1 (admissible_of_choice (B.model.ne x hx) (B.model.ne y hyX) fun i j => by
+  obtain ⟨γ, g1, g2⟩ := (B.sep x hx y hyX).1 (proportional_of_cross_mul_eq (B.model.ne x hx) (B.model.ne y hyX) fun i j => by
     have := tendsto_nhds_unique_of_eventuallyEq (t1 i j) (t1 j i) (u1.mono fun p m => by
       obtain ⟨c', -, e⟩ := exceptionRateNNReal _ (s1 p m)
       simp only [e, s2 p m]; ring)
@@ -191,7 +191,7 @@ theorem intCast_mulVec_eq (c2 : F.hTwoLeC) (it : scaleFactor5.ChartAnalyticityLa
     obtain ⟨c', -, hc'⟩ := exceptionRateNNReal _ m'.2
     have x := (K.bij.1 v m.1).1
     have x' := K.bij.1 v' m'.1
-    obtain ⟨γ, g1, g2⟩ := (B.sep _ x _ x'.1).1 (admissible_of_choice (B.model.ne _ x) (B.model.ne _ x'.1) fun i j => by
+    obtain ⟨γ, g1, g2⟩ := (B.sep _ x _ x'.1).1 (proportional_of_cross_mul_eq (B.model.ne _ x) (B.model.ne _ x'.1) fun i j => by
       rw [hc, hc, hc', hc', show ψ (K.pt v) = ψ (K.pt v') from e]; ring)
     exact ⟨⟨γ, g1⟩, (congrArg K.cd g2.symm).trans x'.2, fun δ k => Subtype.ext (uniqueness_of_eq_at_point c2 h3 δ.2 g1 x
       (((pc δ v m.1).symm.trans (congrArg K.pt k)).trans g2))⟩

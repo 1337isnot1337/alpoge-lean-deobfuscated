@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3.N
 open Matrix Complex Filter Topology PureShimura2 PureShimura2.N PureShimura2.N.ComplexStructureProjections PureShimura2.LinearGroup.isChartPlace MixedDatum
-open Siegel2 (CoordinateFamily Orthogonal2 siegelProof)
+open Siegel2 (CoordinateFamily NonzeroScalarProportional siegelProof)
 open Siegel2.Count2 (expMap)
 open PureShimura2.N.HeightCounting (polynomialFunctions2 point2)
 
@@ -54,7 +54,7 @@ structure CoverData (Θ : B.P r → α → ℂ) (X : (Fin K → ℂ) → B.P r) 
   add : ∀ ζ s, A s = 0 → G (ζ + s) = B.E.e2 (Z s) * G ζ ∧ (goodPred ζ → goodPred (ζ + s))
   box : ∀ ζ ∈ 𝔉, Box c ζ ∧ (∀ k, ‖A ζ k‖ ≤ c) ∧ ‖Z ζ + (2 * I) • permutationTags (B.flipFirstBlock (X ζ))‖ ≤ c ∧ goodPred ζ
   arithmetic_action_preserves_curve : ∀ ζ : ℂ → Fin K → ℂ, AnalyticAt ℂ ζ 0 → ζ 0 ∈ 𝔉 → AnalyticAt ℂ (fun s => lexKey (X (ζ s))) 0 ∧ ∀ᶠ s in 𝓝 0,
-    X (ζ s) ∈ B.X r ∧ movesTo B.E (G (ζ s)) z₀ (B.flipFirstBlock (X (ζ s))) ∧ Orthogonal2 (F (expMap (ζ s))) (Θ (X (ζ s))) ∧
+    X (ζ s) ∈ B.X r ∧ movesTo B.E (G (ζ s)) z₀ (B.flipFirstBlock (X (ζ s))) ∧ NonzeroScalarProportional (F (expMap (ζ s))) (Θ (X (ζ s))) ∧
       (goodPred (ζ s) → X (ζ s) = X (ζ 0) → ζ s = ζ 0)
   hAnalytic2 : ∀ q ∈ closure (expMap '' 𝔉), HasPolynomialCoordinates (analyticAtSubalgebra q) F
 def IsCovered2 (Θ : B.P r → α → ℂ) (𝔊 : Set (B.P r)) : Prop := ∃ (K : ℕ) (κ : Type) (_ : Fintype κ), ∃ X Λ z₀ G Z A goodPred 𝔉 c F,

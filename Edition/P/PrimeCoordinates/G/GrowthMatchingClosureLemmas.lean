@@ -41,7 +41,7 @@ theorem nondegenerate_of_nonzero_reduction {a : LevelVector p j} (h : reduceCoef
   rw [← (hg 0 : survives g 0 = a)]
   exact nondegenerate_coord_form evenEmbedding g 0
 
-variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : Orthogonal2 p η l) {G : LevelFunction W j} (hG : Good D η l j G)
+variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : WindowBounds p η l) {G : LevelFunction W j} (hG : Good D η l j G)
 
 include h hG
 

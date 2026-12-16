@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs scale-invariant projective neighborhoods and combines derivative estimates for
-holomorphic discs with a positive lower bound on chain lengths to establish amplified
-growth.
+When every entire curve is constant, the cone and
+Gram hypotheses give a local uniform upper bound for
+the Fubini–Study derivatives of holomorphic discs.
 -/
 
 import P.Hyperbolicity.P.ProofStepInterfaceProps
@@ -336,7 +336,7 @@ private theorem smul_mem_open_locus (hConeAxiom : ConeGeometry3) {n : ℕ} (C : 
   have hce : c ^ C.e ≠ 0 := pow_ne_zero _ hc
   field_simp
 
-theorem amplified_growth : ConsequenceOfInitialAndIdempotence := by
+theorem local_derivative_bound_of_constant_entire_curves : LocalBoundFromConstantEntireCurvesStep := by
   intro hG hConeAxiom N n M e e' C S Δ a₀ b h hS0 hSmulMem12 hSeparated5 he hb ha hloc hab y hy hhy hAyNotMem
   set A : ComplexVec N → ComplexVec M := fun x i => MvPolynomial.eval x (a₀ i) with hADef
   set B : ComplexVec M → ComplexVec N := fun q l => MvPolynomial.eval q (b l) with hBDef

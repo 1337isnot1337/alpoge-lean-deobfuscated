@@ -184,8 +184,8 @@ theorem hFailure {E : σ → Derivation k M M} {ϖ s : M} (h : W ϖ = exp (-1)) 
   rw [map_inv₀, ← one_div, le_div_iff₀ ((W.pos_iff).2 s0), mul_comm]
   exact (mul_le_mul' l b).trans ((map_mul W _ _).ge.trans this)
 
-variable [CharZero k] [Algebra k K] [IsScalarTower k K M] {z : σ → K} {D : σ → Derivation k K K} {E : Option σ → Derivation k M M} (hHomog36 : hFLe3 z D)
-  (hHomogExt3 : hFLe3 (Option.elim · y (algebraMap K M ∘ z)) E)
+variable [CharZero k] [Algebra k K] [IsScalarTower k K M] {z : σ → K} {D : σ → Derivation k K K} {E : Option σ → Derivation k M M} (hHomog36 : TranscendenceBasisWithDualDerivations z D)
+  (hHomogExt3 : TranscendenceBasisWithDualDerivations (Option.elim · y (algebraMap K M ∘ z)) E)
 include hHomog36 hHomogExt3
 theorem derivation_apply_algebra_map (r : Option σ) (c : K) : E r (algebraMap K M c) = algebraMap K M (r.elim 0 fun a => D a c) := by
   have := hHomog36.sector_and_auxiliary_inputs

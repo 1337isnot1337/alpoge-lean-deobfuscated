@@ -13,7 +13,7 @@ namespace MixedShimura2.AnalyticUniformization
 open Matrix Complex Filter Topology Metric Siegel2 Siegel2.AnalyticUniformization
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
-theorem ratio_coords_invariant_of_relation {A κ : Type} {θ : A → κ → ℂ} (c₀ : κ) (𝒰 : Finset κ) {T T' : A} (h : Orthogonal2 (θ T) (θ T')) :
+theorem ratio_coords_invariant_of_relation {A κ : Type} {θ : A → κ → ℂ} (c₀ : κ) (𝒰 : Finset κ) {T T' : A} (h : NonzeroScalarProportional (θ T) (θ T')) :
     (∏ k ∈ 𝒰, θ T k ≠ 0 → ∏ k ∈ 𝒰, θ T' k ≠ 0) ∧ ratioCoords2 θ c₀ 𝒰 T' = ratioCoords2 θ c₀ 𝒰 T := by
   obtain ⟨s, hs, h⟩ := h
   have h1 : ∏ k ∈ 𝒰, θ T' k = s ^ 𝒰.card * ∏ k ∈ 𝒰, θ T k := by

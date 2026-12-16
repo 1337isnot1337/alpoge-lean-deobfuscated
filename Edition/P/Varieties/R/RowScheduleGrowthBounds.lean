@@ -10,7 +10,7 @@ set_option autoImplicit false
 namespace ProjectiveVarieties2.E
 open NumberField Module SmoothHypersurfaces2 SmoothHypersurfaces2.Vojta MinkowskiSmallElements
 
-theorem RowSchedule.discriminant_estimates_le_bound {r : ℕ} {d : ℝ} (r1 : 1 ≤ r) (d1 : 1 ≤ d) : (4 * d) ^ r ≤ rowSchedule 2 r d ∧ 4 * d ≤ rowSchedule 2 r d ∧ r * (4 * 2 ^ r * d) ^ r ≤ rowSchedule 2 r d := by
+theorem RowSchedule.le_rowSchedule_two {r : ℕ} {d : ℝ} (r1 : 1 ≤ r) (d1 : 1 ≤ d) : (4 * d) ^ r ≤ rowSchedule 2 r d ∧ 4 * d ≤ rowSchedule 2 r d ∧ r * (4 * 2 ^ r * d) ^ r ≤ rowSchedule 2 r d := by
   have hTwoLe : 2 ≤ 2 * d := by linarith
   have x1 := one_le_two.trans hTwoLe
   have a : 4 * d ≤ (2 * d) ^ 2 := by nlinarith
@@ -28,7 +28,7 @@ theorem RowSchedule.discriminant_estimates_le_bound {r : ℕ} {d : ℝ} (r1 : 1 
 
 theorem rowSchedule_bound_holds : DirectionsIncluded → ArithmeticToolkit → SmallIdealGenerators := by
   refine fun _ _ => ⟨2, fun K _ _ D hD => ?_⟩
-  obtain ⟨h1, h2, h3⟩ := RowSchedule.discriminant_estimates_le_bound (finrank_pos (R := ℚ) (M := K)) (one_le_abs_discr3 K)
+  obtain ⟨h1, h2, h3⟩ := RowSchedule.le_rowSchedule_two (finrank_pos (R := ℚ) (M := K)) (one_le_abs_discr3 K)
   refine ⟨fun I hI => ?_, fun y => ?_⟩
   · obtain ⟨x, t, a, b, e, f, g⟩ := small K I hD hI
     exact ⟨x, t, a, b, e.trans h1, ⟨x.isIntegral_coe, fun ι => (f ι).trans ((mul_comm _ _).trans_le (mul_le_mul_of_nonneg_left h2 (Nat.cast_nonneg D)))⟩, g⟩

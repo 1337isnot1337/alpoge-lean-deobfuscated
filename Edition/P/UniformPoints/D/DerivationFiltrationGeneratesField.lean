@@ -17,7 +17,7 @@ variable {k K : Type} [Field k] [CharZero k] [Field K] [Algebra k K] {n w m : �
 
 theorem ratios_generate_mono {U V : Set K} (h : U ⊆ V) (a : RatiosGenerate k U) : RatiosGenerate k V := BoundedRepresentationTransfer.adjoin_ratios_eq_top_of_scaled one_ne_zero (fun g q => (one_mul g).symm ▸ h q) a
 
-theorem mid (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (uniform_bound_of_analytic_frame_estimates : UniformPoints2.C.WeightedSectionTransfer) (all : UniformPoints2.C.DoubleExponentialBasisBound) (large_degree_section_generation : UniformPoints2.C.LargeDegreeSectionGeneration) [Algebra Qbar k] (hCoeffs4 : hFLe3 z D) (interp : FinitenessOverClosure k K) (p : ∀ O, 0 < μ O)
+theorem mid (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (uniform_bound_of_analytic_frame_estimates : UniformPoints2.C.WeightedSectionTransfer) (all : UniformPoints2.C.DoubleExponentialBasisBound) (large_degree_section_generation : UniformPoints2.C.LargeDegreeSectionGeneration) [Algebra Qbar k] (hCoeffs4 : TranscendenceBasisWithDualDerivations z D) (interp : FinitenessOverClosure k K) (p : ∀ O, 0 < μ O)
     (lw : Lw D μ w) (hm : 2 ^ 2 ^ (n + 12) ≤ m) : RatiosGenerate k (weightedSections D μ m : Set K) := by
   obtain ⟨w0, y, g, ty, hStepAux5, h⟩ := lw
   obtain ⟨k₁, K₁, A, fr, f₁, f₂, hFieldSpec⟩ := transportModel Qbar hCoeffs4.fg interp (((finite_range z).union (finite_range y)).insert g)
@@ -39,11 +39,11 @@ theorem mid (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) 
     rintro _ (rfl | ⟨i, rfl⟩)
     · exact hbNone ▸ mem kl none
     · exact hbSome i ▸ mem kl (some i)⟩
-  refine ratios_generate_mono (Submodule.span_le.2 ?_) (BoundedRepresentationTransfer.up K₁.val fr.1 (large_degree_section_generation k₁ K₁ f₂ (Fin n) z₁ D₁ hDOne4 _ l f₁ p₁ hlSpec3 m (by rw [Fintype.card_fin]; exact discriminant_estimates_le_bound n _ m l rfl hlSpec hm)))
+  refine ratios_generate_mono (Submodule.span_le.2 ?_) (BoundedRepresentationTransfer.up K₁.val fr.1 (large_degree_section_generation k₁ K₁ f₂ (Fin n) z₁ D₁ hDOne4 _ l f₁ p₁ hlSpec3 m (by rw [Fintype.card_fin]; exact mul_sq_le_of_two_pow_two_pow_le n _ m l rfl hlSpec hm)))
   rintro _ ⟨a, q, rfl⟩
   exact up m a q
 
-theorem top (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (toTensor2 : UniformBounds2.BaseChangeProperties2) (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (uniform_bound_of_analytic_frame_estimates : UniformPoints2.C.WeightedSectionTransfer) (all : UniformPoints2.C.DoubleExponentialBasisBound) (large_degree_section_generation : UniformPoints2.C.LargeDegreeSectionGeneration) (hCoeffs4 : hFLe3 z D) (interp : FinitenessOverClosure k K) (p : ∀ O, 0 < μ O)
+theorem top (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (toTensor2 : UniformBounds2.BaseChangeProperties2) (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (uniform_bound_of_analytic_frame_estimates : UniformPoints2.C.WeightedSectionTransfer) (all : UniformPoints2.C.DoubleExponentialBasisBound) (large_degree_section_generation : UniformPoints2.C.LargeDegreeSectionGeneration) (hCoeffs4 : TranscendenceBasisWithDualDerivations z D) (interp : FinitenessOverClosure k K) (p : ∀ O, 0 < μ O)
     (bounds_pull : GenericMultiplicityOne k μ) (lw : Lw D μ w) (hm : 2 ^ 2 ^ (n + 12) ≤ m) : RatiosGenerate k (weightedSections D μ m : Set K) := by
   obtain ⟨w0, y, G, ty, hDegBound51, hG⟩ := lw
   obtain ⟨F, _, _, ⟨_⟩⟩ : ∃ (F : Type) (_ : Field F) (_ : Algebra k F), Nonempty (Algebra Qbar F) := by
@@ -66,17 +66,17 @@ theorem top (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) 
   exact BoundedRepresentationTransfer.dropUnit j (toTensor2.1 k F L K j hCoeffs4.fg interp fr).2.1 t
 
 attribute [local irreducible] weightedSections
-theorem mem_hom_iff_intertwines (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (hCoeffs4 : hFLe3 z D) {g : K} : g ∈ weightedSections D μ m ↔ AdaptedHeightBound D μ m (fun _ => 1) g := ((weighted_section_properties k K hCoeffs4.fg (Fin n) z D hCoeffs4).1 μ m).1 g
+theorem mem_hom_iff_intertwines (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (hCoeffs4 : TranscendenceBasisWithDualDerivations z D) {g : K} : g ∈ weightedSections D μ m ↔ AdaptedHeightBound D μ m (fun _ => 1) g := ((weighted_section_properties k K hCoeffs4.fg (Fin n) z D hCoeffs4).1 μ m).1 g
 
-theorem embed2 (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (hCoeffs4 : hFLe3 z D) : UniformPoints2.CertificateWiring.controlledRatioField D μ m = adjoin k {a | ∃ g ∈ weightedSections D μ m, ∃ g' ∈ weightedSections D μ m, a = g / g'} := by
+theorem embed2 (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (hCoeffs4 : TranscendenceBasisWithDualDerivations z D) : UniformPoints2.CertificateWiring.controlledRatioField D μ m = adjoin k {a | ∃ g ∈ weightedSections D μ m, ∃ g' ∈ weightedSections D μ m, a = g / g'} := by
   simp only [UniformPoints2.CertificateWiring.controlledRatioField, filteredWindow, mem_hom_iff_intertwines weighted_section_properties hCoeffs4, exists_and_left]
 
-theorem control_zero_mul (control_assignment_properties_proof : UniformBounds2.ControlAssignmentProperties) (hCoeffs4 : hFLe3 z D) {a b : K} (p : AdaptedHeightBound D μ 0 (fun _ => 1) a) (q : AdaptedHeightBound D μ 0 (fun _ => 1) b) : AdaptedHeightBound D μ 0 (fun _ => 1) (a * b) := by
+theorem control_zero_mul (control_assignment_properties_proof : UniformBounds2.ControlAssignmentProperties) (hCoeffs4 : TranscendenceBasisWithDualDerivations z D) {a b : K} (p : AdaptedHeightBound D μ 0 (fun _ => 1) a) (q : AdaptedHeightBound D μ 0 (fun _ => 1) b) : AdaptedHeightBound D μ 0 (fun _ => 1) (a * b) := by
   have := ((control_assignment_properties_proof k K hCoeffs4.fg (Fin n) z D hCoeffs4 μ 0 fun _ => 1).2.2 a p).1 0 (fun _ => 1) b q
   rw [add_zero] at this
   exact fun O o π u => (this O o π u).mono (mul_one 1).le
 
-theorem reduce2 (level2 : UniformBounds2.uniformGeneralTypeBound) (control_assignment_properties_proof : UniformBounds2.ControlAssignmentProperties) (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (hCoeffs4 : hFLe3 z D) {T : Finset K} (hT : ∀ O, (∀ t ∈ T, t ∈ O) → μ O = 1) (lw : Lw D μ w) :
+theorem reduce2 (level2 : UniformBounds2.uniformGeneralTypeBound) (control_assignment_properties_proof : UniformBounds2.ControlAssignmentProperties) (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (hCoeffs4 : TranscendenceBasisWithDualDerivations z D) {T : Finset K} (hT : ∀ O, (∀ t ∈ T, t ∈ O) → μ O = 1) (lw : Lw D μ w) :
     ∃ ν v, (∀ O, 0 < ν O) ∧ GenericMultiplicityOne k ν ∧ Lw D ν v ∧ ∀ m, weightedSections D ν m ≤ weightedSections D μ m := by
   obtain ⟨hlPos8, y, g, ty, hStepAux5, h⟩ := lw
   obtain ⟨v, w0, G, hDegBound51, hG⟩ := perm_apply_eq_of_fixes_torsion control_assignment_properties_proof level2 hCoeffs4 hT hlPos8 ty hStepAux5 fun a q => (mem_hom_iff_intertwines weighted_section_properties hCoeffs4).1 (h a q)
@@ -91,7 +91,7 @@ theorem reduce2 (level2 : UniformBounds2.uniformGeneralTypeBound) (control_assig
     fun m a q => (mem_hom_iff_intertwines weighted_section_properties hCoeffs4).2 (((control_assignment_properties_proof k K hCoeffs4.fg (Fin n) z D hCoeffs4 ν m fun _ => 1).2.2 a ((mem_hom_iff_intertwines weighted_section_properties hCoeffs4).1 q)).2.1 (fun _ => 1) μ
       fun O => ⟨le_rfl, (hNuPos O).2.imp_right fun c => ⟨(hNuPos O).1, c.le⟩⟩)⟩
 
-theorem low (control_assignment_properties_proof : UniformBounds2.ControlAssignmentProperties) (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (hCoeffs4 : hFLe3 z D) (interp : FinitenessOverClosure k K) (bounds_pull : GenericMultiplicityOne k μ) (al : Algebra.IsAlgebraic (UniformPoints2.CertificateWiring.controlledRatioField D μ w) K) :
+theorem low (control_assignment_properties_proof : UniformBounds2.ControlAssignmentProperties) (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (hCoeffs4 : TranscendenceBasisWithDualDerivations z D) (interp : FinitenessOverClosure k K) (bounds_pull : GenericMultiplicityOne k μ) (al : Algebra.IsAlgebraic (UniformPoints2.CertificateWiring.controlledRatioField D μ w) K) :
     Lw D μ w ∨ ∀ E : IntermediateField k K, E = ⊤ := by
   rw [embed2 weighted_section_properties hCoeffs4] at al
   obtain ⟨-, a, -, c⟩ := (weighted_section_properties k K hCoeffs4.fg (Fin n) z D hCoeffs4).1 μ w
@@ -99,7 +99,7 @@ theorem low (control_assignment_properties_proof : UniformBounds2.ControlAssignm
   · exact .inr (triv interp al (.inr ⟨a bounds_pull, fun a p b q => (mem_hom_iff_intertwines weighted_section_properties hCoeffs4).2 (control_zero_mul control_assignment_properties_proof hCoeffs4 ((mem_hom_iff_intertwines weighted_section_properties hCoeffs4).1 p) ((mem_hom_iff_intertwines weighted_section_properties hCoeffs4).1 q))⟩))
   · exact (Classical.em (weightedSections D μ w = ⊥)).elim (fun n0 => .inr (triv interp al (.inl n0))) fun n0 => .inl (c hlPos8 n0 al)
 
-theorem filtered_adjoin_eq_top (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (level2 : UniformBounds2.uniformGeneralTypeBound) (toTensor2 : UniformBounds2.BaseChangeProperties2) (control_assignment_properties_proof : UniformBounds2.ControlAssignmentProperties) (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (uniform_bound_of_analytic_frame_estimates : UniformPoints2.C.WeightedSectionTransfer) (all : UniformPoints2.C.DoubleExponentialBasisBound) (large_degree_section_generation : UniformPoints2.C.LargeDegreeSectionGeneration) (hCoeffs4 : hFLe3 z D) (interp : FinitenessOverClosure k K)
+theorem filtered_adjoin_eq_top (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (level2 : UniformBounds2.uniformGeneralTypeBound) (toTensor2 : UniformBounds2.BaseChangeProperties2) (control_assignment_properties_proof : UniformBounds2.ControlAssignmentProperties) (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (uniform_bound_of_analytic_frame_estimates : UniformPoints2.C.WeightedSectionTransfer) (all : UniformPoints2.C.DoubleExponentialBasisBound) (large_degree_section_generation : UniformPoints2.C.LargeDegreeSectionGeneration) (hCoeffs4 : TranscendenceBasisWithDualDerivations z D) (interp : FinitenessOverClosure k K)
     {T : Finset K} (hT : ∀ O, (∀ t ∈ T, t ∈ O) → μ O = 1) (al : Algebra.IsAlgebraic (UniformPoints2.CertificateWiring.controlledRatioField D μ w) K) (hm : 2 ^ 2 ^ (n + 12) ≤ m) : UniformPoints2.CertificateWiring.controlledRatioField D μ m = ⊤ := by
   rcases low control_assignment_properties_proof weighted_section_properties hCoeffs4 interp ⟨T, fun O _ => hT O⟩ al with lw | t
   · obtain ⟨ν, v, a, b, c, d⟩ := reduce2 level2 control_assignment_properties_proof weighted_section_properties hCoeffs4 hT lw
@@ -109,7 +109,7 @@ theorem filtered_adjoin_eq_top (left_supplement_of_base : UniformBounds2.Analyti
   · exact t _
 
 omit [CharZero k] in
-theorem homogeneous_of_dual_basis (fg : (⊤ : IntermediateField k K).FG) (hTransBasis17 : IsTranscendenceBasis k z) (du : (Matrix.of fun i j => D i (z j)) = 1) : hFLe3 z D :=
+theorem homogeneous_of_dual_basis (fg : (⊤ : IntermediateField k K).FG) (hTransBasis17 : IsTranscendenceBasis k z) (du : (Matrix.of fun i j => D i (z j)) = 1) : TranscendenceBasisWithDualDerivations z D :=
   ⟨fg, hTransBasis17, fun a b => by rw [← Matrix.one_apply, ← du, Matrix.of_apply]⟩
 
 theorem htPos2 (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (level2 : UniformBounds2.uniformGeneralTypeBound) (toTensor2 : UniformBounds2.BaseChangeProperties2) (control_assignment_properties_proof : UniformBounds2.ControlAssignmentProperties) (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (uniform_bound_of_analytic_frame_estimates : UniformPoints2.C.WeightedSectionTransfer) (all : UniformPoints2.C.DoubleExponentialBasisBound) (large_degree_section_generation : UniformPoints2.C.LargeDegreeSectionGeneration) : UniformPoints2.C.pointBoundsFromUniform := by

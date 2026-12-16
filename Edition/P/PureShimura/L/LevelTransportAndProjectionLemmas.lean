@@ -49,7 +49,7 @@ theorem lattice_data_of_lower_mul (x : CentralizerExtensionData ι) {Y : ℕ} (b
     refine Submodule.span_le.2 ?_ (s _)
     rintro _ ⟨z, v, q, rfl⟩
     exact Submodule.subset_span ⟨z, v, q, c _ (integral_endo_cast_mem q) _⟩
-theorem discriminant_estimates_le_bound {l : ℕ} (h : 1 < l) (K Q c : ℕ) : ∃ m, 0 < m ∧ K * (Q * m) ^ c < l ^ m := by
+theorem exists_pos_mul_pow_lt_pow {l : ℕ} (h : 1 < l) (K Q c : ℕ) : ∃ m, 0 < m ∧ K * (Q * m) ^ c < l ^ m := by
   have := (tendsto_pow_const_div_const_pow_of_one_lt c (Nat.one_lt_cast (α := ℝ).2 h)).const_mul (K * Q ^ c : ℝ)
   obtain ⟨m, a, b⟩ := ((eventually_gt_atTop 0).and (this.eventually_lt_const (u := 1) (by simp))).exists
   rw [← mul_div_assoc, div_lt_one (by positivity), mul_assoc, ← mul_pow] at b

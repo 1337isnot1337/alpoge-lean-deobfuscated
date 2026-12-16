@@ -19,14 +19,14 @@ private theorem theta_term_shift_eq {Ω : Matrix (Fin g) (Fin g) ℂ} (h : CellA
 
 private theorem thetaJetEntry_constant_eq {Ω : Matrix (Fin g) (Fin g) ℂ} (h : CellAssignment Ω) (a : V (Fin g)) (b : LayeredIndex (Fin g) N) :
     thetaJetEntry N (Ω, remaining_condition Ω a) (.inr b) (.inl (.inl true)) =
-      ex (-(hcLe2 a.1 ⬝ᵥ remaining_condition Ω a)) * thetaCharacteristicPhase b * eventual_base_mem N Ω a b none := by
-  simp only [right_jet_eq_weighted_theta_sum (P := (Ω, remaining_condition Ω a)) h, Pi.smul_apply, smul_eq_mul, weightedThetaSeries4, thetaJetWeight, theta_term_shift_eq h, eventual_base_mem,
+      ex (-(hcLe2 a.1 ⬝ᵥ remaining_condition Ω a)) * thetaCharacteristicPhase b * jetMatrix N Ω a b none := by
+  simp only [right_jet_eq_weighted_theta_sum (P := (Ω, remaining_condition Ω a)) h, Pi.smul_apply, smul_eq_mul, weightedThetaSeries4, thetaJetWeight, theta_term_shift_eq h, jetMatrix,
     of_apply, jet_eq_truncatedFamily_split, Option.elim_none, ite_true, one_mul, tsum_mul_left]
   ring
 
 private theorem thetaJetEntry_partial_eq {Ω : Matrix (Fin g) (Fin g) ℂ} (h : CellAssignment Ω) (a : V (Fin g)) (b : LayeredIndex (Fin g) N)
     (j : Fin g) : thetaJetEntry N (Ω, remaining_condition Ω a) (.inr b) (.inl (.inr j)) =
-      ex (-(hcLe2 a.1 ⬝ᵥ remaining_condition Ω a)) * thetaCharacteristicPhase b * (eventual_base_mem N Ω a b (some j) - a.1 j * eventual_base_mem N Ω a b none) := by
+      ex (-(hcLe2 a.1 ⬝ᵥ remaining_condition Ω a)) * thetaCharacteristicPhase b * (jetMatrix N Ω a b (some j) - a.1 j * jetMatrix N Ω a b none) := by
   have e : ∑' l, characteristicShift (point2 b) l j * term Ω (a + point2 b) l =
       jets Ω (a + point2 b) (some j) - a.1 j * jets Ω (a + point2 b) none := by
     rw [jet_eq_truncatedFamily_split, jet_eq_truncatedFamily_split, ← tsum_mul_left, ← (summable_jet_term h.2 _ _).of_norm.tsum_sub
@@ -34,7 +34,7 @@ private theorem thetaJetEntry_partial_eq {Ω : Matrix (Fin g) (Fin g) ℂ} (h : 
     refine tsum_congr fun l => ?_
     simp only [characteristicShift, Option.elim, Prod.fst_add, Pi.add_apply, ofReal_add]
     ring
-  simp only [right_jet_eq_weighted_theta_sum (P := (Ω, remaining_condition Ω a)) h, Pi.smul_apply, smul_eq_mul, weightedThetaSeries4, thetaJetWeight, theta_term_shift_eq h, eventual_base_mem,
+  simp only [right_jet_eq_weighted_theta_sum (P := (Ω, remaining_condition Ω a)) h, Pi.smul_apply, smul_eq_mul, weightedThetaSeries4, thetaJetWeight, theta_term_shift_eq h, jetMatrix,
     of_apply, ite_true, mul_left_comm (characteristicShift _ _ _), tsum_mul_left, e]
   ring
 

@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LinearGroup.CoordinateAgreement
 open Matrix Module PureShimura2.L PureShimura2.Datum2
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 
 theorem add_le_pow_of_le_pows {p x y : ℝ} (hp : 2 ≤ p) {a b : ℕ} (hx : x ≤ p ^ a) (hy : y ≤ p ^ b) :
     x + y ≤ p ^ (a + b + 1) := by

@@ -159,11 +159,11 @@ theorem weighted_frame_form_of_theta_transport (symmInput : PolynomialGrowthBoun
   exact mul_le_mul (le_abs_self C) (pow_le_pow_left₀ (by positivity) (by nlinarith [norm_nonneg μ]) N) (by positivity) (abs_nonneg C)
 end
 
-theorem finiteness_statement_holds (a : OptimalSubvarietyInputs) (fiberPoint : ScalarExtendedLieEmbedding) (periodPoints2 : DomainPointsHaveHermitianLifts) (transfer_of_domain_lifts : AutomorphismOrbitCompatibility) (left_supplement_of_base : AnalyticFrameCoordinates) (symmInput : PolynomialGrowthBound2) (aut : domainAutomorphismProperties) : hTwoLeC := by
+theorem finiteness_statement_holds (a : OptimalSubvarietyInputs) (fiberPoint : ScalarExtendedLieEmbedding) (periodPoints2 : DomainPointsHaveHermitianLifts) (transfer_of_domain_lifts : AutomorphismOrbitCompatibility) (periodBasisMatrix : AnalyticFrameCoordinates) (symmInput : PolynomialGrowthBound2) (aut : domainAutomorphismProperties) : hTwoLeC := by
   intro n g r 𝔲 D ρ T₀ μ₀ pb h₀ M c 𝒯 Γ G _ 𝒟 f hf
   classical
   obtain ⟨p0, pt⟩ := periodPoints2 n g r 𝔲 D ρ T₀ μ₀ pb h₀
-  obtain ⟨-, B, t, -, hyPolar, ht⟩ := left_supplement_of_base n g r 𝔲 D ρ T₀ μ₀ pb h₀
+  obtain ⟨-, B, t, -, hyPolar, ht⟩ := periodBasisMatrix n g r 𝔲 D ρ T₀ μ₀ pb h₀
   obtain ⟨k, m, d, w⟩ := scheme_bound_of_auxiliary_inputs a G 𝒟 hf
   obtain ⟨u, hUSpec, q, rfl⟩ := MixedShimura2.ProjectiveTransfer.exists_finsupp_decomposition w
   have inj : Set.InjOn (negativeTraceCharacter ρ) u.support := fun x b y b' => coordinates_injective_on_symm fiberPoint pb (q x b).1 (q y b').1

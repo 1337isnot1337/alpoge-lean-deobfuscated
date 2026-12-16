@@ -15,7 +15,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3.RelationInput
 open Filter MvPolynomial Height PureShimura2 PureShimura2.Z.logT PureShimura2.Z.SizeAtMost2
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (embed2)
 open MixedShimura2.Special2 (ComplexSubfield mem_roots_map_of_eval_eq_zero ht isInertConjugate GlobalSections2 ratios_eq_of_proportional proportional_of_coordinate_ratios_eq ratios_eq_of_galois_translate ht_nonneg)
 open MixedShimura2.Special2.ResidueBox (boundedNormalizedHeight normHeight_nonneg normHeight_eq_of_cast_eq normHeight_le_tupleHeight)

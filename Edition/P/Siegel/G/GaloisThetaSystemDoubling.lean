@@ -17,11 +17,11 @@ def level2 (N : ℕ) (c : ι → Fin N) : ι → ℂ := (N : ℂ)⁻¹ • matri
 def levelThetaValue (Ω : Matrix ι ι ℤ) (Θ : (ι → ℂ) → ℂ) (N : ℕ) (y : ι → ℂ) (c : ι → Fin N) : ℂ := L Ω (level2 N c) Θ y
 structure ProjectiveThetaEmbedding (Ω : Matrix ι ι ℤ) (Θ : (ι → ℂ) → ℂ) : Prop where
   nz : ∀ y, IsRealValued y → levelThetaValue Ω Θ 2 y ≠ 0
-  inj : ∀ N, 0 < N → ∀ y y', IsRealValued y → IsRealValued y' → Orthogonal2 (levelThetaValue Ω Θ (2 * N) y) (levelThetaValue Ω Θ (2 * N) y') →
+  inj : ∀ N, 0 < N → ∀ y y', IsRealValued y → IsRealValued y' → NonzeroScalarProportional (levelThetaValue Ω Θ (2 * N) y) (levelThetaValue Ω Θ (2 * N) y') →
     ∃ v ∈ integerLattice4 ι, y' = y + (2 * N : ℂ) • v
   hNonvanishing14 : ∀ N, 0 < N → ∀ x : (ι → Fin (2 * N)) → ℂ, x ≠ 0 → (∀ k (P : MvPolynomial (ι → Fin (2 * N)) ℂ), P.IsHomogeneous k →
     (∀ y, IsRealValued y → MvPolynomial.eval (levelThetaValue Ω Θ (2 * N) y) P = 0) → MvPolynomial.eval x P = 0) →
-    ∃ y, IsRealValued y ∧ Orthogonal2 (levelThetaValue Ω Θ (2 * N) y) x
+    ∃ y, IsRealValued y ∧ NonzeroScalarProportional (levelThetaValue Ω Θ (2 * N) y) x
 omit [Fintype ι] [DecidableEq ι] in
 theorem smul_levelPoint_mem_lattice {N : ℕ} (hN : 0 < N) (c : ι → Fin N) : (N : ℂ) • level2 N c ∈ integerLattice4 ι := by
   rw [level2, smul_inv_smul₀ (by exact_mod_cast hN.ne')]; exact cast_mem_lattice _
@@ -197,7 +197,7 @@ theorem exists_sum_diff_bounded_entries : ∃ N₀ : ℕ, 0 < N₀ ∧ ∀ (N : 
   have both_finiteness_of_orthogonality := (t2.const (correspondence_prod (v.pm hM) (v.pm hM)) (F.exists_lattice_point_ne_zero N hZeroVector hZeroVector)).2
   obtain ⟨c, d, zilber_pink_of_orthogonal_to_both, all_statements_of_orthogonal_to_both, hShift22⟩ := correspondence_split t1 (F.exists_nonvanishing N (hp.add hq)) (F.exists_nonvanishing N (hp.sub2 hq))
   exact ⟨c, d, zilber_pink_of_orthogonal_to_both, all_statements_of_orthogonal_to_both, by rw [hShift22, ← both_finiteness_of_orthogonality, hEstimate13]⟩
-theorem admissible_of_choice {p q p' q' : ι → ℂ} {a b : ℂ} (hp : IsRealValued p) (hq : IsRealValued q) (hp' : IsRealValued p') (hq' : IsRealValued q')
+theorem exists_galoisTransport_add_sub {p q p' q' : ι → ℂ} {a b : ℂ} (hp : IsRealValued p) (hq : IsRealValued q) (hp' : IsRealValued p') (hq' : IsRealValued q')
     (h1 : GaloisTransportAt Ω σ Θ thetaTwo2 u (2 * N) p p' a) (h2 : GaloisTransportAt Ω σ Θ thetaTwo2 u (2 * N) q q' b) : ∃ c d,
       GaloisTransportAt Ω σ Θ thetaTwo2 u (2 * N) (p + q) (p' + q') c ∧ GaloisTransportAt Ω σ Θ thetaTwo2 u (2 * N) (p - q) (p' - q') d ∧
         c * d * κ ^ 2 = a ^ 2 * b ^ 2 := by
@@ -224,9 +224,9 @@ def group_compatibility_of_lifts : AddSubgroup ((ι → ℂ) × (ι → ℂ)) wh
   carrier := {p | IsRealValued p.1 ∧ IsRealValued p.2 ∧ ∃ c, GaloisTransportAt Ω σ Θ thetaTwo2 u (2 * N) p.1 p.2 c}
   zero_mem' := ⟨fun _ => rfl, fun _ => rfl, κ, S.v.pm (by omega)⟩
   add_mem' := fun ⟨a, b, _, h⟩ ⟨a', b', _, h'⟩ =>
-    let ⟨c, _, h, _⟩ := S.admissible_of_choice hN a a' b b' h h'; ⟨a.add a', b.add b', c, h⟩
+    let ⟨c, _, h, _⟩ := S.exists_galoisTransport_add_sub hN a a' b b' h h'; ⟨a.add a', b.add b', c, h⟩
   neg_mem' := fun ⟨a, b, _, h⟩ => by
-    obtain ⟨_, c, -, h, -⟩ := S.admissible_of_choice hN (fun _ => rfl) a (fun _ => rfl) b (S.v.pm (by omega)) h
+    obtain ⟨_, c, -, h, -⟩ := S.exists_galoisTransport_add_sub hN (fun _ => rfl) a (fun _ => rfl) b (S.v.pm (by omega)) h
     exact ⟨fun i => by simpa using a i, fun i => by simpa using b i, c, by simpa using h⟩
 theorem inv_smul_mem_of_dvd {n K : ℕ} (hK : 0 < K) (hd : N * n ∣ K) {y y' : ι → ℂ} (h : (y, y') ∈ S.group_compatibility_of_lifts hK) :
     ((n : ℂ)⁻¹ • y, (n : ℂ)⁻¹ • y') ∈ S.group_compatibility_of_lifts hN := by

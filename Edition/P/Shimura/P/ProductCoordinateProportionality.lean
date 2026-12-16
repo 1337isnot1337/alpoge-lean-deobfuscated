@@ -11,19 +11,19 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3.LevelStructure4
 open PureShimura2 MixedDatum Filter Topology MvPolynomial Matrix Metric
-open Siegel2 (CoordinateFamily Orthogonal2)
+open Siegel2 (CoordinateFamily NonzeroScalarProportional)
 open Siegel2.F (coordForm formsOver ImportedModel compare_of_coordinate_dependence embed2)
 open MixedShimura2 (co siegelBlockMatrices ThetaFamilyStructure)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r M : ℕ} {B : MixedDatum g} {κ : Type} [Fintype κ] {θ : Vec2 B.D.n ℝ → κ → ℂ} {𝒯 : Finset (Finset κ)}
   {cellFamily2 : Finset (Finset (Siegel2.LayeredIndex g M))} {l : B.L r} {x z : B.P r}
-theorem projectively_equivalent_trans {ι : Type} {u v w : ι → ℂ} (p : Orthogonal2 u v) (q : Orthogonal2 v w) : Orthogonal2 u w := by
+theorem projectively_equivalent_trans {ι : Type} {u v w : ι → ℂ} (p : NonzeroScalarProportional u v) (q : NonzeroScalarProportional v w) : NonzeroScalarProportional u w := by
   obtain ⟨s, s0, rfl⟩ := p
   obtain ⟨t, t0, rfl⟩ := q
   exact ⟨t * s, mul_ne_zero t0 s0, smul_smul _ _ _⟩
 section
 variable {ι ι' : Type} {α : CoordinateFamily (g + r) → ι → ℂ} {β : Vec2 B.D.n ℝ → ι' → ℂ}
-theorem stateAt_proportional_of_both (p : Orthogonal2 (α x.1) (α z.1)) (q : Orthogonal2 (β x.2) (β z.2)) : Orthogonal2 (stateAt α β x) (stateAt α β z) := by
+theorem stateAt_proportional_of_both (p : NonzeroScalarProportional (α x.1) (α z.1)) (q : NonzeroScalarProportional (β x.2) (β z.2)) : NonzeroScalarProportional (stateAt α β x) (stateAt α β z) := by
   obtain ⟨s, s0, e⟩ := p
   obtain ⟨t, t0, e'⟩ := q
   exact ⟨s * t, mul_ne_zero s0 t0, funext fun i => by simp only [stateAt, e, e', Pi.smul_apply, smul_eq_mul]; ring⟩
@@ -31,7 +31,7 @@ theorem product_chart_apply_left {k i} (n : stateAt α β x (k, i) ≠ 0) (j) : 
   mul_div_mul_right _ _ (right_ne_zero_of_mul n)
 theorem ratio_second_coordinate {k i} (n : stateAt α β x (k, i) ≠ 0) (j) : embed2 (stateAt α β) (k, i) x (k, j) = embed2 β i x.2 j :=
   mul_div_mul_left _ _ (left_ne_zero_of_mul n)
-theorem proportional_factors_of_product2 (a : α z.1 ≠ 0) (b : β z.2 ≠ 0) (p : Orthogonal2 (stateAt α β x) (stateAt α β z)) : Orthogonal2 (α x.1) (α z.1) ∧ Orthogonal2 (β x.2) (β z.2) := by
+theorem proportional_factors_of_product2 (a : α z.1 ≠ 0) (b : β z.2 ≠ 0) (p : NonzeroScalarProportional (stateAt α β x) (stateAt α β z)) : NonzeroScalarProportional (α x.1) (α z.1) ∧ NonzeroScalarProportional (β x.2) (β z.2) := by
   obtain ⟨k, hk⟩ := Function.ne_iff.1 a
   obtain ⟨i, hi⟩ := Function.ne_iff.1 b
   have m : stateAt α β z (k, i) ≠ 0 := mul_ne_zero hk hi
@@ -41,7 +41,7 @@ theorem proportional_factors_of_product2 (a : α z.1 ≠ 0) (b : β z.2 ≠ 0) (
 end
 variable (a : OptimalSubvarietyInputs) (y : LieAndAnalyticInputs) (b : ThetaFamilyStructure g r M cellFamily2) (s : B.D.Base M θ 𝒯)
 include b s in
-theorem sector_and_auxiliary_inputs (hx : x ∈ B.X r) (hz : z ∈ B.X r) : Orthogonal2 (stateAt (co M) θ x) (stateAt (co M) θ z) ↔ z ∈ MixedDatum.relfinrank_bounds_of_orbit_card M {x} := by
+theorem sector_and_auxiliary_inputs (hx : x ∈ B.X r) (hz : z ∈ B.X r) : NonzeroScalarProportional (stateAt (co M) θ x) (stateAt (co M) θ z) ↔ z ∈ MixedDatum.relfinrank_bounds_of_orbit_card M {x} := by
   constructor
   · intro p
     obtain ⟨p1, p2⟩ := proportional_factors_of_product2 (MixedShimura2.C.co_ne_zero b hz.1) (s.model.ne _ hz.2) p

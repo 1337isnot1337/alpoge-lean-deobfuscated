@@ -14,7 +14,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds
 open MixedShimura3 PureShimura2 PureShimura2.L MixedShimura3.MixedDatum Siegel2.F MixedShimura3.SpecialPointSystem MvPolynomial Module Matrix
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open PureShimuraBounds2 (ContainsSpecialLinear2 flagWeightsSatisfy isBoundedDatum hxPolar)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
@@ -160,18 +160,18 @@ theorem descent_tree_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnaly
       (Submodule.finrank_mono inf_le_left).trans (finrank_realSpan.trans (finrank_bot _ _)).le
     have m := (((a.l.hMatrixInput g b.r).2.2 _ hp.1).2.2.2.2.2 _ b.𝒟.symm).2.2.1
     exact ⟨n, le_rfl, MixedShimura2.locus_mono le_sup_right _, locus_mono2 bot_le, by dsimp only at e ⊢; omega⟩
-  have cl : ∀ j p p' q q', (UniformPowerComparison j).R p p' → q ∈ b.B.X b.r → q' ∈ (b.B.up h).X b.r → Orthogonal2 (b.θ S p) (b.θ S q) →
-      Orthogonal2 ((j.finiteIndex h).θ S p') ((j.finiteIndex h).θ S q') → (UniformPowerComparison j).R q q' := by
+  have cl : ∀ j p p' q q', (UniformPowerComparison j).R p p' → q ∈ b.B.X b.r → q' ∈ (b.B.up h).X b.r → NonzeroScalarProportional (b.θ S p) (b.θ S q) →
+      NonzeroScalarProportional ((j.finiteIndex h).θ S p') ((j.finiteIndex h).θ S q') → (UniformPowerComparison j).R q q' := by
     rintro j p p' q q' r m m' ⟨s, s0, e⟩ ⟨s', hsNeZero2, e'⟩
     obtain ⟨𝓡, -, r2⟩ := (UniformPowerComparison j).cl
     refine (r2 q m q' m' 1 1 one_ne_zero one_ne_zero).1 fun P u => ?_
     rw [one_smul, one_smul]
     exact (congrArg₂ (fun v v' => eval (Sum.elim v v') P) e e').trans
       ((r2 p ((UniformPowerComparison j).mem _ _ r).1 p' ((UniformPowerComparison j).mem _ _ r).2.1 s s' s0 hsNeZero2).2 r P u)
-  have hThetaProportional : ∀ (b : LayeredIndex g M), ∀ p ∈ b.B.X b.r, ∀ x ∈ relfinrank_bounds_of_orbit_card M {p}, Orthogonal2 (b.θ S p) (b.θ S x) := fun b p hp x u =>
+  have hThetaProportional : ∀ (b : LayeredIndex g M), ∀ p ∈ b.B.X b.r, ∀ x ∈ relfinrank_bounds_of_orbit_card M {p}, NonzeroScalarProportional (b.θ S p) (b.θ S x) := fun b p hp x u =>
     ((normExponent b.r b.𝔲 b.𝒟 h3 b.B _ _ _ (bs _).1).2 p hp x (inv b p hp x u).1).2 (orbit_hull_mono (Set.singleton_subset_iff.2
       (((l1 g b.r b.B).2 _ p).2 ((l1 g b.r b.B).1 b.𝔲 b.𝒟.symm p hp).2.1).1) u)
-  have ptr : ∀ {κ : Type} {x y z : κ → ℂ}, Orthogonal2 x y → Orthogonal2 x z → Orthogonal2 y z := by
+  have ptr : ∀ {κ : Type} {x y z : κ → ℂ}, NonzeroScalarProportional x y → NonzeroScalarProportional x z → NonzeroScalarProportional y z := by
     rintro κ x _ _ ⟨s, s0, rfl⟩ ⟨s', hsNeZero2, rfl⟩
     exact ⟨s' * s⁻¹, mul_ne_zero hsNeZero2 (inv_ne_zero s0), by rw [mul_smul, inv_smul_smul₀ s0]⟩
   have hComparison : ∀ j, polyMap (UniformPowerComparison j) (Φ j.c) := fun j => by
@@ -223,7 +223,7 @@ theorem descent_tree_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnaly
             exact congrArg _ (Finset.prod_congr rfl fun i _ => by rw [map_pow]; rcases i with i | i <;> rfl)
         exact σ.apply_eq_iff_eq.symm.trans (Eq.congr (ev P u1) (ev Q hQ)).symm) ⟨p, p', (hIterAux5 j p p').2 ⟨hp, hp', x, u, x', v, q, w⟩,
           ⟨1, one_ne_zero, (one_smul _ _).symm⟩, 1, one_ne_zero, (one_smul _ _).symm⟩
-      have hProportionalRefl : ∀ {κ : Type} (x : κ → ℂ), Orthogonal2 x x := fun x => ⟨1, one_ne_zero, (one_smul _ _).symm⟩
+      have hProportionalRefl : ∀ {κ : Type} (x : κ → ℂ), NonzeroScalarProportional x x := fun x => ⟨1, one_ne_zero, (one_smul _ _).symm⟩
       exact cl j T T' _ _ r c1.2.1 c2.2.1 (ptr (ptr d1 (hProportionalRefl _)) c1.2.2) (ptr (ptr d2 (hProportionalRefl _)) c2.2.2))
     refine ⟨c1.2.1, c2.2.1, y, u', y', v', q', w', w'.1, g2, ?_⟩
     obtain ⟨a0, -, a1, a2, -⟩ := inv b p hp x u

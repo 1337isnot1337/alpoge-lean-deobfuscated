@@ -97,7 +97,7 @@ theorem automorphyFactorPullbackExplicit.to_combined_input : automorphyFactorPul
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance automorphyFactorPullbackExplicit.coe : Coe (automorphyFactorPullbackExplicit ) (automorphyFactorPullback ) := ⟨automorphyFactorPullbackExplicit.to_combined_input⟩
 def boundedHeightBasisExplicit : Prop := uniformTransferStatement (degree19 := (PureShimuraBounds2.WeightedTensor.affineLineGrading 104)) (Sₜ := PureShimuraBounds2.WeightedTensor.KernelTestBounds.top) CoordStepRel PureShimuraBounds2.WeightedTensor.extendedPointMatrixBound PureShimuraBounds2.WeightedTensor.Condition (fun w₀ : ℕ => 0 < w₀) fun c w₀ D X _ t => ∀ M w B, 0 < M → 3 ∣ M → w₀ ∣ w →
-  ∃ (r : ℕ) (z : Vec2 D.n ℝ → Fin r → ℂ) (w' : ℕ) (v : _), LinearIndependent ℂ (fun i (y : D.X) => z y i) ∧ Span D D.X (D.hFLe3 M w) z ∧
+  ∃ (r : ℕ) (z : Vec2 D.n ℝ → Fin r → ℂ) (w' : ℕ) (v : _), LinearIndependent ℂ (fun i (y : D.X) => z y i) ∧ Span D D.X (D.IsAutomorphicForm M w) z ∧
     w' ≤ (X + M + w + 2) ^ c ∧ IsNonvanishingForm2 D (D.level2 M) w' v ∧ ∀ l y, HasCompatibleGaloisLift D B (t 0) l → reindexRat l y = y → SubFamily D B y → v y ≠ 0 → z y ≠ 0 →
       HasBoundedRepresentative ((X + M + w + B + 2) ^ c) (z y)
 theorem boundedHeightBasisExplicit.to_combined_input : boundedHeightBasisExplicit  → boundedHeightBasis  := by
@@ -108,9 +108,9 @@ theorem nonvanishingAtTranslateExplicit.to_combined_input : nonvanishingAtTransl
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance nonvanishingAtTranslateExplicit.coe : Coe (nonvanishingAtTranslateExplicit ) (nonvanishingAtTranslate ) := ⟨nonvanishingAtTranslateExplicit.to_combined_input⟩
 def cutOutWeightBoundExplicit : Prop := ∀ n, PureShimuraBounds2.WeightedTensor.ExponentVector (PureShimuraBounds2.WeightedTensor.Condition n) (PureShimuraBounds2.WeightedTensor.affineLineGrading 24) PureShimuraBounds2.WeightedTensor.Condition fun (c : ℕ) => ∀ (D D' : Datum2) p (N : ℕ), D.n ≤ n → isIrreducibleDatum D → isIrreducibleDatum D' → AdmissibleExtension D' D p N N → |(killingMatrix2 D'.L ℤ).det| ≤ N →
-  ∃ (q : ℕ) (j : Vec2 D'.n ℝ → ℂ), 0 < q ∧ q ≤ (N + 2) ^ c ∧ D'.IsHolomorphicAtIdentity j ∧ (∀ y ∈ D'.X, j y ≠ 0) ∧ (∀ M w f, D.hFLe3 M w f →
-    D'.hFLe3 (M * q) (D.n / D'.n * w) fun y => j y ^ w * f (reindexRat p y)) ∧ ∀ M w r (z : Vec2 D.n ℝ → Fin r → ℂ) Δ M' k f, CoordinateRankEmbedding D M w z Δ →
-      0 < M' → D'.hFLe3 M' (D.n / D'.n * w * k) f → Int D'.X Set.univ k f fun y => j y ^ w • z (reindexRat p y)
+  ∃ (q : ℕ) (j : Vec2 D'.n ℝ → ℂ), 0 < q ∧ q ≤ (N + 2) ^ c ∧ D'.IsHolomorphicAtIdentity j ∧ (∀ y ∈ D'.X, j y ≠ 0) ∧ (∀ M w f, D.IsAutomorphicForm M w f →
+    D'.IsAutomorphicForm (M * q) (D.n / D'.n * w) fun y => j y ^ w * f (reindexRat p y)) ∧ ∀ M w r (z : Vec2 D.n ℝ → Fin r → ℂ) Δ M' k f, CoordinateRankEmbedding D M w z Δ →
+      0 < M' → D'.IsAutomorphicForm M' (D.n / D'.n * w * k) f → Int D'.X Set.univ k f fun y => j y ^ w • z (reindexRat p y)
 theorem cutOutWeightBoundExplicit.to_combined_input : cutOutWeightBoundExplicit  → ExistsBoundedModularForm  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance cutOutWeightBoundExplicit.coe : Coe (cutOutWeightBoundExplicit ) (ExistsBoundedModularForm ) := ⟨cutOutWeightBoundExplicit.to_combined_input⟩

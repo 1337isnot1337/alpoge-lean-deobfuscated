@@ -23,8 +23,8 @@ end MovingDerivativeExponentBound
 
 theorem exponent_bound_of_action_formula (hF : MovingCoordinatesActionFormula) : MovingDerivativeExponentBound := by
   intro p _ K _ _ _ m q θ μ₁ μ₂ T Q hP v e he I a ha
-  have : Infinite (SectorVanishing.Orthogonal2 K m) :=
-    Infinite.of_injective _ (algebraMap K (SectorVanishing.Orthogonal2 K m)).injective
+  have : Infinite (SectorVanishing.CoordinateFractionField K m) :=
+    Infinite.of_injective _ (algebraMap K (SectorVanishing.CoordinateFractionField K m)).injective
   refine SectorVanishing.le_exponent_of_X_pow_dvd_frac ?_ ha
   have hNe : ∀ l : Fin 3, l ≠ 1 → (⟨(l, 0), Nat.succ_pos m⟩ : CoordIndex (constantDepth 3 (m + 1))) ≠ parameterCoord m :=
     fun l hl h => hl (congrArg (fun w : CoordIndex (constantDepth 3 (m + 1)) => w.1.1) h)

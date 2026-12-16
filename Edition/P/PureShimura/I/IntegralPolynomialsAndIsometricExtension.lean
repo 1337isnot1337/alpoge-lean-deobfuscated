@@ -36,7 +36,7 @@ theorem exists_scalar_mul_integral_poly [CharZero C] (hp : p.Prime) (lt : ‖(p 
   have := hR _ (key n g.natDegree)
   rw [norm_div, norm_pow, div_le_one (pow_pos p0 n)] at this
   exact hn.not_ge this
-theorem compare_of_coordinate_dependence (hR : ∀ a ∈ R, ‖a‖ ≤ 1) (L : Subfield C) (le : ∀ a ∈ R, a ∈ L) {y : C} (hy : y ∈ L) (hNormLe34 : ‖y‖ ≤ 1) {f : Polynomial C}
+theorem exists_norm_one_isIntegral_mul (hR : ∀ a ∈ R, ‖a‖ ≤ 1) (L : Subfield C) (le : ∀ a ∈ R, a ∈ L) {y : C} (hy : y ∈ L) (hNormLe34 : ‖y‖ ≤ 1) {f : Polynomial C}
     (f1 : ∀ i, f.coeff i ∈ R) (f2 : ∃ j, ‖f.coeff j‖ = 1) (hCombined3 : f.eval y = 0) :
     ∃ z ∈ L, ‖z‖ = 1 ∧ IsIntegral R z ∧ IsIntegral R (z * y) := by
   classical

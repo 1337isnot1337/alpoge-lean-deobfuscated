@@ -108,7 +108,7 @@ theorem galois_eval_homogeneous {κ : Type} (τ : ℂ ≃+* ℂ) {P : MvPolynomi
     (e : τ ∘ u = a • v) : τ (eval u P) = a ^ j * eval v (map τ.toRingHom P) := by
   rw [show τ (eval u P) = _ from map_eval τ.toRingHom u P, show τ.toRingHom ∘ u = _ from e]
   exact W.estimates6.eval_scale_homogeneous (RingHom.id ℂ) (h.map _) a v
-theorem scaledBoxBudget {κ : Type} (τ : ℂ ≃+* ℂ) {u v : κ → ℂ} (h : Siegel2.Orthogonal2 (fun i => τ.symm (v i)) u) : ∃ a : ℂ, a ≠ 0 ∧ τ ∘ u = a • v :=
+theorem scaledBoxBudget {κ : Type} (τ : ℂ ≃+* ℂ) {u v : κ → ℂ} (h : Siegel2.NonzeroScalarProportional (fun i => τ.symm (v i)) u) : ∃ a : ℂ, a ≠ 0 ∧ τ ∘ u = a • v :=
   h.elim fun a e => ⟨τ a, (_root_.map_ne_zero τ).2 e.1, funext fun i => by simp [e.2]⟩
 open GeometricPointStabilizers.hFamilyBound2 Z.logT
 section

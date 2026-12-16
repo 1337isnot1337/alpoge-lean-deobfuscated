@@ -16,7 +16,7 @@ variable {g : ℕ}
 theorem target_matches (h1 : coefficientNorm2) (h5 : SpecialLieStructure) (hIntBound3 : SubvarietyBasicProperties) {𝔩 𝔫 : Lie g} {τ} (h : 𝔩 ≤ 𝔫) (n : TorsionMatrixCompatibility 𝔩 τ) (n' : TorsionMatrixCompatibility 𝔫 τ)
     (hw : scheme_bound_of_auxiliary_inputs 𝔩 τ = scheme_bound_of_auxiliary_inputs 𝔫 τ) {A} (hA : A ∈ 𝔫) : ∃ B ∈ 𝔩, hcLe2 τ * toR (A - B) = toR (A - B) * hcLe2 τ := by
   obtain ⟨-, q0, ⟨N, hN, d⟩, -⟩ := h5 g 𝔩 τ n
-  obtain ⟨m, A', hm, e⟩ := scale_transfer_props A
+  obtain ⟨m, A', hm, e⟩ := exists_int_multiple A
   obtain ⟨B, b1, b2⟩ := d A'
   have s := mul_ne_zero (show (N : ℚ) ≠ 0 from Nat.cast_ne_zero.2 hN.ne') hm
   have hSmulMem : ((N : ℚ) * m)⁻¹ • intToRat B ∈ 𝔩 := 𝔩.toSubmodule.smul_mem _ b1

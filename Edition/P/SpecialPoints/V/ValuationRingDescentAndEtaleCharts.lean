@@ -45,7 +45,7 @@ variable {ν : Type} [Fintype ν] {g : ν → MvPolynomial κ O} (o : withinBoun
   (e : RingHom.ker (aeval z : _ →ₐ[k] E) = Ideal.span (range fun l => map O.subtype (g l)))
 include e
 omit [Fintype κ] [Fintype ν] in
-theorem hStepAux5 (l : ν) : aeval z (g l) = 0 := (aeval_map_subtype2 O z _).symm.trans (e.ge (Ideal.subset_span ⟨l, rfl⟩))
+theorem aeval_generator_eq_zero (l : ν) : aeval z (g l) = 0 := (aeval_map_subtype2 O z _).symm.trans (e.ge (Ideal.subset_span ⟨l, rfl⟩))
 include o n p
 theorem withinBounds.nsmul_eq_zero_of_mem_kernel (c : card ν ≤ b) {q : MvPolynomial κ O} (h : aeval z q = 0) : q ∈ Ideal.span (range g) := by
   obtain ⟨x, u⟩ := Ideal.mem_span_range_iff_exists_fun.1 (e.le ((aeval_map_subtype2 O z q).trans h))
@@ -70,7 +70,7 @@ theorem withinBounds.ratio_scalar_descends {μ ρ : Type} [Fintype μ] [Fintype 
   refine ⟨fun l => aeval z (y (.inl l)), fun l => mem_adjoin_range_iff2.2 ⟨_, rfl⟩, fun i => ?_⟩
   rw [← v, ← s, Fintype.sum_sum_type, map_add, map_sum, map_sum, Finset.sum_eq_zero (s := Finset.univ (α := μ × ν)) fun j _ => by
     rw [Sum.elim_inr, map_mul]
-    split_ifs <;> simp only [hStepAux5 e, map_zero, zero_mul], add_zero]
+    split_ifs <;> simp only [aeval_generator_eq_zero e, map_zero, zero_mul], add_zero]
   simp only [map_mul, Sum.elim_inl]
 end
 section
@@ -117,10 +117,10 @@ theorem etaOfScale {k E κ ν P : Type} [Field k] [CommRing E] [IsDomain E] [Alg
   have nz := powers_le_nonZeroDivisors_of_noZeroDivisors h
   have := IsLocalization.isDomain_of_le_nonZeroDivisors L nz
   have := norm2 O d
-  have u := j₁.exists_poly_derivation_extends (B := L) (I := I) (generator_eval_surjective cl) (Sum.rec (fun l => .inl ((tensor2 cl).2 (hStepAux5 e l))) fun b => .inr ⟨b, rfl⟩)
+  have u := j₁.exists_poly_derivation_extends (B := L) (I := I) (generator_eval_surjective cl) (Sum.rec (fun l => .inl ((tensor2 cl).2 (aeval_generator_eq_zero e l))) fun b => .inr ⟨b, rfl⟩)
   have u' := finitePresentation_of_fg_kernel (B := L) (I := I) (generator_eval_surjective cl) a ⟨Finset.univ.image g, by
     rw [Finset.coe_image, Finset.coe_univ, image_univ]
-    exact le_antisymm (Ideal.span_le.2 (range_subset_iff.2 fun l => (tensor2 cl).2 (hStepAux5 e l))) fun q t => o.nsmul_eq_zero_of_mem_kernel n p' e (by omega) ((tensor2 cl).1 t)⟩
+    exact le_antisymm (Ideal.span_le.2 (range_subset_iff.2 fun l => (tensor2 cl).2 (aeval_generator_eq_zero e l))) fun q t => o.nsmul_eq_zero_of_mem_kernel n p' e (by omega) ((tensor2 cl).1 t)⟩
   let := ((algebraMap A L).comp (eval₂Hom (codRestrictHom cl) (traceOrthogonalCenter cl ∘ I))).toAlgebra
   have : FaithfulSMul (MvPolynomial (Fin d) O) L := (faithfulSMul_iff_algebraMap_injective _ _).2
     ((IsLocalization.injective L nz).comp fun q q' t => map_injective _ O.subtype_injective (i (((aeval_map_subtype2 _ _ q).trans

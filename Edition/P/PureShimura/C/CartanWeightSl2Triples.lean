@@ -223,7 +223,7 @@ theorem IsRootSl2Triple.joinedRays (t : R.IsRootSl2Triple 𝔥 v y e f) (a : e' 
     sc _ (𝔥.lie_mem t.hfMem10 m) fun y k => by simpa using w.lie_add2 t.wf y k⟩ fun x k => ?_) two_pos)⟩
   rw [killing_assoc, ← lie_skew, w x k]
   simp [killing_comm f, t.hK6]
-theorem exists_torsion_mul_eval_ne_zero (s : IsAdIrreducible 𝔥) (c : ∀ x ∈ 𝔥 ⊓ H, (∀ z ∈ 𝔥, ⁅x, z⁆ = 0) → x = 0) {U : Submodule ℂ 𝔤} (l : U ≤ (𝔥 ⊓ H).toSubmodule)
+theorem inf_toSubmodule_le_of_cartanEmbedding_mem (s : IsAdIrreducible 𝔥) (c : ∀ x ∈ 𝔥 ⊓ H, (∀ z ∈ 𝔥, ⁅x, z⁆ = 0) → x = 0) {U : Submodule ℂ 𝔤} (l : U ≤ (𝔥 ⊓ H).toSubmodule)
     (m : x ∈ U) (d : x ≠ 0) (h : ∀ v y, R.HasSl2Triple 𝔥 v y → R.w v x ≠ 0 → R.cartanEmbedding y ∈ U) : (𝔥 ⊓ H).toSubmodule ≤ U := by
   refine le_of_killing_nondegenerate l fun t a b => c t a fun z q => gen (R := R) (K := matrixCentralizer {t}) s c (l m) d (fun k z hGeneratorCondition hGeneratorAux hGeneratorBound hGeneratorSpec => ?_) q t rfl
   rintro _ rfl
@@ -232,7 +232,7 @@ theorem exists_torsion_mul_eval_ne_zero (s : IsAdIrreducible 𝔥) (c : ∀ x �
 theorem hbStep (s : IsAdIrreducible 𝔥) (c : ∀ x ∈ 𝔥 ⊓ H, (∀ z ∈ 𝔥, ⁅x, z⁆ = 0) → x = 0) {Y : Set (ι → ℤ)} (l : Y ⊆ R.T 𝔥) (m : y ∈ Y) (d : y ≠ 0)
     (h : ∀ v y, R.HasSl2Triple 𝔥 v y → ∀ x ∈ Y, x - (v ⬝ᵥ x) • y ∈ Y) : (𝔥 ⊓ H).toSubmodule ≤ Submodule.span ℂ (R.cartanEmbedding '' Y) := by
   have p := Submodule.subset_span (R := ℂ) (Set.mem_image_of_mem R.cartanEmbedding m)
-  refine exists_torsion_mul_eval_ne_zero (R := R) nd sc s c (Submodule.span_le.2 (by rintro _ ⟨x, a, rfl⟩; exact ⟨l a, R.intEmbed_mem_cartan x⟩)) p
+  refine inf_toSubmodule_le_of_cartanEmbedding_mem (R := R) nd sc s c (Submodule.span_le.2 (by rintro _ ⟨x, a, rfl⟩; exact ⟨l a, R.intEmbed_mem_cartan x⟩)) p
     (fun z => d (posDef2 R.trace_bound_theorem (by simpa [z] using (R.killingForm_cartanEmbedding y y).symm : _ = _).le)) fun v y' a n => (Submodule.smul_mem_iff _ n).1 ?_
   convert sub_mem p (Submodule.subset_span (Set.mem_image_of_mem R.cartanEmbedding (h v y' a y m))) using 1
   rw [map_sub, map_zsmul, weight_intEmbed_eq_dot, sub_sub_cancel, Int.cast_smul_eq_zsmul]

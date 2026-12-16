@@ -1,6 +1,6 @@
 /- Reading edition
-Packages homogeneous equations, logarithmic forms and a group law over an algebraic
-closure, then verifies a condition for the enlarged equation family.
+Packages homogeneous equations, logarithmic forms and the group law over a number field together with a choice
+of algebraic closure. Applying the coset or height bound to an enlarged system yields a uniform coset bound.
 -/
 
 module

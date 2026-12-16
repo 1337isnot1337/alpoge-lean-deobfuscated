@@ -34,7 +34,7 @@ theorem move {ι ι' ι'' : Type} [Fintype ι] [Fintype ι'] [Fintype ι''] (ψ 
   simp only [map_mul, map_pow, map_prod, mul_assoc, ← Finset.prod_pow, ← Finset.prod_mul_distrib]
   refine mul_le_mul' (pow_le_pow_left' v k) (Finset.prod_le_prod' fun i _ => le_trans (le_of_eq ?_) (pow_le_pow_left' (q i (c i ^ s)) w))
   rw [map_mul, map_pow, mul_pow, mul_comm, pow_right_comm]
-variable [boundedStrip Ω] {Φ : S.StructuralData ℚ Ω} {ℓ : Fin (Φ.κ + 1) → hFLe3 Φ.M Ω} {x : Fin (Φ.M + 1) → R}
+variable [boundedStrip Ω] {Φ : S.StructuralData ℚ Ω} {ℓ : Fin (Φ.κ + 1) → FinSuccPolynomial Φ.M Ω} {x : Fin (Φ.M + 1) → R}
 theorem iterate_map_smul_comp (f : R →ₐ[Ω] L) (c : L) (ν : ℕ) : (map_mem2 Φ.F)^[ν] (c • (f ∘ x)) = c ^ Φ.δ ^ ν • (f ∘ (map_mem2 Φ.F)^[ν] x) := by
   induction ν with
   | zero => rw [pow_zero, pow_one]; rfl

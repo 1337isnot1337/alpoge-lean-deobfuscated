@@ -138,7 +138,7 @@ theorem shiftedCentralBlock (coordForm : QuasiperiodicLiftProperties) (on : Arit
   refine adjusted_of_approx_witness ⟨castMap2 γ, _, basepoint_compatible_of_congruence cd hb' k, height_of_mem_congruence k, ?_, E₁, E₂, translate_translate_basepoint_eq hTauCondition hOrbitRelation ▸ v₁, v₂, ?_⟩
   · have := congr_mul_right (congruent_one_zero_iff.1 k₁.2.2) (sameValueAt_trans (congruentMod_mul_left (fun _ => entry_bound_one_castInt γ) (sameValueAt_symm t2)) (adelic_map_mul (p := p) (castMap2 γ) α ▸ s2))
     rwa [mul_assoc, gen_mul_inv h3 k₁.1, mul_one] at this
-  · have := congrArg (fun x : hFLe3 e => x * criterion_of_coordinate_denominators α⁻¹) w₂
+  · have := congrArg (fun x : EnvironmentMatrix e => x * criterion_of_coordinate_denominators α⁻¹) w₂
     simp only [rat_cast_int_matrix_mulVec, Matrix.mul_assoc, ratMatrix_mul_inv_of_isogeny t1, Matrix.mul_one] at this
     exact (one_smul _ _).trans this
 

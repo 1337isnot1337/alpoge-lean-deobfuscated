@@ -84,7 +84,7 @@ theorem eventually_not_iff_isolated_in_closed_box {S : (κ → ℂ) → Prop} {x
   rw [Metric.mem_closedBall, dist_pi_le_iff p.le]
   simp only [dist_eq_norm, Set.mem_compl_singleton_iff]
   tauto
-theorem left_independent_input_proof (S : (κ → ℂ) → Prop) : {x | S x ∧ ∀ᶠ y in 𝓝[≠] x, ¬ S y}.Countable :=
+theorem countable_isolated_points (S : (κ → ℂ) → Prop) : {x | S x ∧ ∀ᶠ y in 𝓝[≠] x, ¬ S y}.Countable :=
   have := (discreteTopology_subtype_iff (S := {x | S x ∧ ∀ᶠ y in 𝓝[≠] x, ¬ S y})).2 fun _ m =>
     inf_principal_eq_bot.2 (m.2.mono fun _ u v => u v.1)
   countable_of_Lindelof_of_discrete

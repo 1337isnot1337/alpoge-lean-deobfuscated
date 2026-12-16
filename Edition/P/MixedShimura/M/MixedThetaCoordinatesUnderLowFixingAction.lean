@@ -26,10 +26,10 @@ structure ThetaTransformationHypotheses : Prop where
   b1 : hBOne
   law : ThetaTransformationLaw
 
-theorem proportional_refl {κ : Type} (x : κ → ℂ) : Orthogonal2 x x := ⟨1, one_ne_zero, (one_smul _ _).symm⟩
-theorem projectively_equivalent_symm {κ : Type} {x y : κ → ℂ} (h : Orthogonal2 x y) : Orthogonal2 y x :=
+theorem proportional_refl {κ : Type} (x : κ → ℂ) : NonzeroScalarProportional x x := ⟨1, one_ne_zero, (one_smul _ _).symm⟩
+theorem projectively_equivalent_symm {κ : Type} {x y : κ → ℂ} (h : NonzeroScalarProportional x y) : NonzeroScalarProportional y x :=
   let ⟨s, hs, e⟩ := h; ⟨s⁻¹, inv_ne_zero hs, by rw [e, inv_smul_smul₀ hs]⟩
-theorem projectively_equivalent_trans {κ : Type} {x y z : κ → ℂ} (h : Orthogonal2 x y) (h' : Orthogonal2 y z) : Orthogonal2 x z :=
+theorem projectively_equivalent_trans {κ : Type} {x y z : κ → ℂ} (h : NonzeroScalarProportional x y) (h' : NonzeroScalarProportional y z) : NonzeroScalarProportional x z :=
   let ⟨s, hs, e⟩ := h; let ⟨t, ht, e'⟩ := h'; ⟨t * s, mul_ne_zero ht hs, by rw [e', e, smul_smul]⟩
 theorem ex_pow_eq_ex_mul (a : ℂ) (n : ℕ) : ex a ^ n = ex (n * a) := by rw [ex, ex, ← exp_nat_mul]; congr 1; ring
 
@@ -162,7 +162,7 @@ theorem exists_coord_permutation_of_fixesLow (hM : 0 < M) (h2 : 2 ∣ M) (h : Fi
   push_cast; field_simp; ring
 
 theorem proportional_arithmetic_action (hM : 0 < M) (h2 : 2 ∣ M) (h : FixesLowVectors γ) {T' : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) (hT' : T' ∈ siegelBlockMatrices g r)
-    (hp : Orthogonal2 (co M T) (co M T')) : Orthogonal2 (co M (act2 γ.1 T)) (co M (act2 γ.1 T')) := by
+    (hp : NonzeroScalarProportional (co M T) (co M T')) : NonzeroScalarProportional (co M (act2 γ.1 T)) (co M (act2 γ.1 T')) := by
   obtain ⟨π, n, H⟩ := X.exists_coord_permutation_of_fixesLow hM h2 h
   obtain ⟨s, hs, e⟩ := H T hT
   obtain ⟨s', hs', e'⟩ := H T' hT'
@@ -173,7 +173,7 @@ theorem proportional_arithmetic_action (hM : 0 < M) (h2 : 2 ∣ M) (h : FixesLow
   field_simp
 
 theorem mem_projStabilizer_iff (γ : SubFamily (g + r)) :
-    γ ∈ degree_closure_realization g r M ↔ FixesLowVectors γ ∧ ∀ T ∈ siegelBlockMatrices g r, Orthogonal2 (co M T) (co M (act2 γ.1 T)) := by
+    γ ∈ degree_closure_realization g r M ↔ FixesLowVectors γ ∧ ∀ T ∈ siegelBlockMatrices g r, NonzeroScalarProportional (co M T) (co M (act2 γ.1 T)) := by
   refine ⟨fun h => ?_, fun h => Subgroup.subset_closure h⟩
   induction h using Subgroup.closure_induction with
   | mem γ h => exact h

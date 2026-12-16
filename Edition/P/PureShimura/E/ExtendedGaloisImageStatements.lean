@@ -42,10 +42,10 @@ def ColumnTransferFromRankEmbeddings : Prop := ∀ D₀ : Datum2, isIrreducibleD
     X ≤ ((discr F).natAbs + 2) ^ c ∧ Set.range ω = W.boundedIntegralGeneratorData D ∧ (∀ a ∈ W.boundedIntegralGeneratorData D₀, ι * a = ω (j a) * ι) ∧
     Set.range matrixCentralizer = (Submodule.span ℤ {v | ∃ (b : 𝓞 F) (x : Vec2 D₀.n ℤ), v = ω b *ᵥ ι *ᵥ matrixCentralizer x} : Set (Vec2 D.n ℚ))
 def SeparatedByPoints (D : Datum2) (M w : ℕ) {r : ℕ} (z : Vec2 D.n ℝ → Fin r → ℂ) (Δ : ℕ) : Prop :=
-  (∀ y ∈ D.X, ∀ y' ∈ D.X, Siegel2.Orthogonal2 (z y) (z y') → ∃ γ ∈ D.level2 M, y' = act2 γ y) ∧
-  (∀ M' k f, 0 < M' → D.hFLe3 M' (w * k) f → ∃ P : Polynomial (MvPolynomial (Fin r) ℂ), P.Monic ∧
+  (∀ y ∈ D.X, ∀ y' ∈ D.X, Siegel2.NonzeroScalarProportional (z y) (z y') → ∃ γ ∈ D.level2 M, y' = act2 γ y) ∧
+  (∀ M' k f, 0 < M' → D.IsAutomorphicForm M' (w * k) f → ∃ P : Polynomial (MvPolynomial (Fin r) ℂ), P.Monic ∧
     (∀ m, (P.coeff m).IsHomogeneous ((P.natDegree - m) * k)) ∧ ∀ y ∈ D.X, P.eval₂ (MvPolynomial.eval (z y)) (f y) = 0) ∧
-  ∀ k m (f : Fin m → Vec2 D.n ℝ → ℂ), (∀ i, D.hFLe3 M k (f i)) → LinearIndependent ℂ (fun i (y : D.X) => f i y) →
+  ∀ k m (f : Fin m → Vec2 D.n ℝ → ℂ), (∀ i, D.IsAutomorphicForm M k (f i)) → LinearIndependent ℂ (fun i (y : D.X) => f i y) →
     m ≤ Δ * (k + 1) ^ complexDimension2 D.L D.y₀
 def consequencesOfThetaComparison : Prop := ∀ D₀, LatticeExpression D₀ → ∀ n, ∃ (c : ℕ) (r : Datum2 → ℕ → ℕ)
   (z : ∀ D M, Vec2 D.n ℝ → Fin (r D M) → ℂ), ∀ D ι X M, isIrreducibleDatum D → D.n ≤ n → AdmissibleExtension D₀ D ι X X → 0 < M → 3 ∣ M → M ≤ X →

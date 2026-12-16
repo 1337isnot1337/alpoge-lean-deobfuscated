@@ -82,7 +82,7 @@ theorem exists_bounded_projection_with_nonzero_deriv {e Δ N : ℕ} [IsDomain (C
     simp only [linear_map_combination_eq_dot]
     exact IsPolynomialFunctionDegLe.sum2 _ fun μ => ((IsPolynomialFunctionDegLe.const (n := 0) _).mul (v1 k₁ μ)).mono (by simp)
   have nn := noether_of_nonzero_functional _ l1.continuous_level_four_map fun a ha => ⟨_, combination_isHomogeneous _, ev_eq_eval _ _ ▸ ha, r1 k₁ a⟩
-  obtain ⟨a₁, a1, a2⟩ := compare_of_coordinate_dependence h1 h2 h3 (p1.mul l1) (mul_ne_zero c2 hKeyFirst)
+  obtain ⟨a₁, a1, a2⟩ := exists_poly_ne_zero_and_loc h1 h2 h3 (p1.mul l1) (mul_ne_zero c2 hKeyFirst)
   have n1 := nn _ (right_ne_zero_of_mul a1)
   generalize Φ 0 = x₀ at *
   obtain ⟨hQLe19, b₀, complement_mul_add⟩ := eval_poly_degree_and_nonvanishing (∏ x ∈ (n1.eval2 (blockProjectionMatrix a₁ x₀ ∘ some)).toFinset.erase x₀, ∑ i, C (x i - x₀ i) * X i)
@@ -232,7 +232,7 @@ theorem joint_consequence_of_inputs [Fintype τ] [DecidableEq τ] {e Δ Q N : �
   · have := hInput5 M D hM w hPowLe56 ν
     rwa [hN] at this
 
-theorem discriminant_estimates_le_bound (N d k B W : ℝ) (n0 : 0 ≤ N) (d0 : 0 ≤ d) (hK6 : 0 ≤ k) (exists_injective_family_of_distinct_fibers : 0 ≤ B) (a1 : N ≤ W) (a2 : d ≤ W) (a3 : k ≤ W) (hBLeW : B ≤ W)
+theorem poly_le_pow_nine (N d k B W : ℝ) (n0 : 0 ≤ N) (d0 : 0 ≤ d) (hK6 : 0 ≤ k) (exists_injective_family_of_distinct_fibers : 0 ≤ B) (a1 : N ≤ W) (a2 : d ≤ W) (a3 : k ≤ W) (hBLeW : B ≤ W)
     (hTwoLeW : 2 ≤ W) : N + (d + d * (k * (N * d + (d + N * d)))) + N * (d * (k * (N * d + (d + N * d)) + B) + N) ≤ W ^ 9 := by
   have up : ∀ i ≤ 5, W ^ i ≤ W ^ 5 := fun i hi => pow_le_pow_right₀ (by linarith) hi
   have w0 : 0 ≤ W := by linarith
@@ -272,7 +272,7 @@ theorem degree_bound_statement_holds2 : denominatorBound := by
   have hUNine : U + U * U ≤ U ^ 9 := le_trans (by nlinarith [Nat.mul_le_mul_right (U * U) (show 2 ≤ U by omega)])
     (Nat.pow_le_pow_right (by omega) (by omega : 3 ≤ 9))
   rw [pow_one] at hDOne
-  have hW := discriminant_estimates_le_bound N d _ B W (Nat.cast_nonneg _) (Nat.cast_nonneg _) c0 hB (le_trans (Nat.cast_le.2 d3) hPowLe56)
+  have hW := poly_le_pow_nine N d _ B W (Nat.cast_nonneg _) (Nat.cast_nonneg _) c0 hB (le_trans (Nat.cast_le.2 d3) hPowLe56)
     (le_trans (Nat.cast_le.2 (by omega : d ≤ U)) hPowLe56) (by linarith) (by linarith) (by linarith)
   choose 𝒟 e1 e2 using fun y : Y => show ∃ 𝒟 : MvPolynomial κ ℂ, eval (z y) 𝒟 ≠ 0 ∧ 𝒟.IsHomogeneous (d - 1) ∧
       (∀ μ, IsBoundedAlgebraic (W ^ 9) (𝒟.coeff μ)) ∧ ∀ k f i (P Q : MvPolynomial κ ℂ), Int Y Set.univ k f z → P.IsHomogeneous (i + k) →

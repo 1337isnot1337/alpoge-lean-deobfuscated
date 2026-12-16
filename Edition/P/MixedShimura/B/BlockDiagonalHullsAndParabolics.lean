@@ -29,8 +29,8 @@ def blockDiagonalPreimageLie (𝔪 : Lie (g + r)) : Lie ((g + g) + (r + r)) := l
 theorem corner_mem_of_blockDiagonal {𝔪 : Lie (g + r)} {Y} (h : Y ∈ MixedShimura2.degreeBlock (blockDiagonalPreimageLie 𝔪)) : block3 true true Y ∈ MixedShimura2.degreeBlock 𝔪 :=
   mem_complexification_iff_forall_linear_map.2 fun l => (mem_complexification_iff_forall_linear_map.1 h l).2.2
 def projectionPreimageLie (r : ℕ) (𝔪 : Lie g) : Lie (g + r) := lieOfPredicate (fun A => (∃ c, IsSymplecticLieWithLowScalar c A) ∧ castBlock A ∈ 𝔪) ⟨⟨0, lowEigen_zero⟩, zero_mem _⟩
-  (fun _ _ h k => ⟨add_mem (S := Lie _) (s := admissible_of_choice g r) h.1 k.1, add_mem h.2 k.2⟩)
-  (fun c _ h => ⟨(admissible_of_choice g r).smul_mem c h.1, 𝔪.smul_mem c h.2⟩)
+  (fun _ _ h k => ⟨add_mem (S := Lie _) (s := symplecticLowScalarLie g r) h.1 k.1, add_mem h.2 k.2⟩)
+  (fun c _ h => ⟨(symplecticLowScalarLie g r).smul_mem c h.1, 𝔪.smul_mem c h.2⟩)
   fun _ _ ⟨⟨_, a⟩, h⟩ ⟨⟨_, b⟩, k⟩ => ⟨⟨_, a.monoElt b⟩, by rw [restrict_sub, restrict_mul_of_lowEigen a b, restrict_mul_of_lowEigen b a]; exact commutator_mem h k⟩
 theorem restrict_mem_realSpan {𝔪 : Lie g} {Y : MatrixFamily (g + r) ℂ} {X : MatrixFamily g ℝ} (h : Y ∈ MixedShimura2.degreeBlock (projectionPreimageLie r 𝔪)) (e : castBlock Y = local_rules X) : X ∈ project2 𝔪 :=
   (real_cast_mem_complex_span_iff (U := 𝔪.toSubmodule)).1 (e ▸ mem_base_change_iff_forall_linear_map.2 fun l => (mem_complexification_iff_forall_linear_map.1 h l).2)
@@ -130,7 +130,7 @@ theorem zero_symm_mem_symmetricHull (h : T ∈ siegelBlockMatrices g r) {b : Mix
     (((F.m1 g r).2.2.1 _ _).2 ⟨S, Submodule.subset_span ((F.frame_components_eq_of_eq e).2.2 ▸ s), rfl⟩)))
   rw [F.blockMatrix_add_smul] at this
   simpa using this
-theorem hStepAux5 (b : MixedShimura2.IsPowerProductForm g r ℚ) {c : ReducedFourVertexData r ℚ} (hc : c.IsSymm) : IsLowFixingSymplectic (group_compatibility_of_lifts 1 b c) ∧ IsUnit (group_compatibility_of_lifts 1 b c).det ∧
+theorem unipotent_lift_conj_and_siegel_action (b : MixedShimura2.IsPowerProductForm g r ℚ) {c : ReducedFourVertexData r ℚ} (hc : c.IsSymm) : IsLowFixingSymplectic (group_compatibility_of_lifts 1 b c) ∧ IsUnit (group_compatibility_of_lifts 1 b c).det ∧
     (∀ a v S, IsInfinitesimallySymplectic a → group_compatibility_of_lifts 1 b c * toSubmodule2 0 a v S * (group_compatibility_of_lifts 1 b c)⁻¹ =
       toSubmodule2 0 a (v - a * b) (S + scaledBoxBudget b v - (2 : ℚ)⁻¹ • scaledBoxBudget b (a * b))) ∧
     ∀ T ∈ siegelBlockMatrices g r, rationalSymplecticAction (group_compatibility_of_lifts 1 b c)⁻¹ T ∈ siegelBlockMatrices g r ∧ rationalSymplecticAction (group_compatibility_of_lifts 1 b c) (rationalSymplecticAction (group_compatibility_of_lifts 1 b c)⁻¹ T) = T ∧

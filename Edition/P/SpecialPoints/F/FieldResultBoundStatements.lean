@@ -70,10 +70,10 @@ def LevelPointsInCusps : Prop := ∀ y, LevelFunction D R y → ∃ a : D.Nilpot
 def LevelPointsNormBound : Prop := ∀ y, LevelFunction D R y → ∀ γ, IsAut2 D.L D.y₀ γ → ‖y‖ ≤ b * (1 + ‖act2 γ y‖)
 def CuspCovering : Prop := ∀ y ∈ D.X, ∃ γ ∈ D.level2 3, ∃ a : D.NilpotentConeData, smallCols b a ∧ act2 γ y ∈ a.set
 def CuspDataEstimates : Prop := ∀ a : D.NilpotentConeData, smallCols R a → natSmulCancels R b a
-def HomogeneousGrowthBound : Prop := ∀ k f (s : ℝ), D.hFLe3 3 k f → (∀ y ∈ boundedLocus D b, ‖f y‖ ≤ s) → ∀ y ∈ D.X, ‖f y‖ ≤ s * bracket2 b y ^ (k + 1)
-def AutomorphicTranslateBound : Prop := ∀ k ≤ R, ∀ f (s : ℝ), D.hFLe3 3 k f → ∀ x ∈ boundedLocus D R,
+def HomogeneousGrowthBound : Prop := ∀ k f (s : ℝ), D.IsAutomorphicForm 3 k f → (∀ y ∈ boundedLocus D b, ‖f y‖ ≤ s) → ∀ y ∈ D.X, ‖f y‖ ≤ s * bracket2 b y ^ (k + 1)
+def AutomorphicTranslateBound : Prop := ∀ k ≤ R, ∀ f (s : ℝ), D.IsAutomorphicForm 3 k f → ∀ x ∈ boundedLocus D R,
   (∀ α, HasBoundedDenominator2 D b α → ‖modularAction D α x - x‖ ≤ 1 / R → ‖f (modularAction D α x)‖ ≤ s) → ∀ y ∈ D.X, ‖f y‖ ≤ s * bracket2 b y
-def CuspLowerBound : Prop := ∀ k ≤ R, ∀ f (s : ℝ) (a : D.NilpotentConeData), smallCols R a → D.hFLe3 3 k f → (∀ y ∈ D.X, ‖f y‖ ≤ s * bracket2 R y) → ∀ x ∈ a.K, s ≤ R * ‖f x‖ →
+def CuspLowerBound : Prop := ∀ k ≤ R, ∀ f (s : ℝ) (a : D.NilpotentConeData), smallCols R a → D.IsAutomorphicForm 3 k f → (∀ y ∈ D.X, ‖f y‖ ≤ s * bracket2 R y) → ∀ x ∈ a.K, s ≤ R * ‖f x‖ →
   ∀ t : Fin a.m → ℝ, (∀ j, 0 ≤ t j) → ∀ y, D.shift_invariant_of_le (a.coordVal fun j => I * t j) x y →
     ∃ α, HasBoundedDenominator2 D b α ∧ s * Real.exp (-(b * (1 + ‖y‖))) ≤ ‖f (modularAction D α y)‖
 variable {D} (C : D.ThetaFamilyData)
@@ -89,7 +89,7 @@ def ThetaNormLowerBound : Prop := ∀ y ∈ D.X, Real.exp (-(b * (1 + ‖y‖)))
 def ThetaJacobianLowerBound : Prop := ∀ c : ThetaCoordinateChange D, hasBoundedCoords ℂ R c.B → ∀ x ∈ boundedLocus D R, ∀ t i₀, hasFamilySizeWithAdvice D t → (∀ i, ‖Siegel2.F.embed2 (C.θ 3) i₀ (t *ᵥ x) i‖ ≤ 1) → C.θ 3 (t *ᵥ x) i₀ ≠ 0 →
   ∃ I : Fin c.N → _, (productNorm C (t *ᵥ x) / b) ^ b ≤ ‖(fderiv ℂ (fun v => Siegel2.F.embed2 (C.θ 3) i₀ (t *ᵥ c.pt v) ∘ I) (c.cd x)).det‖
 def ReductionFromThetaNorm : Prop := ∀ y ∈ D.X, ∀ Y : ℝ, 0 ≤ Y → Real.exp (-Y) ≤ productNorm C y → ∃ γ ∈ D.level2 3, ‖act2 γ y‖ ≤ b * (1 + Y)
-def ThetaWeightedProductBound : Prop := ∀ k, (∀ i, D.hFLe3 3 k (C.θ 3 · i)) → ∀ y ∈ D.X, ∃ γ ∈ D.level2 3,
+def ThetaWeightedProductBound : Prop := ∀ k, (∀ i, D.IsAutomorphicForm 3 k (C.θ 3 · i)) → ∀ y ∈ D.X, ∃ γ ∈ D.level2 3,
   productNorm C y * ((1 + ‖act2 γ y‖) * (1 + ‖C.θ 3 y‖ ^ 2 * blockMinGram D y ^ k)) ^ R ≤ b
 def ThetaNormPowerComparison : Prop := ∃ q ≤ b, 0 < q ∧ ∀ m ≤ R, ∀ y ∈ D.X, ∃ α, HasBoundedDenominator D q α ∧ productNorm C y ≤ b * productNorm C (modularAction D α y) ^ m
 def ThetaChartAnalyticBound : Prop := ∀ c : ThetaCoordinateChange D, hasBoundedCoords ℂ R c.B → ∀ x ∈ boundedLocus D R, ∀ t r, hasFamilySizeWithAdvice D t → r = (productNorm C (t *ᵥ x) / b) ^ b →

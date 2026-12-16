@@ -12,7 +12,7 @@ set_option linter.all false
 noncomputable section
 namespace PureShimura2.FrobeniusNorm.W
 open MvPolynomial Set Function PureShimura2.DerivationTools PureShimura2.MatrixGroup Matrix
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open PureShimuraBounds2 (flagWeightsSatisfy productCoeff)
 open PureShimuraBounds2.M (SubFamily)
 section
@@ -27,7 +27,7 @@ def HasDescentConstruction : Prop := ∀ Γ w (κ : Type) [Fintype κ] (θ : κ 
   (∀ m ε, CompatibleData pt g Γ θ 𝒯 (e := e) m ε 1 → ∃ c : AlgNumbers, c ≠ 0 ∧ ∀ I, SubFamily m R (c • m.J I)) →
   ∃ m ε s, CompatibleData pt g Γ θ 𝒯 (e := e) m ε s ∧ (∀ I, SubFamily m R (m.J I)) ∧ ∃ E : Finset AlgNumbers, (∀ c ∈ E, flagWeightsSatisfy R c) ∧
     ∀ (σ : ℂ ≃+* ℂ) Λ ℛ, (∀ c ∈ E, σ c.1 = c.1) → a.CombinedMaskIndex σ Λ ℛ → (∀ N, Λ N ≤ Γ) →
-      (∀ y y', ℛ 1 y y' → Orthogonal2 (fun i => σ (a.ev y (θ i))) fun i => a.ev y' (θ i)) → ∃ Φ, T.IsFrobeniusMatrix σ Φ ∧ (∀ i, Φ (m.z i) = m.z i) ∧
+      (∀ y y', ℛ 1 y y' → NonzeroScalarProportional (fun i => σ (a.ev y (θ i))) fun i => a.ev y' (θ i)) → ∃ Φ, T.IsFrobeniusMatrix σ Φ ∧ (∀ i, Φ (m.z i) = m.z i) ∧
         ∀ N (A : Subgroup T.G), 0 < N → (∀ γ ∈ Λ N, g γ ∈ A) → ∀ y y' t t', ℛ N y y' →
           ∃ s : ℂˣ, T.SingleStepContraction σ Φ A (pt (t, y)) (s • pt (t', y'))
 end
@@ -84,11 +84,11 @@ theorem hSqLeCube.smul {b : AlgNumbers} (exists_injective_family_of_distinct_fib
     rw [v, pow_one, pow_one, mul_assoc]; exact congrArg _ ((Units.mk0 _ n).mul_inv_cancel_left _).symm)⟩
 theorem hSqLeCube.descent_galois_compatible {E : Finset AlgNumbers} (fx : ∀ π : S.F →+* S.F, (∀ c ∈ E, π (algebraMap AlgNumbers _ c) = algebraMap AlgNumbers _ c) →
     (∀ i l, V l ≠ 0 → π (V i / V l) = V i / V l) → ∀ i, π (V i) * S.base_scale_input π ^ k = V i) {σ : ℂ ≃+* ℂ} {Λ ℛ} (s : ∀ c ∈ E, σ c.1 = c.1)
-    (r : a.CombinedMaskIndex σ Λ ℛ) (l : ∀ N, Λ N ≤ Γ) (p : ∀ y y', ℛ 1 y y' → Orthogonal2 (fun i => σ (a.ev y (Z i))) fun i => a.ev y' (Z i)) :
+    (r : a.CombinedMaskIndex σ Λ ℛ) (l : ∀ N, Λ N ≤ Γ) (p : ∀ y y', ℛ 1 y y' → NonzeroScalarProportional (fun i => σ (a.ev y (Z i))) fun i => a.ev y' (Z i)) :
     ∃ Φ, S.T.IsFrobeniusMatrix σ Φ ∧ (∀ i, Φ (m.hFinMod.z i) = m.hFinMod.z i) ∧ ∀ N (A : Subgroup a.G), 0 < N → (∀ γ ∈ Λ N, γ ∈ A) → ∀ y y' : S.X,
       ℛ N y.2 y'.2 → ∃ s : ℂˣ, S.T.SingleStepContraction σ Φ A y (s • y' : S.X) := by
   have key : ∀ (σ : ℂ ≃+* ℂ) ℛ, (∀ c ∈ E, σ c.1 = c.1) → a.CombinedMaskIndex σ Λ ℛ → (∀ y y', ℛ 1 y y' →
-      Orthogonal2 (fun i => σ (a.ev y (Z i))) fun i => a.ev y' (Z i)) → ∃ π : S.F →+* S.F, (∀ x, UniformPowerComparison σ ℛ x (π x)) ∧
+      NonzeroScalarProportional (fun i => σ (a.ev y (Z i))) fun i => a.ev y' (Z i)) → ∃ π : S.F →+* S.F, (∀ x, UniformPowerComparison σ ℛ x (π x)) ∧
         ∀ i, π (V i) * S.base_scale_input π ^ k = V i := fun σ ℛ s r p =>
     (exists_compatible_ringHom r).imp fun π q => ⟨q, fx π (fun c h => (comparison_unique2 r (q _) (algebraic_constants_compatible c)).trans (congrArg _ (Subtype.ext (s c h)))) fun i j n =>
       have n := mt (m.re j).z.1 n
@@ -172,7 +172,7 @@ theorem exists_model_with_galois_descent (a : gramBoundConstant) (k : ℕ) (c : 
   refine ⟨m.hFinMod, .refl _, fun _ => Iff.rfl, fun y i => (WeightedMaximum.ev_monomial3 (m.re i) rfl (1, y)).trans ((congrArg _ (one_pow 1)).trans
     ((mul_one _).trans (map_prod _ _ _))), fun A _ => A.card_le_univ.trans (Nat.le_succ _), hχ, E, fun σ Λ ℛ s r l p => ?_⟩
   have key : ∀ (σ : ℂ ≃+* ℂ) ℛ, (∀ c ∈ E, σ c.1 = c.1) → a.CombinedMaskIndex σ Λ ℛ → (∀ y y', ℛ 1 y y' →
-      Siegel2.Orthogonal2 (fun i => σ (a.ev y (θ i))) fun i => a.ev y' (θ i)) → ∃ π : S.F →+* S.F, (∀ x, WeightedMaximum.UniformPowerComparison σ ℛ x (π x)) ∧
+      Siegel2.NonzeroScalarProportional (fun i => σ (a.ev y (θ i))) fun i => a.ev y' (θ i)) → ∃ π : S.F →+* S.F, (∀ x, WeightedMaximum.UniformPowerComparison σ ℛ x (π x)) ∧
         ∀ I : Fin (e + 1) → κ, π (∏ l, v (I l)) * S.base_scale_input π ^ k = ∏ l, v (I l) := fun σ ℛ s r p =>
     (WeightedMaximum.exists_compatible_ringHom r).imp fun π q => ⟨q, fun I => Eq.trans (by
       rw [congrArg (S.base_scale_input π ^ ·) hk]; simp [Finset.prod_mul_distrib, pow_mul]) (Finset.prod_congr rfl fun t _ => fx π

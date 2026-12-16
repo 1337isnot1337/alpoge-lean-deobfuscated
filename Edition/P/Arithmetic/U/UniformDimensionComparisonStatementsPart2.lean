@@ -89,7 +89,7 @@ def uniformRelativeDimensionEstimate : Prop :=
 def orthogonalParameterExistence : Prop := ∀ (B : Type) [Fintype B] (j : B → ℕ) (n : ℕ) (ε : ℝ), 0 < ε →
   100 * (Fintype.card B + 1) * ε ≤ 1 → 1 ≤ n → (∀ β, j β + 1 ≤ n) →
   0 < comparisonHeight (Fintype.card B) n ε ∧ 0 < volumeLowerBound (Fintype.card B) n ε ∧
-  ∀ σ, scaleThreshold (Fintype.card B) n ε ≤ σ → ∃ P : Orthogonal2, P.A = comparisonHeight (Fintype.card B) n ε * σ ∧
+  ∀ σ, scaleThreshold (Fintype.card B) n ε ≤ σ → ∃ P : AuxiliaryEstimateParameters, P.A = comparisonHeight (Fintype.card B) n ε * σ ∧
     P.N = ε / comparisonHeight (Fintype.card B) n ε * σ ∧ P.R = comparisonRadius (Fintype.card B) n ε * σ ∧ P.ε = ε ∧
     P.withinBounds j (σ ^ 2) ∧ volumeLowerBound (Fintype.card B) n ε ≤ P.r * volume.real (simplex B P.N)
 

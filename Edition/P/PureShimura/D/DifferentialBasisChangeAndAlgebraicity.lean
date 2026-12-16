@@ -88,7 +88,7 @@ include frameworkInput
 include c overflow_le_bucket_capacity in
 theorem den {f d : Vec2 D.n ℝ → ℂ} (a : f ∈ relMatrix D) (b : d ∈ relMatrix D) (hy : y ∈ D.X) (n : d y ≠ 0)
     (h : ∀ p, D.IsSpecialPoint p → d p ≠ 0 → f p = 0) : ∀ x ∈ D.X, f x = 0 :=
-  (exists_torsion_mul_eval_ne_zero overflow_le_bucket_capacity f a d b fun _ hx => Set.EqOn.of_subset_closure (s := {x | D.IsSpecialPoint x}) (g := fun _ => 0)
+  (eq_zero_or_eq_zero_of_mul_eq_zero_on_X overflow_le_bucket_capacity f a d b fun _ hx => Set.EqOn.of_subset_closure (s := {x | D.IsSpecialPoint x}) (g := fun _ => 0)
     (fun p q => mul_eq_zero.2 (or_iff_not_imp_right.2 (h p q))) (continuousOn_of_holomorphic2 c (mul_mem a b).1) continuousOn_const
     (fun _ q => q.1) (fun x hx => closure_mono (fun _ => And.right)
       ((frameworkInput D).2.2 ⊤ x ⟨hx, fun _ _ _ _ => trivial, L.mem_realSpan_top⟩)) hx).resolve_right fun q => n (q y hy)
@@ -174,8 +174,8 @@ theorem isAlgebraic_special_wronskian_ratio (w : HasLocalProductExpansion.Lauren
   have hDvd : M ∣ M₁ * M₂ * (M * M') := (dvd_mul_right _ _).mul_left _
   have f₀ := fun i => homogeneousCoeffs_of_level_dvd lv d₃ (automorphic_of_tuple_coord w i)
   have E := disjoint_center D C c σ x x' u _ (k' + k) _ (twistedBlock C k M α) (twistedBlock C k M β) p₃ d₃ m (fun q => ⟨homogeneous_mul (homogeneousCoeffs_of_level_dvd lv hDvd (automorphic_of_tuple_coord w' _))
-    (Sum.rec (motive := fun j => D.hFLe3 _ k (logHeight2 C k α j)) f₀ (fun i => homogeneousCoeffs_of_level_dvd lv ((dvd_mul_right M₁ M₂).mul_right _) (f₁ i)) q.2),
-    homogeneous_mul (homogeneousCoeffs_of_level_dvd lv hDvd (automorphic_of_tuple_coord w' _)) (Sum.rec (motive := fun j => D.hFLe3 _ k (logHeight2 C k β j)) f₀
+    (Sum.rec (motive := fun j => D.IsAutomorphicForm _ k (logHeight2 C k α j)) f₀ (fun i => homogeneousCoeffs_of_level_dvd lv ((dvd_mul_right M₁ M₂).mul_right _) (f₁ i)) q.2),
+    homogeneous_mul (homogeneousCoeffs_of_level_dvd lv hDvd (automorphic_of_tuple_coord w' _)) (Sum.rec (motive := fun j => D.IsAutomorphicForm _ k (logHeight2 C k β j)) f₀
       (fun i => homogeneousCoeffs_of_level_dvd lv ((dvd_mul_left M₂ M₁).mul_right _) (f₂ i)) q.2)⟩) fun y y' r => by
       have hP := ((LinearGroup.inverse_matching_holds D (LinearGroup.correspondenceOfDatum C) σ x x' u m).2.2.2 _ y y' p₃ d₃ r).1
       obtain ⟨v, m₁, g₁⟩ := hP M hDvd

@@ -17,11 +17,11 @@ theorem CanonicalHeights2.P.ThreeTerm.finite_corresponds_and_canonicalHeight_eq_
   have : NumberField k := {}
   have d0 : (0 : ℝ) < finrank ℚ k := Nat.cast_pos.2 finrank_pos
   have f := Set.Finite.pi' fun _ : ι => NumberField.finite_setOfPred_logHeight₁_le k (U * finrank ℚ k)
-  have ex : ∀ a, Corresponds k (x a) ∧ canonicalHeight3 (ht ∘ x) a = 0 → ∃ y : ι → k, Orthogonal2 (x a) (fun i => y i) ∧ ∀ i, Height.logHeight₁ (y i) ≤ U * finrank ℚ k := by
+  have ex : ∀ a, Corresponds k (x a) ∧ canonicalHeight3 (ht ∘ x) a = 0 → ∃ y : ι → k, NonzeroScalarProportional (x a) (fun i => y i) ∧ ∀ i, Height.logHeight₁ (y i) ≤ U * finrank ℚ k := by
     rintro a ⟨⟨y, m, c, c0, hc⟩, q⟩
     obtain ⟨j, hjNe⟩ := Function.ne_iff.1 (eq.ResidueVector.ne a)
     have hyjNeZero : y j ≠ 0 := fun z => hjNe (by rw [hc]; simp [z])
-    have p : Orthogonal2 (x a) fun i => y i / y j := ⟨c * y j, mul_ne_zero c0 hyjNeZero, funext fun i => by
+    have p : NonzeroScalarProportional (x a) fun i => y i / y j := ⟨c * y j, mul_ne_zero c0 hyjNeZero, funext fun i => by
       rw [hc]; simp only [Pi.smul_apply, smul_eq_mul]; field_simp⟩
     refine ⟨fun i => ⟨_, div_mem (m i) (m j)⟩, p, fun i => ?_⟩
     rw [Height.logHeight₁_eq_logHeight, ← div_le_iff₀ d0, ← he _ k (algebraMap k Q)]

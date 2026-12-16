@@ -19,7 +19,7 @@ theorem hom {r d : ℕ} {P : MvPolynomial (Fin r) ℂ} (h : P.IsHomogeneous d) (
   refine Finset.sum_congr rfl fun m hm => ?_
   have : ∑ i, m i = d := by rw [← h (mem_support_iff.1 hm)]; simp [Finsupp.weight_apply, Finsupp.sum_fintype]
   rw [this]; ring
-theorem discriminant_estimates_le_bound {b : ℕ} (h : ContainsSpecialLinear2 b) : 2 ^ (400 * b) ≤ A 1 b := by
+theorem two_pow_mul_le_A_one {b : ℕ} (h : ContainsSpecialLinear2 b) : 2 ^ (400 * b) ≤ A 1 b := by
   have := Nat.two_mul_sq_add_one_le_two_pow_two_mul (b / 2 + 1)
   have l : 2 ^ (2 * (b / 2 + 1)) ≤ 2 ^ (b + 5) := Nat.pow_le_pow_right two_pos (by omega)
   have : 400 * b ≤ 2 * (b / 2 + 1) ^ 2 := by
@@ -40,7 +40,7 @@ theorem exists_tangent_curve (K : scaleFactor5.LocalAlgebraicChart D) {β : ℂ 
 theorem left_supplement_of_base (ch : N.BoundedFrobeniusPrime) (idealUnit : N.domainAutomorphismProperties) (hFinMod : FunctionalTranscendence.DefiningMatrixHeightBound) (wo : FunctionalTranscendence.BoundedWronskianPowerExpansion) (hcLe2 : scaleFactor5.torsionLevelFromThreeBounds) : AnalyticFrameCoordinates := by
   intro D K M b k r θ J hb scaleChain hGrowth hTraceLifting hBoundedField hChannelSide hCoordForm full nu W
   obtain ⟨k, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
-  have wf : D.hFLe3 M ((k + 1) * (K.N + 1) + 1) (LocalCompatibility2 K θ J) := by rw [mul_comm]; exact wo D K.toThetaCoordinateChange M _ _ fun i => hCoordForm (J i)
+  have wf : D.IsAutomorphicForm M ((k + 1) * (K.N + 1) + 1) (LocalCompatibility2 K θ J) := by rw [mul_comm]; exact wo D K.toThetaCoordinateChange M _ _ fun i => hCoordForm (J i)
   refine ⟨wf, ?_⟩
   have hBLarge : 65536 ≤ b := hb
   have N := (hNLe7 K).trans scaleChain.1
@@ -95,7 +95,7 @@ theorem left_supplement_of_base (ch : N.BoundedFrobeniusPrime) (idealUnit : N.do
     · rw [SampleDomain, δ v hWitness (cG.complexDimension2 hWitness) (cG.complexDimension2 (hActionMemU v hWitness)) (mem_of_superset (s.op.mem_nhds hWitness) fun w hw => (hActionRelation w hw).2.1) q]
       exact mul_mul_of_mul_eq (hActionRelation v hWitness).2.2.1 _
   have Y : b + 1 ≤ 2 ^ b := Nat.lt_two_pow_self
-  have nm := discriminant_estimates_le_bound hb
+  have nm := two_pow_mul_le_A_one hb
   have poly : ∀ F, approxClosure s 0 (300 * s.b) F → (∀ γ ∈ D.level2 M, ∀ v ∈ s.U, F (K.cd (act2 γ (K.pt v))) = F v) →
       ∃ Q : MvPolynomial (Fin (r + 1)) ℂ, Q.totalDegree ≤ A 1 b ∧
         ∀ y ∈ {y ∈ D.X | θ y (J 0) ≠ 0 ∧ W y ≠ 0}, F (K.cd y) = eval (hOrderAux K (k + 1) θ J y) Q := fun F c i => by

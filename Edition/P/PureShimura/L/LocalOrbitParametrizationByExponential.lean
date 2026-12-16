@@ -86,7 +86,7 @@ theorem sigma_equivariant (ch : BoundedFrobeniusPrime) (idealUnit : domainAutomo
   rw [(((idealUnit D).2.2 y hy).2.2.2 _ y' A t1).1 _ ⟨((ch D).2 Z).2 y hy, by rw [complexify_mulVec2, sub_self, mulVec_zero]⟩, t2]
 end
 
-theorem compare_of_coordinate_dependence (ch : BoundedFrobeniusPrime) (idealUnit : domainAutomorphismProperties) (relfinrank_bounds_of_orbit_card : AdaptedValuationEstimates) (D : Datum2) (S : Submodule ℝ (Vec2 D.n ℝ)) {y} (hy : y ∈ D.X)
+theorem eventually_exists_small_exp_ad_mulVec (ch : BoundedFrobeniusPrime) (idealUnit : domainAutomorphismProperties) (relfinrank_bounds_of_orbit_card : AdaptedValuationEstimates) (D : Datum2) (S : Submodule ℝ (Vec2 D.n ℝ)) {y} (hy : y ∈ D.X)
     (h : ∀ v, ∃ s ∈ S, monoElt D ℝ y (v - s) = 0) {ε : ℝ} (ε0 : 0 < ε) :
     ∀ᶠ x in 𝓝[D.X] y, ∃ Z ∈ S, ‖Z‖ < ε ∧ x = exp (ad D.L ℝ Z) *ᵥ y := by
   obtain ⟨Φ, hAnalytic2, hPhiSpec, o⟩ := relfinrank_bounds_of_orbit_card D y hy y hy
@@ -116,10 +116,10 @@ theorem compare_of_coordinate_dependence (ch : BoundedFrobeniusPrime) (idealUnit
 
 theorem main_reduction2 : LocalTransitivityReduction := by
   intro ch idealUnit relfinrank_bounds_of_orbit_card _ D S h
-  refine ⟨fun y hy ε => compare_of_coordinate_dependence ch idealUnit relfinrank_bounds_of_orbit_card D S hy (h y hy), fun p hp x hx y hy =>
+  refine ⟨fun y hy ε => eventually_exists_small_exp_ad_mulVec ch idealUnit relfinrank_bounds_of_orbit_card D S hy (h y hy), fun p hp x hx y hy =>
     isPreconnected_connectedComponentIn.induction₂' (fun x y => p x → p y) (fun x hx => ?_)
       (fun _ _ _ _ _ _ a b => b ∘ a) hx hy⟩
-  filter_upwards [compare_of_coordinate_dependence ch idealUnit relfinrank_bounds_of_orbit_card D S hx (h x hx) one_pos, self_mem_nhdsWithin] with y ⟨Z, z, _, e⟩ hNear5
+  filter_upwards [eventually_exists_small_exp_ad_mulVec ch idealUnit relfinrank_bounds_of_orbit_card D S hx (h x hx) one_pos, self_mem_nhdsWithin] with y ⟨Z, z, _, e⟩ hNear5
   refine ⟨fun a => e ▸ hp x hx Z z a, fun a => ?_⟩
   have := hp y hNear5 _ (neg_mem z) a
   rwa [e, mulVec_mulVec, ad_neg, mul_eq_one_comm.1 (exp_mul_exp_neg _), one_mulVec] at this

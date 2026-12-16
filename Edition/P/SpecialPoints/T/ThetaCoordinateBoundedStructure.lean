@@ -113,12 +113,12 @@ theorem isDedekindDomain_integralClosure (hFinMod : FunctionalTranscendence.Defi
   have hBaseEstimate := closure_step hF a lo (mem _ hMemField2) (W.mono le_rfl (by omega))
   have hPowerEstimate := closure_step hF a lo (pow_mem (mem _ hMemField2) (k + 1)) ((W.pow (k + 1)).mono le_rfl (by omega))
   have hi := exists_local_analytic_inverse hF a lo
-  have hDetFormula : ∀ v ∈ (compare_of_coordinate_dependence hF a lo).U, LocalCompatibility2 K θ J (K.pt v) = θ (K.pt v) (J 0) ^ (K.N + 1) * (base_scale_input (encoding_of_combined_input K θ J) v).det := fun v hWitness =>
+  have hDetFormula : ∀ v ∈ (restrictNonzero hF a lo).U, LocalCompatibility2 K θ J (K.pt v) = θ (K.pt v) (J 0) ^ (K.N + 1) * (base_scale_input (encoding_of_combined_input K θ J) v).det := fun v hWitness =>
     (hMatrixFormula v hWitness.1).trans (FunctionalTranscendence.det_jacobian_eq_pow_mul (hAnalyticOnOmega _ (mem _ (coordForm (J 0))) v hWitness.1) (fun i => hAnalyticOnOmega _ (mem _ (coordForm (J i.succ))) v hWitness.1)
       (left_ne_zero_of_mul hWitness.2) rfl fun _ => rfl)
-  have nz : ∀ v ∈ (compare_of_coordinate_dependence hF a lo).U, θ (K.pt v) (J 0) ≠ 0 ∧ LocalCompatibility2 K θ J (K.pt v) ≠ 0 := fun v hWitness =>
+  have nz : ∀ v ∈ (restrictNonzero hF a lo).U, θ (K.pt v) (J 0) ≠ 0 ∧ LocalCompatibility2 K θ J (K.pt v) ≠ 0 := fun v hWitness =>
     ⟨left_ne_zero_of_mul hWitness.2, ne_zero_pow k.succ_ne_zero (right_ne_zero_of_mul hWitness.2)⟩
-  refine ⟨compare_of_coordinate_dependence hF a lo, rfl, h1, rfl, rfl, fun _ => ⟨rfl, rfl⟩, fun q => closure_step hF a lo (h3 q) ((co q).mono (by omega) (by omega)),
+  refine ⟨restrictNonzero hF a lo, rfl, h1, rfl, rfl, fun _ => ⟨rfl, rfl⟩, fun q => closure_step hF a lo (h3 q) ((co q).mono (by omega) (by omega)),
     fun i => (((hIndexedEstimate (J i.succ)).mul hPowerEstimate).mul hi).congr fun v hWitness => ?_, fun v hWitness => right_ne_zero_of_mul (hDetFormula v hWitness ▸ (nz v hWitness).2),
     (((((hIndexedEstimate (J 0)).pow (K.N + 2)).mul (hBaseEstimate.pow k)).mul hi).mono le_rfl (by show _ ≤ 4 * (b + 1); omega)).congr fun v hWitness => ?_⟩
   · obtain ⟨n0, n1⟩ := nz v hWitness

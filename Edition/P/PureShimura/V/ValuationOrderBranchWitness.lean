@@ -123,6 +123,6 @@ theorem growth_lift_assembly : TowerCompletionAssembly := by
   exact htSpec.ord L j _ _ A ((hcLe2 key_lemma_holds fac hT (Nat.factorial_pos _) hEPos6 hLeftFamily he hf hq q0 hValLtOne14 hN ha).mono hNMPos (dvd_mul_right _ _)
     (fun i => ⟨i, rfl⟩) subset_rfl) ψ m O o
 
-theorem statement_holds : TowerCompletionExists := growth_lift_assembly key_lemma_holds valuation_eq_generator_pow everyAtom.shearMatrix
+theorem statement_holds : TowerCompletionExists := growth_lift_assembly key_lemma_holds valuation_eq_generator_pow everyAtom.shear_to_monic_leading_term
 
 end PureShimura2.H.IsNoetherNormal

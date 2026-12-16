@@ -89,7 +89,7 @@ theorem exists_nonzero_product_minor {y : Fin 2 → CoordSpace L 2} (h : LinearI
   simp only [Fin.prod_univ_one] at z
   exact (det_permute ρ.equivOfFiniteSelfEmbedding _).trans (mul_eq_zero_of_right _ z)
 section
-variable {σ : K →+* Qbar} (C : Orthogonal2 σ m)
+variable {σ : K →+* Qbar} (C : ParametrizedPlaneCurve σ m)
 theorem eval_bind_parametrization (t : CoordSpace Qbar 1) (A : ProjPolynomial Qbar 2) : eval t (bind₁ (fun i => map σ (C.ι i)) A) = eval (C.point2 t) A := by
   simp only [eval_compose, eval_map]; rfl
 theorem map_q_homogeneous_degree : ArithmeticBackground.CoordDual (map σ C.q) ∧ (map σ C.q).totalDegree = m := ArithmeticBackground.CoordDual.of_homogeneous_ne_zero (C.hom.2.map σ) C.prime.ne_zero
@@ -158,7 +158,7 @@ theorem ImagesIndependent.cross3 {s t : CoordSpace K 1} (h : ImagesIndependent C
     rw [div_mul_eq_mul_div, eq_div_iff s0]
     fin_cases j
     exacts [rfl, (mul_comm _ _).trans ((sub_eq_zero.1 z).trans (mul_comm _ _))])).trans (map_mul _ _ _)]
-  simp only [Orthogonal2.point2, ← eval_map, eval_smul_of_isHomogeneous2 ((C.hom.1 i).map σ), Pi.smul_apply, smul_eq_mul, cons_val_zero]
+  simp only [ParametrizedPlaneCurve.point2, ← eval_map, eval_smul_of_isHomogeneous2 ((C.hom.1 i).map σ), Pi.smul_apply, smul_eq_mul, cons_val_zero]
 theorem selectionMatrix {X : Set (CoordSpace K 1)} (n : ℕ) (g : GeneralPosition2 (n * m + 1) X) :
     ∃ s : Finset (CoordSpace K 1), s.card = n ∧ ∀ x ∈ s, (x ∈ X ∧ x 0 ≠ 0) ∧ ∀ y ∈ s, x ≠ y → ImagesIndependent C x y := by
   induction n with

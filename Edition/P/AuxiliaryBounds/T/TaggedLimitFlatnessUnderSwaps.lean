@@ -103,7 +103,7 @@ private theorem survives_pairShear_mul_swap (i : ℕ) : basisImage (pairShear p 
     (survives_shear_to_base i).2.2 1 (by omega) (by omega), fun l a b c d => by
       rw [survives_mul, (survives_swapBaseWithPair i).2.2.2.2 l a b c d]
       exact (survives_shear_to_base i).2.2 l c d⟩
-variable [W.IsDense] {O : GrowthLiftData D η l G} (h : Orthogonal2 p η l) (hG : Good D η l j G) {u Φ : W.M.F}
+variable [W.IsDense] {O : GrowthLiftData D η l G} (h : WindowBounds p η l) (hG : Good D η l j G) {u Φ : W.M.F}
 omit h hG in
 theorem HasTaggedMatrixLimit.outputNode (hΦ : HasTaggedMatrixLimit O u Φ) : InFixedPolar Φ := by
   obtain ⟨Ξ, hXiSpec, R⟩ := exists_shearReductionData W j 2

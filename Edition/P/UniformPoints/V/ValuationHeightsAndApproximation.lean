@@ -82,7 +82,7 @@ theorem valuation_eval_one_of_dvd {O : ValuationSubring K} {g G : K[X]} {x : K} 
   rwa [e₀, eval_mul, eval_C, map_mul, li, mul_one] at b
 end
 
-theorem discriminant_estimates_le_bound (x : ℕ) (h : 2 ≤ x) : x ≤ x ^ 4 ∧ (x ^ 4 + 1) ^ (3 * x ^ 4 + 2) ≤ x ^ x ^ 9 := by
+theorem le_pow_four_and_pow_le_pow_pow (x : ℕ) (h : 2 ≤ x) : x ≤ x ^ 4 ∧ (x ^ 4 + 1) ^ (3 * x ^ 4 + 2) ≤ x ^ x ^ 9 := by
   have a : x ≤ x ^ 4 := Nat.le_self_pow (by omega) x
   have b : x ^ 4 + 1 ≤ x ^ 5 := by rw [pow_succ x 4]; nlinarith
   have c : 2 ^ 5 ≤ x ^ 5 := Nat.pow_le_pow_left h 5
@@ -284,7 +284,7 @@ theorem approximation_of_height_criteria (uniform_height_bound_rules : UniformPo
   intro n s B al k K _ _ _ _ z θ T hTSpec
   obtain ⟨p, p0, pd, hp⟩ := linear_relation_descent k K n s z θ T hTSpec
   obtain ⟨baseBound, tb, top, -⟩ := hTSpec
-  obtain ⟨a, b⟩ := discriminant_estimates_le_bound (s + 2) (Nat.le_add_left _ _)
+  obtain ⟨a, b⟩ := le_pow_four_and_pow_le_pow_pow (s + 2) (Nat.le_add_left _ _)
   refine exists_bounded_approximable_family uniform_height_bound_rules effective_charts_of_local_approximation cast_val_of_dvd imported_height_bound_criterion2 eta (F := adjoin k (range (z ∘ Fin.succ))) al (by omega) (by omega) b (y := fun i => ⟨z i.succ, subset_adjoin _ _ ⟨i, rfl⟩⟩) (fun _ => rfl) tb
     (fg_def.2 ⟨_, (finite_range z).insert θ, top⟩) (lift_injective _ (by rw [lift_adjoin, lift_top, ← range_comp]; rfl)) (transcendental_adjoin_iff.2 ?_) p0 pd hp
   rw [range_comp]

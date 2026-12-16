@@ -64,7 +64,7 @@ theorem exists_generated_field_lifting_expressions [Fintype σ] [Fintype μ] {ν
   exact ⟨_, _, _, g, rfl, funext hg, top x, rfl⟩
 theorem bounded_frame_of_algebraic_generators [CharZero k] [Fintype σ] (left_supplement_of_base : AnalyticFrameCoordinates) (hundred_le_lam : boundedCommonFieldExtension) {r m : ℕ} {η : σ ⊕ Fin r → K} (htPos2 : adjoin k (range η) = ⊤) (a : ∀ o, IsAlgebraic (adjoin k (range (η ∘ .inr))) (η o))
     {f : Option (Fin r) → K} (hNoneNe : f none ≠ 0) (ind : AlgebraicIndependent k fun i => f (some i) / f none) (m0 : 0 < m)
-    (hOrdBound2 : FinitelyGeneratedExtension k K → ∀ D, hFLe3 (k := k) (η ∘ .inr) D → ∀ o, TaggedIndex D m (fun _ => 1) (f o)) : GT.GeneralType2 k K := by
+    (hOrdBound2 : FinitelyGeneratedExtension k K → ∀ D, TranscendenceBasisWithDualDerivations (k := k) (η ∘ .inr) D → ∀ o, TaggedIndex D m (fun _ => 1) (f o)) : GT.GeneralType2 k K := by
   have fg : FinitelyGeneratedExtension k K := by rw [FinitelyGeneratedExtension, ← htPos2]; exact fg_adjoin_of_finite (finite_range η)
   have a' : Algebra.IsAlgebraic (adjoin k (range (η ∘ .inr))) K := ⟨fun x => mem_algebraicClosure_iff.1
     ((htPos2.ge.trans (adjoin_le_iff.2 (range_subset_iff.2 fun o => mem_algebraicClosure_iff.2 (a o)) : _ ≤ (algebraicClosure (adjoin k (range (η ∘ .inr))) K).restrictScalars k)) trivial)⟩

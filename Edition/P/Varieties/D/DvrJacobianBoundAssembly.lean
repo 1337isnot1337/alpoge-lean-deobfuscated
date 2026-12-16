@@ -95,7 +95,7 @@ theorem dvr_jacobian_bound_of_criterion : ImportedFoundations → chartIntegrali
   obtain ⟨l, S, ι, κ, hZMemU, hMinorProp, r⟩ := hChartExists U hPsiMemU
   refine ⟨fun k => z l (S k), fun k => hZMemU _, ?_⟩
   rw [one_mul]
-  have hFrames : UniformBounds2.hFLe3 (Sum.elim Empty.elim fun u : Unit × Fin n => y u.2) (D ∘ GenericPointBounds.emptySumUnitProdFinEquiv n) := by
+  have hFrames : UniformBounds2.TranscendenceBasisWithDualDerivations (Sum.elim Empty.elim fun u : Unit × Fin n => y u.2) (D ∘ GenericPointBounds.emptySumUnitProdFinEquiv n) := by
     have := GenericPointBounds.homogeneousCoefficients_comp_equiv (GenericPointBounds.emptySumUnitProdFinEquiv n) homogeneousCoefficients_comp_equiv
     rwa [show y ∘ GenericPointBounds.emptySumUnitProdFinEquiv n = Sum.elim Empty.elim fun u : Unit × Fin n => y u.2 from funext (by rintro (⟨⟨⟩⟩ | _); rfl)] at this
   have int : ∀ W : ValuationSubring R, (∀ a, algebraMap K R a ∈ W) → (∀ j, z l j ∈ W) → W.valuation (eval₂ ψ (z l) (exists_eval_det_ne_zero_of_indep G ι κ)) = 1 →

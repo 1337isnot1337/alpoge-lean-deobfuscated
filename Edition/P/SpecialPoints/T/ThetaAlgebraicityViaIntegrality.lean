@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.B.ThetaAlgebraicity2
 open Matrix MvPolynomial PureShimura2 PureShimura2.hDivMulLe.GradedRelations
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 variable {κ σ τ : Type}
 
 theorem hdeg {A : Type} {Y : Set A} {z : A → κ → ℂ} {f : A → ℂ} {k : ℕ} {Q : Polynomial (MvPolynomial κ ℂ)} (m : Q.Monic)
@@ -128,7 +128,7 @@ theorem slice_dimension_reduction : SliceDimensionReduction := fun ib A κ _ Y �
     obtain ⟨s, s0, x, m, e, e'⟩ := out z a n
     exact ⟨s, x, s0, m, by rw [← mulVec_smul, ← e, ← el]; exact funext e1, e'.symm.trans e2⟩
   choose! s x s0 basePoint12 firstLayerVolume hScale39 using k'
-  have sep : ∀ a ∈ T, ∀ a' ∈ T, Orthogonal2 (θ (x a)) (θ (x a')) → a = a' := fun a m a' m' ⟨r, _, e⟩ => by
+  have sep : ∀ a ∈ T, ∀ a' ∈ T, NonzeroScalarProportional (θ (x a)) (θ (x a')) → a = a' := fun a m a' m' ⟨r, _, e⟩ => by
     have e1 : (s a' * r - s a) • S *ᵥ θ (x a) = 0 := by
       rw [sub_smul, mul_smul, ← mulVec_smul S r, ← e, firstLayerVolume a m, firstLayerVolume a' m', sub_self]
     have e2 : θ (x a') = (s a / s a') • θ (x a) := by
@@ -141,7 +141,7 @@ theorem slice_dimension_reduction : SliceDimensionReduction := fun ib A κ _ Y �
   choose R r1 r2 using int
   have fin : {v : κ → ℂ | ∀ c, v c ∈ insert 0 {a | ((R (Sum.inl c)).map (eval w)).IsRoot a}}.Finite :=
     Set.Finite.pi' fun c => (Polynomial.finite_setOf_isRoot ((r1 _).map _).ne_zero).insert 0
-  choose! g g1 g2 using fun (v : κ → ℂ) (h : ∃ y ∈ Y, Orthogonal2 (θ y) v) => h
+  choose! g g1 g2 using fun (v : κ → ℂ) (h : ∃ y ∈ Y, NonzeroScalarProportional (θ y) v) => h
   rw [← Finset.card_image_of_injOn (f := x) fun a m a' m' e => sep a m a' m' ⟨1, one_ne_zero, by rw [e, one_smul]⟩]
   refine fb ((Submodule.span ℂ {w}).comap S.mulVecLin) (fin.toFinset.image g) _ (fun y m l => ?_) fun y m => ?_
   · obtain ⟨a, e⟩ := Submodule.mem_span_singleton.1 l
@@ -153,7 +153,7 @@ theorem slice_dimension_reduction : SliceDimensionReduction := fun ib A κ _ Y �
         have := ev _ _ (r2 (Sum.inl c)) y m _ (inv_ne_zero o)
         rw [← e, inv_smul_smul₀ o] at this
         exact (Polynomial.eval_map _ _).trans this
-    have o : ∃ y' ∈ Y, Orthogonal2 (θ y') (r • θ y) := ⟨y, m, r, hrNeZero, rfl⟩
+    have o : ∃ y' ∈ Y, NonzeroScalarProportional (θ y') (r • θ y) := ⟨y, m, r, hrNeZero, rfl⟩
     obtain ⟨r', hrOtherNeZero, e'⟩ := g2 _ o
     exact ⟨_, Finset.mem_image_of_mem g v, g1 _ o, r⁻¹ * r', mul_ne_zero (inv_ne_zero hrNeZero) hrOtherNeZero, by
       rw [mul_smul, ← e', inv_smul_smul₀ hrNeZero]⟩

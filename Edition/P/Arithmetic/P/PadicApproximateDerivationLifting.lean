@@ -264,7 +264,7 @@ structure RationalRepresentation.Good (R : RationalRepresentation p) (z : F) (c 
   hIntegrableG : ∀ m, ‖R.B.coeff m‖ ≤ 1
   hBConstNorm : ‖R.B.coeff 0‖ = 1
   eq : g * aeval z R.Q / aeval z R.P = ev z c η R.A / ev z c η R.B
-  inv : aeval z R.P / (g * aeval z R.Q) ∈ compare_of_coordinate_dependence z c η
+  inv : aeval z R.P / (g * aeval z R.Q) ∈ localIntegralFractions z c η
 
 def chooseRationalRepresentation (z : F) (c : PadicAlgCl p) (η g : F) : RationalRepresentation p :=
   if h : ∃ R : RationalRepresentation p, R.Good z c η g then Classical.choose h else ⟨1, 1, 1, 1⟩
@@ -462,7 +462,7 @@ theorem adapted_valuation_basic_facts {p : ℕ} [Fact p.Prime] {F : Type} [Field
     (∀ B : MvPolynomial (Fin 3) (PadicAlgCl p), (∀ m, ‖B.coeff m‖ ≤ 1) → ‖B.coeff 0‖ = 1 →
       H.v a ρ (ev z c η B) = 1) ∧
     H.v a ρ (1 - ev z c η (MvPolynomial.pderiv 2 Φ)) = 1 ∧
-    (∀ g ∈ compare_of_coordinate_dependence z c η, H.v a ρ g ≤ 1) := by
+    (∀ g ∈ localIntegralFractions z c η, H.v a ρ g ≤ 1) := by
   have hr := H.real a ρ
   have hn := H.norm a ρ
   have ha' := ha
@@ -1355,10 +1355,10 @@ theorem generatorPencil_approx {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Al
   have hPQ := pathApprox_div_close hδ hQEvalNe
     (taylorTwist_approx_eval (η := η) (Φ := Φ) l hl H a ρ ha δ' hδ h0 hc R.P)
     (taylorTwist_approx_eval (η := η) (Φ := Φ) l hl H a ρ ha δ' hδ h0 hc R.Q)
-  have hQuotMem : ev z c η R.A / ev z c η R.B ∈ compare_of_coordinate_dependence z c η :=
+  have hQuotMem : ev z c η R.A / ev z c η R.B ∈ localIntegralFractions z c η :=
     ⟨R.A, R.B, hR.hACoeff, hR.hIntegrableG, hR.hBConstNorm, rfl⟩
   have hu : ev z c η R.A / ev z c η R.B = g * aeval z R.Q / aeval z R.P := hR.eq.symm
-  have hinv : (ev z c η R.A / ev z c η R.B)⁻¹ ∈ compare_of_coordinate_dependence z c η := by
+  have hinv : (ev z c η R.A / ev z c η R.B)⁻¹ ∈ localIntegralFractions z c η := by
     rw [hu, inv_div]
     exact hR.inv
   have hgFactor2 : g = ev z c η R.A / ev z c η R.B * (aeval z R.P / aeval z R.Q) := by
@@ -2014,7 +2014,7 @@ theorem generatorPencil_integral {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [
   have hIntegralBound : ∀ B : MvPolynomial (Fin 3) (PadicAlgCl p), (∀ m, ‖B.coeff m‖ ≤ 1) →
       ‖B.coeff 0‖ = 1 → ∃ s : PadicAlgCl p, H.u b ((ev z c η B)⁻¹ - algebraMap _ F s) < 1 :=
     fun B hB hB0 => ⟨_, residueLift5 _ _ (eval_ne_zero_of_unit_const B hB hB0 _ hISix) (hEvalEq38 B)⟩
-  have hApproxCompare : ∀ f ∈ compare_of_coordinate_dependence z c η, ∃ s : PadicAlgCl p, H.u b (f - algebraMap _ F s) < 1 := by
+  have hApproxCompare : ∀ f ∈ localIntegralFractions z c η, ∃ s : PadicAlgCl p, H.u b (f - algebraMap _ F s) < 1 := by
     rintro f ⟨A, B, -, hB, hB0, rfl⟩
     exact hCloseClosed5 _ _ (rev A) (hIntegralBound B hB hB0)
   have hEigenCoord : ∃ s : PadicAlgCl p, H.u b (reciprocalCoordinateCorrection l z c a - algebraMap _ F s) < 1 := by

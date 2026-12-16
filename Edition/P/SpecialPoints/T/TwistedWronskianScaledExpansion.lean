@@ -20,18 +20,18 @@ theorem hasScaledHomogeneousExpansion_pow (c : complementDigitSum D β cd) (it :
       (∀ᶠ x in 𝓝[D.X] y₀, u (reindexRat α x) = a * u x) → ∀ᶠ x in 𝓝[D.X] y₀, u x = u y₀) (I₀ : Fin (expTwoPiIDeriv D + 1) → Fin r)
     (n₀ : W.local_constancy_of_analytic_ring D β (fun x => η x ∘ I₀) y₀ ≠ 0) (hd : d₀ = (expTwoPiIDeriv D + 1) * (Δ * (w * (expTwoPiIDeriv D + 1) + 1) ^ expTwoPiIDeriv D + 1)) (hj : j = w * (expTwoPiIDeriv D + 1) + 1)
     (l : expTwoPiIDeriv D + 1 + 1 ≤ Z ∧ d₀ ≤ Z ∧ w ≤ Z) (l' : r ≤ Z ∧ j ≤ Z ∧ r ^ (expTwoPiIDeriv D + 1) ≤ Z)
-    (dim : ∀ k n (f : _ → Fin n → ℂ), (∀ i, D.hFLe3 (M * q) k (f · i)) → LinearIndependentCoords D f → n ≤ Δ * (k + 1) ^ expTwoPiIDeriv D)
-    (s : ∀ k ≤ (r + r) * (w * d₀) + (w * j + w * j), ∀ u, D.hFLe3 (M * q) k u → (∀ y, 𝒞 y → u y = 0) → ∀ y ∈ D.X, u y = 0)
+    (dim : ∀ k n (f : _ → Fin n → ℂ), (∀ i, D.IsAutomorphicForm (M * q) k (f · i)) → LinearIndependentCoords D f → n ≤ Δ * (k + 1) ^ expTwoPiIDeriv D)
+    (s : ∀ k ≤ (r + r) * (w * d₀) + (w * j + w * j), ∀ u, D.IsAutomorphicForm (M * q) k u → (∀ y, 𝒞 y → u y = 0) → ∀ y ∈ D.X, u y = 0)
     (v : ∀ y, 𝒞 y → y ∈ D.X ∧ ∃ t : ℂ, t ≠ 0 ∧ (∀ i, flagWeightsSatisfy Z (t * η y i)) ∧ ∀ i, flagWeightsSatisfy Z (t * (k * (δ y ^ w * η (reindexRat α y) i)))) :
     HasScaledHomogeneousExpansion D (flagWeightsSatisfy (A 11 Z)) j η fun y I => W.local_constancy_of_analytic_ring D β (fun x => η x ∘ I) y ^ w := by
   obtain ⟨η', e'⟩ : ∃ η' : Vec2 D.n ℝ → Fin r → ℂ, ∀ y, η' y = fun i => k * δ y ^ w * η (reindexRat α y) i := ⟨_, fun _ => rfl⟩
   obtain ⟨N, hN⟩ : ∃ N : (Fin (expTwoPiIDeriv D + 1) → Fin r) → Vec2 D.n ℝ → ℂ, ∀ I y, N I y = W.local_constancy_of_analytic_ring D β (fun x => η x ∘ I) y ^ w := ⟨_, fun _ _ => rfl⟩
   obtain ⟨N', hN'⟩ : ∃ N' : Vec2 D.n ℝ → ℂ, ∀ y, N' y = W.local_constancy_of_analytic_ring D β (fun x => η' x ∘ I₀) y ^ w := ⟨_, fun _ => rfl⟩
   have hWeights := homogeneous_coefficients_coord LaurentPoly
-  have f1 : ∀ i, D.hFLe3 (M * q) w (η · i) := fun i => homogeneous_of_dvd_level (hWeights i) (dvd_mul_right M q)
-  have f2 : ∀ i, D.hFLe3 (M * q) w (η' · i) := fun i => homogeneous_congr (homogeneous_const_mul k (h.coordForm M w _ (hWeights i))) fun y _ => (congrFun (e' y) i).trans (mul_assoc _ _ _)
-  have hNHomog : ∀ I, D.hFLe3 M (w * j) (N I) := fun I => homogeneous_congr (hj ▸ homogeneous_pow3 (pr D M w r η β I M0 hCubeMul hWeights c.bs).1 w) fun y _ => hN I y
-  have hNPrimeHomog : D.hFLe3 (M * q) (w * j) N' :=
+  have f1 : ∀ i, D.IsAutomorphicForm (M * q) w (η · i) := fun i => homogeneous_of_dvd_level (hWeights i) (dvd_mul_right M q)
+  have f2 : ∀ i, D.IsAutomorphicForm (M * q) w (η' · i) := fun i => homogeneous_congr (homogeneous_const_mul k (h.coordForm M w _ (hWeights i))) fun y _ => (congrFun (e' y) i).trans (mul_assoc _ _ _)
+  have hNHomog : ∀ I, D.IsAutomorphicForm M (w * j) (N I) := fun I => homogeneous_congr (hj ▸ homogeneous_pow3 (pr D M w r η β I M0 hCubeMul hWeights c.bs).1 w) fun y _ => hN I y
+  have hNPrimeHomog : D.IsAutomorphicForm (M * q) (w * j) N' :=
     homogeneous_congr (hj ▸ homogeneous_pow3 (pr D _ w r η' β I₀ (mul_pos M0 q0) (hCubeMul.mul_right q) f2 c.bs).1 w) fun y _ => hN' y
   have hScaledHomog := fun I => homogeneous_of_dvd_level (hNHomog I) (dvd_mul_right M q)
   have n1 : N I₀ y₀ ≠ 0 := (hN _ _).trans_ne (pow_ne_zero w n₀)
@@ -51,7 +51,7 @@ theorem hasScaledHomogeneousExpansion_pow (c : complementDigitSum D β cd) (it :
     (fun k a => s k ((a.trans (Nat.le_mul_of_pos_left _ (Nat.add_pos_left (I₀ 0).pos r))).trans (Nat.le_add_right _ _)))
     fun y h => ⟨(v y h).1, t y, t0 y h, Sum.rec (t1 y h) (t2 y h)⟩
   rw [Fintype.card_sum, Fintype.card_fin] at hgSpec
-  have kl : ∀ H, D.hFLe3 (M * q) (w * j + w * j) H → (∀ y, 𝒞 y → G y ≠ 0 → H y = 0) → ∀ y ∈ D.X, H y = 0 := fun H a b =>
+  have kl : ∀ H, D.IsAutomorphicForm (M * q) (w * j + w * j) H → (∀ y, 𝒞 y → G y ≠ 0 → H y = 0) → ∀ y ∈ D.X, H y = 0 := fun H a b =>
     (c.eq_zero_of_eventually_zero_convex g1.1.1 a.1.1 (s _ (Nat.add_le_add_right hgSpec _) _ (homogeneous_mul g1 a) fun y m =>
       mul_eq_zero.2 (or_iff_not_imp_left.2 (b y m)))).resolve_left fun u => hx1Eval (u x₁ x1)
   obtain ⟨a, b, a1, a2, a3, hCombo⟩ : ∃ a b : {y // 𝒞 y} → Option (Fin (expTwoPiIDeriv D + 1) → Fin r) → ℂ, (∀ y o, flagWeightsSatisfy (A 7 Z) (a y o) ∧ flagWeightsSatisfy (A 7 Z) (b y o)) ∧

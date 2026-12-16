@@ -20,7 +20,7 @@ theorem totalDegree_aeval_linear_le6 {R K : Type} [CommRing R] [CommRing K] [Alg
   rw [c, zero_add]
   exact (totalDegree_finsetProd _ _).trans ((Finset.sum_le_sum fun s _ => (totalDegree_pow _ _).trans
     (mul_le_of_le_one_right' (h s))).trans (le_totalDegree a))
-theorem scale_transfer_props (h : P.IsHomogeneous m) (c : B) (z : σ → B) : aeval (c • z) P = c ^ m * aeval z P := by
+theorem aeval_smul_of_isHomogeneous (h : P.IsHomogeneous m) (c : B) (z : σ → B) : aeval (c • z) P = c ^ m * aeval z P := by
   rw [aeval_def, aeval_def, eval₂_eq, eval₂_eq, Finset.mul_sum]
   refine Finset.sum_congr rfl fun d a => ?_
   simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum,
@@ -43,7 +43,7 @@ theorem dehomogenize_ne_zero6 [Infinite k] {P : MvPolynomial (Option σ) k} (h :
     rw [map_mul, eval_X, map_zero]
     refine mul_eq_zero.2 (or_iff_not_imp_left.2 fun c => ?_)
     have := aeval_dehomogenize_eq2 P ((z none)⁻¹ • z) (inv_mul_cancel₀ c)
-    rw [e, map_zero, scale_transfer_props h] at this
+    rw [e, map_zero, aeval_smul_of_isHomogeneous h] at this
     exact (mul_eq_zero.1 this.symm).resolve_left (pow_ne_zero _ (inv_ne_zero c)))
 theorem derivation_aeval_two [DecidableEq σ] (δ : Derivation k B B) {x : σ → B} (s s' : σ) (c c' : B)
     (h : ∀ t, δ (x t) = (if t = s then c else 0) + if t = s' then c' else 0) (Q : MvPolynomial σ k) :

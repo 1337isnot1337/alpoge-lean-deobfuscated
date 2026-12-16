@@ -22,7 +22,7 @@ open hPowDiv2 hiding BoundedThetaSetupExists ModularApproximation existsGradedFa
 open hDivMulLe (QuasiperiodicLift IsNonvanishingForm2)
 open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 bound_of_combined_polynomial_families periodGraphQuotient toR intToRat IsInfinitesimallySymplectic EventuallyOnPositiveMultiples)
 def thetaRatioConjugateFiniteness : Prop := ∀ g, PureShimuraBounds2.WeightedTensor.BoundedEventuallyOnPositiveMultiples (PureShimuraBounds2.WeightedTensor.affineLineGrading 8) (PureShimuraBounds2.WeightedTensor.Condition g) fun M => ∀ τ ∈ siegelProof g, ∀ N : ℕ, 0 < N → ∃ T : Finset ℂ, T.card ≤ 8 * (M * N) ^ (4 * g + 2) ∧
-  ∀ σ : ℂ ≃+* ℂ, (∀ z, z ^ (2 * (M * N) ^ 2) = 1 → σ z = z) → Siegel2.Orthogonal2 (bound_of_combined_polynomial_families M τ) (σ ∘ bound_of_combined_polynomial_families M τ) → ∀ i j,
+  ∀ σ : ℂ ≃+* ℂ, (∀ z, z ^ (2 * (M * N) ^ 2) = 1 → σ z = z) → Siegel2.NonzeroScalarProportional (bound_of_combined_polynomial_families M τ) (σ ∘ bound_of_combined_polynomial_families M τ) → ∀ i j,
     σ (bound_of_combined_polynomial_families (M * N) τ i / bound_of_combined_polynomial_families (M * N) τ j) ∈ T
 theorem thetaRatioConjugateFiniteness.to_combined_input : thetaRatioConjugateFiniteness  → ThetaQuotientGaloisBound  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
@@ -118,7 +118,7 @@ theorem gradedFamilyExistence.to_combined_input : gradedFamilyExistence  → exi
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance gradedFamilyExistence.coe : Coe (gradedFamilyExistence ) (existsGradedFamily ) := ⟨gradedFamilyExistence.to_combined_input⟩
 def boundedHeightBasisExplicit : Prop := uniformTransferStatement (degree19 := (PureShimuraBounds2.WeightedTensor.affineLineGrading 104)) (Sₜ := PureShimuraBounds2.WeightedTensor.KernelTestBounds.top) CoordStepRel PureShimuraBounds2.WeightedTensor.extendedPointMatrixBound PureShimuraBounds2.WeightedTensor.Condition (fun w₀ : ℕ => 0 < w₀) fun c w₀ D X _ t => ∀ M w B, 0 < M → 3 ∣ M → w₀ ∣ w →
-  ∃ (r : ℕ) (z : Vec2 D.n ℝ → Fin r → ℂ) (w' : ℕ) (v : _), LinearIndependent ℂ (fun i (y : D.X) => z y i) ∧ Span D D.X (D.hFLe3 M w) z ∧
+  ∃ (r : ℕ) (z : Vec2 D.n ℝ → Fin r → ℂ) (w' : ℕ) (v : _), LinearIndependent ℂ (fun i (y : D.X) => z y i) ∧ Span D D.X (D.IsAutomorphicForm M w) z ∧
     w' ≤ (X + M + w + 2) ^ c ∧ IsNonvanishingForm2 D (D.level2 M) w' v ∧ ∀ l y, HasCompatibleGaloisLift D B (t 0) l → reindexRat l y = y → SubFamily D B y → v y ≠ 0 → z y ≠ 0 →
       HasBoundedRepresentative ((X + M + w + B + 2) ^ c) (z y)
 theorem boundedHeightBasisExplicit.to_combined_input : boundedHeightBasisExplicit  → boundedHeightBasis  := by

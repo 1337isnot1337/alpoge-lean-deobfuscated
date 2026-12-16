@@ -126,7 +126,7 @@ theorem exists_cyclic_vector_of_finrank_le (u : ∀ c ∈ Algebra.adjoin K {a}, 
   rw [linearCombo, ← LinearMap.range_domRestrict, LinearMap.finrank_range_of_inj ((injective_iff_map_eq_zero _).2 fun c e => Subtype.ext
     (by_contra fun k => z (mulVec_injective_of_isUnit (u _ c.2 k) (e.trans (mulVec_zero _).symm))))]
   exact finrank_adjoin_eq_natDegree.symm
-theorem exists_torsion_mul_eval_ne_zero (a0 : a ≠ 0) (u : ∀ c ∈ Algebra.adjoin K {a}, c ≠ 0 → IsUnit c) : Irreducible (minpoly K a) := by
+theorem irreducible_minpoly_of_isUnit_adjoin (a0 : a ≠ 0) (u : ∀ c ∈ Algebra.adjoin K {a}, c ≠ 0 → IsUnit c) : Irreducible (minpoly K a) := by
   have := nontrivial_of_ne _ _ a0
   have : NoZeroDivisors (Algebra.adjoin K {a}) := ⟨fun {x y} e => or_iff_not_imp_left.2 fun n => Subtype.ext
     ((u _ x.2 fun k => n (Subtype.ext k)).mul_right_eq_zero.1 (congrArg Subtype.val e))⟩

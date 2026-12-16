@@ -69,7 +69,7 @@ theorem mul_inv_mem_of_same_index (cn : EntrywiseAnalyticAt.ProjectiveThetaImage
   exact (intCast_mulVec_eq.2.2.2.1 _ d).2 this
 
 theorem exists_two_coordinate_family [Fintype μ] (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (entrywiseInput : EntrywiseAnalyticAt.automorphicFormsClosure) (lv : F.CanonicalHeights2) {k j i : ℕ} (intCast_mulVec_eq : ApproximableFamily D M (k * j) u Γ o) {χ φ : Vec2 D.n ℝ → ℂ}
-    (c : D.hFLe3 M (k * 1) χ) (m : φ ∈ D.polynomialGrowthFunctions) (l : AutomorphyHypothesis D Γ (k * (j + 1) * i) φ) (t : μ → ℂ) : ∃ U : _ → Fin N → Fin 2 → ℂ,
+    (c : D.IsAutomorphicForm M (k * 1) χ) (m : φ ∈ D.polynomialGrowthFunctions) (l : AutomorphyHypothesis D Γ (k * (j + 1) * i) φ) (t : μ → ℂ) : ∃ U : _ → Fin N → Fin 2 → ℂ,
       TaggedSlotIndex D M (k * ((j + 1) * (i + 1))) U ∧ ∀ y ∈ D.X, U y o 1 = χ y ^ (j + 1) * φ y ∧
         ∀ q, U y q 0 = χ y ^ ((j + 1) * i + 1) * t ⬝ᵥ u y q := by
   have hRootMem : ∀ {γ}, γ ∈ D.level2 M → IsAut2 D.L D.y₀ γ := fun h => (((lv D M).1 _).1 h).1

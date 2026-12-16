@@ -56,9 +56,9 @@ theorem twice_lo_scaled_bounds {lo hi : ℝ} (hlo : 0 < lo) (hlh : lo < hi) {k :
     nlinarith
 
 theorem gain_at_lam_div_nat {lam : ℝ} (hLamLowerBound : 0 < lam) {k : ℕ} (hk : 0 < k) (μ : ℝ) :
-    auxiliary_structure_of_components (lam / k) lam μ = 2 * min 1 (μ * k / lam) - 1 - 2 * μ / lam := by
+    thresholdGain (lam / k) lam μ = 2 * min 1 (μ * k / lam) - 1 - 2 * μ / lam := by
   have hkNeZero : (k : ℝ) ≠ 0 := by exact_mod_cast hk.ne'
-  unfold auxiliary_structure_of_components
+  unfold thresholdGain
   have : μ / (lam / k) = μ * k / lam := by field_simp
   rw [this]
   ring

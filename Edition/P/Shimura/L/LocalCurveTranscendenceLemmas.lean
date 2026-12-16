@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3.J
 open PureShimura2 MixedShimura3.L MixedDatum Siegel2.F Module Matrix Metric Filter Topology MvPolynomial
-open Siegel2 (Orthogonal2 IsHolomorphicAtIdentity HasTranscendenceDegreeAtMost CoordinateFamily)
+open Siegel2 (NonzeroScalarProportional IsHolomorphicAtIdentity HasTranscendenceDegreeAtMost CoordinateFamily)
 open MixedShimura2 (EventuallyOnPositiveMultiples.mono EventuallyOnPositiveMultiples.conj2 modular_uniform_below_budget)
 open MixedShimura2.N (analytic_on_nhd_coord analyticOn_unit_comp mem_ball_unit_iff exists_rescaling_unit_ball_of_eventually comp_mul_left2 eventually_coord_ne_zero monomials_holomorphic subset_of_closed6)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra

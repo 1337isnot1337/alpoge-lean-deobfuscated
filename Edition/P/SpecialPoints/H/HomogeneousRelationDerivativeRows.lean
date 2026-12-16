@@ -16,12 +16,12 @@ open W (expTwoPiIDeriv reindexRat posDef_succ_smul_sub_of_form_le)
 open scaleFactor5 (isChartAnalyticAt)
 variable {D : Datum2} {σ κ : Type} {M w r j k d : ℕ} {β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D) → ℂ} {y : Vec2 D.n ℝ}
   {u : Vec2 D.n ℝ → σ → ℂ} {η : Vec2 D.n ℝ → Fin r → ℂ} {P : MvPolynomial σ ℂ} {f g : Vec2 D.n ℝ → ℂ}
-theorem homogeneous_coefficients_eval (h : ∀ o, D.hFLe3 M w (u · o)) (p : P.IsHomogeneous j) : D.hFLe3 M (w * j) fun y => eval (u y) P :=
+theorem homogeneous_coefficients_eval (h : ∀ o, D.IsAutomorphicForm M w (u · o)) (p : P.IsHomogeneous j) : D.IsAutomorphicForm M (w * j) fun y => eval (u y) P :=
   homogeneous_eval_weighted (wt := 1) (fun o => (mul_one w).symm ▸ h o) p
-theorem homogeneous_coefficients_sub (h : D.hFLe3 M k f) (h' : D.hFLe3 M k g) : D.hFLe3 M k fun y => f y - g y :=
+theorem homogeneous_coefficients_sub (h : D.IsAutomorphicForm M k f) (h' : D.IsAutomorphicForm M k g) : D.IsAutomorphicForm M k fun y => f y - g y :=
   homogeneous_congr (homogeneous_sum2 Finset.univ (F := ![f, fun y => -1 * g y]) fun i _ => (Fin.forall_fin_two
-    (p := fun i => D.hFLe3 M k (![f, fun y => -1 * g y] i))).2 ⟨h, homogeneous_const_mul _ h'⟩ i) fun y _ => by simp [sub_eq_add_neg]
-theorem homogeneous_coefficients_coord (h : HasLocalProductExpansion.LaurentPoly D M η w) (i) : D.hFLe3 M w (η · i) := mul_one w ▸ (h.2 1 (η · i)).2 ⟨X i, isHomogeneous_X _ i, by simp⟩
+    (p := fun i => D.IsAutomorphicForm M k (![f, fun y => -1 * g y] i))).2 ⟨h, homogeneous_const_mul _ h'⟩ i) fun y _ => by simp [sub_eq_add_neg]
+theorem homogeneous_coefficients_coord (h : HasLocalProductExpansion.LaurentPoly D M η w) (i) : D.IsAutomorphicForm M w (η · i) := mul_one w ▸ (h.2 1 (η · i)).2 ⟨X i, isHomogeneous_X _ i, by simp⟩
 theorem heightDominated_pow [Fintype κ] {v : Vec2 D.n ℝ → κ → ℂ} (h : Db D w v) (p : 0 < k) : Db D (w * k) fun y i => v y i ^ k :=
   ⟨mul_pos h.1 p, fun j f a => let ⟨C, c⟩ := h.2 (k * j) f (mul_assoc w k j ▸ a); ⟨|C|, fun y m => (c y m).trans (by
     rw [pow_mul]; exact mul_le_mul (le_abs_self C) (pow_le_pow_left₀ (by positivity) (pow_bounds _ p) j) (by positivity) (abs_nonneg C))⟩⟩

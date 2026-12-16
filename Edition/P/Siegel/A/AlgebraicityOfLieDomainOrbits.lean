@@ -226,7 +226,7 @@ private lemma orbit_closed (hL2 : GramDeterminantBounds) (hA2 : SecondAuxIndex) 
       exact Finset.sum_eq_zero fun k _ => hcomp k
     obtain ⟨T, hT, hTx⟩ := hB.ratIndicator x hx
     obtain ⟨s, hs, τ', hτ', hyx⟩ := hC y hy ⟨T, hT, by simpa [y] using hTx⟩
-    have hProjectiveRelation : Orthogonal2 (bound_of_combined_polynomial_families M τ') (bound_of_combined_polynomial_families M x) := ⟨s, hs, funext fun i => by simpa [y] using hyx (.inl i)⟩
+    have hProjectiveRelation : NonzeroScalarProportional (bound_of_combined_polynomial_families M τ') (bound_of_combined_polynomial_families M x) := ⟨s, hs, funext fun i => by simpa [y] using hyx (.inl i)⟩
     obtain ⟨γ, hγ, hGammaAction⟩ := hB.sep τ' (hws hτ') x hx hProjectiveRelation
     exact ⟨γ, hγ, τ', hτ', hGammaAction⟩
 

@@ -77,14 +77,14 @@ theorem jacobian_comparison_of_compactness : SpecializedJacobianComparisonStep :
     have := hB 1 (by simp [checkedStrictTests, hWitness])
     simp at this
   set U : Finset (Fin p → K) :=
-    insert u₀ ((s.filter (IsStandard Δ D E)).biUnion fun c => (eventual_base_mem Δ c).toFinset) with hUDef2
+    insert u₀ ((s.filter (IsStandard Δ D E)).biUnion fun c => (tupleOption Δ c).toFinset) with hUDef2
   have hU : ∀ u ∈ U, logJacobian4 D u ≠ 0 ∧ ∀ i, u i ∈ E := by
     intro u hu
     rw [hUDef2, Finset.mem_insert, Finset.mem_biUnion] at hu
     rcases hu with rfl | ⟨c, hc, hu⟩
     · exact ⟨hU0Spec, hU0Mem⟩
     · exact jacobian_ne_zero_and_frame_mem Δ D E (Finset.mem_filter.1 hc).2 (Option.mem_toFinset.1 hu)
-  have hStdMemU : ∀ c ∈ s, ∀ u, IsStandard Δ D E c → eventual_base_mem Δ c = some u → u ∈ U := fun c hc u hWitness hu =>
+  have hStdMemU : ∀ c ∈ s, ∀ u, IsStandard Δ D E c → tupleOption Δ c = some u → u ∈ U := fun c hc u hWitness hu =>
     Finset.mem_insert_of_mem (Finset.mem_biUnion.2 ⟨c, Finset.mem_filter.2 ⟨hc, hWitness⟩, Option.mem_toFinset.2 hu⟩)
   set e := U.equivFin
   set upperUnit : Fin U.card → Fin p → K := fun β => (e.symm β).1 with hRowsDef
@@ -102,7 +102,7 @@ theorem jacobian_comparison_of_compactness : SpecializedJacobianComparisonStep :
     obtain ⟨c, hc, hA, hB⟩ := hs O
     have hWitness := hvalid O c hB
     have hsome := frame_isSome_of_strict_tests Δ D (E : Set K) hk hWitness hB
-    have hu : eventual_base_mem Δ c = some ((eventual_base_mem Δ c).get hsome) := (Option.some_get hsome).symm
+    have hu : tupleOption Δ c = some ((tupleOption Δ c).get hsome) := (Option.some_get hsome).symm
     refine ⟨e ⟨_, hStdMemU c hc _ hWitness hu⟩, ?_⟩
     simp only [hRowsDef, Equiv.symm_apply_apply]
     exact frame_integrality_of_certificate Δ D (E : Set K) m f hWitness hu hA hB i
@@ -192,7 +192,7 @@ theorem jacobian_comparison_of_compactness : SpecializedJacobianComparisonStep :
   have hStdChoice : ∀ w, IsStandard Δ D E (standardRep w) := fun w => hvalid _ _ (hRepMem2 w)
   set good : FinitePlace F → Prop :=
     fun w => (∀ c ∈ T, w c ≤ 1) ∧ ∀ a ∈ constSet, w (z.val (algebraMap k K a)) = 1
-  have hsome : ∀ w, good w → (eventual_base_mem Δ (standardRep w)).isSome := by
+  have hsome : ∀ w, good w → (tupleOption Δ (standardRep w)).isSome := by
     intro w hw
     by_contra hn
     obtain ⟨a, ha⟩ := exists_const_of_frame_none Δ (Option.not_isSome_iff_eq_none.1 hn)
@@ -205,7 +205,7 @@ theorem jacobian_comparison_of_compactness : SpecializedJacobianComparisonStep :
     have h1 := (hLocalSpec20 w _ (hConstMapMemA a (hConstMemS a hmem))).2.1 (hRepMem2 w _ hB)
     exact absurd (hw.2 a hmem) h1.ne
   set slotChoice : FinitePlace F → Fin U.card := fun w => if hg : good w then
-    e ⟨(eventual_base_mem Δ (standardRep w)).get (hsome w hg), hStdMemU _ (hRepFilter w) _ (hStdChoice w) (Option.some_get _).symm⟩ else placeIndex4 w
+    e ⟨(tupleOption Δ (standardRep w)).get (hsome w hg), hStdMemU _ (hRepFilter w) _ (hStdChoice w) (Option.some_get _).symm⟩ else placeIndex4 w
     with hSelectDef
   set localHeight : FinitePlace F → ℝ := fun w => Real.log (w (J (slotChoice w))) -
     if ∃ i, w (unitVals (slotChoice w) i) ≠ 1 then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0 with hEDef3
@@ -253,8 +253,8 @@ theorem jacobian_comparison_of_compactness : SpecializedJacobianComparisonStep :
     have hSizeNonneg2 : 0 ≤ ∑ c ∈ T, Real.posLog (w c) := Finset.sum_nonneg fun _ _ => Real.posLog_nonneg
     have hCoeffNonneg : (0 : ℝ) ≤ sumB + m := by positivity
     by_cases hg : good w
-    · set u := (eventual_base_mem Δ (standardRep w)).get (hsome w hg) with hUDef7
-      have hu : eventual_base_mem Δ (standardRep w) = some u := (Option.some_get _).symm
+    · set u := (tupleOption Δ (standardRep w)).get (hsome w hg) with hUDef7
+      have hu : tupleOption Δ (standardRep w) = some u := (Option.some_get _).symm
       have hUpperEq2 : upperUnit (slotChoice w) = u := by simp [hSelectDef, hg, hRowsDef, hUDef7]
       have hA : ∀ a ∈ checkedIntegralTests Δ D E m f (standardRep w), a ∈ z.A ∧ w (z.val a) ≤ 1 := fun a ha =>
         mem_and_val_le_one_of_mem_valuation z (localChoice w) w.1 (hLocalSpec20 w) (hTSpec a (mG _ (hRepFilter w) a (Finset.mem_union_left _ ha))) (hLocalMem2 w a ha)

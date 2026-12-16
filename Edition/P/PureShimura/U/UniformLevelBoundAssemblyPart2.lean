@@ -69,7 +69,7 @@ theorem uniform_level_bound_assembly (l1 : Siegel2.coefficientNorm2) (routing_lo
       by_cases c : l.1 = p
       exacts [(hRoutingBoundPrime l P (c.trans_ne pp.symm)).elim fun e h => ⟨t', e, dvd_mul_left _ _, h.1⟩,
         (hRoutingBound2 l P c).elim fun e h => ⟨t, e, dvd_mul_right _ _, h.1⟩]
-    obtain ⟨H, k₁, h1, h2, h3, h4⟩ := compare_of_coordinate_dependence l1 routing_lower_bound hAuxInput13 t1 P i le d u.re (Nat.factorial_ne_zero _) hm aeval_mul_of_eigen
+    obtain ⟨H, k₁, h1, h2, h3, h4⟩ := exists_finite_index_subgroup_dualityCondition l1 routing_lower_bound hAuxInput13 t1 P i le d u.re (Nat.factorial_ne_zero _) hm aeval_mul_of_eigen
       (fun N => exists_field_trivial_level l1 routing_lower_bound base a1 hThetaAux24 c2 f1 (hOverExtension _ le_rfl f)) (lc g (g1.trans (A₀ _ hGZeroSpec)) P.O) ⟨⟨(hDomainSpec V U d).1, (hDomainSpec V U d).2.1, b1,
         inf_le_left.trans (by rw [← d.2.2.1, degreeBlock_sup])⟩, ⟨fun a m b q => span_normalizes_of_le_centralizer inf_le_right a m b (by
           rwa [s1, ← d.2.2.1, degreeBlock_sup, degreeBlock_sup, ← sup_assoc]), span_normalizes_of_le_centralizer d.2.2.2.1⟩, s2, b2⟩ tr n1 _

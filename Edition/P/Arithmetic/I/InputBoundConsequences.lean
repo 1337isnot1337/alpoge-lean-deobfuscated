@@ -1,7 +1,7 @@
 /- Reading edition
-Derives the general, left-tail and hyperbolic cases from a double-exponential input bound
-via imported Ackermann-type bounds, and obtains a dual bound from basis data leading to a
-final consequence.
+Derives the general, logarithmic and hyperbolic cases from a double
+exponential input bound. The last argument uses dual bases and
+algebraic relations to obtain a pair of equivariant filtrations.
 -/
 
 import P.Arithmetic.A.AckermannHeightBoundAssembly

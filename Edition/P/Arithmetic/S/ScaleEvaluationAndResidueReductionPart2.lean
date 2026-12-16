@@ -17,7 +17,7 @@ noncomputable section
 namespace ArithmeticCore.G
 open AuxiliaryTheory
 open AuxiliaryTheory.CoordinateModels (LatticeExpression InfiniteDepthScaling)
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (GaussianFiltrationData shearFrame pairedLevelWeights shearedFiltration coordLevel ratio_scalar_descends lowerUnit logT ratIndicator coordinatesOverSlots Orthogonal2 GeometricPoint2 measurable_coordSum)
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (GaussianFiltrationData shearFrame pairedLevelWeights shearedFiltration coordLevel ratio_scalar_descends lowerUnit logT ratIndicator coordinatesOverSlots AuxiliaryEstimateParameters GeometricPoint2 measurable_coordSum)
 
 namespace ScaleEvaluation
 
@@ -150,7 +150,7 @@ theorem stage_subspace_single_eq_cell_nonneg (β : SignedDigitExpansion dep) :
     stageSubspace ζ E σ ⟨0, 0, Pi.single β 1, 0⟩ = d.interp.C.cell {ω | 0 ≤ (ω β).2} := by
   simp only [stage_subspace_zero_eq_cell d, eval_zero_single_eq_snd, zero_mul]
 
-variable {σ} {s : InfiniteDepthScaling} {P : Orthogonal2} (hB : Nonempty (SignedDigitExpansion dep)) (hA : P.A = s.A * σ) (hN : P.N = s.N * σ)
+variable {σ} {s : InfiniteDepthScaling} {P : AuxiliaryEstimateParameters} (hB : Nonempty (SignedDigitExpansion dep)) (hA : P.A = s.A * σ) (hN : P.N = s.N * σ)
   (hΔ : P.Δ = s.ε * P.N)
 include hB hA in
 theorem eval_M_eq_geometric_M : (InfiniteDepthScaling.M dep s (V := ι → ZMod (p ^ n))).eval (stageSubspace ζ E σ) = d.interp.M P := by
@@ -174,7 +174,7 @@ theorem eval_lower_eq_geometric_lower : (InfiniteDepthScaling.CoordPolynomial de
     ext ω
     simp [ratio_scalar_descends]
   have scale : (s.A + s.ε * s.N) * σ = P.A + P.Δ := by rw [hΔ, hA, hN]; ring
-  rw [InfiniteDepthScaling.CoordPolynomial, LatticeExpression.eval_inf, eval_M_eq_geometric_M d hB hA, GeometricPoint2.CoordPolynomial, Orthogonal2.exceptionalRegion,
+  rw [InfiniteDepthScaling.CoordPolynomial, LatticeExpression.eval_inf, eval_M_eq_geometric_M d hB hA, GeometricPoint2.CoordPolynomial, AuxiliaryEstimateParameters.exceptionalRegion,
     d.interp.C.cellInter _ _ P.measurableSet_lower_region (hMeasExists.union hMeasSum), d.interp.C.cellUnion _ _ hMeasExists hMeasSum]
   refine congrArg _ (eq_of_forall_ge_iff fun S => ?_)
   rw [sup_le_iff, and_comm]

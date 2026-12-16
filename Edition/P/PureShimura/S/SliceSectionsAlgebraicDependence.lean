@@ -34,7 +34,7 @@ theorem image_eq_of_mem_image_generalPosition (h : D.GeneralPosition2 B x) (g : 
 theorem slice_is_closed : IsClosed (D.scheme_bound_of_auxiliary_inputs V y) := (cayley_param_bijection _ _ _ D.mem).2.2.2.1.inter
   ((project2 V).closed_of_finiteDimensional.preimage (continuous_sub_right y))
 theorem ne_zero_of_mem2 (E : CoordinateRankEmbedding D 3 w z Δ) (m : y ∈ D.X) : z y ≠ 0 := fun e => (E.exists_uniform_bound8 y m).elim fun a h => h.1 (by rw [e, dotProduct_zero])
-theorem section_norm_le_coord_pow (E : CoordinateRankEmbedding D 3 w z Δ) (M0 : 0 < M) (h : D.hFLe3 M (w * k) f) : ∃ C : ℝ, 0 ≤ C ∧ ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖z y‖ ^ k :=
+theorem section_norm_le_coord_pow (E : CoordinateRankEmbedding D 3 w z Δ) (M0 : 0 < M) (h : D.IsAutomorphicForm M (w * k) f) : ∃ C : ℝ, 0 ≤ C ∧ ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖z y‖ ^ k :=
   let ⟨_, a, b, c⟩ := E.int M k f M0 h
   (root_norm_le_of_monic_homogeneous a fun m => (b m).1).imp fun _ e => ⟨e.1, fun y m => e.2 _ _ (ne_zero_of_mem2 E m) (c y m)⟩
 theorem compare_of_coordinate_dependence (hLocalFinite2 : PureShimura2.F.LocalFinitenessAndTranslateLifting) (h : D.TorsionMatrixCompatibility V y) (ge : D.GeneralPosition2 (D.scheme_bound_of_auxiliary_inputs V y) x) :
@@ -80,8 +80,8 @@ theorem exists_nonvanishing_invariant_section (red : AdaptedPolynomialBasis) (pe
   rwa [← L.arithmeticAction_mul_apply, ← L.arithmeticAction_mul_apply, inv_mul_cancel_right, show γ * β⁻¹ * (β * γ⁻¹) = 1 by group, L.arithmeticAction_one_apply] at this
 
 theorem exists_norm_bound_of_dominant (cn : ProjectiveThetaImageInvariance) (guardedPhi : EntrywiseAnalyticAt.SideFactorFamily) (c : ThetaCoordinateChange D) (E : CoordinateRankEmbedding D 3 w z Δ) (M0 : 0 < M) (a : D.NilpotentConeData) (hZero5 : hasFamilySizeWithAdvice D g)
-    (fx : ∀ j, g *ᵥ countable_algebraicClosure_rat (matrixCentralizer (a.N j)) = countable_algebraicClosure_rat (matrixCentralizer (a.N j))) {k' f'} (hK6 : 0 < k') (h' : D.hFLe3 M k' f') (lo : EntrywiseAnalyticAt.ActiveKeysBounded a k' f')
-    (h : D.hFLe3 M (w * k) f) : ∃ C : ℝ, ∀ x ∈ a.set, ‖certificateBoxes D g (w * k) f x‖ ≤ C * ‖z x‖ ^ k := by
+    (fx : ∀ j, g *ᵥ countable_algebraicClosure_rat (matrixCentralizer (a.N j)) = countable_algebraicClosure_rat (matrixCentralizer (a.N j))) {k' f'} (hK6 : 0 < k') (h' : D.IsAutomorphicForm M k' f') (lo : EntrywiseAnalyticAt.ActiveKeysBounded a k' f')
+    (h : D.IsAutomorphicForm M (w * k) f) : ∃ C : ℝ, ∀ x ∈ a.set, ‖certificateBoxes D g (w * k) f x‖ ≤ C * ‖z x‖ ^ k := by
   have hImageCompact := a.hCompact2.1.image (continuous_const.matrix_mulVec continuous_id : Continuous (g *ᵥ ·))
   have kX : (g *ᵥ ·) '' a.K ⊆ D.X := Set.image_subset_iff.2 fun x m => hZero5.2 x (a.hCompact2.2 m)
   obtain ⟨η, hEtaProp, O, -, hOProp, -, ext⟩ := guardedPhi D M a _ M0 hImageCompact kX
@@ -135,7 +135,7 @@ def IsBoundedModularForm2 (M w k : ℕ) (z : Vec2 D.n ℝ → Fin r → ℂ) (B 
   ∃ C : ℝ, 0 ≤ C ∧ ∀ x, D.GeneralPosition2 B x → ‖F x‖ ≤ C * ‖z x‖ ^ k
 theorem binaryEquiv (cn : ProjectiveThetaImageInvariance) (guardedPhi : EntrywiseAnalyticAt.SideFactorFamily) (hYProperty5 : EntrywiseAnalyticAt.Y.FiniteCuspCover) (hFamilyProp3 : EntrywiseAnalyticAt.localSliceParametrization) (c : ThetaCoordinateChange D) (E : CoordinateRankEmbedding D 3 w z Δ) (M0 : 0 < M) (hCubeMul : 3 ∣ M)
     (n : D.TorsionMatrixCompatibility V y) (hZero5 : hasFamilySizeWithAdvice D g) (fx : ∀ v ∈ project2 V, g *ᵥ v = v)
-    (cm : ∀ γ ∈ D.level2 3, act2 γ '' D.scheme_bound_of_auxiliary_inputs V y = D.scheme_bound_of_auxiliary_inputs V y → g * hgZero2 ℝ γ = hgZero2 ℝ γ * g) (h : D.hFLe3 M (w * k) f) :
+    (cm : ∀ γ ∈ D.level2 3, act2 γ '' D.scheme_bound_of_auxiliary_inputs V y = D.scheme_bound_of_auxiliary_inputs V y → g * hgZero2 ℝ γ = hgZero2 ℝ γ * g) (h : D.IsAutomorphicForm M (w * k) f) :
     IsBoundedModularForm2 M w k z (D.scheme_bound_of_auxiliary_inputs V y) (certificateBoxes D g (w * k) f) := by
   have law := fun γ (u : γ ∈ D.level2 M) s x (m : x ∈ D.X) => slash_equivariance cn hZero5 hZero5 u (cm γ (roundedWeight_le_scaled hCubeMul u) s) (h.2 γ u) m
   obtain ⟨𝒞, fin, hCover, lo⟩ := hYProperty5 D M V y M0 n

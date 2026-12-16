@@ -127,7 +127,7 @@ include g
 theorem A_le2 (j : ℕ) (x : ℕ) (h : j ≤ 9 := by omega) : A j x ≤ F x := (ack_iterate_mono_count h x).trans (g.le x)
 theorem smul_up_eq_self (j : ℕ) (h : j ≤ 99 := by omega) : F^[j] R ≤ hxPolar F R := Function.monotone_iterate_of_id_le (A_le2 g 0) h R
 
-theorem scale_transfer_props (r1 : AlgRelTransitivity F) (de : existsWeightZeroQuotient F) (can : T.IsCanonicalAction) (h : HasBoundedModelData m R) (h' : HasBoundedModelData m' R) {ξ : T.X} (ge : GeneralPosition2 ξ) (γ : T.G)
+theorem firstRadius_of_ratio_bounds (r1 : AlgRelTransitivity F) (de : existsWeightZeroQuotient F) (can : T.IsCanonicalAction) (h : HasBoundedModelData m R) (h' : HasBoundedModelData m' R) {ξ : T.X} (ge : GeneralPosition2 ξ) (γ : T.G)
     (mem_roots_map_of_eval_eq_zero : ∀ l, hCrossIntegral m' (γ • ξ) l ≠ 0 → firstRadius ℂ R (hCrossIntegral m ξ) fun i => hCrossIntegral m' (γ • ξ) i / hCrossIntegral m' (γ • ξ) l) (j : m'.κ) :
     firstRadius ℂ (F (F (F R))) (hCrossIntegral m ξ) (hCrossIntegral m' (γ • ξ) j) := by
   have b := h.1.1
@@ -235,7 +235,7 @@ theorem hEqOn (g : MonotoneWithAckermannLowerBound F) (N : ExplicitInequalities2
     have routing_lower_bound : ∀ j, R ≤ F^[j] R := fun j => Function.id_le_iterate_of_id_le (A_le2 g 0) j R
     refine isBoundedIntegral_mono3 ((en T m (F^[5] R) (frobeniusNorm_mono3 ms.1 (routing_lower_bound 5)) _).1 ξ ge ?_) (smul_up_eq_self g 6)
     rw [ev_inv_action]
-    refine scale_transfer_props g r1 de o.can.1 (model_bounds_mono ms (routing_lower_bound 2)) (model_bounds_mono ms' (routing_lower_bound 2)) ge γ (fun l hl => isAlgebraicOverCoords_mono3
+    refine firstRadius_of_ratio_bounds g r1 de o.can.1 (model_bounds_mono ms (routing_lower_bound 2)) (model_bounds_mono ms' (routing_lower_bound 2)) ge γ (fun l hl => isAlgebraicOverCoords_mono3
       (change_support_weight_bound b (ms'.1.2.1.trans l1) n ((Fintype.card_fin _).trans_le (N.nm D'' M' R s'' hSz).r)
         (N.inducedMap D' D'' η 0 M M' R s' s'' lv hSz sq (fun _ => bounded_zero3 (eq_zero_of_zsmul_eq_zero s'.1)) (squareZeroMap ho)) (frobeniusNorm_mono3 ms'.1 l1).2.2.2.2.2 (ι' := ι') (l := l)
         (ms.1.2.1.trans l1) (ι := ι) ⟨⟨_, norm2 hl⟩, div_self hl, _, ⟨_, hk.2.1.2 _ (o.im.1.le ⟨ξ, rfl⟩), 1, 1, one_ne_zero, one_ne_zero, rfl⟩,

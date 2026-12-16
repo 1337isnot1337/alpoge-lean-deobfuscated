@@ -31,7 +31,7 @@ theorem ThetaVanishingIdeal.comp3 {g h C C' : ℕ} {Ω : Matrix (Fin g) (Fin g) 
 theorem ThetaVanishingIdeal.twice_eight_mul_le_ack_five (slot_degree_growth_bounds : TowerGrowthBounds) (g : ℕ) (h : 0 < g) : 2 * (8 * g) ≤ ack 5 g :=
   ((ThetaVanishingIdeal.twice_eight_mul_le_tower_factorial g _ rfl).trans (slot_degree_growth_bounds.2.2.1 0 g (g + 16) ((Nat.add_le_add_left (by norm_num) g).trans (slot_degree_growth_bounds.2.1 0 g)))).trans (slot_degree_growth_bounds.2.2.2.2.1 (0 + 1) (by norm_num) g h)
 
-theorem ThetaVanishingIdeal.exists_torsion_mul_eval_ne_zero (hul : SubgroupClosurePeriodSubspace) {g : ℕ} {I G : Type} [Fintype I] [AddCommGroup G] {e : Q →+* ℂ} {Λ : AddSubgroup (Fin g → ℂ)} {u : AddSubgroup ((Fin g → ℂ) × G)}
+theorem ThetaVanishingIdeal.exists_period_subspace_prime_vanishing (hul : SubgroupClosurePeriodSubspace) {g : ℕ} {I G : Type} [Fintype I] [AddCommGroup G] {e : Q →+* ℂ} {Λ : AddSubgroup (Fin g → ℂ)} {u : AddSubgroup ((Fin g → ℂ) × G)}
     {H : Matrix (Fin g) (Fin g) ℂ} {ϑ : (Fin g → ℂ) → I → ℂ} {x : G → I → Q} (F : FaithfulThetaEmbedding e Λ u H ϑ x) {z : Fin g → ℂ} {a : G} (h : (z, a) ∈ u) :
     ∃ U : Submodule ℂ (Fin g → ℂ), (∀ z ∈ U, z ∈ Submodule.span ℝ (U ∩ Λ : Set _)) ∧ (∃ m : ℕ, m ≠ 0 ∧ ∃ l ∈ Λ, m • z - l ∈ U) ∧ ∀ n : ℕ, n ≠ 0 → ∀ l ∈ Λ, n • z - l ∈ U →
       ∀ p q, VanishesToOrder (fun m : ℤ => x (m • n • a)) (p * q) → VanishesToOrder (fun m : ℤ => x (m • n • a)) p ∨ VanishesToOrder (fun m : ℤ => x (m • n • a)) q := by
@@ -66,7 +66,7 @@ theorem bounded_multiple_with_prime_vanishing (slot_degree_growth_bounds : Canon
     obtain ⟨b, hb⟩ := ThetaVanishingIdeal.on hFProp.sg (N *ᵥ z₀)
     rw [← hb]
     exact (hFProp.inducedMap b _).2 (i N h z₀ _ b h₀ hb)
-  obtain ⟨U, u1, ⟨k, hK6, l, hl, hk⟩, exists_torsion_mul_eval_ne_zero⟩ := ThetaVanishingIdeal.exists_torsion_mul_eval_ne_zero hul F (hTransfer ψ f N₁ hf n1)
+  obtain ⟨U, u1, ⟨k, hK6, l, hl, hk⟩, hPrimeVanishing⟩ := ThetaVanishingIdeal.exists_period_subspace_prime_vanishing hul F (hTransfer ψ f N₁ hf n1)
   have hImageEq : remaining_condition s.W '' standardLattice2 (8 * A.dim) = Λ := Set.ext fun z => ⟨by rintro ⟨b, hb, rfl⟩; exact (hFProp.localShiftPoint b).2 hb, fun h => by
     obtain ⟨b, rfl⟩ := ThetaVanishingIdeal.on hFProp.sg z
     exact ⟨b, (hFProp.localShiftPoint b).1 h, rfl⟩⟩
@@ -84,7 +84,7 @@ theorem bounded_multiple_with_prime_vanishing (slot_degree_growth_bounds : Canon
   obtain ⟨f', i'⟩ : ∃ f', InducedByPeriodMap s ρ (y ∘ₗ ψ) f' := ⟨_, (hG _ h2).1⟩
   have a' := hTransfer _ f' _ i' e2
   rw [← mulVec_mulVec] at a'
-  generalize N₁ *ᵥ z₀ = z at a' hk exists_torsion_mul_eval_ne_zero
+  generalize N₁ *ᵥ z₀ = z at a' hk hPrimeVanishing
   have hFinOrder : IsOfFinAddOrder (f' (up A P)) := isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨k, Nat.pos_of_ne_zero hK6, F.base.ker.2 _ (by
     have q := adjointPairs _ hk
     rw [mulVec_sub, mulVec_smul] at q
@@ -98,7 +98,7 @@ theorem bounded_multiple_with_prime_vanishing (slot_degree_growth_bounds : Canon
   have hOrderPos := Nat.mul_pos hFinOrder.addOrderOf_pos n0
   have hNsmul := u.nsmul_mem a' (addOrderOf (f' (up A P)))
   rw [Prod.smul_mk, addOrderOf_nsmul_eq_zero] at hNsmul
-  refine ⟨_, hOrderPos, ThetaVanishingIdeal.mul_le_pow_of_pow_bounds finrank_pos s.fd.2 ho nb (ack_le_ack (by norm_num : 7 ≤ 8) le_rfl) ((ack_discriminant_bounds_of_growth _).1 g1).1, exists_torsion_mul_eval_ne_zero _ hOrderPos.ne' _ ((F.base.ker.1 _).1 hNsmul) ?_⟩
+  refine ⟨_, hOrderPos, ThetaVanishingIdeal.mul_le_pow_of_pow_bounds finrank_pos s.fd.2 ho nb (ack_le_ack (by norm_num : 7 ≤ 8) le_rfl) ((ack_discriminant_bounds_of_growth _).1 g1).1, hPrimeVanishing _ hOrderPos.ne' _ ((F.base.ker.1 _).1 hNsmul) ?_⟩
   rw [mul_smul, ← smul_sub, ← neg_sub]
   exact nsmul_mem (neg_mem (hkAddTwo z)) _
 end CanonicalHeights2.P

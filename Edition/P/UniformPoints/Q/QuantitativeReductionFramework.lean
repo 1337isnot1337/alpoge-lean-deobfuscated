@@ -13,7 +13,7 @@ noncomputable section
 namespace UniformPoints2
 open MvPolynomial IntermediateField Set GT
 open Filter hiding map
-open UniformBounds2 (hFLe3 TaggedIndex HasPointsOnFGSubalgebras ForAllFieldExtensions ForAllDerivationBases ForAllAlgClosedCharZero PrimeDefects)
+open UniformBounds2 (TranscendenceBasisWithDualDerivations TaggedIndex HasPointsOnFGSubalgebras ForAllFieldExtensions ForAllDerivationBases ForAllAlgClosedCharZero PrimeDefects)
 open SmoothHypersurfaces2.Vojta (Val HasBoundedRationalExpression HasBoundedAlgebraicRelation GridBoundary HasBoundedImplicitDerivative RestrictsWithDiagonal base_scale_input hundred_le_lam HasComputableWitness)
 open BoundContext (defectIdeal)
 open DerivationHeights.Frame2.J (map_log_jacobian_det)
@@ -29,7 +29,7 @@ def pre (e : ℕ → L) (n : ℕ) (i : Fin n) : L := e i
 def point2 (N : ℕ) (κ : Fin C → L) (e : ℕ → L) (i : ℕ) (j : Fin N) : L := ∑ l, κ l * e ((i.pair j).pair l)
 variable (k) in
 def HasChartJacobianForm [Fintype σ] [DecidableEq σ] (u : σ → K) (m : ℕ) (f : K) : Prop := ∃ (η : Option σ → K) (q : Option σ → k) (χ A B : MvPolynomial (Option σ) k) (i : σ) (D : σ → Derivation k K K),
-  adjoin k (range η) = ⊤ ∧ hFLe3 (η ∘ some) D ∧ Irreducible χ ∧ aeval η χ = 0 ∧ eval q χ = 0 ∧ eval q (pderiv none χ) ≠ 0 ∧ eval q B ≠ 0 ∧ q (some i) = 0 ∧
+  adjoin k (range η) = ⊤ ∧ TranscendenceBasisWithDualDerivations (η ∘ some) D ∧ Irreducible χ ∧ aeval η χ = 0 ∧ eval q χ = 0 ∧ eval q (pderiv none χ) ≠ 0 ∧ eval q B ≠ 0 ∧ q (some i) = 0 ∧
     aeval η B = η (some i) * aeval η A * f * map_log_jacobian_det D u ^ m
 def IsThetaSystemPolynomial [Fintype σ] (n : ℕ) (y : ι → ℂ) (P : MvPolynomial σ ℂ) : Prop := ∃ a : (Fin n → Option σ) → ℂ, (∀ w, HasBoundedAlgebraicRelation n y (a w)) ∧ P = polyOfCoeffs9 a
 def encodedChartWitness (n : ℕ) (y : ι → ℂ) (η : Fin s ⊕ Fin r → ℂ) (m : ℕ) (f : ℂ) : Prop := ∃ (a : Fin n → ℂ) (η' q : Option (Fin r) → ℂ) (χ A B : MvPolynomial (Option (Fin r)) ℂ) (i : Fin r) (v : Fin r → Fin r → ℂ),

@@ -106,7 +106,7 @@ theorem approx_parallelogram_limit_of_inputs (blockSumEmbedding : isBoundedMeasu
   obtain ⟨N, hN⟩ := exists_common_monomial_degree D
   have d0 : F.idealDefinedOver D.θ F.AlgNumbers (siegelBlockMatrices g r) :=
     idealDefinedOver_of_closed_family G b1 hg b main_statement_of_component_inputs D fun T h => ⟨_, ((l.hMatrixInput g r).2.2 T h).1, fun _ a => a.1⟩
-  have pu : ∀ T ∈ siegelBlockMatrices g r, ∀ x ∈ scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T, Orthogonal2 (D.θ T) (D.θ x) := fun T h x a =>
+  have pu : ∀ T ∈ siegelBlockMatrices g r, ∀ x ∈ scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T, NonzeroScalarProportional (D.θ T) (D.θ x) := fun T h x a =>
     (D.sep T h x a.1).2 (mem_orbit_hull _ a)
   refine ⟨d0, fun K => ⟨formsOver_comp_subset _ hN K, fun W => ⟨?_, ?_⟩, fun T hT => ?_⟩, fun γ hγ => ?_⟩
   · rintro ⟨𝒮, s, rfl⟩

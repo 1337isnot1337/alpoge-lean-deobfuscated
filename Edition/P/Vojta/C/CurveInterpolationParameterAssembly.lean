@@ -17,12 +17,12 @@ open scoped Classical
 
 namespace CurveInterpolation
 
-structure Orthogonal2 where
+structure InterpolationParams where
   (g n n₀ n₁ N s M : ℕ)
 
-instance : HasSize Orthogonal2 := ⟨fun π => π.g + π.n + π.n₀ + π.n₁ + π.N + π.s + π.M⟩
+instance : HasSize InterpolationParams := ⟨fun π => π.g + π.n + π.n₀ + π.n₁ + π.N + π.s + π.M⟩
 
-theorem components2 {P : Type} [HasSize P] {ρ : P → Orthogonal2} (h : ShiftChainCondition ρ) : (ShiftChainCondition fun π => (ρ π).g) ∧ (ShiftChainCondition fun π => (ρ π).n) ∧
+theorem components2 {P : Type} [HasSize P] {ρ : P → InterpolationParams} (h : ShiftChainCondition ρ) : (ShiftChainCondition fun π => (ρ π).g) ∧ (ShiftChainCondition fun π => (ρ π).n) ∧
     (ShiftChainCondition fun π => (ρ π).n₀) ∧ (ShiftChainCondition fun π => (ρ π).n₁) ∧ (ShiftChainCondition fun π => (ρ π).N) ∧ (ShiftChainCondition fun π => (ρ π).s) ∧
     ShiftChainCondition fun π => (ρ π).M := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> exact h.of_sz_le fun π => by simp only [sz, id]; omega
@@ -46,17 +46,17 @@ theorem pointedCurveIndex_fewOptimal {P : Type} [HasSize P] {g n₀ n₁ : P →
   have := weight_index_bounded (P := Σ π, auxiliaryWeights (n₀ π) (n₁ π)) (h₀.comp (.sigma2 .id')) (h₁.comp (.sigma2 .id')) fun p => p.2
   exact ((ShiftChainCondition.const 2).mul this).sub2.mul (hg.comp (.sigma2 .id')).sub2
 
-abbrev CoordIndex (π : Orthogonal2) : Type := Box π.n ⊕ Fin π.s ⊕ Fin π.M ⊕ PointedCurveExistence π.g π.n₀ π.n₁ × Fin π.M
+abbrev CoordIndex (π : InterpolationParams) : Type := Box π.n ⊕ Fin π.s ⊕ Fin π.M ⊕ PointedCurveExistence π.g π.n₀ π.n₁ × Fin π.M
 
-def MatchesPlaceEvaluations (π : Orthogonal2) {k K : Type} [Field k] [Field K] [Algebra k K] (y : CoordIndex π → k) (X : Frame k K)
+def MatchesPlaceEvaluations (π : InterpolationParams) {k K : Type} [Field k] [Field K] [Algebra k K] (y : CoordIndex π → k) (X : Frame k K)
     (f : PointedCurveExistence π.g π.n₀ π.n₁ → K) : Prop := IsSmallOrPlaceValue π.N X (fun i => y (.inr (.inl i))) ∧ ∃ Q,
   EnumeratesPlacesWithValues X (fun i => y (.inr (.inl i))) π.N (fun j => y (.inr (.inr (.inl j)))) Q ∧
     ∀ t, y (.inr (.inr (.inr t))) = (Q t.2).val (f t.1)
 
-def HoldsAbove (π : Orthogonal2) (y : CoordIndex π → ℂ) (C : PlaneCurveField) : Prop := ∃ X e,
+def HoldsAbove (π : InterpolationParams) (y : CoordIndex π → ℂ) (C : PlaneCurveField) : Prop := ∃ X e,
   IsNormalizedFrameData π.g π.n₀ π.n₁ π.N π.N C.z X (fun i => y (.inr (.inl i))) e ∧ MatchesPlaceEvaluations π y X fun j => e j.1 j.2
 
-theorem holdsAbove_definable (gadget : EffectiveFormInputs) (wl : CurveDefinabilityRules) (Γ : GaussianRayAgreement) (ρ : Γ.P → Orthogonal2) (y : ∀ π, Γ.X π → CoordIndex (ρ π) → ℂ) (C)
+theorem holdsAbove_definable (gadget : EffectiveFormInputs) (wl : CurveDefinabilityRules) (Γ : GaussianRayAgreement) (ρ : Γ.P → InterpolationParams) (y : ∀ π, Γ.X π → CoordIndex (ρ π) → ℂ) (C)
     (h : ShiftChainCondition ρ) (hy : IsDefinableFamily Γ (fun π => CoordIndex (ρ π)) y) (hC : UniformlyFilteredDefinable Γ C) :
     UniformlyDefinable Γ fun π x => HoldsAbove (ρ π) (y π x) (C π x) := by
   obtain ⟨hg, -, h₀, h₁, hN, hs, hM⟩ := components2 h
@@ -70,7 +70,7 @@ theorem holdsAbove_definable (gadget : EffectiveFormInputs) (wl : CurveDefinabil
     (definable_place_value_table gadget (p.cur.pull υ) (pointedCurveIndex_fewOptimal (hg.comp t) (h₀.comp t) (h₁.comp t)) (.fin (hM.comp t))
       (sub2 hy' fun _ j => .inr (.inr (.inr j))) hQ (he.pull υ))
 
-theorem holdsAbove_countable_fibers (hFiniteCover4 : DirectionalRigidity) (π : Orthogonal2) (C : PlaneCurveField) : HasUniformBoxBound .inl fun y => HoldsAbove π y C := fun c => by
+theorem holdsAbove_countable_fibers (hFiniteCover4 : DirectionalRigidity) (π : InterpolationParams) (C : PlaneCurveField) : HasUniformBoxBound .inl fun y => HoldsAbove π y C := fun c => by
   obtain ⟨r1, r2⟩ := hFiniteCover4 ℂ C.K C.z π.g π.n₀ π.n₁ π.N π.s
   refine (r1.biUnion fun X _ => (r2 X).1.biUnion fun b _ => ((r2 X).2 b).biUnion fun f _ =>
     (countable_tuples_with_range (progressionPlaces X b π.N) π.M).image fun Q => (Sum.elim c (Sum.elim b (Sum.elim (fun j => (Q j).val X.x)
@@ -82,12 +82,12 @@ theorem holdsAbove_countable_fibers (hFiniteCover4 : DirectionalRigidity) (π : 
   rcases v with t | t | t | t
   exacts [rfl, rfl, (h3.2 t).symm, (h4 t).symm]
 
-def hLip2 (π : Orthogonal2) (τ : ValuedPoint (CoordIndex π)) : ℝ := ⨆ w : auxiliaryWeights π.n₀ π.n₁,
+def hLip2 (π : InterpolationParams) (τ : ValuedPoint (CoordIndex π)) : ℝ := ⨆ w : auxiliaryWeights π.n₀ π.n₁,
   distortionFactor τ.v (Matrix.of fun i j => τ.φ (.inr (.inr (.inr (⟨w, i⟩, j)))))
     (wt τ.v (fun i => τ.φ (.inr (.inl i))) (fun j => τ.φ (.inr (.inr (.inl j)))) w)
 
 theorem weightedHeightRatio_ratio_form (gadget : EffectiveFormInputs) (mm : matrixHeightRatioRules) (ratioRule : weightRatioRule) : IsRatioOfValuationSuprema CoordIndex hLip2 := by
-  refine (gadget.mon.many (threePointWeights_fewOptimal Orthogonal2.n₀ Orthogonal2.n₁) fun P _ ρ h w => ?_).1
+  refine (gadget.mon.many (threePointWeights_fewOptimal InterpolationParams.n₀ InterpolationParams.n₁) fun P _ ρ h w => ?_).1
   obtain ⟨hg, -, h₀, h₁, -, hs, hM⟩ := components2 h
   have hw := weight_index_bounded h₀ h₁ w
   exact (mm P (fun π => CoordIndex (ρ π)) (fun π => Fin (ρ π).M) (fun π => dim (ρ π).g (w π)) _ _
@@ -123,11 +123,11 @@ theorem curve_interpolation_of_inputs : curveInterpolationStatement := by
     (valued_estimate_of_regular k.saturated_of_lift_base evalData evalData.growth6 (coeff_valuation_estimate_holds evalData.poly) re)
   have hLiftSpec := independent_sections_of_frame_transfer sp (linear_conditions_avoided_triples hBox12.augmentedJacobian4 (second_input_of_power_relation k.saturated_of_lift_base evalData.exists_order_set_card_eq_finrank re) (germ_uniqueness_generic_roots k.saturated_of_lift_base evalData evalData.growth6 re))
     (eventually_normalized_frame_data sp)
-  obtain ⟨-, pairMap, -, -, -, hPairProp, -⟩ := components2 (P := Orthogonal2) .id'
+  obtain ⟨-, pairMap, -, -, -, hPairProp, -⟩ := components2 (P := InterpolationParams) .id'
   obtain ⟨d, hdSpec⟩ := uniform_box_bound_of_plane_model_fibers gadget wl (V := CoordIndex) pairMap (fun _ => .inl) (fun _ t => t) HoldsAbove (holdsAbove_definable gadget wl) (holdsAbove_countable_fibers hFiniteCover4)
-  obtain ⟨c₁, t₁, h₁⟩ := gadget.height Orthogonal2 CoordIndex _ _ _ (few_optimal_box pairMap) d hdSpec (fun π => Fin π.s)
+  obtain ⟨c₁, t₁, h₁⟩ := gadget.height InterpolationParams CoordIndex _ _ _ (few_optimal_box pairMap) d hdSpec (fun π => Fin π.s)
     (fun π τ i => τ.φ (.inr (.inl i))) ⟨.fin hPairProp, gadget.alg.atom _⟩
-  obtain ⟨c₂, t₂, h₂⟩ := gadget.clear Orthogonal2 CoordIndex _ _ _ (few_optimal_box pairMap) d hdSpec _ (weightedHeightRatio_ratio_form gadget mm ratioRule)
+  obtain ⟨c₂, t₂, h₂⟩ := gadget.clear InterpolationParams CoordIndex _ _ _ (few_optimal_box pairMap) d hdSpec _ (weightedHeightRatio_ratio_form gadget mm ratioRule)
   obtain ⟨B, hBCond, hBAux, hB⟩ := (t₁.nat_cast_real.real_add t₂.abs2).bound
   refine ⟨fun p => c p.2, fun p => B (p.1 + p.2.1 + p.2.2.1 + p.2.2.2 + c p.2 + c p.2 +
     c p.2 * c p.2 * (c p.2 + 1) * c p.2), by fun_prop, by fun_prop, fun g n n₀ n₁ hg h₀ h₁' =>
@@ -138,7 +138,7 @@ theorem curve_interpolation_of_inputs : curveInterpolationStatement := by
   obtain ⟨M, hM, Q, hQ⟩ := en Qbar K X s b hf.branch N
   obtain ⟨σ, C', j, X', hCPrime, hz, hx, hl, hσ, hm, he⟩ := li K C.z X C.coeff_bounds2.1
   have hX : ∀ᶠ _ : Unit in (pure () : Ultrafilter Unit), X'.x = j X.x := .of_forall fun _ => hx
-  let π : Orthogonal2 := ⟨g, n, n₀, n₁, N, s, M⟩
+  let π : InterpolationParams := ⟨g, n, n₀, n₁, N, s, M⟩
   let y : CoordIndex π → Qbar := Sum.elim (fun t => C.G.coeff (box t)) (Sum.elim b (Sum.elim (fun j => (Q j).val X.x)
     fun t => (Q t.2).val (e t.1.1 t.1.2)))
   obtain ⟨_, e1, e2, hTailEst⟩ := ((eventually_normalized_frame_data sp _ _ _ _ _ _ _ _ hl X (fun _ => X') _ hX hσ g n₀ n₁ N N C.z s b e hf).and

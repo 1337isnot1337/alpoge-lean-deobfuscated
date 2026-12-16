@@ -53,7 +53,7 @@ structure AffineWeightedSystem (dep : ι → ℕ) where
   Ω : FiniteRankModel.{0} (PrimeFieldClosure2 p)
   κ : ℝ
   X : GeometricPoint2 p Ω (coordLevel dep) κ
-  P : Orthogonal2
+  P : AuxiliaryEstimateParameters
   ok : P.withinBounds (coordLevel dep) κ
   linearSubstitution : ℕ
   m : AsympMonotone X P linearSubstitution

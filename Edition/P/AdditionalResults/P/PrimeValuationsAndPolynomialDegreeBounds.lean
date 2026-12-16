@@ -189,7 +189,7 @@ theorem valuation_jacobian_le_one {z : κ → R} (h : ∀ a b, O.valuation (D a 
 
 variable [CharZero Ω]
 
-theorem base_scale_input (left_supplement_of_base : AnalyticFrameCoordinates) (coordWeight : adaptedBasisProperties) (f : hFLe3 y D) {u : κ → R} (d : IsValuationAdaptedBasis Ω O u i) (h : ∀ a b, O.valuation (D a (u b)) ≤ 1) :
+theorem base_scale_input (left_supplement_of_base : AnalyticFrameCoordinates) (coordWeight : adaptedBasisProperties) (f : TranscendenceBasisWithDualDerivations y D) {u : κ → R} (d : IsValuationAdaptedBasis Ω O u i) (h : ∀ a b, O.valuation (D a (u b)) ≤ 1) :
     RelativeDerivation Ω O ∧ ∀ z : κ → R, (∀ j, z j ∈ O) → O.valuation (u i) * O.valuation (map_log_jacobian_det D z) ≤ 1 := by
   obtain ⟨⟨D', f', -⟩, c⟩ := left_supplement_of_base Ω R f.fg κ u d.1
   have k := coordWeight Ω R f.fg κ O u i d
@@ -197,7 +197,7 @@ theorem base_scale_input (left_supplement_of_base : AnalyticFrameCoordinates) (c
   rw [(c y D f).2 D' f' z, mul_comm, map_mul, mul_assoc, ← map_mul]
   exact mul_le_one' (valuation_jacobian_le_one h) ((k.2.2.2.2.1 D' f' z).2 m).le
 
-theorem inverted_center_height_bounds (left_supplement_of_base : AnalyticFrameCoordinates) (coordWeight : adaptedBasisProperties) (f : hFLe3 y D) (q : pairConsistencyIndicator (Function.update y i (y i)⁻¹) (X i : MvPolynomial κ Ω) O) :
+theorem inverted_center_height_bounds (left_supplement_of_base : AnalyticFrameCoordinates) (coordWeight : adaptedBasisProperties) (f : TranscendenceBasisWithDualDerivations y D) (q : pairConsistencyIndicator (Function.update y i (y i)⁻¹) (X i : MvPolynomial κ Ω) O) :
     RelativeDerivation Ω O ∧ (∀ z : κ → R, (∀ j, z j ∈ O) → O.valuation (map_log_jacobian_det D z) ≤ ht y O) ∧ ht y O = O.valuation (y i) ∧
       ∀ (Q : MvPolynomial κ Ω) N, O.valuation (aeval y Q) ≤ O.valuation (y i) ^ N → degreeOf i Q ≤ N := by
   have fr := q.valuation_aeval_eq_one_of_not_mem_vars2 (i := i) (by simp)
@@ -233,7 +233,7 @@ variable (up : ∀ (O : ValuationSubring R) i t, (∀ a : MvPolynomial κ Ω, O.
   t ≠ 0 → O.valuation t < 1 → IsValuationAdaptedBasis Ω O (Function.update y i t) i)
 include up
 
-theorem exists_uniform_denominator_jacobian_bound (left_supplement_of_base : AnalyticFrameCoordinates) (coordWeight : adaptedBasisProperties) (eta : derivationPreservationEtaleAdjoin) (f : hFLe3 y D) [FiniteDimensional (adjoin Ω (range y)) R] : ∃ d : R, d ≠ 0 ∧
+theorem exists_uniform_denominator_jacobian_bound (left_supplement_of_base : AnalyticFrameCoordinates) (coordWeight : adaptedBasisProperties) (eta : derivationPreservationEtaleAdjoin) (f : TranscendenceBasisWithDualDerivations y D) [FiniteDimensional (adjoin Ω (range y)) R] : ∃ d : R, d ≠ 0 ∧
     ∀ (π : MvPolynomial κ Ω) O, Prime π → pairConsistencyIndicator y π O → RelativeDerivation Ω O ∧ ∀ z : κ → R, (∀ j, z j ∈ O) → O.valuation d * O.valuation (map_log_jacobian_det D z) ≤ 1 := by
   classical
   have := charZero_of_injective_algebraMap (algebraMap Ω (adjoin Ω (range y))).injective
@@ -285,7 +285,7 @@ theorem exists_uniform_denominator_jacobian_bound (left_supplement_of_base : Ana
     rw [map_mul, q.2.2 Q (r π O p q co), one_mul, O.valuation_le_one_iff] at l
     exact l
 
-theorem exists_denominator_tagged_index_span (left_supplement_of_base : AnalyticFrameCoordinates) (coordWeight : adaptedBasisProperties) (eta : derivationPreservationEtaleAdjoin) (level2 : uniformGeneralTypeBound) (f : hFLe3 y D) (ι : Type) [Fintype ι] (x : ι → R) :
+theorem exists_denominator_tagged_index_span (left_supplement_of_base : AnalyticFrameCoordinates) (coordWeight : adaptedBasisProperties) (eta : derivationPreservationEtaleAdjoin) (level2 : uniformGeneralTypeBound) (f : TranscendenceBasisWithDualDerivations y D) (ι : Type) [Fintype ι] (x : ι → R) :
     ∃ δ ≠ 0, ∃ (c n : ℕ) (μ : Fin n → R), ∀ m a g, TaggedIndex D m (fun O => ht x O ^ a) g →
       δ ^ (m + a + 1) * g ∈ Submodule.span Ω (insert 1 (range y)) ^ (c * (m + a + 1)) * toFamily2 Ω μ := by
   have := fg_top_iff.1 f.fg

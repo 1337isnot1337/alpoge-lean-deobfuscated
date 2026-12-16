@@ -140,7 +140,7 @@ private theorem smul_add_assoc_of_orthogonal {X : Type} [MetricSpace X] [MetricC
 
 namespace GrowthLiftData
 
-variable [W.IsDense] (O : GrowthLiftData D η l G) (h : Orthogonal2 p η l) (hG : Good D η l j G) {g : LinearGroup p j}
+variable [W.IsDense] (O : GrowthLiftData D η l G) (h : WindowBounds p η l) (hG : Good D η l j G) {g : LinearGroup p j}
 
 def IsOrthogonalWithZeroGram (g : LinearGroup p j) (y : O.T.N.F) : Prop :=
   ∀ i, MetricCone.Orthogonal2 (O.G' (basisImage g i)) (O.coordinateOpposite g i) y ∧ pairing2 (O.G' (basisImage g i)) y = 0

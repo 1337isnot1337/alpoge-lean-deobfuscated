@@ -68,7 +68,7 @@ def rowFactor (m : J → CombinedMaskIndex x → F) (z : BaseInputIndex J CodeBi
 variable {A paddedTensor c} {π : J → J} {m : J → CombinedMaskIndex x → F}
 lemma cut_out_inactive_row_sum (h : Bool) {j : J} (a : c j (.inl true) ≠ 1) (z : m j = 0) :
     CutOutInWeight2 (selectSide c h) (exists_rounded_average h (m j) w) fun y => ∑ θ, rowFactor A c m y j θ := by
-  refine (((CutOutInWeight2.abelianProd fun q : TaggedSlotIndex x w => CutOutInWeight2.compare_of_coordinate_dependence (sd := selectSide c h) (T := fun y => indicator2 (y (.inr (j,
+  refine (((CutOutInWeight2.abelianProd fun q : TaggedSlotIndex x w => CutOutInWeight2.cutOutInWeight_zero_of_depends_on_side (sd := selectSide c h) (T := fun y => indicator2 (y (.inr (j,
       q)) = 0))
       (selectSide c h (.inr (j, q))) fun y y' hy => by rw [hy _ rfl]).mul
     (cut_out_block_equality (selectSide c h) fun q => .inl (.inr (q.1, j, q.2)))).mono ?_).congr fun y => ?_
@@ -109,7 +109,7 @@ lemma cut_out_translated_factor_sum (h3 : HasTranslatedWeightBound paddedTensor 
     exact (h3 κ.2 (replaceActivityBit c fun j => m j (.inr κ)) v α).reindex2 (propEquiv := selectSide c h)
       (fun p => .inr (p.1, (κ.1, ⟨κ.2, p.2⟩))) fun p => by simp [selectSide, replaceActivityBit, hκ]
   · rw [if_neg hκ]
-    exact CutOutInWeight2.compare_of_coordinate_dependence false fun y y' hy => by
+    exact CutOutInWeight2.cutOutInWeight_zero_of_depends_on_side false fun y y' hy => by
       simp only [translateWitt, fun p : J × BlockCoordinate κ.2 w => hy (.inr (p.1, κ.1, ⟨κ.2, p.2⟩)) (by simp [selectSide, hκ])]
 
 lemma row_and_slot_weight_bound (h : Bool) (z : ∀ j, wt (fun κ => m j (.inr (h, κ))) ≤ 1) :

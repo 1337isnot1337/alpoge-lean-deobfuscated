@@ -43,7 +43,7 @@ theorem fin (hF : ∀ R, ContainsSpecialLinear2 R → F R ≤ ack 23 R) (hxLarge
     have e : ack 24 (x + (i + 1)) = ack 23 (ack 24 (x + i)) := ack_succ_succ 23 _
     rw [Function.iterate_succ_apply', e]
     exact (g.mono ih).trans (hF _ (le_trans hxLarge ((Nat.le_add_right x i).trans (lt_ack_right 24 _).le)))
-theorem discriminant_estimates_le_bound (hF : ∀ R, ContainsSpecialLinear2 R → F R ≤ ack 23 R) {s g₀ r R M R₂ δ : ℕ} (hR : R = F (s + 65536)) (l : g₀ + r ≤ R)
+theorem nested_A_one_le_ack_26 (hF : ∀ R, ContainsSpecialLinear2 R → F R ≤ ack 23 R) {s g₀ r R M R₂ δ : ℕ} (hR : R = F (s + 65536)) (l : g₀ + r ≤ R)
     (hM : M = (E 9 (g₀ + 65536) + F R).factorial) (bM : ContainsSpecialLinear2 M) (h₂ : R₂ = E 95 M + R) (hb : b ≤ (r * r + 1) * M ^ (g₀ + g₀) * F R₂) :
     A 1 (F (A 1 (F (F (A 1 (δ + F (R + M)) + R₂) + R₂) + (b + 65536)) + R₂) + F (R + M)) ≤ ack 26 (δ + s + 1) := by
   have t : δ + s + 65536 + 19 ≤ ack 26 (δ + s) := by
@@ -124,7 +124,7 @@ theorem adjoin_eq_top_of_tower_generators : AutomorphicZilberPinkReduction := fu
     (all g r M R₂ B (lv 9 le_rfl) ⟨by omega, s2.2.1⟩ s2.2.2.1)
   refine pow_bound_le_counting_bound (hSatAux n D μ₀ h₀ Λ Γ _ _ ((Nat.le_add_left _ _).trans (hShiftLeF.trans r1)) (small_mono28 s1.1 r1) hLambdaSpec (index_mono h₂ (by omega))
     (fun _ _ l => normExponent (ack_mono_right 6 (Nat.add_le_add_right (normExponent (normExponent l)) _)))
-    (sat n D μ₀ h₀ Λ _ gp.1 k)) fun δ => discriminant_estimates_le_bound hFGrowth hF hR.symm s1.2.1 hM bM h2 ?_
+    (sat n D μ₀ h₀ Λ _ gp.1 k)) fun δ => nested_A_one_le_ack_26 hFGrowth hF hR.symm s1.2.1 hM bM h2 ?_
   rw [Fintype.card_prod, Fintype.card_fin]
   exact Nat.mul_le_mul (card_coords_le _ _ _) (nm.nm _ M R₂ s2.2.2.1.1 ⟨m0, hThreeDvdM, hMLeRNext⟩).r
 end ShimuraComponentBounds.LevelChoiceProof

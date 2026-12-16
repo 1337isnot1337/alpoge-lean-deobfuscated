@@ -1,7 +1,7 @@
 /- Reading edition
-Shows that homogeneous equations survive specialization and that evaluation on the
-specified subring respects polynomial operations, determinants and a differential
-expression.
+Tracks equations, determinants and differential expressions through specialization.
+Under the stated quantitative hypotheses, either infinitely many stabilizer
+elements preserve the equations or the logarithmic height is bounded.
 -/
 
 module

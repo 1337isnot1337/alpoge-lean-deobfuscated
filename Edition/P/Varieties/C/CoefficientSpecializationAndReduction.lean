@@ -110,7 +110,7 @@ theorem geometric_point_of_frames : FormLaws → EliminationExists → UniformFr
     obtain ⟨u, u1, h2⟩ := sp s N d p K x τ g Q u₀ w top hw hQ
     obtain ⟨a', h1⟩ := h1 r
     obtain ⟨b', h2⟩ := h2 r
-    obtain ⟨c, hcPos, h3⟩ := discriminant_estimates_le_bound a' one_pos b'
+    obtain ⟨c, hcPos, h3⟩ := exists_exp_log_poly_bound a' one_pos b'
     refine ⟨u * u₀, c, by rw [map_mul]; exact mul_ne_zero u1 u0, fun F _ _ y h ne hr M M0 _ go => ?_⟩
     obtain ⟨H, H1, l1, hHeight⟩ := h3 M |(discr F : ℝ)| M0 (one_le F)
     rw [Nat.mul_one] at l1

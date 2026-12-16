@@ -116,7 +116,7 @@ theorem exists_fin_range_cover_of_encard_le : LieEnvelopeDimensionCondition := f
     exact hz.1
   have hNeTop : σ.indicatorWeight (Function.uncurry T) ≠ ⊤ := by
     obtain ⟨r, hLowerPos, hr⟩ := hT z hz
-    obtain ⟨s, s0, hs⟩ := eventual_base_mem (E := K σ 1) iN (fun j => by
+    obtain ⟨s, s0, hs⟩ := pairConsistencyIndicator_uncurry (E := K σ 1) iN (fun j => by
       obtain ⟨y, hy, s, s0, e⟩ := hN j
       exact (e ▸ p1 y hy s s0 : pairConsistencyIndicator _ (N.col j))) (t := r • T *ᵥ z)
       (fun j => ⟨mul_ne_zero hLowerPos (z0 j), ne_top_of_le_ne_top (hr j) (mul_le_mul_left le_top _)⟩)
@@ -139,7 +139,7 @@ theorem exists_fin_range_cover_of_encard_le : LieEnvelopeDimensionCondition := f
     rw [ENNReal.le_div_iff_mul_le (.inl two_ne_zero) (.inl ofNat_ne_top), mul_comm]
     exact (mul_le_mul_left (by exact_mod_cast two) _).trans (this.trans (le_iSup (fun x : D.P => σ.indicatorWeight (T *ᵥ x.1)) ⟨_, hd⟩))
   have p0 (x) (hx : x ∈ D.P) : pairConsistencyIndicator (K σ ⊤) (T *ᵥ x) := (preperiodic_top_iff σ).2 (ENNReal.iSup_eq_zero.1 S0 ⟨x, hx⟩)
-  obtain ⟨t, t0, ht⟩ := eventual_base_mem hEqZeroOfMulVec (fun j => (mulVec_single_one T j ▸ p0 _ (D.frame.2 j) : pairConsistencyIndicator _ (T.col j))) (t := 1)
+  obtain ⟨t, t0, ht⟩ := pairConsistencyIndicator_uncurry hEqZeroOfMulVec (fun j => (mulVec_single_one T j ▸ p0 _ (D.frame.2 j) : pairConsistencyIndicator _ (T.col j))) (t := 1)
     (fun _ => ⟨one_ne_zero, one_mem _⟩) (p0 _ D.frame.1)
   refine one_ne_zero (D.one.symm.trans ((preperiodic_top_iff σ).1 ⟨1, one_ne_zero, fun p => ?_⟩))
   obtain ⟨r, hLowerPos, hr⟩ := p0 _ (D.mem p.1).1

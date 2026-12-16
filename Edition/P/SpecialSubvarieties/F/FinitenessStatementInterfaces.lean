@@ -12,9 +12,9 @@ noncomputable section
 namespace ShimuraComponentBounds.Q
 open Matrix PureShimura2 MixedShimura3 MixedShimura3.MixedDatum MvPolynomial
 open PureShimuraBounds2 (ContainsSpecialLinear2 A MonotoneWithAckermannLowerBound StrongGrowth coeffBound2)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (coordForm)
-def complementDigitSum {P κ : Type} [Fintype κ] (Θ : P → κ → ℂ) (R : ℕ) (W : Set P) : Prop := coeffBound2 R fun z => ∃ p ∈ W, Orthogonal2 (Θ p) z
+def complementDigitSum {P κ : Type} [Fintype κ] (Θ : P → κ → ℂ) (R : ℕ) (W : Set P) : Prop := coeffBound2 R fun z => ∃ p ∈ W, NonzeroScalarProportional (Θ p) z
 def ConeClosureDefinability : Prop := ∀ (κ : Type) [Fintype κ] R, ContainsSpecialLinear2 R → Fintype.card κ ≤ R →
   (∀ η (𝓔 : Set (MvPolynomial (Option κ) ℤ)), HasBoundedAnnihilatingPolynomial R η → (∀ P ∈ 𝓔, SizeAtMost2 R P) →
     coeffBound2 (A 9 R) fun x : κ → ℂ => ∀ P ∈ 𝓔, ∀ s : ℂ, s ≠ 0 → aeval (fun o => o.elim η (s • x)) P = 0) ∧

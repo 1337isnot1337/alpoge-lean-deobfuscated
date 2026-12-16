@@ -116,7 +116,7 @@ def CurveAtypicalityStatement : Prop := consistentBlockSum fun g r M 𝔲 D => �
   (∀ 𝔩, TorsionMatrixCompatibility 𝔩 (T 0) → (∀ t ∈ Metric.ball (0 : ℂ) 1, T t ∈ scheme_bound_of_auxiliary_inputs 𝔩 (T 0)) →
     HasTranscendenceDegreeAtMost (1 + hFinMod (𝔩 ⊓ specialHull 𝔲 (T 0)) (T 0)) (partitionEntropy T)) → D.IsOptimalAt V (T 0)
 def GrowthStatement : Prop := consistentBlockSum fun g r _ _ D => ∀ V, F.Closed2 (siegelBlockMatrices g r) D.coordForm V → ∀ p ∈ siegelBlockMatrices g r,
-  (∀ p' ∈ siegelBlockMatrices g r, Orthogonal2 (D.θ p) (D.θ p') → D.toFamily2 p' = D.toFamily2 p ∧ (D.IsOptimalAt V p' → D.IsOptimalAt V p)) ∧
+  (∀ p' ∈ siegelBlockMatrices g r, NonzeroScalarProportional (D.θ p) (D.θ p') → D.toFamily2 p' = D.toFamily2 p ∧ (D.IsOptimalAt V p' → D.IsOptimalAt V p)) ∧
   ∀ γ, FixesLowVectors γ → F.Closed2 (siegelBlockMatrices g r) D.coordForm (act2 γ.1 '' V) ∧ D.toFamily2 (act2 γ.1 p) = act2 γ.1 '' D.toFamily2 p ∧
     (D.IsOptimalAt (act2 γ.1 '' V) (act2 γ.1 p) → D.IsOptimalAt V p)
 def AdaptedValuationEstimates : Prop := consistentBlockSum fun g r _ _ D => F.largeCountForcesFamily (siegelBlockMatrices g r) D.θ D.toFamily2 D.KernelTestBounds

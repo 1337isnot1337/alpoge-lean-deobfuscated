@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds
 open MixedShimura3 PureShimura2 PureShimura2.L MixedShimura3.L MixedShimura3.MixedDatum Siegel2.F MixedShimura3.SpecialPointSystem MvPolynomial Module Matrix
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
 theorem refinement_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyticInputs) (heights_statement_holds : FormCharacterization) (trace_mul_neg : frameTransportUnderBasisChange) (l1 : SpecialSubvarietyAxioms) (minorDet3 : LiftDimensionFormula) (sg : ProductModelCriterion) (isAlgebraic_of_galois_equivariant : SpecialThetaRatiosAlgebraic) {k : ℕ} (normExponent : MixedCoordinateModels.ProductModelAndOrbitCriterion k)

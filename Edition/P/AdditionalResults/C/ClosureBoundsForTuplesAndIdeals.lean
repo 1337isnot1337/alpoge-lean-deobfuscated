@@ -43,7 +43,7 @@ theorem kernel_consequences_of_maximal_defect (cmp : HolomorphicCoordinateHeight
   rw [← le_antisymm l (h z' (e z' (FrameworkConditions.self z')) l)]
   exact b
 theorem all (right_base_of_compatible_forms : polynomialClosureProperties) (c : card σ ≤ g) (N : Submonoid (MvPolynomial σ Qbar)) : ∃ P ∈ N, productCoeff (U 2 g) P ∧ ∀ Q ∈ N, Q ≠ 0 → productCoeff g Q → Q ∣ P := by
-  obtain ⟨F, a, b, d, e⟩ := left_independent_input_proof (g := g) (right_base_of_compatible_forms Qbar σ Empty g (by simpa using c)).2.2.2.1
+  obtain ⟨F, a, b, d, e⟩ := exists_finset_prod_mem_submonoid_and_dvd_prod (g := g) (right_base_of_compatible_forms Qbar σ Empty g (by simpa using c)).2.2.2.1
     (fun i l => boundedPoly_C (Nat.zero_lt_of_lt l) (Int.cast_natCast (R := Qbar) i ▸ boundedNum_int (q := i) l)) N
   exact ⟨_, d, ((right_base_of_compatible_forms Qbar σ F (U 1 g) (by rw [Fintype.card_coe]; omega)).2.1 Subtype.val fun l =>
     productCoeff.mono (b l.1 l.2) (le_U 1 g)).2.mono (uniform_comp_le (b := 1) le_rfl), e⟩

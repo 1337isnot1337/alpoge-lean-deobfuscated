@@ -114,7 +114,7 @@ variable {D : Datum2} (C : D.ThetaFamilyData) (c : ThetaCoordinateChange D) {k M
 def automorphyFactor4 (M : ℕ) (i : Fin (C.r M)) (x : Vec2 D.n ℝ) : ℂ := C.θ M x i
 def Sc (M : ℕ) (σ : ℂ ≃+* ℂ) (x x' : Vec2 D.n ℝ) (s r : ℂ) : Prop := s ≠ 0 ∧ r ≠ 0 ∧ (∀ i, automorphyFactor4 C M i x' = s * σ (automorphyFactor4 C M i x)) ∧
   ∀ I, local_constancy_of_analytic_ring c (automorphyFactor4 C M ∘ I) x' = r * σ (local_constancy_of_analytic_ring c (automorphyFactor4 C M ∘ I) x)
-theorem exists_torsion_mul_eval_ne_zero (overflow_le_bucket_capacity : PureShimura2.F.SpecialLieStructure) : ∀ f ∈ relMatrix D, ∀ f' ∈ relMatrix D, (∀ x ∈ D.X, f x * f' x = 0) → (∀ x ∈ D.X, f x = 0) ∨ ∀ x ∈ D.X, f' x = 0 := by
+theorem eq_zero_or_eq_zero_of_mul_eq_zero_on_X (overflow_le_bucket_capacity : PureShimura2.F.SpecialLieStructure) : ∀ f ∈ relMatrix D, ∀ f' ∈ relMatrix D, (∀ x ∈ D.X, f x * f' x = 0) → (∀ x ∈ D.X, f x = 0) ∨ ∀ x ∈ D.X, f' x = 0 := by
   have ir := (overflow_le_bucket_capacity D ⊤ _ EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.left_combined_of_linear_input).2.2.2.2.2.2.2.1
   rw [show D.scheme_bound_of_auxiliary_inputs ⊤ D.y₀ = D.X from Set.ext fun y => and_iff_left (EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.mem_realSpan_top.ge trivial)] at ir
   exact fun f a f' b => ir f f' a.1 b.1
@@ -173,7 +173,7 @@ theorem exists_integral_generator_scaling (a2 : Siegel2.F.GaloisTransitivity) (o
         ⟨mul_ne_zero (e x).1 (e' x).1, by rw [Pi.add_apply, (e x).2, (e' x).2, div_add_div _ _ (e x).1 (e' x).1]; rfl⟩⟩
       algebraMap_mem' := fun r => ⟨1, one_mem _, _, (relMatrix D).algebraMap_mem r, fun x => ⟨one_ne_zero, (div_one _).symm⟩⟩ }
   have kill : ∀ f ∈ relMatrix D, (∀ x : P, f x = 0) → ∀ x ∈ D.X, f x = 0 := fun f a b =>
-    (exists_torsion_mul_eval_ne_zero overflow_le_bucket_capacity f a _ (mul_mem (hMemD i₀) (hF I₀)) fun x hx => mul_eq_zero.2 (or_iff_not_imp_right.2 fun q =>
+    (eq_zero_or_eq_zero_of_mul_eq_zero_on_X overflow_le_bucket_capacity f a _ (mul_mem (hMemD i₀) (hF I₀)) fun x hx => mul_eq_zero.2 (or_iff_not_imp_right.2 fun q =>
       b ⟨x, hx, mul_ne_zero_iff.1 q⟩)).resolve_right fun q => mul_ne_zero h0 h2 (q _ base_point_mem_domain)
   have hHomogEval : ∀ (x : P) e (Q : MvPolynomial _ ℂ), Q.IsHomogeneous e →
       eval (fun i => u i x) Q = eval (C.θ M x) Q / automorphyFactor4 C M i₀ x ^ e := fun x e Q h => by
@@ -203,7 +203,7 @@ theorem exists_integral_generator_scaling (a2 : Siegel2.F.GaloisTransitivity) (o
     obtain ⟨s, r, -, -, a, b⟩ := S e h
     exact ⟨⟨x, (C.wf _ _ _ _ h.choose_spec.1).1, (map_ne_zero σ).1 (right_ne_zero_of_mul ((a _).symm.trans_ne x'.2.2.1)),
       (map_ne_zero σ).1 (right_ne_zero_of_mul ((b _).symm.trans_ne x'.2.2.2))⟩, e, h⟩
-  obtain ⟨z, z0, Z, hZTrace, hZGram, hZRatio⟩ := scaleParameter a2 𝓣 (fun f ⟨g, _, h, b, e⟩ f' ⟨g', _, h', b', e'⟩ q => (exists_torsion_mul_eval_ne_zero overflow_le_bucket_capacity h b h' b'
+  obtain ⟨z, z0, Z, hZTrace, hZGram, hZRatio⟩ := scaleParameter a2 𝓣 (fun f ⟨g, _, h, b, e⟩ f' ⟨g', _, h', b', e'⟩ q => (eq_zero_or_eq_zero_of_mul_eq_zero_on_X overflow_le_bucket_capacity h b h' b'
       (kill _ (mul_mem b b') fun x => by
         have := congrFun q x
         rw [Pi.mul_apply, (e x).2, (e' x).2, div_mul_div_comm] at this
@@ -271,11 +271,11 @@ theorem levelProduct (a2 : Siegel2.F.GaloisTransitivity) (hc : Lie.Comparison2) 
   obtain ⟨M₂, p₂, -, f₂, -⟩ := exists_level_wronskian_automorphic c lv wo sl w b
   have p₃ : 0 < M₁ * M₂ * M := by positivity
   have d₃ : 3 ∣ M₁ * M₂ * M := (d₁.mul_right _).mul_right _
-  have f₀ : ∀ i, D.hFLe3 (M₁ * M₂ * M) k (exceptionRateNNReal C i) := fun i => homogeneousCoeffs_of_level_dvd lv d₃ (automorphic_of_tuple_coord w i)
+  have f₀ : ∀ i, D.IsAutomorphicForm (M₁ * M₂ * M) k (exceptionRateNNReal C i) := fun i => homogeneousCoeffs_of_level_dvd lv d₃ (automorphic_of_tuple_coord w i)
   replace f₁ := fun i => homogeneousCoeffs_of_level_dvd lv ((dvd_mul_right M₁ M₂).mul_right M) (f₁ i)
   replace f₂ := fun i => homogeneousCoeffs_of_level_dvd lv ((dvd_mul_left M₂ M₁).mul_right M) (f₂ i)
   have J : ∀ x x', C.IsConjugateAtLevel σ u M x x' → ∀ w (ι : Type) (F F' : ι → Vec2 D.n ℝ → ℂ),
-      (∀ i, D.hFLe3 (M₁ * M₂ * M) w (F i) ∧ D.hFLe3 (M₁ * M₂ * M) w (F' i)) →
+      (∀ i, D.IsAutomorphicForm (M₁ * M₂ * M) w (F i) ∧ D.IsAutomorphicForm (M₁ * M₂ * M) w (F' i)) →
       (∀ x x', C.IsConjugateAtLevel σ u M x x' → ∃ s : ℂ, s ≠ 0 ∧ ∀ i, F' i x' = s * σ (F i x)) → ∀ I J : Fin (c.N + 1) → ι,
         σ (local_constancy_of_analytic_ring c (F ∘ I) x) * local_constancy_of_analytic_ring c (F' ∘ J) x' = σ (local_constancy_of_analytic_ring c (F ∘ J) x) * local_constancy_of_analytic_ring c (F' ∘ I) x' := fun x x' ⟨v, m, g⟩ w ι F F' f q =>
     disjoint_center D C c σ x x' v _ w ι F F' p₃ d₃ m f fun y y' r =>

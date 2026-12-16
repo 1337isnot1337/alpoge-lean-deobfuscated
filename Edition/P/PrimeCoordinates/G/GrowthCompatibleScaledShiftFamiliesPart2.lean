@@ -61,7 +61,7 @@ theorem scaledShiftFamily_apply (c : ℝ≥0) (v : OnePoint (ZMod p)) :
     scaledShiftFamily G c v = c • prependDigit G (evenLinearForm (projectiveLift j v)) ⊞₂ c • G.up (j + 1) (evenLinearForm (projectiveCompanionLift j v)) := by
   rw [even_linear_form_projective_lift, even_linear_form_companion_lift]
   rfl
-variable (h : Orthogonal2 p η l) (hG : Good D η l j G)
+variable (h : WindowParameterBounds p η l) (hG : Good D η l j G)
 include h hG
 
 theorem norm_from_zero_sq_bound (c : ℝ≥0) : norm2 (fibreInterp p Finset.univ (scaledShiftFamily G c) OnePoint.infty) ^ 2 ≤
@@ -101,7 +101,7 @@ theorem scaledShiftFamily_weight_conditions (c : ℝ≥0) (v : OnePoint (ZMod p)
 end NatPrimes
 
 namespace GrowthActionCompatibility
-variable (O : GrowthActionCompatibility D η l G) (h : Orthogonal2 p η l) (hG : Good D η l j G)
+variable (O : GrowthActionCompatibility D η l G) (h : WindowParameterBounds p η l) (hG : Good D η l j G)
 open NatPrimes
 include h hG
 

@@ -23,7 +23,7 @@ theorem exists_renaming_of_fiberCount_eq {Γ : Type} [Fintype Γ] {E E' : Sample
 theorem controlledApprox_rename (g : RenamingGroup) {Ξ x y : W.M.F} (h : ControlledApprox Ξ x y) : ControlledApprox (g • Ξ) (g • x) (g • y) := by
   unfold ControlledApprox asymptoticDist at h ⊢
   simpa only [← smul_comm g _ Ξ, ← smul_box2, _root_.dist_smul] using h
-variable [W.IsDense] {O : GrowthActionCompatibility D η l G} (h : Orthogonal2 p η l) (hG : Good D η l j G) {u Φ : W.M.F}
+variable [W.IsDense] {O : GrowthActionCompatibility D η l G} (h : WindowParameterBounds p η l) (hG : Good D η l j G) {u Φ : W.M.F}
 include h hG
 theorem HasTaggedMatrixLimit.swap_tagged_limit_box (hΦ : HasTaggedMatrixLimit O u Φ) : Φ ⊞₂ upperThreshold η l • G.up (j + 1) (inputCoord p j 2) =
     rho2 _ evenEmbedding (swapBasis p j 1 2) • Φ ⊞₂ upperThreshold η l • G.up (j + 1) (inputCoord p j 1) := by

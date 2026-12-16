@@ -82,7 +82,7 @@ theorem assemble_joint_consequence (ch : PureShimura2.N.BoundedFrobeniusPrime) (
   rw [hj] at hNkLeA
   simp only [hj] at sz bounded_growth ⊢
   generalize wronskianProductTerm C c k = β at sz bounded_growth ⊢
-  have hCoordinateWeight : ∀ i, D.hFLe3 3 (k * 1) (exceptionRateNNReal C i) := fun i => (wt.2 1 _).2 ⟨.X i, isHomogeneous_X _ i, fun x _ => (eval_X (f := C.θ 3 x) i).symm⟩
+  have hCoordinateWeight : ∀ i, D.IsAutomorphicForm 3 (k * 1) (exceptionRateNNReal C i) := fun i => (wt.2 1 _).2 ⟨.X i, isHomogeneous_X _ i, fun x _ => (eval_X (f := C.θ 3 x) i).symm⟩
   let ev : Vec2 D.n ℝ → relMatrix D →+* ℂ := fun x => (Pi.evalRingHom (fun _ => ℂ) x).comp (relMatrix D).val.toRingHom
   have hEvalCompAeval : ∀ {κ : Type} (u : κ → Fin (C.r 3)) x, (ev x).comp (aeval (t ∘ u) : MvPolynomial κ ℂ →ₐ[ℂ] _).toRingHom =
       eval fun o => C.θ 3 x (u o) := fun u x => ringHom_ext (fun a => (congrArg (ev x) (aeval_C _ a)).trans (eval_C a).symm)

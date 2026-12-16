@@ -21,7 +21,7 @@ theorem coord_ratio_mem_chart (X : ImportedModel L K) (b i : Fin (X.M + 1)) : X.
 theorem mem_local_ring_of_mem_chart (q : PrimeSpectrum (X.chart2 b)) {a : K} (ha : a ∈ X.chart2 b) : a ∈ X.localRing2 b q :=
   ⟨1, fun h => q.isPrime.ne_top ((Ideal.eq_top_iff_one _).mpr h), by simpa using ha⟩
 
-def compare_of_coordinate_dependence (q : PrimeSpectrum (X.chart2 b)) : Subalgebra L K where
+def localRingSubalgebra (q : PrimeSpectrum (X.chart2 b)) : Subalgebra L K where
   carrier := X.localRing2 b q
   mul_mem' := by
     rintro y w ⟨s, hs, h1⟩ ⟨t, ht, h2⟩
@@ -36,7 +36,7 @@ def compare_of_coordinate_dependence (q : PrimeSpectrum (X.chart2 b)) : Subalgeb
     exact this ▸ add_mem (mul_mem t.2 h1) (mul_mem s.2 h2)
   algebraMap_mem' r := mem_local_ring_of_mem_chart q ((X.chart2 b).algebraMap_mem r)
 
-theorem mem_localization_iff_mem_local_ring {q : PrimeSpectrum (X.chart2 b)} {a : K} : a ∈ compare_of_coordinate_dependence q ↔ a ∈ X.localRing2 b q := Iff.rfl
+theorem mem_localization_iff_mem_local_ring {q : PrimeSpectrum (X.chart2 b)} {a : K} : a ∈ localRingSubalgebra q ↔ a ∈ X.localRing2 b q := Iff.rfl
 
 theorem ne_zero_of_notMem {q : PrimeSpectrum (X.chart2 b)} {s : X.chart2 b} (hs : s ∉ q.asIdeal) : (s : K) ≠ 0 :=
   fun h => hs ((Subtype.ext h : s = 0) ▸ q.asIdeal.zero_mem)
@@ -57,7 +57,7 @@ theorem generator_mem_local_span (q : PrimeSpectrum (X.chart2 b)) {ι : Type} [F
   refine ⟨fun j => if j = i then 1 else 0, fun j => ?_, by simp⟩
   dsimp only
   split_ifs
-  exacts [(compare_of_coordinate_dependence q).one_mem, (compare_of_coordinate_dependence q).zero_mem]
+  exacts [(localRingSubalgebra q).one_mem, (localRingSubalgebra q).zero_mem]
 
 theorem exists_eq_div_of_mem_chart (X : ImportedModel L K) (b : Fin (X.M + 1)) (y : K) :
     ∃ a s : K, a ∈ X.chart2 b ∧ s ∈ X.chart2 b ∧ s ≠ 0 ∧ y = a / s := by

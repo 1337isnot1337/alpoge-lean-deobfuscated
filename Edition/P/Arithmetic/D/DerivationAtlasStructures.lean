@@ -133,7 +133,7 @@ structure IsIntegralAnnulusPresentation (z : F) (c : K) (η : F) (Φ : MvPolynom
   root : η = MvPolynomial.aeval ![z, ι c / z, η] Φ
   least : (X - MvPolynomial.aeval ![C z, C (ι c / z), X] Φ : F[X]).natDegree = Module.finrank K⟮z⟯ F
 
-def compare_of_coordinate_dependence (z : F) (c : K) (η : F) : Set F := {g | ∃ A B : MvPolynomial (Fin 3) K, (∀ m, ‖A.coeff m‖ ≤ 1) ∧
+def localIntegralFractions (z : F) (c : K) (η : F) : Set F := {g | ∃ A B : MvPolynomial (Fin 3) K, (∀ m, ‖A.coeff m‖ ≤ 1) ∧
   (∀ m, ‖B.coeff m‖ ≤ 1) ∧ ‖B.coeff 0‖ = 1 ∧
   g = MvPolynomial.aeval ![z, ι c / z, η] A / MvPolynomial.aeval ![z, ι c / z, η] B}
 
@@ -143,7 +143,7 @@ structure Hypotheses2.IsAdapted3 {D : Derivation K F F} {z : F} {c : K} (H : Hyp
   only : ∀ a u (t : K), InOpenDiscOrAnnulus c a → IsGeometricValuation K u → u (z - ι a) < 1 → ‖t‖ < 1 → u (η - ι t) < 1 →
     ∀ g, u g ≤ 1 ↔ H.u a g ≤ 1
 def HasCoprimeRationalUnitFactorization (z : F) (c : K) (η : F) : Prop := ∀ g : F, g ≠ 0 → ∃ P Q : K[X], IsCoprime P Q ∧ P ≠ 0 ∧ Q ≠ 0 ∧
-  g * aeval z Q / aeval z P ∈ compare_of_coordinate_dependence z c η ∧ aeval z P / (g * aeval z Q) ∈ compare_of_coordinate_dependence z c η
+  g * aeval z Q / aeval z P ∈ localIntegralFractions z c η ∧ aeval z P / (g * aeval z Q) ∈ localIntegralFractions z c η
 def AdmissibleWeierstrassParameter (α : K) : Prop := (‖α‖ ≤ 1 ∧ ‖α ^ 3 - 27‖ = 1) ∨ 1 < ‖α‖
 end
 

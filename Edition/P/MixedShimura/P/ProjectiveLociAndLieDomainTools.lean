@@ -42,11 +42,11 @@ theorem toFiltration_smul2 {κ : Type} {P : MvPolynomial κ ℂ} {k : ℕ} (h : 
   simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, e]
   ring
 theorem eq_zero_iff_of_proportional {A κ : Type} {θ : A → κ → ℂ} {K : Set ℂ} {f : A → ℂ} (hf : f ∈ F.formsOver θ K) {a b : A}
-    (h : Orthogonal2 (θ a) (θ b)) : f b = 0 ↔ f a = 0 := by
+    (h : NonzeroScalarProportional (θ a) (θ b)) : f b = 0 ↔ f a = 0 := by
   obtain ⟨k, P, hP, -, rfl⟩ := hf
   obtain ⟨s, hs, e⟩ := h
   simp only [e, toFiltration_smul2 hP, mul_eq_zero, pow_eq_zero_iff', hs, false_and, false_or]
-theorem locus_eq_of_proportional {A κ : Type} {X : Set A} {θ : A → κ → ℂ} (K : Set ℂ) {a b : A} (h : Orthogonal2 (θ a) (θ b)) :
+theorem locus_eq_of_proportional {A κ : Type} {X : Set A} {θ : A → κ → ℂ} (K : Set ℂ) {a b : A} (h : NonzeroScalarProportional (θ a) (θ b)) :
     F.compare_of_coordinate_dependence X θ K b = F.compare_of_coordinate_dependence X θ K a := by
   ext t
   exact and_congr_right fun _ => forall₂_congr fun f hf => by rw [eq_zero_iff_of_proportional hf h]

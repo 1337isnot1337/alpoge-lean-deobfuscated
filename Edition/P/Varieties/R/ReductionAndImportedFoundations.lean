@@ -42,7 +42,7 @@ def JacobianValuationBound {n : ℕ} {K R : Type} [Field K] [Field R] [Algebra K
     V.valuation g ≤ V.valuation ρ ^ m → ∀ V' : ValuationSubring R, (∀ c ∈ O, algebraMap K R c ∈ V') → UniformBounds2.HasLogJacobianValuationBound D V' m g 1
 
 def DvrJacobianBound : Prop := ForDvrReductions fun _ n K R _ _ _ O π J x => ∀ V (y : Fin n → R) (D : Fin n → Derivation K R R),
-  IsReductionValuationRing π J x V → UniformBounds2.hFLe3 y D → JacobianValuationBound O V D
+  IsReductionValuationRing π J x V → UniformBounds2.TranscendenceBasisWithDualDerivations y D → JacobianValuationBound O V D
 
 def ReductionValuationUnique : Prop := ForDvrReductions fun N n K R _ _ _ O π J x => ∀ (d' : ℕ) (I' : Ideal (Poly2 N K)) (x' : Fin N → R) V V',
   importedIsModel n d' 0 0 I' → SmoothCase2.ImportedIsSmooth n (I'.comap (map O.subtype)) → BirationalCase2.IsHomogeneousGenericPoint I' x' →

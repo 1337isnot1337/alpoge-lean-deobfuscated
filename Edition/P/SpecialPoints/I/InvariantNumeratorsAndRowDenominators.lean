@@ -21,7 +21,7 @@ theorem valuation_condition_algebraic_iff (cn : EntrywiseAnalyticAt.ProjectiveTh
     (fx : ∀ g ∈ m.Γ, ∀ π, μ.IsPullback2 (o.mat g) π → π (ψ f) = ψ f) (h : U * ψ f ∈ polynomialGrowthLiftSubring μ) :
     ∃ Φ ∈ T.perm_apply_eq_of_fixes_torsion m.Γ, T.extendedDegree j Φ ∧ T.φ f * T.ι u = T.ι Φ := by
   obtain ⟨G, hG, hGRest⟩ := h
-  have coordForm : D.hFLe3 3 (T.k * j) G := ⟨hG, fun γ k y hy => by
+  have coordForm : D.IsAutomorphicForm 3 (T.k * j) G := ⟨hG, fun γ k y hy => by
     obtain ⟨g, hg⟩ := (o.inj.2 _).2 (isBoundedMeasurable2.exists_denomIso_of_mem_congruence k)
     have hGMemGamma : g ∈ m.Γ := (hm.level2 g).2 ⟨γ, k, by rw [Matrix.one_mul, Matrix.mul_one]; exact hg⟩
     obtain ⟨π₀, p₀, -⟩ := (discrete_value_height_bounds_holds T).2.1 g

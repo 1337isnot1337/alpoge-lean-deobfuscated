@@ -21,7 +21,7 @@ theorem agreesOn_sup {E F : ComplexSubfield} {σ τ : ℂ ≃+* ℂ} (a : IsRela
     show σ (algebraMap ℚ ℂ q) = τ (algebraMap ℚ ℂ q); simp) a b m
 theorem exists_ringEquiv_extend_embedding (F : ComplexSubfield) [FiniteDimensional ℚ F] (φ : F →+* ℂ) : ∃ σ : ℂ ≃+* ℂ, ∀ y : F, σ y = φ y :=
   (Siegel2.F.complex_extensions_and_independence F.toSubfield (Module.finBasis ℚ F).equivFun.injective.countable).1 φ
-theorem left_independent_input_proof (E F : ComplexSubfield) [NumberField E] [NumberField ↥(E ⊔ F)] {c : ℕ} (hE : finrank ℚ E ≤ c) (hF : 20 * c ^ 6 ≤ finrank ℚ F)
+theorem prod_embeddings_le_inv (E F : ComplexSubfield) [NumberField E] [NumberField ↥(E ⊔ F)] {c : ℕ} (hE : finrank ℚ E ≤ c) (hF : 20 * c ^ 6 ≤ finrank ℚ F)
     (s : Finset (ℂ ≃+* ℂ)) (hs : s.card ≤ c) (f : ℂ → ℝ) (hAtZero3 : ∀ z, 0 ≤ f z) (ξ : ↥(E ⊔ F)) {A ρ : ℝ} (A1 : 1 ≤ A) (hRhoNonneg11 : 0 ≤ ρ)
     (hRhoPow3 : ρ ^ c ^ 3 ≤ A⁻¹) (h : ∀ σ : ℂ ≃+* ℂ, f (σ ξ) ≤ A ^ 8 ∧ ((¬ ∃ τ ∈ s, IsRelated2 F σ τ) → f (σ ξ) ≤ 1 ∧
       (IsRelated2 E σ (.refl ℂ) → f (σ ξ) ≤ ρ))) : ∏ φ : ↥(E ⊔ F) →+* ℂ, f (φ ξ) ≤ A⁻¹ := by
@@ -245,7 +245,7 @@ theorem haStep (main_statement_of_inputs4 : BoundedSplitPrimeForPairs) (tracePro
     obtain ⟨-, -, -, hPlaceProp, -, rc, -⟩ := τ.pl l hl
     have A1 : (1 : ℝ) ≤ l.1 ^ τ.a l := one_le_pow₀ (one_le_prime l)
     have c1 : 0 < c := Module.finrank_pos.trans_le s.mem_roots_map_of_eval_eq_zero.2.2
-    refine left_independent_input_proof _ _ s.mem_roots_map_of_eval_eq_zero.2.2 hf S hS _ (τ.v l).ν.nonneg ξ A1 (ρ := max (τ.r l) (l.1 ^ τ.a l)⁻¹) (by positivity) ?_ fun σ => ?_
+    refine prod_embeddings_le_inv _ _ s.mem_roots_map_of_eval_eq_zero.2.2 hf S hS _ (τ.v l).ν.nonneg ξ A1 (ρ := max (τ.r l) (l.1 ^ τ.a l)⁻¹) (by positivity) ?_ fun σ => ?_
     · obtain e | e := max_choice (τ.r l) (l.1 ^ τ.a l)⁻¹ <;> rw [e]
       exacts [by rwa [← one_div, le_div_iff₀ (by positivity)],
         pow_le_of_le_one (by positivity) (inv_le_one_of_one_le₀ A1) (by positivity)]

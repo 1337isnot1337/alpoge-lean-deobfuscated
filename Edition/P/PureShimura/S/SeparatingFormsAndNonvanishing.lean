@@ -85,7 +85,7 @@ theorem nonvanishing_neighborhood_explicit_holds (cn : ProjectiveThetaImageInvar
   obtain ⟨C, hC⟩ := Real.exists_isLUB ((Set.nonempty_of_mem (mem_fixedSet_one_iff.2 m)).image (norm2 D (k₀ + k) (u * v)))
     ⟨C, Set.forall_mem_image.2 hC⟩
   obtain ⟨-, -, -, -, _, _, G, -⟩ := cn D
-  have C0 : 0 < C := lt_of_not_ge fun n => (exists_torsion_mul_eval_ne_zero overflow_le_bucket_capacity D u v u1.1.1 v1.1.1 fun x q => norm_le_zero_iff.1 (nonpos_of_mul_nonpos_left
+  have C0 : 0 < C := lt_of_not_ge fun n => (isAnalyticallyIrreducible_X overflow_le_bucket_capacity D u v u1.1.1 v1.1.1 fun x q => norm_le_zero_iff.1 (nonpos_of_mul_nonpos_left
     ((hC.1 ⟨x, mem_fixedSet_one_iff.2 q, rfl⟩).trans n) (Real.sqrt_pos.2 (pow_pos (G x q).1 _)))).elim
       (fun z => ne_zero_of_norm_bound (hUBound14 _ (Finset.mem_singleton_self _)) (z _ t.1)) fun z => v2 (z y m)
   obtain ⟨g1, z, hZSpec, hZAux⟩ := normalized_lub_bounds hC C0

@@ -237,7 +237,7 @@ theorem exists_reduction_data {Φ : Type} {ρ : Φ → G →+ G} {φ₁ : Φ} (R
   linear_combination (norm := abel) u0
 end IsLimitData
 
-theorem IsSplitGadget.admissible_of_choice {θ : G →ₗ[ℝ] G} {p : ∀ r, (Fin r → G) → Prop} {E w h : G} (P : IsCartanDecompositionPoint κ θ y p) (T : IsSplitGadget θ y E w)
+theorem IsSplitGadget.half_ad_spec {θ : G →ₗ[ℝ] G} {p : ∀ r, (Fin r → G) → Prop} {E w h : G} (P : IsCartanDecompositionPoint κ θ y p) (T : IsSplitGadget θ y E w)
     (e : h = (2 : ℝ)⁻¹ • w)
     (f : ∀ P : Submodule ℝ G, (∀ (c : ℝ) x, c * (c ^ 2 - 4) * (c ^ 2 - 1) = 0 → ⁅w, x⁆ = c • x → x ∈ P) → ⊤ ≤ P) :
     θ h = -h ∧ ⁅h, ⁅h, ⁅h, y⁆⁆⁆ = ⁅h, y⁆ ∧ (∀ v, ⁅h, v⁆ = v ↔ v ∈ ev w 2) ∧

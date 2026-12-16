@@ -13,7 +13,7 @@ open IntermediateField Set UniformBounds2 UniformBounds2.JacobianHeightBounds De
 namespace ProjectiveVarieties2.K
 
 theorem DualBasisData.iff {k K : Type} [Field k] [Field K] [Algebra k K] (fg : FinitelyGeneratedExtension k K) {n : ℕ} {O : ValuationSubring K} {u : Fin n → K}
-    {i : Fin n} {D : Fin n → Derivation k K K} : HeightResults.IsAdaptedFrame O u i D ↔ IsValuationAdaptedBasis k O u i ∧ Uniform2 O (u i) ∧ hFLe3 u D := by
+    {i : Fin n} {D : Fin n → Derivation k K K} : HeightResults.IsAdaptedFrame O u i D ↔ IsValuationAdaptedBasis k O u i ∧ Uniform2 O (u i) ∧ TranscendenceBasisWithDualDerivations u D := by
   refine ⟨fun ⟨tb, du, un, hDual⟩ => ?_, fun ⟨hTransBasis10, un, hDual12⟩ => ⟨hTransBasis10.1, Matrix.ext fun a b => (hDual12.dual a b).trans Matrix.one_apply.symm,
     fun a => Iff.trans ⟨un.2.2 a, fun h => h.trans_lt un.2.1⟩ (div_mem_iff_valuation_le4 O un.1).symm, hTransBasis10.2.2⟩⟩
   have n0 := tb.1.ne_zero i

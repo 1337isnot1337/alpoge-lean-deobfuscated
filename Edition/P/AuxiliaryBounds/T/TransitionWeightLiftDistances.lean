@@ -57,7 +57,7 @@ theorem integrable_coe_weight {m : Measure ℝ} [IsFiniteMeasure m] (hm : m (Set
   filter_upwards [mem_ae_iff.2 hm] with μ hμ
   rw [Real.norm_eq_abs, NNReal.abs_eq]
   exact_mod_cast hC ⟨μ, hμ, rfl⟩
-theorem integral_sq_clipped_window_error_le (h : Orthogonal2 p η l) {ρ : ℝ≥0} (hρ : 1 ≤ ρ) :
+theorem integral_sq_clipped_window_error_le (h : WindowBounds p η l) {ρ : ℝ≥0} (hρ : 1 ≤ ρ) :
     ∫ μ, ((((fun _ => l.toNNReal) ⊓ ρ • energy η l) μ : ℝ) - (l.toNNReal • windowWeight η l) μ) ^ 2 ∂logMeasure p
       ≤ l ^ 2 / ρ := by
   have hl : (0 : ℝ) < l := by linarith [h.one_le_l]
@@ -79,7 +79,7 @@ theorem integral_sq_clipped_window_error_le (h : Orthogonal2 p η l) {ρ : ℝ�
             exact hμ ((h.energy_le_and_pos_iff μ).2.1 (pos_iff_ne_zero.2 hNonzero))
           simp [Set.indicator_of_notMem hμ, windowWeight, hψ]
     _ ≤ _ := h.integral_sq_energy_deficit_le (ρ := ρ) (by exact_mod_cast hρ)
-variable [W.IsDense] {D : WeightedSupportData W} {G : DigitFamily W j} {O : GrowthLiftData D η l G} (h : Orthogonal2 p η l)
+variable [W.IsDense] {D : WeightedSupportData W} {G : DigitFamily W j} {O : GrowthLiftData D η l G} (h : WindowBounds p η l)
   (hG : Good D η l j G) {c ϱ : ℝ≥0} {β β' : ℝ → ℝ≥0} {x x' : DigitFamily W (j + 1)} (hx : O.Lift ϱ β x)
 include h hG hx
 theorem dist_lift_sq_eq_integral_log_measure (hx' : O.Lift ϱ β' x') {L} (hL : Uniform2 L) :

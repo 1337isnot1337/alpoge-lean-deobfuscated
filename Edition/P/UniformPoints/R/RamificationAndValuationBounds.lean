@@ -77,7 +77,7 @@ theorem height_conductor_bound_iff_inv_mul {D : σ → Derivation k K K} {O : Va
   ⟨fun h => h.smul (by rw [← map_mul, inv_mul_cancel₀ base_specialization, map_one]), fun h => mul_inv_cancel_left₀ base_specialization g ▸ h.smul (mul_one _).le⟩
 
 variable [CharZero k] [Algebra.IsAlgebraic K N] {z : σ → K} {D₀ : σ → Derivation k K K} {D : σ → Derivation k N N}
-theorem valuation_comparison_at_prime (left_supplement_of_base : AnalyticFrameCoordinates) (hFramework2 : jacobianBoundOrAdaptedBasis) (dvr_of_transcendence_center : adaptedBasisProperties) (hLocalJacobianBound : localJacobianBoundProperties) (size2 : JacobianOrPowerRatioBasis) (f₀ : hFLe3 z D₀) (f : hFLe3 (algebraMap K N ∘ z) D) {O : ValuationSubring N} {valSubring3 : ValuationSubring K}
+theorem valuation_comparison_at_prime (left_supplement_of_base : AnalyticFrameCoordinates) (hFramework2 : jacobianBoundOrAdaptedBasis) (dvr_of_transcendence_center : adaptedBasisProperties) (hLocalJacobianBound : localJacobianBoundProperties) (size2 : JacobianOrPowerRatioBasis) (f₀ : TranscendenceBasisWithDualDerivations z D₀) (f : TranscendenceBasisWithDualDerivations (algebraMap K N ∘ z) D) {O : ValuationSubring N} {valSubring3 : ValuationSubring K}
     (o : O.comap (algebraMap K N) = valSubring3) (d : RelativeDerivation k O) {π : N} {π₀ : K} (u : Uniform2 O π) (u₀ : Uniform2 valSubring3 π₀) {e : ℕ} (e0 : 0 < e) (he : O.valuation (algebraMap K N π₀) = O.valuation π ^ e)
     (m : ℕ) (g : K) : HasLogJacobianValuationBound D O m (algebraMap K N g) 1 ↔ HasLogJacobianValuationBound D₀ valSubring3 m (g * π₀ ^ (m - m ⌈/⌉ e)) 1 := by
   have d₀ : RelativeDerivation k valSubring3 := o ▸ right_comap_of_algebraic d
@@ -124,7 +124,7 @@ theorem valuation_comparison_at_prime (left_supplement_of_base : AnalyticFrameCo
   rw [g2, map_mul, map_mul, map_pow, map_pow, map_zpow₀, map_zpow₀, he, ← zpow_natCast _ e, ← zpow_mul, mul_zpow_le_mul_pow_iff p0 u.2.1 ((Valuation.pos_iff _).2 ((map_ne_zero _).2 hBaseSupplement)), ramification_inequality_iff_ceil_div e0,
     ← mul_zpow_le_mul_pow_iff q0 u₀.2.1 ((Valuation.pos_iff _).2 hBaseSupplement), zpow_zero, mul_one, map_mul, g1, map_mul, map_pow, map_pow, map_zpow₀, zpow_add₀ q0.ne', zpow_natCast, mul_assoc]
 
-theorem reduction_main (left_supplement_of_base : AnalyticFrameCoordinates) (hFramework2 : jacobianBoundOrAdaptedBasis) (dvr_of_transcendence_center : adaptedBasisProperties) (hLocalJacobianBound : localJacobianBoundProperties) (size2 : JacobianOrPowerRatioBasis) (f : hFLe3 (algebraMap K N ∘ z) D) : ∃ D₀ μ, hFLe3 (k := k) z D₀ ∧ (∀ O, 0 < μ O) ∧
+theorem reduction_main (left_supplement_of_base : AnalyticFrameCoordinates) (hFramework2 : jacobianBoundOrAdaptedBasis) (dvr_of_transcendence_center : adaptedBasisProperties) (hLocalJacobianBound : localJacobianBoundProperties) (size2 : JacobianOrPowerRatioBasis) (f : TranscendenceBasisWithDualDerivations (algebraMap K N ∘ z) D) : ∃ D₀ μ, TranscendenceBasisWithDualDerivations (k := k) z D₀ ∧ (∀ O, 0 < μ O) ∧
     ∀ (ι : Type) [Fintype ι] (x : ι → K) (c : ℤ) m g, AdaptedHeightBound D₀ μ m (fun O => ht x O ^ c) g ↔ TaggedIndex D m (fun O => ht (algebraMap K N ∘ x) O ^ c) (algebraMap K N g) := by
   have tb : IsTranscendenceBasis k z := IsTranscendenceBasis.of_comp_algebraMap f.tb
   have := tb.isAlgebraic_field

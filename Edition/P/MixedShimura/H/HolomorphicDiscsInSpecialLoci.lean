@@ -15,14 +15,14 @@ variable {g r : ℕ}
 open MvPolynomial
 
 namespace N
-theorem projectively_equivalent_symm {κ : Type} {x y : κ → ℂ} (h : Orthogonal2 x y) : Orthogonal2 y x :=
+theorem projectively_equivalent_symm {κ : Type} {x y : κ → ℂ} (h : NonzeroScalarProportional x y) : NonzeroScalarProportional y x :=
   let ⟨s, a, b⟩ := h
   ⟨s⁻¹, inv_ne_zero a, by rw [b, inv_smul_smul₀ a]⟩
 theorem subset_of_closed6 {A : Type} {X W : Set A} {𝓕 : Set (A → ℂ)} (h : F.Closed2 X 𝓕 W) : W ⊆ X :=
   let ⟨_, _, e⟩ := h
   e ▸ Set.sep_subset _ _
 theorem mem_closed_of_proportional {A κ : Type} {X W : Set A} {θ : A → κ → ℂ} {K : Set ℂ} (h : F.Closed2 X (F.formsOver θ K) W) {a b : A}
-    (ha : a ∈ W) (hb : b ∈ X) (e : Orthogonal2 (θ a) (θ b)) : b ∈ W := by
+    (ha : a ∈ W) (hb : b ∈ X) (e : NonzeroScalarProportional (θ a) (θ b)) : b ∈ W := by
   obtain ⟨T, hT, rfl⟩ := h
   exact ⟨hb, fun f hf => (eq_zero_iff_of_proportional (hT hf) e).2 (ha.2 f hf)⟩
 

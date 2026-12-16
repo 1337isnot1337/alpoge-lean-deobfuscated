@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3
 open PureShimura2 PureShimura2.L MixedShimura3.L MixedDatum Siegel2.F SpecialPointSystem MvPolynomial Module Matrix
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open MixedShimura2 (EventuallyOnPositiveMultiples.mono EventuallyOnPositiveMultiples.conj2)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
@@ -52,7 +52,7 @@ theorem exists_sub_pullback_condition {E E₂ : Datum2} {f f' : Fin E.n → Fin 
 theorem pair_injective {g r : ℕ} {a b c d : Siegel2.CoordinateFamily (g + r)} (h : MixedShimura2.reindexedBlockDiagonal a b = MixedShimura2.reindexedBlockDiagonal c d) : a = c ∧ b = d := by
   have := fromBlocks_inj.1 ((reindex _ _).injective h)
   exact ⟨this.1, this.2.2.2⟩
-theorem projectively_equivalent_trans {κ : Type} {x y z : κ → ℂ} (h : Orthogonal2 x y) (h' : Orthogonal2 x z) (i j : κ) : y i / y j = z i / z j := by
+theorem projectively_equivalent_trans {κ : Type} {x y z : κ → ℂ} (h : NonzeroScalarProportional x y) (h' : NonzeroScalarProportional x z) (i j : κ) : y i / y j = z i / z j := by
   obtain ⟨s, a, rfl⟩ := h
   obtain ⟨s', a', rfl⟩ := h'
   simp only [Pi.smul_apply, smul_eq_mul, mul_div_mul_left _ _ a, mul_div_mul_left _ _ a']

@@ -131,6 +131,6 @@ theorem exists_scale_le_bound (g : ℕ) : ∃ R, Sc (32 * (g + 1) ^ 2) R ∧ ∀
 
 end TorsionPoints2.P.NumericalBounds
 
-theorem TorsionPoints2.P.discriminant_estimates_le_bound : TorsionPoints2.NumericalBounds :=
+theorem TorsionPoints2.P.ackermann_growth_numerical_bounds : TorsionPoints2.NumericalBounds :=
   ⟨fun _ _ _ _ _ _ hR hac hbc hX => TorsionPoints2.P.NumericalBounds.nested_bound_le_higher_level hR hac hbc hX,
     fun a R X hR => TorsionPoints2.P.NumericalBounds.level_bound_properties a R X hR, TorsionPoints2.P.NumericalBounds.exists_scale_le_bound⟩

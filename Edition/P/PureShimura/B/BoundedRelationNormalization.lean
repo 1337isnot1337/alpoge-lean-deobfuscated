@@ -54,7 +54,7 @@ theorem small (h : Condition Y (fun o : Option κ => o.elim k fun _ => 1) (fun y
     simp only [G, map_sum, eval_monomial, Finsupp.prod_pow]
   have hDotEqScaledEval : ∀ v (y : S), m y ⬝ᵥ v = l y ^ (n * k) * eval (u y) (G v) := fun v y => by
     rw [dotProduct_comm]
-    exact (ge v _).symm.trans (estimates6.scale_transfer_props (RingHom.id ℂ) (hHomog11 v) _ _)
+    exact (ge v _).symm.trans (estimates6.eval2_pow_mul_of_isWeightedHomogeneous (RingHom.id ℂ) (hHomog11 v) _ _)
   have hz : ∀ y μ, IsBoundedAlgebraic ((n * k + n : ℕ) * (B₁ + B)) (m y μ) := fun y μ => by
     refine FurtherProperties.P.mono (FurtherProperties.P.abelianProd _ _ (fun o => μ.1 o * (B₁ + B)) fun o _ => FurtherProperties.P.pow ?_ _) ?_
     · cases o with
@@ -191,7 +191,7 @@ theorem hermitianDomain2 {M : Fin (e + 1) → κ → ℤ} {n : ℕ} {H G : MvPol
       exact eval₂_mem (fun μ _ => by rw [optionEquivLeft_coeff_coeff]; exact c1 _) fun j => sum_mem fun i _ =>
         mul_mem (intCast_mem _ _) ((le_sup_right : L ≤ _) (hLBound i (Finset.mem_univ i))))
     ((hPowDiv2.FieldPredicate2.exists_coordinate_polynomial G fun o => o.elim (s ^ k * a y) (ignoreExtra M fun i => s * b y i)).trans (Eq.trans (congrArg (eval · G) (funext fun o => by
-      cases o <;> simp [ignoreExtra, Finset.mul_sum, mul_left_comm])) ((estimates6.scale_transfer_props (RingHom.id ℂ) hHomog11 s _).trans (mul_eq_zero_of_right _ (hComp11 y hy)))))
+      cases o <;> simp [ignoreExtra, Finset.mul_sum, mul_left_comm])) ((estimates6.eval2_pow_mul_of_isWeightedHomogeneous (RingHom.id ℂ) hHomog11 s _).trans (mul_eq_zero_of_right _ (hComp11 y hy)))))
     (le_trans (Nat.cast_le.2 (Polynomial.natDegree_map_le.trans ((natDegree_optionEquivLeft ℂ G).le.trans
       (degreeOf_le_iff.2 fun μ m => h2 μ (g1 m))))) (ex n))
   refine .of_dist_le2 o n1 (mul_left_comm d _ _ ▸ mul_mem (hNRepresentation (g2 ▸ c1 _)) hNBound) ((add_le_add (FurtherProperties.exp_sub_one_add_le (by positivity) (by positivity)) (FurtherProperties.le_exp_sub_one _)).trans
@@ -225,7 +225,7 @@ theorem rel : BoundedSeminormKernelGenerators := by
   have hCastLePow : ∀ x : ℕ, x ≤ (δ + 1) * (k + 2) → (x : ℝ) ≤ (Δ + k + Fintype.card κ + B + 2) ^ (E + 3) := fun x hx =>
     le_trans (by exact_mod_cast hx.trans d2) (pow_le_pow_left₀ (a := (Δ + k + 2 : ℝ)) (by positivity) (by linarith) _)
   generalize (Δ + k + Fintype.card κ + B + 2 : ℝ) ^ (E + 3) = W at hBaseLePow hCastLePow ⊢
-  obtain ⟨r1, r2⟩ := discriminant_estimates_le_bound W ((n * k + n + 1) ^ (e + 2) : ℕ) (n * k + n : ℕ) n k B (Fintype.card κ * (2 * (δ + 1))) e (by linarith)
+  obtain ⟨r1, r2⟩ := poly_bounds_le_pow W ((n * k + n + 1) ^ (e + 2) : ℕ) (n * k + n : ℕ) n k B (Fintype.card κ * (2 * (δ + 1))) e (by linarith)
     (by positivity) hB (by positivity) (by positivity) (by exact_mod_cast n0) hK6
     (by rw [Nat.cast_pow]; exact pow_le_pow_left₀ (by positivity) (hCastLePow _ d3) _) (hCastLePow _ (by omega)) (hCastLePow _ (by omega))
     (by linarith) (by linarith) (by

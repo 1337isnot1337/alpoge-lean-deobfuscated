@@ -15,7 +15,7 @@ attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlg
 variable {g r : ℕ}
 
 theorem embedded_domain_eq : siegelCompressionDomain (firstColumnsEmbedding g r) = siegelBlockMatrices g r := Set.ext fun T => and_congr_right' (by rw [inclusion_sandwich_eq_topLeft])
-theorem frame_eq_chart_frame (T : CoordinateFamily (g + r)) : left_supplement_of_base T = chartFrame (firstColumnsEmbedding g r * (firstColumnsEmbedding g r)ᵀ) T :=
+theorem frame_eq_chart_frame (T : CoordinateFamily (g + r)) : periodBasisMatrix T = chartFrame (firstColumnsEmbedding g r * (firstColumnsEmbedding g r)ᵀ) T :=
   from_cols_eq_chart_frame T _ (fun _ i => by simp) fun _ j => by simp [low]
 theorem graph_difference_set_eq_orbit (𝔨 : Lie (g + r)) (T : CoordinateFamily (g + r)) : {T' ∈ siegelCompressionDomain (firstColumnsEmbedding g r) | -I • inducedMap T' - -I • inducedMap T ∈ toFamily2 𝔨} = MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔨 T := by
   rw [embedded_domain_eq]

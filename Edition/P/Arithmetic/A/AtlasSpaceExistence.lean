@@ -18,13 +18,13 @@ theorem rat_mem {F : Type} [Field F] [CharZero F] (M : ProperIntegralModel F) (y
 
 theorem center_comap_of_stalk_compatible {F F' : Type} [Field F] [Field F'] (i : F →+* F') {M : ProperIntegralModel F} {M' : ProperIntegralModel F'}
     (π : M'.X ⟶ M.X) {y : M'.X}
-    (h : ∀ a, VarietyModels.compare_of_coordinate_dependence M' y (π.stalkMap y a) = i (VarietyModels.compare_of_coordinate_dependence M (π y) a)) {W : ValuationSubring F'}
+    (h : ∀ a, VarietyModels.stalkToField M' y (π.stalkMap y a) = i (VarietyModels.stalkToField M (π y) a)) {W : ValuationSubring F'}
     (hW : HasCenter M' W y) : HasCenter M (W.comap i) (π y) := by
   refine ⟨fun x hx => ?_, fun x hx h1 => ?_⟩ <;> obtain ⟨a, rfl⟩ := (mem_local_ring_iff_exists_stalk_element M).1 hx
   · exact hW.1 ((mem_local_ring_iff_exists_stalk_element M').2 ⟨_, h a⟩)
   · have h2 := valuation_map_eq_one_of_comap W i h1
     obtain ⟨a', ha'⟩ := (mem_local_ring_iff_exists_stalk_element M').1 (hW.2 _ ((mem_local_ring_iff_exists_stalk_element M').2 ⟨_, h a⟩) h2)
-    have h0 : i (VarietyModels.compare_of_coordinate_dependence M (π y) a) ≠ 0 := fun e => by simp [e] at h2
+    have h0 : i (VarietyModels.stalkToField M (π y) a) ≠ 0 := fun e => by simp [e] at h2
     have hu : IsUnit (π.stalkMap y a) := .of_mul_eq_one a' (stalkToField_injective M' y (by
       rw [map_mul, ha', h, mul_inv_cancel₀ h0, map_one]))
     obtain ⟨u, hu⟩ := (isUnit_of_map_unit (π.stalkMap y).hom a hu).exists_right_inv

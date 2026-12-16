@@ -76,7 +76,7 @@ theorem valuation_condition_of_residue_rank (dvr_of_transcendence_center : adapt
   refine (dvr_of_transcendence_center k K fg _ O _ none (adapted_of_unit_polynomial_evaluations w tb l h (inv_ne_zero a0) ?_)).1
   rw [map_inv₀]
   exact inv_lt_one_of_one_lt₀ (not_le.1 fun c => m ((O.valuation_le_one_iff _).1 c))
-theorem exists_basis_eq_derivations (F : hFLe3 z D) : ∃ B : Basis (Fin n) K (Derivation k K K), ∀ i, B i = D i := by
+theorem exists_basis_eq_derivations (F : TranscendenceBasisWithDualDerivations z D) : ∃ B : Basis (Fin n) K (Derivation k K K), ∀ i, B i = D i := by
   have := F.sector_and_auxiliary_inputs
   have s : ∀ (c : Fin n → K) (a : K) (T : Finset (Fin n)), (∑ i ∈ T, c i • D i) a = ∑ i ∈ T, c i * D i a := fun c a T => by
     induction T using Finset.induction_on with
@@ -91,7 +91,7 @@ theorem exists_basis_eq_derivations (F : hFLe3 z D) : ∃ B : Basis (Fin n) K (D
     exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
 
 theorem exists_regular_independent_ratios (left_supplement_of_base : AnalyticFrameCoordinates) (sub : GeneralTypeStableUnderBaseChange) (V : CertificateWiring.generalTypeRatiosGenerate) (tb : IsTranscendenceBasis k z) (gt : GeneralType2 k K) (l : 2 ^ 2 ^ (n + 12) ≤ m) :
-    ∃ D : Fin n → Derivation k K K, hFLe3 z D ∧ ∃ f : Fin (n + 1) → K, (∀ i, f i ≠ 0 ∧ Regular2 D m (f i)) ∧
+    ∃ D : Fin n → Derivation k K K, TranscendenceBasisWithDualDerivations z D ∧ ∃ f : Fin (n + 1) → K, (∀ i, f i ≠ 0 ∧ Regular2 D m (f i)) ∧
       AlgebraicIndependent k fun i : Fin n => f i.succ / f 0 := by
   let Ω := algebraicClosure k K
   have := charZero_of_algebra k Ω

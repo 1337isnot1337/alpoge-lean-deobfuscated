@@ -102,14 +102,14 @@ lemma cut_weight_sum_assignments [Fintype A] {T : (A → F) → (Λ → F) → L
   exact CutOutInWeight2.pairing_radical_bound (by simp) h
 lemma cut_weight_one_side (r : A → Λ) (p : Bool) (hr : ∀ a, sd (r a) = p) (T : (A → F) → LaurentPoly) :
     CutOutInWeight2 sd 0 fun x => T fun a => x (r a) := by
-  exact CutOutInWeight2.compare_of_coordinate_dependence p fun x y hxy => congrArg T (funext fun a => hxy _ (hr a))
+  exact CutOutInWeight2.cutOutInWeight_zero_of_depends_on_side p fun x y hxy => congrArg T (funext fun a => hxy _ (hr a))
 lemma cut_weight_two_inputs_one_side {A' : Type} (r : A → Λ) (r' : A' → Λ) (p : Bool) (hr : ∀ a, sd (r a) = p) (hr' : ∀ a, sd (r' a) = p)
     (T : (A → F) → (A' → F) → LaurentPoly) : CutOutInWeight2 sd 0 fun x => T (fun a => x (r a)) fun a => x (r' a) := by
-  exact CutOutInWeight2.compare_of_coordinate_dependence p fun x y hxy => congrArg₂ T (funext fun a => hxy _ (hr a)) (funext fun a => hxy _ (hr' a))
+  exact CutOutInWeight2.cutOutInWeight_zero_of_depends_on_side p fun x y hxy => congrArg₂ T (funext fun a => hxy _ (hr a)) (funext fun a => hxy _ (hr' a))
 lemma cut_weight_three_inputs_one_side {A' A'' : Type} (r : A → Λ) (r' : A' → Λ) (r'' : A'' → Λ) (p : Bool) (hr : ∀ a, sd (r a) = p)
     (hr' : ∀ a, sd (r' a) = p) (hSideDoublePrime : ∀ a, sd (r'' a) = p) (T : (A → F) → (A' → F) → (A'' → F) → LaurentPoly) :
     CutOutInWeight2 sd 0 fun x => T (fun a => x (r a)) (fun a => x (r' a)) fun a => x (r'' a) := by
-  refine CutOutInWeight2.compare_of_coordinate_dependence p fun x y hxy => ?_
+  refine CutOutInWeight2.cutOutInWeight_zero_of_depends_on_side p fun x y hxy => ?_
   have e : ∀ {B : Type} (q : B → Λ), (∀ a, sd (q a) = p) → (fun a => x (q a)) = fun a => y (q a) :=
     fun q hq => funext fun a => hxy _ (hq a)
   rw [e r hr, e r' hr', e r'' hSideDoublePrime]

@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.T
 open MvPolynomial Filter Topology Set Function PureShimura2 PureShimura2.LinearGroup.isChartPlace MixedShimura3 MixedShimura3.MixedDatum MixedShimura3.T MixedShimura3.M PureShimuraBounds2.U
-open Siegel2 (Orthogonal2 CoordinateFamily)
+open Siegel2 (NonzeroScalarProportional CoordinateFamily)
 open Siegel2.F (Closed2 coordForm IsZeroLocusCorrespondence embed2)
 open MixedShimura2 (co siegelBlockMatrices FixesLowVectors ThetaFamilyStructure)
 open MixedShimura3.LevelStructure4 (projectively_equivalent_symm projectively_equivalent_trans proportional_of_chart_eq ne_zero_of_proportional_right)
@@ -24,7 +24,7 @@ abbrev PointBox (B : MixedDatum g) (r j : ℕ) : Set (Fin j → B.P r) := univ.p
 variable (M θ) in
 abbrev tensorCoordinate2 (p : Fin j → B.P r) (c : Fin j → MixedShimura2.PreservesUpper g r M × κ) : ℂ := ∏ i, stateAt (co M) θ (p i) (c i)
 theorem factor_proportional_of_product2 {A ι : Type} {φ : A → ι → ℂ} {p q : Fin j → A} {c : Fin j → ι} (n : ∏ i, φ (q i) (c i) ≠ 0)
-    (h : Orthogonal2 (fun c : Fin j → ι => ∏ i, φ (p i) (c i)) fun c => ∏ i, φ (q i) (c i)) (i) : Orthogonal2 (φ (p i)) (φ (q i)) :=
+    (h : NonzeroScalarProportional (fun c : Fin j → ι => ∏ i, φ (p i) (c i)) fun c => ∏ i, φ (q i) (c i)) (i) : NonzeroScalarProportional (φ (p i)) (φ (q i)) :=
   have n' := ne_zero_of_proportional_right h n
   proportional_of_chart_eq (Finset.prod_ne_zero_iff.1 n' i (Finset.mem_univ i)) (Finset.prod_ne_zero_iff.1 n i (Finset.mem_univ i)) (funext fun t =>
     (tensorPow_ratio_update n' i t).symm.trans ((MixedShimura2.C.ratio_eq_of_proportional h c _).symm.trans (tensorPow_ratio_update n i t)))
@@ -38,8 +38,8 @@ include L in
 theorem exists_importedModel_pow : ∃ 𝒯, Siegel2.F.ImportedModel (PointBox B r j) (tensorCoordinate2 M θ) 𝒯 :=
   PeriodDomainPowers.exists_imported_model_tensor_power L.mod.choose_spec (Y := PointBox B r j) (π := id) (fun _ u i => u i trivial) fun p u => ⟨p, fun i _ => u i, rfl⟩
 include L in
-theorem product_proportional_iff_orbit (u : p ∈ PointBox B r j) (v : q ∈ PointBox B r j) : Orthogonal2 (tensorCoordinate2 M θ p) (tensorCoordinate2 M θ q) ↔ ∀ i, q i ∈ relfinrank_bounds_of_orbit_card M {p i} := by
-  refine ⟨fun h i => ?_, fun h => PeriodDomainPowers.admissible_of_choice (u := fun i => stateAt (co M) θ (p i)) (v := fun i => stateAt (co M) θ (q i)) fun i =>
+theorem product_proportional_iff_orbit (u : p ∈ PointBox B r j) (v : q ∈ PointBox B r j) : NonzeroScalarProportional (tensorCoordinate2 M θ p) (tensorCoordinate2 M θ q) ↔ ∀ i, q i ∈ relfinrank_bounds_of_orbit_card M {p i} := by
+  refine ⟨fun h i => ?_, fun h => PeriodDomainPowers.proportional_prod (u := fun i => stateAt (co M) θ (p i)) (v := fun i => stateAt (co M) θ (q i)) fun i =>
     (L.sep _ (u i trivial) _ (v i trivial)).2 (h i)⟩
   obtain ⟨c, n⟩ := ne_iff.1 ((exists_importedModel_pow L).choose_spec.ne q v)
   exact (L.sep _ (u i trivial) _ (v i trivial)).1 (factor_proportional_of_product2 n h i)
@@ -58,7 +58,7 @@ theorem e2 (W) : down2 e M W = saturation5 (PointBox B r j) (tensorCoordinate2 M
     fun ⟨o, p, u, v, w⟩ => ⟨p, fun i => ⟨u i trivial, (product_proportional_iff_orbit L u o).1 v i⟩, w⟩⟩
 include L in
 theorem boundedCoannihilator (u : p ∈ PointBox B r j) {c} (n : tensorCoordinate2 M θ p c ≠ 0) : ∃ K ⊆ PointBox B r j, IsCompact K ∧ ∀ᶠ u in 𝓝 (embed2 (tensorCoordinate2 M θ) c p),
-    ∀ z ∈ PointBox B r j, tensorCoordinate2 M θ z c ≠ 0 → embed2 (tensorCoordinate2 M θ) c z = u → ∃ q ∈ K, Orthogonal2 (tensorCoordinate2 M θ q) (tensorCoordinate2 M θ z) := by
+    ∀ z ∈ PointBox B r j, tensorCoordinate2 M θ z c ≠ 0 → embed2 (tensorCoordinate2 M θ) c z = u → ∃ q ∈ K, NonzeroScalarProportional (tensorCoordinate2 M θ q) (tensorCoordinate2 M θ z) := by
   obtain ⟨m0, base_ad_cube_mul_vec, ⟨_, _, hProp⟩, _, b⟩ := L.level2
   have hAux := a.b.hMLeB2 g r M _ _ hProp
   choose K k1_2 k2 hLower8 using fun i => MixedShimura3.LevelStructure4.boundedCoannihilator x hAux b m0 base_ad_cube_mul_vec (u i trivial) (Finset.prod_ne_zero_iff.1 n i (Finset.mem_univ i))

@@ -97,7 +97,7 @@ theorem low (frameCoords2 : UniformBounds2.AnalyticFrameCoordinates) (model : Un
   classical
   obtain ⟨D, hD, -⟩ := (frameCoords2 F E g.1 κ _ b).1
   obtain ⟨M, x, θ, m, N, hModel⟩ := model F E g.1 κ _ D hD g
-  have this (n) : ∃ D' : κ → Derivation k (B n) (B n), IsTranscendenceBasis k (ξ n ∘ e) → hFLe3 (ξ n ∘ e) D' := by
+  have this (n) : ∃ D' : κ → Derivation k (B n) (B n), IsTranscendenceBasis k (ξ n ∘ e) → TranscendenceBasisWithDualDerivations (ξ n ∘ e) D' := by
     by_cases c : IsTranscendenceBasis k (ξ n ∘ e)
     · exact (frameCoords2 k (B n) (fg_of_adjoin_range_eq_top2 (top n)) κ _ c).1.exists.imp fun _ p _ => p
     · exact ⟨0, fun p => (c p).elim⟩

@@ -111,7 +111,7 @@ theorem exists_algebraic_differential_system (a : D.EquivariantBasisChanges D α
   have exists_injective_family_of_distinct_fibers := (C.base M p d).1
   obtain ⟨k', w'⟩ : ∃ k', HasLocalProductExpansion.LaurentPoly D M (C.θ M) k' := exists_injective_family_of_distinct_fibers.full
   obtain ⟨t₀, n0⟩ : ∃ t, automorphyFactor4 C M t y ≠ 0 := Function.ne_iff.1 (exists_injective_family_of_distinct_fibers.model.ne y h.1)
-  have hWeightAll : ∀ j, D.hFLe3 M k (logHeight2 C k α j) := Sum.rec (fun i => homogeneousCoeffs_of_level_dvd lv d (automorphic_of_tuple_coord w i)) f₁
+  have hWeightAll : ∀ j, D.IsAutomorphicForm M k (logHeight2 C k α j) := Sum.rec (fun i => homogeneousCoeffs_of_level_dvd lv d (automorphic_of_tuple_coord w i)) f₁
   have hCompBound := fun J => automorphic_wronskian c wo (F := twistedBlock C k M α ∘ J) fun _ => homogeneous_mul (automorphic_of_tuple_coord w' _) (hWeightAll _)
   have hNeZero38 := (wronskian_product_left_factor c (α := α) hc ce cn w w' t₀ I h.1).trans_ne (mul_ne_zero (pow_ne_zero _ n0) hI)
   have al := fun x m => isAlgebraic_special_wronskian_ratio c (x := x) a2 hc ce cn lv frameworkInput inertia_of_inputs wo wz disjoint_center sl pc hk w p d w' g m a t₀ I
@@ -376,7 +376,7 @@ theorem matrix_point_norm_two_sided (ex : ExistsLocalDifferentialModel) (hProd5 
   rintro ⟨⟨f, α, a, hOneLeIOne, hThreeLePowI, hOneLeCo⟩, w', n', rfl⟩
   refine ⟨(⟨α, hOneLeIOne, hThreeLePowI⟩, a), w', n', congrArg _ ?_⟩
   obtain ⟨M', -, d', f₂, -⟩ := exists_level_wronskian_automorphic c lv wo sl w hOneLeIOne.1
-  have f₀ : ∀ i, D.hFLe3 M' k ((exceptionRateNNReal C ∘ a.1) i) := fun i => homogeneousCoeffs_of_level_dvd lv d' (automorphic_of_tuple_coord w (a.1 i))
+  have f₀ : ∀ i, D.IsAutomorphicForm M' k ((exceptionRateNNReal C ∘ a.1) i) := fun i => homogeneousCoeffs_of_level_dvd lv d' (automorphic_of_tuple_coord w (a.1 i))
   have tt : Subtype.val ∘ t = exceptionRateNNReal C := funext ht
   let w₁ : relMatrix D := ⟨_, (automorphic_wronskian c wo (hRowEq _ f₀ (f₂ a.2.2) a.2.1)).1⟩
   let w₂ : relMatrix D := ⟨_, (automorphic_wronskian c wo f₀).1⟩

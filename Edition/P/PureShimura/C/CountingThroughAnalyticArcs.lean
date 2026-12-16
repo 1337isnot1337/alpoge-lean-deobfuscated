@@ -108,7 +108,7 @@ variable (relfinrank_bounds_of_orbit_card : AdaptedValuationEstimates) (hM : 0 <
   (hEtaPos : 0 < η) {Θ : (Fin a.m → ℂ) × Vec2 D.n ℂ → κ → ℂ}
   (hAnalytic2 : AnalyticOnNhd ℂ Θ (ball 0 (Real.exp (Real.pi * η / M)) ×ˢ ball (D.co D.y₀ x₀) η))
   (hUniform14 : ∀ᶠ x in 𝓝[D.X] x₀, ∀ z y, (∀ j, -η < (z j).im) → D.shift_invariant_of_le (a.coordVal z) x y →
-    Siegel2.Orthogonal2 (Θ (fun j => Siegel2.ex (z j / (2 * M)), D.co D.y₀ x)) (θ y))
+    Siegel2.NonzeroScalarProportional (Θ (fun j => Siegel2.ex (z j / (2 * M)), D.co D.y₀ x)) (θ y))
 include relfinrank_bounds_of_orbit_card hEtaPos in
 theorem energy {W : Set (Vec2 D.n ℝ)} (hW : W ∈ 𝓝[D.X] x₀) : ∃ (ψ : (Fin k → ℂ) → Vec2 D.n ℂ) (r : ℝ), 0 < r ∧ ∀ u ∈ ball 0 r,
     AnalyticAt ℂ ψ u ∧ ψ u ∈ ball (D.co D.y₀ x₀) η ∧ ∃ x ∈ W, movesTo D (G a ξ (0, u)) x₀ x ∧ D.co D.y₀ x = ψ u := by
@@ -176,7 +176,7 @@ theorem chart2 : ∃ r₁ : ℝ, 0 < r₁ ∧ ∀ r : ℝ, 0 < r → r < r₁ �
     exact hQ y t.1 _ (by rw [e1, e2]; exact this)
 
 omit hξ
-theorem compare_of_coordinate_dependence (h0 : GermCountingHypothesis) (sl : LocalUnipotentChart) (B : ℝ) {ε : ℝ} (hε : 0 < ε) : ∃ s ∈ 𝓝[D.X] x₀, SubringCounting ε (PointCountHypotheses V) (HasLocalDeformation V) (tripleNormLimit a B s) := by
+theorem exists_nhdsWithin_subringCounting (h0 : GermCountingHypothesis) (sl : LocalUnipotentChart) (B : ℝ) {ε : ℝ} (hε : 0 < ε) : ∃ s ∈ 𝓝[D.X] x₀, SubringCounting ε (PointCountHypotheses V) (HasLocalDeformation V) (tripleNormLimit a B s) := by
   classical
   obtain ⟨k, ξ, hξ, s1, O, hO, s2⟩ := sl D a x₀ h₀
   replace s1 : ∀ O ∈ 𝓝 0, {x | ∃ p ∈ O, movesTo D (G a ξ p) x₀ x} ∈ 𝓝[D.X] x₀ := s1
@@ -255,7 +255,7 @@ theorem count2 : DefinabilityImpliesCounting := fun h0 _ idealUnit relfinrank_bo
     (fun _ _ h k => h.of_subset_union k fun _ ⟨t, ht, x, m, w⟩ => m.imp (fun m => ⟨t, ht, x, m, w⟩) fun m => ⟨t, ht, x, m, w⟩)
     fun x hx => by
       obtain ⟨η, hEtaPos, Θ, hAnalytic2, m⟩ := hUniform14 D M κ θ 𝒯 hM h3 b a x hx
-      obtain ⟨s, hs, h⟩ := compare_of_coordinate_dependence idealUnit (a.hCompact2.2 hx) relfinrank_bounds_of_orbit_card hM hV hEtaPos hAnalytic2 m h0 sl B hε
+      obtain ⟨s, hs, h⟩ := exists_nhdsWithin_subringCounting idealUnit (a.hCompact2.2 hx) relfinrank_bounds_of_orbit_card hM hV hEtaPos hAnalytic2 m h0 sl B hε
       exact ⟨s, nhdsWithin_mono _ a.hCompact2.2 hs, h⟩
   exact ⟨C, fun T S v hT hS => hC T S v hT fun p hp => ⟨hB (hS p hp).2.1, (hS p hp).1, (hS p hp).2.2⟩⟩
 

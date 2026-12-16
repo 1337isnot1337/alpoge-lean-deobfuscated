@@ -9,7 +9,7 @@ import P.UniformPoints.D.DimensionGrowthAndPolynomialRelations
 set_option autoImplicit false
 namespace UniformPoints2.GradedDimensionBounds
 open MvPolynomial Set Submodule
-theorem copyIndex (hArithmetic5 : SmoothHypersurfaces2.Vojta.ArithmeticComputability2) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (hAnalytic54 : UniformBounds2.localJacobianBoundProperties) (hSectionsBounded : UniformPoints2.sectionsInBoundedSpan) (jac : UniformPoints2.existsUnitJacobianMinor) (left_independent_input_proof : UniformPoints2.SmallPointGapAndCounting) : UniformPoints2.boundedSectionSpan := by
+theorem copyIndex (hArithmetic5 : SmoothHypersurfaces2.Vojta.ArithmeticComputability2) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (hAnalytic54 : UniformBounds2.localJacobianBoundProperties) (hSectionsBounded : UniformPoints2.sectionsInBoundedSpan) (jac : UniformPoints2.existsUnitJacobianMinor) (left_independent_input_proof : UniformPoints2.ComputableQuotientDenominatorBound) : UniformPoints2.boundedSectionSpan := by
   obtain ⟨a, hACompute, ha⟩ := left_independent_input_proof
   obtain ⟨c', cc, hc⟩ := hSectionsBounded
   have c1 : Computable fun s : ℕ => 2 * s + 1 := Computable.succ.comp ((hArithmetic5 _ id).2 (Computable.const 2) Computable.id).2.1

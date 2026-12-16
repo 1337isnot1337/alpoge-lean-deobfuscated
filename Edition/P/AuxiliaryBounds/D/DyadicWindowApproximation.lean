@@ -48,7 +48,7 @@ theorem window_bounds_of_subset_Ioo (hη : 0 < η) (hl : 0 < l) (h : joinShifted
   (Set.Ioo_subset_Ioo_iff (lo_lt_hi3 hη hl)).1 h
 
 theorem orthogonal_of_window_bounds (hp : 7 ≤ p) (hη : 0 < η) (hEtaLtQuarter : η < 1 / 4) (_hl : 0 < l)
-    (h : 1 ≤ lo η l ∧ hi2 η l ≤ p) : Orthogonal2 p η l where
+    (h : 1 ≤ lo η l ∧ hi2 η l ≤ p) : WindowBounds p η l where
   hSevenLeP4 := hp
   hEtaPos := hη
   hComponent9 := hEtaLtQuarter

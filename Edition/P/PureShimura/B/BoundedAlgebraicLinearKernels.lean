@@ -14,7 +14,7 @@ open Matrix MvPowerSeries LatticeModel LatticeModel.TriBits LatticeModel.Auxilia
 open W (IsBoundedAlgebraic)
 open W.CramerKernelSpan (mono topPath one2 mul signOf abelianProd ratio_scalar_descends hSizeBound18 representativeOrZero)
 open PureShimuraBounds2 (A ContainsSpecialLinear2)
-open PureShimuraBounds2.QuantitativeReduction (matrix_entry_bounds_of_series_coeff_bounds two_mul_A_le_A_succ A_monotone_level discriminant_estimates_le_bound pow_le_two_pow_cube tower_bounds_le_A_one ad_cube_zero_real_cast)
+open PureShimuraBounds2.QuantitativeReduction (matrix_entry_bounds_of_series_coeff_bounds two_mul_A_le_A_succ A_monotone_level pow_le_two_pow_pow_seven pow_le_two_pow_cube tower_bounds_le_A_one ad_cube_zero_real_cast)
 
 section
 variable (ρ α β : Type) [Fintype ρ] [Fintype α] [Fintype β]
@@ -106,7 +106,7 @@ theorem activeIndexCard_le (s : TaggedSlotIndex) {d R : ℕ} (b : ContainsSpecia
   obtain ⟨r1, -, hR1Spec⟩ := tower_bounds_le_A_one b
   have c1 : Fintype.card (extendedDegree d) ≤ 2 ^ R ^ 3 := (Fintype.card_le_of_injective (fun ν i => (⟨ν.1 i, (Finsupp.le_degree i _).trans_lt ν.2⟩ : Fin 3))
     fun _ _ e => Subtype.ext (Finsupp.ext fun i => congrArg Fin.val (congrFun e i))).trans (by simpa using pow_le_two_pow_cube b (by omega) (by omega))
-  have n1 := (discriminant_estimates_le_bound b le_rfl (show 10 ≤ R ^ 3 by have := ad_cube_zero_real_cast b; omega)).trans ((Nat.le_mul_of_pos_left _ four_pos).trans hR1Spec)
+  have n1 := (pow_le_two_pow_pow_seven b le_rfl (show 10 ≤ R ^ 3 by have := ad_cube_zero_real_cast b; omega)).trans ((Nat.le_mul_of_pos_left _ four_pos).trans hR1Spec)
   clear hR1Spec
   generalize 2 ^ R ^ 3 = u at *
   have c2 : Fintype.card (NegWeightIndex s d) ≤ u * u := (Fintype.card_prod _ _).trans_le

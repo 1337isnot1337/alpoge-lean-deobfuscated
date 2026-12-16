@@ -25,12 +25,12 @@ open MetricCone PrimeCoordinates
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {D : WeightedSupportSystem W} {η l η' l' : ℝ} {j : ℕ}
   [W.IsDense] {G G' : LevelFunction W j} {O : GrowthActionCompatibility D η l G} {O' : GrowthActionCompatibility D η' l' G'}
 
-private theorem lift_constant_prependDigit (O : GrowthActionCompatibility D η l G) (h : PrimeCoordinates.Orthogonal2 p η l)
+private theorem lift_constant_prependDigit (O : GrowthActionCompatibility D η l G) (h : PrimeCoordinates.WindowParameterBounds p η l)
     (hG : Good D η l j G) (c : ℝ≥0) :
     O.Lift c (Set.univ.indicator fun _ => c) fun E => c • prependDigit G E := by
   simpa [Pi.smul_def] using (O.lift_successor_one h hG).smul h hG c
 
-private theorem energy_le_threshold_smul (h' : PrimeCoordinates.Orthogonal2 p η' l') (sub : joinShiftedUnit η' l' ⊆ joinShiftedUnit η l) {μ : ℝ}
+private theorem energy_le_threshold_smul (h' : PrimeCoordinates.WindowParameterBounds p η' l') (sub : joinShiftedUnit η' l' ⊆ joinShiftedUnit η l) {μ : ℝ}
     (hμ : 1 ≤ μ) : energy η' l' μ ≤ (upperThreshold η' l' • windowIndicator η l) μ := by
   by_cases hA : μ ∈ joinShiftedUnit η l
   · simp only [Pi.smul_apply, windowIndicator, Set.indicator_of_mem hA, Pi.one_apply, smul_eq_mul, mul_one]
@@ -38,10 +38,10 @@ private theorem energy_le_threshold_smul (h' : PrimeCoordinates.Orthogonal2 p η
   · simp [nonpos_iff_eq_zero.1 (not_lt.1 fun e => hA (sub ((h'.energy_bound_and_pos_iff μ).2.1 e)))]
 
 omit [Fact p.Prime] in
-private theorem level_le_upperThreshold (h : PrimeCoordinates.Orthogonal2 p η l) : l.toNNReal ≤ upperThreshold η l :=
+private theorem level_le_upperThreshold (h : PrimeCoordinates.WindowParameterBounds p η l) : l.toNNReal ≤ upperThreshold η l :=
   Real.toNNReal_le_toNNReal (by rw [upperWindow]; nlinarith [h.hEtaNonneg3, h.routing_lower_bound])
 
-variable (h : PrimeCoordinates.Orthogonal2 p η l) (h' : PrimeCoordinates.Orthogonal2 p η' l') (hG : Good D η l j G)
+variable (h : PrimeCoordinates.WindowParameterBounds p η l) (h' : PrimeCoordinates.WindowParameterBounds p η' l') (hG : Good D η l j G)
   (hG' : Good D η' l' j G') (le : Le G' G)
 include h h' hG hG' le
 

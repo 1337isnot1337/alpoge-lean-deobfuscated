@@ -326,7 +326,7 @@ theorem AuxiliaryResults15.curve_valuation_ratio_cases (f : AuxiliaryResults15) 
 theorem AuxiliaryResults15.conj (f : AuxiliaryResults15) (o : AuxiliaryImplications) (hFiltration8 : PrimeFiltrationFamily) : GaloisTransportOfLieDomains :=
   o.final_assembly5 f.thetaInput hFiltration8 f.hLocalUniformization f.levelProperty f.hUniformEnergy f.hStabilizer f.hUniformBlock f.hBlockComparison f.hComputability f.hEmbeddingTransfer f.hSupporting f.hEventualForm f.hInertiaFinite
 
-theorem eventual_base_mem (o : AuxiliaryImplications) (hSetup : ThetaBaseExistence) (hAdaptedBasis2 : AdaptedPolynomialBasis) (h1 : NormalizedThetaGaloisExistence) (h2 : GaloisSymplecticActionTransport) (h3 : GaloisInverseAndCommutantTransport) (h4 : GaloisCompositionAndLevelFourAction)
+theorem zilberPink2_of_auxiliary_implications (o : AuxiliaryImplications) (hSetup : ThetaBaseExistence) (hAdaptedBasis2 : AdaptedPolynomialBasis) (h1 : NormalizedThetaGaloisExistence) (h2 : GaloisSymplecticActionTransport) (h3 : GaloisInverseAndCommutantTransport) (h4 : GaloisCompositionAndLevelFourAction)
     (h5 : ConjugateExistenceAtEveryLevel) (hFiltration8 : AuxiliaryResults15 → PrimeFiltrationFamily) (hUniformization9 : AuxiliaryResults15 → AnalyticUniformization) (hC : AuxiliaryResults15 → CountingForFixedReductionConstant) (hX : AuxiliaryResults15 → GaloisTransportOfLieDomains → torsionLevelFromThreeBounds) :
     ZilberPink2 :=
   have f := auxiliary_results_of_implications o hSetup hAdaptedBasis2 h2 h3 h4 h5

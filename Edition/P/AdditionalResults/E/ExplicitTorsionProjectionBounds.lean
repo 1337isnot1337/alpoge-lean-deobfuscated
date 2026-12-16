@@ -38,7 +38,7 @@ theorem CanonicalHeights2.P.torsion_bound_of_projection_inputs (level_four_theta
       (overHomOfComp hWSpec k fun s N n0 => (lv s N n0).imp fun U u =>
         ⟨u.1, fun a ha => (level_four_theta_of_hermitian_lifts _ e W c ε θ hWSpec k lv).2 s N U a n0 u.1 u.2.1 ha⟩)
     rw [← q.finrank_eq] at hN
-    exact ⟨N, hN.trans ((hb _ d0).trans (discriminant_estimates_le_bound 5 n _ (Nat.le_add_right 3 2) d0)), pr⟩
+    exact ⟨N, hN.trans ((hb _ d0).trans (ack_mul_pow_ack_le_pow_ack_succ 5 n _ (Nat.le_add_right 3 2) d0)), pr⟩
   generalize (2 * finrank ℚ k) ^ ack 7 h = X at hN ⊢
   obtain ⟨om, ho⟩ : ∃ om : (Siegel2.SymplecticIndex h → ℝ) →ₗ[ℝ] (Fin h → ℂ), ∀ v, om v = Siegel2.periodGraphQuotient W *ᵥ fun i => (v i : ℂ) :=
     ⟨(Siegel2.periodGraphQuotient W).mulVecLin.restrictScalars ℝ ∘ₗ Complex.ofRealCLM.toLinearMap.compLeft _, fun _ => rfl⟩

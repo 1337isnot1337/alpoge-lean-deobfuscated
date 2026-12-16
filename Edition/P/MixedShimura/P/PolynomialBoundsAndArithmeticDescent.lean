@@ -112,11 +112,11 @@ theorem fixes_root_of_fixes_level_root {σ : ℂ ≃+* ℂ} {M : ℕ} (M0 : 0 < 
 
 section
 variable {κ : Type}
-theorem ratios_eq_of_proportional {x y : κ → ℂ} (h : Orthogonal2 x y) : mem_roots_map_of_eval_eq_zero y = mem_roots_map_of_eval_eq_zero x := by
+theorem ratios_eq_of_proportional {x y : κ → ℂ} (h : NonzeroScalarProportional x y) : mem_roots_map_of_eval_eq_zero y = mem_roots_map_of_eval_eq_zero x := by
   obtain ⟨s, s0, rfl⟩ := h
   ext k; simp [mem_roots_map_of_eval_eq_zero, mul_div_mul_left _ _ s0]
 theorem coordinate_ratios_map_aut (σ : ℂ ≃+* ℂ) (x : κ → ℂ) : mem_roots_map_of_eval_eq_zero (fun i => σ (x i)) = fun i => σ (mem_roots_map_of_eval_eq_zero x i) := by ext i; simp [mem_roots_map_of_eval_eq_zero]
-theorem proportional_of_coordinate_ratios_eq {x y : κ → ℂ} (h : mem_roots_map_of_eval_eq_zero y = mem_roots_map_of_eval_eq_zero x) : Orthogonal2 x y := by
+theorem proportional_of_coordinate_ratios_eq {x y : κ → ℂ} (h : mem_roots_map_of_eval_eq_zero y = mem_roots_map_of_eval_eq_zero x) : NonzeroScalarProportional x y := by
   have z : ∀ j, y j = 0 ↔ x j = 0 := fun j => by
     have : y j / y j = x j / x j := congrFun h (j, j)
     by_cases a : x j = 0 <;> by_cases b : y j = 0 <;> simp_all

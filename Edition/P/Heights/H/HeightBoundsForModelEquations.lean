@@ -79,13 +79,13 @@ theorem hJoint5 (hk : ProjectiveHeightLaws) (lin : GaloisAnnihilatorHeightBound)
     rw [smul_dotProduct, hDot2, smul_eq_mul, inv_mul_cancel_left₀ (mul_ne_zero z z)], fun H h i => hRowBound4 i H h⟩
 
 theorem exists_defining_matrices_height_le (hTowerGrowth : TowerGrowthBounds) (hk : ProjectiveHeightLaws) (lin : GaloisAnnihilatorHeightBound) {T : Type} [AddCommGroup T] {β : ℕ} {x : T → ι → Q} {τ : D →+ T} (m : ProjectiveHeightData k R β x ξ τ) {o : ι} (z : ξ 0 o ≠ 0) :
-    ∃ (L : BiquadraticMatrix ι) (G : Matrix (Fin β → ι) (Fin β → ι) Q), (∀ i, Support2 k (L i)) ∧ (∀ i, Support2 k (G i)) ∧ ExactAdditionLaw ξ ((ξ 0 o * ξ 0 o)⁻¹ • L) ∧ (∀ y ≠ 0, G *ᵥ degree_le_of_bounded_shear β y = 0 ↔ ∃ a, Orthogonal2 y (x a)) ∧
+    ∃ (L : BiquadraticMatrix ι) (G : Matrix (Fin β → ι) (Fin β → ι) Q), (∀ i, Support2 k (L i)) ∧ (∀ i, Support2 k (G i)) ∧ ExactAdditionLaw ξ ((ξ 0 o * ξ 0 o)⁻¹ • L) ∧ (∀ y ≠ 0, G *ᵥ degree_le_of_bounded_shear β y = 0 ↔ ∃ a, NonzeroScalarProportional y (x a)) ∧
       Corresponds k (x 0) ∧ ∀ H, HasUniformTupleHeightBound ξ H → ht (co L G) ≤ slotDegree 1 R * (H + 1) := by
   obtain ⟨L, l1, hDot2, hRowBound4⟩ := hJoint5 hk lin m.tor z
   obtain ⟨G, g1, g2, hGaloisBound⟩ := lin D _ k (fun a => degree_le_of_bounded_shear β (ξ a)) fun s a => by
     obtain ⟨a', -, h, -⟩ := is_galois_of_algebraic_alg_closed m.tor s a a
     exact ⟨a', 1, one_ne_zero, funext fun w => by simp [degree_le_of_bounded_shear, h]⟩
-  have e : ∀ {p y y'}, Orthogonal2 y y' → (p ⬝ᵥ degree_le_of_bounded_shear β y = 0 ↔ p ⬝ᵥ degree_le_of_bounded_shear β (y' : ι → Q) = 0) := by
+  have e : ∀ {p y y'}, NonzeroScalarProportional y y' → (p ⬝ᵥ degree_le_of_bounded_shear β y = 0 ↔ p ⬝ᵥ degree_le_of_bounded_shear β (y' : ι → Q) = 0) := by
     rintro p _ y ⟨c, c0, rfl⟩
     rw [monomial_vector_smul2, dotProduct_smul, smul_eq_zero_iff_right (pow_ne_zero _ c0)]
   refine ⟨L, G, l1, g1, hDot2, fun y hyMem => ⟨fun h => m.cut y hyMem fun p k => ?_, fun ⟨a, h⟩ => funext fun i => (e h).2 (m.dense a β (G i) (Set.forall_mem_range.2 fun b =>

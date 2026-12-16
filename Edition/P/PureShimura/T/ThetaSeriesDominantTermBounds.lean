@@ -68,7 +68,7 @@ theorem hermitianDomain2 {ι p : Type} {f : ι → p → ℤ} {j : ι → ℂ} {
   rw [← s.tsum_eq_add_tsum_ite i₁] at hNormTermLe
   rw [div_mul_cancel₀ _ (by positivity)] at hTailEst
   linarith
-theorem left_independent_input_proof {p q : Type} [Fintype p] [Fintype q] (Z : IntGL D.n → Matrix p q ℤ) {ν e r : ℕ} (l : Fintype.card (p × q) ≤ ν) {g : SquareMatrix D.n ℂ}
+theorem degreeBoundCondition_of_intMatrix_entriesBounded {p q : Type} [Fintype p] [Fintype q] (Z : IntGL D.n → Matrix p q ℤ) {ν e r : ℕ} (l : Fintype.card (p × q) ≤ ν) {g : SquareMatrix D.n ℂ}
     (hEqOfZEq : ∀ γ γ', Z γ = Z γ' → D.idx5 (g * domainActionMatrix D γ) = D.idx5 (g * domainActionMatrix D γ')) {A : ℝ} (A1 : 1 ≤ A) (h : ∀ u ∈ D.X, ∃ Λ ≤ A * (1 + ‖u‖) ^ r,
       ∀ γ, IsAut2 D.L D.y₀ γ → 1 ≤ Λ * ‖D.idx5 (g * domainActionMatrix D γ) u‖ ^ 2 ∧ EntriesBounded2 ((Z γ).map (Int.castRingHom ℝ)) ((Λ * ‖D.idx5 (g * domainActionMatrix D γ) u‖ ^ 2) ^ e)) :
     B.DegreeBoundCondition g (3 ^ ν * A ^ (e * ν + 1)) ((r + 2) * (e * ν + 1)) := fun u mu => by
@@ -114,7 +114,7 @@ theorem upperRay {b : D.NilpotentConeData} {x y k Y : Vec2 D.n ℝ} {g : SquareM
   exact mul_le_mul_of_nonneg_left k1_2 (blockMinGram_pos hx).le
 
 theorem cusp_factor_counting_bound_holds (inner_frame_apply_eq_matrix_sum : hDivMulLe.BoundedThetaSetupExists) (nu : NumericalBounds) (hKernel7 : boundedIntegralKernelStatement) (hDescent6 : cellEigenspaceBounds) (scaleChain : poincareSeriesConvergence) (n : ℕ) : ∃ c k : ℕ, 0 < k ∧ ∀ D : Datum2, D.n ≤ n → isIrreducibleDatum D →
-    ∃ Φ : ℕ → Vec2 D.n ℝ → ℝ, ∀ T M y x h, CellAssignment D T 1 y x h → 3 ∣ M → T ^ c ≤ M → ∃ E, D.hFLe3 M k E ∧
+    ∃ Φ : ℕ → Vec2 D.n ℝ → ℝ, ∀ T M y x h, CellAssignment D T 1 y x h → 3 ∣ M → T ^ c ≤ M → ∃ E, D.IsAutomorphicForm M k E ∧
       1 ≤ 2 * (norm2 D k E y * √(hPowDiv2.rho2 D y x ^ k)) ∧ ∀ u ∈ D.X, ‖E u‖ ≤ Φ T u := by
   obtain ⟨c₁, -, hDescent6⟩ := hDescent6 n
   obtain ⟨ν, hν⟩ : ∃ ν, ν = (n + 1) ^ n := ⟨_, rfl⟩
@@ -134,7 +134,7 @@ theorem cusp_factor_counting_bound_holds (inner_frame_apply_eq_matrix_sum : hDiv
   have t := K.2.1
   obtain ⟨s, τ, κ, Y, hScaleSpec, hEigen9, t1, t2⟩ := H.uniform_genus_bound_of_auxiliaries hx S.pt.2.2.1
   obtain ⟨b, b1, hBSpec⟩ := (hDescent6 D l T 1 y x h s τ κ one_pos S hScaleSpec).2.2.1
-  obtain ⟨p1, p2⟩ := admissible_of_choice one_pos S hScaleSpec
+  obtain ⟨p1, p2⟩ := mem_traceOrthogonalCenter_and_ad_mem one_pos S hScaleSpec
   obtain ⟨g, N, hNBound, g1, g2, hRest11⟩ := change_support_weight_bound cayley_param_bijection lie_domain_chart_structure H.idealUnit dist_sq_le_of_segment D b x _ b1
   have N2 := hNBound.trans l
   have hFunCardLeNu : Fintype.card (Fin N → Fin D.n) ≤ ν := by
@@ -166,7 +166,7 @@ theorem cusp_factor_counting_bound_holds (inner_frame_apply_eq_matrix_sum : hDiv
     q.elim fun _ q => pt u mu F 1 _ _ γ ia (form_basis_eq_one q.1 q.2.1) (tensor_power_entry_bound (hCZeroBound u mu).1.2.1 N2 (entriesBounded_frame_mul (hCZeroBound u mu).1 q.2.1)) (by positivity)
       (by rw [← tensorPow_mul2, ← mul_assoc, q.1, one_mul])
   have T1 : (1 : ℝ) ≤ T := by linarith
-  obtain ⟨ι, γ, i₁, hGammaAux, invGamma, hTrace, hGammaBounds⟩ := tensorEval dist_sq_le_of_segment scaleChain M (k := 2 * m) (left_independent_input_proof _ hProdCardLeNuSq (fun _ _ => hEqOfZEq _ _ 1) (r := 2 * (1 * n * 2 + c₀))
+  obtain ⟨ι, γ, i₁, hGammaAux, invGamma, hTrace, hGammaBounds⟩ := tensorEval dist_sq_le_of_segment scaleChain M (k := 2 * m) (degreeBoundCondition_of_intMatrix_entriesBounded _ hProdCardLeNuSq (fun _ _ => hEqOfZEq _ _ 1) (r := 2 * (1 * n * 2 + c₀))
     (one_le_mul_of_one_le_of_one_le (one_le_pow₀ (n := a) T1) (one_le_pow₀ (n := 1 * n * 2 + c₀) C1)) fun u mu => ⟨_, by
       have hK6 := (nu D l u mu _ base_point_mem_domain).2.2.1
       rw [hPowDiv2.rho2, A.point_map_basepoint_one dist_sq_le_of_segment mu, block_min_gram_base_point dist_sq_le_of_segment, norm_one, one_pow, div_one, mul_one] at hK6

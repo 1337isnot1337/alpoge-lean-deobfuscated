@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.AdicBranch.M
 open Matrix PureShimura2.LinearGroup PureShimura2.Z.logT PadicInt
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (embed2)
 variable {p n j : ℕ} [hp : Fact p.Prime] {D : Datum2} {C : D.ThetaFamilyData} {σ τ : IsIntegralAutomorph} {x x' y y' : Vec2 D.n ℝ} {u w : ℕ → SquareMatrix D.n ℤ} {M : ℕ}
   {γ : IntGL D.n}

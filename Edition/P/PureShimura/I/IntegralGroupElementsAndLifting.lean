@@ -28,7 +28,7 @@ theorem map_map_comm_of_intertwine {φ : A →+* A} {ψ : B →+* B} {f : A →+
 theorem map_frobenius2 {φ : A →+* A} {ψ : B →+* B} {f : A →+* B} (e : ψ.comp f = f.comp φ) (h : tailComplementSum p k (g.map φ * g') g) :
     tailComplementSum p k ((g.map f).map ψ * g'.map f) (g.map f) := by
   rw [← map_map_comm_of_intertwine e, ← Matrix.map_mul]; exact map23 h f
-theorem eventual_base_mem (hSpec56 : ChartDerivationBasis) (hTransport13 : IsPadicHenselRing p W) (γ : IsGoodRing H J.S) (w : ∀ i, |H.wt i ⬝ᵥ μ| ≤ 1) (I : LiftingInputData p H μ σ 0 a J) {u h : SquareMatrix n J.S}
+theorem exists_liftingInputData_mul_left (hSpec56 : ChartDerivationBasis) (hTransport13 : IsPadicHenselRing p W) (γ : IsGoodRing H J.S) (w : ∀ i, |H.wt i ⬝ᵥ μ| ≤ 1) (I : LiftingInputData p H μ σ 0 a J) {u h : SquareMatrix n J.S}
     (hUBound15 : isLatticeAutomorphism H (FiniteGrowthAlgebra.hPrimeCase ⊤ μ) u) (e : I.c.G = hCofWeight p H μ _ * u) (hHBound7 : isLatticeAutomorphism H (FiniteGrowthAlgebra.hPrimeCase ⊤ μ) h) (ih : isFiberwiseGroupValued H h)
     (s : tailComplementSum p k (h.map I.c.φ * u) h) : ∃ I' : LiftingInputData p H μ σ k a J, I'.x = I.x ∧ I'.e = h * I.e := by
   obtain ⟨-, d, -, ch, -⟩ := hSpec56 p W m J hTransport13
@@ -92,7 +92,7 @@ theorem congruence_lifting_assembly (h : FiniteGrowthAlgebra.domainAutomorphismP
   have hCompEq : I'.c.φ.comp π = π.comp ψ := frobenius_commutes_of_etaleModP el hp b.pad b.intervalProjection2 J.pad b.ignoreExtra I'.ok.1.pad.2 b.stabilizer_proj_eq_of_cond_indep φ'
   have hMappedG : isFiberwiseGroupValued H (g.map π) := ⟨isAutomorphism_map b.aut.1 π, fun F _ f => (hη F (f.comp π)).1 (un.map f).ne_zero⟩
   have sl := map_frobenius2 hCompEq b.eq
-  obtain ⟨I₁, x₁, e₁⟩ := eventual_base_mem e3 hTransport13 (γ J.pad) w I' (map_ringHom2 (map_ringHom2 hUBound15 i) π) (by rw [G', hUnitMem, Matrix.map_mul, pScaling_map]; rfl)
+  obtain ⟨I₁, x₁, e₁⟩ := exists_liftingInputData_mul_left e3 hTransport13 (γ J.pad) w I' (map_ringHom2 (map_ringHom2 hUBound15 i) π) (by rw [G', hUnitMem, Matrix.map_mul, pScaling_map]; rfl)
     (map_ringHom2 b.aut π) hMappedG sl
   have ev : ∀ {T : Type} [CommRing T] (z : J.S →+* T), I₁.e.map z = g.map (z.comp π) * I.e.map (z.comp (π.comp i)) := fun z => by
     rw [e₁, e', Matrix.map_mul]; rfl

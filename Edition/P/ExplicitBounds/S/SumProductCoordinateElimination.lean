@@ -95,13 +95,13 @@ theorem nonempty_reduced_state_of_small_relation (hSC : SmallPolyClosure) (hPoly
   rw [hHeightBound] at hShearEq
   set t' : Fin s → ℚ := fun i => S.leftCoordinates i.succ - e i * S.leftCoordinates 0 with ht'
   have hConstLe : h₀.natAbs ≤ X ^ shearBound b := by
-    have h := hPolyBounds.2 (shearMatrix e H).natDegree
+    have h := hPolyBounds.2 (shearPoly e H).natDegree
     rw [Polynomial.coeff_natDegree, hlc] at h
     exact nat_abs_le_of_small_const h
-  have hD : 1 ≤ (shearMatrix e H).natDegree := by
+  have hD : 1 ≤ (shearPoly e H).natDegree := by
     by_contra h0
-    have hNatDegZero : (shearMatrix e H).natDegree = 0 := by omega
-    have hc0 : (shearMatrix e H).coeff 0 = C h₀ := by rw [← hNatDegZero, Polynomial.coeff_natDegree, hlc]
+    have hNatDegZero : (shearPoly e H).natDegree = 0 := by omega
+    have hc0 : (shearPoly e H).coeff 0 = C h₀ := by rw [← hNatDegZero, Polynomial.coeff_natDegree, hlc]
     rw [Polynomial.eq_C_of_natDegree_eq_zero hNatDegZero, hc0, Polynomial.eval₂_C] at hShearEq
     exact hh₀ (by simpa using hShearEq)
   obtain ⟨χ, hChiSpec⟩ := hExistsCharacter s fun i => algebraMap ℚ ℂ (t' i)
@@ -113,12 +113,12 @@ theorem nonempty_reduced_state_of_small_relation (hSC : SmallPolyClosure) (hPoly
   have hChiInt : ∀ c : ℤ, χ (intPolyEmbed (C c)) = (c : ℂ) := fun c => by
     rw [← RingHom.comp_apply, hχ]
     simp
-  have hShearNe : shearMatrix e H ≠ 0 := fun h => by rw [h, Polynomial.natDegree_zero] at hD; omega
-  have hqm : ((Polynomial.integralNormalization (shearMatrix e H)).map intPolyEmbed).Monic :=
+  have hShearNe : shearPoly e H ≠ 0 := fun h => by rw [h, Polynomial.natDegree_zero] at hD; omega
+  have hqm : ((Polynomial.integralNormalization (shearPoly e H)).map intPolyEmbed).Monic :=
     (Polynomial.monic_integralNormalization hShearNe).map _
-  have hLeadCoeff : (χ.comp intPolyEmbed) (shearMatrix e H).leadingCoeff = (h₀ : ℂ) := by
+  have hLeadCoeff : (χ.comp intPolyEmbed) (shearPoly e H).leadingCoeff = (h₀ : ℂ) := by
     rw [hlc, RingHom.comp_apply, hChiInt]
-  have hNormRoot : (((Polynomial.integralNormalization (shearMatrix e H)).map intPolyEmbed).map χ).IsRoot
+  have hNormRoot : (((Polynomial.integralNormalization (shearPoly e H)).map intPolyEmbed).map χ).IsRoot
       ((h₀ : ℂ) * algebraMap ℚ ℂ (S.leftCoordinates 0)) := by
     rw [Polynomial.IsRoot.def, Polynomial.map_map, Polynomial.eval_map, ← hLeadCoeff,
       Polynomial.integralNormalization_eval₂_leadingCoeff_mul hD, hχ, ← Polynomial.hom_eval₂,
@@ -134,7 +134,7 @@ theorem nonempty_reduced_state_of_small_relation (hSC : SmallPolyClosure) (hPoly
       refine evaluation_bound_mono hPolynomialBounds hX (evaluation_bound_mul hPolynomialBounds hX (integral_size_int_poly_embed hPolynomialBounds hX (hPolyBounds.2 j))
         (evaluation_bound_pow hPolynomialBounds hX (integral_size_int_poly_embed hPolynomialBounds hX (small_const_of_nat_abs_le (σ := Fin s) hConstLe)) _)) ?_
       exact Nat.add_le_add_left (Nat.mul_le_mul_right _ (by omega)) _
-  have hNormRootEq : (((Polynomial.integralNormalization (shearMatrix e H)).map intPolyEmbed).map
+  have hNormRootEq : (((Polynomial.integralNormalization (shearPoly e H)).map intPolyEmbed).map
       (IntegralClosureRing s).val.toRingHom).natDegree ≤ b :=
     (Polynomial.natDegree_map_le.trans Polynomial.natDegree_map_le).trans
       (Polynomial.natDegree_integralNormalization.trans_le hHeadCoeff)
@@ -175,7 +175,7 @@ theorem nonempty_reduced_state_of_small_relation (hSC : SmallPolyClosure) (hPoly
         HasEvaluationBound X ((b * (M.natDegree - k) + 1) * integralRootBound b + (b * (M.natDegree - k) + 1)) z ∧
         (z : FracClosure s) ∈ (IntPolyFrac s)⟮(τ : FracClosure s)⟯ ∧
         ∀ (χ' : IntegralClosureRing s →+* ℂ) (c : ℂ), χ' τ = h₀ * c →
-          χ' z = h₀ ^ (b * (M.natDegree - k)) * (shearMatrix e (M.coeff k)).eval₂ (χ'.comp intPolyEmbed) c := by
+          χ' z = h₀ ^ (b * (M.natDegree - k)) * (shearPoly e (M.coeff k)).eval₂ (χ'.comp intPolyEmbed) c := by
       intro k
       obtain ⟨hCoeffBounds, hCoeffSpec⟩ := small_shear_matrix_and_nat_degree_le hSC e (M.coeff k) hX heLe (hMs.2 k)
       refine exists_bounded_scaled_eval_mem_adjoin hPolynomialBounds hX _ (hCoeffBounds.mono hX1 le_rfl (shear_bound_le_integral_root_bound b)) ?_ h₀
@@ -184,9 +184,9 @@ theorem nonempty_reduced_state_of_small_relation (hSC : SmallPolyClosure) (hPoly
       · exact hCoeffSpec.trans (Nat.le_mul_of_pos_right b (by omega))
       · rcases eq_or_lt_of_le hk with hk' | hk'
         · rw [← hk', hMLe.coeff_natDegree]
-          simp [shearMatrix]
+          simp [shearPoly]
         · rw [Polynomial.coeff_eq_zero_of_natDegree_lt hk']
-          simp [shearMatrix]
+          simp [shearPoly]
     choose z hZBound6 hAlgebraic hChi2 using hz
     have hnb : M.natDegree ≤ b := hMs.1
     generalize M.natDegree = n at hEvalZero hZBound6 hChi2 hnb

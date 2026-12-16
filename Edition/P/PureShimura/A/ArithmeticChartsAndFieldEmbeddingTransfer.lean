@@ -28,7 +28,7 @@ theorem height_properties_of_number_field_eq (A : W.FieldOfDefinition H N) (P : 
   have pl : ∀ a : W.S δ'.j, W.consistentBlockSum y (W.π α a) (x' (ι' (δ'.φ a))) := fun a => (A.pull d α hα y m _ _).2 (t'.upper_companion δ'.hModLoc.le a)
   obtain ⟨ε, hEpsProp⟩ := exists_evalHom_to_valuation v fun s u => (mem_preimageSubring_iff m).1 (le_of_le_intClosure_chart hModLoc.exists_finite_valuation_conditions (intClosure_chart_le_preimage A (A.selectCoordinateBlock t₀)) (le.trans (intClosure_mono (sup_le (sup_le (le_preimageSubring_of_evalHom t₀)
     fun _ ⟨a, u, e⟩ => (mem_preimageSubring_iff m).2 ⟨_, (x' _).2, e ▸ pl ⟨a, u⟩⟩) (constantLift_le_preimage A m)))) u)
-  obtain ⟨R₀, _, φ, g, x₀, hX0Prop, is, e₀⟩ := left_supplement_of_base hElim2 ok (ε.comp (inclusion hModLoc.le))
+  obtain ⟨R₀, _, φ, g, x₀, hX0Prop, is, e₀⟩ := exists_etale_chart_lift hElim2 ok (ε.comp (inclusion hModLoc.le))
   obtain ⟨Q₀, _, δ₀, -, x₁, rfl, rfl, -, -, -, t₁, -⟩ := hN1Spec M j S hModLoc ε y R₀ φ g x₀ cp hEpsProp hX0Prop is e₀
   obtain ⟨Q, _, η, η', ζ, inducedMap, cm, rfl, e, -⟩ := hProjection13 _ Q₀ _ δ₀.inducedMap.1 p _ R' v.V (δ₀.lam.comp
     (((W.π α : W.F →+* W.F).comp (W.S δ'.j).subtype).codRestrict δ₀.S fun a => cs.1 ⟨a, a.2, rfl⟩)) δ'.φ (maximalIdeal v.V) x₁ (x'.comp ι')

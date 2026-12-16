@@ -15,7 +15,7 @@ open UniformBounds2.ResidueReductionTransfer (hFlatRep)
 open Coordinates4 (Qbar)
 
 theorem span_control_succ_eq_top (lim : UniformBounds2.ExistsGrowthSubmodule) (rel : UniformBounds2.BoundedSeminormKernelGenerators) (level2 : UniformBounds2.uniformGeneralTypeBound) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) {k K σ : Type} [Field k] [CharZero k] [Field K]
-    [Algebra k K] [Fintype σ] [DecidableEq σ] {z : σ → K} {D : σ → Derivation k K K} (f : hFLe3 z D) [Algebra Qbar k]
+    [Algebra k K] [Fintype σ] [DecidableEq σ] {z : σ → K} {D : σ → Derivation k K K} (f : TranscendenceBasisWithDualDerivations z D) [Algebra Qbar k]
     (hFieldEmbeds : FinitelyGeneratedExtension Qbar k) {μ : ValuationSubring K → ℕ} {m : ℕ} {g : K} (hStepAux5 : g ≠ 0)
     (hFiltration10 : AdaptedHeightBound D μ m (fun O => (ht z O)⁻¹ ^ (Fintype.card σ + 1)) (g ^ (Fintype.card σ + 1))) :
     span (adjoin k (range z)) {x | AdaptedHeightBound D μ (m + 1) (fun _ => 1) x} = ⊤ := by

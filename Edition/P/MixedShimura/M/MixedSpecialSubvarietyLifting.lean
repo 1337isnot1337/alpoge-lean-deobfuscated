@@ -138,7 +138,7 @@ theorem co_fiber_point_eq_co_model (M : ℕ) {τ : CoordinateFamily g} (hτ : τ
     Y.H.tau_point_to_model hτ _ s1, Y.H.tau_point_to_model hτ _ s2, Y.H.lowerUnit_pointToModel hτ _ s1, Y.H.lowerUnit_pointToModel hτ _ s2, Y.H.subspaceBlock_pointToModel hτ _ s1, Y.H.subspaceBlock_pointToModel hτ _ s2, ex_eq_of_integer_shift]
 variable {M : ℕ} {𝒯 : Finset (Finset (LayeredIndex g M))}
 theorem theta_proportional_iff_exists_lift (D : AsympMonotone g (n + 1) M (hENondegenerate2 n)) {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g) (x : SymplecticIndex g → ℝ) (u : Fin n → ℂ) {T}
-    (hT : T ∈ siegelBlockMatrices g (n + 1)) : Orthogonal2 (D.θ (signMatrix (τ, remaining_condition τ x, fun j => hIdem4 (u j)))) (D.θ T) ↔
+    (hT : T ∈ siegelBlockMatrices g (n + 1)) : NonzeroScalarProportional (D.θ (signMatrix (τ, remaining_condition τ x, fun j => hIdem4 (u j)))) (D.θ T) ↔
       ∃ γ ∈ degree_closure_realization g (n + 1) M, ∃ a, T = act2 γ.1 (point2 τ (firstColumnMatrix n x) (fiberDiagonal a u)) := by
   have s1 := torusDiag_isSymm (jacobiPhase τ x) u
   have m := Y.H.mem_hom_iff_intertwines hτ (firstColumnMatrix n x) s1

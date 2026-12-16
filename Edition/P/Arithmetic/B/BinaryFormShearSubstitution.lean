@@ -12,7 +12,7 @@ namespace ArithmeticCore.Poly3
 open MvPolynomial NumberField ArithmeticCore.HeightElimination ArithmeticCore.F
 open AuxiliaryTheory.CoordinateModels.PrimeFactorGroups (ex)
 
-def shearMatrix {R : Type} [CommRing R] (j : R) (G : MvPolynomial (Fin 2) R) : MvPolynomial (Fin 2) R :=
+def shearPoly {R : Type} [CommRing R] (j : R) (G : MvPolynomial (Fin 2) R) : MvPolynomial (Fin 2) R :=
   aeval ![X 0 - C j * X 1, X 1] G
 
 end ArithmeticCore.Poly3

@@ -18,9 +18,9 @@ abbrev Sub (r : ℕ) := Submodule ℚ (Matrix (Fin r) (Fin r) ℚ)
 def tau2 (T : CoordinateFamily (g + r)) : CoordinateFamily g := T.submatrix (Fin.castAdd r) (Fin.castAdd r)
 def castBlock {R : Type} (A : MatrixFamily (g + r) R) : MatrixFamily g R :=
   A.submatrix (Sum.map (Fin.castAdd r) (Fin.castAdd r)) (Sum.map (Fin.castAdd r) (Fin.castAdd r))
-def left_supplement_of_base (T : CoordinateFamily (g + r)) : MatrixFamily (g + r) ℂ := fromCols (periodGraphInclusion T) (Matrix.of fun a =>
+def periodBasisMatrix (T : CoordinateFamily (g + r)) : MatrixFamily (g + r) ℂ := fromCols (periodGraphInclusion T) (Matrix.of fun a =>
   Fin.addCases (fun i => star (periodGraphInclusion T a (Fin.castAdd r i))) fun j => low ℂ g j a)
-def inducedMap (T : CoordinateFamily (g + r)) : MatrixFamily (g + r) ℂ := left_supplement_of_base T * fromBlocks (I • 1) 0 0 (-I • 1) * (left_supplement_of_base T)⁻¹
+def inducedMap (T : CoordinateFamily (g + r)) : MatrixFamily (g + r) ℂ := periodBasisMatrix T * fromBlocks (I • 1) 0 0 (-I • 1) * (periodBasisMatrix T)⁻¹
 def toC {G : ℕ} (A : MatrixFamily G ℚ) : MatrixFamily G ℂ := A.map (Rat.cast : ℚ → ℂ)
 def degreeBlock {G : ℕ} (𝔩 : Lie G) : Submodule ℂ (MatrixFamily G ℂ) := Submodule.span ℂ (toC '' (𝔩 : Set (MatrixFamily G ℚ)))
 def IsParabolicInfinitesimal (A : MatrixFamily (g + r) ℚ) : Prop := IsInfinitesimallySymplectic A ∧ ∃ c : ℚ, ∀ j, A *ᵥ low ℚ g j = c • low ℚ g j
@@ -50,7 +50,7 @@ def co (M : ℕ) (T : CoordinateFamily (g + r)) (k : PreservesUpper g r M) : ℂ
   (Fin.addCases (fun i => ((k.2 (.inr i) : ℕ) : ℚ) / M) fun j =>
     k.1.elim 0 fun p => if j = p.1.1 ∨ j = p.1.2 then -1 else 0))
 def degree_closure_realization (g r M : ℕ) : Subgroup (SubFamily (g + r)) :=
-  Subgroup.closure {γ | FixesLowVectors γ ∧ ∀ T ∈ siegelBlockMatrices g r, Orthogonal2 (co M T) (co M (act2 γ.1 T))}
+  Subgroup.closure {γ | FixesLowVectors γ ∧ ∀ T ∈ siegelBlockMatrices g r, NonzeroScalarProportional (co M T) (co M (act2 γ.1 T))}
 def degree_le_of_bounded_shear {κ κ' : Type} (α : κ' → κ →₀ ℕ) (x : κ → ℂ) (i : κ') : ℂ := (α i).prod fun k e => x k ^ e
 def mul_vec_eq_of_cm_fixed_torsion (o : Option {p : Fin r × Fin r // p.1 ≤ p.2}) (j : Fin r) : ℚ :=
   o.elim 0 fun p => if j = p.1.1 ∨ j = p.1.2 then 1 else 0
@@ -63,7 +63,7 @@ structure AsympMonotone (g r M : ℕ) (𝔲 : Sub r) where
   symm : ∀ S ∈ 𝔲, S.IsSymm
   model : F.ImportedModel (siegelBlockMatrices g r) (fun T => degree_le_of_bounded_shear α (co M T)) 𝒯
   sep : ∀ T ∈ siegelBlockMatrices g r, ∀ T' ∈ siegelBlockMatrices g r,
-    Orthogonal2 (degree_le_of_bounded_shear α (co M T)) (degree_le_of_bounded_shear α (co M T')) ↔ T' ∈ relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T)
+    NonzeroScalarProportional (degree_le_of_bounded_shear α (co M T)) (degree_le_of_bounded_shear α (co M T')) ↔ T' ∈ relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T)
   perm : ∀ π : LayeredIndex g M ≃ LayeredIndex g M, ∀ i, ∃ i', α i' = (α i).mapDomain (Prod.map id π)
   hom : ∀ i i', IsWeightCompatible 𝔲 (α i) (α i')
   gen : ∀ T ∈ siegelBlockMatrices g r, ∀ s : Finset (PreservesUpper g r M →₀ ℕ), (∀ β ∈ s, ∀ β' ∈ s, IsWeightCompatible 𝔲 β β') →
@@ -139,7 +139,7 @@ def PointCountingStatement : Prop := consistentBlockSum fun g r _ _ D => ∀ (g�
   ∀ s ∈ siegelBlockMatrices g₁ r₁, ∀ (k N : ℕ) (S : Finset (CoordinateFamily (g + r))), 1 ≤ N →
     (∀ p ∈ S, p ∈ V ∧ F.dim (siegelBlockMatrices g r) D.coordForm (D.toFamily2 p) = k ∧ ∃ 𝔥, IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal s p) ∧ SizeAtMost2 𝔥 N ∧
       ∀ T ∈ siegelBlockMatrices g r, IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal s T) → T ∈ D.toFamily2 p) →
-    (∀ p ∈ S, ∀ q ∈ S, Orthogonal2 (D.θ p) (D.θ q) → p = q) → C * (N : ℝ) ^ ε < S.card → ∃ p ∈ S, D.IsOptimalAt V p
+    (∀ p ∈ S, ∀ q ∈ S, NonzeroScalarProportional (D.θ p) (D.θ q) → p = q) → C * (N : ℝ) ^ ε < S.card → ∃ p ∈ S, D.IsOptimalAt V p
 
 def SL : Prop := ∀ g r (𝔮 𝔟 : Lie (g + r)) (𝔲 : Sub r) T, IsAdmissibleExtension 𝔮 T → 𝔟 ≤ 𝔮 → 𝔮 ≤ 𝔟.normalizer → modular_uniform_below_budget g 𝔲 ≤ 𝔟 →
   ∃ ambientLie uPrime2, 𝔲 ≤ uPrime2 ∧ AdmissibleLieDecomposition 𝔮 𝔟 ambientLie uPrime2 ∧ ((∀ A ∈ 𝔮, ∀ B ∈ 𝔮, IsNilpotent A → IsNilpotent B → castBlock A = 0 →

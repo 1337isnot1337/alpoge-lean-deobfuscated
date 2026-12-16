@@ -14,7 +14,7 @@ variable {k Ω R L τ κ : Type} [Field k] [CharZero k] [Field Ω] [Field R] [Al
   {D' : τ ⊕ κ → Derivation k R R}
 
 theorem weighted_sum_mem_valuationSubring (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (rel : UniformBounds2.BoundedSeminormKernelGenerators) (pow : UniformBounds2.GenericCompositumExists) (diag : UniformBounds2.ValuationExtensionToProducts) [Field L] [Algebra Ω L] [Algebra k L] [IsScalarTower k Ω L]
-    (hFirstHomog : hFLe3 t D₀) (hSecondHomog : hFLe3 y D) (hFiniteClosure4 : FinitenessOverClosure Ω R) (gt : GeneralType2 Ω R) {O : ValuationSubring R} {u : τ → Ω} {w : κ → R} {i₀ : τ}
+    (hFirstHomog : TranscendenceBasisWithDualDerivations t D₀) (hSecondHomog : TranscendenceBasisWithDualDerivations y D) (hFiniteClosure4 : FinitenessOverClosure Ω R) (gt : GeneralType2 Ω R) {O : ValuationSubring R} {u : τ → Ω} {w : κ → R} {i₀ : τ}
     (hd : IsValuationAdaptedBasis k O (Sum.elim (algebraMap Ω R ∘ u) w) (.inl i₀)) (hTransU : IsTranscendenceBasis k u) (hTransW : IsTranscendenceBasis Ω w) {n : ℕ}
     {ι : Fin (n + 1) → R →ₐ[Ω] L} (P : IsIndependentCompositum ι) {A : Type} [Fintype A] {a : A → Ω} {φ : A → Fin (n + 1) → R} {m c l : ℕ} {b : Fin l → Ω}
     (good : Good k t y ι m c b (∑ J, a J • ∏ i, ι i (φ J i))) {β p : Ω}
@@ -55,8 +55,8 @@ theorem weighted_sum_mem_valuationSubring (left_supplement_of_base : UniformBoun
   exact mul_le_mul' le_rfl (pow_le_pow_left' (mul_le_of_le_one_right' hx1) m)
 
 theorem exists_ne_zero_taggedIndex_inv_height_pow (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (coordinate_bound_of_frame : UniformBounds2.jacobianBoundOrAdaptedBasis) (conductor_bounds_of_weight_zero_quotient : UniformBounds2.localJacobianBoundProperties) (rel : UniformBounds2.BoundedSeminormKernelGenerators) (hundred_le_lam : UniformBounds2.boundedCommonFieldExtension) (pow : UniformBounds2.GenericCompositumExists) (split_coordinate_weight : UniformBounds2.adaptedBasisOverFieldTower) (diag : UniformBounds2.ValuationExtensionToProducts)
-    (wp : ExistsGrowthSections k) (hFirstHomog : hFLe3 t D₀) (hSecondHomog : hFLe3 y D) (hFiniteClosure4 : FinitenessOverClosure Ω R) (gt : GeneralType2 Ω R) (g₀ : GeneralType2 k Ω)
-    (f' : hFLe3 (Sum.elim (algebraMap Ω R ∘ t) y) D') {ι' : Type} [Fintype ι'] (b' : ι' → Ω) (N : ℕ) :
+    (wp : ExistsGrowthSections k) (hFirstHomog : TranscendenceBasisWithDualDerivations t D₀) (hSecondHomog : TranscendenceBasisWithDualDerivations y D) (hFiniteClosure4 : FinitenessOverClosure Ω R) (gt : GeneralType2 Ω R) (g₀ : GeneralType2 k Ω)
+    (f' : TranscendenceBasisWithDualDerivations (Sum.elim (algebraMap Ω R ∘ t) y) D') {ι' : Type} [Fintype ι'] (b' : ι' → Ω) (N : ℕ) :
     ∃ M, ∃ G ≠ 0, TaggedIndex D' M (fun O => (ht (algebraMap Ω R ∘ b') O ^ N)⁻¹) G := by
   have := charZero_of_algebra k Ω
   obtain ⟨m, m0, c, l, r, b, ψ, hψ, H⟩ := wp Ω R τ κ t y D hFirstHomog.fg hFirstHomog.tb hSecondHomog hFiniteClosure4 gt
@@ -103,8 +103,8 @@ theorem exists_ne_zero_taggedIndex_inv_height_pow (left_supplement_of_base : Uni
   · obtain ⟨u', p, q, h3⟩ := exists_better_jacobian left_supplement_of_base dvr_of_transcendence_center f' hd un n
     exact heightConductorBound_of_div_mem p q (sum_option_split O hBetaMapNe (hd.1.1.ne_zero (.inl i₀)) hDetMapNe hSecondNe q (h1 _ (.inl rfl)) h2 (e ▸ h3) h4 hn)
 
-theorem one2 (model : UniformBounds2.GeneralTypeHasCertificate) (init : UniformBounds2.SubFamilyProductsHaveGrowth) (hFirstHomog : hFLe3 t D₀) (hSecondHomog : hFLe3 y D) (hFiniteClosure4 : FinitenessOverClosure Ω R) (gt : GeneralType2 Ω R)
-    (f' : hFLe3 (Sum.elim (algebraMap Ω R ∘ t) y) D') : ∃ (ι' : Type) (_ : Fintype ι') (b' : ι' → Ω) (e c : ℕ) (θ : R), 0 < e ∧ θ ≠ 0 ∧ range t ⊆ range b' ∧
+theorem one2 (model : UniformBounds2.GeneralTypeHasCertificate) (init : UniformBounds2.SubFamilyProductsHaveGrowth) (hFirstHomog : TranscendenceBasisWithDualDerivations t D₀) (hSecondHomog : TranscendenceBasisWithDualDerivations y D) (hFiniteClosure4 : FinitenessOverClosure Ω R) (gt : GeneralType2 Ω R)
+    (f' : TranscendenceBasisWithDualDerivations (Sum.elim (algebraMap Ω R ∘ t) y) D') : ∃ (ι' : Type) (_ : Fintype ι') (b' : ι' → Ω) (e c : ℕ) (θ : R), 0 < e ∧ θ ≠ 0 ∧ range t ⊆ range b' ∧
       ∀ f ∈ insert 1 (range y), TaggedIndex D' e (fun O => ht (algebraMap Ω R ∘ b') O ^ c) (θ * f) := by
   have := charZero_of_algebra k Ω
   obtain ⟨M, x, θ, e, N, hModel⟩ := model Ω R hSecondHomog.fg κ y D hSecondHomog gt
@@ -117,7 +117,7 @@ theorem one2 (model : UniformBounds2.GeneralTypeHasCertificate) (init : UniformB
     exact mul_mem_mul (mem_span_singleton_self θ) (subset_span ⟨j, rfl⟩))
   choose a ha using hx
   let ε : τ ⊕ Unit × κ ≃ τ ⊕ κ := .sumCongr (.refl τ) (.uniqueProd κ Unit)
-  have hZCompat : hFLe3 (k := k) (Z t y fun _ : Unit => AlgHom.id Ω R) (D' ∘ ε) := by
+  have hZCompat : TranscendenceBasisWithDualDerivations (k := k) (Z t y fun _ : Unit => AlgHom.id Ω R) (D' ∘ ε) := by
     convert homogeneous_coefficients_comp_equiv f' ε using 1
     ext (i | i) <;> rfl
   refine ⟨Fin l ⊕ Fin M × Fin n, inferInstance, Sum.elim b fun p => a p.1 p.2, e, c + 1, θ, hModel.pos, hModel.ne,

@@ -39,7 +39,7 @@ def firstStageValue (n : ℕ) (z : smallCols s → smallCols c.N) (w : smallCols
 variable (θ 𝒯 k) in
 def thetaGrowthWeight (n : ℕ) (y : Vec2 D.n ℝ) : ℝ := thetaMonomialSum D θ 𝒯 y * (1 + ‖θ y‖ ^ 2 * blockMinGram D y ^ k) ^ n
 lemma weightFactor_nonneg (n : ℕ) : 0 ≤ thetaGrowthWeight θ 𝒯 k n y := mul_nonneg Lower.normalizedSize_nonneg (by unfold EntrywiseAnalyticAt.blockMinGram; positivity)
-lemma weightFactor_invariant (cn : ProjectiveThetaImageInvariance) (b : D.Base 3 θ 𝒯) (coordForm : ∀ i, D.hFLe3 3 k fun y => θ y i) {γ} (h : γ ∈ D.level2 3) (m : y ∈ D.X) (n : ℕ) :
+lemma weightFactor_invariant (cn : ProjectiveThetaImageInvariance) (b : D.Base 3 θ 𝒯) (coordForm : ∀ i, D.IsAutomorphicForm 3 k fun y => θ y i) {γ} (h : γ ∈ D.level2 3) (m : y ∈ D.X) (n : ℕ) :
     thetaGrowthWeight θ 𝒯 k n (act2 γ y) = thetaGrowthWeight θ 𝒯 k n y := by
   rw [thetaGrowthWeight, thetaGrowthWeight, Lattice5.ratioSum_congruence_invariant b m h, Lower.modular_transform coordForm h m, ← (EntrywiseAnalyticAt.P.finite_coord_valuations_below_one cn (Lower.isAut_unipotent_real h) m).2.2, norm_smul, norm_pow]
   congr 3; ring
@@ -62,7 +62,7 @@ def boundedAlgField (F : (smallCols s → smallCols c.N) → smallCols s → ℂ
   (∀ᶠ w' in 𝓝 w, c.pt (z w') ∈ W) → ∃ α i₀, HasBoundedDenominator D q α ∧ (∀ j, ‖embed2 θ i₀ (modularAction D α (c.pt (z w))) j‖ ≤ 1) ∧ ∀ A (x : ℝ),
     AnalyticAt ℂ A w → 1 ≤ x → (∀ j, DerivBounded A i (fun w' => embed2 θ i₀ (modularAction D α (c.pt (z w'))) j) w x) →
       ∀ j, ‖(of (A w)).det ^ m * F z w * embed2 θ c₁ (c.pt (z w)) j‖ ≤ x ^ e * Ψ (c.pt (z w))
-lemma firstStage_bounded (wronskian_frame_change : WronskianDeterminant) (hFinMod : FunctionalTranscendence.DefiningMatrixHeightBound) (cn : ProjectiveThetaImageInvariance) (chart_translation_jacobian : ChartTranslationJacobian) (aevalTower_aeval_scaled : GrowthStatement) (b : D.Base 3 θ 𝒯) (coordForm : ∀ i, D.hFLe3 3 k fun y => θ y i)
+lemma firstStage_bounded (wronskian_frame_change : WronskianDeterminant) (hFinMod : FunctionalTranscendence.DefiningMatrixHeightBound) (cn : ProjectiveThetaImageInvariance) (chart_translation_jacobian : ChartTranslationJacobian) (aevalTower_aeval_scaled : GrowthStatement) (b : D.Base 3 θ 𝒯) (coordForm : ∀ i, D.IsAutomorphicForm 3 k fun y => θ y i)
     (hp : p ∈ D.X) (hT : T ∈ 𝒯) {C : ℝ} {e : ℕ} (tb : ∀ y ∈ W, ∃ t, hasFamilySizeWithAdvice D t ∧ t * t = 1 ∧ t *ᵥ p = y ∧ ∀ z w A (x : ℝ),
       AnalyticAt ℂ z w → AnalyticAt ℂ A w → z w = c.cd y → (∀ᶠ w' in 𝓝 w, c.pt (z w') ∈ W) → 1 ≤ x →
       (∀ j, DerivBounded A i (fun w' => c.cd (t *ᵥ c.pt (z w')) j - c.cd p j) w x) → ‖local_constancy_of_analytic_ring A (importedIteratedJumpAckermannBound c g P σ z) w‖ ^ 2 ≤ C * blockMinGram D y * x ^ e)

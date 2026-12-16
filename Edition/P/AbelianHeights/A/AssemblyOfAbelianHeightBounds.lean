@@ -7,7 +7,7 @@ import P.AbelianHeights.T.TorsionFinitenessReductions
 
 namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 
-theorem height_bounds_of_ingredients (hDualCriterion : DualNumberFieldCriterion) (hFrobPlace : ValuationRingExtension) (inj : InjectiveOfAlgebraicOverRange) (con : GaloisActsTransitivelyOnLifts)
+theorem semistable_model_bound_and_unique_compatible_group_law (hDualCriterion : DualNumberFieldCriterion) (hFrobPlace : ValuationRingExtension) (inj : InjectiveOfAlgebraicOverRange) (con : GaloisActsTransitivelyOnLifts)
     (loc : ValuationAtMaximalIdeal) (hIntegralConst2 : IntegralAtZeroAndInftyConstant) (hArtinSchreierLift : ArtinSchreierLiftReduction) (hConclusion : ArtinSchreierDifferenceReduction) (hCharacterBound2 : CharacterBoundReduction)
     (hFrobenius8 : FrobeniusPlacesReduction) (tan : Tangent2) (hTripleSupport : FinitePointsOrExceptionalChart) (cur : CurveDichotomyImpliesTorsion) (hCoprimeTorsion : CoprimeTorsionReduction) (hLift68 : Lift)
     (hCoordinates3 : Coordinates2) (gen : GenericFrobeniusReduction) (lan : LangReduction) (red : FrobeniusReductionFromLift) (hCharTorsion : CharTorsionReduction)

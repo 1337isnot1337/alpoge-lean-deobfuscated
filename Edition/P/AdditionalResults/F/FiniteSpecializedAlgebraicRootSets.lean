@@ -32,7 +32,7 @@ theorem nz {c : ℕ} {y : τ → R} (n : ¬ Exceptional2 c y) {H : MvPolynomial 
     (Polynomial.coeff_map (aeval y).toRingHom _).symm.trans (by rw [o, Polynomial.coeff_zero])⟩
 end
 variable {Ω : Type} [Field Ω] [Fintype τ]
-theorem left_independent_input_proof {c : ℕ} {y : τ → Ω} (n : ¬ Exceptional2 c y) :
+theorem exists_finset_card_le_mem_of_algOfSize {c : ℕ} {y : τ → Ω} (n : ¬ Exceptional2 c y) :
     ∃ U : Finset Ω, U.card ≤ SupplementaryConsequences.T 8 (c + card (Option τ)) * c ∧ ∀ u, AlgOfSize2 c y u → u ∈ U := by
   have k := SupplementaryConsequences.B.BoundedPolynomials2.boundedPolyCount_bound2 (Option τ) c
   have f := Set.finite_of_encard_le_coe k

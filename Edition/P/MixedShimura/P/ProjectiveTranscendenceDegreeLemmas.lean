@@ -15,7 +15,7 @@ attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlg
 variable {g r : ℕ}
 open MvPolynomial
 
-theorem projTrdeg_eq_of_proportional {κ : Type} (K : Subfield ℂ) {x y : κ → ℂ} (h : Orthogonal2 x y) : growthRate K y = growthRate K x := by
+theorem projTrdeg_eq_of_proportional {κ : Type} (K : Subfield ℂ) {x y : κ → ℂ} (h : NonzeroScalarProportional x y) : growthRate K y = growthRate K x := by
   obtain ⟨s, hs, rfl⟩ := h
   simp only [growthRate, Pi.smul_apply, smul_eq_mul, mul_div_mul_left _ _ hs]
 theorem trdeg_ratios_le_projTrdeg (hR : hLambdaR) {κ : Type} [Fintype κ] (K : Subfield ℂ) {x : κ → ℂ} {c₀ : κ} (h : x c₀ ≠ 0) :

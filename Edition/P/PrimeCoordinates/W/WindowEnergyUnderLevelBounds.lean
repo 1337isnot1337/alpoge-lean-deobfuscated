@@ -40,7 +40,7 @@ def energy (η l : ℝ) (μ : ℝ) : ℝ≥0 := (min (upperWindow η l - μ) (2 
 
 def windowIndicator (η l : ℝ) : ℝ → ℝ≥0 := (joinShiftedUnit η l).indicator 1
 
-structure Orthogonal2 (p : ℕ) (η l : ℝ) : Prop where
+structure WindowParameterBounds (p : ℕ) (η l : ℝ) : Prop where
   hScaledBound8 : 7 ≤ p
   hEtaNonneg3 : 0 < η
   eta_lt_quarter : η < 1 / 4
@@ -49,14 +49,14 @@ structure Orthogonal2 (p : ℕ) (η l : ℝ) : Prop where
 
 variable {p : ℕ} [Fact p.Prime]
 
-theorem Orthogonal2.window_subset_Ico {η l : ℝ} (h : Orthogonal2 p η l) : joinShiftedUnit η l ⊆ Set.Ico 1 (p : ℝ) := by
+theorem WindowParameterBounds.window_subset_Ico {η l : ℝ} (h : WindowParameterBounds p η l) : joinShiftedUnit η l ⊆ Set.Ico 1 (p : ℝ) := by
   intro μ hμ
   have := h.hEtaNonneg3; have := h.eta_lt_quarter; have := h.routing_lower_bound; have hp : 2 * l ≤ (p : ℝ) := h.lp
   obtain ⟨h1, h2⟩ := hμ
   simp only [lo, upperWindow] at h1 h2
   constructor <;> nlinarith
 
-private theorem Orthogonal2.lo_pos_and_le_hi {η l : ℝ} (h : Orthogonal2 p η l) : 0 < lo η l ∧ lo η l ≤ upperWindow η l := by
+private theorem WindowParameterBounds.lo_pos_and_le_hi {η l : ℝ} (h : WindowParameterBounds p η l) : 0 < lo η l ∧ lo η l ≤ upperWindow η l := by
   have := h.hEtaNonneg3; have := h.eta_lt_quarter; have := h.routing_lower_bound; simp only [lo, upperWindow]; constructor <;> nlinarith
 
 theorem window_indicator_admissible (η l : ℝ) : isAdmissibleWeight p (windowIndicator η l) := by
@@ -74,7 +74,7 @@ private theorem windowIndicator_coe_real {η l : ℝ} (μ : ℝ) :
     ((windowIndicator η l μ : NNReal) : ℝ) = (joinShiftedUnit η l).indicator (fun _ => (1 : ℝ)) μ := by
   by_cases hμ : μ ∈ joinShiftedUnit η l <;> simp [windowIndicator, hμ]
 
-private theorem integral_window_logMeasure {η l : ℝ} (h : Orthogonal2 p η l) (f : ℝ → ℝ) :
+private theorem integral_window_logMeasure {η l : ℝ} (h : WindowParameterBounds p η l) (f : ℝ → ℝ) :
     ∫ μ, (joinShiftedUnit η l).indicator f μ ∂logMeasure p = ∫ μ in lo η l..upperWindow η l, μ⁻¹ * f μ := by
   obtain ⟨hlo, hle⟩ := h.lo_pos_and_le_hi
   rw [joinShiftedUnit, integral_indicator measurableSet_Ioo, logMeasure,
@@ -87,7 +87,7 @@ private theorem integral_window_logMeasure {η l : ℝ} (h : Orthogonal2 p η l)
   have : 0 ≤ μ⁻¹ := inv_nonneg.mpr (hlo.trans hμ.1).le
   simp [ENNReal.toReal_ofReal this, smul_eq_mul]
 
-theorem Orthogonal2.window_indicator_moments {η l : ℝ} (h : Orthogonal2 p η l) : ∫ μ, (windowIndicator η l μ : ℝ) ∂logMeasure p = dyadicScale η ∧
+theorem WindowParameterBounds.window_indicator_moments {η l : ℝ} (h : WindowParameterBounds p η l) : ∫ μ, (windowIndicator η l μ : ℝ) ∂logMeasure p = dyadicScale η ∧
     ∫ μ, μ * (windowIndicator η l μ : ℝ) ∂logMeasure p = upperWindow η l - lo η l ∧
     ∫ μ, μ ^ 2 * (windowIndicator η l μ : ℝ) ∂logMeasure p = (upperWindow η l ^ 2 - lo η l ^ 2) / 2 := by
   obtain ⟨hlo, hle⟩ := h.lo_pos_and_le_hi
@@ -112,7 +112,7 @@ theorem Orthogonal2.window_indicator_moments {η l : ℝ} (h : Orthogonal2 p η 
         simp only; field_simp [hpos μ hμ]]
     simp [integral_id]
 
-theorem Orthogonal2.energy_bound_and_pos_iff {η l : ℝ} (h : Orthogonal2 p η l) (μ : ℝ) :
+theorem WindowParameterBounds.energy_bound_and_pos_iff {η l : ℝ} (h : WindowParameterBounds p η l) (μ : ℝ) :
     (energy η l μ : ℝ) ≤ η * l / 2 ∧ (0 < energy η l μ ↔ μ ∈ joinShiftedUnit η l) := by
   have := h.hEtaNonneg3; have := h.routing_lower_bound
   refine ⟨?_, ?_⟩
@@ -125,7 +125,7 @@ theorem Orthogonal2.energy_bound_and_pos_iff {η l : ℝ} (h : Orthogonal2 p η 
   · simp only [energy, Real.toNNReal_pos, lt_min_iff, joinShiftedUnit, Set.mem_Ioo]
     constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> linarith
 
-theorem Orthogonal2.variance_le_two {η l : ℝ} (h : Orthogonal2 p η l) : η / 2 ≤ dyadicScale η ∧ dyadicScale η ≤ η ∧ Real.exp
+theorem WindowParameterBounds.variance_le_two {η l : ℝ} (h : WindowParameterBounds p η l) : η / 2 ≤ dyadicScale η ∧ dyadicScale η ≤ η ∧ Real.exp
     (dyadicScale η) ≤ 1 + η := by
   have := h.hEtaNonneg3; have := h.eta_lt_quarter
   have hd : 0 < 1 - η / 4 := by linarith
@@ -151,7 +151,7 @@ private theorem integral_exp_decay_le {a b c : ℝ} (hc : 0 < c) :
   simp only [neg_sub, sub_self, neg_zero, Real.exp_zero, smul_eq_mul, one_div]
   constructor <;> nlinarith
 
-theorem Orthogonal2.integral_energy_residual_sq_le {η l : ℝ} (h : Orthogonal2 p η l) {ρ : ℝ} (hρ : 1 ≤ ρ) :
+theorem WindowParameterBounds.integral_energy_residual_sq_le {η l : ℝ} (h : WindowParameterBounds p η l) {ρ : ℝ} (hρ : 1 ≤ ρ) :
     ∫ μ in joinShiftedUnit η l, (max (l - ρ * energy η l μ) 0) ^ 2 ∂logMeasure p ≤ l ^ 2 / ρ := by
   have := h.hEtaNonneg3; have := h.eta_lt_quarter; have := h.routing_lower_bound
   obtain ⟨hlo, hle⟩ := h.lo_pos_and_le_hi
@@ -240,7 +240,7 @@ private theorem fieldEnergy_independent_of_base (N : Finset (OnePoint (ZMod p)))
       ((μ.toNNReal * x : NNReal) : ℝ) * (μ.toNNReal * x : NNReal)) (by simp)
   exact (key s).trans (key s').symm
 
-private theorem hom_sum_le_double_lower_threshold {η l : ℝ} (hP : Orthogonal2 p η l) {μ : ℝ}
+private theorem hom_sum_le_double_lower_threshold {η l : ℝ} (hP : WindowParameterBounds p η l) {μ : ℝ}
     (hμ : μ ∈ Set.Ico 1 (p : ℝ)) :
     hom (base_proof (zeroTwoThreePoints p)) (fun _ => l.toNNReal) μ +
         hom (importedHeightGapProof (zeroTwoThreePoints p) (OnePoint.some 6) (OnePoint.some 2)) (fun _ => l.toNNReal) μ ≤ doubleLowerThreshold η l ∧
@@ -440,7 +440,7 @@ theorem exists_projective_norm_integrand (N : Finset (OnePoint (ZMod p))) : ∃ 
       ImportedGap.AdmissibleScale.norm_field_sq_eq_integral B' (ImportedGap.admissibleScale_weightTarget N s hγ), hm]
     exact integral_congr_ae (ae_of_all _ fun μ => fieldEnergy_independent_of_base N s OnePoint.infty γ μ)
 
-theorem exists_three_point_weight_split {η l : ℝ} (h : Orthogonal2 p η l) : ∃ leftWeight2 rightWeight3 : ℝ → ℝ≥0, isAdmissibleWeight p leftWeight2
+theorem exists_three_point_weight_split {η l : ℝ} (h : WindowParameterBounds p η l) : ∃ leftWeight2 rightWeight3 : ℝ → ℝ≥0, isAdmissibleWeight p leftWeight2
     ∧ isAdmissibleWeight p rightWeight3 ∧
     (∀ μ ∈ Set.Ico (1 : ℝ) p, rightWeight3 μ ≤ doubleLowerThreshold η l ∧ leftWeight2 μ - doubleLowerThreshold η l = energy η l μ ∧
         (leftWeight2 μ + rightWeight3 μ : ℝ) = 3 * l) ∧

@@ -35,7 +35,7 @@ theorem E_le_ack_five (x k : ℕ) : E k x ≤ ack 5 (x + 2 * k) := by
     rw [show x + 2 * (k + 1) = x + 2 * k + 1 + 1 by ring, show 5 = 4 + 1 from rfl, ack_succ_succ, ack_succ_succ, E_succ]
     refine (tower_le_ack_four3 _ _).trans (ack_le_ack le_rfl (le_trans ?_ (ack_le_ack (show 2 ≤ 4 by norm_num) ih)))
     rw [ack_two]; omega
-theorem discriminant_estimates_le_bound {R c x M D μ ω : ℕ} {H : ℝ} (h0 : 0 ≤ H) (hSizeBound8 : 1 ≤ R) (hμ : μ ≤ R) (hM : M ≤ R)
+theorem le_add_pow_of_le_add_mul_pow {R c x M D μ ω : ℕ} {H : ℝ} (h0 : 0 ≤ H) (hSizeBound8 : 1 ≤ R) (hμ : μ ≤ R) (hM : M ≤ R)
     (hω : (ω : ℝ) ≤ (D + μ * H + 2) ^ c) (hx : 2 * ((R + 1) * c) + 2 * R ≤ x) :
     (ω : ℝ) ≤ (D + H + 2) ^ x ∧ ((ω * ω : ℕ) : ℝ) ≤ (D + H + 2) ^ x ∧ ((M ^ 2 * ω : ℕ) : ℝ) ≤ (D + H + 2) ^ x := by
   have d0 : (0 : ℝ) ≤ D := Nat.cast_nonneg _
@@ -168,7 +168,7 @@ theorem optimal_subvarieties_count (z : LiftedFinitenessCount) {g r M : ℕ} (lv
       refine (Finset.sum_le_card_nsmul _ _ (HeightAtMost2 * Module.finrank ℚ K) fun i _ => ?_).trans (by simp)
       obtain ⟨P, p1, m, p2⟩ := hFamilyBound i
       rw [p2]; exact (k2 P p1).2 m⟩
-  have nn := discriminant_estimates_le_bound (M := M) h0 hSizeBound8 (m1.trans hConstraint) (by omega) hOmegaSpec hx
+  have nn := le_add_pow_of_le_add_mul_pow (M := M) h0 hSizeBound8 (m1.trans hConstraint) (by omega) hOmegaSpec hx
   have hEvalEqZ : StepFiber (siegelBlockMatrices g r) D.θ 𝒢' (fun i => algebraMap K ℂ (a i)) = Z :=
     eZ ▸ Set.ext fun T => and_congr_right fun t => by rw [funext (d2 T), hMul]
   rw [hEvalEqZ] at hWidthBound hOmegaBound hOmegaWitness
@@ -177,7 +177,7 @@ theorem optimal_subvarieties_count (z : LiftedFinitenessCount) {g r M : ℕ} (lv
   refine ⟨P, theta_mem_projective_cone, y2, fun T t => ?_⟩
   convert hPSpec T t; ext i; simp [d2]
 theorem homogeneous_vanishing_proportional {κ K : Type} [Field K] [Algebra K ℂ] {P : MvPolynomial κ K} {j : ℕ} (h : P.IsHomogeneous j)
-    {x y : κ → ℂ} (e : Orthogonal2 x y) (z : aeval x P = 0) : aeval y P = 0 := by
+    {x y : κ → ℂ} (e : NonzeroScalarProportional x y) (z : aeval x P = 0) : aeval y P = 0 := by
   obtain ⟨s, -, rfl⟩ := e
   rw [aeval_def, ← eval_map] at z ⊢
   rw [toFiltration_smul2 (h.map _), z, mul_zero]

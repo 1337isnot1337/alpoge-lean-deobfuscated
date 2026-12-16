@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.IsProductDecomp
 open Matrix Complex PureShimura2 MixedShimura3 MixedShimura3.MixedDatum MvPolynomial Filter Topology
-open Siegel2 (CoordinateFamily Orthogonal2)
+open Siegel2 (CoordinateFamily NonzeroScalarProportional)
 open MixedShimura2 (co siegelBlockMatrices hSignSq PreservesUpper)
 open GrowthBounds (CoordDual E ContainsSpecialLinear2)
 open PureShimura2.EntrywiseAnalyticAt (blockMinGram domainActionMatrix)
@@ -66,7 +66,7 @@ def ScaledBoundStatement : Prop := forAllCoordinateEmbeddings fun _ _ _ _ _ _ _ 
 def CutOutVanishingLoci : Prop := UniformlyHolds fun _ D μ₀ _ _ _ _ e κ _ Θ Γ b => ∀ δ (P : MvPolynomial κ ℂ), CoordDual Set.univ δ P →
   CutOutInWeight2 D.trivialValue2 μ₀ Γ (E 2 (δ + b)) {μ ∈ hermitianDomain2 D μ₀ | eval (Θ (e.σ μ)) P = 0}
 def HomogeneousSeparation : Prop := UniformlyHolds fun _ D μ₀ _ _ _ _ e _ _ Θ Γ b =>
-  (∀ μ ∈ hermitianDomain2 D μ₀, ∀ μ' ∈ hermitianDomain2 D μ₀, Orthogonal2 (Θ (e.σ μ)) (Θ (e.σ μ')) → ∃ γ ∈ Γ, μ' = γ.1.map Int.cast *ᵥ μ) →
+  (∀ μ ∈ hermitianDomain2 D μ₀, ∀ μ' ∈ hermitianDomain2 D μ₀, NonzeroScalarProportional (Θ (e.σ μ)) (Θ (e.σ μ')) → ∃ γ ∈ Γ, μ' = γ.1.map Int.cast *ᵥ μ) →
   ∀ δ, ∀ F ∈ formsLe2 D.trivialValue2 μ₀ Γ δ, ∀ μ₁ ∈ hermitianDomain2 D μ₀, F μ₁ ≠ 0 → ∃ k u, 0 < k ∧ k ≤ E 1 (δ + b) ∧ EntrywiseAnalyticAt (e.σ '' hermitianDomain2 D μ₀) u ∧
     IsHomogeneousOfDegree (e.σ '' hermitianDomain2 D μ₀) Θ k u ∧ u (e.σ μ₁) ≠ 0 ∧ ∀ μ ∈ hermitianDomain2 D μ₀, F μ = 0 → u (e.σ μ) = 0
 def TorsionReductionRigidity : Prop := ∀ g r M (B : MixedDatum g) (κ : Type) [Fintype κ] (θ : _ → κ → ℂ) c growthParam baseData19 𝒯 (l : B.L r) x Δ k u, 0 < M → 3 ∣ M →

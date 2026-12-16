@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace UniformPoints2.ScaledLocalCharts.C
 open IntermediateField Set Filter
-open UniformBounds2 (hFLe3 FinitelyGeneratedExtension)
+open UniformBounds2 (TranscendenceBasisWithDualDerivations FinitelyGeneratedExtension)
 open UniformPoints2.W (hGrowthLe2 IntegralOverPlaces HasAdaptedValuationBasis)
 open BoundContext (Over)
 open DerivationHeights.Frame2.J (map_log_jacobian_det)
@@ -22,7 +22,7 @@ open scoped Classical
 section
 variable {k K σ : Type} [Field k] [Field K] [Algebra k K] [CharZero k] [Fintype σ] [DecidableEq σ] {h : σ → K} {D : σ → Derivation k K K}
 
-theorem local_approximation_data_construction (uniform_flag_bound_of_step : UniformPoints2.W.UniformApproximationBound) (homogeneousData : hFLe3 h D) (T : Finset K) (t0 : 0 ∉ T) {O : ValuationSubring K} (o : Over k O) :
+theorem local_approximation_data_construction (uniform_flag_bound_of_step : UniformPoints2.W.UniformApproximationBound) (homogeneousData : TranscendenceBasisWithDualDerivations h D) (T : Finset K) (t0 : 0 ∉ T) {O : ValuationSubring K} (o : Over k O) :
     ∃ (A : Finset K) (β : K) (h : σ → K), (∀ b ∈ A, b ∈ O) ∧ hGrowthLe2 k (T : Set K) A β h := by
   obtain ⟨c, -, hc⟩ := uniform_flag_bound_of_step
   obtain ⟨y, θ, tb, e⟩ := exists_transcendence_basis_and_generator homogeneousData
@@ -32,7 +32,7 @@ theorem local_approximation_data_construction (uniform_flag_bound_of_step : Unif
   obtain ⟨A, β, g, -, m, c⟩ := hXi O o
   exact ⟨A, β, _, m, UniformPoints2.EffectiveAlgebraicCharts.W.local_approximation_data_reindex c (Fintype.equivFin σ)⟩
 
-theorem ext (hSq : UniformPoints2.W.SupportFromAdaptedValuations) (boundedProjectorRealization_holds : UniformPoints2.W.ValuationCancellation) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (fg : FinitelyGeneratedExtension k K) (homogeneousData : hFLe3 h D) {T : Set K} {A : Finset K} {β x : K} (c : hGrowthLe2 k T A β h)
+theorem ext (hSq : UniformPoints2.W.SupportFromAdaptedValuations) (boundedProjectorRealization_holds : UniformPoints2.W.ValuationCancellation) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (fg : FinitelyGeneratedExtension k K) (homogeneousData : TranscendenceBasisWithDualDerivations h D) {T : Set K} {A : Finset K} {β x : K} (c : hGrowthLe2 k T A β h)
     (hx : (∀ i a, IntegralOverPlaces k A a → IntegralOverPlaces k A (h i * D i a)) → ∀ i, ∃ (r : K) (e : ℕ), IntegralOverPlaces k A r ∧ h i * D i x = r * x ^ e) : hGrowthLe2 k T (insert x A) β h := by
   obtain ⟨D', f', de⟩ := c.shiftDerivation
   obtain rfl : D = D' := (left_supplement_of_base k K fg σ h homogeneousData.tb).1.unique homogeneousData f'

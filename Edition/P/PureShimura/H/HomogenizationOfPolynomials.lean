@@ -99,7 +99,7 @@ theorem indexWeight : CountingToRelationsStep := fun v A κ _ X θ 𝒯 hTSet sp
       (by rw [← div_div_div_cancel_right₀ c0]; exact div_mem (al b) (al a))
     refine ⟨L, l1, hLSpec.trans ?_, hLAux c₀⟩
     choose q hSpec54 _ using fun i => S.is_galois_of_algebraic_alg_closed (σ i) (s1 i ζ (e1 hZetaMemK)) p hMem
-    have hInj : ∀ i i', Siegel2.Orthogonal2 (θ (q i)) (θ (q i')) → i = i' := fun i i' u => s2 i i' (orthogonal_of_chain (hSpec54 i).2.2 u (hSpec54 i').2.2)
+    have hInj : ∀ i i', Siegel2.NonzeroScalarProportional (θ (q i)) (θ (q i')) → i = i' := fun i i' u => s2 i i' (orthogonal_of_chain (hSpec54 i).2.2 u (hSpec54 i').2.2)
     have := h _ (GradedForms.eval2 M.ne cut c₀ j fun i => Siegel2.F.embed2 θ c₀ p (j i)) (Finset.univ.image q) (fun x u => ?_) fun x u y u' z => ?_
     · rwa [Finset.card_image_of_injective _ fun i i' u => hInj i i' ⟨1, one_ne_zero, by rw [u, one_smul]⟩, Finset.card_fin] at this
     · obtain ⟨i', -, rfl⟩ := Finset.mem_image.1 u

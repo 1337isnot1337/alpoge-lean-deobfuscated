@@ -16,7 +16,7 @@ open SupplementaryConditions.ThetaHeights (Support2 IsRelAlgClosed2 ConjugateDef
 noncomputable section
 variable {κ Ω W : Type} [Field κ] [Field Ω] [Field W] {N : ℕ}
 
-theorem admissible_of_choice {u v : Fin 2 → Ω} (hu : u ≠ 0) (h : v 0 * u 1 - v 1 * u 0 = 0) : ∃ ν : Ω, v = ν • u := by
+theorem exists_eq_smul_of_mul_sub_mul_eq_zero {u v : Fin 2 → Ω} (hu : u ≠ 0) (h : v 0 * u 1 - v 1 * u 0 = 0) : ∃ ν : Ω, v = ν • u := by
   obtain ⟨k, hk⟩ := Function.ne_iff.1 hu
   refine ⟨v k / u k, _root_.funext fun i => ?_⟩
   rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, eq_div_iff hk]

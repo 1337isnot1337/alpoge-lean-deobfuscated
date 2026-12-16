@@ -61,7 +61,7 @@ theorem inl_mem_of_theta_nonvanishing {α : Type} {Y : Set α} {e r n : ℕ} {u 
   obtain rfl := eq_inv_of_mul_eq_one_left k
   exact ⟨x, a', right_ne_zero_of_mul_eq_one k, _root_.funext fun o => (b (some o)).symm.trans (ge x o)⟩
 
-theorem discriminant_estimates_le_bound {a s W δ F K C u t : ℝ} {n w e : ℕ} (a0 : 0 ≤ a) (s0 : 0 < s) (hWPos8 : 0 < W) (hFirstFamily : 0 ≤ F) (u0 : 0 ≤ u) (t0 : 0 < t)
+theorem scaled_pow_mul_le_of_le_mul {a s W δ F K C u t : ℝ} {n w e : ℕ} (a0 : 0 ≤ a) (s0 : 0 < s) (hWPos8 : 0 < W) (hFirstFamily : 0 ≤ F) (u0 : 0 ≤ u) (t0 : 0 < t)
     (C0 : 0 ≤ C) (l : F ≤ C * δ) (h : a ^ (n * e) * (s ^ e * δ) ^ (w * (n + 1) * e + 1) ≤ K * W ^ (w * (n + 1) * e)) :
     (u * a / s / (t * W ^ w / s ^ (w * e + 1)) * F ^ w) ^ (n * e) * F ^ (w * e + 1) ≤
       (u / t) ^ (n * e) * C ^ (w * (n + 1) * e + 1) * K / t ^ e * (t * W ^ w / s ^ (w * e + 1)) ^ e :=

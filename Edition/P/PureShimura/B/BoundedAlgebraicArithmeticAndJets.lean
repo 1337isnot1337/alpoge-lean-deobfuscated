@@ -138,7 +138,7 @@ variable {ι σ : Type} {X : ι → ℝ} (hX : ∀ i, 2 ≤ X i)
 include hX
 theorem up {c c' : ℕ} (e : c ≤ c') {i} (h : HasBoundedDenominator2 (X i ^ c) x) : HasBoundedDenominator2 (X i ^ c') x :=
   uniformGaloisWitnessDegree_mono h (pow_le_pow_right₀ (by linarith [hX i]) e)
-def hFLe3 : Subring (ι → ℂ) where
+def polyGrowthSubring : Subring (ι → ℂ) where
   carrier := {z | ∃ c : ℕ, ∀ i, HasBoundedDenominator2 (X i ^ c) (z i)}
   zero_mem' := ⟨0, fun _ => bounded_alg_of_bounded_int topPath (by simp)⟩
   one_mem' := ⟨0, fun _ => bounded_alg_of_bounded_int (mono one2 (by simp)) (by simp)⟩
@@ -147,17 +147,17 @@ def hFLe3 : Subring (ι → ℂ) where
     (up hX (Nat.le_add_left c' c) (h' i))) (by have := scale2 (hX i) 2 (c + c'); push_cast at this; linarith)⟩
   mul_mem' := fun ⟨c, h⟩ ⟨c', h'⟩ => ⟨c + c' + 2, fun i => uniformGaloisWitnessDegree_mono (mul_bound2 (up hX (Nat.le_add_right c c') (h i))
     (up hX (Nat.le_add_left c' c) (h' i))) (by have := scale2 (hX i) 2 (c + c'); push_cast at this; linarith)⟩
-theorem inv_mem_growth_subring {z : ι → ℂ} (h : z ∈ hFLe3 hX) : z⁻¹ ∈ hFLe3 hX := h.imp fun _ h i => bounded_alg_inv (h i)
-theorem exists_uniform_galoisWitness_pow {κ : Type} [Finite κ] (z : κ → ι → ℂ) (h : ∀ k, z k ∈ hFLe3 hX) : ∃ c : ℕ, ∀ k i, HasBoundedDenominator2 (X i ^ c) (z k i) := by
+theorem inv_mem_growth_subring {z : ι → ℂ} (h : z ∈ polyGrowthSubring hX) : z⁻¹ ∈ polyGrowthSubring hX := h.imp fun _ h i => bounded_alg_inv (h i)
+theorem exists_uniform_galoisWitness_pow {κ : Type} [Finite κ] (z : κ → ι → ℂ) (h : ∀ k, z k ∈ polyGrowthSubring hX) : ∃ c : ℕ, ∀ k i, HasBoundedDenominator2 (X i ^ c) (z k i) := by
   choose c hc using h
   obtain ⟨b, hb⟩ := Finite.exists_le c
   exact ⟨b, fun k i => up hX (hb k) (hc k i)⟩
-theorem exists_growth_exponent_of_roots {S : Type} [CommRing S] (u : ι → S →+* ℂ) (hu : ∀ s, (fun i => u i s) ∈ hFLe3 hX) (P : Polynomial S) :
+theorem exists_growth_exponent_of_roots {S : Type} [CommRing S] (u : ι → S →+* ℂ) (hu : ∀ s, (fun i => u i s) ∈ polyGrowthSubring hX) (P : Polynomial S) :
     ∃ c : ℕ, ∀ i x, P.map (u i) ≠ 0 → P.eval₂ (u i) x = 0 → HasBoundedDenominator2 (X i ^ c) x := by
   obtain ⟨c, hc⟩ := exists_uniform_galoisWitness_pow hX (fun (j : Fin (P.natDegree + 1)) i => u i (P.coeff j)) fun j => hu _
   exact ⟨_, fun i x P0 r => uniformGaloisWitnessDegree_mono (exists_root_of_pow_eq P0 (Nat.lt_succ_of_le Polynomial.natDegree_map_le)
     (fun j => by rw [Polynomial.coeff_map]; exact hc j i) (by rwa [Polynomial.IsRoot, Polynomial.eval_map])) (scale2 (hX i) _ c)⟩
-theorem const_mem_growth_subring_of_isAlgebraic (h : IsAlgebraic ℤ x) : (fun _ => x) ∈ hFLe3 hX := by
+theorem const_mem_growth_subring_of_isAlgebraic (h : IsAlgebraic ℤ x) : (fun _ => x) ∈ polyGrowthSubring hX := by
   obtain ⟨P, P0, r⟩ := h
   exact (exists_growth_exponent_of_roots hX (fun _ => algebraMap ℤ ℂ) (fun s => intCast_mem _ s) P).imp fun c h i =>
     h i x ((Polynomial.map_ne_zero_iff (RingHom.injective_int _)).2 P0) r

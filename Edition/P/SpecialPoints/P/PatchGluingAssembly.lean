@@ -31,7 +31,7 @@ theorem lower_bounds_for_second_tower {R : ℕ} (h : 8192 ≤ R) : (2 + 2 * R : 
     rw [← Real.exp_nat_mul]; exact exp_le_exp.2 (by exact_mod_cast b))
   exact ⟨c, le_trans ((pow_le_pow_left₀ two_pos.le (by linarith) _).trans (pow_le_pow_right₀ (by linarith) (by omega))) c,
     (le_exp _).trans (le_exp _)⟩
-theorem discriminant_estimates_le_bound {C B : ℝ} {e n k : ℕ} (h : 2 ^ 49 ≤ C) (he : e ≤ C) (hn : n ≤ C) (hk : C.exp.exp.exp ≤ k)
+theorem exists_parameters_of_exp_bound {C B : ℝ} {e n k : ℕ} (h : 2 ^ 49 ≤ C) (he : e ≤ C) (hn : n ≤ C) (hk : C.exp.exp.exp ≤ k)
     (hB : B = C * (3 * C * C.exp) * (C ^ 4 * 2)) : ∃ σ δ τ V : ℝ, 0 < σ ∧ δ = C ^ 8 * σ * B ∧ C ^ 9 * δ < 1 ∧ 0 < τ ∧ B * τ ≤ σ ^ 2 ∧
       (C * (C * (B + 2 * C)) ^ 2).exp ≤ V ∧ k * τ ^ 2 = 1 ∧ C.exp * (2 * V * C * δ) + (1 + 3 ^ (e * 2 + 1)) *
         ((8 + 8 * (4 * (n + 1) * C ^ 9) ^ (n ^ 2 + 1)) * (2 * (C ^ 9 * δ))) * V ≤ 1 / 12 := by
@@ -230,7 +230,7 @@ theorem basepoint_bound_of_transfer_hypotheses (cn : ProjectiveThetaImageInvaria
   have hKPow : 16 * S.c ≤ S.c.exp := le_trans (by nlinarith) ((pow_le_pow_right₀ c1 (show 2 ≤ 16 by omega)).trans (pow_sixteen_le_exp hIndexCondition))
   have E2 : S.c * (2 * S.c.exp) ≤ c := le_trans (by nlinarith) ((((pow_le_pow_right₀ (by linarith) (show 2 ≤ 16 by omega)).trans
     (pow_sixteen_le_exp (hIndexCondition.trans (le_exp _)))).trans (le_exp _)).trans hc)
-  obtain ⟨σ, δ, τ, V, s0, hδ, s1, t0, t1, hV, k1_2, hε⟩ := discriminant_estimates_le_bound hIndexCondition Q.map_ofReal_mul_inv_eq_one ((Nat.cast_le.2 hNormHeight2.2.1).trans hIndexBound) hk rfl
+  obtain ⟨σ, δ, τ, V, s0, hδ, s1, t0, t1, hV, k1_2, hε⟩ := exists_parameters_of_exp_bound hIndexCondition Q.map_ofReal_mul_inv_eq_one ((Nat.cast_le.2 hNormHeight2.2.1).trans hIndexBound) hk rfl
   have hExpLeScaledExp : S.c.exp ≤ 3 * S.c * S.c.exp := le_mul_of_one_le_left hPos44.le (by linarith)
   obtain ⟨-, -, a2, a3, hDeltaEstimate, hTauEstimate, -⟩ := Q.admissible_of_index (le_trans (by linarith) hExpLeScaledExp) rfl s0 hδ s1 t0 t1
   have δ0 : 0 < δ := lt_of_lt_of_le (by positivity) a3

@@ -34,5 +34,5 @@ theorem exists_intermediate_field_box_bound (independence_transfer : UniformPoin
   obtain ⟨j', p', N, hNSpec, l⟩ := low polynomialGrowth_proof zeta_zeros_proof vanishing_series_generate_ideal_proof cn f hInterp ty' le_rfl (Nat.cast_le.1 (e'.ge.trans (le_self_add.trans ad))) (le_add_self.trans ad) (fU.pow j) (pow_ne_zero j hUNeBot)
     (ratios_generate_pow hUNeBot hUSpec hj) a0 (hF _ t' D' τ' ty').1 ((hF _ t' D' τ' ty').2 _ cp)
   refine ⟨F, hFSpec, hFBound, j, hj, 2 * 2 ^ n' * a, by positivity, j', p', N, independence_transfer k K hInterp _ t D τ _ ty (fU.pow j) _ cp, by rwa [pow_mul], ?_⟩
-  exact (mul_assoc _ _ _).trans_le ((Nat.mul_le_mul_left _ l).trans ((mul_assoc _ _ _).ge.trans (Nat.mul_le_mul_right _ (discriminant_estimates_le_bound n'))))
+  exact (mul_assoc _ _ _).trans_le ((Nat.mul_le_mul_left _ l).trans ((mul_assoc _ _ _).ge.trans (Nat.mul_le_mul_right _ (factorial_pow_prod_le_two_pow n'))))
 end UniformPoints2.IntermediateFieldBounds.C

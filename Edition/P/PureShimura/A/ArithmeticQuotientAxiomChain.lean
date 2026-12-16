@@ -21,7 +21,7 @@ def AutomorphyHypothesis (Γ : Subgroup (IntGL D.n)) (k : ℕ) (f : Vec2 D.n ℝ
   ∀ γ ∈ Γ, ∀ y ∈ D.X, f (act2 γ y) = D.idx5 (domainActionMatrix D γ) y ^ k * f y
 def adjugateTracePairing (Γ : Subgroup (IntGL D.n)) : Set (Vec2 D.n ℝ → ℂ) := {f | ∃ k, D.IsHolomorphicAtIdentity f ∧ AutomorphyHypothesis D Γ k f ∧ Control D k f}
 def IntegralOverCoordinates (M : ℕ) (Λ : Subgroup (IntGL D.n)) : Prop := Λ ≤ D.level2 M ∧ (Λ.subgroupOf (D.level2 M)).FiniteIndex
-def LaurentPoly (M : ℕ) {κ : Type} (θ : Vec2 D.n ℝ → κ → ℂ) (k : ℕ) : Prop := 0 < k ∧ ∀ j f, D.hFLe3 M (k * j) f ↔
+def LaurentPoly (M : ℕ) {κ : Type} (θ : Vec2 D.n ℝ → κ → ℂ) (k : ℕ) : Prop := 0 < k ∧ ∀ j f, D.IsAutomorphicForm M (k * j) f ↔
   ∃ P : MvPolynomial κ ℂ, P.IsHomogeneous j ∧ ∀ y ∈ D.X, f y = eval (θ y) P
 def parameterFiber (B₀ : Frame2 D.L D.y₀) (y : Vec2 D.n ℝ) : Matrix (Fin D.n) (Fin (complexDimension2 D.L D.y₀)) ℂ := D.e2 (D.co D.y₀ y) * of B₀
 end

@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace UniformPoints2.W
 open MvPolynomial IntermediateField Set GT Module
-open UniformBounds2 (ForAllFieldExtensions ForAllAlgClosedCharZero ForAllFinGenExtensions ForAllDerivationBases PrimeDefects hFLe3 FinitelyGeneratedExtension HasLogJacobianValuationBound TaggedIndex RelativeDerivation IsValuationAdaptedBasis Uniform2 PreservesValuationRingOn inWidth HasNonzeroTaggedElement FinitenessOverClosure ht weightedDerivationSpace)
+open UniformBounds2 (ForAllFieldExtensions ForAllAlgClosedCharZero ForAllFinGenExtensions ForAllDerivationBases PrimeDefects TranscendenceBasisWithDualDerivations FinitelyGeneratedExtension HasLogJacobianValuationBound TaggedIndex RelativeDerivation IsValuationAdaptedBasis Uniform2 PreservesValuationRingOn inWidth HasNonzeroTaggedElement FinitenessOverClosure ht weightedDerivationSpace)
 open BoundContext (defectIdeal Over maxValuation2)
 open DerivationHeights.Frame2.J (map_log_jacobian_det)
 open Fintype (card)
@@ -29,7 +29,7 @@ variable {σ}
 structure hGrowthLe2 (T : Set K) (A : Finset K) (β : K) (h : σ → K) : Prop where
   mem : β ∈ A ∧ β ≠ 0 ∧ ∀ i, h i ∈ A
   unit : ∀ O : ValuationSubring K, Over k O → (∀ b ∈ A, b ∈ O) → O.valuation β = 1 → ∀ τ ∈ T ∪ range h, O.valuation τ = 1
-  shiftDerivation : ∃ D, hFLe3 (k := k) h D ∧ ∀ i, IntegralOverPlaces k A (h i * D i β / β) ∧ ∀ a, IntegralOverPlaces k A a → IntegralOverPlaces k A (h i * D i a)
+  shiftDerivation : ∃ D, TranscendenceBasisWithDualDerivations (k := k) h D ∧ ∀ i, IntegralOverPlaces k A (h i * D i β / β) ∧ ∀ a, IntegralOverPlaces k A a → IntegralOverPlaces k A (h i * D i a)
 variable (σ) in
 def ApproximableFamily (T Ξ : Set K) : Prop := ∀ O : ValuationSubring K, Over k O → ∃ (A : Finset K) (β : K) (h : σ → K), ↑A ⊆ Ξ ∧ (∀ b ∈ A, b ∈ O) ∧ hGrowthLe2 k T A β h
 def AdaptedChart (x : ι → K) (O : ValuationSubring K) (b : ι) (J : σ → ι) : Prop := let y := fun a => x (J a) / x b; isChartPlace k x σ O b ∧ (isIntegralChart k O y ∨ range y ⊆ range x ∧ ∃ i, IsValuationAdaptedBasis k O y i)
@@ -83,7 +83,7 @@ def primitiveSpecializationsDefinable : Prop := HasUniformBound 1 fun σ B => Fo
   ∃ M ≤ B, ∃ (X : Set (Fin M → k)) (e : ν ↪ Fin M), UniformBounds2.GeneralPosition2.CutOutInWeight2 B X ∧ (· ∘ e) '' X = {t | ∃ c ≠ (0 : MvPolynomial ι k), ∃ P : MvPolynomial τ (MvPolynomial ι k), PrimitiveOfCoeffDegree δ P ∧ specializeParams4 t N = C c * P}
 def boundedVectorComparison : Prop := HasUniformBound 4 fun s B => ForAllFinGenExtensions fun k K σ _ _ _ _ _ => IsAlgClosed k → Uncountable k → ∀ M ≤ s, ∀ x : Fin M → K, 1 ∈ range x → adjoin k (range x) = ⊤ → BoundedAlgebraicRelations2 k s x → ∀ U : Fin (B + 1) → Fin s → K,
   (∀ i, U i ≠ 0 ∧ ∀ l, U i l ∈ UniformBounds2.toFamily2 k x ^ s) → ∃ i j, i < j ∧ ∃ g, ∀ J, ∃ φ ≠ (0 : K), ∀ O b, isChartPlace k x σ O b → O.valuation φ * maxValuation2 O (U j) ^ J ≤ maxValuation2 O (U i) ^ J * ht x O ^ g
-def SmallPointGapAndCounting : Prop := HasUniformBound 1 fun s a => ForAllDerivationBases fun k K σ _ _ _ _ _ _ D => card σ ≤ s → ∀ (ι : Type) [Fintype ι] (x : ι → K) l u b (J : σ → ι), hasSectionGrowth D s l x u → let y := fun i => x (J i) / x b
+def UniformQuotientDenominatorBound : Prop := HasUniformBound 1 fun s a => ForAllDerivationBases fun k K σ _ _ _ _ _ _ D => card σ ≤ s → ∀ (ι : Type) [Fintype ι] (x : ι → K) l u b (J : σ → ι), hasSectionGrowth D s l x u → let y := fun i => x (J i) / x b
   AlgebraicIndependent k y → ∀ j > 0, ∀ t ∈ inWidth D (l * j), ∀ t' ∈ inWidth D (l * j), ∃ p ≠ (0 : MvPolynomial σ k), p.totalDegree ≤ a * j ∧ ∀ O, Over k O → O.valuation (aeval y p * (t / t')) ≤ ht y O ^ (a * j)
 def ForAllEmbeddedDomainCoordinates (s : ℕ) (p : ∀ (k K σ : Type) [Field k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ], (σ → Derivation k K K) → ∀ M, (Fin M → K) → ℕ → Prop) : Prop :=
   ForAllDerivationBases fun k K σ _ _ _ _ _ _ D => IsAlgClosed k → Uncountable k → Nonempty σ → ∀ M ≤ s, ∀ (x : Fin M → K) l u, 1 ∈ range x → adjoin k (range x) = ⊤ → AdmissibleSubspaceSequence D x → BoundedAlgebraicRelations2 k s x → hasSectionGrowth D s l x u → hDivLe D s x →

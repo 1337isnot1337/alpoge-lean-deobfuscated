@@ -132,7 +132,7 @@ theorem normalized_error_sum_bound {t u L K A B : ℝ} (ht : 0 < t) (hu : u = t�
   rw [inv_mul_le_iff₀ (by positivity)]
   nlinarith
 
-theorem scale_transfer_props {p n j : ℕ} {t η l : ℝ} (hR : HarmonicBalance p n t η l) (hj : j < n) :
+theorem scale_bounds_of_harmonicBalance {p n j : ℕ} {t η l : ℝ} (hR : HarmonicBalance p n t η l) (hj : j < n) :
     0 < t⁻¹ ∧ t⁻¹ ≤ 1 / 2 ∧ 1 ≤ (ceilSeventhPower t : ℝ) * t⁻¹ ^ 7 ∧ 10 ^ 6 ≤ (ceilSeventhPower t : ℝ) ∧
     44 * (ceilSeventhPower t : ℝ) ≤ lo η l * t⁻¹ ^ 3 ∧ 44 * (ceilSeventhPower t : ℝ) ≤ lo η l * t⁻¹ ∧ 0 ≤ lo η l ∧
     lo η l * t⁻¹ / 2 ≤ lineNorm η l j ∧ lineNorm η l j ≤ lo η l ∧ 0 ≤ scaleGapProduct η l ∧
@@ -197,7 +197,7 @@ end harmonicLevelEstimate
 open harmonicLevelEstimate in
 theorem normalized_average_distance : harmonicLevelEstimate := by
   intro hT hH stepCount hSectionProperties hPairing p _ _ baseAmbient n j t η l S E₁ E₂ σ hR hF hj hE
-  obtain ⟨hu0, hu2, hKu, hK, hM3, hM, hLNonneg5, hNuLower, hNuLeL, hD0, hDUpper, hD, hw1, hKAddTwoLeP⟩ := scale_transfer_props hR hj
+  obtain ⟨hu0, hu2, hKu, hK, hM3, hM, hLNonneg5, hNuLower, hNuLeL, hD0, hDUpper, hD, hw1, hKAddTwoLeP⟩ := scale_bounds_of_harmonicBalance hR hj
   have htPos : (0 : ℝ) < t := by linarith [hR.hundred_le_lam]
   have hu1 : t⁻¹ ≤ 1 := by linarith
   set ν := lineNorm η l j with hν

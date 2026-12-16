@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hLtMulDivSucc.K
 open Matrix MvPolynomial W W.Closure4 A Filter Topology
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 
 theorem det_ne_zero_iff_trivial_kernel {e : ℕ} (x : Fin (e + 1) → ℂ) (l : Fin (e + 1) → Fin e → ℂ) :
     dyadicScale x l ≠ 0 ↔ ∀ (a : ℂ) (ξ : Fin e → ℂ), (∀ j, x j * a + ∑ i, l j i * ξ i = 0) → a = 0 ∧ ξ = 0 := by
@@ -27,7 +27,7 @@ variable {D : Datum2} {M w r Δ : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} {y :
 theorem coord_ne_zero_of_mem (E : CoordinateRankEmbedding D M w z Δ) (hy : y ∈ D.X) : z y ≠ 0 := by
   obtain ⟨a, h, -⟩ := E.exists_uniform_bound8 y hy
   exact fun e => h (by rw [e, dotProduct_zero])
-theorem indexWeight (E : CoordinateRankEmbedding D M w z Δ) {M' k : ℕ} (M0 : 0 < M') (hK6 : 0 < k) (h : ∀ o, D.hFLe3 M' (k * wt o) (u · o)) {Δ' : ℕ}
+theorem indexWeight (E : CoordinateRankEmbedding D M w z Δ) {M' k : ℕ} (M0 : 0 < M') (hK6 : 0 < k) (h : ∀ o, D.IsAutomorphicForm M' (k * wt o) (u · o)) {Δ' : ℕ}
     (hΔ : Δ * M' ^ D.n ^ 2 * k ^ expTwoPiIDeriv D ≤ Δ') : DegreeBound4 D.X wt u (expTwoPiIDeriv D) Δ' := by
   refine fun j n P a b => (E.dim M' _ n _ M0 (fun i => homogeneous_eval_weighted h (a i)) b).trans (le_trans ?_ (Nat.mul_le_mul_right _ hΔ))
   rw [mul_assoc _ (k ^ _), ← mul_pow]
@@ -37,12 +37,12 @@ def IsSmallAtCusp (j : ℕ) (f : Vec2 D.n ℝ → ℂ) : Prop :=
   ∀ ε > 0, ∃ K ⊆ D.X, IsCompact K ∧ ∀ y ∈ D.X \ relfinrank_bounds_of_orbit_card (D.level2 M) K, ‖f y‖ ≤ ε * ‖z y‖ ^ j
 variable (M w z wt u ι) in
 structure depth4 : Prop where
-  coordForm : ∀ o, D.hFLe3 M (w * wt o) (u · o)
+  coordForm : ∀ o, D.IsAutomorphicForm M (w * wt o) (u · o)
   one : ∀ i, wt (ι i) = 1
   eq : ∀ y i, u y (ι i) = z y i
 variable (c : complementDigitSum D β cd)
 include c
-theorem complementDigitSum.hermitianDomain2 {k : ℕ} (h : ∀ o, D.hFLe3 M (k * wt o) (u · o)) : IsDomain (CoordinateRing5 D.X wt u) := by
+theorem complementDigitSum.hermitianDomain2 {k : ℕ} (h : ∀ o, D.IsAutomorphicForm M (k * wt o) (u · o)) : IsDomain (CoordinateRing5 D.X wt u) := by
   exact cone_ring_isDomain (fun j j' P P' a b e => c.eq_zero_of_eventually_zero_convex (homogeneous_eval_weighted h a).1.1 (homogeneous_eval_weighted h b).1.1 fun y hy => (map_mul _ _ _).symm.trans (e y hy))
     ⟨_, EntrywiseAnalyticAt.P.base_point_mem_domain⟩
 theorem complementDigitSum.wronskian_holomorphic {s : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D + 1) → ℂ} (h : ∀ j, D.IsHolomorphicAtIdentity (s · j)) : D.IsHolomorphicAtIdentity (local_constancy_of_analytic_ring D β s) := by
@@ -109,7 +109,7 @@ theorem complementDigitSum.wronskian_power_small_at_cusp (E : CoordinateRankEmbe
 
 omit c in
 theorem inl_mem_of_theta_nonvanishing (S : depth4 M w z wt u ι) {κ : Type} [Fintype κ] {θ : Vec2 D.n ℝ → κ → ℂ} {𝒯 : Finset (Finset κ)} (b : Siegel2.F.ImportedModel D.X θ 𝒯)
-    {k : ℕ} (hk : ∀ j f, D.hFLe3 M ((k + 1) * j) f → ∃ P : MvPolynomial κ ℂ, P.IsHomogeneous j ∧ ∀ y ∈ D.X, f y = eval (θ y) P)
+    {k : ℕ} (hk : ∀ j f, D.IsAutomorphicForm M ((k + 1) * j) f → ∃ P : MvPolynomial κ ℂ, P.IsHomogeneous j ∧ ∀ y ∈ D.X, f y = eval (θ y) P)
     {x : σ ⊕ κ → ℂ} (hx : x ∈ transport2 D.X (Sum.elim (fun o => w * wt o) fun _ => k + 1) fun y => Sum.elim (u y) (θ y)) {i : Fin r}
     (h1 : x (.inl (ι i)) ≠ 0) (h2 : x ∘ .inr ≠ 0) (h3 : ∃ T ∈ 𝒯, ∏ i ∈ T, x (.inr i) ≠ 0) : x ∘ .inl ∈ natSmulCancels D.X wt u := by
   obtain ⟨τ, hτ, a, -, ha⟩ := b.image (x ∘ .inr) h2 h3 fun j P hP h0 => by
@@ -140,7 +140,7 @@ theorem inl_mem_of_theta_nonvanishing (S : depth4 M w z wt u ι) {κ : Type} [Fi
   field_simp
   ring
 omit c in
-theorem exists_extended_closure_point (E : CoordinateRankEmbedding D M w z Δ) (S : depth4 M w z wt u ι) {κ : Type} {θ : Vec2 D.n ℝ → κ → ℂ} {k : ℕ} (hCoordSpec12 : ∀ i, D.hFLe3 M (k * 1) (θ · i))
+theorem exists_extended_closure_point (E : CoordinateRankEmbedding D M w z Δ) (S : depth4 M w z wt u ι) {κ : Type} {θ : Vec2 D.n ℝ → κ → ℂ} {k : ℕ} (hCoordSpec12 : ∀ i, D.IsAutomorphicForm M (k * 1) (θ · i))
     {v : σ → ℂ} (hWitness : v ∈ transport2 D.X wt u) : ∃ v' ∈ transport2 D.X (Sum.elim (fun o => w * wt o) fun _ => k) fun y => Sum.elim (u y) (θ y),
       ∀ o, eval v' (X (.inl o)) = v o := by
   have w0 := E.pos.2.2.2.1
@@ -175,7 +175,7 @@ theorem complementDigitSum.commutant_bound_of_pow_sub [Fintype σ] (bs : ThetaBa
   obtain ⟨k, hK6, hk⟩ := b.full
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero hK6.ne'
   have w0 := E.pos.2.2.2.1
-  have hCoordSpec12 : ∀ i, D.hFLe3 M ((k + 1) * 1) (θ · i) := fun i => (hk 1 _).2 ⟨X i, isHomogeneous_X _ i, fun _ _ => (eval_X _).symm⟩
+  have hCoordSpec12 : ∀ i, D.IsAutomorphicForm M ((k + 1) * 1) (θ · i) := fun i => (hk 1 _).2 ⟨X i, isHomogeneous_X _ i, fun _ _ => (eval_X _).symm⟩
   set w' : σ ⊕ Fin r' → ℕ := Sum.elim (fun o => w * wt o) fun _ => k + 1 with hw'
   set u' : Vec2 D.n ℝ → σ ⊕ Fin r' → ℂ := fun y => Sum.elim (u y) (θ y) with hu'
   have := c.hermitianDomain2 (M := M) (k := 1) (wt := w') (u := u') fun o => by
@@ -219,7 +219,7 @@ theorem complementDigitSum.controlledTensor [Fintype σ] (bs : ThetaBaseExistenc
     rintro _ ⟨⟨a1, a2⟩, y, hy, l, rfl⟩
     obtain ⟨γ, hγ, x, hx, rfl⟩ : y ∈ relfinrank_bounds_of_orbit_card (D.level2 M) K := by
       by_contra hn
-      rw [nz, show eval _ P = _ * eval _ P from estimates6.scale_transfer_props (RingHom.id ℂ) hP l (u y), norm_mul, norm_pow, mul_pow,
+      rw [nz, show eval _ P = _ * eval _ P from estimates6.eval2_pow_mul_of_isWeightedHomogeneous (RingHom.id ℂ) hP l (u y), norm_mul, norm_pow, mul_pow,
         mul_left_comm] at a1
       exact absurd (mul_le_mul_of_nonneg_left (hLower8 y ⟨hy, hn⟩) (by positivity)) (not_le.2 a1)
     have e : (fun o => l ^ wt o * u (act2 γ x) o) = fun o => (l * D.idx5 (γ.1.map Int.cast) x ^ w) ^ wt o * u x o :=

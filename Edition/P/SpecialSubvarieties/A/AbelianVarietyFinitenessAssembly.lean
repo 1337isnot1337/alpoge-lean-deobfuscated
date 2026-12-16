@@ -275,7 +275,7 @@ theorem local_expansion_base (_o : AssemblyInputs) : PureShimura2.HasLocalProduc
 theorem local_expansion_lie_consequence (o : AssemblyInputs) : PureShimura2.HasLocalProductExpansion.LocalWeakSpecialCharts :=
   local_expansion_base o (lie_primary_property o) (lie_secondary_property o) (lie_frame_property o) (local_expansion_lie_step o) (local_product_expansion_exists o)
 theorem local_separation_from_inputs (_o : AssemblyInputs) : PureShimura2.HasLocalProductExpansion.ImpliesLocalLogApproximation :=
-  PureShimura2.HasLocalProductExpansion.compare_of_coordinate_dependence
+  PureShimura2.HasLocalProductExpansion.implies_local_log_approximation
 theorem local_product_expansion_consequence (o : AssemblyInputs) : PureShimura2.HasLocalProductExpansion.LocalLogApproximationAndSeparation :=
   local_separation_from_inputs o (local_product_expansion_exists o)
 theorem entrywise_y_condition (_o : AssemblyInputs) : PureShimura2.EntrywiseAnalyticAt.finitenessFromInputs :=

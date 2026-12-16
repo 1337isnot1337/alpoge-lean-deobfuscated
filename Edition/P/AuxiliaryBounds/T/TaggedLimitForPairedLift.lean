@@ -27,7 +27,7 @@ def taggedPair (O : GrowthLiftData D η l G) (η' l' : ℝ) (a b : PrimePowerCoo
 def inputPairModel (D : WeightedSupportData W) (η l : ℝ) (j : ℕ) (η' l' : ℝ) : W.M.F :=
   degree4 D η l j (upperThreshold η' l') (energy η' l') (evenBasisForm p j 0) ⊞₂ degree4 D η l j (upperThreshold η' l') 0 (evenBasisForm p j 1)
 
-variable [W.IsDense] (O : GrowthLiftData D η l G) (h : PrimeCoordinates.Orthogonal2 p η l) (hG : Good D η l j G)
+variable [W.IsDense] (O : GrowthLiftData D η l G) (h : PrimeCoordinates.WindowBounds p η l) (hG : Good D η l j G)
 include h hG
 theorem norm_tagged_basis_pair_sq : norm2 (taggedPair O η' l' (basisVector 0) (basisVector 1)) ^ 2 =
     upperThreshold η' l' ^ 2 * (2 * (j * logWindowWidth η)) + ∫ μ, (energy η' l' μ * energy η' l' μ : ℝ) ∂logMeasure p := by
@@ -46,7 +46,7 @@ theorem norm_input_pair_model_sq : norm2 (inputPairModel D η l j η' l') ^ 2 =
     gram_degree h hψ hψ (generalPosition_evenBasisForm 0).exists_uniform_multiplier_of_lifts, gram_degree h h0 h0 (generalPosition_evenBasisForm 1).exists_uniform_multiplier_of_lifts]
   simp
   ring
-variable {O} (h' : PrimeCoordinates.Orthogonal2 p η' l') {lowerWeight2 upperWeight : ℝ → ℝ≥0} {S : Set ℝ} {u : W.M.F}
+variable {O} (h' : PrimeCoordinates.WindowBounds p η' l') {lowerWeight2 upperWeight : ℝ → ℝ≥0} {S : Set ℝ} {u : W.M.F}
 include h'
 theorem eventually_matches_growth_shifted_pair_model (hu : IsEventualGramLift G 1 (constantWeight {0, 1} (residue_zero_iff_exists_nsmul p l')) u) (i : ℕ) :
     IsEventualGramLift G 1 (constantWeight {0, 1} (upperThreshold η' l')) (shiftedJointPartition j (doubleLowerThreshold η' l') u i) := by

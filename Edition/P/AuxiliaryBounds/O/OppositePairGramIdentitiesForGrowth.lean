@@ -50,7 +50,7 @@ theorem box_neg_box_neg_eq_neg_of_box_eq_top {B : SignedDigitExpansion} {x x' : 
   rw [← Orthogonal2.box_assoc2 h0 ha (orthogonal_of_on hx), box_comm (x' ⊞₂ B.neg2 W) x,
     ← Orthogonal2.box_assoc2 h0 (orthogonal_of_on hx) (orthogonal_of_on hx'), e, box_comm (B.top W), h0, zero_box]
 
-variable (h : Orthogonal2 p η l) (hG : Good D η l j G) (g : LinearGroup p j) (i : ℕ)
+variable (h : WindowBounds p η l) (hG : Good D η l j G) (g : LinearGroup p j) (i : ℕ)
 
 include h hG
 
@@ -93,7 +93,7 @@ end DenseLattice
 
 namespace GrowthLiftData
 
-variable (O : GrowthLiftData D η l G) (h : Orthogonal2 p η l) (hG : Good D η l j G) {γ : ℝ → ℝ≥0}
+variable (O : GrowthLiftData D η l G) (h : WindowBounds p η l) (hG : Good D η l j G) {γ : ℝ → ℝ≥0}
   (hγ : isAdmissibleWeight p γ)
 
 open DenseLattice

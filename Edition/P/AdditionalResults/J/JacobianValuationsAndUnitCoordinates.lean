@@ -43,7 +43,7 @@ theorem exists_units_with_log_jacobian_val {O : ValuationSubring K} (h : ∀ j, 
   have t : O.valuation (logJacobianDet2 D y) = O.valuation (map_log_jacobian_det D u) := (log_jacobian_val_eq_of_units one_le_y).trans (congrArg _ e)
   exact ⟨y, (Valuation.pos_iff _).1 (((Valuation.pos_iff _).2 h0).trans_eq t.symm), one_le_y, t⟩
 
-theorem exists_integral_nonzero_jacobian (f : UniformBounds2.hFLe3 z D) (O : ValuationSubring K) : ∃ u : Fin n → K, (∀ j, u j ∈ O) ∧ map_log_jacobian_det D u ≠ 0 := by
+theorem exists_integral_nonzero_jacobian (f : UniformBounds2.TranscendenceBasisWithDualDerivations z D) (O : ValuationSubring K) : ∃ u : Fin n → K, (∀ j, u j ∈ O) ∧ map_log_jacobian_det D u ≠ 0 := by
   have : ∀ j, ∃ y, y ∈ O ∧ ∃ c : K, c ≠ 0 ∧ ∀ a, D a y = c * D a (z j) := fun j => by
     rcases O.mem_or_inv_mem (z j) with h | h
     · exact ⟨z j, h, 1, one_ne_zero, fun a => (one_mul _).symm⟩
@@ -59,7 +59,7 @@ theorem exists_integral_nonzero_jacobian (f : UniformBounds2.hFLe3 z D) (O : Val
   rw [map_log_jacobian_det, d, Matrix.det_diagonal]
   exact Finset.prod_ne_zero_iff.2 fun j _ => c0 j
 
-theorem exists_prime_valuation_of_not_integral (left_supplement_of_base : AnalyticFrameCoordinates) (dvr_of_transcendence_center : adaptedBasisProperties) (coordinate_bound_of_frame : jacobianBoundOrAdaptedBasis) (f : UniformBounds2.hFLe3 z D) {V : ValuationSubring K} (relativeDimensionGain : RelativeDerivation k V) (w : Fin n → K) {y : K}
+theorem exists_prime_valuation_of_not_integral (left_supplement_of_base : AnalyticFrameCoordinates) (dvr_of_transcendence_center : adaptedBasisProperties) (coordinate_bound_of_frame : jacobianBoundOrAdaptedBasis) (f : UniformBounds2.TranscendenceBasisWithDualDerivations z D) {V : ValuationSubring K} (relativeDimensionGain : RelativeDerivation k V) (w : Fin n → K) {y : K}
     (hy : 1 < V.valuation y) : HasLogJacobianValuationBound D V 1 (logJacobianDet2 D w) (V.valuation y) := by
   obtain h | ⟨u, i, coordWeight, un⟩ := coordinate_bound_of_frame k K f.fg _ z D f V relativeDimensionGain
   · exact (h _).mono hy.le
@@ -91,7 +91,7 @@ theorem exists_larger_val_of_not_adapted {V : ValuationSubring K} (hj : j ∈ J)
   by_contra! H
   exact o ⟨j, hj, H⟩
 
-theorem tagged_index_div_of_log (left_supplement_of_base : AnalyticFrameCoordinates) (dvr_of_transcendence_center : adaptedBasisProperties) (coordinate_bound_of_frame : jacobianBoundOrAdaptedBasis) (f : UniformBounds2.hFLe3 z D) (hL : Log2 D J x m a g) (hj : j ∈ J) (xj : x j ≠ 0) (l : α) :
+theorem tagged_index_div_of_log (left_supplement_of_base : AnalyticFrameCoordinates) (dvr_of_transcendence_center : adaptedBasisProperties) (coordinate_bound_of_frame : jacobianBoundOrAdaptedBasis) (f : UniformBounds2.TranscendenceBasisWithDualDerivations z D) (hL : Log2 D J x m a g) (hj : j ∈ J) (xj : x j ≠ 0) (l : α) :
     TaggedIndex D m (fun V => UniformBounds2.ht (Sum.elim (fun i => x i / x j) fun l' => a l' / a l) V ^ (m + 1)) (g / a l) := by
   intro V relativeDimensionGain
   obtain ⟨l', w, hwMem14, h⟩ := hL V relativeDimensionGain.1 relativeDimensionGain.2
@@ -150,7 +150,7 @@ theorem exists_valuation_pow_mul_lt_of_log_jacobian_bound {Γ : Type} [LinearOrd
 end
 
 theorem jacobian_factor_over_extension (left_supplement_of_base : AnalyticFrameCoordinates) (dvr_of_transcendence_center : adaptedBasisProperties) [Algebra K L] [IsScalarTower k K L] [Algebra.IsAlgebraic K L] {z : Fin (n + 1) → K} {D : Fin (n + 1) → Derivation k K K}
-    (f : UniformBounds2.hFLe3 z D) {D' : Fin (n + 1) → Derivation k L L} (c : ∀ b a, D' b (algebraMap K L a) = algebraMap K L (D b a))
+    (f : UniformBounds2.TranscendenceBasisWithDualDerivations z D) {D' : Fin (n + 1) → Derivation k L L} (c : ∀ b a, D' b (algebraMap K L a) = algebraMap K L (D b a))
     (U : ValuationSubring L) (u : Fin (n + 1) → L) (u0 : u 0 ≠ 0)
     (p : U.valuation (u 0) < 1) (q : ∀ P : MvPolynomial (Fin n) k, P ≠ 0 → U.valuation (aeval (fun i => u i.succ) P) = 1) :
     ∃ V : ValuationSubring K, RelativeDerivation k V ∧ (∀ a b, V.valuation a ≤ V.valuation b ↔ U.valuation (algebraMap K L a) ≤ U.valuation (algebraMap K L b)) ∧

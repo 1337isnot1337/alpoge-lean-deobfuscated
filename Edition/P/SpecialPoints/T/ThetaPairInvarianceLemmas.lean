@@ -17,7 +17,7 @@ variable {D D' : Datum2} {M : ℕ} {Λ : Subgroup (IntGL D.n)} {Y κ κ' ι : Ty
 
 theorem norm2 (lv : F.CanonicalHeights2) (ho : HolomorphicFunctionAxioms) (nu : NumericalBounds) (hRelIndexNeZero : Λ.relIndex (D.level2 M) ≠ 0) : ∃ (ι : Type) (_ : Fintype ι) (γ : ι → D.level2 M),
     Fintype.card ι = Λ.relIndex (D.level2 M) ∧ (∃ i, (γ i).1 ∈ Λ) ∧ (∀ i, ∀ y ∈ D.X, D.idx5 (domainActionMatrix D (γ i).1) y ≠ 0) ∧ ∀ k, ∀ u ∈ hFinMod D,
-      AutomorphyHypothesis D Λ k u → D.hFLe3 M (k * Fintype.card ι) fun y => ∏ i, u (act2 (γ i).1 y) / D.idx5 (domainActionMatrix D (γ i).1) y ^ k := by
+      AutomorphyHypothesis D Λ k u → D.IsAutomorphicForm M (k * Fintype.card ι) fun y => ∏ i, u (act2 (γ i).1 y) / D.idx5 (domainActionMatrix D (γ i).1) y ^ k := by
   classical
   have K := (nu D).2 (D.level2 M) fun _ v => mem_level_one_of_isAut lv (isAut_unipotent_real lv v)
   have : Finite (D.level2 M ⧸ Λ.subgroupOf (D.level2 M)) := Nat.finite_of_card_ne_zero hRelIndexNeZero
@@ -142,8 +142,8 @@ def invariantFormsSubmodule (Λ : Subgroup (IntGL D.n)) (k : ℕ) : Submodule �
   zero_mem' := ⟨zero_mem _, fun _ _ _ _ => (mul_zero _).symm⟩
   add_mem' a b := ⟨add_mem a.1 b.1, fun γ u y v => (congrArg₂ (· + ·) (a.2 γ u y v) (b.2 γ u y v)).trans (mul_add _ _ _).symm⟩
   smul_mem' c _ a := ⟨mul_mem (const_mem_holomorphic_growth c) a.1, fun γ u y v => (congrArg (c * ·) (a.2 γ u y v)).trans (mul_left_comm _ _ _)⟩
-theorem homogeneous_eval_comp {θ : Vec2 D.n ℝ → κ → ℂ} {k j n : ℕ} (h : ∀ i, D.hFLe3 M k (θ · i)) {P : MvPolynomial κ ℂ} (p : P.IsHomogeneous j)
-    (e : n = k * j) : D.hFLe3 M n fun y => eval (θ y) P := ⟨eval_poly_mem_holomorphic_growth (fun i => (h i).1) P, fun γ u y v =>
+theorem homogeneous_eval_comp {θ : Vec2 D.n ℝ → κ → ℂ} {k j n : ℕ} (h : ∀ i, D.IsAutomorphicForm M k (θ · i)) {P : MvPolynomial κ ℂ} (p : P.IsHomogeneous j)
+    (e : n = k * j) : D.IsAutomorphicForm M n fun y => eval (θ y) P := ⟨eval_poly_mem_holomorphic_growth (fun i => (h i).1) P, fun γ u y v =>
   (congrArg (eval · P) (funext fun i => (h i).2 γ u y v)).trans ((MixedShimura2.toFiltration_smul2 p _ (θ y)).trans (by rw [e, pow_mul]))⟩
 theorem exists_poly_eval_eq_prod_pow [Fintype ι] (a b c d : ι → ℂ) (q w : ℕ) : ∃ f : Polynomial ℂ, f.natDegree ≤ w * (Fintype.card ι * q) ∧
     ∀ s, f.eval s = (∏ i, a i * (b i - c i * s) ^ q / d i) ^ w := by
@@ -157,12 +157,12 @@ theorem exists_poly_eval_eq_prod_pow [Fintype ι] (a b c d : ι → ℂ) (q w : 
     Polynomial.eval_X, div_mul_eq_mul_div]
 theorem eq_of_comp_equiv_symm_eq (lv : F.CanonicalHeights2) (ho : HolomorphicFunctionAxioms) (nu : NumericalBounds) [Fintype κ'] {θ : Vec2 D.n ℝ → κ → ℂ} {t : Vec2 D.n ℝ → κ' → ℂ} {w k q : ℕ}
     (hRelIndexNeZero : Λ.relIndex (D.level2 M) ≠ 0) (w0 : 0 < w) (q0 : 0 < q) (t0 : ∀ y ∈ D.X, t y ≠ 0)
-    (full : ∀ j f, D.hFLe3 M (w * j) f → ∃ P : MvPolynomial κ ℂ, P.IsHomogeneous j ∧ ∀ y ∈ D.X, f y = eval (θ y) P)
+    (full : ∀ j f, D.IsAutomorphicForm M (w * j) f → ∃ P : MvPolynomial κ ℂ, P.IsHomogeneous j ∧ ∀ y ∈ D.X, f y = eval (θ y) P)
     (G : ∀ Ξ : Finset _, ↑Ξ ⊆ D.X → ∃ G : _ → ℂ, (∀ y ∈ Ξ, G y ≠ 0) ∧ ∀ P : MvPolynomial κ' ℂ, P.IsHomogeneous q →
       (fun y => G y * eval (t y) P) ∈ invariantFormsSubmodule Λ k) {x} (hx : x ∈ D.X) {σ : ℂ} (n : σ • θ x ≠ 0) {u : κ' → ℂ} (u0 : u ≠ 0)
     (h : ∀ P : MvPolynomial (κ × κ') ℂ, P.IsHomogeneous (1 + (k * Λ.relIndex (D.level2 M) + w * (Λ.relIndex (D.level2 M) * q))) →
       (∀ y ∈ D.X, eval (fun i => θ y i.1 * t y i.2) P = 0) → eval (fun i => (σ • θ x) i.1 * u i.2) P = 0) :
-    ∃ γ ∈ D.level2 M, Siegel2.Orthogonal2 (t (act2 γ x)) u := by
+    ∃ γ ∈ D.level2 M, Siegel2.NonzeroScalarProportional (t (act2 γ x)) u := by
   classical
   by_contra! hFailure
   obtain ⟨ι, _, γ, cd, ⟨i₁, h₁⟩, hNorm, N⟩ := norm2 lv ho nu hRelIndexNeZero

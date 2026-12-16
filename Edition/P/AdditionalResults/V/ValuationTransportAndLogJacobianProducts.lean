@@ -55,7 +55,7 @@ section
 variable {k L σ : Type} [Field k] [Field L] [Algebra k L] [Fintype σ] [DecidableEq σ] {z : σ → L} {D : σ → Derivation k L L}
   {O : ValuationSubring L} {π : L}
 
-theorem height_conductor_bound_log_jacobian [CharZero k] (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (valuation_div_eq_one_iff : UniformBounds2.jacobianBoundOrAdaptedBasis) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (homogeneous_coefficients : hFLe3 z D) (o : RelativeDerivation k O) (p : Uniform2 O π) (w : σ → L) :
+theorem height_conductor_bound_log_jacobian [CharZero k] (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (valuation_div_eq_one_iff : UniformBounds2.jacobianBoundOrAdaptedBasis) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (homogeneous_coefficients : TranscendenceBasisWithDualDerivations z D) (o : RelativeDerivation k O) (p : Uniform2 O π) (w : σ → L) :
     HasLogJacobianValuationBound D O 1 (map_log_jacobian_det D w / (∏ j, w j) * π) 1 := by
   rcases valuation_div_eq_one_iff k L homogeneous_coefficients.fg σ z D homogeneous_coefficients O o with h | ⟨u, i, d, un⟩
   · exact h _
@@ -92,7 +92,7 @@ end
 
 theorem height_conductor_bound_prod (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (valuation_div_eq_one_iff : UniformBounds2.jacobianBoundOrAdaptedBasis) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) {k L τ κ I : Type} [Field k] [CharZero k] [Field L] [Algebra k L] [Fintype τ] [DecidableEq τ]
     [Fintype κ] [DecidableEq κ] [Fintype I] [DecidableEq I] {z : τ ⊕ I × κ → L} {D : τ ⊕ I × κ → Derivation k L L} {O : ValuationSubring L} {π : L}
-    (homogeneous_coefficients : hFLe3 z D) (o : RelativeDerivation k O) (p : Uniform2 O π) {m : ℕ} {H : O.ValueGroup} (s : τ → L) (u : I → κ → L) (j g : I → L)
+    (homogeneous_coefficients : TranscendenceBasisWithDualDerivations z D) (o : RelativeDerivation k O) (p : Uniform2 O π) {m : ℕ} {H : O.ValueGroup} (s : τ → L) (u : I → κ → L) (j g : I → L)
     (e : map_log_jacobian_det D (Sum.elim s fun p => u p.1 p.2) = ∏ i, j i) (hs : ∀ a, s a ≠ 0 ∧ O.valuation (s a) ≤ H)
     (hg : ∀ i, O.valuation (g i) ≤ H * O.valuation (j i / ∏ b, u i b) ^ m) :
     HasLogJacobianValuationBound D O m ((∏ i, g i) * π ^ m) (H ^ (card I + card τ * m)) ∧ (H = 1 → (∀ i b, O.valuation (u i b) = 1) → HasLogJacobianValuationBound D O m (∏ i, g i) 1) := by

@@ -23,7 +23,7 @@ section
 variable {p m n l : ℕ} {W A : Type} [CommRing W] [CommRing A] {U : degreeFactor2 p W m} {H : Transfer4.WeightedLieData n l} {μ : Fin l → ℤ} {g g' G G' : SquareMatrix n A}
 end
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {L L' L'' d j N : ℕ} {a a' : LevelStructure2 e L} {b b' : LevelStructure2 e L'} {c : LevelStructure2 e L''}
-  {α α' β β' : SquareMatrix D.n ℚ} {U : LocalChart4 e} {A : Type} [CommRing A] {y y' y'' : Vec2 D.n ℝ} {k k' : SquareMatrix D.n (HasBoundedProjectiveCoords p)} {E E' : hFLe3 e}
+  {α α' β β' : SquareMatrix D.n ℚ} {U : LocalChart4 e} {A : Type} [CommRing A] {y y' y'' : Vec2 D.n ℝ} {k k' : SquareMatrix D.n (HasBoundedProjectiveCoords p)} {E E' : EnvironmentMatrix e}
   {ξ : a.R →+* e.w.V} {baseHom2 : a'.R →+* e.w.V} {Γ : SquareMatrix e.s.N e.w.V} {η : b.R →+* a.R} {η' : b'.R →+* a'.R}
   {g : GL (Fin e.s.N) a.R} {g' : GL (Fin e.s.N) a'.R}
 variable (κ : X.KeyAssumptions e) (three_dvd_three_mul : 3 ∣ L)

@@ -40,7 +40,7 @@ theorem productCoeff_rename {K : Type} [CommRing K] {P : MvPolynomial σ K} {f :
     · obtain ⟨u, rfl, -⟩ := coeff_rename_ne_zero f P m z
       exact coeff_rename_mapDomain f e P u ▸ h.2 u⟩
 theorem algebraic_over_mono {a : α} {c : β} (h : firstRadius ℂ n a c) (l : n ≤ R) : firstRadius ℂ R a c := fun x => (h x).imp fun _ q => ⟨permutation_expansion_mono q.1 l, q.2⟩
-theorem left_independent_input_proof (a : α) : {c : β | firstRadius ℂ n a c}.Countable := by
+theorem countable_algebraic_over (a : α) : {c : β | firstRadius ℂ n a c}.Countable := by
   have u : ∀ P : MvPolynomial (FiniteCoords.ι ℂ (α × ℂ)) ℂ, ∃ p : Polynomial ℂ, ∀ t, p.eval t = ev (a, t) P := fun P => by
     induction P using MvPolynomial.induction_on with
     | C c => exact ⟨.C c, fun t => Polynomial.eval_C.trans (eval_C c).symm⟩
@@ -106,11 +106,11 @@ theorem algebraic_trans_of_countable_fibers {S : (α × β) × γ → Prop} (h :
   have := (IsBoundedDefinable.of_dist_le2 (s := hcLe3 b) h).comp _ (fun x : (α × γ) × β => ((x.1.1, x.2), x.1.2)) _ (h' := .mk' (h := .mk'))
   have := (IsBoundedDefinable.of_dist_le2 (s := hcLe3 b) (algebraic_relation_definable b p q)).comp₂ (S := fun _ (a : α) (c : β) => firstRadius ℂ R a c)
   exact ((output b p r (j := 16) (S := fun x => ∃ c' : β, firstRadius ℂ R x.1 c' ∧ S ((x.1, c'), x.2)) (predicate_bound_at_level (hcLe3 b) 16) ⟨c, u, m⟩).2
-    (((left_independent_input_proof a).biUnion fun c' _ => f c').mono fun _ ⟨c', x, y⟩ => Set.mem_biUnion x y)).1
+    (((countable_algebraic_over a).biUnion fun c' _ => f c').mono fun _ ⟨c', x, y⟩ => Set.mem_biUnion x y)).1
 theorem bounded_dependence_transitive (u : firstRadius ℂ R a c) (v : firstRadius ℂ R (a, c) d) : firstRadius ℂ (A 18 R) a d :=
   have : levelPowerOperator (hcLe3 b) _ 0 := ⟨p⟩
   have : levelPowerOperator (hcLe3 b) _ 0 := ⟨q⟩
-  algebraic_trans_of_countable_fibers b p q r (predicate_bound_mono (algebraic_relation_definable (containsSpecialLinear_A b 1) (le_affineLineGrading_of_le (hcLe3 b) _ 1) (le_A_of_le 1 r)) ((LevelVector 9 1 R).trans_le ackIter_mono)) u (algebraic_over_mono v (le_A_of_le 1 le_rfl)) fun _ => left_independent_input_proof _
+  algebraic_trans_of_countable_fibers b p q r (predicate_bound_mono (algebraic_relation_definable (containsSpecialLinear_A b 1) (le_affineLineGrading_of_le (hcLe3 b) _ 1) (le_A_of_le 1 r)) ((LevelVector 9 1 R).trans_le ackIter_mono)) u (algebraic_over_mono v (le_A_of_le 1 le_rfl)) fun _ => countable_algebraic_over _
 theorem isAlgebraicOverCoords_apply {f : α × β → γ} (h : ArithmeticCompatibleForms ℂ (A 8 R) f) (u : firstRadius ℂ R a c) : firstRadius ℂ (A 18 R) a (f (a, c)) := by
   have : levelPowerOperator (hcLe3 b) _ 0 := ⟨p⟩
   have : levelPowerOperator (hcLe3 b) _ 0 := ⟨q⟩

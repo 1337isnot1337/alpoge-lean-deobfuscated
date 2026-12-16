@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.Closure3.right2
 open PureShimura2 MvPolynomial PureShimuraBounds2.K Metric Filter Topology
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Transport3 (eval_family_smul image_cone_eq_cone_comp)
 variable {B κ μ : Type} {k : ℕ} {a : μ → MvPolynomial κ ℂ}
 

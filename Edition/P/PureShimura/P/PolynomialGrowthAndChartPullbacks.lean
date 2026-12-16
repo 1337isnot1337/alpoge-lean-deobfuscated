@@ -82,7 +82,7 @@ theorem exists_polynomial_growth_bound2 (cn : ProjectiveThetaImageInvariance) : 
     (EntrywiseGrowth.const (1 - D.bracket2 D.y₀))).det
   simp only [abs_norm, zero_add, add_zero, Nat.reduceAdd] at h
   exact ⟨C, p, fun Z x m => h (Z, ⟨x, m⟩)⟩
-theorem exists_poly_growth_bound2 (ch : N.BoundedFrobeniusPrime) (cn : ProjectiveThetaImageInvariance) (guardedPhi : SideFactorFamily) (p : 0 < M) (h : D.hFLe3 M k f) (a : D.NilpotentConeData) :
+theorem exists_poly_growth_bound2 (ch : N.BoundedFrobeniusPrime) (cn : ProjectiveThetaImageInvariance) (guardedPhi : SideFactorFamily) (p : 0 < M) (h : D.IsAutomorphicForm M k f) (a : D.NilpotentConeData) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ y ∈ a.set, ‖f y‖ ≤ C * (1 + ‖y‖) ^ (D.n * 2 * k) := by
   obtain ⟨η, hEtaSpec, O, -, o', -, H⟩ := guardedPhi D M a a.K p a.hCompact2.1 a.hCompact2.2
   obtain ⟨Θ, a1, a2, -⟩ := H k f h
@@ -106,7 +106,7 @@ theorem exists_poly_growth_bound2 (ch : N.BoundedFrobeniusPrime) (cn : Projectiv
   refine (mul_le_mul n1 (pow_le_pow_left₀ (norm_nonneg _) hGBound k) (by positivity) (abs_nonneg C)).trans_eq ?_
   generalize 2 * |B| + 2 = u, 1 + ‖y‖ = v
   ring
-theorem tagCoordMap (ch : N.BoundedFrobeniusPrime) (idealUnit : N.domainAutomorphismProperties) (cn : ProjectiveThetaImageInvariance) (guardedPhi : SideFactorFamily) (intCast_mulVec_eq : FinitelyGeneratedOfDegree2.FiniteMonomialChartCover) (hyPolar : AdaptedProfileScheme) (p : 0 < M) (d : 3 ∣ M) (h : D.hFLe3 M k f) :
+theorem tagCoordMap (ch : N.BoundedFrobeniusPrime) (idealUnit : N.domainAutomorphismProperties) (cn : ProjectiveThetaImageInvariance) (guardedPhi : SideFactorFamily) (intCast_mulVec_eq : FinitelyGeneratedOfDegree2.FiniteMonomialChartCover) (hyPolar : AdaptedProfileScheme) (p : 0 < M) (d : 3 ∣ M) (h : D.IsAutomorphicForm M k f) :
     ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * (1 + ‖y‖) ^ (4 * D.n * k) := by
   obtain ⟨C₀, _, c0, -⟩ := (cn D).2.2.2.2
   obtain ⟨C₁, p₁, g1⟩ := exists_lower_bound_norm (D := D) ch idealUnit

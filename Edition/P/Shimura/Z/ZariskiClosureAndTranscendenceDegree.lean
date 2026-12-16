@@ -19,15 +19,15 @@ theorem left_independent_input_proof {s : Set ℂ} (h : s.Countable) : Countable
 theorem closure_subset_of_closed2 {Z : Set A} (h : F.Closed2 X (coordForm θ) Z) (s : W ⊆ Z) : domainActionMatrix X θ W ⊆ Z := by
   obtain ⟨T, t, rfl⟩ := h
   exact fun x u => ⟨u.1, fun f a => u.2 f (t a) fun y b => (s b).2 f a⟩
-theorem closure_mem_of_proportional {x y : A} (h : x ∈ domainActionMatrix X θ W) (m : y ∈ X) (p : Orthogonal2 (θ x) (θ y)) : y ∈ domainActionMatrix X θ W :=
+theorem closure_mem_of_proportional {x y : A} (h : x ∈ domainActionMatrix X θ W) (m : y ∈ X) (p : NonzeroScalarProportional (θ x) (θ y)) : y ∈ domainActionMatrix X θ W :=
   ⟨m, fun f a b => (eq_zero_iff_of_proportional a p).2 (h.2 f a b)⟩
-theorem projectively_equivalent_symm {x y : κ → ℂ} (h : Orthogonal2 x y) : Orthogonal2 y x := by
+theorem projectively_equivalent_symm {x y : κ → ℂ} (h : NonzeroScalarProportional x y) : NonzeroScalarProportional y x := by
   obtain ⟨s, s0, rfl⟩ := h
   exact ⟨s⁻¹, inv_ne_zero s0, (inv_smul_smul₀ s0 _).symm⟩
-theorem ne_zero_of_proportional_right {x y : κ → ℂ} (h : Orthogonal2 x y) {c : κ} (n : y c ≠ 0) : x c ≠ 0 := by
+theorem ne_zero_of_proportional_right {x y : κ → ℂ} (h : NonzeroScalarProportional x y) {c : κ} (n : y c ≠ 0) : x c ≠ 0 := by
   obtain ⟨s, -, rfl⟩ := h
   exact right_ne_zero_of_mul n
-theorem proportional_of_chart_eq {x y : A} {c : κ} (a : θ x c ≠ 0) (b : θ y c ≠ 0) (e : embed2 θ c x = embed2 θ c y) : Orthogonal2 (θ x) (θ y) :=
+theorem proportional_of_chart_eq {x y : A} {c : κ} (a : θ x c ≠ 0) (b : θ y c ≠ 0) (e : embed2 θ c x = embed2 θ c y) : NonzeroScalarProportional (θ x) (θ y) :=
   ⟨θ y c / θ x c, div_ne_zero b a, funext fun i => by
     rw [Pi.smul_apply, smul_eq_mul, div_mul_comm, show θ x i / θ x c = θ y i / θ y c from congrFun e i, div_mul_cancel₀ _ b]⟩
 theorem mem_chart_ideal_iff {c : κ} {P : MvPolynomial κ ℂ} : P ∈ F.hSegment θ c W ↔ ∀ y ∈ W, θ y c ≠ 0 → eval (embed2 θ c y) P = 0 :=
@@ -42,7 +42,7 @@ theorem deriv_eq_of_div_deriv_eq_zero {f f₀ : ℂ → ℂ} {a a₀ : ℂ} (h :
   rw [div_eq_zero_iff, or_iff_left (pow_ne_zero 2 n), sub_eq_zero] at this
   rw [div_mul_eq_mul_div, eq_div_iff n, this, mul_comm]
 theorem weightLevelSet [TopologicalSpace A] {K : Set A} (s : IsCompact K) (ne : ∀ x ∈ K, θ x ≠ 0) (height_bound_of_offdiag : ∀ c, ContinuousOn (θ · c) K)
-    {y : κ → ℂ} {c : κ} (ev : ∀ᶠ u in 𝓝 y, ∀ z ∈ W, θ z c ≠ 0 → embed2 θ c z = u → ∃ p ∈ K, Orthogonal2 (θ p) (θ z))
+    {y : κ → ℂ} {c : κ} (ev : ∀ᶠ u in 𝓝 y, ∀ z ∈ W, θ z c ≠ 0 → embed2 θ c z = u → ∃ p ∈ K, NonzeroScalarProportional (θ p) (θ z))
     (hy : y ∈ closure (embed2 θ c '' {z ∈ W | θ z c ≠ 0})) : ∃ q ∈ K, θ q c ≠ 0 ∧ embed2 θ c q = y := by
   have := isCompact_iff_compactSpace.1 s
   have k := fun c => (continuousOn_iff_continuous_restrict.1 (height_bound_of_offdiag c)).comp (continuous_snd (X := κ → ℂ))
@@ -62,7 +62,7 @@ include G k normExponent
 theorem exists_countable_subfield_rank_le (hW : W ⊆ X) {m : ℕ} {ι : Type} [Countable ι] (P : ι → Set A)
     (hP : ∀ i, ∃ n ≤ m, ∃ (Ω : Set (Fin n → ℂ)) (Φ : (Fin n → ℂ) → A), P i ⊆ Φ '' Ω ∧
       ∀ w ∈ Ω, ∀ c, AnalyticAt ℂ (fun w => θ (Φ w) c) w)
-    (cast_val_of_dvd : ∀ z ∈ domainActionMatrix X θ W, ∃ i, ∃ z' ∈ P i, Orthogonal2 (θ z') (θ z)) : ∃ K : Subfield ℂ, Countable K ∧ ∀ z ∈ W, growthRate K (θ z) ≤ m := by
+    (cast_val_of_dvd : ∀ z ∈ domainActionMatrix X θ W, ∃ i, ∃ z' ∈ P i, NonzeroScalarProportional (θ z') (θ z)) : ∃ K : Subfield ℂ, Countable K ∧ ∀ z ∈ W, growthRate K (θ z) ≤ m := by
   obtain ⟨s, T, hT, e⟩ := ((G.f.hBinaryInput (κ → ℂ) κ .univ id).1 (domainActionMatrix .univ id (θ '' W))
     ⟨{f ∈ coordForm id | ∀ y ∈ θ '' W, f y = 0}, fun _ h => h.1, Set.ext fun _ => and_congr_right fun _ =>
       forall_congr' fun _ => and_imp.symm⟩).1
@@ -120,9 +120,9 @@ theorem dim_eq_growth_rate_generic (o : F.Subvariety2 X (coordForm θ) W) : ∃ 
 theorem subvariety_and_dimension_of_analytic_image (hW : W ⊆ X) {m : ℕ} {Ω : Set (Fin m → ℂ)} {Φ : (Fin m → ℂ) → A} (op : IsOpen Ω) (intCast_mulVec_eq : Convex ℝ Ω) (z : 0 ∈ Ω)
     (im : Φ '' Ω = W) (hAnalytic2 : ∀ w ∈ Ω, ∀ c, AnalyticAt ℂ (fun w => θ (Φ w) c) w)
     (inj : ∀ w ∈ Ω, ∀ c, θ (Φ w) c ≠ 0 → Function.Injective (fderiv ℂ (fun w => embed2 θ c (Φ w)) w))
-    (cl : ∀ x ∈ X, ∀ c, θ x c ≠ 0 → embed2 θ c x ∈ closure (embed2 θ c '' {y ∈ W | θ y c ≠ 0}) → ∃ y ∈ W, Orthogonal2 (θ y) (θ x))
+    (cl : ∀ x ∈ X, ∀ c, θ x c ≠ 0 → embed2 θ c x ∈ closure (embed2 θ c '' {y ∈ W | θ y c ≠ 0}) → ∃ y ∈ W, NonzeroScalarProportional (θ y) (θ x))
     (K : Subfield ℂ) (hCountable5 : Countable K) (r1 : ∀ x ∈ W, growthRate K (θ x) ≤ m) : F.Subvariety2 X (coordForm θ) (domainActionMatrix X θ W) ∧
-      (∀ x ∈ domainActionMatrix X θ W, ∃ y ∈ W, Orthogonal2 (θ y) (θ x)) ∧ ∃ p ∈ W, W ⊆ compare_of_coordinate_dependence X θ K p ∧ growthRate K (θ p) = m := by
+      (∀ x ∈ domainActionMatrix X θ W, ∃ y ∈ W, NonzeroScalarProportional (θ y) (θ x)) ∧ ∃ p ∈ W, W ⊆ compare_of_coordinate_dependence X θ K p ∧ growthRate K (θ p) = m := by
   classical
   have hLocalParam : ∀ y ∈ W, ∀ c, θ y c ≠ 0 → ∃ (Ψ : (Fin m → ℂ) → κ → ℂ) (ρ : ℝ), 0 < ρ ∧ Ψ 0 = embed2 θ c y ∧
       DifferentiableOn ℂ Ψ (Metric.ball 0 ρ) ∧ Function.Injective (fderiv ℂ Ψ 0) ∧

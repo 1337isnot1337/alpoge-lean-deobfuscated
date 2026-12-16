@@ -27,11 +27,11 @@ theorem epsilon_eq_first_offset_mul_ratio : exceptionRateNNReal S S' (A, B) = S 
 theorem map_blockProd (f : R →+* R') : (exceptionRateNNReal S S' (A, B)).map f = exceptionRateNNReal (S.map f) (S'.map f) (A.map f, B.map f) := by
   simp [epsilon_eq_first_offset_mul_ratio, Matrix.map_mul, fromBlocks_map]
 variable (ψ e S S') in
-abbrev IsLiftCompatible : Prop := hFLe3 (fromBlocks ψ 0 0 (-J (Fin g') R)) (fromBlocks e 0 0 1) S S'
+abbrev IsLiftCompatible : Prop := SymplecticSplitting (fromBlocks ψ 0 0 (-J (Fin g') R)) (fromBlocks e 0 0 1) S S'
 variable (F : IsLiftCompatible ψ e S S') (F' : IsLiftCompatible ψ e₂ T T')
 include F
 theorem IsLiftCompatible.map (f : R →+* R') : IsLiftCompatible (ψ.map f) (e.map f) (S.map f) (S'.map f) := by
-  simpa [fromBlocks_map, Matrix.map_neg _ (map_neg f)] using hFLe3.map F f
+  simpa [fromBlocks_map, Matrix.map_neg _ (map_neg f)] using SymplecticSplitting.map F f
 theorem blockProd_mul : exceptionRateNNReal T S' (A, B) * exceptionRateNNReal S T' (A', B') = exceptionRateNNReal T T' (A * e * A', B * B') := by
   simp [epsilon_eq_first_offset_mul_ratio, F.mul, fromBlocks_multiply]
 theorem trace_blockEmbed : (exceptionRateNNReal S S' (A, B)).trace = (A * e).trace + B.trace := by simp [epsilon_eq_first_offset_mul_ratio, F.translateWitt, fromBlocks_multiply, trace_fromBlocks_diag]
@@ -170,7 +170,7 @@ theorem period_points_close (V' : logT ρ ψ a e₂ z e y q i' l') (F' : IsLiftC
   · rw [F.symplecticTrace F' j, mul_assoc φ'', u, mul_assoc, v]
     exact w.trans (Nat.cast_le.2 ((le_trans (by omega) (Nat.le_self_pow (by omega) _)).trans hB))
   rw [(periodPoint_spec R V F hσ hx).2, (periodPoint_spec R V' F' hσ' hx').2, epsilon_eq_first_offset_mul_ratio, epsilon_eq_first_offset_mul_ratio, show toR (T * φ * S') = realPeriodCoords T * realPeriodCoords φ * realPeriodCoords S' by
-    rw [← Matrix.map_mul, ← Matrix.map_mul]; rfl, (hFLe3.map F _).mul, (hFLe3.map F' _).mul, ← Matrix.map_mul (L := φ), v, c,
+    rw [← Matrix.map_mul, ← Matrix.map_mul]; rfl, (SymplecticSplitting.map F _).mul, (SymplecticSplitting.map F' _).mul, ← Matrix.map_mul (L := φ), v, c,
     mul_assoc _ _ (realPeriodCoords φ), ← Matrix.map_mul, u]
 
 end PureShimura2.hDivMulLe.WeightProof

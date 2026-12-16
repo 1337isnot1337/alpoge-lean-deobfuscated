@@ -60,7 +60,7 @@ theorem commutant_elt_bounded {a} (h : {a | a ^ 3 = -a ∧ ∀ x : Fin n → ℂ
   have : levelPowerOperator (hcLe3 b) n 0 := ⟨l⟩
   have : smallCols ℂ (hcLe3 b) C 0 := ⟨fun y => c y.1 y.2.1 y.2.2.1⟩
   have d : coeffBound2 (A 40 R) fun a : Matrix (Fin n) (Fin n) ℂ => a ^ 3 = -a ∧ ∀ x : Fin n → ℂ, a * ∑ i, x i • C i = (∑ i, x i • C i) * a := predicate_bound_of_prod_unit (hcLe3 b) 40
-  exact fun i j => alg_bound_mono (baseKernel.left_independent_input_proof (b.trans (le_ack_iterate2 40 R)) (le_affineLineGrading_of_le (hcLe3 b) _ 40) d h p (i, j, ())) ((A_comp_eq_add 3 40 R).le.trans (aLeM g (by omega) R))
+  exact fun i j => alg_bound_mono (baseKernel.hasBoundedCoords_of_countable (b.trans (le_ack_iterate2 40 R)) (le_affineLineGrading_of_le (hcLe3 b) _ 40) d h p (i, j, ())) ((A_comp_eq_add 3 40 R).le.trans (aLeM g (by omega) R))
 set_option synthInstance.maxSize 9999 in
 set_option synthInstance.maxHeartbeats 200000 in
 theorem countable_fibre_point_bounded (l' : m ≤ R) {u : Fin m → Fin n → ℂ} (k : ∀ i, IsIrreducibleClosed R (u i)) {x}
@@ -72,7 +72,7 @@ theorem countable_fibre_point_bounded (l' : m ≤ R) {u : Fin m → Fin n → �
   have : smallCols ℂ (hcLe3 b) C 0 := ⟨fun y => c y.1 y.2.1 y.2.2.1⟩
   have : smallCols ℂ (hcLe3 b) u 0 := ⟨fun y => k y.1 y.2.1⟩
   have d : coeffBound2 (A 40 R) fun x : Fin n → ℂ => (∃ s : Fin m → ℂ, ∑ k, s k • u k = x) ∧ (∑ i, x i • C i) ^ 3 = -∑ i, x i • C i := predicate_bound_of_prod_unit (hcLe3 b) 40
-  exact fun i => alg_bound_mono (baseKernel.left_independent_input_proof (b.trans (le_ack_iterate2 40 R)) (le_affineLineGrading_of_le (hcLe3 b) _ 40) d h p (i, ())) ((A_comp_eq_add 3 40 R).le.trans (aLeM g (by omega) R))
+  exact fun i => alg_bound_mono (baseKernel.hasBoundedCoords_of_countable (b.trans (le_ack_iterate2 40 R)) (le_affineLineGrading_of_le (hcLe3 b) _ 40) d h p (i, ())) ((A_comp_eq_add 3 40 R).le.trans (aLeM g (by omega) R))
 end
 section
 variable {D : Datum2} {U : ShiftedBaseIndex D.n} (g : MonotoneWithAckermannLowerBound F) (s : BoxRow R D.L)

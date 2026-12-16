@@ -10,36 +10,36 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3.ThetaConjugacy
 open PureShimura2 MixedDatum Matrix MvPolynomial
-open Siegel2 (Orthogonal2 CoordinateFamily)
+open Siegel2 (NonzeroScalarProportional CoordinateFamily)
 open Siegel2.F (AlgNumbers GaloisRelated idealDefinedOver)
 
 section
 variable {κ κ' ι : Type} {x y z : κ → ℂ} {x' y' : κ' → ℂ} {α : ι → κ →₀ ℕ} {N : ℕ}
-theorem ratio_eq_of_proportional (h : Orthogonal2 x y) (c₀ c : κ) : y c / y c₀ = x c / x c₀ := by
+theorem ratio_eq_of_proportional (h : NonzeroScalarProportional x y) (c₀ c : κ) : y c / y c₀ = x c / x c₀ := by
   obtain ⟨s, s0, rfl⟩ := h
   exact mul_div_mul_left _ _ s0
-theorem projectively_equivalent_symm (h : Orthogonal2 x y) : Orthogonal2 y x :=
+theorem projectively_equivalent_symm (h : NonzeroScalarProportional x y) : NonzeroScalarProportional y x :=
   let ⟨s, s0, e⟩ := h
   ⟨s⁻¹, inv_ne_zero s0, by rw [e, inv_smul_smul₀ s0]⟩
-theorem projectively_equivalent_trans (h : Orthogonal2 x y) (h' : Orthogonal2 y z) : Orthogonal2 x z :=
+theorem projectively_equivalent_trans (h : NonzeroScalarProportional x y) (h' : NonzeroScalarProportional y z) : NonzeroScalarProportional x z :=
   let ⟨s, s0, e⟩ := h
   let ⟨t, t0, e'⟩ := h'
   ⟨t * s, mul_ne_zero t0 s0, by rw [e', e, smul_smul]⟩
-theorem proportional_comp (f : κ' → κ) (h : Orthogonal2 x y) : Orthogonal2 (fun i => x (f i)) fun i => y (f i) := by
+theorem proportional_comp (f : κ' → κ) (h : NonzeroScalarProportional x y) : NonzeroScalarProportional (fun i => x (f i)) fun i => y (f i) := by
   obtain ⟨s, s0, rfl⟩ := h
   exact ⟨s, s0, rfl⟩
-theorem proportional_div_coord {c : κ} (h : x c ≠ 0) : Orthogonal2 (fun k => x k / x c) x := ⟨x c, h, funext fun _ => (mul_div_cancel₀ _ h).symm⟩
+theorem proportional_div_coord {c : κ} (h : x c ≠ 0) : NonzeroScalarProportional (fun k => x k / x c) x := ⟨x c, h, funext fun _ => (mul_div_cancel₀ _ h).symm⟩
 def commutatorPreimage_eq (x : κ → ℂ) (x' : κ' → ℂ) (i : κ × κ') : ℂ := x i.1 * x' i.2
 theorem tensor_product_ne_zero (n : x ≠ 0) (n' : x' ≠ 0) : commutatorPreimage_eq x x' ≠ 0 :=
   let ⟨c, h⟩ := Function.ne_iff.1 n
   let ⟨c', h'⟩ := Function.ne_iff.1 n'
   Function.ne_iff.2 ⟨(c, c'), mul_ne_zero h h'⟩
 theorem product_coordinate_ratio (i j : κ × κ') : commutatorPreimage_eq x x' i / commutatorPreimage_eq x x' j = x i.1 / x j.1 * (x' i.2 / x' j.2) := mul_div_mul_comm _ _ _ _
-theorem proportional_product (h : Orthogonal2 x y) (h' : Orthogonal2 x' y') : Orthogonal2 (commutatorPreimage_eq x x') (commutatorPreimage_eq y y') := by
+theorem proportional_product (h : NonzeroScalarProportional x y) (h' : NonzeroScalarProportional x' y') : NonzeroScalarProportional (commutatorPreimage_eq x x') (commutatorPreimage_eq y y') := by
   obtain ⟨s, s0, rfl⟩ := h
   obtain ⟨t, t0, rfl⟩ := h'
   exact ⟨s * t, mul_ne_zero s0 t0, funext fun i => mul_mul_mul_comm _ _ _ _⟩
-theorem proportional_factors_of_product (n : y ≠ 0) (n' : y' ≠ 0) (h : Orthogonal2 (commutatorPreimage_eq x x') (commutatorPreimage_eq y y')) : Orthogonal2 x y ∧ Orthogonal2 x' y' := by
+theorem proportional_factors_of_product (n : y ≠ 0) (n' : y' ≠ 0) (h : NonzeroScalarProportional (commutatorPreimage_eq x x') (commutatorPreimage_eq y y')) : NonzeroScalarProportional x y ∧ NonzeroScalarProportional x' y' := by
   obtain ⟨s, s0, e⟩ := h
   obtain ⟨c, hc⟩ := Function.ne_iff.1 n
   obtain ⟨c', hc'⟩ := Function.ne_iff.1 n'
@@ -53,7 +53,7 @@ theorem proportional_factors_of_product (n : y ≠ 0) (n' : y' ≠ 0) (h : Ortho
   · rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, eq_div_iff hc, mul_comm, e]; ring
 theorem monomial_coordinate_eq_eval (α : ι → κ →₀ ℕ) (x : κ → ℂ) (i : ι) : MixedShimura2.degree_le_of_bounded_shear α x i = eval x (monomial (α i) 1) := by
   rw [eval_monomial, one_mul]; rfl
-theorem proportional_homogeneous_monomials (h : ∀ i, (α i).degree = N) (p : Orthogonal2 x y) : Orthogonal2 (MixedShimura2.degree_le_of_bounded_shear α x) (MixedShimura2.degree_le_of_bounded_shear α y) := by
+theorem proportional_homogeneous_monomials (h : ∀ i, (α i).degree = N) (p : NonzeroScalarProportional x y) : NonzeroScalarProportional (MixedShimura2.degree_le_of_bounded_shear α x) (MixedShimura2.degree_le_of_bounded_shear α y) := by
   obtain ⟨s, s0, rfl⟩ := p
   exact ⟨s ^ N, pow_ne_zero _ s0, funext fun i => by
     rw [Pi.smul_apply, monomial_coordinate_eq_eval, monomial_coordinate_eq_eval, MixedShimura2.toFiltration_smul2 (isHomogeneous_monomial _ (h i))]; rfl⟩

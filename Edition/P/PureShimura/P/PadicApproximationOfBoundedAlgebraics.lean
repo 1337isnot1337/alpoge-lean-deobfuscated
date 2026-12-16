@@ -170,7 +170,7 @@ theorem exists_bounded_denominator2 (θ : 𝓞 K) (g : ℚ⟮(θ : K)⟯ = ⊤) 
   · rw [Multiset.card_map]
     exact Multiset.card_erase_le.trans ((card_roots' _).trans (natDegree_map_le.trans (minpoly.natDegree_le _)))
 
-theorem discriminant_estimates_le_bound {U Y : ℝ} {n D c : ℕ} (h : 2 ≤ U) (hD : D ≤ U) (approxPoint : 0 ≤ Y) (hY : Y ≤ (U + 2) ^ c) :
+theorem poly_le_pow_of_le_add_pow {U Y : ℝ} {n D c : ℕ} (h : 2 ≤ U) (hD : D ≤ U) (approxPoint : 0 ≤ Y) (hY : Y ≤ (U + 2) ^ c) :
     Y + D * (D * (1 + (n + (n * (D * n) + (Y + Y))))) ≤ U ^ (n * n + n + 4 + (2 * c + 3)) := by
   have k : ((n * n + n + 4 : ℕ) : ℝ) ≤ U ^ (n * n + n + 4) :=
     (by exact_mod_cast Nat.lt_two_pow_self.le : _ ≤ (2 : ℝ) ^ _).trans (by gcongr)
@@ -205,7 +205,7 @@ theorem exists_bounded_denominator_and_padic_approx (aut : ∀ (L : Type) [Field
   have g : ∀ φ ψ : adjoin ℚ (Set.range b) →+* ℂ, (∀ i, φ (b' i) = ψ (b' i)) → φ = ψ := fun φ ψ e =>
     RingHom.ext (AlgHom.congr_fun (adjoin_algHom_ext ℚ (φ₁ := φ.toRatAlgHom) (φ₂ := ψ.toRatAlgHom) (by rintro _ ⟨i, rfl⟩; exact e i)))
   have approxPoint : (0 : ℝ) ≤ (finrank ℚ k + X + 2) ^ c := by positivity
-  have N := discriminant_estimates_le_bound (n := n) (by linarith [(finrank ℚ k).cast_nonneg (α := ℝ)] : 2 ≤ finrank ℚ k + X) (dl.trans (by linarith)) approxPoint le_rfl
+  have N := poly_le_pow_of_le_add_pow (n := n) (by linarith [(finrank ℚ k).cast_nonneg (α := ℝ)] : 2 ≤ finrank ℚ k + X) (dl.trans (by linarith)) approxPoint le_rfl
   generalize (finrank ℚ k + X + 2 : ℝ) ^ c = Y at s1 s2 approxPoint N
   have hCastSPos : (0 : ℝ) < s := Nat.cast_pos.2 s0
   obtain ⟨θ, t1, t2⟩ := exists_scalar_mul_integral_poly (H := Y.exp * Y.exp) (fun i => ⟨s * b' i, (isIntegral_algebraMap_iff (B := ℂ)).1 (s2 i).1⟩)

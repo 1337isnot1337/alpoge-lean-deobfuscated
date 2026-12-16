@@ -116,7 +116,7 @@ theorem simple_relation_of_lift : PointParametersOfAffineSpecialization := by
     exact Ideal.eq_top_of_isUnit_mem J hmem ((isUnit_iff_ne_zero.2 hl).map _)
   let qs : PrimeSpectrum (X.chart2 b) := ⟨q, hmax.isPrime⟩
   obtain ⟨z, hz⟩ := hBaseHyp L K X n b qs hyCond hySpec hmax
-  let R := compare_of_coordinate_dependence qs
+  let R := localRingSubalgebra qs
   have hChartLeR : X.chart2 b ≤ R := fun a ha => mem_local_ring_of_mem_chart qs ha
   let _ : Algebra (X.chart2 b) R := (Subalgebra.inclusion hChartLeR).toRingHom.toAlgebra
   have hloc : IsLocalization qs.asIdeal.primeCompl R := by

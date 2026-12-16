@@ -61,7 +61,7 @@ theorem exists_iterate_vanishing (I : ParametrizationQuotientProperty) (B : Curv
     fun z s => (eval_comp_aeval2 _ s).trans (congrArg _ (funext fun k => by simp))
   refine ⟨n, fun s i z => ?_⟩
   rw [← one_mul s, ← U]
-  refine compare_of_coordinate_dependence _ _ ((U 1 s).trans (.trans (congrArg _ (funext fun k => ?_)) (U (Pi.mulSingle i ζ) s).symm))
+  refine aeval_det_eq_zero_of_map_eq_of_ne _ _ ((U 1 s).trans (.trans (congrArg _ (funext fun k => ?_)) (U (Pi.mulSingle i ζ) s).symm))
     (eq_of_eval_eq2 (κ := κ) fun s => by rw [← map_comp_algHom, ← map_comp_algHom, U, U, h, one_mul]) fun c => hZetaSpec ?_
   · rcases eq_or_ne k i with rfl | c
     exacts [by simp [z], by simp [c]]

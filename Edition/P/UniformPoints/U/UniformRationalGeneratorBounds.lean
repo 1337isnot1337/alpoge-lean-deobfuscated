@@ -69,7 +69,7 @@ theorem exists_uniform_bounded_rational_presentation (left_supplement_of_base : 
     obtain ⟨P, p, q⟩ := point_bound_of_tuples_and_lattice ξ _ _ (hd _ (h _ g (regular_of_tagged_index_one (UniformBounds2.mem_weightedDerivationSpace_iff.1 hg))))
     exact ⟨P, p, q.trans (mul_assoc _ _ _).symm⟩
   obtain ⟨⟨nN, fg⟩, d₀, d0, h0⟩ := key j₀
-  have hBounds29 : UniformBounds2.hFLe3 z D := ⟨fg, tb, fun a b => congrFun (congrFun hDerivDelta3 a) b⟩
+  have hBounds29 : UniformBounds2.TranscendenceBasisWithDualDerivations z D := ⟨fg, tb, fun a b => congrFun (congrFun hDerivDelta3 a) b⟩
   have gen := bounded_field_representations k W fg (Fin n) z D hBounds29 interp m m0 ⟨Fin n, inferInstance, _, z, D, hBounds29, g, hBoundAux, tagged_of_regular_mul_coordinates r1 r2⟩ (ω σ) (by
     rw [Fintype.card_fin]
     exact (Nat.mul_le_mul (by omega) (Nat.pow_le_pow_left (by omega) 2)).trans (hω σ))

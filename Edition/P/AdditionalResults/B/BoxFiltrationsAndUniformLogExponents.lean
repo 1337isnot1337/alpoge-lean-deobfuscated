@@ -30,17 +30,17 @@ end cmFieldPropertiesProof
 def ForAllDerivationsOverExtensions (p : ∀ (Ω L S β σ : Type) [Field Ω] [Field L] [Field S] [Algebra Ω L] [Algebra Qbar S] [Fintype β] [DecidableEq β] [Fintype σ] [DecidableEq σ] (O : ValuationSubring L),
     (O →+* S) → (σ → Derivation Ω L L) → (β → S) → (β ⊕ σ → Derivation Qbar S S) → Prop) : Prop :=
   ∀ (Ω L S β σ : Type) [Field Ω] [Field L] [Field S] [Algebra Qbar Ω] [Algebra Ω L] [Algebra Qbar L] [IsScalarTower Qbar Ω L] [Algebra Qbar S] [Fintype β] [DecidableEq β] [Fintype σ]
-    [DecidableEq σ] (O : ValuationSubring L) (φ : O →+* S) (t : Option β → Ω) (y : σ → L) D s y' Δ, FinitelyGeneratedExtension Qbar L → IsTranscendenceBasis Qbar t → hFLe3 (k := Ω) y D →
+    [DecidableEq σ] (O : ValuationSubring L) (φ : O →+* S) (t : Option β → Ω) (y : σ → L) D s y' Δ, FinitelyGeneratedExtension Qbar L → IsTranscendenceBasis Qbar t → TranscendenceBasisWithDualDerivations (k := Ω) y D →
     IsValuationAdaptedBasis Qbar O (Sum.elim (algebraMap Ω L ∘ t) y) (.inl none) → Uniform2 O (algebraMap Ω L (t none)) → Function.Surjective φ → IsLocalHom φ →
     (∀ c : Qbar, ∃ h, φ ⟨algebraMap Qbar L c, h⟩ = algebraMap Qbar S c) → (∀ j, ∃ h, φ ⟨algebraMap Ω L (t (some j)), h⟩ = s j) → (∀ j, ∃ h, φ ⟨y j, h⟩ = y' j) →
-    hFLe3 (k := Qbar) (Sum.elim s y') Δ → p Ω L S β σ O φ D s Δ
+    TranscendenceBasisWithDualDerivations (k := Qbar) (Sum.elim s y') Δ → p Ω L S β σ O φ D s Δ
 def ReductionOfTaggedSpaces : Prop := ForAllDerivationsOverExtensions fun Ω L S _ _ _ _ _ _ _ _ _ _ _ O φ D s Δ => ∀ (F ι : Type) [Field F] [Algebra F S] [Fintype ι] (x : ι → O), range (algebraMap F S) ⊆ upper_companion φ (range (algebraMap Ω L)) →
   ∃ Ψ : ℕ → ℕ → Submodule F S, Ab s Δ (φ ∘ x) Ψ ∧ ∀ w c, (Ψ w c : Set S) = upper_companion φ {g | TaggedIndex D w (fun O' => ht (fun i => (x i : L)) O' ^ c) g}
 def ForAllCutOutTuples (p : ∀ (F K S β σ κ : Type) [Field F] [Field K] [Field S] [Algebra F K] [Algebra K S] [Algebra F S] [Algebra Qbar S] [Fintype β] [DecidableEq β] [Fintype σ] [DecidableEq σ]
     [Fintype κ] [DecidableEq κ], (β → S) → (σ → S) → (κ → K) → (κ → Derivation F K K) → (β ⊕ σ ⊕ κ → Derivation Qbar S S) → Prop) : Prop :=
   ∀ (F K S β σ κ : Type) [Field F] [Field K] [Field S] [Algebra Qbar F] [Algebra F K] [Algebra K S] [Algebra F S] [Algebra Qbar S] [IsScalarTower F K S] [IsScalarTower Qbar F S]
-    [Fintype β] [DecidableEq β] [Fintype σ] [DecidableEq σ] [Fintype κ] [DecidableEq κ] (s : β → F) ξ y D Δ, IsTranscendenceBasis Qbar s → hFLe3 (k := F) y D →
-    hFLe3 (k := Qbar) (Sum.elim (algebraMap F S ∘ s) (Sum.elim ξ (algebraMap K S ∘ y))) Δ → p F K S β σ κ (algebraMap F S ∘ s) ξ y D Δ
+    [Fintype β] [DecidableEq β] [Fintype σ] [DecidableEq σ] [Fintype κ] [DecidableEq κ] (s : β → F) ξ y D Δ, IsTranscendenceBasis Qbar s → TranscendenceBasisWithDualDerivations (k := F) y D →
+    TranscendenceBasisWithDualDerivations (k := Qbar) (Sum.elim (algebraMap F S ∘ s) (Sum.elim ξ (algebraMap K S ∘ y))) Δ → p F K S β σ κ (algebraMap F S ∘ s) ξ y D Δ
 def satisfiesChartEquations {F S σ : Type} [Field F] [Field S] [Algebra F S] [Fintype σ] (U : Submodule F S) (a : S) (ξ : σ → S) (N : ℕ) : Prop := a ≠ 0 ∧ ∀ γ : σ → ℕ, (∀ i, γ i ≤ N) → a * ∏ i, ξ i ^ γ i ∈ U
 def chart_factor_mem_filtration : Prop := ForAllCutOutTuples fun F K S _ σ κ _ _ _ _ _ _ _ _ _ _ _ _ _ s ξ y D Δ => ∀ M (x : Fin M → K) (Ψ : ℕ → ℕ → Submodule F S) a X l e (h : κ → K) δ lam W (ρ : K) w c c₀, Ab s Δ (algebraMap K S ∘ x) Ψ →
   insert 1 (range y) ⊆ range x → adjoin F (range x) = ⊤ → MonomialCertificate (l := l) x a X e h δ → map_log_jacobian_det D h ≠ 0 → 0 < W → satisfiesChartEquations (Ψ (lam * W) 0) (algebraMap K S a) ξ (2 * W + 1) →
@@ -66,7 +66,7 @@ def exists_reduction_preserving_box : Prop := TowerCondition fun k F K _ _ _ _ _
     (∀ f, ∃ h, φ ⟨j f, h⟩ = algebraMap K S f) ∧ range (algebraMap F S) = upper_companion φ (range (algebraMap Ω L)) ∧ AlgebraicIndependent K compositeMap ∧
     (∀ V : Set K, upper_companion φ (span Ω (j '' V)) ⊆ span (adjoin F (range compositeMap)) (algebraMap K S '' V)) ∧
     a ≠ 0 ∧ ∀ γ : σ → ℕ, (∀ i, γ i ≤ N) → algebraMap K S a * ∏ i, compositeMap i ^ γ i ∈ upper_companion φ (span Ω (j '' U))
-def box_gives_logT_and_growth : Prop := TowerCondition fun k F K _ _ _ _ _ _ _ _ => ∀ (σ : Type) [Fintype σ] [DecidableEq σ] (z : σ → K) D lam W, hFLe3 (k := k) z D → 0 < W → Box k F (inWidth D (lam * W) : Set K) (2 * W + 1) →
+def box_gives_logT_and_growth : Prop := TowerCondition fun k F K _ _ _ _ _ _ _ _ => ∀ (σ : Type) [Fintype σ] [DecidableEq σ] (z : σ → K) D lam W, TranscendenceBasisWithDualDerivations (k := k) z D → 0 < W → Box k F (inWidth D (lam * W) : Set K) (2 * W + 1) →
   (Function.Surjective (algebraMap F K) → HasNonzeroTaggedElement k K (lam + 1)) ∧ (GeneralType2 k K → ∀ m > 0, ∀ d : ℕ, HasNonzeroTaggedElement F K m → Algebra.trdeg F K = d →
     ∃ w, ∀ J, (W * J + d).choose d ≤ growthRate F (inWidth D ((lam + 1) * m * W * J + w) : Set K))
 def BoxGrowthAssembly : Prop := AnalyticFrameCoordinates → adaptedBasisProperties → GeneralTypeStableUnderBaseChange → boundedCommonFieldExtension → BoxStabilityProperties → CubicResidualBaseChange → DerivationSpaceProperties → ReductionOfTaggedSpaces → chart_factor_mem_filtration → exists_bounded_frame_cover → frame_cover_power_mem_filtration → exists_reduction_preserving_box → box_gives_logT_and_growth

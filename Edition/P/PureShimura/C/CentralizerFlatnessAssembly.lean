@@ -127,7 +127,7 @@ theorem biquadratic_eval_difference_bounds (pl : CoordinateDenominatorBound) (po
     (hTorus : LatticeModel.isAdmissibleTorusPoint D V x) (lt : D.lieCenter (D.partner y) ⊓ D.lieCenter (D.lieCenter (D.partner y)) ≤ V) (hStable10 : ∀ e, (∀ u ∈ U, ad D.L ℚ u *ᵥ e ∈ U) →
       e ∈ D.lieCenter (D.lieCenter (D.partner y)) → (∀ s ∈ D.lieCenter (D.partner y) ⊓ D.lieCenter (D.lieCenter (D.partner y)), e ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ s = 0) → e ∈ U) :
     P.j ∘ X - P.j ∘ X' ∈ degreeBlock U := mem_rationalSpan_iff_forall_functional.2 fun φ => by
-  obtain ⟨R, f, ω, r, f1, f2, hCombined3⟩ := eventual_base_mem sep idealUnit hTorus
+  obtain ⟨R, f, ω, r, f1, f2, hCombined3⟩ := exists_selfAdjoint_weight_projections sep idealUnit hTorus
   obtain ⟨b1, b2⟩ := hNormSmul size2 P t1 hAuxInput13 a t φ
   obtain ⟨first_index_card_le_two_pow_T, hPair9⟩ := hNormSmul size2 P t1 hAuxInput13 a' (((minLie D U y).2 t).1 x m) φ
   have e : φ ∘ (P.j ∘ X - P.j ∘ X') = φ ∘ P.j ∘ X - φ ∘ P.j ∘ X' := _root_.funext fun _ => map_sub φ _ _
@@ -156,7 +156,7 @@ theorem conditional_inputs_of_linear_hyp (pl : CoordinateDenominatorBound) (lv :
   obtain ⟨H1, H2⟩ := specialPoint_conclusion size2 t1 zilber_pink_of_orthogonal_to_both fin hRelation3 exists_iterated_contraction en ln rc D x k' l P h' c
   obtain ⟨𝔱, hTorus, lt⟩ := exists_torus_containing c.1 (U := D.partner x ⊔ D.lieCenter (D.partner y) ⊓ D.lieCenter (D.lieCenter (D.partner y))) (realSpan_le_realSpan_iff.2 le_sup_left (admissible_minimal_subspace c.1).2.2)
     (sup_le_centralizer_sup (le_lieCenter_of_derivation_bot c.2) (inf_le_right.trans (centralizer_antitone inf_le_left)) (lx.trans (le_centralizer_symm inf_le_left)))
-  obtain ⟨R, f, ω, r, f1, f2, hCombined3⟩ := eventual_base_mem sep idealUnit hTorus
+  obtain ⟨R, f, ω, r, f1, f2, hCombined3⟩ := exists_selfAdjoint_weight_projections sep idealUnit hTorus
   have hDiffMem : ∀ {σ g X g' X'}, BoundedRepresentation (S.C D) y σ g X → BoundedRepresentation (S.C D) x σ g' X' → P.j ∘ X - P.j ∘ X' ∈ degreeBlock U := fun a a' =>
     biquadratic_eval_difference_bounds size2 P t1 hAuxInput13 pl powAct lv minLie c2 finiteness_branch_of_auxiliary_results m0 sep idealUnit a a' t m lx le hTorus (le_sup_right.trans lt) hStable10
   have hLeDegreeBlock : projective_height_properties (S.C D) k y P ≤ degreeBlock (D.partner y) := both size2 P zilber_pink_of_orthogonal_to_both fin h h' fun σ g X g' X' a a' q =>

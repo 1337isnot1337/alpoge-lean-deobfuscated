@@ -15,7 +15,7 @@ open IntermediateField Set Module MvPolynomial UniformBounds2 UniformPoints2.Der
 open Submodule (span)
 open Fintype (card)
 open scoped Pointwise
-variable {k K σ : Type} [Field k] [CharZero k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] {z : σ → K} {D : σ → Derivation k K K} (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (coordWeight : UniformBounds2.adaptedBasisProperties) (f : hFLe3 z D)
+variable {k K σ : Type} [Field k] [CharZero k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] {z : σ → K} {D : σ → Derivation k K K} (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (coordWeight : UniformBounds2.adaptedBasisProperties) (f : TranscendenceBasisWithDualDerivations z D)
 include left_supplement_of_base coordWeight f
 theorem right_base_of_compatible_forms (e : adjoin k (range z)) {c : ℕ} (h : H k z c (algebraMap _ K e)) : ∃ Q : MvPolynomial σ k, Q.totalDegree ≤ card σ * c ∧ aeval z Q = algebraMap _ K e := by
   have := f.fin

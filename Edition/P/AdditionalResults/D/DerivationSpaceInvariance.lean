@@ -23,7 +23,7 @@ theorem heightConductorBound_comp_equiv_iff (D : σ → Derivation k K K) (e : �
       have : (u ∘ e.symm) ∘ e = u := funext fun i => congrArg u (e.symm_apply_apply i)
       rwa [← jacobian_comp_equiv D e, this]⟩,
     fun ⟨u, p, q⟩ => ⟨u ∘ e, fun _ => p _, by rwa [jacobian_comp_equiv]⟩⟩
-theorem homogeneousCoefficients_comp_equiv2 (h : hFLe3 z D) (e : σ' ≃ σ) : hFLe3 (z ∘ e) (D ∘ e) :=
+theorem homogeneousCoefficients_comp_equiv2 (h : TranscendenceBasisWithDualDerivations z D) (e : σ' ≃ σ) : TranscendenceBasisWithDualDerivations (z ∘ e) (D ∘ e) :=
   ⟨h.fg, h.tb.comp_equiv e, fun a b => (h.dual (e a) (e b)).trans (by simp)⟩
 theorem transcendenceBasis_equiv {α β : Type} {x : α → K} {y : β → K} (a : IsTranscendenceBasis k x) (b : IsTranscendenceBasis k y) :
     Nonempty (α ≃ β) := Cardinal.eq.1 (a.cardinalMk_eq_trdeg.trans b.cardinalMk_eq_trdeg.symm)
@@ -60,7 +60,7 @@ theorem filteredWindow_prod_eq_monomial (τ : K →ₐ[k] MvPowerSeries σ K) (y
   rw [← prod_monomial, ← Finset.prod_congr rfl fun i _ => e i, Finset.prod_univ_sum, Fintype.piFinset_univ]
   simp only [filteredWindow, _root_.map_prod, Finset.prod_mul_distrib]
 variable [CharZero k]
-theorem exists_scalar_heightConductorBound_iff (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (h : hFLe3 z D) (h' : hFLe3 z' D') :
+theorem exists_scalar_heightConductorBound_iff (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (h : TranscendenceBasisWithDualDerivations z D) (h' : TranscendenceBasisWithDualDerivations z' D') :
     ∃ c ≠ 0, ∀ (O : ValuationSubring K) m g γ, HasLogJacobianValuationBound D O m g γ ↔ HasLogJacobianValuationBound D' O m (c ^ m * g) γ := by
   obtain ⟨e⟩ := transcendenceBasis_equiv h.tb h'.tb
   obtain ⟨c, c0, hc⟩ : ∃ c ≠ 0, ∀ u, map_log_jacobian_det (D' ∘ e) u = c * map_log_jacobian_det D u :=
@@ -71,7 +71,7 @@ theorem exists_scalar_heightConductorBound_iff (left_supplement_of_base : Unifor
   refine exists_congr fun u => and_congr_right fun _ => ?_
   rw [hc u, _root_.map_mul, _root_.map_mul, _root_.map_pow, mul_pow, mul_left_comm]
   exact (mul_le_mul_iff_right₀ (pow_pos (O.valuation.pos_iff.2 c0) m)).symm
-theorem logT_iff_exists_basis (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (f : hFLe3 z D) : HasNonzeroTaggedElement k K m ↔
+theorem logT_iff_exists_basis (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (f : TranscendenceBasisWithDualDerivations z D) : HasNonzeroTaggedElement k K m ↔
     ∃ y : σ → K, IsTranscendenceBasis k y ∧ ∃ g ≠ 0, g ∈ inWidth D m ∧ ∀ i, y i * g ∈ inWidth D m := by
   constructor
   · rintro ⟨σ', _, _, z', D', f', g, hGNe14, h⟩

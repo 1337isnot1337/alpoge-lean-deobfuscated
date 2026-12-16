@@ -70,7 +70,7 @@ theorem exists_preimage_algebraic (p : 0 < M) (t : 3 ∣ M) (is : Is o α C M m)
   rw [ev_smul_z, (packed_of_product_form (v x)).eq n I, Units.val_inv_eq_inv_val, Units.val_mk0, inv_mul_cancel_left₀ n']
   exact prod_mem fun k _ => r _ _
 theorem exists_form_correspondence (component_bounds_assembly : ComponentBoundsAssembly) (m : T.termModel) (p : 0 < M) (l : GradingRep o α M A) : ∃ μ : T.X → ℂ, (∀ x, μ x ≠ 0) ∧ ∀ n,
-    (∀ f ∈ T.perm_apply_eq_of_fixes_torsion A, T.extendedDegree n f → ∃ G, D'.hFLe3 M (T.k * n) G ∧ ∀ x, T.ev x f = μ x ^ n * G (point2 o α x)) ∧ ∀ G, D'.hFLe3 M (T.k * n) G →
+    (∀ f ∈ T.perm_apply_eq_of_fixes_torsion A, T.extendedDegree n f → ∃ G, D'.IsAutomorphicForm M (T.k * n) G ∧ ∀ x, T.ev x f = μ x ^ n * G (point2 o α x)) ∧ ∀ G, D'.IsAutomorphicForm M (T.k * n) G →
       ∀ Λ : ℂ →ₗ[AlgNumbers] AlgNumbers, ∃ f ∈ T.perm_apply_eq_of_fixes_torsion A, T.extendedDegree n f ∧ ∀ x, m.CoordinatesIn AlgNumbers x → T.ev x f = Λ (μ x ^ n * G (point2 o α x)) := by
   obtain ⟨β, hb, b1, -⟩ := exists_inverse_denomIso h
   obtain ⟨j, hFirstCond, hSum, hCubic, -, hEstimate, hMulAux, -⟩ := component_bounds_assembly D D' d α h
@@ -126,7 +126,7 @@ theorem frobenius_norm_assembly (idealUnit : Siegel2.F.GaloisTransitivity) (over
   rintro T D D' o α C M₀ m M w ⟨d, h⟩ p₀ t₀ is p t wt A l
   obtain ⟨μ, hMuProp, mu⟩ := exists_form_correspondence h component_bounds_assembly m p l
   let v : Vec2 D'.n ℝ → (Fin T.k → Fin (C.r M)) → ℂ := fun y I => ∏ i, C.θ M y (I i)
-  have coordForm : ∀ I, D'.hFLe3 M (T.k * w) (v · I) := fun I => mul_comm w _ ▸ (wt.2 _ _).2 ⟨_, isHomogeneous_prod_X2 ℂ I, fun y _ => by simp [v]⟩
+  have coordForm : ∀ I, D'.IsAutomorphicForm M (T.k * w) (v · I) := fun I => mul_comm w _ ▸ (wt.2 _ _).2 ⟨_, isHomogeneous_prod_X2 ℂ I, fun y _ => by simp [v]⟩
   have v0 : ∀ y ∈ D'.X, ∃ J, v y J ≠ 0 ∧ (D'.IsSpecialPoint y → ∀ I, v y I / v y J ∈ AlgNumbers) := fun y k =>
     let ⟨i, n⟩ := Function.ne_iff.1 ((C.base M p t).1.model.ne y k)
     ⟨fun _ => i, Finset.prod_ne_zero_iff.2 fun _ _ => n, fun c I => Finset.prod_div_distrib (G := ℂ) _ _ ▸

@@ -153,7 +153,7 @@ theorem integral_of_conj_ad_integral (h : IsBoundedIsogeny D D d β) (m : ∀ i,
   refine sum_mem fun y _ => (MultiIndex2.ad fun z => ?_).mul e y y
   rw [Pi.single_apply]; split_ifs; exacts [one_mem _, zero_mem _]
 open IsLocalRing in
-theorem left_independent_input_proof (hkLe3 : isotropic_rank_one_pair_orthogonal_mod_sq) (finiteness_branch_of_auxiliary_results : isotropic_lines_card_le_succ) {E E' : SquareMatrix D.n ℂ} {t : Fin D.n ≃ Fin ρ.r × Fin 3} (i : E' * E = 1)
+theorem exists_finset_card_le_succ_adjointIntertwiner (hkLe3 : isotropic_rank_one_pair_orthogonal_mod_sq) (finiteness_branch_of_auxiliary_results : isotropic_lines_card_le_succ) {E E' : SquareMatrix D.n ℂ} {t : Fin D.n ≃ Fin ρ.r × Fin 3} (i : E' * E = 1)
     (hCenterAux2 : ρ.ω.map Int.cast = E * diagonal ((fun j => ρ.a j.1) ∘ t) * E') (a : MultiIndex2 v.V.toSubring E) (a' : MultiIndex2 v.V.toSubring E')
     (u : ∀ σ τ, (ρ.a σ - ρ.a τ)⁻¹ ∈ v.V) (hp : p.Prime) (p2 : p ≠ 2) (σ) : ∃ (S : Finset (Vec2 D.n (ZMod p))) (related2 : SquareMatrix D.n ℚ → _ → Prop),
       S.card ≤ p + 1 ∧ (∀ β, IsAdjointIntertwiner ρ v σ β → ∃ s ∈ S, related2 β s) ∧ ∀ β β' s, related2 β s → related2 β' s → MultiIndex2 v.V.toSubring (criterion_of_coordinate_denominators (β⁻¹ * β')) := by

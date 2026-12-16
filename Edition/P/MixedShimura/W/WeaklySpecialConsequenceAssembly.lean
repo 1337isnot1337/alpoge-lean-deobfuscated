@@ -40,8 +40,8 @@ theorem consequence_of_chart_and_lattice_inputs (h4 : ComplexStructureEquivarian
   obtain ⟨D', Φ, Ξ, hC⟩ := hChartDecomp g r 𝔩 (β w') hN'
   have hImage : scheme_bound_of_auxiliary_inputs 𝔩 T = Φ '' D' := by rw [← hws, hC.op.2.2.2.2]
   rw [hImage] at hacc ⊢
-  have hDetNe : (left_supplement_of_base (β w')).det ≠ 0 := (h4 g r (β w') (hm w' hw')).1
-  exact AnalyticPropagation.eventually_mem_image_of_closure hD hβ (left_supplement_of_base (β w')) hDetNe hC.op.1 hC.op.2.2.1 Φ Ξ hC.ind
+  have hDetNe : (periodBasisMatrix (β w')).det ≠ 0 := (h4 g r (β w') (hm w' hw')).1
+  exact AnalyticPropagation.eventually_mem_image_of_closure hD hβ (periodBasisMatrix (β w')) hDetNe hC.op.1 hC.op.2.2.1 Φ Ξ hC.ind
     (fun c hc => by
       obtain ⟨k, hkProp, hkSpec⟩ := hC.rat c hc
       exact ⟨k, hkProp, hkSpec⟩) hw' hC.op.2.2.2.1 hacc

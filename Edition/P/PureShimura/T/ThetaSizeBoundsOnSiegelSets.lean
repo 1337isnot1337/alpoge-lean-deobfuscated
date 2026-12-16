@@ -15,11 +15,11 @@ namespace PureShimura2.Z.Lower
 open Matrix Complex Filter Topology Metric PureShimura2.H
 open PureShimura2.EntrywiseAnalyticAt (ProjectiveThetaImageInvariance blockMinGram domainActionMatrix)
 open PureShimura2.EntrywiseAnalyticAt.P (arithmeticAction_mul_apply arithmeticAction_one_apply arithmeticAction_mem_of_terms finite_coord_valuations_below_one)
-open Siegel2 (ex Orthogonal2)
+open Siegel2 (ex NonzeroScalarProportional)
 variable {D : Datum2} {κ : Type} [Fintype κ] {𝒯 : Finset (Finset κ)} {u u' : κ → ℂ} {θ : Vec2 D.n ℝ → κ → ℂ}
 
 def productNorm (𝒯 : Finset (Finset κ)) (u : κ → ℂ) : ℝ := ∑ T ∈ 𝒯, ∏ i ∈ T, ‖u i‖ / ‖u‖
-theorem normalizedSize_proportional_invariant (h : Orthogonal2 u u') : productNorm 𝒯 u' = productNorm 𝒯 u := by
+theorem normalizedSize_proportional_invariant (h : NonzeroScalarProportional u u') : productNorm 𝒯 u' = productNorm 𝒯 u := by
   obtain ⟨s, s0, rfl⟩ := h
   simp only [productNorm, Pi.smul_apply, norm_smul, mul_div_mul_left _ _ (norm_ne_zero_iff.2 s0)]
 theorem normalizedSize_eq_sum_norm_prod : productNorm 𝒯 u = ∑ T ∈ 𝒯, ‖∏ i ∈ T, u i‖ / ‖u‖ ^ T.card := by
@@ -141,7 +141,7 @@ theorem theta_size_bound_assembly : ThetaSizeBoundAssembly := by
   rw [Real.exp_add, ← mul_assoc]
   exact mul_le_mul_of_nonneg_right hEBound (Real.exp_pos _).le
 
-theorem modular_transform {M k : ℕ} (coordForm : ∀ i, D.hFLe3 M k fun y => θ y i) {γ : IntGL D.n} (g : γ ∈ D.level2 M) {y : Vec2 D.n ℝ} (hy : y ∈ D.X) :
+theorem modular_transform {M k : ℕ} (coordForm : ∀ i, D.IsAutomorphicForm M k fun y => θ y i) {γ : IntGL D.n} (g : γ ∈ D.level2 M) {y : Vec2 D.n ℝ} (hy : y ∈ D.X) :
     θ (act2 γ y) = D.idx5 (domainActionMatrix D γ) y ^ k • θ y := funext fun i => (coordForm i).2 γ g y hy
 
 theorem normalization_scale (hLocal41 : ThetaRatioExponentialBounds) (cn : ProjectiveThetaImageInvariance) : ThetaDecayBeatsPolynomial := by

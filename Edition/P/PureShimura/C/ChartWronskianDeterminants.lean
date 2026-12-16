@@ -171,7 +171,7 @@ theorem tendsto_det_zero {N : ℕ} {E : Type} [NormedAddCommGroup E] [NormedSpac
       (continuousAt_const (y := A (Pi.single s 1)))).tendsto.comp l) s)
 
 set_option maxHeartbeats 800000 in
-theorem wronskian_bounded_equation (M0 : 0 < M) {f : Fin (c.N + 1) → Vec2 D.n ℝ → ℂ} (hf : ∀ i, D.hFLe3 M k (f i)) : BoundedEquationFamily D ((c.N + 1) * k + 1) (wronskianDet2 c f) := by
+theorem wronskian_bounded_equation (M0 : 0 < M) {f : Fin (c.N + 1) → Vec2 D.n ℝ → ℂ} (hf : ∀ i, D.IsAutomorphicForm M k (f i)) : BoundedEquationFamily D ((c.N + 1) * k + 1) (wronskianDet2 c f) := by
   intro a x hx j y hy
   obtain ⟨η, hEtaPos, O, hOOpen, o', -, H⟩ := guardedPhi D M a {x} M0 isCompact_singleton (Set.singleton_subset_iff.2 hx)
   choose Θ a1 a2 _ using fun i => H k (f i) (hf i)

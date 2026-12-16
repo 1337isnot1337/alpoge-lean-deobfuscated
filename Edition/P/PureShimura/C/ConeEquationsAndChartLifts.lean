@@ -87,7 +87,7 @@ theorem parameterFiber : D.bracket2 y * (E D y * K.B.map star) = E D y * K.B.map
   · rw [Matrix.mul_assoc, ← Matrix.mul_assoc (K.B.map star), ← p, EntrywiseAnalyticAt.P.projection_mul_identity ch idealUnit hy,
       mul_nonsing_inv_cancel_left _ _ (chart_single_step_contraction ch idealUnit hy).u]
   · rw [← a, Matrix.mul_assoc, ← Matrix.mul_assoc (D.bracket2 _), (chart2 ch idealUnit hy).2.2, b, q]
-theorem left_supplement_of_base {G : SquareMatrix D.n ℂ} (h : (1 - D.bracket2 y) * G * D.bracket2 D.y₀ = 0) :
+theorem mul_map_star_B_eq_of_proj_eq_zero {G : SquareMatrix D.n ℂ} (h : (1 - D.bracket2 y) * G * D.bracket2 D.y₀ = 0) :
     G * K.B.map star = E D y * K.B.map star * (K.A.map star * G * K.B.map star) := by
   have e := congrArg (· * K.B.map star) h
   simp only [(projection_eq_conj_mul_and_inv K).1, Matrix.mul_assoc, (projection_eq_conj_mul_and_inv K).2, Matrix.mul_one, Matrix.zero_mul, Matrix.sub_mul, Matrix.one_mul,
@@ -125,7 +125,7 @@ theorem rankStructure (ch : N.BoundedFrobeniusPrime) (idealUnit : N.domainAutomo
       fun i j => ?_⟩⟩
   · have e : K.A.map star * (domainActionMatrix D γ * G y) * K.B.map star =
         K.A.map star * domainActionMatrix D γ * E D y * K.B.map star * (K.A.map star * G y * K.B.map star) := by
-      simpa only [Matrix.mul_assoc] using congrArg (K.A.map star * domainActionMatrix D γ * ·) (left_supplement_of_base K v ch idealUnit (h.2 y v).1)
+      simpa only [Matrix.mul_assoc] using congrArg (K.A.map star * domainActionMatrix D γ * ·) (mul_map_star_B_eq_of_proj_eq_zero K v ch idealUnit (h.2 y v).1)
     show (K.A.map star * G (act2 γ y) * K.B.map star).det ^ k = _ * (K.A.map star * G y * K.B.map star).det ^ k
     rw [(h.2 y v).2 γ u, Matrix.mul_smul, Matrix.smul_mul, det_smul, e, det_mul, ← ((valuation_criterion_of_bound D K).2.2.2.2 y v).1, Fintype.card_fin]
     ring
@@ -165,7 +165,7 @@ theorem compatible_and_exists_form (ch : N.BoundedFrobeniusPrime) (idealUnit : N
     (dg := fun l i j => K.directionalDerivative11 (k * m) (Pi.single l 1) (G · i j) y) (ω := fun L => (L * (E D y * K.B.map star)).det)
     ⟨hFirstTransform y hy, fun L => ?_, (hDyadicSpec · · y hy), (hExtensionSpec12 · · · y hy), (hQuinticSpec · · · y hy)⟩ a1 a2 a3 hOmegaEq10 ack_iterate_bound s0
   show (L * G y * K.B.map star).det ^ k = eval (θ y) secondFunction * (L * (E D y * K.B.map star)).det ^ k
-  rw [← hSecondTransform y hy, Matrix.mul_assoc L, left_supplement_of_base K hy ch idealUnit (h.2 y hy).1, ← Matrix.mul_assoc L, det_mul, mul_pow, mul_comm]
+  rw [← hSecondTransform y hy, Matrix.mul_assoc L, mul_map_star_B_eq_of_proj_eq_zero K hy ch idealUnit (h.2 y hy).1, ← Matrix.mul_assoc L, det_mul, mul_pow, mul_comm]
 
 abbrev analytic_inputs (k m : ℕ) (θ : Vec2 D.n ℝ → Fin r → ℂ) (G : Vec2 D.n ℝ → SquareMatrix D.n ℂ) (w : SquareMatrix D.n ℂ) :=
   weightedColumnBlocks (fun i => K.hat k (θ · i)) (fun i j => K.hat (k * m) (G · i j)) w⁻¹

@@ -124,7 +124,7 @@ theorem blockMinGram {n m : ℕ} {ρ B : Fin n → SquareMatrix m ℚ} (h : ∑ 
   exact sum_eq_zero fun j m => by rw [← vecMul_vecMul, dotProduct_self_eq_zero.1 (k j m), zero_vecMul]
 
 variable [Sc] {D : Datum2} {m : ℕ} {ρ : Fin D.n → SquareMatrix m ℚ} {ψ a : SquareMatrix m ℚ} {z : SquareMatrix m ℝ} {t : Fin 2 → SquareMatrix D.n ℚ} {e : Fin 2 → SquareMatrix m ℚ} {y : Vec2 D.n ℝ}
-theorem discriminant_estimates_le_bound (M : ℕ) : WeightedTensor.FieldInequalityAt (WeightedTensor.Condition M) (WeightedTensor.Condition ((M.factorial + 1 + (M + 1) * M) * 20 + (M + M + M + M * M * M.factorial ^ 2 * M * M))) 99 :=
+theorem field_inequality_at_factorial_poly (M : ℕ) : WeightedTensor.FieldInequalityAt (WeightedTensor.Condition M) (WeightedTensor.Condition ((M.factorial + 1 + (M + 1) * M) * 20 + (M + M + M + M * M * M.factorial ^ 2 * M * M))) 99 :=
   inferInstance
 theorem den (ψ a y z t e) {B : Fin D.n → SquareMatrix m ℚ} (h : ∑ k, ρ k * B k = 1) : WeightedTensor.ExponentVector (residualTerm2 ρ ψ a y z t e) 3 WeightedTensor.Condition fun N : ℕ => ∃ B : Fin D.n → SquareMatrix m ℚ, ∑ k, ρ k * B k = 1 ∧
     (((∀ k u v, (ρ k u v).den ∣ N.factorial) ∧ ∀ k u v, (B k u v).den ∣ N.factorial) ∧ (∀ k u v, (e k u v).den ∣ N.factorial) ∧
@@ -213,7 +213,7 @@ theorem fin {n N matrixCentralizer hCommute24 C₁ C₂ i j j' k : ℕ} {height_
   have hZeroLevelBound := u (h := 0) s.1.2.1 (by omega)
   refine le_trans ?_ ((WeightedTensor.iterate_add_apply2 _ _ R).ge.trans (WeightedTensor.monotone_A l le_rfl))
   generalize PortIndex (i + j + j' + 3) R = M at h1 h2 h3 h4 h5 hVertexBound h7 hZeroLevelBound
-  refine le_trans ?_ ((discriminant_estimates_le_bound M).le M le_rfl)
+  refine le_trans ?_ ((field_inequality_at_factorial_poly M).le M le_rfl)
   have := Nat.factorial_le h1
   have := hVertexBound 0
   have := hVertexBound 1

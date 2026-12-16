@@ -20,14 +20,14 @@ theorem compact_set_height_bound (l : auxiliaryForms) {K : Set (CoordinateFamily
   have c1 : ∀ a j, Continuous fun T : CoordinateFamily (g + r) => periodGraphInclusion T a j := by
     rintro (a | a) j
     exacts [continuous_apply_apply a j, continuous_const]
-  have c2 : Continuous (left_supplement_of_base (g := g) (r := r)) := continuous_matrix (by
+  have c2 : Continuous (periodBasisMatrix (g := g) (r := r)) := continuous_matrix (by
     rintro a (j | j)
     · exact c1 a j
     · refine Fin.addCases (fun i => ?_) (fun i => ?_) j
-      · simp only [left_supplement_of_base, fromCols_apply_inr, of_apply, Fin.addCases_left]; exact (c1 _ _).star
-      · simp only [left_supplement_of_base, fromCols_apply_inr, of_apply, Fin.addCases_right]; exact continuous_const)
+      · simp only [periodBasisMatrix, fromCols_apply_inr, of_apply, Fin.addCases_left]; exact (c1 _ _).star
+      · simp only [periodBasisMatrix, fromCols_apply_inr, of_apply, Fin.addCases_right]; exact continuous_const)
   have hContinuousOnK : ContinuousOn (inducedMap (g := g) (r := r)) K := fun T hT => ((c2.continuousAt.mul continuousAt_const).mul
-    (ContinuousAt.comp (f := left_supplement_of_base) (continuousAt_matrix_inv _ (by
+    (ContinuousAt.comp (f := periodBasisMatrix) (continuousAt_matrix_inv _ (by
       rw [Ring.inverse_eq_inv']; exact continuousAt_inv₀ (l.hMFourth g r T (h hT)).1)) c2.continuousAt)).continuousWithinAt
   obtain ⟨B, hB⟩ := hK.exists_bound_of_continuousOn (E := SymplecticIndex (g + r) → SymplecticIndex (g + r) → ℂ) (f := fun T => inducedMap T) hContinuousOnK
   exact ⟨B, fun T hT i j => ((norm_le_pi_norm (inducedMap T i) j).trans
@@ -74,7 +74,7 @@ theorem coefficients_eq_mul_of_normalized_limit (b1 : hBOne) {𝒯 : Finset (Fin
   obtain ⟨c, hc⟩ := (blockSumEmbedding.off _ hb.1).2 none
   exact hc (by rw [h1, h0, zero_mul])
 theorem exists_symplectic_of_coordinate_relation (hFiniteOrbits : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (hDvd21 : 64 ∣ M) {𝒯 : Finset (Finset (LayeredIndex g M))} (blockSumEmbedding : ThetaFamilyStructure g r M 𝒯) {T T' : CoordinateFamily (g + r)}
-    (h : T ∈ siegelBlockMatrices g r) (h' : T' ∈ siegelBlockMatrices g r) (e : Orthogonal2 (MixedShimura2.co M T) (MixedShimura2.co M T')) : ∃ κ, HasLocalProductExpansion M κ ∧ T' = act2 κ.1 T := by
+    (h : T ∈ siegelBlockMatrices g r) (h' : T' ∈ siegelBlockMatrices g r) (e : NonzeroScalarProportional (MixedShimura2.co M T) (MixedShimura2.co M T')) : ∃ κ, HasLocalProductExpansion M κ ∧ T' = act2 κ.1 T := by
   obtain ⟨γ, hγ, e⟩ := blockSumEmbedding.sep _ h _ h' e
   have d : 32 ∣ 2 * M := Dvd.dvd.mul_left (Dvd.dvd.trans (by norm_num) hDvd21) 2
   rcases (blockSumEmbedding.hLiftCongr γ hγ).1 with c | ⟨rfl, c⟩

@@ -17,7 +17,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.IsProductDecomp.LinearPullbackTransfer
 open Matrix PureShimura2 MixedShimura3 MixedShimura3.MixedDatum MvPolynomial Filter Topology Set MixedShimura2.ProjectiveTransfer
-open Siegel2 (CoordinateFamily Orthogonal2)
+open Siegel2 (CoordinateFamily NonzeroScalarProportional)
 open Siegel2.F (coordForm)
 open MixedShimura2 (co siegelBlockMatrices PreservesUpper)
 open GrowthBounds (CoordDual E IsCutOutByHomogeneousEquations Le)
@@ -41,10 +41,10 @@ omit [Fintype κ] in
 theorem cutOut_of_separating (s : W ⊆ Y) (h : ∀ p ∈ Y, p ∉ W → ∃ P, CoordDual univ δ P ∧ eval (θ p) P ≠ 0 ∧ ∀ q ∈ W, eval (θ q) P = 0) : IsCutOutByHomogeneousEquations Y θ univ δ W :=
   ⟨{P | CoordDual univ δ P ∧ ∀ q ∈ W, eval (θ q) P = 0}, fun _ => And.left, Subset.antisymm (fun p m => ⟨s m, fun _ u => u.2 p m⟩)
     fun p m => by_contra fun n => let ⟨P, a, b, c⟩ := h p m.1 n; b (m.2 P ⟨a, c⟩)⟩
-theorem eval_eq_zero_iff_of_orthogonal2 {P : MvPolynomial κ ℂ} (h : CoordDual univ δ P) {x y} (p : Orthogonal2 x y) : eval y P = 0 ↔ eval x P = 0 :=
+theorem eval_eq_zero_iff_of_orthogonal2 {P : MvPolynomial κ ℂ} (h : CoordDual univ δ P) {x y} (p : NonzeroScalarProportional x y) : eval y P = 0 ↔ eval x P = 0 :=
   let ⟨⟨k, _, a⟩, b⟩ := h; eq_zero_iff_of_proportional (θ := id) (f := fun x => eval x P) ⟨k, P, a, b, rfl⟩ p
 theorem fiber_bound_of_optimal {𝒯} (fx : GrowthBounds.IsTrivialOn) (normExponent : Siegel2.F.ImportedModel Y θ 𝒯) (hS : Siegel2.F.Subvariety2 Y (coordForm θ) S) (hω : Fintype.card κ + 2 ≤ ω)
-    (hd : ZilberPink3.CoordinateRelationDegreeBound θ (Siegel2.F.dim Y (coordForm θ) S) ω S) (l : W ⊆ S) (on : ∀ p ∈ S, ∃ z ∈ W, Orthogonal2 (θ z) (θ p)) :
+    (hd : ZilberPink3.CoordinateRelationDegreeBound θ (Siegel2.F.dim Y (coordForm θ) S) ω S) (l : W ⊆ S) (on : ∀ p ∈ S, ∃ z ∈ W, NonzeroScalarProportional (θ z) (θ p)) :
     StepFiber W θ ((ω ^ levelStepCount (Fintype.card κ) + 1) ^ levelStepCount (Fintype.card κ)) := fun U F P hF hP => by
   have sY := closed_subset_ambient hS.1
   have n0 := (fx.hNSucc _ _ _ (fx.hFieldInput _ _ _ _ _ normExponent).1).1
@@ -74,14 +74,14 @@ theorem fiber_bound_of_optimal {𝒯} (fx : GrowthBounds.IsTrivialOn) (normExpon
     obtain ⟨⟨k, -, u⟩, v⟩ := a Q b
     exact ⟨_, ⟨k, Q, u, v, rfl⟩, fun q t => (e.le t).2 Q b, d⟩
   have hPointProp := fun {p} m => inter_linear_conditions hModelOnS.ne (p := p) m
-  have i : ∀ {x Z}, Siegel2.F.Closed2 S (coordForm θ) Z → x ∈ Z → {q ∈ S | Orthogonal2 (θ x) (θ q)} ⊆ Z := fun c u q v => (mem_closed_of_proportional c (closed_subset_ambient c u) v.1 v.2).2 u
-  refine ((ncard_coe_finset P).symm.trans_le (ncard_le_ncard_of_injOn (fun x => {q ∈ S | Orthogonal2 (θ x) (θ q)}) (fun x u => ?_)
+  have i : ∀ {x Z}, Siegel2.F.Closed2 S (coordForm θ) Z → x ∈ Z → {q ∈ S | NonzeroScalarProportional (θ x) (θ q)} ⊆ Z := fun c u q v => (mem_closed_of_proportional c (closed_subset_ambient c u) v.1 v.2).2 u
+  refine ((ncard_coe_finset P).symm.trans_le (ncard_le_ncard_of_injOn (fun x => {q ∈ S | NonzeroScalarProportional (θ x) (θ q)}) (fun x u => ?_)
     (fun x u y v e => (hP x u).2.2 y v (e.ge ⟨l (hP y v).1, proportional_refl _⟩).2) (n1.2.1 _ cc).1)).trans
       (ZilberPink3.A.maximal_components_count_le fx hModelOnS (ZilberPink3.A.effective_bound_of_degree fx hModelOnS ((hRestrictIff S subset_rfl).2 hS) hω hd) le_rfl (hω.trans (hK6.trans (Nat.le_succ _))) hPreimageBound).1
   have m := l (hP x u).1
-  have m0 : x ∈ {q ∈ S | Orthogonal2 (θ x) (θ q)} := ⟨m, proportional_refl _⟩
+  have m0 : x ∈ {q ∈ S | NonzeroScalarProportional (θ x) (θ q)} := ⟨m, proportional_refl _⟩
   refine ⟨⟨⟨hPointProp m, ⟨x, m0⟩, fun A B a b t => (t m0).imp (i a) (i b)⟩, i cc ⟨m, (hP x u).2.1⟩⟩, fun Z z t => ?_⟩
-  obtain ⟨_, ⟨y, v, rfl⟩, w⟩ := (n1.2.2.1 ((fun y => {q ∈ S | Orthogonal2 (θ y) (θ q)}) '' (F ∩ W)) ((F.finite_toSet.inter_of_left _).image _)
+  obtain ⟨_, ⟨y, v, rfl⟩, w⟩ := (n1.2.2.1 ((fun y => {q ∈ S | NonzeroScalarProportional (θ y) (θ q)}) '' (F ∩ W)) ((F.finite_toSet.inter_of_left _).image _)
     (forall_mem_image.2 fun y v => hPointProp (l v.2))).2 Z z.1 fun p b => by
       obtain ⟨q, c, d⟩ := on p (z.2 b).1
       obtain ⟨y, theta_mem_projective_cone, y2, hDimSplit⟩ := hF q c ((mem_closed_of_proportional cc (l c) (z.2 b).1 d).1 (z.2 b)).2
@@ -90,7 +90,7 @@ theorem fiber_bound_of_optimal {𝒯} (fx : GrowthBounds.IsTrivialOn) (normExpon
 variable {L} (i : Function.Injective L) {φ : A' → A} (m : ∀ z ∈ W', φ z ∈ W ∧ θ' z = L (θ (φ z)))
 include i
 omit [Fintype κ] [Fintype κ'] in
-theorem proj_equiv_map_iff {x y} : Orthogonal2 (L x) (L y) ↔ Orthogonal2 x y := exists_congr fun s => and_congr_right fun _ => by rw [← map_smul, i.eq_iff]
+theorem proj_equiv_map_iff {x y} : NonzeroScalarProportional (L x) (L y) ↔ NonzeroScalarProportional x y := exists_congr fun s => and_congr_right fun _ => by rw [← map_smul, i.eq_iff]
 include m
 theorem heights_bounded_comp {u : A → ℂ} (h : IsHomogeneousOfDegree W θ k u) : IsHomogeneousOfDegree W' θ' k fun z => u (φ z) := by
   obtain ⟨π, e⟩ := L.exists_leftInverse_of_injective (LinearMap.ker_eq_bot.2 i)
@@ -103,7 +103,7 @@ theorem heights_bounded_comp {u : A → ℂ} (h : IsHomogeneousOfDegree W θ k u
 omit [Fintype κ] [Fintype κ'] in
 theorem fiber_bound_of_surj (on : ∀ x ∈ W, ∃ z ∈ W', φ z = x) (h : StepFiber W θ δ) : StepFiber W' θ' δ := fun U F P hF hP => by
   classical
-  have p : ∀ x ∈ P, ∀ y ∈ P, Orthogonal2 (θ (φ x)) (θ (φ y)) → x = y := fun x u y v t => (hP x u).2.2 y v (by
+  have p : ∀ x ∈ P, ∀ y ∈ P, NonzeroScalarProportional (θ (φ x)) (θ (φ y)) → x = y := fun x u y v t => (hP x u).2.2 y v (by
     rwa [(m x (hP x u).1).2, (m y (hP y v).1).2, proj_equiv_map_iff i])
   rw [← Finset.card_image_of_injOn (f := φ) fun x u y v e => p x u y v (e ▸ proportional_refl _)]
   refine h (U.comap L) (F.image φ) _ (fun x u v => ?_) (Finset.forall_mem_image.2 fun x u => ⟨(m x (hP x u).1).1,
@@ -145,7 +145,7 @@ theorem exists_separating_coordDual (hThetaData3 : ThetaBaseExistence) (main_red
 theorem le_iter_level_step {j Z n : ℕ} (h : n ≤ Z) : Le (j + 5) Z (levelStepCount n) :=
   (Le.pow .discriminant_estimates_le_bound ((Le.add (.pairSub h) .discriminant_estimates_le_bound).mul (Le.add (.pairSub h) .discriminant_estimates_le_bound))).mul (Le.pow (Le.add (.pairSub h) .discriminant_estimates_le_bound) .discriminant_estimates_le_bound)
 theorem second_branch_reduction_holds (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (fx : GrowthBounds.IsTrivialOn) (main_reduction : ExpansionContextExists) (l1 : SpecialSubvarietyAxioms) (theta_base_compat : RationalPeriodMapAtLevel)
-    (lm : ∀ g M, ZilberPink3.logT 7 g M → MixedShimura2.periodMatrix3.RationalPeriodMap g M ∧ MixedShimura2.periodMatrix3.wronskianDet2 g M) (dg : ZilberPink3.SpecialCountAndDegreeBounds) (left_supplement_of_base : HermitianTransfer.AnalyticFrameCoordinates) : SecondBranchReduction := by
+    (lm : ∀ g M, ZilberPink3.logT 7 g M → MixedShimura2.periodMatrix3.RationalPeriodMap g M ∧ MixedShimura2.periodMatrix3.wronskianDet2 g M) (dg : ZilberPink3.SpecialCountAndDegreeBounds) (periodBasisMatrix : HermitianTransfer.AnalyticFrameCoordinates) : SecondBranchReduction := by
   intro fst sec sr down sep hh F graphSubgroup n D μ₀ h₀ g r B 𝔲 e g' m c τ q M R hFormula cs hExtra q0 ratMatrixToRealHom bal lv Γ lb mp δ V ⟨𝒱, v1, v2⟩
   have hLevelSeven := lv.mono (show 7 ≤ 9 by norm_num) le_rfl
   replace lm := (lm _ M hLevelSeven).1
@@ -173,7 +173,7 @@ theorem second_branch_reduction_holds (a : OptimalSubvarietyInputs) (x : LieAndA
   have hAdAux := (lm.auxInput4 _ _ _ ad).1
   have hSchemeSubset : MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 (signMatrix e τ μ₀) ⊆ Siegel2.relfinrank_bounds_of_orbit_card (MixedShimura2.degree_closure_realization _ _ M) (MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 (signMatrix e τ μ₀)) := fun z h =>
     (hGoodAux.sep z h.1 z h.1 (proportional_refl _)).imp fun _ u => ⟨u.1, z, h, u.2⟩
-  have on : ∀ p ∈ Siegel2.relfinrank_bounds_of_orbit_card (MixedShimura2.degree_closure_realization _ _ M) (MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 (signMatrix e τ μ₀)), ∃ z ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 (signMatrix e τ μ₀), Orthogonal2 (co M z) (co M p) :=
+  have on : ∀ p ∈ Siegel2.relfinrank_bounds_of_orbit_card (MixedShimura2.degree_closure_realization _ _ M) (MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 (signMatrix e τ μ₀)), ∃ z ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 (signMatrix e τ μ₀), NonzeroScalarProportional (co M z) (co M p) :=
     fun p ⟨γ, u, z, h, t⟩ => ⟨z, h, t ▸ ((hGoodAux.mem γ).1 u).2 z h.1⟩
   have fb := fiber_bound_of_optimal fx normExponent hAdAux hCardAddTwoLe hDimBound hSchemeSubset on
   obtain ⟨𝒢, g1, g2⟩ := ZilberPink3.A.hShiftPartition fx normExponent hAdAux hCardAddTwoLe hDimBound
@@ -213,7 +213,7 @@ theorem second_branch_reduction_holds (a : OptimalSubvarietyInputs) (x : LieAndA
     have w := tr _ (hw.ge ⟨μ, v, rfl⟩)
     (hb.1 _ ⟨μ, v, rfl⟩ _ w.1 1 ((i (w.2.symm.trans (eL μ v))).trans (one_smul _ _).symm)).trans (by rw [one_pow, one_mul])
   obtain ⟨_, T, d₀, _, -, hTAux, -, hT⟩ := x.height_condition_of_subgroup_vanishing B.D
-  obtain ⟨auxPoint, _, _, c1, -, -, c2⟩ := left_supplement_of_base _ _ _ _ _ c B.D.mem
+  obtain ⟨auxPoint, _, _, c1, -, -, c2⟩ := periodBasisMatrix _ _ _ _ _ c B.D.mem
   have eT := fun y v => (hT y v).2.2.2.2.2 _ (c2 _ _ (hExtra y v)).1
   obtain ⟨P, hPDecay, hPBinary, hPTheta⟩ := exists_separating_coordDual x.base main_reduction l1 theta_base_compat sep hLevelSeven ad fb hK6 (fun ι _ Φ v hPhiAnalytic ev => by
     let sh := MixedShimura2.blockIndexEquiv g r g' 0

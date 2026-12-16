@@ -62,10 +62,10 @@ theorem theta_ratio_algebraic_relation (h4 : 4 ∣ M) (h : 0 < M) {T : Coordinat
   refine ⟨(exists_theta_nonvanishing h2 h hτ (z + w)).imp fun c a => (v3 c).trans_ne (mul_ne_zero s0 (mul_ne_zero a hAtP)),
     2 ^ g * eq_zero_of_posDef_conj M (tau2 T) b (z - w) * (s * l1 ^ 2 * routing_lower_bound ^ 2 / routing_index_count_le_two_pow_T), mul_ne_zero (mul_ne_zero (pow_ne_zero _ two_ne_zero) hb)
       (div_ne_zero (mul_ne_zero (mul_ne_zero s0 (pow_ne_zero _ x1)) (pow_ne_zero _ hDiagSecond)) hAtP), fun c => ?_⟩
-  obtain ⟨u, hu, u1⟩ := MixedShimura2.IsKeyConsistent.weightLevelSet h4 h hτ (MixedShimura2.IsKeyConsistent.hCardEq7 c + MixedShimura2.IsKeyConsistent.hCardEq7 b + MixedShimura2.IsKeyConsistent.hCardEq7 q)
+  obtain ⟨u, hu, u1⟩ := MixedShimura2.IsKeyConsistent.weightLevelSet h4 h hτ (MixedShimura2.IsKeyConsistent.liftToIntegerVector c + MixedShimura2.IsKeyConsistent.liftToIntegerVector b + MixedShimura2.IsKeyConsistent.liftToIntegerVector q)
   obtain ⟨n, y, hy⟩ := MixedShimura2.IsKeyConsistent.addition_formula_statement g M h4 h c b q u fun i => by
     have := u1 i
-    simp only [Pi.add_apply, MixedShimura2.IsKeyConsistent.hCardEq7] at this
+    simp only [Pi.add_apply, MixedShimura2.IsKeyConsistent.liftToIntegerVector] at this
     omega
   refine ⟨X (some (0, q)) * X (some (0, u)), ∑ η, X none ^ (n η % N) * (X (some (1, y η 0)) * X (some (1, y η 1)) *
     X (some (2, y η 2)) * X (some (2, y η 3))), ((HasPermutationExpansion.X _).mul (HasPermutationExpansion.X _)).mono (by omega) (by

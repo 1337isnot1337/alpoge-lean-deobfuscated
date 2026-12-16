@@ -58,7 +58,7 @@ theorem prod_mem_graded_card_mul {ι : Type} (t : Finset ι) (f : ι → R) (m :
     exact hm _ _ _ _ (h i) ih
 theorem pow_mem_graded3 {g : R} {m : ℕ} (h : g ∈ S m) (a : ℕ) : g ^ a ∈ S (a * m) := by
   simpa using prod_mem_graded_card_mul S h1 hm (Finset.range a) (fun _ => g) m fun _ => h
-theorem left_independent_input_proof {n m v : ℕ} (m0 : 0 < m) {s : R} (hs : s ∈ S m) (s0 : s ≠ 0) (w : Fin (n + 1) → R) (hw : ∀ i, s * w i ∈ S m)
+theorem le_of_le_degreeOf_of_eventually_rank_le {n m v : ℕ} (m0 : 0 < m) {s : R} (hs : s ∈ S m) (s0 : s ≠ 0) (w : Fin (n + 1) → R) (hw : ∀ i, s * w i ∈ S m)
     (hWitness : ∀ᶠ j : ℕ in atTop, Module.rank K (Submodule.span K (S j)) ≤ v * j ^ n) (l : Fin (n + 1)) (e : ℕ)
     (he : ∀ Q : MvPolynomial (Fin (n + 1)) K, aeval w Q = 0 → Q ≠ 0 → e ≤ degreeOf l Q) : e ≤ v * ((n + 1) * m) ^ n := by
   classical
@@ -222,7 +222,7 @@ theorem exists_isHomogeneous_aeval_ne_zero_vanishing_on_zeros {K F R L : Type} [
         rw [← vanishingIdeal_zeroLocus_eq_radical (K := F)]
         exact fun x hx => h x (hx P₀ ((h₀ P₀).2 dvd_rfl))
       exact (RingHom.ker_isPrime _).isRadical this
-  obtain ⟨P, hPProp, ⟨x₀, a₀, b₀⟩, hP⟩ := U P₀ (totalDegree_le_card_mul _ fun l => left_independent_input_proof S h1 hm m0 (hψ.le hs) s0 w (fun i => hψ.le (hw i)) hWitness l _ fun Q z q => by
+  obtain ⟨P, hPProp, ⟨x₀, a₀, b₀⟩, hP⟩ := U P₀ (totalDegree_le_card_mul _ fun l => le_of_le_degreeOf_of_eventually_rank_le S h1 hm m0 (hψ.le hs) s0 w (fun i => hψ.le (hw i)) hWitness l _ fun Q z q => by
     obtain ⟨c, e⟩ := (h₀ (map (algebraMap K F) Q)).1 (by
       rw [aeval_map_algebraMap, show aeval (j ∘ w) = j.comp (aeval w) from algHom_ext fun i => by simp, AlgHom.comp_apply, z, map_zero])
     have q' : P₀ * c ≠ 0 := fun p => q (map_injective _ (algebraMap K F).injective (by rw [e, p, map_zero]))

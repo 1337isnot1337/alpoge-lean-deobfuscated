@@ -12,17 +12,17 @@ open MvPolynomial IntermediateField BoundContext BoundContext.Generation2
 noncomputable section
 variable {k L : Type} [Field k] [Field L] [Algebra k L]
 
-structure DescentData4 (T : Set (k →+* k)) {M : ℕ} (δ n : ℕ) (F : Fin (M + 1) → hFLe3 M k) (Y : Set (Fin (M + 1) → k)) where
+structure DescentData4 (T : Set (k →+* k)) {M : ℕ} (δ n : ℕ) (F : Fin (M + 1) → FinSuccPolynomial M k) (Y : Set (Fin (M + 1) → k)) where
   (N r : ℕ)
-  I : Ideal (hFLe3 N k)
-  G : Fin (N + 1) → hFLe3 N k
+  I : Ideal (FinSuccPolynomial N k)
+  G : Fin (N + 1) → FinSuccPolynomial N k
   Γ : Ideal (MvPolynomial (Fin (M + 1) ⊕ Fin (N + 1)) k)
   prime : I.IsPrime
   hom : Hom I
   homogG : ∀ j, (G j).IsHomogeneous δ
   maps : ∀ P ∈ I, bind₁ G P ∈ I
   nd : ∀ z : Fin (N + 1) → k, I ≤ defectIdeal k z → map_mem2 G z = 0 → z = 0
-  dim : Algebra.trdeg k (hFLe3 N k ⧸ I) = n
+  dim : Algebra.trdeg k (FinSuccPolynomial N k ⧸ I) = n
   lin : ∀ P ∈ I, P.IsHomogeneous 1 → P = 0
   linearlyNormal_preserved : ∀ (L : Type) [Field L] [Algebra k L] (x : Fin (N + 1) → L), defectIdeal k x = I → ∀ a ∈ adjoin k (Set.range x),
     (∀ O : ValuationSubring L, Over k O → O.valuation a ≤ maxValuation2 O x) → a ∈ Submodule.span k (Set.range x)
@@ -32,10 +32,10 @@ structure DescentData4 (T : Set (k →+* k)) {M : ℕ} (δ n : ℕ) (F : Fin (M 
   dense : ∀ P ∉ I, ∃ p ∈ Y, ∃ z, Γ ≤ defectIdeal k (Sum.elim p z) ∧ I ≤ defectIdeal k z ∧ (∀ τ ∈ T, ∀ j, τ (z j) = z j) ∧ aeval z P ≠ 0
   twist : ∀ τ ∈ T, ∀ j l, MvPolynomial.map τ (G j) * G l - MvPolynomial.map τ (G l) * G j ∈ I
 
-theorem cast_val_of_dvd [IsAlgClosed k] [CharZero k] (T : Set (k →+* k)) {M δ n : ℕ} {F : Fin (M + 1) → hFLe3 M k} {Y : Set (Fin (M + 1) → k)}
+theorem cast_val_of_dvd [IsAlgClosed k] [CharZero k] (T : Set (k →+* k)) {M δ n : ℕ} {F : Fin (M + 1) → FinSuccPolynomial M k} {Y : Set (Fin (M + 1) → k)}
     {x : Fin (M + 1) → L} (hδ : δ ≠ 0) (h : Top k x) (hh : Hom (defectIdeal k x)) {l : Fin (M + 1)} (hl : x l ≠ 0)
     (hF : ∀ j, (F j).IsHomogeneous δ) (maps : ∀ P ∈ defectIdeal k x, bind₁ F P ∈ defectIdeal k x)
-    (nd : ∀ v : Fin (M + 1) → k, defectIdeal k x ≤ defectIdeal k v → map_mem2 F v = 0 → v = 0) (dim : Algebra.trdeg k (hFLe3 M k ⧸ defectIdeal k x) = n)
+    (nd : ∀ v : Fin (M + 1) → k, defectIdeal k x ≤ defectIdeal k v → map_mem2 F v = 0 → v = 0) (dim : Algebra.trdeg k (FinSuccPolynomial M k ⧸ defectIdeal k x) = n)
     (hY : ∀ p ∈ Y, defectIdeal k x ≤ defectIdeal k p) (hd : ∀ G ∉ defectIdeal k x, ∃ p ∈ Y, aeval p G ≠ 0)
     (hT : ∀ p ∈ Y, ∀ τ ∈ T, (∀ i, τ (p i) = p i) ∧ ∃ c : k, c ≠ 0 ∧ ∀ i, τ (c * map_mem2 F p i) = c * map_mem2 F p i) :
     Nonempty (DescentData4 T δ n F Y) := by
@@ -80,7 +80,7 @@ theorem cast_val_of_dvd [IsAlgClosed k] [CharZero k] (T : Set (k →+* k)) {M δ
   have hψ : ∀ τ ∈ T, ∃ ψ : L →+* L, (∀ P, ψ (aeval x P) = aeval x (MvPolynomial.map τ P)) ∧ ∀ j, ψ (w j) = w j := fun τ hτ => by
     have e : ∀ p ∈ Y, ∀ P, aeval p (MvPolynomial.map τ P) = 0 ↔ aeval p P = 0 := fun p hp P => by
       rw [← map_aeval_of_commutes2 τ τ (fun _ => rfl) (hT p hp τ hτ).1, map_eq_zero]
-    obtain ⟨ψ, hψ⟩ := h.lift ((aeval x : hFLe3 M k →ₐ[k] L).toRingHom.comp (MvPolynomial.map τ)) fun P =>
+    obtain ⟨ψ, hψ⟩ := h.lift ((aeval x : FinSuccPolynomial M k →ₐ[k] L).toRingHom.comp (MvPolynomial.map τ)) fun P =>
       ⟨fun a => by_contra fun b => by obtain ⟨p, hp, c⟩ := hd P b; exact c ((e p hp P).1 (hY p hp a)),
         fun a => by_contra fun b => by obtain ⟨p, hp, c⟩ := hd _ b; exact c ((e p hp P).2 (hY p hp a))⟩
     refine ⟨ψ, hψ, fun j => ?_⟩

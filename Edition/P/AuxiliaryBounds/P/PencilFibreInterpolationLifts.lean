@@ -34,7 +34,7 @@ variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {j : ℕ} {D : Wei
 
 namespace GrowthLiftData
 
-variable [W.IsDense] {O : GrowthLiftData D η l G} (h : Orthogonal2 p η l) (hG : Good D η l j G)
+variable [W.IsDense] {O : GrowthLiftData D η l G} (h : WindowBounds p η l) (hG : Good D η l j G)
 
 variable {ϱ secondWeight : ℝ≥0} {γ γ' : ℝ → ℝ≥0} {q q' : DigitFamily W (j + 1)}
 

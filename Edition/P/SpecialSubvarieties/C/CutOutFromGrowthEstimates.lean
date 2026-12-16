@@ -70,7 +70,7 @@ theorem main_of_inputs9 (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs)
   simp only [add_zero, zero_add, mul_one, mul_zero] at p
   have hPowJ : B.D.IsHolomorphicAtIdentity fun y => 𝒥 y ^ (q * a₁ * (δ + b)) :=
     sc.holomorphic.2.2.1.elim fun φ p => ⟨φ ^ _, p.1.pow _, fun y u => congrArg (· ^ _) (p.2 y u)⟩
-  choose! f f₁ f₂ using fun c (m : c ∈ S) => left_supplement_of_base a idealUnit h₀ e hProd5 lw (a₁ * (j * (δ + b))) (((p c m).mul T₃).hFiberDistSq.mul (equivariant_zero_of_holomorphic a x idealUnit h₀ e hPowJ))
+  choose! f f₁ f₂ using fun c (m : c ∈ S) => exists_form_of_character_equivariant a idealUnit h₀ e hProd5 lw (a₁ * (j * (δ + b))) (((p c m).mul T₃).hFiberDistSq.mul (equivariant_zero_of_holomorphic a x idealUnit h₀ e hPowJ))
     (fun β hβ δ' hδ => ⟨(fs.law.2 β hβ).1, (sc.law δ' hδ).1, fun μ μ' m' y => by
       obtain ⟨s₁, l₁, l₂⟩ := (fs.law.2 β hβ).2 _ (point2 e m').1
       obtain ⟨s₂, l₃, l₄⟩ := (sc.law δ' hδ).2 _ (point2 e m').2.1

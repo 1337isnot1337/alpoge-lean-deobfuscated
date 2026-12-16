@@ -73,7 +73,7 @@ def FiltrationYieldsApproach (D : SystemData3) (k E : ℕ) : Prop := 0 < D.a ∧
 def ForAllGenericPoints (Q : ∀ (N n _d : ℕ) (k R J : Type) [Field k] [Field R] [Algebra k R] [Fintype J] (_ : J → Poly2 N k)
     (_ : Fin N → R) (_ : Fin n → Derivation k R R), Prop) : Prop := ∀ (N n d : ℕ) (k R J : Type) [Field k] [CharZero k]
   [IsAlgClosed k] [Field R] [Algebra k R] [Fintype J] (G : J → Poly2 N k) (x : Fin N → R) (y : Fin n → R) D,
-    IsSmoothCanonical n d 0 0 G → IsGeneratingGenericPoint G x → UniformBounds2.hFLe3 y D → Q N n d k R J G x D
+    IsSmoothCanonical n d 0 0 G → IsGeneratingGenericPoint G x → UniformBounds2.TranscendenceBasisWithDualDerivations y D → Q N n d k R J G x D
 
 def IsCompatibleMinorFrame {N n : ℕ} {k R J : Type} [Field k] [Field R] [Algebra k R] (d : ℕ) (G : J → Poly2 N k) (x : Fin N → R)
     (D : Fin n → Derivation k R R) (ρ : (Fin (N - (n + 1)) → J) → R) : Prop :=

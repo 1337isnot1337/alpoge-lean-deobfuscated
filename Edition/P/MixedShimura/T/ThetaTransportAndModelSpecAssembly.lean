@@ -23,7 +23,7 @@ theorem transport_coords_to_theta (D : AsympMonotone g r M 𝔲) {σ : ℂ ≃+*
   exact proportional_homogeneous_monomials hN h.2.2
 theorem exists_proportional_of_vanishing2 (cl : uniformThetaSelfBound) {c : ℝ} {𝒯 : Finset (Finset (LayeredIndex g M))} (hg : Good g M c 𝒯) {𝔥 : Lie (g + r)} {T : CoordinateFamily (g + r)}
     (a : IsAdmissibleExtension 𝔥 T) {x : PreservesUpper g r M → ℂ} (o : IsAdapted 𝒯 x) (h : ∀ n P, P.IsHomogeneous n → Over F.AlgNumbers P →
-      (∀ y ∈ scheme_bound_of_auxiliary_inputs 𝔥 T, eval (co M y) P = 0) → eval x P = 0) : ∃ y ∈ scheme_bound_of_auxiliary_inputs 𝔥 T, Orthogonal2 (co M y) x := by
+      (∀ y ∈ scheme_bound_of_auxiliary_inputs 𝔥 T, eval (co M y) P = 0) → eval x P = 0) : ∃ y ∈ scheme_bound_of_auxiliary_inputs 𝔥 T, NonzeroScalarProportional (co M y) x := by
   obtain ⟨-, -, d, im⟩ := cl g r M c 𝒯 hg 𝔥 T a
   refine im x o fun n P hP z => ?_
   have := d n P hP z
@@ -118,7 +118,7 @@ theorem bounded_model_pairs_of_inputs (b1 : hBOne) (good : unipotentGrowth) (blo
   obtain ⟨π₁, π₂, hπ, hPiSpec⟩ := (b1 g r).2 g r M
   let 𝒜 : Set (MvPolynomial (PreservesUpper g r M × PreservesUpper g r M) ℂ) := {P | (Over F.AlgNumbers P ∧ ∃ n, P.IsHomogeneous n) ∧
     ∀ x y, IsAdmissibleExtension 𝔮 x → IsAdmissibleExtension hAmbient y → y ∈ scheme_bound_of_auxiliary_inputs 𝔟 x → eval (fun k => co M x k.1 * co M y k.2) P = 0}
-  have pp : ∀ P ∈ 𝒜, ∀ {x x' y y' : PreservesUpper g r M → ℂ}, Orthogonal2 x x' → Orthogonal2 y y' → eval (fun k => x k.1 * y k.2) P = 0 →
+  have pp : ∀ P ∈ 𝒜, ∀ {x x' y y' : PreservesUpper g r M → ℂ}, NonzeroScalarProportional x x' → NonzeroScalarProportional y y' → eval (fun k => x k.1 * y k.2) P = 0 →
       eval (fun k => x' k.1 * y' k.2) P = 0 := by
     rintro P ⟨⟨-, n, hP⟩, -⟩ x _ y _ ⟨s, -, rfl⟩ ⟨t, -, rfl⟩ e
     rw [← mul_eq_zero_of_right ((s * t) ^ n) e, ← toFiltration_smul2 hP]

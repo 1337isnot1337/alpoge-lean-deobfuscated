@@ -1,7 +1,7 @@
 /- Reading edition
-Transfers the conclusion for sums of N-th powers with N ≥ 7 from complex function fields
-of genus at most one to arbitrary characteristic zero fields via subfield descent and
-double cover evaluation.
+Assumes a classification of low-genus models, the quadratic genus formula and a lift
+to the double cover. For function fields of genus at most one, transfers the octic
+conclusion for N ≥ 7 from ℂ to algebraically closed base fields of characteristic zero.
 -/
 
 import P.Arithmetic.E.ExceptionalQuadrupleFiniteness

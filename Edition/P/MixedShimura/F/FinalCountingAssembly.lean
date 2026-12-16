@@ -146,7 +146,7 @@ theorem main_counting_assembly (G : GeometricAndArithmeticHypotheses) (l : auxil
     rw [← mul_assoc, ← Nat.cast_mul]
     exact mul_le_mul_of_nonneg_right (Nat.cast_le.2 nu) (Real.rpow_nonneg (Nat.cast_nonneg _) _)
   clear nu eB hGammaBound
-  obtain ⟨x, S', t1, t2, hSubsetSpec⟩ := exists_subset_card_gt_of_cover (β := (Γ.filter FixesLowVectors × (UpperIndex r → LayeredIndex g M)) × Fin B × Fin B) (fun _ => (K : ℝ)) (fun x p => ∃ q ∈ siegelBlockMatrices g r, Orthogonal2 (D.θ p) (D.θ q) ∧ act2 x.1.1.1.1 q ∈ (Z x.1.1 x.1.2).CoordPolynomial ∧
+  obtain ⟨x, S', t1, t2, hSubsetSpec⟩ := exists_subset_card_gt_of_cover (β := (Γ.filter FixesLowVectors × (UpperIndex r → LayeredIndex g M)) × Fin B × Fin B) (fun _ => (K : ℝ)) (fun x p => ∃ q ∈ siegelBlockMatrices g r, NonzeroScalarProportional (D.θ p) (D.θ q) ∧ act2 x.1.1.1.1 q ∈ (Z x.1.1 x.1.2).CoordPolynomial ∧
       (JordanSl2Decomposition (act2 x.1.1.1.1 q) ∧ IsReducedMixedPoint (1 / E 1 R) (act2 x.1.1.1.1 q)) ∧ act2 x.1.1.1.1 q ∈ act2 x.1.1.1.1 '' V ∩ (Z x.1.1 x.1.2).Z ∧
       D.complexDimension2 (D.toFamily2 (act2 x.1.1.1.1 q)) = n ∧ ∃ 𝔥, IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal (act2 γ₁.1 s) (act2 x.1.1.1.1 q)) ∧ SizeAtMost2 𝔥 ((1 + R) * N) ∧
         exists_lift_embedding (degreeBlock 𝔥) (reindexedBlockDiagonal (act2 γ₁.1 s) (act2 x.1.1.1.1 q)) = x.2.1 ∧ prod_mul_pow_eq_prod_updates (degreeBlock 𝔥) (reindexedBlockDiagonal (act2 γ₁.1 s) (act2 x.1.1.1.1 q)) = x.2.2 ∧

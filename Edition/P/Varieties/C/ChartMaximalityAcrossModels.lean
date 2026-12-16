@@ -27,7 +27,7 @@ theorem mem_of_mem_local (hRepr9 : LocalRingExists) (o : Over K O) (h : a ∈ Lo
   exact (d a h).1
 
 theorem homogeneousCoefficients_of_basis {z : Fin n → R} {D : Fin n → Derivation K R R} (fg : (⊤ : IntermediateField K R).FG)
-    (tb : IsTranscendenceBasis K z) (du : (Matrix.of fun i j => D i (z j)) = 1) : UniformBounds2.hFLe3 z D :=
+    (tb : IsTranscendenceBasis K z) (du : (Matrix.of fun i j => D i (z j)) = 1) : UniformBounds2.TranscendenceBasisWithDualDerivations z D :=
   ⟨fg, tb, fun a b => (congrFun (congrFun du a) b).trans Matrix.one_apply⟩
 
 end ChartMaximality

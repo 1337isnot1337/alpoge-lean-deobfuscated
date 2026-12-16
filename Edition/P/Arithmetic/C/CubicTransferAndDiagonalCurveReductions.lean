@@ -68,7 +68,7 @@ def GaussianGermValuationExistence : Prop := Over fun p _ F _ _ D => ∀ l z c (
 def GaussApproximationComparison : Prop := Over fun p _ F _ _ D => ∀ z η Φ (w : Valuation F Γ) δ δ', IsIntegralAnnulusPresentation z (0 : PadicAlgCl p) η Φ →
   HasCoprimeRationalUnitFactorization z (0 : PadicAlgCl p) η → D z ≠ 0 → (∀ g, secondaryOrder (w g) = 0) → (∀ t : PadicAlgCl p, size2 (w (algebraMap _ F t)) = Real.log ‖t‖) →
   (∀ P : (PadicAlgCl p)[X], w (aeval z P) = P.support.sup fun n => w (algebraMap _ F (P.coeff n))) →
-  (∀ g ∈ compare_of_coordinate_dependence z (0 : PadicAlgCl p) η, w g ≤ 1) → IsApproximateDerivation2 p w δ → IsApproximateDerivation2 p w δ' →
+  (∀ g ∈ localIntegralFractions z (0 : PadicAlgCl p) η, w g ≤ 1) → IsApproximateDerivation2 p w δ → IsApproximateDerivation2 p w δ' →
   (∀ t : PadicAlgCl p, δ (algebraMap _ F t) = δ' (algebraMap _ F t)) →
   ∃ φ : F, ∀ g, w (δ' g - δ g - φ * D g) ≤ w p * w g
 def DerivationFlowFromSmoothCubic : Prop := Over fun _ _ _ _ _ D => ∀ α x y, NormalizedWeierstrassModel D α x y → α ^ 3 ≠ 27 → RegularDerivationWithConstantKernel D

@@ -49,7 +49,7 @@ theorem theta_tangent_eq_zero_of_proportional {D Φ Ξ} (h : WeaklySpecialChart 
 include G l b in
 theorem hCompact2 (n : TorsionMatrixCompatibility 𝔩 T) (periodLinearMap : ∀ {K}, K ⊆ siegelBlockMatrices g r → IsCompact K → {Z | (∃ γ, FixesLowVectors γ ∧ Z = act2 γ.1 '' scheme_bound_of_auxiliary_inputs 𝔩 T) ∧ (Z ∩ K).Nonempty}.Finite)
     {x c} (m : x ∈ siegelBlockMatrices g r) (h0 : co M x c ≠ 0) : ∃ K ⊆ siegelBlockMatrices g r ∩ relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (scheme_bound_of_auxiliary_inputs 𝔩 T), IsCompact K ∧
-    ∀ᶠ u in 𝓝 (embed2 (co M) c x), ∀ z ∈ scheme_bound_of_auxiliary_inputs 𝔩 T, co M z c ≠ 0 → embed2 (co M) c z = u → ∃ p ∈ K, Orthogonal2 (co M p) (co M z) := by
+    ∀ᶠ u in 𝓝 (embed2 (co M) c x), ∀ z ∈ scheme_bound_of_auxiliary_inputs 𝔩 T, co M z c ≠ 0 → embed2 (co M) c z = u → ∃ p ∈ K, NonzeroScalarProportional (co M p) (co M z) := by
   obtain ⟨⟨U, hU, xU⟩, hOffWitnesses⟩ := b.off x m
   choose cc hc using hOffWitnesses
   have o : ∀ i, co M x i ≠ 0 → ∀ᶠ u in 𝓝 (embed2 (co M) c x), u i ≠ 0 := fun i h =>

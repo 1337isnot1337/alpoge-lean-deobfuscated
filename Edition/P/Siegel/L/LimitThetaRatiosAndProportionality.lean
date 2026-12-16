@@ -50,7 +50,7 @@ theorem limit_theta_nonzero_and_ratio (canonical_height_bound_proof : jacobianId
   obtain ⟨i, hi⟩ : T.Nonempty := Finset.card_pos.1 (by rw [hBase46.card T hT]; positivity)
   exact Finset.prod_ne_zero_iff.1 e i hi (by rw [h1, h0, zero_mul])
 theorem exists_level_element_of_proportional (routing_lower_bound : GramDeterminantBounds) {𝒯 : Finset (Finset (LayeredIndex g M))} {c' : ℝ} (hBase46 : Base g M c' 𝒯) {τ τ' : CoordinateFamily g}
-    (h : τ ∈ siegelProof g) (h' : τ' ∈ siegelProof g) (e : Orthogonal2 (bound_of_combined_polynomial_families M τ) (bound_of_combined_polynomial_families M τ')) :
+    (h : τ ∈ siegelProof g) (h' : τ' ∈ siegelProof g) (e : NonzeroScalarProportional (bound_of_combined_polynomial_families M τ) (bound_of_combined_polynomial_families M τ')) :
     ∃ κ ∈ diagonal_equalizer_stable g M, CongruentMod (2 * M) κ.1 1 ∧ τ' = act2 κ.1 τ := by
   obtain ⟨γ, hγ, e⟩ := hBase46.sep _ h _ h' e
   rcases hBase46.hLiftCongr γ hγ with c | c

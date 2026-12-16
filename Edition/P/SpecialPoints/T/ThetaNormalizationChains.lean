@@ -85,7 +85,7 @@ variable (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance)
 include cn
 theorem weighted_norm_le (m : y ∈ D.X) : ‖C.θ 3 y‖ ^ 2 * blockMinGram D y ^ k ≤ ‖C.θ 3 y‖ ^ 2 :=
   let ⟨_, _, g, _⟩ := (cn D).2.2.2.2; mul_le_of_le_one_right (sq_nonneg _) (pow_le_one₀ (g y m).1.le (g y m).2.1)
-theorem weighted_norm_invariant (f : ∀ i, D.hFLe3 3 k (C.θ 3 · i)) {γ : IntGL D.n} (p : γ ∈ D.level2 3) (m : y ∈ D.X) :
+theorem weighted_norm_invariant (f : ∀ i, D.IsAutomorphicForm 3 k (C.θ 3 · i)) {γ : IntGL D.n} (p : γ ∈ D.level2 3) (m : y ∈ D.X) :
     ‖C.θ 3 (act2 γ y)‖ ^ 2 * blockMinGram D (act2 γ y) ^ k = ‖C.θ 3 y‖ ^ 2 * blockMinGram D y ^ k := by
   rw [show C.θ 3 (act2 γ y) = D.idx5 (EntrywiseAnalyticAt.domainActionMatrix D γ) y ^ k • C.θ 3 y from funext fun i => (f i).2 γ p y m, ← (EntrywiseAnalyticAt.P.finite_coord_valuations_below_one cn (Lower.isAut_unipotent_real p) m).2.2,
     norm_smul, norm_pow]

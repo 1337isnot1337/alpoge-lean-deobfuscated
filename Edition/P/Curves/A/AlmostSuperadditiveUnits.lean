@@ -58,7 +58,7 @@ theorem almost_superadditive_step : AlmostSuperadditiveStep := by
     mul_mem (mul_mem hsSpec (sub_mem hGermDeltaA (mul_mem hf hGermDeltaS))) hUnitAt.2.1, ?_⟩
   have hl := (KaehlerDifferential.D (Base Φ.π) Φ.K).leibniz s f
   rw [hDA, hDS] at hl
-  unfold NodalFamily2.WittWeightAtLeast
+  unfold NodalFamily2.HasDifferentialCoefficient
   rw [mul_assoc _ (e / Φ.c y), div_mul_cancel₀ _ hCNe]
   calc KaehlerDifferential.D (Base Φ.π) Φ.K f
       = s⁻¹ • (s • KaehlerDifferential.D (Base Φ.π) Φ.K f) :=

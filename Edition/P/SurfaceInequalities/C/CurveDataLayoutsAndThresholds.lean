@@ -125,7 +125,7 @@ def determinantNorm : ℝ := Real.log (weightedMaxMinor v z.V (wt v z.b z.xiPrim
 
 def baseVolume : ℝ := Real.log (weightedMaxMinor v z.V₁ (wt v z.b z.ξ₁ 1))
 
-def auxiliary_structure_of_components : ℝ := S.m * (S.m - 1) / 2 * z.cappedLocalBound v + z.determinantNorm v - z.baseVolume v
+def localDetVolumeTerm : ℝ := S.m * (S.m - 1) / 2 * z.cappedLocalBound v + z.determinantNorm v - z.baseVolume v
 
 end AuxiliaryCoordinates2
 

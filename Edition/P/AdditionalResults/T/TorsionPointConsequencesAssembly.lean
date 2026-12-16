@@ -27,7 +27,7 @@ theorem CanonicalHeights2.P.consequence_of_torsion_point_inputs (level_four_thet
   rw [← q.finrank_eq] at g
   have d0 : 0 < finrank ℚ k := finrank_pos
   have hC : TorsionPoints2.scale2 99 R (finrank ℚ k) ≤ (2 * finrank ℚ k) ^ ack 7 (n + 1) :=
-    (hb _ d0).trans (discriminant_estimates_le_bound 5 n _ (Nat.le_add_right 3 2) d0)
+    (hb _ d0).trans (ack_mul_pow_ack_le_pow_ack_succ 5 n _ (Nat.le_add_right 3 2) d0)
   generalize TorsionPoints2.scale2 99 R (finrank ℚ k) = X at g hC
   generalize (2 * finrank ℚ k) ^ ack 7 (n + 1) = C at hC ⊢
   refine (AddSubgroup.closure_le (AddSubgroup.comap integralMatrixActionHom (AddSubgroup.closure

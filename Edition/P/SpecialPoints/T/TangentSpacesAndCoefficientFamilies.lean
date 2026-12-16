@@ -15,7 +15,7 @@ set_option synthInstance.maxHeartbeats 400000
 noncomputable section
 namespace PureShimuraBounds2.Closure3.right2
 open MvPolynomial PureShimuraBounds2.K PureShimuraBounds2.K.P Metric PureShimuraBounds2.hBetaLe5
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 variable {κ μ : Type} [Fintype κ] [Fintype μ] [DecidableEq κ] {k d R : ℕ} {Y : Set (κ → ℂ)} {Y' : Set (μ → ℂ)}
 
 def polynomialOfCoeffFamily (c : μ × polynomialGrowthLiftSubring κ k → ℂ) (m : μ) : MvPolynomial κ ℂ := normalize_permutation_endpoints fun w => c (m, w)
@@ -84,7 +84,7 @@ theorem ratio_scalar_descends (x : κ → ℂ) (m : μ) : ∃ P : MvPolynomial (
 theorem small (arithmetic_action_preserves_curve : nonconstantRatioHasCurve) (growthBound_scale : boundedPointVanishingCriterion) (b : ContainsSpecialLinear2 R) (n : Fintype.card κ ≤ R) (n' : Fintype.card μ ≤ R) (l : k ≤ R) (y : coeffBound2 R (· ∈ Y))
     (y' : coeffBound2 R (· ∈ Y')) (z : 0 ∉ Y') {a₀} (g₀ : Good Y Y' k a₀) (hFlatRep : ∀ c : ℂ → μ × polynomialGrowthLiftSubring κ k → ℂ, DifferentiableOn ℂ c (ball 0 1) →
       (∀ t ∈ ball (0 : ℂ) 1, Good Y Y' k (polynomialOfCoeffFamily (c t))) → ∀ x ∈ Y, ∃ e : ℂ, HasDerivAt (fun t => evalFamily4 (polynomialOfCoeffFamily (c t)) x) (e • evalFamily4 (polynomialOfCoeffFamily (c 0)) x) 0) :
-    ∃ a : μ → MvPolynomial κ ℂ, (∀ m, (a m).IsHomogeneous k ∧ productCoeff (A 90 R) (a m)) ∧ ∀ x ∈ Y, Orthogonal2 (evalFamily4 a₀ x) (evalFamily4 a x) := by
+    ∃ a : μ → MvPolynomial κ ℂ, (∀ m, (a m).IsHomogeneous k ∧ productCoeff (A 90 R) (a m)) ∧ ∀ x ∈ Y, NonzeroScalarProportional (evalFamily4 a₀ x) (evalFamily4 a x) := by
   have G := growth_coeff_set_complexity b n n' l y y'
   obtain ⟨c₀, rfl⟩ : ∃ c₀ : μ × polynomialGrowthLiftSubring κ k → ℂ, a₀ = polynomialOfCoeffFamily c₀ :=
     ⟨fun p => (a₀ p.1).coeff (normExponent p.2), funext fun m => (polynomial_of_coeffs_eq_self2 (g₀.hom m).totalDegree_le).symm⟩

@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2
 open Matrix Complex MvPolynomial
-open Siegel2 (Orthogonal2 EventuallyOnPositiveMultiples HasTranscendenceDegreeAtMost partitionEntropy ex)
+open Siegel2 (NonzeroScalarProportional EventuallyOnPositiveMultiples HasTranscendenceDegreeAtMost partitionEntropy ex)
 namespace PrimeFiltrationFamily
 open Siegel2.F
 
@@ -53,7 +53,7 @@ theorem curve_valuation_ratio_cases (fill : Siegel2.AlgebraicLocusFromLocalChart
   intro D M κ _ θ 𝒯 m0 hSetup b U y o
   have hForallGamma : ∀ γ ∈ D.level2 M, IsAut2 D.L D.y₀ γ := fun γ h => (((lv D M).1 γ).1 h).1
   have sub : relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs U y) ⊆ D.X := by rintro _ ⟨γ, h, x, hx, rfl⟩; exact arithmetic_action_mem_domain (hForallGamma γ h) hx.1
-  have pa : ∀ γ ∈ D.level2 M, ∀ x ∈ D.X, Orthogonal2 (θ x) (θ (act2 γ x)) := fun γ h x hx =>
+  have pa : ∀ γ ∈ D.level2 M, ∀ x ∈ D.X, NonzeroScalarProportional (θ x) (θ (act2 γ x)) := fun γ h x hx =>
     (b.sep x hx _ (arithmetic_action_mem_domain (hForallGamma γ h) hx)).2 ⟨γ, h, rfl⟩
   have st : ∀ γ ∈ D.level2 M, ∀ x ∈ relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs U y), act2 γ x ∈ relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs U y) := by
     rintro γ h _ ⟨δ, h', x, hx, rfl⟩

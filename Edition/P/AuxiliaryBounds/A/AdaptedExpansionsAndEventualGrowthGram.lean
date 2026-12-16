@@ -147,7 +147,7 @@ omit [W.IsDense] in
 theorem finsetBoxSum_congr {s : Finset ℕ} {x y : ℕ → W.M.F} (e : ∀ l ∈ s, x l = y l) :
     coneSum s x = coneSum s y := MixedLift.finsetBoxSum_congr e
 
-theorem exists_disjoint_support_functional_element {D : WeightedSupportData W} {η l : ℝ} (h : Orthogonal2 p η l) {G : DigitFamily W j} (hG : Good D η l j G)
+theorem exists_disjoint_support_functional_element {D : WeightedSupportData W} {η l : ℝ} (h : WindowBounds p η l) {G : DigitFamily W j} (hG : Good D η l j G)
     {φ : CoordDual p} (hφ : IsAdmissibleForm p φ) {n : ℕ} (hn : vanishesBelow p n φ) :
     ∃ I, Disjoint (initialCoordSet (p ^ (j + 1)) evenEmbedding n) I ∧ SupportedOn I (hyperplaneLift D η l G φ) := by
   obtain ⟨g, i, t, hi, ht, -⟩ := MixedLift.exists_sparse_adapted_basis_ker (j := j) hφ
@@ -156,7 +156,7 @@ theorem exists_disjoint_support_functional_element {D : WeightedSupportData W} {
   obtain ⟨a, ha, rfl⟩ := Finset.mem_image.1 hx
   exact (ht a).1 (even_digit_index_mem_image_iff.1 hx') (hn a (Finset.mem_range.1 ha))
 
-variable {D : WeightedSupportData W} {η l : ℝ} (h : Orthogonal2 p η l) {G : DigitFamily W j} (hG : Good D η l j G)
+variable {D : WeightedSupportData W} {η l : ℝ} (h : WindowBounds p η l) {G : DigitFamily W j} (hG : Good D η l j G)
 
 include h hG
 

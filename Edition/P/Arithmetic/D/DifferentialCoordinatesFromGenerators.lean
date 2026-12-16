@@ -76,10 +76,10 @@ theorem local_derivations_of_differential_span : LocalDerivationsOfDifferentialS
       rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul]
       field_simp
       ring
-    have hw : w ∈ compare_of_coordinate_dependence p := ⟨s, hs, hsEq⟩
+    have hw : w ∈ localRingSubalgebra p := ⟨s, hs, hsEq⟩
     rw [key]
-    exact mem_localization_iff_mem_local_ring.1 ((compare_of_coordinate_dependence p).mul_mem (inv_mem_local_ring_of_not_mem_prime hs) ((compare_of_coordinate_dependence p).sub_mem
+    exact mem_localization_iff_mem_local_ring.1 ((localRingSubalgebra p).mul_mem (inv_mem_local_ring_of_not_mem_prime hs) ((localRingSubalgebra p).sub_mem
       (local_ring_antitone hpq (hDMem _ hsEq i))
-      ((compare_of_coordinate_dependence p).mul_mem hw (local_ring_antitone hpq (hDMem _ s.2 i)))))
+      ((localRingSubalgebra p).mul_mem hw (local_ring_antitone hpq (hDMem _ s.2 i)))))
 
 end ArithmeticCore.PluriformRegularity

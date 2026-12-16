@@ -116,7 +116,7 @@ theorem regular_torsion_tangent_bounds (hK : RelationGradientKernel) (hI : Tange
     ⟨(hl.hEvalZero7 (genericPoly_isHomogeneous b (ρ b))).1 (hρ b hb _), hs b hb⟩
   refine ⟨nondegenerate_of_simple_roots h, hh, fun v hv => sub_le_iff_le_add.2 (hH L z l _ ?_)⟩
   obtain ⟨κ, hκ, e⟩ := hl
-  have := minors_eq_det_smul_tangentMinors z.i hκ h hv (eventual_base_mem N z.Ω (torsion_of_smooth_case M l)) fun b hb j => by
+  have := minors_eq_det_smul_tangentMinors z.i hκ h hv (jetMatrix N z.Ω (torsion_of_smooth_case M l)) fun b hb j => by
     rw [← e, ← map_genericPoly]
     exact hK g N d z.Ω _ z.siegelProof ((genericPoly_isHomogeneous b (ρ b)).map z.i) (hρ b hb) _ j
   exact ⟨_, fun o => hI z.Ω z.siegelProof (torsion_of_smooth_case M l) (this.trans (by rw [o, zero_smul])), this⟩

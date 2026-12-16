@@ -25,8 +25,8 @@ theorem chartOperator_smul {K σ : Type} [Field K] [Fintype σ] {W : ValuationSu
   exact e
 
 theorem family_congr {W : ValuationFamily Qbar} (red : IntegralChangeOfBasis W) {E K σ ι : Type} [Field E] [Field K] [Algebra Qbar E] [Algebra Qbar K] [boundedStrip Qbar E] [boundedStrip Qbar K] [Algebra E K]
-    [IsScalarTower Qbar E K] [Fintype σ] [DecidableEq σ] [Finite ι] {z : σ → E} {D₀ : σ → Derivation Qbar E E} {D : σ → Derivation Qbar K K} (f₀ : hFLe3 z D₀)
-    (f : hFLe3 (algebraMap E K ∘ z) D) {μ : ι → K} (top : span E (range μ) = ⊤) {ω : K} (hOmegaNe3 : ω ≠ 0) {s : ℕ} (s0 : 0 < s) {G H M : Submodule Qbar K} (hMFG : M.FG)
+    [IsScalarTower Qbar E K] [Fintype σ] [DecidableEq σ] [Finite ι] {z : σ → E} {D₀ : σ → Derivation Qbar E E} {D : σ → Derivation Qbar K K} (f₀ : TranscendenceBasisWithDualDerivations z D₀)
+    (f : TranscendenceBasisWithDualDerivations (algebraMap E K ∘ z) D) {μ : ι → K} (top : span E (range μ) = ⊤) {ω : K} (hOmegaNe3 : ω ≠ 0) {s : ℕ} (s0 : 0 < s) {G H M : Submodule Qbar K} (hMFG : M.FG)
     (hFiltration10 : DerivationHeights.ModPReduction.Good W (algebraMap E K ∘ z) s G {1} (fun _ => H) M) (hH : ω ∈ H)
     (hG : ∀ α : σ → ℕ, (∀ i, α i ≤ s) → ∀ o : Option ι, ω ^ s * (∏ i, algebraMap E K (z i) ^ α i) * o.elim 1 μ ∈ G) : span E (M : Set K) = ⊤ := by
   have : boundedStrip Qbar Qbar := hFlatRep (fg_top_iff.2 inferInstance)

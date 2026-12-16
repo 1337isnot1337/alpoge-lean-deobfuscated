@@ -23,7 +23,7 @@ inductive GeneralPosition2 (T : ∀ l : Λ, IntervalDimensionModel D n η l) (E 
 def cone2 (T : ∀ l : Λ, IntervalDimensionModel D n η l) (E : SampleDomain → ZMod (p ^ n)) : Set W.M.F :=
   {x | ∃ y, Span (GeneralPosition2 T E) x y}
 structure SeparatedWindows (p : ℕ) (η : ℝ) (Λ : Finset ℝ) : Prop where
-  par : ∀ l ∈ Λ, Orthogonal2 p η l
+  par : ∀ l ∈ Λ, WindowBounds p η l
   hDisjoint7 : ∀ l ∈ Λ, ∀ l' ∈ Λ, l < l' → upperWindow η l ≤ lo η l'
 
 variable (T : ∀ l : Λ, IntervalDimensionModel D n η l) (E : SampleDomain → ZMod (p ^ n))

@@ -16,7 +16,7 @@ open scoped Classical
 
 namespace SegmentOutputBound2
 
-def hasCurveModel (π : Orthogonal2) (y : CoordIndex π → ℂ) : Prop :=
+def hasCurveModel (π : DualCoordinateParameters) (y : CoordIndex π → ℂ) : Prop :=
   ∃ C : PlaneCurveField, C.HasBoundedRelation3 (2 * π.n) ∧ ImportedModel (fun t => y (.inl (.inl t))) C.z ∧ HoldsAbove π y C
 
 theorem exists_level_four_rigidity_for_rows (interpTreeBounds : HasDefinableGraph.BoxEstimates) {g s M : ℕ} (z : FrameEvaluationMatrices Qbar g s M) : (∃ Z V, HasNormalizedPlaceSum Z (fun v => z.hSecondRow v) V) ∧
@@ -32,17 +32,17 @@ theorem le (hDirections : AuxiliaryHypotheses) (gadget : EffectiveFormInputs) (w
     (h : ∀ (L : Subfield ℂ) (t : ℂ), FunctionFieldBase L t → ∀ (g s M N : ℕ) (C : PlaneCurveField) (D : FrameEvaluationData ℂ C.K g s M), D.IsWellFormed N →
       IsAdmissiblePlaceFunction (fun β : NormalizedPlace L t => D.evaluationMatrices.parameterExtension (valuationToAbsoluteValue β.1)) → 0 ≤ n₁ g * mean2 (fun β : NormalizedPlace L t => D.evaluationMatrices.hSecondRow (valuationToAbsoluteValue β.1)) +
         n₂ g * mean2 (fun β : NormalizedPlace L t => D.evaluationMatrices.logGap (valuationToAbsoluteValue β.1)) + n₃ g * mean2 fun β : NormalizedPlace L t => D.evaluationMatrices.parameterExtension (valuationToAbsoluteValue β.1)) :
-    ∃ C : Orthogonal2 → ℝ, ShiftChainCondition C ∧ ∀ π, 0 < π.ε → ∀ (σ : Qbar →+* ℂ) (y : CoordIndex π → Qbar), hasCurveModel π (σ ∘ y) →
+    ∃ C : DualCoordinateParameters → ℝ, ShiftChainCondition C ∧ ∀ π, 0 < π.ε → ∀ (σ : Qbar →+* ℂ) (y : CoordIndex π → Qbar), hasCurveModel π (σ ∘ y) →
       ∀ Z₁ Z₂ Z₃ V₁ V₂ V₃, HasNormalizedPlaceSum Z₁ (fun v => ((coordinateSelectors π).map y).hSecondRow v) V₁ →
         HasNormalizedPlaceSum Z₂ (fun v => ((coordinateSelectors π).map y).logGap v) V₂ → HasNormalizedPlaceSum Z₃ (fun v => ((coordinateSelectors π).map y).parameterExtension v) V₃ →
           -(π.ε * ht (y ∘ .inl) + C π) ≤ n₁ π.g * V₁ + n₂ π.g * V₂ + n₃ π.g * V₃ := by
   obtain ⟨k, -, valBounds, hp, interpTreeBounds, -⟩ := hDirections
-  obtain ⟨tg, ofFunction, -, paramSBounded, paramMBounded, hWitness2⟩ := components2 (P := Orthogonal2) .id'
+  obtain ⟨tg, ofFunction, -, paramSBounded, paramMBounded, hWitness2⟩ := components2 (P := DualCoordinateParameters) .id'
   obtain ⟨d, hDimWitness⟩ := uniform_box_bound_of_plane_model_fibers gadget wl (V := CoordIndex) ofFunction (fun _ => .inl) (fun _ => .inl) HoldsAbove (tower_submodules_holds_above gadget wl) (uniform_box_bound_holds_above pointBounds5 hRigid2)
-  obtain ⟨u₁, hMidFactor, u₃⟩ := tt Orthogonal2 CoordIndex _ _ _ coordinateSelectors tg paramSBounded paramMBounded
+  obtain ⟨u₁, hMidFactor, u₃⟩ := tt DualCoordinateParameters CoordIndex _ _ _ coordinateSelectors tg paramSBounded paramMBounded
   have hDefinable10 {f} (hf : IsLogRatioDefinable CoordIndex f) {n : ℕ → ℤ} (t : ShiftChainCondition fun g => (n g : ℝ)) : IsLogRatioDefinable CoordIndex fun π τ => n π.g * f π τ :=
     gadget.trop.smul (fun _ => 1) hf (t.comp tg) (.const 1) fun π => ⟨one_ne_zero, n π.g, by simp⟩
-  obtain ⟨C, hTransferC, hC⟩ := gadget.transfer Orthogonal2 CoordIndex _ _ _ ((few_optimal_box ofFunction).sum2 (.fin paramSBounded)) d hDimWitness _ Orthogonal2.ε
+  obtain ⟨C, hTransferC, hC⟩ := gadget.transfer DualCoordinateParameters CoordIndex _ _ _ ((few_optimal_box ofFunction).sum2 (.fin paramSBounded)) d hDimWitness _ DualCoordinateParameters.ε
     (gadget.trop.add (gadget.trop.add (hDefinable10 u₁ t₁) (hDefinable10 hMidFactor t₂)) (hDefinable10 u₃ t₃)) hWitness2
   refine ⟨C, hTransferC, fun π hε σ y hy Z₁ Z₂ Z₃ V₁ V₂ V₃ a₁ a₂ a₃ => ?_⟩
   obtain ⟨E, _, _, _, T, hE, hDataZ⟩ := exists_ext_supporting_finset hp (Finset.univ.image y ∪ (Z₁ ∪ Z₂ ∪ Z₃))
@@ -94,7 +94,7 @@ theorem exists_uniform_epsilon_height_bound (hDirections : AuxiliaryHypotheses) 
   obtain ⟨σ₂, A₂, f₂, d₂⟩ := exists_dual hf.branch two_pos (hCardApply.mono (by omega)) hQ nm (hw 2 le_rfl).choose_spec
   obtain ⟨σ₃, A₃, f₃, d₃⟩ := exists_dual hf.branch (by omega) (hCardApply.mono (by omega)) hQ nm (hw 7 (by omega)).choose_spec
   obtain ⟨σ₄, A₄, f₄, hBranchFour⟩ := exists_dual hf.branch (by omega) (hCardApply.mono (by omega)) hQ nm (hw 17 (by omega)).choose_spec
-  let π : Orthogonal2 := ⟨g, n, N, s, M, ε, σ₁, σ₂, σ₃, σ₄⟩
+  let π : DualCoordinateParameters := ⟨g, n, N, s, M, ε, σ₁, σ₂, σ₃, σ₄⟩
   let y : CoordIndex π → Qbar :=
     Sum.elim c.a (Sum.elim (fun j => (Q j).val c.X.x) (Sum.elim (Sum.elim A₁ A₂) (Sum.elim A₃ A₄)))
   obtain ⟨σ, C', j, X', hLiftData, hz, hx, hl, hσ, hm, -⟩ := li c.K c.C.z c.X c.C.coeff_bounds2.1

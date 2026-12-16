@@ -124,7 +124,7 @@ private theorem ConvergesToForm.row_le_of_vanishing_auxiliary (hs : 0 < s) {r : 
 
 omit [𝒰.NeBot] in
 private theorem eventually_exists_row_auxiliary {τ t₀ : R} (h₀ : ∀ᶠ σ in 𝒰, (Compatibility.basis2 _).Reaches (t t₀ σ))
-    (hg : ∀ᶠ σ in 𝒰, (t τ σ).auxiliary_structure_of_components F ≤ 0) : ∀ᶠ σ in 𝒰, ∃ Y : WeightedTensor, Y.T ≠ 0 ∧ Y.eval3 F ≤ 0 ∧
+    (hg : ∀ᶠ σ in 𝒰, (t τ σ).basisPairingEval F ≤ 0) : ∀ᶠ σ in 𝒰, ∃ Y : WeightedTensor, Y.T ≠ 0 ∧ Y.eval3 F ≤ 0 ∧
       (∀ v, ‖Y.y v‖ ≤ (t τ σ).radius2) ∧ (t τ σ).Reaches (TensorExtension.extendByTensor (t t₀ σ) Y) := by
   filter_upwards [h₀, hg] with σ h₁ h₂
   obtain ⟨Y, hT, hWitness, hy, hi⟩ :=
@@ -133,19 +133,19 @@ private theorem eventually_exists_row_auxiliary {τ t₀ : R} (h₀ : ∀ᶠ σ 
 
 theorem ConvergesToForm.row_le_of_nonpos_score (hs : 0 < s) {r : TaggedMatrixRank C R} (h : ConvergesToForm F 𝒰 s u t r) (ht : VanishingRadius 𝒰 t)
     {τ t₀ : R} (h₀ : ∀ᶠ σ in 𝒰, (Compatibility.basis2 _).Reaches (t t₀ σ))
-    (hg : ∀ᶠ σ in 𝒰, (t τ σ).auxiliary_structure_of_components F ≤ 0) : r.RowDominatedBy τ t₀ :=
+    (hg : ∀ᶠ σ in 𝒰, (t τ σ).basisPairingEval F ≤ 0) : r.RowDominatedBy τ t₀ :=
   h.row_le_of_vanishing_auxiliary F hs (ht τ) (fun _ => Compatibility.radius_nonneg _) (eventually_exists_row_auxiliary F h₀ hg)
 
 theorem ConvergesToForm.product_row_le_left (hs : 0 < s) {compatPair : C → ∀ σ, Compatibility (𝒜 σ × ℬ σ)} {r₂ : TaggedMatrixRank C (R × R')}
     (h : ConvergesToForm F 𝒰 s compatPair (fun k σ => (t k.1 σ).mul (t' k.2 σ)) r₂) (ht : VanishingRadius 𝒰 t) {τ t₀ : R}
-    (h₀ : ∀ᶠ σ in 𝒰, (Compatibility.basis2 _).Reaches (t t₀ σ)) (hg : ∀ᶠ σ in 𝒰, (t τ σ).auxiliary_structure_of_components F ≤ 0)
+    (h₀ : ∀ᶠ σ in 𝒰, (Compatibility.basis2 _).Reaches (t t₀ σ)) (hg : ∀ᶠ σ in 𝒰, (t τ σ).basisPairingEval F ≤ 0)
     (k : R') : r₂.RowDominatedBy (τ, k) (t₀, k) :=
   h.row_le_of_vanishing_auxiliary F hs (ht τ) (fun _ => Compatibility.radius_nonneg _) <| (eventually_exists_row_auxiliary F h₀ hg).mono
     fun _ ⟨Y, hT, hWitness, hy, hi⟩ =>
       ⟨Y, hT, hWitness, hy, (hi.mul (.refl2 _)).trans (TensorExtension.extendByTensor_mul_rel _ _ _)⟩
 theorem ConvergesToForm.product_row_le_right (hs : 0 < s) {compatPair : C → ∀ σ, Compatibility (𝒜 σ × ℬ σ)} {r₂ : TaggedMatrixRank C (R × R')}
     (h : ConvergesToForm F 𝒰 s compatPair (fun k σ => (t k.1 σ).mul (t' k.2 σ)) r₂) (ht : VanishingRadius 𝒰 t') {τ t₀ : R'}
-    (h₀ : ∀ᶠ σ in 𝒰, (Compatibility.basis2 _).Reaches (t' t₀ σ)) (hg : ∀ᶠ σ in 𝒰, (t' τ σ).auxiliary_structure_of_components F ≤ 0)
+    (h₀ : ∀ᶠ σ in 𝒰, (Compatibility.basis2 _).Reaches (t' t₀ σ)) (hg : ∀ᶠ σ in 𝒰, (t' τ σ).basisPairingEval F ≤ 0)
     (k : R) : r₂.RowDominatedBy (k, τ) (k, t₀) :=
   h.row_le_of_vanishing_auxiliary F hs (ht τ) (fun _ => Compatibility.radius_nonneg _) <| (eventually_exists_row_auxiliary F h₀ hg).mono
     fun _ ⟨Y, hT, hWitness, hy, hi⟩ =>

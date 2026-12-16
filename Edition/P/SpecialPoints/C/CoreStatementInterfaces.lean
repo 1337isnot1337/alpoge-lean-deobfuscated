@@ -19,7 +19,7 @@ noncomputable section
 namespace PureShimuraBounds2.B
 open Matrix PureShimura2 MvPolynomial
 open HermitianTransfer (PeriodRepresentation)
-open Siegel2 (CoordinateFamily MatrixFamily Lie LayeredIndex siegelProof bound_of_combined_polynomial_families diagonal_equalizer_stable CongruentMod Orthogonal2 IsReduced3 GradingRep IsAdmissibleExtension admissibleFamilies)
+open Siegel2 (CoordinateFamily MatrixFamily Lie LayeredIndex siegelProof bound_of_combined_polynomial_families diagonal_equalizer_stable CongruentMod NonzeroScalarProportional IsReduced3 GradingRep IsAdmissibleExtension admissibleFamilies)
 open GrowthBounds (ContainsSpecialLinear2 E CoordDual IsCutOutByThetaEquations)
 open GrowthBounds.U (Sub OptimalWithin2 logT OptimalCountBound)
 open hPowDiv2 (ApproximableFamily thetaChar choices)
@@ -37,8 +37,8 @@ def logBalancedWordCount (M : ℕ) (Λ : Subgroup (IntGL D.n)) : Prop := (∀ γ
 def frameZeroSet (D : Datum2) (f : Frame2 D.L D.y₀ → ℂ) : Set (Vec2 D.n ℝ) := {x ∈ D.X | ∀ B, IsAdaptedFrame2 D.L D.y₀ x B → f B = 0}
 def SiegelReductionBound (g R : ℕ) : Prop := ∃ c : ℝ, 0 < c ∧ c⁻¹ ≤ R ∧ ∀ σ ∈ siegelProof g, ∃ γ : Siegel2.SubFamily g, IsReduced3 c (Siegel2.act2 γ.1 σ)
 def StepFiber {A κ : Type} (X : Set A) (θ : A → κ → ℂ) (Δ : ℕ) : Prop := ∀ (U : Submodule ℂ (κ → ℂ)) (F P : Finset A),
-  (∀ x ∈ X, θ x ∈ U → ∃ y ∈ F, y ∈ X ∧ Orthogonal2 (θ y) (θ x)) →
-  (∀ x ∈ P, x ∈ X ∧ θ x ∈ U ∧ ∀ x' ∈ P, Orthogonal2 (θ x) (θ x') → x = x') → P.card ≤ Δ
+  (∀ x ∈ X, θ x ∈ U → ∃ y ∈ F, y ∈ X ∧ NonzeroScalarProportional (θ y) (θ x)) →
+  (∀ x ∈ P, x ∈ X ∧ θ x ∈ U ∧ ∀ x' ∈ P, NonzeroScalarProportional (θ x) (θ x') → x = x') → P.card ≤ Δ
 def IsAdapted (M a : ℕ) (S V : Set (CoordinateFamily g)) : Prop := Siegel2.Closed2 (Siegel2.thetaForms M) V ∧ ∀ Y, Sub M Y → Y ⊆ S → ¬ Y ⊆ V →
   ∃ Θ, CoordDual Set.univ a Θ ∧ (∃ σ ∈ Y, eval (bound_of_combined_polynomial_families M σ) Θ ≠ 0) ∧ ∀ σ ∈ Y ∩ V, eval (bound_of_combined_polynomial_families M σ) Θ = 0
 def OptimalCountBound2 (M ω : ℕ) (V : Set (CoordinateFamily g)) : Prop := {W | OptimalWithin2 M V W}.Finite ∧ {W | OptimalWithin2 M V W}.ncard ≤ ω ∧

@@ -71,7 +71,7 @@ def LiftedCountingEstimates : Prop := ForAllBoundedModels2 7 fun g r _ _ D R => 
   GrowthBounds.IsCutOutByHomogeneousEquations (siegelBlockMatrices g r) D.θ Set.univ R V → ∀ s ∈ siegelBlockMatrices g₁ r₁, ∀ (k N : ℕ) (S : Finset (CoordinateFamily (g + r))), 1 ≤ N →
     (∀ p ∈ S, p ∈ V ∧ F.dim (siegelBlockMatrices g r) D.coordForm (D.toFamily2 p) = k ∧ ∃ 𝔥, MixedShimura2.IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal s p) ∧ SizeAtMost2 𝔥 N ∧
       ∀ T ∈ siegelBlockMatrices g r, MixedShimura2.IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal s T) → T ∈ D.toFamily2 p) →
-    (∀ p ∈ S, ∀ q ∈ S, Orthogonal2 (D.θ p) (D.θ q) → p = q) → E 30 R * (N : ℝ) ^ (1 / (e : ℝ)) < S.card → ∃ p ∈ S, D.IsOptimalAt V p
+    (∀ p ∈ S, ∀ q ∈ S, NonzeroScalarProportional (D.θ p) (D.θ q) → p = q) → E 30 R * (N : ℝ) ^ (1 / (e : ℝ)) < S.card → ∃ p ∈ S, D.IsOptimalAt V p
 def FiniteDegreeReductionBound : Prop := ForAllBoundedModels2 7 fun g r M 𝔲 D R => ∀ μ ≤ R, ∀ 𝒢 : Set (MvPolynomial (Fin μ ⊕ Fin D.n) ℤ), RankPresentation R 𝒢 →
   ∀ (k k₁ : ComplexSubfield) [NumberField k] [NumberField k₁] (a : Fin μ → k), ∀ T ∈ StepFiber (siegelBlockMatrices g r) D.θ 𝒢 fun i => (a i : ℂ),
     ∀ y (t : ℝ), Special2.seq2 M ∈ k → (∀ i, mem_roots_map_of_eval_eq_zero (D.θ T) i ∈ k) → specializationData4 M T k₁ y → IsPlaneNorm M 𝔲 T →

@@ -15,7 +15,7 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone AuxiliaryTheory
 namespace successiveLevelComparison
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ}
 
-theorem step_le_and_equivariant (h : Orthogonal2 p η l) (L : OrderedLevels D η l) (j : ℕ) :
+theorem step_le_and_equivariant (h : WindowParameterBounds p η l) (L : OrderedLevels D η l) (j : ℕ) :
     Le ((L.G j).up (j + 1)) (L.G (j + 1)) ∧ EquivariantPolarFamily (fun E => L.G (j + 1) E ⊞₂ (L.G j).up (j + 1) E) ∧
       Le (fun E => L.G (j + 1) E ⊞₂ (L.G j).up (j + 1) E) fun E => L.G (j + 1) E ⊞₂ (L.G j).up (j + 1) E := by
   obtain ⟨O, hG', -⟩ := L.step j

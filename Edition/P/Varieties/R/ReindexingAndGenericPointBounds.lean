@@ -13,7 +13,7 @@ open MvPolynomial SmoothHypersurfaces2
 namespace GenericPointBounds
 variable {k K σ τ : Type} [Field k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] [Fintype τ] [DecidableEq τ] (ε : τ ≃ σ) {D : σ → Derivation k K K}
 
-theorem homogeneousCoefficients_comp_equiv {z : σ → K} (h : UniformBounds2.hFLe3 z D) : UniformBounds2.hFLe3 (z ∘ ε) (D ∘ ε) :=
+theorem homogeneousCoefficients_comp_equiv {z : σ → K} (h : UniformBounds2.TranscendenceBasisWithDualDerivations z D) : UniformBounds2.TranscendenceBasisWithDualDerivations (z ∘ ε) (D ∘ ε) :=
   ⟨h.fg, (isTranscendenceBasis_equiv ε).2 h.tb, fun a b => (h.dual (ε a) (ε b)).trans (if_congr ε.apply_eq_iff_eq rfl rfl)⟩
 
 theorem taggedIndex_const_one_transfer {m : ℕ} {g : K} (h : UniformBounds2.TaggedIndex D m (fun _ => 1) g) : UniformBounds2.TaggedIndex (D ∘ ε) m (fun _ => 1) g := fun O o => by
@@ -35,7 +35,7 @@ theorem bound_of_directions_and_integrality : DirectionsIncluded → UniformBoun
   have hGen : IsRegularFrom e₀ (gen (quarterMin (RingHom.id E) G)) := hu E (RingHom.id E) u0
   rw [show quarterMin (RingHom.id E) G = G from _root_.funext fun j => map_id (G j)] at hGen
   refine ⟨e₀, fun k hk g hg => ?_⟩
-  have hRel : UniformBounds2.hFLe3 (Sum.elim Empty.elim fun u : Unit × Fin n => x (S u.2)) (D ∘ emptySumUnitProdFinEquiv n) := by
+  have hRel : UniformBounds2.TranscendenceBasisWithDualDerivations (Sum.elim Empty.elim fun u : Unit × Fin n => x (S u.2)) (D ∘ emptySumUnitProdFinEquiv n) := by
     have := homogeneousCoefficients_comp_equiv (emptySumUnitProdFinEquiv n) pt.frame
     rwa [show (x ∘ S) ∘ emptySumUnitProdFinEquiv n = Sum.elim Empty.elim fun u : Unit × Fin n => x (S u.2) from _root_.funext (by rintro (⟨⟨⟩⟩ | _); rfl)] at this
   have top : IntermediateField.adjoin E (Set.range (Fin.elim0 : Fin 0 → R) ∪ Set.range fun u : Unit × Fin N => x u.2) = ⊤ :=

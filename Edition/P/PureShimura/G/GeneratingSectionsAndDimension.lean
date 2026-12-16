@@ -25,7 +25,7 @@ theorem trivialOn_one_eq : IsTrivialOn D (realSquareMatrix 1) = D.X := Set.ext f
   rw [realSquareMatrix, Matrix.map_one _ Rat.cast_zero Rat.cast_one, one_mulVec])
 theorem mem_coefficientSpace_iff2 : coefficientSpace D Γ 1 k f ↔ f ∈ D.polynomialGrowthFunctions ∧ HasLocalProductExpansion.AutomorphyHypothesis D Γ k f := by
   simp only [coefficientSpace, hPowDiv2.AsympMonotone, trivialOn_one_eq, mul_one, one_mul, forall_const]; rfl
-theorem mem_coeff_space_inf_level (h : D.hFLe3 M k f) : coefficientSpace D (D.level2 M ⊓ D.level2 3) 1 k f := mem_coefficientSpace_iff2.2 ⟨h.1, fun γ i => h.2 γ i.1⟩
+theorem mem_coeff_space_inf_level (h : D.IsAutomorphicForm M k f) : coefficientSpace D (D.level2 M ⊓ D.level2 3) 1 k f := mem_coefficientSpace_iff2.2 ⟨h.1, fun γ i => h.2 γ i.1⟩
 theorem grading_rep (lv : F.CanonicalHeights2) (p : 0 < M) : GradingRep D (D.level2 M ⊓ D.level2 3) (M ^ D.n ^ 2) := by
   haveI : NeZero M := ⟨p.ne'⟩
   have e : D.level2 M ⊓ D.level2 3 = (GeneralLinearGroup.map (Int.castRingHom (ZMod M))).ker ⊓ D.level2 3 := Subgroup.ext fun γ =>
@@ -58,8 +58,8 @@ theorem hundred_le_lam {D₀ : Datum2} {ι N X} (h : ContainsSpecialLinear2 D₀
   · have := congrArg (ι' * · * ι) e
     simpa only [Matrix.mul_assoc, ← Matrix.mul_assoc ι' ι, e1, one_mul, mul_one, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one]
       using this
-theorem homogeneous_coefficients_eval {s : Vec2 D.n ℝ → κ → ℂ} (h : ∀ i, D.hFLe3 M w (s · i)) {Q : MvPolynomial κ ℂ} (q : Q.IsHomogeneous j) :
-    D.hFLe3 M (w * j) fun y => eval (s y) Q :=
+theorem homogeneous_coefficients_eval {s : Vec2 D.n ℝ → κ → ℂ} (h : ∀ i, D.IsAutomorphicForm M w (s · i)) {Q : MvPolynomial κ ℂ} (q : Q.IsHomogeneous j) :
+    D.IsAutomorphicForm M (w * j) fun y => eval (s y) Q :=
   ⟨eval_mvPolynomial_mem (𝓜 := relMatrix D) (fun i => (h i).1) Q, fun γ a y b => by
     beta_reduce
     rw [show s (act2 γ y) = D.idx5 (domainActionMatrix D γ) y ^ w • s y from funext fun i => (h i).2 γ a y b, TranscendenceData.toFiltration_smul2 q, pow_mul]; rfl⟩
@@ -109,10 +109,10 @@ theorem norm_pow_small_off_compact (cn : ProjectiveThetaImageInvariance) {ζ : V
   linarith
 theorem dim_eq_chart_dim (ch : N.BoundedFrobeniusPrime) (overflow_le_bucket_capacity : F.SpecialLieStructure) (c : ThetaCoordinateChange D) : expTwoPiIDeriv D = c.N := by
   rw [← FinitelyGeneratedOfDegree2.periodModel_top_basepoint_eq ch overflow_le_bucket_capacity c, Datum2.hFinMod, FinitelyGeneratedOfDegree2.mem_realSpan_top, top_inf_eq]; rfl
-theorem exists_integral_generating_sections (lv : F.CanonicalHeights2) (fs : hDivMulLe.LinearProjectiveEmbedding) (p : 0 < M) (d : 3 ∣ M) (w0 : 0 < w) {r : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} (a : ∀ i, D.hFLe3 M w (z · i))
-    (b : ∀ k f, D.hFLe3 M (w * k) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖z y‖ ^ k) : ∃ s : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D + 1) → ℂ,
-      (∀ i, D.hFLe3 M w (s · i)) ∧ IsNondegenerate2 D.X s ∧ (∀ Γ Y k f, GradingRep D Γ Y → coefficientSpace D Γ 1 (w * k) f → Int D.X Set.univ k f s) ∧
-        ∀ M' k f, 0 < M' → D.hFLe3 M' (w * k) f → Int D.X Set.univ k f s := by
+theorem exists_integral_generating_sections (lv : F.CanonicalHeights2) (fs : hDivMulLe.LinearProjectiveEmbedding) (p : 0 < M) (d : 3 ∣ M) (w0 : 0 < w) {r : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} (a : ∀ i, D.IsAutomorphicForm M w (z · i))
+    (b : ∀ k f, D.IsAutomorphicForm M (w * k) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖z y‖ ^ k) : ∃ s : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D + 1) → ℂ,
+      (∀ i, D.IsAutomorphicForm M w (s · i)) ∧ IsNondegenerate2 D.X s ∧ (∀ Γ Y k f, GradingRep D Γ Y → coefficientSpace D Γ 1 (w * k) f → Int D.X Set.univ k f s) ∧
+        ∀ M' k f, 0 < M' → D.IsAutomorphicForm M' (w * k) f → Int D.X Set.univ k f s := by
   obtain ⟨A, h1, h2⟩ := fs D M w r z p d w0 a b
   exact ⟨fun x => A *ᵥ z x, fun i => ⟨adjustedPlaceLogSum Finset.univ fun j => (relMatrix D).smul_mem (a j).1 (A i j), fun γ q y m => by
     beta_reduce
@@ -133,13 +133,13 @@ theorem copyIndex (ch : N.BoundedFrobeniusPrime) (hc : Lie.Comparison2) (ce : Li
   obtain ⟨s, s1, -, -, s2⟩ := exists_integral_generating_sections lv fs p d w0 f₁ b₁
   replace H₂ := H₂ D X hn stateLabels hDataConditions.2.2.2.2.1 M w s p d w0 s1 (fun k f => s2 M k f p) (w * (j + 1)) (by
     rw [← hj, mul_comm]; exact Nat.mul_le_mul_left _ (c₂.le_succ.trans (Nat.le_mul_of_pos_left _ p₀)))
-  replace H₃ := fun M' k n f p (a : ∀ i, D.hFLe3 M' k (f i)) => H₃ D ι X _ _ k n f stateLabels hn hDataConditions (grading_rep lv p) fun i => mem_coeff_space_inf_level (a i)
+  replace H₃ := fun M' k n f p (a : ∀ i, D.IsAutomorphicForm M' k (f i)) => H₃ D ι X _ _ k n f stateLabels hn hDataConditions (grading_rep lv p) fun i => mem_coeff_space_inf_level (a i)
   replace he := he (X + M + 2) (by omega)
   have hShiftPowLe : (X + 2) ^ c₃ ≤ (X + M + 2) ^ c₃ := Nat.pow_le_pow_left (by omega) _
   refine ⟨w * (j + 1), hj ▸ ⟨w * c₂.succ, by ring⟩, fun r z li ⟨f₂, sp⟩ => ?_⟩
   have hWMulSuccPos : 0 < w * (j + 1) := by positivity
   have pr := fun β J b => pr D M _ r z β J p d f₂ b
-  have hNormLeConstMulPow : ∀ k f, D.hFLe3 M (w * (j + 1) * k) f → ∃ C' : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C' * ‖z y‖ ^ k := fun k f a => by
+  have hNormLeConstMulPow : ∀ k f, D.IsAutomorphicForm M (w * (j + 1) * k) f → ∃ C' : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C' * ‖z y‖ ^ k := fun k f a => by
     obtain ⟨C, hC⟩ := b₁ _ f (mul_assoc w _ k ▸ a)
     choose b hb using fun i => sp _ (mul_comm (j + 1) w ▸ automorphic_pow (f₁ i) (j + 1))
     refine ⟨|C| * (r * ‖b‖) ^ k, fun y m => (hC y m).trans ?_⟩
@@ -162,7 +162,7 @@ theorem copyIndex (ch : N.BoundedFrobeniusPrime) (hc : Lie.Comparison2) (ce : Li
     exact Nat.mul_le_mul hShiftPowLe (Nat.mul_le_mul ((Nat.pow_le_pow_left (by omega) _).trans (Nat.pow_le_pow_right (by omega)
       (Nat.pow_le_pow_left hn 2))) ((Nat.pow_le_pow_left (Nat.succ_le_succ (Nat.mul_le_mul_right _ hWidthBound)) _).trans
         (Nat.pow_le_pow_right (Nat.succ_pos _) ((Nat.div_le_self _ _).trans ((rank_le_height _).trans hn)))))
-  · have t : ∀ f, D.hFLe3 M (w * (j + 1)) f → f y' = u * f y := fun f a => by
+  · have t : ∀ f, D.IsAutomorphicForm M (w * (j + 1)) f → f y' = u * f y := fun f a => by
       obtain ⟨b, hb⟩ := sp f a
       rw [hb y m, hb y' m', hu, dotProduct_smul, smul_eq_mul]
     have n := s_ne_zero2 hDistLe6 p d (fun k f => s2 M k f p) m

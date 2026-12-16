@@ -110,7 +110,7 @@ theorem smul_prod_norm_bound_iff {κ : Type} [Fintype κ] {ε : ℝ} {T : Finset
   simp only [Pi.smul_apply, smul_eq_mul, Finset.prod_mul_distrib, Finset.prod_const, norm_smul, norm_mul, norm_pow,
     mul_pow, mul_left_comm ε]
   exact mul_le_mul_iff_right₀ (pow_pos (norm_pos_iff.2 h) _)
-theorem compare_of_coordinate_dependence : ImpliesLocalLogApproximation := fun ch D M κ _ θ 𝒯 M0 _ b ε ε0 => by
+theorem implies_local_log_approximation : ImpliesLocalLogApproximation := fun ch D M κ _ θ 𝒯 M0 _ b ε ε0 => by
   obtain ⟨c1, -, cl, -⟩ := ch D
   obtain ⟨𝒞, f, hLowSpec, h⟩ := b.low
   have k : ∀ c ∈ 𝒞, ∀ T ∈ (𝒯 : Set (Finset κ)),

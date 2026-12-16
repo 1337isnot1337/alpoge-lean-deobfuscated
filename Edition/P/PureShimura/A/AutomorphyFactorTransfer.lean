@@ -138,20 +138,20 @@ omit s' s b in
 theorem exists_automorphy_factor2 (cn : ProjectiveThetaImageInvariance) (k : ModelDimensionFormula) (inner_frame_apply_eq_matrix_sum : BoundedThetaSetupExists) (red : AdaptedPolynomialBasis) (periodLinearMap : F.FiniteTranslatesMeetingReducedSet) (homogeneous4 : EntrywiseAnalyticAt.automorphicFormsClosure) (bp : EntrywiseAnalyticAt.finiteCover) (sl : EntrywiseAnalyticAt.localSliceParametrization) (guardedPhi : EntrywiseAnalyticAt.SideFactorFamily)
     (fg : ProjectiveEmbeddingFromForms) (congruence_level_transfer : LevelCongruenceCompatibility) (D H : Datum2) (φ : Matrix (Fin D.n) (Fin H.n) ℚ) (N X : ℕ) (s : isIrreducibleDatum D) (s' : isIrreducibleDatum H) (b : AdmissibleExtension H D φ N X) :
     ∃ j : Vec2 H.n ℝ → ℂ, (∀ y ∈ H.X, j y ≠ 0) ∧ H.IsHolomorphicAtIdentity j ∧ (∀ M M' w f, 3 ∣ M → (∀ γ' ∈ H.level2 M', ∃ γ ∈ D.level2 M, queryKey γ * φ = φ * queryKey γ') →
-      D.hFLe3 M w f → H.hFLe3 M' (D.n / H.n * w) fun y => j y ^ w * f (reindexRat φ y)) ∧ ∀ M w r (z : Vec2 D.n ℝ → Fin r → ℂ) Δ M' k f,
-        CoordinateRankEmbedding D M w z Δ → 0 < M' → H.hFLe3 M' (D.n / H.n * w * k) f → Int H.X Set.univ k f fun y => j y ^ w • z (reindexRat φ y) := by
+      D.IsAutomorphicForm M w f → H.IsAutomorphicForm M' (D.n / H.n * w) fun y => j y ^ w * f (reindexRat φ y)) ∧ ∀ M w r (z : Vec2 D.n ℝ → Fin r → ℂ) Δ M' k f,
+        CoordinateRankEmbedding D M w z Δ → 0 < M' → H.IsAutomorphicForm M' (D.n / H.n * w * k) f → Int H.X Set.univ k f fun y => j y ^ w • z (reindexRat φ y) := by
   obtain ⟨h, e0, -⟩ := basis_change_eval_wronskian s' s b
   obtain ⟨u, u1, ⟨-, boundConst, boundExp, hLeMul3⟩, hMemCover2⟩ := exists_intertwining_automorphy_factor s' s b cn k inner_frame_apply_eq_matrix_sum
   generalize D.n / H.n = e at *
   have lm : ∀ {M M' γ}, M ∣ M' → γ ∈ D.level2 M' → γ ∈ D.level2 M := fun d => by
     apply Subgroup.closure_mono fun γ h => ?_
     exact ⟨h.1, fun i j => (Int.natCast_dvd_natCast.2 d).trans (h.2 i j)⟩
-  have law : ∀ M w f, 3 ∣ M → D.hFLe3 M w f → ∀ γ ∈ D.level2 M, ∀ M', ∀ γ' ∈ H.level2 M', queryKey γ * φ = φ * queryKey γ' → ∀ y ∈ H.X,
+  have law : ∀ M w f, 3 ∣ M → D.IsAutomorphicForm M w f → ∀ γ ∈ D.level2 M, ∀ M', ∀ γ' ∈ H.level2 M', queryKey γ * φ = φ * queryKey γ' → ∀ y ∈ H.X,
       u (act2 γ' y) ^ w * f (realMatrix φ *ᵥ act2 γ' y) = H.idx5 (domainActionMatrix H γ') y ^ (e * w) * (u y ^ w * f (realMatrix φ *ᵥ y)) := fun M w f d a γ g M' γ' g' t y m => by
     obtain ⟨p, r⟩ := (hMemCover2 y m).2.1 γ (lm d g) γ' (((canonical_heights_holds3 H M').1 _).1 g').1 t
     rw [← p, a.2 γ g (realMatrix φ *ᵥ y) (b.2.2.2.1 y m), pow_mul, ← mul_assoc, ← mul_assoc, ← mul_pow, ← mul_pow, ← r]; rfl
-  have coordForm : ∀ M M' w f, 3 ∣ M → (∀ γ' ∈ H.level2 M', ∃ γ ∈ D.level2 M, queryKey γ * φ = φ * queryKey γ') → D.hFLe3 M w f →
-      H.hFLe3 M' (e * w) fun y => u y ^ w * f (reindexRat φ y) := fun M M' w f d l a => ⟨EntrywiseAnalyticAt.P.mem_polynomialGrowth_of_eqOn ((EntrywiseAnalyticAt.P.relMatrix H).mul_mem (pow_mem u1 w)
+  have coordForm : ∀ M M' w f, 3 ∣ M → (∀ γ' ∈ H.level2 M', ∃ γ ∈ D.level2 M, queryKey γ * φ = φ * queryKey γ') → D.IsAutomorphicForm M w f →
+      H.IsAutomorphicForm M' (e * w) fun y => u y ^ w * f (reindexRat φ y) := fun M M' w f d l a => ⟨EntrywiseAnalyticAt.P.mem_polynomialGrowth_of_eqOn ((EntrywiseAnalyticAt.P.relMatrix H).mul_mem (pow_mem u1 w)
         (h.polynomialGrowthFunctions k a.1)) fun y _ => by simp [reindexRat, realMatrix], fun γ' g' y m => let ⟨γ, g, t⟩ := l γ' g'; law M w f d a γ g M' γ' g' t y m⟩
   refine ⟨u, fun y m => (hMemCover2 y m).1, u1.1, coordForm, fun M w r z Δ M' k f E M0 F => ?_⟩
   obtain ⟨-, hMPos, hAuxPos, hExtraPos, -⟩ := E.pos

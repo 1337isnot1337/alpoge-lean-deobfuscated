@@ -27,7 +27,7 @@ theorem bounded_subdatum_reduction_of_count [PureShimuraBounds2.T.Sc] (unit_modu
     (CellAssignment.mem_G_iff.1 (CellAssignment.map_mem_lieGroup2 (Rat.castHom ℂ) m.1)).imp id fun h => h _ p.d
   have u : ∀ d d' : FiniteGrowthAlgebra κ.D₁.n, hMem8 (d * d').1 = hMem8 d.1 * hMem8 d'.1 := fun d d' => map_mul8 (Rat.castHom ℂ) d.1 d'.1
   have o : ∀ d : FiniteGrowthAlgebra κ.D₁.n, hMem8 d.1 * hMem8 d⁻¹.1 = 1 := fun d => by rw [← u, mul_inv_cancel]; exact map_one10 (Rat.castHom ℂ)
-  refine (left_independent_input_proof (fun A (φ : Fin s.R'.m → Fin s.R'.m) => ∀ k, ∃ c : ℂ, A *ᵥ s.R'.z k = c • κ.b.J *ᵥ s.R'.z (φ k))
+  refine (encard_le_card_mul_pow_of_smul_rel (fun A (φ : Fin s.R'.m → Fin s.R'.m) => ∀ k, ∃ c : ℂ, A *ᵥ s.R'.z k = c • κ.b.J *ᵥ s.R'.z (φ k))
     (fun A k => A *ᵥ s.R'.z k) (unit_modulus_count_bound_holds _ (N * N) ((IntermediateField.finrank_sup_le _ _).trans
       (Nat.mul_le_mul s.mem_roots_map_of_eval_eq_zero.2.2 κ.num.2.2.1)) (mul_pos h h)) ?_ ?_ ?_).trans (Nat.cast_le.2 ?_)
   · rintro _ ⟨d, m, -, a, rfl⟩
@@ -67,5 +67,5 @@ theorem bounded_subdatum_reduction_of_count [PureShimuraBounds2.T.Sc] (unit_modu
       simp only [← mulVec_mulVec, embed_ad_mulVec_eq_ad_embed_mulVec p, (g _ (inv_mem m)).1.monoElt]
     exact mul_idem_eq_of_root_agree s.R' s.proj2.2.2.1.1 z (this d m) (this d' m') (congrFun e)
   · rw [Fintype.card_fun, Fintype.card_fin]
-    exact discriminant_estimates_le_bound ((card s.R').trans (κ.b.quarterMin.2.2.1.2.1.ge.trans ((rank_le_height _).trans (Nat.le_of_add_right_le κ.num.2.1)))) h
+    exact pow_mul_divisors_card_pow_le ((card s.R').trans (κ.b.quarterMin.2.2.1.2.1.ge.trans ((rank_le_height _).trans (Nat.le_of_add_right_le κ.num.2.1)))) h
 end PureShimura2.hEAux7.ShiftedBaseIndex

@@ -18,7 +18,7 @@ noncomputable section
 namespace PureShimura2.hCoordBounds.hInitialBound3
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2
 open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators PreservesIntegralityOnKernel BoxTagIndex SchemeClass)
-variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {L N d k : ℕ} {α β : SquareMatrix D.n ℚ} {y y' : Vec2 D.n ℝ} {E E' : hFLe3 e}
+variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {L N d k : ℕ} {α β : SquareMatrix D.n ℚ} {y y' : Vec2 D.n ℝ} {E E' : EnvironmentMatrix e}
   {κ κ' : SquareMatrix D.n (HasBoundedProjectiveCoords p)}
 section
 variable {a a' : LevelStructure2 e L} {ξ baseHom2 Γ}

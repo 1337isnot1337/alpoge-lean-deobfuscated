@@ -62,7 +62,7 @@ theorem valuation_nat_cast_eq_one (o : Over k O) {e : ℕ} (n : e ≠ 0) : O.val
   rw [← map_natCast (algebraMap k K)]
   exact valuation_algebra_map_eq_one o (Nat.cast_ne_zero.2 n)
 
-theorem jacobian_bound_or_power_ratios (left_supplement_of_base : AnalyticFrameCoordinates) (dvr_of_transcendence_center : adaptedBasisProperties) (shiftDerivation : DerivationIntegralityExtends) {z : σ → K} {D : σ → Derivation k K K} (f : hFLe3 z D) {v h : σ → K} {i : σ} {N : ℕ}
+theorem jacobian_bound_or_power_ratios (left_supplement_of_base : AnalyticFrameCoordinates) (dvr_of_transcendence_center : adaptedBasisProperties) (shiftDerivation : DerivationIntegralityExtends) {z : σ → K} {D : σ → Derivation k K K} (f : TranscendenceBasisWithDualDerivations z D) {v h : σ → K} {i : σ} {N : ℕ}
     (d : IsValuationAdaptedBasis k O v i) (u : Uniform2 O (v i)) (hh : ∀ j, h j ∈ O ∧ O.valuation (v i) ^ N ≤ O.valuation (h j)) :
     O.valuation (map_log_jacobian_det D h) ≤ O.valuation (map_log_jacobian_det D v * ∏ j, h j) ∨
       ∃ (i₀ : σ) (y : σ → K), IsValuationAdaptedBasis k O y i₀ ∧ y i₀ = h i₀ ∧ ∀ j ≠ i₀, ∃ p ≤ N, ∃ q ≤ N, y j = h j ^ p / h i₀ ^ q := by

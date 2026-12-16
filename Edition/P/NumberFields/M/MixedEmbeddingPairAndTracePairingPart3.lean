@@ -14,7 +14,7 @@ variable (F : Type) [Field F] [NumberField F]
 
 abbrev EuclideanMixedPair := WithLp 2 (euclidean.mixedSpace F × euclidean.mixedSpace F)
 
-def shearMatrix (x : mixedSpace F) (ε : ℝ) : F × F →+ EuclideanMixedPair F where
+def shearedMixedEmbedding (x : mixedSpace F) (ε : ℝ) : F × F →+ EuclideanMixedPair F where
   toFun p := WithLp.toLp 2 ((euclidean.toMixed F).symm (ε • mixedEmbedding F p.1),
     (euclidean.toMixed F).symm (ε⁻¹ • (mixedEmbedding F p.2 + x * mixedEmbedding F p.1)))
   map_zero' := by simp

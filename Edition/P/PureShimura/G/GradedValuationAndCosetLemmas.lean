@@ -250,7 +250,7 @@ theorem rel (G : TaggedIndex m V p) (o : A ∈ T.Op) {ι : Type} [Fintype ι] (y
     exact (Finset.sum_congr rfl fun _ _ => by ring).trans this
   obtain ⟨k, hcoNe⟩ : ∃ k, co (d i) k ≠ 0 := by_contra fun z => d0 ((eq_sum_coefficients _).trans (Finset.sum_eq_zero fun k _ => by_contra fun u => z ⟨k, u⟩))
   choose x v v1 v2 using fun i => G.exists_smul_eq2 (coeff_torusCoaction_mem_invariants (sum_orbit_mem_invariants (b i)) k)
-  obtain ⟨l, hl, l1⟩ := scale_transfer_props V (fun i => (x i : ℂ)) ⟨i, fun z => hcoNe ((v2 i).trans (by rw [show x i = 0 from Subtype.ext z, zero_smul]))⟩
+  obtain ⟨l, hl, l1⟩ := exists_div_mem_valuationSubring V (fun i => (x i : ℂ)) ⟨i, fun z => hcoNe ((v2 i).trans (by rw [show x i = 0 from Subtype.ext z, zero_smul]))⟩
   have x0 : x l ≠ 0 := fun z => hl (by simp [z])
   have v3 : ∀ i, algebraMap AlgNumbers T.R (x i / x l) * (v i).1 = algebraMap AlgNumbers T.R (x l)⁻¹ * co (d i) k := fun i => by
     rw [show co (d i) k = _ from v2 i, Algebra.smul_def, ← mul_assoc, ← map_mul, inv_mul_eq_div]

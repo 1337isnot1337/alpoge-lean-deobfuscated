@@ -179,7 +179,7 @@ theorem alternative_of_uniform_level (wt : WeightedTensor) (h0 : GlobalSections2
       exact hDProp powAct m0 hK commutatorPreimage_eq hiSpec hy s.1 m' i'.1 s.2)
     fun O _ ⟨σ, a, s⟩ => ⟨_, Finset.mem_filter.2 ⟨hT σ s, σ, s, rfl⟩, σ, a, rfl⟩
   refine localProduct_mono (localProduct_union wt hWtFilter ((wt k).2.1 N hPos13) fun O ⟨σ, a, e⟩ => (un O σ a).symm.imp_left fun z => ⟨σ, a, z, e⟩) (fun _ => id)
-    (le_trans ?_ (discriminant_estimates_le_bound hrNonneg (abs_nonneg _) (abs_nonneg _) (by linarith) A1 hBProp rootDiscriminant_nonneg t0 (Nat.one_le_cast.2 finrank_pos)
+    (le_trans ?_ (mul_add_le_div_add_of_linear_bound hrNonneg (abs_nonneg _) (abs_nonneg _) (by linarith) A1 hBProp rootDiscriminant_nonneg t0 (Nat.one_le_cast.2 finrank_pos)
       (Real.log_natCast_nonneg N) hW hA ht' hHtXiLe))
   rw [Finset.sum_const, nsmul_eq_mul, ← mul_assoc]
   refine add_le_add (mul_le_mul_of_nonneg_right (le_trans ?_ (pow_le_pow_left₀ q0 (by linarith) 3)) t0) le_rfl

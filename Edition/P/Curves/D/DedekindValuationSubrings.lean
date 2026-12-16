@@ -1,7 +1,7 @@
 /- Reading edition
-Studies valuation subrings containing a Dedekind domain, building localizations at primes
-and centre ideals, proving they are discrete, maximal, and finitely many exclude any
-element.
+Studies valuation rings between a Dedekind domain and its fraction field. Each
+proper valuation ring in this family is discrete and maximal among proper
+valuation rings. Only finitely many omit any given element of the fraction field.
 -/
 
 import P.Curves.C.CurveArithmeticDependencyAssembly

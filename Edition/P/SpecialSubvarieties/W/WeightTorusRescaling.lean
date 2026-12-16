@@ -94,17 +94,17 @@ theorem logDeriv2 (a j) : periodGraphInclusion (weightScale2 t T) a j = t ^ ω g
   · rfl
   · by_cases e : i = j <;> simp [periodGraphInclusion, omega_inr, one_apply, e, zpow_ne_zero _ h]
 theorem graph_rescale_eq_conj (u : star t = t) : MixedShimura2.inducedMap (weightScale2 t T) = powAct t (MixedShimura2.inducedMap T) := by
-  have f : MixedShimura2.left_supplement_of_base (weightScale2 t T) = logHeight2 t * MixedShimura2.left_supplement_of_base T * logHeight2 t := by
+  have f : MixedShimura2.periodBasisMatrix (weightScale2 t T) = logHeight2 t * MixedShimura2.periodBasisMatrix T * logHeight2 t := by
     ext a (j | j)
     · rw [logHeight2, mul_diagonal, diagonal_mul]
       exact logDeriv2 h a j
     · rw [logHeight2, mul_diagonal, diagonal_mul, omega_inr]
       refine Fin.addCases (fun j => ?_) (fun j => ?_) j
-      · simp only [MixedShimura2.left_supplement_of_base, fromCols_apply_inr, of_apply, Fin.addCases_left]
+      · simp only [MixedShimura2.periodBasisMatrix, fromCols_apply_inr, of_apply, Fin.addCases_left]
         rw [logDeriv2 h, star_mul', star_mul', star_zpow₀, star_zpow₀, u, eta_castAdd, neg_zero]
       · have := congrFun (hLow4 (g := g) (t := t) j) a
         rw [logHeight2, mulVec_diagonal] at this
-        simp only [MixedShimura2.left_supplement_of_base, fromCols_apply_inr, of_apply, Fin.addCases_right]
+        simp only [MixedShimura2.periodBasisMatrix, fromCols_apply_inr, of_apply, Fin.addCases_right]
         rw [this, eta_natAdd, Pi.smul_apply, smul_eq_mul, _root_.zpow_neg_one, mul_right_comm, mul_inv_cancel₀ h, one_mul]
   have c : (logHeight2 t : MatrixFamily (g + r) ℂ) * fromBlocks (I • 1) 0 0 (-I • 1) = fromBlocks (I • 1) 0 0 (-I • 1) * logHeight2 t := by
     ext (i | i) (j | j) <;> by_cases e : i = j <;> simp [logHeight2, one_apply, e, mul_comm]

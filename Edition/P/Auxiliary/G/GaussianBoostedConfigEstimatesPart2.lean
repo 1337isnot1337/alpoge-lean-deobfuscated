@@ -53,7 +53,7 @@ end scaledGermValuation
 
 def gaussianExponent (σ b : ℝ) (Ξ : ℕ) : ℝ := Ξ ^ 2 * σ ^ 2 / 2 - Ξ * b
 
-def discriminant_estimates_le_bound (σ b : ℝ) (Ξ : ℕ) : ℕ := ⌊Real.exp (gaussianExponent σ b Ξ) / Ξ⌋₊
+def gaussianExpDivFloor (σ b : ℝ) (Ξ : ℕ) : ℕ := ⌊Real.exp (gaussianExponent σ b Ξ) / Ξ⌋₊
 
 theorem gaussian_exponent_tendsto_atTop {σ : ℝ} (hσ : 0 < σ) (b : ℝ) : Tendsto (gaussianExponent σ b) atTop atTop := by
   have h := tendsto_natCast_atTop_atTop (R := ℝ)
@@ -62,7 +62,7 @@ theorem gaussian_exponent_tendsto_atTop {σ : ℝ} (hσ : 0 < σ) (b : ℝ) : Te
   simp only [gaussianExponent]; ring
 
 theorem count_succ_div_exp_tendsto_zero {σ : ℝ} (hσ : 0 < σ) (b : ℝ) :
-    Tendsto (fun Ξ => ((discriminant_estimates_le_bound σ b Ξ : ℝ) + 1) / Real.exp (gaussianExponent σ b Ξ)) atTop (𝓝 0) := by
+    Tendsto (fun Ξ => ((gaussianExpDivFloor σ b Ξ : ℝ) + 1) / Real.exp (gaussianExponent σ b Ξ)) atTop (𝓝 0) := by
   have h0 : Tendsto (fun Ξ : ℕ => 1 / (Ξ : ℝ) + 1 / Real.exp (gaussianExponent σ b Ξ)) atTop (𝓝 0) := by
     simpa using tendsto_one_div_atTop_nhds_zero_nat.add
       (tendsto_inv_atTop_zero.comp (Real.tendsto_exp_atTop.comp (gaussian_exponent_tendsto_atTop hσ b)))
@@ -74,7 +74,7 @@ theorem count_succ_div_exp_tendsto_zero {σ : ℝ} (hσ : 0 < σ) (b : ℝ) :
   rw [div_right_comm, div_self hq.ne']
 
 theorem exponent_sub_log_le_log_count (σ b : ℝ) {Ξ : ℕ} (hXiPos3 : 0 < Ξ) :
-    gaussianExponent σ b Ξ - Real.log Ξ ≤ Real.log (discriminant_estimates_le_bound σ b Ξ + 1) := by
+    gaussianExponent σ b Ξ - Real.log Ξ ≤ Real.log (gaussianExpDivFloor σ b Ξ + 1) := by
   have hXiCastPos : (0 : ℝ) < Ξ := Nat.cast_pos.2 hXiPos3
   rw [← Real.log_exp (gaussianExponent σ b Ξ), ← Real.log_div (Real.exp_pos _).ne' hXiCastPos.ne']
   exact Real.log_le_log (div_pos (Real.exp_pos _) hXiCastPos) (Nat.lt_floor_add_one _).le
@@ -85,8 +85,8 @@ abbrev scaledCanonicalConfig (I : Finset BinaryIndex) (x : PartitionPath BinaryI
   (canonicalConfig I j x).scale_transfer_props ((1 + ε) * Ξ)
 
 theorem boosted_config_eq_selection_up (Ξ j : ℕ) :
-    boostedConfig F I x b ε Ξ j = (selectionConfig (scaledCanonicalConfig I x ε Ξ j) (discriminant_estimates_le_bound (quantileNorm I x) b Ξ) 1 ε).up
-      (-(selectionConfig (scaledCanonicalConfig I x ε Ξ j) (discriminant_estimates_le_bound (quantileNorm I x) b Ξ) 1 ε).auxiliary_structure_of_components F) := by
+    boostedConfig F I x b ε Ξ j = (selectionConfig (scaledCanonicalConfig I x ε Ξ j) (gaussianExpDivFloor (quantileNorm I x) b Ξ) 1 ε).up
+      (-(selectionConfig (scaledCanonicalConfig I x ε Ξ j) (gaussianExpDivFloor (quantileNorm I x) b Ξ) 1 ε).auxiliary_structure_of_components F) := by
   rw [boostedConfig, scaledCanonicalConfig, mul_comm (1 + ε)]; rfl
 
 theorem scaled_config_radius_tendsto_zero (hε : 0 ≤ ε) (Ξ : ℕ) :
@@ -99,15 +99,15 @@ include hF hx hσ hWitness hε
 
 theorem eventually_stack_value_lower_bound {ϑ : ℝ} (h0 : 0 < ϑ) (hTheta13 : ϑ < 1 - gaussianTail (quantileNorm I x) b) :
     ∀ᶠ Ξ : ℕ in atTop, ∀ᶠ j in (hyperUltrafilter : Filter ℕ),
-      (1 + ε) * (Real.log (discriminant_estimates_le_bound (quantileNorm I x) b Ξ + 1) +
-        discriminant_estimates_le_bound (quantileNorm I x) b Ξ * (Ξ ^ 2 * quantileNorm I x ^ 2 / 2) + Real.log ϑ) ≤
-        (stackedSystem (1 + ε) (scaledCanonicalConfig I x ε Ξ j) (discriminant_estimates_le_bound (quantileNorm I x) b Ξ)).eval3 F := by
+      (1 + ε) * (Real.log (gaussianExpDivFloor (quantileNorm I x) b Ξ + 1) +
+        gaussianExpDivFloor (quantileNorm I x) b Ξ * (Ξ ^ 2 * quantileNorm I x ^ 2 / 2) + Real.log ϑ) ≤
+        (stackedSystem (1 + ε) (scaledCanonicalConfig I x ε Ξ j) (gaussianExpDivFloor (quantileNorm I x) b Ξ)).eval3 F := by
   have hl : 0 < 1 + ε := by linarith
   have hd := count_succ_div_exp_tendsto_zero hσ b
   filter_upwards [((tendsto_gaussian_exp_max_sub_exp _ b).sub hd).eventually_const_lt (by rwa [sub_zero]),
     hd.eventually_le_const one_pos] with Ξ h1 h2
   simp only [gaussianExponent] at h1 h2
-  set ν := discriminant_estimates_le_bound (quantileNorm I x) b Ξ
+  set ν := gaussianExpDivFloor (quantileNorm I x) b Ξ
   set P := Real.exp (Ξ ^ 2 * quantileNorm I x ^ 2 / 2)
   have hQ : Real.exp (-(Ξ * b)) * P = Real.exp (Ξ ^ 2 * quantileNorm I x ^ 2 / 2 - Ξ * b) := by
     rw [← Real.exp_add]; ring_nf
@@ -136,7 +136,7 @@ theorem eventually_boosted_pair_value_ge {ϑ m : ℝ} (h0 : 0 < ϑ) (hTheta13 : 
     ∀ᶠ Ξ : ℕ in atTop, ∀ᶠ j in (hyperUltrafilter : Filter ℕ),
       m ≤ (pair2 1 (boostedConfig F I x b ε Ξ j) (Compatibility.basis2 _)).eval3 F := by
   filter_upwards [eventually_stack_value_lower_bound hF hx hσ hWitness hε h0 hTheta13] with Ξ hXiPos3
-  set ν := discriminant_estimates_le_bound (quantileNorm I x) b Ξ
+  set ν := gaussianExpDivFloor (quantileNorm I x) b Ξ
   have hr := tendsto_scaled_pair_value_gaussian hF hx hWitness (by linarith : 0 < 1 + ε) (Nat.cast_nonneg Ξ)
   have hg := ((tendsto_const_nhds (x := (1 + ε) * Real.log ϑ)).sub
     (((scaled_config_radius_tendsto_zero (I := I) (x := x) hε.le Ξ).const_mul 7).mul_const (Real.log (ν + 1)))).add
@@ -158,7 +158,7 @@ theorem exists_boosted_scaled_value_upper_bound : ∃ C : ℝ, ∀ᶠ Ξ : ℕ i
   have hGaussianEstimate := exponent_sub_log_le_log_count (quantileNorm I x) b hXiNeZero2
   rw [gaussianExponent] at hGaussianEstimate
   have hε' := mul_le_mul_of_nonneg_left hGaussianEstimate hε.le
-  set ν := discriminant_estimates_le_bound (quantileNorm I x) b Ξ
+  set ν := gaussianExpDivFloor (quantileNorm I x) b Ξ
   have hl : 0 < 1 + ε := by linarith
   have h := (((tendsto_scaled_pair_value_gaussian hF hx hWitness hl (Nat.cast_nonneg Ξ)).const_mul (ν + ε / (1 + ε))).add
     ((tendsto_scaled_pair_value_gaussian hF hx hWitness hl le_rfl).div_const (1 + ε))).add

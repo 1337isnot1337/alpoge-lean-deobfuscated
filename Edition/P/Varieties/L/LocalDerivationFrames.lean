@@ -10,12 +10,12 @@ noncomputable section
 
 namespace ProjectiveVarieties2.LocalDerivationFrames
 open Set
-open SmoothHypersurfaces2.LogarithmicDerivationFrames hiding Frame2 compare_of_coordinate_dependence exists_ratio_chart_in_valuation_ring
+open SmoothHypersurfaces2.LogarithmicDerivationFrames hiding Frame2 exists_frame_notMem_prime exists_ratio_chart_in_valuation_ring
 variable {k E ι : Type} [Field k] [Field E] [Algebra k E] {p : ℕ} {A : Subalgebra k E}
 
 def Frame2 (p : ℕ) (A : Subalgebra k E) (e σ : E) : Prop := ∃ (D : Fin p → Derivation k E E) (z : Fin p → E), (∀ b, (∀ a ∈ A, D b a ∈ A) ∧ D b e / e ∈ A) ∧
   ∀ b i, D b (z i) / z i = if b = i then σ else 0
-theorem compare_of_coordinate_dependence [Finite ι] {γ : ι → E} (hA : A = Algebra.adjoin k (range γ)) (fr : ∀ D : Derivation k E E, (∀ l, D (γ l) = 0) → ∀ w, D w = 0) {τ z : Fin p → E}
+theorem exists_frame_notMem_prime [Finite ι] {γ : ι → E} (hA : A = Algebra.adjoin k (range γ)) (fr : ∀ D : Derivation k E E, (∀ l, D (γ l) = 0) → ∀ w, D w = 0) {τ z : Fin p → E}
     {δ : Fin p → Derivation k E E} (hδ : ∀ a b, δ a (τ b) = if a = b then 1 else 0) (q : PrimeSpectrum A) {n : Fin p → ℕ} {e : E} (e0 : e ≠ 0)
     (hz : ∀ i, z i ∈ hModLoc q ∧ z i ≠ 0) (sp : ∀ w ∈ hModLoc q, ∃ c : Fin p → E, (∀ i, c i ∈ hModLoc q) ∧ KaehlerDifferential.D k E w = ∑ i, c i • KaehlerDifferential.D k E (z i))
     (u₁ : (∏ i, z i ^ n i) / e ∈ hModLoc q) (hInvMem42 : e / ∏ i, z i ^ n i ∈ hModLoc q) : ∃ σ : A, σ ∉ q.asIdeal ∧ Frame2 p A e σ := by

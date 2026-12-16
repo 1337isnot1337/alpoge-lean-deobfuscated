@@ -26,7 +26,7 @@ theorem exists_intermediate_field_preserving_bases [CharZero k] (Q : Type) [Fiel
   exact ⟨algebraicClosure k K, inferInstance, charZero_of_injective_algebraMap (algebraMap k _).injective, inferInstance, inferInstance, inferInstance, a,
     fg_top_iff.2 (.comp Q k _), fg_top_iff.2 (.of_comp k _ K), fun x h => ⟨⟨x, mem_algebraicClosure_iff.2 (h.restrictScalars k)⟩, rfl⟩,
     fun _ _ => Algebra.IsAlgebraic.isTranscendenceBasis_iff k _, valuation_condition_algebraic_iff⟩
-theorem discriminant_estimates_le_bound (n : ℕ) : 2 * 2 ^ n * (3 * n * (2 * (n.factorial * (2 * 3 ^ n) * (2 * 2 ^ n * 3 + 1) ^ n))) ≤ 2 ^ (2 * (n + 2) ^ 2) := by
+theorem factorial_pow_prod_le_two_pow (n : ℕ) : 2 * 2 ^ n * (3 * n * (2 * (n.factorial * (2 * 3 ^ n) * (2 * 2 ^ n * 3 + 1) ^ n))) ≤ 2 ^ (2 * (n + 2) ^ 2) := by
   have a : n ≤ 2 ^ n := Nat.lt_two_pow_self.le
   have b : n.factorial ≤ (2 ^ n) ^ n := n.factorial_le_pow.trans (Nat.pow_le_pow_left a n)
   have c : 2 * 2 ^ n * 3 + 1 ≤ 2 ^ 3 * 2 ^ n := by have := Nat.one_le_two_pow (n := n); omega

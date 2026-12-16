@@ -11,7 +11,7 @@ set_option linter.unusedVariables false
 noncomputable section
 namespace MixedShimura3.ThetaConjugacy
 open PureShimura2 MixedDatum Matrix
-open Siegel2 (Orthogonal2 CoordinateFamily)
+open Siegel2 (NonzeroScalarProportional CoordinateFamily)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r M : ℕ} {B : MixedDatum g} {V W : Set (B.P r)} {l l' : B.L r} {p q : B.P r}
 theorem _root_.MixedCoordinateModels.transcendence_assembly {level8 : ℕ} (lb : MixedCoordinateModels.OptimalSubvarietyHypotheses2 level8) (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) : MixedCoordinateModels.SchemeSpecializationReduction level8 := by

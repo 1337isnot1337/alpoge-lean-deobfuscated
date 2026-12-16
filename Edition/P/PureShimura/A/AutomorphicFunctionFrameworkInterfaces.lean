@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.FrobeniusNorm
 open Matrix MvPolynomial PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open normProduct (IsBoundedIsogeny translateWitt queryKey criterion_of_coordinate_denominators)
 
 structure gramBoundConstant where
@@ -38,30 +38,30 @@ structure gramBoundConstant where
 attribute [instance] gramBoundConstant.ring gramBoundConstant.dom gramBoundConstant.alg gramBoundConstant.norm2 gramBoundConstant.grp gramBoundConstant.act
 namespace gramBoundConstant
 variable (a : gramBoundConstant)
-def hFLe3 (A : Subgroup a.G) (w : ℕ) (f : a.H) : Prop := ∀ g ∈ A, a.j g ^ w * a.π g f = f
+def HasAutomorphyWeight (A : Subgroup a.G) (w : ℕ) (f : a.H) : Prop := ∀ g ∈ A, a.j g ^ w * a.π g f = f
 def local_constancy_of_analytic_ring (f : Fin (a.n + 1) → a.H) : a.H :=
   (Matrix.of fun i => Fin.cons (f i) fun p => a.d p (f i) : Matrix (Fin (a.n + 1)) (Fin (a.n + 1)) a.H).det
 structure ExpansionTermIndex (Γ : Subgroup a.G) (w : ℕ) {κ : Type} (θ : κ → a.H) : Prop where
   op : Γ ∈ a.Op ∧ 0 < w
-  full : ∀ i f, a.hFLe3 Γ (w * i) f ↔ ∃ P : MvPolynomial κ ℂ, P.IsHomogeneous i ∧ f = aeval θ P
+  full : ∀ i f, a.HasAutomorphyWeight Γ (w * i) f ↔ ∃ P : MvPolynomial κ ℂ, P.IsHomogeneous i ∧ f = aeval θ P
   alg : ∀ y ∈ a.cm, ∀ i l, a.ev y (θ i) / a.ev y (θ l) ∈ AlgNumbers
   exists_homogeneous_form : ∀ I, ∃ Q : MvPolynomial κ AlgNumbers, Q.IsHomogeneous ((a.n + 1) * w + 1) ∧ a.local_constancy_of_analytic_ring (θ ∘ I) ^ w = aeval θ (map (algebraMap AlgNumbers ℂ) Q)
   wz : ∀ y, ∃ I, a.ev y (θ (I 0) * a.local_constancy_of_analytic_ring (θ ∘ I)) ≠ 0
 def IsAdmissibleWeight3 (k : ℕ) : Prop := (∃ (Γ : _) (w r e : ℕ) (θ : Fin r → a.H), a.ExpansionTermIndex Γ w θ ∧ k = w * (e + 1)) ∧ ∀ A ∈ a.Op,
-  (∃ Γ ≤ A, ∃ (w r : ℕ) (θ : Fin r → a.H), a.ExpansionTermIndex Γ w θ) ∧ ∀ w (f : Option (Fin (a.n + 1)) → a.H), (∀ o, a.hFLe3 A w (f o)) →
+  (∃ Γ ≤ A, ∃ (w r : ℕ) (θ : Fin r → a.H), a.ExpansionTermIndex Γ w θ) ∧ ∀ w (f : Option (Fin (a.n + 1)) → a.H), (∀ o, a.HasAutomorphyWeight A w (f o)) →
     ∃ (i : ℕ) (P : MvPolynomial _ ℂ), P ≠ 0 ∧ P.IsHomogeneous i ∧ aeval f P = 0
 structure IsFreeSeparatingTheta (Γ : Subgroup a.G) (w : ℕ) {κ : Type} [Fintype κ] (θ : κ → a.H) (𝒯 : Finset (Finset κ)) : Prop
     extends a.ExpansionTermIndex Γ w θ where
   idx : ∀ A ∈ a.Op, A.relIndex Γ ≠ 0
   free : ∀ g ∈ Γ, ∀ y : a.Y, g • y = y → g = 1
-  hOrderAux : ∀ A ≤ Γ, ∀ y y' : a.Y, (∀ g ∈ A, y' ≠ g • y) → ∃ i f, a.hFLe3 A i f ∧ a.ev y' f ≠ 0 ∧ a.ev y f = 0
+  hOrderAux : ∀ A ≤ Γ, ∀ y y' : a.Y, (∀ g ∈ A, y' ≠ g • y) → ∃ i f, a.HasAutomorphyWeight A i f ∧ a.ev y' f ≠ 0 ∧ a.ev y f = 0
   model : Siegel2.F.ImportedModel Set.univ (fun y i => a.ev y (θ i)) 𝒯
 structure CombinedMaskIndex (σ : ℂ ≃+* ℂ) (Γ : ℕ → Subgroup a.G) (ℛ : ℕ → a.Y → a.Y → Prop) : Prop where
   cof : ∀ A ∈ a.Op, ∃ N, 0 < N ∧ Γ N ≤ A
   tot : ∀ N, 0 < N → (∀ y, ∃ y', ℛ N y y') ∧ (∀ y', ∃ y, ℛ N y y') ∧
     ∀ y y', ℛ N y y' → (y ∈ a.cm ↔ y' ∈ a.cm) ∧ ∀ L, L ∣ N → ℛ L y y'
   lin : ∀ N, 0 < N → ∃ (w r : ℕ) (θ : Fin r → a.H) (B : Matrix (Fin r) (Fin r) ℂ), a.ExpansionTermIndex (Γ N) w θ ∧ B.det ≠ 0 ∧
-    ∀ y y', ℛ N y y' → Orthogonal2 (fun i => σ (a.ev y (θ i))) (B *ᵥ fun i => a.ev y' (θ i))
+    ∀ y y', ℛ N y y' → NonzeroScalarProportional (fun i => σ (a.ev y (θ i))) (B *ᵥ fun i => a.ev y' (θ i))
 structure shareChannel (T : AuxiliaryBounds) where
   pt : ℂˣ × a.Y ≃ T.X
   g : a.G ≃* T.G
@@ -70,14 +70,14 @@ structure shareChannel (T : AuxiliaryBounds) where
   op : ∀ A, A ∈ T.Op ↔ A.comap g.toMonoidHom ∈ a.Op
   can : T.IsCanonicalAction ∧ T.n = a.n
   holomorphic : ∀ b, ∃ f, ∀ y, a.ev y f = T.ev (pt (1, y)) b
-  coordForm : ∀ A ∈ a.Op, ∀ i f, a.hFLe3 A (T.k * i) f → ∃ (l : ℕ) (c : Fin l → ℂ) (b : Fin l → T.R),
+  coordForm : ∀ A ∈ a.Op, ∀ i f, a.HasAutomorphyWeight A (T.k * i) f → ∃ (l : ℕ) (c : Fin l → ℂ) (b : Fin l → T.R),
     (∀ e, T.extendedDegree i (b e) ∧ ∀ γ ∈ A, T.ρ (g γ) (b e) = b e) ∧ ∀ y, a.ev y f = ∑ e, c e * T.ev (pt (1, y)) (b e)
   hFinMod : ∀ Γ w (κ : Type) [Fintype κ] (θ : κ → a.H) 𝒯 e, a.IsFreeSeparatingTheta Γ w θ 𝒯 → T.k = w * (e + 1) →
     ∃ (m : T.termModel) (ε : m.κ ≃ (Fin (e + 1) → κ)), (∀ γ, g γ ∈ m.Γ ↔ γ ∈ Γ) ∧
       (∀ y i, T.ev (pt (1, y)) (m.z i) = ∏ l, a.ev y (θ (ε i l))) ∧ (∀ A ∈ 𝒯, A.card ≤ m.e) ∧
       (∀ c, c ∈ m.χ ↔ c.degree = m.e ∧ ∃ A ∈ 𝒯, ∀ l ∈ A, ∃ i ∈ c.support, ∃ j, ε i j = l) ∧
       ∃ E : Finset AlgNumbers, ∀ (σ : ℂ ≃+* ℂ) Λ ℛ, (∀ c ∈ E, σ c.1 = c.1) → a.CombinedMaskIndex σ Λ ℛ → (∀ N, Λ N ≤ Γ) →
-        (∀ y y', ℛ 1 y y' → Orthogonal2 (fun i => σ (a.ev y (θ i))) fun i => a.ev y' (θ i)) → ∃ Φ, T.IsFrobeniusMatrix σ Φ ∧ (∀ i, Φ (m.z i) = m.z i) ∧
+        (∀ y y', ℛ 1 y y' → NonzeroScalarProportional (fun i => σ (a.ev y (θ i))) fun i => a.ev y' (θ i)) → ∃ Φ, T.IsFrobeniusMatrix σ Φ ∧ (∀ i, Φ (m.z i) = m.z i) ∧
           ∀ N (A : Subgroup T.G), 0 < N → (∀ γ ∈ Λ N, g γ ∈ A) → ∀ y y' t t', ℛ N y y' →
             ∃ s : ℂˣ, T.SingleStepContraction σ Φ A (pt (t, y)) (s • pt (t', y'))
 end gramBoundConstant

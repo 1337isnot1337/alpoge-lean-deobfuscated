@@ -34,7 +34,7 @@ theorem rational_torus_of_commuting (inner_frame_apply_eq_matrix_sum : Auxiliary
     rw [← Matrix.mul_assoc, K.padic_inv_mul_of_admissible hk, Matrix.one_mul]; rfl)
   have f2 : e.C j * Z.E = Z.E * normProduct.criterion_of_coordinate_denominators α⁻¹ := by
     rw [← Matrix.mul_one (e.C j * Z.E), ← rat_cast_single_one, ← K.admissible_mul_inv hk, rat_cast_int_matrix_mulVec, ← Matrix.mul_assoc]
-    exact congrArg (fun E : hFLe3 e => E * normProduct.criterion_of_coordinate_denominators α⁻¹) hAlphaAux
+    exact congrArg (fun E : EnvironmentMatrix e => E * normProduct.criterion_of_coordinate_denominators α⁻¹) hAlphaAux
   have hInvAlphaFixesY : normProduct.translateWitt α⁻¹ Z.y = Z.y := (congrArg (normProduct.translateWitt α⁻¹) e1).trans (by rw [← rational_action_mul, K.admissible_inv_mul hk, rational_action_one]; rfl)
   have hδ := K.admissible_inv hk
   generalize α⁻¹ = δ at f1 f2 hInvAlphaFixesY hδ

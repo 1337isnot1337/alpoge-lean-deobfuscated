@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2
 open Matrix Complex MvPolynomial
-open Siegel2 (Orthogonal2 EventuallyOnPositiveMultiples HasTranscendenceDegreeAtMost partitionEntropy ex)
+open Siegel2 (NonzeroScalarProportional EventuallyOnPositiveMultiples HasTranscendenceDegreeAtMost partitionEntropy ex)
 
 abbrev Vec2 (n : ℕ) (R : Type) := Fin n → R
 abbrev SquareMatrix (n : ℕ) (R : Type) := Matrix (Fin n) (Fin n) R
@@ -68,7 +68,7 @@ def LocalModelGrowth (y : ℂ → Vec2 D.n ℝ) : Prop := Siegel2.IsHolomorphicA
 def PreservesPeriodFlag (v : SquareMatrix D.n ℂ) (y : Vec2 D.n ℝ) : Prop := D.pm y * v * (1 - D.pm y) = 0 ∧ (1 - D.bracket2 y) * v * D.bracket2 y = 0
 def polynomialGrowthFunctions : Set (Vec2 D.n ℝ → ℂ) := {f | D.IsHolomorphicAtIdentity f ∧ ∃ (C : ℝ) (k : ℕ), ∀ y ∈ D.X, ‖f y‖ ≤ C * (1 + ‖y‖) ^ k}
 def idx5 (g : SquareMatrix D.n ℂ) (y : Vec2 D.n ℝ) : ℂ := (D.bracket2 D.y₀ * g * D.e2 (D.co D.y₀ y) * D.bracket2 D.y₀ + (1 - D.bracket2 D.y₀)).det
-def hFLe3 (M k : ℕ) (f : Vec2 D.n ℝ → ℂ) : Prop := f ∈ D.polynomialGrowthFunctions ∧
+def IsAutomorphicForm (M k : ℕ) (f : Vec2 D.n ℝ → ℂ) : Prop := f ∈ D.polynomialGrowthFunctions ∧
   ∀ γ ∈ D.level2 M, ∀ y ∈ D.X, f (act2 γ y) = D.idx5 (γ.1.map (Int.cast : ℤ → ℂ)) y ^ k * f y
 def Hom (D' : Datum2) (α : Matrix (Fin D'.n) (Fin D.n) ℚ) : Prop :=
   (∀ x, α * ad D.L ℚ x = ad D'.L ℚ (α *ᵥ x) * α) ∧ ∀ y ∈ D.X, α.map (Rat.cast : ℚ → ℝ) *ᵥ y ∈ D'.X
@@ -93,14 +93,14 @@ def NilpotentConeData.Ext (c : D.NilpotentConeData) (M : ℕ) {κ : Type} [Finty
   AnalyticOnNhd ℂ Θ (Metric.closedBall 0 1 ×ˢ (D.co D.y₀ '' c.K)) ∧
     (∀ p ∈ Metric.closedBall (0 : Fin c.m → ℂ) 1 ×ˢ (D.co D.y₀ '' c.K), ∀ T ∈ 𝒯, (∃ j, p.1 j = 0) → ∏ i ∈ T, Θ p i = 0) ∧
     ∃ η : ℝ, 0 < η ∧ ∀ x₀ ∈ c.K, ∀ᶠ x in nhdsWithin x₀ D.X, ∀ z y, (∀ j, -η < (z j).im) → D.shift_invariant_of_le (c.coordVal z) x y →
-      Orthogonal2 (Θ (fun j => ex (z j / (2 * M)), D.co D.y₀ x)) (θ y)
+      NonzeroScalarProportional (Θ (fun j => ex (z j / (2 * M)), D.co D.y₀ x)) (θ y)
 variable (D)
 structure Base (M : ℕ) {κ : Type} [Fintype κ] (θ : Vec2 D.n ℝ → κ → ℂ) (𝒯 : Finset (Finset κ)) : Prop where
   holomorphic : ∀ i, (fun y => θ y i) ∈ D.polynomialGrowthFunctions
-  full : ∃ k, 0 < k ∧ ∀ j f, D.hFLe3 M (k * j) f ↔
+  full : ∃ k, 0 < k ∧ ∀ j f, D.IsAutomorphicForm M (k * j) f ↔
     ∃ P : MvPolynomial κ ℂ, P.IsHomogeneous j ∧ ∀ y ∈ D.X, f y = eval (θ y) P
   model : Siegel2.F.ImportedModel D.X θ 𝒯
-  sep : ∀ y ∈ D.X, ∀ y' ∈ D.X, Orthogonal2 (θ y) (θ y') ↔ ∃ γ ∈ D.level2 M, y' = act2 γ y
+  sep : ∀ y ∈ D.X, ∀ y' ∈ D.X, NonzeroScalarProportional (θ y) (θ y') ↔ ∃ γ ∈ D.level2 M, y' = act2 γ y
   theta_tangent_eq_zero_of_proportional : ∀ y, D.LocalModelGrowth y → ∀ s : ℂ, (∀ i, deriv (fun t => θ (y t) i) 0 = s * θ (y 0) i) →
     ∀ i, deriv (fun t => D.co D.y₀ (y t) i) 0 = 0
   ext : ∀ c : D.NilpotentConeData, ∃ Θ, c.Ext M θ 𝒯 Θ
@@ -126,7 +126,7 @@ structure ThetaFamilyData where
   mul : ∀ σ σ' y y' y'' u u', GaloisCompatibleData σ y y' u → GaloisCompatibleData σ' y' y'' u' → GaloisCompatibleData (σ.trans σ') y y'' fun N => u' N * u N
   lin : ∀ M σ y y' u, 0 < M → 3 ∣ M → GaloisCompatibleData σ y y' u → ∃ A : Matrix (Fin (r M)) (Fin (r M)) ℂ, A.det ≠ 0 ∧
     ∀ x ∈ D.X, (∃ x' v, GaloisCompatibleData σ x x' v ∧ sameValueAt M (v M) (u M)) ∧
-      ∀ x' v, GaloisCompatibleData σ x x' v → sameValueAt M (v M) (u M) → Orthogonal2 (fun i => σ (θ M x i)) (A *ᵥ θ M x')
+      ∀ x' v, GaloisCompatibleData σ x x' v → sameValueAt M (v M) (u M) → NonzeroScalarProportional (fun i => σ (θ M x i)) (A *ᵥ θ M x')
 end Datum2
 
 structure Scheme2 where

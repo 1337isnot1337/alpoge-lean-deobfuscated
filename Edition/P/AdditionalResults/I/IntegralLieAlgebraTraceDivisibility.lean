@@ -25,7 +25,7 @@ theorem clear {κ : Type} [Fintype κ] (f : κ → ℚ) :
   choose c hc using hm
   exact ⟨m, c, nonZeroDivisors.ne_zero m.2, fun k => by simpa using hc k⟩
 
-theorem eventual_base_mem (W : Submodule ℚ (Matrix n n ℚ)) : ∃ e : n × n → Matrix n n ℤ, (∀ p, intCastMatrix2 (e p) ∈ W) ∧
+theorem exists_int_spanning_family (W : Submodule ℚ (Matrix n n ℚ)) : ∃ e : n × n → Matrix n n ℤ, (∀ p, intCastMatrix2 (e p) ∈ W) ∧
     (∀ w, intCastMatrix2 w ∈ W → w = ∑ q : n × n, w q.1 q.2 • e q) ∧
     W ≤ Submodule.span ℚ (Set.range fun p => intCastMatrix2 (e p)) := by
   let φ : Matrix n n ℤ →ₗ[ℤ] (Matrix n n ℚ ⧸ W) :=
@@ -100,7 +100,7 @@ theorem exists_nat_forall_prime_pow_dvd_of_lieCongruenceData : ∃ c : ℕ, ∀ 
     ¬(l : ℤ) ∣ x p.1 p.2 → ((l ^ a : ℕ) : ℤ) ∣ (c.factorial * δ) ^ c := by
   by_contra! H
   choose W U δ l a x p hl h hU hx ht hp hc using H
-  choose e e1 e2 e3 using fun c => eventual_base_mem (W c)
+  choose e e1 e2 e3 using fun c => exists_int_spanning_family (W c)
   obtain ⟨q, hq⟩ : ∃ q : ℕ → ℤ, ∀ c, q c = (l c ^ a c : ℕ) := ⟨_, fun _ => rfl⟩
   let S : Submonoid (ℕ → ℤ) :=
     { carrier := {s | ∃ b i : ℕ, b ≠ 0 ∧ s = b * δ ^ i}

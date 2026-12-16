@@ -59,9 +59,9 @@ theorem exists_congruence_translate_bounded (T : ℝ) (M0 : 0 < M) : ∃ R, ∀ 
   rw [← (coordinateVector2 a.1.2).sum_repr (act2 _ x)]
   refine norm_sum_le_of_le _ fun i _ => (norm_smul _ _).trans_le (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
   exact (congrArg abs (basis_change_repr_eq x i)).trans_le (exists_fourth_roots t (s.projective_chart_result_of_embedding le_rfl ((hodge_self_le_dim (L.mem_periods_of_mem_domain s.1)).trans (natCast_le_pow2 le_rfl t)) i) le_rfl)
-theorem norm_invariant_congruence_action (h : D.hFLe3 M k f) {γ} (i : γ ∈ D.level2 M) (m : x ∈ D.X) : norm2 D k f (act2 γ x) = norm2 D k f x :=
+theorem norm_invariant_congruence_action (h : D.IsAutomorphicForm M k f) {γ} (i : γ ∈ D.level2 M) (m : x ∈ D.X) : norm2 D k f (act2 γ x) = norm2 D k f x :=
   normFromZero_action_eq (isAut_of_mem_congruence i) m (by rw [h.2 γ i x m, norm_mul, norm_pow]; rfl)
-theorem norm_bounded_on_reduction_domain (T : ℝ) (M0 : 0 < M) (h : D.hFLe3 M k f) : ∃ C, ∀ x P, BoundedSubdatumReduction D x P T → norm2 D k f x ≤ C := by
+theorem norm_bounded_on_reduction_domain (T : ℝ) (M0 : 0 < M) (h : D.IsAutomorphicForm M k f) : ∃ C, ∀ x P, BoundedSubdatumReduction D x P T → norm2 D k f x ≤ C := by
   obtain ⟨R, r⟩ := exists_congruence_translate_bounded (D := D) T M0
   obtain ⟨A, e, b⟩ := h.1.2
   refine ⟨|A| * (1 + R) ^ e, fun x P s => ?_⟩
@@ -83,7 +83,7 @@ theorem boundedSubdatum_of_exp_step (s : BoundedSubdatumReduction D x P T) {Z : 
   refine ⟨m, by nlinarith [mul_nonneg n0 (sq_nonneg (1 + ρ))], fun i => (composeLeft C _ _).trans (mul_le_mul ?_ (s.2.2 i) (C.nonneg8 _)
     (by positivity))⟩
   linarith [C.norm_add_le6 x ⁅Z, x⁆, mul_nonneg hZTrans n0, mul_nonneg hZTrans (mul_nonneg hZTrans n0)]
-theorem twisted_eval_sq_mul_gram_bounded (T ρ : ℝ) (M0 : 0 < M) (h : D.hFLe3 M k f) : ∃ C, ∀ x P (a : D.NilpotentConeData) c (s : ℝ), BoundedSubdatumReduction D x P T →
+theorem twisted_eval_sq_mul_gram_bounded (T ρ : ℝ) (M0 : 0 < M) (h : D.IsAutomorphicForm M k f) : ∃ C, ∀ x P (a : D.NilpotentConeData) c (s : ℝ), BoundedSubdatumReduction D x P T →
     (∀ j, 𝐐[D, x] (frameZeroSet (a.N j)) (frameZeroSet (a.N j)) ≤ ρ) → ‖slashAction2 a c k f x s‖ ^ 2 * blockMinGram D x ^ k ≤ C := by
   obtain ⟨C, b⟩ := norm_bounded_on_reduction_domain ((1 + 8 * (D.n * (1 + D.n ^ 2 * ((2 * M) ^ 2 * |ρ|)) ^ 2)) * T) M0 h
   refine ⟨C ^ 2, fun x P a c s S q => ?_⟩
@@ -131,7 +131,7 @@ theorem twisted_eval_polynomial_growth {a : D.NilpotentConeData} {c : Vec2 a.m �
   exact k2.trans ((hA y t.1).trans (mul_le_mul (le_abs_self A) (pow_le_pow_left₀ (by positivity) (by
     linarith [one_le_pow₀ (le_add_of_nonneg_right (norm_nonneg ζ) : (1 : ℝ) ≤ 1 + ‖ζ‖) (n := b * 2)]) e) (by positivity) (abs_nonneg A)))
 open L Finset in
-theorem uniform_genus_bound_of_auxiliaries (m : h ∈ D.pp x) : ∃ (s : ℕ) (τ : Fin s → ℝ) (κ : Fin s → Vec2 D.n ℝ) (Y : Vec2 D.n ℝ), Lie.hFLe3 D.L x h τ κ ∧
+theorem uniform_genus_bound_of_auxiliaries (m : h ∈ D.pp x) : ∃ (s : ℕ) (τ : Fin s → ℝ) (κ : Fin s → Vec2 D.n ℝ) (Y : Vec2 D.n ℝ), Lie.OrthogonalTripotentDecomposition D.L x h τ κ ∧
     ad D.L ℝ (∑ j, κ j) *ᵥ Y = Y ∧ D.shift_invariant_of_le (I • permutationTags Y) x (NormedSpace.exp (ad D.L ℝ h) *ᵥ x) ∧
       ∀ σ : ℝ, 0 ≤ σ → ∃ y, D.shift_invariant_of_le (I • permutationTags (σ • Y)) x y := by
   obtain ⟨s, e, l, -, hO, o', t2⟩ := level_three_special_set_spec_holds D x hx h m

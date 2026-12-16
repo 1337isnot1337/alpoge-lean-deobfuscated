@@ -34,14 +34,14 @@ abbrev RelationIndex3 (r : ℕ) : Type := Fin 3 × Bool × Fin (r ^ 2) × Fin (r
 abbrev Constraint (r : ℕ) : Type := Fin 2 ⊕ RelationIndex3 r × Fin 5
 namespace RelationIndex3
 variable {r : ℕ} (f : RelationIndex3 r)
-def eventual_base_mem : Fin 3 := f.elim (·.1) id
+def tripleIndex : Fin 3 := f.elim (·.1) id
 def shift : Bool := f.elim (·.2.1) fun _ => false
 def e : ℕ := f.elim (fun x => x.2.2.1 + 1) fun _ => 1
 def k : ℕ := f.elim (fun x => x.2.2.2) fun _ => r
 def lossWeight : Fin 5 → ℕ := f.elim (fun _ => ![7 * f.e, 14 * f.k + 20, 21 * f.k + 20, 7, 7]) fun _ => ![1, 2, r + 2, 7, 7]
 def constraintVariable (i : Fin 5) : MvPolynomial (Constraint r) ℤ := X (.inr (f, i))
-def selectedLinearForm : MvPolynomial (Constraint r) ℤ := ![X (.inl 0), X (.inl 1), X (.inl 0) + X (.inl 1)] f.eventual_base_mem
-def snd : MvPolynomial (Constraint r) ℤ := ![X (.inl 1), X (.inl 0), X (.inl 0)] f.eventual_base_mem
+def selectedLinearForm : MvPolynomial (Constraint r) ℤ := ![X (.inl 0), X (.inl 1), X (.inl 0) + X (.inl 1)] f.tripleIndex
+def snd : MvPolynomial (Constraint r) ℤ := ![X (.inl 1), X (.inl 0), X (.inl 0)] f.tripleIndex
 def scaleParameter : MvPolynomial (Constraint r) ℤ := if f.shift then f.constraintVariable 3 else 1
 def top : MvPolynomial (Constraint r) ℤ := if f.shift then f.constraintVariable 3 * f.selectedLinearForm - f.constraintVariable 4 * f.snd else f.selectedLinearForm
 def constraintPolynomial : MvPolynomial (Constraint r) ℤ :=

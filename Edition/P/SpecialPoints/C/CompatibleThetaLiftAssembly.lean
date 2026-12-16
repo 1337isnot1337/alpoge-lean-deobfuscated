@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.hBetaLe5.HeightBound3
 open PureShimura2 PureShimuraBounds2.K Matrix MvPolynomial Filter Topology
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open scaleFactor5 (HasBoundedDuplicationModel LocalAlgebraicChart ExpansionTermIndex translateFamily)
 open scaleFactor5.ModularDescentOfCorrespondences (jetCorrespondence_congr jetCorrespondence_smul slash_eq_of_congruence)
 open scaleFactor5.K (intSlash_eq_realSlash_cast slash_slash_eq_slash_mul slash_one_apply isGood_realMatrix_of_rational realAut_of_intAut)
@@ -40,11 +40,11 @@ theorem bounded_proj_coords_monomials (z : ContainsSpecialLinear2 Z) (l : a ≤ 
   have := AlgebraicHeight.bounded_prod3 (s := Finset.univ) (f := fun l => t * x (I l)) (by simpa using l) fun l _ => h _
   rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin] at this
   exact weight_mono4 this (AlgebraicHeight.iterate_le_A_one_of_large z)
-theorem conj_proportional {x : Fin r → ℂ} {σ : ℂ ≃+* ℂ} (f : IsTrivialOn Z σ) (h : HasBoundedProjectiveCoords Z x) : Orthogonal2 (σ ∘ x) x :=
+theorem conj_proportional {x : Fin r → ℂ} {σ : ℂ ≃+* ℂ} (f : IsTrivialOn Z σ) (h : HasBoundedProjectiveCoords Z x) : NonzeroScalarProportional (σ ∘ x) x :=
   let ⟨t, t0, h⟩ := h.2
   ⟨σ t / t, div_ne_zero ((map_ne_zero σ).2 t0) t0, funext fun i => show x i = σ t / t * σ (x i) by
     rw [div_mul_eq_mul_div, ← map_mul, f _ (h i), mul_div_cancel_left₀ _ t0]⟩
-theorem hbStep {σ : ℂ ≃+* ℂ} (z : ContainsSpecialLinear2 Z) (l : r ≤ Z) (f : IsTrivialOn Z σ) (h : coeffBound2 Z fun p => ∃ y ∈ D.X, Orthogonal2 (u y) p) : PreservesProjectiveImage σ u := fun y m =>
+theorem hbStep {σ : ℂ ≃+* ℂ} (z : ContainsSpecialLinear2 Z) (l : r ≤ Z) (f : IsTrivialOn Z σ) (h : coeffBound2 Z fun p => ∃ y ∈ D.X, NonzeroScalarProportional (u y) p) : PreservesProjectiveImage σ u := fun y m =>
   have e := fun τ f => (everyAtom.exists_int_lift_of_reduction _ Z _ z ((Fintype.card_fin r).trans_le l) h).2.2 τ f _ ⟨y, m, 1, one_ne_zero, (one_smul _ _).symm⟩
   ⟨(e σ f).imp fun x ⟨a, t, t0, b⟩ => ⟨a, t⁻¹, inv_ne_zero t0, by rw [b, inv_smul_smul₀ t0]⟩,
     (e σ.symm fun v a => σ.symm_apply_eq.2 (f v a).symm).imp fun x ⟨a, t, t0, b⟩ => ⟨a, σ t, (map_ne_zero σ).2 t0,
@@ -68,7 +68,7 @@ theorem height_dominated_scaled_monomial (p : 0 < a) (h : Db D k u) : Db D (k * 
 theorem translate_family_apply (y) : translateFamily D β k θ y = fun i => (D.idx5 ((realMatrix β).map Complex.ofReal) y ^ k)⁻¹ * θ (realMatrix β *ᵥ y) i :=
   funext fun _ => div_eq_inv_mul _ _
 theorem totalVariationDistance (g : MonotoneWithAckermannLowerBound F) (t : FiniteFamilyFormExpansion F^[3]) (q : BoundedFormData F D R) (b : R ≤ B) (l : logT M B) {η : Vec2 D.n ℝ → Fin s → ℂ} (e : w = k * a)
-    (z : w + s + 1 + r ^ a ≤ B) (bs : ExpansionTermIndex M w η) (v : Val F D B η) (coordForm : ∀ i, D.hFLe3 M k (u · i)) (complexDimension2 : Db D k u) (v' : Val F^[2] D B u) :
+    (z : w + s + 1 + r ^ a ≤ B) (bs : ExpansionTermIndex M w η) (v : Val F D B η) (coordForm : ∀ i, D.IsAutomorphicForm M k (u · i)) (complexDimension2 : Db D k u) (v' : Val F^[2] D B u) :
     HasScaledHomogeneousExpansion D (flagWeightsSatisfy (F^[27] B)) 1 η (hVertical D a u) := by
   subst e
   have f : F ≤ F^[3] := ground_iterate_mono_index g (j := 1) (by omega)
@@ -86,7 +86,7 @@ variable (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hc : Lie.Com
   (a₂ : ∀ i j, (β' i j).den ∣ d)
 include cn hc ce K h h' i a₁ a₂
 open PureShimura2.L PureShimura2.LinearGroup.SubmoduleModel in
-theorem homogeneous_coeff_of_slash {f} (m : D.hFLe3 M k f) : D.hFLe3 (M * (d * d)) k (scaleFactor5.certificateBoxes D (realMatrix β) k f) := by
+theorem homogeneous_coeff_of_slash {f} (m : D.IsAutomorphicForm M k f) : D.IsAutomorphicForm (M * (d * d)) k (scaleFactor5.certificateBoxes D (realMatrix β) k f) := by
   refine ⟨scaleFactor5.K.slash_mem_growthFunctions cn hc ce K.toThetaCoordinateChange (isGood_realMatrix_of_rational h) m.1, fun γ g y hy => ?_⟩
   obtain ⟨δ, g', e⟩ := IndexBound.powAct h.2.2.1 ((Set.image_subset_iff.2 h.2.2.2).antisymm fun y m => ⟨_, h'.2.2.2 y m,
     show realMatrix β *ᵥ realMatrix β' *ᵥ y = y by rw [mulVec_mulVec, ← ratMatrixToReal_mul, i, realMatrix_one, one_mulVec]⟩) i (mul_eq_one_comm.1 i) a₁ a₂ g
@@ -164,7 +164,7 @@ theorem compatible_lifts_assembly (lv : PureShimura2.F.CanonicalHeights2) (overf
     ⟨mul_pos L.1 (by positivity), L.2.1.mul_right _, le_affineLineGrading_of_le s _ _⟩
   obtain ⟨w, r, η, wd, sz, ⟨bs, -⟩, v⟩ := H _ (b' 7) _ _ L' (s.affineLineGrading 1).factorial_pos (le_affineLineGrading_of_le s _ _)
   replace sz := sz.trans_eq (hIterateAdd 1 7)
-  have hValTransfer : ∀ {k a t} {u : _ → Fin t → ℂ}, w = k * a → t ≤ F B → (∀ i, D.hFLe3 _ k (u · i)) → Db D k u → Val F^[2] D (s.affineLineGrading 11) u →
+  have hValTransfer : ∀ {k a t} {u : _ → Fin t → ℂ}, w = k * a → t ≤ F B → (∀ i, D.IsAutomorphicForm _ k (u · i)) → Db D k u → Val F^[2] D (s.affineLineGrading 11) u →
       HasScaledHomogeneousExpansion D (fun z => σ z = z) 1 η (hVertical D a u) := fun {k a t u} hSizeEq5 l coordForm complexDimension2 v' =>
     have : levelPowerOperator s (w + r) 8 := ⟨sz⟩
     have : levelPowerOperator s t 1 := ⟨l.trans (e 1).ge⟩

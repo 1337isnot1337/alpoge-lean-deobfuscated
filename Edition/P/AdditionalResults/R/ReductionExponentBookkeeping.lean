@@ -39,8 +39,8 @@ theorem change_support_weight_bound (hW : IntegralChangeOfBasis W) (t : τ → �
     exact congrArg (fun u => span _ (insert 1 (range u))) (funext fun a => (algebraMap_reduce _ _).symm)
   rw [e1, e2, a1.1, a2.1, a3.1, b1, b2, first_index_card_le_two_pow_T, first_construction_cost_le_size, hSpanEq]
   exact curve_valuation_ratio_cases _ _ _ _ _ _ _
-theorem one2 (cartier_span_product_statement : CartierProductCompatibility) (lim : ExistsGrowthSubmodule) (hW : IntegralChangeOfBasis W) {t : τ → Ω} {y : κ → R} {D₀ D₁ D₂} (f₀ : hFLe3 (k := Qbar) t D₀) (f₁ : hFLe3 (k := Qbar) (Sum.elim (algebraMap Ω R ∘ t) y) D₁)
-    (f₂ : hFLe3 (k := Qbar) (Z t y ι) D₂) (un : ∀ D, hFLe3 (k := Qbar) (Z t y ι) D → D = D₂) {V K : Submodule Ω R} {M 𝒦 : Submodule Qbar L} (hSpanLe17 : V.FG) (hKFG3 : K.FG) (hMFG2 : M.FG)
+theorem one2 (cartier_span_product_statement : CartierProductCompatibility) (lim : ExistsGrowthSubmodule) (hW : IntegralChangeOfBasis W) {t : τ → Ω} {y : κ → R} {D₀ D₁ D₂} (f₀ : TranscendenceBasisWithDualDerivations (k := Qbar) t D₀) (f₁ : TranscendenceBasisWithDualDerivations (k := Qbar) (Sum.elim (algebraMap Ω R ∘ t) y) D₁)
+    (f₂ : TranscendenceBasisWithDualDerivations (k := Qbar) (Z t y ι) D₂) (un : ∀ D, TranscendenceBasisWithDualDerivations (k := Qbar) (Z t y ι) D → D = D₂) {V K : Submodule Ω R} {M 𝒦 : Submodule Qbar L} (hSpanLe17 : V.FG) (hKFG3 : K.FG) (hMFG2 : M.FG)
     (hKFG2 : 𝒦.FG) {m N i c c' l : ℕ} {b : Fin l → Ω} (hb : range t ⊆ range b)
     (hBlockSum2 : consistentBlockSum W t y (m + 2) N fun p _ C J => ∀ g ∈ residueImageSpan (W Ω p) (W R p) V ^ (J - i) * residueImageSpan _ _ K, C g ∈ residueImageSpan (W Ω p) (W R p) V) (hSpanK : span Ω (𝒦 : Set L) = pm ι K)
     (hGrowthK : ∀ g ∈ 𝒦, Good Qbar t y ι ((m + 2) * (N + i)) c' b g) (hM : ∀ g ∈ M, Good Qbar t y ι (m + 2) c b g ∧ g ∈ pm ι V) : ∃ M' : Submodule Qbar L, M'.FG ∧

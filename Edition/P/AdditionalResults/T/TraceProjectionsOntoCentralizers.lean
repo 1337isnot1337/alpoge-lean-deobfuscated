@@ -171,7 +171,7 @@ theorem neg_symplectic_form_invariant {h : ℕ} {τ : CoordinateFamily h} (hτ :
 theorem centralizer_condition_of_common_input {h : ℕ} {τ : CoordinateFamily h} (adj : IntegralAdjointsAndTraceNondegeneracy) (hτ : τ ∈ siegelProof h) :
     ThetaMatrixArithmetic.TraceNondegenerate (centralizerSubmodule (Siegel2.partner τ : Set (MatrixFamily h ℚ)) : Set (MatrixFamily h ℚ)) := by
   intro x hx hXProp
-  obtain ⟨m, B, hm, hB⟩ := ThetaMatrixArithmetic.Z.scale_transfer_props x
+  obtain ⟨m, B, hm, hB⟩ := ThetaMatrixArithmetic.Z.exists_int_multiple_matrix x
   have hAdj := (adj Unit (SymplecticIndex h) (Scheme2.ofComplexStructure (-hcLe2 τ)) (fun _ => 1) (-Matrix.J (Fin h) ℤ) ⊥ (neg_symplectic_form_invariant hτ)).2
   have hxc := (mem_centralizer_iff_commute_real hτ x).1 hx
   have hActionEq : intMatrixCast4 ℝ B = (m : ℝ) • Siegel2.toR x := by

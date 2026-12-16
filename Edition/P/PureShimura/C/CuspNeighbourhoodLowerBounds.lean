@@ -28,7 +28,7 @@ theorem unitBound3 : domainActionMatrix D 1 = 1 := HermitianTransfer.B.cast_inte
 
 theorem tensorEval (cn : ProjectiveThetaImageInvariance) (lv : F.CanonicalHeights2) (scaleChain : poincareSeriesConvergence) (M : ℕ) {g : SquareMatrix D.n ℂ} {C : ℝ} {c : ℕ} (h : DegreeBoundCondition g C c) :
     ∃ (ι : Type) (G : ι → SquareMatrix D.n ℂ) (i₁ : ι), (∀ y ∈ D.X, D.idx5 (G i₁) y = D.idx5 g y ∧ ∀ i, D.idx5 (G i) y ≠ 0) ∧
-      ∀ k, 2 * c + 2 ≤ k → D.hFLe3 M k (fun y => ∑' i, 1 / D.idx5 (G i) y ^ k) ∧
+      ∀ k, 2 * c + 2 ≤ k → D.IsAutomorphicForm M k (fun y => ∑' i, 1 / D.idx5 (G i) y ^ k) ∧
         ∀ y ∈ D.X, Summable fun i => ‖1 / D.idx5 (G i) y ^ k‖ := by
   choose γ hγ eγ using fun φ : LayeredIndex M g => φ.2
   have ia := fun δ (h : δ ∈ D.level2 M) => (((lv D M).1 δ).1 h).1
@@ -70,7 +70,7 @@ theorem tensorEval (cn : ProjectiveThetaImageInvariance) (lv : F.CanonicalHeight
 
 theorem val (idealUnit : domainAutomorphismProperties) (cn : ProjectiveThetaImageInvariance) (lv : F.CanonicalHeights2) (scaleChain : poincareSeriesConvergence) (M : ℕ) {g : SquareMatrix D.n ℂ} {C : ℝ} {c : ℕ} (h : DegreeBoundCondition g C c)
     (a : D.NilpotentConeData) (hg : ∀ z, D.bracket2 D.y₀ * g * D.e2 (a.coordVal z) = D.bracket2 D.y₀ * g) {x : Vec2 D.n ℝ} (hx : x ∈ D.X) :
-    ∃ k f l, 0 < k ∧ D.hFLe3 M k f ∧ l ≠ 0 ∧ ∀ y : ℝ → Vec2 D.n ℝ, (∀ t : ℝ, 0 ≤ t → D.shift_invariant_of_le (a.coordVal fun _ => I * t) x (y t)) →
+    ∃ k f l, 0 < k ∧ D.IsAutomorphicForm M k f ∧ l ≠ 0 ∧ ∀ y : ℝ → Vec2 D.n ℝ, (∀ t : ℝ, 0 ≤ t → D.shift_invariant_of_le (a.coordVal fun _ => I * t) x (y t)) →
       Tendsto (fun t : ℝ => f (y t) / D.idx5 (D.e2 (a.coordVal fun _ => I * t)) x ^ k) atTop (𝓝 l) := by
   obtain ⟨ι, G, i₁, h1, h2⟩ := tensorEval cn lv scaleChain M h
   choose p hp using fun i => doubleCoverPoly a (G i) 1 x
@@ -116,7 +116,7 @@ theorem norm_exp_div_two_mul (M : ℕ) (z : ℂ) : ‖ex (z / (2 * M))‖ = Real
   simp
 
 theorem exists_lower_bound_of_tendsto_ne_zero (ch : BoundedFrobeniusPrime) (idealUnit : domainAutomorphismProperties) (cn : ProjectiveThetaImageInvariance) (guardedPhi : SideFactorFamily) {M : ℕ} (M0 : 0 < M) (a : D.NilpotentConeData) {x₀ : Vec2 D.n ℝ}
-    (hx : x₀ ∈ D.X) {k f} {l : ℂ} (hf : D.hFLe3 M k f) (hLNe2 : l ≠ 0)
+    (hx : x₀ ∈ D.X) {k f} {l : ℂ} (hf : D.IsAutomorphicForm M k f) (hLNe2 : l ≠ 0)
     (h : ∀ y : ℝ → Vec2 D.n ℝ, (∀ t : ℝ, 0 ≤ t → D.shift_invariant_of_le (a.coordVal fun _ => I * t) x₀ (y t)) →
       Tendsto (fun t : ℝ => f (y t) / D.idx5 (D.e2 (a.coordVal fun _ => I * t)) x₀ ^ k) atTop (𝓝 l)) :
     ∃ R : ℝ, 0 ≤ R ∧ ∀ᶠ x in 𝓝[D.X] x₀, ∀ z y, (∀ j, R ≤ (z j).im) → D.shift_invariant_of_le (a.coordVal z) x y →
@@ -194,7 +194,7 @@ theorem finite_cusp_cover_of_inputs (hc : Lie.Comparison2) (ch : BoundedFrobeniu
     (rational_subspace_slice_result : localSliceParametrization) (cusp_factor_counting_bound_holds : cuspFactorCountingBound) : finiteCover := by
   intro D M P c U y₁ M0 c0 hU
   refine (exists_level {y | y ∈ D.scheme_bound_of_auxiliary_inputs U y₁ ∧ D.IntegralChangeOfBasis P c y} {a : D.NilpotentConeData | a.K ⊆ D.scheme_bound_of_auxiliary_inputs U y₁ ∧ (∀ j, matrixCentralizer (a.N j) ∈ U) ∧
-    ∃ k f, 0 < k ∧ D.hFLe3 M k f ∧ ActiveKeysBounded a k f} Datum2.NilpotentConeData.set fun 𝒰 hS => ?_).imp fun 𝒞 h =>
+    ∃ k f, 0 < k ∧ D.IsAutomorphicForm M k f ∧ ActiveKeysBounded a k f} Datum2.NilpotentConeData.set fun 𝒰 hS => ?_).imp fun 𝒞 h =>
       ⟨h.2.1, fun y a b => h.2.2 y ⟨a, b⟩, h.1⟩
   obtain ⟨a, b, x₀, h, pb, hN, hStepLeft, hStepRight, -, ev⟩ := sq D P c U y₁ 𝒰 c0 hU hS
   obtain ⟨g, C, c', g1, g2⟩ := cusp_factor_counting_bound_holds D b x₀ h pb

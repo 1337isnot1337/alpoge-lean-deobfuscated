@@ -25,7 +25,7 @@ def chosenScale (a b : 𝓞 F) (v : HeightOneSpectrum (𝓞 F)) : ℕ :=
   (hcc r (orderExcess a b v) (differentOrder v) (top a b v) hr).choose_spec.choose
 
 theorem chosen_scale_spec (a b : 𝓞 F) (v : HeightOneSpectrum (𝓞 F)) :
-    (weightLevelSet hcc hr a b v).eventual_base_mem = top a b v ∧ AdmissibleScale (weightLevelSet hcc hr a b v) (orderExcess a b v) (differentOrder v) (chosenScale hcc hr a b v) ∧
+    (weightLevelSet hcc hr a b v).tripleIndex = top a b v ∧ AdmissibleScale (weightLevelSet hcc hr a b v) (orderExcess a b v) (differentOrder v) (chosenScale hcc hr a b v) ∧
       r * transferCost (weightLevelSet hcc hr a b v) (orderExcess a b v) (differentOrder v) (chosenScale hcc hr a b v) ≤
         r * min (orderExcess a b v) 1 + (r + 2) * differentOrder v + orderExcess a b v :=
   (hcc r (orderExcess a b v) (differentOrder v) (top a b v) hr).choose_spec.choose_spec
@@ -162,11 +162,11 @@ def infinitePlaceDefect (v : InfinitePlace F) : ℝ :=
   placeThreshold hcc hr θ a b t (.inr (low a b v)) (.inr v) -
     power2 r * RelationIndex3.leadOrder (Sum.inr (low a b v) : RelationIndex3 r) (placeOrders θ a b t (.inr (low a b v)) (.inr v))
 
-theorem aeval_first_eq_triple_entry (f : RelationIndex3 r) : aeval (localAssignment a b (t f)) f.selectedLinearForm = ![a, b, a + b] f.eventual_base_mem := by
-  unfold RelationIndex3.selectedLinearForm; generalize f.eventual_base_mem = j; fin_cases j <;> simp [localAssignment]
+theorem aeval_first_eq_triple_entry (f : RelationIndex3 r) : aeval (localAssignment a b (t f)) f.selectedLinearForm = ![a, b, a + b] f.tripleIndex := by
+  unfold RelationIndex3.selectedLinearForm; generalize f.tripleIndex = j; fin_cases j <;> simp [localAssignment]
 
-theorem aeval_snd_eq_companion_entry (f : RelationIndex3 r) : aeval (localAssignment a b (t f)) f.snd = ![b, a, a] f.eventual_base_mem := by
-  unfold RelationIndex3.snd; generalize f.eventual_base_mem = j; fin_cases j <;> simp [localAssignment]
+theorem aeval_snd_eq_companion_entry (f : RelationIndex3 r) : aeval (localAssignment a b (t f)) f.snd = ![b, a, a] f.tripleIndex := by
+  unfold RelationIndex3.snd; generalize f.tripleIndex = j; fin_cases j <;> simp [localAssignment]
 
 theorem order_aeval_shift_factor_eq_zero {f : RelationIndex3 r} (hF : AdmissibleTriple f θ a b (t f)) (v : HeightOneSpectrum (𝓞 F)) {G : ℝ}
     (hG : f.OrderConditions (finiteOrders f a b (t f) v) G) : primeMultiplicity2 v (aeval (localAssignment a b (t f)) f.scaleParameter) = 0 := by
@@ -347,7 +347,7 @@ theorem infinite_threshold_excess_lower_bound (ht : ∀ f, Good hcc hr θ a b S 
   have h0 : infiniteOrders (Sum.inr j : RelationIndex3 r) θ a b (t (.inr j)) v 0 =
       θ - Real.log (v ((![a, b, a + b] j : 𝓞 F) : F)) := by
     show (1 : ℕ) * θ - Real.log (v ((aeval (localAssignment a b (t (.inr j))) (RelationIndex3.selectedLinearForm (Sum.inr j : RelationIndex3 r)) : 𝓞 F) : F)) = _
-    rw [aeval_first_eq_triple_entry]; simp [RelationIndex3.eventual_base_mem]
+    rw [aeval_first_eq_triple_entry]; simp [RelationIndex3.tripleIndex]
   have hlo : RelationIndex3.leadOrder (Sum.inr j : RelationIndex3 r) (placeOrders θ a b t (.inr j) (.inr v)) = placeOrders θ a b t (.inr j) (.inr v) 5 := by
     simp [RelationIndex3.leadOrder, RelationIndex3.e]
   unfold placeThreshold
@@ -376,7 +376,7 @@ theorem low_log_deficit_nonneg (ht : ∀ f, Good hcc hr θ a b S f (t f)) (v : I
   have h0 : infiniteOrders (Sum.inr j : RelationIndex3 r) θ a b (t (.inr j)) v 0 =
       θ - Real.log (v ((![a, b, a + b] j : 𝓞 F) : F)) := by
     show (1 : ℕ) * θ - Real.log (v ((aeval (localAssignment a b (t (.inr j))) (RelationIndex3.selectedLinearForm (Sum.inr j : RelationIndex3 r)) : 𝓞 F) : F)) = _
-    rw [aeval_first_eq_triple_entry]; simp [RelationIndex3.eventual_base_mem]
+    rw [aeval_first_eq_triple_entry]; simp [RelationIndex3.tripleIndex]
   rw [h0] at hG; exact hG
 
 theorem abs_infinite_threshold_excess_le (ht : ∀ f, Good hcc hr θ a b S f (t f)) (v : InfinitePlace F) :
@@ -388,7 +388,7 @@ theorem abs_infinite_threshold_excess_le (ht : ∀ f, Good hcc hr θ a b S f (t 
   have h0 : infiniteOrders (Sum.inr j : RelationIndex3 r) θ a b (t (.inr j)) v 0 =
       θ - Real.log (v ((![a, b, a + b] j : 𝓞 F) : F)) := by
     show (1 : ℕ) * θ - Real.log (v ((aeval (localAssignment a b (t (.inr j))) (RelationIndex3.selectedLinearForm (Sum.inr j : RelationIndex3 r)) : 𝓞 F) : F)) = _
-    rw [aeval_first_eq_triple_entry]; simp [RelationIndex3.eventual_base_mem]
+    rw [aeval_first_eq_triple_entry]; simp [RelationIndex3.tripleIndex]
   have hlo : RelationIndex3.leadOrder (Sum.inr j : RelationIndex3 r) (placeOrders θ a b t (.inr j) (.inr v)) = placeOrders θ a b t (.inr j) (.inr v) 5 := by
     simp [RelationIndex3.leadOrder, RelationIndex3.e]
   unfold placeThreshold

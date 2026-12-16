@@ -120,7 +120,7 @@ lemma ExactReduction.comp (r : (ι → F) → κ → F) (hr : ∀ j, DependsOnOn
     ExactReduction 0 0 0 (fun x => g fun h => r (x h)) g := by
   letI := Val.empty2
   refine ⟨Empty, inferInstance, fun x => ∏ g : BinaryVector T, (1 : LaurentPoly), fun y => r (y ∘ Sum.inl), by simp,
-    hasFamilySizeWithAdvice.compare_of_coordinate_dependence representable_one, fun _ => IsSign.abelianProd fun _ => IsSign.one2, fun k => (hr k).reindex2 _, fun x => ?_⟩
+    hasFamilySizeWithAdvice.prod_of_hasSizeBound representable_one, fun _ => IsSign.abelianProd fun _ => IsSign.one2, fun k => (hr k).reindex2 _, fun x => ?_⟩
   simp [Fintype.sum_unique]
 variable [V : Val] [Fintype ι] [Fintype κ] {Frame2 : Frame} {h i i₁ : ℕ} {p q : BoxBudget}
 private lemma Box.mono_of_span_eq (H : Box Frame2 h i p f) (e : p.Le q) (he : q.span = p.span) : Box Frame2 h i q f := by

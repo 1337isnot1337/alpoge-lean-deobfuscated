@@ -39,7 +39,7 @@ theorem window_bounds_of_subset (hη : 0 < η) (hl : 0 < l) (h : joinShiftedUnit
   (Set.Ioo_subset_Ioo_iff (lo_lt_hi2 hη hl)).1 h
 
 theorem window_parameters_of_bounds (hp : 7 ≤ p) (hη : 0 < η) (hEtaLtQuarter : η < 1 / 4) (hl : 0 < l)
-    (h : 2 ≤ lo η l ∧ upperWindow η l ≤ p / 2) : Orthogonal2 p η l := by
+    (h : 2 ≤ lo η l ∧ upperWindow η l ≤ p / 2) : WindowParameterBounds p η l := by
   unfold lo upperWindow at h
   exact ⟨hp, hη, hEtaLtQuarter, by nlinarith [h.1], by nlinarith [h.2]⟩
 
@@ -59,10 +59,10 @@ theorem window_sum_apply_of_not_mem {Λ : Finset ℝ} (c : ℝ → ℝ≥0) (hμ
   rw [Finset.sum_apply]
   exact Finset.sum_eq_zero fun l hl => by simp [windowIndicator, hμ l hl]
 
-def discriminant_estimates_le_bound (p : ℕ) (η : ℝ) : ℕ := ⌈p / (ratio_const_of_sq_eq η - 1)⌉₊
+def stepCount (p : ℕ) (η : ℝ) : ℕ := ⌈p / (ratio_const_of_sq_eq η - 1)⌉₊
 open Classical in
 def gradedFamily (p : ℕ) (U : Set ℝ) (η : ℝ) : Finset ℝ :=
-  ((Finset.range (discriminant_estimates_le_bound p η)).image (gridPoint2 1 η 2)).filter fun l => joinShiftedUnit η l ⊆ U
+  ((Finset.range (stepCount p η)).image (gridPoint2 1 η 2)).filter fun l => joinShiftedUnit η l ⊆ U
 def windowApprox (p : ℕ) (U : Set ℝ) (η : ℝ) (g : ℝ → ℝ≥0) : ℝ → ℝ≥0 :=
   ∑ l ∈ gradedFamily p U η, g (lo η l) • windowIndicator η l
 
@@ -99,12 +99,12 @@ theorem interior_windows_admissible (hp : 7 ≤ p) (hU : U ⊆ Set.Ioo 2 (p / 2 
   ⟨fun _ hl => window_parameters_of_bounds hp hη hEtaLtQuarter (interior_center_pos hη hEtaLtQuarter hl)
     (window_bounds_of_subset hη (interior_center_pos hη hEtaLtQuarter hl) ((window_subset_of_mem_centers hl).trans hU)), interior_windows_separated hη hEtaLtQuarter⟩
 
-theorem le_ratio_pow_window_count : (p : ℝ) ≤ ratio_const_of_sq_eq η ^ discriminant_estimates_le_bound p η := by
+theorem le_ratio_pow_window_count : (p : ℝ) ≤ ratio_const_of_sq_eq η ^ stepCount p η := by
   have r := (ratio_bounds hη hEtaLtQuarter).1
   have hn := (div_le_iff₀ (sub_pos.2 r)).1 (Nat.le_ceil ((p : ℝ) / (ratio_const_of_sq_eq η - 1)))
-  have hb := one_add_mul_le_pow (a := ratio_const_of_sq_eq η - 1) (by linarith) (discriminant_estimates_le_bound p η)
+  have hb := one_add_mul_le_pow (a := ratio_const_of_sq_eq η - 1) (by linarith) (stepCount p η)
   rw [add_sub_cancel] at hb
-  unfold discriminant_estimates_le_bound at hb ⊢
+  unfold stepCount at hb ⊢
   linarith
 
 theorem window_approx_eq_nearby_value (hμ : μ ∈ Set.Ioo 2 (p / 2 : ℝ)) (off : ∀ k : ℕ, μ ≠ 2 * ratio_const_of_sq_eq η ^ k)
@@ -120,7 +120,7 @@ theorem window_approx_eq_nearby_value (hμ : μ ∈ Set.Ioo 2 (p / 2 : ℝ)) (of
     rw [joinShiftedUnit, lo_centre hEtaLtQuarter, upper_centre] at hx
     refine ball (Metric.mem_closedBall.2 ?_)
     rw [Real.dist_eq, abs_le]; constructor <;> linarith [hx.1, hx.2]
-  have hKLtCutoff : k < discriminant_estimates_le_bound p η := by
+  have hKLtCutoff : k < stepCount p η := by
     by_contra h
     linarith [pow_le_pow_right₀ r1.le (not_lt.1 h), le_ratio_pow_window_count hη hEtaLtQuarter (p := p), hμ.2,
       (p.cast_nonneg : (0 : ℝ) ≤ p)]

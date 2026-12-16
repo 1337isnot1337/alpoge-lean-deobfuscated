@@ -18,7 +18,7 @@ open Coordinates4 (Qbar)
 
 theorem ultralimitFiltration (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (coordinate_bound_of_frame : UniformBounds2.jacobianBoundOrAdaptedBasis) (conductor_bounds_of_weight_zero_quotient : UniformBounds2.localJacobianBoundProperties) : UniformBounds2.ExistsGrowthSubmodule := by
   intro W R L σ _ _ _ _ _ z s r G H s0 hsNe hrMem D hD
-  have fr : ∀ {z : σ → L} {D}, hFLe3 (k := Qbar) z D → Frame2 (k := Qbar) z D := fun h => ⟨h.dual, h.tb.1, h.fin, h.sector_and_auxiliary_inputs⟩
+  have fr : ∀ {z : σ → L} {D}, TranscendenceBasisWithDualDerivations (k := Qbar) z D → Frame2 (k := Qbar) z D := fun h => ⟨h.dual, h.tb.1, h.fin, h.sector_and_auxiliary_inputs⟩
   obtain ⟨M, hSmulFixed, hDepthCeil, hMinimal⟩ := exists_minimal_fg_submodule (fun M : Submodule Qbar L => DerivationHeights.ModPReduction.Good W z s G {r} (fun _ => H) M)
     (DerivationHeights.ModPReduction.localPairing DerivationHeights.ModPReduction.reductionAxioms_holds DerivationHeights.ModPReduction.residue_degree_trace_compat W R L σ z D s G {r} (fun _ => H) (fr hD) s0 hsNe fun _ => hrMem)
   refine ⟨M, hSmulFixed, hDepthCeil, fun Ω _ _ _ _ _ U fU hfU => ?_, fun O hRelDim a β hβ hy g hg => ?_⟩

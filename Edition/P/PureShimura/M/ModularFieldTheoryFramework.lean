@@ -132,7 +132,7 @@ structure TorsionExponents (T : AuxiliaryBounds) (D : Datum2) where
   can : T.IsCanonicalAction ∧ T.n = complexDimension2 D.L D.y₀
   sec : Vec2 D.n ℝ → T.X
   sc : ∀ y ∈ D.X, pr (sec y) = y ∧ ∀ g, ∃ s : ℂˣ, sec (normProduct.translateWitt (mat g) y) = s • g • sec y ∧ s.1 = D.idx5 (normProduct.criterion_of_coordinate_denominators (mat g)) y ^ T.k
-  coordForm : ∀ M j (f : Vec2 D.n ℝ → ℂ), 0 < M → (D.hFLe3 M (T.k * j) f ↔ ∃ (l : ℕ) (c : Fin l → ℂ) (g : Fin l → T.R), (∀ i, T.extendedDegree j (g i) ∧
+  coordForm : ∀ M j (f : Vec2 D.n ℝ → ℂ), 0 < M → (D.IsAutomorphicForm M (T.k * j) f ↔ ∃ (l : ℕ) (c : Fin l → ℂ) (g : Fin l → T.R), (∀ i, T.extendedDegree j (g i) ∧
     ∀ a, ∀ γ ∈ D.level2 M, mat a = normProduct.queryKey γ.1 → T.ρ a (g i) = g i) ∧ ∀ y ∈ D.X, f y = ∑ i, c i * T.ev (sec y) (g i))
 structure Is {T : AuxiliaryBounds} {D D' : Datum2} (o : TorsionExponents T D) (α : Matrix (Fin D'.n) (Fin D.n) ℚ) (C : D'.ThetaFamilyData) (M : ℕ) (m : T.termModel) : Prop where
   level2 : ∀ g, g ∈ m.Γ ↔ ∃ γ ∈ D'.level2 M, α * o.mat g = normProduct.queryKey γ.1 * α

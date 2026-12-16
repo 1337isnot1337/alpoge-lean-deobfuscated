@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.FiniteCoords.Encoding3
 open Set PureShimura2.HasLocalProductExpansion MvPolynomial
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open PureShimura2.EntrywiseAnalyticAt (domainActionMatrix Control blockMinGram)
 section
 variable {ι Q : Type} [Fintype ι] [Fintype Q] {w w' : Q → ι → ℂ}
@@ -38,7 +38,7 @@ theorem binaryEquiv_ne_zero (h : ∀ q, w q ≠ 0) : productOfSums w ≠ 0 := fu
   classical
   obtain ⟨q, e⟩ := exists_factor_vanishing2 (w := w) ⊤ fun a _ => (prod_sum_eq_smul (s := 0) (w := w) (by rw [z, smul_zero]) a).trans (zero_mul _)
   exact h q (funext fun i => by simpa [Pi.single_apply] using e (Pi.single i 1) trivial)
-theorem exists_proportional_factor2 (h : ∀ q, w q ≠ 0) (q₀ : Q) (h' : w' q₀ ≠ 0) (p : Orthogonal2 (productOfSums w) (productOfSums w')) : ∃ q, Orthogonal2 (w q) (w' q₀) := by
+theorem exists_proportional_factor2 (h : ∀ q, w q ≠ 0) (q₀ : Q) (h' : w' q₀ ≠ 0) (p : NonzeroScalarProportional (productOfSums w) (productOfSums w')) : ∃ q, NonzeroScalarProportional (w q) (w' q₀) := by
   classical
   obtain ⟨s, s0, e⟩ := p
   obtain ⟨q, z⟩ := exists_factor_vanishing2 (w := w) (Fintype.linearCombination ℂ (w' q₀)).ker fun a u => (mul_eq_zero.1 ((prod_sum_eq_smul e a).symm.trans
@@ -76,7 +76,7 @@ variable {D : Datum2} {Γ Λ : Subgroup (IntGL D.n)} {k w : ℕ} {y : Vec2 D.n �
 structure Good (D : Datum2) (Λ Γ : Subgroup (IntGL D.n)) (w : ℕ) (f : Vec2 D.n ℝ → ι → ℂ) : Prop where
   coordForm : ∀ i, D.IsHolomorphicAtIdentity (f · i) ∧ AutomorphyHypothesis D Λ w (f · i) ∧ Control D w (f · i)
   ne : ∀ y ∈ D.X, f y ≠ 0
-  sep : ∀ x ∈ D.X, ∀ y ∈ D.X, Orthogonal2 (f x) (f y) → y ∈ relfinrank_bounds_of_orbit_card Γ {x}
+  sep : ∀ x ∈ D.X, ∀ y ∈ D.X, NonzeroScalarProportional (f x) (f y) → y ∈ relfinrank_bounds_of_orbit_card Γ {x}
   alg : ∀ y, D.IsSpecialPoint y → AlgebraicUpToScalar (f y)
 theorem Good.fin {f : Vec2 D.n ℝ → ι → ℂ} (G : Good D Λ Γ w f) : ∃ (r : ℕ) (u : Vec2 D.n ℝ → Fin r → ℂ), Good D Λ Γ w u :=
   have e := (Fintype.equivFin ι).symm

@@ -61,7 +61,7 @@ lemma flagged_box_direct_bound (hN : N ≤ 2 ^ k) (hb : τ + u + 2 * k + 4 ≤ b
   intro Q J CodeBit Kv _ _ _ _ hQ hIndexJ hCardLeTau hLogBound6
   refine Box.of_dist_le2 ?_ fun x => IsSign.abelianProd fun g => IsSign.abelianProd fun q => IsSign.indicator2 _
   let := Val.empty2
-  exact hasFamilySizeWithAdvice.compare_of_coordinate_dependence (of_size_le (prod_uniform fun q => reindex_vars (flagged_consistency_cost_bound (CodeBit := CodeBit) (Kv := Kv) hIndexJ hN (by omega)) fun p => (q, p))
+  exact hasFamilySizeWithAdvice.prod_of_hasSizeBound (of_size_le (prod_uniform fun q => reindex_vars (flagged_consistency_cost_bound (CodeBit := CodeBit) (Kv := Kv) hIndexJ hN (by omega)) fun p => (q, p))
     (Nat.mul_le_mul_right _ hQ))
 
 lemma flagged_box_double_exponent (hN : N ≤ 2 ^ (2 * η)) (hu : (τ + η + 1) ^ 5 ≤ u) (hm : W * 2 ^ (2 * η) * u ≤ m)

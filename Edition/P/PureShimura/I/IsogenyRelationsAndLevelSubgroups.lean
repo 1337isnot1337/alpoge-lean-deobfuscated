@@ -13,7 +13,7 @@ namespace PureShimura2.LatticeModel.B
 open Matrix Datum2 K
 open Transfer4 (logT queryKey)
 open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 variable {D : Datum2} {p d M N m : ℕ} {a b k t t' κ γ η : SquareMatrix D.n (HasBoundedProjectiveCoords p)} {q : PrimesAwayFromP p}
 
 theorem exists_int_approx (h : m ≠ 0) : ∀ x : HasBoundedProjectiveCoords p, (∀ q, ‖x q‖ ≤ 1) → ∃ z : ℤ, ∀ q : PrimesAwayFromP p, ‖(z : ℚ_[q.1.1]) - x q‖ ≤ ‖(m : ℚ_[q.1.1])‖ := by
@@ -93,7 +93,7 @@ theorem withinBounds_of_rel (r : IntegralChangeOfBasis P Q) : P.withinBounds := 
 theorem mem_domain_of_withinBounds (o : P.withinBounds) : P.y ∈ D.X := let ⟨_, c⟩ := o.1; c.1
 theorem act_act (P : CoordinateFamily e) (a b) : (P.height_properties_of_number_field_eq a).height_properties_of_number_field_eq b = P.height_properties_of_number_field_eq (a * b) := congrArg (CoordinateFamily.mk P.y · P.E) (mul_assoc _ _ _)
 theorem act_one8 (P : CoordinateFamily e) : P.height_properties_of_number_field_eq 1 = P := congrArg (CoordinateFamily.mk P.y · P.E) (mul_one _)
-theorem coord_ratio_eq {κ : Type} {x x' : κ → ℂ} (h : Orthogonal2 x x') (j i) : x' j / x' i = x j / x i :=
+theorem coord_ratio_eq {κ : Type} {x x' : κ → ℂ} (h : NonzeroScalarProportional x x') (j i) : x' j / x' i = x j / x i :=
   let ⟨_, z, e⟩ := h; e ▸ mul_div_mul_left _ _ z
 theorem chartClose_of_congruence_translates {δ δ' : IntGL D.n} (g : δ ∈ D.level2 3) (g' : δ' ∈ D.level2 3) {y y'} (m : y ∈ D.X) (m' : y' ∈ D.X)
     (h : normProduct.SubFamily e.w C 3 0 (act2 δ y) (act2 δ' y')) : normProduct.SubFamily e.w C 3 0 y y' := by
@@ -174,7 +174,7 @@ theorem chartClose_of_rel (r : IntegralChangeOfBasis P Q) (u : P.a ∈ levelCong
   obtain ⟨δ₂, g₂, e₂⟩ := exists_congruence_of_related h3 (eq' b) v this
   rw [e₁, e₂, ← mulVec_castInt_eq, ← mulVec_castInt_eq δ₁, ← rational_action_mul, ← castGL_mul, mulVec_castInt_eq] at s
   exact chartClose_of_congruence_translates (mul_mem g g₁) g₂ o m s
-theorem exists_frobenius_frame (o : P.withinBounds) : ∃ P', Frame2 P P' ∧ (P.a ∈ levelCongruenceSet D p 3 → P'.a ∈ levelCongruenceSet D p 3) ∧ Orthogonal2 (fun i => e.v.σ (C.θ 3 P.y i)) (C.θ 3 P'.y) :=
+theorem exists_frobenius_frame (o : P.withinBounds) : ∃ P', Frame2 P P' ∧ (P.a ∈ levelCongruenceSet D p 3 → P'.a ∈ levelCongruenceSet D p 3) ∧ NonzeroScalarProportional (fun i => e.v.σ (C.θ 3 P.y i)) (C.θ 3 P'.y) :=
   let ⟨y, u, m, c⟩ := exists_frobenius_conjugate_point e (mem_domain_of_withinBounds o); let ⟨u', a, b⟩ := exists_congruence_lift2 h3 e m
   ⟨⟨y, u' * P.a, P.E⟩, ⟨u, u', m, b, rfl⟩, levelSet_mul_mem a, c⟩
 theorem related_of_two_frames (h : Frame2 P P') (h' : Frame2 P Q') : IsogenyRelated P' Q' := by

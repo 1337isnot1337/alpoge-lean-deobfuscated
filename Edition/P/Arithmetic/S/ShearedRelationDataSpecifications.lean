@@ -13,8 +13,8 @@ open AuxiliaryTheory.CoordinateModels.PrimeFactorGroups (ex)
 def BoundedShearedCoordinatesExist : Prop := ∀ (F : Type) [Field F] [NumberField F] (q : ℕ) (G : MvPolynomial (Fin 2) (𝓞 F)) (B : ℝ)
   (a b : 𝓞 F), G ≠ 0 → G.IsHomogeneous q → 0 ≤ B → (∀ i, logHouse (G.coeff i) ≤ B) → b ≠ 0 → evalBinaryForm G a b ≠ 0 →
     ∃ (num den : 𝓞 F) (j : ℕ), ((num : 𝓞 F) - j * den) * b = den * a ∧ den ≠ 0 ∧
-      evalBinaryForm (shearMatrix (j : 𝓞 F) G) num den ≠ 0 ∧ evalBinaryForm (shearMatrix (j : 𝓞 F) G) 0 1 ≠ 0 ∧
-      (∀ i, logHouse ((shearMatrix (j : 𝓞 F) G).coeff i) ≤ B + q * Real.log (2 * (finrank ℚ F + q + 1)) + Real.log (q + 1)) ∧
+      evalBinaryForm (shearPoly (j : 𝓞 F) G) num den ≠ 0 ∧ evalBinaryForm (shearPoly (j : 𝓞 F) G) 0 1 ≠ 0 ∧
+      (∀ i, logHouse ((shearPoly (j : 𝓞 F) G).coeff i) ≤ B + q * Real.log (2 * (finrank ℚ F + q + 1)) + Real.log (q + 1)) ∧
       (∀ w : InfinitePlace F, StatementData.ht ((a : F) / b) - finrank ℚ F * onePlusLogAbsDiscriminant F -
         Real.log (2 * (finrank ℚ F + q + 1)) ≤ Real.log (w (num : F))) ∧
       logHouse num ≤ StatementData.ht ((a : F) / b) + onePlusLogAbsDiscriminant F + Real.log (finrank ℚ F + q + 1) ∧

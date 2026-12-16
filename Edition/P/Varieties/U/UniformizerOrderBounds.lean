@@ -166,12 +166,12 @@ variable {k E : Type} [Field k] [CharZero k] [Field E] [Algebra k E] {n l : ℕ}
   {O : ValuationSubring E}
 
 omit [CharZero k] in
-theorem jacobian_eq_one_of_dual4 (a : hFLe3 z D) : map_log_jacobian_det D z = 1 := by
+theorem jacobian_eq_one_of_dual4 (a : TranscendenceBasisWithDualDerivations z D) : map_log_jacobian_det D z = 1 := by
   have : (of fun a b => D a (z b)) = (1 : Matrix (Fin n) (Fin n) E) := by
     ext i j; rw [of_apply, a.dual, one_apply]
   rw [map_log_jacobian_det, this, det_one]
 
-theorem jacobian_valuation_le_of_uniformizer (dvr_of_transcendence_center : adaptedBasisProperties) (hOrderBound9 : localJacobianBoundProperties) (a : hFLe3 z D) {u : Fin n → E} {i : Fin n} (d : IsValuationAdaptedBasis k O u i) (h : Uniform2 O (u i)) {u' : Fin n → E}
+theorem jacobian_valuation_le_of_uniformizer (dvr_of_transcendence_center : adaptedBasisProperties) (hOrderBound9 : localJacobianBoundProperties) (a : TranscendenceBasisWithDualDerivations z D) {u : Fin n → E} {i : Fin n} (d : IsValuationAdaptedBasis k O u i) (h : Uniform2 O (u i)) {u' : Fin n → E}
     (m : ∀ j, u' j ∈ O) : O.valuation (map_log_jacobian_det D u') ≤ O.valuation (map_log_jacobian_det D u) := by
   simpa using ((hOrderBound9 k E a.fg _ z D a O (dvr_of_transcendence_center k E a.fg _ O u i d).1).2.1 u i 1 (map_log_jacobian_det D u') 1 d h).1 ⟨u', m, by simp⟩
 
@@ -187,11 +187,11 @@ theorem hundred_le_lam {μ : ValuationSubring E → ℕ} {x : Fin l → E} {M : 
   rw [← div_eq_inv_mul, le_div_iff₀ p]
   exact le
 
-theorem log_abs_det_eq_ord_formula (left_supplement_of_base : AnalyticFrameCoordinates) (dvr_of_transcendence_center : adaptedBasisProperties) (hOrderBound9 : localJacobianBoundProperties) (a : hFLe3 z D) {u : Fin n → E} {i : Fin n} (d : IsValuationAdaptedBasis k O u i) {ord : E → ℤ}
+theorem log_abs_det_eq_ord_formula (left_supplement_of_base : AnalyticFrameCoordinates) (dvr_of_transcendence_center : adaptedBasisProperties) (hOrderBound9 : localJacobianBoundProperties) (a : TranscendenceBasisWithDualDerivations z D) {u : Fin n → E} {i : Fin n} (d : IsValuationAdaptedBasis k O u i) {ord : E → ℤ}
     (h : IsNormalizedOrder O (u i) ord) {L : Type} [Field L] [Algebra E L] {v : AbsoluteValue L ℝ} {w : ℝ}
     (hπ : v (algebraMap E L (u i)) = Real.exp (-w))
     (hWitness : ∀ a b, v (algebraMap E L a) ≤ v (algebraMap E L b) ↔ O.valuation a ≤ O.valuation b) {u' : Fin n → E} {i' : Fin n}
-    {D' : Fin n → Derivation k E E} {s : L} (d' : IsValuationAdaptedBasis k O u' i') (h' : Uniform2 O (u' i')) (a' : hFLe3 u' D') {A : Matrix (Fin n) (Fin n) L}
+    {D' : Fin n → Derivation k E E} {s : L} (d' : IsValuationAdaptedBasis k O u' i') (h' : Uniform2 O (u' i')) (a' : TranscendenceBasisWithDualDerivations u' D') {A : Matrix (Fin n) (Fin n) L}
     (hA : ∀ j b, A j b = (if j = i' then s else 1) * algebraMap E L (D' j (z b))) {μ : ℕ}
     (hs : v s ^ max μ 1 = v (algebraMap E L (u' i')) ^ (max μ 1 - max μ 1 ⌈/⌉ μ)) :
     A.det ≠ 0 ∧ Real.log (v A.det) = -(w * (-ord (map_log_jacobian_det D u) + (1 - 1 / μ))) := by
@@ -215,7 +215,7 @@ theorem log_abs_det_eq_ord_formula (left_supplement_of_base : AnalyticFrameCoord
   push_cast
   ring
 
-theorem exists_uniform_height_conductor_bound (left_supplement_of_base : AnalyticFrameCoordinates) (dvr_of_transcendence_center : adaptedBasisProperties) (hOrderBound9 : localJacobianBoundProperties) (level2 : uniformGeneralTypeBound) (a : hFLe3 z D) {P : Type} (O : P → ValuationSubring E) (u : P → Fin n → E)
+theorem exists_uniform_height_conductor_bound (left_supplement_of_base : AnalyticFrameCoordinates) (dvr_of_transcendence_center : adaptedBasisProperties) (hOrderBound9 : localJacobianBoundProperties) (level2 : uniformGeneralTypeBound) (a : TranscendenceBasisWithDualDerivations z D) {P : Type} (O : P → ValuationSubring E) (u : P → Fin n → E)
     (i : P → Fin n) (hd : ∀ p, IsValuationAdaptedBasis k (O p) (u p) (i p) ∧ Uniform2 (O p) (u p (i p))) (hf : ∀ f, {p | f ∉ O p}.Finite)
     (hk : {p | ¬ ∀ j, PreservesValuationRingOn (D j) (O p) univ}.Finite) (ν : P → ℕ) (hν : {p | ν p ≠ 1}.Finite) (x : Fin l → E)
     (al : Algebra.IsAlgebraic (adjoin k (range x)) E) :

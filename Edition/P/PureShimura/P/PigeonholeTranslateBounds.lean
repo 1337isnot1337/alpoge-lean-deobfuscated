@@ -16,7 +16,7 @@ namespace PureShimura2.LatticeModel.B
 open Matrix Datum2 K
 open Transfer4 (logT queryKey)
 open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 variable {D : Datum2} {p N : ℕ} {a b t t' κ γ : SquareMatrix D.n (HasBoundedProjectiveCoords p)} [Fact p.Prime] {C : D.ThetaFamilyData}
 variable {e : Environment D C p} {P Q P' Q' : CoordinateFamily e}
 namespace HeckeAxioms

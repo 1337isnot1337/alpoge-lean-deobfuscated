@@ -59,34 +59,34 @@ theorem reindexed_ne_zero {k I : Type} [Zero k] {r : ℕ} (a : ℕ → k) (e : I
 
 variable {I J : Type} {r : ℕ} (leftIndex4 : I → Fin r) (rightIndex3 : J → Fin r)
 
-def discriminant_estimates_le_bound : I ⊕ J → ℕ := Sum.elim (fun i => 2 * leftIndex4 i) fun j => 2 * rightIndex3 j + 1
+def interleave : I ⊕ J → ℕ := Sum.elim (fun i => 2 * leftIndex4 i) fun j => 2 * rightIndex3 j + 1
 
-theorem interleave_lt : ∀ v, discriminant_estimates_le_bound leftIndex4 rightIndex3 v < 2 * r
-  | .inl i => by have := (leftIndex4 i).2; simp only [discriminant_estimates_le_bound, Sum.elim_inl]; omega
-  | .inr i => by have := (rightIndex3 i).2; simp only [discriminant_estimates_le_bound, Sum.elim_inr]; omega
+theorem interleave_lt : ∀ v, interleave leftIndex4 rightIndex3 v < 2 * r
+  | .inl i => by have := (leftIndex4 i).2; simp only [interleave, Sum.elim_inl]; omega
+  | .inr i => by have := (rightIndex3 i).2; simp only [interleave, Sum.elim_inr]; omega
 
-theorem interleave_injective (hI : leftIndex4.Injective) (hIndexJ : rightIndex3.Injective) : (discriminant_estimates_le_bound leftIndex4 rightIndex3).Injective := by
-  rintro (i | i) (j | j) h <;> simp only [discriminant_estimates_le_bound, Sum.elim_inl, Sum.elim_inr] at h
+theorem interleave_injective (hI : leftIndex4.Injective) (hIndexJ : rightIndex3.Injective) : (interleave leftIndex4 rightIndex3).Injective := by
+  rintro (i | i) (j | j) h <;> simp only [interleave, Sum.elim_inl, Sum.elim_inr] at h
   · rw [hI (Fin.ext (by omega) : leftIndex4 i = leftIndex4 j)]
   · omega
   · omega
   · rw [hIndexJ (Fin.ext (by omega) : rightIndex3 i = rightIndex3 j)]
 
-theorem even_odd_zero_of_zero_off_combined_range {k : Type} [Zero k] {x : ℕ → k} (h : ∀ u < 2 * r, u ∉ Set.range (discriminant_estimates_le_bound leftIndex4 rightIndex3) → x u = 0) :
+theorem even_odd_zero_of_zero_off_combined_range {k : Type} [Zero k] {x : ℕ → k} (h : ∀ u < 2 * r, u ∉ Set.range (interleave leftIndex4 rightIndex3) → x u = 0) :
     (∀ i ∉ Set.range leftIndex4, x (2 * i) = 0) ∧ ∀ i ∉ Set.range rightIndex3, x (2 * i + 1) = 0 := by
   refine ⟨fun i hi => h _ (by omega) ?_, fun i hi => h _ (by omega) ?_⟩ <;> rintro ⟨j | j, hj⟩ <;>
-    simp only [discriminant_estimates_le_bound, Sum.elim_inl, Sum.elim_inr] at hj
+    simp only [interleave, Sum.elim_inl, Sum.elim_inr] at hj
   · exact hi ⟨j, Fin.ext (by omega)⟩
   · omega
   · omega
   · exact hi ⟨j, Fin.ext (by omega)⟩
 
 theorem exists_bounded_proj_with_zero_padding {G : ℕ → ℕ} (hG : DefinabilityClosure G) {R : (I ⊕ J → ℂ) → Prop} {c : ℕ} (h : IsBoundedDiophantine c R) : ∃ E : List SignedPolynomialCode,
-    encode E ≤ G (G (c + G 2 + (2 * r + 1)) + 2 * r) ∧ ∀ x, Proj E r x ↔ R (x ∘ discriminant_estimates_le_bound leftIndex4 rightIndex3) ∧
-      ∀ u < 2 * r, u ∉ Set.range (discriminant_estimates_le_bound leftIndex4 rightIndex3) → x u = 0 := by
+    encode E ≤ G (G (c + G 2 + (2 * r + 1)) + 2 * r) ∧ ∀ x, Proj E r x ↔ R (x ∘ interleave leftIndex4 rightIndex3) ∧
+      ∀ u < 2 * r, u ∉ Set.range (interleave leftIndex4 rightIndex3) → x u = 0 := by
   let e : I ⊕ J → Fin (2 * r) := fun v => ⟨_, interleave_lt leftIndex4 rightIndex3 v⟩
   have h1 := hG.all (Fin (2 * r)) (Option (Fin (2 * r))) (fun o y => o.elim (R (y ∘ e)) fun u =>
-    aeval y (if u.1 ∈ Set.range (discriminant_estimates_le_bound leftIndex4 rightIndex3) then 0 else X u : MvPolynomial _ ℤ) = 0) (c + G 2 + (2 * r + 1))
+    aeval y (if u.1 ∈ Set.range (interleave leftIndex4 rightIndex3) then 0 else X u : MvPolynomial _ ℤ) = 0) (c + G 2 + (2 * r + 1))
     (by simp) fun o => by
       cases o with
       | none => exact mono_bound2 (h.reindex2 e) (by omega)
@@ -130,9 +130,9 @@ theorem search_bound_of_inputs : SourceHeightImplication := by
   obtain ⟨leftIndex4, hI⟩ := exists_injective_fin_of_card_le (I π) (r := r π) (by rw [hr]; omega)
   obtain ⟨rightIndex3, hIndexJ⟩ := exists_injective_fin_of_card_le (J π) (r := r π) (by rw [hr]; omega)
   obtain ⟨E, le, hE⟩ := exists_bounded_proj_with_zero_padding leftIndex4 rightIndex3 hG d'
-  let y : ℕ → Qbar := Function.extend (discriminant_estimates_le_bound leftIndex4 rightIndex3) (Sum.elim s t) 0
-  have hyExtend (v) : y (discriminant_estimates_le_bound leftIndex4 rightIndex3 v) = Sum.elim s t v := (interleave_injective leftIndex4 rightIndex3 hI hIndexJ).extend_apply _ _ v
-  have hyZero (u) (h : u ∉ Set.range (discriminant_estimates_le_bound leftIndex4 rightIndex3)) : y u = 0 := Function.extend_apply' _ _ _ h
+  let y : ℕ → Qbar := Function.extend (interleave leftIndex4 rightIndex3) (Sum.elim s t) 0
+  have hyExtend (v) : y (interleave leftIndex4 rightIndex3 v) = Sum.elim s t v := (interleave_injective leftIndex4 rightIndex3 hI hIndexJ).extend_apply _ _ v
+  have hyZero (u) (h : u ∉ Set.range (interleave leftIndex4 rightIndex3)) : y u = 0 := Function.extend_apply' _ _ _ h
   obtain ⟨p1, p2⟩ := even_odd_zero_of_zero_off_combined_range leftIndex4 rightIndex3 fun u _ => hyZero u
   obtain ⟨i₀, hi₀⟩ := Function.ne_iff.1 hs
   obtain ⟨j₀, hj0Ne⟩ := Function.ne_iff.1 ht'
@@ -146,13 +146,13 @@ theorem search_bound_of_inputs : SourceHeightImplication := by
       convert hx using 1
       funext v
       cases v <;> rfl) (σ ∘ y)
-    ((hE _).2 ⟨by rwa [Function.comp_assoc, show y ∘ discriminant_estimates_le_bound leftIndex4 rightIndex3 = _ from funext hyExtend],
+    ((hE _).2 ⟨by rwa [Function.comp_assoc, show y ∘ interleave leftIndex4 rightIndex3 = _ from funext hyExtend],
       fun u _ h => by rw [Function.comp, hyZero u h, map_zero]⟩)
     ⟨⟨_, (leftIndex4 i₀).2, (map_ne_zero σ).2 l1⟩, _, (rightIndex3 j₀).2, (map_ne_zero σ).2 hyNe⟩
   have key := hS σ _ _ _ _ y ⟨⟨_, (leftIndex4 i₀).2, l1⟩, _, (rightIndex3 j₀).2, hyNe⟩ hn
   rw [height_reindex hP _ leftIndex4 p1 (fun i => hyExtend (.inl i)) hs, height_reindex hP _ rightIndex3 p2 (fun i => hyExtend (.inr i)) ht'] at key
   have h1 := (hP.part.1 _ _ (Sum.elim s t) (fun i : Fin (2 * r π) => y i) fun u => by
-    by_cases h : u.1 ∈ Set.range (discriminant_estimates_le_bound leftIndex4 rightIndex3)
+    by_cases h : u.1 ∈ Set.range (interleave leftIndex4 rightIndex3)
     · obtain ⟨v, hvEq⟩ := h
       exact .inr (.inr ⟨v, by rw [← hvEq, hyExtend]⟩)
     · exact .inl (hyZero u h)).2

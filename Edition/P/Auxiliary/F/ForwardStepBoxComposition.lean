@@ -81,7 +81,7 @@ lemma bounded_flag_product_size_with_advice [Val] [Fintype Q] {TriBits : Type} [
         ∏ c : Bool × Bool, indicator2 (∑ g, wt (fun k : Q × TriBits => x g (.inr (k.1, fl c k.2))) ≤ σ) :=
     hasFamilySizeWithAdvice.abelianProd fun c => hasFamilySizeWithAdvice.of_dist_le2 (weight_sum_le_local (fun _ => ⟨_, id, fun _ => rfl⟩) σ hT)
   have hl : hasFamilySizeWithAdvice (card Q * s) 0 fun (_ : Unit) (x : BinaryVector T → Y ⊕ Q × (A₁ ⊕ A₂) → F) =>
-      ∏ g, ∏ q, paddedTensor fun v => x g (copyInputIndex e q v) := hasFamilySizeWithAdvice.compare_of_coordinate_dependence (prod_uniform fun q => reindex_vars h (copyInputIndex e q))
+      ∏ g, ∏ q, paddedTensor fun v => x g (copyInputIndex e q v) := hasFamilySizeWithAdvice.prod_of_hasSizeBound (prod_uniform fun q => reindex_vars h (copyInputIndex e q))
   refine hasFamilySizeWithAdvice.mono (hb.mul hl) (by simp) (by simp) fun _ x => ?_
   rw [Control, ← prod_boolIndicator (K := LaurentPoly)]
   congr 1

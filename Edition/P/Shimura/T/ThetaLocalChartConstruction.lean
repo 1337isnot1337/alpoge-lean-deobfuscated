@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3.LocalUniformization
 open Matrix Complex PureShimura2 Filter Topology MixedDatum MixedShimura3.L
-open Siegel2 (CoordinateFamily Orthogonal2 hcLe2)
+open Siegel2 (CoordinateFamily NonzeroScalarProportional hcLe2)
 open Siegel2.AnalyticUniformization (sym projective_chart_result_of_embedding symLinear sym_unsym_of_transpose_eq unsym_sym upperHalf ackermannBound2)
 open MixedShimura2 (co local_rules tau2 lowerUnit traceOrthogonalCenter hSignSq siegelBlockMatrices)
 open MixedShimura2.AnalyticUniformization (nonvanishingLocus ratioCoords2 ratio_coords_invariant_of_relation)
@@ -56,7 +56,7 @@ structure Loc (c₀ : MixedShimura2.PreservesUpper g r M × κ) (𝒰 : Finset (
     (∀ i j, (fun u => (Real.exp |(hSignSq (Φ (β u)).1 i j).im| : ℂ)) ∈ ex intStep) ∧
     (fun u => (co M (Φ (β u)).1 c₀.1)⁻¹) ∈ ex intStep ∧ (fun u => (θ (Φ (β u)).2 c₀.2)⁻¹) ∈ ex intStep
 theorem proportional_of_mem_orbit {𝒯 blockFamily2} (y : LieAndAnalyticInputs) (blockSumEmbedding : MixedShimura2.ThetaFamilyStructure g r M 𝒯) (b : B.D.Base M θ blockFamily2) {z z' : B.P r} (m : z ∈ B.X r) (h : z' ∈ relfinrank_bounds_of_orbit_card M {z}) :
-    Orthogonal2 (stateAt (co M) θ z) (stateAt (co M) θ z') ∧ Orthogonal2 (stateAt (co M) θ z') (stateAt (co M) θ z) := by
+    NonzeroScalarProportional (stateAt (co M) θ z) (stateAt (co M) θ z') ∧ NonzeroScalarProportional (stateAt (co M) θ z') (stateAt (co M) θ z) := by
   obtain ⟨γ, u, δ, v, _, rfl, rfl⟩ := h
   obtain ⟨s, s0, e⟩ := ((blockSumEmbedding.mem γ).1 u).2 _ m.1
   obtain ⟨t, t0, e'⟩ := (b.sep _ m.2 _ ((((y.lv _ M).1 δ).1 v).1.2.le ⟨_, m.2, rfl⟩)).2 ⟨δ, v, rfl⟩

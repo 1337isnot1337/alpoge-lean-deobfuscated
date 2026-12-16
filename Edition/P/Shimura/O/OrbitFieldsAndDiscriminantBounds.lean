@@ -49,7 +49,7 @@ theorem exists_orbit_field_discriminant_bound (hc : ShimuraComponentBounds.Discr
 attribute [local irreducible] A
 theorem exists_bounded_coordinate_field (wt : WeightedTensor) (f1 : ThetaMatrixArithmetic.pairedRowProduct) (r2 : InertiaImpliesRamifiedDiscriminant) (ga : GaloisActionOnDomainPoints) (fl : PureShimuraBounds2.K.boundedPrimitiveElementStatement) (fr : PureShimuraBounds2.Z.ValuativeCongruenceLevel) (hDescent8 : ShimuraComponentBounds.DiscriminantOfAdjoin) {D : Datum2} {C : D.ThetaFamilyData}
     {b M a : ℕ} {𝒜 : Fin (a + 1) → SquareMatrix D.n ℚ} (B : PureShimuraBounds2.ContainsSpecialLinear2 b) (HasLinearLift : PureShimuraBounds2.Z.AdmissibleLevelData C b M 𝒜) {y} {k : ComplexSubfield} [NumberField k] {t : ℝ}
-    (I : C.Support2 k y) (isGood : LaurentPoly k (errorSubspace C y) t) {x} (m : x ∈ D.X) (p : Siegel2.Orthogonal2 (C.θ 3 y) (C.θ 3 x)) : ∃ (k' : ComplexSubfield) (_ : NumberField k'),
+    (I : C.Support2 k y) (isGood : LaurentPoly k (errorSubspace C y) t) {x} (m : x ∈ D.X) (p : Siegel2.NonzeroScalarProportional (C.θ 3 y) (C.θ 3 x)) : ∃ (k' : ComplexSubfield) (_ : NumberField k'),
       (∀ c₀ j, etaOfScale C M 𝒜 c₀ x j ∈ k') ∧ (∀ z : ℂ, flagWeightsSatisfy b z → z ∈ k') ∧
         logRootDiscriminant2 k' + finrank ℚ k' ≤ A 32 b * (logRootDiscriminant2 k + t + (finrank ℚ k : ℝ) ^ 2) := by
   classical

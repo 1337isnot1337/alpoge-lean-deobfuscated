@@ -17,23 +17,23 @@ open Matrix Equiv
 
 variable {F τ : Type} [Field F] [Fintype τ] [DecidableEq τ]
 
-def eventual_base_mem (t₀ t₁ : τ) (a b : τ → F) (Y : τ → τ → F) : Matrix τ τ F :=
+def matrixWithFixedColumns (t₀ t₁ : τ) (a b : τ → F) (Y : τ → τ → F) : Matrix τ τ F :=
   Matrix.of fun s c => if c = t₀ then a s else if c = t₁ then b s else Y c s
 
 theorem matrix_updateCol_of_ne_pins {t₀ t₁ c : τ} (h₀ : c ≠ t₀) (h₁ : c ≠ t₁) (a b : τ → F) (Y : τ → τ → F)
-    (y : τ → F) : eventual_base_mem t₀ t₁ a b (Function.update Y c y) = (eventual_base_mem t₀ t₁ a b Y).updateCol c y := by
+    (y : τ → F) : matrixWithFixedColumns t₀ t₁ a b (Function.update Y c y) = (matrixWithFixedColumns t₀ t₁ a b Y).updateCol c y := by
   ext s d
   by_cases hd : d = c
-  · subst hd; simp [eventual_base_mem, h₀, h₁]
-  · simp [eventual_base_mem, updateCol_apply, hd, Function.update_of_ne hd]
+  · subst hd; simp [matrixWithFixedColumns, h₀, h₁]
+  · simp [matrixWithFixedColumns, updateCol_apply, hd, Function.update_of_ne hd]
 
 theorem det_mem_of_spanning_free_columns {k : ℕ} (t₀ t₁ : τ) (a b : Fin k → τ → F) (V : Set (τ → F))
     (hV : Submodule.span F V = ⊤) (S : Submodule F (Matrix (Fin k) (Fin k) F))
     (hS : ∀ Y : τ → τ → F, (∀ c, c ≠ t₀ → c ≠ t₁ → Y c ∈ V) →
-      (Matrix.of fun i i' => (eventual_base_mem t₀ t₁ (a i) (b i') Y).det) ∈ S) (Y : τ → τ → F) :
-    (Matrix.of fun i i' => (eventual_base_mem t₀ t₁ (a i) (b i') Y).det) ∈ S := by
+      (Matrix.of fun i i' => (matrixWithFixedColumns t₀ t₁ (a i) (b i') Y).det) ∈ S) (Y : τ → τ → F) :
+    (Matrix.of fun i i' => (matrixWithFixedColumns t₀ t₁ (a i) (b i') Y).det) ∈ S := by
   suffices H : ∀ (T : Finset τ) (Y : τ → τ → F), (∀ c, c ∉ T → c ≠ t₀ → c ≠ t₁ → Y c ∈ V) →
-      (Matrix.of fun i i' => (eventual_base_mem t₀ t₁ (a i) (b i') Y).det) ∈ S from
+      (Matrix.of fun i i' => (matrixWithFixedColumns t₀ t₁ (a i) (b i') Y).det) ∈ S from
     H Finset.univ Y (fun c hc => absurd (Finset.mem_univ c) hc)
   intro T
   induction T using Finset.induction_on with
@@ -48,7 +48,7 @@ theorem det_mem_of_spanning_free_columns {k : ℕ} (t₀ t₁ : τ) (a b : Fin k
       · exact hd hd'
     · push_neg at hc₀
       let L : (τ → F) →ₗ[F] Matrix (Fin k) (Fin k) F :=
-        { toFun := fun y => Matrix.of fun i i' => (eventual_base_mem t₀ t₁ (a i) (b i') (Function.update Y c y)).det
+        { toFun := fun y => Matrix.of fun i i' => (matrixWithFixedColumns t₀ t₁ (a i) (b i') (Function.update Y c y)).det
           map_add' := fun u v => by
             ext i i'
             simp [matrix_updateCol_of_ne_pins hc₀.1 hc₀.2, det_updateCol_add]
@@ -160,7 +160,7 @@ theorem commutator_single_mem {g k : ℕ} (B : τ → Matrix (Fin g) (Fin g) F) 
     blockMinGram B h t * single j j' c * blockMinGram B h t' - blockMinGram B h t' * single j j' c * blockMinGram B h t ∈ S := by
   by_cases hDistinct : t = t'
   · subst hDistinct; simp
-  have hDetGram : ∀ Y : τ → τ → F, (Matrix.of fun i i' => (eventual_base_mem t₀ t₁ (fun s => h i ⬝ᵥ B s *ᵥ h j)
+  have hDetGram : ∀ Y : τ → τ → F, (Matrix.of fun i i' => (matrixWithFixedColumns t₀ t₁ (fun s => h i ⬝ᵥ B s *ᵥ h j)
       (fun s => h i' ⬝ᵥ B s *ᵥ h j') Y).det) ∈ S := by
     refine det_mem_of_spanning_free_columns t₀ t₁ (fun i s => h i ⬝ᵥ B s *ᵥ h j) (fun i s => h i ⬝ᵥ B s *ᵥ h j') _
       hSpanTop12 S ?_
@@ -179,27 +179,27 @@ theorem commutator_single_mem {g k : ℕ} (B : τ → Matrix (Fin g) (Fin g) F) 
     congr 1
     ext s u
     by_cases h₀ : u = t₀
-    · simp [eventual_base_mem, h₀]
+    · simp [matrixWithFixedColumns, h₀]
     · by_cases h₁ : u = t₁
-      · simp [eventual_base_mem, h₀, h₁, h₀₁.symm]
-      · simp [eventual_base_mem, h₀, h₁, ← congrFun (hp u h₀ h₁) s]
+      · simp [matrixWithFixedColumns, h₀, h₁, h₀₁.symm]
+      · simp [matrixWithFixedColumns, h₀, h₁, ← congrFun (hp u h₀ h₁) s]
   obtain ⟨π, hπ₀, hπ₁⟩ := exists_perm_mapping_pair h₀₁ hDistinct
-  have hDetSingle : ∀ a b : τ → F, (eventual_base_mem t₀ t₁ a b fun u => Pi.single (π u) 1).det =
+  have hDetSingle : ∀ a b : τ → F, (matrixWithFixedColumns t₀ t₁ a b fun u => Pi.single (π u) 1).det =
       ((Perm.sign π : ℤ) : F) * (a t * b t' - a t' * b t) := by
     intro a b
-    have hsub : (eventual_base_mem t₀ t₁ a b fun u => Pi.single (π u) 1).submatrix id π.symm =
+    have hsub : (matrixWithFixedColumns t₀ t₁ a b fun u => Pi.single (π u) 1).submatrix id π.symm =
         ((1 : Matrix τ τ F).updateCol t a).updateCol t' b := by
       ext r d
       obtain ⟨u, rfl⟩ := π.surjective d
       simp only [submatrix_apply, id, Equiv.symm_apply_apply]
       by_cases h0 : u = t₀
-      · simp [eventual_base_mem, h0, hπ₀, updateCol_apply, hDistinct]
+      · simp [matrixWithFixedColumns, h0, hπ₀, updateCol_apply, hDistinct]
       · by_cases h1 : u = t₁
-        · simp [eventual_base_mem, h1, hπ₁, updateCol_apply, h₀₁.symm]
+        · simp [matrixWithFixedColumns, h1, hπ₁, updateCol_apply, h₀₁.symm]
         · have e0 : π u ≠ t := fun e => h0 (π.injective (e.trans hπ₀.symm))
           have e1 : π u ≠ t' := fun e => h1 (π.injective (e.trans hπ₁.symm))
-          simp [eventual_base_mem, updateCol_apply, h0, h1, e0, e1, one_apply, Pi.single_apply]
-    have := det_permute' π.symm (eventual_base_mem t₀ t₁ a b fun u => Pi.single (π u) 1)
+          simp [matrixWithFixedColumns, updateCol_apply, h0, h1, e0, e1, one_apply, Pi.single_apply]
+    have := det_permute' π.symm (matrixWithFixedColumns t₀ t₁ a b fun u => Pi.single (π u) 1)
     rw [hsub, det_two_updateCol_identity hDistinct, Perm.sign_symm] at this
     rcases Int.units_eq_one_or (Perm.sign π) with hs | hs <;> rw [hs] at this ⊢ <;>
       push_cast at this ⊢ <;> first | linear_combination -this | linear_combination this
@@ -207,7 +207,7 @@ theorem commutator_single_mem {g k : ℕ} (B : τ → Matrix (Fin g) (Fin g) F) 
     rcases Int.units_eq_one_or (Perm.sign π) with hs | hs <;> simp [hs]
   have heq : blockMinGram B h t * single j j' c * blockMinGram B h t' - blockMinGram B h t' * single j j' c * blockMinGram B h t =
       (c * ((Perm.sign π : ℤ) : F)) • Matrix.of fun i i' =>
-        (eventual_base_mem t₀ t₁ (fun s => h i ⬝ᵥ B s *ᵥ h j) (fun s => h i' ⬝ᵥ B s *ᵥ h j')
+        (matrixWithFixedColumns t₀ t₁ (fun s => h i ⬝ᵥ B s *ᵥ h j) (fun s => h i' ⬝ᵥ B s *ᵥ h j')
           fun u => Pi.single (π u) 1).det := by
     ext i i'
     rw [Matrix.sub_apply, mul_single_mul_apply, mul_single_mul_apply, Matrix.smul_apply,

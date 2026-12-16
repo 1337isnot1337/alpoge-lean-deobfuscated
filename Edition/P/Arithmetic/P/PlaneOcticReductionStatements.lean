@@ -16,7 +16,7 @@ def PrimitiveSumRadicalBound : Prop := ∀ (F : Type) [Field F] [NumberField F] 
 def FourNonzeroTermsHeightBound : Prop := ∀ (F : Type) [Field F] [NumberField F] (N : ℕ), 7 ≤ N → N ≠ 8 → ∀ c x : Fin 4 → F,
   (NondegenerateZeroSum fun i => c i * x i ^ N) → sourceHeightLe 28 N c x
 
-def ActiveKeysBounded : Prop := ∀ (k L : Type) [Field k] [CharZero k] [IsAlgClosed k] [Field L] [Algebra k L], IsCurveFunctionField k L →
+def LowGenusCurveModelDichotomy : Prop := ∀ (k L : Type) [Field k] [CharZero k] [IsAlgClosed k] [Field L] [Algebra k L], IsCurveFunctionField k L →
   genus2 k L ≤ 1 → HasSimpleOrCubicModel k L
 
 def CurveSpaceFiniteDimensional : Prop := ∀ (k L : Type) [Field k] [CharZero k] [Field L] [Algebra k L], IsCurveFunctionField k L →
@@ -54,7 +54,7 @@ def ComplexOcticFromQuadrilateralBound : Prop := QuadrilateralBound.LowGenusQuad
 
 def LowGenusPowerOctic : Prop := ∀ (k : Type) [Field k] [CharZero k] [IsAlgClosed k], LowGenusPowerOcticOver k
 
-def LowGenusOcticFromComplexCase : Prop := ActiveKeysBounded → QuadraticModelGenusFormula → CurveFunctionFieldLift → LowGenusPowerOcticOver ℂ → LowGenusPowerOctic
+def LowGenusOcticFromComplexCase : Prop := LowGenusCurveModelDichotomy → QuadraticModelGenusFormula → CurveFunctionFieldLift → LowGenusPowerOcticOver ℂ → LowGenusPowerOctic
 
 def EllipticPowerGenusObstruction : Prop := ∀ (k L : Type) [Field k] [CharZero k] [Field L] [Algebra k L] (P : L × L) (τ : L) (c : k)
   (m n : ℕ), IsCurveFunctionField k L → P ∈ affineEllipticPoints L → Transcendental k P.1 → c ≠ 0 → 0 < m → 2 * m < n →

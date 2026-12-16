@@ -26,6 +26,6 @@ def degreeFactor2.baseChange10 {p m : ℕ} {W V : Type} [CommRing W] [CommRing V
   intervalProjection2 := MvPolynomial.comp_eval₂Hom U.j U.t π ▸ E.IsEtaleModP.comp U.intervalProjection2 h
 theorem estimate_inputs : ThetaTruncationEstimates := fun _ _ _ _ U w => ⟨E.isNoetherianRing_of_etale_chart w U.pad U.intervalProjection2, E.radius2 w U.intervalProjection2, fun _ => E.point2 w U.pad U.intervalProjection2,
   fun f d => E.down2 w U.pad U.intervalProjection2 f fun z a => d z a trivial,
-  fun h => let ⟨_, _, π, a, b, c⟩ := E.compare_of_coordinate_dependence U.pad.1 h; ⟨U.baseChange10 π a b, π, ⟨rfl, fun _ => rfl⟩, c⟩, E.exists_idempotents_prime_components w U.pad U.intervalProjection2⟩
+  fun h => let ⟨_, _, π, a, b, c⟩ := E.exists_etaleModP_adic_localization_away U.pad.1 h; ⟨U.baseChange10 π a b, π, ⟨rfl, fun _ => rfl⟩, c⟩, E.exists_idempotents_prime_components w U.pad U.intervalProjection2⟩
 
 end PureShimura2.hCoordBounds

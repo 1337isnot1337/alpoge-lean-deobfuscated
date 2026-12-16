@@ -167,8 +167,8 @@ private theorem aeval_inr_forms_and_relation (a b : 𝓞 F) (r : ℕ) (j : Fin 3
   constructor
   · intro s
     fin_cases s <;> fin_cases j <;>
-      simp [RelationIndex3.tripleForm, RelationIndex3.selectedLinearForm, RelationIndex3.snd, RelationIndex3.top, RelationIndex3.shift, RelationIndex3.eventual_base_mem, RelationIndex3.constraintVariable, localAssignment]
-  · fin_cases j <;> simp [RelationIndex3.constraintPolynomial, RelationIndex3.selectedLinearForm, RelationIndex3.snd, RelationIndex3.top, RelationIndex3.scaleParameter, RelationIndex3.shift, RelationIndex3.eventual_base_mem,
+      simp [RelationIndex3.tripleForm, RelationIndex3.selectedLinearForm, RelationIndex3.snd, RelationIndex3.top, RelationIndex3.shift, RelationIndex3.tripleIndex, RelationIndex3.constraintVariable, localAssignment]
+  · fin_cases j <;> simp [RelationIndex3.constraintPolynomial, RelationIndex3.selectedLinearForm, RelationIndex3.snd, RelationIndex3.top, RelationIndex3.scaleParameter, RelationIndex3.shift, RelationIndex3.tripleIndex,
       RelationIndex3.constraintVariable, RelationIndex3.e, RelationIndex3.k, localAssignment]
 
 private theorem base_pair_bounds_at_minimum {x : F} {θ : ℝ} {a b : 𝓞 F} (hb : BoundedIntegralRepresentation x θ a b) (j : Fin 3) :

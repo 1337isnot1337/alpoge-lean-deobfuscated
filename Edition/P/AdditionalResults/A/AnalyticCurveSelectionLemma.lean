@@ -106,7 +106,7 @@ theorem reg2 (wd : hKDLeW) (ih : NonzeroGermCondition (Y → ℂ) U) {x : α →
   have key := fun e he (θ : ℂ → ℂ) hθ => hQConclusion _ (hgZero2 V fun s => γ (s ^ e)) (fun f hf => germ_eq_zero_iff_eventually.2 (((first_supplement_of_conjugation (analyticAt_pow_id e)
     (zero_pow he)).mono_left hV').eventually (hGammaRelation f hf))) (germ_eq_zero_iff_eventually.not.2 (Ultrafilter.eventually_not.1 (hAnalyticPow e he).2.2))
       (Germ.coeRingHom _ θ) (eval2_germ_eq_zero_iff_eventually.2 hθ)
-  obtain ⟨e, r, b, e0, hEventuallyScaled, ⟨k, hkSpec, hkAux⟩, -⟩ := scale_transfer_props (fun j => compGerm g1 g2 (Q.coeff j)) 1 (Finset.range (Q.natDegree + 1))
+  obtain ⟨e, r, b, e0, hEventuallyScaled, ⟨k, hkSpec, hkAux⟩, -⟩ := exists_weighted_pow_factorization (fun j => compGerm g1 g2 (Q.coeff j)) 1 (Finset.range (Q.natDegree + 1))
     (fun _ _ => one_pos) ⟨_, Finset.self_mem_range_succ _, fun c => hGammaConclusion (c.mono fun s e => mul_eq_zero_of_left e _)⟩
   obtain ⟨scaledPoly, hScaledPolyEq⟩ : ∃ G : (EntrywiseAnalyticAt ℂ)[X], G = ∑ j ∈ Finset.range (Q.natDegree + 1), C (b j) * X ^ j := ⟨_, rfl⟩
   have hEvalEq : ∀ᶠ s in 𝓝 0, ∀ z, Q.eval₂ (evaluate4 (γ (s ^ e))) z = s ^ r * scaledPoly.eval₂ (evaluate4 s) z := hEventuallyScaled.mono fun s c z => by

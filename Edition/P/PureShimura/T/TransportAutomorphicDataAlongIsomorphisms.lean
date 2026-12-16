@@ -13,7 +13,7 @@ set_option linter.all false
 noncomputable section
 namespace PureShimura2.FrobeniusNorm.G
 open Matrix Complex MvPolynomial PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators queryKey)
 variable {D D' : Datum2} {α : Matrix (Fin D'.n) (Fin D.n) ℚ} {β : Matrix (Fin D.n) (Fin D'.n) ℚ} {M N w : ℕ} {j : Vec2 D.n ℝ → ℂ}
@@ -27,7 +27,7 @@ structure truncated (α : Matrix (Fin D'.n) (Fin D.n) ℚ) (j : Vec2 D.n ℝ →
 variable (α j) in
 def Place2 (w : ℕ) (f : Vec2 D'.n ℝ → ℂ) (F : restrictedFunctionAlgebra D) : Prop := ∀ y : D.X, F.1 y = f (translateWitt α y.1) * (j y)⁻¹ ^ w
 theorem ext {F G : restrictedFunctionAlgebra D} (h : ∀ y, ev y F = ev y G) : F = G := Subtype.ext (funext h)
-theorem proportional_mul_const {κ : Type} {a b : κ → ℂ} (h : Orthogonal2 a b) {s t : ℂ} (s0 : s ≠ 0) (t0 : t ≠ 0) : Orthogonal2 (fun i => a i * s) fun i => b i * t := by
+theorem proportional_mul_const {κ : Type} {a b : κ → ℂ} (h : NonzeroScalarProportional a b) {s t : ℂ} (s0 : s ≠ 0) (t0 : t ≠ 0) : NonzeroScalarProportional (fun i => a i * s) fun i => b i * t := by
   obtain ⟨r, hrNe, rfl⟩ := h
   exact ⟨r * t / s, div_ne_zero (mul_ne_zero hrNe t0) s0, funext fun i => by simp only [Pi.smul_apply, smul_eq_mul]; field_simp⟩
 theorem curve_valuation_ratio_cases {W E s t a l : ℂ} {n : ℕ} (k : W ^ w = a * E) (e : s = t ^ w * a) :
@@ -70,7 +70,7 @@ theorem extendedGroupLaw (p : Place2 α j w f F) (γ : D'.level2 1) : (chartData
       (eq_mul_inv_iff_mul_eq₀ (J.nz _ y.2)).2 e, inv_pow, mul_inv_eq_iff_eq_mul₀ (pow_ne_zero w (J.nz _ (h.lam γ • y).2))]
     exact Eq.congr_right (by ring)
   exact (weight_invariant_iff_transform c Y integralInput2 _).trans ⟨fun e x m => (exists_preimage_translate h m).elim fun y k => k ▸ (this y).1 (e y), fun e y => (this y).2 (e _ (h.1.2 _ y.2))⟩
-theorem invariant_iff_modular_weight (m : f ∈ D'.polynomialGrowthFunctions) (p : Place2 α j w f F) : (chartData2 c Y integralInput2).hFLe3 (h.logT N) w F ↔ D'.hFLe3 N w f :=
+theorem invariant_iff_modular_weight (m : f ∈ D'.polynomialGrowthFunctions) (p : Place2 α j w f F) : (chartData2 c Y integralInput2).HasAutomorphyWeight (h.logT N) w F ↔ D'.IsAutomorphicForm N w f :=
   ⟨fun e => ⟨m, fun γ a => (extendedGroupLaw c Y integralInput2 h J p ⟨γ, LinearGroup.roundedWeight_le_scaled (one_dvd N) a⟩).1 (e _ ⟨_, a, rfl⟩)⟩,
     fun e _ ⟨γ, a, k⟩ => k ▸ (extendedGroupLaw c Y integralInput2 h J p γ).2 (e.2 γ a)⟩
 theorem model_bound_of_growth_and_coordinates (C : D'.ThetaFamilyData) (p : 0 < M) (d : 3 ∣ M) (wt : HasLocalProductExpansion.LaurentPoly D' M (C.θ M) w) : ∃ (s : ℂ) (θ : Fin (C.r M) → restrictedFunctionAlgebra D), s ≠ 0 ∧
@@ -139,7 +139,7 @@ theorem model_bound_of_growth_and_coordinates (C : D'.ThetaFamilyData) (p : 0 < 
   simp only [mul_one, ← hθ] at this
   exact ⟨y, trivial, this⟩
 theorem exists_level_comparison (C : D'.ThetaFamilyData) (A) (o : A ∈ (chartData2 c Y integralInput2).Op) : (∃ Γ ≤ A, ∃ (w r : ℕ) (θ : Fin r → restrictedFunctionAlgebra D), (chartData2 c Y integralInput2).ExpansionTermIndex Γ w θ) ∧
-    ∀ w (f : Option (Fin (c.N + 1)) → restrictedFunctionAlgebra D), (∀ o, (chartData2 c Y integralInput2).hFLe3 A w (f o)) →
+    ∀ w (f : Option (Fin (c.N + 1)) → restrictedFunctionAlgebra D), (∀ o, (chartData2 c Y integralInput2).HasAutomorphyWeight A w (f o)) →
       ∃ (i : ℕ) (P : MvPolynomial _ ℂ), P ≠ 0 ∧ P.IsHomogeneous i ∧ aeval f P = 0 := by
   obtain ⟨N, q, l⟩ := exists_level_le_open c Y integralInput2 h o 3
   have p := mul_pos three_pos q

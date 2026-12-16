@@ -18,7 +18,7 @@ attribute [local irreducible] GrowthBounds.E GrowthBounds.slotDegree
 open PureShimuraBounds2 (MonotoneWithAckermannLowerBound flagWeightsSatisfy isBoundedDatum)
 open GrowthBounds (ContainsSpecialLinear2 E Le le_E)
 open GrowthBounds.U (A)
-theorem discriminant_estimates_le_bound {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (hF : ∀ R, PureShimuraBounds2.ContainsSpecialLinear2 R → F R ≤ ack 11 R) {s g₀ g' r R M b δ : ℕ} (hR : R = E 8 (F (F (s + 65536))))
+theorem nested_ack_le_ack_14 {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (hF : ∀ R, PureShimuraBounds2.ContainsSpecialLinear2 R → F R ≤ ack 11 R) {s g₀ g' r R M b δ : ℕ} (hR : R = E 8 (F (F (s + 65536))))
     (l : g₀ + r ≤ R) (l' : g' ≤ R) (hM : M = (E 9 (g₀ + g' + 65536) + F R).factorial)
     (hb : b ≤ ((r + 0) * (r + 0) + 1) * M ^ (g₀ + g' + (g₀ + g'))) : ack 6 (F (ack 6 (ack 8 (F (ack 6 (δ + F (R + M)) + R + M) + M +
       (r + 0)) + (b + 65536)) + R + M) + F (R + M)) ≤ ack 14 (δ + s + 1) := by
@@ -105,5 +105,5 @@ theorem component_bounds_of_geometric_inputs (u : OptimalSubvarietyInputs) (go :
       ⟨a, b.trans w, fun W o i => (c W o i).imp fun _ p => ⟨p.1, PureShimuraBounds2.B.coordForm p.2.1 w, p.2.2⟩⟩
   exact pow_bound_le_counting_bound (finiteIndex n D μ₀ h₀ Λ Γ _ _ ((Nat.le_add_left _ _).trans (hShiftedLevelBound.trans r1)) (small_mono29 s1.1 r1) hLambdaBound (stepIndex h₂ (by omega))
     (fun _ _ l => hShiftedFMono (ack_mono_right 6 (Nat.add_le_add_right (ack_mono_right 8 (Nat.add_le_add_right (Nat.add_le_add_right (hShiftedFMono l) _) _)) _)))
-    (sat n D μ₀ h₀ Λ _ lb.1 k)) fun δ => discriminant_estimates_le_bound graphSubgroup hF hR.symm s1.2.1 cs.1 hM (ZilberPink3.ProjectiveTransfer.card_coords_le _ _ _)
+    (sat n D μ₀ h₀ Λ _ lb.1 k)) fun δ => nested_ack_le_ack_14 graphSubgroup hF hR.symm s1.2.1 cs.1 hM (ZilberPink3.ProjectiveTransfer.card_coords_le _ _ _)
 end ShimuraComponentBounds.Approx4

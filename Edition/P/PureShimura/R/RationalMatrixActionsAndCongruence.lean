@@ -14,7 +14,7 @@ set_option linter.all false
 noncomputable section
 namespace PureShimura2.Z.logT
 open Matrix PureShimura2.Datum2 PureShimura2.H PureShimura2.L PureShimura2.LinearGroup
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (embed2)
 variable {n M q : ℕ} {D : Datum2} {α β δ S : SquareMatrix D.n ℚ} {γ : IntGL D.n} {x y : Vec2 D.n ℝ}
 
@@ -132,16 +132,16 @@ theorem boundedMeasurable_holds : stabilizes := fun D q q0 => by
       rw [c', add_mul, mul_nonsing_inv _ (isUnit_det_of_basisChange b.1), smul_mul_assoc, mul_smul_comm, smul_smul])
     exact ⟨δ, b1, by rw [b2, nonsing_inv_mul_cancel_right _ _ (isUnit_det_of_basisChange b.1)]⟩
 
-theorem ratio_eq_of_proportional2 {κ : Type} {u v : κ → ℂ} (h : Orthogonal2 u v) (a b : κ) : v b / v a = u b / u a := by
+theorem ratio_eq_of_proportional2 {κ : Type} {u v : κ → ℂ} (h : NonzeroScalarProportional u v) (a b : κ) : v b / v a = u b / u a := by
   obtain ⟨s, s0, rfl⟩ := h
   exact mul_div_mul_left _ _ s0
-theorem ne_zero_iff_of_proportional3 {κ : Type} {u v : κ → ℂ} (h : Orthogonal2 u v) (a : κ) : v a ≠ 0 ↔ u a ≠ 0 := by
+theorem ne_zero_iff_of_proportional3 {κ : Type} {u v : κ → ℂ} (h : NonzeroScalarProportional u v) (a : κ) : v a ≠ 0 ↔ u a ≠ 0 := by
   obtain ⟨s, s0, rfl⟩ := h
   exact mul_ne_zero_iff_left s0
-theorem proportional_of_div_eq {κ : Type} {u v : κ → ℂ} {a : κ} (u0 : u a ≠ 0) (v0 : v a ≠ 0) (h : ∀ b, v b / v a = u b / u a) : Orthogonal2 u v :=
+theorem proportional_of_div_eq {κ : Type} {u v : κ → ℂ} {a : κ} (u0 : u a ≠ 0) (v0 : v a ≠ 0) (h : ∀ b, v b / v a = u b / u a) : NonzeroScalarProportional u v :=
   ⟨v a / u a, div_ne_zero v0 u0, funext fun b => ((div_eq_iff v0).1 (h b)).trans (by rw [Pi.smul_apply, smul_eq_mul]; ring)⟩
 theorem theta_proportional_under_congruence {κ : Type} [Fintype κ] {θ : Vec2 D.n ℝ → κ → ℂ} {𝒯} (h : D.Base M θ 𝒯) (g : γ ∈ D.level2 M) (m : y ∈ D.X) :
-    Orthogonal2 (θ y) (θ (act2 γ y)) := (h.sep _ m _ (action_mem_domain2 g m)).2 ⟨γ, g, rfl⟩
+    NonzeroScalarProportional (θ y) (θ (act2 γ y)) := (h.sep _ m _ (action_mem_domain2 g m)).2 ⟨γ, g, rfl⟩
 theorem residue_zero_iff_exists_nsmul {a : ℕ} {𝒜 : Fin a → SquareMatrix D.n ℚ} (h : GradingRep M 𝒜) : 3 ∣ M := h.2.1.elim fun _ k => (dvd_mul_right _ _).trans k.1
 theorem first_index_card_le_two_pow_T (C : D.ThetaFamilyData) : D.Base 3 (C.θ 3) (C.𝒯 3) := (C.base 3 three_pos dvd_rfl).1
 

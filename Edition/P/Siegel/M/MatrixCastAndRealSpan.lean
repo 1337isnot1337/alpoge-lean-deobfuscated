@@ -31,7 +31,7 @@ theorem intToRat_injective {A B : MatrixFamily g ℤ} (h : intToRat A = intToRat
   simpa [intToRat] using congrFun (congrFun h i) j
 theorem toR_intCast2 (A : MatrixFamily g ℤ) : toR (intToRat A) = intMatrixToReal2 A := by ext; simp [toR, intToRat, intMatrixToReal2]
 
-theorem scale_transfer_props (A : MatrixFamily g ℚ) : ∃ (m : ℤ) (B : MatrixFamily g ℤ), (m : ℚ) ≠ 0 ∧ intToRat B = (m : ℚ) • A := by
+theorem exists_int_multiple (A : MatrixFamily g ℚ) : ∃ (m : ℤ) (B : MatrixFamily g ℤ), (m : ℚ) ≠ 0 ∧ intToRat B = (m : ℚ) • A := by
   obtain ⟨m, hm⟩ := IsLocalization.exist_integer_multiples_of_finite (nonZeroDivisors ℤ)
     fun p : SymplecticIndex g × SymplecticIndex g => A p.1 p.2
   choose c hc using hm

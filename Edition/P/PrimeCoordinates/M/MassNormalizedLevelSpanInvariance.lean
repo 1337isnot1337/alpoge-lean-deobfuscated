@@ -163,7 +163,7 @@ theorem supportedOn_columnBox (hx : Eqv x) (hg : finitaryLinearGroup.Support2 g 
 
 variable [W.IsDense]
 
-theorem growth_up_massNormalized {D : WeightedSupportSystem W} {η l : ℝ} (h : Orthogonal2 p η l) {G : LevelFunction W j} (hG : Good D η l j G) :
+theorem growth_up_massNormalized {D : WeightedSupportSystem W} {η l : ℝ} (h : WindowBounds p η l) {G : LevelFunction W j} (hG : Good D η l j G) :
     MassNormalizedLevel (G.up (j + 1)) (j * dyadicScale η) :=
   let ⟨symmetric2, flat, symmetricData, unit, mass, _⟩ := AuxiliaryTheory.PrimeCoordinates.Good.up_properties h hG (Nat.le_succ j)
   ⟨symmetric2, flat, symmetricData, unit, mass⟩

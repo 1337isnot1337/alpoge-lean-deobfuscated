@@ -24,7 +24,7 @@ theorem scale_rows_matrix_mul {e : ℕ} (x : Fin (e + 1) → ℂ) (l : Fin (e + 
   exact congrArg det (Matrix.ext fun j => Fin.cases (by simp [mul_apply, Fin.sum_univ_succ]) fun a => by simp [mul_apply, Fin.sum_univ_succ])
 theorem det_eq_det_of_basis {e : ℕ} (T : (Fin e → ℂ) →L[ℂ] Fin e → ℂ) : T.det = (of fun i a => T (Pi.single a 1) i).det :=
   (LinearMap.det_toMatrix' _).symm.trans (congrArg det (Matrix.ext fun _ _ => LinearMap.toMatrix'_apply _ _ _))
-theorem discriminant_estimates_le_bound {A W d g C C' : ℝ} {m : ℕ} (hgNonneg2 : 0 ≤ g) (hWNonneg21 : 0 ≤ W) (h : (A * W) ^ 2 * g ^ (m + 1) ≤ C) (h' : d ^ 2 ≤ C' * g) :
+theorem mul_pow_le_sqrt_mul_pow {A W d g C C' : ℝ} {m : ℕ} (hgNonneg2 : 0 ≤ g) (hWNonneg21 : 0 ≤ W) (h : (A * W) ^ 2 * g ^ (m + 1) ≤ C) (h' : d ^ 2 ≤ C' * g) :
     A * (W * d) ^ (m + 1) ≤ √(|C'| ^ (m + 1) * C) * W ^ m := by
   rw [show A * (W * d) ^ (m + 1) = A * W * d ^ (m + 1) * W ^ m by ring]
   refine mul_le_mul_of_nonneg_right (Real.le_sqrt_of_sq_le ?_) (pow_nonneg hWNonneg21 m)
@@ -86,6 +86,6 @@ theorem analyticOnNhd_of_differentiableOn : WronskianBoundFromBridge := by
   rw [c.wronskian_mul hs (homogeneous_pow3 fa N).1.1 hy, norm_mul, norm_pow, norm_pow, ← pow_mul] at t
   rw [hgNonneg2, (c.inv y hy).2] at b
   rw [key, norm_mul]
-  exact discriminant_estimates_le_bound (norm_nonneg _) (norm_nonneg _) t b
+  exact mul_pow_le_sqrt_mul_pow (norm_nonneg _) (norm_nonneg _) t b
 
 end PureShimura2.hLtMulDivSucc.Reduction25

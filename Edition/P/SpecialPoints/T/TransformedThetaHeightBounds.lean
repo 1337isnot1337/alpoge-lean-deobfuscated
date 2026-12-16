@@ -99,7 +99,7 @@ theorem inducedMap (h : IsBoundedIsogeny D D d α) (m : x ∈ D.X) : blockMinGra
   rwa [show (criterion_of_coordinate_denominators α).map star = criterion_of_coordinate_denominators α from Matrix.ext fun i j => star_ratCast _, mul_assoc, nonsing_inv_mul _ u, mul_one] at this
 variable (sl : LinearGroup.SL)
 include sl
-theorem homogeneous_transform_level_mul_sq (h : IsBoundedIsogeny D D d α) (w : D.hFLe3 3 k f) : D.hFLe3 (3 * d ^ 2) k (TangentSymplecticCorrespondence.Q.exists_lattice_matrix_factorization k α f) := by
+theorem homogeneous_transform_level_mul_sq (h : IsBoundedIsogeny D D d α) (w : D.IsAutomorphicForm 3 k f) : D.IsAutomorphicForm (3 * d ^ 2) k (TangentSymplecticCorrespondence.Q.exists_lattice_matrix_factorization k α f) := by
   refine ⟨(((sl D _ (hom_of_projective_height h)).1 3 three_pos).choose_spec.2 k f w).1, fun γ g y m => ?_⟩
   obtain ⟨Z, z⟩ := (absoluteHeight_iff.1 h).2.2.2.2.1
   obtain ⟨δ, u, v⟩ := controlled_approx_of_same_point (M := 3) ((mul_one d).subst (motive := fun d => IsBoundedIsogeny D D d _) (isogeny_trans h (height_of_mem_congruence g))) h (A := Z * γ.1)
@@ -137,12 +137,12 @@ theorem norm_transformed_theta_le (hyPolar : heightSubmodule.AuxiliaryPolynomial
   obtain ⟨c, c1, c2⟩ := representativeOrZero T fun Z => TangentSymplecticCorrespondence.Q.exists_lattice_matrix_factorization k (α * queryKey Z) (C.θ 3 · i) y / C.θ 3 y o
   have hNormTwoCLe : ‖(2 * c : ℂ)‖ ≤ W := by exact_mod_cast (by omega : 2 * c ≤ W)
   have hThetaI := homogeneous_transform_level_mul_sq cn sl h (hThetaProp i)
-  have fg : D.hFLe3 (3 * d ^ 2) k fun p => 2 * c * C.θ 3 p o - TangentSymplecticCorrespondence.Q.exists_lattice_matrix_factorization k α (C.θ 3 · i) p :=
+  have fg : D.IsAutomorphicForm (3 * d ^ 2) k fun p => 2 * c * C.θ 3 p o - TangentSymplecticCorrespondence.Q.exists_lattice_matrix_factorization k α (C.θ 3 · i) p :=
     have u := hLtMulDivSucc.K.homogeneous_const_mul (2 * c) (hLtMulDivSucc.K.homogeneous_of_dvd_level (hThetaProp o) (dvd_mul_right 3 (d ^ 2)))
     ⟨(EntrywiseAnalyticAt.P.relMatrix D).sub_mem u.1 hThetaI.1, fun γ g p v => (congrArg₂ (· - ·) (u.2 γ g p v) (hThetaI.2 γ g p v)).trans (mul_sub ..).symm⟩
   obtain ⟨S, s0, s1, s2⟩ := finite_slash_orbit cn sl (mul_pos three_pos (pow_pos h.1 2)) fg
   obtain ⟨P, -, p1, p2, hPSpec⟩ := hyPolar D 3 k 1 _ _ S ⟨hBsBase, fun j f => ⟨hBsFam j f, fun ⟨P, u, v⟩ => hLtMulDivSucc.K.homogeneous_congr
-    (hLtMulDivSucc.K.homogeneous_eval_weighted (wt := 1) (fun o => (mul_one k).symm.subst (motive := fun k => D.hFLe3 3 k _) (hThetaProp o)) u) v⟩⟩ (by rw [mul_one]; exact s2)
+    (hLtMulDivSucc.K.homogeneous_eval_weighted (wt := 1) (fun o => (mul_one k).symm.subst (motive := fun k => D.IsAutomorphicForm 3 k _) (hThetaProp o)) u) v⟩⟩ (by rw [mul_one]; exact s2)
   have hNormEvalProd : ∀ p : D.X, ‖MvPolynomial.eval (C.θ 3 p) (P.coeff 0)‖ = ∏ G ∈ S, ‖G p‖ := fun p => by
     rw [← Polynomial.eval₂_at_zero, hPSpec, norm_prod]
     simp only [zero_sub, norm_neg]

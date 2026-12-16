@@ -25,8 +25,8 @@ theorem killing_genEigen_orthogonal {x : 𝔤} {a b : ℂ} (d : a + b ≠ 0) (i 
       have q := q z ((toEnd ℂ 𝔤 𝔤 x - b • (1 : End ℂ 𝔤)) z') u v
       simp [killing_lie_left_skew] at p q
       exact (mul_eq_zero.1 (by linear_combination -p - q)).resolve_left d
-theorem indicatorSum_eq_card_subtype (p : κ → Prop) [DecidablePred p] : left_independent_input_proof p = Fintype.card {k // p k} := by
-  rw [left_independent_input_proof, Fintype.card_subtype, Finset.card_filter, Nat.cast_sum]
+theorem indicatorSum_eq_card_subtype (p : κ → Prop) [DecidablePred p] : indicatorSum p = Fintype.card {k // p k} := by
+  rw [indicatorSum, Fintype.card_subtype, Finset.card_filter, Nat.cast_sum]
   exact Finset.sum_congr rfl fun k _ => by by_cases h : p k <;> simp [indicator2, h]
 variable [FiniteDimensional ℂ 𝔤] [IsKilling ℂ 𝔤]
 omit [FiniteDimensional ℂ 𝔤] in
@@ -137,7 +137,7 @@ variable (sc : ∀ z ∈ 𝔥, (∀ x ∈ 𝔥 ⊓ H, ⁅x, z⁆ = 0) → z ∈ 
 include nd sc sg E
 include adj in
 theorem cartan_le_of_root_norm_eq (m : x ∈ 𝔥 ⊓ H) (n : x ≠ 0) (h : ∀ v y, R.HasSl2Triple 𝔥 v y → Q R.ω y y = 2 * g) : H ≤ 𝔥 := fun z a => by
-  refine (exists_torsion_mul_eval_ne_zero (R := R) top_killing_nondegenerate R.mem_cartan_of_centralizes sg eq_zero_of_mem_cartan_of_central (U := (𝔥 ⊓ H).toSubmodule) (fun _ a => ⟨trivial, a.2⟩) m n ?_ ⟨trivial, a⟩).1
+  refine (inf_toSubmodule_le_of_cartanEmbedding_mem (R := R) top_killing_nondegenerate R.mem_cartan_of_centralizes sg eq_zero_of_mem_cartan_of_central (U := (𝔥 ⊓ H).toSubmodule) (fun _ a => ⟨trivial, a.2⟩) m n ?_ ⟨trivial, a⟩).1
   rintro v y ⟨e, f, t⟩ c
   obtain ⟨k, q⟩ := t.heWeight.ex t.t.e_ne_zero
   obtain rfl := R.eq_of_weight_eq q

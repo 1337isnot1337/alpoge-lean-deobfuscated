@@ -70,7 +70,7 @@ theorem joint_consequence_of_inputs : AnnihilatingPolyAssembly := fun ch _ hCapa
   obtain ⟨j, hj⟩ : ∃ j, (c.N + 1) * k + 1 = j := ⟨_, rfl⟩
   simp only [hj] at sz hScalarMem ⊢
   generalize wronskianProductTerm C c k = β at sz hScalarMem ⊢
-  have hCoordinateWeight : ∀ i, D.hFLe3 3 (k * 1) (exceptionRateNNReal C i) := fun i => (wt.2 1 _).2 ⟨.X i, isHomogeneous_X _ i, fun x _ => (eval_X (f := C.θ 3 x) i).symm⟩
+  have hCoordinateWeight : ∀ i, D.IsAutomorphicForm 3 (k * 1) (exceptionRateNNReal C i) := fun i => (wt.2 1 _).2 ⟨.X i, isHomogeneous_X _ i, fun x _ => (eval_X (f := C.θ 3 x) i).symm⟩
   let ev : Vec2 D.n ℝ → relMatrix D →+* ℂ := fun x => (Pi.evalRingHom (fun _ => ℂ) x).comp (relMatrix D).val.toRingHom
   have hEvalCompAeval : ∀ {κ : Type} (u : κ → Fin (C.r 3)) x, (ev x).comp (aeval (t ∘ u) : MvPolynomial κ ℂ →ₐ[ℂ] _).toRingHom =
       eval fun o => C.θ 3 x (u o) := fun u x => ringHom_ext (fun a => (congrArg (ev x) (aeval_C _ a)).trans (eval_C a).symm)

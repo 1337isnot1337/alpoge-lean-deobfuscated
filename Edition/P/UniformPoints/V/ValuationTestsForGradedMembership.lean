@@ -17,7 +17,7 @@ open UniformPoints2.P (ConductorBoundAfterTwist HasOrderRatioCoordinates)
 open DerivationHeights.Frame2.J (map_log_jacobian_det)
 variable {k K σ : Type} [Field k] [CharZero k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] {z : σ → K} {D : σ → Derivation k K K}
 
-theorem uniform_flag_bound_of_step (hCounting2 : UniformPoints2.W.UniformApproximationBound) (level2 : UniformBounds2.uniformGeneralTypeBound) (hHomog39 : hFLe3 z D) (T : Finset K) (t0 : 0 ∉ T) : ∃ Ξ : Finset K, UniformPoints2.W.ApproximableFamily k σ (T : Set K) Ξ := by
+theorem uniform_flag_bound_of_step (hCounting2 : UniformPoints2.W.UniformApproximationBound) (level2 : UniformBounds2.uniformGeneralTypeBound) (hHomog39 : TranscendenceBasisWithDualDerivations z D) (T : Finset K) (t0 : 0 ∉ T) : ∃ Ξ : Finset K, UniformPoints2.W.ApproximableFamily k σ (T : Set K) Ξ := by
   classical
   obtain ⟨c, -, al⟩ := hCounting2
   obtain ⟨e⟩ : Nonempty (σ ≃ Fin (Fintype.card σ)) := ⟨Fintype.equivFin σ⟩
@@ -35,7 +35,7 @@ theorem uniform_flag_bound_of_step (hCounting2 : UniformPoints2.W.UniformApproxi
   obtain ⟨A, β, h, a, b, ⟨c1, c2, hSpec3⟩, u, hCover69, hTrans18, d⟩ := hXi14 O o
   exact ⟨A, β, h ∘ e, a, b, ⟨c1, c2, fun i => hSpec3 _⟩, fun O o m q τ w => u O o m q τ (Or.imp_right (fun ⟨i, y⟩ => ⟨e i, y⟩) w), hCover69 ∘ e, homogeneous_coefficients_reindex hTrans18 e, fun i => d _⟩
 
-theorem jacobian_ratio_bounds_of_local_approximation (boundedProjectorRealization_holds : UniformPoints2.W.ValuationCancellation) (supported_log_derivative_bounds : UniformPoints2.W.LocalApproximationEstimates) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (coordBounds : UniformBounds2.localJacobianBoundProperties) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (hHomog39 : hFLe3 z D) {T : Set K} {A A' : Finset K} {β : K} {h : σ → K} (congr3 : UniformPoints2.W.hGrowthLe2 k T A β h)
+theorem jacobian_ratio_bounds_of_local_approximation (boundedProjectorRealization_holds : UniformPoints2.W.ValuationCancellation) (supported_log_derivative_bounds : UniformPoints2.W.LocalApproximationEstimates) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (coordBounds : UniformBounds2.localJacobianBoundProperties) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (hHomog39 : TranscendenceBasisWithDualDerivations z D) {T : Set K} {A A' : Finset K} {β : K} {h : σ → K} (congr3 : UniformPoints2.W.hGrowthLe2 k T A β h)
     (s1' : A ⊆ A') (s2' : ∀ c ∈ A', c ∈ A ∨ c ∈ T ∨ c = 0) {O : ValuationSubring K} (pa : UniformPoints2.W.HasAdaptedValuationBasis k σ A' O) {π g : K} (un : Uniform2 O π) {m : ℕ} :
     (O.valuation β = 1 → HasLogJacobianValuationBound D O m g 1 → g * ((∏ j, h j) / map_log_jacobian_det D h) ^ m ∈ O) ∧
       (O.valuation β < 1 → ∀ r ≤ m, HasLogJacobianValuationBound D O m (g * π ^ (m - r)) 1 → O.valuation (g * ((∏ j, h j) / map_log_jacobian_det D h) ^ m) ≤ O.valuation π ^ r) := by

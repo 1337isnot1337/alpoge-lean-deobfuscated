@@ -39,7 +39,7 @@ theorem certificateBoxes_comp (h : γ ∈ D.level2 3) (hy : y ∈ D.X) : Entrywi
   rw [EntrywiseAnalyticAt.certificateBoxes, EntrywiseAnalyticAt.certificateBoxes, EntrywiseAnalyticAt.certificateBoxes, arithmeticAction_mul_apply, action_mul6, (finite_coord_valuations_below_one cn (isAut_of_mem_congruence h) hy).2.1, mul_pow, div_div]
 theorem certificateBoxes_inv_cancel (h : γ ∈ D.level2 3) (hy : y ∈ D.X) : EntrywiseAnalyticAt.certificateBoxes D γ⁻¹ k (EntrywiseAnalyticAt.certificateBoxes D γ k f) y = f y := by
   rw [certificateBoxes_comp cn (inv_mem h) hy, mul_inv_cancel, EntrywiseAnalyticAt.certificateBoxes, arithmeticAction_one_apply, show domainActionMatrix D 1 = 1 from HermitianTransfer.B.cast_integral_matrix_one, matrixPointMap_one cn hy, one_pow, div_one]
-theorem slash_eq_of_invariant (m : D.hFLe3 3 k f) (h : γ ∈ D.level2 3) (hy : y ∈ D.X) : EntrywiseAnalyticAt.certificateBoxes D γ k f y = f y :=
+theorem slash_eq_of_invariant (m : D.IsAutomorphicForm 3 k f) (h : γ ∈ D.level2 3) (hy : y ∈ D.X) : EntrywiseAnalyticAt.certificateBoxes D γ k f y = f y :=
   (congrArg (· / _) (m.2 γ h y hy)).trans (mul_div_cancel_left₀ _ (pow_ne_zero k (finite_coord_valuations_below_one cn (isAut_of_mem_congruence h) hy).1))
 end
 include K hcLe2 in

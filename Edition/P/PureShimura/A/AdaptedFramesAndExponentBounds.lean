@@ -98,7 +98,7 @@ theorem add_le_pow_succ_add2 (u : a ≤ X ^ i) (v : b ≤ X ^ j) : a + b ≤ X ^
 omit h in
 theorem pow_mem_of_mem2 (a0 : 0 ≤ a) (u : a ≤ X ^ i) : a ^ j ≤ X ^ (i * j) := pow_mul X i j ▸ pow_le_pow_left₀ a0 u j
 end
-theorem discriminant_estimates_le_bound (c₁ c₂ c₃ : ℕ) : ∃ c : ℕ, 0 < c ∧ ∀ (X a : ℝ) (B n : ℕ), 2 ≤ X → 0 ≤ a → a + 2 ≤ X → B ≤ X → n ≤ X ^ c₁ →
+theorem exists_pos_pow_bound (c₁ c₂ c₃ : ℕ) : ∃ c : ℕ, 0 < c ∧ ∀ (X a : ℝ) (B n : ℕ), 2 ≤ X → 0 ≤ a → a + 2 ≤ X → B ≤ X → n ≤ X ^ c₁ →
     (a + (B + n + (B + 3 * n ^ 2 + 2) ^ c₂ : ℕ) + 2) ^ c₃ ≤ X ^ c :=
   ⟨_, Nat.succ_pos _, fun X a B n h a0 u v w => le_pow_of_le_pow_of_le2 h (pow_mem_of_mem2 (by positivity) ((show _ = a + 2 + (B + n + (B + (n ^ 2 + n ^ 2 + n ^ 2) + 2) ^ c₂) by
     push_cast; ring).trans_le (add_le_pow_succ_add2 h (u.trans_eq (pow_one X).symm) (add_le_pow_succ_add2 h (add_le_pow_succ_add2 h (v.trans_eq (pow_one X).symm) w) (pow_mem_of_mem2 (by positivity)
@@ -116,7 +116,7 @@ theorem exists_weightTriangular_series_denominator_bound {S : Scheme2} (joint_co
       ∀ i (ν : _ →₀ ℕ), ν.degree ≤ 3 → HasBoundedDenominator2 (X ^ c₂) ((W i).coeff ν) ∧ HasBoundedDenominator2 (X ^ c₂) ((W' i).coeff ν) := by
   obtain ⟨c₃, joint_consequence_of_inputs⟩ := joint_consequence_of_inputs D cr
   obtain ⟨c₂, uniform_bound_of_inputs⟩ := uniform_bound_of_inputs D cr
-  obtain ⟨c₄, c0, nu⟩ := discriminant_estimates_le_bound c₁ c₂ c₃
+  obtain ⟨c₄, c0, nu⟩ := exists_pos_pow_bound c₁ c₂ c₃
   choose ce hEightBlockHom using fun d => hEightBlockHom d 3
   choose powAct embedding6 using fun d => embedding6 D _ s K N g d 3 fd
   refine ⟨∑ d ∈ Finset.range (s.s.N + 1), c₄ * (ce d + 1) * powAct d,

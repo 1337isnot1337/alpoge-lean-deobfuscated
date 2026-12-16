@@ -85,10 +85,10 @@ theorem rename_initialNodeLabel (f : RelationIndex3 r) (i : Fin 5) : rename (jet
   simp [RelationIndex3.constraintVariable, jet_block_map_eq_top]
 
 theorem rename_toPaired (f : RelationIndex3 r) : rename (jet_block_map_eq_top f) f.selectedLinearForm = f.selectedLinearForm := by
-  unfold RelationIndex3.selectedLinearForm; generalize f.eventual_base_mem = j; fin_cases j <;> simp [jet_block_map_eq_top]
+  unfold RelationIndex3.selectedLinearForm; generalize f.tripleIndex = j; fin_cases j <;> simp [jet_block_map_eq_top]
 
 theorem rename_snd (f : RelationIndex3 r) : rename (jet_block_map_eq_top f) f.snd = f.snd := by
-  unfold RelationIndex3.snd; generalize f.eventual_base_mem = j; fin_cases j <;> simp [jet_block_map_eq_top]
+  unfold RelationIndex3.snd; generalize f.tripleIndex = j; fin_cases j <;> simp [jet_block_map_eq_top]
 
 theorem rename_scaleParameter (f : RelationIndex3 r) : rename (jet_block_map_eq_top f) f.scaleParameter = f.scaleParameter := by
   unfold RelationIndex3.scaleParameter; split_ifs <;> simp [rename_initialNodeLabel]

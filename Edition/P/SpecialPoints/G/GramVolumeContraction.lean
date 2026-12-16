@@ -214,7 +214,7 @@ theorem center2 : contractionFromAdmissibility := fun _ castMap2 D t P R c d β 
     rw [this, hr] at k'
     linarith
   refine ⟨Nat.pos_of_ne_zero (by rintro rfl; simp at s1; linarith [pow_pos hRPos22 6]), le_of_eq_of_le ?_ (mul_le_mul_of_nonneg_right
-    (E.discriminant_estimates_le_bound (pow_pos hRPos22 6) (hPowLeOne 6) (by simp [mul_comm]) s1 s2) (Real.rpow_nonneg hDetPos.le _))⟩
+    (E.sum_exp_neg_mul_le (pow_pos hRPos22 6) (hPowLeOne 6) (by simp [mul_comm]) s1 s2) (Real.rpow_nonneg hDetPos.le _))⟩
   rw [Finset.sum_mul]
   refine Finset.sum_congr rfl fun p _ => ?_
   have u := gp _ (ms p.1 p.2)

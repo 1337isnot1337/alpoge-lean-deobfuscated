@@ -116,7 +116,7 @@ theorem reduction_main (hP : GenericCompositumExists) (hD : GeneralTypeOfHeightB
     {m l s C : ℕ} (c : ℕ) (hm : 0 < m) (b : Fin l → Ω) (hs : 4 ≤ s) (j : Fin s × Fin r → R →ₐ[Ω] B) (pj : IsIndependentCompositum j) (al : Algebra.IsAlgebraic (Φ F ψ j) B) {u : σ₀ → B}
     (hu : ∀ i, ∃ π : Equiv.Perm _, commutator3 ψ (j ∘ π) / commutator3 ψ j = u i) (hSpanCert : HasPrimitiveChart F u (algebraMap Ω B ∘ b) C) :
     ForAllIndependentEmbeddings F Ω R (((Fin ((C + 1) * m + m) ⊕ Fin (c * (C + 1) + c)) × Fin s) × Fin r) fun L _ _ _ _ ι => ∀ (σ : Type) [Fintype σ] [DecidableEq σ] (z : σ → L) (D : σ → Derivation F L L)
-      (g : Ω), g ≠ 0 → hFLe3 z D → (∀ π : Equiv.Perm _, TaggedIndex D m (fun O => ht (algebraMap Ω L ∘ b) O ^ c) (g • commutator3 ψ (ι ∘ π))) → GeneralType2 F (Φ F ψ ι) ∧ Algebra.IsAlgebraic (Φ F ψ ι) L := by
+      (g : Ω), g ≠ 0 → TranscendenceBasisWithDualDerivations z D → (∀ π : Equiv.Perm _, TaggedIndex D m (fun O => ht (algebraMap Ω L ∘ b) O ^ c) (g • commutator3 ψ (ι ∘ π))) → GeneralType2 F (Φ F ψ ι) ∧ Algebra.IsAlgebraic (Φ F ψ ι) L := by
   intro L _ _ _ _ ι hFix8 σ _ _ z D g hGSpec22 hDSpec hg
   obtain ⟨hCBound19, -⟩ := hC F Ω R hFinGen3 ge r ψ bi _ B j pj
   obtain ⟨p, θ, φ, χ, hfNe34, dp, hPhiSpec2, hPhiNe11, hSpanCert⟩ := hSpanCert
@@ -165,7 +165,7 @@ theorem fin (hF : AnalyticFrameCoordinates) (hR : BoundedSeminormKernelGenerator
     {m c r l N₀ : ℕ} (hm : 0 < m) {b : Fin l → Ω} (hRangeSub8 : range b ⊆ range t) {ψ : Fin r → R} (bi : RatioGeneratingBasis Ω ψ)
     (hb : ∀ (Λ : Type) [Fintype Λ] [DecidableEq Λ], ∃ g ≠ (0 : Ω), ForAllIndependentEmbeddings k Ω R (Λ × Fin r) fun _ _ _ _ _ ι => Good k t y ι m c b (g • commutator3 ψ ι)) (h4 : 4 ≤ N₀) (C : ℕ → ℕ)
     (hB : ∀ N ≥ N₀, ∀ (A : Set τ) [Fintype ↥Aᶜ] (F : IntermediateField k Ω), F = adjoin k (t '' A) → ForAllIndependentEmbeddings F Ω R (Fin N × Fin r) fun B _ _ _ _ j => let z := Z (fun i : ↥Aᶜ => t i) y j
-      Algebra.IsAlgebraic (adjoin Ω (Φ F ψ j : Set B)) B ∧ ∀ D, hFLe3 (k := F) z D → ∀ u : ↥Aᶜ ⊕ (Fin N × Fin r) × κ → B, IsTranscendenceBasis F u →
+      Algebra.IsAlgebraic (adjoin Ω (Φ F ψ j : Set B)) B ∧ ∀ D, TranscendenceBasisWithDualDerivations (k := F) z D → ∀ u : ↥Aᶜ ⊕ (Fin N × Fin r) × κ → B, IsTranscendenceBasis F u →
         (∀ i, ∃ g g', TaggedIndex D m (fun O => ht z O ^ c) g ∧ TaggedIndex D m (fun O => ht z O ^ c) g' ∧ g / g' = u i) → HasPrimitiveChart F u z (C N)) :
     ∃ i ≤ card τ, ForAllIndependentEmbeddings k Ω R (Fin ((growthStep C m c)^[i + 1] N₀ * r)) fun L _ _ _ _ _ => ∃ W : IntermediateField k L, GeneralType2 k W ∧ Algebra.IsAlgebraic (adjoin Ω (W : Set L)) L := by
   classical
@@ -186,7 +186,7 @@ theorem fin (hF : AnalyticFrameCoordinates) (hR : BoundedSeminormKernelGenerator
   have hAlg : ∀ (L : Type) [Field L] [Algebra Ω L] (E : IntermediateField F L), ∀ i ∈ A, IsAlgebraic E (algebraMap Ω L (t i)) := fun L _ _ E i hi => by
     obtain ⟨a, ha⟩ := hAlgMem L i hi
     exact isAlgebraic_of_mem (ha ▸ E.algebraMap_mem a)
-  have hUniformBound : ∀ (Λ : Type) [Fintype Λ] [DecidableEq Λ], ForAllIndependentEmbeddings k Ω R (Λ × Fin r) fun L _ _ _ _ ι => ∃ g ≠ (0 : Ω), ∃ D, hFLe3 (k := F) (Z (fun i : ↥Aᶜ => t i) y ι) D ∧
+  have hUniformBound : ∀ (Λ : Type) [Fintype Λ] [DecidableEq Λ], ForAllIndependentEmbeddings k Ω R (Λ × Fin r) fun L _ _ _ _ ι => ∃ g ≠ (0 : Ω), ∃ D, TranscendenceBasisWithDualDerivations (k := F) (Z (fun i : ↥Aᶜ => t i) y ι) D ∧
       ∀ π : Equiv.Perm _, TaggedIndex D m (fun O => ht (algebraMap Ω L ∘ b) O ^ c) (g • commutator3 ψ (ι ∘ π)) := fun Λ _ _ L _ _ _ _ ι hFix8 => by
     obtain ⟨g, hGSpec22, hg⟩ := hb Λ
     obtain ⟨fL, -, -, hLAlg, -⟩ := hP.2 Ω R hFinGen3 ge L _ ι hFix8

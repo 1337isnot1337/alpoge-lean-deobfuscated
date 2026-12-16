@@ -34,7 +34,7 @@ theorem exists_normalized_monomial_reindex [Fintype κ] (channelSide : Singleton
   obtain ⟨θ, hθ⟩ : ∃ θ : Vec2 D.n ℝ → Fin m → ℂ, ∀ y i, θ y i = t * eval (η y) ((e i).elim Q fun I => ∏ l, X (I l)) := ⟨_, fun _ _ => rfl⟩
   obtain ⟨h1, h2, h3, h4⟩ := h (fun y => θ y) fun y => hθ y
   have hm : ∀ a : κ ⊕ (Fin j → Fin r), (a.elim Q fun I => ∏ l, X (I l)).IsHomogeneous j := Sum.rec (fun i => (q i).1) isHomogeneous_prod_X3
-  have hTheta : ∀ i, D.hFLe3 M (w * j) (θ · i) := fun i => homogeneous_congr (homogeneous_const_mul t (homogeneous_coefficients_eval (homogeneous_coefficients_coord W) (hm (e i)))) fun y _ => hθ y i
+  have hTheta : ∀ i, D.IsAutomorphicForm M (w * j) (θ · i) := fun i => homogeneous_congr (homogeneous_const_mul t (homogeneous_coefficients_eval (homogeneous_coefficients_coord W) (hm (e i)))) fun y _ => hθ y i
   refine ⟨m, l, e, t, θ, t0, ⟨expansionIndex_of_covering_coords channelSide M0 hCubeMul ⟨h1, mul_pos W.1 hJCastNonneg, fun i f => ⟨fun a => ?_, fun ⟨P, a, b⟩ => homogeneous_congr (homogeneous_coefficients_eval hTheta a) b⟩⟩
     (p := fun i => ∃ b, e i = .inl b) (fun i ⟨b, x⟩ => ?_) fun y x => h3 ⟨y, x⟩, h2⟩, hθ⟩
   · obtain ⟨P, p1, p2⟩ := (W.2 (j * i) f).1 (by rwa [← mul_assoc])

@@ -13,7 +13,7 @@ namespace ArithmeticCore.BogomolovMiyaokaYauTheory.ActiveKeysBounded
 
 open Module ValuedFunctionFields
 
-namespace WittWeightAtLeast
+namespace DivisorSlopeBounds
 
 theorem le_of_quadratic_growth {s u c : ℝ} (h : ∀ n : ℕ, s * n ^ 2 ≤ u * n ^ 2 + c * (n + 1)) : s ≤ u := by
   by_contra hs
@@ -279,7 +279,7 @@ theorem CanonicalGrowthHypotheses.four_mul_genus_sub_one_mul_la_le : 4 * (genus2
   have hWeightNonneg := mul_nonneg (show (0 : ℝ) ≤ D₁.indexWeight by exact_mod_cast d3) (sub_nonneg.mpr d2)
   linarith
 
-end WittWeightAtLeast
+end DivisorSlopeBounds
 
 theorem bmy_inequality_of_norm_comparable (point_bound_inputs : GaloisBasis) (hN : DimensionFormula2) : FrameSlopeInequality := by
   intro L Ω F _ _ _ _ _ _ t hB hg C
@@ -289,7 +289,7 @@ theorem bmy_inequality_of_norm_comparable (point_bound_inputs : GaloisBasis) (hN
     rw [← R]
     rcases hn.eq_or_lt with rfl | hn
     exacts [n1, (point_bound_inputs.elimination4 L Ω F t hB hg C n hn).1]
-  refine WittWeightAtLeast.CanonicalGrowthHypotheses.four_mul_genus_sub_one_mul_la_le ⟨point_bound_inputs.saturated_of_lift_base, hg, point_bound_inputs.degreeSub.degree L Ω t hB F F F, ad,
+  refine DivisorSlopeBounds.CanonicalGrowthHypotheses.four_mul_genus_sub_one_mul_la_le ⟨point_bound_inputs.saturated_of_lift_base, hg, point_bound_inputs.degreeSub.degree L Ω t hB F F F, ad,
     fun n hn => (point_bound_inputs.heights2 L Ω t hB F _ _ 0 (ad n hn)).1, fun b n hn q hq q' hq' => ?_, fun n hn => ?_⟩
   · rw [add_comm]
     exact ((Statements3.submultiplicative_weights ⟨point_bound_inputs.saturated_of_lift_base, point_bound_inputs.degreeSub, point_bound_inputs.taylorGaussNorm⟩ point_bound_inputs.loc point_bound_inputs.nodal point_bound_inputs.form.gaussSupNorm L Ω F t hB hg C b 1

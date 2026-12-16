@@ -120,7 +120,7 @@ theorem derivation_aeval_eq_sum_pderiv34 {m : ℕ} (D : Derivation L K K) (f : F
       Finset.sum_ite_eq, Finset.mem_univ, ite_true, Finset.mul_sum, mul_assoc]
 
 variable {X : ImportedModel L K} {b : Fin (X.M + 1)} {y : Fin (X.M + 1) → L} {q : PrimeSpectrum (X.chart2 b)}
-  {ev : compare_of_coordinate_dependence q →ₐ[L] L}
+  {ev : localRingSubalgebra q →ₐ[L] L}
 
 theorem has_value_constant (c : L) : HasValueAt2 X (algebraMap L K c) y c :=
   ⟨C c, 1, 0, isHomogeneous_C _ _, isHomogeneous_one _ _, by simp, by simp, by simp⟩
@@ -131,7 +131,7 @@ theorem has_value_coordinate_ratio (hb : y b = 1) (l : Fin (X.M + 1)) : HasValue
 
 section ResidueFields
 
-variable (hEvalChar : ∀ r v, HasValueAt2 X r y v ↔ ∃ h : r ∈ compare_of_coordinate_dependence q, ev ⟨r, h⟩ = v)
+variable (hEvalChar : ∀ r v, HasValueAt2 X r y v ↔ ∃ h : r ∈ localRingSubalgebra q, ev ⟨r, h⟩ = v)
 include hEvalChar
 
 theorem has_value_unique {r : K} {v v' : L} (h1 : HasValueAt2 X r y v) (h2 : HasValueAt2 X r y v') : v = v' := by

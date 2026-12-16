@@ -59,7 +59,7 @@ theorem indexWeight {n v m : ℕ} (m0 : 0 < m) (w : Fin (n + 1) → L) {R : MvPo
   refine Finset.sup_le fun s hs => ?_
   rw [Finsupp.sum_fintype _ _ fun _ => rfl]
   exact (Finset.sum_le_card_nsmul _ _ _ fun i _ => (monomial_le_degreeOf i hs).trans (key i)).trans_eq (by simp)
-theorem discriminant_estimates_le_bound {n v m δ : ℕ} (hm : m = 2 ^ 2 ^ (n + 12)) (h : δ ≤ (n + 1) * (v * ((n + 1) * m) ^ n)) : (δ + 2) ^ 2 ^ (2 * (n + 1) + 24) ≤ (v + 2) ^ 2 ^ (4 * n + 44) := by
+theorem add_two_pow_two_pow_le {n v m δ : ℕ} (hm : m = 2 ^ 2 ^ (n + 12)) (h : δ ≤ (n + 1) * (v * ((n + 1) * m) ^ n)) : (δ + 2) ^ 2 ^ (2 * (n + 1) + 24) ≤ (v + 2) ^ 2 ^ (4 * n + 44) := by
   rw [show 4 * n + 44 = n + 12 + (n + 6) + (2 * (n + 1) + 24) by ring, pow_add 2 (n + 12 + (n + 6)), pow_mul (v + 2), pow_add 2 (n + 12)]
   refine Nat.pow_le_pow_left ?_ _
   have hnLtPow : n < 2 ^ n := n.lt_two_pow_self

@@ -132,7 +132,7 @@ theorem scalar_substitution {y : M} (t : Transcendental L y) (a : adjoin L {y} =
   nth_rw 2 [e]
   exact mul_mem (IntermediateField.algebraMap_mem _ _) (mem_adjoin_simple_self _ _)
 variable [Fintype σ] [DecidableEq σ]
-theorem jacobian_scale_first_coordinate {X : M} {u : σ → M} {D : Option σ → Derivation k M M} (h : hFLe3 (k := k) (Option.elim · X u) D) (i : σ) :
+theorem jacobian_scale_first_coordinate {X : M} {u : σ → M} {D : Option σ → Derivation k M M} (h : TranscendenceBasisWithDualDerivations (k := k) (Option.elim · X u) D) (i : σ) :
     map_log_jacobian_det D (Option.elim · (u i * X) u) = u i := by
   have a : D none X = 1 := (h.dual none none).trans (if_pos rfl)
   have b : D none (u i) = 0 := (h.dual none (some i)).trans (if_neg (by simp))
@@ -143,7 +143,7 @@ theorem jacobian_scale_first_coordinate {X : M} {u : σ → M} {D : Option σ �
     · simp
     · rw [Matrix.updateCol_ne (by simp), Matrix.one_apply]
       exact h.dual a (some j)
-theorem lift_of_homogeneous_coefficients [CharZero k] (hAdaptedBasis7 : adaptedBasisProperties) {u : σ → L} {E : σ → Derivation k L L} (h : hFLe3 (k := k) u E) {O : ValuationSubring L} {i : σ} (d : IsValuationAdaptedBasis k O u i)
+theorem lift_of_homogeneous_coefficients [CharZero k] (hAdaptedBasis7 : adaptedBasisProperties) {u : σ → L} {E : σ → Derivation k L L} (h : TranscendenceBasisWithDualDerivations (k := k) u E) {O : ValuationSubring L} {i : σ} (d : IsValuationAdaptedBasis k O u i)
     (p : Uniform2 O (u i)) {μ a : ℕ} (z : μ = 0) {G : Set L} (hG : ∀ g ∈ G, RelativeDerivation k O → ¬ (∀ a, HasLogJacobianValuationBound E O 1 a 1) → HasLogJacobianValuationBound E O a (g * u i ^ (a - a ⌈/⌉ μ)) 1)
     {g : L} (m : g ∈ span k G) : u i ^ a * g ∈ O := by
   obtain ⟨r, -, -, -, s, -⟩ := hAdaptedBasis7 k L h.fg σ O u i d
@@ -234,12 +234,12 @@ theorem right_base_of_compatible_forms {π : L} {R : ℕ → Submodule k L} (h :
 theorem rational_extension_lift_of_kernel_bounds (left_supplement_of_base : AnalyticFrameCoordinates) (polynomial_independence_lift_of_ratios : BoundedSeminormKernelGenerators) [CharZero k₀] [CharZero k] [Algebra k₀ k] [Algebra k₀ M] [Algebra k₀ S'] [IsScalarTower k₀ k M] [IsScalarTower k₀ k S']
     [Fintype σ] [DecidableEq σ] [Fintype τ] [DecidableEq τ] {β : Type} [Fintype β] [DecidableEq β] {s : β → k} (g : FinitelyGeneratedExtension k₀ k) (hs : IsTranscendenceBasis k₀ s)
     (l : IsLocalHom φ') (t : Transcendental L X) (a : adjoin L {X} = ⊤) (t' : Transcendental S X') (a' : adjoin S {X'} = ⊤) {u : σ → L} {i : σ}
-    {E : σ → Derivation k L L} (ε : {j // j ≠ i} ≃ τ) {w : τ → S} {Δ : τ → Derivation k S S} (f : hFLe3 (k := k) u E) (f' : hFLe3 (k := k) w Δ)
+    {E : σ → Derivation k L L} (ε : {j // j ≠ i} ≃ τ) {w : τ → S} {Δ : τ → Derivation k S S} (f : TranscendenceBasisWithDualDerivations (k := k) u E) (f' : TranscendenceBasisWithDualDerivations (k := k) w Δ)
     (p : Uniform2 O' (algebraMap L M (u i))) (h : ∀ j, rel φ (u j.1) (w (ε j))) :
     ∃ (D : _) (D' : _) (u' : β ⊕ Option σ → M) (E' : _) (Δ' : _) (ε' : {j // j ≠ Sum.inr (some i)} ≃ β ⊕ Empty ⊕ Option τ),
       let w' := Sum.elim (algebraMap k S' ∘ s) (Sum.elim Empty.elim (algebraMap S' S' ∘ (Option.elim · X' (algebraMap S S' ∘ w))))
-      hFLe3 (k := k) (Option.elim · (algebraMap L M (u i) * X) (algebraMap L M ∘ u)) D ∧ hFLe3 (k := k) (Option.elim · X' (algebraMap S S' ∘ w)) D' ∧
-      hFLe3 (k := k₀) u' E' ∧ hFLe3 (k := k₀) w' Δ' ∧ IsValuationAdaptedBasis k₀ O' u' (.inr (some i)) ∧ u' (.inr (some i)) = algebraMap L M (u i) ∧ (∀ j, rel φ' (u' j.1) (w' (ε' j))) ∧
+      TranscendenceBasisWithDualDerivations (k := k) (Option.elim · (algebraMap L M (u i) * X) (algebraMap L M ∘ u)) D ∧ TranscendenceBasisWithDualDerivations (k := k) (Option.elim · X' (algebraMap S S' ∘ w)) D' ∧
+      TranscendenceBasisWithDualDerivations (k := k₀) u' E' ∧ TranscendenceBasisWithDualDerivations (k := k₀) w' Δ' ∧ IsValuationAdaptedBasis k₀ O' u' (.inr (some i)) ∧ u' (.inr (some i)) = algebraMap L M (u i) ∧ (∀ j, rel φ' (u' j.1) (w' (ε' j))) ∧
       ∀ U Θ, RelativeDerivation k U → (∀ g, HasLogJacobianValuationBound D U 1 g 1 → U.valuation g ≤ U.valuation Θ) → RelativeDerivation k₀ U ∧ ∀ g, HasLogJacobianValuationBound E' U 1 g 1 → U.valuation g ≤ U.valuation (algebraMap L M (u i) * Θ) := by
   have q := scalar_substitution t a ((map_ne_zero _).1 p.1)
   have c1 := cone2 t a f.tb

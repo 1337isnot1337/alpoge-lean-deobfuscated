@@ -34,7 +34,7 @@ theorem section_interpolation_holds (ch : N.BoundedFrobeniusPrime) (idealUnit : 
   obtain ⟨μ, hμ⟩ := coord_pow_mem_cross_ideal c hc ce normExponent hDistLe6 wz he p d hParam (fun i => (fs i).1.1) h hy n0
   obtain ⟨hOneLeIndex, hThreeLeTwoPowIndex, hOneLeCo, hKMulCoBound⟩ := shifted_domain_open_convex_bounded c hy
   obtain ⟨G, g1, g2, hGBound⟩ := dg _ _ ((4 * n + 1) * w) _ μ _ hOneLeIndex hThreeLeTwoPowIndex hOneLeCo hKMulCoBound (by positivity) (fun i => by
-    have f : D.hFLe3 M w fun x => s y i₀ * s x i - s y i * s x i₀ := ⟨(relMatrix D).sub_mem ((relMatrix D).smul_mem (fs i).1 _)
+    have f : D.IsAutomorphicForm M w fun x => s y i₀ * s x i - s y i * s x i₀ := ⟨(relMatrix D).sub_mem ((relMatrix D).smul_mem (fs i).1 _)
       ((relMatrix D).smul_mem (fs i₀).1 _), fun γ a x b => by simp only [(fs _).2 γ a x b]; ring⟩
     obtain ⟨C, q⟩ := tagCoordMap ch idealUnit cn guardedPhi intCast_mulVec_eq hyPolar p d f
     exact growth_relation_of_poly_bound c hc ce hy f.1.1 (C := |C|) fun x m => (q x m).trans (mul_le_mul (le_abs_self C)
@@ -59,7 +59,7 @@ theorem section_interpolation_holds (ch : N.BoundedFrobeniusPrime) (idealUnit : 
       have : expTwoPiIDeriv D ≤ n := (Nat.div_le_self _ _).trans ((rank_le_height _).trans hn)
       rw [mul_assoc c₁]
       exact Nat.mul_le_mul_left _ (by nlinarith [Nat.mul_le_mul_right ((4 * n + 1) * w) this])) hk)
-  have z0 : ∀ x ∈ D.X, Siegel2.Orthogonal2 (s x) (s y) → ∀ γ ∈ D.level2 M, act2 γ x ≠ y → shiftedCoordEval y c G (act2 γ x) = 0 := fun x m ⟨t, _, e⟩ γ i q => by
+  have z0 : ∀ x ∈ D.X, Siegel2.NonzeroScalarProportional (s x) (s y) → ∀ γ ∈ D.level2 M, act2 γ x ≠ y → shiftedCoordEval y c G (act2 γ x) = 0 := fun x m ⟨t, _, e⟩ γ i q => by
     have m' := arithmeticAction_mem_of_terms (FunctionalTranscendence.HasBoundedAnnihilatingPolynomial.isAut_of_mem_congruence i) m
     refine hGBound _ (mem_shifted_domain_and_eval c (f := 0) m').1 (fun z => q ?_) fun j => ?_
     · rw [← (c.bij.2 _ m').2.1, sub_eq_zero.1 z, (c.bij.2 y hy).2.1]

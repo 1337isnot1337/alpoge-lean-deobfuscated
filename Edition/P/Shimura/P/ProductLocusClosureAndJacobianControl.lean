@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3.T
 open PureShimura2 PureShimura2.LinearGroup PureShimura2.LinearGroup.isChartPlace MixedDatum Module
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F
 open MixedShimura2 (modular_uniform_below_budget)
 open MixedShimura2.ProjectiveTransfer (up closed_subset_ambient closed_up_of_closed_image up_preimage_eq_of_subset dropUnit mem_up_iff)
@@ -36,16 +36,16 @@ theorem tangent_span_mono2 {V W : Set (B.P r)} (h : V ⊆ W) (z : B.P r) : Mixed
   Submodule.span_mono fun _ ⟨β, a, b, c⟩ => ⟨β, a, b.mono fun _ t => h t, c⟩
 variable (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (trace_mul_neg : frameTransportUnderBasisChange) (base_ad_cube_mul_vec : 3 ∣ M)
 include a x trace_mul_neg base_ad_cube_mul_vec
-theorem action_preserves_locus_and_orthogonal {κ : Type} {θ : B.P r → κ → ℂ} (normExponent : ∀ x ∈ B.X r, ∀ z ∈ B.X r, Orthogonal2 (θ x) (θ z) ↔ z ∈ relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲, ⊥) x))
-    {z} (m : z ∈ B.X r) {γ} (u : γ ∈ MixedShimura2.degree_closure_realization g r M) {δ} (v : δ ∈ B.D.level2 M) : modularAction γ δ z ∈ B.X r ∧ Orthogonal2 (θ z) (θ (modularAction γ δ z)) :=
+theorem action_preserves_locus_and_orthogonal {κ : Type} {θ : B.P r → κ → ℂ} (normExponent : ∀ x ∈ B.X r, ∀ z ∈ B.X r, NonzeroScalarProportional (θ x) (θ z) ↔ z ∈ relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲, ⊥) x))
+    {z} (m : z ∈ B.X r) {γ} (u : γ ∈ MixedShimura2.degree_closure_realization g r M) {δ} (v : δ ∈ B.D.level2 M) : modularAction γ δ z ∈ B.X r ∧ NonzeroScalarProportional (θ z) (θ (modularAction γ δ z)) :=
   let ⟨_, _, _, t, _⟩ := (trace_mul_neg g r B).1 γ (MixedShimura2.fixes_low_of_mem_level_group a.l u) δ (roundedWeight_le_scaled x.lv _ base_ad_cube_mul_vec v)
   ⟨(t z m).1, (normExponent z m _ (t z m).1).2 ⟨γ, u, δ, v, z, ⟨MixedShimura2.mem_own_lie_domain _ m.1, PrimeFiltrationFamily.mem_own_lie_domain ((paired_point_mem_domain B m.1).2 m.2)⟩, rfl⟩⟩
 
 theorem closure_and_finite_of_product_inputs (y : AuxiliaryConstructionInputs) (l1 : SpecialSubvarietyAxioms) (routing_lower_bound : SpecialLocalParametrization) (slotDegree : ProductCompatibility4) {B₂ : MixedDatum (g + g)} {e : Fin B.D.n ⊕ Fin B.D.n ≃ Fin B₂.D.n} (hCompatEquiv : IsProductDatum e)
     (hyPolar : ∀ S ∈ 𝔲, S.IsSymm) {κ κ₂ : Type} [Fintype κ] [Fintype κ₂] {θ : B.P r → κ → ℂ} {Θ : B₂.P (r + r) → κ₂ → ℂ} {𝒯 pairedTheta ζ}
-    (normExponent : ImportedModel (B.X r) θ 𝒯) (hParam16 : ∀ x ∈ B.X r, ∀ z ∈ B.X r, Orthogonal2 (θ x) (θ z) ↔ z ∈ relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲, ⊥) x))
+    (normExponent : ImportedModel (B.X r) θ 𝒯) (hParam16 : ∀ x ∈ B.X r, ∀ z ∈ B.X r, NonzeroScalarProportional (θ x) (θ z) ↔ z ∈ relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲, ⊥) x))
     (hSecondBound7 : ImportedModel (B₂.X (r + r)) Θ pairedTheta)
-    (hETwo : ∀ x ∈ B₂.X (r + r), ∀ z ∈ B₂.X (r + r), Orthogonal2 (Θ x) (Θ z) ↔ z ∈ relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget (g + g) (hLeMul3 𝔲), ⊥) x))
+    (hETwo : ∀ x ∈ B₂.X (r + r), ∀ z ∈ B₂.X (r + r), NonzeroScalarProportional (Θ x) (Θ z) ↔ z ∈ relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget (g + g) (hLeMul3 𝔲), ⊥) x))
     (al : ∀ l x, TorsionMatrixCompatibility l x → modular_uniform_below_budget g 𝔲 ≤ l.1 → Subvariety2 (B.X r) (coordForm θ) (relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l x)) ∧
       dim (B.X r) (coordForm θ) (relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l x)) + finrank ℚ 𝔲 = hFinMod l x)
     (al₂ : ∀ l x, TorsionMatrixCompatibility l x → modular_uniform_below_budget (g + g) (hLeMul3 𝔲) ≤ l.1 → Subvariety2 (B₂.X (r + r)) (coordForm Θ) (relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l x)) ∧

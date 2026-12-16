@@ -14,13 +14,13 @@ attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlg
 variable {g r : ℕ}
 open MvPolynomial Sum
 
-theorem div_eq_of_proportional {κ : Type} {x y : κ → ℂ} (h : Orthogonal2 x y) (c k : κ) : y k / y c = x k / x c := by
+theorem div_eq_of_proportional {κ : Type} {x y : κ → ℂ} (h : NonzeroScalarProportional x y) (c k : κ) : y k / y c = x k / x c := by
   obtain ⟨s, hs, rfl⟩ := h
   simp only [Pi.smul_apply, smul_eq_mul, mul_div_mul_left _ _ hs]
-theorem coordinate_ne_zero_of_proportional {κ : Type} {x y : κ → ℂ} (h : Orthogonal2 x y) {c : κ} (h0 : x c ≠ 0) : y c ≠ 0 := by
+theorem coordinate_ne_zero_of_proportional {κ : Type} {x y : κ → ℂ} (h : NonzeroScalarProportional x y) {c : κ} (h0 : x c ≠ 0) : y c ≠ 0 := by
   obtain ⟨s, hs, rfl⟩ := h
   exact mul_ne_zero hs h0
-theorem proportional_normalized_coords {A κ : Type} (θ : A → κ → ℂ) {c : κ} {a : A} (h0 : θ a c ≠ 0) : Orthogonal2 (θ a) (F.embed2 θ c a) :=
+theorem proportional_normalized_coords {A κ : Type} (θ : A → κ → ℂ) {c : κ} {a : A} (h0 : θ a c ≠ 0) : NonzeroScalarProportional (θ a) (F.embed2 θ c a) :=
   ⟨_, inv_ne_zero h0, normalized_coords_eq_inv_smul θ c a⟩
 theorem IsPolynomialOver.mem_hom_iff_intertwines {ι : Type} {K : Subfield ℂ} {f : (ι → ℂ) → ℂ} (h : IsPolynomialOver K f) {x : ι → ℂ} (hx : ∀ i, x i ∈ K) : f x ∈ K := by
   obtain ⟨P, o, e⟩ := h
@@ -80,7 +80,7 @@ theorem orbit_slice_statement_of_inputs (G : GeometricAndArithmeticHypotheses) (
   have pl := fun p : ℕ → CoordinateFamily (g + r) => hAux68 g r M c 𝒯 hg F.AlgNumbers 𝒰 p inferInstance le_rfl
   have hGrowthRateEq : ∀ 𝔲 (D : AsympMonotone g r M 𝔲), ∀ T ∈ siegelBlockMatrices g r, D.total_degree_aeval_le_sq T = growthRate F.AlgNumbers (D.θ T) := fun 𝔲 D T hT =>
     (((hbStepSpec 𝔲 D).2.1 F.AlgNumbers).2.2 T hT).2.2.1 inferInstance
-  have pc : ∀ γ ∈ degree_closure_realization g r M, ∀ T ∈ siegelBlockMatrices g r, Orthogonal2 (co M T) (co M (act2 γ.1 T)) := fun γ h => ((hbBase.mem γ).1 h).2
+  have pc : ∀ γ ∈ degree_closure_realization g r M, ∀ T ∈ siegelBlockMatrices g r, NonzeroScalarProportional (co M T) (co M (act2 γ.1 T)) := fun γ h => ((hbBase.mem γ).1 h).2
   obtain ⟨𝒥, hJMem, ev⟩ := (Ultrafilter.eventually_exists_mem_iff (f := 𝒰) (P := fun 𝒥 m => ∃ ω ∈ Set.Iic (hFinMod 𝔮 (p 0)),
       ∃ T x, Germ D 𝔮 (p m) 𝒥.k₀ 𝒥 z ω S T x) hFamilySpec7).1 (Eventually.of_forall fun m => by
     have := hStep60 hg hs hu mul_mul_of_mul_eq S1 hSRest (hp m).1

@@ -164,7 +164,7 @@ theorem hIgnore (fn : GaloisTransportOfHomomorphisms) {τ x' u u' B} (h : IsBoun
   obtain ⟨A, a⟩ := it m m' l b
   exact ⟨α, A, absoluteHeight_iff.2 ⟨h.1, e, a1, c1, ⟨A, a⟩, (absoluteHeight_iff.1 h).2.2.2.2.2.elim fun _ => it m' m l'⟩, a2, a, (LinearGroup.intCongr_iff_limMatrix_intertwines (co m) (co m')).2 (by
     rw [show LinearGroup.queryKey B = _ from b, show LinearGroup.queryKey A = _ from a, map_smul, map_smul, mul_smul_comm, smul_mul_assoc, l])⟩
-theorem trace_mul_neg (fn : GaloisTransportOfHomomorphisms) (nm : H.GaloisEquivThetaRatios) (w : ∀ i, D.hFLe3 3 k fun y => C.θ 3 y i) : ∃ ζ : ℂ, IsAlgebraic ℚ ζ ∧ ∀ (τ : ℂ ≃+* ℂ) d β, τ ζ = ζ →
+theorem trace_mul_neg (fn : GaloisTransportOfHomomorphisms) (nm : H.GaloisEquivThetaRatios) (w : ∀ i, D.IsAutomorphicForm 3 k fun y => C.θ 3 y i) : ∃ ζ : ℂ, IsAlgebraic ℚ ζ ∧ ∀ (τ : ℂ ≃+* ℂ) d β, τ ζ = ζ →
     τ (C.ζ 3) = C.ζ 3 → IsBoundedIsogeny D D d β → ∃ α, IsBoundedIsogeny D D d α ∧ ∀ y ∈ D.X, ∃ x ∈ D.X, ∀ i j,
       τ (Q.exists_lattice_matrix_factorization k β (C.θ 3 · i) y / C.θ 3 y j) = Q.exists_lattice_matrix_factorization k α (C.θ 3 · i) x / C.θ 3 x j := (nm D C k w).imp fun ζ z => ⟨z.1, fun τ d β t t' h => by
   obtain ⟨B, b⟩ := (absoluteHeight_iff.1 h).2.2.2.2.1

@@ -110,7 +110,7 @@ theorem uniform_schedule_of_component_bounds {bound23 : ℕ} (hContainsSL : Pure
       (v.isBetweenAt_of_affine 1 (fun o' : Option _ => o'.elim (C t * X o) fun j => ∑ i, C ⟨_, hAEntriesAlgebraic j i⟩ * X (some i)) 0 (by simp) v.1 fun x m =>
         ⟨m, by simp, fun o' => by
           cases o' <;> simp only [Option.elim_none, Option.elim_some, map_sum, map_mul, aeval_C, aeval_X, map_one, one_pow, div_one] <;> rfl⟩)
-  have f1 : ∀ (t : ℂ) i, D.hFLe3 M (w * 1) fun x => t * z x i := fun t i => homogeneous_const_mul t ((mul_one w).symm ▸ E.coordForm i)
+  have f1 : ∀ (t : ℂ) i, D.IsAutomorphicForm M (w * 1) fun x => t * z x i := fun t i => homogeneous_const_mul t ((mul_one w).symm ▸ E.coordForm i)
   have hLambdaMulPowNeZero : ∀ y, zeroLocus4 D.X (fun x (o : Option _) => o.elim (lam * local_constancy_of_analytic_ring D β (linearCoordinates z A) x ^ w) (z x)) y → lam * local_constancy_of_analytic_ring D β (linearCoordinates z A) y ^ w ≠ 0 :=
     fun y v u => mul_ne_zero hLambdaSpec (pow_ne_zero w (hValuesEqOnX _ EntrywiseAnalyticAt.P.base_point_mem_domain ▸ right_ne_zero_of_mul (hAuxSpec _ EntrywiseAnalyticAt.P.base_point_mem_domain ▸ hEvalNeZero)))
       ((aeval_X _ none).symm.trans (v.2 (X none) ((aeval_X _ none).trans u) _ EntrywiseAnalyticAt.P.base_point_mem_domain))

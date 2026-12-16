@@ -43,8 +43,8 @@ theorem eval_monomial_eq_mul (β : κ →₀ ℕ) (a : ℂ) : eval x (monomial �
 variable {x}
 theorem monomial_ne_zero_iff {β : κ →₀ ℕ} : normExponent x β ≠ 0 ↔ ∀ k ∈ β.support, x k ≠ 0 :=
   Finset.prod_ne_zero_iff.trans (forall₂_congr fun _ h => pow_ne_zero_iff (Finsupp.mem_support_iff.1 h))
-theorem proportional_homogeneous_monomials {ι : Type} {α : ι → κ →₀ ℕ} {N : ℕ} (h : ∀ i, degree (α i) = N) {y : κ → ℂ} (p : Orthogonal2 x y) :
-    Orthogonal2 (degree_le_of_bounded_shear α x) (degree_le_of_bounded_shear α y) := by
+theorem proportional_homogeneous_monomials {ι : Type} {α : ι → κ →₀ ℕ} {N : ℕ} (h : ∀ i, degree (α i) = N) {y : κ → ℂ} (p : NonzeroScalarProportional x y) :
+    NonzeroScalarProportional (degree_le_of_bounded_shear α x) (degree_le_of_bounded_shear α y) := by
   obtain ⟨s, s0, rfl⟩ := p
   exact ⟨s ^ N, pow_ne_zero _ s0, funext fun i => h i ▸ monomial_smul_eq_pow_degree x s (α i)⟩
 end

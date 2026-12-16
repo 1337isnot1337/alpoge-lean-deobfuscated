@@ -12,7 +12,7 @@ noncomputable section
 variable {σ : InfiniteDepthScaling}
 
 theorem variable_not_mem_ideal {D : DenseDynamicalData σ} (c : D.IsLinearlyNormal2) (j) : X j ∉ D.I := fun h => X_ne_zero j (c.1 _ h (isHomogeneous_X _ j))
-theorem exists_normalized_point_eval_ne_zero {D : DenseDynamicalData σ} (c : D.IsLinearlyNormal2) (j) {G : hFLe3 D.M σ.Q} {e : ℕ} (g : G.IsHomogeneous e) (n : G ∉ D.I) :
+theorem exists_normalized_point_eval_ne_zero {D : DenseDynamicalData σ} (c : D.IsLinearlyNormal2) (j) {G : FinSuccPolynomial D.M σ.Q} {e : ℕ} (g : G.IsHomogeneous e) (n : G ∉ D.I) :
     ∃ x ∈ D.P, x j = 1 ∧ eval x G ≠ 0 := by
   obtain ⟨x, hx, z⟩ := D.dense _ _ (g.mul (isHomogeneous_X _ j)) fun m => (D.prime.mem_or_mem m).elim n (variable_not_mem_ideal c j)
   rw [map_mul, eval_X, mul_ne_zero_iff] at z
@@ -28,7 +28,7 @@ theorem exists_partial_standard_frame (D : DenseDynamicalData σ) (c : D.IsLinea
     · exact ⟨D', c, m, fun j _ => ih j (by omega)⟩
     obtain ⟨j, rfl⟩ : ∃ j : Fin (D'.M + 1), j.1 = n := ⟨⟨n, l⟩, rfl⟩
     obtain ⟨p, hp, p1, -⟩ := exists_normalized_point_eval_ne_zero c j (isHomogeneous_X _ j) (variable_not_mem_ideal c j)
-    obtain ⟨s, hs⟩ : ∃ s : (Fin (D'.M + 1) → σ.Q) → Fin (D'.M + 1) → hFLe3 D'.M σ.Q, ∀ v l, s v l = X l + C (v l) * X j := ⟨_, fun _ _ => rfl⟩
+    obtain ⟨s, hs⟩ : ∃ s : (Fin (D'.M + 1) → σ.Q) → Fin (D'.M + 1) → FinSuccPolynomial D'.M σ.Q, ∀ v l, s v l = X l + C (v l) * X j := ⟨_, fun _ _ => rfl⟩
     have s1 : ∀ v l, (s v l).IsHomogeneous 1 := fun v l => hs v l ▸ (isHomogeneous_X _ l).add ((isHomogeneous_X _ j).C_mul _)
     have s2 : ∀ v l, v j = 0 → bind₁ (s (-v)) (s v l) = X l := fun v l e => by simp [hs, e]
     have conclusion_of_auxiliary_hypotheses : ∀ (v x : Fin (D'.M + 1) → σ.Q) l, weightedCopies (s v) x l = x l + v l * x j := fun v x l => by simp [weightedCopies, hs]
@@ -60,7 +60,7 @@ theorem exists_frame_first_map_not_mem_ideal (D : DenseDynamicalData σ) (c : D.
   obtain ⟨j, hj⟩ := Function.ne_iff.1 fun k => hp.1 (D.nd p hp.2.1 k)
   obtain ⟨t, t0, tt⟩ : ∃ t : Fin (D.M + 1) → Fin (D.M + 1), t 0 = j ∧ ∀ l, t (t l) = l :=
     ⟨Equiv.swap 0 j, Equiv.swap_apply_left _ _, Equiv.swap_apply_self _ _⟩
-  obtain ⟨s, hs⟩ : ∃ s : (Fin (D.M + 1) → σ.Q) → Fin (D.M + 1) → hFLe3 D.M σ.Q, ∀ v l, s v l = C (v l) * X (t l) := ⟨_, fun _ _ => rfl⟩
+  obtain ⟨s, hs⟩ : ∃ s : (Fin (D.M + 1) → σ.Q) → Fin (D.M + 1) → FinSuccPolynomial D.M σ.Q, ∀ v l, s v l = C (v l) * X (t l) := ⟨_, fun _ _ => rfl⟩
   have s1 : ∀ v l, (s v l).IsHomogeneous 1 := fun v l => hs v l ▸ (isHomogeneous_X _ _).C_mul _
   have s2 : ∀ v w l, v l * w (t l) = 1 → bind₁ (s w) (s v l) = X l := fun v w l e => by
     rw [hs, map_mul, bind₁_C_right, bind₁_X_right, hs, tt, ← mul_assoc, ← map_mul, e, map_one, one_mul]
@@ -98,12 +98,12 @@ theorem exists_frame_of_descent (coefficientDescent_holds : CoefficientDescent) 
   have p : h.pre.P = D.P := Set.ext fun x => ⟨fun k => i x ▸ h.inverse_mem_original_points k, fun k => i x ▸ h.b_mem_pre_points k⟩
   have q : S h.chartData2 = S D := Set.ext fun u => exists_congr fun x => and_congr_left' (and_congr_left' (Set.ext_iff.1 p x))
   exact ⟨h.chartData2, ⟨h.linearlyNormal_preserved c, p.ge e.1, fun j => p.ge (e.2 j)⟩, q ▸ d⟩
-theorem exists_finite_coefficient_witness {M : ℕ} {k Q : Type} [Field k] [Field Q] [Algebra k Q] {E : IntermediateField k Q} {I : Ideal (hFLe3 M Q)}
-    {F : Fin (M + 1) → hFLe3 M Q} (h : sectionDefect E I F) : ∃ T : Finset Q, (∀ a ∈ T, a ∈ E) ∧ ∀ E' : IntermediateField k Q, (∀ a ∈ T, a ∈ E') → sectionDefect E' I F := by
+theorem exists_finite_coefficient_witness {M : ℕ} {k Q : Type} [Field k] [Field Q] [Algebra k Q] {E : IntermediateField k Q} {I : Ideal (FinSuccPolynomial M Q)}
+    {F : Fin (M + 1) → FinSuccPolynomial M Q} (h : sectionDefect E I F) : ∃ T : Finset Q, (∀ a ∈ T, a ∈ E) ∧ ∀ E' : IntermediateField k Q, (∀ a ∈ T, a ∈ E') → sectionDefect E' I F := by
   classical
-  obtain ⟨s, s1, s2⟩ := (Submodule.fg_span_iff_fg_span_finset_subset (R := hFLe3 M Q) (MvPolynomial.map (algebraMap E Q) ''
-    (I.comap (MvPolynomial.map (algebraMap E Q)) : Set (hFLe3 M E)))).1 (IsNoetherian.noetherian _)
-  replace s2 : I = Submodule.span (hFLe3 M Q) s := h.2.symm.trans s2
+  obtain ⟨s, s1, s2⟩ := (Submodule.fg_span_iff_fg_span_finset_subset (R := FinSuccPolynomial M Q) (MvPolynomial.map (algebraMap E Q) ''
+    (I.comap (MvPolynomial.map (algebraMap E Q)) : Set (FinSuccPolynomial M E)))).1 (IsNoetherian.noetherian _)
+  replace s2 : I = Submodule.span (FinSuccPolynomial M Q) s := h.2.symm.trans s2
   refine ⟨s.biUnion coeffs ∪ Finset.univ.biUnion fun j => (F j).coeffs, fun a ha => ?_, fun E' e => ⟨fun j α => ?_,
     le_antisymm Ideal.map_comap_le (s2.trans_le (Submodule.span_le.2 fun p hp => ?_))⟩⟩
   · rcases Finset.mem_union.1 ha with ha | ha <;> obtain ⟨p, hp, ha⟩ := Finset.mem_biUnion.1 ha <;>
@@ -129,7 +129,7 @@ theorem hundred_le_lam (D : DenseDynamicalData σ) (c : D.IsLinearlyNormal2) : �
   obtain ⟨z, hz⟩ := σ.diagonal2 (fun n i (z : Fin (D.M + 1) → Qbar) => (z 0 = 1 ∧ z ∈ V i ∧ (∀ l, ∃ q : ℚ, z l = q) ∧
     ∃ (m n : ℕ) (c : Qbar), m < n ∧ (map_mem2 (D.f i))^[n] z = c • (map_mem2 (D.f i))^[m] z) ∧ (n : ℝ) ≤ algebraicTupleLogHeight z)
     (fun n n' i z l h => ⟨h.1, (Nat.cast_le.2 l).trans h.2⟩) fun n => by
-      have l : ∀ a : σ.Q, (X j - C a * X 0 : hFLe3 D.M σ.Q).IsHomogeneous 1 := fun a =>
+      have l : ∀ a : σ.Q, (X j - C a * X 0 : FinSuccPolynomial D.M σ.Q).IsHomogeneous 1 := fun a =>
         (isHomogeneous_X _ j).sub ((isHomogeneous_X _ 0).C_mul a)
       obtain ⟨x, hx, x0, e⟩ := exists_normalized_point_eval_ne_zero c 0 (IsHomogeneous.prod (finite_rational_bounded_height n).toFinset _ _ fun a _ => l (algebraMap Qbar σ.Q a)) fun k => by
         obtain ⟨a, -, k⟩ := Ideal.IsPrime.prod_mem_iff.1 k
@@ -152,7 +152,7 @@ theorem hundred_le_lam (D : DenseDynamicalData σ) (c : D.IsLinearlyNormal2) : �
     fun l => (k 0).mono fun _ h => h.1.2.2.1 l, (k 0).mono fun _ h => h.1.2.2.2⟩, x0⟩,
     tendsto_atTop.2 fun r => (k ⌈r⌉₊).mono fun _ h => (Nat.le_ceil r).trans h.2⟩
 
-theorem left_supplement_of_base (coefficientDescent_holds : CoefficientDescent) : AnalyticFrameCoordinates := fun σ D c => by
+theorem analytic_frame_coordinates_of_coefficient_descent (coefficientDescent_holds : CoefficientDescent) : AnalyticFrameCoordinates := fun σ D c => by
   obtain ⟨D, ⟨c, e⟩, d⟩ := exists_frame_of_descent coefficientDescent_holds D c
   obtain ⟨T, t1, t2⟩ := exists_finite_coefficient_witness d
   obtain ⟨x, hx, t⟩ := hundred_le_lam D c

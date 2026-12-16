@@ -131,7 +131,7 @@ def IntegralSpecializationExists : Prop := ForTranscendenceClosure fun K Ω _ _ 
 
 def IntegralityFromSpecializations : Prop := ForTranscendenceClosure fun K Ω _ _ _ _ _ E => ∀ (σ : Type) [Fintype σ] [DecidableEq σ] (A : Subalgebra ℚ K)
   [IsFractionRing A K] (z : σ → K) (D : σ → Derivation ℚ K K) (D' : σ → Derivation ℚ Ω Ω) (B : Subalgebra E Ω) (ι : Type)
-  [Finite ι] (s : ι → B), A.FG → B.FG → UniformBounds2.hFLe3 z D → (∀ b, ∀ a ∈ A, D b a ∈ A) →
+  [Finite ι] (s : ι → B), A.FG → B.FG → UniformBounds2.TranscendenceBasisWithDualDerivations z D → (∀ b, ∀ a ∈ A, D b a ∈ A) →
   (∀ b a, D' b (algebraMap K Ω a) = algebraMap K Ω (D b a)) → (∀ a, (s a : Ω) ∈ algebraMap K Ω '' A) →
     ∃ (q : ℕ) (φ : Fin q → B →ₐ[E] E), ∀ c : Ω, (∀ (O : ValuationSubring Ω) h, algebraMap K Ω '' A ⊆ O →
       (∀ a, (φ h (s a) : Ω) ∈ O ∧ ∀ b, D' b (φ h (s a) : Ω) ∈ O) → c ∈ O) →
@@ -139,13 +139,13 @@ def IntegralityFromSpecializations : Prop := ForTranscendenceClosure fun K Ω _ 
 
 def DerivationFrameCover : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K] (T : Set K), T.Finite →
   adjoin k T = ⊤ → ∃ (q P : ℕ) (A : Fin q → Subalgebra k K) (z : Fin q → Fin P → K)
-    (D : Fin q → Fin P → Derivation k K K), (∀ ν, (A ν).FG ∧ T ⊆ A ν ∧ UniformBounds2.hFLe3 (z ν) (D ν) ∧
+    (D : Fin q → Fin P → Derivation k K K), (∀ ν, (A ν).FG ∧ T ⊆ A ν ∧ UniformBounds2.TranscendenceBasisWithDualDerivations (z ν) (D ν) ∧
       ∀ i, z ν i ∈ A ν ∧ (z ν i)⁻¹ ∈ A ν ∧ ∀ a ∈ A ν, D ν i a ∈ A ν) ∧
     ∀ O : ValuationSubring K, Over k O → T ⊆ O → ∃ ν, (A ν : Set K) ⊆ O
 
 def MultilinearIntegrality : Prop := ∀ (K L : Type) [Field K] [CharZero K] [Field L] [CharZero L] [Algebra K L] (p m P : ℕ)
   (O : ValuationSubring L) (Z : Set K) (τ : Fin p → K) (π : (Fin m → Fin p) → L) (z : Fin P → K)
-  (D : Fin P → Derivation ℚ K K), AlgebraicIndependent ℚ τ → UniformBounds2.hFLe3 z D → (∀ i, z i ∈ Z ∧ algebraMap K L (z i) ∈ O) →
+  (D : Fin P → Derivation ℚ K K), AlgebraicIndependent ℚ τ → UniformBounds2.TranscendenceBasisWithDualDerivations z D → (∀ i, z i ∈ Z ∧ algebraMap K L (z i) ∈ O) →
   (∀ i (I : Fin m → Fin P), algebraMap K L (one2 τ i) * multilinearContract π (fun t a => algebraMap K L (D (I t) (τ a))) ∈ O) →
     hasIntegralLogTensorFrame ℚ O Z τ π
 

@@ -42,10 +42,10 @@ def DomainModelTransitionAndLift : Prop := forAllPeriodPoints fun c D X => ∀ B
   (IsReduced2 D T y → IsReduced2 D ((X + B + T + 2) ^ c) (reindexRat α y)) ∧ (SubFamily D T y → SubFamily D ((X + B + T + 2) ^ c) (reindexRat α y)) ∧
     (B = 1 → hasBoundedDenominator 1 α⁻¹ → (IsReduced2 D T y → IsReduced2 D T (reindexRat α y)) ∧ (SubFamily D T y → SubFamily D T (reindexRat α y)))
 def ProjectiveEmbeddingFromForms : Prop := ∀ (D : Datum2) Γ Y w (κ : Type) [Fintype κ] (z : Vec2 D.n ℝ → κ → ℂ), isIrreducibleDatum D → GradingRep D Γ Y → 0 < w →
-  (∀ i, coefficientSpace D Γ 1 w (z · i)) → (∀ k f, D.hFLe3 3 (w * k) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖z y‖ ^ k) →
+  (∀ i, coefficientSpace D Γ 1 w (z · i)) → (∀ k f, D.IsAutomorphicForm 3 (w * k) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖z y‖ ^ k) →
     (∃ I : Fin (expTwoPiIDeriv D + 1) → κ, IsNondegenerate2 D.X fun y => z y ∘ I) ∧ ∀ Γ' Y' k f, GradingRep D Γ' Y' → coefficientSpace D Γ' 1 (w * k) f → Int D.X Set.univ k f z
-def LinearProjectiveEmbedding : Prop := ∀ (D : Datum2) M w r (z : Vec2 D.n ℝ → Fin r → ℂ), 0 < M → 3 ∣ M → 0 < w → (∀ i, D.hFLe3 M w (z · i)) →
-  (∀ k f, D.hFLe3 M (w * k) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖z y‖ ^ k) → ∃ A : Matrix (Fin (expTwoPiIDeriv D + 1)) (Fin r) ℂ,
+def LinearProjectiveEmbedding : Prop := ∀ (D : Datum2) M w r (z : Vec2 D.n ℝ → Fin r → ℂ), 0 < M → 3 ∣ M → 0 < w → (∀ i, D.IsAutomorphicForm M w (z · i)) →
+  (∀ k f, D.IsAutomorphicForm M (w * k) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖z y‖ ^ k) → ∃ A : Matrix (Fin (expTwoPiIDeriv D + 1)) (Fin r) ℂ,
     IsNondegenerate2 D.X (fun x => A *ᵥ z x) ∧ ∀ Γ Y k f, GradingRep D Γ Y → coefficientSpace D Γ 1 (w * k) f → Int D.X Set.univ k f fun x => A *ᵥ z x
 
 end PureShimura2.hDivMulLe

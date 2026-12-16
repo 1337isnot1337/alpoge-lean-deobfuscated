@@ -26,7 +26,7 @@ open MetricCone CompleteCATZeroSpace DigitCombination
 
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {D : WeightedSupportSystem W} {n : ℕ} {η : ℝ} {Λ : Finset ℝ}
 
-variable [W.IsDense] (h : ∀ l ∈ Λ, Orthogonal2 p η l) (hd : ∀ l ∈ Λ, ∀ l' ∈ Λ, l < l' → upperWindow η l ≤ lo η l')
+variable [W.IsDense] (h : ∀ l ∈ Λ, WindowParameterBounds p η l) (hd : ∀ l ∈ Λ, ∀ l' ∈ Λ, l < l' → upperWindow η l ≤ lo η l')
   (T : ∀ l : Λ, IntervalDimensionModel D n η l)
 
 include h hd
@@ -82,7 +82,7 @@ theorem exists_system_recovering_tower [NeZero p] (hp : 7 ≤ p) (hη : 0 < η �
   refine ⟨towerCombinationSystem T hw hp3, fun l j E₁ E₂ N s hE hN => ?_, fun l j E hE => ?_⟩
   · have hThreeLeCardN : (3 : ℝ) ≤ N.card := by exact_mod_cast hN
     obtain ⟨h1, h2, -⟩ := (T l).mix_rows_large_set_estimate    j j.2 1 le_rfl N E₁ E₂ s hE (by
-      have := (Orthogonal2.variance_le_two (h l l.2)).2.2
+      have := (WindowParameterBounds.variance_le_two (h l l.2)).2.2
       push_cast; linarith [hη.2])
     have key : ∀ v,
         (towerCombinationSystem T hw hp3).constrainedValue l j E₁ E₂ v = component2 ((T l).G (j + 1)) ((T l).G j) E₁ E₂ v := by

@@ -20,7 +20,7 @@ theorem exists_mvPolynomial_of_finite_coeff {ι R : Type} [CommSemiring R] (S : 
   exacts [rfl, (h α e).symm]
 
 section
-variable {k Q L : Type} [Field k] [Field Q] [Field L] [Algebra Q L] {M δ : ℕ} {I : Ideal (hFLe3 M Q)} {F : Fin (M + 1) → hFLe3 M Q}
+variable {k Q L : Type} [Field k] [Field Q] [Field L] [Algebra Q L] {M δ : ℕ} {I : Ideal (FinSuccPolynomial M Q)} {F : Fin (M + 1) → FinSuccPolynomial M Q}
 theorem ideal_le_smul_of_homogeneous (hI : Hom I) {x : Fin (M + 1) → L} (h : I ≤ defectIdeal Q x) (c : L) : I ≤ defectIdeal Q (c • x) := fun P hP => by
   rw [← sum_homogeneousComponent P]
   refine Ideal.sum_mem _ fun m _ => ?_
@@ -36,7 +36,7 @@ theorem iterate_smul_of_homogeneous (hF : ∀ j, (F j).IsHomogeneous δ) (c : L)
   | zero => simp
   | succ n ih => rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih, eval_smul2 hF, ← pow_mul, ← pow_succ]
 theorem exists_pow_mem_span_of_nondegenerate [IsAlgClosed Q] (hI : Hom I) (hF : ∀ j, (F j).IsHomogeneous δ)
-    (nd : ∀ x : Fin (M + 1) → Q, I ≤ defectIdeal Q x → map_mem2 F x = 0 → x = 0) : ∃ (t : ℕ) (G : Fin (M + 1) → Fin (M + 1) → hFLe3 M Q),
+    (nd : ∀ x : Fin (M + 1) → Q, I ≤ defectIdeal Q x → map_mem2 F x = 0 → x = 0) : ∃ (t : ℕ) (G : Fin (M + 1) → Fin (M + 1) → FinSuccPolynomial M Q),
       ∀ i, X i ^ (t + δ) - ∑ j, G i j * F j ∈ I ∧ ∀ j, (G i j).IsHomogeneous t := by
   have h1 : ∀ i, X i ∈ (I ⊔ Ideal.span (Set.range F)).radical := fun i => by
     rw [← vanishingIdeal_zeroLocus_eq_radical (K := Q)]
@@ -45,7 +45,7 @@ theorem exists_pow_mem_span_of_nondegenerate [IsAlgClosed Q] (hI : Hom I) (hF : 
       (funext fun j => hy _ (Ideal.mem_sup_right (Ideal.subset_span ⟨j, rfl⟩)))]
     rfl
   choose n hn using h1
-  have h2 : ∀ i, ∃ g : Fin (M + 1) → hFLe3 M Q, X i ^ (Finset.univ.sup n + δ) - ∑ j, g j * F j ∈ I := fun i => by
+  have h2 : ∀ i, ∃ g : Fin (M + 1) → FinSuccPolynomial M Q, X i ^ (Finset.univ.sup n + δ) - ∑ j, g j * F j ∈ I := fun i => by
     obtain ⟨p, hp, q, hq, e⟩ := Submodule.mem_sup.1 (Ideal.pow_mem_of_pow_mem _ (hn i)
       ((Finset.le_sup (Finset.mem_univ i)).trans (Nat.le_add_right _ δ)))
     obtain ⟨g, rfl⟩ := Ideal.mem_span_range_iff_exists_fun.1 hq
@@ -60,7 +60,7 @@ theorem exists_pow_mem_span_of_nondegenerate [IsAlgClosed Q] (hI : Hom I) (hF : 
   have := hI _ (hg i) (Finset.univ.sup n + δ)
   rw [map_sub, map_sum, homogeneousComponent_of_mem (isHomogeneous_X_pow i _), if_pos rfl] at this
   simpa only [e] using this
-theorem exists_coeff_projection_to_subfield [Algebra k Q] (E : IntermediateField k Q) : ∃ ρ : hFLe3 M Q →+ hFLe3 M Q,
+theorem exists_coeff_projection_to_subfield [Algebra k Q] (E : IntermediateField k Q) : ∃ ρ : FinSuccPolynomial M Q →+ FinSuccPolynomial M Q,
     (∀ P α, (ρ P).coeff α ∈ E ∧ (P.coeff α = 0 → (ρ P).coeff α = 0)) ∧
     ∀ P, (∀ α, P.coeff α ∈ E) → ρ P = P ∧ ∀ R, ρ (R * P) = ρ R * P := by
   classical
@@ -68,7 +68,7 @@ theorem exists_coeff_projection_to_subfield [Algebra k Q] (E : IntermediateField
   have p1 : ∀ a : Q, ∀ e ∈ E, (π (a * e) : Q) = π a * e := fun a e he => by
     rw [mul_comm a, mul_comm _ e]
     exact congrArg Subtype.val (π.map_smul ⟨e, he⟩ a)
-  choose r hr using fun P : hFLe3 M Q => exists_mvPolynomial_of_finite_coeff P.support (fun α => (π (P.coeff α) : Q)) fun α h => by
+  choose r hr using fun P : FinSuccPolynomial M Q => exists_mvPolynomial_of_finite_coeff P.support (fun α => (π (P.coeff α) : Q)) fun α h => by
     rw [notMem_support_iff.1 h, map_zero]; rfl
   refine ⟨AddMonoidHom.mk' r fun P R => MvPolynomial.ext _ _ fun α => by simp [hr],
     fun P α => ⟨(hr P α).symm ▸ (π _).2, fun e => (hr P α).trans (by rw [e, map_zero]; rfl)⟩, fun P h =>
@@ -78,7 +78,7 @@ theorem exists_coeff_projection_to_subfield [Algebra k Q] (E : IntermediateField
   exact Finset.sum_congr rfl fun p _ => (p1 _ _ (h _)).trans (congrArg (· * _) (hr R _).symm)
 theorem null [IsAlgClosed Q] [Algebra k Q] (hI : Hom I) (hF : ∀ j, (F j).IsHomogeneous δ)
     (nd : ∀ x : Fin (M + 1) → Q, I ≤ defectIdeal Q x → map_mem2 F x = 0 → x = 0) {E : IntermediateField k Q} (coefficientDescent_holds : sectionDefect E I F) :
-    ∃ (t : ℕ) (G : Fin (M + 1) → Fin (M + 1) → hFLe3 M Q), ∀ i,
+    ∃ (t : ℕ) (G : Fin (M + 1) → Fin (M + 1) → FinSuccPolynomial M Q), ∀ i,
       X i ^ (t + δ) - ∑ j, G i j * F j ∈ I ∧ ∀ j, (G i j).IsHomogeneous t ∧ ∀ α, (G i j).coeff α ∈ E := by
   classical
   obtain ⟨t, G, h⟩ := exists_pow_mem_span_of_nondegenerate hI hF nd

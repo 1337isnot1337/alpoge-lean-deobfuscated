@@ -78,8 +78,8 @@ theorem sum_logHouse_det_ratio_le {r m : ℕ} (hr : 0 < r) (C : Matrix (Fin m �
     (fun q => mul_ne_zero hStepAux5 (pow_ne_zero _ (Finset.prod_ne_zero_iff.2 fun l _ => d0 l))
       ((congrFun h3 0).trans (by rw [q]; exact zero_pow (by omega))))
     (fun q => Finset.prod_ne_zero_iff.2 (fun i _ => hk i) (congrFun q k)) (pow_pos (pow_pos Fintype.card_pos _) _)
-    (fun v A => by rw [Nat.cast_pow]; exact compare_of_coordinate_dependence v.1 (abv_sum_perm_le_card_pow v.1) b (e A))
-    fun v A => (compare_of_coordinate_dependence v.1 (finite_place_sum_perm_le v) b (e A)).imp fun J h => h.trans_eq (by rw [one_pow, one_mul]; rfl)
+    (fun v A => by rw [Nat.cast_pow]; exact exists_abv_prod_det_le v.1 (abv_sum_perm_le_card_pow v.1) b (e A))
+    fun v A => (exists_abv_prod_det_le v.1 (finite_place_sum_perm_le v) b (e A)).imp fun J h => h.trans_eq (by rw [one_pow, one_mul]; rfl)
   have h6 := Finset.sum_le_card_nsmul .univ (fun i => logHouse (b i)) Θ fun i _ => hΘ i
   rw [logHouse_prod_eq_sum prodB] at h5
   simp only [Finset.card_univ, Fintype.card_fun, Fintype.card_prod, Fintype.card_fin, nsmul_eq_mul, Nat.cast_pow, Nat.cast_mul,

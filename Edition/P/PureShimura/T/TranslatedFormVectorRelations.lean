@@ -14,7 +14,7 @@ open Matrix Complex Filter Topology ProjectionAlgebra KillingDualReconstruction
 open PureShimura2.EntrywiseAnalyticAt.P (relMatrix finite_coord_valuations_below_one arithmeticAction_mul_apply arithmeticAction_one_apply arithmeticAction_mem_of_terms integral_automorph_props)
 open FunctionalTranscendence.HasBoundedAnnihilatingPolynomial (isAut_of_mem_congruence)
 open EntrywiseAnalyticAt (domainActionMatrix)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open ModularDescentOfCorrespondences (jetCorrespondence_congr jetCorrespondence_smul proportional_theta_at_correspondence slash_eq_of_congruence)
 variable {D : Datum2} (K : LocalAlgebraicChart D) (Y : depth4 D)
 def shiftedBasisValues (N : ℕ) (γ : IntGL D.n) (x : Vec2 D.n ℝ) (i : Fin (Y.r N)) : ℂ := EntrywiseAnalyticAt.certificateBoxes D γ (Y.w N) (Y.η N · i) x
@@ -48,13 +48,13 @@ theorem shift_invariant_of_le.mul (h : shift_invariant_of_le K Y c N B γ A β) 
   refine jetCorrespondence_congr hBlockEnd (this Finset.univ) (fun x _ => ?_) fun x _ => ?_ <;>
   · simp only [← mulVec_mulVec, Finset.sum_apply]; rfl
 include hPos13 hThreeDvd2
-theorem eventually_injective_of_uniform_limit {F : Fin (Y.r N) → ComplexFunction2 D} (h : ∀ i, D.hFLe3 N (Y.w N) (F i)) : ∃ A : SquareMatrix (Y.r N) ℂ, ∀ x ∈ D.X, ∀ i, F i x = (A *ᵥ Y.η N x) i := by
+theorem eventually_injective_of_uniform_limit {F : Fin (Y.r N) → ComplexFunction2 D} (h : ∀ i, D.IsAutomorphicForm N (Y.w N) (F i)) : ∃ A : SquareMatrix (Y.r N) ℂ, ∀ x ∈ D.X, ∀ i, F i x = (A *ᵥ Y.η N x) i := by
   choose P p1 p2 using fun i => (Y.bs N hPos13 hThreeDvd2).2.1.2.2.2.2 1 (F i) ((mul_one (Y.w N)).symm ▸ h i)
   choose a ha using fun i => (Submodule.mem_span_range_iff_exists_fun ℂ).1
     (MvPolynomial.homogeneousSubmodule_one_eq_span_X.le (p1 i))
   exact ⟨of a, fun x m i => by rw [p2 i x m, ← ha]; simp [mulVec, dotProduct]⟩
 include haStep in
-theorem coordForm (h : β ∈ D.level2 3) (A : SquareMatrix (Y.r N) ℂ) (i) : D.hFLe3 N (Y.w N) fun x => (A *ᵥ shiftedBasisValues Y N β x) i := by
+theorem coordForm (h : β ∈ D.level2 3) (A : SquareMatrix (Y.r N) ℂ) (i) : D.IsAutomorphicForm N (Y.w N) fun x => (A *ᵥ shiftedBasisValues Y N β x) i := by
   have := fun j => ((haStep D).2.2 β _ _ (isAut_of_mem_congruence h)).2.1 N ((Y.bs N hPos13 hThreeDvd2).2.1.2.2.1 j)
   refine ⟨?_, fun γ m y hy => ?_⟩
   · have := sum_mem (S := relMatrix D) fun j (_ : j ∈ Finset.univ) => (relMatrix D).smul_mem (this j).1 (A i j)

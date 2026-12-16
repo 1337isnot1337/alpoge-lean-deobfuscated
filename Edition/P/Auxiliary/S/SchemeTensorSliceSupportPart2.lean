@@ -59,14 +59,14 @@ def assignmentWord (s : PathScheme BinaryIndex ρ κ) (E : Finset ℝ) (r : Fin 
 
 structure AdmissibleIndexWords (s : PathScheme BinaryIndex ρ κ) (τ : SchemeVertex E → κ ⊕ ρ → ℕ) (r : Fin n → ρ) (i : Fin n → κ) :
     Prop where
-  type : ∀ v, left_independent_input_proof (fun a => a) (fun k => stepIndex (r k) (i k) v) = τ v
+  type : ∀ v, labelCount (fun a => a) (fun k => stepIndex (r k) (i k) v) = τ v
   ne : ∀ k, s.v (r k) (i k) ≠ 0
 
 variable {r : Fin n → ρ} {i : Fin n → κ}
 
 omit [Fintype ρ] [Fintype κ] in
 theorem assignment_word_counts (ω : Fin n → CMFieldProperties2 I j) (v : SchemeVertex E) :
-    left_independent_input_proof (fun a => a.1) (assignmentWord s E r i ω v) = left_independent_input_proof (fun a => a) fun k => stepIndex (r k) (i k) v := by
+    labelCount (fun a => a.1) (assignmentWord s E r i ω v) = labelCount (fun a => a) fun k => stepIndex (r k) (i k) v := by
   funext l
   exact count_eq_of_iff fun k => by rcases v with (_ | _) | _ <;> exact Iff.rfl
 
@@ -101,12 +101,12 @@ theorem scheme_slice_integral : Integral (typeModel s I E j n τ) := by
   exact ⟨_, (ho.slice_apply_eq_prod ω).trans (Int.cast_prod _ _).symm⟩
 
 omit [Fintype ρ] [Fintype κ] in
-theorem AdmissibleIndexWords.mapVector (h : AdmissibleIndexWords s τ r i) : left_independent_input_proof (fun a => a) i = colCount τ := by
+theorem AdmissibleIndexWords.mapVector (h : AdmissibleIndexWords s τ r i) : labelCount (fun a => a) i = colCount τ := by
   funext l
   exact (count_eq_of_iff fun k => Sum.inl_injective.eq_iff.symm).trans (congrFun (h.type (.inl false)) _)
 
 omit [Fintype ρ] [Fintype κ] in
-theorem AdmissibleIndexWords.row (h : AdmissibleIndexWords s τ r i) : left_independent_input_proof (fun a => a) r = trueRowMultiplicity τ := by
+theorem AdmissibleIndexWords.row (h : AdmissibleIndexWords s τ r i) : labelCount (fun a => a) r = trueRowMultiplicity τ := by
   funext l
   exact (count_eq_of_iff fun k => Sum.inr_injective.eq_iff.symm).trans (congrFun (h.type (.inl true)) _)
 

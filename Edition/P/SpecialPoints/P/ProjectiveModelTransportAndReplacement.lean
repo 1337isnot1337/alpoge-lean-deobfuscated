@@ -16,13 +16,13 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.ProjectiveModelReduction.CongruenceCountingBounds
 open PureShimura2 MvPolynomial Closure3 Closure3.right2 ThetaEval U.CoordPolynomial PureShimuraBounds2.K
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 
 theorem bounded_representative_of_chart_data {D : Datum2} {κ μ : Type} [Fintype κ] [Fintype μ] {θ : Vec2 D.n ℝ → κ → ℂ} (c : FunctionalTranscendence.ThetaCoordinateChange D) (hAnalytic2 : AnalyticOnNhd ℂ (fun v => θ (c.pt v)) c.Ω)
     (li : hasLocalProjectiveInverse c.Ω fun v => θ (c.pt v)) (directionalDerivative11 : hasAnalyticFiberTransitions c.Ω fun v => θ (c.pt v)) {k R : ℕ} {a₀ : μ → MvPolynomial κ ℂ} (hK6 : 0 < k)
     (h : ∀ m, (a₀ m).IsHomogeneous k) (hPairing11 : IsAdmissible14 D.X θ fun y => evalFamily4 a₀ (θ y)) (b : ContainsSpecialLinear2 R) (n : Fintype.card κ ≤ R) (n' : Fintype.card μ ≤ R)
     (l : k ≤ R) (y : coeffBound2 R (· ∈ natSmulCancels D.X θ)) (y' : coeffBound2 R (· ∈ natSmulCancels D.X fun y => evalFamily4 a₀ (θ y))) : ∃ a : μ → MvPolynomial κ ℂ,
-      (∀ m, (a m).IsHomogeneous k ∧ productCoeff (A 90 R) (a m)) ∧ ∀ y ∈ D.X, Orthogonal2 (evalFamily4 a₀ (θ y)) (evalFamily4 a (θ y)) := by
+      (∀ m, (a m).IsHomogeneous k ∧ productCoeff (A 90 R) (a m)) ∧ ∀ y ∈ D.X, NonzeroScalarProportional (evalFamily4 a₀ (θ y)) (evalFamily4 a (θ y)) := by
   classical
   have hThetaCompatibility : IsAdmissible14 c.Ω (fun v => θ (c.pt v)) fun v => evalFamily4 a₀ (θ (c.pt v)) := fun v m =>
     let ⟨u, t, e, P, p1, p2, hStep16⟩ := hPairing11 _ (c.bij.1 v m).1; ⟨u, t, e, P, p1, p2, fun w o => hStep16 _ (c.bij.1 w o).1⟩

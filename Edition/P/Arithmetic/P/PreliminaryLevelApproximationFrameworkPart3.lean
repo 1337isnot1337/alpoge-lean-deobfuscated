@@ -57,7 +57,7 @@ end Defs
 
 def PrimeParameterBounds : Prop := ∀ [logT] {n a : ℕ} {s : Sc} [Scales.Control (n : ℝ)] [Scales.Control ((10 : ℕ) : ℝ)], ScaleAssumptions n a s →
   ∀ p : PowerOfTwoConstraints 10 s.J, CutParameters p.1 n s.lambdaNNReal (upperLevel (enlargedWidth n a s) s.lambdaNNReal) (upperScaleNN (enlargedWidth n a s) s.lambdaNNReal) (encoding_of_combined_input s) s.J ∧
-    PrimeCoordinates.Orthogonal2 p.1 (etaOfScale s) s.lambdaNNReal ∧ PrimeCoordinates.Orthogonal2 p.1 (enlargedWidth n a s) s.lambdaNNReal ∧ ((p.1 : ℕ) : ℝ) ^ n ≤ s.budget n 10 1
+    PrimeCoordinates.WindowParameterBounds p.1 (etaOfScale s) s.lambdaNNReal ∧ PrimeCoordinates.WindowParameterBounds p.1 (enlargedWidth n a s) s.lambdaNNReal ∧ ((p.1 : ℕ) : ℝ) ^ n ≤ s.budget n 10 1
 
 def ScaleBounds : Prop := ∀ [logT] {n a : ℕ} {s : Sc} [Scales.Control (n : ℝ)] [Scales.Control ((10 : ℕ) : ℝ)], ScaleAssumptions n a s →
   1 ≤ widthDenominator n a s ∧ 202 * (widthDenominator n a s : ℝ) ≤ auxiliary_structure_of_components a s ∧ encoding_of_combined_input s ^ 6 ≤ firstErrorBound n a s ^ 3 * s.lam ∧

@@ -60,7 +60,7 @@ structure ImportedModel (𝒯 : Finset (Finset κ)) : Prop where
   ratIndicator : ∀ τ ∈ X, ∃ T ∈ 𝒯, ∏ i ∈ T, θ τ i ≠ 0
   image : ∀ x : κ → ℂ, x ≠ 0 → (∃ T ∈ 𝒯, ∏ i ∈ T, x i ≠ 0) →
     (∀ (k : ℕ) (P : MvPolynomial κ ℂ), P.IsHomogeneous k → (∀ τ ∈ X, eval (θ τ) P = 0) → eval x P = 0) →
-      ∃ τ ∈ X, Orthogonal2 (θ τ) x
+      ∃ τ ∈ X, NonzeroScalarProportional (θ τ) x
 def embed2 (c₀ : κ) (τ : A) (c : κ) : ℂ := θ τ c / θ τ c₀
 def hSegment (c₀ : κ) (W : Set A) : Ideal (MvPolynomial κ ℂ) := vanishingIdeal ℂ (embed2 θ c₀ '' {τ ∈ W | θ τ c₀ ≠ 0})
 def gradingPoly (P : Ideal (MvPolynomial κ ℂ)) : Set A :=
@@ -69,7 +69,7 @@ def compare_of_coordinate_dependence (K : Set ℂ) (p : A) : Set A := {τ ∈ X 
 def idealDefinedOver (K : Set ℂ) (W : Set A) : Prop := ∀ (k : ℕ) (P : MvPolynomial κ ℂ), P.IsHomogeneous k →
   (∀ τ ∈ W, eval (θ τ) P = 0) → P ∈ Submodule.span ℂ
     {Q : MvPolynomial κ ℂ | Q.IsHomogeneous k ∧ (∀ m, Q.coeff m ∈ K) ∧ ∀ τ ∈ W, eval (θ τ) Q = 0}
-def GaloisRelated (σ : ℂ ≃+* ℂ) (p p' : A) : Prop := p ∈ X ∧ p' ∈ X ∧ Orthogonal2 (fun i => σ (θ p i)) (θ p')
+def GaloisRelated (σ : ℂ ≃+* ℂ) (p p' : A) : Prop := p ∈ X ∧ p' ∈ X ∧ NonzeroScalarProportional (fun i => σ (θ p i)) (θ p')
 def IsOptimalAt (sp : A → Set A) (V : Set A) (p : A) : Prop := ∃ W, Subvariety2 X (coordForm θ) W ∧ p ∈ W ∧ W ⊆ V ∧
   1 ≤ dim X (coordForm θ) W ∧ ∀ τ ∈ W, dim X (coordForm θ) (sp τ) ≤ dim X (coordForm θ) (sp p) + dim X (coordForm θ) W
 end
@@ -93,7 +93,7 @@ def polyComplexityBound (E : Subfield ℂ) : Prop :=
   ∃ c k : ℕ, ∀ d : ℕ, ∀ p ∈ X, BoundedAlgebraicDegree E d (θ p) → ∃ N ≤ c * d ^ k, KernelTestBounds (sp p) N
 def largeCountForcesFamily : Prop := ∀ V, Closed2 X (coordForm θ) V → ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, ∀ (r T : ℕ) (S : Finset A), 1 ≤ T →
   (∀ p ∈ S, p ∈ V ∧ dim X (coordForm θ) (sp p) = r ∧ ∃ N ≤ T, KernelTestBounds (sp p) N) →
-  (∀ p ∈ S, ∀ q ∈ S, Orthogonal2 (θ p) (θ q) → p = q) → C * (T : ℝ) ^ ε < S.card → ∃ p ∈ S, IsOptimalAt X θ sp V p
+  (∀ p ∈ S, ∀ q ∈ S, NonzeroScalarProportional (θ p) (θ q) → p = q) → C * (T : ℝ) ^ ε < S.card → ∃ p ∈ S, IsOptimalAt X θ sp V p
 end
 
 theorem closed_siegel_eq (𝓕 : Set (CoordinateFamily g → ℂ)) : Siegel2.Closed2 𝓕 = Closed2 (siegelProof g) 𝓕 := rfl
@@ -129,7 +129,7 @@ def GaloisTransitivity : Prop := ∀ E : Subfield ℂ, Countable E →
   (∀ x : ℂ, {y | ∃ σ : ℂ ≃+* ℂ, (∀ e ∈ E, σ e = e) ∧ y = σ x}.Countable → IsAlgebraic E x) ∧
   ∀ (κ : Type) [Fintype κ] (x : κ → ℂ), x ≠ 0 → (∀ c₀ c, IsAlgebraic E (x c / x c₀)) →
     ∃ (d : ℕ) (σ : Fin d → ℂ ≃+* ℂ), (∀ i, ∀ y ∈ E, σ i y = y) ∧ (∀ i, BoundedAlgebraicDegree E d fun c => σ i (x c)) ∧
-      BoundedAlgebraicDegree E d x ∧ ∀ i i', Orthogonal2 (fun c => σ i (x c)) (fun c => σ i' (x c)) → i = i'
+      BoundedAlgebraicDegree E d x ∧ ∀ i i', NonzeroScalarProportional (fun c => σ i (x c)) (fun c => σ i' (x c)) → i = i'
 def GenericPointOverCountable : Prop := ∀ (κ : Type) [Fintype κ] (P : Ideal (MvPolynomial κ ℂ)) (K : Set ℂ), P.IsPrime → K.Countable →
   ∃ x ∈ zeroLocus ℂ P, ∀ Q : MvPolynomial κ ℂ, (∀ m, Q.coeff m ∈ K) → eval x Q = 0 → Q ∈ P
 def BoundedDegreeSpecialization : Prop := ∀ s : Finset ℂ, ∃ e : ℕ, ∀ (κ : Type) [Fintype κ] (x : κ → ℂ) (c₀ : κ) (d : ℕ)

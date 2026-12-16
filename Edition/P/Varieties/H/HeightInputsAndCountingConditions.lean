@@ -1,6 +1,6 @@
 /- Reading edition
-Assembles height estimates and chart data to obtain the birational Szpiro results, the
-special case bound and two general type counting conditions.
+Combines chart and height data to establish computable model finiteness, birational Szpiro results and the special
+case bound. The general type conclusions are finiteness up to equivalence and generation by derivations from a model.
 -/
 
 import P.Varieties.L.LogTensorExpansionDescent
@@ -82,9 +82,9 @@ theorem special_case_common_condition : ProjectiveFiniteness.ComputableModelFini
 theorem special_case_imported_bound : ProjectiveFiniteness.ImportedGeneralCase :=
   D.general_case_of_all_inputs D.core_hypotheses K.geometric_hypotheses_hold D.reduction_inputs K.special_case_component_input D.height_extension_bound D.bounded_height_finiteness B.integral_log_tensor_expansion K.special_case_height_input
 
-theorem first_counting_condition : GeneralTypeCase2.FinitelyManyUpToEquivalence := (G.cases_of_input_bound K.general_type_estimate_input K.general_type_chart_input).2 special_case_imported_bound
+theorem finite_up_to_equivalence : GeneralTypeCase2.FinitelyManyUpToEquivalence := (G.cases_of_input_bound K.general_type_estimate_input K.general_type_chart_input).2 special_case_imported_bound
 
-theorem second_counting_condition : GeneralTypeCase2.ModelImpliesDerivationGenerated :=
+theorem model_implies_derivation_generated : GeneralTypeCase2.ModelImpliesDerivationGenerated :=
   K.general_type_chart_input.inst K.general_type_estimate_input (K.general_type_chart_input.basePoint K.general_type_estimate_input) (K.general_type_chart_input.chartAt K.general_type_estimate_input (K.general_type_chart_input.basePoint K.general_type_estimate_input))
 
 end ProjectiveVarieties2.HeightResults

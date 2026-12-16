@@ -137,13 +137,13 @@ theorem global_volume_inequality_holds : GlobalVolumeStep := by
   have hHeightSum := hHeightAdd (fun v => S.m * (S.m - 1) / 2 * y v)
     (fun v => -Real.log (evaluationDetSup v D.X D.b S.L₁ 1 f₁) + (Real.log (v ((evaluationMatrix3 D.Q₁ f₁).submatrix id S.σ₁).det) +
       -1 * Real.log (v ((evaluationMatrix3 D.Q' f).submatrix id S.σ').det))) hY.1 hHeightLog.1
-  have hG := hHeightAdd (fun v => D.discriminant_estimates_le_bound.auxiliary_structure_of_components v) l hFs hP.fs.2
-  have hEstSum : ∀ v ∈ Set.range T.inf ∪ Set.range T.fin, D.discriminant_estimates_le_bound.auxiliary_structure_of_components v + l v ≤
+  have hG := hHeightAdd (fun v => D.discriminant_estimates_le_bound.localDetVolumeTerm v) l hFs hP.fs.2
+  have hEstSum : ∀ v ∈ Set.range T.inf ∪ Set.range T.fin, D.discriminant_estimates_le_bound.localDetVolumeTerm v + l v ≤
       S.m * (S.m - 1) / 2 * y v + (-Real.log (evaluationDetSup v D.X D.b S.L₁ 1 f₁) +
         (Real.log (v ((evaluationMatrix3 D.Q₁ f₁).submatrix id S.σ₁).det) +
           -1 * Real.log (v ((evaluationMatrix3 D.Q' f).submatrix id S.σ').det))) := by
     intro v hWitness
-    have eg : D.discriminant_estimates_le_bound.auxiliary_structure_of_components v = S.m * (S.m - 1) / 2 * D.discriminant_estimates_le_bound.cappedLocalBound v + D.discriminant_estimates_le_bound.determinantNorm v - D.discriminant_estimates_le_bound.baseVolume v := rfl
+    have eg : D.discriminant_estimates_le_bound.localDetVolumeTerm v = S.m * (S.m - 1) / 2 * D.discriminant_estimates_le_bound.cappedLocalBound v + D.discriminant_estimates_le_bound.determinantNorm v - D.discriminant_estimates_le_bound.baseVolume v := rfl
     have h1 := hvol v hWitness
     have h2 := hLogEq v
     have h3 := mul_le_mul_of_nonneg_left (hDiscLe v hWitness) hBinomNonneg

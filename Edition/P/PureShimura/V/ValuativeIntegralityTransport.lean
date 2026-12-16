@@ -76,9 +76,9 @@ theorem isBoundedAlgebraic_mul2 {B B₁ B₂ : ℝ} {d d' : ℂ} (hd : IsBounded
 theorem sum_pow_log_le_pow {Δ N ν k k' : ℕ} (c : ℕ) {B : ℝ} (b : 0 ≤ B) (hPos13 : 0 < N) (hNuPos7 : 0 < ν) (hK6 : 0 < k) (hKPrimePos : 0 < k') (q : k ≤ Δ) (q' : k' ≤ Δ) :
     (Δ + B + Real.log ((N ^ 2 * k' : ℕ) * ν) + 2) ^ c + (Δ + B + Real.log (((N ^ 2 * k') ^ 2 * k : ℕ) * ν) + 2) ^ c ≤
       (Δ + B + Real.log (N * ν) + 2) ^ (3 * c + 1) := by
-  have n1 := discriminant_estimates_le_bound (c := c) b hPos13 hNuPos7 (mul_pos (pow_pos hPos13 2) hKPrimePos) (Nat.mul_le_mul (Nat.pow_le_pow_right hPos13 (by norm_num))
+  have n1 := two_mul_add_log_pow_le_pow (c := c) b hPos13 hNuPos7 (mul_pos (pow_pos hPos13 2) hKPrimePos) (Nat.mul_le_mul (Nat.pow_le_pow_right hPos13 (by norm_num))
     (q'.trans (Nat.le_self_pow three_ne_zero _)))
-  have hBound := discriminant_estimates_le_bound (c := c) (Δ := Δ) b hPos13 hNuPos7 (mul_pos (pow_pos (mul_pos (pow_pos hPos13 2) hKPrimePos) 2) hK6)
+  have hBound := two_mul_add_log_pow_le_pow (c := c) (Δ := Δ) b hPos13 hNuPos7 (mul_pos (pow_pos (mul_pos (pow_pos hPos13 2) hKPrimePos) 2) hK6)
     ((Nat.mul_le_mul (Nat.pow_le_pow_left (Nat.mul_le_mul_left _ q') 2) q).trans_eq (by ring))
   linarith
 

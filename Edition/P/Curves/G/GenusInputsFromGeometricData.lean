@@ -1,6 +1,6 @@
 /- Reading edition
-Combines geometric hypotheses on reduced models, affine charts and degree bounds to supply
-the required genus inputs.
+Uses affine atlases and integral closure models to compare the generic fiber with the given curve. Proves
+the equivalence between good genus reduction and existence of a smooth proper model over the valuation ring.
 -/
 
 import P.Curves.C.CurveArithmeticDependencyAssembly

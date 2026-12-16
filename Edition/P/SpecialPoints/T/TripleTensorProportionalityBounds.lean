@@ -12,19 +12,19 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.hBetaLe5.ProjectiveImageBounds
 open PureShimura2 PureShimura2.L Matrix PureShimura2.hLtMulDivSucc.K PureShimura2.hDivMulLe.GradedRelations Filter Topology
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open W (reindexRat realSquareMatrix CoordinateRankEmbedding)
 section
 variable {κ κ' : Type} {a a' a'' : κ → ℂ} {b b' c c' : κ' → ℂ}
-theorem hOrderAux : Orthogonal2 a a' → Orthogonal2 a' a := fun ⟨s, h, e⟩ => ⟨s⁻¹, inv_ne_zero h, by rw [e, inv_smul_smul₀ h]⟩
-theorem point2 : Orthogonal2 a a' → Orthogonal2 a' a'' → Orthogonal2 a a'' := fun ⟨s, h, e⟩ ⟨t, h', e'⟩ => ⟨t * s, mul_ne_zero h' h, by rw [e', e, smul_smul]⟩
-theorem dominanceTransferBound (h : Orthogonal2 a a') (n : a ≠ 0) : a' ≠ 0 := let ⟨_, h, e⟩ := h; e ▸ smul_ne_zero h n
-theorem proportional_of_cross_eq (n : a ≠ 0) (n' : a' ≠ 0) (h : ∀ i j, a i * a' j = a j * a' i) : Orthogonal2 a a' := by
+theorem hOrderAux : NonzeroScalarProportional a a' → NonzeroScalarProportional a' a := fun ⟨s, h, e⟩ => ⟨s⁻¹, inv_ne_zero h, by rw [e, inv_smul_smul₀ h]⟩
+theorem point2 : NonzeroScalarProportional a a' → NonzeroScalarProportional a' a'' → NonzeroScalarProportional a a'' := fun ⟨s, h, e⟩ ⟨t, h', e'⟩ => ⟨t * s, mul_ne_zero h' h, by rw [e', e, smul_smul]⟩
+theorem dominanceTransferBound (h : NonzeroScalarProportional a a') (n : a ≠ 0) : a' ≠ 0 := let ⟨_, h, e⟩ := h; e ▸ smul_ne_zero h n
+theorem proportional_of_cross_eq (n : a ≠ 0) (n' : a' ≠ 0) (h : ∀ i j, a i * a' j = a j * a' i) : NonzeroScalarProportional a a' := by
   obtain ⟨i, hi : a i ≠ 0⟩ := Function.ne_iff.1 n
   have e : a' = (a' i / a i) • a := funext fun j => by
     rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, eq_div_iff hi]; linear_combination h i j
   exact ⟨_, fun z => n' (by rw [e, z, zero_smul]), e⟩
-theorem proportional_components_of_signMatrix (n : signMatrix a b c ≠ 0) (h : Orthogonal2 (signMatrix a b c) (signMatrix a' b' c')) : Orthogonal2 a a' ∧ Orthogonal2 b b' ∧ Orthogonal2 c c' := by
+theorem proportional_components_of_signMatrix (n : signMatrix a b c ≠ 0) (h : NonzeroScalarProportional (signMatrix a b c) (signMatrix a' b' c')) : NonzeroScalarProportional a a' ∧ NonzeroScalarProportional b b' ∧ NonzeroScalarProportional c c' := by
   obtain ⟨⟨i, j, k⟩, u : a i * (b j * c k) ≠ 0⟩ := Function.ne_iff.1 n
   obtain ⟨t, t0, e⟩ := h
   replace e : ∀ i j k, a' i * (b' j * c' k) = t * (a i * (b j * c k)) := fun i j k => congrFun e (i, j, k)
@@ -113,9 +113,9 @@ theorem projective_image_core_assembly : DiagonalIsolationReduction := fun hMono
   obtain ⟨K, k1_2, k2, hLower8⟩ := hASpec ε ε0
   have U : ∀ᶠ x in 𝓝 y, x ∈ D.X → ∀ γ ∈ D.level2 3, reindexRat α x = act2 γ x → γ = 1 := ((continuous_id.prodMk
     (continuous_const.matrix_mulVec continuous_id : Continuous (reindexRat α))).tendsto' y (y, y) (Prod.ext rfl N.2.2.1)).eventually (derivation_eq_fderiv_chart D y hy)
-  have V := k2.eventually_forall_of_forall_eventually (x₀ := (p₁, p)) (P := fun q x => x ∈ D.X → Orthogonal2 (z₁ x) q.1 → ∃ γ ∈ D.level2 M₁,
+  have V := k2.eventually_forall_of_forall_eventually (x₀ := (p₁, p)) (P := fun q x => x ∈ D.X → NonzeroScalarProportional (z₁ x) q.1 → ∃ γ ∈ D.level2 M₁,
       act2 γ x ∈ D.X → ∀ γ' ∈ D.level2 3, reindexRat α (act2 γ x) = act2 γ' (act2 γ x) → γ' = 1) fun x hx => by
-    by_cases h : Orthogonal2 (z₁ x) p₁
+    by_cases h : NonzeroScalarProportional (z₁ x) p₁
     · obtain ⟨γ, g, e⟩ := E₁.sep x (k1_2 hx) y hy (point2 h (hOrderAux hPairCondition))
       exact (((continuous_const.matrix_mulVec continuous_snd : Continuous fun t : _ × _ => act2 γ t.2).tendsto' ((p₁, p), x) y e.symm).eventually U).mono
         fun t u _ _ => ⟨γ, g, u⟩

@@ -41,11 +41,11 @@ theorem graph_inclusion_real_analytic (x : Point3 G) : FinalAssembly (fun y => p
     exact (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : archimedeanSum G => ℂ) _).analyticAt x
   · exact analyticAt_const (v := (1 : CoordinateFamily G) i j)
 theorem graph_subgroup_real_analytic (hAnalytic45 : ComplexStructureEquivariance) {x : Point3 (g + r)} (hx : sym x ∈ siegelBlockMatrices g r) : FinalAssembly (fun y => inducedMap (sym y)) x := by
-  have h : FinalAssembly (fun y : Point3 (g + r) => left_supplement_of_base (sym y)) x := by
+  have h : FinalAssembly (fun y : Point3 (g + r) => periodBasisMatrix (sym y)) x := by
     rintro i (j | j)
     · exact graph_inclusion_real_analytic x i j
     · refine Fin.addCases (fun j => ?_) (fun j => ?_) j <;>
-        simp only [left_supplement_of_base, fromCols_apply_inr, of_apply, Fin.addCases_left, Fin.addCases_right]
+        simp only [periodBasisMatrix, fromCols_apply_inr, of_apply, Fin.addCases_left, Fin.addCases_right]
       · exact AnalyticAt.comp (g := conjCLE) (conjCLE.analyticAt _) (graph_inclusion_real_analytic x i (Fin.castAdd r j))
       · exact analyticAt_const
   have h' : FinalAssembly (fun _ : Point3 (g + r) => (fromBlocks (I • 1) 0 0 (-I • 1) : MatrixFamily (g + r) ℂ)) x := fun _ _ => analyticAt_const
@@ -66,9 +66,9 @@ theorem germ_existence_from_inputs : GermPropagationFromInputs := by
 
 theorem logDeriv2 (T T' : CoordinateFamily G) : periodGraphQuotient T * periodGraphInclusion T' = T' - T := by
   rw [periodGraphQuotient, periodGraphInclusion, fromCols_mul_fromRows, Matrix.one_mul, Matrix.mul_one, sub_eq_add_neg]
-theorem quotient_mul_graph_eq {T : CoordinateFamily (g + r)} (h : (left_supplement_of_base T).det ≠ 0) : periodGraphQuotient T * inducedMap T = -I • periodGraphQuotient T := by
-  have e : periodGraphQuotient T * left_supplement_of_base T * (fromBlocks (I • 1) 0 0 (-I • 1) : MatrixFamily (g + r) ℂ) = -I • (periodGraphQuotient T * left_supplement_of_base T) := by
-    rw [left_supplement_of_base, mul_fromCols, logDeriv2, sub_self, fromCols_mul_fromBlocks]
+theorem quotient_mul_graph_eq {T : CoordinateFamily (g + r)} (h : (periodBasisMatrix T).det ≠ 0) : periodGraphQuotient T * inducedMap T = -I • periodGraphQuotient T := by
+  have e : periodGraphQuotient T * periodBasisMatrix T * (fromBlocks (I • 1) 0 0 (-I • 1) : MatrixFamily (g + r) ℂ) = -I • (periodGraphQuotient T * periodBasisMatrix T) := by
+    rw [periodBasisMatrix, mul_fromCols, logDeriv2, sub_self, fromCols_mul_fromBlocks]
     ext i (j | j) <;> simp
   rw [inducedMap, ← Matrix.mul_assoc, ← Matrix.mul_assoc, e, Matrix.smul_mul, mul_nonsing_inv_cancel_right _ _ h.isUnit]
 

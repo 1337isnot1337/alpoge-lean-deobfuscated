@@ -62,12 +62,12 @@ theorem bounded_wronskian_power_expansion (H : PointCountHypotheses) (add7 : Bou
   have a7 : a ≤ L 7 := (Nat.le_mul_of_pos_left a u.2.1).trans (le_of_add_le_left l')
   obtain ⟨-, s1, s2, mulVec_eq_zero_of_det_ne_zero, hBudget6, -⟩ := budget (exists_model_with_given_periods 8) (e1 8) (hRightSummandLe 8) (r1 8) le_rfl le_rfl
   have hLevelStep := la 8 1 (by omega)
-  have hVanishOnX : ∀ k ≤ A 1 (L 9), ∀ f, D.hFLe3 (M * q₀) k f → (∀ y, fiberTranslationCentralizer D (L 11) y → f y = 0) → ∀ y ∈ D.X, f y = 0 := fun k p f a => by
+  have hVanishOnX : ∀ k ≤ A 1 (L 9), ∀ f, D.IsAutomorphicForm (M * q₀) k f → (∀ y, fiberTranslationCentralizer D (L 11) y → f y = 0) → ∀ y ∈ D.X, f y = 0 := fun k p f a => by
     rw [hSelect5, hSelect5]
     exact growthBound_scale H.lv g q (b.trans (lb 9)) (level_bound_mono2 m1 (normExponent (by omega))) (p.trans ((la 9 1 (by omega)).trans_eq (hSelect5 9))) a
   have im := fun y => theta_tangent_eq_zero_of_proportional (y := y) c H.hDistLe6 m.1 m.2.1 u.2
   have d1 := height_dominated_of_expansions m.2.1 u.2
-  have t : ∀ f : Vec2 D.n ℝ → Fin r → ℂ, (∀ i, D.hFLe3 (M * q₀) w (f · i)) → Db D w f → (∀ y, fiberTranslationCentralizer D (L 11) y → HasBoundedProjectiveCoords (L 13) (f y)) →
+  have t : ∀ f : Vec2 D.n ℝ → Fin r → ℂ, (∀ i, D.IsAutomorphicForm (M * q₀) w (f · i)) → Db D w f → (∀ y, fiberTranslationCentralizer D (L 11) y → HasBoundedProjectiveCoords (L 13) (f y)) →
       HasScaledHomogeneousExpansion D (flagWeightsSatisfy (L 15)) 1 η' fun y i => f y i ^ a := fun f x y z => (vanishing_of_bounds H.lv H.hDistLe6 H.it H.ho (𝒞 := fiberTranslationCentralizer D (L 11)) m1.1 (exists_model_with_given_periods 14)
     ⟨(le_of_add_le_right l').trans (normExponent (by omega)), le_trans (by decide) (exists_model_with_given_periods 14), (Fintype.card_fin r).trans_le (r1 14)⟩ u'.2
     (fun i => by rw [mul_one, mul_comm w]; exact homogeneous_pow3 (x i) a) (by rw [mul_one]; exact heightDominated_pow y a0)

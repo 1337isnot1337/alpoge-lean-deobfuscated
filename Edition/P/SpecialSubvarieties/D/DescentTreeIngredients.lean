@@ -11,7 +11,7 @@ noncomputable section
 namespace ShimuraComponentBounds
 open Matrix PureShimura2 MixedShimura3 MixedShimura3.MixedDatum
 open PureShimuraBounds2 (ContainsSpecialLinear2 flagWeightsSatisfy coeffBound2 isBoundedDatum)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable (F : ℕ → ℕ) (S : Scheme2)
 def boundedProductDatum : Prop := ∀ (D D' : Datum2) R, isBoundedDatum D R → isBoundedDatum D' R → ∃ (E : Datum2) (e : Fin D.n ⊕ Fin D'.n ≃ Fin E.n), LinearGroup.IsProductDatum e ∧ isBoundedDatum E (F R)
@@ -36,7 +36,7 @@ def RefinementExists : Prop := On2 S 6 fun g M a _ R => ∀ (E' E₂ : Datum2) e
 def ProductComplexityBound : Prop := On2 S 9 fun g M a f R => ∀ otherSub (otherMono : MixedShimura2.AsympMonotone g a.r M otherSub) (B' : MixedDatum g) (E₂ : Datum2) e₂ 𝔥 (G : ShiftedBaseIndex E₂.n), layeredSizeAtMost ⟨a.r, otherSub, otherMono, B'⟩ R →
   LinearGroup.IsProductDatum (E := E₂) e₂ → isBoundedDatum E₂ R → MixedShimura2.SizeAtMost2 𝔥 R → (∃ n ≤ R, E₂.PrimePowerOrbitLocalSpec G n) → (∀ X, MixedShimura2.IsAdmissibleExtension 𝔥 X → ∃ T T', X = MixedShimura2.reindexedBlockDiagonal T T') →
   coeffBound2 (F R) fun w : (f.toFamily2.κ → ℂ) × (Fin otherMono.n × Fin ((S.C B'.D).r M) → ℂ) => ∃ z z', ExplicitAbc a.B B' e₂ 𝔥 G z z' ∧
-    Orthogonal2 (a.θ S z) w.1 ∧ Orthogonal2 (LayeredIndex.θ S ⟨a.r, otherSub, otherMono, B'⟩ z') w.2
+    NonzeroScalarProportional (a.θ S z) w.1 ∧ NonzeroScalarProportional (LayeredIndex.θ S ⟨a.r, otherSub, otherMono, B'⟩ z') w.2
 def ProductComplexityStep : Prop := ZilberPinkAssembly (fun F S => boundedProductDatum F ∧ WeaklySpecialComplexity F S) ProductComplexityBound
 def DescentTreeAssembly : Prop := PureShimuraBounds2.K.BoundedResidueBasisDegree → ZilberPinkAssembly (fun F S => boundedProductDatum F ∧ GaloisConjugateCompat F S ∧ LieSpanEnlargement F ∧ JoinLevelBound F ∧ RefinementExists F S ∧ ProductComplexityBound F S ∧ embeddingFactorizationBound F S ∧ LiftedSourceBounds F S) LiftedDescentTree
 end ShimuraComponentBounds

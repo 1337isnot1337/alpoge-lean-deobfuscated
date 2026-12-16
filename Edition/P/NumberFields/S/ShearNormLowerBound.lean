@@ -15,7 +15,7 @@ variable {F : Type} [Field F] [NumberField F]
 
 theorem one_le_scaled_shear_norm {x : mixedSpace F} {ε : ℝ} {I : FractionalIdeal (𝓞 F)⁰ F} (hε : 0 < ε)
     (h : isIdealApproxLowerBound x ε I) {a b : F} (ha : a ∈ I) (hb : b ∈ I) (hab : a ≠ 0 ∨ b ≠ 0) :
-    1 ≤ 6 / (√|(discr F : ℝ)| * (FractionalIdeal.absNorm I : ℚ)) ^ (finrank ℚ F : ℝ)⁻¹ * ‖shearMatrix F x
+    1 ≤ 6 / (√|(discr F : ℝ)| * (FractionalIdeal.absNorm I : ℚ)) ^ (finrank ℚ F : ℝ)⁻¹ * ‖shearedMixedEmbedding F x
         ε (a, b)‖ := by
   have hI : I ≠ 0 := by
     rintro rfl
@@ -33,7 +33,7 @@ theorem one_le_scaled_shear_norm {x : mixedSpace F} {ε : ℝ} {I : FractionalId
   obtain ⟨w, hw⟩ := h a ha b hb hab
   set M := max (ε * w a) (mixedEmbedding.normAtPlace w
       (mixedEmbedding F b + x * mixedEmbedding F a) / ε)
-  have hM : M ≤ ‖shearMatrix F x ε (a, b)‖ := scaled_place_max_le_shear_norm x hε a b w
+  have hM : M ≤ ‖shearedMixedEmbedding F x ε (a, b)‖ := scaled_place_max_le_shear_norm x hε a b w
   have hMNonneg : 0 ≤ M := le_max_of_le_left (mul_nonneg hε.le (apply_nonneg _ _))
   have hd : finrank ℚ F ≠ 0 := Module.finrank_pos.ne'
   have hRootLeSixMulM : s ^ (finrank ℚ F : ℝ)⁻¹ ≤ 6 * M := by

@@ -23,8 +23,8 @@ theorem exists_coord_ne_zero3 (ok : D.withinBounds k G) (hx : defectIdeal Qbar x
   obtain ⟨p, ⟨p0, hp, -⟩, -⟩ := ok.dense 1 ⟨(Ideal.ne_top_iff_one _).1 D.prime.1, 0, G.zero_le, isHomogeneous_one _ _⟩
   exact (Function.ne_iff.1 p0).imp fun l hpl z => hpl ((aeval_X (R := Qbar) p l).symm.trans
     (hp (hx.le ((aeval_X (R := Qbar) x l).trans z))))
-theorem exists_denominator_of_valuation_bound (ok : D.withinBounds k G) (hx : defectIdeal Qbar x = D.I) (htPos2 : MinpolyAux.Top Qbar x) : ∃ Δ : hFLe3 M Qbar, Δ.totalDegree ≤ T 20 k ∧ aeval x Δ ≠ 0 ∧
-    ∀ a, (∀ O : ValuationSubring L, Over Qbar O → ∃ j, O.valuation a ≤ O.valuation (x j)) → ∃ A : hFLe3 M Qbar, aeval x Δ * a = aeval x A := by
+theorem exists_denominator_of_valuation_bound (ok : D.withinBounds k G) (hx : defectIdeal Qbar x = D.I) (htPos2 : MinpolyAux.Top Qbar x) : ∃ Δ : FinSuccPolynomial M Qbar, Δ.totalDegree ≤ T 20 k ∧ aeval x Δ ≠ 0 ∧
+    ∀ a, (∀ O : ValuationSubring L, Over Qbar O → ∃ j, O.valuation a ≤ O.valuation (x j)) → ∃ A : FinSuccPolynomial M Qbar, aeval x Δ * a = aeval x A := by
   have l := ok.le
   have t2 := D.two
   obtain ⟨J, -, hIndep, hSpan⟩ := SupplementaryConditions.K.exists_pair_det_eq_vanishingProduct (k := Qbar) x (J := ∅) algebraicIndependent_empty_type

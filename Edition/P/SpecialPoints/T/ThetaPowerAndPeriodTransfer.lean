@@ -15,7 +15,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.Ackermann2
 open PureShimura2 Matrix MvPolynomial PureShimuraBounds2.B Setup6
-open Siegel2 (CoordinateFamily diagonal_equalizer_stable CongruentMod Orthogonal2 bound_of_combined_polynomial_families LayeredIndex)
+open Siegel2 (CoordinateFamily diagonal_equalizer_stable CongruentMod NonzeroScalarProportional bound_of_combined_polynomial_families LayeredIndex)
 open GrowthBounds (E)
 open hDivMulLe.GradedRelations (mem_coefficientSpace_iff2)
 attribute [local irreducible] PureShimuraBounds2.A GrowthBounds.E
@@ -32,7 +32,7 @@ theorem subgroup_bound_of_level_three_le {D : Datum2} {Λ s} (l : Λ ≤ D.level
   have := Finite.of_injective _ i
   exact ⟨l, Nat.card_pos, (Nat.card_le_card_of_injective _ i).trans (by simpa using t1)⟩
 theorem proportional_of_scaled_products {κ : Type} {n : ℕ} (n0 : 0 < n) {a a' : κ → ℂ} {t : ℂ} (t0 : t ≠ 0) (h : a ≠ 0)
-    (e : ∀ I : Fin n → κ, ∏ l, a' (I l) = t * ∏ l, a (I l)) : Orthogonal2 a a' := by
+    (e : ∀ I : Fin n → κ, ∏ l, a' (I l) = t * ∏ l, a (I l)) : NonzeroScalarProportional a a' := by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_add_one.2 n0
   obtain ⟨o, (u : a o ≠ 0)⟩ := Function.ne_iff.1 h
   have k := fun i => e (Fin.cons i fun _ => o)

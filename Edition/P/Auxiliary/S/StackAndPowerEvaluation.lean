@@ -166,7 +166,7 @@ theorem pow_totalWeight_eq_sum (a : WeightedTensor) (n : ℕ) (z : ∀ v, (pow a
 open Classical in
 @[reducible] def component2 (a : WeightedTensor) (u : a.V) {M : Type} (c : a.X u → M) (n : ℕ) (k : M → ℕ) :
     WeightedTensor :=
-  { pow a n with T := fun z => if left_independent_input_proof c (z u) = k then scale2 n a.T z else 0 }
+  { pow a n with T := fun z => if labelCount c (z u) = k then scale2 n a.T z else 0 }
 
 theorem value_le_of_shifted_bounds (ha : a.T ≠ 0) (u : a.V) {M : Type} (c : a.X u → M) {s : ℝ}
     (h : ∀ n k, (component2 a u c n k).T ≠ 0 → (component2 a u c n k).eval3 F ≤ n * s) : a.eval3 F ≤ s := by
@@ -174,13 +174,13 @@ theorem value_le_of_shifted_bounds (ha : a.T ≠ 0) (u : a.V) {M : Type} (c : a.
   refine WeightedValuationBounds.weighted_value_le _ ha fun n τ hP => ?_
   obtain ⟨z₀, hz₀⟩ := Function.ne_iff.1 hP
   have hτ := counts_eq_of_slice_ne_zero hz₀
-  have hk : ∀ z : ∀ v, Fin n → a.X v, (∀ v, left_independent_input_proof (fun x => x) (z v) = τ v) →
-      left_independent_input_proof c (z u) = left_independent_input_proof c (z₀ u) :=
+  have hk : ∀ z : ∀ v, Fin n → a.X v, (∀ v, labelCount (fun x => x) (z v) = τ v) →
+      labelCount c (z u) = labelCount c (z₀ u) :=
     fun z hz => count_eq_of_identity_count_eq c ((hz u).trans (hτ u).symm)
-  generalize left_independent_input_proof c (z₀ u) = k at hk
+  generalize labelCount c (z₀ u) = k at hk
   have key := WeightedValuationBounds.masked_pullback_le_weighted_value (ofFlat F.toTensorValuation a.y) (T := (component2 a u c n k).T) (n := 1)
     (wt := (component2 a u c n k).wt) (w := frequencyWeight a.wt τ) (fun _ x _ => x)
-    (fun v x => left_independent_input_proof (fun x => x) x = τ v)
+    (fun v x => labelCount (fun x => x) x = τ v)
     (fun z hz => (slice_eq_pow_of_counts_eq _ _ hz).trans ((ite_eq_left (hk z hz)).symm.trans
       (Fin.prod_univ_one fun _ => (component2 a u c n k).T z).symm))
     (fun _ => slice_eq_zero_of_counts_ne _ _) (fun z hz => by rw [frequency_weight_eq_sum a.wt hz]; simp) hP

@@ -319,7 +319,7 @@ theorem bounded_model_existence_holds (G : GeometricAndArithmeticHypotheses) (l 
               change normExponent _ _ = 0
               rw [h₀, monomial_lift_eq_prod]
               exact Finset.prod_eq_zero (Finset.mem_univ o) (by rw [z, zero_pow K.succ_ne_zero]))
-            obtain ⟨T', hT', s, e⟩ := scale_transfer_props (M := M) l b1 hT fun o => mul_ne_zero (ex_ne_zero (τ o))
+            obtain ⟨T', hT', s, e⟩ := exists_mul_co_eq_smul (M := M) l b1 hT fun o => mul_ne_zero (ex_ne_zero (τ o))
               (hWeightedMonomialNeZero this (Function.update (fun _ => K + 1) o K))
             rw [← mul_eq_zero_of_right (s ^ m) (h T' hT'), ← toFiltration_smul2 hP, ← e]
             congr 2

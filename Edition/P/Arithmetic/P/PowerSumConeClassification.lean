@@ -1,6 +1,6 @@
 /- Reading edition
-Classifies the cones of nonconstant solutions to ∑ aᵢᴺ = 0 over curves of genus at most
-one, using permutation invariance and excluding solutions with a vanishing coordinate.
+Uses the auxiliary octic and quadric results to classify the low-genus Fermat cones over an algebraically closed
+field of characteristic zero. For N ≥ 7 they are the paired cones, with additional quadric cones when N = 8.
 -/
 
 import P.Arithmetic.E.ExceptionalQuadrupleFiniteness

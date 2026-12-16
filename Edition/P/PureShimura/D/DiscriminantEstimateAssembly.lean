@@ -11,7 +11,7 @@ noncomputable section
 open PureShimuraBounds2.F
 namespace PureShimura2.negStep.M
 open Matrix Complex PureShimura2.Datum2 Metric Filter
-open Siegel2 (HasTranscendenceDegreeAtMost partitionEntropy Orthogonal2)
+open Siegel2 (HasTranscendenceDegreeAtMost partitionEntropy NonzeroScalarProportional)
 
 theorem mul_root_lt_of_pow_lt {s b C n T : ℕ} (exists_injective_family_of_distinct_fibers : 0 < b) (n0 : 0 < n) (h : (b * C * b) ^ n * T < s ^ n) :
     (b : ℝ) * (C * ((b : ℝ) * T ^ 2) ^ (1 / ((2 * n : ℕ) : ℝ))) < s := by
@@ -26,14 +26,14 @@ theorem bound_of_inputs (overflow_le_bucket_capacity : F.SpecialLieStructure) (e
   classical
   have hV : Siegel2.F.Closed2 D.X (Siegel2.F.coordForm θ) V := cut.closure_subset2 subset_rfl
   replace t0 := t0 D M κ θ 𝒯 M0 hMZero B
-  have sp : ∀ p ∈ D.X, ∀ q ∈ D.X, Orthogonal2 (θ p) (θ q) → specialClosure D M q ⊆ specialClosure D M p := fun p a q b e => by
+  have sp : ∀ p ∈ D.X, ∀ q ∈ D.X, NonzeroScalarProportional (θ p) (θ q) → specialClosure D M q ⊆ specialClosure D M p := fun p a q b e => by
     obtain ⟨u, w⟩ := (t0.2 p a).1.1
     obtain ⟨U, x, c, d⟩ := (t0.1 _).1 u
     exact (t0.2 q b).1.2 ⟨u, mem_of_closed_of_orthogonal (d ▸ (al D M κ θ 𝒯 M0 hMZero B U x (torsionCompat_of_admissible c)).1.1) w b e⟩
   by_contra! hc
   have hOneLeT : (1 : ℝ) ≤ T := Nat.one_le_cast.2 T1
   have b1 : (1 : ℝ) ≤ b := Nat.one_le_cast.2 exists_injective_family_of_distinct_fibers
-  choose! q cartanForm_map_one complement_mul_add theta_structure_properties using fun p (u : p ∈ S) => show ∃ q, Orthogonal2 (θ p) (θ q) ∧ specialClosure D M q = specialClosure D M p ∧
+  choose! q cartanForm_map_one complement_mul_add theta_structure_properties using fun p (u : p ∈ S) => show ∃ q, NonzeroScalarProportional (θ p) (θ q) ∧ specialClosure D M q = specialClosure D M p ∧
       ∃ P ∈ PP, D.IntegralChangeOfBasis P c q by
     have a := subset_of_slice hV (hS p u).1
     obtain ⟨γ, b, P, d, e⟩ := re p a

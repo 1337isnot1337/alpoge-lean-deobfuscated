@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimuraBounds2.hBetaLe5.PolynomialChartFunctions
 open PureShimura2 Matrix Complex Filter Topology Metric PureShimura2.scaleFactor5.Ab
 open MvPolynomial (eval)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (embed2)
 
 theorem inj {E F : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [NormedAddCommGroup F] [NormedSpace ℂ F] {G : ℂ × E → F}
@@ -41,7 +41,7 @@ theorem hAnalytic2 (normExponent : FunctionalTranscendence.DefiningMatrixHeightB
   analyticAt_pi_iff.2 fun i => ((normExponent D c).choose_spec.2.2.2 _).1 (b.holomorphic i).1 _ (c.bij.2 x m).1
 theorem inv2 (normExponent : FunctionalTranscendence.DefiningMatrixHeightBound) (ignoreExtra : Z.BoundedResidueBasisDegree) (c : FunctionalTranscendence.ThetaCoordinateChange D) (M0 : 0 < M) (hCubeMul : 3 ∣ M) (b : D.Base M θ 𝒯) (m : x ∈ D.X) :
     ∃ (S : (κ → ℂ) → ℂ) (Ψ : (κ → ℂ) → Fin c.N → ℂ), (∀ᶠ v in 𝓝 (c.cd x), ∀ s ≠ 0, S (s • θ (c.pt v)) = s ∧ Ψ (s • θ (c.pt v)) = v) ∧
-      ∀ p₀, Orthogonal2 (θ x) p₀ → AnalyticAt ℂ S p₀ ∧ AnalyticAt ℂ Ψ p₀ ∧ S p₀ ≠ 0 ∧ Ψ p₀ = c.cd x ∧ ∀ᶠ p in 𝓝 p₀,
+      ∀ p₀, NonzeroScalarProportional (θ x) p₀ → AnalyticAt ℂ S p₀ ∧ AnalyticAt ℂ Ψ p₀ ∧ S p₀ ≠ 0 ∧ Ψ p₀ = c.cd x ∧ ∀ᶠ p in 𝓝 p₀,
         (∀ j (P : MvPolynomial κ ℂ), P.IsHomogeneous j → (∀ x ∈ D.X, eval (θ x) P = 0) → eval p P = 0) → p = S p • θ (c.pt (Ψ p)) := by
   obtain ⟨x1, hx1Mem, -⟩ := c.bij.2 x m
   obtain ⟨i, n⟩ := Function.ne_iff.1 (b.model.ne x m)

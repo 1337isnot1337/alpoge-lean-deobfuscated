@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace GrowthBounds.negStep
 open Siegel2.F GrowthBounds.FinitelyGeneratedOfDegree2 GrowthBounds.hasModularRealizations MvPolynomial IntermediateField
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 
 def HasBoundedFieldPresentation (D : ℕ) (K : Subfield ℂ) : Prop := ∃ (r : ℕ) (t : Fin r → ℂ), AlgebraicIndependent ℚ t ∧ (∀ i, t i ∈ K) ∧
   GeneralPosition2 (adjoin ℚ (Set.range t)) D K
@@ -69,12 +69,12 @@ theorem exists_indep_base_adjoin_root_unity (hK : HasBoundedFieldPresentation D 
 
 section
 variable {κ : Type}
-theorem orthogonal_of_common_representatives {a b y z : κ → ℂ} (hy : Orthogonal2 a y) (hz : Orthogonal2 b z) (hyz : Orthogonal2 y z) : Orthogonal2 a b := by
+theorem orthogonal_of_common_representatives {a b y z : κ → ℂ} (hy : NonzeroScalarProportional a y) (hz : NonzeroScalarProportional b z) (hyz : NonzeroScalarProportional y z) : NonzeroScalarProportional a b := by
   obtain ⟨s, hs, rfl⟩ := hy
   obtain ⟨t, ht, rfl⟩ := hz
   obtain ⟨u, hu, h⟩ := hyz
   exact ⟨t⁻¹ * u * s, by simp [hs, ht, hu], by rw [mul_smul, mul_smul, ← h, inv_smul_smul₀ ht]⟩
-theorem support_degree_at_most_of_orthogonal {E : Subfield ℂ} {d : ℕ} {x y : κ → ℂ} (h : BoundedAlgebraicDegree E d x) (hp : Orthogonal2 x y) : BoundedAlgebraicDegree E d y := by
+theorem support_degree_at_most_of_orthogonal {E : Subfield ℂ} {d : ℕ} {x y : κ → ℂ} (h : BoundedAlgebraicDegree E d x) (hp : NonzeroScalarProportional x y) : BoundedAlgebraicDegree E d y := by
   obtain ⟨s, hs, rfl⟩ := hp
   exact PrimeFiltrationFamily.of_ratio_eq (fun a b => mul_div_mul_left _ _ hs) h
 end
@@ -146,7 +146,7 @@ theorem exists_bounded_specialization_on_fiber {p : A} (hp : p ∈ X) (hW : Opti
   choose q hq hCoordinateSpec using fun i => hS.is_galois_of_algebraic_alg_closed (σ i) (hSigmaFixZeta i) p hp
   have hqV := fun i => ((((f.hDyadicTheta A κ X θ 𝒯 SpecialSet2 sp KernelTestBounds ζ hM hS).2.2 (σ i) (hSigmaFixZeta i)).2 p (q i) (hq i)).2 _ (hSigmaFix i)).2 _
     ((hV.inter_linear_conditions _ (le_adjoined_field _) c₀ j _ (coord_mem_adjoined_field _)).closure_subset2 subset_rfl)
-  have hinj : ∀ i i', Orthogonal2 (θ (q i)) (θ (q i')) → i = i' := fun i i' h =>
+  have hinj : ∀ i i', NonzeroScalarProportional (θ (q i)) (θ (q i')) → i = i' := fun i i' h =>
     hSigmaSpec i i' (orthogonal_of_common_representatives (hq i).2.2 (hq i').2.2 h)
   have hcard : (Finset.univ.image q).card = d := by
     rw [Finset.card_image_of_injective _ fun i i' h => hinj i i' ⟨1, one_ne_zero, by rw [h, one_smul]⟩, Finset.card_univ,
@@ -232,7 +232,7 @@ theorem optimal_family_card_le {n₀ : ℕ} (h₀ : 0 < d₀) (hn : ∀ a, a ^ n
     exact ⟨(⟨_, Nat.lt_succ_of_le (ring_krull_dim_le_of_trdeg_le f hM (hS.sub _ (hS.least p' hp').1.1).1)⟩, c₀,
       ⟨⟨_, Nat.lt_succ_of_le (ring_krull_dim_le_of_trdeg_le f hM hW.1)⟩, j⟩), p', hp', e', rfl, h1.1, h1.2.1, h1.2.2.2⟩
   choose v p k1_2 k2 hLower8 hPowEq19 hMulLe18 hWitness34 using key
-  have hinj : ∀ W W', Orthogonal2 (θ (p W)) (θ (p W')) → W = W' := fun W W' h => Subtype.ext (by
+  have hinj : ∀ W W', NonzeroScalarProportional (θ (p W)) (θ (p W')) → W = W' := fun W W' h => Subtype.ext (by
     rw [← k2, ← k2]
     exact (((hFieldSpec11 (RingEquiv.refl ℂ) rfl).2 _ _ ⟨k1_2 W, k1_2 W', h⟩).2 _ fun _ _ => rfl).1.symm)
   rw [← Fintype.card_coe]

@@ -77,7 +77,7 @@ theorem hLogHeight2 (σ : ℂ ≃+* ℂ) {x y s : ℂ} (h : σ (s * y) = s * y) 
   rw [show 2 ^ g * s * x = 2 ^ g * (s * y) * (x / y) by field_simp, map_mul, map_mul σ (2 ^ g), h, map_pow, map_ofNat]
 theorem kerFixedField {M Q : ℕ} {τ : CoordinateFamily g} {s : ℂ} {B : ℝ} (l : M ≤ Q) (hQPos18 : 0 < Q) (hB : 0 ≤ B) (s0 : s ≠ 0) (hs : ∀ i, IsBoundedAlgebraic B (s * bound_of_combined_polynomial_families M τ i))
     (a : everyAtom (2 ^ g * s) (6 * g + B) τ) {i₀ j₀} (e : bound_of_combined_polynomial_families Q τ j₀ = bound_of_combined_polynomial_families M τ i₀) (n0 : bound_of_combined_polynomial_families M τ i₀ ≠ 0) {T : Finset ℂ}
-    (c : T.card ≤ 8 * Q ^ (4 * g + 2)) (o : ∀ σ : ℂ ≃+* ℂ, (∀ z, z ^ (2 * Q ^ 2) = 1 → σ z = z) → Orthogonal2 (bound_of_combined_polynomial_families M τ) (σ ∘ bound_of_combined_polynomial_families M τ) → ∀ i j,
+    (c : T.card ≤ 8 * Q ^ (4 * g + 2)) (o : ∀ σ : ℂ ≃+* ℂ, (∀ z, z ^ (2 * Q ^ 2) = 1 → σ z = z) → NonzeroScalarProportional (bound_of_combined_polynomial_families M τ) (σ ∘ bound_of_combined_polynomial_families M τ) → ∀ i j,
       σ (bound_of_combined_polynomial_families Q τ i / bound_of_combined_polynomial_families Q τ j) ∈ T) : ∃ κ : K.RootOfUnityField, κ.Q = Q ∧ HasBoundedDegree (Real.exp ((14 * g + 13) * (2 * Q ^ 2 : ℕ) + B) - 1) κ.K ∧
         K.everyAtom (2 ^ g * s) (6 * g + B) τ := by
   classical

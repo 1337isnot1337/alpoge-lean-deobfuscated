@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.hBetaLe5.CoordPolynomial
 open PureShimura2 PureShimura2.Datum2 PureShimura2.scaleFactor5 PureShimura2.scaleFactor5.ChartVectorFieldCalculus Matrix Complex Filter Topology
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open EntrywiseAnalyticAt (domainActionMatrix hasFamilySizeWithAdvice)
 open EntrywiseAnalyticAt.P (base_point_mem_domain)
 open FunctionalTranscendence.HasBoundedAnnihilatingPolynomial (isAut_of_mem_congruence)
@@ -41,7 +41,7 @@ theorem exists_solution_at_base_point {α β} {a : ℕ} {t : ℂ} (a0 : 0 < a) (
   have f : realMatrix α *ᵥ ψ D.y₀ = ψ D.y₀ := by rw [e, mulVec_mulVec, s, ← mulVec_mulVec, b1]
   have c : ∀ᶠ y in 𝓝[D.X] D.y₀, g⁻¹ *ᵥ ψ (β *ᵥ y) = β *ᵥ g⁻¹ *ᵥ ψ y := by
     filter_upwards [h, l.controlled_approx_of_same_point H, T.eventually (l.controlled_approx_of_same_point H), T (l.tendsto_nhdsWithin2 H weight_one), l.tendsto_nhdsWithin2 H (tendsto_matrix_action_within q l.mem_hom_iff_intertwines (f.symm ▸ weight_one :))] with y theta_mem_projective_cone y2 hDimSplit hNonvanish12 hFinal28
-    have u : Orthogonal2 (θ (ψ (β *ᵥ y))) fun i => certificateBoxes D β k (θ' · i) y := trans7 hDimSplit.admissible_of_choice ⟨_, inv_ne_zero (j b y2.m), funext fun i => div_eq_inv_mul _ _⟩
+    have u : NonzeroScalarProportional (θ (ψ (β *ᵥ y))) fun i => certificateBoxes D β k (θ' · i) y := trans7 hDimSplit.admissible_of_choice ⟨_, inv_ne_zero (j b y2.m), funext fun i => div_eq_inv_mul _ _⟩
     rw [hImageEq20 _ hNonvanish12 _ hFinal28 (trans7 u (symm11 (trans7 ⟨_, div_ne_zero (pow_ne_zero k y2.n) (j q y2.mem_hom_iff_intertwines), funext fun i => by
       simp only [slashAction, certificateBoxes, Pi.smul_apply, smul_eq_mul]; ring⟩ (proportional_of_products_eq (a := fun i => slashAction k ψ J (certificateBoxes D (realMatrix α) k (θ · i)) y) a0
         (u.elim fun s w => w.2 ▸ smul_ne_zero w.1 (o.model.ne _ hDimSplit.mem_hom_iff_intertwines)) theta_mem_projective_cone)))), mulVec_mulVec, mulVec_mulVec,
@@ -146,7 +146,7 @@ theorem consistency_main : CompatibleLiftAtFixedPoint := fun D K k r θ B σ e �
   obtain ⟨δ, m, z⟩ := (o'.sep _ hy _ c.ok.1).1 (proportional_of_ring_auto _ (trans7 z (trans7 ⟨_, t1, rfl⟩ (ModularDescentOfCorrespondences.proportional_theta_at_correspondence H.hBlockEnd finiteness_branch_of_auxiliary_results))))
   obtain ⟨n, n1, neg_one_zpow_mul_self3, hSubLe7, hPeriod2⟩ := ModularDescentOfCorrespondences.sigma_equivariant (K := K) H.hcLe2 H.hBlockEnd c (ModularDescentOfCorrespondences.roundedWeight_le_scaled hFixedAux m) hy
   obtain ⟨v, v1, v2, -, -, -, -, hBlockEq7⟩ := (H.hBlockEnd D K n).2.2.2.2.2.2.2.1 c (z.trans hSubLe7.symm)
-  have := fun M k f f' (u : D.hFLe3 M k f) (o : δ ∈ D.level2 M) => hBlockEq7 k f f f' (ModularDescentOfCorrespondences.jetCorrespondence_congr H.hBlockEnd (hPeriod2 k f (holomorphic H u.1 (z ▸ c.ok.1)))
+  have := fun M k f f' (u : D.IsAutomorphicForm M k f) (o : δ ∈ D.level2 M) => hBlockEq7 k f f f' (ModularDescentOfCorrespondences.jetCorrespondence_congr H.hBlockEnd (hPeriod2 k f (holomorphic H u.1 (z ▸ c.ok.1)))
     (fun _ => ModularDescentOfCorrespondences.slash_eq_of_congruence H.cn u o) fun _ _ => rfl)
   exact ⟨v, by rw [v1, n1]; rfl, v2.trans neg_one_zpow_mul_self3, fun i => this _ _ _ _ (B.2.2.1 i) (ModularDescentOfCorrespondences.roundedWeight_le_scaled hFixedAux m) (c2 i), _, t1,
     fun i => this _ _ _ _ (B'.2.2.1 i) m (finiteness_branch_of_auxiliary_results i)⟩

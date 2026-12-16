@@ -1,6 +1,6 @@
 /- Reading edition
-Reduces the height and model requirements using the supplied hypotheses and a nonzero
-transcendental element of the function field.
+Chooses a nonzero transcendental element of a function field, obtains a presentation and uses the
+construction of a curve from its integral closure model to realize the field as a curve function field.
 -/
 
 import P.Curves.C.CurveArithmeticDependencyAssembly
@@ -11,7 +11,7 @@ namespace ArithmeticCore.SmoothCurveData
 
 open MilnorWood2
 
-theorem reduce_height_and_model_inputs : ReductionOfHeightAndModelInputs := by
+theorem curve_from_function_field_of_presentation : CurveFromFunctionFieldStep := by
   intro hPrior hSecondInput F K _ _ _ _ hK
   obtain ⟨t, ht, -⟩ := hK.1
   have hTNeZero : t ≠ 0 := by

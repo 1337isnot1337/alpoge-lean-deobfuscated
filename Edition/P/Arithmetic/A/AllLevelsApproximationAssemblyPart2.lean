@@ -32,7 +32,7 @@ def normDefectBound (t η l ν e r : ℝ) : ℝ := scaleGapProduct η l / (ν - 
 def inductionError (t : ℝ) : ℝ := t⁻¹ ^ 5 / √t
 
 structure HarmonicBalance (p n : ℕ) (t η l : ℝ) : Prop where
-  par : PrimeCoordinates.Orthogonal2 p η l
+  par : PrimeCoordinates.WindowParameterBounds p η l
   width : η = t⁻¹ ^ 2
   hundred_le_lam : 10 ^ 6 ≤ t
   order : (n : ℝ) ≤ t
@@ -71,12 +71,12 @@ def lineFamilyEstimates : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {targe
     lineEstimates target3 t η l (lineNorm η l j) fun σ => S.shiftIncrement (joinedRays S.T j E₁ E₂ σ)
 
 def successiveLevelComparison : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {target3 : ResidueClosureModel p} {n j : ℕ} {η l : ℝ} (S : ImportedHeightTransferSite target3 n l η),
-  PrimeCoordinates.Orthogonal2 p η l → hasLevelRealization S → j < n → Le (S.T.G j) (S.T.G (j + 1)) ∧
+  PrimeCoordinates.WindowParameterBounds p η l → hasLevelRealization S → j < n → Le (S.T.G j) (S.T.G (j + 1)) ∧
     (EquivariantPolarFamily fun E => S.T.G (j + 1) E ⊞₂ S.T.G j E) ∧
     Le (fun E => S.T.G (j + 1) E ⊞₂ S.T.G j E) fun E => S.T.G (j + 1) E ⊞₂ S.T.G j E
 
 def twoNodeIdentities : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {target3 : ResidueClosureModel p} {n j : ℕ} {η l : ℝ} (S : ImportedHeightTransferSite target3 n l η)
-  {E₁ E₂ : SampleDomain → ZMod (p ^ n)} (σ : ℤ), PrimeCoordinates.Orthogonal2 p η l → hasLevelRealization S → j < n → Uniform2 (pair2 E₁ E₂) →
+  {E₁ E₂ : SampleDomain → ZMod (p ^ n)} (σ : ℤ), PrimeCoordinates.WindowParameterBounds p η l → hasLevelRealization S → j < n → Uniform2 (pair2 E₁ E₂) →
   pairing2 (joinedRays S.T j E₁ E₂ σ) (joinedRays S.T j E₁ E₂ 0 ⊞₂ joinedRays S.T j E₁ E₂ (-1)) = 2 * lineNorm η l j ^ 2 - lo η l ^ 2 * dyadicScale η ∧
     dist (joinedRays S.T j E₁ E₂ 0 ⊞₂ joinedRays S.T j E₁ E₂ (-1)) ((2 : ℝ≥0) • joinedRays S.T j E₁ E₂ σ) ^ 2 = 2 * lo η l ^ 2 * dyadicScale η
 

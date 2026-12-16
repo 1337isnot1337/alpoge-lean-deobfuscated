@@ -28,7 +28,7 @@ open MetricCone CompleteCATZeroSpace
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {j : ℕ}
 
 variable [W.IsDense] {D : WeightedSupportData W} {η l : ℝ} {G : DigitFamily W j}
-theorem nonempty_growth_lift_data (h : Orthogonal2 p η l) (hG : Good D η l j G) : Nonempty (GrowthLiftData D η l G) := by
+theorem nonempty_growth_lift_data (h : WindowBounds p η l) (hG : Good D η l j G) : Nonempty (GrowthLiftData D η l G) := by
   obtain ⟨T⟩ := exists_equivariant_asymptotic_limit (D.B evenEmbedding).lattice_unitDim_eq _ _ fun g => (eventually_fixed_and_eq_growth_sum h hG g).mono fun _ => And.left
   obtain ⟨Z, hF, hH⟩ := (InvariantAction.filtrationProfile_tagFamily T h hG).exists_realization3 T.mass
   exact ⟨⟨T, Z, hF, hH⟩⟩

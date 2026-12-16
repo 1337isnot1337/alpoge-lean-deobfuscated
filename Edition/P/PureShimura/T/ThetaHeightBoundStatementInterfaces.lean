@@ -18,11 +18,11 @@ open PureShimura2.EntrywiseAnalyticAt (hasFamilySizeWithAdvice blockMinGram)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 
 def CoordSpace3 (P : ∀ (D : Datum2) (κ : Type) [Fintype κ], (Vec2 D.n ℝ → κ → ℂ) → Finset (Finset κ) → ℕ → Prop) : Prop :=
-  ∀ (D : Datum2) (κ : Type) [Fintype κ] θ 𝒯 k, D.Base 3 θ 𝒯 → (∀ i, D.hFLe3 3 k fun y => θ y i) → P D κ θ 𝒯 k
+  ∀ (D : Datum2) (κ : Type) [Fintype κ] θ 𝒯 k, D.Base 3 θ 𝒯 → (∀ i, D.IsAutomorphicForm 3 k fun y => θ y i) → P D κ θ 𝒯 k
 def AdaptedProfileScheme : Prop := ∀ (D : Datum2) (a : D.NilpotentConeData), ∃ C : ℝ, ∀ y ∈ D.X, ∀ γ, IsAut2 D.L D.y₀ γ → act2 γ y ∈ a.set →
   ‖act2 γ y‖ ≤ C * (1 + ‖y‖)
 def DuplicationModelHeightLowerBound : Prop := ∀ (D : Datum2) (M : ℕ) (ι : Type) [Fintype ι] (k : ι → ℕ) (f : ι → Vec2 D.n ℝ → ℂ) (a : D.NilpotentConeData), 0 < M →
-  (∀ i, D.hFLe3 M (k i) (f i)) → (∀ y ∈ D.X, ∃ i, f i y ≠ 0) → ∃ C : ℝ, ∀ y ∈ a.set, Real.exp (-(C * (1 + ‖y‖))) ≤ ∑ i, ‖f i y‖
+  (∀ i, D.IsAutomorphicForm M (k i) (f i)) → (∀ y ∈ D.X, ∃ i, f i y ≠ 0) → ∃ C : ℝ, ∀ y ∈ a.set, Real.exp (-(C * (1 + ‖y‖))) ≤ ∑ i, ‖f i y‖
 def ThetaSizeBoundAssembly : Prop := DuplicationModelHeightLowerBound → AdaptedProfileScheme → ThetaRatioExponentialBounds
 def DependencyBoundAssembly : Prop := F.CanonicalHeights2 → FiniteSiegelCellCover → AdaptedProfileScheme → ThetaRatioExponentialBounds → PowerGrowthBound
 def SummableGramOverCongruence : Prop := ∀ D : Datum2, ∃ (e : ℕ) (u : D.level2 3 → ℝ), Summable u ∧
@@ -76,7 +76,7 @@ def thetaRigidity : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) M, 0 < M �
   ∀ (O : ValuationSubring ℂ) c₀, O.valuation (N : ℂ) = 1 → ¬ errorSubspace C x O → C.θ M x c₀ ≠ 0 → C.θ M (act2 γ x) c₀ ≠ 0 →
     (∀ b, embed2 (C.θ M) c₀ x b ∈ O ∧ O.valuation (embed2 (C.θ M) c₀ (act2 γ x) b - embed2 (C.θ M) c₀ x b) < 1) → γ ∈ D.level2 M
 def FrobeniusLiftStatement2 : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) M a (𝒜 : Fin a → SquareMatrix D.n ℚ), GradingRep M 𝒜 → ∃ c : ℕ,
-  ∀ y (k : ComplexSubfield) [NumberField k] (R : ℝ), C.Support2 k y → BadPrimesBound C k y R → ∀ x ∈ D.X, Siegel2.Orthogonal2 (C.θ 3 y) (C.θ 3 x) → ∀ c₀,
+  ∀ y (k : ComplexSubfield) [NumberField k] (R : ℝ), C.Support2 k y → BadPrimesBound C k y R → ∀ x ∈ D.X, Siegel2.NonzeroScalarProportional (C.θ 3 y) (C.θ 3 x) → ∀ c₀,
     ∃ (k' : ComplexSubfield) (_ : NumberField k'), (∀ j, etaOfScale C M 𝒜 c₀ x j ∈ k') ∧
       MixedShimura2.Special2.logRootDiscriminant2 k' + Module.finrank ℚ k' ≤ (Module.finrank ℚ k + 2) ^ c * (R + 1)
 def ExistsAdaptedTranscendenceBasis : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData), ∀ p ∈ D.X, ∀ c₁, C.θ 3 p c₁ ≠ 0 →

@@ -176,7 +176,7 @@ theorem cell_eigenspace_bounds : cellEigenspaceBounds := fun n => by
   rw [Finset.sum_add_distrib, ← map_sum] at hBaseBound
   generalize ∑ i, e i = E, N.A.Frame2.scheme_bound_of_auxiliary_inputs e (twistTerm D x ∘ e) Finset.univ = w at R hPairIndep st hPolyEv e1 hBaseBound
   have hScaleKappa : ∀ j, twistTerm D x (κ j) = -κ j := fun j => mem_lie_pp_iff.1 (hGCond.pos j).2.2.1
-  obtain ⟨ε, f1, f2⟩ := N.A.left_supplement_of_base M (τ := τ) hScaleKappa (fun j => by
+  obtain ⟨ε, f1, f2⟩ := N.A.exists_ad_eigenvector_decomp M (τ := τ) hScaleKappa (fun j => by
     have := (hGCond.pos j).2.2.2
     rwa [pow_three, ← mulVec_mulVec, ← mulVec_mulVec] at this) hGCond.kernel_iff_of_simple_factors
   rw [← hGCond.sum] at f1 f2

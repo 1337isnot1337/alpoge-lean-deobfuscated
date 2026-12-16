@@ -104,8 +104,8 @@ lemma dvd_entry_of_pairing_congruences {L : ℤ} (c2 : IsCoprime L 2) {N : Matri
     have := (k q).neg_right
     rwa [← pairing_antisymm, toFamily2, single_one_dotProduct] at this) i
   simpa using this
-lemma graph_eq_low {T : CoordinateFamily (g + r)} (h : (left_supplement_of_base T).det ≠ 0) (j : Fin r) : inducedMap T *ᵥ low ℂ g j ≠ 0 := by
-  have e : left_supplement_of_base T *ᵥ Pi.single (.inr (Fin.natAdd g j)) 1 = low ℂ g j := by ext a; simp [left_supplement_of_base]
+lemma graph_eq_low {T : CoordinateFamily (g + r)} (h : (periodBasisMatrix T).det ≠ 0) (j : Fin r) : inducedMap T *ᵥ low ℂ g j ≠ 0 := by
+  have e : periodBasisMatrix T *ᵥ Pi.single (.inr (Fin.natAdd g j)) 1 = low ℂ g j := by ext a; simp [periodBasisMatrix]
   have e' : (fromBlocks (Complex.I • 1) 0 0 (-Complex.I • 1) : MatrixFamily (g + r) ℂ) *ᵥ Pi.single (.inr (Fin.natAdd g j)) 1 =
       -Complex.I • Pi.single (.inr (Fin.natAdd g j)) 1 := by
     ext (a | a) <;> simp [one_apply, Pi.single_apply]

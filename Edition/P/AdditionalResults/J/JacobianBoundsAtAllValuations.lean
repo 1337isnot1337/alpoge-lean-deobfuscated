@@ -14,7 +14,7 @@ open MvPolynomial IntermediateField Set DerivationHeights.Frame2.J DerivationHei
 variable {k K L : Type} [Field k] [CharZero k] [Field K] [Field L] [Algebra k K] [Algebra k L] {n m : ℕ} {g : K}
 
 theorem valuation_lt_logJacobian_pow_lift (left_supplement_of_base : AnalyticFrameCoordinates) (dvr_of_transcendence_center : adaptedBasisProperties) [Algebra K L] [IsScalarTower k K L] [Algebra.IsAlgebraic K L] {z : Fin (n + 1) → K} {D : Fin (n + 1) → Derivation k K K}
-    (f : hFLe3 z D) {D' : Fin (n + 1) → Derivation k L L} (c : ∀ b a, D' b (algebraMap K L a) = algebraMap K L (D b a)) (m0 : 0 < m) (hStepAux5 : g ≠ 0)
+    (f : TranscendenceBasisWithDualDerivations z D) {D' : Fin (n + 1) → Derivation k L L} (c : ∀ b a, D' b (algebraMap K L a) = algebraMap K L (D b a)) (m0 : 0 < m) (hStepAux5 : g ≠ 0)
     (G : TaggedIndex D m (fun _ => 1) g) (U : ValuationSubring L) (u : Fin (n + 1) → L) (u0 : u 0 ≠ 0) (p : U.valuation (u 0) < 1)
     (q : ∀ P : MvPolynomial (Fin n) k, P ≠ 0 → U.valuation (aeval (fun i => u i.succ) P) = 1) : U.valuation (algebraMap K L g) < U.valuation (hLabel D' u) ^ m := by
   obtain ⟨R, hFinDim, huMem⟩ : ∃ R : IntermediateField K L, FiniteDimensional K R ∧ ∀ i, u i ∈ R :=
@@ -47,7 +47,7 @@ theorem valuation_lt_logJacobian_pow_lift (left_supplement_of_base : AnalyticFra
   exact h'.trans_lt (pow_lt_pow_left₀ (mul_lt_of_lt_one_right (zero_lt_iff.2 (left_ne_zero_of_mul (ne_zero_pow m0.ne'
     ((valuation_pos ((map_ne_zero _).2 hStepAux5)).trans_le h').ne'))) l) zero_le m0.ne')
 
-theorem fin (dvr_of_transcendence_center : adaptedBasisProperties) (coordinate_bound_of_frame : jacobianBoundOrAdaptedBasis) (conductor_bounds_of_weight_zero_quotient : localJacobianBoundProperties) {z : Fin n → K} {D : Fin n → Derivation k K K} (f : hFLe3 z D) (m0 : 0 < m) (G : TaggedIndex D m (fun _ => 1) g)
+theorem fin (dvr_of_transcendence_center : adaptedBasisProperties) (coordinate_bound_of_frame : jacobianBoundOrAdaptedBasis) (conductor_bounds_of_weight_zero_quotient : localJacobianBoundProperties) {z : Fin n → K} {D : Fin n → Derivation k K K} (f : TranscendenceBasisWithDualDerivations z D) (m0 : 0 < m) (G : TaggedIndex D m (fun _ => 1) g)
     (st : g ≠ 0 → ∀ O : ValuationSubring K, Over k O → O ≠ ⊤ → ∃ h, O.valuation g < O.valuation (hLabel D h ^ m)) (O : ValuationSubring K) (o : Over k O) : HasLogJacobianValuationBound D O m g 1 := by
   by_cases hStepAux5 : g = 0
   · exact ⟨0, fun _ => zero_mem O, by simp [hStepAux5]⟩
@@ -92,7 +92,7 @@ theorem all_valuations_bound_of_log_estimates (left_supplement_of_base : Analyti
   intro k K _ _ _ _ fg σ _ _ z D f m m0 g G O o
   obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin σ
   have j : ∀ u, map_log_jacobian_det (D ∘ e.symm) (u ∘ e.symm) = map_log_jacobian_det D u := fun u => Matrix.det_submatrix_equiv_self e.symm (.of fun a b => D a (u b))
-  have f' : hFLe3 (z ∘ e.symm) (D ∘ e.symm) := ⟨fg, f.tb.comp_equiv _, fun a b => (f.dual _ _).trans (if_congr e.symm.apply_eq_iff_eq rfl rfl)⟩
+  have f' : TranscendenceBasisWithDualDerivations (z ∘ e.symm) (D ∘ e.symm) := ⟨fg, f.tb.comp_equiv _, fun a b => (f.dual _ _).trans (if_congr e.symm.apply_eq_iff_eq rfl rfl)⟩
   have G' : TaggedIndex (D ∘ e.symm) m (fun _ => 1) g := fun O d => (G O d).elim fun u h => ⟨u ∘ e.symm, fun _ => h.1 _, (j u).symm ▸ h.2⟩
   obtain ⟨u, a, b⟩ := fin dvr_of_transcendence_center coordinate_bound_of_frame conductor_bounds_of_weight_zero_quotient f' m0 G' (fun hStepAux5 V o ne => by
     cases n with

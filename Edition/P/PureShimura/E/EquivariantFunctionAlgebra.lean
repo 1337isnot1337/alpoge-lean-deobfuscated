@@ -141,7 +141,7 @@ theorem vanishing_exp_span_differences (key : KeyVanishingStatement) {d e : Type
   rwa [one_smul, ← e] at this
 end
 variable {D : Datum2}
-theorem discriminant_estimates_le_bound (ch : N.BoundedFrobeniusPrime) {𝓡 : Subalgebra ℂ (Vec2 D.n ℝ → ℂ)} (h : HasPolynomialCoordinates 𝓡 permutationTags) (P : MvPolynomial (Fin D.n) ℂ) :
+theorem exists_mem_eval_eq_zero_iff (ch : N.BoundedFrobeniusPrime) {𝓡 : Subalgebra ℂ (Vec2 D.n ℝ → ℂ)} (h : HasPolynomialCoordinates 𝓡 permutationTags) (P : MvPolynomial (Fin D.n) ℂ) :
     ∃ F ∈ 𝓡, ∀ x ∈ D.X, MvPolynomial.eval (D.co D.y₀ x) P = 0 ↔ F x = 0 := by
   have a : BoundedEntries 𝓡 D.pm := by
     have := BoundedEntries.smul (𝓡.algebraMap_mem (2 : ℂ)⁻¹) fun i j => sub_mem (BoundedEntries.smul (𝓡.algebraMap_mem I) h.ad i j) (h.ad.mul h.ad i j)

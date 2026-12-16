@@ -23,7 +23,7 @@ def term (G : MvPolynomial (Fin 2) R) (N : ℕ) (a c : R) (d : Fin 2 →₀ ℕ)
   if d 0 + d 1 < N then C (C (G.coeff d * a ^ (N - 1 - (d 0 + d 1)))) * ratio_scalar_descends a c ^ d 0 * X ^ d 1
   else C (C (G.coeff d) * X) * aggregate a c (d 0) * X ^ d 1
 
-def shearMatrix (G : MvPolynomial (Fin 2) R) (N : ℕ) (a c : R) : R[X][X] :=
+def shearedPoly (G : MvPolynomial (Fin 2) R) (N : ℕ) (a c : R) : R[X][X] :=
   X ^ N + ∑ d ∈ G.support, term G N a c d
 
 theorem shear_geom_sum_mul_add (a c : R) (p : ℕ) : aggregate a c p * C (C a * X) + (C (C c) * X) ^ p = ratio_scalar_descends a c ^ p :=
@@ -117,7 +117,7 @@ theorem nestedTotalDegreeLE_shearGeomSum (a c : R) (p : ℕ) : NestedTotalDegree
     exact (((nestedTotalDegreeLE_shearLinear a c).pow i).mul ((nestedTotalDegreeLE_scalar_mul_X c).pow (p - 1 - i))).mono (by omega)
 
 theorem sheared_coeff_degree_bound (G : MvPolynomial (Fin 2) R) (N : ℕ) (a c : R) (hG : G.totalDegree ≤ N) :
-    DegreeBound3 (shearMatrix G N a c) N := by
+    DegreeBound3 (shearedPoly G N a c) N := by
   refine NestedTotalDegreeLE.UpperStack (NestedTotalDegreeLE.add ?_ (NestedTotalDegreeLE.sum2 _ _ fun d hd ↦ ?_))
   · have h := (nestedTotalDegreeLE_X (R := R)).pow N
     rwa [mul_one] at h
@@ -142,7 +142,7 @@ theorem natDegree_shearGeomSum_le (a c : R) (p : ℕ) : (aggregate a c p).natDeg
     exact natDegree_mul_le.trans (by omega)
 
 theorem sheared_monic_and_natDegree [Nontrivial R] (G : MvPolynomial (Fin 2) R) (N : ℕ) (a c : R) (hN : 1 ≤ N) (hG : G.totalDegree ≤ N) :
-    (shearMatrix G N a c).Monic ∧ (shearMatrix G N a c).natDegree = N := by
+    (shearedPoly G N a c).Monic ∧ (shearedPoly G N a c).natDegree = N := by
   have htail : (∑ d ∈ G.support, term G N a c d).natDegree ≤ N - 1 :=
     natDegree_sum_le_of_forall_le _ _ fun d hd ↦ by
       have hs := sum_exponents_le_of_total_degree_le2 hG hd
@@ -166,16 +166,16 @@ theorem sheared_monic_and_natDegree [Nontrivial R] (G : MvPolynomial (Fin 2) R) 
   have hDegLt : (∑ d ∈ G.support, term G N a c d).degree < (N : WithBot ℕ) :=
     (degree_le_of_natDegree_le htail).trans_lt (by exact_mod_cast (by omega : N - 1 < N))
   refine ⟨monic_X_pow_add hDegLt, ?_⟩
-  rw [shearMatrix, natDegree_add_eq_left_of_degree_lt (by rwa [degree_X_pow]), natDegree_X_pow]
+  rw [shearedPoly, natDegree_add_eq_left_of_degree_lt (by rwa [degree_X_pow]), natDegree_X_pow]
 
 theorem eval_sheared_polynomial {L : Type*} [CommRing L] (φ : R →+* L) (G : MvPolynomial (Fin 2) R) (N : ℕ) (c : R)
     (hN : 1 ≤ N) (hG : G.totalDegree ≤ N) (t y : L) :
-    φ ((topDegreeSpecialization G N).eval c) * (shearMatrix G N ((topDegreeSpecialization G N).eval c) c).eval₂ (eval₂RingHom φ t) (φ ((topDegreeSpecialization G N).eval c) * y)
+    φ ((topDegreeSpecialization G N).eval c) * (shearedPoly G N ((topDegreeSpecialization G N).eval c) c).eval₂ (eval₂RingHom φ t) (φ ((topDegreeSpecialization G N).eval c) * y)
       = φ ((topDegreeSpecialization G N).eval c) ^ N * MvPolynomial.eval₂ φ ![t + φ c * y, y] G := by
   set a := (topDegreeSpecialization G N).eval c with ha
   set A := φ a with hA
   set ev : R[X][X] →+* L := eval₂RingHom (eval₂RingHom φ t) (A * y) with homogeneousEvaluation
-  change A * ev (shearMatrix G N a c) = _
+  change A * ev (shearedPoly G N a c) = _
   have hEvalCC : ∀ x, ev (C (C x)) = φ x := fun x ↦ by simp [ev]
   have hCX : ∀ x, ev (C (C x * X)) = φ x * t := fun x ↦ by simp [ev]
   have hX : ev X = A * y := by simp [ev]
@@ -214,8 +214,8 @@ theorem eval_sheared_polynomial {L : Type*} [CommRing L] (φ : R →+* L) (G : M
       ∑ d ∈ G.support, φ (G.coeff d) * ((t + φ c * y) ^ d 0 * y ^ d 1) := by
     rw [MvPolynomial.eval₂_eq']
     simp [Fin.prod_univ_two]
-  calc A * ev (shearMatrix G N a c) = A * (A * y) ^ N + ∑ d ∈ G.support, A * ev (term G N a c d) := by
-        rw [shearMatrix, map_add, map_pow, hX, map_sum, mul_add, Finset.mul_sum]
+  calc A * ev (shearedPoly G N a c) = A * (A * y) ^ N + ∑ d ∈ G.support, A * ev (term G N a c d) := by
+        rw [shearedPoly, map_add, map_pow, hX, map_sum, mul_add, Finset.mul_sum]
     _ = A * (A * y) ^ N + ∑ d ∈ G.support, (A ^ N * (φ (G.coeff d) * ((t + φ c * y) ^ d 0 * y ^ d 1))
           - A ^ N * y ^ N * (if d 0 + d 1 = N then φ (G.coeff d) * φ c ^ d 0 else 0)) := by
         rw [Finset.sum_congr rfl hTermEval]

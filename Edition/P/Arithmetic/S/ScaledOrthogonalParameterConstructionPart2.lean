@@ -13,7 +13,7 @@ namespace ArithmeticCore.E.UniformDimensionBounds
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate
 open FiniteRankModel SubmoduleModel
 
-theorem gaussian_region_mass_error_bound (P : Orthogonal2) {B : Type} [Fintype B] (j : B → ℕ) {κ : ℝ} (hκ : 0 < κ) (hε : 0 < P.ε)
+theorem gaussian_region_mass_error_bound (P : AuxiliaryEstimateParameters) {B : Type} [Fintype B] (j : B → ℕ) {κ : ℝ} (hκ : 0 < κ) (hε : 0 < P.ε)
     (hε' : 100 * (Fintype.card B + 1) * P.ε ≤ 1) (hA : 0 ≤ P.A) (hΔ : 0 ≤ P.Δ) (hAN : P.A * P.N = P.ε * κ)
     (hN : P.N ^ 2 ≤ P.ε ^ 2 * κ) (hr : P.r = (GaussianDensities.productWeight j κ fun _ => (P.A, 0)) * P.Δ ^ Fintype.card B)
     {G : Set (B → ℝ)} (hG : ∀ x ∈ G, ∀ β, 0 ≤ x β ∧ x β ≤ 4 * P.N) {S : Set (logT B)} (hS : MeasurableSet S)
@@ -101,7 +101,7 @@ theorem exists_scaled_orthogonal_parameters {B : Type} [Fintype B] (j : B → �
     (hρ : 0 < ρ) (hFiveNu : 5 * (ε / A) ≤ ρ)
     (htail : (∑ β, ((j β : ℝ) + 1)) / ρ ^ 2 ≤
       ε ^ 2 * ((GaussianDensities.productWeight j 1 fun _ => (A, 0)) * (ε * (ε / A)) ^ Fintype.card B * (ε * (ε / A)) ^ Fintype.card B)) :
-    ∀ σ, max 3 (8 / (ε * (ε * (ε / A)))) ≤ σ → ∃ P : Orthogonal2, P.A = A * σ ∧ P.N = ε / A * σ ∧ P.R = ρ * σ ∧
+    ∀ σ, max 3 (8 / (ε * (ε * (ε / A)))) ≤ σ → ∃ P : AuxiliaryEstimateParameters, P.A = A * σ ∧ P.N = ε / A * σ ∧ P.R = ρ * σ ∧
       P.ε = ε ∧ P.withinBounds j (σ ^ 2) ∧
       (GaussianDensities.productWeight j 1 fun _ => (A, 0)) * (ε * (ε / A)) ^ Fintype.card B * ((ε / A) / Fintype.card B) ^ Fintype.card B
         ≤ P.r * volume.real (simplex B P.N) := by
@@ -118,7 +118,7 @@ theorem exists_scaled_orthogonal_parameters {B : Type} [Fintype B] (j : B → �
   have hThreeLeSigma : 3 ≤ σ := (le_max_left _ _).trans hMaxLeSigma
   have hσ : 0 < σ := by linarith
   have hEightLeMul : 8 ≤ σ * (ε * (ε * ν)) := (div_le_iff₀ (by positivity)).1 ((le_max_right _ _).trans hMaxLeSigma)
-  let P : Orthogonal2 :=
+  let P : AuxiliaryEstimateParameters :=
     { A := A * σ, N := ν * σ, Δ := ε * (ν * σ), R := ρ * σ, ε := ε, s := A * σ / (2 * n)
       r := (GaussianDensities.productWeight j (σ ^ 2) fun _ => (A * σ, 0)) * (ε * (ν * σ)) ^ b }
   have hr : P.r * σ ^ b = c := by simpa only [P, hc, hb, mul_assoc] using scaled_density_volume_eq j A (ε * ν) hσ
@@ -149,7 +149,7 @@ theorem exists_scaled_orthogonal_parameters {B : Type} [Fintype B] (j : B → �
     · rintro ω ⟨hWitness, hx⟩ β
       have h₁ := hWitness β
       have h₂ := hG' _ hx β
-      simp only [lowerUnit, Orthogonal2.y, abs_le] at h₁ h₂ ⊢
+      simp only [lowerUnit, AuxiliaryEstimateParameters.y, abs_le] at h₁ h₂ ⊢
       refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> linarith [h₁.1, h₁.2, h₂.1, h₂.2]
     · refine (GaussianDensities.measure_tail_second_coord_le j (by positivity) (mul_pos hρ hσ)).trans ?_
       have h₁ : P.r * P.Δ ^ b = c * (ε * ν) ^ b := by

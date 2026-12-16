@@ -87,9 +87,9 @@ theorem sumElim_transcendenceBasis [DecidableEq σ] [DecidableEq ι] {t : τ →
   · obtain rfl : i = x := by simpa using b
     exact v (vars_map _ _ a)
 
-theorem exists_multilinear_frame_expansion [CharZero k] (left_supplement_of_base : AnalyticFrameCoordinates) {n r m : ℕ} {z : Fin n → E} {D} {y : Fin r → E} (hz : hFLe3 (k := k) z D) (hy : IsTranscendenceBasis Ω y)
-    {π : (Fin m → Fin n) → E} (hPiNe14 : π ≠ 0) : ∃ (m' : ℕ) (π' : (Fin m' → Fin r) → E), π' ≠ 0 ∧ ∀ O (u : Fin r → E) i D', IsValuationAdaptedBasis Ω O u i → hFLe3 (k := Ω) u D' →
-      ∃ (u' : Fin n → E) (i' : _) (D'' : _), IsValuationAdaptedBasis k O u' i' ∧ u' i' = u i ∧ hFLe3 (k := k) u' D'' ∧ ∀ I : Fin m' → Fin r, ∃ J : Fin m → Fin n,
+theorem exists_multilinear_frame_expansion [CharZero k] (left_supplement_of_base : AnalyticFrameCoordinates) {n r m : ℕ} {z : Fin n → E} {D} {y : Fin r → E} (hz : TranscendenceBasisWithDualDerivations (k := k) z D) (hy : IsTranscendenceBasis Ω y)
+    {π : (Fin m → Fin n) → E} (hPiNe14 : π ≠ 0) : ∃ (m' : ℕ) (π' : (Fin m' → Fin r) → E), π' ≠ 0 ∧ ∀ O (u : Fin r → E) i D', IsValuationAdaptedBasis Ω O u i → TranscendenceBasisWithDualDerivations (k := Ω) u D' →
+      ∃ (u' : Fin n → E) (i' : _) (D'' : _), IsValuationAdaptedBasis k O u' i' ∧ u' i' = u i ∧ TranscendenceBasisWithDualDerivations (k := k) u' D'' ∧ ∀ I : Fin m' → Fin r, ∃ J : Fin m → Fin n,
         (Finset.univ.filter fun s => J s = i').card = (Finset.univ.filter fun s => I s = i).card ∧
         ∑ I', π' I' * ∏ s, D' (I s) (y (I' s)) = ∑ J', π J' * ∏ s, D'' (J s) (z (J' s)) := by
   classical

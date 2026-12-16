@@ -117,7 +117,7 @@ theorem finitely_many_optimal_families (k1_2 : Siegel2.F.AdjointPairs) (k2 : Sie
     (alg : ∀ U y, TorsionMatrixCompatibility U y → Siegel2.F.Subvariety2 𝒳 (coordForm θ) (relfinrank_bounds_of_orbit_card (ws U y)) ∧ Siegel2.F.dim 𝒳 (coordForm θ) (relfinrank_bounds_of_orbit_card (ws U y)) = mU U)
     (rel : ∀ c₀ U, ∃ 𝓡 : Finset (MvPolynomial (κ ⊕ κ) ℂ), ∀ p ∈ 𝒳, ∀ q ∈ 𝒳, θ p c₀ ≠ 0 → θ q c₀ ≠ 0 →
       ((∀ f ∈ 𝓡, eval (Sum.elim (embed2 θ c₀ p) (embed2 θ c₀ q)) f = 0) ↔ ∃ y, TorsionMatrixCompatibility U y ∧ p ∈ relfinrank_bounds_of_orbit_card {y} ∧ q ∈ relfinrank_bounds_of_orbit_card (ws U y)))
-    (bot : ∃ U, ∀ y ∈ 𝒳, TorsionMatrixCompatibility U y ∧ ∀ z ∈ relfinrank_bounds_of_orbit_card (ws U y), z ∈ 𝒳 ∧ Siegel2.Orthogonal2 (θ y) (θ z)) (hSelfSub : ∀ S, S ⊆ relfinrank_bounds_of_orbit_card S)
+    (bot : ∃ U, ∀ y ∈ 𝒳, TorsionMatrixCompatibility U y ∧ ∀ z ∈ relfinrank_bounds_of_orbit_card (ws U y), z ∈ 𝒳 ∧ Siegel2.NonzeroScalarProportional (θ y) (θ z)) (hSelfSub : ∀ S, S ⊆ relfinrank_bounds_of_orbit_card S)
     (left_independent_input_proof : ∀ U p, {y | TorsionMatrixCompatibility U y ∧ p ∈ relfinrank_bounds_of_orbit_card {y}}.Countable) (hOmegaOpen : IsOpen Ω) (mem : ∀ v ∈ Ω, pt v ∈ 𝒳)
     (hComp10 : ∀ i, AnalyticOnNhd ℂ (fun v => θ (pt v) i) Ω)
     (hgZero2 : ∀ y₁ ∈ 𝒳, ∃ (c₀ : κ) (k : ℕ) (h : MvPolynomial κ ℂ), h.IsHomogeneous k ∧ eval (θ y₁) h ≠ 0 ∧

@@ -98,7 +98,7 @@ theorem three_step_bound_combination {A m c w W : ℕ} {x β₁ β₂ H : ℝ≥
   rw [mul_add, mul_add, Nat.cast_mul, mul_comm (c : ℝ≥0∞) A, mul_assoc]
   exact add_le_add (add_le_add le_rfl (mul_le_mul' (Nat.cast_le.2 h1) (mul_le_mul' (Nat.cast_le.2 h2) le_rfl))) le_rfl
 omit [CharZero Ω] in
-theorem map_tensor_mulVec_and_mem_adjoin {L Q : Type} [Field L] [Field Q] [Algebra Ω L] [Algebra Ω Q] (e : L →ₐ[Ω] Q) {M m r : ℕ} (P : Fin r → hFLe3 M Ω)
+theorem map_tensor_mulVec_and_mem_adjoin {L Q : Type} [Field L] [Field Q] [Algebra Ω L] [Algebra Ω Q] (e : L →ₐ[Ω] Q) {M m r : ℕ} (P : Fin r → FinSuccPolynomial M Ω)
     (C : Matrix (Fin m → Fin r) (Fin m → Fin r) Ω) (z : Fin m → Fin (M + 1) → L) (T : Subfield Q)
     (h1 : ∀ a, algebraMap Ω Q a ∈ T) (h2 : ∀ i j, e (z i j) ∈ T) :
     (C.map (algebraMap Ω Q) *ᵥ toTensor2 P fun i => e ∘ z i) = e ∘ (C.map (algebraMap Ω L) *ᵥ toTensor2 P z) ∧
@@ -160,17 +160,17 @@ theorem exists_uniform_matrix_tensor_bound (degree5 : FiniteHeightLogJacobianCon
 
 section
 variable {k Q ι : Type} [Field k] [Field Q] [Algebra k Q] {M : ℕ}
-theorem exists_descent_model [IsAlgClosed Q] (E : IntermediateField k Q) {I : Ideal (hFLe3 M Q)} {F : Fin (M + 1) → hFLe3 M Q} (coefficientDescent_holds : sectionDefect E I F)
+theorem exists_descent_model [IsAlgClosed Q] (E : IntermediateField k Q) {I : Ideal (FinSuccPolynomial M Q)} {F : Fin (M + 1) → FinSuccPolynomial M Q} (coefficientDescent_holds : sectionDefect E I F)
     (pr : I.IsPrime) (hom : Hom I) {δ t : ℕ} (mapFilt : ∀ j, (F j).IsHomogeneous δ) (maps : ∀ P ∈ I, bind₁ F P ∈ I)
-    (G : Fin (M + 1) → Fin (M + 1) → hFLe3 M Q) (hG : ∀ i, X i ^ (t + δ) - ∑ j, G i j * F j ∈ I ∧
-      ∀ j, (G i j).IsHomogeneous t ∧ ∀ α, (G i j).coeff α ∈ E) {J : Ideal (hFLe3 M E)}
-    (hIndexJ : J = I.comap (MvPolynomial.map (algebraMap E Q))) : ∃ (F' : Fin (M + 1) → hFLe3 M E) (G' : Fin (M + 1) → Fin (M + 1) → hFLe3 M E),
+    (G : Fin (M + 1) → Fin (M + 1) → FinSuccPolynomial M Q) (hG : ∀ i, X i ^ (t + δ) - ∑ j, G i j * F j ∈ I ∧
+      ∀ j, (G i j).IsHomogeneous t ∧ ∀ α, (G i j).coeff α ∈ E) {J : Ideal (FinSuccPolynomial M E)}
+    (hIndexJ : J = I.comap (MvPolynomial.map (algebraMap E Q))) : ∃ (F' : Fin (M + 1) → FinSuccPolynomial M E) (G' : Fin (M + 1) → Fin (M + 1) → FinSuccPolynomial M E),
       Hom J ∧ (∀ (L : Type) [Field L] [Algebra E L], (J.map (MvPolynomial.map (algebraMap E L))).IsPrime) ∧
-      Algebra.trdeg E (hFLe3 M E ⧸ J) = Algebra.trdeg Q (hFLe3 M Q ⧸ I) ∧ (∀ j, (F' j).IsHomogeneous δ) ∧ (∀ P ∈ J, bind₁ F' P ∈ J) ∧
+      Algebra.trdeg E (FinSuccPolynomial M E ⧸ J) = Algebra.trdeg Q (FinSuccPolynomial M Q ⧸ I) ∧ (∀ j, (F' j).IsHomogeneous δ) ∧ (∀ P ∈ J, bind₁ F' P ∈ J) ∧
       map_mem2 (L := Q) F' = map_mem2 F ∧ (∀ i j, (G' i j).IsHomogeneous t) ∧ ∀ i, X i ^ (t + δ) - ∑ j, G' i j * F' j ∈ J := by
   choose F' hF using fun j => nonempty_lift_int (K := E) (F j) fun α => ⟨⟨_, coefficientDescent_holds.1 j α⟩, rfl⟩
   choose G' hG' using fun i j => nonempty_lift_int (K := E) (G i j) fun α => ⟨⟨_, ((hG i).2 j).2 α⟩, rfl⟩
-  have hh : ∀ {P : hFLe3 M E} {P' m}, MvPolynomial.map (algebraMap E Q) P = P' → P'.IsHomogeneous m → P.IsHomogeneous m :=
+  have hh : ∀ {P : FinSuccPolynomial M E} {P' m}, MvPolynomial.map (algebraMap E Q) P = P' → P'.IsHomogeneous m → P.IsHomogeneous m :=
     fun e h => IsHomogeneous.of_map (algebraMap E Q).injective (by rw [e]; exact h)
   have d2 : J.map (MvPolynomial.map (algebraMap E Q)) = I := by rw [hIndexJ]; exact coefficientDescent_holds.2
   have hMemJ : ∀ P, P ∈ J ↔ MvPolynomial.map (algebraMap E Q) P ∈ I := fun P => by rw [hIndexJ, Ideal.mem_comap]

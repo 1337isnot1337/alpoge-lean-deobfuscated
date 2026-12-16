@@ -15,7 +15,7 @@ namespace UniformPoints2.GrowthAndSpan.P
 open UniformBounds2 BoundContext DerivationHeights.Frame2.J Set MvPolynomial UniformPoints2.JacobianValuationBounds.W
 variable {k K σ : Type} [Field k] [CharZero k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] {O : ValuationSubring K}
 
-theorem jacobian_le_or_power_ratio_basis (left_supplement_of_base : AnalyticFrameCoordinates) (dvr_of_transcendence_center : adaptedBasisProperties) (shiftDerivation : DerivationIntegralityExtends) {z : σ → K} {D : σ → Derivation k K K} (f : hFLe3 z D) {v h : σ → K} {i : σ} {a : σ → ℕ}
+theorem jacobian_le_or_power_ratio_basis (left_supplement_of_base : AnalyticFrameCoordinates) (dvr_of_transcendence_center : adaptedBasisProperties) (shiftDerivation : DerivationIntegralityExtends) {z : σ → K} {D : σ → Derivation k K K} (f : TranscendenceBasisWithDualDerivations z D) {v h : σ → K} {i : σ} {a : σ → ℕ}
     (d : IsValuationAdaptedBasis k O v i) (u : Uniform2 O (v i)) (hh : ∀ j, h j ∈ O) (hValEq62 : ∀ j, O.valuation (h j) = O.valuation (v i) ^ a j) :
     O.valuation (map_log_jacobian_det D h) ≤ O.valuation (map_log_jacobian_det D v * ∏ j, h j) ∨
       ∃ (i₀ : σ) (y : σ → K), IsValuationAdaptedBasis k O y i₀ ∧ y i₀ = h i₀ ∧ ∀ j ≠ i₀, y j = h j ^ a i₀ / h i₀ ^ a j := by
@@ -101,8 +101,8 @@ theorem mul_pow_le_iff_div_le_pow {Γ : Type} [LinearOrderedCommGroupWithZero Γ
   rw [div_le_iff₀ e0, ← mul_le_mul_iff_left₀ (pow_pos (div_pos H0 hJPos10) (r + t)), ← mul_le_mul_iff_left₀ (b := g * _) (c := p ^ r * e) (pow_pos p0 t), mul_assoc e, ← mul_pow, this,
     mul_right_comm g, mul_right_comm (p ^ r), ← pow_add, mul_comm e]
 
-theorem local_bound_iff_integral_and_order (left_supplement_of_base : AnalyticFrameCoordinates) (dichotomy3 : jacobianBoundOrAdaptedBasis) (dvr_of_transcendence_center : adaptedBasisProperties) (shiftDerivation : DerivationIntegralityExtends) (coordBounds : localJacobianBoundProperties) {z h : σ → K} {D D' : σ → Derivation k K K} (f : hFLe3 z D) (order2 : K → ℕ)
-    (hValExp2 : ∀ π a n, Uniform2 O π → O.valuation a = O.valuation π ^ n → order2 a = n) {m r : ℕ} (l : r ≤ m) (g : K) {e : K} (o : RelativeDerivation k O) (f' : hFLe3 h D') (hh : ∀ i, h i ∈ O) (e0 : e ≠ 0) :
+theorem local_bound_iff_integral_and_order (left_supplement_of_base : AnalyticFrameCoordinates) (dichotomy3 : jacobianBoundOrAdaptedBasis) (dvr_of_transcendence_center : adaptedBasisProperties) (shiftDerivation : DerivationIntegralityExtends) (coordBounds : localJacobianBoundProperties) {z h : σ → K} {D D' : σ → Derivation k K K} (f : TranscendenceBasisWithDualDerivations z D) (order2 : K → ℕ)
+    (hValExp2 : ∀ π a n, Uniform2 O π → O.valuation a = O.valuation π ^ n → order2 a = n) {m r : ℕ} (l : r ≤ m) (g : K) {e : K} (o : RelativeDerivation k O) (f' : TranscendenceBasisWithDualDerivations h D') (hh : ∀ i, h i ∈ O) (e0 : e ≠ 0) :
     ((¬ ∃ (i : σ) (y : σ → K), IsValuationAdaptedBasis k O y i ∧ y i = h i ∧ ∀ j ≠ i, y j = h j ^ order2 (h i) / h i ^ order2 (h j)) → g * ((∏ i, h i) / map_log_jacobian_det D h) ^ m / e ∈ O →
       ∀ π, Uniform2 O π → HasLogJacobianValuationBound D O m (g * π ^ (m - r)) (O.valuation e)) ∧
     ((∃ (i : σ) (y : σ → K), IsValuationAdaptedBasis k O y i ∧ y i = h i ∧ ∀ j ≠ i, y j = h j ^ order2 (h i) / h i ^ order2 (h j)) → (∀ i c, O.valuation (h i * D' i c) ≤ O.valuation c) ∧

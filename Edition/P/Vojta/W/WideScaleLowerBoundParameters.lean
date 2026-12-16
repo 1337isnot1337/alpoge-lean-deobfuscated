@@ -17,7 +17,7 @@ open scoped Classical
 
 namespace WideScaleLowerBound
 
-structure Orthogonal2 where
+structure LowerBoundParams where
   S : AuxiliaryParameters2
   (n J a n' : ℕ)
   (A₀ ε : ℝ)
@@ -26,46 +26,46 @@ structure Orthogonal2 where
   le : S.s ≤ S.L ∧ S.r ≤ S.L ∧ n' ≤ S.L ∧ S.L' ≤ S.L * S.m * S.L + S.L
   le' : S.M ≤ S.L * S.L * (S.L + 1) * S.L ∧ S.M' ≤ S.L * S.L * (S.L' + 1) * S.L ∧ S.M₁ ≤ S.L * S.L * (S.L₁ + 1) * S.L
 
-def Orthogonal2.boundParameters (π : Orthogonal2) : ℕ × ℝ × RealWithInverse :=
+def LowerBoundParams.boundParameters (π : LowerBoundParams) : ℕ × ℝ × RealWithInverse :=
   (π.S.g + π.n + π.S.n₀ + π.S.n₁ + π.S.A + π.S.L + π.S.L₁ + π.J + π.S.m + π.a, π.A₀, ofReal2 π.ε)
 
-instance : HasSize Orthogonal2 := ⟨fun π => sz π.boundParameters⟩
+instance : HasSize LowerBoundParams := ⟨fun π => sz π.boundParameters⟩
 
-def Orthogonal2.scaledEpsilon (π : Orthogonal2) : ℝ := π.ε / (Nat.card (IsEventuallyRegular π.S π.n) * (π.A₀ + 1) + 1)
+def LowerBoundParams.scaledEpsilon (π : LowerBoundParams) : ℝ := π.ε / (Nat.card (IsEventuallyRegular π.S π.n) * (π.A₀ + 1) + 1)
 
-theorem params_computably_bounded : ShiftChainCondition Orthogonal2.S ∧ ShiftChainCondition Orthogonal2.n ∧ ShiftChainCondition Orthogonal2.J ∧ ShiftChainCondition Orthogonal2.a ∧ ShiftChainCondition Orthogonal2.n' ∧ ShiftChainCondition fun π : Orthogonal2 => π.scaledEpsilon⁻¹ := by
-  have k : ShiftChainCondition Orthogonal2.boundParameters := ShiftChainCondition.id' (α := Orthogonal2)
-  have t {f : Orthogonal2 → ℕ} (h : ∀ π : Orthogonal2, f π ≤ π.S.g + π.n + π.S.n₀ + π.S.n₁ + π.S.A + π.S.L + π.S.L₁ + π.J + π.S.m +
+theorem params_computably_bounded : ShiftChainCondition LowerBoundParams.S ∧ ShiftChainCondition LowerBoundParams.n ∧ ShiftChainCondition LowerBoundParams.J ∧ ShiftChainCondition LowerBoundParams.a ∧ ShiftChainCondition LowerBoundParams.n' ∧ ShiftChainCondition fun π : LowerBoundParams => π.scaledEpsilon⁻¹ := by
+  have k : ShiftChainCondition LowerBoundParams.boundParameters := ShiftChainCondition.id' (α := LowerBoundParams)
+  have t {f : LowerBoundParams → ℕ} (h : ∀ π : LowerBoundParams, f π ≤ π.S.g + π.n + π.S.n₀ + π.S.n₁ + π.S.A + π.S.L + π.S.L₁ + π.J + π.S.m +
     π.a) : ShiftChainCondition f := k.fst2.of_le2 h
-  have L : ShiftChainCondition fun π : Orthogonal2 => π.S.L := t fun _ => by omega
-  have L₁ : ShiftChainCondition fun π : Orthogonal2 => π.S.L₁ := t fun _ => by omega
-  have m : ShiftChainCondition fun π : Orthogonal2 => π.S.m := t fun _ => by omega
-  have L' : ShiftChainCondition fun π : Orthogonal2 => π.S.L' := ShiftChainCondition.of_le2 (by fun_prop) fun π => π.le.2.2.2
-  have M : ShiftChainCondition fun π : Orthogonal2 => π.S.M := ShiftChainCondition.of_le2 (by fun_prop) fun π => π.le'.1
-  have M' : ShiftChainCondition fun π : Orthogonal2 => π.S.M' := ShiftChainCondition.of_le2 (by fun_prop) fun π => π.le'.2.1
-  have M₁ : ShiftChainCondition fun π : Orthogonal2 => π.S.M₁ := ShiftChainCondition.of_le2 (by fun_prop) fun π => π.le'.2.2
-  have n : ShiftChainCondition Orthogonal2.n := t fun _ => by omega
-  have S : ShiftChainCondition Orthogonal2.S := ((((((k.fst2.add L).add L).add L').add M).add M').add M₁).of_sz_le fun π => by
+  have L : ShiftChainCondition fun π : LowerBoundParams => π.S.L := t fun _ => by omega
+  have L₁ : ShiftChainCondition fun π : LowerBoundParams => π.S.L₁ := t fun _ => by omega
+  have m : ShiftChainCondition fun π : LowerBoundParams => π.S.m := t fun _ => by omega
+  have L' : ShiftChainCondition fun π : LowerBoundParams => π.S.L' := ShiftChainCondition.of_le2 (by fun_prop) fun π => π.le.2.2.2
+  have M : ShiftChainCondition fun π : LowerBoundParams => π.S.M := ShiftChainCondition.of_le2 (by fun_prop) fun π => π.le'.1
+  have M' : ShiftChainCondition fun π : LowerBoundParams => π.S.M' := ShiftChainCondition.of_le2 (by fun_prop) fun π => π.le'.2.1
+  have M₁ : ShiftChainCondition fun π : LowerBoundParams => π.S.M₁ := ShiftChainCondition.of_le2 (by fun_prop) fun π => π.le'.2.2
+  have n : ShiftChainCondition LowerBoundParams.n := t fun _ => by omega
+  have S : ShiftChainCondition LowerBoundParams.S := ((((((k.fst2.add L).add L).add L').add M).add M').add M₁).of_sz_le fun π => by
     have := π.le
-    rw [size_eq_sum, sz_nat, Orthogonal2.boundParameters]
+    rw [size_eq_sum, sz_nat, LowerBoundParams.boundParameters]
     omega
   refine ⟨S, n, t fun _ => by omega, t fun _ => by omega, L.of_le2 fun π => π.le.2.2.1, ?_⟩
-  simp only [Orthogonal2.scaledEpsilon, inv_div]
+  simp only [LowerBoundParams.scaledEpsilon, inv_div]
   exact (((fewOptimal_gridBoundary S n).2.nat_cast_real.real_mul (k.snd.fst2.real_add (.const 1))).real_add (.const 1)).bounded_div_val k.snd.snd
 
 theorem is_member_top {k : Type} [Field k] {S : AuxiliaryParameters2} (z : AuxiliaryCoordinates2 k S) : z.HasEntriesIn (⊤ : Subfield k) := by
   simp [AuxiliaryCoordinates2.HasEntriesIn, LaurentFiltrations.HasEntriesIn]
 
 theorem global_height_lower_bound (ol : AuxiliaryHypotheses) (gadgetVars : EffectiveFormInputs) (wl : CurveDefinabilityRules) (directionalRigidity : DirectionalRigidity) (gt : layoutLogRatioRule) (integerSteps2 : FiniteFieldOfDefinitionForAuxiliaryData) (hThreshold11 : IsAdmissible9.WeightsHaveSmallQuotient)
-    (first_moment_nonneg_of_local_bounds : IsAdmissible9.AuxiliaryFirstMomentNonneg) : ∃ B : ℕ → ℕ, ShiftChainCondition B ∧ ∀ π : Orthogonal2, 0 < π.scaledEpsilon → IsAdmissible9.LocalSpreadGain π.S.g π.S.n₀ π.S.n₁ π.S.A →
+    (first_moment_nonneg_of_local_bounds : IsAdmissible9.AuxiliaryFirstMomentNonneg) : ∃ B : ℕ → ℕ, ShiftChainCondition B ∧ ∀ π : LowerBoundParams, 0 < π.scaledEpsilon → IsAdmissible9.LocalSpreadGain π.S.g π.S.n₀ π.S.n₁ π.S.A →
       ∀ (σ : Qbar →+* ℂ) (c : IsEventuallyRegular π.S π.n → Qbar) (z : AuxiliaryCoordinates2 Qbar π.S), HasCompatiblePlaneModel π.p (σ ∘ Sum.elim c (coordinates4 z)) →
         TangentFrame.ForallNumberField fun E _ _ _ => ∀ T : Ext E, (∀ i, IsInBaseField E (c i)) → z.HasEntriesIn (algebraMap E Qbar).fieldRange →
           HasFinitePlaceSupport T (fun v => z.volumeDeficit2 π.J v) ∧
             -(finrank ℚ E * (π.scaledEpsilon * ht c + B (sz π.boundParameters))) ≤ T.total_layout_size_le fun v => z.volumeDeficit2 π.J v := by
   obtain ⟨S, n, J, a, n', hInputSpec⟩ := params_computably_bounded
-  obtain ⟨C, hTransfer, hC⟩ := gadgetVars.transfer Orthogonal2 (fun π => IsEventuallyRegular π.S π.n ⊕ Sigma2 π.S) (fun π => IsEventuallyRegular π.S π.n) (fun _ => .inl)
-    (fun π => HasCompatiblePlaneModel π.p) (fewOptimal_gridBoundary S n) (definable_polynomial_data_relation gadgetVars wl S n n' a Orthogonal2.p Orthogonal2.hp) (fun π => uniform_box_bound_of_compatible_plane_model gadgetVars wl integerSteps2 directionalRigidity π.p) _ Orthogonal2.scaledEpsilon
-    (gt Orthogonal2 _ Orthogonal2.S (fun π => (canonicalParameters2 π.S).map .inr) Orthogonal2.J S J) hInputSpec
+  obtain ⟨C, hTransfer, hC⟩ := gadgetVars.transfer LowerBoundParams (fun π => IsEventuallyRegular π.S π.n ⊕ Sigma2 π.S) (fun π => IsEventuallyRegular π.S π.n) (fun _ => .inl)
+    (fun π => HasCompatiblePlaneModel π.p) (fewOptimal_gridBoundary S n) (definable_polynomial_data_relation gadgetVars wl S n n' a LowerBoundParams.p LowerBoundParams.hp) (fun π => uniform_box_bound_of_compatible_plane_model gadgetVars wl integerSteps2 directionalRigidity π.p) _ LowerBoundParams.scaledEpsilon
+    (gt LowerBoundParams _ LowerBoundParams.S (fun π => (canonicalParameters2 π.S).map .inr) LowerBoundParams.J S J) hInputSpec
   obtain ⟨B, hBPos11, -, hB⟩ := hTransfer.bound
   refine ⟨B, hBPos11, fun π h0 hn σ c z hR E _ _ _ T hc hz => ?_⟩
   obtain ⟨h1, h2⟩ := hC π h0 (fun L τ hL x ⟨ht, C, _, _, X, e, _, f, Q, o, hx⟩ => by
@@ -111,7 +111,7 @@ theorem wide_scale_bound_of_inputs : wideScaleStatement := by
       fun ν => ⟨(c.hc ν).1, fun w hw => ((c.hc ν).2 w hw).1⟩
     obtain ⟨h1, h2⟩ := c.upper A M M' M₁ σ σ' σ₁ f f₁ Q Q' Q₁ _ rfl hD
     have le (L : ℕ) : s * s * (L + 1) * indexWeight c.X ≤ N * N * (L + 1) * N := by gcongr <;> omega
-    let π : Orthogonal2 := ⟨⟨g, n₀, n₁, A, m, s, r, M, M', M₁, N, N * m * N + N, L₁, σ, σ', σ₁⟩, n, J, a, n', A₀, ε, p, ha,
+    let π : LowerBoundParams := ⟨⟨g, n₀, n₁, A, m, s, r, M, M', M₁, N, N * m * N + N, L₁, σ, σ', σ₁⟩, n, J, a, n', A₀, ε, p, ha,
       ⟨by dsimp only; omega, by dsimp only; omega, by dsimp only; omega, le_rfl⟩,
       hM.trans (le _), hM'.trans (le _), hM₁.trans (le _)⟩
     obtain ⟨h3, h4⟩ := AuxiliaryFrameData.swap _ (fun ν w i => ∑ j, weightMatrix (S := π.S) c.a ν w i j • c.e w j) (fun ν w hw => by
@@ -125,7 +125,7 @@ theorem wide_scale_bound_of_inputs : wideScaleStatement := by
     obtain ⟨h5, hSix, h7⟩ := c.height_coeffs_le_bound hp (height_tuple_le_card_mul hp hStage) hA
     set κ : ℝ := Fintype.card (IsAdmissible9.AuxiliaryCoordinateIndex g n n₀ n₁ s r) * (A₀ + 1) with hκ
     have hKappaNonneg : 0 ≤ κ := by positivity
-    have he : π.scaledEpsilon = ε / (κ + 1) := by rw [Orthogonal2.scaledEpsilon, Nat.card_eq_fintype_card]
+    have he : π.scaledEpsilon = ε / (κ + 1) := by rw [LowerBoundParams.scaledEpsilon, Nat.card_eq_fintype_card]
     obtain ⟨hBFirst, hBSecond⟩ := hB π (he ▸ by positivity) hn τ c.a _ hR c.E c.T hE h1
     rw [← mul_assoc, ← hκ] at h7
     have hDigitBound : π.scaledEpsilon * ht c.a ≤ ε * (c.C.H + 1 + c.h) := by

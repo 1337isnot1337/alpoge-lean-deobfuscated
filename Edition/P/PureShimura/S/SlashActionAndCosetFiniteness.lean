@@ -98,16 +98,16 @@ theorem factor_ne_zero_and_cocycle (cn : EntrywiseAnalyticAt.ProjectiveThetaImag
 def exists_lattice_matrix_factorization (k : ℕ) (α : SquareMatrix D.n ℚ) (f : Vec2 D.n ℝ → ℂ) (x : Vec2 D.n ℝ) : ℂ := f (translateWitt α x) / D.idx5 (criterion_of_coordinate_denominators α) x ^ k
 theorem slash_cocycle (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (h : IsBoundedIsogeny D D d α) (m : x ∈ D.X) : exists_lattice_matrix_factorization k β f (translateWitt α x) = D.idx5 (criterion_of_coordinate_denominators α) x ^ k * exists_lattice_matrix_factorization k (β * α) f x := by
   rw [exists_lattice_matrix_factorization, exists_lattice_matrix_factorization, (factor_ne_zero_and_cocycle cn h m).2, rational_action_mul, mul_pow, ← div_div, mul_div_cancel₀ _ (pow_ne_zero _ (factor_ne_zero_and_cocycle cn h m).1)]
-theorem slash_invariant_congruence (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (a : D.hFLe3 M k f) {γ : IntGL D.n} (g : γ ∈ D.level2 M) (h : IsBoundedIsogeny D D d α) (m : x ∈ D.X) :
+theorem slash_invariant_congruence (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (a : D.IsAutomorphicForm M k f) {γ : IntGL D.n} (g : γ ∈ D.level2 M) (h : IsBoundedIsogeny D D d α) (m : x ∈ D.X) :
     exists_lattice_matrix_factorization k (castMap2 γ * α) f x = exists_lattice_matrix_factorization k α f x := by
   rw [exists_lattice_matrix_factorization, exists_lattice_matrix_factorization, (factor_ne_zero_and_cocycle cn h m).2, rational_action_mul, mulVec_castInt_eq, a.2 γ g (translateWitt α x) (h.2.1.2 x m), mul_pow, ← complexCast_castInt,
     mul_div_mul_left _ _ (pow_ne_zero _ (factor_ne_zero_and_cocycle cn (height_of_mem_congruence g) (x := translateWitt α x) (h.2.1.2 x m)).1)]
-theorem homogeneousCoefficients_mul2 (a : D.hFLe3 M k f) (b : D.hFLe3 M κ g) : D.hFLe3 M (k + κ) fun x => f x * g x :=
+theorem homogeneousCoefficients_mul2 (a : D.IsAutomorphicForm M k f) (b : D.IsAutomorphicForm M κ g) : D.IsAutomorphicForm M (k + κ) fun x => f x * g x :=
   ⟨(relMatrix D).mul_mem a.1 b.1, fun γ c y m => by simp only [a.2 γ c y m, b.2 γ c y m]; ring⟩
-theorem homogeneousCoefficients_pow2 (a : D.hFLe3 M k f) (n : ℕ) : D.hFLe3 M (k * n) fun x => f x ^ n :=
+theorem homogeneousCoefficients_pow2 (a : D.IsAutomorphicForm M k f) (n : ℕ) : D.IsAutomorphicForm M (k * n) fun x => f x ^ n :=
   ⟨(relMatrix D).pow_mem a.1 n, fun γ c y m => by simp only [a.2 γ c y m]; ring⟩
-theorem homogeneous_of_dvd_level {M' : ℕ} (a : D.hFLe3 M k f) (h : M ∣ M') : D.hFLe3 M' k f := ⟨a.1, fun γ c => a.2 γ (roundedWeight_le_scaled h c)⟩
-theorem homogeneousCoefficients_component {ι : Type} {θ : Vec2 D.n ℝ → ι → ℂ} (w : HasLocalProductExpansion.LaurentPoly D M θ k) (i : ι) : D.hFLe3 M k fun y => θ y i :=
+theorem homogeneous_of_dvd_level {M' : ℕ} (a : D.IsAutomorphicForm M k f) (h : M ∣ M') : D.IsAutomorphicForm M' k f := ⟨a.1, fun γ c => a.2 γ (roundedWeight_le_scaled h c)⟩
+theorem homogeneousCoefficients_component {ι : Type} {θ : Vec2 D.n ℝ → ι → ℂ} (w : HasLocalProductExpansion.LaurentPoly D M θ k) (i : ι) : D.IsAutomorphicForm M k fun y => θ y i :=
   mul_one k ▸ (w.2 1 _).2 ⟨X i, isHomogeneous_X _ i, fun _ _ => (eval_X i).symm⟩
 variable (v : RulePiece p)
 theorem theta_val_le_max (x : Vec2 D.n ℝ) (i) : v.ν (C.θ 3 x i) ≤ digitIndex C v x :=
@@ -116,8 +116,8 @@ theorem pos_valuation (m : x ∈ D.X) : 0 < digitIndex C v x ∧ ∃ i, digitInd
   obtain ⟨i, e⟩ := Function.ne_iff.1 ((C.base 3 three_pos dvd_rfl).1.model.ne x m)
   have : Nonempty _ := ⟨i⟩
   exact ⟨(v.ν.pos e).trans_le (theta_val_le_max v x i), (exists_eq_ciSup_of_finite).imp fun _ => Eq.symm⟩
-theorem coordDual_iff_homogeneous_and_bound (w : ∀ i, D.hFLe3 3 k fun y => C.θ 3 y i) (h3 : 3 ∣ M) :
-    CoordDual C v M κ f ↔ D.hFLe3 M (k * κ) f ∧ ∀ y ∈ D.X, v.ν (f y) ≤ digitIndex C v y ^ κ := by
+theorem coordDual_iff_homogeneous_and_bound (w : ∀ i, D.IsAutomorphicForm 3 k fun y => C.θ 3 y i) (h3 : 3 ∣ M) :
+    CoordDual C v M κ f ↔ D.IsAutomorphicForm M (k * κ) f ∧ ∀ y ∈ D.X, v.ν (f y) ≤ digitIndex C v y ^ κ := by
   have e := fun γ (g : γ ∈ D.level2 M) y m => (funext fun i => (w i).2 γ (roundedWeight_le_scaled h3 g) y m :
     C.θ 3 (act2 γ y) = D.idx5 (γ.1.map Int.cast) y ^ k • C.θ 3 y)
   exact ⟨fun h => ⟨⟨h.1, fun γ g y m => by rw [pow_mul]; exact h.2.2 γ g y m _ (e γ g y m)⟩, h.2.1⟩, fun h => ⟨h.1.1, h.2,
@@ -131,7 +131,7 @@ theorem val_eval_homogeneous_le {ι : Type} [Fintype ι] {P : MvPolynomial ι �
     Finsupp.degree_eq_sum, ← Finset.prod_pow_eq_pow_sum]
   exact mul_le_mul_of_nonneg_left (Finset.prod_le_prod₀ (fun _ _ => v.ν.nonneg _) fun i _ =>
     (map_pow _ _ _).trans_le (pow_le_pow_left₀ (v.ν.nonneg _) (b i) _)) (v.ν.nonneg _)
-theorem finite_slash_orbit (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (sl : LinearGroup.SL) (m : 0 < M) (a : D.hFLe3 M k f) : ∃ S : Finset (D.X → ℂ),
+theorem finite_slash_orbit (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (sl : LinearGroup.SL) (m : 0 < M) (a : D.IsAutomorphicForm M k f) : ∃ S : Finset (D.X → ℂ),
     (∀ F, F ∈ S ↔ ∃ γ ∈ D.level2 3, F = D.X.restrict (exists_lattice_matrix_factorization k (castMap2 γ) f)) ∧ D.X.restrict f ∈ S ∧
     ∀ F ∈ S, ∃ F' ∈ D.polynomialGrowthFunctions, F = D.X.restrict F' ∧ ∀ γ ∈ D.level2 3, D.X.restrict (EntrywiseAnalyticAt.certificateBoxes D γ k F') ∈ S := by
   obtain ⟨T, t⟩ := (finite_coset_representatives D 1 M m).1
@@ -151,7 +151,7 @@ theorem finite_slash_orbit (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvaria
   show exists_lattice_matrix_factorization k (castMap2 γ) f (act2 δ x) / D.idx5 (δ.1.map Int.cast) x ^ k = _
   rw [← mulVec_castInt_eq, slash_cocycle cn (height_of_mem_congruence c) x.2, ← complexCast_castInt, mul_div_cancel_left₀ _ (pow_ne_zero _ (factor_ne_zero_and_cocycle cn (height_of_mem_congruence c) x.2).1), castGL_mul]
   rfl
-theorem boundedStepPoints (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (sl : LinearGroup.SL) (hyPolar : heightSubmodule.AuxiliaryPolynomialExistence4) (w : HasLocalProductExpansion.LaurentPoly D 3 (C.θ 3) k) (m : 0 < M) (a : D.hFLe3 M (k * κ) f) :
+theorem boundedStepPoints (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (sl : LinearGroup.SL) (hyPolar : heightSubmodule.AuxiliaryPolynomialExistence4) (w : HasLocalProductExpansion.LaurentPoly D 3 (C.θ 3) k) (m : 0 < M) (a : D.IsAutomorphicForm M (k * κ) f) :
     ∀ᶠ j : ℕ in atTop, ∀ y ∈ D.X, v.ν (f y) ≤ p ^ j * digitIndex C v y ^ κ := by
   obtain ⟨S, -, s1, s2⟩ := finite_slash_orbit cn sl m a
   obtain ⟨P, p1, -, p2, hPProp⟩ := hyPolar D 3 k κ _ _ S w s2

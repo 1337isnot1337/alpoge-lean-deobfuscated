@@ -61,7 +61,7 @@ theorem isModelled_analytic_shift {N k : ℕ} {T : ℕ → ℝ} (hT : ∀ m, 1 �
     tendsto_sub_nhds_zero_iff.mpr hz⟩, fun w => F fun j => p j + w.1 j + w.2.2 (q j),
     fun C => Eventually.of_forall fun m x _ => (pi_norm_le_iff_of_nonneg
       (Real.rpow_nonneg (zero_le_one.trans (hT m)) _)).mpr fun j => j.elim0, ?_, fun _ => 1,
-    fun _ => one_ne_zero, Eventually.of_forall fun m x _ => Eventually.of_forall fun y => by simp [Orthogonal2.arg]⟩
+    fun _ => one_ne_zero, Eventually.of_forall fun m x _ => Eventually.of_forall fun y => by simp [PointFamilyParameters.arg]⟩
   refine hF.comp_of_eq (AnalyticAt.pi fun j => (analyticAt_const.add ?_).add ?_) (funext fun j => by simp)
   · exact ((ContinuousLinearMap.proj j).comp (ContinuousLinearMap.fst ℂ (Fin k → ℂ)
       ((Fin 0 → ℂ) × (Fin N → ℂ)))).analyticAt _

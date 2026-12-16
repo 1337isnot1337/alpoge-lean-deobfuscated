@@ -82,7 +82,7 @@ theorem _root_.PureShimuraBounds2.ThetaEval.BasisChartInverses.separating_forms_
     PureShimuraBounds2.ThetaEval.SeparatingFormsExist := by
   intro D M k r s 𝒯 p d _ wt Γ le b w hb hn hr hk hw y hy
   have fs := heightSubmodule.P.automorphic_of_tuple_coord wt
-  have h : ∀ j f, D.hFLe3 M (k * j) f → W.Int D.X Set.univ j f s := fun j f q => by
+  have h : ∀ j f, D.IsAutomorphicForm M (k * j) f → W.Int D.X Set.univ j f s := fun j f q => by
     obtain ⟨P, p1, p2⟩ := (wt.2 j f).1 q
     refine ⟨Polynomial.X - Polynomial.C P, Polynomial.monic_X_sub_C P, fun m => ⟨?_, fun _ => trivial⟩, fun x hx => by
       rw [Polynomial.eval₂_sub, Polynomial.eval₂_X, Polynomial.eval₂_C, p2 x hx, sub_self]⟩
@@ -96,7 +96,7 @@ theorem _root_.PureShimuraBounds2.ThetaEval.BasisChartInverses.separating_forms_
   obtain ⟨μ, hμ⟩ := coord_pow_mem_cross_ideal c hc ce normExponent hDistLe6 wz he p d wt.1 (fun i => (fs i).1.1) h hy n0
   obtain ⟨hOneLeIndex, hThreeLeTwoPowIndex, hOneLeCo, hKMulCoBound⟩ := shifted_domain_open_convex_bounded c hy
   obtain ⟨G, g1, g2, hGEstimate⟩ := dg _ _ ((4 * D.n + 1) * k) _ μ _ hOneLeIndex hThreeLeTwoPowIndex hOneLeCo hKMulCoBound (Nat.mul_pos (Nat.succ_pos _) wt.1) (fun i => by
-    have f : D.hFLe3 M k fun x => s y i₀ * s x i - s y i * s x i₀ := ⟨(relMatrix D).sub_mem ((relMatrix D).smul_mem (fs i).1 _)
+    have f : D.IsAutomorphicForm M k fun x => s y i₀ * s x i - s y i * s x i₀ := ⟨(relMatrix D).sub_mem ((relMatrix D).smul_mem (fs i).1 _)
       ((relMatrix D).smul_mem (fs i₀).1 _), fun γ a x b => by simp only [(fs _).2 γ a x b]; ring⟩
     obtain ⟨C, q⟩ := tagCoordMap ch idealUnit cn guardedPhi intCast_mulVec_eq hyPolar p d f
     exact growth_relation_of_poly_bound c hc ce hy f.1.1 (C := |C|) fun x m => (q x m).trans (mul_le_mul (le_abs_self C)

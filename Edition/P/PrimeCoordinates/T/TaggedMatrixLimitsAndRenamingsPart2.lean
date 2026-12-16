@@ -86,7 +86,7 @@ private theorem survives_shear_mul_swap (i : ℕ) : survives (shearToBase p j i 
     (survives_shearToBase i).2.2 1 (by omega) (by omega), fun l a b c d => by
       rw [survives_mul, (survives_swapBaseWithPair i).2.2.2.2 l a b c d]
       exact (survives_shearToBase i).2.2 l c d⟩
-variable [W.IsDense] {O : GrowthActionCompatibility D η l G} (h : Orthogonal2 p η l) (hG : Good D η l j G) {u Φ : W.M.F}
+variable [W.IsDense] {O : GrowthActionCompatibility D η l G} (h : WindowParameterBounds p η l) (hG : Good D η l j G) {u Φ : W.M.F}
 omit h hG in
 theorem HasTaggedMatrixLimit.outputNode (hΦ : HasTaggedMatrixLimit O u Φ) : InFixedPolar Φ := by
   obtain ⟨Ξ, hXiSpec, R⟩ := exists_pairing_box_lower_bound W j 2

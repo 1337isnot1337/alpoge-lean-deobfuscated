@@ -39,7 +39,7 @@ def cellCoverExists : Prop := ∀ n, ∃ c₀ : ℕ, ∀ C : ℕ, forAllPeriodPo
   X + 2 ≤ T ∧ T ≤ (X + 2) ^ c ∧ ∃ y₁ h, CellAssignment D T C y y₁ h
 def cellCoverAssembly : Prop := NumericalBounds → logGapApproximation → cellCoverExists
 def cellRespectsInvolutions : Prop := forAllBoundedDimensions fun c D => ∀ T C y y₁ h t, c ≤ C → CellAssignment D T C y y₁ h → hasFamilySizeWithAdvice D (realSquareMatrix t) → hasBoundedDenominator T t → reindexRat t y = y → reindexRat t h = h
-def cellEigenspaceBounds : Prop := forAllBoundedDimensions fun c D => ∀ T C y y₁ h s τ κ, 0 < C → CellAssignment D T C y y₁ h → Lie.hFLe3 D.L y₁ h (s := s) τ κ →
+def cellEigenspaceBounds : Prop := forAllBoundedDimensions fun c D => ∀ T C y y₁ h s τ κ, 0 < C → CellAssignment D T C y y₁ h → Lie.OrthogonalTripotentDecomposition D.L y₁ h (s := s) τ κ →
   (∀ j, C * Real.log T ≤ τ j) ∧ (∀ μ : ℝ, ∃ S : Set (Vec2 D.n ℤ), (∀ v ∈ S, hPolar D y₁ (frameZeroSet v) ≤ T ^ c) ∧
     ⨆ ν ≥ μ, Module.End.eigenspace (ad D.L ℝ (∑ j, κ j)).mulVecLin ν = Submodule.span ℝ (frameZeroSet '' S)) ∧
   (∃ b : D.NilpotentConeData, EntrywiseAnalyticAt.CuspDirectionData b y₁ (∑ j, κ j) ∧ ∀ j, hPolar D y₁ (frameZeroSet (b.N j)) ≤ T ^ c) ∧ ∀ t, 0 < s → hasFamilySizeWithAdvice D (realSquareMatrix t) → t * t = 1 → hasBoundedDenominator T t →
@@ -61,16 +61,16 @@ def effectiveRealTailBounds : Prop := forAllBoundedDimensions fun c D => ∀ (a 
 def realTailBoundsAssembly : Prop := ModelDimensionFormula → NumericalBounds → RankStatement → effectiveRealTailBounds
 def quotientDecayAssembly : Prop := HasPairedFlagTransfer → cellCoverExists → cellRespectsInvolutions → cellEigenspaceBounds → periodicDecayBound → effectiveRealTailBounds → boundedQuotientFamily
 
-def AlgebraicSeriesCoeffHeightBound : Prop := forAllBoundedDimensions fun c D => ∀ T y y₁ h M, CellAssignment D T c y y₁ h → 3 ∣ M → T ^ c ≤ M → ∃ E, D.hFLe3 M c E ∧
+def AlgebraicSeriesCoeffHeightBound : Prop := forAllBoundedDimensions fun c D => ∀ T y y₁ h M, CellAssignment D T c y y₁ h → 3 ∣ M → T ^ c ≤ M → ∃ E, D.IsAutomorphicForm M c E ∧
   1 ≤ norm2 D c E y * √(rho2 D y y₁ ^ c) ∧ ∀ Z x, IsReduced2 D Z x → norm2 D c E x ≤ (T + Z) ^ c ^ 2
 def invariantSubspaceNormBound : Prop := ∀ (D : Datum2) y h s τ κ (m : ℕ) (W : Submodule ℝ ((Fin m → Fin D.n) → ℝ)) (χ : ℝ), y ∈ D.X →
-  Lie.hFLe3 D.L y h (s := s) τ κ → (∀ w ∈ W, EntrywiseAnalyticAt.G.tensorDerivation (Fin m) (ad D.L ℝ h) *ᵥ w = χ • w ∧ ∀ (ν : ℝ) x, 0 ≤ ν →
+  Lie.OrthogonalTripotentDecomposition D.L y h (s := s) τ κ → (∀ w ∈ W, EntrywiseAnalyticAt.G.tensorDerivation (Fin m) (ad D.L ℝ h) *ᵥ w = χ • w ∧ ∀ (ν : ℝ) x, 0 ≤ ν →
     ad D.L ℝ (∑ j, κ j) *ᵥ x = ν • x → EntrywiseAnalyticAt.G.tensorDerivation (Fin m) (ad D.L ℝ x) *ᵥ w ∈ W) → ∃ V ≥ W,
     (∀ γ ∈ D.level2 3, ∀ v ∈ V, EntrywiseAnalyticAt.G.rho2 (Fin m) (realSquareMatrix (queryKey γ)) *ᵥ v ∈ V) ∧ ∀ v ∈ V, v ⬝ᵥ EntrywiseAnalyticAt.G.rho2 (Fin m) (D.twistedKillingForm y) *ᵥ v ≤
       Real.exp (2 * χ) * (v ⬝ᵥ EntrywiseAnalyticAt.G.rho2 (Fin m) (D.twistedKillingForm (NormedSpace.exp (ad D.L ℝ h) *ᵥ y)) *ᵥ v)
 def invariantSubspaceAssembly : Prop := QuadraticFieldExtensionBound → CongruenceZariskiDensity → invariantSubspaceNormBound
 def peakFormAssembly : Prop := ModelDimensionFormula → NumericalBounds → latticePointPackingBound → boundedIntegralKernelStatement → cellEigenspaceBounds → invariantSubspaceNormBound → AlgebraicSeriesCoeffHeightBound
-def BoundTransferStatement : Prop := ∀ (D : Datum2) (T M k : ℕ) f, 0 < M → D.hFLe3 M k f → ∃ C : ℝ, ∀ y y₁ h, CellAssignment D T 1 y y₁ h →
+def BoundTransferStatement : Prop := ∀ (D : Datum2) (T M k : ℕ) f, 0 < M → D.IsAutomorphicForm M k f → ∃ C : ℝ, ∀ y y₁ h, CellAssignment D T 1 y y₁ h →
   norm2 D k f y * √(rho2 D y y₁ ^ k) ≤ C
 def ProductLowerBound : Prop := ∀ (r : ℕ) (G : Type) [Fintype G] (A : G → SquareMatrix r ℂ), (∀ g, (A g).det ≠ 0) → ∃ (s : Finset (Vec2 r ℂ)) (C : ℝ),
   ∀ x : Vec2 r ℂ, ‖x‖ ^ Fintype.card G ≤ C * ∑ b ∈ s, ‖∏ g, b ⬝ᵥ A g *ᵥ x‖
@@ -84,12 +84,12 @@ def growthFunctionVanishingOnZeros : Prop := ∀ e (Ω : Set (Fin e → ℂ)) a 
   0 ∈ Ω → 0 < a → (∀ i, HasHolomorphicBoundaryBound Ω a (l i)) → (∀ j, ∃ b : Fin m → (Fin e → ℂ) → ℂ, (∀ i, AnalyticAt ℂ (b i) 0) ∧
     ∀ᶠ z in 𝓝 0, z j ^ μ = ∑ i, b i z * l i z) → ∃ G, HasHolomorphicBoundaryBound Ω (m * a) G ∧ G 0 ≠ 0 ∧ ∀ z ∈ Ω, z ≠ 0 → (∀ i, l i z = 0) → G z = 0
 def vanishingFunctionFromDivision : Prop := hadamardDivisionGrowth → growthFunctionVanishingOnZeros
-def growthEstimate2 : Prop := forAllBoundedDimensions fun c D => (∀ M k f, 0 < M → D.hFLe3 M k f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * (1 + ‖y‖) ^ (c * k)) ∧
+def growthEstimate2 : Prop := forAllBoundedDimensions fun c D => (∀ M k f, 0 < M → D.IsAutomorphicForm M k f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * (1 + ‖y‖) ^ (c * k)) ∧
   ∀ β, ExpansionTermIndex D β → ∃ C : ℝ, ∀ y ∈ D.X, ∀ z : Fin (expTwoPiIDeriv D) → ℂ, D.co D.y₀ y = ∑ i, z i • β i → 0 < expTwoPiIDeriv D →
     let d := infDist z {w | ∑ i, w i • β i ∉ D.co D.y₀ '' D.X}
     (1 + ‖y‖) * d ≤ C ∧ 1 ≤ C * (1 + ‖y‖) * d
 def poincareSeriesConverges : Prop := forAllBoundedDimensions fun c D => ∀ M a k h (C : ℝ), 0 < M → 3 ∣ M → D.IsHolomorphicAtIdentity h → (∀ y ∈ D.X, ‖h y‖ ≤ C * (1 + ‖y‖) ^ a) →
-  c * (a + 1) ≤ k → D.hFLe3 M k (HasLocalProductExpansion.tensorEval D (D.level2 M) k h) ∧ Control D k (HasLocalProductExpansion.tensorEval D (D.level2 M) k h) ∧ ∀ y ∈ D.X, ∀ v, D.pm D.y₀ *ᵥ v = v →
+  c * (a + 1) ≤ k → D.IsAutomorphicForm M k (HasLocalProductExpansion.tensorEval D (D.level2 M) k h) ∧ Control D k (HasLocalProductExpansion.tensorEval D (D.level2 M) k h) ∧ ∀ y ∈ D.X, ∀ v, D.pm D.y₀ *ᵥ v = v →
     HasSum (fun γ : D.level2 M => posDef_succ_smul_sub_of_form_le D v (EntrywiseAnalyticAt.certificateBoxes D γ.1 k h) y) (posDef_succ_smul_sub_of_form_le D v (HasLocalProductExpansion.tensorEval D (D.level2 M) k h) y)
 def poincareSeriesAssembly : Prop := ModelDimensionFormula → NumericalBounds → uniformAuxiliaryChartBounds → poincareSeriesConverges
 def derivationFromRelationsAssembly : Prop := ThetaBaseExistence → growthFunctionVanishingOnZeros → growthEstimate2 → poincareSeriesConverges → DerivationFromBoundedRelations
@@ -106,15 +106,15 @@ def holomorphicQuotientFromFourier : Prop := negativeFourierCoeffsVanish → hol
 def EmbeddingConjugacy : Prop := ∀ D₀ D ι D' ι' N X N' X', isIrreducibleDatum D₀ → isIrreducibleDatum D → isIrreducibleDatum D' → AdmissibleExtension D₀ D ι N X → AdmissibleExtension D₀ D' ι' N' X' → D.n = D'.n →
   ∃ g, isLieEmbeddingWithBasepoint D D' g ∧ g * realMatrix ι = realMatrix ι' ∧ ∀ ω ∈ boundedIntegralGeneratorData D, ∃ ω' ∈ Submodule.span ℝ (realSquareMatrix '' boundedIntegralGeneratorData D'), g * realSquareMatrix ω = ω' * g
 def formDimensionSquareBound : Prop := ∀ D₀, isIrreducibleDatum D₀ → ∀ n, ∃ c : ℕ, ∀ D ι X k j (f : Fin j → Vec2 D.n ℝ → ℂ), isIrreducibleDatum D → D.n ≤ n → AdmissibleExtension D₀ D ι X X →
-  (∀ i, D.hFLe3 3 k (f i)) → LinearIndependent ℂ (fun i (y : D.X) => f i y) → j ^ 2 ≤ (X + 2) ^ c * (k + 1) ^ (2 * expTwoPiIDeriv D + 1)
+  (∀ i, D.IsAutomorphicForm 3 k (f i)) → LinearIndependent ℂ (fun i (y : D.X) => f i y) → j ^ 2 ≤ (X + 2) ^ c * (k + 1) ^ (2 * expTwoPiIDeriv D + 1)
 def dimensionSquareBoundAssembly : Prop := HasPairedFlagTransfer → ModelDimensionFormula → QuadraticFieldExtensionBound → NumericalBounds → RankStatement → EmbeddingConjugacy → nearbyBoundedFixedPoint → boundedQuotientFamily → IsGenericPair → LocalApproximation → SmallPointGapAndCounting → formDimensionSquareBound
-def DenseGenericProjection : Prop := ∀ (D : Datum2) M w r (z : Vec2 D.n ℝ → Fin r → ℂ), 0 < M → 3 ∣ M → 0 < w → (∀ i, D.hFLe3 M w (z · i)) →
-  (∀ k f, D.hFLe3 M (w * k) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖z y‖ ^ k) → Dense {A : Matrix (Fin (expTwoPiIDeriv D + 1)) (Fin r) ℂ |
+def DenseGenericProjection : Prop := ∀ (D : Datum2) M w r (z : Vec2 D.n ℝ → Fin r → ℂ), 0 < M → 3 ∣ M → 0 < w → (∀ i, D.IsAutomorphicForm M w (z · i)) →
+  (∀ k f, D.IsAutomorphicForm M (w * k) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖z y‖ ^ k) → Dense {A : Matrix (Fin (expTwoPiIDeriv D + 1)) (Fin r) ℂ |
     IsNondegenerate2 D.X (fun x => A *ᵥ z x) ∧ ∀ Γ Y k f, GradingRep D Γ Y → coefficientSpace D Γ 1 (w * k) f → Int D.X Set.univ k f fun x => A *ᵥ z x}
 def dimensionBoundFromProjections : Prop := ThetaBaseExistence → finiteCover → DenseGenericProjection → DerivationFromBoundedRelations → formDimensionSquareBound → E.GlobalSections2 → coordinateDependenceTransfer
-def QuotientGrowthBound : Prop := ∀ (D : Datum2) M w r (z : Vec2 D.n ℝ → Fin r → ℂ) β J, 0 < M → 3 ∣ M → (∀ i, D.hFLe3 M w (z · i)) → ExpansionTermIndex D β →
-  D.hFLe3 M (w * (expTwoPiIDeriv D + 1) + 1) (local_constancy_of_analytic_ring D β fun x => z x ∘ J) ∧ Control D (w * (expTwoPiIDeriv D + 1) + 1) (local_constancy_of_analytic_ring D β fun x => z x ∘ J) ∧
-    ∀ C : ℝ, 0 < w → (∀ k f, D.hFLe3 M (w * k) f → ∃ C' : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C' * ‖z y‖ ^ k) → ∃ K ⊆ D.X, IsCompact K ∧
+def QuotientGrowthBound : Prop := ∀ (D : Datum2) M w r (z : Vec2 D.n ℝ → Fin r → ℂ) β J, 0 < M → 3 ∣ M → (∀ i, D.IsAutomorphicForm M w (z · i)) → ExpansionTermIndex D β →
+  D.IsAutomorphicForm M (w * (expTwoPiIDeriv D + 1) + 1) (local_constancy_of_analytic_ring D β fun x => z x ∘ J) ∧ Control D (w * (expTwoPiIDeriv D + 1) + 1) (local_constancy_of_analytic_ring D β fun x => z x ∘ J) ∧
+    ∀ C : ℝ, 0 < w → (∀ k f, D.IsAutomorphicForm M (w * k) f → ∃ C' : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C' * ‖z y‖ ^ k) → ∃ K ⊆ D.X, IsCompact K ∧
       ∀ y ∈ D.X \ relfinrank_bounds_of_orbit_card (D.level2 M) K, C ≤ ‖z y‖ * √(blockMinGram D y ^ w)
 def sectionSpanFromJacobian : Prop := finiteCover → DenseGenericProjection → DerivationFromBoundedRelations → holomorphicQuotientIsModular → coordinateDependenceTransfer → QuotientGrowthBound → boundedSectionSpan
 

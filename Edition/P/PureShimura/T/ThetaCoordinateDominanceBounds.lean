@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.FunctionalTranscendence
 open Matrix Complex Filter Topology Metric Siegel2.AnalyticUniformization MixedShimura2.AnalyticUniformization
-open Siegel2 (Orthogonal2 HasTranscendenceDegreeAtMost)
+open Siegel2 (NonzeroScalarProportional HasTranscendenceDegreeAtMost)
 open MixedShimura2.AnalyticUniformization.P (property_reindex algebraic_relation_reindex root_of_dvd_pow)
 
 theorem exists_poly_eval_ne_zero (hUniformization2 : existsTranscendenceBasis) (hAnalyticInput3 : existsSeparableSystem) (f1 : pairedRowProduct) (f2 : BinaryField) (hCombined3 : IntegralScalingHeightBound) : SliceSubvarietyAndDimension := by
@@ -78,7 +78,7 @@ theorem isCompact_dominated_set {A κ : Type} [TopologicalSpace A] [T2Space A] [
     exact isClosed_biInter fun k _ => isClosed_le (by fun_prop) (by fun_prop))) fun _ h => h.1
 theorem coord_ne_zero_of_norm_le_mul {κ : Type} [Fintype κ] {x : κ → ℂ} {C : ℝ} {k : κ} (h : ‖x‖ ≤ C * ‖x k‖) (n : x ≠ 0) : x k ≠ 0 := fun e =>
   n (norm_le_zero_iff.1 (by rwa [e, norm_zero, mul_zero] at h))
-theorem norm_dominance_iff_of_rel {κ : Type} [Fintype κ] {x y : κ → ℂ} (p : Orthogonal2 x y) {C : ℝ} {k : κ} : ‖y‖ ≤ C * ‖y k‖ ↔ ‖x‖ ≤ C * ‖x k‖ := by
+theorem norm_dominance_iff_of_rel {κ : Type} [Fintype κ] {x y : κ → ℂ} (p : NonzeroScalarProportional x y) {C : ℝ} {k : κ} : ‖y‖ ≤ C * ‖y k‖ ↔ ‖x‖ ≤ C * ‖x k‖ := by
   obtain ⟨s, hs, rfl⟩ := p
   rw [norm_smul, Pi.smul_apply, norm_smul, mul_left_comm, mul_le_mul_iff_right₀ (norm_pos_iff.2 hs)]
 theorem exists_norm_bound_of_dominant (c : ThetaCoordinateChange D) (hM : 0 < M) {κ : Type} [Fintype κ] {θ : Vec2 D.n ℝ → κ → ℂ} {𝒯} {T 𝒰 : Finset κ} (hT : T ∈ 𝒯)
@@ -168,7 +168,7 @@ theorem span_le2 (hc : Lie.Comparison2) : UniformBoundsFromInputs := by
   have eΩ : c.Ω ∩ c.pt ⁻¹' nonvanishingLocus D.X θ 𝒰 = {v ∈ c.Ω | ∏ k ∈ 𝒰, θ (c.pt v) k ≠ 0} :=
     Set.ext fun v => and_congr_right fun hWitness => and_iff_right (c.bij.1 v hWitness).1
   have hThetaNeZero : ∀ v ∈ c.Ω ∩ c.pt ⁻¹' nonvanishingLocus D.X θ 𝒰, θ (c.pt v) c₀ ≠ 0 := fun v hWitness => Finset.prod_ne_zero_iff.1 hWitness.2.2 _ hc₀
-  have pr : ∀ γ, ∀ v ∈ c.Ω, Orthogonal2 (θ (c.pt v)) (θ (c.pt (a γ v))) := fun γ v hWitness =>
+  have pr : ∀ γ, ∀ v ∈ c.Ω, NonzeroScalarProportional (θ (c.pt v)) (θ (c.pt (a γ v))) := fun γ v hWitness =>
     (hB.sep _ (c.bij.1 v hWitness).1 _ (c.bij.1 _ ((h₁ v hWitness).2 γ).1).1).2 ⟨γ.1, γ.2, hSetImage.point2 γ hWitness⟩
   refine ⟨⟨⊤, c.Ω ∩ c.pt ⁻¹' nonvanishingLocus D.X θ 𝒰, fun v => ratioCoords2 θ c₀ 𝒰 (c.pt v), eΩ ▸ isOpen_iff_mem_nhds.2 fun v hWitness =>
       Filter.Eventually.and (hab2.mem_nhds hWitness.1) ((hπ v hWitness.1).continuousAt.eventually_ne hWitness.2), fun _ _ _ hWitness => hWitness.1,

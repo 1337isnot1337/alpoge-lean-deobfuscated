@@ -44,7 +44,7 @@ theorem exists_theta_translate_coefficients (h : CellAssignment Ω) (M₀ : M �
 theorem theta_level_eight_eq_phase_mul_constant (h : CellAssignment Ω) (c : LayeredIndex (Fin g) 8) :
     thetaNullValue 8 Ω c = ex (-(∑ i, (c.1 i * c.2 i : ℕ)) / 64 : ℚ) * thetaConstantsLevelEight Ω c := by
   have e := theta_const_eq_translate h 0 c
-  simp only [translateWitt, sym_zero_right, zero_add, Complex.ofReal_zero, mul_zero, ex_zero, one_mul, trivialAbelianVariety, eventual_base_mem, of_apply] at e
+  simp only [translateWitt, sym_zero_right, zero_add, Complex.ofReal_zero, mul_zero, ex_zero, one_mul, trivialAbelianVariety, jetMatrix, of_apply] at e
   simp only [thetaNullValue, ← e, jets, ex, Option.elim, one_mul, ← tsum_mul_left, thetaConstantsLevelEight]
   refine tsum_congr fun l => ?_
   rw [← Complex.exp_add, ← mul_add]

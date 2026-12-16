@@ -58,7 +58,7 @@ theorem weightLevelSet (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance)
     ∃ (B : Type) (_ : Fintype B) (ρ : B → IntGL D.n), (∀ b, ρ b ∈ D.level2 3 ∧ ∀ i, TaggedMatrixRank D (k i) (EntrywiseAnalyticAt.certificateBoxes D (ρ b) (k i) (f i))) ∧
       (∀ γ ∈ D.level2 3, ∃ b, ∀ i, ∀ y ∈ D.X, EntrywiseAnalyticAt.certificateBoxes D γ (k i) (f i) y = EntrywiseAnalyticAt.certificateBoxes D (ρ b) (k i) (f i) y) ∧
       (∀ b b', (∀ i, ∀ y ∈ D.X, EntrywiseAnalyticAt.certificateBoxes D (ρ b) (k i) (f i) y = EntrywiseAnalyticAt.certificateBoxes D (ρ b') (k i) (f i) y) → b = b') ∧
-      ∀ w : B ⊕ B → ι, D.hFLe3 3 (∑ t, k (w t)) fun y => ∑ b, ∏ t, EntrywiseAnalyticAt.certificateBoxes D (ρ b) (k (w t)) (f (w t)) y := by
+      ∀ w : B ⊕ B → ι, D.IsAutomorphicForm 3 (∑ t, k (w t)) fun y => ∑ b, ∏ t, EntrywiseAnalyticAt.certificateBoxes D (ρ b) (k (w t)) (f (w t)) y := by
   let Ψ := fun γ i (y : D.X) => EntrywiseAnalyticAt.certificateBoxes D γ (k i) (f i) y
   have hImageFinite : (Ψ '' D.level2 3).Finite := (Set.Finite.pi' fun i => (h i).2).subset (by rintro _ ⟨γ, a, rfl⟩ i; exact ⟨γ, a, rfl⟩)
   have := hImageFinite.fintype

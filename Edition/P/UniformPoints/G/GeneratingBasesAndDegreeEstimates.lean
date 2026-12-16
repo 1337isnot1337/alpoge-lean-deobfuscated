@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace UniformPoints2.BoxSectionComparison.S
 open IntermediateField Set
-theorem discriminant_estimates_le_bound {N δ B m a t L : ℕ} (hB : B = (N + 1) * (δ + 1 + 2) ^ N) (hm : m = 2 ^ 2 ^ (N + 12)) (ha : a = 2 * N * m) (ht : t = N * (B * (B + B)))
+theorem le_add_two_pow_two_pow {N δ B m a t L : ℕ} (hB : B = (N + 1) * (δ + 1 + 2) ^ N) (hm : m = 2 ^ 2 ^ (N + 12)) (ha : a = 2 * N * m) (ht : t = N * (B * (B + B)))
     (hL : L = B * N * a + (t * B + 1) * m + B * B) : (N * L + t) * B + (B + 1) * B ≤ (δ + 2) ^ 2 ^ (N + 16) := by
   have hNLtPow : N < 2 ^ N := N.lt_two_pow_self
   have e : 3 * N ≤ 2 ^ (N + 12) := by rw [pow_add]; omega

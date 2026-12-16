@@ -187,7 +187,7 @@ theorem special_iff_exists_level_special (hL2 : GramDeterminantBounds) {M : ℕ}
     exact ⟨𝔥, hNonzero, saturate_level_subgroup_eq hL2 hl hΓ (hdom 𝔥)⟩
 
 theorem exists_theta_permutation_twist (hA2 : SecondAuxIndex) (hL2 : GramDeterminantBounds) {M : ℕ} {𝒯} (hl : GradingRep g M 𝒯) (γ : SubFamily g) : ∃ (π : LayeredIndex g M → LayeredIndex g M) (ζ : LayeredIndex g M → ℂ),
-    (∀ i, ζ i ^ (8 * M ^ 2) = 1) ∧ ∀ τ ∈ siegelProof g, Orthogonal2 (fun i => ζ i * bound_of_combined_polynomial_families M τ (π i)) (bound_of_combined_polynomial_families M (act2 γ.1 τ)) := by
+    (∀ i, ζ i ^ (8 * M ^ 2) = 1) ∧ ∀ τ ∈ siegelProof g, NonzeroScalarProportional (fun i => ζ i * bound_of_combined_polynomial_families M τ (π i)) (bound_of_combined_polynomial_families M (act2 γ.1 τ)) := by
   have h0 := (hA2 g M 𝒯 hl).2.2.2.1
   obtain ⟨-, -, c, c', η, -, -, -, -, -, hB⟩ := hl
   obtain ⟨π, ζ, h1, -, h2⟩ := hB.mono γ
@@ -220,7 +220,7 @@ theorem subgroup_index_le (hA2 : SecondAuxIndex) (hL2 : GramDeterminantBounds) {
   rw [Nat.card_eq_fintype_card, Fintype.card_fun, Fintype.card_prod, Fintype.card_coe, hc,
     (Complex.isPrimitiveRoot_exp _ hM.ne').card_nthRootsFinset]
 
-theorem eval_eq_zero_iff_of_homogeneous {κ : Type} {P : MvPolynomial κ ℂ} {k : ℕ} (hP : P.IsHomogeneous k) {x y : κ → ℂ} (h : Orthogonal2 x y) :
+theorem eval_eq_zero_iff_of_homogeneous {κ : Type} {P : MvPolynomial κ ℂ} {k : ℕ} (hP : P.IsHomogeneous k) {x y : κ → ℂ} (h : NonzeroScalarProportional x y) :
     eval y P = 0 ↔ eval x P = 0 := by
   obtain ⟨s, hs, rfl⟩ := h
   rw [show s • x = fun i => s * x i from rfl, PrimeFiltrationFamily.eval_smul_homogeneous3 hP, mul_eq_zero, or_iff_right (pow_ne_zero _ hs)]
@@ -258,7 +258,7 @@ theorem exists_iterated_lift_of_card_gt (f : IsTrivialOn) {M : ℕ} {𝒯} {𝔉
           ∀ t ∈ Metric.ball (0 : ℂ) 1, τ t ∈ act2 γ.1 '' V ∧ PreservesPeriodFlag (w t) (τ t))
     (r T : ℕ) (S : Finset (CoordinateFamily g)) (hT : 1 ≤ T)
     (hS : ∀ p ∈ S, p ∈ V ∧ F.dim (siegelProof g) (F.coordForm (bound_of_combined_polynomial_families M)) (pointSpecialClosure M p) = r ∧ ∃ N ≤ T, HasSpecialLevel M (pointSpecialClosure M p) N)
-    (hDistinct7 : ∀ p ∈ S, ∀ q ∈ S, Orthogonal2 (bound_of_combined_polynomial_families M p) (bound_of_combined_polynomial_families M q) → p = q)
+    (hDistinct7 : ∀ p ∈ S, ∀ q ∈ S, NonzeroScalarProportional (bound_of_combined_polynomial_families M p) (bound_of_combined_polynomial_families M q) → p = q)
     (hcard : ((diagonal_equalizer_stable g M).index : ℝ) * B * K ^ (ε / 2) * (T : ℝ) ^ ε < S.card) :
     ∃ p ∈ S, F.IsOptimalAt (siegelProof g) (bound_of_combined_polynomial_families M) (pointSpecialClosure M) V p := by
   classical

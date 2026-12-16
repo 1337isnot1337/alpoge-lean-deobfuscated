@@ -12,7 +12,7 @@ noncomputable section
 namespace PureShimura2.hasTranslationInvariantSize
 open Matrix Finset Datum2 PureShimura2.L Complex Polynomial
 open normProduct (Frame GaussianRayAgreement Over IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
-open LatticeModel (Environment IsLiftedFrobeniusMatrix hFLe3)
+open LatticeModel (Environment IsLiftedFrobeniusMatrix EnvironmentMatrix)
 
 variable {D : Datum2} {C : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D C p} {d d' : ℕ} {x : Vec2 D.n ℝ} {δ α β : SquareMatrix D.n ℚ} {γ : IntGL D.n}
 theorem ratCast_mul3 (α β : SquareMatrix D.n ℚ) : criterion_of_coordinate_denominators (α * β) = criterion_of_coordinate_denominators α * criterion_of_coordinate_denominators β := Matrix.map_mul (f := Rat.castHom ℂ)
@@ -53,7 +53,7 @@ theorem filtration_aeval_block {N : ℕ} {w : Fin N → Fin 3} {j : Fin 3} {κ :
     rw [pow_succ, ← mul_assoc, map_mul _ _ Polynomial.X, map_mul _ _ Polynomial.X, aeval_X, aeval_X, ← ih.2]
     exact ⟨ih.1.mul h, matrixBlock_mul q ih.1 h⟩
 
-variable (H : PointCountHypotheses e) {c : GaussianRayAgreement e.w C e.s 3} (hcMem7 : c ∈ e.𝒜 3) {E : hFLe3 e}
+variable (H : PointCountHypotheses e) {c : GaussianRayAgreement e.w C e.s 3} (hcMem7 : c ∈ e.𝒜 3) {E : EnvironmentMatrix e}
 include H hcMem7
 theorem exists_filtered_lift (hModel17 : FixingEndomorphismProperties) (R : weightedSimplex e x δ) {ξ : c.R →+* e.w.V} (o : c.On2 ξ x E) :
     ∃ baseHom2 G, e.ι.comp baseHom2 = ξ ∧ IsLiftedFrobeniusMatrix e c e.frobeniusOnValuationRing baseHom2 G ∧ Filtration2 e.s.w (G.map (hcLe2 e e.ι)) := by

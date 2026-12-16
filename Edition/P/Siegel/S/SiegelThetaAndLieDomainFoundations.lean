@@ -27,9 +27,9 @@ def thetaFormsWithCoeffs (K : Set ℂ) (M : ℕ) : Set (CoordinateFamily g → �
   {f | ∃ (k : ℕ) (P : MvPolynomial (LayeredIndex g M) ℂ), P.IsHomogeneous k ∧ (∀ m, P.coeff m ∈ K) ∧
     f = fun τ => eval (bound_of_combined_polynomial_families M τ) P}
 def thetaForms (M : ℕ) : Set (CoordinateFamily g → ℂ) := thetaFormsWithCoeffs Set.univ M
-def Orthogonal2 {κ : Type} (x y : κ → ℂ) : Prop := ∃ s : ℂ, s ≠ 0 ∧ y = s • x
+def NonzeroScalarProportional {κ : Type} (x y : κ → ℂ) : Prop := ∃ s : ℂ, s ≠ 0 ∧ y = s • x
 def diagonal_equalizer_stable (g M : ℕ) : Subgroup (SubFamily g) :=
-  Subgroup.closure {γ | ∀ τ ∈ siegelProof g, Orthogonal2 (bound_of_combined_polynomial_families M τ) (bound_of_combined_polynomial_families M (act2 γ.1 τ))}
+  Subgroup.closure {γ | ∀ τ ∈ siegelProof g, NonzeroScalarProportional (bound_of_combined_polynomial_families M τ) (bound_of_combined_polynomial_families M (act2 γ.1 τ))}
 def relfinrank_bounds_of_orbit_card (Γ : Subgroup (SubFamily g)) (X : Set (CoordinateFamily g)) : Set (CoordinateFamily g) := {τ | ∃ γ ∈ Γ, ∃ τ' ∈ X, τ = act2 γ.1 τ'}
 def EventuallyOnPositiveMultiples (P : ℕ → Prop) : Prop := ∃ M₀ : ℕ, 0 < M₀ ∧ ∀ M, 0 < M → M₀ ∣ M → P M
 def valueRatio (M : ℕ) (c₀ : LayeredIndex g M) (τ : CoordinateFamily g) (c : LayeredIndex g M) : ℂ := bound_of_combined_polynomial_families M τ c / bound_of_combined_polynomial_families M τ c₀
@@ -108,8 +108,8 @@ structure Base (g M : ℕ) (c : ℝ) (𝒯 : Finset (Finset (LayeredIndex g M)))
     ∀ T ∈ 𝒯, ‖∏ i ∈ T, bound_of_combined_polynomial_families M τ i‖ ≤ C * Real.exp (-(δ * ∑ i, (τ i i).im))
   image : ∀ x : LayeredIndex g M → ℂ, (∃ T ∈ 𝒯, ∏ i ∈ T, x i ≠ 0) →
     (∀ (k : ℕ) (P : MvPolynomial (LayeredIndex g M) ℂ), P.IsHomogeneous k →
-      (∀ τ ∈ siegelProof g, eval (bound_of_combined_polynomial_families M τ) P = 0) → eval x P = 0) → ∃ τ ∈ siegelProof g, Orthogonal2 (bound_of_combined_polynomial_families M τ) x
-  sep : ∀ τ ∈ siegelProof g, ∀ τ' ∈ siegelProof g, Orthogonal2 (bound_of_combined_polynomial_families M τ) (bound_of_combined_polynomial_families M τ') → ∃ γ ∈ diagonal_equalizer_stable g M, τ' = act2 γ.1 τ
+      (∀ τ ∈ siegelProof g, eval (bound_of_combined_polynomial_families M τ) P = 0) → eval x P = 0) → ∃ τ ∈ siegelProof g, NonzeroScalarProportional (bound_of_combined_polynomial_families M τ) x
+  sep : ∀ τ ∈ siegelProof g, ∀ τ' ∈ siegelProof g, NonzeroScalarProportional (bound_of_combined_polynomial_families M τ) (bound_of_combined_polynomial_families M τ') → ∃ γ ∈ diagonal_equalizer_stable g M, τ' = act2 γ.1 τ
   hLiftCongr : ∀ γ ∈ diagonal_equalizer_stable g M, CongruentMod (2 * M) γ.1 1 ∨ CongruentMod (2 * M) γ.1 (-1)
   theta_tangent_eq_zero_of_proportional : ∀ τ ∈ siegelProof g, ∀ (Δ : CoordinateFamily g) (s : ℂ), Δ.IsSymm →
     (∀ i, deriv (fun t : ℂ => bound_of_combined_polynomial_families M (τ + t • Δ) i) 0 = s * bound_of_combined_polynomial_families M τ i) → Δ = 0

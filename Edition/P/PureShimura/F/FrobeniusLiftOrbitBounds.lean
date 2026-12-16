@@ -22,7 +22,7 @@ theorem norm2 (inducedMap : GoodReductionBound2) (G : TaggedIndex m V p) (u : m.
     ∃ i, w.valuation (T.ι (Φ (m.z i))) = 1 := by
   obtain ⟨i, z⟩ := exists_coordinate_valuation_eq_one G u
   obtain ⟨-, _, _, _, -, G⟩ := G
-  obtain ⟨l, hLMem, l1⟩ := scale_transfer_props w (fun i => T.ι (T.ρ β⁻¹ (m.z i))) ⟨i, by simpa using (valuation_eq_one_iff6.1 z).1⟩
+  obtain ⟨l, hLMem, l1⟩ := exists_div_mem_valuationSubring w (fun i => T.ι (T.ρ β⁻¹ (m.z i))) ⟨i, by simpa using (valuation_eq_one_iff6.1 z).1⟩
   obtain ⟨c, e⟩ := G.val u (T.ι (T.ρ β⁻¹ (m.z l)))⁻¹
   have c0 : (c : ℂ) ≠ 0 := fun t => hLMem (by simpa [show c = 0 from Subtype.ext t] using e)
   obtain ⟨Φ, b⟩ := (inducedMap T).2.2 (.mk0 _ c0) β c.2

@@ -117,7 +117,7 @@ theorem boundedCoannihilator (hT : T ∈ 𝒯) (C : ℝ) : ∃ b : ℝ, ∀ y �
   obtain ⟨γ, g, s, s1, s2⟩ := hCover _ m
   exact ⟨γ, g, (hb s s1 _ s2 fun k w => (FunctionalTranscendence.norm_dominance_iff_of_rel (theta_proportional_under_congruence h g m)).2 (e k w)).trans (b1 ⟨s, s1, rfl⟩)⟩
 include hA
-theorem compare_of_coordinate_dependence (exists_int_lift_of_reduction : BoundedResidueBasisDegree) (m : MemProjectiveChartImage θ i₀ u) : ∃ (I : Fin c.N → κ) (L : ℝ), ∃ W ∈ 𝓝 u, 0 ≤ L ∧ ∀ v ∈ W, ∀ v' ∈ W, MemProjectiveChartImage θ i₀ v → MemProjectiveChartImage θ i₀ v' →
+theorem exists_local_coord_lipschitz_bound (exists_int_lift_of_reduction : BoundedResidueBasisDegree) (m : MemProjectiveChartImage θ i₀ u) : ∃ (I : Fin c.N → κ) (L : ℝ), ∃ W ∈ 𝓝 u, 0 ≤ L ∧ ∀ v ∈ W, ∀ v' ∈ W, MemProjectiveChartImage θ i₀ v → MemProjectiveChartImage θ i₀ v' →
     ‖v - v'‖ ≤ L * ‖v ∘ I - v' ∘ I‖ := by
   obtain ⟨y, m, n, rfl⟩ := m
   obtain ⟨v, hWitness, rfl⟩ : ∃ v ∈ c.Ω, c.pt v = y := ⟨_, (c.bij.2 y m).1, (c.bij.2 y m).2.1⟩
@@ -152,7 +152,7 @@ theorem eventually_local_injectivity (exists_int_lift_of_reduction : BoundedResi
     have := ge_of_tendsto ((tendsto_pi_nhds.1 t k).norm.const_mul τ) (hz.mono fun _ q => q.2.2.1 k a _ le_rfl)
     rw [e, norm_zero, mul_zero] at this
     exact not_lt.2 this one_pos)
-  obtain ⟨I, L, W, hWidthBound, hNhds, periodVector3⟩ := compare_of_coordinate_dependence c h hA exists_int_lift_of_reduction ⟨y, theta_mem_projective_cone, y2⟩
+  obtain ⟨I, L, W, hWidthBound, hNhds, periodVector3⟩ := exists_local_coord_lipschitz_bound c h hA exists_int_lift_of_reduction ⟨y, theta_mem_projective_cone, y2⟩
   obtain ⟨r, hrPos, hBallSub⟩ := Metric.mem_nhds_iff.1 hWidthBound
   obtain ⟨s, a, s1, s2, hsSpec⟩ := (hz.and ((t.eventually (ball_mem_nhds u (half_pos hrPos))).and
     (le ((eventually_ge_atTop L).and (eventually_ge_atTop (2 / r)))))).exists
@@ -254,7 +254,7 @@ theorem squareZeroMap {α : SquareMatrix D.n ℚ} (h : D.EquivariantBasisChanges
   refine ⟨h.2.2.1, ⟨by simp [ad], Submodule.span_eq_bot.2 fun _ ⟨_, _, x, u, o⟩ => ?_⟩, fun y m => (add_zero (realMatrix α *ᵥ y)).symm ▸ h.2.2.2 y m⟩
   have b : D.Sub ⊥ := fun _ _ b hb => by rw [(Submodule.mem_bot ℚ).1 hb, mulVec_zero]; exact zero_mem _
   rw [o, (Submodule.mem_bot ℚ).1 ((sInf_le ⟨b, zero_mem _⟩ : D.partner 0 ≤ ⊥) u), mulVec_zero]
-theorem discriminant_estimates_le_bound {m b N : ℕ} {e d s : ℝ} (e0 : 0 < e) (em : e ≤ m) (s0 : 0 < s) (hs : s ≤ (m * (1 + m / e)) ^ m) (n1 : N.factorial ≤ m)
+theorem div_pow_le_of_one_le_mul_factorial_pow {m b N : ℕ} {e d s : ℝ} (e0 : 0 < e) (em : e ≤ m) (s0 : 0 < s) (hs : s ≤ (m * (1 + m / e)) ^ m) (n1 : N.factorial ≤ m)
     (l : 4 * m * m ≤ b) (d0 : 0 ≤ d) (h : 1 ≤ d * (N.factorial * (2 * m / (s⁻¹ * (s⁻¹ / 2))) ^ N)) : (e / b) ^ b ≤ d := by
   have m1 : 1 ≤ m := N.factorial_pos.trans_le n1
   have hNLe := N.self_le_factorial.trans n1
@@ -322,7 +322,7 @@ theorem base_scale_input (hFinMod : FunctionalTranscendence.DefiningMatrixHeight
     (eventually_local_injectivity c h hA exists_int_lift_of_reduction hT) (fun τ τ' s _ le p u a a' k => p u a a' fun i o η q =>
       (k i o η q).trans (mul_le_mul_of_nonneg_right le ((norm_nonneg _).trans q))) hAckLe t0.le le_rfl _ ⟨_, theta_mem_projective_cone, n, rfl⟩ u1
     fun i o η q => e2.trans (mul_le_mul_of_nonneg_left (Finset.mem_singleton.1 o ▸ q) t0.le)
-  refine ⟨I, discriminant_estimates_le_bound e0 (e1.trans (mul_le_of_le_one_right m.cast_nonneg (u1 j))) s0 le_rfl rho_inv_mul_rho hFourMSqLe (norm_nonneg _)
+  refine ⟨I, div_pow_le_of_one_le_mul_factorial_pow e0 (e1.trans (mul_le_of_le_one_right m.cast_nonneg (u1 j))) s0 le_rfl rho_inv_mul_rho hFourMSqLe (norm_nonneg _)
     (low c hA hZero5 hWitness n (by positivity) hRest (filteredWindow c h hA hT theta_mem_projective_cone n s0 (fun k o => ?_) fun w w' a a' p p' => ?_))⟩
   · rw [Finset.mem_singleton.1 o, inv_le_iff_one_le_mul₀' s0]
     exact e2.trans (mul_le_mul_of_nonneg_right s1 (norm_nonneg _))

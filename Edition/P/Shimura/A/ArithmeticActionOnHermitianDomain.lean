@@ -144,7 +144,7 @@ theorem act_image_subdomain (h : IsIntegralAutomorph D μ₀ γ) (u : IsLieStabl
     exact ⟨h.mem_hom_iff_intertwines m.1, e.ge ⟨x, m.2, rfl⟩⟩
   · obtain ⟨x, a, rfl⟩ := e.le m.2
     exact ⟨x, ⟨act_inv_act γ x ▸ h.mem' m.1, a⟩, rfl⟩
-theorem left_independent_input_proof : Countable (ShiftedBaseIndex n) := Function.Surjective.countable
+theorem countable_rat_submodule : Countable (ShiftedBaseIndex n) := Function.Surjective.countable
   (f := fun s : Finset (Vec2 n ℚ) => Submodule.span ℚ (s : Set (Vec2 n ℚ))) fun U => IsNoetherian.noetherian U
 variable (aut : domainAutomorphismProperties) (hOrderAux : formClosureAndSeparation) (p : μ₀ ∈ periodPoints2 D)
 include aut p
@@ -211,7 +211,7 @@ theorem fin (n1 : Siegel2.F.hNPos4) (hNormBound35 : Siegel2.F.ApproximateQuadrat
     simp only [isSpecial_iff_orbit_subdomain aut p, outSlot]
     exact ⟨fun ⟨U, u, t, e⟩ => ⟨_, ⟨U, u, t, rfl⟩, e.trans (orbit_orbit_of_le l).symm⟩, fun ⟨_, ⟨U, u, t, e⟩, e'⟩ => ⟨U, u, t, by
       rw [e', e, orbit_orbit_of_le l]⟩⟩
-  have := left_independent_input_proof (n := n)
+  have := countable_rat_submodule (n := n)
   have hCount := Siegel4.FiniteIndexZilberPink.exists_local_minimal_denominator (c.gen n1 no hStepAux5) ((countable_range fun U => MixedShimura2.hull2 (Eqv D Λ) (domain2 D μ₀ U)).mono
       fun _ h => h.imp fun _ e => e.2.2.2.symm) (fun S => sp _ D μ₀ p Λ S b) fun x u => by
     let 𝒰 := {U | IsLieStableSubspace D U ∧ x ∈ MixedShimura2.spanOver2 ℂ (U : Set (Vec2 n ℚ))}

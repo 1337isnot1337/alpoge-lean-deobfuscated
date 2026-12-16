@@ -36,8 +36,8 @@ structure SchemeClass (c : ℕ) where
 
 section
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
-def Scheme2 {c : ℕ} (K : SchemeClass c) {A : Type} (S : ℕ) (L : List (hasGraphSizeBound ι)) (H : ι → hasGraphSizeBound ι) (Orthogonal2 : Finset ι) (pt : A → ι → ℝ) (P : Finset A) : Prop :=
-  K.ok S L ∧ (∀ i, H i ∈ W L ^ S) ∧ ∀ a ∈ P, (∀ i, i ∉ Orthogonal2 → H i (pt a) = 0) ∧ weightedSimplex H (pt a)
+def Scheme2 {c : ℕ} (K : SchemeClass c) {A : Type} (S : ℕ) (L : List (hasGraphSizeBound ι)) (H : ι → hasGraphSizeBound ι) (freeIndices : Finset ι) (pt : A → ι → ℝ) (P : Finset A) : Prop :=
+  K.ok S L ∧ (∀ i, H i ∈ W L ^ S) ∧ ∀ a ∈ P, (∀ i, i ∉ freeIndices → H i (pt a) = 0) ∧ weightedSimplex H (pt a)
 def Control {A μ : Type} [Fintype μ] (S : ℕ) (L : List (hasGraphSizeBound ι)) (F : μ → hasGraphSizeBound ι) (pt : A → ι → ℝ) (P : Finset A) : Prop :=
   Fintype.card μ ≤ S ∧ (∀ l, F l ∈ W L ^ S) ∧ ∀ a ∈ P, ∀ l, |F l (pt a)| < 1
 end
@@ -86,18 +86,18 @@ def InteriorTaylorBounds : Prop :=
 
 def UniformApproximationBound2 : Prop :=
   ∀ (c : ℕ) (K : SchemeClass c) (ι A μ : Type) [Fintype ι] [DecidableEq ι] [Fintype μ] (S κ : ℕ) (ρ : ℝ) (L : List (hasGraphSizeBound ι)) (H : ι → hasGraphSizeBound ι)
-    (Orthogonal2 : Finset ι) (F : μ → hasGraphSizeBound ι) (pt : A → ι → ℝ) (P : Finset A), Scheme2 K S L H Orthogonal2 pt P → Control S L F pt P →
-    Orthogonal2.Nonempty → κ < S → 0 < ρ → ρ ≤ 1 / 2 → P.Nonempty →
+    (freeIndices : Finset ι) (F : μ → hasGraphSizeBound ι) (pt : A → ι → ℝ) (P : Finset A), Scheme2 K S L H freeIndices pt P → Control S L F pt P →
+    freeIndices.Nonempty → κ < S → 0 < ρ → ρ ≤ 1 / 2 → P.Nonempty →
     ∃ (L' : List (hasGraphSizeBound (Option (ι ⊕ ι)))) (H' : Option (ι ⊕ ι) → hasGraphSizeBound (Option (ι ⊕ ι))) (activeIndices : Finset (Option (ι ⊕ ι)))
       (F' : Fin (κ + 1) × μ → hasGraphSizeBound (Option (ι ⊕ ι))) (hRangeIff2 : A → Option (ι ⊕ ι) → ℝ) (P' : Finset A),
-      IsLargeSubset (slotDegree 2 S / ρ ^ 2) P P' ∧ Scheme2 K (2 ^ S) L' H' activeIndices hRangeIff2 P' ∧ Control (2 ^ S) L' F' hRangeIff2 P' ∧ activeIndices.card + 1 = Orthogonal2.card ∧
+      IsLargeSubset (slotDegree 2 S / ρ ^ 2) P P' ∧ Scheme2 K (2 ^ S) L' H' activeIndices hRangeIff2 P' ∧ Control (2 ^ S) L' F' hRangeIff2 P' ∧ activeIndices.card + 1 = freeIndices.card ∧
       ∀ a ∈ P', ∃ b : Fin (κ + 1) → ℝ, ∑ i, |b i| ≤ slotDegree 2 S ∧
         ∀ l, |F l (pt a) - ∑ i, b i * F' (i, l) (hRangeIff2 a)| ≤ slotDegree 2 S * ρ ^ (κ + 1)
 
 def LocalIntegrality2 : Prop :=
   ∀ (c : ℕ) (K : SchemeClass c) (m : ℕ) (ι A μ : Type) [Fintype ι] [DecidableEq ι] [Fintype μ] (S κ : ℕ) (ρ : ℝ) (L : List (hasGraphSizeBound ι)) (H : ι → hasGraphSizeBound ι)
-    (Orthogonal2 : Finset ι) (F : μ → hasGraphSizeBound ι) (pt : A → ι → ℝ) (P : Finset A), Scheme2 K S L H Orthogonal2 pt P → Control S L F pt P →
-    Orthogonal2.card = m → κ < S → 0 < ρ → ρ ≤ 1 / 2 → ∃ P', IsLargeSubset (slotDegree (m + c) S ^ (m + 1) / ρ ^ (2 * m)) P P' ∧
+    (freeIndices : Finset ι) (F : μ → hasGraphSizeBound ι) (pt : A → ι → ℝ) (P : Finset A), Scheme2 K S L H freeIndices pt P → Control S L F pt P →
+    freeIndices.card = m → κ < S → 0 < ρ → ρ ≤ 1 / 2 → ∃ P', IsLargeSubset (slotDegree (m + c) S ^ (m + 1) / ρ ^ (2 * m)) P P' ∧
       NearLowDimensionalSubspace ((κ + 1) ^ m) ((2 * slotDegree (m + c) S) ^ m * ρ ^ (κ + 1)) (fun a l => F l (pt a)) P'
 
 def DeterminantCriterion : Prop :=
@@ -107,22 +107,22 @@ def DeterminantCriterion : Prop :=
       ∃ c : μ → ℝ, c ≠ 0 ∧ ∀ a ∈ P, ∑ l, c l * y a l = 0
 
 def GramDeterminantAndGenerationBounds : Prop :=
-  ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (g : hasGraphSizeBound ι) (Orthogonal2 : Finset ι) (P : Finset (ι → ℝ)) (δ : ℝ), Condition g →
-    (∀ x, 0 ≤ g x) → 0 < δ → (∀ p ∈ P, g p = 0 ∧ ∀ᶠ x in 𝓝 p, g x = 0 → (∀ i ∈ Orthogonal2, x i = p i) → x = p) →
-      ∃ (c : ι → ℝ) (pt : (ι → ℝ) → ι → ℝ), ∀ p ∈ P, dist (pt p) p < δ ∧ (∀ i, i ∉ Orthogonal2 → posDef_succ_smul_sub_of_form_le i g (pt p) = c i) ∧
-        weightedSimplex (fun i x => if i ∈ Orthogonal2 then x i else posDef_succ_smul_sub_of_form_le i g x - c i) (pt p)
+  ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (g : hasGraphSizeBound ι) (freeIndices : Finset ι) (P : Finset (ι → ℝ)) (δ : ℝ), Condition g →
+    (∀ x, 0 ≤ g x) → 0 < δ → (∀ p ∈ P, g p = 0 ∧ ∀ᶠ x in 𝓝 p, g x = 0 → (∀ i ∈ freeIndices, x i = p i) → x = p) →
+      ∃ (c : ι → ℝ) (pt : (ι → ℝ) → ι → ℝ), ∀ p ∈ P, dist (pt p) p < δ ∧ (∀ i, i ∉ freeIndices → posDef_succ_smul_sub_of_form_le i g (pt p) = c i) ∧
+        weightedSimplex (fun i x => if i ∈ freeIndices then x i else posDef_succ_smul_sub_of_form_le i g x - c i) (pt p)
 
 def vanishingRelations {ι : Type} (D : ℕ) (J : Finset ι) (P : Finset (ι → ℝ)) : Prop :=
   ∃ G : MvPolynomial ι ℝ, G ≠ 0 ∧ G.totalDegree ≤ D ∧ (∀ i ∈ G.vars, i ∈ J) ∧ ∀ p ∈ P, MvPolynomial.eval p G = 0
 
 def LargeSubsetVanishingRelations : Prop :=
-  ∀ (c : ℕ) (K : SchemeClass c) (ι : Type) [Fintype ι] [DecidableEq ι] (S e : ℕ) (L : List (hasGraphSizeBound ι)) (g : hasGraphSizeBound ι) (Orthogonal2 : Finset ι) (l : ι) (T : ℝ)
-    (P : Finset (ι → ℝ)), K.ok S L → g ∈ W L ^ S → (∀ x, 0 ≤ g x) → 1 ≤ T → l ∉ Orthogonal2 → 1 ≤ e →
-    (2 * e) ^ (Orthogonal2.card + 1) ^ 2 ≤ S →
-    (∀ p ∈ P, g p = 0 ∧ (∀ᶠ x in 𝓝 p, g x = 0 → (∀ i ∈ Orthogonal2, x i = p i) → x = p) ∧
-      ∀ i ∈ insert l Orthogonal2, |p i| ≤ T ∧ ∃ k : ℤ, p i = k) →
-      ∃ P', IsLargeSubset (slotDegree (Orthogonal2.card + c + 3) S * T ^ (8 * (Orthogonal2.card + 1 : ℝ) ^ 2 / e)) P P' ∧
-        vanishingRelations ((2 * e) ^ (Orthogonal2.card + 1)) (insert l Orthogonal2) P'
+  ∀ (c : ℕ) (K : SchemeClass c) (ι : Type) [Fintype ι] [DecidableEq ι] (S e : ℕ) (L : List (hasGraphSizeBound ι)) (g : hasGraphSizeBound ι) (freeIndices : Finset ι) (l : ι) (T : ℝ)
+    (P : Finset (ι → ℝ)), K.ok S L → g ∈ W L ^ S → (∀ x, 0 ≤ g x) → 1 ≤ T → l ∉ freeIndices → 1 ≤ e →
+    (2 * e) ^ (freeIndices.card + 1) ^ 2 ≤ S →
+    (∀ p ∈ P, g p = 0 ∧ (∀ᶠ x in 𝓝 p, g x = 0 → (∀ i ∈ freeIndices, x i = p i) → x = p) ∧
+      ∀ i ∈ insert l freeIndices, |p i| ≤ T ∧ ∃ k : ℤ, p i = k) →
+      ∃ P', IsLargeSubset (slotDegree (freeIndices.card + c + 3) S * T ^ (8 * (freeIndices.card + 1 : ℝ) ^ 2 / e)) P P' ∧
+        vanishingRelations ((2 * e) ^ (freeIndices.card + 1)) (insert l freeIndices) P'
 
 def IntegerCoordinateZeroCountBound : Prop :=
   ∀ (c : ℕ) (K : SchemeClass c) (ι : Type) [Fintype ι] [DecidableEq ι] (S : ℕ) (L : List (hasGraphSizeBound ι)) (g : hasGraphSizeBound ι) (Λ : Finset ι) (T : ℝ)

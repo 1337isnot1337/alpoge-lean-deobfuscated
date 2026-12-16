@@ -12,7 +12,7 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates
 open ArithmeticCore.Scales (logT encoding_of_combined_input etaOfScale)
 
 private theorem orthogonal_of_prime_lower_bound {s : Sc} {p : ℕ} {η : ℝ} (h0 : 0 < η) (h4 : η < 1 / 4) (hl : 2 ≤ s.lam)
-    (hIndexJ : 768 * s.lam ^ 2 ≤ s.J) (hp : s.J ^ 10 ≤ p) : Orthogonal2 p η s.lam := by
+    (hIndexJ : 768 * s.lam ^ 2 ≤ s.J) (hp : s.J ^ 10 ≤ p) : WindowParameterBounds p η s.lam := by
   have hJ1 : 1 ≤ s.J := by nlinarith
   have hJLeP : s.J ≤ p := (le_self_pow₀ hJ1 (by norm_num)).trans hp
   refine ⟨?_, h0, h4, hl, by nlinarith⟩

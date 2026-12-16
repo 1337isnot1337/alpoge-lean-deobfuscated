@@ -35,7 +35,7 @@ theorem lintegral_reindex (φ : ι ≃ Fin n) (B : Set (E n)) (f : E n → ENNRe
 
 theorem exists_holomorphic_chart_of_graph_projection (gc : graphGivesCharts) {d : ℕ} {G : E k → J → ComplexPolynomial N} {Ω D O l L} {Q : E n × E k → E N} (g : IsAnalyticConeParam G Ω D O l L Q) {t : E k} {Z : KahlerManifold n} {ε : Z.M → SquareMatrix N}
     (pj : IsProjectiveEmbedding d (G t) Z ε) {B : Set (E n)} (hB : ∀ w ∈ B, (w, t) ∈ D ×ˢ O) (ne : B.Nonempty) : ∃ c : ComplexChart n Z.M, IsHolomorphicChart c ∧
-      {x | ∃ w ∈ B, ε x = projectorMatrix (Q (w, t))} = c.source ∩ c ⁻¹' B ∧ ∀ x ∈ c.source, Orthogonal2 (G t) ε c (fun w => Q (w, t)) x := by
+      {x | ∃ w ∈ B, ε x = projectorMatrix (Q (w, t))} = c.source ∩ c ⁻¹' B ∧ ∀ x ∈ c.source, IsRegularProjectiveLiftAt (G t) ε c (fun w => Q (w, t)) x := by
   obtain ⟨w, hw⟩ := ne
   obtain ⟨A, -, f, -, h⟩ := gc n N k d J G Ω D O l L Q g ⟨w, (hB w hw).1⟩
   obtain ⟨c, c1, -, c2⟩ := h t (hB w hw).2 pj.form Z.M ε pj.lines

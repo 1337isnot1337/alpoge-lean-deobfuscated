@@ -82,7 +82,7 @@ theorem coordinate_expansion_neg_eq_erase_box {g : LinearGroup p j} (hg : finita
   rw [indexElement_eq_box_union hdis, hUnionEq, smul_box2, rho_smul_partition_element_digit_indices]
   exact congrArg _ (Admissibility.smul_indexElement_of_renaming2 (rho_renaming_of_supportedOn evenEmbedding hq hg))
 
-variable [W.IsDense] {D : WeightedSupportData W} {η l : ℝ} (h : Orthogonal2 p η l) {G : DigitFamily W j}
+variable [W.IsDense] {D : WeightedSupportData W} {η l : ℝ} (h : WindowBounds p η l) {G : DigitFamily W j}
   (hG : Good D η l j G) {g : LinearGroup p j}
 
 include h hG
@@ -125,7 +125,7 @@ end MixedLift
 
 open MixedLift
 
-variable [W.IsDense] {D : WeightedSupportData W} {η l : ℝ} (h : Orthogonal2 p η l) {G : DigitFamily W j}
+variable [W.IsDense] {D : WeightedSupportData W} {η l : ℝ} (h : WindowBounds p η l) {G : DigitFamily W j}
   (hG : Good D η l j G)
 
 include h hG

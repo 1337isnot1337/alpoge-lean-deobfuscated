@@ -92,7 +92,7 @@ def HasSmallEvaluationBasis (U : ℝ) (n : ℕ) (A : Set L) : Prop :=
 
 end NumberFieldPlaces2
 
-structure Orthogonal2 where
+structure InterpolationParams where
   (D Q s₀ m j₀ M M' T s₁ j₁ E N p₀ : ℕ)
   hD : 1 ≤ D
   hQ : 1 ≤ Q
@@ -110,18 +110,18 @@ structure Orthogonal2 where
   hN : 4096 * m ^ 2 * M' * (3 * m ^ 2 * (16 * m ^ 4 * M * E + 8 * m ^ 2 * s₁ ^ 2 + 8 * m ^ 3)) ≤ N
   hp : 4 * m * s₁ ^ 2 + 2 ≤ p₀
 
-namespace Orthogonal2
-variable (P : Orthogonal2)
+namespace InterpolationParams
+variable (P : InterpolationParams)
 def quarticScaleBound : ℕ := 44 * P.m ^ 4 * P.M ^ 2
 def quarticErrorBound : ℕ := 16 * P.m ^ 4 * P.M * P.E + 8 * P.m ^ 2 * P.s₁ ^ 2 + 8 * P.m ^ 3
 def fail : ℕ := 3 * P.m ^ 2 * P.quarticErrorBound
 def conjugateExponent : ℝ := P.M / (P.M - 1)
-end Orthogonal2
+end InterpolationParams
 
 section Setup
 variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
 
-structure HeightApproximation (L : Type) [Field L] [NumberField L] (P : Orthogonal2) (U : ℝ) where
+structure HeightApproximation (L : Type) [Field L] [NumberField L] (P : InterpolationParams) (U : ℝ) where
   hh : L → ℝ
   nonneg : ∀ x, 0 ≤ hh x
   close : ∀ x, |hh x - logHeight₁ x| ≤ U
@@ -135,11 +135,11 @@ structure HeightApproximation (L : Type) [Field L] [NumberField L] (P : Orthogon
   jetIndexZero : HasSmallEvaluationBasis U P.s₀ {x | P.s₀ * hh x ≤ U}
   jetIndexOne : HasSmallEvaluationBasis U P.s₁ {x | P.s₁ * hh x ≤ U}
 
-def HeightApproximation.Fits {P : Orthogonal2} {U : ℝ} (A : HeightApproximation L P U) (s : K →+* L) (X : Finset K) (t : K → K) : Prop :=
+def HeightApproximation.Fits {P : InterpolationParams} {U : ℝ} (A : HeightApproximation L P U) (s : K →+* L) (X : Finset K) (t : K → K) : Prop :=
   ∀ x ∈ X, A.B₁.eval (s x) ≠ 0 ∧ s (t x) = A.B₀.eval (s x) / A.B₁.eval (s x) ∧ P.E * P.s₀ * A.hh (s x) ≤ U
 
 structure PairedEmbeddingData (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L] where
-  P : Orthogonal2
+  P : InterpolationParams
   U : ℝ
   s : K →+* L
   s' : K →+* L

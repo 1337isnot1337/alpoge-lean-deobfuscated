@@ -122,7 +122,7 @@ theorem Tag.sub_move {d₀ : ℕ} {g : finitaryGL p} (hg : (firstCoordsSubmodule
       Submodule.map_equiv_eq_comap_symm, LinearMap.ker_comp]
 
 variable {G : LevelFunction W j} (T : EquivariantAsymptoticLimit (evenCoordinateAction W j) (truncatedSum G)) [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ}
-  (h : Orthogonal2 p η l) (hG : Good D η l j G)
+  (h : WindowParameterBounds p η l) (hG : Good D η l j G)
 
 include h hG
 

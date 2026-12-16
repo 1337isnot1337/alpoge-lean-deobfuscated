@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.scaleFactor5
 open Matrix Complex Filter Topology
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open EntrywiseAnalyticAt (domainActionMatrix)
 
 def LocallyUniformPropagation : Prop := ∀ (N : ℕ) (ι : Type) (𝓕 : Filter ι) (S : Set (Fin N → ℂ)) (F : ι → (Fin N → ℂ) → ℂ) f (C : ℝ), IsOpen S →
@@ -67,7 +67,7 @@ structure WeightControlled (p : Vec2 D.n ℝ) (U : Set (Vec2 D.n ℝ)) (S : (ℂ
   binaryEquiv : ∀ q ∈ U, (∀ᶠ σ in hProd5, (d q σ).σ = σ ∧ (d q σ).y = q ∧ K.lam (d q σ) ^ k = K.lam (d p σ) ^ k) ∧
     Tendsto (fun σ => (d q σ).y') hProd5 (𝓝 q) ∧ Tendsto (fun σ => (d q σ).h) hProd5 (𝓝 1) ∧
     (∀ w f, k ∣ w → TaggedMatrixRank D w f → ∀ᶠ σ in hProd5, K.J (d q σ) w f (S σ w f)) ∧
-    ∃ O ∈ 𝓝[D.X] q, ∀ᶠ σ in hProd5, ∀ x ∈ O, ∀ x' ∈ O, Orthogonal2 (fun i => S σ k (θ · i) x) (fun i => S σ k (θ · i) x') → x = x'
+    ∃ O ∈ 𝓝[D.X] q, ∀ᶠ σ in hProd5, ∀ x ∈ O, ∀ x' ∈ O, NonzeroScalarProportional (fun i => S σ k (θ · i) x) (fun i => S σ k (θ · i) x') → x = x'
   all : ∀ (ι : Type) [Fintype ι] (j : ι → ℕ) (f : ι → ComplexFunction2 D), (∀ i, TaggedMatrixRank D (k * j i) (f i)) → ∀ᶠ σ in hProd5, ∀ x ∈ U,
     ∃ c, FieldInequalityAt K k θ (fun y i => S σ k (θ · i) y) σ x c ∧ ∀ i, K.J c (k * j i) (f i) (S σ (k * j i) (f i))
 def Eqv (d : HasBoundedDuplicationModel D) (θ' : Vec2 D.n ℝ → Fin r → ℂ) {ι : Type} (j : ι → ℕ) (f f' : ι → ComplexFunction2 D) (g : SquareMatrix D.n ℚ) : Prop :=
@@ -91,7 +91,7 @@ def GlobalGaloisDeformation : Prop := ForAllExpansions fun {D} K k {_} θ => ∀
     ∀ i, K.J d (k * j i) (f i) (f' i)) ∧ ∃ d, FieldInequalityAt K k θ θ' σ x d ∧ (∀ i, K.J d (k * j i) (f i) (f' i)) ∧ ∀ g ∈ 𝒢, Eqv K k θ d θ' j f f' g
 
 def ProjectiveRigidity {D : Datum2} {r : ℕ} (η : Vec2 D.n ℝ → Fin r → ℂ) : Prop := ∃ Q : Set (Vec2 D.n ℝ), Q.Finite ∧ (∀ q ∈ Q, D.IsSpecialPoint q) ∧
-  ∀ (σ : ℂ ≃+* ℂ) (A : Matrix (Fin r) (Fin r) ℂ), (∀ x ∈ D.X, ∃ y ∈ D.X, Orthogonal2 (A *ᵥ η x) (σ ∘ η y) ∧ (x ∈ Q → y = x)) →
+  ∀ (σ : ℂ ≃+* ℂ) (A : Matrix (Fin r) (Fin r) ℂ), (∀ x ∈ D.X, ∃ y ∈ D.X, NonzeroScalarProportional (A *ᵥ η x) (σ ∘ η y) ∧ (x ∈ Q → y = x)) →
     (∀ j (P : MvPolynomial (Fin r) ℂ), P.IsHomogeneous j → ((∀ x ∈ D.X, MvPolynomial.eval (η x) P = 0) ↔
       ∀ x ∈ D.X, MvPolynomial.eval (A *ᵥ η x) (P.map (σ : ℂ →+* ℂ)) = 0)) → ∃ t : ℂ, t ≠ 0 ∧ A = t • 1
 structure depth4 (D : Datum2) where
@@ -115,7 +115,7 @@ def discLiftingCriterion : Prop := ForAllExpansions fun {D} K k {_} θ => ∀ e 
     criterion_of_coordinate_denominators D a * c.h * e.map ofReal = d.h * criterion_of_coordinate_denominators D g * e.map ofReal ∧
     ∀ j f f', K.J d (k * j) f f' → K.J c (k * j) (certificateBoxes D (realMatrix g) (k * j) f) (certificateBoxes D (realMatrix a) (k * j) f')
 def LevelTransport : Prop := ForAllExpansions fun {D} K k {_} θ => ∀ e (c : HasBoundedDuplicationModel D), IsCompactFactorProjection D e → (∀ i j, c.σ (e i j) = e i j) → K.IsComponentwiseRelated c k θ θ →
-  ParameterFiberPair c.σ (K.IsComponentwiseRelated · k θ θ) → ∃ ν, AuxiliaryBounds D e ν ∧ ∀ N j f f' g, 0 < N → 3 ∣ N → padicGL D g → TaggedMatrixRank D (k * j) f → D.hFLe3 N (k * j) f' →
+  ParameterFiberPair c.σ (K.IsComponentwiseRelated · k θ θ) → ∃ ν, AuxiliaryBounds D e ν ∧ ∀ N j f f' g, 0 < N → 3 ∣ N → padicGL D g → TaggedMatrixRank D (k * j) f → D.IsAutomorphicForm N (k * j) f' →
     K.J c (k * j) f f' → K.J c (k * j) (certificateBoxes D (realMatrix g) (k * j) f) (certificateBoxes D (realMatrix (ν N g)) (k * j) f')
 def GenusTransferExists : Prop := ∀ D : Datum2, Nonempty D.ThetaFamilyData
 

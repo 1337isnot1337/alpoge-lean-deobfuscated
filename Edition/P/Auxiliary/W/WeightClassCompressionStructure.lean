@@ -148,7 +148,7 @@ lemma cut_out_coordinate_fiber_sum (h0 : TrueBranchIndependent A) (h1 : HasSpars
     combinedStageValue A paddedTensor z₀ * pairConsistencyIndicator (taggedConsistencyRows intervalProjection2 em e z₀) ≠ 0
   · obtain ⟨z₀, rfl, hz⟩ := hν
     have L := constraints_of_combined_ne_zero paddedTensor intervalProjection2 em e h1 hz
-    refine (((CutOutInWeight2.compare_of_coordinate_dependence (T := fun z : BaseInputIndex J CodeBit x w → F => indicator2 ((fun j k => z (.inl (j, .inl k))) =
+    refine (((CutOutInWeight2.cutOutInWeight_zero_of_depends_on_side (T := fun z : BaseInputIndex J CodeBit x w → F => indicator2 ((fun j k => z (.inl (j, .inl k))) =
       fun j k => z₀ (.inl (.inl (.inl (j, .inl k)))))) false fun z z' H => ?_).mul
       (cut_out_core h0 h2 h3 L.valid5 L.ok L.eq
         (fun κ j => z₀ (.inr (.inl (κ, j, .inl (.inl true))))) h)).mono

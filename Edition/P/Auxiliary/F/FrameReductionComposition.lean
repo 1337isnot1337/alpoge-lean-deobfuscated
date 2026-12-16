@@ -142,7 +142,7 @@ lemma reduce_to_global_consistency (𝓛 : LayeredLayout) (Φ : (BinaryVector �
     · rcases i with s | p | u <;> exact ⟨_, id, fun _ => rfl⟩
     · exact ⟨_, id, fun _ => rfl⟩
     · exact ⟨_, id, fun _ => rfl⟩
-  refine ⟨(𝓛.BlockIndex × 𝓛.BoxRow) × BinaryVector (𝓛.l + 1), inferInstance, fun x => ∏ g, indicator2 (P (x g)), r, le_of_eq ?_, hasFamilySizeWithAdvice.compare_of_coordinate_dependence hP,
+  refine ⟨(𝓛.BlockIndex × 𝓛.BoxRow) × BinaryVector (𝓛.l + 1), inferInstance, fun x => ∏ g, indicator2 (P (x g)), r, le_of_eq ?_, hasFamilySizeWithAdvice.prod_of_hasSizeBound hP,
     fun x => IsSign.abelianProd fun _ => IsSign.indicator2 _, hr, fun x => ?_⟩
   · simp [Fintype.card_prod, ZMod.card]
   simp only [prod_boolIndicator]

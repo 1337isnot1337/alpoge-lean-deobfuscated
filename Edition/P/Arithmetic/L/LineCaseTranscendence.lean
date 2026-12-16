@@ -1,7 +1,7 @@
 /- Reading edition
-Proves homogeneous polynomials scale by cⁿ, transfers vanishing along transcendental lines
-to all specialisations, and deduces a coordinate ratio is transcendental for points on
-coordinate lines.
+Assume a coordinate ratio is transcendental and a₀ = ζa₁, a₂ =
+ηa₃. Homogeneity and specialization show that the homogeneous
+vanishing locus is exactly the plane cut out by these two relations.
 -/
 
 import P.Arithmetic.E.ExceptionalQuadrupleFiniteness

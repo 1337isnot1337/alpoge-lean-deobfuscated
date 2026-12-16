@@ -14,7 +14,7 @@ namespace MixedShimura3.Sc
 open Matrix Complex PureShimura2 PureShimura2.L MixedShimura3.productCoeff MixedShimura3.LocalUniformization Set Filter Topology MixedDatum
 open MixedShimura2 (co)
 open MixedShimura2.AnalyticUniformization (nonvanishingLocus ratioCoords2)
-theorem proportional_preserves_ratio_coords {A κ : Type} {θ : A → κ → ℂ} (c₀ : κ) (𝒰 : Finset κ) {T T' : A} (h : Siegel2.Orthogonal2 (θ T) (θ T')) :
+theorem proportional_preserves_ratio_coords {A κ : Type} {θ : A → κ → ℂ} (c₀ : κ) (𝒰 : Finset κ) {T T' : A} (h : Siegel2.NonzeroScalarProportional (θ T) (θ T')) :
     (∏ k ∈ 𝒰, θ T k ≠ 0 → ∏ k ∈ 𝒰, θ T' k ≠ 0) ∧ ratioCoords2 θ c₀ 𝒰 T' = ratioCoords2 θ c₀ 𝒰 T := by
   obtain ⟨s, s0, e⟩ := h
   have p : ∏ k ∈ 𝒰, θ T' k = s ^ 𝒰.card * ∏ k ∈ 𝒰, θ T k := by simp [e, Finset.prod_mul_distrib]

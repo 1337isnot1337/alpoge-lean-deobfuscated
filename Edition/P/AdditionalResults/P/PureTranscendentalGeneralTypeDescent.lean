@@ -184,7 +184,7 @@ theorem UniformBounds2.ValuationDescent2.general_type_pure_transcendental_descen
   obtain ⟨t, hTGen⟩ := exists_transcendenceBasis2 fg
   generalize (Subtype.val : t → K) = z at hTGen
   have i := inj hj hs e (hTGen.cardinalMk_eq_trdeg.symm.trans_lt (Cardinal.lt_aleph0_of_finite _)) hSHyp
-  have fr : ∀ u : t → K, IsTranscendenceBasis k u → ∃ D D', hFLe3 (k := k) u D ∧ hFLe3 (k := F) (j ∘ u) D' ∧ ∀ a x, D' a (j x) = j (D a x) := fun u h => by
+  have fr : ∀ u : t → K, IsTranscendenceBasis k u → ∃ D D', TranscendenceBasisWithDualDerivations (k := k) u D ∧ TranscendenceBasisWithDualDerivations (k := F) (j ∘ u) D' ∧ ∀ a x, D' a (j x) = j (D a x) := fun u h => by
     obtain ⟨D, d⟩ := (left_supplement_of_base k K fg t u h).1.exists
     obtain ⟨D', d'⟩ := (left_supplement_of_base F L gt.1 t _ (vertexProduct hj e h)).1.exists
     exact ⟨D, D', d, d', UniformBounds2.ValuationDescent2.composeLeft j h d.dual d'.dual⟩

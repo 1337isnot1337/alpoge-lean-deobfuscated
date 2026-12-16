@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.baseMultiplicity
 open Matrix Set PureShimura2.HasLocalProductExpansion PureShimura2.LinearGroup PureShimura2.LinearGroup.isChartPlace PureShimura2.FiniteCoords
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open PureShimura2.EntrywiseAnalyticAt (domainActionMatrix)
 
 variable {D D' : Datum2} {ι ι' : Type} {Γ : Subgroup (IntGL D.n)} {Γ' : Subgroup (IntGL D'.n)} {u : Vec2 D.n ℝ → ι → ℂ} {u' : Vec2 D'.n ℝ → ι' → ℂ} {k : ℕ}

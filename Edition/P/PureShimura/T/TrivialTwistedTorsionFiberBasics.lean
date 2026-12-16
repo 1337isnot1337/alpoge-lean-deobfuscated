@@ -20,7 +20,7 @@ open FiniteGrowthAlgebra (G T)
 open FiniteGrowthAlgebra.ChevalleyLocal (G_map)
 
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {A : Type} [CommRing A] {L L' L'' M : ℕ} {a : LevelStructure2 e L} {b : LevelStructure2 e L'}
-  {c : LevelStructure2 e L''} {α β θ : SquareMatrix D.n ℚ} {y : Vec2 D.n ℝ} {E E' : hFLe3 e} {ξ : a.R →+* e.w.V}
+  {c : LevelStructure2 e L''} {α β θ : SquareMatrix D.n ℚ} {y : Vec2 D.n ℝ} {E E' : EnvironmentMatrix e} {ξ : a.R →+* e.w.V}
 variable (e) in
 structure FactorialHypotheses : Prop extends KeyAssumptions e where
   selectByKeyOrder : ∃ c, IsUnit (c.factorial : e.W) ∧ isDefinedAtLevel e.H c

@@ -246,7 +246,7 @@ theorem exists_derivations_of_taylor (θ : S →+* MvPowerSeries (Fin m) S) (h1 
     rw [h3, map_add, e0, zero_add, ← coeff_zero_eq_constantCoeff_apply, coeff_pderiv, coeff_X]
     simp [Finsupp.single_left_inj]
 
-theorem compare_of_coordinate_dependence [IsNoetherianRing S] (h : HasCompatibleGaloisLift p (MvPolynomial.eval₂Hom j t)) {z : S →+* W} (hz : z.comp j = RingHom.id W)
+theorem exists_mul_mem_of_mem_ideal_map [IsNoetherianRing S] (h : HasCompatibleGaloisLift p (MvPolynomial.eval₂Hom j t)) {z : S →+* W} (hz : z.comp j = RingHom.id W)
     {θ : S →+* MvPowerSeries (Fin m) W} (h1 : θ.comp j = C) (h2 : constantCoeff.comp θ = z) (h3 : ∀ i, θ (t i) = C (z (t i)) + X i)
     (dec : ∀ f : MvPowerSeries (Fin m) W, ∃ g : Fin m → MvPowerSeries (Fin m) W, f = C (constantCoeff f) + ∑ i, X i * g i)
     (ev : ∀ (B : Type) [CommRing B] (I : Ideal B), IsAdicComplete I B → ∀ (j : W →+* B) (τ : Fin m → B), (∀ i, τ i ∈ I) →

@@ -158,7 +158,7 @@ theorem eval_bivariate_eq_div (hConsistent3 : RespectsChartRelations X b u) {r :
   linear_combination -key
 
 variable (X b u) in
-def ev (hConsistent3 : RespectsChartRelations X b u) : compare_of_coordinate_dependence (chartEvalPrime2 X b u hConsistent3) →ₐ[L] L where
+def ev (hConsistent3 : RespectsChartRelations X b u) : localRingSubalgebra (chartEvalPrime2 X b u hConsistent3) →ₐ[L] L where
   toFun r := evalChartFraction X b u r
   map_one' := by
     rw [OneMemClass.coe_one, eval_bivariate_eq_div hConsistent3 (P := 1) (S := 1) (by simp) (by simp)]

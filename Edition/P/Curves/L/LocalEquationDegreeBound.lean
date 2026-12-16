@@ -72,7 +72,7 @@ lemma adjoin_inv_eq_adjoin {F K : Type} [Field F] [Field K] [Algebra F K] (ψ : 
   · rw [adjoin_simple_le_iff]
     simpa using inv_mem (mem_adjoin_simple_self F ψ⁻¹)
 
-lemma scale_transfer_props {O F ι : Type} [CommRing O] [IsDomain O] [ValuationRing O] [Field F] [Algebra O F]
+lemma exists_scale_valuationRing_isUnit {O F ι : Type} [CommRing O] [IsDomain O] [ValuationRing O] [Field F] [Algebra O F]
     [IsFractionRing O F] [Fintype ι] (g : ι → F) (hg : ∃ i, g i ≠ 0) :
     ∃ c : F, c ≠ 0 ∧ ∃ d : ι → O, (∀ i, algebraMap O F (d i) = c * g i) ∧ ∃ i, IsUnit (d i) := by
   classical
@@ -206,7 +206,7 @@ theorem local_equation_degree_bound : DegreeTheoryOfSimultaneousPoles := by
     intro g hg
     by_contra hNonzero
     push Not at hNonzero
-    obtain ⟨c, -, d, hd, ⟨k₀, j₀⟩, hu⟩ := local_equation_degree_bound.scale_transfer_props (O := M.O) g hNonzero
+    obtain ⟨c, -, d, hd, ⟨k₀, j₀⟩, hu⟩ := local_equation_degree_bound.exists_scale_valuationRing_isUnit (O := M.O) g hNonzero
     have hg' : ((∑ p, g p • (⟨algebraMap M.O M.K π * b p, hPiMulMem p⟩ :
         (integralClosureAdjoin M.F ψ⁻¹).toSubmodule) : (integralClosureAdjoin M.F ψ⁻¹).toSubmodule) : M.K) ∈
         (integralClosureAdjoin M.F ψ⁻¹).toSubmodule.map (LinearMap.mulLeft M.F ψ⁻¹) := by

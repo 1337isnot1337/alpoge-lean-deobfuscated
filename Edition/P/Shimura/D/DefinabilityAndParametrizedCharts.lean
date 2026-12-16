@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3.N
 open Matrix Complex Filter Topology PureShimura2 PureShimura2.N PureShimura2.N.ComplexStructureProjections MvPolynomial
-open Siegel2 (CoordinateFamily Orthogonal2)
+open Siegel2 (CoordinateFamily NonzeroScalarProportional)
 open Siegel2.Count2 (expMap ratio_scalar_descends Germ GermCountingHypothesis)
 open PureShimura2.N.HeightCounting (polynomialFunctions2 point2)
 open PureShimura2.N.HolomorphicSliceChart (logHeight2)
@@ -115,7 +115,7 @@ structure ThetaChartData {G : ℕ} {α : Type} (θ : CoordinateFamily G → α �
   hyPolar : ∀ ζ, (Λ ζ).IsSymm
   inj : Set.InjOn Λ {ζ | A ζ = c₀}
   box : ∀ ζ ∈ 𝔉, A ζ = c₀ ∧ Box c ζ
-  par : ∀ ζ, Orthogonal2 (F (expMap ζ)) (θ (Λ ζ))
+  par : ∀ ζ, NonzeroScalarProportional (F (expMap ζ)) (θ (Λ ζ))
   hAnalytic2 : ∀ q ∈ closure (expMap '' 𝔉), HasPolynomialCoordinates (analyticAtSubalgebra q) F
 def HasThetaParametrization {G : ℕ} {α : Type} (θ : CoordinateFamily G → α → ℂ) (𝔊 : Set (CoordinateFamily G)) : Prop := ∃ (K : ℕ) (κ : Type) (_ : Fintype κ), ∃ Λ A c₀ 𝔉 c F,
   ThetaChartData (K := K) (κ := κ) θ Λ A c₀ 𝔉 c F ∧ 𝔊 ⊆ Λ '' 𝔉
@@ -128,7 +128,7 @@ structure DomainChartData {D : Datum2} {α : Type} (θ : Vec2 D.n ℝ → α →
   aut : ∀ ζ, isAutomorphismMatrix D (G ζ)
   add : ∀ ζ s, A s = 0 → G (ζ + s) = D.e2 (Z s) * G ζ
   box : ∀ ζ ∈ 𝔉, Box c ζ ∧ (∀ k, ‖A ζ k‖ ≤ c) ∧ ‖Z ζ + (2 * I) • permutationTags (point2 (G ζ) x₀)‖ ≤ c ∧ movesTo D (G ζ) x₀ (point2 (G ζ) x₀)
-  loc : ∀ p ∈ 𝔉, ∀ᶠ ζ in 𝓝 p, (movesTo D (G ζ) x₀ (point2 (G p) x₀) → ζ = p) ∧ ∀ y, movesTo D (G ζ) x₀ y → Orthogonal2 (F (expMap ζ)) (θ y)
+  loc : ∀ p ∈ 𝔉, ∀ᶠ ζ in 𝓝 p, (movesTo D (G ζ) x₀ (point2 (G p) x₀) → ζ = p) ∧ ∀ y, movesTo D (G ζ) x₀ y → NonzeroScalarProportional (F (expMap ζ)) (θ y)
   hAnalytic2 : ∀ q ∈ closure (expMap '' 𝔉), HasPolynomialCoordinates (analyticAtSubalgebra q) F
 def IsProductDecomp {D : Datum2} {α : Type} (θ : Vec2 D.n ℝ → α → ℂ) (𝔊 : Set (Vec2 D.n ℝ)) : Prop := ∃ (K : ℕ) (κ : Type) (_ : Fintype κ),
   ∃ x₀ G Z A 𝔉 c F, DomainChartData (K := K) (κ := κ) θ x₀ G Z A 𝔉 c F ∧ 𝔊 ⊆ (fun ζ => point2 (G ζ) x₀) '' 𝔉

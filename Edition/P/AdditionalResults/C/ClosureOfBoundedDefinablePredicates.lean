@@ -10,7 +10,7 @@ set_option autoImplicit false
 namespace SupplementaryConsequences.C.Construction16
 open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.HeightGrowth
 open Fintype (card)
-variable {γ γ' τ α : Type} {g g' : ℕ} {p : hFLe3 γ τ} {P Q : FieldPredicate2 γ}
+variable {γ γ' τ α : Type} {g g' : ℕ} {p : PolynomialFamilyOverFields γ τ} {P Q : FieldPredicate2 γ}
 
 theorem definable_eq_zero (h : Place2 g p) : Definable3 g fun Ω _ c => p Ω c = 0 := by
   obtain ⟨R, b, e⟩ := h

@@ -15,7 +15,7 @@ open Siegel2 MvPolynomial
 
 variable {κ : Type} {K : Subfield ℂ}
 
-theorem scale_transfer_props {F : Type} [Field F] [Algebra F ℂ] {P : MvPolynomial κ F} {n : ℕ} (h : P.IsHomogeneous n) (s : ℂ)
+theorem aeval_smul_of_isHomogeneous {F : Type} [Field F] [Algebra F ℂ] {P : MvPolynomial κ F} {n : ℕ} (h : P.IsHomogeneous n) (s : ℂ)
     (x : κ → ℂ) : aeval (s • x) P = s ^ n * aeval x P := by
   rw [aeval_def, aeval_def, eval₂_eq, eval₂_eq, Finset.mul_sum]
   refine Finset.sum_congr rfl fun m hm => ?_
@@ -35,7 +35,7 @@ theorem hom (P : MvPolynomial κ K) (c : κ) : ∃ Q : MvPolynomial κ ℂ, Q.Is
     rw [eval_map, show eval₂ K.subtype x = aeval x from rfl, map_sum, map_sum, Finset.mul_sum]
     refine Finset.sum_congr rfl fun k hk => ?_
     rw [map_mul, map_pow, aeval_X, ← pow_sub_mul_pow _ (Finset.mem_range_succ_iff.1 hk), mul_assoc,
-      ← scale_transfer_props (homogeneousComponent_isHomogeneous k P)]
+      ← aeval_smul_of_isHomogeneous (homogeneousComponent_isHomogeneous k P)]
     congr 3
     exact funext fun i => (mul_div_cancel₀ _ hx).symm
 
@@ -84,7 +84,7 @@ theorem exists_dehomogenization_over {v n : ℕ} {P : MvPolynomial (Fin (v + 1))
   refine ⟨_, fun z => h0 ((mul_eq_zero.1 (MvPolynomial.funext fun x => ?_)).resolve_left (X_ne_zero 0)), ?_, e⟩
   · rw [map_mul, eval_X, map_zero, mul_eq_zero, or_iff_not_imp_left]
     intro hx
-    have := scale_transfer_props h (x 0) (Fin.cons 1 fun i => x i.succ / x 0)
+    have := aeval_smul_of_isHomogeneous h (x 0) (Fin.cons 1 fun i => x i.succ / x 0)
     rw [aeval_eq_eval, aeval_eq_eval, ← e, z, map_zero, mul_zero] at this
     convert this using 3
     funext i
@@ -100,7 +100,7 @@ theorem of_dist_le2 (x : IsTrivialOn) (hTangentLift3 : ReductionTheoryFacts) (ex
   choose ι hι using hIntBound
   obtain ⟨a1, -, -, a2, -⟩ := x.hSecondAux2 g M _ l.1
   have sV : V' ⊆ siegelProof g := let ⟨_, _, e⟩ := hV'.1; e ▸ fun _ h => h.1
-  have par : ∀ W ⊆ V', ∀ τ ∈ relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) W, ∃ τ' ∈ W, Orthogonal2 (bound_of_combined_polynomial_families M τ') (bound_of_combined_polynomial_families M τ) := by
+  have par : ∀ W ⊆ V', ∀ τ ∈ relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) W, ∃ τ' ∈ W, NonzeroScalarProportional (bound_of_combined_polynomial_families M τ') (bound_of_combined_polynomial_families M τ) := by
     rintro W hW _ ⟨γ, hγ, τ, hτ, rfl⟩
     exact ⟨τ, hτ, (a1 γ).1 hγ τ (sV (hW hτ))⟩
   have sub : V' ⊆ relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) V' := fun τ h => ⟨1, one_mem _, τ, h, by
@@ -154,7 +154,7 @@ theorem of_dist_le2 (x : IsTrivialOn) (hTangentLift3 : ReductionTheoryFacts) (ex
       refine ⟨(finSuccEquiv K v Q).map (aeval (valueRatio M c0 q ∘ j) : _ →ₐ[K] ℂ), (Polynomial.map_ne_zero_iff
         ((injective_iff_map_eq_zero _).2 ind)).2 (by simpa using h1), Polynomial.natDegree_map_le.trans
         ((natDegree_finSuccEquiv Q).trans_le ((degreeOf_le_totalDegree _ _).trans h2)), ?_, fun k => ?_⟩
-      · have := scale_transfer_props hnSpec (bound_of_combined_polynomial_families M q c0)⁻¹ (bound_of_combined_polynomial_families M q ∘ Fin.cons c0 (Fin.cons c j))
+      · have := aeval_smul_of_isHomogeneous hnSpec (bound_of_combined_polynomial_families M q c0)⁻¹ (bound_of_combined_polynomial_families M q ∘ Fin.cons c0 (Fin.cons c j))
         rw [aeval_eq_eval, aeval_eq_eval, hSucc c q (sub hLiftMem10), mul_zero] at this
         rw [Polynomial.eval_map, ev, h3, ← this]
         congr 2
@@ -179,7 +179,7 @@ theorem of_dist_le2 (x : IsTrivialOn) (hTangentLift3 : ReductionTheoryFacts) (ex
       (Submodule.subset_span (by simp)) _) (Submodule.subset_span (by simp))))
   obtain ⟨T, T1, hTMap⟩ := lift K2
   have hAevalEq : ∀ τ, aeval (valueRatio M' (ι c0) τ) T = (bound_of_combined_polynomial_families M τ c0)⁻¹ ^ D * eval (bound_of_combined_polynomial_families M' τ) Θ := fun τ => by
-    rw [hTMap, hRatioEq, ← hι]; exact scale_transfer_props hΘ _ _
+    rw [hTMap, hRatioEq, ← hι]; exact aeval_smul_of_isHomogeneous hΘ _ _
   obtain ⟨Q, hQSpec, hPowLe, hMulZero⟩ := ((graphSubgroup K _ _ v R).2 g2).2.2.2
     (Fin.cons (aeval (valueRatio M' (ι c0) q) T) (valueRatio M c0 q ∘ j)) fun i => by
       refine Fin.cases ?_ (fun i => ?_) i
@@ -213,7 +213,7 @@ theorem of_dist_le2 (x : IsTrivialOn) (hTangentLift3 : ReductionTheoryFacts) (ex
       ((H2 _ q0).1 h))))) q0
   obtain ⟨W', u1, hWBound, rfl, -, hWProp⟩ := AnalyticInputs2.exists_lift_to_finer_level x hTangentLift3 exceptionRateNNReal hZeroLocusClosed nm int l l' d hW (.inl hV'.1) hWidthBound
   obtain ⟨τ', h3, s, -, h4⟩ := par _ hWBound τ hτ
-  refine (h4 ▸ scale_transfer_props H1 s (bound_of_combined_polynomial_families M τ')).trans (mul_eq_zero_of_right _ ?_)
+  refine (h4 ▸ aeval_smul_of_isHomogeneous H1 s (bound_of_combined_polynomial_families M τ')).trans (mul_eq_zero_of_right _ ?_)
   rw [map_mul, aeval_X, mul_eq_zero, or_iff_not_imp_right]
   refine fun h0 => (H2 _ h0).2 ((aeval_rename _ _ _).trans ?_)
   have := hGen τ' (hWBound h3) h0

@@ -102,7 +102,7 @@ theorem one2 (slotDegree : LocalGaloisTwistExistence) (ap : LocalIntegrality2) (
   obtain ⟨s, ms, δ, d0, hs⟩ := ap _ D.L l ⟨_, D.mem⟩ _ (R.ϱ l) G₀ (B.haAux7 R l) finiteIndex x₀ hXZero (‖(l : ℚ_[l])‖ ^ 3 / (β ^ 4 * (‖π‖ + 1))) (by positivity)
   obtain ⟨j, hFirst, hTwoLe⟩ := ((eventually_norm_pow_mul_lt (l := l) 1 d0).and (eventually_ge_atTop 2)).exists
   refine ⟨j, s, ms, fun p v σ E x w 𝔱 δ₀ M hM cn h lv hNoPrimeFactor => ?_⟩
-  obtain ⟨W, -, hWProps, -, hW, hExistsPoint⟩ := compare_of_coordinate_dependence hIgnore st hNormSmul R G realSquareMatrix F hM h (fun q : l = p => (Fact.out : l.Prime).ne_one ((Nat.coprime_self l).1
+  obtain ⟨W, -, hWProps, -, hW, hExistsPoint⟩ := exists_ladic_alignment_matrix hIgnore st hNormSmul R G realSquareMatrix F hM h (fun q : l = p => (Fact.out : l.Prime).ne_one ((Nat.coprime_self l).1
     (Nat.Coprime.coprime_dvd_left ((dvd_pow_self l (by omega)).trans hNoPrimeFactor) (q ▸ lv.2.2)))) ν.κ
   obtain ⟨le, _, z, f, d, -, T⟩ := (tor ta D).choose_spec h
   obtain ⟨-, ca', -⟩ := sl D U y _ 𝔱 _ z f d G.map9.1.1 F T le

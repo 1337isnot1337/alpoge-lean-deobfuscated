@@ -38,7 +38,7 @@ theorem exists_bounded_exponent_reduction (h1 : hMulBound6) (hS : ShearToMonicLe
   obtain ⟨e, e₁, he⟩ := GrowthBounds.PolyBoundedBy.ex <| (pr.add (p2.mul p2)).add ((GrowthBounds.PolyBoundedBy.const 8).mul GrowthBounds.PolyBoundedBy.id2)
   refine ⟨e, by rw [e₁]; decide, fun m F _ _ _ S f Y hAtZero3 hf hS0 => ?_⟩
   clear e₁ pr
-  obtain ⟨c, N₁, Q, hQProp, hc, nd, hNatDeg, lc, hQ, hQLast⟩ := shearMatrix h1 hS hAtZero3 hf
+  obtain ⟨c, N₁, Q, hQProp, hc, nd, hNatDeg, lc, hQ, hQLast⟩ := exists_bounded_shear_poly h1 hS hAtZero3 hf
   refine ⟨fun j => c 0 * S j.succ - c j.succ * S 0, fun σ L _ _ _ _ T baseHom2 ev N X Z hXProp hZProp M => ?_⟩
   have he : mem_roots_map_of_eval_eq_zero (X + X) + (X + X) * (X + X) + 8 * X ≤ X ^ e := he X hXProp
   refine ⟨by omega, ?_⟩
@@ -325,7 +325,7 @@ theorem explicit_model_with_generator (p1 : hMulBound6) (sh : ShearToMonicLeadin
     fun i => (hEvalHomEq _).trans (M.ev_eq_matrix_expression i), fun j => ⟨_, ((hHExpansion j).comp (one_le_two_pow2 X) scaleOfGrowthBound).mono (by omega)
       (((Control.htPos2 A).mul ((Control.htPos2 X).pow le_rfl)).le (by omega)), cG _⟩, ?_, fun f sf hf => ?_⟩, Q, sQ, hQEval⟩
   · rw [Nat.cast_mul, mul_assoc]
-    exact (scale_transfer_props n0 (one_le_two_pow2 _) hReduction ((h6 _ L T M.basis _ X _ (one_le_two_pow2 X)).1 (M.hs i)) (eA ▸ (M.hs i).2)).mono (by omega)
+    exact (diagonalEqualizer_pow_mul_of_valuation_bound n0 (one_le_two_pow2 _) hReduction ((h6 _ L T M.basis _ X _ (one_le_two_pow2 X)).1 (M.hs i)) (eA ▸ (M.hs i).2)).mono (by omega)
       (((bN'.pow le_rfl).mul ((Control.htPos2 X).mul ((Control.htPos2 _).pow le_rfl))).le (by omega))
   · have r1 := finrank_le_of_bound hBaseKernelLe (div_mem (var_mem_adjoin T 0) (natCast_mem _ (e 0))) hBMem eT (p := map (intPolyEval b) _ - Polynomial.C (T' 0))
       (fun h => by

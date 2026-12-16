@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LinearGroup.CoordinateAgreement
 open Matrix Module PureShimura2.L PureShimura2.Datum2
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 
 variable {D : Datum2} {y : Vec2 D.n ℝ}
 
@@ -57,7 +57,7 @@ theorem all_statements_of_orthogonal_to_both (lv : F.CanonicalHeights2) (overflo
       exact neg_mem_iff.1 this
     rw [sd, hFinMod, hFinMod, e]
 
-theorem ratio_eq_of_proportional2 {κ : Type} {a b : κ → ℂ} (h : Orthogonal2 a b) (i j : κ) : b i / b j = a i / a j := by
+theorem ratio_eq_of_proportional2 {κ : Type} {a b : κ → ℂ} (h : NonzeroScalarProportional a b) (i j : κ) : b i / b j = a i / a j := by
   obtain ⟨s, s0, rfl⟩ := h
   exact mul_div_mul_left _ _ s0
 
@@ -67,7 +67,7 @@ theorem zilber_pink_of_orthogonal_to_both (f1 : ThetaMatrixArithmetic.pairedRowP
   have B := (C.base 3 three_pos dvd_rfl).1
   have one : ∀ x ∈ D.X, ∀ γ ∈ D.level2 3, C.GaloisCompatibleData (RingEquiv.refl ℂ) x (act2 γ x) fun _ => γ.1 := fun x hx γ hγ =>
     (C.one x hx _ _).2 ⟨γ, hγ, rfl, fun N _ i j => by rw [sub_self]; exact dvd_zero _⟩
-  have hGaloisInv : ∀ σ : ℂ ≃+* ℂ, (∀ a ∈ k, σ a = a) → ∀ x x' v, C.GaloisCompatibleData σ x x' v → Orthogonal2 (fun i => σ (C.θ 3 x i)) (C.θ 3 x') :=
+  have hGaloisInv : ∀ σ : ℂ ≃+* ℂ, (∀ a ∈ k, σ a = a) → ∀ x x' v, C.GaloisCompatibleData σ x x' v → NonzeroScalarProportional (fun i => σ (C.θ 3 x i)) (C.θ 3 x') :=
     fun σ h x x' v m => ((C.ex 3 σ three_pos dvd_rfl (h _ hζ)).2 x x' v m (C.wf _ _ _ _ m).2.2.1).2.2
   refine ⟨fun γ hγ => ?_, fun σ h => ?_, fun x S H => ?_⟩
   · have m := (C.wf _ _ _ _ (one y hy γ hγ)).2.1

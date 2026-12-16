@@ -118,13 +118,13 @@ theorem height_bound_of_relation (hSC : SmallPolynomialProperties) (hIntegral59 
   rw [hHeightBound] at hShearEq
   set t' : Fin s → ℚ := fun i => S.leftCoordinateMap i.succ - e i * S.leftCoordinateMap 0 with ht'
   have hConstLe : h₀.natAbs ≤ X ^ constantCoeffExponent b := by
-    have h := hPolyBounds.2 (shearMatrix e H).natDegree
+    have h := hPolyBounds.2 (shearPoly e H).natDegree
     rw [Polynomial.coeff_natDegree, hlc] at h
     exact natAbs_le_of_constant_bound h
-  have hD : 1 ≤ (shearMatrix e H).natDegree := by
+  have hD : 1 ≤ (shearPoly e H).natDegree := by
     by_contra h0
-    have hNatDegZero : (shearMatrix e H).natDegree = 0 := by omega
-    have hc0 : (shearMatrix e H).coeff 0 = C h₀ := by rw [← hNatDegZero, Polynomial.coeff_natDegree, hlc]
+    have hNatDegZero : (shearPoly e H).natDegree = 0 := by omega
+    have hc0 : (shearPoly e H).coeff 0 = C h₀ := by rw [← hNatDegZero, Polynomial.coeff_natDegree, hlc]
     rw [Polynomial.eq_C_of_natDegree_eq_zero hNatDegZero, hc0, Polynomial.eval₂_C] at hShearEq
     simp at hShearEq
     exact hh₀ hShearEq
@@ -136,11 +136,11 @@ theorem height_bound_of_relation (hSC : SmallPolynomialProperties) (hIntegral59 
     · simp [hChiSpec]
   have hChiEmbedEval : ∀ P : IntegerPolynomialRing s, χ (integralClosureInclusion P) = algebraMap ℚ ℂ (aeval t' P) := fun P => RingHom.congr_fun hχ P
   have hChiEmbedConst : ∀ c : ℤ, χ (integralClosureInclusion (C c)) = (c : ℂ) := fun c => by rw [hChiEmbedEval]; simp
-  have hShearNe : shearMatrix e H ≠ 0 := fun h => by rw [h, Polynomial.natDegree_zero] at hD; omega
-  have hqm : ((Polynomial.integralNormalization (shearMatrix e H)).map integralClosureInclusion).Monic :=
+  have hShearNe : shearPoly e H ≠ 0 := fun h => by rw [h, Polynomial.natDegree_zero] at hD; omega
+  have hqm : ((Polynomial.integralNormalization (shearPoly e H)).map integralClosureInclusion).Monic :=
     (Polynomial.monic_integralNormalization hShearNe).map _
-  have hChiLeadingCoeff : (χ.comp integralClosureInclusion) (shearMatrix e H).leadingCoeff = (h₀ : ℂ) := by rw [hlc, RingHom.comp_apply, hChiEmbedConst]
-  have hNormRoot : (((Polynomial.integralNormalization (shearMatrix e H)).map integralClosureInclusion).map χ).IsRoot
+  have hChiLeadingCoeff : (χ.comp integralClosureInclusion) (shearPoly e H).leadingCoeff = (h₀ : ℂ) := by rw [hlc, RingHom.comp_apply, hChiEmbedConst]
+  have hNormRoot : (((Polynomial.integralNormalization (shearPoly e H)).map integralClosureInclusion).map χ).IsRoot
       ((h₀ : ℂ) * algebraMap ℚ ℂ (S.leftCoordinateMap 0)) := by
     rw [Polynomial.IsRoot.def, Polynomial.map_map, Polynomial.eval_map, ← hChiLeadingCoeff,
       Polynomial.integralNormalization_eval₂_leadingCoeff_mul hD, hχ, ← Polynomial.hom_eval₂, hShearEq, map_zero,
@@ -155,7 +155,7 @@ theorem height_bound_of_relation (hSC : SmallPolynomialProperties) (hIntegral59 
       refine integral_size_mono hIntegral59 hX (integral_size_mul hIntegral59 hX (integral_size_of_small_poly hIntegral59 hX (hPolyBounds.2 j))
         (integral_size_pow hIntegral59 hX (integral_size_of_small_poly hIntegral59 hX (small_poly_C (σ := Fin s) hConstLe)) _)) ?_
       exact Nat.add_le_add_left (Nat.mul_le_mul_right _ (by omega)) _
-  have hMappedNormalizationDegree : (((Polynomial.integralNormalization (shearMatrix e H)).map integralClosureInclusion).map (IntegralFunctionRing s).val.toRingHom).natDegree
+  have hMappedNormalizationDegree : (((Polynomial.integralNormalization (shearPoly e H)).map integralClosureInclusion).map (IntegralFunctionRing s).val.toRingHom).natDegree
       ≤ b := le_trans (by apply Polynomial.natDegree_map_le) (le_trans (by apply Polynomial.natDegree_map_le)
         ((nat_degree_integral_normalization_le _).trans hHeadCoeff))
   have hValEq : ∀ y : IntegralFunctionRing s, (IntegralFunctionRing s).val.toRingHom y = (y : FunctionFieldAlgebraicClosure s) := fun _ => rfl
@@ -192,7 +192,7 @@ theorem height_bound_of_relation (hSC : SmallPolynomialProperties) (hIntegral59 
         HasComplexGrowthBound X ((b * (M.natDegree - k) + 1) * integralSizeExponent b + (b * (M.natDegree - k) + 1)) z ∧
         (z : FunctionFieldAlgebraicClosure s) ∈ (RationalFunctionField4 s)⟮(τ : FunctionFieldAlgebraicClosure s)⟯ ∧
         ∀ (χ' : IntegralFunctionRing s →+* ℂ) (c : ℂ), χ' τ = h₀ * c →
-          χ' z = h₀ ^ (b * (M.natDegree - k)) * (shearMatrix e (M.coeff k)).eval₂ (χ'.comp integralClosureInclusion) c := by
+          χ' z = h₀ ^ (b * (M.natDegree - k)) * (shearPoly e (M.coeff k)).eval₂ (χ'.comp integralClosureInclusion) c := by
       intro k
       obtain ⟨hCoeffBounds, hCoeffSpec⟩ := small_shear_and_degree_le hSC e (M.coeff k) hX heLe (hMs.2 k)
       refine integral_size_scaled_eval hIntegral59 hX _ (hCoeffBounds.mono hX1 le_rfl (stage_le_bound b)) ?_ h₀
@@ -200,8 +200,8 @@ theorem height_bound_of_relation (hSC : SmallPolynomialProperties) (hIntegral59 
       rcases lt_or_ge k M.natDegree with hk | hk
       · exact hCoeffSpec.trans (Nat.le_mul_of_pos_right b (by omega))
       · rcases eq_or_lt_of_le hk with hk' | hk'
-        · rw [← hk', hMLe.coeff_natDegree]; simp [shearMatrix]
-        · rw [Polynomial.coeff_eq_zero_of_natDegree_lt hk']; simp [shearMatrix]
+        · rw [← hk', hMLe.coeff_natDegree]; simp [shearPoly]
+        · rw [Polynomial.coeff_eq_zero_of_natDegree_lt hk']; simp [shearPoly]
     choose z hHEval2 hAlgebraic hChi2 using hz
     have hnb : M.natDegree ≤ b := hMs.1
     generalize M.natDegree = n at hEvalZero hHEval2 hChi2 hnb

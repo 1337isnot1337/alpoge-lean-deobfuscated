@@ -69,7 +69,7 @@ theorem eq_bot_or_eq_of_minimal (overflow_le_bucket_capacity : F.SpecialLieStruc
     rw [ad_mul_vec_antisymm, mem_centralizer_iff2.1 (c b) v a, neg_zero]))
   exact funext fun i => Rat.cast_eq_zero.1 (congrFun this i)
 
-theorem left_independent_input_proof : {x | ∃ β : weights5 D.n D₁.n ℚ, β.rank = D₁.n ∧ UniformPowerComparison D₁ D ⊤ β x y}.Countable := by
+theorem countable_exists_fullRank_uniformPowerComparison : {x | ∃ β : weights5 D.n D₁.n ℚ, β.rank = D₁.n ∧ UniformPowerComparison D₁ D ⊤ β x y}.Countable := by
   have : Countable (weights5 D.n D₁.n ℚ) := inferInstanceAs (Countable (Fin D.n → Fin D₁.n → ℚ))
   rw [Set.setOf_exists]
   refine Set.countable_iUnion fun β => Set.Subsingleton.countable fun x a x' b => ?_
@@ -141,7 +141,7 @@ theorem kernel_bound_of_inputs (idealUnit : Siegel2.F.GaloisTransitivity) (hComb
   have hζ := (C₁.base 3 three_pos dvd_rfl).2
   have hkMid := hk.2.1
   have al : ∀ i j, IsAlgebraic ℚ (C₁.θ 3 D₁.y₀ i / C₁.θ 3 D₁.y₀ j) := fun i j => mem_algebraicNumbers_iff.1 (mem_of_isAlgebraic2 ((idealUnit _ countable_algebraic_numbers2).2.1 _
-      (((left_independent_input_proof (y := y)).image fun x => C₁.θ 3 x i / C₁.θ 3 x j).mono (by
+      (((countable_exists_fullRank_uniformPowerComparison (y := y)).image fun x => C₁.θ 3 x i / C₁.θ 3 x j).mono (by
     rintro _ ⟨σ, s, rfl⟩
     obtain ⟨u, m⟩ := (zilber_pink_of_orthogonal_to_both D C k₀ y hk).2.1 σ fun a b => s a (mem_algebraicNumbers_iff.2
       (IntermediateField.isAlgebraic_iff.1 (Algebra.IsAlgebraic.isAlgebraic (⟨a, b⟩ : k₀))))

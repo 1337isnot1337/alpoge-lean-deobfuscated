@@ -67,7 +67,7 @@ theorem exists_unit_factorization (d : IsValuationAdaptedBasis k O u i) {p : MvP
   exact mul_lt_one_of_lt_of_le d.2.1 (CoordinateValuations.W.valuation_aeval_le_one d _)
 theorem sub2 {O : ValuationSubring K} (o : BoundContext.Over k O) {S : Set K} (h : ∀ a ∈ S, a ∈ O) : ∀ a ∈ Algebra.adjoin k S, a ∈ O :=
   Algebra.adjoin_le (S := { O.toSubring with algebraMap_mem' := o }) h
-theorem exists_derivation_closed_set (d : IsValuationAdaptedBasis k O u i) (o : BoundContext.Over k O) {D : σ → Derivation k K K} (f : hFLe3 u D) {θ : K} {χ : Polynomial (IntermediateField.adjoin k (range u))} (t : IsEtaleGenerator O θ χ)
+theorem exists_derivation_closed_set (d : IsValuationAdaptedBasis k O u i) (o : BoundContext.Over k O) {D : σ → Derivation k K K} (f : TranscendenceBasisWithDualDerivations u D) {θ : K} {χ : Polynomial (IntermediateField.adjoin k (range u))} (t : IsEtaleGenerator O θ χ)
     (top : IntermediateField.adjoin (IntermediateField.adjoin k (range u)) {θ} = ⊤) (T : Finset K) (hT : ∀ a ∈ T, a ∈ O) :
     ∃ A ⊇ T, ∀ a ∈ A, a ∈ O ∧ ∀ j, D j a ∈ Algebra.adjoin k (A : Set K) := by
   classical

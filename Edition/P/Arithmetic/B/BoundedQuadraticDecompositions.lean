@@ -847,7 +847,7 @@ lemma bounded_decomp_mv_aeval (a : K) (ha : ‖a‖ ≤ 1) (hz : z ≠ 0) (hex :
     (bounded_decomp_prod H a _ _ fun i _ => bounded_decomp_pow H a (bounded_decomp_coordinate H hf he a ha hz hex i) _)
 
 lemma bounded_decomp_and_le_of_mem (a : K) (ha : ‖a‖ ≤ 1) (hz : z ≠ 0) (hex : ∃ w, IsRelevantValuation H a w) (g : F)
-    (hg : g ∈ compare_of_coordinate_dependence z c η) : HasBoundedDecomposition H a g ∧ ∀ w, IsRelevantValuation H a w → w g ≤ 1 := by
+    (hg : g ∈ localIntegralFractions z c η) : HasBoundedDecomposition H a g ∧ ∀ w, IsRelevantValuation H a w → w g ≤ 1 := by
   obtain ⟨A, B, hA, hB, hB0, rfl⟩ := hg
   constructor
   · rw [div_eq_mul_inv]
@@ -858,7 +858,7 @@ lemma bounded_decomp_and_le_of_mem (a : K) (ha : ‖a‖ ≤ 1) (hz : z ≠ 0) (
     exact boundary_mv_aeval_le_one H hf a hw A hA
 
 lemma valuation_eq_one_of_unit3 (a : K) (ha : ‖a‖ ≤ 1) (hz : z ≠ 0) (hex : ∃ w, IsRelevantValuation H a w) (g : F)
-    (hg : g ∈ compare_of_coordinate_dependence z c η) (hg' : g⁻¹ ∈ compare_of_coordinate_dependence z c η) (hg0 : g ≠ 0) : ∀ w, IsRelevantValuation H a w → w g = 1 := by
+    (hg : g ∈ localIntegralFractions z c η) (hg' : g⁻¹ ∈ localIntegralFractions z c η) (hg0 : g ≠ 0) : ∀ w, IsRelevantValuation H a w → w g = 1 := by
   intro w hw
   have a1 := (bounded_decomp_and_le_of_mem H hf he a ha hz hex g hg).2 w hw
   have a2 := (bounded_decomp_and_le_of_mem H hf he a ha hz hex g⁻¹ hg').2 w hw
@@ -871,7 +871,7 @@ lemma valuation_eq_one_of_unit3 (a : K) (ha : ‖a‖ ≤ 1) (hz : z ≠ 0) (hex
   exact lt_irrefl _ this
 
 lemma controlled_decomp_of_unit_mem (a : K) (ha : ‖a‖ ≤ 1) (hz : z ≠ 0) (hex : ∃ w, IsRelevantValuation H a w) (g : F)
-    (hg : g ∈ compare_of_coordinate_dependence z c η) (hg' : g⁻¹ ∈ compare_of_coordinate_dependence z c η) (hg0 : g ≠ 0) : Good H a ∅ g := by
+    (hg : g ∈ localIntegralFractions z c η) (hg' : g⁻¹ ∈ localIntegralFractions z c η) (hg0 : g ≠ 0) : Good H a ∅ g := by
   obtain ⟨x, hx1, hx2⟩ := (bounded_decomp_and_le_of_mem H hf he a ha hz hex g hg).1
   have h1 := valuation_eq_one_of_unit3 H hf he a ha hz hex g hg hg' hg0
   refine ⟨x, hx1, fun ρ hρ => ?_, fun haMem39 => ?_, fun b hb _ => hx2 _ (Or.inr ⟨b, hb, rfl⟩)⟩
@@ -938,7 +938,7 @@ lemma published_result : ExistsControlledSquareDecomposition := by
     have hQ' := hpz Q hQ
     set gScaled := g * Polynomial.aeval z Q / Polynomial.aeval z P with hGenDef2
     have hBaseNe : gScaled ≠ 0 := div_ne_zero (mul_ne_zero hg hQ') hP'
-    have hBaseInvMem : gScaled⁻¹ ∈ compare_of_coordinate_dependence z c η := by rw [hGenDef2, inv_div]; exact hGEq
+    have hBaseInvMem : gScaled⁻¹ ∈ localIntegralFractions z c η := by rw [hGenDef2, inv_div]; exact hGEq
     have hGEq2 : g = Polynomial.aeval z P * (Polynomial.aeval z Q)⁻¹ * gScaled := by
       rw [hGenDef2]; field_simp
     have hProdMem := isGrowthFunction_mul H a _ _ _ (isGrowthFunction_mul H a _ _ _

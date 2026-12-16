@@ -14,8 +14,8 @@ open Matrix Complex Siegel2
 
 variable {g r M : ℕ}
 
-theorem proportional_levelTheta_of_coord {T T' : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) (hT' : T' ∈ siegelBlockMatrices g r) (h : Orthogonal2 (co M T) (co M T'))
-    (o : UpperIndex r) : Orthogonal2 (eval2 M (tau2 T) (lowerUnit T *ᵥ normExponent o)) (eval2 M (tau2 T') (lowerUnit T' *ᵥ normExponent o)) := by
+theorem proportional_levelTheta_of_coord {T T' : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) (hT' : T' ∈ siegelBlockMatrices g r) (h : NonzeroScalarProportional (co M T) (co M T'))
+    (o : UpperIndex r) : NonzeroScalarProportional (eval2 M (tau2 T) (lowerUnit T *ᵥ normExponent o)) (eval2 M (tau2 T') (lowerUnit T' *ᵥ normExponent o)) := by
   obtain ⟨s, hs, e⟩ := h
   refine ⟨s * ex (quadratic_limit_of_bounded_defect (hSignSq T) o / 2) / ex (quadratic_limit_of_bounded_defect (hSignSq T') o / 2), div_ne_zero (mul_ne_zero hs (ex_ne_zero _)) (ex_ne_zero _),
     funext fun c => ?_⟩
@@ -28,8 +28,8 @@ theorem levelThetaNull_smul_of_coord {T T' : CoordinateFamily (g + r)} (hT : T �
     (e : co M T' = s • co M T) : bound_of_combined_polynomial_families M (tau2 T') = s • bound_of_combined_polynomial_families M (tau2 T) := funext fun c => by
   rw [Pi.smul_apply, ← coord_none_eq_thetaNull hT.1, ← coord_none_eq_thetaNull hT'.1, e]; rfl
 
-theorem proportional_levelTheta_integer {τ τ' : CoordinateFamily g} (h : Orthogonal2 (bound_of_combined_polynomial_families M τ) (bound_of_combined_polynomial_families M τ')) (a : SymplecticIndex g → ℤ) :
-    Orthogonal2 (eval2 M τ (intVecToReal a)) (eval2 M τ' (intVecToReal a)) := by
+theorem proportional_levelTheta_integer {τ τ' : CoordinateFamily g} (h : NonzeroScalarProportional (bound_of_combined_polynomial_families M τ) (bound_of_combined_polynomial_families M τ')) (a : SymplecticIndex g → ℤ) :
+    NonzeroScalarProportional (eval2 M τ (intVecToReal a)) (eval2 M τ' (intVecToReal a)) := by
   obtain ⟨s, hs, e⟩ := h
   refine ⟨s, hs, funext fun c => ?_⟩
   rw [Pi.smul_apply, ← zero_add (intVecToReal a), levelTheta_add_integer_shift, levelTheta_add_integer_shift, theta_at_zero_eq_theta_constants, theta_at_zero_eq_theta_constants, e, Pi.smul_apply, smul_eq_mul,
@@ -55,7 +55,7 @@ theorem hLiftCongr (hG : Good g M c₀ 𝒯) (γ : SubFamily (g + r)) (hγ : γ 
       ∀ i j, (M : ℤ) ∣ γ.1 (e3 g r (.inl i)) (.inr (Fin.natAdd g j)) := by
   obtain ⟨h, hp⟩ := (X.mem_projStabilizer_iff γ).1 hγ
   obtain ⟨-, γ₀, b, c, e0, e⟩ := (X.rho_inv_mul_rho g r).2.2.1 γ h
-  have hn : ∀ τ ∈ siegelProof g, Orthogonal2 (bound_of_combined_polynomial_families M τ) (bound_of_combined_polynomial_families M (act2 γ₀.1 τ)) := fun τ hτ => by
+  have hn : ∀ τ ∈ siegelProof g, NonzeroScalarProportional (bound_of_combined_polynomial_families M τ) (bound_of_combined_polynomial_families M (act2 γ₀.1 τ)) := fun τ hτ => by
     obtain ⟨t1, t2, -⟩ := (X.base_ad_cube_mul_vec g r).2.1 τ hτ 0 0 isSymm_zero
     obtain ⟨s, hs, hsProp⟩ := hp _ t1
     have := levelThetaNull_smul_of_coord t1 (X.arithmeticAction_mem_of_terms h t1) hsProp
@@ -92,13 +92,13 @@ theorem hLiftCongr (hG : Good g M c₀ 𝒯) (γ : SubFamily (g + r)) (hγ : γ 
     exact hb i j
 
 theorem sector_and_auxiliary_inputs (hG : Good g M c₀ 𝒯) (T : CoordinateFamily (g + r)) (hT : T ∈ siegelBlockMatrices g r) (T' : CoordinateFamily (g + r)) (hT' : T' ∈ siegelBlockMatrices g r)
-    (hp : Orthogonal2 (co M T) (co M T')) : ∃ γ ∈ degree_closure_realization g r M, T' = act2 γ.1 T := by
+    (hp : NonzeroScalarProportional (co M T) (co M T')) : ∃ γ ∈ degree_closure_realization g r M, T' = act2 γ.1 T := by
   have hM := hG.grading_rep.1
   have h2 : 2 ∣ M := dvd_trans ⟨2, rfl⟩ hG.grading_rep.2.1
   have hM' : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hM.ne'
   obtain ⟨κ, hκ, hKappa⟩ := id hp
   have en := levelThetaNull_smul_of_coord hT hT' hKappa
-  obtain ⟨γ₀, hc, hn, hSep10⟩ : ∃ γ₀ : SubFamily g, CongruentMod (2 * M) γ₀.1 1 ∧ (∀ τ ∈ siegelProof g, Orthogonal2 (bound_of_combined_polynomial_families M τ) (bound_of_combined_polynomial_families M (act2 γ₀.1 τ))) ∧
+  obtain ⟨γ₀, hc, hn, hSep10⟩ : ∃ γ₀ : SubFamily g, CongruentMod (2 * M) γ₀.1 1 ∧ (∀ τ ∈ siegelProof g, NonzeroScalarProportional (bound_of_combined_polynomial_families M τ) (bound_of_combined_polynomial_families M (act2 γ₀.1 τ))) ∧
       tau2 T' = act2 γ₀.1 (tau2 T) := by
     obtain ⟨γ₀, h0, hSep10⟩ := hG.base.sep (tau2 T) hT.2 (tau2 T') hT'.2 ⟨κ, hκ, en⟩
     have hn := ((X.a2 g M 𝒯 hG.grading_rep).1 γ₀).1 h0

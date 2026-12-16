@@ -101,7 +101,7 @@ theorem isAutomorphicOfWeight_mul {a b : ℕ} {f g : Vec2 D.n ℝ → ℂ} (hf :
 theorem isAutomorphicOfWeight_of_le {Γ' : Subgroup (IntGL D.n)} (hΓ : Γ' ≤ Γ) {k : ℕ} {f : Vec2 D.n ℝ → ℂ} (hf : isAutomorphicOfWeight D Γ k f) :
     isAutomorphicOfWeight D Γ' k f := ⟨hf.1, fun γ hγ => hf.2 γ (hΓ hγ)⟩
 
-theorem homogeneousCoefficients_iff_automorphic {M k : ℕ} {f : Vec2 D.n ℝ → ℂ} : D.hFLe3 M k f ↔ isAutomorphicOfWeight D (D.level2 M) k f := Iff.rfl
+theorem homogeneousCoefficients_iff_automorphic {M k : ℕ} {f : Vec2 D.n ℝ → ℂ} : D.IsAutomorphicForm M k f ↔ isAutomorphicOfWeight D (D.level2 M) k f := Iff.rfl
 
 theorem arithmeticAction_one8 (y : Vec2 D.n ℝ) : act2 (1 : IntGL D.n) y = y := by
   simp [act2]
@@ -253,7 +253,7 @@ theorem mul_mem_weightSpan2 {Γ : Subgroup (IntGL D.n)} {j k : ℕ} {a b : Modul
 theorem one_mem_weightSpan_zero (Γ : Subgroup (IntGL D.n)) : (1 : ModularFunctionAlgebra D M w) ∈ Point3 M w Γ 0 :=
   mem_weightSpan_iff.2 ⟨fun _ => 1, by rw [mul_zero]; exact isAutomorphicOfWeight_const_one Γ, by funext p; simp [hat]⟩
 
-theorem hat_mem_boundedStrip {k : ℕ} {f : Vec2 D.n ℝ → ℂ} (hf : D.hFLe3 M (w * k) f) : hat D k f ∈ ModularFunctionAlgebra D M w :=
+theorem hat_mem_boundedStrip {k : ℕ} {f : Vec2 D.n ℝ → ℂ} (hf : D.IsAutomorphicForm M (w * k) f) : hat D k f ∈ ModularFunctionAlgebra D M w :=
   Algebra.subset_adjoin ⟨k, f, hf, rfl⟩
 
 theorem iSup_weightSpan_eq_top : ⨆ k, Point3 M w (D.level2 M) k = ⊤ := by

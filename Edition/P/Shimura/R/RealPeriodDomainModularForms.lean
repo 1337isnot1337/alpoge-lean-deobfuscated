@@ -16,13 +16,13 @@ open PureShimura2.L (harm killing_det_ne_zero ad_zero hgZero2 cast_integral_matr
 variable {n : ℕ} {L : LieLattice2 n} {J₀ J : Fin n → ℝ} {Γ : Subgroup (GL (Fin n) ℤ)} {k : ℕ}
 
 variable (L J₀ Γ) in
-structure hFLe3 {d : ℕ} (k : ℕ) (f : (Fin n → Fin d → ℂ) → ℂ) : Prop where
+structure IsBoundedAutomorphicForm {d : ℕ} (k : ℕ) (f : (Fin n → Fin d → ℂ) → ℂ) : Prop where
   holo : AnalyticOn ℂ f {B | ∃ J, IsEigenFrame L J₀ J B}
   wt : ∀ J B, IsEigenFrame L J₀ J B → ∀ g : Matrix (Fin d) (Fin d) ℂ, g.det ≠ 0 → f (of B * g :) * g.det ^ k = f B
   inv : ∀ γ ∈ Γ, ∀ J B, IsEigenFrame L J₀ J B → f (hgZero2 ℂ γ * of B :) = f B
   bdd : ∃ C : ℝ, ∀ J B, IsEigenFrame L J₀ J B → ‖f B‖ ^ 2 * ‖((of B)ᴴ * killingMatrix2 L ℂ * of B).det‖ ^ k ≤ C
 variable (L J₀ Γ) in
-def vanishingFunctions (d : ℕ) : Set ((Fin n → ℝ) → ℂ) := {F | ∃ (k : ℕ) (f : (Fin n → Fin d → ℂ) → ℂ), hFLe3 L J₀ Γ k f ∧
+def vanishingFunctions (d : ℕ) : Set ((Fin n → ℝ) → ℂ) := {F | ∃ (k : ℕ) (f : (Fin n → Fin d → ℂ) → ℂ), IsBoundedAutomorphicForm L J₀ Γ k f ∧
   ∀ J ∈ PureShimura2.hermitianDomain2 L J₀, F J = 0 ↔ ∀ B, IsEigenFrame L J₀ J B → f B = 0}
 
 theorem closed_siegel_eq : PureShimura2.Closed2 L J₀ Γ = MixedShimura2.Closed2 (PureShimura2.hermitianDomain2 L J₀) (vanishingFunctions L J₀ Γ (PureShimura2.complexDimension2 L J₀)) := by
@@ -64,7 +64,7 @@ theorem sum3 {μ₀ : Fin n → ℂ} {s : Finset (Fin n → ℚ)} {f : (Fin n �
     choose! C c using fun χ m => (h χ m).bdd μ B b
     exact ⟨∑ χ ∈ s, C χ, fun a p => (norm_sum_le _ _).trans (Finset.sum_le_sum fun χ m => c χ m a p)⟩
 
-theorem vanishing_iff_at_one_frame (h : J₀ ∈ PureShimura2.periodPoints2 L) {d : ℕ} (hd : d = PureShimura2.complexDimension2 L J₀) {f : (Fin n → Fin d → ℂ) → ℂ} (m : hFLe3 L J₀ Γ k f)
+theorem vanishing_iff_at_one_frame (h : J₀ ∈ PureShimura2.periodPoints2 L) {d : ℕ} (hd : d = PureShimura2.complexDimension2 L J₀) {f : (Fin n → Fin d → ℂ) → ℂ} (m : IsBoundedAutomorphicForm L J₀ Γ k f)
     {F : Fin n → Fin d → ℂ} (p : IsEigenFrame L J₀ J F) : (∀ B, IsEigenFrame L J₀ J B → f B = 0) ↔ f F = 0 := by
   refine ⟨fun e => e F p, fun e B q => ?_⟩
   obtain ⟨B₀, b, c⟩ := frames h hd p.1
@@ -77,7 +77,7 @@ theorem vanishing_iff_at_one_frame (h : J₀ ∈ PureShimura2.periodPoints2 L) {
 
 theorem map_cast_eq (γ : GL (Fin n) ℤ) : (γ.1.map (Int.cast : ℤ → ℝ)).map ofReal = hgZero2 ℂ γ := Matrix.ext fun _ _ => ofReal_intCast _
 
-theorem up (h : J₀ ∈ PureShimura2.periodPoints2 L) (ar : ∀ γ ∈ Γ, PureShimura2.IsAut2 L J₀ γ) {f : Frame2 (trivialDatum L) (twistedBlock J₀) → ℂ} (m : hFLe3 L J₀ Γ k f) :
+theorem up (h : J₀ ∈ PureShimura2.periodPoints2 L) (ar : ∀ γ ∈ Γ, PureShimura2.IsAut2 L J₀ γ) {f : Frame2 (trivialDatum L) (twistedBlock J₀) → ℂ} (m : IsBoundedAutomorphicForm L J₀ Γ k f) :
     IsForm2 (trivialDatum L) (twistedBlock J₀) Γ k 0 fun B => f fun i j => ((killingMatrix2 L ℂ)⁻¹ * of B) i j := by
   have c : ∀ F : Matrix (Fin n) (Fin (complexDimension2 (trivialDatum L) (twistedBlock J₀))) ℂ, (killingMatrix2 L ℂ)⁻¹ * (killingMatrix2 L ℂ * F) = F := fun F =>
     nonsing_inv_mul_cancel_left _ F (killing_det_ne_zero (R := ℂ) h).isUnit
@@ -105,7 +105,7 @@ theorem up (h : J₀ ∈ PureShimura2.periodPoints2 L) (ar : ∀ γ ∈ Γ, Pure
     exact q J' F' p'
 
 theorem homogeneous_of_form (h : J₀ ∈ PureShimura2.periodPoints2 L) (ar : ∀ γ ∈ Γ, PureShimura2.IsAut2 L J₀ γ) {f : Frame2 (trivialDatum L) (twistedBlock J₀) → ℂ}
-    (m : IsForm2 (trivialDatum L) (twistedBlock J₀) Γ k 0 f) : hFLe3 L J₀ Γ k fun F => f fun i j => (killingMatrix2 L ℂ * of F) i j := by
+    (m : IsForm2 (trivialDatum L) (twistedBlock J₀) Γ k 0 f) : IsBoundedAutomorphicForm L J₀ Γ k fun F => f fun i j => (killingMatrix2 L ℂ * of F) i j := by
   refine ⟨m.holo.comp (analyticOn_left_mul_frame _ _) fun F ⟨J, p⟩ => ⟨_, (isFrame_complexModel_iff h F).2 p⟩, fun J F p g e => ?_, fun γ g J F p => ?_, ?_⟩
   · show f (killingMatrix2 L ℂ * (of F * g) :) * _ = _
     rw [← Matrix.mul_assoc]

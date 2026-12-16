@@ -99,7 +99,7 @@ theorem exists_analytic_map_with_width_bound {δ : archimedeanSum g → Point3 g
       (∀ t ξ, fderiv ℝ T t ξ = ∑ k, fderiv ℝ (fun t => signMatrix t k) t ξ • δ k (T t)) ∧
       ∀ t ξ Λ, 0 ≤ Λ → (∀ p, |fderiv ℝ (leftParameter p) t ξ| ≤ Λ) → (∀ i j, |fderiv ℝ (nu2 i j) t ξ| ≤ Λ) →
         (∀ k : Fin g, |fderiv ℝ (hIdem4 (k + 1)) t ξ| ≤ Λ) → normalizedDeviationSum (T t) (fderiv ℝ T t ξ) ≤ (levelBoundConstant g : ℝ) ^ 7 * Λ :=
-  let ⟨T, hSmooth17, HasPairedFlagTransfer, _, hBoundOne5, hBoundTwo2⟩ := compare_of_coordinate_dependence hs hd
+  let ⟨T, hSmooth17, HasPairedFlagTransfer, _, hBoundOne5, hBoundTwo2⟩ := exists_analytic_solution_and_fderiv_bound hs hd
   ⟨T, hSmooth17, HasPairedFlagTransfer, fun _ => exists_param_of_reduced hs HasPairedFlagTransfer, fderiv_injective_of_chart hs hSmooth17 HasPairedFlagTransfer, hBoundOne5, hBoundTwo2⟩
 
 end GrowthBounds.GraphParametrization

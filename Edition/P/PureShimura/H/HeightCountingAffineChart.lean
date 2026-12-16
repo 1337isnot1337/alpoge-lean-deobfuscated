@@ -62,7 +62,7 @@ theorem hom {κ : Type} {Q : MvPolynomial κ ℂ} {k : ℕ} (hQ : Q.IsHomogeneou
   simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, this]
   ring
 theorem frameEquations {A κ : Type} [Fintype κ] {X V : Set A} {θ : A → κ → ℂ} (h : Siegel2.F.Closed2 X (Siegel2.F.coordForm θ) V) :
-    ∃ (n : ℕ) (Q : Fin n → MvPolynomial κ ℂ), ∀ y ∈ X, ∀ x, Siegel2.Orthogonal2 x (θ y) → (y ∈ V ↔ ∀ i, eval x (Q i) = 0) := by
+    ∃ (n : ℕ) (Q : Fin n → MvPolynomial κ ℂ), ∀ y ∈ X, ∀ x, Siegel2.NonzeroScalarProportional x (θ y) → (y ∈ V ↔ ∀ i, eval x (Q i) = 0) := by
   obtain ⟨T, hT, rfl⟩ := h
   obtain ⟨n, Q, hQ⟩ := Siegel2.Count2.exists_finite_defining_polynomials {Q : MvPolynomial κ ℂ | (∃ k, Q.IsHomogeneous k) ∧ (fun y => eval (θ y) Q) ∈ T}
   refine ⟨n, Q, fun y hy x ⟨s, s0, e⟩ => ?_⟩

@@ -22,9 +22,9 @@ noncomputable section
 attribute [local irreducible] SupplementaryConsequences.slotDegree SupplementaryConsequences.T
 variable {Ω L σ τ ι ι' : Type} [Field Ω] [Field L] {g g' n m : ℕ}
 
-theorem ratio_scalar_descends [Algebra Ω L] [Fintype ι] {M κ d : ℕ} {I : Ideal (hFLe3 M Ω)} (hm : Hom I) (t : Algebra.trdeg Ω (hFLe3 M Ω ⧸ I) = (κ + 1 : ℕ))
+theorem ratio_scalar_descends [Algebra Ω L] [Fintype ι] {M κ d : ℕ} {I : Ideal (FinSuccPolynomial M Ω)} (hm : Hom I) (t : Algebra.trdeg Ω (FinSuccPolynomial M Ω ⧸ I) = (κ + 1 : ℕ))
     (K : IntermediateField Ω L) (p : (I.map (map (algebraMap Ω K))).IsPrime) {z : Fin (M + 1) → L} (h : I ≤ defectIdeal Ω z) {o} (e : z o = 1)
-    {f : Fin κ → _} (a : AlgebraicIndependent K (z ∘ f)) {P : ι → hFLe3 M Ω} (m : ∀ l, (P l).IsHomogeneous d)
+    {f : Fin κ → _} (a : AlgebraicIndependent K (z ∘ f)) {P : ι → FinSuccPolynomial M Ω} (m : ∀ l, (P l).IsHomogeneous d)
     (i : LinearIndependent Ω fun l => Ideal.Quotient.mk I (P l)) : LinearIndependent K fun l => aeval z (P l) := by
   refine Fintype.linearIndependent_iff.2 fun c u l => (Module.forall_dual_apply_eq_zero_iff Ω _).1 fun φ =>
     Fintype.linearIndependent_iff.1 i (fun l => φ (c l)) ?_ l
@@ -41,8 +41,8 @@ theorem ratio_scalar_descends [Algebra Ω L] [Fintype ι] {M κ d : ℕ} {I : Id
     ((comp_aeval_apply z (IsScalarTower.toAlgHom Ω L _) _).symm.trans ((congrArg _ (h (hm Q q j))).trans (map_zero _))) _)
 theorem vectorToMatrix [Fintype ι] [Fintype ι'] (e : ι ≃ ι') (O : ValuationSubring L) (s : ι' → L) : maxValuation2 O (s ∘ e) = maxValuation2 O s := by
   rw [maxValuation2, maxValuation2, ← Finset.univ_map_equiv_to_embedding e, Finset.sup_map]; rfl
-theorem exists_aeval_eq_homogeneous_eval [Algebra Ω L] {M e : ℕ} {P : hFLe3 M Ω} (h : P.IsHomogeneous e) : ∃ α : (Fin (M + 1) → Fin (e + 1)) → _, ∀ x : Fin (M + 1) → L,
-    aeval x P = hFixedPair (fun μ => algebraMap Ω L (P.coeff (α μ))) x := (left_supplement_of_base h).imp fun α u x => by
+theorem exists_aeval_eq_homogeneous_eval [Algebra Ω L] {M e : ℕ} {P : FinSuccPolynomial M Ω} (h : P.IsHomogeneous e) : ∃ α : (Fin (M + 1) → Fin (e + 1)) → _, ∀ x : Fin (M + 1) → L,
+    aeval x P = hFixedPair (fun μ => algebraMap Ω L (P.coeff (α μ))) x := (exists_fin_expansion_of_isHomogeneous h).imp fun α u x => by
   rw [← aeval_homogeneous_form]; exact congrArg (aeval x) u.symm
 theorem orbitPoint [Algebra Ω L] {M e : ℕ} {v : σ ⊕ τ → L} {c : (Fin (M + 1) → Fin (e + 1)) → MvPolynomial σ Ω} (h : ∀ μ, (c μ).totalDegree ≤ g)
     (s : Fin (M + 1) → τ) : isChartPlace Ω v (g + e) (hFixedPair (fun μ => aeval (v ∘ .inl) (c μ)) fun l => v (.inr (s l))) := by

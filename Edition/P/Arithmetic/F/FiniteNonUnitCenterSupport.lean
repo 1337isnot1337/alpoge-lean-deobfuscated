@@ -81,7 +81,7 @@ theorem span_minimal_prime {O : ValuationSubring K} {q : PrimeSpectrum (X.chart2
     rw [← hO]; exact hw
   have he : (g : K)⁻¹ = (c : K)⁻¹ ^ N * ((c : K) ^ N / g) := by
     rw [inv_pow, ← mul_div_assoc, inv_mul_cancel₀ (pow_ne_zero N hc0), one_div]
-  exact inv_not_mem_local_ring (q := P) hg0 hGMemP (he ▸ (compare_of_coordinate_dependence P).mul_mem ((compare_of_coordinate_dependence P).pow_mem h1 N) h2)
+  exact inv_not_mem_local_ring (q := P) hg0 hGMemP (he ▸ (localRingSubalgebra P).mul_mem ((localRingSubalgebra P).pow_mem h1 N) h2)
 
 theorem finite_chart_valuations_nonunit_pair (hD : ModelDivisorHasUniformizerAndConstants) (X : ImportedModel L K) (b : Fin (X.M + 1)) {g h : K}
     (hg : g ∈ X.chart2 b) (hh : h ∈ X.chart2 b) (hg0 : g ≠ 0) (hhNe3 : h ≠ 0) :

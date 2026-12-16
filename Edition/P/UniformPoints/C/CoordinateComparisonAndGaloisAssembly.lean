@@ -28,5 +28,5 @@ theorem fiber_power_bound_of_growth_bases (left_supplement_of_base : UniformBoun
   obtain ⟨hPolyBounds, hTopGram, hRatioBound, hFourthPower⟩ := basis_finrank_and_height_of_relation d₀.algebraic_independent_generators d₀.top d₀.ne d₀.ev (l.trans c2)
   obtain ⟨m, m0, u, h⟩ := en k₀ ((s + 1) ^ (s + 1)) (minimalBreakpoints (of_lie_slices_and_uniform_bounds coordWeight) k₀ _ f (tr.trans (Nat.cast_le.2 (Nat.pow_le_pow_right (Nat.succ_pos s)
     (Fintype.card_option.trans_le (Nat.succ_le_succ c1)))))) Ω₀ R₀ _ _ t₀ y₀ D hIndexCardLe hScaledIndexLe hD interpBase g₀ ⟨c1.trans c2, hPolyBounds, hTopGram, thetaBase, hRatioBound, hFourthPower⟩
-  exact ⟨m, m0, (discriminant_estimates_le_bound rfl u).trans hn, h⟩
+  exact ⟨m, m0, (le_ack_8_of_le_ackIterate rfl u).trans hn, h⟩
 end UniformPoints2.ReductionAndGaloisComparison.V

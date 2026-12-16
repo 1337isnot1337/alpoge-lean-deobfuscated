@@ -24,8 +24,8 @@ theorem measurable_weightedSum (s t : B → ℝ≥0) : Measurable (ratio_scalar_
   unfold ratio_scalar_descends; fun_prop
 theorem measurable_coordSum : Measurable (lowerUnit : logT B → B → ℝ) := by
   unfold lowerUnit; fun_prop
-namespace Orthogonal2
-variable (P : Orthogonal2)
+namespace AuxiliaryEstimateParameters
+variable (P : AuxiliaryEstimateParameters)
 theorem measurableSet_lower_region : MeasurableSet (P.admissibleRegion : Set (logT B)) := by
   unfold admissibleRegion lowerUnit; measurability
 theorem measurableSet_boundary_region : MeasurableSet (P.exceptionalRegion : Set (logT B)) := by
@@ -88,7 +88,7 @@ private theorem flat (j : B → ℕ) {κ : ℝ} (hκ : 0 < κ) (hε : 0 < P.ε)
   have := GaussianDensities.measure_real_near_const_density j hκ hS hfin fun ω hω =>
     GaussianDensities.product_density_near_bound j hκ hε hε' hA hAN hN (hMeasurable2 ω hω)
   simpa only [hVolumeScale, hr, mul_assoc] using this
-end Orthogonal2
+end AuxiliaryEstimateParameters
 
 private theorem exists_gaussian_tail_cutoff (b : ℕ) {n ε : ℝ} (hn : 0 < n) (hε : 0 < ε) :
     ∃ A : ℝ, 1 ≤ A ∧ 20 * n ≤ A ∧ Real.exp (-(A / (4 * n)) ^ 2) * 3 ^ b ≤ ε ^ 2 * ε ^ b := by
@@ -113,7 +113,7 @@ private theorem gaussian_density_scale_cancel (j : B → ℕ) (A d : ℝ) {σ : 
   ring
 
 theorem exists_scaled_parameters (j : B → ℕ) {ε : ℝ} (hε : 0 < ε) (hε' : 100 * (Fintype.card B + 1) * ε ≤ 1) :
-    ∃ A ρ v₀ σ₀ : ℝ, 0 < A ∧ 0 < v₀ ∧ ∀ σ, σ₀ ≤ σ → ∃ P : Orthogonal2, P.A = A * σ ∧ P.N = ε / A * σ ∧
+    ∃ A ρ v₀ σ₀ : ℝ, 0 < A ∧ 0 < v₀ ∧ ∀ σ, σ₀ ≤ σ → ∃ P : AuxiliaryEstimateParameters, P.A = A * σ ∧ P.N = ε / A * σ ∧
       P.R = ρ * σ ∧
       P.ε = ε ∧ P.withinBounds j (σ ^ 2) ∧ v₀ ≤ P.r * volume.real (simplex B P.N) := by
   obtain ⟨n, hn, hjn⟩ : ∃ n : ℝ, 0 < n ∧ ∀ β, (j β : ℝ) + 1 ≤ n :=
@@ -149,7 +149,7 @@ theorem exists_scaled_parameters (j : B → ℕ) {ε : ℝ} (hε : 0 < ε) (hε'
   have hrs : r * σ ^ Fintype.card B = c := by
     rw [hr, ← mul_assoc ε ν σ]; exact gaussian_density_scale_cancel j A (ε * ν) hSigmaPos
   have hr0 : 0 < r := by rw [hr]; exact mul_pos (hd _ hκ _) (by positivity)
-  obtain ⟨P, hPA, hPN, hPDelta, hPR, hPε, hPProp, hPs⟩ : ∃ P : Orthogonal2, P.A = A * σ ∧ P.N = ν * σ ∧
+  obtain ⟨P, hPA, hPN, hPDelta, hPR, hPε, hPProp, hPs⟩ : ∃ P : AuxiliaryEstimateParameters, P.A = A * σ ∧ P.N = ν * σ ∧
       P.Δ = ε * (ν * σ) ∧ P.R = ρ * σ ∧ P.ε = ε ∧ P.r = r ∧ P.s = A * σ / (2 * n) :=
     ⟨⟨_, _, _, _, _, _, _⟩, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
   have hPNPos : 0 < P.N := by rw [hPN]; positivity
@@ -168,7 +168,7 @@ theorem exists_scaled_parameters (j : B → ℕ) {ε : ℝ} (hε : 0 < ε) (hε'
     all_goals
       have h1 := hω.1 β
       have h2 := hG _ hω.2 β
-      simp only [lowerUnit, Orthogonal2.y] at h1 h2
+      simp only [lowerUnit, AuxiliaryEstimateParameters.y] at h1 h2
       exact ⟨abs_le.2 ⟨by linarith, by linarith⟩, abs_le.2 ⟨by linarith, by linarith⟩⟩
   refine ⟨P, hPA, hPN, hPR, hPε, ⟨hPε ▸ hε, hPε ▸ hε', by rw [hPDelta, hPε, hPN], ?_, hPAPos,
     ?_, hPProp ▸ hr0, fun G hG hGSpec20 => P.flat j hκ (hPε ▸ hε) (hPε ▸ hε') hPAPos.le hPDeltaNonneg hAN hNN hPR2 hGSpec20

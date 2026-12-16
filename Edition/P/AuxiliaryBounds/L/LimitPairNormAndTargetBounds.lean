@@ -50,7 +50,7 @@ theorem gram_le_gram_map_map (O : GrowthLiftData D η l G) (u u' : W.M.F) : pair
   O.T.inducedMap.inner_add_inner_nonpos u u'
 theorem norm_from_zero_map (O : GrowthLiftData D η l G) (u : W.M.F) : norm2 (O.inducedMap u) = norm2 u :=
   O.T.inducedMap.normOf_transfer u
-variable [W.IsDense] (O : GrowthLiftData D η l G) (h : Orthogonal2 p η l) (hG : Good D η l j G)
+variable [W.IsDense] (O : GrowthLiftData D η l G) (h : WindowBounds p η l) (hG : Good D η l j G)
 include h hG
 theorem equivariantPolarFamily_up : EquivariantPolarFamily (G.up (j + 1)) :=
   (hG.up_properties_of_le h j.le_succ).1

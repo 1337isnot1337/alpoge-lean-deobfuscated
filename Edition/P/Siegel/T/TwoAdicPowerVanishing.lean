@@ -119,7 +119,7 @@ theorem two_pow_dvd_sub_of_pow (M : Module.End ℤ V) (φ : V →+ ℤ) (x : V) 
     exact dvd_add ih (Dvd.intro _ rfl)
 end
 
-theorem exists_torsion_mul_eval_ne_zero : CommonNonvanishingElement := by
+theorem common_nonvanishing_element : CommonNonvanishingElement := by
   classical
   intro G V _ _ y Φ hy
   induction Φ using Finset.induction_on with

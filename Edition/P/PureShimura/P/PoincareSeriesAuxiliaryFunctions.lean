@@ -18,7 +18,7 @@ variable {s : ℕ} {w : smallCols s} {D : Datum2} {c : ThetaCoordinateChange D} 
 variable (D) in
 def IsSummableMajorant (Ψ : Vec2 D.n ℝ → ℝ) (e : ℕ) (u : D.level2 3 → ℝ) : Prop := (∀ y, 0 ≤ Ψ y) ∧ Summable u ∧ (∀ γ, 0 ≤ u γ) ∧ ∀ y ∈ D.X,
   (∀ γ : D.level2 3, Ψ (act2 γ.1 y) ≤ (1 + ‖y‖) ^ e * u γ) ∧ ∃ δ : D.level2 3, ∀ γ : D.level2 3, Ψ (act2 γ.1 y) ≤ u (γ * δ)
-lemma exists_summable_growth_majorant (cn : ProjectiveThetaImageInvariance) (mult : SummableGramOverCongruence) (hTheta25 : ThetaDecayBeatsPolynomial) (coordForm : ∀ i, D.hFLe3 3 k fun y => C.θ 3 y i) : ∃ e, ∀ (n : ℕ) (C₀ : ℝ), 0 ≤ C₀ →
+lemma exists_summable_growth_majorant (cn : ProjectiveThetaImageInvariance) (mult : SummableGramOverCongruence) (hTheta25 : ThetaDecayBeatsPolynomial) (coordForm : ∀ i, D.IsAutomorphicForm 3 k fun y => C.θ 3 y i) : ∃ e, ∀ (n : ℕ) (C₀ : ℝ), 0 ≤ C₀ →
     ∃ u, IsSummableMajorant D (fun y => C₀ * thetaGrowthWeight (C.θ 3) (C.𝒯 3) k n y * blockMinGram D y ^ e) e u := by
   obtain ⟨e, u, hSummable13, hu⟩ := mult D
   refine ⟨e, fun n C₀ C0 => ?_⟩
@@ -106,7 +106,7 @@ theorem analytic_side_assembly : AnalyticSideAssembly := by
   intro wronskian_frame_change hSelect sec hCoordModel hPeriodModel cn _ _ _ mult chart_translation_jacobian tb hTheta25 hLiftData exists_int_lift_of_reduction local_relation_propagation boundedMeasurable_holds level2 D C p hp c₁ p1
   obtain ⟨c, -⟩ := hCoordModel D
   obtain ⟨k, -, hk⟩ := (first_index_card_le_two_pow_T C).full
-  have coordForm : ∀ i, D.hFLe3 3 k fun y => C.θ 3 y i := fun i =>
+  have coordForm : ∀ i, D.IsAutomorphicForm 3 k fun y => C.θ 3 y i := fun i =>
     mul_one k ▸ (hk 1 _).2 ⟨X i, isHomogeneous_X _ _, fun y _ => (eval_X _).symm⟩
   obtain ⟨s, I, bas⟩ := exists_transcendence_basis (embed2 (C.θ 3) c₁ p)
   have ex : ∀ {M a} {𝒜 : Fin (a + 1) → SquareMatrix D.n ℚ}, GradingRep M 𝒜 → 𝒜 0 = 1 → ∃ c₀, C.θ M p c₀ ≠ 0 ∧

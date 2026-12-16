@@ -154,7 +154,7 @@ theorem ad_cast_map_eq (a : Vec2 D.n ℤ) : (ad D.L ℝ (countable_algebraicClos
 
 open PureShimuraBounds2.K in
 set_option synthInstance.maxSize 9999 in
-theorem discriminant_estimates_le_bound {n c κ : ℕ} (b : PureShimuraBounds2.ContainsSpecialLinear2 κ) (l : n ≤ κ) (lc : c ≤ PureShimuraBounds2.A 1 κ) : ((2 + 2) ^ c + n * (n * (n * (κ * κ) * 1) *
+theorem nested_pow_le_A_nine {n c κ : ℕ} (b : PureShimuraBounds2.ContainsSpecialLinear2 κ) (l : n ≤ κ) (lc : c ≤ PureShimuraBounds2.A 1 κ) : ((2 + 2) ^ c + n * (n * (n * (κ * κ) * 1) *
     (n * (((1 + (n + n)) ^ (n * (n + n)) * ((n + n) * (n * (n * (n * ((n * (n * (n * (n * (2 * κ) * (n * (2 * κ))))) + 2) ^ c * 2) * κ)))) ^ 2 + 2) ^ c *
       (n * ((n * (n * (n * (n * (2 * κ) * (n * (2 * κ))))) + 2) ^ c * 2))))) + 2) ^ c ≤ PureShimuraBounds2.A 9 κ := by
   have k : levelPowerOperator (ackScale 0 (size_bound_mono_ack b)) κ 0 := ⟨(lt_ack_right 6 κ).le⟩
@@ -175,7 +175,7 @@ theorem relation_consequence_of_bounds : PureShimuraBounds2.G.MinimalSubspaceSpa
   let p₂ : ℕ[X] := C D.n * ((C ((1 + (D.n + D.n)) ^ (D.n * (D.n + D.n))) * (C (D.n + D.n) * (C D.n * (C D.n * (p₁ * C κ)))) ^ 2 + C 2) ^ c * p₁)
   refine fun U y x h l sp => mono ?_ ((Nat.le_of_succ_le (poly_eval_le_pow (((X + C 2) ^ c + C D.n * (C κ' * p₂) + C 2) ^ c) x)).trans
     (Nat.pow_le_pow_right (by omega) (by
-      simp only [p₂, p₁, eval_mul, eval_add, eval_pow, eval_C, eval_X, ← hκ']; exact discriminant_estimates_le_bound hCoreInput hScaleChain.1 lc)))
+      simp only [p₂, p₁, eval_mul, eval_add, eval_pow, eval_C, eval_X, ← hκ']; exact nested_pow_le_A_nine hCoreInput hScaleChain.1 lc)))
   have m := admissible_minimal_subspace h.1
   have le : D.partner y ≤ U := sInf_le h.2
   have id := ideal_bounded h l

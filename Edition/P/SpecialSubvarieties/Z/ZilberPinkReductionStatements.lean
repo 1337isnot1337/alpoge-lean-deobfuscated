@@ -17,15 +17,15 @@ open Matrix PureShimura2 MixedShimura3 MixedShimura3.MixedDatum MvPolynomial
 open PureShimuraBounds2 (ContainsSpecialLinear2 A MonotoneWithAckermannLowerBound StrongGrowth hxPolar integerLogHeight flagWeightsSatisfy hasBoundedCoords coeffBound2 isBoundedDatum ReducedFourVertexData SourceSlot LevelFunction)
 open ZilberPink3 (RelationInput RankPresentation StepFiber CoordinateRelationDegreeBound PolynomialKernelTestBound OptimalSubvarietyBounds2)
 open GrowthBounds (IsCutOutByHomogeneousEquations CoordDual)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (coordForm IsOptimalAt GaloisRelated)
 open MixedShimura2.Special2 (ComplexSubfield mem_roots_map_of_eval_eq_zero ht logRootDiscriminant2 LaurentPoly isInertConjugate)
 
 section
 variable (S : SpecialPointSystem)
-def natSmulCancels (b : ℕ) : Prop := Fintype.card S.κ ≤ b ∧ flagWeightsSatisfy b S.ζ ∧ (∀ T ∈ S.𝒯, T.card ≤ b) ∧ coeffBound2 b fun x : S.κ → ℂ => ∃ p ∈ S.X, Orthogonal2 (S.θ p) x
+def natSmulCancels (b : ℕ) : Prop := Fintype.card S.κ ≤ b ∧ flagWeightsSatisfy b S.ζ ∧ (∀ T ∈ S.𝒯, T.card ≤ b) ∧ coeffBound2 b fun x : S.κ → ℂ => ∃ p ∈ S.X, NonzeroScalarProportional (S.θ p) x
 def polyMap {S S' : SpecialPointSystem} (R : S.IsTranslationBound S') (b : ℕ) : Prop :=
-  coeffBound2 b fun z : (S.κ → ℂ) × (S'.κ → ℂ) => ∃ p p', R.R p p' ∧ Orthogonal2 (S.θ p) z.1 ∧ Orthogonal2 (S'.θ p') z.2
+  coeffBound2 b fun z : (S.κ → ℂ) × (S'.κ → ℂ) => ∃ p p', R.R p p' ∧ NonzeroScalarProportional (S.θ p) z.1 ∧ NonzeroScalarProportional (S'.θ p') z.2
 def ForAllThetaCoordinateModels (R : ℕ) (Q : ∀ μ, (Fin μ → ℂ) → ℕ → ℝ → S.A → Prop) : Prop := ∀ μ ≤ R, ∀ 𝒢 : Set (MvPolynomial (Fin μ ⊕ S.κ) ℤ), RankPresentation R 𝒢 →
   ∀ a d (H t : ℝ), ∀ p ∈ StepFiber S.X S.θ 𝒢 a, RelationInput a d H → RelationInput (Sum.elim a (mem_roots_map_of_eval_eq_zero (S.θ p))) d t → ¬ IsOptimalAt S.X S.θ S.sp (StepFiber S.X S.θ 𝒢 a) p → Q μ a d H p
 def fiberHeightBound (R c : ℕ) : Prop := ForAllThetaCoordinateModels S R fun _ a d H p => RelationInput (Sum.elim a (mem_roots_map_of_eval_eq_zero (S.θ p))) d ((d + H + 2) ^ c)
@@ -33,7 +33,7 @@ def sourceThreeBounds (R c : ℕ) : Prop := ForAllThetaCoordinateModels S R fun 
   ∃ (σ : ℂ ≃+* ℂ) (p' : S.A), (∀ i, σ (a i) = a i) ∧ GaloisRelated S.X S.θ σ p p' ∧ S.Id c p'
 def levelFromHeightBound (c : ℕ) : Prop := ∀ p ∈ S.X, ∀ d (t : ℝ), RelationInput (mem_roots_map_of_eval_eq_zero (S.θ p)) d t → ∃ N : ℕ, (N : ℝ) ≤ (d + t + 2) ^ c ∧ S.KernelTestBounds (S.sp p) N
 def AdaptedValuationEstimates (R c : ℕ) : Prop := ∀ e V, 0 < e → e ≤ R → IsCutOutByHomogeneousEquations S.X S.θ Set.univ R V → ∀ (k N : ℕ) (T : Finset S.A), 1 ≤ N →
-  (∀ p ∈ T, p ∈ V ∧ S.sd p = k ∧ ∃ N' ≤ N, S.KernelTestBounds (S.sp p) N') → (∀ p ∈ T, ∀ q ∈ T, Orthogonal2 (S.θ p) (S.θ q) → p = q) →
+  (∀ p ∈ T, p ∈ V ∧ S.sd p = k ∧ ∃ N' ≤ N, S.KernelTestBounds (S.sp p) N') → (∀ p ∈ T, ∀ q ∈ T, NonzeroScalarProportional (S.θ p) (S.θ q) → p = q) →
   c * (N : ℝ) ^ (1 / (e : ℝ)) < T.card → ∃ p ∈ T, IsOptimalAt S.X S.θ S.sp V p
 def BoundedDegreeAlgebraicRelations (c : ℕ) : Prop := S.KernelTestBounds S.X c ∧ ∀ N, {Z | S.SpecialSet2 Z ∧ S.KernelTestBounds Z N}.ncard ≤ (N + 2) ^ c ∧
   ∀ Z, S.SpecialSet2 Z → S.KernelTestBounds Z N → CoordinateRelationDegreeBound S.θ (S.complexDimension2 Z) ((N + 2) ^ c) Z
@@ -59,7 +59,7 @@ structure PowerOfTwoConstraints (uniformAuxiliaryCoordinateData : Set P → Prop
   sub : ∀ Z, isSpecial Z → Siegel2.F.Subvariety2 (Set.univ.pi fun _ => X) (coordForm fun p (c : Fin j → κ) => ∏ i, θ (p i) (c i)) Z
   left_independent_input_proof : {Z | isSpecial Z}.Countable ∧ ∀ p ∈ Set.univ.pi fun _ => X, IsLeast {Z | isSpecial Z ∧ p ∈ Z} (neighborhood p)
   up : ∀ Y (Z : Fin j → Set P) (p : Fin j → P), uniformAuxiliaryCoordinateData Y → (∀ i, SpecialSet2 (Z i) ∧ p i ∈ Y ∩ Z i) → ∀ T, IsLeast {T | SpecialSet2 T ∧ Y ⊆ T} T →
-    (∀ i, Z i ⊆ T) → ∃ p' : Fin j → P, (∀ i, p' i ∈ X ∧ Orthogonal2 (θ (p i)) (θ (p' i))) ∧ (Siegel2.F.dim (Set.univ.pi fun _ => X)
+    (∀ i, Z i ⊆ T) → ∃ p' : Fin j → P, (∀ i, p' i ∈ X ∧ NonzeroScalarProportional (θ (p i)) (θ (p' i))) ∧ (Siegel2.F.dim (Set.univ.pi fun _ => X)
       (coordForm fun p (c : Fin j → κ) => ∏ i, θ (p i) (c i)) (neighborhood p') : ℤ) ≤ s + ∑ i, ((Siegel2.F.dim X (coordForm θ) (Z i) : ℤ) +
         Siegel2.F.dim X (coordForm θ) Y - Siegel2.F.dim X (coordForm θ) T)
   low : ∀ V Y (p : Fin j → P), Siegel2.F.Subvariety2 X (coordForm θ) V → IsLeast {Y | uniformAuxiliaryCoordinateData Y ∧ V ⊆ Y} Y → (∀ i, p i ∈ V) →
@@ -89,12 +89,12 @@ def AnalyticCurveCounting : Prop := On2 S 6 fun g M a _ R => ∀ (e : ℕ) (β :
 def LiftedCountingEstimates : Prop := On2 S 7 fun _ _ a f R => AdaptedValuationEstimates f.toFamily2 R (F R) ∧ ∀ e V, 0 < e → e ≤ R → IsCutOutByHomogeneousEquations f.toFamily2.X f.toFamily2.θ Set.univ R V → ∀ s ∈ a.B.X a.r,
   ∀ (k : ℕ) (N : ℝ) (T : Finset (a.B.P a.r)), 1 ≤ N →
     (∀ p ∈ T, p ∈ V ∧ f.toFamily2.sd p = k ∧ MixedShimura2.Special2.smallAdmissibleCorrespondence a.𝔲 N s.1 p.1 ∧ levelPowerOperator a.B.E N (a.B.flipFirstBlock p) (a.B.flipFirstBlock s)) →
-    (∀ p ∈ T, ∀ q ∈ T, Orthogonal2 (a.θ S p) (a.θ S q) → p = q) → F R * N ^ (1 / (e : ℝ)) < T.card → ∃ p ∈ T, IsOptimalAt f.toFamily2.X f.toFamily2.θ f.toFamily2.sp V p
+    (∀ p ∈ T, ∀ q ∈ T, NonzeroScalarProportional (a.θ S p) (a.θ S q) → p = q) → F R * N ^ (1 / (e : ℝ)) < T.card → ∃ p ∈ T, IsOptimalAt f.toFamily2.X f.toFamily2.θ f.toFamily2.sp V p
 def LiftedRelationBounds : Prop := On2 S 7 fun _ _ _ f R => BoundedDegreeAlgebraicRelations f.toFamily2 (F R)
 def WeaklySpecialComplexity : Prop := On2 S 8 fun g M a _ R => ∀ (l : a.B.L a.r) x, IsAdmissibleExtension l x → SizeAtMost2 l R →
-  coeffBound2 (F R) fun z : MixedShimura2.PreservesUpper g a.r M × Fin ((S.C a.B.D).r M) → ℂ => ∃ p ∈ relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l x), Orthogonal2 (stateAt (MixedShimura2.co M) ((S.C a.B.D).θ M) p) z
-def BoundedLocalDataPrimes : Prop := On2 S 8 fun _ _ a f R => coeffBound2 (F R) fun z : (f.toFamily2.κ → ℂ) × (Fin ((S.C a.B.E).r 3) → ℂ) => ∃ p ∈ a.B.X a.r, Orthogonal2 (a.θ S p) z.1 ∧
-  Orthogonal2 ((S.C a.B.E).θ 3 (a.B.flipFirstBlock p)) z.2
+  coeffBound2 (F R) fun z : MixedShimura2.PreservesUpper g a.r M × Fin ((S.C a.B.D).r M) → ℂ => ∃ p ∈ relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l x), NonzeroScalarProportional (stateAt (MixedShimura2.co M) ((S.C a.B.D).θ M) p) z
+def BoundedLocalDataPrimes : Prop := On2 S 8 fun _ _ a f R => coeffBound2 (F R) fun z : (f.toFamily2.κ → ℂ) × (Fin ((S.C a.B.E).r 3) → ℂ) => ∃ p ∈ a.B.X a.r, NonzeroScalarProportional (a.θ S p) z.1 ∧
+  NonzeroScalarProportional ((S.C a.B.E).θ 3 (a.B.flipFirstBlock p)) z.2
 def HeightGapAlternative : Prop := ∀ D R, isBoundedDatum D R → ∀ A : ℝ, 2 ≤ A → ∀ y y' (k : ComplexSubfield) [NumberField k] ξ, ThetaCoordinatesOver (S.C D) y k ξ → (S.C D).Support2 k y' →
   H.Small2 D y (A ^ F R) ∨ LaurentPoly k (fun O => H.errorSubspace (S.C D) y O ∨
     (isInertConjugate (mem_roots_map_of_eval_eq_zero ((S.C D).θ 3 y)) (mem_roots_map_of_eval_eq_zero ((S.C D).θ 3 y')) O ∧ y' ∉ PureShimura2.relfinrank_bounds_of_orbit_card (D.level2 3) {y})) (ht ξ / A + A ^ F R)

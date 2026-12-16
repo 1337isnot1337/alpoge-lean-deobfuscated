@@ -16,11 +16,11 @@ structure StructuralData (k Ω : Type) [Field k] [Field Ω] [Algebra k Ω] where
   top : adjoin k (Set.range b) = ⊤
   two : 2 ≤ δ
   pos : 0 < κ
-  I : Ideal (hFLe3 M Ω)
+  I : Ideal (FinSuccPolynomial M Ω)
   hom : Hom I
   interp : ∀ (L : Type) [Field L] [Algebra Ω L], (I.map (MvPolynomial.map (algebraMap Ω L))).IsPrime
-  dim : Algebra.trdeg Ω (hFLe3 M Ω ⧸ I) = (κ + 1 : ℕ)
-  F : Fin (M + 1) → hFLe3 M Ω
+  dim : Algebra.trdeg Ω (FinSuccPolynomial M Ω ⧸ I) = (κ + 1 : ℕ)
+  F : Fin (M + 1) → FinSuccPolynomial M Ω
   mapFilt : ∀ j, (F j).IsHomogeneous δ
   maps : ∀ P ∈ I, bind₁ F P ∈ I
   right_base_of_compatible_forms : ∀ (L : Type) [Field L] [Algebra Ω L] (O : ValuationSubring L) (x : Fin (M + 1) → L), (∀ c : k, algebraMap Ω L (algebraMap k Ω c) ∈ O) →
@@ -45,9 +45,9 @@ def FrameReduction.P (D : FrameReduction d σ) : Set (Fin (D.M + 1) → σ.Q) :=
 structure DenseDynamicalData (d : ℕ) (σ : InfiniteDepthScaling) extends toS : FrameReduction d σ where
   κ : ℕ
   pos : 0 < κ
-  dim : Algebra.trdeg σ.Q (hFLe3 M σ.Q ⧸ I) = (κ + 1 : ℕ)
+  dim : Algebra.trdeg σ.Q (FinSuccPolynomial M σ.Q ⧸ I) = (κ + 1 : ℕ)
   diagonal_equalizer_stable : ∀ x ∈ toS.P, ∃ c : σ.Q, c • map_mem2 F x ∈ toS.P
-  dense : ∀ (G : hFLe3 M σ.Q) e, G.IsHomogeneous e → G ∉ I → ∃ x ∈ toS.boundedHeightPoints 1, eval x G ≠ 0
+  dense : ∀ (G : FinSuccPolynomial M σ.Q) e, G.IsHomogeneous e → G ∉ I → ∃ x ∈ toS.boundedHeightPoints 1, eval x G ≠ 0
 def DenseDynamicalData.IsLinearlyNormal2 (D : DenseDynamicalData d σ) : Prop := (∀ G ∈ D.I, G.IsHomogeneous 1 → G = 0) ∧ ∀ (L : Type) [Field L] [Algebra σ.Q L] (x : Fin (D.M + 1) → L),
   defectIdeal σ.Q x = D.I → ∀ a ∈ adjoin σ.Q (Set.range x), (∀ O : ValuationSubring L, Over σ.Q O → O.valuation a ≤ maxValuation2 O x) →
     a ∈ Submodule.span σ.Q (Set.range x)
@@ -61,7 +61,7 @@ structure TaggedIndex (d : ℕ) (σ : InfiniteDepthScaling) extends DenseDynamic
   one : σ.indicatorWeight y.uncurry = 1
   coefficientDescent_holds : sectionDefect (adjoin ℚ (Set.range y.uncurry)) I F
 abbrev TaggedIndex.E (D : TaggedIndex d σ) : IntermediateField ℚ σ.Q := adjoin ℚ (Set.range D.y.uncurry)
-abbrev TaggedIndex.J (D : TaggedIndex d σ) : Ideal (hFLe3 D.M D.E) := D.I.comap (MvPolynomial.map (algebraMap D.E σ.Q))
+abbrev TaggedIndex.J (D : TaggedIndex d σ) : Ideal (FinSuccPolynomial D.M D.E) := D.I.comap (MvPolynomial.map (algebraMap D.E σ.Q))
 def DenseDynamicalData.WeightTendsToZero (D : DenseDynamicalData d σ) : Prop := Tendsto D.ω σ.U (nhds 0)
 def AdaptedPolynomialBasis : Prop := ¬ Small2 → ∃ σ, ∃ D : DenseDynamicalData 1 σ, D.WeightTendsToZero
 def GaloisEquivThetaRatios : Prop := ∀ σ (D : DenseDynamicalData 1 σ), D.WeightTendsToZero → ∃ D : DenseDynamicalData 1 σ, D.WeightTendsToZero ∧ D.IsLinearlyNormal2
@@ -76,7 +76,7 @@ def FiniteHeightLogJacobianCondition (d : ℕ) : Prop := ∃ c : ℕ, ∀ (σ : 
 def hErrorNonneg2 (d : ℕ) : Prop := ∀ σ (D : TaggedIndex d σ), ∃ (A : IncidenceData D.J) (C₀ : ℝ≥0∞), C₀ ≠ ⊤ ∧ ∀ a m, ∃ C : Matrix (Fin m → Fin (A.r a)) (Fin m → Fin (A.r a)) σ.Q,
   C.det ≠ 0 ∧ ∀ x : Fin m → Fin (D.M + 1) → σ.Q, (∀ i, x i ∈ D.toS.P) → AlgIndependent D.J D.κ x → σ.indicatorWeight (C *ᵥ toTensor2 (A.P a) x) ≤ C₀
 def IsKeyConsistent (d : ℕ) : Prop := ∀ σ (D : TaggedIndex d σ), ∃ (A : IncidenceData D.J) (B : ∀ a, Matrix (Fin (A.r a)) (Fin (A.r a)) σ.Q) (Y : Set (Fin (D.M + 1) → σ.Q)),
-  (∀ a, (B a).det ≠ 0) ∧ (∀ (G : hFLe3 D.M σ.Q) e, G.IsHomogeneous e → G ∉ D.I → ∃ x ∈ Y, eval x G ≠ 0) ∧ ∀ x ∈ Y, x ∈ D.toS.P ∧
+  (∀ a, (B a).det ≠ 0) ∧ (∀ (G : FinSuccPolynomial D.M σ.Q) e, G.IsHomogeneous e → G ∉ D.I → ∃ x ∈ Y, eval x G ≠ 0) ∧ ∀ x ∈ Y, x ∈ D.toS.P ∧
     ∀ a, ∀ z ∈ ({x, map_mem2 D.F x} : Set (Fin (D.M + 1) → σ.Q)), σ.indicatorWeight (B a *ᵥ fun j => aeval z (A.P a j)) = 0
 def special_conjugation_invariance : Prop := ResidueBox → (FiniteHeightLogJacobianCondition 1 → DerivationHeights.HomogeneousReductionInterpolation → hErrorNonneg2 1) ∧ ∀ d, FiniteHeightLogJacobianCondition d → HomogeneousReductionInterpolation → hErrorNonneg2 d
 def DenseVanishingFromTensorBounds : Prop := ∀ d, hErrorNonneg2 d → IsKeyConsistent d

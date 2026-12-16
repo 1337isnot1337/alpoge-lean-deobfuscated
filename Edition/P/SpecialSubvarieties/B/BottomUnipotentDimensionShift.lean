@@ -12,7 +12,7 @@ noncomputable section
 namespace ShimuraComponentBounds.IsSaturated2
 open Matrix PureShimura2 MixedShimura3 Set Module
 open MixedShimura3.MixedDatum hiding up
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (coordForm ImportedModel NoetherianClosedSystem compare_of_coordinate_dependence)
 open MixedShimura2.ProjectiveTransfer (closed_subset_ambient mem_closed_of_proportional)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
@@ -27,7 +27,7 @@ theorem frameEquations {A : Type} {X : Set A} {𝓕 𝓖 : Set (A → ℂ)} (e :
 theorem sigma_mem_of_mem_domain (e : CoordinateRankEmbedding D μ₀ r B 𝔲) : ∀ μ ∈ MixedShimura3.hermitianDomain2 D μ₀, e.σ μ ∈ B.X r := fun μ u => ((e.pt μ _).1 ⟨u, rfl⟩).1
 theorem htPos2 : MixedShimura3.domain2 D μ₀ ⊤ = MixedShimura3.hermitianDomain2 D μ₀ := sep_eq_self_iff_mem_true.2 fun _ _ => PureShimura2.L.mem_span_iff_functionals.2 fun _ => trivial
 theorem change_support_weight_bound (hOrderAux : formClosureAndSeparation) (p : μ₀ ∈ MixedShimura3.periodPoints2 D) (e : CoordinateRankEmbedding D μ₀ r B 𝔲) (gp : e.IsLevelCompatible M Γ) {κ : Type} [Fintype κ] {θ : B.P r → κ → ℂ} {𝒯}
-    (hFinMod : ImportedModel (B.X r) θ 𝒯) (par : ∀ x ∈ B.X r, ∀ z ∈ B.X r, Orthogonal2 (θ x) (θ z) ↔ z ∈ MixedDatum.relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g 𝔲, ⊥) x))
+    (hFinMod : ImportedModel (B.X r) θ 𝒯) (par : ∀ x ∈ B.X r, ∀ z ∈ B.X r, NonzeroScalarProportional (θ x) (θ z) ↔ z ∈ MixedDatum.relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g 𝔲, ⊥) x))
     (sf : ∀ x ∈ B.X r, x ∈ scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g 𝔲, ⊥) x) (cS : Siegel2.F.Closed2 (B.X r) (coordForm θ) (MixedDatum.relfinrank_bounds_of_orbit_card M (e.σ '' MixedShimura3.hermitianDomain2 D μ₀)))
     (coordinate_closed_implies_growth_closed : ∀ W, Siegel2.F.Closed2 (MixedShimura3.hermitianDomain2 D μ₀) (coordForm fun μ => θ (e.σ μ)) W → Siegel2.F.Closed2 (MixedShimura3.hermitianDomain2 D μ₀) (polynomialGrowthFunctions D μ₀) W)
     (hPrimeCase : ∀ W, Siegel2.F.Closed2 (MixedShimura3.hermitianDomain2 D μ₀) (MixedShimura3.forms2 D μ₀ Γ) W → Siegel2.F.Closed2 (MixedShimura3.hermitianDomain2 D μ₀) (coordForm fun μ => θ (e.σ μ)) W) :

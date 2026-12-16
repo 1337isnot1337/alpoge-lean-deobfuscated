@@ -1,6 +1,6 @@
 /- Reading edition
-Assembles closure, slope, regularity and right invertibility results into the field
-arithmetic hypotheses used by subsequent curve arguments.
+Collects the integral closure properties, the dimension estimate for spaces with
+bounded poles, regularity under reduction and the lifting of integral residues.
 -/
 
 import P.GeometricBounds.P.PoleBoundedDimensionLowerBound

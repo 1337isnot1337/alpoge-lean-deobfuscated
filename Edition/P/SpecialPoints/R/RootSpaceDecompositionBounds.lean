@@ -86,7 +86,7 @@ theorem weight_vector_bound_of_inputs (h : DominatesIterates F G) (lin : GaloisA
     exact smul_left_injective ℂ x0 (f.symm.trans (w t o).1) ▸ g
   exact ⟨d, left_ne_zero_of_smul v0, fun i => alg_bound_mono (v2 i) ((s.succ_of_scale_by_q 5).ge.trans (fin h b 6)), v3⟩
 
-theorem scale_transfer_props {J U} {A : IntSquareMatrix r} (P : RationalSlTwoFrame L J E A U) {s : Fin r → ℂ} (s0 : ∀ i, s i ≠ 0)
+theorem exists_rescaled_frame {J U} {A : IntSquareMatrix r} (P : RationalSlTwoFrame L J E A U) {s : Fin r → ℂ} (s0 : ∀ i, s i ≠ 0)
     (m : ∀ i k, (s i • P.e i) k ∈ E₀ ∧ ((s i)⁻¹ • P.f i) k ∈ E₀) :
     ∃ P' : RationalSlTwoFrame L J E₀ A U, P'.μ = P.μ ∧ ∀ i, P'.e i = s i • P.e i ∧ P'.f i = (s i)⁻¹ • P.f i := by
   have b : ∀ (c d : ℂ) x y, monoElt L ℂ (c • x) (d • y) = (c * d) • monoElt L ℂ x y := fun c d x y => by
@@ -136,7 +136,7 @@ theorem rep (h : DominatesIterates F G) (progression2 : EigenvectorHeightBound F
         (fin h c.1 _)
     · exact mul_mem (mul_mem (add_mem (d2 j) (d2 j)) (inv_mem (Support2.monoElt (Support2.monoElt d2 hEqD) d2 j))) (hEqD k)
   choose d d0 d1 using this
-  obtain ⟨P', p, q⟩ := scale_transfer_props P d0 fun i k => (d1 i k).2
+  obtain ⟨P', p, q⟩ := exists_rescaled_frame P d0 fun i k => (d1 i k).2
   exact ⟨P', ⟨le_trans v (IntermediateField.adjoin.mono _ _ _ fun _ a => ⟨a.1, alg_bound_mono a.2 (fin h c.1 0)⟩), fun i =>
     ⟨(q i).1 ▸ fun k => (d1 i k).1.1, (q i).2 ▸ fun k => (d1 i k).1.2⟩⟩, p, fun i => ⟨_, (q i).1, by
       rw [(q i).2, smul_inv_smul₀ (d0 i)]⟩⟩

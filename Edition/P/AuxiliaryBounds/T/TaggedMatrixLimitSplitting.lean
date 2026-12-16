@@ -22,7 +22,7 @@ open _root_.AuxiliaryTheory
 open MetricCone CompleteCATZeroSpace PrimeCoordinates PrimeCoordinates.DigitPartitions
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {j : ℕ} {η l η' l' : ℝ} {D : WeightedSupportData W} {G : DigitFamily W j}
 
-variable [W.IsDense] {O : GrowthLiftData D η l G} (h : PrimeCoordinates.Orthogonal2 p η l) (hG : Good D η l j G)
+variable [W.IsDense] {O : GrowthLiftData D η l G} (h : PrimeCoordinates.WindowBounds p η l) (hG : Good D η l j G)
   {u Φ : W.M.F}
 include h hG
 theorem HasTaggedMatrixLimit.box_input_coord_eq_swap_box (hΦ : HasTaggedMatrixLimit O η' l' u Φ) : Φ ⊞₂ upperThreshold η' l' • G.up (j + 1) (evenBasisForm p j 2) =
@@ -79,7 +79,7 @@ theorem HasTaggedMatrixLimit.split (hΦ : HasTaggedMatrixLimit O η' l' u Φ) :
       (determined_comp _ Prod.swap),
     pair_proj_box_of_indep (nondegenerate_pair_iff.1 (nondegenerate_pair_swap_assoc2 nondegenerate_pair_input_var_coord_two)).2.2 (fst_factors_through_pair _ _)
       (hSymm9.outputNode _ (generalPosition_evenBasisForm 1).exists_uniform_multiplier_of_lifts) (hSymm9.eqv.perm_apply_eq_of_fixes_torsion (generalPosition_evenBasisForm 1).exists_uniform_multiplier_of_lifts) hScaledPhiFixed, ← keep] at e
-theorem HasTaggedMatrixLimit.lift (hΦ : HasTaggedMatrixLimit O η' l' u Φ) (h' : PrimeCoordinates.Orthogonal2 p η' l') {a a' : ℝ → ℝ≥0}
+theorem HasTaggedMatrixLimit.lift (hΦ : HasTaggedMatrixLimit O η' l' u Φ) (h' : PrimeCoordinates.WindowBounds p η' l') {a a' : ℝ → ℝ≥0}
     (hu : SaturatedFiltration O (residue_zero_iff_exists_nsmul p l') a a' u) :
     O.Lift (upperThreshold η' l') (energy η' l') (orbitExtension (evenBasisForm p j 0) (stabilizerProj (evenBasisForm p j 0) Φ)) := by
   have hψ := is_admissible_weight_energy (p := p) η' l'

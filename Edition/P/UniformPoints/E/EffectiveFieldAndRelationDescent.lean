@@ -62,7 +62,7 @@ theorem exists_transcendenceBasis_subfamily [Algebra k L] [Fintype ι] {x : ι �
   exact (isTranscendenceBasis_equiv _).2 ht
 theorem fg_of_finite_generating_family [Algebra k L] [Finite ι] {x : ι → L} (top : adjoin k (range x) = ⊤) : FinitelyGeneratedExtension k L :=
   ⟨(finite_range x).toFinset, by rwa [Finite.coe_toFinset]⟩
-theorem left_independent_input_proof [Algebra k L] [Countable k] (f : FinitelyGeneratedExtension k L) : Countable L := by
+theorem countable_of_finitelyGeneratedExtension [Algebra k L] [Countable k] (f : FinitelyGeneratedExtension k L) : Countable L := by
   obtain ⟨S, h⟩ := f
   have := cardinalMk_adjoin_le k (S : Set L)
   rw [h, topEquiv.toEquiv.cardinal_eq] at this
@@ -158,7 +158,7 @@ theorem fin (pow : GenericCompositumExists) (sub : GeneralTypeStableUnderBaseCha
   have := charZero_of_algebra k Ω
   obtain ⟨L, _, _, j, hGenericCopies⟩ := pow.1 Ω R (fg_of_finite_generating_family top) (Fin n)
   obtain ⟨fL, -, -, hfLSpec, li, -⟩ := pow.2 Ω R (fg_of_finite_generating_family top) interp L (Fin n) j hGenericCopies
-  have := left_independent_input_proof fL
+  have := countable_of_finitelyGeneratedExtension fL
   obtain ⟨φ⟩ := emb L
   obtain ⟨σ, y, hy⟩ := exists_isTranscendenceBasis' D R
   have algebraic_independent_generators : AlgebraicIndependent Ω fun p : Fin n × Fin d => ((φ.comp (j p.1)).comp D.val) (u p.2) :=
@@ -531,7 +531,7 @@ theorem base_proof {K ι : Type} [Field K] [Algebra Coordinates4.Qbar K] [IsAlgC
     adjoin_eq_top_of_le _ _ (adjoin.mono _ _ _ (range_subset_iff.2 fun l => ⟨_, ⟨l, rfl⟩, rfl⟩))
   exact ⟨adjoin Coordinates4.Qbar (range η), algebraicClosure (adjoin Coordinates4.Qbar (range η)) K, inferInstance, inferInstance, inferInstance, inferInstance,
     inferInstance, inferInstance, inferInstance, inferInstance, IsAlgClosure.isAlgClosed (adjoin Coordinates4.Qbar (range η)), inferInstance,
-    left_independent_input_proof (fg_of_finite_generating_family t), _, t, rfl⟩
+    countable_of_finitelyGeneratedExtension (fg_of_finite_generating_family t), _, t, rfl⟩
 theorem adjoin_aeval_ratios_le {K L ν α : Type} [Field K] [Field L] [Algebra K L] (ξ : ν → L) (a : α → MvPolynomial ν K) (b : MvPolynomial ν K) :
     adjoin K (range fun i => aeval ξ (a i) / aeval ξ b) ≤ adjoin K (range ξ) :=
   adjoin_le_iff.2 (range_subset_iff.2 fun _ => (mem_adjoin_range_iff K ξ _).2 ⟨_, _, rfl⟩)

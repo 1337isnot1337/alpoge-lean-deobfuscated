@@ -15,11 +15,11 @@ theorem embed2 {G : ι → Q} (h : Corresponds k G) (i j : ι) : G i / G j ∈ k
   obtain ⟨y, m, c, c0, rfl⟩ := h
   rw [Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul, mul_div_mul_left _ _ c0]
   exact div_mem (m i) (m j)
-theorem affine_coord_mem_of_corresponds {G : Fin 2 → Q} (h : Corresponds k G) {u : Q} (p : Orthogonal2 G ![1, u]) : u ∈ k := by
+theorem affine_coord_mem_of_corresponds {G : Fin 2 → Q} (h : Corresponds k G) {u : Q} (p : NonzeroScalarProportional G ![1, u]) : u ∈ k := by
   obtain ⟨c, c0, rfl⟩ := p
   simpa [c0] using embed2 h 1 0
 theorem corresponds_mul_supported {G μ : ι → Q} (m : Support2 k μ) : Corresponds k G → Corresponds k (μ * G) := fun ⟨y, h, c, c0, e⟩ => ⟨μ * y, fun i => mul_mem (m i) (h i), c, c0, by rw [e, mul_smul_comm]⟩
-theorem affine_pair_mul_proportional {G : Fin 2 → Q} {u : Q} (μ : Q) : Orthogonal2 G ![1, u] → Orthogonal2 (![1, μ] * G) ![1, u * μ] := fun ⟨c, c0, e⟩ =>
+theorem affine_pair_mul_proportional {G : Fin 2 → Q} {u : Q} (μ : Q) : NonzeroScalarProportional G ![1, u] → NonzeroScalarProportional (![1, μ] * G) ![1, u * μ] := fun ⟨c, c0, e⟩ =>
   ⟨c, c0, by rw [e]; exact funext (Fin.forall_fin_two.2 ⟨by simp, by simp; ring⟩)⟩
 theorem conjugate_minor_le_of_ratio_bound (hs : ∀ z ∈ k, v z ≤ 1 → v (s z - z) ≤ ρ) (hRhoNonneg16 : 0 ≤ ρ) {G : Fin 2 → Q} (h : Corresponds k G) {i j : Fin 2} (le : v (G j) ≤ v (G i)) :
     v (G i * s (G j) - G j * s (G i)) ≤ ρ * (localSupNorm v G * localSupNorm v (s ∘ G)) := by
@@ -32,7 +32,7 @@ theorem conjugate_minor_le_of_ratio_bound (hs : ∀ z ∈ k, v z ≤ 1 → v (s 
     field_simp
   rw [e, map_mul, map_mul]
   exact mul_le_mul_of_nonneg_right (hs _ (embed2 h j i) (by rw [map_div₀]; exact div_le_one_of_le₀ le (v.nonneg _))) (mul_nonneg (v.nonneg _) (v.nonneg _))
-theorem not_congruent_of_separated_unit_twist (hNonarch5 : IsNonarchimedean v) (hs : ∀ z ∈ k, v z ≤ 1 → v (s z - z) < 1) {G G' : Fin 2 → Q} {u ζ : Q} (h : Orthogonal2 G ![1, u]) (h' : Orthogonal2 G' ![1, ζ * u])
+theorem not_congruent_of_separated_unit_twist (hNonarch5 : IsNonarchimedean v) (hs : ∀ z ∈ k, v z ≤ 1 → v (s z - z) < 1) {G G' : Fin 2 → Q} {u ζ : Q} (h : NonzeroScalarProportional G ![1, u]) (h' : NonzeroScalarProportional G' ![1, ζ * u])
     (m : ζ * u ∈ k) (u1 : v u = 1) (hValZeta2 : v ζ = 1) (hValSubOne2 : 1 ≤ v (ζ - 1)) : G ≠ 0 ∧ s ∘ G' ≠ 0 ∧ ¬ ProjectivelyCongruent v G (s ∘ G') := by
   obtain ⟨c, c0, rfl⟩ := h
   obtain ⟨d, d0, rfl⟩ := h'
@@ -88,7 +88,7 @@ theorem log_prime_le_coeff_sum_or_discriminant {p l n r r' a M N D : ℕ} {Δ : 
     (hs : ∀ z ∈ k, v z ≤ 1 → v (s z - z) < 1) (hF : ∀ z ∈ k, z ∈ F ∧ s z ∈ F) (d : ∀ z ∈ F, v z < 1 → v z ^ D ≤ (p : ℝ)⁻¹)
     (hUniformK : ∃ π ∈ k, π ≠ 0 ∧ v π < 1 ∧ ∀ z ∈ k, z ≠ 0 → ∃ n : ℤ, v z = v π ^ n) (hUniformF : ∃ π ∈ F, π ≠ 0 ∧ v π < 1 ∧ ∀ z ∈ F, z ≠ 0 → ∃ n : ℤ, v z = v π ^ n)
     (α β γ : Fin n → Fin r → Fin 2 → Q) (oβ : ∀ j i, Corresponds k (β j i)) (hCorresponds : ∀ j i, Corresponds k (γ j i)) {j : Fin r → Fin n} {c ζ : Fin r → Q}
-    (hc : ∀ i, c i ∈ k ∧ c i ≠ 0 ∧ IsPrimitiveRoot (ζ i) l ∧ Orthogonal2 (α (j i) i) ![1, c i] ∧ Orthogonal2 (β (j i) i) ![1, ζ i * c i])
+    (hc : ∀ i, c i ∈ k ∧ c i ≠ 0 ∧ IsPrimitiveRoot (ζ i) l ∧ NonzeroScalarProportional (α (j i) i) ![1, c i] ∧ NonzeroScalarProportional (β (j i) i) ![1, ζ i * c i])
     (hRPos31 : 0 < r) (hN : n * (2 * M + 1) ≤ N) (hr : 4 * N * r ≤ (4 * N + 1) * r')
     (lex : ∀ j (μ : Fin 2 → Q) ϖ (I : Finset (Fin r)), ϖ ≠ 0 → v ϖ < 1 → (∀ i, v ((μ * γ j i) 0 * s ((μ * γ j i) 1) - (μ * γ j i) 1 * s ((μ * γ j i) 0)) ≤
       v ϖ * (localSupNorm v (μ * γ j i) * localSupNorm v (s ∘ (μ * γ j i)))) → (∀ i ∈ I, μ * α j i ≠ 0 ∧ s ∘ (μ * β j i) ≠ 0 ∧ ¬ ProjectivelyCongruent v (μ * α j i) (s ∘ (μ * β j i))) →
@@ -219,7 +219,7 @@ theorem corresponds_mulVec {A : Matrix κ ι Q} (m : ∀ i, Support2 k (A i)) : 
   ⟨A *ᵥ y, fun i => sum_mem fun j _ => mul_mem (m i j) (h j), c, c0, by rw [e, mulVec_smul]⟩
 theorem mem_homogeneous_span_of_linear_combination {f : Z → Q} (c : κ → Q) (g : κ → Z → Q) (h : ∀ j, g j ∈ homogeneousEvaluationSpan e y) (e1 : ∀ z, f z = ∑ j, c j * g j z) : f ∈ homogeneousEvaluationSpan e y :=
   (show ∑ j, c j • g j = f from funext fun z => by simp [e1]) ▸ sum_mem fun j _ => Submodule.smul_mem _ _ (h j)
-theorem exists_coeffs_of_mem_monomial_span {f : Z → Q} (h : f ∈ homogeneousEvaluationSpan e y) : ∃ p : hFLe3 e ι, ∀ z, f z = p ⬝ᵥ degree_le_of_bounded_shear e (y z) := ((Submodule.mem_span_range_iff_exists_fun Q).1 h).imp fun p e z => by
+theorem exists_coeffs_of_mem_monomial_span {f : Z → Q} (h : f ∈ homogeneousEvaluationSpan e y) : ∃ p : HomogeneousFormCoeffs e ι, ∀ z, f z = p ⬝ᵥ degree_le_of_bounded_shear e (y z) := ((Submodule.mem_span_range_iff_exists_fun Q).1 h).imp fun p e z => by
   simp [← e, dotProduct]
 theorem monomial_span_rank_mono {A B : Set Z} (h : A ⊆ B) : spanRank2 e y A ≤ spanRank2 e y B := by
   have : Module.Finite Q (homogeneousEvaluationSpan e fun z : B => y z) := .span_of_finite _ (Set.finite_range _)
@@ -236,7 +236,7 @@ theorem conjugate_product_mem_monomial_span {x : T → ι → Q} (A : Matrix (Fi
       Finset.prod_mul_distrib]
     exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
 variable [AddCommGroup T] [AddCommGroup G]
-theorem vanish_on_closure_of_bounded_signed_sums (vanishing_on_generated_subgroup : BihomogeneousVanishingPropagation) {y : G → ι → Q} {L : BiquadraticMatrix ι} (hBasis22 : ProjectiveAdditionLaw y L) (φ : T →+ G) (z : G) {S : Set T} {W : ℕ} (hW : (2 * (2 * e) + 1) ^ Fintype.card ι ≤ W) (p : hFLe3 e ι)
+theorem vanish_on_closure_of_bounded_signed_sums (vanishing_on_generated_subgroup : BihomogeneousVanishingPropagation) {y : G → ι → Q} {L : BiquadraticMatrix ι} (hBasis22 : ProjectiveAdditionLaw y L) (φ : T →+ G) (z : G) {S : Set T} {W : ℕ} (hW : (2 * (2 * e) + 1) ^ Fintype.card ι ≤ W) (p : HomogeneousFormCoeffs e ι)
     (h : ∀ a ∈ boundedSignedSums S W, p ⬝ᵥ degree_le_of_bounded_shear e (y (φ a + z)) = 0) : ∀ a ∈ AddSubgroup.closure S, p ⬝ᵥ degree_le_of_bounded_shear e (y (φ a + z)) = 0 := fun a m => by
   have c' : ProjectiveAdditionLaw (fun a => y (φ a)) L := ⟨fun _ => hBasis22.ne _, fun a b => by rw [map_add, map_sub]; exact hBasis22.add _ _⟩
   obtain ⟨j, hj⟩ := Function.ne_iff.1 (hBasis22.ne (φ a - z))

@@ -180,7 +180,7 @@ theorem nondegenerate_and_carry_error_bound (bs : Module.Basis D ℤ O) (haq : a
 end CarryArith
 
 open AuxiliaryTheory.PrimeCoordinates.Locality in
-theorem eventual_base_mem : ∃ c : ℕ, ∀ E : ZeroDensityData2 L, E.withinBounds c →
+theorem exists_coupled_residue_vectors : ∃ c : ℕ, ∀ E : ZeroDensityData2 L, E.withinBounds c →
     ∀ (m r : ℕ) (a : GaloisWeightFamily L), 1 ≤ m → (m : ℝ) ≤ E.Z → m ≤ E.sc.n → GaloisWeightFamily.On2 E.g m a → (r : ℝ) ≤ E.Z ^ 3 →
       E.AdmissibleModulus m r E.top →
       ∃ (D D₁ D₂ A₁ A₂ : SampleDomain → ResidueVector E.w.D E.top) (W : SampleDomain → ResidueVector E.w.D (E.complementModulus E.υ))

@@ -12,7 +12,7 @@ namespace ProjectiveVarieties2.K.PoleOrderLevel
 open IntermediateField BoundContext UniformBounds2 GT Set DerivationHeights.Frame2.J PartialHomomorphisms PartialHomomorphisms.AdaptedProfileReduction Classical
 open Fintype (card)
 variable {Ω R : Type} [Field Ω] [Field R] [Algebra Ω R] {n q : ℕ}
-theorem exists_uniformizer_bound_of_conductor [CharZero Ω] (valuation_div_eq_one_iff : jacobianBoundOrAdaptedBasis) (hOrderBound9 : localJacobianBoundProperties) {z : Fin n → R} {D : Fin n → Derivation Ω R R} (homogeneous_coefficients : hFLe3 z D) {O : ValuationSubring R} (o : RelativeDerivation Ω O) {m a : ℕ} (m0 : 0 < m) (am : a ≤ m) {g : R}
+theorem exists_uniformizer_bound_of_conductor [CharZero Ω] (valuation_div_eq_one_iff : jacobianBoundOrAdaptedBasis) (hOrderBound9 : localJacobianBoundProperties) {z : Fin n → R} {D : Fin n → Derivation Ω R R} (homogeneous_coefficients : TranscendenceBasisWithDualDerivations z D) {O : ValuationSubring R} (o : RelativeDerivation Ω O) {m a : ℕ} (m0 : 0 < m) (am : a ≤ m) {g : R}
     (h : ∀ π, Uniform2 O π → HasLogJacobianValuationBound D O m (g * π ^ (m - a)) 1) : ∃ (π : R) (u : Fin n → R), π ≠ 0 ∧ O.valuation π < 1 ∧ O.valuation (g / π ^ a) ≤ O.valuation ((map_log_jacobian_det D u / ∏ j, u j) ^ m) := by
   rcases valuation_div_eq_one_iff Ω R homogeneous_coefficients.fg _ z D homogeneous_coefficients O o with d | ⟨u, i, d, un⟩
   · have := o.1
@@ -55,7 +55,7 @@ theorem level_one_eq_mu_of_integral (h : ∀ O, (∀ i, y i ∈ O) → μ O = 1)
 theorem integral_iff_forall_mem (O : ValuationSubring R) : IsAdapted {none} O.valuation (Option.elim · 1 y) ↔ ∀ j, y j ∈ O := by
   simp [IsAdapted, Option.forall, O.valuation_le_one_iff]
 theorem model_of_poleOrder (finite_log_jacobian_witnesses : FiniteLogJacobianWitnesses) (left_supplement_of_base : AnalyticFrameCoordinates) (valuation_div_eq_one_iff : jacobianBoundOrAdaptedBasis) (dvr_of_transcendence_center : adaptedBasisProperties) (hOrderBound9 : localJacobianBoundProperties) (hDerivSetup : ControlAssignmentProperties) [Algebra Coordinates4.Qbar Ω] [Algebra Coordinates4.Qbar R] [IsScalarTower Coordinates4.Qbar Ω R] {d : ℕ} {t : Fin d → Ω} {z : Fin n → R}
-    {D : Fin n → Derivation Ω R R} (tb : IsTranscendenceBasis Coordinates4.Qbar t) (co : hFLe3 z D) (h1 : ∀ O, (∀ i, y i ∈ O) → μ O = 1) (hRegular43 : HasAdaptedMultipliers D μ) : Scheme2 Coordinates4.Qbar (poleOrderLevel Ω y μ) t z D := by
+    {D : Fin n → Derivation Ω R R} (tb : IsTranscendenceBasis Coordinates4.Qbar t) (co : TranscendenceBasisWithDualDerivations z D) (h1 : ∀ O, (∀ i, y i ∈ O) → μ O = 1) (hRegular43 : HasAdaptedMultipliers D μ) : Scheme2 Coordinates4.Qbar (poleOrderLevel Ω y μ) t z D := by
   have := charZero_of_algebra Coordinates4.Qbar Ω
   refine ⟨fun I I' L L' _ _ _ _ _ e' e α O _ => ?_, ⟨q, y, fun O _ h => if_pos fun _ => h⟩, fun l x => ?_, fun m m0 r g hg => ?_⟩
   · refine @if_congr ℕ _ _ (propDecidable _) (propDecidable _) _ _ _ _ (e.surjective.forall (p := fun i => ∀ j, e' i (y j) ∈ O.comap (α : L →+* L'))).symm rfl (congrArg sInf (Set.ext fun c => and_congr_right' ?_))

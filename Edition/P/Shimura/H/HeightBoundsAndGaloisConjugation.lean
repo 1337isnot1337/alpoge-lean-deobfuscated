@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3.RelationInput
 open MvPolynomial PureShimura2 MixedDatum
-open Siegel2 (Orthogonal2 CoordinateFamily)
+open Siegel2 (NonzeroScalarProportional CoordinateFamily)
 open Siegel2.F (GaloisRelated formsOver)
 open MixedShimura2.Special2 (ComplexSubfield mem_roots_map_of_eval_eq_zero ht logRootDiscriminant2 isInertConjugate IsInertiaOnAlgebraic specializationData4 beta2 ratios_eq_of_proportional ratios_eq_of_galois_translate)
 open Module (finrank)
@@ -38,12 +38,12 @@ theorem admissible_sup_and_orbit_eq (l : MixedShimura2.auxiliaryForms) {𝔲 : M
   exact ⟨a1.up le_sup_right u1.2.1, hUProp.antisymm (MixedShimura2.locus_mono (sup_le ((((l.hMatrixInput g r).2.2 T AuxiliaryBounds.1).2.1 𝔥 a1.2.2).trans le_sup_right)
     le_sup_left) T)⟩
 
-theorem proportional_product2 {a a' : κ → ℂ} {b b' : κ' → ℂ} (h : Orthogonal2 a a') (h' : Orthogonal2 b b') :
-    Orthogonal2 (fun i : κ × κ' => a i.1 * b i.2) fun i => a' i.1 * b' i.2 := by
+theorem proportional_product2 {a a' : κ → ℂ} {b b' : κ' → ℂ} (h : NonzeroScalarProportional a a') (h' : NonzeroScalarProportional b b') :
+    NonzeroScalarProportional (fun i : κ × κ' => a i.1 * b i.2) fun i => a' i.1 * b' i.2 := by
   obtain ⟨⟨s, s0, rfl⟩, t, t0, rfl⟩ := And.intro h h'
   exact ⟨s * t, mul_ne_zero s0 t0, funext fun i => mul_mul_mul_comm _ _ _ _⟩
-theorem proportional_galois_product (σ : ℂ ≃+* ℂ) {a a' : κ → ℂ} {b b' : κ' → ℂ} (h : Orthogonal2 (fun i => σ (a i)) a') (h' : Orthogonal2 (fun i => σ (b i)) b') :
-    Orthogonal2 (fun i : κ × κ' => σ (a i.1 * b i.2)) fun i => a' i.1 * b' i.2 := by simpa only [map_mul] using proportional_product2 h h'
+theorem proportional_galois_product (σ : ℂ ≃+* ℂ) {a a' : κ → ℂ} {b b' : κ' → ℂ} (h : NonzeroScalarProportional (fun i => σ (a i)) a') (h' : NonzeroScalarProportional (fun i => σ (b i)) b') :
+    NonzeroScalarProportional (fun i : κ × κ' => σ (a i.1 * b i.2)) fun i => a' i.1 * b' i.2 := by simpa only [map_mul] using proportional_product2 h h'
 theorem roots_of_product_factors {a : κ → ℂ} {b : κ' → ℂ} (h : a ≠ 0) (h' : b ≠ 0) {P : ℂ → Prop}
     (u : ∀ i, P (mem_roots_map_of_eval_eq_zero (fun i : κ × κ' => a i.1 * b i.2) i)) : (∀ i, P (mem_roots_map_of_eval_eq_zero a i)) ∧ ∀ i, P (mem_roots_map_of_eval_eq_zero b i) := by
   obtain ⟨⟨s, s0⟩, t, t0⟩ := And.intro (Function.ne_iff.1 h) (Function.ne_iff.1 h')
@@ -116,7 +116,7 @@ theorem eval2 [Fintype κ] [Fintype κ'] {A A' : Type} {X : Set A} {X' : Set A'}
   exact this (s2.le (Submodule.subset_span ⟨⟨k, p1⟩, p2, hf⟩))
 
 theorem card_image_le_of_large_finset {A : Type} {θ : A → κ → ℂ} {P J : A → Prop} {C X : ℝ} {c : ℕ} (hTwoLe19 : 2 ≤ X) (h : ∀ F : Finset A, (∀ p ∈ F, P p) →
-    (∀ p ∈ F, ∀ q ∈ F, Orthogonal2 (θ p) (θ q) → p = q) → C * ((X ^ 2) ^ c) ^ ((2 * (c + 1) : ℕ) : ℝ)⁻¹ < F.card → ∃ p ∈ F, J p)
+    (∀ p ∈ F, ∀ q ∈ F, NonzeroScalarProportional (θ p) (θ q) → p = q) → C * ((X ^ 2) ^ c) ^ ((2 * (c + 1) : ℕ) : ℝ)⁻¹ < F.card → ∃ p ∈ F, J p)
     (S : Finset (κ × κ → ℂ)) (hS : ∀ a ∈ S, ∃ p, P p ∧ ¬ J p ∧ mem_roots_map_of_eval_eq_zero (θ p) = a) : (S.card : ℝ) ≤ |C| * X := by
   classical
   rcases S.eq_empty_or_nonempty with rfl | ⟨a₀, a1⟩
@@ -141,7 +141,7 @@ theorem height_le_of_coupled_bounds {h h' R β U P : ℝ} (h0 : 0 ≤ h') (hRPos
   have a2 : h' ≤ P * (2 * (P * (β + U))) := e2.trans (hMulPMono (by linarith))
   have a3 := e3.trans (hMulPMono (show _ ≤ 4 * (P * (P * (P * (β + U)))) by linarith [hMulPMono a2, hMulPMono s0, hMulPMono (hMulPMono s0)]))
   linarith [hMulPMono s0, hMulPMono (hMulPMono s0), hMulPMono (hMulPMono (hMulPMono s0))]
-theorem discriminant_estimates_le_bound {h h' hM R s σ δ n C BoundedFrobeniusPrime heightCoeff2 modCoeff logTerm5 auxConst4 errorTerm22 lL W P Y Z : ℝ} (h0 : 0 ≤ h) (h1 : 0 ≤ h') (h2 : 0 ≤ hM) (hRPos6 : 0 ≤ R) (n0 : 0 ≤ n)
+theorem le_mul_of_coupled_linear_bounds {h h' hM R s σ δ n C BoundedFrobeniusPrime heightCoeff2 modCoeff logTerm5 auxConst4 errorTerm22 lL W P Y Z : ℝ} (h0 : 0 ≤ h) (h1 : 0 ≤ h') (h2 : 0 ≤ hM) (hRPos6 : 0 ≤ R) (n0 : 0 ≤ n)
     (hDeltaPos14 : 1 ≤ δ) (relativeMass : 0 ≤ errorTerm22) (l1 : 0 ≤ lL) (a0 : 0 ≤ auxConst4) (hYNonneg7 : 0 ≤ Y) (hSLeDelta2 : s ≤ δ) (MatrixSubspaceSizeProperties : δ ^ 2 ≤ Z) (ZY : δ * Y ≤ W * Z)
     (hP : P = 1 + |BoundedFrobeniusPrime| + |heightCoeff2| + |modCoeff| + n ^ 3 * (1 + 4 * |C|) + n) (hσ : σ ≤ (1 + 4 * |C|) / (14 * P ^ 4))
     (e1 : R ≤ logTerm5 * δ ^ 2 + (s * errorTerm22 + n ^ 3 * ((h + h' + R) * σ + s * (lL + Y))))

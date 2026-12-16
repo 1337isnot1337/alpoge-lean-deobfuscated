@@ -45,7 +45,7 @@ def spanCondition : Prop := ∀ (D : Datum2) (a : D.NilpotentConeData), ∃ B, a
 def ThetaAnalyticContinuation : Prop := ForAllThetaBases fun D M κ _ θ => ∀ a : D.NilpotentConeData, ∀ x₀ ∈ a.K, ∃ η : ℝ, 0 < η ∧
   ∃ Θ : (Fin a.m → ℂ) × Vec2 D.n ℂ → κ → ℂ, AnalyticOnNhd ℂ Θ (Metric.ball 0 (Real.exp (Real.pi * η / M)) ×ˢ
     Metric.ball (D.co D.y₀ x₀) η) ∧ ∀ᶠ x in 𝓝[D.X] x₀, ∀ z y, (∀ j, -η < (z j).im) → D.shift_invariant_of_le (a.coordVal z) x y →
-      Siegel2.Orthogonal2 (Θ (fun j => Siegel2.ex (z j / (2 * M)), D.co D.y₀ x)) (θ y)
+      Siegel2.NonzeroScalarProportional (Θ (fun j => Siegel2.ex (z j / (2 * M)), D.co D.y₀ x)) (θ y)
 def DefinabilityImpliesCounting : Prop := Siegel2.Count2.GermCountingHypothesis → Siegel2.F.ModelDimensionFormula → domainAutomorphismProperties → AdaptedValuationEstimates → LocalUnipotentChart → spanCondition → ThetaAnalyticContinuation → CountingImpliesAnalyticArc
 
 def UltrafilterLinearApprox : Prop := ∀ (ι A : Type) [Fintype ι] (𝒰 : Ultrafilter A) (l : A → ι → ℝ), ∃ (a : ι → ℤ) (φ : A → ι → ℝ) (C : ℝ),

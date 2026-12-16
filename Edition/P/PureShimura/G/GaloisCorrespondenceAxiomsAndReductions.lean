@@ -14,7 +14,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LinearGroup
 open Matrix Complex MvPolynomial PureShimura2.Datum2
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (coordForm commutant_bound_of_pow_sub)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 
@@ -154,11 +154,11 @@ def local_constancy_of_analytic_ring {D : Datum2} (c : ThetaCoordinateChange D) 
 def WronskianNonvanishing : Prop := ForAllThetaBases fun D _ κ _ θ => ∀ c : ThetaCoordinateChange D, ∀ y ∈ D.X, c.N = D.hFinMod ⊤ y ∧
   ∃ I : Fin (c.N + 1) → κ, local_constancy_of_analytic_ring c (fun i x => θ x (I i)) y ≠ 0
 def WronskianGaloisEquivariance : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) (c : ThetaCoordinateChange D) σ y y' u (M w : ℕ) (ι : Type) (F F' : ι → Vec2 D.n ℝ → ℂ), 0 < M →
-  3 ∣ M → C.GaloisCompatibleData σ y y' u → (∀ i, D.hFLe3 M w (F i) ∧ D.hFLe3 M w (F' i)) →
-  (∀ x x', C.IsConjugateAtLevel σ u M x x' → Orthogonal2 (fun i => σ (F i x)) fun i => F' i x') → ∀ I J : Fin (c.N + 1) → ι,
+  3 ∣ M → C.GaloisCompatibleData σ y y' u → (∀ i, D.IsAutomorphicForm M w (F i) ∧ D.IsAutomorphicForm M w (F' i)) →
+  (∀ x x', C.IsConjugateAtLevel σ u M x x' → NonzeroScalarProportional (fun i => σ (F i x)) fun i => F' i x') → ∀ I J : Fin (c.N + 1) → ι,
     σ (local_constancy_of_analytic_ring c (F ∘ I) y) * local_constancy_of_analytic_ring c (F' ∘ J) y' = σ (local_constancy_of_analytic_ring c (F ∘ J) y) * local_constancy_of_analytic_ring c (F' ∘ I) y'
-def SL : Prop := ∀ (D : Datum2) α, D.EquivariantBasisChanges D α → (∀ M, 0 < M → ∃ M', 0 < M' ∧ ∀ k f, D.hFLe3 M k f →
-    D.hFLe3 M' k fun x => f (realMatrix α *ᵥ x) / D.idx5 (α.map (Rat.cast : ℚ → ℂ)) x ^ k) ∧ ∀ c : ThetaCoordinateChange D, ∀ y ∈ D.X,
+def SL : Prop := ∀ (D : Datum2) α, D.EquivariantBasisChanges D α → (∀ M, 0 < M → ∃ M', 0 < M' ∧ ∀ k f, D.IsAutomorphicForm M k f →
+    D.IsAutomorphicForm M' k fun x => f (realMatrix α *ᵥ x) / D.idx5 (α.map (Rat.cast : ℚ → ℂ)) x ^ k) ∧ ∀ c : ThetaCoordinateChange D, ∀ y ∈ D.X,
   D.idx5 (α.map (Rat.cast : ℚ → ℂ)) y ≠ 0 ∧ AnalyticAt ℂ (fun v => c.cd (realMatrix α *ᵥ c.pt v)) (c.cd y) ∧ (realMatrix α *ᵥ y = y →
     ∑ p, fderiv ℂ (fun v => c.cd (realMatrix α *ᵥ c.pt v)) (c.cd y) (Pi.single p 1) p = (α.map (Rat.cast : ℚ → ℂ) * D.pm y).trace)
 def GaloisEquivarianceOfCharpoly : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) σ α β y y' u, D.EquivariantBasisChanges D α → D.EquivariantBasisChanges D β → realMatrix α *ᵥ y = y → realMatrix β *ᵥ y' = y' →
@@ -220,8 +220,8 @@ def GaloisConjugationStatement : Prop := ForAllPeriodSetups fun _ D ρ π => ∃
   ∃ u, T.GaloisCompatibleData σ (π τ) (π τ') u ∧ ∀ N, 0 < N → ∀ a A B, Siegel2.intToRat A = ρ (matrixCentralizer a) → Siegel2.intToRat B = ρ (matrixCentralizer (u N *ᵥ a)) →
     Siegel2.CongruentMod N (v N * A) (B * v N)
 structure GrowthHypothesis (D : Datum2) (M M' k : ℕ) {κ : Type} [Fintype κ] (θ : Vec2 D.n ℝ → κ → ℂ) : Prop where
-  coordForm : 0 < k ∧ 0 < M' ∧ 3 ∣ M ∧ M ∣ M' ∧ ∀ i, D.hFLe3 M' k fun y => θ y i
-  sep : ∀ y ∈ D.X, ∀ y' ∈ D.X, Orthogonal2 (θ y) (θ y') → y' ∈ relfinrank_bounds_of_orbit_card (D.level2 M) {y}
+  coordForm : 0 < k ∧ 0 < M' ∧ 3 ∣ M ∧ M ∣ M' ∧ ∀ i, D.IsAutomorphicForm M' k fun y => θ y i
+  sep : ∀ y ∈ D.X, ∀ y' ∈ D.X, NonzeroScalarProportional (θ y) (θ y') → y' ∈ relfinrank_bounds_of_orbit_card (D.level2 M) {y}
   theta_tangent_eq_zero_of_proportional : ∀ y, D.LocalModelGrowth y → ∀ s : ℂ, (∀ i, deriv (fun t => θ (y t) i) 0 = s * θ (y 0) i) →
     ∀ i, deriv (fun t => D.co D.y₀ (y t) i) 0 = 0
   boundedCoannihilator : ∀ x ∈ D.X, ∃ (j : ℕ) (h : MvPolynomial κ ℂ), 0 < j ∧ h.IsHomogeneous j ∧ eval (θ x) h ≠ 0 ∧ ∀ ε : ℝ, 0 < ε →
@@ -233,7 +233,7 @@ def ThetaBaseProducts : Prop := ForAllThetaCoordinateModels fun D D' E e => ∀ 
     (stateAt e (fun x (I : Fin k' → κ) => ∏ j, θ x (I j)) fun x (I : Fin k → κ') => ∏ j, θ' x (I j))
 def CorrespondenceActsOnThetaBases : Prop := ForAllPeriodSetups fun _ D ρ π => ∀ T, IsSiegelCorrespondence ρ π T → ∀ M, 0 < M → 3 ∣ M → ∃ (M' k r : ℕ) (θ : Vec2 D.n ℝ → Fin r → ℂ),
   GrowthHypothesis D M M' k θ ∧ ∀ σ y y' u, T.GaloisCompatibleData σ y y' u → ∃ A : Matrix (Fin r) (Fin r) ℂ,
-    ∀ x x', T.IsConjugateAtLevel σ u M' x x' → Orthogonal2 (fun i => σ (θ x i)) (A *ᵥ θ x')
+    ∀ x x', T.IsConjugateAtLevel σ u M' x x' → NonzeroScalarProportional (fun i => σ (θ x i)) (A *ᵥ θ x')
 def HasPermutationExpansion : Prop := ForAllPeriodSetups fun _ _ ρ π => ∀ T, IsSiegelCorrespondence ρ π T → ∀ (D : Datum2) (C : D.ThetaFamilyData), Pair (correspondenceOfDatum C) T
 def SiegelPairingReduction : Prop := FrobeniusNorm → K → MatrixTransportAxioms → PairedLeafTransport → SiegelModelExists → GaloisConjugationStatement → HasPermutationExpansion → GaloisTransportOfRealizations
 end PureShimura2.LinearGroup

@@ -154,7 +154,7 @@ theorem GradedGenerationData.pow [IsDomain O] {k K₁ K a : ℕ} {φ : O} {P₁ 
   exact ringHom_ext (fun c => by simp [j₀]) fun i => by simp [j₀]
 end
 
-structure hFLe3 {𝓕 : Type} [CommRing 𝓕] [Algebra ℂ 𝓕] (E : ℕ → Submodule ℂ O) (T : ℕ → Submodule ℂ 𝓕) (ρ : O →ₐ[ℂ] 𝓕) (u : O)
+structure GradedComparisonData {𝓕 : Type} [CommRing 𝓕] [Algebra ℂ 𝓕] (E : ℕ → Submodule ℂ O) (T : ℕ → Submodule ℂ 𝓕) (ρ : O →ₐ[ℂ] 𝓕) (u : O)
     (k₀ Q : ℕ) : Prop where
   mul : ∀ {a b x y}, x ∈ T a → y ∈ T b → x * y ∈ T (a + b)
   res : ∀ {a x}, x ∈ E a → ρ x ∈ T a
@@ -164,7 +164,7 @@ structure hFLe3 {𝓕 : Type} [CommRing 𝓕] [Algebra ℂ 𝓕] (E : ℕ → Su
     ¬ LinearIndependent ℂ fun j => ρ u * g j
 def hDegBound7 (w h a κ : ℕ) : ℕ := κ + w * (4 * h * (κ + 1 + a)) + w * h
 variable [IsDomain O] {𝓕 : Type} [CommRing 𝓕] [Algebra ℂ 𝓕] {T : ℕ → Submodule ℂ 𝓕} {ρ : O →ₐ[ℂ] 𝓕} {u : O} {h Q a κ : ℕ}
-  {s : Fin (e + 1 + 1) → O} (G : GradedGenerationData E s w Δ) (H : hFLe3 E T ρ u (w * h) Q) (h0 : 0 < h)
+  {s : Fin (e + 1 + 1) → O} (G : GradedGenerationData E s w Δ) (H : GradedComparisonData E T ρ u (w * h) Q) (h0 : 0 < h)
   (ha : e.factorial * Δ * (5 * w * h) ^ (e + 1) < a)
 include G H h0 ha
 theorem ideal_bounded {f : 𝓕} (m : f ∈ T κ) (l : hDegBound7 w h a κ ≤ Q) : ∃ K ≤ 4 * h * (κ + 1 + a), ∃ I ≤ homogeneousSubmodule (Fin (e + 1 + 1)) ℂ K,

@@ -79,7 +79,7 @@ def FrobeniusLevelReduction : Prop := forAllLargePrimeData fun {D _ p _} e _ => 
   η *ᵥ alpha_coroot p (matrixCentralizer t) = alpha_coroot p (matrixCentralizer t) → (∀ a ∈ U, η *ᵥ alpha_coroot p a ∈ Submodule.span (HasBoundedProjectiveCoords p) (alpha_coroot p '' (U : Set (Vec2 D.n ℚ)))) →
   e.DiagonalTorsion ⊤ ϱ → e.isFixedTorusConjugate ϱ b → e.isFixedTorusConjugate ϱ j → (∀ i, e.H.wt i ≠ 0 → (ϱ⁻¹ * e.C j * ϱ) i i ≠ 1) →
   (∃ k ∈ FiniteGrowthAlgebra.G e.H Λ e.W.toSubring, b = k * e.H.scale2 e.μ e.ϖ) ∧ ∃ rhoPrime, e.DiagonalTorsion Λ rhoPrime ∧ ∀ g, e.isFixedTorusConjugate ϱ g → e.isFixedTorusConjugate rhoPrime g
-def HeightBounded (C : D.ThetaFamilyData) (v : RulePiece p) (j a : ℕ) : Prop := ∃ k : ℕ, (∀ i, D.hFLe3 3 k fun y => C.θ 3 y i) ∧ ∀ α, normProduct.IsBoundedIsogeny D D (p ^ j) α →
+def HeightBounded (C : D.ThetaFamilyData) (v : RulePiece p) (j a : ℕ) : Prop := ∃ k : ℕ, (∀ i, D.IsAutomorphicForm 3 k fun y => C.θ 3 y i) ∧ ∀ α, normProduct.IsBoundedIsogeny D D (p ^ j) α →
   ∀ y ∈ D.X, ∀ y' ∈ D.X, Transfer4.digitIndex C v (normProduct.translateWitt α y) * (v.ν (D.idx5 (normProduct.criterion_of_coordinate_denominators α) y') ^ k * Transfer4.digitIndex C v y') ≤
     p ^ a * (Transfer4.digitIndex C v (normProduct.translateWitt α y') * (v.ν (D.idx5 (normProduct.criterion_of_coordinate_denominators α) y) ^ k * Transfer4.digitIndex C v y))
 def DigitBoundsExist : Prop := forAllLargePrimeData fun {_ C _ _} e _ => ∀ j, ∃ a, HeightBounded C e.v j a
@@ -88,7 +88,7 @@ def ResidueBox (S : Scheme2) : Prop := ∀ D, Top.IsVariableOrZero D → Lie.IsI
 def EigenDecomposition : Prop := forAllLargePrimeData fun {D C p _} e c => ∀ c₀ c₁ Y U t Λ P b γ ϱ N f h₁ Q Z Δ a, 0 < c₀ → 0 < c₁ → TransitionSystem e c₀ Y →
   GeneralPosition2 D U t P.y → genericFiberImageIsWeightSpace U t Λ P →
   ExpansionTermIndex P b γ → (∃ k ∈ FiniteGrowthAlgebra.G e.H Λ e.W.toSubring, b = k * e.H.scale2 e.μ e.ϖ) → FrobeniusStepData Y c₁ Λ P b γ ϱ N f h₁ Q Z Δ → HeightBounded C e.v (2 * N) a →
-  ∃ x ∈ D.scheme_bound_of_auxiliary_inputs U P.y, ∃ (w : ℕ → IntGL D.n) (w' : SquareMatrix D.n (HasBoundedProjectiveCoords p)) (E : hFLe3 e), w' ∈ levelCongruenceSet D p 3 ∧ HasTaggedMatrixLimit (fun M => (w M).1) w' ∧
+  ∃ x ∈ D.scheme_bound_of_auxiliary_inputs U P.y, ∃ (w : ℕ → IntGL D.n) (w' : SquareMatrix D.n (HasBoundedProjectiveCoords p)) (E : EnvironmentMatrix e), w' ∈ levelCongruenceSet D p 3 ∧ HasTaggedMatrixLimit (fun M => (w M).1) w' ∧
     SingleStepContraction (p ^ (2 * N)) ⟨x, w'⁻¹, E⟩ Z ∧ ∀ M, logT p M → (w M ∈ D.level2 3 ∧ (w M).1 *ᵥ t = t ∧ ∀ a ∈ U, queryKey (w M).1 *ᵥ a ∈ U) ∧
       ∀ E', (c₀ * c₁ * (a + 1) * p ^ (N + 1)) ^ c ≤ E' →
         Transfer4.ForwardStep C e.v E' M P.y (act2 (w M) x) ∧ Transfer4.ForwardStep C e.v E' M (act2 (w M) x) P.y

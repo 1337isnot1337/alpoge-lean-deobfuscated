@@ -1036,7 +1036,7 @@ theorem integral_coeffs_sub {p : ℕ} [Fact p.Prime]
 
 theorem valuation_aeval_le_one10 {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
     [Algebra (PadicAlgCl p) F] {z : F} {c : PadicAlgCl p} {η : F} {a b : F}
-    (ha : a ∈ compare_of_coordinate_dependence z c η) (hb : b ∈ compare_of_coordinate_dependence z c η) : a * b ∈ compare_of_coordinate_dependence z c η := by
+    (ha : a ∈ localIntegralFractions z c η) (hb : b ∈ localIntegralFractions z c η) : a * b ∈ localIntegralFractions z c η := by
   obtain ⟨A, B, hA, hB, hB0, rfl⟩ := ha
   obtain ⟨A', B', hA', hB', hDenomNe23, rfl⟩ := hb
   refine ⟨A * A', B * B', integral_coeffs_add hA hA', integral_coeffs_add hB hB',
@@ -1045,7 +1045,7 @@ theorem valuation_aeval_le_one10 {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
 
 theorem valuation_aeval_mul_le {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
     [Algebra (PadicAlgCl p) F] {z : F} {c : PadicAlgCl p} {η : F} {a b : F}
-    (ha : a ∈ compare_of_coordinate_dependence z c η) (hb : b ∈ compare_of_coordinate_dependence z c η) : a + b ∈ compare_of_coordinate_dependence z c η := by
+    (ha : a ∈ localIntegralFractions z c η) (hb : b ∈ localIntegralFractions z c η) : a + b ∈ localIntegralFractions z c η := by
   obtain ⟨A, B, hA, hB, hB0, rfl⟩ := ha
   obtain ⟨A', B', hA', hB', hDenomNe23, rfl⟩ := hb
   by_cases h1 : MvPolynomial.aeval ![z, algebraMap (PadicAlgCl p) F c / z, η] B = 0
@@ -1060,7 +1060,7 @@ theorem valuation_aeval_mul_le {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
 theorem valuation_aeval_sub_le3 {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
     [Algebra (PadicAlgCl p) F] {z : F} {c : PadicAlgCl p} {η : F}
     (A : MvPolynomial (Fin 3) (PadicAlgCl p)) (hA : ∀ m, ‖A.coeff m‖ ≤ 1) :
-    MvPolynomial.aeval ![z, algebraMap (PadicAlgCl p) F c / z, η] A ∈ compare_of_coordinate_dependence z c η := by
+    MvPolynomial.aeval ![z, algebraMap (PadicAlgCl p) F c / z, η] A ∈ localIntegralFractions z c η := by
   refine ⟨A, 1, hA, fun m => ?_, by rw [MvPolynomial.coeff_zero_one, norm_one],
     by rw [map_one, div_one]⟩
   rw [MvPolynomial.coeff_one]
@@ -1068,26 +1068,26 @@ theorem valuation_aeval_sub_le3 {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
 
 theorem valuation_coord_le_one {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
     [Algebra (PadicAlgCl p) F] {z : F} {c : PadicAlgCl p} {η : F} (t : PadicAlgCl p)
-    (ht : ‖t‖ ≤ 1) : algebraMap (PadicAlgCl p) F t ∈ compare_of_coordinate_dependence z c η := by
+    (ht : ‖t‖ ≤ 1) : algebraMap (PadicAlgCl p) F t ∈ localIntegralFractions z c η := by
   have h := valuation_aeval_sub_le3 (z := z) (c := c) (η := η) (MvPolynomial.C t) fun m => by
     rw [MvPolynomial.coeff_C]; split_ifs <;> simp [ht]
   rwa [MvPolynomial.aeval_C] at h
 
 theorem valuation_eval_lt_one {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
-    [Algebra (PadicAlgCl p) F] {z : F} {c : PadicAlgCl p} {η : F} : z ∈ compare_of_coordinate_dependence z c η := by
+    [Algebra (PadicAlgCl p) F] {z : F} {c : PadicAlgCl p} {η : F} : z ∈ localIntegralFractions z c η := by
   have h := valuation_aeval_sub_le3 (z := z) (c := c) (η := η) (MvPolynomial.X 0) fun m => by
     rw [MvPolynomial.coeff_X']; split_ifs <;> simp
   simpa using h
 
 theorem valuation_eval_eq_one {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
-    [Algebra (PadicAlgCl p) F] {z : F} {c : PadicAlgCl p} {η : F} : η ∈ compare_of_coordinate_dependence z c η := by
+    [Algebra (PadicAlgCl p) F] {z : F} {c : PadicAlgCl p} {η : F} : η ∈ localIntegralFractions z c η := by
   have h := valuation_aeval_sub_le3 (z := z) (c := c) (η := η) (MvPolynomial.X 2) fun m => by
     rw [MvPolynomial.coeff_X']; split_ifs <;> simp
   simpa using h
 
 theorem valuation_eval_unit {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
     [Algebra (PadicAlgCl p) F] {z : F} {c : PadicAlgCl p} {η : F} (α : PadicAlgCl p)
-    (hα : ‖α‖ ≤ 1) : z - algebraMap (PadicAlgCl p) F α ∈ compare_of_coordinate_dependence z c η := by
+    (hα : ‖α‖ ≤ 1) : z - algebraMap (PadicAlgCl p) F α ∈ localIntegralFractions z c η := by
   rw [sub_eq_add_neg, ← map_neg]
   exact valuation_aeval_mul_le valuation_eval_lt_one
     (valuation_coord_le_one _ (by rwa [norm_neg]))
@@ -1095,7 +1095,7 @@ theorem valuation_eval_unit {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
 theorem valuation_eval_ratio_le {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
     [Algebra (PadicAlgCl p) F] {z : F} {c : PadicAlgCl p} {η : F} {s : List (PadicAlgCl p)}
     (hs : ∀ α ∈ s, InOpenDiscOrAnnulus c α) :
-    (s.map fun α => z - algebraMap (PadicAlgCl p) F α).prod ∈ compare_of_coordinate_dependence z c η := by
+    (s.map fun α => z - algebraMap (PadicAlgCl p) F α).prod ∈ localIntegralFractions z c η := by
   induction s with
   | nil =>
     have h := valuation_coord_le_one (z := z) (c := c) (η := η) (1 : PadicAlgCl p) (by simp)
@@ -1126,11 +1126,11 @@ def evalTriple {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAlgC
     (z : F) (c : PadicAlgCl p) (η : F) (x : F) : Prop :=
   ∃ (C : PadicAlgCl p) (s : List (PadicAlgCl p)), C ≠ 0 ∧ (∀ α ∈ s, InOpenDiscOrAnnulus c α) ∧
     algebraMap (PadicAlgCl p) F C * (s.map fun α => z - algebraMap (PadicAlgCl p) F α).prod * x
-      ∈ compare_of_coordinate_dependence z c η
+      ∈ localIntegralFractions z c η
 
 theorem evalTriple_valuation_le {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
     [Algebra (PadicAlgCl p) F] {z : F} {c : PadicAlgCl p} {η : F} {x : F}
-    (hx : x ∈ compare_of_coordinate_dependence z c η) : evalTriple z c η x :=
+    (hx : x ∈ localIntegralFractions z c η) : evalTriple z c η x :=
   ⟨1, [], one_ne_zero, by simp, by simpa using hx⟩
 
 theorem evalTriple_zero {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
@@ -1303,7 +1303,7 @@ theorem evalTriple_mul_relation {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
 theorem evalTriple_ne_zero {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAlgCl p) F]
     {z : F} {c : PadicAlgCl p} {η : F} {Φ : MvPolynomial (Fin 3) (PadicAlgCl p)}
     (hE : IsIntegralAnnulusPresentation z c η Φ) (x : F) :
-    ∃ (n : F) (C : PadicAlgCl p) (s : List (PadicAlgCl p)), n ∈ compare_of_coordinate_dependence z c η ∧ C ≠ 0 ∧
+    ∃ (n : F) (C : PadicAlgCl p) (s : List (PadicAlgCl p)), n ∈ localIntegralFractions z c η ∧ C ≠ 0 ∧
       (∀ α ∈ s, InOpenDiscOrAnnulus c α) ∧
       x = n / (algebraMap (PadicAlgCl p) F C *
         (s.map fun α => z - algebraMap (PadicAlgCl p) F α).prod) := by
@@ -1569,10 +1569,10 @@ theorem valuation_aeval_eq_one_of_unit_constant_coeff {p : ℕ} [Fact p.Prime] {
 theorem valuation_relation_eq {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAlgCl p) F]
     {D : Derivation (PadicAlgCl p) F F} {z : F} {c : PadicAlgCl p} {η : F}
     {Φ : MvPolynomial (Fin 3) (PadicAlgCl p)} (hE : IsIntegralAnnulusPresentation z c η Φ) (H : Hypotheses2 D z c)
-    (hF : H.IsAdapted3 η) {n : F} (hn : n ∈ compare_of_coordinate_dependence z c η) {α : PadicAlgCl p} (hα : InOpenDiscOrAnnulus c α)
+    (hF : H.IsAdapted3 η) {n : F} (hn : n ∈ localIntegralFractions z c η) {α : PadicAlgCl p} (hα : InOpenDiscOrAnnulus c α)
     (hu : H.u α n < 1) :
     ∃ e : PadicAlgCl p, e ≠ 0 ∧
-      algebraMap (PadicAlgCl p) F e * n / (z - algebraMap (PadicAlgCl p) F α) ∈ compare_of_coordinate_dependence z c η := by
+      algebraMap (PadicAlgCl p) F e * n / (z - algebraMap (PadicAlgCl p) F α) ∈ localIntegralFractions z c η := by
   classical
   obtain ⟨hcst, hxLe2⟩ := valuation_algebraMap_le_of_norm H hα
   obtain ⟨A, B, hA, hB, hB0, rfl⟩ := hn
@@ -2824,7 +2824,7 @@ theorem relation_contradiction {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
     (hs1 : H.v 0 ρ (s - 1) < 1)
     (heq : s * MvPolynomial.aeval ![z, 0, η] A = algebraMap (PadicAlgCl p) F C * m) :
     MvPolynomial.aeval ![z, 0, η] A / MvPolynomial.aeval ![z, 0, η] B /
-      algebraMap (PadicAlgCl p) F C ∈ compare_of_coordinate_dependence z (0 : PadicAlgCl p) η := by
+      algebraMap (PadicAlgCl p) F C ∈ localIntegralFractions z (0 : PadicAlgCl p) η := by
   classical
   set x : Fin 3 → F := ![z, 0, η] with hx
   have hcon := relation_lead_coeff_unit (H.v 0 ρ) (H.real 0 ρ) (H.norm 0 ρ)
@@ -2847,7 +2847,7 @@ theorem relation_contradiction {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
     fun P m => by rw [MvPolynomial.coeff_map]; exact hO _ (P.coeff m).2
   rw [hEvalEq85 S] at hs1
   rw [hEvalEq85 S, hEvalEq85 M] at heq
-  have hZeroMem : (0 : F) ∈ compare_of_coordinate_dependence z (0 : PadicAlgCl p) η := by
+  have hZeroMem : (0 : F) ∈ localIntegralFractions z (0 : PadicAlgCl p) η := by
     refine ⟨0, 1, by simp, fun m => ?_, by simp, by simp⟩
     rw [MvPolynomial.coeff_one]
     split_ifs <;> simp
@@ -2931,12 +2931,12 @@ end approx_log_extension
 theorem valuation_p_ne_zero {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAlgCl p) F]
     {D : Derivation (PadicAlgCl p) F F} {z : F} {η : F}
     {Φ : MvPolynomial (Fin 3) (PadicAlgCl p)} (hE : IsIntegralAnnulusPresentation z (0 : PadicAlgCl p) η Φ)
-    (H : Hypotheses2 D z 0) (hF : H.IsAdapted3 η) {n : F} (hn : n ∈ compare_of_coordinate_dependence z (0 : PadicAlgCl p) η)
+    (H : Hypotheses2 D z 0) (hF : H.IsAdapted3 η) {n : F} (hn : n ∈ localIntegralFractions z (0 : PadicAlgCl p) η)
     {C : PadicAlgCl p} (hC : C ≠ 0)
     (hWitness : ∀ a ρ, AdmissibleRadius 0 a ρ → H.v a ρ (n / algebraMap (PadicAlgCl p) F C) ≤ 1) :
-    n / algebraMap (PadicAlgCl p) F C ∈ compare_of_coordinate_dependence z (0 : PadicAlgCl p) η := by
+    n / algebraMap (PadicAlgCl p) F C ∈ localIntegralFractions z (0 : PadicAlgCl p) η := by
   classical
-  simp only [compare_of_coordinate_dependence, Set.mem_ofPred_eq] at hn
+  simp only [localIntegralFractions, Set.mem_ofPred_eq] at hn
   obtain ⟨A, B, hA, hB, hB0, rfl⟩ := hn
   have hx : (![z, algebraMap (PadicAlgCl p) F 0 / z, η] : Fin 3 → F) = ![z, 0, η] := by
     simp
@@ -2944,7 +2944,7 @@ theorem valuation_p_ne_zero {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algeb
   obtain ⟨⟨ρ₀, hBoundAux⟩, hcAux⟩ := approx_log_extension.valuation_p_pow_tendsto H
   by_cases hDenomZero : MvPolynomial.aeval ![z, 0, η] B = 0
   · rw [hDenomZero, div_zero, zero_div]
-    simp only [compare_of_coordinate_dependence, Set.mem_ofPred_eq]
+    simp only [localIntegralFractions, Set.mem_ofPred_eq]
     refine ⟨0, 1, fun m => by simp, fun m => ?_, by simp, by simp⟩
     rw [MvPolynomial.coeff_one]
     split_ifs <;> simp
@@ -3152,14 +3152,14 @@ theorem norm_coeff_zero_mul_eq_one {p : ℕ} [Fact p.Prime]
   rw [map_mul, norm_mul, hA, hB, one_mul]
 
 theorem valuation_weighted_eval_le {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
-    [Algebra (PadicAlgCl p) F] {z : F} {c : PadicAlgCl p} {η : F} : (0 : F) ∈ compare_of_coordinate_dependence z c η := by
+    [Algebra (PadicAlgCl p) F] {z : F} {c : PadicAlgCl p} {η : F} : (0 : F) ∈ localIntegralFractions z c η := by
   refine ⟨0, 1, fun m => by simp, fun m => ?_, by simp, by simp⟩
   rw [MvPolynomial.coeff_one]
   split_ifs <;> simp
 
 theorem valuation_weighted_term_le {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAlgCl p) F]
-    {z : F} {c : PadicAlgCl p} {η : F} {x y : F} (hx : x ∈ compare_of_coordinate_dependence z c η) (hy : y ∈ compare_of_coordinate_dependence z c η) :
-    x * y ∈ compare_of_coordinate_dependence z c η ∧ x + y ∈ compare_of_coordinate_dependence z c η := by
+    {z : F} {c : PadicAlgCl p} {η : F} {x y : F} (hx : x ∈ localIntegralFractions z c η) (hy : y ∈ localIntegralFractions z c η) :
+    x * y ∈ localIntegralFractions z c η ∧ x + y ∈ localIntegralFractions z c η := by
   obtain ⟨A1, denom1, hA1, hB1, hc1, rfl⟩ := hx
   obtain ⟨A2, denom2, hA2, hB2Spec, hc2, rfl⟩ := hy
   by_cases h1 : MvPolynomial.aeval ![z, algebraMap (PadicAlgCl p) F c / z, η] denom1 = 0
@@ -4355,7 +4355,7 @@ theorem valuation_scaledPoly_eq {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [A
     (hG : ∀ m ∈ G.support, m 2 = 0) (M : ℕ) (hb : ∀ k : ℤ, |k| ≤ M → ‖exponentDifferenceCoeff c G k‖ ≤ ‖C‖) :
     ∃ truncPoly : MvPolynomial (Fin 3) (PadicAlgCl p), (∀ m, truncPoly.coeff m = 0 ∨ truncPoly.coeff m = G.coeff m) ∧
       (∀ m ∈ truncPoly.support, M < m 0 + m 1) ∧
-      MvPolynomial.aeval ![z, algebraMap (PadicAlgCl p) F c / z, η] (G - truncPoly) / algebraMap (PadicAlgCl p) F C ∈ compare_of_coordinate_dependence z c η := by
+      MvPolynomial.aeval ![z, algebraMap (PadicAlgCl p) F c / z, η] (G - truncPoly) / algebraMap (PadicAlgCl p) F C ∈ localIntegralFractions z c η := by
   classical
   set s := G.support.filter (fun m => |(m 0 : ℤ) - m 1| ≤ M) with hs
   set t := G.support.filter (fun m => ¬ |(m 0 : ℤ) - m 1| ≤ M) with ht
@@ -4543,17 +4543,17 @@ theorem mem_degreeIdeal_of_coeff {R : Type} [CommRing R] (M : ℕ) (t : MvPolyno
 
 theorem valuation_main_relation_bound {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAlgCl p) F]
     (z η : F) (c : PadicAlgCl p) (S : Set (PadicAlgCl p)) (hS : S.Finite) (hS1 : ∀ s ∈ S, ‖s‖ ≤ 1)
-    (hClosed34 : ∀ x ∈ compare_of_coordinate_dependence z c η, ∀ y ∈ compare_of_coordinate_dependence z c η, x * y ∈ compare_of_coordinate_dependence z c η ∧ x + y ∈ compare_of_coordinate_dependence z c η)
+    (hClosed34 : ∀ x ∈ localIntegralFractions z c η, ∀ y ∈ localIntegralFractions z c η, x * y ∈ localIntegralFractions z c η ∧ x + y ∈ localIntegralFractions z c η)
     (hB : ∀ B : MvPolynomial (Fin 3) (PadicAlgCl p), (∀ m, B.coeff m ∈ Subring.closure S) → ‖B.coeff 0‖ = 1 →
       MvPolynomial.aeval ![z, algebraMap (PadicAlgCl p) F c / z, η] B ≠ 0)
     (A : MvPolynomial (Fin 3) (PadicAlgCl p)) (hA : ∀ m, A.coeff m ∈ Subring.closure S) (C : PadicAlgCl p)
-    (h : ∀ M : ℕ, ∃ B t : MvPolynomial (Fin 3) (PadicAlgCl p), ∃ q ∈ compare_of_coordinate_dependence z c η,
+    (h : ∀ M : ℕ, ∃ B t : MvPolynomial (Fin 3) (PadicAlgCl p), ∃ q ∈ localIntegralFractions z c η,
       (∀ m, B.coeff m ∈ Subring.closure S) ∧ (∀ m, t.coeff m ∈ Subring.closure S) ∧
       ‖B.coeff 0‖ = 1 ∧ (∀ m ∈ t.support, M ≤ m 0 + m 1) ∧
       MvPolynomial.aeval ![z, algebraMap (PadicAlgCl p) F c / z, η] A * MvPolynomial.aeval ![z, algebraMap (PadicAlgCl p) F c / z, η] B = algebraMap (PadicAlgCl p) F C * q + MvPolynomial.aeval ![z, algebraMap (PadicAlgCl p) F c / z, η] t) :
-    MvPolynomial.aeval ![z, algebraMap (PadicAlgCl p) F c / z, η] A / algebraMap (PadicAlgCl p) F C ∈ compare_of_coordinate_dependence z c η := by
+    MvPolynomial.aeval ![z, algebraMap (PadicAlgCl p) F c / z, η] A / algebraMap (PadicAlgCl p) F C ∈ localIntegralFractions z c η := by
   classical
-  have hZeroMem10 : (0 : F) ∈ compare_of_coordinate_dependence z c η := by
+  have hZeroMem10 : (0 : F) ∈ localIntegralFractions z c η := by
     refine ⟨0, 1, fun m => by simp, fun m => ?_, by simp, by simp⟩
     rw [MvPolynomial.coeff_one]
     split_ifs <;> simp
@@ -4612,7 +4612,7 @@ theorem valuation_main_relation_bound {p : ℕ} [Fact p.Prime] {F : Type} [Field
     rw [isUnit_iff_ne_zero, he0]
     exact hB _ (hCoeffMemClosure _) (hNonzero _ y.2)
   obtain ⟨f, hf, hSubClosed⟩ : ∃ f : Localization.AtPrime (boundedSubalgebraValuation baseRing3 hint) →+* F,
-      (∀ r, f (algebraMap _ _ r) = e0 r) ∧ ∀ y, f y ∈ compare_of_coordinate_dependence z c η := by
+      (∀ r, f (algebraMap _ _ r) = e0 r) ∧ ∀ y, f y ∈ localIntegralFractions z c η := by
     refine ⟨IsLocalization.lift hunit, fun r => IsLocalization.lift_eq hunit r, fun y => ?_⟩
     obtain ⟨⟨a, s⟩, rfl⟩ :=
       IsLocalization.mk'_surjective (boundedSubalgebraValuation baseRing3 hint).primeCompl y
@@ -4630,7 +4630,7 @@ theorem valuation_main_relation_bound {p : ℕ} [Fact p.Prime] {F : Type} [Field
     intro x hx
     rcases hx with rfl | rfl <;> simp [boundedSubalgebraValuation_apply]
   have key := krull_prime_pow_inf (boundedSubalgebraValuation baseRing3 hint) _ hI
-    (preimageSubring f (compare_of_coordinate_dependence z c η) hZeroMem10 hClosed34 hSubClosed (algebraMap (PadicAlgCl p) F C))
+    (preimageSubring f (localIntegralFractions z c η) hZeroMem10 hClosed34 hSubClosed (algebraMap (PadicAlgCl p) F C))
     A' ?_
   · rwa [mem_preimageSubring, hf, he0] at key
   · intro M
@@ -4650,7 +4650,7 @@ theorem valuation_main_relation_bound {p : ℕ} [Fact p.Prime] {F : Type} [Field
       rw [hCoeffNormLe3] at hB1
       exact hB1.ge
     · have e : ∀ x, f x = algebraMap (PadicAlgCl p) F C * q → x ∈
-          preimageSubring f (compare_of_coordinate_dependence z c η) hZeroMem10 hClosed34 hSubClosed (algebraMap (PadicAlgCl p) F C) :=
+          preimageSubring f (localIntegralFractions z c η) hZeroMem10 hClosed34 hSubClosed (algebraMap (PadicAlgCl p) F C) :=
         fun x hx => by
           rw [mem_preimageSubring, hx, mul_div_cancel_left₀ _ hC']
           exact hq
@@ -4662,9 +4662,9 @@ end basic_bound_assembly
 theorem basic_bound_assembly {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAlgCl p) F]
     {D : Derivation (PadicAlgCl p) F F} {z : F} {c : PadicAlgCl p} {η : F}
     {Φ : MvPolynomial (Fin 3) (PadicAlgCl p)} (hc : c ≠ 0) (hE : IsIntegralAnnulusPresentation z c η Φ)
-    (H : Hypotheses2 D z c) (hF : H.IsAdapted3 η) {n : F} (hn : n ∈ compare_of_coordinate_dependence z c η) {C : PadicAlgCl p}
+    (H : Hypotheses2 D z c) (hF : H.IsAdapted3 η) {n : F} (hn : n ∈ localIntegralFractions z c η) {C : PadicAlgCl p}
     (hC : C ≠ 0) (hWitness : ∀ a ρ, AdmissibleRadius c a ρ → H.v a ρ (n / algebraMap (PadicAlgCl p) F C) ≤ 1) :
-    n / algebraMap (PadicAlgCl p) F C ∈ compare_of_coordinate_dependence z c η := by
+    n / algebraMap (PadicAlgCl p) F C ∈ localIntegralFractions z c η := by
   obtain ⟨A, B, hAInt, hBi, hB0, rfl⟩ := hn
   obtain ⟨hRhoLtOne, hRhoNe12⟩ := basic_bound_assembly.exists_pow_norm_lt hc hE.thin
   have hz : z ≠ 0 := by
@@ -4683,15 +4683,15 @@ theorem basic_bound_assembly {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Alge
       field_simp
     rw [e1, map_mul, hValDenomOne ρ hρ, mul_one]
     exact hWitness 0 ρ hρ
-  have hClosed34 : ∀ x ∈ compare_of_coordinate_dependence z c η, ∀ y ∈ compare_of_coordinate_dependence z c η, x * y ∈ compare_of_coordinate_dependence z c η ∧ x + y ∈ compare_of_coordinate_dependence z c η :=
+  have hClosed34 : ∀ x ∈ localIntegralFractions z c η, ∀ y ∈ localIntegralFractions z c η, x * y ∈ localIntegralFractions z c η ∧ x + y ∈ localIntegralFractions z c η :=
     fun x hx y hy => basic_bound_assembly.valuation_weighted_term_le hx hy
   have one_le : ∀ m, ‖(1 : MvPolynomial (Fin 3) (PadicAlgCl p)).coeff m‖ ≤ 1 := by
     intro m
     rw [MvPolynomial.coeff_one]
     split_ifs <;> simp
   have hCoeffOne : ‖(1 : MvPolynomial (Fin 3) (PadicAlgCl p)).coeff 0‖ = 1 := by simp
-  suffices hQuotMem : MvPolynomial.aeval ![z, algebraMap (PadicAlgCl p) F c / z, η] A / algebraMap (PadicAlgCl p) F C ∈ compare_of_coordinate_dependence z c η by
-    have h1B : 1 / MvPolynomial.aeval ![z, algebraMap (PadicAlgCl p) F c / z, η] B ∈ compare_of_coordinate_dependence z c η := ⟨1, B, one_le, hBi, hB0, by rw [map_one]⟩
+  suffices hQuotMem : MvPolynomial.aeval ![z, algebraMap (PadicAlgCl p) F c / z, η] A / algebraMap (PadicAlgCl p) F C ∈ localIntegralFractions z c η by
+    have h1B : 1 / MvPolynomial.aeval ![z, algebraMap (PadicAlgCl p) F c / z, η] B ∈ localIntegralFractions z c η := ⟨1, B, one_le, hBi, hB0, by rw [map_one]⟩
     have hm := (hClosed34 _ hQuotMem _ h1B).1
     have e1 : MvPolynomial.aeval ![z, algebraMap (PadicAlgCl p) F c / z, η] A / MvPolynomial.aeval ![z, algebraMap (PadicAlgCl p) F c / z, η] B / algebraMap (PadicAlgCl p) F C = MvPolynomial.aeval ![z, algebraMap (PadicAlgCl p) F c / z, η] A / algebraMap (PadicAlgCl p) F C * (1 / MvPolynomial.aeval ![z, algebraMap (PadicAlgCl p) F c / z, η] B) := by ring
     rw [e1]
@@ -4801,7 +4801,7 @@ theorem basic_bound_assembly {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Alge
     obtain ⟨N, hMN, hk⟩ := hCoeffNormLe3 M
     obtain ⟨truncPoly, hScaledEq, hScaledLe, hlo⟩ :=
       basic_bound_assembly.valuation_scaledPoly_eq z η hz c C hC (MvPolynomial.bind₁ ![(MvPolynomial.X 0 : MvPolynomial (Fin 3) (PadicAlgCl p)), MvPolynomial.X 1, e N] A) (hLargeQPrime N (heX N)) M hk
-    have hOneSubMem : MvPolynomial.aeval ![z, algebraMap (PadicAlgCl p) F c / z, η] (1 - factorPoly N) ∈ compare_of_coordinate_dependence z c η :=
+    have hOneSubMem : MvPolynomial.aeval ![z, algebraMap (PadicAlgCl p) F c / z, η] (1 - factorPoly N) ∈ localIntegralFractions z c η :=
       ⟨1 - factorPoly N, 1, fun m => ub _ (hOneSubCoeffMem N m), one_le, hCoeffOne, by rw [map_one, div_one]⟩
     refine ⟨1 - factorPoly N, truncPoly * (1 - factorPoly N) + (MvPolynomial.bind₁ ![(MvPolynomial.X 0 : MvPolynomial (Fin 3) (PadicAlgCl p)), MvPolynomial.X 1, e N] Φ - e N) * quotPoly N,
       MvPolynomial.aeval ![z, algebraMap (PadicAlgCl p) F c / z, η] (MvPolynomial.bind₁ ![(MvPolynomial.X 0 : MvPolynomial (Fin 3) (PadicAlgCl p)), MvPolynomial.X 1, e N] A - truncPoly) / algebraMap (PadicAlgCl p) F C * MvPolynomial.aeval ![z, algebraMap (PadicAlgCl p) F c / z, η] (1 - factorPoly N),
@@ -4830,7 +4830,7 @@ theorem mem_of_frame_valuation_bounds {p : ℕ} [Fact p.Prime] {F : Type} [Field
     {D : Derivation (PadicAlgCl p) F F} {z : F} {c : PadicAlgCl p} {η : F}
     {Φ : MvPolynomial (Fin 3) (PadicAlgCl p)} (hE : IsIntegralAnnulusPresentation z c η Φ) (H : Hypotheses2 D z c)
     (hF : H.IsAdapted3 η) (x : F) (hWitness : ∀ a ρ, AdmissibleRadius c a ρ → H.v a ρ x ≤ 1)
-    (hu : ∀ a, InOpenDiscOrAnnulus c a → H.u a x ≤ 1) : x ∈ compare_of_coordinate_dependence z c η := by
+    (hu : ∀ a, InOpenDiscOrAnnulus c a → H.u a x ≤ 1) : x ∈ localIntegralFractions z c η := by
   have hz : ∀ β : PadicAlgCl p, z - algebraMap (PadicAlgCl p) F β ≠ 0 := fun β h =>
     hE.free (by rw [sub_eq_zero.mp h]; exact isAlgebraic_algebraMap β)
   have hProdNormLt : ∀ l : List (PadicAlgCl p),

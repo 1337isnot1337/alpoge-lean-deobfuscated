@@ -37,7 +37,7 @@ theorem bound_of_combined_polynomial_families (he : CanonicalHeights2.HeightNorm
       fun b => .inr ⟨(σ b, 0), 1, isOfFinOrder_iff_pow_eq_one.2 ⟨1, one_pos, one_pow 1⟩,
         (one_mul _).symm.trans ((val b).symm.trans (one_mul _).symm)⟩).trans (hFieldHyp n fun k => (1 / 4 : ℚ) • Torsion5.hpq2 (σ.symm k))
   have hy' : CanonicalHeights2.ht (j ∘ y) ≤ H := by
-    rcases AlgebraicComplexLifts.admissible_of_choice e (y := j ∘ y) (z := fun b => θ (Torsion5.hpq2 b)) (c := c) hKappa
+    rcases AlgebraicComplexLifts.eq_zero_or_exists_eq_smul e (y := j ∘ y) (z := fun b => θ (Torsion5.hpq2 b)) (c := c) hKappa
       (fun b => by rw [Function.comp_apply, hj, eq, hValueEq, hFinMod.exceptionRateNNReal]; try ring) with q | q
     · exact ((hk _ _ (fun b : Transcendence.K.LayeredIndex (Fin g) R => θ (Torsion5.hpq2 b)) (j ∘ y)).2.2.2.2.2.1 fun b => .inl (congrFun q b)).trans hz
     · exact ((hk _ _ (j ∘ y) (j ∘ y)).2.1 _ q).trans_le hz

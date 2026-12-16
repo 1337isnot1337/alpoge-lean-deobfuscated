@@ -42,7 +42,7 @@ theorem forms2 {I : Type} {x : σ → L} {M ρ : I → L} {H : σ × I → L} {E
   have := congrArg (· ^ m) (r v.2 u.2)
   simp only [mul_pow] at this
   exact mul_right_cancel₀ (pow_ne_zero m m0) (by linear_combination ρ u.2 ^ m * h v - H u * x v.1 ^ E * this)
-theorem isGeneralType_of_algebraicIndependent_ratios [CharZero k] (hundred_le_lam : UniformBounds2.boundedCommonFieldExtension) {n m : ℕ} {y : Fin n → L} {D : Fin n → Derivation k L L} (f : UniformBounds2.hFLe3 y D) (m0 : 0 < m) {g : Fin (n + 1) → L} (r : ∀ i, UniformBounds2.TaggedIndex D m (fun _ => 1) (g i))
+theorem isGeneralType_of_algebraicIndependent_ratios [CharZero k] (hundred_le_lam : UniformBounds2.boundedCommonFieldExtension) {n m : ℕ} {y : Fin n → L} {D : Fin n → Derivation k L L} (f : UniformBounds2.TranscendenceBasisWithDualDerivations y D) (m0 : 0 < m) {g : Fin (n + 1) → L} (r : ∀ i, UniformBounds2.TaggedIndex D m (fun _ => 1) (g i))
     (hG0NeZero2 : g 0 ≠ 0) (a : AlgebraicIndependent k fun i : Fin n => g i.succ / g 0) : GT.GeneralType2 k L := by
   refine (hundred_le_lam k L f.fg _ y D f _ _).2 (a.isTranscendenceBasis_of_trdeg_le_of_finite f.tb.cardinalMk_eq_trdeg.ge).isAlgebraic_field m m0 _ hG0NeZero2 fun O o => ?_
   obtain ⟨β, b, hbSpec, e⟩ := UniformBounds2.exists_mem_valuation_eq_height (fun i : Fin n => g i.succ / g 0) O

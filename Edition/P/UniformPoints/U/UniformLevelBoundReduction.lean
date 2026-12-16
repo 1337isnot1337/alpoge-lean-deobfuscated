@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace UniformPoints2
 open MvPolynomial IntermediateField Set GT Module
-open UniformBounds2 (ForAllFieldExtensions ForAllAlgClosedCharZero ForAllFinGenExtensions ForAllDerivationBases hFLe3 FinitelyGeneratedExtension HasLogJacobianValuationBound TaggedIndex IsValuationAdaptedBasis Uniform2 PreservesValuationRingOn inWidth HasNonzeroTaggedElement FinitenessOverClosure ht weightedDerivationSpace)
+open UniformBounds2 (ForAllFieldExtensions ForAllAlgClosedCharZero ForAllFinGenExtensions ForAllDerivationBases TranscendenceBasisWithDualDerivations FinitelyGeneratedExtension HasLogJacobianValuationBound TaggedIndex IsValuationAdaptedBasis Uniform2 PreservesValuationRingOn inWidth HasNonzeroTaggedElement FinitenessOverClosure ht weightedDerivationSpace)
 open SmoothHypersurfaces2.Vojta (HasComputableWitness)
 open BoundContext (defectIdeal Over)
 open DerivationHeights.Frame2.J (map_log_jacobian_det)
@@ -26,7 +26,7 @@ def JacobianRankPreserved (ξ : ι → K) : Prop := ∀ q : ι → k, defectIdea
 def Condition (x : ι → K) : Prop := ∀ b, x b ≠ 0 ∧ JacobianRankPreserved k σ fun l => x l / x b
 variable {σ} [Fintype σ] [DecidableEq σ]
 def isJacobianMinorWitness (ξ : ι → K) (J : σ → ι) (Δ : K) : Prop := Δ ∈ Algebra.adjoin k (range ξ) ∧ ∀ i ∉ range J, ∃ F ∈ defectIdeal k ξ, aeval ξ (pderiv i F) = Δ ∧ ∀ l ∉ range J, l ≠ i → aeval ξ (pderiv l F) = 0
-def isIntegralChart (O : ValuationSubring K) (y : σ → K) : Prop := (∀ i, y i ∈ O) ∧ ∃ D', hFLe3 (k := k) y D' ∧ ∀ a, PreservesValuationRingOn (D' a) O univ
+def isIntegralChart (O : ValuationSubring K) (y : σ → K) : Prop := (∀ i, y i ∈ O) ∧ ∃ D', TranscendenceBasisWithDualDerivations (k := k) y D' ∧ ∀ a, PreservesValuationRingOn (D' a) O univ
 variable {k} (D : σ → Derivation k K K)
 def hasSectionGrowth (s l : ℕ) (x : ι → K) (u : K) : Prop := 0 < l ∧ u ≠ 0 ∧ TaggedIndex D l (fun O => (ht x O)⁻¹) u ∧ ∀ b > 0, finrank k (inWidth D (l * b)) ≤ (s * b) ^ card σ
 def hDivLe (c : ℕ) (x : ι → K) : Prop := ∀ m > 0, ∃ g ≠ 0, TaggedIndex D m (fun O => ht x O ^ c) g
@@ -60,7 +60,7 @@ def uniformityOfBoundedModels : Prop := irreducibleHasBoundedModel → boundedMo
 def modelGivesBlockCoordinates : Prop := ∀ (K : Type) [Field K] [Algebra ℂ K] n b (z : Fin (n + 1) → K) P, defectIdeal ℂ z = Ideal.span {P} → upperThreshold b P → ∃ M ≤ b, ∃ A : Fin (M + 1) → MvPolynomial (Fin (n + 1)) ℂ, (∀ i, (A i).totalDegree ≤ b) ∧
   let x := fun i => aeval z (A i) / aeval z (A 0); Condition ℂ (Fin n) x ∧ (∀ i, z i ∈ adjoin ℂ (range x)) ∧ ∃ φ ≠ (0 : K), ∀ O, Over ℂ O → O.valuation φ * ht z O ≤ ht x O ^ b
 
-def SmallPointGapAndCounting : Prop := HasComputableWitness fun s a => ForAllDerivationBases fun k K σ _ _ _ _ _ _ D => card σ ≤ s → ∀ (ι : Type) [Fintype ι] (x : ι → K) l u b (J : σ → ι), hasSectionGrowth D s l x u → let y := fun i => x (J i) / x b
+def ComputableQuotientDenominatorBound : Prop := HasComputableWitness fun s a => ForAllDerivationBases fun k K σ _ _ _ _ _ _ D => card σ ≤ s → ∀ (ι : Type) [Fintype ι] (x : ι → K) l u b (J : σ → ι), hasSectionGrowth D s l x u → let y := fun i => x (J i) / x b
   AlgebraicIndependent k y → ∀ j > 0, ∀ t ∈ inWidth D (l * j), ∀ t' ∈ inWidth D (l * j), ∃ p ≠ (0 : MvPolynomial σ k), p.totalDegree ≤ a * j ∧ ∀ O, Over k O → O.valuation (aeval y p * (t / t')) ≤ ht y O ^ (a * j)
 def sectionImprovementStep : Prop := ForAllDerivationBases fun k K σ _ _ _ _ _ _ D => ∀ (ι : Type) [Fintype ι] (x : ι → K) O b (J : σ → ι) π m c e g, let w := map_log_jacobian_det D fun a => x (J a) / x b
   1 ∈ range x → isChartPlace k x σ O b → (isIntegralChart k O fun a => x (J a) / x b) → Uniform2 O π → TaggedIndex D m (fun O => ht x O ^ c) g → O.valuation (π ^ (e + 1) * x b ^ c * w ^ m) ≤ O.valuation g →
@@ -72,7 +72,7 @@ def integralFunctionsAlgebraic : Prop := ∀ s, ForAllEmbeddedDomainCoordinates 
 def uniformLevelBound : Prop := HasComputableWitness fun s B => ForAllEmbeddedDomainCoordinates s fun _ _ _ _ _ _ _ _ _ _ _ l => l ≤ B
 def levelBoundFromInputs : Prop := boundedVectorComparison → iteratedSectionImprovement → boundedSectionSpan → integralFunctionsAlgebraic → uniformLevelBound
 
-def SectionGrowthLevelBound (s B : ℕ) (v : Prop) (k : Type) [Field k] : Prop := ∀ (K : Type) [Field K] [Algebra k K], FinitenessOverClosure k K → ∀ n ≤ s, ∀ (z : Fin (n + 1) → K) D l u, 0 < n → hFLe3 (k := k) (z ∘ Fin.succ) D →
+def SectionGrowthLevelBound (s B : ℕ) (v : Prop) (k : Type) [Field k] : Prop := ∀ (K : Type) [Field K] [Algebra k K], FinitenessOverClosure k K → ∀ n ≤ s, ∀ (z : Fin (n + 1) → K) D l u, 0 < n → TranscendenceBasisWithDualDerivations (k := k) (z ∘ Fin.succ) D →
   adjoin k (range z) = ⊤ → (∃ P ≠ (0 : MvPolynomial _ k), P.totalDegree ≤ s ∧ aeval z P = 0) → hasSectionGrowth D s l z u → (v → hDivLe D (n + 1) z) → l ≤ B
 def complexLevelBound : Prop := HasComputableWitness fun s B => SectionGrowthLevelBound s B True ℂ
 def generalFieldLevelBound : Prop := HasComputableWitness fun s B => ∀ (k : Type) [Field k] [Algebra Qbar k], FinitelyGeneratedExtension Qbar k → SectionGrowthLevelBound s B False k

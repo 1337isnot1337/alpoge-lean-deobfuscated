@@ -28,7 +28,7 @@ theorem tor (ta : FixesCombinedOffsets) (D : Datum2) : ∃ c, ∀ {C : D.ThetaFa
   let ⟨N, p, q⟩ := k.reg.2
   let ⟨z, f, d, u⟩ := h _ _ _ N k.tor.1 (Submodule.ext fun b => mem_centralizer_iff2.trans (k.tor.2.1 b).symm) k.reg.1 q k.tor.2.2
   ⟨s.2.1.trans (sup_le_sup_left inf_le_left _), _, z, f, d, Nat.pow_le_pow_left (by omega) _, u⟩
-theorem compare_of_coordinate_dependence (hIgnore : LocalAlignmentMatrices) (st : BoundedDiagonalTorsion) (hNormSmul : PrimeToPTorsionGeneration) (R : CompatibleLAdicSystem C k y) {σ : hgLe2 k} (G : FrameworkConditions D y V t N) (realSquareMatrix : IsConjugateAtLevel D (toFamily2 D V)) (F : IsEquivariantEmbedding D V e)
+theorem exists_ladic_alignment_matrix (hIgnore : LocalAlignmentMatrices) (st : BoundedDiagonalTorsion) (hNormSmul : PrimeToPTorsionGeneration) (R : CompatibleLAdicSystem C k y) {σ : hgLe2 k} (G : FrameworkConditions D y V t N) (realSquareMatrix : IsConjugateAtLevel D (toFamily2 D V)) (F : IsEquivariantEmbedding D V e)
     (s : v.σ = σ) (h : HasPrimeLocalData C y V t v E x w 𝔱 δ₀) (ne : l ≠ p) (κ : ℚ_[l] →+* ℂ) : ∃ W, HasBoundedProjectiveCoords p w W ∧ TaggedIndex D.L κ e W ∧
       W ∈ diagonal_equalizer_stable (hsCompat l (toFamily2 D V)) ∧ (∀ a ∈ 𝔱, R.ϱ l σ *ᵥ W *ᵥ indexMap2 a = W *ᵥ indexMap2 a) ∧ ∀ M, logT p M → TaggedIndex D.L κ e (proj_mul_centralizer_eq_mul_proj (queryKey (w M).1)) ∧
         (l ^ 2 ∣ M → ‖W - proj_mul_centralizer_eq_mul_proj (queryKey (w M).1)‖ ≤ ‖(l : ℚ_[l])‖ ^ 2) := by
@@ -88,8 +88,8 @@ theorem exists_isTwistedConj_transfer (unipotentCriterion_holds : UnipotentCrite
   obtain ⟨s1, -, hStFun⟩ := st D U y G.map9.1.1
   obtain ⟨-, -, cm, -⟩ := hStFun e F
   have hLSqDvd : l ^ 2 ∣ 3 * N := ((pow_dvd_pow _ (by omega)).trans coordWeight).mul_left _
-  obtain ⟨W, hWidthBound, periodVector3, cube_apply_eq_zero, -, hCompare12⟩ := compare_of_coordinate_dependence hIgnore st hNormSmul R G realSquareMatrix F s h ne ν.κ
-  obtain ⟨W', -, v2, v3, hValSpec, hValBound⟩ := compare_of_coordinate_dependence hIgnore st hNormSmul R G realSquareMatrix F s' h' ne' ν.κ
+  obtain ⟨W, hWidthBound, periodVector3, cube_apply_eq_zero, -, hCompare12⟩ := exists_ladic_alignment_matrix hIgnore st hNormSmul R G realSquareMatrix F s h ne ν.κ
+  obtain ⟨W', -, v2, v3, hValSpec, hValBound⟩ := exists_ladic_alignment_matrix hIgnore st hNormSmul R G realSquareMatrix F s' h' ne' ν.κ
   obtain ⟨π, hπ⟩ := blockProjectionMatrix s1.1.2.1 down2 hMapEq43
   have hApprox50 := mul_inv_and_inv_mul_of_isUnit periodVector3.1.1.1
   have hMulVecInv : ∀ a, W *ᵥ W⁻¹ *ᵥ a = a ∧ W⁻¹ *ᵥ W *ᵥ a = a := fun a => by simp only [mulVec_mulVec, hApprox50, one_mulVec, and_self]
@@ -205,7 +205,7 @@ theorem one2 (slotDegree : LocalGaloisTwistExistence) (ap : LocalIntegrality2) (
   obtain ⟨s, ms, δ, d0, hs⟩ := ap _ D.L l ⟨_, D.mem⟩ _ (R.ϱ l) G₀ (B.haAux7 R l) finiteIndex x₀ hXZero (‖(l : ℚ_[l])‖ ^ 3 / (β ^ 4 * (‖π‖ + 1))) (by positivity)
   obtain ⟨j, hFirst, hTwoLe⟩ := ((eventually_norm_pow_mul_lt (l := l) 1 d0).and (eventually_ge_atTop 2)).exists
   refine ⟨j, s, ms, fun p v σ E x w 𝔱 δ₀ M hM cn h lv hNoPrimeFactor => ?_⟩
-  obtain ⟨W, -, periodVector3, -, hW, hCompare12⟩ := compare_of_coordinate_dependence hIgnore st hNormSmul R G realSquareMatrix F hM h (fun q : l = p => (Fact.out : l.Prime).ne_one ((Nat.coprime_self l).1
+  obtain ⟨W, -, periodVector3, -, hW, hCompare12⟩ := exists_ladic_alignment_matrix hIgnore st hNormSmul R G realSquareMatrix F hM h (fun q : l = p => (Fact.out : l.Prime).ne_one ((Nat.coprime_self l).1
     (Nat.Coprime.coprime_dvd_left ((dvd_pow_self l (by omega)).trans hNoPrimeFactor) (q ▸ lv.2.2)))) ν.κ
   obtain ⟨le, _, z, f, d, -, T⟩ := (tor ta D).choose_spec h
   obtain ⟨-, ca', -⟩ := sl D U y _ 𝔱 _ z f d G.map9.1.1 F T le

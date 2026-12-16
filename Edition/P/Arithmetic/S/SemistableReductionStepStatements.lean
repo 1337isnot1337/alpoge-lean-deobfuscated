@@ -66,7 +66,7 @@ def InsertionPreserves (r : ∀ (L Ω F : Type) [Field L] [Field Ω] [Field F] [
 
 def InsertionPreservesReduction : Prop := InsertionPreserves fun _ _ _ _ _ _ _ _ b _ M => IsReductionModel b M.toReductionData5 ∧ M.orthogonalCore b
 def InsertionPreservesWittWeight : Prop := InsertionPreserves fun _ _ _ _ _ _ _ _ _ _ M => M.WittWeightAtLeast
-def InsertionPreservesOrthogonal : Prop := InsertionPreserves fun _ _ _ _ _ _ _ _ b _ M => M.Orthogonal2 b
+def InsertionPreservesOrthogonal : Prop := InsertionPreserves fun _ _ _ _ _ _ _ _ b _ M => M.HasNodalParameters b
 
 def MidpointInsertionExists : Prop := holdsForAllPreModels fun L Ω F _ _ _ _ _ _ _ b S M => ∀ (E : Finset S.ComponentPlace) (c : S.ComponentPlace → Ω), S.IsOneSidedNodeSet E →
   (∀ β ∈ E, M.IsAdmissibleScale b β (c β)) → ∃ (S' : NodalConfiguration L) (M' : GaussianRayAgreement Ω F S') (e : M.ModelEmbedding M') (new : S.ComponentPlace → S'.ι),

@@ -19,7 +19,7 @@ open _root_.AuxiliaryTheory
 open MetricCone PrimeCoordinates
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {n j j' : ℕ}
 inductive GeneralPosition2 (D : WeightedSupportData W) (E : SampleDomain → ZMod (p ^ n)) : W.M.F → W.M.F → Prop
-  | jets {η l : ℝ} (h : PrimeCoordinates.Orthogonal2 p η l) (hI : joinShiftedUnit η l ⊆ admissibleInterval p) (L : OrderedLevels D η l) {j : ℕ}
+  | jets {η l : ℝ} (h : PrimeCoordinates.WindowBounds p η l) (hI : joinShiftedUnit η l ⊆ admissibleInterval p) (L : OrderedLevels D η l) {j : ℕ}
       (hj : j ≤ n) : GeneralPosition2 D E ((L.G j).up n E) (low D n (windowWeight η l) j E)
   | top : GeneralPosition2 D E (partitionValue W E) (partitionValue W E)
 structure StructuralData (D : WeightedSupportData W) (γ : ℝ → ℝ≥0) (X : ∀ j, DigitFamily W j) : Prop where
@@ -59,7 +59,7 @@ variable (D) in
 theorem exists_controlled_span_data (hp : 7 ≤ p) (hE : Uniform2 E) :
     ∃ targetElement, ControlledSpanData (prefixPartitionSum W n E) targetElement (ExpansionData2.weightedDigitCone D E) (GeneralPosition2 D E) := by
   obtain ⟨targetElement, oppElem, hOppOrth⟩ := exists_opposite_orthogonal_on D hE
-  have mass : ∀ {η l : ℝ} (h : PrimeCoordinates.Orthogonal2 p η l) (L : OrderedLevels D η l) {j : ℕ}, j ≤ n →
+  have mass : ∀ {η l : ℝ} (h : PrimeCoordinates.WindowBounds p η l) (L : OrderedLevels D η l) {j : ℕ}, j ≤ n →
       pairing2 (low D n (windowWeight η l) j E) (partitionValue W E) ≤ pairing2 ((L.G j).up n E) (partitionValue W E) := by
     intro η l h L j hj
     rw [inner_comm, inner_comm _ (partitionValue W E), gram_partition_element_low hp hE (is_admissible_weight_window_weight _ _) hj, weightMass, h.integral_window_indicator.1,
@@ -106,7 +106,7 @@ theorem StructuralData.symmetric2 (hp : 7 ≤ p) (F : StructuralData D γ X) (hj
   rw [up_self] at this
   exact in_fixed_polar_of_controlled_digit_approx hp hE (prefix_weight_admissible F.weight3 j) this
 
-theorem graded_family_window_indicator {η l : ℝ} (h : PrimeCoordinates.Orthogonal2 p η l) (hI : joinShiftedUnit η l ⊆ admissibleInterval p) (L : OrderedLevels D η l) :
+theorem graded_family_window_indicator {η l : ℝ} (h : PrimeCoordinates.WindowBounds p η l) (hI : joinShiftedUnit η l ⊆ admissibleInterval p) (L : OrderedLevels D η l) :
     StructuralData D (windowWeight η l) L.G where
   weight3 := is_admissible_weight_window_weight η l
   span _ _ hj _ _ := .gen (.jets h hI L hj)

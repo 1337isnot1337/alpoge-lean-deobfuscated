@@ -14,17 +14,17 @@ noncomputable section
 namespace PureShimuraBounds2.G
 open PureShimura2 PureShimura2.HasLocalProductExpansion PureShimura2.LinearGroup PureShimura2.LinearGroup.isChartPlace Matrix MvPolynomial Set PureShimuraBounds2.U.isDefinedAtLevel
 open GrowthBounds (IsCutOutByHomogeneousEquations CoordDual)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (coordForm GaloisRelated)
 variable {D D' E : Datum2} {M R d δ : ℕ} {K : IntermediateField ℚ ℂ} {κ : Type} [Fintype κ]
 
 section
 omit [Fintype κ]
 variable {x y z : κ → ℂ}
-theorem projectively_equivalent_symm (h : Orthogonal2 x y) : Orthogonal2 y x := let ⟨s, a, e⟩ := h; ⟨s⁻¹, inv_ne_zero a, by rw [e, inv_smul_smul₀ a]⟩
-theorem projectively_equivalent_trans (h : Orthogonal2 x y) (h' : Orthogonal2 y z) : Orthogonal2 x z :=
+theorem projectively_equivalent_symm (h : NonzeroScalarProportional x y) : NonzeroScalarProportional y x := let ⟨s, a, e⟩ := h; ⟨s⁻¹, inv_ne_zero a, by rw [e, inv_smul_smul₀ a]⟩
+theorem projectively_equivalent_trans (h : NonzeroScalarProportional x y) (h' : NonzeroScalarProportional y z) : NonzeroScalarProportional x z :=
   let ⟨s, a, e⟩ := h; let ⟨t, b, e'⟩ := h'; ⟨t * s, mul_ne_zero b a, by rw [e', e, mul_smul]⟩
-theorem orthogonal_iff_forall_eval {c} (a : x c ≠ 0) (hyPos : y ≠ 0) : Orthogonal2 x y ↔ ∀ i, eval y (X i - C (x i / x c) * X c) = 0 := by
+theorem orthogonal_iff_forall_eval {c} (a : x c ≠ 0) (hyPos : y ≠ 0) : NonzeroScalarProportional x y ↔ ∀ i, eval y (X i - C (x i / x c) * X c) = 0 := by
   simp only [map_sub, map_mul, eval_X, eval_C, sub_eq_zero]
   refine ⟨fun ⟨s, _, e⟩ i => by simp only [e, Pi.smul_apply, smul_eq_mul]; field_simp, fun h => ?_⟩
   have e : y = (y c / x c) • x := funext fun i => by rw [h i, Pi.smul_apply, smul_eq_mul]; ring
@@ -39,7 +39,7 @@ theorem coordinate_relation_degree_one {S : Subfield ℂ} {a : ℂ} (h : a ∈ S
     rw [coeff_sub, coeff_C_mul]; exact sub_mem (k i m) (mul_mem h (k c m))⟩
 end
 theorem mem_of_projective_field_conjugate {B : Type} {Y V : Set B} {θ : B → κ → ℂ} {S : Set ℂ} (h : IsCutOutByHomogeneousEquations Y θ S δ V) {σ : ℂ ≃+* ℂ} (f : ∀ z ∈ S, σ z = z)
-    {a b} (u : a ∈ V) (w : b ∈ Y) (p : Orthogonal2 (fun i => σ (θ a i)) (θ b)) : b ∈ V := by
+    {a b} (u : a ∈ V) (w : b ∈ Y) (p : NonzeroScalarProportional (fun i => σ (θ a i)) (θ b)) : b ∈ V := by
   obtain ⟨T, t, rfl⟩ := h
   obtain ⟨s, -, e⟩ := p
   refine ⟨w, fun P m => ?_⟩
@@ -81,11 +81,11 @@ theorem model_orbit_defined_over_field (lv : F.CanonicalHeights2) (fr : LocalStr
   obtain ⟨e, e0, e1, e2, -⟩ := termModel.hAuxHeight (Γ := D.level2 M) lv fr ho fun _ u => mem_level_one_of_isAut lv (isAut_unipotent_real lv u)
   obtain ⟨k, -, -, f, -⟩ := m.form
   choose φ f1 f2 using fun i => e2 _ k (f i)
-  have q : ∀ y ∈ D.X, ∀ x, x ∈ cone2 D.L D.y₀ θ {y} ↔ Orthogonal2 (fun i => φ i y) x := fun y u x =>
-    have o : ∀ G, IsAdaptedFrame2 D.L D.y₀ y G → Orthogonal2 (fun i => θ i G) fun i => φ i y := fun G g =>
+  have q : ∀ y ∈ D.X, ∀ x, x ∈ cone2 D.L D.y₀ θ {y} ↔ NonzeroScalarProportional (fun i => φ i y) x := fun y u x =>
+    have o : ∀ G, IsAdaptedFrame2 D.L D.y₀ y G → NonzeroScalarProportional (fun i => θ i G) fun i => φ i y := fun G g =>
       ⟨_, pow_ne_zero k (e0 y G g), funext fun i => (f2 i y G g).symm.trans (mul_comm _ _)⟩
     ⟨fun ⟨_, a, G, g, s⟩ => projectively_equivalent_trans (projectively_equivalent_symm (o G (a ▸ g))) s, fun s => (e1 y u).elim fun G g => ⟨y, rfl, G, g, projectively_equivalent_trans (o G g) s⟩⟩
-  have r : ∀ x : Fin r → ℂ, Orthogonal2 x x := fun x => ⟨1, one_ne_zero, (one_smul _ _).symm⟩
+  have r : ∀ x : Fin r → ℂ, NonzeroScalarProportional x x := fun x => ⟨1, one_ne_zero, (one_smul _ _).symm⟩
   have n : ∀ y ∈ D.X, ∀ x ∈ cone2 D.L D.y₀ θ {y}, x ≠ 0 := fun y u x ⟨_, a, b⟩ z => m.ne ⟨_, a ▸ u, z ▸ b⟩
   have n' := fun y u => n y u _ ((q y u _).2 (r _))
   obtain ⟨c, a⟩ := Function.ne_iff.1 (n' p h.1)

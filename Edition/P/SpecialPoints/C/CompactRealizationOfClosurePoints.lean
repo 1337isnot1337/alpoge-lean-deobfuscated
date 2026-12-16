@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.hBetaLe5.ProjectiveImageBounds
 open PureShimura2 Matrix MvPolynomial PureShimura2.W PureShimura2.W.Closure4 PureShimura2.hLtMulDivSucc PureShimura2.hLtMulDivSucc.A PureShimura2.hLtMulDivSucc.K Filter Topology
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 
 theorem mem_closure_of_homogeneous_equations {Y κ : Type} {X : Set Y} {s : Y → κ → ℂ} {p : κ → ℂ} (h : InZariskiClosure X s p) : p ∈ transport2 X 1 s := fun P hP => by
   rw [← P.sum_homogeneousComponent, map_sum]
@@ -23,13 +23,13 @@ theorem mem_closure_of_homogeneous_equations {Y κ : Type} {X : Set Y} {s : Y �
       rw [Polynomial.eval_finset_sum, Polynomial.eval_zero, ← this]
       refine Finset.sum_congr rfl fun i _ => ?_
       rw [Polynomial.eval_monomial, mul_comm]
-      exact (estimates6.scale_transfer_props (RingHom.id ℂ) (homogeneousComponent_isHomogeneous i P) l _).symm
+      exact (estimates6.eval2_pow_mul_of_isWeightedHomogeneous (RingHom.id ℂ) (homogeneousComponent_isHomogeneous i P) l _).symm
   have := congrArg (·.coeff j) e
   simpa only [Polynomial.finset_sum_coeff, Polynomial.coeff_monomial, Finset.sum_ite_eq', hj, if_true, Polynomial.coeff_zero] using this
 
 variable {D : Datum2} {M w : ℕ} {σ : Type} [Fintype σ] {u : Vec2 D.n ℝ → σ → ℂ} {β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D) → ℂ}
-theorem exists_extended_closure_point (w0 : 0 < w) {e : ℕ} {L : Matrix (Fin e) σ ℂ} (it : ∀ k f, D.hFLe3 M (w * k) f → Int D.X Set.univ k f fun y => L *ᵥ u y)
-    {κ : Type} {θ : Vec2 D.n ℝ → κ → ℂ} {k : ℕ} (hCoordSpec12 : ∀ i, D.hFLe3 M (k * 1) (θ · i)) {v : σ → ℂ} (hWitness : v ∈ transport2 D.X 1 u) :
+theorem exists_extended_closure_point (w0 : 0 < w) {e : ℕ} {L : Matrix (Fin e) σ ℂ} (it : ∀ k f, D.IsAutomorphicForm M (w * k) f → Int D.X Set.univ k f fun y => L *ᵥ u y)
+    {κ : Type} {θ : Vec2 D.n ℝ → κ → ℂ} {k : ℕ} (hCoordSpec12 : ∀ i, D.IsAutomorphicForm M (k * 1) (θ · i)) {v : σ → ℂ} (hWitness : v ∈ transport2 D.X 1 u) :
     ∃ v' ∈ transport2 D.X (Sum.elim (fun _ => w * 1) fun _ => k) fun y => Sum.elim (u y) (θ y), ∀ o, eval v' (X (.inl o)) = v o := by
   have := up (Y := D.X) (w := Sum.elim (fun _ => w * 1) fun _ : κ => k) (u := fun y => Sum.elim (u y) (θ y))
     fun o : σ => (X (Sum.inl o) : MvPolynomial (σ ⊕ κ) ℂ)
@@ -56,14 +56,14 @@ theorem exists_extended_closure_point (w0 : 0 < w) {e : ℕ} {L : Matrix (Fin e)
     have := cayley_eq_iff.1 hF _ ⟨y, hy, l, rfl⟩
     rw [eval_aeval13] at this
     simpa only [eval_X, Sum.elim_inl, pow_mul, Pi.one_apply] using this
-theorem commutant_bound_of_pow_sub (c : complementDigitSum D β cd) (down2 : PrimeZeroLocusOpenDense) {r' : ℕ} {θ : Vec2 D.n ℝ → Fin r' → ℂ} {𝒯} (b : D.Base M θ 𝒯) (w0 : 0 < w) (coordForm : ∀ o, D.hFLe3 M w (u · o))
-    {e : ℕ} {L : Matrix (Fin e) σ ℂ} (it : ∀ k f, D.hFLe3 M (w * k) f → Int D.X Set.univ k f fun y => L *ᵥ u y) (n0 : u D.y₀ ≠ 0) :
+theorem commutant_bound_of_pow_sub (c : complementDigitSum D β cd) (down2 : PrimeZeroLocusOpenDense) {r' : ℕ} {θ : Vec2 D.n ℝ → Fin r' → ℂ} {𝒯} (b : D.Base M θ 𝒯) (w0 : 0 < w) (coordForm : ∀ o, D.IsAutomorphicForm M w (u · o))
+    {e : ℕ} {L : Matrix (Fin e) σ ℂ} (it : ∀ k f, D.IsAutomorphicForm M (w * k) f → Int D.X Set.univ k f fun y => L *ᵥ u y) (n0 : u D.y₀ ≠ 0) :
     transport2 D.X 1 u ⊆ closure (natSmulCancels D.X 1 u) := by
   classical
   intro v hWitness
   obtain ⟨k, hK6, hk⟩ := b.full
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero hK6.ne'
-  have hCoordSpec12 : ∀ i, D.hFLe3 M ((k + 1) * 1) (θ · i) := fun i => (hk 1 _).2 ⟨X i, isHomogeneous_X _ i, fun _ _ => (eval_X _).symm⟩
+  have hCoordSpec12 : ∀ i, D.IsAutomorphicForm M ((k + 1) * 1) (θ · i) := fun i => (hk 1 _).2 ⟨X i, isHomogeneous_X _ i, fun _ _ => (eval_X _).symm⟩
   obtain ⟨i, hi⟩ := Function.ne_iff.1 n0
   have S : hLtMulDivSucc.K.depth4 M w (fun y (_ : Fin 1) => u y i) 1 u fun _ => i := ⟨fun o => (mul_one w).symm ▸ coordForm o, fun _ => rfl, fun _ _ => rfl⟩
   set w' : σ ⊕ Fin r' → ℕ := Sum.elim (fun _ => w * 1) fun _ => k + 1 with hw'

@@ -14,7 +14,7 @@ theorem surface_local_ring_inclusion : GeometricInputs → LocalRingExists → C
   obtain ⟨-, -, -, -, -, g⟩ := id v
   obtain ⟨-, -, -, -, -, g'⟩ := id v'
   obtain ⟨z, D, -, tb, du, -⟩ := id G
-  have hRel : UniformBounds2.hFLe3 z D := ⟨intermediateField_fg_of_adjoin_ratios2 g, tb, fun a b => (congrFun (congrFun du a) b).trans Matrix.one_apply⟩
+  have hRel : UniformBounds2.TranscendenceBasisWithDualDerivations z D := ⟨intermediateField_fg_of_adjoin_ratios2 g, tb, fun a b => (congrFun (congrFun du a) b).trans Matrix.one_apply⟩
   have x0 := ne_zero_of_transcendental2 g (tb.1.transcendental 0)
   have hTrans := ne_zero_of_transcendental2 g' (tb.1.transcendental 0)
   obtain ⟨B, e, d, ⟨i, i0, hRatioMem⟩, h⟩ := hPowLeLam N K R x O x0 hValCond

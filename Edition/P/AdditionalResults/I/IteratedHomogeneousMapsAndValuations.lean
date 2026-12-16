@@ -14,9 +14,9 @@ noncomputable section
 
 section
 variable {Ω L Q ι : Type} [Field Ω] [Field L] [Field Q] [Algebra Ω L] [Algebra Ω Q] {M : ℕ}
-theorem compatible_pairing_sum_formula {P : hFLe3 M Ω} {m : ℕ} (hP : P.IsHomogeneous m) {u} (hu : u ∈ P.support) : ∑ i ∈ u.support, u i = m := by
+theorem compatible_pairing_sum_formula {P : FinSuccPolynomial M Ω} {m : ℕ} (hP : P.IsHomogeneous m) {u} (hu : u ∈ P.support) : ∑ i ∈ u.support, u i = m := by
   simpa [Finsupp.weight_apply, Finsupp.sum] using hP (mem_support_iff.mp hu)
-theorem val_le_of_label_map (O : ValuationSubring L) (x : Fin (M + 1) → L) {m : ℕ} {P : hFLe3 M Ω} (hP : P.IsHomogeneous m)
+theorem val_le_of_label_map (O : ValuationSubring L) (x : Fin (M + 1) → L) {m : ℕ} {P : FinSuccPolynomial M Ω} (hP : P.IsHomogeneous m)
     (hO : ∀ α, algebraMap Ω L (P.coeff α) ∈ O) : O.valuation (aeval x P) ≤ maxValuation2 O x ^ m := by
   rw [aeval_def, eval₂_eq]
   refine Valuation.map_sum_le _ fun u hu => ?_
@@ -24,7 +24,7 @@ theorem val_le_of_label_map (O : ValuationSubring L) (x : Fin (M + 1) → L) {m 
   refine (mul_le_mul' ((O.valuation_le_one_iff _).2 (hO _)) (Finset.prod_le_prod fun i _ => ?_)).trans_eq (one_mul _)
   rw [map_pow]
   exact pow_le_pow_left' (valuation_le_sup_valuation O x i) _
-theorem eval_smul2 {F : Fin (M + 1) → hFLe3 M Ω} {m : ℕ} (h : ∀ j, (F j).IsHomogeneous m) (c : L) (x : Fin (M + 1) → L) :
+theorem eval_smul2 {F : Fin (M + 1) → FinSuccPolynomial M Ω} {m : ℕ} (h : ∀ j, (F j).IsHomogeneous m) (c : L) (x : Fin (M + 1) → L) :
     map_mem2 F (c • x) = c ^ m • map_mem2 F x := _root_.funext fun j => by
   simp only [map_mem2, Pi.smul_apply, smul_eq_mul, aeval_def, eval₂_eq, Finset.mul_sum]
   refine Finset.sum_congr rfl fun u hu => ?_
@@ -32,7 +32,7 @@ theorem eval_smul2 {F : Fin (M + 1) → hFLe3 M Ω} {m : ℕ} (h : ∀ j, (F j).
   ring
 theorem algHom_aeval4 (e : L →ₐ[Ω] Q) (z : ι → L) (P : MvPolynomial ι Ω) : e (aeval z P) = aeval (e ∘ z) P :=
   AlgHom.congr_fun (comp_aeval z e) P
-theorem algHom_comp_iterate_eval (e : L →ₐ[Ω] Q) (F : Fin (M + 1) → hFLe3 M Ω) (n : ℕ) (z : Fin (M + 1) → L) :
+theorem algHom_comp_iterate_eval (e : L →ₐ[Ω] Q) (F : Fin (M + 1) → FinSuccPolynomial M Ω) (n : ℕ) (z : Fin (M + 1) → L) :
     e ∘ (map_mem2 F)^[n] z = (map_mem2 F)^[n] (e ∘ z) :=
   Function.Semiconj.iterate_right (f := fun z : Fin (M + 1) → L => e ∘ z) (ga := map_mem2 F) (gb := map_mem2 F)
     (fun z => _root_.funext fun j => algHom_aeval4 e z (F j)) n z
@@ -41,7 +41,7 @@ theorem aeval_mem (E : IntermediateField Ω L) {z : ι → L} (h : ∀ j, z j �
   | C a => rw [aeval_C]; exact E.algebraMap_mem a
   | add P Q h1 h2 => rw [map_add]; exact add_mem h1 h2
   | mul_X P i h1 => rw [map_mul, aeval_X]; exact mul_mem h1 (h i)
-theorem iterate_mem (E : IntermediateField Ω L) (F : Fin (M + 1) → hFLe3 M Ω) (n : ℕ) {z : Fin (M + 1) → L} (h : ∀ j, z j ∈ E) (j) :
+theorem iterate_mem (E : IntermediateField Ω L) (F : Fin (M + 1) → FinSuccPolynomial M Ω) (n : ℕ) {z : Fin (M + 1) → L} (h : ∀ j, z j ∈ E) (j) :
     (map_mem2 F)^[n] z j ∈ E := by
   cases n with
   | zero => exact h j
@@ -54,7 +54,7 @@ theorem mem_of_mem_adjoin4 {s : Set L} (S : Subfield L) (h1 : ∀ c, algebraMap 
 theorem trdeg_image (j : L →ₐ[Ω] Q) (s : Set L) : translateWitt Ω (j '' s) = translateWitt Ω s := by
   rw [translateWitt, translateWitt, ← adjoin_map]
   exact ((adjoin Ω s).equivMap j).trdeg_eq.symm
-theorem of_algHom2 (e : L →ₐ[Ω] Q) {I : Ideal (hFLe3 M Ω)} {κ : ℕ} {z : ι → Fin (M + 1) → L} (h : AlgIndependent I κ fun i => e ∘ z i) :
+theorem of_algHom2 (e : L →ₐ[Ω] Q) {I : Ideal (FinSuccPolynomial M Ω)} {κ : ℕ} {z : ι → Fin (M + 1) → L} (h : AlgIndependent I κ fun i => e ∘ z i) :
     AlgIndependent I κ z := by
   refine ⟨fun i => ⟨fun P hP => e.injective ((algHom_aeval4 e _ P).trans (((h.1 i).1 hP).trans (map_zero e).symm)),
     (h.1 i).2.imp fun j hj => e.injective (hj.trans (map_one e).symm)⟩, fun s => ?_⟩
@@ -70,12 +70,12 @@ theorem max_valuation_iterate_eq_pow {k : Type} [Field k] [Algebra k Ω] (Φ : S
   | succ n ih =>
     rw [Function.iterate_succ_apply, ih (map_mem2 Φ.F x) fun P hP => (aeval_bind₁ x Φ.F P).symm.trans (hx (Φ.maps P hP)),
       Φ.right_base_of_compatible_forms L O x h1 h2 hx, ← pow_mul, pow_succ']
-theorem exists_generators_for_max_valuation [CharZero Ω] [Finite ι] {δ t : ℕ} (δ0 : δ ≠ 0) (J : Ideal (hFLe3 M Ω)) (F : Fin (M + 1) → hFLe3 M Ω)
-    (G : Fin (M + 1) → Fin (M + 1) → hFLe3 M Ω) (hF : ∀ j, (F j).IsHomogeneous δ) (hG : ∀ i j, (G i j).IsHomogeneous t)
+theorem exists_generators_for_max_valuation [CharZero Ω] [Finite ι] {δ t : ℕ} (δ0 : δ ≠ 0) (J : Ideal (FinSuccPolynomial M Ω)) (F : Fin (M + 1) → FinSuccPolynomial M Ω)
+    (G : Fin (M + 1) → Fin (M + 1) → FinSuccPolynomial M Ω) (hF : ∀ j, (F j).IsHomogeneous δ) (hG : ∀ i j, (G i j).IsHomogeneous t)
     (hc : ∀ i, X i ^ (t + δ) - ∑ j, G i j * F j ∈ J) (y : ι → Ω) (hy : ∀ a, a ∈ Subfield.closure (Set.range y)) :
     ∃ (s : ℕ) (b : Fin s → Ω), adjoin ℚ (Set.range b) = ⊤ ∧ ∀ (L : Type) [Field L] [Algebra Ω L] (O : ValuationSubring L)
       (x : Fin (M + 1) → L), (∀ i, algebraMap Ω L (b i) ∈ O) → J ≤ defectIdeal Ω x → maxValuation2 O (map_mem2 F x) = maxValuation2 O x ^ δ := by
-  have fin : ∀ P : hFLe3 M Ω, (Set.range fun α => P.coeff α).Finite := fun P =>
+  have fin : ∀ P : FinSuccPolynomial M Ω, (Set.range fun α => P.coeff α).Finite := fun P =>
     ((P.support.finite_toSet.image fun α => P.coeff α).insert 0).subset (by
       rintro _ ⟨α, rfl⟩
       by_cases h : P.coeff α = 0

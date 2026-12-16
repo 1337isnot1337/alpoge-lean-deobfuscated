@@ -195,7 +195,7 @@ theorem liftedDerivOp_hat (hc : IsLeibnizFamily D β) {k : ℕ} {g : Vec2 D.n �
   ring
 
 theorem liftedDerivOp_mem_algebra (hc : IsLeibnizFamily D β) (i : heightFactor D)
-    (hShift21 : ∀ k f, D.hFLe3 M (w * k) f → D.hFLe3 M (w * (k + d)) (fun y => h y * monoElt β s i k f y))
+    (hShift21 : ∀ k f, D.IsAutomorphicForm M (w * k) f → D.IsAutomorphicForm M (w * (k + d)) (fun y => h y * monoElt β s i k f y))
     {F : D.X × ℂ → ℂ} (hF : F ∈ ModularFunctionAlgebra D M w) : liftedDerivOp s β h d i F ∈ ModularFunctionAlgebra D M w := by
   unfold ModularFunctionAlgebra at hF
   induction hF using Algebra.adjoin_induction with
@@ -214,7 +214,7 @@ theorem liftedDerivOp_mem_algebra (hc : IsLeibnizFamily D β) (i : heightFactor 
     exact add_mem (mul_mem hx ihy) (mul_mem hy ihx)
 
 def liftedDerivation (hc : IsLeibnizFamily D β) (i : heightFactor D)
-    (hShift21 : ∀ k f, D.hFLe3 M (w * k) f → D.hFLe3 M (w * (k + d)) (fun y => h y * monoElt β s i k f y)) :
+    (hShift21 : ∀ k f, D.IsAutomorphicForm M (w * k) f → D.IsAutomorphicForm M (w * (k + d)) (fun y => h y * monoElt β s i k f y)) :
     Derivation ℂ (ModularFunctionAlgebra D M w) (ModularFunctionAlgebra D M w) :=
   Derivation.mk'
     { toFun := fun r => ⟨liftedDerivOp s β h d i r.1, liftedDerivOp_mem_algebra s h d hc i hShift21 r.2⟩
@@ -223,7 +223,7 @@ def liftedDerivation (hc : IsLeibnizFamily D β) (i : heightFactor D)
     fun a b => Subtype.ext (liftedDerivOp_mul s h d hc (isFiniteGradedSum_of_mem a.2) (isFiniteGradedSum_of_mem b.2) i)
 
 theorem liftedDerivation_apply (hc : IsLeibnizFamily D β) (i : heightFactor D)
-    (hShift21 : ∀ k f, D.hFLe3 M (w * k) f → D.hFLe3 M (w * (k + d)) (fun y => h y * monoElt β s i k f y)) (r : ModularFunctionAlgebra D M w) :
+    (hShift21 : ∀ k f, D.IsAutomorphicForm M (w * k) f → D.IsAutomorphicForm M (w * (k + d)) (fun y => h y * monoElt β s i k f y)) (r : ModularFunctionAlgebra D M w) :
     (liftedDerivation s h d hc i hShift21 r).1 = liftedDerivOp s β h d i r.1 := rfl
 
 theorem aeval_apply_eq_eval6 {σ : Type} (x : σ → ModularFunctionAlgebra D M w) (P : MvPolynomial σ ℂ) (p : D.X × ℂ) :
@@ -379,7 +379,7 @@ theorem model_coordinates_integral : ∀ (D : Datum2) Γ M w Ξ Y s 𝔇 β h, L
     | C c => rw [MvPolynomial.aeval_C, hC]; exact Subalgebra.algebraMap_mem _ _
     | add p q hp hq => rw [map_add]; exact add_mem hp hq
     | mul_X p j hp => rw [map_mul, MvPolynomial.aeval_X]; exact mul_mem hp (Algebra.subset_adjoin ⟨j, rfl⟩)
-  have hgen : ∀ k f (hf : D.hFLe3 M (w * k) f),
+  have hgen : ∀ k f (hf : D.IsAutomorphicForm M (w * k) f),
       IsIntegral (MvPolynomial (heightFactor D) (⊤ : Subring ℂ)) (⟨hat D k f, hat_mem_boundedStrip hf⟩ : ModularFunctionAlgebra D M w) := by
     intro k f hf
     obtain ⟨P, hPInt, hPEval, hPBound⟩ := hDeltaSpec12.int M k f M0 hf

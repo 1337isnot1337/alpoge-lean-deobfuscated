@@ -27,7 +27,7 @@ section
 variable (k : Type) {Ω R L κ τ I : Type} [Field k] [Field Ω] [Field R] [Field L] [Algebra Ω R] [Fintype κ] [DecidableEq κ] [Fintype τ] [DecidableEq τ] (μ : MultiplicityFunction Ω R) (t : τ → Ω) (y : κ → R)
 def MultiplicityFunction.one2 : ValuationSubring R → ℕ := μ Unit R fun _ => .id Ω R
 def IsControlledGrowthFunction [Algebra Ω L] [Fintype I] [DecidableEq I] [Algebra k L] (ι : I → R →ₐ[Ω] L) (m c : ℕ) {l : ℕ} (b : Fin l → Ω) (g : L) : Prop :=
-  ∀ D, hFLe3 (k := k) (Z t y ι) D → AdaptedHeightBound D (μ I L ι) m (fun O => ht (algebraMap Ω L ∘ b) O ^ c) g
+  ∀ D, TranscendenceBasisWithDualDerivations (k := k) (Z t y ι) D → AdaptedHeightBound D (μ I L ι) m (fun O => ht (algebraMap Ω L ∘ b) O ^ c) g
 structure Scheme2 [Algebra k Ω] (D : κ → Derivation Ω R R) : Prop where
   inv : ∀ (I I' L L' : Type) [Field L] [Algebra Ω L] [Field L'] [Algebra Ω L'] [Fintype I] (ι : I → R →ₐ[Ω] L) (e : I' ≃ I) (α : L ≃ₐ[Ω] L') O, IsIndependentCompositum ι →
     μ I' L' (fun i => (α : L →ₐ[Ω] L').comp (ι (e i))) O = μ I L ι (O.comap (α : L →+* L'))
@@ -39,7 +39,7 @@ end
 def ForAllEmbeddedDomainCoordinates (k : Type) [Field k] (p : ∀ (Ω R τ κ : Type) [Field Ω] [Field R] [Algebra k Ω] [Algebra Ω R] [Algebra k R] [IsScalarTower k Ω R] [Fintype τ] [DecidableEq τ]
     [Fintype κ] [DecidableEq κ], (τ → Ω) → (κ → R) → (κ → Derivation Ω R R) → MultiplicityFunction Ω R → Prop) : Prop :=
   ∀ (Ω R τ κ : Type) [Field Ω] [Field R] [Algebra k Ω] [Algebra Ω R] [Algebra k R] [IsScalarTower k Ω R] [Fintype τ] [DecidableEq τ] [Fintype κ] [DecidableEq κ]
-    t y D μ, FinitelyGeneratedExtension k Ω → IsTranscendenceBasis k t → hFLe3 y D → FinitenessOverClosure Ω R → Scheme2 k μ t y D → p Ω R τ κ t y D μ
+    t y D μ, FinitelyGeneratedExtension k Ω → IsTranscendenceBasis k t → TranscendenceBasisWithDualDerivations y D → FinitenessOverClosure Ω R → Scheme2 k μ t y D → p Ω R τ κ t y D μ
 def ControlAssignmentProperties : Prop := ForAllDerivationBases fun k K _ _ _ _ _ _ _ D => ∀ μ m w, (∃ U : Submodule k K, ∀ g, g ∈ U ↔ AdaptedHeightBound D μ m w g) ∧ (∀ g, TaggedIndex D m w g → AdaptedHeightBound D μ m w g) ∧
   ∀ g, AdaptedHeightBound D μ m w g → (∀ m' w' g', AdaptedHeightBound D μ m' w' g' → AdaptedHeightBound D μ (m + m') (fun O => w O * w' O) (g * g')) ∧ (∀ w' μ', (∀ O, w O ≤ w' O ∧ (μ' O = 0 ∨ 0 < μ O ∧ μ O ≤ μ' O)) → AdaptedHeightBound D μ' m w' g) ∧
     ∀ n (x : Fin n → K), (∀ O, RelativeDerivation k O → (∀ i, x i ∈ O) → μ O = 1) → TaggedIndex D m (fun O => w O * ht x O ^ m) g

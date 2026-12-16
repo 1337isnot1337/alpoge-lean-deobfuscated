@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LinearGroup.ResidueSubspaceFamily
 open Matrix Complex HermitianTransfer.B PureShimura2.HasLocalProductExpansion Filter Topology Metric
-open Siegel2 (MatrixFamily CoordinateFamily SymplecticIndex LayeredIndex SubFamily IsInfinitesimallySymplectic siegelProof hcLe2 den bound_of_combined_polynomial_families exceptionRateNNReal diagonal_equalizer_stable Orthogonal2)
+open Siegel2 (MatrixFamily CoordinateFamily SymplecticIndex LayeredIndex SubFamily IsInfinitesimallySymplectic siegelProof hcLe2 den bound_of_combined_polynomial_families exceptionRateNNReal diagonal_equalizer_stable NonzeroScalarProportional)
 open Siegel2.hMulBound6 (gatherAt matrix_congr_iff_exists_smul matrix_congr_of_dvd symplectic_val_mul_inv)
 variable {g : ℕ} {κ : Type}
 
@@ -27,7 +27,7 @@ theorem mem_roots_map_of_eval_eq_zero {ε a b : ℝ} {e : ℕ} (e0 : e ≠ 0) (�
   rw [mul_pow]
   exact (mul_le_mul_of_nonneg_right ((pow_le_of_le_one (lt_min ε0 one_pos).le (min_le_right _ _) e0).trans
     (min_le_left _ _)) (by positivity)).trans h)
-theorem admissible_of_choice {x y : κ → ℂ} {a a' : ℂ} (a0 : a ≠ 0) (a1 : a' ≠ 0) (h : ∀ i, y i * a' = x i * a) : Orthogonal2 x y :=
+theorem proportional_of_mul_eq_mul {x y : κ → ℂ} {a a' : ℂ} (a0 : a ≠ 0) (a1 : a' ≠ 0) (h : ∀ i, y i * a' = x i * a) : NonzeroScalarProportional x y :=
   ⟨a / a', div_ne_zero a0 a1, funext fun i => show y i = a / a' * x i by rw [div_mul_eq_mul_div, eq_div_iff a1, h, mul_comm]⟩
 theorem denominator_mul_inv_height_pow_le {f : ℂ → κ → ℂ} (G : ℂ → ℂ) (hf : ∀ i, DifferentiableAt ℂ (fun t => f t i) 0) (hg : DifferentiableAt ℂ G 0)
     (hStepAux5 : G 0 ≠ 0) {s : ℂ} (h : ∀ i, deriv (fun t => f t i * G t) 0 = s * (f 0 i * G 0)) (i : κ) :
@@ -145,7 +145,7 @@ theorem main_assembly3 (grading_rep : Siegel2.FrobeniusGradingExists) (a2 : Sieg
         simp only [Pi.smul_apply, smul_eq_mul, intCast_mulVec_eq, ht τ m, ht τ' m'] at this
         rw [this, mul_left_comm]
     have hStepAux5 := mul_ne_zero z0 (mul_ne_zero (pow_ne_zero (p * e) (h2 τ m).1) (pow_ne_zero r c1))
-    obtain ⟨β, u, rfl⟩ := B.sep τ m τ' m' (admissible_of_choice hStepAux5 (right_ne_zero_of_mul ((a' c).trans_ne (mul_ne_zero c1 hStepAux5))) a')
+    obtain ⟨β, u, rfl⟩ := B.sep τ m τ' m' (proportional_of_mul_eq_mul hStepAux5 (right_ne_zero_of_mul ((a' c).trans_ne (mul_ne_zero c1 hStepAux5))) a')
     exact ⟨_, le ⟨β, u, rfl⟩, _, rfl, h.act2 hAuxResult (f2 β) m⟩
   · have o := H0 _ (a.2.1 0 (mem_ball_self one_pos))
     obtain ⟨c, c1, -⟩ := hMax2 (n0 _ o.2)
@@ -203,7 +203,7 @@ theorem main_assembly3 (grading_rep : Siegel2.FrobeniusGradingExists) (a2 : Sieg
       rw [map_mul, matrix_congr_iff_exists_smul.1 (m₁.action_entry_compatible K _ o d'), matrix_congr_iff_exists_smul.1 (matrix_congr_of_dvd d' c₁), ← matrix_congr_iff_exists_smul.1 (m.action_entry_compatible K _ o d'), ← map_mul, ← hBetaProperty K K0]
       exact a K K0
     refine ⟨π x, ⟨u₁, (is _ _ _ _).2 ⟨sameValueAt_iff_reduce_eq2.2 ((k1_2 3 hMCondition).trans (sameValueAt_iff_reduce_eq2.1 auxWitness)), _, _, _, e₁, rfl, rfl, a₁⟩, sameValueAt_iff_reduce_eq2.2 (k1_2 M dvd_rfl)⟩,
-      admissible_of_choice (pow_ne_zero (p * e) (h2 x' z').1) (mul_ne_zero ((map_ne_zero σ).2 (pow_ne_zero (p * e) (h2 x m₁.src).1))
+      proportional_of_mul_eq_mul (pow_ne_zero (p * e) (h2 x' z').1) (mul_ne_zero ((map_ne_zero σ).2 (pow_ne_zero (p * e) (h2 x m₁.src).1))
         (pow_ne_zero (r + 1) (mul_ne_zero hKCondition z0))) fun I => ?_⟩
     have a3 : ∀ c, σ (bound_of_combined_polynomial_families N x c) = k * z * (ζ c * ζ' (ρ'.symm (ρ c)) * bound_of_combined_polynomial_families N x' (ρ'.symm (ρ c))) := fun c => by
       rw [a1, ← ρ'.apply_symm_apply (ρ c), a2, ρ'.apply_symm_apply]

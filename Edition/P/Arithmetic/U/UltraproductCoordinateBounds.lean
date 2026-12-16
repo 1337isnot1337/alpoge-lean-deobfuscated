@@ -13,7 +13,7 @@ open SmoothCurveData SmoothCurveData.WeightedCopyFamily SmoothCurveData.MainAsse
 
 namespace UltraproductBounds
 
-theorem scale_transfer_props {Ω : Type} [Field Ω] {μ ν ν' a b a' b' G : Ω} {k k' : ℕ} (m : μ ≠ 0) (n : ν ≠ 0) (n' : ν' ≠ 0) :
+theorem scaled_pow_mul_eq_iff {Ω : Type} [Field Ω] {μ ν ν' a b a' b' G : Ω} {k k' : ℕ} (m : μ ≠ 0) (n : ν ≠ 0) (n' : ν' ≠ 0) :
     1 * ((μ ^ k * ν * a) ^ k' * (ν' * b') ^ k) = G * ((ν * b) ^ k' * (μ ^ k' * ν' * a') ^ k) ↔
       1 * (a ^ k' * b' ^ k) = G * (b ^ k' * a' ^ k) := by
   rw [← mul_right_inj' (a := μ ^ (k * k') * ν ^ k' * ν' ^ k) (b := 1 * (a ^ k' * b' ^ k)) (by positivity)]
@@ -110,7 +110,7 @@ theorem bounded_of_ultraproduct_comparison (h : WithDerivationTransfer) : Locali
   have main := h.comparison12 K M Φ Φ' d₀ R R' (fun O hO => by
     obtain ⟨P, p1, p2⟩ := h.existsPoint 𝒰 E L K Ω e ℓ he hl hψ (fun _ => inferInstance) this M fn O hO
     obtain ⟨j, i, c⟩ := ultraproduct_transfer hl fun n => le n (P n) (p1 n)
-    simp only [← hLimSpec2, ← hTLast, ← limitFactor, ← hLimSpec, hRSpec, hNuSpec, hNuSpec4, hRSpec10, scale_transfer_props x0 n0 hRSpecAlt] at c
+    simp only [← hLimSpec2, ← hTLast, ← limitFactor, ← hLimSpec, hRSpec, hNuSpec, hNuSpec4, hRSpec10, scaled_pow_mul_eq_iff x0 n0 hRSpecAlt] at c
     refine ⟨j, i, fun a b => ?_⟩
     obtain ⟨_, ⟨w, rfl, hwSpec⟩, hcSpec⟩ := c a b
     by_cases z : R.B j ^ Φ'.k * R'.A i ^ Φ.k = 0
@@ -132,7 +132,7 @@ theorem bounded_of_ultraproduct_comparison (h : WithDerivationTransfer) : Locali
   · obtain ⟨j, i, c⟩ := main
     refine ⟨j, i, fun a b => ?_⟩
     obtain ⟨G, g1, g2⟩ := c a b
-    simp only [← hLimSpec2, ← hTLast, ← limitFactor, ← hLimSpec, hRSpec, hNuSpec, hNuSpec4, hRSpec10, scale_transfer_props x0 n0 hRSpecAlt]
+    simp only [← hLimSpec2, ← hTLast, ← limitFactor, ← hLimSpec, hRSpec, hNuSpec, hNuSpec4, hRSpec10, scaled_pow_mul_eq_iff x0 n0 hRSpecAlt]
     exact ⟨G, g1, by exact_mod_cast g2⟩
 
 end ArithmeticCore.Pipeline.Localization5

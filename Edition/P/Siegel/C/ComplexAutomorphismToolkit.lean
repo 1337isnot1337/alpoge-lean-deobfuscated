@@ -77,7 +77,7 @@ private theorem exists_finite_representatives (hA : domainAutomorphismProperties
     [Fintype κ] (x : κ → ℂ) (halg : ∀ c₀ c, IsAlgebraic E (x c / x c₀)) :
     ∃ (d : ℕ) (σ : Fin d → ℂ ≃+* ℂ), (∀ i, ∀ y ∈ E, σ i y = y) ∧
       (∀ i, BoundedAlgebraicDegree E d fun c => σ i (x c)) ∧ BoundedAlgebraicDegree E d x ∧
-        ∀ i i', Orthogonal2 (fun c => σ i (x c)) (fun c => σ i' (x c)) → i = i' := by
+        ∀ i i', NonzeroScalarProportional (fun c => σ i (x c)) (fun c => σ i' (x c)) → i = i' := by
   let s : Set ℂ := Set.range fun p : κ × κ => x p.2 / x p.1
   have hint : ∀ y ∈ s, IsIntegral E y := by
     rintro _ ⟨p, rfl⟩

@@ -15,11 +15,11 @@ open PureShimura2.LatticeModel PureShimura2.LatticeModel.TriBits PureShimura2.L 
 open EntrywiseAnalyticAt.P (relMatrix)
 
 variable {D : Datum2} {natSmulCancels : D.ThetaFamilyData} {s : TaggedSlotIndex} {M k κ : ℕ} {f f' : Vec2 D.n ℝ → ℂ} {w : ℂ → Vec2 D.n ℝ} {ε : ℝ}
-theorem homogeneous_mul (a : D.hFLe3 M k f) (b : D.hFLe3 M κ f') : D.hFLe3 M (k + κ) fun x => f x * f' x :=
+theorem homogeneous_mul (a : D.IsAutomorphicForm M k f) (b : D.IsAutomorphicForm M κ f') : D.IsAutomorphicForm M (k + κ) fun x => f x * f' x :=
   ⟨(relMatrix D).mul_mem a.1 b.1, fun γ c y m => by simp only [a.2 γ c y m, b.2 γ c y m]; ring⟩
-theorem homogeneous_pow3 (a : D.hFLe3 M k f) (n : ℕ) : D.hFLe3 M (k * n) fun x => f x ^ n :=
+theorem homogeneous_pow3 (a : D.IsAutomorphicForm M k f) (n : ℕ) : D.IsAutomorphicForm M (k * n) fun x => f x ^ n :=
   ⟨(relMatrix D).pow_mem a.1 n, fun γ c y m => by simp only [a.2 γ c y m]; ring⟩
-theorem theta_coord_homogeneous {ι : Type} {θ : Vec2 D.n ℝ → ι → ℂ} (w : HasLocalProductExpansion.LaurentPoly D M θ k) (i : ι) : D.hFLe3 M k fun y => θ y i :=
+theorem theta_coord_homogeneous {ι : Type} {θ : Vec2 D.n ℝ → ι → ℂ} (w : HasLocalProductExpansion.LaurentPoly D M θ k) (i : ι) : D.IsAutomorphicForm M k fun y => θ y i :=
   mul_one k ▸ (w.2 1 _).2 ⟨X i, isHomogeneous_X _ i, fun _ _ => (eval_X i).symm⟩
 theorem principalCongruence_antitone_dvd (h : k ∣ M) : D.level2 M ≤ D.level2 k :=
   Subgroup.closure_mono fun _ c => ⟨c.1, fun i j => (Int.natCast_dvd_natCast.2 h).trans (c.2 i j)⟩
@@ -89,7 +89,7 @@ theorem galois_conjugate_curve_stability (frameRigidity_of_inputs : FrameRigidit
   obtain ⟨k, wt⟩ : ∃ k, HasLocalProductExpansion.LaurentPoly D 3 (natSmulCancels.θ 3) k := (natSmulCancels.base 3 three_pos dvd_rfl).1.full
   obtain ⟨_ | e, ⟨hK6, full⟩⟩ := B.full
   · exact absurd hK6 (lt_irrefl 0)
-  have θ : D.hFLe3 M k fun x => natSmulCancels.θ 3 x g.i := ⟨(theta_coord_homogeneous wt _).1, fun γ c => (theta_coord_homogeneous wt _).2 γ (principalCongruence_antitone_dvd hMDiv c)⟩
+  have θ : D.IsAutomorphicForm M k fun x => natSmulCancels.θ 3 x g.i := ⟨(theta_coord_homogeneous wt _).1, fun γ c => (theta_coord_homogeneous wt _).2 γ (principalCongruence_antitone_dvd hMDiv c)⟩
   obtain ⟨A, -, li⟩ := natSmulCancels.lin M σ y y u M0 hMDiv mk
   have hRelSpec : ∀ x x', natSmulCancels.IsConjugateAtLevel σ u M x x' → x ∈ D.X ∧ (∃ c : ℂ, c ≠ 0 ∧ ∀ n, ∀ Q : MvPolynomial _ ℂ, Q.IsHomogeneous n →
       eval (A *ᵥ natSmulCancels.θ M x') (map σ Q) = c ^ n * σ (eval (natSmulCancels.θ M x) Q)) ∧ (natSmulCancels.θ 3 x' g.i ≠ 0 → natSmulCancels.θ 3 x g.i ≠ 0) ∧
@@ -113,7 +113,7 @@ theorem galois_conjugate_curve_stability (frameRigidity_of_inputs : FrameRigidit
   obtain ⟨n', G, g1, g2⟩ := exists_separating_form D natSmulCancels k M ((e + 1) * j) _ g.i hw wt M0 hMDiv
     (mul_comm k _ ▸ homogeneous_pow3 ((full j _).2 ⟨P, p, fun _ _ => rfl⟩) k) y (product_coeff_of_chart h).1 n
   generalize (e + 1) * j + n' = m' at g2
-  have hHomog : ∀ G, D.hFLe3 M (k * m') G → ∃ Q : MvPolynomial _ ℂ, Q.IsHomogeneous (k * m') ∧ ∀ y ∈ D.X,
+  have hHomog : ∀ G, D.IsAutomorphicForm M (k * m') G → ∃ Q : MvPolynomial _ ℂ, Q.IsHomogeneous (k * m') ∧ ∀ y ∈ D.X,
       G y * natSmulCancels.θ 3 y g.i ^ (m' * e) = eval (natSmulCancels.θ M y) Q := fun G a => (full _ _).1 (by
     convert homogeneous_mul a (homogeneous_pow3 θ (m' * e)) using 1; ring)
   obtain ⟨Q₀, hQZeroDeg, hQZeroSpec⟩ := hHomog _ (homogeneous_pow3 θ m')

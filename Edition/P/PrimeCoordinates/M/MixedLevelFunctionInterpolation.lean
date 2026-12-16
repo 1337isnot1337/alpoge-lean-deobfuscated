@@ -94,7 +94,7 @@ structure IntervalDimensionModel (D : WeightedSupportSystem W) (n : ℕ) (η l :
     dist (fibreInterp p C Φ s) ((C.card : ℝ≥0) • Φ s) ≤ 7 * l * √(dyadicScale η)
 
 open RowInterpolation in
-private theorem OrderedLevels.le_up_of_le [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : Orthogonal2 p η l) (T : OrderedLevels D η l) {n j j' : ℕ}
+private theorem OrderedLevels.le_up_of_le [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : WindowBounds p η l) (T : OrderedLevels D η l) {n j j' : ℕ}
     (hj : j ≤ j') (hn : j' ≤ n) : Le ((T.G j).up n) ((T.G j').up n) := by
   induction j', hj using Nat.le_induction with
   | base => exact RowInterpolation.le_up_of_le hn (T.good j).flat
@@ -115,7 +115,7 @@ private theorem mix_rows_up (x y : LevelFunction W j) (α : ℝ≥0) : mixRows (
 
 private theorem mul_up (c : ℝ≥0) (x : LevelFunction W j) : LevelFunction.mul c (x.up n) = (LevelFunction.mul c x).up n := rfl
 
-variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} {G : LevelFunction W j} {O : GrowthActionCompatibility D η l G} (h : Orthogonal2 p η l) (hG : Good D η l j G)
+variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} {G : LevelFunction W j} {O : GrowthActionCompatibility D η l G} (h : WindowBounds p η l) (hG : Good D η l j G)
   (hj : j + 1 ≤ n) {G' q x : LevelFunction W (j + 1)} {E₁ E₂ : SampleDomain → ZMod (p ^ n)}
 
 include h hG hj

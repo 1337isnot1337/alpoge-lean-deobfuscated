@@ -15,7 +15,7 @@ namespace UniformPoints2.ReductionAndGaloisComparison.V
 open IntermediateField GT BoundContext Set UniformBounds2 UniformBounds2.GeneralTypeDescentAndProducts Module
 open MvPolynomial (aeval totalDegree optionEquivLeft)
 open Fintype (card)
-theorem discriminant_estimates_le_bound {s S C : ℕ} (e : S = (s + 1) ^ (s + 1)) (h : C ≤ W.ackIterate 6 (100 ^ 3 * (S + 1)) S) : C ≤ ack 8 (s + 1) := by
+theorem le_ack_8_of_le_ackIterate {s S C : ℕ} (e : S = (s + 1) ^ (s + 1)) (h : C ≤ W.ackIterate 6 (100 ^ 3 * (S + 1)) S) : C ≤ ack 8 (s + 1) := by
   obtain ⟨a1, a2⟩ := W.hundred_le_lam (k := 6) (x := s) le_rfl
   have a3 := (W.hundred_le_lam (k := 6) (x := ack 6 s) le_rfl).1
   have hAckIterateLe : ack 6 (ack 6 s) ≤ ack 8 s := ((ack_mono_right 6 (ack_mono_left s (by omega))).trans_eq (ack_succ_succ 6 s).symm).trans (ack_succ_right_le_ack_succ_left 7 s)

@@ -43,7 +43,7 @@ theorem slot_degree_mul_le_next (b : ℕ) : slotDegree 2 b * b ≤ slotDegree 3 
   have := Nat.mul_le_pow (a := 2) (by decide) (2 ^ b)
   exact (Nat.mul_le_mul_left _ h.le).trans ((pow_add 2 (2 ^ b) b).ge.trans
     (Nat.pow_le_pow_right two_pos (show _ ≤ 2 ^ 2 ^ b by omega)))
-theorem discriminant_estimates_le_bound {ω c c' d b e : ℕ} (d0 : 0 < d) (exists_injective_family_of_distinct_fibers : 0 < b) (e0 : 0 < e) (o : (ω : ℝ) ≤ c * ((d * b : ℕ) : ℝ) ^ (1 / ((b * e : ℕ) : ℝ)))
+theorem slotDegree_mul_pow_le_mul_rpow {ω c c' d b e : ℕ} (d0 : 0 < d) (exists_injective_family_of_distinct_fibers : 0 < b) (e0 : 0 < e) (o : (ω : ℝ) ≤ c * ((d * b : ℕ) : ℝ) ^ (1 / ((b * e : ℕ) : ℝ)))
     (l : slotDegree 3 b * (c + 1) ^ b ≤ c') : ((slotDegree 2 b * (ω + 1) ^ b : ℕ) : ℝ) ≤ c' * (d : ℝ) ^ (1 / (e : ℝ)) := by
   have x1 : 1 ≤ ((d * b : ℕ) : ℝ) ^ (1 / ((b * e : ℕ) : ℝ)) := Real.one_le_rpow (Nat.one_le_cast.2 (Nat.mul_pos d0 exists_injective_family_of_distinct_fibers)) (by positivity)
   have hPowMulLe := pow_le_pow_left₀ (by positivity) ((add_le_add o x1).trans_eq (add_one_mul _ _).symm) (b * e)
@@ -120,7 +120,7 @@ theorem component_bounds_assembly (hIL : UniformHomogeneousDependence) (dim : co
   have valuation_condition_algebraic_iff : ∀ m, a m ∈ Corresponds κ K' := fun m => mem_coeff_subring_iff.2 fun i => IntermediateField.adjoin_simple_le_iff.2 z' (co m i)
   have exists_injective_family_of_distinct_fibers : 0 < b := by omega
   obtain ⟨degreeBound, ω, o, n, h⟩ := h _ _ (b * e) K' (Nat.mul_pos exists_injective_family_of_distinct_fibers e0) f' z' (theta_equations_of_cut_out_over_field ch hFieldSpec valuation_condition_algebraic_iff c)
-  have o' := discriminant_estimates_le_bound d0 exists_injective_family_of_distinct_fibers e0 o ((Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) b)).trans (le δ e))
+  have o' := slotDegree_mul_pow_le_mul_rpow d0 exists_injective_family_of_distinct_fibers e0 o ((Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) b)).trans (le δ e))
   refine ⟨degreeBound, (Nat.cast_le.2 (n.trans ((ω.le_succ.trans (Nat.le_self_pow exists_injective_family_of_distinct_fibers.ne' _)).trans
     (Nat.le_mul_of_pos_left _ (Nat.two_pow_pos _))))).trans o', fun W m => ?_⟩
   obtain ⟨⟨w, hWidthBound, hWeightSpec, weights, hScaleLe⟩, S, s, A, s1, s2⟩ := h W m

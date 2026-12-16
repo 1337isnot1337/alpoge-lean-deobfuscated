@@ -69,9 +69,9 @@ theorem aeval_eq_add_difference_mul {σ : Type} (f : MvPolynomial (Fin 2) K) (u 
   rw [hs, hs, Finset.mul_sum, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun m _ => e m _
 
-def shearMatrix (j : ℕ) (h : MvPolynomial (Fin 2) K) : MvPolynomial (Fin 2) K := aeval ![X 1 - C (j : K) * X 0, X 0] h
+def shearSwapPoly (j : ℕ) (h : MvPolynomial (Fin 2) K) : MvPolynomial (Fin 2) K := aeval ![X 1 - C (j : K) * X 0, X 0] h
 
-theorem shear_ne_zero (j : ℕ) {h : MvPolynomial (Fin 2) K} (h0 : h ≠ 0) : shearMatrix j h ≠ 0 := by
+theorem shear_ne_zero (j : ℕ) {h : MvPolynomial (Fin 2) K} (h0 : h ≠ 0) : shearSwapPoly j h ≠ 0 := by
   intro e
   apply h0
   have hc : (aeval ![X 1, X 0 + C (j : K) * X 1]).comp (aeval ![X 1 - C (j : K) * X 0, X 0]) =
@@ -80,12 +80,12 @@ theorem shear_ne_zero (j : ℕ) {h : MvPolynomial (Fin 2) K} (h0 : h ≠ 0) : sh
     fin_cases i <;> simp
   have := DFunLike.congr_fun hc h
   rw [AlgHom.comp_apply, AlgHom.id_apply] at this
-  unfold shearMatrix at e
+  unfold shearSwapPoly at e
   rw [e, map_zero] at this
   exact this.symm
 
 theorem shear_isHomogeneous (j : ℕ) {h : MvPolynomial (Fin 2) K} {δ : ℕ} (hh : h.IsHomogeneous δ) :
-    (shearMatrix j h).IsHomogeneous δ := by
+    (shearSwapPoly j h).IsHomogeneous δ := by
   have h1 : (X 1 - C (j : K) * X 0 : MvPolynomial (Fin 2) K).IsHomogeneous 1 := by
     have hc := (isHomogeneous_C (Fin 2) (j : K)).mul (isHomogeneous_X K (0 : Fin 2))
     rw [zero_add] at hc
@@ -98,7 +98,7 @@ theorem shear_isHomogeneous (j : ℕ) {h : MvPolynomial (Fin 2) K} {δ : ℕ} (h
   have := hh.eval₂ (algebraMap K (MvPolynomial (Fin 2) K)) ![X 1 - C (j : K) * X 0, X 0]
     (fun r => isHomogeneous_C _ r) hg
   rw [one_mul] at this
-  unfold shearMatrix
+  unfold shearSwapPoly
   rw [aeval_def]
   exact this
 
@@ -118,7 +118,7 @@ theorem exists_shear_combination (j δ G N : ℕ) {h : MvPolynomial (Fin 2) K} (
       X 2 ^ δ * (X 3 * X 2 + X 4 * X 1) ^ N =
         aeval ![X 2 - C (j : K) * X 1, X 1] h * A₁ + X 2 ^ G * A₂ := by
   have key : ∀ r : ℕ, ∃ q₁ q₂ : MvPolynomial (Fin 2) K, q₁.IsHomogeneous N ∧ q₂.IsHomogeneous (N + δ - G) ∧
-      (r ≤ N → X 1 ^ δ * (X 1 ^ r * X 0 ^ (N - r)) = shearMatrix j h * q₁ + X 1 ^ G * q₂) := by
+      (r ≤ N → X 1 ^ δ * (X 1 ^ r * X 0 ^ (N - r)) = shearSwapPoly j h * q₁ + X 1 ^ G * q₂) := by
     intro r
     by_cases hr : r ≤ N
     · have hF : (X 1 ^ r * X 0 ^ (N - r) : MvPolynomial (Fin 2) K).IsHomogeneous N := by
@@ -130,7 +130,7 @@ theorem exists_shear_combination (j δ G N : ℕ) {h : MvPolynomial (Fin 2) K} (
     · exact ⟨0, 0, isHomogeneous_zero _ _ _, isHomogeneous_zero _ _ _, fun h' => absurd h' hr⟩
   choose q₁ q₂ h₁ h₂ e using key
   set ψ : MvPolynomial (Fin 2) K →ₐ[K] MvPolynomial (Fin 6) K := rename ![(1 : Fin 6), 2] with hψ
-  have hPsiRename : ψ (shearMatrix j h) = aeval ![X 2 - C (j : K) * X 1, X 1] h := by
+  have hPsiRename : ψ (shearSwapPoly j h) = aeval ![X 2 - C (j : K) * X 1, X 1] h := by
     have hc : ψ.comp (aeval ![X 1 - C (j : K) * X 0, X 0]) = aeval ![X 2 - C (j : K) * X 1, X 1] := by
       refine algHom_ext fun i => ?_
       fin_cases i <;> simp [hψ]

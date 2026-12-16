@@ -22,7 +22,7 @@ theorem hFlatRep {K : Type} [Field K] [Algebra Qbar K] (h : FinitelyGeneratedExt
   { charZero_of_algebra Qbar K with
     fg := h
     reg := fun a p => mem_bot.2 (minpoly.degree_eq_one_iff.1 (IsAlgClosed.degree_eq_one_of_irreducible _ (minpoly.irreducible p.isIntegral))) }
-theorem survives {k K σ : Type} [Field k] [CharZero k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] {z : σ → K} {D : σ → Derivation k K K} (h : hFLe3 z D) : Frame2 z D :=
+theorem survives {k K σ : Type} [Field k] [CharZero k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] {z : σ → K} {D : σ → Derivation k K K} (h : TranscendenceBasisWithDualDerivations z D) : Frame2 z D :=
   ⟨h.dual, h.tb.1, h.fin, h.sector_and_auxiliary_inputs⟩
 theorem lead_mono {Ω R κ : Type} [Field Ω] [Field R] [Algebra Ω R] [Fintype κ] {p : ℕ} {y : κ → R} {C : R →+ R} {Θ biggerSpace F : Submodule Ω R} (h : CartierImageCondition p y C Θ F)
     (l : Θ ≤ biggerSpace) : CartierImageCondition p y C biggerSpace F := fun a m => (h a m).imp fun _ q => ⟨l q.1, q.2⟩

@@ -15,7 +15,7 @@ open Coordinates4 (Qbar)
 section
 variable {k F K σ : Type} [Field k] [Field F] [Field K] [Algebra k F] [Algebra F K] [Algebra k K] [Fintype σ] [DecidableEq σ] {D : σ → Derivation k K K}
 def H (n m : ℕ) : Prop := ForAllFieldExtensions fun k K _ _ _ => ∀ [Algebra Qbar k], FinitelyGeneratedExtension Qbar k → FinitenessOverClosure k K → Algebra.trdeg k K = n → GeneralType2 k K → HasNonzeroTaggedElement k K m
-theorem tagged_or_growth_step (sub : GeneralTypeStableUnderBaseChange) (sum_option_split : BoxStabilityProperties) (tow : box_gives_logT_and_growth) [CharZero k] [IsScalarTower k F K] [Algebra Qbar k] (q : FinitelyGeneratedExtension Qbar k) {z : σ → K} (f : hFLe3 z D)
+theorem tagged_or_growth_step (sub : GeneralTypeStableUnderBaseChange) (sum_option_split : BoxStabilityProperties) (tow : box_gives_logT_and_growth) [CharZero k] [IsScalarTower k F K] [Algebra Qbar k] (q : FinitelyGeneratedExtension Qbar k) {z : σ → K} (f : TranscendenceBasisWithDualDerivations z D)
     (hFiniteK : FinitenessOverClosure k K) (gt : GeneralType2 k K) (g : FinitenessOverClosure F K) {d μ m : ℕ} (m0 : 0 < m) (h : H d m) (e : Algebra.trdeg F K = d) (B : HasBoxAtLevel F D μ) :
     HasNonzeroTaggedElement k K (2 * μ + 2) ∨ HasLargeGrowth F D d ((2 * μ + 2) * m * d + 1) := by
   obtain ⟨w, baseIndicator, N, hNFirst, hNSecond, B⟩ := B
@@ -40,7 +40,7 @@ theorem tagged_or_growth_step (sub : GeneralTypeStableUnderBaseChange) (sum_opti
 end
 theorem exists_tagged_linear_bound (sub : GeneralTypeStableUnderBaseChange) (box : UniformBoxFromLargeDimension) (sum_option_split : BoxStabilityProperties) (derivation_space_properties_proof : DerivationSpaceProperties) (tow : box_gives_logT_and_growth) (n m : ℕ) (m0 : 0 < m) (h : ∀ d < n, H d m) (s : ℕ) :
     ∃ C, ∀ (k F K σ : Type) [Field k] [CharZero k] [Field F] [Field K] [Algebra k F] [Algebra F K] [Algebra k K]
-    [IsScalarTower k F K] [Algebra Qbar k] [Fintype σ] [DecidableEq σ] (z : σ → K) (D : σ → Derivation k K K), FinitelyGeneratedExtension Qbar k → hFLe3 z D → FinitenessOverClosure k K → GeneralType2 k K →
+    [IsScalarTower k F K] [Algebra Qbar k] [Fintype σ] [DecidableEq σ] (z : σ → K) (D : σ → Derivation k K K), FinitelyGeneratedExtension Qbar k → TranscendenceBasisWithDualDerivations z D → FinitenessOverClosure k K → GeneralType2 k K →
     FinitenessOverClosure F K → ∀ d < s, d ≤ n → Algebra.trdeg F K = (d : ℕ) → ∀ μ > 0, HasBoxAtLevel F D μ → HasLargeGrowth F D d μ → ∃ l > 0, l ≤ C * μ ∧ HasNonzeroTaggedElement k K l := by
   obtain ⟨c, hc⟩ := exists_descent_step2 box sum_option_split derivation_space_properties_proof n
   induction s with
@@ -91,7 +91,7 @@ theorem uniform_generation_by_strong_induction : UniformBounds2.UniformExponentA
   have a : u ∈ inWidth D l := mem_weightedDerivationSpace_iff.2 fun O o => (hu O o).mono (inv_le_one_of_one_le₀ (one_le_height7 _ _))
   have b : ∀ i, z i * u ∈ inWidth D l := fun i => mem_weightedDerivationSpace_iff.2 fun O o => (hu O o).smul (mul_inv_le_one_of_le₀ (valuation_le_inv_height _ _ i) (height_pos _ _).le)
   let ε := (Fintype.equivFinOfCardEq hc).symm
-  rcases left_independent_input_proof (Fin.cons (r / s) (z ∘ ε) : Fin (n + 1) → K) _ _ (derivation_space_properties_proof k K f.fg σ z D f _).1 (t ^ n) _ (mul_ne_zero u0 s0) (mul_mem_graded_piece_add a hs) (fun i => by
+  rcases pow_le_finrank_or_exists_aeval_eq_zero (Fin.cons (r / s) (z ∘ ε) : Fin (n + 1) → K) _ _ (derivation_space_properties_proof k K f.fg σ z D f _).1 (t ^ n) _ (mul_ne_zero u0 s0) (mul_mem_graded_piece_add a hs) (fun i => by
     refine Fin.cases ?_ (fun i => ?_) i
     · rw [Fin.cons_zero, mul_assoc u, mul_div_cancel₀ _ s0]
       exact mul_mem_graded_piece_add a hr

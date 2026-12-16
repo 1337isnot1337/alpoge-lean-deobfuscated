@@ -55,7 +55,7 @@ theorem nondegenerate_even_linear_form {a : PrimePowerCoordSpace p j} (h : reduc
   rw [← (hg 0 : basisImage g 0 = a)]
   exact nondegenerate_survivorForm evenEmbedding g 0
 
-variable [W.IsDense] {D : WeightedSupportData W} {η l : ℝ} (h : Orthogonal2 p η l) {G : DigitFamily W j} (hG : Good D η l j G)
+variable [W.IsDense] {D : WeightedSupportData W} {η l : ℝ} (h : WindowBounds p η l) {G : DigitFamily W j} (hG : Good D η l j G)
 
 include h hG
 

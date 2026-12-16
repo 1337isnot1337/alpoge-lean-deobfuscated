@@ -59,7 +59,7 @@ theorem swap {E : Type} [Field E] (φ : E →+* K) (un : Uniform2 O π) {ϖ a : 
   simp only [map_mul, map_pow]
   exact mul_le_mul_right (pow_le_pow_left' (un.2.2 _ (map_uniformizer_lt_one_not_over φ u).1) s) _)
 
-variable [CharZero k] (left_supplement_of_base : AnalyticFrameCoordinates) (coordinate_bound_of_frame : jacobianBoundOrAdaptedBasis) (dvr_of_transcendence_center : adaptedBasisProperties) (hLocalJacobian : localJacobianBoundProperties) (f : hFLe3 z D)
+variable [CharZero k] (left_supplement_of_base : AnalyticFrameCoordinates) (coordinate_bound_of_frame : jacobianBoundOrAdaptedBasis) (dvr_of_transcendence_center : adaptedBasisProperties) (hLocalJacobian : localJacobianBoundProperties) (f : TranscendenceBasisWithDualDerivations z D)
 include left_supplement_of_base coordinate_bound_of_frame dvr_of_transcendence_center hLocalJacobian f
 theorem size2 (hRightO2 : RelativeDerivation k O) (un : Uniform2 O π) (m0 : 0 < m) {c : ℕ} (cm : c ≤ m) (g : K) :
     HasLogJacobianValuationBound D O m (g * π ^ (m - c)) 1 ↔ ∃ u : σ → K, O.valuation g ≤ O.valuation (π ^ c * (map_log_jacobian_det D u / ∏ i, u i) ^ m) := by
@@ -90,7 +90,7 @@ theorem size2 (hRightO2 : RelativeDerivation k O) (un : Uniform2 O π) (m0 : 0 <
     rw [map_div₀, div_mul_eq_mul_div, (ch z D f).2 E g y, map_mul, mul_assoc, ← map_mul, map_prod, mul_div_assoc]
     exact mul_le_of_le_one_right' (div_le_one_of_le₀ (q E g y).1 zero_le)
 
-variable {F L : Type} [Field F] [CharZero F] [Field L] [Algebra F L] {z' : σ → L} {D' : σ → Derivation F L L} (f' : hFLe3 z' D')
+variable {F L : Type} [Field F] [CharZero F] [Field L] [Algebra F L] {z' : σ → L} {D' : σ → Derivation F L L} (f' : TranscendenceBasisWithDualDerivations z' D')
   (φ : K →+* L) (jacobianDet_map3 : ∀ u, map_log_jacobian_det D' (φ ∘ u) = φ (map_log_jacobian_det D u)) {U : ValuationSubring L} {ϖ : L} (hRightO2 : RelativeDerivation F U) (un : Uniform2 U ϖ)
 include jacobianDet_map3
 omit left_supplement_of_base coordinate_bound_of_frame dvr_of_transcendence_center hLocalJacobian [CharZero k] [CharZero F] in

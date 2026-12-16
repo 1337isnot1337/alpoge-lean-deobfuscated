@@ -71,7 +71,7 @@ theorem exists_finite_valuation_conditions (lv : F.CanonicalHeights2) (c2 : F.hT
   haveI := h.2.1
   haveI := IntermediateField.adjoin.finiteDimensional z.isIntegral
   have a1 : ∀ σ : ℂ ≃+* ℂ, σ (C.ζ M) = C.ζ M → ∀ u, C.GaloisCompatibleData σ y y u → ∃ β ∈ D.level2 3, act2 β y ∈ D.X ∧ sameValueAt M (β.1 * u M) 1 ∧
-      Siegel2.Orthogonal2 (fun i => σ (C.θ M y i)) (C.θ M (act2 β y)) := fun σ e u m => by
+      Siegel2.NonzeroScalarProportional (fun i => σ (C.θ M y i)) (C.θ M (act2 β y)) := fun σ e u m => by
     obtain ⟨y', u', m', c⟩ := (C.ex M σ p d e).1 y h.1
     obtain ⟨β, b1, rfl, first_index_card_le_two_pow_T⟩ := sigma_equivariant m0 m m'
     exact ⟨β, b1, (C.wf _ _ _ _ m').2.1, sameValueAt_trans (sameValueAt_symm (first_index_card_le_two_pow_T M p)) c, ((C.ex M σ p d e).2 _ _ _ m' c).2.2⟩

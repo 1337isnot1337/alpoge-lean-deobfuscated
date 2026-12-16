@@ -15,7 +15,7 @@ open W (reindexRat AdmissibleExtension isIrreducibleDatum IntegralBoundedRelatio
 open hPowDiv2 (hasBoundedRepresentationData)
 open E (ComplexSubfield absoluteGaloisGroup)
 open GeometricPointStabilizers (SymplecticGrowth isAutomorphicOfWeight GradingRep IsSeparatedSet ThetaHeightUnderHeckeBound)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (AlgNumbers)
 
 def ValuationLowerBound2 : Prop := ∀ p (v : RulePiece p) (k : ComplexSubfield) (ι κ : Type) [Fintype κ] (s : Finset ι) (a : ι → ℂ) (b : ι → κ → ℂ) (w : ℕ)
@@ -31,15 +31,15 @@ def VanishingOrderBigOCharacterization : Prop := (∀ (D : Datum2) (c : Function
     φ v = 0 ∧ ∀ a, (fun w => fderiv ℂ φ w (Pi.single a 1)) =O[𝓝 v] fun w => ‖w - v‖ ^ m)
 
 def truncatedSpace : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) σ y y' u (N m w : ℕ) (ι : Type) (F F' : ι → Vec2 D.n ℝ → ℂ), 0 < N → 3 ∣ N →
-  σ (C.ζ 3) = C.ζ 3 → C.GaloisCompatibleData σ y y' u → (∀ i, D.hFLe3 N w (F i) ∧ D.hFLe3 N w (F' i)) → (∀ x ∈ D.X, ∃ i, F i x ≠ 0) →
-  (∀ x x', C.IsConjugateAtLevel σ u N x x' → Orthogonal2 (fun i => σ (F i x)) fun i => F' i x') → ∀ i, IsAdaptedPoint D (F i) y m → IsAdaptedPoint D (F' i) y' m
+  σ (C.ζ 3) = C.ζ 3 → C.GaloisCompatibleData σ y y' u → (∀ i, D.IsAutomorphicForm N w (F i) ∧ D.IsAutomorphicForm N w (F' i)) → (∀ x ∈ D.X, ∃ i, F i x ≠ 0) →
+  (∀ x x', C.IsConjugateAtLevel σ u N x x' → NonzeroScalarProportional (fun i => σ (F i x)) fun i => F' i x') → ∀ i, IsAdaptedPoint D (F i) y m → IsAdaptedPoint D (F' i) y' m
 def ConjugateModularFormTransfer : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) N k, 0 < N → 3 ∣ N → HasLocalProductExpansion.LaurentPoly D 3 (C.θ 3) k → ∃ r, 0 < r ∧ ∀ σ y y' u κ B f,
-  σ (C.ζ 3) = C.ζ 3 → C.GaloisCompatibleData σ y y' u → D.hFLe3 N (k * (r * κ)) f → (∀ x ∈ D.X, Le B (r * κ) (f x) (C.θ 3 x)) →
-    ∃ f', D.hFLe3 N (k * (r * κ)) f' ∧ ∀ x x', C.IsConjugateAtLevel σ u N x x' →
+  σ (C.ζ 3) = C.ζ 3 → C.GaloisCompatibleData σ y y' u → D.IsAutomorphicForm N (k * (r * κ)) f → (∀ x ∈ D.X, Le B (r * κ) (f x) (C.θ 3 x)) →
+    ∃ f', D.IsAutomorphicForm N (k * (r * κ)) f' ∧ ∀ x x', C.IsConjugateAtLevel σ u N x x' →
       ∃ s : ℂ, s ≠ 0 ∧ C.θ 3 x' = s • σ ∘ C.θ 3 x ∧ f' x' = s ^ (r * κ) * σ (f x)
 def integralHomogeneousDescent : Prop := ∀ (D : Datum2) (κ : Type) [Fintype κ] (θ : Vec2 D.n ℝ → κ → ℂ) N k w n B (ψ : Fin n → Vec2 D.n ℝ → ℂ),
-  (∀ i, D.hFLe3 N k fun x => θ x i) → (∀ i, D.IsHolomorphicAtIdentity (ψ i) ∧ IntegralBoundedRelation D.X B w (ψ i) θ) → ∀ r, 0 < r → ∃ (e : ℕ) (f : Vec2 D.n ℝ → ℂ), 0 < e ∧
-    D.hFLe3 N (k * (r * (e * n * w))) f ∧ ∀ x ∈ D.X, Le (r * (e * n * B)) (r * (e * n * w)) (f x) (θ x) ∧
+  (∀ i, D.IsAutomorphicForm N k fun x => θ x i) → (∀ i, D.IsHolomorphicAtIdentity (ψ i) ∧ IntegralBoundedRelation D.X B w (ψ i) θ) → ∀ r, 0 < r → ∃ (e : ℕ) (f : Vec2 D.n ℝ → ℂ), 0 < e ∧
+    D.IsAutomorphicForm N (k * (r * (e * n * w))) f ∧ ∀ x ∈ D.X, Le (r * (e * n * B)) (r * (e * n * w)) (f x) (θ x) ∧
       (f x = 0 → ∃ γ ∈ D.level2 N, ∃ i, ψ i (act2 γ x) = 0) ∧
       ∀ m, (∀ γ ∈ D.level2 N, ∃ i, IsAdaptedPoint D (ψ i) (act2 γ x) m) → IsAdaptedPoint D f x (r * (e * m))
 def approxClosure (D : Datum2) (p E N : ℕ) : Set (SquareMatrix D.n ℚ) := {g | D.Hom D g ∧ (∃ j, p ^ j ≤ E ∧ Lower2 (p ^ j) g) ∧ Eqv p N g 1}

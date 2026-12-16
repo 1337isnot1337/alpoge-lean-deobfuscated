@@ -16,7 +16,7 @@ theorem field_arithmetic_inputs : FieldArithmeticInputs :=
   ⟨s.closure, p, s.closureBound s.closure p, s.order_nonpos_and_gap_encard_eq Genus2.LaurentFiltrations.gradedFamily s.closure p (s.closureBound s.closure p),
     Field.scheme_geometric_inputs, Field.PoleBoundedDimension.riemann_roch_genus_realization⟩
 
-theorem closing_condition : Field.PoleBoundedDimension.WittWeightAtLeast ∧ Field.PoleBoundedDimension.IdealPoleDimensionFormula :=
+theorem closing_condition : Field.PoleBoundedDimension.PolePowerDimensionEstimate ∧ Field.PoleBoundedDimension.IdealPoleDimensionFormula :=
   ⟨Field.PoleBoundedDimension.riemann_roch_genus_steps.slope Field.function_field_reduction_steps.closure, Field.PoleBoundedDimension.riemann_roch_genus_steps.hCurve3 Genus2.LaurentFiltrations.gradedFamily⟩
 
 theorem exists_height_offset (s g : ℕ) (pos : 0 < g) (le : g ≤ s) :

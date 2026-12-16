@@ -149,7 +149,7 @@ theorem exists_pow_eval_lower_bound (cn : ProjectiveThetaImageInvariance) (heigh
   obtain ⟨u₀, ⟨u1, y₁, hy1Eq, y2⟩, -, hMemCover2⟩ := h4 D ι X t s hn b E B _ (hPowLeScaled _ _ (by omega) (by omega))
   replace u1 : coefficientSpace D Γ 1 _ u₀ := ⟨u1.1, fun γ g => u1.2 γ (L.1 g)⟩
   obtain ⟨𝓛, -, o⟩ := h0 D ι X t s hn b E Γ Y B L
-  have H : hFLe3 (automorphicSpace D Γ) (baseMultiplicity D Γ (reindexRat ι y₀) t η B (B ^ (a₄ + hFiveBound))) (evalAtPoints D t B) (mk u1) (w * S ^ (c₄ + hFiveBound)) (S ^ a₃) := {
+  have H : GradedComparisonData (automorphicSpace D Γ) (baseMultiplicity D Γ (reindexRat ι y₀) t η B (B ^ (a₄ + hFiveBound))) (evalAtPoints D t B) (mk u1) (w * S ^ (c₄ + hFiveBound)) (S ^ a₃) := {
     mul := mul_mem_localFormSubmodule
     res := restrict_mem_localFormSubmodule L.1
     mem := ⟨mk_mem_automorphicSpace u1, fun z => y2 (congrArg (eval_comp_aeval ⟨y₁, hy1Eq⟩) z)⟩

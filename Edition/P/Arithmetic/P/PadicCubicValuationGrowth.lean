@@ -2222,7 +2222,7 @@ theorem order_zero_path_approximation {p : ℕ} [Fact p.Prime] {F : Type} [Field
     {z η : F} (hSupport51 : ∀ (P : Polynomial (PadicAlgCl p)) (n1 : ℕ), n1 ∈ P.support →
       (∀ n ∈ P.support, ‖P.coeff n‖ ≤ ‖P.coeff n1‖) →
       u (Polynomial.aeval z P) = realValue (Real.log ‖P.coeff n1‖))
-    (hz : u z ≤ 1) (hη : u η < 1) : ∀ g ∈ compare_of_coordinate_dependence z (0 : PadicAlgCl p) η, u g ≤ 1 := by
+    (hz : u z ≤ 1) (hη : u η < 1) : ∀ g ∈ localIntegralFractions z (0 : PadicAlgCl p) η, u g ≤ 1 := by
   rintro g ⟨A, B, hA, hB, hB0, rfl⟩
   have hc1 : ∀ t : PadicAlgCl p, ‖t‖ ≤ 1 → u (algebraMap (PadicAlgCl p) F t) ≤ 1 := by
     intro t ht
@@ -2895,7 +2895,7 @@ theorem graded_lift_polynomial_bound {p : ℕ} [Fact p.Prime] {F : Type} [Field 
     rw [Polynomial.aeval_comp]
     simp [hValLe44]
   obtain ⟨P, Q, -, hP0, hQuotNe3, hu, hu'⟩ := hRepBound2
-  unfold compare_of_coordinate_dependence at hu hu'
+  unfold localIntegralFractions at hu hu'
   obtain ⟨A, B, hA, hB, hB0, hu⟩ := hu
   obtain ⟨A', B', hA', hB', hBEval5, hu'⟩ := hu'
   rw [hfv] at hu hu'

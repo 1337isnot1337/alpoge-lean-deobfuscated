@@ -23,7 +23,7 @@ theorem exists_separating_form (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInv
   have b := (C.base M m h3).1
   obtain ⟨k', hkProp2, w'⟩ := b.full
   obtain ⟨T, t⟩ := (finite_coset_representatives D 1 M m).1
-  have : ∀ z ∈ D.X, ¬ Siegel2.Orthogonal2 (C.θ M z) (C.θ M y) → ∃ P : MvPolynomial _ ℂ, P.IsHomogeneous 1 ∧ eval (C.θ M z) P = 0 ∧
+  have : ∀ z ∈ D.X, ¬ Siegel2.NonzeroScalarProportional (C.θ M z) (C.θ M y) → ∃ P : MvPolynomial _ ℂ, P.IsHomogeneous 1 ∧ eval (C.θ M z) P = 0 ∧
       eval (C.θ M y) P ≠ 0 := fun z c d => by
     obtain ⟨l, e⟩ := Function.ne_iff.1 (b.model.ne z c)
     obtain ⟨j, e'⟩ := Function.ne_iff.1 (show C.θ M y ≠ (C.θ M y l / C.θ M z l) • C.θ M z from fun u =>
@@ -34,9 +34,9 @@ theorem exists_separating_form (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInv
         rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, eq_div_iff e]
         linear_combination u)⟩
   choose! P p1 p2 hStep16 using this
-  obtain ⟨j, g, g1, g2, hVanishOutside⟩ : ∃ j g, D.hFLe3 M (k * j) g ∧ g y ≠ 0 ∧ ∀ γ ∈ D.level2 3, γ ∉ D.level2 M → g (act2 γ y) = 0 := by
+  obtain ⟨j, g, g1, g2, hVanishOutside⟩ : ∃ j g, D.IsAutomorphicForm M (k * j) g ∧ g y ≠ 0 ∧ ∀ γ ∈ D.level2 3, γ ∉ D.level2 M → g (act2 γ y) = 0 := by
     have u := homogeneousCoefficients_pow2 ((w' _ _).2 ⟨_, IsHomogeneous.prod (T.filter fun β => translateWitt β y ∈ D.X ∧
-      ¬ Siegel2.Orthogonal2 (C.θ M (translateWitt β y)) (C.θ M y)) (fun β => P (translateWitt β y)) (fun _ => 1) fun β c => (Finset.mem_filter.1 c).2.elim
+      ¬ Siegel2.NonzeroScalarProportional (C.θ M (translateWitt β y)) (C.θ M y)) (fun β => P (translateWitt β y)) (fun _ => 1) fun β c => (Finset.mem_filter.1 c).2.elim
         (p1 _), fun _ _ => rfl⟩) k
     refine ⟨_, _, mul_comm _ k ▸ u, pow_ne_zero _ ((map_prod _ _ _).trans_ne (Finset.prod_ne_zero_iff.2 fun β c =>
       (Finset.mem_filter.1 c).2.elim (hStep16 _))), fun γ c d => ?_⟩
@@ -44,7 +44,7 @@ theorem exists_separating_form (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInv
     have v : act2 γ y = act2 δ (translateWitt β y) := by rw [← mulVec_castInt_eq, r, rational_action_mul, mulVec_castInt_eq]
     have v' : translateWitt β y = act2 (δ⁻¹ * γ) y := by rw [EntrywiseAnalyticAt.P.arithmeticAction_mul_apply, v, ← EntrywiseAnalyticAt.P.arithmeticAction_mul_apply, inv_mul_cancel, EntrywiseAnalyticAt.P.arithmeticAction_one_apply]
     have x := EntrywiseAnalyticAt.P.arithmeticAction_mem_of_terms (mem_principalCongruence_iff.1 (mul_mem (inv_mem (roundedWeight_le_scaled h3 e')) c)).1 q
-    have z : translateWitt β y ∈ D.X ∧ ¬ Siegel2.Orthogonal2 (C.θ M (translateWitt β y)) (C.θ M y) := v' ▸ ⟨x, fun o => by
+    have z : translateWitt β y ∈ D.X ∧ ¬ Siegel2.NonzeroScalarProportional (C.θ M (translateWitt β y)) (C.θ M y) := v' ▸ ⟨x, fun o => by
       obtain ⟨ε, o, o'⟩ := (b.sep _ x y q).1 o
       exact d ((mul_mem_cancel_left (inv_mem e')).1 ((mul_mem_cancel_left o).1 (PureShimura2.scaleFactor5.ChartAssembly.linear_combination_not_torsion c2 (mul_mem (roundedWeight_le_scaled h3 o)
         (mul_mem (inv_mem (roundedWeight_le_scaled h3 e')) c)) q ((EntrywiseAnalyticAt.P.arithmeticAction_mul_apply _ _ _).trans o'.symm) ▸ one_mem _)))⟩
@@ -58,7 +58,7 @@ theorem exists_separating_form (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInv
   have n0 := mul_ne_zero (pow_ne_zero κ n) g2
   obtain ⟨c, hc⟩ := Infinite.exists_notMem_finset (insert 0 (S.image fun F => (F ⟨y, q⟩ - f y * C.θ 3 y i ^ j) /
     (C.θ 3 y i ^ κ * g y)))
-  have hSeparate : ∀ G, D.hFLe3 M (k * (κ + j)) G → (∀ γ ∈ D.level2 3, γ ∉ D.level2 M → exists_lattice_matrix_factorization (k * (κ + j)) (castMap2 γ) G y ≠ G y) →
+  have hSeparate : ∀ G, D.IsAutomorphicForm M (k * (κ + j)) G → (∀ γ ∈ D.level2 3, γ ∉ D.level2 M → exists_lattice_matrix_factorization (k * (κ + j)) (castMap2 γ) G y ≠ G y) →
       ∃ P : Polynomial (MvPolynomial (Fin (C.r 3)) ℂ), (∀ x ∈ D.X, C.θ 3 x i ≠ 0 →
         P.eval₂ (eval (Siegel2.F.embed2 (C.θ 3) i x)) (G x / C.θ 3 x i ^ (κ + j)) = 0) ∧
       P.derivative.eval₂ (eval (Siegel2.F.embed2 (C.θ 3) i y)) (G y / C.θ 3 y i ^ (κ + j)) ≠ 0 := fun G a h => by
@@ -88,7 +88,7 @@ theorem exists_separating_form (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInv
       ((div_left_inj' (pow_ne_zero _ n)).1 (sub_eq_zero.1 u).symm)
     show exists_lattice_matrix_factorization _ _ G x = G x
     rw [exists_lattice_matrix_factorization, mulVec_castInt_eq, a.2 γ d _ x.2, complexCast_castInt, mul_div_cancel_left₀ _ (pow_ne_zero _ (complexCast_castInt γ ▸ (factor_ne_zero_and_cocycle cn (height_of_mem_congruence d) x.2).1))]
-  have a3 : ∀ d : ℂ, D.hFLe3 M (k * (κ + j)) fun x => d * (f x * C.θ 3 x i ^ j) + c * (C.θ 3 x i ^ κ * g x) := fun d =>
+  have a3 : ∀ d : ℂ, D.IsAutomorphicForm M (k * (κ + j)) fun x => d * (f x * C.θ 3 x i ^ j) + c * (C.θ 3 x i ^ κ * g x) := fun d =>
     ⟨(relMatrix D).add_mem ((relMatrix D).smul_mem a1.1 d) ((relMatrix D).smul_mem a2.1 c), fun γ o x u => by
       linear_combination d * a1.2 γ o x u + c * a2.2 γ o x u⟩
   refine ⟨j, fun b x => cond b 1 0 * (f x * C.θ 3 x i ^ j) + c * (C.θ 3 x i ^ κ * g x), fun x _ => by simp, fun b =>

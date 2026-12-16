@@ -22,8 +22,8 @@ open P (finite_coord_valuations_below_one arithmeticAction_mem_of_terms base_poi
 open hLtMulDivSucc.K (homogeneous_mul homogeneous_pow3 homogeneous_const_mul homogeneous_sum2 homogeneous_prod2 homogeneous_of_dvd_level)
 variable {D : Datum2} {M k : ℕ}
 theorem right_independent_of_basis_change (hDistLe6 : ThetaBaseExistence) (ir : D.IsAnalyticallyIrreducible D.X) (M0 : 0 < M) (hCubeMul : 3 ∣ M) (k : ℕ) : ∃ (r : ℕ) (z : Vec2 D.n ℝ → Fin r → ℂ),
-    LinearIndependent ℂ (fun i (y : D.X) => z y i) ∧ Span D D.X (D.hFLe3 M k) z := by
-  obtain ⟨μ, a, -, hs, hi⟩ := exists_linearIndependent' ℂ fun (f : {f // D.hFLe3 M k f}) (y : D.X) => f.1 y
+    LinearIndependent ℂ (fun i (y : D.X) => z y i) ∧ Span D D.X (D.IsAutomorphicForm M k) z := by
+  obtain ⟨μ, a, -, hs, hi⟩ := exists_linearIndependent' ℂ fun (f : {f // D.IsAutomorphicForm M k f}) (y : D.X) => f.1 y
   obtain ⟨r, θ, _, B⟩ := hDistLe6 D M M0 hCubeMul
   obtain ⟨_ | j, hMem93, hj⟩ := B.full
   · cases hMem93

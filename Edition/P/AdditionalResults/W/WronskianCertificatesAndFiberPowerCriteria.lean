@@ -33,7 +33,7 @@ variable [Algebra Ω L] [Fintype I] [DecidableEq I]
 def Z (t : τ → Ω) (y : κ → R) (ι : I → R →ₐ[Ω] L) : τ ⊕ I × κ → L := Sum.elim (algebraMap Ω L ∘ t) fun p => ι p.1 (y p.2)
 variable (k) in
 def Good [Algebra k L] (t : τ → Ω) (y : κ → R) (ι : I → R →ₐ[Ω] L) (m c : ℕ) {l : ℕ} (b : Fin l → Ω) (g : L) : Prop :=
-  ∀ D, hFLe3 (k := k) (Z t y ι) D → TaggedIndex D m (fun O => ht (algebraMap Ω L ∘ b) O ^ c) g
+  ∀ D, TranscendenceBasisWithDualDerivations (k := k) (Z t y ι) D → TaggedIndex D m (fun O => ht (algebraMap Ω L ∘ b) O ^ c) g
 variable {r : ℕ} (ψ : Fin r → R) {Λ : Type} [Fintype Λ] (j : Λ × Fin r → R →ₐ[Ω] L)
 def commutator3 : L := ∏ l, (Matrix.of fun a b => j (l, a) (ψ b)).det
 variable (k) in
@@ -44,7 +44,7 @@ end cmFieldPropertiesProof
 def ForAllTranscendenceBases (k : Type) [Field k] (p : ∀ (Ω R τ κ : Type) [Field Ω] [Field R] [Algebra k Ω] [Algebra Ω R] [Algebra k R] [IsScalarTower k Ω R] [Fintype τ] [DecidableEq τ]
     [Fintype κ] [DecidableEq κ], (τ → Ω) → (κ → R) → (κ → Derivation Ω R R) → Prop) : Prop :=
   ∀ (Ω R τ κ : Type) [Field Ω] [Field R] [Algebra k Ω] [Algebra Ω R] [Algebra k R] [IsScalarTower k Ω R] [Fintype τ] [DecidableEq τ] [Fintype κ] [DecidableEq κ]
-    t y D, FinitelyGeneratedExtension k Ω → IsTranscendenceBasis k t → hFLe3 y D → FinitenessOverClosure Ω R → GeneralType2 Ω R → p Ω R τ κ t y D
+    t y D, FinitelyGeneratedExtension k Ω → IsTranscendenceBasis k t → TranscendenceBasisWithDualDerivations y D → FinitenessOverClosure Ω R → GeneralType2 Ω R → p Ω R τ κ t y D
 def ForAllIndependentEmbeddings (k Ω R I : Type) [Field k] [Field Ω] [Field R] [Algebra k Ω] [Algebra Ω R] [Fintype I]
     (p : ∀ (L : Type) [Field L] [Algebra Ω L] [Algebra k L] [IsScalarTower k Ω L], (I → R →ₐ[Ω] L) → Prop) : Prop :=
   ∀ (L : Type) [Field L] [Algebra Ω L] [Algebra k L] [IsScalarTower k Ω L] ι, IsIndependentCompositum ι → p L ι
@@ -75,14 +75,14 @@ def FieldExtensionTransfer : Prop := ∀ (Ω L S τ κ : Type) [Field Ω] [Field
   (∀ c : Qbar, ∃ h, φ ⟨algebraMap Qbar L c, h⟩ = algebraMap Qbar S c) → (∀ j, ∃ h, φ ⟨algebraMap Ω L (t j.1), h⟩ = s j) →
   GeneralType2 (adjoin Qbar (range s)) S → GeneralType2 Ω L
 
-def JacobianOrPowerRatioBasis : Prop := ForAllDerivationBases fun k L σ _ _ _ _ _ z D => ∀ (O : ValuationSubring L) i π D', IsValuationAdaptedBasis k O z i → Uniform2 O π → hFLe3 (k := k) (Function.update z i π) D' →
+def JacobianOrPowerRatioBasis : Prop := ForAllDerivationBases fun k L σ _ _ _ _ _ z D => ∀ (O : ValuationSubring L) i π D', IsValuationAdaptedBasis k O z i → Uniform2 O π → TranscendenceBasisWithDualDerivations (k := k) (Function.update z i π) D' →
   (∃ e : ℕ, 0 < e ∧ O.valuation (map_log_jacobian_det D' z * π / z i - e) < 1) ∧ ∀ (S : Type) [Field S] [Algebra k S] (φ : O →+* S) (w : {j // j ≠ i} → S) Δ, IsLocalHom φ →
-    (∀ c : k, ∃ h, φ ⟨algebraMap k L c, h⟩ = algebraMap k S c) → (∀ j, ∃ h, φ ⟨z j.1, h⟩ = w j) → hFLe3 (k := k) w Δ → ∀ j (f : O), ∃ h, φ ⟨D j.1 f, h⟩ = Δ j (φ f)
+    (∀ c : k, ∃ h, φ ⟨algebraMap k L c, h⟩ = algebraMap k S c) → (∀ j, ∃ h, φ ⟨z j.1, h⟩ = w j) → TranscendenceBasisWithDualDerivations (k := k) w Δ → ∀ j (f : O), ∃ h, φ ⟨D j.1 f, h⟩ = Δ j (φ f)
 def QBarCriterionTransfers : Prop := ExistsGrowthSections Qbar → ∀ (F : Type) [Field F] [Algebra Qbar F], FinitelyGeneratedExtension Qbar F → ExistsGrowthSections F
 def ValuationExtensionToProducts : Prop := ForAllCharZeroFields fun k _ => ForAllTranscendenceBases k fun Ω R _ _ _ _ _ _ _ _ _ _ _ _ t y _ => ∀ (O : ValuationSubring R) i₀, IsValuationAdaptedBasis k O (Sum.elim (algebraMap Ω R ∘ t) y) (.inl i₀) →
   ∀ n, ForAllIndependentEmbeddings k Ω R (Fin (n + 1)) fun L _ _ _ _ ι => let T := {O' : ValuationSubring L | IsValuationAdaptedBasis k O' (Z t y ι) (.inl i₀) ∧ ∀ i, O'.comap (ι i : R →+* L) = O}
     (∀ (A : Type) [Fintype A] (f : A → Fin (n + 1) → R), (∀ O' ∈ T, ∑ a, ∏ i, ι i (f a i) ∈ O') → ∑ a, ∏ i, f a i ∈ O) ∧
-    (Uniform2 O (algebraMap Ω R (t i₀)) → ∀ O' ∈ T, ∀ D, hFLe3 (k := k) (Z t y ι) D → ∀ a, PreservesValuationRingOn (D a) O' univ)
+    (Uniform2 O (algebraMap Ω R (t i₀)) → ∀ O' ∈ T, ∀ D, TranscendenceBasisWithDualDerivations (k := k) (Z t y ι) D → ∀ a, PreservesValuationRingOn (D a) O' univ)
 def GeneralTypeTransitivityFromCriterion : Prop := ForAllCharZeroFields fun k _ => ExistsGrowthSections k → ForAllTranscendenceBases k fun Ω R _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ => GeneralType2 k Ω → GeneralType2 k R
 def GeneralTypeTowerAssembly : Prop := AnalyticFrameCoordinates → GeneralTypeStableUnderBaseChange → GeneralTypeDescends → (∀ (F : Type) [Field F] [Algebra Qbar F], FinitelyGeneratedExtension Qbar F → ExistsGrowthSections F) → GeneralTypeTransitivityFromCriterion → GeneralTypeTower
 def forAllGenerators (p : ∀ (k Ω R : Type) [Field k] [Field Ω] [Field R] [Algebra k Ω] [Algebra Ω R] (r : ℕ), (Fin r → R) → Prop) : Prop :=
@@ -107,6 +107,6 @@ def GeneralTypeSpreadsOut : Prop := ∀ (L ι ν μ : Type) [Field L] [Algebra Q
 def UniformityAssembly : Prop := GeneralTypeStableUnderBaseChange → GeneralTypeSubfieldsBoundedByDescent → ChartFieldsNoGeneralTypeSubfields → GeneralTypeSpreadsOut → Uniform3
 def BoundedIrreducibleDecomposition2 : Prop := ∀ N δ, ∃ B : ℕ, ∀ X : Set (Fin N → Qbar), CutOutInWeight2 δ X → ∃ 𝒵 : Set (Set _), 𝒵.encard ≤ B ∧ ⋃₀ 𝒵 = X ∧ ∀ Z ∈ 𝒵, Coordinates4.Irred2 X Z ∧ CutOutInWeight2 B Z
 def PeriodRepresentationOfChartBounds : Prop := BoundedIrreducibleDecomposition2 → Uniform3 → PeriodRepresentation
-def SmallPointGapAndCounting : Prop := PeriodRepresentation → Count2
+def QbarPointCountOfUniformCover : Prop := PeriodRepresentation → Count2
 def DiscriminantHeightAssembly : Prop := GT.HyperellipticGeneralTypeCriterion → GeneralTypeStableUnderBaseChange → Count2 → UniformHyperellipticPointBound
 end UniformBounds2

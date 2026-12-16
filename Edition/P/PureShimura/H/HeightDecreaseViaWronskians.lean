@@ -113,7 +113,7 @@ theorem wronskian_det_eq_derivation {s : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D 
 theorem spanProductsNonzero_transfer {cd digitSum2 A A' q q' π J} (hxBound3 : derivationExtends) (c : complementDigitSum D β cd) (c' : complementDigitSum D' β' digitSum2) (E : CoordinateRankEmbedding D M w z Δ) (E' : CoordinateRankEmbedding D' M' w' z' Δ)
     (pt : PeriodTranscendenceBound (expTwoPiIDeriv D) c₃) (cl : SchemeClass (expTwoPiIDeriv D) c₄) (rk : TaggedMatrixRank extraCoeff) (l : AuxiliaryChartPackage D w z (fun y => lam * local_constancy_of_analytic_ring D β (linearCoordinates z A) y ^ w) Q B A q d)
     (l' : AuxiliaryChartPackage D' w' z' (fun y => scaleFactor19 * local_constancy_of_analytic_ring D' β' (linearCoordinates z' A') y ^ w') Q' B A' q' d') (coordWeight : M * L ∣ M'') (hQTwoPos4 : 0 < Q₂)
-    (exists_root2 : ∀ a y, D'.hFLe3 M'' (w' * w) a → zeroLocus4 D'.X (fun x (o : Option _) => o.elim (a x) (linearCoordinates z' A' x)) y → ∀ f, f = a y / linearCoordinates z' A' y 0 ^ w →
+    (exists_root2 : ∀ a y, D'.IsAutomorphicForm M'' (w' * w) a → zeroLocus4 D'.X (fun x (o : Option _) => o.elim (a x) (linearCoordinates z' A' x)) y → ∀ f, f = a y / linearCoordinates z' A' y 0 ^ w →
       IsIntegral (codeBit_closed (extendProfiles (linearCoordinates z' A' y))) f → firstRadius Q₂ (extendProfiles (linearCoordinates z' A' y)) f ∧ PortIndex w f (extendProfiles (linearCoordinates z' A' y)))
     (hμ : μ = (ν * (Q + Q').factorial ^ (r' + 1)) ^ (expTwoPiIDeriv D * w)) (x1 : LogBound2 a₁ μ) (hExpBound27 : LogBound2 a₂ ((Q + Q' + (Q₂ + 2) ^ extraCoeff + 2) ^ (c₃ * w)))
     (T : shift_invariant_of_le D D' β β' π J L) (co : LocalPowers D'.X (fun y => z (π y)) z' ν) (i : Fin r) :

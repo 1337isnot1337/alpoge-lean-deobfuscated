@@ -19,7 +19,7 @@ attribute [local irreducible] GrowthBounds.E
 theorem exists_model_for_points : ∀ (m k : ℕ) (S : Fin m → ℂ) (P : ℕ), GrowthBounds.ContainsSpecialLinear2 P → ∃ (r X : ℕ) (L : Type) (_ : Field L) (_ : CharZero L) (_ : IsAlgClosed L)
     (T : Fin r → L) (ξ : Fin m → L) (ev : integralClosureSubring T →+* ℂ) (N : ℕ), r ≤ m ∧ P ≤ X ∧ X ≤ E ((k + m + 2) * m) P ∧
       ImportedModel S X (E k X) T ξ ev N := by
-  obtain ⟨e, b₀, st⟩ := exists_bounded_exponent_reduction hTwoLeShift.weight_polynomial_matrix_bound everyAtom.shearMatrix BoxAuxIndex.projective_height_properties everyAtom.denominator_clearing_bound3
+  obtain ⟨e, b₀, st⟩ := exists_bounded_exponent_reduction hTwoLeShift.weight_polynomial_matrix_bound everyAtom.shear_to_monic_leading_term BoxAuxIndex.projective_height_properties everyAtom.denominator_clearing_bound3
   intro m
   induction m with
   | zero =>

@@ -63,7 +63,7 @@ theorem both_ratio_ranks_eq_zero_of_sd_le {T T'} (h : s.UniformPowerComparison.R
 theorem gen {σ : Type} [Fintype σ] {S : σ → ℂ} {I : Ideal (MvPolynomial σ ℂ)} (hI : IsValuationCompatible R S I) (ia : Fin s.m' → σ) (coordMap10 : s.S.κ → σ)
     (rightMap : s.S'.κ → σ) (ha : S ∘ ia = s.a) (hy : S ∘ coordMap10 = s.y) (hy' : S ∘ rightMap = s.y') (constantLift : ∀ i, X (ia i) - C (s.a i) ∈ I) :
     ∃ (ξ : σ → ℂ) (T : _) (T' : _), (∀ P ∈ I, eval ξ P = 0) ∧ (∀ P, Over F.AlgNumbers P → eval ξ P = 0 → P ∈ I) ∧ s.UniformPowerComparison.R T T' ∧
-      T ∈ StepFiber s.S.X s.S.θ s.𝒢 (s.a ∘ s.e₁) ∧ s.p ∈ s.S.projectiveLocus F.AlgNumbers T ∧ Orthogonal2 (s.S.θ T) (ξ ∘ coordMap10) ∧ Orthogonal2 (s.S'.θ T') (ξ ∘ rightMap) ∧
+      T ∈ StepFiber s.S.X s.S.θ s.𝒢 (s.a ∘ s.e₁) ∧ s.p ∈ s.S.projectiveLocus F.AlgNumbers T ∧ NonzeroScalarProportional (s.S.θ T) (ξ ∘ coordMap10) ∧ NonzeroScalarProportional (s.S'.θ T') (ξ ∘ rightMap) ∧
       ξ (coordMap10 s.i) = 1 ∧ ξ (rightMap s.i') = 1 := by
   obtain ⟨ξ, z, hNormSmul⟩ := s.G.f.hAdmissibleChoice σ I F.AlgNumbers hI.1 algebraic_numbers_countable
   replace z : ∀ P ∈ I, eval ξ P = 0 := fun P h => (mem_zeroLocus_iff.1 z P h :)
@@ -72,7 +72,7 @@ theorem gen {σ : Type} [Fintype σ] {S : σ → ℂ} {I : Ideal (MvPolynomial �
   have ne : ∀ i, S i ≠ 0 → ξ i ≠ 0 := fun i h k =>
     h ((eval_X i).symm.trans (hI.2.1 _ (hNormSmul _ (over_X _ i) ((eval_X i).trans k))))
   have hXiComp : ξ ∘ ia = s.a := funext fun i => by simpa [sub_eq_zero] using z _ (constantLift i)
-  have hLeftRel : Orthogonal2 (s.S.θ s.p) (S ∘ coordMap10) := by rw [hy]; exact proportional_normalized s.ne.1
+  have hLeftRel : NonzeroScalarProportional (s.S.θ s.p) (S ∘ coordMap10) := by rw [hy]; exact proportional_normalized s.ne.1
   have ev : ∀ (t : σ → ℂ) (f : MvPolynomial (Unit ⊕ s.S.κ ⊕ s.S'.κ) ℤ), aeval t (rename (Sum.elim (fun _ => ia s.e₃) (Sum.elim coordMap10 rightMap)) f) =
       aeval (Sum.elim (fun _ => (t ∘ ia) s.e₃) (Sum.elim (t ∘ coordMap10) (t ∘ rightMap))) f := fun t f => by
     rw [aeval_rename, Sum.comp_elim, Sum.comp_elim]; rfl
@@ -97,7 +97,7 @@ theorem gen {σ : Type} [Fintype σ] {S : σ → ℂ} {I : Ideal (MvPolynomial �
     have := hI.2.1 _ (hNormSmul _ (over_rename o coordMap10) (by rw [eval_rename, homogeneous_zero_iff_proportional hk hPrLeft]; exact h))
     rwa [eval_rename, homogeneous_zero_iff_proportional hk hLeftRel] at this
 
-theorem hDegBound7 {κ : Type} {x y : κ → ℂ} (h : Orthogonal2 x y) {i : κ} (e : y i = 1) (k : ∀ c j, x j / x c ∈ F.AlgNumbers) (j : κ) : y j ∈ F.AlgNumbers := by
+theorem hDegBound7 {κ : Type} {x y : κ → ℂ} (h : NonzeroScalarProportional x y) {i : κ} (e : y i = 1) (k : ∀ c j, x j / x c ∈ F.AlgNumbers) (j : κ) : y j ∈ F.AlgNumbers := by
   have := congrFun (ratios_eq_of_proportional h) (j, i)
   rw [← div_one (y j), ← e]
   exact this.symm.subst (motive := (· ∈ F.AlgNumbers)) (k i j)

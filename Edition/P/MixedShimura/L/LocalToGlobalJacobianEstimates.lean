@@ -14,7 +14,7 @@ open NumberField Real Finset Filter IsDedekindDomain Height
 section
 variable {F : Type} [Field F] (v : AbsoluteValue F ℝ) {s : ℝ}
 
-theorem eventual_base_mem (s0 : 0 ≤ s) (hWitness : ∀ p q, v (p + q) ≤ exp s * max (v p) (v q)) (y : F) : ∃ i, coordinateTransformDerivatives y i / hFixed7 y i ≠ 0 ∧
+theorem exists_index_log_abs_ge (s0 : 0 ≤ s) (hWitness : ∀ p q, v (p + q) ≤ exp s * max (v p) (v q)) (y : F) : ∃ i, coordinateTransformDerivatives y i / hFixed7 y i ≠ 0 ∧
     -(2 * posLog (v y)) - s ≤ log (v (coordinateTransformDerivatives y i / hFixed7 y i)) ∧ (s = 0 → v (hFixed7 y i) = 1) := by
   have add : ∀ z, v z < 1 → 1 + z ≠ 0 ∧ log (v (1 + z)) ≤ s ∧ (s = 0 → v (1 + z) = 1) := fun z hz => by
     have h0 : 1 + z ≠ 0 := fun e => by rw [eq_neg_of_add_eq_zero_right e] at hz; simp at hz
@@ -43,7 +43,7 @@ theorem eventual_base_mem (s0 : 0 ≤ s) (hWitness : ∀ p q, v (p + q) ≤ exp 
       log_inv, log_pow]
     push_cast; linarith
 
-theorem compare_of_coordinate_dependence (s0 : 0 ≤ s) (hWitness : ∀ p q, v (p + q) ≤ exp s * max (v p) (v q)) {ρ n : ℕ} {ν : Type}
+theorem exists_log_det_bound_of_factorization (s0 : 0 ≤ s) (hWitness : ∀ p q, v (p + q) ≤ exp s * max (v p) (v q)) {ρ n : ℕ} {ν : Type}
     (x : (Fin ρ ⊕ Fin n) ⊕ ν → F) (V : Fin ρ ⊕ Fin n → (Fin ρ ⊕ Fin n) ⊕ ν → F)
     (hV : ∀ s t, V s (.inl t) = if s = t then 1 else 0) (d : Fin ρ → ν → F) (D : Matrix (Fin ρ) (Fin ρ) F)
     (hd : ∀ i j, d i j = ∑ l, D i l * V (.inl l) (.inr j)) (I : Fin ρ → ν) (size2 : Fin ρ → Bool)
@@ -62,9 +62,9 @@ theorem compare_of_coordinate_dependence (s0 : 0 ≤ s) (hWitness : ∀ p q, v (
     · refine ⟨0, one_div_ne_zero (h1 j h), ?_, fun _ a => a h⟩
       change _ ≤ log (v (1 / x _))
       rw [one_div, map_inv₀, log_inv]; linarith
-    · exact (eventual_base_mem v s0 hWitness _).imp fun i a => ⟨a.1, a.2.1, fun b _ => a.2.2 b⟩
+    · exact (exists_index_log_abs_ge v s0 hWitness _).imp fun i a => ⟨a.1, a.2.1, fun b _ => a.2.2 b⟩
   choose f f1 f2 hCombined3 using this
-  choose g g1 g2 hComp10 using fun c => eventual_base_mem v s0 hWitness (x (.inl (.inr c)))
+  choose g g1 g2 hComp10 using fun c => exists_index_log_abs_ge v s0 hWitness (x (.inl (.inr c)))
   let φ : Fin ρ ⊕ Fin n → ((Fin ρ ⊕ Fin n) ⊕ ν) × Fin 3 :=
     Sum.elim (fun j => (.inr (I j), f j)) fun c => (.inl (.inr c), g c)
   have n0 : ∀ t, coordinateTransformDerivatives (x (φ t).1) (φ t).2 / hFixed7 (x (φ t).1) (φ t).2 ≠ 0 := Sum.rec f1 g1
@@ -168,7 +168,7 @@ theorem local_spec_transfer {K : ComplexSubfield} [NumberField K] {ρ n : ℕ} {
       (s = 0 → ∀ O : ValuationSubring ℂ, (∀ p : K, (p : ℂ) ∈ O ↔ v p ≤ 1) → ¬ isGood O →
         ∀ t, v (hFixed7 (x (f t).1) (f t).2) = 1) := fun v s s0 hWitness => by
     obtain ⟨I, size2, h0, h1, h2⟩ := h v s s0 hWitness
-    obtain ⟨a1, f, a2, a3, hComparison, hComparisonAux⟩ := compare_of_coordinate_dependence v s0 hWitness x V hV d D hd I size2 h0 fun j b => (h1 j b).1
+    obtain ⟨a1, f, a2, a3, hComparison, hComparisonAux⟩ := exists_log_det_bound_of_factorization v s0 hWitness x V hV d D hd I size2 h0 fun j b => (h1 j b).1
     refine ⟨a1, f, a2, a3, ?_, fun b O c c' => hComparisonAux b fun j hj => (h1 j hj).2 O c c'⟩
     have := mul_le_mul_of_nonneg_left hComparison (Nat.cast_nonneg a)
     simp only [L, Pi.sub_apply, Pi.smul_apply, Pi.add_apply, Finset.sum_apply, smul_eq_mul, ciSup_const]

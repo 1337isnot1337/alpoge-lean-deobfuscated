@@ -78,7 +78,7 @@ theorem bounded_coefficients_of_frames : DirectionsIncluded → ImportedLogarith
       · exact e ▸ log_prime_norm_nonneg w
       · exact e.ge
   exact (coord2 (τ := fun a => ev (one2 (j ∘ t) a)) ((h 1).trans (map_one φ)) a₀.succ).trans
-    (PlaceHeightEstimates.discriminant_estimates_le_bound k (fs.trans main) (Finset.single_le_sum (f := fun n => |C n|) (fun _ _ => abs_nonneg _)
+    (PlaceHeightEstimates.le_of_coupled_linear_bounds k (fs.trans main) (Finset.single_le_sum (f := fun n => |C n|) (fun _ _ => abs_nonneg _)
       (Finset.mem_range.2 (Nat.lt_succ_of_le hr))) (logHeight_nonneg _) (Nat.cast_le.2 hr) (Nat.cast_nonneg _)
       (Nat.cast_nonneg _) (log_abs_discr_nonneg55 F) (log_natCast_nonneg _) (log_natCast_nonneg _))
 

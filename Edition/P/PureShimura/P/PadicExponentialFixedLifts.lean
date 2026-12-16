@@ -38,7 +38,7 @@ theorem degree_blockSum_ge {𝔸 : Type} [NormedRing 𝔸] [IsUltrametricDist �
     ((norm_nonneg _).trans p')).trans s))
 
 variable {l : ℕ} [Fact l.Prime] {n : ℕ} {L : LieLattice2 n} {T : SquareMatrix n ℚ_[l]}
-theorem left_supplement_of_base (N : centralizerSet n ℚ_[l]) (s : ∀ x ∈ N, T *ᵥ x ∈ N) (h : ∃ a, T *ᵥ a - a ∉ N) : ∃ (d : ℕ) (β : (Fin d → ℚ_[l]) →ₗ[ℚ_[l]] Vec2 n ℚ_[l]),
+theorem exists_bounded_fixed_lift_mod (N : centralizerSet n ℚ_[l]) (s : ∀ x ∈ N, T *ᵥ x ∈ N) (h : ∃ a, T *ᵥ a - a ∉ N) : ∃ (d : ℕ) (β : (Fin d → ℚ_[l]) →ₗ[ℚ_[l]] Vec2 n ℚ_[l]),
     d < Module.finrank ℚ_[l] (Vec2 n ℚ_[l] ⧸ N) ∧ (∀ t, T *ᵥ β t = β t ∧ ‖β t‖ ≤ primeNorm2 l ^ 2 * ‖t‖) ∧ ∀ y, T *ᵥ y = y → ∃ t, y - β t ∈ N := by
   obtain ⟨W, w⟩ : ∃ W : centralizerSet n ℚ_[l], ∀ y, y ∈ W ↔ T *ᵥ y = y := ⟨LinearMap.eqLocus T.mulVecLin .id, fun _ => Iff.rfl⟩
   obtain ⟨a, ha⟩ := (N.mkQ ∘ₗ W.subtype).rangeRestrict.exists_rightInverse_of_surjective (LinearMap.range_rangeRestrict _)
@@ -67,7 +67,7 @@ theorem matrix_exp_of_small_fixed (hT : harm L T) {y : Vec2 n ℚ_[l]} (h : ‖y
 theorem proof_of_main_statement : CentralizerCosetCountBound := by
   classical
   intro n L l _ 𝔥 T ⟨J, hJWitness⟩ hT _ hh ha
-  obtain ⟨d, β, hd, hBetaProperties, hSupplement⟩ := left_supplement_of_base _ (mulVec_mem_normalizer L hT hh) ha
+  obtain ⟨d, β, hd, hBetaProperties, hSupplement⟩ := exists_bounded_fixed_lift_mod _ (mulVec_mem_normalizer L hT hh) ha
   obtain ⟨K, K1, A⟩ := auxiliary_bound_of_function_estimate (adLinear L ℚ_[l] ∘ₗ β.coprod (left_combined_of_linear_input L 𝔥 ⊓ LinearMap.eqLocus T.mulVecLin .id).subtype)
     (LinearMap.prod (LinearMap.pi fun i => LinearMap.mulRight ℚ_[l] (ad L _ (Pi.single i 1)) - LinearMap.mulLeft ℚ_[l] (ad L _ (Pi.single i 1)) -
       adLinear L _ ∘ₗ applyVecLinear (Pi.single i 1)) (LinearMap.mulRight ℚ_[l] T - LinearMap.mulLeft ℚ_[l] T)) fun D z => by
@@ -174,5 +174,5 @@ theorem proof_of_main_statement : CentralizerCosetCountBound := by
   · rw [hSolBound, mul_assoc, e, mul_assoc, ← mul_assoc]
     exact approxStab_mul (o hCombinedBounds) ((hProd5 h1 z).trans (o hNormBound37)) (approxStab_of_near_one _ hCombinedBounds) (approxStab_mul (o hNormBound37) h1 (approxStab_of_near_one _ hNormBound37) (approxStab_of_preserves _ _ h2))
 
-theorem left_independent_input_proof : SmallPointGapAndCounting := pointCountingAssembly proof_of_main_statement
+theorem padic_packing_and_centralizer_covering : PadicPackingAndCentralizerCovering := pointCountingAssembly proof_of_main_statement
 end PureShimura2.GeometricPointStabilizers.PadicFixedPointExponentials

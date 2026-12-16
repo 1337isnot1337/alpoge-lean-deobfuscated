@@ -55,7 +55,7 @@ structure LargePrimeInputs (𝔥 : SaturationHypotheses) : Prop where
 theorem core_structure_of_uniqueness (𝔥 : SaturationHypotheses) : forAllLargePrimesEnv (degree18 := (PureShimuraBounds2.Y.affineLineGrading 8)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun e _ => LargePrimeInputs e 𝔥 := PureShimura2.LatticeModel.forAllLargePrimesEnv.up (
   forAllLargePrimesEnv_mp (forAllLargePrimesEnv_of_loc (forAllLargePrimes_of_weight padicFiniteGrowth_levelled)) <| forAllLargePrimesEnv_mp (forAllLargePrimesEnv_of_loc (forAllLargePrimes_of_weight PureShimura2.IsPrimrecBoundedIndex.frobeniusStructureUnique_holds)) <| forAllLargePrimesEnv_mp 𝔥.frobeniusLift_package_of_inputs <| forAllLargePrimesEnv_mp (forAllLargePrimesEnv_of_loc (forAllLargePrimes_of_weight 𝔥.chart_frobenius_lift_theorem)) <| forAllLargePrimesEnv_mp 𝔥.nb <| forAllLargePrimesEnv_mp 𝔥.span <|
     forAllLargePrimesEnv_of_forall fun _ _ p _ e _ h3 _ a _ b _ c _ d _ f _ g => ⟨h3, g _ (𝔥.output.2 p e.toLoc).2.1, ⟨0, f⟩, ⟨0, d⟩, ⟨0, c⟩, ⟨0, b⟩, ⟨0, a⟩⟩)
-variable {e} {k : ℕ} {J J' : LocalLiftData e k} {z : J.U.S →+* e.W} {z' : J'.U.S →+* e.W} {α β : SquareMatrix D.n ℚ} {y : Vec2 D.n ℝ} {E E' E₀ : hFLe3 e}
+variable {e} {k : ℕ} {J J' : LocalLiftData e k} {z : J.U.S →+* e.W} {z' : J'.U.S →+* e.W} {α β : SquareMatrix D.n ℚ} {y : Vec2 D.n ℝ} {E E' E₀ : EnvironmentMatrix e}
   {g g' c h s : MatrixGroup e} {𝔥 : SaturationHypotheses}
 namespace LargePrimeInputs
 open PureShimura2.hCoordBounds.ChartSaturation.BoundedHypotheses

@@ -175,7 +175,7 @@ theorem algRoot (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (ch : 
   obtain ⟨c₀, e₀⟩ := norm_exp_nilpotent_le_pow h
   obtain ⟨c₁, e₁⟩ := exists_separated_family_in_ball o haStep (hNormHeight2 sp hEps) (by omega) hTrace h z0
   have m0 : ∀ a, 0 < M * l ^ (a + 1) := fun a => by positivity
-  have hMemF : ∀ k f, D.hFLe3 3 k f → f ∈ T.F 0 k := fun k f p => (hTSpec 0).2.1 ▸ hFamilyBound2.weighted_sections_antitone (roundedWeight_le_scaled (by simpa using hZeroAddShift)) p
+  have hMemF : ∀ k f, D.IsAutomorphicForm 3 k f → f ∈ T.F 0 k := fun k f p => (hTSpec 0).2.1 ▸ hFamilyBound2.weighted_sections_antitone (roundedWeight_le_scaled (by simpa using hZeroAddShift)) p
   have hEPos := E.pos.2.2.2.1
   have hApprox : hApprox14 T z w := ⟨hEPos, fun i => hMemF _ _ (E.coordForm i), fun y n => Function.ne_iff.1 fun e : z y = 0 => (E.exists_uniform_bound8 y (t1 ▸ n)).elim
     fun a h => h.1 (by rw [e, dotProduct_zero]), fun a k f p => by
@@ -183,7 +183,7 @@ theorem algRoot (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (ch : 
       exact t1 ▸ (E.int _ k f (m0 a) p).imp fun P u => ⟨u.1, fun m => (u.2.1 m).1, u.2.2⟩,
     fun _ _ _ _ _ _ _ _ _ _ G i v w a _ b c => HodgeDecomposition.exists_indep_subcoords_of_integral G i v w a b c, k1_2, k2⟩
   have hTransfer : ∀ a W, T.IsIrreducibleClosed a W → IsIrreducibleClosed D (M * l ^ (a + 1)) W := fun a W s => by
-    have : ∀ Y, Siegel2.F.Closed2 D.X {f | ∃ k, D.hFLe3 (M * l ^ (a + 1)) k f} Y ↔ T.approxClosure a Y := fun Y => by
+    have : ∀ Y, Siegel2.F.Closed2 D.X {f | ∃ k, D.IsAutomorphicForm (M * l ^ (a + 1)) k f} Y ↔ T.approxClosure a Y := fun Y => by
       rw [AuxiliaryBounds.approxClosure_iff, hFamilyBound2.closed_iff, (hTSpec a).2.1, t1]
       exact and_congr_right fun _ => forall₃_congr fun _ _ _ => ⟨fun ⟨f, ⟨k, p⟩, q⟩ => ⟨k, f, p, q⟩, fun ⟨k, f, p, q⟩ => ⟨f, ⟨k, p⟩, q⟩⟩
     exact ⟨(this _).2 s.1, s.2.1, fun Y Y' p q => s.2.2 Y Y' ((this _).1 p) ((this _).1 q)⟩

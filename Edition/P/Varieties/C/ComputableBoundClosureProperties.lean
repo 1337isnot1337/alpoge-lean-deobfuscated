@@ -23,7 +23,7 @@ theorem computable_bound_closure : DirectionsIncluded → ArithmeticToolkit → 
   intro k T p q h m K _ _ y τ z t π w v hAuxInput o s _ hV
   have d : k.factorial ∣ σ.factorial * ((σ + 1) ^ σ * (σ * σ * (σ + σ + 2) ^ σ + 1)) :=
     (Nat.factorial_dvd_factorial (by omega)).mul_right _
-  have nm := discriminant_estimates_le_bound s
+  have nm := pow_mul_le_factorial_mul_of_sum_le s
   beta_reduce
   generalize σ.factorial * ((σ + 1) ^ σ * (σ * σ * (σ + σ + 2) ^ σ + 1)) = c at d nm ⊢
   have hW0LeOne : w 0 ≤ 1 := by simp

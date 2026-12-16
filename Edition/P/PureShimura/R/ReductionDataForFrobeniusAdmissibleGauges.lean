@@ -33,10 +33,10 @@ structure EtaleIdentityChart (F : Matrix (Fin e.s.N) (Fin D.n) e.W) : Prop where
     (p : ℂ) ^ (2 * N) • (netParams e F * criterion_of_coordinate_denominators (τ * e.δ ^ N)) = netParams e (t * diagScale p e.H e.μ N ν e.W * F)
   ty2 : ∀ (N : ℕ) ν, (∀ i, |e.H.wt i ⬝ᵥ ν| ≤ N) → ∃ τ, ∃ t ∈ frobeniusFixedTorus e, IsCompatibleTorusElement e N τ ∧
     (p : ℂ) ^ (2 * N) • (netParams e F * criterion_of_coordinate_denominators (τ * e.δ ^ N)) = netParams e (t * diagScale p e.H e.μ N ν e.W * F)
-def firstRadius (E₀ : hFLe3 e) : Prop := (∃ F, ∃ t ∈ FiniteGrowthAlgebra.T e.H (⊤ : Subring ℂ), EtaleIdentityChart e F ∧ E₀ = t * netParams e F) ∧ ∀ M, M.Coprime p → ∀ a ∈ e.𝒜 (3 * M),
+def firstRadius (E₀ : EnvironmentMatrix e) : Prop := (∃ F, ∃ t ∈ FiniteGrowthAlgebra.T e.H (⊤ : Subring ℂ), EtaleIdentityChart e F ∧ E₀ = t * netParams e F) ∧ ∀ M, M.Coprime p → ∀ a ∈ e.𝒜 (3 * M),
   ∀ β ξ E, SubmoduleModel D p β → a.On2 ξ (translateWitt β D.y₀) E → ∃ x, ∃ ε : MatrixGroup e, ξ = e.ι.comp x ∧ isAutomorphismMatrix e.H.L ε ∧ isWeightTriangular e.H e.μ ε ∧ netParams e ε * E * criterion_of_coordinate_denominators β = E₀ ∧
     ∀ G, IsLiftedFrobeniusMatrix e a e.frobeniusOnValuationRing x G → Intertwining2 e.frobeniusOnValuationRing G (hCofWeight p e.H e.μ e.W) ε
-def FormalCoordinateData (θ : SquareMatrix D.n ℚ) (y : Vec2 D.n ℝ) (E : hFLe3 e) (l : Fin e.s.N → e.W) : Prop := SubmoduleModel D p θ ∧ translateWitt θ y = y ∧ normProduct.Frame e.s y E ∧
+def FormalCoordinateData (θ : SquareMatrix D.n ℚ) (y : Vec2 D.n ℝ) (E : EnvironmentMatrix e) (l : Fin e.s.N → e.W) : Prop := SubmoduleModel D p θ ∧ translateWitt θ y = y ∧ normProduct.Frame e.s y E ∧
   E * criterion_of_coordinate_denominators θ = netParams e (diagonal l) * E ∧ (∀ i j, e.H.wt i ≠ e.H.wt j → IsUnit (l i - l j)) ∧ (∀ i, e.H.wt i = 0 → l i = 1) ∧
   ∀ i, ∃ j, e.frobeniusOnValuationRing (l i) = l j ∧ e.s.w i = e.s.w j
 variable {e} {L L' : ℕ} (a : LevelStructure2 e L) (N : ℕ) (a' : LevelStructure2 e L) (κ : SquareMatrix D.n (HasBoundedProjectiveCoords p)) (U : LocalChart4 e)
@@ -58,16 +58,16 @@ def TaggedIndex (α : SquareMatrix D.n ℚ) (y : Vec2 D.n ℝ) : Prop := normPro
   QuasiperiodicLift a N a' (auxWidth p α) U x x' Γ ∧ ∃ z ∈ U.coefficientSpace, IsSplitGadget e N a a' (auxWidth p α) α y ((e.ι.comp z).comp x) ((e.ι.comp z).comp x') (Γ.map (e.ι.comp z))
 abbrev inductionData (φ : a.R →+* a.R) (k : ℕ) := LiftingInputData p e.H e.μ e.frobeniusOnValuationRing k (e.selectCoordinateBlock a φ) U
 variable {a U} {φ : a.R →+* a.R} {k : ℕ} (I : inductionData a U φ k)
-def matchingSectionSet (E₀ : hFLe3 e) (g : SquareMatrix e.s.N e.W) : Set (U.S →+* e.W) := {z | z ∈ U.coefficientSpace ∧ ∃ β E, ∃ ε : MatrixGroup e, SubmoduleModel D p β ∧
+def matchingSectionSet (E₀ : EnvironmentMatrix e) (g : SquareMatrix e.s.N e.W) : Set (U.S →+* e.W) := {z | z ∈ U.coefficientSpace ∧ ∃ β E, ∃ ε : MatrixGroup e, SubmoduleModel D p β ∧
   a.On2 ((e.ι.comp z).comp I.x) (translateWitt β D.y₀) E ∧ netParams e ε * E * criterion_of_coordinate_denominators β = E₀ ∧ tailComplementSum p k (I.e.map z) (g * ε)}
-def SampleDomain (E₀ : hFLe3 e) : Set (U.S →+* e.W) := {z | z ∈ U.coefficientSpace ∧ ∀ f, (∀ z' ∈ matchingSectionSet I E₀ 1, (p : e.W) ∣ z' f) → (p : e.W) ∣ z f}
+def SampleDomain (E₀ : EnvironmentMatrix e) : Set (U.S →+* e.W) := {z | z ∈ U.coefficientSpace ∧ ∀ f, (∀ z' ∈ matchingSectionSet I E₀ 1, (p : e.W) ∣ z' f) → (p : e.W) ∣ z f}
 def TaggedSlotIndex (n : SquareMatrix e.s.N e.W) (V : LocalChart4 e) (π : U.S →+* V.S) (x' : a'.R →+* V.S) (g : SquareMatrix e.s.N V.S) : Prop := a' ∈ e.𝒜 L ∧ κ ∈ levelCongruenceSet D p 3 ∧
   harm U V π ∧ isAutomorphismMatrix e.H.L g ∧ QuasiperiodicLift a N a' κ V (π.comp I.x) x' (g * n.map V.j * I.e.map π)
 variable (e)
 def ForAllCoprimeLevels (Q : ∀ {L : ℕ}, LevelStructure2 e L → Prop) : Prop := ∀ M, M.Coprime p → ∀ a ∈ e.𝒜 (3 * M), Q a
 def forAllLiftStructures (k : ℕ) (Q : ∀ {L : ℕ} {a : LevelStructure2 e L} {U : LocalChart4 e} {φ : a.R →+* a.R}, inductionData a U φ k → Prop) : Prop :=
   ForAllCoprimeLevels e fun a => ∀ U φ (I : inductionData a U φ k), normProduct.Lift a φ → levelPowerOperator a U I.x → Q I
-def diagonalEqualizer (k : ℕ) (E₀ : hFLe3 e) : Set (SquareMatrix e.s.N e.W) := {g | g ∈ frobeniusFixedGroup e.H e.μ e.frobeniusOnValuationRing ∧ forAllLiftStructures e k fun I => matchingSectionSet I E₀ g ⊆ SampleDomain I E₀}
+def diagonalEqualizer (k : ℕ) (E₀ : EnvironmentMatrix e) : Set (SquareMatrix e.s.N e.W) := {g | g ∈ frobeniusFixedGroup e.H e.μ e.frobeniusOnValuationRing ∧ forAllLiftStructures e k fun I => matchingSectionSet I E₀ g ⊆ SampleDomain I E₀}
 
 def BasepointChartCondition : Prop := forAllLargePrimeData fun {D _ _ _} e _ => normProduct.unitPreservingTranslation e.𝒜 e.r 3 D.y₀ e.𝔱
 def UniformizationStatement3 : Prop := forAllLargePrimeData fun e _ => normProduct.overLiftsPoints e.𝒜
@@ -105,7 +105,7 @@ def heightsStatementFromUniform : Prop := forAllLargePrimeData fun {D _ p _} e _
     (∃ j, RestIndex e.H π j ∧ IsUnit (l j ^ (2 * (p - 1)) - 1)) ∧ ∀ ν (u : e.Wˣ), IsKernelWeight e.H π i ν → e.frobeniusOnValuationRing u = u → ∃ θ, ∃ t ∈ frobeniusFixedTorus e, SubmoduleModel D p θ ∧
       netParams e F * criterion_of_coordinate_denominators θ = netParams e (t * F) ∧ tailComplementSum p 1 t (e.H.scale2 ν u) ∧ Commute θ θ' ∧ (∀ x ∈ D.scheme_bound_of_auxiliary_inputs T D.y₀, translateWitt θ x = x) ∧
       ∀ α, normProduct.IsAdmissibleIsogeny D e.r 3 T α → Commute α θ
-def DiagonalFrameGaugeLift : Prop := forAllLargePrimeData fun {_ _ p _} e _ => ForAllCoprimeLevels e fun a => ∀ θ y (E : hFLe3 e) l ξ, ∀ g ∈ FiniteGrowthAlgebra.G e.H ⊤ (⊤ : Subring ℂ), a.On2 ξ y E → FormalCoordinateData e θ y (g * E) l →
+def DiagonalFrameGaugeLift : Prop := forAllLargePrimeData fun {_ _ p _} e _ => ForAllCoprimeLevels e fun a => ∀ θ y (E : EnvironmentMatrix e) l ξ, ∀ g ∈ FiniteGrowthAlgebra.G e.H ⊤ (⊤ : Subring ℂ), a.On2 ξ y E → FormalCoordinateData e θ y (g * E) l →
   ∃ x, ∃ ε : MatrixGroup e, ∃ t ∈ FiniteGrowthAlgebra.T e.H (⊤ : Subring ℂ), ξ = e.ι.comp x ∧ isFiberwiseGroupValued e.H ε ∧ isWeightTriangular e.H e.μ ε ∧ netParams e ε = t * g ∧ ∀ G, IsLiftedFrobeniusMatrix e a e.frobeniusOnValuationRing x G →
     ∃ u : MatrixGroup e, isLatticeAutomorphism e.H (FiniteGrowthAlgebra.hPrimeCase ⊤ e.μ) u ∧ Intertwining2 e.frobeniusOnValuationRing G (hCofWeight p e.H e.μ e.W * u) ε ∧ diagonal (e.frobeniusOnValuationRing ∘ l) * u = u * diagonal l
 def ExistsRigidFrame : Prop := forAllLargePrimeData fun e _ => ∃ E₀, firstRadius e E₀
@@ -136,7 +136,7 @@ def scaledIntegralityTransitivity : Prop := forAllLargePrimeData fun {D _ p _} e
 def GoodReductionBound2 : Prop := forAllLargePrimeData fun {D _ p _} e _ => ∀ N α, TaggedIndex e N α D.y₀ → PreservesIntegralityOnKernel e.w D α ∧ IsBoundedIsogeny D D (p ^ N) (α * (e.δ ^ N)⁻¹) ∧
   (∃ j, 0 < j ∧ IsBoundedIsogeny D D (p ^ j) (α * e.δ ^ j * α⁻¹))
 def ArithmeticStabilizerStatement : Prop := forAllLargePrimeData fun {D _ p _} e _ => ∀ N β, SubmoduleModel D p β → (∀ α, IsInvariantFamily e N α (translateWitt β D.y₀) → IsBoundedIsogeny D D (p ^ (2 * N)) α → normProduct.Eqv p 3 α 1 →
-    TaggedIndex e N α (translateWitt β D.y₀)) ∧ ∀ α α', TaggedIndex e N α (translateWitt β D.y₀) → TaggedIndex e N α' (translateWitt β D.y₀) → ForAllCoprimeLevels e fun b => ForAllCoprimeLevels e fun b' => ∀ ξ baseHom2 (E E' : hFLe3 e)
+    TaggedIndex e N α (translateWitt β D.y₀)) ∧ ∀ α α', TaggedIndex e N α (translateWitt β D.y₀) → TaggedIndex e N α' (translateWitt β D.y₀) → ForAllCoprimeLevels e fun b => ForAllCoprimeLevels e fun b' => ∀ ξ baseHom2 (E E' : EnvironmentMatrix e)
       (g : SquareMatrix e.s.N e.w.V), b.On2 ξ (translateWitt α (translateWitt β D.y₀)) E → b'.On2 baseHom2 (translateWitt α' (translateWitt β D.y₀)) E' → IsUnit g →
       E' * criterion_of_coordinate_denominators α' = g.map e.w.V.subtype * E * criterion_of_coordinate_denominators α → ∃ γ ∈ D.level2 3, α' = normProduct.queryKey γ.1 * α
 def QuasiperiodicLiftUniqueness : Prop := forAllLargePrimeData fun {D _ p _} e _ => ForAllCoprimeLevels e fun {L} a => ∀ a₁ ∈ e.𝒜 L, ∀ a₂ ∈ e.𝒜 L, ∀ N, ∀ κ₁ ∈ levelCongruenceSet D p 3, ∀ κ₂ ∈ levelCongruenceSet D p 3,

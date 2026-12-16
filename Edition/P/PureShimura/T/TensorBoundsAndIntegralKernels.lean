@@ -159,7 +159,7 @@ theorem exists_exponents_int_matrix_entriesBounded (nu : NumericalBounds) (n ν 
 
 theorem tensorEval (cn : ProjectiveThetaImageInvariance) (scaleChain : poincareSeriesConvergence) (M : ℕ) {g : SquareMatrix D.n ℂ} {C : ℝ} {c k : ℕ} (h : DegreeBoundCondition g C c) (hk : 2 * c + 2 ≤ k) :
     ∃ (ι : Type) (γ : ι → IntGL D.n) (i₁ : ι), (∀ i, γ i ∈ D.level2 M) ∧ (∀ i j, D.idx5 (g * domainActionMatrix D (γ i)) = D.idx5 (g * domainActionMatrix D (γ j)) → i = j) ∧
-      D.hFLe3 M k (fun y => ∑' i, 1 / D.idx5 (g * domainActionMatrix D (γ i)) y ^ k) ∧ ∀ y ∈ D.X, D.idx5 (g * domainActionMatrix D (γ i₁)) y = D.idx5 g y ∧
+      D.IsAutomorphicForm M k (fun y => ∑' i, 1 / D.idx5 (g * domainActionMatrix D (γ i)) y ^ k) ∧ ∀ y ∈ D.X, D.idx5 (g * domainActionMatrix D (γ i₁)) y = D.idx5 g y ∧
         Summable fun i => ‖1 / D.idx5 (g * domainActionMatrix D (γ i)) y ^ k‖ := by
   choose γ hγ eγ using fun φ : LayeredIndex M g => φ.2
   have ia := fun δ (h : δ ∈ D.level2 M) => (((canonical_heights_holds3 D M).1 δ).1 h).1

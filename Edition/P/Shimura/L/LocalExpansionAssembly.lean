@@ -7,9 +7,9 @@ level2 combines two assertions valid at all positive multiples of their
 respective levels. Taking the product of the levels and then passing to
 3M lets the model and the compatible arithmetic group Γ₀ work together.
 
-The set up W consists of the points of B.X r whose theta coordinates are
-proportional to those of some embedded point of W. Here Orthogonal2 means
-proportional. Taking the preimage inside the Hermitian domain recovers
+The set up W consists of points of B.X r whose theta coordinates differ
+from those of an embedded point of W by a nonzero scalar. Taking the
+preimage of this set inside the Hermitian domain recovers
 each closed W from up W. Conversely, for a closed subset of the image
 of the whole domain under up, taking this preimage and applying up again
 recovers the given subset.
@@ -72,7 +72,7 @@ theorem intStep (n1 : Siegel2.F.hNPos4)
   have no := (modelDimension _ _ _ _ _ hModel).1
   have m : ∀ μ ∈ hermitianDomain2 D μ₀, e.σ μ ∈ B.X r := fun μ u => ((e.pt μ _).1 ⟨u, rfl⟩).1
   have hProportionalIff : ∀ μ ∈ hermitianDomain2 D μ₀, ∀ μ' ∈ hermitianDomain2 D μ₀,
-      Siegel2.Orthogonal2 (θ (e.σ μ)) (θ (e.σ μ')) ↔ Eqv D Γ₀ μ μ' := fun μ u μ' v =>
+      Siegel2.NonzeroScalarProportional (θ (e.σ μ)) (θ (e.σ μ')) ↔ Eqv D Γ₀ μ μ' := fun μ u μ' v =>
     (par _ (m μ u) _ (m μ' v)).trans (gp.2.2 μ u μ' v).2
   have hDomainClosed : ∀ 𝓕, Siegel2.F.Closed2 (hermitianDomain2 D μ₀) 𝓕 (hermitianDomain2 D μ₀) :=
     fun _ => ⟨∅, empty_subset _, by simp⟩
@@ -115,7 +115,7 @@ theorem intStep (n1 : Siegel2.F.hNPos4)
       {x ∈ hermitianDomain2 D μ₀ | e.σ x ∈ up (B.X r) θ e.σ W} = W := fun W c =>
     Set.ext fun x => ⟨fun h => (mu c h.1).1 h.2,
       fun h => ⟨closed_subset_ambient c h, (mu c (closed_subset_ambient c h)).2 h⟩⟩
-  have := @left_independent_input_proof
+  have := @countable_rat_submodule
   have : Countable (Siegel2.MatrixFamily (g + r) ℚ) := inferInstanceAs (Countable (_ → _ → ℚ))
   have : Countable (Siegel2.Lie (g + r)) :=
     (Function.Surjective.countable (f := fun s : Finset (Siegel2.MatrixFamily (g + r) ℚ) =>

@@ -90,7 +90,7 @@ theorem main_assembly_from_count_and_size (G : GeometricAndArithmeticHypotheses)
   have hRadiusBound := radius2 _ (hScaleLower10 0).2 Q hLeEU q0
   refine or_iff_not_imp_right.2 fun hNoWitness => ?_
   have hT := hTProperty.1
-  have hThetaSeparated : Orthogonal2 (D.θ p) (D.θ T) := (D.sep p pm T hT).2 (mem_orbit_hull _ hTProperty)
+  have hThetaSeparated : NonzeroScalarProportional (D.θ p) (D.θ T) := (D.sep p pm T hT).2 (mem_orbit_hull _ hTProperty)
   obtain ⟨hPairProperty, -, hPairBound⟩ := cf (RingEquiv.refl ℂ) (fun _ => rfl) p T ⟨pm, hT, hThetaSeparated⟩ hp hLow
   obtain ⟨dg, -, -⟩ := degree_height_of_input h0 A2
   obtain ⟨-, Ha, H0⟩ := degree_height_of_input h0 A1
@@ -207,7 +207,7 @@ theorem main_assembly_from_count_and_size (G : GeometricAndArithmeticHypotheses)
   simp only [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, ← Finset.mul_sum] at e1
   rw [hY, ← hδ] at e1 hHeightBound
   have hOneLeDelta2 : (1 : ℝ) ≤ δ := Nat.one_le_cast.2 hOneLeDelta
-  have hDiscrBound := discriminant_estimates_le_bound (L := logRootDiscriminant2 k + H) (logTerm5 := Real.log 4 + Real.log (1 : ℕ) + H) (W := ((2 * B) ^ 2) ^ c) (c := c) (heightThreshold := heightThreshold) hYProperty
+  have hDiscrBound := le_mul_pow_of_coupled_bounds (L := logRootDiscriminant2 k + H) (logTerm5 := Real.log 4 + Real.log (1 : ℕ) + H) (W := ((2 * B) ^ 2) ^ c) (c := c) (heightThreshold := heightThreshold) hYProperty
     (add_nonneg hLogDiscrNonneg H0) (Nat.cast_nonneg U) hBPos hOneLeDelta2 (by linarith) (by positivity) (Nat.cast_le.2 cS) sj hB
     (by rw [add_mul _ H, add_right_comm]; exact add_le_add e1 (le_mul_of_one_le_right H0 (one_le_pow₀ hOneLeDelta2)))
     (hHeightBound.trans (mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg U)))

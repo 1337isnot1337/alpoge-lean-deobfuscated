@@ -21,7 +21,7 @@ open BoostedLimit
 variable {F : Flat} {I : Finset BinaryIndex} {x : PartitionPath BinaryIndex} {b ε δ : ℝ}
 
 private theorem scaled_threshold_score_zero (hF : F.PositivelyHomogeneous) (hδ : 0 ≤ δ) (Ξ j : ℕ) :
-    ((boostedConfig F I x b ε Ξ j).scale_transfer_props δ).auxiliary_structure_of_components F = 0 := by
+    ((boostedConfig F I x b ε Ξ j).scale_transfer_props δ).basisPairingEval F = 0 := by
   rw [self_value_scale_eq_mul F hF hδ, boosted_config_eq_selection_up, self_value_up_eq_add]; ring
 
 private theorem pair_ne_zero (F : Flat) (I : Finset BinaryIndex) (x : PartitionPath BinaryIndex) (b ε δ : ℝ)
@@ -40,7 +40,7 @@ private theorem boosted_pair_le (hF : F.PositivelyHomogeneous) (hδ : 0 ≤ δ) 
   rwa [scaled_threshold_score_zero hF hδ, add_zero] at h
 
 theorem scaled_threshold_score_zero_of_card (hF : F.PositivelyHomogeneous) (hδ : 0 ≤ δ) (Ξ : ℕ) {j : ℕ} (hj : #I ≤ j) :
-    ((boostedConfig F I x b ε Ξ j).scale_transfer_props δ).auxiliary_structure_of_components F = 0 := scaled_threshold_score_zero hF hδ Ξ j
+    ((boostedConfig F I x b ε Ξ j).scale_transfer_props δ).basisPairingEval F = 0 := scaled_threshold_score_zero hF hδ Ξ j
 
 theorem eventually_threshold_radius_le (hε : 0 ≤ ε) (Ξ : ℕ) :
     ∀ᶠ j in atTop, (boostedConfig F I x b ε Ξ j).radius2 ≤ 2 + ε := by
@@ -57,7 +57,7 @@ private theorem threshold_pair_score_le_scaled (hF : F.PositivelyHomogeneous) (h
     ⟨hδ.1.le, hδ.2⟩
   have hs := pair_scale_value_eq_mul F hF 1 hδ.1.le (boostedConfig F I x b ε Ξ j) (Compatibility.basis2 _)
   have h0 := scaled_threshold_score_zero (F := F) (I := I) (x := x) (b := b) (ε := ε) hF hδ.1.le Ξ j
-  simp only [Compatibility.auxiliary_structure_of_components, scale_base_eq_base, mul_one, mul_zero, zero_add, sub_mul, one_mul,
+  simp only [Compatibility.basisPairingEval, scale_base_eq_base, mul_one, mul_zero, zero_add, sub_mul, one_mul,
     sub_add_cancel] at hc hs h0
   nlinarith [hδ.1]
 

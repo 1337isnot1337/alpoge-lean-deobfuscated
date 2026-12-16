@@ -106,14 +106,14 @@ theorem curve_construction_steps : CurveConstructionSteps where
   standardChartReduction := separable_tangent_bound
   monicGenerator := effective_monic_relation_proof
   localKernelBounds := jacobian_criterion_proof
-  traceDualBounds := gauge_estimate
+  traceDualBounds := trace_duality_of_monic_generator
   genusFromTraceDual := genus_theory_of_trace_dual_bounds
   smoothCharts := dedekind_curve_algebra_smoothness
   tensorDomain := separable_differential_holds
   tensorBaseChange := base_change_function_field_proof
   genusInvariance := genus_base_change_of_inputs
   commonExtension := exists_compositum
-  localDimension := local_dimension_of_integral_dichotomy
+  singlePoleFunction := exists_function_with_single_pole
   poleSpaceBounds := divisor_dimension_bounds
   globalPoleBounds := pole_order_reduction
   poleDegreeBounds := pole_space_finite_proof
@@ -142,7 +142,7 @@ theorem curve_construction_steps : CurveConstructionSteps where
   poleDegreeTheory := local_equation_degree_bound
   scaledPeriods := scaled_periods_from_chart_inputs
   reductionDimension := reduction_dimension_of_scaled_periods
-  reducedPoleDivisor := component_germ_exists
+  reducedPoleDivisor := exists_reduced_pole_divisor
   reducedBounds := reduced_pole_divisor_degree
   uniqueValuation := components_agree_by_contradiction
   unramifiedExtension := unramified_extension_dvr_proof
@@ -152,7 +152,7 @@ theorem curve_construction_steps : CurveConstructionSteps where
   componentField := component_residue_properties
   reduceEtaleCharts := derivation_integrality_proof
   reduceDifferentials := component_derivation_preserves_forms
-  genusBound := component_generator_comparison
+  genusBound := genus_bound_of_differential_reduction
   stepCancellation := step_cancellation_of_genus_bound
   finitePlaceMembership := finite_place_valuation_membership
   residueFiltrations := good_reduction_criterion_proof
@@ -179,7 +179,7 @@ theorem curve_construction_steps : CurveConstructionSteps where
   birationalLaurentFrames := finite_curve_field_enumeration
   curveFunctionFields := curve_function_field
   curvesFromSections := rational_valuation_correspondence
-  heightAndModelReduction := reduce_height_and_model_inputs
+  curveConstruction := curve_from_function_field_of_presentation
   genusComparison := genus_comparison_of_model_inputs
   genusInputs := genus_inputs_of_geometric_data
   curveInputs := height_statement_equivalence_proof

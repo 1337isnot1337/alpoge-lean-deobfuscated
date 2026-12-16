@@ -23,7 +23,7 @@ theorem Frame2.exists_bounded_affine_decomposition (F : Frame2) (hAdmissible42 :
   obtain ⟨e, ms⟩ := ms g r c hc
   refine ⟨e, fun 𝔮 a N red ad sz => ?_⟩
   obtain ⟨q, v₀, s₀, 𝔩, hqPos4, hFormulaQ, s1, v1, -, hQSpec, hWidthBound, hMNonneg24, hQBound, p1', -⟩ := ms 𝔮 a N red (F.compatible_of_admissible2 ad) sz
-  obtain ⟨p, d, hPdSpec, hPdRest⟩ := F.hStepAux5 ((q : ℚ)⁻¹ • v₀.map Int.cast) ((s1.map (Int.cast : ℤ → ℚ)).smul (q : ℚ)⁻¹)
+  obtain ⟨p, d, hPdSpec, hPdRest⟩ := F.unipotent_lift_conj_and_siegel_action ((q : ℚ)⁻¹ • v₀.map Int.cast) ((s1.map (Int.cast : ℤ → ℚ)).smul (q : ℚ)⁻¹)
   have tr := fun T (h : MixedShimura2.IsAdmissibleExtension 𝔮 T) => (((F.auxInput6 g r _ (F.auxInput6 g r _ p).1).2.2.2 _ _ (conj_relation_inv d hQSpec)).2.2 T h.1).2.1 h
   obtain ⟨hFirst, le, eq, -⟩ := (hAdmissible42 g r a ad.1).2.2.1 𝔩 (tr a ad).2.1 hWidthBound
   have mem : ∀ A ∈ projection_zero_of_neg_eigenvector 𝔩, ∀ v ∈ weight_polynomial_matrix_bound 𝔩, _ ∈ 𝔮 := fun A hA v hWitness => hPdSpec A v 0 (hFirst.1 A hA) ▸

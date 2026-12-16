@@ -1,7 +1,7 @@
 /- Reading edition
-Shows a twisted invariant differential on the cubic curve y² = x³ + x + 2 lies in every
-valuation-ring span of Kähler differentials, using explicit valuation estimates and an
-algebraic identity.
+For y² = x³ + x + 2 with x transcendental and τⁿ = c(x + 1)ᵐ, where c ≠ 0
+and 0 < 2m < n, proves the genus is at least two. The regularity argument
+checks the twisted differential at valuation rings containing the base field.
 -/
 
 import P.Arithmetic.E.ExceptionalQuadrupleFiniteness

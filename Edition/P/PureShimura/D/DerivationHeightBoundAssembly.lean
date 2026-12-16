@@ -109,7 +109,7 @@ theorem coe_aeval_subfield {k : ComplexSubfield} (x : σ → k) (P : MvPolynomia
 attribute [local irreducible] A
 variable (b : ContainsSpecialLinear2 R)
 include b
-theorem discriminant_estimates_le_bound {m i e s t E : ℕ} (l : m + i + e ≤ R) (l' : s ≤ R) (hE : E = 3 ^ i * e) (ht : t = 2 * E * s + s + 1) :
+theorem le_A_one_of_eq_three_pow_mul {m i e s t E : ℕ} (l : m + i + e ≤ R) (l' : s ≤ R) (hE : E = 3 ^ i * e) (ht : t = 2 * E * s + s + 1) :
     t * i + 1 + (2 * s * E + (m * t + E)) + (t + E + (m * t + E)) ≤ A 1 R := by
   subst ht hE
   have : K.levelPowerOperator (K.hFrame7 b) m 0 := ⟨show m ≤ R by omega⟩

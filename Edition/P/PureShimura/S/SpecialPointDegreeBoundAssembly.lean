@@ -15,7 +15,7 @@ open Matrix Module Complex PureShimura2.L PureShimura2.Top.U IntermediateField
 open hasTranslationInvariantSize (IsIntegralAutomorph mem_roots_map_of_eval_eq_zero)
 open Transfer4 (RulePiece)
 open normProduct (IsBoundedIsogeny)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open LinearGroup.CoordinateAgreement (add_le_pow_of_le_pows pow_le_pow_mul6)
 
 def FrobeniusEigenvalueCompatibility (S : Scheme2) : Prop := ∀ D, Top.IsVariableOrZero D → ∃ (c : ℕ) (ζ : ℂ), IsAlgebraic ℚ ζ ∧ ∀ p (v : RulePiece p) x δ, c < p → PadicFrobeniusLift.tailComplementSum v → v.σ ζ = ζ →
@@ -27,12 +27,12 @@ def stabilizerSemisimpleUnitRoots : Prop := ∀ (D : Datum2), ∀ x ∈ D.X, ∀
 theorem IsFixedByInertia.isFixedByInertia_union {Y Y' M M' T} (h : IsFixedByInertia Y M) (h' : IsFixedByInertia Y' M') (a : M ∣ T) (b : M' ∣ T) (t : 0 < T) : IsFixedByInertia (Y ∪ Y') T :=
   ⟨t, fun l O σ p v i d x m => m.elim (h.2 l O σ p v i (fun e => d (e.trans a)) x) (h'.2 l O σ p v i (fun e => d (e.trans b)) x)⟩
 theorem proportional_of_ratio_eq {κ : Type} {x : κ → ℂ} (h : x ≠ 0) {σ τ : IsIntegralAutomorph} (e : ∀ i j, σ (x i / x j) = τ (x i / x j)) :
-    Orthogonal2 (fun i => σ (x i)) fun i => τ (x i) := by
+    NonzeroScalarProportional (fun i => σ (x i)) fun i => τ (x i) := by
   obtain ⟨j, a : x j ≠ 0⟩ := Function.ne_iff.1 h
   have b := (map_ne_zero τ).2 a
   exact ⟨τ (x j) / σ (x j), div_ne_zero b ((map_ne_zero σ).2 a), funext fun i => by
     rw [Pi.smul_apply, smul_eq_mul, div_mul_comm, ← map_div₀, e, map_div₀, div_mul_cancel₀ _ b]⟩
-theorem discriminant_estimates_le_bound (C C₀ c n : ℕ) (c0 : 0 < C₀) : ∃ a : ℕ, ∀ d N q E : ℕ, 0 < d → 0 < N → N ≤ C * E ^ 2 → E ≤ ((q * 2) ^ n) ^ n →
+theorem exists_le_mul_log_add_two_pow (C C₀ c n : ℕ) (c0 : 0 < C₀) : ∃ a : ℕ, ∀ d N q E : ℕ, 0 < d → 0 < N → N ≤ C * E ^ 2 → E ≤ ((q * 2) ^ n) ^ n →
     q ≤ (⌈Real.log (C₀ * N : ℕ)⌉₊ + d + 2) ^ c → (N : ℝ) ≤ (d * Real.log (3 * N) + 2) ^ a := by
   refine ⟨C + ((C₀ + 1 + 1 + 1 + 1) * c + 1) * n * n * 2, fun d N q E d0 hN h1 h2 h3 => ?_⟩
   obtain ⟨l1, hL2⟩ := hLogThree2 hN
@@ -75,7 +75,7 @@ theorem degree_bound_of_framework_inputs (a2 : Siegel2.F.GaloisTransitivity) (dy
   obtain ⟨c, two⟩ := eq_zero_of_zsmul_eq_zero dyadic_theta_dependence2 f1 hFieldBound7 hInertiaBound ch pl ((f.rootSet ℂ).ncard + (2 * D.n + 1) ^ D.n * D.n)
   have C0 : 0 < M₀ * (6 * c₀.factorial) * ((2 * D.n).factorial * (killingMatrix2 D.L ℤ).det.natAbs) := by
     have := u0.1; have := Int.natAbs_pos.2 (killingMatrix_det_ne_zero2 D); positivity
-  obtain ⟨a, nm⟩ := discriminant_estimates_le_bound (D.n.factorial * (D.n + 1) ^ D.n * (killingMatrix2 D.L ℤ).det.natAbs) _ c D.n C0
+  obtain ⟨a, nm⟩ := exists_le_mul_log_add_two_pow (D.n.factorial * (D.n + 1) ^ D.n * (killingMatrix2 D.L ℤ).det.natAbs) _ c D.n C0
   obtain ⟨b, g⟩ := dyadic_theta_dependence2.2 a
   refine ⟨b, fun x k hk cm => ?_⟩
   have ex := (overflow_le_bucket_capacity D _ x (compatible_of_admissible (admissible_minimal_subspace cm.1))).1

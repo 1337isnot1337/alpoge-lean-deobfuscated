@@ -31,7 +31,7 @@ theorem spec {F : MvPolynomial (ι ⊕ κ) ℤ} {k : ℕ} (h : F.IsWeightedHomog
   · refine (MvPolynomial.comp_aeval_apply _ (eval x).toIntAlgHom F).trans (congrArg (aeval · F) (funext ?_))
     exact Sum.rec (fun _ => MvPolynomial.eval_C _) fun _ => MvPolynomial.eval_X _
 theorem aeval_eq_zero_iff_of_proportional {F : MvPolynomial (ι ⊕ κ) ℤ} (h : ∃ k : ℕ, F.IsWeightedHomogeneous (Sum.elim (fun _ => 0) fun _ => 1) k) (a : ι → ℂ)
-    {x y : κ → ℂ} (e : Orthogonal2 x y) : aeval (Sum.elim a x) F = 0 ↔ aeval (Sum.elim a y) F = 0 := by
+    {x y : κ → ℂ} (e : NonzeroScalarProportional x y) : aeval (Sum.elim a x) F = 0 ↔ aeval (Sum.elim a y) F = 0 := by
   obtain ⟨s, s0, rfl⟩ := e
   obtain ⟨P, p1, p2⟩ := spec h.choose_spec a
   rw [← p2, ← p2, toFiltration_smul2 p1, mul_eq_zero, or_iff_right (pow_ne_zero _ s0)]
@@ -40,7 +40,7 @@ def vanishingLocus (D : MixedShimura2.AsympMonotone g r M 𝔲) (𝒢 : Finset (
   {p ∈ siegelBlockMatrices g r | ∀ F ∈ 𝒢, aeval (Sum.elim a (D.θ p)) F = 0}
 theorem exists_monomial_representation (D : MixedShimura2.AsympMonotone g r M 𝔲) (c₀ : UpperIndex r → Siegel2.LayeredIndex g M) {T₀ : CoordinateFamily (g + r)} (h : T₀ ∈ siegelBlockMatrices g r) : ∃ (e : Fin D.n → UpperIndex r → ℤ)
     (φ : Fin D.n → MvPolynomial (PreservesUpper g r M ⊕ Fin D.n) ℤ), (∀ i, IsBalancedRelation 𝔲 (e i)) ∧ ∀ T, (∀ o, MixedShimura2.co M T (o, c₀ o) ≠ 0) →
-      Orthogonal2 (fun i => aeval (hNormSmul c₀ e T) (φ i)) (D.θ T) := by
+      NonzeroScalarProportional (fun i => aeval (hNormSmul c₀ e T) (φ i)) (D.θ T) := by
   classical
   obtain ⟨i₀, -⟩ := Function.ne_iff.1 (D.model.ne _ h)
   let b : Fin D.n → UpperIndex r → ℕ := fun i o => ∑ c, D.α i (o, c)
@@ -68,11 +68,11 @@ theorem exists_monomial_representation (D : MixedShimura2.AsympMonotone g r M �
   rw [div_mul_div_cancel₀ (n1 i), mul_div_cancel₀ _ (n1 i₀)]
 theorem eventually_constant_along_deformation (hPullCompat : MumfordTateAlgebraStatement) {D : MixedShimura2.AsympMonotone g r M 𝔲} {𝒢 : Finset (MvPolynomial (ι ⊕ Fin D.n) ℤ)}
     (h : ∀ F ∈ 𝒢, ∃ k : ℕ, F.IsWeightedHomogeneous (Sum.elim (fun _ => 0) fun _ => 1) k) {c₀ : UpperIndex r → Siegel2.LayeredIndex g M}
-    {ψ : CoordinateFamily (g + r) → Fin D.n → ℂ} (hψ : ∀ T, (∀ o, MixedShimura2.co M T (o, c₀ o) ≠ 0) → Orthogonal2 (ψ T) (D.θ T)) {a : ι → ℂ} {T Δ : CoordinateFamily (g + r)}
+    {ψ : CoordinateFamily (g + r) → Fin D.n → ℂ} (hψ : ∀ T, (∀ o, MixedShimura2.co M T (o, c₀ o) ≠ 0) → NonzeroScalarProportional (ψ T) (D.θ T)) {a : ι → ℂ} {T Δ : CoordinateFamily (g + r)}
     (hT : T ∈ vanishingLocus D 𝒢 a) (ne : ∀ o, MixedShimura2.co M T (o, c₀ o) ≠ 0) {S : CoordinateFamily r} (h1 : Δ.IsSymm) (h2 : tau2 Δ = 0) (h3 : S.IsSymm)
     (hAdmissible59 : analyticCurvesStayInSpecial 𝔲 (vanishingLocus D 𝒢 a) T) (h4 : ∀ F ∈ 𝒢, ∀ᶠ s in 𝓝 (0 : ℂ), aeval (Sum.elim a (ψ (arithmetic_action_preserves_curve T Δ S s))) F = 0) {Y : Type}
     {e : Y → UpperIndex r → ℤ} (he : ∀ χ, IsBalancedRelation 𝔲 (e χ)) (j) : ∀ᶠ s in 𝓝 (0 : ℂ), hNormSmul c₀ e (arithmetic_action_preserves_curve T Δ S s) j = hNormSmul c₀ e T j := by
-  obtain ⟨_, 𝒢', -, k⟩ := admissible_of_choice hPullCompat g r M 𝔲 D ⊤ (vanishingLocus D 𝒢 a) c₀ ⟨(fun F p => aeval (Sum.elim a (D.θ p)) F) '' 𝒢,
+  obtain ⟨_, 𝒢', -, k⟩ := polynomial_relations_and_flow_invariance hPullCompat g r M 𝔲 D ⊤ (vanishingLocus D 𝒢 a) c₀ ⟨(fun F p => aeval (Sum.elim a (D.θ p)) F) '' 𝒢,
     Set.forall_mem_image.2 fun F m => (spec (h F m).choose_spec a).elim fun P u => ⟨_, P, u.1, fun _ => trivial,
       funext fun p => (u.2 _).symm⟩, Set.ext fun p => and_congr_right fun _ => ⟨fun u _ ⟨F, m, e⟩ => e ▸ u F m, fun u F m => u _ ⟨F, m, rfl⟩⟩⟩
   have ac := deform_mem_and_coord_eq (M := M) hT.1 h1 h2 h3

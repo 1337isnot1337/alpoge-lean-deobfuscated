@@ -33,7 +33,7 @@ theorem arithmetic_action_mul4 (a b : IntGL D.n) (x : Vec2 D.n ℝ) : act2 (a * 
 theorem leading_block_matrix_bound (x : Vec2 D.n ℝ) : act2 1 x = x := by
   unfold act2
   rw [Units.val_one, Matrix.map_one _ Int.cast_zero Int.cast_one, one_mulVec]
-theorem shift2 (f : ∀ i, D.hFLe3 M k (C.θ M · i)) {t δ : IntGL D.n} (h : δ ∈ D.level2 M) {u} (g : IsThetaCorrespondencePair C M M (castMap2 t) u) : IsThetaCorrespondencePair C M M (castMap2 (t * δ)) u := by
+theorem shift2 (f : ∀ i, D.IsAutomorphicForm M k (C.θ M · i)) {t δ : IntGL D.n} (h : δ ∈ D.level2 M) {u} (g : IsThetaCorrespondencePair C M M (castMap2 t) u) : IsThetaCorrespondencePair C M M (castMap2 (t * δ)) u := by
   obtain ⟨x, m, ⟨s, s0, e⟩, q⟩ := g
   have m' := logT.action_mem_domain2 (inv_mem h) m
   have c : act2 δ (act2 δ⁻¹ x) = x := by rw [← arithmetic_action_mul4, mul_inv_cancel, leading_block_matrix_bound]

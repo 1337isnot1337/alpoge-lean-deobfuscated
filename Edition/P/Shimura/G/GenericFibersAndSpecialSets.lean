@@ -151,7 +151,7 @@ theorem main_statement_of_inputs3 (A : OptimalSubvarietyInputs) (lv : F.Canonica
   obtain ⟨d1, d2, d3, -⟩ := hDim n D μ₀ p g r B 𝔲 e
   have no := (hFourthProperty _ _ _ _ _ hFamilySpec).1
   have m : ∀ μ ∈ hermitianDomain2 D μ₀, e.σ μ ∈ B.X r := fun μ u => ((e.pt μ _).1 ⟨u, rfl⟩).1
-  have hThetaEqvIff : ∀ μ ∈ hermitianDomain2 D μ₀, ∀ μ' ∈ hermitianDomain2 D μ₀, Siegel2.Orthogonal2 (θ (e.σ μ)) (θ (e.σ μ')) ↔ Eqv D Γ₀ μ μ' := fun μ u μ' v =>
+  have hThetaEqvIff : ∀ μ ∈ hermitianDomain2 D μ₀, ∀ μ' ∈ hermitianDomain2 D μ₀, Siegel2.NonzeroScalarProportional (θ (e.σ μ)) (θ (e.σ μ')) ↔ Eqv D Γ₀ μ μ' := fun μ u μ' v =>
     (par _ (m μ u) _ (m μ' v)).trans (gp.2.2 μ u μ' v).2
   have hDomainSpec : ∀ 𝓕, Siegel2.F.Closed2 (hermitianDomain2 D μ₀) 𝓕 (hermitianDomain2 D μ₀) := fun _ => ⟨∅, empty_subset _, by simp⟩
   have hl := fun W h => (((hOrderAux _ D μ₀ p Γ₀ gp.1).1 W).1 h).2

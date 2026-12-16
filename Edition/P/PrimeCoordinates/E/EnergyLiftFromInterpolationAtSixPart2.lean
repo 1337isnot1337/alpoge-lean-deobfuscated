@@ -25,7 +25,7 @@ open MetricCone CompleteCATZeroSpace
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {j : ℕ} {D : WeightedSupportSystem W} {η l : ℝ} {G : LevelFunction W j}
   [W.IsDense]
 
-theorem GrowthActionCompatibility.exists_energy_lift_of_indicator_lift (O : GrowthActionCompatibility D η l G) (h : Orthogonal2 p η l) (hG : Good D η l j G)
+theorem GrowthActionCompatibility.exists_energy_lift_of_indicator_lift (O : GrowthActionCompatibility D η l G) (h : WindowParameterBounds p η l) (hG : Good D η l j G)
     {S : Set ℝ} (hS : MeasurableSet S) (hA : joinShiftedUnit η l ⊆ S) {x : LevelFunction W (j + 1)}
     (hx : O.Lift l.toNNReal (S.indicator fun _ => l.toNNReal) x) :
     ∃ q, O.Lift (upperThreshold η l) (energy η l) q ∧ ∀ E₁ E₂, Uniform2 (pair2 E₁ E₂) →

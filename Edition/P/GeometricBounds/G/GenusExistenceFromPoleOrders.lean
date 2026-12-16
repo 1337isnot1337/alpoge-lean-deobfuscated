@@ -118,7 +118,7 @@ theorem order_nonpos_of_regular_away {f : K} (hf : IsRegularAwayFromCenter j f) 
     · exact (regularOff_and_center_valuation j).2 P hP (fun z hzMem31 => not_lt.1 fun h => hz ⟨z, hzMem31, h⟩) _ (not_le.1 h).le
   exact h (order_map_algebra_map_eq_zero3 j a).le
 
-theorem exists_regular_away_with_pole [PerfectField k] (cl : IntegralClosureProperties) (sl : PoleBoundedDimension.WittWeightAtLeast) {φ t : K}
+theorem exists_regular_away_with_pole [PerfectField k] (cl : IntegralClosureProperties) (sl : PoleBoundedDimension.PolePowerDimensionEstimate) {φ t : K}
     [FiniteDimensional k⟮φ⟯ K] (ht : (j t).order = 1) : ∃ y, IsRegularAwayFromCenter j y ∧ (j y).order < 0 := by
   by_contra! hno
   have h1 := transcendental_of_order_ne_zero j (y := t) (by omega)

@@ -178,7 +178,7 @@ theorem supportedOn_ratio_of_comparison {d'} (h : IsBoundedIsogeny D D d α) (h'
   refine .add ?_ fun a b => (renamingAway_mul (admissible_inv h) o' (inv6 h o) (fun i => (1 - netParams e (S * F)) i b) ((f.fr.1.2.2.1 _).1
     (funext fun i => ?_))).1 (fun i => supportedOn_one2.sub2 (supportedOn_complexify _) i b) a
   · rw [complexify_mul2, Matrix.mul_assoc, r]; exact (supportedOn_complexify S).mul (u.mul (supportedOn_complexify F))
-  · change (netParams e F * (1 - netParams e (S * F) : SquareMatrix D.n ℂ) : hFLe3 e) i b = 0
+  · change (netParams e F * (1 - netParams e (S * F) : SquareMatrix D.n ℂ) : EnvironmentMatrix e) i b = 0
     rw [Matrix.mul_sub, complexify_mul2, ← Matrix.mul_assoc, mul_eq_one2 hS, Matrix.one_mul, Matrix.mul_one, sub_self]; rfl
 theorem inj {d'} (h3 : 3 < p) (h : IsBoundedIsogeny D D d α) (h' : IsBoundedIsogeny D D d' α') (o : PreservesIntegralityOnKernel e.w D α) (o' : PreservesIntegralityOnKernel e.w D α') (k : auxWidth p α ∈ levelCongruenceSet D p 3)
     (k' : auxWidth p α' ∈ levelCongruenceSet D p 3) (r : UniformPowerComparison e.w.V (netParams e F * criterion_of_coordinate_denominators α) (netParams e F * criterion_of_coordinate_denominators α')) : ∃ γ ∈ D.level2 3, α' = castMap2 γ * α := by
@@ -187,7 +187,7 @@ theorem inj {d'} (h3 : 3 < p) (h : IsBoundedIsogeny D D d α) (h' : IsBoundedIso
     rw [inv_eq_right_inv (FiniteGrowthAlgebra.SecondAuxIndex.mul_inv_pair (admissible_mul_inv h') (admissible_inv_mul h))]
     simpa using supportedOn_ratio_of_comparison hS f h' h o' o r.symm)) (by simp) three_pos (finiteness_branch_of_auxiliary_results h3) q
   exact ⟨γ, m, by rw [← z, mul_assoc, admissible_inv_mul h, mul_one]⟩
-theorem compare_of_coordinate_dependence (w : TorsionApproximation p e.W) (K : ∀ A A' : SquareMatrix e.s.N (hFirstFamily e), L.harm e.H.L A → A * A' = 1 →
+theorem exists_frobenius_fixed_upper_comparison (w : TorsionApproximation p e.W) (K : ∀ A A' : SquareMatrix e.s.N (hFirstFamily e), L.harm e.H.L A → A * A' = 1 →
       Support2 (e.w.V.comap (hFirstFamily e).subtype) (A * HasIntegralGrading _ e.H e.μ 1 * A') → Support2 (e.w.V.comap (hFirstFamily e).subtype) (A * HasIntegralGrading _ e.H (-e.μ) 1 * A') →
       ∃ m m', L.harm e.H.L m' ∧ m' * m = 1 ∧ m' ∈ FiniteGrowthAlgebra.TaggedSlotIndex e.H _ (FiniteGrowthAlgebra.hPrimeCase ⊤ e.μ) ∧ Support2 (e.w.V.comap (hFirstFamily e).subtype) (A * m) ∧
         Support2 (e.w.V.comap (hFirstFamily e).subtype) (m' * A')) (h : IsBoundedIsogeny D D d α) (h1 : IsBoundedIsogeny D D (p ^ N) (α * (e.δ ^ N)⁻¹)) (hjPos3 : 0 < j)

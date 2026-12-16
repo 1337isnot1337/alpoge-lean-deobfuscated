@@ -34,7 +34,7 @@ theorem exp_mul_poly_bounded {δ : ℝ} (h : 0 < δ) (m : ℕ) : ∃ C, ∀ σ :
     rw [le_div_iff₀ (by positivity), Real.exp_neg, mul_assoc, inv_mul_le_iff₀ (by positivity), ← mul_pow, mul_left_comm,
       ← Real.exp_add, mul_comm (1 + σ), show δ * σ + δ = δ * (1 + σ) by ring]
     exact this⟩
-theorem form_bounded_on_chart (M0 : 0 < M) (h : D.hFLe3 M k f) (u : BoundedEquationFamily D k f) (a : D.NilpotentConeData) : ∃ C : ℝ, ∀ y ∈ a.set, ‖f y‖ ≤ C := by
+theorem form_bounded_on_chart (M0 : 0 < M) (h : D.IsAutomorphicForm M k f) (u : BoundedEquationFamily D k f) (a : D.NilpotentConeData) : ∃ C : ℝ, ∀ y ∈ a.set, ‖f y‖ ≤ C := by
   obtain ⟨η, hEtaPos, O, hOOpen, o', -, H⟩ := guardedPhi D M a a.K M0 a.hCompact2.1 a.hCompact2.2
   obtain ⟨Θ, a1, a2, a3⟩ := H k f h
   obtain ⟨witness, hWitnessCond, hWitnessProp⟩ := EntrywiseAnalyticAt.Y.exists_coord_prod_factor_of_vanishing (isOpen_ball.prod hOOpen) a1 (fun p m j e => a3 u p m ⟨j, e⟩) Finset.univ
@@ -64,7 +64,7 @@ theorem form_bounded_on_chart (M0 : 0 < M) (h : D.hFLe3 M k f) (u : BoundedEquat
       (mul_le_mul_of_nonneg_left (hE _ s0) (by positivity)))
   rw [mul_pow, ← pow_mul]
   ring
-theorem bounded_norm_of_chart_cover (intCast_mulVec_eq : EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.FiniteMonomialChartCover) (M0 : 0 < M) (d : 3 ∣ M) (h : D.hFLe3 M k f) (u : BoundedEquationFamily D k f) : Control D k f := by
+theorem bounded_norm_of_chart_cover (intCast_mulVec_eq : EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.FiniteMonomialChartCover) (M0 : 0 < M) (d : 3 ∣ M) (h : D.IsAutomorphicForm M k f) (u : BoundedEquationFamily D k f) : Control D k f := by
   obtain ⟨𝒞, f1, f2, -⟩ := intCast_mulVec_eq D M M0 d
   choose C hC using form_bounded_on_chart M0 h u
   obtain ⟨C', hC'⟩ := (f1.image C).bddAbove
@@ -83,12 +83,12 @@ theorem derivation_mulVec_eq_fderiv (c : ThetaCoordinateChange D) (h : D.IsHolom
     rw [← (c.bij.2 a p).2.1, c.op.2.2.2.1 ((c.bij.2 a p).2.2.trans (r.trans (c.bij.2 b q).2.2.symm)), (c.bij.2 b q).2.1])
       (c.bij.1 _ q).1
 theorem wronskian_form_and_bounded (hFinMod : FunctionalTranscendence.DefiningMatrixHeightBound) (intCast_mulVec_eq : EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.FiniteMonomialChartCover) (c : ThetaCoordinateChange D) (M0 : 0 < M) (d : 3 ∣ M) {N : ℕ} (e : N = c.N) {β : Fin N → Vec2 D.n ℂ}
-    (hβ : ∀ i, D.pm D.y₀ *ᵥ β i = β i) {s : Fin (N + 1) → Vec2 D.n ℝ → ℂ} (h : ∀ i, D.hFLe3 M k (s i))
+    (hβ : ∀ i, D.pm D.y₀ *ᵥ β i = β i) {s : Fin (N + 1) → Vec2 D.n ℝ → ℂ} (h : ∀ i, D.IsAutomorphicForm M k (s i))
     (hg : ∀ y, g y = (of fun j => (Fin.cons (s j y) fun i => posDef_succ_smul_sub_of_form_le D (β i) (s j) y : Fin (N + 1) → ℂ)).det) :
-    D.hFLe3 M (k * (N + 1) + 1) g ∧ Control D (k * (N + 1) + 1) g := by
+    D.IsAutomorphicForm M (k * (N + 1) + 1) g ∧ Control D (k * (N + 1) + 1) g := by
   subst e
   choose v hWitness using fun i => FunctionalTranscendence.WronskianJacobian.span_bounded_elements_eq_top c scaling_zero_iff_components lie_property (β i)
-  have F : D.hFLe3 M ((c.N + 1) * k + 1) (wronskianDet2 c s) := FunctionalTranscendence.WronskianJacobian.bounded_wronskian_power_expansion scaling_zero_iff_components lie_property hFinMod D c M k s h
+  have F : D.IsAutomorphicForm M ((c.N + 1) * k + 1) (wronskianDet2 c s) := FunctionalTranscendence.WronskianJacobian.bounded_wronskian_power_expansion scaling_zero_iff_components lie_property hFinMod D c M k s h
   obtain ⟨C, b⟩ := bounded_norm_of_chart_cover intCast_mulVec_eq M0 d F (wronskian_bounded_equation c M0 h)
   have e : ∀ y ∈ D.X, g y = wronskianDet2 c s y * (of v)ᵀ.det := fun y m => by
     rw [hg, wronskianDet2, FunctionalTranscendence.WronskianJacobian.det_localMatrix_scale (s := 1) (μ := 0) (x := fun i => s i y) (l := fun i => (fderiv ℂ (fun v => s i (c.pt v)) (c.cd y)).comp

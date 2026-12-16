@@ -20,7 +20,7 @@ namespace AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.CoordinateModels.Windo
 open _root_.AuxiliaryTheory
 open MetricCone CompleteCATZeroSpace PrimeCoordinates Pigeonhole2
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {j : ℕ} {D : WeightedSupportData W} {η l : ℝ} {G : DigitFamily W j}
-  [W.IsDense] {O : GrowthLiftData D η l G} (h : PrimeCoordinates.Orthogonal2 p η l) (hG : Good D η l j G) {c : ℝ≥0}
+  [W.IsDense] {O : GrowthLiftData D η l G} (h : PrimeCoordinates.WindowBounds p η l) (hG : Good D η l j G) {c : ℝ≥0}
   {γ : ℝ → ℝ≥0} {q : DigitFamily W (j + 1)}
 
 abbrev firstEvenForm (p j : ℕ) : SampleDomain → ZMod (p ^ (j + 1)) := evenForm (basisImage (1 : LinearGroup p j) 0)

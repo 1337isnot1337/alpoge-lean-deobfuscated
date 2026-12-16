@@ -75,7 +75,7 @@ def LogRatioDefinability2 : Prop := ∀ (S : AuxiliaryParameters2) (K : Type) [F
 def ThresholdDefinability : Prop := ∀ (K : Type) [Field K] (A : Subfield K),
   (∀ (s M w : ℕ) (b : Fin s → K) (ξ : Fin M → K), (∀ i, b i ∈ A) → (∀ j, ξ j ∈ A) → ∀ j,
     IsRatioOfValuationSuprema A fun τ => wt τ.v (fun i => τ.φ (b i)) (fun j => τ.φ (ξ j)) w j) ∧
-  ∀ (S : AuxiliaryParameters2) (z : AuxiliaryCoordinates2 K S), z.HasEntriesIn A → IsLogRatioDefinable A (fun τ => (z.map τ.φ).cappedLocalBound τ.v) ∧ IsLogRatioDefinable A fun τ => (z.map τ.φ).auxiliary_structure_of_components τ.v
+  ∀ (S : AuxiliaryParameters2) (z : AuxiliaryCoordinates2 K S), z.HasEntriesIn A → IsLogRatioDefinable A (fun τ => (z.map τ.φ).cappedLocalBound τ.v) ∧ IsLogRatioDefinable A fun τ => (z.map τ.φ).localDetVolumeTerm τ.v
 
 def DerivationDependence : Prop := ∀ (k : Type) [Field k] (s r n' : ℕ) (p : Fin n' → MvPolynomial (Fin s) ℤ) (b : Fin s → k)
   (u : Fin r → Fin s → k), (IsTangentCondition p b u → ∀ d : Derivation ℤ k k, ∃ c : Fin r → k, ∀ i, d (b i) = ∑ a, c a * u a i) ∧
@@ -93,7 +93,7 @@ def WeightedMinorFirstMomentFormula : Prop := forAllCopyFamilies fun L Ω F _ _ 
 
 def AuxiliaryFirstMomentNonneg : Prop := ForAllAdmissibleData3 fun S Ω F _ _ _ D => ∀ (L : Type) [Field L] [Algebra L Ω] (t : Ω) (n' : ℕ)
   (p : Fin n' → MvPolynomial (Fin S.s) ℤ), FunctionFieldBase L t → LocalSpreadGain S.g S.n₀ S.n₁ S.A → IsTangentCondition p D.b D.u →
-    IsAdmissiblePlaceFunction (fun β : NormalizedPlace L t => D.discriminant_estimates_le_bound.cappedLocalBound (valuationToAbsoluteValue β.1)) → 0 ≤ mean2 fun β : NormalizedPlace L t => D.discriminant_estimates_le_bound.auxiliary_structure_of_components (valuationToAbsoluteValue β.1)
+    IsAdmissiblePlaceFunction (fun β : NormalizedPlace L t => D.discriminant_estimates_le_bound.cappedLocalBound (valuationToAbsoluteValue β.1)) → 0 ≤ mean2 fun β : NormalizedPlace L t => D.discriminant_estimates_le_bound.localDetVolumeTerm (valuationToAbsoluteValue β.1)
 
 def AdmissibleSpecialization2 : Prop := forAllFramedSpecializations fun I U k₀ F₀ k F _ _ _ _ _ _ φ Φ X₀ X sp => ∀ (S : AuxiliaryParameters2) (D : AuxiliaryFrameData k₀ F₀ S), D.X = X₀ →
   D.IsWellFormed → ∀ᶠ i in U, (D.push (X i) (φ i) (Φ i) (sp i)).IsWellFormed ∧ (D.push (X i) (φ i) (Φ i) (sp i)).discriminant_estimates_le_bound = D.discriminant_estimates_le_bound.map (φ i)
@@ -105,8 +105,8 @@ def EventualGlobalHeightLowerBound : Prop := forallAlgebraicFamily fun I U K _ �
   (D : AuxiliaryFrameData K F S) (n' : ℕ) (p : Fin n' → MvPolynomial (Fin S.s) ℤ) (A : Subfield K), D.IsWellFormed →
   LocalSpreadGain S.g S.n₀ S.n₁ S.A → IsTangentCondition p D.b D.u → D.discriminant_estimates_le_bound.HasEntriesIn A → ∀ ε > (0 : ℝ), ∃ (C : ℝ) (Z : Finset K), (Z : Set K) ⊆ A ∧
     ∀ᶠ i in U, TangentFrame.ForallNumberField fun E _ _ _ => ∀ T : Ext E, (∀ c ∈ Z, IsInBaseField E (φ i c)) →
-      HasFinitePlaceSupport T (fun v => (D.discriminant_estimates_le_bound.map (φ i)).auxiliary_structure_of_components v) ∧
-        -(finrank ℚ E * (ε * ht (fun t => φ i (a t)) + C)) ≤ T.total_layout_size_le fun v => (D.discriminant_estimates_le_bound.map (φ i)).auxiliary_structure_of_components v
+      HasFinitePlaceSupport T (fun v => (D.discriminant_estimates_le_bound.map (φ i)).localDetVolumeTerm v) ∧
+        -(finrank ℚ E * (ε * ht (fun t => φ i (a t)) + C)) ≤ T.total_layout_size_le fun v => (D.discriminant_estimates_le_bound.map (φ i)).localDetVolumeTerm v
 
 def ProductFormulaAxioms : Prop := TangentFrame.ForallNumberField fun E _ _ _ => ∀ T : Ext E, (∀ v, IsNonarchimedean (T.fin v)) ∧
   (∀ y y', HasFinitePlaceSupport T y → HasFinitePlaceSupport T y' → HasFinitePlaceSupport T (fun v => y v + y' v) ∧ T.total_layout_size_le (fun v => y v + y' v) = T.total_layout_size_le y + T.total_layout_size_le y' ∧
@@ -152,8 +152,8 @@ def LatticeEstimates : Prop := ∀ g L : ℕ, ∃ A : ℝ, 0 ≤ A ∧ ∀ (K : 
 def GlobalVolumeInequality : Prop := TangentFrame.ForallNumberField fun E _ _ _ => ∀ (T : Ext E) (S : AuxiliaryParameters2) (K : Type) [Field K] [Algebra Qbar K]
   [IsCurveFunctionField Qbar K] (D : AuxiliaryFrameData Qbar K S) (N : ℕ) (f : Fin (dim S.g S.m) → K) (f₁ : Fin S.g → K) Z V y l, D.IsWellFormed →
   S.L ≤ N → IsSectionBasis D.X S.m f → IsBaseVolumeWitness D.X D.b S.L₁ f₁ Z V → (∀ a ∈ Z, IsInBaseField E a) → (∀ i j, IsInBaseField E (evaluationMatrix3 D.Q' f i j)) →
-  (∀ i j, IsInBaseField E (evaluationMatrix3 D.Q₁ f₁ i j)) → LocalAuxiliaryBounds T D N f y l → HasFinitePlaceSupport T (fun v => D.discriminant_estimates_le_bound.auxiliary_structure_of_components v) →
-    T.total_layout_size_le (fun v => D.discriminant_estimates_le_bound.auxiliary_structure_of_components v) + T.total_layout_size_le l ≤ S.m * (S.m - 1) / 2 * T.total_layout_size_le y + finrank ℚ E * V
+  (∀ i j, IsInBaseField E (evaluationMatrix3 D.Q₁ f₁ i j)) → LocalAuxiliaryBounds T D N f y l → HasFinitePlaceSupport T (fun v => D.discriminant_estimates_le_bound.localDetVolumeTerm v) →
+    T.total_layout_size_le (fun v => D.discriminant_estimates_le_bound.localDetVolumeTerm v) + T.total_layout_size_le l ≤ S.m * (S.m - 1) / 2 * T.total_layout_size_le y + finrank ℚ E * V
 
 def ExistsAdmissibleFrameOfGenerators : Prop := ∀ (k K : Type) [Field k] [Field K] [Algebra k K] [IsCurveFunctionField k K] (z : Fin 2 → K),
   adjoin k (Set.range z) = ⊤ → ∃ (j : Fin 2) (l l' : ℕ) (X : Frame k K) (s : ℕ) (b : Fin s → k),

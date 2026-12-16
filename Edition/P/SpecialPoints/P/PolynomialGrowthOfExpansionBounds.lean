@@ -24,7 +24,7 @@ theorem IsPowerBounded3.add (h : IsPowerBounded3 c f) (h' : IsPowerBounded3 c' g
 theorem IsPowerBounded3.pow (h : IsPowerBounded3 c f) (n : ℕ) : IsPowerBounded3 (c * n) fun X => f X ^ n := fun X l => pow_mul X c n ▸ Nat.pow_le_pow_left (h X l) n
 variable {R a n r N e : ℕ} (hSpecialLinear7 : ContainsSpecialLinear2 R)
 include hSpecialLinear7
-theorem discriminant_estimates_le_bound (ha : a ≤ A 9 R) (hn : n ≤ R) (hr : r ≤ R) (hN : N ≤ R) (he : e ≤ A 9 R) : ∃ c ≤ A 40 R, IsPowerBounded3 c fun M =>
+theorem exists_power_bound_le_A_forty (ha : a ≤ A 9 R) (hn : n ≤ R) (hr : r ≤ R) (hN : N ≤ R) (he : e ≤ A 9 R) : ∃ c ≤ A 40 R, IsPowerBounded3 c fun M =>
     (a * (n + 2).factorial + M) * (((M + 2 + 1) * n + 1) * (4 * r + 1) * (M + 1) ^ N + 1) * (((M + 2 + 1) * n + e + 9) * (2 * M) + 1) := by
   constructor; constructor; swap
   · repeat' with_reducible first | exact IsPowerBounded3.const _ | exact IsPowerBounded3.id2 | apply IsPowerBounded3.add | apply IsPowerBounded3.mul | apply IsPowerBounded3.pow
@@ -89,7 +89,7 @@ theorem exists_polynomial_expansion_bound : PureShimuraBounds2.heightSubmodule.D
     simp only [Fintype.sum_option, Option.map, Option.elim, sub_mul, Finset.sum_sub_distrib, ← hDepthExpLower, Algebra.smul_def]
     ring
   generalize e + 1 = e' at hELe f1
-  obtain ⟨c, c1, hc⟩ := PureShimuraBounds2.heightSubmodule.PolynomialGrowthEstimates.discriminant_estimates_le_bound hSpecialLinear7 hD0Le (show n ≤ weightedSections by omega) hScaleBound.2.1 (show N ≤ weightedSections by omega) hELe
+  obtain ⟨c, c1, hc⟩ := PureShimuraBounds2.heightSubmodule.PolynomialGrowthEstimates.exists_power_bound_le_A_forty hSpecialLinear7 hD0Le (show n ≤ weightedSections by omega) hScaleBound.2.1 (show N ≤ weightedSections by omega) hELe
   refine ⟨c, c1, fun M₀ => ?_⟩
   have m1 : M₀ ≤ M₀ + 2 ∧ 2 ≤ M₀ + 2 := by omega
   generalize M₀ + 2 = M at m1

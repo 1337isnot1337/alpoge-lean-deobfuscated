@@ -31,7 +31,7 @@ def IsJacobianMaximizer {N n : ℕ} {K R : Type} [Field K] [Field R] [Algebra K 
 
 def ForAllSmoothCharts (Q : ∀ (N n : ℕ) (K R : Type) [Field K] [Field R] [Algebra K R] (_ : Fin N → R) (_ : Fin n → Derivation K R R)
     (_ : ValuationSubring R), Prop) : Prop := ∀ (N n : ℕ) (K R : Type) [Field K] [CharZero K] [Field R] [Algebra K R]
-  (x : Fin N → R) (z : Fin n → R) D (O : ValuationSubring R), HasSmoothCanonicalModel (K := K) n x → UniformBounds2.hFLe3 z D → Over K O → Q N n K R x D O
+  (x : Fin N → R) (z : Fin n → R) D (O : ValuationSubring R), HasSmoothCanonicalModel (K := K) n x → UniformBounds2.TranscendenceBasisWithDualDerivations z D → Over K O → Q N n K R x D O
 
 def ChartExists : Prop := ForAllSmoothCharts fun _ _ K R _ _ _ x D O => (∃ u, IsJacobianMaximizer x D O u ∧
   ∀ m g, GT.Regular2 D m g → g / map_log_jacobian_det D u ^ m ∈ Local2 K x O) ∧
@@ -45,7 +45,7 @@ def LocalRingInclusion : Prop := ∀ (N n r r' : ℕ) (K R : Type) [Field K] [Ch
   SameModel2 K x' ψ' → ∀ O, Over K O → Local2 K x' O ⊆ Local2 K x O
 
 def SurfaceJacobianStrictDrop : Prop := ∀ (K R : Type) [Field K] [CharZero K] [Field R] [Algebra K R] (O : ValuationSubring R)
-  (z w u : Fin 2 → R) (D : Fin 2 → Derivation K R R), UniformBounds2.hFLe3 z D → UniformBounds2.IsValuationAdaptedBasis K O w 0 → UniformBounds2.Uniform2 O (w 0) →
+  (z w u : Fin 2 → R) (D : Fin 2 → Derivation K R R), UniformBounds2.TranscendenceBasisWithDualDerivations z D → UniformBounds2.IsValuationAdaptedBasis K O w 0 → UniformBounds2.Uniform2 O (w 0) →
   (∀ j, u j ∈ O ∧ ∃ P : Polynomial K, P ≠ 0 ∧ O.valuation (Polynomial.aeval (u j) P) < 1) →
     O.valuation (map_log_jacobian_det D u) < O.valuation (map_log_jacobian_det D w)
 

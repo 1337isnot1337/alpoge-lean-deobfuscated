@@ -97,7 +97,7 @@ theorem dual_coords_definable (gadget : EffectiveFormInputs) (wl : CurveDefinabi
       (definable_place_value_table gadget (f := fun π x i => (X _ (ρ.pt x)).D (f π x i)) p.cur fr hFin (sub2 (hA.pull ρ) fun _ t => .inr t)
         (hQ.pull ρ) (uniformlyDefinableFunctions.intro fun Γ'' υ i => gadget.fn.exists_dualising_nodal_derivation2 (p.cur.pull υ) (p.x.pull υ) (hf.pullback4 υ i)))))
 
-structure Orthogonal2 where
+structure DualCoordinateParameters where
   (g n N s M : ℕ)
   ε : ℝ
   σ₁ : Fin g → Fin M
@@ -105,24 +105,24 @@ structure Orthogonal2 where
   σ₃ : Fin (dim g 7) → Fin M
   σ₄ : Fin (dim g 17) → Fin M
 
-instance : HasSize Orthogonal2 := ⟨fun π => π.g + π.n + π.N + π.s + π.M + sz π.ε⁻¹⟩
+instance : HasSize DualCoordinateParameters := ⟨fun π => π.g + π.n + π.N + π.s + π.M + sz π.ε⁻¹⟩
 
-theorem size_orthogonal_eq (π : Orthogonal2) : sz π = π.g + π.n + π.N + π.s + π.M + sz π.ε⁻¹ := rfl
+theorem size_orthogonal_eq (π : DualCoordinateParameters) : sz π = π.g + π.n + π.N + π.s + π.M + sz π.ε⁻¹ := rfl
 
-theorem components2 {P : Type} [HasSize P] {ρ : P → Orthogonal2} (h : ShiftChainCondition ρ) : (ShiftChainCondition fun π => (ρ π).g) ∧ (ShiftChainCondition fun π => (ρ π).n) ∧
+theorem components2 {P : Type} [HasSize P] {ρ : P → DualCoordinateParameters} (h : ShiftChainCondition ρ) : (ShiftChainCondition fun π => (ρ π).g) ∧ (ShiftChainCondition fun π => (ρ π).n) ∧
     (ShiftChainCondition fun π => (ρ π).N) ∧ (ShiftChainCondition fun π => (ρ π).s) ∧ (ShiftChainCondition fun π => (ρ π).M) ∧ ShiftChainCondition fun π => (ρ π).ε⁻¹ := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> exact h.of_sz_le fun π => by simp only [size_orthogonal_eq, sz_nat]; omega
 
-abbrev CoordIndex (π : Orthogonal2) : Type := (Box π.n ⊕ Fin π.s) ⊕ Fin π.M ⊕ (DualCoordIdx π.g π.M ⊕ DualCoordIdx (dim π.g 2) π.M) ⊕
+abbrev CoordIndex (π : DualCoordinateParameters) : Type := (Box π.n ⊕ Fin π.s) ⊕ Fin π.M ⊕ (DualCoordIdx π.g π.M ⊕ DualCoordIdx (dim π.g 2) π.M) ⊕
   DualCoordIdx (dim π.g 7) π.M ⊕ DualCoordIdx (dim π.g 17) π.M
 
-def coordinateSelectors (π : Orthogonal2) : FrameEvaluationMatrices (CoordIndex π) π.g π.s π.M := ⟨fun i => .inl (.inr i), fun j => .inr (.inl j),
+def coordinateSelectors (π : DualCoordinateParameters) : FrameEvaluationMatrices (CoordIndex π) π.g π.s π.M := ⟨fun i => .inl (.inr i), fun j => .inr (.inl j),
   .of fun i j => .inr (.inr (.inl (.inl (.inl (i, j))))), .of fun i j => .inr (.inr (.inl (.inr (.inl (i, j))))),
   .of fun i j => .inr (.inr (.inr (.inl (.inl (i, j))))), .of fun i j => .inr (.inr (.inr (.inl (.inr (i, j))))),
   .of fun i j => .inr (.inr (.inr (.inr (.inl (i, j)))))⟩
 
 section
-variable (π : Orthogonal2) {k K : Type} [Field k] [Field K] [Algebra k K] (y : CoordIndex π → k) (X : Frame k K)
+variable (π : DualCoordinateParameters) {k K : Type} [Field k] [Field K] [Algebra k K] (y : CoordIndex π → k) (X : Frame k K)
 
 def HasDualPlaceData (Q : Fin π.M → Place5 k K) : Prop :=
   EnumeratesPlacesWithValues X (fun i => y (.inl (.inr i))) (33 * π.N ^ 2) (fun j => y (.inr (.inl j))) Q ∧
@@ -146,10 +146,10 @@ theorem HasDualPlaceData.exists_compatible_data {z e Q} (hf : IsNormalizedFrameD
 
 end
 
-def HoldsAbove (π : Orthogonal2) (y : CoordIndex π → ℂ) (C : PlaneCurveField) : Prop := ∃ X e,
+def HoldsAbove (π : DualCoordinateParameters) (y : CoordIndex π → ℂ) (C : PlaneCurveField) : Prop := ∃ X e,
   IsNormalizedFrameData π.g 2 2 π.N π.N C.z X (fun i => y (.inl (.inr i))) e ∧ ∃ Q, HasDualPlaceData π y X Q
 
-theorem tower_submodules_holds_above (gadget : EffectiveFormInputs) (wl : CurveDefinabilityRules) (Γ : GaussianRayAgreement) (ρ : Γ.P → Orthogonal2) (y : ∀ π, Γ.X π → CoordIndex (ρ π) → ℂ) (C)
+theorem tower_submodules_holds_above (gadget : EffectiveFormInputs) (wl : CurveDefinabilityRules) (Γ : GaussianRayAgreement) (ρ : Γ.P → DualCoordinateParameters) (y : ∀ π, Γ.X π → CoordIndex (ρ π) → ℂ) (C)
     (h : ShiftChainCondition ρ) (hy : IsDefinableFamily Γ (fun π => CoordIndex (ρ π)) y) (hC : UniformlyFilteredDefinable Γ C) :
     UniformlyDefinable Γ fun π x => HoldsAbove (ρ π) (y π x) (C π x) := by
   obtain ⟨hg, -, hN, hs, hM, -⟩ := components2 h
@@ -168,7 +168,7 @@ theorem tower_submodules_holds_above (gadget : EffectiveFormInputs) (wl : CurveD
     (dual_coords_definable gadget wl 7 _ p' (d 7) (hM.comp t) (sub2 hy' fun _ t => .inr (.inr (.inr (.inl t)))) hQ)
     (dual_coords_definable gadget wl 17 _ p' (d 17) (hM.comp t) (sub2 hy' fun _ t => .inr (.inr (.inr (.inr t)))) hQ)
 
-theorem uniform_box_bound_holds_above (pointBounds5 : PointBounds2) (hRigid2 : DirectionalRigidity) (π : Orthogonal2) (C : PlaneCurveField) : HasUniformBoxBound .inl fun y => HoldsAbove π y C := fun c => by
+theorem uniform_box_bound_holds_above (pointBounds5 : PointBounds2) (hRigid2 : DirectionalRigidity) (π : DualCoordinateParameters) (C : PlaneCurveField) : HasUniformBoxBound .inl fun y => HoldsAbove π y C := fun c => by
   have one (X : Frame ℂ C.K) (Q) : {y | (∃ e, IsNormalizedFrameData π.g 2 2 π.N π.N C.z X (fun i => c (.inr i)) e) ∧ HasDualPlaceData π y X Q ∧
       y ∘ .inl = c}.Subsingleton := by
     rintro y ⟨⟨e, hf⟩, ⟨h0, ⟨_, h₁⟩, ⟨_, h₂⟩, ⟨_, h₃⟩, _, h₄⟩, rfl⟩ y' ⟨-, ⟨hZero, ⟨_, h₁'⟩, ⟨_, h₂'⟩, ⟨_, h₃'⟩, _, hLastProp⟩, hc⟩

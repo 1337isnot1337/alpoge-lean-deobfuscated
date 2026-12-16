@@ -181,7 +181,7 @@ theorem graph_parametrization_of_zero_bounds (hInitialChain : InitialChainZeroBo
   obtain ⟨n1, hSup, hSample, hPeriod⟩ := bounds_of_slot_degree_le hb
   generalize E 1 b = B at hSample hPeriod ⊢
   have b1 : 16 * b ≤ B := by nlinarith
-  obtain ⟨T, hTSmooth2, HasPairedFlagTransfer, hSpec, hFderivEq, hDerivBound7⟩ := compare_of_coordinate_dependence h.small h.dual
+  obtain ⟨T, hTSmooth2, HasPairedFlagTransfer, hSpec, hFderivEq, hDerivBound7⟩ := exists_analytic_solution_and_fderiv_bound h.small h.dual
   obtain ⟨L₁, a1, a2, a3, hImEq6⟩ := exists_bounded_family2 hInitialChain adj degreeHyp h n1 hSample hTSmooth2 HasPairedFlagTransfer hFderivEq
   obtain ⟨L₂, c1, c2, hL2Spec, hSlots⟩ := extend_bounded_family lin degreeHyp h n1 hSup hSample hPeriod hTSmooth2 HasPairedFlagTransfer hFderivEq (fun t ξ =>
     have k := fun l => Finset.single_le_sum (f := fun l => |fderiv ℝ (parameterFamily2 g l) t ξ|) (fun _ _ => abs_nonneg _) (Finset.mem_univ l)

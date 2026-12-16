@@ -25,7 +25,7 @@ def EventuallyForReductions (W : ValuationFamily Qbar) (t : τ → Ω) (y : κ �
 def approxClosure (W : ValuationFamily Qbar) (t : τ → Ω) (y : κ → R) (m : ℕ) (U H V : Submodule Ω R) : Prop :=
   EventuallyForReductions W t y m fun p _ C j => ∀ g ∈ residueImageSpan (W Ω p) (W R p) U ^ j * residueImageSpan _ _ H, C g ∈ residueImageSpan (W Ω p) (W R p) V
 variable {W : ValuationFamily Qbar} {ι : I → R →ₐ[Ω] L} [IsScalarTower Qbar Ω R] [IsScalarTower Qbar Ω L] [boundedStrip Qbar Ω] [boundedStrip Qbar R] [boundedStrip Qbar L] {t : τ → Ω} {y : κ → R}
-theorem power_bound_of_integral_basis_change (lim : ExistsGrowthSubmodule) (hW : IntegralChangeOfBasis W) {D₀ D₁} (f₀ : hFLe3 (k := Qbar) t D₀) (f₁ : hFLe3 (k := Qbar) (Sum.elim (algebraMap Ω R ∘ t) y) D₁) {m : ℕ} (m0 : 0 < m) {v h : Set R} (degree5 : v.Finite)
+theorem power_bound_of_integral_basis_change (lim : ExistsGrowthSubmodule) (hW : IntegralChangeOfBasis W) {D₀ D₁} (f₀ : TranscendenceBasisWithDualDerivations (k := Qbar) t D₀) (f₁ : TranscendenceBasisWithDualDerivations (k := Qbar) (Sum.elim (algebraMap Ω R ∘ t) y) D₁) {m : ℕ} (m0 : 0 < m) {v h : Set R} (degree5 : v.Finite)
     (hFinite42 : h.Finite) {V : Submodule Ω R} (mem : ∀ g, (∀ O, RelativeDerivation Qbar O → DerivativeDichotomy D₁ O m (span Qbar (insert 1 (range (algebraMap Ω R ∘ t))) ^ (Fintype.card τ * m) * span Qbar v)
       (span Qbar (insert 1 (range (algebraMap Ω R ∘ t))) ^ Fintype.card τ * span Qbar h) g) → g ∈ V) : approxClosure W t y m (span Ω v) (span Ω h) V := by
   have hFinRange := (finite_range (algebraMap Ω R ∘ t)).insert 1
@@ -62,8 +62,8 @@ theorem eventually_frobenius_lift_bound (hW : IntegralChangeOfBasis W) (t : τ �
     exact congrArg (fun u => span _ (insert 1 (range u))) (funext fun a => (algebraMap_reduce _ _).symm)
   rw [e1, a.1, b, hSpanEq]
   exact mul_pow_mul_eq_collect_right_powers _ _ _ _ _ _
-theorem one2 (cartier_span_product_statement : CartierProductCompatibility) (lim : ExistsGrowthSubmodule) (hW : IntegralChangeOfBasis W) {D₀ D₁ D₂} (f₀ : hFLe3 (k := Qbar) t D₀) (f₁ : hFLe3 (k := Qbar) (Sum.elim (algebraMap Ω R ∘ t) y) D₁)
-    (f₂ : hFLe3 (k := Qbar) (Z t y ι) D₂) {U H V : Submodule Ω R} {𝒰 𝒦 : Submodule Qbar L} (fU : U.FG) (hHFG : H.FG) (hVFG2 : V.FG) (hUnit11 : 𝒰.FG) (hKFG2 : 𝒦.FG) {m : ℕ} (m0 : 0 < m)
+theorem one2 (cartier_span_product_statement : CartierProductCompatibility) (lim : ExistsGrowthSubmodule) (hW : IntegralChangeOfBasis W) {D₀ D₁ D₂} (f₀ : TranscendenceBasisWithDualDerivations (k := Qbar) t D₀) (f₁ : TranscendenceBasisWithDualDerivations (k := Qbar) (Sum.elim (algebraMap Ω R ∘ t) y) D₁)
+    (f₂ : TranscendenceBasisWithDualDerivations (k := Qbar) (Z t y ι) D₂) {U H V : Submodule Ω R} {𝒰 𝒦 : Submodule Qbar L} (fU : U.FG) (hHFG : H.FG) (hVFG2 : V.FG) (hUnit11 : 𝒰.FG) (hKFG2 : 𝒦.FG) {m : ℕ} (m0 : 0 < m)
     (hFrobEq : span Ω (𝒰 : Set L) = pm ι U) (hSpanK2 : span Ω (𝒦 : Set L) = pm ι H) (cl : approxClosure W t y m U H V) : ∃ M : Submodule Qbar L, M.FG ∧
       (∀ g ∈ M, g ∈ pm ι V ∧ ∀ O, RelativeDerivation Qbar O → DerivativeDichotomy D₂ O m (𝒰 * span Qbar (insert 1 (range (algebraMap Ω L ∘ t))) ^ (Fintype.card τ * m)) 𝒦 g) ∧
       EventuallyForReductions W t y m fun p _ C j => ∀ F ≤ residueImageSpan (W Ω p) (W R p) V, IsRightInvertible p (residueImage2 _ ∘ y) C (residueImageSpan _ _ U ^ j * residueImageSpan _ _ H) F → ReductionSpanGenerated W ι p (exists_finite_orbit_representatives2 W V p F) M := by
@@ -109,7 +109,7 @@ theorem eventually_frobenius_mul_pow (hW : IntegralChangeOfBasis W) {U K : Submo
   have := a
   rw [Finset.prod_const, Finset.prod_const, Finset.card_range] at this
   rw [b.1, this]
-theorem submodule_comparison_of_integral_basis_change (main_holds2 : OperatorChainStabilizes) (hW : IntegralChangeOfBasis W) {D₀ D₁} (f₀ : hFLe3 (k := Qbar) t D₀) (f₁ : hFLe3 (k := Qbar) (Sum.elim (algebraMap Ω R ∘ t) y) D₁) {U V : Submodule Ω R} {K : ℕ → Submodule Ω R} (fU : U.FG)
+theorem submodule_comparison_of_integral_basis_change (main_holds2 : OperatorChainStabilizes) (hW : IntegralChangeOfBasis W) {D₀ D₁} (f₀ : TranscendenceBasisWithDualDerivations (k := Qbar) t D₀) (f₁ : TranscendenceBasisWithDualDerivations (k := Qbar) (Sum.elim (algebraMap Ω R ∘ t) y) D₁) {U V : Submodule Ω R} {K : ℕ → Submodule Ω R} (fU : U.FG)
     (hVFG2 : V.FG) {n m : ℕ} (lt : Module.finrank Ω V < n) (hKFG3 : ∀ i ≤ n, (K i).FG ∧ K i ≠ ⊥) (ch : ImportedChain (D₁ <| .inl ·) U K n) {ρ : R} (r : ρ ≠ 0)
     (hρ : span Ω {ρ} * span Ω (insert 1 (range y)) ^ ((Fintype.card κ + 2) * m) ≤ U) (cl : ∀ i : Fin (n + 1), approxClosure W t y m U (U ^ (n - i) * K i) V) :
     EventuallyForReductions W t y m fun p _ C j => ∃ i : Fin (n + 1), ∃ F ≤ residueImageSpan (W Ω p) (W R p) V, IsRightInvertible p (residueImage2 _ ∘ y) C (residueImageSpan _ _ U ^ j * residueImageSpan _ _ (U ^ (n - i) * K i)) F ∧

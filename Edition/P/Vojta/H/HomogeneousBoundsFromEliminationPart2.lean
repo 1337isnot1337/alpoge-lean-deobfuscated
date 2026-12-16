@@ -188,25 +188,25 @@ theorem growth_two_pow_and_pow_le_iterate_bounds {G : ℕ → ℕ} (hG : Good G)
     _ = 2 ^ (G (2 ^ g) * g) := (pow_mul _ _ _).symm
     _ ≤ 2 ^ G^[99] g := Nat.pow_le_pow_right (by norm_num) ((Nat.mul_le_mul hD hGLeZ).trans hz3)
 
-def eventual_base_mem {F : Type} [Field F] {n : ℕ} (w : Fin n → F) (s : Fin n) : Fin n ⊕ Unit → F :=
+def augmentedIdentity {F : Type} [Field F] {n : ℕ} (w : Fin n → F) (s : Fin n) : Fin n ⊕ Unit → F :=
   Sum.elim (fun t => if s = t then 1 else 0) fun _ => w s
 
 def auxiliary {n : ℕ} (j : Fin n) (t : Fin n) : Fin n ⊕ Unit := if t = j then .inr () else .inl t
 
 theorem det_replace_column_eq_coord {F : Type} [Field F] {n : ℕ} (w : Fin n → F) (j : Fin n) :
-    (Matrix.of fun s t => eventual_base_mem w s (auxiliary j t)).det = w j := by
-  have : (Matrix.of fun s t => eventual_base_mem w s (auxiliary j t)) = (1 : Matrix (Fin n) (Fin n) F).updateCol j w := by
+    (Matrix.of fun s t => augmentedIdentity w s (auxiliary j t)).det = w j := by
+  have : (Matrix.of fun s t => augmentedIdentity w s (auxiliary j t)) = (1 : Matrix (Fin n) (Fin n) F).updateCol j w := by
     ext s t
     by_cases ht : t = j
-    · subst ht; simp [eventual_base_mem, auxiliary]
-    · simp [eventual_base_mem, auxiliary, ht, Matrix.one_apply]
+    · subst ht; simp [augmentedIdentity, auxiliary]
+    · simp [augmentedIdentity, auxiliary, ht, Matrix.one_apply]
   rw [this, ← Matrix.cramer_apply, Matrix.cramer_one]
   rfl
 
 theorem det_identity_columns_eq_one {F : Type} [Field F] {n : ℕ} (w : Fin n → F) :
-    (Matrix.of fun s t => eventual_base_mem w s (.inl t)).det = 1 := by
-  have : (Matrix.of fun s t => eventual_base_mem w s (.inl t)) = 1 := by
-    ext s t; simp [eventual_base_mem, Matrix.one_apply]
+    (Matrix.of fun s t => augmentedIdentity w s (.inl t)).det = 1 := by
+  have : (Matrix.of fun s t => augmentedIdentity w s (.inl t)) = 1 := by
+    ext s t; simp [augmentedIdentity, Matrix.one_apply]
   rw [this, Matrix.det_one]
 
 end HomogeneousHypersurfaceHeightBound
@@ -240,19 +240,19 @@ theorem homogeneous_bound_of_elimination : HomogeneousBoundOfElimination := by
   have hJacobian : (Matrix.of fun i j : Unit => aeval x' (pderiv (.inr j) ((fun _ => rename e Φ) i :
       MvPolynomial (Fin n ⊕ Unit) ℤ))).det ≠ 0 := by
     rw [Matrix.det_unique]; exact (hPderivEval none).trans_ne hx0
-  have hv1 : ∀ s t, eventual_base_mem w s (.inl t) = if s = t then 1 else 0 := fun _ _ => rfl
-  have hRowSum : ∀ s (i : Unit), ∑ l, eventual_base_mem w s l * aeval x' (pderiv l ((fun _ => rename e Φ) i :
+  have hv1 : ∀ s t, augmentedIdentity w s (.inl t) = if s = t then 1 else 0 := fun _ _ => rfl
+  have hRowSum : ∀ s (i : Unit), ∑ l, augmentedIdentity w s l * aeval x' (pderiv l ((fun _ => rename e Φ) i :
       MvPolynomial (Fin n ⊕ Unit) ℤ)) = 0 := by
     intro s _
     rw [Fintype.sum_sum_type]
-    simp only [eventual_base_mem, Sum.elim_inl, Sum.elim_inr, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq,
+    simp only [augmentedIdentity, Sum.elim_inl, Sum.elim_inr, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq,
       Finset.mem_univ, ite_true, Finset.univ_unique, Finset.sum_singleton]
     change aeval x' (pderiv (e (some s)) (rename e Φ)) + w s * aeval x' (pderiv (e none) (rename e Φ)) = 0
     rw [hPderivEval, hPderivEval, ← hc]
     simp only [w]
     field_simp
     ring
-  rcases hIntCase (2 ^ g) (Fin n) Unit Unit β (fun _ => rename e Φ) hcard (fun _ => hWeighted) F x' (eventual_base_mem w)
+  rcases hIntCase (2 ^ g) (Fin n) Unit Unit β (fun _ => rename e Φ) hcard (fun _ => hWeighted) F x' (augmentedIdentity w)
     hEvalZero hJacobian hv1 hRowSum with ⟨H, hHMem6, ⟨⟨k, hk⟩, hIndexWeightEq, hcoeff⟩, hHProp2⟩ | hP
   · left
     obtain ⟨h1, h2⟩ := growth_two_pow_and_pow_le_iterate_bounds hG (g := g) (n := n) (by omega)
@@ -270,14 +270,14 @@ theorem homogeneous_bound_of_elimination : HomogeneousBoundOfElimination := by
     let f : Fin n ⊕ Unit → MvPolynomial (Fin n ⊕ Unit) ℤ :=
       Sum.elim (fun j => pderiv (.inl j) (rename e Φ)) fun u => -pderiv (.inr u) (rename e Φ)
     have hfP : (fun k => aeval x' (f k)) = (-c) • ((fun I : {I : Fin n → Fin n ⊕ Unit // β ∘ I = β ∘ .inl} =>
-        (Matrix.of fun s t => eventual_base_mem w s (I.1 t)).det) ∘ φ) := by
+        (Matrix.of fun s t => augmentedIdentity w s (I.1 t)).det) ∘ φ) := by
       funext k
       rcases k with j | u
-      · change aeval x' (pderiv (e (some j)) (rename e Φ)) = -c * (Matrix.of fun s t => eventual_base_mem w s (auxiliary j t)).det
+      · change aeval x' (pderiv (e (some j)) (rename e Φ)) = -c * (Matrix.of fun s t => augmentedIdentity w s (auxiliary j t)).det
         rw [hPderivEval, det_replace_column_eq_coord]
         simp only [w]
         field_simp
-      · change aeval x' (-pderiv (e none) (rename e Φ)) = -c * (Matrix.of fun s t => eventual_base_mem w s (.inl t)).det
+      · change aeval x' (-pderiv (e none) (rename e Φ)) = -c * (Matrix.of fun s t => augmentedIdentity w s (.inl t)).det
         rw [map_neg, hPderivEval, det_identity_columns_eq_one, ← hc, mul_one]
     have hCardLe : Fintype.card (Fin n ⊕ Unit) + Fintype.card (Fin n ⊕ Unit) + (N - 1) ≤ 3 * g := by simp; omega
     have hf : ∀ k, (f k).IsHomogeneous (N - 1) ∧ Bounded2 (3 * g) (f k) := by
@@ -300,7 +300,7 @@ theorem homogeneous_bound_of_elimination : HomogeneousBoundOfElimination := by
     have hRat := hRatCase (3 * g) (N - 1) (Fin n ⊕ Unit) (Fin n ⊕ Unit) f hCardLe hf hnz F x'
     rw [hfP, logHeight_smul_eq_logHeight _ (neg_ne_zero.2 hx0)] at hRat
     have hComp := logHeight_comp_le φ fun I : {I : Fin n → Fin n ⊕ Unit // β ∘ I = β ∘ .inl} =>
-      (Matrix.of fun s t => eventual_base_mem w s (I.1 t)).det
+      (Matrix.of fun s t => augmentedIdentity w s (I.1 t)).det
     have hBlockLe : ∀ b, HeightFunctions.blockLogHeight β x' b ≤ logHeight x' := fun b => logHeight_comp_le Subtype.val x'
     have hSumInl : ∑ s : Fin n, HeightFunctions.blockLogHeight β x' (β (.inl s)) ≤ n * logHeight x' :=
       calc _ ≤ ∑ _s : Fin n, logHeight x' := Finset.sum_le_sum fun s _ => hBlockLe _

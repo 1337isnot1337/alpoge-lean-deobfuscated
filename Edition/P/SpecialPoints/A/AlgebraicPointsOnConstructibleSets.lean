@@ -47,7 +47,7 @@ theorem polynomial_fiber_bounds : nonconstantRatioHasCurve := fun σ _ R S P Q _
   have : Countable AlgNumbers := ((Algebraic.countable ℚ ℂ).mono fun _ => mem_algebraicClosure_iff.1 : (AlgNumbers : Set ℂ).Countable)
   have d : ∀ (T : MvPolynomial σ ℂ) y, DifferentiableAt ℂ (eval · T) y := fun T y =>
     (AnalyticOnNhd.eval_mvPolynomial T y trivial).differentiableAt
-  refine (left_independent_input_proof (B := {b | S b ∧ eval b Q ≠ 0}) (g := fun b => eval b P / eval b Q) (τ := combinedVector) (matrixCentralizer AlgNumbers) fun b m => ?_).mono
+  refine (countable_image_of_locally_const_on_fibers (B := {b | S b ∧ eval b Q ≠ 0}) (g := fun b => eval b P / eval b Q) (τ := combinedVector) (matrixCentralizer AlgNumbers) fun b m => ?_).mono
     (by rintro z ⟨b, u, v, e⟩; exact ⟨b, ⟨u, v⟩, (eq_div_of_mul_eq v e).symm⟩)
   obtain ⟨s, I, bs⟩ := Place2.exists_transcendence_basis b
   obtain ⟨f, hfSpec, H⟩ := A.filteredWindow s σ b I bs

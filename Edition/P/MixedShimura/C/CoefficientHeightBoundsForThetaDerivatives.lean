@@ -70,7 +70,7 @@ theorem exists_bounded_coefficient_matrix (h4 : 4 ∣ M) (h : 0 < M) : ∃ n : �
         rw [map_pow, hζ, ex_pow, map_one]; exact (congrArg ex (by push_cast; field_simp)).trans (ex_intCast 1)), map_one]),
       one_pow, pow_zero]
   rw [hE]
-  choose q cartanForm_map_one complement_mul_add using fun a b => weightLevelSet h4 h hτ (hCardEq7 a + hCardEq7 b + hCardEq7 c₀)
+  choose q cartanForm_map_one complement_mul_add using fun a b => weightLevelSet h4 h hτ (liftToIntegerVector a + liftToIntegerVector b + liftToIntegerVector c₀)
   choose n p H using fun a b => theta_addition_formula h4 h a b (q a b) c₀ (complement_mul_add a b)
   replace H := fun a b t => (Finset.sum_congr rfl fun _ _ => mul_right_comm _ _ _).trans
     (H a b τ hτ t z (thetaAtIndex M τ c₁ t) (thetaAtIndex M τ c₁ z))
@@ -80,7 +80,7 @@ theorem exists_bounded_coefficient_matrix (h4 : 4 ∣ M) (h : 0 < M) : ∃ n : �
         have := cartanForm_map_one a c₀
         simp only [map_mul, map_inv₀, map_sum, map_pow, hu, hx, hζ, H, sub_self, levelTheta_zero_eq_nullValue, valueRatio]
         field_simp⟩
-  obtain ⟨n', p', D⟩ := theta_addition_formula2 (.trans ⟨2, rfl⟩ h4) h (a := hCardEq7 c₁) (b := hCardEq7 c₁) (c := hCardEq7 c₁) (d := -hCardEq7 c₁) (s := hCardEq7 c₁)
+  obtain ⟨n', p', D⟩ := theta_addition_formula2 (.trans ⟨2, rfl⟩ h4) h (a := liftToIntegerVector c₁) (b := liftToIntegerVector c₁) (c := liftToIntegerVector c₁) (d := -liftToIntegerVector c₁) (s := liftToIntegerVector c₁)
     (add_neg_cancel_right _ _)
   replace D := D τ hτ z z z (-z) (-z) (by ring)
   simp only [levelTheta_neg, add_neg_cancel, neg_zero, levelTheta_zero_eq_nullValue, ← neg_add, neg_neg] at D

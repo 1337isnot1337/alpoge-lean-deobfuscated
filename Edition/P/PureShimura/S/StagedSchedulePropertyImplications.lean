@@ -23,12 +23,12 @@ def ZilberPinkHolds2 : Prop := ∃ c : ℕ, ∀ D ι X t M, firstCoordsSubmodule
   SizeAtMost2 D t M B ((X + M + w + 2) ^ c) fun y => z y ≠ 0 → HasBoundedRepresentative ((X + M + w + B + 2) ^ c : ℕ) (z y)
 def ExistsSubvarietyCover : Prop := ForAllPeriodSetups t₀ n fun s D t M => ∀ P, SizeAtMost2 D t M (s 2) (s 0) P → ∃ S, HolomorphicGrowth D M (s 0) S ∧ ∀ y ∈ S, D.sd y = 0 ∧ P y
 def ExistsUniformWeight : Prop := ForAllPeriodSetups t₀ n fun s D _ M => ∃ w, w₀ ∣ w ∧ w ≤ s 1 ∧ ∀ r (z : Vec2 D.n ℝ → Fin r → ℂ), IntegralBasisChange D M w z → CoordinateRankEmbedding D M w z (s 1)
-def ExistsBoundedBasisChange : Prop := ForAllPeriodSetups t₀ n fun s D t M => ∀ w P, w₀ ∣ w → w ≤ s 1 → (∀ y ∈ D.X, ∃ f, D.hFLe3 M w f ∧ f y ≠ 0) →
+def ExistsBoundedBasisChange : Prop := ForAllPeriodSetups t₀ n fun s D t M => ∀ w P, w₀ ∣ w → w ≤ s 1 → (∀ y ∈ D.X, ∃ f, D.IsAutomorphicForm M w f ∧ f y ≠ 0) →
   SizeAtMost2 D t M (s 5) (s 1) P → ∃ (r : ℕ) (u : Vec2 D.n ℝ → Fin r → ℂ) (S : _), IntegralBasisChange D M w u ∧ HolomorphicGrowth D M (s 3) S ∧
     ∀ y ∈ S, P y ∧ HasBoundedRepresentative (s 6) (u y)
 def ExistsBoundedProductRelation : Prop := ForAllPeriodSetups t₀ n fun s D t M => ∀ (k k' m m' : ℕ) (a : Vec2 D.n ℝ → Fin m → ℂ) (b : Vec2 D.n ℝ → Fin m' → ℂ) M' Δ, 0 < k →
-  w₀ ∣ k' → k + k' + m + m' ≤ s 0 → (∀ i, D.hFLe3 M k (a · i)) → CoordinateRankEmbedding D M' k' b Δ → M' ∣ M →
-  (∀ f, D.hFLe3 M (k * k') f → Int D.X Set.univ k' f a) → SizeAtMost2 D t M (s 5) (s 1) (fun y => HasBoundedRepresentative (s 6) (a y) ∧ HasBoundedRepresentative (s 6) (b y)) →
+  w₀ ∣ k' → k + k' + m + m' ≤ s 0 → (∀ i, D.IsAutomorphicForm M k (a · i)) → CoordinateRankEmbedding D M' k' b Δ → M' ∣ M →
+  (∀ f, D.IsAutomorphicForm M (k * k') f → Int D.X Set.univ k' f a) → SizeAtMost2 D t M (s 5) (s 1) (fun y => HasBoundedRepresentative (s 6) (a y) ∧ HasBoundedRepresentative (s 6) (b y)) →
     ∃ d ρ : ℂ, d ≠ 0 ∧ IsBoundedAlgebraic (s 7) d ∧ ExplicitAbc D.X (s 7) d k' k (fun y => ρ • a y) b
 def BalancedWordHypothesis : Prop := ForAllPeriodSetups t₀ n fun s D t M => ∀ w r (z : Vec2 D.n ℝ → Fin r → ℂ), w₀ ∣ w → CoordinateRankEmbedding D M w z (s 0) →
   SizeAtMost2 D t M (s 5) (s 1) (fun y => HasBoundedRepresentative (s 6) (z y)) → ∃ β lam, logBalancedWordCount D M w z β lam (s 3) (s 7)
@@ -84,7 +84,7 @@ theorem mask_assignment_of_selection (monoElt : ModelChartReductionBridge) (zp :
   obtain ⟨x, e⟩ := b.2.2 f f1
   exact f2 ((e y (h1.1 m)).trans (by rw [o, dotProduct_zero]))
 theorem exists_nonvanishing_section2 {D : Datum2} {r M M' w Δ : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} (e : CoordinateRankEmbedding D M' w z Δ) (d : M' ∣ M) (k : ℕ) :
-    ∀ y ∈ D.X, ∃ f, D.hFLe3 M (k * w) f ∧ f y ≠ 0 := fun _ m => (Function.ne_iff.1 (coordinateRankEmbedding_ne_zero e m)).elim fun i n =>
+    ∀ y ∈ D.X, ∃ f, D.IsAutomorphicForm M (k * w) f ∧ f y ≠ 0 := fun _ m => (Function.ne_iff.1 (coordinateRankEmbedding_ne_zero e m)).elim fun i n =>
   ⟨_, homogeneous_pow3 (homogeneous_of_dvd_level (e.coordForm i) d) k, pow_ne_zero k n⟩
 theorem productRelation_of_hypotheses (monoElt : ModelChartReductionBridge) (h : uniformDimensionWitnessBound) (zp : ZilberPinkHolds2 t₀ n w₀) (em : ExistsUniformWeight t₀ n w₀) (jacobianDiscrProduct : ExistsBoundedBasisChange t₀ n w₀) : ExistsBoundedProductRelation t₀ n w₀ := by
   obtain ⟨c, h⟩ := h n

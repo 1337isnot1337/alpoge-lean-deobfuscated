@@ -42,7 +42,7 @@ theorem slot_degree_le_ack_four2 (k x : ℕ) : GrowthBounds.slotDegree k x ≤ a
     omega
 theorem slot_degree_le_A_one {k b : ℕ} (h : k ≤ b) : GrowthBounds.slotDegree k b ≤ A 1 b :=
   (slot_degree_le_ack_four2 _ _).trans ((ack_mono_right 4 (show _ ≤ ack 2 b by rw [ack_two]; omega)).trans (ack_ack_lt_ack_max_add_two 4 2 _).le)
-theorem discriminant_estimates_le_bound {S φ T H D l a s m c b Z G E : ℝ} (g : S ≤ a * φ + (a * s + m) * D) (q : φ ≤ T / Z + D * (G * (l + D)))
+theorem le_add_mul_of_linear_chain {S φ T H D l a s m c b Z G E : ℝ} (g : S ≤ a * φ + (a * s + m) * D) (q : φ ≤ T / Z + D * (G * (l + D)))
     (t : T ≤ H + c * (b * (H + D))) (n1 : a * (1 + c * b) ≤ Z) (neg_one_zpow_mul_self3 : 1 + a * G + a * s + m ≤ E) (hZPos6 : 0 < Z) (a0 : 0 ≤ a) (H0 : 0 ≤ H)
     (D1 : 1 ≤ D) (relativeMass : 0 ≤ l) (s0 : 0 ≤ a * s + m) : S ≤ H + E * D * (l + D) := by
   have h1 : a * (T / Z) ≤ H + D := by
@@ -102,7 +102,7 @@ theorem hGlb : DiscLiftingFromInputs := by
   rw [Finset.card_univ, nsmul_eq_mul] at hy
   have n1 : a * (1 + Fintype.card ν * A 1 R) ≤ A 2 R := (mul_one_add_mul_le_A_one (by omega) (by omega)).trans_eq (A_succ 1 R).symm
   have neg_one_zpow_mul_self3 : 1 + a * GrowthBounds.slotDegree 20 (A 2 R) + a * s + m ≤ A 4 R := (one_add_sum_le_A_one (by omega) hAckCompare (by omega) (by omega)).trans_eq (A_succ 3 R).symm
-  refine discriminant_estimates_le_bound (a := a) (s := s) (m := m) (c := Fintype.card ν) (b := A 1 R) (by simpa using g) q ?_ (by exact_mod_cast n1)
+  refine le_add_mul_of_linear_chain (a := a) (s := s) (m := m) (c := Fintype.card ν) (b := A 1 R) (by simpa using g) q ?_ (by exact_mod_cast n1)
     (by exact_mod_cast neg_one_zpow_mul_self3) (Nat.cast_pos.2 (by omega)) a.cast_nonneg (Finset.sum_nonneg fun c _ => by
       rw [Height.logHeight₁_eq_logHeight]; exact Height.logHeight_nonneg _) (Nat.one_le_cast.2 Module.finrank_pos)
     (div_nonneg (Real.log_nonneg (by exact_mod_cast Int.one_le_abs (NumberField.discr_ne_zero k))) (Nat.cast_nonneg _)) (by positivity)

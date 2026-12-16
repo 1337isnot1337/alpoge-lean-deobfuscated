@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.ThetaEval
 open PureShimura2 PureShimura2.Datum2 MvPolynomial Filter Topology
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Closure3 (natSmulCancels)
 open HasLocalProductExpansion (AutomorphyHypothesis LaurentPoly)
 
@@ -37,7 +37,7 @@ def weightedSimplex : Prop := ∀ i φ, φ ∈ D.polynomialGrowthFunctions → A
   Q.IsHomogeneous e ∧ eval (Z x) Q ≠ 0 ∧ ∀ y ∈ D.X, φ y * eval (Z y) Q = eval (Z y) P
 structure BoundedSeparatingProjectiveForms (b : ℕ) : Prop where
   coordForm : ∀ i, D.IsHolomorphicAtIdentity (Z · i) ∧ AutomorphyHypothesis D Γ w (Z · i) ∧ EntrywiseAnalyticAt.Control D w (Z · i)
-  sep : ∀ x ∈ D.X, ∀ y ∈ D.X, Orthogonal2 (Z x) (Z y) → ∃ γ ∈ Γ, y = act2 γ x
+  sep : ∀ x ∈ D.X, ∀ y ∈ D.X, NonzeroScalarProportional (Z x) (Z y) → ∃ γ ∈ Γ, y = act2 γ x
   commutant_bound_of_pow_sub : ∃ S : Set ι, (∀ y ∈ D.X, ∃ p ∈ S, Z y p ≠ 0) ∧ ∀ z : ι → ℂ, (∃ p ∈ S, z p ≠ 0) →
     (∀ i (P : MvPolynomial ι ℂ), P.IsHomogeneous i → (∀ y ∈ D.X, eval (Z y) P = 0) → eval z P = 0) → z ∈ natSmulCancels D.X Z
   complex_invariant_of_bounded_image : coeffBound2 b (· ∈ natSmulCancels D.X Z)
@@ -69,7 +69,7 @@ def CanonicalHeightBoundForInducedHom : Prop := ∀ e (σ I : Type) [Fintype σ]
   Convex ℝ Ω → (∀ w ∈ Ω, ∃ g : I → (Fin e → ℂ) → σ → ℂ, (∀ i, AnalyticAt ℂ (g i) w) ∧ (Function.Injective fun i => g i w) ∧
     ∀ᶠ v in 𝓝 w, S v = Set.range (g · v)) → ∃ g, AnalyticOnNhd ℂ g Ω ∧ ∀ v ∈ Ω, g v ∈ S v
 def EquivariantFiberLiftExists : Prop := ∀ (D : Datum2) M k (κ μ : Type) [Fintype κ] [Fintype μ] (θ : _ → κ → ℂ) j N (Φ : MvPolynomial (κ ⊕ Option μ) ℂ),
-  (∀ i, D.hFLe3 M k (θ · i)) → (∀ y ∈ D.X, θ y ≠ 0 ∧ ∃ u : Fin N → μ → ℂ, u.Injective ∧ HasWeightedFiberFactorization Φ j (θ y) u) →
+  (∀ i, D.IsAutomorphicForm M k (θ · i)) → (∀ y ∈ D.X, θ y ≠ 0 ∧ ∃ u : Fin N → μ → ℂ, u.Injective ∧ HasWeightedFiberFactorization Φ j (θ y) u) →
     ∃ u : _ → Fin N → μ → ℂ, TaggedSlotIndex D M (k * j) u ∧ (∀ y ∈ D.X, Function.Injective (u y)) ∧ Corresponds Φ D u θ j
 def BoundedRelatedRepresentativeProperty : Prop := ∀ (σ : Type) [Fintype σ] R t (S : (σ → ℂ) → Prop) (E : (σ → ℂ) × (σ → ℂ) → Prop), ContainsSpecialLinear2 R → Fintype.card σ ≤ R → t ≤ R →
   coeffBound2 R S → coeffBound2 R E → (∀ a : Fin (t + 1) → σ → ℂ, (∀ i, S (a i)) → ∃ i l, i ≠ l ∧ E (a i, a l)) →

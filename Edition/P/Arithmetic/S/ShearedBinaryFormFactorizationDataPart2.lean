@@ -12,7 +12,7 @@ namespace ArithmeticCore.Gadget
 open MvPolynomial NumberField ArithmeticCore.HeightElimination ArithmeticCore.F
 open AuxiliaryTheory.CoordinateModels.PrimeFactorGroups (ex)
 
-def shearMatrix {R : Type} [CommRing R] (j : R) (G : MvPolynomial (Fin 2) R) : MvPolynomial (Fin 2) R :=
+def shearPoly {R : Type} [CommRing R] (j : R) (G : MvPolynomial (Fin 2) R) : MvPolynomial (Fin 2) R :=
   aeval ![X 0 - C j * X 1, X 1] G
 
 def factorizationConstant (d q r : ℕ) : ℕ := 100 * (q + 1) ^ 3 * (d + q + 2) ^ 2 + 100 * d * (r + 1) ^ 4 + cubicDegreeBound2 d
@@ -37,7 +37,7 @@ structure ShearedFormData (F : Type) [Field F] [NumberField F] (r : ℕ) where
 namespace ShearedFormData
 variable {F : Type} [Field F] [NumberField F] {r : ℕ}
 
-def tripleForm (R : ShearedFormData F r) (G : MvPolynomial (Fin 2) (𝓞 F)) : MvPolynomial (Fin 2) (𝓞 F) := shearMatrix (R.shift : 𝓞 F) G
+def tripleForm (R : ShearedFormData F r) (G : MvPolynomial (Fin 2) (𝓞 F)) : MvPolynomial (Fin 2) (𝓞 F) := shearPoly (R.shift : 𝓞 F) G
 
 def value2 (R : ShearedFormData F r) (G : MvPolynomial (Fin 2) (𝓞 F)) : 𝓞 F := evalBinaryForm (R.tripleForm G) R.num R.den
 

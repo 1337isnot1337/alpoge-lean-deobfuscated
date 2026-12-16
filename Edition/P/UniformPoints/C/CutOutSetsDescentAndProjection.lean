@@ -91,7 +91,7 @@ theorem exists_vanishing_polynomial2 {P : Set (Fin N → k)} (h : ApproximableFa
 theorem count2 {P : Set (Fin N → k)} (h : ApproximableFamily c d P X) (hg : ∀ (L : Type) [Field L] [Algebra k L] (ξ : Fin N → L), (∀ P, (∀ x ∈ X, eval x P = 0) → aeval ξ P = 0) →
     GeneralType2 k (adjoin k (range ξ))) : P.encard ≤ c := by
   obtain ⟨𝒵, hc, hu, hz⟩ := h
-  refine (UniformBounds2.genericPoint4.left_independent_input_proof 𝒵 _ hu fun Z hZMem => ?_).trans hc
+  refine (UniformBounds2.genericPoint4.encard_le_encard_of_subset_sUnion_subsingleton 𝒵 _ hu fun Z hZMem => ?_).trans hc
   obtain ⟨⟨⟨T, hT⟩, hTSpec, hp⟩, -, hd⟩ := hz Z hZMem
   replace hd := hd N
   have hZSubX : Z ⊆ X := fun x hx => (hT ▸ hx : x ∈ {x ∈ X | ∀ A ∈ T, eval x A = 0}).1

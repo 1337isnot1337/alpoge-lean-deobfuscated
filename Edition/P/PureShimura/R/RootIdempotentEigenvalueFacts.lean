@@ -15,7 +15,7 @@ open L (harm ad_mul_vec_antisymm ad_smul)
 open E (ComplexSubfield)
 open hPowDiv2 (hMem8)
 
-theorem left_independent_input_proof {ι P V M : Type} [Fintype ι] [Fintype P] [SMul ℂ V] {S : Set M} {X : Set ℂ} {B : ℕ} (exists_root_vector_image_eq_smul : M → P → Prop) (f : M → ι → V)
+theorem encard_le_card_mul_pow_of_smul_rel {ι P V M : Type} [Fintype ι] [Fintype P] [SMul ℂ V] {S : Set M} {X : Set ℂ} {B : ℕ} (exists_root_vector_image_eq_smul : M → P → Prop) (f : M → ι → V)
     (hX : X.encard ≤ B) (a : ∀ A ∈ S, ∃ p, exists_root_vector_image_eq_smul A p) (b : ∀ A ∈ S, ∀ A' ∈ S, ∀ p, exists_root_vector_image_eq_smul A p → exists_root_vector_image_eq_smul A' p → ∀ i, ∃ χ ∈ X, f A i = χ • f A' i)
     (c : ∀ A ∈ S, ∀ A' ∈ S, f A = f A' → A = A') : S.encard ≤ (Fintype.card P * B ^ Fintype.card ι : ℕ) := by
   obtain rfl | ⟨A₀, h₀⟩ := S.eq_empty_or_nonempty
@@ -35,7 +35,7 @@ theorem left_independent_input_proof {ι P V M : Type} [Fintype ι] [Fintype P] 
   refine (Nat.card_le_card_of_injective _ j).trans ?_
   rw [Nat.card_prod, Nat.card_fun, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card (α := ι)]
   gcongr
-theorem discriminant_estimates_le_bound {m c K N : ℕ} (h : m ≤ c) (p : 0 < N) :
+theorem pow_mul_divisors_card_pow_le {m c K N : ℕ} (h : m ≤ c) (p : 0 < N) :
     m ^ m * (K * (N * N).divisors.card ^ K) ^ m ≤ (2 * N.divisors.card) ^ ((c + 3 * K) * c) := by
   have t : 1 ≤ N.divisors.card := Finset.card_pos.2 ⟨1, Nat.one_mem_divisors.2 p.ne'⟩
   have u : (N * N).divisors.card ≤ (2 * N.divisors.card) ^ 2 := by

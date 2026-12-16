@@ -15,7 +15,7 @@ open DerivationHeights.ModPReduction (boundedStrip ValuationFamily IntegralChang
 open Coordinates4 (Qbar)
 
 theorem jacobian_mul_mem_of_growthFunction {W : ValuationFamily Qbar} (red : IntegralChangeOfBasis W) {S σ : Type} [Field S] [Algebra Qbar S] [boundedStrip Qbar S] [Fintype σ] [DecidableEq σ] {w h : σ → S} {Δ : σ → Derivation Qbar S S}
-    (f : hFLe3 w Δ) {A : S} {n r : ℕ} {G H N : Submodule Qbar S} {U : Set S} (fN : N.FG) (u : U ⊆ N) (hGrowth46 : DerivationHeights.ModPReduction.Good W w n G {r} (fun _ => H) U)
+    (f : TranscendenceBasisWithDualDerivations w Δ) {A : S} {n r : ℕ} {G H N : Submodule Qbar S} {U : Set S} (fN : N.FG) (u : U ⊆ N) (hGrowth46 : DerivationHeights.ModPReduction.Good W w n G {r} (fun _ => H) U)
     (z : map_log_jacobian_det Δ h ≠ 0) (n0 : 0 < n) (hRMod : r % n = 1 % n) {P : MvPolynomial σ Qbar} {γ : σ →₀ ℕ} (hγ : γ ∈ P.support) (a : (A * ∏ j, h j) ^ n ∈ G)
     (b : (A * ∏ j, h j) ^ r * MvPolynomial.aeval h P / (∏ i, h i ^ (γ i + 1)) * map_log_jacobian_det Δ h ∈ H) : A * map_log_jacobian_det Δ h ∈ N := by
   have h0 : ∀ i, h i ≠ 0 := fun i e => z (Matrix.det_eq_zero_of_column_eq_zero i fun a => (congrArg (Δ a) e).trans (map_zero _))

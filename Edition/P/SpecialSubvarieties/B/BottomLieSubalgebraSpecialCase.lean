@@ -31,7 +31,7 @@ variable {κ : Type} [Fintype κ] {θ : Vec2 B.D.n ℝ → κ → ℂ}
 theorem sound (a : OptimalSubvarietyInputs) (t : frameTransportUnderBasisChange) (l1 : SpecialSubvarietyAxioms) (lm : RationalPeriodMap B r M θ) : Siegel2.F.hasSpecialClosure (B.X r) (coordForm (stateAt (MixedShimura2.co M) θ)) (SpecialSet2 M ⊥) := by
   obtain ⟨𝒯, hFinMod⟩ := lm.mod
   obtain ⟨L1, L2⟩ := l1 g r B
-  have := @MixedShimura3.HasLocalProductExpansion.left_independent_input_proof
+  have := @MixedShimura3.HasLocalProductExpansion.countable_rat_submodule
   have : Countable (Siegel2.MatrixFamily (g + r) ℚ) := inferInstanceAs (Countable (_ → _ → ℚ))
   have : Countable (Siegel2.Lie (g + r)) := (Function.Surjective.countable (f := fun s : Finset (Siegel2.MatrixFamily (g + r) ℚ) =>
     LieSubalgebra.lieSpan ℚ _ (Submodule.span ℚ (s : Set (Siegel2.MatrixFamily (g + r) ℚ)))) fun U => (IsNoetherian.noetherian U.toSubmodule).imp
@@ -52,7 +52,7 @@ theorem closedness_statement (a : OptimalSubvarietyInputs) (t : frameTransportUn
   generalize stateAt (MixedShimura2.co M) θ = Θ at s0 hFinMod sep ⊢
   obtain ⟨-, -, d3, hBottomCase⟩ := domainCorr2 n D.trivialValue2 μ₀ p g r B ⊥ (toBot e)
   have m : ∀ μ ∈ MixedShimura3.hermitianDomain2 D μ₀, e.σ μ ∈ B.X r := fun μ u => ((e.pt μ _).1 ⟨u, rfl⟩).1
-  have hThetaEqvIff : ∀ μ ∈ MixedShimura3.hermitianDomain2 D μ₀, ∀ μ' ∈ MixedShimura3.hermitianDomain2 D μ₀, Siegel2.Orthogonal2 (Θ (e.σ μ)) (Θ (e.σ μ')) ↔ Eqv D.trivialValue2 Γ μ μ' := fun μ u μ' v =>
+  have hThetaEqvIff : ∀ μ ∈ MixedShimura3.hermitianDomain2 D μ₀, ∀ μ' ∈ MixedShimura3.hermitianDomain2 D μ₀, Siegel2.NonzeroScalarProportional (Θ (e.σ μ)) (Θ (e.σ μ')) ↔ Eqv D.trivialValue2 Γ μ μ' := fun μ u μ' v =>
     (sep _ (m μ u) _ (m μ' v)).trans (gp.2.2 μ u μ' v).1
   have hImageEq : ∀ W ⊆ MixedShimura3.hermitianDomain2 D μ₀, hom_isSaturated (B.X r) Θ e.σ W = MixedDatum.relfinrank_bounds_of_orbit_card M (e.σ '' W) := fun W s => Subset.antisymm
     (fun z ⟨u, x, v, q⟩ => MixedShimura3.orbit_hull_mono (singleton_subset_iff.2 (mem_image_of_mem _ v)) ((sep _ (m x (s v)) _ u).1 q)) (by
@@ -76,7 +76,7 @@ theorem closedness_statement (a : OptimalSubvarietyInputs) (t : frameTransportUn
   · rintro _ ⟨U, u, u', v, rfl⟩
     rw [(sU U ⟨u, u'⟩ v).2]
     exact (sU U ⟨u, u'⟩ v).1
-  · have := @MixedShimura3.HasLocalProductExpansion.left_independent_input_proof
+  · have := @MixedShimura3.HasLocalProductExpansion.countable_rat_submodule
     have c := s0.1 Z s
     obtain ⟨_, ⟨U, ⟨u, v, l⟩, rfl⟩, q⟩ := PureShimura2.PrimeFiltrationFamily.subset_member_of_countable_cover a.G.f.binaryTag hFinMod (𝒞 := (fun U => hom_isSaturated (B.X r) Θ e.σ (MixedShimura3.domain2 D.trivialValue2 μ₀ U)) ''
       {U | MixedShimura3.HasLocalProductExpansion.IsLieStableSubspace D.trivialValue2 U ∧ (MixedShimura3.domain2 D.trivialValue2 μ₀ U).Nonempty ∧ ∀ x ∈ MixedShimura3.domain2 D.trivialValue2 μ₀ U, e.σ x ∈ Z}) c ((to_countable _).image _)

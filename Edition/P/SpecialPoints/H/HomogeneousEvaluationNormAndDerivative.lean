@@ -11,7 +11,7 @@ noncomputable section
 namespace PureShimuraBounds2.hBetaLe5.PolynomialChartFunctions
 open PureShimura2 PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2 Matrix Complex Filter Topology Metric
 open MvPolynomial (eval)
-open Siegel2 (Orthogonal2 ex)
+open Siegel2 (NonzeroScalarProportional ex)
 
 theorem hBounded3 {κ : Type} [Fintype κ] {P : MvPolynomial κ ℂ} {j : ℕ} (h : P.IsHomogeneous j) (x : κ → ℂ) :
     ‖eval x P‖ ≤ (∑ m ∈ P.support, ‖P.coeff m‖) * ‖x‖ ^ j := by
@@ -34,7 +34,7 @@ theorem singleton_base_criterion (ch : PureShimura2.N.BoundedFrobeniusPrime) (he
     (pr : hPowDiv2.QuotientGrowthBound) (controlledTensor : CompactProjectiveRealization) : SingletonBaseCriterion := fun D M w r η T₀ M0 hNilpotent ⟨_, hChartsCover, hCoordTransforms⟩ hb hc => by
   obtain ⟨c, -⟩ := height_bound_of_offdiag D
   obtain ⟨u, rfl⟩ : ∃ u : Fin r → Vec2 D.n ℝ → ℂ, η = fun y i => u i y := ⟨fun i y => η y i, rfl⟩
-  have u1 : ∀ i, D.hFLe3 M w (u i) := fun i => (congrArg (D.hFLe3 M · (u i)) (mul_one w)).mp ((hCoordTransforms 1 _).2
+  have u1 : ∀ i, D.IsAutomorphicForm M w (u i) := fun i => (congrArg (D.IsAutomorphicForm M · (u i)) (mul_one w)).mp ((hCoordTransforms 1 _).2
     ⟨_, MvPolynomial.isHomogeneous_X ℂ i, fun y _ => (MvPolynomial.eval_X (f := fun i => u i y) i).symm⟩)
   have ne : ∀ y ∈ D.X, (fun i => u i y) ≠ 0 := fun y m z => (hc y m).elim fun i a => a.2 (congrFun z i)
   beta_reduce at hCoordTransforms
@@ -63,7 +63,7 @@ theorem singleton_base_criterion (ch : PureShimura2.N.BoundedFrobeniusPrime) (he
   · obtain ⟨i, hiMem, rfl⟩ := Finset.mem_image.1 a
     rw [Finset.prod_singleton, ← norm_pos_iff] at b
     obtain ⟨C, hC⟩ := hb i hiMem
-    have dl : ∀ k f, D.hFLe3 M (w * k) f → ∃ C' : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C' * ‖fun i => u i y‖ ^ k := fun k f a =>
+    have dl : ∀ k f, D.IsAutomorphicForm M (w * k) f → ∃ C' : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C' * ‖fun i => u i y‖ ^ k := fun k f a =>
       let ⟨_, p, q⟩ := (hCoordTransforms k f).1 a; ⟨_, fun y m => q y m ▸ hBounded3 p _⟩
     have z0 := b.trans_le (norm_le_pi_norm z i)
     have ε0 : 0 < ‖z i‖ / 2 / ‖z‖ := by positivity
@@ -78,7 +78,7 @@ theorem singleton_base_criterion (ch : PureShimura2.N.BoundedFrobeniusPrime) (he
     exact (lt_of_mul_lt_mul_right ((l'.trans_lt (lt_add_one _)).trans_le (l.trans_eq (mul_assoc _ _ _).symm)) (Real.sqrt_nonneg _)).le
   · obtain ⟨𝓜, o⟩ := (s D).1
     have key : ∀ y ∈ D.X, ∀ y' ∈ D.X, (∀ γ ∈ D.level2 M, act2 γ y' ≠ y) → ∃ E : ℕ → Vec2 D.n ℝ → ℂ,
-        (∀ᶠ k in atTop, D.hFLe3 M k (E k)) ∧ Tendsto (fun k => ‖E k y‖ * blockMinGram D y ^ k) atTop (𝓝 1) ∧
+        (∀ᶠ k in atTop, D.IsAutomorphicForm M k (E k)) ∧ Tendsto (fun k => ‖E k y‖ * blockMinGram D y ^ k) atTop (𝓝 1) ∧
           Tendsto (fun k => ‖E k y'‖ ^ 2 * (blockMinGram D y' * blockMinGram D y) ^ k) atTop (𝓝 0) := fun y m y' m' n => by
       obtain ⟨g, O, a, b, T⟩ := hOrderAux D M M0 hNilpotent y m
       obtain ⟨E, e1, e2, e3⟩ := T 1 ((o 1).1 (one_mem _))

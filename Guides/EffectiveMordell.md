@@ -242,7 +242,7 @@ The output [`SmoothCurveOfIntegralClosureModel`](../Edition/P/Curves/I/IntegralC
 requires a perfect base $F$, `IsFunctionField2 F K`, a transcendental $\varphi$ and a
 glued model over $F$. It produces a smooth proper geometrically
 integral $C$ with $C.X \cong G.X$ over the base, $C.{\rm field}\simeq K$, and an affine pair cover.
-[`ReductionOfHeightAndModelInputs`](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L81-L86)
+[`CurveFromFunctionFieldStep`](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L81-L86)
 chains `ExistsPresentation → SmoothCurveOfIntegralClosureModel → CurveFromFunctionField`, and the
 bundled fields [`ExplicitBoundsAndTwoVarietyInputs`](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L177-L194)
 export what is used later: `curveFieldComparison` (function field, regular differentials =

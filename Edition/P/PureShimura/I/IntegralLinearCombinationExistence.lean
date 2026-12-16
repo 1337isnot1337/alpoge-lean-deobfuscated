@@ -28,10 +28,10 @@ theorem depth4.linearForm12 (S : depth4 M w z wt u ι) (a : Fin r → ℂ) : IsW
   exact IsWeightedHomogeneous.sum _ _ _ fun i _ => (S.x i).C_mul _
 theorem basis_self_weighted_system (E : CoordinateRankEmbedding D M w z Δ) : depth4 M w z 1 z id := by
   exact ⟨fun i => (mul_one w).symm ▸ E.coordForm i, fun _ => rfl, fun _ _ => rfl⟩
-theorem combination_homogeneous (E : CoordinateRankEmbedding D M w z Δ) (A : Fin (expTwoPiIDeriv D + 1) → Fin r → ℂ) (j : Fin (expTwoPiIDeriv D + 1)) : D.hFLe3 M w (linearCoordinates z A · j) := by
+theorem combination_homogeneous (E : CoordinateRankEmbedding D M w z Δ) (A : Fin (expTwoPiIDeriv D + 1) → Fin r → ℂ) (j : Fin (expTwoPiIDeriv D + 1)) : D.IsAutomorphicForm M w (linearCoordinates z A · j) := by
   exact homogeneous_sum2 _ fun i _ => homogeneous_const_mul _ (E.coordForm i)
 theorem wronskian_combination_homogeneous (pr : hPowDiv2.QuotientGrowthBound) (E : CoordinateRankEmbedding D M w z Δ) (hβ : ExpansionTermIndex D β) (A : Fin (expTwoPiIDeriv D + 1) → Fin r → ℂ) :
-    D.hFLe3 M (w * (expTwoPiIDeriv D + 1) + 1) (local_constancy_of_analytic_ring D β (linearCoordinates z A)) := by
+    D.IsAutomorphicForm M (w * (expTwoPiIDeriv D + 1) + 1) (local_constancy_of_analytic_ring D β (linearCoordinates z A)) := by
   exact (pr D M w _ (linearCoordinates z A) β id E.pos.2.1 E.pos.2.2.1 (combination_homogeneous E A) hβ).1
 theorem subalgebra_eq_top_of_generators2 {M' : ℕ} (E : CoordinateRankEmbedding D M w z Δ) (M0 : 0 < M') (S : depth4 M' w z wt u ι) (h : IntegralOverCoordinates z A) (T : Subalgebra ℂ (CoordinateRing5 D.X wt u))
     (hT : approxClosure T) (hs : ∀ j, toCoordinateRing4 D.X wt u (linearForm12 ι (A j)) ∈ T) : ∀ x, x ∈ T := by

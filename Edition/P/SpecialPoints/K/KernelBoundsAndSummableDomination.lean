@@ -95,7 +95,7 @@ lemma local_rules (pow : powerSumNonvanishing) {Γ : Type} [Group Γ] {a : Γ �
   obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hjMem.ne'
   exact ⟨δ, j, hjNorm, hjSpec⟩
 variable {C : D.ThetaFamilyData}
-lemma exists_summable_growth_majorant (cn : ProjectiveThetaImageInvariance) (hTheta25 : ThetaDecayBeatsPolynomial) (coordForm : ∀ i, D.hFLe3 3 k fun y => C.θ 3 y i) {e : ℕ} {u : D.level2 3 → ℝ} (hSummable13 : Summable u)
+lemma exists_summable_growth_majorant (cn : ProjectiveThetaImageInvariance) (hTheta25 : ThetaDecayBeatsPolynomial) (coordForm : ∀ i, D.IsAutomorphicForm 3 k fun y => C.θ 3 y i) {e : ℕ} {u : D.level2 3 → ℝ} (hSummable13 : Summable u)
     (hu : ∀ y ∈ D.X, ∀ γ : D.level2 3, blockMinGram D (act2 γ.1 y) ^ e ≤ (1 + ‖y‖) ^ e * u γ) (n : ℕ) (C₀ : ℝ) (C0 : 0 ≤ C₀) :
     ∃ u, IsSummableMajorant D (fun y => C₀ * thetaGrowthWeight (C.θ 3) (C.𝒯 3) k n y * blockMinGram D y ^ e) e u := by
   obtain ⟨C₁, h⟩ := hTheta25 D _ _ _ k (first_index_card_le_two_pow_T C) coordForm (e + n)

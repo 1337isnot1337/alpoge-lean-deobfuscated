@@ -58,7 +58,7 @@ def BasisChangeBoundFromSumProjections : Prop := ForallSchemePairs fun {_ ι κ}
 def OrderDiscriminantBound : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (R X : ℕ) (Q : Matrix ι ι ℝ) (O : Subring (Matrix ι ι ℤ)),
   ContainsSpecialLinear2 R → card ι ≤ R → Q.PosDef → IntegralAdjoints Q O.toAddSubgroup → Small2 X (O : Set (Matrix ι ι ℤ)) → Order (scale2 2 R X) O
 def EndomorphismOrdersFromProjectionBound : Prop := One fun {_ ι} _ _ _ L => ∀ R X χ Δ, ContainsSpecialLinear2 R → card ι ≤ R → ArithmeticCompatibleForms χ L → IsometricProjectionBound L Δ X → EndomorphismOrders L Δ (scale2 16 R X)
-def SmallPointGapAndCounting : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (R X : ℕ), ContainsSpecialLinear2 R → card ι ≤ R →
+def SaturatedSubringAndLieDataCountBound : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (R X : ℕ), ContainsSpecialLinear2 R → card ι ≤ R →
   {O : Subring (Matrix ι ι ℤ) | Small2 X (O : Set (Matrix ι ι ℤ)) ∧ IsSaturated2 O.toAddSubgroup}.encard ≤ scale2 1 R X ∧
     {x : LieSubalgebra ℚ (Matrix ι ι ℚ) × Matrix ι ι ℤ | BoundedLieData X x}.encard ≤ scale2 1 R X
 def PeriodMatrixChangeOfBasis : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] g Λ (P : Matrix (Fin g) ι ℂ) j j₁ (γ : GL ι ℤ), IsLatticePeriodMatrix Λ P j →

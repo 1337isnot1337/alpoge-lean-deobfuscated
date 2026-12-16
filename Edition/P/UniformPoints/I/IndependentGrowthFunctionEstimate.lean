@@ -9,7 +9,7 @@ import P.UniformPoints.D.DimensionGrowthAndPolynomialRelations
 set_option autoImplicit false
 namespace UniformPoints2.GradedDimensionBounds.W
 open UniformPoints2.W
-theorem left_independent_input_proof (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) : UniformPoints2.W.SmallPointGapAndCounting := by
+theorem uniform_quotient_denominator_bound (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) : UniformPoints2.W.UniformQuotientDenominatorBound := by
   refine ⟨fun s => s * (s * (s + 1)) ^ s, fun s => Control.mono (j := 4) (.mul .pairSub (.pow (.mul .pairSub (.succ_of_scale_by_q .pairSub)) .pairSub)), fun s => ?_⟩
   intro k K _ _ _ _ fg σ _ _ z D coordForm hs ι _ x l u b J hTransfer y _ j hInvJNonneg t mt t' mt'
   have p := UniformBounds2.ResidueFieldSpecialization.taggedIndex_inv_iff.1 hTransfer.2.2.1

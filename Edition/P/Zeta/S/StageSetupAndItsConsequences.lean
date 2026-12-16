@@ -201,7 +201,7 @@ theorem mid {c₀ ce c : ℕ} {Θ B x : ℝ} {sc : InfiniteDepthScaling} {h η :
   · rw [hβ]
     exact (pow_le_pow_right₀ hOneLeHT5 hcc).trans H.scale9.scaleCondition
 
-theorem eventual_base_mem {c₀ ce c : ℕ} {Θ B x : ℝ} {sc : InfiniteDepthScaling} {h η : ℝ} {n m : ℕ} {τ : Type} [Fintype τ] {M N e : ℕ}
+theorem exists_frame_of_stageSetup {c₀ ce c : ℕ} {Θ B x : ℝ} {sc : InfiniteDepthScaling} {h η : ℝ} {n m : ℕ} {τ : Type} [Fintype τ] {M N e : ℕ}
     {P : τ → WeightSystem} {E : τ → ℕ} {U : ℝ} (hh : 0 < h) (hη : 0 < η) (eta_le_one_div_fifty : η ≤ 1 / 50)
     (hc : 2 * c₀ + 3000 ≤ c) (H : StageSetup ce c Θ B x sc h η n m τ M N e P E U) :
     ∃ Ω : τ → ℕ, ZetaTheory.Frame c₀ sc (GridBandApproximation.shiftedGrid hh hη eta_le_one_div_fifty 0 (topScaleIndex η)) (2 * Θ) (e * Real.log 2) N
@@ -291,6 +291,6 @@ theorem stage_setup_consequences : ∀ c₀ : ℕ, ∃ threshold3 : ℕ, ∀ ce 
   refine ⟨c₀ + 20, fun ce hce => ⟨2 * c₀ + 3000, fun c hc => ?_⟩⟩
   intro Θ B x _ sc h η n m τ _ M N e P E U hh hη eta_le_one_div_fifty H
   exact ⟨SetupAux.prime_power_scale_of_bounds (by omega) (by omega) H, SetupAux.mid hh hη eta_le_one_div_fifty (by omega) hc H,
-    SetupAux.eventual_base_mem hh hη eta_le_one_div_fifty hc H, SetupAux.scaled_square_parameters_of_bounds (by omega) (by omega) H⟩
+    SetupAux.exists_frame_of_stageSetup hh hη eta_le_one_div_fifty hc H, SetupAux.scaled_square_parameters_of_bounds (by omega) (by omega) H⟩
 
 end ZetaTheory.DefectVanishesOn.StageAssembly

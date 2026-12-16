@@ -143,7 +143,7 @@ theorem On2.modularAction {y a} (h : On2 D t B y) (i : neatCompatibleMonoid D N 
     rw [← reindexRat_mul, nonsing_inv_mul_cancel_right _ _ u, reindexRat_mul, e'],
     mono27 (hDivMulLe.GaloisTransferData.subFamily_transport i.1 i.2.2 (hDivMulLe.GaloisTransferData.denomBound_inv i.1 k i.2.2) s) l'⟩
 def SizeAtMost2 (D : Datum2) (t : Fin 2 → SquareMatrix D.n ℚ) (M B K : ℕ) (P : Vec2 D.n ℝ → Prop) : Prop :=
-  ∃ k ≤ K, ∃ v, D.hFLe3 M k v ∧ (∃ y ∈ D.X, v y ≠ 0) ∧ ∀ y, On2 D t B y → v y ≠ 0 → P y
+  ∃ k ≤ K, ∃ v, D.IsAutomorphicForm M k v ∧ (∃ y ∈ D.X, v y ≠ 0) ∧ ∀ y, On2 D t B y → v y ≠ 0 → P y
 theorem SizeAtMost2.imp_of_const (h : SizeAtMost2 D t M B K P) (d : M ∣ M') (l : B' ≤ B) (l' : K ≤ K') (i : ∀ y ∈ D.X, P y → P' y) : SizeAtMost2 D t M' B' K' P' :=
   let ⟨k, a, v, b⟩ := h
   ⟨k, a.trans l', v, homogeneous_of_dvd_level b.1 d, b.2.1, fun y o n => i y o.choose_spec.2.2.1.1 (b.2.2 y (o.mono l) n)⟩
@@ -157,8 +157,8 @@ theorem SizeAtMost2.conj2 (monoElt : ModelChartReductionBridge) (h : SizeAtMost2
   by_contra! o
   exact n (eq_zero_of_eventually_zero_convex monoElt f.1.1 f'.1.1 n' o y m)
 def IntegralBasisChange (D : Datum2) (M w : ℕ) {r : ℕ} (z : Vec2 D.n ℝ → Fin r → ℂ) : Prop :=
-  LinearIndependent ℂ (fun i (y : D.X) => z y i) ∧ Span D D.X (D.hFLe3 M w) z
-theorem IntegralBasisChange.iff (h : IntegralBasisChange D M w z) (f) : D.hFLe3 M w f ↔ ∃ a, ∀ y ∈ D.X, f y = a ⬝ᵥ z y :=
+  LinearIndependent ℂ (fun i (y : D.X) => z y i) ∧ Span D D.X (D.IsAutomorphicForm M w) z
+theorem IntegralBasisChange.iff (h : IntegralBasisChange D M w z) (f) : D.IsAutomorphicForm M w f ↔ ∃ a, ∀ y ∈ D.X, f y = a ⬝ᵥ z y :=
   ⟨h.2.2 f, fun ⟨a, e⟩ => homogeneous_congr (homogeneous_sum2 Finset.univ fun i _ => homogeneous_const_mul (a i) (h.2.1 i)) e⟩
 theorem holomorphic_growth_mono {S} (h : HolomorphicGrowth D M K S) (l : K' ≤ K) : HolomorphicGrowth D M K' S := ⟨h.1, fun k q => h.2 k (q.trans l)⟩
 theorem log_balanced_count_mono {β lam} {H H' : ℝ} (h : logBalancedWordCount D M w z β lam K H) (l : K' ≤ K) (l' : H ≤ H') : logBalancedWordCount D M w z β lam K' H' :=

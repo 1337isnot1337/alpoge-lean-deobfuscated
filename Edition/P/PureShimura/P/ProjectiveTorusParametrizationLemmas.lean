@@ -15,7 +15,7 @@ open Matrix PureShimura2.LatticeModel PureShimura2.LatticeModel.TriBits Witness 
 open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators GaussianRayAgreement)
 open Transfer4 (logT CoordDual queryKey)
 
-variable {D : Datum2} {C : D.ThetaFamilyData} {p d M M' B : ℕ} [Fact p.Prime] {e : Environment D C p} {P Q Q' : CoordinateFamily e} {y y' : Vec2 D.n ℝ} {F F' : hFLe3 e}
+variable {D : Datum2} {C : D.ThetaFamilyData} {p d M M' B : ℕ} [Fact p.Prime] {e : Environment D C p} {P Q Q' : CoordinateFamily e} {y y' : Vec2 D.n ℝ} {F F' : EnvironmentMatrix e}
   {a a' k k' : SquareMatrix D.n (HasBoundedProjectiveCoords p)} {α : SquareMatrix D.n ℚ} {c c' : GaussianRayAgreement e.w C e.s 3} {x x' : c.R →+* e.w.V} {g h h' κ : SquareMatrix e.s.N ℂ}
   {j Y : SquareMatrix e.s.N e.w.V} {Z : Vec2 e.s.N e.w.V} {z : Vec2 e.s.N ℂ}
 theorem height_p_power_of_coprime {i : ℕ} (u : IsBoundedIsogeny D D (d * p ^ i) α) (cd : d.Coprime p) (m : auxWidth p α ∈ levelCongruenceSet D p 3) : IsBoundedIsogeny D D (p ^ i) α := by

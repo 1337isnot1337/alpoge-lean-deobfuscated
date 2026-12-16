@@ -1,6 +1,6 @@
 /- Reading edition
-Defines a bound saying the height of a curve-with-points pair is at most (1 + ε) times its
-conductor plus G(s), and derives it from a joint input hypothesis.
+Deduces two conclusions from the discriminant version of the Mordell bound. The discriminant height is a family height,
+and under the degree and size conditions it is bounded by (1 + ε) times the normalized logarithmic conductor plus G(s).
 -/
 
 import P.Curves.M.MinimalPairHeightExistence

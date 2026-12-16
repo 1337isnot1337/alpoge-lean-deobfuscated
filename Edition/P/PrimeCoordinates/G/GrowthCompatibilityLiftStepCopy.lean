@@ -25,7 +25,7 @@ open MetricCone CompleteCATZeroSpace
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {j : ℕ} {D : WeightedSupportSystem W} {η l : ℝ} {G : LevelFunction W j}
   [W.IsDense]
 
-theorem GrowthActionCompatibility.lift_scaled_energy (O : GrowthActionCompatibility D η l G) (h : Orthogonal2 p η l) (hG : Good D η l j G)
+theorem GrowthActionCompatibility.lift_scaled_energy (O : GrowthActionCompatibility D η l G) (h : WindowParameterBounds p η l) (hG : Good D η l j G)
     {q : LevelFunction W (j + 1)} (hq : O.Lift (upperThreshold η l) (energy η l) q) {ρ : ℝ≥0} (hρ : 1 ≤ ρ) :
     O.Lift l.toNNReal ((fun _ => l.toNNReal) ⊓ ρ • energy η l)
       (meet2 W l.toNNReal fun E => ρ • q E) := by
@@ -43,7 +43,7 @@ theorem GrowthActionCompatibility.lift_scaled_energy (O : GrowthActionCompatibil
   · rw [Pi.smul_apply, nonpos_iff_eq_zero.1 (not_lt.1 fun e => hμ ((h.energy_bound_and_pos_iff μ).2.1 e)),
       smul_eq_mul, mul_zero]
 
-theorem GrowthActionCompatibility.exists_window_lift_approx (O : GrowthActionCompatibility D η l G) (h : Orthogonal2 p η l) (hG : Good D η l j G)
+theorem GrowthActionCompatibility.exists_window_lift_approx (O : GrowthActionCompatibility D η l G) (h : WindowParameterBounds p η l) (hG : Good D η l j G)
     {q : LevelFunction W (j + 1)} (hq : O.Lift (upperThreshold η l) (energy η l) q) :
     ∃ G', O.Lift 1 (windowIndicator η l) G' ∧ ∀ ρ : ℝ≥0, 1 ≤ ρ → ∀ L, Uniform2 L →
       dist (meet2 W l.toNNReal (fun E => ρ • q E) L) (l.toNNReal • G' L) ^ 2 ≤ l ^ 2 / ρ := by
@@ -70,7 +70,7 @@ theorem GrowthActionCompatibility.exists_window_lift_approx (O : GrowthActionCom
     (x' := fun E => l.toNNReal • G' E) (by simpa using hG'.smul h hG l.toNNReal) hL).le.trans
     (WeightedDigitApproximation.integral_sq_clipped_energy_error_le h hρ)⟩
 
-theorem GrowthActionCompatibility.Lift.curve_point_gives_solution {O : GrowthActionCompatibility D η l G} (h : Orthogonal2 p η l) (hG : Good D η l j G)
+theorem GrowthActionCompatibility.Lift.curve_point_gives_solution {O : GrowthActionCompatibility D η l G} (h : WindowParameterBounds p η l) (hG : Good D η l j G)
     {G' : LevelFunction W (j + 1)} (hG' : O.Lift 1 (windowIndicator η l) G') : Good D η l (j + 1) G' := by
   refine ⟨hG'.symmetric2, fun β E hE => hG'.scaleParameter h hG β hE, hG'.mono h hG hG' le_rfl fun _ _ => le_rfl,
     fun E hE => ?_, fun E hE => ?_, ?_⟩

@@ -78,10 +78,10 @@ theorem eventually_homogeneous_eval_mem_span (ht : ∀ χ, ∀ᶠ c in atTop, H 
   simp [eval_eq, Finset.mul_sum, Finset.prod_multiset_map_count, mul_left_comm]
 variable {B₀ : Frame2 D μ₀} {k₀ χ₀ E} (K : FrameSeparationInputs B₀ k₀ χ₀ E) (A : IsArithmeticSubgroup D μ₀ Γ) {Θ : Vec2 n ℂ → κ → ℂ}
   (hFinMod : ∀ i, ∃ χ f, IsWeightedFrameForm D μ₀ 0 χ f ∧ ∀ μ B, IsAdaptedFrame2 D μ₀ μ B → f B = Θ μ i) (ne : ∀ μ ∈ hermitianDomain2 D μ₀, Θ μ ≠ 0)
-  (pa : ∀ γ ∈ Γ, ∀ μ ∈ hermitianDomain2 D μ₀, Siegel2.Orthogonal2 (Θ μ) (Θ (hgZero2 ℂ γ *ᵥ μ)))
+  (pa : ∀ γ ∈ Γ, ∀ μ ∈ hermitianDomain2 D μ₀, Siegel2.NonzeroScalarProportional (Θ μ) (Θ (hgZero2 ℂ γ *ᵥ μ)))
 include K A hFinMod ne pa
 theorem embed2 {μ B} (y : IsAdaptedFrame2 D μ₀ μ B) : ∃ (k : ℕ) (i₀ : κ) (G : κ → Frame2 D μ₀ → ℂ), (∀ i, ∃ χ, G i ∈ formSpan D μ₀ Γ k χ) ∧ G i₀ B ≠ 0 ∧
-    ∀ μ B, IsAdaptedFrame2 D μ₀ μ B → G i₀ B ≠ 0 → Siegel2.Orthogonal2 (Θ μ) (G · B) := by
+    ∀ μ B, IsAdaptedFrame2 D μ₀ μ B → G i₀ B ≠ 0 → Siegel2.NonzeroScalarProportional (Θ μ) (G · B) := by
   choose χ f p q using hFinMod
   obtain ⟨i₀, hNeAt⟩ := Function.ne_iff.1 (ne μ y.1)
   obtain ⟨c, S⟩ := K.scaleChain A ((finite_range χ).insert χ₀)

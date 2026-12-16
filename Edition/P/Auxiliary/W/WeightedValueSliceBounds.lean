@@ -69,10 +69,10 @@ theorem HasLogSliceBound.degeneration_le_with_log_error (h : φ.HasLogSliceBound
   classical
   let U (τ : ∀ v, X v → Fin (n + 1)) : (∀ v, Fin n → X v) → ℚ :=
     if w ≤ frequencyWeight wt fun v l => (τ v l : ℕ) then coordinateSubmodule (fun _ a => a) T n fun v l => τ v l else 0
-  have hU (τ z) (hz : ¬∀ v, left_independent_input_proof (fun a => a) (z v) = fun l => (τ v l : ℕ)) : U τ z = 0 := by
+  have hU (τ z) (hz : ¬∀ v, labelCount (fun a => a) (z v) = fun l => (τ v l : ℕ)) : U τ z = 0 := by
     simp only [U]; split_ifs <;> simp [slice_eq_zero_of_counts_ne _ _ hz]
   have hS z : (∑ τ, U τ) z = if w ≤ ∑ v, ∑ i, wt v (z v i) then scale2 n T z else 0 := by
-    have ht : ∀ v, left_independent_input_proof (fun a => a) (z v) = fun l => (frequencyProfile (fun _ a => a) z v l : ℕ) :=
+    have ht : ∀ v, labelCount (fun a => a) (z v) = fun l => (frequencyProfile (fun _ a => a) z v l : ℕ) :=
       fun _ => rfl
     rw [sum_eq_at_frequency_profile _ hU, ← frequency_weight_eq_sum wt ht]
     simp only [U]; split_ifs <;> simp [slice_eq_pow_of_counts_eq _ _ ht]
@@ -138,9 +138,9 @@ theorem weighted_value_le (h0 : T ≠ 0) (h : ∀ n τ, coordinateSubmodule (fun
     φ.val (coordinateSubmodule (fun _ a => a) T n τ) + frequencyWeight wt τ ≤ n * s) : φ.weightedValue T wt ≤ s := by
   obtain ⟨x, hx⟩ := Function.ne_iff.1 h0
   let z : ∀ v, Fin 1 → X v := fun v _ => x v
-  refine csSup_le ⟨_, 1, fun v => left_independent_input_proof (fun a => a) (z v), one_pos, Function.ne_iff.2 ⟨z, ?_⟩, rfl⟩
+  refine csSup_le ⟨_, 1, fun v => labelCount (fun a => a) (z v), one_pos, Function.ne_iff.2 ⟨z, ?_⟩, rfl⟩
     ?_
-  · rwa [slice_eq_pow_of_counts_eq (τ := fun v => left_independent_input_proof (fun a => a) (z v)) (z := z) _ _ fun _ => rfl, scale2,
+  · rwa [slice_eq_pow_of_counts_eq (τ := fun v => labelCount (fun a => a) (z v)) (z := z) _ _ fun _ => rfl, scale2,
       Fin.prod_univ_one]
   rintro _ ⟨n, τ, hn, hp, rfl⟩
   rw [div_le_iff₀ (by positivity)]
@@ -150,7 +150,7 @@ theorem _root_.AuxiliaryTheory.PlanarValuation.WeightedDegeneration.coordinateSu
     (β : ∀ v, Λ v → ℝ) {τ : ∀ v, Λ v → ℕ} {U : (∀ v, Y v) → ℚ} {weightSum4 : (∀ v, Y v) → ℝ}
     (h : WeightedDegeneration (scale2 n T) (fun z => ∑ v, ∑ i, β v (c v (z v i))) U weightSum4) :
     WeightedDegeneration (coordinateSubmodule c T n τ) (fun _ => frequencyWeight β τ) U weightSum4 :=
-  h.comap2 (fun _ a => a) (fun v a => left_independent_input_proof (c v) a = τ v) (fun _ hx => slice_eq_pow_of_counts_eq c T hx)
+  h.comap2 (fun _ a => a) (fun v a => labelCount (c v) a = τ v) (fun _ hx => slice_eq_pow_of_counts_eq c T hx)
     (fun _ hx => slice_eq_zero_of_counts_ne c T hx) fun _ hx => (frequency_weight_eq_sum β hx).le
 
 theorem HasLogSliceBound.weighted_value_le {φ : WeightedValuationBounds V} (h : φ.HasLogSliceBound T wt s C) (h0 : T ≠ 0) :

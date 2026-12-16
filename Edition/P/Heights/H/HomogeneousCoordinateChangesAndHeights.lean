@@ -19,7 +19,7 @@ theorem sub2 (A : (ι → Q) →ₗ[Q] σ → Q) : ∃ S : MvPolynomial σ Q →
     simp [Finset.sum_apply, mul_comm]
   · have := h.aeval (fun j => ∑ i, (C (A (fun k => if i = k then 1 else 0) j) * X i : MvPolynomial ι Q)) fun j => IsHomogeneous.sum _ _ 1 fun i _ => (isHomogeneous_X _ _).C_mul _
     rwa [one_mul] at this
-theorem exists_homogeneous_polynomial_reindex (ε : ι ≃ σ) {e : ℕ} (p : hFLe3 e ι) : ∃ P : MvPolynomial σ Q, P.IsHomogeneous e ∧ ∀ y, aeval (y ∘ ε.symm) P = p ⬝ᵥ degree_le_of_bounded_shear e y := by
+theorem exists_homogeneous_polynomial_reindex (ε : ι ≃ σ) {e : ℕ} (p : HomogeneousFormCoeffs e ι) : ∃ P : MvPolynomial σ Q, P.IsHomogeneous e ∧ ∀ y, aeval (y ∘ ε.symm) P = p ⬝ᵥ degree_le_of_bounded_shear e y := by
   obtain ⟨P, a, b⟩ := ThetaLevelComparison.exists_homogeneous_linear_combination (ThetaLevelComparison.wordMonomial Q ε) (ThetaLevelComparison.monomialProd_isHomogeneous ε) p fun a => ⟨p a, rfl⟩
   exact ⟨P, a, fun y => (b _).trans (congrArg (p ⬝ᵥ ·) (_root_.funext fun w => ThetaLevelComparison.aeval_monomialProd ε w y))⟩
 omit [Fintype ι] in
@@ -81,7 +81,7 @@ theorem den (ne : ∀ a, x a ≠ 0) {G e : ℕ} {S : Set T} (h : ∀ b, b ∈ de
 
 variable [AddCommGroup T]
 omit [Fintype σ] in
-theorem chartData2 (ε : ι ≃ σ) {y : T → ι → Q} {k : GroundField} {F : Matrix ι (Fin 4 → ι) Q} (hSupported15 : ∀ i, Support2 k (F i)) (hF : ∀ a, Orthogonal2 (F *ᵥ degree_le_of_bounded_shear 4 (y a)) (y (2 • a))) :
+theorem chartData2 (ε : ι ≃ σ) {y : T → ι → Q} {k : GroundField} {F : Matrix ι (Fin 4 → ι) Q} (hSupported15 : ∀ i, Support2 k (F i)) (hF : ∀ a, NonzeroScalarProportional (F *ᵥ degree_le_of_bounded_shear 4 (y a)) (y (2 • a))) :
     ∃ F' : σ → MvPolynomial σ Q, (∀ j, (F' j).IsHomogeneous 4) ∧ (∀ a, ∃ c' ≠ (0 : Q), ∀ c : Q, (fun j => aeval (c • y a ∘ ε.symm) (F' j)) = (c ^ 4 * c') • y (2 • a) ∘ ε.symm) ∧
       ∀ z, Support2 k z → Support2 k fun j => aeval z (F' j) := by
   choose F' h1 h2 using fun j => exists_homogeneous_polynomial_reindex ε (F (ε.symm j))
@@ -97,7 +97,7 @@ theorem chartData2 (ε : ι ≃ σ) {y : T → ι → Q} {k : GroundField} {F : 
 theorem certificateBoxes (hk : ProjectiveHeightLaws) (ql : QuadraticHeightLaws) (hHeightGrowth : HasCanonicalHeight (ht ∘ x)) {U : ℝ} (up : ∀ a, ht (x a) ≤ canonicalHeight3 (ht ∘ x) a + U) {f : (σ → Q) → σ → Q}
     (hf : ∀ a, ∃ c' ≠ (0 : Q), ∀ c : Q, f (c • A (x a)) = (c ^ 4 * c') • A (x (2 • a))) (a : T) {c : Q} (c0 : c ≠ 0) (l : ℕ) (ω : ℝ) :
     (∃ C : ℝ, ∀ n, l * ht (f^[n] (c • A (x a))) ≤ ω * (4 : ℕ) ^ n + C) ↔ l * canonicalHeight3 (ht ∘ x) a ≤ ω := by
-  have it : ∀ n, Orthogonal2 (f^[n] (c • A (x a))) (A (x (2 ^ n • a))) := fun n => by
+  have it : ∀ n, NonzeroScalarProportional (f^[n] (c • A (x a))) (A (x (2 ^ n • a))) := fun n => by
     induction n with
     | zero => exact ⟨c, c0, by simp⟩
     | succ n ih =>

@@ -1,6 +1,6 @@
 /- Reading edition
-Combines an auxiliary hypothesis with a degree-dependent estimate and a uniform bound to
-derive the stated conditional estimate.
+Starting from prime-power lifts, combines the auxiliary estimates with prime selection,
+frame and moment bounds to construct Frobenius data satisfying the required estimates.
 -/
 
 import P.NumberFields.P.PrimePowerLiftsToFrobeniusData
@@ -42,6 +42,6 @@ theorem uniform_estimate_of_auxiliary_input (hAdapted29 : primePowerLiftsWithLev
   rw [hζ', hκ', hLambdaSpec]
   exact (hζ P hlo hhi).2
 
-theorem conditional_uniform_estimate : frobeniusDataOfPrimePowerLifts := uniform_estimate_of_auxiliary_input
+theorem frobenius_data_of_prime_power_lifts : frobeniusDataOfPrimePowerLifts := uniform_estimate_of_auxiliary_input
 
 end ArithmeticCore.NumberFields

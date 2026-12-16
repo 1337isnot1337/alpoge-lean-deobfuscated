@@ -15,14 +15,14 @@ noncomputable section
 namespace ShimuraComponentBounds.EntrywiseAnalyticAt
 open MvPolynomial PureShimuraBounds2 PureShimuraBounds2.K PureShimuraBounds2.U.isDefinedAtLevel Set
 open GrowthBounds (IsCutOutByHomogeneousEquations CoordDual Le)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (coordForm)
 open Siegel2.FrobeniusProjectiveFiltration (HasPermutationExpansion)
 open ZilberPink3 (RankPresentation StepFiber RelationInput CoordinateRelationDegreeBound)
 open PureShimura2.HasLocalProductExpansion (eval_smul_of_isHomogeneous11)
 variable {B B' κ κ' : Type} {X V W : Set B} {θ : B → κ → ℂ} {θ' : B → κ' → ℂ} {R : ℕ}
-theorem orthogonal_of_tensor2 {a x : κ → ℂ} {b y : κ' → ℂ} (h : Orthogonal2 (fun k : κ × κ' => a k.1 * b k.2) fun k => x k.1 * y k.2)
-    (n : (fun k : κ × κ' => a k.1 * b k.2) ≠ 0) : Orthogonal2 a x ∧ Orthogonal2 b y := by
+theorem orthogonal_of_tensor2 {a x : κ → ℂ} {b y : κ' → ℂ} (h : NonzeroScalarProportional (fun k : κ × κ' => a k.1 * b k.2) fun k => x k.1 * y k.2)
+    (n : (fun k : κ × κ' => a k.1 * b k.2) ≠ 0) : NonzeroScalarProportional a x ∧ NonzeroScalarProportional b y := by
   obtain ⟨s, s0, e⟩ := h
   obtain ⟨k, n⟩ := Function.ne_iff.1 n
   obtain ⟨n1, hNeZero⟩ := mul_ne_zero_iff.1 ((congrFun e k).trans_ne (mul_ne_zero s0 n))
@@ -110,11 +110,11 @@ theorem exists_cut_out (p1 : Siegel2.FrobeniusProjectiveFiltration.hMulBound6) {
 
 variable (adjugateTracePairing : complexEquivalenceExtension) (b : ContainsSpecialLinear2 R) (c : Fintype.card κ ≤ R) (c' : Fintype.card κ' ≤ R)
 include adjugateTracePairing b c c'
-theorem self (ε : κ' ≃ κ) (e : ∀ p i, θ' p i = θ p (ε i)) (g : coeffBound2 R fun x => ∃ p ∈ X, Orthogonal2 (θ' p) x) : coeffBound2 (A 9 R) (scaledThetaPairs X θ θ) := by
+theorem self (ε : κ' ≃ κ) (e : ∀ p i, θ' p i = θ p (ε i)) (g : coeffBound2 R fun x => ∃ p ∈ X, NonzeroScalarProportional (θ' p) x) : coeffBound2 (A 9 R) (scaledThetaPairs X θ θ) := by
   have := equivalenceExtension.hcLe3 adjugateTracePairing b
   have : levelPowerOperator (hcLe3 b) (Fintype.card κ) 0 := ⟨c⟩
   have : levelPowerOperator (hcLe3 b) (Fintype.card κ') 0 := ⟨c'⟩
-  generalize hS : (fun x => ∃ p ∈ X, Orthogonal2 (θ' p) x) = S at g
+  generalize hS : (fun x => ∃ p ∈ X, NonzeroScalarProportional (θ' p) x) = S at g
   have := (IsBoundedDefinable.of_dist_le2 (s := hcLe3 b) g).comp
   have k : coeffBound2 ((hcLe3 b).affineLineGrading 9) fun p : (κ → ℂ) × (κ → ℂ) => S (fun i => p.1 (ε i)) ∧ ∃ t : ℂ, ¬t = 0 ∧ ∀ i, p.2 i = t * p.1 i := predicate_bound_at_level (hcLe3 b) 9
   subst hS
@@ -127,7 +127,7 @@ theorem self (ε : κ' ≃ κ) (e : ∀ p i, θ' p i = θ p (ε i)) (g : coeffBo
     exact ⟨y, u, s, t * s, s0, mul_ne_zero t0 s0, Prod.ext this (funext fun i => by rw [o', this]; exact (mul_assoc _ _ _).symm)⟩
 variable (defectIdeal : LatticeIndexBound) (g : coeffBound2 R (scaledThetaPairs X θ θ'))
 include defectIdeal g
-theorem bound_of_cutOut_cover (v : IsCutOutByHomogeneousEquations X θ univ R V) (l : V ⊆ W) (h : ∀ q ∈ W, ∃ p ∈ V, Orthogonal2 (θ' p) (θ' q)) {w ω : ℕ} (d : CoordinateRelationDegreeBound θ' w ω W) :
+theorem bound_of_cutOut_cover (v : IsCutOutByHomogeneousEquations X θ univ R V) (l : V ⊆ W) (h : ∀ q ∈ W, ∃ p ∈ V, NonzeroScalarProportional (θ' p) (θ' q)) {w ω : ℕ} (d : CoordinateRelationDegreeBound θ' w ω W) :
     CoordinateRelationDegreeBound θ' w (A 27 (A 9 R)) W := fun a => by
   have hLeAck2 := AlgebraicHeight.le_ack_iterate2 9 R
   by_cases z : Fintype.card κ' < Fintype.card (Fin (w + 2))
@@ -159,7 +159,7 @@ theorem bound_of_cutOut_cover (v : IsCutOutByHomogeneousEquations X θ univ R V)
   obtain ⟨k, -, o⟩ := p1.1
   rw [e, show (s • θ' p) ∘ a = s • (θ' p ∘ a) from rfl, eval_smul_of_isHomogeneous11 o, p2 p m', mul_zero]
 theorem integral_presentation_of_closed (algebraic_height_properties : algebraicHeightProperties) (kerFixedField : boundedPrimitiveElementStatement) {T : Set (MvPolynomial κ ℂ)} (t : ∀ P ∈ T, productCoeff R P ∧ ∃ k, P.IsHomogeneous k) {X' V' : Set B'} {Θ : B' → κ' → ℂ}
-    (cl : Siegel2.F.Closed2 X' (coordForm Θ) V') (h : ∀ w ∈ V', ∃ p ∈ {p ∈ X | ∀ P ∈ T, eval (θ p) P = 0}, Orthogonal2 (θ' p) (Θ w))
+    (cl : Siegel2.F.Closed2 X' (coordForm Θ) V') (h : ∀ w ∈ V', ∃ p ∈ {p ∈ X | ∀ P ∈ T, eval (θ p) P = 0}, NonzeroScalarProportional (θ' p) (Θ w))
     (h' : ∀ p ∈ {p ∈ X | ∀ P ∈ T, eval (θ p) P = 0}, ∃ w ∈ V', θ' p = Θ w) : ∃ (𝒢 : Set (MvPolynomial (Fin 1 ⊕ κ') ℤ)) (a : Fin 1 → ℂ),
       RankPresentation (A 20 R) 𝒢 ∧ RelationInput a (A 19 R) (A 19 R) ∧ V' = StepFiber X' Θ 𝒢 a := by
   have d : coeffBound2 R fun u : κ → ℂ => ∀ P ∈ T, eval u P = 0 := fun _ u _ u' e z P m => by

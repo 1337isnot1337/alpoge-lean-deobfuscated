@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3
 open PureShimura2 PureShimura2.L MixedDatum Siegel2.F SpecialPointSystem MvPolynomial Module
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open MixedShimura2 (EventuallyOnPositiveMultiples.mono EventuallyOnPositiveMultiples.conj2)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
@@ -49,8 +49,8 @@ theorem exists_finite_coset_reps {G : Type} [Group G] {H K G₁ : Subgroup G} (h
   let φ : K → G₁ ⧸ H.subgroupOf G₁ := fun δ => (⟨δ.1, h δ.2⟩ : G₁)
   refine ⟨_, Set.finite_range fun q => (Function.invFun φ q).1, fun δ u => ⟨_, ⟨φ ⟨δ, u⟩, rfl⟩, Subtype.prop _, ?_⟩⟩
   exact Subgroup.mem_subgroupOf.1 (QuotientGroup.eq.1 (Function.invFun_eq (f := φ) ⟨⟨δ, u⟩, rfl⟩))
-theorem orthogonal_of_tensor {κ κ' : Type} {u u' : κ → ℂ} {v v' : κ' → ℂ} (h : Orthogonal2 (fun i : κ × κ' => u i.1 * v i.2) fun i => u' i.1 * v' i.2)
-    (a : u' ≠ 0) (b : v' ≠ 0) : Orthogonal2 u u' ∧ Orthogonal2 v v' := by
+theorem orthogonal_of_tensor {κ κ' : Type} {u u' : κ → ℂ} {v v' : κ' → ℂ} (h : NonzeroScalarProportional (fun i : κ × κ' => u i.1 * v i.2) fun i => u' i.1 * v' i.2)
+    (a : u' ≠ 0) (b : v' ≠ 0) : NonzeroScalarProportional u u' ∧ NonzeroScalarProportional v v' := by
   obtain ⟨s, s0, e⟩ := h
   obtain ⟨i, hi⟩ := Function.ne_iff.1 a
   obtain ⟨j, hj⟩ := Function.ne_iff.1 b

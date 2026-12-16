@@ -69,7 +69,7 @@ def ThetaRatioClosureStatement : Prop := ∀ (A κ : Type) [Fintype κ] (X : Set
   (∀ f : MvPolynomial (Option κ) ℂ, ∃ Φ ∈ F.coordForm θ, ∀ T ∈ X,
     (Φ T ≠ 0 ↔ T ∈ nonvanishingLocus X θ 𝒰 ∧ MvPolynomial.eval (ratioCoords2 θ c₀ 𝒰 T) f ≠ 0)) ∧
   ((∀ x : κ → ℂ, ∏ k ∈ 𝒰, x k ≠ 0 → (∀ k (P : MvPolynomial κ ℂ), P.IsHomogeneous k →
-      (∀ T ∈ X, MvPolynomial.eval (θ T) P = 0) → MvPolynomial.eval x P = 0) → ∃ T ∈ X, Orthogonal2 (θ T) x) →
+      (∀ T ∈ X, MvPolynomial.eval (θ T) P = 0) → MvPolynomial.eval x P = 0) → ∃ T ∈ X, NonzeroScalarProportional (θ T) x) →
     ∀ W, F.Subvariety2 X (F.coordForm θ) W → (W ∩ nonvanishingLocus X θ 𝒰).Nonempty → ∃ P : Ideal (MvPolynomial (Option κ) ℂ), P.IsPrime ∧
       MvPolynomial.zeroLocus ℂ P ⊆ ratioCoords2 θ c₀ 𝒰 '' nonvanishingLocus X θ 𝒰 ∧
       ∀ T ∈ nonvanishingLocus X θ 𝒰, (ratioCoords2 θ c₀ 𝒰 T ∈ MvPolynomial.zeroLocus ℂ P ↔ T ∈ W))

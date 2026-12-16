@@ -39,7 +39,7 @@ theorem curve_valuation_ratio_cases (idealUnit : Siegel2.F.GaloisTransitivity) (
 theorem galois_transport_of_inputs (idealUnit : Siegel2.F.GaloisTransitivity) (hCombined3 : IntegralScalingHeightBound) (overflow_le_bucket_capacity : F.SpecialLieStructure) (minLie : F.MinimalLieDomainProperties) (sp : BoundedSymplecticDiagonalization) (m0 : FrobeniusNorm) (k : K) (hIgnore : MatrixTransportAxioms) (height_bound_of_offdiag : MinimalLieDomainGaloisTransport) (pc : hasSizeBound)
     (productCompatibility_holds : ProductCompatibility3) (inducedMap : PairedLeafTransport) (zilber_pink_of_orthogonal_to_both : ValuationMatrixBounds) (fn : GaloisTransportOfHomomorphisms) : galoisDataTransportAlongEmbeddings := by
   refine ⟨fun D U y t => ?_, fun D₁ D C₁ C α y₁ y hPairConditions => ⟨fun σ u₁ u m₁ m => ?_, fun k₀ => ⟨fun i hk => curve_valuation_ratio_cases idealUnit hPairConditions.1.1.1 hk.2.1
-    (left_independent_input_proof (y := y)) fun σ x u₁ s m₁ => ?_, fun h e hk => curve_valuation_ratio_cases idealUnit hPairConditions.2.1 hk.2.1 (Set.countable_range
+    (countable_exists_fullRank_uniformPowerComparison (y := y)) fun σ x u₁ s m₁ => ?_, fun h e hk => curve_valuation_ratio_cases idealUnit hPairConditions.2.1 hk.2.1 (Set.countable_range
       fun β : Fin D.n → Fin D₁.n → ℚ => realMatrix (of β) *ᵥ y₁) fun σ x u s m => ?_⟩⟩⟩
   · obtain ⟨D₁, φ, inj, hom, la, z⟩ := exists_sub_domain_embedding overflow_le_bucket_capacity sp t.1 ((minLie D U y).2 t).2.1
     have iq := LinearMap.ker_eq_bot.1 (ker_ratCast_eq_bot inj)

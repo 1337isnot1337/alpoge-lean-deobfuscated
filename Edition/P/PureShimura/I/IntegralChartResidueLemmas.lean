@@ -17,7 +17,7 @@ variable {p : ℕ} {D : Datum2} (C : D.ThetaFamilyData) (w : Place2 p)
 
 abbrev mem_roots_map_of_eval_eq_zero (y : Vec2 D.n ℝ) (i j : Fin (C.r 3)) : ℂ := C.θ 3 y j / C.θ 3 y i
 def U (h : MvPolynomial (Fin (C.r 3)) ℤ) (y : Vec2 D.n ℝ) : Prop := ∃ i, LocalAlgebraicChart w C i y ∧ w.V.valuation (aeval (mem_roots_map_of_eval_eq_zero C y i) h) = 1
-def CoordinateFamily (y : Vec2 D.n ℝ) (v : Fin (C.r 3) → ℂ) : Prop := y ∈ D.X ∧ Siegel2.Orthogonal2 v (C.θ 3 y)
+def CoordinateFamily (y : Vec2 D.n ℝ) (v : Fin (C.r 3) → ℂ) : Prop := y ∈ D.X ∧ Siegel2.NonzeroScalarProportional v (C.θ 3 y)
 variable {C w}
 theorem valuation_eq_one_iff_residue_ne_zero2 (z : w.V) : w.V.valuation z = 1 ↔ residue w.V z ≠ 0 :=
   (w.V.valuation_eq_one_iff z).symm.trans (residue_ne_zero_iff_isUnit z).symm

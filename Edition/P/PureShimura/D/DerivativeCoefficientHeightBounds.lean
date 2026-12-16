@@ -86,7 +86,7 @@ theorem degree_bound_statement_holds2 : denominatorBound := by
   have hUNine : U + U * U ≤ U ^ 9 := le_trans (by nlinarith [Nat.mul_le_mul_right (U * U) (show 2 ≤ U by omega)])
     (Nat.pow_le_pow_right (by omega) (by omega : 3 ≤ 9))
   rw [pow_one] at hDOne
-  have hW := discriminant_estimates_le_bound N d _ B W (Nat.cast_nonneg _) (Nat.cast_nonneg _) c0 hB (le_trans (Nat.cast_le.2 d3) hPowLe56)
+  have hW := poly_le_pow_nine N d _ B W (Nat.cast_nonneg _) (Nat.cast_nonneg _) c0 hB (le_trans (Nat.cast_le.2 d3) hPowLe56)
     (le_trans (Nat.cast_le.2 (by omega : d ≤ U)) hPowLe56) (by linarith) (by linarith) (by linarith)
   choose 𝒟 e1 e2 using fun y : Y => show ∃ 𝒟 : MvPolynomial κ ℂ, eval (z y) 𝒟 ≠ 0 ∧ 𝒟.IsHomogeneous (d - 1) ∧
       (∀ μ, IsBoundedAlgebraic (W ^ 9) (𝒟.coeff μ)) ∧ ∀ k f i (P Q : MvPolynomial κ ℂ), Int Y Set.univ k f z → P.IsHomogeneous (i + k) →

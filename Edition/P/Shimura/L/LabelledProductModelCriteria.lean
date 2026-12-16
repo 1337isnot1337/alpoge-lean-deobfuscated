@@ -12,7 +12,7 @@ noncomputable section
 namespace MixedShimura3.M
 open MvPolynomial PureShimura2 MixedShimura3.T MixedShimura3.L MixedDatum
 open Finsupp (degree mapDomain)
-open Siegel2 (Orthogonal2 CoordinateFamily)
+open Siegel2 (NonzeroScalarProportional CoordinateFamily)
 open Siegel2.F (Closed2 formsOver coordForm)
 open MixedShimura2 (Over over_iff_exists_map over_X over_C eval_bind kerFixedField co)
 open MixedShimura2.C (over_rename2 over_monomial_one normExponent eval_monomial_eq_mul weightCharacter co_ne_zero)

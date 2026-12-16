@@ -14,7 +14,7 @@ open TriBits (map_ringHom2 nonsing_inv bounded_det2 bounded_mul4 isLatticeAutomo
 open Witness hiding lattice_automorphism_top
 open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators GaussianRayAgreement)
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p N M L : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {P Q U U' : CoordinateFamily e} {h : SquareMatrix e.s.N e.K} {r : IsRegularCoweight e.toLoc}
-  {G k k' : SquareMatrix e.s.N (FormalCoordinateData 1 e.W)} {c c' : GaussianRayAgreement e.w 𝒞 e.s 3} {y : Vec2 D.n ℝ} {α β : SquareMatrix D.n ℚ} {F F' : hFLe3 e}
+  {G k k' : SquareMatrix e.s.N (FormalCoordinateData 1 e.W)} {c c' : GaussianRayAgreement e.w 𝒞 e.s 3} {y : Vec2 D.n ℝ} {α β : SquareMatrix D.n ℚ} {F F' : EnvironmentMatrix e}
 theorem eq_of_frame_mul_eq (hSourceSlot : E.SourceSlot D) (f : normProduct.Frame e.s y F) (q : F * criterion_of_coordinate_denominators α = F * criterion_of_coordinate_denominators β) : α = β := Matrix.ext fun i j =>
   sub_eq_zero.1 (congrFun (hSourceSlot (fun i => α i j - β i j) fun y' m => funext fun l => Complex.ofReal_eq_zero.1 (congrFun (by
     rw [L.complexify_mulVec2, ← L.ad_complexify]

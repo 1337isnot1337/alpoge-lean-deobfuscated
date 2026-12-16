@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.W
 open Matrix Complex MvPolynomial MeasureTheory
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (AlgNumbers)
 
 section
@@ -84,19 +84,19 @@ def local_constancy_of_analytic_ring (β : Fin (expTwoPiIDeriv D) → Vec2 D.n �
 variable {r : ℕ} (M w : ℕ) (z : Vec2 D.n ℝ → Fin r → ℂ)
 structure CoordinateRankEmbedding (Δ : ℕ) : Prop where
   pos : isIrreducibleDatum D ∧ 0 < M ∧ 3 ∣ M ∧ 0 < w ∧ w + r ≤ Δ
-  coordForm : ∀ i, D.hFLe3 M w (z · i)
-  sep : ∀ y ∈ D.X, ∀ y' ∈ D.X, Orthogonal2 (z y) (z y') → ∃ γ ∈ D.level2 M, y' = act2 γ y
+  coordForm : ∀ i, D.IsAutomorphicForm M w (z · i)
+  sep : ∀ y ∈ D.X, ∀ y' ∈ D.X, NonzeroScalarProportional (z y) (z y') → ∃ γ ∈ D.level2 M, y' = act2 γ y
   theta_tangent_eq_zero_of_proportional : ∀ β, ExpansionTermIndex D β → ∀ y ∈ D.X, ∃ J, local_constancy_of_analytic_ring D β (fun x => z x ∘ J) y ≠ 0
-  int : ∀ M' k f, 0 < M' → D.hFLe3 M' (w * k) f → Int D.X Set.univ k f z
-  dim : ∀ M' k n (f : Fin n → Vec2 D.n ℝ → ℂ), 0 < M' → (∀ i, D.hFLe3 M' k (f i)) →
+  int : ∀ M' k f, 0 < M' → D.IsAutomorphicForm M' (w * k) f → Int D.X Set.univ k f z
+  dim : ∀ M' k n (f : Fin n → Vec2 D.n ℝ → ℂ), 0 < M' → (∀ i, D.IsAutomorphicForm M' k (f i)) →
     LinearIndependent ℂ (fun i (y : D.X) => f i y) → n ≤ Δ * M' ^ D.n ^ 2 * (k + 1) ^ expTwoPiIDeriv D
   boundedCoannihilator : ∀ β J, ∀ ε > 0, ExpansionTermIndex D β → ∃ K ⊆ D.X, IsCompact K ∧ ∀ y ∈ D.X \ relfinrank_bounds_of_orbit_card (D.level2 M) K,
     ‖local_constancy_of_analytic_ring D β (fun x => z x ∘ J) y‖ ^ w ≤ ε * ‖z y‖ ^ (w * (expTwoPiIDeriv D + 1) + 1)
   exists_uniform_bound8 : ∀ y ∈ D.X, ∃ a, a ⬝ᵥ z y ≠ 0 ∧ ∀ ε > 0, ∃ K ⊆ D.X, IsCompact K ∧
     ∀ x ∈ D.X \ relfinrank_bounds_of_orbit_card (D.level2 M) K, ‖a ⬝ᵥ z x‖ ≤ ε * ‖z x‖
-  modular_form_division_statement : ∀ k f g φ, D.hFLe3 M k f → D.hFLe3 M k g → D.IsHolomorphicAtIdentity φ → (∀ y ∈ D.X, f y = φ y * g y) → (∀ y ∈ D.X, g y = 0) ∨
+  modular_form_division_statement : ∀ k f g φ, D.IsAutomorphicForm M k f → D.IsAutomorphicForm M k g → D.IsHolomorphicAtIdentity φ → (∀ y ∈ D.X, f y = φ y * g y) → (∀ y ∈ D.X, g y = 0) ∨
     ∀ y ∈ D.X, φ y = φ D.y₀
-def HolomorphicGrowth (Q : ℕ) (S : Set (Vec2 D.n ℝ)) : Prop := S ⊆ D.X ∧ ∀ k ≤ Q, ∀ f, D.hFLe3 M k f → (∀ y ∈ S, f y = 0) → ∀ y ∈ D.X, f y = 0
+def HolomorphicGrowth (Q : ℕ) (S : Set (Vec2 D.n ℝ)) : Prop := S ⊆ D.X ∧ ∀ k ≤ Q, ∀ f, D.IsAutomorphicForm M k f → (∀ y ∈ S, f y = 0) → ∀ y ∈ D.X, f y = 0
 def logBalancedWordCount (β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ) (lam : ℂ) (Q : ℕ) (B : ℝ) : Prop := ExpansionTermIndex D β ∧ lam ≠ 0 ∧ ∃ S, HolomorphicGrowth D M Q S ∧ ∀ y ∈ S,
   ∃ l : ℂ, l ≠ 0 ∧ (∀ i, IsBoundedAlgebraic B (l * z y i)) ∧ ∀ J, IsBoundedAlgebraic B (l ^ (w * (expTwoPiIDeriv D + 1) + 1) * (lam * local_constancy_of_analytic_ring D β (fun x => z x ∘ J) y ^ w))
 def GeneralPosition2 {κ : Type} (u : Vec2 D.n ℝ → κ → ℂ) (β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ) (y : Vec2 D.n ℝ)
@@ -109,18 +109,18 @@ end
 def forAllCoordinateEmbeddings (P : ℕ → ∀ (D : Datum2) {r : ℕ}, ℕ → ℕ → (Vec2 D.n ℝ → Fin r → ℂ) → ℕ → Prop) : Prop :=
   ∀ n, ∃ c : ℕ, ∀ (D : Datum2) r M w (z : Vec2 D.n ℝ → Fin r → ℂ) Δ, D.n ≤ n → M ≤ Δ → CoordinateRankEmbedding D M w z Δ → P c D M w z Δ
 def LinearRelationBound : Prop := forAllCoordinateEmbeddings fun c D _ M _ _ Δ => ∀ (k r' n : ℕ) (u : Vec2 D.n ℝ → Fin r' → ℂ) (h g : Vec2 D.n ℝ → Fin n → ℂ) (k' : ℕ)
-  S (B : ℝ), 0 ≤ B → HolomorphicGrowth D M (k + k') S → (∀ i, D.hFLe3 M k (u · i)) → LinearIndependent ℂ (fun i (y : D.X) => u y i) →
-  (∀ j, D.hFLe3 M k' (g · j) ∧ ∃ a, ∀ y ∈ D.X, h y j = a ⬝ᵥ u y) → (∀ y ∈ D.X, h y ≠ 0 ∧ ∃ s : ℂ, g y = s • h y) →
+  S (B : ℝ), 0 ≤ B → HolomorphicGrowth D M (k + k') S → (∀ i, D.IsAutomorphicForm M k (u · i)) → LinearIndependent ℂ (fun i (y : D.X) => u y i) →
+  (∀ j, D.IsAutomorphicForm M k' (g · j) ∧ ∃ a, ∀ y ∈ D.X, h y j = a ⬝ᵥ u y) → (∀ y ∈ D.X, h y ≠ 0 ∧ ∃ s : ℂ, g y = s • h y) →
   (∃ y ∈ D.X, g y ≠ 0) → (∀ y ∈ S, HasBoundedRepresentative B (u y) ∧ (g y ≠ 0 → HasBoundedRepresentative B (g y))) → ∃ (lam : ℂ) (a : Fin n → Fin r' → ℂ), lam ≠ 0 ∧
     (∀ j i, IsBoundedAlgebraic ((Δ + k + n + B + 2) ^ c) (a j i)) ∧ ∀ y ∈ D.X, ∀ j, lam * h y j = a j ⬝ᵥ u y
 def existsGoodWronskianScalar : Prop := forAllCoordinateEmbeddings fun c D _ M w z Δ => ∀ r' (u : Vec2 D.n ℝ → Fin r' → ℂ) β Q S (B : ℝ), 0 ≤ B → ExpansionTermIndex D β →
   (Δ + 2) ^ c ≤ Q → HolomorphicGrowth D M Q S → LinearIndependent ℂ (fun i (y : D.X) => u y i) →
-  (∀ f, D.hFLe3 M (w * (w * (expTwoPiIDeriv D + 1) + 1)) f ↔ ∃ a, ∀ y ∈ D.X, f y = a ⬝ᵥ u y) → (∀ y ∈ S, HasBoundedRepresentative B (z y) ∧ HasBoundedRepresentative B (u y)) →
+  (∀ f, D.IsAutomorphicForm M (w * (w * (expTwoPiIDeriv D + 1) + 1)) f ↔ ∃ a, ∀ y ∈ D.X, f y = a ⬝ᵥ u y) → (∀ y ∈ S, HasBoundedRepresentative B (z y) ∧ HasBoundedRepresentative B (u y)) →
     ∃ lam, logBalancedWordCount D M w z β lam Q ((Δ + B + 2) ^ c)
 def wronskianNonvanishingProjection : Prop := forAllCoordinateEmbeddings fun _ D r M _ z _ => ∀ β, ExpansionTermIndex D β → ∀ y ∈ D.X, ∃ A : Matrix (Fin (expTwoPiIDeriv D + 1)) (Fin r) ℂ,
-  (∀ i, Int D.X Set.univ 1 (z · i) fun x => A *ᵥ z x) ∧ (∀ x ∈ D.X, Orthogonal2 (A *ᵥ z x) (A *ᵥ z y) →
+  (∀ i, Int D.X Set.univ 1 (z · i) fun x => A *ᵥ z x) ∧ (∀ x ∈ D.X, NonzeroScalarProportional (A *ᵥ z x) (A *ᵥ z y) →
     local_constancy_of_analytic_ring D β (fun x => A *ᵥ z x) x ≠ 0) ∧ ∃ K ⊆ D.X, IsCompact K ∧ ∀ᶠ p in nhds (A *ᵥ z y), ∀ x ∈ D.X,
-      Orthogonal2 (A *ᵥ z x) p → x ∈ relfinrank_bounds_of_orbit_card (D.level2 M) K
+      NonzeroScalarProportional (A *ᵥ z x) p → x ∈ relfinrank_bounds_of_orbit_card (D.level2 M) K
 def heightBound24 : Prop := forAllCoordinateEmbeddings fun c D _ M w z Δ => ∀ β lam (B : ℝ), 0 ≤ B → logBalancedWordCount D M w z β lam ((Δ + 2) ^ c) B →
   ∀ Ξ : Finset _, ↑Ξ ⊆ D.X → ∃ s 𝔇, GaussianRayAgreement D z Ξ ((Δ + B + Real.log (1 + Ξ.card) + 2) ^ c) s 𝔇 ∧ ∃ d, d ≠ 0 ∧
     IsBoundedAlgebraic ((Δ + B + Real.log (1 + Ξ.card) + 2) ^ c) d ∧ IntegralBoundedRelation D.X ((Δ + B + Real.log (1 + Ξ.card) + 2) ^ c)
@@ -151,9 +151,9 @@ def crossIntegralityBound : Prop := ∀ n, ∃ c : ℕ, ∀ (D D' : Datum2) (r r
     LocalPowers D'.X (fun y => z (reindexRat α y)) z' ν → LocalPowers D'.X z' (fun y => z (reindexRat α y)) ν →
       ∃ j, D'.IsHolomorphicAtIdentity j ∧ ExplicitAbc D'.X ((Δ + B + Real.log (N * ν) + 2) ^ c) d w' w (fun y => j y • z (reindexRat α y)) z'
 def uniformDimensionWitnessBound : Prop := forAllCoordinateEmbeddings fun c D _ M _ _ Δ => ∀ (k k' n n' r' : ℕ) (a : Vec2 D.n ℝ → Fin n → ℂ) (b : Vec2 D.n ℝ → Fin n' → ℂ)
-  (u : Vec2 D.n ℝ → Fin r' → ℂ) S (B : ℝ), 0 ≤ B → 0 < k → 0 < k' → k + k' + n + n' ≤ Δ → HolomorphicGrowth D M ((Δ + 2) ^ c) S → (∀ i, D.hFLe3 M k (a · i)) →
-  (∀ i, D.hFLe3 M k' (b · i)) → LinearIndependent ℂ (fun i (y : D.X) => u y i) →
-  (∀ f, D.hFLe3 M (k * k') f ↔ ∃ x, ∀ y ∈ D.X, f y = x ⬝ᵥ u y) → (∀ i, Int D.X Set.univ k' (u · i) a ∧ Int D.X Set.univ k (u · i) b) →
+  (u : Vec2 D.n ℝ → Fin r' → ℂ) S (B : ℝ), 0 ≤ B → 0 < k → 0 < k' → k + k' + n + n' ≤ Δ → HolomorphicGrowth D M ((Δ + 2) ^ c) S → (∀ i, D.IsAutomorphicForm M k (a · i)) →
+  (∀ i, D.IsAutomorphicForm M k' (b · i)) → LinearIndependent ℂ (fun i (y : D.X) => u y i) →
+  (∀ f, D.IsAutomorphicForm M (k * k') f ↔ ∃ x, ∀ y ∈ D.X, f y = x ⬝ᵥ u y) → (∀ i, Int D.X Set.univ k' (u · i) a ∧ Int D.X Set.univ k (u · i) b) →
   (∃ I : Fin (expTwoPiIDeriv D + 1) → _, IsNondegenerate2 D.X fun y => b y ∘ I) → (∀ y ∈ D.X, b y ≠ 0) →
   (∀ y ∈ S, HasBoundedRepresentative B (a y) ∧ HasBoundedRepresentative B (b y) ∧ HasBoundedRepresentative B (u y)) → ∃ d ρ : ℂ, d ≠ 0 ∧ IsBoundedAlgebraic ((Δ + B + 2) ^ c) d ∧
     ExplicitAbc D.X ((Δ + B + 2) ^ c) d k' k (fun y => ρ • a y) b
@@ -163,11 +163,11 @@ def embeddingFactorizationBound : Prop := ∀ n, ∃ c : ℕ, ∀ (D D' : Datum2
     ∀ p ∈ 𝓓, isIrreducibleDatum p.1 ∧ p.1.n = D.n ∧ AdmissibleExtension D' p.1 p.2 1 ((X + 2) ^ c) ∧ (∀ t' t B l' y, ExponentVector p.1 p.2 t' t → HasCompatibleGaloisLift D' B (t' 0) l' →
       reindexRat l' y = y → SubFamily D' B y → ∃ l, HasCompatibleGaloisLift p.1 ((X + B + 2) ^ c) (t 0) l ∧ reindexRat l (reindexRat p.2 y) = reindexRat p.2 y ∧
         SubFamily p.1 ((X + B + 2) ^ c) (reindexRat p.2 y)) ∧ ∃ j, D'.IsHolomorphicAtIdentity j ∧ ∀ M w r (z : _ → Fin r → ℂ) Δ, CoordinateRankEmbedding p.1 M w z Δ →
-        (∀ i, D'.hFLe3 M (e * w) fun y => j y ^ w * z (reindexRat p.2 y) i) ∧ ∀ M' k f, 0 < M' → D'.hFLe3 M' (e * w * k) f →
+        (∀ i, D'.IsAutomorphicForm M (e * w) fun y => j y ^ w * z (reindexRat p.2 y) i) ∧ ∀ M' k f, 0 < M' → D'.IsAutomorphicForm M' (e * w * k) f →
           Int D'.X Set.univ k f fun y => j y ^ w • z (reindexRat p.2 y)
 def boundedSectionSpan : Prop := ∀ n w₀, 0 < w₀ → ∃ c : ℕ, ∀ (D : Datum2) (X M : ℕ), D.n ≤ n → 2 ≤ expTwoPiIDeriv D → isIrreducibleDatum D → |(killingMatrix2 D.L ℤ).det| ≤ X → 0 < M →
   3 ∣ M → M ≤ X → ∃ w, w₀ ∣ w ∧ ∀ r (z : Vec2 D.n ℝ → Fin r → ℂ), LinearIndependent ℂ (fun i (y : D.X) => z y i) →
-    (∀ f, D.hFLe3 M w f ↔ D.IsHolomorphicAtIdentity f ∧ ∃ a, ∀ y ∈ D.X, f y = a ⬝ᵥ z y) → (∀ i, D.hFLe3 M w (z · i)) → CoordinateRankEmbedding D M w z ((X + 2) ^ c)
+    (∀ f, D.IsAutomorphicForm M w f ↔ D.IsHolomorphicAtIdentity f ∧ ∃ a, ∀ y ∈ D.X, f y = a ⬝ᵥ z y) → (∀ i, D.IsAutomorphicForm M w (z · i)) → CoordinateRankEmbedding D M w z ((X + 2) ^ c)
 def mainOfInputs (S : Scheme2) : Prop := (∀ D₀, ApproxStatement D₀ → isIrreducibleDatum D₀ → 2 ≤ expTwoPiIDeriv D₀) → boundedSectionSpan → boundedHeightBasis S → RationalImageAndCanonicalHeightBound S → boundedIntegralityClosure → existsGoodWronskianScalar → heightBound24 → crossIntegralityBound → uniformDimensionWitnessBound →
   embeddingFactorizationBound → ModelProjectiveEmbeddingBounds S
 

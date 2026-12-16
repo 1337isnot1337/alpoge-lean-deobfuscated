@@ -90,7 +90,7 @@ theorem main_bound_of_auxiliary_inputs (ub : BoundTransferStatement) (dg : Bound
     subset_rfl subset_rfl ((Nat.mul_le_mul_right _ (Finset.card_filter_le _ _)).trans_eq (mul_assoc _ _ _).symm)
   exact fun k => dimBound_mono (b k) subset_rfl subset_rfl (Nat.mul_le_mul_right _ (a.trans_eq (mul_assoc _ _ _).symm))
 
-theorem left_independent_input_proof (hLower8 : Siegel2.F.ProductExpansionNormBounds) (p2 : Siegel2.F.BinaryPolynomial2) {A κ : Type} [Fintype κ] {X W : Set A} {θ : A → κ → ℂ} {𝒯} (h : Siegel2.F.ImportedModel X θ 𝒯)
+theorem exists_mem_superset_of_countable_closed_cover (hLower8 : Siegel2.F.ProductExpansionNormBounds) (p2 : Siegel2.F.BinaryPolynomial2) {A κ : Type} [Fintype κ] {X W : Set A} {θ : A → κ → ℂ} {𝒯} (h : Siegel2.F.ImportedModel X θ 𝒯)
     (s : Siegel2.F.Subvariety2 X (coordForm θ) W) {𝒞 : Set (Set A)} (c : 𝒞.Countable) (cl : ∀ Y ∈ 𝒞, Siegel2.F.Closed2 X (coordForm θ) Y) (le : W ⊆ ⋃₀ 𝒞) :
     ∃ Y ∈ 𝒞, W ⊆ Y := by
   choose! t ht using fun Y m => ((hLower8 A κ X θ).1 Y (cl Y m)).1
@@ -149,7 +149,7 @@ theorem leafOrbit_maximal_in_twistedFixedSet (al : ThetaAlgebraicityFromTorsion)
     exact ⟨γ * β⁻¹, mul_mem g (inv_mem (roundedWeight_le_scaled hCubeMul u)), by rw [hDeltaConj j β γ y e, ((mem_leaf_fixedSpace_iff h).1 n).2, arithmeticAction_mul_apply, arithmetic_action_inv_apply2]⟩
   haveI : Countable (SquareMatrix D.n ℤ) := inferInstanceAs (Countable (Fin D.n → Fin D.n → ℤ))
   haveI : Countable (IntGL D.n) := Units.val_injective.countable
-  obtain ⟨_, ⟨γ, ⟨g, -⟩, rfl⟩, sub⟩ := left_independent_input_proof hLower8 p2 b.model hWMem ((Set.to_countable {γ : Fin s → IntGL D.n | (∀ j, γ j ∈ D.level2 3) ∧
+  obtain ⟨_, ⟨γ, ⟨g, -⟩, rfl⟩, sub⟩ := exists_mem_superset_of_countable_closed_cover hLower8 p2 b.model hWMem ((Set.to_countable {γ : Fin s → IntGL D.n | (∀ j, γ j ∈ D.level2 3) ∧
       ∃ y ∈ D.X, ∀ j, modularAction D (castMap2 (γ j) * δ j) y = y}).image fun γ => relfinrank_bounds_of_orbit_card (D.level2 M) {y ∈ D.X | ∀ j, modularAction D (castMap2 (γ j) * δ j) y = y}) (by
     rintro _ ⟨γ, ⟨g, y, n, e⟩, rfl⟩
     beta_reduce

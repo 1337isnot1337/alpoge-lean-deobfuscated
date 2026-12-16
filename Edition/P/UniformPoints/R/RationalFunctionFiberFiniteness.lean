@@ -83,7 +83,7 @@ theorem exists_polynomial_separating_point {Y : Set (ι → M)} (f : Y.Finite) (
   refine ⟨∏ y ∈ f.toFinset, l y, (map_prod _ _ _).trans_ne (Finset.prod_ne_zero_iff.2 fun y _ => hNonzero68 y), fun y m s => ?_⟩
   exact l1 y (Finset.prod_ne_zero_iff.1 ((map_prod _ _ _).symm.trans_ne s) y (f.mem_toFinset.2 m))
 include iso hDegreeLe19 h in
-theorem left_independent_input_proof [Fintype τ] {E : Type} [Field E] [Algebra k E] [Algebra E L] [IsScalarTower k E L] [FiniteDimensional E L] (top : adjoin E (range ξ) = ⊤) {u : τ → E} {p q : τ → MvPolynomial ι k}
+theorem finrank_le_of_algebraicIndependent_ratFun [Fintype τ] {E : Type} [Field E] [Algebra k E] [Algebra E L] [IsScalarTower k E L] [FiniteDimensional E L] (top : adjoin E (range ξ) = ⊤) {u : τ → E} {p q : τ → MvPolynomial ι k}
     (dp : ∀ i, (p i).totalDegree ≤ c) (dq : ∀ i, (q i).totalDegree ≤ c) (q0 : ∀ i, aeval ξ (q i) ≠ 0) (e : ∀ i, algebraMap E L (u i) = aeval ξ (p i) / aeval ξ (q i))
     (hIndep89 : AlgebraicIndependent k u) (al : Algebra.IsAlgebraic (Algebra.adjoin k (range fun i => aeval ξ (p i) / aeval ξ (q i))) L) : finrank E L ≤ B := by
   have := charZero_of_injective_algebraMap (algebraMap k E).injective
@@ -121,7 +121,7 @@ theorem indexWeight [Finite τ] {v : τ → L} (tb : IsTranscendenceBasis k v)
   have fd := finiteDimensional_adjoin (K := adjoin k (range v)) (S := range ξ) fun x _ => Algebra.IsIntegral.isIntegral x
   rw [top'] at fd
   have := (topEquiv (F := adjoin k (range v)) (E := L)).toLinearEquiv.finiteDimensional
-  exact (minpoly.natDegree_le a).trans (left_independent_input_proof iso hDegreeLe19 h top' (u := fun i => ⟨v i, subset_adjoin k _ ⟨i, rfl⟩⟩) dp dq q0 (fun i => (e i).symm) (.of_comp (val _) tb.1)
+  exact (minpoly.natDegree_le a).trans (finrank_le_of_algebraicIndependent_ratFun iso hDegreeLe19 h top' (u := fun i => ⟨v i, subset_adjoin k _ ⟨i, rfl⟩⟩) dp dq q0 (fun i => (e i).symm) (.of_comp (val _) tb.1)
     ((funext e).symm ▸ tb.isAlgebraic))
 theorem reduction_main [Fintype σ] (c1 : 1 ≤ c) {w : Option σ → L} (r : ∀ i, ∃ p q : MvPolynomial ι k, p.totalDegree ≤ c ∧ q.totalDegree ≤ c ∧ aeval ξ q ≠ 0 ∧ aeval ξ p / aeval ξ q = w i)
     (ind : AlgebraicIndependent k (w ∘ some)) (n : ¬ AlgebraicIndependent k w) : ∃ R, RingHom.ker (aeval (R := k) w) = Ideal.span {R} ∧

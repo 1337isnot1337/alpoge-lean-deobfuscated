@@ -61,7 +61,7 @@ def chartIntegralityStatement : Prop := ∀ (N n d q M : ℕ) (k A L J T I : Typ
   (η : I × Fin n → L) (y : Fin q → L) (x : I → Fin N → L) (D : T ⊕ I × Fin n → Derivation k L L) (g : L),
   (∀ j, (G j).IsHomogeneous d) → (∀ i, On2 (gen G) φ (x i)) → (∀ c, φ c ∈ Algebra.adjoin k (Set.range y)) →
   (∀ i, (∀ u, D (.inl u) (y i) ∈ Algebra.adjoin k (Set.range y)) ∧ ∀ u, D (.inr u) (y i) = 0) →
-  IntermediateField.adjoin k (Set.range y ∪ {w | ∃ i j j', w = x i j / x i j'}) = ⊤ → UniformBounds2.hFLe3 (Sum.elim t η) D →
+  IntermediateField.adjoin k (Set.range y ∪ {w | ∃ i j j', w = x i j / x i j'}) = ⊤ → UniformBounds2.TranscendenceBasisWithDualDerivations (Sum.elim t η) D →
   UniformBounds2.TaggedIndex D M (fun _ => 1) g → ∀ O : ValuationSubring L, Over k O → (∀ i, y i ∈ O) → chartDetIntegral φ G x D M g O
 
 def HoldsForGenericSmoothData (Q : ∀ (N _n _d p : ℕ) (E J H : Type) [Field E] [Algebra AlgNumbers E] [Fintype J] (_ : Fin p → E)

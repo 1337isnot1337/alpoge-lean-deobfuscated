@@ -55,7 +55,7 @@ theorem exists_finsupp_indicator (s : Finset ℕ) :
     ∃ β : ℕ →₀ ℝ, β.support ⊆ s ∧ ∀ i, β i = if i ∈ s then 1 else 0 := by
   exact ⟨Finsupp.indicator s fun _ _ => 1, Finsupp.support_indicator_subset _ _, fun i => by
     simp [Finsupp.indicator_apply]⟩
-variable [W.IsDense] {D : WeightedSupportData W} {η l : ℝ} (h : Orthogonal2 p η l) {G : DigitFamily W j} (hG : Good D η l j G)
+variable [W.IsDense] {D : WeightedSupportData W} {η l : ℝ} (h : WindowBounds p η l) {G : DigitFamily W j} (hG : Good D η l j G)
   {g : LinearGroup p j}
 omit h hG in
 theorem shear_compatible_of_supported_and_fixed {β : ℕ →₀ ℝ} {u : W.M.F} (hu : SupportedOn (initialCoordSet (p ^ (j + 1)) evenEmbedding d) u)
@@ -121,7 +121,7 @@ theorem subspace_lift_sum_shear_compatible_and_gram_eq {baseSubmodule : Submodul
 end MixedLift
 open MixedLift
 
-variable [W.IsDense] {D : WeightedSupportData W} {η l : ℝ} (h : Orthogonal2 p η l) {G : DigitFamily W j} (hG : Good D η l j G)
+variable [W.IsDense] {D : WeightedSupportData W} {η l : ℝ} (h : WindowBounds p η l) {G : DigitFamily W j} (hG : Good D η l j G)
   {baseSubmodule otherSubmodule : Submodule (ZMod p) (CoordSpace p)}
 include h hG
 theorem subspace_lift_shear_compatible_and_gram_eq (hB : baseSubmodule ≤ initialCoordSubspace p d) {g : LinearGroup p j} (hg : finitaryLinearGroup.Support2 g d) (β : ℕ →₀ ℝ)

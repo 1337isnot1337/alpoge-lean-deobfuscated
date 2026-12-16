@@ -126,7 +126,7 @@ theorem CurveConstructionSteps.before (s : CurveConstructionSteps) (f : Extended
   have hSecondCompanion2 := s.tensorBaseChange hExtension12 hCompanion4
   have hHeightBound33 := s.genusInvariance e hGeneratorData2 hArithmeticData2 hHeightAux18 hSecondCompanion2
   have hFieldAux14 := s.commonExtension
-  have hDiscriminant2 := s.localDimension hGeneratorData2 hNormalize4 scaled3 hLocalData9 hGeneratorAux2
+  have hDiscriminant2 := s.singlePoleFunction hGeneratorData2 hNormalize4 scaled3 hLocalData9 hGeneratorAux2
   have hNormAux7 := s.poleSpaceBounds hLocalData9
   have hNormBound27 := s.globalPoleBounds e hExtension12 hGeneratorData2 hLocalData9 hDiscriminant2 hNormAux7
   have hDegreeAux13 := s.poleDegreeBounds e hExtension12 hGeneratorData2
@@ -193,7 +193,7 @@ theorem CurveConstructionSteps.before (s : CurveConstructionSteps) (f : Extended
   have hEquivAux4 := s.birationalLaurentFrames hEquivInput
   have words' := s.curveFunctionFields hArithmeticData2 hKernelInput hScalarAux2 hSections7
   have hSectionAux3 := s.curvesFromSections hLocalData9 hDegreeBound18 sections' hKernelInput hSections7
-  have hModelInput6 := s.heightAndModelReduction hGlobalMatrixApproximationBound hGroupInput
+  have hModelInput6 := s.curveConstruction hGlobalMatrixApproximationBound hGroupInput
   have hComparisonInput5 := s.genusComparison hArithmeticData2 hKernelAux2 hEquivInput hGlobalMatrixApproximationBound hGroupInput words'
   have hLocalModel6 := s.genusInputs hSubspaceInput hArithmeticAux2 hAtlasExistenceReduction hChartInput2 hChartReduction hEquivInput hGlobalMatrixApproximationBound
     hGlobalInput4 hLocalBound19 hGroupInput words'

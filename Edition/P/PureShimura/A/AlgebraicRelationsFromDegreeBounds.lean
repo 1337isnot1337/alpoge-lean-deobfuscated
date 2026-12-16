@@ -90,10 +90,10 @@ theorem countable_adjoin_properties (K : Subfield ℂ) [Countable K] (t : Fin w 
   ⟨Cardinal.mk_le_aleph0_iff.1 ((Subfield.cardinalMk_closure_le_max _).trans (max_le (Cardinal.mk_le_aleph0_iff.2
     ((countable_range _).union (countable_range _)).to_subtype) le_rfl)), fun y u => (IntermediateField.adjoin K (range t)).algebraMap_mem ⟨y, u⟩,
     fun i => IntermediateField.subset_adjoin K _ ⟨i, rfl⟩⟩
-theorem orthogonal_of_chain {x y x' y' : κ → ℂ} : Siegel2.Orthogonal2 x x' → Siegel2.Orthogonal2 x' y' → Siegel2.Orthogonal2 y y' → Siegel2.Orthogonal2 x y := by
+theorem orthogonal_of_chain {x y x' y' : κ → ℂ} : Siegel2.NonzeroScalarProportional x x' → Siegel2.NonzeroScalarProportional x' y' → Siegel2.NonzeroScalarProportional y y' → Siegel2.NonzeroScalarProportional x y := by
   rintro ⟨a, a0, rfl⟩ ⟨b, hbNeZero, rfl⟩ ⟨c, c0, e⟩
   exact ⟨c⁻¹ * (b * a), mul_ne_zero (inv_ne_zero c0) (mul_ne_zero hbNeZero a0), by rw [mul_smul, mul_smul, e, inv_smul_smul₀ c0]⟩
-theorem ratios_of_conjugate_orthogonal {x y : κ → ℂ} {σ : ℂ ≃+* ℂ} {c₀} (h : Siegel2.Orthogonal2 (fun i => σ (x i)) y) (u : x c₀ ≠ 0) :
+theorem ratios_of_conjugate_orthogonal {x y : κ → ℂ} {σ : ℂ ≃+* ℂ} {c₀} (h : Siegel2.NonzeroScalarProportional (fun i => σ (x i)) y) (u : x c₀ ≠ 0) :
     y c₀ ≠ 0 ∧ ∀ k, y k / y c₀ = σ (x k / x c₀) := by
   obtain ⟨a, a0, rfl⟩ := h
   exact ⟨mul_ne_zero a0 ((map_ne_zero σ).2 u), fun k => (mul_div_mul_left _ _ a0).trans (map_div₀ σ _ _).symm⟩

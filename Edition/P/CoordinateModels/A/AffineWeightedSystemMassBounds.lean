@@ -43,7 +43,7 @@ theorem nonempty_witt_lift_of_degree_cutoff {p : ℕ} [Fact p.Prime] {A : Type} 
   exact ⟨⟨π, e, ϱ, μ, hd, (funext hμ : (fun β => μ (MvPolynomial.X β)) = ν) ▸ hL, b, hb⟩⟩
 theorem AsympMonotone.cut2 {B : Type} [Fintype B] [DecidableEq B] {p : ℕ} [Fact p.Prime] {j : B → ℕ}
     {Ω : FiniteRankModel.{0} (PrimeFieldClosure2 p)} {κ : ℝ}
-    {X : GeometricPoint2 p Ω j κ} {P : Orthogonal2} {D : ℕ} (m : AsympMonotone X P D) (h : P.R + P.Δ + 3 ≤ p)
+    {X : GeometricPoint2 p Ω j κ} {P : AuxiliaryEstimateParameters} {D : ℕ} (m : AsympMonotone X P D) (h : P.R + P.Δ + 3 ≤ p)
     (I : WittPolynomials.WittMultiIndex (slotLengths j)) (β : B)
     (hI : p ^ (D + j β + 1) ≤ WittPolynomials.slotDegree p I β) : m.a.T I = 0 := by
   refine CommutingPolynomialEvaluation.eq_zero_of_mul_proj_eq_zero m.a.G fun d => ?_
@@ -93,7 +93,7 @@ theorem exceptional_le_main : S.X.CoordPolynomial S.P ≤ S.X.M S.P :=
 private theorem region_diff_eq_simplex_slice :
     S.P.admissibleRegion \ S.P.exceptionalRegion = S.P.secondCoordSlice (simplex (WittPolynomials.CoordIndex dep) S.P.N) := by
   ext ω
-  simp [Orthogonal2.admissibleRegion, Orthogonal2.exceptionalRegion, Orthogonal2.secondCoordSlice, Orthogonal2.sumStrip, simplex, weightedSimplex, forall_and]
+  simp [AuxiliaryEstimateParameters.admissibleRegion, AuxiliaryEstimateParameters.exceptionalRegion, AuxiliaryEstimateParameters.secondCoordSlice, AuxiliaryEstimateParameters.sumStrip, simplex, weightedSimplex, forall_and]
   tauto
 private theorem measurableSet_simplex : MeasurableSet (simplex (WittPolynomials.CoordIndex dep) S.P.N) := by
   simp only [simplex, weightedSimplex, Set.setOf_and, Set.setOf_forall]
@@ -163,10 +163,10 @@ theorem high_degrees_le_lift_exceptional : S.m.a.G.sub2 {d | S.P.N + Fintype.car
       ∑ β, S.relativeDimensionGain d β} ≤ S.m.lift (S.X.CoordPolynomial S.P) := by
   refine S.m.a.G.scheme_sub_le_sum_pair fun d hd => (S.m.singleton_le_lift_cell d).trans (S.m.mono (S.X.C.cell_mono_ae
     (S.P.measurableSet_truncated_strip.inter ?_) S.P.measurableSet_boundary_region (HasSubset.Subset.eventuallyLE ?_)))
-  · simp only [Orthogonal2.y, Set.setOf_forall]
+  · simp only [AuxiliaryEstimateParameters.y, Set.setOf_forall]
     exact .iInter fun β => measurableSet_le (by fun_prop) measurable_const
   rintro ω ⟨⟨hWitness, hx⟩, hy⟩
-  simp only [Orthogonal2.y, Orthogonal2.sumStrip, lowerUnit, abs_le, Set.mem_setOf_eq] at hWitness hy
+  simp only [AuxiliaryEstimateParameters.y, AuxiliaryEstimateParameters.sumStrip, lowerUnit, abs_le, Set.mem_setOf_eq] at hWitness hy
   refine ⟨fun β => ⟨(hWitness β).1, (hx β).1⟩, Or.inr (show S.P.N ≤ _ from ?_)⟩
   have := Finset.sum_le_sum fun β (_ : β ∈ Finset.univ) => show
     AuxiliaryEstimate.relativeDimensionGain S.p (coordLevel dep) S.linearSubstitution d β ≤ (ω β).2 + (S.P.Δ + 2) by linarith [(hWitness β).1, (hy β).1]
@@ -177,7 +177,7 @@ theorem lift_exceptional_le_high_degrees : S.m.lift (S.X.CoordPolynomial S.P) �
     S.m.a.G.sub2 {d | S.P.N - 2 * Fintype.card (WittPolynomials.CoordIndex dep) ≤ ∑ β, S.relativeDimensionGain d β} := by
   refine (S.m.lift_cell_le_sub _ S.P.measurableSet_boundary_region).trans
     (S.m.a.G.sub_mono_on_support fun d ⟨ω, ⟨⟨_, hOmegaCond⟩, hWitness, _⟩, hy⟩ _ => ?_)
-  simp only [Orthogonal2.y, Orthogonal2.sumStrip, lowerUnit, abs_le, Set.mem_setOf_eq] at hWitness hy
+  simp only [AuxiliaryEstimateParameters.y, AuxiliaryEstimateParameters.sumStrip, lowerUnit, abs_le, Set.mem_setOf_eq] at hWitness hy
   have := Finset.sum_le_sum fun β (_ : β ∈ Finset.univ) => show
     (ω β).2 ≤ AuxiliaryEstimate.relativeDimensionGain S.p (coordLevel dep) S.linearSubstitution d β + 2 by linarith [(hWitness β).2, (hy β).2]
   rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at this

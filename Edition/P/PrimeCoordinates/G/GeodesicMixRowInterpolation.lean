@@ -60,7 +60,7 @@ variable (hj : j < n)
 include hj
 
 omit [W.IsDense] in
-theorem growth_geodesic_moments_and_bounds (h : Orthogonal2 p η l) {α : ℝ} (hα : α ∈ Set.Icc (0 : ℝ) 1) {E : SampleDomain → ZMod (p ^ n)}
+theorem growth_geodesic_moments_and_bounds (h : WindowBounds p η l) {α : ℝ} (hα : α ∈ Set.Icc (0 : ℝ) 1) {E : SampleDomain → ZMod (p ^ n)}
     (hE : Uniform2 E) : HasGaussianMoments (geodesicPoint α (T.G j E) (T.G (j + 1) E)) ∧
       norm2 (geodesicPoint α (T.G j E) (T.G (j + 1) E)) ^ 2 ≤ (j + 1) * dyadicScale η ∧
       dist (geodesicPoint α (T.G j E) (T.G (j + 1) E)) (T.G (j + 1) E) ^ 2 = (1 - α) ^ 2 * dyadicScale η := by
@@ -109,7 +109,7 @@ theorem three_sample_row_interpolation (hp : 7 ≤ p) {r : LevelFunction W n} (h
 variable {k : ℕ} {c : Fin k → ℤ} (hk : 3 ≤ k) (hc : Function.Injective fun i => (c i : ZMod p))
 include hk hc
 
-theorem row_interpolation_of_alpha_lower (h : Orthogonal2 p η l) {α : ℝ} (hα : 2 * Real.exp (dyadicScale η) / k ≤ α) (hα₁ : α ≤ 1) (s : ℤ) :
+theorem row_interpolation_of_alpha_lower (h : WindowBounds p η l) {α : ℝ} (hα : 2 * Real.exp (dyadicScale η) / k ≤ α) (hα₁ : α ≤ 1) (s : ℤ) :
     let x := fun v : Fin k =>
       lowerScaleNN η l • (geodesicPoint α (T.G j (linearCombo E₁ E₂ (c v))) (T.G (j + 1) (linearCombo E₁ E₂ (c v))) ⊞₂ T.G j E₂)
     (∀ v, (k * norm2 (x v)) ^ 2 - norm2 (hDataZ p c x s) ^ 2 ≤ 2 * k * lo η l * (upperWindow η l - lo η l)) ∧

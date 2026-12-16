@@ -58,7 +58,7 @@ theorem eq_zero_of_zsmul_eq_zero {T V A S S' : Submodule Ω R} {N m c l J q : �
   rw [mul_left_comm]
   exact mul_le_mul' le_rfl p'
 variable [CharZero Ω] [Fintype κ] [DecidableEq κ] [Finite ι] {y : κ → R} {D : κ → Derivation Ω R R}
-theorem frames (hFrameInput9 : UniformBounds2.jacobianBoundAtAllValuations) (hHomog38 : hFLe3 y D) {m : ℕ} (m0 : 0 < m) (s : ι → R) (h : ∀ j, s j ∈ inWidth D m) : ∃ W : Finset R, ∀ j (O : ValuationSubring R), (∀ c, algebraMap Ω R c ∈ O) →
+theorem frames (hFrameInput9 : UniformBounds2.jacobianBoundAtAllValuations) (hHomog38 : TranscendenceBasisWithDualDerivations y D) {m : ℕ} (m0 : 0 < m) (s : ι → R) (h : ∀ j, s j ∈ inWidth D m) : ∃ W : Finset R, ∀ j (O : ValuationSubring R), (∀ c, algebraMap Ω R c ∈ O) →
     ∃ (u : κ → R) (a : R), a * map_log_jacobian_det D u ^ m = s j ∧ (a ∈ O ∧ a ∈ W) ∧ ∀ i, u i ∈ O ∧ u i ∈ W := by
   choose U hU using fun j => DerivationHeights.Val.hCompact2 (k := Ω) (fun (p : (κ → R) × R) O => p.2 * map_log_jacobian_det D p.1 ^ m = s j ∧ p.2 ∈ O ∧ ∀ i, p.1 i ∈ O) fun O o => by
     obtain ⟨u, k, l⟩ := hFrameInput9 Ω R hHomog38.fg κ y D hHomog38 m m0 _ (mem_weightedDerivationSpace_iff.1 (h j)) O o
@@ -87,7 +87,7 @@ theorem pow_mul_mem_span_pow (g : R) (z : ι → R) (l : ℕ) {a : R} (h : a ∈
     ((mul_pow (span Ω {g}) (span Ω (range z)) l).ge (mul_mem_mul (pow_mem_pow _ (mem_span_singleton_self g) l) h))
   rintro _ ⟨_, rfl, _, ⟨j, rfl⟩, rfl⟩
   exact ⟨j, rfl⟩
-theorem exists_term_model_of_multiplier (hFrameInput9 : UniformBounds2.jacobianBoundAtAllValuations) (hundred_le_lam : UniformBounds2.boundedCommonFieldExtension) (hHomog38 : hFLe3 y D) (z : ι → R) {l : ℕ} (hlPos8 : 0 < l) {g : R} (hgNeZero7 : g ≠ 0) (gt : GT.GeneralType2 Ω R) (h : ∀ a ∈ insert 1 (range z), g * a ∈ inWidth D l) :
+theorem exists_term_model_of_multiplier (hFrameInput9 : UniformBounds2.jacobianBoundAtAllValuations) (hundred_le_lam : UniformBounds2.boundedCommonFieldExtension) (hHomog38 : TranscendenceBasisWithDualDerivations y D) (z : ι → R) {l : ℕ} (hlPos8 : 0 < l) {g : R} (hgNeZero7 : g ≠ 0) (gt : GT.GeneralType2 Ω R) (h : ∀ a ∈ insert 1 (range z), g * a ∈ inWidth D l) :
     ∃ e, ∀ J, ∃ (M : ℕ) (x : Fin M → R) (θ : R) (N : ℕ), UniformBoundCertificate Ω y (D ·) x θ (e + l * J) N ∧ span Ω (insert 1 (range z)) ^ J ≤ toFamily2 Ω x := by
   classical
   obtain ⟨Z₀, hZSpec⟩ := id hHomog38.fg

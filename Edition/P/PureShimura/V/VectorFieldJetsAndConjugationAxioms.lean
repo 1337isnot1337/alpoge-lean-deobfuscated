@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.scaleFactor5
 open Matrix Complex Filter Topology
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open EntrywiseAnalyticAt (domainActionMatrix)
 
 section
@@ -133,8 +133,8 @@ def factorization3 : Prop := ∀ (D : Datum2) (K : LocalAlgebraicChart D) (c : H
 def ModelTransitionBounds : Prop := ForAllExpansions fun {D} K k {_} θ => ∀ (c : HasBoundedDuplicationModel D) θ' m G (G' : Vec2 D.n ℝ → SquareMatrix D.n ℂ) S, IsEquivariantMatrixForm D (k * m) G → K.IsComponentwiseRelated c k θ θ' →
   (∀ a b, K.J c (k * m) (G · a b) (G' · a b)) → PolynomialAction D S → IsPreconnected S → c.y' ∈ S →
   (∀ x ∈ S, (∀ i, isChartAnalyticAt D (θ' · i) x) ∧ ∀ a b, isChartAnalyticAt D (G' · a b) x) → ∀ x ∈ S,
-    (∀ 𝒯, D.Base 3 θ 𝒯 → (∃ T ∈ 𝒯, ∏ i ∈ T, θ' x i ≠ 0) → θ' x ≠ 0 → ∃ y ∈ D.X, Orthogonal2 (θ' x) (c.σ ∘ θ y)) ∧
-    ∀ y ∈ D.X, (G' x).det ≠ 0 → Orthogonal2 (θ' x) (c.σ ∘ θ y) → ∃ d : HasBoundedDuplicationModel D, d.σ = c.σ ∧ d.y = y ∧ d.y' = x ∧ K.IsComponentwiseRelated d k θ θ' ∧
+    (∀ 𝒯, D.Base 3 θ 𝒯 → (∃ T ∈ 𝒯, ∏ i ∈ T, θ' x i ≠ 0) → θ' x ≠ 0 → ∃ y ∈ D.X, NonzeroScalarProportional (θ' x) (c.σ ∘ θ y)) ∧
+    ∀ y ∈ D.X, (G' x).det ≠ 0 → NonzeroScalarProportional (θ' x) (c.σ ∘ θ y) → ∃ d : HasBoundedDuplicationModel D, d.σ = c.σ ∧ d.y = y ∧ d.y' = x ∧ K.IsComponentwiseRelated d k θ θ' ∧
       d.h * (G y).map c.σ = d.s ^ (k * m) • (c.h * G' x) ∧ K.lam d ^ k = K.lam c ^ k
 def LocalImmersionStatement : Prop := ForAllExpansions fun {D} K _ {r} θ => ∀ y ∈ D.X, ∃ I : Fin (K.N + 1) → Fin r,
   Function.Injective (fderiv ℂ (fun p a => K.hat 1 (θ · (I a)) p) (1, K.cd y)) ∧ ∀ i, ∃ (j : ℕ) (P : MvPolynomial (Option (Fin (K.N + 1))) ℂ),

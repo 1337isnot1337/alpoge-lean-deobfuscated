@@ -33,7 +33,7 @@ theorem hPos12 {κ : Type} [Fintype κ] (ξ : κ → k) : 0 ≤ ht ξ :=
   div_nonneg (Finset.sum_nonneg fun _ _ => Height.zero_le_logHeight₁ _) (Nat.cast_nonneg _)
 end
 
-theorem discriminant_estimates_le_bound {r c c' W q A A' B L H d n t : ℝ} (hrNonneg3 : 0 ≤ r) (c0 : 0 ≤ c) (hcNonneg : 0 ≤ c') (hOneLeQ8 : 1 ≤ q) (A1 : 1 ≤ A) (importedConstantZero : 0 ≤ B)
+theorem mul_add_le_div_add_of_linear_bound {r c c' W q A A' B L H d n t : ℝ} (hrNonneg3 : 0 ≤ r) (c0 : 0 ≤ c) (hcNonneg : 0 ≤ c') (hOneLeQ8 : 1 ≤ q) (A1 : 1 ≤ A) (importedConstantZero : 0 ≤ B)
     (hLNonneg18 : 0 ≤ L) (t0 : 0 ≤ t) (d1 : 1 ≤ d) (n0 : 0 ≤ n) (w : 2 * r * c + 2 + c' + n ≤ W) (hA : W * q ^ 3 * A ≤ A')
     (ht : t = r * H / A' + B) (h : H ≤ c * (L + (c' + 1) * (d * q) ^ 2 + q * t)) :
     q ^ 3 * t + n ≤ L / A + W * q ^ 3 * (d ^ 2 + B) := by
@@ -164,7 +164,7 @@ theorem exists_uniform_theta_ratio_bound (wt : WeightedTensor) (h0 : GlobalSecti
       exact hDProp powAct m0 hK commutatorPreimage_eq hIndexCond hy s.1 m' i'.1 s.2)
     fun O _ ⟨σ, a, s⟩ => ⟨_, Finset.mem_filter.2 ⟨hT σ s, σ, s, rfl⟩, σ, a, rfl⟩
   refine localProduct_mono (localProduct_union wt hWtFilter ((wt k).2.1 N hNBound) fun O ⟨σ, a, e⟩ => (un O σ a).symm.imp_left fun z => ⟨σ, a, z, e⟩) (fun _ => id)
-    (le_trans ?_ (discriminant_estimates_le_bound hrNonneg3 (abs_nonneg _) (abs_nonneg _) (by linarith) A1 importedConstantZero rootDiscriminant_nonneg t0 (Nat.one_le_cast.2 finrank_pos)
+    (le_trans ?_ (mul_add_le_div_add_of_linear_bound hrNonneg3 (abs_nonneg _) (abs_nonneg _) (by linarith) A1 importedConstantZero rootDiscriminant_nonneg t0 (Nat.one_le_cast.2 finrank_pos)
       (Real.log_natCast_nonneg N) (Nat.le_ceil _) hA ht' e3))
   rw [Finset.sum_const, nsmul_eq_mul, ← mul_assoc]
   refine add_le_add (mul_le_mul_of_nonneg_right (le_trans ?_ (pow_le_pow_left₀ q0 (by linarith) 3)) t0) le_rfl

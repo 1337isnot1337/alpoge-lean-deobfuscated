@@ -14,14 +14,14 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.T
 open MvPolynomial Filter Topology Set Function PureShimura2 PureShimura2.LinearGroup.isChartPlace MixedShimura3 MixedShimura3.MixedDatum MixedShimura3.T MixedShimura3.M PureShimuraBounds2.U
-open Siegel2 (Orthogonal2 CoordinateFamily)
+open Siegel2 (NonzeroScalarProportional CoordinateFamily)
 open Siegel2.F (Closed2 coordForm IsZeroLocusCorrespondence embed2)
 open MixedShimura2 (co siegelBlockMatrices FixesLowVectors ThetaFamilyStructure)
 open MixedShimura3.LevelStructure4 (projectively_equivalent_symm projectively_equivalent_trans proportional_of_chart_eq ne_zero_of_proportional_right)
 variable {g r j M : ℕ}
 
 theorem shiftedVertexProduct_multiplicative (x : LieAndAnalyticInputs) {D : Datum2} (base_ad_cube_mul_vec : 3 ∣ M) (j : ℕ) : ∀ (E : Datum2) (e : Fin j × Fin D.n ≃ Fin E.n), PeriodDomainPowers.PowerOfTwoConstraints e →
-    (∀ w (f : Fin j → Vec2 D.n ℝ → ℂ), (∀ i, D.hFLe3 M w (f i)) → ∃ F, E.hFLe3 M w F ∧ ∀ p, F (PeriodDomainPowers.shiftedVertexProduct e p) = ∏ i, f i (p i)) ∧
+    (∀ w (f : Fin j → Vec2 D.n ℝ → ℂ), (∀ i, D.IsAutomorphicForm M w (f i)) → ∃ F, E.IsAutomorphicForm M w F ∧ ∀ p, F (PeriodDomainPowers.shiftedVertexProduct e p) = ∏ i, f i (p i)) ∧
     ∀ δ : Fin j → IntGL D.n, (∀ i, δ i ∈ D.level2 M) → ∃ η ∈ E.level2 M, ∀ p, act2 η (PeriodDomainPowers.shiftedVertexProduct e p) = PeriodDomainPowers.shiftedVertexProduct e fun i => act2 (δ i) (p i) := by
   induction j with
   | zero =>
@@ -112,7 +112,7 @@ theorem modularAction_graph_closed {γ δ} (u : FixesLowVectors γ) (v : δ ∈ 
     refine ⟨_, ⟨_, bind₁ (fun i => C (ζ i.1)⁻¹ * rename ((i.1.1, π i.1.1 i.1.2), ·) (G i.2)) P,
       hP.aeval _ fun i => (g1 i.2).rename_isHomogeneous.C_mul _, fun _ => trivial, rfl⟩, fun p w => ?_⟩
     obtain ⟨s, -, hs⟩ := h3 _ w.1
-    have h : Orthogonal2 (co M p.1) fun i => (ζ i)⁻¹ * co M (Siegel2.act2 γ.1 p.1) (i.1, π i.1 i.2) :=
+    have h : NonzeroScalarProportional (co M p.1) fun i => (ζ i)⁻¹ * co M (Siegel2.act2 γ.1 p.1) (i.1, π i.1 i.2) :=
       ⟨s, fun z => MixedShimura2.C.co_ne_zero blockSumEmbedding (MixedShimura2.arithmeticAction_mem_of_terms a.G a.l u w.1) (funext fun i => by simpa [z] using hs (i.1, (π i.1).symm i.2)),
         funext fun i => by
           rw [inv_mul_eq_iff_eq_mul₀ fun z => by simpa [z, e0.ne'] using h1 i, hs, Pi.smul_apply, smul_eq_mul]; ring⟩

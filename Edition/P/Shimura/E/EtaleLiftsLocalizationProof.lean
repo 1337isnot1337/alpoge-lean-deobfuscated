@@ -51,7 +51,7 @@ theorem etale_lifts_under_localization_holds (theta_values_galois_transform : Ga
   have h3 : psiWithZero.card ≤ B := hΨ ▸ (@Finset.card_insert_le _ _ (_) _).trans (by omega)
   have cr : Fintype.card (Fin (C.r 3)) ≤ B := by rw [Fintype.card_fin]; omega
   obtain ⟨q, hq, eq⟩ := PureShimuraBounds2.EffectiveResidueSeparation.exists_common_annihilator_family hB (T := t) (a := fun c => N * b (some c)) cr fun c => h2 _ (hb _).1
-  obtain ⟨W, slotLabels, hPowerLower, exponentialParameterOffset, v0, v1, v2, v3, hInitialBound, hValBound, v6, hLastSpec⟩ := discriminant_estimates_le_bound hB (N := N) (M := M) (n := n) (by omega) (by omega) (by omega)
+  obtain ⟨W, slotLabels, hPowerLower, exponentialParameterOffset, v0, v1, v2, v3, hInitialBound, hValBound, v6, hLastSpec⟩ := exists_E_bounds_le_E_nine hB (N := N) (M := M) (n := n) (by omega) (by omega) (by omega)
   generalize E 1 B = c1 at hq v1
   have x1 := (PureShimuraBounds2.EffectiveResidueSeparation.Place2.const (X := W) e).mul .id2
   have hMulId := x1.mul .id2

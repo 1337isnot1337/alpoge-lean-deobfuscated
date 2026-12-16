@@ -24,9 +24,9 @@ theorem triv {D : σ → Derivation k K K} {O : ValuationSubring K} (h : ∀ a, 
   obtain ⟨u, m, l⟩ := h a
   rw [one_mul, pow_one] at l
   exact ⟨u, m, (a2.trans l).trans ((le_self_pow (a1.trans l) m0.ne').trans (one_mul _).ge)⟩
-theorem jacobian_eq_one_of_dual2 {z : σ → K} {D : σ → Derivation k K K} (f : hFLe3 z D) : map_log_jacobian_det D z = 1 := (congrArg _ (Matrix.ext f.dual)).trans Matrix.det_one
-variable [CharZero k] [Algebra K M] [IsScalarTower k K M] {z : σ → K} {D : σ → Derivation k K K} (f : hFLe3 z D) {y : M} {E : Option σ → Derivation k M M}
-  (F : hFLe3 (Option.elim · y (algebraMap K M ∘ z)) E)
+theorem jacobian_eq_one_of_dual2 {z : σ → K} {D : σ → Derivation k K K} (f : TranscendenceBasisWithDualDerivations z D) : map_log_jacobian_det D z = 1 := (congrArg _ (Matrix.ext f.dual)).trans Matrix.det_one
+variable [CharZero k] [Algebra K M] [IsScalarTower k K M] {z : σ → K} {D : σ → Derivation k K K} (f : TranscendenceBasisWithDualDerivations z D) {y : M} {E : Option σ → Derivation k M M}
+  (F : TranscendenceBasisWithDualDerivations (Option.elim · y (algebraMap K M ∘ z)) E)
 include f F
 theorem jacobian_det_option_eq_algebra_map (h : σ → K) : map_log_jacobian_det E (Option.elim · y (algebraMap K M ∘ h)) = algebraMap K M (map_log_jacobian_det D h) := by
   have _ := f.tb.isAlgebraic_field

@@ -162,26 +162,26 @@ theorem eval_option_equiv_left_eq_aeval {F K : Type} [Field F] [Field K] [Algebr
       (fun i => by rcases i with _ | i <;> simp [optionEquivLeft_X_none, optionEquivLeft_X_some])
   exact RingHom.congr_fun h Q
 
-def scale_transfer_props {R : Type} [CommRing R] (ℓ : R) (D : ℕ) (q : Polynomial R) : Polynomial R :=
+def scaledTruncation {R : Type} [CommRing R] (ℓ : R) (D : ℕ) (q : Polynomial R) : Polynomial R :=
   ∑ k ∈ Finset.range (D + 1), Polynomial.C (q.coeff k * ℓ ^ (D - k)) * Polynomial.X ^ k
 
 theorem coeff_scaled_polynomial {R : Type} [CommRing R] (ℓ : R) (D : ℕ) (q : Polynomial R) (k : ℕ) :
-    (scale_transfer_props ℓ D q).coeff k = if k ≤ D then q.coeff k * ℓ ^ (D - k) else 0 := by
-  rw [scale_transfer_props, Polynomial.finsetSum_coeff]
+    (scaledTruncation ℓ D q).coeff k = if k ≤ D then q.coeff k * ℓ ^ (D - k) else 0 := by
+  rw [scaledTruncation, Polynomial.finsetSum_coeff]
   simp only [Polynomial.coeff_C_mul_X_pow]
   rw [Finset.sum_ite_eq]
   simp only [Finset.mem_range, Nat.lt_succ_iff]
 
 theorem nat_degree_weight_scaling_le {R : Type} [CommRing R] (ℓ : R) (D : ℕ) (q : Polynomial R) :
-    (scale_transfer_props ℓ D q).natDegree ≤ D :=
+    (scaledTruncation ℓ D q).natDegree ≤ D :=
   Polynomial.natDegree_sum_le_of_forall_le _ _ fun _ hk =>
     (Polynomial.natDegree_C_mul_X_pow_le _ _).trans (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk))
 
 theorem eval_weight_scaling_mul {R S : Type} [CommRing R] [CommRing S] (f : R →+* S) (ℓ : R) (D : ℕ)
     (q : Polynomial R)
-    (y : S) : (scale_transfer_props ℓ D q).eval₂ f (f ℓ * y) = f ℓ ^ D * ∑ k ∈ Finset.range (D + 1),
+    (y : S) : (scaledTruncation ℓ D q).eval₂ f (f ℓ * y) = f ℓ ^ D * ∑ k ∈ Finset.range (D + 1),
         f (q.coeff k) * y ^ k := by
-  rw [scale_transfer_props, Polynomial.eval₂_finsetSum, Finset.mul_sum]
+  rw [scaledTruncation, Polynomial.eval₂_finsetSum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun k hk => ?_
   have hk : k ≤ D := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
   rw [Polynomial.eval₂_mul, Polynomial.eval₂_C, Polynomial.eval₂_X_pow, map_mul, map_pow, mul_pow,
@@ -191,7 +191,7 @@ theorem eval_weight_scaling_mul {R S : Type} [CommRing R] [CommRing S] (f : R �
 theorem univariate_bound_weight_scaling {σ : Type} {m D : ℕ} {ℓ : MvPolynomial σ ℤ}
     {q : Polynomial (MvPolynomial σ ℤ)}
     (hq : UnivariateCoefficientBound m q) (hℓ : Bounded2 m ℓ) : UnivariateCoefficientBound (D + m + D * m)
-        (scale_transfer_props ℓ D q) := by
+        (scaledTruncation ℓ D q) := by
   refine ⟨(nat_degree_weight_scaling_le ℓ D q).trans (by omega), fun k => ?_⟩
   rw [coeff_scaled_polynomial]
   split_ifs with hk

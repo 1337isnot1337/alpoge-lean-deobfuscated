@@ -67,7 +67,7 @@ theorem perm_apply_eq_of_fixes_torsion {K M : ComplexSubfield} {A : AbelianVarie
   rwa [key] at this
 
 theorem remaining_condition (periodPoints2 : MainStatement2) (projective_coordinates_of_three_term : ThetaCoordinateModelProperties) {h : ℕ} {e : Q →+* ℂ} {W : Matrix (Fin h) (Fin h) ℂ} {c : ℂ} {ε : ℚ → Q} {θ : RatCharSpace (Fin h) → Q} (hFinMod : ArithmeticThetaValues e W c ε θ)
-    {a b : RatCharSpace (Fin h)} (l : a - b ∈ intLattice _) : Orthogonal2 (levelThetaCoord 4 ε θ a) (levelThetaCoord 4 ε θ b) := by
+    {a b : RatCharSpace (Fin h)} (l : a - b ∈ intLattice _) : NonzeroScalarProportional (levelThetaCoord 4 ε θ a) (levelThetaCoord 4 ε θ b) := by
   obtain ⟨-, T, _, x, τ, ρ, p⟩ := periodPoints2 h e W c ε θ hFinMod
   obtain ⟨-, q, -⟩ := projective_coordinates_of_three_term h e W c ε θ hFinMod T x τ ρ p
   have t : τ a = τ b := sub_eq_zero.1 ((map_sub τ a b).symm.trans (p.inj (((p.tor _).trans

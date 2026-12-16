@@ -37,8 +37,8 @@ theorem exists_isTwistedConj_transfer (unipotentCriterion_holds : UnipotentCrite
   obtain ⟨s1, -, hStFun⟩ := st D U y G.map9.1.1
   obtain ⟨-, -, cm, -⟩ := hStFun e F
   have hLSqDvd : l ^ 2 ∣ 3 * N := ((pow_dvd_pow _ (by omega)).trans coordWeight).mul_left _
-  obtain ⟨W, hWidthBound, hTwoMulDist, hTernaryWeights, -, hAddBound⟩ := compare_of_coordinate_dependence hIgnore st hNormSmul R G realSquareMatrix F s h ne ν.κ
-  obtain ⟨W', -, v2, v3, hValSpec, hValBound⟩ := compare_of_coordinate_dependence hIgnore st hNormSmul R G realSquareMatrix F s' h' ne' ν.κ
+  obtain ⟨W, hWidthBound, hTwoMulDist, hTernaryWeights, -, hAddBound⟩ := exists_ladic_alignment_matrix hIgnore st hNormSmul R G realSquareMatrix F s h ne ν.κ
+  obtain ⟨W', -, v2, v3, hValSpec, hValBound⟩ := exists_ladic_alignment_matrix hIgnore st hNormSmul R G realSquareMatrix F s' h' ne' ν.κ
   obtain ⟨π, hπ⟩ := blockProjectionMatrix s1.1.2.1 down2 hMapEq43
   have hMulInv := mul_inv_and_inv_mul_of_isUnit hTwoMulDist.1.1.1
   have hMulVecInv : ∀ a, W *ᵥ W⁻¹ *ᵥ a = a ∧ W⁻¹ *ᵥ W *ᵥ a = a := fun a => by simp only [mulVec_mulVec, hMulInv, one_mulVec, and_self]

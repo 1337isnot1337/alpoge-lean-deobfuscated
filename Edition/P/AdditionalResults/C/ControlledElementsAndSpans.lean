@@ -11,7 +11,7 @@ noncomputable section
 namespace UniformBounds2.TranscendenceDescentArguments
 open Submodule Set
 open Fintype (card)
-variable {k K σ : Type} [Field k] [CharZero k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] {y : σ → K} {D : σ → Derivation k K K} (control_assignment_properties_proof : ControlAssignmentProperties) (hHomog19 : hFLe3 y D)
+variable {k K σ : Type} [Field k] [CharZero k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] {y : σ → K} {D : σ → Derivation k K K} (control_assignment_properties_proof : ControlAssignmentProperties) (hHomog19 : TranscendenceBasisWithDualDerivations y D)
   {μ : ValuationSubring K → ℕ} {m m' : ℕ} {g g' : K}
 include control_assignment_properties_proof hHomog19
 theorem mul35 (a : AdaptedHeightBound D μ m (fun _ => 1) g) (b : AdaptedHeightBound D μ m' (fun _ => 1) g') : AdaptedHeightBound D μ (m + m') (fun _ => 1) (g * g') := by

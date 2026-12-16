@@ -39,7 +39,7 @@ theorem chart_bounds_mul [Algebra AlgNumbers ℂ] {W ι : Type} {G : ℕ} {p : W
 
 theorem theta_level_four_eq_scaled {G M c : ℕ} (c₀ : 0 < c) (h : c * 4 = M) {Ω : Matrix (Fin G) (Fin G) ℂ} (hPos22 : Ω.IsSymm)
     (b : LayeredIndex (Fin G) 4) : trivialAbelianVariety 4 Ω 0 b = thetaNullValue M Ω (LevelScaling.scaleIndex c₀ h b) := by
-  simp [thetaNullValue, trivialAbelianVariety, eventual_base_mem, LevelScaling.point_scale_index, sym, jets_none_eq_theta hPos22, hBetaLe5.ex_zero]
+  simp [thetaNullValue, trivialAbelianVariety, jetMatrix, LevelScaling.point_scale_index, sym, jets_none_eq_theta hPos22, hBetaLe5.ex_zero]
 
 theorem card_layeredIndex (G : ℕ) : Fintype.card (LayeredIndex (Fin G) 4) = 16 ^ G := by
   simp [Fintype.card_prod, ← mul_pow]

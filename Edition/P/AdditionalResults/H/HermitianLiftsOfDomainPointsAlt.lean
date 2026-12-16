@@ -10,7 +10,7 @@ set_option autoImplicit false
 
 namespace ValuationHeights3.M.P
 open MvPolynomial IntermediateField BoundContext ArithmeticBackground DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta SupplementaryConsequences.B.Z ValuationHeights3.M.K
-open SupplementaryConsequences.C (left_supplement_of_base)
+open SupplementaryConsequences.C (polynomialFromCoefficients)
 attribute [local irreducible] SupplementaryConsequences.slotDegree
 
 theorem specialisation_over_alg_closed : SpecialisationOverAlgClosed := fun M κ δ σ Ω _ _ β hFourthRoots I hI q S j m l hLift => by
@@ -48,8 +48,8 @@ theorem specialisation_over_alg_closed : SpecialisationOverAlgClosed := fun M κ
       exacts [⟨algebraMap Ω E (β (S t)), rfl⟩, ⟨⟨_, u p⟩, (hwSucc i p).symm⟩])
   let E := fun i => algebraicClosure (adjoin Ω (y '' {p | p.1 ≠ i})) L
   have cl : ∀ i, IsAlgClosed (E i) := fun i => (algebraicClosure.isAlgClosure _ L).isAlgClosed
-  have G : ∀ i (P : hFLe3 κ (E i)), aeval (w i) P = 0 → dehomogenizedForm2 ((algebraMap Ω (E i) ∘ β) ∘ σ.h) ∣ P := fun i =>
-    gen (E i) L κ _ (w i) (dehomogenize_eq_toGeometricPoint (K := E i) _ ▸ (hFourthRoots (E i)).exists_torsion_mul_eval_ne_zero) (funext (hwSucc i) ▸ algIndep_over_closure_of_disjoint tb.1 {p | p.1 ≠ i} (inj i) fun _ h => h rfl)
+  have G : ∀ i (P : FinSuccPolynomial κ (E i)), aeval (w i) P = 0 → dehomogenizedForm2 ((algebraMap Ω (E i) ∘ β) ∘ σ.h) ∣ P := fun i =>
+    gen (E i) L κ _ (w i) (dehomogenize_eq_toGeometricPoint (K := E i) _ ▸ (hFourthRoots (E i)).dehomogenization_irreducible) (funext (hwSucc i) ▸ algIndep_over_closure_of_disjoint tb.1 {p | p.1 ≠ i} (inj i) fun _ h => h rfl)
       ((aeval_toGeometricPoint _ _).trans (hw i))
   let a := fun i l => eval (w i) (dehomogenizedForm2 (β' ∘ σ.a l))
   have a0 : ∀ i, a i (σ.e 0) ≠ 0 := fun i z => (hFourthRoots (E i)).del (by

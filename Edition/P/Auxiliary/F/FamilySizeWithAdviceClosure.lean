@@ -76,7 +76,7 @@ variable {Φ Ψ : I → (BinaryVector T → ι → F) → LaurentPoly}
 lemma of_dist_le2 {Θ : (BinaryVector T → ι → F) → LaurentPoly} (h : hasTranslationInvariantSize s Θ) : hasFamilySizeWithAdvice s 0 fun _ : I => Θ :=
   ⟨Empty, inferInstance, _, fun _ _ => Empty.elim, by simp,
     translated_comp_coordwise (f := (· ∘ Sum.inr)) h fun i => DependsOnOneCoord.coord3 (Sum.inr i), fun _ _ => rfl⟩
-lemma compare_of_coordinate_dependence {f : (ι → F) → LaurentPoly} (h : hasSizeBound s f) :
+lemma prod_of_hasSizeBound {f : (ι → F) → LaurentPoly} (h : hasSizeBound s f) :
     hasFamilySizeWithAdvice s 0 fun (_ : I) (x : BinaryVector T → ι → F) => ∏ g, f (x g) :=
   of_dist_le2 (translated_mono_congr (translated_product_of_local (reindex_vars h fun i => ((0 : BinaryVector T), i))) le_rfl fun x => by simp)
 lemma mono (h : hasFamilySizeWithAdvice s α Φ) (a : s ≤ s') (b : α ≤ α') (e : ∀ i x, Φ i x = Ψ i x) : hasFamilySizeWithAdvice s' α' Ψ := by
@@ -106,7 +106,7 @@ lemma abelianProd {J : Type} [Fintype J] {Φ : J → I → (BinaryVector T → �
     hasFamilySizeWithAdvice (card J * s) (card J * α) fun i x => ∏ j, Φ j i x := by
   have key (S : Finset J) : hasFamilySizeWithAdvice (#S * s) (#S * α) fun i x => ∏ j ∈ S, Φ j i x := by
     induction S using Finset.induction_on with
-    | empty => exact (compare_of_coordinate_dependence (representable_one (s := 0))).mono (by simp) (by simp) fun _ _ => by simp
+    | empty => exact (prod_of_hasSizeBound (representable_one (s := 0))).mono (by simp) (by simp) fun _ _ => by simp
     | @insert a S ha ih =>
       exact ((h a).mul ih).mono (by simp [ha, add_mul, add_comm]) (by simp [ha, add_mul, add_comm])
         fun i x => (prod_insert (f := (Φ · i x)) ha).symm

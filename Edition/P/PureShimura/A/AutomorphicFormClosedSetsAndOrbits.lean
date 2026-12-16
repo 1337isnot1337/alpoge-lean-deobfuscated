@@ -119,7 +119,7 @@ structure AuxiliaryBounds where
   free : ∀ γ ∈ Γ 0, ∀ x ∈ Ω, γ • x = x → γ = 1
   hSlashMem2 : ∀ g k, ∀ f ∈ 𝓜, (fun x => f (g • x) / J g x ^ k) ∈ 𝓜
   hFinMod : ∀ a, GradedFunctionFramework Ω (θ a) (𝒯 a) (automorphicFunctions Ω J 𝓜 (Γ a)) (k a)
-  sep : ∀ a, ∀ x ∈ Ω, ∀ y ∈ Ω, Siegel2.Orthogonal2 (θ a x) (θ a y) → ∃ γ ∈ Γ a, y = γ • x
+  sep : ∀ a, ∀ x ∈ Ω, ∀ y ∈ Ω, Siegel2.NonzeroScalarProportional (θ a x) (θ a y) → ∃ γ ∈ Γ a, y = γ • x
   n1 : hNPos4
   tensor2 : ModelDimensionFormula
 theorem subset_gammaOrbit2 {B : Set A} : B ⊆ hbMem H B := fun x m => ⟨1, one_mem _, x, m, (one_smul _ _).symm⟩

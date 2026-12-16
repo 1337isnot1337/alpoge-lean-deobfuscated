@@ -48,11 +48,11 @@ theorem scaled_adjoint_product_nonneg {Q : Matrix ι ι ℝ} (hQ : Q.PosDef) {a 
 variable {A : Type} [Ring A] {r : ℕ} (b : Basis (Fin r) ℤ A) {s : A →+* Matrix ι ι ℤ} (inj : Function.Injective s)
 def reg2 : A →+* Matrix (Fin r) (Fin r) ℂ := (Int.castRingHom ℂ).mapMatrix.comp (Algebra.leftMulMatrix b).toRingHom
 variable (A) in
-def left_supplement_of_base : A →ₗ[ℤ] A →ₗ[ℤ] ℤ := (LinearMap.mul ℤ A).compr₂ (LinearMap.trace ℤ A ∘ₗ LinearMap.mul ℤ A)
-theorem trace_pairing_apply (x y : A) : left_supplement_of_base A x y = LinearMap.trace ℤ A (LinearMap.mulLeft ℤ (x * y)) :=
+def tracePairing : A →ₗ[ℤ] A →ₗ[ℤ] ℤ := (LinearMap.mul ℤ A).compr₂ (LinearMap.trace ℤ A ∘ₗ LinearMap.mul ℤ A)
+theorem trace_pairing_apply (x y : A) : tracePairing A x y = LinearMap.trace ℤ A (LinearMap.mulLeft ℤ (x * y)) :=
   congrArg (LinearMap.trace ℤ A) (LinearMap.ext fun _ => rfl : LinearMap.mul ℤ A (x * y) = LinearMap.mulLeft ℤ (x * y))
-theorem discriminant_eq_trace_pairing_det : additional_joint_input_proof b = (of fun i j => left_supplement_of_base A (b i) (b j)).det := by simp only [trace_pairing_apply, additional_joint_input_proof]
-theorem trace_pairing_eq_sum_roots (x y : A) : (left_supplement_of_base A x y : ℂ) = (reg2 b (x * y)).charpoly.roots.sum := by
+theorem discriminant_eq_trace_pairing_det : additional_joint_input_proof b = (of fun i j => tracePairing A (b i) (b j)).det := by simp only [trace_pairing_apply, additional_joint_input_proof]
+theorem trace_pairing_eq_sum_roots (x y : A) : (tracePairing A x y : ℂ) = (reg2 b (x * y)).charpoly.roots.sum := by
   rw [← trace_eq_sum_roots_charpoly, trace_pairing_apply, LinearMap.trace_eq_matrix_trace ℤ b, Algebra.toMatrix_lmul_eq]
   exact AddMonoidHom.map_trace (Int.castRingHom ℂ) _
 include inj
@@ -67,7 +67,7 @@ theorem charpoly_root_of_regular_rep (x : A) {μ : ℂ} (h : μ ∈ (reg2 b x).c
 theorem discriminant_ne_zero_of_adjoint {Q : Matrix ι ι ℝ} (hQ : Q.PosDef) (ad : ∀ a, ∃ (m : ℕ) (c : A), 0 < m ∧ Q * intMatrixCast4 ℝ (s c) = m • ((intMatrixCast4 ℝ (s a))ᵀ * Q)) : additional_joint_input_proof b ≠ 0 := fun z => by
   obtain ⟨v, v0, e⟩ := exists_mulVec_eq_zero_iff.2 ((discriminant_eq_trace_pairing_det b).symm.trans z)
   obtain ⟨a, rfl⟩ := b.equivFun.surjective v
-  have f : (left_supplement_of_base A).flip a = 0 := b.ext fun i => by
+  have f : (tracePairing A).flip a = 0 := b.ext fun i => by
     rw [← b.sum_equivFun a, LinearMap.flip_apply, map_sum]
     exact (Finset.sum_congr rfl fun j _ => (map_smul _ _ _).trans (mul_comm _ _)).trans (congrFun e i)
   obtain ⟨m, c, m0, h⟩ := ad a
@@ -84,7 +84,7 @@ theorem le {X : ℕ} (sp : Submodule.span ℤ (Set.range (Subtype.val : {a : A /
     |additional_joint_input_proof b| ≤ (r.factorial * (r * (card ι * (card ι * (X * X)))) ^ r : ℕ) := by
   obtain ⟨v, hvNe⟩ := not_forall.1 fun h => one_ne_zero (b.det_self.symm.trans (DFunLike.congr_fun
     (MultilinearMap.ext_of_span_eq_top (g := fun _ => Subtype.val) (fun _ => sp) (φ := b.det.toMultilinearMap) (φ' := 0) h) ⇑b))
-  have g : (of fun i j => left_supplement_of_base A (v i) (v j)) = (b.toMatrix fun i => v i)ᵀ * (of fun i j => left_supplement_of_base A (b i) (b j)) * b.toMatrix fun i => v i := by
+  have g : (of fun i j => tracePairing A (v i) (v j)) = (b.toMatrix fun i => v i)ᵀ * (of fun i j => tracePairing A (b i) (b j)) * b.toMatrix fun i => v i := by
     ext i j
     rw [of_apply, ← b.sum_repr (v i), ← b.sum_repr (v j)]
     simp only [map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul, mul_apply, transpose_apply, of_apply, Finset.sum_mul, Finset.mul_sum,
@@ -93,9 +93,9 @@ theorem le {X : ℕ} (sp : Submodule.span ℤ (Set.range (Subtype.val : {a : A /
     | exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
     | exact Finset.sum_comm.trans (Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring)
   replace hvNe : (b.toMatrix fun i => (v i : A)).det ≠ 0 := hvNe
-  have d : |(of fun i j => left_supplement_of_base A (v i) (v j)).det| ≤ (card (Fin r)).factorial • ((r * (card ι * (card ι * (X * X))) : ℕ) : ℤ) ^ card (Fin r) :=
+  have d : |(of fun i j => tracePairing A (v i) (v j)).det| ≤ (card (Fin r)).factorial • ((r * (card ι * (card ι * (X * X))) : ℕ) : ℤ) ^ card (Fin r) :=
       det_le (abv := AbsoluteValue.abs) fun i j => by
-    show |left_supplement_of_base A (v i) (v j)| ≤ _
+    show |tracePairing A (v i) (v j)| ≤ _
     have := (norm_multiset_sum_le (reg2 b (v i * v j)).charpoly.roots).trans (Multiset.sum_le_card_nsmul _ _ (Multiset.forall_mem_map_iff.2 fun μ h => norm_charpoly_root_le (K := card ι * (X * X)) (fun k l => by
       rw [map_mul, mul_apply]
       exact (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_card_nsmul _ _ (X * X : ℤ) fun t _ => (abs_mul _ _).trans_le

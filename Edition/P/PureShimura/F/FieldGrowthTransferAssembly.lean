@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.Top.FieldGrowthTransfer
 open MvPolynomial Module Matrix PureShimura2.L PureShimura2.LinearGroup PureShimura2.LinearGroup.CoordinateAgreement
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (AlgNumbers)
 
 variable {D D' : Datum2} {α : Matrix (Fin D'.n) (Fin D.n) ℚ} {z : Vec2 D'.n ℝ}

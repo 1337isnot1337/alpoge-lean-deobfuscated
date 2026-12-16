@@ -30,7 +30,7 @@ def CertificateSameWeightHeight : Prop := ForAllTranscendenceBases Qbar fun Ω R
   ∀ m, m = e * (Fintype.card κ + 2) + 1 → ∀ d ∈ toFamily2 Ω x ^ (m * l), d ≠ 0 → θ ^ (m * l) * d ∈ K → CartierCompatible W t y m (e * l) (SubFamily Ω (D ·) x θ (Fintype.card κ + 2) 1) K
 def ConstancyOfGeneralTypeSubfields : Prop := ForAllTranscendenceBases Qbar fun Ω R _ _ _ _ _ _ _ _ _ _ _ _ t y D => ∀ W, IntegralChangeOfBasis W → ∀ m > 1, ∀ N ρ (V : Submodule Ω R) (K : ℕ → Submodule Ω R), V.FG → (∀ g, g ∈ V ↔ TaggedIndex D m (fun _ => 1) g) →
   (∀ i ≤ ρ, (K i).FG ∧ ∀ g ∈ K i, TaggedIndex D (m * (N + i)) (fun _ => 1) g) → FrobeniusFiltrationStable W t y m N ρ V K
-def FrobeniusChainConstruction : Prop := ForAllTranscendenceBases Qbar fun Ω R _ _ _ _ _ _ _ _ _ _ _ _ t y _ => ∀ W, IntegralChangeOfBasis W → ∀ m > 1, ∀ N ρ (E V : Submodule Ω R) K D', hFLe3 (k := Qbar) (Sum.elim (algebraMap Ω R ∘ t) y) D' →
+def FrobeniusChainConstruction : Prop := ForAllTranscendenceBases Qbar fun Ω R _ _ _ _ _ _ _ _ _ _ _ _ t y _ => ∀ W, IntegralChangeOfBasis W → ∀ m > 1, ∀ N ρ (E V : Submodule Ω R) K D', TranscendenceBasisWithDualDerivations (k := Qbar) (Sum.elim (algebraMap Ω R ∘ t) y) D' →
   V.FG → Module.finrank Ω V < ρ → E ≤ V → ImportedChain (D' <| .inl ·) V K ρ → FrobeniusFiltrationStable W t y m N ρ V K → CartierCompatible W t y m N E (K 0) →
   consistentBlockSum W t y m N fun p _ C J => ∃ (F : ℕ → Submodule (upperThreshold (W Ω p)) (upperThreshold (W R p))) (n : ℕ → ℕ), F 0 = residueImageSpan _ _ E ∧ ∀ a, n a ≤ ρ ∧ residueImageSpan _ _ E ≤ F a ∧ F a ≤ residueImageSpan _ _ V ∧
     IsRightInvertible p (residueImage2 _ ∘ y) C (F a ^ (J - n a) * residueImageSpan _ _ (K (n a))) (F (a + 1)) ∧ (ρ ≤ a → F a = F ρ)

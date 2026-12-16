@@ -166,7 +166,7 @@ private theorem measurableSet_coord_sum_ge (β : CoordinateModels.WittPolynomial
 private theorem measurableSet_second_nonneg (β : CoordinateModels.WittPolynomials.CoordIndex (CoordinateModels.WittPolynomials.sevenSlotDepth n)) :
     MeasurableSet {ω : logT _ | 0 ≤ (ω β).2} :=
   measurableSet_le measurable_const (by fun_prop)
-variable {σ} {s : InfiniteDepthScaling} {P : Orthogonal2} (hA : P.A = s.A * σ) (hN : P.N = s.N * σ)
+variable {σ} {s : InfiniteDepthScaling} {P : AuxiliaryEstimateParameters} (hA : P.A = s.A * σ) (hN : P.N = s.N * σ)
   (hΔ : P.Δ = s.ε * P.N)
 include hA in
 theorem eval_M_eq_geometric_M : (s.M n).eval (stageSubspace ζ E σ) = d.interp.M P := by
@@ -177,7 +177,7 @@ theorem eval_M_eq_geometric_M : (s.M n).eval (stageSubspace ζ E σ) = d.interp.
     rfl
   have := (torsion_eq_iff_mod_eq n).nonempty
   refine eq_of_forall_le_iff fun S => ?_
-  unfold GeometricPoint2.M Orthogonal2.admissibleRegion
+  unfold GeometricPoint2.M AuxiliaryEstimateParameters.admissibleRegion
   rw [le_cell_forall_iff2 _ ?_]
   · simp only [InfiniteDepthScaling.M, LatticeExpression.le_infList_eval_iff, List.forall_mem_map, Finset.mem_toList, Finset.mem_univ,
       true_implies, LatticeExpression.eval_inf, LatticeExpression.eval_atom, ← key]
@@ -194,7 +194,7 @@ theorem eval_lower_eq_geometric_lower : (s.CoordPolynomial n).eval (stageSubspac
   have hvol : ∀ β, stageSubspace ζ E σ (InfiniteDepthScaling.volume3 n (torsion_eq_iff_mod_eq n β) (s.A + s.ε * s.N)) =
       d.interp.C.cell {ω | P.A + P.Δ ≤ lowerUnit ω β} := fun β => by
     rw [volume_step_eq_coord_sum_cell d, hΔ, hA, hN, show (s.A + s.ε * s.N) * σ = s.A * σ + s.ε * (s.N * σ) by ring]
-  rw [InfiniteDepthScaling.CoordPolynomial, LatticeExpression.eval_inf, eval_M_eq_geometric_M d hA, GeometricPoint2.CoordPolynomial, Orthogonal2.exceptionalRegion,
+  rw [InfiniteDepthScaling.CoordPolynomial, LatticeExpression.eval_inf, eval_M_eq_geometric_M d hA, GeometricPoint2.CoordPolynomial, AuxiliaryEstimateParameters.exceptionalRegion,
     d.interp.C.cellInter _ _ P.measurableSet_lower_region (.union ?_ ?_), d.interp.C.cellUnion _ _ ?_ ?_]
   · refine congrArg₂ (· ⊓ ·) rfl (eq_of_forall_ge_iff fun S => ?_)
     rw [LatticeExpression.supList_eval_le_iff, sup_le_iff, cell_exists_le_iff2 _ fun β => measurableSet_coord_sum_ge β (P.A + P.Δ)]

@@ -136,7 +136,7 @@ theorem transportModel (fr : ∀ s, ∃ a b, π b ≠ 0 ∧ π a = π b * s) :
 theorem specialization_preserves_relations {B : Type} [CommRing B] [Algebra ℂ B] {v : B →ₐ[ℂ] K} {c : B} (c0 : v c ≠ 0) {u : MvPolynomial (Fin N) ℂ} (u0 : π u ≠ 0)
     {S : Fin N → B} (hS : ∀ i, v (S i) = v c * π (X i)) {T : B} (hT : v T = v c * (π u)⁻¹) (e : B →ₐ[ℂ] ℂ) (ke : ∀ S, v S = 0 → e S = 0)
     (e0 : e c ≠ 0) : (∀ f, π f = 0 → eval (fun i => e (S i) / e c) f = 0) ∧ eval (fun i => e (S i) / e c) u ≠ 0 := by
-  obtain ⟨R, hR, pt⟩ := SmoothHypersurfaces2.LocalizedAnalyticEvaluation.compare_of_coordinate_dependence v c0
+  obtain ⟨R, hR, pt⟩ := SmoothHypersurfaces2.LocalizedAnalyticEvaluation.exists_localization_subalgebra_and_lift v c0
   obtain ⟨ev, hEval57⟩ := pt e ke e0
   obtain ⟨x, hx⟩ : ∃ x : Fin N → R, ∀ i, (x i : K) = π (X i) := ⟨fun i => ⟨_, (hR _).2 ⟨1, S i, by rw [pow_one, hS]⟩⟩, fun _ => rfl⟩
   have h1 : ∀ f, ((aeval x f : R) : K) = π f := DFunLike.congr_fun (algHom_ext (f := R.val.comp (aeval x)) (g := π) fun i => by
@@ -167,7 +167,7 @@ theorem eval_eq_mul_of_specialization (fr : ∀ s, ∃ a b, π b ≠ 0 ∧ π a 
     ⟨∏ o : Option (Option (Fin n)), b (o.elim (towerEval ξ t c)⁻¹ fun o => o.elim t ξ), by
       rw [map_prod]
       exact Finset.prod_ne_zero_iff.2 fun _ _ => hDenNe8 _, fun o => Finset.dvd_prod_of_mem _ (Finset.mem_univ o)⟩
-  obtain ⟨R, hR, pt⟩ := SmoothHypersurfaces2.LocalizedAnalyticEvaluation.compare_of_coordinate_dependence π hPiNeZero
+  obtain ⟨R, hR, pt⟩ := SmoothHypersurfaces2.LocalizedAnalyticEvaluation.exists_localization_subalgebra_and_lift π hPiNeZero
   have mem : ∀ s, b s ∣ w → s ∈ R := fun s ⟨r, hr⟩ => (hR _).2 ⟨1, a s * r, by
     rw [pow_one, hr, map_mul, map_mul, exists_fourth_roots]
     ring⟩

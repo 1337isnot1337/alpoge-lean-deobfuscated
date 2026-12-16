@@ -306,8 +306,8 @@ private theorem house_norm_sheared_X_zero_le (j : ℕ) :
 
 omit [NumberField F] in
 private theorem shear_eq_sum_support (j : 𝓞 F) (G : MvPolynomial (Fin 2) (𝓞 F)) :
-    shearMatrix j G = ∑ d ∈ G.support, C (G.coeff d) * ((X 0 - C j * X 1) ^ d 0 * X 1 ^ d 1) := by
-  rw [shearMatrix, aeval_def, eval₂_eq']
+    shearPoly j G = ∑ d ∈ G.support, C (G.coeff d) * ((X 0 - C j * X 1) ^ d 0 * X 1 ^ d 1) := by
+  rw [shearPoly, aeval_def, eval₂_eq']
   simp [Fin.prod_univ_two, algebraMap_eq]
 
 omit [NumberField F] in
@@ -346,7 +346,7 @@ private theorem house_le_exp_of_log_house_le3 (c : 𝓞 F) {B : ℝ} (h : logHou
 
 private theorem bivariate_house_norm_shear_le {q : ℕ} {G : MvPolynomial (Fin 2) (𝓞 F)} {B : ℝ} (j : ℕ)
     (hG : G.IsHomogeneous q) (hc : ∀ i, logHouse (G.coeff i) ≤ B) :
-    coeffHouseSum3 (shearMatrix (j : 𝓞 F) G) ≤ (q + 1) * (Real.exp B * ((j : ℝ) + 1) ^ q) := by
+    coeffHouseSum3 (shearPoly (j : 𝓞 F) G) ≤ (q + 1) * (Real.exp B * ((j : ℝ) + 1) ^ q) := by
   rw [shear_eq_sum_support]
   refine (coeff_house_sum_sum_le2 _ _).trans ?_
   have hj : (1 : ℝ) ≤ (j : ℝ) + 1 := by linarith [(Nat.cast_nonneg j : (0 : ℝ) ≤ j)]
@@ -382,10 +382,10 @@ theorem shear_coeff_log_house_bound : ShearCoeffLogHouseBound := by
   have hOneLe : (1 : ℝ) ≤ (q + 1) * (Real.exp B * ((j : ℝ) + 1) ^ q) :=
     one_le_mul_of_one_le_of_one_le hq (one_le_mul_of_one_le_of_one_le (Real.one_le_exp hB)
         (one_le_pow₀ hj))
-  have hCoeffHouseLe : house ((((shearMatrix (j : 𝓞 F) G).coeff i : 𝓞 F)) : F) ≤
+  have hCoeffHouseLe : house ((((shearPoly (j : 𝓞 F) G).coeff i : 𝓞 F)) : F) ≤
       (q + 1) * (Real.exp B * ((j : ℝ) + 1) ^ q) :=
     (house_coeff_le_coeff_house_sum3 _ _).trans (bivariate_house_norm_shear_le j hG hc)
-  have hHeightLog : logHouse ((shearMatrix (j : 𝓞 F) G).coeff i) ≤
+  have hHeightLog : logHouse ((shearPoly (j : 𝓞 F) G).coeff i) ≤
       Real.log ((q + 1) * (Real.exp B * ((j : ℝ) + 1) ^ q)) := by
     unfold logHouse
     exact Real.log_le_log (by positivity) (max_le hOneLe hCoeffHouseLe)

@@ -21,7 +21,7 @@ theorem hFlatRep {K : Type} [Field K] [Algebra Qbar K] (h : FinitelyGeneratedExt
   { charZero_of_algebra Qbar K with
     fg := h
     reg := fun a p => IntermediateField.mem_bot.2 (minpoly.degree_eq_one_iff.1 (IsAlgClosed.degree_eq_one_of_irreducible _ (minpoly.irreducible p.isIntegral))) }
-theorem survives {k K σ : Type} [Field k] [CharZero k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] {z : σ → K} {D : σ → Derivation k K K} (h : hFLe3 z D) : Frame2 z D :=
+theorem survives {k K σ : Type} [Field k] [CharZero k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] {z : σ → K} {D : σ → Derivation k K K} (h : TranscendenceBasisWithDualDerivations z D) : Frame2 z D :=
   ⟨h.dual, h.tb.1, h.fin, h.sector_and_auxiliary_inputs⟩
 theorem curve_valuation_ratio_cases {S : Type} [CommSemiring S] (M B K : S) (m q A j : ℕ) : (M ^ (m + 1) * B ^ (q * (m + 2))) ^ j * (M ^ (1 + A * m) * K * B ^ (q * (m + 2) * A)) =
     B ^ (q * ((m + 2) * (j + A))) * (M ^ ((m + 1) * j + (1 + A * m)) * K) := by ring
@@ -123,8 +123,8 @@ theorem eventually_reduce_prodMap (hW : IntegralChangeOfBasis W) {V : Submodule 
     (∀ i g, ι' i (residueImage2 _ g) = residueImage2 _ (ι i g)) → residueImageSpan (W Ω p) (W L p) (pm ι V) = pm ι' (residueImageSpan _ _ V) := by
   filter_upwards [eventually_reduceSpan_prod reductionAxioms_holds hW Finset.univ fun i => f.map (ι i).toLinearMap] with p a _ _ ι' h
   exact Eq.trans a (Finset.prod_congr rfl fun i _ => (map_frobenius_lift2 (h i) V).symm)
-theorem exists_nonzero_common_multiplier [DecidableEq I] (cartier_span_product_statement : CartierProductCompatibility) (hW : IntegralChangeOfBasis W) {t : τ → Ω} {y : κ → R} {D₀ D₁ D₂} (f₀ : hFLe3 (k := Qbar) t D₀) (f₁ : hFLe3 (k := Qbar) (Sum.elim (algebraMap Ω R ∘ t) y) D₁)
-    (f₂ : hFLe3 (k := Qbar) (Z t y ι) D₂) : ∀ᶠ p in primesAtTop, ∀ [Corresponds (W Qbar p) (W Ω p)] [Corresponds (W Qbar p) (W R p)] [Corresponds (W Qbar p) (W L p)] [Corresponds (W Ω p) (W R p)] [Corresponds (W Ω p) (W L p)],
+theorem exists_nonzero_common_multiplier [DecidableEq I] (cartier_span_product_statement : CartierProductCompatibility) (hW : IntegralChangeOfBasis W) {t : τ → Ω} {y : κ → R} {D₀ D₁ D₂} (f₀ : TranscendenceBasisWithDualDerivations (k := Qbar) t D₀) (f₁ : TranscendenceBasisWithDualDerivations (k := Qbar) (Sum.elim (algebraMap Ω R ∘ t) y) D₁)
+    (f₂ : TranscendenceBasisWithDualDerivations (k := Qbar) (Z t y ι) D₂) : ∀ᶠ p in primesAtTop, ∀ [Corresponds (W Qbar p) (W Ω p)] [Corresponds (W Qbar p) (W R p)] [Corresponds (W Qbar p) (W L p)] [Corresponds (W Ω p) (W R p)] [Corresponds (W Ω p) (W L p)],
     (∃ C, IsCartierOperator2 p (residueImage2 (W R p) ∘ Sum.elim (algebraMap Ω R ∘ t) y) C) ∧ (∃ C', IsCartierOperator2 p (residueImage2 (W L p) ∘ Z t y ι) C') ∧ ∀ (ι' : I → upperThreshold (W R p) →ₐ[upperThreshold (W Ω p)] upperThreshold (W L p)),
       (∀ i g, ι' i (residueImage2 _ g) = residueImage2 _ (ι i g)) → ∀ C C', IsCartierOperator2 p (residueImage2 (W R p) ∘ Sum.elim (algebraMap Ω R ∘ t) y) C → IsCartierOperator2 p (residueImage2 (W L p) ∘ Z t y ι) C' →
         ∀ Θ F : Submodule (upperThreshold (W Ω p)) (upperThreshold (W R p)), (∀ g ∈ Θ, C g ∈ F) → (∀ g ∈ pm ι' Θ, C' g ∈ pm ι' F) ∧ ∀ G : Submodule (upperThreshold (W Qbar p)) (upperThreshold (W L p)),

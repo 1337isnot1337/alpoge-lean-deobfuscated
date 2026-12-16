@@ -143,7 +143,7 @@ theorem exists_homogenized_domain (overflow_le_bucket_capacity : F.SpecialLieStr
   haveI : Nonempty D.X := ⟨⟨_, base_point_mem_domain⟩⟩
   haveI : NoZeroDivisors ρ.range := ⟨by
     rintro ⟨_, f, rfl⟩ ⟨_, g, rfl⟩ h
-    exact (exists_torsion_mul_eval_ne_zero overflow_le_bucket_capacity _ f.2 _ g.2 fun x m => congrFun (congrArg Subtype.val h) ⟨x, m⟩).imp
+    exact (eq_zero_or_eq_zero_of_mul_eq_zero_on_X overflow_le_bucket_capacity _ f.2 _ g.2 fun x m => congrFun (congrArg Subtype.val h) ⟨x, m⟩).imp
       (fun q => Subtype.ext (funext fun x => q _ x.2)) fun q => Subtype.ext (funext fun x => q _ x.2)⟩
   haveI := NoZeroDivisors.to_isDomain ρ.range
   let e : D.X → ρ.range →ₐ[ℂ] ℂ := fun x => (Pi.evalAlgHom ℂ _ x).comp ρ.range.val

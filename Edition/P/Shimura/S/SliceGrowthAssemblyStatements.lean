@@ -12,7 +12,7 @@ set_option linter.unusedVariables false
 noncomputable section
 namespace MixedShimura3.LevelStructure4
 open PureShimura2 MixedDatum Filter Topology MvPolynomial Matrix Metric
-open Siegel2 (CoordinateFamily Orthogonal2)
+open Siegel2 (CoordinateFamily NonzeroScalarProportional)
 open Siegel2.F (coordForm formsOver ImportedModel compare_of_coordinate_dependence embed2)
 open MixedShimura2 (co siegelBlockMatrices ThetaFamilyStructure)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
@@ -53,7 +53,7 @@ theorem _root_.MixedCoordinateModels.countable_field_slice_growth_bound {level8 
     have := hz.2 _ ⟨k, rename (·, i) P, p.rename_isHomogeneous, fun _ => trivial, rfl⟩ fun w hw => (ev w).trans
       (mul_eq_zero_of_right _ (((Set.ext_iff.1 e w.1).1 ⟨1, one_mem _, _, hw.1, (MixedShimura2.arithmeticAction_one_apply _).symm⟩).2 _ hf))
     exact (mul_eq_zero.1 ((ev z).symm.trans this)).resolve_left (pow_ne_zero _ hi)⟩
-  have hStateRel : Orthogonal2 (stateAt (co M) θ ((T', z.2) : B.P r)) (stateAt (co M) θ z) :=
+  have hStateRel : NonzeroScalarProportional (stateAt (co M) θ ((T', z.2) : B.P r)) (stateAt (co M) θ z) :=
     stateAt_proportional_of_both (by rw [e']; exact ((b.mem γ).1 u).2 _ h'.1) ⟨1, one_ne_zero, (one_smul _ _).symm⟩
   obtain ⟨_, ϑ, 𝒱, s'⟩ := y.base B.E 3 three_pos dvd_rfl
   obtain ⟨-, η, hη, v, hWitness, e⟩ := closure_subset_of_closed2 (((q ⊤).1 _).1 (hcLe2 r 𝔲 𝒟 base_ad_cube_mul_vec B κ θ 𝒯 s _ ((y.hPrimeCase B.E 3 _ ϑ 𝒱 three_pos dvd_rfl s' _).1

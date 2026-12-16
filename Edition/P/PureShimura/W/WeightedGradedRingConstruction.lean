@@ -126,7 +126,7 @@ theorem pi_algebraMap (γ : a.G) (c : AlgNumbers) : S.π γ (algebraMap AlgNumbe
 theorem twist_mem_ring (γ : a.G) : ∀ P ∈ S.R, slotDegree (S.π γ) P ∈ S.R := fun P u => mem_iff_coeff_weighted.2 fun i => ⟨_, by
   rw [coeff_twistMap, ← pow_mul]; exact (weighted_coeff ⟨P, u⟩ i).certificateBoxes γ⟩
 theorem slotDegree_algebraMap (c : AlgNumbers) : slotDegree π (algebraMap AlgNumbers _ c) = C (π (algebraMap AlgNumbers _ c)) := (twistMap_monomial _ _ _ 0).trans (by simp)
-theorem pi_fix_of_invariant {A : Subgroup a.G} {w : ℕ} {f g : a.H} (u : a.hFLe3 A w f) (v : a.hFLe3 A w g) (n : g ≠ 0) (e : S.ψ x * S.ι g = S.ι f)
+theorem pi_fix_of_invariant {A : Subgroup a.G} {w : ℕ} {f g : a.H} (u : a.HasAutomorphyWeight A w f) (v : a.HasAutomorphyWeight A w g) (n : g ≠ 0) (e : S.ψ x * S.ι g = S.ι f)
     (m : γ ∈ A) : S.π γ x = x := S.ψ.injective (mul_right_cancel₀ (S.discriminant_ne_zero_of_adjoint n) (by
   rw [e, ← u γ m, ← v γ m, map_mul, map_mul, ← S.hRhoComm, ← S.hRhoComm, ← e, map_mul, S.psi_equivariant, mul_left_comm]))
 variable (S)

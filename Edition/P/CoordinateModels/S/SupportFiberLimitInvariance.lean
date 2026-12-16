@@ -103,7 +103,7 @@ theorem supportFiberLimit_shear_compatible {d : ℕ} {N : Finset (OnePoint (Prim
     rw [← out, smul_supportFiberLimit]
     exact supportFiberLimit_congr p _ _ _ _ fun v hWitness => (hz' v hWitness).2.2 σ hσ
 
-variable {D : WeightedSupportSystem W} {η l : ℝ} (h : PrimeCoordinates.Orthogonal2 p η l) {G : LevelFunction W j} (hG : Good D η l j G)
+variable {D : WeightedSupportSystem W} {η l : ℝ} (h : PrimeCoordinates.WindowBounds p η l) {G : LevelFunction W j} (hG : Good D η l j G)
 include h hG
 
 theorem supportFiberLimit_matches_growth {N : Finset (OnePoint (PrimeFieldClosure p))} (hz : ∀ v ∈ N, EventuallyMatchesGrowth G g (β v) (z v)) (s) :

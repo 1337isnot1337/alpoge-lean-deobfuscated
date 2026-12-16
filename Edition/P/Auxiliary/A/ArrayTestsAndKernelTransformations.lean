@@ -51,7 +51,7 @@ lemma shifted_coordinate_equality [Val] {T : ℕ} {κ S : Type} [Fintype S] (l r
   have hp : hasSizeBound (card S * 1) fun y : κ → F => indicator2 (∀ s, y (l s) = y (r s)) :=
     indicator_forall fun s => atom_relation ⟨l s, id, fun _ => rfl⟩ ⟨r s, id, fun _ => rfl⟩ ⟨r s, id, fun _ => rfl⟩
       fun a b _ => a = b
-  exact (hasFamilySizeWithAdvice.compare_of_coordinate_dependence (T := T) (I := Unit) hp).mono (by simp) le_rfl fun _ x => by
+  exact (hasFamilySizeWithAdvice.prod_of_hasSizeBound (T := T) (I := Unit) hp).mono (by simp) le_rfl fun _ x => by
     simp [prod_boolIndicator, funext_iff]
 
 namespace kernelApprox

@@ -81,7 +81,7 @@ theorem ratio_scalar_descends {c e w f n L L₁ L₂ t d d₁ d₂ : ℝ} (c0 : 
 
 theorem exists_poly_derivation_extends (wt : WeightedTensor) (f1 : ThetaMatrixArithmetic.pairedRowProduct) (r2 : InertiaImpliesRamifiedDiscriminant) (ga : GaloisActionOnDomainPoints) (fr : thetaRigidity) (hDescent8 : RootDiscriminantBound) {D : Datum2} (C : D.ThetaFamilyData) {M a : ℕ}
     {𝒜 : Fin a → SquareMatrix D.n ℚ} (L : GradingRep M 𝒜) : ∃ c : ℝ, 0 ≤ c ∧ ∀ y (k : ComplexSubfield) [NumberField k] (t : ℝ), C.Support2 k y → LaurentPoly k (errorSubspace C y) t →
-      ∀ x ∈ D.X, Siegel2.Orthogonal2 (C.θ 3 y) (C.θ 3 x) → ∃ (k' : ComplexSubfield) (_ : NumberField k'), (∀ c₀ j, etaOfScale C M 𝒜 c₀ x j ∈ k') ∧
+      ∀ x ∈ D.X, Siegel2.NonzeroScalarProportional (C.θ 3 y) (C.θ 3 x) → ∃ (k' : ComplexSubfield) (_ : NumberField k'), (∀ c₀ j, etaOfScale C M 𝒜 c₀ x j ∈ k') ∧
         logRootDiscriminant2 k' + finrank ℚ k' ≤ c * (logRootDiscriminant2 k + t + (finrank ℚ k : ℝ) ^ 2) := by
   classical
   have hLProp := residue_zero_iff_exists_nsmul L
@@ -132,7 +132,7 @@ theorem exists_poly_derivation_extends (wt : WeightedTensor) (f1 : ThetaMatrixAr
   exact ⟨k₂, binaryEquiv, fun c₀ j => hCoordsMem (c₀, j), ratio_scalar_descends c0 (Nat.cast_nonneg _) (hLogNatNonneg _) (Nat.cast_nonneg _) (hLogNatNonneg _) (discriminantTerm_nonneg k) (placeBound_nonneg hIndexCondition) (one_le_finrank2 k)
     (Nat.cast_nonneg _) (Nat.cast_nonneg _) d1 d2 b1 b2⟩
 
-theorem discriminant_estimates_le_bound {r m R H h u c : ℝ} (hrZeroCond : 0 ≤ r) (m0 : 0 ≤ m) (hSizeBound8 : 1 ≤ R) (c0 : 0 ≤ c) (a : r * (m + 1) * R < H) (b : H ≤ r * h)
+theorem one_le_and_div_le_of_mul_lt {r m R H h u c : ℝ} (hrZeroCond : 0 ≤ r) (m0 : 0 ≤ m) (hSizeBound8 : 1 ≤ R) (c0 : 0 ≤ c) (a : r * (m + 1) * R < H) (b : H ≤ r * h)
     (e : u ≤ c * R) : 1 ≤ h ∧ u / h ≤ c * (1 / (m + 1)) := by
   have k : (m + 1) * R < h := lt_of_mul_lt_mul_left ((mul_assoc _ _ _).ge.trans_lt (a.trans_le b)) hrZeroCond
   have h1 : 1 ≤ h := (one_le_mul_of_one_le_of_one_le (by linarith) hSizeBound8).trans k.le
@@ -166,7 +166,7 @@ theorem discriminant_estimate_of_limits (lim : MixedShimura2.TaggedLimitProperty
   have e2 : ∀ᶠ m in (hyperfilter ℕ : Filter ℕ), 1 ≤ projectiveHeight (embed2 (C.θ 3) c₁ (y m)) ∧
       (@logRootDiscriminant2 (k' m).1 (k' m).2 + finrank ℚ (k' m).1) / projectiveHeight (embed2 (C.θ 3) c₁ (y m)) ≤ c * (1 / ((m : ℝ) + 1)) := by
     filter_upwards [hk, n] with m b1 b2
-    exact discriminant_estimates_le_bound (sq_nonneg _) m.cast_nonneg
+    exact one_le_and_div_le_of_mul_lt (sq_nonneg _) m.cast_nonneg
       (le_add_of_nonneg_of_le (add_nonneg (discriminantTerm_nonneg _) (placeBound_nonneg (hr m))) (one_le_pow₀ (one_le_finrank2 _))) c0 (hh m)
       ((h0.1 _ (embed2 (C.θ 3) c₁ (y m))).2.2.2 (k m) (η m) (fun z => div_ne_zero b2 b2 (congrFun z c₁))
         fun i => ((hi m).2 i).trans (div_div_div_cancel_right₀ b2 _ _).symm).2 b1.2

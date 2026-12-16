@@ -30,7 +30,7 @@ theorem consistentBlockSum_eval (k : ∀ a, (κ a : ℂ) = (a : K)) (c : LocalAl
   | C a => rw [eval₂_C, eval₂_C, k]; exact A.consistentBlockSum_kappa c.1 a
   | add _ _ a b => rw [eval₂_add, eval₂_add]; exact a.add b
   | mul_X _ l a => rw [eval₂_mul, eval₂_mul, eval₂_X, eval₂_X]; exact a.mul (A.hasValue_ratio_theta c.1 c.2.1 l)
-theorem left_supplement_of_base (b : W.S j) : ∃ (d : ℕ) (G : MvPolynomial _ (𝓞 K)) (u : W.S j), IsUnit u ∧ (G * W.U j).IsHomogeneous d ∧
+theorem exists_unit_mul_eq_eval_homogeneous (b : W.S j) : ∃ (d : ℕ) (G : MvPolynomial _ (𝓞 K)) (u : W.S j), IsUnit u ∧ (G * W.U j).IsHomogeneous d ∧
     (u * b).1 = eval₂ W.κ (W.f (W.i j)) (G * W.U j) := by
   have n : (N : W.F) ≠ 0 := Nat.cast_ne_zero.2 A.fin.2.2.1.ne'
   have n' := (A.gen j).2.1
@@ -58,7 +58,7 @@ theorem commutant_bound_of_pow_sub (etale_coordinate_ring_properties : EtaleCoor
   obtain ⟨b, hScaledLe, hTagCapacity⟩ := (cast_val_of_dvd _ Unit (fun _ => R) (fun _ => δ.φ) fun _ => intervalProjection2 A etale_coordinate_ring_properties δ).1 () 1 _ pr pr.one_notMem
   obtain ⟨x, y₁, t, u⟩ := (slotDegree _ _ _ _ W _ H N A p v P _ R δ).2.2.2 R (.id R) δ.inducedMap _ (mt mem_span_singleton.2 hScaledLe)
   replace t : W.CoordinateFamily y₁ (flattenMatrix v (x.comp δ.φ)) := t.upper_companion δ.hModLoc.le
-  obtain ⟨d, G, w, hWidthBound, hTwoMulDist, ternaryWeights⟩ := left_supplement_of_base A b
+  obtain ⟨d, G, w, hWidthBound, hTwoMulDist, ternaryWeights⟩ := exists_unit_mul_eq_eval_homogeneous A b
   have hEvalCast : ∀ a, (((x.comp δ.φ).comp (hK6 A _) a : v.V) : ℂ) = (a : K) := fun a => (t _).model_hom_ext_of_projection (A.consistentBlockSum_kappa t.mem_hom_iff_intertwines a)
   generalize (x.comp δ.φ).comp (hK6 A _) = κ at hEvalCast
   have hEvalWB : ∀ y (ε : W.S δ.j →+* v.V) (t : W.CoordinateFamily y (flattenMatrix v ε)), ε (w * b) = eval₂ κ (fun l => ⟨_, (A.selectCoordinateBlock t).2.2.1 l⟩) (G * W.U δ.j) :=

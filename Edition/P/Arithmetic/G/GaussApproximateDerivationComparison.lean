@@ -404,7 +404,7 @@ theorem gauss_approximation_comparison : GaussApproximationComparison := by
     rw [map_mul, hx2]
     calc _ ≤ 1 * w p := mul_le_mul' c2 hErrorLe
       _ = w p := one_mul _
-  have hSetBound : ∀ u ∈ compare_of_coordinate_dependence z (0 : PadicAlgCl p) η, w (e u) ≤ w p := by
+  have hSetBound : ∀ u ∈ localIntegralFractions z (0 : PadicAlgCl p) η, w (e u) ≤ w p := by
     rintro u ⟨A, B, hA, hB, hEq, rfl⟩
     rw [← hx]
     by_cases hEvalZero106 : MvPolynomial.aeval x B = 0

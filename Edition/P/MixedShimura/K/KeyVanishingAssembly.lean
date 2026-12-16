@@ -87,7 +87,7 @@ theorem keyVanishing (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms)
         by_contra fun z => hc ⟨W, hWidthBound, periodVector3, cube_apply_eq_zero, Θ, _, t1, ⟨T', hScaleLe4, z⟩, fun T z => ?_⟩⟩
       obtain ⟨hPremise, hNotConcl⟩ := Classical.not_imp.1 ((t2 _).not.1 z)
       exact ⟨⟨hPremise, left_ne_zero_of_mul hNotConcl⟩, right_ne_zero_of_mul hNotConcl⟩) j le_rfl _ hFilterSpec hFilterBound
-  have hStep := admissible_of_choice hRelation3 G.f.hAdmissibleChoice p1 (hRAuxiliary.E 1) hM hBlock (eq.mono (le_E 1 R)) A1 hπ hι (al.1 g r M M' L L' coordWeight) f1 (fun c => y₀ c none)
+  have hStep := shiftedVertexProduct_mem_blockTest hRelation3 G.f.hAdmissibleChoice p1 (hRAuxiliary.E 1) hM hBlock (eq.mono (le_E 1 R)) A1 hπ hι (al.1 g r M M' L L' coordWeight) f1 (fun c => y₀ c none)
     (Nat.add_le_add_right (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by omega) (Nat.succ_le_succ family))) _) A2 hFirstBound hSecondBound hThirdBound
     fun i => ⟨sub (x1 i).1, (x1 i).2.2.1, fun c => ⟨hEval32 c _ (x1 i).1 (x1 i).2.2.1,
       Finset.prod_ne_zero_iff.1 (x1 i).2.2.2 c (Finset.mem_univ c)⟩⟩

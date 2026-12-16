@@ -20,7 +20,7 @@ open Coordinates4 (Qbar)
 
 theorem exists_linearIndependent_family_of_reduction_spans (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (pow : UniformBounds2.GenericCompositumExists) (componentBoundsAssembly_holds : UniformBounds2.UltralimitVanishing) {Ω R τ κ κ' : Type} [Field Ω] [Field R] [Algebra Qbar Ω] [Algebra Ω R]
     [Algebra Qbar R] [IsScalarTower Qbar Ω R] [Fintype τ] [DecidableEq τ] [Fintype κ] [DecidableEq κ] [Fintype κ'] [DecidableEq κ']
-    {t : τ → Ω} {y : κ → R} {D : κ → Derivation Ω R R} (hFG12 : FinitelyGeneratedExtension Qbar Ω) (tb : IsTranscendenceBasis Qbar t) (hD : hFLe3 y D)
+    {t : τ → Ω} {y : κ → R} {D : κ → Derivation Ω R R} (hFG12 : FinitelyGeneratedExtension Qbar Ω) (tb : IsTranscendenceBasis Qbar t) (hD : TranscendenceBasisWithDualDerivations y D)
     (interp : FinitenessOverClosure Ω R) {W : ValuationFamily Qbar} (hW : IntegralChangeOfBasis W) {m m' c' l' : ℕ} {b' : Fin l' → Ω} {V : Submodule Ω R} (hVFG3 : V.FG) {x₀ : κ' → R}
     (m1 : 1 < m) {F : ℕ → Set R} (hF : ∀ p, ∀ g ∈ F p, g ∈ V ∧ g ∈ W R p)
     (hh : ∀ᶠ p in primesAtTop, p % m = 1 → ∃ h ∈ F p, residueImage2 (W R p) h ≠ 0 ∧ ∀ i, ∃ g ∈ F p, residueImage2 (W R p) g = residueImage2 _ h * residueImage2 _ (x₀ i))

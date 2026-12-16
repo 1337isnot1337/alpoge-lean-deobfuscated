@@ -22,13 +22,13 @@ theorem finiteIndex (g : MonotoneWithAckermannLowerBound F) (s : isBoundedDatum 
   have : levelPowerOperator (hFrame7 s.1) D.n 0 := ⟨s.2.1.1⟩
   FirstAuxIndex g (le_ack_six_of_scale_bound s.1 _)
 include lv
-theorem growthBound_scale (g : MonotoneWithAckermannLowerBound F) (q : BoundedFormData F D R) (b : R ≤ B) (m : logT M B) (l : k ≤ F B) {u} (h : D.hFLe3 M k u) :
+theorem growthBound_scale (g : MonotoneWithAckermannLowerBound F) (q : BoundedFormData F D R) (b : R ≤ B) (m : logT M B) (l : k ≤ F B) {u} (h : D.IsAutomorphicForm M k u) :
     (∀ y, fiberTranslationCentralizer D (F (F B)) y → u y = 0) → ∀ y ∈ D.X, u y = 0 :=
   q.growthBound_scale (F B) (b.trans (le_apply_of_ground_relation g B)) _ k l u (subgroup_bound_mono (grading_rep lv m.1) (finiteIndex g (isBoundedDatum_mono3 q.sd b) m)) (mem_coeff_space_inf_level h)
 include hDistLe6 it ho
 theorem vanishing_of_bounds {η : Vec2 D.n ℝ → Fin r → ℂ} {f : Vec2 D.n ℝ → κ → ℂ} {𝒞 : Vec2 D.n ℝ → Prop} (p : 0 < M) (z : ContainsSpecialLinear2 Z)
-    (l : r ≤ Z ∧ j ≤ Z ∧ Fintype.card κ ≤ Z) (W : HasLocalProductExpansion.LaurentPoly D M η w) (m : ∀ i, D.hFLe3 M (w * j) (f · i)) (d : Db D (w * j) f)
-    (s : ∀ k ≤ w * j + w * j, ∀ u, D.hFLe3 M k u → (∀ y, 𝒞 y → u y = 0) → ∀ y ∈ D.X, u y = 0)
+    (l : r ≤ Z ∧ j ≤ Z ∧ Fintype.card κ ≤ Z) (W : HasLocalProductExpansion.LaurentPoly D M η w) (m : ∀ i, D.IsAutomorphicForm M (w * j) (f · i)) (d : Db D (w * j) f)
+    (s : ∀ k ≤ w * j + w * j, ∀ u, D.IsAutomorphicForm M k u → (∀ y, 𝒞 y → u y = 0) → ∀ y ∈ D.X, u y = 0)
     (v : ∀ y, 𝒞 y → y ∈ D.X ∧ HasBoundedProjectiveCoords Z (η y) ∧ HasBoundedProjectiveCoords Z (f y)) : HasScaledHomogeneousExpansion D (flagWeightsSatisfy (A 4 Z)) j η f := by
   classical
   obtain ⟨y₀, c₀⟩ : ∃ y, 𝒞 y := by_contra fun n => one_ne_zero (s 0 (Nat.zero_le _) (fun _ => 1) ⟨HasLocalProductExpansion.const_mem_holomorphic_growth 1, fun _ _ _ _ => by simp⟩

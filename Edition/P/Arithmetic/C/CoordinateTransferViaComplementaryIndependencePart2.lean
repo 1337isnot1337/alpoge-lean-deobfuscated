@@ -41,14 +41,14 @@ theorem nondegenerate_coordinate_shift {N : ℕ} [NeZero N] {E : SampleDomain �
 
 variable {l : ℝ≥0} {η : ℝ} {D : WeightedSupportSystem W}
 
-theorem scaled_level_up_fixed_by_stabilizer (L : OrderedLevels D η l) (growthLabelVertex : PrimeCoordinates.Orthogonal2 p η l) {j : ℕ} (hj : j ≤ n) {E : SampleDomain → ZMod (p ^ n)}
+theorem scaled_level_up_fixed_by_stabilizer (L : OrderedLevels D η l) (growthLabelVertex : PrimeCoordinates.WindowParameterBounds p η l) {j : ℕ} (hj : j ≤ n) {E : SampleDomain → ZMod (p ^ n)}
     (hE : Uniform2 E) : InFixedPolar (lowerScaleNN η l • (L.G j).up n E) ∧ Invariant2 E (lowerScaleNN η l • (L.G j).up n E) :=
   have h := ((L.good j).up_properties growthLabelVertex hj).1
   ⟨(h.outputNode E hE).smul _, fixed_smul (h.eqv.perm_apply_eq_of_fixes_torsion hE) _⟩
 
 theorem split_common_generator_sum (hIndependentSplit : IndependentSumSplit) (hConstantSplit : InterpolationConstantSplit) (L : OrderedLevels D η l) {k : ℕ} {c : Fin k → ℤ}
     {E : SampleDomain → Fin (n + 1) → ZMod (p ^ n)} {Δ : Type} {Z : SampleDomain → Δ} {y : Fin k → W.M.F} (J : Fin n → W.M.F)
-    (hIndexJ : ∀ a, J a = lowerScaleNN η l • (L.G (n - a)).up n fun ω => E ω a.castSucc) (growthLabelVertex : PrimeCoordinates.Orthogonal2 p η l)
+    (hIndexJ : ∀ a, J a = lowerScaleNN η l • (L.G (n - a)).up n fun ω => E ω a.castSucc) (growthLabelVertex : PrimeCoordinates.WindowParameterBounds p η l)
     (hc : Function.Injective fun a => (c a : ZMod p)) (hE : Uniform2 E) (hIndepPairZ : Indep E Z) (hy : ∀ v, Invariant2 Z (y v))
     (T : Finset (Fin n)) : hDataZ p c (fun v => coneSum T J ⊞₂ y v) 0 = (k : ℝ≥0) • coneSum T J ⊞₂ hDataZ p c y 0 := by
   have hunif : ∀ b : Fin (n + 1), Uniform2 fun ω => E ω b := fun b => Uniform2.one2 (E := fun α ω => E ω α) hE b

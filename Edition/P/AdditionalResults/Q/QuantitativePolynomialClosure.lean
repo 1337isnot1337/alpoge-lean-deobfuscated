@@ -140,7 +140,7 @@ theorem subfield_param_main [Fintype σ] (c' : card σ ≤ g) {w : σ → K} (hw
   rintro (l | n)
   exacts [(hw l).mono (self_le_T 11 g), ((size_bound_coords_and_constants i c).2 _ (mem_bounded_algebraic_numbers.1 n.2)).mono (self_le_T 11 g)]
 theorem encard_sizeAtMost_le : {a | BoundedAlgebraicPresentation y g a}.encard ≤ (SupplementaryConsequences.T 12 g : ℕ) := by
-  obtain ⟨s, l, h⟩ := FurtherBoundConditions.left_independent_input_proof (c := g) (not_exceptional_of_alg_independent i)
+  obtain ⟨s, l, h⟩ := FurtherBoundConditions.exists_finset_card_le_mem_of_algOfSize (c := g) (not_exceptional_of_alg_independent i)
   have x : ∀ {j}, SupplementaryConsequences.Le j (SupplementaryConsequences.T 0 g) g := .pairSub (self_le_T 0 g)
   have a : g + card (Option κ) ≤ SupplementaryConsequences.T 2 g := by
     rw [Fintype.card_option]; exact boostedConfig 2 0 (.add x (.add (x.of_le2 c) .discriminant_estimates_le_bound))

@@ -27,7 +27,7 @@ variable {k Ω R L τ κ : Type} [Field k] [CharZero k] [Field Ω] [Field R] [Al
   [Fintype τ] [DecidableEq τ] [Fintype κ] [DecidableEq κ] {t : τ → Ω} {D₀ : τ → Derivation k Ω Ω} {y : κ → R} {D : κ → Derivation Ω R R}
 
 theorem scaled_product_mem_valuationSubring (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (rel : UniformBounds2.BoundedSeminormKernelGenerators) (pow : UniformBounds2.GenericCompositumExists) (diag : ReductionIntegralityTransfer) [Field L] [Algebra Ω L] [Algebra k L] [IsScalarTower k Ω L]
-    (hHomT : hFLe3 t D₀) (hHomY : hFLe3 y D) (interp : FinitenessOverClosure Ω R) {O : ValuationSubring R} {u : τ → Ω} {w : κ → R} {i₀ : τ}
+    (hHomT : TranscendenceBasisWithDualDerivations t D₀) (hHomY : TranscendenceBasisWithDualDerivations y D) (interp : FinitenessOverClosure Ω R) {O : ValuationSubring R} {u : τ → Ω} {w : κ → R} {i₀ : τ}
     (hd : IsValuationAdaptedBasis k O (Sum.elim (algebraMap Ω R ∘ u) w) (.inl i₀)) (hBasisU : IsTranscendenceBasis k u) (hBasisW : IsTranscendenceBasis Ω w) {n : ℕ}
     {ι : Fin (n + 1) → R →ₐ[Ω] L} (P : IsIndependentCompositum ι) {A : Type} [Fintype A] {a : A → Ω} {φ : A → Fin (n + 1) → R} {m c l : ℕ} {b : Fin l → Ω}
     {ν : MultiplicityFunction Ω R} (good : IsControlledGrowthFunction k ν t y ι m c b (∑ J, a J • ∏ i, ι i (φ J i))) {β p : Ω}

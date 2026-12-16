@@ -59,12 +59,12 @@ theorem card_le_four_pow (u : ℕ) : (boundedHeightRats u).card ≤ 4 ^ (2 * u +
     _ = 4 ^ (2 * u + 1) := by ring
 
 theorem exists_linear_form_vanishing2 {M κ δ : ℕ} (D : depth4 M κ δ) (s : ProjCoords M) :
-    ∃ l : hFLe3 M Qbar, l.IsHomogeneous 1 ∧ l ∉ D.I ∧ ∀ c : Qbar, eval (c • s) l = 0 := by
+    ∃ l : FinSuccPolynomial M Qbar, l.IsHomogeneous 1 ∧ l ∉ D.I ∧ ∀ c : Qbar, eval (c • s) l = 0 := by
   by_contra hno
-  have key : ∀ l : hFLe3 M Qbar, l.IsHomogeneous 1 → (∀ c : Qbar, eval (c • s) l = 0) → l ∈ D.I :=
+  have key : ∀ l : FinSuccPolynomial M Qbar, l.IsHomogeneous 1 → (∀ c : Qbar, eval (c • s) l = 0) → l ∈ D.I :=
     fun l hl hlCond => by_contra fun hn => hno ⟨l, hl, hn, hlCond⟩
   obtain ⟨i0, a, ha⟩ : ∃ (i0 : Fin (M + 1)) (a : Fin (M + 1) → Qbar), ∀ j (c : Qbar),
-      eval (c • s) (X j - MvPolynomial.C (a j) * X i0 : hFLe3 M Qbar) = 0 := by
+      eval (c • s) (X j - MvPolynomial.C (a j) * X i0 : FinSuccPolynomial M Qbar) = 0 := by
     by_cases hs : s = 0
     · exact ⟨0, 0, fun j c => by simp [hs]⟩
     · obtain ⟨i0, hInvNonneg4⟩ := Function.ne_iff.mp hs
@@ -74,11 +74,11 @@ theorem exists_linear_form_vanishing2 {M κ δ : ℕ} (D : depth4 M κ δ) (s : 
         rw [mul_comm c (s i0), ← mul_assoc, div_mul_cancel₀ _ hPivotNe3, mul_comm]
       simp only [map_sub, map_mul, eval_X, eval_C, Pi.smul_apply, smul_eq_mul]
       rw [e, sub_self]
-  have hh : ∀ j, (X j - MvPolynomial.C (a j) * X i0 : hFLe3 M Qbar).IsHomogeneous 1 := fun j => by
+  have hh : ∀ j, (X j - MvPolynomial.C (a j) * X i0 : FinSuccPolynomial M Qbar).IsHomogeneous 1 := fun j => by
     rw [← mem_homogeneousSubmodule, C_mul']
     exact Submodule.sub_mem _ ((mem_homogeneousSubmodule _ _).mpr (isHomogeneous_X (R := Qbar) (i := j)))
       (Submodule.smul_mem _ _ ((mem_homogeneousSubmodule _ _).mpr (isHomogeneous_X (R := Qbar) (i := i0))))
-  have hI : ∀ j, (X j - MvPolynomial.C (a j) * X i0 : hFLe3 M Qbar) ∈ D.I := fun j => key _ (hh j) (ha j)
+  have hI : ∀ j, (X j - MvPolynomial.C (a j) * X i0 : FinSuccPolynomial M Qbar) ∈ D.I := fun j => key _ (hh j) (ha j)
   let mk := Ideal.Quotient.mkₐ Qbar D.I
   have hx : ∀ j, mk (X j) = a j • mk (X i0) := fun j => by
     have h0 : mk (X j - MvPolynomial.C (a j) * X i0) = 0 := by
@@ -86,8 +86,8 @@ theorem exists_linear_form_vanishing2 {M κ δ : ℕ} (D : depth4 M κ δ) (s : 
     have hc : mk (MvPolynomial.C (a j)) = algebraMap Qbar _ (a j) := mk.commutes (a j)
     rw [map_sub, map_mul, hc, ← Algebra.smul_def, sub_eq_zero] at h0
     exact h0
-  let φ : Polynomial Qbar →ₐ[Qbar] (hFLe3 M Qbar ⧸ D.I) := Polynomial.aeval (mk (X i0))
-  let ψ : hFLe3 M Qbar →ₐ[Qbar] Polynomial Qbar := aeval fun j => Polynomial.C (a j) * Polynomial.X
+  let φ : Polynomial Qbar →ₐ[Qbar] (FinSuccPolynomial M Qbar ⧸ D.I) := Polynomial.aeval (mk (X i0))
+  let ψ : FinSuccPolynomial M Qbar →ₐ[Qbar] Polynomial Qbar := aeval fun j => Polynomial.C (a j) * Polynomial.X
   have hc : φ.comp ψ = mk := by
     apply MvPolynomial.algHom_ext; intro j
     simp only [AlgHom.comp_apply, ψ, φ, aeval_X, map_mul, Polynomial.aeval_C, Polynomial.aeval_X]
@@ -178,7 +178,7 @@ theorem ideal_le_vanishing_map {M κ δ : ℕ} (D : depth4 M κ δ) {z : ProjCoo
 theorem exists_activeKeysBound (bounded_integral_coefficient_space : EffectiveNullstellensatz5) {M κ δ : ℕ} (D : depth4 M κ δ) (k G : ℕ) (ok : D.withinBounds k G) : ∃ U : ℝ, D.ActiveKeysBounded 1 U := by
   classical
   obtain ⟨t, -, polyFamily, hG⟩ := bounded_integral_coefficient_space M κ δ D k G ok
-  let poly : Fin (M + 1) ⊕ (Fin (M + 1) × Fin (M + 1)) → hFLe3 M Qbar := Sum.elim D.F fun p => polyFamily p.1 p.2
+  let poly : Fin (M + 1) ⊕ (Fin (M + 1) × Fin (M + 1)) → FinSuccPolynomial M Qbar := Sum.elim D.F fun p => polyFamily p.1 p.2
   let c : (Σ o, (poly o).support) → Qbar := fun z => (poly z.1).coeff z.2.1
   have hcf : ∀ o d, (poly o).coeff d ∈ (HeightElimination.gen c).F := fun o d => by
     by_cases h : d ∈ (poly o).support
@@ -189,7 +189,7 @@ theorem exists_activeKeysBound (bounded_integral_coefficient_space : EffectiveNu
   choose F' hF' using fun j => exists_descent_of_coeffs_mem K.F (D.F j) (hcf (Sum.inl j))
   choose G' hG' using fun i j => exists_descent_of_coeffs_mem K.F (polyFamily i j) (hcf (Sum.inr (i, j)))
   have hGHomog : ∀ i j, (G' i j).IsHomogeneous t := fun i j => isHomogeneous_of_map2 K.F (by rw [hG' i j]; exact (hG i).2 j)
-  have hEvalProp : ∀ (P : hFLe3 M K.F) (y : Fin (M + 1) → K.F),
+  have hEvalProp : ∀ (P : FinSuccPolynomial M K.F) (y : Fin (M + 1) → K.F),
       aeval (fun i => (y i : Qbar)) (map (algebraMap K.F Qbar) P) = ((eval y P : K.F) : Qbar) :=
     fun P y => aeval_coe_map K.F P y
   have happ : ∀ y : Fin (M + 1) → K.F, map_mem2 D.F (fun i => (y i : Qbar)) = fun j => ((eval y (F' j) : K.F) : Qbar) :=

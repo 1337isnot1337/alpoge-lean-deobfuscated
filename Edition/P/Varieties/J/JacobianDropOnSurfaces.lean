@@ -30,7 +30,7 @@ theorem derivation_valuation_lt_one_of_root (O : ValuationSubring R) (δ : Deriv
       exact (le_mul_of_one_le_left' (not_lt.1 k)).trans_lt this
 
 theorem jacobian_valuation_strict_drop (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (shiftDerivation : UniformBounds2.DerivationIntegralityExtends) (O : ValuationSubring R) (z w u : Fin 2 → R)
-    (D : Fin 2 → Derivation K R R) (f : UniformBounds2.hFLe3 z D) (hRegular44 : UniformBounds2.IsValuationAdaptedBasis K O w 0) (un : UniformBounds2.Uniform2 O (w 0))
+    (D : Fin 2 → Derivation K R R) (f : UniformBounds2.TranscendenceBasisWithDualDerivations z D) (hRegular44 : UniformBounds2.IsValuationAdaptedBasis K O w 0) (un : UniformBounds2.Uniform2 O (w 0))
     (hu : ∀ j, u j ∈ O ∧ ∃ P : Polynomial K, P ≠ 0 ∧ O.valuation (Polynomial.aeval (u j) P) < 1) :
     O.valuation (map_log_jacobian_det D u) < O.valuation (map_log_jacobian_det D w) := by
   obtain ⟨⟨D', f', -⟩, ch⟩ := left_supplement_of_base K R f.fg (Fin 2) w hRegular44.1

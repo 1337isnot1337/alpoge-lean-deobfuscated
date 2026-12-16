@@ -38,7 +38,7 @@ private def correctedKernelSum (D : WeightedSupportData W) (η l : ℝ) (G : Dig
   (coneSum t (fun a => point2 G (a ≠ i) (evenForm (basisImage g a))) ⊞₂ coneSum t fun a => shiftedComplementSum D η l j (evenForm (basisImage 1 a))) ⊞₂
     indexElement W (digitIndices (p ^ (j + 1)) evenEmbedding t)
 
-variable [W.IsDense] {D : WeightedSupportData W} {η l : ℝ} (h : Orthogonal2 p η l) {G : DigitFamily W j}
+variable [W.IsDense] {D : WeightedSupportData W} {η l : ℝ} (h : WindowBounds p η l) {G : DigitFamily W j}
   (hG : Good D η l j G) {g : LinearGroup p j} {i : ℕ} {t : Finset ℕ}
 
 include h hG
@@ -118,7 +118,7 @@ end MixedLift
 
 open MixedLift
 
-variable [W.IsDense] {D : WeightedSupportData W} {η l : ℝ} (h : Orthogonal2 p η l) {G : DigitFamily W j}
+variable [W.IsDense] {D : WeightedSupportData W} {η l : ℝ} (h : WindowBounds p η l) {G : DigitFamily W j}
   (hG : Good D η l j G) {d : ℕ}
 
 include h hG

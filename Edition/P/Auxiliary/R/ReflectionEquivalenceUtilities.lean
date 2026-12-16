@@ -69,7 +69,7 @@ theorem pair_ex_swap_of_mirror (hm : IsVerticalReflection F F') (t u : Compatibi
   rw [← ex_unit_matrix_eq_pair, ← ex_unit_matrix_eq_pair, ex_matrix_pair_reflect_transpose hm]
   simp only [reflect_reflect2, Matrix.transpose_one]
 
-theorem pair_ex_le_identity_of_nonpos (hG : 0 < G) {τ : Compatibility A} (hτ : τ.auxiliary_structure_of_components F ≤ 0) (u : Compatibility A) :
+theorem pair_ex_le_identity_of_nonpos (hG : 0 < G) {τ : Compatibility A} (hτ : τ.basisPairingEval F ≤ 0) (u : Compatibility A) :
     (pair2 s τ u).ex F G ≤ (pair2 s (Compatibility.basis2 A) u).ex F G := by
   have h1 : ((pair2 0 τ (Compatibility.basis2 A)).shift !₂[0, s]).ex F G ≤ 1 := by
     unfold WeightedTensor.ex

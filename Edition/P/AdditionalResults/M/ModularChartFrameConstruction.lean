@@ -368,7 +368,7 @@ theorem modelled_mvpoly_eval (hSmallSubgroup : ClosedUnderAdd) (h1b : ClosedUnde
 
 theorem modelled_scaled_exp_linear (hT : ∀ m, 0 < T m) (A : ℕ → ℂ) (hA : ∀ m, A m ≠ 0)
     (L : (Fin N → ℂ) →ₗ[ℂ] ℂ) : isModelledFunction T S (fun m x => A m * hIdem4 (L x.1)) := by
-  let π : Orthogonal2 ℓ := {
+  let π : PointFamilyParameters ℓ := {
     r := 0
     p := 0
     lam := fun _ => 0

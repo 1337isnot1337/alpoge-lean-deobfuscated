@@ -59,7 +59,7 @@ theorem exists_fourth_root_of_vanishing (overflow_le_bucket_capacity : F.Special
   haveI : Nonempty D.X := ⟨⟨_, mem_connectedComponentIn D.mem⟩⟩
   haveI : NoZeroDivisors T := ⟨by
     rintro ⟨_, a, ha, rfl⟩ ⟨_, b, hb, rfl⟩ e
-    exact (heightSubmodule.P.exists_torsion_mul_eval_ne_zero overflow_le_bucket_capacity a ha b hb fun x q => congrFun (congrArg Subtype.val e) ⟨x, q⟩).imp
+    exact (heightSubmodule.P.eq_zero_or_eq_zero_of_mul_eq_zero_on_X overflow_le_bucket_capacity a ha b hb fun x q => congrFun (congrArg Subtype.val e) ⟨x, q⟩).imp
       (fun z => Subtype.ext (funext fun x => z x.1 x.2)) fun z => Subtype.ext (funext fun x => z x.1 x.2)⟩
   haveI := NoZeroDivisors.to_isDomain T
   let j : MvPolynomial κ ℂ →+* T := (aeval fun i => (⟨_, _, t i, rfl⟩ : T)).toRingHom
@@ -145,9 +145,9 @@ theorem continuous_automorphy_det (cn : ProjectiveThetaImageInvariance) (height_
   have hBaseThree := (C.base 3 three_pos dvd_rfl).1
   refine ⟨r, hrZeroCond, fun σ y y' u κ B f hF2 mk coordForm le => ?_⟩
   obtain ⟨A, -, hA⟩ := C.lin N σ y y' u p d mk
-  have hDefinable : ∀ i, D.hFLe3 N (k * (r * κ)) fun x => C.θ 3 x i ^ (r * κ) := fun i =>
+  have hDefinable : ∀ i, D.IsAutomorphicForm N (k * (r * κ)) fun x => C.θ 3 x i ^ (r * κ) := fun i =>
     Z.logT.homogeneous_pow3 ⟨hBaseThree.holomorphic i, fun γ g => (automorphic_of_tuple_coord wt i).2 γ (LinearGroup.roundedWeight_le_scaled d g)⟩ _
-  have T : ∀ f, D.hFLe3 N (k * (r * κ)) f → ∃ f', D.hFLe3 N (k * (r * κ)) f' ∧ ∀ x ∈ D.X, ∀ x' (a : ℂ),
+  have T : ∀ f, D.IsAutomorphicForm N (k * (r * κ)) f → ∃ f', D.IsAutomorphicForm N (k * (r * κ)) f' ∧ ∀ x ∈ D.X, ∀ x' (a : ℂ),
       A *ᵥ C.θ N x' = a • (fun i => σ (C.θ N x i)) → f' x' = a ^ (k * κ) * σ (f x) := fun f q => by
     rw [mul_left_comm] at q ⊢
     obtain ⟨P, h, e⟩ := (full _ _).1 q

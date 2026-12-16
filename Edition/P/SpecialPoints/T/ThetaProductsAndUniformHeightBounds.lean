@@ -79,7 +79,7 @@ theorem co (G : MonotoneWithAckermannLowerBound F) (nm : ExplicitInequalities2 F
   exact complex_invariant_mono e (G.le _)
 
 include lv it in
-theorem rowSchedule {𝒯} (B : D.Base 3 θ 𝒯) (W : HasLocalProductExpansion.LaurentPoly D 3 θ k) (p : 0 < M) (m : D.hFLe3 M k f) : ∃ c : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ c * ‖θ y‖ := by
+theorem rowSchedule {𝒯} (B : D.Base 3 θ 𝒯) (W : HasLocalProductExpansion.LaurentPoly D 3 θ k) (p : 0 < M) (m : D.IsAutomorphicForm M k f) : ∃ c : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ c * ‖θ y‖ := by
   have L := hPowDiv2.J.grading_rep (D := D) lv p
   obtain ⟨P, o, e⟩ := it D 3 _ θ 𝒯 (by decide) dvd_rfl B k 1 _ f m.1 W ⟨L.1, ⟨L.2.1.ne'⟩⟩ fun γ i y u => by
     rw [mul_one]; exact m.2 γ i.1 y u
@@ -88,7 +88,7 @@ theorem rowSchedule {𝒯} (B : D.Base 3 θ 𝒯) (W : HasLocalProductExpansion.
   have := h _ (by rw [norm_smul, norm_inv, Complex.norm_real, norm_norm, inv_mul_cancel₀ ρ.ne']) _ (e (‖θ y‖ : ℂ)⁻¹ y u)
   rwa [pow_one, norm_mul, norm_inv, Complex.norm_real, norm_norm, inv_mul_le_iff₀' ρ] at this
 include cn sl
-theorem transform_mem_level_three_mul_sq (h : D.EquivariantBasisChanges D α) (a : q • α ∈ intMatrixSubring D.n) (a' : q • α⁻¹ ∈ intMatrixSubring D.n) (m : D.hFLe3 3 k f) : D.hFLe3 (3 * q ^ 2) k (PureShimura2.heightSubmodule.exists_lattice_matrix_factorization α k f) := by
+theorem transform_mem_level_three_mul_sq (h : D.EquivariantBasisChanges D α) (a : q • α ∈ intMatrixSubring D.n) (a' : q • α⁻¹ ∈ intMatrixSubring D.n) (m : D.IsAutomorphicForm 3 k f) : D.IsAutomorphicForm (3 * q ^ 2) k (PureShimura2.heightSubmodule.exists_lattice_matrix_factorization α k f) := by
   obtain ⟨M, -, s⟩ := (sl D α h).1 3 three_pos
   refine ⟨(s k f m).1, fun γ i y u => ?_⟩
   obtain ⟨S, s, e⟩ := exists_integral_conjugate h a a' dvd_rfl (congr_one_of_mem_congruence i)
@@ -145,7 +145,7 @@ theorem bounded_theta_product_expansions_of_setup (paired_bounds_of_height_and_g
   have hVal : Val F D (F B) ((S.C D).θ M) := va D M _ s1 hDivisible
   have v3 : Val F D B ((S.C D).θ 3) := va D 3 B sd exists_singleton_norm_lower_bound
   have hLv := fun i => homogeneousCoeffs_of_level_dvd lv hDivisible.2.1 (automorphic_of_tuple_coord W i)
-  have T : ∀ g : _ → Fin _ → ℂ, (∀ j, D.hFLe3 M k (g · j)) → (∃ c : ℝ, ∀ y ∈ D.X, ∃ j, ‖(S.C D).θ 3 y‖ ≤ |c| * ‖g y j‖) →
+  have T : ∀ g : _ → Fin _ → ℂ, (∀ j, D.IsAutomorphicForm M k (g · j)) → (∃ c : ℝ, ∀ y ∈ D.X, ∃ j, ‖(S.C D).θ 3 y‖ ≤ |c| * ‖g y j‖) →
       (∀ Z ≥ B, ∀ x, fiberTranslationCentralizer D Z x → HasBoundedProjectiveCoords (F (F Z)) (g x)) → ∀ i, HasScaledHomogeneousExpansion D (flagWeightsSatisfy Y) k ((S.C D).θ M) fun x j => thetaPowerProducts ((S.C D).θ 3) g n x (i, j) := by
     rintro g fg ⟨c, hc⟩ hBound i
     obtain ⟨t, P, t0, h⟩ := hBetaLe5.Morphism3.kernel_test_holds lv (fun D M a b => ⟨_, _, _, ((S.C D).base M a b).1⟩) it ho (hBetaLe5.ground_iterated_scale G (j := 3) (by decide)) D B

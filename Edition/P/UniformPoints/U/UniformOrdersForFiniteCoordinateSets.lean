@@ -54,13 +54,13 @@ theorem pow_bound_le_counting_bound (left_supplement_of_base : AnalyticFrameCoor
     (eventually_all_finite (finite_coord_valuations_below_one (σ := σ) left_supplement_of_base dvr_of_transcendence_center hInput69 fg f m.2)).2 fun O ⟨l, u, i, d, _⟩ => (exists_pow_mul_unit_of_val_bounds (dvr_of_transcendence_center k K fg σ O u i d).1.1 ((O.valuation_le_one_iff a).1 l.le) m.2).elim
       fun r q => (eventually_ge_atTop r).mono fun N le π (u : Uniform2 O π) => (pow_le_pow_of_le_one zero_le u.2.1.le le).trans_eq (q π u).symm)).exists
   exact ⟨N, n, fun a m a0 O u i π d w un => (lt_or_ge (O.valuation a) 1).elim (fun l => h a ⟨m, a0⟩ O ⟨l, u, i, d, w⟩ π un) (pow_le_one₀ zero_le un.2.1.le).trans⟩
-theorem exists_adjoin_insert_eq_top {z : σ → K} {D : σ → Derivation k K K} (hHomog39 : hFLe3 z D) : ∃ θ, adjoin k (insert θ (range z)) = ⊤ := by
+theorem exists_adjoin_insert_eq_top {z : σ → K} {D : σ → Derivation k K K} (hHomog39 : TranscendenceBasisWithDualDerivations z D) : ∃ θ, adjoin k (insert θ (range z)) = ⊤ := by
   have := hHomog39.fin
   have := hHomog39.sector_and_auxiliary_inputs
   refine (Field.exists_primitive_element (adjoin k (range z)) K).imp fun θ e => ?_
   rw [← union_singleton, ← adjoin_adjoin_left, e, restrictScalars_top]
 omit [CharZero k] in
-theorem homogeneous_coefficients_reindex {τ : Type} [Fintype τ] [DecidableEq τ] {z : σ → K} {D : σ → Derivation k K K} (hHomog39 : hFLe3 z D) (e : τ ≃ σ) : hFLe3 (z ∘ e) (D ∘ e) :=
+theorem homogeneous_coefficients_reindex {τ : Type} [Fintype τ] [DecidableEq τ] {z : σ → K} {D : σ → Derivation k K K} (hHomog39 : TranscendenceBasisWithDualDerivations z D) (e : τ ≃ σ) : TranscendenceBasisWithDualDerivations (z ∘ e) (D ∘ e) :=
   ⟨hHomog39.fg, hHomog39.tb.comp_equiv e, fun a b => (hHomog39.dual _ _).trans (if_congr e.apply_eq_iff_eq rfl rfl)⟩
 
 end UniformPoints2.Primary.C

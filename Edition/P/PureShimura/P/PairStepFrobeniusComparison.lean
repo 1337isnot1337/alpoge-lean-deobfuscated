@@ -20,7 +20,7 @@ open TriBits (map_ringHom2 nonsing_inv bounded_det2 bounded_mul4 isLatticeAutomo
 open Witness hiding lattice_automorphism_top
 open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators GaussianRayAgreement)
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p N M L : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {P Q U U' : CoordinateFamily e} {h : SquareMatrix e.s.N e.K} {r : IsRegularCoweight e.toLoc}
-  {G k k' : SquareMatrix e.s.N (FormalCoordinateData 1 e.W)} {c c' : GaussianRayAgreement e.w 𝒞 e.s 3} {y : Vec2 D.n ℝ} {α β : SquareMatrix D.n ℚ} {F F' : hFLe3 e}
+  {G k k' : SquareMatrix e.s.N (FormalCoordinateData 1 e.W)} {c c' : GaussianRayAgreement e.w 𝒞 e.s 3} {y : Vec2 D.n ℝ} {α β : SquareMatrix D.n ℚ} {F F' : EnvironmentMatrix e}
 variable (E : StructuralHypotheses e) (hOrderAux : PowerSeriesLiftProperties) {frobenius_power_series_extension : FrobeniusDeformationUnique} (hLocal42 : locAtZero frobenius_power_series_extension e.toLoc) {fdDatum : OverCompatibility} (fd : envAtZero fdDatum e)
 include E hOrderAux hLocal42 fd
 theorem lies_over_pullback_unique {a : GaussianRayAgreement e.w 𝒞 e.s (3 * M)} (relation_of_limit : a ∈ e.𝒜 _) (m : c ∈ e.𝒜 3) {η g f f'} (o : normProduct.Over a c η g 1) (u : IsUnit h.det)

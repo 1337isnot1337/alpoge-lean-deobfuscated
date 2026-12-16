@@ -71,13 +71,13 @@ def UniformConjugationBound : Prop := ∃ c : ℝ, ∀ 𝒞 : Subgroup (GL (Fin 
 def IteratedContraction : Prop := ∃ h, ε *ᵥ h = h ∧ smul_up_eq_self D.L h = ⊤ ∧ ∀ b, ε *ᵥ b = b → monoElt D.L ℚ_[l] h b = 0 → b ∈ Submodule.span ℚ_[l]
   {v | ∃ ω ∈ W.boundedIntegralGeneratorData D, ∃ s, smul_up_eq_self D.L s = ⊤ ∧ monoElt D.L ℚ_[l] h s = 0 ∧ (∀ b', monoElt D.L ℚ_[l] h b' = 0 → monoElt D.L ℚ_[l] s b' = 0) ∧ v = proj_mul_centralizer_eq_mul_proj ω *ᵥ s}
 end
-def IsIrreducibleClosed (D : Datum2) (M : ℕ) (W : Set (Vec2 D.n ℝ)) : Prop := Siegel2.F.Subvariety2 D.X {f | ∃ k, D.hFLe3 M k f} W
+def IsIrreducibleClosed (D : Datum2) (M : ℕ) (W : Set (Vec2 D.n ℝ)) : Prop := Siegel2.F.Subvariety2 D.X {f | ∃ k, D.IsAutomorphicForm M k f} W
 def ForAllAdmissibleData (P : ∀ (D : Datum2) (l : ℕ) [Fact l.Prime], ℕ → SquareMatrix D.n ℚ_[l] → Prop) : Prop := ∀ (D : Datum2) (l : ℕ) [Fact l.Prime] M ε,
   isIrreducibleDatum D → 3 ≤ M → M.Coprime l → 3 ∣ M * l → Place2 D ε → P D l M ε
 def LogarithmExistence : Prop := ∀ n (L : LieLattice2 n) (l : ℕ) [Fact l.Prime] (g : SquareMatrix n ℚ_[l]), (periodPoints2 L).Nonempty → hHeightAux4 L g → (∃ a, BoxInputIndex L g a) ∧
   ∀ a, BoxInputIndex L g a → ad L ℚ_[l] a ∈ Algebra.adjoin ℚ_[l] {g} ∧ (∀ a', BoxInputIndex L g a' → ∃ q : ℚ, 0 < q ∧ a' = (q : ℚ_[l]) • a) ∧
     (FormAlgebra (l : ℝ)⁻¹ g 1 → g ∈ Algebra.adjoin ℚ_[l] {ad L ℚ_[l] a})
-def SmallPointGapAndCounting : Prop := ∀ n (L : LieLattice2 n) (l : ℕ) [Fact l.Prime] (𝔥 : centralizerSet n ℚ_[l]) (T : SquareMatrix n ℚ_[l]), (periodPoints2 L).Nonempty → isAutomorphismMatrix L T →
+def PadicPackingAndCentralizerCovering : Prop := ∀ n (L : LieLattice2 n) (l : ℕ) [Fact l.Prime] (𝔥 : centralizerSet n ℚ_[l]) (T : SquareMatrix n ℚ_[l]), (periodPoints2 L).Nonempty → isAutomorphismMatrix L T →
   IsOfFinOrder T → 𝔥.map T.mulVecLin = 𝔥 → (∃ a, T *ᵥ a - a ∉ left_combined_of_linear_input L 𝔥) → ∀ r > 0, ∃ d c : ℕ, ∀ m,
     (∃ s : Finset (SquareMatrix n ℚ_[l]), l ^ (m * (d + 1)) ≤ c * s.card ∧ ∀ g ∈ s, hHeightAux4 L g ∧ FormAlgebra r g 1 ∧ ∀ g' ∈ s, ApproxPreserves 𝔥 m (g⁻¹ * g') → g = g') ∧
     ∃ s : Finset (SquareMatrix n ℚ_[l]), s.card ≤ c * l ^ (m * d) ∧ ∀ g, hHeightAux4 L g → g * T = T * g → ∃ g' ∈ s, hHeightAux4 L g' ∧ ApproxPreserves 𝔥 m (g'⁻¹ * g)
@@ -93,10 +93,10 @@ def BoundedLevelDescent : Prop := ForAllAdmissibleData fun D l _ M ε => ∀ y j
 def ComponentBoundsTransfer : Prop := ForAllAdmissibleData fun D l _ M ε => UniformConjugationBound D M ε → ∃ c : ℕ, ∀ y j j' W W' (A : Finset (SquareMatrix D.n ℚ)), GeneralPosition2 D M ε y →
   IsIrreducibleClosed D (M * l ^ (j + 1)) W → IsIrreducibleClosed D (M * l ^ (j + 1 + j')) W' → relfinrank_bounds_of_orbit_card (D.level2 (M * l ^ (j + 1))) W' = W → y ∈ W → W ≠ D.X →
   (∀ α ∈ A, α ∈ boundedTwistedSet D M ε ∧ reindexRat α '' W' ⊆ W ∧ ∀ β ∈ A, Lower2 1 (α * β⁻¹) → α = β) → ∃ k₀ > 0, ∃ C, ∀ k C',
-    ∃ m, A.card * k ^ Siegel2.F.dim D.X {f | ∃ k, D.hFLe3 (M * l ^ (j + 1)) k f} W ≤ c * m ∧
+    ∃ m, A.card * k ^ Siegel2.F.dim D.X {f | ∃ k, D.IsAutomorphicForm (M * l ^ (j + 1)) k f} W ≤ c * m ∧
       (k₀ ∣ k + C' → C ≤ C' → hControl4 (modularFormSet D (D.level2 (M * l ^ (j + 1))) (k + C')) W m)
 def NilpotentFlowVanishingBound : Prop := ForAllAdmissibleData fun D l _ M ε => ∀ (Z : Vec2 D.n ℚ_[l]) w₀ r (z : _ → Fin r → ℂ) Δ, W.CoordinateRankEmbedding D 3 w₀ z Δ → UniformConjugationBound D M ε → ε *ᵥ Z = Z →
-  Z ≠ 0 → IsNilpotent (ad D.L ℚ_[l] Z) → ∃ c : ℕ, ∀ y w f (B : ℕ), GeneralPosition2 D M ε y → D.hFLe3 3 w f → (∃ b ∈ D.X, f b ≠ 0) →
+  Z ≠ 0 → IsNilpotent (ad D.L ℚ_[l] Z) → ∃ c : ℕ, ∀ y w f (B : ℕ), GeneralPosition2 D M ε y → D.IsAutomorphicForm 3 w f → (∃ b ∈ D.X, f b ≠ 0) →
     (∀ (s : ℚ_[l]), ∀ α ∈ UniformResiduesBelowDepth D l M, ‖s‖ ≤ l ^ B → FormAlgebra 1 (proj_mul_centralizer_eq_mul_proj α * IsNilpotent.exp (s • ad D.L ℚ_[l] Z)) 1 → f (reindexRat α y) = 0) →
     l ^ B ≤ (w + 2) ^ c
 
@@ -141,7 +141,7 @@ def AuxiliaryPolynomialExists4 : Prop := ∀ D₀ D (ι : SymplecticGrowth D₀ 
   IsAdmissibleIsogenyFamily Γ M (insert ι A) D.n X → GradingRep D Γ N → N ∣ M → (∀ b ∈ ({x, y} : Set _), (S.C D₀).Support2 k b ∧ (S.C D₀).HasIntegralHeightBound k b X) →
   (S.C D).Support2 k (reindexRat ι y) → (Module.finrank ℚ k + E + p : ℝ) ≤ X → M.Coprime p → ForwardStep (S.C D₀) v E (M ^ 3) x y →
   IsModularWeight S ι k y Γ N → absoluteConstsBounded D Γ (KernelTestBounds S k y x M A) d → d * X ^ c < Γ.relIndex (D.level2 3) →
-  ∃ (w : ℕ) (f : Vec2 D.n ℝ → ℂ), (w : ℝ) ≤ (N + X) ^ c ∧ D.hFLe3 3 w f ∧ (∃ b ∈ D.X, f b ≠ 0) ∧ ∀ α ∈ A, f (reindexRat α y) = 0
+  ∃ (w : ℕ) (f : Vec2 D.n ℝ → ℂ), (w : ℝ) ≤ (N + X) ^ c ∧ D.IsAutomorphicForm 3 w f ∧ (∃ b ∈ D.X, f b ≠ 0) ∧ ∀ α ∈ A, f (reindexRat α y) = 0
 def LargeLevelParameterChoice : Prop := ForAllPeriodSetups S fun {D₀} y k l _ _ x w 𝔱 W => ∀ D ι ε t W' 𝔥 𝔰 h Z M₀,
   TangentSymplecticCorrespondence (D := D) ι (uniform_points_of_bounds l (S.C D₀) k y) 𝔱 W ε t W' 𝔥 𝔰 h Z → M₀ ∣ 15 → 3 ≤ M₀ → M₀.Coprime l → 3 ∣ M₀ * l →
   ∃ k', k ≤ k' ∧ (S.C D).Support2 k' (reindexRat ι y) ∧ ∀ (c : ℕ) (X₀ : ℝ), ∃ X ≥ X₀, ∃ Γ N j A B d, ∃ α₀ ∈ boundedTwistedSet D M₀ ε,

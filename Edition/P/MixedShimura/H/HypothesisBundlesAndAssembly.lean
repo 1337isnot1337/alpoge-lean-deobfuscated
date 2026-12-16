@@ -251,7 +251,7 @@ theorem SuccessiveGeometricImplications.periodLinearMap (o : SuccessiveGeometric
   have hEmbedStage := o.orbitCountOf G (o.flipFirstBlock G) (o.reducedPoly G) (o.parameterFiber G) (o.analytic_inputs G) h0 h1 h2 h3 h4 h5 h6 h7 hDepthBound5 hDegBound19 hGrowthStage
   have h12 := o.finalOf G (o.flipFirstBlock G) (o.reducedPoly G) (o.parameterFiber G) (o.analytic_inputs G) h0 h1 h2 h3 h4 h5 h6 h7 hDepthBound5 hDegBound19 hGrowthStage hEmbedStage
   ⟨h0, h1, h2, h3, h4, h5, h6, h7, hDepthBound5, hDegBound19, hGrowthStage, hEmbedStage, h12⟩
-theorem eventual_base_mem (o : SuccessiveGeometricImplications) (G : GeometricAndArithmeticHypotheses) (a : auxiliaryForms → Inputs2 → factorization3 → hasModularRealizations → OptimalSubvarietyHypotheses → LargeGaloisOrbitStatement everyAtom) : MixedOptimalityStatement ∧ JacobiOptimalityStatement :=
+theorem mixed_and_jacobi_optimality (o : SuccessiveGeometricImplications) (G : GeometricAndArithmeticHypotheses) (a : auxiliaryForms → Inputs2 → factorization3 → hasModularRealizations → OptimalSubvarietyHypotheses → LargeGaloisOrbitStatement everyAtom) : MixedOptimalityStatement ∧ JacobiOptimalityStatement :=
   have w := o.periodLinearMap G
   have s := (o.flipFirstBlock G).projectorRealization
   have z := w.finiteness3 _ s (w.hLengthStep _ s (a (o.flipFirstBlock G) (o.reducedPoly G) (o.parameterFiber G) (o.analytic_inputs G) w))

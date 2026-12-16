@@ -10,7 +10,7 @@ set_option autoImplicit false
 namespace SmoothHypersurfaces2.LocalizedAnalyticEvaluation
 variable {k : Type} [Field k] [Algebra k ℂ]
 
-theorem compare_of_coordinate_dependence {B E : Type} [CommRing B] [Algebra k B] [Field E] [Algebra k E] (v : B →ₐ[k] E) {c : B} (c0 : v c ≠ 0) : ∃ R : Subalgebra k E,
+theorem exists_localization_subalgebra_and_lift {B E : Type} [CommRing B] [Algebra k B] [Field E] [Algebra k E] (v : B →ₐ[k] E) {c : B} (c0 : v c ≠ 0) : ∃ R : Subalgebra k E,
     (∀ u, u ∈ R ↔ ∃ (n : ℕ) (S : B), v S = v c ^ n * u) ∧ ∀ e : B →ₐ[k] ℂ, (∀ S, v S = 0 → e S = 0) → e c ≠ 0 →
       ∃ ev : R →ₐ[k] ℂ, ∀ (u : R) (n : ℕ) (S : B), v S = v c ^ n * u → ev u = e S / e c ^ n := by
   have hLocalizationLift : ∀ {F : Type} [Field F] [Algebra k F] (e : B →ₐ[k] F), e c ≠ 0 → ∃ Λ : Localization.Away c →ₐ[k] F, ∀ S, Λ (algebraMap _ _ S) = e S := fun e h =>

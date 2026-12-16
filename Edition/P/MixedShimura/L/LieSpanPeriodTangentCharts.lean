@@ -102,14 +102,14 @@ theorem mul_corner_block_eq_smul (c : ℂ) (a : MatrixFamily g ℂ) (v : IsPower
     obtain ⟨j | j | j, rfl⟩ := (e3 g r).surjective j <;>
     simp [fromBlocks_multiply, fromCols_mul_fromBlocks, fromBlocks_mul_fromRows]
 
-theorem continuousAt_graphSubgroup {T : CoordinateFamily (g + r)} (h : (left_supplement_of_base T).det ≠ 0) : ContinuousAt inducedMap T := by
+theorem continuousAt_graphSubgroup {T : CoordinateFamily (g + r)} (h : (periodBasisMatrix T).det ≠ 0) : ContinuousAt inducedMap T := by
   have h0 : ∀ a b, Continuous fun T : CoordinateFamily (g + r) => periodGraphInclusion T a b := by
     rintro (a | a) b
     exacts [continuous_id.matrix_elem a b, continuous_const]
-  have h1 : Continuous (left_supplement_of_base : CoordinateFamily (g + r) → _) := continuous_matrix fun a b => by
+  have h1 : Continuous (periodBasisMatrix : CoordinateFamily (g + r) → _) := continuous_matrix fun a b => by
     rcases b with b | b
     · exact h0 a b
-    · refine Fin.addCases (fun i => ?_) (fun j => ?_) b <;> simp only [left_supplement_of_base, fromCols_apply_inr, of_apply,
+    · refine Fin.addCases (fun i => ?_) (fun j => ?_) b <;> simp only [periodBasisMatrix, fromCols_apply_inr, of_apply,
         Fin.addCases_left, Fin.addCases_right]
       exacts [(h0 _ _).star, continuous_const]
   exact (h1.continuousAt.mul continuousAt_const).mul ((continuousAt_matrix_inv _ (by

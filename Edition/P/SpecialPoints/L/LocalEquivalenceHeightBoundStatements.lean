@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.FinitenessProof
 open PureShimura2 PureShimura2.Datum2 MvPolynomial Closure3
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open GrowthBounds (IsCutOutByHomogeneousEquations)
 
 section
@@ -23,10 +23,10 @@ def congruenceCountingBound (M : ℕ) (C : ℕ → ℕ → ℕ) (κ : ℕ) : Pro
   0 < e → FinitelyGeneratedOfDegree2 d K → CutOutInWeight2 D.L D.y₀ Λ w U → IsGaloisInvariantConeFamily D θ' K U → FewOptimal2 D.L D.y₀ Λ θ' K (C w e * (d : ℝ) ^ (1 / (e : ℝ))) ((C w 1 * d : ℝ) ^ κ) U
 end
 def ProjectiveDescentOverCountableField : Prop := ∀ (B κ : Type) (X : Set B) (θ : B → κ → ℂ) (K : Subfield ℂ) δ V, Countable K → IsCutOutByHomogeneousEquations X θ Set.univ δ V →
-  (∀ σ : ℂ ≃+* ℂ, (∀ z ∈ K, σ z = z) → ∀ y ∈ V, ∃ y' ∈ V, Orthogonal2 (σ ∘ θ y) (θ y')) → IsCutOutByHomogeneousEquations X θ K δ V
+  (∀ σ : ℂ ≃+* ℂ, (∀ z ∈ K, σ z = z) → ∀ y ∈ V, ∃ y' ∈ V, NonzeroScalarProportional (σ ∘ θ y) (θ y')) → IsCutOutByHomogeneousEquations X θ K δ V
 def scaledIntegralityTransitivity : Prop := ForAllThetaBases fun D M κ _ θ => ∀ r θ' Θ k l a (ξ : ℂ) b C auxBound13, ThetaCoordinateChange D (r := r) θ θ' Θ k l a → 16 ≤ b → Fintype.card κ ≤ b → r ≤ b →
   k ≤ b → flagWeightsSatisfy b ξ → (∀ m i, (a m).coeff i ∈ IntermediateField.adjoin ℚ {ξ}) →
-  (∀ σ : ℂ ≃+* ℂ, σ ξ = ξ → ∀ y ∈ D.X, ∃ y' ∈ D.X, Orthogonal2 (σ ∘ θ y) (θ y')) → optimalSubvarietyCoordinateBounds D M θ ξ C auxBound13 →
+  (∀ σ : ℂ ≃+* ℂ, σ ξ = ξ → ∀ y ∈ D.X, ∃ y' ∈ D.X, NonzeroScalarProportional (σ ∘ θ y) (θ y')) → optimalSubvarietyCoordinateBounds D M θ ξ C auxBound13 →
     congruenceCountingBound D θ' M (fun w e => slotDegree 3 b * (C w (b * e) + C w 1 + 1) ^ b) auxBound13
 def FrobeniusGradingExists : Prop := ∀ (D : Datum2) M s r θ' ζ b₀ b C C' κ, 0 < M → 3 ∣ M → ImportedModel D.L D.y₀ (r := r) θ' M s ζ → congruenceGeneration D 1 b₀ →
   (s * M ^ D.n ^ 2).factorial + 2 ^ s * s + (D.n * b₀ + D.n + 1) ^ (s + 1) ≤ b → 0 < κ → congruenceCountingBound D θ' M C κ →

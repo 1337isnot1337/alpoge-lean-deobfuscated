@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3
 open Matrix Complex PureShimura2 Filter Topology Metric MvPolynomial MixedDatum
-open Siegel2 (CoordinateFamily Orthogonal2 HasTranscendenceDegreeAtMost partitionEntropy)
+open Siegel2 (CoordinateFamily NonzeroScalarProportional HasTranscendenceDegreeAtMost partitionEntropy)
 open Siegel2.F (coordForm formsOver AlgNumbers)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 namespace MixedDatum
@@ -56,7 +56,7 @@ def SpecialLocalParametrization : Prop := ForAllBoundedTuples fun g r B => ∀ (
     IsOpen Ω ∧ Convex ℝ Ω ∧ 0 ∈ Ω ∧ Φ 0 = x ∧ Φ '' Ω = scheme_bound_of_auxiliary_inputs l x ∧ AnalyticOnNhd ℂ (fun w => lexKey (Φ w)) Ω ∧
     (∀ w ∈ Ω, Function.Injective (fderiv ℂ (fun w => lexKey (Φ w)) w)) ∧
     ∃ (Ξ : Fin (hFinMod l x) → CoordinateFamily (g + r)) (b : Fin (hFinMod l x) → Vec2 B.D.n ℂ), ∀ w, ∀ z ∈ B.X r, (w ∈ Ω ∧ Φ w = z) ↔
-      (∃ k : CoordinateFamily (g + r), k.det ≠ 0 ∧ Siegel2.periodGraphInclusion z.1 * k = MixedShimura2.left_supplement_of_base x.1 * fromRows 1 (∑ i, w i • Ξ i)) ∧ B.D.co x.2 z.2 = ∑ i, w i • b i) ∧
+      (∃ k : CoordinateFamily (g + r), k.det ≠ 0 ∧ Siegel2.periodGraphInclusion z.1 * k = MixedShimura2.periodBasisMatrix x.1 * fromRows 1 (∑ i, w i • Ξ i)) ∧ B.D.co x.2 z.2 = ∑ i, w i • b i) ∧
   Module.finrank ℂ (tangent4 (scheme_bound_of_auxiliary_inputs l x) x) = hFinMod l x ∧ (∀ k, TorsionMatrixCompatibility k x → tangent4 (scheme_bound_of_auxiliary_inputs (l ⊓ k) x) x = tangent4 (scheme_bound_of_auxiliary_inputs l x) x ⊓ tangent4 (scheme_bound_of_auxiliary_inputs k x) x) ∧
   ∃ 𝒬 : Set (MvPolynomial (MixedShimura2.EuclideanPlane (g + r) ⊕ Fin B.D.n) ℂ), (∀ P ∈ 𝒬, ∀ z ∈ scheme_bound_of_auxiliary_inputs l x, eval (lexKey z) P = 0) ∧
     ∀ Δ, (∀ P ∈ 𝒬, deriv (fun t : ℂ => eval (lexKey x + t • Δ) P) 0 = 0) → Δ ∈ tangent4 (scheme_bound_of_auxiliary_inputs l x) x

@@ -1,7 +1,7 @@
 /- Reading edition
-For one-variable function fields over perfect fields, elements of valuation below one have
-order at least one. This is used to build, for each valuation subring of the residue
-field, a matching component subalgebra.
+A nonzero element with valuation below one has order at least one.
+This bounds the set of exceptional valuations on the component function
+field and gives the local germ data for the reduced pole divisor.
 -/
 
 import P.Curves.C.CurveArithmeticDependencyAssembly
@@ -12,7 +12,7 @@ namespace ArithmeticCore.SmoothCurveData
 
 open MilnorWood2
 
-namespace component_germ_exists
+namespace exists_reduced_pole_divisor
 
 theorem one_le_order_of_valuation_lt_one2 (hPl : FieldProperties) {k L : Type} [Field k] [PerfectField k] [Field L]
     [Algebra k L]
@@ -29,9 +29,9 @@ theorem one_le_order_of_valuation_lt_one2 (hPl : FieldProperties) {k L : Type} [
     Submodule.subtype_apply, hτ, map_one]
   exact not_le.2 hlt
 
-end component_germ_exists
+end exists_reduced_pole_divisor
 
-theorem component_germ_exists : ReducedPoleDivisorOfDegreeTheory := by
+theorem exists_reduced_pole_divisor : ReducedPoleDivisorOfDegreeTheory := by
   intro hPl hPlSecond _ hPlFourth hExpandEq hPlLast M Γ ψ hψ
   classical
   have hA : ∀ Q : ValuationSubring Γ.L, ∃ A : Subalgebra M.O M.K,
@@ -79,7 +79,7 @@ theorem component_germ_exists : ReducedPoleDivisorOfDegreeTheory := by
     refine le_trans ?_ hD
     calc s.card = ∑ _i : s, 1 := by simp
       _ ≤ _ := Finset.sum_le_sum fun i _ =>
-        component_germ_exists.one_le_order_of_valuation_lt_one2              hPl h1 i.1 (hs i.2).1 _ (hRhoNe _ (hs i.2).1) (hs i.2).2
+        exists_reduced_pole_divisor.one_le_order_of_valuation_lt_one2              hPl h1 i.1 (hs i.2).1 _ (hRhoNe _ (hs i.2).1) (hs i.2).2
   have hfin : T.Finite := by
     by_contra hinf
     obtain ⟨s, hs, hcard⟩ := Set.Infinite.exists_subset_card_eq hinf

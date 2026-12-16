@@ -42,11 +42,11 @@ theorem log_inner_sum_right {ι : Type} {s : Finset ι} {f : ι → ℝ → ℝ�
 abbrev windowBand (η l : ℝ) : ℝ → ℝ≥0 := (lo η l).toNNReal • windowWeight η l
 
 omit [Fact p.Prime] in
-theorem half_le_lo (h : PrimeCoordinates.Orthogonal2 p η l) : l / 2 ≤ lo η l := by
+theorem half_le_lo (h : PrimeCoordinates.WindowBounds p η l) : l / 2 ≤ lo η l := by
   unfold lo
   nlinarith [h.one_le_l, h.hComponent9]
 
-theorem log_inner_scheme_tensor_self (h : PrimeCoordinates.Orthogonal2 p η l) :
+theorem log_inner_scheme_tensor_self (h : PrimeCoordinates.WindowBounds p η l) :
     weightInner p (windowBand η l) (windowBand η l) = lo η l ^ 2 * logWindowWidth η := by
   have hLoNonneg : 0 ≤ lo η l := le_trans (by linarith [h.one_le_l]) (half_le_lo h)
   have e : ∀ μ, (windowBand η l μ : ℝ) * windowBand η l μ = lo η l ^ 2 * (windowWeight η l μ : ℝ) := fun μ => by
@@ -82,7 +82,7 @@ theorem scheme_tensor_le_of_window_subset {U : Set ℝ} (h : joinShiftedUnit η 
     exact Real.toNNReal_le_toNNReal hμ.1.le
   · simp [windowWeight, hμ]
 
-theorem dyadic_error_bounds_of_eta_le_sq (h : PrimeCoordinates.Orthogonal2 p η l) {t : ℝ} (ht : 0 < t) (hOneLe41 : t ≤ 1) (hη : η ≤ t ^ 2) :
+theorem dyadic_error_bounds_of_eta_le_sq (h : PrimeCoordinates.WindowBounds p η l) {t : ℝ} (ht : 0 < t) (hOneLe41 : t ≤ 1) (hη : η ≤ t ^ 2) :
     √(2 * (η * l) ^ 2 * logWindowWidth η) ≤ 4 * t * weightInner p (windowBand η l) (windowBand η l) ∧
       2 * (η * l) ^ 2 * logWindowWidth η ≤ 8 * t * weightInner p (windowBand η l) (windowBand η l) := by
   rw [log_inner_scheme_tensor_self h]

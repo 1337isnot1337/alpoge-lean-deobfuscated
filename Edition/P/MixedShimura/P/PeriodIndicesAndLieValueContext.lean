@@ -246,8 +246,8 @@ theorem complex_structure_eigen_relations (hLiftMem9 : ComplexStructureEquivaria
         -I • fromCols (0 : CoordinateFamily (g + r)) Z := fun Z => by
       rw [fromCols_mul_fromBlocks]
       ext i (j | j) <;> simp
-    have : periodGraphQuotient T * left_supplement_of_base T * (fromBlocks (I • 1) 0 0 (-I • 1) : MatrixFamily (g + r) ℂ) = -I • (periodGraphQuotient T * left_supplement_of_base T) := by
-      rw [left_supplement_of_base, mul_fromCols, quotient_mul_inclusion_eq_zero2]
+    have : periodGraphQuotient T * periodBasisMatrix T * (fromBlocks (I • 1) 0 0 (-I • 1) : MatrixFamily (g + r) ℂ) = -I • (periodGraphQuotient T * periodBasisMatrix T) := by
+      rw [periodBasisMatrix, mul_fromCols, quotient_mul_inclusion_eq_zero2]
       exact z _
     rw [inducedMap, ← Matrix.mul_assoc, ← Matrix.mul_assoc, this, Matrix.smul_mul, Matrix.mul_assoc, u, Matrix.mul_one]
   · have : (fromBlocks (I • 1) 0 0 (-I • 1) : MatrixFamily (g + r) ℂ) * fromBlocks (I • 1) 0 0 (-I • 1) = -1 := by
@@ -255,7 +255,7 @@ theorem complex_structure_eigen_relations (hLiftMem9 : ComplexStructureEquivaria
       simp [fromBlocks_multiply, smul_smul]
     rw [inducedMap]
     generalize (fromBlocks (I • 1) 0 0 (-I • 1) : MatrixFamily (g + r) ℂ) = D at this
-    linear_combination (norm := noncomm_ring) (left_supplement_of_base T * D) * u' * (D * (left_supplement_of_base T)⁻¹) + left_supplement_of_base T * this * (left_supplement_of_base T)⁻¹ - u
+    linear_combination (norm := noncomm_ring) (periodBasisMatrix T * D) * u' * (D * (periodBasisMatrix T)⁻¹) + periodBasisMatrix T * this * (periodBasisMatrix T)⁻¹ - u
 
 theorem exists_structure_data (l1 : coefficientNorm2) (m1 : LieBlockAlgebraStatement) (hLiftMem9 : ComplexStructureEquivariance) (𝔥 : Lie (g + r)) (hp : ∀ A ∈ 𝔥, IsParabolicInfinitesimal A) {T : CoordinateFamily (g + r)}
     (h : T ∈ siegelBlockMatrices g r) : ∃ x y, (toValueContext2 m1 𝔥 hp).ComplexStructureData (inducedMap T) (local_rules (hcLe2 (tau2 T))) x y := by

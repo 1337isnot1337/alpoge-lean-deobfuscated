@@ -14,7 +14,7 @@ open Siegel2 MvPolynomial GrowthBounds GrowthBounds.U.IterationCountBound
 
 section
 variable {K : Type} [Field K] [Algebra K ℂ] {σ : Type} [Fintype σ]
-theorem scale_transfer_props {P : MvPolynomial σ K} {k : ℕ} (h : P.IsHomogeneous k) (t : ℂ) (x : σ → ℂ) :
+theorem aeval_smul_of_isHomogeneous {P : MvPolynomial σ K} {k : ℕ} (h : P.IsHomogeneous k) (t : ℂ) (x : σ → ℂ) :
     aeval (t • x) P = t ^ k * aeval x P := by
   rw [aeval_def, aeval_def, eval₂_eq', eval₂_eq', Finset.mul_sum]
   refine Finset.sum_congr rfl fun d hd => ?_

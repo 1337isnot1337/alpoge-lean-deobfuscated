@@ -109,7 +109,7 @@ theorem dim_top_eq_domainDim : D.hFinMod ⊤ D.y₀ = expTwoPiIDeriv D := by rw 
 
 theorem exists_algebraic_dependence (hDistLe6 : ThetaBaseExistence) (con : HasLocalProductExpansion.boundedRepresentatives) (it : HasLocalProductExpansion.AlgebraicRelationProperty) (local_chart_from_base : HasLocalProductExpansion.LocalWeakSpecialCharts) (ib : Z.BoundedQuotientIntegralOver) (overflow_le_bucket_capacity : F.SpecialLieStructure) {M w k : ℕ} (m0 : 0 < M) (base_ad_cube_mul_vec : 3 ∣ M)
     {Λ : Subgroup (IntGL D.n)} (bounds_pull : IntegralOverCoordinates D M Λ) (w0 : 0 < w) [Fintype κ] {z : Vec2 D.n ℝ → κ → ℂ} (hz : ∀ i, coefficientSpace D Λ 1 w (z · i))
-    (rowSchedule : ∀ k f, D.hFLe3 M (w * k) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖z y‖ ^ k) {f : Vec2 D.n ℝ → ℂ} (hf : coefficientSpace D Λ 1 (w * k) f) :
+    (rowSchedule : ∀ k f, D.IsAutomorphicForm M (w * k) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖z y‖ ^ k) {f : Vec2 D.n ℝ → ℂ} (hf : coefficientSpace D Λ 1 (w * k) f) :
     (∃ I : Fin (expTwoPiIDeriv D + 1) → κ, IsNondegenerate2 D.X fun y => z y ∘ I) ∧ Int D.X Set.univ k f z := by
   simp only [mem_coefficientSpace_iff2] at hz hf
   obtain ⟨r, θ, 𝒯, B⟩ := hDistLe6 D M m0 base_ad_cube_mul_vec

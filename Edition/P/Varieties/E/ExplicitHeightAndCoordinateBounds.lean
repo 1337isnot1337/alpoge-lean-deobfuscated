@@ -1,6 +1,6 @@
 /- Reading edition
-Combines coordinate estimates, height constants and compactness consequences to derive the
-imported field bound and the general type counting result.
+Builds the arithmetic and search tools for the height argument, constructs Jacobian data and bounds its parameters.
+Proves controlled approximation and applies the field case to obtain the counting bound for varieties of general type.
 -/
 
 import P.Varieties.A.AsymptoticRestrictionProof
@@ -97,7 +97,7 @@ end ProjectiveVarieties2.K
 
 namespace ProjectiveVarieties2.HeightResults
 
-theorem base_supplement_proof : ControlledApproximation :=
+theorem controlled_approximation : ControlledApproximation :=
   have z := SmoothHypersurfaces2.explicit_bounds_of_ingredients
   K.PairedSubspaceBounds.weightedPerturbation_of_inputs to_combined_input E.arithmetic_toolkit_holds E.definability_toolkit_holds E.height_constants_input (irred_of_directions_included to_combined_input) (valuation_model_implications.stabilizer4 to_combined_input.linearSubst4)
     (valuation_model_implications.stabilizerInput to_combined_input.toFormLaws to_combined_input.tangentInput) ⟨matrix_traced_height_zero2, chart_cover_of_implications SmoothHypersurfaces2.algebraic_component_inputs (analytic_component_inputs.primaryReduction z.slopeOneCover

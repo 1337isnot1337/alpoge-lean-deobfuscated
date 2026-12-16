@@ -11,7 +11,7 @@ set_option linter.unusedVariables false
 noncomputable section
 namespace MixedShimura3.J
 open PureShimura2 MixedShimura3.L MixedDatum Siegel2.F Matrix Metric MvPolynomial
-open Siegel2 (Orthogonal2 HasTranscendenceDegreeAtMost)
+open Siegel2 (NonzeroScalarProportional HasTranscendenceDegreeAtMost)
 open MixedShimura2 (modular_uniform_below_budget FixesLowVectors toFiltration_smul2)
 open MixedShimura2.N (subset_of_closed6 mem_closed_of_proportional projectively_equivalent_symm monomial_map_apply)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
@@ -23,7 +23,7 @@ theorem _root_.MixedCoordinateModels.counting_family_reduction {level8 : ℕ} (l
       B.D.Base M θ 𝒯 → _ ∧ _ := fun g => ZilberPink3.holdsAtLevel.mono (ZilberPink3.holdsAtLevel.conj2 (ZilberPink3.holdsAtLevel.conj2 (lb.good g) (al g)) (ZilberPink3.holdsAtLevel.conj2 (ZilberPink3.holdsAtLevel.conj2 (normExponent g) (quadratic_limit_of_bounded_defect g)) (ju g)))
       fun M M0 ⟨⟨⟨c₀, 𝒯, hg⟩, al⟩, ⟨normExponent, quadratic_limit_of_bounded_defect⟩, ju⟩ r 𝔲 D h3 B κ _ θ hTheta hb => show (∀ V (ε : ℝ), Closed2 (B.X r) (coordForm (stateAt D.θ θ)) V → 0 < ε →
         ∃ C : ℝ, ∀ s ∈ B.X r, ∀ (k : ℕ) (N : ℝ) (F : Finset (B.P r)), 1 ≤ N → (∀ p ∈ F, p ∈ V ∧ dim (B.X r) (coordForm (stateAt D.θ θ)) (toFamily2 M 𝔲 p) = k ∧
-          MixedShimura2.Special2.smallAdmissibleCorrespondence 𝔲 N s.1 p.1 ∧ levelPowerOperator B.E N (B.flipFirstBlock p) (B.flipFirstBlock s)) → (∀ p ∈ F, ∀ q ∈ F, Orthogonal2 (stateAt D.θ θ p) (stateAt D.θ θ q) → p = q) →
+          MixedShimura2.Special2.smallAdmissibleCorrespondence 𝔲 N s.1 p.1 ∧ levelPowerOperator B.E N (B.flipFirstBlock p) (B.flipFirstBlock s)) → (∀ p ∈ F, ∀ q ∈ F, NonzeroScalarProportional (stateAt D.θ θ p) (stateAt D.θ θ q) → p = q) →
           C * N ^ ε < F.card → ∃ p ∈ F, IsOptimalAt (B.X r) (stateAt D.θ θ) (toFamily2 M 𝔲) V p) ∧ largeCountForcesFamily (B.X r) (stateAt D.θ θ) (toFamily2 M 𝔲) (KernelTestBounds M) by
     obtain ⟨c₁, PP, c1, R⟩ := x₀.red B.D
     have c0 := lt_min hg.red.1 c1

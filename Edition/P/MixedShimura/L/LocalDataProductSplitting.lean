@@ -36,7 +36,7 @@ theorem exists_block (E : Ext) (F : Frame2) {N : ℕ} {T : CoordinateFamily (g +
   have hGen17 : IsSplitGadget 𝔨 B (scaledPairSpan B) := ⟨sk, fun S hS => Special2.G.symmetricSpan_isSymm S (Submodule.span_mono (by
       rintro _ ⟨b, -, b', -, rfl⟩; exact ((F.m1 g r).1 ℚ 0 0 0 0 0 b b' 0 0).2.2.2.1) hS),
     fun a ha => (k1_2 a ha).2, fun b hb b' hb' => Submodule.subset_span ⟨b, hb, b', hb', rfl⟩⟩
-  obtain ⟨p, d, hpSpec, hSpec⟩ := F.hStepAux5 ((N : ℚ)⁻¹ • v₀.map Int.cast) (c := 0) isSymm_zero
+  obtain ⟨p, d, hpSpec, hSpec⟩ := F.unipotent_lift_conj_and_siegel_action ((N : ℚ)⁻¹ • v₀.map Int.cast) (c := 0) isSymm_zero
   obtain ⟨t1, t2, hTSpec, hTBound⟩ := hSpec T m
   have hNNeZero : (N : ℚ) ≠ 0 := Nat.cast_ne_zero.2 hPos13.ne'
   have un : ∀ {κ : Type} (b : Matrix (SymplecticIndex g) κ ℚ), intToRat e * b = N • b → ((N : ℚ)⁻¹ • intToRat e) * b = b := fun b k => by

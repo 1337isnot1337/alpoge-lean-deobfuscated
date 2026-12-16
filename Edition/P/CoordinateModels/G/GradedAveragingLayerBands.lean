@@ -115,7 +115,7 @@ theorem inner_cube_subset_good (ha : 2 * S.P.Δ ≤ a) (ha' : a + S.P.Δ ≤ 2 *
   refine fun ω hω => ⟨hω.1, fun β => ?_⟩
   have := hω.1 β
   have := mem_cube_iff.1 hω.2 β
-  simp only [Orthogonal2.y, lowerUnit] at *
+  simp only [AuxiliaryEstimateParameters.y, lowerUnit] at *
   constructor <;> linarith [S.eight_le_delta, S.ok.five_mul_N_le_R, S.N_pos]
 
 theorem measure_le_dim_lift {E : Set (logT (WittPolynomials.CoordIndex dep))} (hE : MeasurableSet E)

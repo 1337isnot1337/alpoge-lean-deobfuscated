@@ -72,7 +72,7 @@ def traceOrthogonalCenter (n Δ : ℕ) : ℕ := (n + 1) * ((Δ + 1) ^ (1 + n ^ 2
 def cubicTagBound (n : ℕ) (V : ℝ) : ℝ := V * (V * (V * b1 (n + 2) V + V)) + (V * V + 1) * V
 end
 open Polynomial in
-theorem discriminant_estimates_le_bound (n c₁ : ℕ) : ∃ c : ℕ, ∀ (Δ : ℕ) (B : ℝ), 0 ≤ B → ∃ V : ℝ, traceOrthogonalCenter n Δ ≤ V ∧ B ≤ V ∧
+theorem exists_pow_bound_with_upper_bound (n c₁ : ℕ) : ∃ c : ℕ, ∀ (Δ : ℕ) (B : ℝ), 0 ≤ B → ∃ V : ℝ, traceOrthogonalCenter n Δ ≤ V ∧ B ≤ V ∧
     V * V ^ n ^ 2 * (V * (V * V + 1) + 1) ^ n + ((V + V * (V * V + 1) + V ^ (n + 1) + cubicTagBound n V + 2) ^ c₁ + V) +
       (V * (V * V + 1) + (V * (V * V + 1) + V * (V * (V * (V * V))))) ≤ (Δ + B + 2) ^ c := by
   obtain ⟨a, ha⟩ := GeometricPointStabilizers.bigN.exists_pow_bound_polynomial (C (n + 1 : ℝ) * (X ^ (1 + n ^ 2 + n) * C (n + 1 : ℝ) ^ n * 1) + X)

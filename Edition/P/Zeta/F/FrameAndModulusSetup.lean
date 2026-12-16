@@ -35,7 +35,7 @@ theorem exists_frame4 : ∀ c' : ℕ, ∃ threshold3 : ℕ, ∀ ce : ℕ, thresh
     (∀ α, 3 * sc.n * Real.log sc.Y ≤ e α * Real.log 2 ∧ e α * Real.log 2 ≤ z) →
     Θ ^ 20 ≤ N → (N : ℝ) ≤ sc.T ^ (1 / 10 : ℝ) →
     ∃ Ω : σ → ℕ, ZetaTheory.Frame c' sc (ZetaTheory.WeightedStepFiberCompatibility.GridBandApproximation.shiftedGrid hh hη eta_le_one_div_fifty 0 (MatrixExpBound.topScaleIndex η)) Θ z N (boundedStepFamily h η P) (fun α => 2 ^ e α) Ω :=
-  ParameterSetup.eventual_base_mem
+  ParameterSetup.exists_dyadic_frame_of_admissibleDefect
 
 theorem moduli_bounds_and_lifts (hH : BandApproximantExists) : ∀ c' : ℕ, ∃ threshold3 C₀ : ℕ, ∀ ce : ℕ, threshold3 ≤ ce → ∃ c : ℕ, ∀ {B x bound12 Θ : ℝ}
     {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScaling} {h η : ℝ} {M : ℕ} {z : ℝ} {σ : Type} {P : σ → WeightSystem} {m : ℕ} {e : σ → ℕ},

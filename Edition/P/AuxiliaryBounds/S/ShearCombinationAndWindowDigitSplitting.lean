@@ -183,7 +183,7 @@ private theorem window_norm_sq_sum_le_dist_sq (c ϱ t : ℝ≥0) {x : W.M.F} (hx
     ← dist_self_box (t • prefixPartitionSum W _ E) x, ← dist_self_box (t • prefixPartitionSum W _ E) (c • windowSum ..),
     dist_comm (t • _), dist_comm (t • _), ← sq_abs]
   exact pow_le_pow_left₀ (abs_nonneg _) (abs_dist_sub_le _ _ _) 2
-variable (h : Orthogonal2 p η l) {G : DigitFamily W (n + 1)} (hG : Good D η l (n + 1) G) {c ϱ : ℝ≥0} (hGammaLe10 : c ≤ ϱ)
+variable (h : WindowBounds p η l) {G : DigitFamily W (n + 1)} (hG : Good D η l (n + 1) G) {c ϱ : ℝ≥0} (hGammaLe10 : c ≤ ϱ)
 include h hG hGammaLe10
 private theorem controlled_approx_add_window_split : ControlledApprox (familyResidueSum W _ ![E, E']) (c • partitionValue W (fun ω => E ω + E' ω) ⊞₂ ϱ • G E')
     (c • complementSum D η l _ (digitwiseAdd E E') ⊞₂ (c • windowSum D η l _ E ⊞₂ ϱ • windowSum D η l _ E')) := by

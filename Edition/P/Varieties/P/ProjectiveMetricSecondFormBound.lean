@@ -150,7 +150,7 @@ theorem gram_proj_eq_sum_norm_sq {P : E N} (h : pairing2 P P ≠ 0) (u : E N) : 
   exact (congrArg (pairing2 · (pp P u)) (add_sub_cancel _ _).symm).trans this
 
 theorem orthogonal_smul {M : Type} [TopologicalSpace M] {G : J → ComplexPolynomial N} {ε : M → SquareMatrix N} {c : ComplexChart n M} {p : E n → E N} {x : M} (hG : ∀ j, (G j).IsHomogeneous d)
-    (h : Orthogonal2 G ε c p x) {s : ℂ} (s0 : s ≠ 0) : Orthogonal2 G ε c (s • p) x := by
+    (h : IsRegularProjectiveLiftAt G ε c p x) {s : ℂ} (s0 : s ≠ 0) : IsRegularProjectiveLiftAt G ε c (s • p) x := by
   refine ⟨h.1, h.2.mono fun y ⟨i, m, e, t⟩ => ?_⟩
   have f : ∀ w, fderiv ℂ (s • p) y w = fderiv ℂ p y (s • w) := fun w => by
     rw [fderiv_const_smul i.1.differentiableAt, map_smul]
@@ -169,7 +169,7 @@ theorem orthogonal_smul {M : Type} [TopologicalSpace M] {G : J → ComplexPolyno
     · rw [k, f, Pi.smul_apply, smul_smul]
 
 theorem exists_normalized_lift {M : Type} [TopologicalSpace M] {G : J → ComplexPolynomial N} {ε : M → SquareMatrix N} {c : ComplexChart n M} {x : M} (hG : ∀ j, (G j).IsHomogeneous d)
-    (h : ∃ p, Orthogonal2 G ε c p x) : ∃ p, Orthogonal2 G ε c p x ∧ ‖p (c x)‖ = 1 := by
+    (h : ∃ p, IsRegularProjectiveLiftAt G ε c p x) : ∃ p, IsRegularProjectiveLiftAt G ε c p x ∧ ‖p (c x)‖ = 1 := by
   obtain ⟨p, pa⟩ := h
   have z := norm_ne_zero_iff.2 pa.2.self_of_nhds.2.1.1
   refine ⟨_, orthogonal_smul hG pa (inv_ne_zero (Complex.ofReal_ne_zero.2 z)), ?_⟩

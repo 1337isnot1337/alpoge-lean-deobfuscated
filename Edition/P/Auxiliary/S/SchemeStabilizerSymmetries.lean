@@ -32,9 +32,9 @@ theorem slice_invariant_of_perm_and_maps {V : Type} {X Λ : V → Type} [Fintype
     (hT : ∀ k z, T (fun v => e k v (z v)) = T z) (hc : ∀ k v a, c v (e k v a) = c v a)
     (z : ∀ v, Fin n → X v) :
     coordinateSubmodule c T n τ (fun v k => e k v (z v (σ k))) = coordinateSubmodule c T n τ z := by
-  have hn (v) : left_independent_input_proof (c v) (fun k => e k v (z v (σ k))) = left_independent_input_proof (c v) (z v) :=
+  have hn (v) : labelCount (c v) (fun k => e k v (z v (σ k))) = labelCount (c v) (z v) :=
     (funext fun _ => count_eq_of_iff fun k => by rw [hc]).trans (counts_comp_perm _ (z v) σ)
-  by_cases h : ∀ v, left_independent_input_proof (c v) (z v) = τ v
+  by_cases h : ∀ v, labelCount (c v) (z v) = τ v
   · rw [slice_eq_pow_of_counts_eq c T fun v => (hn v).trans (h v), slice_eq_pow_of_counts_eq c T h, scale2, scale2]
     simp only [hT]
     exact Equiv.prod_comp σ fun k => T fun v => z v k

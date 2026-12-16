@@ -57,7 +57,7 @@ theorem eventually_lift_common_multiplier {W : ValuationFamily Qbar} (red : Inte
     exact ⟨h', ((hU _).1 u).1, (Finset.forall_mem_insert _ _ _).2 ⟨(hP _).1 z', ((hU _).1 u).2⟩, e⟩
 
 theorem exists_multiplier_of_reduction_growth {W : ValuationFamily Qbar} (red : IntegralChangeOfBasis W) {S σ ι τ : Type} [Field S] [Algebra Qbar S] [boundedStrip Qbar S] [Fintype σ] [DecidableEq σ] [Fintype ι] [DecidableEq ι] [Fintype τ] [DecidableEq τ]
-    {w : σ → S} {Δ : σ → Derivation Qbar S S} (f : hFLe3 w Δ) {t : ι → S} {z : τ → S} {Δ' : ι ⊕ τ → Derivation Qbar S S} (f' : hFLe3 (Sum.elim t z) Δ') {s : ℕ} (s0 : 0 < s)
+    {w : σ → S} {Δ : σ → Derivation Qbar S S} (f : TranscendenceBasisWithDualDerivations w Δ) {t : ι → S} {z : τ → S} {Δ' : ι ⊕ τ → Derivation Qbar S S} (f' : TranscendenceBasisWithDualDerivations (Sum.elim t z) Δ') {s : ℕ} (s0 : 0 < s)
     {G H N : Submodule Qbar S} {U : Set S} (fN : N.FG) (u : U ⊆ N) (hGrowth46 : DerivationHeights.ModPReduction.Good W w s G {s + 1} (fun _ => H) U) {q y : S} (q0 : q ≠ 0) (hyPos : y ≠ 0) (my : y ∈ H)
     (le : span Qbar {q} * (span Qbar (insert 1 (range t)) ^ (card ι * (2 * s)) * span Qbar (insert 1 (range z)) ^ ((card τ + 2) * s)) ≤ G) : ∃ h ≠ 0, h ∈ N ∧ ∀ j, z j * h ∈ N := by
   classical

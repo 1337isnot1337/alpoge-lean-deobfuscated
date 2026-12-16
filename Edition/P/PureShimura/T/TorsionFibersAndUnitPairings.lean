@@ -48,7 +48,7 @@ theorem lieCenter (δ : FiniteGrowthAlgebra.SecondAuxIndex.AdmissibleRing H A) {
 end
 
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {L L' M : ℕ} {a : LevelStructure2 e L} {c : LevelStructure2 e L'} {θ : SquareMatrix D.n ℚ}
-  {y : Vec2 D.n ℝ} {E : hFLe3 e}
+  {y : Vec2 D.n ℝ} {E : EnvironmentMatrix e}
 theorem subsystem_of_usesSteps {S} (h : normProduct.IsAdmissibleIsogeny D e.r 3 S θ) : SubmoduleModel D p θ := let ⟨j, h⟩ := h.1
   ⟨_, (((fact_prime (p := p)).coprime_iff_not_dvd.2 fun d => e.fix.1 ((d.mul_left 3).trans e.local_spec_transfer.2.2.1)).symm).pow_left j, h⟩
 theorem exists_unit_pairing_separating_points (eps : EtaleDiagonalIdempotent) (ha : a ∈ e.𝒜 L) : ∃ (n : ℕ) (u v : Fin n → a.R), (∀ x : a.R →+* e.w.V, IsUnit (∑ l, x (u l) * x (v l))) ∧

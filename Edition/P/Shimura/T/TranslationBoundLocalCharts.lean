@@ -13,24 +13,24 @@ noncomputable section
 namespace MixedShimura3.LocalUniformization
 open Matrix Complex PureShimura2 Filter Topology Module MixedDatum MixedShimura3.L
 open Siegel2 (CoordinateFamily periodGraphInclusion conjugateTauMatrix)
-open MixedShimura2 (tau2 siegelBlockMatrices left_supplement_of_base)
+open MixedShimura2 (tau2 siegelBlockMatrices periodBasisMatrix)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ} {T T' Y Y' : CoordinateFamily (g + r)} {B : MixedDatum g} {x : B.P r}
 
-def IsTranslationBound (T T' Y : CoordinateFamily (g + r)) : Prop := ∃ k : CoordinateFamily (g + r), k.det ≠ 0 ∧ periodGraphInclusion T' * k = left_supplement_of_base T * fromRows (1 : CoordinateFamily (g + r)) Y
-theorem IsTranslationBound.exists_fourth_roots (d : (left_supplement_of_base T).det ≠ 0) (h : IsTranslationBound T T' Y) : ((left_supplement_of_base T)⁻¹ * periodGraphInclusion T').toRows₁.det ≠ 0 ∧
-    Y * ((left_supplement_of_base T)⁻¹ * periodGraphInclusion T').toRows₁ = ((left_supplement_of_base T)⁻¹ * periodGraphInclusion T').toRows₂ := by
+def IsTranslationBound (T T' Y : CoordinateFamily (g + r)) : Prop := ∃ k : CoordinateFamily (g + r), k.det ≠ 0 ∧ periodGraphInclusion T' * k = periodBasisMatrix T * fromRows (1 : CoordinateFamily (g + r)) Y
+theorem IsTranslationBound.exists_fourth_roots (d : (periodBasisMatrix T).det ≠ 0) (h : IsTranslationBound T T' Y) : ((periodBasisMatrix T)⁻¹ * periodGraphInclusion T').toRows₁.det ≠ 0 ∧
+    Y * ((periodBasisMatrix T)⁻¹ * periodGraphInclusion T').toRows₁ = ((periodBasisMatrix T)⁻¹ * periodGraphInclusion T').toRows₂ := by
   obtain ⟨k, -, e⟩ := h
-  replace e := congrArg (fun X : Matrix (Siegel2.SymplecticIndex (g + r)) (Fin (g + r)) ℂ => (left_supplement_of_base T)⁻¹ * X) e
+  replace e := congrArg (fun X : Matrix (Siegel2.SymplecticIndex (g + r)) (Fin (g + r)) ℂ => (periodBasisMatrix T)⁻¹ * X) e
   simp only [← Matrix.mul_assoc, nonsing_inv_mul _ d.isUnit, Matrix.one_mul] at e
-  rw [← fromRows_toRows ((left_supplement_of_base T)⁻¹ * periodGraphInclusion T'), fromRows_mul, fromRows_ext_iff] at e
+  rw [← fromRows_toRows ((periodBasisMatrix T)⁻¹ * periodGraphInclusion T'), fromRows_mul, fromRows_ext_iff] at e
   exact ⟨det_ne_zero_of_right_inverse e.1, by rw [← e.2, mul_assoc, mul_eq_one_comm.1 e.1, mul_one]⟩
-theorem IsTranslationBound.unique_of_det_ne_zero (d : (left_supplement_of_base T).det ≠ 0) (h : IsTranslationBound T T' Y) (h' : IsTranslationBound T T' Y') : Y = Y' :=
+theorem IsTranslationBound.unique_of_det_ne_zero (d : (periodBasisMatrix T).det ≠ 0) (h : IsTranslationBound T T' Y) (h' : IsTranslationBound T T' Y') : Y = Y' :=
   ((isUnit_iff_isUnit_det _).2 (h.exists_fourth_roots d).1.isUnit).mul_right_cancel ((h.exists_fourth_roots d).2.trans (h'.exists_fourth_roots d).2.symm)
 theorem IsTranslationBound.tau_translation_identity (h : IsTranslationBound T T' Y) : tau2 T' * (1 + tau2 Y) = tau2 T + conjugateTauMatrix (tau2 T) * tau2 Y := by
   obtain ⟨k, -, e⟩ := h
   have n : ∀ (i : Fin g) (j : Fin r), Fin.natAdd g j ≠ Fin.castAdd r i := fun i j e => by have := congrArg Fin.val e; simp at this; omega
-  rw [left_supplement_of_base, fromCols_mul_fromRows, Matrix.mul_one, periodGraphInclusion, fromRows_mul, Matrix.one_mul] at e
+  rw [periodBasisMatrix, fromCols_mul_fromRows, Matrix.mul_one, periodGraphInclusion, fromRows_mul, Matrix.one_mul] at e
   have e1 : ∀ i j, k (Fin.castAdd r i) (Fin.castAdd r j) = (1 + tau2 Y) i j := fun i j => by
     simpa [mul_apply, Fin.sum_univ_add, periodGraphInclusion, MixedShimura2.low, tau2, one_apply] using congrFun (congrFun e (.inr (Fin.castAdd r i))) (Fin.castAdd r j)
   have e2 : ∀ i j, k (Fin.natAdd g i) (Fin.castAdd r j) = 0 := fun i j => by
@@ -99,9 +99,9 @@ theorem exists_cover2 (a : OptimalSubvarietyInputs) (y : LieAndAnalyticInputs) (
   case nonempty3 =>
     have hAnalytic : scaleFactor6 (embed2 (B.X r) lexKey) fun z => periodGraphInclusion z.1 :=
       .stack (Sum.rec (fun i => .stack fun j => .of_scalar_mem (coord_mem_rational_algebra (Sum.inl (i, j)))) fun i => .const ((1 : CoordinateFamily (g + r)) i))
-    have r1 := hAnalytic.ratio_scalar_descends (mulLeftLinearMap _ ℂ (left_supplement_of_base x.1)⁻¹)
-    have r2 : scaleFactor6 (embed2 (B.X r) lexKey) fun z => Y (ω z.1) := .stack fun i => .solve (M := fun z : B.P r => ((left_supplement_of_base x.1)⁻¹ * periodGraphInclusion z.1).toRows₁ᵀ)
-      (b := fun z : B.P r => ((left_supplement_of_base x.1)⁻¹ * periodGraphInclusion z.1).toRows₂ i)
+    have r1 := hAnalytic.ratio_scalar_descends (mulLeftLinearMap _ ℂ (periodBasisMatrix x.1)⁻¹)
+    have r2 : scaleFactor6 (embed2 (B.X r) lexKey) fun z => Y (ω z.1) := .stack fun i => .solve (M := fun z : B.P r => ((periodBasisMatrix x.1)⁻¹ * periodGraphInclusion z.1).toRows₁ᵀ)
+      (b := fun z : B.P r => ((periodBasisMatrix x.1)⁻¹ * periodGraphInclusion z.1).toRows₂ i)
       (.stack fun i => .stack fun j => .of_scalar_mem (r1 (entryLinearMap ℂ ℂ (Sum.inl j) i))) (.stack fun j => .of_scalar_mem (r1 (entryLinearMap ℂ ℂ (Sum.inr i) j)))
       fun z m => ⟨(det_transpose _).trans_ne ((hRel _ m.1).exists_fourth_roots d).1, (mulVec_transpose _ _).trans (congrFun ((hRel _ m.1).exists_fourth_roots d).2 i)⟩
     replace r2 := (r2.ratio_scalar_descends l).ratio_scalar_descends (LinearMap.proj i)

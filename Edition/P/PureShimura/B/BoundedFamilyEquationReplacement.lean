@@ -29,7 +29,7 @@ def SaturationStatement : Prop := boundedRepresentatives → ExponentialThetaLow
 
 variable {D : Datum2} (C : D.ThetaFamilyData)
 structure HasCompatibleGaloisLift (k j l q Y : ℕ) (ζ : ℂ) (𝒜 : Set (SquareMatrix D.n ℚ)) {m : ℕ} (b : Fin m → SquareMatrix D.n ℚ → Vec2 D.n ℝ → ℂ) : Prop where
-  den : ∀ α ∈ 𝒜, HasBoundedDenominator D q α ∧ HasBoundedDenominator D q α⁻¹ ∧ ∀ a, D.hFLe3 (3 * q ^ 2) (k * j) (b a α)
+  den : ∀ α ∈ 𝒜, HasBoundedDenominator D q α ∧ HasBoundedDenominator D q α⁻¹ ∧ ∀ a, D.IsAutomorphicForm (3 * q ^ 2) (k * j) (b a α)
   sigma_equivariant : ∀ α ∈ 𝒜, ∀ γ ∈ D.level2 3, α * countable4 γ.1 ∈ 𝒜 ∧ countable4 γ.1 * α ∈ 𝒜 ∧ ∀ a, ∀ x ∈ D.X, b a (countable4 γ.1 * α) x = b a α x ∧
     b a α (act2 γ x) = D.idx5 (γ.1.map Int.cast) x ^ (k * j) * b a (α * countable4 γ.1) x
   is_galois_of_algebraic_alg_closed : ∀ σ x x' u, σ ζ = ζ → C.GaloisCompatibleData σ x x' u → ∀ α ∈ 𝒜, ∃ β ∈ 𝒜, (∃ x'' u'', C.GaloisCompatibleData σ (modularAction D α x) x'' u'' ∧ IsRationallyIntertwined u u'' α β) ∧
@@ -43,7 +43,7 @@ structure HasCompatibleGaloisLift (k j l q Y : ℕ) (ζ : ℂ) (𝒜 : Set (Squa
     (∀ x, sameValueAt (q ^ 2) (w * ad D.L ℤ x) (ad D.L ℤ (w *ᵥ x) * w)) →
     (∀ α ∈ 𝒜, ∀ v, matrixCentralizer v ∈ U.map α.mulVecLin → ∃ v', (α * countable4 w * α⁻¹) *ᵥ matrixCentralizer v = matrixCentralizer v') →
       D.scheme_bound_of_auxiliary_inputs U D.y₀ = D.X → ∀ v, matrixCentralizer v ∈ U → ∀ i, (l : ℤ) ∣ (w *ᵥ v - v) i
-def boundedFamilyEquationReplacement (S : Scheme2) : Prop := ∀ D : Datum2, ∃ (c k j m : ℕ) (ζ : ℂ), IsAlgebraic ℚ ζ ∧ (∀ i, D.hFLe3 3 k fun y => (S.C D).θ 3 y i) ∧
+def boundedFamilyEquationReplacement (S : Scheme2) : Prop := ∀ D : Datum2, ∃ (c k j m : ℕ) (ζ : ℂ), IsAlgebraic ℚ ζ ∧ (∀ i, D.IsAutomorphicForm 3 k fun y => (S.C D).θ 3 y i) ∧
   ∀ (Z : ℕ) (N : ℤ), 2 ≤ Z → N ≠ 0 → |N| ≤ 2 ^ Z → ∃ (l q : ℕ) (𝒜 : Set (SquareMatrix D.n ℚ)) (b : Fin m → _), l.Prime ∧ Z ≤ l ∧
     ¬ (l : ℤ) ∣ N ∧ l ∣ q ∧ 0 < q ∧ q ≤ Z ^ c ∧ HasCompatibleGaloisLift (S.C D) k j l q (Z ^ c) ζ 𝒜 b
 def BoundedFamilyAssembly : Prop := GaloisTransportOfHomomorphisms → OrbitDensityOnSubvarieties → LargePrimeDividesPolyValue → N.GaloisAnnihilatorHeightBound → N.cuspFactorCountingBound → ∀ S, boundedFamilyEquationReplacement S

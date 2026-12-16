@@ -113,14 +113,14 @@ theorem boundedField_integrally_closed (p : SlotIndex D w) : IsRelAlgClosed2 (ba
     (pow_pos (zero_lt_one.trans hValGtOne) i)).trans_le ((pow_succ' _ _).ge.trans (pow_le_pow_right₀ hValGtOne.le (Finset.mem_range.1 hi)))
 end
 
-theorem Orthogonal2.prob {K : Type} [Field K] {σ : K →+* Qbar} {m : ℕ} (C : Orthogonal2 σ m) : pairConsistencyIndicator m (fun i => map σ (C.ι i)) (map σ C.q) :=
+theorem ParametrizedPlaneCurve.prob {K : Type} [Field K] {σ : K →+* Qbar} {m : ℕ} (C : ParametrizedPlaneCurve σ m) : pairConsistencyIndicator m (fun i => map σ (C.ι i)) (map σ C.q) :=
   ⟨⟨fun i => (C.hom.1 i).map σ, C.hom.2.map σ⟩, fun t h => C.hTrivialZero t fun i => (eval_map σ t _).symm.trans (h i), C.prime,
     by rw [← map_bind₁, C.on, map_zero]⟩
-theorem HeightDescentDatum.one_le_degree2 {δ n : ℕ} (d : HeightDescentDatum δ n) : 1 ≤ d.D := (Orthogonal2.prob (d.C.C 0)).scaled_adjoint_product_nonneg.trans_le (d.C.le 0 (Nat.zero_le _))
+theorem HeightDescentDatum.one_le_degree2 {δ n : ℕ} (d : HeightDescentDatum δ n) : 1 ≤ d.D := (ParametrizedPlaneCurve.prob (d.C.C 0)).scaled_adjoint_product_nonneg.trans_le (d.C.le 0 (Nat.zero_le _))
 
 namespace DescentSequence
 variable {δ : ℕ} (S : DescentSequence δ)
-theorem prob (n : ℕ) (j : ℤ) : pairConsistencyIndicator (S.m n j) (S.ι n j) (map (S.d n).σ ((S.d n).C.C (S.level2 n j)).q) := Orthogonal2.prob _
+theorem prob (n : ℕ) (j : ℤ) : pairConsistencyIndicator (S.m n j) (S.ι n j) (map (S.d n).σ ((S.d n).C.C (S.level2 n j)).q) := ParametrizedPlaneCurve.prob _
 theorem pointToModel_eq_curve (n : ℕ) (j : ℤ) (t : Fin 2 → Qbar) : point2 (S.ι n j) t = ((S.d n).C.C (S.level2 n j)).point2 t :=
   _root_.funext fun _ => eval_map _ _ _
 theorem eventually_index_shift (j : ℤ) (i : ℕ) : ∀ᶠ n in hyperfilterNat, (S.level2 n j : ℤ) = S.j₀ n + j ∧ S.level2 n (j + i) = S.level2 n j + i ∧

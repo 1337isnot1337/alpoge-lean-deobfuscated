@@ -30,8 +30,8 @@ theorem imported_model_basepoint_transfer : importedModelBasepointTransfer := fu
   rwa [show cone2 L J' θ' = cone2 L J θ from q, h, congruence_subgroup_eq_of_domain_eq h, closed_eq_of_domain_eq h h2, optimal_eq_of_domain_eq h h2, component_eq_of_domain_eq h h2,
     special_set_eq_of_domain_eq h, complexity_eq_of_domain_eq h] at b
 
-theorem homogeneous_coefficients_eval {D : Datum2} {M w j : ℕ} {κ : Type} [Fintype κ] {θ : Vec2 D.n ℝ → κ → ℂ} (h : ∀ i, D.hFLe3 M w (θ · i)) {P : MvPolynomial κ ℂ}
-    (p : P.IsHomogeneous j) : D.hFLe3 M (w * j) fun y => eval (θ y) P := ⟨HasLocalProductExpansion.eval_poly_mem_holomorphic_growth (fun i => (h i).1) P, fun γ g y u => by
+theorem homogeneous_coefficients_eval {D : Datum2} {M w j : ℕ} {κ : Type} [Fintype κ] {θ : Vec2 D.n ℝ → κ → ℂ} (h : ∀ i, D.IsAutomorphicForm M w (θ · i)) {P : MvPolynomial κ ℂ}
+    (p : P.IsHomogeneous j) : D.IsAutomorphicForm M (w * j) fun y => eval (θ y) P := ⟨HasLocalProductExpansion.eval_poly_mem_holomorphic_growth (fun i => (h i).1) P, fun γ g y u => by
   have e : θ (act2 γ y) = D.idx5 (γ.1.map (Int.cast : ℤ → ℂ)) y ^ w • θ y := funext fun i => (h i).2 γ g y u
   simp only [e, MixedShimura2.toFiltration_smul2 p, pow_mul]⟩
 theorem projective_inverse_mul_pow {B κ μ : Type} {Y : Set B} {θ : B → κ → ℂ} {Θ : B → μ → ℂ} {p : B → μ × μ → ℂ} {l : ℕ} (h : IsAdmissible14 Y θ Θ)
@@ -74,7 +74,7 @@ theorem inv2 (lv : PureShimura2.F.CanonicalHeights2) (fr : HasLocalProductExpans
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_one.2 hKCondition
   choose φ p1 p2 using fun i => up _ _ (f1 i)
   obtain ⟨Θ, rfl⟩ : ∃ Θ : Vec2 D.n ℝ → Fin r → ℂ, φ = fun i y => Θ y i := ⟨fun y i => φ i y, rfl⟩
-  have hThetaCoord : ∀ i, D.hFLe3 M (k + 1) (Θ · i) := fun i => ⟨(hOrderAux D _ le).1 ⟨_, p1 i⟩, (p1 i).2.1⟩
+  have hThetaCoord : ∀ i, D.IsAutomorphicForm M (k + 1) (Θ · i) := fun i => ⟨(hOrderAux D _ le).1 ⟨_, p1 i⟩, (p1 i).2.1⟩
   have hThetaScale : ∀ y F, IsAdaptedFrame2 D.L D.y₀ y F → Θ y = d F ^ (k + 1) • (θ' · F) := fun y F h => funext fun i => (p2 i y F h).symm.trans (mul_comm _ _)
   have hScalePowNeZero := fun y F h => pow_ne_zero (k + 1) (d0 y F h)
   have cn : ∀ W ⊆ D.X, cone2 D.L D.y₀ θ' W = natSmulCancels W Θ := fun W hW => Set.ext fun x =>

@@ -29,7 +29,7 @@ theorem sum_mul_eq_zero_of_linear_forms [Fintype ι] [Algebra F E] (j : E →+* 
       rw [Finset.sum_comm]
       exact Finset.sum_eq_zero fun l _ => by rw [← Finset.sum_mul, h, zero_mul]
 theorem trdeg_add_trdeg (A N M : Type) [Field A] [Field N] [Field M] [Algebra A N] [Algebra N M] [Algebra A M] [IsScalarTower A N M] : Algebra.trdeg A N + Algebra.trdeg N M = Algebra.trdeg A M := trdeg_add_eq A N
-theorem left_independent_input_proof [Algebra A N] [Algebra N M] [Algebra A M] [IsScalarTower A N M] {v : ι → M} (hWitness : AlgebraicIndependent A v) (ha : ∀ i, IsAlgebraic N (v i)) : #ι ≤ Algebra.trdeg A N := by
+theorem cardinalMk_le_trdeg_of_algebraicIndependent_of_isAlgebraic [Algebra A N] [Algebra N M] [Algebra A M] [IsScalarTower A N M] {v : ι → M} (hWitness : AlgebraicIndependent A v) (ha : ∀ i, IsAlgebraic N (v i)) : #ι ≤ Algebra.trdeg A N := by
   let v' : ι → algebraicClosure N M := fun i => ⟨v i, mem_algebraicClosure_iff.2 (ha i)⟩
   have h1 : AlgebraicIndependent A v' := .of_comp ((algebraicClosure N M).val.restrictScalars A) hWitness
   have h2 := trdeg_add_trdeg A N (algebraicClosure N M)
@@ -38,7 +38,7 @@ theorem left_independent_input_proof [Algebra A N] [Algebra N M] [Algebra A M] [
 theorem algebraicIndependent_of_card_le_trdeg [Algebra A L] [Finite σ] (S : Set L) (v : σ → L) (h : ∀ s ∈ S, IsAlgebraic (adjoin A (range v)) s) (hd : #σ ≤ Algebra.trdeg A (adjoin A S)) : AlgebraicIndependent A v := by
   obtain ⟨κ, w, hw⟩ := exists_isTranscendenceBasis' A (adjoin A S)
   have le : adjoin A S ≤ (algebraicClosure (adjoin A (range v)) L).restrictScalars A := adjoin_le_iff.2 fun s hs => mem_algebraicClosure_iff.2 (h s hs)
-  have h1 := left_independent_input_proof (N := adjoin A (range v)) (hw.1.map' (f := (adjoin A S).val) Subtype.val_injective) fun i => mem_algebraicClosure_iff.1 (le (w i).2)
+  have h1 := cardinalMk_le_trdeg_of_algebraicIndependent_of_isAlgebraic (N := adjoin A (range v)) (hw.1.map' (f := (adjoin A S).val) Subtype.val_injective) fun i => mem_algebraicClosure_iff.1 (le (w i).2)
   let v' : σ → adjoin A (range v) := fun i => ⟨v i, subset_adjoin A _ ⟨i, rfl⟩⟩
   have top : adjoin A (range v') = ⊤ := IntermediateField.lift_injective (adjoin A (range v)) (by
     rw [IntermediateField.lift_adjoin, IntermediateField.lift_top, ← range_comp]; rfl)
@@ -101,7 +101,7 @@ theorem first_joint_of_inputs [Algebra k F] [Algebra F K] [Algebra k K] [IsScala
     (IsAlgebraic.ringHom_of_comp_eq (S := y.fieldRange) ((j.toRingHom.comp (algebraMap A E)).codRestrict y.fieldRange fun a => AlgHom.mem_fieldRange.2 ⟨ε.symm a, congrArg (fun a => j (algebraMap A E a)) (ε.apply_symm_apply a)⟩)
       j.toRingHom (Algebra.IsAlgebraic.isAlgebraic (R := A) e) (RingHom.injective _) rfl).tower_top _
   have _i : IsScalarTower k (adjoin y.fieldRange (range ((IsScalarTower.toAlgHom k L M).comp x))) M := .of_algebraMap_eq fun _ => rfl
-  have hAdjoin := left_independent_input_proof (N := adjoin y.fieldRange (range ((IsScalarTower.toAlgHom k L M).comp x))) h3 (by
+  have hAdjoin := cardinalMk_le_trdeg_of_algebraicIndependent_of_isAlgebraic (N := adjoin y.fieldRange (range ((IsScalarTower.toAlgHom k L M).comp x))) h3 (by
     rintro (i | _ | i)
     · exact h5 _
     · exact (congrArg (IsAlgebraic _) (hCommutes6 c)).mp (h5 _)

@@ -57,7 +57,7 @@ theorem upgrade_form_size_bound_of_monotone : DirectionsIncluded → ArithmeticT
   rintro _ ⟨β, rfl⟩
   refine ⟨hgLeft.nice.1.1 β, fun α => ?_⟩
   have r1 : 1 ≤ Module.finrank ℚ K := Module.finrank_pos
-  obtain ⟨H, H1, nb, H2⟩ := hUPowFifteen.discriminant_estimates_le_bound optionElimMap.heightBound19 (cm (τ σ)) r1 D1 t0 one_pos P0 ht (Nat.cast_one.trans_le (D1.trans (optionElimMap.heightBound19 _ 0 _ 0 0 _ 0 r1 D1).1))
+  obtain ⟨H, H1, nb, H2⟩ := hUPowFifteen.exists_rowSchedule_mul_log_bound optionElimMap.heightBound19 (cm (τ σ)) r1 D1 t0 one_pos P0 ht (Nat.cast_one.trans_le (D1.trans (optionElimMap.heightBound19 _ 0 _ 0 0 _ 0 r1 D1).1))
   rw [mul_one] at nb
   have := ((o.sizeHeightComparison K _).2.1 _ H1 ⟨(hg (e β α)).1, fun ι => ((hg (e β α)).2 ι).trans nb⟩).trans H2
   rwa [← he] at this

@@ -1,6 +1,6 @@
 /- Reading edition
-Defines a height inequality for number field elements outside zero and one with a triple
-tower coefficient and a double tower degree exponent.
+Defines the abc height inequality for x ≠ 0, 1 over a number field F. A triple exponential
+sets the coefficient and a double exponential gives the power of 1 + log [F : ℚ].
 -/
 
 import P.AdditionalResults.A.AbcAndEffectiveNumberFieldVariantsPart2

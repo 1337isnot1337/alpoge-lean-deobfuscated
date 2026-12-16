@@ -52,7 +52,7 @@ lemma monomial_degree_height_bound (h0 : GlobalSections2) {κ κ' : Type} {x : �
   · rw [← Finset.sum_mul]
     exact mul_le_mul_of_nonneg_right (by exact_mod_cast (Finsupp.degree_apply _).symm.trans_le (hα i)) t0
 
-lemma ratio_monomial_eq_of_orthogonal {M : ℕ} {𝔲 : Sub r} (D : AsympMonotone g r M 𝔲) {x y : PreservesUpper g r M → ℂ} (h : Orthogonal2 x y) :
+lemma ratio_monomial_eq_of_orthogonal {M : ℕ} {𝔲 : Sub r} (D : AsympMonotone g r M 𝔲) {x y : PreservesUpper g r M → ℂ} (h : NonzeroScalarProportional x y) :
     mem_roots_map_of_eval_eq_zero (degree_le_of_bounded_shear D.α y) = mem_roots_map_of_eval_eq_zero (degree_le_of_bounded_shear D.α x) := by
   obtain ⟨s, s0, rfl⟩ := h
   have e : ∀ i, degree_le_of_bounded_shear D.α (s • x) i = s ^ (D.α i).degree * degree_le_of_bounded_shear D.α x i := fun i => by

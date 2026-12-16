@@ -300,7 +300,7 @@ theorem gram_iterated_coord_le (hτ : S.D.frame4.τ = 1)
     exact S.D.dist_reduction_le_approxError (S.D.ul S.D.c₀) (S.D.off S.D.c₀) hh S.D.c₀ rfl V₀ hLoc20 hpr _ hx
   have G : (ε : ℝ) * norm2 (w.restrictValue p (S.xs S.D.c₀)) ^ 2 - offset - norm2 (scaledLo • S.D.residuePartitionElement S.D.frame4.X) * S.D.hThirdOpposite ≤
       ProjectiveFiltration.localPairing ((0 : algClosureZMod p.1.P) : OnePoint (algClosureZMod p.1.P)) (scaledLo • S.D.residuePartitionElement S.D.frame4.X ⊞₂ ε • w.restrictValue p (S.xs S.D.c₀)) S.iteratedCoord - ProjectiveFiltration.localPairing ((0 : algClosureZMod p.1.P) : OnePoint (algClosureZMod p.1.P)) (scaledLo • S.D.residuePartitionElement S.D.frame4.X) S.iteratedCoord :=
-    auxiliary_structure_of_components (p.1.P : ℕ) ((0 : algClosureZMod p.1.P) : OnePoint (algClosureZMod p.1.P)) θ ε hThetaPos hThetaLtOne hε0 h1 h2 h3 h4
+    le_local_pairing_add_smul_sub (p.1.P : ℕ) ((0 : algClosureZMod p.1.P) : OnePoint (algClosureZMod p.1.P)) θ ε hThetaPos hThetaLtOne hε0 h1 h2 h3 h4
   have hScaledOpposite : Filtration2.IsOpposite (scaledLo • S.D.residuePartitionElement S.D.frame4.X) (scaledLo • w.restrictValue p (S.expansion4.neg2 w.W)) := by
     rw [← hbx]
     exact FrobeniusIterate.smul_box_eq_zero S.hReducedOpposite scaledLo

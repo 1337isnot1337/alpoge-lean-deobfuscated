@@ -23,7 +23,7 @@ theorem of_lie_slices_and_uniform_bounds (left_supplement_of_base : UniformBound
   have top := va (Fintype.card κ) Ω R (y ∘ (Fintype.equivFin κ).symm) (D ∘ (Fintype.equivFin κ).symm) hD.fg hDerivProp
     (hD.tb.comp_equiv _) (Matrix.ext fun a b => (hD.dual _ _).trans
       ((if_congr (Fintype.equivFin κ).symm.apply_eq_iff_eq rfl rfl).trans Matrix.one_apply.symm)) gt _ le_rfl
-  have nm := discriminant_estimates_le_bound (Fintype.card κ)
+  have nm := sq_mul_two_pow_two_pow_le (Fintype.card κ)
   have hPowPos : 0 < 2 ^ 2 ^ (Fintype.card κ + 12) := Nat.two_pow_pos _
   generalize 2 ^ 2 ^ (Fintype.card κ + 12) = l at top nm hPowPos
   obtain ⟨g, z, hRegular, hz, hTendsto, hEvalPoly⟩ := controlledRatioField hD.fg hD.tb (inWidth D l) (eq_top_iff.2 (top.ge.trans (adjoin.mono _ _ _ (by

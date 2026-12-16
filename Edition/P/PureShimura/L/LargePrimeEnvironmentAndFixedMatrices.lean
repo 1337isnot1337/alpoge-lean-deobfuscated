@@ -67,7 +67,7 @@ structure LocalLiftData (k : ℕ) where
   I : inductionData a U φ k
   ignoreExtra : normProduct.Lift a φ
   nb : levelPowerOperator a U I.x
-variable {e} {k : ℕ} {J J' : LocalLiftData e k} {z : J.U.S →+* e.W} {z' : J'.U.S →+* e.W} {α β : SquareMatrix D.n ℚ} {y : Vec2 D.n ℝ} {E E' E₀ : hFLe3 e}
+variable {e} {k : ℕ} {J J' : LocalLiftData e k} {z : J.U.S →+* e.W} {z' : J'.U.S →+* e.W} {α β : SquareMatrix D.n ℚ} {y : Vec2 D.n ℝ} {E E' E₀ : EnvironmentMatrix e}
   {g g' c h s : MatrixGroup e} {𝔥 : PointCountHypotheses}
 abbrev LocalLiftData.On2 (J : LocalLiftData e k) (z : J.U.S →+* e.W) := J.a.On2 ((e.ι.comp z).comp J.I.x)
 theorem LocalLiftData.modular_uniform_below_budget (J : LocalLiftData e k) (z : J.U.S →+* e.W) : IsUnit (J.I.e.map z).det := isUnit_det2 (map15 J.I.fr.1 z).1.1

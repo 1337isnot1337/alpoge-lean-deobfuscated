@@ -67,17 +67,17 @@ theorem growth_restrict_right_slice (m : f ∈ E.polynomialGrowthFunctions) (b :
       (tagCoordMap h c b b').trans_eq (by rw [mul_pow]; ring)⟩
   rintro _ ⟨x', b', rfl⟩
   exact ⟨hJT e x x', (concat_mem_domain_iff h x x').2 ⟨b, b'⟩, co_base_concat h ch b b'⟩
-variable (lv : F.CanonicalHeights2) {M k : ℕ} (h3 : 3 ∣ M) (m : E.hFLe3 M k f)
+variable (lv : F.CanonicalHeights2) {M k : ℕ} (h3 : 3 ∣ M) (m : E.IsAutomorphicForm M k f)
 include lv h3 m
 theorem modular_transform_product {γ δ} (g : γ ∈ D.level2 M) (g' : δ ∈ D'.level2 M) (b : x ∈ D.X) (b' : x' ∈ D'.X) :
     f (hJT e (act2 γ x) (act2 δ x')) = (D.idx5 (hgZero2 ℂ γ) x * D'.idx5 (hgZero2 ℂ δ) x') ^ k * f (hJT e x x') := by
   rw [← action_pair_concat, ← point_map_block_diag_concat h ch b b', ← pair_map_intCast]
   exact m.2 _ ((mem_congruence_product_iff h lv h3 _).2 ⟨γ, g, δ, g', rfl⟩) _ ((concat_mem_domain_iff h x x').2 ⟨b, b'⟩)
-theorem homogeneous_left_slice (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (b' : x' ∈ D'.X) : D.hFLe3 M k fun x => f (hJT e x x') :=
+theorem homogeneous_left_slice (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (b' : x' ∈ D'.X) : D.IsAutomorphicForm M k fun x => f (hJT e x x') :=
   ⟨growth_restrict_left_slice h ch m.1 b', fun γ g x b => by
     have := modular_transform_product h ch lv h3 m g (one_mem _) b b'
     rwa [PrimeFiltrationFamily.arithmeticAction_one_apply, cast_integral_matrix_one, EntrywiseAnalyticAt.P.matrixPointMap_one cn b', mul_one] at this⟩
-theorem homogeneous_right_slice (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (b : x ∈ D.X) : D'.hFLe3 M k fun x' => f (hJT e x x') :=
+theorem homogeneous_right_slice (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (b : x ∈ D.X) : D'.IsAutomorphicForm M k fun x' => f (hJT e x x') :=
   ⟨growth_restrict_right_slice h ch m.1 b, fun γ g x' b' => by
     have := modular_transform_product h ch lv h3 m (one_mem _) g b b'
     rwa [PrimeFiltrationFamily.arithmeticAction_one_apply, cast_integral_matrix_one, EntrywiseAnalyticAt.P.matrixPointMap_one cn b, one_mul] at this⟩
@@ -94,7 +94,7 @@ theorem product_theta_base_assembly (ch : N.BoundedFrobeniusPrime) (cn : Entrywi
     have key : ∀ F ∈ T, ∀ p : κ × κ', ∃ G ∈ coordForm (stateAt e θ θ'), ∀ x ∈ D.X, ∀ x' ∈ D'.X, (F (hJT e x x') = 0 → G (hJT e x x') = 0) ∧
         (θ x p.1 ≠ 0 → θ' x' p.2 ≠ 0 → G (hJT e x x') = 0 → F (hJT e x x') = 0) := fun F hF p => by
       obtain ⟨j, P, hP, -, rfl⟩ := hT hF
-      have coordForm : E.hFLe3 M (l * (j * (k * k'))) fun u => eval (Θ u) (P ^ (k * k')) := (hlSpec _ _).2 ⟨_, hP.pow _, fun _ _ => rfl⟩
+      have coordForm : E.IsAutomorphicForm M (l * (j * (k * k'))) fun u => eval (Θ u) (P ^ (k * k')) := (hlSpec _ _).2 ⟨_, hP.pow _, fun _ _ => rfl⟩
       have f1 := coordForm
       have f2 := coordForm
       rw [show l * (j * (k * k')) = k * (l * j * k') by ring] at f1

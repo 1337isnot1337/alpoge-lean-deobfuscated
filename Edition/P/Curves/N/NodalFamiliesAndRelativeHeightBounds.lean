@@ -144,9 +144,9 @@ variable (Φ : NodalFamily2)
 
 abbrev K : Type := Φ.X.functionField
 
-def WittWeightAtLeast (c f e : Φ.K) : Prop := D (Base Φ.π) Φ.K f = (e * c) • Φ.θ
+def HasDifferentialCoefficient (c f e : Φ.K) : Prop := D (Base Φ.π) Φ.K f = (e * c) • Φ.θ
 
-def IsSmoothAt2 (z : Φ.X) : Prop := ∃ f ∈ localRing2 z, ∃ e, Φ.WittWeightAtLeast (Φ.c z) f e ∧ IsUnitAt2 z e
+def IsSmoothAt2 (z : Φ.X) : Prop := ∃ f ∈ localRing2 z, ∃ e, Φ.HasDifferentialCoefficient (Φ.c z) f e ∧ IsUnitAt2 z e
 
 def HasSmoothFiberAt (τ : Φ.T) : Prop := ∀ z, Φ.π z = τ → Φ.IsSmoothAt2 z
 
@@ -173,7 +173,7 @@ structure GaussianRayAgreement extends Φ.AffineChartData where
   δ : Derivation toAffineChartData.A toAffineChartData.B toAffineChartData.B
   dualising : IsDualising2 δ
   nodal : IsNodal2 δ
-  slope : ∀ a, Φ.WittWeightAtLeast e (toAffineChartData.ι a) (toAffineChartData.ι (δ a))
+  slope : ∀ a, Φ.HasDifferentialCoefficient e (toAffineChartData.ι a) (toAffineChartData.ι (δ a))
   unit : ∀ z ∈ U, IsUnitAt2 z (e / Φ.c z)
 
 theorem exists_chart_containing (y : Φ.X) : ∃ χ : Φ.GaussianRayAgreement, y ∈ χ.U := by
@@ -207,7 +207,7 @@ abbrev SmoothFiber.q : Spec (.of φ.C.field) ⟶ Φ.X := genericFieldPoint φ.C.
 def SmoothFiber.IsCompatible8 (P : Φ.AffineChartData) (t : P.A →+* E) (ρ : P.B →+* φ.C.field) : Prop :=
   pointImage φ.q ∈ P.U ∧ (∀ g, HasSectionValueAt φ.t (V := P.V) g (t g)) ∧ ∀ a, HasValueAt φ.q (P.ι a) (ρ a)
 
-def SmoothFiber.IsDualisingForm (ϑ : Ω[φ.C.field⁄E]) : Prop := ϑ ≠ 0 ∧ ∀ f e f' e', Φ.WittWeightAtLeast (Φ.c (pointImage φ.q)) f e → HasValueAt φ.q f f' →
+def SmoothFiber.IsDualisingForm (ϑ : Ω[φ.C.field⁄E]) : Prop := ϑ ≠ 0 ∧ ∀ f e f' e', Φ.HasDifferentialCoefficient (Φ.c (pointImage φ.q)) f e → HasValueAt φ.q f f' →
   HasValueAt φ.q e e' → D E φ.C.field f' = e' • ϑ
 
 end NodalFamily2
@@ -216,7 +216,7 @@ namespace WeightedCopyFamily
 open NodalFamily2
 
 def NodalLocalWeightProperties : Prop := ∀ (Φ : NodalFamily2) (y : Φ.X), Φ.c y ≠ 0 ∧ (∀ᶠ z in nhds y, IsUnitAt2 z (Φ.c y / Φ.c z)) ∧
-  (∀ z, z ⤳ y → IsUnitAt2 z (Φ.c y / Φ.c z)) ∧ ∀ f ∈ localRing2 y, ∃ e ∈ localRing2 y, Φ.WittWeightAtLeast (Φ.c y) f e
+  (∀ z, z ⤳ y → IsUnitAt2 z (Φ.c y / Φ.c z)) ∧ ∀ f ∈ localRing2 y, ∃ e ∈ localRing2 y, Φ.HasDifferentialCoefficient (Φ.c y) f e
 
 def SmoothLocusProperties : Prop := ∀ Φ : NodalFamily2, IsOpen {z | Φ.IsSmoothAt2 z} ∧ IsOpen {τ | Φ.HasSmoothFiberAt τ} ∧
   ∀ χ : Φ.GaussianRayAgreement, ∀ z ∈ χ.U, Φ.IsSmoothAt2 z ↔ ∃ a, z ∈ Φ.X.basicOpen (U := χ.U) (χ.δ a)

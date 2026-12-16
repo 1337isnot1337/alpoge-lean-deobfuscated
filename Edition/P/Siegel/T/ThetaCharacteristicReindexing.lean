@@ -192,7 +192,7 @@ theorem prod_eq (x : LayeredIndex g M → ℂ) (T : Finset (LayeredIndex g M)) :
   rw [characteristicMonomial, map_prod, Finset.prod_map, ← Finset.prod_mul_distrib]
   exact Finset.prod_congr rfl fun i _ => by rw [eval_X]; exact (phase_mul_rescale_apply x i).symm
 
-theorem orthogonal_iff_proportional_thetaConstant (τ τ' : CoordinateFamily g) : Orthogonal2 (bound_of_combined_polynomial_families M τ) (bound_of_combined_polynomial_families M τ') ↔
+theorem orthogonal_iff_proportional_thetaConstant (τ τ' : CoordinateFamily g) : NonzeroScalarProportional (bound_of_combined_polynomial_families M τ) (bound_of_combined_polynomial_families M τ') ↔
     ∃ κ : ℂ, κ ≠ 0 ∧ thetaConstant M τ' = κ • thetaConstant M τ := by
   refine exists_congr fun s => and_congr_right fun _ => ?_
   rw [← rescale_theta_eq_constant, ← rescale_theta_eq_constant, ← map_smul, rescale_injective.eq_iff]

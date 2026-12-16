@@ -75,7 +75,7 @@ theorem e2 : BoxPolynomialBasics → CurveFiberRootFacts → card_common_zeros_l
     have a₈ := card_union_le (Z.image Prod.snd) B₂
     have a₉ : badYSet.card ≤ _ := card_union_le (Z.image Prod.snd ∪ B₂) T₂
     have e₁ : S.P.quarticErrorBound = 2 * (8 * S.P.m ^ 4 * S.P.M * S.P.E) + 4 * (2 * S.P.m ^ 2 * S.P.s₁ ^ 2) + 8 * S.P.m ^ 3 := by
-      unfold Orthogonal2.quarticErrorBound; ring
+      unfold InterpolationParams.quarticErrorBound; ring
     have e₂ : S.P.m ^ 2 * (S.P.m + S.P.m) = 2 * S.P.m ^ 3 := by ring
     omega
   refine ⟨badYSet.biUnion (periodPoints2 (swap O₁)) ∪ B₁ ∪ T₁, ?_, fun x hx n hd => ?_⟩

@@ -11,7 +11,7 @@ set_option linter.all false
 noncomputable section
 namespace PureShimura2.Z.logT
 open Matrix PureShimura2.Datum2 PureShimura2.H PureShimura2.L PureShimura2.LinearGroup IntermediateField Module NumberField
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (embed2)
 variable {M : ℕ} {D : Datum2}
 
@@ -39,7 +39,7 @@ theorem etaOfScale_congruence_invariant (C : D.ThetaFamilyData) {a : ℕ} {𝒜 
   exact this
 theorem exists_fixed_subfield (σ : ℂ ≃+* ℂ) : ∃ F : ComplexSubfield, ∀ a, a ∈ F ↔ σ a = a :=
   ⟨(RingHom.eqLocusField (σ : ℂ →+* ℂ) (RingHom.id ℂ)).toIntermediateField fun q => map_ratCast σ q, fun _ => Iff.rfl⟩
-theorem discriminant_estimates_le_bound (A : ℝ) (B e : ℕ) : ∃ c : ℕ, ∀ (d d' : ℕ) (l R : ℝ), 0 ≤ A → 0 ≤ R → 0 < d' → d' ≤ d * B → l ≤ d' ^ e * (R + A) →
+theorem exists_div_add_le_pow_mul (A : ℝ) (B e : ℕ) : ∃ c : ℕ, ∀ (d d' : ℕ) (l R : ℝ), 0 ≤ A → 0 ≤ R → 0 < d' → d' ≤ d * B → l ≤ d' ^ e * (R + A) →
     l / d' + d' ≤ (d + 2) ^ c * (R + 1) := by
   obtain ⟨m, hm⟩ := pow_unbounded_of_one_lt (A + B + 1) one_lt_two
   refine ⟨(m + 1) * e + (m + 1) + 1, fun d d' l R hDegreeCond hRadiusCond d0 h h' => ?_⟩
@@ -73,7 +73,7 @@ theorem exists_poly_derivation_extends (f1 : ThetaMatrixArithmetic.pairedRowProd
   haveI := adjoin.finiteDimensional (C.base M L.1 hLProp).2.isIntegral
   haveI : NumberField ℚ⟮C.ζ M⟯ := {}
   have hMulDiscrNeZero := mul_ne_zero hNPos.ne' (Int.natAbs_ne_zero.2 (discr_ne_zero ℚ⟮C.ζ M⟯))
-  refine (discriminant_estimates_le_bound (∑ p ∈ (N * (discr ℚ⟮C.ζ M⟯).natAbs).primeFactors, Real.log p) (finrank ℚ ℚ⟮C.ζ M⟯ * Δ.card) e).imp
+  refine (exists_div_add_le_pow_mul (∑ p ∈ (N * (discr ℚ⟮C.ζ M⟯).natAbs).primeFactors, Real.log p) (finrank ℚ ℚ⟮C.ζ M⟯ * Δ.card) e).imp
     fun c hc y k _ R I hI x m p c₀ => ?_
   obtain ⟨c₁, n1⟩ := Function.ne_iff.1 ((first_index_card_le_two_pow_T C).model.ne x m)
   have key : ∀ σ : ℂ ≃+* ℂ, (∀ b ∈ k, σ b = b) → σ (C.ζ M) = C.ζ M → ∃ γ ∈ D.level2 3,

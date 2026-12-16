@@ -18,7 +18,7 @@ open MetricCone CompleteCATZeroSpace PrimeCoordinates PrimeCoordinates.DigitPart
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {j : ℕ} {η l η' l' : ℝ} {D : WeightedSupportSystem W} {G : LevelFunction W j}
 variable {leftWeight2 rightWeight3 : ℝ → ℝ≥0} {S : Set ℝ}
 
-theorem transitionWeights_sub_branch_cut (hb : BranchWeights p η' l' leftWeight2 rightWeight3) (h' : PrimeCoordinates.Orthogonal2 p η' l')
+theorem transitionWeights_sub_branch_cut (hb : BranchWeights p η' l' leftWeight2 rightWeight3) (h' : PrimeCoordinates.WindowBounds p η' l')
     (hA : joinShiftedUnit η' l' ⊆ S) (i : ℕ) {μ : ℝ} (hμ : μ ∈ Set.Ico (1 : ℝ) p) :
     transitionWeights η l j (residue_zero_iff_exists_nsmul p l') (S.indicator leftWeight2) i μ - doubleLowerThreshold η' l' =
         transitionWeights η l j (upperThreshold η' l') (energy η' l') i μ ∧
@@ -38,7 +38,7 @@ theorem transitionWeights_sub_branch_cut (hb : BranchWeights p η' l' leftWeight
     by_cases i0 : i = 0 <;> simp_all [transitionWeights, windowIndicator, ite_apply, lt.not_gt]
 variable [W.IsDense]
 variable (D) in
-theorem pairedLift_box_endpoint_eq_branches (hb : BranchWeights p η' l' leftWeight2 rightWeight3) (h : PrimeCoordinates.Orthogonal2 p η l)
+theorem pairedLift_box_endpoint_eq_branches (hb : BranchWeights p η' l' leftWeight2 rightWeight3) (h : PrimeCoordinates.WindowBounds p η l)
     (hS : MeasurableSet S) (c : ℝ≥0) {X Y : SampleDomain → ZMod (p ^ (j + 1))} (hE : Uniform2 (pair2 X Y)) :
     c • pairedWindowLift D η l j X Y ⊞₂
         projectiveEndpointSupport D η l j (S.indicator fun _ => l'.toNNReal) (zeroTwoThreePoints p) X Y (6 : ZMod p) =
@@ -90,7 +90,7 @@ theorem pairedLift_box_endpoint_eq_branches (hb : BranchWeights p η' l' leftWei
     hb.digitPartition D (hS.inter hw) (nondegenerate_slot_pair hE j.lt_succ_self), slot_digitLinearCombo _ _ _ _ j.succ_pos,
     slot_digitLinearCombo _ _ _ _ j.succ_pos, slot_digitLinearCombo _ _ _ _ j.lt_succ_self, slot_digitLinearCombo _ _ _ _ j.lt_succ_self]
   rfl
-variable {O : GrowthActionCompatibility D η l G} (h : PrimeCoordinates.Orthogonal2 p η l) (hG : Good D η l j G)
+variable {O : GrowthActionCompatibility D η l G} (h : PrimeCoordinates.WindowBounds p η l) (hG : Good D η l j G)
 include h hG
 theorem saturated_of_lift_base (hb : BranchWeights p η' l' leftWeight2 rightWeight3) (hS : MeasurableSet S) {x : LevelFunction W (j + 1)}
     (hx : O.Lift l'.toNNReal (S.indicator fun _ => l'.toNNReal) x) {g : LinearGroup p j} (hg : Base g) :

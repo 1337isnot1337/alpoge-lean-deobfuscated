@@ -155,7 +155,7 @@ def WittWeightAtLeast : Prop := ∀ β a (c c' : Ω), M.v β.1 (c • a) = 1 →
   ∑ᶠ (x) (_ : M.Over x β), x.order3 a = β.2.order3 (M.red β.1 (c • a)) +
     if β ∈ S.nodeSupport2 then (S.other4 β).2.order3 (M.red (S.other4 β).1 (c' • a)) else 0
 
-def Orthogonal2 (b : Valuation Ω ℝ≥0) : Prop := ∀ β, M.par β ∈ M.CoordPolynomial β ∧ β.2.order3 (M.red β.1 (M.par β)) = 1 ∧
+def HasNodalParameters (b : Valuation Ω ℝ≥0) : Prop := ∀ β, M.par β ∈ M.CoordPolynomial β ∧ β.2.order3 (M.red β.1 (M.par β)) = 1 ∧
   (β ∈ S.nodeSupport2 → ∃ c, c ≠ 0 ∧ b c < 1 ∧ M.par β * M.par (S.other4 β) = algebraMap Ω F c)
 
 def orthogonalCore (b : Valuation Ω ℝ≥0) : Prop :=

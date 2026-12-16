@@ -80,7 +80,7 @@ theorem theta_arithmetic_compatible_forms (exists_torsion_shift_prod_norm_le : C
     exact all e _ P (q _) _, fun q a u => e.injective (by
     obtain ⟨t, v, k⟩ := up a u
     rw [ev, k, s.shifted_eq_exp_smul, smul_smul, q, map_zero])⟩
-  refine ⟨fun P P' q => (exists_torsion_mul_eval_ne_zero e hThetaAnalytic P P' ((hZeroIff _).1 q)).imp (hZeroIff _).2 (hZeroIff _).2, fun P q p => ?_, fun P P' n c nz hc q => ?_⟩
+  refine ⟨fun P P' q => (forall_eval2_smul_eq_zero_or_of_mul_eq_zero e hThetaAnalytic P P' ((hZeroIff _).1 q)).imp (hZeroIff _).2 (hZeroIff _).2, fun P q p => ?_, fun P P' n c nz hc q => ?_⟩
   · obtain ⟨c, rfl⟩ := AnalyticPolynomialRelations.one2 p
     refine Finset.sum_eq_zero fun b _ => ?_
     rw [(map_eq_zero e).1 (coeff_eq_zero_of_theta_sum_eq_zero s (fun b => e (c b)) (fun v => ?_) b), map_zero, zero_mul]

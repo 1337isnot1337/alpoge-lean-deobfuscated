@@ -103,7 +103,7 @@ theorem polynomial_bound_rename2 {κ ι : Type} {K : Subfield ℂ} {δ : ℕ} {P
   exact ⟨⟨k, a, b.rename_isHomogeneous⟩, fun m => by rw [← map_rename, coeff_map]; exact Subtype.property _⟩
 
 open GrowthBounds.HeightBounds13 GrowthBounds.FixedField GrowthBounds.negStep.K in
-theorem eventual_base_mem (f : IsTrivialOn) (lv : PureShimura2.F.CanonicalHeights2) (map_arithmeticAction2 : PureShimura2.F.LieDomainTransportByIsomorphism) (algRoot : CharacterizationStatement) (finiteIndex : ComponentBoundsTransfer) (ho : HolomorphicFunctionAxioms) (hOrderAux : AutomorphicClosedSetCriterion) (fr : AnalyticFrameCoordinates) (hbMem : GaussianFiltrationComplexityBound) : frameExistence2 := by
+theorem frameExistence2_of_inputs (f : IsTrivialOn) (lv : PureShimura2.F.CanonicalHeights2) (map_arithmeticAction2 : PureShimura2.F.LieDomainTransportByIsomorphism) (algRoot : CharacterizationStatement) (finiteIndex : ComponentBoundsTransfer) (ho : HolomorphicFunctionAxioms) (hOrderAux : AutomorphicClosedSetCriterion) (fr : AnalyticFrameCoordinates) (hbMem : GaussianFiltrationComplexityBound) : frameExistence2 := by
   intro D M κ _ θ 𝒯 M0 hCubeMul B ζ b C hBasisCond hHomogSpan hThirdCond hX hb hm Γ l g V hV
   classical
   have hModel := B.model

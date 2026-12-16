@@ -16,7 +16,7 @@ variable {D : Datum2} (idealUnit : N.domainAutomorphismProperties) {x₀ : Vec2 
   (hEtaPos : 0 < η) {Θ : (Fin a.m → ℂ) × Vec2 D.n ℂ → κ → ℂ}
   (hAnalytic2 : AnalyticOnNhd ℂ Θ (ball 0 (Real.exp (Real.pi * η / M)) ×ˢ ball (D.co D.y₀ x₀) η))
   (hUniform14 : ∀ᶠ x in 𝓝[D.X] x₀, ∀ z y, (∀ j, -η < (z j).im) → D.shift_invariant_of_le (a.coordVal z) x y →
-    Siegel2.Orthogonal2 (Θ (fun j => Siegel2.ex (z j / (2 * M)), D.co D.y₀ x)) (θ y))
+    Siegel2.NonzeroScalarProportional (Θ (fun j => Siegel2.ex (z j / (2 * M)), D.co D.y₀ x)) (θ y))
 
 include hM in
 theorem exists_norm_graphPoint_bound (B : ℝ) : ∃ c : ℝ, 2 ≤ c ∧ ∀ (z : Fin a.m → ℂ) (t : Fin a.m → ℝ) y, (∀ j, ‖z j - I * (t j / (2 * M) : ℝ)‖ ≤ 2) →
@@ -43,7 +43,7 @@ include hξ in
 theorem exists_radius_analytic_orthogonal : ∃ r₁ : ℝ, 0 < r₁ ∧ ∀ r : ℝ, 0 < r → r < r₁ → r ≤ 1 / 4 → ∃ F : (Fin (a.m + k) → ℂ) → κ → ℂ,
     (∀ q ∈ closure (expMap '' {ζ | (∀ j, 0 ≤ (ζ j).im) ∧ ‖(P M r ζ).2‖ < r}), HasPolynomialCoordinates (analyticAtSubalgebra q) F) ∧
     ∀ ζ y, (∀ j, -r < ((P M r ζ).1 j).im) → ‖(P M r ζ).2‖ < r → movesTo D (G a ξ (P M r ζ)) x₀ y →
-      Siegel2.Orthogonal2 (F (expMap ζ)) (θ y) := by
+      Siegel2.NonzeroScalarProportional (F (expMap ζ)) (θ y) := by
   obtain ⟨ψ, r₁, hrPos5, hψ⟩ := energy idealUnit h₀ hξ relfinrank_bounds_of_orbit_card hEtaPos (a := a) hUniform14
   clear hUniform14 relfinrank_bounds_of_orbit_card
   refine ⟨min r₁ η, lt_min hrPos5 hEtaPos, fun r hrPos5 r1 r2 => ⟨fun q => Θ (fun j => Real.exp (Real.pi * r / M) *

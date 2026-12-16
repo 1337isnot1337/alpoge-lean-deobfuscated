@@ -202,7 +202,7 @@ theorem exists_poly_eval_coeff_eq_zero [Fintype α] (m : MonomialOrder α) (ν :
   rcases BinaryField j with k | ⟨μ, k⟩ <;> rw [k]
   exacts [Z.bound_zero_zero.mono (b.co 0).height_bound_nonneg, b.co μ]
 
-theorem discriminant_estimates_le_bound {X : ℝ} (h : 2 ≤ X) {n S d N M c : ℕ} (hn : n ≤ X) (hS : S ≤ (n + 1) ^ d) :
+theorem mul_exp_pow_le_exp_pow {X : ℝ} (h : 2 ≤ X) {n S d N M c : ℕ} (hn : n ≤ X) (hS : S ≤ (n + 1) ^ d) :
     2 * (S * (X.exp * ((N + 2) * (X ^ c).exp ^ M) ^ n)) ≤ (X ^ (d + N + M + 3 + (c + 1))).exp := by
   have a : (S : ℝ) ≤ (d * X).exp := by
     rw [Real.exp_nat_mul]
@@ -243,7 +243,7 @@ theorem power_series_coeff_height_bound (lead : ∀ (B : ℝ) (F : Polynomial �
         fun X τ φ P a b e g i j => ?_⟩
       obtain ⟨F, hFirstFamily, pairedRowProduct, BinaryField⟩ := exists_poly_eval_coeff_eq_zero m ν _ (fun _ => f.mem_toFinset) b g (fun l => (i l).mono (Real.exp_le_exp.2
         (le_self_pow₀ (by linarith) c.succ_ne_zero))) (fun μ k => hc μ k X τ φ P a b e g i j) j
-      exact (lead _ F _ hFirstFamily pairedRowProduct BinaryField).mono (discriminant_estimates_le_bound a e (cs P))
+      exact (lead _ F _ hFirstFamily pairedRowProduct BinaryField).mono (mul_exp_pow_le_exp_pow a e (cs P))
   obtain ⟨c, hc⟩ := un (Finsupp.finite_of_degree_le J).toFinset fun ν _ => all ν
   exact ⟨c + 1, fun X τ φ P a b e f g i ν k => hc ν ((Set.Finite.mem_toFinset _).2 k) X τ φ P a b e f g i⟩
 end PureShimura2.TangentSymplecticCorrespondence.PowerSeriesSolutionHeights

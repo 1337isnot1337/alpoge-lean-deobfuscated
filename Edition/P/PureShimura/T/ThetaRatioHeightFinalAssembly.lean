@@ -43,7 +43,7 @@ theorem sizeAtMost_main : ThetaRatioHeightAssembly := fun lim h0 dq hMulFactoria
       (@logRootDiscriminant2 (k' m).1 (k' m).2 + finrank ℚ (k' m).1) / projectiveHeight (embed2 (C.θ 3) c₁ (y m)) ≤ (1 / 2) ^ (m - (c + 1)) := by
     filter_upwards [hk, n, Nat.hyperfilter_le_atTop (eventually_ge_atTop (c + 1))] with m b1 b2 first_index_card_le_two_pow_T
     have := hRNonneg m
-    exact discriminant_estimates_le_bound (hRNonneg m) (not_le.1 fun b => hh m (exists_integral_monic_minpoly_lift h0 hMulFactorialLe (hi m) b2 (by positivity) b)) first_index_card_le_two_pow_T b1.2
+    exact one_le_and_div_le_half_pow (hRNonneg m) (not_le.1 fun b => hh m (exists_integral_monic_minpoly_lift h0 hMulFactorialLe (hi m) b2 (by positivity) b)) first_index_card_le_two_pow_T b1.2
   have pos : ∀ m, 0 < max 1 (projectiveHeight (embed2 (C.θ 3) c₁ (y m))) := fun m => lt_max_of_lt_left one_pos
   let T : MixedShimura2.Special2.UltraHeightData := ⟨hyperfilter ℕ, fun m => (k' m).1, fun m => (k' m).2, fun m => max 1 (projectiveHeight (embed2 (C.θ 3) c₁ (y m))), pos,
     squeeze_zero' (.of_forall fun m => div_nonneg (add_nonneg (@discriminantTerm_nonneg _ (k' m).2) (Nat.cast_nonneg _)) (pos m).le)

@@ -14,7 +14,7 @@ set_option linter.all false
 noncomputable section
 namespace PureShimura2.LinearGroup.CoordinateAgreement
 open Matrix Module PureShimura2.L PureShimura2.Datum2
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 attribute [local irreducible] PureShimuraBounds2.A GrowthBounds.E
 theorem killing_quadratic_bound_effective {rankBound3 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 rankBound3) {D : Datum2} (z : PureShimuraBounds2.Setup6.SizeAtMost2 D rankBound3) {t : Vec2 D.n ℤ} (l : ∀ i, |t i| ≤ rankBound3) : ∃ B ≤ PureShimuraBounds2.A 9 rankBound3, ∀ (v : SquareMatrix D.n ℤ) (s : ℕ), (∀ i j, |v i j| ≤ s) →
     |bounded_generated_field_properties D (v *ᵥ t) (v *ᵥ t)| ≤ (B * s ^ 2 : ℕ) := by

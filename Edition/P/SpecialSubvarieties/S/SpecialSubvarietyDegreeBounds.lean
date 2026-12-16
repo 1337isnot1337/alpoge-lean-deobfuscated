@@ -15,7 +15,7 @@ open Matrix PureShimura2 MixedShimura3 Set MvPolynomial
 open MixedShimura2.ProjectiveTransfer (closed_subset_ambient mem_closed_of_proportional proportional_refl inter_linear_conditions)
 open GrowthBounds (IsCutOutByHomogeneousEquations CoordDual Le le_E_one_of_Le E)
 open ZilberPink3.A (defined_by_inter maximal_components_count_le effective_bound_of_degree levelStepCount tailComplementSum)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (coordForm)
 open FinitenessStatement (closed_of_cutOut)
 open PureShimuraBounds2.B (heightAtMost_mono heightAtMost_mul heightAtMost_sum)
@@ -29,7 +29,7 @@ theorem cutOut_of_separating2 (s : W ⊆ X) (h : ∀ p ∈ X, p ∉ W → ∃ Q,
   ⟨fun m => ⟨s m, fun _ u => u.2 p m⟩, fun m => by_contra fun n => let ⟨Q, a, b, c⟩ := h p m.1 n; b (m.2 Q ⟨a, c⟩)⟩⟩
 theorem eval2 [Fintype κ] (fx : GrowthBounds.IsTrivialOn) {𝒯} (hFinMod : Siegel2.F.ImportedModel X θ 𝒯) (hX : Siegel2.F.Subvariety2 X (coordForm θ) X) (l : Fintype.card κ + 2 ≤ ω)
     (dX : ZilberPink3.CoordinateRelationDegreeBound θ (Siegel2.F.dim X (coordForm θ) X) ω X) (c : IsCutOutByHomogeneousEquations X θ univ δ W) (l1 : ω ^ levelStepCount (Fintype.card κ) + 1 ≤ δ)
-    (routing_lower_bound : Fintype.card κ + 2 ≤ δ) (s : Y ⊆ W) (t : ∀ z ∈ W, ∃ y ∈ Y, Orthogonal2 (θ y) (θ z)) :
+    (routing_lower_bound : Fintype.card κ + 2 ≤ δ) (s : Y ⊆ W) (t : ∀ z ∈ W, ∃ y ∈ Y, NonzeroScalarProportional (θ y) (θ z)) :
     PureShimuraBounds2.B.StepFiber Y θ (δ ^ levelStepCount (Fintype.card κ)) := fun U F Q h q => by
   classical
   obtain ⟨-, hSecondConsequence, hThirdConsequence, -⟩ := fx.hNSucc _ _ _ (fx.hFieldInput _ _ _ _ _ hFinMod).1
@@ -41,15 +41,15 @@ theorem eval2 [Fintype κ] (fx : GrowthBounds.IsTrivialOn) {𝒯} (hFinMod : Sie
       fun z v => (ev _).trans ((Submodule.mem_dualAnnihilator f).1 f1 _ v.2)⟩
   have hCConsequence := defined_by_inter c hPreimageProperty
   have hYSubsetX : Y ⊆ X := s.trans (closed_subset_ambient (closed_of_cutOut c))
-  refine ((ncard_coe_finset Q).ge.trans (ncard_le_ncard_of_injOn (fun x => {z ∈ X | Orthogonal2 (θ x) (θ z)}) (fun x m => ?_)
+  refine ((ncard_coe_finset Q).ge.trans (ncard_le_ncard_of_injOn (fun x => {z ∈ X | NonzeroScalarProportional (θ x) (θ z)}) (fun x m => ?_)
     (fun x m x' m' e => (q x m).2.2 x' m' (e.ge ⟨hYSubsetX (q x' m').1, proportional_refl _⟩).2) (hSecondConsequence _ (closed_of_cutOut hCConsequence)).1)).trans
     (maximal_components_count_le fx hFinMod (effective_bound_of_degree fx hFinMod hX l dX) l1 routing_lower_bound hCConsequence).1
   have u := hYSubsetX (q x m).1
-  have o : x ∈ {z ∈ X | Orthogonal2 (θ x) (θ z)} := ⟨u, proportional_refl _⟩
-  have k : ∀ {Z}, Siegel2.F.Closed2 X (coordForm θ) Z → x ∈ Z → {z ∈ X | Orthogonal2 (θ x) (θ z)} ⊆ Z := fun z v w i => (mem_closed_of_proportional z u i.1 i.2).2 v
+  have o : x ∈ {z ∈ X | NonzeroScalarProportional (θ x) (θ z)} := ⟨u, proportional_refl _⟩
+  have k : ∀ {Z}, Siegel2.F.Closed2 X (coordForm θ) Z → x ∈ Z → {z ∈ X | NonzeroScalarProportional (θ x) (θ z)} ⊆ Z := fun z v w i => (mem_closed_of_proportional z u i.1 i.2).2 v
   refine ⟨⟨⟨inter_linear_conditions hFinMod.ne u, ⟨x, o⟩, fun Z Z' z z' v => (v o).imp (k z) (k z')⟩, k (closed_of_cutOut hCConsequence) ⟨s (q x m).1, u, (q x m).2.1⟩⟩,
     fun Z z v => ?_⟩
-  obtain ⟨_, ⟨y, theta_mem_projective_cone, rfl⟩, y2⟩ := (hThirdConsequence ((fun y => {z ∈ X | Orthogonal2 (θ y) (θ z)}) '' {y ∈ (F : Set P) | y ∈ Y})
+  obtain ⟨_, ⟨y, theta_mem_projective_cone, rfl⟩, y2⟩ := (hThirdConsequence ((fun y => {z ∈ X | NonzeroScalarProportional (θ y) (θ z)}) '' {y ∈ (F : Set P) | y ∈ Y})
     ((F.finite_toSet.subset (sep_subset _ _)).image _) (forall_mem_image.2 fun y i => inter_linear_conditions hFinMod.ne (hYSubsetX i.2))).2 Z z.1 fun w i => by
       obtain ⟨y, theta_mem_projective_cone, y2⟩ := t w (z.2 i).1
       obtain ⟨y', a, b, d⟩ := h y theta_mem_projective_cone ((mem_closed_of_proportional (closed_of_cutOut hPreimageProperty) (hYSubsetX theta_mem_projective_cone) (z.2 i).2.1 y2).1 (z.2 i).2).2

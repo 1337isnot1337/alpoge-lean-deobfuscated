@@ -18,7 +18,7 @@ namespace ShimuraComponentBounds.EntrywiseAnalyticAt
 open PureShimura2 MixedShimura3 MixedShimura3.MixedDatum MvPolynomial PureShimuraBounds2.K PureShimuraBounds2.U.isDefinedAtLevel Set hVolumeBound
 open PureShimuraBounds2 (ContainsSpecialLinear2 A MonotoneWithAckermannLowerBound hxPolar integerLogHeight coeffBound2 scaledThetaPairs isBoundedDatum)
 open GrowthBounds (Le E le_E_one_of_Le)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (coordForm)
 open ZilberPink3 (RankPresentation StepFiber)
 
@@ -126,7 +126,7 @@ theorem pow {B : MixedDatum g} (lv : ZilberPink3.logT 9 g M) {Q j : ℕ} (u : g 
     choose α α0 hα using fun i => (orthogonal_of_tensor2 (a := hLevelSpec.θ (T i).1) (b := (S.C B.D).θ M' (T i).2) (x := X i) (y := V' i) (o₁ i) (f₁.model.ne _ (m₁ i))).1
     choose Y m σ σ' liftHom9 σ1 q using fun i => (o i).2
     have hBlockMem : ∀ z ∈ B'.D.X, ∀ i, (fun a => z (e (i, a))) ∈ B.D.X := fun z m => (p.2.1 _).1 ((flatten_blocks_of_vector z).symm ▸ m)
-    choose β hBetaNeZero hβ using fun i => show Orthogonal2 ((S.C B.D).θ M fun a => z₀.2 (e (i, a))) ((S.C B.D).θ M fun a => Y i (e (i, a))) from
+    choose β hBetaNeZero hβ using fun i => show NonzeroScalarProportional ((S.C B.D).θ M fun a => z₀.2 (e (i, a))) ((S.C B.D).θ M fun a => Y i (e (i, a))) from
       let ⟨γ, g, k⟩ := (((S.C B'.D).base M' L'.1 L'.2.1).1.sep _ m₀.2 _ (m i)).1 ⟨(σ i)⁻¹ * τ, mul_ne_zero (inv_ne_zero (liftHom9 i)) hTauSpec, by
         rw [mul_smul, eq_inv_smul_iff₀ (liftHom9 i)]; exact (congrArg Prod.fst (q i) :).symm⟩
       let ⟨δ, c, _, w, z⟩ := sl M L.1 L.2.1 _ _ j e p _ _ ⟨γ, assemble_theta_level_estimates d g,
@@ -160,7 +160,7 @@ theorem pow {B : MixedDatum g} (lv : ZilberPink3.logT 9 g M) {Q j : ℕ} (u : g 
   obtain ⟨U, u1, hUSpec⟩ := exists_cut_out (X := BoxCombinatorics.piPower j (B.X r)) (θ := BoxCombinatorics.scale2 (stateAt (MixedShimura2.co M) ((S.C B.D).θ M))) p1 i
     ((intStep γ b 0 (Le.pow Le.discriminant_estimates_le_bound (Le.pairSub lR))).trans (up (n := 10) (by omega)))
   rw [hThetaInvariantEq] at cl hPreimageExists
-  have hProportionalRefl : ∀ {κ} (v : κ → ℂ), Orthogonal2 v v := fun v => ⟨1, one_ne_zero, (one_smul _ _).symm⟩
+  have hProportionalRefl : ∀ {κ} (v : κ → ℂ), NonzeroScalarProportional v v := fun v => ⟨1, one_ne_zero, (one_smul _ _).symm⟩
   obtain ⟨𝒢', c, g1, ⟨K, hKSpec, c', g2, hCompLeft, hCompRight⟩, hFamilySpec⟩ := integral_presentation_of_closed adjugateTracePairing (exists_model_with_given_periods γ b 10) (n₁.trans (up (by omega))) (n₂.trans (up (by omega))) defectIdeal gp algebraic_height_properties kerFixedField u1 cl
     (fun w m => by
       obtain ⟨γ, a, δ, c, _, ⟨z, n, rfl⟩, o⟩ := id m
@@ -186,7 +186,7 @@ theorem pow {B : MixedDatum g} (lv : ZilberPink3.logT 9 g M) {Q j : ℕ} (u : g 
       ((N.add Le.discriminant_estimates_le_bound).pow Le.discriminant_estimates_le_bound)))), Set.ext fun z => and_congr_right fun m => (Set.ext_iff.1 dvd_of_hat_eq_zero _).trans (and_iff_right (hMapMemProduct z m))⟩
     (fun z m => ⟨z, fun i => ⟨m.1 i trivial, (h.sep _ (m.1 i trivial) _ (m.1 i trivial)).1 (hProportionalRefl _)⟩, m.2⟩) (fun q m => ?_) dg) (haStep γ 13 (haStep γ 1 le_rfl))
   obtain ⟨z, m1, hWitnessCondition⟩ := id m
-  exact ⟨z, ⟨fun i _ => (m1 i).1, hWitnessCondition⟩, PureShimuraBounds2.U.PeriodDomainPowers.admissible_of_choice fun i => (h.sep _ (m1 i).1 _ ((o.2.1 m).1 i trivial)).2 (m1 i).2⟩
+  exact ⟨z, ⟨fun i _ => (m1 i).1, hWitnessCondition⟩, PureShimuraBounds2.U.PeriodDomainPowers.proportional_prod fun i => (h.sep _ (m1 i).1 _ ((o.2.1 m).1 i trivial)).2 (m1 i).2⟩
 
 theorem tower_bound_of_inputs (y : LieAndAnalyticInputs) (t : frameTransportUnderBasisChange) (l1 : SpecialSubvarietyAxioms) (hLocalInput12 : KeyVanishingStatement) : boundedOptimalBounds (integerLogHeight (hxPolar F)) S := fun g r M R B lv hSize s δ V hVSpec => by
   have γ := x.inducedMap.toMonotoneWithAckermannLowerBound

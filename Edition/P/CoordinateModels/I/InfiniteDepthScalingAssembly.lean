@@ -37,7 +37,7 @@ section Prime
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ}
   {ζ : GrowthScaleModels.PrimePowerCombination W n} {σ : ℝ}
   {E : IsPlaneNorm n → PrimeCoordinates.SampleDomain → ZMod (p ^ n)}
-  (d : GaussianFiltrationData ζ (σ ^ 2) (coordLevel (CoordinateModels.WittPolynomials.sevenSlotDepth n)) (reindexSevenSlotFrame E)) {P : Orthogonal2}
+  (d : GaussianFiltrationData ζ (σ ^ 2) (coordLevel (CoordinateModels.WittPolynomials.sevenSlotDepth n)) (reindexSevenSlotFrame E)) {P : AuxiliaryEstimateParameters}
 
 private theorem exists_depth_and_approximation (ok : P.withinBounds (coordLevel (CoordinateModels.WittPolynomials.sevenSlotDepth n)) (σ ^ 2))
     (hCut3 : P.R + P.Δ + 3 ≤ p) (hp : p ≠ 2) :

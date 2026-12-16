@@ -38,7 +38,7 @@ def wittDualityLiftingStatement : Prop := ∀ (p : ℕ) [Fact p.Prime] {ι : Typ
       ∃ ϱ ν, Lift p (PrimeFieldClosure p) D t e ϱ ν ∧ ∀ x y, IsCompatibleOver D x y → HasGradedWittApproximation D t ϱ (χ y) x
 
 def asymptoticWittTransportStatement : Prop := ∀ (p : ℕ) [Fact p.Prime] (B : Type) [Fintype B] [DecidableEq B] (j : B → ℕ)
-  (Ω : FiniteRankModel.{0} (PrimeFieldClosure p)) (κ : ℝ) (X : GeometricPoint2 p Ω j κ) (P : Orthogonal2), P.withinBounds j κ → ∀ c : ℕ, ∀ᶠ D in atTop, ∀ u : ApproximateWittAction X D c,
+  (Ω : FiniteRankModel.{0} (PrimeFieldClosure p)) (κ : ℝ) (X : GeometricPoint2 p Ω j κ) (P : AuxiliaryEstimateParameters), P.withinBounds j κ → ∀ c : ℕ, ∀ᶠ D in atTop, ∀ u : ApproximateWittAction X D c,
     ∃ m : AsympMonotone X P D, ∀ (x : B → ResidueClosureWittVectors p) (T : Finset B) (Y : ℝ → Ω.Sub Unit), T.Nonempty →
       (∀ a, (X.Y 0 (ratIndicator T) 0 a).mapEnd (u.U x).1 ≤ Y (a - c / (p : ℝ) ^ D)) →
       ∀ d (a : ℝ), a ≤ ∑ β ∈ T, (P.A + P.Δ - 3 - AuxiliaryEstimate.relativeDimensionGain p j D d β) → (m.a.G.sub2 {d}).mapEnd (evaluate2 m.a.T x) ≤ m.lift (Y a)

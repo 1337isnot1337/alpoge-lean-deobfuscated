@@ -16,16 +16,16 @@ open W (Int IsNondegenerate2 expTwoPiIDeriv)
 open hPowDiv2.IsFreeSeparatingTheta (mem_coefficientSpace_iff2)
 variable {D : Datum2} {M w r j h Δ N δ : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} {f : Vec2 D.n ℝ → ℂ} {β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ}
   {cd : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D) → ℂ}
-theorem weight_zero_form_constant (hDistLe6 : ThetaBaseExistence) (m0 : 0 < M) (base_ad_cube_mul_vec : 3 ∣ M) (hf : D.hFLe3 M 0 f) : ∃ c, ∀ y ∈ D.X, f y = c := by
+theorem weight_zero_form_constant (hDistLe6 : ThetaBaseExistence) (m0 : 0 < M) (base_ad_cube_mul_vec : 3 ∣ M) (hf : D.IsAutomorphicForm M 0 f) : ∃ c, ∀ y ∈ D.X, f y = c := by
   obtain ⟨_, θ, _, b⟩ := hDistLe6 D M m0 base_ad_cube_mul_vec
   obtain ⟨k, -, hk⟩ := b.full
   obtain ⟨P, p, e⟩ := (hk 0 f).1 hf
   exact ⟨_, fun y m => by rw [e y m, totalDegree_eq_zero_iff_eq_C.1 (Nat.le_zero.1 p.totalDegree_le), eval_C]⟩
-theorem hMax2 {k : ℕ} (hDim10 : ∀ n (f : _ → Fin n → ℂ), (∀ i, D.hFLe3 M k (f · i)) → LinearIndependentCoords D f → n ≤ N) : ∃ n ≤ N, (∃ η : _ → Fin n → ℂ,
-    (∀ i, D.hFLe3 M k (η · i)) ∧ LinearIndependentCoords D η) ∧ ∀ η : _ → Fin n → ℂ, (∀ i, D.hFLe3 M k (η · i)) → LinearIndependentCoords D η → ∀ f, D.hFLe3 M k f →
+theorem hMax2 {k : ℕ} (hDim10 : ∀ n (f : _ → Fin n → ℂ), (∀ i, D.IsAutomorphicForm M k (f · i)) → LinearIndependentCoords D f → n ≤ N) : ∃ n ≤ N, (∃ η : _ → Fin n → ℂ,
+    (∀ i, D.IsAutomorphicForm M k (η · i)) ∧ LinearIndependentCoords D η) ∧ ∀ η : _ → Fin n → ℂ, (∀ i, D.IsAutomorphicForm M k (η · i)) → LinearIndependentCoords D η → ∀ f, D.IsAutomorphicForm M k f →
       ∃ c : Fin n → ℂ, ∀ y ∈ D.X, f y = ∑ i, c i * η y i := by
   classical
-  let P := fun n => ∃ η : _ → Fin n → ℂ, (∀ i, D.hFLe3 M k (η · i)) ∧ LinearIndependentCoords D η
+  let P := fun n => ∃ η : _ → Fin n → ℂ, (∀ i, D.IsAutomorphicForm M k (η · i)) ∧ LinearIndependentCoords D η
   refine ⟨_, Nat.findGreatest_le (P := P) N, Nat.findGreatest_spec (P := P) N.zero_le ⟨fun _ => 0, (·.elim0), linearIndependent_empty_type⟩,
     fun η a b f hf => ?_⟩
   obtain ⟨c, e⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ (v := fun i (y : D.X) => η y i) (x := fun y => f y)).1 (by_contra fun n => by
@@ -36,14 +36,14 @@ theorem hMax2 {k : ℕ} (hDim10 : ∀ n (f : _ → Fin n → ℂ), (∀ i, D.hFL
       cases i using Fin.cases <;> rfl⟩
     exact Nat.findGreatest_is_greatest (Nat.lt_succ_self _) (p.elim fun g u => hDim10 _ g u.1 u.2) p)
   exact ⟨c, fun y m => by simpa using (congrFun e ⟨y, m⟩).symm⟩
-theorem SeparatingHomogeneousCoordinates.wt (S : SeparatingHomogeneousCoordinates D M w z) (hDistLe6 : ThetaBaseExistence) {n : ℕ} {η : _ → Fin n → ℂ} (h0 : 0 < h) (a : ∀ i, D.hFLe3 M (w * h) (η · i))
-    (b : ∀ f, D.hFLe3 M (w * h) f → ∃ c : Fin n → ℂ, ∀ y ∈ D.X, f y = ∑ i, c i * η y i)
-    (dec : ∀ j f, D.hFLe3 M (w * j) f → ∃ (m : ℕ) (d : Fin m → ℕ) (c : Fin m → MvPolynomial (Fin r) ℂ) (φ : Fin m → _ → ℂ),
-      (∀ t, d t ≤ h ∧ (c t).IsHomogeneous (j - d t) ∧ D.hFLe3 M (w * d t) (φ t)) ∧ ∀ y ∈ D.X, f y = ∑ t, eval (z y) (c t) * φ t y) :
+theorem SeparatingHomogeneousCoordinates.wt (S : SeparatingHomogeneousCoordinates D M w z) (hDistLe6 : ThetaBaseExistence) {n : ℕ} {η : _ → Fin n → ℂ} (h0 : 0 < h) (a : ∀ i, D.IsAutomorphicForm M (w * h) (η · i))
+    (b : ∀ f, D.IsAutomorphicForm M (w * h) f → ∃ c : Fin n → ℂ, ∀ y ∈ D.X, f y = ∑ i, c i * η y i)
+    (dec : ∀ j f, D.IsAutomorphicForm M (w * j) f → ∃ (m : ℕ) (d : Fin m → ℕ) (c : Fin m → MvPolynomial (Fin r) ℂ) (φ : Fin m → _ → ℂ),
+      (∀ t, d t ≤ h ∧ (c t).IsHomogeneous (j - d t) ∧ D.IsAutomorphicForm M (w * d t) (φ t)) ∧ ∀ y ∈ D.X, f y = ∑ t, eval (z y) (c t) * φ t y) :
     HasLocalProductExpansion.LaurentPoly D M η (w * h) := by
-  have p1 : ∀ f, D.hFLe3 M (w * h) f → ∃ P : MvPolynomial (Fin n) ℂ, P.IsHomogeneous 1 ∧ ∀ y ∈ D.X, f y = eval (η y) P := fun f hf =>
+  have p1 : ∀ f, D.IsAutomorphicForm M (w * h) f → ∃ P : MvPolynomial (Fin n) ℂ, P.IsHomogeneous 1 ∧ ∀ y ∈ D.X, f y = eval (η y) P := fun f hf =>
     (b f hf).elim fun c e => ⟨_, linearForm_isHomogeneous_one3 (fun p : Unit × _ => c p.2) (), fun y m => (e y m).trans (eval_linearForm2 (fun p : Unit × _ => c p.2) (η y) ()).symm⟩
-  have k : ∀ d ≤ h, ∀ φ, D.hFLe3 M (w * d) φ → ∀ i (c : MvPolynomial (Fin r) ℂ), c.IsHomogeneous (h - d + h * i) →
+  have k : ∀ d ≤ h, ∀ φ, D.IsAutomorphicForm M (w * d) φ → ∀ i (c : MvPolynomial (Fin r) ℂ), c.IsHomogeneous (h - d + h * i) →
       ∃ P : MvPolynomial (Fin n) ℂ, P.IsHomogeneous (i + 1) ∧ ∀ y ∈ D.X, eval (z y) c * φ y = eval (η y) P := fun d l φ q i => by
     induction i with
     | zero => exact fun c u => p1 _ (by simpa only [← mul_add, mul_zero, add_zero, Nat.sub_add_cancel l] using homogeneous_mul (S.ev u) q)
@@ -68,7 +68,7 @@ theorem SeparatingHomogeneousCoordinates.wt (S : SeparatingHomogeneousCoordinate
 variable (c : complementDigitSum D β cd)
 include c
 theorem SeparatingHomogeneousCoordinates.exists_polynomial_simple_root (S : SeparatingHomogeneousCoordinates D M w z) {A₀ : Matrix (Fin (expTwoPiIDeriv D + 1)) (Fin r) ℂ} (ind : IsNondegenerate2 D.X fun y => A₀ *ᵥ z y)
-    (it : ∀ k f, D.hFLe3 M (w * k) f → Int D.X Set.univ k f fun y => A₀ *ᵥ z y) (hf : D.hFLe3 M (w * j) f)
+    (it : ∀ k f, D.IsAutomorphicForm M (w * k) f → Int D.X Set.univ k f fun y => A₀ *ᵥ z y) (hf : D.IsAutomorphicForm M (w * j) f)
     (dg : DegreeBound4 D.X (optionWeights j) (fun y o => o.elim (f y) (z y)) (expTwoPiIDeriv D) Δ) : ∃ n ≤ Δ * (expTwoPiIDeriv D + 1) ^ expTwoPiIDeriv D, ∃ p : ℕ → MvPolynomial (Fin r) ℂ,
       (∀ i, (p i).IsHomogeneous ((n - i) * j)) ∧ ∀ y ∈ D.X, f y ^ n + ∑ i : Fin n, eval (z y) (p i) * f y ^ (i : ℕ) = 0 := by
   have hyPolar := S.hyPolar hf
@@ -104,17 +104,17 @@ theorem SeparatingHomogeneousCoordinates.faithful_of_theta_system (S : Separatin
   have : levelPowerOperator (scaleOfGrowthBound g exists_model_with_given_periods) (expTwoPiIDeriv D) 0 := ⟨hDivMulLe.GradedRelations.dimension_le.trans Q.sd.2.1.1⟩
   have : levelPowerOperator (scaleOfGrowthBound g exists_model_with_given_periods) (F (F^[2] B)) 3 := ⟨le_rfl⟩
   have hMain := hDivMulLe.GradedRelations.grading_rep (D := D) S.m0 S.base_ad_cube_mul_vec
-  have hDim10 := fun k n (f : _ → Fin n → ℂ) (a : ∀ i, D.hFLe3 M k (f · i)) =>
+  have hDim10 := fun k n (f : _ → Fin n → ℂ) (a : ∀ i, D.IsAutomorphicForm M k (f · i)) =>
     Q.dim _ (up 2 B le_rfl) _ k n f (subgroup_bound_mono hMain (le_affineLineGrading_of_le (scaleOfGrowthBound g exists_model_with_given_periods) _ 2)) fun i => mem_coefficientSpace_iff2.2 (a i)
-  have dg : ∀ (σ : Type) wt (u : _ → σ → ℂ), (∀ o, D.hFLe3 M (w * wt o) (u · o)) → DegreeBound4 D.X wt u (expTwoPiIDeriv D) (F (F^[2] B) * w ^ expTwoPiIDeriv D) :=
+  have dg : ∀ (σ : Type) wt (u : _ → σ → ℂ), (∀ o, D.IsAutomorphicForm M (w * wt o) (u · o)) → DegreeBound4 D.X wt u (expTwoPiIDeriv D) (F (F^[2] B) * w ^ expTwoPiIDeriv D) :=
     fun σ wt u a j n P p q => (hDim10 _ n (fun y i => eval (u y) (P i)) (fun i => homogeneous_eval_weighted a (p i)) q).trans (by
       rw [mul_assoc, ← mul_pow, mul_add_one]
       exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Nat.add_le_add_left S.w0 _) _))
   obtain ⟨A₀, ind, it⟩ := f1 D M w r z S.m0 S.base_ad_cube_mul_vec S.w0 S.coordForm S.rowSchedule
-  replace it := fun k f (a : D.hFLe3 M (w * k) f) => it _ _ k f hMain (mem_coefficientSpace_iff2.2 a)
+  replace it := fun k f (a : D.IsAutomorphicForm M (w * k) f) => it _ _ k f hMain (mem_coefficientSpace_iff2.2 a)
   obtain ⟨δ, 𝒟, hDivisor, d1, d0, nm⟩ := IsPlaneNorm.homog_integral_closure_bound _ _ _ _ D.X z (fun j j' P P' a b e => c.eq_zero_of_eventually_zero_convex (S.ev a).1.1 (S.ev b).1.1 fun y m =>
     (map_mul _ _ _).symm.trans (e y m)) (dg _ 1 z (by simpa using S.coordForm)) ⟨A₀, ind⟩
-  have eq := fun j f (a : D.hFLe3 M (w * j) f) => S.exists_polynomial_simple_root c ind it a (dg _ _ _ (S.hyPolar a).coordForm)
+  have eq := fun j f (a : D.IsAutomorphicForm M (w * j) f) => S.exists_polynomial_simple_root c ind it a (dg _ _ _ (S.hyPolar a).coordForm)
   have hScaleFirst : levelPowerOperator (scaleOfGrowthBound g exists_model_with_given_periods) (F (F^[2] B) * w ^ expTwoPiIDeriv D * (expTwoPiIDeriv D + 1) ^ expTwoPiIDeriv D) 7 := ⟨le_affineLineGrading_of_le _ _ 7⟩
   beta_reduce at nm
   generalize F (F^[2] B) * w ^ expTwoPiIDeriv D * (expTwoPiIDeriv D + 1) ^ expTwoPiIDeriv D = n₀ at hScaleFirst eq nm hDivisor
@@ -124,12 +124,12 @@ theorem SeparatingHomogeneousCoordinates.faithful_of_theta_system (S : Separatin
   obtain ⟨h, hh⟩ : ∃ h, h = m * (N₀ + 1) := ⟨_, rfl⟩
   have h1 : N₀ < h := hh ▸ Nat.le_mul_of_pos_left _ m0
   have : levelPowerOperator (scaleOfGrowthBound g exists_model_with_given_periods) h 12 := ⟨hh ▸ le_affineLineGrading_of_le _ _ 12⟩
-  have dec : ∀ j f, D.hFLe3 M (w * j) f → (∃ (m : ℕ) (d : Fin m → ℕ) (c : Fin m → MvPolynomial (Fin r) ℂ) (φ : Fin m → _ → ℂ),
-      (∀ t, d t ≤ h ∧ (c t).IsHomogeneous (j - d t) ∧ D.hFLe3 M (w * d t) (φ t)) ∧ ∀ y ∈ D.X, f y = ∑ t, eval (z y) (c t) * φ t y) ∧
+  have dec : ∀ j f, D.IsAutomorphicForm M (w * j) f → (∃ (m : ℕ) (d : Fin m → ℕ) (c : Fin m → MvPolynomial (Fin r) ℂ) (φ : Fin m → _ → ℂ),
+      (∀ t, d t ≤ h ∧ (c t).IsHomogeneous (j - d t) ∧ D.IsAutomorphicForm M (w * d t) (φ t)) ∧ ∀ y ∈ D.X, f y = ∑ t, eval (z y) (c t) * φ t y) ∧
       ∃ R : MvPolynomial (Fin r) ℂ, R.IsHomogeneous (δ + j) ∧ ∀ y ∈ D.X, eval (z y) R = f y * eval (z y) 𝒟 := fun j f a => by
     obtain ⟨i, P, P', p1, p2, hPEq, hPRest⟩ := S.form_homogeneous_quotient c hDistLe6 (fun k f a => integral_of_linear_coordinates (it k f a)) a
     obtain ⟨m, d, e, R, e1, e2⟩ := nm j f i P P' (integral_of_linear_coordinates (it j f a)) p1 p2 hPEq hPRest
-    choose φ e3 eventually_chart_bound using fun t => S.left_supplement_of_base c cn hEntrywiseAnalytic hDivMul5 (e1 t).2.2.2.1 d1 d0 (e1 t).2.2.2.2
+    choose φ e3 eventually_chart_bound using fun t => S.exists_quotient_of_integral c cn hEntrywiseAnalytic hDivMul5 (e1 t).2.2.2.1 d1 d0 (e1 t).2.2.2.2
     have hHoloDiff : D.IsHolomorphicAtIdentity fun y => f y - ∑ t, eval (z y) (e t) * φ t y := (first_height_le_second_height D).sub_mem a.1.1
       (adjustedPlaceLogSum _ fun t => (homogeneous_mul (S.ev (e1 t).2.2.1) (e3 t)).1).1
     have hEq := fun y m => sub_eq_zero.1 (cut2 c hHoloDiff (S.ev d1).1.1 d0 (fun y m n => (mul_eq_zero.1 (cut2 c ((first_height_le_second_height D).mul_mem hHoloDiff (S.ev d1).1.1)
@@ -180,7 +180,7 @@ theorem SeparatingHomogeneousCoordinates.faithful_of_theta_system (S : Separatin
     refine congrArg _ (Finset.sum_congr rfl fun i _ => ?_)
     rw [← pow_mul_pow_sub (eval (z y) (smooth_hypersurfaces_result δ v₁)) i.2.le]
     ring
-  choose η b1 b2 using fun t => S.left_supplement_of_base c cn hEntrywiseAnalytic hDivMul5 (homogenize_isHomogeneous9 _ (v₂ t)) (homogenize_isHomogeneous9 _ v₁) v3 (integral_of_monic_relation (fun i => homogenize_isHomogeneous9 _ _) fun y m =>
+  choose η b1 b2 using fun t => S.exists_quotient_of_integral c cn hEntrywiseAnalytic hDivMul5 (homogenize_isHomogeneous9 _ (v₂ t)) (homogenize_isHomogeneous9 _ v₁) v3 (integral_of_monic_relation (fun i => homogenize_isHomogeneous9 _ _) fun y m =>
     v6 t y m.1 _ m.2 (div_mul_cancel₀ _ m.2).symm)
   have hLinIndep : LinearIndependentCoords D fun y t => η t y := Fintype.linearIndependent_iff.2 fun a e => congrFun (hInitialBound a fun y => by
     simpa [b2 _ _ y.2, ← mul_assoc, ← Finset.sum_mul] using Or.inl (by simpa using congrFun e y))

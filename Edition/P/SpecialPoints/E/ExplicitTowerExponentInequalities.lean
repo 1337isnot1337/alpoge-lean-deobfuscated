@@ -15,7 +15,7 @@ theorem ad_cube_zero_real_cast : 65536 * R ≤ R * R ∧ 65536 * (R * R) ≤ R ^
 theorem pow_le_two_pow_cube (u : a ≤ R + 1) (v : c ≤ R + 1) : a ^ c ≤ 2 ^ R ^ 3 :=
   (Nat.pow_le_pow_left (u.trans R.lt_two_pow_self) c).trans ((pow_mul _ _ _).ge.trans (Nat.pow_le_pow_right two_pos
     ((Nat.mul_le_mul_left R v).trans (by have := ad_cube_zero_real_cast b; rw [mul_add_one]; omega))))
-theorem discriminant_estimates_le_bound (h : m ≤ 2 ^ R ^ 3) (e : j ≤ R ^ 3) : (2 * m + 3) ^ j ≤ 2 ^ R ^ 7 := by
+theorem pow_le_two_pow_pow_seven (h : m ≤ 2 ^ R ^ 3) (e : j ≤ R ^ 3) : (2 * m + 3) ^ j ≤ 2 ^ R ^ 7 := by
   have := ad_cube_zero_real_cast b
   refine (Nat.pow_le_pow_left (show _ ≤ 2 ^ (R ^ 3 + 3) by have := Nat.one_le_two_pow (n := R ^ 3); rw [pow_add]; omega) j).trans
     ((pow_mul _ _ _).ge.trans (Nat.pow_le_pow_right two_pos ?_))

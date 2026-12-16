@@ -96,7 +96,7 @@ theorem form_homogeneous_quotient {r : ℕ} {ψ : Fin r → K} (li : LinearIndep
   have := div_mem (m _ (h2 i)) (m _ h1)
   rwa [div_div_div_cancel_right₀ (li.ne_zero _), mul_div_cancel_left₀ _ h0] at this
 
-theorem discriminant_estimates_le_bound (d : ℕ) : (d + 2) ^ 2 * (2 ^ 2 ^ (d + 12) + 1) + 1 ≤ 2 ^ 2 ^ (d + 14) := by
+theorem sq_mul_two_pow_two_pow_le (d : ℕ) : (d + 2) ^ 2 * (2 ^ 2 ^ (d + 12) + 1) + 1 ≤ 2 ^ 2 ^ (d + 14) := by
   have h1 : d + 12 < 2 ^ 2 ^ (d + 12) := Nat.lt_two_pow_self.trans Nat.lt_two_pow_self
   have h2 : 2 ^ 2 ^ (d + 14) = (2 ^ 2 ^ (d + 12)) ^ 4 := by
     rw [← pow_mul, show d + 14 = d + 12 + 2 from rfl, pow_add 2 (d + 12) 2, show 2 ^ 2 = 4 from rfl]

@@ -31,7 +31,7 @@ theorem primrec_parameter_height_bound : ArithmeticComputability2 → WordPolyno
     (fun s => Sum.elim (fun t => if s = t then 1 else 0) fun k : Fin c × Fin p => v k.1 s k.2) ⟨t1, t2, fun _ _ => rfl, hT3⟩ with ⟨H, H0, hBounds30, e⟩ | k
   · exact absurd (fr H ((wd _ H _).1 (hBounds30.1.trans Nat.lt_two_pow_self.le) (nat_abs_coeff_le_of_sum_le hBounds30.2)) e) H0
   have h0 := (Height.zero_le_logHeight₁ _).trans (FinalHeightAssembly.one2 τ i)
-  exact discriminant_estimates_le_bound minActivityWeight (Nat.one_le_cast.2 finrank_pos) h0 (Real.log_natCast_nonneg N) (routedValue K) (hC σ b hTauAux) h
+  exact le_two_mul_pow_mul_of_coupled_bounds minActivityWeight (Nat.one_le_cast.2 finrank_pos) h0 (Real.log_natCast_nonneg N) (routedValue K) (hC σ b hTauAux) h
     ((k (fun w t => .inr (a w, t)) (fun w t => .inr (a' w, t)) (fun w => (hj _).2.1) fun w => (hj _).2.1).trans (add_le_add le_rfl (dyadicThreshold _ K)))
     (FinalHeightAssembly.sum2 finalCost pb h0 (Nat.cast_nonneg _) (FinalHeightAssembly.one2 τ) fun l => hAux b _ K τ _ _ ((hj l.1).2.2.2 l.2).2)
 

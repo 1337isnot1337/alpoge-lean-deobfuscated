@@ -12,7 +12,7 @@ noncomputable section
 namespace TorsionPoints2.P.PairingCompatibility
 open Matrix PeriodLatticeRealization CategoryTheory AlgebraicGeometry
 
-theorem eventual_base_mem {K : AbelianVarietyGalois.ComplexSubfield} {A : AbelianVarietyGalois.AbelianVariety3 K} {e : AbelianVarietyGalois.AlgNumbers →+* ℂ} (F : UniformizationData A e (AbelianVarietyGalois.dim A))
+theorem exists_compatible_lattice_period_matrix {K : AbelianVarietyGalois.ComplexSubfield} {A : AbelianVarietyGalois.AbelianVariety3 K} {e : AbelianVarietyGalois.AlgNumbers →+* ℂ} (F : UniformizationData A e (AbelianVarietyGalois.dim A))
     {U : A.X.left.Opens} {t : Fin (AbelianVarietyGalois.dim A) → Γ(A.X.left, U)}
     {u : (Fin (AbelianVarietyGalois.dim A) → ℂ) →+ AbelianVarietyGalois.CoordinateFamily A (e.comp (algebraMap K _))} (x : AbelianVarietyGalois.IsNormalizedExponential t u) :
     ∃ P, IsLatticePeriodMatrix u.ker P F.complex ∧ ∀ z, u (P *ᵥ z) = F.exp (F.period *ᵥ z) := by
@@ -53,7 +53,7 @@ theorem TorsionPoints2.P.consequence_of_upper_companion (res : TorsionPoints2.Co
   rintro K _ A _ e g Φ χ E u ⟨F, hj, hl, -⟩ cyc inv ⟨U, t, h1, h2, h3, h4⟩
   have d := F.dim_eq
   subst d
-  obtain ⟨P, b, p⟩ := eventual_base_mem F (U := U) (t := t) (u := u) ⟨h1, h2, h3, h4⟩
+  obtain ⟨P, b, p⟩ := exists_compatible_lattice_period_matrix F (U := U) (t := t) (u := u) ⟨h1, h2, h3, h4⟩
   refine ⟨P, by rw [hj]; exact b, fun τ fix n n0 m q k => ?_⟩
   obtain ⟨r, hr⟩ := res K e (K.map e.toRatAlgHom) fun x => ⟨x, x.2, rfl⟩
   have mem : τ ∈ TorsionPoints2.FixingAutomorphisms (K.map e.toRatAlgHom) := (mem_fixingSubgroup_iff _).2 (by

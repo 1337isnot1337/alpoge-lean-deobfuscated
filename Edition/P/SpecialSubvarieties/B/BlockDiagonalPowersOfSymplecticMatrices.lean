@@ -99,7 +99,7 @@ theorem exists_shiftedProduct_eq : ∀ j, ∀ Z ∈ siegelBlockMatrices (g * j) 
     obtain ⟨s, T, rfl⟩ := matrixBlock (g₁ := g * j) (r₁ := r * j) a.l.hMFourth m h
     obtain ⟨T', rfl⟩ := exists_shiftedProduct_eq j s ((siegelBlockSum_mem_mixed_iff s T).1 m).1 _ (blockSum_injective ((complexStructure_siegelBlockSum a.l.hMFourth s T m).symm.trans h)).1
     exact ⟨Fin.snoc T' T, congrArg₂ reindexedBlockDiagonal (congrArg _ (Fin.init_snoc ..)) (Fin.snoc_last ..)⟩
-theorem compare_of_coordinate_dependence : ∃ 𝔨, ∀ Z, MixedShimura2.IsAdmissibleExtension 𝔨 Z ↔ Z ∈ siegelBlockMatrices (g * j) (r * j) ∧ ∃ T, shiftedVertexProduct j T = Z := by
+theorem exists_admissible_extension_criterion : ∃ 𝔨, ∀ Z, MixedShimura2.IsAdmissibleExtension 𝔨 Z ↔ Z ∈ siegelBlockMatrices (g * j) (r * j) ∧ ∃ T, shiftedVertexProduct j T = Z := by
   obtain ⟨𝔭, h, h'⟩ := (a.l.hMatrixInput (g * j) (r * j)).2.1
   refine ⟨𝔭 ⊓ lieSubalgebraOfSubalgebra ℚ _ (blockSumEmbedding ℚ j).range, fun Z => ⟨fun o => ?_, ?_⟩⟩
   · obtain ⟨A, e⟩ := (Submodule.span_le (p := LinearMap.range (blockSumEmbedding ℂ j).toLinearMap)).2 (by

@@ -140,7 +140,7 @@ theorem Tag.sub_move2 {d₀ : ℕ} {g : finitaryGL p} (hg : (initialCoordSubspac
       Submodule.map_equiv_eq_comap_symm, LinearMap.ker_comp]
 
 variable {G : DigitFamily W j} (T : EquivariantAsymptoticLimit (evenAction W j) (initialLiftSum G)) [W.IsDense] {D : WeightedSupportData W} {η l : ℝ}
-  (h : Orthogonal2 p η l) (hG : Good D η l j G)
+  (h : WindowBounds p η l) (hG : Good D η l j G)
 
 include h hG
 

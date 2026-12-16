@@ -140,7 +140,7 @@ theorem first_form_bounds (f : RelationIndex3 r) : f.selectedLinearForm.totalDeg
   have hSecondAux6 : (X (.inl 1) : MvPolynomial (Constraint r) ℤ).IsWeightedHomogeneous (lossWeight r) 1 := hCoeff24
   exact forall_fin_three_of_entries (fun g => g.totalDegree ≤ 1 ∧ coeffL1Norm4 g ≤ 2 ∧ g.IsWeightedHomogeneous (lossWeight r) 1)
     ⟨a1, by linarith, hFirstAux7⟩ ⟨hHomog30, by linarith, hSecondAux6⟩
-    ⟨(totalDegree_add _ _).trans (max_le a1 hHomog30), (coeff_l1_norm_add_le6 _ _).trans (by linarith), hFirstAux7.add hSecondAux6⟩ f.eventual_base_mem
+    ⟨(totalDegree_add _ _).trans (max_le a1 hHomog30), (coeff_l1_norm_add_le6 _ _).trans (by linarith), hFirstAux7.add hSecondAux6⟩ f.tripleIndex
 
 theorem second_form_bounds (f : RelationIndex3 r) : f.snd.totalDegree ≤ 1 ∧ coeffL1Norm4 f.snd ≤ 1 ∧
     f.snd.IsWeightedHomogeneous (lossWeight r) 1 := by
@@ -149,7 +149,7 @@ theorem second_form_bounds (f : RelationIndex3 r) : f.snd.totalDegree ≤ 1 ∧ 
   have hFirstAux7 : (X (.inl 0) : MvPolynomial (Constraint r) ℤ).IsWeightedHomogeneous (lossWeight r) 1 := a3
   have hSecondAux6 : (X (.inl 1) : MvPolynomial (Constraint r) ℤ).IsWeightedHomogeneous (lossWeight r) 1 := hCoeff24
   exact forall_fin_three_of_entries (fun g => g.totalDegree ≤ 1 ∧ coeffL1Norm4 g ≤ 1 ∧ g.IsWeightedHomogeneous (lossWeight r) 1)
-    ⟨hHomog30, hDegree36, hSecondAux6⟩ ⟨a1, a2, hFirstAux7⟩ ⟨a1, a2, hFirstAux7⟩ f.eventual_base_mem
+    ⟨hHomog30, hDegree36, hSecondAux6⟩ ⟨a1, a2, hFirstAux7⟩ ⟨a1, a2, hFirstAux7⟩ f.tripleIndex
 
 theorem auxiliary_variable_bounds (f : RelationIndex3 r) (i : Fin 5) : (f.constraintVariable i).totalDegree ≤ 1 ∧ coeffL1Norm4 (f.constraintVariable i) ≤ 1 ∧
     (f.constraintVariable i).IsWeightedHomogeneous (lossWeight r) (f.lossWeight i) :=

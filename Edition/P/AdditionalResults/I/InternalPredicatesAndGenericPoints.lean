@@ -78,7 +78,7 @@ theorem torusConjugate_eq_zero_of_pairwise [Fintype ι] {v : ι → σ.Q} (z : �
       · simp [← u, mul_comm (v i), z]
   obtain ⟨κ, _, b, base_specialization, -, q⟩ := this Finset.univ
   exact le_zero_iff.1 ((σ.ultraHeight_le_of_coords_subset (fun c => z o (congrFun c o)) fun i => q i (Finset.mem_univ i)).trans_eq base_specialization)
-theorem left_independent_input_proof {E Q : Type} [Field E] [Field Q] [Algebra E Q] [Countable E] {s : Set Q} (h : s.Countable) :
+theorem countable_intermediateField_adjoin {E Q : Type} [Field E] [Field Q] [Algebra E Q] [Countable E] {s : Set Q} (h : s.Countable) :
     Countable (IntermediateField.adjoin E s) := Cardinal.mk_le_aleph0_iff.1 ((IntermediateField.cardinalMk_adjoin_le E s).trans
       (sup_le (sup_le Cardinal.mk_le_aleph0 h.le_aleph0) le_rfl))
 variable (boundedProjectorRealization_holds : ValuationCancellation) {D : TaggedIndex σ} {K : IntermediateField D.E σ.Q} {x : Fin (D.M + 1) → σ.Q}
@@ -91,9 +91,9 @@ theorem norm2 (m : x ∈ D.P) (z : x 0 ≠ 0) : (x 0)⁻¹ • x ∈ D.P := (bou
   (((m.2.2.1 0).and (σ.eventually_rep_inv (x 0))).mono fun _ ⟨⟨q, a⟩, b⟩ => ⟨q⁻¹, by rw [b, a, Rat.cast_inv]⟩)
 theorem exists_generalPosition_point (sat : CountableSaturation) (K : IntermediateField D.E σ.Q) [Countable K] : ∃ z ∈ D.P, GeneralPosition2 D.I K z ∧ z 0 = 1 := by
   have := D.prime
-  have : Countable (hFLe3 D.M K) := Cardinal.mk_le_aleph0_iff.1
+  have : Countable (FinSuccPolynomial D.M K) := Cardinal.mk_le_aleph0_iff.1
     (cardinalMk_le_max.trans (max_le (max_le Cardinal.mk_le_aleph0 Cardinal.mk_le_aleph0) le_rfl))
-  let N := {p : hFLe3 D.M K × ℕ // (map (algebraMap K σ.Q) p.1).IsHomogeneous p.2 ∧ map (algebraMap K σ.Q) p.1 ∉ D.I}
+  let N := {p : FinSuccPolynomial D.M K × ℕ // (map (algebraMap K σ.Q) p.1).IsHomogeneous p.2 ∧ map (algebraMap K σ.Q) p.1 ∉ D.I}
   have o : N := ⟨(X 0, 1), (isHomogeneous_X _ _).map _, by rw [map_X]; exact X_zero_not_mem⟩
   have := Nonempty.intro o
   obtain ⟨x, q⟩ := exists_of_finitely_satisfiable sat (S := fun (p : N) x => x ∈ D.P ∧ ¬ aeval x (map (algebraMap K σ.Q) p.1.1) = 0)
@@ -108,8 +108,8 @@ theorem exists_generalPosition_point (sat : CountableSaturation) (K : Intermedia
   exact ⟨_, norm2 boundedProjectorRealization_holds (q o).1 g.coord_zero_ne_zero, g.smul (inv_ne_zero g.coord_zero_ne_zero), inv_mul_cancel₀ g.coord_zero_ne_zero⟩
 theorem chain_of_normal (sat : CountableSaturation) {W : Set σ.Q} (h : W.Countable) : ∃ (K : ℕ → IntermediateField D.E σ.Q) (z : ℕ → Fin (D.M + 1) → σ.Q),
     Monotone K ∧ W ⊆ K 0 ∧ ∀ n, FieldInequalityAt D.I K 0 n (z n) ∧ z n ∈ D.P := by
-  have : Countable D.E := left_independent_input_proof (Set.countable_range _)
-  choose g g1 g2 hComp10 using fun s : {s : Set σ.Q // s.Countable} => @exists_generalPosition_point σ boundedProjectorRealization_holds D sat (IntermediateField.adjoin D.E s.1) (left_independent_input_proof s.2)
+  have : Countable D.E := countable_intermediateField_adjoin (Set.countable_range _)
+  choose g g1 g2 hComp10 using fun s : {s : Set σ.Q // s.Countable} => @exists_generalPosition_point σ boundedProjectorRealization_holds D sat (IntermediateField.adjoin D.E s.1) (countable_intermediateField_adjoin s.2)
   let V : ℕ → {s : Set σ.Q // s.Countable} := Nat.rec ⟨W, h⟩ fun _ s => ⟨s.1 ∪ Set.range (g s), s.2.union (Set.countable_range _)⟩
   exact ⟨fun n => IntermediateField.adjoin D.E (V n).1, fun n => g (V n), monotone_nat_of_le_succ fun n =>
     IntermediateField.adjoin.mono _ _ _ Set.subset_union_left, IntermediateField.subset_adjoin _ _, fun n =>

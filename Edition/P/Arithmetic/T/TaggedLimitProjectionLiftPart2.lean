@@ -17,7 +17,7 @@ open AuxiliaryTheory MetricCone CompleteCATZeroSpace PrimeCoordinates PrimeCoord
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {j : ℕ} {η l η' l' : ℝ} {D : WeightedSupportSystem W} {G : LevelFunction W j}
 variable [K : MeasurableCutSet]
 
-variable [W.IsDense] {O : GrowthActionCompatibility D η l G} (h : PrimeCoordinates.Orthogonal2 p η l) (hG : Good D η l j G) {u Φ : W.M.F}
+variable [W.IsDense] {O : GrowthActionCompatibility D η l G} (h : PrimeCoordinates.WindowParameterBounds p η l) (hG : Good D η l j G) {u Φ : W.M.F}
 include h hG
 theorem HasTaggedMatrixLimit.swap_tagged_limit_box (hΦ : HasTaggedMatrixLimit O η' l' u Φ) : Φ ⊞₂ upperThreshold η' l' • G.up (j + 1) (inputCoord p j 2) =
     rho2 _ evenEmbedding (swapBasis p j 1 2) • Φ ⊞₂ upperThreshold η' l' • G.up (j + 1) (inputCoord p j 1) := by
@@ -69,7 +69,7 @@ theorem HasTaggedMatrixLimit.split (hΦ : HasTaggedMatrixLimit O η' l' u Φ) : 
   rw [t₀, f₀ _ t₀] at keep
   rwa [← keep] at e
 
-theorem HasTaggedMatrixLimit.lift (hΦ : HasTaggedMatrixLimit O η' l' u Φ) (h' : PrimeCoordinates.Orthogonal2 p η' l') {a a' : ℝ → ℝ≥0} (hu : SaturatedFiltration O (residue_zero_iff_exists_nsmul p l') a a' u) :
+theorem HasTaggedMatrixLimit.lift (hΦ : HasTaggedMatrixLimit O η' l' u Φ) (h' : PrimeCoordinates.WindowParameterBounds p η' l') {a a' : ℝ → ℝ≥0} (hu : SaturatedFiltration O (residue_zero_iff_exists_nsmul p l') a a' u) :
     O.Lift (upperThreshold η' l') (energy η' l') (orbitExtension (inputCoord p j 0) (stabilizerProj (inputCoord p j 0) Φ)) := by
   have split := hΦ.split h hG
   set q₀ := stabilizerProj (inputCoord p j 0) Φ

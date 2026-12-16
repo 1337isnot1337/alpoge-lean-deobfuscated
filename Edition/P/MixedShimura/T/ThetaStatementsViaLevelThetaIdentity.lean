@@ -17,11 +17,11 @@ theorem thetaFun_eq : @eq_zero_of_posDef_conj g = thetaAtIndex := by
   funext M τ c z
   rw [eq_zero_of_posDef_conj, thetaChar2, thetaAtIndex, thetaWithCharacteristic2, thetaChar_eq_tsum2]
   congr 1; ext n; congr 1
-  simp [dotProduct, mulVec, intVecToComplex_apply, hCardEq7, sub_eq_add_neg, neg_div, div_eq_inv_mul]
+  simp [dotProduct, mulVec, intVecToComplex_apply, liftToIntegerVector, sub_eq_add_neg, neg_div, div_eq_inv_mul]
 
 theorem addition_formula_statement : ThetaAdditionFormula := fun g M h4 h a b c d e => by
   rw [thetaFun_eq]
-  exact addition_formula_levelTheta (.trans ⟨2, rfl⟩ h4) h a b c d fun i => by have := e i; simp only [Pi.add_apply, hCardEq7]; omega
+  exact addition_formula_levelTheta (.trans ⟨2, rfl⟩ h4) h a b c d fun i => by have := e i; simp only [Pi.add_apply, liftToIntegerVector]; omega
 
 theorem polynomial_transfer_statement : Special2.DerivationFromBoundedRelations := fun g M h4 h Z c₀ c₁ => by
   obtain ⟨D, a⟩ := bounded_pairing_numerators_of_inputs h4 h Z c₀ c₁

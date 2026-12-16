@@ -41,7 +41,7 @@ theorem isInfSymplectic_map_linear {G : ℕ} (l : ℂ →ₗ[ℚ] ℚ) {Y : Matr
   simp only [Matrix.map_add l (map_add l), e, map_toC_mul, map_mul_toC, Matrix.map_zero l (map_zero l), transpose_map] at this
   exact this
 
-def admissible_of_choice (g r : ℕ) : Lie (g + r) where
+def parabolicLieSubalgebra (g r : ℕ) : Lie (g + r) where
   carrier := {A | IsParabolicInfinitesimal A}
   zero_mem' := ⟨by simp [IsInfinitesimallySymplectic], 0, by simp⟩
   add_mem' := by
@@ -106,7 +106,7 @@ def lowerCornerEmbedding (g r : ℕ) : CoordinateFamily r →ₗ[ℂ] Coordinate
     obtain ⟨j, rfl⟩ := finSumFinEquiv.surjective j
     rcases i with i | i <;> rcases j with j | j <;> simp [idempotent_combination_mul]
 
-theorem finrank_parabolic_eq_triangular {T : CoordinateFamily (g + r)} (hT : T.IsSymm) : hFinMod (admissible_of_choice g r) T = (g + r) * (g + r + 1) / 2 := by
+theorem finrank_parabolic_eq_triangular {T : CoordinateFamily (g + r)} (hT : T.IsSymm) : hFinMod (parabolicLieSubalgebra g r) T = (g + r) * (g + r + 1) / 2 := by
   refine LocalUniformization.finrank_symmetric_matrices2 _ _ fun x => ⟨fun h => ?_, fun h => ?_⟩
   · induction h using Submodule.span_induction with
     | mem y hy =>
@@ -173,7 +173,7 @@ theorem mem_sInf_lie_iff {G : ℕ} {𝒮 : Set (Lie G)} {A : MatrixFamily G ℚ}
 theorem mumfordTate_statement_holds (l1 : coefficientNorm2) (m1 : LieBlockAlgebraStatement) (hHeightSpec6 : MixedCoordinateStatement) (hMonotone5 : ComplexStructureEquivariance) : MumfordTateAlgebraStatement := by
   intro g r
   have hTProp : ∀ T ∈ siegelBlockMatrices g r, IsInfinitesimallySymplectic (local_rules (hcLe2 (tau2 T))) := fun T hT => map_preserves2 ofRealHom ((l1 g).1 _ hT.2).2.1
-  have gp : ∀ T ∈ siegelBlockMatrices g r, inducedMap T ∈ MixedShimura2.degreeBlock (admissible_of_choice g r) := fun T hT => by
+  have gp : ∀ T ∈ siegelBlockMatrices g r, inducedMap T ∈ MixedShimura2.degreeBlock (parabolicLieSubalgebra g r) := fun T hT => by
     obtain ⟨h1, h2⟩ := ((m1 g r).2.1 ℂ (inducedMap T) I).2 ⟨_, _, _, hTProp T hT,
       ((((hHeightSpec6 g r).1 T hT).2.1.smul _).sub ((((m1 g r).1 ℝ 0 0 0 0 0 _ _ 0 0).2.2.2.1.map _).smul _)), (hMonotone5 g r T hT).2.2.1⟩
     refine mem_degreeBlock_iff.2 fun l => ⟨isInfSymplectic_map_linear l h1, l (-I), fun j => funext fun a => ?_⟩
@@ -188,7 +188,7 @@ theorem mumfordTate_statement_holds (l1 : coefficientNorm2) (m1 : LieBlockAlgebr
       fun h => ⟨_, h, ((hMonotone5 g r T hT).2.1 _).2 rfl⟩⟩
   have mono : ∀ {𝔩 𝔨 : Lie (g + r)}, 𝔩 ≤ 𝔨 → ∀ {Y}, Y ∈ MixedShimura2.degreeBlock 𝔩 → Y ∈ MixedShimura2.degreeBlock 𝔨 := fun h _ y =>
     mem_degreeBlock_iff.2 fun l => h (mem_degreeBlock_iff.1 y l)
-  refine ⟨fun 𝒮 => ?_, ⟨admissible_of_choice g r, fun _ => Iff.rfl, fun T hT => ⟨⟨hT, fun _ h => h, gp T hT⟩, ?_, finrank_parabolic_eq_triangular hT.1⟩⟩,
+  refine ⟨fun 𝒮 => ?_, ⟨parabolicLieSubalgebra g r, fun _ => Iff.rfl, fun T hT => ⟨⟨hT, fun _ h => h, gp T hT⟩, ?_, finrank_parabolic_eq_triangular hT.1⟩⟩,
     fun T hT => ?_⟩
   · ext Y
     simp only [Submodule.mem_iInf, mem_degreeBlock_iff, mem_sInf_lie_iff]
@@ -198,7 +198,7 @@ theorem mumfordTate_statement_holds (l1 : coefficientNorm2) (m1 : LieBlockAlgebr
   have hMemT : inducedMap T ∈ MixedShimura2.degreeBlock (MixedShimura2.partner T) := mem_degreeBlock_iff.2 fun l => mem_sInf_lie_iff.2 fun 𝔥 h => mem_degreeBlock_iff.1 h l
   refine ⟨⟨hT, fun A h => le _ (gp T hT) h, hMemT⟩, le, fun 𝔥 h => ⟨⟨hT, h.2.1, fun A hA => mem_degreeBlock_iff.2 fun l => ?_⟩, ?_⟩,
     fun 𝔩 h => ⟨fun n => le _ (mem_degreeBlock_iff.2 fun l => ?_), fun n => ⟨hT, h, fun A hA => mem_degreeBlock_iff.2 fun l => ?_⟩⟩,
-    fun 𝔥 h => ⟨𝔥 ⊓ admissible_of_choice g r, ⟨hT, fun _ a => a.2, ?_⟩, ?_⟩, fun 𝔲 hu => ?_⟩
+    fun 𝔥 h => ⟨𝔥 ⊓ parabolicLieSubalgebra g r, ⟨hT, fun _ a => a.2, ?_⟩, ?_⟩, fun 𝔲 hu => ?_⟩
   · rw [map_commutator_toC]; exact 𝔥.lie_mem (mem_degreeBlock_iff.1 h.2.2 l) hA
   · ext T'
     rw [md']
@@ -209,7 +209,7 @@ theorem mumfordTate_statement_holds (l1 : coefficientNorm2) (m1 : LieBlockAlgebr
   · ext T'
     rw [md', md']
     exact and_congr_right fun h' => ⟨mono inf_le_left, fun a => mem_degreeBlock_iff.2 fun l => ⟨mem_degreeBlock_iff.1 a l, mem_degreeBlock_iff.1 (gp T' h') l⟩⟩
-  have up : modular_uniform_below_budget g 𝔲 ≤ admissible_of_choice g r := fun A hA => by
+  have up : modular_uniform_below_budget g 𝔲 ≤ parabolicLieSubalgebra g r := fun A hA => by
     obtain ⟨S, hS, rfl⟩ := ((m1 g r).2.2.1 𝔲 A).1 hA
     obtain ⟨h1, h2⟩ := ((m1 g r).2.1 ℚ _ 0).2 ⟨0, 0, S, by simp [IsInfinitesimallySymplectic], hu S hS, rfl⟩
     exact ⟨h1, _, h2⟩

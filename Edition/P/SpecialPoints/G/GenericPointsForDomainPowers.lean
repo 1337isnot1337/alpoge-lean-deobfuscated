@@ -125,7 +125,7 @@ theorem exists_product_theta_model (scale2 : PureShimuraBounds2.U.PowerOfTwoCons
           show (∏ l, θ (realFactor e l τ) (update c0 i t l)) = _
           rw [← Finset.prod_erase_mul _ _ (Finset.mem_univ i), update_self,
             Finset.prod_congr rfl fun l hl => by rw [update_of_ne (Finset.ne_of_mem_erase hl)]]
-        rw [h3, GrowthBounds.U.PrimeToPTorsionGeneration.scale_transfer_props hP, hV _ (hs i), mul_zero])
+        rw [h3, GrowthBounds.U.PrimeToPTorsionGeneration.eval_const_mul_of_isHomogeneous hP, hV _ (hs i), mul_zero])
       rw [eval_rename] at h
       exact h
     have hUpdateNeZero : ∀ i, (fun t => x (update c0 i t)) ≠ 0 := fun i h => hc0 (by

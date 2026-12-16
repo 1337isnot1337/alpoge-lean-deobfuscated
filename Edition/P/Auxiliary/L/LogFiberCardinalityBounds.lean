@@ -58,7 +58,7 @@ theorem column_log_support_card_le (hn : 0 < n) (h : typeModel s I E j n τ ≠ 
       Real.exp_add]
 
 private theorem row_log_support_le_of_cover (hn : 0 < n) (h : typeModel s I E j n τ ≠ 0)
-    (W : Finset (Fin n → ρ)) (hW : ∀ r, left_independent_input_proof (fun a => a) r = trueRowMultiplicity τ → r ∈ W) {c : ℝ}
+    (W : Finset (Fin n → ρ)) (hW : ∀ r, labelCount (fun a => a) r = trueRowMultiplicity τ → r ∈ W) {c : ℝ}
     (hc : #W ≤ Real.exp c) :
     logFiberCard (typeModel s I E j n τ) (.inl true) ≤ n * logBalancedWordCount I j + c := by
   obtain ⟨-, -, hω⟩ := nonempty_of_scheme_slice_ne_zero hn h
@@ -72,7 +72,7 @@ private theorem row_log_support_le_of_cover (hn : 0 < n) (h : typeModel s I E j 
 theorem row_log_support_le_entropy (hn : 0 < n) (h : typeModel s I E j n τ ≠ 0) :
     logFiberCard (typeModel s I E j n τ) (.inl true) ≤
       n * logBalancedWordCount I j + n * ∑ r, Real.negMulLog (trueRowMultiplicity τ r / n) :=
-  row_log_support_le_of_cover hn h {u | left_independent_input_proof (fun a => a) u = trueRowMultiplicity τ}
+  row_log_support_le_of_cover hn h {u | labelCount (fun a => a) u = trueRowMultiplicity τ}
     (fun r hr => mem_filter.2 ⟨mem_univ r, hr⟩)
     (card_type_class_le_exp_entropy hn _ _ fun u hu => (mem_filter.1 hu).2)
 
@@ -98,7 +98,7 @@ theorem path_log_support_card_le (hn : 0 < n) (h : typeModel s I E j n τ ≠ 0)
       n * Real.log (Fintype.card κ) + ∑ c, colCount τ c * logClassWordCount (s.x c e) I j := by
   obtain ⟨-, hκ, hω⟩ := nonempty_of_scheme_slice_ne_zero hn h
   simp only [mul_comm (colCount τ _ : ℝ)]
-  refine log_support_card_le_of_cover h (({i | left_independent_input_proof (fun a => a) i = colCount τ} : Finset (Fin n → κ)).sigma
+  refine log_support_card_le_of_cover h (({i | labelCount (fun a => a) i = colCount τ} : Finset (Fin n → κ)).sigma
     fun i => Fintype.piFinset fun k => univ.image (CMFieldProperties2.component2 (s.x (i k) e)))
     (fun p k => (.inl (p.1 k), p.2 k)) (fun x hx => ?_) ?_
   · obtain ⟨r, i, ω, hr, rfl⟩ := exists_admissible_of_apply_ne_zero hx

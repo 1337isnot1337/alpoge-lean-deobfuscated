@@ -42,7 +42,7 @@ def extended_group_law_consequences (T : Set (Vec2 D.n ℝ)) : Set (Vec2 D.n ℝ
 theorem mem_closure_of_mem (h : y ∈ D.X) (m : y ∈ T) : y ∈ extended_group_law_consequences T := ⟨h, fun _ a => a.2 y m⟩
 theorem closure_subset_of_closed (h : Siegel2.F.Closed2 D.X D.polynomialGrowthFunctions W) (s : T ⊆ W) : extended_group_law_consequences T ⊆ W := fun x m => by_contra fun n =>
   let ⟨f, a, b, c⟩ := (closed_iff.1 h).2 x m.1 n; c (m.2 f ⟨a, fun y u => b y (s u)⟩)
-theorem invariantClosed_of_closed_homogeneous (h : Siegel2.F.Closed2 D.X {f | ∃ k, D.hFLe3 N k f} W) : approxClosure D N W := by
+theorem invariantClosed_of_closed_homogeneous (h : Siegel2.F.Closed2 D.X {f | ∃ k, D.IsAutomorphicForm N k f} W) : approxClosure D N W := by
   obtain ⟨a, c⟩ := closed_iff.1 h
   refine ⟨closed_iff.2 ⟨a, fun y m n => (c y m n).imp fun f e => ⟨e.1.choose_spec.1, e.2⟩⟩, Set.Subset.antisymm ?_ fun _ => mem_orbit_self2⟩
   rintro _ ⟨γ, u, y, m, rfl⟩
@@ -229,7 +229,7 @@ theorem boundedStepPoints (ch : FunctionalTranscendence.PeriodCoordinateTopology
   have algRoot := algRoot D _ _ θ 𝒯 (hPos13 _) hDvd hB
   have hW2 := invariantClosed_of_closed_homogeneous firstCost.1
   have hMem := (closed_iff.1 hW2.1).1
-  have up : ∀ Y, Siegel2.F.Closed2 D.X (coordForm θ) Y → Siegel2.F.Closed2 D.X {f | ∃ k, D.hFLe3 (M * l ^ (j + 1)) k f} Y := fun Y =>
+  have up : ∀ Y, Siegel2.F.Closed2 D.X (coordForm θ) Y → Siegel2.F.Closed2 D.X {f | ∃ k, D.IsAutomorphicForm (M * l ^ (j + 1)) k f} Y := fun Y =>
     Exists.imp fun T => And.imp_left fun a f m => by
       obtain ⟨k, P, p, -, rfl⟩ := a m
       exact ⟨_, doubleCoverPoly G.inducedMap G.hFinMod.2.2 p⟩

@@ -32,7 +32,7 @@ lemma FieldInequalityAt {k : ℕ} (h : x ≤ A j y) (l : y ≤ A k R) : x ≤ A 
 lemma le_iterate_succ_of_le_cube {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (h : x ≤ (F^[j] R + 3) ^ 3) : x ≤ F^[j + 1] R := le_iterate_succ_of_le_A_nine g ((ad_cube_zero_real_cast h).trans (A_mono_left (by omega) _))
 end
 attribute [local irreducible] A
-lemma discriminant_estimates_le_bound {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {R X n s ρ m k e e₁ τ : ℕ} (hn : n ≤ R) (hs : s ≤ R) (hk : k ≤ R) (he : e ≤ R) (hτ : τ ≤ R) (hρ : ρ ≤ A 1 n)
+lemma le_iterate_nine_of_ackermann_bounds {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {R X n s ρ m k e e₁ τ : ℕ} (hn : n ≤ R) (hs : s ≤ R) (hk : k ≤ R) (he : e ≤ R) (hτ : τ ≤ R) (hρ : ρ ≤ A 1 n)
     (hm : m ≤ A 1 (s + ρ)) (h1 : e₁ ≤ A 2 (s + ρ + n)) {q e' : ℕ} (hq : q + e' ≤ F^[3] (R + ρ + e₁ * (k * (1 + 2 * τ) + e))) :
     F (R + q) ≤ F^[9] R ∧ ∀ j, j ≤ 8 * (2 * R * ((X + 2) * (R * (X + 2) ^ R)) ^ R) ^ 2 →
       m * (2 * (k * (1 + 2 * τ) + e)) * j + ρ + e' * j ≤ F^[9] (R + X) := by
@@ -108,7 +108,7 @@ theorem of_auxiliary_inputs (hFinMod : FunctionalTranscendence.DefiningMatrixHei
   obtain ⟨m, hm, hExists17⟩ := hExists17 s ρ
   obtain ⟨q, e', C', q0, hq, aevalTower_aeval_scaled⟩ := aevalTower_aeval_scaled D C c F R hRSpec hInput _ (c.bij.2 p hp).1 ρ (e₁ * (k * (1 + 2 * T.card) + e))
   have K := firstStage_bounded (c₁ := c₁) hFinMod cn (first_index_card_le_two_pow_T C) hp hT hExists17 tb aevalTower_aeval_scaled
-  obtain ⟨n1, two_mul_sum_le_cube⟩ := discriminant_estimates_le_bound (X := X) hRSpec (le_self_add.trans sz) (by
+  obtain ⟨n1, two_mul_sum_le_cube⟩ := le_iterate_nine_of_ackermann_bounds (X := X) hRSpec (le_self_add.trans sz) (by
     simpa using (Fintype.card_le_of_injective I (.of_comp hwDense.injective)).trans ((Fintype.card_fin _).trans_le (le_add_self.trans sz)))
     hSizeK he ((card_finset_fin_le T).trans (le_add_self.trans sz)) hρ hm h1 hq
   obtain ⟨u, J⟩ := exists_summable_growth_majorant cn hTheta25 coordForm hu0Spec hu (1 + 2 * T.card) (|C₁| ^ (k * (1 + 2 * T.card) + e) * |C'|) (by positivity)

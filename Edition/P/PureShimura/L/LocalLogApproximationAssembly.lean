@@ -59,7 +59,7 @@ theorem pairConsistencyIndicator.exists_scaled_trace_projection {a b : Vec2 D.n 
 end
 
 set_option maxHeartbeats 1000000 in
-theorem compare_of_coordinate_dependence (ul : CongruenceElementsCommuteWithEndos) (hTransfer45 : IdempotentEndoIsIntegral) (hCoordinateInput : IdealsHaveRegularSpanningSet) (hComponentInput : IdealsHaveFiniteOrderTwist) (component_bounds_assembly : ComponentBoundsAssembly) (re : NormalizerConjugation) (kerFixedField : boundedPrimitiveElementStatement) (eq_zero_of_posDef_conj : CorrespondenceCommutesWithCentralizer) (S : Scheme2) : LocalLogApproximationAndSeparation S := by
+theorem local_log_approximation_and_separation (ul : CongruenceElementsCommuteWithEndos) (hTransfer45 : IdempotentEndoIsIntegral) (hCoordinateInput : IdealsHaveRegularSpanningSet) (hComponentInput : IdealsHaveFiniteOrderTwist) (component_bounds_assembly : ComponentBoundsAssembly) (re : NormalizerConjugation) (kerFixedField : boundedPrimitiveElementStatement) (eq_zero_of_posDef_conj : CorrespondenceCommutesWithCentralizer) (S : Scheme2) : LocalLogApproximationAndSeparation S := by
   intro D₀ U₀ y k l _ p v E x w 𝔱 W st ε₀ subspace a h₀ hPrime7 pr targetSpace I ⟨a0, a1⟩ nz ne relativeMass n0 hl ⟨x₀, ⟨hPowMem, xa⟩, hIterBound, hBasePointSpec, s1, s2, Z₀, hTraceOrth, hTopGram, hThreeTermRatio⟩
   classical
   have c := mem_centralizer_iff3.2 pr.2.1

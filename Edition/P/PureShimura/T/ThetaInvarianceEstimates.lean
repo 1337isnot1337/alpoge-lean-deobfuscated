@@ -22,7 +22,7 @@ theorem height_degree_relation (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInv
   have b := (C.base M m h3).1
   obtain ⟨k', hKPrimeSpec, w'⟩ := b.full
   have p0 : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.2 v.hp.1.ne_zero
-  have sc : ∀ κ f, D.hFLe3 M (k * κ) f → ∀ᶠ j : ℕ in atTop, CoordDual C v M κ ((p : ℂ) ^ j • f) := fun κ f a =>
+  have sc : ∀ κ f, D.IsAutomorphicForm M (k * κ) f → ∀ᶠ j : ℕ in atTop, CoordDual C v M κ ((p : ℂ) ^ j • f) := fun κ f a =>
     (boundedStepPoints v cn sl hyPolar w m a).mono fun j h => (coordDual_iff_homogeneous_and_bound v (homogeneousCoefficients_component w) h3).2 ⟨⟨(relMatrix D).smul_mem a.1 _, fun γ c y q => by
       simp only [Pi.smul_apply, a.2 γ c y q, smul_eq_mul]; ring⟩, fun y q => by
         rw [Pi.smul_apply, smul_eq_mul, map_mul, map_pow, v.hp.2, inv_pow, inv_mul_le_iff₀
@@ -32,7 +32,7 @@ theorem height_degree_relation (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInv
     ⟨_, pow_ne_zero j p0, h⟩⟩, fun y q => ?_, fun S c y q n => ?_, fun u κ f i hu a => ⟨fun y c => (hu _).2 ?_,
       fun y₀ q n => ?_⟩⟩
   · obtain ⟨i, e⟩ := Function.ne_iff.1 (b.model.ne y q)
-    obtain ⟨j, h⟩ := (eventually_all.2 fun a => sc k' _ ((congrArg (D.hFLe3 M · _) (by
+    obtain ⟨j, h⟩ := (eventually_all.2 fun a => sc k' _ ((congrArg (D.IsAutomorphicForm M · _) (by
       rw [← Nat.mul_succ, Nat.succ_pred_eq_of_pos w.1, mul_comm])).mp
         (homogeneousCoefficients_mul2 (homogeneousCoefficients_pow2 (homogeneousCoefficients_component ⟨hKPrimeSpec, w'⟩ i) k.pred) (homogeneousCoefficients_component ⟨hKPrimeSpec, w'⟩ a)))).exists
     exact ⟨k', fun x => p ^ j * C.θ M x i ^ k.pred, mul_ne_zero (pow_ne_zero j p0) (pow_ne_zero _ e), fun a =>
@@ -52,9 +52,9 @@ theorem height_degree_relation (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInv
       ((map_div₀ v.ν _ _).symm.trans_le ((hu _).1 (c.2.2.1 l))))) κ)
   have t := homogeneous_of_dvd_level (homogeneousCoefficients_component w i) h3
   obtain ⟨l, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hKPrimeSpec.ne'
-  obtain ⟨P, p1, p2⟩ := (w' (k * κ) _).1 ((congrArg (D.hFLe3 M · _) (by rw [Nat.succ_eq_add_one]; ring)).mp
+  obtain ⟨P, p1, p2⟩ := (w' (k * κ) _).1 ((congrArg (D.IsAutomorphicForm M · _) (by rw [Nat.succ_eq_add_one]; ring)).mp
     (homogeneousCoefficients_mul2 ((coordDual_iff_homogeneous_and_bound v (homogeneousCoefficients_component w) h3).1 a).1 (homogeneousCoefficients_pow2 t (κ * l))))
-  obtain ⟨Q, hBoundedPreds, hQSpec⟩ := (w' (k * κ) _).1 ((congrArg (D.hFLe3 M · _) (by rw [Nat.succ_eq_add_one]; ring)).mp
+  obtain ⟨Q, hBoundedPreds, hQSpec⟩ := (w' (k * κ) _).1 ((congrArg (D.IsAutomorphicForm M · _) (by rw [Nat.succ_eq_add_one]; ring)).mp
     (homogeneousCoefficients_pow2 t (κ + κ * l)))
   exact ⟨_, P, Q, p1, hBoundedPreds, (hQSpec y₀ q).symm.trans_ne (pow_ne_zero _ n), fun y c z => by
     rw [← p2 y c, ← hQSpec y c]

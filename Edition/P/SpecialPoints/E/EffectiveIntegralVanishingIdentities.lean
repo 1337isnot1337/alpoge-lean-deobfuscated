@@ -25,7 +25,7 @@ omit [Fintype σ] in
 theorem integer_poly_size_iff_coeff_bound (b : ContainsSpecialLinear2 R) {P : MvPolynomial σ ℤ} : SizeAtMost2 R P ↔ productCoeff R P := and_congr_right' (forall_congr' fun m =>
   ⟨fun h => of_int_cast_abs_le (K := ℤ) h (le_trans (by norm_num) b), fun h =>
     ((algebraic_height_properties R _ (height_bound_map (Int.castRingHom ℂ) h)).2.2.2.2.2.2 (P.coeff m) (Rat.cast_intCast _).symm).2⟩)
-theorem left_independent_input_proof (b : ContainsSpecialLinear2 R) (n : Fintype.card σ ≤ R) {S : Set (MvPolynomial σ ℤ)} (h : ∀ P ∈ S, SizeAtMost2 R P) : Finite S ∧ Nat.card S ≤ A 3 R := by
+theorem finite_and_card_le_of_sizeAtMost (b : ContainsSpecialLinear2 R) (n : Fintype.card σ ≤ R) {S : Set (MvPolynomial σ ℤ)} (h : ∀ P ∈ S, SizeAtMost2 R P) : Finite S ∧ Nat.card S ≤ A 3 R := by
   have i : Function.Injective fun (P : S) (u : σ → Fin (R + 1)) => (⟨P.1.coeff (Finsupp.equivFunOnFinite.symm fun i => u i),
       Finset.mem_Icc.2 (abs_le.1 ((h P P.2).2 _))⟩ : Finset.Icc (-R : ℤ) R) := fun P Q e => Subtype.ext (MvPolynomial.ext _ _ fun m => by
     by_cases c : ∀ i, m i < R + 1

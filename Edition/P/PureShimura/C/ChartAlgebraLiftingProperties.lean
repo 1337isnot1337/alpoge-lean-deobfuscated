@@ -42,7 +42,7 @@ omit hp in
 theorem le_preimageSubring_of_evalHom {S : Subring W.F} {ε : S →+* v.V} (t : W.CoordinateFamily y (flattenMatrix v ε)) : S ≤ W.pullbackSubring2 y v.V.toSubring := fun a m =>
   (mem_preimageSubring_iff t.mem_hom_iff_intertwines).2 ⟨_, (ε _).2, t ⟨a, m⟩⟩
 omit hp in
-theorem left_supplement_of_base (hElim2 : HenselianLifting) {𝒢} (ok : W.isFiniteChartCover N 𝒢) (ε : W.S j →+* v.V) : ∃ (R : Type) (_ : CommRing R) (φ : W.S j →+* R) (g : SquareMatrix s.N R)
+theorem exists_etale_chart_lift (hElim2 : HenselianLifting) {𝒢} (ok : W.isFiniteChartCover N 𝒢) (ε : W.S j →+* v.V) : ∃ (R : Type) (_ : CommRing R) (φ : W.S j →+* R) (g : SquareMatrix s.N R)
     (x : R →+* v.V), φ.Etale ∧ EquivariantBasisChanges (W.P j) W.𝒬 φ g ∧ x.comp φ = ε := by
   haveI := residueField_isAlgClosed4 v.V
   obtain ⟨a, -, φ, g, z, h, e⟩ := ok.2.2 j _ ((residue v.V).comp ε)

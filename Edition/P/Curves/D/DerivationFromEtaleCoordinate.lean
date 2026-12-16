@@ -1,6 +1,6 @@
 /- Reading edition
-Proves that an étale coordinate z of an algebra yields a derivation δ with δ(z) = 1 such
-that every Kähler differential equals δ applied to it times dz.
+For an étale coordinate z on an R-algebra B, constructs an
+R-derivation δ with δ(z) = 1. Every b in B satisfies db = δ(b) dz.
 -/
 
 import P.Curves.C.CurveArithmeticDependencyAssembly

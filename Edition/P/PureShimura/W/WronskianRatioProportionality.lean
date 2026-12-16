@@ -18,7 +18,7 @@ theorem ne_zero_and_exists_smul_of_proportional {κ : Type} {a b : κ → ℂ} {
 
 theorem lam : LambdaPowerConstancyStage := fun base pr li n => by
   obtain ⟨c₁, li⟩ := li n
-  obtain ⟨c, nu⟩ := discriminant_estimates_le_bound n c₁
+  obtain ⟨c, nu⟩ := exists_pow_bound_with_upper_bound n c₁
   refine ⟨c, fun D r M w z Δ hDown hDelta E r' u β Q S B hConstZero hβ hQ hFormulaEq hLinIndep sp hS => ?_⟩
   obtain ⟨cd, ch⟩ := ex base hβ
   obtain ⟨-, M0, hMSpec, hWSpec, wr'⟩ := E.pos
@@ -51,10 +51,10 @@ theorem lam : LambdaPowerConstancyStage := fun base pr li n => by
   have hWZLe : w * Z ≤ Z * (Z * Z + 1) := Nat.mul_le_mul hWLeZ ((Nat.le_mul_self Z).trans (Nat.le_succ _))
   choose! t t0 ht using fun y m => (hS y m).1.2
   obtain ⟨I, hI⟩ := E.theta_tangent_eq_zero_of_proportional β hβ _ (EntrywiseAnalyticAt.P.base_point_mem_domain (D := D))
-  obtain ⟨d, d1, G, g1, ⟨x, hx, g2⟩, hGSpec⟩ := admissible_of_choice ch E hFormulaEq (fun y m => ⟨t0 y m, fun i => W.CramerKernelSpan.mono (ht y m i) hAuxB⟩) hΔ hBound (by omega) hZLeV en hI
+  obtain ⟨d, d1, G, g1, ⟨x, hx, g2⟩, hGSpec⟩ := exists_proportional_bounded_weighted_sections ch E hFormulaEq (fun y m => ⟨t0 y m, fun i => W.CramerKernelSpan.mono (ht y m i) hAuxB⟩) hΔ hBound (by omega) hZLeV en hI
     rZ eZ fun J => (hPr J).1.1
   have hNestedMulLe := Nat.mul_le_mul hWLeZ (Nat.mul_le_mul hWLeZ d1)
-  have hSpanSingle : ∀ i, D.hFLe3 M _ (u · i) := fun i => (sp _).2 ⟨Pi.single i 1, fun y _ => (single_one_dotProduct i _).symm⟩
+  have hSpanSingle : ∀ i, D.IsAutomorphicForm M _ (u · i) := fun i => (sp _).2 ⟨Pi.single i 1, fun y _ => (single_one_dotProduct i _).symm⟩
   have hDim := E.dim M _ _ _ M0 hSpanSingle hLinIndep
   have hBLeAux := hConstZero.trans hAuxB
   have hCastLeV : ∀ {a : ℕ}, a ≤ Z → (a : ℝ) ≤ V := fun h => (Nat.cast_le.2 h).trans hZLeV
@@ -69,7 +69,7 @@ theorem lam : LambdaPowerConstancyStage := fun base pr li n => by
   have p1 : 0 ≤ V * (V * (V * b1 (n + 2) V + V)) := by unfold b1; positivity
   have p2 : B ≤ (V * V + 1) * V := hAuxB.trans (le_mul_of_one_le_left hBLeAux (le_add_of_nonneg_left (by positivity)))
   have L : ∀ (κ : Type) [Fintype κ] (h g : Vec2 D.n ℝ → κ → ℂ) (k' : ℕ), (Fintype.card κ : ℝ) ≤ V ^ (n + 1) →
-      w * (w * (expTwoPiIDeriv D + 1) + 1) + w * k' ≤ Q → (∀ j, BoundedWeightedSection M w k' S t (g · j) (cubicTagBound n V) ∧ D.hFLe3 M (w * (w * (expTwoPiIDeriv D + 1) + 1)) (h · j)) →
+      w * (w * (expTwoPiIDeriv D + 1) + 1) + w * k' ≤ Q → (∀ j, BoundedWeightedSection M w k' S t (g · j) (cubicTagBound n V) ∧ D.IsAutomorphicForm M (w * (w * (expTwoPiIDeriv D + 1) + 1)) (h · j)) →
       (∀ y ∈ D.X, ∃ i, h y i ≠ 0 ∧ ∀ l, g y l * h y i = g y i * h y l) → (∃ y ∈ D.X, ∃ i, g y i ≠ 0) → ∃ lam : ℂ, lam ≠ 0 ∧
         ∀ y ∈ S, ∀ s : ℂ, (∀ i, IsBoundedAlgebraic B (s * u y i)) → ∀ j, IsBoundedAlgebraic ((Δ + B + 2) ^ c) (s * (lam * h y j)) := fun κ _ h g k' a1 a2 a3 hIterAckFour ⟨y, hy, i, hYI⟩ => by
     have e := (Fintype.equivFin κ).symm
@@ -89,7 +89,7 @@ theorem lam : LambdaPowerConstancyStage := fun base pr li n => by
       ((le_add_of_nonneg_right (by positivity)).trans hV))
   have hExistsNonzero : ∀ y ∈ D.X, ∃ i, z y i ≠ 0 := fun y hy => Function.ne_iff.1 fun o => let ⟨J, hIndexJ⟩ := E.theta_tangent_eq_zero_of_proportional β hβ y hy
     hIndexJ (det_eq_zero_of_column_eq_zero 0 fun j => congrFun o (J j))
-  have hPowSpan : ∀ i, D.hFLe3 M (w * (w * (expTwoPiIDeriv D + 1) + 1)) fun y => z y i ^ (w * (expTwoPiIDeriv D + 1) + 1) := fun i => by
+  have hPowSpan : ∀ i, D.IsAutomorphicForm M (w * (w * (expTwoPiIDeriv D + 1) + 1)) fun y => z y i ^ (w * (expTwoPiIDeriv D + 1) + 1) := fun i => by
     rw [mul_comm w]; exact homogeneous_pow3 (E.coordForm i) _
   obtain ⟨l₁, n₁, h₁⟩ := L (Fin r) (fun y i => z y i ^ (w * (expTwoPiIDeriv D + 1) + 1)) (fun y i => z y i ^ (w * (expTwoPiIDeriv D + 1) + 1)) (w * (expTwoPiIDeriv D + 1) + 1)
     (by rw [Fintype.card_fin]; exact (hCastLeV rZ).trans (le_self_pow₀ hOneLeV n.succ_ne_zero)) (by omega) (fun i => ⟨⟨hPowSpan i, fun y m => by

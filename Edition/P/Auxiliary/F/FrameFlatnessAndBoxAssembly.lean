@@ -31,10 +31,10 @@ private lemma frame_height_eq (j : ℕ) : (P.Frame2 k).H j =
 private lemma one_le_first_end : 1 ≤ P.i₁ k := by unfold ParameterSet.i₁; omega
 private lemma first_end_le_total_depth : P.i₁ k ≤ P.totalDepth k := by unfold ParameterSet.totalDepth; omega
 
-lemma frame_flat_initial (h : Orthogonal2 k choiceData P) : (P.Frame2 k).Flat 1 (1 + k.e * P.I₁) P.firstScale :=
+lemma frame_flat_initial (h : AdmissibleConstructionParameters k choiceData P) : (P.Frame2 k).Flat 1 (1 + k.e * P.I₁) P.firstScale :=
   ⟨le_rfl, by rw [frame_height_eq, ite_eq_left rfl]; exact h.hH, fun j hj hj' => by
     rw [frame_height_eq, ite_eq_right (by omega), ite_eq_left (show j < P.i₁ k from hj')]⟩
-lemma frame_flat_middle (h : Orthogonal2 k choiceData P) : (P.Frame2 k).Flat (P.i₁ k) (P.totalDepth k) P.secondScaleBound := by
+lemma frame_flat_middle (h : AdmissibleConstructionParameters k choiceData P) : (P.Frame2 k).Flat (P.i₁ k) (P.totalDepth k) P.secondScaleBound := by
   have := one_le_first_end (k := k) (P := P)
   refine ⟨this, ?_, fun j hj hj' => ?_⟩
   · rcases Nat.eq_zero_or_pos (P.i₁ k - 1) with h0 | h0
@@ -51,7 +51,7 @@ private lemma BoxBudget.zero_add_le (p : BoxBudget) : BoxBudget.Le (⟨0, 0, 0, 
   ⟨(zero_add _).le, (zero_add _).le, (zero_add _).le, (zero_add _).le, (zero_add _).le⟩
 private lemma BoxBudget.zero_add_depth (p : BoxBudget) : (⟨0, 0, 0, 0, 0⟩ + p : BoxBudget).span = p.span := zero_add _
 
-lemma box_of_final_interval_bounds (h : Orthogonal2 k choiceData P) (X : HasUniformLogStageBound choiceData.x choiceData.C choiceData.C₂) (Y : HasUniformBoxBound choiceData.e' choiceData.x choiceData.C choiceData.C₃) (hK : 0 < choiceData.K) {φ}
+lemma box_of_final_interval_bounds (h : AdmissibleConstructionParameters k choiceData P) (X : HasUniformLogStageBound choiceData.x choiceData.C choiceData.C₂) (Y : HasUniformBoxBound choiceData.e' choiceData.x choiceData.C choiceData.C₃) (hK : 0 < choiceData.K) {φ}
     (hφ : UniformFourVertexRepresentation (choiceData.x + 1) choiceData.K P.C₀ P.C₀' choiceData.β P.n φ) {J₁ J₂ Kv : Type} [Fintype J₁] [Fintype J₂] [Fintype Kv]
     (h1 : card J₁ ≤ card P.BlockIndex * card (P.FirstSlots k) + (P.π + (P.baseScale2 + (P.firstRadius * 2 + P.layoutScale)))) (h2 : card J₂ ≤ P.W₀ + P.sizeFactor)
     (h3 : card Kv ≤ P.secondVolume k) (i) (hi : P.totalDepth k + 1 ≤ i) (hr : i + (P.boxFinset k choiceData).span ≤ P.r k choiceData) :
@@ -82,7 +82,7 @@ lemma box_of_final_interval_bounds (h : Orthogonal2 k choiceData P) (X : HasUnif
   exact Box.both hAtIndex (Box.both hAtShiftedIndex hFinalStep hIsSign hIsSignTransform (hF.sub2 (by omega) (by omega) (by omega))) hIsSign
     (fun x => (hIsSign _).mul (hIsSignTransform _)) (hF.sub2 hi (by omega) (by omega))
 
-lemma gradedFamily (h : Orthogonal2 k choiceData P) (L : recursiveStep k.a k.e k.K k.n₀) (X : HasUniformLogStageBound choiceData.x choiceData.C choiceData.C₂) (Y : HasUniformBoxBound choiceData.e' choiceData.x choiceData.C choiceData.C₃)
+lemma gradedFamily (h : AdmissibleConstructionParameters k choiceData P) (L : recursiveStep k.a k.e k.K k.n₀) (X : HasUniformLogStageBound choiceData.x choiceData.C choiceData.C₂) (Y : HasUniformBoxBound choiceData.e' choiceData.x choiceData.C choiceData.C₃)
     (hK : 0 < choiceData.K) {φ} (hφ : UniformFourVertexRepresentation (choiceData.x + 1) choiceData.K P.C₀ P.C₀' choiceData.β P.n φ) {V₁ : Val} {E : (P.FirstLayer k → F) → LaurentPoly}
     (v1 : V₁.withinBounds P.D₁ 0 (1 + k.e * P.I₁)) (v2 : V₁.a = P.α k) (v3 : card V₁.Index7 ≤ 2 * (k.e * P.I₁))
     (hE : @hasSizeBound V₁ _ (P.y₂ k) E) (ε ψ cn) (j : Fin (P.H + 1)) :

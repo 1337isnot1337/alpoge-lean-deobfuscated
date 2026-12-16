@@ -1,7 +1,7 @@
 /- Reading edition
-Shows elements that are integral along with their inverse have unit valuation. Regular
-functions on opens containing the generic point embed into valuation rings, which reduces
-atlas existence to affine opens.
+Relates the image of the ring of regular functions under a function field isomorphism to the
+generic point. An inclusion of that image in a valuation ring pulls back to an inclusion in
+the inverse image ring. These observations reduce the atlas construction to affine opens.
 -/
 
 import P.Curves.C.CurveArithmeticDependencyAssembly

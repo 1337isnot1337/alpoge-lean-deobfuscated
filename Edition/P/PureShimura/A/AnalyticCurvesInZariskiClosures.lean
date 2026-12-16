@@ -13,7 +13,7 @@ noncomputable section
 open PureShimuraBounds2.F
 namespace PureShimura2.PrimeFiltrationFamily.M
 open Matrix Complex MvPolynomial
-open Siegel2 (Orthogonal2 EventuallyOnPositiveMultiples HasTranscendenceDegreeAtMost partitionEntropy ex)
+open Siegel2 (NonzeroScalarProportional EventuallyOnPositiveMultiples HasTranscendenceDegreeAtMost partitionEntropy ex)
 open PureShimura2.L
 theorem height_statement_of_inputs (lv : PureShimura2.F.CanonicalHeights2) (overflow_le_bucket_capacity : PureShimura2.F.SpecialLieStructure) (energyBounds : PureShimura2.F.SubvarietyBasicProperties) (map_arithmeticAction2 : PureShimura2.F.LieDomainTransportByIsomorphism) (alg : ThetaAlgebraicityFromTorsion) : SpecialClosureSpec := by
   rintro D M κ _ θ 𝒯 m0 hm2 b
@@ -49,7 +49,7 @@ end PureShimura2.PrimeFiltrationFamily.M
 namespace PureShimura2.negStep.M
 open Matrix Complex PureShimura2.Datum2 Metric Filter
 open MvPolynomial (eval)
-open Siegel2 (HasTranscendenceDegreeAtMost partitionEntropy Orthogonal2)
+open Siegel2 (HasTranscendenceDegreeAtMost partitionEntropy NonzeroScalarProportional)
 variable {D : Datum2} {M : ℕ} {κ : Type} {θ : Vec2 D.n ℝ → κ → ℂ} {y : ℂ → Vec2 D.n ℝ} [Fintype κ] {𝒯 : Finset (Finset κ)} {W : Set (Vec2 D.n ℝ)}
 theorem logDetDefect (B : D.Base M θ 𝒯) (hy : D.LocalModelGrowth y) (P : MvPolynomial κ ℂ) :
     DifferentiableOn ℂ (fun t => eval (θ (y t)) P) (ball 0 1) := by
@@ -166,7 +166,7 @@ theorem PureShimuraBounds2.F.perm_apply_eq_of_fixes_torsion {σ : ℂ ≃+* ℂ}
     (Set.singleton_subset_iff.2 h) m
 namespace PureShimura2.LinearGroup.CoordinateAgreement
 open Matrix Module PureShimura2.L PureShimura2.Datum2
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 theorem final_assembly_of_inputs (idealUnit : Siegel2.F.GaloisTransitivity) (hLower8 : Siegel2.F.ProductExpansionNormBounds) (lv : PureShimura2.F.CanonicalHeights2) (hBlock5 : PureShimura2.F.BlockLieProducts) (map_arithmeticAction2 : PureShimura2.F.LieDomainTransportByIsomorphism) (frameworkInput : PureShimura2.F.SpecialPointCountabilityAndDensity) (fd : PureShimura2.F.FiniteCompatibleSubspacesAtLevel)
     (t0 : SpecialClosureSpec) (ho : HasLocalProductExpansion.HolomorphicFunctionAxioms) (re : FundamentalDomainCoverExists) (al : ThetaAlgebraicityFromTorsion) (hTransport15 : GaloisTransportOfLieDomains) : SpecialStructureSpec := by
   intro S D M M0 hCubeMul ζ hz

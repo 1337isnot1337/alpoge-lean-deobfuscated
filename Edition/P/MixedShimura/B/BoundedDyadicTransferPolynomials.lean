@@ -17,7 +17,7 @@ open MvPolynomial (aeval X C)
 open Real (posLog)
 variable {g M : ℕ}
 open ZilberPink3.H (BoundedDyadicPoly)
-theorem addition_formula_bounded_exponents (h4 : 4 ∣ M) (h : 0 < M) (a b c d : LayeredIndex g M) (e : ∀ i, 2 ∣ (hCardEq7 a + hCardEq7 b + hCardEq7 d) i + hCardEq7 c i) :
+theorem addition_formula_bounded_exponents (h4 : 4 ∣ M) (h : 0 < M) (a b c d : LayeredIndex g M) (e : ∀ i, 2 ∣ (liftToIntegerVector a + liftToIntegerVector b + liftToIntegerVector d) i + liftToIntegerVector c i) :
     ∃ (n : (SymplecticIndex g → Fin 2) → ℕ) (p : (SymplecticIndex g → Fin 2) → Fin 4 → LayeredIndex g M), (∀ η, n η ≤ 8 * M ^ 2) ∧ ∀ τ ∈ siegelProof g, ∀ z w A B,
       ∑ η, ex (1 / (8 * M ^ 2)) ^ n η * (thetaAtIndex M τ (p η 0) z / A * (thetaAtIndex M τ (p η 1) z / A)) *
         (thetaAtIndex M τ (p η 2) w / B * (thetaAtIndex M τ (p η 3) w / B)) =
@@ -43,9 +43,9 @@ theorem exists_bounded_transfer_polys (h4 : 4 ∣ M) (h : 0 < M) {N : ℕ} (hN :
   by_cases! hDataZ : ∀ τ ∈ siegelProof g, {c | bound_of_combined_polynomial_families M τ c = 0} ≠ Z
   · exact ⟨0, fun _ _ => BoundedDyadicPoly.topPath, fun τ a b => (hDataZ τ a b).elim⟩
   obtain ⟨τ₀, h₀, rfl⟩ := hDataZ
-  choose q cartanForm_map_one complement_mul_add using fun c => weightLevelSet h4 h h₀ (hCardEq7 c + hCardEq7 c₁ + hCardEq7 c₀)
+  choose q cartanForm_map_one complement_mul_add using fun c => weightLevelSet h4 h h₀ (liftToIntegerVector c + liftToIntegerVector c₁ + liftToIntegerVector c₀)
   choose n p hNLe28 H using fun c => addition_formula_bounded_exponents h4 h c c₁ (q c) c₀ (complement_mul_add c)
-  obtain ⟨n', p', hAdmissible14, H'⟩ := addition_formula_bounded_exponents h4 h c₁ c₁ c₀ c₀ (admissible_of_choice _ _)
+  obtain ⟨n', p', hAdmissible14, H'⟩ := addition_formula_bounded_exponents h4 h c₁ c₁ c₀ c₀ (two_dvd_sum_of_doubled_entries _ _)
   let L : _ → _ → LayeredIndex g M → MvPolynomial (Option (Fin 4 × LayeredIndex g M)) ℚ := fun (n : (SymplecticIndex g → Fin 2) → ℕ) (p : _ → Fin 4 → LayeredIndex g M) =>
     ratio_scalar_descends (fun η => X none ^ n η * (X (some (3, p η 0)) * X (some (3, p η 1)))) (p · 2) (p · 3) fun e => X (some (0, e))
   refine ⟨fun c b => C (2 ^ g)⁻¹ * (X (some (1, q c)) * L (n c) (p c) b - X (some (3, c)) * L n' p' b),
@@ -76,7 +76,7 @@ theorem exists_bounded_logDeriv_poly (h4 : 4 ∣ M) (h : 0 < M) {N : ℕ} (hN : 
       deriv (logDeriv fun s : ℂ => thetaAtIndex M τ c₁ (z + s • v)) 0 - deriv (logDeriv fun s : ℂ => thetaAtIndex M τ c₀ (0 + s • v)) 0 =
         aeval (auxValues M τ c₀ (totalCost M τ c₀ 0 v) fun e => thetaAtIndex M τ e z / thetaAtIndex M τ c₁ z) W := by
   obtain ⟨𝒟, hDSpec, hD⟩ := exists_bounded_transfer_polys h4 h hN hg hM hI hH Z c₀ c₀
-  obtain ⟨n, p, hNLe28, H⟩ := addition_formula_bounded_exponents h4 h c₁ c₁ c₀ c₀ (admissible_of_choice _ _)
+  obtain ⟨n, p, hNLe28, H⟩ := addition_formula_bounded_exponents h4 h c₁ c₁ c₀ c₀ (two_dvd_sum_of_doubled_entries _ _)
   let D : Option (Fin 4 × LayeredIndex g M) → MvPolynomial (Option (Fin 4 × LayeredIndex g M)) ℚ := fun o =>
     o.elim 0 fun i => ![0, 0, 0, ∑ b, 𝒟 i.2 b * X (some (2, b))] i.1
   let δ := MvPolynomial.mkDerivation ℚ D
@@ -160,7 +160,7 @@ theorem exists_matrix_bounded_by_power (h4 : 4 ∣ M) (h : 0 < M) : ∀ τ ∈ s
       rw [← map_pow, φ.injective (a₁ := ζ ^ _) (a₂ := 1) (by
         rw [map_pow, hζ, ex_pow, map_one]; exact (congrArg ex (by push_cast; field_simp)).trans (ex_intCast 1)), map_one]),
       one_pow, pow_zero]
-  choose q cartanForm_map_one complement_mul_add using fun a b => weightLevelSet h4 h hτ (hCardEq7 a + hCardEq7 b + hCardEq7 c₀)
+  choose q cartanForm_map_one complement_mul_add using fun a b => weightLevelSet h4 h hτ (liftToIntegerVector a + liftToIntegerVector b + liftToIntegerVector c₀)
   choose n p H using fun a b => theta_addition_formula h4 h a b (q a b) c₀ (complement_mul_add a b)
   replace H := fun a b t => (Finset.sum_congr rfl fun _ _ => mul_right_comm _ _ _).trans
     (H a b τ hτ t z (thetaAtIndex M τ c₁ t) (thetaAtIndex M τ c₁ z))
@@ -170,7 +170,7 @@ theorem exists_matrix_bounded_by_power (h4 : 4 ∣ M) (h : 0 < M) : ∀ τ ∈ s
         have := cartanForm_map_one a c₀
         simp only [map_mul, map_inv₀, map_sum, map_pow, hu, hx, hζ, H, sub_self, levelTheta_zero_eq_nullValue, valueRatio]
         field_simp⟩
-  obtain ⟨n', p', D⟩ := theta_addition_formula2 (.trans ⟨2, rfl⟩ h4) h (a := hCardEq7 c₁) (b := hCardEq7 c₁) (c := hCardEq7 c₁) (d := -hCardEq7 c₁) (s := hCardEq7 c₁)
+  obtain ⟨n', p', D⟩ := theta_addition_formula2 (.trans ⟨2, rfl⟩ h4) h (a := liftToIntegerVector c₁) (b := liftToIntegerVector c₁) (c := liftToIntegerVector c₁) (d := -liftToIntegerVector c₁) (s := liftToIntegerVector c₁)
     (add_neg_cancel_right _ _)
   replace D := D τ hτ z z z (-z) (-z) (by ring)
   simp only [levelTheta_neg, add_neg_cancel, neg_zero, levelTheta_zero_eq_nullValue, ← neg_add, neg_neg] at D

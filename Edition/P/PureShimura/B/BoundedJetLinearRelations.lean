@@ -18,7 +18,7 @@ open PureShimura2.GeometricPointStabilizers.bigN (eval_smul_homogeneous7)
 variable {D : Datum2} {M w d d' : ℕ} {S : Set (Vec2 D.n ℝ)} {t f g : Vec2 D.n ℝ → ℂ} {B B' V : ℝ}
 
 variable (M w d S t f B) in
-def BoundedWeightedSection : Prop := D.hFLe3 M (w * d) f ∧ ∀ y ∈ S, IsBoundedAlgebraic B (t y ^ d * f y)
+def BoundedWeightedSection : Prop := D.IsAutomorphicForm M (w * d) f ∧ ∀ y ∈ S, IsBoundedAlgebraic B (t y ^ d * f y)
 theorem BoundedWeightedSection.mono (h : BoundedWeightedSection M w d S t f B) (l : B ≤ B') : BoundedWeightedSection M w d S t f B' := ⟨h.1, fun y m => W.CramerKernelSpan.mono (h.2 y m) l⟩
 theorem BoundedWeightedSection.neg2 (h : BoundedWeightedSection M w d S t f B) : BoundedWeightedSection M w d S t (fun y => (-1) ^ 1 * f y) B :=
   ⟨homogeneous_const_mul _ h.1, fun y m => by rw [mul_left_comm]; exact W.CramerKernelSpan.signOf (h.2 y m) 1⟩
@@ -47,7 +47,7 @@ variable (c : complementDigitSum D β cd) {r Δ Q Z n : ℕ} {z : Vec2 D.n ℝ �
   {I : Fin (expTwoPiIDeriv D + 1) → Fin r} (hI : local_constancy_of_analytic_ring D β (fun x => z x ∘ I) D.y₀ ≠ 0)
 include c E isFormula_set_eq ht hΔ hDataZ hQ hZLeV en hI
 omit hI in
-theorem exists_bounded_jet_relation {v : Vec2 D.n ℝ → Option (Fin (expTwoPiIDeriv D + 1)) → ℂ} (hBounded17 : ∀ o, D.hFLe3 M (w * 1) (v · o)) (hWitness : ∀ y ∈ S, ∀ o, IsBoundedAlgebraic V (t y * v y o))
+theorem exists_bounded_jet_relation {v : Vec2 D.n ℝ → Option (Fin (expTwoPiIDeriv D + 1)) → ℂ} (hBounded17 : ∀ o, D.IsAutomorphicForm M (w * 1) (v · o)) (hWitness : ∀ y ∈ S, ∀ o, IsBoundedAlgebraic V (t y * v y o))
     (hI : local_constancy_of_analytic_ring D β (fun x i => v x (some i)) D.y₀ ≠ 0) (hw : D.IsHolomorphicAtIdentity (local_constancy_of_analytic_ring D β fun x i => v x (some i))) : ∃ d ≤ Z,
     ∃ p : Option (Fin (expTwoPiIDeriv D + 1)) → Vec2 D.n ℝ → ℂ, (∀ o, BoundedWeightedSection M w d S t (p o) (b1 (n + 2) V)) ∧ (∃ y ∈ D.X, p none y ≠ 0) ∧
       ∀ y ∈ D.X, p none y • jets (v · none) β y = ∑ i, ((-1) ^ 1 * p (some i) y) • jets (v · (some i)) β y := by
@@ -104,7 +104,7 @@ theorem row (hw : D.IsHolomorphicAtIdentity (local_constancy_of_analytic_ring D 
     (∃ y ∈ D.X, p none y ≠ 0) ∧ ∀ y ∈ D.X, p none y • jets (z · j) β y = ∑ i, ((-1) ^ 1 * p (some i) y) • jets (z · (I i)) β y :=
   exists_bounded_jet_relation c E isFormula_set_eq ht hΔ hDataZ hQ hZLeV en (v := fun y o => z y (o.elim j I)) (fun o => by rw [mul_one]; exact E.coordForm _) (fun y m _ => (ht y m).2 _) hI hw
 
-theorem admissible_of_choice (rZ : r ≤ Z) (eZ : expTwoPiIDeriv D + 1 ≤ Z) (hw : ∀ J, D.IsHolomorphicAtIdentity (local_constancy_of_analytic_ring D β fun x => z x ∘ J)) : ∃ d ≤ Z * (Z * Z),
+theorem exists_proportional_bounded_weighted_sections (rZ : r ≤ Z) (eZ : expTwoPiIDeriv D + 1 ≤ Z) (hw : ∀ J, D.IsHolomorphicAtIdentity (local_constancy_of_analytic_ring D β fun x => z x ∘ J)) : ∃ d ≤ Z * (Z * Z),
     ∃ G : (Fin (expTwoPiIDeriv D + 1) → Fin r) → Vec2 D.n ℝ → ℂ, (∀ J, BoundedWeightedSection M w d S t (G J) (V * (V * b1 (n + 2) V + V))) ∧ (∃ y ∈ D.X, G I y ≠ 0) ∧
       ∀ J J', ∀ y ∈ D.X, G J y * local_constancy_of_analytic_ring D β (fun x => z x ∘ J') y = G J' y * local_constancy_of_analytic_ring D β (fun x => z x ∘ J) y := by
   classical

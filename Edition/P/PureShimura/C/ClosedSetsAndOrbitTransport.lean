@@ -114,7 +114,7 @@ theorem trace_height_bound (tr : Siegel2.F.HasPairedFlagTransfer) (hPrimeCase : 
 
 theorem exists_transformed_polynomial {κ : Type} [Fintype κ] (σ : ℂ ≃+* ℂ) (A : Matrix κ κ ℂ) {k : ℕ} {P : MvPolynomial κ ℂ} (h : P.IsHomogeneous k) :
     ∃ Q : MvPolynomial κ ℂ, Q.IsHomogeneous (1 * k) ∧
-      ∀ a b : κ → ℂ, Siegel2.Orthogonal2 (fun i => σ (a i)) (A *ᵥ b) → (eval a P = 0 ↔ eval b Q = 0) := by
+      ∀ a b : κ → ℂ, Siegel2.NonzeroScalarProportional (fun i => σ (a i)) (A *ᵥ b) → (eval a P = 0 ↔ eval b Q = 0) := by
   refine ⟨_, h.eval₂ (C.comp (σ : ℂ →+* ℂ)) (fun i => ∑ j, C (A i j) * MvPolynomial.X j) (fun _ => isHomogeneous_C _ _)
     fun i => IsHomogeneous.sum _ _ 1 fun j _ => (isHomogeneous_X ℂ j).C_mul _, fun a b ⟨s, s0, e⟩ => ?_⟩
   have e₁ : (eval b).comp (C.comp (σ : ℂ →+* ℂ)) = σ := RingHom.ext fun _ => eval_C _

@@ -12,7 +12,7 @@ open MvPolynomial
 theorem reduction_valuation_unique_of_bound : ImportedFoundations → DvrJacobianBound → ReductionValuationUnique := fun o go N n d K R _ _ _ _ O π I x coordWeight ir periodModel scaleChain thetaPowerProducts d' I' x' V V' md' modelAux hRecAux totalDegreeBound gt g g' => by
   obtain ⟨n', z, D, -, -, tb, du, -⟩ := gt.2
   obtain rfl : n' = n := by simpa [totalDegreeBound] using tb.cardinalMk_eq_trdeg
-  have f : UniformBounds2.hFLe3 (k := K) z D := ⟨gt.1, tb, fun a b => (congrFun (congrFun du a) b).trans Matrix.one_apply⟩
+  have f : UniformBounds2.TranscendenceBasisWithDualDerivations (k := K) z D := ⟨gt.1, tb, fun a b => (congrFun (congrFun du a) b).trans Matrix.one_apply⟩
   obtain ⟨ρ, hRho, a, b⟩ := go N n' d K R O π I x coordWeight ir periodModel scaleChain thetaPowerProducts V z D g f
   obtain ⟨ρ', hRhoAux, a', b'⟩ := go N n' d' K R O π I' x' coordWeight ir md' modelAux hRecAux V' z D g' f
   have hAlgMem : ∀ J y W, IsReductionValuationRing (N := N) (R := R) π J y W → ∀ c ∈ O, algebraMap K R c ∈ W := fun J y W k c m => by

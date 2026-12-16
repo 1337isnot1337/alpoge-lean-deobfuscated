@@ -41,12 +41,12 @@ def ForAllFaithfulThetaEmbeddings (P : ∀ {g : ℕ} {I G : Type} [Fintype I] [A
 def CompleteThetaEmbeddingExists : Prop := ForAllThetaData fun e W _ _ => ∀ (T : Type) [AddCommGroup T] x τ ρ, PointsOverEmbedding (T := T) e W x τ ρ →
   ∃ Λ u H ϑ, FaithfulThetaEmbedding e Λ u H ϑ x ∧ CompatiblePeriodCoordinates Λ u H W ρ ∧ SpansThetaSections Λ H ϑ
 def ThetaTorsionAndClosedSubgroupBounds : Prop := ForAllFaithfulThetaEmbeddings fun {g _ G} _ _ _ _ _ _ _ y => (∀ R, 2 * g ≤ R → ClosedSubgroupAndTorsionBounds y R) ∧ {a : G | 2 • a = 0}.encard = (4 ^ g : ℕ)
-def NegationMatrixFixingTwoTorsion : Prop := ForAllThetaCoordinateModels fun x _ _ => ∃ J : Matrix _ _ Q, (∀ a, Orthogonal2 (x (-a)) (J *ᵥ x a)) ∧ ∀ a, 2 • a = 0 → J *ᵥ x a = x a
+def NegationMatrixFixingTwoTorsion : Prop := ForAllThetaCoordinateModels fun x _ _ => ∃ J : Matrix _ _ Q, (∀ a, NonzeroScalarProportional (x (-a)) (J *ᵥ x a)) ∧ ∀ a, 2 • a = 0 → J *ᵥ x a = x a
 def AbelianVarietyOfProjectiveGroup : Prop := ∀ (k : GroundField) [NumberField k] (ι G : Type) [Fintype ι] [AddCommGroup G] (x : G → ι → Q) L, ProjectiveAdditionLaw x L → (∀ i, Support2 k (L i)) →
-  (∀ a b, Orthogonal2 (x a) (x b) → a = b) → (∀ y ≠ 0, (∀ P, VanishesToOrder x P → P.eval y = 0) → ∃ a, Orthogonal2 y (x a)) →
-  (∀ P P', VanishesToOrder x (P * P') → VanishesToOrder x P ∨ VanishesToOrder x P') → (∀ (γ : Q ≃ₐ[k] Q) a, ∃ a', Orthogonal2 (x a') (γ ∘ x a)) →
+  (∀ a b, NonzeroScalarProportional (x a) (x b) → a = b) → (∀ y ≠ 0, (∀ P, VanishesToOrder x P → P.eval y = 0) → ∃ a, NonzeroScalarProportional y (x a)) →
+  (∀ P P', VanishesToOrder x (P * P') → VanishesToOrder x P ∨ VanishesToOrder x P') → (∀ (γ : Q ≃ₐ[k] Q) a, ∃ a', NonzeroScalarProportional (x a') (γ ∘ x a)) →
     ∃ (A : AbelianVariety2 k) (c : ImportedEmbedding A (card ι)) (θ : GeometricPoint2 A ≃+ G) (σ : Fin (card ι) ≃ ι),
-      (∀ y, RepresentsEmbeddingCoordinates c y → ∀ P, Orthogonal2 (y P) (x (θ P) ∘ σ)) ∧ (∀ a, Corresponds k (x a) → ∃ P, θ (up A P) = a) ∧ ∀ S : Set (RationalPoints A),
+      (∀ y, RepresentsEmbeddingCoordinates c y → ∀ P, NonzeroScalarProportional (y P) (x (θ P) ∘ σ)) ∧ (∀ a, Corresponds k (x a) → ∃ P, θ (up A P) = a) ∧ ∀ S : Set (RationalPoints A),
         (∀ b, b ∈ valClosure x (θ '' (up A '' S))) → ∀ O : A.toOver.left.Opens, Nonempty O → ∃ P ∈ S, IsDefinedOn P O
 def DomainThetaEmbeddingExists : Prop := ForAllProjectiveHeightData fun _ _ _ x _ => ∀ e, ∃ (g : ℕ) (Λ : AddSubgroup (Fin g → ℂ)) (u H ϑ : _), FaithfulThetaEmbedding e Λ u H ϑ x
 def TensorProductThetaEmbedding : Prop := ForAllFaithfulThetaEmbeddings fun {g _ G} _ _ e Λ u _ _ y => ForAllFaithfulThetaEmbeddings fun {g' _ G'} _ _ e' Λ' u' _ _ y' => e' = e →
@@ -66,7 +66,7 @@ def FormEqualityOfHeightsOnDenseSubgroup : Prop := ForAllFaithfulThetaEmbeddings
   (∀ a ∈ Γ, canonicalHeight3 (ht ∘ z) a = canonicalHeight3 (ht ∘ x) a) → H' = H
 def FiniteRationalZeroHeightSet : Prop := ForAllProjectiveHeightData fun k _ _ x _ => {a | Corresponds k (x a) ∧ canonicalHeight3 (ht ∘ x) a = 0}.Finite
 def LinearDescentOfTrivialTorsionFiber : Prop := ForAllProjectiveHeightData fun {ι T _} _ _ _ k _ _ x _ => ∀ e g (Λ : AddSubgroup (Fin g → ℂ)) u H ϑ W ρ (J : Matrix ι ι Q) (Γ : AddSubgroup T) s,
-  FaithfulThetaEmbedding e Λ u H ϑ x → CompatiblePeriodCoordinates Λ u H W ρ → SpansThetaSections Λ H ϑ → (∀ a, Orthogonal2 (x (-a)) (J *ᵥ x a)) → (∀ a, 2 • a = 0 → J *ᵥ x a = x a) →
+  FaithfulThetaEmbedding e Λ u H ϑ x → CompatiblePeriodCoordinates Λ u H W ρ → SpansThetaSections Λ H ϑ → (∀ a, NonzeroScalarProportional (x (-a)) (J *ᵥ x a)) → (∀ a, 2 • a = 0 → J *ᵥ x a = x a) →
   (∀ a ∈ Γ, Corresponds k (x a)) → (∀ b, b ∈ valClosure x Γ) → CompatibleSystem Λ u Γ → TrivialTwistedTorsionFiber x s Γ → ProjectivelyLinearOnSubgroup x s Γ
 def ThetaHeightBoundByFieldDegree : Prop := ForAllPeriodSetups fun {K _ A _ c} s => A.dim ≠ 0 → ∀ t : ℝ, IsContentGenerator {P | c.canonicalHeight8 P ≤ t} →
   1 ≤ (2 * finrank ℚ K) ^ ack 11 A.dim * t ∧ HasUniformTupleHeightBound (levelThetaCoord 4 s.ε s.θ) ((2 * finrank ℚ K) ^ ack 11 A.dim * t)

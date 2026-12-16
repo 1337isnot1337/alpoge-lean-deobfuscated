@@ -17,23 +17,23 @@ variable {a : gramBoundConstant} {A B : Subgroup a.G} {w w' k j : ℕ} {f g f' g
 scoped instance : IsAlgClosed AlgNumbers := (algebraicClosure.isAlgClosure ℚ ℂ).isAlgClosed
 theorem eq_zero_of_ev_eq_zero (h : ∀ y, a.ev y f = 0) : f = 0 := a.den f fun y _ => h y
 theorem exists_point5 (a : gramBoundConstant) : Nonempty a.Y := by_contra fun n => one_ne_zero (eq_zero_of_ev_eq_zero (f := 1) fun y => (n ⟨y⟩).elim)
-theorem homogeneousCoefficients_mul (u : a.hFLe3 A w f) (v : a.hFLe3 A w' g) : a.hFLe3 A (w + w') (f * g) := fun γ m => by
+theorem homogeneousCoefficients_mul (u : a.HasAutomorphyWeight A w f) (v : a.HasAutomorphyWeight A w' g) : a.HasAutomorphyWeight A (w + w') (f * g) := fun γ m => by
   rw [pow_add, map_mul, mul_mul_mul_comm, u γ m, v γ m]
-theorem homogeneousCoefficients_pow (u : a.hFLe3 A w f) (n : ℕ) : a.hFLe3 A (w * n) (f ^ n) := fun γ m => by rw [pow_mul, map_pow, ← mul_pow, u γ m]
-theorem homogeneousCoefficients_of_le (u : a.hFLe3 A w f) (l : B ≤ A) : a.hFLe3 B w f := fun γ m => u γ (l m)
-theorem automorphic_aeval_homogeneous [Finite κ] (u : ∀ i, a.hFLe3 A w (θ i)) {P : MvPolynomial κ ℂ} (p : P.IsHomogeneous j) :
-    a.hFLe3 A (w * j) (aeval θ P) := fun γ m => by
+theorem homogeneousCoefficients_pow (u : a.HasAutomorphyWeight A w f) (n : ℕ) : a.HasAutomorphyWeight A (w * n) (f ^ n) := fun γ m => by rw [pow_mul, map_pow, ← mul_pow, u γ m]
+theorem homogeneousCoefficients_of_le (u : a.HasAutomorphyWeight A w f) (l : B ≤ A) : a.HasAutomorphyWeight B w f := fun γ m => u γ (l m)
+theorem automorphic_aeval_homogeneous [Finite κ] (u : ∀ i, a.HasAutomorphyWeight A w (θ i)) {P : MvPolynomial κ ℂ} (p : P.IsHomogeneous j) :
+    a.HasAutomorphyWeight A (w * j) (aeval θ P) := fun γ m => by
   rw [pow_mul, mul_comm, show a.π γ (aeval θ P) = _ from comp_aeval_apply θ (a.π γ).toAlgHom P, ← aeval_mul_const_of_homogeneous p]
   exact congrArg (aeval · P) (_root_.funext fun i => (mul_comm _ _).trans (u i γ m))
-theorem automorphic_of_expansion (b : a.ExpansionTermIndex A w θ) (i : κ) : a.hFLe3 A w (θ i) :=
+theorem automorphic_of_expansion (b : a.ExpansionTermIndex A w θ) (i : κ) : a.HasAutomorphyWeight A w (θ i) :=
   mul_one w ▸ (b.full 1 _).2 ⟨X i, isHomogeneous_X ℂ i, (aeval_X θ i).symm⟩
 def IsWeightedRatio (A : Subgroup a.G) (w : ℕ) (f g : a.H) : Prop :=
-  (A ∈ a.Op ∧ a.hFLe3 A w g ∧ g ≠ 0) ∧ a.hFLe3 A w f ∧ ∀ y ∈ a.cm, a.ev y f / a.ev y g ∈ AlgNumbers
+  (A ∈ a.Op ∧ a.HasAutomorphyWeight A w g ∧ g ≠ 0) ∧ a.HasAutomorphyWeight A w f ∧ ∀ y ∈ a.cm, a.ev y f / a.ev y g ∈ AlgNumbers
 theorem IsWeightedRatio.mul (u : IsWeightedRatio A w f g) (v : IsWeightedRatio B w' f' g') : IsWeightedRatio (A ⊓ B) (w + w') (f * f') (g * g') :=
   ⟨⟨(a.up A u.1.1).2.1 B v.1.1, homogeneousCoefficients_mul (homogeneousCoefficients_of_le u.1.2.1 inf_le_left) (homogeneousCoefficients_of_le v.1.2.1 inf_le_right), mul_ne_zero u.1.2.2 v.1.2.2⟩,
     homogeneousCoefficients_mul (homogeneousCoefficients_of_le u.2.1 inf_le_left) (homogeneousCoefficients_of_le v.2.1 inf_le_right), fun y m => by
       rw [map_mul, map_mul, mul_div_mul_comm]; exact mul_mem (u.2.2 y m) (v.2.2 y m)⟩
-theorem descent_self (u : A ∈ a.Op ∧ a.hFLe3 A w g ∧ g ≠ 0) : IsWeightedRatio A w g g := ⟨u, u.2.1, fun y _ => by
+theorem descent_self (u : A ∈ a.Op ∧ a.HasAutomorphyWeight A w g ∧ g ≠ 0) : IsWeightedRatio A w g g := ⟨u, u.2.1, fun y _ => by
   by_cases z : a.ev y g = 0 <;> simp [z]⟩
 theorem IsWeightedRatio.add (u : IsWeightedRatio A w f g) (v : IsWeightedRatio A w f' g) : IsWeightedRatio A w (f + f') g := ⟨u.1, fun γ m => by
   rw [map_add, mul_add, u.2.1 γ m, v.2.1 γ m], fun y m => by rw [map_add, add_div]; exact add_mem (u.2.2 y m) (v.2.2 y m)⟩
@@ -89,7 +89,7 @@ abbrev ψ : S.F →+* S.M := algebraMap _ _
 theorem inj : Injective S.ι := IsFractionRing.injective _ _
 theorem discriminant_ne_zero_of_adjoint (h : f ≠ 0) : S.ι f ≠ 0 := (map_ne_zero_iff _ S.inj).2 h
 instance : CharZero S.F := charZero_of_injective_algebraMap (algebraMap AlgNumbers S.F).injective
-theorem den (x : κ → S.F) (s : Finset κ) : ∃ A w g, (A ∈ a.Op ∧ a.hFLe3 A w g ∧ g ≠ 0) ∧
+theorem den (x : κ → S.F) (s : Finset κ) : ∃ A w g, (A ∈ a.Op ∧ a.HasAutomorphyWeight A w g ∧ g ≠ 0) ∧
     ∀ i ∈ s, ∃ f, IsWeightedRatio A w f g ∧ S.ψ (x i) * S.ι g = S.ι f := by
   classical
   induction s using Finset.induction_on with
@@ -196,7 +196,7 @@ theorem nonempty_weighted_data (c : a.IsAdmissibleWeight3 k) : Nonempty (Weighte
     simpa using (S.wronskian_action 1 _).symm)), fun γ γ' => S.inj (mul_right_cancel₀ ((map_ne_zero (S.ρ (γ * γ'))).2 o) (by
       rw [← S.wronskian_action, map_mul S.ρ, map_mul, ← S.hRhoComm, AlgEquiv.mul_apply, mul_assoc, ← map_mul (S.ρ γ), ← S.wronskian_action, ← S.wronskian_action]
       rfl))⟩
-  have s : ∀ γ A w f, a.hFLe3 A w f → a.hFLe3 (A.map (MulAut.conj γ).toMonoidHom) w (a.j γ ^ w * a.π γ f) := by
+  have s : ∀ γ A w f, a.HasAutomorphyWeight A w f → a.HasAutomorphyWeight (A.map (MulAut.conj γ).toMonoidHom) w (a.j γ ^ w * a.π γ f) := by
     rintro γ A w f h _ ⟨β, m, rfl⟩
     rw [map_mul, map_pow, ← mul_assoc, ← mul_pow, ← q.2, ← AlgEquiv.mul_apply, ← map_mul a.π,
       show (MulAut.conj γ).toMonoidHom β * γ = γ * β from inv_mul_cancel_right _ _, q.2, map_mul a.π, AlgEquiv.mul_apply,
@@ -272,12 +272,12 @@ theorem standardProductBasis [Finite κ] (b : a.ExpansionTermIndex A w θ) : ∃
   rw [map_mul, map_pow, mul_assoc, ← mul_pow, mul_comm (π _) (S.base_scale_input π), ← S.jacobian_map_eq, map_div₀, aeval_def, eval₂_eq, map_sum,
     Finset.sum_congr rfl fun d m => by rw [map_mul, c _ (coeff_mem_coeffs d (mem_support_iff.1 m))]]
   simp only [p, map_prod, map_pow]
-theorem nu2 : 0 < k ∧ ∃ Γ ∈ a.Op, ∃ x h, x ≠ 0 ∧ S.isWeightedLift k x h ∧ a.hFLe3 Γ k h := by
+theorem nu2 : 0 < k ∧ ∃ Γ ∈ a.Op, ∃ x h, x ≠ 0 ∧ S.isWeightedLift k x h ∧ a.HasAutomorphyWeight Γ k h := by
   obtain ⟨Γ, w, r, e, θ, b, rfl⟩ := S.cof.1
   obtain ⟨v, u, -⟩ := S.standardProductBasis b
   obtain ⟨I, n, -⟩ := exists_nonvanishing_index b
   exact ⟨mul_pos b.op.2 e.succ_pos, Γ, b.op.1, _, _, pow_ne_zero _ (mt (u _).z.2 n), (u _).pow _, homogeneousCoefficients_pow (automorphic_of_expansion b _) _⟩
-theorem composeLeft (o : A ∈ a.Op) (m : a.hFLe3 A (k * j) f) : ∃ (l : ℕ) (c : Fin l → ℂ) (x : Fin l → S.F) (h : Fin l → a.H),
+theorem composeLeft (o : A ∈ a.Op) (m : a.HasAutomorphyWeight A (k * j) f) : ∃ (l : ℕ) (c : Fin l → ℂ) (x : Fin l → S.F) (h : Fin l → a.H),
     (∀ i, S.isWeightedLift (k * j) (x i) (h i)) ∧ f = ∑ i, c i • h i := by
   obtain ⟨-, Γ, o', x, h, x0, r, m'⟩ := S.nu2
   obtain ⟨B, l, w, n, θ, b⟩ := (S.cof.2 _ ((a.up A o).2.1 Γ o')).1
@@ -310,7 +310,7 @@ theorem composeLeft (o : A ∈ a.Op) (m : a.hFLe3 A (k * j) f) : ∃ (l : ℕ) (
   refine ⟨l, c, x, h, q, S.inj ?_⟩
   rw [map_linear_comb q, ← div_eq_iff (pow_ne_zero _ omega_spec), ← z]
   simp only [q', Algebra.smul_def]
-theorem exists_invariant_basis_decomposition (o : A ∈ a.Op) (m : a.hFLe3 A (k * j) f) : ∃ (l : ℕ) (c : Fin l → ℂ) (x : Fin l → S.F) (h : Fin l → a.H),
+theorem exists_invariant_basis_decomposition (o : A ∈ a.Op) (m : a.HasAutomorphyWeight A (k * j) f) : ∃ (l : ℕ) (c : Fin l → ℂ) (x : Fin l → S.F) (h : Fin l → a.H),
     (∀ i, S.isWeightedLift (k * j) (x i) (h i) ∧ ∀ γ ∈ A, S.π γ (x i) * S.base_scale_input (S.π γ) ^ (k * j) = x i) ∧ f = ∑ i, c i • h i := by
   obtain ⟨l, c, x, h, q, rfl⟩ := S.composeLeft o m
   obtain ⟨l', c', y, z⟩ := Submodule.mem_span_set'.1 (smul_sum_mem_span_functionals (k := AlgNumbers) Finset.univ c h)

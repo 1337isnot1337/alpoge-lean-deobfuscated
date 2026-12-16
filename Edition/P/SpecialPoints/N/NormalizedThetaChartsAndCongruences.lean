@@ -14,7 +14,7 @@ set_option synthInstance.maxHeartbeats 400000
 noncomputable section
 namespace PureShimuraBounds2.Z.ThetaRatiosAndUnitValues
 open PureShimura2 PureShimura2.Z PureShimura2.H PureShimuraBounds2.K
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (embed2)
 section
 variable {b r r' r'' : ℕ} (B : ContainsSpecialLinear2 b) (h : r ≤ b) (h' : r' ≤ b) {G : (Fin r → ℂ) × (Fin r' → ℂ) → Prop} (g : coeffBound2 b G)
@@ -42,21 +42,21 @@ theorem type_invariant_no_congruent_unit_witness {G' : (Fin r → ℂ) × (Fin r
   exact predicate_bound_ack_six B
 end
 variable {κ : Type} {x y z : κ → ℂ} {D : Datum2} {C : D.ThetaFamilyData} {b M a : ℕ} {𝒜 : Fin (a + 1) → SquareMatrix D.n ℚ}
-theorem point2 : Orthogonal2 x z → Orthogonal2 y z → Orthogonal2 x y := fun ⟨s, p, e⟩ ⟨t, q, e'⟩ =>
+theorem point2 : NonzeroScalarProportional x z → NonzeroScalarProportional y z → NonzeroScalarProportional x y := fun ⟨s, p, e⟩ ⟨t, q, e'⟩ =>
   ⟨t⁻¹ * s, mul_ne_zero (inv_ne_zero q) p, by rw [mul_smul, ← e, e', inv_smul_smul₀ q]⟩
-theorem prob (x : κ → ℂ) : Orthogonal2 x x := ⟨1, one_ne_zero, (one_smul _ _).symm⟩
-theorem posDef_succ_smul_sub_of_form_le (h : Orthogonal2 x y) (i j : κ) : y i / y j = x i / x j := by
+theorem prob (x : κ → ℂ) : NonzeroScalarProportional x x := ⟨1, one_ne_zero, (one_smul _ _).symm⟩
+theorem posDef_succ_smul_sub_of_form_le (h : NonzeroScalarProportional x y) (i j : κ) : y i / y j = x i / x j := by
   obtain ⟨s, p, rfl⟩ := h; exact mul_div_mul_left _ _ p
-theorem dominanceTransferBound {c : κ} (n : x c ≠ 0) : Orthogonal2 x fun i => x i / x c := ⟨_, inv_ne_zero n, funext fun _ => div_eq_inv_mul _ _⟩
-theorem weight_polynomial_matrix_bound (h : Orthogonal2 x y) {c : κ} (e : y c = 1) : x c ≠ 0 ∧ (fun i => x i / x c) = y :=
+theorem dominanceTransferBound {c : κ} (n : x c ≠ 0) : NonzeroScalarProportional x fun i => x i / x c := ⟨_, inv_ne_zero n, funext fun _ => div_eq_inv_mul _ _⟩
+theorem weight_polynomial_matrix_bound (h : NonzeroScalarProportional x y) {c : κ} (e : y c = 1) : x c ≠ 0 ∧ (fun i => x i / x c) = y :=
   ⟨let ⟨_, _, q⟩ := h; right_ne_zero_of_mul_eq_one ((congrFun q c).symm.trans e), funext fun i => by rw [← posDef_succ_smul_sub_of_form_le h, e, div_one]⟩
 theorem modular_action_one (y : Vec2 D.n ℝ) : modularAction D 1 y = y := by simp [modularAction]
 theorem modular_action_cast_eq_arithmetic (γ : IntGL D.n) (y : Vec2 D.n ℝ) : modularAction D (castMap2 γ) y = act2 γ y := congrFun (PrimeFiltrationFamily.realMatrix_evalPolynomial_eq_cast γ) y
 variable (l : AdmissibleLevelData C b M 𝒜)
 include l
 theorem exists_singleton_norm_lower_bound : 3 ∣ M := l.lv.1.2.1.elim fun _ h => (dvd_mul_right _ _).trans h.1
-theorem hStepAux5 : coeffBound2 b (IsThetaCorrespondencePair C M 3 1) := l.lv.2 ▸ l.logDetDefect.1 0
-theorem up {v u} (h : IsThetaCorrespondencePair C M 3 1 (v, u)) {p} (m : p ∈ D.X) (e : Orthogonal2 (C.θ M p) v) : Orthogonal2 (C.θ 3 p) u := by
+theorem theta_correspondence_coeff_bound_three_one : coeffBound2 b (IsThetaCorrespondencePair C M 3 1) := l.lv.2 ▸ l.logDetDefect.1 0
+theorem up {v u} (h : IsThetaCorrespondencePair C M 3 1 (v, u)) {p} (m : p ∈ D.X) (e : NonzeroScalarProportional (C.θ M p) v) : NonzeroScalarProportional (C.θ 3 p) u := by
   obtain ⟨q, n, s, t⟩ := h
   rw [modular_action_one] at t
   exact point2 (((C.base 3 three_pos dvd_rfl).1.sep _ m _ n).2 ((((C.base M l.lv.1.1 (exists_singleton_norm_lower_bound l)).1.sep _ m _ n).1 (point2 e s)).imp fun _ =>
@@ -67,7 +67,7 @@ theorem mem_roots_map_of_eval_eq_zero (B : ContainsSpecialLinear2 b) {M' α} (s 
   have : Countable (SquareMatrix D.n ℤ) := inferInstanceAs (Countable (Fin D.n → Fin D.n → ℤ))
   have : Countable (IntGL D.n) := Units.val_injective.countable
   refine isAlgebraicOverCoords_mono4 ((everyAtom.complex_fiber_witnesses (Fin (C.r 3) → ℂ) ℂ _ (linear_log_le_sq B (le_ack_iterate2 1 b)) (le_trans (by simp [lexKey, FiniteCoords.ι]; omega) (le_ack_iterate2 1 b)) (P.eq_zero_of_zsmul_eq_zero (linear_log_le_sq B (le_ack_iterate2 1 b)) (k := 1))
-    _ (two_pow_d_le_D B (by omega) (by omega) (hStepAux5 l) s g i j) () _ _ ⟨_, _, ⟨p, m, prob _, (modular_action_one p).symm ▸ dominanceTransferBound n⟩, ⟨p, m, prob _, prob _⟩, fun z => by simp [embed2, z],
+    _ (two_pow_d_le_D B (by omega) (by omega) (theta_correspondence_coeff_bound_three_one l) s g i j) () _ _ ⟨_, _, ⟨p, m, prob _, (modular_action_one p).symm ▸ dominanceTransferBound n⟩, ⟨p, m, prob _, prob _⟩, fun z => by simp [embed2, z],
       div_mul_cancel₀ _⟩).2 ((Set.countable_range fun γ => embed2 (C.θ M') j (modularAction D α (act2 γ p)) i).mono ?_)).1 ((A_apply_A 2 1 b).trans_le (A_mono_left (by omega) b))
   rintro t ⟨v, w, k, ⟨q, o, e, e'⟩, z, z'⟩
   obtain ⟨γ, -, rfl⟩ := ((C.base 3 three_pos dvd_rfl).1.sep _ m _ o).1 (point2 (dominanceTransferBound n) (up l k o e))
@@ -79,7 +79,7 @@ omit l
 theorem normalized_theta_chart_bounds : BoundedPointsAndRepresentations := fun D C b M a 𝒜 B l c => by
   have := l.sz.1
   refine ⟨is_type_invariant_mono ?_ (A_mono_left (j := 1) (by omega) b), fun p m n c₀ => Sum.forall.2 ⟨fun i => ?_, fun j => mem_roots_map_of_eval_eq_zero l B (by omega) (l.logDetDefect.1 j.1) m n _ _⟩⟩
-  · convert dist2 B (by omega) (by omega) (hStepAux5 l) c using 3 with u
+  · convert dist2 B (by omega) (by omega) (theta_correspondence_coeff_bound_three_one l) c using 3 with u
     exact ⟨fun ⟨p, m, n, e⟩ => e ▸ ⟨_, ⟨p, m, prob _, (modular_action_one p).symm ▸ dominanceTransferBound n⟩, div_self n⟩, fun ⟨_, ⟨p, m, _, t⟩, e⟩ => ⟨p, m, weight_polynomial_matrix_bound (modular_action_one p ▸ t) e⟩⟩
   · have := mem_roots_map_of_eval_eq_zero l B (by omega) (l.logDetDefect.2 1 (one_mem _)) m n i c₀
     rwa [modular_action_cast_eq_arithmetic, PrimeFiltrationFamily.arithmeticAction_one_apply] at this
@@ -103,7 +103,7 @@ theorem theta_ratio_bound_of_congruence (fr : thetaRigidity) : ValuativeCongruen
   have c1 : ∀ i, C.θ 3 x i / C.θ 3 x c ∈ O := fun i => by
     rw [← O.valuation_le_one_iff, map_div₀]; exact div_le_one_of_le₀ (hCMax i (Finset.mem_univ i)) zero_le
   refine nb ⟨c, c1, c0, fun T s => by_contra fun u => everyAtom.equivariant_exponent_bounds _ (fun O _ => ¬ ∃ u v w, IsThetaCorrespondencePair C M 3 1 (v, u) ∧ IsThetaCorrespondencePair C M M (castMap2 γ) (v, w) ∧ v c₀ = 1 ∧ w c₀ = 1 ∧
-    u c = 1 ∧ (∀ i, u i ∈ O) ∧ ¬ O.valuation (∏ i ∈ T, u i) < 1 ∧ ∀ i, v i ∈ O ∧ O.valuation (w i - v i) < 1) (linear_log_le_sq B (le_ack_iterate2 1 b)) (type_invariant_no_congruent_unit_witness B (by omega) (by omega) (hStepAux5 l) (l.logDetDefect.2 γ t) c₀ c T)
+    u c = 1 ∧ (∀ i, u i ∈ O) ∧ ¬ O.valuation (∏ i ∈ T, u i) < 1 ∧ ∀ i, v i ∈ O ∧ O.valuation (w i - v i) < 1) (linear_log_le_sq B (le_ack_iterate2 1 b)) (type_invariant_no_congruent_unit_witness B (by omega) (by omega) (theta_correspondence_coeff_bound_three_one l) (l.logDetDefect.2 γ t) c₀ c T)
     (fun n => ?_) p q ((A_mono_left (by omega) b).trans_lt k) O o ⟨_, _, _, ⟨x, m, dominanceTransferBound n, (modular_action_one x).symm ▸ dominanceTransferBound c0⟩, ⟨x, m, dominanceTransferBound n, (modular_action_cast_eq_arithmetic γ x).symm ▸ dominanceTransferBound n'⟩,
       div_self n, div_self n', div_self c0, c1, u, z⟩⟩
   obtain ⟨p, q, k, O, o, o'⟩ := sum_product_of_injective_placement N n p0

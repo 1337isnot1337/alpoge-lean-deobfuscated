@@ -32,7 +32,7 @@ theorem Frame2.row_span_bound_conjugate_split_lie (F : Frame2) {𝔨 : Lie g} {B
     {N P : ℕ} (hPos13 : 0 < N) (hP : 2 ≤ P) (hn : Fintype.card (SymplecticIndex g) ≤ P) (hN : 2 * N * N ≤ P) (hV : HasBoundedIntegralEntries (P ^ 1) V)
     (s1 : SpannedByBounded 𝔨.toSubmodule N) (s2 : SpannedByBounded B N) {𝔫 : Lie (g + r)}
     (c : Siegel2.HasBoundedDuplicationModel (group_compatibility_of_lifts 1 ((N : ℚ)⁻¹ • V) 0) (MixedShimura2.mk false 𝔨 B (scaledPairSpan B)) 𝔫) : SpannedByBounded 𝔫.toSubmodule (P ^ 10) := by
-  obtain ⟨-, d, hDen5, -⟩ := F.hStepAux5 ((N : ℚ)⁻¹ • V) (c := 0) isSymm_zero
+  obtain ⟨-, d, hDen5, -⟩ := F.unipotent_lift_conj_and_siegel_action ((N : ℚ)⁻¹ • V) (c := 0) isSymm_zero
   generalize group_compatibility_of_lifts 1 ((N : ℚ)⁻¹ • V) 0 = α at c d hDen5
   obtain ⟨K, hK⟩ : ∃ K : Submodule ℚ (MatrixFamily g ℚ × MixedShimura2.IsPowerProductForm g r ℚ × ReducedFourVertexData r ℚ), ∀ a v S, (a, v, S) ∈ K ↔
       α * toSubmodule2 0 a v S * α⁻¹ ∈ Submodule.span ℚ {A | A ∈ 𝔫.toSubmodule ∧ HasBoundedIntegralEntries (P ^ 10) A} :=
@@ -130,7 +130,7 @@ theorem small_sub_special_holds (F : Frame2) (locUnif : LocalUniformization) (hA
   have hGen17 : IsSplitGadget 𝔨 B (scaledPairSpan B) := ⟨sk, fun S hS => symmetricSpan_isSymm S (Submodule.span_mono (by
       rintro _ ⟨b, -, b', -, rfl⟩; exact ((F.m1 g r).1 ℚ 0 0 0 0 0 b b' 0 0).2.2.2.1) hS),
     fun a ha => (k1_2 a ha).2, fun b hb b' hb' => Submodule.subset_span ⟨b, hb, b', hb', rfl⟩⟩
-  obtain ⟨p, d, hDen5, hSpec⟩ := F.hStepAux5 ((N : ℚ)⁻¹ • v₀.map Int.cast) (c := 0) isSymm_zero
+  obtain ⟨p, d, hDen5, hSpec⟩ := F.unipotent_lift_conj_and_siegel_action ((N : ℚ)⁻¹ • v₀.map Int.cast) (c := 0) isSymm_zero
   obtain ⟨t1, t2, hT1T2, hZilberPink⟩ := hSpec T₁ m
   obtain ⟨𝔫, c1⟩ := exists_conj_lie d (MixedShimura2.mk false 𝔨 B (scaledPairSpan B))
   obtain ⟨witness, c2⟩ := exists_conjugate_lie2 γ⁻¹ 𝔫

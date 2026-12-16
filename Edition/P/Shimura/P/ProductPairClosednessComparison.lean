@@ -10,11 +10,11 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3.T
 open PureShimura2 PureShimura2.LinearGroup PureShimura2.LinearGroup.isChartPlace MixedDatum
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (Closed2 coordForm)
 open MixedShimura2 (reindexedBlockDiagonal co modular_uniform_below_budget)
 
-theorem proportional_refl4 {κ : Type} (v : κ → ℂ) : Orthogonal2 v v := ⟨1, one_ne_zero, (one_smul _ _).symm⟩
+theorem proportional_refl4 {κ : Type} (v : κ → ℂ) : NonzeroScalarProportional v v := ⟨1, one_ne_zero, (one_smul _ _).symm⟩
 theorem closed_product_iff_closed_combined (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) {g r M : ℕ} {𝔲 : MixedShimura2.Sub r} {B : MixedDatum g} {B₂ : MixedDatum (g + g)} {e : Fin B.D.n ⊕ Fin B.D.n ≃ Fin B₂.D.n}
     (hCompatEquiv : IsProductDatum e) (base_ad_cube_mul_vec : 3 ∣ M) {𝒮 scalePair} (blockSumEmbedding : MixedShimura2.ThetaFamilyStructure g r M 𝒮) (hDoubledSystem : MixedShimura2.ThetaFamilyStructure (g + g) (r + r) M scalePair) (𝒟 : MixedShimura2.AsympMonotone g r M 𝔲)
     (coverData : MixedShimura2.AsympMonotone (g + g) (r + r) M (hLeMul3 𝔲)) {κ κ₂ : Type} [Fintype κ] [Fintype κ₂] {θ : Vec2 B.D.n ℝ → κ → ℂ} {Θ : Vec2 B₂.D.n ℝ → κ₂ → ℂ}
@@ -23,8 +23,8 @@ theorem closed_product_iff_closed_combined (a : OptimalSubvarietyInputs) (x : Li
       Closed2 (B.X r ×ˢ B.X r) (coordForm fun p => MixedDatum.stateAt coverData.θ Θ (mul_mul_eq_neg e p.1 p.2)) W := by
   obtain ⟨π₁, π₂, hπ, hProjSpec⟩ := (a.b.hB1 g r).2 g r M
   have n0 : ∀ T ∈ MixedShimura2.siegelBlockMatrices g r, 𝒟.θ T ≠ 0 := 𝒟.model.ne
-  have sp : ∀ T ∈ MixedShimura2.siegelBlockMatrices g r, ∀ Z ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T, Orthogonal2 (𝒟.θ T) (𝒟.θ Z) := fun T t Z u => (𝒟.sep T t Z u.1).2 (MixedShimura2.mem_orbit_hull _ u)
-  have hThetaOrthogonal : ∀ T ∈ MixedShimura2.siegelBlockMatrices _ _, ∀ Z ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget (g + g) (hLeMul3 𝔲)) T, Orthogonal2 (coverData.θ T) (coverData.θ Z) := fun T t Z u =>
+  have sp : ∀ T ∈ MixedShimura2.siegelBlockMatrices g r, ∀ Z ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T, NonzeroScalarProportional (𝒟.θ T) (𝒟.θ Z) := fun T t Z u => (𝒟.sep T t Z u.1).2 (MixedShimura2.mem_orbit_hull _ u)
+  have hThetaOrthogonal : ∀ T ∈ MixedShimura2.siegelBlockMatrices _ _, ∀ Z ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget (g + g) (hLeMul3 𝔲)) T, NonzeroScalarProportional (coverData.θ T) (coverData.θ Z) := fun T t Z u =>
     (coverData.sep T t Z u.1).2 (MixedShimura2.mem_orbit_hull _ u)
   have n1 := fun p (h : p ∈ B.X r ×ˢ B.X r) => MixedShimura2.C.co_ne_zero blockSumEmbedding h.1.1
   have hSupp := fun p (h : p ∈ B.X r ×ˢ B.X r) => MixedShimura2.C.co_ne_zero blockSumEmbedding h.2.1

@@ -41,7 +41,7 @@ theorem rep (a : Fin n →₀ ℕ) : ∀ e, degree a = e → ∃ j : Fin e → F
     exact ⟨fun _ => i, by simp⟩
 end
 
-theorem scale_transfer_props (l : auxiliaryForms) (b1 : hBOne) {T : CoordinateFamily (g + r)} (h : T ∈ siegelBlockMatrices g r) {s : UpperIndex r → ℂ} (s0 : ∀ o, s o ≠ 0) :
+theorem exists_mul_co_eq_smul (l : auxiliaryForms) (b1 : hBOne) {T : CoordinateFamily (g + r)} (h : T ∈ siegelBlockMatrices g r) {s : UpperIndex r → ℂ} (s0 : ∀ o, s o ≠ 0) :
     ∃ T' ∈ siegelBlockMatrices g r, ∃ t : ℂ, (fun k => s k.1 * co M T k) = t • co M T' := by
   choose w hw using fun o => (⟨_, ex_log_div (s0 o)⟩ : ∃ w, ex w = s o)
   obtain ⟨S, hyPolar, e⟩ := exists_symm_selectBlock_rep w
@@ -194,7 +194,7 @@ theorem theta_model_existence_of_inputs (G : GeometricAndArithmeticHypotheses) (
               change normExponent _ _ = 0
               rw [h₀, monomial_lift_eq_prod]
               exact Finset.prod_eq_zero (Finset.mem_univ o) (by rw [z, zero_pow K.succ_ne_zero]))
-            obtain ⟨T', hT', s, e⟩ := scale_transfer_props (M := M) l b1 hT fun o => mul_ne_zero (ex_ne_zero (τ o))
+            obtain ⟨T', hT', s, e⟩ := exists_mul_co_eq_smul (M := M) l b1 hT fun o => mul_ne_zero (ex_ne_zero (τ o))
               (hWeightedMonomialNeZero this (Function.update (fun _ => K + 1) o K))
             rw [← mul_eq_zero_of_right (s ^ m) (h T' hT'), ← toFiltration_smul2 hP, ← e]
             congr 2

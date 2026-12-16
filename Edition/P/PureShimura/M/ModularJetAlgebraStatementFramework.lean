@@ -20,9 +20,9 @@ section
 variable (D : Datum2) (M w : ℕ)
 abbrev heightFactor := Fin (expTwoPiIDeriv D + 1)
 def IsGoodSection (s : Vec2 D.n ℝ → heightFactor D → ℂ) (𝔇 : MvPolynomial (heightFactor D) ℂ) (β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ) (h : Vec2 D.n ℝ → ℂ) : Prop := ExpansionTermIndex D β ∧
-  (∃ m, D.hFLe3 M m h ∧ m + (w * (expTwoPiIDeriv D + 1) + 1) = w * 𝔇.totalDegree) ∧ ∀ y ∈ D.X, eval (s y) 𝔇 = h y * local_constancy_of_analytic_ring D β s y
+  (∃ m, D.IsAutomorphicForm M m h ∧ m + (w * (expTwoPiIDeriv D + 1) + 1) = w * 𝔇.totalDegree) ∧ ∀ y ∈ D.X, eval (s y) 𝔇 = h y * local_constancy_of_analytic_ring D β s y
 def hat (k : ℕ) (f : Vec2 D.n ℝ → ℂ) : D.X × ℂ → ℂ := fun p => p.2 ^ k * f p.1
-def ModularFunctionAlgebra : Subalgebra ℂ (D.X × ℂ → ℂ) := Algebra.adjoin ℂ {g | ∃ k f, D.hFLe3 M (w * k) f ∧ g = hat D k f}
+def ModularFunctionAlgebra : Subalgebra ℂ (D.X × ℂ → ℂ) := Algebra.adjoin ℂ {g | ∃ k f, D.IsAutomorphicForm M (w * k) f ∧ g = hat D k f}
 variable {D}
 def Point3 (Γ : Subgroup (IntGL D.n)) (k : ℕ) : Submodule ℂ (ModularFunctionAlgebra D M w) := .span ℂ {r | ∃ f, isAutomorphicOfWeight D Γ (w * k) f ∧ r.1 = hat D k f}
 variable {M w}
@@ -75,7 +75,7 @@ def analyticDimensionBound : Prop := ∀ n, ∃ c : ℕ, ∀ (D : Datum2) Γ M w
     (∀ subfamily : Finset _, ↑subfamily ⊆ relfinrank_bounds_of_orbit_card Γ candidates3 → R ≤ subfamily.card → IsSeparatedSet D Γ Z subfamily → ∃ b ∈ subfamily, ¬ IsAdaptedPoint D F b (w * k)) ∧
     (∀ j : ℕ, ∀ T ⊆ Ξ, (∀ b ∈ T, ¬ IsAdaptedPoint D F b j) → ∃ (k' : ℕ) (G : _), k' ≤ (k + j) * Y ∧ isAutomorphicOfWeight D Γ (w * k') G ∧
       IntegralBoundedRelation D.X ((k + j) * Y ^ c) k' G s ∧ (∀ b ∈ T, G b ≠ 0) ∧ ∀ y ∈ D.X, ∀ i, IsAdaptedPoint D F y (i + j) → IsAdaptedPoint D G y i) ∧
-    ((∃ y ∈ D.X, F y ≠ 0) → ∃ (j : ℕ) (G : _), j ≤ (Y * M) ^ c ∧ D.hFLe3 3 j G ∧ (∃ y ∈ D.X, G y ≠ 0) ∧
+    ((∃ y ∈ D.X, F y ≠ 0) → ∃ (j : ℕ) (G : _), j ≤ (Y * M) ^ c ∧ D.IsAutomorphicForm 3 j G ∧ (∃ y ∈ D.X, G y ≠ 0) ∧
       ∀ b ∈ Ξ, IsAdaptedPoint D F b k → G b = 0)
 def analyticDimensionBoundImplication : Prop := NumberFieldBounds3 → archimedeanSizeBoundInputs → polynomialActionDataExists → IntegralBasisChangeBound → ZeroEstimateExtension → homogeneousVanishingPolynomialExists → gradedModularAlgebraAxioms → ExistsGoodChart S → vanishingOrderAxioms → vanishingIdealCompatibility S → SubgroupClosureAndRationality S → ModPSpanWitness S → uniformTraceDescentCondition S → AlgebraicIdempotentExists.modularFormSpanningBound → analyticDimensionBound S
 def correspondenceIntertwinesLevelGroups : Prop := ∀ (D₀ D : Datum2) n X Γ M (A : Finset (SymplecticGrowth D₀ D)), isIrreducibleDatum D₀ → GeometricPointStabilizers.IsAdmissibleIsogenyFamily Γ M A n X → ∀ α ∈ A,

@@ -221,7 +221,7 @@ theorem exists_ultrafilter_cone_data (P : IntGL D.n) {c : ℝ} (c0 : 0 < c) (�
   obtain ⟨bs, χ, C, b1, hRespectsZero, h0, hBsProp⟩ := exists_adapted_basis4 Siegel2.weighted_maximum_estimate P c0
   obtain ⟨x₀, E, w, r, V, s, O, B, m0, -, T, hTProp, normExponent, v0, vr, ⟨a, ok, hAProp⟩, hs, hRelation3, fin⟩ := M.main' bs 𝒰 c0 h0 (S := ⊤) (z := 0)
     (fun _ _ _ _ => trivial) (fun _ _ => trivial) (h.mono fun y k => ⟨k.1, trivial, hBsProp y k⟩) R hRespectsZero
-  obtain ⟨p1, p2, -, hPSpec⟩ := T.admissible_of_choice (M.cartanDecompositionPoint x₀ m0) rfl hTProp
+  obtain ⟨p1, p2, -, hPSpec⟩ := T.half_ad_spec (M.cartanDecompositionPoint x₀ m0) rfl hTProp
   choose hAProp u u1 hEach6 using hAProp
   have e := fun k => rationalPart_eq_of_defined (hAProp k)
   obtain ⟨m, N, k, c, a1, a2, a3⟩ := RationalApproximation2.cone2 _ r (fun k => hbStep (V k)) s (fun k => interior (O k)) (fun _ _ u _ v => normExponent u v)

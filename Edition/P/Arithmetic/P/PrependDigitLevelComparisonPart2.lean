@@ -24,7 +24,7 @@ theorem le_partition (L : OrderedLevels D η l) (j : ℕ) : Le (L.G j) (partitio
     obtain ⟨O, hG', -, -⟩ := L.step k
     simpa using hG'.le
 
-theorem projected_shift_le_scaled_partition (h : PrimeCoordinates.Orthogonal2 p η l) (L : OrderedLevels D η l) (j : ℕ) {ρ : ℝ≥0} (hρ : 1 ≤ ρ) :
+theorem projected_shift_le_scaled_partition (h : PrimeCoordinates.WindowParameterBounds p η l) (L : OrderedLevels D η l) (j : ℕ) {ρ : ℝ≥0} (hρ : 1 ≤ ρ) :
     EquivariantPolarFamily (meet2 W l.toNNReal fun E => ρ • L.q j E) ∧
       Le (meet2 W l.toNNReal fun E => ρ • L.q j E) fun E => l.toNNReal • L.G (j + 1) E := by
   obtain ⟨O, hG', hq, -⟩ := L.step j
@@ -57,7 +57,7 @@ private theorem succ_mul_log_le_sq {j n : ℕ} (hp : 1 ≤ p) (hj : j < n) {t : 
 def to_classWord (L : OrderedLevels D η l) (j : ℕ) (A₁ A₂ : SampleDomain → ZMod (p ^ (j + 1))) (v : Fin 3) : W.M.F :=
   l.toNNReal • prependDigit (L.G j) (linearCombo A₁ A₂ (sampleDegrees v)) ⊞₂ l.toNNReal • (L.G j).up (j + 1) A₂
 
-theorem split (h : PrimeCoordinates.Orthogonal2 p η l) (L : OrderedLevels D η l) {j n : ℕ} (hp : 7 ≤ p) (hj : j < n) {t : ℝ}
+theorem split (h : PrimeCoordinates.WindowParameterBounds p η l) (L : OrderedLevels D η l) {j n : ℕ} (hp : 7 ≤ p) (hj : j < n) {t : ℝ}
     (hn : n * Real.log p ≤ t ^ 2) (ht : 0 ≤ t) (hθ : (upperLevel η l : ℝ) ≤ 2 * l) {Δ : Type} (A₁ A₂ : SampleDomain → ZMod (p ^ (j + 1)))
     (Z : SampleDomain → Δ) (c : Fin 3 → W.M.F) (hE : Uniform2 (pair2 A₁ A₂)) (hi : Indep (pair2 A₁ A₂) Z) (hc : ∀ v, Invariant2 Z (c v)) :
     dist (cutThreePointAtSix (upperLevel η l) fun v => to_classWord L j A₁ A₂ v ⊞₂ c v)

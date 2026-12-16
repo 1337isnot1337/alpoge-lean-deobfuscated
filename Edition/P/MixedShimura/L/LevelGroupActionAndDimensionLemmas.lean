@@ -51,7 +51,7 @@ theorem conj_transport_special_hull {γ : SubFamily (g + r)} (h : FixesLowVector
     HasBoundedDuplicationModel (intToRat γ.1) (specialHull 𝔲 T) (specialHull 𝔲 (act2 γ.1 T)) := by
   rw [(G.f.hLTwo (g + r)).1]; exact (l.subvar g r _ ((l.hOptimalInput g r).2.2.1 γ h).1).2.2.1 𝔲 T hT
 theorem AsympMonotone.proportional_arithmetic_action {M : ℕ} {𝔲 : Sub r} (D : AsympMonotone g r M 𝔲) {γ : SubFamily (g + r)} (h : γ ∈ degree_closure_realization g r M) {T : CoordinateFamily (g + r)}
-    (hT : T ∈ siegelBlockMatrices g r) : Orthogonal2 (D.θ T) (D.θ (act2 γ.1 T)) :=
+    (hT : T ∈ siegelBlockMatrices g r) : NonzeroScalarProportional (D.θ T) (D.θ (act2 γ.1 T)) :=
   (D.sep T hT _ (arithmeticAction_mem_of_terms G l (fixes_low_of_mem_level_group l h) hT)).2 ⟨γ, h, T, mem_own_lie_domain _ hT, rfl⟩
 omit G in
 theorem IsAdmissibleExtension.left_combined_of_linear_input {𝔥 : Lie (g + r)} {T : CoordinateFamily (g + r)} (h : IsAdmissibleExtension 𝔥 T) : TorsionMatrixCompatibility 𝔥 T := (((l.hMatrixInput g r).2.2 T h.1).2.2.1 𝔥 h).1
@@ -123,7 +123,7 @@ theorem HasTaggedMatrixLimit.congr (h : D.HasTaggedMatrixLimit K 𝒰 p q) (e : 
 theorem HasTaggedMatrixLimit.up (h : D.HasTaggedMatrixLimit K 𝒰 p q) (e : ∀ᶠ m in (𝒰 : Filter ℕ), a m ∈ D.compare_of_coordinate_dependence K q ∧ p m ∈ D.compare_of_coordinate_dependence K (a m)) :
     D.HasTaggedMatrixLimit K 𝒰 a q := ⟨h.1, fun f hf => ⟨fun x => e.mono fun _ y => y.1.2 f hf x,
   fun x => (h.2 f hf).2 ((x.and e).mono fun _ y => y.2.2.2 f hf y.1)⟩⟩
-theorem HasTaggedMatrixLimit.admissible_of_choice (h : D.HasTaggedMatrixLimit K 𝒰 p q) (hq : q' ∈ siegelBlockMatrices g r) (e : Orthogonal2 (D.θ q) (D.θ q')) : D.HasTaggedMatrixLimit K 𝒰 p q' :=
+theorem HasTaggedMatrixLimit.admissible_of_choice (h : D.HasTaggedMatrixLimit K 𝒰 p q) (hq : q' ∈ siegelBlockMatrices g r) (e : NonzeroScalarProportional (D.θ q) (D.θ q')) : D.HasTaggedMatrixLimit K 𝒰 p q' :=
   ⟨hq, fun f hf => (eq_zero_iff_of_proportional hf e).trans (h.2 f hf)⟩
 theorem HasTaggedMatrixLimit.tagged_limit_fiber_unique (h : D.HasTaggedMatrixLimit K 𝒰 p q) (h' : D.HasTaggedMatrixLimit K 𝒰 p q') : D.compare_of_coordinate_dependence K q' = D.compare_of_coordinate_dependence K q := by
   ext t

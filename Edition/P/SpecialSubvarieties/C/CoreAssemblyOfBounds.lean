@@ -16,7 +16,7 @@ theorem smul_up_eq_self : IsTrivialOn :=
    frame_product_expansion_norm_bounds ⟨⟩, combined_primary_estimate ⟨⟩, theta_height_parallelogram_bounds4 ⟨⟩, binary_polynomial_input ⟨⟩, dyadic_theta_dependence4 ⟨⟩, unramified_discriminant2 ⟨⟩,
    base_frame_input ⟨⟩, height_bridge_frame_statement ⟨⟩, defining_matrix_height_bound5 ⟨⟩, lie_algebraic_input ⟨⟩, defining_height_consequence ⟨⟩, shift_algebraic_input ⟨⟩,
    assembled_analytic_input ⟨⟩, galois_height_input ⟨⟩⟩
-theorem uniform_coordinate_bounds_of_core : frameExistence2 := eventual_base_mem smul_up_eq_self
+theorem uniform_coordinate_bounds_of_core : frameExistence2 := frameExistence2_of_isTrivialOn smul_up_eq_self
 theorem importedStrengthenedLargeImageExplicitBound : Uniform3 := uniform_of_explicit_tower_bounds smul_up_eq_self (preliminary_consequence_input ⟨⟩) (atypical_reduction ⟨⟩) (analytic_uniformization_holds ⟨⟩) (main_theorem9 ⟨⟩)
 
 end GrowthBounds

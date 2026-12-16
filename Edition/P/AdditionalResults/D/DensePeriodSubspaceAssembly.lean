@@ -16,7 +16,7 @@ theorem sub2 (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates)
   intro k F L _ _ _ _ _ _ _ _ K _ _ j hG fg halg
   have : CharZero F := charZero_of_injective_algebraMap (algebraMap k F).injective
   obtain ⟨factorialBoundedForms, n, z, D, m, g, tb, du, m0, hRegularOfDiff, hRelZero, r1⟩ := hG
-  have hz : hFLe3 z D := ⟨factorialBoundedForms, tb, fun a b => (congrFun (congrFun du a) b).trans Matrix.one_apply⟩
+  have hz : TranscendenceBasisWithDualDerivations z D := ⟨factorialBoundedForms, tb, fun a b => (congrFun (congrFun du a) b).trans Matrix.one_apply⟩
   have al := isAlgebraic_adjoin_comp j z tb.isAlgebraic_field halg
   obtain ⟨τ, _, y, hy⟩ := exists_finite_transcendenceBasis_of_fg _ al
   obtain ⟨D', hD, -⟩ := (left_supplement_of_base F L fg τ y hy).1

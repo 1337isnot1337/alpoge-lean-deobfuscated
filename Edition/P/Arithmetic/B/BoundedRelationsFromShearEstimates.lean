@@ -16,14 +16,14 @@ variable {F : Type} [Field F] [NumberField F]
 omit [NumberField F] in
 theorem squarefree_map_shear (hA : ShearIdentities) (hS : ShearPreservesSquarefree) (j : 𝓞 F)
     (G : MvPolynomial (Fin 2) (𝓞 F)) (hG : Squarefree (map (algebraMap (𝓞 F) F) G)) :
-    Squarefree (map (algebraMap (𝓞 F) F) (shearMatrix j G)) := by
+    Squarefree (map (algebraMap (𝓞 F) F) (shearPoly j G)) := by
   rw [(hA (𝓞 F) j G).2.2.2.1 F (algebraMap (𝓞 F) F)]
   exact hS F _ _ hG
 
 theorem normalized_loss_shear_of_cross_mul (hSc : ProjectiveLossInvariance) (hTranslationInvariant2 : ShearLossInvariance) (q : ℕ)
     (G : MvPolynomial (Fin 2) (𝓞 F)) (hG : G.IsHomogeneous q) (a b num den : 𝓞 F) (j : ℕ) (hb : b ≠ 0)
     (hden : den ≠ 0) (hTranslatedCrossMul : (num - j * den) * b = den * a) :
-    normalizedValuationLoss q (shearMatrix (j : 𝓞 F) G) num den = normalizedValuationLoss q G a b := by
+    normalizedValuationLoss q (shearPoly (j : 𝓞 F) G) num den = normalizedValuationLoss q G a b := by
   have h := hTranslationInvariant2 F q G j (num - j * den) den
   rw [sub_add_cancel] at h
   rw [h]
@@ -47,14 +47,14 @@ theorem bounded_relations_of_shear_estimates : RelationDataFromShearAndBezout :=
     exact signBit (by simp [evalBinaryForm])
   obtain ⟨num, den, j, hTranslatedCrossMul, hden, hy, hlead, hCoeffEq, hCoeffSpec, hnum, hDenLog, hgcd⟩ :=
     hPAux F q G B a b hGNeZero hG hB hcoeff hb signBit
-  have hG' : (shearMatrix (j : 𝓞 F) G).IsHomogeneous q := (hA (𝓞 F) (j : 𝓞 F) G).1 q hG
+  have hG' : (shearPoly (j : 𝓞 F) G).IsHomogeneous q := (hA (𝓞 F) (j : 𝓞 F) G).1 q hG
   have hDiscrBound := squarefree_map_shear hA hS (j : 𝓞 F) G hsq
   obtain ⟨shearedForm, du, hDeriv, hΔ, hdisc, hDeltaBounds⟩ :=
-    hDiscr F q (shearMatrix (j : 𝓞 F) G) _ (by omega) hG' hDiscrBound hlead (sheared_coeff_bound_nonneg _ q B hB) hCoeffEq
+    hDiscr F q (shearPoly (j : 𝓞 F) G) _ (by omega) hG' hDiscrBound hlead (sheared_coeff_bound_nonneg _ q B hB) hCoeffEq
   obtain ⟨ζ, α, s, hs, hZetaPow2, hZetaSpec10, hRootSpec, hα⟩ := hFStep F r (by omega) _ hy
   obtain ⟨u, n, y₂, hn, hNumAbs, hsplit, hSplitBound, hSplitSpec⟩ := hSplit F r hr _ hy
   obtain ⟨bezoutA, tb, M₀, hM, hBezout, hBezoutDen, hBezoutLog⟩ := hBezoutAux F num den hden
-  have hSplitInst := hSplitData F q (shearMatrix (j : 𝓞 F) G) num den hden hy
+  have hSplitInst := hSplitData F q (shearPoly (j : 𝓞 F) G) num den hden hy
   rw [normalized_loss_shear_of_cross_mul hSc hTranslationInvariant2 q G hG a b num den j hb hden hTranslatedCrossMul] at hSplitInst
   refine ⟨⟨num, den, j, ζ, α, s, u, n, y₂, bezoutA, tb, M₀, shearedForm, du, hDeriv⟩, ?_⟩
   exact

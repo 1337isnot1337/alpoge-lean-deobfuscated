@@ -85,13 +85,13 @@ def LocalWronskianOrbitBounds : Prop := ∀ (D : Datum2) (c : ThetaCoordinateCha
 section
 variable {D : Datum2} (C : D.ThetaFamilyData)
 def IsThetaCorrespondencePair (M M' : ℕ) (α : SquareMatrix D.n ℚ) (u : (Fin (C.r M) → ℂ) × (Fin (C.r M') → ℂ)) : Prop :=
-  ∃ x ∈ D.X, Siegel2.Orthogonal2 (C.θ M x) u.1 ∧ Siegel2.Orthogonal2 (C.θ M' (modularAction D α x)) u.2
+  ∃ x ∈ D.X, Siegel2.NonzeroScalarProportional (C.θ M x) u.1 ∧ Siegel2.NonzeroScalarProportional (C.θ M' (modularAction D α x)) u.2
 structure AdmissibleLevelData (b M : ℕ) {a : ℕ} (𝒜 : Fin (a + 1) → SquareMatrix D.n ℚ) : Prop where
   lv : GradingRep M 𝒜 ∧ 𝒜 0 = 1
   sz : M + a + C.r M + C.r 3 + D.n ≤ b ∧ flagWeightsSatisfy b (C.ζ M) ∧ flagWeightsSatisfy b (C.ζ 3)
   logDetDefect : (∀ i, coeffBound2 b (IsThetaCorrespondencePair C M 3 (𝒜 i))) ∧ ∀ γ ∈ D.level2 3, coeffBound2 b (IsThetaCorrespondencePair C M M (castMap2 γ))
 structure BoundedData (c : ThetaCoordinateChange D) (F : ℕ → ℕ) (R : ℕ) : Prop where
-  sz : ContainsSpecialLinear2 R ∧ D.n + C.r 3 ≤ R ∧ ∃ k ≤ R, ∀ i, D.hFLe3 3 k fun y => C.θ 3 y i
+  sz : ContainsSpecialLinear2 R ∧ D.n + C.r 3 ≤ R ∧ ∃ k ≤ R, ∀ i, D.IsAutomorphicForm 3 k fun y => C.θ 3 y i
   con : ∀ y ∈ D.X, 1 ≤ R * (1 + ‖y‖) ^ R * blockMinGram D y ∧ ∃ γ ∈ D.level2 3, thetaMonomialSum D (C.θ 3) (C.𝒯 3) y * ‖act2 γ y‖ ≤ R
   mul : ∃ e ≤ R, ∃ u : D.level2 3 → ℝ, Summable u ∧ ∑' γ, u γ ≤ R ∧ ∀ y ∈ D.X, ∀ γ : D.level2 3, blockMinGram D (act2 γ.1 y) ^ e ≤ (1 + ‖y‖) ^ e * u γ
   hTheta25 : ∃ v₁ ∈ c.Ω, ∃ ε > (0 : ℝ), ∃ e ≤ R, ∀ t r, hasFamilySizeWithAdvice D t → r = ε * thetaMonomialSum D (C.θ 3) (C.𝒯 3) (t *ᵥ c.pt v₁) ^ e →
@@ -123,7 +123,7 @@ def BoundedPointsAndRepresentations : Prop := ForAllAdmissibleMatrixFamilies fun
 def ValuativeCongruenceLevel : Prop := ForAllAdmissibleMatrixFamilies fun {D} C b M _ _ => Ab (A 30 b) fun _ O => ∀ x ∈ D.X, ∀ γ ∈ D.level2 3, ∀ c₀, ¬ errorSubspace C x O → C.θ M x c₀ ≠ 0 →
   C.θ M (act2 γ x) c₀ ≠ 0 → (∀ i, embed2 (C.θ M) c₀ x i ∈ O ∧ O.valuation (embed2 (C.θ M) c₀ (act2 γ x) i - embed2 (C.θ M) c₀ x i) < 1) → γ ∈ D.level2 M
 def CoordinateFieldDegreeBound2 : Prop := ForAllAdmissibleMatrixFamilies fun {D} C b M _ 𝒜 => ∀ y (k : ComplexSubfield) [NumberField k] (r : ℝ), C.Support2 k y → BadPrimesBound C k y r → ∀ x ∈ D.X,
-  Siegel2.Orthogonal2 (C.θ 3 y) (C.θ 3 x) → ∀ c₀, ∃ (k' : ComplexSubfield) (_ : NumberField k'), (∀ j, etaOfScale C M 𝒜 c₀ x j ∈ k') ∧ (∀ z : ℂ, flagWeightsSatisfy b z → z ∈ k') ∧
+  Siegel2.NonzeroScalarProportional (C.θ 3 y) (C.θ 3 x) → ∀ c₀, ∃ (k' : ComplexSubfield) (_ : NumberField k'), (∀ j, etaOfScale C M 𝒜 c₀ x j ∈ k') ∧ (∀ z : ℂ, flagWeightsSatisfy b z → z ∈ k') ∧
     logRootDiscriminant2 k' + finrank ℚ k' ≤ (finrank ℚ k + 2) ^ A 33 b * (r + 1)
 def ThetaRatioHeightBound : Prop := ForAllImportedInputs fun C _ F R => ∃ c ≤ integerLogHeight (hxPolar F) R, ∀ y (k : ComplexSubfield) [NumberField k] (r : ℝ), C.Support2 k y → BadPrimesBound C k y r →
   C.HasIntegralHeightBound k y ((finrank ℚ k + 2) ^ c * (r + 1))

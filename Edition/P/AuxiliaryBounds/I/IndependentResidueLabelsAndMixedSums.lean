@@ -103,7 +103,7 @@ end Hilbert
 
 theorem quantitative_estimate_of_height_bound (L : Type) [Field L] [NumberField L] [IsGalois ℚ L] (hH : BandApproximantExists L) :
     CombinedHeightEstimate L := by
-  obtain ⟨c₀, hBaseEstimate⟩ := local_box_estimate_of_perturbation L hH (shearMatrix hH)
+  obtain ⟨c₀, hBaseEstimate⟩ := local_box_estimate_of_perturbation L hH (profile_perturbation_bound_of_band_approximant hH)
   refine ⟨max c₀ 12, ?_⟩
   intro w sc g hApply component2 σ _ _ hCardSigma S hFinite hi hVSub q _ z hq hqz hZBound J R D ε hFamilyEstimate hR1 hRG hGEq hε0 hLeOne Ω hOneLeOmega
     hMapRel2 Ps hPrimes2 π 𝔫 hπ s radius7 hs hSLe4 hRadiusNonneg3 N hNLeT hNBeta fiber3 _ _ _ hThetaLeRoot2 X Rx hU ν hνs hNuEq8

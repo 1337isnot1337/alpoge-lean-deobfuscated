@@ -28,7 +28,7 @@ theorem cell_projection_bound_of_effective {P : IntGL D.n} {c : ℝ} {C : ℕ} (
 end PureShimura2.LinearGroup.EffectiveHeightBounds4
 namespace PureShimura2.LinearGroup.CoordinateAgreement
 open Matrix Module PureShimura2.L PureShimura2.Datum2
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 theorem killing_form_bound_of_size {level16 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ContainsSpecialLinear2 level16) {D : Datum2} (sz : PureShimuraBounds2.Setup6.SizeAtMost2 D level16) (t : Vec2 D.n ℤ) (ht : ∀ i, |t i| ≤ level16) : ∃ B ≤ PureShimuraBounds2.A 9 level16, ∀ (v : SquareMatrix D.n ℤ) (s : ℕ), (∀ i j, |v i j| ≤ s) →
     |bounded_generated_field_properties D (v *ᵥ t) (v *ᵥ t)| ≤ (B * s ^ 2 : ℕ) := by
   obtain ⟨T, hT⟩ := Int.eq_ofNat_of_zero_le (Finset.sum_nonneg (s := .univ) fun i _ => abs_nonneg (t i))

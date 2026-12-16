@@ -28,7 +28,7 @@ def ForAllPowerOfTwoBlocks (Q : ∀ (g r j : ℕ) (B : MixedDatum g) (B' : Mixed
 structure RationalPeriodMap {g : ℕ} (B : MixedDatum g) (r M : ℕ) {κ : Type} [Fintype κ] (θ : Vec2 B.D.n ℝ → κ → ℂ) : Prop where
   level2 : 0 < M ∧ 3 ∣ M ∧ (∃ c 𝒯, MixedShimura2.Good g M c 𝒯) ∧ ∃ 𝒯, B.D.Base M θ 𝒯
   mod : ∃ 𝒯, Siegel2.F.ImportedModel (B.X r) (stateAt (MixedShimura2.co M) θ) 𝒯
-  sep : ∀ x ∈ B.X r, ∀ z ∈ B.X r, Siegel2.Orthogonal2 (stateAt (MixedShimura2.co M) θ x) (stateAt (MixedShimura2.co M) θ z) ↔ z ∈ relfinrank_bounds_of_orbit_card M {x}
+  sep : ∀ x ∈ B.X r, ∀ z ∈ B.X r, Siegel2.NonzeroScalarProportional (stateAt (MixedShimura2.co M) θ x) (stateAt (MixedShimura2.co M) θ z) ↔ z ∈ relfinrank_bounds_of_orbit_card M {x}
   alg : ∀ (l : B.L r) x, TorsionMatrixCompatibility l x → Siegel2.F.Subvariety2 (B.X r) (coordForm (stateAt (MixedShimura2.co M) θ)) (relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l x)) ∧
     Siegel2.F.dim (B.X r) (coordForm (stateAt (MixedShimura2.co M) θ)) (relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l x)) = hFinMod l x
 def RationalPeriodMapEventually : Prop := ∀ g, Siegel2.EventuallyOnPositiveMultiples fun M => 3 ∣ M → ∀ r (B : MixedDatum g) (κ : Type) [Fintype κ] (θ : _ → κ → ℂ) 𝒯, B.D.Base M θ 𝒯 → RationalPeriodMap B r M θ

@@ -19,13 +19,13 @@ theorem exists_bound_on_unit_ball (B : ι → MvPolynomial κ ℂ) : ∃ C : ℝ
   ((isCompact_closedBall (0 : κ → ℂ) 1).exists_bound_of_continuousOn (continuous_pi fun i =>
     continuous_eval (B i)).continuousOn).imp fun C h => ⟨(norm_nonneg _).trans (h 0 (mem_closedBall_self zero_le_one)),
       fun u m => h u (mem_closedBall_zero_iff.2 m)⟩
-theorem scale_transfer_props {u : κ → ℂ} {t : ℝ} (t0 : 0 < t) (h : ‖u‖ ≤ t) : ∃ v : κ → ℂ, ‖v‖ ≤ 1 ∧ u = (t : ℂ) • v :=
+theorem exists_norm_le_one_eq_smul {u : κ → ℂ} {t : ℝ} (t0 : 0 < t) (h : ‖u‖ ≤ t) : ∃ v : κ → ℂ, ‖v‖ ≤ 1 ∧ u = (t : ℂ) • v :=
   ⟨(t : ℂ)⁻¹ • u, by rw [norm_smul, norm_inv, Complex.norm_of_nonneg t0.le]; exact (inv_mul_le_one₀ t0).2 h,
     (smul_inv_smul₀ (Complex.ofReal_ne_zero.2 t0.ne') u).symm⟩
 theorem norm_eval_homogeneous_le_pow {B : ι → MvPolynomial κ ℂ} (h : ∀ i, (B i).IsHomogeneous w) :
     ∃ C : ℝ, ∀ u : κ → ℂ, ‖fun i => eval u (B i)‖ ≤ C * (1 + ‖u‖) ^ w := (exists_bound_on_unit_ball B).imp fun C a u => by
   have t0 : 0 < 1 + ‖u‖ := by positivity
-  obtain ⟨v, m, e⟩ := scale_transfer_props t0 (le_add_of_nonneg_left zero_le_one)
+  obtain ⟨v, m, e⟩ := exists_norm_le_one_eq_smul t0 (le_add_of_nonneg_left zero_le_one)
   generalize 1 + ‖u‖ = t at t0 e
   rw [e, show (fun i => eval ((t : ℂ) • v) (B i)) = (t : ℂ) ^ w • fun i => eval v (B i) from funext fun i => degree_scaleCols_le (h i) _ v,
     norm_smul, norm_pow, Complex.norm_of_nonneg t0.le, mul_comm]
@@ -35,7 +35,7 @@ theorem root_norm_le_of_monic_homogeneous {P : Polynomial (MvPolynomial κ ℂ)}
   obtain ⟨C, C0, hC⟩ := exists_bound_on_unit_ball fun i : Fin P.natDegree => P.coeff i
   refine ⟨C + 1, by positivity, fun u a u0 e => ?_⟩
   have t0 := norm_pos_iff.2 u0
-  obtain ⟨v, n, e'⟩ := scale_transfer_props t0 le_rfl
+  obtain ⟨v, n, e'⟩ := exists_norm_le_one_eq_smul t0 le_rfl
   generalize ‖u‖ = t at t0 e'
   have t1 := Complex.ofReal_ne_zero.2 t0.ne'
   obtain ⟨a, rfl⟩ : ∃ b, a = (t : ℂ) ^ k * b := ⟨_, (mul_div_cancel₀ a (pow_ne_zero k t1)).symm⟩

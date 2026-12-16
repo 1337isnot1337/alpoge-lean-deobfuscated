@@ -124,7 +124,7 @@ theorem chart_exists_of_local_ring : GeometricInputs → LocalRingExists → Cha
   have hValAux2 := AB ((hMemAdjoinIff _).2 ⟨exists_eval_det_ne_zero_of_indep G ι κ, rfl⟩)
   have hValOne : W.valuation (eval₂ (algebraMap K R) (fun j => x j / x l) (exists_eval_det_ne_zero_of_indep G ι κ)) = 1 := valuation_eq_one_iff7.2 ⟨δ0, hBSubW _ hValAux2, hBSubW _ ((dom _ hValAux2).2 hSelect)⟩
   rw [show (fun j => x j / x l) = (x l)⁻¹ • x from funext fun j => div_eq_inv_mul _ _] at hValOne
-  have hFrames : UniformBounds2.hFLe3 (Sum.elim Empty.elim fun u : Unit × Fin n => y u.2) (D ∘ GenericPointBounds.emptySumUnitProdFinEquiv n) := by
+  have hFrames : UniformBounds2.TranscendenceBasisWithDualDerivations (Sum.elim Empty.elim fun u : Unit × Fin n => y u.2) (D ∘ GenericPointBounds.emptySumUnitProdFinEquiv n) := by
     have := GenericPointBounds.homogeneousCoefficients_comp_equiv (GenericPointBounds.emptySumUnitProdFinEquiv n) homogeneousCoefficients_comp_equiv
     rwa [show y ∘ GenericPointBounds.emptySumUnitProdFinEquiv n = Sum.elim Empty.elim fun u : Unit × Fin n => y u.2 from funext (by rintro (⟨⟨⟩⟩ | _); rfl)] at this
   exact (o.baseExport N n d 0 M K K R _ Empty Unit (algebraMap K R) G Empty.elim _ Fin.elim0 (fun _ => x) _ g hd

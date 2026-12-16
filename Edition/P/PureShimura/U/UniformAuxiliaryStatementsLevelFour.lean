@@ -52,20 +52,20 @@ theorem ModularFormTailDecay.to_combined_input : ModularFormTailDecay  → bound
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance ModularFormTailDecay.coe : Coe (ModularFormTailDecay ) (boundedQuotientFamily ) := ⟨ModularFormTailDecay.to_combined_input⟩
 def PeakSectionApprox : Prop := uniformDiscriminantStatement (degree19 := (PureShimuraBounds2.WeightedTensor.affineLineGrading 32)) (Sₜ := PureShimuraBounds2.WeightedTensor.KernelTestBounds.top) fun c D X => ∀ (Z k : ℕ) y (b : ℂ) (ℓ : Vec2 D.n ℂ →L[ℂ] ℂ), IsReduced2 D Z y → (X + Z + 2) ^ c ≤ k → ‖b‖ ≤ 1 →
-  (∀ v, ‖ℓ v‖ ^ 2 ≤ ‖star v ⬝ᵥ (D.twistedKillingForm y).map ofReal *ᵥ v‖) → ∃ f, D.hFLe3 3 k f ∧ (∀ x ∈ D.X, norm2 D k f x ≤ c) ∧
+  (∀ v, ‖ℓ v‖ ^ 2 ≤ ‖star v ⬝ᵥ (D.twistedKillingForm y).map ofReal *ᵥ v‖) → ∃ f, D.IsAutomorphicForm 3 k f ∧ (∀ x ∈ D.X, norm2 D k f x ≤ c) ∧
     ∀ x, approxClosure D (1 / k) x y → ‖f x * D.idx5 (EntrywiseAnalyticAt.tensor2 D y) x ^ k / √(EntrywiseAnalyticAt.blockMinGram D y ^ k) - b - ℓ (D.co y x)‖ ≤ 1 / k ^ 3
 theorem PeakSectionApprox.to_combined_input : PeakSectionApprox  → LocalApproximation  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance PeakSectionApprox.coe : Coe (PeakSectionApprox ) (LocalApproximation ) := ⟨PeakSectionApprox.to_combined_input⟩
 def BoundedWeightDominatingSections : Prop := uniformDiscriminantStatement (degree19 := (PureShimuraBounds2.WeightedTensor.affineLineGrading 40)) (Sₜ := PureShimuraBounds2.WeightedTensor.KernelTestBounds.top) fun c D X => ∀ M, 0 < M → 3 ∣ M → ∃ w r, 0 < w ∧ w ≤ (X + M + 2) ^ c ∧ ∃ z : Vec2 D.n ℝ → Fin r → ℂ,
-  (∀ i, D.hFLe3 M w (z · i)) ∧ ∀ k f, D.hFLe3 M (w * k) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖z y‖ ^ k
+  (∀ i, D.IsAutomorphicForm M w (z · i)) ∧ ∀ k f, D.IsAutomorphicForm M (w * k) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖z y‖ ^ k
 theorem BoundedWeightDominatingSections.to_combined_input : BoundedWeightDominatingSections  → finiteCover  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance BoundedWeightDominatingSections.coe : Coe (BoundedWeightDominatingSections ) (finiteCover ) := ⟨BoundedWeightDominatingSections.to_combined_input⟩
-def SectionInterpolationVanishing : Prop := uniformDiscriminantStatement (degree19 := (PureShimuraBounds2.WeightedTensor.affineLineGrading 16)) (Sₜ := PureShimuraBounds2.WeightedTensor.KernelTestBounds.top) fun c D _ => ∀ M w (s : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D + 1) → ℂ), 0 < M → 3 ∣ M → 0 < w → (∀ i, D.hFLe3 M w (s · i)) →
-  (∀ k f, D.hFLe3 M (w * k) f → Int D.X Set.univ k f s) → ∀ k, c * w ≤ k → ∀ y ∈ D.X, ∀ g, D.IsHolomorphicAtIdentity g → ∃ f, D.hFLe3 M k f ∧ Control D k f ∧
+def SectionInterpolationVanishing : Prop := uniformDiscriminantStatement (degree19 := (PureShimuraBounds2.WeightedTensor.affineLineGrading 16)) (Sₜ := PureShimuraBounds2.WeightedTensor.KernelTestBounds.top) fun c D _ => ∀ M w (s : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D + 1) → ℂ), 0 < M → 3 ∣ M → 0 < w → (∀ i, D.IsAutomorphicForm M w (s · i)) →
+  (∀ k f, D.IsAutomorphicForm M (w * k) f → Int D.X Set.univ k f s) → ∀ k, c * w ≤ k → ∀ y ∈ D.X, ∀ g, D.IsHolomorphicAtIdentity g → ∃ f, D.IsAutomorphicForm M k f ∧ Control D k f ∧
     f y = g y ∧ (∀ v, D.pm D.y₀ *ᵥ v = v → posDef_succ_smul_sub_of_form_le D v f y = posDef_succ_smul_sub_of_form_le D v g y) ∧
-    ∀ x ∈ D.X, Siegel2.Orthogonal2 (s x) (s y) → f x = 0 ∨ ∃ γ ∈ D.level2 M, x = act2 γ y
+    ∀ x ∈ D.X, Siegel2.NonzeroScalarProportional (s x) (s y) → f x = 0 ∨ ∃ γ ∈ D.level2 M, x = act2 γ y
 theorem SectionInterpolationVanishing.to_combined_input : SectionInterpolationVanishing  → DerivationFromBoundedRelations  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance SectionInterpolationVanishing.coe : Coe (SectionInterpolationVanishing ) (DerivationFromBoundedRelations ) := ⟨SectionInterpolationVanishing.to_combined_input⟩
@@ -75,7 +75,7 @@ theorem InvariantFormDimensionBound.to_combined_input : InvariantFormDimensionBo
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance InvariantFormDimensionBound.coe : Coe (InvariantFormDimensionBound ) (coordinateDependenceTransfer ) := ⟨InvariantFormDimensionBound.to_combined_input⟩
 def BoundedCoordinateEmbedding : Prop := ∀ w₀, 0 < w₀ → uniformTransferStatementTop (degree19 := (PureShimuraBounds2.WeightedTensor.affineLineGrading 56)) (Sₜ := PureShimuraBounds2.WeightedTensor.Condition w₀) fun c D X _ _ => ∀ M, 0 < M → 3 ∣ M → ∃ w, w₀ ∣ w ∧ ∀ r (z : Vec2 D.n ℝ → Fin r → ℂ),
-  LinearIndependent ℂ (fun i (y : D.X) => z y i) → Span D D.X (D.hFLe3 M w) z → CoordinateRankEmbedding D M w z ((X + M + 2) ^ c)
+  LinearIndependent ℂ (fun i (y : D.X) => z y i) → Span D D.X (D.IsAutomorphicForm M w) z → CoordinateRankEmbedding D M w z ((X + M + 2) ^ c)
 theorem BoundedCoordinateEmbedding.to_combined_input : BoundedCoordinateEmbedding  → boundedSectionSpan  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance BoundedCoordinateEmbedding.coe : Coe (BoundedCoordinateEmbedding ) (boundedSectionSpan ) := ⟨BoundedCoordinateEmbedding.to_combined_input⟩
@@ -102,7 +102,7 @@ def UniformDescentOfSections : Prop := ∀ n, PureShimuraBounds2.WeightedTensor.
     ∀ p ∈ 𝓓, isIrreducibleDatum p.1 ∧ p.1.n = D.n ∧ AdmissibleExtension D' p.1 p.2 1 ((X + 2) ^ c) ∧ (∀ t' t B l' y, ExponentVector p.1 p.2 t' t → HasCompatibleGaloisLift D' B (t' 0) l' →
       reindexRat l' y = y → SubFamily D' B y → ∃ l, HasCompatibleGaloisLift p.1 ((X + B + 2) ^ c) (t 0) l ∧ reindexRat l (reindexRat p.2 y) = reindexRat p.2 y ∧
         SubFamily p.1 ((X + B + 2) ^ c) (reindexRat p.2 y)) ∧ ∃ j, D'.IsHolomorphicAtIdentity j ∧ ∀ M w r (z : _ → Fin r → ℂ) Δ, CoordinateRankEmbedding p.1 M w z Δ →
-        (∀ i, D'.hFLe3 M (e * w) fun y => j y ^ w * z (reindexRat p.2 y) i) ∧ ∀ M' k f, 0 < M' → D'.hFLe3 M' (e * w * k) f →
+        (∀ i, D'.IsAutomorphicForm M (e * w) fun y => j y ^ w * z (reindexRat p.2 y) i) ∧ ∀ M' k f, 0 < M' → D'.IsAutomorphicForm M' (e * w * k) f →
           Int D'.X Set.univ k f fun y => j y ^ w • z (reindexRat p.2 y)
 theorem UniformDescentOfSections.to_combined_input : UniformDescentOfSections  → embeddingFactorizationBound  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_

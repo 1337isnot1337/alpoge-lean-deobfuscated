@@ -200,13 +200,13 @@ theorem bounded_field_representations (left_supplement_of_base : UniformBounds2.
 variable [CharZero k] [Algebra k L] [Fintype σ] [DecidableEq σ]
 theorem jacobianDet_eq_one {z : σ → L} {D : σ → Derivation k L L} (h : ∀ a b, D a (z b) = if a = b then 1 else 0) : map_log_jacobian_det D z = 1 :=
   (congrArg _ (Matrix.ext fun a b => (h a b).trans Matrix.one_apply.symm)).trans Matrix.det_one
-theorem heightConductorBound_change_coords (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) {z z' : σ → L} {D D' : σ → Derivation k L L} (a : hFLe3 z' D) (b : hFLe3 z D') {O : ValuationSubring L} {m : ℕ} {g : L} {γ : O.ValueGroup}
+theorem heightConductorBound_change_coords (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) {z z' : σ → L} {D D' : σ → Derivation k L L} (a : TranscendenceBasisWithDualDerivations z' D) (b : TranscendenceBasisWithDualDerivations z D') {O : ValuationSubring L} {m : ℕ} {g : L} {γ : O.ValueGroup}
     (h : HasLogJacobianValuationBound D' O m g γ) : HasLogJacobianValuationBound D O m (map_log_jacobian_det D z ^ m * g) γ := h.imp fun u h => ⟨h.1, by
   rw [(logJacobian_eq_mul left_supplement_of_base a b).2 u, map_mul, map_mul, map_pow, mul_pow, mul_left_comm]
   exact mul_le_mul' le_rfl h.2⟩
-variable [Algebra k F] [Algebra F L] [IsScalarTower k F L] [Fintype τ] [DecidableEq τ] {t : τ → F} {D₀ : τ → Derivation k F F} (f₀ : hFLe3 t D₀)
+variable [Algebra k F] [Algebra F L] [IsScalarTower k F L] [Fintype τ] [DecidableEq τ] {t : τ → F} {D₀ : τ → Derivation k F F} (f₀ : TranscendenceBasisWithDualDerivations t D₀)
 section
-variable {s : σ → L} {E : τ ⊕ σ → Derivation k L L} (hHomogEDerivs : hFLe3 (Sum.elim (algebraMap F L ∘ t) s) E)
+variable {s : σ → L} {E : τ ⊕ σ → Derivation k L L} (hHomogEDerivs : TranscendenceBasisWithDualDerivations (Sum.elim (algebraMap F L ∘ t) s) E)
 include hHomogEDerivs
 theorem dual_inr_apply (a b : σ) : E (.inr a) (s b) = if a = b then 1 else 0 := (hHomogEDerivs.dual (.inr a) (.inr b)).trans (by simp)
 include f₀
@@ -253,8 +253,8 @@ variable [Algebra F M] [Algebra k M] [IsScalarTower k F M]
 include f₀ in
 theorem size (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (rel : UniformBounds2.BoundedSeminormKernelGenerators) (pow : UniformBounds2.GenericCompositumExists) {W κ Λ : Type} [Field W] [Algebra F W] [Algebra W L] [IsScalarTower F W L] [Fintype κ] [DecidableEq κ] [Fintype Λ] [DecidableEq Λ]
     {y : κ → W} {s : σ → L} {z : κ ⊕ σ → L} {D : κ ⊕ σ → Derivation F L L} (evalHom : FinitelyGeneratedExtension F W) (hFiniteW2 : FinitenessOverClosure F W) (interp : FinitenessOverClosure F L) (ty : IsTranscendenceBasis F y)
-    (scaled_chart_comparison_of_component_bounds : IsTranscendenceBasis W s) (hHomogCoeffs2 : hFLe3 z D) (sub : range s ⊆ range z) {m c l r : ℕ} {b : Fin l → F} {ψ : Fin r → W} {g : F}
-    (H : ForAllIndependentEmbeddings k F W (Λ × Fin r) fun _ _ _ _ _ ι => Good k t y ι m c b (g • commutator3 ψ ι)) {j : Λ × Fin r → L →ₐ[F] M} (P : IsIndependentCompositum j) {derivs2 : _} (hHomogDerivs : hFLe3 (k := k) (Z t z j) derivs2)
+    (scaled_chart_comparison_of_component_bounds : IsTranscendenceBasis W s) (hHomogCoeffs2 : TranscendenceBasisWithDualDerivations z D) (sub : range s ⊆ range z) {m c l r : ℕ} {b : Fin l → F} {ψ : Fin r → W} {g : F}
+    (H : ForAllIndependentEmbeddings k F W (Λ × Fin r) fun _ _ _ _ _ ι => Good k t y ι m c b (g • commutator3 ψ ι)) {j : Λ × Fin r → L →ₐ[F] M} (P : IsIndependentCompositum j) {derivs2 : _} (hHomogDerivs : TranscendenceBasisWithDualDerivations (k := k) (Z t z j) derivs2)
     {O : ValuationSubring M} (hRight14 : RelativeDerivation k O) (hIntegralOrDVR : ∀ (K : Type) [Field K] (f : K →+* M), (∀ a, f a ∈ O) ∨ IsDiscreteValuationRing (O.comap f)) :
     HasLogJacobianValuationBound derivs2 O m (g • commutator3 (fun i => map_log_jacobian_det D (Sum.elim (algebraMap W L ∘ y) s) ^ m * algebraMap W L (ψ i)) j)
       (ht (algebraMap F M ∘ b) O ^ c * ht (fun p : (Λ × Fin r) × (κ ⊕ σ) => j p.1 (z p.2)) O ^ (2 * Fintype.card ((Λ × Fin r) × σ) * m)) := by
@@ -267,7 +267,7 @@ theorem size (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates)
   obtain ⟨D₂, f₂⟩ := exists_homogeneousCoefficients left_supplement_of_base hHomogDerivs.fg (isTranscendenceBasis_sum_elim f₀.tb t1)
   obtain ⟨E, hHomogEDerivs⟩ := exists_homogeneousCoefficients left_supplement_of_base normForm (tb _ _ hHomogCoeffs2.tb)
   let ε := (Equiv.sumAssoc _ _ _).trans ((Equiv.refl τ).sumCongr (Equiv.prodSumDistrib (Λ × Fin r) κ σ).symm)
-  have f₃ : hFLe3 (k := k) (Sum.elim (algebraMap _ M ∘ Z t y j') fun p : (Λ × Fin r) × σ => j p.1 (s p.2)) (D₂ ∘ ε) := by
+  have f₃ : TranscendenceBasisWithDualDerivations (k := k) (Sum.elim (algebraMap _ M ∘ Z t y j') fun p : (Λ × Fin r) × σ => j p.1 (s p.2)) (D₂ ∘ ε) := by
     convert homogeneous_coefficients_comp_equiv f₂ ε using 1
     ext ((i | i) | i)
     exacts [rfl, e' _ _, rfl]

@@ -14,7 +14,7 @@ noncomputable section
 namespace PureShimura2.scaleFactor5.GaloisLimitConvergence
 open Matrix Complex Filter Topology Set AnalyticContinuation
 open EntrywiseAnalyticAt.P (base_point_mem_domain relMatrix)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open MvPolynomial (eval)
 variable {D : Datum2} {K : LocalAlgebraicChart D} {k r j : ℕ} {θ : Vec2 D.n ℝ → Fin r → ℂ} {f : ComplexFunction2 D} {p q : Vec2 D.n ℝ} {O U : Set (Vec2 D.n ℝ)}
   {ι : Type} {𝓕 : Filter ι} {F : ι → ComplexFunction2 D}
@@ -134,8 +134,8 @@ include it
 theorem eventually_injective_of_uniform_limit (intervalProjection2 : LocalImmersionStatement) (mt : InjectiveLimitStability) (hq : q ∈ D.X) (o : O ∈ 𝓝[D.X] q) {φ ψ : (ℂ ≃+* ℂ) → Vec2 D.n ℝ → Fin r → ℂ}
     (t : ∀ i, TendstoUniformlyOn (fun σ x => φ σ x i) (θ · i) hProd5 O ∧ TendstoUniformlyOn (fun σ x => ψ σ x i) (θ · i) hProd5 O)
     (g : ∀ᶠ σ in hProd5, withinBounds K k θ (φ σ) O σ ∧ withinBounds K k θ (ψ σ) O σ) :
-    (∃ x, Tendsto x hProd5 (𝓝[D.X] q) ∧ ∀ᶠ σ in hProd5, Orthogonal2 (φ σ (x σ)) (ψ σ q)) ∧
-      ∃ O' ∈ 𝓝[D.X] q, ∀ᶠ σ in hProd5, ∀ x ∈ O', ∀ x' ∈ O', Orthogonal2 (φ σ x) (φ σ x') → x = x' := by
+    (∃ x, Tendsto x hProd5 (𝓝[D.X] q) ∧ ∀ᶠ σ in hProd5, NonzeroScalarProportional (φ σ (x σ)) (ψ σ q)) ∧
+      ∃ O' ∈ 𝓝[D.X] q, ∀ᶠ σ in hProd5, ∀ x ∈ O', ∀ x' ∈ O', NonzeroScalarProportional (φ σ x) (φ σ x') → x = x' := by
   obtain ⟨I, inj, e⟩ := intervalProjection2 D K k r θ B q hq
   have h := fun i => (it D _).1.1 (B.2.2.1 i).1.1
   have c1 := fun i => intCast_mulVec_eq (K := K) (h i) (g.mono fun σ a => a.1.holomorphic hBlockEnd i) (t i).1
@@ -187,11 +187,11 @@ theorem eventually_injective_of_uniform_limit (intervalProjection2 : LocalImmers
   exact congrArg (K.pt ·.2) (a.2 v2 v3 (funext fun l => by
     simp [LocalAlgebraicChart.hat, pc x m.2, pc x' m'.2, e, mul_div_cancel_right₀ s v1]))
 include cn hDistLe6 b2
-theorem compare_of_coordinate_dependence (hyPolar : AdaptedProfileScheme) (pf : ValuationLowerBound2) (logDetDefect : BoundedGenericLift2) (sp : ModelTransitionBounds) (hq : q ∈ D.X) {c} (h : FormAlgebra c q) : ∃ (ρ C : ℝ) (m : ℕ) (G : Vec2 D.n ℝ → SquareMatrix D.n ℂ)
+theorem exists_uniform_convergent_galois_lift (hyPolar : AdaptedProfileScheme) (pf : ValuationLowerBound2) (logDetDefect : BoundedGenericLift2) (sp : ModelTransitionBounds) (hq : q ∈ D.X) {c} (h : FormAlgebra c q) : ∃ (ρ C : ℝ) (m : ℕ) (G : Vec2 D.n ℝ → SquareMatrix D.n ℂ)
     (φ : (ℂ ≃+* ℂ) → Vec2 D.n ℝ → Fin r → ℂ) (G' : (ℂ ≃+* ℂ) → Vec2 D.n ℝ → SquareMatrix D.n ℂ), D.n < ρ ∧
     (∀ i, TendstoUniformlyOn (fun σ x => φ σ x i) (θ · i) hProd5 (shiftedVertexProduct D q ρ)) ∧ (∀ y ∈ shiftedVertexProduct D q ρ, (G y).det ≠ 0 ∧
       ∀ x, Tendsto x hProd5 (𝓝[D.X] y) → Tendsto (fun σ => G' σ (x σ)) hProd5 (𝓝 (G y))) ∧ ∀ᶠ σ in hProd5, K.IsComponentwiseRelated (c σ) k θ (φ σ) ∧
-    withinBounds K k θ (φ σ) (shiftedVertexProduct D q ρ) σ ∧ ∀ x ∈ shiftedVertexProduct D q ρ, ‖φ σ x‖ ≤ C ∧ ∀ y ∈ D.X, Orthogonal2 (φ σ x) (σ ∘ θ y) → ∃ d : HasBoundedDuplicationModel D, d.σ = σ ∧
+    withinBounds K k θ (φ σ) (shiftedVertexProduct D q ρ) σ ∧ ∀ x ∈ shiftedVertexProduct D q ρ, ‖φ σ x‖ ≤ C ∧ ∀ y ∈ D.X, NonzeroScalarProportional (φ σ x) (σ ∘ θ y) → ∃ d : HasBoundedDuplicationModel D, d.σ = σ ∧
       d.y = y ∧ d.y' = x ∧ K.IsComponentwiseRelated d k θ (φ σ) ∧ d.h * (G y).map σ = d.s ^ (k * m) • ((c σ).h * G' σ x) ∧
         K.lam d ^ k = K.lam (c σ) ^ k := by
   obtain ⟨⟨_, -, g2, hgSpec⟩, -⟩ := hyPolar D K _ _ _ B
@@ -235,7 +235,7 @@ theorem trace_mul_neg (ch : N.BoundedFrobeniusPrime) (idealUnit : N.domainAutomo
   intro D K k r θ B p hp
   have ne := fun q => exists_formAlgebra_of_isAlgebraic hBlockEnd ch idealUnit K hp.1 ((el D).1 p hp).1 (q := q)
   obtain ⟨c, hc⟩ := ne p hp.1
-  obtain ⟨ρ, C, m, G, φ, G', n, t1, t2, g⟩ := compare_of_coordinate_dependence (K := K) cn hBlockEnd it hDistLe6 b2 B hyPolar pf logDetDefect sp hp.1 hc
+  obtain ⟨ρ, C, m, G, φ, G', n, t1, t2, g⟩ := exists_uniform_convergent_galois_lift (K := K) cn hBlockEnd it hDistLe6 b2 B hyPolar pf logDetDefect sp hp.1 hc
   obtain ⟨op, p0, -⟩ := b2 D p hp.1 ρ
   obtain ⟨p0, co⟩ := p0 n
   have pre : ∀ ρ, IsPreconnected (shiftedVertexProduct D p ρ) := fun ρ => inter_self (shiftedVertexProduct D p ρ) ▸ (hDistLe6 D p hp.1).2.2.1 p hp.1 ρ
@@ -278,7 +278,7 @@ theorem trace_mul_neg (ch : N.BoundedFrobeniusPrime) (idealUnit : N.domainAutomo
   suffices H : ∀ q ∈ U, ∃ d : (ℂ ≃+* ℂ) → HasBoundedDuplicationModel D, (∀ᶠ σ in hProd5, (d σ).σ = σ ∧ (d σ).y = q ∧ K.lam (d σ) ^ k = K.lam (c σ) ^ k) ∧
       Tendsto (fun σ => (d σ).y') hProd5 (𝓝 q) ∧ Tendsto (fun σ => (d σ).h) hProd5 (𝓝 1) ∧
       (∀ w f, k ∣ w → TaggedMatrixRank D w f → ∀ᶠ σ in hProd5, K.J (d σ) w f (S σ w f)) ∧ ∃ O ∈ 𝓝[D.X] q, ∀ᶠ σ in hProd5, ∀ x ∈ O, ∀ x' ∈ O,
-        Orthogonal2 (fun i => S σ k (θ · i) x) (fun i => S σ k (θ · i) x') → x = x' by
+        NonzeroScalarProportional (fun i => S σ k (θ · i) x) (fun i => S σ k (θ · i) x') → x = x' by
     choose! d hd using H
     exact ⟨S, d, n, fun q hq => ⟨((hd q hq).1.and (hd p p0).1).mono fun σ a => ⟨a.1.1, a.1.2.1, a.1.2.2.trans a.2.2.2.symm⟩,
       (hd q hq).2⟩, fun ι _ j f h => (al.and hEventuallyEqOn).mono fun σ a x m => ((a.1 ι j f h).2 x m).imp fun d z =>
@@ -286,7 +286,7 @@ theorem trace_mul_neg (ch : N.BoundedFrobeniusPrime) (idealUnit : N.domainAutomo
   intro q hq
   have hx := (op q hq).1
   obtain ⟨c', hc'⟩ := ne q hx
-  obtain ⟨ρ', _, _, _, ψ, _, n', s1, -, g'⟩ := compare_of_coordinate_dependence (K := K) cn hBlockEnd it hDistLe6 b2 B hyPolar pf logDetDefect sp hx hc'
+  obtain ⟨ρ', _, _, _, ψ, _, n', s1, -, g'⟩ := exists_uniform_convergent_galois_lift (K := K) cn hBlockEnd it hDistLe6 b2 B hyPolar pf logDetDefect sp hx hc'
   obtain ⟨op', q0, -⟩ := b2 D q hx ρ'
   obtain ⟨⟨x, x1, hxSpec10⟩, O, o, hSubset43⟩ := eventually_injective_of_uniform_limit (K := K) hBlockEnd it B intervalProjection2 mt hx (inter_mem (op q hq).2 (op' q (q0 n').1).2)
     (fun i => ⟨(t1 i).mono inter_subset_left, (s1 i).mono inter_subset_right⟩)

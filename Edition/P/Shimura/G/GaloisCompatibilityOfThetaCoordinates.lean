@@ -14,7 +14,7 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace MixedShimura3.ThetaConjugacy
 open PureShimura2 PureShimura2.LinearGroup MixedDatum
-open Siegel2 (Orthogonal2 CoordinateFamily)
+open Siegel2 (NonzeroScalarProportional CoordinateFamily)
 open Siegel2.F (GaloisRelated)
 open PureShimuraBounds2 (flagWeightsSatisfy MonotoneWithAckermannLowerBound)
 variable {F : ℕ → ℕ} {S : Scheme2} {g M R n : ℕ}

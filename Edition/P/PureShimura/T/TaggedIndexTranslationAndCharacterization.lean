@@ -21,7 +21,7 @@ noncomputable section
 namespace PureShimura2.hCoordBounds.On2
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2
 open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators Over PreservesIntegralityOnKernel queryKey)
-variable {p d N M M' : ℕ} [Fact p.Prime] {D : Datum2} {𝒞 : D.ThetaFamilyData} {α α' β β' : SquareMatrix D.n ℚ} {e : Environment D 𝒞 p} {E E' Z Z' : hFLe3 e}
+variable {p d N M M' : ℕ} [Fact p.Prime] {D : Datum2} {𝒞 : D.ThetaFamilyData} {α α' β β' : SquareMatrix D.n ℚ} {e : Environment D 𝒞 p} {E E' Z Z' : EnvironmentMatrix e}
   {y : Vec2 D.n ℝ} {b : LevelStructure2 e (3 * M)} {b' : LevelStructure2 e (3 * M')} {n n' : MatrixGroup e} {x : ℂ}
 section
 variable (h3 : 3 < p) (up : normProduct.DimensionUltraproduct e.𝒜)
@@ -120,7 +120,7 @@ theorem tagged_index_characterization_of_exists (w : boundedFiberWitnesses) (hSe
     exact ⟨⟨n, b⟩, (uniform_comparison_unit u).trans r⟩
   have B : ∀ α, TaggedIndex e N α D.y₀ → ∃ n : s, UniformPowerComparison e.w.V (netParams e n.1 * netParams e F) ((p : ℂ) ^ (2 * N) • (netParams e F * criterion_of_coordinate_denominators α)) := fun α g => by
     obtain ⟨-, h1, j, hjProp, h2⟩ := inducedMap N α g
-    obtain ⟨Γ, a, b, r⟩ := compare_of_coordinate_dependence hS f scale2 (K _ _ (isUnit_coprime_natCast e.w _)).2 (tagged_index_properties g).1 h1 hjProp h2
+    obtain ⟨Γ, a, b, r⟩ := exists_frobenius_fixed_upper_comparison hS f scale2 (K _ _ (isUnit_coprime_natCast e.w _)).2 (tagged_index_properties g).1 h1 hjProp h2
     obtain ⟨x, c, k, u, q⟩ := g1 Γ a fun i j => by rw [b, sub_self]; exact zero_mem _
     rw [q, complexify_mul2, Matrix.mul_assoc] at r
     exact hSCovers c ((uniform_comparison_unit u.1).trans r)

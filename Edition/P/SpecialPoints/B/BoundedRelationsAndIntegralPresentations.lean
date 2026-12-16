@@ -120,7 +120,7 @@ theorem rel (P : MvPolynomial (m.κ ⊕ ι) AlgNumbers) (z : aeval (Sum.elim m.z
   obtain ⟨ξ, g⟩ := exists_general_position_point m
   have e : ∀ P : MvPolynomial _ AlgNumbers, aeval (Sum.elim (hCrossIntegral m ξ) (T.ev ξ ∘ u)) P = 0 ↔ aeval (Sum.elim m.z u) P = 0 := fun P => by
     rw [← map_eq_zero_iff _ g, comp_aeval_apply]; exact Eq.congr_left (congrArg (aeval · P) (Sum.comp_elim ..).symm)
-  have := compare_of_coordinate_dependence h.1 h.2.1 defectIdeal c h.2.2.2.2.2 (a := hCrossIntegral m ξ) (c := T.ev ξ ∘ u) ⟨ξ, rfl⟩ (by
+  have := mem_ideal_span_of_aeval_eq_zero h.1 h.2.1 defectIdeal c h.2.2.2.2.2 (a := hCrossIntegral m ξ) (c := T.ev ξ ∘ u) ⟨ξ, rfl⟩ (by
     rintro _ ⟨x, rfl⟩ P y; rw [aeval_coordinates_eq_eval_aeval2, map_eq_zero_iff _ g] at y; rw [aeval_coordinates_eq_eval_aeval2, y, map_zero]) (fun i => (polynomial_dependence_map_iff g).2 (r i)) P ((e P).2 z)
   exact Ideal.span_mono (fun Q q => And.intro q.1 ((e Q).1 q.2)) this
 theorem bounded_joint_coordinate_range : coeffBound2 (A 25 R) (· ∈ Set.range fun x => (hCrossIntegral m x, fun i => T.ev x (u i))) := by

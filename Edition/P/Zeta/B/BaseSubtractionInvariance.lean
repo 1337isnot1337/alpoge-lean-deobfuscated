@@ -16,7 +16,7 @@ open scoped BigOperators NNReal
 namespace ZetaTheory.RealizationSystem.BaseSubtractionInvariance
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.CoordinateModels MetricCone ZeroEstimates
 
-def eventual_base_mem {κ T : Type} [DecidableEq κ] {m : ℕ} (k : κ) (X : SampleDomain → κ × T → ZMod m) : SampleDomain → κ × T → ZMod m :=
+def subtractOffBase {κ T : Type} [DecidableEq κ] {m : ℕ} (k : κ) (X : SampleDomain → κ × T → ZMod m) : SampleDomain → κ × T → ZMod m :=
   fun ω α => if α.1 = k then X ω α else X ω α - X ω (k, α.2)
 
 def subtractOnSet {κ T : Type} [DecidableEq κ] [DecidableEq T] {m : ℕ} (k : κ) (s : Finset (κ × T))
@@ -79,10 +79,10 @@ theorem subtractOnSet_preserves_cone [NeZero (p ^ n)] {κ T : Type} [Fintype κ]
 theorem subtractBase_preserves_cone [NeZero (p ^ n)] {κ T : Type} [Fintype κ] [DecidableEq κ] [Fintype T] [DecidableEq T]
     (k : κ) {X : SampleDomain → κ × T → ZMod (p ^ n)} (hX : Uniform2 X) {A : κ × T → ℕ → ℝ → ℝ≥0}
     (hA : ∀ α, IsDecreasingProfile n (A α)) (hle : ∀ i τ m, ∀ μ ∈ admissibleWindow p, A (i, τ) m μ ≤ A (k, τ) m μ) :
-    Uniform2 (eventual_base_mem k X) ∧ ZeroEstimates.Cone.coneSum2 S n A (eventual_base_mem k X) = ZeroEstimates.Cone.coneSum2 S n A X := by
-  have h : eventual_base_mem k X = subtractOnSet k (Finset.univ.filter fun α : κ × T => α.1 ≠ k) X := by
+    Uniform2 (subtractOffBase k X) ∧ ZeroEstimates.Cone.coneSum2 S n A (subtractOffBase k X) = ZeroEstimates.Cone.coneSum2 S n A X := by
+  have h : subtractOffBase k X = subtractOnSet k (Finset.univ.filter fun α : κ × T => α.1 ≠ k) X := by
     funext ω α
-    by_cases hα : α.1 = k <;> simp [eventual_base_mem, subtractOnSet, hα]
+    by_cases hα : α.1 = k <;> simp [subtractOffBase, subtractOnSet, hα]
   rw [h]
   exact subtractOnSet_preserves_cone S k hX hA hle _ fun α hα => (Finset.mem_filter.1 hα).2
 

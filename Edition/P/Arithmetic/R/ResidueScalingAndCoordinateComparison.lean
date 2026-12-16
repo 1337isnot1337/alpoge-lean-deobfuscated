@@ -78,7 +78,7 @@ theorem filtration_image_of_rel (hO : O ∈ rationalValuationRings K L) {β : �
 
 variable {n₁ n₂ n₃ n₄ k k' : ℕ} {A : Fin n₁ → L} {B : Fin n₂ → L} {A' : Fin n₃ → L} {B' : Fin n₄ → L}
 
-theorem scale_transfer_props {b : Set L} {μ ν μ' ν' : L} (h : Le b k k' 1 A B A' B') (m : μ ≠ 0) (n : ν' ≠ 0) :
+theorem le_scale_coords {b : Set L} {μ ν μ' ν' : L} (h : Le b k k' 1 A B A' B') (m : μ ≠ 0) (n : ν' ≠ 0) :
     Le b k k' (ν ^ k' * μ' ^ k / (μ ^ k' * ν' ^ k)) (fun i => μ * A i) (fun i => ν * B i) (fun i => μ' * A' i)
       fun i => ν' * B' i := by
   obtain ⟨j, i', H⟩ := h
@@ -115,8 +115,8 @@ theorem coordinate_comparison_of_residues (_h : HypWithHeightConstant) : LeDesce
   obtain ⟨ν, hNuNe, hNuAevalMem, _, ub⟩ := exists_residue_scale_with_unit o hb
   obtain ⟨μ', hMuSpec6, ra', _, hRa⟩ := exists_residue_scale_with_unit o ha'
   obtain ⟨ν', hNuSpec2, rb', _, ub'⟩ := exists_residue_scale_with_unit o hb'
-  have v₁ := mem_hom_iff_intertwines (scale_transfer_props (ν := ν) (μ' := μ') l₁ hMuNe hNuSpec2) hUnitA ub' (fun j => (hNuAevalMem j).le o) fun j => (ra' j).le o
-  have v₂ := mem_hom_iff_intertwines (scale_transfer_props (ν := ν') (μ' := μ) l₂ hMuSpec6 hNuNe) hRa ub (fun j => (rb' j).le o) fun j => (hAevalMem j).le o
+  have v₁ := mem_hom_iff_intertwines (le_scale_coords (ν := ν) (μ' := μ') l₁ hMuNe hNuSpec2) hUnitA ub' (fun j => (hNuAevalMem j).le o) fun j => (ra' j).le o
+  have v₂ := mem_hom_iff_intertwines (le_scale_coords (ν := ν') (μ' := μ) l₂ hMuSpec6 hNuNe) hRa ub (fun j => (rb' j).le o) fun j => (hAevalMem j).le o
   obtain ⟨l, hlEq⟩ := hO.2 _ ((O.valuation_le_one_iff _).1 v₁)
   refine ⟨l, fun z => ?_, fun β hβ => ?_⟩
   · rw [z, map_zero, sub_zero] at hlEq
@@ -124,7 +124,7 @@ theorem coordinate_comparison_of_residues (_h : HypWithHeightConstant) : LeDesce
     rw [← map_mul, show ν' ^ k * μ ^ k' / (μ' ^ k * ν ^ k') * (ν ^ k' * μ' ^ k / (μ ^ k' * ν' ^ k)) = 1 by
       field_simp, map_one] at this
     exact lt_irrefl _ this
-  obtain ⟨j, i', e⟩ := scale_transfer_props (ν := ν) (μ' := μ') (H _ (filtration_image_of_rel hO hβ)) hMuNe hNuSpec2
+  obtain ⟨j, i', e⟩ := le_scale_coords (ν := ν) (μ' := μ') (H _ (filtration_image_of_rel hO hβ)) hMuNe hNuSpec2
   refine ⟨j, i', fun i j' => ?_⟩
   obtain ⟨G, ⟨c, m, r⟩, e⟩ := e i j'
   have r₁ := R.mul o hlEq (((hAevalMem i).pow o k').mul o ((rb' j').pow o k))

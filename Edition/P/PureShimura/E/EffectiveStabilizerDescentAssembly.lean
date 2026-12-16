@@ -24,7 +24,7 @@ theorem effective_descent_of_stabilizer (S : Scheme2) (pf : ValuationLowerBound2
   generalize S.C D = C at hc hPrimary hSecondary ho st h o
   obtain ⟨hLevelBound, hLevelSpec, cp⟩ := id lv
   obtain ⟨k₀, wt⟩ := (first_index_card_le_two_pow_T C).full
-  have hThetaCoords : ∀ i, D.hFLe3 N k₀ fun x => C.θ 3 x i := fun i =>
+  have hThetaCoords : ∀ i, D.IsAutomorphicForm N k₀ fun x => C.θ 3 x i := fun i =>
     ⟨(first_index_card_le_two_pow_T C).holomorphic i, fun γ g => (heightSubmodule.P.automorphic_of_tuple_coord wt i).2 γ (LinearGroup.roundedWeight_le_scaled hLevelSpec g)⟩
   obtain ⟨r, hRSpec, powAct⟩ := continuous_automorphy_det D C N k₀ hLevelBound hLevelSpec wt
   obtain ⟨e, f, e0, hEBound, hf⟩ := integral_homogeneous_descent_of_fin D _ (C.θ 3) N k₀ w n B ψ hThetaCoords h r hRSpec
@@ -39,7 +39,7 @@ theorem effective_descent_of_stabilizer (S : Scheme2) (pf : ValuationLowerBound2
   have := pf p v k _ _ s (fun g => f (reindexRat g y)) (fun g => C.θ 3 (reindexRat g y)) _ _ ((X + 2) ^ (2 * c))
     ((r * (e * m) : ℕ) / E - E * (r * (e * n * w) : ℕ)) hSecondary.2.1 (by positivity) (by positivity) (fun g q => ⟨fun z => ?_,
       (hf _ (hMemX6 g (s2 q))).1, ?_⟩) fun σ hσ => ?_
-  · refine (discriminant_estimates_le_bound (ρ := r * e) (by positivity) hEPos8 n.cast_nonneg w.cast_nonneg hStAux d0 s.card.cast_nonneg (by linarith)
+  · refine (le_mul_pow_of_div_sub_le (ρ := r * e) (by positivity) hEPos8 n.cast_nonneg w.cast_nonneg hStAux d0 s.card.cast_nonneg (by linarith)
       (by linarith) (by linarith) ((Nat.cast_le.2 s1).trans ((Nat.cast_pow _ _).trans_le
         (pow_le_pow_left₀ hEPos8.le (by linarith) _))) ?_).not_gt hundred_le_lam
     push_cast at this

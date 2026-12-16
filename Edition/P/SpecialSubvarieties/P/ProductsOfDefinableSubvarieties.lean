@@ -86,7 +86,7 @@ theorem closed_slice {Z : Set (Fin j → P)} (h : F.Closed2 (piPower j Y) (coord
   · rw [Set.forall_mem_image]
     exact ⟨fun u f a => u.2 f a, fun u => ⟨update_mem_pi2 m hx, fun f a => u a⟩⟩
 theorem mem_closed_of_proj_equiv {Z : Set (Fin j → P)} (h : F.Closed2 (piPower j Y) (coordForm (scale2 θ)) Z) {p p' : Fin j → P} (m : p ∈ piPower j Y) (m' : p' ∈ Z)
-    (e : ∀ i, Orthogonal2 (θ (p i)) (θ (p' i))) : p ∈ Z := by
+    (e : ∀ i, NonzeroScalarProportional (θ (p i)) (θ (p' i))) : p ∈ Z := by
   obtain ⟨T, t1, rfl⟩ := h
   choose s s0 s1 using e
   refine ⟨m, fun f a => ?_⟩

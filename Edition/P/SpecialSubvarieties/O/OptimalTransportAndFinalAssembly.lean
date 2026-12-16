@@ -16,7 +16,7 @@ open Matrix PureShimura2 MixedShimura3 MixedShimura3.MixedDatum Set MvPolynomial
 open MixedShimura2.ProjectiveTransfer (closed_subset_ambient mem_closed_of_proportional proportional_refl closed_of_separating_functions exists_separator_of_closed)
 open PureShimuraBounds2.B.OptimalityTransfer (restrictedPreimage first_joint_of_inputs)
 open PureShimuraBounds2 (ContainsSpecialLinear2 A MonotoneWithAckermannLowerBound coeffBound2)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (coordForm)
 open GrowthBounds (E)
 theorem le_ack_iterate2 (k R : ℕ) : R ≤ A k R := ackIterate_mono (m := 0) k.zero_le R
@@ -76,13 +76,13 @@ omit [Fintype κ] in
 theorem SizeAtMost2.up {f : MvPolynomial κ ℤ} (h : SizeAtMost2 R f) (l : R ≤ R') : SizeAtMost2 R' f := ⟨h.1.trans l, fun m => (h.2 m).trans (Int.ofNat_le.2 l)⟩
 theorem HasBoundedAnnihilatingPolynomial.up {η : ℂ} (h : HasBoundedAnnihilatingPolynomial R η) (l : R ≤ R') : HasBoundedAnnihilatingPolynomial R' η := h.imp fun _ u => ⟨u.1, u.2.1.up l, u.2.2⟩
 omit [Fintype κ] in
-theorem orthogonal_trans3 {x y z : κ → ℂ} (h : Orthogonal2 x y) (h' : Orthogonal2 y z) : Orthogonal2 x z := by
+theorem orthogonal_trans3 {x y z : κ → ℂ} (h : NonzeroScalarProportional x y) (h' : NonzeroScalarProportional y z) : NonzeroScalarProportional x z := by
   obtain ⟨s, s0, rfl⟩ := h
   obtain ⟨t, t0, rfl⟩ := h'
   exact ⟨t * s, mul_ne_zero t0 s0, smul_smul _ _ _⟩
 omit [Fintype κ] in
-theorem mem_of_zariski_closure_image (z : Siegel2.F.Closed2 X (coordForm Θ) Z) {p x} (m : p ∈ X) (e : Orthogonal2 (Θ p) x)
-    (h : ∀ f : MvPolynomial κ ℂ, (∀ y, (∃ q ∈ Z, Orthogonal2 (Θ q) y) → eval y f = 0) → eval x f = 0) : p ∈ Z := by_contra fun u => by
+theorem mem_of_zariski_closure_image (z : Siegel2.F.Closed2 X (coordForm Θ) Z) {p x} (m : p ∈ X) (e : NonzeroScalarProportional (Θ p) x)
+    (h : ∀ f : MvPolynomial κ ℂ, (∀ y, (∃ q ∈ Z, NonzeroScalarProportional (Θ q) y) → eval y f = 0) → eval x f = 0) : p ∈ Z := by_contra fun u => by
   obtain ⟨_, ⟨k, f, hk, -, rfl⟩, f1, f2⟩ := exists_separator_of_closed z m u
   exact f2 ((ZilberPink3.P.homogeneous_zero_iff_proportional hk e).1 (h f fun y ⟨q, v, w⟩ => (ZilberPink3.P.homogeneous_zero_iff_proportional hk w).2 (f1 q v)))
 theorem outputMatrix (matrixCentralizer : ConeClosureDefinability) (b : ContainsSpecialLinear2 R) (k : Fintype.card κ ≤ R) (m : MapsTo σ (MixedShimura3.hermitianDomain2 D μ₀) X) (z : Siegel2.F.Closed2 X (coordForm Θ) Z) (d : complementDigitSum Θ R Z)
@@ -234,7 +234,7 @@ theorem final_assembly6 (fx : GrowthBounds.IsTrivialOn) (hOrderAux : formClosure
   · obtain ⟨_, rfl, q⟩ := h.ge ⟨μ', rfl, proportional_refl _⟩
     exact (mp.sep _ m _ m').1 q
   · obtain ⟨c1, c2, -⟩ := op V (opt n D μ₀ h₀ Λ Λ V le_rfl gp.1 gp.1 v).1
-    refine ⟨{f | ∀ y, (∃ q ∈ hom_isSaturated (B.X r) Θ e.σ V, Orthogonal2 (Θ q) y) → eval y f = 0}, c2.symm.trans (Set.ext fun μ => and_congr_right fun u =>
+    refine ⟨{f | ∀ y, (∃ q ∈ hom_isSaturated (B.X r) Θ e.σ V, NonzeroScalarProportional (Θ q) y) → eval y f = 0}, c2.symm.trans (Set.ext fun μ => and_congr_right fun u =>
       ⟨?_, fun h => mem_of_zariski_closure_image c1 (mp.mem u) (proportional_refl _) fun f t => h f t _ ⟨μ, rfl, proportional_refl _⟩⟩)⟩
     rintro h f t x ⟨_, rfl, w⟩
     exact t x ⟨_, h, w⟩

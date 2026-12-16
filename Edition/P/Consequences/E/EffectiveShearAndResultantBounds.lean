@@ -17,7 +17,7 @@ namespace BoundedShearElimination
 
 theorem eval_shear_eq_aeval_cons {Ω : Type} [CommRing Ω] {m : ℕ} (c : Fin m → ℕ) (P : MvPolynomial (Fin (m + 1)) ℤ)
     (u : Fin m → Ω) (t : Ω) :
-    (shearMatrix c P).eval₂ (aeval u).toRingHom t = aeval (Fin.cons t fun i => u i + c i * t : Fin (m + 1) → Ω) P := by
+    (shearPoly c P).eval₂ (aeval u).toRingHom t = aeval (Fin.cons t fun i => u i + c i * t : Fin (m + 1) → Ω) P := by
   have h : (Polynomial.eval₂RingHom (aeval u).toRingHom t).comp (shearPolynomial2 c) =
       (aeval (Fin.cons t fun i => u i + c i * t : Fin (m + 1) → Ω)).toRingHom := by
     refine MvPolynomial.ringHom_ext (fun k => ?_) fun j => ?_
@@ -72,8 +72,8 @@ theorem finSuccEquiv_coeff_bounds {s : ℕ} (f : MvPolynomial (Fin (s + 1)) ℤ)
           rwa [finSuccEquiv_coeff_coeff] at hm'
 
 theorem shear_degree_and_coeff_bounds {m g : ℕ} (c : Fin m → ℕ) (hc : ∀ i, c i ≤ g) (P : MvPolynomial (Fin (m + 1)) ℤ)
-    (hP : P.totalDegree ≤ g) : (shearMatrix c P).natDegree ≤ g ∧ ∀ j, ((shearMatrix c P).coeff j).totalDegree ≤ g ∧
-      coeffNatAbsSum5 ((shearMatrix c P).coeff j) ≤ coeffNatAbsSum5 P * (g + 1) ^ g := by
+    (hP : P.totalDegree ≤ g) : (shearPoly c P).natDegree ≤ g ∧ ∀ j, ((shearPoly c P).coeff j).totalDegree ≤ g ∧
+      coeffNatAbsSum5 ((shearPoly c P).coeff j) ≤ coeffNatAbsSum5 P * (g + 1) ^ g := by
   have hIndexWeightEq := (total_degree_aeval_linear_le _ (total_degree_shear_subst_le_one c) P).trans hP
   have hw : ∀ j, coeffNatAbsSum5 (Fin.cases (X 0) (fun i => X i.succ + C (c i : ℤ) * X 0) j :
       MvPolynomial (Fin (m + 1)) ℤ) ≤ g + 1 := by
@@ -88,7 +88,7 @@ theorem shear_degree_and_coeff_bounds {m g : ℕ} (c : Fin m → ℕ) (hc : ∀ 
       omega
   refine ⟨?_, fun j => ⟨(finSuccEquiv_coeff_bounds _ j).1.trans hIndexWeightEq, (finSuccEquiv_coeff_bounds _ j).2.trans
     (size_aeval_le _ (by omega) hw P hP)⟩⟩
-  rw [shearMatrix, natDegree_finSuccEquiv]
+  rw [shearPoly, natDegree_finSuccEquiv]
   exact (degreeOf_le_totalDegree _ 0).trans hIndexWeightEq
 
 theorem det_degree_and_size_bounds {σ : Type} {n D : ℕ} {A : ℝ} (M : Matrix (Fin n) (Fin n) (MvPolynomial σ ℤ))
@@ -188,7 +188,7 @@ theorem elimination_bounds_of_lift : ∀ (G G' : ℕ → ℕ), ArithmeticCore.V.
   set K : ℕ := (g + 1) * (g * g + 1) ^ g * (g + 1) ^ g with hK
   have hK1 : 1 ≤ K := Nat.one_le_iff_ne_zero.2 (by positivity)
   have hExpGe : 1 ≤ Real.exp h := Real.one_le_exp hh
-  set F := shearMatrix c f₀ with hF
+  set F := shearPoly c f₀ with hF
   have hFs := shear_degree_and_coeff_bounds c hcg f₀ (hIndexWeightEq f₀ hfZeroMem3)
   have hFc : ∀ j, (F.coeff j).totalDegree ≤ g ∧ (coeffNatAbsSum5 (F.coeff j) : ℝ) ≤ (g + 1) ^ g * Real.exp h := fun j => by
     refine ⟨(hFs.2 j).1, ?_⟩
@@ -196,7 +196,7 @@ theorem elimination_bounds_of_lift : ∀ (G G' : ℕ → ℕ), ArithmeticCore.V.
     have h2 := ((sized_iff_degree_and_size_le _ _ _).1 (hI f₀ hfZeroMem3)).2
     nlinarith [pow_pos (show (0 : ℝ) < g + 1 by positivity) g]
   let H : (Fin g → MvPolynomial (Fin (m + 1)) ℤ) → ℕ → Polynomial (MvPolynomial (Fin m) ℤ) :=
-    fun φ l => shearMatrix c (∑ k : Fin g, C ((l : ℤ) ^ (k : ℕ)) * φ k)
+    fun φ l => shearPoly c (∑ k : Fin g, C ((l : ℤ) ^ (k : ℕ)) * φ k)
   have hHs : ∀ φ : Fin g → MvPolynomial (Fin (m + 1)) ℤ, (∀ k, φ k ∈ I) → ∀ l ≤ g * g, (H φ l).natDegree ≤ g ∧
       ∀ j, ((H φ l).coeff j).totalDegree ≤ g ∧ (coeffNatAbsSum5 ((H φ l).coeff j) : ℝ) ≤ K * Real.exp h := by
     intro φ hφ l hl

@@ -525,7 +525,7 @@ theorem transport_step_witness_one {S : Scheme2} (lv : F.CanonicalHeights2) (min
   rw [← PrimeFiltrationFamily.realMatrix_evalPolynomial_eq_cast] at st
   refine ⟨_, _, _, mp, ⟨t1, ⟨hom_mul (hom_mul (hw _ hg) hIgnore.reg.1) (hw _ (inv_mem hg)), ⟨N, by omega, t2⟩, mp ▸ hMapEq ▸ hIgnore.sep⟩,
     hComp10 _ ⟨t1.1.1, g1.1.2.1, realSpan_le_realSpan_iff.2 hMapLe t1.1.2.2⟩, hMapLe⟩, ⟨d, by omega, hCase7.1, j, fun π hπ e2 a hA2 i => ?_⟩,
-    exists_torsion_mul_eval_ne_zero wf scaleChain hReach hChartSpec9 (hw _ hg).1 hUnit cg, forwardStep_mono st.2 (by omega) (dvd_mul_right _ _), forwardStep_mono st.1 (by omega) (dvd_mul_right _ _)⟩
+    isAnalyticallyIrreducible_map_mulVecLin wf scaleChain hReach hChartSpec9 (hw _ hg).1 hUnit cg, forwardStep_mono st.2 (by omega) (dvd_mul_right _ _), forwardStep_mono st.1 (by omega) (dvd_mul_right _ _)⟩
   obtain ⟨π₀, h0, sc⟩ := semiconj_adjoin (W := hMem8 (queryKey g.1)) (𝒜 := Algebra.adjoin ℂ {hMem8 δ}) (fun _ h => ⟨_, Algebra.self_mem_adjoin_singleton _ _, by
     rw [h, SemiconjBy, mm, mm, mul_assoc, mul_eq_one_comm.1 e3, mul_one]⟩) π hπ
   have e0 : π₀ * π₀ = π₀ := hUnit.mul_left_cancel (by rw [(sc.mul_right sc).eq, e2, sc.eq])

@@ -113,14 +113,14 @@ theorem exists_root_of_pow_eq {n : ℕ} (hn : 0 < n) : extendedDegree (fun _ : U
     rw [show logHeight2 z = _ from logHeight_eq_number_field h0 _ ⟨z, m⟩, (mul_eq_zero.1 a.symm).resolve_left (by positivity), zero_div]
 end
 
-theorem ratios_eq_of_proportional {κ : Type} {x y : κ → ℂ} (h : Orthogonal2 x y) : mem_roots_map_of_eval_eq_zero y = mem_roots_map_of_eval_eq_zero x := by
+theorem ratios_eq_of_proportional {κ : Type} {x y : κ → ℂ} (h : NonzeroScalarProportional x y) : mem_roots_map_of_eval_eq_zero y = mem_roots_map_of_eval_eq_zero x := by
   obtain ⟨s, s0, rfl⟩ := h
   exact funext fun _ => mul_div_mul_left _ _ s0
 
-theorem proportional_normalized {A κ : Type} {θ : A → κ → ℂ} {p : A} {c : κ} (h : θ p c ≠ 0) : Orthogonal2 (θ p) (F.embed2 θ c p) :=
+theorem proportional_normalized {A κ : Type} {θ : A → κ → ℂ} {p : A} {c : κ} (h : θ p c ≠ 0) : NonzeroScalarProportional (θ p) (F.embed2 θ c p) :=
   ⟨_, inv_ne_zero h, funext fun _ => div_eq_inv_mul _ _⟩
 
-theorem homogeneous_zero_iff_proportional {κ : Type} {P : MvPolynomial κ ℂ} {k : ℕ} (h : P.IsHomogeneous k) {x y : κ → ℂ} (e : Orthogonal2 x y) :
+theorem homogeneous_zero_iff_proportional {κ : Type} {P : MvPolynomial κ ℂ} {k : ℕ} (h : P.IsHomogeneous k) {x y : κ → ℂ} (e : NonzeroScalarProportional x y) :
     eval y P = 0 ↔ eval x P = 0 :=
   eq_zero_iff_of_proportional (θ := id) (K := Set.univ) ⟨k, P, h, fun _ => trivial, rfl⟩ e
 
@@ -158,7 +158,7 @@ theorem partial_eval_homogeneous (a : μ → ℂ) {P : MvPolynomial (μ ⊕ κ) 
   exacts [isHomogeneous_C _ _, isHomogeneous_X _ _]
 
 theorem weighted_zero_iff_proportional (a : μ → ℂ) {P : MvPolynomial (μ ⊕ κ) ℤ} {k : ℕ} (h : P.IsWeightedHomogeneous (wt μ κ) k) {x y : κ → ℂ}
-    (e : Orthogonal2 x y) : aeval (Sum.elim a y) P = 0 ↔ aeval (Sum.elim a x) P = 0 := by
+    (e : NonzeroScalarProportional x y) : aeval (Sum.elim a y) P = 0 ↔ aeval (Sum.elim a x) P = 0 := by
   rw [← eval_map_int_cast_eq_aeval, ← eval_map_int_cast_eq_aeval, ← eval_partial_eval, ← eval_partial_eval, homogeneous_zero_iff_proportional (partial_eval_homogeneous a h) e]
 
 variable [Fintype μ] [Fintype κ]

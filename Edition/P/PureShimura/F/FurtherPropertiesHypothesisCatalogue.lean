@@ -18,7 +18,7 @@ open hDivMulLe (QuasiperiodicLift IsNonvanishingForm2)
 open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 bound_of_combined_polynomial_families periodGraphQuotient toR intToRat IsInfinitesimallySymplectic EventuallyOnPositiveMultiples)
 
 def ThetaQuotientGaloisBound : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ τ ∈ siegelProof g, ∀ N : ℕ, 0 < N → ∃ T : Finset ℂ, T.card ≤ 8 * (M * N) ^ (4 * g + 2) ∧
-  ∀ σ : ℂ ≃+* ℂ, (∀ z, z ^ (2 * (M * N) ^ 2) = 1 → σ z = z) → Siegel2.Orthogonal2 (bound_of_combined_polynomial_families M τ) (σ ∘ bound_of_combined_polynomial_families M τ) → ∀ i j,
+  ∀ σ : ℂ ≃+* ℂ, (∀ z, z ^ (2 * (M * N) ^ 2) = 1 → σ z = z) → Siegel2.NonzeroScalarProportional (bound_of_combined_polynomial_families M τ) (σ ∘ bound_of_combined_polynomial_families M τ) → ∀ i j,
     σ (bound_of_combined_polynomial_families (M * N) τ i / bound_of_combined_polynomial_families (M * N) τ j) ∈ T
 def IntegralBoundedRelation {A κ : Type} [Fintype κ] (X : Set A) (B : ℝ) (k : ℕ) (a : A → ℂ) (b : A → κ → ℂ) : Prop := W.IntegralBoundedRelation X B k a b ∧
   ∀ y ∈ X, ∀ (l : ℂ) (β : ℝ), (∀ i, IsBoundedAlgebraic β (l * b y i)) → IsBoundedAlgebraic (B + k * β) (l ^ k * a y)
@@ -97,7 +97,7 @@ def thetaRatioHeightBound : Prop := ∀ g, EventuallyOnPositiveMultiples fun M =
 def existsGradedFamily : Prop := ForAllLatticeBases CoordStepRel (fun τ : ℕ × ℝ => 0 < τ.1 ∧ 0 < τ.2) fun c τ D X y₀ t => ∀ M k B T, 0 < M → 3 ∣ M →
   ∃ F, StructuralData D y₀ t τ.2 (D.level2 M) B T (τ.1 * k) ((X + M + k + B + T + 2) ^ c) F
 def boundedHeightBasis : Prop := ForAllLatticeBases CoordStepRel (fun w₀ : ℕ => 0 < w₀) fun c w₀ D X _ t => ∀ M w B, 0 < M → 3 ∣ M → w₀ ∣ w →
-  ∃ (r : ℕ) (z : Vec2 D.n ℝ → Fin r → ℂ) (w' : ℕ) (v : _), LinearIndependent ℂ (fun i (y : D.X) => z y i) ∧ Span D D.X (D.hFLe3 M w) z ∧
+  ∃ (r : ℕ) (z : Vec2 D.n ℝ → Fin r → ℂ) (w' : ℕ) (v : _), LinearIndependent ℂ (fun i (y : D.X) => z y i) ∧ Span D D.X (D.IsAutomorphicForm M w) z ∧
     w' ≤ (X + M + w + 2) ^ c ∧ IsNonvanishingForm2 D (D.level2 M) w' v ∧ ∀ l y, HasCompatibleGaloisLift D B (t 0) l → reindexRat l y = y → SubFamily D B y → v y ≠ 0 → z y ≠ 0 →
       HasBoundedRepresentative ((X + M + w + B + 2) ^ c) (z y)
 

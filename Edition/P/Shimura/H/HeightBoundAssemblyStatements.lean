@@ -11,7 +11,7 @@ set_option linter.unusedVariables false
 noncomputable section
 namespace MixedShimura3.RelationInput
 open MvPolynomial PureShimura2 MixedDatum
-open Siegel2 (Orthogonal2 CoordinateFamily)
+open Siegel2 (NonzeroScalarProportional CoordinateFamily)
 open Siegel2.F (GaloisRelated formsOver)
 open MixedShimura2.Special2 (ComplexSubfield mem_roots_map_of_eval_eq_zero ht logRootDiscriminant2 isInertConjugate IsInertiaOnAlgebraic specializationData4 beta2 ratios_eq_of_proportional ratios_eq_of_galois_translate)
 open Module (finrank)
@@ -24,7 +24,7 @@ end
 noncomputable section
 namespace MixedShimura3.RelationInput
 open PureShimura2 MixedDatum
-open Siegel2 (Orthogonal2 CoordinateFamily)
+open Siegel2 (NonzeroScalarProportional CoordinateFamily)
 open Siegel2.F (GaloisRelated formsOver coordForm)
 open MixedShimura2.Special2 (ComplexSubfield mem_roots_map_of_eval_eq_zero ht logRootDiscriminant2 isInertConjugate LaurentPoly specializationData4 smallAdmissibleCorrespondence hasSmallSubSpecial DiagonalTorsion HasBoundedDuplicationModel seq2 ratios_eq_of_proportional proportional_of_coordinate_ratios_eq ratios_eq_of_galois_translate ht_nonneg ht_eq mem_sup_adjoin_range numberField_sup_adjoin_range)
 open Module (finrank)
@@ -95,8 +95,8 @@ theorem _root_.MixedCoordinateModels.relation_bound_of_scheme_inputs {level8 : �
   obtain ⟨T, hTMem, nm, hn⟩ := hn p.1 pm.1
   obtain ⟨x, rfl, ex⟩ : ∃ x : B.P r, x.1 = T ∧ x.2 = p.2 := ⟨(T, p.2), rfl, rfl⟩
   have hXMem : x ∈ B.X r := ⟨hTMem.1, ex ▸ pm.2⟩
-  have hRefl : ∀ {κ : Type} (v : κ → ℂ), Orthogonal2 v v := fun v => ⟨1, one_ne_zero, (one_smul _ _).symm⟩
-  have hStateRel : Orthogonal2 (stateAt 𝒟.θ ((S.C B.D).θ M) p) (stateAt 𝒟.θ ((S.C B.D).θ M) x) :=
+  have hRefl : ∀ {κ : Type} (v : κ → ℂ), NonzeroScalarProportional v v := fun v => ⟨1, one_ne_zero, (one_smul _ _).symm⟩
+  have hStateRel : NonzeroScalarProportional (stateAt 𝒟.θ ((S.C B.D).θ M) p) (stateAt 𝒟.θ ((S.C B.D).θ M) x) :=
     proportional_product2 ((𝒟.sep _ pm.1 _ hTMem.1).2 (MixedShimura2.mem_orbit_hull _ hTMem)) (ex ▸ hRefl _)
   obtain ⟨periodWitness, hPeriodSpec⟩ := (((hDyadicTheta2 (RingEquiv.refl ℂ) rfl).2 p x ⟨pm, hXMem, hStateRel⟩).2 E fun _ _ => rfl).2 V hV
   obtain ⟨d1, k, _, hk, hKProp⟩ := MixedShimura2.Special2.finrank_adjoin_ratios_le A E K hEInK dl (ratios_eq_of_proportional hStateRel)
@@ -203,7 +203,7 @@ theorem _root_.MixedCoordinateModels.relation_bound_of_scheme_inputs {level8 : �
     simp only [ht, Fintype.sum_sum_type, add_div, Sum.elim_inl, Sum.elim_inr]] at hBoundK
   simp only [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, ← Finset.mul_sum, ← mul_add (𝒮.card : ℝ)] at e1
   have hOneLeFinrank : (1 : ℝ) ≤ finrank ℚ k := Nat.one_le_cast.2 hFinrankPos
-  have hHeightEst := discriminant_estimates_le_bound (Z := (finrank ℚ k : ℝ) ^ (2 * c + 2)) (W := W) hYBound z0 (ht_nonneg ω) hDiscrNonneg (Nat.cast_nonneg n) hOneLeFinrank hLogNNonneg lL α0 hYNonneg
+  have hHeightEst := le_mul_of_coupled_linear_bounds (Z := (finrank ℚ k : ℝ) ^ (2 * c + 2)) (W := W) hYBound z0 (ht_nonneg ω) hDiscrNonneg (Nat.cast_nonneg n) hOneLeFinrank hLogNNonneg lL α0 hYNonneg
     (Nat.cast_le.2 cS) (pow_le_pow_right₀ hOneLeFinrank le_add_self) (by
       rw [hY, mul_left_comm, ← pow_succ']
       exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hOneLeFinrank (by omega)) hWNonneg) hP (sj.trans_eq (by rw [hβ])) e1 (hβ ▸ e2) hZEq (hβ ▸ hBoundK)

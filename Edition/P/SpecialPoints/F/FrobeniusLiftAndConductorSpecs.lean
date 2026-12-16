@@ -64,7 +64,7 @@ def AlgebraicIdempotentExists : Prop := ∀ D R e, isBoundedDatum D R → scaleF
   (∀ i, flagWeightsSatisfy (F R) (a i)) ∧ (∀ i x, Y i * ad D.L ℤ x = ad D.L ℤ x * Y i) ∧ e.map Complex.ofReal = ∑ i, a i • criterion_of_coordinate_denominators (queryKey (Y i))
 def PrimeToPTorsionGeneration : Prop := ForAllBoundedTorusData fun _ c 𝔱 R => ∃ d ≤ F R, 0 < d ∧ GeneralPos.GeneralPosition2 c 𝔱 d
 def ModelValuationUpperSpec : Prop := ForAllBoundedModels fun _ m R => Ab (F R) fun _ V => extendLie.hDom5.Upper m V
-def GaloisEquivThetaRatios : Prop := ForAllBoundedDomains S fun D C R => ∀ k : ℕ, (∀ i, D.hFLe3 3 k fun y => C.θ 3 y i) → ∀ (σ : ℂ ≃+* ℂ) x x' x'' u u'' α β, (∀ a ∈ boundedAlgField (F R), σ a = a) →
+def GaloisEquivThetaRatios : Prop := ForAllBoundedDomains S fun D C R => ∀ k : ℕ, (∀ i, D.IsAutomorphicForm 3 k fun y => C.θ 3 y i) → ∀ (σ : ℂ ≃+* ℂ) x x' x'' u u'' α β, (∀ a ∈ boundedAlgField (F R), σ a = a) →
   D.EquivariantBasisChanges D α → D.EquivariantBasisChanges D β → C.GaloisCompatibleData σ x x' u → C.GaloisCompatibleData σ (translateWitt α x) x'' u'' → IsRationallyIntertwined u u'' α β → ∀ i j,
     σ (C.θ 3 (translateWitt α x) i / (D.idx5 (criterion_of_coordinate_denominators α) x ^ k * C.θ 3 x j)) = C.θ 3 (translateWitt β x') i / (D.idx5 (criterion_of_coordinate_denominators β) x' ^ k * C.θ 3 x' j)
 def ComplementaryIndex : Prop := ForAllBoundedDomains S fun _ C R => ∀ M, logT M R → IsPlaneNorm C M (F R)

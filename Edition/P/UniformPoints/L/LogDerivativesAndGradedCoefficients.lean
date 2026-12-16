@@ -48,7 +48,7 @@ theorem two_le_trdeg_of_tower {A B : Type} [Field A] [Field B] [Algebra A M] [Al
   rw [← trdeg_add_eq A B, ← trdeg_add_eq B K, ← one_add_one_eq_two]
   exact le_add_left (add_le_add (Cardinal.one_le_iff_pos.2 (trdeg_pos _ _)) (Cardinal.one_le_iff_pos.2 (trdeg_pos _ _)))
 variable [CharZero k] [Fintype σ] [DecidableEq σ]
-theorem exists_valuation_with_jacobian_bound (left_supplement_of_base : AnalyticFrameCoordinates) (hAdaptedBasis5 : adaptedBasisProperties) {z ξ : σ → M} {E : σ → Derivation k M M} (hHomog37 : hFLe3 z E) (n : map_log_jacobian_det E ξ ≠ 0) (x0 : ∀ i, ξ i ≠ 0) {a : σ → ℤ} (ha : ∀ i, δ (ξ i) / ξ i = a i)
+theorem exists_valuation_with_jacobian_bound (left_supplement_of_base : AnalyticFrameCoordinates) (hAdaptedBasis5 : adaptedBasisProperties) {z ξ : σ → M} {E : σ → Derivation k M M} (hHomog37 : TranscendenceBasisWithDualDerivations z E) (n : map_log_jacobian_det E ξ ≠ 0) (x0 : ∀ i, ξ i ≠ 0) {a : σ → ℤ} (ha : ∀ i, δ (ξ i) / ξ i = a i)
     {j : σ} (hEntryNe4 : a j ≠ 0) (s : ℤ) : ∃ O π, RelativeDerivation k O ∧ Uniform2 O π ∧ (∀ f ≠ 0, ∀ r : ℤ, δ f / f = r → (r ≠ 0 → O.valuation f ≠ 1) ∧ (r = s → 1 ≤ O.valuation f)) ∧
       ∀ u, (∀ i, u i ∈ O) → O.valuation (map_log_jacobian_det E u) ≤ O.valuation π * O.valuation (map_log_jacobian_det E ξ / ∏ i, ξ i) := by
   have := charZero_of_algebra k M
@@ -121,7 +121,7 @@ theorem eq_zero_of_zsmul_eq_zero (ty : Transcendental K y) {S : Set K} (n : ¬ A
   have le : adjoin k T ≤ (adjoin k S).map (IsScalarTower.toAlgHom k K M) := adjoin_le_iff.2 (h.trans (image_mono (subset_adjoin k S)))
   let e := (adjoin k S).equivMap (IsScalarTower.toAlgHom k K M)
   exact two_le_trdeg_of_tower ty n (e.symm.toAlgHom.comp (IntermediateField.inclusion le)).toRingHom fun x => (congrArg Subtype.val (e.apply_symm_apply (IntermediateField.inclusion le x))).symm
-variable {z : σ → K} {D : σ → Derivation k K K} {E : Option σ → Derivation k M M} (hHomog37 : hFLe3 z D) (hHomogExt4 : hFLe3 (Option.elim · y (algebraMap K M ∘ z)) E)
+variable {z : σ → K} {D : σ → Derivation k K K} {E : Option σ → Derivation k M M} (hHomog37 : TranscendenceBasisWithDualDerivations z D) (hHomogExt4 : TranscendenceBasisWithDualDerivations (Option.elim · y (algebraMap K M ∘ z)) E)
 include hHomog37 hHomogExt4
 theorem hRewrite7 (s : Option σ) (g : K) : E s (algebraMap K M g) = algebraMap K M (s.elim 0 fun b => D b g) := by
   have := hHomog37.sector_and_auxiliary_inputs
@@ -146,7 +146,7 @@ theorem commutator3 {f : Option σ → M} {a : Option σ → ℕ} (h : ∀ i, �
 theorem graded_section_bound_of_valuation_bounds (left_supplement_of_base : AnalyticFrameCoordinates) (hAdaptedBasis5 : adaptedBasisProperties) {𝒱 : Set (ValuationSubring M)} (hV : ∀ O ∈ 𝒱, ∀ g, HasLogJacobianValuationBound E O 1 g 1 → O.valuation g ≤ O.valuation (y ^ 2)⁻¹)
     (hU : ∀ a g, g ∈ R a ↔ ∀ O ∈ 𝒱, algebraMap K M g * y ^ a ∈ O)
     (hc : ∀ w > 0, ∀ g ∈ R w, ∀ O, RelativeDerivation k O → (∃ a, algebraMap K M a ∉ O) → ∀ π, Uniform2 O π → HasLogJacobianValuationBound E O w (algebraMap K M g * y ^ w * (y ^ 2)⁻¹ ^ w * π ^ (w - w ⌈/⌉ w)) 1)
-    (exists_integer_log_deriv_relation : ∀ (ξ : Option σ → M) Δ, hFLe3 (k := k) ξ Δ → ∀ J ≠ (0 : M), ∀ i₀, 2 ≤ Algebra.trdeg (adjoin k (range fun i => ξ i * Δ i J / J)) M →
+    (exists_integer_log_deriv_relation : ∀ (ξ : Option σ → M) Δ, TranscendenceBasisWithDualDerivations (k := k) ξ Δ → ∀ J ≠ (0 : M), ∀ i₀, 2 ≤ Algebra.trdeg (adjoin k (range fun i => ξ i * Δ i J / J)) M →
       ∃ a ≠ (0 : Option σ → ℤ), ∃ c : ℤ, a i₀ = 0 ∧ ∑ i, (a i : M) * (ξ i * Δ i J / J) = c)
     (al : Algebra.IsAlgebraic (adjoin k (Submodule.span k {f | ∃ a ≤ c, ∃ g ∈ R a, f = algebraMap K M g * y ^ a} : Set M)) M) :
     ∃ m ≤ 2 * (1 + (Fintype.card σ + 1) * c), 0 < m ∧ R m ≠ ⊥ ∧ Algebra.IsAlgebraic (adjoin k {a | ∃ g ∈ R m, ∃ g' ∈ R m, a = g / g'}) K := by

@@ -150,7 +150,7 @@ theorem bounded_subspace_datum (z : p ∈ s.Z) : closedBall p (3 / s.X p ^ 2 ^ (
   have : s.X p ^ 3 ≤ s.X p ^ 2 ^ (e + 3) := pow_le_pow_right₀ (by linarith) (by have := Nat.lt_two_pow_self (n := e + 3); omega)
   refine closedBall_subset_closedBall ((div_le_div_iff₀ (by positivity) (by linarith)).2 ?_)
   rw [Nat.cast_one]; nlinarith [mul_le_mul x x two_pos.le (by linarith)]
-def compare_of_coordinate_dependence : HasLocalProductExpansion N := { s with
+def restrictNonzero : HasLocalProductExpansion N := { s with
   U := {v ∈ s.U | F v ≠ 0}
   h := F
   X := fun p => s.X p ^ 2 ^ (e + 3)
@@ -159,12 +159,12 @@ def compare_of_coordinate_dependence : HasLocalProductExpansion N := { s with
   hh := ⟨hF, fun _ => And.right⟩
   shiftedVertexProduct := fun p z => ⟨(s.shiftedVertexProduct p z).1.trans (le_self_pow₀ (by linarith [hTwoLeX2 z]) (by positivity)), fun v hWitness =>
     ⟨closedBall_subset_domain z a.1 (bounded_subspace_datum z hWitness), fun n => by have := a.low z (lo p z) hWitness; rw [n] at this; norm_num at this⟩⟩ }
-theorem closure_step (h : F' ∈ s.𝓗) (a' : approxClosure s 1 e F') : approxClosure (compare_of_coordinate_dependence hF a lo) 3 0 F' := approxClosure.of_mem_and_local_norm_bound (s := compare_of_coordinate_dependence hF a lo) h fun p z v hWitness => by
+theorem closure_step (h : F' ∈ s.𝓗) (a' : approxClosure s 1 e F') : approxClosure (restrictNonzero hF a lo) 3 0 F' := approxClosure.of_mem_and_local_norm_bound (s := restrictNonzero hF a lo) h fun p z v hWitness => by
   rw [pow_zero, pow_one]
   exact (a'.2.2 p z v (bounded_subspace_datum (s := s) z hWitness)).trans (pow_two_pow_mono (s := s) z (Nat.le_add_right e 3))
-theorem exists_local_analytic_inverse : approxClosure (compare_of_coordinate_dependence hF a lo) 3 0 fun v => (F v)⁻¹ := ⟨le_rfl, ⟨1, one_mem _, fun v hWitness => by
+theorem exists_local_analytic_inverse : approxClosure (restrictNonzero hF a lo) 3 0 fun v => (F v)⁻¹ := ⟨le_rfl, ⟨1, one_mem _, fun v hWitness => by
   rw [pow_zero, pow_one]; exact inv_mul_cancel₀ hWitness.2⟩, fun p z v hWitness => by
-    rw [norm_inv, pow_zero, pow_one, inv_le_iff_one_le_mul₀ (norm_pos_iff.2 (((compare_of_coordinate_dependence hF a lo).shiftedVertexProduct p z).2 hWitness).2)]
+    rw [norm_inv, pow_zero, pow_one, inv_le_iff_one_le_mul₀ (norm_pos_iff.2 (((restrictNonzero hF a lo).shiftedVertexProduct p z).2 hWitness).2)]
     exact a.low z (lo p z) hWitness⟩
 end
 namespace IsSpecialPoint

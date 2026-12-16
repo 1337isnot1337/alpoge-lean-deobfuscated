@@ -85,7 +85,7 @@ theorem EndomorphismLevelData.huSpec3 (h : EndomorphismLevelData N τ V) (h' : E
   obtain ⟨hFirstCond, -, hSum8, -⟩ := (complex_structure_properties g).1 τ h.pt
   obtain ⟨hStep53, -, hFixed53, -⟩ := (complex_structure_properties g).1 τ' h'.pt
   have k := commute_of_mem_realSpan (𝔩 := 𝔷) (Z := hcLe2 τ) (Y := hcLe2 τ') (fun A hA => by
-    obtain ⟨c, A', hc, e1⟩ := T.scale_transfer_props A
+    obtain ⟨c, A', hc, e1⟩ := T.exists_int_multiple A
     refine ((rationalCentralizer τ).smul_mem_iff hc).1 (e1 ▸ h.ce A' fun k => T.intToRat_injective ?_)
     rw [T.rat_matrix_mul, T.rat_matrix_mul, e1, smul_mul_assoc, mul_smul_comm, (hOneLeZ2 A).1 hA _ ⟨k, rfl⟩])
     ((dvd_of_hat_eq_zero _).2 (by rintro _ ⟨k, rfl⟩; exact (h'.en k).1))

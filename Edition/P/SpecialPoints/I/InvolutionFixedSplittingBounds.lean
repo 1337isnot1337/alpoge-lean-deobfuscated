@@ -27,7 +27,7 @@ theorem ad_basepoint_eq_zero_of_sum_mul_eq_zero {t : Fin 2 → SquareMatrix D.n 
     have := domainPairMatrix_automorphism_invariant (h.1 i).1.1 D.y₀ v
     rwa [(h.1 i).2.2.1] at this
   have e1 : t 0 *ᵥ v + t 1 *ᵥ v = (-2 : ℝ) • v := by linear_combination (norm := module) e
-  have p := admissible_of_choice D.y₀ (t 0 *ᵥ v) (t 1 *ᵥ v)
+  have p := hPolar_parallelogram_law D.y₀ (t 0 *ᵥ v) (t 1 *ᵥ v)
   have e2 : hPolar D D.y₀ ((-2 : ℝ) • v) = 4 * hPolar D D.y₀ v := by
     simp only [hPolar, mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul]; ring
   rw [e1, e2, n, n] at p
@@ -173,7 +173,7 @@ theorem exists_framework_with_reduced_data (tr : HasPairedFlagTransfer) (hkLe3 :
   · exact congrArg _ ((congrArg _ (mulVec_sub _ _ _).symm).trans (domainPairMatrix_automorphism_invariant (hZero5 g).1 _ _))
   · have a : √(derivation_div_self_sub D x z) ^ 2 = hPolar D x (z - x) := Real.sq_sqrt (form_nonneg x _)
     have b : √(derivation_div_self_sub D z w) ^ 2 = hPolar D z (w - z) := Real.sq_sqrt (form_nonneg z _)
-    have p := admissible_of_choice x.1 (w - z) (z - x)
+    have p := hPolar_parallelogram_law x.1 (w - z) (z - x)
     rw [sub_add_sub_cancel] at p
     have u := cmp x z (hSymm x z ▸ l) (w - z)
     refine le_of_sq_le C1 (by positivity) (le_trans ?_ (mul_le_mul_of_nonneg_right hTwoPowLe (sq_nonneg _)))
@@ -189,7 +189,7 @@ theorem exists_framework_with_reduced_data (tr : HasPairedFlagTransfer) (hkLe3 :
     convert k2 using 1
     exact Set.ext fun g => ⟨fun ⟨u, l, e⟩ => e ▸ ⟨u.2, congrArg Subtype.val l⟩, fun l => ⟨⟨g, l.1⟩, Subtype.ext l.2, rfl⟩⟩
   · have k := pow_le_pow_left₀ (n0 _) (hu x) 2
-    have p := admissible_of_choice D.y₀ (x - D.y₀) D.y₀
+    have p := hPolar_parallelogram_law D.y₀ (x - D.y₀) D.y₀
     have l' : hPolar D D.y₀ (x - D.y₀) ≤ 1 := Real.sqrt_le_one.1 l
     have z : 0 ≤ hPolar D D.y₀ (x - D.y₀ - D.y₀) := form_nonneg (hyPos D) _
     have o := (nu _ x.2 D.y₀ (hyPos D).2).2.2.2.2.2.2.1

@@ -124,7 +124,7 @@ theorem analytic_charts_of_domain_properties (a : OptimalSubvarietyInputs) (x : 
   have hImLe := hSubset (im.le ⟨0, m0, e0⟩)
   have o := hImLe.2
   have hUnit := (a.l.hMFourth g r _ hImLe.1).1.isUnit
-  generalize MixedShimura2.left_supplement_of_base y.1 = F at h hUnit
+  generalize MixedShimura2.periodBasisMatrix y.1 = F at h hUnit
   let Λ₀ := (Fintype.linearCombination ℂ (M := Fin (g + r) → Fin (g + r) → ℂ) Ξ).prod (Fintype.linearCombination ℂ b)
   replace h : ∀ w, ∀ z ∈ B.X r, (w ∈ Ω ∧ Φ w = z) ↔ (∃ k : CoordinateFamily (g + r), k.det ≠ 0 ∧ periodGraphInclusion z.1 * k = F * fromRows (1 : CoordinateFamily (g + r)) (of (Λ₀ w).1)) ∧
     B.D.co y.2 z.2 = (Λ₀ w).2 := h

@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.Closure3
 open PureShimura2 PureShimura2.Datum2 MvPolynomial Filter Topology Metric
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (coordForm)
 open GrowthBounds (IsCutOutByHomogeneousEquations CoordDual)
 
@@ -26,16 +26,16 @@ end
 structure Good {κ μ : Type} [Fintype κ] (Y : Set (κ → ℂ)) (Y' : Set (μ → ℂ)) (k : ℕ) (a : μ → MvPolynomial κ ℂ) : Prop where
   hom : ∀ m, (a m).IsHomogeneous k
   im : evalFamily4 a '' Y = Y'
-  inj : ∀ x ∈ Y, ∀ x' ∈ Y, Orthogonal2 (evalFamily4 a x) (evalFamily4 a x') → Orthogonal2 x x'
+  inj : ∀ x ∈ Y, ∀ x' ∈ Y, NonzeroScalarProportional (evalFamily4 a x) (evalFamily4 a x') → NonzeroScalarProportional x x'
   theta_tangent_eq_zero_of_proportional : ∀ x ∈ Y, ∀ w : κ → ℂ, (∀ G ∈ vanishingIdeal ℂ Y, ∑ i, eval x (pderiv i G) * w i = 0) →
     (∀ m, ∑ i, eval x (pderiv i (a m)) * w i = 0) → w = 0
 section
 variable {N : ℕ} {μ : Type} [Fintype μ] (Ω : Set (Fin N → ℂ)) (p : (Fin N → ℂ) → μ → ℂ)
-def hasLocalProjectiveInverse : Prop := ∀ v ∈ Ω, ∀ q₀, Orthogonal2 (p v) q₀ → ∃ Ψ : (μ → ℂ) → Fin N → ℂ, AnalyticAt ℂ Ψ q₀ ∧
-  (∀ᶠ q in 𝓝 q₀, q ∈ natSmulCancels Ω p → Orthogonal2 (p (Ψ q)) q) ∧ ∀ᶠ z in 𝓝 (v, q₀), Orthogonal2 (p z.1) z.2 → Ψ z.2 = z.1
-def hasAnalyticFiberTransitions : Prop := ∀ v ∈ Ω, ∀ v' ∈ Ω, Orthogonal2 (p v) (p v') → ∃ g, AnalyticOnNhd ℂ g Ω ∧ g v = v' ∧ ∀ w ∈ Ω, g w ∈ Ω ∧ Orthogonal2 (p w) (p (g w))
+def hasLocalProjectiveInverse : Prop := ∀ v ∈ Ω, ∀ q₀, NonzeroScalarProportional (p v) q₀ → ∃ Ψ : (μ → ℂ) → Fin N → ℂ, AnalyticAt ℂ Ψ q₀ ∧
+  (∀ᶠ q in 𝓝 q₀, q ∈ natSmulCancels Ω p → NonzeroScalarProportional (p (Ψ q)) q) ∧ ∀ᶠ z in 𝓝 (v, q₀), NonzeroScalarProportional (p z.1) z.2 → Ψ z.2 = z.1
+def hasAnalyticFiberTransitions : Prop := ∀ v ∈ Ω, ∀ v' ∈ Ω, NonzeroScalarProportional (p v) (p v') → ∃ g, AnalyticOnNhd ℂ g Ω ∧ g v = v' ∧ ∀ w ∈ Ω, g w ∈ Ω ∧ NonzeroScalarProportional (p w) (p (g w))
 def hasHolomorphicDiscLifts : Prop := ∀ u : ℂ → μ → ℂ, DifferentiableOn ℂ u (ball 0 1) → (∀ t ∈ ball (0 : ℂ) 1, u t ∈ natSmulCancels Ω p) → ∀ v ∈ Ω,
-  Orthogonal2 (p v) (u 0) → ∃ y : ℂ → Fin N → ℂ, y 0 = v ∧ DifferentiableOn ℂ y (ball 0 1) ∧ ∀ t ∈ ball (0 : ℂ) 1, y t ∈ Ω ∧ Orthogonal2 (p (y t)) (u t)
+  NonzeroScalarProportional (p v) (u 0) → ∃ y : ℂ → Fin N → ℂ, y 0 = v ∧ DifferentiableOn ℂ y (ball 0 1) ∧ ∀ t ∈ ball (0 : ℂ) 1, y t ∈ Ω ∧ NonzeroScalarProportional (p (y t)) (u t)
 end
 def ForAllHomogeneousCoordinateMaps (P : ∀ (D : Datum2) (_ : ℕ) (κ μ : Type) [Fintype κ] [Fintype μ], (Vec2 D.n ℝ → κ → ℂ) → ℕ → (μ → MvPolynomial κ ℂ) → Prop) : Prop :=
   ForAllThetaBases fun D M κ _ θ => ∀ (μ : Type) [Fintype μ] k (a₀ : μ → MvPolynomial κ ℂ), 0 < k → (∀ m, (a₀ m).IsHomogeneous k) →
@@ -60,12 +60,12 @@ def boundedPointVanishingCriterion : Prop := ∀ (σ : Type) [Fintype σ] R (S :
   P.totalDegree ≤ R → (∀ x, S x → hasBoundedCoords ℂ (A 9 R) x → eval x P = 0) → ∀ x, S x → eval x P = 0
 def BoundedHomogeneousRepresentatives : Prop := ForAllHomogeneousCoordinateMaps fun D _ κ μ _ _ θ k a₀ => ∀ R, ContainsSpecialLinear2 R → Fintype.card κ ≤ R → Fintype.card μ ≤ R → k ≤ R →
   coeffBound2 R (· ∈ natSmulCancels D.X θ) → coeffBound2 R (· ∈ natSmulCancels D.X fun y => evalFamily4 a₀ (θ y)) → ∃ a : μ → MvPolynomial κ ℂ,
-    (∀ m, (a m).IsHomogeneous k ∧ productCoeff (A 90 R) (a m)) ∧ ∀ y ∈ D.X, Orthogonal2 (evalFamily4 a₀ (θ y)) (evalFamily4 a (θ y))
+    (∀ m, (a m).IsHomogeneous k ∧ productCoeff (A 90 R) (a m)) ∧ ∀ y ∈ D.X, NonzeroScalarProportional (evalFamily4 a₀ (θ y)) (evalFamily4 a (θ y))
 structure ThetaCoordinateChange (D : Datum2) {κ : Type} {r : ℕ} (θ : Vec2 D.n ℝ → κ → ℂ) (θ' : Fin r → Frame2 D.L D.y₀ → ℂ) (Θ : Vec2 D.n ℝ → Fin r → ℂ) (k l : ℕ)
     (a : Fin r × Fin r → MvPolynomial κ ℂ) : Prop where
   cone : ∀ y ∈ D.X, cone2 D.L D.y₀ θ' {y} = natSmulCancels {y} Θ
   hom : 0 < k ∧ ∀ m, (a m).IsHomogeneous k
-  par : ∀ y ∈ D.X, Orthogonal2 (fun m : Fin r × Fin r => Θ y m.1 * Θ y m.2 ^ l) (evalFamily4 a (θ y))
+  par : ∀ y ∈ D.X, NonzeroScalarProportional (fun m : Fin r × Fin r => Θ y m.1 * Θ y m.2 ^ l) (evalFamily4 a (θ y))
   inv : IsAdmissible14 D.X θ Θ
 def InvariantsSeparateCartanOrbits : Prop := ∀ (D : Datum2) M k₀ n (θ : Vec2 D.n ℝ → Fin n → ℂ) r θ' R ζ, 0 < M → 3 ∣ M → scaleFactor5.ExpansionTermIndex M k₀ θ → ContainsSpecialLinear2 R → k₀ ≤ R →
   ImportedModel D.L D.y₀ (r := r) θ' M R ζ → ∃ Θ k a, k ≤ R ∧ ThetaCoordinateChange D θ θ' Θ k (k₀ - 1) a ∧ IsAdmissible14 D.X θ (fun y => evalFamily4 a (θ y)) ∧

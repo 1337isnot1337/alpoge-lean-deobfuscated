@@ -12,7 +12,7 @@ set_option linter.unusedVariables false
 noncomputable section
 namespace MixedShimura3.T
 open Matrix PureShimura2 PureShimura2.LinearGroup PureShimura2.LinearGroup.isChartPlace MixedDatum
-open Siegel2 (CoordinateFamily Orthogonal2)
+open Siegel2 (CoordinateFamily NonzeroScalarProportional)
 open Siegel2.F (Closed2 coordForm AlgNumbers)
 open MixedShimura2 (reindexedBlockDiagonal siegelBlockMatrices co modular_uniform_below_budget)
 open MixedShimura2.C (projectively_equivalent_symm)

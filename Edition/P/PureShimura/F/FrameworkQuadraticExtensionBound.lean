@@ -132,7 +132,7 @@ theorem gram_reduction {F : ℕ → ℕ} {𝒮 : Scheme2} (inducedMap : PureShim
   have hOfMemH : ∀ {σ β}, β ∈ ρ.H v.V p M σ → IsAdjointIntertwiner ρ v σ β := fun h => ⟨⟨1, p.coprime_one_left, (one_mul p).symm ▸ h.1⟩, (mem_H_iff.1 h).2.2.2⟩
   have key : ∀ i β, o.mat β ∈ ρ.H v.V p M (ρ.J (Fin.cast o.can.2 i)) → ∀ η ∈ Δ ⊓ Z, ∀ j, ∃ γ ∈ m.Γ ⊓ J ν w.V.toSubring (r ^ j),
       β * (γ * η) * β⁻¹ ∈ Δ ⊓ Z := fun s β h η g j => by
-    obtain ⟨S, hSCondition, s1, s2, hSRelation⟩ := left_independent_input_proof ρ k hkLe3 finiteness_branch_of_auxiliary_results i hDiagonalRelation a a' u hp (hr.two_le.trans_lt pr).ne' (ρ.J (s.cast o.can.2))
+    obtain ⟨S, hSCondition, s1, s2, hSRelation⟩ := exists_finset_card_le_succ_adjointIntertwiner ρ k hkLe3 finiteness_branch_of_auxiliary_results i hDiagonalRelation a a' u hp (hr.two_le.trans_lt pr).ne' (ρ.J (s.cast o.can.2))
     choose! y hy using fun s (h : ∃ β : T.G, hSCondition (o.mat β) s) => h
     have q := hOfMemH (hMatInv β ▸ inv_mem_bad_set k h)
     obtain ⟨γ, c, z⟩ := exists_supported_translate_relation (P := K ν v.V.toSubring) (𝓗 := {β | IsAdjointIntertwiner ρ v _ (o.mat β)}) hp (fun β h => ⟨fun γ g => lm _ _ (hGammaLeInf g) β h,

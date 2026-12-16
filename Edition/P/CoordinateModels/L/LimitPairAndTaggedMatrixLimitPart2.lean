@@ -21,7 +21,7 @@ def limitPair (O : GrowthActionCompatibility D η l G) (η' l' : ℝ) (a b : Lev
 def targetDegree (D : WeightedSupportSystem W) (η l : ℝ) (j : ℕ) (η' l' : ℝ) : W.M.F :=
   degree4 D η l j (upperThreshold η' l') (energy η' l') (inputCoord p j 0) ⊞₂ degree4 D η l j (upperThreshold η' l') 0 (inputCoord p j 1)
 
-variable [W.IsDense] (O : GrowthActionCompatibility D η l G) (h : PrimeCoordinates.Orthogonal2 p η l) (hG : Good D η l j G)
+variable [W.IsDense] (O : GrowthActionCompatibility D η l G) (h : PrimeCoordinates.WindowParameterBounds p η l) (hG : Good D η l j G)
 include h hG
 theorem norm_limitPair_sq : norm2 (limitPair O η' l' (basisVector 0) (basisVector 1)) ^ 2 =
     upperThreshold η' l' ^ 2 * (2 * (j * dyadicScale η)) + ∫ μ, (energy η' l' μ * energy η' l' μ : ℝ) ∂logMeasure p := by
@@ -40,7 +40,7 @@ theorem norm_targetDegree_sq : norm2 (targetDegree D η l j η' l') ^ 2 =
     gram_transition_digit_sums h hψ hψ (generalPosition_inputCoord 0).exists_uniform_multiplier_of_lifts, gram_transition_digit_sums h h0 h0 (generalPosition_inputCoord 1).exists_uniform_multiplier_of_lifts]
   simp
   ring
-variable {O} (h' : PrimeCoordinates.Orthogonal2 p η' l') {leftWeight2 rightWeight3 : ℝ → ℝ≥0} {S : Set ℝ} {u : W.M.F}
+variable {O} (h' : PrimeCoordinates.WindowParameterBounds p η' l') {leftWeight2 rightWeight3 : ℝ → ℝ≥0} {S : Set ℝ} {u : W.M.F}
 include h'
 theorem matches_growth_rescaled (hu : EventuallyMatchesGrowth G 1 (indicatorWeight3 {0, 1} (residue_zero_iff_exists_nsmul p l')) u) (i : ℕ) :
     EventuallyMatchesGrowth G 1 (indicatorWeight3 {0, 1} (upperThreshold η' l')) (shiftedPairModel j (doubleLowerThreshold η' l') u i) := by

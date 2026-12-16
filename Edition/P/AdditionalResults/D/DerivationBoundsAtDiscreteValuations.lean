@@ -682,7 +682,7 @@ theorem exists_min_valuation_derivative (v : AddValuation K (WithTop ℤ)) (d : 
     rw [hz]
     exact_mod_cast hMinimal12 z ⟨b, hb, hz⟩
 
-theorem scale_transfer_props (v : AddValuation K (WithTop ℤ)) (hWitness : ∀ c : κ, c ≠ 0 → v (algebraMap κ K c) = 0)
+theorem valuation_derivation_lower_bound (v : AddValuation K (WithTop ℤ)) (hWitness : ∀ c : κ, c ≠ 0 → v (algebraMap κ K c) = 0)
     (d : Derivation ℤ K K) (π : K) (hπ : v π = 1) (lam : ℤ)
     (hO : ∀ b, 0 ≤ v b → (lam : WithTop ℤ) ≤ v (d b)) :
     ∀ f : K, ∀ a : ℤ, v f = a → ((a - 1 + lam : ℤ) : WithTop ℤ) ≤ v (d f) := by
@@ -979,7 +979,7 @@ theorem derivation_valuation_loss_bound : CyclicIsogenyBounds.G.DerivationValuat
   · rw [hfNeZero2, v.map_zero, map_zero, v.map_zero]
     simp
   obtain ⟨a, ha⟩ := DiscreteValuationEstimates.exists_int_eq v hfNeZero2
-  have h := DiscreteValuationEstimates.scale_transfer_props v hWitness d π hπ (1 - n) hValDLower f a ha
+  have h := DiscreteValuationEstimates.valuation_derivation_lower_bound v hWitness d π hπ (1 - n) hValDLower f a ha
   rw [ha]
   exact DiscreteValuationEstimates.le_add_of_sub a n _ h
 

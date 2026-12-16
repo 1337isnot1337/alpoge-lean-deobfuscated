@@ -100,9 +100,9 @@ theorem pull (a : hasFamilySizeWithAdvice D g) : ∃ π : M D ≃ₐ[ℂ] M D, �
   exact ⟨⟨fun m _ => r' m, fun m => let ⟨F, G, w⟩ := m (a.2 y hy); mem_localRing2 ((r F G).2 w)⟩,
     fun m => let ⟨F, G, w⟩ := r' m; (val_eq_div ((r F G).2 w)).trans (val_eq_div w).symm⟩
 include K h in
-theorem left_supplement_of_base (N k : ℕ) (hPos13 : 0 < N) (hThreeDvd3 : 3 ∣ N) (hK6 : 0 < k) (y : Vec2 D.n ℝ) (hy : y ∈ D.X) (a : M D) (m : a ∈ CoordPolynomial D y)
-    (i : ∀ γ ∈ D.level2 N, ∀ x ∈ D.X, a ∈ CoordPolynomial D x → a ∈ CoordPolynomial D (act2 γ x) → val (act2 γ x) a = val x a) : ∃ j f g, D.hFLe3 N (k * j) f ∧
-      D.hFLe3 N (k * j) g ∧ g y ≠ 0 ∧ ∀ x ∈ D.X, a ∈ CoordPolynomial D x → val x a * g x = f x := by
+theorem exists_ratio_of_level_invariant (N k : ℕ) (hPos13 : 0 < N) (hThreeDvd3 : 3 ∣ N) (hK6 : 0 < k) (y : Vec2 D.n ℝ) (hy : y ∈ D.X) (a : M D) (m : a ∈ CoordPolynomial D y)
+    (i : ∀ γ ∈ D.level2 N, ∀ x ∈ D.X, a ∈ CoordPolynomial D x → a ∈ CoordPolynomial D (act2 γ x) → val (act2 γ x) a = val x a) : ∃ j f g, D.IsAutomorphicForm N (k * j) f ∧
+      D.IsAutomorphicForm N (k * j) g ∧ g y ≠ 0 ∧ ∀ x ∈ D.X, a ∈ CoordPolynomial D x → val x a * g x = f x := by
   obtain ⟨F, G, r⟩ := m hy
   have hRAux := ne_zero_of_eval_ne_zero3 r.2.1
   have inv : ∀ (γ : D.level2 N) x (hx : x ∈ D.X), lift F (act2 γ.1 x) * G.1 ⟨x, hx⟩ = F.1 ⟨x, hx⟩ * lift G (act2 γ.1 x) := fun γ x hx => by
@@ -170,5 +170,5 @@ theorem core_statements_holds (it : scaleFactor5.ChartAnalyticityLaws) (valuatio
      periodVariable := fun x => funext fun q => (periodVariable K h x q).trans (by rw [transportedCoords, map_inv₀, map_ofNat])
      hom := fun y hy => ⟨⟨ε hy, fun _ => rfl⟩, chartCoord_regular_val hy, exists_regular_multiplier hy, fun a m => let ⟨_, _, r⟩ := m hy
        ⟨inv_mem_localRing r, fun x => mem_localRing2 (represents_derivation h x r), (eventually_val_eq_div K r).mono fun _ ⟨_, e, _⟩ => mem_localRing2 e, val_chart_analytic h K r, eq_zero_of_eventually_val h K r, fderiv_val_pt K h r⟩⟩
-     pull := fun _ => pull K h, denominator_mul_inv_height_pow_le := fun f a g b => exists_quotient_element f g a b, left_supplement_of_base := left_supplement_of_base K h }⟩
+     pull := fun _ => pull K h, denominator_mul_inv_height_pow_le := fun f a g b => exists_quotient_element f g a b, exists_ratio_of_level_invariant := exists_ratio_of_level_invariant K h }⟩
 end PureShimura2.matrixSubring2.ModelTranslations

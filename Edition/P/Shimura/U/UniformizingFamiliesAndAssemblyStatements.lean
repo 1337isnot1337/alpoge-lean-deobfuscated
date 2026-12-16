@@ -14,7 +14,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3
 open Matrix Complex PureShimura2 Filter Topology Metric MvPolynomial MixedDatum
-open Siegel2 (CoordinateFamily Orthogonal2 HasTranscendenceDegreeAtMost SymplecticIndex)
+open Siegel2 (CoordinateFamily NonzeroScalarProportional HasTranscendenceDegreeAtMost SymplecticIndex)
 open Siegel2.AnalyticUniformization (archimedeanSum sym isLieSubalgebra)
 open Siegel2.F (coordForm embed2)
 open PureShimura2.FunctionalTranscendence (ActionDatum Uniform2 LocalChartModel PolarizedVariationData IsEquivariantSheetCover ParameterFiberPair conjAction3)

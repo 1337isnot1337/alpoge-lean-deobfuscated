@@ -86,7 +86,7 @@ theorem bounded_sheared_pair_of_components (hB : BalancedIntegralPairExists) (hC
   have ha₁ : logHouse a₁ ≤ h + logApproximationFactor F := hHouseBound a₁ fun w => (le_max_left _ _).trans (hSpan2 w).2
   have hb1House : logHouse b₁ ≤ h + logApproximationFactor F := hHouseBound b₁ fun w => (le_max_right _ _).trans (hSpan2 w).2
   refine ⟨j, a₁ + j * b₁, b₁, hj, by linear_combination hab, hb₁, ?_, ?_, ?_, ?_, hb1House, ?_, ?_, ?_, ?_⟩
-  · show ArithmeticCore.Gadget.evalBinaryForm (ArithmeticCore.Gadget.shearMatrix (j : 𝓞 F) G) 0 1 ≠ 0
+  · show ArithmeticCore.Gadget.evalBinaryForm (ArithmeticCore.Gadget.shearPoly (j : 𝓞 F) G) 0 1 ≠ 0
     rw [hIdealShift]
     exact hjSpec
   · rw [hEvalEq]; exact hv₁
@@ -115,7 +115,7 @@ theorem bounded_sheared_pair_of_components (hB : BalancedIntegralPairExists) (hC
     refine (hV F q G H a₁ b₁ hG hH hCoeffHouse).trans ?_
     have hq : (0 : ℝ) ≤ q := q.cast_nonneg
     nlinarith [max_le ha₁ hb1House]
-  · have hR2 := hR F q (ArithmeticCore.Gadget.shearMatrix (j : 𝓞 F) G) _ _ hb₁
+  · have hR2 := hR F q (ArithmeticCore.Gadget.shearPoly (j : 𝓞 F) G) _ _ hb₁
       (show ArithmeticCore.Gadget.evalBinaryForm _ _ _ ≠ 0 by rw [hEvalShift]; exact hv₁)
     rw [hRel17, hTS F q G a b a₁ b₁ hG hb hb₁ hab, hSpanEq] at hR2
     rw [div_le_iff₀ hFinrankPos]

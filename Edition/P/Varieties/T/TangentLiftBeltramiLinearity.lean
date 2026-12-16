@@ -58,7 +58,7 @@ theorem analyticAt_of_loc_zero (f : pullbackMetricFacts) (h : Loc G 0 ε c p Y x
 theorem eventually_loc_and_contDiff (f : pullbackMetricFacts) (t : liftChartCompatibility) (h : Loc G ξ ε c p Y x) : ∀ᶠ y in 𝓝 (c x), ContDiffAt ℝ ∞ (-tangentProjection2 p Y) y ∧ Loc G ξ ε c p Y (c.symm y) := by
   filter_upwards [h.2.1.2, ((t n N 0 J M G ε c c p p x).1 h.2.1).2, h.2.2.1.eventually_analyticAt, h.2.2.2.eventually_nhds, c.eventually_right_inverse' h.2.1.1] with y u v a z e
   exact ⟨((f n N p Y y u.1).2.2.2.2.2.1 (a.contDiffAt.restrict_scalars ℝ)).neg, h.1, v, e.symm ▸ a, e.symm ▸ z⟩
-theorem move (f : pullbackMetricFacts) (t : liftChartCompatibility) (hG : ∀ j, (G j).IsHomogeneous d) (hξ : ∀ j, (ξ j).IsHomogeneous d) (hc : IsHolomorphicChart c) (hp : Orthogonal2 G ε c p x) (h : Loc G ξ ε c' p' Y' x) :
+theorem move (f : pullbackMetricFacts) (t : liftChartCompatibility) (hG : ∀ j, (G j).IsHomogeneous d) (hξ : ∀ j, (ξ j).IsHomogeneous d) (hc : IsHolomorphicChart c) (hp : IsRegularProjectiveLiftAt G ε c p x) (h : Loc G ξ ε c' p' Y' x) :
     AnalyticAt ℂ (c' ∘ c.symm) (c x) ∧ ∃ Y, Loc G ξ ε c p Y x ∧ ∀ᶠ y in 𝓝 (c x), tangentProjection2 p' Y' (c' (c.symm y)) = translateWitt c c' y (tangentProjection2 p Y y) := by
   obtain ⟨-, hτ, s, hs, e⟩ := (t n N d J M G ε c c' p p' x).2 ((t n N d J M G ε c c p p x).1 hp).1 ((t n N d J M G ε c' c' p' p' x).1 h.2.1).1
   have e0 : (c' ∘ c.symm) (c x) = c' x := congrArg c' (c.left_inv hp.1)
@@ -118,7 +118,7 @@ theorem cell_decomposition_from_height_tails : pullbackMetricFacts → liftChart
       rw [neg_smul a ξ, neg_add_cancel_left] at l₂
       have := canTransfer_smul_add a (hμ.2.2 c p _ x l₁) (h'.2.2 c p _ x l₂)
       rwa [span_vanishing_tangent_smul_add, neg_smul, smul_neg, neg_add, add_neg_cancel_left] at this
-  have two : ∀ (c : ComplexChart n (Z s).M) (P : E n × E k → E N) x, IsHolomorphicChart c → Orthogonal2 (G s) (ε s) c (fun y => P (y, s)) x → AnalyticAt ℂ P (c x, s) →
+  have two : ∀ (c : ComplexChart n (Z s).M) (P : E n × E k → E N) x, IsHolomorphicChart c → IsRegularProjectiveLiftAt (G s) (ε s) c (fun y => P (y, s)) x → AnalyticAt ℂ P (c x, s) →
       (∀ᶠ q in 𝓝 (c x, s), P q ∈ vanishingLocus2 (G q.2)) → Loc (G s) (isVector_sum_elim d G s v) (ε s) c (fun y => P (y, s)) (fun y => fderiv ℂ P (y, s) (0, v)) x := fun c P x hc hp a z => by
     have i : AnalyticAt ℂ (fun y : E n => (y, s)) (c x) := analyticAt_id.prod analyticAt_const
     refine ⟨hc, hp, ((ContinuousLinearMap.apply ℂ (E N) ((0, v) : E n × E k)).analyticAt _).comp (a.fderiv.comp_of_eq i rfl), ?_⟩

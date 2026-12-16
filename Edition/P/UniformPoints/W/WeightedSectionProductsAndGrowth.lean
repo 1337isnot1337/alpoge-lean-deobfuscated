@@ -12,7 +12,7 @@ namespace UniformPoints2.GradedSectionGrowth.C
 open UniformPoints2.C
 
 theorem weighted_sections_mul_le (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (control_assignment_properties_proof : UniformBounds2.ControlAssignmentProperties) {k K σ : Type} [Field k] [CharZero k] [Field K] [Algebra k K] [Fintype σ]
-    [DecidableEq σ] {z : σ → K} {D : σ → Derivation k K K} (f : UniformBounds2.hFLe3 z D) (μ : ValuationSubring K → ℕ) (a b : ℕ) :
+    [DecidableEq σ] {z : σ → K} {D : σ → Derivation k K K} (f : UniformBounds2.TranscendenceBasisWithDualDerivations z D) (μ : ValuationSubring K → ℕ) (a b : ℕ) :
     weightedSections D μ a * weightedSections D μ b ≤ weightedSections D μ (a + b) :=
   have r := fun m => ((weighted_section_properties k K f.fg σ z D f).1 μ m).1
   Submodule.mul_le.2 fun _ p _ q => (r _ _).2 (by simpa only [mul_one] using control_mul control_assignment_properties_proof f ((r _ _).1 p) ((r _ _).1 q))

@@ -27,7 +27,7 @@ theorem log_height_bound_of_local_estimates : DiagonalAbsoluteValueBounds → Di
     rw [logHeight_eq_log_mulHeight, logHeight_eq_log_mulHeight, ← mulHeight_smul_eq_mulHeight (one2 τ) hIsometryId]
     rfl
   have sl := sum_log_finite_place_nat_cast M0 (s₁ ∪ s₂ ∪ s₃ ∪ s₄) fun w q => h₄ w (fun e => q (by simp [e])) ()
-  have nu := mul_le_mul_of_nonneg_left (discriminant_estimates_le_bound hFinalCost hMinWeight hThetaBounds) (Nat.cast_nonneg (α := ℝ) (finrank ℚ K))
+  have nu := mul_le_mul_of_nonneg_left (log_add_mul_log_factorial_le hFinalCost hMinWeight hThetaBounds) (Nat.cast_nonneg (α := ℝ) (finrank ℚ K))
   have m0 : (0 : ℝ) ≤ m := Nat.cast_nonneg _
   refine ⟨a, a', ?_⟩
   have fs : ∑ w : InfinitePlace K, w.mult * log (w (J (a w))) + ∑ w ∈ s₁ ∪ s₂ ∪ s₃ ∪ s₄, (log (w (J (a' w))) - t w) ≤

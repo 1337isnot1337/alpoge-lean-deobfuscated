@@ -222,7 +222,7 @@ theorem pre [V : Val] {Frame2 : Frame} {T i c h D₁ m d k W : ℕ} {J GateInput
       combinedTensor (Sum.elim (z g) u) * ∏ q, Deduction2 fun p => combinedNodeTag role e β (Sum.elim (z g) u) (q, p))]
     exact Finset.prod_congr rfl fun g _ => sum_combinedTensor_deduction hRole e β (z g)
   refine ⟨AuxiliaryBitIndex J i d, inferInstance, fun y => ∏ g, combinedTensor (y g), fun y => combinedNodeTag role e β y, hS,
-    (hasFamilySizeWithAdvice.compare_of_coordinate_dependence (I := Unit) (T := T) (combined_tensor_cost (J := J) (GateInput := GateInput) hV)).mono ?_ le_rfl fun _ _ => rfl, hL,
+    (hasFamilySizeWithAdvice.prod_of_hasSizeBound (I := Unit) (T := T) (combined_tensor_cost (J := J) (GateInput := GateInput) hV)).mono ?_ le_rfl fun _ _ => rfl, hL,
     fun p => dependsOnOneCoord_nodeTag (role := role) (tag := fun y => encodeGateInput e y) (val := fun y j k => y (.inr (.inr (j, .inr k))))
       (selectorValue e β) (fun j k => dependsOnOneCoord_laurentRepresentative e j k) (fun j k => DependsOnOneCoord.coord3 _) p, fun h' => ?_⟩
   · have := Nat.mul_le_mul (le_refl (card J)) (show (i + 1) * 1 + 1 ≤ k by omega)

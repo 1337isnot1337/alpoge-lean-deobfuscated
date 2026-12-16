@@ -54,8 +54,8 @@ theorem hProduct4 : hMulBound6 → embeddingDist_pseudometric_facts → exists_r
   have hNLtCard : S.P.N < S.X.card := hN.trans_le (card_le_card (filter_subset _ _))
   have hFailBound : 4096 * (S.P.m ^ 2 * S.P.M' * S.P.fail) ≤ S.P.N := by
     refine le_trans (le_of_eq ?_) S.P.hN
-    unfold Orthogonal2.fail Orthogonal2.quarticErrorBound; ring
-  have hf1 : 1 ≤ S.P.fail := Nat.succ_le_of_lt (by unfold Orthogonal2.fail Orthogonal2.quarticErrorBound; positivity)
+    unfold InterpolationParams.fail InterpolationParams.quarticErrorBound; ring
+  have hf1 : 1 ≤ S.P.fail := Nat.succ_le_of_lt (by unfold InterpolationParams.fail InterpolationParams.quarticErrorBound; positivity)
   have hb₁ : S.P.fail ≤ S.P.m ^ 2 * S.P.M' * S.P.fail := Nat.le_mul_of_pos_left _ (by positivity)
   have hb₂ : S.P.m ^ 2 ≤ S.P.m ^ 2 * S.P.M' * S.P.fail := by
     rw [mul_assoc]; exact Nat.le_mul_of_pos_right _ (by positivity)

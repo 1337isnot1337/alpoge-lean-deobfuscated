@@ -630,7 +630,7 @@ def CentralizerCosetCountBound : Prop := ∀ n (L : LieLattice2 n) (l : ℕ) [Fa
     ∃ s : Finset (SquareMatrix n ℚ_[l]), s.card ≤ c * l ^ (m * (Module.finrank ℚ_[l] (Vec2 n ℚ_[l] ⧸ left_combined_of_linear_input L 𝔥) - 1)) ∧
       ∀ g, hHeightAux4 L g → g * T = T * g → ∃ g' ∈ s, hHeightAux4 L g' ∧ ApproxPreserves 𝔥 m (g'⁻¹ * g)
 
-theorem pointCountingAssembly (h2 : CentralizerCosetCountBound) : SmallPointGapAndCounting := by
+theorem pointCountingAssembly (h2 : CentralizerCosetCountBound) : PadicPackingAndCentralizerCovering := by
   intro n L l _ 𝔥 T hp hT hfo hh ha r hr
   obtain ⟨c2, hC2⟩ := h2 n L l 𝔥 T hp hT hfo hh ha
   obtain ⟨C, hC⟩ := Submodule.exists_isCompl (left_combined_of_linear_input L 𝔥)

@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds a linear combination of two controlled quantities and a common scale, then applies
-the estimate to the triple form.
+Bounds the triple form, constructs its continuous Hermitian polarization matrix and proves projective invariance.
+The pointwise Levi identity and the weighted Green integral express the energy in terms of the potential.
 -/
 
 import P.Hyperbolicity.P.ProofStepInterfaceProps
@@ -29,7 +29,7 @@ private lemma abs_linear_combination_le {a κ q f l b : ℝ} (hf : 0 ≤ f) (hq 
     _ ≤ |a| * (|b| * f) + |κ| * f + |b| * f := by rw [h2]; linarith
     _ = _ := by ring
 
-theorem triple_form_bound_step : FormInputOfBaseAndIdempotence2 := by
+theorem triple_form_bound_step : FormRepresentationInputStep := by
   intro hL hG hInitial hStep N n C δ φ hφ
   refine ⟨⟨fun y => HermitianTripleFormPolarization.polarizationCoeff fun V => C.tripleForm δ φ y V, ?_, fun y hy => ?_⟩, ?_, fun X c z hX hc hB =>
     PotentialLeviComputation.levi_potential_eq_triple_form hL hInitial C δ hφ X c z hX hc hB, fun X c hX hc hB => ?_⟩

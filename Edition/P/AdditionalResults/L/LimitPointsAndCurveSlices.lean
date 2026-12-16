@@ -138,7 +138,7 @@ theorem exists_mem_eval_ne_zero2 (j : ℤ) (G : ArithmeticCompatibleForms S.Limi
     ⟨a.1, _, a.2.trans (Nat.le_mul_of_pos_right _ (S.d n).one_le_degree2), S.specialize_isHomogeneous g.2 n⟩)
   exact ⟨z, a, fun e => ((S.eval_eq_zero_iff_eventually.1 e).and b).exists.elim fun n x => x.2 x.1⟩
 
-theorem admissible_of_choice (j : ℤ) {b : ℕ} (h : ∀ᶠ n in hyperfilterNat, S.m n j ≤ b) : ∃ (m : ℕ) (ι : Fin 3 → ArithmeticCompatibleForms S.LimitAlgebraicClosure 1) (q : ArithmeticCompatibleForms S.LimitAlgebraicClosure 2),
+theorem exists_limit_forms_of_eventually_le (j : ℤ) {b : ℕ} (h : ∀ᶠ n in hyperfilterNat, S.m n j ≤ b) : ∃ (m : ℕ) (ι : Fin 3 → ArithmeticCompatibleForms S.LimitAlgebraicClosure 1) (q : ArithmeticCompatibleForms S.LimitAlgebraicClosure 2),
     (m ≤ b ∧ pairConsistencyIndicator m ι q) ∧ (∀ᶠ n in hyperfilterNat, ∀ i, S.specializePoly n (ι i) = S.ι n j i) ∧
       ∀ᶠ n in hyperfilterNat, S.specializePoly n q = map (S.d n).σ ((S.d n).C.C (S.level2 n j)).q := by
   obtain ⟨m, hmSpec, hm⟩ := eventually_const_of_bounded h
@@ -258,7 +258,7 @@ end DescentSequence
 theorem dense_or_steps_from_rigidity : DenseOrStepsFromRigidity := fun ratio_mem_adjoin fx δ S f hf => by
   refine ⟨S.denseSpecializations_zero ratio_mem_adjoin, fun u => ?_⟩
   obtain ⟨b, hb⟩ := not_forall.1 (mt tendsto_atTop.2 u)
-  choose m ι q a1 a2 a3 using fun j : ℕ => S.admissible_of_choice j (b := δ * b) (((S.joinShiftedUnit j).and (eventually_not_of_not hb)).mono fun n a => by
+  choose m ι q a1 a2 a3 using fun j : ℕ => S.exists_limit_forms_of_eventually_le j (b := δ * b) (((S.joinShiftedUnit j).and (eventually_not_of_not hb)).mono fun n a => by
     have := (not_le.1 a.2).le
     rw [DescentSequence.m, show S.level2 n 0 = S.j₀ n from S.index_natCast n 0] at this
     rw [DescentSequence.m, S.index_natCast]

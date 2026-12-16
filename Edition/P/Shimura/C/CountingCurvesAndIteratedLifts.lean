@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3.J
 open PureShimura2 MixedShimura3.L MixedDatum Siegel2.F Matrix Metric MvPolynomial
-open Siegel2 (Orthogonal2 HasTranscendenceDegreeAtMost)
+open Siegel2 (NonzeroScalarProportional HasTranscendenceDegreeAtMost)
 open MixedShimura2 (modular_uniform_below_budget FixesLowVectors)
 open MixedShimura2.N (subset_of_closed6 mem_closed_of_proportional projectively_equivalent_symm)
 open GrowthBounds (CoordDual)
@@ -75,7 +75,7 @@ theorem counting_curve_of_paired_locus (y₀ : AuxiliaryConstructionInputs) (two
   exact ⟨o, ⟨hoMem, first_index_card_le_two_pow_T p' m' o ((((l1 g r B).2 _ _).2 v).2.1 hoMem) ((hSubLe7 _).1 hImageMem)⟩, rfl⟩
 include x₀ trace_mul_neg
 theorem exists_iterated_lift_of_card_bound (h3 : 3 ∣ M) {c₀ 𝒯} (hg : MixedShimura2.Good g M c₀ 𝒯) (D : MixedShimura2.AsympMonotone g r M 𝔲) (M0 : 0 < M) {η : B.P r → κ → ℂ} {Θ : B.P r → κ' → ℂ}
-    (normExponent : ∀ x ∈ B.X r, ∀ z ∈ B.X r, Orthogonal2 (Θ x) (Θ z) ↔ z ∈ relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲, ⊥) x))
+    (normExponent : ∀ x ∈ B.X r, ∀ z ∈ B.X r, NonzeroScalarProportional (Θ x) (Θ z) ↔ z ∈ relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲, ⊥) x))
     (hDimEq17 : ∀ p ∈ B.X r, dim (B.X r) (coordForm Θ) (toFamily2 M 𝔲 p) + Module.finrank ℚ 𝔲 = hFinMod (specialHull 𝔲 p) p)
     (co : ∀ γ, FixesLowVectors γ → ∀ δ ∈ B.D.level2 3, IsZeroLocusCorrespondence (B.X r) (coordForm Θ) fun x z => x ∈ B.X r ∧ z = modularAction γ δ x)
     (ju : ∀ V (Z : MixedShimura2.coefficientSpace g r M 𝔲) (x : ℂ → B.P r), Closed2 (B.X r) (coordForm Θ) V → LocalModelGrowth x → (x 0).1 ∈ Z.CoordPolynomial →
@@ -90,7 +90,7 @@ theorem exists_iterated_lift_of_card_bound (h3 : 3 ∣ M) {c₀ 𝒯} (hg : Mixe
     {Q : S → ℕ → B.P r → Prop} (hC : countingCurveCriterion η 𝔲 Q d C) (e : ℕ) {n : ℕ} (n0 : 0 < n) (nd : (e + 1) * n ≤ d) (s) (k N : ℕ) (Y : ℝ)
     (F : Finset (B.P r)) (yBound5 : 1 ≤ Y) (hNRel : N ≤ Y) (h1 : ∀ p ∈ F, p ∈ V ∧ dim (B.X r) (coordForm Θ) (toFamily2 M 𝔲 p) = k ∧
       ∀ z ∈ scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲, ⊥) p, ∀ γ, FixesLowVectors γ → ∀ δ ∈ B.D.level2 3, Q s ((N + 2) ^ (e + 1)) (modularAction γ δ z))
-    (h2 : ∀ p ∈ F, ∀ q ∈ F, Orthogonal2 (Θ p) (Θ q) → p = q) (h4 : ω * Y ^ (1 / (n : ℝ)) < F.card) : ∃ p ∈ F, IsOptimalAt (B.X r) Θ (toFamily2 M 𝔲) V p := by
+    (h2 : ∀ p ∈ F, ∀ q ∈ F, NonzeroScalarProportional (Θ p) (Θ q) → p = q) (h4 : ω * Y ^ (1 / (n : ℝ)) < F.card) : ∃ p ∈ F, IsOptimalAt (B.X r) Θ (toFamily2 M 𝔲) V p := by
   classical
   have hModel := a.b.hMLeB2 g r M c₀ 𝒯 hg
   have tr : ∀ γ, FixesLowVectors γ → ∀ δ ∈ B.D.level2 3, ∀ W, Closed2 (B.X r) (coordForm Θ) W → Closed2 (B.X r) (coordForm Θ) (modularAction γ δ '' W) ∧
@@ -107,7 +107,7 @@ theorem exists_iterated_lift_of_card_bound (h3 : 3 ∣ M) {c₀ 𝒯} (hg : Mixe
     (dvd_trans ⟨2, rfl⟩ hg.grading_rep.2.1) hModel (Z₀ o) (Finset.mem_filter.1 γ.2).2
   obtain ⟨⟨⟨γ₀, δ₀⟩, hPairSpec⟩, F', u1, hLeMul3, hEvalIff2⟩ := MixedShimura2.N.exists_subset_card_gt_of_cover (β := (Γ.filter FixesLowVectors × T.filter (· ∈ B.D.level2 3)) × (MixedShimura2.UpperIndex r → Siegel2.LayeredIndex g M))
     (y := (((N + 2) ^ (e + 1) : ℕ) : ℝ) ^ (1 / (((e + 1) * n : ℕ) : ℝ))) (fun _ => (C : ℝ)) (fun i p => ∃ q ∈ B.X r,
-      Orthogonal2 (Θ p) (Θ q) ∧ hFinMod (specialHull 𝔲 q) q = hFinMod (specialHull 𝔲 p) p ∧ (modularAction i.1.1.1 i.1.2.1 q).1 ∈ (Z i.1.1 i.2).CoordPolynomial ∩ (Z i.1.1 i.2).Z ∧
+      NonzeroScalarProportional (Θ p) (Θ q) ∧ hFinMod (specialHull 𝔲 q) q = hFinMod (specialHull 𝔲 p) p ∧ (modularAction i.1.1.1 i.1.2.1 q).1 ∈ (Z i.1.1 i.2).CoordPolynomial ∩ (Z i.1.1 i.2).Z ∧
         IsControlledPoint d (modularAction i.1.1.1 i.1.2.1 q) ∧ Q s ((N + 2) ^ (e + 1)) (modularAction i.1.1.1 i.1.2.1 q)) (fun p hp => by
     obtain ⟨a1, -, a3⟩ := h1 p hp
     have m := subset_of_closed6 hV a1

@@ -80,7 +80,7 @@ def baseChangeCompat2 : Prop := ∀ de, 2 ≤ de → ∀ (K L : Type) [Field K] 
 def SmallHeightBasisAndInterpolation (de : ℕ) (C : ℝ) : Prop := ∀ (K : Type) [Field K] [NumberField K] (f : HomogeneousMap2 K de) (U : ℝ),
   C * budget f ≤ U * finrank ℚ K →
   (∀ i : ℕ, 1 ≤ i → HasSmallEvaluationBasis (U * finrank ℚ K) (de ^ i) {x : K | (de ^ i : ℕ) * hWitness f ![x, 1] ≤ U * finrank ℚ K}) ∧
-  ∀ (P : Orthogonal2) (i₀ i₁ J : ℕ) (X : Finset K), P.s₀ = de ^ i₀ → P.s₁ = de ^ i₁ → P.E = de ^ J →
+  ∀ (P : InterpolationParams) (i₀ i₁ J : ℕ) (X : Finset K), P.s₀ = de ^ i₀ → P.s₁ = de ^ i₁ → P.E = de ^ J →
     (∀ x ∈ X, f.act2^[J] ![x, 1] 1 ≠ 0 ∧ P.E * P.s₀ * hWitness f ![x, 1] ≤ U * finrank ℚ K) →
     ∀ (L : Type) [Field L] [NumberField L] (s : K →+* L), ∃ A : HeightApproximation L P (U * finrank ℚ L),
       A.Fits s X fun x => f.act2^[J] ![x, 1] 0 / f.act2^[J] ![x, 1] 1
@@ -98,7 +98,7 @@ def BilinearRelationGivesEqualizer : Prop := ∀ (K L : Type) [Field K] [Field L
   ¬ (a = 0 ∧ b = 0 ∧ c = 0 ∧ e = 0) → (∀ x ∈ X, a * σ x * σ' x + b * σ x + c * σ' x + e = 0) →
   ∃ u : GL (Fin 2) K, ∀ x ∈ X, ∀ t, projRatio (u.1.mulVec ![x, 1]) = some t → σ t = σ' t
 
-def PowerParameterExistence : Prop := ∀ W : ℕ, 1024 ≤ W → ∃ P : Orthogonal2, P.D = W ^ 2 ∧ P.Q = W ^ 5 ∧ P.s₀ = W ^ 9 ∧ P.s₁ = W ^ 247 ∧
+def PowerParameterExistence : Prop := ∀ W : ℕ, 1024 ≤ W → ∃ P : InterpolationParams, P.D = W ^ 2 ∧ P.Q = W ^ 5 ∧ P.s₀ = W ^ 9 ∧ P.s₁ = W ^ 247 ∧
   P.E = W ^ 413 ∧ P.p₀ = W ^ 513 ∧ 2 * P.m * P.N ≤ W ^ 670
 
 def noSpreadCountBound : Prop := ∀ (de : ℕ) (C : ℝ), 2 ≤ de → 1 ≤ C → SmallHeightBasisAndInterpolation de C → ContainsSpecialLinear2 de → ∃ c₀ : ℕ,

@@ -37,16 +37,16 @@ theorem bounded_relation_aeval_of_degree_le (al : AlgebraicDependenceBound4) [Ch
   (al ℚ L τ τ' g y w F).1 P _ a b c e
 
 variable {M κ δ k j G m : ℕ} {U : ℝ} {D : depth4 M κ δ} (R : ArithmeticDescentData D k j G U) [Algebra R.Ω L]
-theorem fourPermutations {x : τ → Fin (M + 1) → L} (h : AlgIndependent R.I κ x) (i : τ) (n : ℕ) (H : hFLe3 M R.Ω) (p : H.IsHomogeneous n) : aeval (x i) H = 0 ↔ H ∈ R.I := by
+theorem fourPermutations {x : τ → Fin (M + 1) → L} (h : AlgIndependent R.I κ x) (i : τ) (n : ℕ) (H : FinSuccPolynomial M R.Ω) (p : H.IsHomogeneous n) : aeval (x i) H = 0 ↔ H ∈ R.I := by
   refine ⟨fun z => ?_, fun u => (h.1 i).1 u⟩
   have : R.I.IsPrime := by
     have := R.interp R.Ω
-    rwa [show MvPolynomial.map (algebraMap R.Ω R.Ω) = RingHom.id (hFLe3 M R.Ω) from RingHom.ext MvPolynomial.map_id, Ideal.map_id] at this
+    rwa [show MvPolynomial.map (algebraMap R.Ω R.Ω) = RingHom.id (FinSuccPolynomial M R.Ω) from RingHom.ext MvPolynomial.map_id, Ideal.map_id] at this
   obtain ⟨l, e⟩ := (h.1 i).2
   have t := h.2 {i}
   rw [Finset.card_singleton, one_mul, show {a | ∃ k ∈ ({i} : Finset _), ∃ j, a = x k j} = Set.range (x i) from Set.ext fun a => by
     simp [eq_comm]] at t
-  have q : ∀ {n} {H : hFLe3 M R.Ω}, H.IsHomogeneous n → aeval (x i) H = 0 →
+  have q : ∀ {n} {H : FinSuccPolynomial M R.Ω}, H.IsHomogeneous n → aeval (x i) H = 0 →
       aeval ((.X : Polynomial L) • (Polynomial.CAlgHom (R := R.Ω) ∘ x i)) H = 0 := fun p z => by
     rw [Frame2.N.aeval_smul_of_isHomogeneous25 p, Frame2.N.aeval_mem_of_total_degree_le, z, map_zero, mul_zero]
   refine algebraic_relation_transfer R.dim t _ (fun P u => ?_) (fun P => ?_) (j := l) (by simp [e]) (q p z)
@@ -55,9 +55,9 @@ theorem fourPermutations {x : τ → Fin (M + 1) → L} (h : AlgIndependent R.I 
   · exact (comp_aeval_apply _ ((Polynomial.aeval (1 : L) : Polynomial L →ₐ[L] L).restrictScalars R.Ω) P).trans
       (congrArg (aeval · P) (funext fun _ => by simp))
 theorem valuation_criterion_of_bound {e : ℕ} (O : ValuationSubring L) (h : ∀ i, algebraMap R.Ω L (R.β i) ∈ O) (c : (Fin (M + 1) → Fin (e + 1)) → Fin R.s)
-    (x : Fin (M + 1) → L) : O.valuation (aeval x (C.left_supplement_of_base (R.β ∘ c))) ≤ maxValuation2 O x ^ e := (aeval_homogeneous_form (R.β ∘ c) x).symm ▸ valuation_homogeneous_eval_le O (fun _ => h _) x
+    (x : Fin (M + 1) → L) : O.valuation (aeval x (C.polynomialFromCoefficients (R.β ∘ c))) ≤ maxValuation2 O x ^ e := (aeval_homogeneous_form (R.β ∘ c) x).symm ▸ valuation_homogeneous_eval_le O (fun _ => h _) x
 omit [Algebra R.Ω L] in
-def weightedColumnBlocks : DerivationHeights.S.StructuralData ℚ R.Ω := ⟨R.s, M, κ, δ, R.β, R.top, D.two, D.pos, R.I, R.hom, R.interp, R.dim, fun i => C.left_supplement_of_base (R.β ∘ R.f i),
+def weightedColumnBlocks : DerivationHeights.S.StructuralData ℚ R.Ω := ⟨R.s, M, κ, δ, R.β, R.top, D.two, D.pos, R.I, R.hom, R.interp, R.dim, fun i => C.polynomialFromCoefficients (R.β ∘ R.f i),
   fun _ => is_homogeneous_form _, R.maps, fun L _ _ O x _ hO hx => by
     have δ0 := D.two
     refine le_antisymm (Finset.sup_le fun l _ => valuation_criterion_of_bound R O hO _ x) ?_
@@ -66,25 +66,25 @@ def weightedColumnBlocks : DerivationHeights.S.StructuralData ℚ R.Ω := ⟨R.s
     refine le_of_mul_le_mul_left ?_ (pow_pos (zero_lt_iff.2 h0) R.t)
     rw [← pow_add]
     refine InfiniteDepthScaling.map_sup_valuation_le O x (· ^ (R.t + δ)) (zero_pow (by omega)) fun i => ?_
-    have e : aeval x (X i ^ (R.t + δ) - ∑ l, C.left_supplement_of_base (R.β ∘ R.c i l) * C.left_supplement_of_base (R.β ∘ R.f l)) = 0 := hx (R.bounded_integral_coefficient_space i)
+    have e : aeval x (X i ^ (R.t + δ) - ∑ l, C.polynomialFromCoefficients (R.β ∘ R.c i l) * C.polynomialFromCoefficients (R.β ∘ R.f l)) = 0 := hx (R.bounded_integral_coefficient_space i)
     rw [map_sub, map_pow, aeval_X, sub_eq_zero, map_sum] at e
     rw [← map_pow, e]
     refine Valuation.map_sum_le _ fun l _ => ?_
     rw [map_mul, map_mul]
-    exact mul_le_mul' (valuation_criterion_of_bound R O hO _ x) (InfiniteDepthScaling.valuation_le_sup_valuation O (map_mem2 (fun i => C.left_supplement_of_base (R.β ∘ R.f i)) x) l)⟩
+    exact mul_le_mul' (valuation_criterion_of_bound R O hO _ x) (InfiniteDepthScaling.valuation_le_sup_valuation O (map_mem2 (fun i => C.polynomialFromCoefficients (R.β ∘ R.f i)) x) l)⟩
 theorem wt (w ν : ℕ) (x : Fin m → Fin (M + 1) → L) : (fun O => max 1 (maxValuation2 O (algebraMap R.Ω L ∘ R.β)) ^ ((R.s + 1) * δ ^ ν) *
     ∏ i, maxValuation2 O ((map_mem2 (weightedColumnBlocks R).F)^[ν] (x i)) ^ w) = (maxValuation2 · (intStep R w ν (Sum.elim (algebraMap R.Ω L ∘ R.β) x.uncurry))) := funext fun O => by
   rw [valuation_fibre_interp_int, show map_mem2 (weightedColumnBlocks R).F = fun (x : Fin (M + 1) → L) l => hFixedPair ((algebraMap R.Ω L ∘ R.β) ∘ R.f l) x from
     funext fun x => funext fun l => aeval_homogeneous_form _ x]
   rfl
 omit [Algebra R.Ω L] in
-def MatrixPresentation {r : ℕ} (P : Fin r → hFLe3 M R.Ω) (w m ν : ℕ) : Prop := ∃ C : Matrix (Fin m → Fin r) (Fin m → Fin r) R.Ω, C.det ≠ 0 ∧
+def MatrixPresentation {r : ℕ} (P : Fin r → FinSuccPolynomial M R.Ω) (w m ν : ℕ) : Prop := ∃ C : Matrix (Fin m → Fin r) (Fin m → Fin r) R.Ω, C.det ≠ 0 ∧
   ∀ (L : Type) [Field L] [IsAlgClosed L] [Algebra R.Ω L] [CharZero L] n IsUniformizingCoord (y : Fin (n + 1) → L) (x : Fin m → Fin (M + 1) → L), DualTranscendenceBasis ℚ IsUniformizingCoord y →
     AlgIndependent R.I κ x → (∀ i, y i ∈ adjoin R.Ω (Set.range x.uncurry)) → ∃ η ∈ adjoin R.Ω (Set.range x.uncurry), η ≠ 0 ∧ ∀ J,
       weightedSimplex IsUniformizingCoord (η * (C.map (algebraMap R.Ω L) *ᵥ toTensor2 P x) J) (δ ^ ν) (maxValuation2 · (intStep R w ν (Sum.elim (algebraMap R.Ω L ∘ R.β) x.uncurry)))
 omit [Algebra R.Ω L] [Field L]
-variable {r w ν : ℕ} {P Q : Fin r → hFLe3 M R.Ω}
-theorem segre_closed_of_polynomial_maps {N N' : hFLe3 M R.Ω} {e e' : ℕ} (n : N ∉ R.I) (n' : N' ∉ R.I) (h : N.IsHomogeneous e) (h' : N'.IsHomogeneous e')
+variable {r w ν : ℕ} {P Q : Fin r → FinSuccPolynomial M R.Ω}
+theorem segre_closed_of_polynomial_maps {N N' : FinSuccPolynomial M R.Ω} {e e' : ℕ} (n : N ∉ R.I) (n' : N' ∉ R.I) (h : N.IsHomogeneous e) (h' : N'.IsHomogeneous e')
     {B : Matrix (Fin r) (Fin r) R.Ω} (d : B.det ≠ 0) (b : ∀ u, N' * P u - N * ∑ l, B u l • Q l ∈ R.I) (f : MatrixPresentation R P w m ν) : MatrixPresentation R Q w m ν := by
   obtain ⟨C, hPderivC, f⟩ := f
   refine ⟨C * ofFunction m B, by rw [det_mul]; exact mul_ne_zero hPderivC (tensor_power_det_ne_zero d), fun L _ _ _ _ n₀ IsUniformizingCoord y x c i u => ?_⟩
@@ -98,7 +98,7 @@ theorem segre_closed_of_polynomial_maps {N N' : hFLe3 M R.Ω} {e e' : ℕ} (n : 
     simpa only [map_sub, map_mul, map_sum, map_smul, sub_eq_zero] using this) C η J
   exact (congrArg (weightedSimplex IsUniformizingCoord · _ _) this).mpr (f J)
 theorem one2 (al : AlgebraicDependenceBound4) (hFlatRep : CommonDenominatorBound3) (l1 : M + δ ≤ k) (routing_lower_bound : k ≤ j) (lw : w ≤ (M + 1) * (R.t + δ + 3)) (f : MatrixPresentation R P w 1 0) :
-    ∃ (L : Type) (_ : Field L) (_ : Algebra R.Ω L) (x : Fin 1 → Fin (M + 1) → L) (h : L) (C : Matrix (Fin r) (Fin r) R.Ω) (P' : Fin r → hFLe3 M R.Ω),
+    ∃ (L : Type) (_ : Field L) (_ : Algebra R.Ω L) (x : Fin 1 → Fin (M + 1) → L) (h : L) (C : Matrix (Fin r) (Fin r) R.Ω) (P' : Fin r → FinSuccPolynomial M R.Ω),
       AlgIndependent R.I κ x ∧ h ≠ 0 ∧ C.det ≠ 0 ∧ ∀ u, (P' u).IsHomogeneous (T 43 j + 1) ∧ (∀ α, ∃ q : MvPolynomial (Fin R.s) ℚ,
         q.totalDegree ≤ T 43 j + 1 ∧ (P' u).coeff α = aeval R.β q) ∧ aeval (x 0) (P' u) = h * ∑ l, C u l • aeval (x 0) (P l) := by
   classical
@@ -159,14 +159,14 @@ open Specialize
 theorem uniform_integral_adjoints_bound (ne : HomogeneousReductionInterpolation) (al : AlgebraicDependenceBound4) (hFlatRep : CommonDenominatorBound3) : UniformIntegralAdjointsBound := fun M κ δ k j G U D R l1 routing_lower_bound => by
   classical
   obtain ⟨A, w, lw, f⟩ : ∃ (A : IncidenceData R.I) (w : Fin 2 → ℕ), (∀ a, w a ≤ (M + 1) * (R.t + δ + 3)) ∧ ∀ a m ν, MatrixPresentation R (A.P a) (w a) m ν := by
-    obtain ⟨A, w, lw, f⟩ := ne R.Ω (weightedColumnBlocks R) R.t (fun i l => C.left_supplement_of_base (R.β ∘ R.c i l)) fun i => ⟨R.bounded_integral_coefficient_space i, fun _ => is_homogeneous_form _⟩
+    obtain ⟨A, w, lw, f⟩ := ne R.Ω (weightedColumnBlocks R) R.t (fun i l => C.polynomialFromCoefficients (R.β ∘ R.c i l)) fun i => ⟨R.bounded_integral_coefficient_space i, fun _ => is_homogeneous_form _⟩
     refine ⟨A, w, lw, fun a m ν => (f a m ν).imp fun C h => ⟨h.1, fun L _ _ _ _ n IsUniformizingCoord y x c i u => ?_⟩⟩
     rw [← Specialize.wt]
     exact h.2 L n IsUniformizingCoord y x c i u
   obtain ⟨L, _, _, x, h, C, P', i, h0, hPderivC, p⟩ := one2 R al hFlatRep l1 routing_lower_bound (lw 0) (f 0 1 0)
   obtain ⟨Q, hom, ind, mul, rfl, hQSpec, N, n, N', n', hN, hN', b⟩ := swap (fourPermutations R i 0) A.hom A.ind A.mul A.ne (fun u => (p u).1) h0 hPderivC
     fun u => (p u).2.2
-  have c : ∀ a, A.r a ≤ T 46 j := fun a => ((Fintype.card_fin _).ge.trans (left_independent_input_proof (hom a) (ind a))).trans (pow_le_tower_add_two2 (j := 44)
+  have c : ∀ a, A.r a ≤ T 46 j := fun a => ((Fintype.card_fin _).ge.trans (card_le_pow_of_isHomogeneous_linearIndependent_mk (hom a) (ind a))).trans (pow_le_tower_add_two2 (j := 44)
     ((show _ ≤ T 43 j + 3 by have := a.2; omega).trans (add_le_tower_succ le_rfl DynamicalHeightDescent.P.special_sets_and_minimal_closure)) card_fin_le_tower)
   have d : T 43 j + 1 ≤ T 50 j := le_T_of_le_T (add_le_tower_succ le_rfl DynamicalHeightDescent.P.special_sets_and_minimal_closure)
   have q := fun l α => ((p l).2.1 α).imp fun _ u => And.intro (u.1.trans d) u.2

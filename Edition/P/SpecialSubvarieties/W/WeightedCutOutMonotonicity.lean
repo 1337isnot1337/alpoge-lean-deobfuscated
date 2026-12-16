@@ -97,7 +97,7 @@ theorem main_estimate_of_inputs (a : OptimalSubvarietyInputs) (x : LieAndAnalyti
   have hSZeroApply := s0.1 _ hSubgroupProp
   have hMainBound := degree_bound_mono (hShiftPartition fx hPeriodModel hSZeroApply (le_affineLineGrading_of_le (scaleOfGrowthBound G hCoreStmt) _ 9) (ZilberPink3.A.CoordinateRelationDegreeBound.mono (deg _ ((scaleOfGrowthBound G hCoreStmt).affineLineGrading 6) hSubgroupProp
     ⟨_, _, ad, ⟨induced_lie_size_le algebraic_height_properties hParams (le_affineLineGrading_of_le _ _ _), N, hNFirst.trans (le_affineLineGrading_of_le _ _ _), N2⟩, rfl⟩) (le_affineLineGrading_of_le _ _ _))) (le_affineLineGrading_of_le (scaleOfGrowthBound G hCoreStmt) _ 11)
-  have pr : ∀ Y ⊆ scheme_bound_of_auxiliary_inputs (e.hLabelCoord ⊤) (e.σ μ₀), ∀ z ∈ MixedDatum.relfinrank_bounds_of_orbit_card M Y, ∃ y ∈ Y, Siegel2.Orthogonal2 (stateAt (MixedShimura2.co M) ((S.C B.D).θ M) y)
+  have pr : ∀ Y ⊆ scheme_bound_of_auxiliary_inputs (e.hLabelCoord ⊤) (e.σ μ₀), ∀ z ∈ MixedDatum.relfinrank_bounds_of_orbit_card M Y, ∃ y ∈ Y, Siegel2.NonzeroScalarProportional (stateAt (MixedShimura2.co M) ((S.C B.D).θ M) y)
       (stateAt (MixedShimura2.co M) ((S.C B.D).θ M) z) ∧ z ∈ MixedDatum.relfinrank_bounds_of_orbit_card M {y} := fun Y s z u => by
     obtain ⟨y, i, -, j⟩ := MixedShimura3.exists_mutual_orbit_mem a (fun _ m => closed_subset_ambient hSZeroApply.1 (MixedShimura3.mem_orbit_hull (s m))) u
     exact ⟨y, i, (par _ (closed_subset_ambient hSZeroApply.1 (MixedShimura3.mem_orbit_hull (s i))) _ (closed_subset_ambient hSZeroApply.1 (MixedShimura3.orbit_hull_mono s u))).2 j, j⟩

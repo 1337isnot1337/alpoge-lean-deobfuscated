@@ -132,7 +132,7 @@ theorem adapted_equation_and_ne_zero {X : ImportedModel L K} (Δ : WeightedEquat
   rw [hj] at hIdeal
   have hz : z i ∈ span_bounded_elements_eq_top (X.localRing2 b q) (chartEquation2 Δ b j) := by
     rw [hIdeal]
-    exact ⟨fun _ => 1, fun _ => (compare_of_coordinate_dependence q).one_mem, by simp⟩
+    exact ⟨fun _ => 1, fun _ => (localRingSubalgebra q).one_mem, by simp⟩
   have heq : ∀ l, ∃ r ∈ X.localRing2 b q, chartEquation2 Δ b j l = r * z i := by
     intro l
     have h := generator_mem_local_span q (chartEquation2 Δ b j) l

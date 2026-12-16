@@ -27,7 +27,7 @@ theorem pow_le_slot_degree_two (h : 4 ≤ t) (l : k ≤ t) : t ^ k ≤ slotDegre
   induction t, h using Nat.le_induction with
   | base => decide
   | succ t u v => rw [pow_succ]; nlinarith
-theorem discriminant_estimates_le_bound (n δ e : ℕ) (h : 16 ≤ b) (l : 8 * b ≤ κ) (l' : a < κ) :
+theorem mul_pow_le_sampleDomain (n δ e : ℕ) (h : 16 ≤ b) (l : 8 * b ≤ κ) (l' : a < κ) :
     (a + 1) * (slotDegree 3 b * (local_constancy_of_analytic_ring n b (a * δ + 1) (16 * b * e) + 1)) ^ 8 ≤ SampleDomain n κ δ e := by
   unfold local_constancy_of_analytic_ring SampleDomain
   have u : a * δ + 1 + 16 * b * e + b ≤ (δ + e + κ) ^ 3 := by
@@ -61,7 +61,7 @@ theorem fin (sp : SpecialStructureSpec) (fr : frameExistence2) {S : Scheme2} {D 
     (d : GaussianFiltrationData D M ((S.C D).θ M) b (local_constancy_of_analytic_ring D.n b)) (c : polyTorsionLevelBound D M ((S.C D).θ M) b) (h : 16 ≤ b) (q : (S.C D).r M ≤ b) (l : 8 * b ≤ κ)
     (l' : a < κ) : UniformCoordinateBounds D.L D.y₀ θ M ζ (SampleDomain D.n κ) κ := by
   refine uniform_coordinate_bounds_mono (uniform_bounds_of_coordinate_transfer w (fr D M _ _ _ M0 hCubeMul ((S.C D).base M M0 hCubeMul).1 ζ b _ ?_ (sp S D M M0 hCubeMul ζ z) d c h
-    ((Fintype.card_fin _).trans_le q)) fun δ e => discriminant_estimates_le_bound _ δ e h l l') (by omega) l
+    ((Fintype.card_fin _).trans_le q)) fun δ e => mul_pow_le_sampleDomain _ δ e h l l') (by omega) l
   obtain ⟨P, p0, -, p⟩ := normExponent.alg
   by_contra k
   exact p0 (algebraicIndependent_iff.1 (algebraicIndependent_unique_type_iff.2

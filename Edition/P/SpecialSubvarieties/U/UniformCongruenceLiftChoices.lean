@@ -13,7 +13,7 @@ noncomputable section
 namespace ShimuraComponentBounds.choices
 attribute [local irreducible] GrowthBounds.E GrowthBounds.slotDegree
 open Matrix PureShimura2 PureShimura2.L MixedShimura3 MixedShimura3.S MixedShimura3.ProjectiveVarieties2
-open Siegel2 (SubFamily CongruentMod Orthogonal2 intToRat diagonal_equalizer_stable)
+open Siegel2 (SubFamily CongruentMod NonzeroScalarProportional intToRat diagonal_equalizer_stable)
 open MixedShimura2 (co degree_closure_realization FixesLowVectors)
 open GrowthBounds (E le_E_one_of_Le le_E)
 open PureShimuraBounds2 (MonotoneWithAckermannLowerBound hxPolar)

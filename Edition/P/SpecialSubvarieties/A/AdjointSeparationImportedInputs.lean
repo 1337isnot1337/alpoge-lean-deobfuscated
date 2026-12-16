@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.Bridge
 open PureShimura2 MixedShimura3 MixedShimura3.MixedDatum MixedShimura3.RelationInput
-open Siegel2 (Orthogonal2 CoordinateFamily)
+open Siegel2 (NonzeroScalarProportional CoordinateFamily)
 open Siegel2.F (GaloisRelated coordForm IsOptimalAt)
 open MixedShimura2.Special2 (ComplexSubfield mem_roots_map_of_eval_eq_zero ht logRootDiscriminant2 isInertConjugate LaurentPoly specializationData4 smallAdmissibleCorrespondence hasSmallSubSpecial DiagonalTorsion HasBoundedDuplicationModel IsInertiaOnAlgebraic seq2 ratios_eq_of_proportional proportional_of_coordinate_ratios_eq ratios_eq_of_galois_translate ht_nonneg ht_eq mem_sup_adjoin_range numberField_sup_adjoin_range)
 open ZilberPink3 (RelationInput RankPresentation StepFiber)
@@ -48,7 +48,7 @@ structure BoundedData (U c c1 level15 : ℕ) {μ : ℕ} (α : Fin μ → ℂ) (�
         (¬ PureShimura2.H.errorSubspace C y O → y' ∈ PureShimura2.relfinrank_bounds_of_orbit_card (B.D.level2 3) {y} → y' ∈ PureShimura2.relfinrank_bounds_of_orbit_card (B.D.level2 M) {y})
   bounded_family_statement_holds : ∀ s ∈ B.X r, ∀ (k : ℕ) (N : ℝ) (T : Finset (B.P r)), 1 ≤ N →
     (∀ p ∈ T, p ∈ V ∧ Siegel2.F.dim (B.X r) (coordForm (stateAt 𝒟.θ (C.θ M))) (toFamily2 M 𝔲 p) = k ∧ smallAdmissibleCorrespondence 𝔲 N s.1 p.1 ∧ levelPowerOperator B.E N (B.flipFirstBlock p) (B.flipFirstBlock s)) →
-    (∀ p ∈ T, ∀ q ∈ T, Orthogonal2 ((stateAt 𝒟.θ (C.θ M)) p) ((stateAt 𝒟.θ (C.θ M)) q) → p = q) → U * N ^ ((2 * (c + 1) : ℕ) : ℝ)⁻¹ < T.card →
+    (∀ p ∈ T, ∀ q ∈ T, NonzeroScalarProportional ((stateAt 𝒟.θ (C.θ M)) p) ((stateAt 𝒟.θ (C.θ M)) q) → p = q) → U * N ^ ((2 * (c + 1) : ℕ) : ℝ)⁻¹ < T.card →
       ∃ p ∈ T, IsOptimalAt (B.X r) (stateAt 𝒟.θ (C.θ M)) (toFamily2 M 𝔲) V p
   hb : ∀ x ∈ V, ¬ IsOptimalAt (B.X r) (stateAt 𝒟.θ (C.θ M)) (toFamily2 M 𝔲) V x → ∀ (k k₁ : ComplexSubfield) [NumberField k] [NumberField k₁] (α' : Fin μ → k)
     (ω : Fin (C.r M) × Fin (C.r M) → k), (∀ i, (α' i : ℂ) = α i) → (∀ i, (ω i : ℂ) = mem_roots_map_of_eval_eq_zero (C.θ M x.2) i) → ∀ y (t : ℝ), 0 ≤ t → seq2 M ∈ k →
@@ -101,8 +101,8 @@ theorem relationInput_bound_or_exists_galoisRelated_small (a : OptimalSubvariety
   obtain ⟨T, hTMem, nm, hn⟩ := li p.1 pm.1
   obtain ⟨x, rfl, ex⟩ : ∃ x : B.P r, x.1 = T ∧ x.2 = p.2 := ⟨(T, p.2), rfl, rfl⟩
   have hXMem : x ∈ B.X r := ⟨hTMem.1, ex ▸ pm.2⟩
-  have hRefl : ∀ {κ : Type} (v : κ → ℂ), Orthogonal2 v v := fun v => ⟨1, one_ne_zero, (one_smul _ _).symm⟩
-  have hThetaRelation : Orthogonal2 ((stateAt 𝒟.θ (C.θ M)) p) ((stateAt 𝒟.θ (C.θ M)) x) := proportional_product2 ((𝒟.sep _ pm.1 _ hTMem.1).2 (MixedShimura2.mem_orbit_hull _ hTMem)) (ex ▸ hRefl _)
+  have hRefl : ∀ {κ : Type} (v : κ → ℂ), NonzeroScalarProportional v v := fun v => ⟨1, one_ne_zero, (one_smul _ _).symm⟩
+  have hThetaRelation : NonzeroScalarProportional ((stateAt 𝒟.θ (C.θ M)) p) ((stateAt 𝒟.θ (C.θ M)) x) := proportional_product2 ((𝒟.sep _ pm.1 _ hTMem.1).2 (MixedShimura2.mem_orbit_hull _ hTMem)) (ex ▸ hRefl _)
   obtain ⟨hXSpec, -, hXAux⟩ := cf (RingEquiv.refl ℂ) rfl (fun _ => rfl) p x ⟨pm, hXMem, hThetaRelation⟩ hp hNotRegular
   let a' : Option (Fin μ) → ℂ := fun o => o.elim ρ α
   have hConjugateSpec : ∀ (σ : ℂ ≃+* ℂ) x', (∀ o, σ (a' o) = a' o) → GaloisRelated (B.X r) (stateAt 𝒟.θ (C.θ M)) σ x x' →
@@ -246,7 +246,7 @@ theorem relationInput_bound_or_exists_galoisRelated_small (a : OptimalSubvariety
   rw [hl] at e1
   have d0 := Nat.cast_nonneg (α := ℝ) d
   have hUSuccLeQReal : (U : ℝ) + 1 ≤ Q := by exact_mod_cast hUSuccLeQ
-  obtain ⟨hFirstEstimate, hSecondEstimate⟩ := discriminant_estimates_le_bound (X := d + H + 2) hYBound z0 hFieldBound hOneLeU hWNonneg H0 (Nat.cast_nonneg _) (Nat.cast_le.2 cS) (Nat.one_le_cast.2 hFinrankPos)
+  obtain ⟨hFirstEstimate, hSecondEstimate⟩ := le_mul_pow_of_coupled_ineqs (X := d + H + 2) hYBound z0 hFieldBound hOneLeU hWNonneg H0 (Nat.cast_nonneg _) (Nat.cast_le.2 cS) (Nat.one_le_cast.2 hFinrankPos)
     (le_trans (by exact_mod_cast hFinrankKLe) (mul_le_mul_of_nonneg_left (show (d : ℝ) ≤ _ by linarith only [H0]) (Nat.cast_nonneg U)))
     (by linarith only [d0]) hSubLe (by
       rw [Nat.cast_one, Real.log_one, add_zero, show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow, Nat.cast_ofNat]

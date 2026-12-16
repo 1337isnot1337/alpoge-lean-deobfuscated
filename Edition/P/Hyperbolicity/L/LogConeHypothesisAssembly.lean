@@ -1,6 +1,6 @@
 /- Reading edition
-Combines the supplied hypotheses to establish a step parameterized by the ambient
-dimension, cone dimension, cone data and a real parameter.
+For a nonnegative parameter δ, uses a correction to the weight φ and variation
+along discs to bound φ from below near a maximizer on the metric cone.
 -/
 
 import P.Hyperbolicity.P.ProofStepInterfaceProps

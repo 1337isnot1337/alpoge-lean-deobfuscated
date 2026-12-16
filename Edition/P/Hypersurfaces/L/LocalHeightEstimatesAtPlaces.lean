@@ -149,7 +149,7 @@ theorem fin (cs : DiagonalAbsoluteValueBounds) (hMulNe2 : 0 < N) (hFNe3 : f ≠ 
         rwa [map_inv₀, one_le_inv₀ (FinitePlace.pos_iff.2 ((n0 j).2.2 i))] at a2
       · nlinarith [k i, log_nonpos x0.le a1]
 
-theorem discriminant_estimates_le_bound (hcLeB2 : c ≤ b) (hmLeB2 : m ≤ b) (hMulNe2 : 0 < N) : log (c * b * (2 * c + 2) ^ b + 1 : ℕ) + (m + 1) * log (N * b.factorial : ℕ) ≤
+theorem log_add_mul_log_factorial_le (hcLeB2 : c ≤ b) (hmLeB2 : m ≤ b) (hMulNe2 : 0 < N) : log (c * b * (2 * c + 2) ^ b + 1 : ℕ) + (m + 1) * log (N * b.factorial : ℕ) ≤
     (b + 3) ^ 3 * (1 + log N) := by
   have hFactNeZero3 : (0 : ℝ) ≤ b := Nat.cast_nonneg _
   have hLogNNonneg : 0 ≤ log N := log_natCast_nonneg _

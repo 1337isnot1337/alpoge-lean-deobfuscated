@@ -99,7 +99,7 @@ theorem exists_period_frame_dim_bound (l : auxiliaryForms) {ι : Type} {B : ι �
     ⟨_, 𝔮, (h o ho).left_combined_of_linear_input l, fun w hw => (h o ho).mem_lie_domain_iff_admissible.2 (h w hw), rfl⟩
   obtain ⟨𝔩, n1, hIndexCondition, hIndexSpec⟩ := Nat.find_spec ex
   obtain ⟨Dc, Φ, Ξ, ch⟩ := l.dataExists g r 𝔩 _ n1
-  refine ⟨_, left_supplement_of_base (B o), Ξ, fun w hw => ?_, fun liePrime T x y => ?_⟩
+  refine ⟨_, periodBasisMatrix (B o), Ξ, fun w hw => ?_, fun liePrime T x y => ?_⟩
   · have := hIndexCondition w hw
     rw [← ch.op.2.2.2.2] at this
     obtain ⟨t, ht, htSpec⟩ := this

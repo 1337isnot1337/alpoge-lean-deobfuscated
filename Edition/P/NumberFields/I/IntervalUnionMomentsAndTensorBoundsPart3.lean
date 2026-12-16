@@ -14,7 +14,7 @@ namespace ArithmeticCore.NumberFields
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels MetricCone PrimeCoordinates
 
 private def ofSharedIntervalData2 {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense] {D : WeightedSupportSystem W} {n : ℕ} {η l : ℝ}
-    (T : IntervalDimensionModel D n η l) (h : PrimeCoordinates.Orthogonal2 p η l) : TowerConstants2 W n l η where
+    (T : IntervalDimensionModel D n η l) (h : PrimeCoordinates.WindowParameterBounds p η l) : TowerConstants2 W n l η where
   G := T.G
   q := T.q
   f := T.f
@@ -108,7 +108,7 @@ theorem interval_combination_of_scheme : ReductionToCoreAuxiliaryEstimates := by
   obtain ⟨c⟩ := exists_dense_core (exists_ne_zero_and_ne_one p) W
   obtain ⟨D⟩ := exists_pow_two_decay_bound (W := c.W')
   obtain ⟨S⟩ := scheme_nonempty D hp
-  have h : ∀ l ∈ Λ, PrimeCoordinates.Orthogonal2 p η l := fun l h => ⟨hp, h0, h4, (hl l h).1, (hl l h).2⟩
+  have h : ∀ l ∈ Λ, PrimeCoordinates.WindowParameterBounds p η l := fun l h => ⟨hp, h0, h4, (hl l h).1, (hl l h).2⟩
   have L : ∀ l : Λ, OrderedLevels D η l := fun l => (exists_lp_isometry_of_opposite_pairs (h l l.2)).some
   choose T hT using fun l : Λ => exists_lifted_interval_model (h l l.2) (L l) (m + 1)
   obtain ⟨𝒥, hK, e⟩ := exists_system_recovering_tower h hd T hp ⟨h0, h4⟩

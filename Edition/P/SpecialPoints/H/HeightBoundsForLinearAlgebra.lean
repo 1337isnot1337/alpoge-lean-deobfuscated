@@ -29,7 +29,7 @@ theorem height_bound_single_one {K : Type} [CommRing K] [DecidableEq σ] (b : Co
   rw [Pi.single_apply]
   split_ifs
   exacts [Int.cast_one (R := K) ▸ of_int_cast_abs_le (Int.ofNat_le.2 (b2 b (k := 1))) (b2 b), bounded_zero3 (b2 b)]
-theorem left_independent_input_proof {β : Type} [FiniteCoords ℂ β] {S : β → Prop} (b : ContainsSpecialLinear2 R) (c : lexKey ℂ β ≤ R) (d : coeffBound2 R S) (h : {x | S x}.Countable) {x : β} (s : S x) :
+theorem hasBoundedCoords_of_countable {β : Type} [FiniteCoords ℂ β] {S : β → Prop} (b : ContainsSpecialLinear2 R) (c : lexKey ℂ β ≤ R) (d : coeffBound2 R S) (h : {x | S x}.Countable) {x : β} (s : S x) :
     hasBoundedCoords ℂ (A 3 R) x :=
   PureShimuraBounds2.K.EqualityExpansion.coordinate_height_transfer.1 Unit β (A 2 R) (b.trans (le_ack_iterate2 2 R)) (Nat.zero_le _) (c.trans (le_ack_iterate2 2 R)) () x (·.elim)
     ((PureShimuraBounds2.FieldClosureComparison.complex_fiber_witnesses Unit β R b (Nat.zero_le _) c (fun _ p => S p.2) (fun _ _ _ _ e => d _ _ _ _ (eqv_snd e)) () () x s).2 h).1
@@ -37,7 +37,7 @@ variable [Fintype σ]
 theorem coord_count_le_of_card_le (c : Fintype.card σ ≤ R) : lexKey ℂ (σ → ℂ) ≤ R := ((Fintype.card_prod σ Unit).trans (mul_one _)).trans_le c
 theorem coords_height_of_countable_zero_set (b : ContainsSpecialLinear2 R) (c : Fintype.card σ ≤ R) {𝓔 : Set (MvPolynomial σ ℂ)} {x : σ → ℂ} (p : ∀ P ∈ 𝓔, productCoeff R P)
     (h : {y | ∀ P ∈ 𝓔, eval y P = 0}.Countable) (s : ∀ P ∈ 𝓔, eval x P = 0) : IsIrreducibleClosed (A 3 R) x :=
-  has_bounded_coords_iff.1 (left_independent_input_proof (S := fun y => ∀ P ∈ 𝓔, eval y P = 0) b (coord_count_le_of_card_le c) (fun _ y _ y' e u P m => by
+  has_bounded_coords_iff.1 (hasBoundedCoords_of_countable (S := fun y => ∀ P ∈ 𝓔, eval y P = 0) b (coord_count_le_of_card_le c) (fun _ y _ y' e u P m => by
     have k : ∀ y : σ → ℂ, ev (K := ℂ) y (rename (fun i => (i, ())) P) = eval y P := fun y =>
       eval_rename (fun i => (i, ())) (fun p : σ × Unit => y p.1) P
     have z : ∀ y : σ → ℂ, ev (K := ℂ) y (C 0) = 0 := fun y => eval_C 0
@@ -52,7 +52,7 @@ theorem norm_charpoly_root_le [DecidableEq σ] (b : ContainsSpecialLinear2 R) (c
   have : levelPowerOperator (hcLe3 b) (Fintype.card σ) 0 := ⟨c⟩
   have : smallCols ℂ (hcLe3 b) M 0 := ⟨fun y => m y.1 y.2.1⟩
   have d : coeffBound2 (A 40 R) fun l : ℂ => ∃ x : σ → ℂ, ¬ x = 0 ∧ M *ᵥ x = l • x := predicate_bound_at_level (hcLe3 b) 40
-  exact A_comp_eq_add 3 40 R ▸ left_independent_input_proof (β := ℂ) (S := fun l => ∃ x : σ → ℂ, ¬ x = 0 ∧ M *ᵥ x = l • x) (b.trans (le_ack_iterate2 40 R)) ((b2 b (k := 1)).trans (le_ack_iterate2 40 R)) d ((Module.End.finite_hasEigenvalue M.mulVecLin).countable.mono
+  exact A_comp_eq_add 3 40 R ▸ hasBoundedCoords_of_countable (β := ℂ) (S := fun l => ∃ x : σ → ℂ, ¬ x = 0 ∧ M *ᵥ x = l • x) (b.trans (le_ack_iterate2 40 R)) ((b2 b (k := 1)).trans (le_ack_iterate2 40 R)) d ((Module.End.finite_hasEigenvalue M.mulVecLin).countable.mono
     fun l ⟨x, a, e⟩ => Module.End.hasEigenvalue_of_hasEigenvector ⟨Module.End.mem_eigenspace_iff.2 e, a⟩) ⟨x, x0, e⟩ ()
 theorem exists_bounded_solution_support_subset (g : ContainsSpecialLinear2 R) (c : Fintype.card σ ≤ R) {M : Matrix τ σ ℂ} {b : τ → ℂ} (m : Condition R M) (v : IsIrreducibleClosed R b) (e : ∀ i, b i ∈ E ∧ ∀ j, M i j ∈ E)
     {x : σ → ℂ} (h : M *ᵥ x = b) : ∃ y, M *ᵥ y = b ∧ IsIrreducibleClosed (A 4 R) y ∧ (∀ j, y j ∈ E) ∧ ∀ j, x j = 0 → y j = 0 := by

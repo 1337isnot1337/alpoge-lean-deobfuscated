@@ -220,7 +220,7 @@ theorem mem_natSmulCancels_of_eval_ne_zero (fl : Siegel2.AlgebraicLocusFromLocal
 omit hw hUCont2 nz hh pr in
 theorem exists_injective_analytic_cone_chart {π : (Fin e → ℂ) → A} (hUCont2 : ContinuousOn z Y) (nz : ∀ y ∈ Y, z y ≠ 0) (hh : h.IsHomogeneous n) (pr : CompactRepresentativesProperty Y 1 z id n h)
     (bounds_pull : ∀ x ∈ transport2 Y 1 z, eval x h ≠ 0 → x ∈ natSmulCancels Y 1 z) (m : y ∈ Y) (h0 : eval (z y) h ≠ 0) (c : LocalAlgebraicChart Y z id y π)
-    (lc : ∀ y₁ ∈ Y, Siegel2.Orthogonal2 (z y₁) (z y) → ∃ γ : A → Fin e → ℂ, Tendsto γ (𝓝[Y] y₁) (𝓝 0) ∧ ∀ x ∈ Y, Siegel2.Orthogonal2 (z x) (z (π (γ x)))) :
+    (lc : ∀ y₁ ∈ Y, Siegel2.NonzeroScalarProportional (z y₁) (z y) → ∃ γ : A → Fin e → ℂ, Tendsto γ (𝓝[Y] y₁) (𝓝 0) ∧ ∀ x ∈ Y, Siegel2.NonzeroScalarProportional (z x) (z (π (γ x)))) :
     ∃ Φ : (Fin (e + 1) → ℂ) → κ → ℂ, AnalyticAt ℂ Φ 0 ∧ Φ 0 = z y ∧ z y ≠ 0 ∧ Function.Injective (fderiv ℂ Φ 0) ∧
       map Φ (𝓝 0) = 𝓝[transport2 Y 1 z] z y := by
   have hCoeff : ∀ p, productCoeff 1 z p = p.1 • z p.2 := fun p => productCoeff_comp_eq_smul (ι := id) (fun _ => rfl) p.1 p.2

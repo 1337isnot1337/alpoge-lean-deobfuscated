@@ -13,7 +13,7 @@ set_option linter.all false
 noncomputable section
 namespace PureShimuraBounds2.HomogeneousEvaluationBounds
 open PureShimura2 Matrix PureShimura2.L MvPolynomial PureShimuraBounds2.K PureShimuraBounds2.Setup6 PureShimuraBounds2.Ackermann2 PureShimuraBounds2.hBetaLe5.ThetaPairInvariance
-open Siegel2 (MatrixFamily SymplecticIndex LayeredIndex Orthogonal2 intToRat toR intMatrixToReal2 bound_of_combined_polynomial_families siegelProof)
+open Siegel2 (MatrixFamily SymplecticIndex LayeredIndex NonzeroScalarProportional intToRat toR intMatrixToReal2 bound_of_combined_polynomial_families siegelProof)
 open hBetaLe5 (HasBoundedProjectiveCoords fiberTranslationCentralizer complex_invariant_mono)
 open hDivMulLe.GradedRelations (mem_coefficientSpace_iff2 grading_rep)
 attribute [local irreducible] PureShimuraBounds2.A
@@ -68,7 +68,7 @@ theorem complexity_of_coordinate_product_map {σ τ : Type} [Fintype σ] [Fintyp
     simp only [ev, map_mul, map_prod, eval_X]
     rfl
   exact complex_invariant_mono (P.predicate_comp (standardProductBasis (standardProductBasis n)) (standardProductBasis (standardProductBasis (lexKey_pi.le.trans l'))) (P.eq_zero_of_zsmul_eq_zero (hundred_le_lam (hundred_le_lam B))) q (complex_invariant_mono z (standardProductBasis (standardProductBasis le_rfl)))) (AlgebraicHeight.iterate_le_A_one_of_large (hundred_le_lam (hundred_le_lam B)))
-theorem discriminant_estimates_le_bound {F : ℕ → ℕ} (hGrowth38 : MonotoneWithAckermannLowerBound F) (exists_model_with_given_periods : ContainsSpecialLinear2 R) {σ : Type} [Fintype σ] {k i w r m : ℕ} (_ : k ≤ R) (_ : i ≤ R) (_ : w ≤ R)
+theorem exists_mul_and_card_le {F : ℕ → ℕ} (hGrowth38 : MonotoneWithAckermannLowerBound F) (exists_model_with_given_periods : ContainsSpecialLinear2 R) {σ : Type} [Fintype σ] {k i w r m : ℕ} (_ : k ≤ R) (_ : i ≤ R) (_ : w ≤ R)
     (c : Fintype.card σ ≤ R) (_ : r ≤ R) (_ : m ≤ R) : ∃ d, 1 + (k * i + w * (i * 1)) = d ∧ d ≤ F R ∧ (w + k) * d ≤ F R ∧
       Fintype.card σ + Fintype.card (Fin r) ≤ F R ∧ Fintype.card (Fin r × (Fin m → σ)) ≤ F R := by
   rw [Fintype.card_prod, Fintype.card_fun, Fintype.card_fin, Fintype.card_fin]
@@ -92,7 +92,7 @@ theorem combined_bound_of_structural_inputs (go : ZilberPink3.UniformThetaBounds
   have k1_2 := le_of_le_ack hGrowth38 (le_self_add.trans km)
   have m1 := le_of_le_ack hGrowth38 (le_add_self.trans km)
   have c1 : Fintype.card (LayeredIndex g M) ≤ F R := (show _ = M ^ (2 * g) by simp [two_mul]).trans_le (hGo.le.2.trans (hScale.trans (u R)))
-  obtain ⟨d, hd, hD1, hD2, c2, hFinite⟩ := discriminant_estimates_le_bound hGrowth38 (sd.1.trans (u R)) k1_2 hRelIndex hW c1 rr m1
+  obtain ⟨d, hd, hD1, hD2, c2, hFinite⟩ := exists_mul_and_card_le hGrowth38 (sd.1.trans (u R)) k1_2 hRelIndex hW c1 rr m1
   have hF4 : F (F R) ≤ F^[4] R := (u _).trans (u _)
   have u0 : R ≤ F (F R) := (u _).trans (u _)
   have exists_model_with_given_periods : ContainsSpecialLinear2 (F^[4] R) := sd.1.trans (u0.trans hF4)

@@ -84,9 +84,9 @@ theorem block_jacobian_assembly : ProjectiveGeometryInputs → DeterminantFormLa
     rw [a.2.2, c.left_inv b]
     rfl)
   refine ⟨ψ, he, hPsiCont, fun z => ?_⟩
-  obtain ⟨c, p₀, hc, hp⟩ : ∃ (c : ComplexChart (σ.r * σ.n) Z.M), ∃ p₀, IsHolomorphicChart c ∧ Orthogonal2 G' ε c p₀ z :=
+  obtain ⟨c, p₀, hc, hp⟩ : ∃ (c : ComplexChart (σ.r * σ.n) Z.M), ∃ p₀, IsHolomorphicChart c ∧ IsRegularProjectiveLiftAt G' ε c p₀ z :=
     ((pj.holomorphic _).1 (Z.holomorphic z) z (mem_chart_source _ z)).elim fun p h => ⟨_, p, Z.holomorphic z, h⟩
-  have ex : ∀ i, ∃ (c' : ComplexChart σ.n X.M), ∃ p₁, IsHolomorphicChart c' ∧ Orthogonal2 G₁ ε₁ c' p₁ (ψ i z) := fun i =>
+  have ex : ∀ i, ∃ (c' : ComplexChart σ.n X.M), ∃ p₁, IsHolomorphicChart c' ∧ IsRegularProjectiveLiftAt G₁ ε₁ c' p₁ (ψ i z) := fun i =>
     ((hLocal.holomorphic _).1 (X.holomorphic (ψ i z)) _ (mem_chart_source _ _)).elim fun p h => ⟨_, p, X.holomorphic _, h⟩
   choose c' p₁ hc' hp₁ using ex
   have h0 := hp.2.self_of_nhds

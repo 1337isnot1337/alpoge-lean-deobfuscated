@@ -14,10 +14,10 @@ open Matrix Complex Siegel2 Filter Topology Set
 theorem tangent_statement_of_inputs (h4 : ComplexStructureEquivariance) (hDecomp27 : WeaklySpecialChartStatement) : TangentSpaceEquationsStatement := by
   intro g r 𝔩 T₀ hN
   obtain ⟨D', Φ, Ξ, hC⟩ := hDecomp27 g r 𝔩 T₀ hN
-  have hDetNeZero : (left_supplement_of_base T₀).det ≠ 0 := (h4 g r T₀ hN.1).1
-  have hcol : ∀ a j, left_supplement_of_base T₀ a (Sum.inl j) = Matrix.fromRows T₀ 1 a j := fun a j => by
-    simp [left_supplement_of_base, periodGraphInclusion]
-  obtain ⟨𝒬, h1, h2⟩ := FrameChartLinearization.exists_polynomial_tangent_cut (left_supplement_of_base T₀) hDetNeZero T₀ hcol hC.op.1 hC.op.2.2.1 Φ Ξ hC.ind hC.hAnalytic2 hC.op.2.2.2.1
+  have hDetNeZero : (periodBasisMatrix T₀).det ≠ 0 := (h4 g r T₀ hN.1).1
+  have hcol : ∀ a j, periodBasisMatrix T₀ a (Sum.inl j) = Matrix.fromRows T₀ 1 a j := fun a j => by
+    simp [periodBasisMatrix, periodGraphInclusion]
+  obtain ⟨𝒬, h1, h2⟩ := FrameChartLinearization.exists_polynomial_tangent_cut (periodBasisMatrix T₀) hDetNeZero T₀ hcol hC.op.1 hC.op.2.2.1 Φ Ξ hC.ind hC.hAnalytic2 hC.op.2.2.2.1
     (fun c hc => by
       obtain ⟨k, hRatWitness, hRatSpec⟩ := hC.rat c hc
       exact ⟨k, hRatWitness, hRatSpec⟩)

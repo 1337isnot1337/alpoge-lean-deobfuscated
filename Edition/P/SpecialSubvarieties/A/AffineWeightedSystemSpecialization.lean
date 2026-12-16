@@ -22,14 +22,14 @@ def thetaChartEquations (g r M b : ℕ) : Prop := ∀ c₀ : PreservesUpper g r 
   ∀ x : PreservesUpper g r M → ℂ, (∀ f ∈ 𝓔, aeval (fun o : Option (PreservesUpper g r M) => o.elim (Special2.seq2 M) x) f = 0) → IsAdapted (admissibleFamilies g M) x →
     ∃ T ∈ siegelBlockMatrices g r, MixedShimura2.co M T c₀ ≠ 0 ∧ F.embed2 (MixedShimura2.co M) c₀ T = x
 
-theorem proportional_preserved_by_shear {𝔲 : Sub r} (D : AsympMonotone g r M 𝔲) (i₀ : Fin D.n) {x y : PreservesUpper g r M → ℂ} (h : Orthogonal2 x y) :
-    Orthogonal2 (degree_le_of_bounded_shear D.α x) (degree_le_of_bounded_shear D.α y) := by
+theorem proportional_preserved_by_shear {𝔲 : Sub r} (D : AsympMonotone g r M 𝔲) (i₀ : Fin D.n) {x y : PreservesUpper g r M → ℂ} (h : NonzeroScalarProportional x y) :
+    NonzeroScalarProportional (degree_le_of_bounded_shear D.α x) (degree_le_of_bounded_shear D.α y) := by
   obtain ⟨s, s0, rfl⟩ := h
   refine ⟨s ^ (D.α i₀).degree, pow_ne_zero _ s0, funext fun i => ?_⟩
   simp only [degree_le_of_bounded_shear, Finsupp.prod, Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib,
     Finset.prod_pow_eq_pow_sum, ← (D.hom i i₀).1, Finsupp.degree_apply]
 
-theorem ne_zero_iff_of_proportional {κ : Type} {x y : κ → ℂ} (h : Orthogonal2 x y) (i : κ) : y i ≠ 0 ↔ x i ≠ 0 := by
+theorem ne_zero_iff_of_proportional {κ : Type} {x y : κ → ℂ} (h : NonzeroScalarProportional x y) (i : κ) : y i ≠ 0 ↔ x i ≠ 0 := by
   obtain ⟨s, s0, rfl⟩ := h
   simp [s0]
 
@@ -39,9 +39,9 @@ theorem chart2 (eq : thetaChartEquations g r M R) {𝔲 : Sub r} (D : AsympMonot
     (rel : ∀ f : MvPolynomial σ ℤ, FrobeniusProjectiveFiltration.HasPermutationExpansion f R (2 ^ R) → aeval S f = 0 → aeval ξ f = 0) (ne : ∀ i, S i ≠ 0 → ξ i ≠ 0)
     {base18 : σ} {finiteIndex : PreservesUpper g r M → σ} {coordMap10 : Fin D.n → σ} (hz : S base18 = Special2.seq2 M) (hz' : ξ base18 = Special2.seq2 M)
     (hx : S ∘ finiteIndex = F.embed2 (MixedShimura2.co M) c p) (hy : S ∘ coordMap10 = F.embed2 D.θ i₀ p) :
-    ∃ T ∈ siegelBlockMatrices g r, Orthogonal2 (MixedShimura2.co M T) (ξ ∘ finiteIndex) ∧ D.θ T i₀ ≠ 0 ∧ F.embed2 D.θ i₀ T = ξ ∘ coordMap10 := by
+    ∃ T ∈ siegelBlockMatrices g r, NonzeroScalarProportional (MixedShimura2.co M T) (ξ ∘ finiteIndex) ∧ D.θ T i₀ ≠ 0 ∧ F.embed2 D.θ i₀ T = ξ ∘ coordMap10 := by
   obtain ⟨𝓔, e1, e2⟩ := eq c
-  have p1 : Orthogonal2 (MixedShimura2.co M p) (S ∘ finiteIndex) := hx ▸ proportional_normalized hc
+  have p1 : NonzeroScalarProportional (MixedShimura2.co M p) (S ∘ finiteIndex) := hx ▸ proportional_normalized hc
   have nz : ∀ k, MixedShimura2.co M p k ≠ 0 → (ξ ∘ finiteIndex) k ≠ 0 := fun k h => ne _ ((ne_zero_iff_of_proportional p1 k).2 h)
   have el : ∀ t : σ → ℂ, (t ∘ fun o : Option (PreservesUpper g r M) => o.elim base18 finiteIndex) = fun o => o.elim (t base18) (t ∘ finiteIndex) :=
     fun t => funext fun o => by cases o <;> rfl
@@ -51,7 +51,7 @@ theorem chart2 (eq : thetaChartEquations g r M R) {𝔲 : Sub r} (D : AsympMonot
       rwa [aeval_rename, el, hz'] at this)
     ⟨off.1.imp fun U h => ⟨h.1, Finset.prod_ne_zero_iff.2 fun k hk => nz _ (Finset.prod_ne_zero_iff.1 h.2 k hk)⟩,
       fun o => (off.2 o).imp fun k => nz _⟩
-  have p2 : Orthogonal2 (MixedShimura2.co M T) (ξ ∘ finiteIndex) := hEstimate13 ▸ proportional_normalized t2
+  have p2 : NonzeroScalarProportional (MixedShimura2.co M T) (ξ ∘ finiteIndex) := hEstimate13 ▸ proportional_normalized t2
   have m0 : degree_le_of_bounded_shear D.α (ξ ∘ finiteIndex) i₀ ≠ 0 := Finset.prod_ne_zero_iff.2 fun k hk => pow_ne_zero _ (nz k fun z =>
     Finset.prod_ne_zero_iff.1 hi k hk (show MixedShimura2.co M p k ^ _ = 0 by
       rw [z]; exact zero_pow (Finsupp.mem_support_iff.1 hk)))
@@ -167,8 +167,8 @@ theorem gen {σ : Type} [Fintype σ] {S : σ → ℂ} {I : Ideal (MvPolynomial �
   obtain ⟨T, t1, t2, hEstimate13, hTAux⟩ := chart2 s.eq s.D s.dg.1 s.hp.1 (s.off _ s.hp.1) s.ne.1 s.ne.2.2.1 rel ne hSAtThird hXiAtThird hx hy
   obtain ⟨T', u1, hTPrimeSpec, hTPrimeRelation, u4⟩ := chart2 s.eq s.D₁ s.dg.2 s.hq.1 (s.off _ s.hq.1) s.ne.2.1 s.ne.2.2.2 rel ne hSAtThird hXiAtThird hx' hy'
   have b1 := s.hb
-  have pp : ∀ {x y x' y' : PreservesUpper g r M → ℂ}, Orthogonal2 x y → Orthogonal2 x' y' →
-      Orthogonal2 (fun k : PreservesUpper g r M × PreservesUpper g r M => x k.1 * x' k.2) fun k => y k.1 * y' k.2 := by
+  have pp : ∀ {x y x' y' : PreservesUpper g r M → ℂ}, NonzeroScalarProportional x y → NonzeroScalarProportional x' y' →
+      NonzeroScalarProportional (fun k : PreservesUpper g r M × PreservesUpper g r M => x k.1 * x' k.2) fun k => y k.1 * y' k.2 := by
     rintro x _ x' _ ⟨c, c0, rfl⟩ ⟨c', hCPrimeNeZero, rfl⟩
     exact ⟨c * c', mul_ne_zero c0 hCPrimeNeZero, funext fun k => mul_mul_mul_comm _ _ _ _⟩
   obtain ⟨δ, d1, δ', d2, d3, hBound57, hPairAux⟩ := (s.pair T t1 T' u1).1 fun P hP => by
@@ -188,8 +188,8 @@ theorem gen {σ : Type} [Fintype σ] {S : σ → ℂ} {I : Ideal (MvPolynomial �
         simpa only [arithmeticAction_one_apply] using And.intro s.hp (And.intro s.hq s.rel2)⟩ P hP
   have hDeltaSpec := s.D.proportional_arithmetic_action s.G s.l d1 t1
   have hDeltaPrimeSpec := s.D₁.proportional_arithmetic_action s.G s.l d2 u1
-  have hThetaTXi : Orthogonal2 (s.D.θ T) (ξ ∘ coordMap10) := hTAux ▸ proportional_normalized hEstimate13
-  have hThetaPS : Orthogonal2 (s.D.θ s.p) (S ∘ coordMap10) := by rw [hy]; exact proportional_normalized s.ne.2.2.1
+  have hThetaTXi : NonzeroScalarProportional (s.D.θ T) (ξ ∘ coordMap10) := hTAux ▸ proportional_normalized hEstimate13
+  have hThetaPS : NonzeroScalarProportional (s.D.θ s.p) (S ∘ coordMap10) := by rw [hy]; exact proportional_normalized s.ne.2.2.1
   refine ⟨ξ, _, _, z, hNormSmul, d3, hBound57, hPairAux, ⟨d3.1, fun P hP => ?_⟩, ⟨s.hp.1, ?_⟩, ⟨(ne_zero_iff_of_proportional hDeltaSpec _).2 hEstimate13,
     Eq.trans (funext fun i => congrFun (ratios_eq_of_proportional hDeltaSpec) (i, s.i)) hTAux⟩, (ne_zero_iff_of_proportional hDeltaPrimeSpec _).2 hTPrimeRelation,
     Eq.trans (funext fun i => congrFun (ratios_eq_of_proportional hDeltaPrimeSpec) (i, s.i')) u4⟩

@@ -9,14 +9,14 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.S
 open Siegel2.F GrowthBounds GrowthBounds.FinitelyGeneratedOfDegree2 GrowthBounds.hasModularRealizations GrowthBounds.negStep MvPolynomial IntermediateField
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 
 theorem exists_low_degree_vanishing_poly (f : IsTrivialOn) {A κ : Type} [Fintype κ] {X : Set A} {θ : A → κ → ℂ} {𝒯 : Finset (Finset κ)} {SpecialSet2 : Set A → Prop}
     {sp : A → Set A} {KernelTestBounds : Set A → ℕ → Prop} {ζ : ℂ} (hM : ImportedModel X θ 𝒯) (hS : Spec X θ SpecialSet2 sp KernelTestBounds ζ) (hζ : ζ ∈ AlgNumbers)
     {S : Set A} (h : SpecialSet2 S) {w n : ℕ} (hw : dim X (coordForm θ) S = w)
     (hn : ∀ (c₀ : κ) (j : Fin w → κ) (s : Fin w → ℂ),
       (embed2 θ c₀ '' {τ ∈ S | θ τ c₀ ≠ 0 ∧ embed2 θ c₀ τ ∘ j = s}).Countable → ∀ Q : Finset A,
-      (∀ p ∈ Q, p ∈ S ∧ θ p c₀ ≠ 0 ∧ embed2 θ c₀ p ∘ j = s) → (∀ p ∈ Q, ∀ q ∈ Q, Orthogonal2 (θ p) (θ q) → p = q) → Q.card ≤ n)
+      (∀ p ∈ Q, p ∈ S ∧ θ p c₀ ≠ 0 ∧ embed2 θ c₀ p ∘ j = s) → (∀ p ∈ Q, ∀ q ∈ Q, NonzeroScalarProportional (θ p) (θ q) → p = q) → Q.card ≤ n)
     (c : Fin (w + 2) → κ) : ∃ P : MvPolynomial (Fin (w + 2)) ℂ, P ≠ 0 ∧ CoordDual AlgNumbers ((w + 1) * n + 1) P ∧
       ∀ τ ∈ S, eval (θ τ ∘ c) P = 0 := by
   classical
@@ -48,7 +48,7 @@ theorem exists_low_degree_vanishing_poly (f : IsTrivialOn) {A κ : Type} [Fintyp
       exact mem_algebraicClosure_iff.1 (div_mem (alg c₀ j _ hs p hp hc rfl a) (alg c₀ j _ hs p hp hc rfl c₁))
     have z := fun i => s1 i ζ (le_adjoined_field _ hζ)
     choose q hq _ using fun i => hS.is_galois_of_algebraic_alg_closed (σ i) (z i) p (sub hp)
-    have inj : ∀ i i', Orthogonal2 (θ (q i)) (θ (q i')) → i = i' := fun i i' e =>
+    have inj : ∀ i i', NonzeroScalarProportional (θ (q i)) (θ (q i')) → i = i' := fun i i' e =>
       s2 i i' (orthogonal_of_common_representatives (hq i).2.2 (hq i').2.2 e)
     refine ⟨L, a1, a2.trans ?_, a3⟩
     have := hn c₀ j (embed2 θ c₀ p ∘ j) ((Set.countable_pi (s := fun _ : κ =>

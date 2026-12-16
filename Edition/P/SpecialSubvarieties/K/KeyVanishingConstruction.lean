@@ -15,7 +15,7 @@ open Siegel2 Matrix MvPolynomial Polynomial5
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g j M : ℕ}
 
-theorem scale_transfer_props {κ : Type} {P : MvPolynomial κ ℂ} {k : ℕ} (hP : P.IsHomogeneous k) (s : ℂ) (x : κ → ℂ) :
+theorem eval_smul_of_isHomogeneous {κ : Type} {P : MvPolynomial κ ℂ} {k : ℕ} (hP : P.IsHomogeneous k) (s : ℂ) (x : κ → ℂ) :
     eval (s • x) P = s ^ k * eval x P := by
   rw [eval_eq, eval_eq, Finset.mul_sum]
   refine Finset.sum_congr rfl fun m hm => ?_
@@ -41,7 +41,7 @@ theorem dimension_le_of_height_count (f : IsTrivialOn) (lv : logT g M) {W : Set 
   obtain ⟨-, P, -, P0, ⟨⟨n, -, hn⟩, -⟩, z⟩ := h (Fin.cons c₀ i)
   have ev : ∀ x : Fin (w + 2) → ℂ, x 0 ≠ 0 → eval (fun a => x a.succ / x 0)
       (aeval (Fin.cons 1 X : Fin (w + 2) → MvPolynomial (Fin (w + 1)) ℂ) P) = (x 0)⁻¹ ^ n * eval x P := fun x x0 => by
-    rw [eval_aeval2, ← scale_transfer_props hn]
+    rw [eval_aeval2, ← eval_smul_of_isHomogeneous hn]
     congr 2
     funext a
     refine Fin.cases ?_ (fun a => ?_) a

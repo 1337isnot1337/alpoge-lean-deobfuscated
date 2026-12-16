@@ -29,7 +29,7 @@ structure shift_invariant_of_le (D D' : Datum2) (β : Fin (expTwoPiIDeriv D) →
   holomorphic : (∀ y ∈ D'.X, J y ≠ 0) ∧ D'.IsHolomorphicAtIdentity J ∧ ∀ f, D.IsHolomorphicAtIdentity f → D'.IsHolomorphicAtIdentity fun x => f (π x)
   wr : ∃ h : expTwoPiIDeriv D' = expTwoPiIDeriv D, ∀ s : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D + 1) → ℂ, (∀ j, D.IsHolomorphicAtIdentity (s · j)) → ∀ y ∈ D'.X,
     local_constancy_of_analytic_ring D' β' (fun x j => s (π x) (j.cast (congrArg (· + 1) h))) y = J y * local_constancy_of_analytic_ring D β s (π y)
-  coordForm : ∀ M k f, D.hFLe3 M k f → D'.hFLe3 (M * L) k fun y => J y ^ k * f (π y)
+  coordForm : ∀ M k f, D.IsAutomorphicForm M k f → D'.IsAutomorphicForm (M * L) k fun y => J y ^ k * f (π y)
 def SpanProductsTransfer : Prop := ∀ n, ∃ c : ℕ, ∀ (D D' : Datum2) (r r' M M' w w' : ℕ) (z : _ → Fin r → ℂ) (z' : _ → Fin r' → ℂ) (Δ : ℕ) β β' lam scaleFactor19
   (B : ℝ) (L ν : ℕ), D.n ≤ n → D'.n ≤ n → M ≤ Δ → M' ≤ Δ → 0 ≤ B → 0 < L → 0 < ν →
   CoordinateRankEmbedding D M w z Δ → CoordinateRankEmbedding D' M' w' z' Δ → logBalancedWordCount D M w z β lam ((Δ + 2) ^ c) B → logBalancedWordCount D' M' w' z' β' scaleFactor19 ((Δ + 2) ^ c) B →

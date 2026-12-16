@@ -108,7 +108,7 @@ theorem indicator_succ_lt_le {m a b : ℕ} (h : a ≤ b + 1) :
   · exact le_rfl
 
 theorem derived_from_shear (h : BandApproximantExists) : PerturbationDistanceBound := by
-  obtain ⟨c, hc⟩ := shearMatrix h
+  obtain ⟨c, hc⟩ := profile_perturbation_bound_of_band_approximant h
   refine ⟨c, ?_⟩
   intro w sc g hR q₀ hq₀ σ₀ σ₁ _ _ _ _ j hcard S hφ hf l L hBounds hout hL N _ scaleBound idx _ _ _ _ X T₀ T₁ hHundred hFirstLower
     hJoint3 AlgNumbers _ U hU hU₀ hU₁ hQb hE hN hN' u u' hPDvdSub hu hu' V₀ V₀' hVLeft hVPrime3 hp hp' x x' hx hx'

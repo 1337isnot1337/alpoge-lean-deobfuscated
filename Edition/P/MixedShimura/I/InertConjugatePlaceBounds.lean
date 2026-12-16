@@ -83,7 +83,7 @@ lemma conjugate_place_bound_of_orbit_card (A : Siegel2.ValuationGaloisDescent.is
     rw [← Set.ncard_eq_toFinset_card _ hOrbitFinite2]
     refine add_le_add le_rfl ((mul_le_mul_of_nonneg_right (Nat.cast_le.2 hCardLe68) (by positivity)).trans_eq ?_)
     push_cast; ring
-lemma discriminant_estimates_le_bound {h L s σ δ n B C BoundedFrobeniusPrime logTerm5 heightThreshold W : ℝ} {c : ℕ} (h0 : 0 ≤ h) (hLNonneg21 : 0 ≤ L) (n0 : 0 ≤ n) (importedConstantZero : 0 < B) (hDeltaPos14 : 1 ≤ δ) (hLambdaNonneg4 : 0 ≤ heightThreshold)
+lemma le_mul_pow_of_coupled_bounds {h L s σ δ n B C BoundedFrobeniusPrime logTerm5 heightThreshold W : ℝ} {c : ℕ} (h0 : 0 ≤ h) (hLNonneg21 : 0 ≤ L) (n0 : 0 ≤ n) (importedConstantZero : 0 < B) (hDeltaPos14 : 1 ≤ δ) (hLambdaNonneg4 : 0 ≤ heightThreshold)
     (hWNonneg16 : 0 ≤ W) (hSLeDelta2 : s ≤ δ) (hσ : σ ≤ (1 + 4 * |C|) / B) (hB : 2 * |BoundedFrobeniusPrime| * (n ^ 3 * (1 + 4 * |C|) + n) ≤ B)
     (e1 : L ≤ logTerm5 * δ ^ 2 + (s * heightThreshold + n ^ 3 * (h * σ + s * (W * δ ^ (2 * c)))))
     (e3 : h ≤ BoundedFrobeniusPrime * (L + n * (h / B + W * δ ^ (2 * c)) + δ)) :
@@ -127,7 +127,7 @@ lemma framework_assembly (l : auxiliaryForms) {M N : ℕ} {𝔲 : Sub r} (D : As
 lemma left_independent_input_proof {M c : ℕ} {𝔲 : Sub r} (D : AsympMonotone g r M 𝔲) {V : Set (CoordinateFamily (g + r))} {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) {X C : ℝ}
     (hTwoLe19 : 2 ≤ X) (bounded_family_statement_holds : ∀ s ∈ siegelBlockMatrices g r, ∀ (k N : ℕ) (S : Finset (CoordinateFamily (g + r))), 1 ≤ N →
       (∀ p ∈ S, p ∈ V ∧ F.dim (siegelBlockMatrices g r) D.coordForm (D.toFamily2 p) = k ∧ ∃ 𝔥, MixedShimura2.IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal s p) ∧ SizeAtMost2 𝔥 N ∧
-        ∀ T ∈ siegelBlockMatrices g r, MixedShimura2.IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal s T) → T ∈ D.toFamily2 p) → (∀ p ∈ S, ∀ q ∈ S, Orthogonal2 (D.θ p) (D.θ q) → p = q) →
+        ∀ T ∈ siegelBlockMatrices g r, MixedShimura2.IsAdmissibleExtension 𝔥 (reindexedBlockDiagonal s T) → T ∈ D.toFamily2 p) → (∀ p ∈ S, ∀ q ∈ S, NonzeroScalarProportional (D.θ p) (D.θ q) → p = q) →
       C * (N : ℝ) ^ ((2 * (c + 1) : ℕ) : ℝ)⁻¹ < S.card → ∃ p ∈ S, D.IsOptimalAt V p) (S : Finset (Fin D.n × Fin D.n → ℂ))
     (hS : ∀ a ∈ S, ∃ T', T' ∈ V ∧ D.complexDimension2 (D.toFamily2 T') = D.complexDimension2 (D.toFamily2 T) ∧ ¬ D.IsOptimalAt V T' ∧ mem_roots_map_of_eval_eq_zero (D.θ T') = a ∧ smallAdmissibleCorrespondence 𝔲 ((X ^ 2) ^ c) T T') :
     (S.card : ℝ) ≤ |C| * X := by
@@ -202,7 +202,7 @@ theorem every_atom_of_auxiliary_inputs (G : GeometricAndArithmeticHypotheses) (l
   have pm : p ∈ siegelBlockMatrices g r := by obtain ⟨_, -, rfl⟩ := hV; exact hp.1
   obtain ⟨T, AuxiliaryBounds, nm, hn⟩ := hn p pm
   have hT := AuxiliaryBounds.1
-  have hThetaSeparated : Orthogonal2 (D.θ p) (D.θ T) := (D.sep p pm T hT).2 (mem_orbit_hull _ AuxiliaryBounds)
+  have hThetaSeparated : NonzeroScalarProportional (D.θ p) (D.θ T) := (D.sep p pm T hT).2 (mem_orbit_hull _ AuxiliaryBounds)
   obtain ⟨-, hDependence3⟩ := (hModelAux (RingEquiv.refl ℂ) rfl).2 p T ⟨pm, hT, hThetaSeparated⟩
   obtain ⟨cardWitness, hCardSpec⟩ := (hDependence3 E fun _ _ => rfl).2 V hV
   obtain ⟨ξ, hξ⟩ : ∃ ξ, ξ = mem_roots_map_of_eval_eq_zero (D.θ T) := ⟨_, rfl⟩
@@ -280,7 +280,7 @@ theorem every_atom_of_auxiliary_inputs (G : GeometricAndArithmeticHypotheses) (l
   have hLogDiscrNonneg : 0 ≤ logRootDiscriminant2 k := div_nonneg (Real.log_nonneg (by exact_mod_cast Int.one_le_abs (discr_ne_zero k))) (Nat.cast_nonneg _)
   simp only [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, ← Finset.mul_sum] at e1
   rw [hY] at e1 e3
-  have hAuxBound := discriminant_estimates_le_bound hYProperty hLogDiscrNonneg (Nat.cast_nonneg n) importedConstantZero (Nat.one_le_cast.2 hDeltaPos14) (Real.log_natCast_nonneg N) (by positivity)
+  have hAuxBound := le_mul_pow_of_coupled_bounds hYProperty hLogDiscrNonneg (Nat.cast_nonneg n) importedConstantZero (Nat.one_le_cast.2 hDeltaPos14) (Real.log_natCast_nonneg N) (by positivity)
     (Nat.cast_le.2 cS) sj hB e1 e3
   rw [← hH] at hAuxBound
   obtain ⟨N', s1, s2⟩ := lc T k₁ y hy

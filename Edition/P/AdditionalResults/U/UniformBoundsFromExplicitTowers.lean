@@ -60,7 +60,7 @@ theorem uniform_of_explicit_tower_bounds (f : IsTrivialOn) (hR : AdaptedPolynomi
   obtain ⟨⟨⟨⟨𝒯, l⟩, ga⟩, as⟩, c', k, hk⟩ := h M hM hd
   obtain ⟨C, hC⟩ := exists_curve_counting_constant g M hM hc
   obtain ⟨b, hb⟩ : ∃ b, 16 + M + M ^ (2 * g) + ⌈B⌉₊ + c' + k ≤ b := ⟨_, le_rfl⟩
-  refine ⟨_, _, eventual_base_mem f g M 𝒯 _ c b C l ga as (by omega) (by omega) (by omega) hc hBound (fun _ h => h)
+  refine ⟨_, _, frameExistence2_of_isTrivialOn f g M 𝒯 _ c b C l ga as (by omega) (by omega) (by omega) hc hBound (fun _ h => h)
     (fun 𝔩 τ N h1 h2 h3 => ?_) (fun d τ hτ hd => ?_) hC⟩
   · obtain ⟨v, a1, a2⟩ := hB 𝔩 τ N h1 h2 h3
     exact ⟨v, fun i j => (a1 i j).trans

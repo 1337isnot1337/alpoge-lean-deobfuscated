@@ -32,14 +32,14 @@ theorem height_left_tail_of_components : FiniteFrameComparisonStep := by
     ⟨c, hA, hB⟩
   obtain ⟨u₀, -, hEval, -⟩ := localEvaluation2 k K Y Δ p m τ f P ι h τ₀ f₀ hTau hbase ⊤ fun _ => trivial
   set U : Finset (Fin P.n → P.K) :=
-    insert u₀ ((s.filter (IsStandard Δ P)).biUnion fun c => (eventual_base_mem Δ P c).toFinset) with hUDef2
+    insert u₀ ((s.filter (IsStandard Δ P)).biUnion fun c => (tupleOption Δ P c).toFinset) with hUDef2
   have hU : ∀ u ∈ U, P.logJacobian2 u ≠ 0 := by
     intro u hu
     rw [hUDef2, Finset.mem_insert, Finset.mem_biUnion] at hu
     rcases hu with rfl | ⟨c, hc, hu⟩
     · exact hEval
     · exact log_jacobian_ne_zero_of_standard Δ P (Finset.mem_filter.1 hc).2 (Option.mem_toFinset.1 hu)
-  have hMemU : ∀ c ∈ s, ∀ u, IsStandard Δ P c → eventual_base_mem Δ P c = some u → u ∈ U := fun c hc u hWitness hu =>
+  have hMemU : ∀ c ∈ s, ∀ u, IsStandard Δ P c → tupleOption Δ P c = some u → u ∈ U := fun c hc u hWitness hu =>
     Finset.mem_insert_of_mem (Finset.mem_biUnion.2 ⟨c, Finset.mem_filter.2 ⟨hc, hWitness⟩, Option.mem_toFinset.2 hu⟩)
   have hvalid : ∀ (O : ValuationSubring K) c, (∀ b ∈ standardSmallElements Δ P c, O.valuation b < 1) → IsStandard Δ P c := by
     intro O c hB
@@ -60,7 +60,7 @@ theorem height_left_tail_of_components : FiniteFrameComparisonStep := by
     intro O hQ i
     obtain ⟨c, hc, hA, hB⟩ := hs O
     have hWitness := hvalid O c hB
-    cases hfr : eventual_base_mem Δ P c with
+    cases hfr : tupleOption Δ P c with
     | none =>
       obtain ⟨n, rfl⟩ := eq_integer_of_base_none Δ P hfr
       exfalso
@@ -153,8 +153,8 @@ theorem height_left_tail_of_components : FiniteFrameComparisonStep := by
   choose basePlace2 hPlaceSpec3 using fun w : FinitePlace F => hInduct K F z w.1 (hna w)
   choose stdPoint hMemS10 hLocalMem2 hMemB9 using fun w => hs (basePlace2 w)
   have hValid : ∀ w, IsStandard Δ P (stdPoint w) := fun w => hvalid _ _ (hMemB9 w)
-  set pickIndex2 : FinitePlace F → Fin U.card := fun w => if hfr : (eventual_base_mem Δ P (stdPoint w)).isSome then
-    e ⟨(eventual_base_mem Δ P (stdPoint w)).get hfr, hMemU _ (hMemS10 w) _ (hValid w) (Option.some_get hfr).symm⟩ else rowIndex3 w with hSelectDef2
+  set pickIndex2 : FinitePlace F → Fin U.card := fun w => if hfr : (tupleOption Δ P (stdPoint w)).isSome then
+    e ⟨(tupleOption Δ P (stdPoint w)).get hfr, hMemU _ (hMemS10 w) _ (hValid w) (Option.some_get hfr).symm⟩ else rowIndex3 w with hSelectDef2
   have hLogTwoLe : ∀ w : FinitePlace F, Real.log 2 ≤ Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) := fun w => by
     have h1 := one_lt_abs_norm_maximal_ideal3 w
     have h2 : (2 : ℝ) ≤ Ideal.absNorm w.maximalIdeal.asIdeal := by
@@ -211,9 +211,9 @@ theorem height_left_tail_of_components : FiniteFrameComparisonStep := by
       split_ifs
       exacts [hLogNormNonneg w, le_rfl]
     have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
-    by_cases hfr : (eventual_base_mem Δ P (stdPoint w)).isSome
-    · obtain ⟨u, hu⟩ : ∃ u, eventual_base_mem Δ P (stdPoint w) = some u := Option.isSome_iff_exists.1 hfr
-      have hGetEq : (eventual_base_mem Δ P (stdPoint w)).get hfr = u := Option.some_injective _ (by rw [Option.some_get, hu])
+    by_cases hfr : (tupleOption Δ P (stdPoint w)).isSome
+    · obtain ⟨u, hu⟩ : ∃ u, tupleOption Δ P (stdPoint w) = some u := Option.isSome_iff_exists.1 hfr
+      have hGetEq : (tupleOption Δ P (stdPoint w)).get hfr = u := Option.some_injective _ (by rw [Option.some_get, hu])
       have hSelectEq : upperUnit (pickIndex2 w) = u := by simp [hSelectDef2, hfr, hUEq11, hGetEq]
       have hAuxBound : ∀ a ∈ standardIntegralElements Δ P ι m f (stdPoint w), a ∈ z.A ∧ w (z.val a) ≤ 1 := fun a ha =>
         ⟨hAuxMem _ (hMemS10 w) a ha, (hPlaceSpec3 w a (hAuxMem _ (hMemS10 w) a ha)).1.1 (hLocalMem2 w a ha)⟩
@@ -227,7 +227,7 @@ theorem height_left_tail_of_components : FiniteFrameComparisonStep := by
         simp only [hTDef, hJDef2, hJacobianDef, hSelectEq]
       rw [hT]
       linarith [hExpNonneg w]
-    · have hNone : eventual_base_mem Δ P (stdPoint w) = none := Option.not_isSome_iff_eq_none.1 hfr
+    · have hNone : tupleOption Δ P (stdPoint w) = none := Option.not_isSome_iff_eq_none.1 hfr
       obtain ⟨n, hn⟩ := eq_integer_of_base_none Δ P hNone
       have hSelectEq : pickIndex2 w = rowIndex3 w := by simp [hSelectDef2, hfr]
       have hnB : ((n + 2 : ℕ) : K) ∈ standardSmallElements Δ P (stdPoint w) := by

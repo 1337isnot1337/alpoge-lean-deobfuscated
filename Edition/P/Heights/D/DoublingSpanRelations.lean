@@ -71,7 +71,7 @@ theorem exists_quartic_of_addition_law (L : BiquadraticMatrix ι) (j : ι × ι)
   refine ⟨∑ w : (Fin 2 → ι) × (Fin 2 → ι), C (L j w) * ((∏ s, X (w.1 s)) * ∏ s, X (w.2 s)), IsHomogeneous.sum _ _ _ fun w _ => ((isHomogeneous_prod_X w.1).mul (isHomogeneous_prod_X w.2)).C_mul _, fun r y => ?_⟩
   simp only [extendedGroupLaw, mulVec, dotProduct, toTensor2, degree_le_of_bounded_shear, map_sum, map_mul, eval_C, eval_X, Fin.prod_univ_two, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun w _ => by ring
-theorem exists_homogeneous_eval_eq_dotProduct {e : ℕ} (p : hFLe3 e ι) : ∃ F : MvPolynomial ι Q, F.IsHomogeneous e ∧ ∀ y, eval y F = p ⬝ᵥ degree_le_of_bounded_shear e y :=
+theorem exists_homogeneous_eval_eq_dotProduct {e : ℕ} (p : HomogeneousFormCoeffs e ι) : ∃ F : MvPolynomial ι Q, F.IsHomogeneous e ∧ ∀ y, eval y F = p ⬝ᵥ degree_le_of_bounded_shear e y :=
   ⟨∑ w, C (p w) * ∏ s, X (w s), IsHomogeneous.sum _ _ _ fun w _ => (isHomogeneous_prod_X w).C_mul _, fun y => by simp [dotProduct, degree_le_of_bounded_shear]⟩
 variable [AddCommGroup T]
 theorem exists_scaled_duplication_span_eq {n R β : ℕ} (finite_span_of_slot_degree_bounds : ∀ S : Set (MvPolynomial ι Q), (∀ P ∈ S, ∃ e ≤ R, P.IsHomogeneous e) → (∀ y, (∀ P ∈ S, P.eval y = 0) → y = 0) →

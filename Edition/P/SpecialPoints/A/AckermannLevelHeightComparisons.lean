@@ -49,7 +49,7 @@ theorem reindexRat : BoundedDescendedSections := fun σ τ _ _ R x z X b c h hx 
         fun _ => (congrArg (T _ _ _) Polynomial.coe_X).mpr (monomial_truncation F _ F.one2)⟩)
   rw [← show Polynomial.coeToPowerSeries.ringHom.comp Polynomial.C = PowerSeries.C from RingHom.ext Polynomial.coe_C,
     ← MvPolynomial.eval₂_comp_left] at k
-  have n1 := discriminant_estimates_le_bound b le_rfl (show 2 * (0 + 2 * R + 1) ≤ R ^ 3 by omega)
+  have n1 := pow_le_two_pow_pow_seven b le_rfl (show 2 * (0 + 2 * R + 1) ≤ R ^ 3 by omega)
   refine uniformGaloisWitnessDegree_mono (exists_root_of_pow_eq (P := P.eval₂ Polynomial.C y) (n := R + 1) (fun q => n (by rw [← ev, q, Polynomial.eval_zero])) (Nat.lt_succ_of_le
     ((MvPolynomial.aeval_natDegree_le P hPSpec.1 y (Sum.forall.2 ⟨fun _ => (Polynomial.natDegree_C _).trans_le zero_le_one,
       fun _ => Polynomial.natDegree_X_le⟩)).trans_eq (mul_one R))) (fun l => (congrArg (HasBoundedDenominator2 _) (Polynomial.coeff_coe _ l.1)).mp
@@ -60,7 +60,7 @@ theorem embedding6 (periodPoints2 : DomainPointsHaveHermitianLifts) : LiftCoeffH
   have b' : 65536 ≤ R := b
   obtain ⟨r1, r2, hPowLe45⟩ := tower_bounds_le_A_one b
   have := ad_cube_zero_real_cast b
-  have n1 := discriminant_estimates_le_bound b le_rfl (show 2 * ((J + 2) * (2 * R + 13)) ≤ R ^ 3 by
+  have n1 := pow_le_two_pow_pow_seven b le_rfl (show 2 * ((J + 2) * (2 * R + 13)) ≤ R ^ 3 by
     have := Nat.mul_le_mul (show J + 2 ≤ 3 * R by omega) (show 2 * R + 13 ≤ 3 * R by omega)
     rw [mul_mul_mul_comm] at this; omega)
   have : A 1 R ≤ A 4 R ∧ A 4 R ≤ A 5 R ∧ 2 * A 5 R ≤ A 7 R := ⟨A_monotone_level R (by omega), A_monotone_level R (by omega), (two_mul_A_le_A_succ 5 R).trans (A_monotone_level R (by omega))⟩
@@ -75,7 +75,7 @@ theorem matrix_entry_bounds_of_series_coeff_bounds (s : TaggedSlotIndex) (d R : 
   have b' : 65536 ≤ R := b
   obtain ⟨r1, r2, hPowLe45⟩ := tower_bounds_le_A_one b
   have := ad_cube_zero_real_cast b
-  have n1 := discriminant_estimates_le_bound (m := R) b (by omega) (show 18 ≤ R ^ 3 by omega)
+  have n1 := pow_le_two_pow_pow_seven (m := R) b (by omega) (show 18 ≤ R ^ 3 by omega)
   exact (small (scaled_family_admissible_of_le (add_one_le_pow_of_le h (le_refl R))) (fun _ _ => bounded_alg_inv) ⟨scaleChain.1, s.hH.2.1 ▸ scaleChain.2⟩ (by omega) fun i ν l =>
     .of_dist_le2 (b := 1) h ((pow_one X).symm ▸ u i ν (by omega)) (by omega)).imp (fun k i j => (k i j).outputMatrix h (by omega)) fun k i j => (k i j).outputMatrix h (by omega)
 

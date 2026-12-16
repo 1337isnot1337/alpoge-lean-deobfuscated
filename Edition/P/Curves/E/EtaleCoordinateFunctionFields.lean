@@ -1,6 +1,6 @@
 /- Reading edition
-Shows that an algebra étale over a polynomial ring mapping onto a fraction field gives a
-separating parameter, finite degree, and an idempotent-generated kernel.
+Let χ map an étale algebra with coordinate z into the fraction field of its image. If χ(z) is transcendental over k, the image is
+an affine Dedekind model, χ(z) is separating, the field extension over k(χ(z)) is finite and an idempotent generates the kernel.
 -/
 
 import P.Curves.C.CurveArithmeticDependencyAssembly

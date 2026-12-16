@@ -101,7 +101,7 @@ def PolynomialDescentToSubfield : Prop := ∀ (G : AlgNumbers[X][X]) (V : Finset
   ∀ (L : Type) [Field L] (j : L →+* AlgNumbers), (∀ y ∈ Y, y ∈ j.range) →
     ∃ H : L[X][X], H.map (mapRingHom j) = G ∧ ∀ v, j v ∈ V → SplitsToDepth H n v
 
-def SpreadGainImpliesEmbeddingRelation : Prop := ∀ (K : Type) [Field K] [NumberField K] (σ σ' : K →+* AlgNumbers) (P : Orthogonal2) (U : ℝ) (X : Finset K) (t : K → K),
+def SpreadGainImpliesEmbeddingRelation : Prop := ∀ (K : Type) [Field K] [NumberField K] (σ σ' : K →+* AlgNumbers) (P : InterpolationParams) (U : ℝ) (X : Finset K) (t : K → K),
   finrank ℚ K ^ 2 ≤ P.D → 1 ≤ U → AdelicallyClose σ σ' P.p₀ (U / P.Q) →
   (∀ (L : Type) [Field L] [NumberField L] (s : K →+* L), ∃ A : HeightApproximation L P (U * finrank ℚ L), A.Fits s X t) →
     NearlyMobiusRelated σ σ' X (2 * P.m * P.N)

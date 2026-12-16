@@ -67,7 +67,7 @@ theorem tensorPow_le {A u v : ℝ} (h : 1 ≤ u * v) (a : 0 ≤ A) : A ≤ A * v
   (le_mul_of_one_le_right a (one_le_pow₀ h (n := k))).trans_eq (by ring)
 
 theorem exists_cusp_expansion (idealUnit : N.domainAutomorphismProperties) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hResidueLift2 : EntrywiseAnalyticAt.SideFactorFamily) {a : D.NilpotentConeData} (n : natSmulCancels R b a) (b1 : 1 ≤ b) (l : (b * (1 + 4)) ^ b ≤ c) {x} (hx : x ∈ a.K)
-    {f} (h : D.hFLe3 3 k f) {s : ℝ} (u : ∀ y ∈ boundedLocus D c, ‖f y‖ ≤ s) : ∃ Θ : (Fin a.m → ℂ) → ℂ, DifferentiableOn ℂ Θ (closedBall 0 (1 + 1 / b)) ∧
+    {f} (h : D.IsAutomorphicForm 3 k f) {s : ℝ} (u : ∀ y ∈ boundedLocus D c, ‖f y‖ ≤ s) : ∃ Θ : (Fin a.m → ℂ) → ℂ, DifferentiableOn ℂ Θ (closedBall 0 (1 + 1 / b)) ∧
       (∀ q ∈ closedBall 0 (1 + 1 / b : ℝ), ‖Θ q‖ ≤ s * c ^ k ∧ (EntrywiseAnalyticAt.BoundedEquationFamily D k f → (∃ j, q j = 0) → Θ q = 0)) ∧
       ∀ z y, (∀ j, 0 ≤ (z j).im) → D.shift_invariant_of_le (a.coordVal z) x y → ‖f y‖ = ‖Θ (chartExponential z)‖ * ‖D.idx5 (D.e2 (a.coordVal z)) x‖ ^ k := by
   have tr := n.tr x hx

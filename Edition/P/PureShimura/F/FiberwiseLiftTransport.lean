@@ -44,7 +44,7 @@ theorem minor_unit_iff (w : ∀ i, |H.wt i ⬝ᵥ μ| ≤ 1) (o : (p : A) = 0) (
 end
 
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {L L' L'' d j N : ℕ} {a a' : LevelStructure2 e L} {b b' : LevelStructure2 e L'} {c : LevelStructure2 e L''}
-  {α α' β β' : SquareMatrix D.n ℚ} {U : LocalChart4 e} {A : Type} [CommRing A] {y y' y'' : Vec2 D.n ℝ} {k k' : SquareMatrix D.n (HasBoundedProjectiveCoords p)} {E E' : hFLe3 e}
+  {α α' β β' : SquareMatrix D.n ℚ} {U : LocalChart4 e} {A : Type} [CommRing A] {y y' y'' : Vec2 D.n ℝ} {k k' : SquareMatrix D.n (HasBoundedProjectiveCoords p)} {E E' : EnvironmentMatrix e}
   {ξ : a.R →+* e.w.V} {baseHom2 : a'.R →+* e.w.V} {Γ : SquareMatrix e.s.N e.w.V} {η : b.R →+* a.R} {η' : b'.R →+* a'.R}
   {g : GL (Fin e.s.N) a.R} {g' : GL (Fin e.s.N) a'.R}
 theorem compatible_trans {x : a.R →+* A} {x' x'' s t} (h : TriBits a b x x' s) (k : TriBits b c x' x'' t) : TriBits a c x x'' (t * s) :=

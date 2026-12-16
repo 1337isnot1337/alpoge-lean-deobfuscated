@@ -82,7 +82,7 @@ private theorem chart_exceptional_or_height_bound {k K : Type} [Field k] [Number
     intro j i
     have h := algOfSize_comp_equiv3 e0.symm ((hA j).2.1 (.inl i))
     rwa [hYComp] at h
-  have hfr : ∀ p, AlgOfSize2 s3 t (eventual_base_mem A t p) := by
+  have hfr : ∀ p, AlgOfSize2 s3 t (chartAndUnitTripleCoords A t p) := by
     rintro (⟨j, i, c⟩ | ⟨l, c⟩)
     · cases c
       · exact alg_of_size_mono2 (hAAlg j i) (by omega)
@@ -106,7 +106,7 @@ private theorem chart_exceptional_or_height_bound {k K : Type} [Field k] [Number
     · simp only [Fintype.card_fin]; omega
   have hGenTop : ∀ z : K, z ∈ gen (prependOneToSelectedCoords w w) := fun z => by
     rw [gen_restrictCoordinates_self, hgen]; trivial
-  have hBaseQuot : ∀ p, QuotOfSize2 s4 (prependOneToSelectedCoords w w) (eventual_base_mem A t p) := fun p =>
+  have hBaseQuot : ∀ p, QuotOfSize2 s4 (prependOneToSelectedCoords w w) (chartAndUnitTripleCoords A t p) := fun p =>
     hDegAux E s3 (Fin (P.M + 1)) P.x _ hPx2 (hfr p) (hGenTop _)
   have htne : ∀ l, w (T l) ≠ 0 := fun l => ht.ne_zero l
   obtain ⟨T', hLiftCoordinates, hTInj⟩ : ∃ T' : Fin n → Fin (P.M + 1), (∀ l, prependOneToSelectedCoords w w (T' l) = t l) ∧

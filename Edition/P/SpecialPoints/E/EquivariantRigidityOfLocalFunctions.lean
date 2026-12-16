@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.hBetaLe5.CoordPolynomial
 open PureShimura2 PureShimura2.Datum2 PureShimura2.scaleFactor5 PureShimura2.scaleFactor5.ChartVectorFieldCalculus Matrix Complex Filter Topology
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open EntrywiseAnalyticAt (domainActionMatrix hasFamilySizeWithAdvice)
 open EntrywiseAnalyticAt.P (base_point_mem_domain)
 open FunctionalTranscendence.HasBoundedAnnihilatingPolynomial (isAut_of_mem_congruence)
@@ -42,7 +42,7 @@ theorem rigidity_of_contracting (li : GaloisAnnihilatorHeightBound) (Λ : Square
   · rw [m, ← T.symm_apply_apply (Φ v), ← e, T.apply_symm_apply, T.apply_symm_apply]; rfl
 theorem map_mul_map_inv_eq_one (a : hasFamilySizeWithAdvice D g) : g.map ofReal * g⁻¹.map ofReal = 1 := by rw [← genericFiberMap, mul_nonsing_inv g a.1.1]; simp
 theorem proportional_of_power_proportional {κ : Type} {j a : ℕ} {u : _ → κ → ℂ} (a0 : 0 < a) (p : HasScaledHomogeneousExpansion D (fun z => σ z = z) j θ (hVertical D a u)) (hx : x ∈ D.X) (hy : y ∈ D.X)
-    (n : u x ≠ 0) : Orthogonal2 (σ ∘ θ y) (θ x) → Orthogonal2 (σ ∘ u y) (u x) := fun ⟨s, _, e⟩ => by
+    (n : u x ≠ 0) : NonzeroScalarProportional (σ ∘ θ y) (θ x) → NonzeroScalarProportional (σ ∘ u y) (u x) := fun ⟨s, _, e⟩ => by
   obtain ⟨t, P, t0, p⟩ := p
   refine proportional_of_products_eq (t := t * s ^ j / σ t) a0 n fun I => ((p I).2.2 x hx).trans ?_
   have := (map_prod σ _ _).symm.trans ((congrArg σ ((p I).2.2 y hy)).trans ((map_mul _ _ _).trans

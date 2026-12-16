@@ -11,16 +11,16 @@ set_option autoImplicit false
 noncomputable section
 namespace UniformPoints2.BoxSectionComparison.C
 open IntermediateField Set Submodule DerivationHeights.Frame2.J UniformBounds2.ResidueGraph UniformBounds2.ResidueFieldSpecialization
-open UniformBounds2 (hFLe3 FinitelyGeneratedExtension HasLogJacobianValuationBound RelativeDerivation Box satisfiesChartEquations FinitenessOverClosure ht upper_companion charZero_of_algebra isTranscendenceBasis_sum_elim)
+open UniformBounds2 (TranscendenceBasisWithDualDerivations FinitelyGeneratedExtension HasLogJacobianValuationBound RelativeDerivation Box satisfiesChartEquations FinitenessOverClosure ht upper_companion charZero_of_algebra isTranscendenceBasis_sum_elim)
 open UniformPoints2.C (gradedSectionSpan weightedSections BigradedExtensionSystem DominatesLocalSections GenericMultiplicityOne pull hLabel)
 open Coordinates4 (Qbar)
 theorem graded_span_denominator_containment (reduction_box_of_analytic_propagation : UniformBounds2.exists_reduction_preserving_box) (uniform_bound_of_analytic_frame_estimates : UniformPoints2.C.WeightedSectionTransfer) (graded_mem_iff_valuation_bounds : UniformPoints2.C.GradedSpanValuationDescription) (ratio_consequence_of_inputs : UniformPoints2.C.ResidueBigradedSystem) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (polynomial_independence_lift_of_ratios : UniformBounds2.BoundedSeminormKernelGenerators) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) {k K M F σ β κ : Type} [Field k] [CharZero k] [Field K] [Field M] [Field F]
     [Algebra k K] [Algebra K M] [Algebra k M] [IsScalarTower k K M] [Algebra k F] [Algebra F M] [IsScalarTower k F M] [Algebra Qbar k] [Algebra Qbar F] [IsScalarTower Qbar k F]
-    [Fintype σ] [DecidableEq σ] [Fintype β] [DecidableEq β] [Fintype κ] [DecidableEq κ] {z : σ → K} {D : σ → Derivation k K K} {y : M} {E : Option σ → Derivation k M M} (f : hFLe3 z D)
-    (top : adjoin K {y} = ⊤) (hHomogeneousY : hFLe3 (Option.elim · y (algebraMap K M ∘ z)) E) (hBase72 : FinitelyGeneratedExtension Qbar k) (ge : FinitenessOverClosure k K) {μ : ValuationSubring K → ℕ} (bounds_pull : GenericMultiplicityOne k μ) {n N : ℕ}
-    (hBox9 : Box k F (gradedSectionSpan D μ y n : Set M) N) {s : β → F} {v : κ → M} {derivs6 : κ → Derivation F M M} (scaled_chart_comparison_of_component_bounds : IsTranscendenceBasis Qbar s) (hHomogeneousV : hFLe3 v derivs6) :
+    [Fintype σ] [DecidableEq σ] [Fintype β] [DecidableEq β] [Fintype κ] [DecidableEq κ] {z : σ → K} {D : σ → Derivation k K K} {y : M} {E : Option σ → Derivation k M M} (f : TranscendenceBasisWithDualDerivations z D)
+    (top : adjoin K {y} = ⊤) (hHomogeneousY : TranscendenceBasisWithDualDerivations (Option.elim · y (algebraMap K M ∘ z)) E) (hBase72 : FinitelyGeneratedExtension Qbar k) (ge : FinitenessOverClosure k K) {μ : ValuationSubring K → ℕ} (bounds_pull : GenericMultiplicityOne k μ) {n N : ℕ}
+    (hBox9 : Box k F (gradedSectionSpan D μ y n : Set M) N) {s : β → F} {v : κ → M} {derivs6 : κ → Derivation F M M} (scaled_chart_comparison_of_component_bounds : IsTranscendenceBasis Qbar s) (hHomogeneousV : TranscendenceBasisWithDualDerivations v derivs6) :
     ∃ (S τ : Type) (_ : Field S) (_ : Fintype τ) (_ : DecidableEq τ) (_ : Algebra M S) (_ : Algebra F S) (_ : Algebra Qbar S) (_ : IsScalarTower F M S) (_ : IsScalarTower Qbar F S)
-      (ξ : τ → S) (Δ : β ⊕ τ ⊕ κ → Derivation Qbar S S) (a c : M), hFLe3 (Sum.elim (algebraMap F S ∘ s) (Sum.elim ξ (algebraMap M S ∘ v))) Δ ∧ a ≠ 0 ∧ (y ^ 2)⁻¹ * c ≠ 0 ∧
+      (ξ : τ → S) (Δ : β ⊕ τ ⊕ κ → Derivation Qbar S S) (a c : M), TranscendenceBasisWithDualDerivations (Sum.elim (algebraMap F S ∘ s) (Sum.elim ξ (algebraMap M S ∘ v))) Δ ∧ a ≠ 0 ∧ (y ^ 2)⁻¹ * c ≠ 0 ∧
       (∀ O, RelativeDerivation F O → ∀ m g, HasLogJacobianValuationBound E O m g 1 → HasLogJacobianValuationBound derivs6 O m (g * c ^ m) 1) ∧ ∀ p (x : Fin p → M), ∃ Ψ : ℕ → ℕ → Submodule F S,
         BigradedExtensionSystem Δ (algebraMap M S ((y ^ 2)⁻¹ * c)) (algebraMap M S ∘ x) Ψ ∧ satisfiesChartEquations (Ψ n 0) (algebraMap M S a) ξ N ∧ (∀ w, ∀ g ∈ gradedSectionSpan D μ y w, algebraMap M S g ∈ Ψ w 0) ∧
         (IsEmpty κ → ∀ w, (∀ i, ξ i ∈ Ψ w 0) → Algebra.IsAlgebraic (adjoin k (gradedSectionSpan D μ y w : Set M)) M) ∧

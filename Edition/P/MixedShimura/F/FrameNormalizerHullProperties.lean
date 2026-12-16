@@ -38,12 +38,12 @@ theorem IsSymplecticLieWithLowScalar.cast2 {c : ℚ} {A : MatrixFamily (g + r) �
 theorem IsSymplecticLieWithLowScalar.zero_add_shift_eq_mixed_add_zero {c : K} {Y : MatrixFamily (g + r) K} (h : IsSymplecticLieWithLowScalar c Y) (l : K →ₗ[ℚ] ℚ) : IsSymplecticLieWithLowScalar (l c) (Y.map l) :=
   ⟨infinitesimal_symplectic_map h.1 l, by rw [← map_mul_rat_cast2, cast_lowProjection, h.2, ← cast_lowProjection, map_smul_cast]⟩
 end
-def admissible_of_choice (g r : ℕ) : Lie (g + r) := lieOfPredicate (fun A => ∃ c, IsSymplecticLieWithLowScalar c A) ⟨0, lowEigen_zero⟩ (fun _ _ ⟨_, h⟩ ⟨_, k⟩ => ⟨_, h.add k⟩)
+def symplecticLowScalarLie (g r : ℕ) : Lie (g + r) := lieOfPredicate (fun A => ∃ c, IsSymplecticLieWithLowScalar c A) ⟨0, lowEigen_zero⟩ (fun _ _ ⟨_, h⟩ ⟨_, k⟩ => ⟨_, h.add k⟩)
   (fun c _ ⟨_, h⟩ => ⟨_, h.smul c⟩) fun _ _ ⟨_, h⟩ ⟨_, k⟩ => ⟨_, h.monoElt k⟩
 theorem mem_beta_iff {𝔲 : Sub r} {T : CoordinateFamily (g + r)} {A : MatrixFamily (g + r) ℚ} :
     A ∈ beta2 𝔲 T ↔ (∀ b ∈ specialHull 𝔲 T, A * b - b * A ∈ specialHull 𝔲 T) ∧ IsParabolicInfinitesimal A :=
   (LieSubalgebra.mem_inf _ _ _).trans (and_congr mem_normalizer_iff3 ⟨fun h => block_condition_iff_decomposition.2
-    (LieSubalgebra.lieSpan_le (K := admissible_of_choice g r).2 (fun _ h => block_condition_iff_decomposition.1 h) h), fun h => LieSubalgebra.subset_lieSpan h⟩)
+    (LieSubalgebra.lieSpan_le (K := symplecticLowScalarLie g r).2 (fun _ h => block_condition_iff_decomposition.1 h) h), fun h => LieSubalgebra.subset_lieSpan h⟩)
 theorem mem_complexification_iff_forall_linear_map {G : ℕ} {𝔩 : Lie G} {Y : MatrixFamily G ℂ} : Y ∈ MixedShimura2.degreeBlock 𝔩 ↔ ∀ l : ℂ →ₗ[ℚ] ℚ, Y.map l ∈ 𝔩 :=
   mem_base_change_iff_forall_linear_map (U := 𝔩.toSubmodule)
 theorem rat_cast_mem_complexification {G : ℕ} {𝔩 : Lie G} {A : MatrixFamily G ℚ} (h : A ∈ 𝔩) : cast2 ℂ A ∈ MixedShimura2.degreeBlock 𝔩 := rat_cast_mem_base_change (U := 𝔩.toSubmodule) h
@@ -83,7 +83,7 @@ theorem graph_mul_self_eq_neg_one (h : T ∈ siegelBlockMatrices g r) : inducedM
     rw [← fromBlocks_one, fromBlocks_neg, fromBlocks_multiply]; simp [smul_smul]
   unfold inducedMap
   generalize (fromBlocks (I • 1) 0 0 (-I • 1) : MatrixFamily (g + r) ℂ) = D at e
-  linear_combination (norm := noncomm_ring) left_supplement_of_base T * D * nonsing_inv_mul _ d * D * (left_supplement_of_base T)⁻¹ + left_supplement_of_base T * e * (left_supplement_of_base T)⁻¹
+  linear_combination (norm := noncomm_ring) periodBasisMatrix T * D * nonsing_inv_mul _ d * D * (periodBasisMatrix T)⁻¹ + periodBasisMatrix T * e * (periodBasisMatrix T)⁻¹
     - mul_nonsing_inv _ d
 theorem projection_frame {R : Type} [Field R] (c : R) (a : MatrixFamily g R) (v : MixedShimura2.IsPowerProductForm g r R) (S : ReducedFourVertexData r R) : castBlock (toSubmodule2 c a v S) = a :=
   ((F.m1 g r).1 R c c c a a v v S S).2.2.1
@@ -113,15 +113,15 @@ theorem continuousOn_complexStructure2 : ContinuousOn inducedMap (siegelBlockMat
     rcases a with a | a
     · exact continuous_id.matrix_elem a b
     · exact continuous_const
-  have c2 : Continuous (left_supplement_of_base : CoordinateFamily (g + r) → _) := continuous_matrix fun a b => by
+  have c2 : Continuous (periodBasisMatrix : CoordinateFamily (g + r) → _) := continuous_matrix fun a b => by
     rcases b with b | b
     · exact c1.matrix_elem a b
     · induction b using Fin.addCases with
-      | left b => simpa [left_supplement_of_base] using (c1.matrix_elem a (Fin.castAdd r b)).star
-      | right b => simpa [left_supplement_of_base] using continuous_const
-  have e : (fun T : CoordinateFamily (g + r) => (left_supplement_of_base T)⁻¹) = fun T => ((left_supplement_of_base T).det)⁻¹ • (left_supplement_of_base T).adjugate := by
+      | left b => simpa [periodBasisMatrix] using (c1.matrix_elem a (Fin.castAdd r b)).star
+      | right b => simpa [periodBasisMatrix] using continuous_const
+  have e : (fun T : CoordinateFamily (g + r) => (periodBasisMatrix T)⁻¹) = fun T => ((periodBasisMatrix T).det)⁻¹ • (periodBasisMatrix T).adjugate := by
     funext σ; rw [Matrix.inv_def, Ring.inverse_eq_inv']
-  have hContInv : ContinuousAt (fun T : CoordinateFamily (g + r) => (left_supplement_of_base T)⁻¹) T :=
+  have hContInv : ContinuousAt (fun T : CoordinateFamily (g + r) => (periodBasisMatrix T)⁻¹) T :=
     e ▸ ((c2.matrix_det.continuousAt).inv₀ (F.hPullData g r T h).1).smul c2.matrix_adjugate.continuousAt
   exact ((c2.continuousAt.mul continuousAt_const).mul hContInv).continuousWithinAt
 theorem exists_frame_decomposition {R : Type} [Field R] {c : R} {A : MatrixFamily (g + r) R} (h : IsSymplecticLieWithLowScalar c A) :

@@ -13,31 +13,31 @@ namespace CanonicalHeights2.P.IsMollifier
 open Module Matrix Set
 variable {ι T D Y : Type} {u v w : ι → Q}
 
-theorem proportional_symm2 (h : Orthogonal2 u v) : Orthogonal2 v u := h.elim fun c p => ⟨c⁻¹, inv_ne_zero p.1, by rw [p.2, inv_smul_smul₀ p.1]⟩
-theorem proportional_trans2 (h : Orthogonal2 u v) (h' : Orthogonal2 v w) : Orthogonal2 u w := by
+theorem proportional_symm2 (h : NonzeroScalarProportional u v) : NonzeroScalarProportional v u := h.elim fun c p => ⟨c⁻¹, inv_ne_zero p.1, by rw [p.2, inv_smul_smul₀ p.1]⟩
+theorem proportional_trans2 (h : NonzeroScalarProportional u v) (h' : NonzeroScalarProportional v w) : NonzeroScalarProportional u w := by
   obtain ⟨c, p, rfl⟩ := h
   obtain ⟨c', q, rfl⟩ := h'
   exact ⟨c * c', mul_ne_zero p q, smul_smul _ _ _⟩
-theorem proportional_map_ringEquiv (s : Q ≃+* Q) (h : Orthogonal2 u v) : Orthogonal2 (s ∘ u) (s ∘ v) := by
+theorem proportional_map_ringEquiv (s : Q ≃+* Q) (h : NonzeroScalarProportional u v) : NonzeroScalarProportional (s ∘ u) (s ∘ v) := by
   obtain ⟨c, p, rfl⟩ := h
   exact ⟨s c, (map_ne_zero s).2 p, funext fun i => map_mul s c (v i)⟩
-theorem proportional_tensor_left (h : Orthogonal2 u v) : Orthogonal2 (toTensor2 w u) (toTensor2 w v) := by
+theorem proportional_tensor_left (h : NonzeroScalarProportional u v) : NonzeroScalarProportional (toTensor2 w u) (toTensor2 w v) := by
   obtain ⟨c, p, rfl⟩ := h
   exact ⟨c, p, funext fun i => mul_left_comm (w i.1) c (v i.2)⟩
-theorem ratio_eq_of_proportional_images {s s' : Q ≃+* Q} (h : Orthogonal2 (s ∘ u) (s' ∘ u)) (i o : ι) : s (u i / u o) = s' (u i / u o) := by
+theorem ratio_eq_of_proportional_images {s s' : Q ≃+* Q} (h : NonzeroScalarProportional (s ∘ u) (s' ∘ u)) (i o : ι) : s (u i / u o) = s' (u i / u o) := by
   obtain ⟨c, p, e⟩ := h
   have e' : ∀ j, s (u j) = c * s' (u j) := congrFun e
   rw [map_div₀, map_div₀, e', e', mul_div_mul_left _ _ p]
 variable [Fintype ι]
-theorem homogeneous_zero_iff_proportional2 (h : Orthogonal2 u v) (n : ℕ) (p : hFLe3 n ι) : p ⬝ᵥ degree_le_of_bounded_shear n u = 0 ↔ p ⬝ᵥ degree_le_of_bounded_shear n v = 0 := by
+theorem homogeneous_zero_iff_proportional2 (h : NonzeroScalarProportional u v) (n : ℕ) (p : HomogeneousFormCoeffs n ι) : p ⬝ᵥ degree_le_of_bounded_shear n u = 0 ↔ p ⬝ᵥ degree_le_of_bounded_shear n v = 0 := by
   obtain ⟨c, c0, rfl⟩ := h
   have e : degree_le_of_bounded_shear n (c • v) = c ^ n • degree_le_of_bounded_shear n v := funext fun j => by
     simp only [degree_le_of_bounded_shear, Pi.smul_apply, smul_eq_mul, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
   rw [e, dotProduct_smul, smul_eq_zero, or_iff_right (pow_ne_zero n c0)]
-theorem degree_closure_eq_preimage {y y' : Y → ι → Q} (φ : Y → Y) (h : ∀ z, Orthogonal2 (y' z) (y (φ z))) (n : ℕ) (A : Set Y) : degreeClosure n y' A = φ ⁻¹' degreeClosure n y (φ '' A) :=
+theorem degree_closure_eq_preimage {y y' : Y → ι → Q} (φ : Y → Y) (h : ∀ z, NonzeroScalarProportional (y' z) (y (φ z))) (n : ℕ) (A : Set Y) : degreeClosure n y' A = φ ⁻¹' degreeClosure n y (φ '' A) :=
   Set.ext fun z => forall_congr' fun p => imp_congr ((forall₂_congr fun a _ => homogeneous_zero_iff_proportional2 (h a) n p).trans
     (forall_mem_image (p := fun a => p ⬝ᵥ degree_le_of_bounded_shear n (y a) = 0)).symm) (homogeneous_zero_iff_proportional2 (h z) n p)
-theorem exists_conjugate_tensor_pullback (s : Q ≃+* Q) (w : ι → Q) (n : ℕ) (p : hFLe3 n (ι × ι)) : ∃ p' : hFLe3 n ι, ∀ u, p ⬝ᵥ degree_le_of_bounded_shear n (toTensor2 w (s ∘ u)) = s (p' ⬝ᵥ degree_le_of_bounded_shear n u) := by
+theorem exists_conjugate_tensor_pullback (s : Q ≃+* Q) (w : ι → Q) (n : ℕ) (p : HomogeneousFormCoeffs n (ι × ι)) : ∃ p' : HomogeneousFormCoeffs n ι, ∀ u, p ⬝ᵥ degree_le_of_bounded_shear n (toTensor2 w (s ∘ u)) = s (p' ⬝ᵥ degree_le_of_bounded_shear n u) := by
   classical
   refine ⟨∑ j, Pi.single (Prod.snd ∘ j) (s.symm (p j * degree_le_of_bounded_shear n w (Prod.fst ∘ j))), fun u => ?_⟩
   rw [sum_dotProduct, map_sum]
@@ -66,7 +66,7 @@ theorem one2 (consequence_of_local_separation : PrimeTorsionVanishingByClosure) 
       Multiset.mem_toFinset.2 ((Polynomial.mem_nthRoots pl.pos).2 (by rw [← map_pow, hζ.pow_eq_one, map_one]))⟩⟩
     rw [Finset.card_product, pow_succ]
     exact Nat.mul_le_mul e ((Multiset.toFinset_card_le _).trans (Polynomial.card_nthRoots l 1))
-  have ex : ∀ p, ∃ r : T ≃+ T, p ∈ P → ∀ c, Orthogonal2 (σ p ∘ x c) (s ∘ x (r c)) := fun p => by
+  have ex : ∀ p, ∃ r : T ≃+ T, p ∈ P → ∀ c, NonzeroScalarProportional (σ p ∘ x c) (s ∘ x (r c)) := fun p => by
     by_cases m : p ∈ P
     · refine ⟨ρ ((σ p).trans s.symm) fun z e => by rw [RingEquiv.trans_apply, h3 p m z e, s.symm_apply_apply], fun _ c => proportional_symm2 (proportional_trans2 (proportional_map_ringEquiv s (hρ _ _ c)) ?_)⟩
       exact ⟨1, one_ne_zero, funext fun i => (s.apply_symm_apply _).trans (one_mul _).symm⟩

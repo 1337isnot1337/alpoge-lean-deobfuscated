@@ -48,7 +48,7 @@ theorem generator_pencil_ne_zero (g : LinearGroup p j) (s) : generatorPencil g s
 theorem IsEventualGramLift.mem_growth_matching_closure {g : LinearGroup p j} {β} {u : W.M.F} (hu : IsEventualGramLift G g β u) : u ∈ eventualGramLiftClosure G g :=
   AuxiliaryTheory.PrimeCoordinates.IsEventualGramLift.mem_hom_iff_intertwines hu
 
-variable [W.IsDense] (O : GrowthLiftData D η l G) (h : Orthogonal2 p η l) (hG : Good D η l j G)
+variable [W.IsDense] (O : GrowthLiftData D η l G) (h : WindowBounds p η l) (hG : Good D η l j G)
 
 abbrev V' (g : LinearGroup p j) : O.T.N.F := O.G' (basisImage g 0) ⊞₂ O.G' (basisImage g 1)
 

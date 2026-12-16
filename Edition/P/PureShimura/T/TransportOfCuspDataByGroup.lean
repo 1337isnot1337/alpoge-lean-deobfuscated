@@ -89,7 +89,7 @@ theorem transport_activeKeys (idealUnit : domainAutomorphismProperties) (cn : Pr
 
 def FiniteCuspCover : Prop := ∀ (D : Datum2) (M : ℕ) U y, 0 < M → D.TorsionMatrixCompatibility U y → ∃ 𝒞 : Set D.NilpotentConeData, 𝒞.Finite ∧
   (∀ x ∈ D.scheme_bound_of_auxiliary_inputs U y, ∃ γ ∈ D.level2 M, ∃ a ∈ 𝒞, act2 γ x ∈ a.set) ∧
-  ∀ a ∈ 𝒞, a.K ⊆ D.scheme_bound_of_auxiliary_inputs U y ∧ (∀ j, matrixCentralizer (a.N j) ∈ U) ∧ ∃ k f, 0 < k ∧ D.hFLe3 M k f ∧ ActiveKeysBounded a k f
+  ∀ a ∈ 𝒞, a.K ⊆ D.scheme_bound_of_auxiliary_inputs U y ∧ (∀ j, matrixCentralizer (a.N j) ∈ U) ∧ ∃ k f, 0 < k ∧ D.IsAutomorphicForm M k f ∧ ActiveKeysBounded a k f
 theorem finite_cusp_cover_holds (red : AdaptedPolynomialBasis) (idealUnit : domainAutomorphismProperties) (lv : F.CanonicalHeights2) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (periodLinearMap : F.FiniteTranslatesMeetingReducedSet) (cn : ProjectiveThetaImageInvariance) (homogeneous4 : automorphicFormsClosure) (bp : finiteCover) : FiniteCuspCover := by
   intro D M U y M0 h
   obtain ⟨c, PP, c0, red⟩ := red D

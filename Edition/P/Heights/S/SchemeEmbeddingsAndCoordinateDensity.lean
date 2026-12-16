@@ -32,7 +32,7 @@ def copyIndex {m : ℕ} (σ : Fin m ≃ ι) : ImportedEmbedding A m where
     exact ProjectiveCoordCover.FieldInequalityAt.ext (c := c) (e := e) (P := toMul P) (Q := toMul P') (chart_values_represent_point c h) ((congrArg (c.FieldInequalityAt (toMul P').left) w).mpr (chart_values_represent_point c h'))
 variable [AddCommGroup G] {x : G → ι → Q} (θ : GeometricPoint2 A ≃+ G) (co : ∀ P : GeometricPoint2 A, c.FieldInequalityAt P.exists_morphism_of_point_map (x (θ P)))
 include co
-theorem admissible_of_choice {m : ℕ} (σ : Fin m ≃ ι) (y : GeometricPoint2 A → Fin m → Q) (hy : RepresentsEmbeddingCoordinates (copyIndex c σ) y) (P : GeometricPoint2 A) : Orthogonal2 (y P) (x (θ P) ∘ σ) := by
+theorem proportional_of_representsEmbeddingCoordinates {m : ℕ} (σ : Fin m ≃ ι) (y : GeometricPoint2 A → Fin m → Q) (hy : RepresentsEmbeddingCoordinates (copyIndex c σ) y) (P : GeometricPoint2 A) : NonzeroScalarProportional (y P) (x (θ P) ∘ σ) := by
   obtain ⟨j, m, e⟩ := hy P
   have ch := ProjectiveCoordCover.FieldInequalityAt.chart2 (c := c) (co P) (σ j)
   have u := ch.1.1 m
@@ -71,4 +71,4 @@ theorem CanonicalHeights2.P.coord3 : CanonicalHeights2.AbelianVarietyOfProjectiv
   obtain ⟨⟨X, g, p, i⟩, c, θ, -, co, -⟩ := Torsion5.GaloisProjVariety.exists_abelian_variety_of_sub_law (k := k) (x := x) ⟨⟨0⟩, hAddLaw.ne, fun a b r e => inj a b ⟨r, fun z => hAddLaw.ne a (by rw [e, z, zero_smul]), e⟩, scaleChain,
     fun y n h => (hCompat y n h).imp fun a u => u.imp fun _ v => v.2, hEmbed⟩ (exists_bihomogeneous_sub_law (L := L) hAddLaw.ne hAddLaw.add)
   let A : ArithmeticCore.AbelianHeights2.AbelianVariety2 k := ⟨X, g, p, i⟩
-  exact ⟨A, copyIndex (A := A) c (Fintype.equivFin ι).symm, θ, (Fintype.equivFin ι).symm, admissible_of_choice (A := A) c θ co _, embed2 (A := A) c θ co, den (A := A) c θ co⟩
+  exact ⟨A, copyIndex (A := A) c (Fintype.equivFin ι).symm, θ, (Fintype.equivFin ι).symm, proportional_of_representsEmbeddingCoordinates (A := A) c θ co _, embed2 (A := A) c θ co, den (A := A) c θ co⟩

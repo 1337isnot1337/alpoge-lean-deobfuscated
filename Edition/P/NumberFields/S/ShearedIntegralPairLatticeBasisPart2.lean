@@ -54,7 +54,7 @@ private def integralPairEmbedding : 𝓞 F × 𝓞 F →+ F × F :=
   AddMonoidHom.prodMap (algebraMap (𝓞 F) F).toAddMonoidHom (algebraMap (𝓞 F) F).toAddMonoidHom
 
 theorem linear_independent_mixed_basis_image (x : mixedSpace F) {ε : ℝ} (hε : ε ≠ 0) {ι : Type} (v : Basis ι ℤ (𝓞 F × 𝓞 F)) :
-    LinearIndependent ℝ fun i => shearMatrix F x ε (((v i).1 : F), ((v i).2 : F)) := by
+    LinearIndependent ℝ fun i => shearedMixedEmbedding F x ε (((v i).1 : F), ((v i).2 : F)) := by
   have : Finite ι := Module.Finite.finite_basis v
   have : Fintype ι := Fintype.ofFinite ι
   let Φ : 𝓞 F × 𝓞 F →+ mixedSpace F × mixedSpace F :=
@@ -80,8 +80,8 @@ theorem linear_independent_mixed_basis_image (x : mixedSpace F) {ε : ℝ} (hε 
   exact hw.map' (shearLinearMap x ε) (LinearMap.ker_eq_bot.mpr (shear_linear_map_injective x hε))
 
 theorem mem_shear_span_iff_integral_pair (x : mixedSpace F) (ε : ℝ) {ι : Type} (v : Basis ι ℤ (𝓞 F × 𝓞 F)) (z : EuclideanMixedPair F) :
-    z ∈ Submodule.span ℤ (Set.range fun i => shearMatrix F x ε (((v i).1 : F), ((v i).2 : F))) ↔
-      ∃ p : 𝓞 F × 𝓞 F, shearMatrix F x ε ((p.1 : F), (p.2 : F)) = z :=
-  mem_span_basis_image_iff v ((shearMatrix F x ε).comp integralPairEmbedding) z
+    z ∈ Submodule.span ℤ (Set.range fun i => shearedMixedEmbedding F x ε (((v i).1 : F), ((v i).2 : F))) ↔
+      ∃ p : 𝓞 F × 𝓞 F, shearedMixedEmbedding F x ε ((p.1 : F), (p.2 : F)) = z :=
+  mem_span_basis_image_iff v ((shearedMixedEmbedding F x ε).comp integralPairEmbedding) z
 
 end ArithmeticCore.NumberFields

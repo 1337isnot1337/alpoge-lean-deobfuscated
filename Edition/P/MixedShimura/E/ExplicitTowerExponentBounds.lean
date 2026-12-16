@@ -199,7 +199,7 @@ theorem Frame2.explicit_lift_reduction_bound (F : Frame2) (hAdmissible42 : Unipo
   rw [GrowthBounds.E_comp] at heBound3
   refine ⟨e, heBound3, fun 𝔮 a N red ad sz => ?_⟩
   obtain ⟨q, v₀, s₀, 𝔩, hqPos4, hSpec42, s1, v1, -, hTransport10, hWidthBound, hMNonneg24, hQBound, p1', -⟩ := ms 𝔮 a N red (F.compatible_of_admissible2 ad) sz
-  obtain ⟨p, d, hDen5, ten_pow_eight_le_T⟩ := F.hStepAux5 ((q : ℚ)⁻¹ • v₀.map Int.cast) ((s1.map (Int.cast : ℤ → ℚ)).smul (q : ℚ)⁻¹)
+  obtain ⟨p, d, hDen5, ten_pow_eight_le_T⟩ := F.unipotent_lift_conj_and_siegel_action ((q : ℚ)⁻¹ • v₀.map Int.cast) ((s1.map (Int.cast : ℤ → ℚ)).smul (q : ℚ)⁻¹)
   have tr := fun T (h : MixedShimura2.IsAdmissibleExtension 𝔮 T) => (((F.auxInput6 g r _ (F.auxInput6 g r _ p).1).2.2.2 _ _ (conj_relation_inv d hTransport10)).2.2 T h.1).2.1 h
   obtain ⟨hGen17, le, eq, -⟩ := (hAdmissible42 g r a ad.1).2.2.1 𝔩 (tr a ad).2.1 hWidthBound
   have mem : ∀ A ∈ projection_zero_of_neg_eigenvector 𝔩, ∀ v ∈ weight_polynomial_matrix_bound 𝔩, _ ∈ 𝔮 := fun A hA v hWitness => hDen5 A v 0 (hGen17.1 A hA) ▸
@@ -370,7 +370,7 @@ theorem explicit_small_sub_special_holds (F : Frame2) (locUnif : LocalUniformiza
   have hGen17 : IsSplitGadget 𝔨 B (scaledPairSpan B) := ⟨sk, fun S hS => symmetricSpan_isSymm S (Submodule.span_mono (by
       rintro _ ⟨b, -, b', -, rfl⟩; exact ((F.m1 g r).1 ℚ 0 0 0 0 0 b b' 0 0).2.2.2.1) hS),
     fun a ha => (k1_2 a ha).2, fun b hb b' hb' => Submodule.subset_span ⟨b, hb, b', hb', rfl⟩⟩
-  obtain ⟨p, d, hDen5, ten_pow_eight_le_T⟩ := F.hStepAux5 ((N : ℚ)⁻¹ • v₀.map Int.cast) (c := 0) isSymm_zero
+  obtain ⟨p, d, hDen5, ten_pow_eight_le_T⟩ := F.unipotent_lift_conj_and_siegel_action ((N : ℚ)⁻¹ • v₀.map Int.cast) (c := 0) isSymm_zero
   obtain ⟨t1, t2, hEstimate13, zilber_pink_of_orthogonal_to_both⟩ := ten_pow_eight_le_T T₁ m
   obtain ⟨𝔫, c1⟩ := exists_conj_lie d (MixedShimura2.mk false 𝔨 B (scaledPairSpan B))
   obtain ⟨witness, c2⟩ := exists_conjugate_lie2 γ⁻¹ 𝔫

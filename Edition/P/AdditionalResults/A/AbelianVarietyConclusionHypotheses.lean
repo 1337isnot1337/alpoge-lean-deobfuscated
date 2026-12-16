@@ -17,7 +17,7 @@ attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlg
 structure CombinedHypotheses : Prop where
   localShiftPoint : MainPairBoundStatement
   num : NumericalBounds
-  left_independent_input_proof : SmallPointGapAndCounting
+  left_independent_input_proof : SaturatedSubringAndLieDataCountBound
   bas : PeriodMatrixChangeOfBasis
   bounded_common_field_with_conjugation : BoundedCommonFieldWithConjugation
   left_supplement_of_base : RealizedLevelStructureExists
@@ -33,7 +33,7 @@ structure CombinedHypotheses : Prop where
   kernel_finiteness_proof : SmallKernelIsogenyFromScaledInverse
   third_supplement_proof : HomAndGaloisLiftReduction
   tsub : SubgroupProjectorReduction
-  fifth_supplement_of_cm_action : TorsionCountReduction
+  torsionCountReduction : TorsionCountReduction
   fixed_torsion_bound_of_cm_properties : FixedTorsionBound
 
 theorem up_preserves_torsion_conditions {K : Ground2} {A : AbelianVariety2 K} {g} (Φ : LevelStructure3 A g) (u) : IsTorsionParametrization (Φ.up u) := fun n =>
@@ -128,7 +128,7 @@ theorem two_variety_result_of_hypotheses (o : CombinedHypotheses) : importedTwoV
   have P' := P.mono z.1
   have D := o.right_combined_supplement_proof K A B e _ _ Φ Φ' p p'
   have D₀ := o.right_combined_supplement_proof K A A e _ _ Φ Φ p p
-  have T := o.fifth_supplement_of_cm_action K A A e _ Φ k r c _ _ hr hc w P.tor
+  have T := o.torsionCountReduction K A A e _ Φ k r c _ _ hr hc w P.tor
   exact ⟨⟨o.kernel_finiteness_proof _ _ _ _ A.toGrp B.toGrp _ _ _ _ _ Φ.tEmbedding Φ'.tEmbedding D w (P.iso ⊤),
     o.kernel_finiteness_proof _ _ _ _ _ _ _ _ _ _ _ (up_preserves_torsion_conditions Φ u) (up_preserves_torsion_conditions Φ' u') (o.supplementary_consequence_of_linear K A B e _ _ Φ Φ' u u' p p' hu hu') w (P.iso ⊥)⟩,
     (o.third_supplement_proof K A B _ _ Φ Φ' _).1 D P'.polynomial_map_height_bound, o.tsub K A A _ Φ _ D₀ P'.sub P'.paired_common_condition_proof, (o.third_supplement_proof K A B _ _ Φ Φ' _).2 D₀ P'.commutant_bound_of_pow_sub,

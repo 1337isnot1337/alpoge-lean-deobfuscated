@@ -22,7 +22,7 @@ theorem mul_pow_mem_filtration {t f : N} {w m : ℕ} (ht : t ∈ R w) (hf : f �
   induction e with
   | zero => simpa using ht
   | succ e ih => rw [pow_succ, ← mul_assoc, Nat.mul_succ, ← add_assoc]; exact mu _ _ (Submodule.mul_mem_mul ih hf)
-theorem left_independent_input_proof (K : IntermediateField k N) {d m w : ℕ} (ν : Basis (Fin d) K N) {g g' : Fin n → N} (i : AlgebraicIndependent k fun a => g a / g' a) (hRatioMem13 : ∀ a, g a / g' a ∈ K)
+theorem pow_mul_le_finrank_of_algebraicIndependent_ratios (K : IntermediateField k N) {d m w : ℕ} (ν : Basis (Fin d) K N) {g g' : Fin n → N} (i : AlgebraicIndependent k fun a => g a / g' a) (hRatioMem13 : ∀ a, g a / g' a ∈ K)
     (hg : ∀ a, g a ∈ R m ∧ g' a ∈ R m) {θ c : N} (hThetaNe16 : θ ≠ 0) (c0 : c ≠ 0) (hθ : ∀ l, θ * ν l ∈ R w) (j : ℕ) {V : Submodule k N} (fg : V.FG) (hV : ∀ x ∈ R (w + n * (m * j)), c * x ∈ V) :
     (j + 1) ^ n * d ≤ finrank k V := by
   have hgNeZero : ∀ a, g' a ≠ 0 := fun a z => i.ne_zero a (by simp [z])
@@ -50,7 +50,7 @@ theorem left_independent_input_proof (K : IntermediateField k N) {d m w : ℕ} (
     simp [Finset.prod_mul_distrib, Algebra.smul_def]
     exact .inl (by ring))).fintype_card_le_finrank
 omit mu in
-theorem discriminant_estimates_le_bound {j d m : ℕ} {v : ℝ} (d0 : 0 < d) (h : (((j + 1) ^ n * d : ℕ) : ℝ) ≤ v * (j + n * (m * j) : ℕ) ^ n) : (d : ℝ) ≤ ((n * m + 1) ^ n : ℕ) * v := by
+theorem cast_le_pow_mul_of_pow_mul_le {j d m : ℕ} {v : ℝ} (d0 : 0 < d) (h : (((j + 1) ^ n * d : ℕ) : ℝ) ≤ v * (j + n * (m * j) : ℕ) ^ n) : (d : ℝ) ≤ ((n * m + 1) ^ n : ℕ) * v := by
   have v0 : 0 ≤ v := (pos_of_mul_pos_left ((Nat.cast_pos.2 (by positivity)).trans_le h) (by positivity)).le
   have : ((j + n * (m * j) : ℕ) : ℝ) ^ n ≤ ((j + 1) * (n * m + 1)) ^ n := pow_le_pow_left₀ (by positivity) (by push_cast; nlinarith [show (0 : ℝ) ≤ n * m by positivity]) n
   refine le_of_mul_le_mul_left ?_ (show (0 : ℝ) < (j + 1) ^ n by positivity)

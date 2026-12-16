@@ -131,7 +131,7 @@ theorem Setup2.HasWeightedApprox.reindex3 {w : Setup2 L} {ω : PrimeWeights2} {S
   rw [hm]
   exact hd P hP _ hReindexE
 
-theorem Setup2.HasWeightedApprox.scale_transfer_props {w : Setup2 L} {ω : PrimeWeights2} {S₁ S : ℝ} (h₁ : 1 ≤ S₁) (hSOneLe : S₁ ≤ S) {n : ℕ}
+theorem Setup2.HasWeightedApprox.mono_of_one_le {w : Setup2 L} {ω : PrimeWeights2} {S₁ S : ℝ} (h₁ : 1 ≤ S₁) (hSOneLe : S₁ ≤ S) {n : ℕ}
     {a : Nat.Primes → σ → ℕ → ℝ → ℝ≥0} {V : σ → SampleDomain → 𝓞 L} {B e : ℝ} (h : w.HasWeightedApprox ω S₁ n a V B e) :
     w.HasWeightedApprox ω S n a V B e := by
   obtain ⟨y, f, hy, hf, hs, hd⟩ := h

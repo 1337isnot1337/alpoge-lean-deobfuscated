@@ -40,7 +40,7 @@ theorem hVertical (b : ContainsSpecialLinear2 R) (n : Fintype.card κ ≤ R) (n'
   have : levelPowerOperator (hFrame7 b) N 0 := ⟨l⟩
   have := (IsBoundedDefinable.of_dist_le2 (s := hFrame7 b) h).comp
   exact predicate_bound_ack_six b
-theorem scale_transfer_props {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (no : PrimeAvoidanceFiniteness F) (de : existsWeightZeroQuotient F) (un : BoundedCommonDenominator F) (mem_roots_map_of_eval_eq_zero : AlgRelTransitivity F) {T : AuxiliaryBounds} (m : T.termModel) (h : FrobeniusNorm m R) :
+theorem exists_nonzero_smul_subFamily {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (no : PrimeAvoidanceFiniteness F) (de : existsWeightZeroQuotient F) (un : BoundedCommonDenominator F) (mem_roots_map_of_eval_eq_zero : AlgRelTransitivity F) {T : AuxiliaryBounds} (m : T.termModel) (h : FrobeniusNorm m R) :
     ∃ c : AlgNumbers, c ≠ 0 ∧ ∀ I, SubFamily m (F^[5] R) (c • m.J I) := by
   classical
   obtain ⟨ξ, hξ⟩ := (no T m R h).2.1
@@ -152,7 +152,7 @@ theorem exists_theta_product_model (g : PureShimuraBounds2.MonotoneWithAckermann
     ε, s, s', fun y q i => (congrArg (fun z => T.ev (K.pt (1, z)) _) (toDomainPoint_of_mem q)).trans (hPointwiseEstimate m ε s' f ⟨y, q⟩ i)⟩
 theorem theta_model_conclusions_of_estimates (Y : PointCountHypotheses) (integralInput2 : analyticDivisionProperty) (eq_one_of_pow_eq_one_of_reduction : ComponentBoundsAssembly) {S : Scheme2} (g : PureShimuraBounds2.MonotoneWithAckermannLowerBound F) (nm : ExplicitInequalities2 F S) (no : PureShimuraBounds2.M.PrimeAvoidanceFiniteness F) (de : PureShimuraBounds2.M.existsWeightZeroQuotient F)
     (un : PureShimuraBounds2.M.BoundedCommonDenominator F) (mem_roots_map_of_eval_eq_zero : PureShimuraBounds2.M.AlgRelTransitivity F) : PureShimuraBounds2.M.ExistsJointDomainModels (hxPolar F) S ∧ PureShimuraBounds2.M.ExistsThetaCoordModel (hxPolar F) S := by
-  have sc := fun (T : AuxiliaryBounds) R (m : T.termModel) => PureShimuraBounds2.M.ThetaProductModels.scale_transfer_props (R := R) g no de un mem_roots_map_of_eval_eq_zero m
+  have sc := fun (T : AuxiliaryBounds) R (m : T.termModel) => PureShimuraBounds2.M.ThetaProductModels.exists_nonzero_smul_subFamily (R := R) g no de un mem_roots_map_of_eval_eq_zero m
   have dot_mulVec_comm := fun D M R (s : isBoundedDatum D R) (l : PureShimuraBounds2.logT M R) => nm.inducedMap D D 1 0 M M R s s l l (fun i j => by
     rw [one_apply]; split_ifs; exacts [Int.cast_one (R := ℚ) ▸ PureShimuraBounds2.M.int_of_abs_le_one s.1 le_rfl, Int.cast_zero (R := ℚ) ▸ PureShimuraBounds2.M.int_of_abs_le_one s.1 zero_le_one])
     (fun _ => show PureShimuraBounds2.flagWeightsSatisfy R (0 : ℝ) from Int.cast_zero (R := ℝ) ▸ PureShimuraBounds2.M.int_of_abs_le_one s.1 zero_le_one) (PureShimuraBounds2.M.ThetaProductModels.symplecticGrowth_refl D)

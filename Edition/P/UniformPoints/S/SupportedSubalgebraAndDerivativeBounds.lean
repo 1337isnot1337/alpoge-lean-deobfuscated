@@ -8,7 +8,7 @@ set_option autoImplicit false
 noncomputable section
 namespace UniformPoints2.ValuationBoundAssembly.W
 open IntermediateField Set UniformPoints2.W
-open UniformBounds2 (hFLe3 IsValuationAdaptedBasis PreservesValuationRingOn)
+open UniformBounds2 (TranscendenceBasisWithDualDerivations IsValuationAdaptedBasis PreservesValuationRingOn)
 open BoundContext (Over)
 section
 variable (k : Type) {K : Type} [Field k] [Field K] [Algebra k K]

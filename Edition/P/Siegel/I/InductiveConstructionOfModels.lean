@@ -10,7 +10,7 @@ noncomputable section
 namespace Siegel2.FrobeniusProjectiveFiltration.Height3
 open MvPolynomial
 
-theorem shearMatrix (h1 : hMulBound6) (hS : ShearToMonicLeadingTerm) {τ : Type} [Fintype τ] {f : MvPolynomial τ ℤ} {Y : ℕ} (hAtZero3 : f ≠ 0) (hf : productCoeff f Y) :
+theorem exists_bounded_shear_poly (h1 : hMulBound6) (hS : ShearToMonicLeadingTerm) {τ : Type} [Fintype τ] {f : MvPolynomial τ ℤ} {Y : ℕ} (hAtZero3 : f ≠ 0) (hf : productCoeff f Y) :
     ∃ (c : τ → ℕ) (N : ℤ) (Q : Polynomial (MvPolynomial τ ℤ)), N ≠ 0 ∧ (∀ i, 0 < c i ∧ c i ≤ 2 ^ Y) ∧
       Q.natDegree = f.totalDegree ∧ f.totalDegree ≤ Y ∧ Q.coeff f.totalDegree = C N ∧
       (∀ k, productCoeff (Q.coeff k) ((Y + 2) * Y + Y)) ∧ ∀ (L : Type) [Field L] (w : τ → L) (t : L),
@@ -91,7 +91,7 @@ theorem exists_exponent_lift_importedModel (h1 : hMulBound6) (hS : ShearToMonicL
   have p2 := encodedChartWitness.id2.add encodedChartWitness.id2
   obtain ⟨e, he⟩ := ((polyGrowth_combinedBound p2).add (p2.mul p2)).add ((encodedChartWitness.const 8).mul encodedChartWitness.id2)
   refine ⟨e, fun m F _ _ _ S f Y hAtZero3 hf hS0 => ?_⟩
-  obtain ⟨c, N₁, Q, hPos13, hc, nd, hNatDeg, lc, hQ, hQLast⟩ := shearMatrix h1 hS hAtZero3 hf
+  obtain ⟨c, N₁, Q, hPos13, hc, nd, hNatDeg, lc, hQ, hQLast⟩ := exists_bounded_shear_poly h1 hS hAtZero3 hf
   refine ⟨fun j => c 0 * S j.succ - c j.succ * S 0, fun σ L _ _ _ _ T baseHom2 ev N X Z hXProp hZProp M => ?_⟩
   have he : mem_roots_map_of_eval_eq_zero (X + X) + (X + X) * (X + X) + 8 * X ≤ X ^ e := he X hXProp
   refine ⟨by omega, ?_⟩

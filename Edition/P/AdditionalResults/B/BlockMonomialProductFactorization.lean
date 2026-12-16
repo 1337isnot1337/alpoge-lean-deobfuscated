@@ -101,7 +101,7 @@ theorem reduction_main (hP : GenericCompositumExists) (hD : GeneralTypeOfHeightB
     [IsScalarTower F Ω R] [Algebra Ω B] [Algebra F B] [IsScalarTower F Ω B] (hFinGenBase : FinitelyGeneratedExtension F Ω) (hFinGen3 : FinitelyGeneratedExtension Ω R) (ge : FinitenessOverClosure Ω R) {r : ℕ} {ψ : Fin r → R} (bi : RatioGeneratingBasis Ω ψ)
     {m l s : ℕ} (c : ℕ) (hm : 0 < m) (b : Fin l → Ω) (hs : 4 ≤ s) (j : Fin s × Fin r → R →ₐ[Ω] B) (pj : IsIndependentCompositum j) (al : Algebra.IsAlgebraic (Φ F ψ j) B) :
     ∃ M M' : ℕ, 0 < M ∧ ForAllIndependentEmbeddings F Ω R (((Fin M ⊕ Fin M') × Fin s) × Fin r) fun L _ _ _ _ ι => ∀ (σ : Type) [Fintype σ] [DecidableEq σ] (z : σ → L) (D : σ → Derivation F L L)
-      (g : Ω), g ≠ 0 → hFLe3 z D → (∀ π : Equiv.Perm (((Fin M ⊕ Fin M') × Fin s) × Fin r), TaggedIndex D m (fun O => ht (algebraMap Ω L ∘ b) O ^ c) (g • commutator3 ψ (ι ∘ π))) →
+      (g : Ω), g ≠ 0 → TranscendenceBasisWithDualDerivations z D → (∀ π : Equiv.Perm (((Fin M ⊕ Fin M') × Fin s) × Fin r), TaggedIndex D m (fun O => ht (algebraMap Ω L ∘ b) O ^ c) (g • commutator3 ψ (ι ∘ π))) →
       GeneralType2 F (Φ F ψ ι) ∧ Algebra.IsAlgebraic (Φ F ψ ι) L := by
   have := charZero_of_algebra F Ω
   have := charZero_of_algebra F (Φ F ψ j)

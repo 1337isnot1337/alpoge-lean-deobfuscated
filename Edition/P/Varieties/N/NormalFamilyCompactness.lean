@@ -23,7 +23,7 @@ theorem normal_family_compactness : ExplicitEstimateStatements → NormalFamilyC
     obtain ⟨-, -, t, s, e, -⟩ := ha _ (m q hq).1
     have hGp := gp a' _ (m q hq).1
     obtain ⟨r, hrPos, B, hB⟩ := hb _ t s _ (mem_ball_self hGp)
-    exact compare_of_coordinate_dependence (o.mem_nhds hq) hSpec.continuousOn (fun q hq => (m q hq).1) (s2 _ (m q hq).1 _ t s (mem_ball_self hGp) e) hGp hrPos (fun i => hh i _ t s)
+    exact exists_ball_eventually_differentiableOn_and_norm_le (o.mem_nhds hq) hSpec.continuousOn (fun q hq => (m q hq).1) (s2 _ (m q hq).1 _ t s (mem_ball_self hGp) e) hGp hrPos (fun i => hh i _ t s)
       (fun i => ((z.pointwiseInput n _ isOpen_ball).1 _ (hh i _ t s)).2) hB
   refine ⟨fun p => g (Fin.cons p.2 p.1), σ, hσ, fun U t s => dg.comp (differentiableOn_cons s.2.1) fun ξ hξ => (hTb _ (s.2.2 ξ hξ)).1, fun p hp => ?_⟩
   have := lim.tendsto_at (hTb p hp).1

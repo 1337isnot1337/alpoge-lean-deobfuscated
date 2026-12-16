@@ -80,7 +80,7 @@ theorem hundred_le_lam {O : ValuationSubring K} {f : K} (hfNe36 : f ≠ 0) : f�
 variable [DecidableEq σ] {z : σ → K} {D : σ → Derivation k K K}
 theorem ne_zero_of_logJacobian_ne_zero3 {u : σ → K} (h : map_log_jacobian_det D u ≠ 0) (j : σ) : u j ≠ 0 := fun e => h (Matrix.det_eq_zero_of_column_eq_zero j fun a => by simp [e])
 
-variable [CharZero k] (fg : FinitelyGeneratedExtension k K) (homogeneousData : hFLe3 z D)
+variable [CharZero k] (fg : FinitelyGeneratedExtension k K) (homogeneousData : TranscendenceBasisWithDualDerivations z D)
 include homogeneousData
 theorem exists_transcendence_basis_and_generator : ∃ (y : Fin (Fintype.card σ) → K) (θ : K), IsTranscendenceBasis k y ∧ IntermediateField.adjoin k (insert θ (range y)) = ⊤ := by
   have := homogeneousData.fin
@@ -89,7 +89,7 @@ theorem exists_transcendence_basis_and_generator : ∃ (y : Fin (Fintype.card σ
   refine ⟨z ∘ (Fintype.equivFin σ).symm, θ, (isTranscendenceBasis_equiv _).2 homogeneousData.tb, ?_⟩
   rw [(Equiv.surjective _).range_comp, ← union_singleton, ← IntermediateField.adjoin_adjoin_left, h, IntermediateField.restrictScalars_top]
 include fg
-theorem exists_uniformizer_jacobian_quotient_bound (hLocalJacobianData : localJacobianBoundProperties) (left_supplement_of_base : AnalyticFrameCoordinates) (d2 : adaptedBasisProperties) {h w : σ → K} {D' : σ → Derivation k K K} (f' : hFLe3 h D') {O : ValuationSubring K} {i : σ} (d : IsValuationAdaptedBasis k O w i)
+theorem exists_uniformizer_jacobian_quotient_bound (hLocalJacobianData : localJacobianBoundProperties) (left_supplement_of_base : AnalyticFrameCoordinates) (d2 : adaptedBasisProperties) {h w : σ → K} {D' : σ → Derivation k K K} (f' : TranscendenceBasisWithDualDerivations h D') {O : ValuationSubring K} {i : σ} (d : IsValuationAdaptedBasis k O w i)
     (size2 : ∀ a c, O.valuation (h a * D' a c) ≤ O.valuation c) : ∃ π, Uniform2 O π ∧ ∀ m g, HasLogJacobianValuationBound D O m g 1 → O.valuation (g / (map_log_jacobian_det D h / ∏ a, h a) ^ m) ≤ O.valuation π ^ m := by
   obtain ⟨hDim, -, ⟨π, un⟩, up, -⟩ := d2 k K fg σ O w i d
   refine ⟨π, un, fun m g a => ?_⟩

@@ -45,7 +45,7 @@ theorem bounded_theta_action_matrices_of_invariance (cn : EntrywiseAnalyticAt.Pr
   have a2 := le_apply_of_ground_relation g (F B)
   have a3 := le_apply_of_ground_relation g (F (F B))
   have hBoundF := le_apply_of_ground_relation g (F (F (F B)))
-  have hEtaCoord : ∀ i, D.hFLe3 M w (η · i) := fun i => by
+  have hEtaCoord : ∀ i, D.IsAutomorphicForm M w (η · i) := fun i => by
     have := (u.2.2 1 (η · i)).2 ⟨X i, isHomogeneous_X _ i, by simp⟩
     rwa [mul_one] at this
   have hCongrLe : D.level2 M ≤ D.level2 3 := roundedWeight_le_scaled m.2.1

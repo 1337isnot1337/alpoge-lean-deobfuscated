@@ -51,7 +51,7 @@ theorem controlled_approx_of_same_point (h3 : hCoordBounds) (hK6 : ThetaMatrixAr
     CongruentMod (e * N) (t * A) (A * t) → ∃ A₀, intToRat A₀ ∈ 𝔫 ∧ A₀ * t = t * A₀ ∧ CongruentMod N A A₀ := by
   classical
   obtain ⟨S, hS⟩ := ((h3 g).1 𝔫.toSubmodule).2
-  choose m B hm hB using scale_transfer_props (g := g)
+  choose m B hm hB using exists_int_multiple (g := g)
   have k1_2 : ∀ A, intToRat A ∈ 𝔫 ↔ ∀ b ∈ S, (B b * A).trace = 0 := fun A => (hS _).trans (forall₂_congr
     fun b _ => by
       rw [← Int.cast_eq_zero (α := ℚ), ← intToRat_trace, rat_matrix_mul, hB, smul_mul_assoc, trace_smul,
@@ -100,7 +100,7 @@ theorem special_closure_of_analytic_curve (h2 : GramDeterminantBounds) (h3 : hCo
     rw [matrix_congr_iff_exists_smul, map_mul, map_mul] at e
     linear_combination (norm := noncomm_ring) (e - hCongr N hN) * reduce2 N (v' N) -
       (reduce2 N t' - reduce2 N B) * hMulOneComm N hN
-  · obtain ⟨c, A', hc, e1⟩ := scale_transfer_props A
+  · obtain ⟨c, A', hc, e1⟩ := exists_int_multiple A
     refine ((rationalCentralizer τ₁').smul_mem_iff hc).1 (e1 ▸ (hK6 (SymplecticIndex g)).2 (rationalCentralizer τ₁') A' fun N hN => ?_)
     obtain ⟨e, he, H⟩ := controlled_approx_of_same_point h3 hK6 𝔫 t
     have hp := Nat.mul_pos he hN

@@ -19,7 +19,7 @@ theorem add_le_of_linear_bounds {h h' R β U P : ℝ} (hBetaNonneg4 : 0 ≤ β) 
   have a3 := hHBound5.trans (hMulPMono (show _ ≤ 4 * (P * (P * (P * (β + U)))) by linarith [hMulPMono a2, hMulPMono s0, hMulPMono (hMulPMono s0)]))
   linarith [hMulPMono s0, hMulPMono (hMulPMono s0), hMulPMono (hMulPMono (hMulPMono s0))]
 
-theorem discriminant_estimates_le_bound {h h' hM L s σ δ U W Y lL cSmall cOffset2 H X β : ℝ} {c Q : ℕ} (h0 : 0 ≤ h) (h1 : 0 ≤ h') (hLNonneg16 : 0 ≤ L) (hOneLeU : 1 ≤ U) (hWNonneg15 : 0 ≤ W)
+theorem le_mul_pow_of_coupled_ineqs {h h' hM L s σ δ U W Y lL cSmall cOffset2 H X β : ℝ} {c Q : ℕ} (h0 : 0 ≤ h) (h1 : 0 ≤ h') (hLNonneg16 : 0 ≤ L) (hOneLeU : 1 ≤ U) (hWNonneg15 : 0 ≤ W)
     (H0 : 0 ≤ H) (s0 : 0 ≤ s) (hSLeDelta : s ≤ δ) (hOneLeDelta3 : 1 ≤ δ) (hDeltaLeD : δ ≤ U * X) (hHLeX : H + 2 ≤ X) (l1 : lL ≤ U) (c2 : cSmall ≤ 2) (cH : cOffset2 ≤ H)
     (hY : Y = W * δ ^ (2 * c)) (hβ : β = 14 * (1 + U + U ^ 3 * (1 + 4 * U)) ^ 4) (hσ : σ ≤ (1 + 4 * U) / β)
     (cartanForm_map_one : 2 * U * β * (6 + U ^ 3 * (1 + W)) ≤ Q) (hCLeQ2 : 2 * c + 2 + 1 ≤ Q) (hULeQ2 : U + 1 ≤ Q)

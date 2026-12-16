@@ -47,7 +47,7 @@ theorem exponent_arith_bound (computable_bound_of_box_estimates : UniformPoints2
   generalize 2 * (C n m + 1) * (n + 3) = t at hParamBound hCoordDep m1 t0
   by_cases v : ∀ b > 0, finrank k (inWidth D (L * b)) ≤ (t * b) ^ n
   · refine .inr (lL.trans (hB s k q K g n hBezout x D L c n0 f top ?_ ⟨hlPos8.trans_le lL, c0, inverse_height_bound_of_sections hc hx, fun b hbPos3 => ?_⟩ False.elim))
-    · rcases left_independent_input_proof x _ _ (derivation_space_properties_proof k K f.fg _ _ D f _).1 ((t * (n + 1)) ^ n) c c0 hc hx (graded_piece_pow_le _ _) with p | ⟨P, P0, d, p⟩
+    · rcases pow_le_finrank_or_exists_aeval_eq_zero x _ _ (derivation_space_properties_proof k K f.fg _ _ D f _).1 ((t * (n + 1)) ^ n) c c0 hc hx (graded_piece_pow_le _ _) with p | ⟨P, P0, d, p⟩
       · rw [Fintype.card_fin, mul_comm _ L] at p
         exact absurd (p.trans (v _ (by positivity))) (hundred_le_lam t n).not_ge
       · rw [Fintype.card_fin] at d

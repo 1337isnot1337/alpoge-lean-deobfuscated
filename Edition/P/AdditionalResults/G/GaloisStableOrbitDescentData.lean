@@ -53,7 +53,7 @@ structure PrimeIdealDynamics (R : Type) [CommRing R] where
 namespace PolarizedDynamicalSystem
 variable (S : PolarizedDynamicalSystem k)
 def IsAlgebraicallyClosedUnderAction (Ω : Type) [Field Ω] [Algebra k Ω] : Prop := ∀ x : S.ι → Ω, S.GeneralPosition2 x → Algebra.IsAlgebraic (S.kerFixedField x) Ω
-def compare_of_coordinate_dependence (l : ℕ) (D : Ideal S.R) : ℕ := sInf {e | S.Loc l D e}
+def minLocalExponent (l : ℕ) (D : Ideal S.R) : ℕ := sInf {e | S.Loc l D e}
 def branchDivisors : Set (Ideal S.R) := S.push '' {c | S.IsPrimeDivisor c ∧ S.IsRamified2 c}
 def admissibleAutomorphismSubgroup (y : ℤ → S.ι → Ω) : Subgroup (Ω ≃ₐ[k] Ω) := Subgroup.closure {σ | S.IsAdmissibleZeta y fun b => σ ∘ y b}
 def associatedRealization (y : ℤ → S.ι → Ω) : IntermediateField k Ω := fixedField (S.admissibleAutomorphismSubgroup y)

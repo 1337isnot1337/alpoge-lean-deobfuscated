@@ -72,8 +72,8 @@ def DefiningMatrixHeightBound : Prop := ∀ (D : Datum2) (c : ThetaCoordinateCha
   (∀ F, F ∈ 𝓗 ↔ (fun y => F (c.cd y)) ∈ D.polynomialGrowthFunctions) ∧ (∀ F ∈ 𝓗, ∀ z, (fun v => fderiv ℂ F v z) ∈ 𝓗) ∧ (∀ p, (fun v => v p) ∈ 𝓗) ∧
     ∀ f, D.IsHolomorphicAtIdentity f ↔ AnalyticOnNhd ℂ (fun v => f (c.pt v)) c.Ω
 def consequence_of_second_aux_index : Prop := AnalyticityAndNormalSums → Lie.Comparison2 → EntrywiseAnalyticAt.ProjectiveThetaImageInvariance → DefiningMatrixHeightBound
-def BoundedWronskianPowerExpansion : Prop := ∀ (D : Datum2) (c : ThetaCoordinateChange D) (M k : ℕ) (f : Fin (c.N + 1) → Vec2 D.n ℝ → ℂ), (∀ i, D.hFLe3 M k (f i)) →
-  D.hFLe3 M ((c.N + 1) * k + 1) fun y => (Matrix.of fun i => Fin.cons (f i y) fun p =>
+def BoundedWronskianPowerExpansion : Prop := ∀ (D : Datum2) (c : ThetaCoordinateChange D) (M k : ℕ) (f : Fin (c.N + 1) → Vec2 D.n ℝ → ℂ), (∀ i, D.IsAutomorphicForm M k (f i)) →
+  D.IsAutomorphicForm M ((c.N + 1) * k + 1) fun y => (Matrix.of fun i => Fin.cons (f i y) fun p =>
     fderiv ℂ (fun v => f i (c.pt v)) (c.cd y) (Pi.single p 1) : Matrix (Fin (c.N + 1)) (Fin (c.N + 1)) ℂ).det
 def WronskianExpansionFromInputs : Prop := N.BoundedFrobeniusPrime → N.domainAutomorphismProperties → N.AdaptedValuationEstimates → F.CanonicalHeights2 → EntrywiseAnalyticAt.ProjectiveThetaImageInvariance → DefiningMatrixHeightBound → BoundedWronskianPowerExpansion
 def UniformBounds2 : Prop := ForAllGaloisExtensions fun D M g pt _ _ => ∀ (κ : Type) [Fintype κ] (θ : Vec2 D.n ℝ → κ → ℂ) 𝒯, 0 < M → D.Base M θ 𝒯 →

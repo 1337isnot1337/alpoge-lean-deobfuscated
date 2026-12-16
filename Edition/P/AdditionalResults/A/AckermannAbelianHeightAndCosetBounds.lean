@@ -35,7 +35,7 @@ theorem importedAckermannCosetListBound : importedCosetListWith (fun g => ack 18
     (lift_growth_stabilizer_bound specialisation_diff_stabilizer uses_steps_of_subgroup_condition _ _
         (jump_iterate_step_bounded 2 4) (jump_iterate_property 2) (bounded_specialisation_holds _ _
         (jump_iterate_step_bounded 1 2)))
-    (jump_iterate_retraction 4 (by norm_num)) (valuative_chart_bound_holds _ _ (jump_iterate_step_bounded 1 4)
+    (bounded_integral_approximation_of_jump_iterate 4 (by norm_num)) (valuative_chart_bound_holds _ _ (jump_iterate_step_bounded 1 4)
         (jump_iterate_property 1)) (exceptional_size_transfer_holds _ _ (jump_iterate_step_bounded 1 4)
         (jump_iterate_property 1))
 

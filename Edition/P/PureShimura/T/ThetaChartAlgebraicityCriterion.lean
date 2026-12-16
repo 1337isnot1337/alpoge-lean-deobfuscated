@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2
 open Matrix Complex MvPolynomial
-open Siegel2 (Orthogonal2 EventuallyOnPositiveMultiples HasTranscendenceDegreeAtMost partitionEntropy ex)
+open Siegel2 (NonzeroScalarProportional EventuallyOnPositiveMultiples HasTranscendenceDegreeAtMost partitionEntropy ex)
 namespace PrimeFiltrationFamily
 open Siegel2.F
 variable {A κ : Type} [Fintype κ] {X Y : Set A} {θ : A → κ → ℂ}
@@ -40,7 +40,7 @@ theorem mem_chart_vanishing_ideal_iff {c₀ : κ} {P : MvPolynomial κ ℂ} :
 theorem level_locus_subvariety_and_dim (fill : Siegel2.AlgebraicLocusFromLocalCharts) (hCover35 : Siegel2.DominatesNineAckIterates) (k1_2 : AdjointPairs) (k2 : OperatorAnticommutators) (tensor2 : ModelDimensionFormula) {𝒯 : Finset (Finset κ)} (hModel18 : ImportedModel X θ 𝒯)
     {m : ℕ} (sub : Y ⊆ X) (ne : Y.Nonempty)
     (exists_torsion_mul_eval_ne_zero : ∀ f ∈ coordForm θ, ∀ f' ∈ coordForm θ, (∀ y ∈ Y, f y * f' y = 0) → (∀ y ∈ Y, f y = 0) ∨ ∀ y ∈ Y, f' y = 0)
-    (sat : ∀ y ∈ Y, ∀ x ∈ X, Orthogonal2 (θ y) (θ x) → x ∈ Y)
+    (sat : ∀ y ∈ Y, ∀ x ∈ X, NonzeroScalarProportional (θ y) (θ x) → x ∈ Y)
     (rk : ∀ c₀ (q : Fin (m + 1) → MvPolynomial κ ℂ), ∃ R : MvPolynomial (Fin (m + 1)) ℂ, R ≠ 0 ∧ aeval q R ∈ hSegment θ c₀ Y)
     (cl : ∀ c₀, ∀ T ∈ 𝒯, ∀ x ∈ closure (embed2 θ c₀ '' {y ∈ Y | θ y c₀ ≠ 0}), ∏ i ∈ T, x i ≠ 0 →
       x ∈ embed2 θ c₀ '' {y ∈ Y | θ y c₀ ≠ 0})

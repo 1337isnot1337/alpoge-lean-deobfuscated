@@ -25,7 +25,7 @@ theorem boundedStrip_of_finiteType {K : Type} [Field K] [Algebra Qbar K] (h : Fi
     reg := fun a p => mem_bot.2 (minpoly.degree_eq_one_iff.1 (IsAlgClosed.degree_eq_one_of_irreducible _ (minpoly.irreducible p.isIntegral))) }
 
 theorem survives {k K σ : Type} [Field k] [CharZero k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] {z : σ → K} {D : σ → Derivation k K K}
-    (h : hFLe3 z D) : Frame2 z D := ⟨h.dual, h.tb.1, h.fin, h.sector_and_auxiliary_inputs⟩
+    (h : TranscendenceBasisWithDualDerivations z D) : Frame2 z D := ⟨h.dual, h.tb.1, h.fin, h.sector_and_auxiliary_inputs⟩
 
 theorem wronskian_height_bounds_of_inputs (fix : UniformBounds2.integralFunctionsAlgebraic) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) : UniformBounds2.FrobeniusChainConstruction := by
   intro Ω R τ κ _ _ _ _ _ _ _ _ _ _ t y D hOmegaPos ht hD _ _ W hW m hm N ρ E V K D' h' hApproxFormula lt hExponents ch hGroupLaw ld

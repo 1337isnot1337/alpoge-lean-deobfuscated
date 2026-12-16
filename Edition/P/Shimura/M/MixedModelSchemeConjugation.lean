@@ -12,7 +12,7 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace MixedShimura3.ThetaConjugacy
 open PureShimura2 PureShimura2.LinearGroup PureShimura2.LinearGroup.SubmoduleModel PureShimura2.L PureShimura2.Datum2 Matrix Module
-open Siegel2 (Orthogonal2 CoordinateFamily)
+open Siegel2 (NonzeroScalarProportional CoordinateFamily)
 open Siegel2.F (GaloisRelated)
 variable {D D' E : Datum2} {σ : ℂ ≃+* ℂ} {T : GaloisCorrespondence2 D} {T' : GaloisCorrespondence2 D'} {P : GaloisCorrespondence2 E}
 variable {e : Fin D.n ⊕ Fin D'.n ≃ Fin E.n}

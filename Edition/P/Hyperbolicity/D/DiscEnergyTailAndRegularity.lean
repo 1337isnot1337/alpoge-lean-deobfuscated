@@ -164,7 +164,7 @@ private lemma weighted_derivative_bound (hE : DiscEnergyMeanValueBound) (hD : Di
           mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hm.le hXMinLe 2) (by positivity)
       _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_right _ _) (sq_nonneg _)
 
-theorem regularity : RegularOfInitialAndIndependent := by
+theorem regularity : RegularityStep := by
   intro _ hE hD N n C δ φ x ε X hφ hε hX
   obtain ⟨M, hM⟩ := weighted_derivative_bound hE hD hφ hε hX
   have hS : IsClosed {y : ComplexVec N | ∀ j, MvPolynomial.eval y (C.eqn j) = 0} := by

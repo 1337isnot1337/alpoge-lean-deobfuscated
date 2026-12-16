@@ -25,7 +25,7 @@ theorem mono (ne : ∀ a, y a ≠ 0) (S : Set T) {n m : ℕ} (h : n ≤ m) : deg
       simpa only [Finset.sum_apply, Pi.smul_apply, Pi.mul_apply, smul_eq_mul, dotProduct, degree_le_of_bounded_shear] using congrFun hq z
     exact (mul_eq_zero.1 ((hDotEq4 _).symm.trans (hb q fun a ha => by rw [hDotEq4, hp a ha, zero_mul]))).resolve_right hNeAt
 variable [AddCommGroup T] {L : BiquadraticMatrix ι}
-theorem translateWitt (c : ProjectiveAdditionLaw y L) (w : T) {e : ℕ} (p : hFLe3 e ι) {S : Set T} {b : T} (hb : b ∈ degreeClosure (2 * e) y S) :
+theorem translateWitt (c : ProjectiveAdditionLaw y L) (w : T) {e : ℕ} (p : HomogeneousFormCoeffs e ι) {S : Set T} {b : T} (hb : b ∈ degreeClosure (2 * e) y S) :
     ((∀ a ∈ S, p ⬝ᵥ degree_le_of_bounded_shear e (y (w + a)) = 0) → p ⬝ᵥ degree_le_of_bounded_shear e (y (w + b)) = 0) ∧
       ((∀ a ∈ S, p ⬝ᵥ degree_le_of_bounded_shear e (y (w - a)) = 0) → p ⬝ᵥ degree_le_of_bounded_shear e (y (w - b)) = 0) := by
   choose t t0 ht using c.add w

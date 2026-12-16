@@ -29,7 +29,7 @@ def orthogonalToStageApproximation : Prop := G.ScaleEvalCompatibility → ∀ {�
   ∀ (C ε : ℝ) (hε : 0 < ε), 0 ≤ C → relativeDimensionBound dep C 1 → ε ≤ 1 → 100 * ((coordIndexCard dep : ℝ) + 1) * ε ≤ 1 →
   C * k * ε ≤ 1 / k →
   ∀ (A ρ v₀ σ₀ : ℝ) (hA : 0 < A), 0 < v₀ →
-  (∀ σ, σ₀ ≤ σ → ∃ P : CoordinateModels.AuxiliaryEstimate.Orthogonal2, P.A = A * σ ∧ P.N = ε / A * σ ∧ P.R = ρ * σ ∧ P.ε = ε ∧
+  (∀ σ, σ₀ ≤ σ → ∃ P : CoordinateModels.AuxiliaryEstimate.AuxiliaryEstimateParameters, P.A = A * σ ∧ P.N = ε / A * σ ∧ P.R = ρ * σ ∧ P.ε = ε ∧
     P.withinBounds (CoordinateModels.AuxiliaryEstimate.coordLevel dep) (σ ^ 2) ∧
     v₀ ≤ P.r * volume.real (CoordinateModels.AuxiliaryEstimate.simplex (CoordinateModels.WittPolynomials.CoordIndex dep) P.N)) →
   stageDimensionApproximation dep n k ⟨A, ε, hA, hε⟩ (v₀ / 2) (max σ₀ (max 2 (|ρ + ε * (ε / A)| + 2)))

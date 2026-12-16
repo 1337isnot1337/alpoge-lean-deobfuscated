@@ -115,7 +115,7 @@ theorem cellsFromWires (fx : ∀ c : ℂ, (∀ σ : ℂ ≃+* ℂ, σ c = c) →
     rw [hPiEq _ fun x f => by
       rw [← mulVec_transpose, hXEq, sylvester_transpose, sylvester_mulVec_vec, ← transpose_mul, ← transpose_mul, e x f, sub_self]; rfl]
 
-theorem eventual_base_mem {ρ : Vec2 D.n ℚ →ₗ[ℚ] Matrix ι ι ℚ} {i : Matrix ι ι ℚ} (one_le_I_two : i * i = -1) (alpha_add_three_le_two_pow_I_two : ∀ x ∈ U, i * ρ x = ρ x * i)
+theorem exists_traceDualBasisPair_mem {ρ : Vec2 D.n ℚ →ₗ[ℚ] Matrix ι ι ℚ} {i : Matrix ι ι ℚ} (one_le_I_two : i * i = -1) (alpha_add_three_le_two_pow_I_two : ∀ x ∈ U, i * ρ x = ρ x * i)
     (hiMem5 : i ∈ Γ.matrix) (u : ((2 : ℕ) : ℚ)⁻¹ ∈ Γ) {B : Subalgebra ℚ (Matrix ι ι ℚ)}
     (hB : B = Subalgebra.centralizer ℚ (insert i (ρ '' U))) (n : ∀ a ∈ B, (∀ c ∈ B, (a * c).trace = 0) → a = 0)
     {π : Matrix ι ι ℚ →ₗ[ℚ] Matrix ι ι ℚ} (p : ∀ T, (T ∈ Γ.matrix → π T ∈ Γ.matrix) ∧

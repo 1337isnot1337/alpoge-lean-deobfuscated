@@ -17,7 +17,7 @@ open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
 open PureShimura2.LinearGroup (local_constancy_of_analytic_ring sameValueAt_trans sameValueAt_symm congr_refl2 sameValueAt_mul2)
 open PureShimura2.LinearGroup.FunctionalRelations (aevalTower_aeval_scaled)
 open heightSubmodule.P (derivationMatrix_det_factor wronskian_mul automorphic_wronskian automorphic_of_tuple_coord eq_mul_conj_of_cross_ratio)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 variable {N m : ℕ} {φ ψ : (Fin N → ℂ) → ℂ} {v : Fin N → ℂ}
 
 theorem isBigO_fintype_sum {A E ι : Type} [Fintype ι] [SeminormedAddCommGroup E] {l : Filter A} {f : ι → A → E} {g : A → ℝ}
@@ -124,7 +124,7 @@ theorem hSmul3 (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility) (cn :
   obtain ⟨-, -, -, -, holomorphic⟩ := hFinMod D c
   have B := (C.base 3 three_pos dvd_rfl).1
   obtain ⟨k, wt⟩ := B.full
-  have hThetaHomog : ∀ i, D.hFLe3 N k fun x => C.θ 3 x i := fun i => ⟨B.holomorphic i, fun γ g => (automorphic_of_tuple_coord wt i).2 γ (LinearGroup.roundedWeight_le_scaled d g)⟩
+  have hThetaHomog : ∀ i, D.IsAutomorphicForm N k fun x => C.θ 3 x i := fun i => ⟨B.holomorphic i, fun γ g => (automorphic_of_tuple_coord wt i).2 γ (LinearGroup.roundedWeight_le_scaled d g)⟩
   obtain ⟨hy, hy', -⟩ := C.wf _ _ _ _ mk
   obtain ⟨v, h, rfl⟩ : ∃ v ∈ c.Ω, c.pt v = y := ⟨_, (c.bij.2 y hy).1, (c.bij.2 y hy).2.1⟩
   obtain ⟨v', h', rfl⟩ : ∃ v ∈ c.Ω, c.pt v = y' := ⟨_, (c.bij.2 y' hy').1, (c.bij.2 y' hy').2.1⟩
@@ -134,13 +134,13 @@ theorem hSmul3 (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility) (cn :
   | succ m ih =>
     intro coordForm ne par i o
     let G : (ι → Vec2 D.n ℝ → ℂ) → ι × Fin (C.r 3) → Vec2 D.n ℝ → ℂ := fun F q x => F q.1 x * C.θ 3 x q.2
-    have hGHomog : ∀ q, D.hFLe3 N (w + k) (G F q) ∧ D.hFLe3 N (w + k) (G F' q) := fun q =>
+    have hGHomog : ∀ q, D.IsAutomorphicForm N (w + k) (G F q) ∧ D.IsAutomorphicForm N (w + k) (G F' q) := fun q =>
       ⟨Z.logT.homogeneous_mul (coordForm _).1 (hThetaHomog _), Z.logT.homogeneous_mul (coordForm _).2 (hThetaHomog _)⟩
-    have nz : ∀ F : ι → Vec2 D.n ℝ → ℂ, (∀ i, D.hFLe3 N w (F i)) → ∀ x ∈ D.X, ∀ j, F j x ≠ 0 → ∃ J, local_constancy_of_analytic_ring c (G F ∘ J) x ≠ 0 :=
+    have nz : ∀ F : ι → Vec2 D.n ℝ → ℂ, (∀ i, D.IsAutomorphicForm N w (F i)) → ∀ x ∈ D.X, ∀ j, F j x ≠ 0 → ∃ J, local_constancy_of_analytic_ring c (G F ∘ J) x ≠ 0 :=
       fun F a x hx j n => let ⟨I, e⟩ := (wz D 3 _ _ _ three_pos dvd_rfl B c x hx).2
         ⟨fun l => (j, I l), (wronskian_mul c hc ce cn hx (a j).1.1 fun l => (B.holomorphic (I l)).1).trans_ne
           (mul_ne_zero (pow_ne_zero _ n) e)⟩
-    have gp : ∀ x x', C.IsConjugateAtLevel σ u N x x' → Orthogonal2 (fun J => σ (local_constancy_of_analytic_ring c (G F ∘ J) x)) fun J => local_constancy_of_analytic_ring c (G F' ∘ J) x' := by
+    have gp : ∀ x x', C.IsConjugateAtLevel σ u N x x' → NonzeroScalarProportional (fun J => σ (local_constancy_of_analytic_ring c (G F ∘ J) x)) fun J => local_constancy_of_analytic_ring c (G F' ∘ J) x' := by
       rintro x x' ⟨u', q, g⟩
       obtain ⟨hx, hx', -⟩ := C.wf _ _ _ _ q
       obtain ⟨j, n⟩ := ne x hx

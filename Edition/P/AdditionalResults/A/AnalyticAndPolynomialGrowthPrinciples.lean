@@ -25,7 +25,7 @@ def PolynomialGrowthOffZeros {n : ℕ} (q w : MvPolynomial (Fin n) ℂ) (D : ℝ
 def PolynomialGrowthConsequences : Prop := ∀ n, (∀ w : MvPolynomial (Fin n) ℂ, w ≠ 0 → Dense {z | eval z w ≠ 0}) ∧ ∀ (q w : MvPolynomial (Fin n) ℂ) D, PolynomialGrowthOffZeros q w D →
   (∀ c v : E n, ∃ p : Polynomial ℂ, (p.natDegree : ℝ) ≤ D ∧ ∀ τ : ℂ, p.eval τ = eval (c + τ • v) q) ∧
   ∀ (a : E n) (ρ S : ℝ), 0 < ρ → (∀ z ∈ ball a ρ, eval z w ≠ 0 → ‖eval z q‖ ≤ S) → ∀ z, ‖eval z q‖ ≤ S * (2 + 2 * ‖z - a‖ / ρ) ^ D
-def SmallPointGapAndCounting : Prop := ∀ n, ∃ C : ℝ, ∀ (a : E n) (r δ D K : ℝ) (J : Type) [Fintype J] (g : J → E n → ℂ) (q w : MvPolynomial (Fin n) ℂ),
+def AnalyticFactorCountBound : Prop := ∀ n, ∃ C : ℝ, ∀ (a : E n) (r δ D K : ℝ) (J : Type) [Fintype J] (g : J → E n → ℂ) (q w : MvPolynomial (Fin n) ℂ),
   0 < δ → δ ≤ r → q ≠ 0 → PolynomialGrowthOffZeros q w D → (∀ j, AnalyticOnBall (g j) a r ∧ (∀ z ∈ ball a r, ‖g j z‖ ≤ K) ∧ ∃ z ∈ ball a (r - δ), g j z = 0) →
   (∀ z ∈ ball a r, eval z w ≠ 0 → ‖eval z q‖ ≤ K * ∏ j, ‖g j z‖) → (Fintype.card J : ℝ) ≤ C * D * (r / δ) ^ (2 * n)
 def boundedCommonFieldExtension : Prop := ∀ C ε : ℝ, 0 < ε → ∃ Γ : Finset ℂ, 0 ∉ Γ ∧ ∀ n (a : E n) r (φ : E n → ℂ), AnalyticOnBall φ a r →

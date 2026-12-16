@@ -42,7 +42,7 @@ theorem hCompact2 (h : ∀ j, (G j).IsHomogeneous d) : IsCompact (projectorMatri
 variable {M : Type} [TopologicalSpace M] {ε : M → SquareMatrix N}
 theorem eventually_mem_chart_overlap {c c₀ : ComplexChart n M} {x : M} (m : x ∈ c.source ∩ c₀.source) : ∀ᶠ y in 𝓝 (c x), y ∈ c.target ∧ c.symm y ∈ c₀.source :=
   (c.open_target.eventually_mem (c.map_source m.1)).and ((c.tendsto_symm m.1).eventually (c₀.open_source.mem_nhds m.2))
-theorem isProjectiveLiftAt_change_chart (hAnalytic2 : holomorphicImpliesAnalytic) {c c₀ : ComplexChart n M} {p : E n → E N} (hp : ∀ x ∈ c₀.source, Orthogonal2 G ε c₀ p x)
+theorem isProjectiveLiftAt_change_chart (hAnalytic2 : holomorphicImpliesAnalytic) {c c₀ : ComplexChart n M} {p : E n → E N} (hp : ∀ x ∈ c₀.source, IsRegularProjectiveLiftAt G ε c₀ p x)
     (h : ∀ x ∈ c.source ∩ c₀.source, DifferentiableAt ℂ (c₀ ∘ c.symm) (c x) ∧ DifferentiableAt ℂ (c ∘ c₀.symm) (c₀ x)) {x : M} (m : x ∈ c.source ∩ c₀.source) :
     isProjectiveLiftAt ε c (p ∘ c₀ ∘ c.symm) x := by
   refine ⟨m.1, (eventually_mem_chart_overlap m).mono fun y ⟨t, s⟩ => ?_⟩
@@ -58,16 +58,16 @@ theorem isProjectiveLiftAt_change_chart (hAnalytic2 : holomorphicImpliesAnalytic
   rw [ContinuousLinearMap.comp_apply, z, map_zero] at this
   exact this.symm
 
-variable [ChartedSpace (E n) M] (pt : liftChartCompatibility) {p : M → E n → E N} (hp : ∀ x₀, ∀ x ∈ (chartAt (E n) x₀).source, Orthogonal2 G ε (chartAt (E n) x₀) (p x₀) x)
+variable [ChartedSpace (E n) M] (pt : liftChartCompatibility) {p : M → E n → E N} (hp : ∀ x₀, ∀ x ∈ (chartAt (E n) x₀).source, IsRegularProjectiveLiftAt G ε (chartAt (E n) x₀) (p x₀) x)
 include pt hp
-theorem holomorphic (hAnalytic2 : holomorphicImpliesAnalytic) (h : ∀ j, (G j).IsHomogeneous d) (c : ComplexChart n M) : IsHolomorphicChart c ↔ ∀ x ∈ c.source, ∃ q, Orthogonal2 G ε c q x := by
-  have z {c : ComplexChart n M} {q : E n → E N} {x : M} (h : Orthogonal2 G ε c q x) : isProjectiveLiftAt ε c q x := ((pt n N d J M G ε c c q q x).1 h).1
+theorem holomorphic (hAnalytic2 : holomorphicImpliesAnalytic) (h : ∀ j, (G j).IsHomogeneous d) (c : ComplexChart n M) : IsHolomorphicChart c ↔ ∀ x ∈ c.source, ∃ q, IsRegularProjectiveLiftAt G ε c q x := by
+  have z {c : ComplexChart n M} {q : E n → E N} {x : M} (h : IsRegularProjectiveLiftAt G ε c q x) : isProjectiveLiftAt ε c q x := ((pt n N d J M G ε c c q q x).1 h).1
   refine ⟨fun H x m => ?_, fun H x₀ x m => ?_⟩
   · have s := hp x x (mem_chart_source _ x)
     exact ⟨_, ((pt n N d J M G ε c _ _ _ x).2 (isProjectiveLiftAt_change_chart hAnalytic2 (hp x) (H x) ⟨m, s.1⟩) (z s)).1 h s⟩
   · obtain ⟨q, hq⟩ := H x m.1
     exact ⟨((pt n N d J M G ε _ _ _ _ x).2 (z hq) (z (hp x₀ x m.2))).2.1.differentiableAt, ((pt n N d J M G ε _ _ _ _ x).2 (z (hp x₀ x m.2)) (z hq)).2.1.differentiableAt⟩
-theorem chartMetric_eventuallyEq (fl : pullbackMetricFacts) {c : ComplexChart n M} {q : E n → E N} {x : M} (h : Orthogonal2 G ε c q x) : chartMetric (fun x => pullbackMetricMatrix (p x) (chartAt (E n) x x)) c =ᶠ[𝓝 (c x)] pullbackMetricMatrix q := by
+theorem chartMetric_eventuallyEq (fl : pullbackMetricFacts) {c : ComplexChart n M} {q : E n → E N} {x : M} (h : IsRegularProjectiveLiftAt G ε c q x) : chartMetric (fun x => pullbackMetricMatrix (p x) (chartAt (E n) x x)) c =ᶠ[𝓝 (c x)] pullbackMetricMatrix q := by
   filter_upwards [((pt n N 0 J M G ε c c q q x).1 h).2, h.2, c.open_target.mem_nhds (c.map_source h.1)] with y a b t
   have s := hp _ _ (mem_chart_source _ (c.symm y))
   obtain ⟨-, τ, r, ar, e⟩ := (pt n N 0 J M G ε _ _ _ _ _).2 ((pt n N 0 J M G ε c c q q _).1 a).1 ((pt n N 0 J M G ε _ c _ q _).1 s).1
@@ -79,7 +79,7 @@ open holomorphicCharts in
 theorem holomorphic_charts_from_cone_assembly : holomorphicImpliesAnalytic → pullbackMetricFacts → liftChartCompatibility → localGraphParamExists → graphGivesCharts → varietyModelExists := by
   intro hAnalytic2 fl pt ge gc n N k d a b J _ U G F s hs
   have ln : isProjectiveEmbedding (G s) (Subtype.val : projectorMatrix '' vanishingLocus2 (G s) → SquareMatrix N) := ⟨IsEmbedding.subtypeVal, Subtype.range_coe⟩
-  have ex (x : projectorMatrix '' vanishingLocus2 (G s)) : ∃ (c : ComplexChart n (projectorMatrix '' vanishingLocus2 (G s))) (p : E n → E N), x ∈ c.source ∧ ∀ x' ∈ c.source, Orthogonal2 (G s) Subtype.val c p x' := by
+  have ex (x : projectorMatrix '' vanishingLocus2 (G s)) : ∃ (c : ComplexChart n (projectorMatrix '' vanishingLocus2 (G s))) (p : E n → E N), x ∈ c.source ∧ ∀ x' ∈ c.source, IsRegularProjectiveLiftAt (G s) Subtype.val c p x' := by
     obtain ⟨z, m, e⟩ := x.2
     obtain ⟨Ω, D, O, l, L, P, graphSubgroup, hDom, affineSpecOver, -, hLogDeriv⟩ := ge n N k d a b J U G F s hs z m
     obtain ⟨hGraphFst, hGraphSnd⟩ := graphSubgroup.hLeftInverse5 s affineSpecOver z ⟨m, hDom⟩ hLogDeriv

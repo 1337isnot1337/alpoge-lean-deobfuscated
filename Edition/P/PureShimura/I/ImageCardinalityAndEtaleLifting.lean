@@ -14,7 +14,7 @@ open Set Siegel2.F Siegel4.FiniteIndexZilberPink Siegel2.CountableSubfieldClosur
 open MvPolynomial (C eval isHomogeneous_X isHomogeneous_C_mul_X)
 
 variable {A κ B : Type} {Y V : Set A} {θ : A → κ → ℂ} {c δ w : ℕ}
-theorem encard_image_le_of_count (h : SeparatedCountBound θ c V) (f : A → B) (k : ∀ p ∈ V, ∀ q ∈ V, Siegel2.Orthogonal2 (θ p) (θ q) → f p = f q) : (f '' V).encard ≤ c := by
+theorem encard_image_le_of_count (h : SeparatedCountBound θ c V) (f : A → B) (k : ∀ p ∈ V, ∀ q ∈ V, Siegel2.NonzeroScalarProportional (θ p) (θ q) → f p = f q) : (f '' V).encard ≤ c := by
   obtain ⟨s, l, b⟩ := exists_subset_bijOn V f
   rw [← b.image_eq, b.injOn.encard_image]
   by_contra n

@@ -65,7 +65,7 @@ theorem base_proof : NullstellensatzDenominatorBound 0 1 := fun κ _ P Y _ _ h1 
 theorem nullstellensatzDenominatorBound_succ {n c : ℕ} (ih : NullstellensatzDenominatorBound n c) : NullstellensatzDenominatorBound (n + 1) (7 * c + 2) := fun κ _ P Y hY hκ h1 h2 => by
   classical
   obtain ⟨i₀, hi⟩ := h2 0
-  obtain ⟨e, N, hESpec, e1, hPolynomialSpec, hShiftAux, hShiftCoeffBound⟩ := everyAtom.shearMatrix _ (P i₀) fun h => hi (by rw [h, map_zero])
+  obtain ⟨e, N, hESpec, e1, hPolynomialSpec, hShiftAux, hShiftCoeffBound⟩ := everyAtom.shear_to_monic_leading_term _ (P i₀) fun h => hi (by rw [h, map_zero])
   have dg : ∀ {G : MvPolynomial (Fin (n + 1)) ℤ} {B}, HasPermutationExpansion G Y B → G.totalDegree ≤ Y := fun h => (hTwoLeShift.weight_polynomial_matrix_bound _ _ _ _ h).1
   have u1 := add_two_le_two_pow2 hY
   have hYNonneg : (0 : ℝ) ≤ Y := Nat.cast_nonneg Y

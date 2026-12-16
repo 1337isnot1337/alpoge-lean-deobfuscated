@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3.J
 open Matrix Complex Filter Topology PureShimura2 PureShimura2.N PureShimura2.N.ComplexStructureProjections PureShimura2.LinearGroup.isChartPlace MixedDatum MixedShimura3.N Metric MvPolynomial
-open Siegel2 (CoordinateFamily Orthogonal2 HasTranscendenceDegreeAtMost)
+open Siegel2 (CoordinateFamily NonzeroScalarProportional HasTranscendenceDegreeAtMost)
 open MixedShimura2 (reindexedBlockDiagonal blockIndexEquiv)
 open PureShimura2.N.HeightCounting (point2 pointMap_eq)
 variable {g r M : ℕ} {B : MixedDatum g} {α α' β : Type}

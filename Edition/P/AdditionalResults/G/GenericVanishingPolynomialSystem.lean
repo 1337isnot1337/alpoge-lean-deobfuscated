@@ -122,7 +122,7 @@ theorem uniform_tensor_bounds_of_local_inputs : special_conjugation_invariance :
   replace h₀ := fun i => (h₀ i).2.2
   have n₀ := (H2 z₀ h₀ e₀).1
   simp only [ExponentVector, mul_ne_zero_iff, prod_ne_zero_iff, mem_univ, forall_const] at n₀
-  obtain ⟨P, hP⟩ : ∃ P : ∀ a, Fin (Γ.r a) → hFLe3 M Qbar, ∀ a l, P a l = C.left_supplement_of_base fun μ => c (.inl ⟨a, l, μ⟩) := ⟨_, fun _ _ => rfl⟩
+  obtain ⟨P, hP⟩ : ∃ P : ∀ a, Fin (Γ.r a) → FinSuccPolynomial M Qbar, ∀ a l, P a l = C.polynomialFromCoefficients fun μ => c (.inl ⟨a, l, μ⟩) := ⟨_, fun _ _ => rfl⟩
   have hom : ∀ a l, (P a l).IsHomogeneous (Γ.E + 1 + a) := fun a l => hP a l ▸ is_homogeneous_form _
   have ev : ∀ z a l i, VertexInputIndex Γ (u z) a l i = aeval (fun l => (z i l : Qbar)) (P a l) := fun z a l i => by rw [hP, aeval_homogeneous_form, hu]; rfl
   have huInrInl : ∀ z t, u z (.inr (.inl t)) = c t := fun z t => by rw [hu]; rfl
@@ -130,7 +130,7 @@ theorem uniform_tensor_bounds_of_local_inputs : special_conjugation_invariance :
   have hx : ∀ i l, (X i * P 0 l).IsHomogeneous (Γ.E + 1 + 1) := fun i l => by
     rw [mul_comm]
     exact (hom 0 l).mul (isHomogeneous_X Qbar i)
-  have hHomogEval : ∀ Q : hFLe3 M Qbar, Q.IsHomogeneous (Γ.E + 1 + 1) → ∀ o, (∀ y : Fin (M + 1) → BaseField, ExponentVector Γ (u fun _ => y) (some o) =
+  have hHomogEval : ∀ Q : FinSuccPolynomial M Qbar, Q.IsHomogeneous (Γ.E + 1 + 1) → ∀ o, (∀ y : Fin (M + 1) → BaseField, ExponentVector Γ (u fun _ => y) (some o) =
       aeval (fun l => (y l : Qbar)) Q) → Q ∈ D.I := fun Q q o h => by_contra fun n => by
     obtain ⟨d0, e, d1, d2⟩ := R.off
     obtain ⟨x, a, b⟩ := ok.dense (Q * (R.Δ * X (R.e 0))) ⟨fun t => (D.prime.mem_or_mem t).elim n fun t => (D.prime.mem_or_mem t).elim d0

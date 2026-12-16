@@ -48,8 +48,8 @@ theorem complementDigitSum.idx5 (E : CoordinateRankEmbedding D M w z Δ) {γ : I
       fun y => ?_⟩
   show star (z y) ⬝ᵥ z (act2 γ y) / (star (z y) ⬝ᵥ z y) = _
   rw [e y y.2, dotProduct_smul, smul_eq_mul, mul_div_cancel_right₀ _ (n y)]
-theorem complementDigitSum.embedInterval (cast_val_of_dvd : PeriodRepresentationOfChartBounds) (E : CoordinateRankEmbedding D M w z Δ) (fs : ∀ j, D.hFLe3 M w (s · j)) {m : ℕ} (m0 : 0 < m) {G : Vec2 D.n ℝ → ℂ}
-    (hAdmissible50 : D.hFLe3 M (w * m) G) (hG : IsSmallAtCusp M z m G) (levelProduct : ∀ y ∈ D.X, local_constancy_of_analytic_ring D β s y = 0 → G y = 0)
+theorem complementDigitSum.embedInterval (cast_val_of_dvd : PeriodRepresentationOfChartBounds) (E : CoordinateRankEmbedding D M w z Δ) (fs : ∀ j, D.IsAutomorphicForm M w (s · j)) {m : ℕ} (m0 : 0 < m) {G : Vec2 D.n ℝ → ℂ}
+    (hAdmissible50 : D.IsAutomorphicForm M (w * m) G) (hG : IsSmallAtCusp M z m G) (levelProduct : ∀ y ∈ D.X, local_constancy_of_analytic_ring D β s y = 0 → G y = 0)
     (H : MvPolynomial (Option (Fin (expTwoPiIDeriv D + 1))) ℂ)
     (hH : ∀ y ∈ D.X, ∀ l : ℂ, eval (fun o : Option _ => o.elim (l ^ m * G y) (l • s y)) H = 0) {C : ℝ} (C0 : 0 ≤ C)
     (hC : ∀ y ∈ D.X, ‖z y‖ ≤ C * ‖s y‖) :

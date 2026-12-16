@@ -32,7 +32,7 @@ theorem exists_uniformizer {O : ValuationSubring K} (d : IsDiscreteValuationRing
   obtain ⟨c, e⟩ := this
   rw [show a = π * c from congrArg Subtype.val e, map_mul]
   exact mul_le_of_le_one_right' (O.valuation_le_one c)
-theorem valuation_comparison_at_prime {z : Fin n → K} {D : Fin n → Derivation k K K} (f : hFLe3 z D)
+theorem valuation_comparison_at_prime {z : Fin n → K} {D : Fin n → Derivation k K K} (f : TranscendenceBasisWithDualDerivations z D)
     (G : ∀ O, RelativeDerivation k O → ∀ π, Uniform2 O π → HasLogJacobianValuationBound D O (m + 1) (g * π ^ m) 1) {O : ValuationSubring K} (d : RelativeDerivation k O) :
     ∃ (h : Fin n → K) (π : K), π ≠ 0 ∧ O.valuation π < 1 ∧ O.valuation (g * π ^ m) ≤ O.valuation (map_log_jacobian_det D h ^ (m + 1)) ∧
       O.valuation (∏ j, h j) ≤ O.valuation π := by
@@ -46,7 +46,7 @@ theorem valuation_comparison_at_prime {z : Fin n → K} {D : Fin n → Derivatio
     exact (mul_le_of_le_one_right' ((O.valuation_le_one_iff _).2 (prod_mem fun i _ => hW i))).trans (u.2.2 _ hDefinable)
 
 theorem valuation_lt_logJacobian_pow (left_supplement_of_base : AnalyticFrameCoordinates) (dvr_of_transcendence_center : adaptedBasisProperties) [Algebra K L] [IsScalarTower k K L] [Algebra.IsAlgebraic K L] {z : Fin (n + 1) → K} {D : Fin (n + 1) → Derivation k K K}
-    (f : hFLe3 z D) {D' : Fin (n + 1) → Derivation k L L} (c : ∀ b a, D' b (algebraMap K L a) = algebraMap K L (D b a)) (hStepAux5 : g ≠ 0)
+    (f : TranscendenceBasisWithDualDerivations z D) {D' : Fin (n + 1) → Derivation k L L} (c : ∀ b a, D' b (algebraMap K L a) = algebraMap K L (D b a)) (hStepAux5 : g ≠ 0)
     (G : ∀ O, RelativeDerivation k O → ∀ π, Uniform2 O π → HasLogJacobianValuationBound D O (m + 1) (g * π ^ m) 1) (U : ValuationSubring L) (u : Fin (n + 1) → L) (u0 : u 0 ≠ 0)
     (p : U.valuation (u 0) < 1) (q : ∀ P : MvPolynomial (Fin n) k, P ≠ 0 → U.valuation (aeval (fun i => u i.succ) P) = 1) :
     U.valuation (algebraMap K L g) < U.valuation (hLabel D' u) ^ (m + 1) := by
@@ -87,7 +87,7 @@ theorem valuation_lt_logJacobian_pow (left_supplement_of_base : AnalyticFrameCoo
   exact lt_pow_of_mul_pow_le h' l p2 (valuation_pos ((map_ne_zero _).2 p0)) (valuation_pos ((map_ne_zero _).2 hStepAux5))
 
 omit [CharZero k] in
-theorem fin {z : Fin n → K} {D : Fin n → Derivation k K K} (f : hFLe3 z D) (hStepAux5 : g ≠ 0)
+theorem fin {z : Fin n → K} {D : Fin n → Derivation k K K} (f : TranscendenceBasisWithDualDerivations z D) (hStepAux5 : g ≠ 0)
     (st : ∀ O : ValuationSubring K, Over k O → O ≠ ⊤ → ∃ h, O.valuation g < O.valuation (hLabel D h ^ (m + 1))) (O : ValuationSubring K)
     (o : Over k O) : ∃ (ι : Type) (_ : Fintype ι) (e : ι → K) (h : Fin n → K), (∀ j, e j ≠ 0 ∧ e j ∈ O) ∧ (∀ i, IsMonomialProduct e (h i)) ∧
       g = (∏ j, e j) * (map_log_jacobian_det D h / ∏ c, h c) ^ (m + 1) := by
@@ -118,12 +118,12 @@ theorem exists_jacobian_power_factorization (left_supplement_of_base : AnalyticF
     (∀ (U : ValuationSubring L) (u : Fin (n + 1) → L), u 0 ≠ 0 → U.valuation (u 0) < 1 → (∀ P : MvPolynomial (Fin n) k, P ≠ 0 →
       U.valuation (aeval (fun i => u i.succ) P) = 1) → U.valuation g < U.valuation (hLabel D u) ^ m) →
     ∀ U : ValuationSubring L, Over k U → U ≠ ⊤ → ∃ ζ, hLabel D ζ ≠ 0 ∧ U.valuation g < U.valuation (hLabel D ζ) ^ m)
-    {σ : Type} [Fintype σ] [DecidableEq σ] {z : σ → K} {D : σ → Derivation k K K} (f : hFLe3 z D) (hStepAux5 : g ≠ 0)
+    {σ : Type} [Fintype σ] [DecidableEq σ] {z : σ → K} {D : σ → Derivation k K K} (f : TranscendenceBasisWithDualDerivations z D) (hStepAux5 : g ≠ 0)
     (G : ∀ O, RelativeDerivation k O → ∀ π, Uniform2 O π → HasLogJacobianValuationBound D O (m + 1) (g * π ^ m) 1) (O : ValuationSubring K) (o : Over k O) :
     ∃ (l : ℕ) (e : Fin l → K) (h : σ → K), (∀ j, e j ∈ O) ∧ (∀ i, IsMonomialProduct e (h i)) ∧ g = (∏ j, e j) * (map_log_jacobian_det D h / ∏ c, h c) ^ (m + 1) := by
   obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin σ
   have j : ∀ u, map_log_jacobian_det (D ∘ e.symm) (u ∘ e.symm) = map_log_jacobian_det D u := fun u => Matrix.det_submatrix_equiv_self e.symm (.of fun a b => D a (u b))
-  have f' : hFLe3 (z ∘ e.symm) (D ∘ e.symm) := ⟨f.fg, f.tb.comp_equiv _, fun a b => (f.dual _ _).trans (if_congr e.symm.apply_eq_iff_eq rfl rfl)⟩
+  have f' : TranscendenceBasisWithDualDerivations (z ∘ e.symm) (D ∘ e.symm) := ⟨f.fg, f.tb.comp_equiv _, fun a b => (f.dual _ _).trans (if_congr e.symm.apply_eq_iff_eq rfl rfl)⟩
   have G' : ∀ O, RelativeDerivation k O → ∀ π, Uniform2 O π → HasLogJacobianValuationBound (D ∘ e.symm) O (m + 1) (g * π ^ m) 1 := fun O d π u =>
     (G O d π u).elim fun u h => ⟨u ∘ e.symm, fun _ => h.1 _, (j u).symm ▸ h.2⟩
   obtain ⟨ι, _, ε, h, p, r, s⟩ := fin (m := m) f' hStepAux5 (fun V o ne => by

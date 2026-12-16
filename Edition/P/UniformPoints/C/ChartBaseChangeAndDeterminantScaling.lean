@@ -60,7 +60,7 @@ theorem fg_of_adjoin_range_eq_top (j : K →ₐ[k] L) (f : FinitelyGeneratedExte
   refine IntermediateField.fg_def.2 ⟨j '' T, T.finite_toSet.image j, eq_top_iff.2 (h.ge.trans (adjoin_le_iff.2 ?_))⟩
   rintro _ ⟨a, rfl⟩
   exact (adjoin_le_iff.2 (subset_adjoin Ω _) : adjoin k (j '' T) ≤ (adjoin Ω (j '' T)).restrictScalars k) (adjoin_map k _ j ▸ ⟨a, e.ge trivial, rfl⟩)
-theorem exists_det_scale_of_affine_coords [CharZero k] [Fintype σ] [DecidableEq σ] (j : K →ₐ[k] L) {z : σ → K} {D : σ → Derivation k K K} (f : hFLe3 z D) {Y : σ → L} {D' : σ → Derivation Ω L L} (f' : hFLe3 Y D')
+theorem exists_det_scale_of_affine_coords [CharZero k] [Fintype σ] [DecidableEq σ] (j : K →ₐ[k] L) {z : σ → K} {D : σ → Derivation k K K} (f : TranscendenceBasisWithDualDerivations z D) {Y : σ → L} {D' : σ → Derivation Ω L L} (f' : TranscendenceBasisWithDualDerivations Y D')
     (h : ∀ i, ∃ c ≠ (0 : Ω), ∃ c' : Ω, Y i = c • j (z i) + algebraMap Ω L c') (u : σ → K) : ∃ ω ≠ (0 : Ω), map_log_jacobian_det D' (j ∘ u) = algebraMap Ω L ω * j (map_log_jacobian_det D u) := by
   choose c c0 c' e using h
   have := f.sector_and_auxiliary_inputs
@@ -131,9 +131,9 @@ theorem exists_equiv_sum_excluding_none (ι σ : Type) : ∃ e : {i : Option ι 
     exacts [absurd rfl n, ⟨.inl i, rfl⟩, ⟨.inr i, rfl⟩]⟩).symm, fun _ => rfl⟩
 theorem transfer_scaled_valuation_bound (left_supplement_of_base : AnalyticFrameCoordinates) (polynomial_independence_lift_of_ratios : BoundedSeminormKernelGenerators) {Q F τ κ β : Type} [Field Q] [CharZero Q] [CharZero k] [Field F] [Algebra k F] [Algebra F K] [IsScalarTower k F K] [Algebra k Ω] [Algebra Ω L] [Algebra k L]
     [IsScalarTower k Ω L] [Algebra Q Ω] [Algebra Q L] [IsScalarTower Q Ω L] [Fintype σ] [DecidableEq σ] [Fintype τ] [DecidableEq τ] [Fintype κ] [DecidableEq κ] [Fintype β] [DecidableEq β]
-    {Y : σ → K} {E : σ → Derivation k K K} (hHomogeneousY : hFLe3 Y E) {z : τ → F} (hTransBasis15 : IsTranscendenceBasis k z) {v : κ → K} {derivs6 : κ → Derivation F K K} (hHomogeneousV : hFLe3 v derivs6) {j : K →ₐ[k] L} (fr : GridBoundary Ω j)
+    {Y : σ → K} {E : σ → Derivation k K K} (hHomogeneousY : TranscendenceBasisWithDualDerivations Y E) {z : τ → F} (hTransBasis15 : IsTranscendenceBasis k z) {v : κ → K} {derivs6 : κ → Derivation F K K} (hHomogeneousV : TranscendenceBasisWithDualDerivations v derivs6) {j : K →ₐ[k] L} (fr : GridBoundary Ω j)
     {t : β → Ω} (tt : IsTranscendenceBasis Q t) {ξ : τ → L} (hξ : ∀ i, ∃ c ≠ (0 : Ω), ∃ c' : Ω, ξ i = c • j (algebraMap F K (z i)) + algebraMap Ω L c')
-    {derivsL : β ⊕ τ ⊕ κ → Derivation Q L L} (hHomogeneous22 : hFLe3 (Sum.elim (algebraMap Ω L ∘ t) (Sum.elim ξ (j ∘ v))) derivsL) : ∃ (c : K) (E' : σ → Derivation Ω L L), c ≠ 0 ∧ hFLe3 (j ∘ Y) E' ∧
+    {derivsL : β ⊕ τ ⊕ κ → Derivation Q L L} (hHomogeneous22 : TranscendenceBasisWithDualDerivations (Sum.elim (algebraMap Ω L ∘ t) (Sum.elim ξ (j ∘ v))) derivsL) : ∃ (c : K) (E' : σ → Derivation Ω L L), c ≠ 0 ∧ TranscendenceBasisWithDualDerivations (j ∘ Y) E' ∧
       (∀ O, RelativeDerivation F O → ∀ m g, HasLogJacobianValuationBound E O m g 1 → HasLogJacobianValuationBound derivs6 O m (g * c ^ m) 1) ∧ ∀ (U : ValuationSubring L) (y : K) (r : Ω), r ≠ 0 → RelativeDerivation Ω U → (∀ g, HasLogJacobianValuationBound E' U 1 g 1 → U.valuation g ≤ U.valuation (j y ^ 2)⁻¹) →
         ∀ g, HasLogJacobianValuationBound derivsL U 1 g 1 → U.valuation g ≤ U.valuation ((algebraMap Ω L r)⁻¹ * j ((y ^ 2)⁻¹ * c)) := by
   have := charZero_of_algebra k Ω
@@ -184,7 +184,7 @@ theorem controlled_residue_of_log_bounds {O : ValuationSubring L} {φ : O →+* 
   obtain b | b := b
   exacts [ResidueGraph.mem_split_iff.2 (hs b), ResidueGraph.mem_split_iff.2 (hY b)]
 theorem exists_jacobian_section_spanning_coordinate {β τ : Type} [Fintype β] [DecidableEq β] [Fintype τ] [DecidableEq τ] [Algebra K M] [Algebra M L] [Algebra K L] [IsScalarTower K M L] [Algebra Ω L] {s : β → K} {ξ : τ → L} {v : Empty → L}
-    {Δ : β ⊕ τ ⊕ Empty → Derivation Ω L L} {h : β ⊕ τ ⊕ Empty → L} (hFunEq14 : h = Sum.elim (algebraMap K L ∘ s) (Sum.elim ξ v)) (f : hFLe3 h Δ) (hSurj22 : Function.Surjective (algebraMap K M)) {a Θ : M} (hThetaNe15 : Θ ≠ 0)
+    {Δ : β ⊕ τ ⊕ Empty → Derivation Ω L L} {h : β ⊕ τ ⊕ Empty → L} (hFunEq14 : h = Sum.elim (algebraMap K L ∘ s) (Sum.elim ξ v)) (f : TranscendenceBasisWithDualDerivations h Δ) (hSurj22 : Function.Surjective (algebraMap K M)) {a Θ : M} (hThetaNe15 : Θ ≠ 0)
     {U : Submodule K L} {W : ℕ} (hWPos12 : 0 < W) (a0 : algebraMap M L a ≠ 0) (hMono29 : ∀ γ : τ → ℕ, (∀ i, γ i ≤ 2 * W) → algebraMap M L a * ∏ i, ξ i ^ γ i ∈ U) (i : τ) : ∃ g, map_log_jacobian_det Δ h ≠ 0 ∧ g ^ W ∈ U ∧
       g ^ 1 * MvPolynomial.aeval h (1 : MvPolynomial _ Ω) / (∏ i, h i ^ (0 : β ⊕ τ ⊕ Empty →₀ ℕ) i) * (map_log_jacobian_det Δ h / ∏ i, h i) / algebraMap M L Θ ∈ U ∧
       ∀ V : Submodule K L, g * (map_log_jacobian_det Δ h / ∏ i, h i) / algebraMap M L Θ ∈ V → ξ i ∈ V := by

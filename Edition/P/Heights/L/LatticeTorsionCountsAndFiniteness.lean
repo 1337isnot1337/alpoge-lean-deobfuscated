@@ -37,7 +37,7 @@ theorem nsmul_eq_zero_iff_nsmul_mem_lattice (k : (∀ z, (z, 0) ∈ u ↔ z ∈ 
 
 variable [Module ℝ E] (b : Basis ι ℝ E)
 
-theorem left_independent_input_proof [Fintype ι] (hb : ∀ z, z ∈ Λ ↔ ∀ i, ∃ n : ℤ, (n : ℝ) = b.repr z i) (jet_block_map_eq_top : ∀ a, ∃ z, (z, a) ∈ u)
+theorem encard_torsion_eq_pow [Fintype ι] (hb : ∀ z, z ∈ Λ ↔ ∀ i, ∃ n : ℤ, (n : ℝ) = b.repr z i) (jet_block_map_eq_top : ∀ a, ∃ z, (z, a) ∈ u)
     (k : (∀ z, (z, 0) ∈ u ↔ z ∈ Λ) ∧ ∀ a, (0, a) ∈ u → a = 0) (tor : ∀ z (n : ℕ), n ≠ 0 → n • z ∈ Λ → ∃ a, (z, a) ∈ u)
     {l : ℕ} (hlNe3 : l ≠ 0) : {a : G | l • a = 0}.encard = (l ^ Fintype.card ι : ℕ) := by
   classical
@@ -111,7 +111,7 @@ theorem both {g : ℕ} {Λ : AddSubgroup (Fin g → ℂ)} {u : AddSubgroup ((Fin
   have rk : finrank ℝ (Fin g → ℂ) = 2 * g := by
     simp [Module.finrank_pi_fintype, Complex.finrank_real_complex, mul_comm]
   have c : ∀ l : ℕ, l ≠ 0 → {a : G | l • a = 0}.encard = (l ^ (2 * g) : ℕ) := fun l hlNe3 => by
-    rw [left_independent_input_proof b hb jet_block_map_eq_top k tor hlNe3, Fintype.card_fin, rk]
+    rw [encard_torsion_eq_pow b hb jet_block_map_eq_top k tor hlNe3, Fintype.card_fin, rk]
   refine ⟨c, fun K U N hN hU h two => (Set.finite_of_encard_eq_coe (c N hN)).subset fun a m => ?_⟩
   have z0 := eq_zero_of_closed_under_halving b hb (S := (U ∩ Λ : Set _)) fun z m => ⟨m.2, by
     have e : 2 • ((2 : ℂ)⁻¹ • z) = z := by

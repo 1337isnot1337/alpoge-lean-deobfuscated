@@ -14,7 +14,7 @@ namespace UniformBounds2
 open IntermediateField GT BoundContext DerivationHeights.Frame2.J Submodule Set
 section cmFieldPropertiesProof
 variable {k K σ ι : Type} [Field k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ]
-structure hFLe3 (z : σ → K) (D : σ → Derivation k K K) : Prop where
+structure TranscendenceBasisWithDualDerivations (z : σ → K) (D : σ → Derivation k K K) : Prop where
   fg : (⊤ : IntermediateField k K).FG
   tb : IsTranscendenceBasis k z
   dual : ∀ a b, D a (z b) = if a = b then 1 else 0
@@ -41,14 +41,14 @@ def ForAllFieldExtensions (p : ∀ (k K : Type) [Field k] [Field K] [Algebra k K
 def ForAllFinGenExtensions (p : ∀ (k K σ : Type) [Field k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ], Prop) : Prop :=
   ForAllFieldExtensions fun k K _ _ _ => FinitelyGeneratedExtension k K → ∀ (σ : Type) [Fintype σ] [DecidableEq σ], p k K σ
 def ForAllDerivationBases (p : ∀ (k K σ : Type) [Field k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ], (σ → K) → (σ → Derivation k K K) → Prop) : Prop :=
-  ForAllFinGenExtensions fun k K σ _ _ _ _ _ => ∀ z D, hFLe3 z D → p k K σ z D
+  ForAllFinGenExtensions fun k K σ _ _ _ _ _ => ∀ z D, TranscendenceBasisWithDualDerivations z D → p k K σ z D
 def ForAllBaseChangeEmbeddings (p : ∀ (k F L K : Type) [Field k] [Field F] [Field L] [Field K] [Algebra k F] [Algebra F L] [Algebra k L] [Algebra k K], (K →ₐ[k] L) → Prop) : Prop :=
   PrimeDefects fun k F L _ _ _ _ _ _ => ∀ (K : Type) [Field K] [Algebra k K] j, p k F L K j
 
-def AnalyticFrameCoordinates : Prop := ForAllFinGenExtensions fun k K σ _ _ _ _ _ => ∀ z : σ → K, IsTranscendenceBasis k z → (∃! D, hFLe3 (k := k) z D) ∧
-  ∀ z' D, hFLe3 (k := k) z' D → map_log_jacobian_det D z ≠ 0 ∧ ∀ D', hFLe3 (k := k) z D' → ∀ u, map_log_jacobian_det D u = map_log_jacobian_det D z * map_log_jacobian_det D' u
+def AnalyticFrameCoordinates : Prop := ForAllFinGenExtensions fun k K σ _ _ _ _ _ => ∀ z : σ → K, IsTranscendenceBasis k z → (∃! D, TranscendenceBasisWithDualDerivations (k := k) z D) ∧
+  ∀ z' D, TranscendenceBasisWithDualDerivations (k := k) z' D → map_log_jacobian_det D z ≠ 0 ∧ ∀ D', TranscendenceBasisWithDualDerivations (k := k) z D' → ∀ u, map_log_jacobian_det D u = map_log_jacobian_det D z * map_log_jacobian_det D' u
 def adaptedBasisProperties : Prop := ForAllFinGenExtensions fun k K σ _ _ _ _ _ => ∀ O (u : σ → K) i, IsValuationAdaptedBasis k O u i → RelativeDerivation k O ∧ (∀ j, u j ∈ O) ∧ (∃ π, Uniform2 O π) ∧ (∀ π, Uniform2 O π → IsValuationAdaptedBasis k O (Function.update u i π) i) ∧
-  (∀ D, hFLe3 (k := k) u D → ∀ z : σ → K, O.valuation (map_log_jacobian_det D z * u i) ≤ ∏ j, O.valuation (z j) ∧ ((∀ j, z j ∈ O) → O.valuation (map_log_jacobian_det D z * u i) < 1)) ∧
+  (∀ D, TranscendenceBasisWithDualDerivations (k := k) u D → ∀ z : σ → K, O.valuation (map_log_jacobian_det D z * u i) ≤ ∏ j, O.valuation (z j) ∧ ((∀ j, z j ∈ O) → O.valuation (map_log_jacobian_det D z * u i) < 1)) ∧
   ∀ (S : Type) [Field S] [Algebra k S] (φ : O →+* S) (w : {j // j ≠ i} → S), Function.Surjective φ → IsLocalHom φ →
     (∀ c : k, ∃ h, φ ⟨algebraMap k K c, h⟩ = algebraMap k S c) → (∀ j, ∃ h, φ ⟨u j.1, h⟩ = w j) → FinitelyGeneratedExtension k S ∧ IsTranscendenceBasis k w
 def jacobianBoundOrAdaptedBasis : Prop := ForAllDerivationBases fun k K σ _ _ _ _ _ _ D => ∀ O, RelativeDerivation k O → (∀ a, HasLogJacobianValuationBound D O 1 a 1) ∨ ∃ (u : σ → K) (i : σ), IsValuationAdaptedBasis k O u i ∧ Uniform2 O (u i)
@@ -64,10 +64,10 @@ def localJacobianBoundProperties : Prop := ForAllDerivationBases fun k K σ _ _ 
   ∀ m g γ, HasLogJacobianValuationBound D O m g γ → (∀ g', HasLogJacobianValuationBound D O m g' γ → HasLogJacobianValuationBound D O m (g + g') γ) ∧ (∀ m' g' γ', HasLogJacobianValuationBound D O m' g' γ' → HasLogJacobianValuationBound D O (m + m') (g * g') (γ * γ')) ∧
     ∀ a γ', O.valuation a * γ ≤ γ' → HasLogJacobianValuationBound D O m (a * g) γ'
 def jacobianBoundUnderEmbedding : Prop := ForAllBaseChangeEmbeddings fun k F L K _ _ _ _ _ _ _ _ j => ∀ (σ τ : Type) [Fintype σ] [DecidableEq σ] [Fintype τ] [DecidableEq τ] (z : σ → K) D (y : τ → L) D',
-  hFLe3 (k := k) z D → hFLe3 (k := F) y D' → Algebra.IsAlgebraic (adjoin F (range j)) L →
+  TranscendenceBasisWithDualDerivations (k := k) z D → TranscendenceBasisWithDualDerivations (k := F) y D' → Algebra.IsAlgebraic (adjoin F (range j)) L →
     ∃ φ ≠ 0, ∀ O, RelativeDerivation F O → ∀ u, (∀ i, j (u i) ∈ O) → HasLogJacobianValuationBound D' O 1 (φ * j (map_log_jacobian_det D u)) 1
 def BoundedSeminormKernelGenerators : Prop := PrimeDefects fun k F L _ _ _ _ _ _ => ∀ (σ τ : Type) [Fintype σ] [DecidableEq σ] [Fintype τ] [DecidableEq τ] (z : σ → L) D D' (e : τ ↪ σ),
-  hFLe3 (k := k) z D → hFLe3 (k := F) (z ∘ e) D' → (∀ i ∉ range e, z i ∈ range (algebraMap F L)) →
+  TranscendenceBasisWithDualDerivations (k := k) z D → TranscendenceBasisWithDualDerivations (k := F) (z ∘ e) D' → (∀ i ∉ range e, z i ∈ range (algebraMap F L)) →
     (∀ i a, D (e i) a = D' i a) ∧ ∀ O, RelativeDerivation F O → ∀ m g γ, HasLogJacobianValuationBound D O m g γ ↔ HasLogJacobianValuationBound D' O m g γ
 def uniformGeneralTypeBound : Prop := ForAllFieldExtensions fun k K _ _ _ => ∀ (ι κ : Type) [Fintype ι] [Fintype κ] (z : ι → K) (x : κ → K), (∀ i, IsAlgebraic (adjoin k (range z)) (x i)) →
   ∃ d ≠ 0, ∃ l, ∀ O : ValuationSubring K, Over k O → O.valuation d * ht x O ≤ ht z O ^ l
@@ -77,7 +77,7 @@ def GeneralTypeStableUnderBaseChange : Prop := ForAllBaseChangeEmbeddings fun k 
 def GaloisEquivThetaRatios : Prop := ForAllFieldExtensions fun K L _ _ _ => Algebra.IsAlgebraic K L → ∀ g ≠ (0 : L), ∃ e > 0, ∃ N ≠ (0 : K), ∀ (valSubring3 : ValuationSubring K) (a : K),
   (∀ O : ValuationSubring L, O.comap (algebraMap K L) = valSubring3 → O.valuation g ≤ O.valuation (algebraMap K L a)) → valSubring3.valuation N ≤ valSubring3.valuation a ^ e
 def GeneralTypeOfHeightBounds : Prop := PrimeDefects fun k K L _ _ _ _ _ _ => ∀ (σ ι κ : Type) [Fintype σ] [DecidableEq σ] [Fintype ι] [Fintype κ] (z : σ → L) D (x : κ → K) M (w : Fin M → ι → K) g,
-  hFLe3 (k := k) z D → Algebra.IsAlgebraic (adjoin k (range x)) K → Algebra.IsAlgebraic K L → 0 < M → g ≠ 0 →
+  TranscendenceBasisWithDualDerivations (k := k) z D → Algebra.IsAlgebraic (adjoin k (range x)) K → Algebra.IsAlgebraic K L → 0 < M → g ≠ 0 →
   (∀ l, ∃ (θ : L) (χ : Polynomial K), adjoin K {θ} = ⊤ ∧ ∀ O, Over k O → (∀ i, algebraMap K L (w l i) ∈ O) → IsEtaleGenerator O θ χ) →
   TaggedIndex D M (fun O => (ht (algebraMap K L ∘ x) O * ∏ l, ht (algebraMap K L ∘ w l) O)⁻¹) g → GeneralType2 k K
 def generalTypePureTranscendentalDescent : Prop := ForAllBaseChangeEmbeddings fun k F L K _ _ _ _ _ _ _ _ j => ∀ n (s : Fin n → F), AlgebraicIndependent k s → adjoin k (range s) = ⊤ → FinitelyGeneratedExtension k K → GridBoundary F j →

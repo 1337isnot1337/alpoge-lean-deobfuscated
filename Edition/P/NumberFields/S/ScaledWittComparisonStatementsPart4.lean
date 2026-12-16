@@ -54,7 +54,7 @@ def frameComparisonOfOrthogonalData : Prop := ∀ {ι : Type} [Fintype ι] [Deci
   (∀ l, 0 < dep l ∧ dep l ≤ n) → 1 ≤ k →
   ∀ (ε : ℝ) (hε : 0 < ε), ε ≤ 1 → 100 * ((E.UniformDimensionBounds.coordIndexCard dep : ℝ) + 1) * ε ≤ 1 → E.UniformDimensionBounds.errorConstant (E.UniformDimensionBounds.coordIndexCard dep) * k * ε ≤ 1 / k →
   ∀ (A ρ v₀ σ₀ : ℝ) (hA : 0 < A), 0 < v₀ →
-  (∀ σ, σ₀ ≤ σ → ∃ P : Orthogonal2, P.A = A * σ ∧ P.N = ε / A * σ ∧ P.R = ρ * σ ∧ P.ε = ε ∧ P.withinBounds (coordLevel dep) (σ ^ 2) ∧
+  (∀ σ, σ₀ ≤ σ → ∃ P : AuxiliaryEstimateParameters, P.A = A * σ ∧ P.N = ε / A * σ ∧ P.R = ρ * σ ∧ P.ε = ε ∧ P.withinBounds (coordLevel dep) (σ ^ 2) ∧
     v₀ ≤ P.r * volume.real (simplex (WittPolynomials.CoordIndex dep) P.N)) →
   scaledFrameComparison dep n k ⟨A, ε, hA, hε⟩ (v₀ / 2) (max σ₀ (max 2 (|ρ + ε * (ε / A)| + 2)))
 
@@ -62,7 +62,7 @@ def standardComparisonOfOrthogonalData : Prop := ∀ {ι : Type} [Fintype ι] [D
   (∀ l, 0 < dep l ∧ dep l ≤ n) → 1 ≤ k →
   ∀ (ε : ℝ) (hε : 0 < ε), ε ≤ 1 → 100 * ((E.UniformDimensionBounds.coordIndexCard dep : ℝ) + 1) * ε ≤ 1 → E.UniformDimensionBounds.errorConstant (E.UniformDimensionBounds.coordIndexCard dep) * k * ε ≤ 1 / k →
   ∀ (A ρ v₀ σ₀ : ℝ) (hA : 0 < A), 0 < v₀ →
-  (∀ σ, σ₀ ≤ σ → ∃ P : Orthogonal2, P.A = A * σ ∧ P.N = ε / A * σ ∧ P.R = ρ * σ ∧ P.ε = ε ∧ P.withinBounds (coordLevel dep) (σ ^ 2) ∧
+  (∀ σ, σ₀ ≤ σ → ∃ P : AuxiliaryEstimateParameters, P.A = A * σ ∧ P.N = ε / A * σ ∧ P.R = ρ * σ ∧ P.ε = ε ∧ P.withinBounds (coordLevel dep) (σ ^ 2) ∧
     v₀ ≤ P.r * volume.real (simplex (WittPolynomials.CoordIndex dep) P.N)) →
   scaledStandardFrameComparison dep n k ⟨A, ε, hA, hε⟩ (v₀ / 2) (max σ₀ (max 2 (|ρ + ε * (ε / A)| + 2)))
 

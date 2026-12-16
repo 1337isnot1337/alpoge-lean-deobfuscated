@@ -59,33 +59,33 @@ theorem hasDerivAt_mvPolynomial_eval {σ : Type} [Fintype σ] {z : ℂ → σ �
 end
 
 variable {D : Datum2} {M M' k k' : ℕ} {f g : Vec2 D.n ℝ → ℂ} {y : Vec2 D.n ℝ}
-theorem homogeneous_congr (h : D.hFLe3 M k f) (e : ∀ y ∈ D.X, g y = f y) : D.hFLe3 M k g := by
+theorem homogeneous_congr (h : D.IsAutomorphicForm M k f) (e : ∀ y ∈ D.X, g y = f y) : D.IsAutomorphicForm M k g := by
   refine ⟨EntrywiseAnalyticAt.P.mem_polynomialGrowth_of_eqOn h.1 e, fun γ hγ y hy => ?_⟩
   rw [e y hy, e _ (EntrywiseAnalyticAt.P.arithmeticAction_mem_of_terms (FunctionalTranscendence.HasBoundedAnnihilatingPolynomial.isAut_of_mem_congruence hγ) hy), h.2 γ hγ y hy]
-theorem homogeneousCoefficients_const (c : ℂ) : D.hFLe3 M 0 fun _ => c := by
+theorem homogeneousCoefficients_const (c : ℂ) : D.IsAutomorphicForm M 0 fun _ => c := by
   exact ⟨(EntrywiseAnalyticAt.P.relMatrix D).algebraMap_mem c, fun _ _ _ _ => by simp⟩
-theorem homogeneous_mul (h : D.hFLe3 M k f) (h' : D.hFLe3 M k' g) : D.hFLe3 M (k + k') fun y => f y * g y := by
+theorem homogeneous_mul (h : D.IsAutomorphicForm M k f) (h' : D.IsAutomorphicForm M k' g) : D.IsAutomorphicForm M (k + k') fun y => f y * g y := by
   exact ⟨(EntrywiseAnalyticAt.P.relMatrix D).mul_mem h.1 h'.1, fun γ hγ y hy => by simp only [h.2 γ hγ y hy, h'.2 γ hγ y hy]; ring⟩
-theorem homogeneous_const_mul (c : ℂ) (h : D.hFLe3 M k f) : D.hFLe3 M k fun y => c * f y := by
+theorem homogeneous_const_mul (c : ℂ) (h : D.IsAutomorphicForm M k f) : D.IsAutomorphicForm M k fun y => c * f y := by
   simpa using homogeneous_mul (homogeneousCoefficients_const c) h
-theorem homogeneous_sum2 {ι : Type} (s : Finset ι) {F : ι → Vec2 D.n ℝ → ℂ} (h : ∀ i ∈ s, D.hFLe3 M k (F i)) : D.hFLe3 M k fun y => ∑ i ∈ s, F i y := by
+theorem homogeneous_sum2 {ι : Type} (s : Finset ι) {F : ι → Vec2 D.n ℝ → ℂ} (h : ∀ i ∈ s, D.IsAutomorphicForm M k (F i)) : D.IsAutomorphicForm M k fun y => ∑ i ∈ s, F i y := by
   refine ⟨Finset.sum_fn s F ▸ (EntrywiseAnalyticAt.P.relMatrix D).sum_mem fun i hi => (h i hi).1, fun γ hγ y hy => ?_⟩
   simp only [Finset.mul_sum]
   exact Finset.sum_congr rfl fun i hi => (h i hi).2 γ hγ y hy
-theorem homogeneous_prod2 {ι : Type} (s : Finset ι) {F : ι → Vec2 D.n ℝ → ℂ} {a : ι → ℕ} (h : ∀ i ∈ s, D.hFLe3 M (a i) (F i)) :
-    D.hFLe3 M (∑ i ∈ s, a i) fun y => ∏ i ∈ s, F i y := by
+theorem homogeneous_prod2 {ι : Type} (s : Finset ι) {F : ι → Vec2 D.n ℝ → ℂ} {a : ι → ℕ} (h : ∀ i ∈ s, D.IsAutomorphicForm M (a i) (F i)) :
+    D.IsAutomorphicForm M (∑ i ∈ s, a i) fun y => ∏ i ∈ s, F i y := by
   refine ⟨Finset.prod_fn s F ▸ (EntrywiseAnalyticAt.P.relMatrix D).prod_mem fun i hi => (h i hi).1, fun γ hγ y hy => ?_⟩
   simp only [← Finset.prod_pow_eq_pow_sum, ← Finset.prod_mul_distrib]
   exact Finset.prod_congr rfl fun i hi => (h i hi).2 γ hγ y hy
-theorem homogeneous_pow3 (h : D.hFLe3 M k f) (n : ℕ) : D.hFLe3 M (n * k) fun y => f y ^ n := by
+theorem homogeneous_pow3 (h : D.IsAutomorphicForm M k f) (n : ℕ) : D.IsAutomorphicForm M (n * k) fun y => f y ^ n := by
   simpa using homogeneous_prod2 (Finset.range n) fun _ _ => h
-theorem homogeneous_eval_weighted {σ : Type} {wt : σ → ℕ} {u : Vec2 D.n ℝ → σ → ℂ} (h : ∀ o, D.hFLe3 M (k * wt o) (u · o)) {P : MvPolynomial σ ℂ} {j : ℕ}
-    (hP : IsWeightedHomogeneous wt P j) : D.hFLe3 M (k * j) fun y => eval (u y) P := by
+theorem homogeneous_eval_weighted {σ : Type} {wt : σ → ℕ} {u : Vec2 D.n ℝ → σ → ℂ} (h : ∀ o, D.IsAutomorphicForm M (k * wt o) (u · o)) {P : MvPolynomial σ ℂ} {j : ℕ}
+    (hP : IsWeightedHomogeneous wt P j) : D.IsAutomorphicForm M (k * j) fun y => eval (u y) P := by
   simp only [eval_eq]
   refine homogeneous_sum2 _ fun μ hμ => homogeneous_const_mul _ ?_
   rw [← hP (mem_support_iff.1 hμ), Finsupp.weight_apply, Finsupp.sum, Finset.mul_sum]
   exact homogeneous_prod2 _ fun o _ => by rw [smul_eq_mul, mul_left_comm]; exact homogeneous_pow3 (h o) _
-theorem homogeneous_of_dvd_level (h : D.hFLe3 M k f) (d : M ∣ M') : D.hFLe3 M' k f := by
+theorem homogeneous_of_dvd_level (h : D.IsAutomorphicForm M k f) (d : M ∣ M') : D.IsAutomorphicForm M' k f := by
   refine ⟨h.1, fun γ hγ => h.2 γ (Subgroup.closure_mono ?_ hγ)⟩
   rintro _ ⟨a, b⟩
   exact ⟨a, fun i j => (Int.natCast_dvd_natCast.2 d).trans (b i j)⟩
@@ -199,7 +199,7 @@ theorem complementDigitSum.eq_zero_of_eventually_zero_convex (h : D.IsHolomorphi
   obtain ⟨y, hy, h1⟩ := c.modelPoint (fun b : Bool => cond b f g) fun b => by cases b <;> assumption
   exact (mul_eq_zero.1 (e y hy)).imp (h1 true) (h1 false)
 theorem complementDigitSum.scaleChain {r w Δ : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} (E : CoordinateRankEmbedding D M w z Δ) (M0 : 0 < M') (hK6 : 0 < k) {σ : Type} {wt : σ → ℕ}
-    {u : Vec2 D.n ℝ → σ → ℂ} (h : ∀ o, D.hFLe3 M' (k * wt o) (u · o)) {Q Q' : ℕ} {S : Set _} (hS : HolomorphicGrowth D M' Q' S) (hQ : k * Q ≤ Q')
+    {u : Vec2 D.n ℝ → σ → ℂ} (h : ∀ o, D.IsAutomorphicForm M' (k * wt o) (u · o)) {Q Q' : ℕ} {S : Set _} (hS : HolomorphicGrowth D M' Q' S) (hQ : k * Q ≤ Q')
     {B : ℝ} (hB : ∀ y ∈ S, ∃ l : ℂ, l ≠ 0 ∧ ∀ i, IsBoundedAlgebraic B (l ^ wt i * u y i)) {Δ' : ℕ} (hΔ : Δ * M' ^ D.n ^ 2 * k ^ expTwoPiIDeriv D ≤ Δ') :
     Condition D.X wt u (expTwoPiIDeriv D) Δ' Q B := by
   refine ⟨fun j j' P P' a b e => c.eq_zero_of_eventually_zero_convex (homogeneous_eval_weighted h a).1.1 (homogeneous_eval_weighted h b).1.1 fun y hy => (map_mul _ _ _).symm.trans (e y hy),

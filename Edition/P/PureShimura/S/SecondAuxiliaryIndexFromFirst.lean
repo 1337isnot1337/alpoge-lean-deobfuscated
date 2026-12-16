@@ -13,10 +13,10 @@ open MatrixGroup.AuxiliaryBounds (iota_injective eq_of_agree_on_eigenvectors ext
 theorem alpha_vanishes_on_grade_two (a1 : FirstAuxIndex) (normExponent : transferAcrossDomain) (norm2 : H.GaloisEquivThetaRatios) (exceptionRateNNReal : FrobeniusNorm.ModularFormStatement) : SecondAuxIndex := fun D C T o m is => by
   classical
   obtain ⟨ζ, hZetaAlg2, positivePowerValues_transport⟩ := is.positivePowerValues_transport
-  obtain ⟨ζ', hZetaAuxAlg, hZetaAuxSpec⟩ : ∃ ζ' : ℂ, IsAlgebraic ℚ ζ' ∧ ((∀ i, D.hFLe3 3 T.k fun y => C.θ 3 y i) → ∀ σ x x' x'' u u'' α β, σ ζ' = ζ' →
+  obtain ⟨ζ', hZetaAuxAlg, hZetaAuxSpec⟩ : ∃ ζ' : ℂ, IsAlgebraic ℚ ζ' ∧ ((∀ i, D.IsAutomorphicForm 3 T.k fun y => C.θ 3 y i) → ∀ σ x x' x'' u u'' α β, σ ζ' = ζ' →
       D.EquivariantBasisChanges D α → D.EquivariantBasisChanges D β → C.GaloisCompatibleData σ x x' u → C.GaloisCompatibleData σ (translateWitt α x) x'' u'' → IsRationallyIntertwined u u'' α β → ∀ i j,
         σ (C.θ 3 (translateWitt α x) i / (D.idx5 (criterion_of_coordinate_denominators α) x ^ T.k * C.θ 3 x j)) = C.θ 3 (translateWitt β x') i / (D.idx5 (criterion_of_coordinate_denominators β) x' ^ T.k * C.θ 3 x' j)) := by
-    by_cases h : ∀ i, D.hFLe3 3 T.k fun y => C.θ 3 y i
+    by_cases h : ∀ i, D.IsAutomorphicForm 3 T.k fun y => C.θ 3 y i
     · exact (norm2 D C T.k h).imp fun _ p => ⟨p.1, fun _ => p.2⟩
     · exact ⟨0, isAlgebraic_zero, fun p => (h p).elim⟩
   refine ⟨.adjoin ℚ {ζ, ζ', C.ζ 3}, IntermediateField.finiteDimensional_adjoin (by

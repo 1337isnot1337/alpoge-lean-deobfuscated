@@ -15,7 +15,7 @@ noncomputable section
 namespace PureShimura2.hPowDiv2.U
 open Matrix Filter Topology W.Closure4 hLtMulDivSucc.A
 open MvPolynomial (eval X aeval)
-open Siegel2 (CoordinateFamily MatrixFamily siegelProof periodGraphInclusion conjugateTauMatrix gram_bounds bound_of_combined_polynomial_families Orthogonal2 LayeredIndex)
+open Siegel2 (CoordinateFamily MatrixFamily siegelProof periodGraphInclusion conjugateTauMatrix gram_bounds bound_of_combined_polynomial_families NonzeroScalarProportional LayeredIndex)
 open W (realSquareMatrix IsTrivialOn isIrreducibleDatum Int expTwoPiIDeriv AdmissibleExtension)
 open EntrywiseAnalyticAt (blockMinGram domainActionMatrix)
 open hLtMulDivSucc (point2 SampleDomain)
@@ -115,11 +115,11 @@ theorem SingleStepContraction.contraction_scaling (v : SingleStepContraction D p
     ring⟩
 
 theorem exists_compact_reps_of_nu_le (bp : finiteCover) (pr : QuotientGrowthBound) (s : isIrreducibleDatum D) (c : complementDigitSum D β cd) (p0 : 0 < p) (L : GradingRep D Γ Y)
-    (hTransferInput3 : ∀ k f, D.hFLe3 3 (p * k) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖totalVariationDistance D τ M b 𝒥 y‖ ^ k) (ρ : ℝ) :
+    (hTransferInput3 : ∀ k f, D.IsAutomorphicForm 3 (p * k) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖totalVariationDistance D τ M b 𝒥 y‖ ^ k) (ρ : ℝ) :
     ∃ K ⊆ D.X, IsCompact K ∧ ∀ y ∈ D.X, nu2 M (τ y) ≤ ρ → ∃ y' ∈ K, ∃ γ ∈ Γ, y = act2 γ y' := by
   obtain ⟨_, bp⟩ := bp D.n
   obtain ⟨w, n, baseIndicator, -, ζ, hScaledLe, hTagCapacity⟩ := bp D _ le_rfl s (Int.natCast_natAbs _).ge 3 three_pos dvd_rfl
-  obtain ⟨ξ, hComponentsAdm, hNormLe⟩ : ∃ ξ : Vec2 D.n ℝ → Fin (n + 1) → ℂ, (∀ i, D.hFLe3 3 w (ξ · i)) ∧ ∀ y, ‖ζ y‖ ≤ ‖ξ y‖ := ⟨fun y => Fin.cons 0 (ζ y),
+  obtain ⟨ξ, hComponentsAdm, hNormLe⟩ : ∃ ξ : Vec2 D.n ℝ → Fin (n + 1) → ℂ, (∀ i, D.IsAutomorphicForm 3 w (ξ · i)) ∧ ∀ y, ‖ζ y‖ ≤ ‖ξ y‖ := ⟨fun y => Fin.cons 0 (ζ y),
     Fin.forall_fin_succ.2 ⟨hLtMulDivSucc.K.homogeneous_sum2 (ι := Unit) (F := 0) ∅ (by simp), hScaledLe⟩, fun y => (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2
       fun i => norm_le_pi_norm (Fin.cons 0 (ζ y) : Fin (n + 1) → ℂ) i.succ⟩
   choose C hC using fun i => hTransferInput3 w _ (hLtMulDivSucc.K.homogeneous_pow3 (hComponentsAdm i) p)
@@ -158,7 +158,7 @@ theorem exists_compact_reps_of_nu_le (bp : finiteCover) (pr : QuotientGrowthBoun
 
 variable {𝒯 : _} (L' : Siegel2.GradingRep g (M * N) 𝒯) (n0 : 0 < N) (hChoices : choices g M b)
 include L' n0 hChoices
-theorem transport_of_congruent_symplectic_lift (a : γ ∈ D.level2 3) {δ : Siegel2.SubFamily g} (s : ∀ σ ∈ siegelProof g, Orthogonal2 (bound_of_combined_polynomial_families (M * N) σ) (bound_of_combined_polynomial_families (M * N) (Siegel2.act2 δ.1 σ))) (c : Siegel2.CongruentMod 3 δ.1 1)
+theorem transport_of_congruent_symplectic_lift (a : γ ∈ D.level2 3) {δ : Siegel2.SubFamily g} (s : ∀ σ ∈ siegelProof g, NonzeroScalarProportional (bound_of_combined_polynomial_families (M * N) σ) (bound_of_combined_polynomial_families (M * N) (Siegel2.act2 δ.1 σ))) (c : Siegel2.CongruentMod 3 δ.1 1)
     (e : ∀ y ∈ IsTrivialOn D (realSquareMatrix 1), τ (act2 γ y) = Siegel2.act2 δ.1 (τ y)) : SingleStepContraction D p b τ 𝒥 (M * N) γ := fun y m => by
   have down2 : ∀ σ (t : ℂ), bound_of_combined_polynomial_families (M * N) (Siegel2.act2 δ.1 σ) = t • bound_of_combined_polynomial_families (M * N) σ → bound_of_combined_polynomial_families M (Siegel2.act2 δ.1 σ) = (t : ℂ) • bound_of_combined_polynomial_families M σ := fun σ t e =>
     funext fun i => by simpa only [Pi.smul_apply, theta_up_level_eq] using congrFun e (up n0 i)
@@ -167,7 +167,7 @@ theorem transport_of_congruent_symplectic_lift (a : γ ∈ D.level2 3) {δ : Sie
   exact exceptionRateNNReal.eqv γ a δ c (by simp) e y (mem_trivialOn_one m)
 
 theorem exists_element_of_equal_values (L : Γ ≤ D.level2 3) (down2 : d * 3 ∣ N) (sp : SeparatedByPoints D 1 τ (fun _ => Γ) D.X d) (m : x ∈ D.X) (m' : y ∈ D.X)
-    (e : Orthogonal2 (bound_of_combined_polynomial_families (M * N) (τ x)) (bound_of_combined_polynomial_families (M * N) (τ y))) : ∃ γ ∈ Γ, act2 γ x = y ∧ SingleStepContraction D p b τ 𝒥 (M * N) γ := by
+    (e : NonzeroScalarProportional (bound_of_combined_polynomial_families (M * N) (τ x)) (bound_of_combined_polynomial_families (M * N) (τ y))) : ∃ γ ∈ Γ, act2 γ x = y ∧ SingleStepContraction D p b τ 𝒥 (M * N) γ := by
   obtain ⟨-, -, _, _, _, -, -, -, -, -, hSepData⟩ := id L'
   obtain ⟨δ, d1, d2⟩ := hSepData.sep _ (periodPoint_mem_siegel h m) _ (periodPoint_mem_siegel h m') e
   obtain ⟨δ', c, a⟩ : ∃ δ' : Siegel2.SubFamily g, Siegel2.CongruentMod (2 * (M * N)) δ'.1 1 ∧ ∀ σ ∈ siegelProof g, Siegel2.act2 δ'.1 σ = Siegel2.act2 δ.1 σ := by

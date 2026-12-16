@@ -23,7 +23,7 @@ omit c in
 structure WronskianPullbackConditions (β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ) (α : SquareMatrix D.n ℚ) (q : ℕ) (δ : Vec2 D.n ℝ → ℂ) : Prop where
   ne : (∀ y ∈ D.X, δ y ≠ 0 ∧ reindexRat α y ∈ D.X) ∧ D.IsHolomorphicAtIdentity δ ∧ ∀ f, D.IsHolomorphicAtIdentity f → D.IsHolomorphicAtIdentity fun x => f (reindexRat α x)
   wr : ∀ s, (∀ j, D.IsHolomorphicAtIdentity (s · j)) → ∀ y ∈ D.X, W.local_constancy_of_analytic_ring D β (fun x => s (reindexRat α x)) y = δ y * W.local_constancy_of_analytic_ring D β s (reindexRat α y)
-  coordForm : ∀ M k f, D.hFLe3 M k f → D.hFLe3 (M * q) k fun y => δ y ^ k * f (reindexRat α y)
+  coordForm : ∀ M k f, D.IsAutomorphicForm M k f → D.IsAutomorphicForm (M * q) k fun y => δ y ^ k * f (reindexRat α y)
 variable {α : SquareMatrix D.n ℚ} {q : ℕ} {δ : Vec2 D.n ℝ → ℂ}
 theorem height_properties_of_number_field_eq (ja : hLtMulDivSucc.existsUnitJacobianMinor) (a : D.EquivariantBasisChanges D α) {N : ℕ} (n : ∀ i k, (α i k).den ∣ N) (p : 0 < N) :
     ∃ δ, WronskianPullbackConditions β α (N ^ 2 * (killingMatrix2 D.L ℤ).det.natAbs) δ := by
@@ -36,7 +36,7 @@ theorem nat_abs_killing_det_pos : 0 < (killingMatrix2 D.L ℤ).det.natAbs := Int
   ((Int.cast_det (killingMatrix2 D.L ℤ)).symm.trans (by rw [e, Int.cast_zero]))
 theorem heightDominated_twisted_pullback (ja : hLtMulDivSucc.existsUnitJacobianMinor) (a : D.EquivariantBasisChanges D α) (h : WronskianPullbackConditions β α q δ) (p : 0 < w) (ho : ∀ i, D.IsHolomorphicAtIdentity (η · i))
     (im : ∀ y ∈ D.X, ∃ I, W.local_constancy_of_analytic_ring D β (fun x => η x ∘ I) y ≠ 0)
-    (b : ∀ M j f, 0 < M → D.hFLe3 M (w * j) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖η y‖ ^ j) :
+    (b : ∀ M j f, 0 < M → D.IsAutomorphicForm M (w * j) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖η y‖ ^ j) :
     Db D w fun y i => δ y ^ w * η (reindexRat α y) i := ⟨p, fun j f m => by
   obtain ⟨δ', h'⟩ := height_properties_of_number_field_eq c ja (hDivMulLe.GaloisTransferData.basisChange_inv a) (N := ∏ x : _ × _, (α⁻¹ x.1 x.2).den)
     (fun i k => Finset.dvd_prod_of_mem _ (Finset.mem_univ (i, k))) (Finset.prod_pos fun _ _ => Rat.den_pos _)

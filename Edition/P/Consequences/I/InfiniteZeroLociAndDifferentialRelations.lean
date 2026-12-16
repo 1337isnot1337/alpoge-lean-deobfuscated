@@ -1,6 +1,6 @@
 /- Reading edition
-Proves infinitude of an evaluation kernel’s zero locus when a coordinate lies outside the
-base field and constructs points satisfying prescribed differential relations.
+Over an algebraically closed base E, a coordinate outside E makes the zero locus of the evaluation kernel infinite.
+For a generating point, the differential hypotheses then force the specialization stabilizer to be infinite.
 -/
 
 module

@@ -13,8 +13,8 @@ open Coordinates4 (Qbar)
 theorem exists_residue_lift_with_height_bound (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (conductor_bounds_of_weight_zero_quotient : UniformBounds2.localJacobianBoundProperties) (lim : UniformBounds2.ExistsGrowthSubmodule) (hres : UniformBounds2.ModPReductionGrowth) {L S σ σ' : Type} [Field L] [Field S] [Algebra Qbar L]
     [Algebra Qbar S] [Fintype σ] [DecidableEq σ] [Fintype σ'] [DecidableEq σ'] {O : ValuationSubring L} {φ : O →+* S} {i : σ}
     (ε : {j // j ≠ i} ≃ σ') {u : σ → L} {E : σ → Derivation Qbar L L} {w : σ' → S} {Δ : σ' → Derivation Qbar S S} (hSurj21 : Function.Surjective φ)
-    (lo : IsLocalHom φ) (cs : ∀ c : Qbar, LevelFunction φ (algebraMap Qbar L c) (algebraMap Qbar S c)) (f : hFLe3 u E) (coordWeight : IsValuationAdaptedBasis Qbar O u i) (un : Uniform2 O (u i))
-    (hw : ∀ j, LevelFunction φ (u j.1) (w (ε j))) (f' : hFLe3 w Δ) {v : σ' → S} {P : MvPolynomial σ' Qbar} {A : S} {n r : ℕ} {g η : L} (z : map_log_jacobian_det Δ v ≠ 0)
+    (lo : IsLocalHom φ) (cs : ∀ c : Qbar, LevelFunction φ (algebraMap Qbar L c) (algebraMap Qbar S c)) (f : TranscendenceBasisWithDualDerivations u E) (coordWeight : IsValuationAdaptedBasis Qbar O u i) (un : Uniform2 O (u i))
+    (hw : ∀ j, LevelFunction φ (u j.1) (w (ε j))) (f' : TranscendenceBasisWithDualDerivations w Δ) {v : σ' → S} {P : MvPolynomial σ' Qbar} {A : S} {n r : ℕ} {g η : L} (z : map_log_jacobian_det Δ v ≠ 0)
     (n0 : 0 < n) (hRMod : r % n = 1 % n) {γ : σ' →₀ ℕ} (hγ : γ ∈ P.support) (hg : LevelFunction φ g ((A * ∏ i, v i) ^ n))
     (hη : LevelFunction φ (u i * η) ((A * ∏ i, v i) ^ r * MvPolynomial.aeval v P / (∏ i, v i ^ (γ i + 1)) * map_log_jacobian_det Δ v)) :
     ∃ m, LevelFunction φ (u i * m) (A * map_log_jacobian_det Δ v) ∧ ∀ U, RelativeDerivation Qbar U → ∀ β ≠ (0 : L), U.valuation g < U.valuation β ^ n ∨

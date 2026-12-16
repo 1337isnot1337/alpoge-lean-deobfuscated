@@ -11,14 +11,14 @@ set_option autoImplicit false
 noncomputable section
 namespace UniformPoints2.ValuationBoundAssembly.C
 open IntermediateField Set
-open UniformBounds2 (hFLe3 FinitelyGeneratedExtension HasLogJacobianValuationBound AdaptedHeightBound RelativeDerivation IsValuationAdaptedBasis Uniform2 ht upper_companion)
+open UniformBounds2 (TranscendenceBasisWithDualDerivations FinitelyGeneratedExtension HasLogJacobianValuationBound AdaptedHeightBound RelativeDerivation IsValuationAdaptedBasis Uniform2 ht upper_companion)
 open DerivationHeights.Frame2.J (map_log_jacobian_det)
 open Fintype (card)
 open scoped Classical
 variable {k K S σ : Type} [Field k] [Field K] [Field S] [Algebra k K] [Algebra k S] [Fintype σ] [DecidableEq σ] {D E : σ → Derivation k K K} {z u : σ → K} {O : ValuationSubring K}
   {π g a Θ : K} {m r : ℕ} {γ : O.ValueGroup}
 theorem valuation_pos_of_ne_zero (h : a ≠ 0) : 0 < O.valuation a := zero_lt_iff.2 ((map_ne_zero _).2 h)
-theorem jacobian_eq_one_of_dual (f : hFLe3 u E) : map_log_jacobian_det E u = 1 := by
+theorem jacobian_eq_one_of_dual (f : TranscendenceBasisWithDualDerivations u E) : map_log_jacobian_det E u = 1 := by
   rw [map_log_jacobian_det, show (Matrix.of fun a b => E a (u b)) = 1 from Matrix.ext fun a b => f.dual a b, Matrix.det_one]
 theorem bound_of_le_uniformizer_exponent (un : Uniform2 O π) {r' : ℕ} (h : HasLogJacobianValuationBound D O m (g * π ^ r) γ) (l : r ≤ r') : HasLogJacobianValuationBound D O m (g * π ^ r') γ := h.imp fun _ q => ⟨q.1, le_trans (by
   rw [map_mul, map_mul, map_pow, map_pow]
@@ -76,11 +76,11 @@ theorem transcendence_basis_of_residue_ratios (tb : IsTranscendenceBasis k z) {�
       | some j => exact (adjoin k (range f)).div_mem (m j) (m i)))⟩
   exact Algebra.IsAlgebraic.isTranscendenceBasis_of_le_trdeg_of_finite k f tb.cardinalMk_eq_trdeg.le
 variable [CharZero k]
-theorem height_conductor_bound_change_of_basis (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (f : hFLe3 z D) (f' : hFLe3 u E) : map_log_jacobian_det D u ≠ 0 ∧ ∀ (O : ValuationSubring K) m g γ, HasLogJacobianValuationBound D O m g γ ↔ HasLogJacobianValuationBound E O m (g / map_log_jacobian_det D u ^ m) γ := by
+theorem height_conductor_bound_change_of_basis (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (f : TranscendenceBasisWithDualDerivations z D) (f' : TranscendenceBasisWithDualDerivations u E) : map_log_jacobian_det D u ≠ 0 ∧ ∀ (O : ValuationSubring K) m g γ, HasLogJacobianValuationBound D O m g γ ↔ HasLogJacobianValuationBound E O m (g / map_log_jacobian_det D u ^ m) γ := by
   obtain ⟨n, h⟩ := (left_supplement_of_base k K f.fg σ u f'.tb).2 z D f
   refine ⟨n, fun O m g γ => exists_congr fun v => and_congr_right fun _ => ?_⟩
   rw [h E f' v, map_div₀, div_le_iff₀ (valuation_pos_of_ne_zero (pow_ne_zero m n)), map_mul, map_pow, mul_pow, mul_assoc, mul_comm (O.valuation (map_log_jacobian_det D u) ^ m)]
-theorem height_conductor_bound_inv_mul_uniformizer (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (hJacobianOrBasis2 : UniformBounds2.jacobianBoundOrAdaptedBasis) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (f : hFLe3 u E) (d : RelativeDerivation k O) (un : Uniform2 O π) (i : σ) {h : O.ValueGroup} (h1 : 1 ≤ h) (l : ∀ j, O.valuation (u j) ≤ h) :
+theorem height_conductor_bound_inv_mul_uniformizer (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (hJacobianOrBasis2 : UniformBounds2.jacobianBoundOrAdaptedBasis) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (f : TranscendenceBasisWithDualDerivations u E) (d : RelativeDerivation k O) (un : Uniform2 O π) (i : σ) {h : O.ValueGroup} (h1 : 1 ≤ h) (l : ∀ j, O.valuation (u j) ≤ h) :
     HasLogJacobianValuationBound E O 1 ((u i)⁻¹ * π) (h ^ card σ) := by
   rcases hJacobianOrBasis2 k K f.fg σ u E f O d with q | ⟨v, j, hAdapted23, hProps10⟩
   · exact (q _).mono (one_le_pow₀ h1)
@@ -105,7 +105,7 @@ theorem exists_finite_residue_generators (dvr_of_transcendence_center : UniformB
   choose s hs using IsLocalRing.residue_surjective (R := O)
   refine ⟨t.image fun a => s a, fun _ m => (Finset.mem_image.1 m).elim fun a e => e.2 ▸ (s a).2, fun _ _ _ => ⟨_, _, _, IsLocalRing.residue O, IsLocalRing.residue_surjective, inferInstance,
     fun c => ⟨hFirst.2 c, rfl⟩, top_le_iff.1 (ht.ge.trans (adjoin.mono _ _ _ fun a m => ⟨s a, Finset.mem_coe.2 (Finset.mem_image_of_mem _ m), hs a⟩))⟩⟩
-theorem height_conductor_bound_succ_mul_inv (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (hJacobianOrBasis2 : UniformBounds2.jacobianBoundOrAdaptedBasis) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (f : hFLe3 u E) {A : Finset K} (hMemA12 : ∀ j, u j ∈ A) (i : σ) (d : RelativeDerivation k O) (un : Uniform2 O π) (n : ¬ ∀ a ∈ A, a ∈ O)
+theorem height_conductor_bound_succ_mul_inv (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (hJacobianOrBasis2 : UniformBounds2.jacobianBoundOrAdaptedBasis) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (f : TranscendenceBasisWithDualDerivations u E) {A : Finset K} (hMemA12 : ∀ j, u j ∈ A) (i : σ) (d : RelativeDerivation k O) (un : Uniform2 O π) (n : ¬ ∀ a ∈ A, a ∈ O)
     (h : HasLogJacobianValuationBound E O m (g * π ^ r) ((ht (Subtype.val : A → K) O)⁻¹ ^ (card σ + 1))) : HasLogJacobianValuationBound E O (m + 1) (g * (u i)⁻¹ * π ^ r) 1 := by
   have a := (h.mul (height_conductor_bound_inv_mul_uniformizer left_supplement_of_base hJacobianOrBasis2 dvr_of_transcendence_center f d un i (UniformBounds2.one_le_height7 (Subtype.val : A → K) O) fun j => UniformBounds2.valuation_le_inv_height (Subtype.val : A → K) O ⟨_, hMemA12 j⟩)).smul (g' := π⁻¹) (γ' := 1) (by
     simp only [not_forall] at n

@@ -29,7 +29,7 @@ theorem add_two_pow_le_add_two_pow {x y : ℝ} {c c' : ℕ} (o : 0 ≤ x) (a : x
 theorem withinBounds.mono (h : withinBounds M N b c p q D l r τ 𝒥 Γ X) {X' c' : ℕ} (a : X ≤ X') (e : c ≤ c') : withinBounds M N b c' p q D l r τ 𝒥 Γ X' :=
   ⟨mono43 h.intCast_mulVec_eq a, h.hProd5, ⟨h.lv.1, h.lv.2.1, h.lv.2.2.trans a⟩, fun γ m k T y u v => uniform_basis_bound_of_scaled (h.fr γ m k T y u v)
     (add_two_pow_le_add_two_pow (by positivity) (by gcongr) e) one_ne_zero one_ne_zero fun _ => rfl⟩
-theorem withinBounds.left_supplement_of_base (h : withinBounds M N b c p q D 1 r τ 𝒥 Γ X) : TransformationBound D τ M (N * p) (N * b) (𝒥 ^ N) Γ X c := fun γ m T y =>
+theorem withinBounds.to_transformation_bound (h : withinBounds M N b c p q D 1 r τ 𝒥 Γ X) : TransformationBound D τ M (N * p) (N * b) (𝒥 ^ N) Γ X c := fun γ m T y =>
   h.fr γ m (by rw [mul_one, one_mul]) T y (rationalAction_one y)
 theorem integralBasisChange_mono {k X' e c' : ℕ} (h : IntegralBasisChange D τ M p b 𝒥 Γ X c l k) (a : X ≤ (X' + 2) ^ e) (u : (e + 2) * c ≤ c') :
     IntegralBasisChange D τ M p b 𝒥 Γ X' c' l k := by

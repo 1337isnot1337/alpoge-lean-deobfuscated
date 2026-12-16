@@ -16,7 +16,7 @@ open MvPolynomial IntermediateField Set DerivationHeights.Frame2.J DerivationHei
 variable {k K L : Type} [Field k] [CharZero k] [Field K] [Field L] [Algebra k K] [Algebra k L] {n m : ℕ} {g : K}
 
 theorem strict_log_jacobian_bound_extension (left_supplement_of_base : AnalyticFrameCoordinates) (dvr_of_transcendence_center : adaptedBasisProperties) [Algebra K L] [IsScalarTower k K L] [Algebra.IsAlgebraic K L] {z : Fin (n + 1) → K} {D : Fin (n + 1) → Derivation k K K}
-    (f : UniformBounds2.hFLe3 z D) {D' : Fin (n + 1) → Derivation k L L} (c : ∀ b a, D' b (algebraMap K L a) = algebraMap K L (D b a)) (m0 : 0 < m) (hStepAux5 : g ≠ 0)
+    (f : UniformBounds2.TranscendenceBasisWithDualDerivations z D) {D' : Fin (n + 1) → Derivation k L L} (c : ∀ b a, D' b (algebraMap K L a) = algebraMap K L (D b a)) (m0 : 0 < m) (hStepAux5 : g ≠ 0)
     {ι : Type} [Fintype ι] {τ : ι → K} (G : ∀ O, RelativeDerivation k O → ∃ i, HasLogJacobianValuationBound D O m g (O.valuation (τ i))) (U : ValuationSubring L) (u : Fin (n + 1) → L) (u0 : u 0 ≠ 0)
     (p : U.valuation (u 0) < 1) (q : ∀ P : MvPolynomial (Fin n) k, P ≠ 0 → U.valuation (aeval (fun i => u i.succ) P) = 1) :
     U.valuation (algebraMap K L g) < U.valuation (hLabel D' u) ^ m * maxValuation2 U (algebraMap K L ∘ τ) := by
@@ -52,7 +52,7 @@ theorem strict_log_jacobian_bound_extension (left_supplement_of_base : AnalyticF
     (right_ne_zero_of_mul z0)))) l) zero_le m0.ne') (zero_lt_iff.2 (left_ne_zero_of_mul z0))).trans_le
       ((mul_comm _ _).trans_le (mul_le_mul' le_rfl (UniformBounds2.valuation_le_maxValuation U (algebraMap K L ∘ τ) i))))
 
-theorem unit_bound_of_coarsening_bounds (dvr_of_transcendence_center : adaptedBasisProperties) (coordinate_bound_of_frame : jacobianBoundOrAdaptedBasis) (conductor_bounds_of_weight_zero_quotient : localJacobianBoundProperties) {z : Fin n → K} {D : Fin n → Derivation k K K} (f : UniformBounds2.hFLe3 z D) (m0 : 0 < m) (O : ValuationSubring K) (o : Over k O)
+theorem unit_bound_of_coarsening_bounds (dvr_of_transcendence_center : adaptedBasisProperties) (coordinate_bound_of_frame : jacobianBoundOrAdaptedBasis) (conductor_bounds_of_weight_zero_quotient : localJacobianBoundProperties) {z : Fin n → K} {D : Fin n → Derivation k K K} (f : UniformBounds2.TranscendenceBasisWithDualDerivations z D) (m0 : 0 < m) (O : ValuationSubring K) (o : Over k O)
     (G : ∀ V, O ≤ V → RelativeDerivation k V → HasLogJacobianValuationBound D V m g 1) (st : g ≠ 0 → ∀ V, O ≤ V → V ≠ ⊤ → ∃ h, V.valuation g < V.valuation (hLabel D h ^ m)) : HasLogJacobianValuationBound D O m g 1 := by
   by_cases hStepAux5 : g = 0
   · exact ⟨0, fun _ => zero_mem O, by simp [hStepAux5]⟩
@@ -104,7 +104,7 @@ theorem descend_strict_log_jacobian_bound [IsAlgClosed L] [Algebra K L] [IsScala
   refine ⟨h, e.lt_iff_lt.1 (l.trans_le ((pow_le_pow_left' (l'.trans_eq (congrArg _ ?_)) m).trans_eq (map_pow (U.valuation.comap (algebraMap K L)) _ m).symm))⟩
   exact (congrArg _ (Matrix.ext fun i a => (congrArg (· / _) (c a _)).trans (map_div₀ _ _ _).symm)).trans ((algebraMap K L).map_det _).symm
 
-theorem strict_bound_after_dividing_by_max {z : Fin (n + 1) → K} {D : Fin (n + 1) → Derivation k K K} (f : UniformBounds2.hFLe3 z D) (m0 : 0 < m) {ι : Type} [Fintype ι] (τ : ι → K)
+theorem strict_bound_after_dividing_by_max {z : Fin (n + 1) → K} {D : Fin (n + 1) → Derivation k K K} (f : UniformBounds2.TranscendenceBasisWithDualDerivations z D) (m0 : 0 < m) {ι : Type} [Fintype ι] (τ : ι → K)
     (r : ∀ D' : Fin (n + 1) → Derivation k (AlgebraicClosure K) (AlgebraicClosure K), (∀ b a, D' b (algebraMap K _ a) = algebraMap K _ (D b a)) →
       ∀ U u, DerivationHeights.LogJacobianApprox k U u → U.valuation (algebraMap K _ g) < U.valuation (hLabel D' u) ^ m * maxValuation2 U (algebraMap K _ ∘ τ))
     {O : ValuationSubring K} (o : Over k O) (ne : O ≠ ⊤) {b : K} (hb : ∀ i, O.valuation (τ i) ≤ O.valuation b) :
@@ -126,7 +126,7 @@ theorem strict_bound_after_dividing_by_max {z : Fin (n + 1) → K} {D : Fin (n +
 
 theorem unit_bound_at_integral_parameters (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (coordinate_bound_of_frame : UniformBounds2.jacobianBoundOrAdaptedBasis) (conductor_bounds_of_weight_zero_quotient : UniformBounds2.localJacobianBoundProperties) : PartialHomomorphisms.UnitBoundAtIntegralParameters := by
   intro k K _ _ _ _ n z D cd m m0 ι _ s c g G O o hO
-  have f : UniformBounds2.hFLe3 z D := ⟨cd.1, cd.2.1, fun a b => (congrFun₂ cd.2.2 a b).trans Matrix.one_apply⟩
+  have f : UniformBounds2.TranscendenceBasisWithDualDerivations z D := ⟨cd.1, cd.2.1, fun a b => (congrFun₂ cd.2.2 a b).trans Matrix.one_apply⟩
   refine unit_bound_of_coarsening_bounds dvr_of_transcendence_center coordinate_bound_of_frame conductor_bounds_of_weight_zero_quotient f m0 O o (fun V le d => (G V d).mono (pow_le_one' (ht_le_of_forall_valuation_le le_rfl fun i => (V.valuation_le_one_iff _).2 (le (hO i))) c)) fun hStepAux5 V le ne => ?_
   have o' : Over k V := fun c => le (o c)
   cases n with

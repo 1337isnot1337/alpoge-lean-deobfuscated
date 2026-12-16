@@ -13,10 +13,10 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.extendedDegree
 open PureShimura2 MixedShimura3 MixedShimura3.MixedDatum MixedShimura3.T MvPolynomial Filter Topology Metric
-open Siegel2 (Orthogonal2 IsHolomorphicAtIdentity)
+open Siegel2 (NonzeroScalarProportional IsHolomorphicAtIdentity)
 open MixedShimura2 (toFiltration_smul2 FixesLowVectors co)
 
-theorem eval_eq_zero_iff_of_orthogonal {κ : Type} {Q : MvPolynomial κ ℂ} {k : ℕ} (h : Q.IsHomogeneous k) {x y : κ → ℂ} (p : Orthogonal2 x y) : eval x Q = 0 ↔ eval y Q = 0 := by
+theorem eval_eq_zero_iff_of_orthogonal {κ : Type} {Q : MvPolynomial κ ℂ} {k : ℕ} (h : Q.IsHomogeneous k) {x y : κ → ℂ} (p : NonzeroScalarProportional x y) : eval x Q = 0 ↔ eval y Q = 0 := by
   obtain ⟨s, s0, rfl⟩ := p
   rw [toFiltration_smul2 h, mul_eq_zero, or_iff_right (pow_ne_zero _ s0)]
 section
@@ -26,14 +26,14 @@ def scaledOrbitSet (P : A → Prop) : Prop := ∃ 𝒢 : Set (MvPolynomial κ �
 def paddedTensor (W : A → Prop) : Prop := ∃ (P : A → Prop) (ι : Type) (_ : Finite ι) (U : ι → A → Prop), scaledOrbitSet Y Θ δ P ∧ (∀ k, scaledOrbitSet Y Θ δ (U k)) ∧
   ∀ z ∈ Y, W z ↔ P z ∧ ∀ k, ¬ U k z
 def HasLinearLift (φ : A → A) : Prop := ∃ G : κ → MvPolynomial κ ℂ, (∀ i, (G i).IsHomogeneous 1) ∧
-  ∀ z ∈ Y, φ z ∈ Y ∧ Orthogonal2 (Θ (φ z)) fun i => eval (Θ z) (G i)
+  ∀ z ∈ Y, φ z ∈ Y ∧ NonzeroScalarProportional (Θ (φ z)) fun i => eval (Θ z) (G i)
 variable {Y Θ δ} {P W : A → Prop} {φ : A → A} {z z' : A}
 theorem scaledOrbitSet.all {ι : Type} {P : ι → A → Prop} (h : ∀ i, scaledOrbitSet Y Θ δ (P i)) : scaledOrbitSet Y Θ δ fun z => ∀ i, P i z := by
   choose 𝒢 a b using h
   exact ⟨⋃ i, 𝒢 i, fun Q m => let ⟨i, u⟩ := Set.mem_iUnion.1 m; a i Q u, fun z m => ⟨fun u Q v =>
     let ⟨i, v⟩ := Set.mem_iUnion.1 v; (b i z m).1 (u i) Q v, fun u i => (b i z m).2 fun Q v => u Q (Set.mem_iUnion.2 ⟨i, v⟩)⟩⟩
 theorem scaledOrbitSet.congr (h : scaledOrbitSet Y Θ δ P) (e : ∀ z ∈ Y, W z ↔ P z) : scaledOrbitSet Y Θ δ W := h.imp fun _ u => ⟨u.1, fun z m => (e z m).trans (u.2 z m)⟩
-theorem scaledOrbitSet.admissible_of_choice (h : scaledOrbitSet Y Θ δ P) (m : z ∈ Y) (m' : z' ∈ Y) (p : Orthogonal2 (Θ z) (Θ z')) : P z ↔ P z' :=
+theorem scaledOrbitSet.admissible_of_choice (h : scaledOrbitSet Y Θ δ P) (m : z ∈ Y) (m' : z' ∈ Y) (p : NonzeroScalarProportional (Θ z) (Θ z')) : P z ↔ P z' :=
   let ⟨_, a, b⟩ := h
   (b z m).trans ((forall₂_congr fun Q v => let ⟨_, _, u⟩ := a Q v; eval_eq_zero_iff_of_orthogonal u p).trans (b z' m').symm)
 theorem scaledOrbitSet.pull (h : scaledOrbitSet Y Θ δ P) (l : HasLinearLift Y Θ φ) : scaledOrbitSet Y Θ δ fun z => P (φ z) := by
@@ -51,7 +51,7 @@ theorem scaledOrbitSet.ev (h : scaledOrbitSet Y Θ δ P) {x : ℂ → A} (o : Is
   obtain ⟨Q, v, u⟩ : ∃ Q ∈ 𝒢, eval (Θ (x 0)) Q ≠ 0 := by simpa [b _ (m 0 (mem_ball_self one_pos))] using n
   filter_upwards [ball_mem_nhds (0 : ℂ) one_pos, (MixedShimura2.N.analytic_on_nhd_eval o Q 0 (mem_ball_self one_pos)).continuousAt.eventually_ne u] with t t1 t2
   exact fun w => t2 ((b _ (m t t1)).1 w Q v)
-theorem paddedTensor.admissible_of_choice (h : paddedTensor Y Θ δ W) (m : z ∈ Y) (m' : z' ∈ Y) (p : Orthogonal2 (Θ z) (Θ z')) : W z ↔ W z' :=
+theorem paddedTensor.admissible_of_choice (h : paddedTensor Y Θ δ W) (m : z ∈ Y) (m' : z' ∈ Y) (p : NonzeroScalarProportional (Θ z) (Θ z')) : W z ↔ W z' :=
   let ⟨_, _, _, _, a, b, c⟩ := h
   (c z m).trans ((and_congr (a.admissible_of_choice m m' p) (forall_congr' fun k => ((b k).admissible_of_choice m m' p).not)).trans (c z' m').symm)
 theorem paddedTensor.pull (h : paddedTensor Y Θ δ W) (l : HasLinearLift Y Θ φ) : paddedTensor Y Θ δ fun z => W (φ z) :=

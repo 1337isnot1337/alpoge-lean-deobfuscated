@@ -292,9 +292,9 @@ variable {k σ : Type} [Field k] [CharZero k] [Fintype σ] [DecidableEq σ] {K :
 lemma dropUnit (hC : CertificateBoundsSubFamily) (hK : DerivationSpaceProperties) {U : Ultrafilter ℕ} {M F L : Type} [Field M] [Algebra k M] {π : (∀ j, K j) →ₐ[k] M}
     (hs : Function.Surjective π) (hπ : ∀ f g, π f = π g ↔ ∀ᶠ j in U, f j = g j) [Field F] [CharZero F] [Field L] [Algebra F L]
     [Algebra F M] (hF : ∀ s : F, ∃ t : ℕ → k, π (fun j => algebraMap k (K j) (t j)) = algebraMap F M s) (φ : L →ₐ[F] M)
-    (z : ∀ j, Option σ → K j) (D : ∀ j, σ → Derivation k (K j) (K j)) (hD : ∀ j, hFLe3 (fun i => z j (some i)) (D j))
+    (z : ∀ j, Option σ → K j) (D : ∀ j, σ → Derivation k (K j) (K j)) (hD : ∀ j, TranscendenceBasisWithDualDerivations (fun i => z j (some i)) (D j))
     (hz : ∀ j, adjoin k (range (z j)) = ⊤) (ξ : Option σ → L) (hξ : ∀ o, φ (ξ o) = π fun j => z j o)
-    {D' : σ → Derivation F L L} (hD' : hFLe3 (fun i => ξ (some i)) D') {n e N : ℕ} {x : Fin n → L} {θ : L}
+    {D' : σ → Derivation F L L} (hD' : TranscendenceBasisWithDualDerivations (fun i => ξ (some i)) D') {n e N : ℕ} {x : Fin n → L} {θ : L}
     (hM : UniformBoundCertificate F (fun i => ξ (some i)) (D' ·) x θ e N) : ∀ᶠ j in U, HasNonzeroTaggedElement k (K j) e := by
   choose Δ hΔ using fun i => exists_ultraproduct_derivation3 hπ hF hs fun j => D j i
   have := hD'.tb.isAlgebraic_field

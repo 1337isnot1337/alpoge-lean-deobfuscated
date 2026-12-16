@@ -184,7 +184,7 @@ theorem branchSelector (M : SquareMatrix n F) : ∃ (B : Matrix (Fin n) (Fin M.r
   refine (LinearMap.toMatrix'_toLin' M).symm.trans (.trans (congrArg _ (LinearMap.ext fun x => ?_)) (LinearMap.toMatrix'_comp _ _))
   exact (congrArg Subtype.val (β.symm_apply_apply (M.mulVecLin.rangeRestrict x))).symm
 open LinearMap Module in
-theorem eventual_base_mem {M H A : SquareMatrix n F} (a : H * A = 0) (i : ∀ v, M ^ n *ᵥ v = 0 → A *ᵥ v = 0 → v = 0) {c : Vec2 n F} (c0 : c ≠ 0)
+theorem exists_matrix_mulVec_single {M H A : SquareMatrix n F} (a : H * A = 0) (i : ∀ v, M ^ n *ᵥ v = 0 → A *ᵥ v = 0 → v = 0) {c : Vec2 n F} (c0 : c ≠ 0)
     (k : M *ᵥ c = 0) : ∃ (P : Matrix (Fin (H.rank + 1)) (Fin n) F) (q : Fin H.rank → Vec2 n F), P *ᵥ c = Pi.single 0 1 ∧
       ∀ j, P *ᵥ M *ᵥ q j = Pi.single j.succ 1 := by
   have hKerStable : ∀ j v, M ^ (n + j) *ᵥ v = 0 → M ^ n *ᵥ v = 0 := fun j v z => by
@@ -232,7 +232,7 @@ theorem theta_image_tagged_rank : FixedVectorsCommuteUnipotent := fun D F _ _ g 
   have hAdKernel : ∀ j, ad D.L F h *ᵥ (1 - ad D.L F h * S)ᵀ j = 0 := fun j => funext fun x => congrFun (congrFun hS x) j
   have r : weightedSimplex _ D.L h := ⟨S, B, B', f, fun j => ⟨Matrix.ext fun x k => congrFun (hSpan _ _ (hAdKernel j) (hAdKernel k)) x,
     by rw [ad_mul_vec_antisymm, hAdKernel, neg_zero]⟩⟩
-  obtain ⟨P, q, q0, hBaseMem⟩ := eventual_base_mem hA inj c0 (by rw [sub_mulVec, gc, one_mulVec, sub_self])
+  obtain ⟨P, q, q0, hBaseMem⟩ := exists_matrix_mulVec_single hA inj c0 (by rw [sub_mulVec, gc, one_mulVec, sub_self])
   have z : ad D.L R (ε • φ ∘ a) ^ 2 = 0 := by rw [ad_smul, _root_.smul_pow, sq ε, e, zero_smul]
   obtain ⟨c, x, -⟩ := exp_mulVec_of_sq_nilpotent ⟨2, z⟩
   have k := rankLe_sub_one_of_polyConnected (killing_det_ne_zero D.mem) (r.map φ) (p2.mul (isPolyConnected_exp_ad ⟨2, z⟩)) (P.map φ) ((of (Fin.cons b q))ᵀ.map φ)

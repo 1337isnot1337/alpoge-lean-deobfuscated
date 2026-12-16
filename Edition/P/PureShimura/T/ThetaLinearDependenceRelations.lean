@@ -28,7 +28,7 @@ variable {D : Datum2} {C : D.ThetaFamilyData} {c : ThetaCoordinateChange D} {k :
   {i₀ : Fin (C.r 3)} {I : Fin (c.N + 1) → Fin (C.r 3)} (h0 : exceptionRateNNReal C i₀ y ≠ 0) (hI : local_constancy_of_analytic_ring c (automorphyFactor4 C 3 ∘ I) y ≠ 0)
   (he : e' = (R.ev e ^ k * exceptionRateNNReal C i₀ y)⁻¹ • e ^ k)
 include X a2 hc ce cn lv overflow_le_bucket_capacity frameworkInput inertia_of_inputs wo wz disjoint_center sl pc hk w g h h0 hI he
-theorem local_linear_dependence_exists (a : D.EquivariantBasisChanges D α) {M k' : ℕ} (p : 0 < M) (d : 3 ∣ M) (f₁ : ∀ i, D.hFLe3 M k (exists_lattice_matrix_factorization α k (exceptionRateNNReal C i))) (w' : HasLocalProductExpansion.LaurentPoly D M (C.θ M) k')
+theorem local_linear_dependence_exists (a : D.EquivariantBasisChanges D α) {M k' : ℕ} (p : 0 < M) (d : 3 ∣ M) (f₁ : ∀ i, D.IsAutomorphicForm M k (exists_lattice_matrix_factorization α k (exceptionRateNNReal C i))) (w' : HasLocalProductExpansion.LaurentPoly D M (C.θ M) k')
     {t₀ : Fin (C.r M)} (n0 : automorphyFactor4 C M t₀ y ≠ 0) : ∃ (Γ : Fin (C.r M) × (Fin (C.r 3) ⊕ Fin (C.r 3)) → A) (P : MvPolynomial _ ℂ)
     (Q : _ → Fin (c.N + 1) → MvPolynomial _ ℂ), (P.IsHomogeneous ((c.N + 1) * (k' + k) + 1) ∧
       ∀ t r, (Q t r).IsHomogeneous ((c.N + 1) * (k' + k) + 1)) ∧
@@ -39,7 +39,7 @@ theorem local_linear_dependence_exists (a : D.EquivariantBasisChanges D α) {M k
       ∀ a, aeval Γ P * R.d a (Γ t) = ∑ r, aeval Γ (Q t r) * R.d a (Γ (t₀, .inl (I r))) := by
   haveI := X.dom
   have hBase := (C.base M p d).1
-  have exists_point_coord : ∀ j, D.hFLe3 M k (logHeight2 C k α j) := Sum.rec (fun i => homogeneousCoeffs_of_level_dvd lv d (automorphic_of_tuple_coord w i)) f₁
+  have exists_point_coord : ∀ j, D.IsAutomorphicForm M k (logHeight2 C k α j) := Sum.rec (fun i => homogeneousCoeffs_of_level_dvd lv d (automorphic_of_tuple_coord w i)) f₁
   have hCompBound := fun J => automorphic_wronskian c wo (F := twistedBlock C k M α ∘ J) fun _ => homogeneous_mul (automorphic_of_tuple_coord w' _) (exists_point_coord _)
   have hProductNeZero := (wronskian_product_left_factor c (α := α) hc ce cn w w' t₀ I h.1).trans_ne (mul_ne_zero (pow_ne_zero _ n0) hI)
   have al := fun x m => isAlgebraic_special_wronskian_ratio c (x := x) a2 hc ce cn lv frameworkInput inertia_of_inputs wo wz disjoint_center sl pc hk w p d w' g m a t₀ I
@@ -174,8 +174,8 @@ theorem uniform_linear_dependence_bounded : ∃ (ι : Type) (_ : Fintype ι) (Γ
     · change PureShimuraBounds2.flagWeightsSatisfy _ (exists_lattice_matrix_factorization α k (exceptionRateNNReal C i) y / _)
       rw [routing_lower_bound, mul_div_assoc]
       exact idealUnit (matchesActivity_rho hSize l1 (idealUnit (height_bound_coord_div_coord hSize hDenominatorSpec i i₀)))
-  have exists_point_coord : ∀ q, D.hFLe3 M (k' + k) (twistedBlock C k M α q) := fun q => homogeneous_mul (automorphic_of_tuple_coord w' _)
-    (Sum.rec (motive := fun j => D.hFLe3 M k (logHeight2 C k α j)) (fun i => homogeneousCoeffs_of_level_dvd lv d (automorphic_of_tuple_coord w i)) f₁ q.2)
+  have exists_point_coord : ∀ q, D.IsAutomorphicForm M (k' + k) (twistedBlock C k M α q) := fun q => homogeneous_mul (automorphic_of_tuple_coord w' _)
+    (Sum.rec (motive := fun j => D.IsAutomorphicForm M k (logHeight2 C k α j)) (fun i => homogeneousCoeffs_of_level_dvd lv d (automorphic_of_tuple_coord w i)) f₁ q.2)
   let φ : _ → relMatrix D := fun q => ⟨_, (exists_point_coord q).1⟩
   have vecMul2 : ∀ {κ : Type} (u : κ → _) (f : MvPolynomial κ ℂ) x, (aeval (fun o => φ (u o)) f).1 x = eval (fun o => twistedBlock C k M α (u o) x) f :=
     fun u f x => map_aeval14 ((Pi.evalAlgHom ℂ _ x).comp (relMatrix D).val) _ f
@@ -208,7 +208,7 @@ theorem uniform_linear_dependence_bounded : ∃ (ι : Type) (_ : Fintype ι) (Γ
       change _ = _ * (C.θ M x q.1 * logHeight2 C k α q.2 x)
       linear_combination -(s * s' * s' ^ k * C.θ M x q.1) * (h1 q.2).2.2 x m, TranscendenceData.toFiltration_smul2 o, H x m, mul_zero]
   case g2 =>
-    refine fun x m => (vecMul2 id f x).symm.trans ((exists_torsion_mul_eval_ne_zero overflow_le_bucket_capacity _ (automorphic_pow (automorphic_pow (automorphic_of_tuple_coord w i₀) (k' - 1)) e).1 _ (aeval (fun o => φ (id o)) f).2
+    refine fun x m => (vecMul2 id f x).symm.trans ((eq_zero_or_eq_zero_of_mul_eq_zero_on_X overflow_le_bucket_capacity _ (automorphic_pow (automorphic_pow (automorphic_of_tuple_coord w i₀) (k' - 1)) e).1 _ (aeval (fun o => φ (id o)) f).2
       fun x m => ?_).resolve_left (fun q => pow_ne_zero _ (pow_ne_zero _ h0) (q y h.1)) x m)
     rw [vecMul2, ← TranscendenceData.toFiltration_smul2 o]
     refine H _ ⟨_, ⟨x, m, 1, one_ne_zero, (one_smul _ _).symm⟩, t₁, fun q => ?_⟩

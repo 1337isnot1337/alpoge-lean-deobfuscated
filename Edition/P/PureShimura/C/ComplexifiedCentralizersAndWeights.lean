@@ -83,7 +83,7 @@ theorem both {l : ℕ} [Fact l.Prime] (size2 : LogarithmExistence) (P : Place2 l
   obtain ⟨g', X', r'⟩ := b σ fun c p => s c ((le_sup_right : E ≤ k ⊔ E) p)
   exact H σ g X g' X' r r' (le_iff2.1 le_rfl σ g' X' (fun c p => s c ((le_sup_right : E ≤ k ⊔ E) (a p))) r')
 def IsSelfAdjointProjection (π : SquareMatrix D.n ℂ) : Prop := π * π = π ∧ ∀ σ : IsIntegralAutomorph, (π.map σ)ᵀ * killingMatrix2 D.L ℂ = killingMatrix2 D.L ℂ * (π.map σ).map (starRingEnd ℂ)
-theorem eventual_base_mem (sep : TorsionReductionRigidity) (idealUnit : FixingEndomorphismProperties) (mt : isAdmissibleTorusPoint D 𝔱 x) : ∃ (S : Finset ℂ) (f : ℂ → SquareMatrix D.n ℂ) (ω : ℂ → Vec2 D.n ℂ →ₗ[ℂ] ℂ) (r : ℂ → ℕ),
+theorem exists_selfAdjoint_weight_projections (sep : TorsionReductionRigidity) (idealUnit : FixingEndomorphismProperties) (mt : isAdmissibleTorusPoint D 𝔱 x) : ∃ (S : Finset ℂ) (f : ℂ → SquareMatrix D.n ℂ) (ω : ℂ → Vec2 D.n ℂ →ₗ[ℂ] ℂ) (r : ℂ → ℕ),
     ∑ b ∈ S, f b = 1 ∧ (∀ b ∈ S, f b ≠ 0 ∧ 0 < r b ∧ (f b).trace = r b ∧ ∀ t ∈ degreeBlock 𝔱, ad D.L ℂ t * f b = ω b t • f b ∧
       f b * ad D.L ℂ t = ω b t • f b) ∧ ∀ T ⊆ S, IsSelfAdjointProjection (∑ b ∈ T, f b) ∧ ∀ Z, (∀ b ∈ T, ∀ c ∈ S, c ∉ T → ∃ t ∈ degreeBlock 𝔱, ω b t ≠ ω c t ∧
         Commute Z (ad D.L ℂ t)) → Commute (∑ b ∈ T, f b) Z := by

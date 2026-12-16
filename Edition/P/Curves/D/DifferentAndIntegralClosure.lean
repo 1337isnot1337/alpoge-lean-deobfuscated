@@ -1,6 +1,6 @@
 /- Reading edition
-Relates integral closures over a separating parameter to plane models, characterizing the
-trace dual by the derivative of the minimal polynomial and producing local generators.
+Uses the local generator hypothesis and the derivative of the minimal polynomial to test membership in the trace dual. For
+a separating parameter t, the criterion is regularity of s dt at every valuation ring over the base field containing t.
 -/
 
 import P.Curves.C.CurveArithmeticDependencyAssembly
@@ -11,7 +11,7 @@ namespace ArithmeticCore.SmoothCurveData
 
 open MilnorWood2
 
-namespace gauge_estimate
+namespace trace_duality_of_monic_generator
 
 open Polynomial IntermediateField
 open scoped IntermediateField.algebraAdjoinAdjoin
@@ -237,8 +237,8 @@ theorem valuation_integrality_consequences : TraceDualBoundsOfMonicGenerator := 
     have h1 : (1 : integralClosureAdjoin k t) ∈ I := hI ▸ Submodule.mem_top
     simpa using h1 f hf
 
-end gauge_estimate
+end trace_duality_of_monic_generator
 
-theorem gauge_estimate : TraceDualBoundsOfMonicGenerator := gauge_estimate.valuation_integrality_consequences
+theorem trace_duality_of_monic_generator : TraceDualBoundsOfMonicGenerator := trace_duality_of_monic_generator.valuation_integrality_consequences
 
 end ArithmeticCore.SmoothCurveData

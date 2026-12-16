@@ -20,7 +20,7 @@ theorem binary_assignment_map_ring_hom (c : ProjectiveAdditionLaw x L) (s : Q �
   have u : toTensor2 (degree_le_of_bounded_shear 2 (s ∘ x a)) (degree_le_of_bounded_shear 2 (s ∘ x b)) = s ∘ toTensor2 (degree_le_of_bounded_shear 2 (x a)) (degree_le_of_bounded_shear 2 (x b)) := funext fun w => by simp only [toTensor2, degree_le_of_bounded_shear, Function.comp_apply, map_mul, map_prod]
   refine (congrArg (fun z => (L.map s *ᵥ z) p) u).trans ((RingHom.map_mulVec s L _ p).symm.trans ((congrArg s (congrFun e p)).trans ?_))
   simp only [toTensor2, Pi.smul_apply, smul_eq_mul, Function.comp_apply, map_mul]⟩
-theorem norm2 {k : GroundField} {z : ι → Q} (n : z ≠ 0) (h : Corresponds k z) : ∃ y o, Support2 k y ∧ Orthogonal2 z y ∧ y o = 1 := by
+theorem norm2 {k : GroundField} {z : ι → Q} (n : z ≠ 0) (h : Corresponds k z) : ∃ y o, Support2 k y ∧ NonzeroScalarProportional z y ∧ y o = 1 := by
   obtain ⟨y, i, c, c0, rfl⟩ := h
   obtain ⟨o, u⟩ := Function.ne_iff.1 (right_ne_zero_of_smul n)
   exact ⟨(y o)⁻¹ • y, o, fun l => mul_mem (inv_mem (i o)) (i l), ⟨c * y o, mul_ne_zero c0 u, by rw [smul_smul, mul_inv_cancel_right₀ u]⟩, inv_mul_cancel₀ u⟩

@@ -12,7 +12,7 @@ open IntermediateField Set Submodule UniformPoints2.C
 open UniformBounds2 (Box)
 open Fintype (card)
 
-theorem discriminant_estimates_le_bound {n d m B t : ℕ} (hBPos13 : 0 < B) (t0 : 0 < t) (h : d ≤ n) (h' : m ≤ (d + 3) * B) : 2 * (1 + (n + 1) * (2 * (t + (2 * t + 1) * m * d + 1) + 1)) ≤ 32 * (n + 3) ^ 3 * B * t := by
+theorem le_32_mul_cube_mul {n d m B t : ℕ} (hBPos13 : 0 < B) (t0 : 0 < t) (h : d ≤ n) (h' : m ≤ (d + 3) * B) : 2 * (1 + (n + 1) * (2 * (t + (2 * t + 1) * m * d + 1) + 1)) ≤ 32 * (n + 3) ^ 3 * B * t := by
   obtain ⟨X, hX⟩ : ∃ X, X = (n + 3) * B * (n + 3) * t := ⟨_, rfl⟩
   have a : t ≤ X := hX ▸ Nat.le_mul_of_pos_left t (by positivity)
   have b : (2 * t + 1) * m * d ≤ 3 * X := (Nat.mul_le_mul (Nat.mul_le_mul (show 2 * t + 1 ≤ 3 * t by omega) (h'.trans (Nat.mul_le_mul_right B (Nat.add_le_add_right h 3))))
@@ -45,7 +45,7 @@ theorem one2 (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates)
   rcases d with _ | d
   · have : Algebra.IsAlgebraic F M := trdeg_eq_zero_iff.1 (hTotalDegLe.trans Nat.cast_zero)
     obtain ⟨m, a, b⟩ := gauss_norm_mul k K M σ z D y E hPartition ty hEvenLinear μ _ m0 (c1 fun a => IntermediateField.mem_bot.1 (qMonomial a (this.isAlgebraic a)))
-    exact ⟨m, a.trans (le_trans (Nat.mul_le_mul_left 2 (Nat.add_le_add_left (Nat.mul_le_mul_left _ (by omega)) 1)) (discriminant_estimates_le_bound (d := 0) (m := 0) hBPos13 t0 hDown (Nat.zero_le _))), b⟩
+    exact ⟨m, a.trans (le_trans (Nat.mul_le_mul_left 2 (Nat.add_le_add_left (Nat.mul_le_mul_left _ (by omega)) 1)) (le_32_mul_cube_mul (d := 0) (m := 0) hBPos13 t0 hDown (Nat.zero_le _))), b⟩
   obtain ⟨w₀, q, b, f, m, p0, p1, p2, hTwoPowLe, hFibRest⟩ := fib k K M σ z D y E hPartition ty hEvenLinear μ l F hRatQuot hAckGrowth m0 hBoundsPull lw d B (hp d rfl) hDown hTotalDegLe
   obtain ⟨w', c2⟩ := c2 _ _ b f w₀ m p0 p2 hFibRest
   obtain ⟨θ, hTheta, c2⟩ := c2 ((d + 1) * (w' + 1))
@@ -58,5 +58,5 @@ theorem one2 (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates)
   have e : w' ≤ w * (w' + 1) := (Nat.le_succ w').trans (Nat.le_mul_of_pos_left _ baseIndicator)
   obtain ⟨m', a, c⟩ := gauss_norm_mul k K M σ z D y E hPartition ty hEvenLinear μ _ m0 ((box_section_containment M (2 * (t + (2 * t + 1) * m * (d + 1) + 1)) (w * (w' + 1)) (by positivity)
     (sc M _ _ _ _ 2 two_pos le_rfl ((Nat.mul_le_mul_left 2 (Nat.add_le_add_left (Nat.add_le_add_left e _) _)).trans_eq (by ring)) hUp)).1 Function.surjective_id)
-  exact ⟨m', a.trans (discriminant_estimates_le_bound hBPos13 t0 hDown p1), c⟩
+  exact ⟨m', a.trans (le_32_mul_cube_mul hBPos13 t0 hDown p1), c⟩
 end UniformPoints2.ProductDescentBounds.C

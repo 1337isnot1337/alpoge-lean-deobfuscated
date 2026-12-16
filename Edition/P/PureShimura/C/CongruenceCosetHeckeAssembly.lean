@@ -61,7 +61,7 @@ theorem level3_orbit_relation_criterion_holds : Level3OrbitRelationCriterion := 
   refine ⟨fun ⟨_, u, h⟩ => ?_, fun ⟨i, c, c', h⟩ => ⟨pt, T.ev x (m.z (e.symm fun _ => i)) ^ p / T.ev x' (m.z (e.symm fun _ => i)), fun l => ?_⟩⟩
   · obtain ⟨c, c1, c2⟩ := (termModel.membership_iff.1 pt).2
     obtain ⟨l, l1⟩ := termModel.support_nonempty4 c1
-    obtain ⟨i, i0, hiProp⟩ := scale_transfer_props v.V (C.θ 3 (o.pr x)) ⟨e l 0, fun z => (valuation_eq_one_iff6.1 (c2 l l1)).1 (by
+    obtain ⟨i, i0, hiProp⟩ := exists_div_mem_valuationSubring v.V (C.θ 3 (o.pr x)) ⟨e l 0, fun z => (valuation_eq_one_iff6.1 (c2 l l1)).1 (by
       obtain ⟨s, h⟩ := hVertical x
       rw [h, Finset.prod_eq_zero (Finset.mem_univ 0) z, mul_zero])⟩
     have q := fun l r => valuation_eq_one_of_mul_eq_one5 (pt.1 _) (prod_mem fun j _ => hiProp (e l j)) (k x i i0 l ▸ c2 l r)

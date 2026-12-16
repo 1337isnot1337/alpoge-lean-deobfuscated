@@ -18,7 +18,7 @@ def FiniteSiegelCellCover : Prop := ∀ D : Datum2, ∃ 𝒞 : Set D.NilpotentCo
 def ThetaRatioExponentialBounds : Prop := ∀ (D : Datum2) (κ : Type) [Fintype κ] (θ : Vec2 D.n ℝ → κ → ℂ) 𝒯, D.Base 3 θ 𝒯 → ∀ c : D.NilpotentConeData, ∃ C : ℝ, 0 < C ∧
   ∀ y ∈ c.set, Real.exp (-(C * (1 + ‖y‖))) ≤ thetaMonomialSum D θ 𝒯 y ∧ thetaMonomialSum D θ 𝒯 y ≤ C * Real.exp (-(‖y‖ / C))
 def SiegelBoundsAssembly : Prop := FiniteSiegelCellCover → ThetaRatioExponentialBounds → PowerGrowthBound
-def GaloisEquivThetaRatios : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) (k : ℕ), (∀ i, D.hFLe3 3 k fun y => C.θ 3 y i) → ∃ ζ : ℂ, IsAlgebraic ℚ ζ ∧
+def GaloisEquivThetaRatios : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) (k : ℕ), (∀ i, D.IsAutomorphicForm 3 k fun y => C.θ 3 y i) → ∃ ζ : ℂ, IsAlgebraic ℚ ζ ∧
   ∀ σ x x' x'' u u'' α β, σ ζ = ζ → D.EquivariantBasisChanges D α → D.EquivariantBasisChanges D β → C.GaloisCompatibleData σ x x' u → C.GaloisCompatibleData σ (modularAction D α x) x'' u'' → IsRationallyIntertwined u u'' α β →
     ∀ i j, σ (C.θ 3 (modularAction D α x) i / (D.idx5 (α.map Rat.cast) x ^ k * C.θ 3 x j)) =
       C.θ 3 (modularAction D β x') i / (D.idx5 (β.map Rat.cast) x' ^ k * C.θ 3 x' j)

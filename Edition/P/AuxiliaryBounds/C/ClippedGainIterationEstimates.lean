@@ -62,9 +62,9 @@ theorem iterate_log_lipschitz {t lam : ℝ} (ht : 0 < t) (hTLeLam : t ≤ lam) {
     Real.coe_toNNReal _ (ThresholdIteration.iterate_nonneg _ _ _ _)
   rw [hc, hc]
   have h1 := ThresholdIteration.iterate_abs_diff_le_gain_diff (γ := signedRampDifference t lam μ) (γ' := signedRampDifference t lam μ') he r i
-  have hg : ∀ x, 0 < x → signedRampDifference t lam x = PrimePowerApproximation.auxiliary_structure_of_components t lam x := by
+  have hg : ∀ x, 0 < x → signedRampDifference t lam x = PrimePowerApproximation.thresholdGain t lam x := by
     intro x hx
-    unfold signedRampDifference clippedRamp positivePartSlope PrimePowerApproximation.auxiliary_structure_of_components
+    unfold signedRampDifference clippedRamp positivePartSlope PrimePowerApproximation.thresholdGain
     rw [max_eq_left hx.le]
     ring
   have h2 := PrimePowerApproximation.positive_gain_log_lipschitz ht hTLeLam hμ hμ'

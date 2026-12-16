@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimura2.LinearGroup.Ab
 open Matrix Complex Filter Topology PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 variable {D : Datum2} {κ : Type}
 
 theorem sum_det_updateRow_eq_det_mul_trace {n : Type} [Fintype n] [DecidableEq n] (A Z : Matrix n n ℂ) :
@@ -21,13 +21,13 @@ theorem sum_det_updateRow_eq_det_mul_trace {n : Type} [Fintype n] [DecidableEq n
   simp only [← cramer_transpose_apply, cramer_eq_adjugate_mulVec, ← adjugate_transpose, mulVec_transpose]
   refine Eq.trans (b := (A * Z * adjugate A).trace) rfl ?_
   rw [trace_mul_comm, ← mul_assoc, adjugate_mul, Matrix.smul_mul, one_mul, trace_smul, smul_eq_mul]
-theorem homogeneousCoeffs_of_level_dvd (lv : F.CanonicalHeights2) {M M' k : ℕ} (d : M ∣ M') {f : Vec2 D.n ℝ → ℂ} (h : D.hFLe3 M k f) : D.hFLe3 M' k f :=
+theorem homogeneousCoeffs_of_level_dvd (lv : F.CanonicalHeights2) {M M' k : ℕ} (d : M ∣ M') {f : Vec2 D.n ℝ → ℂ} (h : D.IsAutomorphicForm M k f) : D.IsAutomorphicForm M' k f :=
   ⟨h.1, fun γ i => h.2 γ (((lv D M).1 γ).2 ((((lv D M').1 γ).1 i).imp_right fun a p q =>
     (Int.natCast_dvd_natCast.2 d).trans (a p q)))⟩
-theorem homogeneous_mul {M k k' : ℕ} {f f' : Vec2 D.n ℝ → ℂ} (h : D.hFLe3 M k f) (h' : D.hFLe3 M k' f') : D.hFLe3 M (k + k') fun x => f x * f' x :=
+theorem homogeneous_mul {M k k' : ℕ} {f f' : Vec2 D.n ℝ → ℂ} (h : D.IsAutomorphicForm M k f) (h' : D.IsAutomorphicForm M k' f') : D.IsAutomorphicForm M (k + k') fun x => f x * f' x :=
   ⟨(relMatrix D).mul_mem h.1 h'.1, fun γ i y hy => by simp only [h.2 γ i y hy, h'.2 γ i y hy]; ring⟩
-theorem homogeneousCoeffs_matrix_mulVec [Fintype κ] {M k : ℕ} {θ : Vec2 D.n ℝ → κ → ℂ} (h : ∀ i, D.hFLe3 M k fun x => θ x i) (A : Matrix κ κ ℂ) (i : κ) :
-    D.hFLe3 M k fun x => (A *ᵥ θ x) i :=
+theorem homogeneousCoeffs_matrix_mulVec [Fintype κ] {M k : ℕ} {θ : Vec2 D.n ℝ → κ → ℂ} (h : ∀ i, D.IsAutomorphicForm M k fun x => θ x i) (A : Matrix κ κ ℂ) (i : κ) :
+    D.IsAutomorphicForm M k fun x => (A *ᵥ θ x) i :=
   ⟨adjustedPlaceLogSum Finset.univ fun j => (relMatrix D).smul_mem (h j).1 (A i j), fun γ a y hy => by
     beta_reduce
     rw [show θ (act2 γ y) = D.idx5 (domainActionMatrix D γ) y ^ k • θ y from funext fun j => (h j).2 γ a y hy, mulVec_smul]; rfl⟩
@@ -92,7 +92,7 @@ theorem jacobian_det_ne_zero_of_relations (cn : ProjectiveThetaImageInvariance) 
   obtain ⟨hy, hy', -⟩ := C.wf _ _ _ _ m
   have B := (C.base 3 three_pos dvd_rfl).1
   obtain ⟨k, -, hFull⟩ := B.full
-  have f1 : ∀ i, D.hFLe3 3 (k * 1) fun x => C.θ 3 x i := fun i =>
+  have f1 : ∀ i, D.IsAutomorphicForm 3 (k * 1) fun x => C.θ 3 x i := fun i =>
     (hFull 1 _).2 ⟨.X i, MvPolynomial.isHomogeneous_X ℂ i, fun _ _ => (MvPolynomial.eval_X _).symm⟩
   obtain ⟨A, hASpec, li⟩ := C.lin 3 σ y y' u three_pos dvd_rfl m
   obtain ⟨I, hI⟩ := (wz D 3 _ _ _ three_pos dvd_rfl B c y hy).2
@@ -103,7 +103,7 @@ theorem jacobian_det_ne_zero_of_relations (cn : ProjectiveThetaImageInvariance) 
   obtain ⟨M₃, p₃, s₃⟩ := un 3 three_pos
   let ϑ : _ ⊕ _ → Vec2 D.n ℝ → ℂ := Sum.elim (fun i x => C.θ 3 x i) fun i x => (A⁻¹.map σ.symm *ᵥ C.θ 3 x) i
   let coordFuns : _ ⊕ _ → Vec2 D.n ℝ → ℂ := Sum.elim (fun i x => (A *ᵥ C.θ 3 x) i) fun i x => C.θ 3 x i
-  have f2 : ∀ i, D.hFLe3 3 (k * 1) (ϑ i) ∧ D.hFLe3 3 (k * 1) (coordFuns i) := Sum.rec (fun i => ⟨f1 i, homogeneousCoeffs_matrix_mulVec f1 _ i⟩) fun i => ⟨homogeneousCoeffs_matrix_mulVec f1 _ i, f1 i⟩
+  have f2 : ∀ i, D.IsAutomorphicForm 3 (k * 1) (ϑ i) ∧ D.IsAutomorphicForm 3 (k * 1) (coordFuns i) := Sum.rec (fun i => ⟨f1 i, homogeneousCoeffs_matrix_mulVec f1 _ i⟩) fun i => ⟨homogeneousCoeffs_matrix_mulVec f1 _ i, f1 i⟩
   have pa : ∀ x x', C.IsConjugateAtLevel σ u 3 x x' → ∃ s : ℂ, s ≠ 0 ∧ ∀ i, coordFuns i x' = s * σ (ϑ i x) := fun x x' ⟨v, h1, h2⟩ => by
     obtain ⟨s, s0, e⟩ := (li x (C.wf _ _ _ _ h1).1).2 x' v h1 h2
     refine ⟨s, s0, Sum.rec (congrFun e) fun i => ?_⟩

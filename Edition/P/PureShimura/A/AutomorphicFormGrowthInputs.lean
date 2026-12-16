@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.EntrywiseAnalyticAt
 open Matrix Complex Filter Topology Metric
-open Siegel2 (Orthogonal2 ex)
+open Siegel2 (NonzeroScalarProportional ex)
 open Siegel2.AnalyticUniformization (upperHalf ackermannBound2 matrixAnalyticOn hNoPrimeFactor isAlgebraicOver)
 
 section
@@ -57,7 +57,7 @@ def localSliceParametrization : Prop := ∀ (D : Datum2) (a : D.NilpotentConeDat
     N.movesTo D (D.e2 (a.coordVal p.1) * D.e2 (∑ i, p.2 i • ξ i)) x₀ x
 def HasPermutationExpansion : Prop := ∀ (D : Datum2) (M : ℕ), 0 < M → 3 ∣ M → ∀ y₁ ∈ D.X, ∃ (g : SquareMatrix D.n ℂ), ∃ O ∈ 𝓝[D.X] y₁,
   (∀ y ∈ D.X, D.idx5 g y ≠ 0) ∧ ∀ f ∈ D.polynomialGrowthFunctions, ∃ E : ℕ → Vec2 D.n ℝ → ℂ,
-    (∀ᶠ k in atTop, D.hFLe3 M k (E k) ∧ Control D k (E k) ∧ ∀ y ∈ D.X,
+    (∀ᶠ k in atTop, D.IsAutomorphicForm M k (E k) ∧ Control D k (E k) ∧ ∀ y ∈ D.X,
       HasSum (fun γ : D.level2 M => f (act2 γ.1 y) / D.idx5 (g * domainActionMatrix D γ.1) y ^ k) (E k y)) ∧
     TendstoUniformlyOn (fun k y => E k y * D.idx5 g y ^ k) f atTop O ∧ ∀ y ∈ D.X, (∀ γ ∈ D.level2 M, act2 γ y ≠ y₁) →
       Tendsto (fun k => ‖E k y‖ ^ 2 * (blockMinGram D y * blockMinGram D y₁) ^ k) atTop (𝓝 0)
@@ -77,13 +77,13 @@ def cuspFactorCountingBound : Prop := ∀ (D : Datum2) (b : D.NilpotentConeData)
         (s.card : ℝ) ≤ C * ((1 + ‖y‖) * T) ^ c
 def finiteCover : Prop := ∀ (D : Datum2) (M : ℕ) P (c : ℝ) U y₁, 0 < M → 0 < c → D.TorsionMatrixCompatibility U y₁ → ∃ 𝒞 : Set D.NilpotentConeData, 𝒞.Finite ∧
   (∀ y ∈ D.scheme_bound_of_auxiliary_inputs U y₁, D.IntegralChangeOfBasis P c y → ∃ a ∈ 𝒞, y ∈ a.set) ∧
-  ∀ a ∈ 𝒞, a.K ⊆ D.scheme_bound_of_auxiliary_inputs U y₁ ∧ (∀ j, matrixCentralizer (a.N j) ∈ U) ∧ ∃ k f, 0 < k ∧ D.hFLe3 M k f ∧ ActiveKeysBounded a k f
+  ∀ a ∈ 𝒞, a.K ⊆ D.scheme_bound_of_auxiliary_inputs U y₁ ∧ (∀ j, matrixCentralizer (a.N j) ∈ U) ∧ ∃ k f, 0 < k ∧ D.IsAutomorphicForm M k f ∧ ActiveKeysBounded a k f
 def automorphicFormsClosure : Prop := ∀ D : Datum2, (∃ 𝓜 : Subalgebra ℂ (Vec2 D.n ℝ → ℂ), ∀ f, f ∈ 𝓜 ↔ f ∈ D.polynomialGrowthFunctions) ∧ (∀ g, D.idx5 g ∈ D.polynomialGrowthFunctions) ∧
-  ∀ γ k f, IsAut2 D.L D.y₀ γ → (f ∈ D.polynomialGrowthFunctions → certificateBoxes D γ k f ∈ D.polynomialGrowthFunctions) ∧ (∀ M, D.hFLe3 M k f → D.hFLe3 M k (certificateBoxes D γ k f)) ∧
+  ∀ γ k f, IsAut2 D.L D.y₀ γ → (f ∈ D.polynomialGrowthFunctions → certificateBoxes D γ k f ∈ D.polynomialGrowthFunctions) ∧ (∀ M, D.IsAutomorphicForm M k f → D.IsAutomorphicForm M k (certificateBoxes D γ k f)) ∧
     (Control D k f → Control D k (certificateBoxes D γ k f))
 def SideFactorFamily : Prop := ∀ (D : Datum2) (M : ℕ) (a : D.NilpotentConeData) K, 0 < M → IsCompact K → K ⊆ D.X → ∃ η > 0, ∃ O, IsOpen O ∧
   D.co D.y₀ '' K ⊆ O ∧ (∀ x ∈ D.X, D.co D.y₀ x ∈ O → ∀ z, (∀ j, -η < (z j).im) → ∃ y, D.shift_invariant_of_le (a.coordVal z) x y) ∧
-  ∀ k f, D.hFLe3 M k f → ∃ Θ : (Fin a.m → ℂ) × Vec2 D.n ℂ → ℂ, AnalyticOnNhd ℂ Θ (ball 0 (Real.exp (Real.pi * η / M)) ×ˢ O) ∧
+  ∀ k f, D.IsAutomorphicForm M k f → ∃ Θ : (Fin a.m → ℂ) × Vec2 D.n ℂ → ℂ, AnalyticOnNhd ℂ Θ (ball 0 (Real.exp (Real.pi * η / M)) ×ˢ O) ∧
     (∀ x ∈ D.X, D.co D.y₀ x ∈ O → ∀ z y, (∀ j, -η < (z j).im) → D.shift_invariant_of_le (a.coordVal z) x y →
       Θ (fun j => ex (z j / (2 * M)), D.co D.y₀ x) * D.idx5 (D.e2 (a.coordVal z)) x ^ k = f y) ∧
     (BoundedEquationFamily D k f → ∀ p ∈ ball (0 : Fin a.m → ℂ) (Real.exp (Real.pi * η / M)) ×ˢ O, (∃ j, p.1 j = 0) → Θ p = 0)

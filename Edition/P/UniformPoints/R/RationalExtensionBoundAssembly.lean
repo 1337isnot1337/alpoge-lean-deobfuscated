@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace UniformPoints2.RationalExtensionLifts.C
 open IntermediateField Set Module Submodule UniformPoints2.C
-open UniformBounds2 (hFLe3 FinitelyGeneratedExtension HasLogJacobianValuationBound UniformLevelControl RelativeDerivation IsValuationAdaptedBasis Uniform2 RatiosGenerate ht toFamily2 upper_companion)
+open UniformBounds2 (TranscendenceBasisWithDualDerivations FinitelyGeneratedExtension HasLogJacobianValuationBound UniformLevelControl RelativeDerivation IsValuationAdaptedBasis Uniform2 RatiosGenerate ht toFamily2 upper_companion)
 open Coordinates4 (Qbar)
 theorem rational_extension_lift_of_bigraded_bounds (ratio_consequence_of_inputs : ResidueBigradedSystem) (bigraded_power_criterion : BigradedPowerContainment) (local_charts_of_scaled_bounds : LocalChartsOfScaledBounds) (finite_witness_of_valuation_tests : GeneratingFamilyOfLocalCharts) (hComparison5 : LiftScaledLocalBounds) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (polynomial_independence_lift_of_ratios : UniformBounds2.BoundedSeminormKernelGenerators) {k L S M S' σ τ : Type} [Field k] [Algebra Qbar k]
     [Field L] [Field S] [Field M] [Field S'] [Algebra k L] [Algebra L M] [Algebra k M] [IsScalarTower k L M] [Algebra k S] [Algebra S S'] [Algebra k S']
@@ -18,9 +18,9 @@ theorem rational_extension_lift_of_bigraded_bounds (ratio_consequence_of_inputs 
     {φ' : O' →+* S'} {X : M} {X' : S'} (c : ∀ c, rel φ (algebraMap k L c) (algebraMap k S c))
     (up : ∀ f r, rel φ f r → rel φ' (algebraMap L M f) (algebraMap S S' r)) (x : rel φ' X X') (hSurj39 : Function.Surjective φ') (l : IsLocalHom φ')
     (t : Transcendental L X) (a : adjoin L {X} = ⊤) (t' : Transcendental S X') (a' : adjoin S {X'} = ⊤) {u : σ → L} {i : σ}
-    {E : σ → Derivation k L L} (ε : {j // j ≠ i} ≃ τ) {v : τ → S} {Δ : τ → Derivation k S S} (f : hFLe3 (k := k) u E) (f' : hFLe3 (k := k) v Δ)
+    {E : σ → Derivation k L L} (ε : {j // j ≠ i} ≃ τ) {v : τ → S} {Δ : τ → Derivation k S S} (f : TranscendenceBasisWithDualDerivations (k := k) u E) (f' : TranscendenceBasisWithDualDerivations (k := k) v Δ)
     (p : Uniform2 O' (algebraMap L M (u i))) (h : ∀ j, rel φ (u j.1) (v (ε j))) {R : ℕ → Submodule k L} (hR : ∀ a, ∀ g ∈ R a, u i ^ a * g ∈ O)
-    (cn : ∀ (y : M) D, adjoin L {y} = ⊤ → hFLe3 (k := k) (Option.elim · y (algebraMap L M ∘ u)) D → ∃ 𝒱 I, (∀ U ∈ insert I 𝒱, DominatesLocalSections D (y ^ 2)⁻¹ U) ∧
+    (cn : ∀ (y : M) D, adjoin L {y} = ⊤ → TranscendenceBasisWithDualDerivations (k := k) (Option.elim · y (algebraMap L M ∘ u)) D → ∃ 𝒱 I, (∀ U ∈ insert I 𝒱, DominatesLocalSections D (y ^ 2)⁻¹ U) ∧
       Uniform2 I y⁻¹ ∧ ∀ c f, f ∈ span k {f | ∃ a ≤ c, ∃ g ∈ R a, f = algebraMap L M g * y ^ a} ↔ Le 𝒱 I y c f)
     {ι κ : Type} [Finite ι] [Finite κ] {b : ι → S} {g : κ → S} {w m : ℕ} (hwPos6 : 0 < w) (m0 : 0 < m) (fg : FinitelyGeneratedExtension Qbar k) (hbNeZero15 : b ≠ 0)
     (hb : ∀ j, b j ∈ upper_companion φ ((u i ^ w * ·) '' R w) ∧ UniformLevelControl Δ w (b j)) (g1 : RatiosGenerate k (range b))

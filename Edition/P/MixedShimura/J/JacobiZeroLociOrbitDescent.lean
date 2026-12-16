@@ -88,7 +88,7 @@ theorem upperSet_action_image (a : γ ∈ baseForm H Γ n) {Y : Set (SiegelFiber
     exact ⟨_, ⟨p, hp, rfl⟩, t - u, by rw [e, add_sub_cancel]⟩
 
 theorem exists_fixedTorus_of_theta_rel (b1 : hBOne) (hΓ : ∀ γ₀ : SubFamily g, CongruentMod (2 * M) γ₀.1 1 → γ₀ ∈ Γ) (hp : p ∈ univ2 g n) (hq : q ∈ univ2 g n)
-    (h : Orthogonal2 (D.θ (signMatrix p)) (D.θ (signMatrix q))) : ∃ γ ∈ baseForm H Γ n, q = ua γ p := by
+    (h : NonzeroScalarProportional (D.θ (signMatrix p)) (D.θ (signMatrix q))) : ∃ γ ∈ baseForm H Γ n, q = ua γ p := by
   obtain ⟨δ, a, t, e⟩ := (theta_rel_iff_exists_group_slot H hGridInvariance D (lift_mem_and_project_lift H hRegimeBound hp).1 (lift_mem_and_project_lift H hRegimeBound hq).1).1 h
   obtain ⟨τ, hτ, v, y, hy, rfl⟩ := exists_standard_form_of_mem hRegimeBound hp
   obtain ⟨τ', hτ', v', y', hy', rfl⟩ := exists_standard_form_of_mem hRegimeBound hq

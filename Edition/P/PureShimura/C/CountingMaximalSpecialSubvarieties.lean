@@ -11,7 +11,7 @@ noncomputable section
 namespace PureShimura2.ZilberPinkStatement2
 open MvPolynomial Set Siegel2.CountableSubfieldClosure
 open Siegel2.F hiding Closed2 Subvariety2 dim sectionMassDefect Optimal2 chains2
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel4.FiniteIndexZilberPink (closed_iff2)
 
 def maximalSpecialFinitenessCriterion : Prop := ∀ (A κ : Type) [Fintype κ] (X : Set A) (θ : A → κ → ℂ) 𝒯 SpecialSet2 sp KernelTestBounds ζ, ImportedModel X θ 𝒯 → Spec X θ SpecialSet2 sp KernelTestBounds ζ →
@@ -80,7 +80,7 @@ theorem finite_set_of_maximal_special (a2 : GaloisTransitivity) (o : largeCountF
   obtain ⟨d, σ, e, d1, d2, d3⟩ := (a2 E ce).2.2 κ (θ p) (m.ne p x) al
   choose q hq dq using fun i => s.is_galois_of_algebraic_alg_closed (σ i) (e i ζ z) p x
   have t := fun i => ((((hStep16 _ _ X θ 𝒯 _ _ _ _ m s).2.2 _ (e i ζ z)).2 p _ (hq i)).2 E (e i)).2 W w
-  have inj : ∀ i j, Orthogonal2 (θ (q i)) (θ (q j)) → i = j := fun i j a =>
+  have inj : ∀ i j, NonzeroScalarProportional (θ (q i)) (θ (q j)) → i = j := fun i j a =>
     d3 i j (orthogonal_trans2 (orthogonal_trans2 (hq i).2.2 a) (orthogonal_symm3 (hq j).2.2))
   have : d ≤ D := hD d (not_lt.1 fun l => by
     obtain ⟨_, a, b⟩ := hC _ (c * d ^ k + 1) (Finset.univ.image q) (Nat.le_add_left 1 _) (Finset.forall_mem_image.2 fun i _ =>

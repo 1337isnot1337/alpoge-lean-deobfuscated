@@ -122,7 +122,7 @@ theorem noether_of_nonzero_functional [Fintype τ] [DecidableEq τ] [Nontrivial 
 variable (Y z) in
 def Loc (x₀ : κ → ℂ) (a : Option τ × κ → ℂ) : Prop := map (blockProjectionMatrix a · ∘ some) (𝓝[transport2 Y 1 z] x₀) = 𝓝 (blockProjectionMatrix a x₀ ∘ some) ∧
   ∃ Ψ : (τ → ℂ) → κ → ℂ, ∀ᶠ x in 𝓝[transport2 Y 1 z] x₀, Ψ (blockProjectionMatrix a x ∘ some) = x
-theorem compare_of_coordinate_dependence [Fintype τ] {Φ : (τ → ℂ) → κ → ℂ} (h1 : AnalyticAt ℂ Φ 0) (h2 : Function.Injective (fderiv ℂ Φ 0))
+theorem exists_poly_ne_zero_and_loc [Fintype τ] {Φ : (τ → ℂ) → κ → ℂ} (h1 : AnalyticAt ℂ Φ 0) (h2 : Function.Injective (fderiv ℂ Φ 0))
     (h3 : map Φ (𝓝 0) = 𝓝[transport2 Y 1 z] (Φ 0)) {p : (Option τ × κ → ℂ) → ℂ} (hp : IsPolynomialFunctionDegLe d p) {a} (ha : p a ≠ 0) :
     ∃ a, p a ≠ 0 ∧ Loc Y z (Φ 0) a := by
   classical

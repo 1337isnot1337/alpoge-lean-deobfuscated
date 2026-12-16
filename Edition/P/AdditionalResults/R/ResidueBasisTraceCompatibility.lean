@@ -39,7 +39,7 @@ theorem translateWitt [Algebra K K'] [Corresponds W W'] [Fintype ι] (b : Basis 
   rw [reduce_sum3 _ _ fun i _ => (right_independent_of_basis_change b li (m i)).1 i]
   exact Finset.sum_congr rfl fun i _ => by rw [e, ← reduce_mul4 h (mem_of_linearIndependent b li i), r _ (m i)]
 
-theorem eventual_base_mem [Algebra k K] [Fintype σ] [DecidableEq σ] (z : σ → K) (D : σ → Derivation k K K)
+theorem exists_residue_frame [Algebra k K] [Fintype σ] [DecidableEq σ] (z : σ → K) (D : σ → Derivation k K K)
     (du : ∀ a b, D a (z b) = if a = b then 1 else 0) (V : ValuationSubring k) [Corresponds V W] (U : ValuationSubring (adjoin k (Set.range z)))
     [Corresponds U W] {n : ℕ} (b : Basis (Fin n) (adjoin k (Set.range z)) K) (li : LinearIndependent (upperThreshold U) (residueImage2 W ∘ b))
     (hIndep72 : AlgebraicIndependent (upperThreshold V) (residueImage2 W ∘ z)) (hD : ∀ i j, D i (b j) ∈ W) (hn : residueImage2 W (n.factorial : ℕ) ≠ 0) :
@@ -172,5 +172,5 @@ theorem residue_degree_trace_compat : degreeTraceAndFrameReduction 𝕜 := fun W
     eventually_reduce_ne_zero2 (K := K) r (Nat.cast_ne_zero.2 (Module.finrank (adjoin 𝕜 (Set.range z)) K).factorial_ne_zero)] with p h1 h2 h3 h4 h5 _
   obtain ⟨β, e⟩ := exists_matrixScaleBound_of_comap2 (algebraMap (adjoin 𝕜 (Set.range z)) K) h3
   letI : Corresponds (W _ p) (W K p) := ⟨β, e⟩
-  exact eventual_base_mem z D f.dual _ _ b h1 h2 h4 h5
+  exact exists_residue_frame z D f.dual _ _ b h1 h2 h4 h5
 end DerivationHeights.ModPReduction

@@ -16,7 +16,7 @@ theorem rep : boundedFrameRescaling := by
   subst h0
   have hLeZero : ∀ j, Λ j ≤ Λ 0 := fun j => hAnti (Nat.zero_le j)
   have hDiscrete : ∀ j, DiscreteTopology (Λ j) := fun j => DiscreteTopology.of_subset hLambdaSub (hLeZero j)
-  have cn := fun j => left_independent_input_proof (Λ j)
+  have cn := fun j => countable_discrete_subgroup (Λ j)
   obtain ⟨F, rfl, fd⟩ : ∃ F : ℕ → Set 𝒢, F 0 = F₀ ∧ ∀ j, IsFundamentalDomain (Λ j) (F j) ν :=
     ⟨fun j => j.casesOn F₀ fun j => (exists_fundamentalDomain ν (Λ (j + 1))).choose, rfl, fun j => j.casesOn hInitialSpec fun j => (exists_fundamentalDomain ν _).choose_spec⟩
   have t : ∀ j, ν (F j) ≠ ⊤ := fun j => by

@@ -53,7 +53,7 @@ variable {Ω : Type} [Field Ω] {K L : Subfield Ω} {w : ValuationSubring Ω} {N
 theorem valuation_eq_one_of_sub_lt_one {a s : Ω} (h : w.valuation a = 1) (h' : w.valuation (s - a) < 1) : w.valuation s = 1 :=
   (w.valuation.map_eq_of_sub_lt (h ▸ h')).trans h
 theorem compare_of_coordinate_dependence : LocalLogApproximationAndSeparation := fun _ _ S w P y a b c d => (exists_valuation_one_mul_mem S w P y a b c d).imp fun _ h => ⟨h.1, h.2.1.elim fun _ e => valuation_eq_one_of_sub_lt_one e.2.1 e.2.2, h.2.2⟩
-theorem scale_transfer_props {ι : Type} [Fintype ι] (w : ValuationSubring Ω) (c : ι → Ω) (h : ∃ i, c i ≠ 0) :
+theorem exists_div_mem_valuationSubring {ι : Type} [Fintype ι] (w : ValuationSubring Ω) (c : ι → Ω) (h : ∃ i, c i ≠ 0) :
     ∃ j, c j ≠ 0 ∧ ∀ i, c i / c j ∈ w := by
   obtain ⟨i₀, h⟩ := h
   obtain ⟨j, -, hj⟩ := exists_max_image univ (fun i => w.valuation (c i)) ⟨i₀, mem_univ _⟩
@@ -67,7 +67,7 @@ theorem rel (d : HasSpanningSetOfCard K L N) (w : ValuationSubring Ω) {ι : Typ
   obtain ⟨g, g1, i, g2⟩ := Fintype.not_linearIndependent_iff.1 fun li : LinearIndependent K x => h.not_ge (by
     have := linearIndependent_le_span_aux' x li (Set.range b) (Set.range_subset_iff.2 fun i => hb _ (hx i))
     exact this.trans ((Fintype.card_range_le b).trans_eq (Fintype.card_fin N)))
-  obtain ⟨j, hNeZero43, hFirstCond⟩ := scale_transfer_props w (fun i => (g i : Ω)) ⟨i, fun e => g2 (Subtype.ext e)⟩
+  obtain ⟨j, hNeZero43, hFirstCond⟩ := exists_div_mem_valuationSubring w (fun i => (g i : Ω)) ⟨i, fun e => g2 (Subtype.ext e)⟩
   refine ⟨fun i => g i / g j, fun i => ⟨div_mem (g i).2 (g j).2, hFirstCond i⟩, ⟨j, div_self hNeZero43⟩, ?_⟩
   simp only [div_mul_eq_mul_div, ← sum_div]
   exact div_eq_zero_iff.2 (.inl g1)

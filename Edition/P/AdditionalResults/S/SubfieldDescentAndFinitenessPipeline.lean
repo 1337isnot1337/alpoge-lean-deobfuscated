@@ -13,7 +13,7 @@ namespace UniformBounds2
 open IntermediateField GT BoundContext DerivationHeights.Frame2.J Submodule Set
 open Coordinates4 (Qbar)
 def TaggedElementsDescend : Prop := ForAllBaseChangeEmbeddings fun k F L K _ _ _ _ _ _ _ _ j => FinitenessOverClosure k K → GridBoundary F j → ∀ (σ ι : Type) [Fintype σ] [DecidableEq σ] [Fintype ι] (z : σ → K) D (x : ι → K) m c g, FinitelyGeneratedExtension k K →
-  hFLe3 (k := F) (j ∘ z) D → TaggedIndex D m (fun O => ht (j ∘ x) O ^ c) g → g ∈ span F (range j)
+  TranscendenceBasisWithDualDerivations (k := F) (j ∘ z) D → TaggedIndex D m (fun O => ht (j ∘ x) O ^ c) g → g ∈ span F (range j)
 def gaussLemmaStatement : Prop := ForAllBaseChangeEmbeddings fun k F L K _ _ _ _ _ _ _ _ j => FinitelyGeneratedExtension k K → FinitelyGeneratedExtension k F → FinitenessOverClosure k K → GridBoundary F j → ∀ (τ σ : Type) [Fintype τ] [DecidableEq τ] [Fintype σ] [DecidableEq σ]
   (valSubring3 : ValuationSubring F) (u : τ → F) i (z : σ → K), IsValuationAdaptedBasis k valSubring3 u i → Uniform2 valSubring3 (u i) → IsTranscendenceBasis k z → ∃ O : ValuationSubring L, O.comap (algebraMap F L) = valSubring3 ∧
     IsValuationAdaptedBasis k O (Sum.elim (algebraMap F L ∘ u) (j ∘ z)) (.inl i) ∧ Uniform2 O (algebraMap F L (u i)) ∧

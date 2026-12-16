@@ -104,7 +104,7 @@ theorem empty2 {𝔄 : Type} [CommRing 𝔄] [Algebra ℂ 𝔄] (𝔞 : Ideal �
     (hs : ∀ j : Fin e, s j.succ ∈ 𝔞) (hp : eval (fun o : Option _ => o.elim 0 (Fin.cons 1 0 : Fin (e + 1) → ℂ)) H ≠ 0) {x : 𝔄}
     (hx : x ∈ Ideal.span (Set.range s)) : x ^ (n * k) ∈ 𝔞 := by
   obtain ⟨c, rfl⟩ := Ideal.mem_span_range_iff_exists_fun.1 hx
-  have h1 := estimates6.scale_transfer_props (algebraMap ℂ (𝔄 ⧸ 𝔞)) m.hom (Ideal.Quotient.mk 𝔞 (s 0)) fun o =>
+  have h1 := estimates6.eval2_pow_mul_of_isWeightedHomogeneous (algebraMap ℂ (𝔄 ⧸ 𝔞)) m.hom (Ideal.Quotient.mk 𝔞 (s 0)) fun o =>
     Algebra.ofId ℂ (𝔄 ⧸ 𝔞) (o.elim 0 (Fin.cons 1 0 : Fin (e + 1) → ℂ))
   have h2 := (comp_aeval_apply _ (Ideal.Quotient.mkₐ ℂ 𝔞) H).symm.trans ((congrArg _ h).trans (map_zero _))
   rw [← aeval_def, ← aeval_def, ← comp_aeval_apply, (congrArg (fun x => aeval x H) (funext fun o => ?_)).trans h2, eq_comm,

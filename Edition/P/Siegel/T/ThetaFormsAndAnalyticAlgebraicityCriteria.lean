@@ -44,7 +44,7 @@ def AlgebraicLocusFromHolomorphicRegularity : Prop := HolomorphicImpliesContDiff
 def FirstAuxIndex : Prop := ∀ g (c : ℝ), 0 < c → ∃ c' η : ℝ, 0 < c' ∧ c' ≤ c ∧ 0 < η ∧ PairingBoxLowerBound g c c' η
 def ThetaLevelExistenceFromReduction : Prop := ThetaBaseExistence → AdaptedPolynomialBasis → FirstAuxIndex → FrobeniusGradingExists
 def SecondAuxIndex : Prop := ∀ g M 𝒯, GradingRep g M 𝒯 →
-  (∀ γ : SubFamily g, γ ∈ diagonal_equalizer_stable g M ↔ ∀ τ ∈ siegelProof g, Orthogonal2 (bound_of_combined_polynomial_families M τ) (bound_of_combined_polynomial_families M (act2 γ.1 τ))) ∧
+  (∀ γ : SubFamily g, γ ∈ diagonal_equalizer_stable g M ↔ ∀ τ ∈ siegelProof g, NonzeroScalarProportional (bound_of_combined_polynomial_families M τ) (bound_of_combined_polynomial_families M (act2 γ.1 τ))) ∧
   (diagonal_equalizer_stable g M).Normal ∧ (diagonal_equalizer_stable g M).FiniteIndex ∧ (∀ τ ∈ siegelProof g, bound_of_combined_polynomial_families M τ ≠ 0) ∧
   (∀ (γ : SubFamily g) W, Closed2 (thetaForms M) W → Closed2 (thetaForms M) (act2 γ.1 '' W)) ∧
   (∀ W, Closed2 (thetaForms M) W → relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) W = W) ∧

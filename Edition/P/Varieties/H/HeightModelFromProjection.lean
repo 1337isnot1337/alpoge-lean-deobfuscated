@@ -38,7 +38,7 @@ theorem projection_height_model : CoreFoundations → ProjectionHeightModel := b
   have pos : 0 < (s + 2) ^ (2 * ((s + 2) * (s + 2) ^ (s + 2))) := Nat.pow_pos (by omega)
   refine ⟨L, R, inferInstance, numFieldL, inferInstance, inferInstance, inferInstance, j ∘ x₀, t, χ', ?_, ⟨fun H m u => ?_, hUp.2⟩, t₁, fun z => evalHom (by rw [z, map_zero]), t₂,
     (hRoot.trans ((by omega : k ≤ s + 2).trans (Nat.le_mul_of_pos_right _ pos))).trans (Nat.le_add_right _ _),
-    fun α => PrimitiveElement2.discriminant_estimates_le_bound (by omega) b hτ (hq (s + 1) (k + 1) p K τ _ (by omega) (hSimple α))⟩
+    fun α => PrimitiveElement2.le_mul_of_le_mul_add_sum (by omega) b hτ (hq (s + 1) (k + 1) p K τ _ (by omega) (hSimple α))⟩
   · exact ((finrank_mul_finrank ℚ K L).ge.trans (Nat.mul_le_mul (by omega) dg)).trans (Nat.le_add_right _ _)
   · rw [← (o.field N K L _).2.1, ← g₁]
     exact hUp.1.2 H m u

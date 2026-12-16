@@ -52,7 +52,7 @@ theorem exists_imported_model_of_base_coordinates (lv : PureShimura2.F.Canonical
     (hHomogEval y t p (mp p).1).trans_ne (mul_ne_zero (pow_ne_zero _ (mul_ne_zero t0 n)) n)
   have : ∀ s, ∃ f, IsForm2 D.L D.y₀ (D.level2 M) (k * 2) f ∧
       ∀ y F, IsAdaptedFrame2 D.L D.y₀ y F → f F = Θ y s / d F ^ (k * 2) := fun s => by
-    have hThetaHomog : D.hFLe3 M (k * 2) (Θ · s) := by
+    have hThetaHomog : D.IsAutomorphicForm M (k * 2) (Θ · s) := by
       simp only [hΘ]
       exact ⟨HasLocalProductExpansion.eval_poly_mem_holomorphic_growth b.holomorphic _, fun γ u y v => (congrArg (eval · (μ s)) (funext fun i => (hAtZero3 i).2 γ u y v)).trans
         ((MixedShimura2.toFiltration_smul2 (hMuHomog s) _ (θ y)).trans (congrArg (· * _) (pow_mul _ _ _).symm))⟩

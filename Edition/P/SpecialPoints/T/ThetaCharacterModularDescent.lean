@@ -153,7 +153,7 @@ theorem period_data_of_canonical_heights (lv : F.CanonicalHeights2) : CutOutFrom
   obtain ⟨T, hT, n⟩ := bs.ratIndicator _ (m y u)
   exact (mul_eq_zero.1 ((map_mul _ _ _).symm.trans ((f2 P hP T hT).ge ⟨u, e T hT⟩).2)).resolve_left (by simpa only [map_prod, eval_X] using n)
 
-theorem forms_descend_holds (lv : F.CanonicalHeights2) (fr : HasLocalProductExpansion.LocalStructureStatement) (periodPoints2 : HermitianTransfer.DomainPointsHaveHermitianLifts) (left_supplement_of_base : HermitianTransfer.AnalyticFrameCoordinates) : DescentFromCharacterization := by
+theorem forms_descend_holds (lv : F.CanonicalHeights2) (fr : HasLocalProductExpansion.LocalStructureStatement) (periodPoints2 : HermitianTransfer.DomainPointsHaveHermitianLifts) (analyticFrameCoordinates : HermitianTransfer.AnalyticFrameCoordinates) : DescentFromCharacterization := by
   intro heights_statement_holds D g _ c τ M 𝒯 Λ p b 𝒥 ignoreExtra l h3 la p0 exists_injective_family_of_distinct_fibers hEvenB hChoices2 exceptionRateNNReal k f₀ hf
   have m := fun y u => (ignoreExtra y u).1.1
   obtain ⟨C, C0, hC⟩ := theta_char_norm_identity exceptionRateNNReal m
@@ -161,7 +161,7 @@ theorem forms_descend_holds (lv : F.CanonicalHeights2) (fr : HasLocalProductExpa
   obtain ⟨φ, a1, a2⟩ : D.IsHolomorphicAtIdentity fun x => f x ^ (p * b) / 𝒥 x ^ (b * k) := (HasLocalProductExpansion.holomorphic D).mul_mem ((HasLocalProductExpansion.holomorphic D).pow_mem f1 _)
     (HasLocalProductExpansion.isHolomorphicAtIdentity_inv ((HasLocalProductExpansion.holomorphic D).pow_mem exceptionRateNNReal.holomorphic.1 _) fun y u => pow_ne_zero _ (hC y u).1)
   obtain ⟨B₀, T, d, _, -, hBSpec, -, h⟩ := fr D
-  obtain ⟨B, _, _, b1, -, -, b2⟩ := left_supplement_of_base _ _ _ _ _ c D.mem
+  obtain ⟨B, _, _, b1, -, -, b2⟩ := analyticFrameCoordinates _ _ _ _ _ c D.mem
   have e := fun y u => (h y u).2.2.2.2.2 _ (b2 _ _ (ignoreExtra y u)).1
   have e1 : ∀ y ∈ D.X, φ (T (B (τ y))) = f y ^ (p * b) / 𝒥 y ^ (b * k) := fun y u => (congrArg φ (e y u).1).trans (a2 y u).symm
   have on : ∀ σ ∈ Siegel2.domain2 c.logHeight2, ∃ y ∈ D.X, τ y = σ := fun σ u => (periodPoints2 _ _ _ _ _ c D.mem σ u).imp fun y v =>

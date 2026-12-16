@@ -26,9 +26,9 @@ theorem product_bound_of_foundations : CoreFoundations → NonarchimedeanProduct
   rintro k T p q h m K _ _ y τ π z Ξ t w v expansionCoeffs o Λ s - ⟨c1, c2⟩ hv hLambda hl
   have d : k.factorial ∣ σ.factorial * ((σ + 1) ^ σ * (σ * σ * (σ + σ + 2) ^ σ + 1)) :=
     (Nat.factorial_dvd_factorial (by omega)).mul_right _
-  have n1 := discriminant_estimates_le_bound (show k + p + h + m ≤ σ by omega)
-  have hDiscM := discriminant_estimates_le_bound (show k + q + h + m ≤ σ by omega)
-  have hDisc0 := discriminant_estimates_le_bound (show k + q + h + 0 ≤ σ by omega)
+  have n1 := pow_mul_le_factorial_mul_of_sum_le (show k + p + h + m ≤ σ by omega)
+  have hDiscM := pow_mul_le_factorial_mul_of_sum_le (show k + q + h + m ≤ σ by omega)
+  have hDisc0 := pow_mul_le_factorial_mul_of_sum_le (show k + q + h + 0 ≤ σ by omega)
   beta_reduce
   generalize σ.factorial * ((σ + 1) ^ σ * (σ * σ * (σ + σ + 2) ^ σ + 1)) = A at d n1 hDiscM hDisc0 ⊢
   have hw0Le : w 0 ≤ 1 := by simp

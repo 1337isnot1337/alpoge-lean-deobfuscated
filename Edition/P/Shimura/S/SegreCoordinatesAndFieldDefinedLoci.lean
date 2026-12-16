@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3.M
 open MvPolynomial MixedShimura3.T
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (Closed2 formsOver ImportedModel)
 open MixedShimura2 (Over toFiltration_smul2 over_iff_exists_map over_X over_bind eval_bind growthRate kerFixedField)
 open MixedShimura2.C (over_rename2 normExponent eval_monomial_eq_mul ratio_mem_ratioField is_algebraic_of_mem2)
@@ -24,7 +24,7 @@ theorem over_finset_sum {τ : Type} {s : Finset τ} {f : τ → MvPolynomial κ 
   fun m => by rw [coeff_sum]; exact sum_mem fun i a => h i a m
 theorem over_finset_prod {τ : Type} {s : Finset τ} {f : τ → MvPolynomial κ ℂ} (h : ∀ i ∈ s, Over K (f i)) : Over K (∏ i ∈ s, f i) :=
   Finset.prod_induction f (Over K) (fun _ _ => MixedShimura2.Over.mul) (over_iff_exists_map.2 ⟨1, map_one _⟩) h
-theorem homogeneous_zero_iff_of_proportional {P : MvPolynomial κ ℂ} {n : ℕ} (h : P.IsHomogeneous n) {x y : κ → ℂ} : Orthogonal2 x y → (eval y P = 0 ↔ eval x P = 0) := by
+theorem homogeneous_zero_iff_of_proportional {P : MvPolynomial κ ℂ} {n : ℕ} (h : P.IsHomogeneous n) {x y : κ → ℂ} : NonzeroScalarProportional x y → (eval y P = 0 ↔ eval x P = 0) := by
   rintro ⟨s, s0, rfl⟩
   rw [toFiltration_smul2 h, mul_eq_zero_iff_left (pow_ne_zero _ s0)]
 theorem eval_segre_rename_left {P : MvPolynomial κ ℂ} {n : ℕ} (h : P.IsHomogeneous n) (u : κ → ℂ) (v : ι → ℂ) (j) :
@@ -39,7 +39,7 @@ theorem normalized_segre_coordinates {u : κ → ℂ} {v : ι → ℂ} {i j} (h 
   rcases c with c | c
   · exact (mul_div_mul_right _ _ (right_ne_zero_of_mul h)).trans (div_eq_inv_mul _ _)
   · exact (mul_div_mul_left _ _ (left_ne_zero_of_mul h)).trans (div_eq_inv_mul _ _)
-theorem proportional_of_segre_proportional {u u' : κ → ℂ} {v v' : ι → ℂ} (h : Orthogonal2 (htPos2 u v) (htPos2 u' v')) (a : htPos2 u' v' ≠ 0) : Orthogonal2 u u' ∧ Orthogonal2 v v' := by
+theorem proportional_of_segre_proportional {u u' : κ → ℂ} {v v' : ι → ℂ} (h : NonzeroScalarProportional (htPos2 u v) (htPos2 u' v')) (a : htPos2 u' v' ≠ 0) : NonzeroScalarProportional u u' ∧ NonzeroScalarProportional v v' := by
   obtain ⟨s, s0, e⟩ := h
   obtain ⟨⟨i, j⟩, a⟩ := Function.ne_iff.1 a
   have e : ∀ i j, u' i * v' j = s * (u i * v j) := fun i j => congrFun e (i, j)
@@ -70,8 +70,8 @@ theorem eval_segre_polynomial_substitution (F : κ' → MvPolynomial κ ℂ) (G 
       eval (htPos2 (fun i => eval u (F i)) fun j => eval v (G j)) P := by
   simp only [eval_bind, map_mul, eval_rename]; rfl
 theorem segre_closed_of_polynomial_maps {φ' : A → κ' → ℂ} {ψ' : A → ι' → ℂ} (F : κ' → MvPolynomial κ ℂ) (G : ι' → MvPolynomial ι ℂ) (o : ∀ i, Over K (F i))
-    (o' : ∀ i, Over K (G i)) (h : ∀ p ∈ X, (φ p ≠ 0 ∧ ψ p ≠ 0) ∧ ∀ a : ℂ, a ≠ 0 → Orthogonal2 (φ' p) (fun i => eval (a • φ p) (F i)) ∧
-      Orthogonal2 (ψ' p) fun i => eval (a • ψ p) (G i)) (c : Closed2 X (formsOver (fun p => htPos2 (φ' p) (ψ' p)) K) W) :
+    (o' : ∀ i, Over K (G i)) (h : ∀ p ∈ X, (φ p ≠ 0 ∧ ψ p ≠ 0) ∧ ∀ a : ℂ, a ≠ 0 → NonzeroScalarProportional (φ' p) (fun i => eval (a • φ p) (F i)) ∧
+      NonzeroScalarProportional (ψ' p) fun i => eval (a • ψ p) (G i)) (c : Closed2 X (formsOver (fun p => htPos2 (φ' p) (ψ' p)) K) W) :
     Closed2 X (formsOver (fun p => htPos2 (φ p) (ψ p)) K) W := by
   obtain ⟨s, c⟩ := closed_iff_common_zero_locus.1 c
   refine segre_closed_of_scaled_vanishing (fun p m => (h p m).1) s fun p m a b a0 exists_injective_family_of_distinct_fibers z => c p m ?_
@@ -79,7 +79,7 @@ theorem segre_closed_of_polynomial_maps {φ' : A → κ' → ℂ} {ψ' : A → �
   have e := fun q m a b a0 exists_injective_family_of_distinct_fibers => homogeneous_zero_iff_of_proportional hP (tensor_proportional2 ((h q m).2 a a0).1 ((h q m).2 b exists_injective_family_of_distinct_fibers).2)
   exact (e p m a b a0 exists_injective_family_of_distinct_fibers).1 ((eval_segre_polynomial_substitution F G P _ _).symm.trans (z _ (over_bind hPDeg2 _ fun c => (over_rename2 (o _) _).mul
     (over_rename2 (o' _) _)) fun q u a b a0 exists_injective_family_of_distinct_fibers => (eval_segre_polynomial_substitution F G P _ _).trans ((e q (s u) a b a0 exists_injective_family_of_distinct_fibers).2 (w q u))))
-theorem proportional_eval_scaled_variables (u : κ → ℂ) {a : ℂ} (h : a ≠ 0) : Orthogonal2 u fun i => eval (a • u) (.X i) := ⟨a, h, funext fun _ => eval_X _⟩
+theorem proportional_eval_scaled_variables (u : κ → ℂ) {a : ℂ} (h : a ≠ 0) : NonzeroScalarProportional u fun i => eval (a • u) (.X i) := ⟨a, h, funext fun _ => eval_X _⟩
 
 theorem stateAt : ProductModelCriterion := fun A A' κ κ' _ _ X X' θ θ' 𝒯 hT m m' => by
   classical

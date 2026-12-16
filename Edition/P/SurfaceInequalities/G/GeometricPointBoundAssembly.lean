@@ -63,10 +63,10 @@ theorem geometric_point_of_estimates : GeometricPointStep := by
     hMean.map₂ (fun a _ => -1 * a) _ _ (by simp) hTransferFst hTransferFst
   have hAffineComb : IsAdmissiblePlaceFunction ((x • fun β : NormalizedPlace L t => D.discriminant_estimates_le_bound.cappedLocalBound (valuationToAbsoluteValue β.1)) + fun β => D.discriminant_estimates_le_bound.determinantNorm (valuationToAbsoluteValue β.1)) :=
     hMean.map₂ (fun a b => a + b) _ _ (by simp) s1 v1
-  have e : (fun β : NormalizedPlace L t => D.discriminant_estimates_le_bound.auxiliary_structure_of_components (valuationToAbsoluteValue β.1)) = ((x • fun β : NormalizedPlace L t => D.discriminant_estimates_le_bound.cappedLocalBound (valuationToAbsoluteValue β.1)) +
+  have e : (fun β : NormalizedPlace L t => D.discriminant_estimates_le_bound.localDetVolumeTerm (valuationToAbsoluteValue β.1)) = ((x • fun β : NormalizedPlace L t => D.discriminant_estimates_le_bound.cappedLocalBound (valuationToAbsoluteValue β.1)) +
       fun β => D.discriminant_estimates_le_bound.determinantNorm (valuationToAbsoluteValue β.1)) + (-1 : ℝ) • fun β : NormalizedPlace L t => D.discriminant_estimates_le_bound.baseVolume (valuationToAbsoluteValue β.1) := by
     funext β
-    simp only [AuxiliaryCoordinates2.auxiliary_structure_of_components, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    simp only [AuxiliaryCoordinates2.localDetVolumeTerm, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
     ring
   have hx0 : 0 ≤ x := by
     have : (2 : ℝ) ≤ S.m := by exact_mod_cast hm

@@ -83,7 +83,7 @@ private theorem second_nonneg_lt_y {ω : logT (WittPolynomials.CoordIndex dep)} 
     (β : WittPolynomials.CoordIndex dep) : 0 ≤ (ω β).2 ∧ (ω β).2 < S.P.y ω β := by
   have := (h.1 β).2
   unfold lowerUnit at this
-  exact ⟨(h.2 β).1, by unfold Orthogonal2.y; linarith⟩
+  exact ⟨(h.2 β).1, by unfold AuxiliaryEstimateParameters.y; linarith⟩
 private theorem dim_cell_inf_shift_le (β : WittPolynomials.CoordIndex dep) :
     size2 (S.X.C.cell (S.P.boundedStrip ∩ {ω | ∀ β', S.P.y ω β' ≤ 2 * S.sizeCeiling + 2}) ⊓
       S.X.Y (Pi.single β (S.p ^ β.1.2)) (Pi.single β 1) 0 (S.P.A + S.P.Δ - 5 - S.sizeCeiling)) ≤
@@ -97,7 +97,7 @@ private theorem dim_cell_inf_shift_le (β : WittPolynomials.CoordIndex dep) :
     have hk : (1 : ℝ) ≤ coordLevel dep β + 1 := le_add_of_nonneg_left (Nat.cast_nonneg _)
     have e : (coordLevel dep β * (ω β).1 + (ω β).2 : ℝ) / (coordLevel dep β + 1) +
         (S.P.A + S.P.Δ) / (coordLevel dep β + 1) = (ω β).1 + ((ω β).2 + S.P.y ω β) / (coordLevel dep β + 1) := by
-      unfold Orthogonal2.y
+      unfold AuxiliaryEstimateParameters.y
       field_simp
       ring
     have := div_le_self (a := (ω β).2 + S.P.y ω β) (by linarith) hk

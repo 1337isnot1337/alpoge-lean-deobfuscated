@@ -11,7 +11,7 @@ noncomputable section
 namespace PureShimura2.W.estimates6
 open MvPolynomial
 
-theorem scale_transfer_props {σ R S : Type} [CommRing R] [CommRing S] (φ : R →+* S) {w : σ → ℕ} {P : MvPolynomial σ R} {j : ℕ}
+theorem eval2_pow_mul_of_isWeightedHomogeneous {σ R S : Type} [CommRing R] [CommRing S] (φ : R →+* S) {w : σ → ℕ} {P : MvPolynomial σ R} {j : ℕ}
     (h : IsWeightedHomogeneous w P j) (l : S) (x : σ → S) :
     eval₂ φ (fun i => l ^ w i * x i) P = l ^ j * eval₂ φ x P := by
   rw [eval₂_eq, eval₂_eq, Finset.mul_sum]
@@ -21,7 +21,7 @@ theorem scale_transfer_props {σ R S : Type} [CommRing R] [CommRing S] (φ : R �
   exact congrArg _ (Finset.prod_congr rfl fun i _ => by rw [mul_pow, ← pow_mul, smul_eq_mul, mul_comm (w i)])
 theorem eval_scale_homogeneous {σ R S : Type} [CommRing R] [CommRing S] (φ : R →+* S) {P : MvPolynomial σ R} {j : ℕ}
     (h : IsHomogeneous P j) (l : S) (x : σ → S) : eval₂ φ (fun i => l * x i) P = l ^ j * eval₂ φ x P := by
-  simpa using scale_transfer_props φ (w := 1) h l x
+  simpa using eval2_pow_mul_of_isWeightedHomogeneous φ (w := 1) h l x
 
 theorem weightedHomogeneous_aeval {σ τ : Type} {w : σ → ℕ} {w' : τ → ℕ} {g : τ → MvPolynomial σ ℂ}
     (hg : ∀ o, IsWeightedHomogeneous w (g o) (w' o)) {F : MvPolynomial τ ℂ} {j : ℕ} (h : IsWeightedHomogeneous w' F j) :

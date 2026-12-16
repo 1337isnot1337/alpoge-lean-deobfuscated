@@ -17,7 +17,7 @@ open W (IntegralBoundedRelation BoundedSeminormKernelGenerators)
 open Siegel2 (siegelProof bound_of_combined_polynomial_families)
 variable {D : Datum2} {Γ : Subgroup (IntGL D.n)} {κ κ' : Type} {β β' : ℝ}
 
-theorem admissible_of_choice (hL : Siegel2.GramDeterminantBounds) {g M : ℕ} {δ : Siegel2.SubFamily g} (h : δ ∈ Siegel2.diagonal_equalizer_stable g M) : ∀ τ ∈ siegelProof g, Siegel2.Orthogonal2 (bound_of_combined_polynomial_families M τ) (bound_of_combined_polynomial_families M (Siegel2.act2 δ.1 τ)) := by
+theorem proportional_act_of_mem_stable (hL : Siegel2.GramDeterminantBounds) {g M : ℕ} {δ : Siegel2.SubFamily g} (h : δ ∈ Siegel2.diagonal_equalizer_stable g M) : ∀ τ ∈ siegelProof g, Siegel2.NonzeroScalarProportional (bound_of_combined_polynomial_families M τ) (bound_of_combined_polynomial_families M (Siegel2.act2 δ.1 τ)) := by
   obtain ⟨l1, routing_lower_bound, hBound, hSpec⟩ := hL g
   have mul : ∀ x y : Siegel2.SubFamily g, ∀ τ ∈ siegelProof g, Siegel2.act2 y.1 τ ∈ siegelProof g ∧ Siegel2.act2 (x * y).1 τ = Siegel2.act2 x.1 (Siegel2.act2 y.1 τ) :=
     fun x y τ m => by
@@ -55,7 +55,7 @@ theorem eval_weightedHomogeneous_mem {p j : ℕ} {w : κ → ℕ} {u : Vec2 D.n 
   (fun o => (mem_coefficientSpace_iff2.1 (h o)).1) P, fun γ g y m => by
     rw [show u (act2 γ y) = fun o => (D.idx5 (domainActionMatrix D γ) y ^ p) ^ w o * u y o from funext fun o =>
       (modular_transform_eq (h o) g m).trans (by rw [pow_mul]), pow_mul]
-    exact W.estimates6.scale_transfer_props (RingHom.id ℂ) q _ _⟩
+    exact W.estimates6.eval2_pow_mul_of_isWeightedHomogeneous (RingHom.id ℂ) q _ _⟩
 theorem weight_zero_const (i : D.IsAnalyticallyIrreducible D.X) (L : Γ ≤ D.level2 3) (d : Module.Finite ℂ (automorphicSpace D Γ 0)) {f} (h : coefficientSpace D Γ 1 0 f) : ∃ c, ∀ y ∈ D.X, f y = c := by
   haveI := hermitianDomain2 i
   have := isIntegral_of_smul_mem_submodule (automorphicSpace D Γ 0) ((Submodule.ne_bot_iff _).2 ⟨1, fun _ _ _ _ _ => by simp, one_ne_zero⟩)
@@ -91,7 +91,7 @@ theorem tripleUltrafilter (routing_lower_bound : Siegel2.GramDeterminantBounds) 
     obtain ⟨δ, d1, d2⟩ := u γ a.2
     obtain ⟨_, _, -, -, sg⟩ := hKCond.lieCenter
     have st := (mu M M0 ((Dvd.intro _ rfl).trans d)).2 δ fun i j => Dvd.dvd.trans ⟨3, by push_cast; ring⟩ (d1 i j)
-    obtain ⟨σ, -, e⟩ := admissible_of_choice routing_lower_bound st _ (sg y (mem_fixedSet_one_iff.2 m)).1
+    obtain ⟨σ, -, e⟩ := proportional_act_of_mem_stable routing_lower_bound st _ (sg y (mem_fixedSet_one_iff.2 m)).1
     have := hKAux.eqv γ (L.1 a.1) δ (fun i j => Dvd.dvd.trans ⟨2 * M ^ 2, by push_cast; ring⟩ (d1 i j)) (by simp)
       (fun y m => d2 y m.1) y (mem_fixedSet_one_iff.2 m)
     rw [totalVariationDistance, totalVariationDistance, d2 y m, e, Pi.smul_apply, smul_eq_mul, mul_pow, hCOneCond δ σ _ (sg y (mem_fixedSet_one_iff.2 m)).1 st e, ← mul_assoc, this, mul_one,

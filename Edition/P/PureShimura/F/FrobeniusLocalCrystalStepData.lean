@@ -117,7 +117,7 @@ structure Environment (D : Datum2) (C : D.ThetaFamilyData) (p : ℕ) [Fact p.Pri
   cm : ∀ y ∈ D.X, D.sd y = 0 → normProduct.inSomeLocalChart w C y
   hPowLe45 : ¬ r ∣ 3
 variable {D : Datum2} {C : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] (e : Environment D C p)
-abbrev hFLe3 := Matrix (Fin e.s.N) (Fin D.n) ℂ
+abbrev EnvironmentMatrix := Matrix (Fin e.s.N) (Fin D.n) ℂ
 def Environment.selectCoordinateBlock {M : ℕ} (a : normProduct.GaussianRayAgreement e.w C e.s M) (φ : a.R →+* a.R) : LocalAlgebraicChart e.s.N e.s.m a.R := ⟨a.t, a.d, a.A, φ, e.Φ a φ⟩
 def auxWidth {n : ℕ} (p : ℕ) (α : SquareMatrix n ℚ) : SquareMatrix n (HasBoundedProjectiveCoords p) := α.map fun x _ => (x : ℚ_[_])
 def congruentModAwayFromP {n : ℕ} (M : ℕ) (a b : SquareMatrix n (HasBoundedProjectiveCoords p)) : Prop := ∀ i j q, ‖(a - b) i j q‖ ≤ ‖(M : ℚ_[q.1.1])‖
@@ -132,7 +132,7 @@ def Environment.hImageMem4 : Set (SquareMatrix D.n (HasBoundedProjectiveCoords p
 structure CoordinateFamily where
   y : Vec2 D.n ℝ
   a : SquareMatrix D.n (HasBoundedProjectiveCoords p)
-  E : hFLe3 e
+  E : EnvironmentMatrix e
 variable {e}
 def CoordinateFamily.withinBounds (P : CoordinateFamily e) : Prop := normProduct.inSomeLocalChart e.w C P.y ∧ P.a ∈ LinearGroup D p
 def CoordinateFamily.height_properties_of_number_field_eq (P : CoordinateFamily e) (η : SquareMatrix D.n (HasBoundedProjectiveCoords p)) : CoordinateFamily e := ⟨P.y, P.a * η, P.E⟩
