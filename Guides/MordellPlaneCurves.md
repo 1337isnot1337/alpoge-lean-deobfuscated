@@ -48,6 +48,38 @@ The bullets above summarize `auxiliary_function_of_local_bounds` in `P.M17647` (
 
 This is why both constants are explicit. The bound on $j$ multiplies the number of ramified places by the largest exponent, and the bound on $c$ adds the primitive-element exceptions to at most one bad shift per ramified place. Together they fit under the factor $(\delta+2)^{12}(\Lambda+1)$ recorded in `BoundedAdaptedGeneratorExists` (`P.M39105`).
 
+### The exceptional subspace, the ramified place count and integrality
+
+Steps 1 and 3 use three helpers by statement. Their proofs are opened here. The local estimate packages they consume stay inputs.
+
+**The exceptional subspace is defined by failure.** For a coefficient vector $c$, write $w_c$ for the weighted derivative of the quotient in `weightedDerivativeOfQuotient`. The subspace $W_v$ is the set of $c$ with $|\partial w_c|_v<\exp(e-1)$ ([definition and proof](../Edition/P/ExplicitBounds/G/GenericDerivativeAtRamifiedPlaces.lean#L145-L187), `P.M67399`).
+
+It is a subspace because $c\mapsto w_c$ is additive and homogeneous ([linearity](../Edition/P/ExplicitBounds/G/GenericDerivativeAtRamifiedPlaces.lean#L101-L109)). Constants from $\overline{\mathbb Q}$ have valuation at most $1$ at $v$. So scaling cannot raise $|\partial w_c|_v$.
+
+Properness needs one good vector. The uniformizer input supplies $c_0$ together with the value $\exp(-1)$. The pole-clearing input identifies $|w_{c_0}|_v$ with that value. Then the uniformizer derivative estimate gives $|\partial w_{c_0}|_v=\exp(e-1)$. So $c_0\notin W_v$.
+
+Outside $W_v$ the reverse inequality is the only issue. Every $w_c$ satisfies $|w_c|_v\le1$ ([bound](../Edition/P/ExplicitBounds/G/GenericDerivativeAtRamifiedPlaces.lean#L111-L143)). The numerator sum is at most $1$ because $|t|_v\le1$ and $|y|_v\le1$. The denominator $\Delta(t)$ has valuation $\exp(-em)$, where $m$ is the multiplicity of $b$ as a root of $\Delta$.
+
+Here $m\le\deg\Delta\le2\delta^3$ and $e\le\delta$, so $em\le2\delta^4$. The quotient is therefore at most $\exp(2\delta^4)$. The pole-clearing input absorbs exactly this allowance. It applies because $R(b)=0$ and $R'(b)\ne0$ at a root $b$ of $\Delta$. Separability of $R$ gives the second fact.
+
+With $|w_c|_v\le1$, the integral derivative estimate gives $|\partial w_c|_v\le\exp(e-1)$. Membership failure gives the reverse inequality. Hence equality outside $W_v$.
+
+**Ramified places lie over roots of $\Delta$.** The count is `ramified_places_finite_and_card_le` ([proof](../Edition/P/ExplicitBounds/R/RamifiedPlacesAndDerivativeValuations.lean#L169-L206), `P.M09587`). Let $S$ be the roots in $\overline{\mathbb Q}$ of the mapped polynomial $\Delta$. Roots are at most the degree, so $|S|\le2\delta^3$.
+
+Each finite ramified place lies over some $b\in S$. The uniformizer input gives $\Delta(b)=0$ at its branch value. Over a fixed $b$ there are at most $\delta$ places. The finite place input bounds the fiber by the covering degree, and the covering degree is at most $\delta$.
+
+So the ramified places number at most $2\delta^3\cdot\delta=2\delta^4$. Finiteness comes from the same bound, read as an extended cardinal estimate.
+
+**Integrality is checked place by place.** The third helper is `iterated_quotient_is_integral` ([proof](../Edition/P/ExplicitBounds/I/IntegralityOfTransformedQuotients.lean#L65-L122), `P.M57891`). The finite place input reduces integrality over $\overline{\mathbb Q}[t]$ to one check. At every place $v$ with $|t|_v\le1$, the transformed quotient must have valuation at most $1$.
+
+Such a place lies over a value $b$ with index $e\le\delta$. As above, $\Delta(t)$ has valuation $\exp(-em)$ for the root multiplicity $m$ of $b$. Also $|y|_v\le1$, so every evaluated numerator polynomial has valuation at most $1$.
+
+If $\Delta(b)=0$, then $m\le2\delta^3$ and $em\le2\delta^4$. The quotient $A(t,y)/\Delta(t)$ is at most $\exp(2\delta^4)$. The pole-clearing input applies, again using $R(b)=0$ and $R'(b)\ne0$. It returns valuation at most $1$ after the weighted derivative.
+
+If $\Delta(b)\ne0$, then $m=0$ and $\Delta(t)$ has valuation $1$. The numerator bound rewrites the transformed quotient as an evaluated polynomial divided by a power of $\Delta(t)$. The numerator has valuation at most $1$. The denominator power has valuation $1$. So the value is at most $1$ in this case too.
+
+The packages behind these proofs remain inputs. They are the finite place bounds, the pole-clearing operator bounds, the uniformizer bound, the local derivative estimate and the numerator bound.
+
 ## Why the denominator degree exceeds twice the covering degree
 
 The crucial lemma is `v796865` in `P.M62953 31–256`. Its compact statement appears in `P.M39105 87–92`. It gives $N\ge2$ and an integer $0\le l\le |S|N$ such that **every** representation
