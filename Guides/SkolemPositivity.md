@@ -156,8 +156,14 @@ An interpolation result then gives a denominator $D$ and polynomials $P_i$ of de
 Both $D u_m$ and the exponential polynomial satisfy the same recurrence ([L145-L169](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L145-L169)).
 Agreement at the first $k$ values therefore gives agreement everywhere ([L170-L171](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L170-L171)).
 Last, $\tau$ permutes the roots and preserves each root count, which gives the index $j$ with $\alpha_j=\tau(\alpha_i)$ and $\mu_j=\mu_i$ ([L172-L190](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L172-L190)).
-The root integrality and house bound and the recurrence facts for exponential polynomials are cited by statement in this proof.
-The interpolation result is traced next.
+The recurrence facts for exponential polynomials are cited by statement in this proof.
+
+*The characteristic-root bound.* The expansion identifies the characteristic polynomial over $K$ with the image of the integer polynomial in the reversed recurrence convention, then passes the resulting root bounds to interpolation ([L117-L120](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L117-L120), [L131-L140](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L131-L140)).
+In [`recurrence_root_integral_bounded`](../Edition/P/Roth/R/RecurrenceRootIntegralityBound.lean#L60-L67) (`w616460`, `P.M65044 54–61`), the integer characteristic polynomial is monic because all terms subtracted from $X^k$ have degree below $k$. It is therefore a witness that each root is integral ([L42-L50](../Edition/P/Roth/R/RecurrenceRootIntegralityBound.lean#L42-L50), [L60-L62](../Edition/P/Roth/R/RecurrenceRootIntegralityBound.lean#L60-L62)).
+Under any embedding into $\mathbb C$, a root maps to a number $z$ satisfying $z^k=\sum_{i<k}a_i z^i$, since the embedding fixes the integer coefficients ([L52-L58](../Edition/P/Roth/R/RecurrenceRootIntegralityBound.lean#L52-L58), [L63-L67](../Edition/P/Roth/R/RecurrenceRootIntegralityBound.lean#L63-L67)).
+If $r=|z|>H+1$, the triangle inequality gives $r^k\le H\sum_{i<k}r^i$ ([L16-L33](../Edition/P/Roth/R/RecurrenceRootIntegralityBound.lean#L16-L33)).
+Multiplying by $r-1>0$ and summing the geometric series gives $(r-1)r^k\le H(r^k-1)\le Hr^k$, contradicting $r-1>H$ and $r^k>0$ ([L34-L40](../Edition/P/Roth/R/RecurrenceRootIntegralityBound.lean#L34-L40)).
+So the house is at most $H+1$, the bound needed for the bases in interpolation.
 
 *The interpolation result.* [`interpolation_bound_of_uniqueness`](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L70-L131) uses the initial vanishing result proved below. For distinct nonzero bases, vanishing at the first $k$ values forces every coefficient polynomial satisfying the degree bounds to be zero.
 Index the unknown coefficients by pairs $(i,j)$ with $j<\mu_i$, so there are $k=\sum_i\mu_i$ of them ([L73-L75](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L73-L75)).
