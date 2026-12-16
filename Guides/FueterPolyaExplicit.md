@@ -364,6 +364,20 @@ Replacing the finite factor of $x$ by that of $x'$ via `hF` yields $\mathrm{relH
 Taking $\log$ (legitimate since $\mathrm{relH}(x')>0$) and dividing by $[K:\mathbb Q]>0$ gives the two claims: the first by monotonicity of $\log$ alone, the second from $\log\mathrm{relH}(x)\le[K:\mathbb Q]\log n+\log\mathrm{relH}(x')$ (`Real.log_mul`, `Real.log_pow`) ([lines 141–152](../Edition/P/Roth/Z/ZeroSumTailHeightComparison.lean#L141-L152), `P.M45540 135–146`).
 Note the loss is only $\log n$: the finite places contribute nothing, by the equality above.
 
+### The coordinate-sum discriminant identity (`P.M02406`)
+
+[`hhNonneg2`](../Edition/P/Roth/S/SubspaceAndRadicalBoundStatements.lean#L18) (`w767044`, `P.M41196 12`) is $\operatorname{hh}(L)=1+\operatorname{listHeight2}(L)+\log|\operatorname{discr}K|$, and the claim is [`sumCoordinateFormsDiscriminantIdentity`](../Edition/P/Roth/Z/ZeroSumProximityAndBoundDefinitions.lean#L41-L42) (`w602839`, `P.M96122 36–37`): $\operatorname{hh}(L)=\Delta_K:=1+\log|\operatorname{discr}K|$ for $L$ the coordinate-sum forms.
+It suffices to show $\operatorname{listHeight2}(L)=0$.
+
+Every entry of every such form is $0$ or $1$: by definition the entry is $1$ if $r=0$ or $r=j.\mathrm{succ}$, else $0$, obtained by `unfold` and `split_ifs` ([`sum_coordinate_forms_eq_zero_or_one`](../Edition/P/Roth/C/CoordinateSumFormHeightFormula.lean#L18-L21), `w099725`, `P.M02406 12–15`).
+
+For any $y$ with values in $\{0,1\}$, both local norms of $\mathrm{Fin.cons}\,1\,y$ equal $1$.
+Indeed the norm is $\le1$ because each entry has norm $0$ or $1$ (`ciSup_le`), and $\ge1$ because the $0$th entry is $1$ (`le_ciSup` at $0$, `map_one`).
+This is proved once at infinite places ([lines 23–30](../Edition/P/Roth/C/CoordinateSumFormHeightFormula.lean#L23-L30), `w617728`, `P.M02406 17–24`) and once at finite places ([lines 32–39](../Edition/P/Roth/C/CoordinateSumFormHeightFormula.lean#L32-L39), `w611941`, `P.M02406 26–33`).
+
+Hence $\mathrm{formHeight2}(L_r)=h(\mathrm{cons}\,1\,(L_r))=0$: the relative height is a product of $1$'s, $\log1=0$ ([`form_height_sum_coordinate_forms`](../Edition/P/Roth/C/CoordinateSumFormHeightFormula.lean#L41-L44), `w595727`, `P.M02406 35–38`).
+`listHeight2` is the supremum over $r$ of these, so it is $0$ by `simp`; unfolding `hhNonneg2` and rewriting `add_zero` gives $\operatorname{hh}(L)=1+\log|\operatorname{discr}K|$ ([`sum_coordinate_forms_discriminant_identity`](../Edition/P/Roth/C/CoordinateSumFormHeightFormula.lean#L46-L52), `w650896`, `P.M02406 40–46`).
+
 ## Compare the other rational statement
 
 The [rational part of the conjecture](../EntryPoints/project-05/FueterPolyaConjectureB.lean#L272-L297) uses a different choice, $A=U(2,1,0)+U(3,1,0)$ with its own choice of the function $U$, and states $n>24+2A$.
