@@ -2,6 +2,15 @@
 Analyzes block matrices built from a complex structure squaring to minus one, computing
 entries, determinants, real and imaginary parts, invertibility of sums and how commutator
 shifts change the components.
+
+The key cancellation follows from H² = −1. Set P = H − i·1 and Q = H + i·1.
+Then PH = −iP and HQ = iQ, so P(HZ − ZH)Q = −2iPZQ. Adding 2iZ to the
+commutator therefore gives P(HZ − ZH + 2iZ)Q = 0.
+
+If HX − XH = −2iX, multiply this equation on the left and on the right by H.
+Adding the two resulting equations gives H²X − XH² = −2i(HX + XH).
+Since H² = −1, we get HX + XH = 0. Combining this sum with the original
+difference gives HX = −iX and XH = iX.
 -/
 
 import P.MixedShimura.A.AnalyticUniformizationFramework
@@ -27,18 +36,18 @@ theorem of_real_matrix_mul2 {a b c : Type} [Fintype b] (A : Matrix a b ℝ) (B :
 end
 section
 variable {𝒜 : Type} [Ring 𝒜] [Algebra ℂ 𝒜] {H H₀ X : 𝒜}
-theorem hK6 (h : H * H = -1) : (H - I • 1) * H = -I • (H - I • 1) ∧ H * (H + I • 1) = I • (H + I • 1) ∧
+theorem complex_structure_factor_identities (h : H * H = -1) : (H - I • 1) * H = -I • (H - I • 1) ∧ H * (H + I • 1) = I • (H + I • 1) ∧
     (H - I • 1) * (H + I • 1) = 0 ∧ (H + I • 1) * (H - I • 1) = 0 := by
   simp only [sub_mul, mul_add, add_mul, mul_sub, h, smul_mul_assoc, mul_smul_comm, one_mul, mul_one]
   refine ⟨?_, ?_, ?_, ?_⟩ <;> match_scalars <;> simp
-theorem k1_2 (h : H * H = -1) (Z : 𝒜) : (H - I • 1) * (H * Z - Z * H + (2 * I) • Z) * (H + I • 1) = 0 := by
-  obtain ⟨a, b, -⟩ := hK6 h
+theorem shifted_commutator_vanishes_between_factors (h : H * H = -1) (Z : 𝒜) : (H - I • 1) * (H * Z - Z * H + (2 * I) • Z) * (H + I • 1) = 0 := by
+  obtain ⟨a, b, -⟩ := complex_structure_factor_identities h
   generalize H - I • 1 = P at *
   generalize H + I • 1 = Q at *
   rw [mul_add, mul_sub, ← mul_assoc, a, add_mul, sub_mul, mul_assoc P (Z * H), mul_assoc Z, b]
   simp only [smul_mul_assoc, mul_smul_comm, mul_assoc]
   module
-theorem k2 (h : H * H = -1) (e : H * X - X * H = -(2 * I) • X) : H * X = -I • X ∧ X * H = I • X := by
+theorem left_right_eigenvalues_of_commutator (h : H * H = -1) (e : H * X - X * H = -(2 * I) • X) : H * X = -I • X ∧ X * H = I • X := by
   have a : H * _ = H * _ := congrArg (H * ·) e
   have b : _ * H = _ * H := congrArg (· * H) e
   rw [mul_sub, ← mul_assoc, h, mul_smul_comm, neg_one_mul] at a
@@ -50,9 +59,9 @@ theorem k2 (h : H * H = -1) (e : H * X - X * H = -(2 * I) • X) : H * X = -I �
 theorem hLower8 (h : H * H = -1) (h₀ : H₀ * H₀ = -1) (u : IsUnit (H + H₀)) (x : X * H₀ = I • X) {c : ℂ}
     (e : (H - I • 1) * (c • H₀ + X) * (H + I • 1) = 0) : (H - I • 1) * (c • (H₀ + I • 1) + X) = 0 := u.mul_left_eq_zero.1 (by
   rw [show H + H₀ = (H + I • 1) + (H₀ - I • 1) by abel, mul_add _ (H + I • 1), mul_assoc _ _ (H₀ - I • 1), add_mul _ X, smul_mul_assoc,
-    (hK6 h₀).2.2.2, mul_sub X, x, mul_smul_comm, mul_one, sub_self, smul_zero, add_zero, mul_zero, add_zero, smul_add, add_right_comm,
+    (complex_structure_factor_identities h₀).2.2.2, mul_sub X, x, mul_smul_comm, mul_one, sub_self, smul_zero, add_zero, mul_zero, add_zero, smul_add, add_right_comm,
     mul_add _ _ (c • I • 1), add_mul _ _ (H + I • 1), e, mul_smul_comm, mul_smul_comm, mul_one, smul_mul_assoc, smul_mul_assoc,
-    (hK6 h).2.2.1, smul_zero, smul_zero, add_zero])
+    (complex_structure_factor_identities h).2.2.1, smul_zero, smul_zero, add_zero])
 end
 variable {g r : ℕ} {T T' : CoordinateFamily (g + r)}
 section
