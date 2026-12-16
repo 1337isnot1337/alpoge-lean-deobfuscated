@@ -371,6 +371,85 @@ $\rho$ exists, and the returned site has the stated reverse property
 Note the direction of the argument: forward specialization $X.x\to y$ is `sp`; the converse for bounded $\rho$ is not
 formal, and is bought precisely by genericity plus the vanishing bound.
 
+### Project-09: a witness on every chart, then one bounded search
+
+The target is a partial recursive function of $((N,w,G,H),d)$, returning $C$ with $h_F(y)\le C L_F$ on the cones,
+under irreducibility of $w$, its root $\theta$, scale closure of both cone lists, and hyperbolicity modulo the second
+cone. The search interface is `EffectiveHeightSearch`: a computable $c(s,d)$, a recursively enumerable predicate $P$,
+soundness (a witness bounds every solution), and completeness (if every solution generates `ImportedGeneralCase`, a
+witness exists)
+([ArithmeticSearchStatementInterfaces:29-31](../Edition/P/Arithmetic/A/ArithmeticSearchStatementInterfaces.lean#L29-L31)).
+Three derived steps are proved; the inputs are the closure hypotheses, `EffectiveHeightSearch`, and two
+general-case inputs discussed at the end.
+
+**Charts are definable.** A chart point is $x$ with $w(x_0)=0$, all $G$-equations vanishing at $\operatorname{trunc}_N
+x$ (coordinates $x_0,\dots,x_N$, then $0$), some $H$-equation nonzero there, and $x_{b+1}=1$
+([HyperbolicConeChartDefinability:16-22](../Edition/P/Arithmetic/H/HyperbolicConeChartDefinability.lean#L16-L22)).
+`definable_cone_chart_rel` assembles this from the closures: the graph of truncation is definable by an `ite` on
+$i<N+1$, evaluation of the coded polynomials is definable, and the four clauses are $w$-equation, a universal over the
+list $G$, an existential over the list $H$, and the chart equation, conjoined
+([HyperbolicConeChartDefinability:24-48](../Edition/P/Arithmetic/H/HyperbolicConeChartDefinability.lean#L24-L48)). The
+resulting code $E$ and its specification are used in both directions below.
+
+**Hyperbolicity gives the general case on a chart field.** Fix the chart ($b$, with $y_j=x_{j+1}$ and $y_b=1$) and a
+root $\theta$ of $w$ with $x_0=\theta$. A coded polynomial $c$ becomes a polynomial over $\mathbb Q(\theta)$ by
+substituting the generator for the first variable; evaluating at $z$ over $\mathbb C$ recovers $c(\theta,z)$, and
+$c(\theta,z)$ is the sum of the evaluations of its homogeneous components
+([HyperbolicConeChartDefinability:62-78](../Edition/P/Arithmetic/H/HyperbolicConeChartDefinability.lean#L62-L78)).
+Scale closure of the $G$-cone forces every homogeneous component of every $G$-equation to vanish at $y$: scale $y$ by
+arbitrary scalars and compare homogeneous degrees
+([HyperbolicConeChartDefinability:80-82](../Edition/P/Arithmetic/H/HyperbolicConeChartDefinability.lean#L80-L82)).
+Since some $H$-equation $c$ is nonzero at $y$, not all its components vanish there, else the sum would; choose $e$
+with component $h_e(y)\ne0$. Now hyperbolicity is applied with $S=Z_G(\theta)\setminus\{0\}$, $\Delta=Z_H(\theta)$,
+$h=h_e$: the cone clause holds because any $z\ne0$ agreeing with $y$ on all homogeneous vanishings kills every
+$G$-equation componentwise; $h$ vanishes on $\Delta$ by the same component argument with $H$ in place of $G$; and
+$h_e(y)\ne0$ by choice. The conclusion `ImportedGeneralCase` of $\mathbb Q(\theta,y)$ is then transported along the
+equality of the $\mathbb Q$-field it generates, i.e. $\operatorname{adjoin}\mathbb{Q}(\{\theta\}\cup\operatorname{range}y)=\mathtt{prefixField}(N{+}1,x)$, and invariance of the general case under field isomorphism
+([HyperbolicConeChartDefinability:84-125](../Edition/P/Arithmetic/H/HyperbolicConeChartDefinability.lean#L84-L125)).
+For an arbitrary admissible $x$ whose $x_0$ is some other root, irreducibility of $w$ gives $\sigma$ with
+$\sigma(x_0)=\theta$; definability transports admissibility to $\sigma\circ x$, the previous paragraph applies, and
+`prefixField` commutes with $\sigma$ by `adjoin_map`, so the general case transports back
+([HyperbolicConeChartDefinability:127-140](../Edition/P/Arithmetic/H/HyperbolicConeChartDefinability.lean#L127-L140)).
+
+**One search for all charts.** Destructure the search interface as $c,P,hPs$. The combined predicate $Q$ on input
+$((N,w,G,H),d)$ asks for a list of witnesses $(s_b)_{b<N}$ and a number $\bar c$ with $P$ on each chart code $E_b$ at
+witness $s_b$, and $c(s_b,d)\le\bar c$ for all $b$
+([NormalizedHeightComparison:36-38](../Edition/P/Arithmetic/N/NormalizedHeightComparison.lean#L36-L38)). $Q$ is
+recursively enumerable by bounded search over $b<N$ together with computable comparisons, supplied by the closure
+hypothesis; the partial function is obtained from $Q$ by the choice principle and projects out $\bar c$
+([NormalizedHeightComparison:42-54](../Edition/P/Arithmetic/N/NormalizedHeightComparison.lean#L42-L54)). Termination
+under the hypotheses is proved: completeness of $P$ plus the previous paragraph gives a witness $s_b$ for every chart
+$b$, choice gives the family, and $\bar c=\sum_b c(s_b,d)$ dominates each $c(s_b,d)$ by `single_le_sum`; hence $Q$
+holds at this pair, the partial search is defined there, and the extracted pair satisfies $Q$ with bound $C=p.2$
+([NormalizedHeightComparison:55-71](../Edition/P/Arithmetic/N/NormalizedHeightComparison.lean#L55-L71)). Without
+hyperbolicity this existence step is simply unavailable: the procedure may diverge, which is exactly partiality.
+
+**Applying the bound.** Let now $F$ be degree $d$, $t\in F$ a root of $w$, and $y\in Z_G(t)\setminus Z_H(t)$. If $y=0$
+the height is $0$ and the claim is nonnegativity of $C(1+L)$. Else choose $b$ with $y_b\ne0$, embed
+$\sigma:F\to\mathbb C$ sending $t\mapsto\theta$ (again irreducibility), and normalize $y'=(t,y_b^{-1}y)$, $z_c=(\sigma
+y_b)^{-1}\sigma y$. Conjugation of evaluations, plus scale closure of both cones, puts $z_c$ in $Z_G(\theta)$ with
+some $H$-equation nonzero, and $z_{c,b}=1$; i.e. the extended tuple $x$ built from $\sigma y'$ is admissible on chart
+$b$ ([NormalizedHeightComparison:72-120](../Edition/P/Arithmetic/N/NormalizedHeightComparison.lean#L72-L120)).
+Soundness of $P$ at witness $s_b$ bounds $h_F(1,t,y_b^{-1}y)\le c(s_b,d)(1+L)$, and $h_F(y)=h_F(y_b^{-1}y)\le
+h_F(1,t,y_b^{-1}y)$ because the normalized tuple is a subtuple of the extended one (`logHeight_comp_le`, after
+rescaling invariance); finally $c(s_b,d)\le C$ from $Q$
+([NormalizedHeightComparison:21-28](../Edition/P/Arithmetic/N/NormalizedHeightComparison.lean#L21-L28),
+[NormalizedHeightComparison:121-127](../Edition/P/Arithmetic/N/NormalizedHeightComparison.lean#L121-L127)).
+
+**Inputs at this layer.** The two general-case hypotheses used above are `GeneralCaseTransfer` (including isomorphism
+invariance) and `HyperbolicGeneralCase`, the latter taking hyperbolicity modulo $\Delta$ and one homogeneous $h$
+vanishing on $\Delta$ but not at $y$ to the general case of $\operatorname{adjoin} k\,(\operatorname{range}y)$
+([ArithmeticSearchStatementInterfaces:119-127](../Edition/P/Arithmetic/A/ArithmeticSearchStatementInterfaces.lean#L119-L127)).
+They, and `EffectiveHeightSearch` itself, are supplied by named assembly theorems —
+`basis_form_evaluation_consequence`, `search_height_inputs`, `combine_hyperbolic_left_conclusion` — and packed with
+the chart reduction into `importedHyperbolicAlgorithmTheorem`; their proofs lie upstream of the traced lines
+([BasisDataAndFormEvaluationAssembly:20-32](../Edition/P/Arithmetic/B/BasisDataAndFormEvaluationAssembly.lean#L20-L32)).
+Proved in the traced lines are definability of charts from the closures, homogeneous-component extraction, transport
+between roots, the bounded-search packaging, and the final chart application. The public statement differs only by the
+chain-induction identification of the two hyperbolicity predicates, the same partial function and its partial
+recursiveness being retained
+([BombieriLangHeightsProvedD:36-44](../Edition/Statements/BombieriLangHeightsProvedD.lean#L36-L44)).
+
 ## Reading the originals
 
 Use parts 5, 6, 7, 9 and 10 of the [source archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) and the [inventory command](../CONTRIBUTING.md#trace-the-mathematics) to inspect the height comparison, the construction of a special model and the search.
