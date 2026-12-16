@@ -95,7 +95,16 @@ The proof multiplies the local bound by $\log Nv$ and sums. The weighted sum of 
 
 Places with $f_v\ne0$ lie among places with $m_v\ne0$, so the conductor sum is finite whenever the discriminant sum is ([lines 354–373](../Edition/P/Consequences/E/ExceptionalJDiscriminantEstimate.lean#L354-L373)).
 
-Helpers below these three proofs stay cited by statement. That covers the scaling restriction, the local order bounds, the height sums over places, and the exceptional model construction.
+**The scaling restriction.** [`divAt_six_of_minimal_invariants`](../Edition/P/Consequences/M/MinimalModelInvariantDivisibility.lean#L43-L115) (`P.M75699 38–110`) proves the restriction used above. Take an integral model $W'$ whose discriminant order is at most the minimal order $m$, and suppose $c_4(W')$ and $c_6(W')$ have orders at least $4t$ and $6t$. The claim is $t\le\operatorname{ord}_v6$. Suppose instead $t>\operatorname{ord}_v6$.
+
+1. **Rescale.** Put $\rho=\pi^t$ for a uniformizer $\pi$, so $\rho$ has order $t$ ([lines 48–55](../Edition/P/Consequences/M/MinimalModelInvariantDivisibility.lean#L48-L55)). Move $W'$ to short normal form, then scale by $u=\rho/6$. The invariants scale by powers of $6/\rho$: $c_4$ by the fourth, $c_6$ by the sixth and $\Delta$ by the twelfth ([lines 58–70](../Edition/P/Consequences/M/MinimalModelInvariantDivisibility.lean#L58-L70)).
+2. **The new model is integral.** In short normal form $a_4=-c_4/48$ and $a_6=-c_6/864$, so the new coefficients are $a_4=-27c_4(W')/\rho^4$ and $a_6=-54c_6(W')/\rho^6$ ([lines 71–80](../Edition/P/Consequences/M/MinimalModelInvariantDivisibility.lean#L71-L80)). The divisibility hypotheses make both integral at $v$ ([`valuation_scaled_coeff_le_one`](../Edition/P/Consequences/M/MinimalModelInvariantDivisibility.lean#L33-L41), [lines 81–90](../Edition/P/Consequences/M/MinimalModelInvariantDivisibility.lean#L81-L90)). Its discriminant $-16(4a_4^3+27a_6^2)$ is then integral too ([`valuation_short_disc_le_one`](../Edition/P/Consequences/M/MinimalModelInvariantDivisibility.lean#L20-L31), [lines 93–95](../Edition/P/Consequences/M/MinimalModelInvariantDivisibility.lean#L93-L95)).
+3. **Its discriminant order drops by at least $12$.** The new discriminant has order $\operatorname{ord}_v\Delta(W')-12(t-\operatorname{ord}_v6)\le m-12$ ([lines 96–110](../Edition/P/Consequences/M/MinimalModelInvariantDivisibility.lean#L96-L110)). Integrality forces $m\ge12$.
+4. **Contradiction with minimality.** The minimal order is an infimum over integral models, so this model gives $m\le m-12$ ([lines 91–92](../Edition/P/Consequences/M/MinimalModelInvariantDivisibility.lean#L91-L92), [lines 111–115](../Edition/P/Consequences/M/MinimalModelInvariantDivisibility.lean#L111-L115)).
+
+This is where the correction $4\operatorname{ord}_v6$ comes from. At places above 2 and 3 the factor $6$ in $u=\rho/6$ costs valuation, so the rescaling cannot rule out $t\le\operatorname{ord}_v6$.
+
+The other helpers below these proofs stay cited by statement. They are the local order bounds, the height sums over places, and the exceptional model construction.
 
 `P.M14037 377–439, 482–538` combines the estimates. In the first case, summing the local inequality gives $G+R(x)\le A+B+T+4\log 6$. Since $G\ge0$, adding $G$ to the abc estimate and inserting the bound on $A+B$ yields
 
