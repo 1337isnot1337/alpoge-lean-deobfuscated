@@ -873,11 +873,36 @@ The values agree by `dif_pos` and `toRelativeGal_toRationalGal` (`P.M40476
 199–202`). Again no unramified condition appears: any $Q$ over $p$, ramified or not, contracts to some $v$ and lands
 in exactly one fibre.
 
+**Finiteness of the pairs (`P.M75049 13–18`).** The pair set sits inside a product of two finite sets.
+The first factor is the set of primes of $\mathcal O_M$ lying over the given prime.
+Finiteness of that set is `Algebra.QuasiFinite.finite_primesOver`.
+The second factor is the whole Galois group, which is finite.
+A pair maps to its prime, with the lying-over witness, and its automorphism.
+So the pair set is a subset of a finite product, hence finite
+([`finite_frobenius_pairs2`](../Edition/P/Zeta/R/RelativeRationalGaloisTransfer.lean#L19-L24)).
+
+**Conjugation invariance (`P.M75049 30–43`).** Conjugating a pair sends the prime $P$ to $\tau(P)$ and the automorphism to $\tau\sigma\tau^{-1}$.
+Lean realizes $\tau(P)$ as the comap of $P$ along $\tau^{-1}$. An element $y$ belongs to it exactly when $\tau^{-1}y\in P$, and the comap of a prime ideal is prime.
+Its contraction to the base ring is unchanged.
+Comaps compose, and $\tau$ fixes every element coming from the base field.
+For the congruence, test at $\tau^{-1}y$ in the original prime.
+Applying $\tau$ to that congruence gives the congruence at $y$ in the moved prime.
+The power and the subtraction both commute with the action
+([`conj_mem2`](../Edition/P/Zeta/R/RelativeRationalGaloisTransfer.lean#L36-L49)).
+
+**The fixing subgroup count (`P.M75049 66–71`).** The fixing subgroup has the same size as $\mathrm{Gal}(M/K)$.
+The map back sends a fixing element to the same automorphism read over $K$.
+It is surjective because a $K$-automorphism, read over $\mathbb Q$, fixes $K$.
+It is injective because both round trips are the identity on underlying maps.
+So the two groups are in bijection.
+Galois theory then gives $\#\mathrm{Gal}(M/K)=[M:K]$
+([`card_fixingSubgroup_eq_finrank2`](../Edition/P/Zeta/R/RelativeRationalGaloisTransfer.lean#L72-L77)).
+
 **Assembly (`P.M40476 203–211`).** Each term $\mathrm{avg}_K(\varphi,v,j)/j$ is rewritten by `hC` as the common
 coefficient times the unnormalized pair sum (`hR`, `P.M40476 204–209`); factoring the coefficient out of the finsum,
 applying `hD` backwards and `hA`, and unfolding the $\mathbb Q$-average gives the identity by `ring` (`P.M40476
-210–211`). Ledger: `w425004` is proved in `P.M40476` modulo upstream proved helpers cited above — pair finiteness and
-conjugation invariance, residue-card counting with its ramification-index count, and residue-power matching.
+210–211`). Ledger: `w425004` is proved in `P.M40476` modulo the upstream helpers traced above and two still cited by statement:
+residue-card counting with its ramification-index count, and residue-power matching.
 
 ## Follow the sources
 
