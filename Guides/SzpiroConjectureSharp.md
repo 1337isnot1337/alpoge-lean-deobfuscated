@@ -214,6 +214,129 @@ $$
 
 `Statements.SzpiroConjectureSharpProvedQ 20–39, 41–80, 82–92` checks the height and index definitions, matches the two sets of Tate witnesses constructor by constructor and transfers all of `w066376`. The ordinary rational wrapper keeps only its first projection.
 
+## Tracing the three main chains in Lean
+
+This section expands the summaries above. Part F citations are project-01; Part Q citations are project-10.
+Each step gives the reading-edition link and the original coded name.
+
+### Part F (project-01): local orders, elimination, and clearing denominators
+
+Fix $F$, $v$, and $W$ over $F$ with $\Delta\ne0$. Write $\operatorname{ord}_v$ for the integer order
+(`projectiveVanishingOrder`, original `w698702`, project-01 `P.M44073 57`) and $m_v$ for `minDiscOrd2`
+(`w029572`, `P.M44073 65–66`), the infimum of discriminant orders of integral models at $v$. The adjusted orders are
+
+$$
+s_v=\frac{\operatorname{ord}_v\Delta-m_v}{12},\qquad
+a_v=\operatorname{ord}_v c_4-4s_v,\qquad
+b_v=\operatorname{ord}_v c_6-6s_v,
+$$
+
+$$
+g_v=\min\bigl(3a_v,\;2b_v,\;m_v+\operatorname{ord}_v1728\bigr).
+$$
+
+These are `localScaleOrder`, `adjustedC4Order`, `adjustedC6Order`, `localCommonOrder` (`w914237`, `w033364`,
+`w932616`, `w291182`): [definitions](../Edition/P/Consequences/A/AbcHallAndSzpiroCorollaryStatements.lean#L178-L188)
+(project-01 `P.M44073 172–182`).
+
+Assume $c_4c_6\ne0$ and choose an integral model $W'$ attaining $m_v$. Then
+$\operatorname{ord}_v\Delta(W')=m_v$ (upper bound: $W'$ is not `DivAt2` at $m_v+1$; lower bound: `Nat.sInf_le`
+applied to $W'$), so $a_v,b_v$ are the ordinary orders of $c_4(W'),c_6(W')$, hence $\ge0$:
+[model invariant orders nonnegative](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L121-L123)
+(`w173766`, project-01 `P.M14037 116–118`). Adding $m_v\ge0$ and $\operatorname{ord}_v1728\ge0$ gives $g_v\ge0$
+(`w754844`, `P.M14037 160–167`).
+
+The local input is the proposition `LocalRadicalOrderBound` (`w917284`, `P.M44073 192–197`):
+[statement](../Edition/P/Consequences/A/AbcHallAndSzpiroCorollaryStatements.lean#L198-L203). For $x=j/1728$ it says
+
+$$
+g_v+\mathbf 1_{v\in R(x)}\le a_v+b_v+f_v+4\operatorname{ord}_v6,
+$$
+
+where $R(x)$ is the set of finite places where $x$ or $x-1$ is a nonunit and $f_v$ is `condExp2` (`v405730`,
+`P.M44073 69–72`). In `P.M14037` this, the global comparisons `w309048` (`P.M44073 201–210`) and the exceptional
+bound `w716368` (`P.M44073 212–214`) are hypotheses; the summation below is proved from them.
+
+Let $S$ be the finite set of places where any of $a_1,a_2,a_3,a_4,a_6,c_4,c_6,\Delta,6$ has nonzero order.
+Outside $S$ all of $m_v,f_v,a_v,b_v,g_v$ vanish and $x,x-1$ are units (`local_data_of_unit_coefficients`), using
+[normalized $j$ formulas](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L174-L191)
+(`w670500`, `w403573`, `P.M14037 169–186`): $x=c_4^3/(1728\Delta)$ and $x-1=c_6^2/(1728\Delta)$ from `W.c_relation`.
+[Finite support](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L393-L411) (`P.M14037 388–406`)
+rewrites each `∑ᶠ` as a sum over $S$ (`finsum_eq_sum_of_zero_outside`). Multiplying the local inequality by
+$\log Nv\ge0$, summing, and using $\sum_v\operatorname{ord}_v6\log Nv=d\log6$ (the norm of $6$) gives
+`radical_add_common_order_le` (`w920922`, `P.M14037 377–385`):
+[statement](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L382-L390) and
+[pointwise step](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L412-L437). With $G\ge0$
+(`w551391`, `P.M14037 434–439`) this is $R(x)+G\le A+B+T+4\log6$.
+
+Now eliminate. Put $H=h(x)+G$, $L=\log|\operatorname{disc}F|/d$, $0<\epsilon<1/5$. The global comparisons
+[statement](../Edition/P/Consequences/A/AbcHallAndSzpiroCorollaryStatements.lean#L207-L216) give $D\le H$,
+$3A\le H$, $2B\le H+\log2$, hence $A+B\le H/3+(H+\log2)/2=5H/6+\log2/2$. Sharp abc (`w725609`, `P.M24050 10–12`)
+for $x\ne0,1$ gives $h(x)\le(1+\epsilon)(R(x)+L)+C$, so, using $G\ge0$ and the summed bound,
+
+$$
+H\le(1+\epsilon)(R(x)+G+L)+C\le(1+\epsilon)\bigl(A+B+T+4\log6+L\bigr)+C.
+$$
+
+Substituting $A+B$ and moving $5(1+\epsilon)H/6$ left gives
+$\frac{1-5\epsilon}{6}H\le(1+\epsilon)(T+\tfrac12\log2+4\log6+L)+C$. Halving
+$\log2+8\log6\le16$ (`w862894`, `P.M14037 468–480`, from $\log(2\cdot6^8)$ and $2.7^{16}\le e^{16}$:
+[reading](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L473-L485)) absorbs the constant
+into $(1+\epsilon)(T+8+L)+C$; and $\max(D,h(j)-\log1728)\le H$ uses
+$h(j)-\log1728\le h(j/1728)$ from $h(j)\le h(j/1728)+h(1728)$ and $h(1728)\le\log1728$ (`w613216`, `w614190`,
+`P.M14037 447–464`):
+[height 1728](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L452-L469). This is the generic
+branch of `normalized_j_height_bound_of_aux` (`w075873`, `P.M14037 482–538`):
+[generic elimination](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L521-L543).
+
+The exceptional branch (`P.M14037 500–515`,
+[reading](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L505-L520)) is shorter: if $c_4=0$
+then $j=0$; if $c_6=0$ then $j=1728$ by `W.c_relation`, and in both cases $h(j)-\log1728\le0$. With
+$D\le5T+12\log6$ (`w716368`) the maximum is $\le5T+12\log6$; multiply by $(1-5\epsilon)/6\ge0$. The $\log2$ room
+comes from abc at $x=-1$: $h(-1)=0$ and $R(-1)\le\log2$ (`w398625`, `P.M14037 344–375`) give
+$0\le(1+\epsilon)(\log2+L)+C$, after which `nlinarith` closes. Both branches give `w044962` (`P.M44073 225–228`).
+
+Clearing denominators for $(D,h(j))$: take $\epsilon=1/(36m+41)\in(0,1/5)$
+([auxiliary bounds](../Edition/P/Consequences/E/ExplicitSixPlusEpsilonHeightEstimate.lean#L13-L18), `w961994`,
+`w887227`, `P.M20432 8–13`). The lemma `six_plus_epsilon_of_aux_inequality` (`w115744`, `P.M20432 15–35`)
+[multiplies by $36x+41$](../Edition/P/Consequences/E/ExplicitSixPlusEpsilonHeightEstimate.lean#L20-L40): the left
+factor becomes $(36x+41)(1-5\epsilon)/6=6x+6$, the right side becomes
+$(36x+42)(T+8+L)+(36x+41)c$ with $c=C(d,36m+40)\ge0$, and with
+$(6+1/(x+1))(T+L)=6(6x+7)(T+L)/(6x+6)$ the difference of the two cleared sides is
+$(6x+6)(7c+56)-(36x+41)c-48(6x+7)=(6x+1)c+48x\ge0$, which is what `nlinarith [mul_nonneg hx hc]` checks.
+Projecting: `le_max_left` is $D$; for $h(j)$ use `le_max_right` and $\log1728<8$ (`w141654`, `P.M20432 37–45`,
+via $1728<2.7^8\le e^8$:
+[reading](../Edition/P/Consequences/E/ExplicitSixPlusEpsilonHeightEstimate.lean#L42-L50)), so $7c+56$ plus
+$\log1728$ fits inside the common allowance $7c+72$:
+[two projections](../Edition/P/Consequences/E/ExplicitSixPlusEpsilonHeightEstimate.lean#L52-L80) (`w766816`,
+`P.M20432 47–75`).
+
+The naive height is the same argument with $9$ for $8$, with the slack additive constant $72$ matching the common allowance $7C+72$. The lemma
+`naive_height_bound_of_sharp_abc` (`w292793`, `P.M68303 26–40`):
+[reading](../Edition/P/Consequences/S/SharpAbcToGeneralisedSzpiro.lean#L31-L45) feeds
+$-(1+\epsilon)\log2\le(1+\epsilon)L+K$ into the pointwise input `w103668` and applies abc to $x=j/1728$
+(nonzero, $\ne1$, by `w415391`, `P.M68303 16–24`). The clearing lemma `le_six_add_inv_mul_add_error`
+(`w012086`, `P.M68303 42–63`)
+[over the common denominator $6(36e+41)$](../Edition/P/Consequences/S/SharpAbcToGeneralisedSzpiro.lean#L47-L68)
+(`field_simp`/`ring` identities `hl`, `hr`, `hg`, then `nlinarith`) gives
+$M\le(6+1/(e+1))(T+E)+7K+72$. Its first projection (`w248187`, `P.M68303 98–115`) at $e=m$, index $36m+40$:
+[reading](../Edition/P/Consequences/S/SharpAbcToGeneralisedSzpiro.lean#L103-L120). With
+`w664660` (`P.M18111 54–55`; type `w670095`, `P.M22359 47–49`) this is `w408426` (`P.M62298 23–27`).
+
+The constant comes from specializing relative abc (`w412950`,
+[source](../Edition/P/Arithmetic/E/ExplicitRelativeHeightInequality.lean#L12-L15), `P.M29007 7–10`) at
+$k=\mathbb Q$: the $\log|\operatorname{disc}k|$ term vanishes and
+$(1+\log[k:\mathbb Q])^E=1$ for every $E$
+([specialization](../Edition/P/Arithmetic/E/ExplicitFactorialHeightBound.lean#L13-L21), `w968224`, `w981245`,
+`P.M01979 7–15`). What remains is $C_0(d,t)=2^{2^{((d+3)!)^{160}(t+2)^2}}$ (`w592345`, `P.M62298 7`); at
+$t=36m+40$, $(t+2)^2=(36m+42)^2$, giving
+$7\cdot2^{2^{((d+3)!)^{160}(36m+42)^2}}+72$ (`w897224`, `P.M62298 9–12`):
+[computation](../Edition/P/Arithmetic/E/ExplicitDoubleExponentialSzpiroBounds.lean#L15-L18) and the packaged triple
+at [lines 29–33](../Edition/P/Arithmetic/E/ExplicitDoubleExponentialSzpiroBounds.lean#L29-L33) (project-01).
+The public wrapper only rewrites definitional equalities (`w685450` etc.):
+[definitions](../Edition/Statements/SzpiroConjectureSharpProvedF.lean#L15-L32),
+[result](../Edition/Statements/SzpiroConjectureSharpProvedF.lean#L34-L41) (`w791800.w765667`, original lines 8–34).
+
 ## Reading the originals
 
 Use parts 1, 2 and 10 of the [source archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) with the [inventory command](../CONTRIBUTING.md#trace-the-mathematics). These excerpts show the cancellation at 1728 and the disk estimate.
