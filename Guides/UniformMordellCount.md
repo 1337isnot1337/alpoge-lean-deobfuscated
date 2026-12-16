@@ -250,7 +250,27 @@ The two fields agree, since $F(t^{-1})=F(t)$. The fiber bound is $2[K:F(t)]$. Th
 
 **Discriminant and Northcott bounds.** [`discriminant_and_northcott_bounds`](../Edition/P/Consequences/D/DiscriminantAndNorthcottBounds.lean#L282-L297) (`P.M46960`) proves both clauses of `DiscriminantNorthcottStatement` by weakening a sharper bound to the lifted growth function. For the discriminant clause, `log_discr_le_growth_iterate` gives the bound with $G(G([F:\mathbb Q]))$ in place of $G'([F:\mathbb Q])$. Two iterates of $G$ sit below $99$ iterates, and the lift hypothesis bounds those by $G'$.
 
-For the Northcott clause, `encard_bounded_ht_le` reduces the count to a height bound, and `northcott_count_le_three_pow` bounds that count by a power of three. The lemma `three_pow_quartic_le_third_iterate` puts the power of three below three iterates of $G$ at $[F:\mathbb Q]+H$. The same lift step finishes. All four named lemmas are cited by statement.
+For the Northcott clause, `encard_bounded_ht_le` reduces the count to a height bound, and `northcott_count_le_three_pow` bounds that count by a power of three. The lemma `three_pow_quartic_le_third_iterate` puts the power of three below three iterates of $G$ at $[F:\mathbb Q]+H$. The same lift step finishes.
+
+The discriminant lemma [`log_discr_le_growth_iterate`](../Edition/P/Consequences/D/DiscriminantAndNorthcottBounds.lean#L145-L165) (`P.M46960`) starts from generators of normalized height at most $H$. The unnormalized height is the degree times the normalized one. So every generator has $\mathrm{logHeight}_1$ at most $J=d(1+H)$, and $J\ge1$.
+
+Its engine [`log_discr_le_of_generator_height`](../Edition/P/Consequences/D/DiscriminantAndNorthcottBounds.lean#L87-L119) first replaces the generating set by a bounded subset. A primitive element is then a weighted sum of that subset. Its $\mathrm{logHeight}_1$ is at most $(d^2+d^4+d)J$. Clearing denominators multiplies the height bound by $d+1$.
+
+The absolute value of the field discriminant is at most the absolute value of the power discriminant of the cleared element. The logarithm of this latter absolute value is at most $2(d-1)$ times the height, plus $d^2\log 2$. Use $J\ge1$ to bound the last term by $(d^2\log 2)J$. With $J=d(1+H)$, the resulting upper bound for $\log|\operatorname{discr} F|$ has coefficient of $1+H$ equal to $\bigl(2(d-1)(d+1)(d^2+d^4+d)+d^2\log 2\bigr)d$.
+
+The estimate [`discr_coeff_poly_le_seven_pow`](../Edition/P/Consequences/D/DiscriminantAndNorthcottBounds.lean#L121-L143) bounds this by $7d^7$. It uses $\log 2\le1$, $(d-1)(d+1)\le d^2$, and $d^2+d^4+d\le3d^4$.
+
+Finally, $7d^7\le(G(d)+2)^8\le G(G(d))$. A good growth function dominates $(y+2)^{y+2}$, and $8\le G(d)+2$. The bounded generating subset, the primitive element, the height bounds, and the power discriminant estimate stay cited by statement.
+
+The Northcott count is reduced to a power of three in [`northcott_count_le_three_pow`](../Edition/P/Consequences/D/DiscriminantAndNorthcottBounds.lean#L207-L278). Since $e\le3$, the factor $\lfloor e^{dH}\rfloor$ is at most $3^{dH}$. Inside the ceiling, the maximum is the exponential product, because that product is at least $1$.
+
+Its $d$-th power times the central binomial coefficient is at most $(3^{2dH})^d\cdot2^d$. That is at most $3^{2d^2H+d}$. So twice the ceiling plus one is at most $3^{2d^2H+d+1}$. The last factor $d$ is at most $3^d$.
+
+The total exponent is $dH+(2d^2H+d+1)(d+1)+d$. Each piece is at most $(d+H)^4$. The pieces sum to at most $10(d+H)^4$.
+
+The quartic exponent is absorbed by three iterates in [`three_pow_quartic_le_third_iterate`](../Edition/P/Consequences/D/DiscriminantAndNorthcottBounds.lean#L61-L85). Write $y=G(b)$ and $w=G(y)$ for $b\ge1$. Then $10b^4\le(y+2)^5\le w$. Here $b+2\le y$, and a good growth function dominates $(y+2)^{y+2}$ with $5\le y+2$.
+
+Raising three to that exponent gives $3^{10b^4}\le3^{w+2}\le(w+2)^{w+2}\le G(w)=G^{[3]}(b)$. The reduction `encard_bounded_ht_le` from bounded height to the explicit count stays cited by statement.
 
 **Descent and the exceptional set.** [`assemble_model_fiber_bounds`](../Edition/P/Consequences/P/PrimitiveCurveModelsAndFiberBounds.lean#L114-L234) (`P.M69209`) proves `NumberFieldDescentAssembly` from four inputs. They are the place residue properties, a descent alternative, genus invariance, and a model comparison. The input polynomial $P$ is defined over $F_0$, with $\iota:F_0\to F$. The descent alternative gives a curve function field $K_0$ over $F_0$ modeled by $P$, since the other branch contradicts the given model over $F$.
 
