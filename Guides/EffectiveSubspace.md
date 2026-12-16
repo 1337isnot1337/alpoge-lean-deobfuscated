@@ -527,8 +527,33 @@ then proves the published statement. Here are the other inputs to follow.
   (`P.M17711`, `P.M56745`, `P.M42929`, `P.M44981`) and the common-factor
   extraction (`P.M23324`, `P.M51462`, `P.M42929`), assembled as `w399254` at
   `P.M50883:12–14`. Already traced in the guide above.
-- The quantities `house`, `w285502 T` (the norm product over `T`, reading name
-  `placesNormProduct` at
-  `Edition/P/Roth/O/OrthogonalVectorHeightSpecifications.lean:23`), and
-  `v818239` (`absoluteLogProjectiveHeight`). Used at their types only.
+- The house of an entry. For $a$ in a number field, `house a` is the largest
+  modulus $|\sigma(a)|$ over the complex embeddings $\sigma$. The matrix size
+  [`matrixFamilyHouse`](../Edition/P/Roth/O/OrthogonalVectorHeightSpecifications.lean#L16-L17)
+  takes the supremum of the houses of all entries of all matrices in the
+  family, then takes the maximum with $1$. The floor at $1$ keeps its
+  logarithm nonnegative when the budget
+  [`matrixLogBound`](../Edition/P/Roth/O/OrthogonalVectorHeightSpecifications.lean#L22-L23)
+  adds that logarithm.
+- The norm product over a finite set of places. The quantity `w285502 T`,
+  reading name
+  [`placesNormProduct`](../Edition/P/Roth/S/SubspaceTheoremEffectiveStatements.lean#L30-L31),
+  is the product over $v\in T$ of the absolute norm of the maximal ideal at
+  $v$. An empty $T$ gives the empty product $1$, so its logarithm contributes
+  nothing. The same logarithm appears in `matrixLogBound` above and in
+  [`subspaceHeightParameter`](../Edition/P/Roth/S/SubspaceTheoremEffectiveStatements.lean#L33-L34),
+  beside the list height and the logarithm of the discriminant.
+- The absolute logarithmic projective height. The quantity `v818239`,
+  reading name
+  [`absoluteLogProjectiveHeight`](../Edition/P/Roth/S/SubspaceTheoremEffectiveStatements.lean#L24),
+  is the logarithm of
+  [`relativeMultiplicativeHeight`](../Edition/P/Roth/S/SubspaceTheoremEffectiveStatements.lean#L21-L22)
+  divided by the degree of the field. That product runs over every infinite
+  place, with the largest coordinate modulus raised to the multiplicity of
+  the place, and over every finite place, with the largest coordinate value
+  there. A form is measured by first adding a coordinate $1$
+  ([`formHeight2`](../Edition/P/Roth/S/SubspaceTheoremEffectiveStatements.lean#L26)).
+  In the orthogonal vector statement this height of the annihilating vector
+  is the quantity bounded by $J/(u+1)$
+  ([line 40](../Edition/P/Roth/O/OrthogonalVectorHeightSpecifications.lean#L40)).
 <!-- passage-translation:end -->
