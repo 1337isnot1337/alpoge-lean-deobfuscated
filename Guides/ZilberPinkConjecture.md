@@ -78,6 +78,30 @@ The target implication [`ApproximateQuadraticFormPrinciple`](../Edition/P/Siegel
 Its hypothesis [`hNPos4`](../Edition/P/Siegel/A/AbstractAtypicalIntersectionFramework.lean#L139-L147) (`w966260`, `P.M07519 133–141`) bundles five consequences of `NoetherianClosedSystem` (closure under binary intersections, finite irreducible decomposition, finite unions and the prime property of subvarieties, monotonicity of `dim` on arbitrary subsets, and greatest chain length together with strict monotonicity of `dim` on subvarieties).
 It is a proved theorem, not an assumption: [`noetherian_dimension_theory`](../Edition/P/Siegel/N/NoetherianClosedSetDimension.lean#L143-L147) (`w840169`, `P.M43028 137–141`) establishes `hNPos4`, and [`P.M72674 311–312`](../Edition/P/SpecialSubvarieties/A/AnalyticInputObligationDischarge.lean#L317-L318) and [`685–686`](../Edition/P/SpecialSubvarieties/A/AnalyticInputObligationDischarge.lean#L691-L692) plug it into `w483806`.
 
+Three of the five consequences have short proofs in the same module.
+The finite union and prime property clause and the monotonicity clause stay at their statements here.
+
+* [`closed_inter2`](../Edition/P/Siegel/N/NoetherianClosedSetDimension.lean#L19-L30) (`P.M43028 13–24`) proves closure under binary intersections.
+  Each closed set is cut out by a family of functions.
+  The union of the two families cuts out the intersection.
+  A point lies in both sets exactly when every function in either family vanishes there.
+
+* [`exists_irreducible_decomposition`](../Edition/P/Siegel/N/NoetherianClosedSetDimension.lean#L52-L80) (`P.M43028 46–74`) writes a closed set as a finite union of subvarieties inside it.
+  Suppose some closed set has no such decomposition.
+  The minimal member property gives a smallest one, call it $Y$.
+  The empty set and an irreducible $Y$ both decompose at once.
+  Otherwise $Y$ lies in a union of two closed sets and in neither one alone.
+  Intersecting $Y$ with each gives a smaller closed set.
+  Minimality decomposes both intersections.
+  The two finite families together decompose $Y$, since $Y$ equals the union of the intersections.
+  That contradicts the choice of $Y$.
+
+* [`dim_lt_of_ssubset_irreducible`](../Edition/P/Siegel/N/NoetherianClosedSetDimension.lean#L138-L141) (`P.M43028 132–135`) gives strict growth of dimension.
+  Dimension is the greatest chain length below the set.
+  A chain realizing $\dim W$ gains one more term by appending $W'$ when $W\subsetneq W'$.
+  So $\dim W+1$ is a chain length below $W'$, hence at most $\dim W'$.
+  The chain bound and the greatest chain fact behind this stay at their statements.
+
 Two private lemmas in `P.M41482` prepare the main step.
 
 * [`defect_le_dim_sub`](../Edition/P/Siegel/S/SpecialDefectPrinciple.lean#L15-L20) (`w136959`, `P.M41482 9–14`): if $T$ is special and $W\subseteq T$, then `Nat.sInf_le` bounds the infimum of special-superset dimensions by $\dim T$, giving $d(W)\le(\dim T:\mathbb Z)-\dim W$.
