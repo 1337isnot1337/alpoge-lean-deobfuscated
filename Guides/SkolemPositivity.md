@@ -297,6 +297,12 @@ splits according to the number of indices in $I$.
   below $e^{-m/(2G)}R^m\le R^m$, so $\lVert T'\rVert<X^{-k!}R^m\le\lVert T\rVert$.
 <!-- passage-translation:end -->
 
+#### Why the polynomial values stay controlled
+
+*The house bound for an evaluation.* [`houseBound_eval_nat`](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L17-L39) (`w896591`, `P.M05402 11–33`) expands $P(m)$ as $\sum_{j=0}^k [X^j]P\,m^j$. The coefficients and the natural number $m$ are integral, so the sum is integral too ([L20-L24](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L20-L24)).
+Every complex embedding fixes $m$. For $j\le k$, first replace $m$ by $m+1$, then raise the exponent to $k$, using $m+1\ge1$. This bounds every summand by $(B+1)(m+1)^k$ in modulus ([L25-L35](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L25-L35)).
+The triangle inequality over $k+1$ summands gives the house bound $X=(k+1)(B+1)(m+1)^k$ ([L36-L39](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L36-L39)). The proof uses this same $X$ for every $P_i(m)$ ([L115-L121](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L115-L121)).
+
 #### Where the gap in moduli comes from
 
 In [`conjugate_norm_gap`](../Edition/P/Roth/C/ConjugateNormGap.lean#L117-L203) (`w900165`, `P.M79110 111–197`), take two nonzero bases $a,b$ with $|\sigma(a)|<|\sigma(b)|$. Write $d=[K:\mathbb Q]$ and let $h\in\mathbb N$ bound their scalar logarithmic heights.
