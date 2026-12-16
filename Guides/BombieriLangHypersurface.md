@@ -125,6 +125,149 @@ lift both bounds to $g$, and `omega` gives $V.M+m\le g$.
 form by `sizedDataExist_iff_imported`, puts `importedSizedDataExistenceTheorem` in the
 final conjunct of `iff`, and supplies it in `published_result`.
 
+### Inside `P.M52178`: coefficient budget, counting, and homogenization
+
+The engine is `exists_uniform_vanishing_form` (`P.M52178 249–256`,
+[reading edition](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L255-L262)).
+For $0<n$, chart index $b$, selection $T:\mathrm{Fin}\,n\to\mathrm{Fin}(M+1)$ and bounds
+$E,d,B$, it produces $H\ne0$ in $n$ variables and a homogeneous
+$\Psi=X_bQ$ of degree $e+1$ with $e=\deg H$, `Size2` at
+$2^{(E+3)^{n+1}}+2^{20(d+1)^2(B+1)}$, the evaluation dichotomy on $x_b=0$ versus
+$x_b\ne0$, and vanishing of $H$ at any $y$ over a number field $F$ with
+$\mathrm{finrank}_{\mathbb Q}F\le d$ satisfying either a nonzero `Size2 E` relation
+or $\log\mathrm{Height}_1(y_0)\le B$. Everything below is proved in this file except
+the scaled-root input and the bounded-polynomial definitions, marked as imported.
+
+**The norm is submultiplicative** (`P.M52178 41–80`,
+[edition](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L47-L86)).
+Write $c(P)=\sum_a|(P_a)|$ for `coeffAbsSum3` (`P.M52178 11`). Expanding
+$P,Q$ as sums of monomials gives
+$PQ=\sum_a\sum_b \mathrm{monomial}(a+b)(P_aQ_b)$ (`41–45`); the sum bound
+(`w948875`, `27–34`), applied twice, and $|P_aQ_b|=|P_a||Q_b|$ give
+$c(PQ)\le c(P)c(Q)$ (`coeffAbsSum_mul_le5`, `41–49`). Induction on the finite set,
+using $c(C\,1)=1$ for the empty product, gives
+$c(\prod_{i\in s}f_i)\le\prod_{i\in s}c(f_i)$ (`56–63`). Hence `Size2.mul`
+(`68–70`): degrees add by `totalDegree_mul` and coefficient sums multiply, i.e.
+$2^{g}2^{g'}=2^{g+g'}$. Uniformly, `size_prod` (`72–78`) puts a product of
+$s.\mathrm{card}$ factors each `Size2 g` into `Size2 (g\cdot s.\mathrm{card})$:
+degree by `totalDegree_finsetProd` and `Finset.sum_le_card_nsmul`, coefficients by
+the product bound, `Finset.prod_le_pow_card` and $\mathrm{pow\_mul}$. Also
+$c(X_i^m)=1$ (`51–52`), used for $X_b$ below.
+
+**Counting $S_1$** (`P.M52178 82–129`,
+[edition](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L88-L135)).
+`exists_finset_bounded_polynomials` enumerates all `Size2 E` polynomials in $n$
+variables. The coefficient map $\psi(H)(m)=H_{e(m)}$ (`85–88`) sends each such $H$
+into the box $T$ of functions $(\mathrm{Fin}\,n\to\mathrm{Fin}(E+1))\to\mathbb Z$
+with values in $[-2^E,2^E]$: if $e(m)$ is in the support, its absolute value is
+$\le c(H)\le2^E$ by a single term of the sum (`92–94`), else it is $0$ (`95–100`).
+It is injective on the bounded set (`101–118`): at an exponent $d$ with every
+$d_i\le E$ the coefficient is read off $\psi$ at $\langle d_i\rangle$ since
+$e(\langle d_i\rangle)=d$; if some $d_i>E$ both coefficients vanish, because
+$d_i\le\deg d\le\deg H\le E$ would contradict maximality (`112–118`). Therefore
+the set is finite, and counting the box,
+$|T|=(2\cdot2^E+1)^{(E+1)^n}\le(2^{E+2})^{(E+1)^n}=2^{(E+2)(E+1)^n}$
+(`119–129`; the per-coordinate estimate is `pow_add` plus `1\le2^E` and `linarith`).
+
+**Univariate relations $S_2$** (`P.M52178 143–182`,
+[edition](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L149-L188)).
+The imported input `exists_scaled_root_of_log_height_le`
+([its statement](../Edition/P/Arithmetic/E/ExplicitBoundedHeightElementCount.lean#L55-L60))
+says: if $\log\mathrm{Height}_1 z\le B$ in a number field $F$, some integer
+$1\le m\le\lfloor e^B\rfloor$ and some nonzero integer polynomial $p$ of degree
+$\le\mathrm{finrank}_{\mathbb Q}F$ with coefficients bounded by
+$\lceil(\max(e^{2B},1))^{\mathrm{finrank}}\binom{\mathrm{finrank}}{\mathrm{finrank}/2}\rceil$
+have $p(mz)=0$. Here $m\le3^B$ since $e^B\le3^B$ (`exp_nat_le_three_pow2`,
+`149`; [edition](../Edition/P/Arithmetic/E/ExplicitBoundedHeightElementCount.lean#L89-L95)).
+Set $q(X)=p(mX)$ (`154`). For $i\le\mathrm{finrank}_{\mathbb Q}F$ the $i$-th
+coefficient of $q$ is $p_im^i$, bounded by the imported ceiling estimate
+$2^{\mathrm{finrank}_{\mathbb Q}F}9^{B\,\mathrm{finrank}_{\mathbb Q}F}$, and the rest
+vanish past $\deg p$ (`155–172`). The key chain (`160–167`) is, using
+$\mathrm{finrank}_{\mathbb Q}F\le d$ and $m\le3^B$:
+
+$$
+2^{\mathrm{finrank}}9^{B\,\mathrm{finrank}}m^i
+\le 2^d9^{Bd}(3^B)^d=2^d27^{Bd}\le2^d32^{Bd}=2^{5Bd+d}.
+$$
+
+So $q$ lies in the imported finite set `boundedIntPolynomials d (2^{5Bd+d})`
+(coefficient box $[-2^{5Bd+d},2^{5Bd+d}]$ in degrees $\le d$), via the membership
+lemma requiring global degree and coefficient bounds (`154–156`). It is nonzero:
+$q=0$ forces every $p_im^i=0$, hence $p_i=0$, since $m\ne0$ (`173–178`), against
+$p\ne0$ (`151`). And $q(z)=p(mz)=0$ (`179–182`), by `aeval_comp` and cancelling
+$m$ against $z=w/m$ from the roots description (`150`). Coefficient extraction
+from the box is proved in this file (`abs_coeff_le_of_mem_boundedPolys`,
+`131–141`).
+
+Conversion to multivariate form is `size_to_mv_polynomial` (`184–203`,
+[edition](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L190-L209)):
+$\mathrm{toMvPolynomial}_l\,p=\sum_{i\le d}\mathrm{monomial}(\mathrm{single}\,l\,i)(p_i)$,
+so degree $\le d$ and
+
+$$
+c(\mathrm{toMvPolynomial}_l\,p)\le(d+1)2^c\le2^{c+d},
+$$
+
+using $d+1\le2^d$ (`197–203`). Thus each $S_2$ factor below is `Size2 (c+d)` with
+$c=5Bd+d$.
+
+**Homogenization** (`P.M52178 205–240`,
+[edition](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L211-L246)).
+For any $H$ in $n$ variables, set
+
+$$
+Q=\sum_{a\in\mathrm{supp}\,H}C(H_a)X_b^{\deg H-a.\mathrm{deg}}\prod_{l}X_{T(l)}^{a_l}.
+$$
+
+Each summand is homogeneous of degree $(\deg H-a.\mathrm{deg})+\sum_l a_l=\deg H$,
+using $a.\mathrm{deg}=\sum_l a_l$ and $a.\mathrm{deg}\le\deg H$ on the support
+(`211–221`). The coefficient bound $c(Q)\le c(H)$ (`222–224`) is the sum bound plus
+submultiplicativity, $c(X_b^k)=1$ and $c(C\,H_a)=|H_a|$; it is only $\le$ in
+general because distinct $a$ can collide under a non-injective $T$. On $x_b\ne0$,
+
+$$
+\mathrm{aeval}\,x\,Q=x_b^{\deg H}H\big((x_{T(l)}/x_b)_l\big)
+$$
+
+(`225–240`): expand $H$, split $x_b^{\deg H}=x_b^{\deg H-\sum a_l}x_b^{\sum a_l}$,
+and clear denominators.
+
+**Assembly and budget** (`P.M52178 249–308`,
+[edition](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L255-L314)).
+With $S_1$ the nonzero bounded polynomials and $S_2$ the nonzero univariate ones
+at $c=5Bd+d$,
+
+$$
+H=\Big(\prod_{P\in S_1}P\Big)\Big(\prod_{p\in S_2}\mathrm{toMvPolynomial}_{\langle0,\mathrm{hn}\rangle}p\Big).
+$$
+
+(`258–262`.)
+
+`size_prod` plus `Size2.mul` give
+$\mathrm{Size2}(E|S_1|+(c+d)|S_2|)H$ (`263–265`). Two applications of
+`mul_add_one_le_two_pow` (`242–247`: $N\le2^a$, $g+a\le c\Rightarrow gN+1\le2^c$)
+bound the summands separately (`266–284`):
+
+* $E|S_1|+1\le2^{(E+3)^{n+1}}$, since $|S_1|\le2^{(E+2)(E+1)^n}$ and
+  $E+(E+2)(E+1)^n\le(E+3)^{n+1}$ via $(E+1)^n\le(E+3)^n$ and $E+3\le(E+3)^n$
+  (the latter needs $n>0$);
+* $(c+d)|S_2|+1\le2^{20(d+1)^2(B+1)}$, since the imported
+  `card_bounded_int_polynomials_le` ([edition](../Edition/P/Arithmetic/E/ExplicitBoundedHeightElementCount.lean#L19-L22))
+  gives $|S_2|\le(2\cdot2^c+1)^{d+1}\le(2^{c+2})^{d+1}=2^{(c+2)(d+1)}$ and
+  $(c+d)+(c+2)(d+1)\le20(d+1)^2(B+1)$ for $c=5Bd+d$ by `nlinarith` (`273–284`).
+
+Then $H\ne0$ by `Finset.prod_ne_zero_iff` and injectivity of
+$\mathrm{toMvPolynomial}$ (`290–292`), and $\Psi=X_bQ$ is homogeneous of degree
+$\deg H+1$ (`285–289`). Its `Size2` bound at the sum of the two powers follows:
+degree from $H$'s bound by `omega` against the two estimates (`293–294`), and
+$c(\Psi)\le c(X_b)c(Q)\le c(H)$ (`295–297`). Evaluation is `map_mul` plus the
+homogenization identity, with $x_b=0$ killed by the prefactor (`298–301`).
+Finally $H(y)=0$ in either alternative (`302–308`): a violating factor is found
+by `Finset.prod_eq_zero` — the exceptional $P$ itself in case one, and
+$\mathrm{toMvPolynomial}_{\langle0,\mathrm{hn}\rangle}q$ with
+$\mathrm{aeval}_{y_0}q=0$ from the univariate lemma in case two. No ideal $I$
+appears yet; this is pure polynomial combinatorics plus the one height input.
+
 Use parts 5 and 6 of the [source archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) with the [inventory command](../CONTRIBUTING.md#trace-the-mathematics) to see the product and the two height budgets.
 
 ```sh
