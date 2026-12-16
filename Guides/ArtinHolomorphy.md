@@ -253,6 +253,78 @@ The correction at zero comes from $s^{e_i}$. `P.M29129 127–133` establishes $B
 Concretely, $A$ and $B$ are the multiplicities of the $+1$ and $-1$ eigenspaces for $\tau$ on the induced representation, and every globally invariant vector lies in the first.
 `P.M29129 148–177` carries out the sign calculation.
 
+### Proof trace: orders off the critical line
+
+**1. Nonvanishing of $\Xi_i$ (`P.M73415`).** The theorem `w685711`
+([statement](../Edition/P/Zeta/C/CompletedInducedZerosOnLine.lean#L30-L37), `P.M73415 18–25`) is conditional in an essential
+way: its hypotheses include the analytic-continuation and realization packages `hH`/`hR`, the Dedekind completion package
+`w512847`, the right-half-plane estimate `w051453`, and the induced-power-sum identity `w572634`. None of these is proved in
+`P.M73415`; what is proved there is the deduction of $\Xi(s)\ne0$ for $\Re s\ne1/2$ from them. Inside the proof,
+$\psi^{\mathrm{card}\,H}=1$, hence $n=\operatorname{ord}\psi>0$ ([finite
+order](../Edition/P/Zeta/C/CompletedInducedZerosOnLine.lean#L40-L44), `P.M73415 28–32`). For every $j$, the imported
+`w201118` supplies an entire $F_j$ for $\psi^j$ and the imported `w112399` supplies its completed factor $\Xi_j$ with gamma
+exponents $a_j,b_j$ ([all powers at once](../Edition/P/Zeta/C/CompletedInducedZerosOnLine.lean#L45-L48), `P.M73415 33–36`).
+The field $M'$, the Dedekind Euler formula, and the place counts come from the imported realization lemma, the completion
+package at $M'$, and finally the off-line nonvanishing `hnz`, whose input is exactly the ERH-guide right-half-plane estimate
+passed in as `w051453` ([realization and nonvanishing inputs](../Edition/P/Zeta/C/CompletedInducedZerosOnLine.lean#L49-L52),
+`P.M73415 37–40`); this is where the completion/nonvanishing hypotheses enter, and they are not discharged in this module.
+
+The grouping over the cycle is then checked explicitly. By the assumed power sum (not a proof in this file),
+$\sum_{j<n}\operatorname{Ind}\psi^j= \operatorname{Ind}_{\ker\psi}1$ ([the character
+sum](../Edition/P/Zeta/C/CompletedInducedZerosOnLine.lean#L53-L55), `P.M73415 41–43`). Only $j=0$ is trivial, by
+`pow_ne_one_of_lt_orderOf`, so $\sum_{j<n}e^{(j)}=1$ ([the trivial-index
+sum](../Edition/P/Zeta/C/CompletedInducedZerosOnLine.lean#L56-L61), `P.M73415 44–49`). Casting the imported $a_j,b_j$
+identities to $\mathbb C$ and using the character sum gives $\sum a_j=r_1(M')+r_2(M')$ and $\sum b_j=r_2(M')$ ([place-count
+sums](../Edition/P/Zeta/C/CompletedInducedZerosOnLine.lean#L62-L72), `P.M73415 50–60`). Hence, for $\Re z>1$,
+logarithmic-series linearity turns $\prod_{j<n}\Xi_j(z)$ into $z(z-1)\Gamma_{\mathbb R}(z)^{r_1}\Gamma_{\mathbb C}(z)^{r_2}
+\zeta_{M'}(z)$, using $\Gamma_{\mathbb R}(z)\Gamma_{\mathbb R}(z+1)$ recombination ([the product
+identity](../Edition/P/Zeta/C/CompletedInducedZerosOnLine.lean#L73-L92), `P.M73415 61–80`). Multiplying by the discriminant
+factor $\exp(\log|\operatorname{disc}M'|\cdot z/2)$ — legitimate since the discriminant is nonzero — and extending by
+analyticity from $z=2$ identifies the product with the completed Dedekind zeta function supplied by the completion package
+([discriminant factor and analytic continuation](../Edition/P/Zeta/C/CompletedInducedZerosOnLine.lean#L93-L116),
+`P.M73415 81–104`). If the product vanished at $s$ with $\Re s\ne1/2$, the completed zeta would too, contradicting `hnz`; the index
+$r\equiv1\pmod n$ lies in the range, satisfies $\psi^r=\psi$ even when $n=1$, has $a_r=a$, $b_r=b$, and analyticity
+identifies $\Xi$ with that factor, so $\Xi(s)\ne0$ ([extracting the $\psi$
+factor](../Edition/P/Zeta/C/CompletedInducedZerosOnLine.lean#L117-L142), `P.M73415 105–130`).
+
+**2. Exact orders of $F_i$ (`P.M02924`).** The theorem `w074658` ([statement and
+formula](../Edition/P/Zeta/R/ReciprocalGammaZeroOrders.lean#L93-L99), `P.M02924 88–94`) is proved in this module: assuming
+$\Xi$ entire, $F$ entire and nonzero for $\Re s>1$, $\Xi(s)=s^e\Gamma_{\mathbb R}(s)^a \Gamma_{\mathbb R}(s+1)^bF(s)$ for
+$\Re s>0$, and $\Xi(z)\ne0$, it concludes $\operatorname{ord}_zF$ is the $a$-indicator of negative even integers plus the
+$b$-indicator of negative odd integers minus the $e$-indicator of $0$. The reciprocal-gamma helpers proved just above give
+order $1$ exactly at the shifted negative even points and order $0$ elsewhere ([reciprocal gamma
+orders](../Edition/P/Zeta/R/ReciprocalGammaZeroOrders.lean#L47-L84), `P.M02924 42–79`). The proof multiplies $\Xi$ by inverse
+gamma powers, identifies the result with $s^eF(s)$ by analyticity at $1$ (the gamma factors are nonzero for positive real
+part), and adds orders ([the order equation](../Edition/P/Zeta/R/ReciprocalGammaZeroOrders.lean#L103-L119),
+`P.M02924 98–114`). The three local orders are then: $\Xi$ has order $0$ at $z$; $(\Gamma_{\mathbb R})^{-1}$ contributes $1$ exactly at
+negative even $z$ and $(\Gamma_{\mathbb R}(\cdot+1))^{-1}$ exactly at negative odd $z$; $s^e$ contributes $e$ exactly at $0$.
+Finiteness of $\operatorname{ord}_zF$ follows because a top order would contradict the `WithTop` order equation, and
+cast/`omega` arithmetic gives the formula ([order additivity](../Edition/P/Zeta/R/ReciprocalGammaZeroOrders.lean#L120-L151),
+`P.M02924 115–146`). Reading the indicators: at $z=0$ (the even case $n=0$) the order is $a-e$; at a negative even integer
+$\ne0$ it is $a$; at a negative odd integer it is $b$; at every other off-line point it is $0$.
+
+**3. The signs $B\ge0$, $A\ge m$, and $N(z)\ge0$ (`P.M29129 123–177`).** This is a calculation inside the proof of `w991658`,
+not a standalone theorem. Averaging $\chi$ against the trivial character gives $\sum_i n_ie_i=m$, where
+$e_i=\mathtt{w684373}(\psi_i)$ ([the average](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L135-L138),
+`P.M29129 123–126`), using `w210161`, proved earlier in the same module
+([`w210161`](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L43-L54), `P.M29129 31–42`). The half-sums are converted
+by `w935115` (also proved there) to $(\sum n_ia_i:\mathbb C)=(\chi(1)+\chi(\tau))/2$ and $(\sum n_ib_i:\mathbb
+C)=(\chi(1)-\chi(\tau))/2$ ([the half-sum lemma](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L56-L65),
+`P.M29129 44–53`). The two real inequalities behind the signs are *called*, not proved in `P.M29129`: `w961033` applied to the
+positivity-compatible $\chi$ (`hpos`) and $\tau^2=1$ gives $0\le\Re((\chi(1)-\chi(\tau))/2)$ and
+$0\le\Re((\chi(1)+\chi(\tau))/2-|G|^{-1}\sum_g\chi(g))$; that lemma is proved in its own `project-zeros` module
+([`w961033`](../Edition/P/Zeta/P/PositiveTypeTestFunctions.lean#L84-L86), `P.M14354 78–80`). No eigenspace is constructed in
+`P.M29129`; the $\pm1$-eigenspace reading is the representation-theoretic gloss of these two half-trace quantities. Since
+$m=|G|^{-1}\sum_g\chi(g)$, the cast lemma `w113187` (`P.M29129 24–29`) turns them into the integer inequalities $B:=\sum
+n_ib_i\ge0$ and $A-m:=\sum n_ia_i-m\ge0$ ([the sign bounds](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L139-L145),
+`P.M29129 127–133`). Off the line, applying step 2 to each $F_i$ and collecting by indicators gives
+$N(z)=I_{\mathrm{even}}(z)A+I_{\mathrm{odd}}(z)B-I_0(z)m$ ([indicator
+form](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L160-L169), `P.M29129 148–157`), which is a sum of nonnegative
+terms $I_{\mathrm{even}}(A-m)+I_{\mathrm{odd}}B+(I_{\mathrm{even}}-I_0)m$ because $I_0\le I_{\mathrm{even}}$ (as
+$0=-2\cdot0$) and $m\ge0$; `nlinarith` closes it ([nonnegativity off the
+line](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L171-L189), `P.M29129 159–177`). In particular $A\ge m$ is
+exactly what absorbs the $s^{e_i}$ correction at $0$.
+
 ## On the critical line
 
 Set $z_\gamma=1/2+i\gamma$.
