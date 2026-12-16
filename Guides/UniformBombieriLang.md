@@ -6319,7 +6319,7 @@ F(j(K))=L,\qquad
 \operatorname{trdeg}_F L=\operatorname{trdeg}_k K.
 $$
 If $L/F$ is of general type, then $K/k$ is of general type.
-Both conditions on the embedding are part of v810589.
+Both conditions on the embedding are part of v810589 in [P.M32657 30–31](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32657.lean#L30-L31) ([reading](../Edition/P/AdditionalResults/V/ValuationsDerivationsAndGeneralType.lean#L36-L37)).
 The proof is not a descent by arbitrary specialization of coefficients.
 It descends a finite certificate while retaining the field-generation
 and transcendence-degree conditions.
@@ -6328,20 +6328,21 @@ Its direct helpers include a reduction to a finitely generated
 coefficient field, a finite algebraic descent, and a reduction
 from finite generation to the purely transcendental case.
 
-The certificate used here is w558391, defined in [P.M69038 12–21](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69038.lean#L12-L21) ([reading](../Edition/P/AdditionalResults/W/WronskianCertificatesAndFiberPowerCriteria.lean#L18-L27)).
+The certificate used here is w558391, defined in [P.M69038 10–21](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69038.lean#L10-L21) ([reading](../Edition/P/AdditionalResults/W/WronskianCertificatesAndFiberPowerCriteria.lean#L16-L27)).
 For a frame $D$ dual to $y=(y_i)_{i\in\kappa}$ and a tuple $x$,
 write $V=\operatorname{span}_F\{x_i\}$.
 For $J:\operatorname{Option}(\kappa)\to\operatorname{Fin}(M)$,
 put
 $$
-B_J=\det
-\begin{pmatrix}
-x_{J(\mathrm{none})}&\cdots\\
-D_a(x_{J(\mathrm{none})})&\cdots
-\end{pmatrix}_{a\in\kappa},
-\qquad B=\operatorname{span}_F\{B_J\}.
+B_J=\det(A_J),\qquad B=\operatorname{span}_F\{B_J\},
+\qquad
+(A_J)_{ab}=
+\begin{cases}
+x_{J(b)} & a=\mathrm{none},\\
+D_i(x_{J(b)}) & a=\mathrm{some}(i).
+\end{cases}
 $$
-The first row is the tuple of values; each subsequent row is a derivative.
+The none row is the tuple of values; the some rows are derivatives.
 The columns are all indexed by $\operatorname{Option}(\kappa)$,
 including the distinguished index none.
 The certificate has five fields:
@@ -6773,8 +6774,7 @@ now gives for every $b\in W$,
 $$
 D_a(b\text{ in }L)=(D_{0,a}b)\text{ in }L.
 $$
-In this application the inclusion $W\to L$ need not be algebraic
-over $F_0$ as an extension of the whole target coefficient field;
+In this application $L/W$ need not be algebraic;
 the identity uses algebraicity of $W$ over its own
 transcendence-basis field and the prescribed duality on the image basis.
 Consequently it identifies every derivative value of a certificate
@@ -7202,7 +7202,7 @@ The matrix-equals-identity clause of that definition
 becomes pointwise duality by evaluating its entries.
 Thus it supplies the precise frame predicate on $R/\Omega$.
 The finite-type base input in w322361 provides v959244 for $F$.
-Apply the remaining transitivity criterion w066221
+Apply the remaining transitivity criterion w066221 ([P.M69038 80](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69038.lean#L80), [reading line 86](../Edition/P/AdditionalResults/W/WronskianCertificatesAndFiberPowerCriteria.lean#L86))
 with that input, the two basis data, the dual frame,
 the relative algebraic-closedness property, and both original
 general-type hypotheses.
