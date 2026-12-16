@@ -687,6 +687,44 @@ It specializes this comparison at each prime and passes the strict count to `aux
 (`P.M86714 13–16`) supplies the comparison by applying `witt_count_lt_of_lattice_estimates`
 to the lattice bounds and the simplex volume formula. The strict tail bound then yields the common auxiliary in the $n\ge3$ branch.
 
+### Why the substitution in the primitive lift works
+
+#### Composition reverses matrix multiplication
+
+Write $K$ for the algebraic closure of the prime field and
+$\mathbf X=(X_0,X_1)^{\mathsf T}$ for the two Witt variables. For
+$B\in M_2(W(K))$, let $\sigma_B$ be the algebra endomorphism of the
+coordinate polynomial ring denoted by
+[`matrixAction`](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L73-L88)
+(`P.M93850 64–76`). On a generator $X_{\ell,j}$, with $j<n$, it takes
+Witt coefficient $j$ of entry $\ell$ of $B\mathbf X$. The matrix acts
+on Witt vectors, while $\sigma_B$ acts on polynomials in their
+coordinates.
+
+The [composition lemma](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L90-L111)
+(`P.M93850 78–95`) checks equality on the coordinate generators.
+To compute $\sigma_B(\sigma_C(X_{\ell,j}))$, apply $\sigma_B$ to the
+coefficients of $C\mathbf X$. Since $\sigma_B$ fixes $K$, this commutes
+with applying $C$ over the polynomial ring. For each input variable,
+the image under the coefficient map and the corresponding entry of
+$B\mathbf X$ agree after truncation at $n$: their coefficients below
+$n$ agree by the definition of $\sigma_B$. The action of $C$ respects
+this truncated equality, so coefficient $j<n$ is the one from
+$C(B\mathbf X)$. Thus the algebra maps compose as
+
+$$
+\sigma_B\circ\sigma_C=\sigma_{CB},
+$$
+
+with the matrix factors in the opposite order. No equality of the
+untruncated vectors is needed.
+
+The [identity and injectivity lemmas](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L113-L126)
+(`P.M93850 97–109`) first check $\sigma_I=\mathrm{id}$ on the
+generators. When $\det B$ is a unit, $BB^{-1}=I$, so
+$\sigma_{B^{-1}}\circ\sigma_B=\sigma_{BB^{-1}}=\mathrm{id}$. The
+left inverse proves the injectivity used by the primitive lift.
+
 ## Where the explicit constant enters
 
 The working cutoff is defined in `P.M77217 14–17`. `P.M59793 39–49`
