@@ -495,7 +495,7 @@ for every $g$ there is $R$ with `Sc (32(g+1)^2) R` and
 $W_{99}(R,d)\le\mathrm{bound}(g,d)$ for all $d>0$. The file proves all
 three components (`nested_bound_le_higher_level`, `level_bound_properties`,
 `exists_scale_le_bound`). The first two proofs and the weight bound behind the
-third are traced below. The growth lemmas they use stay cited by statement.
+third are traced below. Three of the growth lemmas they use are traced after the weight bound.
 The three components are packaged into one result
 ([lines 134–136](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L134-L136));
 the assembly supplies them as `o.num`, and derives
@@ -535,6 +535,50 @@ the closed form at level two and the largeness hypothesis. Monotonicity
 then gives $a\le\mathrm{ack}\,5(\mathrm{ack}\,5\,n)$. The factorial variant
 replaces the inner shift by $z!+999$, using $z\le z!$
 ([change_support_weight_bound](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L24-L31)).
+
+Three growth lemmas behind those traces have short proofs of their own.
+Write $\mathrm{tower}(k,x)$ for the height $k$ exponential tower at $x$,
+so $\mathrm{tower}(0,x)=x$ and
+$\mathrm{tower}(k+1,x)=2^{\mathrm{tower}(k,x)}$
+([tower step](../Edition/P/AdditionalResults/I/IteratedExponentialTowerCalculus.lean#L15-L15)).
+
+The tower bound says $\mathrm{tower}(k,x)\le\mathrm{ack}\,4\,(x+k)$ for
+every height $k$ and base $x$. The proof is induction on $k$. At height
+zero the claim is $x\le\mathrm{ack}\,4\,x$, since the fourth Ackermann
+function exceeds its argument. For the step, one more tower level
+exponentiates: $\mathrm{tower}(k+1,x)=2^{\mathrm{tower}(k,x)}$. One more
+Ackermann argument also exponentiates, because
+$\mathrm{ack}\,4\,(x+k+1)=\mathrm{ack}\,3\,(\mathrm{ack}\,4\,(x+k))$ and
+the third level has the closed form $\mathrm{ack}\,3\,m=2^{m+3}-3$. The
+induction hypothesis bounds the exponent on the tower side by the
+exponent on the Ackermann side, and the factor $8$ from the $+3$ absorbs
+the $-3$
+([tower_le_ack_four3](../Edition/P/AdditionalResults/T/TowerAndAckermannComparisons.lean#L40-L49)).
+
+The iterate bound says that $R\le\mathrm{ack}\,5\,x$ implies
+$E(k,R)\le\mathrm{ack}\,5\,(x+2k)$, where $E(0,R)=R$ and
+$E(k+1,R)=\mathrm{tower}(E(k,R),E(k,R))$
+([iterate step](../Edition/P/AdditionalResults/I/IteratedExponentialTowerCalculus.lean#L27-L27)).
+The proof is induction on $k$, and the base case is the hypothesis. For
+the step, the tower bound at height and base $E(k,R)$ gives
+$E(k+1,R)\le\mathrm{ack}\,4\,(2E(k,R))$. Doubling is absorbed by the
+second Ackermann level, whose closed form is $\mathrm{ack}\,2\,m=2m+3$,
+and monotonicity in the level raises that to the fourth level at the
+induction bound. Two extra arguments at the fifth level supply the two
+fourth level layers this needs, since
+$\mathrm{ack}\,5\,(x+2k+2)=\mathrm{ack}\,4\,(\mathrm{ack}\,4\,(\mathrm{ack}\,5\,(x+2k)))$.
+Each iterate therefore costs exactly two arguments
+([iterate_le_ack_five](../Edition/P/AdditionalResults/T/TowerAndAckermannComparisons.lean#L50-L56)).
+
+The shift bound says $n+99\le\mathrm{ack}\,5\,n$ once $n$ is large, where
+large means $65536\le n$
+([largeness](../Edition/P/AdditionalResults/T/TowerBoundReductionHypotheses.lean#L21-L21)).
+Monotonicity in the level gives $\mathrm{ack}\,2\,n\le\mathrm{ack}\,5\,n$,
+and the closed form $\mathrm{ack}\,2\,n=2n+3$ then leaves only
+$n+99\le2n+3$, which the largeness hypothesis settles with room to spare
+([lines 24–28](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L24-L28)).
+The monotonicity facts and the closed forms at levels two and three stay
+cited by statement.
 
 The scale is $R=\mathrm{ack}\,5((\mathrm{ack}\,5(H+99))!+999)$ with
 $H=32(g+1)^2$, chosen in `scale_of_ack_factorial`
