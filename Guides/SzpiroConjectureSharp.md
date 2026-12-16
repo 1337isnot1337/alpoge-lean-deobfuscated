@@ -91,6 +91,69 @@ The extra estimate is $H_{\mathrm{naive}}\le H$ (`P.M22568 164–167`). Read `P.
 
 The $d\log1728$ terms cancel. The remaining positive logarithms combine into `logHeight₁ x`, giving the desired comparison after division by $d$.
 
+See the line-anchored passage translation below for the archimedean grouping and bound read in full.
+
+### Line-anchored passage translation: grouping embeddings by infinite place
+
+<!-- passage-translation:start -->
+The archimedean half is `w326737` at `P.M73883:244–262` (project-01), proved
+from the grouping lemma `w247412` at `P.M73883:229–242`. Here `w420111 W` is
+the `j`-invariant (`j`), `x = j / 1728` is the guide's `x`, and `posLog t` is
+`log max 1 t` (`log⁺`). Every citation `P.Mxxxxx:a–b` refers to lines `a–b`
+of the original obfuscated module in project-01, recoverable byte-for-byte
+(SHA-256 checked against the source inventory) with
+`python3 scripts/edition.py --restore project-01 P.Mxxxxx`.
+No Lean build is claimed here. The verification is source-level. Renamed
+counterparts live in the reading edition and are cited as `Edition/...lean:a–b`.
+
+#### Identifier dictionary
+
+| Symbol | Source anchor | Exact Lean signature (excerpt) | Mathematical meaning |
+| --- | --- | --- | --- |
+| `w247412` | `P.M73883:229–242` | `lemma w247412 (f : ℝ → ℝ) (y : F) : ∑ σ : F →+* ℂ, f ‖σ y‖ = ∑ w : InfinitePlace F, (w.mult : ℝ) * f (w y)` | grouping embeddings by infinite place, with multiplicity |
+| `w326737` | `P.M73883:244–262` | `lemma w326737 (W : WeierstrassCurve F) : ∑ σ, log (max 1 ‖σ (w420111 W)‖) ≤ ∑ w, (w.mult : ℝ) * posLog (w (w420111 W / 1728)) + finrank ℚ F * log 1728` | the archimedean bound of item 1 |
+| `posLog` | `P.M73883:250, 255` | `Real.posLog` | `log max 1 ·`, the guide's `log⁺` |
+
+#### Grouping (`P.M73883:229–242`)
+
+`w247412` rewrites the embedding sum by fibers of the map
+`InfinitePlace.mk` sending an embedding to its infinite place, using
+`Finset.univ.sum_fiberwise` (line 232). On each fiber, every term is
+constant: for `φ` in the fiber, `‖φ y‖ = w y` (lines 233–238, by
+`Finset.sum_congr` and the definitional identification at line 237). The
+fiber cardinality is the multiplicity `w.mult`
+(`InfinitePlace.card_filter_mk_eq`, line 235), and `Finset.sum_const` with
+`nsmul_eq_mul` gives `(w.mult : ℝ) * f (w y)` (lines 235–236). This is the
+guide's `n_w` weighting, with `w.mult` the number of embeddings above `w`.
+
+#### Per-embedding bound (`P.M73883:244–262`)
+
+For each embedding `σ`, write `j = 1728 * (j / 1728)` (line 251, by
+`mul_div_cancel₀`). Then `log max 1 ‖σ j‖` as `posLog` of the product splits
+by `Real.posLog_mul` (line 256): `posLog ‖σ j‖ ≤ posLog ‖σ (j/1728)‖ +
+log 1728`, where the constant term is `posLog ‖(1728 : ℂ)‖ = log 1728`
+(lines 257–259, by `Real.posLog_eq_log` and `norm_num`). Summing over `σ`
+(line 260, `Finset.sum_le_sum`) and grouping the `posLog` sum by `w247412`
+(line 249, applied before the bound) gives the displayed inequality. The
+constant term sums to `d * log 1728` since there are `d = finrank ℚ F`
+embeddings (`Embeddings.card`, lines 261–262). This `d log 1728` is the term
+that cancels against the finite-place sum in item 2, as the guide states.
+
+#### Un-inspected upstream dependencies (explicit disclosure)
+
+This translation verifies every cited line above directly from the recovered
+source, but the following inputs are used as black boxes at the cited call
+sites. Their own proofs were not inspected here:
+
+- `InfinitePlace.card_filter_mk_eq` (fiber cardinality is the multiplicity)
+  and `Embeddings.card` (number of embeddings is the degree), at
+  `P.M73883:235` and `:261`.
+- The `posLog` API: `Real.posLog_eq_log_max_one`, `Real.posLog_mul`,
+  `Real.posLog_eq_log`, at `P.M73883:252–258`. Mathlib lemmas.
+- The finite-place half (`P.M73883:263–316`, item 2 above) and the assembly
+  `w472937`. Outside this passage.
+<!-- passage-translation:end -->
+
 `P.M05588 19–24, 66–68` and `P.M74488 35–38` supply this comparison to `P.M09662 321–368`. The argument gives
 
 $$
