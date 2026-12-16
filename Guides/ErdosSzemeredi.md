@@ -204,6 +204,272 @@ $g=2000u^5$, $E=T_5(10^8(g+1)^3)$ and $R_0=2^{(E+2)^g}$.
 `P.M23267 288–296` and `P.M23267 338–366` specialize the exclusion argument.
 `P.M64160 92–97` records the tower comparisons that make $N_0$ sufficient.
 
+## Three proof chains, line by line
+
+Distinguish what each chain proves from what it imports: the five inputs to
+`EntropyToObstructionReduction` are hypotheses intro'd at
+[`ThreeSetEstimateAssembly`](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L52-L54)
+and specialized here with explicit arguments, while
+`exists_stable_state_of_small_growth` is an imported proved theorem applied at
+[line 155](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L155-L156);
+the five unconditional input lemmas are assembled in
+[`effective_height_results`](../Edition/P/Consequences/E/ExplicitSumProductCorollaries.lean#L27-L31).
+
+### 1. From two failed bounds to a stuck state and `LocalConcentration`
+
+The theorem is `three_set_estimate_of_inputs`
+([statement and inputs](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L52-L54)):
+it proves `EntropyToObstructionReduction`, i.e. the implication from the
+five inputs
+[`ExplicitCopyEntropyBound`, `HasBoundedFibers`,
+`QuotientEntropyGivenProductBound`, `ValuationScaleOfCopySeparation`,
+`ExplicitValuationClosenessBound`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L60-L67)
+to `ObstructionOfSmallSumProduct`. That target says: if
+$T_3(3\cdot10^8(n+1)^2)\le u$, $1\le R_0$, $[K:\mathbb Q]\le u$, $A,B,C$ are nonempty and their sizes are at
+most $N$, the threshold
+$2^{(u+2)^3}(10R_0)^{10(n+1)}\le N$ holds, and **both**
+$|A+B|\le|A||B|N^{-1/(n+1)}$ and $|AC|\le|A||C|N^{-1/(n+1)}$
+(with $0\notin A$, $0\notin C$), then `LocalConcentration` $K\ (1/u)\ u\ R_0$
+holds. Only $A$ and $C$ must exclude zero.
+The set $B$ may contain zero. The size hypothesis gives a common upper bound $N$, with no further
+lower bound on the individual sets.
+
+**Parameters, then domination by $u$.** Set $s=70(n+1)$,
+$t=2^{16000s^2}$, $m=(n+1)^2$, $X=3\cdot10^8(n+1)^2$
+([definitions](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L55-L62)).
+From $T_3(X)\le u$ get $2^{2^X}\le u$ and $2^X\le u$ via
+`Nat.lt_two_pow_self`, then $2\cdot10^{12}m\le u$ (as
+$2\cdot10^{12}\le2^{41}$), $2^{50s}(120(n+1))\le u$, and $t\le u$
+(since $16000s^2=78\,400\,000m\le X$)
+([domination](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L63-L69)).
+Hardest is $2^{2^{200t^3}}\le u$: first $200t^3\le2^X$ (exponent
+$8+48000s^2\le X$, using $200\le2^8$ and $s^2=4900m$), then powers of
+two twice and $T_3(X)\le u$; also $s\le t$, $2^{50s}\le t$
+([double exponential](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L70-L78)).
+
+**Real side conditions.** With $\eta=1/(n+1)$: $\eta/70\le1$,
+$1\le(\eta/70)s$ (equality), $1\le\eta s$ (indeed $=70$),
+$1\le(\eta/70)t$ (as $(\eta/70)t=t/s$), $1\le2^{-50s}t$
+([checks](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L79-L102)).
+These feed the closeness input at $t$. The copy entropy input at $(s,\eta/70)$ gives
+`CopyEntropyBound` $(\eta/70)\ (2^{-50s})$, while
+[`HasBoundedFibers`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L38-L39)
+at $(s,\eta/70)$ gives `CopySeparationOrVanishing` $(\eta/70)\ (1/t)\ t$.
+
+**Logarithmic bounds from $N$.** Each factor of
+$2^{(u+2)^3}(10R_0)^{10(n+1)}\le N$ is at most $N$, so
+$(u+2)^3\log2\le\log N$ and $10(n+1)\log(10R_0)\le\log N$
+([logs](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L104-L112)).
+With $\log2>1/2$ this gives $(u+2)^3/2\le\log N$ and $u/2\le\log N$
+([halving](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L113-L120));
+dividing $10(n+1)\log(10R_0)\le\log N$ by $10(n+1)$ gives
+$\log(10R_0)\le\eta\log N/10$
+([`hR`](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L140-L141)).
+
+**The entropy threshold.** The quotient-entropy input requires
+$10^8s^2([K:\mathbb Q]+1)\log(2[K:\mathbb Q]+2)\le\log N$
+([its statement](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L41-L46)).
+With $[K:\mathbb Q]\le u$ and $\log x\le x-1$, the log factor is at most
+$2u+1$. Now split the product as
+$10^8s^2=4.9\cdot10^{11}(n+1)^2$ times $(u+1)(2u+1)$; bound
+$(u+1)(2u+1)\le2(u+2)^2$ by `nlinarith`, and
+$4.9\cdot10^{11}(n+1)^2\le(u+2)/4$ from $2\cdot10^{12}m\le u$.
+The product is at most $(u+2)^3/2\le\log N$
+([threshold computation](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L121-L138)).
+Similarly $60/(2^{-50s}\eta)=2^{50s}(120(n+1))/2\le u/2\le\log N$
+([remaining threshold](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L142-L146)).
+The **sumset** bound `hAB` and the size threshold give
+`hstart`. Under the uniform law on $A\times B\times C$, the entropy of the $C$-coordinate modulo the
+archimedean dyadic setoid, conditional on the product of the $A$- and $C$-coordinates, is at most $\eta\log N/70$
+([application](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L139-L141)).
+
+**Finite prime set.** Each $\{q:\mathrm{ord}_q(x)\ne0\}$ is finite:
+either sign puts $q$ in the finite support of $x$ or $x^{-1}$, via
+`one_lt_of_log_pos`
+([finite support](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L21-L40)).
+Inserting one prime ideal $p$ (the ring of integers is not a field)
+into the union of these supports over $A\cup C$ gives nonempty finite
+$P$ with $\mathrm{ord}_q(x)=0$ for every $x\in A\cup C$ and $q\notin P$
+([construction](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L147-L154)).
+No valuation condition is imposed on $B$.
+
+**Stuck, concentration, weakening.** Using both `hAB` and `hAC` together with `hstart`, the
+imported `exists_stable_state_of_small_growth` gives $\sigma$ stuck at
+$(\eta/70,2^{-50s},R_0)$ with $\sigma.\mathrm{mu}$ below the archimedean
+dyadic setoid
+([obtaining $\sigma$](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L155-L156)).
+Per bad prime, valuation scale gives spread $(\Delta,m')$ and closeness
+gives near-pair mass $\ge2^{-2^{200t^3}}$
+([per-prime](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L157-L161)).
+`local_concentration_of_stuck` yields `LocalConcentration`
+$K\ 2^{-2^{200t^3}}\ t\ R_0$; the proved
+[`valuation_condition_mono`](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L42-L47)
+(same data, transitivity in the last two components) weakens it to
+$(1/u,u)$ using $t\le u$ and $2^{2^{200t^3}}\le u$
+([weakening](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L162-L163)).
+This module proves the implication; inputs are specialised, not proved.
+
+### 2. Tower estimates: why the ninth tower absorbs everything
+
+`PrimeDefects` packages four facts: monotonicity in the input,
+$x\le T_j(x)$, the nested threshold inequality, and the many-term
+tower inequality
+([definition](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L98-L103)).
+All are proved in one module. Write $T_j$ for `expTower j`.
+
+**Elementary lemmas.** Input monotonicity is induction on $j$;
+height monotonicity follows from $T_{i+j}(x)=T_i(T_j(x))$
+([monotonicity](../Edition/P/Consequences/E/ExponentialTowerGrowthEstimates.lean#L14-L34)).
+The workhorse is doubling $2T_j(x)\le T_j(x+1)$ ($j\ge1$): equality at
+$j=1$, and for $j\ge2$ both sides are powers of two, reducing to
+$T_{j-1}(x)+1\le T_{j-1}(x+1)$ (induction hypothesis, plus
+$1\le T_{j-1}(x)$)
+([doubling](../Edition/P/Consequences/E/ExponentialTowerGrowthEstimates.lean#L36-L46)).
+Likewise $(T_jx)^2\le T_j(x+1)$ for $j\ge2$, hence a product of two
+numbers $\le T_j(x)$ is $\le T_j(x+1)$: at height $\ge2$, one input
+level absorbs a multiplication or squaring
+([square and product](../Edition/P/Consequences/E/ExponentialTowerGrowthEstimates.lean#L48-L55)).
+
+**The nested bound.** With $a=3\cdot10^8(n+1)^2+d$, $u=T_3(a)$,
+$g=2000u^5$ and $E=T_5(10^8(g+1)^3)$, the goal is
+$2^{(u+2)^3}(10\cdot2^{(E+2)^g})^{10(n+1)}\le T_9(a+10)$, after which
+input monotonicity and $a+10\le10^9(n+1)^2+d$ finish
+([setup and reduction](../Edition/P/Consequences/E/ExponentialTowerGrowthEstimates.lean#L57-L68)).
+Everything is first pushed into height $3$. Since $T_3(1)=16\le u$,
+doubling gives $u+2\le T_3(a+1)$; squaring twice (each squaring costs
+one input level) gives $((u+2)^2)^2\le T_3(a+3)$, and
+$(u+2)^3\le((u+2)^2)^2$ since the base is $\ge1$
+([cube at height 3](../Edition/P/Consequences/E/ExponentialTowerGrowthEstimates.lean#L69-L80)).
+Also $g+1\le T_3(a+3)$: from $u\ge16$, $u^3\ge4096$, so
+$2000u^5+1\le u^3u^5=((u^2)^2)^2$, and the right side is reached from
+$u\le T_3(a)$ by three squarings
+([bound for $g$](../Edition/P/Consequences/E/ExponentialTowerGrowthEstimates.lean#L81-L87)).
+Finally $10^8\le g+1$ (as $g\ge2000\cdot16^5>10^8$), so
+$10^8(g+1)^3\le(g+1)^4=((g+1)^2)^2\le T_3(a+5)$ by two more squarings
+([bound for $10^8(g+1)^3$](../Edition/P/Consequences/E/ExponentialTowerGrowthEstimates.lean#L88-L97)).
+
+Height is then traded for input: $E=T_5(\cdot)\le T_5(T_3(a+5))=T_8(a+5)$
+by `tower_add`; doubling gives $E+2\le T_8(a+6)$; height monotonicity
+gives $g\le T_7(a+6)$. Now the key computation:
+$(E+2)^g\le T_8(a+6)^g=2^{T_7(a+6)\cdot g}\le2^{T_7(a+7)}=T_8(a+7)$,
+where the middle step is the product lemma at height $7$ — both
+factors are $\le T_7(a+6)$
+([lifting $E$ to height 8](../Edition/P/Consequences/E/ExponentialTowerGrowthEstimates.lean#L98-L115)).
+Hence $2^{(E+2)^g}\le T_9(a+7)$, then
+$10\cdot2^{(E+2)^g}\le T_9(a+8)$ (product lemma at height $9$, using
+$10\le a+7\le T_9(a+7)$), then raising to $10(n+1)$ costs one more
+level: the exponent $T_8(a+8)\cdot10(n+1)$ is a product of two
+numbers $\le T_8(a+8)$, since $10(n+1)\le a$. So
+$(10\cdot2^{(E+2)^g})^{10(n+1)}\le T_9(a+9)$. The other factor
+$2^{(u+2)^3}\le T_9(a+9)$ comes from $(u+2)^3\le T_3(a+3)$ by height
+monotonicity, and the product lemma at height $9$ combines them into
+$T_9(a+10)$
+([assembly at height 9](../Edition/P/Consequences/E/ExponentialTowerGrowthEstimates.lean#L116-L125)).
+
+**The many-term tower.** For $h\ge2$,
+$(2T_9(10^9(h^2(n+1)-1+1)^2+d))^h\le T_9(10^9h^4(n+1)^2+d+1)$.
+Cancelling $-1+1$ (valid since $h^2(n+1)>0$) writes the inner input as
+$c=10^9h^4(n+1)^2+d$. As $h+1\le c$ (crude: $h\le h^4\le h^4(n+1)^2$,
+and the factor $10^9$ absorbs the $+1$), also $h+1\le T_8(c)$.
+Unfolding $T_9=2^{T_8}$ and using `pow_succ'`/`pow_mul`, the left side
+is $2^{(T_8(c)+1)h}$; it suffices that
+$(T_8(c)+1)h\le(T_8(c))^2\le T_8(c+1)$, where the first inequality is
+$(T+1)h=Th+h\le T(h+1)\le T^2$ using $h+1\le T$, discharged by
+`nlinarith` from that product bound, and the second is the squaring
+lemma at height $8$
+([proof](../Edition/P/Consequences/E/ExponentialTowerGrowthEstimates.lean#L127-L143)).
+The four components are assembled as
+`⟨fun j _ _ h => tower_mono_input j h, le_tower, nested_expression_le_tower_nine, pow_two_mul_tower_nine_le⟩`
+([`tower_growth_estimates`](../Edition/P/Consequences/E/ExponentialTowerGrowthEstimates.lean#L145-L146)).
+
+In `cases_of_input_bound`, negating the three-set disjunction gives
+both upper bounds; with $u=T_3(3\cdot10^8(n+1)^2+d)$, $g=2000u^5$,
+monotonicity gives $T_3(3\cdot10^8(n+1)^2)\le u$ and the nested
+inequality (with $N_0\le N$) gives the threshold, so obstruction and
+exclusion contradict each other
+([three-set half](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L108-L121));
+the many-term half telescopes at $n'=h^2(n+1)-1$ and applies the
+second tower inequality
+([many-term half](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L122-L125)).
+
+### 3. The slow step: helpers, induction, and deleting zero
+
+**Set-algebra helpers.** Writing $S_j,P_j$ for `sums2`/`productSet`:
+$A\subseteq S_1,P_1$ via the constant tuple, and
+$A+S_j\subseteq S_{j+1}$, $AP_k\subseteq P_{k+1}$ by prepending with
+`Fin.cons` (entries checked by `Fin.cases`: head from $A$, tail from
+the old tuple)
+([inclusions](../Edition/P/Consequences/M/ManyTermGrowthFromThreeSets.lean#L16-L48)).
+Also $|S_j|,|P_j|\le|A|^j$ (image of the tuple finset), nonemptiness is
+preserved, both operations are monotone in $A$, and — crucially for
+the $C$ slot — $0\notin P_j(A)$ when $0\notin A$, since a product
+equal to $0$ would force a zero factor (`prod_ne_zero_iff`)
+([counts and zero exclusion](../Edition/P/Consequences/M/ManyTermGrowthFromThreeSets.lean#L44-L71)).
+
+**Induction from step growth.** For $a>0$, if $f(1)\ge a$ and every step
+$1\le j<h$ satisfies $f(j+1)>a^{1-\delta}f(j)$, then
+$f(j)\ge a^{\,j-\delta(j-1)}$ for $1\le j\le h$
+([`pow_le_of_step_growth`](../Edition/P/Consequences/M/ManyTermGrowthFromThreeSets.lean#L73-L85)).
+The induction step is pure exponent algebra:
+$(j+1)-\delta j=(1-\delta)+(j-\delta(j-1))$ by `ring`, then
+`Real.rpow_add` splits $a$ to that power as a product, the induction
+hypothesis bounds one factor, and the strict step hypothesis (weakened
+to $\le$) bounds the other. The contrapositive is the slow-step lemma:
+for $a\ge1$, $\varepsilon\ge0$, $h\ge1$ and $f(1)\ge a$, if $f(h)<a^{h-\varepsilon}$, some $1\le j<h$ has
+$f(j+1)\le a^{1-\varepsilon/h}f(j)$. Otherwise the previous lemma with
+$\delta=\varepsilon/h$ gives $f(h)\ge a^{h-(\varepsilon/h)(h-1)}$, and
+$(\varepsilon/h)(h-1)=\varepsilon-\varepsilon/h\le\varepsilon$, so
+$f(h)\ge a^{h-\varepsilon}$ — contradiction
+([`exists_slow_growth_step`](../Edition/P/Consequences/M/ManyTermGrowthFromThreeSets.lean#L87-L98)).
+
+**Contradiction at $N=a^h$.** Fix $h\ge2$, $\varepsilon>0$ and a number field of degree at most $d$. Take nonempty $A$ with $0\notin A$ and $a=|A|\ge N_0$. Suppose
+both $|S_h|,|P_h|<a^{h-\varepsilon}$ (the negation of
+$a^{h-\varepsilon}\le\max(|S_h|,|P_h|)$). Get slow steps $j$ for sums and $k$ for
+products, using $A\subseteq S_1,P_1$ for $f(1)\ge a$
+([slow steps found](../Edition/P/Consequences/M/ManyTermGrowthFromThreeSets.lean#L100-L120)).
+Apply the three-set hypothesis with
+$(A,B,C,N)=(A,S_j,P_k,a^h)$: nonemptiness from the helpers,
+$0\notin A$ by assumption, $0\notin P_k$ by the zero lemma, sizes by
+$|S_j|\le a^j\le a^h$ (and similarly for $P_k$), and the threshold by
+$N_0\le a\le a^h$. The exponent converts as
+$(a^h)^{-\varepsilon/h/h}=a^{-\varepsilon/h}$ via
+`Real.rpow_natCast_mul`, and $a^{1-\varepsilon/h}=a\cdot a^{-\varepsilon/h}$
+via `Real.rpow_add`. If the sum alternative held, then
+$a|S_j|a^{-\varepsilon/h}<|A+S_j|\le|S_{j+1}|$, contradicting the slow
+sum step (the inclusions give the middle cardinality inequality); the
+product alternative contradicts the slow product step identically
+([conversion and contradiction](../Edition/P/Consequences/M/ManyTermGrowthFromThreeSets.lean#L121-L141)).
+Hence $a^{h-\varepsilon}\le\max(|S_h|,|P_h|)$ with constant $1$ — this
+is the proved core lemma, conditional on the three-set hypothesis at
+exponent $\varepsilon/h/h$.
+
+**Deleting zero.** For general nonempty $A$ and $h\ge2$, set $\varepsilon=1/(n+1)$,
+$n'=h^2(n+1)-1$, so $n'+1=h^2(n+1)$ and
+$\varepsilon/h/h=1/(n'+1)$ by field simplification; the three-set
+hypothesis at $n'$ is therefore exactly the shape the core lemma
+needs, with $M=N_0(d,n')\ge1$
+([parameter change](../Edition/P/Consequences/M/ManyTermGrowthFromThreeSets.lean#L143-L163)).
+The claim proved is
+$\frac1{2^hM^h}a^{h-\varepsilon}\le\max(|S_h|,|P_h|)$. If
+$|A\setminus\{0\}|<M$, then $|A|\le|A\setminus\{0\}|+1\le M$ (via
+`pred_card_le_card_erase`), so $a^{h-\varepsilon}\le M^h$ and the left
+side is at most $2^{-h}\le1\le\max(|S_h|,|P_h|)$, using nonemptiness of $S_h$
+([small case](../Edition/P/Consequences/M/ManyTermGrowthFromThreeSets.lean#L166-L184)).
+If $|A\setminus\{0\}|\ge M$, apply the core lemma to
+$A'=A\setminus\{0\}$, with $a'=|A'|\ge M\ge1$ and $0\notin A'$ by
+`notMem_erase`. Its images lie in those of $A$ by monotonicity, and
+$a\le2a'$ because $a\le a'+1\le2a'$. Hence
+$a^{h-\varepsilon}\le(2a')^{h-\varepsilon}
+=2^{h-\varepsilon}a'^{\,h-\varepsilon}\le2^h a'^{\,h-\varepsilon}$,
+the $2^h$ cancels, and $M^{-h}\le1$ is dropped by `div_le_self`
+([large case](../Edition/P/Consequences/M/ManyTermGrowthFromThreeSets.lean#L185-L209)).
+Multiplying through by $2^hM^h=(2M)^h$ gives
+$a^{h-\varepsilon}\le(2M)^h\max(|S_h|,|P_h|)$ — the stated
+`ManyFoldWith2` constant $(2N_0(d,n'))^h$
+([rearrangement](../Edition/P/Consequences/M/ManyTermGrowthFromThreeSets.lean#L210-L214)).
+This is `SumProductTelescoping`: many-term growth *from* any three-set
+bound, the $h^4$ coming from squaring $n'+1=h^2(n+1)$ (§2).
+
 ## Reading the source
 
 References give inclusive lines in the Alpöge–Anonymous–Claude archive
