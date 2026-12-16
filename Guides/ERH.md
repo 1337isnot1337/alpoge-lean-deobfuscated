@@ -176,6 +176,24 @@ The threshold is $\sum_\tau C_\tau$. Every $\lambda$ at or above it is at least 
 
 The assembly takes this threshold as one of the twelve bounds ([`BoxEstimatesAssembly`](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L38)) and fills `cover` from it ([line 67](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L67)). The small representative lemma is cited by statement only.
 
+Another of the twelve is the `box` field, [`BoxDefectLowerBound`](../Edition/P/ZeroEstimates/B/BoxEstimateHypotheses.lean#L59-L63) (`P.M90161`).
+For finite basic $y,z$ that are grid bounded at scales $0<\delta\le R$, and a finite set $s$ of places whose underlying primes differ from every prime in the support of $\nu$, it requires
+
+$$\mathrm{adjustedD}\ \nu\ (y\boxplus_2 z)+\sum_{p\in s}\mathrm{logPrimeWeight}\ p\cdot\mathrm{reductionDefectTerm}\ p\ y\ z\ R\le \mathrm{adjustedD}\ \nu\ y+\mathrm{adjustedD}\ \nu\ z+\lambda R\log(2R/\delta).$$
+
+Its threshold is explicit.
+[`box_estimate_of_components`](../Edition/P/ZeroEstimates/C/CenteredGramScoreIdentities.lean#L117-L153) (`P.M61185`), reached through a one-line delegation in `P.M24021` ([`BoxDefectBoundExists`](../Edition/P/ZeroEstimates/B/BoxDefectBoundExists.lean#L24-L25)), uses $96$ as a witness for the threshold.
+The assembly [obtains a threshold $c_2$](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L30) as one of its twelve bounds and fills `box` from it ([line 59](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L59)).
+
+At each place $p$ the proof forms the scaled centered sum $(4R)^{-1}\bullet\mathrm{center2}$ of the two reductions ([`scaledCenteredSum`](../Edition/P/ZeroEstimates/C/CenteredGramScoreIdentities.lean#L104-L105)).
+Its mean is zero, and the grid bounds on $y$ and $z$ give step bounds for it at every place.
+For the rational indicator $\chi$ of these scaled sums, the [estimate on generated submodules](../Edition/P/ZeroEstimates/C/CenteredGramScoreIdentities.lean#L129-L134) is $\chi(S)+\chi(T)-4\le\chi(S\vee T)+\chi(S\wedge T)$.
+The [convolution estimate](../Edition/P/ZeroEstimates/G/GridBoundedConvolutionIntegralBound.lean#L73-L80) bounds the step integral for $y\boxplus_2 z$ **below** by the sum of the two separate integrals minus $24\cdot 4R\log(2R/\delta)$. This is where the constant $96$ comes from.
+Three rewrites express those integrals through the adjusted degrees and Gram pairings.
+The defect identity ([`reduce_add_defect_identity`](../Edition/P/ZeroEstimates/C/CenteredGramScoreIdentities.lean#L107-L113)) splits each defect term into the same three pairings, so the pairing sums cancel between the two sides.
+Since $R\log(2R/\delta)\ge0$, the error at $96$ is at most the error at any $\lambda\ge96$, and arithmetic closes the goal.
+The indicator estimate, convolution estimate and integral identities are cited by statement only.
+
 Another of the twelve is the house comparison, the `house` field ([`houseCoordComparable`](../Edition/P/ZeroEstimates/B/BoxEstimateHypotheses.lean#L41-L43), `P.M90161:35-37`). For every Galois automorphism $\tau$ and every $a\in\mathcal O_L$, each coordinate of $a$ in the $\tau$-twisted integral basis has absolute value at most $\lambda$ times the house of $a$, the maximum of $|\sigma(a)|$ over complex embeddings $\sigma$ of $L$.
 
 The house of $a$ is at most $\lambda$ times the sum of those absolute coordinates.
@@ -532,7 +550,7 @@ $$
 
 ## Scope of the translation
 
-`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The constructions behind those predicates and the ten remaining extension estimates remain upstream inputs here. The prime supply, the ideal cover estimate, the house coordinate comparison, the Lipschitz limit lemma, the kernel convolution bound behind it, the kernel integrability facts, the boundary Fourier identification with its limit, and the damped convolution formula at positive damping are traced above. In that formula the Laplace identity for $F$ is a hypothesis. The integral swap, the substitution, the inverse Fourier transform formula, and the exponential and Schwartz integrability facts are library results cited by name. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
+`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The constructions behind those predicates and the nine remaining extension estimates remain upstream inputs here. The prime supply, the ideal cover estimate, the box defect estimate, the house coordinate comparison, the Lipschitz limit lemma, the kernel convolution bound behind it, the kernel integrability facts, the boundary Fourier identification with its limit, and the damped convolution formula at positive damping are traced above. In that formula the Laplace identity for $F$ is a hypothesis. The integral swap, the substitution, the inverse Fourier transform formula, and the exponential and Schwartz integrability facts are library results cited by name. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
 
 ## Source dictionary
 
