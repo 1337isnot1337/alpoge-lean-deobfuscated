@@ -463,7 +463,20 @@ into logarithmic ones by shifting regular coordinates to units with the same der
 ([DerivationCoordinatesForPluriForms:157-168](../Edition/P/Vojta/D/DerivationCoordinatesForPluriForms.lean#L157-L168)).
 `model_regular_forms` refines a model so a finite family of valuatively regular pluriforms is regular on every chart localization
 ([ValuativePluriformsOnOneModel:191-213](../Edition/P/Vojta/V/ValuativePluriformsOnOneModel.lean#L191-L213)).
-The height search assembly behind `height_bound_of_ackermann_pair_bound` is used at its statement.
+The assembly behind it, `height_bound_of_ackermann_pair_bound`
+([UnconditionalClosureInstances:46-58](../Edition/P/Arithmetic/U/UnconditionalClosureInstances.lean#L46-L58)),
+first builds two side inputs. The derivation basis becomes a dual basis with algebraic relations, and
+polynomial systems get a common denominator bound for their ideal witnesses. Both steps take signed
+polynomial correctness as an input. The main step is `search_height_bound_assembly`. It receives the pair
+height bound packaged with computability and monotonicity of the Ackermann growth function, the polynomial
+bound properties, and closure of recursively enumerable predicates. It also receives a bounded polynomial
+witness package, the single coordinate height proof, and an enumerable height or dependence criterion.
+That criterion is the large argument. It combines a unimodular sector proof with recursive enumerability of
+unsatisfiability, definable certificates, a certificate height bound, and certificate existence. The
+certificate height bound is where the logarithmic form criterion and the dual basis enter. Certificate
+existence is where pluriform evaluation and regular forms on a model enter, through a tower reduction.
+Generic realizations and finite specialization classes close the criterion. The packages below this layer
+are used at their statements.
 
 **The transfer input.** `search_height_inputs`
 ([BasisDataAndFormEvaluationAssembly:26-27](../Edition/P/Arithmetic/B/BasisDataAndFormEvaluationAssembly.lean#L26-L27))
@@ -474,7 +487,23 @@ The derivation basis and pluriform evaluation are the same two inputs as above. 
 clauses of `GeneralCaseTransfer`: valuative forms of positive transcendence degree yield the general
 case, and the general case moves along a field isomorphism
 ([ArithmeticSearchStatementInterfaces:119-121](../Edition/P/Arithmetic/A/ArithmeticSearchStatementInterfaces.lean#L119-L121)).
-The transfer proof itself is used at its statement.
+The transfer proof itself, `general_case_transfer_proof`
+([GeneralCaseTransferAcrossEquivalences:146-152](../Edition/P/Arithmetic/G/GeneralCaseTransferAcrossEquivalences.lean#L146-L152)),
+has one construction for each clause. For the first clause, the transcendence degree input turns a basis
+over the number field into one over $\mathbb Q$, so the derivation basis input applies. Any derivation
+basis then has the same size as that basis, by index equivalence. Valuative forms supply the form tuple,
+its algebraically independent ratios, and a regularity statement. Pluriform evaluation maps the tuple into
+the field. Injectivity keeps the first entry nonzero, and the ratios of the evaluated tuple equal the
+original ratios. Regularity moves across because a valuation subring containing $\mathbb Q$ contains the
+whole number field. Its elements are integral over $\mathbb Q$. The evaluated entries then lie in the subring-linear span
+of products of Jacobian determinants evaluated on tuples in the valuation subring
+([GeneralCaseTransferAcrossEquivalences:34-62](../Edition/P/Arithmetic/G/GeneralCaseTransferAcrossEquivalences.lean#L34-L62)).
+For the second clause, derivations move along a ring isomorphism by conjugation. A derivation on the target
+field becomes one on the source field by applying the isomorphism, differentiating, and applying its
+inverse. Bases move entry by entry, and Jacobian determinants map to Jacobian determinants. The span
+statement then follows by induction over the span, with the valuation subring pulled back along the
+isomorphism
+([GeneralCaseTransferAcrossEquivalences:67-142](../Edition/P/Arithmetic/G/GeneralCaseTransferAcrossEquivalences.lean#L67-L142)).
 
 **The hyperbolic input.** `combine_hyperbolic_left_conclusion`
 ([BasisDataAndFormEvaluationAssembly:29](../Edition/P/Arithmetic/B/BasisDataAndFormEvaluationAssembly.lean#L29))
@@ -484,7 +513,24 @@ chain-separation form of valuative forms from hyperbolicity. It is the second co
 existence input
 ([ValuativeFormsFromHyperbolicity:188](../Edition/P/Hyperbolicity/V/ValuativeFormsFromHyperbolicity.lean#L188)).
 The second input is `search_height_inputs` itself. The hyperbolic clause therefore reuses the transfer clause.
-The combination proof is used at its statement.
+The combination proof, `hyperbolic_general_case_proof`
+([ConeVarietyHyperbolicGeneralCase:167-182](../Edition/P/Arithmetic/C/ConeVarietyHyperbolicGeneralCase.lean#L167-L182)),
+builds a projective variety from the point $y$. Its ideal is the kernel of the cone map sending a
+polynomial $p$ to $p(yX)$. Homogeneous components of a kernel element stay in the kernel, because the
+coefficient of each power of $X$ is the value of that component at $y$. The coordinate $X_b$ stays outside
+the ideal because $y_b=1$
+([ConeVarietyHyperbolicGeneralCase:36-90](../Edition/P/Arithmetic/C/ConeVarietyHyperbolicGeneralCase.lean#L36-L90)).
+The function field of this variety is the field generated by the coordinates of $y$. Both embed in rational
+functions in one variable. A coordinate ratio maps to the ratio of the corresponding coordinates of $y$,
+with the $b$ coordinate giving the reverse inclusion
+([ConeVarietyHyperbolicGeneralCase:97-149](../Edition/P/Arithmetic/C/ConeVarietyHyperbolicGeneralCase.lean#L97-L149)).
+The generated field has finite transcendence degree because it comes from finitely many coordinates
+([ConeVarietyHyperbolicGeneralCase:153-163](../Edition/P/Arithmetic/C/ConeVarietyHyperbolicGeneralCase.lean#L153-L163)).
+Chain separation then applies to the cone variety. The homogeneous polynomial $h$ vanishes on the
+exceptional set and is nonzero at $y$, so it is outside the cone ideal. Hyperbolicity restricts to points
+of the cone by monotonicity in both sets. That gives valuative forms on the function field. The transfer
+input turns them into the general case there, and moves it along the field identification to the field
+generated by $y$.
 
 Proved in the traced lines are definability of charts from the closures, homogeneous-component extraction, transport
 between roots, the bounded-search packaging, and the final chart application. The public statement differs only by the
