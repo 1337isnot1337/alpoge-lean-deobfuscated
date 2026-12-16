@@ -1,6 +1,9 @@
 /- Reading edition
-Transfers valuation domination to a selected coordinate block, scaling the original error
-by the square root of the ratio of total to retained coordinates.
+Transfers a local product expansion to the retained coordinate block of a split
+coordinate type. The error scales by the square root of the ratio of total to retained
+coordinates. No valuation domination is stated. The names Uniform2, pair2, comap2 and
+le_mono_error2 are archive names for the uniformity, pairing, pullback and error
+monotonicity steps.
 -/
 
 module
@@ -153,7 +156,7 @@ private theorem le_left_projection_stack {q Q : σ → ℕ} [∀ α, NeZero (q �
 
 private theorem le_left_projection_of_all_extensions {sc : InfiniteDepthScaling} {p : σ → ℕ → ℝ → ℝ≥0} {q : σ → ℕ} [∀ α, NeZero (q α)]
     {y : StructuralData w (Box q)} {δ : ℝ} (Q : σ → ℕ) [∀ α, NeZero (Q α)]
-    (hNonempty10 : ∀ b, Nonempty (w.VanishingWeights sc (Q (d (Sum.inr b))) (p (d (Sum.inr b)))))
+    (hRightNonempty : ∀ b, Nonempty (w.VanishingWeights sc (Q (d (Sum.inr b))) (p (d (Sum.inr b)))))
     (hA : ∀ J : ∀ α, w.VanishingWeights sc (Q α) (p α), Le liftAdd (StructuralData.stack fun α => (J α).toRationalApproximantFamily.toStructuralData) y δ)
     (leftModulus : σ' → ℕ) [∀ a, NeZero (leftModulus a)] (hQ : ∀ a, Q (d (Sum.inl a)) = leftModulus a)
     (J' : ∀ a, w.VanishingWeights sc (leftModulus a) (p (d (Sum.inl a)))) :
@@ -161,7 +164,7 @@ private theorem le_left_projection_of_all_extensions {sc : InfiniteDepthScaling}
   obtain rfl : (fun a => Q (d (Sum.inl a))) = leftModulus := funext hQ
   let G : ∀ i : σ' ⊕ σ'', w.VanishingWeights sc (Q (d i)) (p (d i)) := fun i => match i with
     | Sum.inl a => J' a
-    | Sum.inr b => Classical.choice (hNonempty10 b)
+    | Sum.inr b => Classical.choice (hRightNonempty b)
   let J := Equiv.piCongrLeft (fun α => w.VanishingWeights sc (Q α) (p α)) d G
   have hJLeft : ∀ a, J (d (Sum.inl a)) = J' a := fun a => Equiv.piCongrLeft_apply_apply _ _ _ _
   have h := le_left_projection_stack d (fun α => (J α).toRationalApproximantFamily.toStructuralData) (hA J)
@@ -285,15 +288,15 @@ theorem exists_left_projection_transfer : ∃ c : ℕ, ∀ {w : ZeroEstimates.Se
     have h1 := controlled_approx_left_projection d s.controlled_approx_of_same_point X hX
     rw [left_projection_stack_eval d (fun α => (s.ζ α).toStructuralData) X hX] at h1
     exact h1.trans (mul_sqrt_le_rescaled_add_error hCardSigmaNonneg hCardSigmaPrimePos ho ε)
-  · intro δ hA Q' _ hQ' hSizeEstimate2 J'
+  · intro δ hA Q' _ hQ' hLeftLogBounds J'
     obtain ⟨Q, hQNonneg, hLeftBounds, hQ⟩ := exists_moduli_extending_prescribed_values d hT.1 hLogQLeU2 hlo Q' (fun a => Nat.pos_of_neZero (Q' a))
-      (fun a => ⟨hQ' a, (hSizeEstimate2 a).1, (hSizeEstimate2 a).2.trans (by linarith)⟩)
+      (fun a => ⟨hQ' a, (hLeftLogBounds a).1, (hLeftLogBounds a).2.trans (by linarith)⟩)
     have : ∀ α, NeZero (Q α) := fun α => ⟨(hQNonneg α).ne'⟩
-    have hNonempty10 : ∀ b, Nonempty (w.VanishingWeights sc (Q (d (Sum.inr b))) (boundedStepFamily h η P (d (Sum.inr b)))) := fun b =>
+    have hRightNonempty : ∀ b, Nonempty (w.VanishingWeights sc (Q (d (Sum.inr b))) (boundedStepFamily h η P (d (Sum.inr b)))) := fun b =>
       (hSup _ (hP (d (Sum.inr b)))).1 _ (hQ _).2.1 ((hQ _).2.2.trans (by linarith))
     have hA' : ∀ J : ∀ α, w.VanishingWeights sc (Q α) (boundedStepFamily h η P α),
         Le liftAdd (StructuralData.stack fun α => (J α).toRationalApproximantFamily.toStructuralData) s.y (δ * Real.sqrt (Fintype.card σ)) :=
       fun J => hA Q (fun α => (hQ α).1) (fun α => (hQ α).2) J
-    exact le_mono_error2 (le_left_projection_of_all_extensions d Q hNonempty10 hA' Q' hLeftBounds J') (mul_sqrt_le_rescaled_add_error hCardSigmaNonneg hCardSigmaPrimePos ho δ)
+    exact le_mono_error2 (le_left_projection_of_all_extensions d Q hRightNonempty hA' Q' hLeftBounds J') (mul_sqrt_le_rescaled_add_error hCardSigmaNonneg hCardSigmaPrimePos ho δ)
 
 end ZetaTheory.WeightedStepFiberCompatibility
