@@ -246,7 +246,7 @@ The following list records which inputs the proof uses. We trace several steps o
 - The components assembled in `w282740` (`P.M30189:22–29`) include the elimination
   input, the structural components, the bundled package built from
   `w283248 w364862 w688988` and `w832248 w565755.w501920`, and the concluding
-  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties`, the local generators used by its `base17` field, the maximal generators used by its `maximal` field, the local principal generator helper used in that step, the closing lemma that returns the $r$ generators, the monomial coefficient identity used by its `monomial` field, the monomial ranking and counts used by its `order` field, the shear inverse used by its `inverse` field, the cubic scaling used by its `conductor` field, the integer kernel approximation used by its `kernel` field, the replicated shift flag construction, the final assembly used by its `data` field, and the weighted polynomial estimates used by its `shrink2` field.
+  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties`, the local generators used by its `base17` field, the maximal generators used by its `maximal` field, the local principal generator helper used in that step, the closing lemma that returns the $r$ generators, the monomial coefficient identity used by its `monomial` field, the monomial ranking and counts used by its `order` field, the shear inverse used by its `inverse` field, the cubic scaling used by its `conductor` field, the integer kernel approximation used by its `kernel` field, the replicated shift flag construction, the final assembly used by its `data` field, the Taylor vanishing step used by its `power` field, the exact jet lift used by its `jets` field, the linear relations used by its `integral3` field, and the weighted polynomial estimates used by its `shrink2` field.
 - The definitions feeding `w561528`: the admissibility predicate `w639301`,
   the certificate type `w182208`, the atom collection `w395860`, and the
   comparison quantities `w756867`, `w919496`. Used at their types only.
@@ -597,6 +597,66 @@ The value lift writes $x$ with [weighted coefficients](../Edition/P/NumberFields
 [`exists_replicated_coefficients`](../Edition/P/NumberFields/W/WeightedPresentationReduction.lean#L205-L233) moves those coefficients to the replicated tuple.
 It puts each set in the first copy of its coordinates, so the value and the bound do not change.
 Two inequalities give the required bound. The first is $8d^2\le e^{\text{lift bound}}$ (lines 291–299). The second says that $2\Lambda$ is below the height bound (lines 284–286).
+
+#### Taylor vanishing gives a kernel power
+
+The `power` field is filled at [line 412](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L412) by [`taylor_vanishing_of_generator_property`](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L338-L362).
+Its type is [`taylorVanishingReduction`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L283): the local generators statement implies [`taylorVanishingImpliesKernelPower`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L128-L132).
+That output says the following. Fix coordinates $s$ with surjective evaluation, a nonzero $\delta$, and representations of each $\delta X_i$ below degree $2$.
+If the Taylor expansion of $P$ agrees with $0$ below degree $a$, then $P$ lies in the $a$-th power of the evaluation ideal.
+
+The proof is induction on $a$ (lines 340–343). The case $a=0$ is trivial.
+For the step, the induction hypothesis puts $P$ in the $n$-th power (line 343).
+The vanishing hypothesis gives a stronger exponent after shifting variables. Over the field, the shifted polynomial belongs to the $(n+1)$-st power of the variable ideal (line 344).
+Suppose $P$ is not in the $(n+1)$-th power.
+Then the colon ideal of that power by $P$ is not everything, since $1$ in the colon would put $P$ in the power (lines 346–351).
+Take a maximal ideal $M$ containing the colon (line 352).
+
+Two cases finish the step.
+First suppose the evaluation ideal sits inside $M$.
+The local generators input gives relations $f_i$ in the evaluation ideal and a multiplier $t\notin M$ clearing every relation into their span (line 354).
+A cited helper combines those generators with the two power memberships above. It gives $t^nP$ in the $(n+1)$-th power (line 355).
+So $t^n$ lies in the colon, hence in $M$. Primality of $M$ then puts $t$ in $M$, against the choice of $t$ (lines 356–357).
+Next suppose some relation $u$ lies outside $M$.
+Then $u^{n+1}$ lies in the $(n+1)$-th power, so $u^{n+1}$ lies in the colon and hence in $M$.
+Primality again puts $u$ in $M$, a contradiction (lines 358–362).
+The two cited helpers are used at their statements. Their proofs stay upstream.
+
+#### The exact jet lift from approximate lifts
+
+The `jets` field is filled at [line 415](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L415) by [`bounded_taylor_lift_assembly`](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L530), which is [`taylor_lift_of_elimination_steps`](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L515-L528).
+Its type is [`exactJetLiftReduction`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L287).
+Weighted polynomial estimates, a lift of the leading jet and an approximate lift give [`exactJetLiftStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L142-L145).
+Fix a bounded integral presentation with frame and a polynomial $P$ whose Taylor jet below degree $m$ has weighted bound $B\ge0$.
+It returns $P'$ with the same jet below degree $m$ and a weighted polynomial bound at degree $4m$.
+The bound is $e^{30m^3(r+g)}B+e^{200m^3\Lambda}$, where $g$ is the field parameter.
+
+The approximate lift input runs first, on the Taylor expansion of $P$ (line 518).
+It gives $P_0$ whose jet differs from the jet of $P$ by at most $e^{10m\Lambda}$, with a polynomial bound at degree $3m$.
+So the jet of $P-P_0$ has bound $e^{10m\Lambda}$ (lines 519–520).
+The elimination lemma produces a correction $R$ with the same Taylor coefficients as $P-P_0$ below degree $m$ and a polynomial bound at degree $4m$ (lines 522–523).
+The answer is $P'=P_0+R$ (line 524).
+Its jet agrees with the jet of $P$ below degree $m$, since the jet of $R$ supplies exactly the difference (lines 525–527).
+A cited addition lemma merges the two polynomial bounds. A cited exponential estimate absorbs the smaller terms into $e^{200m^3\Lambda}$ (line 528).
+The elimination, addition, and exponential lemmas are used at their statements.
+
+#### Linear relations from gradients
+
+The `integral3` field is filled at [line 416](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L416) by [`bounded_linear_taylor_relations`](../Edition/P/NumberFields/B/BoundedTaylorRelationsFromGradients.lean#L372), which is [`linear_taylor_relations_of_gradients`](../Edition/P/NumberFields/B/BoundedTaylorRelationsFromGradients.lean#L341-L370).
+Its type is [`distinguishedCoordinateStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L146-L153).
+Given a nonzero $\delta$, it produces a coordinate $\theta$ with house at most the ideal constant times the square of the house of $\delta$.
+It also gives a linear relation property. Suppose one coordinate $s_{i_1}$ equals $\theta$ plus an integer, evaluation is surjective, and each $\delta X_i$ is represented below degree $2$.
+Then each $X_i-aX_{i_1}$ is represented below degree $2$ for some $a$ in the ring of integers.
+
+A cited lemma supplies $\theta$ and its house bound (line 343).
+Fix the coordinates and the representations of the $\delta X_i$.
+The constant term of each representation is $0$ and its linear part is $\delta$ at coordinate $i$ (lines 348–356).
+So $\delta$ times each unit vector lies in the span of the gradients of relations at $s$.
+A cited span lemma then puts each unit vector in the sum of two pieces: multiples of the unit vector at $i_1$, and the gradient span (lines 358–359).
+Write the unit vector at $i$ as $a$ times the unit vector at $i_1$, plus a gradient-span element (lines 360–361).
+A cited lemma turns that element into a relation $P$ whose gradient it is, with value $0$ at $s$ (line 362).
+The Taylor expansion of $P$ then agrees with $X_i-aX_{i_1}$ below degree $2$: constant terms match, and linear coefficients match by the gradient equation (lines 363–370).
+The uniformizer, span, and gradient lemmas are used at their statements.
 
 <!-- passage-translation:end -->
 
