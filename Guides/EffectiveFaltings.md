@@ -484,7 +484,7 @@ So this input carries no bound on the number or degree of its equations.
 
 Form existence, form closedness, and a subtraction law give an ordinary cotangent realization ([lines 81-85](../Edition/P/Consequences/P/ProjectiveGroupFunctorCotangentCriteria.lean#L81-L85)).
 
-At the assembly call site its three arguments are `chart_cotangent_relations_holds`, `bracket_relation_holds`, and `global_subtraction_law_holds` ([lines 49-51](../Edition/P/Arithmetic/I/IteratedJumpFaltingsBounds.lean#L49-L51)). Those three stay at their statements here.
+At the assembly call site its three arguments are `chart_cotangent_relations_holds`, `bracket_relation_holds`, and `global_subtraction_law_holds` ([lines 49-51](../Edition/P/Arithmetic/I/IteratedJumpFaltingsBounds.lean#L49-L51)). The next section traces these three arguments.
 
 Inside, `cover` applied to `0` gives a chart `o` and identity coordinates `e` ([line 17](../Edition/P/Consequences/P/ProjectiveModelGroupAssembly.lean#L17)).
 
@@ -498,7 +498,45 @@ Completeness and soundness of the law then transfer through `E` ([lines 43-48](.
 
 After `ω` and `G`, the final package has four proof fields ([lines 53-59](../Edition/P/Consequences/P/ProjectiveModelGroupAssembly.lean#L53-L59)). Spanning is a supplied derivative-vanishing lemma at a point built from chart coordinates. Closedness is the second argument applied directly. The equality `hΛ` certifies that every boundary is empty. The point equivalence is `E`, with additivity checked by cancelling inverse images.
 
-What remains supplied after these three passages is precise: the three argument theorems of the package, the chart record axioms, and helper lemmas used at their statements, such as the point equivalence and the derivative lemmas. The assembly term itself still adds nothing.
+**The three arguments to the modular package.** The package `projModel_group_law_holds` takes three proved theorems as arguments. Each one is traced here.
+
+*Chart cotangent relations.* [`chart_cotangent_relations_holds`](../Edition/P/Consequences/C/ChartZeroCotangentRelations.lean#L17-L59) (`P.M20606`) proves `InfinitesimalFormExistence`. The first component, additivity at the identity, is supplied by `additive_at_identity_of_zero_chart` ([line 19](../Edition/P/Consequences/C/ChartZeroCotangentRelations.lean#L19)).
+
+For each chart $b$ in use, the supplied `exists_polynomial_infinitesimal_difference` gives coefficients $c_{abl}$ such that a dual number point over $x$ with tangent part $y$, minus the point over $x$ itself, has identity chart coordinate $e_a+\varepsilon\sum_l c_{abl}(x)y_l$, where $\varepsilon^2=0$. The base coordinate is $e_a$.
+
+For a chart not in use the coefficients are $0$ and the claim is vacuous ([lines 20–29](../Edition/P/Consequences/C/ChartZeroCotangentRelations.lean#L20-L29)).
+
+Let $N$ be the largest total degree among all $c_{abl}$. Each coefficient is homogenized to degree $N$ by `exists_homogeneous_chart_extension`, giving $C_{abl}$. The output coefficients are $X_bC_{abl}$ for $l\ne b$, and $X_bC_{abb}-\sum_jX_jC_{abj}$ for $l=b$, all homogeneous of degree $N+1$ ([lines 30–41](../Edition/P/Consequences/C/ChartZeroCotangentRelations.lean#L30-L41)).
+
+The correction term makes the contraction vanish: $\sum_l c'_{abl}X_l=0$ by direct cancellation ([lines 42–45](../Edition/P/Consequences/C/ChartZeroCotangentRelations.lean#L42-L45)).
+
+At a point with $x_b=1$ and $y_b=0$, which the two chart hypotheses give from the first and second parts of the dual number coordinates, each output coefficient evaluates like the original: the $l=b$ term is killed by $y_b=0$, and for $l\ne b$ the homogenization agrees with $c_{abl}$ at $x_b=1$. So the tangent coordinates match, and `chart_coords_congr` transfers the chart statement.
+
+A chart not in use is discharged by the supplied `chart_of_invalid_chart` ([lines 46–59](../Edition/P/Consequences/C/ChartZeroCotangentRelations.lean#L46-L59)).
+
+*Bracket relation.* [`bracket_relation_holds`](../Edition/P/Consequences/D/DualNumberBracketCompatibility.lean#L41-L102) (`P.M76073`) proves `InfinitesimalFormClosedness`: for two derivations $D,D'$, the coefficients above satisfy the Lie bracket identity. The proof compares two ways of pushing a point $P$ into iterated dual numbers.
+
+Write $u=a+\varepsilon b$ and use $\delta$ for the outer variable. Then `dualDoubleOuter D` gives $u+\delta(Da+\varepsilon Db)$, while `dualDoubleInner D'` gives $(a+\varepsilon D'a)+\delta(b+\varepsilon D'b)$ ([lines 18–24](../Edition/P/Consequences/D/DualNumberBracketCompatibility.lean#L18-L24)).
+
+Both maps are compatible with the plain inclusions, which is checked by extensionality ([lines 26–36](../Edition/P/Consequences/D/DualNumberBracketCompatibility.lean#L26-L36)).
+
+The chart relation hypothesis, applied to each derivation, says the difference between the $D$ pushforward of $P$ and $P$ itself has tangent coordinates $\sum_l c_{abl}D(x_l)$ at the identity chart ([lines 44–46](../Edition/P/Consequences/D/DualNumberBracketCompatibility.lean#L44-L46)).
+
+Pushing once more, in the two orders, and subtracting at the identity chart with `identity_chart_sub_of_additive` gives one expression for the double difference ([lines 47–56](../Edition/P/Consequences/D/DualNumberBracketCompatibility.lean#L47-L56)).
+
+The second expression comes from swapping the two dual number slots. After the swap and a subtraction, only the term $D(\sum_l c_{abl}D'(x_l))$ survives in the innermost slot. Subtracting the analogous $D'$ term gives $D(\sum_l c_{abl}D'(x_l))-D'(\sum_l c_{abl}D(x_l))$ ([lines 57–81](../Edition/P/Consequences/D/DualNumberBracketCompatibility.lean#L57-L81)).
+
+The inclusion compatibilities rewrite this second double difference into the same group element as the first ([lines 82–96](../Edition/P/Consequences/D/DualNumberBracketCompatibility.lean#L82-L96)).
+
+Chart coordinates are unique, so the innermost slots agree. Expanding the derivation commutator and the sums turns that agreement into the bracket identity, closed by `linear_combination` ([lines 97–102](../Edition/P/Consequences/D/DualNumberBracketCompatibility.lean#L97-L102)).
+
+*Global subtraction law.* [`global_subtraction_law_holds`](../Edition/P/Consequences/C/ChartwiseSubtractionLaw.lean#L117-L128) (`P.M49421 112–123`) proves `PolynomialSubtractionLawExistence`. The chart pair construction is traced in the gluing section above.
+
+This theorem only concatenates it: choose the law family for every pair $(b,b')$ of chart indices, then reindex the triples $(b,b',j)$ by a finite equivalence with `Fin` of the triple count. Soundness is the chart pair statement read at the triple's own pair.
+
+Completeness takes $b$ and $b'$ to be charts representing the two points, which exist by the point hypotheses, and reads the nonzero output entry from that pair's family ([lines 119–128](../Edition/P/Consequences/C/ChartwiseSubtractionLaw.lean#L119-L128)).
+
+The chart record axioms, point equivalence, derivative lemmas, additivity at the identity, infinitesimal difference coefficients, homogenization, identity chart subtraction, and chart coordinate uniqueness are used at their statements.
 
 Consistently, neither `ClosedSetHomogeneousCuts` nor [`importedAdditionLawsExist`](../Edition/P/AdditionalResults/A/AbelianDifferenceLawPresentations.lean#L32-L37) contains any bound on the number of equations, their degrees, or the laws: the finite generators come from Noetherianity, the homogenization from `Classical.choose`, and the reindexing from `equivFin` and `Fin.append`, none of which tracks size. The bounds $m+n+r\le g$, $\deg\le g$ appear only as *hypotheses* of `importedOffCosetsWith` ([lines 26–27](../Edition/P/AdditionalResults/A/AbelianDifferenceLawPresentations.lean#L26-L27)), i.e. they must be verified from an explicit presentation before the height inequality can be applied.
 
