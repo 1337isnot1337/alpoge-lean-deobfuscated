@@ -1233,6 +1233,209 @@ See [the reading filtration auxiliaries](../Edition/P/UniformPoints/F/Filtration
 [the witness-bound assembly](../Edition/P/UniformPoints/D/DoubleExponentialBasisDegreeBound.lean#L10-L14),
 and [the ordinary ratio-generation theorem](../Edition/P/UniformPoints/G/GeneralTypeRatioGeneration.lean#L14-L30).
 
+### Regular-section spaces, their frame invariance and ordinary scalar extension
+
+The automorphism count uses the finite-dimensional ordinary regular-section space, and the general-type arguments use its scalar extension.
+These are the inputs w942037 and w992987 of project-04, not the weighted conductor comparison w364420.
+The statements occur in [P.M32806 28–30,67–72](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32806.lean#L28-L72), with the latter two conclusions assembled in [P.M40064 45–46](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M40064.lean#L45-L46).
+We first follow the ordinary section properties, then the scalar-extension proof and its rational-extension inputs.
+Write $R_D(m)$ for w392597, the submodule with the constant weight function one.
+For a discrete valuation ring $O$ over the base field, write $B_D(O,m,g,\gamma)$ for the existential integral-tuple determinant inequality w588642.
+Thus
+$
+g\in R_D(m)\quad\Longleftrightarrow\quad
+\forall O,\ B_D(O,m,g,1).
+$
+Here and below the quantifier over $O$ in this description is restricted to the discrete valuation rings containing the base.
+This is w602523, not an assertion about all valuation rings.
+
+#### Reindexing the determinant and comparing two derivative frames
+
+In [P.M28560 11–26](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M28560.lean#L11-L26), w917347 compares the determinant for a bijection $e:\sigma'\simeq\sigma$.
+Reindex both the rows of $D$ and the columns of the tuple $u$ by the same equivalence.
+The resulting matrix is a submatrix along an equivalence on each index set.
+The determinant does not acquire a sign, because the two permutations occur together.
+Consequently
+$
+J_{D\circ e}(u\circ e)=J_D(u).
+$
+The local predicate w400288 is unchanged by this reindexing of the derivative family.
+In the forward direction take the witness tuple for the new index set and compose it with $e^{-1}$.
+Its integrality at $O$ follows coordinate by coordinate from the original witness.
+Composing again with $e$ recovers the original tuple.
+The determinant identity transfers the required inequality.
+In the reverse direction use $u\circ e$ for the integral tuple.
+Neither direction changes the degree $m$, the element $g$, or the weight $\gamma$.
+
+The dual-frame condition w387038 includes finite generation, a transcendence basis and the Kronecker delta identities for the derivations.
+The lemma w252179 reindexes the transcendence basis and the derivative family simultaneously.
+Finite generation is unchanged, the composed basis remains a transcendence basis, and injectivity of $e$ preserves the delta identities.
+The next lemma w580538 uses equality of the cardinalities of two transcendence bases with the transcendence degree.
+It obtains an equivalence between the index sets without claiming that the two bases consist of the same field elements.
+The algebraicity lemma w443746 says that algebraicity over an intermediate field $S$ implies algebraicity over a larger intermediate field $T$.
+It uses the algebra structure on $T$ induced by the inclusion and the resulting scalar tower.
+It does not assert equality of $S$ and $T$.
+
+Now apply the frame theorem w846000 to two frames $(z,D)$ and $(z',D')$ in [P.M28560 57–66](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M28560.lean#L57-L66).
+Choose an equivalence of their index sets using w580538.
+The reindexed second frame has a nonzero determinant factor $c$ with
+$
+J_{D'\circ e}(u)=cJ_D(u)
+$
+for every tuple $u$ with the first index set.
+The same $c$ works for every valuation, every degree and every field element.
+After using w400288 to reindex the second local predicate, keep the integral witness tuple fixed.
+The new right-hand determinant bound has the extra factor $v_O(c)^m$.
+The new left-hand side $v_O(c^m g)$ has precisely this factor as well.
+Because $c\ne0$, the factor is strictly positive in the valuation group, including when $m=0$.
+Cancel it to obtain w683317:
+$
+B_D(O,m,g,\gamma)
+\quad\Longleftrightarrow\quad
+B_{D'}(O,m,c^m g,\gamma).
+$
+In particular this comparison changes an ordinary section by the scalar $c^m$, not by $c$ independently of $m$.
+The determinant factor is not required to be integral or a unit at every valuation.
+
+See [the reindexing lemmas](../Edition/P/AdditionalResults/D/DerivationSpaceInvariance.lean#L17-L32) and
+[the nonzero scalar comparison](../Edition/P/AdditionalResults/D/DerivationSpaceInvariance.lean#L63-L72).
+
+#### Replacing the inverse-height condition by regular coordinate multiples
+
+The local height of a finite tuple $x$ is $H_x(O)=\max(1,\max_i v_O(x_i))$.
+In [P.M28560 28–37](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M28560.lean#L28-L37), w977549 equates the section condition with weight $H_x^{-1}$ to simultaneous ordinary membership.
+First assume the inverse-height condition.
+Since $H_x\ge1$, replacing the weight $H_x^{-1}$ by one gives ordinary membership of $g$.
+The local scalar-multiplication lemma gives ordinary membership of $x_i g$, because
+$
+v_O(x_i)H_x(O)^{-1}\le1.
+$
+This holds separately at every permitted discrete valuation ring.
+Conversely suppose that $g$ and every $x_i g$ belong to $R_D(m)$.
+For each $O$, choose a nonzero element $\beta$ among $1$ and the coordinates $x_i$ whose value equals $H_x(O)$.
+Such an element exists by the height maximum lemma, even if every coordinate has value less than one.
+The section $\beta g$ is ordinary by the relevant one of the hypotheses.
+Apply the local scalar-multiplication lemma with $\beta^{-1}$.
+Its value is exactly $H_x(O)^{-1}$.
+The product $\beta^{-1}(\beta g)$ equals $g$ by nonvanishing of $\beta$.
+Thus the conclusion is the original inverse-height condition, not merely membership in a section space with some larger weight.
+
+In [P.M28560 68–79](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M28560.lean#L68-L79), w751893 applies this equivalence to v080436.
+The predicate v080436 allows its own finite basis, its own dual derivations and a nonzero inverse-height section of degree $m$.
+Fix any permitted frame $(z,D)$.
+Given a witness $(z',D',g)$ for v080436, the frame-comparison lemma supplies a nonzero scalar $c$ which transports the inverse-height condition from $D'$ to $D$.
+Use an equivalence of basis index sets to write the transported transcendence basis as a tuple $y$ indexed by the fixed $\sigma$.
+The new common section is $c^m g$, which is nonzero.
+By w977549 it belongs to $R_D(m)$ and all its coordinate multiples by $y_i$ belong to $R_D(m)$.
+Conversely, given a transcendence basis $y$ and a nonzero common section in the fixed frame, choose a derivative frame dual to $y$ using w846000.
+Apply w977549 in the fixed frame and then transfer the resulting inverse-height condition to the new frame by w683317.
+The scalar again preserves nonvanishing.
+This proves precisely the equivalence between v080436 and
+$
+\exists y,\ y\text{ a transcendence basis over }k,\quad
+\exists g\ne0,\quad g\in R_D(m),\quad y_i g\in R_D(m)\quad(\forall i).
+$
+It does not replace the chosen $y$ by the original $z$.
+See [the coordinate-multiple equivalence](../Edition/P/AdditionalResults/D/DerivationSpaceInvariance.lean#L34-L43)
+and [the characterization with a fixed frame](../Edition/P/AdditionalResults/D/DerivationSpaceInvariance.lean#L74-L85).
+
+#### The six conclusions for the ordinary filtration
+
+The assembly w761743 is in [P.M28560 81–137](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M28560.lean#L81-L137).
+Its first clause uses the bounded-span input w383877 with the auxiliary tuple equal to the frame coordinates.
+For $g\in R_D(m)$ the local weight in that input is the zeroth power of the coordinate height.
+This is one at every valuation, so the ordinary section hypothesis suffices.
+The bound gives a nonzero $\delta$, a natural number $c$ and a finite tuple $\mu$, with
+$
+\delta^{m+1}g\in
+\operatorname{span}_k(\{1\}\cup\operatorname{range}z)^{c(m+1)}
+\cdot V_\mu,
+$
+where $V_\mu$ is the finite span v657442 of the tuple used in the bound.
+Multiplication by $\delta^{-(m+1)}$ returns $g$ to a submodule obtained by multiplying this bounded span by a one-dimensional submodule.
+The nonzero hypothesis on $\delta$ justifies this cancellation.
+The coordinate span and the tuple span are finitely generated.
+Finite products and powers preserve finite generation.
+The resulting finite-dimensional containing submodule therefore proves that $R_D(m)$ is finitely generated.
+The bound is not a finite enumeration of its elements.
+
+For the multiplication clause, take $a\in R_D(m)$ and $b\in R_D(m')$.
+At each permitted valuation use the product lemma for the two local witnesses.
+Their determinant weights multiply to $1\cdot1=1$ and their degrees add.
+This proves
+$
+R_D(m)R_D(m')\subseteq R_D(m+m').
+$
+The scalar equivalence for all $m,g$ is then obtained directly by quantifying the local equivalence w683317 over the permitted valuations.
+
+The fourth clause relates v080436 to algebraicity over the field of ratios of ordinary sections.
+If v080436 holds, use w751893 to choose a nonzero section $g$ and basis multiples $y_i g$.
+The space is nonzero because it contains $g$.
+Every basis coordinate is the ratio $(y_i g)/g$, so the field of ratios contains the transcendence basis $y$.
+Algebraicity over its generated field passes to the field of ratios by w443746.
+
+In the opposite direction assume the ordinary space is nonzero and the field of its ratios makes $K$ algebraic.
+Choose $g\ne0$ in the ordinary space and form
+$
+S=\{a\in K:ag\in R_D(m)\}.
+$
+For every $b\in R_D(m)$ one has $b/g\in S$.
+Every ratio $b/b'$ of ordinary elements is a quotient of two elements in $S$, namely $(b/g)/(b'/g)$.
+The identity uses only $g\ne0$; it also respects the source convention for division by zero.
+Consequently the ratio field is contained in $k(S)$.
+Algebraicity passes to $k(S)$, so the source chooses a transcendence basis of $K/k$ contained in $S$.
+Use the index equivalence with the fixed frame to obtain a tuple $y$.
+The original common section $g$ and the products $y_i g$ satisfy w751893.
+At this point the ratio field need only make $K$ algebraic over it; equality with $K$ is a stronger conclusion not assumed in this equivalence.
+
+The first part of the fifth clause starts with a witness for v080436.
+For a positive integer $j$, raise the nonzero section to the $j$-th power.
+The local power inequality changes the degree from $m$ to $jm$ and changes the weight to $(H_z^{-1})^j$.
+Since $H_z^{-1}\le1$ and $j>0$, this weight is at most $H_z^{-1}$.
+Monotonicity yields a witness for v080436 at degree $jm$.
+The positive exponent condition is necessary for the weight comparison in this proof.
+
+The second part constructs a box of size one in the section space at degree $|\sigma|m$.
+Use the fixed-frame characterization to choose $y,g$ and then choose dual derivations for $y$.
+The Taylor expansion input w785269 provides $\tau$ with $\tau(y_i)=C(y_i)+X_i$.
+The coefficient-space lemma w516983 in [P.M28560 39–41](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M28560.lean#L39-L41) allows finite sums indexed by any finite type, by reindexing with its equivalence to a finite ordinal.
+For each map $p:\sigma\to\mathrm{Bool}$ let
+$
+u_p=\prod_i
+\begin{cases}g&p_i=\mathrm{true},\\-y_i g&p_i=\mathrm{false},\end{cases}
+\qquad
+c_p=\prod_i
+\begin{cases}y_i&p_i=\mathrm{true},\\1&p_i=\mathrm{false}.\end{cases}
+$
+The product of the two-term sums in w302275 is
+$
+\prod_i\bigl(C(g)\tau(y_i)-C(y_i g)\bigr)
+=\prod_i C(g)X_i.
+$
+Distributing the product over the Boolean choices yields precisely the filtered-window expression with coefficients $u_p,c_p$.
+Thus it equals the monomial with exponent $\gamma=\sum_i e_i$ and coefficient $\prod_i g$.
+This is a single monomial identity, not a truncation of a series.
+Each factor of $u_p$ is in $R_D(m)$ by the ordinary-section hypotheses and closure under negation.
+The local product over the finite index set then places $u_p$ in $R_D(|\sigma|m)$.
+The monomial belongs to the required coefficient space by w516983.
+The coefficient at $\gamma$ is nonzero because $g\ne0$.
+All other coefficients vanish, so the selected exponent satisfies the minimality condition in the box definition.
+With weight one at every coordinate, each exponent coordinate is one, providing the required size-one bound.
+The proof also covers an empty index set using the empty product and empty exponent.
+
+The last clause starts with general type, rather than with v080436 at a preassigned degree.
+Take a finite field-generating set $S$ supplied by the finite-generation hypothesis.
+The general-type height theorem w710439, applied to this tuple, gives a positive $m$ and a nonzero section with weight $H_S^{-1}$.
+By w977549 it is ordinary and its products with the generators are ordinary.
+Each generator is again a ratio with the common nonzero denominator.
+Since the generators generate $K$ as a field, the field of ordinary ratios is now the entire field $K$.
+This is the stronger generation conclusion w194778, with the existential positive $m$ chosen by the height theorem.
+
+See [the filtered-window identity](../Edition/P/AdditionalResults/D/DerivationSpaceInvariance.lean#L45-L61),
+[the finite-dimensionality and product clauses](../Edition/P/AdditionalResults/D/DerivationSpaceInvariance.lean#L87-L102),
+[the ratio and power clauses](../Edition/P/AdditionalResults/D/DerivationSpaceInvariance.lean#L103-L122),
+and [the box and general-type clauses](../Edition/P/AdditionalResults/D/DerivationSpaceInvariance.lean#L123-L143).
+
 ### Galois descent of regular sections and the automorphism bound
 
 The final automorphism estimate is a different application of the controlled-ratio theorem from ordinary ratio generation.
