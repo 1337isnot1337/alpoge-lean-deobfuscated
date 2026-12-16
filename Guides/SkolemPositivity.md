@@ -177,7 +177,10 @@ That exponent is bounded by a quantity that grows with the degree of $K$ ([L48-L
 The degree is at most $k!$, so the exponent divides the factorial of the torsion bound evaluated at $k!$.
 That factorial is the period $L$ ([definition](../Edition/P/Roth/R/RecurrenceZeroPeriodicityConstants.lean#L31)).
 Raising a root of unity first to the bounded exponent and then to the remaining factor gives $\zeta^L=1$ ([L59-L61](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L59-L61)).
-The existence of the bounded torsion exponent is cited by statement.
+The bounded exponent is the order $w$ of the torsion subgroup of the units of $\mathcal O_K$ ([`exists_bounded_torsion_exponent`](../Edition/P/Roth/N/NumberFieldTorsionOrderBound.lean#L68-L73), `P.M67970 62–67`).
+A root of unity of order $w$ lies in $K$ and its cyclotomic polynomial is irreducible, so $\varphi(w)\le[K:\mathbb Q]$ ([L50-L59](../Edition/P/Roth/N/NumberFieldTorsionOrderBound.lean#L50-L59)).
+Comparing each prime power in $w$ with $\varphi(w)$ then gives $w\le(2d)^{d+1}$ for $d=[K:\mathbb Q]$ ([L17-L48](../Edition/P/Roth/N/NumberFieldTorsionOrderBound.lean#L17-L48)), and every root of unity in $K$ has order dividing $w$ ([L61-L66](../Edition/P/Roth/N/NumberFieldTorsionOrderBound.lean#L61-L66)).
+The [Skolem problem guide](SkolemProblem.md#why-does-the-period-contain-a-second-factorial) spells out the prime power comparison.
 
 ## The sign estimate
 
