@@ -569,4 +569,4 @@ See [reading residue-to-general-type argument](../../Edition/P/AdditionalResults
 
 Previous · [Derivations, discrete valuations and residue maps](NormalizedPlaces.md)
 
-Next · [Logarithmic residues and descent](LogResidues.md)
+Next · [Dimension growth in the residue field](ResidueDimension.md)

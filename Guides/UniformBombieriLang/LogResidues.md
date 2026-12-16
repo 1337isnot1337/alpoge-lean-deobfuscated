@@ -1386,6 +1386,6 @@ These are the weighted bounds used by the later Galois descent argument; the tra
 
 ---
 
-Previous · [Lifting residue sections](ResidueSections.md)
+Previous · [Dimension growth in the residue field](ResidueDimension.md)
 
 Next · [Generators of bounded degree](BoundedGenerators.md)

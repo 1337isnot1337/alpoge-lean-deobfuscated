@@ -95,6 +95,7 @@ The final `bound` lemma of P.M68881 proves $C(g)\le\operatorname{ackIterate}(19,
 - [Bounded charts and adapted places](UniformBombieriLang/BoundedCharts.md). Which valuation tests single out the adapted place?
 - [Derivations, discrete valuations and residue maps](UniformBombieriLang/NormalizedPlaces.md). How do the chart equations lead to the ramification and inertia calculation?
 - [Lifting residue sections](UniformBombieriLang/ResidueSections.md). How are powers of sections lifted through a rational variable?
+- [Dimension growth in the residue field](UniformBombieriLang/ResidueDimension.md). How does the distinguished residue map carry the growth condition through induction?
 - [Logarithmic residues and descent](UniformBombieriLang/LogResidues.md). Where do the other valuation places and the ramification weights enter?
 - [Generators of bounded degree](UniformBombieriLang/BoundedGenerators.md). How do coefficient replacement, logarithmic derivatives and trace estimates control the degree?
 - [Determinant ratios and graded spans](UniformBombieriLang/DeterminantRatios.md). How does Frobenius extraction reduce the degree of a witness?
