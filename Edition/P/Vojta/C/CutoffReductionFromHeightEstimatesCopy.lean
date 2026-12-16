@@ -4,6 +4,8 @@ cutoff reduction statement proved at the end.
 Warning: `kernelSeriesExpansion_of_linear_combo` transforms coefficient representation
 bounds under a linear change, with no kernel or series involved.
 `gradedFamily_of_unit_derivatives` returns structural data for the derivative family.
+`eq_zero_of_rows_linearIndependent` assumes the columns are linearly independent.
+`hFewOpt` bounds the size of the exceptional family, with no optimality involved.
 -/
 
 module
