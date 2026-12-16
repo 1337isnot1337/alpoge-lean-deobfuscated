@@ -404,6 +404,45 @@ $|\operatorname{discr}K|\ge1$ as a nonzero integer (`Int.one_le_abs (discr_ne_ze
 Each ideal norm $N(v)\ge1$ as a positive natural (a maximal ideal is nonzero, so `Ideal.absNorm_eq_zero_iff` excludes norm $0$), so $N(T)$, a finite product of such, is $\ge1$ and its log is $\ge0$.
 Assembling these with $h(L_r)\le\mathrm{formHeight2}(L_r)\le\sup_r\mathrm{formHeight2}(L_r)$ (`le_ciSup`) is `list_height_and_log_bounds` ([lines 110–121](../Edition/P/Roth/H/HeightsAfterPrependingOne.lean#L110-L121), `w645750`, `P.M50041 103–114`).
 
+### The rational inputs (`P.M32891` and `P.M23531`)
+
+`radical_estimate_of_explicit_constant` (`w658676`, `P.M22364`) consumes two proved packages over $\mathbb Q$.
+The first is [`PrimitiveIntegerHeightRadicalBounds`](../Edition/P/Roth/U/UnitEquationAndIntegerRadicalReductions.lean#L31-L35) (`w430728`, `P.M43861 26–30`): for primitive ($a$'s gcd $1$), all-nonzero $a\colon\operatorname{Fin}(j+1)\to\mathbb Z$,
+
+$$
+h(a)=\log\|a\|_\infty,\qquad
+\operatorname{logRadical2}(a)\le\log\operatorname{rad}\Bigl(\prod_k|a_k|\Bigr),\qquad
+1\le\operatorname{rad}\Bigl(\prod_k|a_k|\Bigr),\qquad
+|a_i|\le\|a\|_\infty,
+$$
+
+with $\|a\|_\infty=\sup_i|(a_i:\mathbb R)|$ (`intSupNorm`).
+
+It is proved by [`dependent_int_input`](../Edition/P/Roth/P/PrimitiveTupleFinitePlaces.lean#L75-L115) (`w397538`, `P.M32891 70–110`), `intro`-ing $n,a$ with $hg\colon\gcd a=1$ and $ha_0\colon\forall i,a_i\ne0$; then $m:=\prod_j(a_j).\mathrm{natAbs}\ne0$.
+Everything is based on identifying finite places of $\mathbb Q$ with primes.
+
+[`exists_prime_for_finite_place`](../Edition/P/Roth/P/PrimitiveTupleFinitePlaces.lean#L17-L24) (`w753691`, `P.M32891 12–19`) extracts, from the rational place equivalence, a prime $p$ with $v(k:\mathbb Q)=1\iff\neg(p:\mathbb Z)\mid k$ (via `padicNorm.int_eq_one_iff`).
+If $\gcd a=1$ then at every finite $v$ some coordinate has $v(a_{i_0})=1$: otherwise $p$ divides every $a_i$, hence $p\mid\gcd a=1$, impossible for a prime.
+Since $v(a_i:\mathbb Q)\le1$ for all $i$ (`rat_finite_place_intCast_le_one`, [`RationalHeightAndOrthogonalityExamples.lean` lines 38–41](../Edition/P/Roth/R/RationalHeightAndOrthogonalityExamples.lean#L38-L41), `w155657`, `P.M82843 32–35`), the finite norm is exactly $1$ ([`finite_norm_eq_one_of_gcd_one`](../Edition/P/Roth/P/PrimitiveTupleFinitePlaces.lean#L26-L41), `w470184`, `P.M32891 21–36`).
+
+For the radical, [`exists_places_of_prime_support`](../Edition/P/Roth/P/PrimitiveTupleFinitePlaces.lean#L43-L69) (`w409494`, `P.M32891 38–64`) builds $T$ from the prime divisors $p\mid m$ transported to finite places by the inverse equivalence, and checks $N(T)=\operatorname{rad}(m)$ (a product over `m.primeFactors.attach`) and: $v\notin T$ and every prime divisor of $k$ divides $m$ imply $v(k:\mathbb Q)=1$ (otherwise the place's prime divides $k$, hence $m$, hence the place lies in $T$).
+
+The height identity is now a computation.
+At the unique infinite place $w$ (multiplicity $1$: the sum of multiplicities is $1$ and each is positive, `rat_infinite_place_mult`, [lines 22–27](../Edition/P/Roth/R/RationalHeightAndOrthogonalityExamples.lean#L22-L27), `w891259`, `P.M82843 16–21`; hence also $\#\{\text{infinite places}\}=1$, [lines 29–33](../Edition/P/Roth/R/RationalHeightAndOrthogonalityExamples.lean#L29-L33), `w056465`, `P.M82843 23–27`) one has $\|a\|_w=\|a\|_\infty$ (`rat_infinite_norm_intCast`, [lines 55–58](../Edition/P/Roth/R/RationalHeightAndOrthogonalityExamples.lean#L55-L58), `w554093`, `P.M82843 49–52`).
+Unfolding $h$, replacing every finite norm by $1$ (`finprod_one`), the infinite product by $\|a\|_\infty$ (one factor, power $1$), and $[{\mathbb Q}:{\mathbb Q}]=1$ (`Module.finrank_self`) leaves $\log\|a\|_\infty$ ([lines 80–85](../Edition/P/Roth/P/PrimitiveTupleFinitePlaces.lean#L80-L85), `P.M32891 75–80`).
+
+For the radical bound, outside $T$ every $v(a_j)=1$: a prime divisor of $(a_j).\mathrm{natAbs}$ divides $m=\prod_k(a_k).\mathrm{natAbs}$ (`Finset.dvd_prod_of_mem`).
+Hence the support of the `logRadical2` summand ($v$ with not all $v(a_i)$ equal) is contained in $T$.
+Over $\mathbb Q$ (`finrank=1`) the `finsum` is a sum over $T$; termwise it is $\le\log N(v)$ — equality if the values differ, else $0\le\log N(v)$ since $N(v)>1$ (`log_abs_norm_nonneg`, [lines 71–73](../Edition/P/Roth/P/PrimitiveTupleFinitePlaces.lean#L71-L73), `w548359`, `P.M32891 66–68`).
+Summing gives $\log N(T)$ (`Real.log_prod`) $=\log\operatorname{rad}(m)$ ([lines 86–111](../Edition/P/Roth/P/PrimitiveTupleFinitePlaces.lean#L86-L111), `P.M32891 81–106`).
+Finally $\operatorname{rad}(m)\ge1$ (a product of primes, each $\ge1$; indeed $>0$) and $|(a_i:\mathbb R)|\le\|a\|_\infty$ is `le_ciSup` for the defining supremum ([lines 112–115](../Edition/P/Roth/P/PrimitiveTupleFinitePlaces.lean#L112-L115), `P.M32891 107–110`).
+
+The second package is [`PrimitivePairAndDiscriminantFacts`](../Edition/P/Roth/U/UnitEquationAndIntegerRadicalReductions.lean#L37-L39) (`w418874`, `P.M43861 32–34`): pairwise opposite primitive pairs have absolute value $1$, and $\log|\operatorname{discr}\mathbb Q|=0$.
+`P.M22364` uses only the second conjunct (`key` rewritten by `h2.2`), but both are proved by [`primitive_pair_input`](../Edition/P/Roth/P/PrimitiveTwoTermRelation.lean#L16-L24) (`w358349`, `P.M23531 11–19`).
+Given $a_0+a_1=0$, `omega` gives $a_1=-a_0$; all $\mathrm{natAbs}$ are equal (`Fin.forall_fin_two`, `Int.natAbs_neg`), so $a_i\mid a_j$ for all $j$ and $a_i\mid\gcd a=1$ (`Finset.dvd_gcd`); hence $|a_i|=1$ (`Int.isUnit_iff_abs_eq`).
+The discriminant identity is `log_abs_discr_rat` ([lines 81–82](../Edition/P/Roth/R/RationalHeightAndOrthogonalityExamples.lean#L81-L82), `w863121`, `P.M82843 75–76`): rewrite by `NumberField.discr_rat` and `simp`.
+Over $\mathbb Q$ the factor $\Delta_{\mathbb Q}=1+\log|\operatorname{discr}\mathbb Q|$ in the uniform bound is therefore just $1$, which is what makes the exponentiation in `P.M22364` produce $\exp(A(j,1,t))$ with no extra discriminant factor.
+
 ## Compare the other rational statement
 
 The [rational part of the conjecture](../EntryPoints/project-05/FueterPolyaConjectureB.lean#L272-L297) uses a different choice, $A=U(2,1,0)+U(3,1,0)$ with its own choice of the function $U$, and states $n>24+2A$.
