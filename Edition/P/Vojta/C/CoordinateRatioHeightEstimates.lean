@@ -1,6 +1,8 @@
 /- Reading edition
-Shows that bounded coordinate ratio conditions commute with field embeddings and combines
-local logarithmic inequalities over a common number field into a global bound.
+Shows that bounded coordinate ratio conditions commute with ring maps between fields,
+finds a number field supporting a finite family, combines local logarithmic
+inequalities over a common number field into a global bound, and records that the
+absolute logarithmic height is nonnegative.
 -/
 
 import P.Vojta.H.HeightBoundStatementsAndImplications
@@ -76,13 +78,13 @@ theorem exists_number_field_supporting_family (hP : TangentFrame.PlaceProperties
   obtain ⟨T, -⟩ := hP.ext E
   exact ⟨E, _, inferInstance, _, T, fun i => h _ (Finset.mem_image_of_mem a (Finset.mem_univ i))⟩
 
-theorem height_le_of_local_log_bounds (hProductFormula5 : CyclicGraphData.ProductFormulaAxioms) {E : Type} [Field E] [NumberField E] [Algebra E Qbar] (T : Ext E)
+theorem height_le_of_local_log_bounds (hProductFormula : CyclicGraphData.ProductFormulaAxioms) {E : Type} [Field E] [NumberField E] [Algebra E Qbar] (T : Ext E)
     {A B C : AbsoluteValue Qbar ℝ → ℝ} {a b c p q n e : ℝ} {g : Qbar} (hg : IsInBaseField E g)
     (hA : T.total_layout_size_le A = finrank ℚ E * a ∧ CyclicGraphData.HasFinitePlaceSupport T A) (hB : T.total_layout_size_le B = finrank ℚ E * b ∧ CyclicGraphData.HasFinitePlaceSupport T B)
     (hC : T.total_layout_size_le C = finrank ℚ E * c ∧ CyclicGraphData.HasFinitePlaceSupport T C)
     (h : ∀ v : AbsoluteValue Qbar ℝ, Real.log (v g) + p * A v ≤ q * B v + n * C v + e ∧
       (IsNonarchimedean v → Real.log (v g) + p * A v ≤ q * B v + n * C v)) : p * a ≤ q * b + n * c + e := by
-  obtain ⟨baseData, s1, s2, -, hSplit⟩ := hProductFormula5 E T
+  obtain ⟨baseData, s1, s2, -, hSplit⟩ := hProductFormula E T
   obtain ⟨g1, g2⟩ := hSplit g hg
   obtain ⟨a1, a2⟩ := s2 A p hA.2
   obtain ⟨bFst, bSnd⟩ := s2 B q hB.2
