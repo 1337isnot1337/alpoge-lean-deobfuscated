@@ -654,16 +654,73 @@ That control statement is `algebraic_control_from_root_bounds` applied to three 
 
 The other three inputs all come from `trace_dual_denominator_bounds`. It feeds the regular dual basis construction, with the two-chart integral basis existence as the other argument. It also serves directly as the trace dual criterion. And it feeds the differential basis properties construction. Those three constructions are cited by statement here.
 
-The following inputs are used at their statements.
+**Valuation and exceptional conditions.** The condition `w534333 O`
+([`IsNontrivialWithTranscendentalResidue`](../Edition/P/Arithmetic/R/RationalPolynomialBijectionReductions.lean#L40-L42),
+`05/P.M89084:37`) says $O\ne\top$ and some $z$ has
+$O.\mathrm{valuation}(p(z))=1$ for every nonzero $p\in\mathbb Q[X]$. Constant
+polynomials make every nonzero rational a unit of $O$. A polynomial with
+$p(z)=0$ would have valuation $0$, so $z$ is transcendental over
+$\mathbb Q$, and no nonzero rational polynomial in $z$ falls into the maximal ideal.
+The residue class of $z$ is therefore transcendental over $\mathbb Q$. The
+condition `P.w317210 O m φ`
+([`RegularAt2`](../Edition/P/Arithmetic/R/RationalPolynomialBijectionReductions.lean#L44-L45),
+`05/P.M89084:39–40`) says $\varphi=c\cdot J(u,v)^m$ for some $u,v,c\in O$,
+where $J(u,v)=P.D_1u\cdot P.D_2v-P.D_2u\cdot P.D_1v$ is the Jacobian of the
+two derivations
+([`jacobian4`](../Edition/P/Arithmetic/R/RationalPolynomialBijectionReductions.lean#L36)).
+So $\varphi$ is an element of $O$ times the $m$-th power of a Jacobian of
+two elements of $O$. The finiteness input asks for this at every $i$ and
+every $O$ with `w534333 O`
+([hypothesis](../Edition/P/Arithmetic/R/RationalPolynomialBijectionReductions.lean#L79-L81)).
+In the cubic route the exponent is $m=3$, and $\varphi$ is the quotient
+$A_1A_2B/((f-a)^2(f-b))$ evaluated at $P$
+([`CubicCoverRegularity`](../Edition/P/Arithmetic/R/RationalPolynomialBijectionReductions.lean#L203-L206)).
+The exceptional condition `w342071 f a b H`
+([`CubeTwistFiniteness`](../Edition/P/Arithmetic/R/RationalPolynomialBijectionReductions.lean#L76-L77),
+`05/P.M89084:71–72`) says that for each nonzero rational $c$, only finitely
+many rational points $z$ with $H(z)\ne0$ satisfy $cs^3(f(z)-b)=f(z)-a$ for
+some rational $s$. The case $s=0$ is the fiber $f(z)=a$. Away from that
+fiber a solution must have $f(z)\ne b$, so $(f(z)-a)/(f(z)-b)=cs^3$. This is the finiteness
+statement the final proof hands to the cube-twist obstruction field.
 
-- The valuation conditions `w534333` and `P.w317210` at
-  `05/P.M89084:37–40` and the exceptional-polynomial condition
-  `w342071` at `05/P.M89084:71–72`.
-- The remaining fields of the structure instance `w652370`
-  (`05/P.M37896:37–67`) beyond the three consumption fields named above. The
-  guide already traces their mathematical content in the two routes.
-- The shear normalization and relative-algebraic-closedness steps at the start
-  of `w836271.top`, already traced in the guide body above.
+**The remaining structure fields.** The structure `w836271` has thirty
+fields
+([`RationalValuesReductionInputs`](../Edition/P/Arithmetic/R/RationalPolynomialBijectionReductions.lean#L236-L266)).
+Three of them are the consumption fields named above. The instance
+`w652370` fills all thirty by direct reference, with no proof inside the
+instance itself
+([`rational_values_reduction_inputs`](../Edition/P/Arithmetic/R/RationalPairingExclusionReduction.lean#L42-L72),
+`05/P.M37896:37–67`). Most fields take a theorem of the same name. Four do
+not: `taylor` takes `derivation_taylor_hom_exists`, `simple` takes
+`monic_smooth_derivative_bezout`, `cover` takes
+`generic_cubic_cover_exists`, and `independent` takes
+`isCompositum_of_pair`. The remaining twenty-seven fields group by route.
+Normalization and closedness: `monic_bijection_reduction`,
+`local_root_approx`, `short_interval_approximation_bound`,
+`rootless_specialization`, `surjectivity_to_closed`. The second-point route:
+`wronskian_criterion3`, `generic_fiber_derivation`,
+`separating_coeffs_of_wronskian`, `algebraic_residue_at_infinity`,
+`intersection_rank_at_infinity`, `taylor`,
+`second_point_from_intersection_rank`, `bounded_family_reduction2`. Good
+fibers: `finite_singular_fibers`, `simple`,
+`finite_exceptional_differential_fibers`, `good_fiber_reduction`. The
+derivation frame and the cubic cover: `lift`,
+`exists_uniformizer_with_algebraic_generation`, `vertical_expansion`,
+`horizontal_expansion_reduction`, `cubic_cover_regularity_reduction`,
+`cover`, `independent`. The cube twist: `curve_image_trichotomy`,
+`cubic_substitution_rigidity`, `nonbijectivity_reduction`. Each field type
+is a named `Prop` in the same module as the structure. The guide traces the
+mathematical content of these fields in the two routes above. The proof
+behind each named type stays cited by statement here.
+
+**Shear and closedness at the start of the final proof.**
+The guide proves the shear normalization and
+states the closedness step. In the reading edition the final proof opens by
+applying `monic_bijection_reduction` to the supposed bijection, then
+`rootless_specialization`, then `surjectivity_to_closed` to get relative
+algebraic closedness of $\mathbb Q(g)$ in the fraction field
+([`RationalValuesReductionInputs.top`](../Edition/P/Arithmetic/R/RationalPolynomialBijectionReductions.lean#L268-L273),
+`05/P.M89084:263–268`).
 <!-- passage-translation:end -->
 
 ## Why rational injections are compatible
