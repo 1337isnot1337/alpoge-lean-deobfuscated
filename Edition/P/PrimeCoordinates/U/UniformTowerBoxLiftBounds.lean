@@ -1,6 +1,17 @@
 /- Reading edition
-Uses degree estimates and induction over tower levels to obtain bounded input lifts and
-uniform linear bounds for box lifts.
+The two inductions choose the required accuracy first and the size bound second.
+In exists_rat_approx_exponent_by_level, read the successor step backwards from
+the requested accuracy a. The four-point step needs two estimates at level j
+with accuracy a₄. One comes directly from induction at a₄. The other starts
+with induction at a₂ and passes through explicit abc to give uniform coordinate
+approximation. The first two mono lemmas raise both size exponents to max C₃ c₄
+without changing a₄, so the four-point step can use a single bound.
+
+The box induction instead pairs bounded input lifts at j + 1 with the box bound
+at j, both at accuracy b. It takes max c₁ c₂ for this pair. Finally fix accuracy
+5 and choose an exponent for each level j + 1 with j in Fin n. Taking their
+finite supremum bounds all levels, and Filter.eventually_all makes the scale
+condition simultaneous. The linear term in z still depends on the level.
 -/
 
 module
