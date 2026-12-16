@@ -433,6 +433,17 @@ Conversely, a prime counted by $A$ lifts to one counted by $U$ if its absolute n
 In [`exists_frobenius_lift_of_prime_norm`](../Edition/P/SpecialSubvarieties/L/LiftingPrimeNormFrobeniusPrimes.lean#L24-L60) (`P.M01047 19–55`), the second condition gives ramification index $1$ over $\mathbb Q$ for the prime of $E$. Its witness in $L$ is already unramified over $E$, so multiplicativity of ramification indices gives trivial inertia over $K$. The prime norm forces equality with the norm of its contraction to $K$, so the Frobenius condition uses the same residue-field size over $E$ and $K$.
 Writing $B_1$ for the number of primes of $E$ of nonprime norm at most $x$ and $B_2$ for the number dividing the different, the proof takes the union of those two exceptional sets with the contraction image. Subadditivity of finite cardinalities gives $A\le U+B_1+B_2$ ([`P.M50899 85–109`](../Edition/P/SpecialSubvarieties/C/ChebotarevReductionToAbelianCase.lean#L90-L114)).
 
+**Paying for the exceptions when $x\ge1000$.** Write $d_F=[F:\mathbb Q]$, $\ell_F=\log|\operatorname{disc} F|$ and $T=\sqrt{x}(\ell_L+d_L\log x)$.
+[`nonprime_norm_count_le`](../Edition/P/SpecialSubvarieties/E/ExceptionalPrimeIdealCountBounds.lean#L19-L102) (`P.M45155 14–97`) gives $B_1\le d_E\sqrt{x}$: a nonprime norm $p^f\le x$ has $f\ge2$, so one counts at most $d_E$ primes above each $p\le\sqrt{x}$.
+[`different_count_mul_log_two_le`](../Edition/P/SpecialSubvarieties/E/ExceptionalPrimeIdealCountBounds.lean#L104-L144) (`P.M45155 99–139`) gives $B_2\log2\le\ell_E$: the distinct prime divisors have norms at least $2$ and their ideal product divides the different, whose norm is the absolute discriminant.
+Since $d_L=nd_E$ and $n\ell_E\le\ell_L$ by the degree and discriminant formulas in the tower, the two costs after multiplying by $n$ are at most $d_L\sqrt{x}$ and $\ell_L/\log2$ ([`P.M50899 110–120`](../Edition/P/SpecialSubvarieties/C/ChebotarevReductionToAbelianCase.lean#L115-L125)).
+The proof uses $\log x\ge6.2$, $\sqrt{x}\ge31$ and $\log2>0.69$ to bound these by the two halves of $T$, namely $\tfrac12\sqrt{x}d_L\log x$ and $\tfrac12\sqrt{x}\ell_L$
+([`P.M50899 122–129`](../Edition/P/SpecialSubvarieties/C/ChebotarevReductionToAbelianCase.lean#L127-L134), [`exceptional_terms_le_half_error`](../Edition/P/SpecialSubvarieties/C/ChebotarevReductionToAbelianCase.lean#L54-L65), `P.M50899 49–60`).
+
+The abelian input gives $|A-\operatorname{Li}(x)/n|\le CT/n$ since the upper field is still $L$ ([`P.M50899 132–136`](../Edition/P/SpecialSubvarieties/C/ChebotarevReductionToAbelianCase.lean#L137-L141)).
+In [`transfer_scaled_count_error`](../Edition/P/SpecialSubvarieties/C/ChebotarevReductionToAbelianCase.lean#L36-L52) (`P.M50899 31–47`), $Un=zc$ makes the error over $K$ equal to $(n/z)|U-\operatorname{Li}(x)/n|$.
+The triangle inequality adds $|U-A|\le B_1+B_2$ to the abelian error before rescaling; $n(B_1+B_2)\le T/2$ then gives $(C+1/2)T/z$.
+
 **Where the zeros lie.** The field `internalBound` supplies the zero-location hypothesis.
 Its type is `internalERH`
 ([`P.M33870`](../Edition/P/Analytic/H/HeckeCharactersAndAnalyticHypotheses.lean#L17-L20)),
