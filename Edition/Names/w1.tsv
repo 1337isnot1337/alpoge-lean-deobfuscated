@@ -5670,7 +5670,7 @@ w120347	injectiveMulVecBound
 w120358	infinite_place_le_archimedean_size
 w120359	hUPrimeSpec
 w120360	hLocalAux7
-w120363	indep_bot_iff_algIndep
+w120363	trdeg_adjoin_bot_eq2
 w120367	GermDerivationExpansion
 w120373	frame_transport_laws_of_root_cover
 w120375	nondegenerate_vec_iff_pair
@@ -12067,7 +12067,7 @@ w143386	LevelStepLifting2
 w143389	deriv_minpoly_mul_mem_adjoin
 w143390	funcDeg_adjoin_eq_finrank_insert
 w143392	grouped_refinement_factor_bounds
-w143398	residue_zero_iff_of_mem_placeRing
+w143398	place_reduce_eq_residue_of_mem2
 w143406	cone_finset_weighted_sum
 w143408	explicitHeightBounds
 w143415	sum_length_lower_bound_of_perm_inj
@@ -13345,7 +13345,7 @@ w147929	uniformly_approximable_of_bounded
 w147934	smoothed_weight_eq_zero_off_shells
 w147936	lift_residual_of_chain_identities
 w147940	map_top_left_le_branch
-w147941	mem_push_iff_bind_mem
+w147941	aeval_mk_inl_eq_mk_rename
 w147944	exists_fraction_rep_pair
 w147953	hW2Nonneg
 w147956	base_frame_consequence
@@ -25500,7 +25500,7 @@ w192027	isReducibleComponent
 w192028	ChartInputsToFiberDifferential
 w192029	valuation_le_of_mul_eq
 w192030	renaming_of_involutive_permutation
-w192036	trdeg_adjoin_range_le
+w192036	trdeg_adjoin_range_eq_trdeg_quotient_ker
 w192037	indep_range_map
 w192043	evalCoeffs_map_algHom
 w192044	hGammaOneT

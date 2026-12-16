@@ -1375,7 +1375,7 @@ w504956	dimensionGain_scaled_error_le
 w504958	sum_affine_dampedMass_eq
 w504966	mv_poly_bound_and_lipschitz
 w504969	pathApprox_signedDigit_neg
-w504970	trdeg_le_of_injective2
+w504970	trdeg_eq_of_isIntegral
 w504979	hResidue4
 w504981	exists_shortGeneratorBound
 w504988	sampledProjectiveLimit
@@ -4664,7 +4664,7 @@ w517018	mem_scaled_roots_of_height_le
 w517027	scale_path_or_zero_adapted
 w517037	algebraMap_laurent_eq_C4
 w517043	endpoint_eq_of_locally_constant
-w517044	indep_insert_iff
+w517044	mem_adjoin_of_mem_adjoin_base
 w517048	integrable_step_of_finite_range
 w517052	local_multiplication_formula
 w517058	cont_diff_split_coords
@@ -8532,7 +8532,7 @@ w530839	pow_lower_bound_and_low_coeffs
 w530843	LocalMonomialFactorization
 w530845	tenth_bound_of_second_bound
 w530851	sum_log_inner_eq_integral
-w530853	exists_valuation_ext
+w530853	ncard_nearby_iterate_preimage_le_of_same_center
 w530855	norm_conj_average_le
 w530860	hQSpec17
 w530861	series_coeff_height_bound
@@ -11447,7 +11447,7 @@ w541259	action_axioms
 w541260	insertZeroBlock
 w541269	affineCoeffFiltration
 w541270	sum_scaled_phase_mul
-w541272	reduce_scalar_eq_of_sub_small
+w541272	valuation_sub_lt_one_of_reduce_scalar_eq
 w541273	hYBound19
 w541275	denom_transpose_mul_numer_symm
 w541277	map_aeval_X_zero
@@ -16057,7 +16057,7 @@ w557552	aeval_tensor_pow_eq_v
 w557560	coordWeight4
 w557566	normalized_deriv_eq_log_deriv_sum
 w557567	evalCoords_smul_of_mem_gamma
-w557568	place_restrict_mem_iff
+w557568	exists_uniformizer_of_comap_eq_placeRing
 w557569	hCastLe3
 w557574	HeightMonotonicity
 w557576	term_eq_zero_at_torsion
@@ -23600,7 +23600,7 @@ w584887	compatible_iff_inner_add_eq_zero
 w584892	dominates_restrict
 w584895	ConeChartsFromPotentials
 w584897	primrec_list_range_fin
-w584901	exists_embedding_algClosed
+w584901	embedding_ncard_nearby_iterate_preimage_eq
 w584902	packedStages_of_primeEventual
 w584904	hDenDef2
 w584905	zeta_mem_cyclotomic_subring

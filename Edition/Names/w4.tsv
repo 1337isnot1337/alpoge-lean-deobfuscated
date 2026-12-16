@@ -2818,7 +2818,7 @@ w409962	UltrametricDeterminantBound
 w409968	algebraicDependence_T_bound
 w409975	hQCoeff
 w409979	smooth_has_empty_snc_boundary
-w409980	adjoin_algebraic_le
+w409980	trdeg_eq_of_le_of_algebraic
 w409981	effective_monic_relation_of_inputs
 w409983	hFamilyT
 w409984	mem_realSpan_of_coordMap
@@ -14187,7 +14187,7 @@ w450815	eval_aeval_dehomogenize
 w450817	ComputableNatArith
 w450825	pow_coords_bound
 w450828	transformed_size_of_specialization
-w450831	trdeg_lt_of_aeval_zero
+w450831	trdeg_adjoin_range_add_one_eq_of_aeval_zero_iff_dvd
 w450832	hSizeRight
 w450835	scaled_depth_witness_of_pair_witness
 w450837	hasUniformTupleHeightBound_monomial
@@ -19481,7 +19481,7 @@ w469532	int_image_reindex_rows
 w469536	coe_padded_tensor_map
 w469537	exists_computable_roots
 w469546	hLeftInv3
-w469559	liesOver_ramification_eq
+w469559	liesOver_val_le_one_of_isIntegral
 w469561	hpPrimeMemX
 w469562	hIndepEC
 w469567	conePoint_zero_profile

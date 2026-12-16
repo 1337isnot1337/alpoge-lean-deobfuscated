@@ -1015,7 +1015,7 @@ w303602	norm_le_exp_near_one
 w303606	sum_range_ite_lt_eq_min
 w303609	hadamard_thetaTerm_prod
 w303613	charP_root_val_le
-w303615	family_divisor_bound_le
+w303615	isValuationCenter_unique3
 w303617	hPsiAux8
 w303618	fiveVariableWeights
 w303619	gram_le_of_adjoin_common_profile
@@ -5148,7 +5148,7 @@ w318215	subalgebra_eval_mem
 w318221	adjoint_projector_of_local
 w318223	thetaPolyFun_eq_zero_of_ker
 w318226	lang_lemma_statement
-w318227	algHom_valuation_le
+w318227	algHom_iterate_map_comp
 w318231	core_of_energy_and_chart_bounds
 w318237	mulHeight_algebraMap_eq_pow5
 w318247	zpow_strict_antitone_of_lt_one
@@ -13871,7 +13871,7 @@ w349619	hObjEq
 w349626	eq_zero_of_binary_coeffs_eq_zero
 w349629	mapPoint_add
 w349630	orthogonal_to_both_holds
-w349636	trdeg_eq_of_equiv
+w349636	trdeg_le_of_surjective_of_injective
 w349639	pair_mem_groundAlgebra
 w349640	high_mul_low_eq_zero
 w349644	hIncreaseMem
@@ -19783,7 +19783,7 @@ w370640	total_degree_coord_zero_ratio_le
 w370642	epi_spec_map_field_embedding
 w370650	tagged_limit_of_ring_hom
 w370656	coeff_abs_sum_homogenizeAt_le
-w370668	exists_noether_normalization6
+w370668	trdeg_quotient_height_one_add_one
 w370669	hShiftSpec8
 w370671	plane_projector_mulVec
 w370675	tower_input_bound
@@ -20592,7 +20592,7 @@ w373539	uniformizer_fact_holds
 w373547	fracFamily
 w373548	ad_sub_smul_mem_lo_pred
 w373553	cells_disjoint_of_lt
-w373554	finrank_eq_of_ringEquiv
+w373554	trdeg_le_of_ringEquiv
 w373557	scaled_pow_lt_pow_of_log_gap
 w373574	integralAdeles_le_adeles
 w373575	finrank_firstAuxIndex
@@ -23384,7 +23384,7 @@ w383593	hBoundaryOrder
 w383602	hEvalNonzero
 w383603	SideFactorFamily
 w383609	exists_enum_low_degree
-w383616	indep_bot_iff
+w383616	trdeg_adjoin_bot_eq
 w383623	TaylorDerivationTransport
 w383628	hBaseLeft
 w383630	entryBound_of_form_comparison
@@ -26341,7 +26341,7 @@ w394406	thetaHeightDiscriminantBound_of_computable
 w394407	val_lt_of_c_lt
 w394409	penalizedCorrelation_eq_integral
 w394413	single_weight_standard
-w394416	exists_place_parameter
+w394416	algebraicIndependent_aeval_ne_zero
 w394418	periodic_mul_log_exp
 w394419	hRel
 w394424	MarkedReductionOfAtlas

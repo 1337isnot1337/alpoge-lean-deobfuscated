@@ -2380,7 +2380,7 @@ w808425	hHalfVanishing
 w808426	chart_support_step_map_le
 w808437	hrTwoMem
 w808439	derivation_extension_holds
-w808441	place_valuation_le_of_mem
+w808441	place_reduce_eq_residue_of_mem
 w808445	polynomial_bound_trace_polynomial
 w808448	hPdIdentity
 w808450	galois_mem_signedCentralizer
@@ -6424,7 +6424,7 @@ w823003	clampedRound_sq_eq_sum2
 w823004	finrank_le_exp_clog_bound
 w823006	hMYLeOne
 w823009	lift_reduced_product_weight_bound
-w823012	isDivisor_iff
+w823012	isPrimeDivisor_trdeg_eq_sub_one
 w823016	witt_substitution_preserves_weight
 w823017	ex_le_exp_value
 w823019	iterate_deriv_mul_const
@@ -7740,7 +7740,7 @@ w827568	fibre_interp_box_add_const
 w827572	vectorJet_basis_zero_firstMoment
 w827575	boundaryStep_order_le_mult
 w827576	baseForm2
-w827583	family_prime_valuation_le
+w827583	isValuationCenter_unique
 w827585	number_field_lie_succ
 w827589	LogDiscrMahlerBound
 w827591	hUPrimeXiSimplex
@@ -10688,7 +10688,7 @@ w838434	ht_zero7
 w838435	max_sup_add_of_small
 w838439	chart_log_span_reduction_holds
 w838442	finite_mul_support_nonarch_max_one
-w838446	family_valuation_ideal_le
+w838446	isValuationCenter_unique2
 w838448	derivation_shift_estimate
 w838450	tendsto_lambda_atTop
 w838452	sum_threePoints2
@@ -19463,7 +19463,7 @@ w870159	optionalLevelIndex
 w870161	h_div_D_add_one_le_c_one
 w870162	dim_pow_nonzero2
 w870165	retract_size_nsmul_eq_of_periodic
-w870166	exists_scalar_avoid
+w870166	le_ncard_of_roots_of_unity_mem
 w870167	card_labeled_node
 w870168	gradedFamily_of_arithmetic
 w870169	spectralProj_mulVec_eq_self

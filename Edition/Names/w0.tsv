@@ -12393,7 +12393,7 @@ w044556	tail_diff_nonneg_iff
 w044557	exterior_top_form_det_eq
 w044560	eval_homogenized_polynomial
 w044564	PoleParameterClosureProperties
-w044565	indep_bot_iff_alg
+w044565	trdeg_adjoin_bot_eq3
 w044568	nodeWeightedContraction
 w044571	ProfilePerturbation
 w044572	lattice_index_bound2
@@ -20428,7 +20428,7 @@ w073107	chordalDist_le_one
 w073115	permuted_solution_bound
 w073116	normSq_geom_sum_mul
 w073118	hKZeroPos
-w073122	exists_integral_primitive_element2
+w073122	aeval_derivative_minpoly_mul_mem_adjoin
 w073126	contDiff_coordinate_numerator
 w073129	exists_aux_family
 w073130	aeval_mem_and_value
@@ -20751,7 +20751,7 @@ w074189	relation_of_zero_coordinate
 w074191	dim_flatten_eq_mul
 w074193	coordinate_bound_of_pairing_gap
 w074194	hXLeXSecond
-w074195	degree_le_of_on
+w074195	trdeg_adjoin_range_map_eq_of_on
 w074196	torus_conjugate_mem
 w074202	integrable_fst_mul_snd
 w074207	implies_special_linear_containment
@@ -23170,7 +23170,7 @@ w082909	scaled_norm_rpow_two_div_eq
 w082910	AlgebraicRelations
 w082912	hGramExpand
 w082921	formsOn_fg
-w082924	biUnion_finset_eq
+w082924	ncard_biUnion_finset_le
 w082925	conjCoeffNorm_smul_le
 w082926	aeval_frameValuePoly
 w082931	relation_and_evaluation_bounds

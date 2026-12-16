@@ -2862,7 +2862,7 @@ w210497	hTagRight
 w210499	CMAndModularLevelBounds
 w210502	asympMonotone_weightedStack
 w210504	torsion_action_hom_spec
-w210511	exists_power_mod_principal
+w210511	mem_sup_span_singleton_of_mul_mem
 w210512	octic_map_comm
 w210513	hScaleEstimate6
 w210514	cocycle_coxeter_pow_lt
@@ -4689,7 +4689,7 @@ w217203	dim_le_of_nonzero_le
 w217205	real_analyticAt_star_dot
 w217210	sameValueAt
 w217217	hZStepsIn
-w217218	backwardOrbit_le
+w217218	backwardOrbit_iterate_map_eq
 w217225	twisted_derivative_isSplitGadget
 w217228	analyticAt_weightTwelveCombination
 w217230	cauchySeq_of_asymptotic
@@ -25600,7 +25600,7 @@ w292258	boundary_center_step_center_of_lt
 w292261	hSumSuccBound
 w292283	derivative_specialise
 w292288	hLiftSpec14
-w292290	coordinate_ring_trdeg_eq
+w292290	coordinate_ring_trdeg_le
 w292293	hProd8
 w292298	bounded_sub_log_model
 w292302	witt_derivation_lift_binary_eq_zero

@@ -8126,7 +8126,7 @@ w629126	derivativeCoeffs
 w629130	padic_product_log_bounds
 w629133	basePullback2
 w629135	step_comp_projection
-w629136	exists_nonconstant_coeff_ne_zero
+w629136	one_le_total_degree_of_not_is_unit
 w629137	hCardAux4
 w629142	computable_irredundant_enumerations
 w629145	hLogProductSupport
@@ -18206,7 +18206,7 @@ w665185	hxOffExceptional
 w665188	fixing_subgroup_apply_eq_self
 w665189	many_separated_automorphisms
 w665194	degree_pos_of_branch
-w665198	divisor_valuation_eq
+w665198	valuation_iterate_map_sub_lt_one
 w665203	le_tower_of_height_and_base_le
 w665212	minimalRelationDegreeBound
 w665216	frobenius_norm_resultant
@@ -23960,7 +23960,7 @@ w685842	energy_increment_lower_bound2
 w685846	hwSteps
 w685852	torusElt_inv_mul
 w685856	wittWeightAtMost
-w685860	exists_shear_monic
+w685860	trdeg_quotient_span_prime_add_one
 w685864	hSmallUpper
 w685869	instChartRing
 w685870	fractionValue_div

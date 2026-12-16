@@ -10545,7 +10545,7 @@ w738351	log_modulus_product_nonneg
 w738352	ForAdmissibleConeData
 w738355	mem_degreeSubmodule_of_laurentHomogeneous
 w738357	lattice_bound_holds
-w738359	valuation_div_le_iff2
+w738359	valuation_eq_of_div_mem_of_div_mem
 w738360	uniformOn_real_singleton
 w738364	hHSpec3
 w738366	mem_shifted_half_plane_of_fundamental
@@ -18984,7 +18984,7 @@ w768692	HyperellipticNodalChartCriterion
 w768701	detPlaceFactor
 w768705	point_count_statement
 w768707	det_one_updateRow
-w768710	factor_equations_iff
+w768710	map_eval_factor_equations
 w768716	exists_model_disc_scaled_by_twelfth
 w768717	SubspaceExponentStatement
 w768728	weight_pos_le
@@ -22509,7 +22509,7 @@ w781322	hCotMul
 w781334	ThirdStageLocalLifting
 w781341	exists_algebraic_of_integral
 w781345	ValuationBoundFromBoundedSection
-w781347	algebraic_le_adjoin
+w781347	trdeg_eq_mk_of_algebraic_over_adjoin
 w781348	weighted_ideal_lcm_product_equality
 w781350	PeriodBounds2
 w781360	hasBound_replicate_succ

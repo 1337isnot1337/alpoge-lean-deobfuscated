@@ -13070,7 +13070,7 @@ w946970	theta_ratio_closure
 w946973	tagged_limit_property
 w946974	integerValue
 w946975	primrec_encoded_certificate_check
-w946976	exists_pow_mul_lt
+w946976	mul_lt_self_of_lt_one
 w946979	PartitionRenaming
 w946982	exists_compact_lattice_representatives
 w946984	hPnLLeMTheta
@@ -24436,7 +24436,7 @@ w988108	ne_of_adjacent
 w988113	evaluate_of_fiber_section
 w988118	hBlock10LeY
 w988123	first_diff_le_slope_of_convex
-w988125	embedding_valuation_le
+w988125	embedding_aeval_comp
 w988132	companion_weight_f_zero
 w988133	PrimeDefects
 w988134	cone_dist_le_sqrt_entropy_sub

@@ -511,7 +511,7 @@ theorem coeff_reduce_eq_reduce_coeff (V : ValuationSubring Qbar) (P : MvPolynomi
   · rw [MvPolynomial.notMem_support_iff.mp hm]
     simp only [residueOf, V.zero_mem, ↓reduceDIte]
     exact (map_zero (IsLocalRing.residue V)).symm
-theorem reduce_scalar_eq_of_sub_small (V : ValuationSubring Qbar) {x y : Qbar} (hx : x ∈ V) (hy : y ∈ V)
+theorem valuation_sub_lt_one_of_reduce_scalar_eq (V : ValuationSubring Qbar) {x y : Qbar} (hx : x ∈ V) (hy : y ∈ V)
     (h : residueOf V x = residueOf V y) : V.valuation (x - y) < 1 := by
   simp only [residueOf, hx, hy, ↓reduceDIte] at h
   have h' := sub_eq_zero.mpr h
@@ -553,7 +553,7 @@ theorem almost_all_reduce_not_mem {J : Ideal (MvPolynomial σ Qbar)} {a} (h : a 
     intro m'
     have h1 := congrArg (fun R => R.coeff m') hQa
     simp only [coeff_reduce_eq_reduce_coeff] at h1
-    have h2 := reduce_scalar_eq_of_sub_small V (ha m') (hQ m') h1.symm
+    have h2 := valuation_sub_lt_one_of_reduce_scalar_eq V (ha m') (hQ m') h1.symm
     simpa [MvPolynomial.coeff_sub] using h2
   have hNonzero46 : a - Q ≠ 0 := by
     intro h0
@@ -831,7 +831,7 @@ theorem map_factor_equations {τ R R' : Type} [CommRing R] [CommRing R'] (φ : R
       (∑ m : T, monomial (m : τ →₀ ℕ) (X (Sum.inr m) : MvPolynomial (S ⊕ T) R')) - map C (map φ f) := by
   simp only [map_sub, map_mul, map_sum, map_monomial, map_X, MvPolynomial.map_map, map_comp_C]
 
-theorem factor_equations_iff {τ R : Type} [CommRing R] (S T : Finset (τ →₀ ℕ)) (f : MvPolynomial τ R)
+theorem map_eval_factor_equations {τ R : Type} [CommRing R] (S T : Finset (τ →₀ ℕ)) (f : MvPolynomial τ R)
     (z : S ⊕ T → R) :
     map (eval z) ((∑ m : S, monomial (m : τ →₀ ℕ) (X (Sum.inl m) : MvPolynomial (S ⊕ T) R)) *
       (∑ m : T, monomial (m : τ →₀ ℕ) (X (Sum.inr m) : MvPolynomial (S ⊕ T) R)) - map C f) =
@@ -852,7 +852,7 @@ theorem factor_total_degree_le {τ K : Type} [Field K] {g h f : MvPolynomial τ 
   · have := (isUnit_iff_totalDegree_of_isReduced.1 hu).2
     omega
 
-theorem exists_nonconstant_coeff_ne_zero {τ K : Type} [Field K] {g : MvPolynomial τ K} (h0 : g ≠ 0) (hu : ¬ IsUnit g) :
+theorem one_le_total_degree_of_not_is_unit {τ K : Type} [Field K] {g : MvPolynomial τ K} (h0 : g ≠ 0) (hu : ¬ IsUnit g) :
     1 ≤ g.totalDegree := by
   by_contra hlt
   have hz : g.totalDegree = 0 := by omega
@@ -915,7 +915,7 @@ theorem almost_all_no_bounded_factorization (χ : MvPolynomial σ Qbar) (hχ : I
       by_cases hm : m ∈ E.support
       · exact hNonzero (E.coeff m) (Ideal.subset_span ⟨⟨m, hm⟩, rfl⟩)
       · rw [notMem_support_iff.1 hm, map_zero]
-    rw [hE, factor_equations_iff] at h0
+    rw [hE, map_eval_factor_equations] at h0
     have hgh := sub_eq_zero.1 h0
     have hAux := factor_total_degree_le hgh hχ.ne_zero rfl haMax hBound (total_degree_sum_monomials_le a S hSd _)
       (total_degree_sum_monomials_le _ T hDegLe _)
@@ -941,7 +941,7 @@ theorem almost_all_no_bounded_factorization (χ : MvPolynomial σ Qbar) (hχ : I
   set z : S ⊕ T → ResidueField6 V := Sum.elim (fun m => g.coeff m) (fun m => h.coeff m) with hz
   have hRepZero : ∀ i, eval z (map (IsLocalRing.residue V) (genericPoly.coeff i)) = 0 := by
     intro i
-    rw [← coeff_map, ← coeff_map, hExtra, map_factor_equations, hSecondCont, factor_equations_iff]
+    rw [← coeff_map, ← coeff_map, hExtra, map_factor_equations, hSecondCont, map_eval_factor_equations]
     have hg' : ∑ m : S, monomial (m : σ →₀ ℕ) (z (Sum.inl m)) = g :=
       sum_monomials_eq_of_support_subset S g fun m hm => by
         simpa [hS] using (degree_le_total_degree_of_mem_support4 g m hm).trans hg
@@ -956,7 +956,7 @@ theorem almost_all_no_bounded_factorization (χ : MvPolynomial σ Qbar) (hχ : I
 
 theorem almost_all_irreducible_reduction {χ : MvPolynomial σ Qbar} (h : Irreducible χ) : ForAlmostAllResiduePrimes fun V => Irreducible (reducePoly V χ) := by
   have hChiNe : χ ≠ 0 := h.ne_zero
-  have hDegPos : 1 ≤ χ.totalDegree := exists_nonconstant_coeff_ne_zero hChiNe h.not_isUnit
+  have hDegPos : 1 ≤ χ.totalDegree := one_le_total_degree_of_not_is_unit hChiNe h.not_isUnit
   obtain ⟨m0, hm0, hm0Deg⟩ : ∃ m0 ∈ χ.support, m0.degree = χ.totalDegree := by
     by_contra hno
     simp only [not_exists, not_and] at hno
@@ -994,8 +994,8 @@ theorem almost_all_irreducible_reduction {χ : MvPolynomial σ Qbar} (h : Irredu
     rw [not_or] at hcon
     have hg0 : g ≠ 0 := by rintro rfl; exact hNonzero (by rw [hgk, zero_mul])
     have hkNe : k ≠ 0 := by rintro rfl; exact hNonzero (by rw [hgk, mul_zero])
-    have hg1 := exists_nonconstant_coeff_ne_zero hg0 hcon.1
-    have hDegPos2 := exists_nonconstant_coeff_ne_zero hkNe hcon.2
+    have hg1 := one_le_total_degree_of_not_is_unit hg0 hcon.1
+    have hDegPos2 := one_le_total_degree_of_not_is_unit hkNe hcon.2
     have hs := totalDegree_mul_of_isDomain hg0 hkNe
     rw [← hgk] at hs
     exact hSpec ⟨g.totalDegree, by omega⟩ hg1 (show g.totalDegree < χ.totalDegree by omega) g k le_rfl
@@ -1874,7 +1874,7 @@ theorem integral_minpoly_coeffs (A K L : Type) [CommRing A] [IsDomain A] [IsInte
   obtain ⟨b, hb, hbc⟩ := Submodule.mem_smul_pointwise_iff_exists _ _ _ |>.mp hDualMem
   rw [← hDeriv33, ← hbc, smul_eq_mul, ← mul_assoc, mul_inv_cancel₀ hNonzero, one_mul]
   exact hb
-theorem exists_integral_primitive_element2 [CharZero k] (s : Set Ω) (hA : IsIntegrallyClosed (Algebra.adjoin k s)) (t c : Ω)
+theorem aeval_derivative_minpoly_mul_mem_adjoin [CharZero k] (s : Set Ω) (hA : IsIntegrallyClosed (Algebra.adjoin k s)) (t c : Ω)
     (ht : IsIntegral (Algebra.adjoin k s) t) (hc : IsIntegral (Algebra.adjoin k s) c)
     (hmem : c ∈ IntermediateField.adjoin (IntermediateField.adjoin k s) {t}) :
     Polynomial.aeval t (Polynomial.derivative (minpoly (Algebra.adjoin k s) t)) * c ∈
@@ -2033,7 +2033,7 @@ theorem exists_primitive_element_chart [CharZero k] (S : PolarizedDynamicalSyste
         · rw [IntermediateField.adjoin_simple_le_iff]
           exact IntermediateField.mem_adjoin_simple_self _ t
       exact h2 h1
-    have hd := exists_integral_primitive_element2 (Set.range fun a => aeval y (u a)) hic t (y i) ht (hi i) hmem
+    have hd := aeval_derivative_minpoly_mul_mem_adjoin (Set.range fun a => aeval y (u a)) hic t (y i) ht (hi i) hmem
     rw [Algebra.adjoin_singleton_eq_range_aeval] at hd
     obtain ⟨q, hq⟩ := hd
     refine ⟨e.symm q, ?_⟩
@@ -2801,7 +2801,7 @@ theorem ideal_avoidance_power_mem (S : PolarizedDynamicalSystem k) {f g : S.R} (
   · have hf1 : v.val (aeval y f) = 1 := le_antisymm (v.ordGe_zero_iff.1 (hAeval7 f)) (not_lt.1 hlt)
     rw [map_div₀, hf1, div_one]
     exact v.ordGe_zero_iff.1 (hAeval7 a)
-theorem exists_power_mod_principal (S : PolarizedDynamicalSystem k) {f g : S.R} (hf : f ∉ S.I) (h : ∀ D, S.IsPrimeDivisor D → f ∈ D → g ∉ D) (a : S.R)
+theorem mem_sup_span_singleton_of_mul_mem (S : PolarizedDynamicalSystem k) {f g : S.R} (hf : f ∉ S.I) (h : ∀ D, S.IsPrimeDivisor D → f ∈ D → g ∉ D) (a : S.R)
     (ha : g * a ∈ S.I ⊔ Ideal.span {f}) : a ∈ S.I ⊔ Ideal.span {f} := by
   have : S.I.IsPrime := S.prime
   obtain ⟨i₀, hi₀, z₀, hz₀, hsum⟩ := Submodule.mem_sup.1 ha
@@ -3191,7 +3191,7 @@ theorem independent_ramification_bound {K : Type} [Field K] [Algebra k K] {n e :
     push_cast
     field_simp
 
-theorem exists_place_parameter {K : Type} [Field K] [Algebra k K] {n : ℕ} {s : Fin n → K}
+theorem algebraicIndependent_aeval_ne_zero {K : Type} [Field K] [Algebra k K] {n : ℕ} {s : Fin n → K}
     (hs : AlgebraicIndependent k s) {Q : MvPolynomial (Fin n) k} (hQ : Q ≠ 0) : aeval s Q ≠ 0 :=
   fun h0 => hQ (hs.eq_zero_of_aeval_eq_zero Q h0)
 
@@ -3199,7 +3199,7 @@ theorem exists_parameter_of_ramification {K : Type} [Field K] [Algebra k K] {n e
     (hs : AlgebraicIndependent k s) {v : IndexSet k K} (hWitness : ∀ i, v.OrderGE (s i) 0) {v₀ : IndexSet k (adjoin k (Set.range s))}
     (h : liesOverWithRamification (adjoin k (Set.range s)).val v v₀ e) {Q : MvPolynomial (Fin n) k} (hQ : Q ≠ 0) :
     ∃ m : ℕ, v.ord2 (aeval s Q) = e * m := by
-  have hNonzero := exists_place_parameter hs hQ
+  have hNonzero := algebraicIndependent_aeval_ne_zero hs hQ
   have hmem := aeval_mem_adjoin_range7 (k := k) s Q
   have h1 : v.ord2 (aeval s Q) = e * v₀.ord2 ⟨aeval s Q, hmem⟩ := valuation_power_in_intermediate_field h ⟨aeval s Q, hmem⟩
   have h2 : 0 ≤ v.ord2 (aeval s Q) := (v.ordGe_iff_le_ord hNonzero).1 (IndexSet.OrderGE.aeval hWitness Q)
@@ -3216,9 +3216,9 @@ theorem exists_separating_partial {K : Type} [Field K] [Algebra k K] {n : ℕ} {
   | h₂ x hx =>
     intro _ hpos
     obtain ⟨u, rfl⟩ := hx
-    have h1 : aeval s (u : MvPolynomial (Fin n) k) ≠ 0 := exists_place_parameter hs u.ne_zero
+    have h1 : aeval s (u : MvPolynomial (Fin n) k) ≠ 0 := algebraicIndependent_aeval_ne_zero hs u.ne_zero
     have h2 : aeval s ((u⁻¹ : (MvPolynomial (Fin n) k)ˣ) : MvPolynomial (Fin n) k) ≠ 0 :=
-      exists_place_parameter hs (u⁻¹).ne_zero
+      algebraicIndependent_aeval_ne_zero hs (u⁻¹).ne_zero
     have hu : aeval s (u : MvPolynomial (Fin n) k) * aeval s ((u⁻¹ : (MvPolynomial (Fin n) k)ˣ) : MvPolynomial (Fin n) k) = 1 := by
       rw [← map_mul, Units.mul_inv, map_one]
     have h3 := congrArg v.ord2 hu
@@ -3227,8 +3227,8 @@ theorem exists_separating_partial {K : Type} [Field K] [Algebra k K] {n : ℕ} {
     omega
   | h₃ a p ha hp ih =>
     intro hpa hpos
-    have hp0 := exists_place_parameter hs hp.ne_zero
-    have ha0 := exists_place_parameter hs ha
+    have hp0 := algebraicIndependent_aeval_ne_zero hs hp.ne_zero
+    have ha0 := algebraicIndependent_aeval_ne_zero hs ha
     rw [map_mul, v.order_mul6 hp0 ha0] at hpos
     by_cases hpp : 0 < v.ord2 (aeval s p)
     · exact ⟨p, hp, dvd_mul_right p a, hpp⟩
@@ -3255,10 +3255,10 @@ theorem exists_ramification_relation {K : Type} [Field K] [Algebra k K] {n e : �
   have hP0Val : v.ord2 (aeval s P₀) = e := by rw [hP0Eq, v.order_mul6 huNe hQNe, hValEq2, hQ0Val, add_zero]
   have hPZeroNeZero : P₀ ≠ 0 := by rintro rfl; simp at hPNe
   obtain ⟨β, hβ, hStepLe, hBetaPos⟩ := exists_separating_partial hs hWitness.1 P₀ hPZeroNeZero (by rw [hP0Val]; exact he)
-  have hBetaNe6 : aeval s β ≠ 0 := exists_place_parameter hs hβ.ne_zero
+  have hBetaNe6 : aeval s β ≠ 0 := algebraicIndependent_aeval_ne_zero hs hβ.ne_zero
   obtain ⟨r, hr⟩ := hStepLe
   have hr0 : r ≠ 0 := by rintro rfl; rw [mul_zero] at hr; exact hPZeroNeZero hr
-  have hParam := exists_place_parameter hs hr0
+  have hParam := algebraicIndependent_aeval_ne_zero hs hr0
   have hBetaValLe : v.ord2 (aeval s β) ≤ e := by
     have h1 : v.ord2 (aeval s P₀) = v.ord2 (aeval s β) + v.ord2 (aeval s r) := by
       rw [hr, map_mul, v.order_mul6 hBetaNe6 hParam]
@@ -3279,7 +3279,7 @@ theorem exists_ramification_relation {K : Type} [Field K] [Algebra k K] {n e : �
     intro Q hQ
     by_cases hNeZero70 : Q = 0
     · simp [hNeZero70]
-    have hParamQ := exists_place_parameter hs hNeZero70
+    have hParamQ := algebraicIndependent_aeval_ne_zero hs hNeZero70
     obtain ⟨param, hQSpec37⟩ := exists_parameter_of_ramification hs hWitness.1 h hNeZero70
     have h1 : 1 ≤ v.ord2 (aeval s Q) := (v.ordGe_iff_le_ord hParamQ).1 hQ
     have hQe : (e : ℤ) ≤ v.ord2 (aeval s Q) := by
@@ -3307,7 +3307,7 @@ theorem exists_ramification_relation {K : Type} [Field K] [Algebra k K] {n e : �
       obtain ⟨r', hr'⟩ := h'
       have hrNe2 : r' ≠ 0 := by
         rintro rfl; rw [mul_zero] at hr'; rw [hr', map_zero] at hQPrimeNe; exact hQPrimeNe rfl
-      have hDecomp17 := exists_place_parameter hs hrNe2
+      have hDecomp17 := algebraicIndependent_aeval_ne_zero hs hrNe2
       have h3 : v.ord2 (aeval s Q') = v.ord2 (aeval s β) + v.ord2 (aeval s r') := by
         rw [hr', map_mul, v.order_mul6 hBetaNe6 hDecomp17]
       have hQPrimeVal : v.ord2 (aeval s Q') = 0 := by simp [IndexSet.ord2, hQPrimeEq]
@@ -4198,7 +4198,7 @@ theorem comap_valuation_lt_one_iff6 {K L : Type} [Field K] [Field L] (f : K →+
     (A.comap f).valuation x < 1 ↔ A.valuation (f x) < 1 := by
   rw [valuation_lt_one_iff6, valuation_lt_one_iff6, ValuationSubring.mem_comap, map_inv₀, map_eq_zero]
 
-theorem valuation_div_le_iff2 {K : Type} [Field K] (A : ValuationSubring K) {a b : K} (ha : a ≠ 0) (hb : b ≠ 0)
+theorem valuation_eq_of_div_mem_of_div_mem {K : Type} [Field K] (A : ValuationSubring K) {a b : K} (ha : a ≠ 0) (hb : b ≠ 0)
     (h1 : a / b ∈ A) (h2 : b / a ∈ A) : A.valuation a = A.valuation b := by
   rw [← ValuationSubring.valuation_le_one_iff, map_div₀] at h1 h2
   have ha' : A.valuation a ≠ 0 := (Valuation.ne_zero_iff _).2 ha
@@ -4337,7 +4337,7 @@ theorem exists_bounded_representation2 (hy : S.GeneralPosition2 y) (hD : S.IsPri
     have hOrd : v.ord2 a' = v.ord2 (v.exists_uniform_multiplier_of_lifts ^ v.ord2 a') := by rw [IndexSet.order_zpow2, IndexSet.ord_uniformizer, mul_one]
     rw [← map_zpow₀, ← map_zpow₀ (algebraMap E Ω)]
     show O.valuation (algebraMap E Ω a') = _
-    exact valuation_div_le_iff2 O ((map_ne_zero _).2 ha') ((map_ne_zero _).2 hz) (key _ _ ha' hz hOrd)
+    exact valuation_eq_of_div_mem_of_div_mem O ((map_ne_zero _).2 ha') ((map_ne_zero _).2 hz) (key _ _ ha' hz hOrd)
       (key _ _ hz ha' hOrd.symm)
 theorem is_integral_mono_subalgebra {A B : Subalgebra k Ω} (h : A ≤ B) {x : Ω} (hx : IsIntegral A x) : IsIntegral B x := by
   obtain ⟨p, hp, hpx⟩ := hx
@@ -4444,7 +4444,7 @@ theorem independent_adjoin_trdeg_eq {K : Type} [Field K] [Algebra k K] {n : ℕ}
   rw [hOrd]
   exact hft
 
-theorem place_valuation_le_of_mem {K : Type} [Field K] [Algebra k K] (v : IndexSet k K) {a : K} (h : a ∈ placeRing v) :
+theorem place_reduce_eq_residue_of_mem {K : Type} [Field K] [Algebra k K] (v : IndexSet k K) {a : K} (h : a ∈ placeRing v) :
     reduce2 v a = IsLocalRing.residue (placeRing v) ⟨a, h⟩ := by
   unfold reduce2; rw [dite_cond_eq_true (eq_true h)]
 
@@ -4455,7 +4455,7 @@ theorem place_adjoin_mem {K ι : Type} [Field K] [Algebra k K] (v : IndexSet k K
   | C c =>
     have h0 : aeval x (C c : MvPolynomial ι k) ∈ placeRing v := by simpa using algebra_map_mem_place_ring v c
     refine ⟨h0, ?_⟩
-    rw [place_valuation_le_of_mem v h0]
+    rw [place_reduce_eq_residue_of_mem v h0]
     simp only [aeval_C]
     rfl
   | add p q hp hq =>
@@ -4463,8 +4463,8 @@ theorem place_adjoin_mem {K ι : Type} [Field K] [Algebra k K] (v : IndexSet k K
     obtain ⟨h2, e2⟩ := hq
     have h3 : aeval x (p + q) ∈ placeRing v := by rw [map_add]; exact add_mem h1 h2
     refine ⟨h3, ?_⟩
-    rw [place_valuation_le_of_mem v h3, map_add (aeval fun i => reduce2 v (x i)), ← e1, ← e2,
-      place_valuation_le_of_mem v h1, place_valuation_le_of_mem v h2, ← map_add]
+    rw [place_reduce_eq_residue_of_mem v h3, map_add (aeval fun i => reduce2 v (x i)), ← e1, ← e2,
+      place_reduce_eq_residue_of_mem v h1, place_reduce_eq_residue_of_mem v h2, ← map_add]
     congr 1
     ext
     simp
@@ -4472,8 +4472,8 @@ theorem place_adjoin_mem {K ι : Type} [Field K] [Algebra k K] (v : IndexSet k K
     obtain ⟨h1, e1⟩ := hp
     have h3 : aeval x (p * X i) ∈ placeRing v := by rw [map_mul, aeval_X]; exact mul_mem h1 (hx i)
     refine ⟨h3, ?_⟩
-    rw [place_valuation_le_of_mem v h3, map_mul (aeval fun i => reduce2 v (x i)), ← e1, aeval_X,
-      place_valuation_le_of_mem v h1, place_valuation_le_of_mem v (hx i), ← map_mul]
+    rw [place_reduce_eq_residue_of_mem v h3, map_mul (aeval fun i => reduce2 v (x i)), ← e1, aeval_X,
+      place_reduce_eq_residue_of_mem v h1, place_reduce_eq_residue_of_mem v (hx i), ← map_mul]
     congr 1
     ext
     simp
@@ -4527,7 +4527,7 @@ theorem place_residue_adjoin_bound {K ι' : Type} [Field K] [Algebra k K] (v : I
   have hφ : ∀ c, φ c ∈ adjoin k (Set.range fun i => reduce2 v (s i)) := by
     intro c
     obtain ⟨h1, h2⟩ := hCoeffMem c
-    rw [place_valuation_le_of_mem v h1] at h2
+    rw [place_reduce_eq_residue_of_mem v h1] at h2
     exact h2
   let ψ := φ.codRestrict (adjoin k (Set.range fun i => reduce2 v (s i))) hφ
   obtain ⟨p, hMapMonic4, hp⟩ := hx
@@ -4538,7 +4538,7 @@ theorem place_residue_adjoin_bound {K ι' : Type} [Field K] [Algebra k K] (v : I
     have e : (placeRing v).subtype.comp j = algebraMap localSub K := rfl
     rw [e] at this
     exact this.trans hp
-  rw [Polynomial.eval₂_map, place_valuation_le_of_mem v hx0]
+  rw [Polynomial.eval₂_map, place_reduce_eq_residue_of_mem v hx0]
   have e1 : (algebraMap (adjoin k (Set.range fun i => reduce2 v (s i))) (ControlData v)).comp ψ =
       (IsLocalRing.residue (placeRing v)).comp j := rfl
   rw [e1, ← Polynomial.hom_eval₂, hj, map_zero]
@@ -5528,7 +5528,7 @@ theorem prime_quotient_trdeg_lt {k σ : Type} [Field k] [Fintype σ] {P D : Idea
   have h := integrally_closed_criterion hA _ hNeZero70
   rwa [(DoubleQuot.quotQuotEquivQuotOfLEₐ k hle).trdeg_eq] at h
 
-theorem coordinate_ring_trdeg_eq {k : Type} [Field k] (sys2 : PolarizedDynamicalSystem k) :
+theorem coordinate_ring_trdeg_le {k : Type} [Field k] (sys2 : PolarizedDynamicalSystem k) :
     Algebra.trdeg k (sys2.R ⧸ sys2.I) ≤ sys2.n := by
   have hprime := sys2.prime
   let s : Set (sys2.R ⧸ sys2.I) := Set.range fun a : Fin sys2.n => Ideal.Quotient.mk sys2.I (X (Sum.inl a))
@@ -5579,7 +5579,7 @@ theorem trdeg_quotient_by_nonzero_lt {k : Type} [Field k] (sys2 : PolarizedDynam
   have hp := sys2.prime
   have h1 := prime_quotient_trdeg_lt hPLe hNonzero
   have h2 := prime_quotient_trdeg_lt hILe3 hne'
-  have h3 := coordinate_ring_trdeg_eq sys2
+  have h3 := coordinate_ring_trdeg_le sys2
   have hc : Algebra.trdeg k (sys2.R ⧸ P) < Cardinal.aleph0 := lt_of_lt_of_le h2 (le_trans h3 (Cardinal.natCast_lt_aleph0).le)
   obtain ⟨b, hb⟩ := Cardinal.lt_aleph0.mp hc
   have hc' : Algebra.trdeg k (sys2.R ⧸ D) < Cardinal.aleph0 := lt_trans h1 hc
@@ -5693,7 +5693,7 @@ theorem almost_all_reduced_ring_normal : ForAlmostAllResiduePrimes fun V => IsIn
   obtain ⟨θ, f, N, e, hch, -⟩ := local_model_log_estimate S 0
   have hf : f ∉ S.I := hch.ne
   obtain ⟨g, hgMem, hg⟩ := exists_normality_witness S.toPolarizedDynamicalSystem hf
-  have hcol := exists_power_mod_principal S.toPolarizedDynamicalSystem hf hg
+  have hcol := mem_sup_span_singleton_of_mul_mem S.toPolarizedDynamicalSystem hf hg
   obtain ⟨spanSet, hSpanSub, hSpanMem8⟩ := Submodule.mem_span_finite_of_mem_span hgMem
   obtain ⟨c, -, hc⟩ := Submodule.mem_span_finset.mp hSpanMem8
   have hRelExists2 : ∀ t : spanSet, ∃ (u : Fin S.n → S.R) (θ : S.R) (N : ℕ), GaussianRayAgreement S.I u θ (t : S.R) N := fun t => hSpanSub t.2
