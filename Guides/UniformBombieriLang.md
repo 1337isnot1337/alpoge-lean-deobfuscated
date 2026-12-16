@@ -19911,6 +19911,766 @@ The later intermediate-field descent uses the resulting large-order witness and 
 In that later application the positive rescaling parameter is $2^n$; the theorem here has been proved for an arbitrary positive $c$.
 Neither the descent construction nor the subsequent box-degree bound is replaced by the order estimates in this passage.
 
+#### Restricting the dual frame along a tower of coefficient fields
+
+The theorem w243048 used in the box product is the result rel in [P.M21978 8–34](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M21978.lean#L8-L34) ([reading 14–40](../Edition/P/AdditionalResults/B/BoundedSeminormKernelAssembly.lean#L14-L40)).
+Its interface in [P.M32657 63–65](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32657.lean#L63-L65) asserts two things.
+Given compatible transcendence bases on a tower $k\subseteq F\subseteq L$, the selected full-frame derivatives equal the relative-frame derivatives on every element of $L$.
+It also asserts an equivalence of the local determinant bounds for the full and relative frames at every discrete valuation subring over $F$.
+The second conclusion is needed in other applications of the same published theorem.
+The proof below follows both conclusions, retaining the local adapted-basis and integral-derivative inputs of the assembly.
+
+##### Existence and uniqueness of a dual family of derivations
+
+The separability helper v709014 in [P.M99945 13–16](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99945.lean#L13-L16) ([reading 19–22](../Edition/P/AdditionalResults/J/JacobiansOverTranscendenceBases.lean#L19-L22)) starts with a transcendence basis $z$ of $K/k$.
+The extension of $k(z)$ to $K$ is algebraic by the basis condition.
+The characteristic-zero structure transfers from $k$ by injectivity of the field inclusion.
+Thus the algebraic extension is separable.
+This separability instance is used for existence of dual derivations and for uniqueness of their restrictions.
+
+For the existence theorem w979282 in [P.M99945 19–43](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99945.lean#L19-L43) ([reading 25–49](../Edition/P/AdditionalResults/J/JacobiansOverTranscendenceBases.lean#L25-L49)), put $R=k[z]$.
+Algebraic independence of $z$ identifies the polynomial ring $k[\mathbf X]$ with the subalgebra $R$ by the evaluation equivalence $\varepsilon$.
+The field $k(z)$ is the localization of $R$ at its nonzero divisors, hence formally étale over $R$.
+The separable algebraic extension $K/k(z)$ is formally étale as well.
+By composition $K$ is formally étale over $R$.
+The Kähler differential base-change theorem therefore applies to the map from the differentials of $R/k$ to those of $K/k$.
+
+For each coordinate $a$, define a map $d_a:R\to K$ by transporting the polynomial partial derivative:
+$$
+d_a(r)=\operatorname{ev}_z
+\left(\frac{\partial}{\partial X_a}\varepsilon^{-1}(r)\right).
+$$
+It is $k$-linear as a composition of the indicated linear maps.
+The identity $\operatorname{ev}_z(\varepsilon^{-1}(r))=\operatorname{algebraMap}_{R,K}(r)$ identifies the evaluated factor with scalar multiplication by $r$.
+Thus evaluating the polynomial Leibniz rule gives
+$$
+d_a(rs)=r\,d_a(s)+s\,d_a(r),
+$$
+where the scalars act through the inclusion of $R$ into $K$.
+Consequently $d_a$ is a $k$-derivation with values in $K$.
+Its linear lift on Kähler differentials over $R$ extends uniquely by the base-change property to a $K$-linear map on the differentials of $K/k$.
+Compose this lift with the universal derivation of $K/k$ to obtain $D_a:K\to K$.
+To evaluate $D_a(z_b)$, express $z_b$ as the image of $\varepsilon(X_b)$.
+Naturality of the universal differential and the base-change lift identity reduce the evaluation to $d_a(\varepsilon(X_b))$.
+The inverse evaluation equivalence cancels $\varepsilon$.
+The remaining polynomial derivative is $\partial X_b/\partial X_a$.
+It evaluates to $1$ if $a=b$ and $0$ otherwise.
+This proves the duality formula for the constructed family.
+
+The uniqueness lemma w689368 in [P.M99945 45–50](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99945.lean#L45-L50) ([reading 51–56](../Edition/P/AdditionalResults/J/JacobiansOverTranscendenceBases.lean#L51-L56)) is for any two $k$-derivations $\delta,\delta'$ of $K$ agreeing on the basis $z$.
+Their difference vanishes on the range of $z$.
+Apply the published derivation-vanishing lemma w836126 with that range and the separability instance v709014.
+It shows that the difference vanishes on every $a\in K$.
+Extensionality of derivations proves equality.
+This is the uniqueness property used in the restriction proof.
+
+##### Changing the determinant frame
+
+Use the notation $J_D(u)=w707046(D,u)$ for the determinant of the matrix with entries $D_a(u_b)$.
+The determinant comparison w616108 in [P.M99945 54–58](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99945.lean#L54-L58) ([reading 60–64](../Edition/P/AdditionalResults/J/JacobiansOverTranscendenceBases.lean#L60-L64)) takes a dual family $D'$ for the basis $z$ and an arbitrary derivation tuple $D$ on the same finite index type.
+It obtains
+$$
+J_D(u)=J_D(z)J_{D'}(u)
+$$
+from the published Jacobian composition theorem w375084 applied to the identity $k$-algebra map of $K$.
+The separable extension hypothesis of that theorem is supplied by v709014.
+The identity holds for arbitrary $u$; no independence of $u$ is required.
+The lemma w760508 in lines 61–63 evaluates $J_D(z)=1$ when $D$ is dual to $z$: the matrix is the identity by the duality equations.
+This evaluation itself does not require characteristic zero.
+The nonzero comparison w833129 in lines 65–68 takes $D$ dual to a tuple $z'$ and assumes $z$ is a transcendence basis.
+Choose a family $D'$ dual to $z$ using w979282.
+Apply the determinant comparison to $z'$:
+$$
+1=J_D(z')=J_D(z)J_{D'}(z').
+$$
+The first factor on the right is therefore nonzero.
+The proof does not need to assume independently that $z'$ is a transcendence basis in this lemma.
+
+##### Derivation coordinates and the determinant identity behind the comparison
+
+The determinant change-of-frame lemma uses the chain rule proved in [P.M38759 95–116](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M38759.lean#L95-L116) ([reading 101–122](../Edition/P/AdditionalResults/J/JacobianValuationControl.lean#L101-L122)).
+Here the original generality includes a $k$-algebra map $j:K\to L$ and a separable extension of the field generated by a coordinate tuple $z$ to $K$.
+The derivation-vanishing input w836126 in [P.M38759 9–27](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M38759.lean#L9-L27) ([reading 15–33](../Edition/P/AdditionalResults/J/JacobianValuationControl.lean#L15-L33)) allows a general module of values, not only the field $K$.
+Its hypothesis is that the derivation vanishes on the generating set and that the extension of the generated field to $K$ is separable.
+Adjoin induction gives vanishing on the generated intermediate field.
+The polynomial derivative identity and the nonzero derivative of the minimal polynomial then give vanishing on $K$ by cancellation of a nonzero scalar acting on the module.
+Thus the proof of this input uses separability rather than a characteristic-zero hypothesis in its own statement.
+In particular it can be applied to a derivation with values in $L$ for the $K$-module structure given by $j$.
+
+For the chain rule v113546 take a $k$-derivation $\theta$ of $L$ and a family $D_b$ dual to $z$ in $K$.
+Construct the $L$-valued map
+$$
+d(h)=\theta(j(h))-\sum_b\theta(j(z_b))j(D_b(h)).
+$$
+The coefficients $\theta(j(z_b))$ in this expression are fixed elements of $L$.
+They are not differentiated when verifying that $d$ is a derivation.
+Additivity follows by distributing the finite sum and applying additivity of $j,D_b,\theta$.
+For $k$-linearity use compatibility of $j$ with $k$ and the scalar law of each derivation.
+For multiplication apply the Leibniz rule to $\theta(j(hh'))$ and separately to each $D_b(hh')$.
+Distributing the sum and collecting the terms with factors $j(h)$ and $j(h')$ gives
+$$
+d(hh')=j(h)d(h')+j(h')d(h).
+$$
+The original proof constructs the derivation using exactly these three checks.
+For $h=z_c$, the sum in the definition of $d$ has only the term with $b=c$, because the values $D_b(z_c)$ are the Kronecker delta.
+That term is $\theta(j(z_c))$, so $d(z_c)=0$.
+Apply w836126 to $d$ and the range of $z$ to conclude $d(h)=0$ for all $h\in K$.
+Consequently
+$$
+\theta(j(h))=\sum_b\theta(j(z_b))j(D_b(h)).
+$$
+In the local comparison above this is used with $K=F$, the lower-field basis $y$, the inclusion into the ambient field and $\theta=E_a$.
+
+For the matrix version w375084 take a derivation tuple $\theta_a$ on $L$ and an input tuple $h_c$ in $K$.
+The chain rule computes the entry in row $a$, column $c$ as
+$$
+\theta_a(j(h_c))=\sum_b\theta_a(j(z_b))j(D_b(h_c)).
+$$
+The first matrix on the right is the Jacobian of the image of the basis under the ambient derivations.
+The second matrix is obtained by applying $j$ to each entry of the Jacobian of the tuple $h$ under $D$.
+Thus matrix multiplication gives the full Jacobian matrix, in that order.
+Take determinants and use that $j$ commutes with determinants:
+$$
+J_{\theta}(j\circ h)=J_{\theta}(j\circ z)\,j(J_D(h)).
+$$
+The change-of-frame formula follows on taking $j$ to be the identity.
+No inversion of either matrix is required.
+
+The valuation estimate w597286 in [P.M38759 124–128](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M38759.lean#L124-L128) ([reading 130–134](../Edition/P/AdditionalResults/J/JacobianValuationControl.lean#L130-L134)) starts with a bound $\lambda$ on every product of entry valuations along a permutation:
+$$
+\prod_b v(D_{\pi(b)}(u_b))\le\lambda.
+$$
+Expand the determinant as the finite sum indexed by permutations.
+The sign of each permutation is an integer scalar, whose valuation is at most one since it belongs to the valuation subring.
+The valuation of its signed product of matrix entries is consequently at most $\lambda$ by multiplicativity.
+The nonarchimedean sum inequality yields $v(J_D(u))\le\lambda$.
+Taking $\lambda=1$ when every matrix entry is integral gives precisely the estimate for $J_E(u)$ used by w152799.
+This is a bound in the valuation group of the given subring; no normalization of its value group is needed.
+
+##### Completing the relative coordinate set
+
+Consider the field tower $k\subseteq F\subseteq L$, a finite full index type $\sigma$, and an injection $e:\tau\hookrightarrow\sigma$ from the relative index type.
+Let $z:\sigma\to L$ be a transcendence basis of $L/k$ and $z\circ e$ a transcendence basis of $L/F$.
+Assume
+$$
+z_b\in\operatorname{im}(F\to L)\qquad(b\notin\operatorname{range}e).
+$$
+Write $B=\{b:\sigma\mid b\notin\operatorname{range}e\}$.
+The equivalence v874003 in [P.M99945 74–75](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99945.lean#L74-L75) identifies $\tau\oplus B$ with $\sigma$.
+It first uses injectivity to identify $\tau$ with the range of $e$.
+Then the sum of the range and its complement is equivalent to the whole index type.
+The complement-extension tuple w392085 (lines 77–81) associated to any $u:\tau\to L$ is the tuple on $\sigma$ obtained from $u$ on the image of $e$ and from $z_b$ on $B$.
+Write it as $\widetilde u$.
+Under the displayed equivalence its evaluations are
+$$
+\widetilde u(e(i))=u_i,\qquad
+\widetilde u(b)=z_b\quad(b\in B).
+$$
+These equations follow by cancellation of the inverse equivalence in w526765.
+They are used to evaluate matrices entry by entry.
+
+The restriction lemma v772921 in [P.M99945 84–96](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99945.lean#L84-L96) ([reading 90–102](../Edition/P/AdditionalResults/J/JacobiansOverTranscendenceBases.lean#L90-L102)) takes $D$ dual to $z$ over $k$ and $D'$ dual to $z\circ e$ over $F$.
+For $i\in\tau$, restrict scalars of $D'_i$ to $k$.
+Compare this derivation with $D_{e(i)}$ on every $z_b$.
+If $b=e(j)$, duality gives the two values $\mathbf1_{e(i)=e(j)}$ and $\mathbf1_{i=j}$, which agree by injectivity of $e$.
+If $b$ lies outside the range of $e$, it is the image of a scalar from $F$.
+The derivative $D'_i$ vanishes on that image.
+The full duality formula gives $D_{e(i)}(z_b)=0$ as well because $e(i)\ne b$.
+Thus the two derivations agree on the full basis.
+Apply w689368 to deduce
+$$
+D_{e(i)}(a)=D'_i(a)\qquad(i\in\tau,\ a\in L).
+$$
+The equality on arbitrary inputs is the first conclusion used in the field-tower product of boxes.
+
+The determinant completion theorem w008743 in [P.M99945 99–113](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99945.lean#L99-L113) ([reading 105–119](../Edition/P/AdditionalResults/J/JacobiansOverTranscendenceBases.lean#L105-L119)) evaluates $J_D(\widetilde u)$.
+Reindex both rows and columns of its matrix by the same equivalence $\tau\oplus B\cong\sigma$.
+This leaves its determinant unchanged.
+In the top-left block the derivative restriction gives $D'_i(u_j)$.
+In the top-right block the full duality equations give $D_{e(i)}(z_b)=0$ because $b\in B$.
+The bottom-left block consists of the derivatives $D_a(u_j)$ for $a\in B$; no condition on this block is required.
+The bottom-right block is the identity on $B$ by duality.
+The reindexed matrix is therefore
+$$
+\begin{pmatrix}
+(D'_i u_j)_{i,j\in\tau}&0\\
+(D_a u_j)_{a\in B,j\in\tau}&I_B
+\end{pmatrix}.
+$$
+Its determinant is the product of the two diagonal-block determinants.
+The bottom determinant is one, so
+$$
+J_D(\widetilde u)=J_{D'}(u).
+$$
+In particular no factor depending on the complementary transcendence coordinates occurs in this comparison.
+
+##### A basis in the lower field and a local determinant comparison
+
+The lemma w731587 in [P.M99945 116–125](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99945.lean#L116-L125) ([reading 122–131](../Edition/P/AdditionalResults/J/JacobiansOverTranscendenceBases.lean#L122-L131)) chooses lower-field elements $y_b$ with image $z_b$ for $b\in B$.
+Their independence over $k$ follows by reflecting the independence of the subtuple of $z$ along $F\to L$.
+The cardinality of the full tuple is $\#\tau+\#B$ by the complement equivalence.
+The tower formula and the two given basis cardinalities give
+$$
+\#\tau+\#B=\operatorname{trdeg}_k F+\#\tau.
+$$
+After commuting the right-hand sum, cancel the finite cardinal $\#\tau$.
+This gives $\#B=\operatorname{trdeg}_k F$.
+The independent finite family $y$ is therefore a transcendence basis of $F/k$.
+The proof uses the finiteness of the relative index type in the cancellation.
+
+In w152799, [P.M99945 127–154](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99945.lean#L127-L154) ([reading 133–160](../Edition/P/AdditionalResults/J/JacobiansOverTranscendenceBases.lean#L133-L160)), let $O$ be a valuation subring of $L$ containing the image of $F$.
+Let $w:\tau\to L$ be a transcendence basis over $F$ with the following integrality property:
+for any $k$-derivation $\delta$ of $L$, if its values on the image of $F$ and on all $w_i$ are in $O$, its values on all of $O$ are in $O$.
+The theorem bounds the full determinant for every integral tuple $u:\sigma\to O$ by the relative determinant on $w$.
+First lift the complementary coordinates to $y_b\in F$ and use the preceding lemma to obtain a basis of $F/k$.
+By combining this basis with $w$, the tuple $\widetilde w$ is a transcendence basis of $L/k$.
+Choose a $k$-dual family $E$ on $\widetilde w$ and a $k$-dual family $Y$ on $y$ using w979282.
+Every value of every $E_a$ on a coordinate of $\widetilde w$ is zero or one, hence belongs to $O$.
+
+For $c\in F$, the published expansion v113546 for a derivation across the inclusion $F\to L$ gives
+$$
+E_a(\operatorname{algebraMap}_{F,L}(c))=
+\sum_{b\in B} E_a(z_b)\operatorname{algebraMap}_{F,L}(Y_b(c)).
+$$
+Its separability requirement is supplied by v709014 for the lower basis $y$.
+The first factor of each summand is a dual-frame value, hence in $O$.
+The second factor belongs to $O$ because the entire image of $F$ does.
+Thus the sum lies in $O$.
+The values $E_a(w_i)$ are also in $O$ by duality.
+The given integrality property applies to each $E_a$.
+It follows that $E_a(u_b)\in O$ for every integral input $u_b$.
+The determinant valuation inequality w597286, bounding by the maximum of products of matrix-entry valuations, now gives
+$$
+v_O(J_E(u))\le1
+$$
+because each entry has valuation at most one.
+Use the determinant change-of-frame equality
+$$
+J_D(u)=J_D(\widetilde w)J_E(u)
+$$
+and the complement determinant formula $J_D(\widetilde w)=J_{D'}(w)$.
+Multiplicativity and the bound by one on the second determinant yield
+$$
+v_O(J_D(u))\le v_O(J_{D'}(w)).
+$$
+This is the exact comparison needed in the adapted-basis branch of rel.
+
+##### Equivalence of the local determinant bounds
+
+Return to the interface w243048, with $O$ a discrete valuation subring over $F$.
+The local predicate w588642 for a frame $D$ says that there exists an integral tuple $u$ of its index type with
+$$
+v_O(g)\le\gamma\,v_O(J_D(u))^m.
+$$
+The exponent $m$ and weight $\gamma$ are unchanged when passing between the two frames.
+The proof of rel first obtains the derivative restriction by v772921.
+For the forward implication choose a full-frame integral witness $u$.
+It suffices to find a relative integral tuple $w$ such that $v_O(J_D(u))\le v_O(J_{D'}(w))$.
+The published local alternative w999701 applied to the relative frame over $F$ gives two cases.
+In the first case every element of $L$ has a degree-one local bound of weight one.
+Apply this to $J_D(u)$.
+Simplifying the factor one and exponent one supplies exactly the required relative tuple and determinant inequality.
+
+In the second case the alternative gives an adapted relative basis $w$ and a distinguished coordinate $w_i$ which is a uniformizer of $O$.
+The adapted-basis theorem w866873 makes every $w_j$ integral.
+The integral-derivation input w951829 says that a derivation integral on the specified scalars and on the adapted basis has integral values throughout $O$.
+To apply it to the $k$-derivation in w152799, restrict scalars to $\mathbb Z$ as in the source.
+The two parts of the integrality hypothesis for that lemma supply the required values on the generating set: elements of $F$ and entries of $w$.
+This verifies the integrality property in w152799, giving the desired comparison in the second case as well.
+No new local ramification estimate is proved here; the three local inputs are used with their published hypotheses.
+From either comparison, monotonicity of the natural power and multiplication by $\gamma$ transports the original bound to the relative frame.
+
+For the reverse implication start with a relative integral witness $u$.
+Complete it to $\widetilde u$ on the full index type.
+The coordinates in the range of $e$ are integral by the original witness hypothesis.
+Every complementary coordinate $z_b$ is the image of an element of $F$, so is integral because $O$ lies over $F$.
+The determinant completion formula gives equality $J_D(\widetilde u)=J_{D'}(u)$.
+The same bound on $v_O(g)$ therefore holds for the full tuple, with the same $m$ and $\gamma$.
+This proves the reverse implication without using the local alternative.
+Together with the restriction of derivatives, these two implications prove rel.
+The assembly P.M30292 85 packages it as w617276, supplying the derivative comparison in P.M61148 70–77 and hence the box-product construction.
+
+#### Proof of the weighted lowest-coefficient calculus
+
+The box stability statement w230998 is not a closure property imposed on the definition of a box.
+Its proof is w075181 in [P.M61148 55–103](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61148.lean#L55-L103) ([reading 60–108](../Edition/P/AdditionalResults/C/CoefficientSpacesAndBoxOperations.lean#L60-L108)).
+The proof first establishes a calculus of unique lowest-weight coefficients in P.M09316.
+It then uses the derivative recurrence to lower a box exponent, and the relation between Taylor maps in a field tower to join boxes in disjoint sets of variables.
+The characteristic-zero assumption is used in lowering exponents and comparing Taylor coefficients, not in the product calculation.
+
+##### Induction by adding individual coordinates
+
+The induction lemma v777704 in [P.M09316 8–15](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09316.lean#L8-L15) ([reading 14–21](../Edition/P/AdditionalResults/L/LowestWeightPowerSeriesTerms.lean#L14-L21)) concerns a predicate $P$ on finitely supported natural-valued exponents.
+Assume $P(\alpha)\Rightarrow P(\alpha+e_i)$ for every $\alpha,i$.
+For each exponent $\delta$, the lemma gives
+$$
+P(\alpha)\Longrightarrow P(\alpha+\delta)
+$$
+for arbitrary $\alpha$.
+The proof uses linear induction on finitely supported functions.
+For $\delta=0$ the implication is unchanged.
+For $\delta=f+g$, apply the implication for $f$ at $\alpha$ and the implication for $g$ at $\alpha+f$.
+Associativity identifies the resulting index with $\alpha+(f+g)$.
+For a single coordinate $ne_i$ the proof inducts on the natural number $n$.
+The zero case is again unchanged, and the successor case uses the original one-coordinate implication at $\alpha+ne_i$.
+This does not require the variable index type to be finite.
+The result is used twice below, with different predicates: backward existence of a lowest term under differentiation, and forward equality of Taylor coefficients.
+
+##### Multiplication of two unique lowest-weight coefficients
+
+For a natural weight function $\omega$ on the variables put
+$$
+W_\omega(\alpha)=\sum_i\alpha_i\omega_i.
+$$
+The sum is finite because $\alpha$ is finitely supported.
+The predicate w449706 in [P.M09316 17–21](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09316.lean#L17-L21) ([reading 23–27](../Edition/P/AdditionalResults/L/LowestWeightPowerSeriesTerms.lean#L23-L27)) is
+$$
+L_\omega(s,\gamma)\quad\Longleftrightarrow\quad
+[\gamma]s\ne0\ \land\
+\forall\delta\ne\gamma,\ [\delta]s\ne0\Rightarrow
+W_\omega(\gamma)<W_\omega(\delta).
+$$
+In particular if $[\delta]s\ne0$, then $W_\omega(\gamma)\le W_\omega(\delta)$, whether or not $\delta=\gamma$.
+This is w449706.le.
+The constant lemma w897811 gives $L_\omega(C(c),0)$ for $c\ne0$.
+The coefficient at zero is $c$, and every coefficient at a nonzero index vanishes.
+Positivity of the weights is not required for either of these elementary statements.
+
+The multiplication lemma w449706.mul in [P.M09316 22–36](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09316.lean#L22-L36) ([reading 28–42](../Edition/P/AdditionalResults/L/LowestWeightPowerSeriesTerms.lean#L28-L42)) assumes $L_\omega(s,\gamma)$ and $L_\omega(t,\eta)$.
+For any pair of exponents $(\alpha,\beta)$ with nonzero product $[\alpha]s[\beta]t$, the weak weight inequalities give
+$$
+W_\omega(\gamma)\le W_\omega(\alpha),\qquad
+W_\omega(\eta)\le W_\omega(\beta).
+$$
+If the pair is not $(\gamma,\eta)$, at least one inequality is strict.
+The source splits into the case $\alpha=\gamma$ and its complement; in the first case $\beta\ne\eta$ and in the second the first inequality is strict.
+Since weight is additive on exponents, in either case
+$$
+W_\omega(\gamma+\eta)<W_\omega(\alpha+\beta).
+$$
+Consider the coefficient convolution at $\gamma+\eta$.
+The pair $(\gamma,\eta)$ belongs to its finite antidiagonal.
+Every other pair on that antidiagonal has zero product of coefficients, since a nonzero product would give the displayed strict inequality with the same exponent on both sides.
+Thus the sum is exactly
+$$
+[\gamma+\eta](st)=[\gamma]s[\eta]t\ne0.
+$$
+Now let $\delta\ne\gamma+\eta$ have a nonzero coefficient in $st$.
+A finite sum of products can be nonzero only if some term is nonzero.
+Choose a pair $(\alpha,\beta)$ in the antidiagonal of $\delta$ with nonzero coefficient product.
+That pair cannot be $(\gamma,\eta)$, by the inequality of the exponents.
+The strict weight comparison gives $W_\omega(\gamma+\eta)<W_\omega(\delta)$.
+This establishes $L_\omega(st,\gamma+\eta)$.
+The argument does not presume that a nonzero coefficient is produced by a unique nonzero term at every exponent; uniqueness of the contributing pair is proved only at the designated minimum.
+
+##### Lowering an exponent by the Taylor derivative recurrence
+
+The shift lemma w449706.w107538 in [P.M09316 37–40](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09316.lean#L37-L40) ([reading 43–46](../Edition/P/AdditionalResults/L/LowestWeightPowerSeriesTerms.lean#L43-L46)) assumes characteristic zero and a coefficient identity
+$$
+[\alpha]t=(\alpha_i+1)[\alpha+e_i]s
+$$
+for every $\alpha$.
+If $L_\omega(s,\gamma+e_i)$, the coefficient of $t$ at $\gamma$ is nonzero: both $\gamma_i+1$ and the designated coefficient of $s$ are nonzero.
+For an exponent $\delta\ne\gamma$ with $[\delta]t\ne0$, the coefficient of $s$ at $\delta+e_i$ is nonzero.
+Cancellation of the same added exponent shows $\delta+e_i\ne\gamma+e_i$.
+The strict weight inequality for $s$ therefore reads
+$$
+W_\omega(\gamma)+\omega_i<W_\omega(\delta)+\omega_i.
+$$
+Cancel the common weight $\omega_i$ to get the required strict inequality for $t$.
+Thus $L_\omega(t,\gamma)$.
+
+The lowering theorem low in [P.M09316 41–44](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09316.lean#L41-L44) ([reading 47–50](../Edition/P/AdditionalResults/L/LowestWeightPowerSeriesTerms.lean#L47-L50)) assumes a set $S$ of series with the following closure property:
+for each $s\in S$ and each coordinate $i$, there exists $t\in S$ satisfying the coefficient identity of the shift lemma.
+If $\gamma\le\gamma'$ coordinatewise, write $\gamma'=\gamma+\delta$.
+Use the first induction lemma with the predicate
+$$
+P(\alpha)=
+\left(\exists s\in S,\ L_\omega(s,\alpha)\right)
+\Longrightarrow
+\left(\exists t\in S,\ L_\omega(t,\gamma)\right).
+$$
+The initial implication at $\alpha=\gamma$ is the identity.
+For the successor implication, take a witness at $\alpha+e_i$.
+The closure hypothesis and the shift lemma produce a witness in the same set at $\alpha$.
+Apply the preceding implication $P(\alpha)$.
+Induction by adding $\delta$ yields $P(\gamma')$.
+Hence existence of a lowest-weight witness at $\gamma'$ implies existence at $\gamma$ without changing the weight function.
+This is a statement about a derivative-stable set of series; it does not assert that a single unchanged series has two different unique lowest terms.
+
+##### Copying a lowest term into a larger set of coordinates
+
+The lemma w449706.v602423 in [P.M09316 45–56](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09316.lean#L45-L56) ([reading 51–62](../Edition/P/AdditionalResults/L/LowestWeightPowerSeriesTerms.lean#L51-L62)) transfers $L_\omega(s,\gamma)$ along an injection $e:\sigma\hookrightarrow\sigma'$.
+Write $e_*\alpha$ for the embedded exponent, which is zero outside the image of $e$.
+Let $M>0$ and let the new weight function satisfy $\omega'(e(i))=M\omega(i)$.
+Assume that a new series $t$ satisfies
+$$
+[e_*\alpha]t=[\alpha]s
+$$
+for every old exponent $\alpha$.
+There is also a hypothesis on all new-coordinate terms: whenever $a\notin e(\sigma)$, $\beta_a\ne0$ and $[\beta]t\ne0$,
+$$
+MW_\omega(\gamma)<\omega'(a).
+$$
+The conclusion is $L_{\omega'}(t,e_*\gamma)$.
+The proof first calculates
+$$
+W_{\omega'}(e_*\alpha)=MW_\omega(\alpha)
+$$
+by summing over the embedded support and substituting the weight identity.
+The designated coefficient of $t$ is the nonzero coefficient of $s$.
+Take any different exponent $\beta$ of $t$ with nonzero coefficient.
+If the support of $\beta$ is contained in the image of $e$, it can be written as $e_*\alpha$ for its restriction to the old coordinates.
+Then $\alpha\ne\gamma$, and the equality of coefficients transfers nonzeroness to $s$.
+The old strict weight inequality remains strict after multiplying by positive $M$.
+If the support is not contained in the image, choose a coordinate $a$ outside the image where $\beta_a\ne0$.
+The new-coordinate hypothesis gives strict inequality from the weight of $e_*\gamma$ to $\omega'(a)$.
+Since the exponents and weights are nonnegative integers and $\beta_a\ge1$, we have $\omega'(a)\le W_{\omega'}(\beta)$.
+This proves the required strict inequality in the second case.
+The hypothesis permits terms involving new coordinates; they need not all vanish if their weights are large enough.
+
+##### Comparing Taylor coefficients after extending the coefficient field
+
+The compatibility theorem v387518 in [P.M09316 57–66](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09316.lean#L57-L66) ([reading 63–72](../Edition/P/AdditionalResults/L/LowestWeightPowerSeriesTerms.lean#L63-L72)) compares Taylor maps on fields $K,L$.
+Let $\phi:K\to L$ be a ring map, $e:\sigma\hookrightarrow\sigma'$ the coordinate injection, and $\tau,\tau'$ the two Taylor maps with identity constant coefficients.
+Suppose their derivation families satisfy the coefficient recurrences, and the derivatives agree under $\phi$ in the embedded coordinates:
+$$
+D'_{e(i)}(\phi f)=\phi(D_i f).
+$$
+With characteristic zero of $L$, the theorem proves
+$$
+[e_*\alpha]\tau'(\phi f)=\phi([\alpha]\tau(f))
+$$
+for every $\alpha,f$.
+Apply v777704 to the predicate that this equality holds for all $f$ at exponent $\alpha$.
+At zero, the coefficient identities reduce both sides to $\phi f$.
+For the successor at coordinate $i$, use the recurrence for $\tau'$ at $e_*\alpha$ and input $\phi f$:
+$$
+[e_*\alpha]\tau'(D'_{e(i)}(\phi f))
+=(\alpha_i+1)[e_*\alpha+e_{e(i)}]\tau'(\phi f).
+$$
+The coefficient at $e(i)$ of $e_*\alpha$ is $\alpha_i$.
+By the compatibility of derivatives the left side is $[e_*\alpha]\tau'(\phi(D_i f))$.
+The induction hypothesis for the input $D_i f$ makes this $\phi([\alpha]\tau(D_i f))$.
+Apply the old recurrence, and use preservation of sums, products and natural-number scalars by $\phi$, to rewrite it as
+$$
+(\alpha_i+1)\phi([\alpha+e_i]\tau(f)).
+$$
+The common factor $\alpha_i+1$ is nonzero in $L$ and can be cancelled.
+The embedded exponent of $\alpha+e_i$ is $e_*\alpha+e_{e(i)}$, so this is the desired next equality.
+The coefficient comparison is only for exponents supported on the embedded coordinates.
+No equality of entire series with different variable types is asserted.
+
+The vanishing lemma w684590 in [P.M09316 67–70](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09316.lean#L67-L70) ([reading 73–76](../Edition/P/AdditionalResults/L/LowestWeightPowerSeriesTerms.lean#L73-L76)) concerns a series with zero derivative in coordinate $i$, expressed by
+$$
+0=(\alpha_i+1)[\alpha+e_i]s.
+$$
+If $\gamma_i\ne0$, write $\gamma=\delta+e_i$ using the coordinatewise order.
+The coefficient identity at $\delta$ and cancellation in characteristic zero give $[\gamma]s=0$.
+It will exclude all new-coordinate terms in the lifted series from the lower field.
+
+##### Agreement of two derivations on a transcendence basis
+
+The theorem w833574 in [P.M09316 71–91](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09316.lean#L71-L91) ([reading 77–97](../Edition/P/AdditionalResults/L/LowestWeightPowerSeriesTerms.lean#L77-L97)) supplies the derivative compatibility required above.
+Let $k\subseteq K\subseteq L$ in characteristic zero and let $t_i$ be a transcendence basis of $K/k$.
+Suppose $D:K\to K$ and $D':L\to L$ are $k$-derivations and agree on the images of all $t_i$.
+Form the difference derivation with values in $L$:
+$$
+\Delta(c)=D'(\operatorname{algebraMap}_{K,L}(c))-
+\operatorname{algebraMap}_{K,L}(D(c)).
+$$
+Both maps have the required Leibniz rule for the $K$-module structure of $L$, so their difference is a derivation.
+First prove $\Delta=0$ on the intermediate field $A=k(t_i)$ by induction on field adjoin.
+The generating coordinates have zero difference by hypothesis, and the base scalars have zero derivative.
+Addition preserves zero by additivity.
+Multiplication preserves zero by the Leibniz rule.
+Inversion preserves zero by the inverse derivative rule, including zero with totalized inversion.
+This proves the vanishing on $A$.
+
+For a polynomial $p\in A[T]$ and $c\in K$, polynomial induction proves
+$$
+\Delta(p(c))=p'(c)\Delta(c).
+$$
+For a monomial the derivative of the coefficient is zero by the vanishing on $A$.
+The derivative of the power is the ordinary natural-power Leibniz formula.
+The polynomial addition case follows from additivity of evaluation and of the derivative.
+Since the tuple $t_i$ is a transcendence basis, $K/A$ is algebraic.
+Take $p$ to be the minimal polynomial of $c$ over $A$.
+The left side is $\Delta(0)=0$.
+Characteristic zero of $A$ implies separability of $c$ over $A$, so $p'(c)\ne0$.
+The nonzero scalar action on $L$ allows cancellation and gives $\Delta(c)=0$.
+This proves agreement on all elements of $K$, not only on the rational function subfield.
+The use of separability is essential to this extension argument.
+
+##### The coefficient-space operations used for boxes
+
+The helpers in [P.M61148 9–23](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61148.lean#L9-L23) ([reading 14–28](../Edition/P/AdditionalResults/C/CoefficientSpacesAndBoxOperations.lean#L14-L28)) work with sets of representing elements, not necessarily submodules.
+For the remainder of the proof write
+$$
+\mathcal W_\tau(U)=w380327(\tau,U),
+\qquad
+S_\tau(u,c)=v762676(\tau,u,c).
+$$
+The reindexing theorem w516983 turns any finite tuple with $u_i\in U$ into a member of $\mathcal W_\tau(U)$.
+The bijection with a finite initial segment preserves the finite sum and all membership conditions.
+The coefficient formula co is
+$$
+[\alpha]S_\tau(u,c)
+=\sum_i u_i\operatorname{algebraMap}_{F,K}([\alpha]\tau(c_i)).
+$$
+It follows directly by taking the coefficient of the finite sum defining $S_\tau$.
+The singleton representation with Taylor coefficient $1$ gives $C(u)\in\mathcal W_\tau(U)$ for every $u\in U$ (w848619).
+
+The product lemma w981774 assumes that $s\in\mathcal W_\tau(U)$ and $t\in\mathcal W_\tau(U')$, and that a set $W$ contains every product $uu'$ with $u\in U$ and $u'\in U'$.
+The representing tuples for the two series can be indexed by finite initial segments.
+The product is the filtered sum indexed by pairs of those indices:
+$$
+S_\tau(u,c)S_\tau(u',c')
+=
+S_\tau\big((u_i u'_j)_{i,j},(c_i c'_j)_{i,j}\big).
+$$
+This uses multiplicativity of the Taylor map and of the coefficient-field map, followed by distribution of the finite sums.
+Each first component lies in $W$ by the set-product hypothesis.
+Hence $st\in\mathcal W_\tau(W)$.
+This formulation applies to the singleton set of a scaling constant and to products of submodules, with the same proof.
+
+##### Boxes with no variables, powers and scaling
+
+The trivial-field lemma w277002 in [P.M61148 27–31](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61148.lean#L27-L31) ([reading 32–36](../Edition/P/AdditionalResults/C/CoefficientSpacesAndBoxOperations.lean#L32-L36)) starts with a nonzero $k$-submodule $U$ of $K$.
+Choose a nonzero $u\in U$.
+Use the empty type for the variables of the coefficient field $k$ over itself.
+The empty tuple is a transcendence basis for $k/k$, and $k$ is finitely generated over itself; these are the two assertions of w763032 in [P.M09316 92–94](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09316.lean#L92-L94) ([reading 98–100](../Edition/P/AdditionalResults/L/LowestWeightPowerSeriesTerms.lean#L98-L100)).
+The derivation family and the weight function have no entries.
+The Taylor map is the structure map of $k$ into its formal power series ring.
+Its constant coefficient is the identity by w986258 (P.M09316 103–105; reading 109–111).
+There are no coordinate derivative identities to check.
+The constant series $C(u)$ lies in the filtered set by w848619 and has a unique lowest-weight coefficient at the zero exponent by w897811.
+The requirements of positive weights and exponent equal to $N$ in every coordinate are vacuous on the empty variable type.
+Thus the box over the coefficient field $k$ exists for every $N$.
+No assumption $1\in U$ is necessary.
+
+The power theorem w747348 in [P.M61148 32–48](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61148.lean#L32-L48) ([reading 37–53](../Edition/P/AdditionalResults/C/CoefficientSpacesAndBoxOperations.lean#L37-L53)) takes a box over $F$ in $U$ of size $N$ and natural numbers $j,N'$ with $N'\le jN$.
+It keeps the Taylor frame, Taylor map and weight function of the original box.
+Let $\gamma$ be its exponent, with $\gamma_i=N$ for every $i$.
+By w220534 in [P.M09316 101–102](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09316.lean#L101-L102) ([reading 107–108](../Edition/P/AdditionalResults/L/LowestWeightPowerSeriesTerms.lean#L107-L108)), there is a finitely supported exponent $\delta$ with $\delta_i=N'$ for every $i$ and
+$$
+\delta\le j\gamma.
+$$
+The construction uses the finite variable type to regard the constant function with value $N'$ as a finitely supported function.
+The coordinate inequality follows from the hypothesis $N'\le jN$.
+
+First construct a witness of the larger exponent $j\gamma$ in $\mathcal W_\tau(U^j)$.
+For $j=0$ take $C(1)$, since the unit belongs to the zeroth submodule power.
+The unique minimum is at exponent zero.
+In the successor step multiply the witness for $j$ by the original witness for $\gamma$.
+The coefficient-space product lemma gives membership in $\mathcal W_\tau(U^{j+1})$.
+The lowest-weight product lemma gives the exponent $j\gamma+\gamma=(j+1)\gamma$.
+Thus every natural power, including zero, has the required witness at the multiplied exponent.
+
+To lower from $j\gamma$ to $\delta$, prove the closure condition of low for the set $\mathcal W_\tau(U^j)$.
+For a represented series $S_\tau(u,c)$ and variable $i$, take
+$$
+S_\tau(u,(D_i c_\ell)_\ell).
+$$
+The tuple of representing elements $u$ is unchanged and all new scalar entries are in $F$.
+It follows that the new series still belongs to $\mathcal W_\tau(U^j)$.
+Taking the coefficient at $\alpha$ gives
+$$
+\begin{aligned}
+[\alpha]S_\tau(u,D_i c)
+&=\sum_\ell u_\ell\operatorname{algebraMap}_{F,K}([\alpha]\tau(D_i c_\ell))\\
+&=(\alpha_i+1)\sum_\ell u_\ell
+\operatorname{algebraMap}_{F,K}([\alpha+e_i]\tau(c_\ell)).
+\end{aligned}
+$$
+The second equality uses the Taylor derivative law in the coefficient field, compatibility of the scalar map with natural-number scalars, and distribution of a common factor over the finite sum.
+The final expression is $(\alpha_i+1)[\alpha+e_i]S_\tau(u,c)$.
+Characteristic zero of $K$ lets low apply to these coefficients.
+It gives a series in the same filtered set with unique minimum at $\delta$.
+The original positive weights remain positive, and the new exponent equals $N'$ in every coordinate.
+This proves the box in $U^j$ of size $N'$.
+The inequality on sizes is sufficient: the proof need not divide $N'$ by $N$ or assume either is positive.
+
+The scaling theorem w583709 in [P.M61148 49–53](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61148.lean#L49-L53) ([reading 54–58](../Edition/P/AdditionalResults/C/CoefficientSpacesAndBoxOperations.lean#L54-L58)) starts with a box over $F$ in a $k$-submodule $U$ of $K$,
+a nonzero $c\in K$, and a set $U'\subseteq K$ containing $cu$ for every $u\in U$.
+Multiply its witness by $C(c)$.
+The constant witness has exponent zero, so the product lemma preserves the unique minimum exponent and all weights.
+The coefficient-space product lemma applied to $\{c\}$ and $U$ puts the product in $\mathcal W_\tau(U')$.
+Thus the same size $N$ is attained in $U'$.
+Taking $c=1$ gives the inclusion version of box monotonicity as a special case.
+
+##### Combining two transcendence bases and Taylor frames
+
+For the last clause of w075181 consider the tower $k\subseteq F\subseteq F'\subseteq K$.
+The first box is over $F$ with base field $k$ and representing submodule $U$ of $K$ over $k$.
+The second box is over $F'$ with base field $F$ and representing elements in the $F$-span of a second $k$-submodule $U'$ of $K$.
+Both have size $N$.
+Write their Taylor data as $(\sigma,t,D,\tau,\omega,\gamma)$ and $(\sigma',t',D',\tau',\omega',\gamma')$.
+The first tuple is a transcendence basis of $F/k$ and the second of $F'/F$.
+Their coordinates in $F'$ form a transcendence basis on the disjoint union $\sigma\oplus\sigma'$ by the tower basis lemma w398686.
+Finite generation of $F'/k$ follows by transitivity from the two Taylor-frame hypotheses.
+The analytic-frame theorem w846000 therefore gives derivations $E$ for this combined tuple.
+The Taylor existence theorem w785269 gives a map $\theta$ on $F'$ for this frame.
+Write $i_L,i_R$ for the two coordinate injections into the disjoint union.
+
+The relation theorem w243048, with its statement in P.M32657 63–65, applies to the upper coordinates and the inclusion $i_R$.
+The coordinates outside the range of $i_R$ are precisely the lower-field coordinates $t_i$, whose images lie in $F$.
+The first conclusion of that theorem gives
+$$
+E_{i_R(i)}(f)=D'_i(f)\qquad(f\in F').
+$$
+Here the comparison is on all inputs in $F'$, not only on the new basis elements.
+As $D'_i$ is an $F$-derivation, this derivative vanishes on the image of $F$.
+This is the relation used in the new-coordinate vanishing argument below.
+The proof uses the published relation theorem w243048 as an input, alongside the two frame-existence inputs.
+
+For the lower coordinates, duality of the combined frame says that
+$$
+E_{i_L(i)}(t_j)=\mathbf{1}_{i=j}
+$$
+in $F'$, where the lower tuple has been mapped into $F'$.
+The same identity holds for $D_i(t_j)$ in $F$.
+The derivation agreement theorem w833574 shows that $E_{i_L(i)}$ restricted to the image of $F$ agrees with $D_i$ followed by inclusion.
+Apply v387518 with $\phi=\operatorname{algebraMap}_{F,F'}$ and coordinate injection $i_L$.
+This gives, for every $f\in F$ and lower exponent $\alpha$,
+$$
+[(i_L)_*\alpha]\theta(\phi f)=\phi([\alpha]\tau(f)).
+$$
+For the upper coordinates apply the same comparison with the identity of $F'$ and injection $i_R$, using the relation theorem just established.
+For every $f'\in F'$ and upper exponent $\beta$ it gives
+$$
+[(i_R)_*\beta]\theta(f')=[\beta]\tau'(f').
+$$
+These two separate coefficient identities allow the two box witnesses to be transported to the same Taylor map.
+
+##### Lifting the first witness to the combined frame
+
+Let the lower witness be $s=S_\tau(u,c)$, with each $u_\ell\in U$ and $c_\ell\in F$.
+Define
+$$
+s_L=S_\theta(u,\phi\circ c).
+$$
+Its representing elements are still in $U$.
+For every lower exponent $\alpha$, the coefficient formula co and the first compatibility identity give
+$$
+[(i_L)_*\alpha]s_L=[\alpha]s.
+$$
+Indeed the two scalar maps from $F$ into $K$ agree by the field tower.
+The equality holds coefficient by coefficient, including the designated nonzero coefficient at $\gamma$.
+
+Now suppose an exponent $\beta$ of the combined series has nonzero coordinate at $i_R(i)$.
+For each lower scalar entry $c_\ell$, the derivative $E_{i_R(i)}(\phi(c_\ell))$ is zero by the relation theorem and $F$-linearity of $D'_i$.
+The Taylor recurrence for $\theta(\phi(c_\ell))$ therefore has the zero-derivative form of w684590.
+It follows that
+$$
+[\beta]\theta(\phi(c_\ell))=0.
+$$
+Applying the scalar map to $K$ and taking the finite sum gives $[\beta]s_L=0$.
+Thus $s_L$ has no nonzero coefficient with support outside the lower coordinates.
+This fact will discharge the extra-coordinate hypothesis of the lowest-weight copying lemma for the first witness.
+It is obtained from the derivative recurrence, not from an assertion that the two Taylor maps are definitionally the same on $F$.
+
+##### Rewriting the second witness with representing elements over the bottom field
+
+Write the upper witness as $s'=S_{\tau'}(u',c')$.
+Here each $u'_\ell$ lies in $\operatorname{span}_F U'$, and $c'_\ell\in F'$.
+For every $\ell$, finite-span membership gives a natural number $q_\ell$, entries $x_{\ell b}\in U'$ and coefficients $a_{\ell b}\in F$ satisfying
+$$
+u'_\ell=\sum_{b<q_\ell}
+\operatorname{algebraMap}_{F,K}(a_{\ell b})x_{\ell b}.
+$$
+The finite index type for the new representation is the dependent sum of the types $\mathrm{Fin}(q_\ell)$.
+For each pair $(\ell,b)$ use the representing element $x_{\ell b}$ and Taylor scalar $\phi(a_{\ell b})c'_\ell$ in $F'$.
+The resulting series is
+$$
+s_R=S_\theta\big((x_{\ell b})_{\ell,b},
+(\phi(a_{\ell b})c'_\ell)_{\ell,b}\big).
+$$
+It belongs to $\mathcal W_\theta(U')$ with no extra field-span condition on its representing elements.
+
+For an upper exponent $\beta$, take its embedded coefficient using the second compatibility identity:
+$$
+[(i_R)_*\beta]\theta(\phi(a_{\ell b})c'_\ell)
+=[\beta]\tau'(\phi(a_{\ell b})c'_\ell).
+$$
+Because $\tau'$ is an $F$-algebra map, its value on $\phi(a_{\ell b})$ is the constant series with that scalar.
+Consequently
+$$
+[\beta]\tau'(\phi(a_{\ell b})c'_\ell)
+=\phi(a_{\ell b})[\beta]\tau'(c'_\ell).
+$$
+Map the coefficient into $K$ and sum over the dependent pairs $(\ell,b)$.
+For each fixed $\ell$, the finite sum over $b$ gives $u'_\ell$ by the chosen span representation.
+Thus
+$$
+[(i_R)_*\beta]s_R
+=\sum_\ell u'_\ell\operatorname{algebraMap}_{F',K}([\beta]\tau'(c'_\ell))
+=[\beta]s'.
+$$
+The coefficient identity is only along the upper variables.
+Unlike the first witness, $s_R$ may have nonzero coefficients at exponents involving lower variables.
+The proof does not require these coefficients to vanish.
+
+##### Choosing the common weights and multiplying the witnesses
+
+Choose a natural number $M$ strictly larger than $W_{\omega'}(\gamma')$.
+In particular $M>0$.
+On the combined coordinates define the weights
+$$
+\widetilde\omega(i_L(i))=M\omega(i),
+\qquad
+\widetilde\omega(i_R(i))=\omega'(i).
+$$
+The weights on both groups are positive because the box weights are positive and $M>0$.
+Apply the copying lemma v602423 to $s_L$ and the lower injection with scale $M$.
+The embedded-coefficient hypothesis was proved above.
+For any exponent involving an upper coordinate, the coefficient of $s_L$ is zero, so the extra-coordinate hypothesis holds by contradiction.
+This gives
+$$
+L_{\widetilde\omega}(s_L,(i_L)_*\gamma).
+$$
+
+Apply the copying lemma to $s_R$ and the upper injection with scale $1$.
+Its embedded-coefficient hypothesis is the upper equality above.
+An exponent involving an outside coordinate now involves a lower variable $i_L(i)$.
+For that variable, positivity of $\omega(i)$ gives
+$$
+W_{\omega'}(\gamma')<M\le M\omega(i)
+=\widetilde\omega(i_L(i)).
+$$
+Thus the extra-coordinate hypothesis holds regardless of the coefficients at those exponents.
+This gives
+$$
+L_{\widetilde\omega}(s_R,(i_R)_*\gamma').
+$$
+The asymmetry of the two applications is important: one uses exact vanishing outside the old coordinates, the other a weight separation.
+
+Multiply the two witnesses.
+The coefficient-space product lemma with the representing submodules $U,U'$ shows
+$$
+s_Ls_R\in\mathcal W_\theta(UU').
+$$
+The lowest-term product lemma gives the unique minimum exponent
+$$
+\widetilde\gamma=(i_L)_*\gamma+(i_R)_*\gamma'.
+$$
+The coordinate formula w942729 in [P.M09316 95–100](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09316.lean#L95-L100) ([reading 101–106](../Edition/P/AdditionalResults/L/LowestWeightPowerSeriesTerms.lean#L101-L106)) proves
+$$
+\widetilde\gamma(i_L(i))=\gamma_i,\qquad
+\widetilde\gamma(i_R(i))=\gamma'_i.
+$$
+The two images are disjoint, so the other embedded summand has zero coordinate at each index of the specified group.
+Both original exponents equal $N$ at every coordinate; hence so does $\widetilde\gamma$.
+The combined basis and derivations give the required frame on $F'/k$, and $\theta$ has the required Taylor properties.
+The combined weight function is positive and the product has nonzero designated coefficient.
+All fields, basis data, weights and series now satisfy the box predicate for $k\subseteq F'\subseteq K$ and $UU'$.
+This proves the last clause of w230998.
+
+The four conclusions of the box-stability input are therefore obtained in w075181 with no alteration of the box size in the tower-product clause:
+the trivial coefficient-field box for nonzero $U$, powering with a possibly smaller target size, scaling by a nonzero constant, and the box on the product submodule.
+The assembly P.M40064 44 records the theorem using analytic frames, the restriction relation and Taylor expansion as its three published inputs.
+It is this exact stability result that is used in the dimension-induction argument when two independently obtained boxes have been rescaled to the same size.
+
 #### Elementary bounds and stability under products
 
 The integer estimate w914628 is proved in [P.M08380, lines 10–19](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M08380.lean#L10-L19).
