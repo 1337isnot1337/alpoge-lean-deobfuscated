@@ -102,7 +102,7 @@ sum, with the sign of $\mathcal L(\psi,s)$ negative in the first case
 **From the Artin input to an entire exponential when $V^G=0$.**
 The bridge is the proved theorem
 [`hasProd_inv_euler_factors_eq_exp`](../Edition/P/Zeta/A/ArtinEulerProductIdentity.lean#L47-L55)
-(`P.M81545 41–49`): for `[IsGalois K L]`, a representation $\rho$, local
+(`P.M81545 41–49`): for `[IsGalois K L]`, `[FiniteDimensional ℂ V]`, a representation $\rho$, local
 factors $P$ satisfying $w969198\ \rho\ v\ (P\ v)$ at every $v$, and
 $1<\Re s$, the same inverse Euler factors have product limit
 $\exp\mathcal L(\chi_\rho,s)$. Its proof chooses the data in each Euler
@@ -202,7 +202,7 @@ f(hg)=f(g)\}$ at `P.M70825 15–29`
   antitonicity along `le_sup_left`/`le_sup_right` (`P.M29580 27–28`).
 
 * **Stability, and fixed vectors lie everywhere.**
-  [`right_regular_preserves_left_invariant`](../Edition/P/Zeta/I/InvariantFunctionSubspaceRelations.lean#L35-L45)
+  [`right_regular_preserves_left_invariant`](../Edition/P/Zeta/I/InvariantFunctionSubspaceRelations.lean#L35-L39)
   (`P.M29580 30–34`) shows $R_g$ preserves $U_H$: after `show`, the goal $f(hxg)=f(xg)$ is `mul_assoc` followed by
   $H$-invariance (`P.M29580 31–34`).
   [`left_invariant_of_right_fixed`](../Edition/P/Zeta/I/InvariantFunctionSubspaceRelations.lean#L41-L45) (`w300955`,
@@ -272,8 +272,8 @@ f(hg)=f(g)\}$ at `P.M70825 15–29`
   (`P.M13345 48`). Its character computation rewrites the modularity identity by $U_{H_1}\cap U_{H_2}=U_{H_1\vee H_2}$
   and the three trace identities, then closes by `linear_combination (-1 : ℂ) * hs` (`P.M13345 50–54`), the sign
   giving $\pi_{H_1\cap H_2}+\pi_{H_1\vee H_2}-\pi_{H_1}-\pi_{H_2}$. The final assemblies are `P.M13345 110–123` (case
-  C) and `P.M13345 125–142` (case E), rewriting the four zeta functions by `w903744`/`w579001` and the lattice
-  identities above.
+  C, rewriting the two zeta functions by `w579001`) and `P.M13345 125–142` (case E, rewriting the four zeta functions by
+  `w903744` and the lattice identities `embedded_fixing_sup`/`embedded_fixing_inf` above).
 
 ### Why a fixed coset must vanish
 
@@ -693,7 +693,7 @@ whole inertia coset of $\sigma$'s to $\mathrm{pairs}_M(v,j)$, and is never exclu
 
 **Regrouping $X$ by fibres over $K$ (`hD`, `P.M40476 129–202`).** The claim $\sum_X g=\sum_{(v,j)\in
 S}\sum_{\mathrm{pairs}_M(v,j)}\varphi$ is proved by `Finset.sum_bij` sending
-$((v,j),(Q,h))\mapsto((v,j),\mathrm{toRationalGal}\,h)$ (`P.M40476 137`), after discarding summands with $x_2\notin H$
+$((v,j),(Q,h))\mapsto(Q,\mathrm{toRationalGal}\,h)$ (`P.M40476 137`), after discarding summands with $x_2\notin H$
 where $g=0$ (`P.M40476 132–135`; the two Galois groups are identified by `toRationalGal`/`toRelativeGal` at `P.M75049
 49–64`). Forward: $Q$ over $v$ with the $K$-congruence maps to a pair over $\mathbb Q$ at $(p,n)$, the congruence
 transported by equal action on $\mathcal O_M$, the quotient-card identity and the norm equation (`P.M40476 138–146`),
@@ -704,8 +704,8 @@ nonzero because $p$ is (`P.M40476 162–172`) — so $v\mid p$; since $\sigma$ f
 Q$-congruence at $(p,n)$ descends to $z^{\#(\mathcal O_{\mathbb Q}/p)^n}-z\in v$ for all $z\in\mathcal O_K$ (`P.M40476
 173–181`), and the upstream lemma
 [`exists_residue_power_of_frobenius_fix`](../Edition/P/Zeta/R/ResidueFieldPowerMatching.lean#L21-L52) (`P.M24656
-16–47`) produces $j\ge1$ with $\#(\mathcal O_K/v)^j=\#(\mathcal O_{\mathbb Q}/p)^n$ — in its proof the residue-field
-Frobenius raised to $n$ is $1$, its order divides $n$, and $j$ is the quotient; $j=0$ is excluded at `P.M40476
+16–47`) produces $j$ with $\#(\mathcal O_K/v)^j=\#(\mathcal O_{\mathbb Q}/p)^n$ — in its proof the residue-field
+Frobenius raised to $n$ is $1$, its order divides $n$, and $j$ is the quotient; $j\ge 1$ (excluding $j=0$) then follows at `P.M40476
 183–190` since $\mathrm{absNorm}(p)^n\ge2$. The preimage $((v,j),(Q,\mathrm{toRelativeGal}\,\sigma))$ checks against
 both congruences (`P.M40476 191–198`), and values agree by `dif_pos` and `toRelativeGal_toRationalGal` (`P.M40476
 199–202`). Again no unramified condition appears: any $Q$ over $p$, ramified or not, contracts to some $v$ and lands
