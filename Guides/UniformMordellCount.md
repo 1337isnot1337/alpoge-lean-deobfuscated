@@ -240,6 +240,28 @@ which is `UniformPointCountBound G'` ([`UniformPointCountBound`](../Edition/P/Co
 It remains to name where the pipeline inputs come from. In `quantitative_bounds_of_pipeline` ([`quantitative_bounds_of_pipeline`](../Edition/P/Consequences/Q/QuantitativeBoundsAssemblyPart2.lean#L144) at `P.M84528 138`) the seven curve-pipeline bindings are `PlaceResidueProperties` from `point_evaluation_and_fiber_bounds`, `DiscriminantNorthcottStatement` from `discriminant_and_northcott_bounds`, `LargeHeightPlaceCountAssembly` from `assemble_large_height_point_count`, `ExplicitCurvePointBoundReduction` from `explicit_curve_point_bound_reduction`, `NumberFieldDescentAssembly` from `assemble_model_fiber_bounds`, `SmallHeightPlaceAssembly` from `model_bounds_from_point_selection`, and `HasGaussianFiltrationModel modelDegreeBound` from `bounded_model_of_differential_model` ([`P.M84528 172–195`](../Edition/P/Consequences/Q/QuantitativeBoundsAssemblyPart2.lean#L178-L201) and [`P.M84528 246–247`](../Edition/P/Consequences/Q/QuantitativeBoundsAssemblyPart2.lean#L252-L253)); `NumberFieldHeightFacts` is supplied by `number_field_height_facts` ([`P.M84528 154`](../Edition/P/Consequences/Q/QuantitativeBoundsAssemblyPart2.lean#L160)), and `assemble_curve_reductions` takes `BoundedDegreeDenseHeightBound` as the premise
 of its second implication and passes it through `bounds_mono_of_le` ([`P.M05735 305–306`](../Edition/P/Consequences/C/CurveBoundMonotonicityAndAssembly.lean#L310-L311)). These are fed to `assemble_curve_reductions`, which is applied to the named hypotheses at the end of the same proof ([`P.M84528 284–286`](../Edition/P/Consequences/Q/QuantitativeBoundsAssemblyPart2.lean#L290-L292)). The sixteen-jump bookkeeping that turns the resulting `UniformPointCountBound` at $G_{16}$ into the statement of the theorem is traced in [Recover the point count and its growth rate](#recover-the-point-count-and-its-growth-rate) above; the last identification is definitional, since `degreeBound` for the public statement is *equal* (by `rfl`) to `sixteenJumpPointBound`, and the point-count equivalence transports the imported bound to `Statement` ([`bound` and `uniformMordellCount`](../EntryPoints/project-08/UniformMordellCount.lean#L31-L43)).
 
+### Three supplier proofs
+
+**Place residues and the fiber bound.** [`point_evaluation_and_fiber_bounds`](../Edition/P/Consequences/V/ValuationSeparationAndCurvePointFibers.lean#L337-L375) (`P.M07004`) proves `PlaceResidueProperties` in two parts. First it builds the residue map at a place $O$ from `residueValue`. The ring homomorphism fields are `value_algebra_map`, `value_mul4`, and `value_add4`. A nonzero value gives an inverse in the valuation ring by `inv_mem_of_value_ne_zero`.
+
+Then it bounds the fiber over a value $c$ of a transcendental element $t$. Every place in the fiber lies in one of two sets. Either $t$ is in the valuation ring and $t-c$ has valuation below $1$. Or $t$ is outside the ring, so $t^{-1}$ has valuation below $1$ and the place lies in the fiber of $t^{-1}$ over $0$. The lemma `regular_fiber_encard_le_finrank` bounds each set by the degree $[K:F(t)]$, resp. $[K:F(t^{-1})]$.
+
+The two fields agree, since $F(t^{-1})=F(t)$. The fiber bound is $2[K:F(t)]$. That regular fiber lemma is cited by statement.
+
+**Discriminant and Northcott bounds.** [`discriminant_and_northcott_bounds`](../Edition/P/Consequences/D/DiscriminantAndNorthcottBounds.lean#L282-L297) (`P.M46960`) proves both clauses of `DiscriminantNorthcottStatement` by weakening a sharper bound to the lifted growth function. For the discriminant clause, `log_discr_le_growth_iterate` gives the bound with $G(G([F:\mathbb Q]))$ in place of $G'([F:\mathbb Q])$. Two iterates of $G$ sit below $99$ iterates, and the lift hypothesis bounds those by $G'$.
+
+For the Northcott clause, `encard_bounded_ht_le` reduces the count to a height bound, and `northcott_count_le_three_pow` bounds that count by a power of three. The lemma `three_pow_quartic_le_third_iterate` puts the power of three below three iterates of $G$ at $[F:\mathbb Q]+H$. The same lift step finishes. All four named lemmas are cited by statement.
+
+**Descent and the exceptional set.** [`assemble_model_fiber_bounds`](../Edition/P/Consequences/P/PrimitiveCurveModelsAndFiberBounds.lean#L114-L234) (`P.M69209`) proves `NumberFieldDescentAssembly` from four inputs. They are the place residue properties, a descent alternative, genus invariance, and a model comparison. The descent alternative gives a model $P$ over a smaller field $K_0$, or a contradiction with the given model.
+
+The primitive part $Q$ of $P$ is still a model, with degree at most $g$.
+
+The exceptional set $S$ has three parts. They are $0$, the roots of the leading coefficient, and the first coordinates of the singular locus of $Q$. The singular locus has at most $g^2(2g-1)$ points by `singular_fibres_bounded`. The leading coefficient has at most $g$ roots. So $\#S\le1+g+g^2(2g-1)$.
+
+Each fiber of $t$ has at most $2g$ places, by the place residue input and $[K:F(t)]\le g$. The places over $S$ number at most $2g(1+g+g^2(2g-1))$, which the growth hypotheses put below $G'(g)$.
+
+Outside $S$, the residue coordinates $a$ and $b$ satisfy $Q(a,b)=0$ with nonzero derivative. The lemma `smooth_point_gives_place` then gives a place of the descended model with the same residue values. The singular locus bound and the smooth point lemma are cited by statement.
+
 ## The constants of `P.M20793`, in one table
 
 The global constants below ($a,q,c_k,r,e,c,M,\Lambda_{\max}$) are defined at [`P.M20793 108–126`](../Edition/P/Consequences/E/ExplicitGrowthBoundForCurvePoints.lean#L114-L132); the local constants $m,\Lambda_0,H,E_1$ are set inside `encard_bound_of_discriminant_estimate` at [`P.M20793 173–181`](../Edition/P/Consequences/E/ExplicitGrowthBoundForCurvePoints.lean#L179-L187) (with $\Lambda_0$ also set at [`P.M20793 276–278`](../Edition/P/Consequences/E/ExplicitGrowthBoundForCurvePoints.lean#L282-L284) in `parameter_image_bound_over_adjoin`).
@@ -416,6 +438,9 @@ finite-to-all transfer, and fiber-covering assembly (`encard_bound_of_discrimina
 (`height_add_sigma_explicit_bound`, `scaled_ratio_mul_le`, `max_zero_div_add_le`,
 `coordinate_height_le_of_sum_bound`) and the growth bookkeeping
 (`subfield_count_le_iterate_twenty_eight`, `subfield_count_sum_mul_le_iterate`).
+Supplier proofs are traced above for `PlaceResidueProperties`, the discriminant and
+Northcott clauses, and `NumberFieldDescentAssembly`. The large-height, small-model,
+bounded-degree, and Gaussian filtration inputs are not traced at supplier level here.
 
 To inspect the field grouping, locate [MIT source](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) part 8 with the [source inventory](../CONTRIBUTING.md#trace-the-mathematics).
 
