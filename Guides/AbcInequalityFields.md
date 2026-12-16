@@ -340,16 +340,46 @@ Each $s_j$ approximates a prescribed target at every infinite place, with error 
 The [target](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L305-L308) has norm $g$ at every infinite place.
 Its last coordinate is $g$ at a real place and $gi$ at a complex place.
 The other coordinates are signed copies of $g$, with the sign read from the place.
-The approximation step `exists_integer_approx_embedding` is used at its statement here.
+The approximation step is [`exists_integer_approx_embedding`](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L45-L63).
+It takes a target $\tau$ at each infinite place, real at real places.
+It returns an algebraic integer within $\mu$ of the target at every place.
+The proof applies the fractional ideal approximation theorem to the unit ideal with all weights equal to $1$ ([lines 424–427](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L424-L427)).
+The mixed point has the real parts of $\tau$ at real places and $\tau$ itself at complex places.
+Membership in the unit fractional ideal makes the approximant an algebraic integer.
+At a real place the place norm is the absolute real difference, and the target is real, so it equals the complex distance.
+At a complex place the place norm is the complex distance directly.
+The fractional ideal approximation theorem is used at its statement here.
 Since $16\mu\le g$, the error bound gives the house bound $2g$ and the lower bound $g/2$ for each $s_j$ ([lines 478–487](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L478-L487)).
 
 The coefficients are [selector coefficients](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L300-L303).
 For a subset $J$, the coefficient is a product of slopes over $J$ times a product of constants over the complement.
-The error bound `selector_value_error_bound` is used at its statement here.
+The error bound is [`selector_value_error_bound`](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L322-L414).
+Its scale is the same $G=(2g)^{\mathrm{dual}}g$.
+Normalizing each affine factor gives the value as $G$ times a product of $\mathrm{dual}+1$ factors.
+The bit coordinates are scaled by $2g$ and the last coordinate by $g$.
+The matching ideal factors multiply to the place coordinate vector.
+At the selected place each bit selector $(1+\mathrm{sign}\cdot\mathrm{sign})/2$ equals $1$, and the last factor is $1$ or $i$.
+At any other place some binary digit separates the two places, since there are fewer than $2^{\mathrm{dual}}$ places, and that selector factor is $0$ ([lines 83–104](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L83-L104)).
+Each ideal factor has absolute value at most $1$.
+Each normalized factor differs from its ideal factor by at most $\mu/g$.
+For a bit coordinate the difference is a sign times the approximation error divided by $2g$.
+For the last coordinate it is either zero or the approximation error divided by $g$.
+A product perturbation bound, proved by induction on the factors, then gives relative error at most $(1+\mu/g)^{\mathrm{dual}+1}-1$ ([lines 115–139](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L115-L139)).
 It bounds the distance from each value $\mathrm{value2}\ s\ (c_i)$ to $G$ times a place coordinate vector.
 Summing over the $[F:\mathbb Q]$ place coordinates gives total error at most $3G/4$ at each infinite place ([lines 488–508](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L488-L508)).
-The conversion `bounded_trace_duals_of_approximation` is also used at its statement.
-It turns that approximation into the bounded trace dual frame.
+The conversion is [`bounded_trace_duals_of_approximation`](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L233-L284).
+It takes values with house at most $2G$ whose total distance to $G$ times the place coordinate vectors is at most $3G/4$ at each place.
+A weighted place estimate then bounds every $x$ by its trace pairings ([lines 154–226](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L154-L226)).
+It says $G/4$ times $\sum_w \mathrm{mult}(w)\,w(x)$ is at most $\sum_k |\mathrm{Tr}(x b_k)|$.
+The trace splits into a main term $G M_k$ from the scaled coordinate vector and an error term $R_k$.
+Writing $S$ for the weighted place sum, the real and imaginary parts at each place give $\sum_k |M_k|\ge S$. The absolute main terms therefore sum to at least $GS$.
+The error terms total at most $3GS/4$ by the approximation hypothesis. Subtracting leaves at least $GS/4$.
+So the trace pairing map $x\mapsto(\mathrm{Tr}(x b_k))_k$ is injective.
+After reindexing by the given equivalence, equal dimensions make it an equivalence, and the dual family is the preimage of the standard basis.
+Its pairings are therefore $1$ on the diagonal and $0$ off it.
+The house of a dual element is at most its weighted place sum ([lines 227–232](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L227-L232)).
+The estimate with total pairing $1$ then gives house times $G$ at most $4$.
+Together with the house input, that is the bounded trace dual frame.
 For the coefficient bound, each slope has absolute value at most $1$ and each constant has absolute value at most $g$ ([lines 509–531](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L509-L531)).
 The weight $e^{\log(2g)|J|}=(2g)^{|J|}$ contributes one factor of $2g$ to each slope in $J$. Each weighted slope and each constant on the complement has absolute value at most $2g$.
 There are $\mathrm{dual}+1$ factors in all, so the product is at most $(2g)^{\mathrm{dual}+1}=2G$.
