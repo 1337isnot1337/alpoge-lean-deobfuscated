@@ -331,7 +331,7 @@ In the irrational case it applies `hY` at $\alpha^{-1}$ (positive by `inv_pos.2 
 It chooses a rational $q$ with $(\alpha^{-1}+\kappa)^{-1}<(q:\mathbb R)<\alpha$ (both strict, `exists_rat_btwn`) and a rational $A>c$ (`exists_rat_gt`); from
 $(q:\mathbb R)>(\alpha^{-1}+\kappa)^{-1}$ and $\alpha^{-1}+\kappa>0$ it gets $1<(q:\mathbb R)(\alpha^{-1}+\kappa)$ (strict) by multiplying through and
 `inv_mul_cancel₀`. The closure hypothesis `hL` then unions three power-saving sets: `slopeSector q`, the curve neighborhood, and the strip $\{|z_2|\le A\}$ (the
-`(hL g).2.2 A).2` component), and restricts to `slopeSector α` by `.1`. The covering inclusion is case-checked for $z$ with $0\le z_2$ and $z_2\le\alpha z_1$:
+`((hL g).2.2 A).2` component), and restricts to `slopeSector α` by `.1`. The covering inclusion is case-checked for $z$ with $0\le z_2$ and $z_2\le\alpha z_1$:
 if $(z_2:\mathbb R)\le c$ ($\le$) use the strip with $|z_2|\le A$; else if $(z_2:\mathbb R)\le qz_1$ ($\le$) use the slope-$q$ sector; else $c<z_2$ and $qz_1<z_2$ (both strict), and the curve-neighborhood bound
 $|z_1-\alpha^{-1}z_2|\le\kappa z_2$ (after `Real.rpow_one`) follows from $\alpha^{-1}z_2\le z_1$ (from $z_2\le\alpha z_1$, $\alpha>0$) and $z_1-(\alpha^{-1}+\kappa)z_2<0$ (from $qz_1<z_2$ and $1<q(\alpha^{-1}+\kappa)$,
 by contradiction with `nlinarith`) ([`P.M76082 188–205`](../Edition/P/Arithmetic/U/UnimodularSectorSparsityTransfer.lean#L193-L210)). In the non-irrational case $\alpha$ is the cast of a rational $q$, and the rational
@@ -376,7 +376,7 @@ Its value $n$ (`hP.mapsTo`) leads to a contradiction in both cases: if $n<n_0$ (
 section hits it at $r=0$; if $n_0\le n$ ($\le$), eventual sections hit it at $r=n$, and injectivity identifies the section's point with the grid point
    ([`P.M83910 147–149`](../Edition/P/Arithmetic/P/PackingDegreeOnUnimodularSectorUnions.lean#L152-L154)). With step 5, the total degree is therefore exactly $2$.
 
-Finally `degreeTwoProof` in `P.M06320` assembles these conditional pieces: after building the bundled estimates from the two imported `packingReductions` structures
+Finally `degreeTwoProof` in `P.M06320` assembles these conditional pieces: after introducing both `packingReductions` structures and building the bundled estimates from `BinaryValues2.packingReductions` (`h.*`; the sector reductions `n` enter in the closing term for the two dichotomy arguments)
    ([`P.M06320 9–24`](../Edition/P/Arithmetic/S/SectorDegreeTwoAssembly.lean#L14-L29)), the closing term is `sector_descent_of_inputs cut2 (sector_union_packing_degree h.exists_nat_pair_avoiding_curves
 (packing_sparsity_on_sector_union …) (section_coverage_of_counting_bounds …))` ([`P.M06320 25–28`](../Edition/P/Arithmetic/S/SectorDegreeTwoAssembly.lean#L30-L33)).
 In order, the sparsity arguments are the power-saving closure, coordinate-change transport, the rational and irrational dichotomies, the first lattice obstruction
@@ -438,10 +438,10 @@ in context) ([`P.M60291 221–226`](../Edition/P/Arithmetic/Q/QuadraticSectorPac
 Now obtain $\langle c,p,q,d,e,g,hf\rangle$ from `hconj f α hStructure hRelation` ([`P.M60291 222–227`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L227-L232)).
 The proof that $c\ne0\land p\ne0$ is by contradiction on each factor ([`P.M60291 228–234`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L233-L239)): if $c=0$, rewriting by `hf` and `simp` gives
 $f=C0\cdot X_1^2+Cd\,X_0+Ce\,X_1+Cg$; if $p=0$, the same rewrite gives $f=C(cq^2)\cdot X_1^2+Cd\,X_0+Ce\,X_1+Cg$ (by `ring` after the simp normal forms). Both shapes have $\mathrm{degreeOf}\ 0\le1$ by the private lemma
-`degree_first_le_one_of_square_second` (a square in $X_1$ only, plus affine terms; proved by peeling `degreeOf_add_le`/`max_le`: the $X_1^2$ summand has `degreeOf 0` equal to $0$ by `degreeOf_X_pow_of_ne`, the $X_0$ summand is at most $1$ by `degreeOf_X_of_ne`, and the remaining summands are handled by `simp`/`degreeOf_C`, each closed by `omega`)
+`degree_first_le_one_of_square_second` (a square in $X_1$ only, plus affine terms; proved by peeling `degreeOf_add_le`/`max_le`: the $X_1^2$ summand has `degreeOf 0` equal to $0$ by `degreeOf_X_pow_of_ne` + `omega`, the $X_0$ summand is at most $1$ by `simp`, the $X_1$ summand by `degreeOf_X_of_ne` + `omega`, and the constant summand by `degreeOf_C` + `omega`)
    ([`P.M60291 10–20`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L15-L25)), contradicting $hx$ in each case. Thus $cp\ne0$ in the sense $c\ne0$ and $p\ne0$ separately (both in $\mathbb Q$).
 
-Sign normalization replaces $(p,q)$ by $(-p,-q)$ when $p<0$: `hc p.2.lt_or_gt` (trichotomy for $p\ne0$ in $\mathbb Q$) gives $0<-p$ by `linarith`, and the form is unchanged because $px+qy$ is negated before squaring
+Sign normalization replaces $(p,q)$ by $(-p,-q)$ when $p<0$: `hcp.2.lt_or_gt` (trichotomy for $p\ne0$ in $\mathbb Q$) gives $0<-p$ by `linarith`, and the form is unchanged because $px+qy$ is negated before squaring
 (`simp only [map_neg]; ring`); the positive case is kept verbatim. This yields a rational $p$ with $0<p$, cast to $(0:\mathbb R)<p$ by `exact_mod_cast`
    ([`P.M60291 235–240`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L240-L245)).
 
