@@ -196,8 +196,31 @@ sites. Their own proofs were not inspected here:
   `ThueSiegelAdmissibleChernoff`. Both forms ask for `∃ K h e t₀, w053542 ∧ w428036`
   at `κ + 1 / (t + 1)`, but the bound in the present
   statement is `k = w581183 n d t`.
-- The Witt substitution machinery: `w317477`, `w199037`, `w664217` and the ring
-  `w080701.w702044 p`, used at `P.M10391:50–53` at their types only.
+- The Witt substitution machinery is traced here. The Witt variables
+  `w317477` give, for each coordinate `l`, the Witt vector whose `j`-th
+  coefficient is the coordinate variable `X (l, j)` when `j < dep l`, and
+  `0` past the depth
+  ([`wittVariables`](../Edition/P/CoordinateModels/W/WittPolynomialCoreDefinitions.lean#L72-L74),
+  `P.M36453`). At depth `n` in all three coordinates, the graph relation is
+  therefore read in the Witt coefficients below depth `n` in each
+  coordinate. Coefficients at or past the depth vanish by
+  definition, not by a relation.
+- The Frobenius substitution `w199037` is the algebra map sending each
+  variable `X l` to the zeroth Witt coefficient of that coordinate, raised
+  to `p ^ (dep l - 1)`
+  ([`wittFrobeniusSubstitution`](../Edition/P/CoordinateModels/F/FrobeniusDescentForWittPolynomials.lean#L24-L26),
+  `P.M58801`). On a variable this is the base coordinate variable to that
+  power, and a homogeneous polynomial of degree `δ` lands at exact weight
+  `δ`
+  ([`homogeneous_lift_exactWeight`](../Edition/P/CoordinateModels/F/FrobeniusDescentForWittPolynomials.lean#L70-L75)).
+  That weight fact is why the pair entries can be tested at the stated
+  thresholds.
+- The integer point `w664217` sends each integer coordinate `y l` to its
+  image in the Witt vectors over the coefficient ring
+  ([`integerWittPoint`](../Edition/P/CoordinateModels/W/WittPolynomialCoreDefinitions.lean#L92-L93),
+  `P.M36453`). Evaluation then reads the Witt coefficients of
+  `(x, y, F(x, y))`. The ring `w080701.w702044 p` itself stays at its type
+  here. Its construction is not traced in this passage.
 - The universal vanishing component `w307406` at `P.M07083:177`, used at line
   247. Step 2 above already traces its prime selection. Its proof is not read
   here beyond the call site.
