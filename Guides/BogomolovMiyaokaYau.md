@@ -59,6 +59,42 @@ $$
 
 Thus $H_2-H_1\ge\kappa$ by the rank formulas below. This direction suffices for both upper bounds.
 
+### The two transfers in `w266525`
+
+The [transfer theorem `w266525`](../Edition/P/SurfaceInequalities/F/FinalHeightBoundDerivation.lean#L38-L54) (`P.M59426 32–48`) proves `w019237` (`P.M45712 38`). Assume the finiteness input `w002254`, $g\ge2$ and the four internal bounds `w901236 g d ε A` (`P.M45712 30–36`). Then the [public conclusion `w117800 g d ε A`](../Edition/P/SurfaceInequalities/A/ArithmeticHeightBoundStatements.lean#L29-L37) (`P.M44278 22–30`) holds with the **same** constant $A$. The theorem has four inputs: the degree formula `w506314`, the rank equality `w906366`, the local identities `w990102` and the node-sum bound `w267189`.
+
+**Degree side.** Let $\xi_1,\xi_2$ be the frames at powers $1$ and $2$, of lengths $n_1,n_2$. The field `rank` of the frame predicate `w012146` sets $n_m$ equal to the $\mathcal O_E$-rank of the integral lattice `v019152` at power $m$ (`P.M50522 47`). Lines 44–45 apply `w506314` (`P.M45712 9–11`) at $(m,n,a)=(2,n_2,2)$ and $(1,n_1,2)$:
+
+$$
+H_2=\frac{D_2(2)}{[E:F]}+[F:\mathbb Q]\,\frac{2n_2}{2}\log2,\qquad
+H_1=\frac{D_1(2)}{[E:F]}+[F:\mathbb Q]\,\frac{n_1}{2}\log2 .
+$$
+
+Since $\kappa=D_2(2)/[E:F]-D_1(2)/[E:F]$ in `w117800`, subtraction gives
+
+$$
+H_2-H_1=\kappa+[F:\mathbb Q]\Bigl(n_2-\frac{n_1}{2}\Bigr)\log2 .
+$$
+
+The proof uses only the sign of the correction. Line 37 replaces $n_1$ and $n_2$ by the lattice ranks and then by the values in `w906366` (`P.M44278 13–14`). This reduces $n_1\le n_2$ to the natural-number inequality $g\le(2\cdot2-1)(g-1)$, which `omega` closes from $g\ge2$. Lines 38–41 deduce $n_1\cdot1/2\le n_2\cdot2/2$ from $n_1\le n_2$ and $n_2\ge0$. Lines 42–43 multiply by $\log2\ge0$ and by $[F:\mathbb Q]\ge0$, and `linarith` gives $\kappa\le H_2-H_1$ at line 46. By the rank formulas the correction equals $[F:\mathbb Q]\,\frac{5g-6}{2}\log2>0$, but its value plays no role. Line 48 obtains the first and third conclusions by composing this inequality with the first and third conjuncts of `w901236`.
+
+**Local invariants.** Line 47 first rewrites the public invariants into the internal ones by `w990102` (`P.M45712 21–22`). These are $\nu_\ell$, `v885041` $=$ `v259673`, and, for $g\ge2$, $\tau_\ell$, `v918804` $=$ `w514118`. The capped weight `w353121` is by definition $\min(2g-2,\,3\,\cdot\,)$ of `v259673`, converted to a natural number (`P.M67448 13`). Thus the coefficient $b_\ell$ of the first bound agrees with it after unfolding. The finiteness conjunct is the first part of `w002254` (`P.M67448 15–16`).
+
+**Node side.** For the second and fourth conclusions, `w901236` does not bound $\delta$ directly. It asserts `w581314 C h` for the two right-hand sides $h$. By [`w581314 C h`](../Edition/P/SurfaceInequalities/A/AmpleSingularMassVariants.lean#L30-L33) (`P.M29161 24–27`), for every base change $C'/E$, finite set $S$ of height-one primes of $\mathcal O_E$ and natural weights $n_{\mathfrak l}$ with the local mass condition `w630664` at each $\mathfrak l\in S$,
+
+$$
+\sum_{\mathfrak l\in S}n_{\mathfrak l}\log\mathrm N\mathfrak l\le[E:F]\,h .
+$$
+
+The bound `w267189` (`P.M45712 27–28`) turns this into $\delta\le h$ for a stable model. It is proved by [`w830696 : w579108`](../Edition/P/SurfaceInequalities/F/FinalHeightBoundDerivation.lean#L13-L36) (`P.M59426 7–30`), with `w579108` $=$ `w815387 → w990102 → w524463 → w267189` (`P.M14448 147`).
+
+1. The last conjunct of the node identities `w815387` makes the type of all nodes over all primes finite (`P.M50522 105`). Hence each fibre over a prime $\mathfrak P$ is finite, and so is the set $S$ of primes carrying a node (lines 9–15).
+2. Lines 16–17 clear the denominator $[E:F]>0$ and unfold `w579827` to $\sum_{\mathfrak P}\sum_q m_q\log\mathrm N\mathfrak P$ (`P.M50522 123–124`). They restrict the sum to $S$, since a prime outside $S$ contributes an empty sum.
+3. Line 18 applies `w581314 C h` with $E$, $C'$, $p$, $S$ and $n_{\mathfrak P}=\sum_{q\text{ over }\mathfrak P}m_q$. Lines 19–20 distribute $\log\mathrm N\mathfrak P$ over this inner sum.
+4. It remains to verify `w630664` at each $\mathfrak l\in S$. At line 22 the fourth identity of `w990102` (`P.M45712 24–25`) reduces this to a stable model over the valuation subring `v349236 l` whose node thicknesses sum to at least $n_{\mathfrak l}$. The input `w524463` (`P.M82706 161–164`) supplies a stable model $g$ and an embedding $e$ of the nodes of $f$ over $\mathfrak l$ into the nodes of $g$ over the closed point, preserving thickness, `∀ q, (e q).1.2 = q.1.2` (line 21). Lines 23–30 reindex the sum along $e$ and bound it by the sum over all nodes of $g$.
+
+Only the upper bound $\delta\le h$ is needed, so the embedding need not be surjective.
+
 ## 2–5. The four projections of the same theorem
 
 <!-- passage-translation:start -->
