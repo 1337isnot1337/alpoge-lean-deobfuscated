@@ -43,7 +43,7 @@ theorem analyticAt_coneParam (h : Cone U f) {w : ℂ × E} (hw : w.2 ∈ U) :
 theorem analyticAt_mvPolynomial_eval (P : MvPolynomial ι ℂ) (z : ι → ℂ) : AnalyticAt ℂ (fun z => eval z P) z :=
   AnalyticOnNhd.eval_mvPolynomial P z trivial
 
-theorem vanishes_on_cone_mul_iff_factor (h : Cone U f) {P Q : MvPolynomial ι ℂ} (e : ∀ z ∈ coneImage U f, eval z (P * Q) = 0) :
+theorem vanishes_on_cone_or_of_mul (h : Cone U f) {P Q : MvPolynomial ι ℂ} (e : ∀ z ∈ coneImage U f, eval z (P * Q) = 0) :
     (∀ z ∈ coneImage U f, eval z P = 0) ∨ ∀ z ∈ coneImage U f, eval z Q = 0 := by
   refine or_iff_not_imp_left.2 fun hP => ?_
   push Not at hP

@@ -271,7 +271,7 @@ w400899	opposite_cell_and_partition_bounds
 w400900	minor_change_derivations
 w400905	hasDerivAt_E6_of_zero
 w400912	tailResidue
-w400922	val_a_le_one
+w400922	max_coord_valuation_eq_of_bijective
 w400927	specMap_injective
 w400930	constant_jet_of_local_power_approx
 w400932	mem_projStabilizer_iff
@@ -911,7 +911,7 @@ w403156	sym_apply_index
 w403157	gramDist_le_of_fiber_l1_bound
 w403160	dual_eq_trace
 w403163	hLog1728
-w403164	val_two_inv_eq
+w403164	val_two_mul_lt_of_le
 w403168	dot_self_nonneg
 w403172	point_map_ne_zero
 w403180	derivationFunctional_D
@@ -1483,7 +1483,7 @@ w405068	hOmegaMem10
 w405072	approx_le_iff_shift_invariant
 w405078	shear_vector_apply_of_ne_top
 w405081	finite_exactDegree
-w405098	valuation_add_eq_right_of_lt
+w405098	valuation_div_lt_one_of_lt
 w405101	mem_adjoin_ad_logVector
 w405102	descendedModel
 w405105	GlobalHeightInequality3
@@ -2818,7 +2818,7 @@ w409962	UltrametricDeterminantBound
 w409968	algebraicDependence_T_bound
 w409975	hQCoeff
 w409979	smooth_has_empty_snc_boundary
-w409980	adjoin_algebraic_le
+w409980	trdeg_eq_of_le_of_algebraic
 w409981	effective_monic_relation_of_inputs
 w409983	hFamilyT
 w409984	mem_realSpan_of_coordMap
@@ -4666,7 +4666,7 @@ w416661	operator_variable_commute
 w416667	convex_line_preimage
 w416668	BandApproximantExists
 w416672	value_discriminantPoly_eq_det
-w416675	val_add_lt_of_a
+w416675	val_selected_column_eq_of_val_eq
 w416676	null_chain_induction
 w416677	multiDeriv
 w416681	hExtensionDiff
@@ -6114,7 +6114,7 @@ w422055	dimComap
 w422056	normHeight_eq_of_cast_eq
 w422060	finSuccEquiv_dvd_of_branch_zero
 w422062	half_S_sq_le_norm_shifted_sq
-w422063	squareStep_val_eq
+w422063	projected_half_symbol_sub_le_max_log_deriv
 w422064	hPowLeK
 w422065	toP_complex_linear
 w422071	hPiMemMaximal2
@@ -6238,7 +6238,7 @@ w422449	twisted_frame_coordinates_regular
 w422450	dist_geodesic_sq_le2
 w422453	galois_inverse_and_commutant
 w422456	homogeneous_bound_of_elimination
-w422457	gauss_le_one_iff
+w422457	gauss_sub_algebra_map_eq_max_one
 w422462	final_ineq_large_rank
 w422464	filtered_shifted_shiftedTeich
 w422465	shearResidue
@@ -6541,7 +6541,7 @@ w423463	valData_mono_imp
 w423465	subscheme_appLE_eq_zero_of_mem
 w423466	laurent_map_injective2
 w423467	section_mul_ad
-w423470	valuation_div_eq_iff
+w423470	valuation_div_le_of_le_mul2
 w423473	hCardIneq
 w423475	limitHeightField_closed
 w423476	exists_affine_compatible_change
@@ -7964,7 +7964,7 @@ w428604	DiagonalReductionStatement
 w428605	min_max_coordinate_estimate
 w428606	SingleRootProductElimination
 w428608	hStepSpec3
-w428609	ext_unit_val_le
+w428609	deleted_row_minor_zero_eq
 w428641	hScaledHTBound
 w428642	prob_rename
 w428646	height_bound_one
@@ -9761,7 +9761,7 @@ w435011	hXOrder
 w435012	norm_thetaNull_le
 w435017	exists_lift_with_root_value
 w435020	exponents
-w435028	ext_root_pow_lt
+w435028	dir_val_bracket_eq_mul_sq_mul_sq
 w435033	coe_adjoin_equiv_eq_aeval
 w435034	LocalizeTwistedEstimate
 w435045	LocalModels3
@@ -12008,7 +12008,7 @@ w442933	actOn_intCast_eq_arithmeticAction
 w442938	mutually_indep_of_nondegenerate2
 w442939	J_mul_toR_of_isInfSymplectic
 w442940	low_coeffs_in_of_supported_in
-w442942	base_place_order_const
+w442942	base_place_eq_one_of_order_eq_zero
 w442948	hSubLt
 w442952	RescaledChartFiltration
 w442953	hSecondAtX
@@ -14187,7 +14187,7 @@ w450815	eval_aeval_dehomogenize
 w450817	ComputableNatArith
 w450825	pow_coords_bound
 w450828	transformed_size_of_specialization
-w450831	trdeg_lt_of_aeval_zero
+w450831	trdeg_adjoin_range_add_one_eq_of_aeval_zero_iff_dvd
 w450832	hSizeRight
 w450835	scaled_depth_witness_of_pair_witness
 w450837	hasUniformTupleHeightBound_monomial
@@ -15229,7 +15229,7 @@ w454433	HasWeightedBigForms
 w454434	expansionCoeff_eq_embedding_coeff
 w454442	hBoolSumCardLe
 w454447	hStepGapEq
-w454449	ext_norm_val_le
+w454449	val_algebra_map_eq_one_of_pow_eight_eq_neg_one
 w454452	logHeight_evaluationVector_le
 w454465	Completeness2
 w454467	hDistBox
@@ -15910,7 +15910,7 @@ w456970	aeval_comp_ringHom
 w456977	ReducedProductMembership
 w456981	card_le_of_withinBounds
 w456987	congruence_elements_commute_with_endos
-w456989	place_nested_eval_bound
+w456989	place_eval_nested_polynomial_sub_le
 w456996	normSumEnd_mul_factor
 w456998	iad_sq_eq_neg_ad_sq
 w457002	RegularVanishingCriterion
@@ -16804,7 +16804,7 @@ w460145	hMemH3
 w460147	unary_size_le_iterate_9
 w460150	sum_diag_eq_sum_univ
 w460151	hLeadingDef
-w460152	ext_val_mul_le
+w460152	derivation_div_eq_bracket_div_sq
 w460154	hMaxPowLeLambda
 w460162	invariant_in_levelOne_span
 w460165	hMainApp
@@ -17308,7 +17308,7 @@ w461908	AuxFieldAndModelExists
 w461916	exists_chart_differential
 w461921	matrix_eq_zero_of_aeval_eq_zero
 w461923	val_natCast_le_one5
-w461924	base_place_order_pow
+w461924	base_place_le_iff_order_ge
 w461929	tower_zero_bound_mono
 w461930	paired_fourth_power_identities
 w461931	subgroup_bounds_of_equation_height
@@ -19481,7 +19481,7 @@ w469532	int_image_reindex_rows
 w469536	coe_padded_tensor_map
 w469537	exists_computable_roots
 w469546	hLeftInv3
-w469559	liesOver_ramification_eq
+w469559	liesOver_val_le_one_of_isIntegral
 w469561	hpPrimeMemX
 w469562	hIndepEC
 w469567	conePoint_zero_profile
@@ -21925,7 +21925,7 @@ w478437	derivation_finset_sum_apply7
 w478441	exists_dense_step_dist_lt
 w478443	uniform_height_bounded_case
 w478445	padicNorm_prod_prime_powers
-w478451	specialization_le_of_square_le
+w478451	normalized_bracket_sup_eq_of_unit_scaled_reindex
 w478467	MinpolyCoefficientHeightWith
 w478470	hCombo20Lt
 w478471	exists_matched_of_perm
@@ -23637,7 +23637,7 @@ w484584	hAEqPrime
 w484585	unitIntervalModel_gridCount
 w484587	exists_algebraic_coordinate_model
 w484589	hValuationSpec4
-w484590	aeval_ne_zero_of_transcendental5
+w484590	irreducible_dvd_of_eval_eq_zero
 w484591	bounded_exponent_order_properties
 w484596	cosetSumMap
 w484597	hValB8
@@ -24081,7 +24081,7 @@ w486214	hQThreeLeBigQ
 w486224	hSuppFinite3
 w486228	flat_supportedGradedCokernel
 w486229	weightedHeightBound
-w486233	place_aeval_bound
+w486233	place_le_one_of_aeval_lt_one
 w486235	cellCountingStatement
 w486241	exists_monotone_breakpoints
 w486242	hBound9_2
@@ -25217,7 +25217,7 @@ w490092	isBalanced_splitDigitFamily
 w490095	FamilyRealizationOfFiberBases
 w490097	residue_derivative_eq_zero
 w490098	exists_exponent_dominating_expression
-w490103	root_approx_val_le
+w490103	scaled_deleted_row_minor_reorder_zero
 w490105	dot_frameReduction_eq_mulVec
 w490107	b_mixture_le_scaled
 w490110	heSmall2

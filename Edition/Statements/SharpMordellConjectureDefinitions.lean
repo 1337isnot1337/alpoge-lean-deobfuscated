@@ -166,7 +166,7 @@ theorem is_psi_height_up (γ n : ℕ) (h : _root_.SharpMordellConjecture.Arithme
   obtain ⟨w, ⟨E, hJBound8, hSum8, hProfileEq, σ, combined_hypotheses⟩, hc⟩ := @hw F one_le_I_two alpha_add_three_le_two_pow_I_two (toStatementCurvePair P) hg hd
   exact ⟨w, ⟨E, hJBound8, hSum8, hProfileEq, toProofPairSplitting σ, combined_hypotheses⟩, hc⟩
 
-theorem torusWordProduct (γ n : ℕ) (h : _root_.ArithmeticCore.SmoothCurveData.PairFunction2) (H : _root_.ArithmeticCore.SmoothCurveData.IsModuliHeight γ n h) :
+theorem is_psi_height_down (γ n : ℕ) (h : _root_.ArithmeticCore.SmoothCurveData.PairFunction2) (H : _root_.ArithmeticCore.SmoothCurveData.IsModuliHeight γ n h) :
     _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.IsPsiHeight γ n (toStatementPairFunction h) := by
   obtain ⟨Φ, ν, ν', s, r, k, c, ha, hf, hk, hp, hw⟩ := H
   refine ⟨toStatementPointedFamily Φ, ν, ν', s, r, k, c, ha, fun K i C x y => @hf K i (toProofSmoothCurve C) x y, hk, hp, ?_⟩
@@ -183,7 +183,7 @@ theorem psi_exists_up (H : _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.
   · obtain ⟨c, hc⟩ := H'
     exact is_height_of_psi_up γ n (toStatementPairFunction h') ((hu (toStatementPairFunction h')).2 ⟨c, fun F one_le_I_two alpha_add_three_le_two_pow_I_two P hg hd => @hc F one_le_I_two alpha_add_three_le_two_pow_I_two (toProofCurvePair P) hg hd⟩)
 
-theorem exists_descent_step (H : _root_.ArithmeticCore.SmoothCurveData.PsiExists2) : _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.PsiExists := by
+theorem psi_exists_down (H : _root_.ArithmeticCore.SmoothCurveData.PsiExists2) : _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.PsiExists := by
   intro γ n h1 h2
   obtain ⟨h, hh, hu⟩ := H γ n h1 h2
   refine ⟨toStatementPairFunction h, is_height_of_psi_down γ n h hh, fun h' => ⟨fun H' => ?_, fun H' => ?_⟩⟩
@@ -236,7 +236,7 @@ theorem comparable_down (H : _root_.ArithmeticCore.SmoothCurveData.Comparable2) 
 
 theorem psi_of_one_up (H : _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.PsiOfOne) : _root_.ArithmeticCore.SmoothCurveData.PsiOfOne2 := by
   intro γ n h1 h2 h hh
-  exact is_height_of_psi_up γ n (toStatementPairFunction h) (H γ n h1 h2 (toStatementPairFunction h) (torusWordProduct γ n h hh))
+  exact is_height_of_psi_up γ n (toStatementPairFunction h) (H γ n h1 h2 (toStatementPairFunction h) (is_psi_height_down γ n h hh))
 
 theorem oneOf (H : _root_.ArithmeticCore.SmoothCurveData.PsiOfOne2) : _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.PsiOfOne := by
   intro γ n h1 h2 h hh
@@ -247,7 +247,7 @@ theorem sharp_mordell_all_with_up (G : ℕ → ℕ) (H : _root_.SharpMordellConj
   obtain ⟨c, hc⟩ := H γ n h1 h2 (toStatementPairFunction h) (is_height_of_psi_down γ n h hh)
   exact ⟨c, fun s F one_le_I_two alpha_add_three_le_two_pow_I_two hr hs P hg hd => @hc s F one_le_I_two alpha_add_three_le_two_pow_I_two hr hs (toStatementCurvePair P) hg hd⟩
 
-theorem height_bound_of_plane_model_reduction (G : ℕ → ℕ) (H : _root_.ArithmeticCore.SmoothCurveData.EffectiveHeightConductorBound G) : _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.SharpMordellAllWith G := by
+theorem sharp_mordell_all_with_down (G : ℕ → ℕ) (H : _root_.ArithmeticCore.SmoothCurveData.EffectiveHeightConductorBound G) : _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.SharpMordellAllWith G := by
   intro γ n h1 h2 h hh
   obtain ⟨c, hc⟩ := H γ n h1 h2 (toProofPairFunction h) (is_height_of_psi_up γ n h hh)
   exact ⟨c, fun s F one_le_I_two alpha_add_three_le_two_pow_I_two hr hs P hg hd => @hc s F one_le_I_two alpha_add_three_le_two_pow_I_two hr hs (toProofCurvePair P) hg hd⟩
@@ -255,7 +255,7 @@ theorem height_bound_of_plane_model_reduction (G : ℕ → ℕ) (H : _root_.Arit
 theorem pair_disc_eq {F : Type} [Field F] [NumberField F] (P : _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.Pair F) :
     _root_.ArithmeticCore.SmoothCurveData.Pair.DiscLe2 (toProofCurvePair P) = _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.Pair.DiscLe P := rfl
 
-theorem valuation_le_of_upper_tail {F : Type} [Field F] [NumberField F] (P : _root_.ArithmeticCore.SmoothCurveData.Pair F) :
+theorem statement_pair_disc_eq {F : Type} [Field F] [NumberField F] (P : _root_.ArithmeticCore.SmoothCurveData.Pair F) :
     _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.Pair.DiscLe (toStatementCurvePair P) = _root_.ArithmeticCore.SmoothCurveData.Pair.DiscLe2 P := rfl
 
 theorem pair_height_eq {F : Type} [Field F] [NumberField F] (P : _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.Pair F) :
@@ -264,7 +264,7 @@ theorem pair_height_eq {F : Type} [Field F] [NumberField F] (P : _root_.SharpMor
 
 theorem valueOf {F : Type} [Field F] [NumberField F] (P : _root_.ArithmeticCore.SmoothCurveData.Pair F) :
     _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.discHeight F (toStatementCurvePair P) = _root_.ArithmeticCore.SmoothCurveData.discHeight2 F P :=
-  congrArg (fun Q : ℝ → Prop => sInf {h | Q h}) (valuation_le_of_upper_tail P)
+  congrArg (fun Q : ℝ → Prop => sInf {h | Q h}) (statement_pair_disc_eq P)
 
 theorem disc_is_psi_up (H : _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.DiscIsPsi) : _root_.ArithmeticCore.SmoothCurveData.DiscIsPsi2 := by
   intro γ n h1 h2 Φ
@@ -294,7 +294,7 @@ theorem discs_of_weil_up (H : _root_.SharpMordellConjecture.Arithmetic.SmoothCur
   intro g n h Φ ν ν' s r k ha hk hp
   obtain ⟨c, hc⟩ := H g n h (toStatementPointedFamily Φ) ν ν' s r k ha hk hp
   exact ⟨c, fun F one_le_I_two alpha_add_three_le_two_pow_I_two P w hg hw =>
-    (congrFun (valuation_le_of_upper_tail P) (w + c)).mp (@hc F one_le_I_two alpha_add_three_le_two_pow_I_two (toStatementCurvePair P) w hg (pointed_sections_down Φ s r k n P w hw))⟩
+    (congrFun (statement_pair_disc_eq P) (w + c)).mp (@hc F one_le_I_two alpha_add_three_le_two_pow_I_two (toStatementCurvePair P) w hg (pointed_sections_down Φ s r k n P w hw))⟩
 
 theorem discs_of_weil_down (H : _root_.ArithmeticCore.SmoothCurveData.DiscsOfWeil2) : _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.DiscsOfWeil := by
   intro g n h Φ ν ν' s r k ha hk hp
@@ -330,7 +330,7 @@ theorem sharp_mordell_explicit_down (G : ℕ → ℕ) (H : _root_.ArithmeticCore
 
 theorem sharp_mordell_with_up (G : ℕ → ℕ) (H : _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.SharpMordellWith G) : _root_.ArithmeticCore.SmoothCurveData.ModuliHeightConductorBound G := by
   intro γ n h1 h3 h hh
-  obtain ⟨c, hc⟩ := H γ n h1 h3 (toStatementPairFunction h) (torusWordProduct γ n h hh)
+  obtain ⟨c, hc⟩ := H γ n h1 h3 (toStatementPairFunction h) (is_psi_height_down γ n h hh)
   exact ⟨c, fun s F one_le_I_two alpha_add_three_le_two_pow_I_two hr hs P hg hd => @hc s F one_le_I_two alpha_add_three_le_two_pow_I_two hr hs (toStatementCurvePair P) hg hd⟩
 
 theorem sharp_mordell_with_down (G : ℕ → ℕ) (H : _root_.ArithmeticCore.SmoothCurveData.ModuliHeightConductorBound G) : _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.SharpMordellWith G := by
@@ -346,7 +346,7 @@ theorem weil_of_discs_up (H : _root_.SharpMordellConjecture.Arithmetic.SmoothCur
   obtain ⟨E, hJBound8, hSum8, hProfileEq, σ, combined_hypotheses⟩ := hw
   exact @hc F one_le_I_two alpha_add_three_le_two_pow_I_two (toStatementCurvePair P) w hg ⟨E, hJBound8, hSum8, hProfileEq, toStatementPairSplitting σ, combined_hypotheses⟩
 
-theorem lower_gauss_bound_proof (H : _root_.ArithmeticCore.SmoothCurveData.WeilOfDiscs2) : _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.WeilOfDiscs := by
+theorem weil_of_discs_down (H : _root_.ArithmeticCore.SmoothCurveData.WeilOfDiscs2) : _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.WeilOfDiscs := by
   intro g n hgn Φ ν ν' s r k ha hk hp
   obtain ⟨c, hc⟩ := H g n hgn (toProofPointedFamily Φ) ν ν' s r k ha hk hp
   refine ⟨c, ?_⟩
@@ -356,10 +356,10 @@ theorem lower_gauss_bound_proof (H : _root_.ArithmeticCore.SmoothCurveData.WeilO
 
 theorem sharp_mordell_up (H : _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.SharpMordell) : _root_.ArithmeticCore.SmoothCurveData.HeightConductorInequality := by
   intro γ n r h1 h2 h3 ε hε h hh
-  obtain ⟨C, hC⟩ := H γ n r h1 h2 h3 ε hε (toStatementPairFunction h) (torusWordProduct γ n h hh)
+  obtain ⟨C, hC⟩ := H γ n r h1 h2 h3 ε hε (toStatementPairFunction h) (is_psi_height_down γ n h hh)
   exact ⟨C, fun F one_le_I_two alpha_add_three_le_two_pow_I_two hr P hg hd => @hC F one_le_I_two alpha_add_three_le_two_pow_I_two hr (toStatementCurvePair P) hg hd⟩
 
-theorem unramified_lift_step (H : _root_.ArithmeticCore.SmoothCurveData.HeightConductorInequality) : _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.SharpMordell := by
+theorem sharp_mordell_down (H : _root_.ArithmeticCore.SmoothCurveData.HeightConductorInequality) : _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.SharpMordell := by
   intro γ n r h1 h2 h3 ε hε h hh
   obtain ⟨C, hC⟩ := H γ n r h1 h2 h3 ε hε (toProofPairFunction h) (is_psi_height_up γ n h hh)
   exact ⟨C, fun F one_le_I_two alpha_add_three_le_two_pow_I_two hr P hg hd => @hC F one_le_I_two alpha_add_three_le_two_pow_I_two hr (toProofCurvePair P) hg hd⟩
@@ -398,7 +398,7 @@ theorem inverse {F : Type} [Field F] [NumberField F] :
 theorem sharp_mordell_all_level_24_iff : _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.SharpMordellAllWith (_root_.SharpMordellConjecture.Arithmetic.MilnorWood.nestedBound 24) ↔
     _root_.ArithmeticCore.SmoothCurveData.EffectiveHeightConductorBound (_root_.ArithmeticCore.MilnorWood2.nestedBound2 24) := by
   rw [eq_nested_bound]
-  exact ⟨sharp_mordell_all_with_up _, height_bound_of_plane_model_reduction _⟩
+  exact ⟨sharp_mordell_all_with_up _, sharp_mordell_all_with_down _⟩
 
 theorem sharp_mordell_disc_iff : _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.SharpMordellDisc (_root_.SharpMordellConjecture.Arithmetic.MilnorWood.nestedBound 24) ↔
     _root_.ArithmeticCore.SmoothCurveData.SharpMordellDisc2 (_root_.ArithmeticCore.MilnorWood2.nestedBound2 24) := by
@@ -473,8 +473,8 @@ theorem forms (g n d : ℕ) (ε B : ℝ) :
   · intro h F E one_le_I_two alpha_add_three_le_two_pow_I_two one_le_second_constant scaled_second_constant_le_aux second_cubic_bound_le_block_size P σ S
     exact @h F E one_le_I_two alpha_add_three_le_two_pow_I_two one_le_second_constant scaled_second_constant_le_aux second_cubic_bound_le_block_size (toProofCurvePair P) (toProofPairSplitting σ) S
 
-theorem final_consequence : _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.PsiFibre ↔ _root_.ArithmeticCore.SmoothCurveData.GenusZeroFourPointHeightExists :=
-  ⟨fun ⟨h, H⟩ => ⟨_, is_psi_height_up 0 4 h H⟩, fun ⟨h, H⟩ => ⟨_, torusWordProduct 0 4 h H⟩⟩
+theorem psi_fibre_iff : _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.PsiFibre ↔ _root_.ArithmeticCore.SmoothCurveData.GenusZeroFourPointHeightExists :=
+  ⟨fun ⟨h, H⟩ => ⟨_, is_psi_height_up 0 4 h H⟩, fun ⟨h, H⟩ => ⟨_, is_psi_height_down 0 4 h H⟩⟩
 
 theorem importedHeightAckermannBounds : _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.HeightAckermannBounds ↔ _root_.ArithmeticCore.SmoothCurveData.HeightAckermannBounds2 := by
   unfold _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.HeightAckermannBounds _root_.ArithmeticCore.SmoothCurveData.HeightAckermannBounds2
@@ -498,7 +498,7 @@ theorem named (G : ℕ → ℕ) : _root_.SharpMordellConjecture.Arithmetic.Smoot
   ⟨sharp_mordell_explicit_up G, sharp_mordell_explicit_down G⟩
 
 theorem sharp_mordell_all_with_iff (G : ℕ → ℕ) : _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.SharpMordellAllWith G ↔ _root_.ArithmeticCore.SmoothCurveData.EffectiveHeightConductorBound G :=
-  ⟨sharp_mordell_all_with_up G, height_bound_of_plane_model_reduction G⟩
+  ⟨sharp_mordell_all_with_up G, sharp_mordell_all_with_down G⟩
 
 theorem sharp_mordell_with_iff (G : ℕ → ℕ) : _root_.SharpMordellConjecture.Arithmetic.SmoothCurve.SharpMordellWith G ↔ _root_.ArithmeticCore.SmoothCurveData.ModuliHeightConductorBound G :=
   ⟨sharp_mordell_with_up G, sharp_mordell_with_down G⟩
@@ -518,7 +518,7 @@ theorem explicitInequalities_iff_imported : _root_.SharpMordellConjecture.Explic
 
 theorem sharpInequality_iff_imported : _root_.SharpMordellConjecture.SharpInequality ↔
     (_root_.ArithmeticCore.SmoothCurveData.PsiExists2 ∧ _root_.ArithmeticCore.SmoothCurveData.FamilyHeightConductorBound ∧ _root_.ArithmeticCore.SmoothCurveData.BadLocusFinite) :=
-  and_congr ⟨psi_exists_up, exists_descent_step⟩ (and_congr ⟨sharp_mordell_all_up, sharp_mordell_all_down⟩ ⟨finite_bad_up, finite_bad_down⟩)
+  and_congr ⟨psi_exists_up, psi_exists_down⟩ (and_congr ⟨sharp_mordell_all_up, sharp_mordell_all_down⟩ ⟨finite_bad_up, finite_bad_down⟩)
 
 theorem comparisons_iff_imported : _root_.SharpMordellConjecture.Comparisons ↔
     (_root_.ArithmeticCore.SmoothCurveData.Complete2 ∧ _root_.ArithmeticCore.SmoothCurveData.Comparable2 ∧ _root_.ArithmeticCore.SmoothCurveData.PsiOfOne2 ∧
@@ -540,7 +540,7 @@ theorem ackermannBoundsIff : _root_.SharpMordellConjecture.AckermannBounds ↔
 
 theorem auxiliaryInequalities_iff_imported : _root_.SharpMordellConjecture.AuxiliaryInequalities ↔
     (_root_.ArithmeticCore.SmoothCurveData.WeilOfDiscs2 ∧ _root_.ArithmeticCore.SmoothCurveData.GenusZeroFourPointHeightExists ∧ _root_.ArithmeticCore.SmoothCurveData.HeightConductorInequality) :=
-  and_congr ⟨weil_of_discs_up, lower_gauss_bound_proof⟩ (and_congr final_consequence ⟨sharp_mordell_up, unramified_lift_step⟩)
+  and_congr ⟨weil_of_discs_up, weil_of_discs_down⟩ (and_congr psi_fibre_iff ⟨sharp_mordell_up, sharp_mordell_down⟩)
 
 theorem families_iff_imported : _root_.SharpMordellConjecture.Families ↔
     ((∀ g n : ℕ, 2 < 2 * g + n → _root_.ArithmeticCore.SmoothCurveData.PointedHeight2 g n) ∧

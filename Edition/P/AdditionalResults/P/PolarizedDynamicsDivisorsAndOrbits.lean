@@ -56,7 +56,7 @@ theorem defectIdeal_map_eq_push (y : S.ι → Ω) : defectIdeal k (S.map_mem2 y)
   show aeval (S.map_mem2 y) P = 0 ↔ aeval y (bind₁ S.F P) = 0
   rw [aeval_bind₁]
   rfl
-theorem mem_push_iff_bind_mem (Q : Ideal S.R) (P : MvPolynomial (Fin S.n) k) :
+theorem aeval_mk_inl_eq_mk_rename (Q : Ideal S.R) (P : MvPolynomial (Fin S.n) k) :
     aeval (fun i : Fin S.n => Ideal.Quotient.mk Q (X (Sum.inl i) : S.R)) P =
       Ideal.Quotient.mk Q (rename Sum.inl P) := by
   have e : (aeval fun i : Fin S.n => Ideal.Quotient.mk Q (X (Sum.inl i) : S.R)) =
@@ -117,7 +117,7 @@ theorem prime_over_I_eq (Q : Ideal S.R) [Q.IsPrime] (hQ : S.I ≤ Q) :
     have hind : AlgebraicIndependent k x := by
       refine algebraicIndependent_iff.mpr fun P hP => S.indep P ?_
       rw [← hIndepAssump]
-      exact Ideal.Quotient.eq_zero_iff_mem.mp ((mem_push_iff_bind_mem S Q P).symm.trans hP)
+      exact Ideal.Quotient.eq_zero_iff_mem.mp ((aeval_mk_inl_eq_mk_rename S Q P).symm.trans hP)
     exact le_antisymm hle (by simpa using hind.cardinalMk_le_trdeg)
   · intro hTransDegEq
     have hbasis := Algebra.IsAlgebraic.isTranscendenceBasis_of_le_trdeg_of_finite k x
@@ -133,11 +133,11 @@ theorem prime_over_I_eq (Q : Ideal S.R) [Q.IsPrime] (hQ : S.I ≤ Q) :
         exact b.2
       obtain ⟨P, hP⟩ := hb2
       have hPJ : Ideal.Quotient.mk S.I (rename Sum.inl P) ∈ J := by
-        rw [← mem_push_iff_bind_mem S S.I P]
+        rw [← aeval_mk_inl_eq_mk_rename S S.I P]
         exact hP ▸ hb
       have hPQ := (Ideal.mem_quotient_iff_mem hQ).mp hPJ
       have hP0 : P = 0 := (algebraicIndependent_iff.mp hind) P
-        ((mem_push_iff_bind_mem S Q P).trans (Ideal.Quotient.eq_zero_iff_mem.mpr hPQ))
+        ((aeval_mk_inl_eq_mk_rename S Q P).trans (Ideal.Quotient.eq_zero_iff_mem.mpr hPQ))
       refine Ideal.mem_bot.mpr (Subtype.ext ?_)
       rw [← hP]
       simp [hP0]
@@ -397,7 +397,7 @@ theorem finite_iterate_fiber2 (l : ℕ) (z : S.ι → Ω) : {y | S.On2 y ∧ S.m
     rintro y ⟨hy, hz⟩
     rw [Function.iterate_succ_apply] at hz
     exact Set.mem_biUnion (x := S.map_mem2 y) ⟨hy.map_mem2, hz⟩ ⟨hy, rfl⟩
-theorem adjoin_algebraic_le {K : Type} [Field K] [Algebra k K] {E' E : IntermediateField k K}
+theorem trdeg_eq_of_le_of_algebraic {K : Type} [Field K] [Algebra k K] {E' E : IntermediateField k K}
     (hle : E' ≤ E) (halg : ∀ x ∈ E, IsAlgebraic E' x) :
     Algebra.trdeg k E' = Algebra.trdeg k E := by
   letI : Algebra E' E := (IntermediateField.inclusion hle).toRingHom.toAlgebra
@@ -467,7 +467,7 @@ theorem push_isPrime {D : Ideal S.R} (h : D.IsPrime) (h' : S.I ≤ D) : S.IsPrim
     exact algebra_adjoin_le_adjoin k _ hm
   have hAdjoinLe : Algebra.adjoin k (Set.range (S.map_mem2 y)) ≤
       (adjoin k (Set.range (S.map_mem2 y))).toSubalgebra := algebra_adjoin_le_adjoin k _
-  apply adjoin_algebraic_le (adjoin_le_iff.mpr fun _ hx => hsub (Algebra.subset_adjoin hx))
+  apply trdeg_eq_of_le_of_algebraic (adjoin_le_iff.mpr fun _ hx => hsub (Algebra.subset_adjoin hx))
   intro x hx
   have hle : adjoin k (Set.range y) ≤
       (algebraicClosure (adjoin k (Set.range (S.map_mem2 y))) K).restrictScalars k := by
@@ -510,7 +510,7 @@ theorem finite_divisors_containing {g : S.R} (hg : g ∉ S.I) : {D | S.IsPrimeDi
     show (placeRing v).valuation (aeval y P) < 1 ↔ P ∈ D
     rw [hVSpec]
     exact (hO.2.2 P).symm
-theorem trdeg_le_of_injective2 {K A B : Type} [Field K] [CommRing A] [CommRing B] [IsDomain B]
+theorem trdeg_eq_of_isIntegral {K A B : Type} [Field K] [CommRing A] [CommRing B] [IsDomain B]
     [Algebra K A] [Algebra K B] [Algebra A B] [IsScalarTower K A B] [FaithfulSMul A B]
     [Algebra.IsIntegral A B] : Algebra.trdeg K B = Algebra.trdeg K A := by
   have : Nontrivial A := nontrivial_of_ne (0 : A) 1 (fun h => by
@@ -604,7 +604,7 @@ theorem isIntegral_X_of_monic_var {K : Type} [Field K] {n : ℕ} {j : Fin n} {f 
     (Ideal.mem_span_singleton_self f)] at h2
   exact h2
 
-theorem exists_shear_monic {K : Type} [Field K] {n : ℕ} (f : MvPolynomial (Fin n) K)
+theorem trdeg_quotient_span_prime_add_one {K : Type} [Field K] {n : ℕ} (f : MvPolynomial (Fin n) K)
     (hf : Prime f) :
     Algebra.trdeg K (MvPolynomial (Fin n) K ⧸ Ideal.span {f}) + 1 = n := by
   classical
@@ -647,13 +647,13 @@ theorem exists_shear_monic {K : Type} [Field K] {n : ℕ} (f : MvPolynomial (Fin
   norm_cast
   omega
 
-theorem exists_noether_normalization6 {K : Type} [Field K] {n : ℕ} (q : Ideal (MvPolynomial (Fin n) K))
+theorem trdeg_quotient_height_one_add_one {K : Type} [Field K] {n : ℕ} (q : Ideal (MvPolynomial (Fin n) K))
     [q.IsPrime] (hq : q.height = 1) : Algebra.trdeg K (MvPolynomial (Fin n) K ⧸ q) + 1 = n := by
   have hp : q.IsPrincipal := UniqueFactorizationMonoid.isPrincipal_of_height_eq_one hq
   obtain ⟨f, rfl⟩ := hp.principal
   have hNeBot9 : Ideal.span {f} ≠ ⊥ := Ideal.ne_bot_of_height_eq_one hq
   have hFormNe : f ≠ 0 := by simpa using hNeBot9
-  exact exists_shear_monic f ((Ideal.span_singleton_prime hFormNe).mp inferInstance)
+  exact trdeg_quotient_span_prime_add_one f ((Ideal.span_singleton_prime hFormNe).mp inferInstance)
 
 theorem trdeg_eq_of_finiteType {K : Type} [Field K] {n : ℕ} {B : Type} [CommRing B] [IsDomain B]
     [IsNoetherianRing B] [Algebra K B] (φ : MvPolynomial (Fin n) K →ₐ[K] B)
@@ -674,8 +674,8 @@ theorem trdeg_eq_of_finiteType {K : Type} [Field K] {n : ℕ} {B : Type} [CommRi
     have h0 : q.height ≠ 0 := by rwa [Ne, Ideal.height_eq_zero_iff_eq_bot]
     have := hHeightLe.trans h1
     exact le_antisymm this (Order.one_le_iff_ne_zero.mpr h0)
-  rw [trdeg_le_of_injective2 (A := MvPolynomial (Fin n) K ⧸ q)]
-  exact exists_noether_normalization6 q hHeightOne
+  rw [trdeg_eq_of_isIntegral (A := MvPolynomial (Fin n) K ⧸ q)]
+  exact trdeg_quotient_height_one_add_one q hHeightOne
 
 theorem mem_divisor_of_not_mem (S : PolarizedDynamicalSystem k) {g : S.R} (hg : g ∉ S.I) {D : Ideal S.R}
     (hD : D ∈ (S.I ⊔ Ideal.span {g}).minimalPrimes) : Algebra.trdeg k (S.R ⧸ D) + 1 = S.n := by
@@ -1003,7 +1003,7 @@ theorem isAlgebraic_adjoin_sup {F L : Type} [Field F] [Field L] [Algebra F L] (E
   calc Algebra.trdeg F E ≤ Cardinal.mk B' := Algebra.IsAlgebraic.trdeg_le_cardinalMk F B'
     _ ≤ Cardinal.mk B := Cardinal.mk_preimage_of_injective _ _ Subtype.val_injective
 
-theorem algebraic_le_adjoin {F L : Type} [Field F] [Field L] [Algebra F L] (E : IntermediateField F L)
+theorem trdeg_eq_mk_of_algebraic_over_adjoin {F L : Type} [Field F] [Field L] [Algebra F L] (E : IntermediateField F L)
     {B : Set L} (hB : B ⊆ E) (hi : AlgebraicIndepOn F id B)
     (h : ∀ z ∈ E, IsAlgebraic (Algebra.adjoin F B) z) : Algebra.trdeg F E = Cardinal.mk B := by
   refine le_antisymm (isAlgebraic_adjoin_sup E hB h) ?_
@@ -1018,8 +1018,8 @@ theorem adjoin_union_algebraic {F L : Type} [Field F] [Field L] [Algebra F L] {s
   obtain ⟨B, hB⟩ := (AlgebraicIndependent.matroid F L).exists_isBasis s (by simp)
   rw [AlgebraicIndependent.matroid_isBasis_iff] at hB
   obtain ⟨hi, hBs, halg⟩ := hB
-  rw [algebraic_le_adjoin _ (hBs.trans (IntermediateField.subset_adjoin F s)) hi (adjoin_algebraic_mono halg),
-    algebraic_le_adjoin _ ((hBs.trans hss).trans (IntermediateField.subset_adjoin F s')) hi
+  rw [trdeg_eq_mk_of_algebraic_over_adjoin _ (hBs.trans (IntermediateField.subset_adjoin F s)) hi (adjoin_algebraic_mono halg),
+    trdeg_eq_mk_of_algebraic_over_adjoin _ ((hBs.trans hss).trans (IntermediateField.subset_adjoin F s')) hi
       (adjoin_algebraic_mono fun x hx => (h x hx).adjoin_of_forall_isAlgebraic fun z hz => halg z hz.1)]
 
 theorem isAlgebraic_trans_field {F L : Type} [Field F] [Field L] [Algebra F L] (E : IntermediateField F L)
@@ -1293,7 +1293,7 @@ theorem degree_iterate_le (Ψ : IntermediateField k Ω) {y : S.ι → Ω} (h : S
     apply le_antisymm
     · exact max_le le_sup_left (Finset.sup_le fun a _ => S.degree_valuation_bound Ψ y O hO (hu a))
     · exact max_le le_sup_left (hWitness O hO)
-theorem trdeg_eq_of_equiv {R R' A A' : Type} [Field R] [Field R'] [CommRing A] [CommRing A']
+theorem trdeg_le_of_surjective_of_injective {R R' A A' : Type} [Field R] [Field R'] [CommRing A] [CommRing A']
     [Algebra R A] [Algebra R' A'] (f : R →+* R') (g : A →+* A') (hf : Function.Surjective f)
     (hg : Function.Injective g) (h : ∀ r, algebraMap R' A' (f r) = g (algebraMap R A r)) :
     Algebra.trdeg R A ≤ Algebra.trdeg R' A' := by
@@ -1347,7 +1347,7 @@ theorem generalPosition_comp_algHom {Ω' : Type} [Field Ω'] [Algebra k Ω'] (φ
     exact ⟨⟨x, hx⟩, Subtype.ext hxb⟩
   have h : ∀ r, algebraMap (Ψ.map φ) (adjoin (Ψ.map φ) (φ '' s)) (f r) =
       g (algebraMap Ψ (adjoin Ψ s) r) := fun r ↦ Subtype.ext rfl
-  exact le_antisymm (trdeg_le_of_surjective2 f g hf hg' h) (trdeg_eq_of_equiv f g hf' hg h)
+  exact le_antisymm (trdeg_le_of_surjective2 f g hf hg' h) (trdeg_le_of_surjective_of_injective f g hf' hg h)
 theorem degree_map3 {Ω' : Type} [Field Ω'] [Algebra k Ω'] (φ : Ω →ₐ[k] Ω') (Ψ : IntermediateField k Ω) (y : S.ι → Ω) :
     S.degree4 (Ψ.map φ) (φ ∘ y) = S.degree4 Ψ y := by
   have hFieldLe3 : S.kerFixedField (φ ∘ y) = (S.kerFixedField y).map φ := by
@@ -1445,7 +1445,7 @@ theorem valuation_family_over (O : ValuationSubring Ω) (hO : Over k O) {ι : Ty
     rw [Algebra.smul_def, map_mul]
     exact (mul_le_of_le_one_left' (O.valuation_le_one ⟨_, hO c⟩)).trans hx
 
-theorem indep_insert_iff (Ψ : IntermediateField k Ω) {s : Set Ω} {x : Ω} (hx : x ∈ adjoin k s) :
+theorem mem_adjoin_of_mem_adjoin_base (Ψ : IntermediateField k Ω) {s : Set Ω} {x : Ω} (hx : x ∈ adjoin k s) :
     x ∈ adjoin Ψ s :=
   (adjoin_le_iff.mpr (subset_adjoin Ψ s) : adjoin k s ≤ (adjoin Ψ s).restrictScalars k) hx
 
@@ -1510,9 +1510,9 @@ theorem degree_eq_of_algebraic (Ψ : IntermediateField k Ω) {y : S.ι → Ω} (
   have hm1 : translateWitt Ψ (Set.range (S.map_mem2 y)) = m := by
     refine (indep_mono Ψ ?_ ?_).trans hm
     · rintro _ ⟨i, rfl⟩
-      exact indep_insert_iff Ψ (hFieldLe3 (subset_adjoin k _ ⟨i, rfl⟩))
+      exact mem_adjoin_of_mem_adjoin_base Ψ (hFieldLe3 (subset_adjoin k _ ⟨i, rfl⟩))
     · rintro _ ⟨i, rfl⟩
-      exact indep_subalgebra Ψ (fun a ha => indep_insert_iff Ψ (algebra_adjoin_le_adjoin k _ ha))
+      exact indep_subalgebra Ψ (fun a ha => mem_adjoin_of_mem_adjoin_base Ψ (algebra_adjoin_le_adjoin k _ ha))
         (S.coord_isIntegral_on h i)
   have hRankEq : translateWitt Ψ (Set.range fun i => S.map_mem2 y (.inl i)) = m := by
     refine (indep_mono Ψ ?_ ?_).trans hm1
@@ -1526,7 +1526,7 @@ theorem degree_eq_of_algebraic (Ψ : IntermediateField k Ω) {y : S.ι → Ω} (
         exact isIntegral_algebraMap (A := Ω)
           (x := (⟨_, hmem⟩ : adjoin Ψ (Set.range fun i => S.map_mem2 y (.inl i))))
       | inr j =>
-        exact indep_subalgebra Ψ (fun a ha => indep_insert_iff Ψ (algebra_adjoin_le_adjoin k _ ha))
+        exact indep_subalgebra Ψ (fun a ha => mem_adjoin_of_mem_adjoin_base Ψ (algebra_adjoin_le_adjoin k _ ha))
           (S.inr_coord_isIntegral hz j)
   obtain ⟨u, hu, hWitness⟩ := BoundContext.D.exists_linear_sup_bound_of_trdeg_eq Ψ (fun i => S.map_mem2 y (.inl i)) hRankEq
   have hv' : ∀ O : ValuationSubring Ω, Over Ψ O →
@@ -1570,7 +1570,7 @@ theorem relfinrank_le_degree_of_mem_span (Ψ : IntermediateField k Ω) {y : S.ι
   · exfalso
     have h0 : S.degree4 Ψ y = 0 := Nat.sSup_of_not_bddAbove hb
     omega
-theorem indep_bot_iff (s : Set Ω) : translateWitt (⊥ : IntermediateField k Ω) s = translateWitt k s := by
+theorem trdeg_adjoin_bot_eq (s : Set Ω) : translateWitt (⊥ : IntermediateField k Ω) s = translateWitt k s := by
   unfold translateWitt
   have : FaithfulSMul (⊥ : IntermediateField k Ω) (adjoin (⊥ : IntermediateField k Ω) s) :=
     (faithfulSMul_iff_algebraMap_injective _ _).2
@@ -1592,7 +1592,7 @@ theorem indep_bot_iff (s : Set Ω) : translateWitt (⊥ : IntermediateField k Ω
 theorem adjoin_map_finiteDimensional {y : S.ι → Ω} (h : S.GeneralPosition2 y) : (S.kerFixedField (S.map_mem2 y)).relfinrank (S.kerFixedField y) = S.d ^ S.n := by
   have hOn : S.On2 y := h.ge
   have hm : translateWitt (⊥ : IntermediateField k Ω) (Set.range y) = S.n := by
-    rw [indep_bot_iff]; exact (S.generalPosition_iff hOn).1 h
+    rw [trdeg_adjoin_bot_eq]; exact (S.generalPosition_iff hOn).1 h
   have key := S.degree_eq_of_algebraic ⊥ hOn hm
   have hg : S.GeneralPosition2 (S.map_mem2 y) := (S.generalPosition_map hOn).2 h
   have hDegreeEq12 : S.degree4 ⊥ (S.map_mem2 y) = S.degree4 ⊥ y := S.degree_bot_eq_of_defect_ideal_eq (hg.trans h.symm)
@@ -1622,7 +1622,7 @@ theorem on_iterate {y : S.ι → Ω} (h : S.On2 y) (l : ℕ) : S.On2 (S.map_mem2
     rw [Function.iterate_succ_apply']
     exact ih.map_mem2
 
-theorem degree_le_of_on (Ψ : IntermediateField k Ω) {z : S.ι → Ω} (h : S.On2 z) :
+theorem trdeg_adjoin_range_map_eq_of_on (Ψ : IntermediateField k Ω) {z : S.ι → Ω} (h : S.On2 z) :
     translateWitt Ψ (Set.range (S.map_mem2 z)) = translateWitt Ψ (Set.range z) := by
   set A := adjoin Ψ (Set.range (S.map_mem2 z)) with hA
   set B := adjoin Ψ (Set.range z) with hB
@@ -1676,7 +1676,7 @@ theorem degree_map_eq (Ψ : IntermediateField k Ω) {y : S.ι → Ω} (h : S.On2
   induction l with
   | zero => rfl
   | succ l ih =>
-    rw [Function.iterate_succ_apply', S.degree_le_of_on Ψ (S.on_iterate h l), ih]
+    rw [Function.iterate_succ_apply', S.trdeg_adjoin_range_map_eq_of_on Ψ (S.on_iterate h l), ih]
 
 
 theorem degree_pos_of_on (Ψ : IntermediateField k Ω) {y : S.ι → Ω} (h : S.On2 y) {m : ℕ} (hm : translateWitt Ψ (Set.range y) = m) (l : ℕ) :
@@ -1926,7 +1926,7 @@ theorem valuation_reindex_of_on {y : S.ι → Ω} (h : S.On2 y) {α : Type} (a :
   exact (BoundContext.D.is_integral_iff_mem_all_valuation_rings _ (y i)).mp (S.coord_isIntegral_of_on h i) O hE
 
 omit [IsAlgClosed k] in
-theorem indep_bot_iff_algIndep (s : Set Ω) : translateWitt (⊥ : IntermediateField k Ω) s = translateWitt k s := by
+theorem trdeg_adjoin_bot_eq2 (s : Set Ω) : translateWitt (⊥ : IntermediateField k Ω) s = translateWitt k s := by
   unfold translateWitt
   have h0 : Algebra.trdeg k (⊥ : IntermediateField k Ω) = 0 := trdeg_eq_zero_iff.mpr inferInstance
   have : FaithfulSMul k (⊥ : IntermediateField k Ω) :=
@@ -2021,7 +2021,7 @@ theorem comap_prime_divisor {D : Ideal S.R} (h : D.IsPrime) (h' : S.I ≤ D) {m 
   have hOn : S.On2 y₀ := by unfold On2; rw [hy₀]; exact h'
   refine ⟨S.degree4 ⊥ y₀, fun Ω' _ _ u z => ?_⟩
   have hm0 : translateWitt (⊥ : IntermediateField k K) (Set.range y₀) = m := by
-    rw [indep_bot_iff_algIndep, BoundContext.D.trdeg_eq_of_generators, hy₀, hm]
+    rw [trdeg_adjoin_bot_eq2, BoundContext.D.trdeg_eq_of_generators, hy₀, hm]
   have hd : 0 < S.d ^ u := pow_pos (by have := S.two_le; omega) u
   have hFieldLe3 : ∀ x ∈ S.kerFixedField y₀, x ∈ adjoin (⊥ : IntermediateField k K) (Set.range y₀) := by
     intro x hx
@@ -2055,7 +2055,7 @@ theorem comap_prime_divisor {D : Ideal S.R} (h : D.IsPrime) (h' : S.I ≤ D) {m 
     S.valuation_reindex_of_on hOn w
       (fun O hO hOver11 => S.valuation_sup_family y₀ O w hOver11 hd (hrel O hO))
   have hTranslate5 : translateWitt k (Set.range w) = m := by
-    rw [← indep_bot_iff_algIndep]
+    rw [← trdeg_adjoin_bot_eq2]
     exact (indep_reindex ⊥ w y₀ (fun a => hFieldLe3 _ (hWMem5 a)) hIntegralOverW).trans hm0
   have hind := card_le_of_indep w hTranslate5
   obtain ⟨-, hIndexWeightEq⟩ := S.degree_pos_and_relfinrank_eq_pow_mul ⊥ hOn hm0 w hWMem5 (S.d ^ u) hd
@@ -2180,7 +2180,7 @@ theorem exists_polynomial_bound_rank_aeval_span (hS : S.ShiftChainCondition) (Ψ
     ∀ H, Module.rank Ψ (Submodule.span Ψ {a | ∃ g, S.HasDegreeBound2 g H ∧ a = aeval y g}) ≤ (C * (H + 1) ^ m : ℕ) :=
   by exact D.exists_polynomial_bound_rank_aeval_span S hS S.exists_supportDegree Ψ h hm
 
-theorem isDivisor_iff {D : Ideal S.R} (hD : S.IsPrimeDivisor D) : D.IsPrime ∧ S.I ≤ D ∧ 0 < S.n ∧
+theorem isPrimeDivisor_trdeg_eq_sub_one {D : Ideal S.R} (hD : S.IsPrimeDivisor D) : D.IsPrime ∧ S.I ≤ D ∧ 0 < S.n ∧
     Algebra.trdeg k (S.R ⧸ D) = ((S.n - 1 : ℕ) : Cardinal) := by
   obtain ⟨h1, h2, h⟩ := hD
   have hlt : Algebra.trdeg k (S.R ⧸ D) < Cardinal.aleph0 :=
@@ -2198,8 +2198,8 @@ theorem exists_valuation_bound {g : S.R} (hg : g ∉ S.I) : ∃ C : ℕ, ∀ (Ω
   have hex : ∀ D ∈ {D | S.IsPrimeDivisor D ∧ g ∈ D}, ∃ C : ℕ, ∀ (Ω : Type) [Field Ω] [Algebra k Ω]
       (u : ℕ) (z : S.ι → Ω),
         {y | D ≤ defectIdeal k y ∧ S.map_mem2^[u] y = z}.ncard ≤ C * S.d ^ (u * (S.n - 1)) :=
-    fun D hD => S.comap_prime_divisor (S.isDivisor_iff hD.1).1
-      (S.isDivisor_iff hD.1).2.1 (S.isDivisor_iff hD.1).2.2.2
+    fun D hD => S.comap_prime_divisor (S.isPrimeDivisor_trdeg_eq_sub_one hD.1).1
+      (S.isPrimeDivisor_trdeg_eq_sub_one hD.1).2.1 (S.isPrimeDivisor_trdeg_eq_sub_one hD.1).2.2.2
   choose! C hC using hex
   refine ⟨∑ D ∈ hT.toFinset, C D, fun Ω _ _ u z => ?_⟩
   have key : ∀ y : S.ι → Ω, S.On2 y → aeval y g = 0 →
@@ -2214,7 +2214,7 @@ theorem exists_valuation_bound {g : S.R} (hg : g ∉ S.I) : ∃ C : ℕ, ∀ (Ω
       simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
       rintro ⟨hy, -, hy0⟩
       obtain ⟨D, hD, -, -⟩ := key y hy hy0
-      have := (S.isDivisor_iff hD).2.2.1
+      have := (S.isPrimeDivisor_trdeg_eq_sub_one hD).2.2.1
       omega
     rw [h0, Set.ncard_empty, zero_mul]
     exact Nat.zero_le _
@@ -2226,7 +2226,7 @@ theorem exists_valuation_bound {g : S.R} (hg : g ∉ S.I) : ∃ C : ℕ, ∀ (Ω
     have hfin : (⋃ D ∈ hT.toFinset, {y | D ≤ defectIdeal k y ∧ S.map_mem2^[u] y = z}).Finite := by
       refine (S.finite_iterate_fiber2 u z).subset fun y hy => ?_
       obtain ⟨D, hD, hContains7, hyz⟩ := Set.mem_iUnion₂.1 hy
-      exact ⟨le_trans (S.isDivisor_iff (hT.mem_toFinset.1 hD).1).2.1 hContains7, hyz⟩
+      exact ⟨le_trans (S.isPrimeDivisor_trdeg_eq_sub_one (hT.mem_toFinset.1 hD).1).2.1 hContains7, hyz⟩
     have hle : {y | S.On2 y ∧ S.map_mem2^[u] y = z ∧ aeval y g = 0}.ncard ≤
         (∑ D ∈ hT.toFinset, C D) * S.d ^ (u * (S.n - 1)) :=
       calc _ ≤ (⋃ D ∈ hT.toFinset, {y | D ≤ defectIdeal k y ∧ S.map_mem2^[u] y = z}).ncard :=
@@ -2767,7 +2767,7 @@ theorem valuationSubring_comap {K L : Type} [Field K] [Field L] (f : K →+* L) 
   have hm : ∀ b, f b ∈ O₂ ↔ b ∈ O₁ := fun b => by rw [← hO]; rfl
   rw [valuationSubring_mem_or_inv, valuationSubring_mem_or_inv, ← map_inv₀, hm, map_eq_zero_iff f f.injective]
 omit hS in
-theorem embedding_valuation_le {Ω₁ Ω₂ : Type} [Field Ω₁] [Algebra k Ω₁] [Field Ω₂] [Algebra k Ω₂]
+theorem embedding_aeval_comp {Ω₁ Ω₂ : Type} [Field Ω₁] [Algebra k Ω₁] [Field Ω₂] [Algebra k Ω₂]
     (f : Ω₁ →ₐ[k] Ω₂) (y : S.ι → Ω₁) (P : S.R) : aeval (f ∘ y) P = f (aeval y P) := by
   rw [← AlgHom.comp_apply, MvPolynomial.comp_aeval]; rfl
 omit hS in
@@ -2775,13 +2775,13 @@ theorem embedding_on {Ω₁ Ω₂ : Type} [Field Ω₁] [Algebra k Ω₁] [Field
     (f : Ω₁ →ₐ[k] Ω₂) (y : S.ι → Ω₁) : defectIdeal k (f ∘ y) = defectIdeal k y := by
   ext P
   simp only [defectIdeal, RingHom.mem_ker]
-  rw [S.embedding_valuation_le f y P]
+  rw [S.embedding_aeval_comp f y P]
   exact map_eq_zero_iff f f.toRingHom.injective
 omit hS in
 theorem embedding_generalPosition {Ω₁ Ω₂ : Type} [Field Ω₁] [Algebra k Ω₁] [Field Ω₂] [Algebra k Ω₂]
     (f : Ω₁ →ₐ[k] Ω₂) (l : ℕ) (y : S.ι → Ω₁) : S.map_mem2^[l] (f ∘ y) = f ∘ S.map_mem2^[l] y := by
   have h1 : ∀ y : S.ι → Ω₁, S.map_mem2 (f ∘ y) = f ∘ S.map_mem2 y := fun y => by
-    funext i; exact S.embedding_valuation_le f y (S.F i)
+    funext i; exact S.embedding_aeval_comp f y (S.F i)
   induction l generalizing y with
   | zero => rfl
   | succ l ih => rw [Function.iterate_succ_apply, Function.iterate_succ_apply, h1, ih]
@@ -2793,7 +2793,7 @@ theorem embedding_degree {Ω₁ Ω₂ : Type} [Field Ω₁] [Algebra k Ω₁] [F
   have hm : ∀ b, f b ∈ O₂ ↔ b ∈ O₁ := fun b => by rw [← hO]; rfl
   refine ⟨fun c => ?_, fun i => (hm _).2 (h.2.1 i), fun P => ?_⟩
   · rw [← f.commutes]; exact (hm _).2 (h.1 c)
-  · rw [h.2.2 P, S.embedding_valuation_le f y P]
+  · rw [h.2.2 P, S.embedding_aeval_comp f y P]
     exact (valuationSubring_comap f.toRingHom hO _).symm
 omit hS in
 theorem gp_iterate (l : ℕ) {y : S.ι → Ω} (hy : S.GeneralPosition2 y) : S.GeneralPosition2 (S.map_mem2^[l] y) := by
@@ -2802,7 +2802,7 @@ theorem gp_iterate (l : ℕ) {y : S.ι → Ω} (hy : S.GeneralPosition2 y) : S.G
   | succ l ih =>
     rw [Function.iterate_succ_apply]
     exact ih ((S.generalPosition_map hy.ge).2 hy)
-theorem exists_embedding_algClosed {Ω₁ Ω₂ : Type} [Field Ω₁] [Algebra k Ω₁] [IsAlgClosed Ω₁] [Field Ω₂]
+theorem embedding_ncard_nearby_iterate_preimage_eq {Ω₁ Ω₂ : Type} [Field Ω₁] [Algebra k Ω₁] [IsAlgClosed Ω₁] [Field Ω₂]
     [Algebra k Ω₂] [IsAlgClosed Ω₂] (f : Ω₁ →ₐ[k] Ω₂) {O₁ : ValuationSubring Ω₁}
     {O₂ : ValuationSubring Ω₂} (hO : O₂.comap f.toRingHom = O₁) (l : ℕ) {y : S.ι → Ω₁}
     (hy : S.GeneralPosition2 y) : (S.controlled_approx_of_same_point O₂ l (f ∘ y)).ncard = (S.controlled_approx_of_same_point O₁ l y).ncard := by
@@ -2870,7 +2870,7 @@ theorem valuationSubring_map {Ω₁ : Type} [Field Ω₁] [Algebra k Ω₁] (O :
     have hle : Algebra.adjoin k (Set.range (S.map_mem2 w)) ≤ T :=
       Algebra.adjoin_le (by rintro _ ⟨j, rfl⟩; exact h1 j)
     exact hle ha
-theorem exists_valuation_ext {Ω₁ : Type} [Field Ω₁] [Algebra k Ω₁] [IsAlgClosed Ω₁] (l : ℕ)
+theorem ncard_nearby_iterate_preimage_le_of_same_center {Ω₁ : Type} [Field Ω₁] [Algebra k Ω₁] [IsAlgClosed Ω₁] (l : ℕ)
     {y : S.ι → Ω₁} (hy : S.GeneralPosition2 y) {D : Ideal S.R} {O O' : ValuationSubring Ω₁} (hO : IsValuationCenter O y D)
     (hOver11 : IsValuationCenter O' y D) : (S.controlled_approx_of_same_point O' l y).ncard ≤ (S.controlled_approx_of_same_point O l y).ncard := by
   classical
@@ -3047,17 +3047,17 @@ theorem iterate_divisor_transfer (l : ℕ) {D : Ideal S.R} {Ω₁ Ω₂ : Type} 
   have g₁ : S.GeneralPosition2 (f₁ ∘ y₁) := (S.embedding_on f₁ y₁).trans h₁
   have g₂ : S.GeneralPosition2 (f₂ ∘ y₂) := (S.embedding_on f₂ y₂).trans h₂
   obtain ⟨τ, hτ⟩ := BoundContext.D.isAut_unipotent_real (g₁.trans g₂.symm)
-  have e₁ := S.exists_embedding_algClosed hS f₁ hP₁ l h₁
-  have e₂ := S.exists_embedding_algClosed hS f₂ hP₂ l h₂
+  have e₁ := S.embedding_ncard_nearby_iterate_preimage_eq hS f₁ hP₁ l h₁
+  have e₂ := S.embedding_ncard_nearby_iterate_preimage_eq hS f₂ hP₂ l h₂
   have hc : (P₁.comap τ.symm.toAlgHom.toRingHom).comap τ.toAlgHom.toRingHom = P₁ := by
     ext a; simp [ValuationSubring.mem_comap]
-  have e₃ := S.exists_embedding_algClosed hS τ.toAlgHom hc l g₁
+  have e₃ := S.embedding_ncard_nearby_iterate_preimage_eq hS τ.toAlgHom hc l g₁
   have d₁ := S.embedding_degree τ.toAlgHom hc (S.embedding_degree f₁ hP₁ c₁)
   have d₂ := S.embedding_degree f₂ hP₂ c₂
   have hτ' : (τ.toAlgHom : commonClosure → commonClosure) ∘ (f₁ ∘ y₁) = f₂ ∘ y₂ := hτ
   rw [hτ'] at e₃ d₁
   rw [← e₁, ← e₂, ← e₃]
-  exact le_antisymm (S.exists_valuation_ext hS l g₂ d₂ d₁) (S.exists_valuation_ext hS l g₂ d₁ d₂)
+  exact le_antisymm (S.ncard_nearby_iterate_preimage_le_of_same_center hS l g₂ d₂ d₁) (S.ncard_nearby_iterate_preimage_le_of_same_center hS l g₂ d₁ d₂)
 theorem exists_unique_bounded_local_degree (l : ℕ) {D : Ideal S.R} (h : D.IsPrime) (h' : S.I ≤ D) :
     ∃ e, 0 < e ∧ e ≤ S.d ^ (l * S.n) ∧ S.Loc l D e ∧ ∀ e', S.Loc l D e' → e' = e := by
   obtain ⟨Ω₀, _, _, _, y₀, hY0Spec, hg₀, hc₀⟩ := S.exists_point_divisor h h'
@@ -3308,7 +3308,7 @@ theorem aeval_bind_iterate_eq (l : ℕ) (y : S.ι → Ω) (ρ : S.R) :
     exact ih (S.map_mem2 y)
 
 omit hS in
-theorem algHom_valuation_le {L : Type} [Field L] [Algebra k L] (φ : Ω →ₐ[k] L) (l : ℕ)
+theorem algHom_iterate_map_comp {L : Type} [Field L] [Algebra k L] (φ : Ω →ₐ[k] L) (l : ℕ)
     (y : S.ι → Ω) : S.map_mem2^[l] (φ ∘ y) = φ ∘ S.map_mem2^[l] y := by
   induction l generalizing y with
   | zero => rfl
@@ -3482,7 +3482,7 @@ theorem loc_iterate_bound {l Λ : ℕ} {D : Ideal S.R} (h : D.IsPrime) (h' : S.I
     rw [Polynomial.map_pow, Polynomial.map_sub, Polynomial.map_X, Polynomial.map_C,
       ValuationSubring.coe_subtype, hg w (hFiberMem3 w hw'.1 hw'.2)]
   have hx : aeval (S.map_mem2^[l] (ι' ∘ y)) ρ = ι' (aeval y ((⇑(bind₁ S.F))^[l] ρ)) := by
-    rw [algHom_valuation_le, aeval_bind_iterate_eq]
+    rw [algHom_iterate_map_comp, aeval_bind_iterate_eq]
     exact (MvPolynomial.comp_aeval_apply (S.map_mem2^[l] y) ι' ρ).symm
   have hRedNe : (red.comp ev) ρ ≠ 0 := by
     intro h0
@@ -3523,7 +3523,7 @@ theorem loc_iterate_bound {l Λ : ℕ} {D : Ideal S.R} (h : D.IsPrime) (h' : S.I
     rw [algHom_adjoin_map]
     exact hOnY3
   have happ : S.map_mem2^[l] (ι' ∘ y') = S.map_mem2^[l] (ι' ∘ y) := by
-    rw [algHom_valuation_le, algHom_valuation_le, hYOn]
+    rw [algHom_iterate_map_comp, algHom_iterate_map_comp, hYOn]
   refine ⟨(S.finite_iterate_fiber2 l _).mem_toFinset.mpr ⟨hOn, happ⟩, ?_⟩
   show red (g (ι' ∘ y')) = red (g (ι' ∘ y))
   rw [← sub_eq_zero, ← map_sub, hDecompEq4]
@@ -4192,7 +4192,7 @@ theorem divisor_valuation_pos {O : ValuationSubring Ω} {y : S.ι → Ω} {D : I
     rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
     exact S.divisor_valuation_le hS ih
 
-theorem divisor_valuation_eq {O : ValuationSubring Ω} {y y' : S.ι → Ω} {D : Ideal S.R} (h : IsValuationCenter O y D)
+theorem valuation_iterate_map_sub_lt_one {O : ValuationSubring Ω} {y y' : S.ι → Ω} {D : Ideal S.R} (h : IsValuationCenter O y D)
     (hc : ∀ i, O.valuation (y' i - y i) < 1) (n : ℕ) :
     ∀ i, O.valuation (S.map_mem2^[n] y' i - S.map_mem2^[n] y i) < 1 := by
   induction n with
@@ -4270,7 +4270,7 @@ theorem loc_mono {l l' e e' : ℕ} {D : Ideal S.R} (h : S.Loc l D e) (h' : S.Loc
     simp only [Finset.mem_coe, Set.Finite.mem_toFinset] at hy' ⊢
     simp only [controlled_approx_of_same_point, Set.mem_ofPred_eq] at hy' ⊢
     obtain ⟨h1, h2, h3⟩ := hy'
-    refine ⟨S.on_iterate_n hS h1 l, ?_, S.divisor_valuation_eq hS ⟨hO, hMemO15, hD⟩ h3 l⟩
+    refine ⟨S.on_iterate_n hS h1 l, ?_, S.valuation_iterate_map_sub_lt_one hS ⟨hO, hMemO15, hD⟩ h3 l⟩
     rw [← hIterAdd, ← hIterAdd, h2]
 omit hS in
 theorem valuationSubring_mem_iff {K : Type} [Field K] (A : ValuationSubring K) (x : K) :
@@ -4757,7 +4757,7 @@ theorem finitePreimages_iff {D : Ideal S.R} (h : S.IsPrimeDivisor D) :
     show S.push^[(j * π - j) % π] D = D'
     rw [hper.iterate_mod_apply, ← hLeD2, hRenamed]
 omit [IsAlgClosed k] hS in
-theorem indep_bot_iff_alg (s : Set Ω) : translateWitt (⊥ : IntermediateField k Ω) s = translateWitt k s := by
+theorem trdeg_adjoin_bot_eq3 (s : Set Ω) : translateWitt (⊥ : IntermediateField k Ω) s = translateWitt k s := by
   unfold translateWitt
   have h0 : Algebra.trdeg k (⊥ : IntermediateField k Ω) = 0 := by
     rw [trdeg_eq_zero_iff]; infer_instance
@@ -4834,7 +4834,7 @@ theorem divisor_algClosed_point [IsAlgClosed Ω] {D : Ideal S.R} (h : S.IsPrimeD
     rw [hm] at this
     exact_mod_cast this
   have hTransDegEq : translateWitt (⊥ : IntermediateField k Ω) (Set.range hyPos) = (m : Cardinal) := by
-    rw [indep_bot_iff_alg, BoundContext.D.trdeg_eq_of_generators, hGenSpec2, hm]
+    rw [trdeg_adjoin_bot_eq3, BoundContext.D.trdeg_eq_of_generators, hGenSpec2, hm]
   have hIterBound := S.degree_pos_of_on ⊥ hOn hTransDegEq π
   rw [hGenEq2, bot_sup_eq, bot_sup_eq] at hIterBound
   have hDegreeEq12 : S.degree4 ⊥ z = S.degree4 ⊥ hyPos := S.degree_bot_eq_of_defect_ideal_eq (hz.trans hGenSpec2.symm)
@@ -5757,7 +5757,7 @@ theorem finite_orbit_set (c D : Ideal S.R) :
       _ = D := hm
 
 omit hS in
-theorem biUnion_finset_eq {α β : Type} (s : Finset β) (T : β → Set α) :
+theorem ncard_biUnion_finset_le {α β : Type} (s : Finset β) (T : β → Set α) :
     (⋃ b ∈ s, T b).ncard ≤ ∑ b ∈ s, (T b).ncard := by
   classical
   refine Finset.induction_on s ?_ ?_
@@ -5814,7 +5814,7 @@ theorem gp_algClosed_point [IsAlgClosed Ω] {y : S.ι → Ω} (hy : S.GeneralPos
     (S.finite_iterate_fiber2 l y).subset (Set.iUnion₂_subset fun D' _ y' hy' => ⟨hy'.1, hy'.2.1⟩)
   have hNcardLe : {y' | S.On2 y' ∧ S.map_mem2^[l] y' = y ∧ ∃ D', IsValuationCenter O y' D' ∧ ¬ S.GridBoundary C D'}.ncard ≤
       ∑ D' ∈ hΦ.toFinset, (T D').ncard :=
-    (Set.ncard_le_ncard hsub hfin).trans (biUnion_finset_eq _ _)
+    (Set.ncard_le_ncard hsub hfin).trans (ncard_biUnion_finset_le _ _)
   have hper : ∀ D' ∈ hΦ.toFinset,
       ((T D').ncard : ℝ) ≤ cf D' * M0 * r ^ l * (S.d : ℝ) ^ (l * S.n) := by
     intro D' hD'
@@ -5899,7 +5899,7 @@ theorem family_prime_valuation {ι : Type} {O : ValuationSubring Ω} {y : ι →
     exact lt_irrefl _ hab
 
 omit hS [IsAlgClosed k] in
-theorem family_prime_valuation_le {ι : Type} {O : ValuationSubring Ω} {y : ι → Ω}
+theorem isValuationCenter_unique {ι : Type} {O : ValuationSubring Ω} {y : ι → Ω}
     {P P' : Ideal (MvPolynomial ι k)} (hc : IsValuationCenter O y P) (hc' : IsValuationCenter O y P') : P = P' :=
   Ideal.ext fun Q => (hc.2.2 Q).trans (hc'.2.2 Q).symm
 
@@ -5939,7 +5939,7 @@ theorem gp_valuation {y : S.ι → Ω} (hy : S.GeneralPosition2 y) {O : Valuatio
     have hmem : ∀ i, S.map_mem2^[l] y i ∈ O :=
       S.valuation_on_point hc.1 (le_of_eq (Eq.symm hz)) hc.2.1
     obtain ⟨D', hc'⟩ := valuation_family_over_eq hc.1 hmem
-    have hPushEq3 : S.push D' = D := family_prime_valuation_le (S.prime_valuation_point hc') hc
+    have hPushEq3 : S.push D' = D := isValuationCenter_unique (S.prime_valuation_point hc') hc
     have hprime : D'.IsPrime := family_prime_valuation hc'
     have hI : S.I ≤ D' := fun P hP => by
       have h0 : P ∈ defectIdeal k (S.map_mem2^[l] y) := by
@@ -6312,7 +6312,7 @@ theorem backwardOrbit_shift {y : ℤ → S.ι → Ω} (h : S.isGenericBackwardOr
     rw [Function.iterate_succ_apply, ← add_assoc, h.2, ih]
 
 omit hS in
-theorem backwardOrbit_le {y : ℤ → S.ι → Ω} (h : S.isGenericBackwardOrbit y) {c b : ℤ} (hcb : c ≤ b) :
+theorem backwardOrbit_iterate_map_eq {y : ℤ → S.ι → Ω} (h : S.isGenericBackwardOrbit y) {c b : ℤ} (hcb : c ≤ b) :
     S.map_mem2^[(b - c).toNat] (y b) = y c := by
   have := S.backwardOrbit_shift h c (b - c).toNat
   have e : c + ((b - c).toNat : ℤ) = b := by omega
@@ -6457,10 +6457,10 @@ theorem IsAdmissibleZeta.of_algClosed_meet [IsAlgClosed Ω] {y y' : ℤ → S.ι
   have hcb : min a b ≤ b := min_le_right _ _
   have hca : min a b ≤ a := min_le_left _ _
   have hyc : y (min a b) = y' (min a b) := by
-    rw [← S.backwardOrbit_le h.hShift10 hca, ← S.backwardOrbit_le h.targetCondition hca, ha]
-  have hIterYb : S.map_mem2^[(b - min a b).toNat] (y b) = y (min a b) := S.backwardOrbit_le h.hShift10 hcb
+    rw [← S.backwardOrbit_iterate_map_eq h.hShift10 hca, ← S.backwardOrbit_iterate_map_eq h.targetCondition hca, ha]
+  have hIterYb : S.map_mem2^[(b - min a b).toNat] (y b) = y (min a b) := S.backwardOrbit_iterate_map_eq h.hShift10 hcb
   have hIterYPrime : S.map_mem2^[(b - min a b).toNat] (y' b) = y (min a b) := by
-    rw [hyc]; exact S.backwardOrbit_le h.targetCondition hcb
+    rw [hyc]; exact S.backwardOrbit_iterate_map_eq h.targetCondition hcb
   have hcc : IsValuationCenter O (y (min a b)) (S.push^[(b - min a b).toNat] D) := by
     have := S.divisor_valuation_ge hc (b - min a b).toNat
     rwa [hIterYb] at this
@@ -6518,11 +6518,11 @@ theorem IsAdmissibleZeta.of_algClosed_meet [IsAlgClosed Ω] {y y' : ℤ → S.ι
   obtain ⟨D₄, hD4Spec⟩ := valuation_family_over_max _ hDoubleComapD.1 hmem
   have hPushDOne : S.push^[(max b₂ (max b₁ b) - max b₁ b).toNat] D₄ = D₁ := by
     have := S.divisor_valuation_ge hD4Spec (max b₂ (max b₁ b) - max b₁ b).toNat
-    rw [S.backwardOrbit_le h.hShift10 hle₁] at this
+    rw [S.backwardOrbit_iterate_map_eq h.hShift10 hle₁] at this
     exact family_divisor_valuation this hDoubleComapDOne
   have hPushD : S.push^[(max b₂ (max b₁ b) - b).toNat] D₄ = D := by
     have := S.divisor_valuation_ge hD4Spec (max b₂ (max b₁ b) - b).toNat
-    rw [S.backwardOrbit_le h.hShift10 hle] at this
+    rw [S.backwardOrbit_iterate_map_eq h.hShift10 hle] at this
     exact family_divisor_valuation this hDoubleComapD
   have hILeDFour : S.I ≤ D₄ := fun P hP => (hD4Spec.2.2 P).2 (by
     have : aeval (y (max b₂ (max b₁ b))) P = 0 := RingHom.mem_ker.1 ((h.hShift10.1 _).ge hP)
@@ -6534,14 +6534,14 @@ theorem IsAdmissibleZeta.of_algClosed_meet [IsAlgClosed Ω] {y y' : ℤ → S.ι
     (fun j c hc => hPushAux j c (Set.mem_union_left _ hc))
     (fun j c hc => hDThreeSpec j c (Set.mem_union_left _ hc))).1
   have hWitness := S.gp_valuation_iterate hS (l := (max b₂ (max b₁ b) - b).toNat) (h.hShift10.1 _) hD
-    (by rw [S.backwardOrbit_le h.hShift10 hle]; exact hDoubleComapD) hf
-  rw [S.backwardOrbit_le h.hShift10 hle] at hWitness
+    (by rw [S.backwardOrbit_iterate_map_eq h.hShift10 hle]; exact hDoubleComapD) hf
+  rw [S.backwardOrbit_iterate_map_eq h.hShift10 hle] at hWitness
   have hB₂ : valuesCoveredBy ((O.comap (τ₁ : Ω →+* Ω)).comap (τ₂ : Ω →+* Ω)) (S.kerFixedField (y' b))
       (S.kerFixedField (y b)) := by
     intro x hx'
     have hx'' : x ∈ S.kerFixedField (y' (max b₂ (max b₁ b))) := by
       have := S.kerFixedField_iterate_le (y := y' (max b₂ (max b₁ b))) (max b₂ (max b₁ b) - b).toNat
-      rw [S.backwardOrbit_le h.targetCondition hle] at this
+      rw [S.backwardOrbit_iterate_map_eq h.targetCondition hle] at this
       exact this hx'
     obtain ⟨x₁, hx₁, e₁⟩ := hx x hx''
     obtain ⟨x₂, hx₂, e₂⟩ := hWitness x₁ hx₁
@@ -6580,7 +6580,7 @@ theorem family_valuation_ideal {ι : Type} {z : ι → Ω} {O : ValuationSubring
   | mul_X p i hp => rw [map_mul, aeval_X]; exact mul_mem hp (hz i)
 
 omit hS in
-theorem family_valuation_ideal_le {ι : Type} {z : ι → Ω} {O : ValuationSubring Ω}
+theorem isValuationCenter_unique2 {ι : Type} {z : ι → Ω} {O : ValuationSubring Ω}
     {E E' : Ideal (MvPolynomial ι k)} (h : IsValuationCenter O z E) (h' : IsValuationCenter O z E') : E = E' :=
   Ideal.ext fun P => (h.2.2 P).trans (h'.2.2 P).symm
 
@@ -6661,7 +6661,7 @@ theorem IsAdmissibleZeta.symm {y y' : ℤ → S.ι → Ω} (h : S.IsAdmissibleZe
     have he : y (b - ((b - a).toNat : ℤ)) = y' (b - ((b - a).toNat : ℤ)) :=
       S.backwardOrbit_meet h.hShift10 h.targetCondition ha (by omega)
     rw [he] at c2
-    rw [← d2, family_valuation_ideal_le c2 c1, d1]
+    rw [← d2, isValuationCenter_unique2 c2 c1, d1]
     exact hD
   exact (hx b O D' D hD' hc' hc hf' hf).symm
 omit [IsAlgClosed k] hS in
@@ -6710,7 +6710,7 @@ theorem family_divisor_bound {ι : Type} {O : ValuationSubring Ω} {y : ι → �
     exact lt_irrefl _ hPQ
 
 omit [IsAlgClosed k] hS in
-theorem family_divisor_bound_le {ι : Type} {O : ValuationSubring Ω} {y : ι → Ω}
+theorem isValuationCenter_unique3 {ι : Type} {O : ValuationSubring Ω} {y : ι → Ω}
     {D D' : Ideal (MvPolynomial ι k)} (h : IsValuationCenter O y D) (h' : IsValuationCenter O y D') : D = D' := by
   ext P
   rw [h.2.2, h'.2.2]
@@ -6938,18 +6938,18 @@ theorem IsAdmissibleZeta.trans [IsAlgClosed Ω] {y y' y'' : ℤ → S.ι → Ω}
   have hPushE : S.push^[l] E = D := by
     have := point_divisor_bound_le S hESpec l
     rw [backwardOrbit_shift_eq S hy] at this
-    exact family_divisor_bound_le this hLocalComap
+    exact isValuationCenter_unique3 this hLocalComap
   have hPushEDoublePrime : S.push^[l] E'' = D'' := by
     have := point_divisor_bound_le S hEDoublePrimeSpec l
     rw [backwardOrbit_shift_eq S hDPrime] at this
-    exact family_divisor_bound_le this hComapDDoublePrime
+    exact isValuationCenter_unique3 this hComapDDoublePrime
   have hIndexEq : m + offset + l = m + ((offset + l : ℕ) : ℤ) := by push_cast; ring
   have hComapEPrimeCast : IsValuationCenter (O.comap (τ : Ω →+* Ω)) (y' (m + ((offset + l : ℕ) : ℤ))) E' := by
     rw [← hIndexEq]; exact hComapEPrime
   have hPushEPrime : S.push^[offset + l] E' = S.push^[offset] D := by
     have := point_divisor_bound_le S hComapEPrimeCast (offset + l)
     rw [backwardOrbit_shift_eq S hy'] at this
-    exact family_divisor_bound_le this hLocalYPComap
+    exact isValuationCenter_unique3 this hLocalYPComap
   have hDE : S.IsPrimeDivisor E := backwardOrbit_divisor_le S hy (m + offset) l hESpec (by rw [hPushE]; exact hD)
   have hBetweenEPrime : S.IsPrimeDivisor E' := backwardOrbit_divisor_le S hy' m (offset + l) hComapEPrimeCast (by rw [hPushEPrime]; exact hX2)
   have hfE := hfr (divisor_chain_iterate S l (by rw [hPushE]; exact hf))
@@ -6964,7 +6964,7 @@ theorem IsAdmissibleZeta.trans [IsAlgClosed Ω] {y y' y'' : ℤ → S.ι → Ω}
   have hPushEq2 : S.push^[offset] D'' = S.push^[offset] D := by
     have := point_divisor_bound_le S hCPrime offset
     rw [backwardOrbit_shift_eq S hDPrime, ← hm', ← hm] at this
-    exact family_divisor_bound_le this hLocalY
+    exact isValuationCenter_unique3 this hLocalY
   have hBetween : S.IsPrimeDivisor D'' := backwardOrbit_divisor_le S hDPrime m offset hCPrime (by rw [hPushEq2]; exact hX2)
   have hAux := S.gp_valuation_iterate hS (l := l) (hDPrime.1 (m + offset + l)) hBetween
     (by rw [backwardOrbit_shift_eq S hDPrime]; exact hComapDDoublePrime) (hfr hf'').2
@@ -7822,7 +7822,7 @@ theorem degree_ne_zero_of_shift (hS : S.ShiftChainCondition) : (S.d : k) ≠ 0 :
     le_trans (Nat.le_of_dvd (by omega) hpd) (Nat.le_self_pow (by omega) _)
   nlinarith
 
-theorem exists_scalar_avoid (N : ℕ) (hN : (N : k) ≠ 0) (U : Set k) (hU : U.Finite)
+theorem le_ncard_of_roots_of_unity_mem (N : ℕ) (hN : (N : k) ≠ 0) (U : Set k) (hU : U.Finite)
     (h : ∀ c : k, c ^ N = 1 → c ∈ U) : N ≤ U.ncard := by
   have hsep : (Polynomial.X ^ N - Polynomial.C (1 : k)).Separable :=
     Polynomial.separable_X_pow_sub_C 1 hN one_ne_zero
@@ -7855,7 +7855,7 @@ theorem shiftChain_finitePreimage (hS : S.ShiftChainCondition) (h : S.IsPrimeDiv
   apply ideal_avoid_finite D U
   · intro hfin
     have hd := S.two_le
-    have hle := exists_scalar_avoid (S.d ^ (π * (U.ncard + 1))) (by exact_mod_cast pow_ne_zero _ hdk) U
+    have hle := le_ncard_of_roots_of_unity_mem (S.d ^ (π * (U.ncard + 1))) (by exact_mod_cast pow_ne_zero _ hdk) U
       hfin (fun c hc => ⟨_, hc⟩)
     have h2 : U.ncard + 1 ≤ S.d ^ (π * (U.ncard + 1)) :=
       le_trans (Nat.lt_two_pow_self).le

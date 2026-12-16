@@ -932,7 +932,7 @@ w203477	finsum_add_primeSum_le
 w203479	fixed_of_mem_zpowers
 w203481	top_form_bounds
 w203486	bounded_monomial_decomposition
-w203493	ext_mul_val_le
+w203493	projected_eq_max_coord_valuation_of_dir_val_eq
 w203495	hPairInput
 w203496	absolute_sum_lower_bound
 w203500	vanishingIdeal_height_le
@@ -2562,7 +2562,7 @@ w209392	hIntegralBound10
 w209394	masked_pushforward_shift
 w209400	hTransfer36
 w209409	tendsto_qexp_constant_at_im_infty
-w209413	exists_weighted_gauss_valuation
+w209413	shifted_weighted_valuation_eq_gauss_value
 w209418	power_series_of_square_power_series
 w209427	restrictRingEquiv
 w209429	mdiff_discriminantTwist
@@ -2862,7 +2862,7 @@ w210497	hTagRight
 w210499	CMAndModularLevelBounds
 w210502	asympMonotone_weightedStack
 w210504	torsion_action_hom_spec
-w210511	exists_power_mod_principal
+w210511	mem_sup_span_singleton_of_mul_mem
 w210512	octic_map_comm
 w210513	hScaleEstimate6
 w210514	cocycle_coxeter_pow_lt
@@ -3045,7 +3045,7 @@ w211167	totalVGram
 w211169	mapBivariate
 w211173	boundedCoeffAlgebra
 w211175	isMatrix_row
-w211178	derivation_max_eq_of_error_bound
+w211178	val_half_symbol_combination_le_log_deriv
 w211186	exists_common_prime_pos_totalDegree
 w211197	GeometricHypotheses
 w211200	map_real_span_mem
@@ -3739,7 +3739,7 @@ w213736	shiftDerivation_cons
 w213738	integrality_alternative
 w213741	inverse_normalization_identity
 w213750	hBetaTPowLeG
-w213752	charP_prod_val_eq
+w213752	projected_quartic_mul_le_max_coord_valuation_pow
 w213754	hPhiX3
 w213756	hCoeffProd
 w213758	local_concentration_of_inputs
@@ -4689,7 +4689,7 @@ w217203	dim_le_of_nonzero_le
 w217205	real_analyticAt_star_dot
 w217210	sameValueAt
 w217217	hZStepsIn
-w217218	backwardOrbit_le
+w217218	backwardOrbit_iterate_map_eq
 w217225	twisted_derivative_isSplitGadget
 w217228	analyticAt_weightTwelveCombination
 w217230	cauchySeq_of_asymptotic
@@ -5976,7 +5976,7 @@ w221816	common_affine_embedding_refinement_aux
 w221817	kappa17_cast_eq
 w221819	countable_torus_elements
 w221824	exists_preimage_of_mem_regular
-w221825	place_order_nonneg_iff
+w221825	place_eq_one_iff_order_eq_zero
 w221828	height_outside_locus_of_conductor
 w221829	hWitnessAux3
 w221830	holomorphic_ev_section_of_homogeneous
@@ -6372,7 +6372,7 @@ w223243	degree_sub_dim_pole_multiples_bdd
 w223244	twistedDegreeSupport
 w223247	isOpenQuotientMap_realVecToTorus
 w223250	SpecializationHomExists
-w223253	gauss_value_add_le_max
+w223253	gauss_value_zero_eq_zero
 w223256	weighted_selection_of_exchange
 w223264	sign_mul_eq_mul_sign
 w223266	hodge_conj_commutant_constant
@@ -6443,7 +6443,7 @@ w223525	index_bound_constant_eq_nat
 w223526	hSupLeR
 w223527	hSizeG2
 w223528	homogenizedQuotientCharpoly
-w223530	val_two_add_lt
+w223530	val_eq_pow_eight_of_sub_sq_eq_two_mul
 w223532	reductions_close_for_most_primes
 w223536	algIndep_res_lam_of_algIndep
 w223539	hProjFixes
@@ -7052,7 +7052,7 @@ w225751	hPsiNonneg2
 w225752	error_sum_le_inv_pow
 w225754	eq_one_of_dim_order_zero7
 w225757	descend_special_j_multiplier
-w225759	real_magnitude_le_iff_of_order_zero
+w225759	le_of_real_magnitude_le_of_order_zero
 w225763	map_comap_eq_of_equal_composites
 w225766	exists_frame
 w225770	closure_is_alg_closure_rat
@@ -7228,7 +7228,7 @@ w226332	hwAux
 w226333	hMulMem6
 w226347	diagonalProduct_conj
 w226348	mem_cube_iff
-w226359	val_const_mul_le
+w226359	max_coord_valuation_eq_max_max
 w226361	dist_sq_le_of_gram_bounds
 w226363	hLatticeEndomorphism
 w226364	reindex_basisVector
@@ -7689,7 +7689,7 @@ w228035	valuation_bound_exponent_le_144
 w228038	isDomain_tensor_finite_ext
 w228040	EmptyIndexExclusionSomeNoPairing
 w228044	exp_neg_error_le_density
-w228061	ext_add_val_eq
+w228061	dir_val_weighted_symbol_le_of_primary_bound
 w228062	WeierstrassPoleLimits
 w228063	sum_fibre_eq_trace
 w228068	FlatZeroOfBoundedExact
@@ -7745,7 +7745,7 @@ w228260	trace_pairing_neg_swap
 w228262	mixed_loop_stable_of_disabled
 w228263	ThetaShellNonvanishingImplication
 w228265	PairSubspaces
-w228266	charP_cube_val_eq
+w228266	dir_val_lt_of_projected_lt
 w228270	hLogMono2
 w228274	pairing_add_partition_sub_entropy_le
 w228276	pointwise_iff_exists_witness_data
@@ -10360,7 +10360,7 @@ w237730	mem_span_exterior_products
 w237733	norm_term_smul_le
 w237735	twisted_exp_eq_exp_of_deriv_zero
 w237736	order_neg_of_dim_zero_of_one_lt
-w237737	integral_closure_is_dedekind
+w237737	exists_prime_center_of_aeval_lt_one
 w237742	toFrac_eq_zero_iff
 w237743	transport_of_value_condition
 w237745	hDegBound
@@ -12368,7 +12368,7 @@ w244879	LocalReduction
 w244883	agree_off_mono
 w244889	hMulOneLeMulRho
 w244890	hAdjoinTPrimeLe
-w244892	frame_differential_error_le
+w244892	first_chart_expression_reorder_sub_eq
 w244894	map_coord_transpose_le_inf_comap
 w244896	hMul5
 w244899	exists_const_dvd_in_quotient
@@ -12454,7 +12454,7 @@ w245187	hAdjoinTop21
 w245197	exists_pow_norm_lt
 w245198	measurableSet_bounded_ratios
 w245201	sum_log_prime_norm_le_log_norm
-w245204	approx_error_square_le
+w245204	normalized_rank_weight_eq_val_half_symbol_pow_seven
 w245209	scales_card_mul_variance_le_two
 w245212	isIntegral_of_mem_subalgebra4
 w245214	hValuationAux10
@@ -15023,7 +15023,7 @@ w254185	AnalyticDiskNormBound
 w254189	directionalTaylorSeries
 w254198	local_growth_parameters_bound
 w254199	hLocalSwap
-w254201	mem_integerRing_iff
+w254201	exists_mem_integer_ring_eq_mul_of_norm_le
 w254209	IsRootOfBoundedPoly
 w254211	packed_nat_lt_product
 w254213	HasBoundedInverseDegree
@@ -15083,7 +15083,7 @@ w254393	heFixP
 w254397	exists_line_frequently_ne_zero2
 w254398	withinBounds_zero
 w254399	exists_aux_left_nondegenerate
-w254400	valuation_selected_eq_of_sub_lt
+w254400	val_unit_mul_add_add_le_max
 w254401	sq_nonzero_order_zero
 w254402	exists_integral_multiple7
 w254404	neg_lift_profile_comparison_le
@@ -15575,7 +15575,7 @@ w256165	fourierSample_decay
 w256168	thetaScalingStep
 w256175	height_unit_equation_vector_le
 w256183	weightedHomog_mul_mem
-w256187	base_place_order_inv
+w256187	base_place_order_npow
 w256188	pullbackApprox_monotone
 w256189	mem_of_fixed_by_aut_over_intermediate
 w256195	hqLeScaled
@@ -17728,7 +17728,7 @@ w263909	normalization_pow_le_comap
 w263926	octic_vanishes_on_curve_image
 w263940	prependOne_ne_zero
 w263952	AlgebraicRelations2
-w263955	coords_val_diff_le
+w263955	pair_valuation_sup_comp_perm
 w263956	hFactorEq13
 w263960	HasUniformProfileBounds
 w263965	functionField_fg
@@ -18999,7 +18999,7 @@ w268431	gridBoundary
 w268432	restrict_model_ext
 w268434	re_im_eq_zero_of_combo
 w268441	wronskian_eq_det_chart_jet
-w268445	valuation_lt_one_of_order_one
+w268445	valuation_order_map_npow
 w268449	LineConeEquality
 w268451	level3_orbit_relation_criterion_holds
 w268453	RegulatorBasisHeightBound
@@ -19085,7 +19085,7 @@ w268796	FewSectionsProof
 w268799	smul_torsion_coordinates
 w268801	hGeometricData
 w268812	flatten_mul
-w268813	prod_le_prod_perm
+w268813	sup_univ_eq_of_equiv
 w268820	differentialOrder_transportPlace
 w268822	bivariateToNested_nestedToBivariate
 w268827	RationalRootBasisExists
@@ -19641,7 +19641,7 @@ w270675	scheme_contraction_input
 w270677	slice_coeff
 w270684	pairing_mem_symm_iff
 w270689	lam_etale
-w270691	val_a_le_of
+w270691	max_coord_valuation_eq_of_same_values
 w270703	FieldExtensions6
 w270707	factorial_product_index_bound
 w270708	pair_one_reachable
@@ -20152,7 +20152,7 @@ w272497	FrobeniusLiftReindexing
 w272498	DiscriminantOfAdjoin
 w272501	admissibleCoordinatesOfLe
 w272504	hGLe5
-w272505	ext_sq_val_le
+w272505	projected_eq_max_coord_valuation_of_forall_dir_val_eq3
 w272506	hC10Eq
 w272512	mul_add_one_le_ten_mul
 w272514	hComparison10
@@ -20477,7 +20477,7 @@ w273619	lintegral_complex_radial_lt_top
 w273629	hEtaApprox
 w273630	exists_glue_hom
 w273633	hGrowthPos
-w273635	real_gauss_coeff_le
+w273635	chosen_directional_valuation_polynomial_eq
 w273638	finsum_mem_const_eq_ncard_mul
 w273642	toHeightRestricts2
 w273649	hDJoint
@@ -25600,11 +25600,11 @@ w292258	boundary_center_step_center_of_lt
 w292261	hSumSuccBound
 w292283	derivative_specialise
 w292288	hLiftSpec14
-w292290	coordinate_ring_trdeg_eq
+w292290	coordinate_ring_trdeg_le
 w292293	hProd8
 w292298	bounded_sub_log_model
 w292302	witt_derivation_lift_binary_eq_zero
-w292307	newton_step_val_lt
+w292307	scaled_deleted_row_minor_reorder_two
 w292309	exists_continuous_section
 w292311	matrix_eq_of_killing_pairing
 w292312	bounded_pderiv5

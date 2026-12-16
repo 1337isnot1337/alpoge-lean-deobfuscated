@@ -113,7 +113,7 @@ theorem gauss_value_one {R Γ₀ : Type} [Field R] [LinearOrderedCommGroupWithZe
   · exact Polynomial.leadingCoeff_ne_zero.2 hP ((Valuation.zero_iff φ).1 h1)
   · exact pow_ne_zero _ hg h1
 
-theorem gauss_value_add_le_max {R Γ₀ : Type} [Field R] [LinearOrderedCommGroupWithZero Γ₀]
+theorem gauss_value_zero_eq_zero {R Γ₀ : Type} [Field R] [LinearOrderedCommGroupWithZero Γ₀]
     (φ : Valuation R Γ₀) (g : Γ₀) :
     gaussValue2 φ g 0 = 0 := by
   simp only [gaussValue2, Polynomial.support_zero, Finset.sup_empty]
@@ -165,9 +165,9 @@ theorem gauss_value_mul {R Γ₀ : Type} [Field R] [LinearOrderedCommGroupWithZe
     (P Q : R[X]) :
     gaussValue2 φ g (P * Q) = gaussValue2 φ g P * gaussValue2 φ g Q := by
   by_cases hP : P = 0
-  · simp [hP, gauss_value_add_le_max]
+  · simp [hP, gauss_value_zero_eq_zero]
   by_cases hQ : Q = 0
-  · simp [hQ, gauss_value_add_le_max]
+  · simp [hQ, gauss_value_zero_eq_zero]
   refine le_antisymm (gauss_value_mul_ge φ hg P Q) ?_
   obtain ⟨i, hi, hi'⟩ := coeff_weight_le_gauss_value φ hg P hP
   obtain ⟨j, hj, hj'⟩ := coeff_weight_le_gauss_value φ hg Q hQ
@@ -202,7 +202,7 @@ def gaussValuation2 {R Γ₀ : Type} [Field R] [LinearOrderedCommGroupWithZero �
     (φ : Valuation R Γ₀) {g : Γ₀} (hg : g ≠ 0) :
     Valuation R[X] Γ₀ where
   toFun := gaussValue2 φ g
-  map_zero' := gauss_value_add_le_max φ g
+  map_zero' := gauss_value_zero_eq_zero φ g
   map_one' := by
     show gaussValue2 φ g 1 = 1
     rw [gaussValue2, ← Polynomial.C_1, Polynomial.support_C one_ne_zero, Finset.sup_singleton]
@@ -210,7 +210,7 @@ def gaussValuation2 {R Γ₀ : Type} [Field R] [LinearOrderedCommGroupWithZero �
   map_mul' := gauss_value_mul φ hg
   map_add_le_max' := gauss_value_mul_le φ g
 
-theorem exists_weighted_gauss_valuation (p : ℕ) [Fact p.Prime] (a : PadicClosure2 p) (t : Bool) (s : ℝ) (k : ℤ)
+theorem shifted_weighted_valuation_eq_gauss_value (p : ℕ) [Fact p.Prime] (a : PadicClosure2 p) (t : Bool) (s : ℝ) (k : ℤ)
     (φ : Valuation (PadicClosure2 p) Γ) (hφ : ∀ c, c ≠ 0 → φ c = mk (if t then Real.log ‖c‖ else 0) 0)
     (P : (PadicClosure2 p)[X]) : shiftedWeightedPolynomialValuation a t s k P = gaussValue2 φ (mk s k) (ex a P) := by
   unfold shiftedWeightedPolynomialValuation gaussValue2
@@ -240,7 +240,7 @@ theorem exists_ratfunc_gauss_valuation (p : ℕ) [Fact p.Prime] (a : PadicClosur
     exact gauss_value_one _ (mk_ne_zero4 s k)
       (expansion_ne_zero a (nonZeroDivisors.ne_zero hP)) hsupp
   refine ⟨V.extendToLocalization hS (PadicRatFunc2 p), fun P => ?_⟩
-  rw [Valuation.extendToLocalization_apply_map_apply, exists_weighted_gauss_valuation p a t s k φ hφ]
+  rw [Valuation.extendToLocalization_apply_map_apply, shifted_weighted_valuation_eq_gauss_value p a t s k φ hφ]
   rfl
 
 def chosenDirectionalValuation {p : ℕ} [Fact p.Prime] (a : PadicClosure2 p) (t : Bool) (s : ℝ) (k : ℤ) : Valuation (PadicRatFunc2 p) Γ :=
@@ -959,7 +959,7 @@ theorem approx_log_coeff_sum_bound {p : ℕ} [Fact p.Prime] {l : PadicClosure2 p
   exact (padic_norm_add_le_max _ _).trans (max_le ((padic_norm_add_le_max _ _).trans
     (max_le ((padic_norm_add_le_max _ _).trans (max_le hMulDefectBound hCqDefectBound)) hPowDefectBound)) hCLogCBound)
 
-theorem real_gauss_coeff_le {p : ℕ} [Fact p.Prime] (a : PadicClosure2 p) (s : ℝ) (P : (PadicClosure2 p)[X]) :
+theorem chosen_directional_valuation_polynomial_eq {p : ℕ} [Fact p.Prime] (a : PadicClosure2 p) (s : ℝ) (P : (PadicClosure2 p)[X]) :
     chosenDirectionalValuation a true s 0 (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) P) = shiftedWeightedPolynomialValuation a true s 0 P :=
   Classical.choose_spec (exists_ratfunc_gauss_valuation p a true s 0) P
 
@@ -967,7 +967,7 @@ theorem real_gauss_le_of_coeff_bounds {p : ℕ} [Fact p.Prime] (a : PadicClosure
     (hn : (ex a P).coeff n ≠ 0) :
     mk (Real.log ‖(ex a P).coeff n‖ + n * s) 0 ≤
       chosenDirectionalValuation a true s 0 (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) P) := by
-  rw [real_gauss_coeff_le]
+  rw [chosen_directional_valuation_polynomial_eq]
   unfold shiftedWeightedPolynomialValuation
   have h := Finset.le_sup (f := fun n : ℕ => mk ((if true then Real.log ‖(ex a P).coeff n‖ else 0) +
     (n : ℝ) * s) (0 * (n : ℤ))) (mem_support_iff.mpr hn)
@@ -976,7 +976,7 @@ theorem real_gauss_le_of_coeff_bounds {p : ℕ} [Fact p.Prime] (a : PadicClosure
 theorem real_gauss_mono {p : ℕ} [Fact p.Prime] (a : PadicClosure2 p) (s t : ℝ) (P : (PadicClosure2 p)[X])
     (h : ∀ n, (ex a P).coeff n ≠ 0 → Real.log ‖(ex a P).coeff n‖ + n * s ≤ t) :
     chosenDirectionalValuation a true s 0 (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) P) ≤ mk t 0 := by
-  rw [real_gauss_coeff_le]
+  rw [chosen_directional_valuation_polynomial_eq]
   unfold shiftedWeightedPolynomialValuation
   refine Finset.sup_le fun n hn => ?_
   simp only [↓reduceIte, zero_mul]
@@ -2738,7 +2738,7 @@ theorem adjoin_le_pole_subalgebra {p : ℕ} [Fact p.Prime] {Z : Finset (PadicClo
   · rw [← e, inv_div, div_eq_mul_inv]
     exact mul_mem (map_polynomial_mem_pole_subalgebra Z _) hnm
 
-theorem exists_pole_denominator {p : ℕ} [Fact p.Prime] (Z : Finset (PadicClosure2 p)) {g : PadicRatFunc2 p}
+theorem inv_denom_mem_pole_subalgebra {p : ℕ} [Fact p.Prime] (Z : Finset (PadicClosure2 p)) {g : PadicRatFunc2 p}
     (hg : g ∈ poleSubalgebra Z) : (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) g.denom)⁻¹ ∈ poleSubalgebra Z := by
   obtain ⟨P, n, rfl⟩ := hg
   refine inv_mem_of_dvd_pole_polynomial Z (n := n) (RatFunc.denom_ne_zero _) ?_
@@ -2758,7 +2758,7 @@ theorem denom_roots_subset_poles {p : ℕ} [Fact p.Prime] (Z : Finset (PadicClos
 
 theorem generator_pencil_mem_pole_subalgebra {p : ℕ} [Fact p.Prime] (Z : Finset (PadicClosure2 p)) (l : PadicClosure2 p → PadicClosure2 p) (b : PadicClosure2 p)
     {g : PadicRatFunc2 p} (hg : g ∈ poleSubalgebra Z) : ratFuncApproximateDerivation l b g ∈ poleSubalgebra Z := by
-  have hd := exists_pole_denominator Z hg
+  have hd := inv_denom_mem_pole_subalgebra Z hg
   unfold ratFuncApproximateDerivation
   rw [div_eq_mul_inv, pow_two, mul_inv]
   exact mul_mem (sub_mem (mul_mem (map_polynomial_mem_pole_subalgebra Z _) (map_polynomial_mem_pole_subalgebra Z _))
@@ -3226,7 +3226,7 @@ theorem exists_affine_zero_of_sign_change (A B lo hi : ℝ) (hle : lo ≤ hi) (h
   obtain ⟨σ, ⟨hs1, hSigmaLtUpper⟩, hs⟩ := intermediate_value_Ioo hle hc ⟨h1, h2⟩
   exact ⟨σ, hs1, hSigmaLtUpper, hs⟩
 
-theorem exists_dominant_expansion_coeff {p : ℕ} [Fact p.Prime] (b : PadicClosure2 p) (P : (PadicClosure2 p)[X]) (hP : P ≠ 0) :
+theorem ex_ne_zero_of_ne_zero {p : ℕ} [Fact p.Prime] (b : PadicClosure2 p) (P : (PadicClosure2 p)[X]) (hP : P ≠ 0) :
     ex b P ≠ 0 := by
   intro h
   apply hP
@@ -3242,7 +3242,7 @@ theorem dominant_coeff_stable_on_interval {p : ℕ} [Fact p.Prime] (b : PadicClo
       shiftedWeightedPolynomialValuation b true hi (-1) P = mk (Real.log ‖(ex b P).coeff n‖ + n * hi) (-1 * n) ∧
       shiftedWeightedPolynomialValuation b true lo 1 P = mk (Real.log ‖(ex b P).coeff n‖ + n * lo) (1 * n) := by
   have hNonzero : (ex b P).support.Nonempty :=
-    Polynomial.support_nonempty.2 (exists_dominant_expansion_coeff b P hP)
+    Polynomial.support_nonempty.2 (ex_ne_zero_of_ne_zero b P hP)
   set L : ℕ → ℝ := fun i => Real.log ‖(ex b P).coeff i‖ with hL
   set mid := (lo + hi) / 2 with hmid
   have hm1 : lo < mid := by rw [hmid]; linarith
@@ -3403,7 +3403,7 @@ theorem finite_range_of_radius_sequence {p : ℕ} [Fact p.Prime] (m : ℕ) (radi
   | base => exact le_rfl
   | succ k hk ih => exact (h k (by omega)).le.trans (ih (by omega))
 
-theorem exists_common_affine_intervals {p : ℕ} [Fact p.Prime] (T : PadicClosure2 p → Set (PadicRatFunc2 p)) (Z : Finset (PadicClosure2 p))
+theorem disc_representatives_eq_of_norm_sub_lt {p : ℕ} [Fact p.Prime] (T : PadicClosure2 p → Set (PadicRatFunc2 p)) (Z : Finset (PadicClosure2 p))
     (m : ℕ) (radiusSequence : ℕ → PadicClosure2 p) (hG : Good p Z T m radiusSequence) (j : ℕ) (y : vec2 Z m radiusSequence)
     (hy : y.1.1 = j + 1) (z : PadicClosure2 p) (hz : ‖z - y.1.2‖ < ‖radiusSequence j‖) :
     discRepresentatives Z (Real.log ‖radiusSequence j‖) z = y.1.2 := by
@@ -3462,7 +3462,7 @@ theorem star_family_affine_on_intervals (p : ℕ) [Fact p.Prime] (l : PadicClosu
     dsimp only at hd heCase
     subst heCase
     obtain ⟨commonIndex, z, rfl, hz⟩ := hd
-    have hc := exists_common_affine_intervals _ Z m radiusSequence hG x.1.1 y commonIndex z.1 hz
+    have hc := disc_representatives_eq_of_norm_sub_lt _ Z m radiusSequence hG x.1.1 y commonIndex z.1 hz
     have hjm : x.1.1 < m := by have := y.2.1; omega
     have hCenterMem6 : y.1.2 ∈ Z := y.2.2.1
     have hlt : Real.log ‖radiusSequence (x.1.1 + 1)‖ < Real.log ‖radiusSequence x.1.1‖ :=
@@ -3492,7 +3492,7 @@ theorem star_family_affine_on_intervals (p : ℕ) [Fact p.Prime] (l : PadicClosu
     dsimp only at hd he
     subst he
     obtain ⟨commonIndex, z, rfl, hz⟩ := hd
-    have hc := exists_common_affine_intervals _ Z m radiusSequence hG x.1.1 y commonIndex z.1 hz
+    have hc := disc_representatives_eq_of_norm_sub_lt _ Z m radiusSequence hG x.1.1 y commonIndex z.1 hz
     have hjm : x.1.1 < m := by have := y.2.1; omega
     have hCenterMem6 : y.1.2 ∈ Z := y.2.2.1
     have hlt : Real.log ‖radiusSequence (x.1.1 + 1)‖ < Real.log ‖radiusSequence x.1.1‖ :=

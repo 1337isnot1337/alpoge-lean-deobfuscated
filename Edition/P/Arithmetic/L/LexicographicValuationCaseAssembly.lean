@@ -491,7 +491,7 @@ theorem matched_derivation_magnitude_eq {K F : Type} [Field K] [Field F] [Algebr
     have h2 : S.projectedUnitValuation g ≠ 0 := (Valuation.ne_zero_iff _).2 hg
     simp only [realMagnitude2, if_neg h1, if_neg h2, S.size d g]
 
-theorem matched_generator_magnitude_eq {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
+theorem real_magnitude_projected_lt_of_projected_lt {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
     (S : DirectionalValuationSystem 2 K F D) {g h : F} (hgh : S.projectedUnitValuation g < S.projectedUnitValuation h) :
     realMagnitude2 (S.projectedUnitValuation g) < realMagnitude2 (S.projectedUnitValuation h) :=
   real_magnitude_lt_of_order_eq hgh ((S.real2 g).trans (S.real2 h).symm)
@@ -715,11 +715,11 @@ theorem dim_eq_of_strict_gap_controlled_base (hA : LocalSymbolBounds) (hS : Radi
     · by_contra hc
       have h1 := real_magnitude_monotone (not_lt.1 hc)
       rw [hw, hw] at h1
-      exact absurd (matched_generator_magnitude_eq S hb1) (not_lt.2 h1)
+      exact absurd (real_magnitude_projected_lt_of_projected_lt S hb1) (not_lt.2 h1)
     · by_contra hc
       have h1 := real_magnitude_monotone (not_lt.1 hc)
       rw [hw, hw] at h1
-      exact absurd (matched_generator_magnitude_eq S hSumLe65) (not_lt.2 h1)
+      exact absurd (real_magnitude_projected_lt_of_projected_lt S hSumLe65) (not_lt.2 h1)
   have hValFirst2 : S.projectedUnitValuation (u 0) = S.projectedUnitValuation (u 1) := by
     have h : u 0 = (u 0 + u 1) + -(u 1) := by ring
     rw [h, Valuation.map_add_eq_of_lt_right _ (by rwa [Valuation.map_neg]), Valuation.map_neg]
@@ -2807,7 +2807,7 @@ theorem seventh_power_bound_of_max_eq (P x y e E : Γ) (hxy : max x e = max y e)
       max_comm (P * z ^ 7), ← max_assoc, max_eq_left hP]
   rw [key x, key y, hxy]
 
-theorem derivation_max_eq_of_error_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
+theorem val_half_symbol_combination_le_log_deriv {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (δ : F → F) (hδ : IsApproximateDerivation2 2 w δ) (h2 : (2 : F) ≠ 0) (g t : F)
     (hg : g ≠ 0) (hRatioNe23 : t ≠ 0) (ht : w t < 1) (h1t : 1 - t ≠ 0) :
     w ((1 - t) * halfSymbol D δ g ((-1) * (g * (1 - t))) + t * halfSymbol D δ g (g * t)) ≤ w (logDeriv2 D g) := by
@@ -2866,7 +2866,7 @@ theorem derivation_seventh_power_comparison {K F : Type} [Field K] [Field F] [Al
     field_simp; ring
   have hh : (v 0 + v 1) / v 3 = v 1 / v 3 * ((v 0 + v 1) / v 1) := by
     field_simp
-  have hJetStep := derivation_max_eq_of_error_bound D w δ hδ h2 (v 1 / v 3) ((v 0 + v 1) / v 1) hg hRatioNe23 hwt hOneSubNe
+  have hJetStep := val_half_symbol_combination_le_log_deriv D w δ hδ h2 (v 1 / v 3) ((v 0 + v 1) / v 1) hg hRatioNe23 hwt hOneSubNe
   rw [← hy, ← hh] at hJetStep
   have hmax := max_valuation_eq_of_sub_le2 w ((1 - (v 0 + v 1) / v 1) * halfSymbol D δ (v 1 / v 3) (v 0 / v 3))
     (-((v 0 + v 1) / v 1 * halfSymbol D δ (v 1 / v 3) ((v 0 + v 1) / v 3))) (w (logDeriv2 D (v 1 / v 3)))
@@ -5393,7 +5393,7 @@ theorem coordinate_sup_swap_halves {F : Type} [Field F] (w : Valuation F Γ) (v 
     fun i => w (v i)
   exact ⟨k, hk.symm⟩
 
-theorem valuation_difference_le_bound {F : Type} [Field F] (w : Valuation F Γ) {x y : F} {N : Γ}
+theorem val_eq_of_le_of_val_add_lt {F : Type} [Field F] (w : Valuation F Γ) {x y : F} {N : Γ}
     (hx : w x = N) (hy : w y ≤ N) (hs : w (x + y) < N) : w y = N := by
   by_contra h
   have hlt : w y < w x := hx ▸ lt_of_le_of_ne hy h
@@ -5471,8 +5471,8 @@ theorem valuation_selection_case_assembly (hA : LocalSymbolBounds) (hS : RadiusP
     obtain rfl | rfl | rfl | rfl : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 := by fin_cases k <;> simp
     · exact absurd hk (ne_of_lt hSwapFirst)
     · exact absurd hk (ne_of_lt hv1)
-    · exact ⟨hk, valuation_difference_le_bound _ hk (hl 3) h23⟩
-    · exact ⟨valuation_difference_le_bound _ hk (hl 2) (by rwa [add_comm] at h23), hk⟩
+    · exact ⟨hk, val_eq_of_le_of_val_add_lt _ hk (hl 3) h23⟩
+    · exact ⟨val_eq_of_le_of_val_add_lt _ hk (hl 2) (by rwa [add_comm] at h23), hk⟩
   have hSumRel4 : S.projectedUnitValuation (v 2) = n746359 S.projectedUnitValuation v := by rw [← hValSpec, hV23Max.1, coordinate_sup_flatten_eq hValSpec]
   have hThirdPos2 : S.projectedUnitValuation (v 3) = n746359 S.projectedUnitValuation v := by rw [← hValSpec, hV23Max.2, coordinate_sup_flatten_eq hValSpec]
   have hScaleEq36 : pairMaxRatio S.projectedUnitValuation v = 1 :=

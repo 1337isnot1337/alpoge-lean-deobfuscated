@@ -2891,7 +2891,7 @@ theorem residue_zero_iff_of_order_nonneg {k K : Type} [Field k] [Field K] [Algeb
   exact h.symm
 
 
-theorem residue_zero_iff_of_mem_placeRing {k K : Type} [Field k] [Field K] [Algebra k K] (v : IndexSet k K) {a : K}
+theorem place_reduce_eq_residue_of_mem2 {k K : Type} [Field k] [Field K] [Algebra k K] (v : IndexSet k K) {a : K}
     (h : a ∈ placeRing v) : reduce2 v a = IsLocalRing.residue (placeRing v) ⟨a, h⟩ := by
   simp [reduce2, h]
 
@@ -2902,7 +2902,7 @@ theorem residue_aeval_of_mem_placeRing {k K ι : Type} [Field k] [Field K] [Alge
   | C a =>
     have h0 : aeval f (C a) ∈ placeRing v := by rw [aeval_C]; exact algebra_map_mem_place_ring v a
     refine ⟨h0, ?_⟩
-    rw [residue_zero_iff_of_mem_placeRing v h0]
+    rw [place_reduce_eq_residue_of_mem2 v h0]
     simp only [aeval_C]
     rfl
   | add p q hp hq =>
@@ -2910,16 +2910,16 @@ theorem residue_aeval_of_mem_placeRing {k K ι : Type} [Field k] [Field K] [Alge
     obtain ⟨h2, e2⟩ := hq
     have h0 : aeval f (p + q) ∈ placeRing v := by rw [map_add]; exact add_mem h1 h2
     refine ⟨h0, ?_⟩
-    rw [residue_zero_iff_of_mem_placeRing v h0, map_add (aeval fun i => reduce2 v (f i)), ← e1, ← e2,
-      residue_zero_iff_of_mem_placeRing v h1, residue_zero_iff_of_mem_placeRing v h2, ← map_add]
+    rw [place_reduce_eq_residue_of_mem2 v h0, map_add (aeval fun i => reduce2 v (f i)), ← e1, ← e2,
+      place_reduce_eq_residue_of_mem2 v h1, place_reduce_eq_residue_of_mem2 v h2, ← map_add]
     congr 1
     exact Subtype.ext (map_add _ _ _)
   | mul_X p i hp =>
     obtain ⟨h1, e1⟩ := hp
     have h0 : aeval f (p * X i) ∈ placeRing v := by rw [map_mul, aeval_X]; exact mul_mem h1 (hf i)
     refine ⟨h0, ?_⟩
-    rw [residue_zero_iff_of_mem_placeRing v h0, map_mul (aeval fun i => reduce2 v (f i)), aeval_X, ← e1,
-      residue_zero_iff_of_mem_placeRing v h1, residue_zero_iff_of_mem_placeRing v (hf i), ← map_mul]
+    rw [place_reduce_eq_residue_of_mem2 v h0, map_mul (aeval fun i => reduce2 v (f i)), aeval_X, ← e1,
+      place_reduce_eq_residue_of_mem2 v h1, place_reduce_eq_residue_of_mem2 v (hf i), ← map_mul]
     congr 1
     exact Subtype.ext (by simp)
 
@@ -2928,7 +2928,7 @@ theorem order_pos_of_residue_zero {k K : Type} [Field k] [Field K] [Algebra k K]
   by_contra hNonzero
   have hlt : v.val a < 1 := lt_of_le_of_ne h hNonzero
   apply hr
-  rw [residue_zero_iff_of_mem_placeRing v h, IsLocalRing.residue_eq_zero_iff, IsLocalRing.mem_maximalIdeal, mem_nonunits_iff]
+  rw [place_reduce_eq_residue_of_mem2 v h, IsLocalRing.residue_eq_zero_iff, IsLocalRing.mem_maximalIdeal, mem_nonunits_iff]
   rintro ⟨w, hw⟩
   have h2 : v.val (((w⁻¹ : (placeRing v)ˣ) : placeRing v) : K) ≤ 1 := ((w⁻¹ : (placeRing v)ˣ) : placeRing v).2
   have h3 : v.val ((w : placeRing v) : K) * v.val (((w⁻¹ : (placeRing v)ˣ) : placeRing v) : K) = 1 := by
@@ -2951,7 +2951,7 @@ theorem residue_aeval_of_order_nonneg {k K ι : Type} [Field k] [Field K] [Algeb
     intro P hP
     obtain ⟨h, e⟩ := residue_aeval_of_mem_placeRing v f hf' P
     apply (algebraicIndependent_iff.1 hr) P
-    rw [← e, hP, residue_zero_iff_of_mem_placeRing v (zero_mem _)]
+    rw [← e, hP, place_reduce_eq_residue_of_mem2 v (zero_mem _)]
     exact map_zero _
   have hA : ∀ a ∈ Algebra.adjoin k (Set.range f), a ∈ placeRing v ∧ (a ≠ 0 → v.val a = 1) := by
     intro a ha

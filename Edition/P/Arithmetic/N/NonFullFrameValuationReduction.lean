@@ -993,7 +993,7 @@ theorem derivation_coordinate_bound {K F : Type} [Field K] [Field F] [Algebra K 
   simp [Fin.succAbove, Fin.lt_def]
   ring
 
-theorem quad_norm_le_max {F : Type} [Field F] (w : Valuation F Γ) (c : Fin 4 → F) :
+theorem max_coord_valuation_klein_four_permute_one {F : Type} [Field F] (w : Valuation F Γ) (c : Fin 4 → F) :
     n746359 w (kleinFourPermute 1 c) = n746359 w c := by
   unfold n746359
   apply le_antisymm
@@ -1046,7 +1046,7 @@ theorem frame_coordinate_bound {K F : Type} [Field K] [IsAlgClosed K] [CharZero 
     have e0 : ¬ w (kleinFourPermute 1 c 0) = n746359 w c := ne_of_lt hc1
     have e2 : w (kleinFourPermute 1 c 2) = n746359 w c := hc3
     unfold chartBound5
-    rw [quad_norm_le_max, if_neg e0, if_pos e2, derivation_norm_bound, map_div₀, map_pow,
+    rw [max_coord_valuation_klein_four_permute_one, if_neg e0, if_pos e2, derivation_norm_bound, map_div₀, map_pow,
       hc3]
   have hQ : w Q = w (derivativeBracket D c 0 1) := by
     rw [show Q = -derivativeBracket D c 0 1 by rw [hQAux]; simp only [derivativeBracket]; ring, w.map_neg]
@@ -2360,7 +2360,7 @@ theorem valuation_pair_of_common_bound {F : Type} [Field F] (w : Valuation F Γ)
     rw [Valuation.map_sub_eq_of_lt_left _ hMulLe33, map_pow, ← hm, max_eq_left h.le] at hb
     exact absurd hb (lt_irrefl _)
 
-theorem quad_norm_le_of_coordinate_bounds {F : Type} [Field F] (w : Valuation F Γ) (g : Fin 4 → F) (N : Γ)
+theorem max_coord_valuation_eq_of_val_eq4 {F : Type} [Field F] (w : Valuation F Γ) (g : Fin 4 → F) (N : Γ)
     (h : ∀ k, w (g k) = N) : n746359 w g = N := by
   unfold n746359
   simp only [h]
@@ -2388,7 +2388,7 @@ theorem derivation_residual_bound {K F : Type} [Field K] [Field F] [Algebra K F]
     (hMaxEq14 : w (derivativeBracket D g 0 1) < Finset.univ.sup fun q : Fin 4 × Fin 4 => w (derivativeBracket D g q.1 q.2))
     (h23 : w (derivativeBracket D g 2 3) < Finset.univ.sup fun q : Fin 4 × Fin 4 => w (derivativeBracket D g q.1 q.2)) :
     (∀ k, w (g k) = n746359 w g) ∧ w (g 2 / g 3 - 1) < 1 ∧ w (lam D g) = f670928 D w g := by
-  have hnA := quad_norm_le_of_coordinate_bounds w g N hN
+  have hnA := max_coord_valuation_eq_of_val_eq4 w g N hN
   have hMaxNe10 : N ≠ 0 := by rw [← hN 0]; exact (map_ne_zero w).mpr (hg 0)
   have hMaxPowPos : 0 < N := zero_lt_iff.mpr hMaxNe10
   refine ⟨fun k => by rw [hnA, hN], ?_, ?_⟩

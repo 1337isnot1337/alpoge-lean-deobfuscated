@@ -353,7 +353,7 @@ theorem valuation_order_comparison_iff {L : Type} [Field L] {v : Valuation L Γ}
     exact (valuation_le_one_iff_order_nonneg hWitness _ M).2
       (v.map_sum_le fun i hi => (valuation_le_one_iff_order_nonneg hWitness (g i) M).1 (hS i hi))
 
-theorem valuation_polynomial_eval_le {L : Type} [Field L] (v : Valuation L Γ) (g : Polynomial L) (z : L)
+theorem valuation_eval_eq_pow_nat_degree_of_one_lt {L : Type} [Field L] (v : Valuation L Γ) (g : Polynomial L) (z : L)
     (hc : ∀ i, v (g.coeff i) ≤ 1) (hl : v g.leadingCoeff = 1) (hz : 1 < v z) :
     v (g.eval z) = v z ^ g.natDegree := by
   rw [Polynomial.eval_eq_sum_range, Finset.sum_range_succ]
@@ -372,7 +372,7 @@ theorem valuation_polynomial_eval_le {L : Type} [Field L] (v : Valuation L Γ) (
 theorem valuation_order_zero4 : secondaryOrder (0 : Γ) = 0 := by
   simp [secondaryOrder]
 
-theorem valuation_lt_one_of_order_one {L : Type} [Field L] {v : Valuation L Γ} (hWitness : ∀ g, size2 (v g) = 0)
+theorem valuation_order_map_npow {L : Type} [Field L] {v : Valuation L Γ} (hWitness : ∀ g, size2 (v g) = 0)
     {t : L} (htNeZero24 : t ≠ 0) (j : ℕ) : secondaryOrder (v (t ^ j)) = (j : ℤ) * secondaryOrder (v t) := by
   obtain ⟨-, hA2, -⟩ := valuation_order_comparison_iff hWitness
   induction j with
@@ -426,7 +426,7 @@ theorem int_bivariate_eval_in_extension {K E : Type} [Field K] [Field E] [Algebr
   refine congrArg (fun g : Fin 2 → E => aeval g P) (funext fun i => ?_)
   fin_cases i <;> simp
 
-theorem valuation_order_inv3 {L : Type} [Field L] {v : Valuation L Γ} (hWitness : ∀ g, size2 (v g) = 0)
+theorem valuation_order_map_npow2 {L : Type} [Field L] {v : Valuation L Γ} (hWitness : ∀ g, size2 (v g) = 0)
     (g : L) (hg : g ≠ 0) (n : ℕ) : secondaryOrder (v (g ^ n)) = n * secondaryOrder (v g) := by
   induction n with
   | zero =>
@@ -437,7 +437,7 @@ theorem valuation_order_inv3 {L : Type} [Field L] {v : Valuation L Γ} (hWitness
     push_cast
     ring
 
-theorem valuation_le_iff_order_ge {L : Type} [Field L] {v v' : Valuation L Γ} (hWitness : ∀ g, size2 (v g) = 0)
+theorem order_le_transfer_of_le_one_imp {L : Type} [Field L] {v v' : Valuation L Γ} (hWitness : ∀ g, size2 (v g) = 0)
     (hv' : ∀ g, size2 (v' g) = 0) (h : ∀ g, v g ≤ 1 → v' g ≤ 1) (g k : L) (hg : g ≠ 0) (hk : k ≠ 0)
     (hle : secondaryOrder (v k) ≤ secondaryOrder (v g)) : secondaryOrder (v' k) ≤ secondaryOrder (v' g) := by
   obtain ⟨-, m1, hNoDense, l1, -⟩ := valuation_order_comparison_iff hWitness
@@ -451,7 +451,7 @@ theorem valuation_le_iff_order_ge {L : Type} [Field L] {v v' : Valuation L Γ} (
   rw [hValOrder _ _ hg hk', hIotaTwo2 _ hk] at h2
   omega
 
-theorem valuation_lt_iff_order_gt {L : Type} [Field L] {v v' : Valuation L Γ} (hWitness : ∀ g, size2 (v g) = 0)
+theorem exists_le_one_and_one_lt_of_ne {L : Type} [Field L] {v v' : Valuation L Γ} (hWitness : ∀ g, size2 (v g) = 0)
     (hv' : ∀ g, size2 (v' g) = 0) (ht : ∃ t, secondaryOrder (v t) = 1) (ht' : ∃ t, secondaryOrder (v' t) = 1) (hNonzero : v ≠ v') :
     ∃ g, v g ≤ 1 ∧ 1 < v' g := by
   by_contra hcon
@@ -470,10 +470,10 @@ theorem valuation_lt_iff_order_gt {L : Type} [Field L] {v v' : Valuation L Γ} (
   have pos : ∀ g : L, g ≠ 0 → ∀ n : ℕ, secondaryOrder (v g) = n → secondaryOrder (v' g) = n * secondaryOrder (v' t) := by
     intro g hg n hn
     have hp := pow_ne_zero n htNeZero24
-    have q : secondaryOrder (v (t ^ n)) = n := by rw [valuation_order_inv3 hWitness t htNeZero24, ht, mul_one]
-    have a1 := valuation_le_iff_order_ge hWitness hv' hcon g (t ^ n) hg hp (le_of_eq (q.trans hn.symm))
-    have a2 := valuation_le_iff_order_ge hWitness hv' hcon (t ^ n) g hp hg (le_of_eq (hn.trans q.symm))
-    rw [valuation_order_inv3 hv' t htNeZero24] at a1 a2
+    have q : secondaryOrder (v (t ^ n)) = n := by rw [valuation_order_map_npow2 hWitness t htNeZero24, ht, mul_one]
+    have a1 := order_le_transfer_of_le_one_imp hWitness hv' hcon g (t ^ n) hg hp (le_of_eq (q.trans hn.symm))
+    have a2 := order_le_transfer_of_le_one_imp hWitness hv' hcon (t ^ n) g hp hg (le_of_eq (hn.trans q.symm))
+    rw [valuation_order_map_npow2 hv' t htNeZero24] at a1 a2
     exact le_antisymm a2 a1
   have key : ∀ g : L, g ≠ 0 → secondaryOrder (v' g) = secondaryOrder (v' t) * secondaryOrder (v g) := by
     intro g hg
@@ -496,7 +496,7 @@ theorem valuation_lt_iff_order_gt {L : Type} [Field L] {v v' : Valuation L Γ} (
   · have e : secondaryOrder (v' g) = secondaryOrder (v g) := by rw [key g hg, hOrderOne9, one_mul]
     rw [e1 g hg, e2 g hg, e]
 
-theorem order_pos_of_valuation_lt_one5 {L : Type} [Field L] {u : Valuation L Γ} (hu : ∀ g, size2 (u g) = 0)
+theorem valuation_order_map_npow3 {L : Type} [Field L] {u : Valuation L Γ} (hu : ∀ g, size2 (u g) = 0)
     {z : L} (hz : z ≠ 0) (m : ℕ) : secondaryOrder (u (z ^ m)) = m * secondaryOrder (u z) := by
   induction m with
   | zero =>
@@ -505,7 +505,7 @@ theorem order_pos_of_valuation_lt_one5 {L : Type} [Field L] {u : Valuation L Γ}
     rw [pow_succ, (valuation_order_comparison_iff hu).2.1 _ _ (pow_ne_zero _ hz) hz, ih]
     push_cast; ring
 
-theorem order_nonneg_of_valuation_le_one3 {L : Type} [Field L] {v : Valuation L Γ} (hWitness : ∀ g, size2 (v g) = 0)
+theorem valuation_order_map_npow4 {L : Type} [Field L] {v : Valuation L Γ} (hWitness : ∀ g, size2 (v g) = 0)
     {g : L} (hg : g ≠ 0) (k : ℕ) : secondaryOrder (v (g ^ k)) = k * secondaryOrder (v g) := by
   have LinearGroup := valuation_order_comparison_iff hWitness
   induction k with
@@ -517,7 +517,7 @@ theorem order_nonneg_of_valuation_le_one3 {L : Type} [Field L] {v : Valuation L 
     push_cast
     ring
 
-theorem order_neg_of_one_lt_valuation {L : Type} [Field L] {v : Valuation L Γ} (hWitness : ∀ g, size2 (v g) = 0)
+theorem valuation_order_map_npow5 {L : Type} [Field L] {v : Valuation L Γ} (hWitness : ∀ g, size2 (v g) = 0)
     {g : L} (hg : g ≠ 0) (k : ℕ) : secondaryOrder (v (g ^ k)) = k * secondaryOrder (v g) := by
   obtain ⟨-, hmul, -⟩ := valuation_order_comparison_iff hWitness
   induction k with
@@ -531,7 +531,7 @@ theorem order_neg_of_one_lt_valuation {L : Type} [Field L] {v : Valuation L Γ} 
     push_cast
     ring
 
-theorem order_le_of_valuation_ge {L : Type} [Field L] {v : Valuation L Γ} (hWitness : ∀ g, size2 (v g) = 0)
+theorem valuation_order_map_div3 {L : Type} [Field L] {v : Valuation L Γ} (hWitness : ∀ g, size2 (v g) = 0)
     {g h : L} (hg : g ≠ 0) (hh : h ≠ 0) : secondaryOrder (v (g / h)) = secondaryOrder (v g) - secondaryOrder (v h) := by
   obtain ⟨-, hmul, hinv, -⟩ := valuation_order_comparison_iff hWitness
   rw [div_eq_mul_inv, hmul _ _ hg (inv_ne_zero hh), hinv _ hh]
@@ -568,7 +568,7 @@ theorem ne_zero_of_order_one {L : Type} [Field L] {v : Valuation L Γ}
   rintro rfl
   simp [secondaryOrder] at ht
 
-theorem valuation_sum_lt_of_one_lt {L : Type} [Field L] {v : Valuation L Γ} {z : L} (hz : 1 < v z) {ι : Type}
+theorem valuation_sum_eq_pow_of_one_lt {L : Type} [Field L] {v : Valuation L Γ} {z : L} (hz : 1 < v z) {ι : Type}
     (s : Finset ι) (b : ι → L) (k : ι → ℕ) (i0 : ι) (hiMem12 : i0 ∈ s) (hLeadValOne : v (b i0) = 1)
     (hb : ∀ i ∈ s, i ≠ i0 → k i < k i0 ∧ v (b i) ≤ 1) :
     v (∑ i ∈ s, b i * z ^ k i) = v z ^ k i0 := by
@@ -660,12 +660,12 @@ theorem le_iff_order_ge_of_dim_eq2 (a b : Γ) (ha : a ≠ 0) (hb : b ≠ 0) (hl 
   · intro h
     exact Or.inr ⟨rfl, by omega⟩
 
-theorem valuation_order_mul4 {L : Type} [Field L] {v : Valuation L Γ} (hWitness : ∀ g, size2 (v g) = 0) {g h : L}
+theorem valuation_map_le_iff_order_ge {L : Type} [Field L] {v : Valuation L Γ} (hWitness : ∀ g, size2 (v g) = 0) {g h : L}
     (hg : g ≠ 0) (hh : h ≠ 0) : v g ≤ v h ↔ secondaryOrder (v h) ≤ secondaryOrder (v g) :=
   le_iff_order_ge_of_dim_eq2 _ _ ((Valuation.ne_zero_iff v).2 hg) ((Valuation.ne_zero_iff v).2 hh)
     ((hWitness g).trans (hWitness h).symm)
 
-theorem valuation_order_div6 {L : Type} [Field L] {v : Valuation L Γ} (hWitness : ∀ g, size2 (v g) = 0) {g h : L}
+theorem add_eq_zero_or_le_order_add {L : Type} [Field L] {v : Valuation L Γ} (hWitness : ∀ g, size2 (v g) = 0) {g h : L}
     {k : ℤ} (hg : g = 0 ∨ k ≤ secondaryOrder (v g)) (hh : h = 0 ∨ k ≤ secondaryOrder (v h)) :
     g + h = 0 ∨ k ≤ secondaryOrder (v (g + h)) := by
   by_cases hg0 : g = 0
@@ -680,8 +680,8 @@ theorem valuation_order_div6 {L : Type} [Field L] {v : Valuation L Γ} (hWitness
   have hg' := hg.resolve_left hg0
   have hh' := hh.resolve_left hhZero2
   rcases le_max_iff.1 (v.map_add g h) with hm | hm
-  · exact hg'.trans ((valuation_order_mul4 hWitness hs hg0).1 hm)
-  · exact hh'.trans ((valuation_order_mul4 hWitness hs hhZero2).1 hm)
+  · exact hg'.trans ((valuation_map_le_iff_order_ge hWitness hs hg0).1 hm)
+  · exact hh'.trans ((valuation_map_le_iff_order_ge hWitness hs hhZero2).1 hm)
 
 theorem valuation_order_normalized {L : Type} [Field L] {v : Valuation L Γ} (hWitness : ∀ g, size2 (v g) = 0)
     (h1 : secondaryOrder (v 1) = 0) {F e e' w τ : L} {k : ℕ} (hF : v F < 1) (hw : v w ≤ 1)
@@ -696,7 +696,7 @@ theorem valuation_order_normalized {L : Type} [Field L] {v : Valuation L Γ} (hW
     rw [map_mul,
       valuation_order_mul_of_ne_zero _ _ ((Valuation.ne_zero_iff v).2 hFkNeZero) ((Valuation.ne_zero_iff v).2 hw0)]
     have hw' : 0 ≤ secondaryOrder (v w) := by
-      have := (valuation_order_mul4 hWitness hw0 one_ne_zero).1 (hw.trans_eq (map_one v).symm)
+      have := (valuation_map_le_iff_order_ge hWitness hw0 one_ne_zero).1 (hw.trans_eq (map_one v).symm)
       rwa [h1] at this
     have hPowerProperty : ∀ j : ℕ, F ^ j ≠ 0 → (j : ℤ) ≤ secondaryOrder (v (F ^ j)) := by
       intro j
@@ -710,7 +710,7 @@ theorem valuation_order_normalized {L : Type} [Field L] {v : Valuation L Γ} (hW
           valuation_order_mul_of_ne_zero _ _ ((Valuation.ne_zero_iff v).2 hj') ((Valuation.ne_zero_iff v).2 hF0)]
         have hOrderPos : 1 ≤ secondaryOrder (v F) := by
           by_contra hc
-          have : v 1 ≤ v F := (valuation_order_mul4 hWitness one_ne_zero hF0).2 (by rw [h1]; omega)
+          have : v 1 ≤ v F := (valuation_map_le_iff_order_ge hWitness one_ne_zero hF0).2 (by rw [h1]; omega)
           rw [map_one] at this
           exact absurd hF (not_lt.2 this)
         push_cast
@@ -725,7 +725,7 @@ theorem valuation_order_normalized {L : Type} [Field L] {v : Valuation L Γ} (hW
     rcases hk with h | h
     · left; rw [h, neg_zero]
     · right; rwa [Valuation.map_neg]
-  rcases valuation_order_div6 hWitness hg hh with h | h
+  rcases add_eq_zero_or_le_order_add hWitness hg hh with h | h
   · left
     rw [← hsub] at h
     exact sub_eq_zero.1 h
@@ -984,7 +984,7 @@ theorem section_defect_degree_inequality {n D degreeF : ℕ} (hD : D + 2 * quadr
     have : n * (D + n) ≤ 2 * n * (D + n) := by nlinarith
     omega
 
-theorem aeval_ne_zero_of_transcendental5 {L : Type} [Field L] [Algebra ℂ L] {x y : L} (hx : Transcendental ℂ x)
+theorem irreducible_dvd_of_eval_eq_zero {L : Type} [Field L] [Algebra ℂ L] {x y : L} (hx : Transcendental ℂ x)
     {q : Polynomial (Polynomial ℂ)} (hq : Irreducible q)
     (hQVanishing : Polynomial.eval₂ (Polynomial.aeval x).toRingHom y q = 0)
     {p : Polynomial (Polynomial ℂ)} (hp : Polynomial.eval₂ (Polynomial.aeval x).toRingHom y p = 0) :
@@ -1030,7 +1030,7 @@ theorem dvd_of_irreducible_curve_vanishing {Φ : MvPolynomial (Fin 2) ℂ} {L : 
   have hIrredBivar : Irreducible ((Polynomial.Bivariate.equivMvPolynomial ℂ).symm Φ) :=
     (MulEquiv.irreducible_iff (Polynomial.Bivariate.equivMvPolynomial ℂ).symm).mpr hirr
   rw [aeval_eq_bivariate_sum] at hΦ hPz
-  have h := map_dvd (Polynomial.Bivariate.equivMvPolynomial ℂ) (aeval_ne_zero_of_transcendental5 hx hIrredBivar hΦ hPz)
+  have h := map_dvd (Polynomial.Bivariate.equivMvPolynomial ℂ) (irreducible_dvd_of_eval_eq_zero hx hIrredBivar hΦ hPz)
   simpa using h
 
 theorem aeval_int_polynomial_in_x {L : Type} [Field L] [Algebra ℂ L] (f : Polynomial ℤ) (x y : L) :
@@ -1672,7 +1672,7 @@ theorem aeval_polynomial_in_x {L : Type} [Field L] [Algebra ℂ L] (x y : L) (p 
     aeval ![x, y] (Polynomial.aeval (X 0 : MvPolynomial (Fin 2) ℂ) p) = Polynomial.aeval x p := by
   rw [← Polynomial.aeval_algHom_apply, aeval_X]; simp
 
-theorem reduce_y_degree_by_curve (P K : MvPolynomial (Fin 2) ℂ) (D : ℕ)
+theorem eq_zero_of_dvd_of_degree_y_lt (P K : MvPolynomial (Fin 2) ℂ) (D : ℕ)
     (hc : P.coeff (Finsupp.single 1 D) ≠ 0) (hdvd : P ∣ K) (hK : ∀ m ∈ K.support, m 1 < D) :
     K = 0 := by
   by_contra hK0
@@ -1742,7 +1742,7 @@ theorem integral_mul_add {L : Type} [Field L] [Algebra ℂ L] {x u v w : L} (hu 
   have hw' : IsIntegral (Polynomial ℂ) w := hw
   exact hu'.sub (hv'.mul hw')
 
-theorem curve_polynomial_reduction {n : ℕ} {c : Fin 4 → Fin 3 → ℤ} {f : Polynomial ℤ}
+theorem pure_y_totalDegree_coeff_ne_zero_of_plane_curve_model {n : ℕ} {c : Fin 4 → Fin 3 → ℤ} {f : Polynomial ℤ}
     {Φ : MvPolynomial (Fin 2) ℂ} {L : Type} [Field L] [Algebra ℂ L] {x y : L} (hP : IsPlaneCurveModel n c f Φ L x y) :
     Φ.coeff (Finsupp.single 1 Φ.totalDegree) ≠ 0 := by
   intro h0
@@ -1773,7 +1773,7 @@ theorem curve_polynomial_reduction {n : ℕ} {c : Fin 4 → Fin 3 → ℤ} {f : 
 theorem curve_integral_representatives {n : ℕ} {c : Fin 4 → Fin 3 → ℤ} {f : Polynomial ℤ} {Φ : MvPolynomial (Fin 2) ℂ} {L : Type} [Field L]
     [Algebra ℂ L] {x y : L} (hP : IsPlaneCurveModel n c f Φ L x y) (hDataZ : definesPlaneCurve Φ x y) (hD : hasCurveDegreeBounds n Φ f x y) :
     BoundedRemainderModuloPow n f x y ∧ hasBoundedIntegralLifts n f x y := by
-  have hc0 : Φ.coeff (Finsupp.single 1 Φ.totalDegree) ≠ 0 := curve_polynomial_reduction hP
+  have hc0 : Φ.coeff (Finsupp.single 1 Φ.totalDegree) ≠ 0 := pure_y_totalDegree_coeff_ne_zero_of_plane_curve_model hP
   have hTotalDegreeLe4 : Φ.totalDegree ≤ Φ.totalDegree := le_rfl
   have hPhiEval : aeval ![x, y] Φ = 0 := hP.field.2.2.2.1
   have hDegreeLe22 : Φ.totalDegree ≤ n := hP.irred2.2
@@ -1841,7 +1841,7 @@ theorem curve_integral_representatives {n : ℕ} {c : Fin 4 → Fin 3 → ℤ} {
     obtain ⟨H, R, hQR, hRTotalDegreeLe, hRs⟩ := total_degree_eq_of_top_y_coeff Φ _ hTotalDegreeLe4 hc0 Q
     have hEvalRel := aeval_polynomial_in_x x y G
     have hK : R - Polynomial.aeval (X 0 : MvPolynomial (Fin 2) ℂ) G * P0 = 0 := by
-      apply reduce_y_degree_by_curve Φ _ Φ.totalDegree hc0
+      apply eq_zero_of_dvd_of_degree_y_lt Φ _ Φ.totalDegree hc0
       · apply hDataZ
         have := congrArg (aeval ![x, y]) hQR
         rw [map_add, map_mul, hPhiEval, zero_mul, zero_add, hQe] at this
@@ -2615,7 +2615,7 @@ theorem valuation_derivative_at_simple_zero {f : Polynomial ℤ} {L : Type} [Fie
     by_contra hcon
     rw [not_le] at hcon
     have hfq : f.map (Int.castRingHom ℂ) ≠ 0 := hf.ne_zero
-    have key := valuation_polynomial_eval_le v ((f.map (Int.castRingHom ℂ)).map (algebraMap ℂ L)) x
+    have key := valuation_eval_eq_pow_nat_degree_of_one_lt v ((f.map (Int.castRingHom ℂ)).map (algebraMap ℂ L)) x
       (fun i => by rw [Polynomial.coeff_map]; exact hq _)
       (by
         rw [Polynomial.leadingCoeff_map]
@@ -2636,7 +2636,7 @@ theorem valuation_derivative_at_simple_zero {f : Polynomial ℤ} {L : Type} [Fie
   have hEvalZero : Polynomial.eval₂ (Polynomial.aeval x).toRingHom e p = 0 := hpe
   by_contra hcon
   rw [not_le] at hcon
-  have key := valuation_polynomial_eval_le v (p.map (Polynomial.aeval x).toRingHom) e
+  have key := valuation_eval_eq_pow_nat_degree_of_one_lt v (p.map (Polynomial.aeval x).toRingHom) e
     (fun i => by rw [Polynomial.coeff_map]; exact hP _)
     (by rw [(hpMonic2.map _).leadingCoeff, map_one]) hcon
   rw [← Polynomial.eval₂_eq_eval_map, hEvalZero, map_zero] at key
@@ -2802,7 +2802,7 @@ theorem order_eval_at_pole {L : Type} [Field L] [Algebra ℂ L] {x : L} {v : Val
       obtain ⟨m, hm⟩ := order_eval_nonneg hWitness k hk (g j) hj
       refine ⟨m, ?_⟩
       simp only [o]
-      rw [hA2 _ _ hj' (pow_ne_zero _ htNeZero24), hm, valuation_lt_one_of_order_one hWitness htNeZero24, ht, mul_one]
+      rw [hA2 _ _ hj' (pow_ne_zero _ htNeZero24), hm, valuation_order_map_npow hWitness htNeZero24, ht, mul_one]
     have hgt : ∀ j ∈ Finset.univ.erase i0, g j = 0 ∨ o i0 + 1 ≤ o j := by
       intro j hj
       by_cases hGAtJZero : g j = 0
@@ -3064,7 +3064,7 @@ theorem integral_remainder_of_local_bounds {f : Polynomial ℤ} {L : Type} [Fiel
   classical
   obtain ⟨⟨hlv, -⟩, htv, hfv⟩ := (hT v).1 hWitness
   obtain ⟨⟨hvSpec, -⟩, hVProp7, hfv'⟩ := (hT v').1 hv'
-  obtain ⟨g, hg, hg'⟩ := valuation_lt_iff_order_gt hlv hvSpec htv hVProp7 hNonzero
+  obtain ⟨g, hg, hg'⟩ := exists_le_one_and_one_lt_of_ne hlv hvSpec htv hVProp7 hNonzero
   obtain ⟨a, s, ha, hs, hs0, rfl⟩ := hIntegralFraction g
   let smallSet : Valuation L Γ → Finset ℕ := fun u =>
     (Finset.range (T.card + 1)).filter (fun q => u (a / s + (q : L)) < 1)
@@ -3118,7 +3118,7 @@ theorem integral_remainder_of_local_bounds {f : Polynomial ℤ} {L : Type} [Fiel
     obtain ⟨⟨hlu, -⟩, -, hfu⟩ := (hT u).1 hu
     have LinearGroup := valuation_order_comparison_iff hlu
     have hf1 : 0 < secondaryOrder (u (Polynomial.aeval x f)) := (LinearGroup.2.2.2.2.1 _ hfx).1 hfu
-    have hPowerProperty := order_pos_of_valuation_lt_one5 hlu hfx m
+    have hPowerProperty := valuation_order_map_npow3 hlu hfx m
     have hmLeOrder : (m : ℤ) ≤ m * secondaryOrder (u (Polynomial.aeval x f)) :=
       le_mul_of_one_le_right (Nat.cast_nonneg m) hf1
     have hlt' : u (Polynomial.aeval x f ^ m) < u s := by
@@ -3228,7 +3228,7 @@ theorem local_bounds_of_integral {f : Polynomial ℤ} {L : Type} [Field L] [Alge
   have hOrderZero : secondaryOrder (v w) = 0 := (hOrderIff.2.2.2.2.2.1 _ hw0).1 hvw
   have hwo : ∀ v' ∈ T, v' ≠ v → (K : ℤ) ≤ secondaryOrder (v' w) := by
     intro v' hvPrimeMem hNonzero
-    rw [hw, order_nonneg_of_valuation_le_one3 (hlg v' hvPrimeMem) hP0]
+    rw [hw, valuation_order_map_npow4 (hlg v' hvPrimeMem) hP0]
     exact le_mul_of_one_le_right (Nat.cast_nonneg K) (hOrderPosOther v' hvPrimeMem hNonzero)
   have hKM : (M : ℤ) ≤ K := by
     rw [hK]
@@ -3265,7 +3265,7 @@ theorem local_bounds_of_integral {f : Polynomial ℤ} {L : Type} [Field L] [Alge
       have hk := congrArg (fun g => secondaryOrder (v g)) key
       simp only [Valuation.map_neg] at hk
       rw [hOrderIff.2.1 _ _ hε0 hw0, hOrderIff.2.1 _ _ hfNeZero2 hcNeZero, hOrderZero,
-        order_nonneg_of_valuation_le_one3 hDimZero hfx M] at hk
+        valuation_order_map_npow4 hDimZero hfx M] at hk
       have hOrderPosF : 0 < secondaryOrder (v (Polynomial.aeval x f)) := (hOrderIff.2.2.2.2.1 _ hfx).1 hvf
       have hOrderCNonneg : 0 ≤ secondaryOrder (v c) := (hOrderIff.2.2.2.1 _ hcNeZero).1 (hI v hWitness c hc)
       have : (M : ℤ) ≤ M * secondaryOrder (v (Polynomial.aeval x f)) :=
@@ -3320,7 +3320,7 @@ theorem local_bounds_of_polynomial_factor {f : Polynomial ℤ} {L : Type} [Field
   have hTauNeZero4 : τ ≠ 0 := by rw [hRep]; exact div_ne_zero ha0 hs0
   have hTauNonneg9 : 0 ≤ secondaryOrder (v τ) := (hNonnegIff τ hTauNeZero4).1 hτ
   have hOrderSLe : secondaryOrder (v s) ≤ secondaryOrder (v a) := by
-    have := order_le_of_valuation_ge (hDimZero3 v hWitness) ha0 hs0
+    have := valuation_order_map_div3 (hDimZero3 v hWitness) ha0 hs0
     rw [← hRep] at this
     omega
   have hEpsOne : v ε = 1 := by
@@ -3367,8 +3367,8 @@ theorem local_bounds_of_polynomial_factor {f : Polynomial ℤ} {L : Type} [Field
       rw [hc0, mul_zero, zero_div, neg_zero]
     right
     have hF0 : Polynomial.aeval x f ^ m ≠ 0 := pow_ne_zero _ hfx
-    rw [Valuation.map_neg, order_le_of_valuation_ge (hDimZero3 w hw) (mul_ne_zero hF0 hc0) hs0,
-      (valuation_order_comparison_iff (hDimZero3 w hw)).2.1 _ _ hF0 hc0, order_neg_of_one_lt_valuation (hDimZero3 w hw) hfx]
+    rw [Valuation.map_neg, valuation_order_map_div3 (hDimZero3 w hw) (mul_ne_zero hF0 hc0) hs0,
+      (valuation_order_comparison_iff (hDimZero3 w hw)).2.1 _ _ hF0 hc0, valuation_order_map_npow5 (hDimZero3 w hw) hfx]
     have h1 := hint w hw c hc hc0
     have h2 := mul_le_mul_of_nonneg_left (hf1 w hw) (Nat.cast_nonneg (α := ℤ) m)
     have h3 := hsS w hw
@@ -3411,7 +3411,7 @@ theorem local_bounds_of_polynomial_factor {f : Polynomial ℤ} {L : Type} [Field
       · left
         rw [hEpsZeroCase, mul_zero, zero_div]
       right
-      rw [order_le_of_valuation_ge (hDimZero3 w hw) (mul_ne_zero ha0 hEpsZeroCase) hs0, hValMulW _ _ ha0 hEpsZeroCase]
+      rw [valuation_order_map_div3 (hDimZero3 w hw) (mul_ne_zero ha0 hEpsZeroCase) hs0, hValMulW _ _ ha0 hEpsZeroCase]
       have h1 := hint w hw a ha ha0
       have h2 := mul_le_mul_of_nonneg_left (hD w hw) (Nat.cast_nonneg (α := ℤ) m)
       have h3 := hsS w hw
@@ -3769,7 +3769,7 @@ theorem place_order_conditions_bound {L : Type} [Field L] [Algebra ℂ L] {v : V
   by_contra hx
   push Not at hx
   have hfNeZero2 : f ≠ 0 := Polynomial.ne_zero_of_natDegree_gt hf
-  have hd := valuation_sum_lt_of_one_lt hx (Finset.range (f.natDegree + 1)) (fun i => (f.coeff i : L)) id
+  have hd := valuation_sum_eq_pow_of_one_lt hx (Finset.range (f.natDegree + 1)) (fun i => (f.coeff i : L)) id
     f.natDegree (by simp) ?_ ?_
   · rw [Polynomial.aeval_eq_sum_range] at h
     simp only [zsmul_eq_mul, id] at h hd
@@ -3798,7 +3798,7 @@ theorem place_bivariate_eval_bound2 {L : Type} [Field L] [Algebra ℂ L] {v : Va
     (hm : Finsupp.single 1 Φ.totalDegree ∈ Φ.support) : v y ≤ 1 := by
   by_contra hy
   push Not at hy
-  have hd := valuation_sum_lt_of_one_lt hy Φ.support (fun m => algebraMap ℂ L (Φ.coeff m) * x ^ m 0)
+  have hd := valuation_sum_eq_pow_of_one_lt hy Φ.support (fun m => algebraMap ℂ L (Φ.coeff m) * x ^ m 0)
     (fun m => m 1) (Finsupp.single 1 Φ.totalDegree) hm ?_ ?_
   · have hpos : 0 < v y ^ Φ.totalDegree := pow_pos (zero_lt_one.trans hy) _
     rw [← aeval_eq_sum_over_support, h0, map_zero, Finsupp.single_eq_same] at hd
@@ -4099,7 +4099,7 @@ theorem curve_bounded_integral_lifts {n : ℕ} {c : Fin 4 → Fin 3 → ℤ} {f 
     rw [h, map_zero] at this
     simp [secondaryOrder] at this
   have hτ1 : ∀ v ∈ T, v (τ v) ≤ 1 := fun v hWitness =>
-    ((valuation_order_mul4 (hDimZero3 v hWitness).1 (hTauNeZero4 v hWitness) one_ne_zero).2
+    ((valuation_map_le_iff_order_ge (hDimZero3 v hWitness).1 (hTauNeZero4 v hWitness) one_ne_zero).2
       (by rw [(hDimZero3 v hWitness).2, hτ v hWitness]; norm_num)).trans_eq (map_one v)
   obtain ⟨e, he, hApproxSpec9⟩ := hI.2.2 τ 2 hτ1
   obtain ⟨ϖ, w, hϖ, hw, hee, hnum⟩ := hR e he 2
@@ -4114,7 +4114,7 @@ theorem curve_bounded_integral_lifts {n : ℕ} {c : Fin 4 → Fin 3 → ℤ} {f 
         rw [h0, map_zero] at h
         simp [secondaryOrder] at h
       have hlt : v (ϖ - τ v) < v (τ v) := by
-        rw [← not_le, valuation_order_mul4 (hDimZero3 v hWitness).1 (hTauNeZero4 v hWitness) hNonzero, hτ v hWitness]
+        rw [← not_le, valuation_map_le_iff_order_ge (hDimZero3 v hWitness).1 (hTauNeZero4 v hWitness) hNonzero, hτ v hWitness]
         push_cast at h
         omega
       have := Valuation.map_add_eq_of_lt_right v hlt

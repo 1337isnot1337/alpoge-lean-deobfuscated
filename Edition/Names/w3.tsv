@@ -834,7 +834,7 @@ w302957	tower_three_eq
 w302958	finSuccEquiv_polynomial_eq_toCubic
 w302963	mul_sqrt_le_mul_sqrt_add_self
 w302968	GeneratedFermatBound
-w302975	valuation_difference_le_bound
+w302975	val_eq_of_le_of_val_add_lt
 w302977	midpoint_averaging_reduction
 w302978	degree_pos3
 w302988	hFirstMem
@@ -1014,8 +1014,8 @@ w303584	interpolatedProduct_eq_prod
 w303602	norm_le_exp_near_one
 w303606	sum_range_ite_lt_eq_min
 w303609	hadamard_thetaTerm_prod
-w303613	charP_root_val_le
-w303615	family_divisor_bound_le
+w303613	dir_val_eq_projected_of_forall_le
+w303615	isValuationCenter_unique3
 w303617	hPsiAux8
 w303618	fiveVariableWeights
 w303619	gram_le_of_adjoin_common_profile
@@ -2707,7 +2707,7 @@ w309714	hEvInjective
 w309715	exists_conjugate_prime_step
 w309717	exists_dominant_indices_both_sides
 w309721	hExtensionInput
-w309723	curve_polynomial_reduction
+w309723	pure_y_totalDegree_coeff_ne_zero_of_plane_curve_model
 w309724	valuation_deriv_of_algebraic
 w309734	ComputableMarkedPointHeightBounds
 w309741	IsPlaneModel
@@ -3037,7 +3037,7 @@ w310862	hSecondBound4
 w310864	quadForm_im_add_smul_eq
 w310867	sum_cell_geodesic_error_le
 w310868	hIter11
-w310869	ext_pair_val_le
+w310869	dir_val_bracket_eq_normalized_bracket_sup_mul
 w310877	RootRadicalLePolynomialRadical
 w310878	support_card_le_pow_of_degree_bound
 w310884	hImageFinite
@@ -4936,7 +4936,7 @@ w317476	not_mem_of_mem_fresh_block
 w317477	wittVariables
 w317480	torsion_field_descent_of_inputs
 w317484	aeval_rho_slice_eq_zero
-w317486	valuation_eq_of_const_values
+w317486	map_valuation_algebra_map_le_one_of_norm_le_one
 w317487	complexification_apply_rat_cast
 w317489	localFamilyTrivializationExists
 w317494	normalized_cone_eval_height_le
@@ -5148,7 +5148,7 @@ w318215	subalgebra_eval_mem
 w318221	adjoint_projector_of_local
 w318223	thetaPolyFun_eq_zero_of_ker
 w318226	lang_lemma_statement
-w318227	algHom_valuation_le
+w318227	algHom_iterate_map_comp
 w318231	core_of_energy_and_chart_bounds
 w318237	mulHeight_algebraMap_eq_pow5
 w318247	zpow_strict_antitone_of_lt_one
@@ -5587,7 +5587,7 @@ w319812	hRT2
 w319814	coeffValLe_sum_norm
 w319817	trdeg_quotient_eq_of_map_isPrime
 w319818	PrimeStepConditions
-w319819	valuation_scaled_eq_of_le
+w319819	val_nat_mul_pow_le_one
 w319823	hPolySpec4
 w319825	eventualThetaNonvanishing
 w319826	exceptional_ideal_eq_comap
@@ -6420,7 +6420,7 @@ w322785	lintegral_fiber_tsum
 w322787	regSmul_one2
 w322788	hKappaLe12
 w322790	hIdealLeP
-w322792	val_b_sq_le
+w322792	max_coord_valuation_eq_of_val_eq
 w322794	hPairSpec2
 w322797	jacobian_minor_nonvanishing
 w322806	isCoeffWindow_zero
@@ -6613,7 +6613,7 @@ w323483	admissibleModulus_mono
 w323488	lowRankCountBound
 w323492	ShiftedPowerRadicalLowerBound
 w323494	lift_sup_steps_zero_le_sup_inf_origin
-w323495	charP_e_val_lt
+w323495	dir_val_eq_of_projected_sub_lt2
 w323496	effective_stabilizer_core_bound
 w323504	degree_eq_of_algebraic
 w323507	exists_siegel_normalization
@@ -9963,7 +9963,7 @@ w335806	oddResonance_le_restrict
 w335812	hCeilC7Le
 w335814	rank_eq_of_same_kernel
 w335817	NormalizedSystemHeightBound
-w335821	c_var_le_of_generator_bounds
+w335821	deleted_row_minor_eq
 w335823	X_pow_prime_power_sub_one_mem_E_pow
 w335829	auxiliaryThreshold
 w335839	apply_mem_cone
@@ -10076,7 +10076,7 @@ w336217	toF_injective
 w336218	normalized_ord_neg_inv_square
 w336226	ratio_smul
 w336237	chart_weight_ne_zero
-w336241	ext_norm_le_one
+w336241	derivative_bracket_three_term
 w336246	polynomial_representation_mono
 w336253	stab_sum_of_stab
 w336269	mul_shift_inl_apply
@@ -11963,7 +11963,7 @@ w342921	hHomog8
 w342924	sum_positive_parts_nonneg
 w342930	IntegralityFromConeAvoidance
 w342935	support_polynomial_in_x_y_zero
-w342941	val_two_mul_lt
+w342941	val_quartic_sub_eq_of_le_val_octic_add
 w342942	taylor_series_id
 w342949	cancel_rescaling_unit_powers
 w342951	weylWord
@@ -12483,7 +12483,7 @@ w344706	hCZeroLe2
 w344710	hWeightG
 w344711	hYIntertwines
 w344714	hExtensionAux7
-w344715	ext_sum_val_lt
+w344715	dir_val_octic_add_eq_sq_first_pair
 w344716	fixes_span_of_mem_framework
 w344723	reduce_eq_zero_iff
 w344726	weight_at_antitone_step
@@ -13871,7 +13871,7 @@ w349619	hObjEq
 w349626	eq_zero_of_binary_coeffs_eq_zero
 w349629	mapPoint_add
 w349630	orthogonal_to_both_holds
-w349636	trdeg_eq_of_equiv
+w349636	trdeg_le_of_surjective_of_injective
 w349639	pair_mem_groundAlgebra
 w349640	high_mul_low_eq_zero
 w349644	hIncreaseMem
@@ -17669,7 +17669,7 @@ w363007	det_scaled_rows_mul_pow
 w363008	Approximation8
 w363009	preliminary_consequence_input
 w363010	fiber4
-w363018	ext_eval_eq_one
+w363018	val_bracket_le_normalized_bracket_sup_mul_sq
 w363027	exists_attains_low
 w363028	good_reduction_of_isomorphic2
 w363030	mapFiltration_comp
@@ -18371,7 +18371,7 @@ w365489	val_two_inv_lt
 w365503	hEtaToPrime
 w365504	option_elim_indices_ne
 w365507	map_map_comp
-w365508	ext_root_pow_le
+w365508	projected_eq_max_coord_valuation_of_forall_dir_val_eq
 w365514	hOrdPPos
 w365518	digit_map_eq_iff
 w365521	hDerivedBound4
@@ -19783,7 +19783,7 @@ w370640	total_degree_coord_zero_ratio_le
 w370642	epi_spec_map_field_embedding
 w370650	tagged_limit_of_ring_hom
 w370656	coeff_abs_sum_homogenizeAt_le
-w370668	exists_noether_normalization6
+w370668	trdeg_quotient_height_one_add_one
 w370669	hShiftSpec8
 w370671	plane_projector_mulVec
 w370675	tower_input_bound
@@ -20592,7 +20592,7 @@ w373539	uniformizer_fact_holds
 w373547	fracFamily
 w373548	ad_sub_smul_mem_lo_pred
 w373553	cells_disjoint_of_lt
-w373554	finrank_eq_of_ringEquiv
+w373554	trdeg_le_of_ringEquiv
 w373557	scaled_pow_lt_pow_of_log_gap
 w373574	integralAdeles_le_adeles
 w373575	finrank_firstAuxIndex
@@ -20719,7 +20719,7 @@ w374007	hgLeMOne
 w374008	rationalVolume_rightProjection_le
 w374012	critical_count_from_canonical
 w374017	torsion_matrix_apply2
-w374021	order_le_of_valuation_ge
+w374021	valuation_order_map_div3
 w374022	finite_extension_degree_bound
 w374024	topOpenCover
 w374025	inv_scale_le_poly
@@ -20978,7 +20978,7 @@ w374964	hConclusion8
 w374965	sup_absval_finite_mulSupport
 w374966	exists_eval_row_height_bound
 w374972	hX0Lt
-w374973	alg_root_val_lt_one
+w374973	derivative_bracket_swap
 w374974	integrable_signed_indicator
 w374978	algebraic_numbers_le_alg_closed
 w374980	universal_derivative_is_unit
@@ -21352,7 +21352,7 @@ w376258	dominatesIterates_forall
 w376260	fundamental_domain_entry_bound
 w376262	hLogQNonneg3
 w376263	IteratedDerivControl
-w376264	ext_coeff_val_eq
+w376264	val_bracket_div_sq_le_normalized_bracket_pair_max
 w376265	hChiDeriv
 w376266	witt_linear_coeff_mem_exact_weight
 w376267	mem_nonZeroDivisors_of_span_eq
@@ -21373,7 +21373,7 @@ w376307	uniformlyBounded_coeff_list
 w376308	hPointTupleAvoid
 w376311	exists_factor_through_subscheme_app
 w376315	j_tau_eq_embedded_j_inv
-w376316	ext_eps_root_lt
+w376316	scaled_deleted_row_minor_klein_four_permute_one
 w376327	computable_third_primary_const
 w376329	sized_of_finset_covered
 w376330	hGramEq2
@@ -22171,7 +22171,7 @@ w379065	pullback_symm_pullback
 w379068	polynomialErrorBound
 w379076	coeff_norm_add_le
 w379079	transcendental_deriv_self
-w379088	gaussValuation_le_of_valuation
+w379088	valuation_prime_eq_mk_log_norm
 w379089	ModularPeriodConstruction
 w379090	rigid_exponent_constant_computable
 w379098	hProdTop
@@ -22268,7 +22268,7 @@ w379500	packedInteger
 w379502	isSmoothIntegralModel_adjoin
 w379503	hUnitVal
 w379506	exists_rename_shifted_update
-w379508	vanishes_on_cone_mul_iff_factor
+w379508	vanishes_on_cone_or_of_mul
 w379509	pow_seven_log_le_two_mul
 w379512	integral_quartic_kernel_div
 w379516	span_jacobian_dets_eq_top
@@ -22317,7 +22317,7 @@ w379662	house_branch_le_sq
 w379671	empty_constraints_iff_common_zero
 w379678	bridge_transfer_bound
 w379681	log_mul_exp_neg_le_half_decay
-w379684	aeval_shift_eq
+w379684	valuation_aeval_monomial_lt_one
 w379686	rayNormCon
 w379687	exists_pair_pullback_poly
 w379688	real_projector_eigen_and_kills
@@ -22597,7 +22597,7 @@ w380681	real_rep_invariance_of_inputs
 w380683	right_combined_supplement_proof
 w380685	symplectic_action_sub
 w380688	hSumCard
-w380690	exists_pole_denominator
+w380690	inv_denom_mem_pole_subalgebra
 w380693	proj_truncate_iff
 w380695	exists_split_of_approxBySignTables
 w380700	normFromZero_translate_le
@@ -23384,7 +23384,7 @@ w383593	hBoundaryOrder
 w383602	hEvalNonzero
 w383603	SideFactorFamily
 w383609	exists_enum_low_degree
-w383616	indep_bot_iff
+w383616	trdeg_adjoin_bot_eq
 w383623	TaylorDerivationTransport
 w383628	hBaseLeft
 w383630	entryBound_of_form_comparison
@@ -26341,7 +26341,7 @@ w394406	thetaHeightDiscriminantBound_of_computable
 w394407	val_lt_of_c_lt
 w394409	penalizedCorrelation_eq_integral
 w394413	single_weight_standard
-w394416	exists_place_parameter
+w394416	algebraicIndependent_aeval_ne_zero
 w394418	periodic_mul_log_exp
 w394419	hRel
 w394424	MarkedReductionOfAtlas
@@ -27247,7 +27247,7 @@ w397753	VolumeApproximationByCoverDegree
 w397755	discriminantToLargeConductorRatio
 w397761	derivativeDivisibility
 w397762	indicator_nonneg3
-w397768	place_polynomial_eval_bound
+w397768	place_aeval_derivative_eq_one_of_separable
 w397777	div_le_one_of_le2
 w397782	jacobian_det_is_homogeneous2
 w397785	ringHom_aeval_comm2
@@ -27284,7 +27284,7 @@ w397866	exp_mul_le_bound
 w397868	characteristicPhase3
 w397874	pow_toEnd_sub_apply
 w397879	coeffsIn_sum
-w397881	level_order_eq_closed
+w397881	projected_auxiliary_expression_lt_log_deriv_sq2
 w397884	prod_conj_invariant_pos_factor
 w397886	hSzpiroExport
 w397895	bracket_antisymm_of_alt

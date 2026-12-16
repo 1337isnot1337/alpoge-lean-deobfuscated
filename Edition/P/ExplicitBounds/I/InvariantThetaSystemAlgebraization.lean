@@ -199,7 +199,7 @@ private theorem vanishes_on_cone_of_algebraic_points (h : ProjectiveLatticeUnifo
   rw [hy, smul_smul, ← hQ, this, Polynomial.eval_zero]
 
 omit [FiniteDimensional ℂ E] in
-private theorem cone_vanishing_mul_iff_factor (h : ProjectiveLatticeUniformization e Λ f)
+private theorem cone_vanishing_or_of_mul (h : ProjectiveLatticeUniformization e Λ f)
     {p q : MvPolynomial ι RationalAlgebraicClosure}
     (k : ∀ (c : ℂ) z, eval₂ e (c • f z) (p * q) = 0) :
     (∀ (c : ℂ) z, eval₂ e (c • f z) p = 0) ∨ ∀ (c : ℂ) z, eval₂ e (c • f z) q = 0 := by
@@ -410,7 +410,7 @@ theorem ProjectiveLatticeUniformization.exists_abelianVariety_realization (h : P
         obtain ⟨a, c', -, r⟩ :=
           up z y (representative_of_smul_eq h (c := c⁻¹) (by rw [hc, inv_smul_smul₀ c0]))
         exact ⟨a, c', r⟩
-      prime4 := fun p q k => (cone_vanishing_mul_iff_factor h ((hVanishSmulIff _).1 k)).imp (hVanishSmulIff _).2 (hVanishSmulIff _).2 }
+      prime4 := fun p q k => (cone_vanishing_or_of_mul h ((hVanishSmulIff _).1 k)).imp (hVanishSmulIff _).2 (hVanishSmulIff _).2 }
   have flip : ∀ (a : G) (z : E), (z : E ⧸ Λ) = a.1 →
       ∃ c : ℂ, c ≠ 0 ∧ (fun i => e (x a i)) = c • f z := fun a z k => by
     obtain ⟨c, c0, r⟩ := hx a z k
