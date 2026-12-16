@@ -238,6 +238,27 @@ For the reverse bound, [`house_basis_equivFun_symm_le`](../Edition/P/ZeroEstimat
 
 The assembly takes this threshold as one of the twelve bounds ([line 39](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L39)) and fills `house` from it ([line 68](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L68)). The two basis lemmas are cited by statement only.
 
+Another of the twelve is the auxiliary cell bound, the `localBound6` field ([`auxCellBound`](../Edition/P/ZeroEstimates/B/BoxEstimateHypotheses.lean#L124-L130), `P.M90161`). Start with a finite basic $S_0$, grid bounded at scales $\delta$ and $R$, supported on $J$, with integrated score at most $B$. Take $I'$ disjoint from $J$, $1\le R$, $0\le B$, $0<\kappa\le1$ and $\delta\le\kappa/(B+3)$.
+
+The bound gives a finite basic $S'$, grid bounded at scales $\delta$ and $R+1$, supported on a set disjoint from $I'$, with $\mathrm{dist}(S',S_0)\le\kappa$ and integrated score at most $B+1$.
+
+It also gives a lower bound for every finite basic $x$ that is grid bounded at scales $\delta$ and $R$, supported on $I'$, with fixed projection of norm at most $\kappa/(B+3)$:
+$\mathrm{score}(S')-\lambda-\lambda R\log(2R/\delta)^2\le\mathrm{score}(S'\boxplus_2 x)$.
+
+Its threshold is [`exists_auxCellBound`](../Edition/P/ZeroEstimates/A/AuxCellBoundConstant.lean#L24-L51) (`P.M92904`). The constant $C$ comes from [`exists_height_lower_bound`](../Edition/P/ZeroEstimates/I/IteratedTruncationHeightBound.lean#L251-L256), and $C$ itself is the threshold. Every $\lambda\ge C$ then works.
+
+Set $s=(B+3)/\kappa$. Since $\kappa\le1$, $s\ge3$, and $\kappa/(B+3)=1/s$. Grid boundedness of $S_0$ at scale $R$ also gives grid boundedness at scale $R+1$ ([lines 34-37](../Edition/P/ZeroEstimates/A/AuxCellBoundConstant.lean#L34-L37)).
+
+Apply [`exists_penalized_approx_minimizer`](../Edition/P/ZeroEstimates/P/PenalizedApproximateMinimizer.lean#L17-L19) to the finite basic points that are grid bounded at scales $\delta$ and $R+1$ and supported on a set disjoint from $I'$. The integrated score is nonnegative there, and $S_0$ is a member with score at most $B$.
+
+The minimizer is the required $S'$. It has score at most $B+1$ and satisfies $s\,\mathrm{dist}(S',S_0)\le B+1$. Since $B+1<B+3=\kappa s$ and $s>0$, cancelling $s$ gives $\mathrm{dist}(S',S_0)\le\kappa$ ([lines 43-46](../Edition/P/ZeroEstimates/A/AuxCellBoundConstant.lean#L43-L46)).
+
+It also satisfies $\mathrm{score}(S')-1-s\,\mathrm{dist}(u,S')\le\mathrm{score}(u)$ for every $u$ in that set. That is the minimality hypothesis of the height lower bound at this $s$, where $\delta\le1/s$ and the fixed projection bound is also $1/s$.
+
+The height lower bound gives $\mathrm{score}(S')-C-CR\log(2R/\delta)^2\le\mathrm{score}(S'\boxplus_2 x)$. Replacing $C$ by $\lambda\ge C$ only lowers the left side, since $R\log(2R/\delta)^2\ge0$ ([lines 47-51](../Edition/P/ZeroEstimates/A/AuxCellBoundConstant.lean#L47-L51)).
+
+The assembly takes this threshold as one of the twelve bounds ([line 36](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L36)) and fills `localBound6` from it ([line 65](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L65)). The two helper lemmas are cited by statement only.
+
 #### Where the threshold enters
 
 Fix natural numbers $c,c',b,h$ with $1\le c$. Here $b$ is `w879939` and $h$ is `cH`. Given the preceding existence statement, `w564197` in `P.M14558:102-106` gives $A\in\mathbb N$, $A\ge1$, such that for every $B\in\mathbb N$ there is $D\in\mathbb R$ and, for all sufficiently large natural $m$, **every** prime $q\in\mathcal Q$ with
@@ -694,7 +715,7 @@ $$
 
 ## Scope of the translation
 
-`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The seven remaining extension estimates are upstream inputs here. The prime supply, the discretization estimate, the evaluation degree estimate, the Frobenius pair local estimate construction, the layer change bound construction, the combined height estimate construction, the band approximant construction, the inductive depth step construction, the ideal cover estimate, the box defect estimate, the house coordinate comparison, the Lipschitz limit lemma, the kernel convolution bound behind it, the kernel integrability facts, the boundary Fourier identification with its limit, and the damped convolution formula at positive damping are traced above. In that formula the Laplace identity for $F$ is a hypothesis. The integral swap, the substitution, the inverse Fourier transform formula, and the exponential and Schwartz integrability facts are library results cited by name. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
+`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The six remaining extension estimates are upstream inputs here. The prime supply, the discretization estimate, the evaluation degree estimate, the Frobenius pair local estimate construction, the layer change bound construction, the combined height estimate construction, the band approximant construction, the inductive depth step construction, the ideal cover estimate, the box defect estimate, the house coordinate comparison, the auxiliary cell estimate, the Lipschitz limit lemma, the kernel convolution bound behind it, the kernel integrability facts, the boundary Fourier identification with its limit, and the damped convolution formula at positive damping are traced above. In that formula the Laplace identity for $F$ is a hypothesis. The integral swap, the substitution, the inverse Fourier transform formula, and the exponential and Schwartz integrability facts are library results cited by name. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
 
 ## Source dictionary
 
